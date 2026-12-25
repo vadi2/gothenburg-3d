@@ -10,7 +10,7 @@ photo of 2025 for outlines and roofs. Used as reference only. The shades of bric
 | same, -752,1425 (Sveagatan 8) | Dark brown brick with small-paned windows over a pinkish ground floor, red sheet mansard with dormers (seen on Commons; roof built as a plain gable) |
 | same, corner -744,1447 (Sveagatan 10) | 1899, patterned brick and stone, round corner between two gables with a chequered pattern. Red brick, yellow stripes, yellow ground floor on rough grey stone, red sheet roof; yard in yellow brick. Same file |
 | 4 Karl XII | North-west corner patterned brick 1905 to 1907 (-797,1498), by the builder of Linnégatan 52, two narrow gabled bays towards Majorsgatan seen from the air; north-east corner 1964 (-780,1495): from the air (2025) its western part under a flat roof of green copper with steep dark edges to street and yard, the eastern one under an orange ridged one along Sveagatan with a dark hip in the north; no photo of its walls found, their pale brick in the game is a guess; the rest 1925 to 1931, six or seven floors, yellow brick over a smooth rendered ground floor, a broad rendered moulding under the eaves |
-| 5 Utanverket | Corner -738,1492: 1913, six floors, red brick. The others 1899 to 1924, plain, pale facing brick, iron balconies |
+| 5 Utanverket | Corner -738,1492: 1913, six floors, red brick. The others 1899 to 1924, plain, pale facing brick, iron balconies. Roofs from the air (2025): red, but orange at -697,1483, -718,1563, -702,1587 and -675,1598, tan at -728,1515, brown at -696,1608, slate grey at -721,1548, pale mint at -696,1507, sand at -694,1576 and -675,1571 |
 | 6 Kastellanen | 1905 to 1907, mostly six floors of brick with little decoration; Kastellgatan 16 has a corner tower (-665,1458, green sheet). Steam bakery of 1900 with dressed stone (-606,1465) |
 | 7 Batteriet | West: brick, one front in cream plaster, 1898 to 1905 (seen in [kastellgatan-haga-streets.md](kastellgatan-haga-streets.md)). North-east: four houses of 1936, red brick over a stone ground floor |
 | 8, Kastellgatan 1 (-624,1323) | Corset factory, 1898: four floors, red and yellow brick, the top one without windows |
@@ -28,5 +28,5 @@ that these three are the ones of 1976 to 1980, and the pale plaster at Majorsgat
 brown sashes, three round bays with roofs of their own, one with iron balconies; grey-brown sheet. `src/features/landmarks/sveagatan-1.js`. Only the portal and what is beside it is seen
 in a photograph; the front to Djupedalsgatan is a guess. The house beside it (-827,1363) has a bay with a turret roof and pale yellow walls to the yard; its front is not known.
 **Not built.** The ochre sheet bays and panels of block 3's houses of 1972, the tower at Kastellgatan 16, the front gables and
-arched windows in Annedal, the bay at -827,1363, and the iron balconies on Sveagatan 12 to 22.
+arched windows in Annedal, and the bay at -827,1363. The iron balconies on Sveagatan 12 to 22 stand two stacks to a house, which bays carry them is a guess.
 **Wrong on the map.** The building at -391,1533 beside the school is gone: a playground in 2025.

@@ -12,6 +12,9 @@ const workers = (felt, band, more) => ({ style: LAMELLA, plain: 1, walls: ['#996
 /** Sveagatan's blocks of the 1970s; `to` is the way their balconies face, [east, north]; `both` keeps the doors on that side too. */
 const seventies = (to, both) => ({ style: LAMELLA, walls: ['#a8967a'], brick: 1, sheet: '#6f605a', roof: 'gabled', pitch: 0.4, balcony: { cols: ['#cfcabd'], every: 3, min: 4, to, both } });
 
+/** Pale facing brick, a roof of `sheet`; `iron`: with stacks of iron balconies. */
+const pale = (sheet, iron) => town(['#bda67c', '#b39b70', '#c4b08a', '#b8a47f'], { sheet, ...(iron && { iron }) });
+
 export const LOOKS = {
   koBrick72: { style: LAMELLA, plain: 1, walls: ['#604d45'], brick: 1, roof: 'gabled', sheet: RED },
   // 1976 to 1980: brown sheet, balconies on the yard, in the south towards the street. The map's wall colour for two of them is the one read as yellow-brown brick.
@@ -26,7 +29,9 @@ export const LOOKS = {
   koCorner64: { style: LAMELLA, plain: 1, walls: [PALE_BRICK], brick: 1, roof: 'gabled', ridge: [-0.205, 0.979], hipAt: [-791.4, -1403], pitch: 0.45, sheet: '#b57a56', sheetBy: { col: '#5a5049', at: [[-791.4, 1403]] } },
   koYellow: { style: LAMELLA, plain: 1, walls: ['#ab9166'], brick: 1, foot: [3.3, '#cfc6b0'], roof: 'gabled', sheet: RED },
   koRed13: town(['#8f5c49'], { seed: 100, sheet: RED }),
-  koPale: town(['#bda67c', '#b39b70', '#c4b08a', '#b8a47f'], { sheet: [RED, RED, '#9c5a4c'] }),
+  // Block 5, Utanverket, each roof in its colour on the aerial photo of 2025. On Sveagatan, nos. 12 to 22, stacks of iron balconies (seen on a photo; which bays is a guess).
+  utRed: pale(RED), utOrange: pale('#a9674f'), utBrown: pale('#8d665a'), utMint: pale('#a9c2b8'), utSand: pale('#c4b093'),
+  utIronRed: pale(RED, 1), utIronOrange: pale('#a9674f', 1), utIronTan: pale('#a67a5c', 1), utIronSlate: pale('#56595c', 1),
   koTan: town(['#a98a5f', '#b0946a', '#9c7c58'], { sheet: [RED, '#a5603f'] }),
   koTower: town(['#a98a5f'], { sheet: '#a9cbb8' }),
   koBakery: { style: STONE, walls: ['#cdc4b0'], sheet: '#c9cccb' },
@@ -52,9 +57,9 @@ const HOUSES = [
   [-768, 1524, 'koYellow'], [-764, 1541, 'koYellow'], [-761, 1557, 'koYellow'], [-757, 1575, 'koYellow'], [-757, 1599, 'koYellow'],
   [-779, 1609, 'koYellow'],
   // Block 5, Utanverket: red brick of 1913 on the corner, the rest pale facing brick, 1899 to 1924.
-  [-738, 1492, 'koRed13'], [-719, 1481, 'koPale'], [-697, 1483, 'koPale'], [-696, 1507, 'koPale'], [-728, 1515, 'koPale'], [-694, 1522, 'koPale'],
-  [-725, 1530, 'koPale'], [-721, 1548, 'koPale'], [-689, 1540, 'koPale'], [-718, 1563, 'koPale'], [-687, 1556, 'koPale'], [-714, 1579, 'koPale'],
-  [-702, 1587, 'koPale'], [-716, 1602, 'koPale'], [-696, 1608, 'koPale'], [-675, 1598, 'koPale'],
+  [-738, 1492, 'koRed13'], [-719, 1481, 'utRed'], [-697, 1483, 'utOrange'], [-696, 1507, 'utMint'], [-694, 1522, 'utRed'], [-689, 1540, 'utRed'], [-687, 1556, 'utRed'],
+  [-694, 1575.5, 'utSand'], [-675, 1571, 'utSand'], [-702, 1587, 'utOrange'], [-696, 1608, 'utBrown'], [-675, 1598, 'utOrange'],
+  [-728, 1515, 'utIronTan'], [-725, 1530, 'utIronRed'], [-721, 1548, 'utIronSlate'], [-718, 1563, 'utIronOrange'], [-714, 1579, 'utIronRed'], [-716, 1602, 'utIronRed'],
   // Block 6, Kastellanen, 1905 to 1907: brick; the steam bakery of 1900 with its dressed stone.
   [-652, 1433, 'koTan'], [-630, 1445, 'koTan'], [-653, 1481, 'koTan'], [-653, 1500, 'koTan'], [-640, 1519, 'koTan'], [-622, 1509, 'koTan'],
   [-642, 1545, 'koTan'], [-609, 1495, 'koTan'], [-665, 1458, 'koTower'], [-606, 1465, 'koBakery'],
