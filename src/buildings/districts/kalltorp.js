@@ -46,6 +46,7 @@ export const LOOKS = {
   kallRowWhite: row('#e6e3d9'), kallRowCream: row('#e5dcc3'), kallRowLemon: row('#e8e1bd'),
   kallWhite: villa(...WHITES), kallWhiteBoards: boards(...WHITES), kallCream: villa('#e8dfc6', '#e6dabb', '#e4d9c5'), kallYellow: villa('#e3cf98', '#e6d6a6'), kallBeige: villa('#d6c3b0', '#d3bfa9'), kallPeach: villa('#e2bfa0'),
   kallGrey: villa('#bfc2be'), kallBlue: boards('#8ea3b4'), kallBrown: boards('#6d5646'), kallRed: boards('#8d4a3d'), kallGreen: villa('#6e8270'),
+  kallBayRow: flats(WHITES, { plain: 1, bays: [[3698.3, 727.2], [3711.7, 727.7], [3725, 728.1]].map((p) => [...p, 7.5, 2.2, 0, 0.02, 1.7]) }),
   kallFlats: flats(WHITES), kallFlatsBend: flats(WHITES, { plain: 1, bend: 1, pitch: 0.6 }), kallFlatsSouth: flats(WHITES, sunny('#dddbd4')), kallFlatsCream: flats(['#e5dbc2', '#e8e0cb']), kallFlatsYellow: flats(['#e4d5a4', '#e6dab3']),
   kallSlab: flats(['#e6e3da', '#e2dfd4'], sunny('#d9d7cf')), kallSlabHipped: { ...flats(['#e6e3da', '#e2dfd4'], sunny('#d9d7cf')), roof: 'hipped' }, kallSlabCream: flats(['#e4d8bb', '#e2d3ae'], sunny('#d9d7cf')), kallSlabYellow: flats(['#c6ac78', '#c9b181'], { brick: 1, ...sunny('#d9d6cb') }),
   kallShop: { style: LAMELLA, plain: 1, walls: ['#c3a871'], brick: 1, hall: 1 },
@@ -137,8 +138,8 @@ const HOUSES = [
   [3815, -1048, 'kallRowWhite'], [3828, -1068, 'kallRowWhite'], [3841, -1088, 'kallRowWhite'], [3811, -988, 'kallRowWhite'], [3837, -1029, 'kallRowWhite'],
   [3877, -1090, 'kallRowWhite'], [3846, -987, 'kallRowWhite'], [3859, -1007, 'kallRowWhite'], [3885, -1047, 'kallRowWhite'], [3910, -1087, 'kallRowWhite'],
   [3924, -1054, 'kallRowWhite'], [3946, -1087, 'kallRowWhite'], [3955, -1044, 'kallRowWhite'], [3982, -1085, 'kallRowWhite'], [3888, -998, 'kallRowWhite'],
-  [3992, -1046, 'kallRowWhite'], [4042, -1067, 'kallRowWhite'], [4002, -1007, 'kallRowWhite'], [4034, -1002, 'kallRowWhite'], [3838, -1141, 'kallRowWhite'],
-  [3873, -1139, 'kallRowWhite'], [3908, -1139, 'kallRowWhite'], [3944, -1137, 'kallRowWhite'], [3978, -1135, 'kallRowWhite'], [4013, -1133, 'kallRowWhite'],
+  [3992, -1046, 'kallRowWhite'], [4042, -1067, 'kallRowWhite'], [4002, -1007, 'kallRowWhite'], [4034, -1002, 'kallRowWhite'], [3840, -1143, 'kallRowWhite'],
+  [3875, -1140, 'kallRowWhite'], [3908, -1139, 'kallRowWhite'], [3944, -1137, 'kallRowWhite'], [3978, -1135, 'kallRowWhite'], [4013, -1133, 'kallRowWhite'],
   [4046, -1131, 'kallRowWhite'],
   [3824, -1009, 'kallRowCream'], [3864, -1070, 'kallRowCream'], [3872, -1027, 'kallRowCream'], [3897, -1067, 'kallRowCream'], [3914, -1037, 'kallRowCream'],
   [3935, -1071, 'kallRowCream'], [3942, -1024, 'kallRowCream'], [3969, -1065, 'kallRowCream'], [3895, -1099, 'kallRowCream'],
@@ -158,6 +159,8 @@ const HOUSES = [
   [3449, -669, 'kallFlatsBend'], // its corner is hipped; its two ends are gables in the photo and hipped here
   [3792, -1757, 'kallFlats'], [3926, -1573, 'kallFlats'], [3929, -1529, 'kallFlats'], [3885, -1390, 'kallFlats'],
   [3927, -1479, 'kallPeachFlats'], [3946, -1438, 'kallPeachFlats'],
+  // A row with three bays under gables of their own to the north.
+  [3712, -722, 'kallBayRow'],
   // A villa of flat boxes.
   [3529.8, -874.1, 'kallBoxFront'], [3524.2, -874.9, 'kallBoxWest'], [3530.5, -879.2, 'kallBoxEast'], [3524.8, -880, 'kallBoxLow'], [3527.7, -882.9, 'kallBoxAnnexe'],
   // An angle of flats in white render, four floors.
@@ -167,7 +170,7 @@ const HOUSES = [
   [3847.4, -1547.9, 'kallCopper_NORTH_HIGH'], [3851.4, -1546.4, 'kallCopper_NORTH_LOW'], [3831.6, -1520, 'kallCopper_SOUTH_HIGH'], [3834.1, -1518.3, 'kallCopper_SOUTH_LOW'],
   [3812, -1543, 'kallCopper_MIDDLE'], [3788, -1519, 'kallCopper_WEST'], [3799, -1530, 'kallCopperLow'],
   [3720, -1322, 'kallPaleSheet'], [3750, -1311, 'kallPaleSheet'],
-  [3818, -525, 'kallSheet'], [3793, -517, 'kallSheetWhite'], [3833, -500, 'kallSheetWhite'], [3808, -486, 'kallSheet'],
+  [3820, -528, 'kallSheet'], [3794, -519, 'kallSheetWhite'], [3834, -501, 'kallSheetWhite'], [3808, -489, 'kallSheet'],
   [3868, -549, 'kallSunny'], [3845, -531, 'kallSedumWing'], [3837, -851, 'kallSchoolHall'], [3891, -425, 'kallSchoolDark'], [3895, -436, 'kallSchoolDark'], [3887, -414, 'kallSchoolDark'],
   [3772, -451, 'kallSheetPale'], [3784, -466, 'kallSheet'], [3763, -458, 'kallLong'],
 ];

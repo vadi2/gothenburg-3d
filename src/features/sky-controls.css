@@ -1,4 +1,4 @@
-/* The sun as the clock (sky-controls.js), its way across the sky, and the light of the day along the top edge while flying. */
+/* The sun as the clock (sky-controls.js), and the light of the day along the top edge while flying. */
 #sky-ui { position: fixed; inset: 0 0 auto; height: 0; z-index: 6; color: var(--sky-ink); text-shadow: var(--sky-shade); }
 #sky-ui button { border: 0; background: none; color: inherit; font: inherit; text-shadow: inherit; cursor: pointer; }
 #sky-ui .sun { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; cursor: grab; touch-action: none; will-change: transform; }
@@ -13,6 +13,11 @@ html.flying #sky-ui .sun b { top: 21px; } /* below the hours of the day */
 #sky-ui.behind .sun i { background: none; border: 3px solid #fff6d8; box-shadow: none; } /* a house stands before it */
 #sky-ui.night .sun i { background: none; box-shadow: inset -9px 3px 0 0 #dfe9ff; transform: rotate(-20deg) scale(.86); }
 #sky-ui.rain .sun i { background: #c9d2d9; box-shadow: none; }
+#sky-ui.stopped .sun i::after { content: ''; position: absolute; inset: 0; margin: auto; box-sizing: border-box; width: 13px; height: 15px; border: solid #33424f; border-width: 0 4.5px; }
+#sky-ui.stopped:is(.night, .behind):not(.rain) .sun i::after { border-color: var(--sky-ink); }
+#sky-ui.stopped.night .sun i { transform: none; }
+#sky-ui.stopped.night:not(.rain) .sun i { box-shadow: inset 0 0 0 2.5px #dfe9ff; }
+#weather-open { order: -1; } /* after the map */
 #sky-ui.left .sun::before { left: -100px; }
 #sky-ui.left .sun b { left: auto; right: 27px; }
 #sky-ui .more { position: absolute; right: 24px; top: 84px; display: flex; align-items: center; gap: 14px; padding: 6px 14px 6px 6px; background: var(--hud-bg); color: var(--hud-ink); font-size: 15px; text-shadow: none; }
@@ -23,11 +28,6 @@ html.flying #sky-ui .sun b { top: 21px; } /* below the hours of the day */
 #sky-ui input { accent-color: var(--hud-accent); }
 #sky-ui input[type=range] { width: 170px; }
 #sky-ui :is(input, .run):focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 2px; }
-#sun-way { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: hidden; pointer-events: none; fill: var(--sky-ink); }
-#sun-way .shade { stroke: #08121c40; stroke-width: 5.5; }
-#sun-way path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-#sun-way path:not(.shade) { stroke: var(--sky-ink); stroke-width: 2.5; opacity: .85; }
-#sun-way text { paint-order: stroke; stroke: #08121c59; stroke-width: 3px; font-size: 17px; font-weight: 700; text-anchor: middle; }
 #day-edge { position: fixed; inset: 0 0 auto; z-index: 5; height: 26px; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
 #day-edge span { position: absolute; top: 0; line-height: 26px; transform: translateX(-50%); pointer-events: none; }
 #day-edge .light { color: #0f2233; }

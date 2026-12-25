@@ -101,7 +101,7 @@ export function createTableware(ctx, seconds) {
       const across = dx * sx + dz * sz, mx = table.long ? x - sx * across : g.x, mz = table.long ? z - sz * across : g.z, l = Math.hypot(x - mx, z - mz) || 1, ox = (x - mx) / l, oz = (z - mz) / l;
       const y = g.deck + (table.top ?? (table.seats ? 0.741 : 0.731)), size = Math.min(1, g.shown * 1.5) * (1 - p.gone), sin = Math.sin(g.h), cos = Math.cos(g.h);
       const free = (px, pz, r) => !table.seats || table.top || Math.hypot(cos * px - sin * pz - 0.17, sin * px + cos * pz + 0.1) > r; // clear of the menu stand (shops/terrace.js)
-      let { hand } = meal;
+      let hand = g.members.length > 1 ? meal.hand : -1; // who is alone has a phone in the right hand
       // (ox, oz) points from the middle to the guest; their right hand is at (oz, -ox) from there.
       const at = (side, near) => [ox * near + oz * side, oz * near - ox * side];
       if (!free(...at(0.1 * hand, meal.near), 0.09)) hand = -hand;

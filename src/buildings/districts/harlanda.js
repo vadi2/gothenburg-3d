@@ -8,7 +8,7 @@ import { houseAt, settleHouses } from './settle.js';
 
 const WHITES = ['#e9e7df', '#e4e2da', '#ecebe4', '#e0ddd2'], CREAMS = ['#e8dfc6', '#e6dabb', '#e4d9c5'], YELLOWS = ['#dcc585', '#e0cc92', '#e3cf98'];
 const render = (walls) => ({ style: LAMELLA, plain: 1, villa: 1, walls, roof: 'gabled', pitch: 0.75, eaves: 0.4 });
-const boards = (walls) => ({ style: WOOD, walls, roof: 'gabled' });
+const boards = (walls, villa = 1) => ({ style: WOOD, villa, walls, roof: 'gabled' });
 const hall = (gates) => ({ style: PLAIN, plain: 1, walls: ['#e6e2d8'], roof: 'gabled', pitch: 0.5, felt: '#8d8172', gates }); // a workshop with its doors towards the yard
 const flats = (walls, more) => ({ style: LAMELLA, plain: 1, walls, roof: 'gabled', ...more });
 
@@ -16,7 +16,7 @@ export const LOOKS = {
   ...ROW_LOOKS,
   hrlWhite: render(WHITES), hrlWhiteBoards: boards(WHITES), hrlCream: render(CREAMS), hrlCreamBoards: boards(CREAMS), hrlYellow: render(YELLOWS), hrlYellowBoards: boards(YELLOWS),
   hrlRed: boards(['#8d4a3d']), hrlGreen: boards(['#d0d9c8']), hrlBlue: boards(['#c9d3da']),
-  hrlFlatsYellow: boards(['#e0cc92', '#e3d3a0']), hrlFlatsCream: flats(['#e8e0cb', '#e5dbc2', '#e9e7df'], { tiles: 1 }), hrlFlatsTin: flats(['#e8e0cb'], { tiles: 1, tin: '#8b979f' }),
+  hrlFlatsYellow: boards(['#e0cc92', '#e3d3a0'], 0), hrlFlatsCream: flats(['#e8e0cb', '#e5dbc2', '#e9e7df'], { tiles: 1 }), hrlFlatsTin: flats(['#e8e0cb'], { tiles: 1, tin: '#8b979f' }),
   hrlSlab: flats(['#e6e3da', '#e2dfd4']),
   hrlWorkshop: flats(['#e9cfae'], { villa: 1, pitch: 0.72 }), // by the south gate of the old prison, in the plaster of the prison; the painting on its gable is as steep (landmarks/wall-paintings.js)
   // Danska vägen and the cemetery
@@ -102,6 +102,9 @@ const MORE = [
   [3129, -1172, 'hrlFlatsTin', 0, 0, '#e0a878'], // the map's colour mixes its orange tiles with the grey sheet of its dormers
 ];
 
+// Villas with one door, in the inner corner, under a canopy or behind steps in the base map. canopy_doors.py finds them too, but entrances.js gives no door to a wall this short.
+const CORNER_DOORS = [[3400.0, -995.8, [3395.4, -995.4]], [3398.3, -981.8, [3393.9, -981.0]], [3274.7, -1032.4, [3272.5, -1028.1]], [3211.2, -996.6, [3205.2, -996.8]]];
+
 /** Sets the looks, and the roofs that were read off the photo. Returns how many houses it found. */
 export function settle(buildings) {
   const listed = Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look]));
@@ -111,6 +114,7 @@ export function settle(buildings) {
     const roundCorner = b.look.startsWith('hrlFlats') && b.r[0].length > 8;
     b.gables = houseAt(ROOFS, b.r[0])?.[2] ?? (roundCorner ? 'W' : undefined); // flats round a corner: two wings
     b.attic = 1;
+    b.doors = houseAt(CORNER_DOORS, b.r[0])?.[2] ?? b.doors;
     if ((b.tops = houseAt(TOPS, b.r[0])?.[2])) b.panes = ''; // what the photo shows; roof windows then only from there
   }
   return found;

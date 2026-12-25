@@ -21,7 +21,10 @@ AREAS = {
     "grimmered-south": (["Grimmered"], (-5000, 3650, 0, 5000)),
     "grimmered-west": ([None], (-5000, 2500, -4000, 5000)),
     # T48: north of the river. The outlines run on past the box and over the water.
-    "hisingen-west": (["Svartedalen", "Slätta Damm", "Kärrdalen", "Jättesten", "Eriksberg", "Kyrkbyn", "Kvillebäcken", None], (-5000, -5000, -2600, 1200)),
+    "hisingen-west": (["Svartedalen", "Kärrdalen", "Jättesten", "Eriksberg", "Kyrkbyn", "Kvillebäcken", None], (-5000, -5000, -2600, 1200)),
+    # T52
+    "guldheden": (["Guldheden"], None),
+    "norra-guldheden": (["Norra Guldheden"], None),
 }
 QUAY = 2.0   # m above the sea that is y = 0 in the game, as in build_terrain.py
 LEAST = 0.5  # m that a house has to stand too low
