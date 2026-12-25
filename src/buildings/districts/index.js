@@ -84,6 +84,7 @@ import * as storaNygatan from './stora-nygatan.js';
 import * as opalen from './opalen.js';
 import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as hokegardsgatan from './hokegardsgatan.js';
+import * as toltorpSouth from './toltorp-south.js';
 import * as toltorpTerraces from './toltorp-terraces.js';
 import * as poolRing from './pool-ring.js';
 import * as toltorpSlope from './toltorp-slope.js';
@@ -103,6 +104,7 @@ import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
 import * as slattaDammVillas from './slatta-damm-villas.js';
+import * as slattaDammNorth from './slatta-damm-north.js';
 import * as nansensgatan from './nansensgatan.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
@@ -261,7 +263,7 @@ const DISTRICTS = [
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, tuve, // with Lundby and Bjurslätt
   nansensgatan,
   brunnsbo,
-  gulmarevagen,
+  gulmarevagen, slattaDammNorth,
   sannegard,
   landala,
   landalaTown,
@@ -317,6 +319,7 @@ const DISTRICTS = [
   skeppsbron,
   stigberget,
   hokegardsgatan,
+  toltorpSouth,
   toltorpTerraces,
   poolRing,
   toltorpSlope,
