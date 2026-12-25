@@ -61,8 +61,10 @@ function house(f, sections, { hatch }) {
     }
     f.drain(e, e.len / 2, 0, l[2][1] + 0.1, { hex: EDGE, out: 0.06 });
   }
-  const screened = (e) => SHOWERS.some(([x, z]) => Math.hypot((e.a[0] + e.b[0]) / 2 - x, (e.a[1] + e.b[1]) / 2 - z) < 2.5); // no door behind a shower
-  for (const e of sides) if (e.len > 6.5 && !screened(e)) for (const t of e.len > 10 ? [0.3, 0.62] : [0.5]) door(f, along(e), e.len * t);
+  for (const e of sides) if (e.len > 6.5) for (const t of e.len > 10 ? [0.3, 0.62] : [0.5]) {
+    const P = along(e), [x, , z] = P(e.len * t, 0);
+    if (SHOWERS.every((q) => Math.hypot(q[0] - x, q[1] - z) > q[2] + 1)) door(f, P, e.len * t); // none shut in by a shower
+  }
   roof(f, lines);
 }
 
