@@ -1,7 +1,7 @@
 """Rows of parking bays by the depot in Brunnsbo that no map has, and how full they are: into bays.json and car-park-fill.json (T72).
 
 Usage: python3 -I pipeline/brunnsbo_bays.py [DATA_DIR]    (default: public/data; after bays.py and car_park_fill.py; it only adds what is missing: after a change in ROWS take the old lines out first)
-Source: the city's aerial photo of 2025 (Ortofoto, CC0), read by eye to about half a metre. The asphalt is in src/yards/brunnsbo-play.js.
+Source: the city's aerial photo of 2025 (Ortofoto, CC0), read by eye to about half a metre. The asphalt of the car park before the depot is in src/yards/brunnsbo-play.js.
 """
 import pathlib, sys
 

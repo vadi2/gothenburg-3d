@@ -1,4 +1,4 @@
-// The yards of Brunnsboskolan and of the housing estate south of it (T72), after the city's aerial photo of 2025, to about half a metre: what the ground is
+// The yards of Brunnsboskolan, of the housing estate south of it and of the nursery, and the depot's car park (T72), after the city's aerial photo of 2025, to about half a metre: what the ground is
 // made of, and what stands on the playgrounds. Where each thing stands is seen; which sort it is was partly guessed from its shadow. See docs/reference/brunnsbo.md.
 import { SQUARE_GROUND } from './brunnsbo-square.js';
 import { disc, TOWER_GROUND } from './brunnsbo-towers.js';
@@ -79,10 +79,10 @@ export const BRUNNSBO_GROUND = [
   ['green', disc(413.2, -2196.6, 1.2)],
   ['pink', disc(410.4, -2197.8, 0.7)],
   ['mud', [[233.5, -2584.5], [238, -2590], [244, -2597], [246, -2594], [245, -2586], [247, -2580]]], // the nursery north of the pre-school: bare ground by its western shed
-  ['slab', [[245.6, -2600], [246.8, -2605], [250, -2608.8], [255, -2611], [262, -2611], [271, -2607.5], [277.5, -2605], [277, -2601], [273.5, -2603], [268, -2607.5], [263, -2609], [255, -2608.8], [251, -2606.5], [248.5, -2602]]], // the way round, and the paved middle
+  ['slab', [[245.6, -2600], [246.8, -2605], [250, -2608.8], [255, -2611], [258.5, -2610.3], [264, -2608.2], [271, -2605.5], [277, -2603.3], [277, -2601], [273.5, -2602], [270.5, -2603.9], [264.5, -2606.4], [258.7, -2609.1], [255, -2608.8], [251, -2606.5], [248.5, -2602]]], // the way round, inside the game's fence (the real one goes 1.5 m further north), and the paved middle
   ['slab', [[245.6, -2600], [248.5, -2602], [251.2, -2602], [264, -2603], [265, -2598.8], [269.5, -2598.5], [271, -2599.2], [273.8, -2601.2], [273.5, -2603], [277, -2601], [278.4, -2594], [278.2, -2587], [274.6, -2578.5], [272.5, -2572], [270.2, -2567.8], [267, -2570], [262, -2575.5], [257, -2574.8], [253, -2577.5], [247.5, -2580], [244, -2583.2], [246.2, -2590]]],
   ['mud', [[249.5, -2603], [251.2, -2606.8], [255, -2609.2], [258.6, -2609.6], [251.2, -2601.6]]],
-  ['mud', [[259.5, -2609.4], [264.6, -2608.6], [265.2, -2605], [263.8, -2603.8]]],
+  ['mud', [[259.3, -2609], [264.4, -2606.4], [265.2, -2605], [263.8, -2603.8]]],
   ['mud', [[258.7, -2609.2], [264.6, -2603.4], [257, -2595.3], [250.8, -2601.4]]], // the large sand box in its timbers
   ['sand', [[258.7, -2608.7], [264.1, -2603.4], [257, -2595.9], [251.4, -2601.4]]],
   ['orange', disc(253, -2592.2, 3.6)],
@@ -91,7 +91,7 @@ export const BRUNNSBO_GROUND = [
   ['ballcourt', [[259.5, -2592.5], [264, -2592], [267.5, -2590.8], [265.5, -2589.4], [263, -2589.3], [260.5, -2590.4]]],
   ['sand', [[260.2, -2596], [262, -2596.6], [265, -2594], [268.4, -2592.8], [267.2, -2591], [264, -2591.8], [260.5, -2594]]],
   ['green', [[273.8, -2598], [275.6, -2596.5], [276.6, -2592], [276.2, -2587.5], [274.6, -2582.8], [272, -2585], [268.2, -2587.8], [269.5, -2589.4], [272.2, -2589], [273.6, -2593]]],
-  ['mud', [[251.5, -2588], [256, -2584.5], [254.1, -2581.3], [248.2, -2583.3]]], // two small ones
+  ['mud', [[251.5, -2588], [256, -2584.5], [254.1, -2581.3], [248.2, -2583.3]]], // two small sand boxes in their timbers
   ['mud', [[257.9, -2584.7], [261.7, -2581.9], [259.6, -2579.7], [256.4, -2581.4]]],
   ['sand', [[251.6, -2587.6], [255.5, -2584.4], [253.9, -2581.8], [248.8, -2583.5]]],
   ['sand', [[258, -2584.2], [261.2, -2581.9], [259.5, -2580.2], [256.9, -2581.6]]],
@@ -111,7 +111,7 @@ const PLACES = [
 
 /** What stands on the playgrounds the map has. */
 const GIVEN = [
-  [['tower', 257, -2602, 0.8, 0.5, 1], ['swings', 260.3, -2605.3, 0.8, 0.4, 2], ['rocker', 253, -2592.2, 0.3, 0.6, 0], ['rocker', 264.3, -2594, 1.1, 0.3, 1], ['rocker', 252, -2585, 0.6, 0.4, 2], ['logs', 259.4, -2582.4, 0.5, 0.5, 3], ['nest', 268.8, -2581.8, 1.5, 0.4, 3]], // the nursery
+  [['tower', 257, -2602, 0.8, 0.5, 1], ['swings', 259.9, -2604.9, 0.8, 0.4, 2], ['rocker', 253, -2592.2, 0.3, 0.6, 0], ['rocker', 264.3, -2594, 1.1, 0.3, 1], ['rocker', 252, -2585, 0.6, 0.4, 2], ['rocker', 259.3, -2582.1, 0.5, 0.5, 3], ['nest', 268.8, -2581.8, 1.5, 0.4, 3]], // the nursery
   [['nest', 252.6, -2450.4, 0.3, 0.4, 0], ['rocker', 249.1, -2452.4, 0.2, 0.3, 1], ['rocker', 254.6, -2446.4, 1, 0.7, 0]],
   [['tower', 347, -2476.4, 0.2, 0.5, 1], ['swings', 344, -2486.6, 1.6, 0.4, 1]],
   [['tower', 288.2, -2528.2, 0.6, 0.4, 0], ['rocker', 295, -2532.8, 0.7, 0.2, 1], ['logs', 291.8, -2527, 0.2, 0.6, 3]],
@@ -122,7 +122,7 @@ const GIVEN = [
 const PIT = [50.2, -2507.4, 10.6]; // the ring round the sand: middle and radius
 const WAYS = [1.75, 2.88, 4.95]; // rad from east to south: where one walks through it
 const STEP = Math.PI / 9, onRing = (a) => [PIT[0] + PIT[2] * Math.cos(a), PIT[1] + PIT[2] * Math.sin(a)];
-/** Low shrubs in the beds of the school's yard: from, to and how wide, in world metres. features/brunnsbo-beds.js. */
+/** Low shrubs in the beds of the school's and the nursery's yards: from, to and how wide, in world metres. features/brunnsbo-beds.js. */
 export const BRUNNSBO_BEDS = [
   ...Array.from({ length: 18 }, (_, i) => [i * STEP, (i + 1) * STEP]).filter(([a, b]) => !WAYS.some((w) => w > a - 0.1 && w < b + 0.1))
     .map(([a, b]) => [onRing(a), onRing(b), 1.5]),
