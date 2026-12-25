@@ -7,8 +7,8 @@ const school = (felt, more) => ({ style: LAMELLA, walls: ['#8a5a4a'], brick: 1, 
 
 const brick = (deck) => ({ style: LAMELLA, walls: ['#80503f'], brick: 1, roof: 'flat', deck: [deck], cap: '#a87a66', plain: 1 });
 export const LOOKS = {
-  // Flat roofs in a pale colour with a low edge; `felt` stays this light only if it is nearly grey.
-  skarSteps: { style: LAMELLA, walls: ['#ddd5c6'], roof: 'flat', felt: '#dad6d0', cap: '#e8dfd0', plain: 1, fresh: 1 },
+  // Six homes under flat roofs of beige sheet, cut apart in pipeline/blocks/skar_steps.py.
+  skarSteps: { style: LAMELLA, walls: ['#ddd5c6'], roof: 'flat', deck: ['#cdbea8'], cap: '#e8dfd0', plain: 1, fresh: 1 },
   // Red-brown brick with an edge of brick round a flat grey roof. Cut into its parts in pipeline/blocks/skar_kalleback_levels.py.
   skarBrickBlocks: brick('#80888b'),
   skarBrickLow: brick('#8f8580'), // the low part, under a paler, redder felt
@@ -18,7 +18,7 @@ export const LOOKS = {
 };
 
 const HOUSES = [
-  [2127, 1313, 'skarSteps'],
+  ...[[2112, 1289], [2117, 1298], [2124, 1309], [2129, 1320], [2136, 1331], [2142, 1343]].map(([x, z]) => [x, z, 'skarSteps']),
   [1868, 1095, 'skarBrickBlocks'], [1880, 1111, 'skarBrickBlocks'], [1896, 1116, 'skarBrickLow'], [1890, 1116, 'skarBrickLow'],
   [2394, 1903, 'schoolSolar'], [2444, 1908, 'schoolOrange'], [2467, 1891, 'schoolOrange'], [2436, 1869, 'schoolBrown'],
 ];

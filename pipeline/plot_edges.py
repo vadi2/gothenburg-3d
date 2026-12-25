@@ -19,10 +19,12 @@ from cemetery_hedges import surveyed
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
 
 INNER = ["Haga", "Linnéstaden", "Annedal", "Vasastaden", "Masthugget", "Stigberget", "Majorna", "Olskroken", "Redbergslid"]  # the yards between blocks of flats: T42
-ALL_FENCES = ["Grimmered", "Högsbohöjd", "Högsbotorp", *INNER]  # elsewhere only those near villas: the long ones stand along motorways and railways
+ALL_FENCES = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Kålltorp", *INNER]  # elsewhere only those near villas: the long ones stand along motorways and railways
 MEASURED = [*ALL_FENCES, "Skår", "Kallebäck",
             "Kyrkbyn", "Jättesten", "Kärrdalen", "Slätta Damm", "Brunnsbo", "Sanna", "Kungsladugård", "Härlanda", "Lunden", "Bagaregården"]  # these ten: T28
-DISTRICTS = ["Överås", "Kärralund", *MEASURED]
+DISTRICTS = ["Överås", "Kärralund", "Torpa", *MEASURED]
+# No garden walls, though the survey calls them walls, in m east and north: the pit of the turntable at Torpa's roundhouse, under the tracks, and an underpass at Gamlestadsvägen.
+NOT_HERE = shapely.union_all([shapely.Point(3086, 2022).buffer(14), shapely.Point(2496, 1867).buffer(11)])
 # Outlines in metres east and north, corner by corner, of what draws its own fences: the atrium houses of Högsbohöjd (src/features/landmarks/hogsbohojd-atrium.js)
 OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091]]
 BESIDE = 0.8  # m from the middle of a wall to where the ground is read
@@ -44,6 +46,23 @@ PLOT = 25  # m from a villa: further off a fence is the high one of a sports gro
 
 def pieces(geoms):
     return [p for g in geoms for p in shapely.get_parts(shapely.line_merge(g)) if p.geom_type == "LineString" and p.length >= SHORTEST]
+
+
+def tiles(g, box=None):
+    """g cut into pieces with few corners, for less()."""
+    x0, y0, x1, y1 = box or g.bounds
+    if shapely.get_num_coordinates(g) < 200 or x1 - x0 < 20:
+        return list(shapely.get_parts(g))
+    x, y = (x0 + x1) / 2, (y0 + y1) / 2
+    quarters = [(x0, y0, x, y), (x, y0, x1, y), (x0, y, x, y1), (x, y, x1, y1)]
+    return [p for q in quarters for part in [shapely.intersection(g, shapely.box(*q))] if not part.is_empty for p in tiles(part, q)]
+
+
+def less(lines, area, cut=shapely.difference):
+    """The lines without what lies in the area, or with shapely.intersection only that. Each looks only at the ground round it: against the whole of a city's houses one line takes 50 ms."""
+    ground = np.array([p for p in tiles(area) if p.geom_type == "Polygon"])
+    tree = shapely.STRtree(ground)
+    return [cut(g, shapely.union_all(ground[tree.query(g, "intersects")])) for g in lines]
 
 
 def cells(g, more=0):
@@ -130,7 +149,7 @@ def main(raw="data-raw", out="public/data"):
     outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT.parent / "src/ui/map/districts.js").read_text()))
     outline = lambda n: shapely.Polygon(np.reshape([int(v) for v in outlines[n].split(",")], (-1, 2)) * [1, -1])
     areas, exact = [outline(n) for n in DISTRICTS], [outline(n) for n in MEASURED]
-    land = shapely.union_all(areas)
+    land = shapely.union_all(areas) - NOT_HERE
     houses = [(b.get("c"), shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))) for b in json.loads((out / "buildings.json").read_text())["buildings"]]
     houses = [(c, g) for c, g in houses if g.dwithin(land, PLOT)]
     walls_of_houses = shapely.union_all([g for _, g in houses]).buffer(0.4)
@@ -146,14 +165,14 @@ def main(raw="data-raw", out="public/data"):
     data = {"areas": [g.exterior for g in areas]}
     for name, kind in KINDS.items():
         lines = [g for g in surveyed(raw, kind, True) if land.intersects(g)]
-        lines = pieces(shapely.intersection(lines, gardens | everywhere if name == "fence" else land))
+        lines = pieces(less(lines, gardens | everywhere if name == "fence" else land, shapely.intersection))
         if name == "fence":
-            lines = pieces(shapely.difference(lines, shapely.union_all([shapely.Polygon(np.reshape(o, (-1, 2))) for o in OWN_FENCES])))
-        lines = once(pieces(shapely.difference([g.simplify(0.2) for g in lines], walls_of_houses | LEFT_OUT)), 0.8)
+            lines = pieces(less(lines, shapely.union_all([shapely.Polygon(np.reshape(o, (-1, 2))) for o in OWN_FENCES])))
+        lines = once(pieces(less([g.simplify(0.2) for g in lines], walls_of_houses | LEFT_OUT)), 0.8)
         if name == "fence":  # on top of a wall it would stand in the middle of the stones
-            lines = pieces(shapely.difference(lines, shapely.union_all(data["wall"]).buffer(0.5) - everywhere))
-        lines = pieces(shapely.difference(lines, elsewhere[name]))
-        lines = pieces(shapely.difference(lines, others.get(name, others["wall"])))
+            lines = pieces(less(lines, shapely.union_all(data["wall"]).buffer(0.5) - everywhere))
+        lines = pieces(less(lines, elsewhere[name]))
+        lines = pieces(less(lines, others.get(name, others["wall"])))
         data[name] = sorted(lines, key=lambda g: g.coords[0])
         print(f"{name}: {len(lines)}, {sum(g.length for g in lines) / 1000:.1f} km")
     data["high"] = [0] * len(data["wall"])
