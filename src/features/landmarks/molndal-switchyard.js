@@ -108,11 +108,11 @@ function build(p, f) {
   for (const [o, bay] of [[OPEN, 0], [SHUT, 3]]) transformer(p, o, p.ground(...o), insulator).forEach((tip, k) => wire(tip, poles[bay][k], 0.1, 0.014));
   const y0 = low(PIT) - 0.5, y1 = high(PIT) + WALLS;
   edges(PIT).forEach((e, i) => { if (i % 2) p.prism(strip(e.a, e.b, 0.2), y0, y1, CONCRETE, CONCRETE); else p.prism(strip(at(e, 0.2), at(e, e.len - 0.2), 0.2), y0, y1 - (i ? 1.6 : 0), CONCRETE, CONCRETE); }); // the southern one is lower
-  // Pipes with the cables, on trestles from the house to the low bushings of both; into the pit they go over its wall
-  for (const [a, o, h, trestles] of [[spot(2757.6, 3874.4), OPEN, 4.2, [0.3, 0.62, 0.93]], [spot(2767.6, 3908.6), SHUT, 4.7, [0.4]]]) {
+  // Pipes with the cables, on props from the house to the low bushings of both; into the pit they go over its wall
+  for (const [a, o, h, props] of [[spot(2757.6, 3874.4), OPEN, 4.2, [0.3, 0.62, 0.93]], [spot(2767.6, 3908.6), SHUT, 4.7, [0.4]]]) {
     const b = by(o, 1.3, -1.7), floor = p.ground(...o);
     for (const d of [-0.7, 0, 0.7]) { const end = Y(by(b, d, 0), h), [x, z] = by(o, 1.3 + d, -1.1); p.limb(Y(by(a, d, 0), h), end, 0.09, 0.09, PALE, 6); p.limb(end, [x, floor + 3.5, z], 0.05, 0.05, PALE, 5); }
-    for (const t of trestles) {
+    for (const t of props) {
       const c = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
       for (const d of [-0.8, 0.8]) bar(Y(by(c, d, 0), -0.3), Y(by(c, d, 0), h - 0.1), 0.06, ZINC, 4);
       bar(Y(by(c, -1, 0), h - 0.14), Y(by(c, 1, 0), h - 0.14), 0.06, ZINC, 4);
