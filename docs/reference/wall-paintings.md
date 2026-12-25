@@ -1,7 +1,7 @@
 # Painted house walls, and the hotel by the moat
 
 Gothenburg has had very large paintings on blank walls since a street art festival in 2016, with more in 2021 and 2026. **Five of those listed here are in the game since #1128** (looked at in Standard
-on 9d51c52f, 24 December 2026): Bruksgatan, Sunnerviksgatan, Kålltorpsgatan 4C, Östra Hamngatan and Valhallagatan, each with a motif of the game's own (Lindholmen's sheet hall and the two flower walls behind Magasinsgatan are described in [Lindholmen and Hisingen](hisingen-compared.md)
+on 9d51c52f, 24 December 2026): Bruksgatan, Sunnerviksgatan, Kålltorpsgatan 4C (then on the wrong house), Östra Hamngatan and Valhallagatan, each with a motif of the game's own (Lindholmen's sheet hall and the two flower walls behind Magasinsgatan are described in [Lindholmen and Hisingen](hisingen-compared.md)
 and [Hotel, Artilleriet, old library](curiosa-artilleriet-old-library.md)). They are landmarks: one flat picture on one wall changes a whole street, and costs one texture.
 
 **Seen** = in the photo, (a) = assumed or estimated. Addresses and coordinates come from the city's guide, a page for each work ([start here](https://www.goteborg.com/guider/gatukonst-i-goteborg)).

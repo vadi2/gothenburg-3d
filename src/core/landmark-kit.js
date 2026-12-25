@@ -332,7 +332,7 @@ vec3 drawn(vec3 c) {
     one *= 1.0 - 0.6 * max(sLine(q.y, 1.0, 0.3, pq.y), 0.5 * sLine(q.x, 1.0, 0.14, pq.x));
     return mix(mix(c * 0.8, vec3(0.075, 0.16, 0.2), blue) * (0.92 + 0.16 * sNoise(vSurf * 0.7)), one, near);
   }
-  if (k == 20) return c * (0.92 + 0.14 * sNoise(vSurf * 2.5 + 40.0)) * (1.0 - 0.3 * smoothstep(-1.9, -2.45, vSpot.y) * (0.5 + sNoise(vSurf * 7.0 + 20.0))); // the wheel's cabins: gloss paint, grubby at the bottom
+  if (k == 20) return c * (0.92 + 0.14 * sNoise(vSurf * 2.5 + 40.0)) * (1.0 - 0.3 * smoothstep(-1.9, -2.45, vSpot.y) * (0.5 + sNoise(vSurf * 7.0 + 20.0))); // enamel: gloss paint, grubby at the bottom
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
   if (k == 1 && abs(vPane - 4.0) < 0.5) { // kind 129: "flamed" brick, every one its own shade from purple-brown to grey-beige; from afar only the average
     float row = floor(p.y / 0.1), h = sHash(vec2(floor(p.x / 0.3 + mod(row, 2.0) * 0.5) + 13.0, row + 37.0)), near = 1.0 - smoothstep(0.3, 1.0, max(px.y / 0.1, px.x / 0.3));

@@ -123,7 +123,7 @@ function cranes(g, r) {
 
 /** Kålltorpsgatan 2, the culture house: a garden on the sea bed, kelp and corals in a light that goes from turquoise to yellow. */
 function seabed(g, r) {
-  const W = 13.7, H = 7.2, light = g.createLinearGradient(0, 0, W, 0);
+  const W = 13.56, H = 7.2, ground = (x) => 0.2 - 0.037 * x, light = g.createLinearGradient(0, 0, W, 0);
   [[0, '#12918f'], [0.3, '#63b98a'], [0.52, '#eed977'], [0.75, '#6fc08e'], [1, '#139a9c']].forEach(([k, c]) => light.addColorStop(k, c));
   g.fillStyle = light; g.fillRect(-1, -1, 20, 20);
   spray(g, W / 2, H, 4.2, '255,244,176', 0.7); for (let i = 0; i < 16; i++) spray(g, r(0, W), r(0, 3), r(0.8, 2), i % 2 ? '16,92,88' : '30,130,96', 0.35);
@@ -144,14 +144,15 @@ function seabed(g, r) {
     if (w > 0.07) for (const s of [-1, 1]) coral(u, v, a + s * r(0.28, 0.55), l * r(0.66, 0.82), w * 0.68, c); else dot(g, u, v, w * 0.85, '#f2c08a');
   };
   for (const [x, h, c] of [[3.25, 1.2, '#c0602f'], [6.75, 1.3, '#d07a3c'], [10.2, 1.2, '#b85a32']]) { coral(x, 0.2, r(-0.12, 0.12), h, 0.34, '#5a2c1b'); coral(x + 0.05, 0.25, r(-0.12, 0.12), h, 0.26, c); }
-  for (let i = 0; i < 74; i++) { const x = (i / 73) * W, q = r(0.2, 0.42), y = r(-0.05, 0.35); dot(g, x, y, q, '#1c6b46'); dot(g, x - q * 0.12, y + q * 0.12, q * 0.82, i % 3 ? '#4d9c4f' : '#86b955'); dot(g, x - q * 0.3, y + q * 0.35, q * 0.25, '#cfe08a'); } // pebbles with weed
+  for (let i = 0; i < 74; i++) { const x = (i / 73) * W, q = r(0.2, 0.42), y = ground(x) + r(-0.2, 0.2); dot(g, x, y, q, '#1c6b46'); dot(g, x - q * 0.12, y + q * 0.12, q * 0.82, i % 3 ? '#4d9c4f' : '#86b955'); dot(g, x - q * 0.3, y + q * 0.35, q * 0.25, '#cfe08a'); } // pebbles with weed
   const fish = (x, y, s, dir, body, fin) => { g.save(); g.translate(x, y); g.scale(s * dir, s); blob(g, [[-0.75, 0], [-1.25, 0.42], [-1.1, 0], [-1.25, -0.42]], fin, '#173a3c', 0.03); blob(g, [[-0.5, 0.3], [0, 0.72], [0.35, 0.4]], fin, '#173a3c', 0.03);
     const b = [[-0.85, 0], [-0.2, 0.42], [0.6, 0.34], [0.95, 0], [0.6, -0.32], [-0.2, -0.4]]; blob(g, b, body, '#173a3c', 0.035); spray(g, 0, -0.35, 0.5, '90,40,30', 0.35, b); for (const u of [-0.35, 0, 0.3]) stroke(g, [[u, 0.36], [u + 0.1, 0], [u, -0.34]], fin, 0.09); dot(g, 0.66, 0.08, 0.1, '#fbf3dc'); dot(g, 0.69, 0.08, 0.05, '#16211f'); g.restore(); };
   fish(6.4, 4.9, 0.95, 1, '#e98a3f', '#f6dca0'); fish(8.0, 3.75, 0.62, -1, '#d9508a', '#f3b9c4'); fish(4.9, 3.3, 0.55, 1, '#7a55a8', '#c5a8dc'); fish(7.0, 6.35, 0.5, -1, '#1fa3a6', '#bfe6c8');
   for (let i = 0; i < 26; i++) { g.strokeStyle = 'rgba(245,255,235,0.7)'; g.lineWidth = 0.025; g.beginPath(); const q = r(0.04, 0.13); g.arc([7.6, 6.9, 5.6][i % 3] + r(-0.25, 0.25), r(4.2, 7.2), q, 0, TAU); g.stroke(); }
-  for (const x of [0.5, 4.05, 7.55, 11.1]) { // the four glazed doors that the wall has under the painting
-    g.fillStyle = '#23282b'; g.fillRect(x, -0.1, 1.95, 2.25); const glass = g.createLinearGradient(0, 0, 0, 2.1); glass.addColorStop(0, '#26343a'); glass.addColorStop(1, '#55666b'); g.fillStyle = glass;
-    for (const u of [0.09, 1.02]) { g.fillRect(x + u, 0.05, 0.84, 1.55); g.fillRect(x + u, 1.67, 0.84, 0.38); }
+  for (const x of [0.5, 4.0, 7.5, 11.0]) { // the four glazed doors that the wall has under the painting: their heads in one line, their feet on the ground, which falls to the east
+    const foot = ground(x + 1) - 0.05, glass = g.createLinearGradient(0, 0, 0, 2.1); glass.addColorStop(0, '#26343a'); glass.addColorStop(1, '#55666b');
+    g.fillStyle = '#23282b'; g.fillRect(x, foot - 0.2, 1.95, 2.35 - foot); g.fillStyle = glass;
+    for (const u of [0.09, 1.02]) { g.fillRect(x + u, foot + 0.12, 0.84, 1.48 - foot); g.fillRect(x + u, 1.67, 0.84, 0.38); }
   }
 }
 
@@ -368,7 +369,7 @@ export const PAINTINGS = [
   // The gable towards the car park, up to the white band; left of it, where the wall stays bare, the real house has an open gallery.
   { name: 'Kålltorp', house: [30285, 10123], path: [[3028.5, -1012.3], [3017.7, -1007.9]], shape: [[2.6, 0.2], [11.6, 0.2], [11.6, 6.55], [2.6, 6.55]], size: [9, 6.35], sharp: 90, draw: cranes },
   // The south end of the workshops in src/features/landmarks/harlanda-prison.js, over and between four glazed doors.
-  { name: 'Kåken', path: [[2993.7, -1048.7], [3006.5, -1053.8]], shape: [[0.04, 0], [13.74, 0], [13.74, 7.15], [0.04, 7.15]], size: [13.7, 7.15], sharp: 76, draw: seabed },
+  { name: 'Kåken', path: [[2993.98, -1048.86], [3006.62, -1053.87]], shape: [[0.02, -0.35], [13.58, -0.35], [13.58, 7.15], [0.02, 7.15]], size: [13.56, 7.5], sharp: 76, draw: (g, r) => { g.translate(0, 0.35); seabed(g, r); } },
   // On the long side towards Kungsportsplatsen, at its west corner: the photo looks up Östra Hamngatan past the wall's left edge, so it is not the end wall.
   { name: 'Östra Hamngatan', house: [1552, -2861], path: [[155.2, 286.1], [222.3, 266.5]], shape: [[0.02, 4.6], [7.72, 4.6], [7.72, 16.25], [0.02, 16.25]], size: [7.7, 11.65], sharp: 76, draw: (g, r) => { g.translate(-0.15, -0.25); g.scale(0.91, 0.91); ship(g, r); } },
   // On the white wall of src/features/landmarks/valhalla-ip.js: its line EAST from the other end, 5 cm clear of its face (half its thickness is 0.12 m). Move them together.
