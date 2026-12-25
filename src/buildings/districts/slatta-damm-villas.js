@@ -3,16 +3,15 @@
 // Also what colour their walls have, and the four annexes with a tiled roof (pipeline/slatta-damm-sheds.json); grimmered-annexes.js gives the others a flat one.
 import { WOOD } from '../styles.js';
 import { PAINT, WHITE } from './grimmered.js';
+import { muted } from './grimmered-annexes.js';
 import { boxMiddle } from './settle.js';
 
-// What is built onto a house and has its roof under tiles: x, z of the middle, and the roof. A lean-to falls towards the point `falls`, x east and y north.
-// White boards are an assumption, and so is how steep they are.
+// What is built onto a house and has its roof under tiles: x, z of the middle, the roof, and x, z of the house, unless that has walls of its own (slatta-damm.js). A lean-to falls towards the point `falls`, x east and y north.
+// White boards in the paint of the house are an assumption, and so is how steep they are.
 const UNDER_TILES = [
-  [-1421, -2443, { roof: 'skillion', pitch: 0.3, falls: [-1300, 2443] }], [-1456, -2392, { roof: 'skillion', pitch: 0.3, falls: [-1600, 2392] }],
-  [-1441, -2316, { roof: 'skillion', pitch: 0.4, falls: [-1441, 2200] }], [-1831, -2441, { roof: 'gabled', pitch: 0.4 }],
+  [-1421, -2443, { roof: 'skillion', pitch: 0.3, falls: [-1300, 2443] }, [-1428, -2443]], [-1456, -2392, { roof: 'skillion', pitch: 0.3, falls: [-1600, 2392] }, [-1449, -2389]],
+  [-1441, -2316, { roof: 'skillion', pitch: 0.4, falls: [-1441, 2200] }, [-1439, -2321]], [-1831, -2441, { roof: 'gabled', pitch: 0.4 }],
 ];
-const nameOf = ([x, z]) => `slattaAnnexe${x},${z}`;
-export const LOOKS = Object.fromEntries(UNDER_TILES.map((t) => [nameOf(t), { style: WOOD, walls: [WHITE[0]], stack: 0, sober: 1, plain: 1, lights: 0, ...t[2] }]));
 
 // Light walls, seen from the north at a slant in the photo.
 const LIGHT = [
@@ -24,7 +23,11 @@ const WITH_ANNEXE = [
   [-1185, -2394], [-1344, -2307], [-1393, -2416], [-1407, -2469], [-1427, -2471], [-1428, -2443], [-1430, -2389], [-1448, -2445], [-1449, -2389], [-1458, -2323], [-1467, -2393],
   [-1469, -2421], [-1486, -2423], [-1492, -2477], [-1518, -2451], [-1593, -2335],
 ];
-const WALLS = [...[...LIGHT, ...WITH_ANNEXE].map(([x, z]) => [x, z, WHITE[Math.abs(x + z) % WHITE.length]]), [-1535, -2330, PAINT.brown[0]]];
+const whiteOf = ([x, z]) => WHITE[Math.abs(x + z) % WHITE.length];
+const WALLS = [...[...LIGHT, ...WITH_ANNEXE].map((h) => [...h, whiteOf(h)]), [-1535, -2330, PAINT.brown[0]]];
+
+const nameOf = ([x, z]) => `slattaAnnexe${x},${z}`;
+export const LOOKS = Object.fromEntries(UNDER_TILES.map((t) => [nameOf(t), { style: WOOD, walls: [t[3] ? muted(whiteOf(t[3])) : WHITE[0]], stack: 0, sober: 1, plain: 1, lights: 0, ...t[2] }]));
 
 // [x, z of the middle of the house in metres, east and south, roof in the words of gables.js, panels in those of panels.js]
 const ROOFS = [
@@ -44,6 +47,9 @@ const ROOFS = [
   [-1638, -2488, 'D@4.6:6.2'], [-1663, -2494, 'W'], [-1719, -2539, 'V[1.9:7.1] L@-2:7'], [-1720, -2505, 'V[-4.9:1.4]'], [-1771, -2514, 'V[-6.5:0.2] R@0:7.5'],
   [-1888, -2433, 'U@0.1:4.2'], [-1895, -2415, 'U@0.3:4.8'], [-1943, -2393, 'U@-1.4:4.6 d@-4:1.2 d@2.4:1.2'],
 ];
+
+/** The panels alone, for tests/solar-panels.mjs. */
+export const PANELS = ROOFS.filter((r) => r[3]).map(([x, z, , solar]) => [x, z, solar]);
 
 const byPlace = (rows) => new Map(rows.map((r) => [`${r[0]},${r[1]}`, r]));
 
