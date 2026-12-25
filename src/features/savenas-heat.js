@@ -82,7 +82,7 @@ function plant(p, ground) {
   gallery(foot, head, 3, 2.8, BLUE); gallery(from(TOWER, 22.5), end, 3, 2.8, BLUE);
   const along = ([x0, , z0], [x1, , z1]) => { const l = Math.hypot(x1 - x0, z1 - z0); return [(x1 - x0) / l, (z1 - z0) / l]; };
   for (const t of [0.35, 0.58, 0.8]) { const q = mix(foot, head, t); trestle([q[0], q[1] - 1.4, q[2]], along(foot, head)); }
-  for (const t of [0.24, 0.59]) { const q = mix(from(TOWER, 22.5), end, t); trestle([q[0], q[1] - 1.4, q[2]], along(head, end)); }
+  for (const t of [0.24, 0.5]) { const q = mix(from(TOWER, 22.5), end, t); trestle([q[0], q[1] - 1.4, q[2]], along(head, end)); }
   const [tx, , tz] = from(TOWER, 0), low = ground(...TOWER);
   p.box(5.4, 7.5, 5.4, DEEP, tx, 22.6, tz);
   for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
