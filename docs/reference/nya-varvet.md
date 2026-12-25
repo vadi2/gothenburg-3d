@@ -15,3 +15,4 @@ and x -4766 to -4500 down to z 3130 (`pipeline/nya-varvet.json`, `src/buildings/
 - **Hus 59**, (-4734,2829), has a roof that is longer on one side than the other, says the book; in the game both sides are alike.
 - **Not there yet:** Långa längan goes on east of x -4500, with its middle part and clock tower, as do the houses by the square there; and what stands by the quays north of z 2500. They are still boxes. The wall round the
   cemetery, fences, drives and the paving round the big buildings.
+- **Two boxes had no house in the photo:** a lawn at (-4588,3001), a yard with containers at (-4682,2776).
