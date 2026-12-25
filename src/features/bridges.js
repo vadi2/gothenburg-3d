@@ -46,7 +46,7 @@ import { drawPiers, planPiers } from '../bridges/piers.js';
 import { drawPontoons, planPontoons } from '../bridges/pontoons.js';
 import { drawPlankDecks, drawPlankEdge, planksAt } from '../bridges/plank-shore.js';
 import { BEAM_RING, KERB_ITEMS, boulders, drawSlipway, drawStones, stonesAt } from '../bridges/slipway.js';
-import { HEAPS, drawDeck, drawFields, frihamnenShore } from '../bridges/frihamnen-shore.js';
+import { HEAPS, drawFields, drawShoreDeck, frihamnenShore, toPaths } from '../bridges/frihamnen-shore.js';
 import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
 import { freeParts, joinJetties, mix } from '../bridges/jetties.js';
 import { CELL, overHoles } from '../bridges/holes.js';
@@ -189,14 +189,12 @@ export default {
     landSupports(decks.filter((d) => d.land), structure, columns);
     const stones = [], bollards = [], granitePosts = [], tubePosts = [], chains = new Soup(THREE);
     planEdges(shore, segments); planMoat(shore, landuse);
-    for (const e of shore.edges) if (stonesAt(e.mx, e.mz)) e.side = 'stones'; else e.side = frihamnenShore(e.mx, e.mz) ?? e.side;
-    const moat = shore.edges.filter((e) => e.side);
-    ctx.materials.near('rubble', (x, z) => moat.some((e) => Math.abs(e.mx - x) < 100 && Math.abs(e.mz - z) < 100));
+    for (const e of shore.edges) e.side = stonesAt(e.mx, e.mz) ? 'stones' : frihamnenShore(e.mx, e.mz) ?? e.side;
+    const stony = shore.edges.filter((e) => e.side && e.side !== 'wild');
+    ctx.materials.near('rubble', (x, z) => stony.some((e) => Math.abs(e.mx - x) < 100 && Math.abs(e.mz - z) < 100));
     const quaysFrom = structure.n; // from this quad on it is quays, no bridges
     drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts, stones);
-    const paths = segments.filter((s) => s.t === 'road' && s.p.some((v, i) => i % 2 === 0 && v > -6500 && v < -4700 && s.p[i + 1] > 9700 && s.p[i + 1] < 11300));
-    drawDeck(structure, ground);
-    drawFields(structure, stones, ground, (x, z) => !paths.some(({ p }) => p.some((v, i) => i % 2 === 0 && i + 3 < p.length && distSqToSegment(x, z, v / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10) < 2.2)));
+    drawShoreDeck(structure, ground); drawFields(structure, stones, ground, toPaths(segments));
     ctx.posts.push({ kind: 'shore-stones', items: HEAPS.map(([ax, az, bx, bz, r]) => ({ x: ax, z: az, rot: 0, to: [bx - ax, bz - az, r] })), shade: [], parts: ({ to: [x, z, r] }) => [[0, 0, x, z, r]] });
     drawPillars(structure, (x, z) => lowWater(ground(x, z)));
     drawPosts(structure, ground);
@@ -267,7 +265,7 @@ export default {
     ctx.bridges = {
       quaysFrom,
       owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, deckUnder, heightOn: (s, x, z, within) => (poolStreets.has(s) ? floorAt(x, z, s.br ? Infinity : undefined) ?? undefined : heightOn(s, x, z, within)), trackAt, inWater, poolAt: floorAt, pierAt: (x, z) => platforms.at(x, z),
-      /** What the shore next to a place in the moat is: 'bank', 'wall' or nothing. */
+      /** What the shore next to a place in the moat is: 'bank', 'wall' or nothing; elsewhere also 'stones' or 'wild'. */
       moatSide: (x, z) => { const near = shore.edgesNear(x, z, 8); return near.length ? near.reduce((a, b) => (Math.hypot(a.mx - x, a.mz - z) < Math.hypot(b.mx - x, b.mz - z) ? a : b)).side : undefined; },
       berths: pontoons.berths,
       ownMast: (x, z) => masts.some((p) => Math.hypot(p.x - x, p.z - z) < 1), // drawn with the bridge
