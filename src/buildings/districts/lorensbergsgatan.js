@@ -31,7 +31,7 @@ const white = { style: LAMELLA, walls: ['#d5d5d3'], fresh: 1, plain: 1, roof: 'f
 const FIVE = [5.75, 8.8, 11.9, 15, 18.05], six = (at) => FIVE.map((y) => ({ y, w: 1.2, h: 1.45, at }));
 
 // 1935: windows of three panes and of two take turns with balconies, every 25.4 m the same again.
-const YELLOW = '#a59472', SLATE = '#5b646f', RUST = '#74463a';
+const YELLOW = '#a59472', SLATE = '#54585d', RUST = '#74463a';
 const brick = (to, wide, narrow, doors, more) => [
   { kind: 'rows', to, min: 20, wall: YELLOW, brick: 1, foot: 3.9, frame: RUST, rows: [6.1, 9.1, 12.1, 15.2, 18.3].flatMap((y) => [{ y, w: 2.7, h: 1.5, bars: 3, cross: 1, at: wide }, { y, w: 1.4, h: 1.5, cross: 1, at: narrow }, { y: y - 0.25, w: 2.5, h: 2, bars: 3, cross: 1, at: doors }]), ...more },
   ...doors.flatMap((m) => [4.75, 7.75, 10.75, 13.85, 16.95].map((y) => ({ kind: 'balcony', to, min: 20, hex: IRON, y, w: 2.9, m })))];
@@ -44,7 +44,7 @@ const slots = (from, n) => Array.from({ length: 6 * n }, (_, i) => { const y = 3
 const parked = (to, L, a, b, more) => [{ kind: 'patch', to, min: 30, at: [[0, L, 0, PARK, CONCRETE, 0.03], ...more] }, { kind: 'ribs', to, min: 30, hex: RIBS, dark: '#33363a', deck: '#8d8d88', a, b, y0: 3, y1: PARK - 0.4, floors: 6, every: 0.62 }];
 // A strip of green copper on the deck along the offices, from `s0` to `s1` metres along that wall.
 const strip = (s0, s1, d0, d1) => { const p = (s, d) => [603 + 0.795 * s + 0.607 * d, -792.1 + 0.607 * s - 0.795 * d]; return [...p(s0, d1), ...p(s1, d1), ...p(s1, d0), ...p(s0, d0)]; };
-const onDeck = (ring) => ({ ring, h: PARK + 1.9, wall: COPPER, cap: COPPER, blind: 1, noPlant: 1 });
+const onDeck = (ring) => ({ ring, h: PARK + 1.9, wall: COPPER, gable: COPPER, cap: COPPER, blind: 1, noPlant: 1 });
 
 const PINK = '#c8a19c', ROSE = '#bd8a84', ASH = '#bfbdb2', SEVEN = [2.05, 5.6, 9.1, 12.7, 16.2, 19.8, 23.3], FIVES = SEVEN.slice(1, 6);
 
@@ -54,7 +54,7 @@ export const LOOKS = {
   // The corner houses of the same row: no photo shows their fronts straight on.
   lorensVasa: { style: STONE, walls: ['#ddd0b3'], seed: 85, dormers: 1, hall: 5, foot: [4.3, '#cfc2a6'], sheet: '#4c5157', yard: '#d8b988', towers: [[490.6, -728, 2.9, 'dome', 1.2, 0, '#6d767c']] },
   lorensKristine: { style: STONE, walls: ['#ddd3bd'], seed: 85, dormers: 1, hall: 5, foot: [4.3, '#cfc5b0'], sheet: '#4c5157', yard: '#d8b988', towers: [[551, -806.6, 2.8, 'dome', 0.8, 0, '#5b6167'], [536.8, -788.4, 2.7, 'dome', 0.8, 0, '#5b6167']] },
-  lorensWhite: { ...white, cap: '#93bfac', deck: ['#a3c7b8'], set: [3, 1.6, '#9cc3b2'], art: [slabs(LANE, { rows: six([2.6, 5, 7.4, 9.8]) }), slabs(NORTH, { rows: six([3.4, 6, 8.6, 11.2, 13.8, 16.4]) })] },
+  lorensWhite: { ...white, cap: '#93bfac', deck: ['#a3c7b8'], set: [3, 1.6, '#9cc3b2'], art: [slabs(LANE, { rows: six([2.6, 5, 7.4, 9.8]) }), { kind: 'patch', to: LANE, min: 10, at: [0.8, 4.4, 8, 11.6].map((a) => [a, a + 3.2, 0.35, 3.1, undefined, 0.06, 1]) }, slabs(NORTH, { rows: six([3.4, 6, 8.6, 11.2, 13.8, 16.4]) })] },
   lorensWhiteLow: { ...white, cap: '#c9cac8', deck: ['#c2c2bf'], art: [slabs(LANE, { min: 10, rows: [5.8, 9.1].map((y) => ({ y, w: 0.85, h: 1.45, at: Array.from({ length: 8 }, (_, i) => 4.4 + i * 1.25) })) })] },
   // One floor of 1974: rough-cast fields under strips of glass brick, a door and a garage.
   lorensLow: { style: LAMELLA, walls: ['#a9a8a4'], blind: 1, gable: '#a9a8a4', plain: 1, hall: 1, shut: 1, noPlant: 1, roof: 'flat', cap: '#3a3f44', deck: ['#6f6b64'], art: [{ kind: 'patch', to: LANE, min: 20, at: [
@@ -69,7 +69,7 @@ export const LOOKS = {
     { y: 5.95, w: 1.05, h: 2, at: evenly(L, n), trim: ['#dccba4', 0.16], head: 1 }, { y: 9.2, w: 1.05, h: 2, at: evenly(L, n), trim: ['#dccba4', 0.16], head: 1 }, { y: 12.4, w: 1.05, h: 1.75, at: evenly(L, n), trim: ['#dccba4', 0.14] }], ledges: [[4.2, 0.28, 0.2, '#dccba4'], [11, 0.14, 0.1, '#dccba4']] },
     { kind: 'brackets', to, min: 15, hex: '#dccba4', dark: '#b7a37d', every: 0.7, h: 0.35 }]) },
   lorensPark: { style: LAMELLA, walls: [CONCRETE], blind: 1, gable: CONCRETE, plain: 1, shut: 1, roof: 'flat', cap: '#8f9a92', deck: ['#6b6f6c'], board: 0.4, tower: [onDeck(strip(2, 29, 1.5, 8)), onDeck(strip(30.5, 49, 2.5, 7.5))], art: [
-    ...parked(ROAD, 37, 4.6, 29, [...slots(0.9, 4), ...slots(29.6, 4), [0.6, 33.2, 0, 2.7, '#2b2e2c', 0.06], [0.6, 33.2, 2.7, 3, '#d3d3cd', 0.2]]), ...parked(BACK, 45, 13, 44.4, [[0, 6.4, 0, PARK, PANEL, 0.04], ...slots(9.2, 1), [13, 44.4, 0, 2.6, '#55575a', 0.05]]),
+    ...parked(ROAD, 37, 4.6, 29, [...slots(0.9, 4), ...slots(29.6, 4), [0.6, 33.2, 0, 2.7, '#2b2e2c', 0.06], ...evenly(32, 8).map((m) => [m - 0.9, m + 2.3, 0.35, 2.5, undefined, 0.08, 1]), [0.6, 33.2, 2.7, 3, '#d3d3cd', 0.2]]), ...parked(BACK, 45, 13, 44.4, [[0, 6.4, 0, PARK, PANEL, 0.04], ...slots(9.2, 1), [13, 44.4, 0, 2.6, '#55575a', 0.05], ...[14, 18, 22, 26].map((m) => [m, m + 3.2, 0.5, 2.3, undefined, 0.07, 1]), [31, 37, 0, 2.5, '#17181a', 0.07], [38, 44, 0, 2.5, '#17181a', 0.07]]),
     { kind: 'ribbon', to: NORTH, min: 40, panel: PANEL, foot: 0, a: 3, b: 54, at: [5.7, 8.9, 12.1, 15.3, 18.5], h: 1.7, every: 1.55, frame: ALU },
     { kind: 'patch', to: NORTH, min: 40, at: [[0, 54.4, 0, 3.6, '#25282a', 0.07], ...evenly(48, 10).map((m) => [m + 3.4, m + 4.6, 0.2, 3, undefined, 0.09, 1]), [2.6, 54.4, 3.6, 4.2, '#7f8f96', 2.2], ...evenly(48, 8).map((m) => [m + 2.9, m + 3.4, 0, 3.6, '#c3beb4', 0.6]),
       ...[5.7, 8.9, 12.1, 15.3, 18.5].flatMap((y) => [[3.4, 5.8, y - 1.1, y + 1.1, '#d9d9d5', 0.7], [3.6, 5.6, y - 0.8, y + 0.9, undefined, 0.72, 1]])] }] },
@@ -77,7 +77,7 @@ export const LOOKS = {
   lorensTerrace: { style: LAMELLA, walls: ['#9b9a95'], blind: 1, gable: '#9b9a95', plain: 1, hall: 1, shut: 1, noPlant: 1, roof: 'flat', cap: '#8a9298', deck: ['#8f959a'] },
   lorensShed: { style: LAMELLA, walls: ['#b7ab93'], brick: 1, plain: 1, dormers: 0, hall: 1, noPlant: 1, roof: 'gabled', pitch: 0.12, sheet: '#b9b5a4' },
   lorensGravel: { style: LAMELLA, walls: [PANEL], plain: 1, dormers: 0, hall: 4, shut: 1, roof: 'gabled', pitch: 0.58, sheet: '#565b5e', cap: COPPER, art: [
-    { kind: 'ribbon', to: BACK, min: 12, panel: '#a5947f', foot: 4.2, a: 0.4, b: 15.6, at: [5.7, 8.95, 12.2], h: 1.75, every: 1.52, frame: '#aeb0ae', post: ['#a09c95', 1.52], blind: '#33489a', blinds: [[2, 3, 5], [2, 8, 10], [1, 3, 5], [1, 7, 8]] },
+    { kind: 'ribbon', to: BACK, min: 12, panel: '#9d9080', foot: 4.2, a: 0.4, b: 15.6, at: [5.7, 8.95, 12.2], h: 1.75, every: 1.52, frame: '#aeb0ae', post: ['#a09c95', 1.52], blind: '#33489a', blinds: [[2, 3, 5], [2, 8, 10], [1, 3, 5], [1, 7, 8]] },
     { kind: 'shops', to: BACK, min: 12, wall: '#6f6861', top: 4.2, frame: '#2d2f30', head: 2.8, stone: '#77736d', at: [[0.7, 3, 1], [3.7, 5.9, 1], [6.5, 7.9], [8.2, 9.6], [9.9, 11.2], [11.5, 12.6]] }, { kind: 'patch', to: BACK, min: 12, at: [[13.1, 15.8, 0, 3.1, '#8f9293', 0.08]] }] },
   lorensBand: { style: LAMELLA, walls: ['#aaa399'], plain: 1, hall: 4, shut: 1, roof: 'flat', cap: '#8f9296', deck: ['#97907f'], board: 0.3, art: [
     { kind: 'ribbon', to: BACK, min: 12, panel: '#aaa399', foot: 4.5, a: 0.7, b: 16.3, at: [6.6, 10.15, 13.7], h: 1.75, every: 1.12, frame: '#4a3f38', gap: 0.3 },
@@ -101,10 +101,10 @@ export const LOOKS = {
 
 /** [x east, y north, look, height in metres, 2 to use it even so] */
 const HOUSES = [
-  [520, -754, 'lorensBlack', 17.4, 2], [533, -772, 'lorensGreen', 17.4, 2], [496, -729, 'lorensVasa', 17.4, 2], [553, -802, 'lorensKristine', 17, 2], [515, -710, 'lorensWhite', 19.9, 2], [528, -724, 'lorensWhiteLow', 10.6, 2],
+  [520, -754, 'lorensBlack', 17.4, 2], [533, -772, 'lorensGreen', 17.4, 2], [496, -729, 'lorensVasa', 17.4, 2], [553, -802, 'lorensKristine', 17, 2], [515, -710, 'lorensWhite', 22.9, 2], [528, -724, 'lorensWhiteLow', 10.6, 2],
   [518, -735, 'lorensLow', 4.8, 2], [540, -740, 'lorensLow', 4.8, 2], [554, -756, 'lorensBank', 11.9, 2], [562, -775, 'lorensYard', 4.6, 2], [572, -782, 'lorensBeige', 15.9, 2], [641, -793, 'lorensPark', PARK, 2],
   [650, -821, 'lorensTerrace', 3.2, 2], [668, -813, 'lorensShed', 5.2, 2], [641, -830, 'lorensGravel', 14.5, 2], [651, -843, 'lorensBand', 16.5, 2], [725, -840, 'lorensYellow', 20.7, 2], [664, -862, 'lorensYellowLow', 14, 2],
-  [682, -802, 'lorensCourt', 17.8, 2], [701, -817, 'lorensDoctors', 19.9, 2],
+  [682, -802, 'lorensCourt', 17.8, 2], [701, -817, 'lorensDoctors', 22.9, 2],
 ];
 
 export function settle(buildings) { return settlePostwar(buildings, HOUSES); }
