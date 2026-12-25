@@ -39,20 +39,23 @@ function styleOf(b, rings) {
  * drawn (over the door of a stairwell, on a wall against a neighbour, at a house near the limits of three and twelve floors), never less.
  */
 export function balconiesOf(b) {
-  const rings = b.r.map((r, i) => orient(r, i === 0)), r = rings[0], j = chance(b), look = LOOKS[b.look], own = look?.balcony;
-  let sides;
-  if (own) sides = lookSides(r, own).sides;
+  const rings = b.r.map((r, i) => orient(r, i === 0)), r = rings[0], j = chance(b), look = LOOKS[b.look];
+  let rows; // [its options, the walls it hangs on], for every entry of a list
+  if (look?.balcony) rows = [look.balcony].flat().map((own) => [own, lookSides(r, own).sides]);
   else {
     if (b.mh || look?.plain || (j * 977) % 1 >= 0.72 || styleOf(b, rings) !== LAMELLA) return [];
     const above = look?.set?.[0] ?? 0, floors = storeys(b, b.h / 10 - above, LAMELLA, look, above);
     if (floors < 3 || floors > 13) return [];
-    sides = balconySides(r).sides;
+    rows = [[null, balconySides(r).sides]];
   }
-  const out = [], every = own?.every ?? (j < 0.5 ? 3 : 4), from = own?.from ?? 1;
-  for (const i of sides) {
-    const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
-    const only = own?.at?.map((p) => Math.floor(p * bays)) ?? (own?.pairs && pairBays(L, bays, own.pairs)), end = Math.max(2, from ? bays - 1 : bays);
-    for (let q = from; q < end; q += every) if (!only || only.includes(q)) out.push([r[i] + dx * (q + 0.5) / bays, -r[i + 1] - dy * (q + 0.5) / bays, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) + 0.1]);
+  const out = [];
+  for (const [own, sides] of rows) {
+    const every = own?.every ?? (j < 0.5 ? 3 : 4), from = own?.from ?? 1;
+    for (const i of sides) {
+      const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
+      const only = own?.at?.map((p) => Math.floor(p * bays)) ?? (own?.pairs && pairBays(L, bays, own.pairs)), end = Math.max(2, from ? bays - 1 : bays);
+      for (let q = from; q < end; q += every) if (!only || only.includes(q)) out.push([r[i] + dx * (q + 0.5) / bays, -r[i + 1] - dy * (q + 0.5) / bays, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) + 0.1]);
+    }
   }
   return out;
 }

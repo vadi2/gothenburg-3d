@@ -5,6 +5,7 @@
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { groundNoise } from './terrain.js';
+import { streetY } from '../core/street-height.js';
 
 const REACH = { standard: 60, cinematic: 110 }; // m; they shrink to nothing over the last third
 const STEP = 6;     // m the camera may move before the nearest trees are chosen again
@@ -63,7 +64,7 @@ export default {
       if (!w.ends) {
         const y = (a, b) => { // a m along the street, b m away from it
           const x = t.x + w.ux * a + w.nx * b, z = t.z + w.uz * a + w.nz * b, on = a || b ? ctx.streetDetails.pavementAt(x, z) : w;
-          return on && Math.abs(on.y - w.y) < 0.12 ? ctx.heightAt(x, z) + on.y : null;
+          return on && Math.abs(on.y - w.y) < 0.12 ? streetY(ctx, x, z) + on.y : null;
         };
         const kerb = Math.max(0.3, Math.min(SIDE, w.d)), back = Math.max(0.3, Math.min(SIDE, w.width - w.d));
         const mid = y(0, 0), a = y(-SIDE, 0), b = y(SIDE, 0), c = y(0, -kerb + 0.02) ?? mid, d = y(0, back - 0.02) ?? mid;
@@ -116,7 +117,7 @@ export default {
         ends.setXYZW(i, SIDE, SIDE, SIDE, SIDE);
         const s = t.paved ? 1 : HALF * t.s + (t.foot || 0);
         feet.setX(i, t.foot || 0);
-        m.compose(pos.set(t.x, ctx.heightAt(t.x, t.z) - (t.lower ??= Math.max((ctx.sunkAt?.(t.x, t.z) ?? 0) - 0.03, 0)) + LIFT, t.z), t.paved ? turn.setFromUnitVectors(Y, up.set(n[0], n[1], n[2])).multiply(askew) : turn.setFromUnitVectors(Y, up.set(n[0], n[1], n[2])), size.set(s, 1, s));
+        m.compose(pos.set(t.x, streetY(ctx, t.x, t.z) - (t.lower ??= Math.max((ctx.sunkAt?.(t.x, t.z) ?? 0) - 0.03, 0)) + LIFT, t.z), t.paved ? turn.setFromUnitVectors(Y, up.set(n[0], n[1], n[2])).multiply(askew) : turn.setFromUnitVectors(Y, up.set(n[0], n[1], n[2])), size.set(s, 1, s));
         mesh.setMatrixAt(i, m);
         kinds.setXYZW(i, t.onRock ? 0.25 : t.paved, t.tint, t.sp === SPRUCE ? 1 : 0, t.s);
       });
