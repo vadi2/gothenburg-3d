@@ -24,11 +24,15 @@ const northTop = (x, z) => 15.2 + (z - N) * 0.068, naveTop = (x, z) => 20.9 - Ma
 const SWITCH = [-1210.6, -163.6];
 const TOWERS = [[-28.7, -23.4], [23.7, 29.1]].map(([a, b]) => rect(a, b, -42.7, N)); // glass stairs towards Lindholmsallén
 const LOW = [[-20.5, -7.1], [7.4, 21]].map(([a, b]) => rect(-66.4, -END, a, b)); // two floors before the south-western end
+// The posts of the canopies and of the landings at the glass stairs.
+const POSTS = [[63.65, -11], [63.65, -7.5], [63.65, 24.6], [63.65, 30.4], [-52, -39.45], [-46.9, -39.45], [-22.1, 39.35], [-18.7, 39.35], [34, 39.35], [37.4, 39.35], [-63.45, -5.9], [-63.45, 0.6], [-20.6, -39.6], [31.9, -39.6]].map(([x, z]) => rect(x - 0.18, x + 0.18, z - 0.18, z + 0.18));
 
 export default [
-  { name: 'Nya maskinverkstaden', at: ORIGIN, also: [[0, 25], [0, -25]].map(spot), origin: ORIGIN, heading: TURN, door: [62, 0], build: works, solids: [...TOWERS, ...LOW] },
-  { name: 'Härderiet', at: [-1282.85, -274], origin: [-1282.85, -274], heading: -43.1, door: [14, 0], build: hardening },
-  { name: 'Transformatorstationen', at: SWITCH, origin: SWITCH, heading: 30.5, door: [-14, 2], build: transformers, solids: [rect(-16.2, -13.1, -4.6, 1.9)] },
+  { name: 'Nya maskinverkstaden', at: ORIGIN, also: [[0, 25], [0, -25]].map(spot), origin: ORIGIN, heading: TURN, door: [62, 0], build: works, solids: [rect(-END, END, N, OFFICE_S), ...TOWERS, ...LOW, ...POSTS],
+    gone: [[-1398.4, -371.5]] }, // a shed where a glass stair stands,
+  { name: 'Härderiet', at: [-1282.85, -274], origin: [-1282.85, -274], heading: -43.1, door: [14, 0], build: hardening, solids: [rect(-12.65, 12.65, -8.45, 8.45)] },
+  { name: 'Transformatorstationen', at: SWITCH, origin: SWITCH, heading: 30.5, door: [-14, 2], build: transformers, open: true, unplanted: true, // the outline on the map lies up to 2 m off the walls
+    solids: [rect(-13.1, 13.1, -6.1, 6.1), rect(-16.2, -13.1, -4.6, 1.9), rect(6.8, 9.8, 6.1, 8.9)] },
 ];
 
 /** A canopy of heavy yellow steel before a door, open to the wall. */
@@ -100,11 +104,11 @@ function works(p, f, drop) {
   canopy(f, p, E, 24.6, 30.4, 2.9, 3.4);
   const O = alongX(OFFICE_S, 1); win(f, O, 55.6, 12.2, 1, 1.45, 2, 1, RED); win(f, O, 55.6, 4, 1, 2.6, 2, 2, RED);
 
-  // Towards Lindholmsallén: ribbons above, tall windows below, two stairs of glass between dark walls, a great window over the entrance at the end.
+  // Towards Lindholmsallén: ribbons above, tall windows below, two stairs of glass between dark walls, a great window over the entrance at the end. No downpipe where a door is.
   const L = alongX(N, -1), taken = (x, w) => [[-28.7, -23.4], [23.7, 29.1]].some(([a, b]) => x + w / 2 > a - 0.2 && x - w / 2 < b + 0.2);
-  for (const i of range(9)) ledge(f, L, RED, Math.max(-END + 0.1, Math.min(END - 0.2, -END + i * BAY)) - 0.07, Math.max(-END + 0.1, Math.min(END - 0.2, -END + i * BAY)) + 0.07, 0, 15, 0.14);
+  for (const i of range(9)) if (i !== 6) ledge(f, L, RED, Math.max(-END + 0.1, Math.min(END - 0.2, -END + i * BAY)) - 0.07, Math.max(-END + 0.1, Math.min(END - 0.2, -END + i * BAY)) + 0.07, 0, 15, 0.14);
   win(f, L, -50.2, 6.2, 7.6, 7, 5, 4, RED, BLUE); canopy(f, p, L, -52, -46.9, 2.9, 5);
-  for (const i of range(7)) for (const d of [0.27, 0.73]) { const x = -END + (i + 1 + d) * BAY; if (!taken(x, 5.2)) { win(f, L, x, 8.6, 5.2, 2.1, 6, 1, RED, BLUE); win(f, L, x, 1, 4.6, 3.4, 5, 2, RED); } }
+  for (const i of range(7)) for (const d of [0.27, 0.73]) { const x = -END + (i + 1 + d) * BAY; if (!taken(x, 5.2)) { win(f, L, x, 8.6, 5.2, 2.1, 6, 1, RED, BLUE); if (i === 1 && d > 0.5) win(f, L, x + 0.7, 1, 3.2, 3.4, 4, 2, RED); else win(f, L, x, 1, 4.6, 3.4, 5, 2, RED); } } // narrower beside the door of the stair
   for (const ring of TOWERS) {
     const [x0, x1] = [ring[0][0], ring[1][0]], z = ring[0][1];
     for (const e of edges(ring)) if (e.n[1] !== 1) wall(f, e, foot, 12.9, DARK);
@@ -115,7 +119,7 @@ function works(p, f, drop) {
 
   // Away from it: the same bays, two grey stairs flush with the wall, each with an entrance beside it.
   const Q = alongX(SOUTH, 1), stairs = [[-18.7, -13.9], [37.4, 42.2]], busy = (x, w) => stairs.some(([a, b]) => x + w / 2 > a - 4 && x - w / 2 < b + 0.2);
-  for (const i of range(8)) ledge(f, Q, RED, Math.max(-END + 0.1, -END + i * BAY) - 0.07, Math.max(-END + 0.1, -END + i * BAY) + 0.07, 0, 15, 0.14);
+  for (const i of range(8)) if (i !== 3) ledge(f, Q, RED, Math.max(-END + 0.1, -END + i * BAY) - 0.07, Math.max(-END + 0.1, -END + i * BAY) + 0.07, 0, 15, 0.14);
   for (const [a, b] of stairs) { field(f, Q, DARK, a, b, 0, 11.9, 0.02); win(f, Q, b - 1, 5.4, 1.1, 5.2, 1, 3, DARK, BLUE); canopy(f, p, Q, a - 3.4, a, 2.5, 5.2); }
   for (const i of range(7)) for (const d of [0.27, 0.73]) { const x = -END + (i + d) * BAY; if (busy(x, 5)) continue; win(f, Q, x, 9.6, 5, 1.5, 4, 1, RED); field(f, Q, BLIND, x - 2.4, x + 2.4, 10.5, 11.05, 0.07); win(f, Q, x, 1, 3.6, 3.6, 4, 3, RED); field(f, Q, BLIND, x - 1.7, x + 1.7, 3.7, 4.55, 0.07); }
   win(f, Q, 49.6, 9.8, 6, 1.6, 6, 1, RED); field(f, Q, BLIND, 46.7, 52.5, 10.7, 11.35, 0.07);
@@ -136,7 +140,7 @@ function works(p, f, drop) {
   }
   canopy(f, p, W, -5.9, 0.6, 2.7, 5);
 
-  for (const [P, t0, t1] of [[E, N, OFFICE_S], [W, N, SOUTH], [L, -END, END], [Q, -END, OFFICE]]) field(f, P, PLINTH, t0, t1, foot, 0.35, 0.03);
+  for (const [P, t0, t1] of [[E, N, OFFICE_S], [W, N, SOUTH], [L, -END, END], [Q, -END, OFFICE], [O, OFFICE, END]]) field(f, P, PLINTH, t0, t1, foot, 0.35, 0.03);
 }
 
 /** The hardening shop. x towards the south-east, where its gate is; z towards the south-west, where the roof is lowest. */
@@ -145,7 +149,7 @@ function hardening(p, f, drop) {
   for (const s of [-1, 1]) {
     wall(f, { a: [s * X, -Z], b: [s * X, Z], n: [s, 0], len: 2 * Z }, foot, top, RUST); wall(f, { a: [-X, s * Z], b: [X, s * Z], n: [0, s], len: 2 * X }, foot, top, SHEET);
     const P = board([0, s * Z], [1, 0], [0, s]), end = board([s * X, 0], [0, 1], [s, 0]);
-    for (const i of range(60)) ledge(f, P, SHEET, -X + 0.1 + i * 0.42, -X + 0.27 + i * 0.42, 0.5, top(0, s * Z) - 0.3, 0.06);
+    for (const i of range(60)) ledge(f, P, SHEET, -X + 0.1 + i * 0.42, -X + 0.27 + i * 0.42, 0.5, s > 0 ? 5.5 : top(0, s * Z) - 0.3, 0.06);
     for (const [Q, w] of [[P, X], [end, Z]]) field(f, Q, PLINTH, -w, w, foot, 0.5, 0.07);
     for (const t of [-Z, Z]) ledge(f, end, SHEET, t - 0.1, t + 0.1, 0.5, top(0, t) - 0.1, 0.1);
   }

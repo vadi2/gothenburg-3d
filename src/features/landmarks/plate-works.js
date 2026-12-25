@@ -67,6 +67,7 @@ export function slab(f, x0, x1, z0, z1, mid, top, hex, over, edge = EDGE) {
 }
 
 function works(p, f, drop) {
+  count = 0; // other models use `win` too: the same panes whatever was built before
   const foot = -drop - 0.5;
   const alongX = (z, s) => board([0, z], [1, 0], [0, s]), alongZ = (x, s) => board([x, 0], [0, 1], [s, 0]); // walls measured in x, or in z
   const wallX = (z, s, x0, x1, y0, y1, hex) => wall(f, { a: [x0, z], b: [x1, z], n: [0, s], len: x1 - x0 }, y0, y1, hex);
