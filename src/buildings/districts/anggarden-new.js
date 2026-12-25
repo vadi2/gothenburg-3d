@@ -9,7 +9,7 @@ export const LOOKS = {
   anSheetHall: { style: LAMELLA, walls: ['#dedcd5'], roof: 'hipped', pitch: 0.14, sheet: '#66757f', plain: 1, chimneys: [{ at: [0.27, 0.43, 0.58, 0.74], size: [0.35, 0.35], up: 0.7, col: '#cfd3d4' }], stack: 0 },
   anKiosk: { style: WOOD, walls: ['#778899'], roof: 'hipped', pitch: 0.4, sheet: '#c07878', plain: 1 },
   anBlackShed: flat('#33393c', '#2a2e30', { style: WOOD, walls: ['#4b4d4c'], brick: 1 }),
-  anGardenShed: flat('#454745', '#33393c', { eaves: 0, style: PLAIN, walls: ['#6f675b'], street: 1, gates: [-1, 0] }), // along the fence east of the university's yard, open to the yard
+  anGardenShed: flat('#454745', '#33393c', { style: PLAIN, walls: ['#6f675b'], street: 1, gates: [-1, 0] }), // along the fence east of the university's yard, open to the yard
   // The work yard of the parks department on Vedbacken: docs/reference/stora-anggarden.md.
   anCartShed: { style: PLAIN, walls: ['#8f948c'], roof: 'gabled', pitch: 0.22, eaves: 0, street: 1, sheet: '#5f7683', gates: [-1, 0], solar: { to: [-1, 0], over: [0.2, 0.72] } },
   anYardShed: { style: PLAIN, walls: ['#8b8f8b'], roof: 'gabled', pitch: 0.3, street: 1, sheet: '#49535c', gates: [1, 0] },
