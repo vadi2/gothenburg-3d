@@ -27,6 +27,9 @@ GROUND = {"WEST": 151600, "EAST": 154400}  # EPSG:3007
 # The valley of Säveån north of the yards of the railway: the works at Sävenäs, the estate and the barracks at Kviberg, villas in Utby (T68). It has a piece of ground of its own, as heights() keeps only one.
 AREAS["kviberg"] = (3759, 2360, 4500, 3330)
 GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE": 6401500, "NORTH": 6402400}}
+# West of the barracks: the new quarter by the tram, the brick quarters of the forties and the small wooden houses north of it, works by Säveån, and behind the fields the south of Kortedala (T54)
+AREAS["kvibergwest"] = (3200, 2500, 3759, 3330)
+GROUNDS["kvibergwest"] = {"WEST": 151000, "EAST": 152100, "SOUTH": 6401000, "MIDDLE": 6402400, "NORTH": 6404400}
 LISTS = ["grimmered-far-south.json"]  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the southern edge of the height grid, z 5168
 LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map in "far"
 COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along the edge of the map; all but a few have a ridge, whatever the colour of their roofs
