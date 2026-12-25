@@ -103,7 +103,7 @@ export const LOOKS = {
   schoolTiledSunNorth: schoolSun([[0.1, 0.45], [0.5, 0.93]], [0.3, 0.73]),
   schoolTiledSun: schoolSun([[0.03, 0.24], [0.26, 0.5], [0.51, 0.73], [0.74, 0.97]], [0.12, 0.27, 0.42, 0.73]),
   // On the southern one both are to the west, the dormers above a narrow strip of panels; `at` runs from the south there.
-  schoolTiledSunSouth: { ...SCHOOL_TILED, solar: { parts: [[0.12, 0.23], [0.31, 0.54], [0.56, 0.95]].map((part) => [-0.92, -0.39, ...part, 0.58, 0.9]) }, boxes: { col: '#8d9a96', sill: 0.5, at: [0.17, 0.41, 0.67], wide: 1, to: [-0.92, -0.39] } },
+  schoolTiledSunSouth: { ...SCHOOL_TILED, solar: { parts: [[0.12, 0.23], [0.31, 0.54], [0.56, 0.95]].map((part) => [-0.92, -0.39, ...part, 0.6, 0.9]) }, boxes: { col: '#8d9a96', sill: 1.04, at: [0.17, 0.41, 0.67], wide: 1, to: [-0.92, -0.39] } },
   schoolCells: SCHOOL_CELLS,
   schoolFelt: { style: LAMELLA, walls: ['#d9c6b4'], roof: 'flat', cap: '#d8d5cc', board: 0.35, deck: ['#5d666c'], plain: 1 },
   // Workshops at the southern end of Doktor Bex gata: a stair of low ridged roofs in red sheet; the walls are a guess.
@@ -116,7 +116,7 @@ export const LOOKS = {
   schoolShed: { style: LAMELLA, walls: ['#6f726f'], fresh: 1, roof: 'flat', cap: '#8f979c', felt: '#aab1b6', board: 0.25, plain: 1, sober: 1, noPlant: 1, solar: { at: [[-23.8, 2236.2, -28, 2243.8, 2.1], [-21.6, 2237.4, -25.8, 2245, 2.1], [-19.5, 2238.6, -23.6, 2246.2, 2.1], [-17.3, 2239.8, -21.4, 2247.4, 2.1], [-15.1, 2241, -19.2, 2248.6, 2.1], [-12.9, 2242.2, -17, 2249.8, 2.1]] } },
   schoolLink: { style: LAMELLA, walls: ['#c9a288'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.5, deck: ['#6b5a50'], plain: 1 },
   schoolWing: { style: LAMELLA, walls: ['#d8d6cf'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.4, deck: ['#6d6a42'], planted: 1 },
-  schoolGrey: { style: MODERN, walls: ['#a3a7a3'], seed: 60, roof: 'flat', cap: '#59616a', board: 0.4, deck: ['#6d777a'] },
+  schoolGrey: { style: MODERN, walls: ['#a3a7a3'], seed: 60, roof: 'flat', cap: '#59616a', board: 0.4, deck: ['#4e5a62'] },
   schoolPale: { style: MODERN, walls: ['#d3d1c8'], seed: 60, roof: 'flat', cap: '#e4e4df', board: 0.4, deck: ['#c9cdcf'] },
   // Doktor Westrings gata: point houses of dark red brick under two gabled roofs that cross, a small lantern where they meet.
   westring: { style: LAMELLA, walls: ['#6e4a42'], brick: 1, roof: 'gabled', cross: 1, pitch: 0.5, tiles: 1, felt: '#d8977a', sober: 1, hood: [1.3, 1.1, 1, '#8b979f', 0, '#9aa8b2'], balcony: { cols: WHITE, every: 2, min: 13 } },
@@ -133,7 +133,7 @@ export const LOOKS = {
   slabWhite: { style: LAMELLA, walls: ['#dcd9cf'], plain: 1, roof: 'flat', deck: ['#d3d5d3'], cap: '#e2e1db', board: 0.4 },
   schoolWhite: { style: MODERN, walls: ['#e4e2da'], seed: 60, roof: 'flat', deck: ['#565f60'], cap: '#dddbd2', board: 0.4 },
   schoolSlate: { style: LAMELLA, walls: ['#d9d3c4'], roof: 'gabled', pitch: 0.3, felt: '#717c88', plain: 1 },
-  slabShop: { style: MODERN, walls: ['#a98d78'], seed: 60, roof: 'flat', cap: '#dcdcd6', board: 0.4, deck: ['#73868f'] },
+  slabShop: { style: MODERN, walls: ['#a98d78'], seed: 60, roof: 'flat', cap: '#dcdcd6', board: 0.4, deck: ['#5d7580'] },
   slabGarage: { style: MODERN, walls: ['#c9c6bb'], plain: 1, roof: 'flat', cap: '#d5d2c8', board: 0.3, deck: ['#aaa698'] },
   // Geovetarcentrum: pale yellow brick. The older half lies under dark red sheet, a street of glass between them, the rest under grey.
   geoRed: { style: LAMELLA, walls: ['#d3c096'], brick: 1, plain: 1, sober: 1, roof: 'flat', cap: '#8a4a48', board: 0.4, deck: ['#7d5a54'] },

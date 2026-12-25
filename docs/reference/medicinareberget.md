@@ -45,3 +45,10 @@ The hall of 2025 (-1,2206), its link and wing, the gym (188,2274) and the pavili
 ## Others
 Two slabs at Doktor Forselius backe (944,3235 planted roof; 993,3236 solar cells); rows at 246,2981 and 273,3028; workshops under red sheet at 484,2902; the pavilion at Linnéplatsen,
 -851,1962, whose sheet slopes up to a flat middle (photo; its orange front is OpenStreetMap's). **Guess:** their walls.
+
+## Colours of roofs, checked house by house
+
+Measured on 25 December: the middle colour of 1,044 roofs in Norra Guldheden, Guldheden and Änggården in the game from straight above at 14:00, against the city's photo of 2025, leaving out the darker half of each roof.
+The game's sun lifts a mid-grey a good deal, so a colour copied off the photo comes out near white. For a flat roof (`deck`), lightness L of CIELAB: 37 in the table shows as 43 to 48, 40 as about 50, 44 as about 60, 48 as 68, 54 as 71, 62 as 78.
+About 60 flat roofs were nearly white or nearly black where the photo has blue-grey, among them the villas on Thorild Wulffsgatan, the laboratories and Medicinarlängan. The two pale ones at -684,2236 and -668,2294 were black.
+Roofs of tiles were left alone: there the photo shows the sunlit slope and the shaded one, and the comparison mostly tells which of the two was measured.

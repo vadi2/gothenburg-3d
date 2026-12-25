@@ -28,19 +28,19 @@ export const LOOKS = {
   gsPaleCopper: metal({ ...CROSS, cross: 1 }, YELLOW, '#a9c3ad'),
   gsKiosk: metal(HIPPED, PALE, '#c0636a'),
   // Azalea café, sports huts: grey sheet.
-  gsSheet: metal(HIPPED, PALE, '#76848a'),
+  gsSheet: metal(HIPPED, PALE, '#606d74'),
   gsSheetCross: metal(CROSS, GREY, '#5d666b'),
   gsSheetGabled: metal(VILLA, GREY, '#666e74'),
   gsCopperHipped: metal({ ...HIPPED, style: MODERN, seed: 80 }, '#c9d2ce', '#9cc5b3'),
   // The halls: white edges round low roofs.
-  gsHall: metal({ style: LAMELLA, roof: 'gabled', pitch: 0.12, plain: 1, sober: 1 }, '#d9dad6', '#7b8286'),
+  gsHall: metal({ style: LAMELLA, roof: 'gabled', pitch: 0.12, plain: 1, sober: 1 }, '#d9dad6', '#606c72'),
   gsHallFlat: flat('#a9aeb0', '#868c91', '#dfe2e2'),
   gsLong: tiled({ style: LAMELLA, roof: 'hipped', bend: 1, tiles: 1, pitch: 0.4, plain: 1 }, '#d9b99a', '#8f8575'), // 342,3079: the wall shows, a pale orange
   // Garages, stores and transformers: roofs with moss, of pale or dark felt, white; the white ones on Frölundaborgs allé have red walls (2025).
-  gsMoss: flat(PLASTER, '#83733f', '#d9d8d2'),
-  gsMossDark: flat('#8f897d', '#776a50', '#6b6353'),
+  gsMoss: flat(PLASTER, '#6d6148', '#d9d8d2'),
+  gsMossDark: flat('#8f897d', '#5f5a4b', '#6b6353'),
   gsFelt: flat(PLASTER, '#565b5f', '#cfd1cf'),
-  gsFeltPale: flat(PLASTER, '#8d9498', '#a9aeb0'),
+  gsFeltPale: flat(PLASTER, '#555c5f', '#a9aeb0'),
   gsBlue: flat(PLASTER, '#a9b9bf', '#c5cccd'),
   gsWhite: flat(WHITE, '#e2e4e2', '#e2e4e2'),
   gsWhiteRed: flat('#b5615a', '#e6e7e5', '#e6e7e5'),
@@ -48,7 +48,7 @@ export const LOOKS = {
   gsSchool: metal({ style: LAMELLA, roof: 'hipped', wings: 1, pitch: 0.22, brick: 1, plain: 1, sober: 1 }, '#b9a27c', '#59615f'),
   // The round tower of homes, white with rows of small windows, and round its western half a lower shell in pale blue-grey sheet and glass (2021, 2025).
   gsRound: flat('#e2e4e4', '#474c50', '#e2e4e4', { board: 0.6, sober: 0 }),
-  gsShell: { style: MODERN, walls: ['#a3b1b8'], seed: 80, roof: 'flat', deck: ['#54595d'], cap: '#dfe2e2', board: 0.4 },
+  gsShell: { style: MODERN, walls: ['#a3b1b8'], seed: 80, roof: 'flat', deck: ['#7d888f'], cap: '#dfe2e2', board: 0.4 },
 };
 
 const HOUSES = [

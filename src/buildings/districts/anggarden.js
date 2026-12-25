@@ -3,7 +3,7 @@
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
-const RED_SHEET = { col: '#9a5a4b', every: 7 }, GREY = '#7d868a', BRICK = '#8f5d4c', YELLOW = '#b99f74', COPPER = '#8db5a6';
+const RED_SHEET = { col: '#9a5a4b', every: 7 }, GREY = '#7d868a', DARK = '#4c5861', BRICK = '#8f5d4c', YELLOW = '#b99f74', COPPER = '#8db5a6';
 const WHITE = '#e6e3da', CREAM = '#e0cf9f', STONE = '#c6cbca', MOSS = '#bfc9b3', PINK = '#dcbfae';
 const boarded = (walls, roof, pitch = 0.75) => ({ style: WOOD, walls, roof, dormers: RED_SHEET, pitch });
 /** A row or pair of the 1920s, hipped, or of the 1930s, ridged, each in one colour with small dormers in red sheet. */
@@ -31,8 +31,8 @@ export const LOOKS = {
   angVillaSheet: { style: WOOD, walls: [WHITE, STONE], roof: 'gabled', felt: '#8d8a84' },
   angTarred: { style: WOOD, walls: ['#4a3a30', '#54433a'], roof: 'gabled', dormers: 1, pitch: 0.95 },
   angBlue: { style: WOOD, walls: ['#8796a1'], roof: 'gabled', felt: '#b98f7c', dormers: 1, pitch: 0.95 },
-  // Villas of the 1950s and later under low roofs of grey sheet; two under dark hips.
-  angSheet: render(['#d9d5ca', '#c9b9a0', '#a88d78'], flat(GREY, '#6c7478')),
+  // Villas of the 1950s and later under low, dark roofs; two under dark hips.
+  angSheet: render(['#d9d5ca', '#c9b9a0', '#a88d78'], flat(DARK, '#454e55')),
   angDark: { style: WOOD, walls: ['#8b7f70'], roof: 'hipped', bend: 1, felt: '#5e5a55', tiles: 1, pitch: 0.45 },
   // The tram hall Slottsskogen, two roofs side by side; the orange walls are OpenStreetMap's. The pair of the 1950s beside the dark hips has brown tiles.
   angTrams: { style: INDUSTRY, walls: ['#c98d68'], brick: 1, ...flat('#5f6972', '#8b9398') },
@@ -44,7 +44,7 @@ export const LOOKS = {
   angGarage: { style: PLAIN, walls: [WHITE, '#8c4336', CREAM], roof: 'gabled', pitch: 0.45 },
   angStoreRed: { style: PLAIN, walls: [WHITE], roof: 'gabled', sheet: '#b0605c', pitch: 0.45 },
   angGarageDark: { style: PLAIN, walls: ['#8b7f70'], roof: 'hipped', felt: '#5e5a55', pitch: 0.45 },
-  angGarageFlat: { style: PLAIN, walls: ['#d9d5ca'], ...flat(GREY, '#6c7478') },
+  angGarageFlat: { style: PLAIN, walls: ['#d9d5ca'], ...flat(DARK, '#454e55') },
   // The two long rows of 1939 along the main road, with wooden fronts of 1989 under dark sheet.
   angHsb: { style: WOOD, walls: ['#dcdad2'], roof: 'gabled', sheet: '#5d696d', pitch: 0.18, sober: 1 },
   // The teachers' house of 1923 round its garden, and the eight rendered slabs of 1945.
@@ -66,22 +66,23 @@ export const LOOKS = {
   botCopper: brick(BRICK, { roof: 'hipped', wings: 1, pitch: 0.6, eaves: 0.4, sheet: '#93bfae' }),
   botEnd: brick(BRICK, { roof: 'hipped', pitch: 0.3, sheet: '#9aa3ab' }),
   botGate: brick(BRICK, { roof: 'hipped', pitch: 0.9, eaves: 0.4, felt: '#b87455' }),
-  botWorkshop: brick(BRICK, flat('#66747d', '#8b9398')),
+  botWorkshop: brick(BRICK, flat('#505c63', '#8b9398')),
   botMarine: brick(BRICK, { roof: 'hipped', pitch: 0.7, eaves: 0.4, felt: '#b87a58', dormers: { col: COPPER, every: 5.5 } }),
-  botShed: { style: WOOD, walls: ['#7a3a30'], roof: 'gabled', sheet: '#3d4144', pitch: 0.3 },
+  botShed: { style: WOOD, walls: ['#7a3a30'], roof: 'gabled', sheet: '#55616a', pitch: 0.3 },
   botPlanted: brick(BRICK, flat('#7d7a4e', '#5b5f61')),
   botStore: { style: WOOD, walls: ['#8a3a2e'], roof: 'gabled', pitch: 0.8 },
-  botHouse: brick('#a08c78', flat('#93a0a8', '#8b979d')),
-  botInstitute: brick('#a08c78', flat('#c3c9cb', '#a9b0b3')),
+  botHouse: brick('#a08c78', flat('#7f8c92', '#8b979d')),
+  botWing: brick('#a08c78', flat('#4c565c', '#6c777c')),
+  botInstitute: brick('#a08c78', flat('#98a5a8', '#a9b0b3')),
   // The children's hospital of 1909, brownish yellow brick under tiled hips; the university's houses round it.
   uniChildren: brick('#a08d72', { roof: 'hipped', wings: 1, tiles: 1, pitch: 0.75, felt: '#c47c5a', eaves: 0.5 }),
   uniPassage: brick('#a08d72', { roof: 'gabled', sheet: '#a5624f', pitch: 0.3 }),
   uniGlass: { style: MODERN, walls: ['#a9b9bd'], ...flat('#cfd9da', '#e4e7e6') },
-  uniLift: { style: MODERN, walls: ['#8d979b'], ...flat('#8f9ba2', '#6c777c') },
+  uniLift: { style: MODERN, walls: ['#8d979b'], ...flat('#66727b', '#6c777c') },
   uniCrown: render(['#cfc6b2'], flat('#4e5357')),
-  uniYellow: brick(YELLOW, flat('#8896a1', '#8b9599')),
-  uniRed: brick(BRICK, flat('#8f9aa2', '#7a848b')),
-  uniWhite: render(['#dedcd5'], flat('#4e5357')),
+  uniYellow: brick(YELLOW, flat('#545f67', '#8b9599')),
+  uniRed: brick(BRICK, flat('#4f585e', '#7a848b')),
+  uniWhite: render(['#dedcd5'], flat('#505b63')), uniPale: render(['#dedcd5'], flat('#c3c9ca')), uniMossy: render(['#dedcd5'], flat('#4e4531')),
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look.
@@ -168,11 +169,11 @@ const HOUSES = [
   [-951, 2664, 'botOffice'], [-968, 2659, 'botCopper'], [-982, 2675, 'botEnd'], [-994, 2687, 'botGate'], [-1004, 2701, 'botGate'], [-1018, 2727, 'botMarine'], [-1008, 2713, 'botPlanted'], [-990, 2725, 'botWorkshop'], [-909, 2646, 'botPlanted'],
   [-920, 2634, 'botShed'], [-881, 2652, 'botShed'], [-927, 2663, 'botInstitute'], [-770, 2435, 'uniWhite'],
   // Botanhuset, cut by the edges of its roofs: pipeline/blocks/anggarden.py.
-  [-949, 2854, 'botHouse'], [-967, 2837, 'botHouse'], [-986, 2817, 'botHouse'], [-965, 2810, 'botHouse'], [-944, 2824, 'botHouse'], [-932, 2838, 'botHouse'], [-1014, 2797, 'botInstitute'], [-959, 2869, 'botInstitute'], [-983, 2842, 'botInstitute'],
+  [-949, 2854, 'botHouse'], [-967, 2837, 'botHouse'], [-986, 2817, 'botHouse'], [-965, 2810, 'botHouse'], [-944, 2824, 'botHouse'], [-932, 2838, 'botHouse'], [-1021, 2789, 'botWing'], [-1012, 2805, 'botInstitute'], [-959, 2869, 'botInstitute'], [-983, 2842, 'botInstitute'],
   // Medicinareberget.
-  [-662, 2224, 'uniChildren'], [-675, 2257, 'uniChildren'], [-686, 2317, 'uniChildren'], [-669, 2294, 'uniWhite'], [-685, 2285, 'uniPassage'], [-653, 2242, 'uniGlass'],
-  [-684, 2236, 'uniWhite'], [-636, 2252, 'uniLift'], [-438, 2087, 'uniCrown'], [-467, 2107, 'uniGlass'], [-444, 2187, 'uniWhite'],
-  [-709, 2182, 'uniRed'], [-690, 2190, 'uniRed'], [-648, 2363, 'uniWhite'], [-676, 2406, 'uniWhite'], [-681, 2355, 'uniWhite'],
+  [-662, 2224, 'uniChildren'], [-675, 2257, 'uniChildren'], [-686, 2317, 'uniChildren'], [-669, 2294, 'uniPale'], [-685, 2285, 'uniPassage'], [-653, 2242, 'uniGlass'],
+  [-684, 2236, 'uniPale'], [-636, 2252, 'uniLift'], [-438, 2087, 'uniCrown'], [-467, 2107, 'uniGlass'], [-444, 2187, 'uniWhite'],
+  [-709, 2182, 'uniRed'], [-690, 2190, 'uniRed'], [-648, 2363, 'uniWhite'], [-676, 2406, 'uniMossy'], [-681, 2355, 'uniWhite'],
   // The lower parts of the laboratories; their wings are in medicinareberget.js.
   [-459, 2259, 'uniYellow'], [-461, 2285, 'uniYellow'], [-445, 2243, 'uniYellow'], [-434, 2288, 'uniYellow'], [-434, 2233, 'uniYellow'], [-457, 2262, 'uniYellow'], [-426, 2259, 'uniYellow'], [-439, 2223, 'uniYellow'], [-467, 2303, 'uniYellow'],
   [-494, 2285, 'uniYellow'], [-436, 2323, 'uniYellow'], [-522, 2388, 'uniYellow'], [-514, 2289, 'uniYellow'],

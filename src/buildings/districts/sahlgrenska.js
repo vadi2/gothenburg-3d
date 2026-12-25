@@ -58,7 +58,7 @@ export const LOOKS = {
   shTiled: brick(ridged({ pitch: 0.8, felt: ORANGE })),
   shTiledBrown: brick(ridged({ pitch: 0.8, felt: '#8d6455' })),
   // Pale houses with low grey roofs, and those of sheet and concrete.
-  shPale: { style: LAMELLA, walls: ['#d3cfc4'], ...ridged({ pitch: 0.3, sheet: '#8a9399' }), plain: 1, sober: 1 },
+  shPale: { style: LAMELLA, walls: ['#d3cfc4'], ...ridged({ pitch: 0.3, sheet: '#5d696f' }), plain: 1, sober: 1 },
   shPaleTurned: { style: LAMELLA, walls: ['#d3cfc4'], roof: 'hipped', bend: 1, pitch: 0.3, sheet: '#8a9399', plain: 1, sober: 1 },
   shPaleFlat: { style: LAMELLA, walls: ['#cfc9bb'], ...flat('#c5c7c4'), plain: 1, sober: 1 },
   shYellow: brick(flat(DARK, '#8a8d8c'), '#bfa77c'),
@@ -66,9 +66,9 @@ export const LOOKS = {
   // The dental school: bands of windows in brownish walls, pale roofs round low dark ones.
   // One storey and more below its wings, felted dark, twelve lanterns in three rows.
   shDentalMiddle: { style: MODERN, walls: ['#a08a80'], seed: 80, ...flat('#4d5358', '#6a7176', { tower: lanterns }) },
-  shDental: { style: MODERN, walls: ['#a08a80'], seed: 80, ...flat('#c0c4c6', '#a7abad') },
+  shDental: { style: MODERN, walls: ['#a08a80'], seed: 80, ...flat('#909b9c', '#a7abad') },
   shKiosk: brick({ roof: 'hipped', pitch: 0.35, eaves: 0.6, sheet: GREEN }),
-  shBridge: { style: MODERN, walls: ['#aeb6ba'], seed: 60, ...flat('#b4babd') },
+  shBridge: { style: MODERN, walls: ['#aeb6ba'], seed: 60, ...flat('#7a8286') },
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look.

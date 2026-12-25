@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { LIT } from './facade.js';
 
-const BRICK = paint('#a59074', 'brick'), CONCRETE = paint('#b9b4a8', 'ochre'), FLOOR = paint('#8f8a7f', 'paving'), FELT = paint('#8494a0', 'roofing'), IRON = paint('#2c3032', 0), EDGE = paint('#d2cdc0', 'step');
+const BRICK = paint('#a59074', 'brick'), CONCRETE = paint('#b9b4a8', 'ochre'), FLOOR = paint('#8f8a7f', 'paving'), FELT = paint('#5d6b74', 'roofing'), IRON = paint('#2c3032', 0), EDGE = paint('#d2cdc0', 'step');
 
 const R = 20, ARCHES = 24, HALF = 1.72, SPRING = 7.1, TOP = 17.1, DEEP = 1.1;
 

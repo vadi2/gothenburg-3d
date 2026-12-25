@@ -21,14 +21,14 @@ const frame = (ox, oz, dx, dz) => {
 };
 // The laboratories all lie along these two directions. A roof leans off its foot in the photo, the more the higher it is: each house has its own zero.
 const labs = (du, dv) => frame(-451.4 + du * 0.718 - dv * 0.696, 2219 + du * 0.696 + dv * 0.718, 0.718, 0.696);
-const lab = (at, more) => brick('#b99f74', '#8896a1', '#8b9599', { noPlant: 1, solar: { at }, ...more });
+const lab = (at, more) => brick('#b99f74', '#74818b', '#8b9599', { noPlant: 1, solar: { at }, ...more });
 /** The four wings of experimental biomedicine, `h` high, with square exhausts of white sheet that stand 4 m above the roof. */
 const wing = (h, cells, stacks) => {
   const f = labs(4.2, 2.1);
   return lab(f.cells(cells), { tower: stacks.map(([u, v]) => f.box(u - 0.7, u + 0.7, v - 0.7, v + 0.7, h + 4.2, '#dfe1e0', '#dfe1e0', { style: PLAIN })) });
 };
 const crown = labs(4.8, 2.5), white = labs(2.4, 1), natrium = labs(4.5, 3.1), forensic = frame(-496.3, 2057.9, 0.474, -0.881);
-const slab = (at) => render('#d8d0bd', '#c5cace', '#d9d8d1', { noPlant: 1, solar: { at } });
+const slab = (at) => render('#d8d0bd', '#6f7a81', '#d9d8d1', { noPlant: 1, solar: { at } });
 /** On one of the three slabs of Medicinarlängan. */
 const long = (ox, oz, rects) => slab(frame(ox, oz, 0.882, -0.471).cells(rects));
 
@@ -48,9 +48,9 @@ export const LOOKS = {
   }),
   // The conference centre of 1994 in red brick under pale blue sheet, Academicum of 2004 under pale green.
   mbLyktan: brick('#9a5f4a', '#8796a4', '#a9b4bd'),
-  mbLyktanSquare: brick('#9a5f4a', '#8796a4', '#a9b4bd', { noPlant: 1, solar: { at: labs(1.5, 0.8).cells([[-29, -19.5, -89.5, -86.2], [-27, -19.8, -86, -83], [-32.4, -29, -90.3, -89.2], [-35.5, -31.5, -88, -77], [-31.5, -29.5, -85, -80],
+  mbLyktanSquare: brick('#9a5f4a', '#485361', '#a9b4bd', { noPlant: 1, solar: { at: labs(1.5, 0.8).cells([[-29, -19.5, -89.5, -86.2], [-27, -19.8, -86, -83], [-32.4, -29, -90.3, -89.2], [-35.5, -31.5, -88, -77], [-31.5, -29.5, -85, -80],
     [-27.5, -20.5, -80.5, -78], [-31, -20.5, -78, -75], [-33.5, -31, -76.3, -75], [-27, -20.3, -74.8, -73.8]]) } }),
-  mbAcademicum: later('#6f756f', 80, '#a8b9b5', '#646b64', { noPlant: 1, solar: { at: labs(1.8, 1).cells([[-22.5, -13.7, -141.3, -128.7], [-12, -3, -140.8, -128]]) } }),
+  mbAcademicum: later('#6f756f', 80, '#8c9c99', '#646b64', { noPlant: 1, solar: { at: labs(1.8, 1).cells([[-22.5, -13.7, -141.3, -128.7], [-12, -3, -140.8, -128]]) } }),
   // The laboratories of the 1990s on the slope (the glass roof along their northern side is not built); the low houses of the administration; machines.
   mbLab: later('#d6cfbf', 60, '#e3e4e0', '#b7bdbd'),
   mbOffice: render('#7b6a5b', '#6b5a50', '#4b423c'),
@@ -66,21 +66,21 @@ export const LOOKS = {
   mbLundberg: lab(labs(2.5, 1).cells([[80, 96, 125.5, 127], [80, 102, 129, 131], [83.5, 98, 133.5, 136.5], [98.5, 109, 133.5, 136.5], [110, 122, 133.5, 136.5], [110, 124, 128.5, 131], [27.5, 41, 148.5, 150.5], [27.5, 44.5, 151.5, 154],
     [31, 39.5, 157, 159.8], [40.5, 57.5, 157, 159.8], [59, 71, 157, 159.8], [55.5, 77, 148.5, 150.2], [52.5, 77, 151.5, 154]])),
   // Forensic medicine: a slab of red brick with a box for the machines, and low houses under moss.
-  mbForensic: brick('#8f5d4c', '#8f9aa2', '#7a848b', { noPlant: 1, tower: forensic.box(-10, 15.8, -11.5, -0.7, 18.8, '#8d979d', '#9aa5ad', { style: PLAIN, noPlant: 1 }), solar: { at: forensic.cells([[-8.3, -4, -10, -6.7], [0.3, 3.8, -10, -7], [5, 14.5, -10.3, -7.2], [-8.3, -4, -5, -1.7], [1.5, 14.5, -5.5, -2]], 3) } }),
-  mbForensicLow: brick('#8f5d4c', '#8f9aa2', '#7a848b'),
+  mbForensic: brick('#8f5d4c', '#5f6b75', '#7a848b', { noPlant: 1, tower: forensic.box(-10, 15.8, -11.5, -0.7, 18.8, '#8d979d', '#9aa5ad', { style: PLAIN, noPlant: 1 }), solar: { at: forensic.cells([[-8.3, -4, -10, -6.7], [0.3, 3.8, -10, -7], [5, 14.5, -10.3, -7.2], [-8.3, -4, -5, -1.7], [1.5, 14.5, -5.5, -2]], 3) } }),
+  mbForensicLow: brick('#8f5d4c', '#5f6b75', '#7a848b'),
   mbMoss: brick('#8f5d4c', '#7c7030', '#6d6f66', { planted: 1 }),
   // Behind the children's hospital: a pale raised roof on a dark one, and a dark one that is nearly all panels, round a long raised roof.
   mbCrown: render('#cfc6b2', '#4e5357', '#c9cbc8', { noPlant: 1, tower: crown.box(-119, -90.8, -90.6, -79.8, 19, '#d0ccbd', '#c9c5b6', { style: PLAIN, noPlant: 1 }),
     solar: { at: [...crown.cells([[-89, -70.5, -91.6, -90.2], [-88, -76.4, -83, -80], [-74.5, -71.3, -88, -83], [-88, -76, -78.5, -75.5]]), ...crown.cells([[-101, -96, -89.3, -86.3], [-95.7, -91.7, -89, -87.7], [-101, -96, -84.8, -79.9], [-93.8, -91.8, -84.5, -80]], 2.9)] } }),
-  mbPanels: render('#dedcd5', '#59646e', '#e0e1df', { noPlant: 1, tower: white.box(-92.5, -64.5, -26.5, -12.5, 8.8, '#c9cdce', '#6a7680', { style: PLAIN, noPlant: 1 }),
+  mbPanels: render('#dedcd5', '#4a545d', '#e0e1df', { noPlant: 1, tower: white.box(-92.5, -64.5, -26.5, -12.5, 8.8, '#c9cdce', '#6a7680', { style: PLAIN, noPlant: 1 }),
     solar: { at: [...white.cells([[-103, -97.5, -39.3, -19], [-103.3, -98, -18, -7], [-97.5, -94, -17.5, -11], [-94.5, -80.5, -37.5, -32], [-79.5, -63, -36, -31], [-62.3, -52.3, -38, -27], [-57.5, -52.8, -25.5, -15.5], [-58, -53, -14.5, -4.5],
       [-63, -60, -10, -6.3], [-58.5, -54, -1, 11], [-65, -62, 7, 13.8], [-97, -81.5, -10.8, -5.5]]), ...white.cells([[-91.8, -65.2, -25.7, -20.5]], 2.5)] } }),
   // Medicinarlängan: three cream slabs across the long low house, pale roofs. The round hall by the southern slab lies under grey felt.
-  mbSlabNorth: long(-394.7, 2432.9, [[6.5, 11.5, -0.7, 5.3], [16, 37.5, 3.5, 5.5], [21.3, 26.6, -0.7, 3.5], [30.4, 34, -0.7, 3.5], [7, 21, 7.7, 11.1], [21.8, 37.6, 7.7, 11.1], [41.5, 57, -8.2, -3], [58, 71, -8.2, -3],
-    [48.7, 52, -0.4, 1.6], [56, 61, -0.4, 1.6], [65, 70.3, -0.4, 1.6]]),
+  mbSlabNorth: { ...long(-394.7, 2432.9, [[6.5, 11.5, -0.7, 5.3], [16, 37.5, 3.5, 5.5], [21.3, 26.6, -0.7, 3.5], [30.4, 34, -0.7, 3.5], [7, 21, 7.7, 11.1], [21.8, 37.6, 7.7, 11.1], [41.5, 57, -8.2, -3], [58, 71, -8.2, -3],
+    [48.7, 52, -0.4, 1.6], [56, 61, -0.4, 1.6], [65, 70.3, -0.4, 1.6]]), deck: ['#9aa09f'] },
   mbSlabMiddle: long(-366.7, 2484.7, [[0.8, 6, -10.1, -2.9], [7, 12.8, -8.7, -5.3], [20.6, 27.3, -8.7, -5.3], [30.8, 34, -8.5, -5.5], [7, 38.5, -5.1, -3.3], [7.8, 39, -1.4, 2.2]]),
   mbSlabSouth: long(-349.7, 2542.6, [[8.8, 24.7, -3.2, 2.3], [2.3, 8.9, 4.3, 9], [10.3, 19.3, 4.2, 5.8], [20.3, 29, 4.2, 5.8], [9.3, 30.7, 7, 9], [31, 36.3, 5.2, 9]]),
-  mbRound: { style: MODERN, walls: ['#cfc9bb'], seed: 60, roof: 'flat', deck: ['#8d9497'], cap: '#a5abad', board: 0.4 },
+  mbRound: { style: MODERN, walls: ['#cfc9bb'], seed: 60, roof: 'flat', deck: ['#787f82'], cap: '#a5abad', board: 0.4 },
   // A laboratory under a white roof with two small fields of panels.
   mbWhiteRoof: render('#cfc9bb', '#e6e7e5', '#e9eae8', { noPlant: 1, solar: { at: [[-411.8, 2456.1, -409.6, 2461.1, 3.2], [-420.5, 2453.4, -418.3, 2458.4, 3.2]] } }),
   mbHut: render('#6a6f70', '#3d4144', '#c9cbc8', { board: 0.3 }),
