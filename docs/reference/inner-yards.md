@@ -5,7 +5,7 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
 **From data**
 - What is a yard: ground from which at least three quarters of all directions end at a house wall before a street (outlines of the houses and the
   streets of the map). Yards the map knows (gardens, playgrounds, squares) stay as mapped.
-- Lawn, gravel or paved: the city's aerial photo of 2025, taken before the leaves came out. Green is lawn. Grey in the sun stays paved. The rest is gravel.
+- Lawn, gravel or paved: the city's aerial photo of 2025, taken before the leaves came out. Green is lawn. Grey in the sun stays paved. The rest is gravel, but where the game already draws grass that grass stays unless the photo clearly shows gravel.
 
 - Outside the yards the game knows paved ground only every 32 m. Where the photo shows grass on ground that would be drawn as paving, a strip of grass
   lies there (about 430 strips, 6.3 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
