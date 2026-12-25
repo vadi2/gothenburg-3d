@@ -14,6 +14,7 @@ Source: the city's aerial photos (Ortofoto, CC0) of 2015, 2017, 2019 and 2021, l
   gave three of them 7.2 m. The wings of the ring come to about 3 m, the floor on top of the bodies to 2.5 m.
 
 ## Guessed
+- 4.5 m of wall on the three houses whose ground falls most, so that the slope does not bury them.
 - The walls of the pairs, pale; windows and doors everywhere. That the lower parts in front of the pairs are not lower in the game.
 
 ## Still wrong
