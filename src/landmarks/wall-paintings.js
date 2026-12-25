@@ -123,7 +123,7 @@ function cranes(g, r) {
 
 /** Kålltorpsgatan 2, the culture house: a garden on the sea bed, kelp and corals in a light that goes from turquoise to yellow. */
 function seabed(g, r) {
-  const W = 13.7, H = 7.4, light = g.createLinearGradient(0, 0, W, 0);
+  const W = 13.7, H = 7.2, light = g.createLinearGradient(0, 0, W, 0);
   [[0, '#12918f'], [0.3, '#63b98a'], [0.52, '#eed977'], [0.75, '#6fc08e'], [1, '#139a9c']].forEach(([k, c]) => light.addColorStop(k, c));
   g.fillStyle = light; g.fillRect(-1, -1, 20, 20);
   spray(g, W / 2, H, 4.2, '255,244,176', 0.7); for (let i = 0; i < 16; i++) spray(g, r(0, W), r(0, 3), r(0.8, 2), i % 2 ? '16,92,88' : '30,130,96', 0.35);
@@ -365,10 +365,10 @@ function thicket(g, r) {
 export const PAINTINGS = [
   { name: 'Bruksgatan', house: [-34711, -22398], path: [[-3481, 2231.5], [-3471.1, 2239.8]], shape: [[0.12, 0.9], [12.8, 0.9], [12.8, 8.55], [0.12, 8.55]], size: [12.68, 7.65], sharp: 76, draw: (g, r) => { g.translate(0, -0.85); shoal(g, r); } },
   { name: 'Sunnerviksgatan', house: [-36611, 14485], path: [[-3661.1, -1448.5], [-3669.2, -1439.5]], shape: [[0, 0.35], [12.1, 0.35], [12.1, 9.9], [0, 9.9]], size: [12.1, 9.55], sharp: 76, bare: true, draw: lighthouse },
-  // The gable towards the car park, west of the open gallery along the house's east side: the ridge stands left of the middle of what is painted.
-  { name: 'Kålltorp', house: [30285, 10123], path: [[3028.5, -1012.3], [3017.7, -1007.9]], shape: [[2.6, 0.2], [11.6, 0.2], [11.6, 5.2], [5.83, 7.3], [2.6, 6.1]], size: [9, 7.1], sharp: 90, draw: cranes },
-  // The low south end of the long house, over and between four glazed doors.
-  { name: 'Kåken', house: [30065, 10538], path: [[2993.7, -1048.7], [3006.5, -1053.8]], shape: [[0.04, 0], [13.74, 0], [13.74, 4.8], [0.04, 4.8]], size: [13.7, 4.8], sharp: 76, draw: (g, r) => { g.scale(1, 4.8 / 7.4); seabed(g, r); } },
+  // The gable towards the car park, up to the white band; left of it, where the wall stays bare, the real house has an open gallery.
+  { name: 'Kålltorp', house: [30285, 10123], path: [[3028.5, -1012.3], [3017.7, -1007.9]], shape: [[2.6, 0.2], [11.6, 0.2], [11.6, 6.55], [2.6, 6.55]], size: [9, 6.35], sharp: 90, draw: cranes },
+  // The south end of the workshops in src/features/landmarks/harlanda-prison.js, over and between four glazed doors.
+  { name: 'Kåken', path: [[2993.7, -1048.7], [3006.5, -1053.8]], shape: [[0.04, 0], [13.74, 0], [13.74, 7.15], [0.04, 7.15]], size: [13.7, 7.15], sharp: 76, draw: seabed },
   // On the long side towards Kungsportsplatsen, at its west corner: the photo looks up Östra Hamngatan past the wall's left edge, so it is not the end wall.
   { name: 'Östra Hamngatan', house: [1552, -2861], path: [[155.2, 286.1], [222.3, 266.5]], shape: [[0.02, 4.6], [7.72, 4.6], [7.72, 16.25], [0.02, 16.25]], size: [7.7, 11.65], sharp: 76, draw: (g, r) => { g.translate(-0.15, -0.25); g.scale(0.91, 0.91); ship(g, r); } },
   // On the white wall of src/features/landmarks/valhalla-ip.js: its line EAST from the other end, 5 cm clear of its face (half its thickness is 0.12 m). Move them together.
