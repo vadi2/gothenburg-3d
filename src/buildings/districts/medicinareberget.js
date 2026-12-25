@@ -86,7 +86,7 @@ export const LOOKS = {
   // A laboratory under a white roof with two small fields of panels.
   mbWhiteRoof: render('#cfc9bb', '#e6e7e5', '#e9eae8', { noPlant: 1, solar: { at: [[-411.8, 2456.1, -409.6, 2461.1, 3.2], [-420.5, 2453.4, -418.3, 2458.4, 3.2]] } }),
   mbHut: render('#6a6f70', '#3d4144', '#c9cbc8', { board: 0.3 }),
-  mbDome: { style: PLAIN, walls: ['#b4b8b9'], roof: 'flat', shut: 1, street: 1, noPlant: 1, sheet: '#bcc1c3', towers: [[-272.6, -2479.7, 4.4, 'shell', 0]] }, // round, silver, on a low wall: 5 m high by its shadow
+  mbDome: { style: PLAIN, walls: ['#b4b8b9'], roof: 'flat', shut: 1, street: 1, noPlant: 1, towers: [[-272.6, -2479.7, 4.4, 'shell', 0, 1, '#bcc1c3']] }, // round, silver, on a low wall: 5 m high by its shadow
 };
 groundAll(LOOKS);
 
