@@ -25,6 +25,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [suburbs.md](suburbs.md) | 1950s to 1970s: flat roofs, bands of windows, dark brick and hedges; Högsbo lies in closed forest |
 | [grimmered.md](grimmered.md) | The villas are white and cream, few are red; the rows with sheet dormers; Dalaskolan; the mosque in yellow brick with domes and a minaret |
 | [hagen.md](hagen.md) | Beyond the old edge of the map: grey and orange roofs of the shops on Långedragsvägen, the turrets, the allotments; the walls are a guess |
+| [nya-varvet.md](nya-varvet.md) | The old naval station: yellow and red wooden houses of the 1700s and 1800s, Långa längan, the prison, and the villas behind; what the city museum's book says, and what is a guess |
 | [jattesten.md](jattesten.md) | Grey slabs of about 1955 with blue, green or lemon stairwells, balconies on the sunny side; the shops with the tall chimney |
 | [tolered.md](tolered.md) | The 200 m row at Gamla Björlandavägen with red and green garages; two rows of yellow brick with green balconies |
 | [villa-walls.md](villa-walls.md) | Colours of the villas on western Hisingen, read house by house off leaning aerial photos: most of what can be read is white |
@@ -120,6 +121,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [sannegardshamnen.md](sannegardshamnen.md) | White and cream homes round a boat harbour, house by house; pontoons, quays, lamps. Red brick and red roofs are wrong here |
 | [gotaverken-halls.md](gotaverken-halls.md) | The shipyard's halls are dark red brick up to 28 m, with orange plaster and red sheet; measured elevations of M1 |
 | [uni3.md](uni3.md) | Five houses of glass on feet of pale stone by Lindholmsallén: green, blue, black, brass and red, with heights and window rows |
+| [ramberg-foot.md](ramberg-foot.md) | Two houses at the foot of Ramberget: black stepped flats of 2020 and the pointed offices Tillgängligheten |
 | [building-sites-2026.md](building-sites-2026.md) | The new Central Station is open (in the game since #612); the new peninsula is a building site (so in the game since #652) |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
@@ -271,7 +273,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Plaskis, Älvsborgsplan | -2784,2415 | Pool right since #864, limes since #1012; the school behind is yellow brick since | playgrounds-and-small-places |
 | Seminarieparken | -712,1757 | The house right since #865, tunnel and beds since #1111, its glass drops since T02's round 41 | playgrounds-and-small-places |
 | Röhsska museet | 366,772 | Right since #1058 | playgrounds-and-small-places |
-| Uni3 with Hotel The Pier, Lindholmen | -1130,-440 | Five houses built by hand (T43); no signs, no bridge between the brass and the red house | uni3 |
+| Uni3 with Hotel The Pier, Lindholmen | -1130,-440 | Five houses built by hand (T43), the golden footbridge too; no signs | uni3 |
 | Götaplatsen at dusk | 686,1019 | No lines of light, Poseidon not lit | gotaplatsen-pier-scandinavium |
 | Scandinavium's entrance | 1198,772 | Fixed (T16 round 28): open floor of slabs, no spruces at the doors; the low steps and a real pine model are missing | gotaplatsen-pier-scandinavium |
 | Gustaf Adolfs torg, north side | 8,43 | The houses right since #883, the statue since #1058 | torget-library-kuggen |

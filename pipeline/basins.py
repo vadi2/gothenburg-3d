@@ -2,7 +2,7 @@
 
 Usage: python3 -I pipeline/basins.py [DATA_DIR]   (default: public/data)
 Run after build_city.py, and after build_terrain.py if that runs: it levels the ground under them, by the edges' height in the city's height model (Höjdmodell 2022, CC0):
-64.0 m above the sea round the five, which all have the same level, and their water 0.3 m lower; 68.9 m round the pond. Running it twice changes nothing. The lawns and the drive between them: src/yards/riding-ground.js.
+64.0 m above the sea round the five, which all have the same level, and their water 0.3 m lower in reality (the game draws it at the ground); 68.9 m round the pond. Running it twice changes nothing. The lawns and the drive between them: src/yards/riding-ground.js.
 """
 import json, pathlib, sys
 
