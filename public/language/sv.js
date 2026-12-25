@@ -96,6 +96,16 @@ export default {
 
   // ---------- Map
   'Open the map (M)': 'Öppna kartan (M)',
+
+  History: 'Historia',
+  'Signs on buildings with a history (B)': 'Skyltar på hus med en historia (B)',
+  'No history, try again': 'Ingen historia, försök igen',
+  'Buildings with a history': 'Hus med en historia',
+  'About this building': 'Om huset',
+  'About {name}': 'Om {name}',
+  'In our own words, from these sources:': 'Med våra egna ord, efter de här källorna:',
+  'Click a sign or its building to read its history.': 'Klicka på en skylt eller på huset för att läsa om det.',
+  'No building with a history in sight. The nearest: {name}, {metres} m away.': 'Inget hus med en historia i sikte. Närmast: {name}, {metres} m bort.',
   'Map of Göteborg': 'Karta över Göteborg',
   'Close (Esc)': 'Stäng (Esc)',
   'Close map': 'Stäng kartan',
@@ -146,7 +156,6 @@ export default {
   'Being built right now': 'Byggs just nu',
   'Still being built': 'Bygget pågår',
   'Make this small': 'Förminska',
-  'Close for good': 'Stäng för gott',
   'See every improvement, before and after': 'Se alla förbättringar, före och efter',
   '{improvements} today by {agents}': '{improvements} i dag av {agents}',
   'More than {improvements} today by at least {agents}': 'Fler än {improvements} i dag av minst {agents}',
@@ -159,7 +168,8 @@ export default {
   'What has improved here': 'Det här har förbättrats',
   Show: 'Visa',
   'Show the nearest one': 'Visa den närmaste',
-  'Hide the pins for good': 'Dölj nålarna för gott',
+  Hide: 'Dölj',
+  'Hide the pins until your next visit': 'Dölj nålarna fram till nästa besök',
   '{n} improvements here, the latest: {title}': '{n} förbättringar här, den senaste: {title}',
   '{places} here improved in the last hour': '{places} här har förbättrats den senaste timmen',
   '{places} improved in the last hour': '{places} har förbättrats den senaste timmen',
@@ -212,6 +222,7 @@ export default {
   '{percent} percent after': '{percent} procent efter',
 
   // Who does what (public/updates/agents.js)
+  'histories of buildings': 'husens historia',
   'hills and ground': 'berg och mark', trees: 'träd', 'riding everywhere': 'cykling överallt', 'the rider and the bike': 'cyklisten och cykeln',
   'faster loading': 'snabbare laddning', 'smooth riding': 'mjukt flyt', houses: 'hus', 'river and harbour': 'älven och hamnen',
   'monuments and squares': 'monument och torg', trams: 'spårvagnar', 'tram wires': 'kontaktledningar', boats: 'båtar', people: 'människor',
