@@ -26,7 +26,7 @@ const row = (wall, more) => ({ style: WOOD, walls: [wall], roof: 'gabled', tiles
 const low = (wall) => ({ style: LAMELLA, walls: [wall], roof: 'flat', felt: '#4e595f', fresh: 1, plain: 1, noPlant: 1 });
 const shop = (wall, felt) => ({ style: MODERN, walls: [wall], roof: 'flat', felt });
 
-/** The barracks of 1895. The large ones are drawn by src/features/kviberg-barracks.js; these are their looks on the map and the small ones. */
+/** The small houses of the barracks: red brick, sheet or tiles. The large ones are models: src/features/kviberg-barracks.js. */
 const barracks = (more) => ({ style: LAMELLA, walls: ['#7f4637'], brick: 1, roof: 'hipped', tiles: 1, sheet: '#3d4347', pitch: 0.7, plain: 1, ...more });
 
 // Middle of each house (x east, z south, metres) and its look; then height in decimetres, 1 to set it whatever was measured.
@@ -69,7 +69,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kviberg', [
   // ... and its shops and nursery
   [3856.2, -2852.5, shop('#8a8f90', '#5d6a72')], [3871.6, -2814.9, shop('#a9a59a', '#5b6f7a')], [3927.2, -2834.7, slab('#c9a45a', SUN, { style: MODERN, balcony: undefined, sheet: '#5b6f80', pitch: 0.2, solar: { to: SUN } })],
   // The barracks, and what was added for sport and school
-  [3852.7, -3090.1, barracks({ roof: 'hipped' })], ...all(barracks({ wings: 1 }), [[3804.7, -3116.7], [3898.5, -3121.2], [3913.3, -3220.1]]), ...all(barracks({ roof: 'gabled', pitch: 0.5 }), [[3784.2, -3214.2], [3803.8, -3263.7]]),
+  ...all(barracks({ roof: 'gabled', pitch: 0.6 }), [[3785.4, -3295.1], [3907.5, -3301.2]]),
   ...all({ ...barracks({ pitch: 0.8 }), sheet: undefined, felt: '#b4674b' }, [[3981.2, -3140.6]]), [3989.4, -3102.1, { style: WOOD, walls: ['#9c4b3c'], roof: 'gabled', tiles: 1, felt: '#b4674b', pitch: 0.6 }], [3975.8, -3090.4, { style: WOOD, walls: ['#9c4b3c'], roof: 'gabled', tiles: 1, sheet: '#5a5f60', pitch: 0.35 }],
   [4000.7, -3273.7, flat('#8d8f88', '#6b6144')], [4054.6, -3132.8, { style: MODERN, walls: ['#b98a5a'], roof: 'flat', felt: '#69757c', noPlant: 1 }], [4214.6, -3144.7, { style: MODERN, walls: ['#d5d6d2'], roof: 'flat', felt: '#b9c2c8', noPlant: 1 }],
   [4334.6, -3184.8, { style: MODERN, walls: ['#8f5c4a'], brick: 1, roof: 'flat', felt: '#59656d', noPlant: 1 }], [4341.4, -3253.6, flat('#8f5c4a', '#515a66')],
