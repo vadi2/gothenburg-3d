@@ -538,13 +538,12 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
   for (const [x, z, s] of ctx.gardenTrees ?? []) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: s * (0.92 + lot() * 0.16), sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in the garden of a landmark
   // Sown by outskirts.js right beyond the map, where one rides so close that its simple models would show. They come late on a slow line.
   while (ctx.outskirtsComing) yield true;
-  for (const [x, z, width, tall, spruce, luck, a] of ctx.edgeTrees ?? []) {
+  for (const [x, z, , tall, spruce, luck, a] of ctx.edgeTrees ?? []) {
     if (++n % 200 === 0) yield;
     const sp = spruce ? SPRUCE : luck < BIRCHES ? BIRCH : LINDEN;
     const known = x > mask.minx && x < mask.maxx && z > mask.minz && z < mask.maxz; // the raster ends before the last of them
     if ((known && !free(x, z, streetsAt(x, z))) || crowded(x, z, 2.2) || ctx.farLineAt?.(x, z)) continue; // the last: streets and paths out there
-    const s = tall / TOP[sp], wide = Math.max(NARROWEST, Math.min(WIDEST[sp] * SPREADING, width / (2 * REACH[sp] * s))); // as sown, but no wider than in a closed wood
-    const k = bucket(x, z), t = { x, z, sp, s, sunk: 0, a, tint: (luck * 7) % 1, wide, next: taken.get(k) };
+    const k = bucket(x, z), t = { x, z, sp, s: tall / TOP[sp], sunk: 0, a, tint: (luck * 7) % 1, wide: 1, next: taken.get(k) };
     trees.push(t);
     taken.set(k, t);
   }
