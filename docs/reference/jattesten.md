@@ -11,7 +11,8 @@ Code: `src/buildings/districts/jattesten.js`.
 ## Seen
 - Four floors: a plastered cellar floor above the ground with small windows high up, and three floors clad in grey sheets (1960).
   Low saddle roof, grey. White balcony fronts, in pairs, single ones at the corners.
-- **Only the stairwells are coloured**: light blue, pea green or lemon. The map gives that colour to the whole house, so the game had blue and green houses.
+- **Photos from the street show the reverse on two slabs: dark slate walls, pale stairwells, see [jattesten-centre.md](jattesten-centre.md#the-slabs-walls-and-stairwells-the-other-way-round) (T29).**
+- **Only the stairwells are coloured** (the register's text; the photos above show otherwise on two slabs): light blue, pea green or lemon. The map gives that colour to the whole house, so the game had blue and green houses.
 - 18 slabs have a stairwell about every 13.6 m, on the shady side; the balconies are on the other side, south or west. Vents on the roof stand in pairs over the stairwell side.
 - Four have larger flats, with a stairwell every 20 m. On Jättestensgatan's 58 m slab and the 96 m one paths lead to the same side as the balconies.
 - Roofs of three slabs are white in 2025 (two of them carry solar panels, which are not built).
