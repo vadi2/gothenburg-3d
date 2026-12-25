@@ -36,7 +36,7 @@ export default {
     const iron = Object.fromEntries(Object.entries(RAIL_COLOURS).map(([name, c]) => [name, new THREE.Color(c)]));
     const bridges = [], ends = [], cycleEnds = [], later = []; // footpaths, once all streets are known
 
-    const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns);
+    const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns, ctx.bridges?.onGround);
     ctx.pathRise = rise.at; // how much higher a cycle path lies by a kerb
 
     const onSquare = (x, z) => { const on = squares(x, z); return on?.r > 0.7 ? null : on; }; // not in a yard of gravel
