@@ -86,9 +86,9 @@ function* indexStreets(segments, bridges) {
   }
   for (const p of bays) { // the street it belongs to: that says how wide the road is and what kind
     const x = (p.ax + p.bx) / 2, z = (p.az + p.bz) / 2;
-    let best = Infinity;
+    let best = 3;
     for (const o of grid.near(x, z, 10)) {
-      if (o.kind !== MAJOR || o.cls === 'layby' || Math.abs(o.ux * p.ux + o.uz * p.uz) < 0.8) continue;
+      if (o.kind !== MAJOR || o.cls === 'layby' || Math.abs(o.ux * p.ux + o.uz * p.uz) < 0.6) continue;
       const d = Math.sqrt(distSq(o, x, z)) - o.hw;
       if (d < best) { best = d; p.street = o; }
     }

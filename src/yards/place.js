@@ -21,6 +21,7 @@ import { placeThickets } from './thicket.js';
 import { placeAllotments } from './allotments.js';
 import { placeRocks } from './rocks.js';
 import { layersOf } from '../core/spare-time.js';
+import { DEEPEST, nearKerb } from '../core/near-kerb.js';
 
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
 const HOMES = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
@@ -76,9 +77,9 @@ export function* placeRows(ctx) {
   const byStreet = (x, z, room, byWall) => {
     const reach = Math.max(room, 0.6);
     // Spots are asked about in rows: from where the last one was one often knows that no wide street can be near enough.
-    if (far.dist - Math.hypot(x - far.x, z - far.z) > widest / 2 + reach + PAVED + byWall + 0.01) return false;
-    const big = ctx.nearestRoad(x, z, STREET, wide);
-    far.x = x; far.z = z; far.dist = big ? big.dist : STREET;
+    if (far.dist - Math.hypot(x - far.x, z - far.z) > widest / 2 + DEEPEST + reach + PAVED + byWall) return false;
+    const big = nearKerb(ctx, x, z, STREET, wide);
+    far.x = x; far.z = z; far.dist = big ? big.street : STREET;
     return big !== null && big.dist < big.seg.width / 2 + reach + (KERBED.has(big.seg.cls) ? PAVED + byWall : 0.4);
   };
   /** Lawn or garden, away from everything that is walked, ridden or stood on. room: m from the edge of a path. wild: in a wood instead. */

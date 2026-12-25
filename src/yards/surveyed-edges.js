@@ -3,12 +3,13 @@
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { KERBED } from '../core/road-width.js';
+import { nearKerb } from '../core/near-kerb.js';
 
 const MEET = 6; // m between two lines of one kind that belong to the same garden, a drive between them at most: one paint, one height
 const WALL = 0.51; // m: a wall that is not measured, see stoneWall()
 const STEP = 0.8, SHORTEST = 0.7, LONGEST = 9; // m
 const PAVED = 2.25, INTO = 0.6, ALONG = 2; // m: the pavement of street-details.js; how far into the carriageway a line may lie and still be meant to stand beside it, and how far if it runs along the street
-const WAYS = [(s) => !s.bridge, (s) => !s.bridge && (s.width > 6 || KERBED.has(s.cls))]; // a path may be nearer than the edge of a wide street
+const WAYS = [(s) => !s.bridge && s.cls !== 'layby', (s) => !s.bridge && s.cls !== 'layby' && (s.width > 6 || KERBED.has(s.cls)), (s) => s.cls === 'layby']; // a path may be nearer than the edge of a wide street
 const ROUND = Array.from({ length: 8 }, (_, k) => [0.9 * Math.cos((k * Math.PI) / 4), 0.9 * Math.sin((k * Math.PI) / 4)]); // m; further than ASIDE
 const ORDER = ['wall', 'hedge', 'fence'], ASIDE = [0, 0.35, -0.35, 0.65, -0.65], ON_WALL = 0.45; // what stands there first counts; m
 
@@ -27,7 +28,7 @@ function beside(ctx, p) {
     for (let k = 1; k <= many; k++) {
       const bx = i ? p[i - 2] + ((p[i] - p[i - 2]) * k) / many : p[0], bz = i ? p[i - 1] + ((p[i + 1] - p[i - 1]) * k) / many : p[1];
       let x = bx, z = bz;
-      const way = ctx.nearestRoad(x, z, 8, (s) => !s.bridge && KERBED.has(s.cls)), half = way ? halfOf(way, x, z) : 0;
+      const way = nearKerb(ctx, x, z, 8, (s) => !s.bridge && KERBED.has(s.cls)), half = way ? halfOf(way, x, z) : 0;
       const along = way && ((i > 0 && runs(i, way)) || (i + 3 < p.length && (i === 0 || k === many) && runs(i + 2, way)));
       if (way && way.dist > Math.max(0.5, half - (along ? ALONG : INTO)) && way.dist < half + PAVED) { const by = (half + PAVED) / way.dist; x = way.x + (x - way.x) * by; z = way.z + (z - way.z) * by; }
       // Two points moved by different streets, or round a corner, may change places: the second is one too many.

@@ -7,6 +7,7 @@ import { orient } from '../buildings/shapes.js';
 import { estates, OTHERS } from './estates.js';
 import { KERBED, roadWidth } from '../core/road-width.js';
 import { layersOf } from '../core/spare-time.js';
+import { DEEPEST, nearerEdge } from '../core/near-kerb.js';
 
 const PAVED_WAYS = new Set([...KERBED, 'living_street']); // may have a pavement beside them,
 const PAVED = 2.3;        // m wide
@@ -40,7 +41,7 @@ export function* placeDoorThings(ctx) {
     if (!(++n % 400)) yield;
   }
 
-  const kerbed = (s) => PAVED_WAYS.has(s.cls), anyWay = ctx.roadsNearby(), kerbedWay = ctx.roadsNearby(kerbed);
+  const kerbed = (s) => PAVED_WAYS.has(s.cls), anyWay = ctx.roadsNearby(), street = ctx.roadsNearby((s) => s.cls !== 'layby' && kerbed(s)), layBy = ctx.roadsNearby((s) => s.cls === 'layby');
   // The spots asked about lie close together: from where the last one was one often knows that no path, and no street with a pavement, can be near enough.
   const clear = { x: 0, z: 0, dist: 0 }; // dist: m from there to the nearest path or street, at least
   const onPath = (x, z) => {
@@ -51,9 +52,9 @@ export function* placeDoorThings(ctx) {
   };
   const widest = data.roads.segments.reduce((w, s) => (PAVED_WAYS.has(s.c) ? Math.max(w, roadWidth(s)) : w), 0), far = { x: 0, z: 0, dist: 0 };
   const onPavement = (x, z) => {
-    if (far.dist - Math.hypot(x - far.x, z - far.z) > widest / 2 + PAVED + 0.01) return false;
-    const big = kerbedWay(x, z, STREET);
-    far.x = x; far.z = z; far.dist = big ? big.dist : STREET;
+    if (far.dist - Math.hypot(x - far.x, z - far.z) > widest / 2 + DEEPEST + PAVED) return false;
+    const near = street(x, z, STREET), big = nearerEdge(near, layBy(x, z, STREET));
+    far.x = x; far.z = z; far.dist = near ? near.dist : STREET;
     return big !== null && big.dist < big.seg.width / 2 + PAVED;
   };
   /** Is (x, z) free ground? */

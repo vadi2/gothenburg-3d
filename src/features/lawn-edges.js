@@ -6,6 +6,7 @@ import { likeMesh } from '../core/warm-programs.js';
 import { indexGreen } from './terrain-tree-beds.js';
 import { model, box } from './street-models.js';
 import { KERBED } from '../core/road-width.js';
+import { nearKerb } from '../core/near-kerb.js';
 
 const LAWNS = new Set(['grass', 'garden', 'village_green', 'park', 'recreation_ground']);
 const REACH = { standard: 85, cinematic: 170 }; // m
@@ -65,7 +66,7 @@ export default {
     /** May a stone lie here? Not across a path, on a street or in its pavement, and not along a wall. */
     const open = (x, z) => {
       if (ctx.blockedAt(x, z)) return false;
-      const way = ctx.nearestRoad(x, z, 5), big = ctx.nearestRoad(x, z, 16, (s) => PAVED_WAYS.has(s.cls));
+      const way = ctx.nearestRoad(x, z, 5), big = nearKerb(ctx, x, z, 16, (s) => PAVED_WAYS.has(s.cls));
       return !(way && way.dist < (way.seg.width || 2) / 2 - 0.15) && !(big && big.dist < big.seg.width / 2 + PAVED);
     };
     const m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3();

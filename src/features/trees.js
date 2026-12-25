@@ -24,6 +24,7 @@ import { trimByWalls } from './trees/by-walls.js';
 import { TRUNK as STEM } from './posts.js';
 import { ABOVE, ABOVE_CELL, ABOVE_IN_SHADE, ABOVE_MORE, ABOVE_SHADE, ABOVE_SHADE_PARS, ABOVE_VERTEX, aboveGeometry, BOXES } from './trees/above.js';
 import { cardGeometry, CARD_CELL, CARD_VERTEX, cardFragment, CARD_SUN, OUTLINE, PICTURES, ROWS } from './trees/cards.js';
+import { nearKerb } from '../core/near-kerb.js';
 
 const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
 // Evergreens stand only where they are mapped, surveyed or green in a photo taken before the leaves were out (pipeline/crowns.py): none by lot.
@@ -330,7 +331,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
 
   /** For a clipped row: the first place out from the kerb of its own carriageway that is on no path, so that the row stays as straight as it can. */
   function kerbside(x, z) {
-    const r = ctx.nearestRoad(x, z, 12, kerbed);
+    const r = nearKerb(ctx, x, z, 12, kerbed);
     if (!r || r.dist < 0.1) return null;
     const ux = (x - r.x) / r.dist, uz = (z - r.z) / r.dist, from = Math.max(r.dist, r.seg.width / 2 + KERB);
     for (let out = from; out < from + 4; out += 0.3) for (const along of [0, 1.2, -1.2]) {
@@ -419,7 +420,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
     const size = kind === 'old' ? 1.3 + rand() * 0.2 : kind === 'scrub' ? 0.42 + rand() * 0.38 : kind === 'pine' ? 0.5 + rand() * 0.15 : kind === 'scotspine' ? 1.05 + rand() * 0.3 : (kind === 'broad' ? 0.52 : 0.4) + rand() * 0.18; // the last: a young one, or a kind that stays low
     const stood = trees.length, low = kind === 'scrub' && (sp === LINDEN || rand() < 0.3);
     if (kind === 'scrub') { // back from the pavement, and what is low so far that its leaves are not in people's way
-      const room = low ? size * 3 : 0.8, path = ctx.nearestRoad(x, z, 8), street = ctx.nearestRoad(x, z, 14, kerbed);
+      const room = low ? size * 3 : 0.8, path = ctx.nearestRoad(x, z, 8), street = nearKerb(ctx, x, z, 14, kerbed);
       if ((path && path.dist < (path.seg.width || 2) / 2 + room) || (street && street.dist < street.seg.width / 2 + PAVED + room)) continue;
     }
     add(x, z, sp, size);

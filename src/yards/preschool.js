@@ -1,6 +1,7 @@
 // The fence round the yard of a preschool, with gates where a path comes in. The city asks for at least 1.6 m, all the way round and with no gap
 // to crawl through (docs/reference/suburbs.md). It follows the outline on the map, moved in where that lies on a street or a pavement.
 import { KERBED } from '../core/road-width.js';
+import { nearKerb } from '../core/near-kerb.js';
 
 const BAY = 2.5;       // m from post to post
 const SHORT = 5;       // m, a side that just follows the one before it
@@ -27,7 +28,7 @@ export function* fenceRound(ctx, ring, inDoorway) {
   const n = p.length, turns = Math.sign(p.reduce((s, a, i) => s + a[0] * p[(i + 1) % n][1] - p[(i + 1) % n][0] * a[1], 0));
   const wall = (x, z) => ctx.blockedAt(x, z);
   const way = (x, z) => {
-    const near = ctx.nearestRoad(x, z, 5, (s) => s.level === 0), big = ctx.nearestRoad(x, z, 14, (s) => s.level === 0 && PAVED_WAYS.has(s.cls));
+    const near = ctx.nearestRoad(x, z, 5, (s) => s.level === 0), big = nearKerb(ctx, x, z, 14, (s) => s.level === 0 && PAVED_WAYS.has(s.cls));
     return (near && near.dist < (near.seg.width || 2) / 2 + 0.45) || (big && big.dist < big.seg.width / 2 + PAVED);
   };
   /** Something that was there first, or the way to a door. */
