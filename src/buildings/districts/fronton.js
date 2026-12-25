@@ -1,11 +1,11 @@
 // A raised middle on a long front: the wall goes on above the eaves under a gable of any outline, with pilasters down the wall and an open lantern on top,
 // as on kvarteret Standaret and Vagnborgen at Karl Johanstorget. A look asks for them with `frontons`, a list of
 //   at: [x, y] near the wall (houses that share a look pass over those further than 3 m from their own walls), bays: how many windows wide, storey: 1 for one more row of windows above the eaves,
-//   gable: [[share of half the width, metres], …] from the edge up to the top, deep: how far the roof behind it goes back, wall: a colour of its own, edge: that of the board along its edge (with it, all plain parts keep their own colour),
+//   gable: [[share of half the width, metres], …] from the edge up to the top, deep: how far the roof behind it goes back, wall: a colour of its own, edge: that of the board along its edge,
 //   pilasters: { at: [bay, …] counted from the edge, foot: metres above the ground floor's floor, wide, col }, sheet: colour of its roof, or tiles: the same for one of tiles,
 //   lights: windows in the gable, [metres from the middle, foot above its foot, width, height], or half-round ones, [metres from the middle, foot, radius],
 //   lantern: { sides, r, h, back, col, cap }, its corner posts `h` high, `back` metres behind the front.
-import { BAY, MODERN, PLAIN, ROOF_METAL, ROOF_TILE, F_BRICK, F_RAISED } from '../styles.js';
+import { BAY, MODERN, PLAIN, ROOF_METAL, ROOF_TILE, F_RAISED } from '../styles.js';
 import { drum, lid, wallNear } from '../roofs.js';
 
 const OUT = 0.06, PROUD = 0.16, OVER = 0.3, SHEET = 0.12; // m: the front before the wall, pilasters before that, the roof over the gable, and how far it lies above the outline
@@ -19,7 +19,7 @@ export function fronton(t, o, { ring, base, eaves, floors, style, flags, seed, w
   const up = o.storey ? eaves / floors : 0, rows = floors + (o.storey ? 1 : 0), H = eaves + up, deep = o.deep ?? 5, gable = o.gable, tip = gable.at(-1)[1];
   const v = (u, d, y, a = 1, b = 1, c = 2, e = 9) => t.vert(mx + ux * u + nx * d, base + y, -(my + uy * u + ny * d), a, b, c, e);
   const face = (a, y, c) => t.setNormal(ux * a + nx * c, y, -(uy * a + ny * c));
-  const plain = (col) => { t.setColor(col); t.setFac(PLAIN, seed, 1, o.edge ? F_RAISED : F_RAISED | F_BRICK); }; // F_BRICK gives light paint the tint of one spot in the photo of yellow brick
+  const plain = (col) => { t.setColor(col); t.setFac(PLAIN, seed, 1, F_RAISED); };
   const flat = (u0, u1, y0, y1, d) => { face(0, 0, 1); v(u0, d, y0); v(u1, d, y0); v(u1, d, y1); v(u0, d, y1); t.quad(); };
   t.setDepth(0); t.setCorners(false, false); t.setColor(o.wall ? paint(o.wall) : wall);
   if (up) { // one more row of windows, in line with those below
