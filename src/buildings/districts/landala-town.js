@@ -66,7 +66,7 @@ export const LOOKS = {
   ltErikBlue: erik('#727c82'), ltErikMauve: erik('#6c636a'), ltErikGrey: erik('#6e645f'), ltErikPlum: erik('#79696c'),
   // The block north of it, Aschebergsgatan 23 to 31 and Erik Dahlbergsgatan 40 to 48: the sheet behind the tiles changes colour from house to house.
   ltSheetRed: redBrick('#70433c'), ltSheetPink: redBrick('#7a524d'), ltSheetGrey: redBrick('#77827f'), ltSheetBrown: redBrick('#5f5155'),
-  ltErikRed: toStreet({ ...tiled, walls: ['#5f4335', '#5a3d31'], foot: [3.6, '#7a4d3e', 1], skirt: [4, 3.2, '#6c3f39', 1], felt: '#b9693f' }),
+  ltErikRed: toStreet({ ...tiled, walls: ['#5f4335', '#5a3d31'], foot: [3.6, '#7a4d3e', 1], skirt: [4, 3.2, '#76443c', 1], felt: '#b9693f' }),
   ltHospital: { style: STONE, walls: ['#d8bd7c'], seed: 40, roof: 'hipped', sheet: '#c9cdcb', pitch: 0.7 }, // Holtermanska sjukhuset, 1894: yellow render with red brick
   ltPassage: { style: LAMELLA, walls: ['#d8bd7c'], roof: 'gabled', sheet: '#b9bfc0', pitch: 0.35, plain: 1 },
   ltSchool: { style: STONE, walls: ['#84503f'], brick: 1, seed: 40, roof: 'hipped', sheet: '#a8563f', pitch: 0.5 }, // Landalaskolan
