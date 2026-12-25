@@ -25,14 +25,17 @@ The estate as a whole, roof by roof: [annedal.md](annedal.md) (T47).
 - **Roof**: dark brown tiles `#545153`, low pitch, eaves out by more than 1 m with a dark underside. On top **a lantern of the same shape**, about 12.6 m a side on the thesis's map: dark sheet, a band of pale windows about 2 m high (a), its own low tiled roof and a thin sign on the tip.
 - It stands on a terrace of pale concrete about 3 m (a) above the car park, with a railing and a stair on the right of the entrance. The wall from the terrace to the eaves is about 12 m (a, from the side's width).
 
-*Game*: **dark red walls with five tall round-arched windows per side** and streaks of rain, a pale brown sheet roof, no lantern, no entrance. The terrace and the cars are there.
+*From the base map*: eaves 31.3 m above the sea, 27.4 m from eaves to eaves, the lantern's 13.3 m; foot of the lantern 35 m, tip 41 m. From the aerial: grey strips on all hips.
+*Game*: built like this (T47). Not known: the other three sides, and when and by whom it was built. The game's ground has no terrace 3 m up, so its doors stand lower.
 
 ## The shops beside it (-453,1578)
 *Real*: two floors, 28 x 46 m from the map. **The whole upper floor is glass** between dark brown posts, with a few blind bays of brown sheet.
 - Over the long side towards the church a row of **vaults, each about 6 m wide** (from the lines on the map), with glass in the arches; thin pale grey shells that stand out in front of the wall. The bay at the corner is flat. The side to Brunnsgatan has a straight, thin, dark eave.
 - Between the floors a band of dark brown-red sheet `#4c2a2d` with the signs, a thin red line under it. Ground floor: shop windows, panels of pinkish brick or tile, a foot of grey concrete; clipped hedges in front, chest-high to head-high.
 
-*Game*: **a brown brick box with one row of small square windows** and a flat top. Bicycles, cars and a small shop front with an awning stand in front.
+*Since the photo*: a bay of 4.6 m under a low vault was added at the north end, on the western two thirds; not there in the city's aerial of 2015, a building site in 2017, done in 2019. Its front is not known.
+*From the base map and the aerial*: eaves 26.5 m above the sea, crown of the vaults 28 m (a); seven vaults of 6.05 m, a flat strip of 4 m, the new bay; two long pale hoods across the fourth vault and its neighbours.
+*Game*: built like this (T47), the main door under the third vault at the height of the ramp. Not known: the south and the east side, the west side beyond the fifth vault.
 
 ## The slabs: two kinds, and in the game they are the wrong way round
 | House | Real | Game |
