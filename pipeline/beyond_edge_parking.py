@@ -12,7 +12,7 @@ import bisect, json, pathlib, sys
 
 import pyarrow.parquet as pq
 from shapely import wkb
-from shapely.geometry import Point
+from shapely.geometry import Point, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
@@ -25,6 +25,8 @@ from build_city import CLIP, proj_geom
 BEYOND = unary_union(list(STRIPS.values()))
 ALL = unary_union([CLIP, BEYOND.buffer(0.1)])  # a car park across the old edge is in neither part by itself
 SAME = 2.2  # m: a bay whose middle is so near one that the game has is that one
+# Here a feature of the game has its own bays and cars, x0, y0, x1, y1 in metres: deck-cars.js on the deck by the hospital, far-yards.js in the row at 4636, -1083.
+OTHERS = [(-2220, -4425, -2170, -4375), (4630, 1079, 4643, 1086)]
 ON = 3.0    # m: and so is a whole row, if most of its bays are so near: traced a little beside where the map has it
 
 
@@ -51,7 +53,8 @@ def main(raw, data):
     rows = read("bays")["rows"]
     have = STRtree([p for r in rows for p in middles(r)])
     near = lambda p, far: len(have.query(p, predicate="dwithin", distance=far)) > 0
-    new = lambda p: BEYOND.contains(p) and not near(p, SAME)
+    taken = unary_union([box(*b) for b in OTHERS])
+    new = lambda p: BEYOND.contains(p) and not near(p, SAME) and not taken.contains(p)
     marks = [(r, g) for r, g in ((r, proj_geom(wkb.loads(r["geometry"]))) for r in pq.read_table(folder / "infrastructure.parquet", columns=["class", "geometry"]).to_pylist()) if new(g.centroid)]
     roads = read("roads")
     print(f"{car_parks.fix([s for s in roads['segments'] if len(s['p']) > 3 and not CLIP.contains(line_of(s))], marks)} service roads are aisles of a car park")
