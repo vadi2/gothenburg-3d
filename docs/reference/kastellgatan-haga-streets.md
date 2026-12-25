@@ -2,7 +2,7 @@
 
 For T47, beside [skanstorget.md](skanstorget.md) (the square seen from the hill) and [kommendantsangen.md](kommendantsangen.md) (age and material of each house, without colours). Source: photo set [skanstorget-report], the city's report on the square,
 2022, pages 21 to 25, spring, mostly in the shade of the street. **Seen** unless marked (w) written or (a) assumed. Colours are words: the photos are small and blue in the shade.
-Compared in Standard on f76e0151, Östra Skansgatan on 80e3921c; not in Cinematic. **In the game heights, roofs and the width of the streets are right; Skansberget's foot is bare. Kastellgatan and the houses of Skolgatan nearest the square are done (T47, 25 December).**
+Compared in Standard on f76e0151, Östra Skansgatan on 80e3921c; not in Cinematic. **In the game heights, roofs and the width of the streets are right; Skansberget's foot is bare. Kastellgatan and both ends of Skolgatan are done (T47, 25 December).**
 
 ## Kastellgatan, downhill towards the square
 From -624,1360 facing yaw 37, and -664,1413 facing yaw 34.
@@ -43,7 +43,9 @@ From -530,1124 facing yaw 194.
 **State since 25 December (T47):** the four houses nearest the square are built, three as models in `src/features/landmarks/skolgatan.js`: on the left (-540,1200) cream boards over painted brick with arched windows, then a curved fence of upright boards; at the
 corner (-540,1218) pale upright boards; on the right (-557,1194) orange-brown brick with grooves and two pink bays, and at the corner (-562,1212) white level boards over an ochre ground floor, with green frames above, red ones below and a red gate.
 - Assumed (a): the second bay, the brick house's door, the backs, the gables, and the white house's sides on the square and towards the hill.
-- Still plaster: the rest of the street towards Haga Nygata, where the photos show the first houses only from the side.
+- **The end at Haga Nygata, from the same report's photo looking south from about -501,994** (T47, 25 December): right, the corner house in cream level boards over a band of upright ones and painted cream brick, orange and striped awnings, a black double gate with panels (`haga-landsknekten.js`); then smooth ochre plaster over a grey foot, a white glazed bay over the two upper floors, red sheet, and a red-orange house with even windows under tiles (`skolgatan-north.js`). Left, the old free church's side in pale yellow boards with red awnings (`haga-mission.js`).
+- Assumed there (a): the corner house's front north of the gate, the yellow front beyond its south end, whether the red-orange walls are plaster, both new houses' doors and backs.
+- Not known: the left side from -503,1005 to about -515,1060, which stood behind scaffolding; the grey-white house at -524,1060 beyond a gap on the right, perhaps in upright panels. The houses between there and Pilgatan are still plaster.
 - Still wrong, for T16: the roadway is strips of slabs between strips of setts, with cast-iron lamp posts at the side; real setts from kerb to kerb and lamps on wires.
 
 ## Östra Skansgatan, facing the hill
