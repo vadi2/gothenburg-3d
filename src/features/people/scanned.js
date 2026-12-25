@@ -18,7 +18,7 @@ const SETS = {
   // metres each is used. Beyond the last one stands the built figure in the same colours. often: m, to where everybody moves
   // in every frame, and in every second one. walks ...: how many of each movement there are for each sex.
   cinematic: { dir: 'cinematic/people/', rows: 256, room: 48, shapes: [['level0', 13], ['level1', 32], ['level2', 75]], often: [25, 45], walks: 5, idles: 4, talks: 3, listens: 2, sits: 3 },
-  standard: { dir: 'models/people/', rows: 72, room: 24, shapes: [['level1', 9], ['level2', 26]], often: [10, 40], walks: 3, idles: 2, talks: 2, listens: 1, sits: 2 },
+  standard: { dir: 'models/people/', rows: 160, room: 24, shapes: [['level1', 9], ['level2', 60]], often: [10, 26], walks: 3, idles: 2, talks: 2, listens: 1, sits: 2 },
 };
 const STRIDE = 1.42;                    // as in people.js: metres per turn of g.phase
 
@@ -85,9 +85,35 @@ mat4 scanBone(float j) {
 mat4 scanPose() { return scanBone(aJoint.x) * aWeight.x + scanBone(aJoint.y) * aWeight.y + scanBone(aJoint.z) * aWeight.z + scanBone(aJoint.w) * aWeight.w; }
 ${KIT_VERTEX}`;
 
+// Arms and trunk hide the sky from each other, and how much depends on the pose. people_shade.mjs knows the pose at rest: here comes what is hidden
+// more than then. Each limb is a stick with round ends: [bone, where its other end is, radius in m].
+const LIMBS = ['L', 'R'].flatMap((s) => [[`Bip01_${s}_UpperArm`, `Bip01_${s}_Forearm`, 0.055], [`Bip01_${s}_Forearm`, `Bip01_${s}_Hand`, 0.05], [`Bip01_${s}_Hand`, `Bip01_${s}_Finger2`, 0.045]]).concat([['Bip01_Spine1', 'Bip01_Neck', 0.13]]);
+const LIMB_VERTEX = /* glsl */`
+uniform vec4 uLimbA[${LIMBS.length}], uLimbB[${LIMBS.length}]; // at rest: one end and the number of the bone, the other end and the radius
+float limbHides(vec3 p, vec3 n, vec3 a, vec3 b, float r) {
+  vec3 ba = b - a, to = a + ba * clamp(dot(p - a, ba) / dot(ba, ba), 0.0, 1.0) - p;
+  float d = max(length(to), r);
+  return clamp(dot(n, to) / d, 0.0, 1.0) * r * r / (d * d) * 1.4; // a stick hides more than the ball at its nearest point
+}
+float limbsHide(vec3 at, vec3 n, vec3 atRest, vec3 nRest) {
+  float open = 1.0;
+  for (int i = 0; i < ${LIMBS.length}; i++) {
+    mat4 bone = scanBone(uLimbA[i].w); vec3 a = uLimbA[i].xyz, b = uLimbB[i].xyz; float r = uLimbB[i].w;
+    float now = limbHides(at, n, (bone * vec4(a, 1.0)).xyz, (bone * vec4(b, 1.0)).xyz, r);
+    open *= 1.0 - clamp(now - limbHides(atRest, nRest, a, b, r), 0.0, 0.9);
+  }
+  return 1.0 - open;
+}`;
+
 // Standard has no photo of denim: bags are plain there.
 const NO_PHOTO = { uniforms: {}, glsl: `struct Photo { vec3 tint; vec2 tilt; }; const float photoOn = 0.0;
   Photo denimLoose(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }` };
+
+/** Of the light from all around, how much gets under a chin or a crossed arm. Bright things light each other there, which keeps skin from turning grey. */
+const AROUND = /* glsl */`
+  vec3 open_ = vec3(1.0 - (eyeball ? 0.0 : vHidden)), skin_ = diffuseColor.rgb;
+  open_ = max(open_, ((open_ * (2.0404 * skin_ - 0.3324) - 4.7951 * skin_ + 0.6417) * open_ + 2.7552 * skin_ + 0.6903) * open_);
+  reflectedLight.indirectDiffuse *= open_; reflectedLight.indirectSpecular *= open_;`;
 
 // What hair, skin and cloth do with light besides, which the plain materials do not know. Not for the people built in Blender: see FINE.
 const BODY_LIGHT = (rich) => /* glsl */`
@@ -98,7 +124,7 @@ const BODY_LIGHT = (rich) => /* glsl */`
     vec3 eye = normalize(vViewPosition), skyward = hemisphereLights[0].direction;
     float along = 1.0 - saturate(dot(normal, eye)), rim = along * along * along;
     vec3 round_ = mix(hemisphereLights[0].groundColor, hemisphereLights[0].skyColor, 0.5 + 0.5 * dot(reflect(-eye, normal), skyward));
-    vec3 sheen = round_ * RECIPROCAL_PI * (vEye.x * (0.03 + 0.5 * rim) + bareSkin * (0.012 + 0.16 * rim * along) + hairy * (0.006 + 0.03 * rim) + (vMapUv.x < 0.6667 || kit ? 1.0 - bareSkin : 0.0) * 0.25 * rim * (0.08 + diffuseColor.rgb));
+    vec3 sheen = open_ * round_ * RECIPROCAL_PI * (vEye.x * (0.03 + 0.5 * rim) + bareSkin * (0.012 + 0.16 * rim * along) + hairy * (0.006 + 0.03 * rim) + (vMapUv.x < 0.6667 || kit ? 1.0 - bareSkin : 0.0) * 0.25 * rim * (0.08 + diffuseColor.rgb));
     #ifdef SUN_DIRECTION
       vec3 half_ = normalize(eye + SUN_DIRECTION);
       float sunny = directLight.color.g / max(SUN_COLOR.g, 1e-5) * saturate(dot(normal, SUN_DIRECTION) * 20.0); // the sun comes last of the lights: this is what its shadow leaves
@@ -117,8 +143,8 @@ const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.5), fineShirt = vec
 const throughSkin = (chunk) => chunk.replace('reflectedLight.directDiffuse += irradiance *', `// red falls off late, blue early; all reach nothing at the edge, where the shadow map cuts
 	reflectedLight.directDiffuse += pow(vec3(dotNL), mix(vec3(1.0), vec3(0.66, 0.94, 1.08), bareSkin)) * directLight.color *`);
 
-/** lives: the nearest level says how lids, eyes and mouth move (face.js). */
-function materials(ctx, person, lives, texture, bones, night, wet, grips, photo, joints) {
+/** lives: the nearest level says how lids, eyes and mouth move (face.js); far: m, to where it is drawn; grips: uniforms with places on the body. */
+function materials(ctx, person, lives, far, texture, bones, night, wet, grips, photo, joints) {
   const { THREE } = ctx, rich = !!photo, fine = rich && !!person.fine, own = CAST[person.name];
   const linear = (hex) => new THREE.Color(hex);
   const lum = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
@@ -131,13 +157,16 @@ function materials(ctx, person, lives, texture, bones, night, wet, grips, photo,
   const lit = `lights_${rich ? 'physical' : 'lambert'}_pars_fragment`;
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms, photo.uniforms);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}${lives ? FACE_VERTEX(joints) : ''}
-      varying vec2 vEye; varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vBag; varying vec2 vKit; varying float vUmbrella;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}${lives ? FACE_VERTEX(joints) + LIMB_VERTEX : ''}
+      varying vec2 vEye; varying float vHidden; varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vBag; varying vec2 vKit; varying float vUmbrella;
       vec3 scanUnpack(float v) { return pow(vec3(floor(v / 65536.0), floor(mod(v, 65536.0) / 256.0), mod(v, 256.0)) / 255.0, vec3(2.2)); }`)
       .replace('#include <beginnormal_vertex>', `mat4 pose = scanPose();
         vec3 objectNormal = kitNormal(pose, ${lives ? 'faceNormal()' : 'normal'}), scanAt = kitAway() ? vec3(0.0) : kitPlace(pose, ${lives ? 'facePlace()' : 'position'});
         vScan = vec4(position.y, aWho.y, aDye.xy);
         vEye = ${lives ? 'faceEyeball()' : 'vec2(0.0)'};
+        vHidden = 0.0;
+        ${!lives ? '' : `float close = 1.0 - smoothstep(${(far * 0.65).toFixed(1)}, ${far.toFixed(1)}, distance(cameraPosition, (modelMatrix * instanceMatrix * vec4(scanAt, 1.0)).xyz)); // nothing jumps when the next level comes
+        if (close > 0.0 && aKit.y < 0.5 && faceKind() < 100) vHidden = close * (1.0 - (1.0 - faceHidden()) * (1.0 - limbsHide(scanAt, normalize(objectNormal), position, normal)));`}
         vKit = aKit; vBag = scanUnpack(aDye.w); vUmbrella = floor(aDye.z / 64.0) / 8.0;
         vTop = aDye.x < 0.0 ? vec3(0.0) : scanUnpack(aDye.x); vLegs = aDye.y < 0.0 ? vec3(0.0) : scanUnpack(aDye.y);
         vec3 toLamp = vec3(aWho.z, 5.9 - scanAt.y, aWho.w);
@@ -145,6 +174,7 @@ function materials(ctx, person, lives, texture, bones, night, wet, grips, photo,
         vLamp = vec3(1.0, 0.70, 0.38) * (0.12 + 0.88 * max(0.0, dot(normalize(mat3(instanceMatrix) * objectNormal), normalize(toLamp)))) * (1.0 - away) * (1.0 - away) * 0.9;`)
       .replace('#include <begin_vertex>', 'vec3 transformed = scanAt;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying float vHidden; // share of the sky that the body keeps from here
       varying vec2 vEye; // is it an eye, and how high up on it
       varying vec4 vScan; varying vec3 vTop, vLegs, vLamp;
       uniform float uNight, uHem, uWet; uniform vec2 uSkin; uniform vec3 uLum;
@@ -189,7 +219,7 @@ function materials(ctx, person, lives, texture, bones, night, wet, grips, photo,
         else roughnessFactor = vMapUv.y < 0.5 ? 0.95 : 0.72; // T-shirt, hair`}
         ${fine ? '' : 'else if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair'}`)
       .replace(`#include <${lit}>`, throughSkin(THREE.ShaderChunk[lit]))
-      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${fine ? '' : BODY_LIGHT(rich)}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${AROUND}${fine ? '' : BODY_LIGHT(rich)}`)
       .replace('#include <normal_fragment_maps>', !rich ? `
         if (!kit) { // no map of the folds here: the photo is darker where cloth lies deeper
           float h = dot(sqrt(photo.rgb), vec3(0.33)) * 0.012 * (1.0 - smoothstep(0.004, 0.012, length(fwidth(vViewPosition)))) * (vMapUv.x > 0.6667 ? 0.35 : 1.0);
@@ -261,9 +291,10 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     material.map.anisotropy = 4;
     const rest = new Map(skeleton.bones.map((b, i) => [b.name, [order.get(b.name), new THREE.Matrix4().copy(skeleton.boneInverses[i]).invert()]]));
     const grip = (side) => ({ value: new THREE.Vector3(0.085, 0.024, 0).applyMatrix4(rest.get(`Bip01_${side}_Hand`)[1]) }); // where fingers close
-    const foot = { value: null };
+    const foot = { value: null }, joint = (name) => new THREE.Vector3().setFromMatrixPosition(rest.get(name)[1]);
+    const limbs = { uLimbA: { value: LIMBS.map(([bone]) => new THREE.Vector4(...joint(bone), rest.get(bone)[0])) }, uLimbB: { value: LIMBS.map(([, end, r]) => new THREE.Vector4(...joint(end), r)) } };
     const lives = !!parts[0].geometry.attributes._ways;
-    const { mat, depth } = materials(ctx, person, lives, material, bones, night, wet, { uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo, J);
+    const { mat, depth } = materials(ctx, person, lives, shapes[0][1], material, bones, night, wet, { ...limbs, uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo, J);
     if (photo) ctx.sky?.reflect?.(mat);
     clearLens(mat);
     const index = skeleton.bones.map((b) => order.get(b.name)), offset = new Float32Array(J * 3), inverse = new Float32Array(J * 16);
@@ -533,8 +564,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   }
 
   let frame = 0, dt = 0, moved = false;
-  // sky-contact.js puts a soft shadow under everybody listed here.
-  const feet = Object.assign(new THREE.Object3D(), { name: 'people-scanned', count: 0, instanceMatrix: { array: new Float32Array(ROWS * 16) } });
+  // sky-contact.js puts a soft shadow under everybody listed here, and traffic.js stops for them.
+  const feet = Object.assign(new THREE.Object3D(), { name: 'people-scanned', count: 0, instanceMatrix: { array: new Float32Array(ROWS * 16), count: ROWS } });
   return {
     everybody, cast, feet, reach: shapes.at(-1)[1],
     begin(step) { frame++; dt = step; moved = false; feet.count = 0; for (const e of everybody) for (const l of e.levels) l.n = 0; },

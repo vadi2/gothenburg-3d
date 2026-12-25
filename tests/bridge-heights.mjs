@@ -2,7 +2,8 @@
 // Works out heights the way the build does (src/bridges/raised.js, plan.js). Needs no browser.
 import { readFileSync } from 'node:fs';
 import { findRaised } from '../src/bridges/raised.js';
-import { openPlan, packPlan } from '../src/bridges/plan.js';
+import { isJetty, openPlan, packPlan } from '../src/bridges/plan.js';
+import { CELL, overHoles } from '../src/bridges/holes.js';
 import { isLattice } from '../src/bridges/lattice-place.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
@@ -60,7 +61,7 @@ const data = new URL('../public/data/', import.meta.url);
 const packed = (name) => { const b = readFileSync(new URL(name, data)); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const { heightAt } = terrainField(JSON.parse(readFileSync(new URL('terrain.json', data))), await packed('terrain.bin'), await packed('terrain-fine.bin'));
 const { segments } = readLayer('roads'), shore = buildShore(readLayer('water').water, JSON.parse(readFileSync(new URL('meta.json', data))).extent_m, heightAt);
-const { decks } = openPlan(packPlan({ segments, shore, ground: heightAt }), segments);
+const { decks, deckAt: surfaceAt, holes } = openPlan(packPlan({ segments, shore, ground: heightAt }), segments);
 /** Height of the road deck of class c nearest to (x, z), within 6 m. */
 const deckAt = (c, x, z) => {
   let best = 6, y = null;
@@ -115,5 +116,22 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   const free = (x, z) => lanes.reduce((least, s) => Math.min(least, Math.sqrt(distSqToLine(x, z, s.p)) - (s.t === 'rail' ? 1.6 : roadWidth(s) / 2)), Infinity);
   const room = LEGS.flatMap(([x, r]) => [-1, 1].map((side) => Math.min(...[[-r, -r], [r, -r], [r, r], [-r, r]].map(([u, v]) => free(...world(x + u, side * out(r) + v)))))); // from their corners
   check('the legs of the bridge to Liseberg stand clear of every street and track', Math.min(...room) > 0, `${room.map((v) => v.toFixed(2)).join(', ')} m`);
+}
+{ // Corners that decks leave open between them are closed, about as high as those; the water beside bridges and jetties is not.
+  const at = overHoles(holes), corners = [[1673.4, 1677.3], [1502.2, 769.2], [1530, 1085], [671, -36.5]], open = corners.filter(([x, z]) => at(x, z) === null);
+  check('small corners between decks are closed', !open.length, `open: ${open.map((p) => p.join(', ')).join('; ') || 'none'}`);
+  let most = 0, least = 0, where = '', n = 0;
+  for (const { i, j } of holes) {
+    const x = (i + 0.5) * CELL, z = (j + 0.5) * CELL, on = surfaceAt(x, z);
+    if (!on || on.cap || Math.sqrt(on.off) > on.piece.d.hw - 0.1) continue; // only the rim that reaches under a deck
+    n++;
+    least = Math.min(least, at(x, z) - on.y);
+    if (at(x, z) - on.y > most) { most = at(x, z) - on.y; where = `${x}, ${z}`; }
+  }
+  check('what closes them stays just below the decks around', n > 100 && most < 0.05 && least > -0.5, `from ${least.toFixed(2)} to ${most.toFixed(2)} m${where && ` at ${where}`}, ${n} places`);
+  const water = [[-600, 130], [1403, 325], [-172, 675], [2007, 2578.1]].filter(([x, z]) => at(x, z) !== null);
+  check('the water beside bridges and between jetties stays open', !water.length && holes.length < 4000, `${holes.length} cells, closed: ${water.join(' ') || 'none'}`);
+  const kind = (x, z) => decks.filter((d) => d.s.c === 'footway' && d.wet && d.pts.some((p) => Math.hypot(p.x - x, p.z - z) < 4)).map(isJetty);
+  check('the pavement of Levgrensvägen is no jetty, and Pir 4 is one', kind(1403, 314).length && !kind(1403, 314).includes(true) && kind(-2853, 700).includes(true), `${kind(1403, 314)}; ${kind(-2853, 700)}`);
 }
 if (failed) process.exit(1);

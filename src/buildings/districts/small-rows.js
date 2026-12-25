@@ -1,11 +1,11 @@
-// The small row houses of the 1940s in Tolered (Kringelgatan) and Bräcke (Londongatan, Kronotorpsgatan, Skagengatan): homes about 6 m wide with two
+// The small row houses of the 1940s in Tolered (Kringelgatan) and Bräcke (Londongatan, Kronotorpsgatan, Skagengatan), and double houses on Köpingsgatan: homes about 6 m wide with two
 // floors, a chimney each and white gables. Every home has tiles of its own colour. Sources, and what is only assumed: docs/reference/small-rows.md.
 import { LAMELLA, PLAIN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const WALL = '#dedcd2', FRAME = '#e6e5df', DOOR = '#6d4a35';
-// Tiles in the aerial photo of 2023: salmon, dull salmon, orange, red-brown, red, brown, grey-tan, dark. In small letters: the low part at the end of a row.
-const TILES = { S: '#c98e70', T: '#b98a70', O: '#d1865a', R: '#b07c64', C: '#b0644f', B: '#8d6c5d', G: '#a08f7d', D: '#50585a' };
+// Tiles in the aerial photo of 2023: salmon, dull salmon, orange, red-brown, red, brown, grey-tan, dark; grey and grey-brown on Köpingsgatan. In small letters: the low part at the end of a row.
+const TILES = { S: '#c98e70', T: '#b98a70', O: '#d1865a', R: '#b07c64', C: '#b0644f', B: '#8d6c5d', G: '#a08f7d', D: '#50585a', M: '#6b6e6e', N: '#7d7470' };
 const THIRD = [{ win: 2, u: 7, w: 1.5, y: [0.95, 2.2] }, { win: 2, u: 7, w: 1.5, y: [3.55, 4.8] }]; // one more window on each floor of a wide home
 const home = (unit, ridge, garden, street) => ({ style: LAMELLA, seed: 6, walls: [WALL], blind: 1, gable: WALL, roof: 'gabled', pitch: 0.55, tiles: 2, plain: 1, ridge, hearth: 1,
   terrace: { unit, white: FRAME, fronts: [
@@ -17,6 +17,10 @@ const WAYS = { // the ridge, the gardens, the street: [east, north]
   Tolered: [[0.7, -0.72], [-0.72, -0.7], [0.72, 0.7]],
   West: [[0.11, -0.99], [-0.99, -0.11], [0.99, 0.11]],
   South: [[0.86, -0.51], [-0.51, -0.86], [0.51, 0.86]],
+  ...Object.fromEntries([[-17, 'A'], [-6, 'B'], [8, 'C'], [17, 'D'], [24, 'E']].map(([turn, k]) => { // Köpingsgatan bends: degrees north of east
+    const c = Math.cos(turn * Math.PI / 180), s = Math.sin(turn * Math.PI / 180);
+    return [`Koping${k}`, [[c, s], [s, -c], [-s, c]]];
+  })),
 };
 
 export const LOOKS = { ...Object.fromEntries(Object.entries(WAYS).map(([k, w]) => [`row${k}`, home(6.1, ...w)])), wideSouth: home(9.7, ...WAYS.South), rowLow: LOW };
@@ -57,6 +61,9 @@ const HOMES = {
     [-3774, 444, ''], [-3784, 437, ''], [-3779, 440, ''], [-3790, 434, ''], [-3795, 431, ''],
     [-3760, 451, ''], [-3756, 455, ''], [-3751, 458, ''], [-3745, 460, ''], [-3739, 465, ''], [-3723, 475, ''], [-3728, 471, ''], [-3717, 477, ''], [-3712, 481, ''],
   ],
+  // Köpingsgatan, two homes in each
+  KopingA: [[-3257, -1183, 'M']], KopingB: [[-3239, -1180, 'M']], KopingC: [[-3220, -1180, 'M']], KopingD: [[-3202, -1185, 'M'], [-3160, -1203, 'N'], [-3144, -1208, 'M']], KopingE: [[-3177, -1196, 'O']],
+  KopingLow: [[-3229, -1180, 'c'], [-3211, -1182, 'm'], [-3195, -1188, 'm']],
 };
 const WIDE = new Set(['-3767,489', '-3739,465']); // one home, one chimney, 9 to 10 m
 

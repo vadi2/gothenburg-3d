@@ -1,10 +1,12 @@
-// Which things stand on which playground, and where. The map knows only the outline of each; what is on it is invented, always the same.
+// Which things stand on which playground, and where. The map knows only the outline of each; what is on it is invented, always the same, but for those
+// seen on photos: plikta.js, skar-play.js, heden-play.js.
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { doorways } from '../features/elbow-room.js';
 import { SORTS, PAINTS } from './play-models.js';
 import { isPlikta, plikta } from './plikta.js';
 import { nurseryThings, skarPlay } from './skar-play.js';
+import { hedenPlay, hedenYard, isHeden } from './heden-play.js';
 import { fenceRound, fenceBars } from './preschool.js';
 import { softGround, SOFT } from './soft-ground.js';
 import { COLORS } from '../core/landuse-mesh.js';
@@ -39,8 +41,9 @@ export function* placePlay(ctx, landuse) {
     const rings = a.r.map((r) => flatToXZArray(r)), { minx, maxx, minz, maxz } = boundsOf(rings[0]), m2 = Math.abs(area(rings[0]));
     const inside = (x, z) => rings.reduce((on, r) => on !== pointInRing(x, z, r), false);
     if (a.c === 'playground' && isPlikta(inside)) { places.push(plikta(ctx)); continue; }
+    if (a.c === 'playground' && isHeden(inside)) { places.push(hedenPlay(ctx)); continue; }
     const seed = [Math.round(minx), Math.round(maxz)], kit = KITS.find(([most]) => (a.c === 'playground' ? m2 : m2 / 5) < most)[1];
-    const paint = Math.floor(hash(...seed, 1) * 0.999 * PAINTS.length), turn = longestSide(rings[0]), given = nurseryThings(ctx, inside), things = given ?? [];
+    const paint = Math.floor(hash(...seed, 1) * 0.999 * PAINTS.length), turn = longestSide(rings[0]), given = nurseryThings(ctx, inside) ?? hedenYard(ctx, inside), things = given ?? [];
     const fence = fences.get(a), posts = fence ? fenceBars(fence) : [], soft = (x, z) => !sandy(x, z);
     for (const [i, sort] of given ? [] : kit.entries()) {
       yield;

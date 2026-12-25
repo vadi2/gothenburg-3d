@@ -116,6 +116,13 @@ export function pyramid(t, cx, cy, ax, ay, half, y, rise) {
   }
 }
 
+/** A tent of sheet on a square tower: `ring` its walls in metres, `y` their top. */
+export function tent(t, ring, y, { rise, sheet }, seed, col) {
+  const cx = (ring[0] + ring[4]) / 2, cy = (ring[1] + ring[5]) / 2, dx = ring[2] - ring[0], dy = ring[3] - ring[1], L = Math.hypot(dx, dy);
+  t.setColor(col.set(sheet)); t.setFac(ROOF_METAL, seed, 0, 0);
+  pyramid(t, cx, cy, dx / L, dy / L, L / 2 + 0.15, y, rise);
+}
+
 /** Coping on top of the walls and the inner face down to the sunken roof. */
 export function parapet(t, rings, inner, y1, y0, color, seed) {
   t.setColor(color); t.setFac(PLAIN, seed, 1, F_RAISED);
@@ -195,6 +202,8 @@ const CAPS = {
   onion: [[0.95, 0], [1.1, 0.25], [1.05, 0.5], [0.72, 0.8], [0.34, 1.08], [0.12, 1.45], [0.02, 2.3]],
   hood: [[1, 0], [0.76, 0.55], [0.5, 1.4], [0.24, 2.5], [0.02, 3.8]],
   cone: [[1, 0], [0.78, 0.4], [0.46, 1.15], [0.02, 2.4]],
+  tent: [[1, 0], [0.02, 0.42]],
+  shell: [[1, 0], [0.95, 0.3], [0.8, 0.56], [0.52, 0.76], [0.02, 0.86]],
   swept: [[1, 0], [0.7, 0.4], [0.46, 0.95], [0.28, 1.6], [0.17, 2.3], [0.02, 2.36]], // cut off at the top, as under a railing
   hat: [[1, 0], [0.02, 0.6]], // low, as on a tower room
 };
@@ -205,7 +214,8 @@ const CAPS = {
  * radius,
  * cap,
  * metres above the eaves,
- * floors left out at the foot].
+ * floors left out at the foot,
+ * colour of the cap, colour of what stands above the eaves].
  * It takes windows from the same shader as the walls, so its storeys line up with them.
  */
 export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, floors, style, flags, seed, wall, trim, sheet) {

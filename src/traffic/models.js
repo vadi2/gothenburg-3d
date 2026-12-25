@@ -14,11 +14,13 @@ import { lensPlace, tailPlace } from '../features/cars/lamps.js';
 export const PART = {
   FIXED: 0, PAINTED: 1, BRAKE_LIGHT: 2, WHEEL: 3, BLINK_RIGHT: 4, BLINK_LEFT: 5, HEADLIGHT: 6, LIT: 7, STEERED_WHEEL: 8,
   GLOSSY: 9, SKIN: 10, HAIR: 11, SHIRT: 12, CABIN: 13, LIT_CABIN: 14, SIGNED: 15, // look [colour, SIGNED, kind]: see cars/liveries.js
+  STEERED: 16, // turns with the front wheels, but does not roll: the brake caliper
 };
 /** Red plastic that never lights up; the shader knows it by this colour, see cars/lamps.js. */
 export const REFLECTOR = 0x7c1210;
 const P = PART, TAIL = new Set([P.BRAKE_LIGHT, P.BLINK_RIGHT, P.BLINK_LEFT]);
 const PANE = 0x12181d, RUBBER = 0x17171a, PLASTIC = 0x1b1d1f, GAP = 0x0a0b0c, ALLOY = 0x8f9499, DISC = 0x55585c, LENS = 0xf4f3ea, HOUSING = 0x2a2e33;
+const RUST = 0x5a4334, CALIPER = 0x505254, BOLT = 0xb4b8bb; // DISC and RUST: the shader draws them as brake discs, see cars/rubber.js
 const RED = 0xa80f0c, AMBER = 0xff8a10, PLATE = 0xeeeeea, SEAT = 0x2b2d31, DASH = 0x1d1f22, LINER = 0x8b8a85;
 
 /**
@@ -80,7 +82,9 @@ export class Mesher {
         this.vertex([s * pts[k][0], pts[k][1], pts[k][2]], [s * nrm[k][0], nrm[k][1], nrm[k][2]], l);
       }
       this.centre = was;
-      this.index.push(...(turn ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]).map((k) => first + k));
+      const same = (a, b) => pts[a][0] === pts[b][0] && pts[a][1] === pts[b][1] && pts[a][2] === pts[b][2], c = id(i + 1, j + 1);
+      if (!same(id(i + 1, j), c)) this.index.push(...(turn ? [0, 2, 1] : [0, 1, 2]).map((k) => first + k));
+      if (!same(c, id(i, j + 1))) this.index.push(...(turn ? [0, 3, 2] : [0, 2, 3]).map((k) => first + k)); // where the grid runs into a point one of the two has no area
     }
     return this;
   }
@@ -317,7 +321,7 @@ const DARK_ALLOY = 0x2b2e31, SPOKES = [
   { n: 10, w: [0.052, 0.062], face: ALLOY, side: 0x6d7175, dish: 0.022 }, // ten slim ones
   { n: 5, w: [0.14, 0.2], face: ALLOY, side: DARK_ALLOY, dish: 0.004 }, // five broad blades, bright in front and dark at the sides
   { n: 5, pair: 0.23, hub: 0.02, w: [0.06, 0.07], face: ALLOY, side: DARK_ALLOY, dish: 0.016 }, // five that fork into a Y
-  { n: 7, w: [0.075, 0.13], face: 0x7f8387, side: 0x5b5f63, dish: 0.008, cover: true }, // seven petals of a wheel trim
+  { n: 7, w: [0.075, 0.13], face: 0x9a9ea2, side: 0x6d7175, dish: 0.008, cover: true }, // seven petals of a wheel trim
 ];
 /** The callers only say how large a wheel is and how far out, so that picks the design: one model always gets the same. The two factors were
  * searched for, so that the hatchback and the van get the wheel trim, the four commonest cars differ, and all five are in use. */
@@ -340,27 +344,43 @@ export function wheel(m, s, outer, z, r, near, plain, steered) {
   } else if (r > 0.4) {
     busWheel(turn, m, s, outer, z, r, steered, part);
   } else {
-    const d = design(r, outer), deep = d.cover ? 0.045 : 0.1;
-    turn([[r * 0.97, w], [r, w - 0.03], [r, 0.035], [r * 0.975, 0.012], [r * 0.88, 0], [rim * 1.02, 0.008], [rim, 0.016]], [RUBBER, part]);
-    turn([[rim, 0.016], [rim * 0.965, 0.012], [rim * 0.94, 0.024]], [d.face, part]);
-    turn([[rim * 0.94, 0.024], [rim * 0.92, deep], [0.001, deep]], (i, j) => [j ? GAP : d.side, part]);
-    if (!d.cover) turn([[rim * 0.74, 0.085], [0.001, 0.085]], [DISC, part], 20);
+    const d = design(r, outer), deep = d.cover ? 0.05 : 0.17;
+    turn([[r, w - 0.02], [r, 0.035], [r * 0.975, 0.012], [r * 0.88, 0], [rim, 0.014]], [RUBBER, part]);
+    turn([[rim * 1.005, 0.01], [rim * 0.965, 0.009]], [d.face, part]);
+    turn([[rim * 0.965, 0.009], ...(d.cover ? [] : [[rim * 0.91, 0.05]]), [rim * 0.88, deep]], [d.cover ? GAP : ALLOY, part]); // the barrel, bright between the spokes
+    turn([[rim * 0.88, deep], [0, deep]], [GAP, part]);
+    if (!d.cover) { // the brake: a disc on its hat, and the caliper over it, behind the axle in front and before it at the back
+      turn([[rim * 0.74, 0.1], [rim * 0.4, 0.1]], [DISC, part], 24);
+      turn([[rim * 0.4, 0.1], [rim * 0.37, 0.075], [0, 0.075]], [RUST, part], 12);
+      const from = steered ? 2.62 : -0.52, ring = [[0.8, 0.13], [0.83, 0.09], [0.79, 0.072], [0.54, 0.072], [0.5, 0.13]], hub = m.centre;
+      if (!steered) m.centre = [0, 0, 0]; // a fixed part with a hub is a number plate, see cars/plates.js
+      m.grid(3, 4, (i, j) => {
+        const t = from + 0.35 * i, [q, x] = ring[s > 0 ? 4 - j : j];
+        return [s * (outer - x), r + Math.sin(t) * q * rim, z + Math.cos(t) * q * rim];
+      }, [CALIPER, steered ? P.STEERED : P.FIXED]);
+      m.centre = hub;
+    }
+    // Along a spoke, from the middle out: it hangs down into the dish, and widens where it runs into the rim.
+    const along = [[0.12, 0, 0.012], [0.3, 0.25, 0], [0.8, 0.84, 0], [0.965, 1, 0.018]];
     for (let k = 0; k < d.n; k++) for (const h of d.pair ? [-1, 1] : [0]) {
       const c = ((k + 0.5) / d.n) * 2 * Math.PI;
-      // Across a spoke: down into the wheel, the face with its edges broken, down again. Along it: from the middle out to the rim.
-      const across = [[-1, 0.04], [-0.86, 0], [0.86, 0], [1, 0.04]], along = [[0.14, 0], [0.55, 0.62], [0.95, 1]];
-      m.grid(2, 3, (i, j) => {
-        const [q0, u] = along[i], [v, x] = across[s > 0 ? 3 - j : j], q = q0 * rim, e = v * lerp(d.w[0], d.w[1], u) * r;
-        const t = c + (d.pair ? h * lerp(d.hub, d.pair, u) : 0);
-        return [s * (outer - 0.022 - d.dish * (1 - u) - x), r + Math.sin(t) * q + Math.cos(t) * e, z + Math.cos(t) * q - Math.sin(t) * e];
-      }, (i, j) => [j === 1 ? d.face : d.side, part]);
+      const point = (i, v, x) => {
+        const [q0, u, wider] = along[i], q = q0 * rim, e = v * (lerp(d.w[0], d.w[1], u) + wider) * r, t = c + (d.pair ? h * lerp(d.hub, d.pair, u) : 0);
+        return [s * (outer - 0.014 - d.dish * (1 - u) ** 1.6 - x), r + Math.sin(t) * q + Math.cos(t) * e, z + Math.cos(t) * q - Math.sin(t) * e];
+      };
+      // The face with its edges broken, flat but shaded as if crowned; then its sides, which reach back and grow narrower.
+      const over = (j) => [-1, -0.86, 0.86, 1][s > 0 ? 3 - j : j], crown = (i, j) => { const v = over(j), lean = v ** 9 + 0.18 * Math.sign(v); return [s, Math.cos(c) * lean, -Math.sin(c) * lean]; };
+      m.grid(3, 3, (i, j) => point(i, over(j), Math.abs(over(j)) === 1 ? 0.006 : 0), (i, j) => [j === 1 ? d.face : d.side, part], { normal: crown });
+      for (const e of [-1, 1]) m.grid(3, 1, (i, j) => (e * s > 0 === !!j ? point(i, e, 0.006) : point(i, e * 0.8, d.cover ? 0.035 : 0.042)), [d.side, part]);
     }
-    const cap = 0.022 + d.dish;
-    turn([[rim * 0.27, cap + 0.02], [rim * 0.25, cap - 0.003], [rim * 0.14, cap - 0.003]], [d.face, part], 15);
-    turn([[rim * 0.14, cap - 0.006], [rim * 0.12, cap - 0.01], [0.001, cap - 0.012]], [HOUSING, part], 15);
-    if (!d.cover) for (let k = 0; k < 5; k++) { // the bolts sit in dark holes
-      const t = (k / 5) * 2 * Math.PI, y = r + Math.sin(t) * rim * 0.2, q = z + Math.cos(t) * rim * 0.2, e = rim * 0.03;
-      m.grid(1, 1, (i, j) => [s * (outer - cap + 0.005), y + (j ? e : -e), q + (i ? -s : s) * e], [GAP, part]);
+    const cap = 0.014 + d.dish;
+    turn([[rim * 0.29, cap + 0.02], [rim * 0.26, cap - 0.002], [rim * 0.15, cap - 0.003]], [d.face, part], 16);
+    turn([[rim * 0.15, cap - 0.003], [rim * 0.135, cap - 0.009], [0, cap - 0.01]], [HOUSING, part], 12);
+    if (!d.cover) for (let k = 0; k < 5; k++) { // each bolt sits in a dark hole
+      const t = (k / 5) * 2 * Math.PI, y = r + Math.sin(t) * rim * 0.2, q = z + Math.cos(t) * rim * 0.2;
+      for (const [size, out, look] of [[0.036, 0.0036, GAP], [0.021, 0.0046, BOLT]]) m.grid(6, 1, (i, j) => {
+        const b = (i / 6) * 2 * Math.PI * -s, e = j ? 0 : rim * size; return [s * (outer - cap + out), y + Math.sin(b) * e, q + Math.cos(b) * e];
+      }, [look, part]);
     }
   }
   m.centre = [0, 0, 0];
