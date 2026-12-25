@@ -40,7 +40,7 @@ try {
       player.model.traverseVisible((o) => { if (o.geometry) low = Math.min(low, new ctx.THREE.Box3().setFromObject(o, true).min.y); });
       return low - ctx.heightAt(player.position.x, player.position.z);
     };
-    const stands = [['wall beside the street', 0.2, -3338, 982], ['wall further south', 0.2, -3335.5, 1012], ['slope', 0, -3322, 985], ['pier', 0.06, -3300, 1000], ['slipway at Lindholmen', 0.05, -1905, 405], ['deck in Frihamnen', 0.115, -545, -1099.5]].map(([name, up, x, z]) => [name, up, wheels([x, z])]);
+    const stands = [['wall beside the street', 0.2, -3338, 982], ['wall further south', 0.2, -3335.5, 1012], ['slope', 0, -3322, 985], ['red strip', 0.05, -3335, 987], ['pier', 0.06, -3300, 1000], ['slipway at Lindholmen', 0.05, -1905, 405], ['deck in Frihamnen', 0.115, -545, -1099.5]].map(([name, up, x, z]) => [name, up, wheels([x, z])]);
     land(-3322, 955);
     return { down, wall, pier, stands, paved, stones, heights, drawn: !!ctx.scene.getObjectByName('bridge-structure') };
   }, SLOPE_HOLE);

@@ -99,9 +99,11 @@ export function drawFields(structure, stones, ground, off) {
 /** How high a slope is, from 0 at its foot to its flat top and down to the path behind. */
 const rise = (t) => Math.min(1, t * 1.8, (1 - t) * 3.5);
 
-const FLOORS = [...DECK.map((r) => [r, LAID]), ...FIELDS.filter((f) => !f.high).map((f) => [f.rows, UP])].flatMap(([r, up]) => r.slice(1).map(([b, d], i) => [[...r[i][0], ...b, ...d, ...r[i][1]], up]));
-/** How far the deck or the stones' ground lies above the ground of the map at x, z, or 0. */
-export const shoreFloor = (x, z) => (near(x, z) ? FLOORS.reduce((top, [ring, up]) => (up > top && pointInRing(x, z, ring) ? up : top), 0) : 0);
+const FLOORS = [...DECK.map((r) => [r, LAID, 0]), ...FIELDS.map((f) => [f.rows, UP, f.high])].flatMap(([r, up, high]) => r.slice(1).map(([b, d], i) => ({ ring: [...r[i][0], ...b, ...d, ...r[i][1]], up, high })));
+const off = (x, z, ax, az, bx, bz) => Math.abs((x - ax) * (bz - az) - (z - az) * (bx - ax)) / Math.hypot(bx - ax, bz - az); // m from the line through a and b
+const topOf = ({ ring: r, up, high }, x, z) => { const low = off(x, z, r[0], r[1], r[2], r[3]), back = off(x, z, r[6], r[7], r[4], r[5]); return up + (high && rise(low / (low + back)) * high); };
+/** How far the deck, the stones' ground or a slope of slabs lies above the ground of the map at x, z, or 0. */
+export const shoreFloor = (x, z) => (near(x, z) ? FLOORS.reduce((top, f) => (pointInRing(x, z, f.ring) ? Math.max(top, topOf(f, x, z)) : top), 0) : 0);
 
 /** The slopes of slabs, which stop a bike but not the camera, each a list of pieces from the middle of one pair to the next, x0, z0, x1, z1 and half their width; their ends are round. */
 export const HEAPS = FIELDS.filter((f) => f.high).map(({ rows: r }) => r.slice(1).map((q, i) => {
