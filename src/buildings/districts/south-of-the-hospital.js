@@ -2,7 +2,7 @@
 // Roofs, floors and the walls that face south were read by eye off the city's aerial photo of 2025; the other walls are taken to be like them. docs/reference/suburbs.md
 import { INDUSTRY, LAMELLA } from '../styles.js';
 import { LOOKS as BEYOND } from './beyond-hogsbo.js';
-import { settleHouses } from './settle.js';
+import { keepDecks, settleHouses } from './settle.js';
 
 const { southDark, southNew, southTower, southGarage } = BEYOND;
 const flat = (walls, felt, more) => ({ style: LAMELLA, walls: [walls], roof: 'flat', felt, cap: '#6d767d', board: 0.3, plain: 1, ...more });
@@ -10,29 +10,31 @@ const works = (walls, felt, more) => ({ style: INDUSTRY, walls: [walls], roof: '
 /** An open parking deck as in parking-west.js, for the cars of ../../features/roof-cars.js. */
 const deck = (col) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: '#a9a79f', walls: ['#a9a79f'], roof: 'flat', cap: '#a9a79f', board: 1.1, deck: [col], noPlant: 1, paved: 1, street: 1 });
 const RED = '#8c4635', TILES = '#b0623e'; // the old hospital: its brick stands beside the new one in the architects' photo
+const ward = (more) => ({ style: LAMELLA, walls: [RED], brick: 1, roof: 'gabled', plain: 1, ...more });
+const DALE = { ...southDark, sheet: '#606e79', pitch: 0.22, roof: 'gabled' };
 
 export const LOOKS = {
-  // Three floors under low roofs of sheet, blue-grey or brown. `dale`: the long house in fourteen parts, set off against each other, with solar cells to the south.
+  // Three floors under low roofs of sheet, blue-grey or brown. `slopeDale`: the long house in fourteen parts, set off against each other; those with `Sun` have solar cells to the south.
   slopeSlab: { ...southDark, sheet: '#525f61' },
   slopeBlue: { ...southDark, sheet: '#56646e' },
   slopeBrown: { ...southDark, sheet: '#6d6966' },
-  slopeDale: { ...southDark, sheet: '#606e79', pitch: 0.22, roof: 'gabled' },
-  slopeDaleSun: { ...southDark, sheet: '#606e79', pitch: 0.22, roof: 'gabled', solar: { to: [0, -1] } },
-  oldHospital: { style: LAMELLA, walls: [RED], brick: 1, roof: 'gabled', pitch: 0.42, felt: TILES, tiles: 1, eaves: 0.3, plain: 1, grounded: 1 },
-  oldHospitalLong: { style: LAMELLA, walls: [RED], brick: 1, roof: 'gabled', pitch: 0.3, sheet: '#96553d', eaves: 0.2, plain: 1, grounded: 1 },
-  oldHospitalLow: { style: LAMELLA, walls: [RED], brick: 1, roof: 'gabled', pitch: 0.3, felt: '#8a6a58', tiles: 1, eaves: 0.3, plain: 1 },
-  // White houses of after 2000 round two yards, under almost flat pale sheet.
+  slopeDale: DALE,
+  slopeDaleSun: { ...DALE, solar: { to: [0, -1] } },
+  oldHospital: ward({ pitch: 0.42, felt: TILES, tiles: 1, eaves: 0.3 }),
+  oldHospitalLong: ward({ pitch: 0.3, sheet: '#96553d', eaves: 0.2 }),
+  oldHospitalLow: ward({ pitch: 0.3, felt: '#8a6a58', tiles: 1, eaves: 0.3 }),
+  // Houses of after 2000: white ones under pale flat roofs, the others grey, tiled or under blue-green sheet.
   newWhite: { ...southNew, walls: ['#e6e4dc'], felt: '#98a2aa', cap: '#8a949c', fresh: 1, balcony: { cols: ['#d5d8d8'], every: 2, to: [0, -1] } },
   newGrey: { ...southNew, walls: ['#d3d0c6'], felt: '#626f7a', fresh: 1, balcony: { cols: ['#c9cccb'], every: 2 } },
   newTiled: { ...southNew, walls: ['#e0dacb'], roof: 'gabled', pitch: 0.2, felt: '#b2583c', tiles: 1, fresh: 1, balcony: { cols: ['#c9cccb'], every: 2, to: [-1, 0] } },
-  newTeal: { ...southNew, walls: ['#d9d6cc'], roof: 'gabled', pitch: 0.15, tiles: undefined, sheet: '#7d99a3', fresh: 1 },
+  newTeal: { ...southNew, walls: ['#d9d6cc'], roof: 'gabled', pitch: 0.15, sheet: '#7d99a3', fresh: 1 },
   tower: { ...southTower, felt: '#54626d' },
   lantmilSchool: flat('#a9694f', '#74797c', { brick: 1, cap: '#a35a44' }),
   lantmilSchoolRed: flat('#a9694f', '#a8605c', { brick: 1, cap: '#a35a44' }),
   preschool: flat('#c9b79a', '#7d858b'),
   shops: flat('#cfcbbf', '#5f6a71', { cap: '#b9c6bd' }),
   sportsHall: works('#a9694f', '#74797c', { cap: '#a35a44' }),
-  // A big hall for football under a roof in low steps, and a smaller one beside it; the walls are a guess.
+  // A big hall for football under a roof in low steps (the smaller one beside it is `worksDark`); the walls are a guess.
   arena: works('#7c868d', '#5b6873'), waterTank: works('#a5a39b', '#55636a', { plain: 1, blind: 1, gable: '#a5a39b' }),
   worksDark: works('#8f9294', '#57626a'), worksPale: works('#b9bab6', '#66717a'), worksPlum: works('#8c3f3a', '#7a5f70'), worksTiled: works('#b9a98c', '#b5714f'),
   southDeck: deck('#8f8d88'), southDeckPale: deck('#aeb0aa'),
@@ -75,6 +77,6 @@ export const CARS = [
 
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, { southGarage, ...LOOKS });
-  for (const b of buildings) if (LOOKS[b.look]?.deck) b.rc = undefined; // `deck` instead of the colour in the layer 'roofs'
+  keepDecks(buildings, LOOKS);
   return found;
 }

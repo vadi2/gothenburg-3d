@@ -1,4 +1,4 @@
-# South of Högsbo's hospital, beyond the old edge of the map: one outline on the map each. Cut where the aerial photo of 2025 shows a seam in the roof; the eaves of each part are
+# Two houses south of Högsbo's hospital, beyond the old edge of the map, each one outline on the map. Cut where the aerial photo of 2025 shows a seam in the roof; the eaves of each part are
 # measured on the city's survey as in measure_heights.py. They all come from beyond_edge.py.
 BLOCKS = [
     # Three floors round three yards and on along the slope
@@ -18,7 +18,7 @@ BLOCKS = [
         (11.3, [-27116,-46888,-27229,-46888,-27229,-47450,-27116,-47450], {"e": 1}),  # -2717,4717
         (12.1, [-26698,-47450,-27229,-47450,-27229,-47456,-27190,-47456,-27190,-47579,-26698,-47579], {"e": 1}),  # -2695,4751
     ]),
-    # A school: the classrooms in the west are the highest, the red entrance (its height is a guess) and the wing in the east one floor
+    # A school: the classrooms in the north-west are the highest; the red entrance south-west of them (its height is a guess) and the wing in the east are one floor, the part between a little higher
     ((-23591, -47354), 25, [
         (3.3, [-23846,-47888,-23934,-47878,-23935,-47893,-24018,-47883,-24051,-47909,-24056,-47961,-23945,-47973,-23958,-48088,-23847,-48101,-23849,-48120,-23846,-48120,-23846,-47884], {"e": 1}),  # -2392,4797
         (3.3, [-23846,-48085,-23846,-48126,-23531,-48161,-23533,-48181,-23500,-48185,-23488,-48085], {"e": 1}),  # -2365,4812
