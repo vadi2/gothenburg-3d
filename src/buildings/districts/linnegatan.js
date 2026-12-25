@@ -12,7 +12,7 @@ export const LOOKS = {
   paleHipped: { style: LAMELLA, plain: 1, walls: ['#d6d3c2'], roof: 'hipped', pitch: 0.4, sheet: '#8a5548', balcony: { cols: ['#8f938f'], every: 2, long: 1, from: 2 } },
   shopRow: { style: MODERN, walls: ['#c9c4b6'], seed: 230, roof: 'flat', cap: '#6f7376', deck: ['#8d8a83'] },
   // Nos. 54 to 60, four outlines but one front: yellow brick between a plaster ground floor and a plaster band. New sheet on the slopes towards the street, red on those to the yard.
-  yellowFront: yellowFront('#b0664a'), yellowFrontBrown: yellowFront('#7a665c'), yellowFrontCorner: yellowFront('#83625a'),
+  yellowFront: yellowFront('#b0664a'), yellowFrontBrown: yellowFront('#7a665c'), yellowFrontCorner: { ...yellowFront('#83625a'), bend: 1 },
   corner1982: { style: LAMELLA, plain: 1, walls: ['#9a7462'], brick: 1, roof: 'hipped', sheet: '#7d4a40' },
   plasterCorner: { style: STONE, walls: ['#cfc8b6'] }, // Nordenskiöldsgatan 20: here for its height, the rest is in SEEN
 };

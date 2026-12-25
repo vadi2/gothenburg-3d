@@ -48,7 +48,7 @@ const HOUSES = [
   // Block 3: the brick house of 1972. The two old corners are models, src/features/landmarks/vaktposten.js.
   [-760, 1401, 'koBrick72'], [-730, 1380, 'koBrick72'], [-752, 1425, 'koBrown'],
   // Block 4, Karl XII: a house of patterned brick, 1907, then yellow brick over a rendered ground floor, 1925 to 1931.
-  [-797, 1498, 'koPattern'], [-784, 1495.5, 'koCopper64'], [-771, 1501, 'koCorner64'],
+  [-797, 1498, 'koPattern'], [-784, 1495.5, 'koCopper64', undefined, undefined, undefined, 7], [-771, 1501, 'koCorner64', undefined, undefined, undefined, 7],
   [-768, 1524, 'koYellow'], [-764, 1541, 'koYellow'], [-761, 1557, 'koYellow'], [-757, 1575, 'koYellow'], [-757, 1599, 'koYellow'],
   [-779, 1609, 'koYellow'],
   // Block 5, Utanverket: red brick of 1913 on the corner, the rest pale facing brick, 1899 to 1924.
