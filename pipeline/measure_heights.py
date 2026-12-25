@@ -122,8 +122,8 @@ def lift(lo, hi, h, area):
     return drop * 0.6 if h < 6 and area < HUT else 0 if h < 3 else drop if drop < 2 else min(max(2, drop * 0.6), 5)
 
 
-def measure(buildings, raw):
-    """{index: metres from the foot of the wall to the eaves} of the buildings the map shows a roof for."""
+def measure(buildings, raw, above_sea=False):
+    """{index: metres from the foot of the wall to the eaves} of the buildings the map shows a roof for. above_sea: metres from the sea instead."""
     ground = np.vstack([tifffile.imread(raw / f"ground-{k}.tif") for k in "ns"])
     houses = np.array([outline(b) for b in buildings])
     area = shapely.area(houses)
@@ -158,7 +158,7 @@ def measure(buildings, raw):
         g = g[g > -100]
         if len(g):
             lo, hi = float(g.min()), float(g.max())
-            h = z - lo - lift(lo, hi, z - lo, area[i])
+            h = z if above_sea else z - lo - lift(lo, hi, z - lo, area[i])
             if h >= LEAST:
                 out[int(i)] = h
     return out
