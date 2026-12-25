@@ -46,6 +46,14 @@ Nine floors like the slabs by the square, but **smooth pale panels**, off-white 
 - **The new school** (78,-2518): grey sheet roof with a low ridge, rows of solar panels on the south-west slope; a wing in the north-west with one white slope and one dark.
 - The pre-school (240,-2551): low, dark roof in several parts, a yard of sand in front.
 
+## The hills in the north (x 0 to 1000, z -3130 to -2712)
+The map of the game ended at z -2538; until December 2026 plain grey boxes stood here. Read off the aerial photo of 2025, the base map (which houses, sheds and garages stand) and the city's height data (eaves, ridges, pitches).
+- **Poesigatan and Skaldegatan (x 180 to 480):** three long slabs of eight floors (346,-2934; 372,-2865; 398,-2792) and eight point blocks, all pale, with two slopes of dark sheet that meet in a low ridge; the slabs end in a slope of rust red. Each slab has its car park of asphalt towards Litteraturgatan, the point blocks share the large one in the north (with the offices' some 490 bays, four in ten taken) and a parking deck under pale sheet in the wood's edge (206,-2952). A nursery school with a pink-brown roof (253,-2817). Two rows of nine homes under one slope of dark sheet, gardens to the south-west.
+- **The villas (x 0 to 180 and 440 to 1000):** some 150 houses of many ages on narrow streets that wind over the rock, with hedges and sheds. Roofs of orange-red tiles, about as many of black ones, some of dark sheet; a dozen flat. Solar cells on some.
+- **By Bällskärsvägen (865,-2734):** offices in two wings under orange tiles, a small tower at each end, solar cells to the south, a court of asphalt in the north.
+
+**In the game:** `pipeline/beyond_edge.py` (`brunnsbohills`), `pipeline/brunnsbo-hills.json`, `src/buildings/districts/brunnsbo-hills.js`, `pipeline/asphalt_yards.py`, `pipeline/brunnsbo_hills_bays.py`, `src/yards/brunnsbo-hills.js`. **Guesses:** every wall and window, for no photo from the street was found; which toy stands where.
+
 ## The works in the west (x -800 to -500) and by the river (x 1240 to 1560), z -2720 to -2560
 Halls with flat or nearly flat grey roofs, three with a ridge (1480,-2668; 1551,-2652; the largest, 1245,-2588). Yards of asphalt.
 
