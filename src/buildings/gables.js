@@ -159,7 +159,7 @@ export function atticWindows(outer, boxes, up) {
   return out;
 }
 
-const LIFT = 0.9; // m: foot of such a row above the lower eaves
+const LIFT = 0.65; // m: foot of such a row above the lower eaves
 
 /** The same for a house under one slope: a row of them, a bay of wood apart, along every wall that is high enough for a storey more. */
 export function upperWindows(outer, up) {
