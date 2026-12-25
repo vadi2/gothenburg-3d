@@ -167,7 +167,7 @@ Tengbom, 2019: `src/features/landmarks/working-lab.js`. **Seen** (the architects
 second to the fourth floor over bays 8 to 14, the entrance under it, three floors that step back, deep red `#b02308` in daylight. **Measured:** plan and roof edge of the front, 15.0 m above
 the ground, in the city's survey; the steps, 4.6, 3.5 and 4.5 m to the street and about 2.6 m at the ends, in the aerial photo of 2025 with its lean taken out, and against the section; sedum on the
 terraces, solar panels and roof lights in the photo. **Assumed:** the back, which rises five floors before the first step in the section; which panes are lit.
-The game's ground lies 2.4 m too low before the front and rises 3.7 m to the north-east corner, where the survey has it level at 47.0 m: the ground floor sinks into it there.
+The game's ground runs from 43.5 to 45.7 m round it, the survey's is level at 47.0 m: the plinth is hidden or shows by up to a metre at the corners.
 
 ### Chalmers from the air: panels, roof lights and yards
 
