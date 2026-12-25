@@ -30,7 +30,7 @@ const SKYLIGHTS = [{ at: [3016.8, 4332.4, 3020.9, 4331.7, 3025.4, 4362.1, 3021.3
 const SHOP_LIGHTS = [{ at: [2582.1, 4502.8, 2610, 4500.9, 2610.4, 4504.3, 2582.5, 4506.3], skin: 'glass', rise: 0.6, walls: 0.3 }, { at: [2583, 4513.1, 2610, 4511.1, 2610.4, 4514.2, 2583.4, 4516.2], skin: 'glass', rise: 0.6, walls: 0.3 }];
 
 // The deck for cars on the roof at 2535, 4360: lines of its bays, by the photo of 2021 moved back to the walls by how far that leans. A row: where it begins and ends on one side, then on the other; how many bays.
-const BAYS = [[2547.8, 4320.4, 2552.9, 4388, 2557.1, 4387.7, 2552.2, 4320.1, 28], [2531.5, 4327.4, 2536, 4393, 2540.6, 4392.6, 2536.3, 4327.4, 26], [2537, 4327.2, 2541.3, 4392.5, 2545.9, 4392.2, 2541.5, 4327.2, 26], [2519.4, 4331.5, 2522.4, 4371, 2527, 4370.7, 2524.6, 4331.2, 16], [2524, 4394.3, 2524.4, 4399.2, 2529, 4399, 2528.7, 4394.1, 2]];
+const BAYS = [[2547.8, 4320.4, 2552.9, 4388, 2556.3, 4387.7, 2551.9, 4320.1, 28], [2531.5, 4327.4, 2536, 4393, 2540.6, 4392.6, 2536.3, 4327.4, 26], [2537, 4327.2, 2541.3, 4392.5, 2545.9, 4392.2, 2541.5, 4327.2, 26], [2519.4, 4331.5, 2522.4, 4371, 2527, 4370.7, 2524.6, 4331.2, 16], [2524, 4394.3, 2524.4, 4399.2, 2529, 4399, 2528.7, 4394.1, 2]];
 const DECK = [
   ...BAYS.map(([ax, az, dx, dz, cx, cz, bx, bz, rows]) => ({ at: [ax, az, bx, bz, cx, cz, dx, dz], skin: 'white', walls: 0.03, rows, fill: 0.04 })),
   { at: [2518.5, 4336.5, 2519, 4336.5, 2522.6, 4394.5, 2522.1, 4394.5], skin: 'light', walls: 1 }, // the edge of the strip along the west side
@@ -106,7 +106,7 @@ const HOUSES = {
   seLong: [[2557.9, 4254.6]],
   seK21: [[2591.6, 4253.8]],
   seDeck: [[2964.6, 4611.9]],
-  seDeckOpen: [[2534.9, 4360, 130, 1]], // a guess: at 12 m, as in the data, the hill came through the roof in its south-western corner
+  seDeckOpen: [[2534.9, 4360, 132, 1]], // a guess: at 12 m, as in the data, the hill came through the roof in its south-western corner
   seHotelMid: [[2601.6, 4345.9]],
   seHotelLow: [[2587.2, 4352.4]],
   seTower: [[2604.1, 4381.2]],
