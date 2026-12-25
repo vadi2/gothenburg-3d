@@ -1,6 +1,6 @@
 # Single larger houses on Hisingen west of about x -2600 (T48)
 
-Thirty-eight houses that stand alone or in small groups. The game drew them with the wrong walls or the wrong roof: brick that is not there, a flat roof for a ridged one, or each house of a group different.
+Fifty houses that stand alone or in small groups. The game drew them with the wrong walls or the wrong roof: brick that is not there, a flat roof for a ridged one, or each house of a group different.
 Code: `src/buildings/districts/west-odd-houses.js`.
 
 Source: the City of Gothenburg's aerial photos of 2021, 2023 and 2025 (CC0). They lean a little, so roofs hide the walls to the north and strips of the southern walls show.
@@ -11,7 +11,7 @@ Heights are those the game already had, and the storeys follow from them. Search
 |---|---|---|
 | **-3378,603** five offices by the docks | Five equal boxes stepping along the street, flat roofs of dark grey felt, the fourth white, a pale edge, light grey walls to the south; one box for plant on each (not made) | |
 | **-2628,-1436**, -2656,-1388, -2615,-1372 slabs in Lundby | Alike: pale cream-yellow gable, brown-orange tiles, chimneys on both slopes, no balconies | Cream on the long sides too |
-| **-2634,-2525**, -2580,-2491 slabs in Länsmansgården | Cream western gables, brown-orange tiles, white balconies to the south | |
+| **-2634,-2525**, -2580,-2491 slabs in Länsmansgården | Ridged, not hipped as the map says; cream western gables, brown-orange tiles, white balconies to the south, sheet boxes to the north (not made) | |
 | **-3898,-871**, -3896,-839, -3893,-809 rows in Bräcke | Alike: orange tiles, a roof window for about every 3.6 m to the south and fewer to the north (as many in the game), gardens to the south parted about every 7 m, white flat garages to the north | White walls, homes of 7.2 m |
 | **-3001,-695** slab | Red-brown tiles, six wide dormers of grey-brown sheet to the south; to the north one long and one higher box (not made), balconies (not made) | White walls, a high foot |
 | **-3736,-1359** | Built between 2021 and 2023: dark low ridge with a wing at right angles, solar panels (not made), light walls | Balconies |
@@ -31,8 +31,16 @@ Heights are those the game already had, and the storeys follow from them. Search
 | **-3359,383** by the football pitch | Built between 2023 and 2025: a flat dark blue-grey roof, narrower to the west | Light walls |
 | **-3034,-542** | Low ridges of dark grey sheet, a strip of red brick to the south | |
 | **-3031,-423** villa | Pale green copper, an eight-sided tower room (ten-sided in the game) with a low pointed roof to the north | White walls; the height of the tower |
+| **-3641,26** | Hipped roof of brown-orange tiles, cream-yellow wall to the south, a red porch to the east (not made) | |
+| **-3635,-15** | Orange tiles, three pale dormers to each side (in the colour of the wall in the game), a red and white southern gable | |
+| **-3574,-64** | Orange-brown tiles, three red boxes to the west; the northernmost 5 m have a flat dark roof (not made) | White walls |
+| **-3761,71**, -3800,31 rows | Brown tiles on a ridge, white fronts to the south, a garden to each home | |
+| **-3217,553** hall by the docks | Three low roofs of grey-brown sheet side by side (one ridge in the game), red edges and a strip of red wall to the south | Windows |
+| **-3744,-17** | A ridged roof of pale blue-grey sheet, no chimney | Light walls |
+| **-3714,-120** | Brown tiles with hips; the northern side is darker | White walls |
+| **-2992,-463**, -3452,-332, -2988,-2368 low houses with playgrounds | Low ridges without chimneys: dark sheet with solar panels (not made) over a cream wall, grey sheet, brown tiles | Light walls of the last two |
+| **-3016,-2394**, -3045,-2448 school buildings | Low ridges of blue-grey sheet, narrow side wings; a strip of red wall at the second | Red at the first too |
 
 ## Looked at and left as it is
 - The estate round (-3700,-2510): its tiles were grey-pink in 2023 and are new and orange in 2025, as in the game.
-- The house at (-3574,-64): its three red boxes to the west are missing in the game; its walls are not to be seen.
 - The shipyard's hall, the hotel, the shopping centre and the parking decks.
