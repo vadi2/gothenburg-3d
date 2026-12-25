@@ -1,5 +1,5 @@
 """Lays out places of which the map has little more than the paths: the southern end of Heden with the grove by the hotel, the yard of Öster om Heden, and
-the square and beds round the mirror pool in the Botanical garden (T46). Rubber, sand and paving on Heden's playground: src/yards/heden-play.js.
+the square and beds round the mirror pool in the Botanical garden, and a playground in Änggården (T46). Rubber, sand and paving on Heden's playground: src/yards/heden-play.js.
 
 Usage: python3 -I pipeline/gardens.py [DATA_DIR]   (default: public/data)
 Run after build_city.py; needs numpy and shapely. Running it twice changes nothing. The hedges are in cemetery_hedges.py (BY_EYE).
@@ -52,7 +52,8 @@ HEDEN_SOUTH = [
     ("grass", [(917, 627), (925, 622), (933, 626), (941, 637), (950, 649), (956.5, 660), (951.4, 662.4), (948, 663.1), (939.6, 670.1), (932.5, 667.5), (921, 664.1), (908, 663), (911, 660), (912, 650), (916, 645), (918.5, 638)]),
     ("grass", [(904, 663), (908, 663), (921, 664.1), (932.5, 667.5), (936, 669), (929, 671), (923, 673.5), (915, 678.5), (906, 683), (904, 683)]),
 ]
-GARDENS = [(shapely.box(685, 620, 958, 770), HEDEN_SOUTH), (shapely.box(954, 518, 1030, 590), HEDEN), (shapely.box(-1004, 2684, -920, 2752), MIRROR_POOL)]  # m: what of ours lies in the box is made anew
+PLAY = [("playground", [(-1048.6, 2897.8), (-1039.8, 2905.5), (-1040, 2918), (-1046, 2931), (-1052, 2933), (-1065, 2917)])]  # sand under trees at Änggårdsgatan
+GARDENS = [(shapely.box(-1085, 2887, -1036, 2950), PLAY), (shapely.box(685, 620, 958, 770), HEDEN_SOUTH), (shapely.box(954, 518, 1030, 590), HEDEN), (shapely.box(-1004, 2684, -920, 2752), MIRROR_POOL)]  # m: what of ours lies in the box is made anew
 POOLS = {"Spegeldammen": "reflecting_pool"}  # a basin with a rim of stone, on the map a pond
 
 # Paths of the map that would cut into the beds, dm, north up: points that move, and one that comes in between two others.

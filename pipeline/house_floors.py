@@ -1,10 +1,11 @@
 """Where the ground floor of a house stands, from the city's survey, for those that would sink into the slope in the game.
 
 The game's ground has one height every 16 m, so beside a steep drop it can lie metres too low, and with it the houses, up to their eaves. The city's base map has the
-eaves in metres above the sea: less the height of the walls, that is where the walls begin, but no higher than the game's ground on the high side of the house. Read by the code of a district, which sets `b.floor` (see extrude.js).
-Usage: python3 -I pipeline/house_floors.py data-raw public/data   (downloads as measure_heights.py does; run it again after a change of heights.json or the ground)
+eaves in metres above the sea: less the height of the walls, that is where the walls begin, but no higher than the game's ground on the high side of the house.
+To add a district: a line in AREAS, run this, and in its settle() `const floor = houseAt(FLOORS, b.r[0]); if (floor) b.floor = floor[2];`, as in src/buildings/districts/grimmered-solar.js. extrude.js begins the walls there.
+Usage: python3 -I pipeline/house_floors.py data-raw/city public/data   (from the top folder; fetches what is missing, as measure_heights.py does; run it again after a change of heights.json or the ground)
 """
-import json, pathlib, re, sys
+import json, math, pathlib, re, sys
 
 import shapely
 
@@ -12,7 +13,14 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import measure_heights
 from build_rocks import ground
 
-AREAS = {"grimmered": ("Grimmered", 3020, 3650)}  # the district in src/ui/map/districts.js and z from and to, m: the middle of a house decides. Each area gets a file floors-<name>.js
+# Each area gets a file floors-<name>.js: the district in src/ui/map/districts.js, None for the houses in no outline, and the box they stand in,
+# (west, north, east, south), x east and z south in m, None for all of the district. The middle of a house decides, and the smallest outline round it.
+AREAS = {
+    "grimmered": ("Grimmered", (-5000, 3020, 0, 3650)),
+    # T70
+    "grimmered-south": ("Grimmered", (-5000, 3650, 0, 5000)),
+    "grimmered-west": (None, (-5000, 2500, -4000, 5000)),
+}
 QUAY = 2.0   # m above the sea that is y = 0 in the game, as in build_terrain.py
 LEAST = 0.5  # m that a house has to stand too low
 
@@ -26,13 +34,22 @@ def begins(h, lo, hi):
 
 
 def main(raw, data):
-    data = pathlib.Path(data)
+    raw, data = pathlib.Path(raw), pathlib.Path(data)
+    measure_heights.download(raw)
     at, every = ground(data), json.loads((data / "buildings.json").read_text())["buildings"]
-    outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", pathlib.Path("src/ui/map/districts.js").read_text()))
-    for name, (district, north, south) in AREAS.items():
-        v = [int(n) for n in outlines[district].split(",")]
-        land = shapely.Polygon([(x, -z) for x, z in zip(v[::2], v[1::2])]) & shapely.box(min(v), -south, max(v), -north)
-        houses = [b for b in every if b.get("e") and land.contains(shapely.Point(*(v / 10 for v in measure_heights.middle(b))))]
+    outlines = []  # a name can have several
+    for name, text in re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", pathlib.Path("src/ui/map/districts.js").read_text()):
+        v = [int(n) for n in text.split(",")]
+        outlines.append((name, shapely.Polygon([(x, -z) for x, z in zip(v[::2], v[1::2])])))
+    outlines.sort(key=lambda o: o[1].area)
+    if wrong := {district for district, _ in AREAS.values()} - {None, *(name for name, _ in outlines)}:
+        sys.exit(f"not in districts.js: {', '.join(wrong)}")
+    middles = [shapely.Point(*(v / 10 for v in measure_heights.middle(b))) for b in every]
+    for name, (district, box) in AREAS.items():
+        west, north, east, south = box or (-math.inf, -math.inf, math.inf, math.inf)
+        here = [b for b, p in zip(every, middles) if west <= p.x < east and north <= -p.y < south
+                and next((n for n, land in outlines if land.contains(p)), None) == district]
+        houses = [b for b in here if b.get("e")]
         shapes = [measure_heights.outline(b) for b in houses]
         ends = []  # the lowest and the highest ground at the corners of each
         for b in houses:
@@ -40,12 +57,18 @@ def main(raw, data):
             g = [at(r[k] / 10, r[k + 1] / 10) for k in range(0, len(r), 2)]
             ends.append((min(g), max(g)))
         near = shapely.STRtree(shapes)
-        rows = []
-        for i, eaves in measure_heights.measure(houses, pathlib.Path(raw), above_sea=True).items():
+        rows, sheds = [], 0
+        measured = {}
+        if houses:
+            x0, y0, x1, y1 = shapely.total_bounds(shapes)
+            measure_heights.REACH = (x0 - 50, y0 - 50), (x1 + 50, y1 + 50)  # also past the edge of the map
+            measured = measure_heights.measure(houses, raw, above_sea=True)
+        for i, eaves in measured.items():
             b, (lo, hi), annexe = houses[i], ends[i], houses[i].get("c") == "annexe"
             x, y = measure_heights.middle(b)
             place = round(x / 10), round(-y / 10)
             if shapes[i].area < measure_heights.HUT and not annexe:  # small sheds stand by a rule of their own
+                sheds += 1
                 continue
             if annexe:  # a part of a house goes up as far as the house does
                 hi = max(ends[k][1] for k in near.query(shapes[i], "dwithin", 0.3))
@@ -56,7 +79,8 @@ def main(raw, data):
         pathlib.Path(f"src/buildings/districts/floors-{name}.js").write_text(
             "// Written by pipeline/house_floors.py: the middle of a house, x east and z south in m, and the height of its ground floor in the game, m.\nexport default [\n"
             + "".join(f"  {line},\n" for line in lines) + "];\n")
-        print(f"{name}: {len(rows)} of {len(houses)} houses")
+        print(f"{name}: {len(rows)} of {len(here)} houses. Not judged: {len(here) - len(houses)} without a measured height in buildings.json (sheds, or outside the city, where the survey ends), "
+              f"{len(houses) - len(measured)} with no roof in the survey over at least half of them, {sheds} small sheds")
 
 
 if __name__ == "__main__":

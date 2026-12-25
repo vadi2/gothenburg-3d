@@ -23,6 +23,8 @@ ADDRESSES = {"Kålltorp"}  # compared with the paths to the doors in the aerial 
 OFF = 2.5  # m: a house number this far from a wall still belongs to it, and is moved onto it
 SAME = 3  # m: a house number this near to a door is that door
 MOVED = {"Munkebäcksgatan 14B": (3508.8, -949.6)}  # the number is on the corner, and a shed stands before the wall round it
+SHIFTED = {"10042944629": (3520.4, -1259.1)}  # by node: on the seam of two houses in Kålltorp, and the wall of the wrong one was as near
+# A run on the data of 25 December also moves three doors in Kålltorp onto seams, where nobody sees them: near (3487,-212), (3498,-201) and (3558,-1357). Put those back by hand.
 
 
 def nodes(raw):
@@ -40,7 +42,7 @@ def nodes(raw):
             if (kind or number) and kind not in NOT_THESE:
                 at = (float(node.get("lon")) - LON) * M_PER_DEG * math.cos(math.radians(LAT)), (LAT - float(node.get("lat"))) * M_PER_DEG
                 if kind:
-                    found[node.get("id")] = at
+                    found[node.get("id")] = SHIFTED.get(node.get("id"), at)
                 else:
                     numbers[node.get("id")] = *at, f"{tags.get('addr:street')} {number}"
     return sorted(found.values()), sorted(numbers.values())
@@ -60,7 +62,7 @@ def by_number(numbers, doors, walls):
 
 
 def main(raw, *names):
-    lines = json.loads(FILE.read_text().removeprefix(HEAD).rstrip(";\n")) if FILE.exists() else {}
+    lines = json.loads(re.sub(r",\s*}", "}", FILE.read_text().removeprefix(HEAD).rstrip(";\n"))) if FILE.exists() else {}
     outlines = [(n, shapely.make_valid(shapely.Polygon(np.reshape([int(v) for v in o.split(",")], (-1, 2)))))
                 for n, o in re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT / "src/ui/map/districts.js").read_text())]  # a name can have several
     if wrong := set(names) - {n for n, _ in outlines}:
