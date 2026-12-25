@@ -34,14 +34,16 @@ const FELT = paint('#6d6550', 'roofing'), BLACK = flat('#14171a'), JOINT = flat(
 const pick = (...n) => (hash01(n.reduce((a, v, i) => a + v * [977, 131, 17][i], 7)) < 0.4 ? LIT : UNLIT);
 /** Wall of glass from y0 to y1 with thin black joints. */
 const panes = (f, e, y0, y1, step, seed) => { const n = Math.max(1, Math.round(e.len / step)); for (let i = 0; i < n; i++) wall(f, { ...e, a: at(e, (e.len * i) / n), b: at(e, (e.len * (i + 1)) / n) }, y0, y1, pick(seed, y0, i)); };
-const joints = (f, e, y0, y1, step, hex = JOINT) => { const n = Math.max(1, Math.round(e.len / step)); for (let i = 1; i < n; i++) f.block(...at(e, (e.len * i) / n), ...e.n, 0.05, y0, y1, 0.02, hex); };
+const joints = (f, e, y0, y1, step, hex = JOINT, out = 0.05) => { const n = Math.max(1, Math.round(e.len / step)); for (let i = 1; i < n; i++) f.block(...at(e, (e.len * i) / n), ...e.n, 0.05, y0, y1, out, hex); };
+/** A box whose walls can take windows, closed at the bottom and the top. */
+const crate = (p, f, ring, y0, y1, hex, top, low = true) => { f.walls(ring, y0, y1, hex); const cap = p.grow(ring, -0.02); p.prism(cap, y1 - 0.02, y1, hex, top); if (low) p.prism(cap, y0, y0 + 0.02, hex); };
 /** A pair of glazed doors in a steel frame under a thin canopy, standing a hand's breadth out of the glass wall. */
 const entrance = (p, f, e, t) => {
   const y = p.ground(...at(e, t));
   f.block(...at(e, t), ...e.n, 2.7, y, y + 2.75, 0.12, DOORS); f.block(...at(e, t), ...e.n, 3.6, y + 2.9, y + 3.05, 1.5, DOORS);
   for (const s of [-1, 1]) { const c = off(at(e, t + s * 0.62), e.n, 0.13), w = 0.52, x = e.n[1] * w, z = -e.n[0] * w; wall(f, { ...e, a: [c[0] - x, c[1] - z], b: [c[0] + x, c[1] + z] }, y + 0.12, y + 2.55, LIT); f.block(...at(e, t + s * 0.18), ...e.n, 0.04, y + 0.8, y + 1.7, 0.2, STEEL); }
 };
-const railing = (f, ring, y, hex) => round(ring).forEach((e) => { f.block(...at(e, e.len / 2), ...e.n, e.len, y + 1.02, y + 1.08, 0.05, hex); const n = Math.ceil(e.len / 1.6); for (let i = 0; i < n; i++) f.block(...at(e, (e.len * i) / n), ...e.n, 0.04, y, y + 1.04, 0.04, hex); });
+const railing = (f, e, y, hex) => { f.block(...at(e, e.len / 2), ...e.n, e.len, y + 1.02, y + 1.08, 0.05, hex); const n = Math.ceil(e.len / 1.6); for (let i = 0; i < n; i++) f.block(...at(e, (e.len * i) / n), ...e.n, 0.04, y, y + 1.04, 0.04, hex); };
 
 /* ---------- Våghuset, the terrace house and Brick Studios ---------- */
 function towers(p, f, drop) {
@@ -56,9 +58,9 @@ function vaghuset(p, f, drop) {
   p.prism(GLASS, y0, top, PANEL, FELT); p.prism(GLASS, y0 - 0.12, y0, BLACK); // black underside of the overhang
   E.forEach((e, i) => {
     for (let k = 0; k < 11; k++) { const y = y0 + solid + k * h, q = { ...e, a: off(e.a, e.n, 0.04), b: off(e.b, e.n, 0.04) }; if (e.len > 4) panes(f, q, y, y + h - solid, 2.9, i * 5 + k); else wall(f, q, y, y + h - solid, pick(i >> 2, k)); }
-    if (e.len > 4) joints(f, e, y0, top, 2.9);
+    if (e.len > 4) joints(f, e, y0, top, 2.9, JOINT, 0.08);
   });
-  WAVES.forEach((v, i) => { if (i % 4 === 0 && i % 9) { const e = edge(WAVES[i - 1], v); f.block(...v, ...e.n, 0.05, y0, top, 0.03, JOINT); } });
+  WAVES.forEach((v, i) => { if (i % 4 === 0 && i % 9) { const e = edge(WAVES[i - 1], v); f.block(...v, ...e.n, 0.05, y0, top, 0.09, JOINT); } });
   p.prism(p.grow(GLASS, 0.05), top - 0.02, top + 0.12, BLACK, FELT);
   const [x, z] = [22, -4]; p.box(9, 1.6, 5, STEEL, x, top + 0.9, z); for (const [a, b] of [[14, -9], [12, 2], [28, 4]]) p.box(1.4, 0.9, 1.4, paint('#c8ccc9', 'copper'), a, top + 0.5, b);
 }
@@ -67,25 +69,26 @@ function vaghuset(p, f, drop) {
 function terrace(p, f, drop) {
   const PALE = paint('#c4c3bb', 'enamel'), DECKING = paint('#a1897b', 'paving'), WOOD = paint('#7c6a59', 'wood'), GREEN = flat('#59683c'), top = 17;
   p.prism(DECK, -drop, top, PALE, DECKING);
-  for (const [i, e] of round(DECK).entries()) { if (e.len < 3 || i === 0 || i === 1 || i === 5 || i === 6) continue; const q = { ...e, a: off(e.a, e.n, 0.015), b: off(e.b, e.n, 0.015) }; panes(f, q, 0.4, 3.6, 2.6, i); for (const y of [5.6, 9.2, 12.8]) panes(f, q, y, y + 1.6, 2.6, i + y); joints(f, e, 0.4, top, 1.3, paint('#8f8e89', 0)); }
+  const E = round(DECK), GREY = flat('#8f8e89'), OPEN = { ...E[0], b: at(E[0], 7.2), len: 7.2 }; // the rest of the first wall stands against Brick Studios
+  [OPEN, E[2], E[3], E[4], E[7]].forEach((e, i) => { const q = { ...e, a: off(e.a, e.n, 0.02), b: off(e.b, e.n, 0.02) }; panes(f, q, 0.4, 3.6, 2.6, i); for (const y of [5.6, 9.2, 12.8]) panes(f, q, y, y + 1.6, 2.6, i + y); joints(f, e, 0.4, top, 1.3, GREY, 0.07); railing(f, { ...e, a: off(e.a, e.n, -0.4), b: off(e.b, e.n, -0.4) }, top, STEEL); });
+  { const [x, z] = at(E[4], 27.7), n = E[4].n; f.block(x, z, ...n, 4.2, p.ground(x, z), 3.5, 0.1, GREY); for (let y = 0.6; y < 3.4; y += 0.45) f.block(x, z, ...n, 4, y, y + 0.05, 0.12, STEEL); } // garage door, where the map's way goes into the house
   entrance(p, f, round(DECK)[4], round(DECK)[4].len * 0.6);
-  railing(f, inner(round(DECK), DECK.map(() => 0.4)), top, STEEL);
-  for (const [x, z, w, d] of [[-40, -4, 5, 2.4], [-33, -8, 4, 2], [-30, 2, 2.2, 6], [-22, 13, 6, 2.2], [-12, -9, 6, 2.2], [-9, 4, 2.2, 5], [-14, 14, 3, 2]]) { p.box(w, 0.55, d, WOOD, x, top + 0.27, z); p.box(w - 0.3, 0.5, d - 0.3, GREEN, x, top + 0.7, z); }
+  for (const [x, z, w, d] of [[-38.6, -3.4, 4.4, 2.2], [-33, -8, 4, 2], [-30, 2, 2.2, 6], [-22, 13, 6, 2.2], [-12, -9, 6, 2.2], [-9, 4, 2.2, 5], [-14, 14, 3, 2]]) { p.box(w, 0.55, d, WOOD, x, top + 0.27, z); p.box(w - 0.3, 0.5, d - 0.3, GREEN, x, top + 0.7, z); }
   for (const x of [-26, -22.5, -19]) for (const z of [-6, 0]) p.box(0.14, 2.6, 0.14, WOOD, x, top + 1.3, z); // pergola
   for (let x = -26.4; x < -18; x += 0.8) p.box(0.08, 0.16, 6.8, WOOD, x, top + 2.68, -3);
 }
 
-/** Boxes of three or four floors; the ones between stand back at their north end. */
+/** Four boxes, one on the other; two of them stand back at their north end. */
 function brick(p, f, drop) {
   const WALL = paint('#776459', 'brick'), SILL = paint('#cfc9bf', 'granite'), DARK = flat('#24292a'), base = 5, h = 3.55;
-  const o = { frame: DARK, bar: DARK, bars: [0, 0], fw: 0.04, out: 0, thick: 0.02, depth: 0.22, lit: 0.45 };
+  const o = { frame: DARK, bar: DARK, bars: [0, 0], fw: 0.04, out: 0.02, depth: 0.22, lit: 0.45 };
   for (const [ring, k0, k1] of [[BACK, -1, 4], [BRICK, 4, 7], [BACK, 7, 10], [BRICK, 10, 14]]) {
-    const y0 = k0 < 0 ? -drop : base + k0 * h, y1 = base + k1 * h; p.prism(ring, y0, y1, WALL, FELT);
+    const y0 = k0 < 0 ? -drop : base + k0 * h, y1 = base + k1 * h; crate(p, f, ring, y0, y1, WALL, FELT, k0 > 0);
     round(ring).forEach((e, i) => {
       const F = front(f, e), n = Math.max(1, Math.round((e.len - 1) / 1.5));
-      for (let k = Math.max(0, k0); k < k1; k++) { const y = base + k * h; if (y < 17 && i === 3) continue; // behind the terrace house
+      for (let k = Math.max(0, k0); k < k1; k++) { const y = base + k * h; if (y < 17 && (i === 2 || i === 3)) continue; // behind the terrace house
         for (const t of spread(0.5, e.len - 0.5, n)) { F.window(t, y + 0.6, 0.86, 2.35, o); F.block(t, 0.92, y + 0.5, y + 0.6, 0.05, SILL); } }
-      if (k0 < 0 && i !== 3) for (const t of spread(0.6, e.len - 0.6, Math.round(e.len / 4.4))) F.window(t, 0.35, 3.3, 3.9, { ...o, bars: [1, 0], fw: 0.08, lit: 0.8, depth: 0.35 });
+      if (k0 < 0 && i !== 2 && i !== 3) for (const t of spread(0.6, e.len - 0.6, Math.round(e.len / 4.4))) F.window(t, 0.35, 3.3, 3.9, { ...o, bars: [1, 0], fw: 0.08, lit: 0.8, depth: 0.35 });
     });
   }
   for (const i of [0, 1]) { const e = round(BACK)[i], ts = spread(0.6, e.len - 0.6, Math.round(e.len / 4.4)); entrance(p, f, e, ts[ts.length >> 1]); }
@@ -96,14 +99,14 @@ function brick(p, f, drop) {
 function slab(p, f, drop) {
   const GREEN = paint('#4a544e', 'enamel'), EDGE = paint('#65776f', 'enamel'), DARK = flat('#22302b'), SOFFIT = flat('#8e9a92'), base = 4.6, h = 3.1, floors = 13, top = base + floors * h;
   const o = { frame: DARK, bar: DARK, bars: [1, 0], fw: 0.06, out: 0.01, depth: 0.14, lit: 0.45 };
-  p.prism(SLAB, -drop, top + 1, GREEN, FELT);
+  crate(p, f, SLAB, -drop, top + 1, GREEN, FELT, false);
   round(SLAB).forEach((e, i) => {
     const F = front(f, e), n = Math.round(e.len / 3.4), ts = spread(0.6, e.len - 0.6, n);
-    for (const t of ts) F.window(t, 0.35, 2.6, 3.6, { ...o, bars: [2, 0], lit: 0.8, depth: 0.3 });
+    if (i !== 2) for (const t of ts) F.window(t, 0.35, 2.6, 3.6, { ...o, bars: [2, 0], lit: 0.8, depth: 0.3 });
     if (i < 2) entrance(p, f, e, ts[n >> 1]);
     for (let k = 0; k <= floors; k++) f.block(...at(e, e.len / 2), ...e.n, e.len, base + k * h - 0.18, base + k * h + 0.1, 0.07, EDGE);
-    for (let k = 0; k < floors; k++) ts.forEach((t, j) => {
-      const y = base + k * h, balcony = i % 2 === 0 ? j % 3 === 1 : j === 1; // a stack of balconies at every third window, one stack on each short side
+    for (let k = i === 2 ? 3 : 0; k < floors; k++) ts.forEach((t, j) => { // the house next door hides the first floors of the east side
+      const y = base + k * h, balcony = (i !== 2 || k > 3) && (i % 2 === 0 ? j % 3 === 1 : j === 1); // a stack of balconies at every third window, one stack on each short side
       F.window(t, balcony ? y + 0.2 : y + 0.85, balcony ? 2.2 : 1.9, balcony ? 2.3 : 1.65, o);
       if (!balcony) return;
       F.block(t, 2.8, y - 0.05, y + 0.12, 1.4, SOFFIT); const [x, z] = off(at(e, t), e.n, 1.34); f.block(x, z, ...e.n, 2.8, y + 0.12, y + 1.15, 0.05, EDGE);
@@ -111,7 +114,7 @@ function slab(p, f, drop) {
     });
   });
   // The top two floors stand back behind terraces on three sides.
-  const up = inner(round(SLAB), [2.4, 0.9, 2.7, 3.6]), y1 = top + 6.4; p.prism(up, top, y1, EDGE, FELT);
+  const up = inner(round(SLAB), [2.4, 0.9, 2.7, 3.6]), y1 = top + 6.4; crate(p, f, up, top, y1, EDGE, FELT, false);
   round(up).forEach((e) => { const F = front(f, e); for (const y of [top + 1.2, top + 3.6]) for (const t of spread(0.5, e.len - 0.5, Math.round(e.len / 3))) F.window(t, y, 2.2, 1.9, { ...o, lit: 0.6 }); });
   for (const [x, z] of [[-2.5, -6], [-1.5, 0], [1.5, 3]]) p.box(1.4, 0.9, 1.4, paint('#c8ccc9', 'copper'), x, y1 + 0.45, z);
 }
