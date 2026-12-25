@@ -10,7 +10,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... grimmered-estates.json, grimmered-north-west.json, grimmered-works.json, grimmered-villas.json   (west and south of that, same page)
        ... hagen-west.json   (Hagen west of that, after grimmered-villas.json, whose five rows of terraces it replaces; docs/reference/hagen.md)
        ... hagen-church.json   (Hagen's hill, church and school, docs/reference/hagen.md)
-       ... lokattsbacken.json   (Hagen west of that, the same page)
+       ... lokattsbacken.json   (Lokattsbacken and Tigerstigen west of that, the same page)
        ... kalltorp-sheds.json, kalltorp-canopies.json   (docs/reference/kalltorp.md)
        ... anggarden-canopies.json   (open roofs in Änggården, docs/reference/anggarden.md)
        ... toltorp-west.json, toltorp-east.json   (the halves of Toltorp, docs/reference/toltorp.md)
