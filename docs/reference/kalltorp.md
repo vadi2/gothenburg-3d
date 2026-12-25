@@ -140,6 +140,7 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 
 `pipeline/blocks/kalltorp_outlines.py`: every outline here was compared with the roof outlines on the city's base map in December 2026. Nearly all lie within 1 to 2 m of them; ten that lay further off, or had the wrong shape, stand where the survey has them.
 - **Four new houses in the south** (3808,-489 to 3834,-501), two rows of 1936 to 1938 (3840,-1143 and 3875,-1140), a block of flats (3574,-1669) and a villa (3852,-1295), all 1.5 to 4 m; a low house under red sheet (3688,-670) is 10 m long, not 18, with a yard south of it.
+- **The restaurant under the flats** (3574,-1669) now lies to the south, where its terrace is in the photo: pale stone behind the low walls of the survey.
 - **The row at (3712,-722)** has three bays to the north, 7.5 m wide and 1.7 m deep, under gables of their own. **Measured**: outlines and eaves (base map). **Guesses**: how high the gables rise over the eaves (2.2 m) and the windows in them.
 
 ## Doors

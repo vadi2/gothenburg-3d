@@ -46,7 +46,7 @@ export const LOOKS = {
   kallRowWhite: row('#e6e3d9'), kallRowCream: row('#e5dcc3'), kallRowLemon: row('#e8e1bd'),
   kallWhite: villa(...WHITES), kallWhiteBoards: boards(...WHITES), kallCream: villa('#e8dfc6', '#e6dabb', '#e4d9c5'), kallYellow: villa('#e3cf98', '#e6d6a6'), kallBeige: villa('#d6c3b0', '#d3bfa9'), kallPeach: villa('#e2bfa0'),
   kallGrey: villa('#bfc2be'), kallBlue: boards('#8ea3b4'), kallBrown: boards('#6d5646'), kallRed: boards('#8d4a3d'), kallGreen: villa('#6e8270'),
-  kallBayRow: flats(WHITES, { plain: 1, bays: [[3698.3, -727.2], [3711.7, -727.7], [3725, -728.1]].map((p) => [...p, 7.5, 2.2, 0, 0.02, 1.7]) }),
+  kallBayRow: flats(WHITES, { plain: 1, bays: [[3698.3, 727.2], [3711.7, 727.7], [3725, 728.1]].map((p) => [...p, 7.5, 2.2, 0, 0.02, 1.7]) }),
   kallFlats: flats(WHITES), kallFlatsBend: flats(WHITES, { plain: 1, bend: 1, pitch: 0.6 }), kallFlatsSouth: flats(WHITES, sunny('#dddbd4')), kallFlatsCream: flats(['#e5dbc2', '#e8e0cb']), kallFlatsYellow: flats(['#e4d5a4', '#e6dab3']),
   kallSlab: flats(['#e6e3da', '#e2dfd4'], sunny('#d9d7cf')), kallSlabHipped: { ...flats(['#e6e3da', '#e2dfd4'], sunny('#d9d7cf')), roof: 'hipped' }, kallSlabCream: flats(['#e4d8bb', '#e2d3ae'], sunny('#d9d7cf')), kallSlabYellow: flats(['#c6ac78', '#c9b181'], { brick: 1, ...sunny('#d9d6cb') }),
   kallShop: { style: LAMELLA, plain: 1, walls: ['#c3a871'], brick: 1, hall: 1 },
