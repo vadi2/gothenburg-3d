@@ -98,7 +98,8 @@ bool Scene::parse(const uint8_t* d, size_t size) {
       case 10: for (auto& l : split(s)) { Shot t; char nm[64]; if (sscanf(l.c_str(), "%63s %f %f %f %f %f %f %f %f %f %f", nm, t.eye, t.eye + 1, t.eye + 2, t.at, t.at + 1, t.at + 2, &t.focal, &t.focus, &t.stop, &t.roll) >= 7) { t.name = nm; shots.push_back(t); } }
     }
   }
-  for (auto& a : actors) if (a.bend != 0) { for (size_t k = 0; k < actors.size(); k++) instances[actors[k].instance].pad = uint32_t(k) + 1; move(0, *this); break; } // their corners are not in the file
+  for (size_t k = 0; k < actors.size(); k++) instances[actors[k].instance].pad = uint32_t(k) + 1; // rays can tell who they hit
+  if (std::any_of(actors.begin(), actors.end(), [](const Actor& a) { return a.bend != 0; })) move(0, *this); // their corners are not in the file
   return !verts.empty();
 }
 

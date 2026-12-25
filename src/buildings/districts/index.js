@@ -13,6 +13,15 @@ import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
+import * as danaplatsen from './danaplatsen.js';
+import * as kubhusen from './kubhusen.js';
+import * as oddHouses from './odd-houses.js';
+import * as ovreEriksberg from './ovre-eriksberg.js';
+import * as farjenas from './farjenas.js';
+import * as sannegardSlabs from './sannegard-slabs.js';
+import * as schoolsWest from './schools-west.js';
+import * as smallRows from './small-rows.js';
+import * as tolered from './tolered.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
@@ -60,6 +69,7 @@ import * as molndal from './molndal.js';
 import * as majorna from './majorna.js';
 import * as majornaParts from './majorna-parts.js';
 import * as lunden from './lunden.js';
+import * as lundenHill from './lundenHill.js';
 import * as lundenPark from './lundenPark.js';
 import * as newTown from './new-town.js';
 import * as fiskhamnen from './fiskhamnen.js';
@@ -77,6 +87,7 @@ import * as karralund from './karralund.js';
 import * as parkgatan from './parkgatan.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
+import * as rosendal from './rosendal.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
@@ -112,6 +123,16 @@ const DISTRICTS = [
   eklandagatan,
   eriksberg,
   eriksbergDocks,
+  torpa, // before Gamlestaden, which also has a look for two of its houses
+  danaplatsen,
+  kubhusen,
+  oddHouses,
+  ovreEriksberg,
+  farjenas,
+  sannegardSlabs,
+  schoolsWest,
+  smallRows,
+  tolered,
   gamlestaden,
   garda,
   graberget,
@@ -148,6 +169,7 @@ const DISTRICTS = [
   majornaParts,
   linnegatan,
   lunden,
+  lundenHill,
   lundenPark,
   olivedal,
   fiskhamnen,
@@ -167,6 +189,7 @@ const DISTRICTS = [
   parkgatan,
   molndal,
   ringon,
+  rosendal,
   sandarna,
   skarPairs, // only turns ridges
   skarSouth,
@@ -177,7 +200,6 @@ const DISTRICTS = [
   skeppsbron,
   stigberget,
   toltorp,
-  torpa,
   valhalla,
   parks,
   wieselgren,

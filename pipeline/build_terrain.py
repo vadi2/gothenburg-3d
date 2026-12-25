@@ -1,7 +1,7 @@
 """Build the terrain height grid from the city's laser-scanned height model, and Copernicus DEM GLO-30 where that ends (Mölndal).
 
-Usage: python3 -I pipeline/build_terrain.py [RAW_DIR] [DATA_DIR] [--heights]   (defaults: data-raw public/data)
---heights: only the heights; the map of paved ground stays as it is.
+Usage: python3 -I pipeline/build_terrain.py [RAW_DIR] [DATA_DIR] [--heights | --pits]   (defaults: data-raw public/data)
+--heights: only the heights; the map of paved ground stays as it is. --pits: only the pits listed in real_ground.py filled up, everything else stays; then run level_streets.py.
 Needs: pip install numpy scipy shapely rasterio pyproj tifffile (and zopfli, for smaller files). Run after build_city.py (reads its JSON layers).
 
 GLO-30 is a *surface* model: roofs and tree tops are in it. We want the ground, so:
@@ -64,9 +64,9 @@ HILLS = [
      "crest": [(1336, 796), (1336, 779), (1352, 777), (1364, 785), (1362, 803), (1348, 803)]},
     # Liseberg's harbour: a level quay all round the basin (spot heights 2.1 to 2.7 m over the sea in the city's base map, the street by the
     # moat is 2.5). The height map has it rise 3 m from north to south. 1.1 m keeps the water in the basin level with the river outside.
-    # It ends 19 m before the pond south of it, whose shore has to stay level.
+    # It takes in the dance pavilion, but ends 19 m before the pond south-east of that, whose shore has to stay level.
     {"name": "Liseberg's harbour", "top": 1.1, "falls": 0, "side": 0.2, "level": True,
-     "crest": [(1690, -1344), (1741, -1344), (1744, -1376), (1690, -1376)]},
+     "crest": [(1690, -1344), (1741, -1344), (1744, -1376), (1728, -1376), (1713, -1393), (1690, -1393)]},
     # The maritime museum stands on a level terrace: behind it a granite wall drops to the road (features/landmarks/maritime-museum.js).
     # The crest ends well before that wall, so that the ground at its foot stays low.
     {"name": "Stigbergsterrassen", "top": 11.3, "falls": 0, "side": 2,
@@ -297,6 +297,23 @@ def main(raw, data, heights_only=False):
     print("street grade % p50/p90/p99/max:", (np.percentile(grades, [50, 90, 99, 100]) * 100).round(1))
 
 
+def fill(raw, data):
+    """Only the pits listed in real_ground.py filled up, in the heights as they are: other scripts have changed those since."""
+    head, at = level_streets.heights(data)
+    buf = gzip.decompress((data / "terrain.bin").read_bytes())
+    X, Y = np.meshgrid(head["x0"] + np.arange(head["cols"]) * CELL, -(head["z0"] + np.arange(head["rows"]) * CELL))
+    h = at(np.stack([X.ravel(), Y.ravel()], axis=1)).reshape(X.shape)
+    ground = real_ground.Ground(raw, json.loads((data / "meta.json").read_text())["origin"])
+    pit = ndi.map_coordinates(ndi.binary_dilation(ground.filled, iterations=3) * 1.0, ground.spots(X, Y), order=1).reshape(X.shape) > 0.5
+    new = np.where(pit, np.maximum(h, ground.at(X, Y)[0] - QUAY), h)
+    print(f"{(new > h + 0.1).sum()} points higher, by {(new - h).max():.1f} m at most")
+    (data / "terrain.bin").write_bytes(level_streets.pack(pack_heights(np.round(new / SCALE).astype("<i2")) + buf[2 * h.size:]))
+
+
 if __name__ == "__main__":
     a = [v for v in sys.argv[1:] if not v.startswith("--")]
-    main(pathlib.Path(a[0] if a else "data-raw"), pathlib.Path(a[1] if len(a) > 1 else "public/data"), "--heights" in sys.argv)
+    raw, data = pathlib.Path(a[0] if a else "data-raw"), pathlib.Path(a[1] if len(a) > 1 else "public/data")
+    if "--pits" in sys.argv:
+        fill(raw, data)
+    else:
+        main(raw, data, "--heights" in sys.argv)

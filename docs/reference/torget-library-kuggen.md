@@ -57,11 +57,11 @@ Photo [kuggen]. Height, overhang and place are right, but the pattern is not: **
   **Built** (T16, `src/core/kuggen-paving.js`). Measured in the photo, with Kuggen's width for the distance and a slab taken as 35 cm: slabs in a plain grid, joints in line both ways; a white line is one row of white slabs, the next one three rows on. From the park side: a pair, 3 m of dark, a group of three to five whose lines have gaps of about 1 m, then a pair at the steps. All bend at once by about 40° near -1679,23. To the east, [divisare.com](https://divisare.com/projects/164066-wingardhs-kuggen) (photos of March 2011, © Wingårdhs) shows single white lines every three or four slabs; which way those run on the map is a guess. Not built: a patch of about eight short lines under the bridge, and the pale setts between bands of white slabs further east.
 
 ## Gothia Towers from the south-west, from 1208,1295, 70 m up, facing yaw 24, field of view 39
-Photo [gothia-dusk], after sunset, year not known; the position was worked out from the three towers' heights and widths, and the game's towers fall on the photo's. Left:
+Photo [gothia-dusk], after sunset, year not known; the position was worked out from the three towers' heights and widths, and the game's towers fall on the photo's. **The towers are rebuilt since #1287** (flat tops, dark glass; looked at by day and at 18:30 on 68a64dd1, not after dark and not from here); what the first two points say about the game was before that:
 - **Flat tops with a round, set-back cap** on each; in the game a blue roof that slopes down to the front with a cream band under it. Also noted in [sky and light](sky-and-light.md).
 - **Glass nearly black**, with few lit windows, about one in ten, in short rows; whole floors lit near the top. In the game strong navy blue with about a third lit.
 - The edges are lit in **blue** here, in green in the older photo: the light changes, so either is right. The narrow side walls are pale and take the colour.
-- **Two glazed bridges** between the first and second tower and one between the second and third, about two thirds up.
+- **Two glazed bridges** between the first and second tower and one between the second and third, about two thirds up. *Game* since #1287: one in each gap.
 - **At the foot on the left, a white office of six floors** with rows of windows, a dark sloped top floor and a tall white pillar with a screen. In the game the whole block is one low hall with three floors of windows.
 - A row of about ten white flagpoles in front.
 
@@ -87,4 +87,4 @@ Photo [andra-pubs], September 2024 (a), low sun. As in [Långgatorna](langgatorn
 
 Seen again in [magasin-air]: the most striking house in the street is still missing. **Round corner tower with a pale green copper dome** `#b9d8b8` and lantern, a ring of small windows under it; walls in **bands of red brick and pale stone** `#a79f97`, stone ground floor with round arches and black awnings, a stone railing along the eaves, green roof with round-headed dormers. In the game a yellow plaster house with a green roof and a cut corner.
 
-**Order by effect:** Stadshuset, Wenngrenska huset and the statue's base; the library; Kuggen with its bridge and brick neighbour; the corner house on Magasinsgatan; the quay and its floating decks; Gothia's tops.
+**Order by effect:** Stadshuset, Wenngrenska huset and the statue's base; the library; Kuggen with its bridge and brick neighbour; the corner house on Magasinsgatan; the quay and its floating decks. (Gothia's tops are done, #1287.)
