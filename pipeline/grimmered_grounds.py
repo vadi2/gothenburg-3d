@@ -226,9 +226,14 @@ HERE = shapely.union_all([shapely.box(-4560, -4870, -3450, -3640), shapely.box(-
 
 VERGES = [  # strips of grass and hedge in that asphalt, width and middle line: along the street of the works, round the brown house, along the big street in the east
     (2.6, [(-4160.5, 5160), (-4149, 5196)]), (1.6, [(-4137, 5257), (-4122.5, 5291), (-4115, 5312)]), (5, [(-4124.5, 5249), (-4111, 5284)]), (2, [(-4055.5, 5172), (-4052.5, 5212), (-4050, 5262)]), (2, [(-4046.8, 5270), (-4046.5, 5316)]),
-    (1.4, [(-4156, 5374), (-4120, 5360.5), (-4099, 5353.5)]), (1.4, [(-4157.5, 5380), (-4148, 5407), (-4134, 5440), (-4125, 5470)]), (1.6, [(-4090, 5355), (-4076, 5393), (-4070, 5410)]),
+    (1.4, [(-4156, 5374), (-4120, 5360.5), (-4099, 5353.5)]), (1.4, [(-4157.5, 5380), (-4148, 5407), (-4134, 5440), (-4130.4, 5452)]), (1.6, [(-4090, 5355), (-4076, 5393), (-4070, 5410)]),
 ]
 SOUTH = -5168  # m north: there the height grid of the city ends, and with it what garden-paving.js can lay. Asphalt that reaches farther goes, all of it, to src/yards/far-yards-grimmered.js, for far-yards.js
+
+
+def widened(strips, **how):
+    """Middle lines with their widths, as areas."""
+    return [shapely.LineString([(x, -z) for x, z in points]).buffer(width / 2, cap_style="flat", **how) for width, points in strips]
 
 
 def north(points):
@@ -252,9 +257,9 @@ def main(data):
 
     paving = read("garden-paving")
     slabs = [north(COURT)] + [rotate(shapely.box(w, -s, e, -n), TURN) for w, n, e, s in PATIOS] + [north(r) for r in SQUARES + TERRACES]
-    lanes = [shapely.LineString([(x, -z) for x, z in points]).buffer(width / 2, join_style="mitre", cap_style="flat") for width, points in LANES]
+    lanes = widened(LANES, join_style="mitre")
     hedges = shapely.union_all([line({"p": h}) for h in read("plot-edges")["West of Grimmered"]["hedge"]]).buffer(HEDGE)
-    verges = shapely.union_all([shapely.LineString([(x, -z) for x, z in points]).buffer(width / 2, cap_style="flat") for width, points in VERGES])
+    verges = shapely.union_all(widened(VERGES))
     asphalt = without_strips(shapely.union_all(lanes + [north(r) for r in CAR_PARKS]) - hedges - verges, THIN)
     beyond = shapely.union_all([p for p in polygons(asphalt) if p.bounds[1] < SOUTH])
     asphalt -= beyond

@@ -1,5 +1,5 @@
 // The works between the motorway and the roundabout south-west of Grimmered, x -4330 to -4000, z 5030 to 5480: halls of sheet with their offices, and four low rows of homes in the wood above them.
-// Outlines and eaves are the city's survey's, colours of the roofs from its aerial photo of 2025; so are the walls that it shows, those on the north: the rest and how steep the roofs are, are a guess (docs/reference/grimmered.md).
+// Outlines and eaves are the city's survey's, all but seven sheds and low roofs, colours of the roofs from its aerial photo of 2025; so are the walls that it shows, those on the north: the rest and how steep the roofs are, are a guess (docs/reference/grimmered.md).
 // Those that reach beyond the height grid of the city (z 5168) are in public/data/far-houses.json, the others in buildings.json.
 import { INDUSTRY, LAMELLA, WOOD } from '../styles.js';
 import { all, nameLooks, settleHouses } from './settle.js';
