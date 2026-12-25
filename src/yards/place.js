@@ -25,6 +25,7 @@ import { placePark } from './park.js';
 import { placeThickets } from './thicket.js';
 import { placeGardenBushes } from './garden-bushes.js';
 import { placeCourtPlants } from './court-plants.js';
+import { placeCourtRows } from './court-rows.js';
 import { placeAllotments } from './allotments.js';
 import { placeRocks } from './rocks.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
@@ -167,6 +168,7 @@ export function* placeRows(ctx) {
     const mid = (at(best[0]) + at(best[1])) / 2, long = at(best[1]) - at(best[0]);
     if (long > 0.6) add(x + dx * mid, z + dz * mid, dx, dz, long, kind, 'bed', hash(x, z, 5), high ?? 0.6 + 0.3 * (i % 3) / 2);
   }
+  placeCourtRows(ctx, { add, anyRoad, post, doors, rows, steps: steps.rows });
 
   // Round the places to sit: a hedge or shrubs along the back, and often at one side.
   for (const p of ctx.sitting ?? []) {
