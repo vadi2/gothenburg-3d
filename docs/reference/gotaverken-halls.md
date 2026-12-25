@@ -33,4 +33,4 @@ Order along the **west front**, from north to south, 69.5 m in all:
 - **Colours to remember**: gates, downpipes, window frames and sheet are all the **same red** `#6f3743` to `#b74f25`; steel stairs and entrance frames yellow. That red and the brick hold the area together, more than any single house.
 - Many large house names in plain letters on the walls. Invented names in the game.
 
-**Order by effect:** M1, the boiler shop's orange gable and the red sheet are done. Left: the hostel Gothia's colour and frames, row 32 in [worst-first](worst-first.md).
+**Order by effect:** M1, the boiler shop's orange gable and the red sheet are done. The hostel Gothia is built since #1317, a little too orange in sun. Left: M2's windows, row 44 in [worst-first](worst-first.md): on cef0597e five rows of large, nearly square windows with cream frames.
