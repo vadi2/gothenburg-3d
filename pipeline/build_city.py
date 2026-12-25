@@ -341,7 +341,7 @@ def main(raw, out):
         road_widths.beside_ramps(segs)  # needs the measured widths
         path_room.fix(segs, blds)
         seen_streets.fix(segs)  # what only the eye finds
-        no_pavements.fix(segs, layout[0])  # needs the widths, and counts along the streets as they are drawn
+        no_pavements.fix(segs, *layout, no_pavements.plots(out))  # needs the widths, and counts along the streets as they are drawn
         lay_bys.fix(segs, layout[1], solid, rows)  # last: takes the setts and the missing pavements of its street along
     write(out / "roads.json", {"segments": segs + FISHING_PIER})
 

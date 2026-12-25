@@ -155,7 +155,7 @@ def main(raw, data):
         street_widths.fix(new, *layout, solid)
         alone = join(new, city + added, strip, before)
         mark_ends(new, city + added, strip)
-        no_pavements.fix(new, layout[0])
+        no_pavements.fix(new, *layout, no_pavements.plots(data))
         print(f"{name}: {len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, "
               f"{sum('w' in s for s in new)} with a width of their own. Without a street to join on the edge: {alone or 'none'}")
         added += new
