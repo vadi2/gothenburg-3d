@@ -22,6 +22,11 @@ def shape(b):
     return shapely.make_valid(shapely.Polygon(np.array(b["r"][0]).reshape(-1, 2)))
 
 
+def followed(rows, behind):
+    """The rows, each with the new ones behind it: behind has them by the number of the row they follow."""
+    return [r for i, row in enumerate(rows) for r in (row, *behind.get(i, []))]
+
+
 def shift_houses(houses, roofs, moved):
     """Puts each outline over its house, and the row with its roof colour with it."""
     colours = {tuple(r["p"]): r for r in roofs}
@@ -36,7 +41,7 @@ def shift_houses(houses, roofs, moved):
 def main(data, name="krokslatt-sheds.json"):
     rows = json.loads(pathlib.Path(__file__).with_name(name).read_text())
     sheds, gone = [s for s in rows if "r" in s], {tuple(s["gone"]) for s in rows if "gone" in s}
-    city, colours = (json.loads((data / f"{name}.json").read_text()) for name in ("buildings", "roofs"))
+    city, colours = (json.loads((data / f"{layer}.json").read_text()) for layer in ("buildings", "roofs"))
     shift_houses(city["buildings"], colours["roofs"], {tuple(s["moved"]): s["by"] for s in rows if "moved" in s})
     old = [b for b in city["buildings"] if tuple(b["r"][0][:2]) not in gone]
     tree = shapely.STRtree([shape(b) for b in old])
@@ -50,13 +55,13 @@ def main(data, name="krokslatt-sheds.json"):
             behind.setdefault(int(tree.nearest(shape(new))), []).append(new)
         if "k" in s:
             roofs[middle_m(new)] = s["k"]
-    city["buildings"] = [b for i, o in enumerate(old) for b in (o, *behind.get(i, []))]
+    city["buildings"] = followed(old, behind)
     for r in colours["roofs"]:
         r["k"] = roofs.pop(tuple(r["p"]), r["k"])
     places, after = shapely.STRtree([shapely.Point(r["p"]) for r in colours["roofs"]]), {}
     for p, k in roofs.items():  # behind the nearest row too, so that the rest of the file stays as it is
         after.setdefault(int(places.nearest(shapely.Point(p))), []).append({"p": list(p), "k": k, "new": 1})
-    colours["roofs"] = [r for i, o in enumerate(colours["roofs"]) for r in (o, *after.get(i, []))]
+    colours["roofs"] = followed(colours["roofs"], after)
     pack.write_layer(data / "buildings.json", city)
     pack.write_layer(data / "roofs.json", colours)
     print(f"{sum(map(len, behind.values()))} of {len(sheds)} houses added")
