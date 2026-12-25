@@ -45,6 +45,7 @@ const GLIDE = 1.2;                         // m/s to the side at most while chan
 const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-details.js
 const NEAR = { standard: 42, cinematic: 110 }, MAX_NEAR = 48; // metres within which vehicles get their detailed model, and how many of a type
 const EYES = 420, ALERT = 100;           // metres from the focus within which drivers look out for vehicles from other lanes; further than ALERT every third frame
+const SHORT = 25;                        // m: the last piece of a street before a crossing, so short that drivers on the piece before it look at that crossing already
 const ZEBRA_STOP = 2.6;                  // metres from the middle of a zebra crossing to where drivers stop for it
 const PEOPLE = 190, PATIENCE = 3;         // metres from the focus within which there are people (people.js); seconds a driver waits for someone who doesn't cross
 const PLAIN = { standard: 90, cinematic: 220 }; // metres from the camera to where the plainest shape is enough
@@ -442,9 +443,9 @@ export default {
 
       if (line > 0 && lane.to.crossing?.signal && !lane.internal && !isGreen(lane, lampTime)) room = Math.min(room, line);
       // A junction just beyond the end of this lane: a zebra may lie in between, so be sure to get through before driving on.
-      else if (next && next.length < 25 && !next.internal && !lane.to.crossing && next.to.crossing) {
+      else if (next && next.length < SHORT && !next.internal && !lane.to.crossing && next.to.crossing) {
         const beyond = toEnd + next.length - (next.stopBack ??= stopLine(next, net.laneGrid)) - v.type.length / 2;
-        if (beyond < (v.speed * v.speed) / (2 * 2.2) + 16 && !mayEnter(v, beyond, next)) room = Math.min(room, beyond);
+        if (beyond < (v.speed * v.speed) / (2 * 2.2) + 16 && !mayEnter(v, beyond, next)) { a = Math.min(a, follow(v, beyond + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, beyond)); }
       }
 
       // People: never drive into anyone.
@@ -1286,10 +1287,13 @@ function isGreen(lane, lampTime) {
 /**
  * How far before the end of its lane a vehicle waits: normally a car length or so, but further back where
  * streets meet at a slant and the others would drive through the corner of whoever is waiting there.
+ * The last piece of a street may be shorter than a car: then the line may lie on the piece before it, and be further back than the lane is long.
  */
 function stopLine(lane, laneGrid) {
-  const usual = Math.min(5.5, lane.length * 0.3), x = lane.to.crossing;
-  if (!x || lane.internal) return usual;
+  const x = lane.to.crossing;
+  if (!x || lane.internal) return Math.min(5.5, lane.length * 0.3);
+  const from = lane.from.in.filter((l) => l !== lane.reverse), before = !lane.from.crossing && from.length === 1 && lane.length < SHORT ? from[0] : null;
+  const whole = lane.length + (before ? before.length : 0), usual = Math.min(5.5, whole * 0.3);
   const others = [], p = {}; // points on the paths of the others through this crossing
   for (const o of laneGrid.near(lane.to.x, lane.to.z, 40)) {
     const comes = o.to.crossing === x, goes = o.from.crossing === x;
@@ -1301,13 +1305,14 @@ function stopLine(lane, laneGrid) {
   }
   const free = (d) => {
     for (const right of placesOn(lane)) for (const back of [0, 2.3, 4.6]) {
-      pointOnLane(lane, lane.length - d - back, right, p);
+      const s = lane.length - d - back;
+      if (s < 0 && before) pointOnLane(before, before.length + s, right, p); else pointOnLane(lane, s, right, p);
       for (let i = 0; i < others.length; i += 2) if (Math.hypot(others[i] - p.x, others[i + 1] - p.z) < 2.4) return false;
     }
     return true;
   };
   let at = usual;
-  for (let d = usual; d <= Math.min(25, lane.length * 0.6); d += 1.5) if (free(d)) { at = d; break; }
+  for (let d = usual; d <= Math.min(25, whole * 0.6); d += 1.5) if (free(d)) { at = d; break; }
   // Behind the zebra crossing, not on it.
   for (let i = lane.zebras.length - 1; i >= 0; i--) {
     const d = lane.length - lane.zebras[i];
