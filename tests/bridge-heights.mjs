@@ -12,6 +12,7 @@ import { distSqToSegment } from '../src/core/geo.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { LEGS, isLisebergBridge, out, world } from '../src/landmarks/liseberg-bridge-plan.js';
 import { readLayer } from './lib/sense.mjs';
+import { streetY } from '../src/features/street-index.js';
 
 /** Square of the distance from (x, z), m, to the line p of the map, which is in dm. */
 const distSqToLine = (x, z, p) => { let d = Infinity; for (let i = 2; i < p.length; i += 2) d = Math.min(d, distSqToSegment(x, z, p[i - 2] / 10, -p[i - 1] / 10, p[i] / 10, -p[i + 1] / 10)); return d; };
@@ -87,6 +88,13 @@ for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
   const now = countEnds();
   const lost = pairs.filter(([a, b, k]) => !(now.get(k) >= ended.get(k)) && !endsOf(a).some((e) => endsOf(b).includes(e))).map(([, , k]) => k);
   check('bridges keep the streets joined end to end', pairs.length > 1000 && !lost.length, `${pairs.length} pairs, lost: ${lost.slice(0, 6).join('; ') || 'none'}`);
+}
+{ // Kerbs, lines and wear of a street go under a bridge with it, instead of across the bridge.
+  const ctx = { groundAt: heightAt, heightAt: (x, z) => surfaceAt(x, z)?.y ?? heightAt(x, z) };
+  for (const [x, z, what] of [[-3743, 2248, 'Älvsborgsbron'], [178, -710, 'Hisingsbron'], [1392, -2485, 'the railway by Marieholm']]) {
+    const above = ctx.heightAt(x, z) - heightAt(x, z), y = streetY(ctx, x, z) - heightAt(x, z);
+    check(`the street under ${what} has its kerbs on the ground`, above > 3 && y === 0, `${y.toFixed(1)} m, the bridge ${above.toFixed(1)} m`);
+  }
 }
 /** How high the paths of class c are above the ground within 8 m of (x, z). */
 const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flatMap((d) => d.pts).filter((p) => Math.hypot(p.x - x, p.z - z) < 8).map((p) => p.h));

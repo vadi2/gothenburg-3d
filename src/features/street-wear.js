@@ -7,7 +7,7 @@
 import { hash01, pointInRing } from '../core/geo.js';
 import { dirtyEdges } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
-import { MAJOR, RAIL, CARS, M_RAIL } from './street-index.js';
+import { MAJOR, RAIL, CARS, M_RAIL, streetY } from './street-index.js';
 import { DISTRICTS } from '../ui/map/districts.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -173,7 +173,7 @@ export function* createWear(ctx, streets) {
     const pt = (t, d) => {
       const f = t / p.len, b = bow ? p.len * f * (1 - f) * (bow[0] * (1 - f) - bow[1] * f) : 0;
       const x = p.ax + p.ux * t - p.uz * b + (e0[0] + (e1[0] - e0[0]) * f) * d, z = p.az + p.uz * t + p.ux * b + (e0[1] + (e1[1] - e0[1]) * f) * d;
-      return [x, ctx.heightAt(x, z) + y + (y1 - y) * (t - t0) / (t1 - t0 || 1) + LIFT, z];
+      return [x, streetY(ctx, x, z) + y + (y1 - y) * (t - t0) / (t1 - t0 || 1) + LIFT, z];
     };
     const cut = (s, e, A, D, B, C, as, ae) => {
       const len = e - s;
@@ -193,14 +193,14 @@ export function* createWear(ctx, streets) {
   /** A single item of w x l metres lying at x,z, turned along ux,uz. */
   function item(out, x, z, ux, uz, w, l, name, { y = ROAD_Y, col = WHITE, a = 1 } = {}) {
     const [x0, y0, x1, y1] = ITEM[name];
-    const pt = (r, f) => { const px = x - uz * r + ux * f, pz = z + ux * r + uz * f; return [px, ctx.heightAt(px, pz) + y + LIFT, pz]; };
+    const pt = (r, f) => { const px = x - uz * r + ux * f, pz = z + ux * r + uz * f; return [px, streetY(ctx, px, pz) + y + LIFT, pz]; };
     put(out, pt(-w / 2, -l / 2), pt(-w / 2, l / 2), pt(w / 2, l / 2), pt(w / 2, -l / 2), [x0, y1, x0, y0, x1, y0, x1, y1], col, a);
   }
 
   /** A crack of `kind` around the spot t, d of piece p, in a strip of w x l metres along the street or across it. The shader draws it: every seed another one. */
   function crack(out, p, t, d, across, w, l, kind, seed) {
     const [x0, y0, x1, y1] = ITEM.crack, [x, z] = at(p, t, d), ux = across ? -p.uz : p.ux, uz = across ? p.ux : p.uz, n = Math.ceil(l / 3);
-    const pt = (r, f) => { const px = x - uz * r + ux * f, pz = z + ux * r + uz * f; return [px, ctx.heightAt(px, pz) + ROAD_Y + LIFT, pz]; };
+    const pt = (r, f) => { const px = x - uz * r + ux * f, pz = z + ux * r + uz * f; return [px, streetY(ctx, px, pz) + ROAD_Y + LIFT, pz]; };
     const col = [(CRACKS.indexOf(kind) + 0.05 + 0.9 * (seed % 1)) / CRACKS.length, w / CRACK_MAX, l / CRACK_MAX];
     for (let k = 0; k < n; k++) { // in pieces that follow the ground
       const a = k / n, b = (k + 1) / n, va = y1 + (y0 - y1) * a, vb = y1 + (y0 - y1) * b;
@@ -302,7 +302,7 @@ export function* createWear(ctx, streets) {
         if (Math.hypot(o.ax + o.ux * l - x, o.az + o.uz * l - z) < o.hw + 0.5) return;
       }
     }
-    const pt = (t, d) => { const [x, z] = at(p, t, d); return [x, ctx.heightAt(x, z) + ROAD_Y + LIFT, z]; };
+    const pt = (t, d) => { const [x, z] = at(p, t, d); return [x, streetY(ctx, x, z) + ROAD_Y + LIFT, z]; };
     for (const o of [-0.12, 0.12]) paint(out, pt(s, ends[0] + o - 0.05), pt(e, ends[1] + o - 0.05), pt(e, ends[1] + o + 0.05), pt(s, ends[0] + o + 0.05), e - s, hash01(p.id + s));
   }
 
