@@ -85,6 +85,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('kviberg', [
   [4486.6, -2736.3, flat('#8d979c', '#8b9294')], [4144.3, -2643.8, flat('#dfe2e0', '#e2e5e3')],
   // A house and sheds south of the railway that no map had
   [4464.6, -2241.6, villa('#8c7a68', '#5b5a5c')], [4466.4, -2205.7, villa('#d8d3c6', '#77736e')], [3868.1, -1969.2, flat('#a9b2aa', '#b5bfb5')], [4087.2, -2066.0, flat('#a5694f', '#b8735a', { roof: 'gabled', tiles: 1, pitch: 0.5, brick: 1 })], [4123.5, -1969.8, flat('#a5694f', '#b8735a', { roof: 'gabled', tiles: 1, pitch: 0.5 })],
+  // Huts in the wood north of the stables
+  ...all(flat('#6b6f70', '#5d5f5c'), [[4114.7, -3892.5], [4340.2, -3687.2], [4379, -3928.5]]),
   // Sheds of the estate, for bicycles and bins, with plants on their roofs
   ...all(flat('#6b5a4c', '#6e6046'), [[4067.4, -3004.3], [4096.5, -2942.1], [4087.8, -2985.3], [4102.5, -2909.2], [3997.4, -2890.7], [3954.5, -2814.6], [3897.3, -2901.5], [3923.5, -2884.3], [3997.6, -2970.9], [3973.6, -3011.8], [4032.7, -2956.1], [4040.6, -2921.2], [4015.3, -2920.3], [4045.1, -2888.8], [3855.7, -2930.4], [3916.3, -2815.4], [3904.6, -2881.8], [3879.2, -2937.9], [3884.3, -2939.3], [4257.2, -2919.3]]),
   ...['gabled', 'hipped'].map((roof, i) => [...[[4368.4, -2880.6], [4379.4, -2894]][i], { style: WOOD, walls: ['#9c4b3c'], roof, tiles: 1, sheet: '#5e5e58', pitch: 0.4 }]),

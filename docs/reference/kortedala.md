@@ -6,7 +6,7 @@ The houses are in `public/data/far-houses.json`, made by `python3 -I pipeline/fa
 
 ## Measured or read off
 - **Outlines** Overture Maps, small ones off the city's base map; **eaves** off the base map. The tower at the square is the highest, 43.8 m.
-- **Roofs**, their colour and the solar cells on them, asphalt, bays and how many cars stood there: the city's aerial photo of 2025 (CC0).
+- **Roofs**, their colour, asphalt, bays and how many cars stood there: the city's aerial photo of 2025 (CC0).
 - **The walls**, as far as the city's survey "Moderna Göteborg" describes them (read, not copied):
   - *Kalendervägen, southern part* (1954, Nils Einar Eriksson): seven towers of eleven storeys, four parts round a stairwell, white, clad in sheet since; brick blocks of three to four storeys, with bay windows, and balconies along the whole top floor.
   - *Gregorianska and Julianska gatan* (1956, Sven Brolid and Jan Wallinder): towers of twelve to thirteen storeys on a plan of three corners, clad in sheet since the 1980s, on a hill inside a "wall" of brick blocks that bend with the ground.

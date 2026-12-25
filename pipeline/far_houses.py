@@ -330,8 +330,10 @@ def main(raw, data, only=None):
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
         mine = [within(b, AREAS[only]) for b in old]
         at = mine.index(True) if True in mine else len(old)
-        rest = [b for b, m in zip(old, mine) if not m]
-        found = rest[:at] + read(raw, survey(only), only, AREAS[only]) + rest[at:]
+        new = read(raw, survey(only), only, AREAS[only])
+        again = {str(b["r"]) for b in new}  # a part of a house on the edge may have its own middle outside
+        first, last = ([b for b, m in part if not m and str(b["r"]) not in again] for part in (list(zip(old, mine))[:at], list(zip(old, mine))[at:]))
+        found = first + new + last
     else:
         found = [b for name, area in AREAS.items() for b in read(raw, survey(name), name, area)]
     lines = ",\n".join(json.dumps(b, separators=(",", ":"), ensure_ascii=False) for b in found)
