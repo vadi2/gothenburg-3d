@@ -14,6 +14,7 @@ const { inflate } = await import('../src/core/unpack.js');
 const { distSqToSegment, flatToXZArray, pointInRing } = await import('../src/core/geo.js');
 const { DECK, ROWS, YARDS } = await import('../src/yards/far-yards-plan.js');
 const { GRAVEL, KVIBERG_ROWS } = await import('../src/yards/kviberg-yards.js');
+const kortedala = await import('../src/yards/kortedala-yards.js');
 const { turnedWings, wingsAt } = await import('../src/buildings/wings.js');
 const { HOUSES: BRICK } = await import('../src/buildings/districts/brick-estate.js');
 const { insetRing, orient } = await import('../src/buildings/shapes.js');
@@ -32,8 +33,8 @@ check(!lost.length, `each of the ${HOUSES.length} houses with a look of its own 
 const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x]) => x > 3600);
 const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
-const odd = houses.filter((b) => !(b.h >= 18 && b.h < 420));
-check(!odd.length, `${houses.length} houses from 1.8 to 42 m high${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`);
+const odd = houses.filter((b) => !(b.h >= 18 && b.h < 440));
+check(!odd.length, `${houses.length} houses from 1.8 to 44 m high${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
 
 // A ridge that turns with a house runs over its middle: from one bend to the next both long walls stand as far from it as the look says, all but a few where the wall has a small step
 const wallAt = (ring, x, y, dx, dy) => Math.min(...ring.flatMap((px, i) => {
@@ -107,6 +108,12 @@ const edges = farSouth.YARDS.flatMap((rings) => rings.flatMap((ring) => ring.map
 const paved = (x, z) => farSouth.YARDS.some(([ring, ...holes]) => pointInRing(x, z, ring.flat()) && !holes.some((h) => pointInRing(x, z, h.flat()))) || edges.some((e) => distSqToSegment(x, z, ...e) < 0.3 ** 2);
 const over = bays.filter(({ x, z, ax, az }) => ENDS.some((d) => !paved(x + ax * d, z + az * d)));
 check(!over.length, `none of them more than 0.3 m over the edge of its asphalt${over.map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
-const inLane = bays.filter(({ x, z, ax, az }) => ENDS.some((d) => lanes.some(([x0, z0, x1, z1, half]) => distSqToSegment(x + ax * d, z + az * d, x0, z0, x1, z1) < (half - 0.5) ** 2)));
-check(lanes.length > 1000 && !inLane.length, `none of them more than half a metre in a street${inLane.map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
+const inStreet = (list) => list.filter(({ x, z, ax, az }) => ENDS.some((d) => lanes.some(([x0, z0, x1, z1, half]) => distSqToSegment(x + ax * d, z + az * d, x0, z0, x1, z1) < (half - 0.5) ** 2))).map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`);
+const inLane = inStreet(bays);
+check(lanes.length > 1000 && !inLane.length, `none of them more than half a metre in a street${inLane}`);
+// Those at Kortedala and north of the barracks, kortedala-yards.js
+const upNorth = baysOf(kortedala.ROWS), beside = strays(upNorth, kortedala.YARDS, inside);
+check(upNorth.length > 400 && !beside.length, `${upNorth.length} bays on the car parks of Kortedala${beside}`);
+const crossing = inStreet(upNorth);
+check(!crossing.length, `none of those more than half a metre in a street${crossing}`);
 process.exit(bad ? 1 : 0);
