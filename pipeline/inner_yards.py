@@ -230,6 +230,7 @@ def in_place(before, after):
 def main(raw, data):
     land = json.loads((data / "landuse.json").read_text())
     before = land["landuse"]
+    earlier = shapely.union_all([shape(o) for o in before if o["c"] == "asphalt" and o.get("yard") in (1, 3)])
     for box in (*BROAD, NORTH):  # first all that an earlier run laid goes, in each; SOUTH lies in OPEN
         look_at(box)
         theirs = within(TEAM_B)
@@ -244,13 +245,13 @@ def main(raw, data):
         land["landuse"] = [o for o in land["landuse"] if stays(o)]
     for box in (SOUTH, NORTH, *BROAD):
         look_at(box)
-        land["landuse"] = land["landuse"] + laid(raw, data, land["landuse"])
+        land["landuse"] = land["landuse"] + laid(raw, data, land["landuse"], earlier)
     land["landuse"] = in_place(before, land["landuse"])
     pack.write_layer(data / "landuse.json", land)
 
 
-def laid(raw, data, kept):
-    """What is new in BOX, for landuse.json: the yards, or in BROAD the ground outside them."""
+def laid(raw, data, kept, earlier):
+    """What is new in BOX, for landuse.json: the yards, or in BROAD the ground outside them. earlier: the asphalt of the run before."""
     load = lambda name: json.loads((data / f"{name}.json").read_text())
     theirs = within(TEAM_B)
     region = shapely.box(*BOX)
@@ -361,7 +362,8 @@ def laid(raw, data, kept):
     rim = ndimage.grey_dilation(parts * small[parts], size=3) * (parts == 0)  # all round a hole, and how much of that is hard
     small &= np.bincount(rim[hard], minlength=len(small)) > 0.6 * np.bincount(rim.ravel(), minlength=len(small))
     hard = (hard | small[parts]) & (slope < STEEP)
-    hard = [g for g in outlines(hard, LEAST["hard"]) if would_be_other(g) and not any(g.distance(shapely.Point(p)) < 5 for p in DRY)]
+    # Asphalt of an earlier run stays: since then inner_paving.py may have made that ground paved, which is slabs in places.
+    hard = [g for g in outlines(hard, LEAST["hard"]) if (would_be_other(g) or g.intersection(earlier).area > g.area / 2) and not any(g.distance(shapely.Point(p)) < 5 for p in DRY)]
     strips = outlines(strip & drawn([shapely.box(*SOUTH)]) & (paved > DRAWN_PAVED) & (hill < STEEP) & ~drawn([g.buffer(CELL) for g in hard]), LEAST["strip"])
     print(f"{len(hard)} pieces of hard ground, {sum(g.area for g in hard) / 1e4:.1f} ha")
     print(f"{len(strips)} strips of grass elsewhere, {sum(g.area for g in strips) / 1e4:.1f} ha")

@@ -25,6 +25,8 @@ AREAS = [
     ("garden", [(203.2, 713), (205, 712.4), (210.5, 720.5), (214.8, 729), (214.3, 731), (210.5, 731.6), (207.8, 729.8), (209.5, 726.5), (208.2, 722)]),
     # Stora Nygatan's little square
     ("plaza", [(303, 308), (311, 312.5), (322, 312.5), (331, 309), (337, 312), (336, 318), (329, 326), (318, 337), (308.5, 337), (307.5, 322)]),
+    # before the café at the park, where the terrain's grid has half the grass of the park
+    ("plaza", [(22, 796), (34, 793.6), (36.7, 798.8), (42.3, 820.5), (41.8, 823.7), (38.1, 826.1), (30, 828.6)]),
 ]
 WALL, PATH, STREET = 0.5, 1.2, 3.2  # m kept clear of a wall, and from the middle of a path and of a street
 LEAST = 5  # m2
