@@ -20,6 +20,7 @@ const LONGEST = 40, LOW_WALL = 6; // m: the longest wire that holds a mapped lam
 const LOWEST = 4.6, OVER = 4.5;   // m above the ground: the light, and the wire between it and the walls
 const MIDDLE = 1.6;               // m from the middle of a street within which a mapped lamp hangs over it
 const TURNS = [0, 0.35, -0.35, 0.7, -0.7]; // rad: across the street, or slanting where a side street opens
+const EAVES = 1;                  // m below the height of a house at which its wire ends: pitched roofs begin up to 0.9 m lower
 /** Streets whose photos show flat dark dishes; in the others they show white domes (docs/reference/street-furniture-and-lamps.md). */
 const DISHES = new Set(['Haga Nygata', 'Linnégatan', 'Fabriksgatan', 'Första Långgatan', 'Andra Långgatan', 'Tredje Långgatan', 'Fjärde Långgatan']);
 const ARM = 1.7, HEAD = 6.95;    // m from a tram pole to its lamp, and above the ground
@@ -238,12 +239,12 @@ function between(ctx, x, z, nx, nz, name) {
 function strung(ctx, x, z, nx, nz, a, b, name) {
   const y = ctx.heightAt(x, z), ends = [];
   for (const [far, top] of [[-b.far, b.top], [a.far, a.top]]) {
-    const high = Math.min(y + HOOK, top - 0.4);
+    const high = Math.min(y + HOOK, top - EAVES);
     if (high < ctx.heightAt(x + nx * far, z + nz * far) + OVER) return null;
     ends.push({ far, high });
   }
   const [{ far: f0, high: h0 }, { far: f1, high: h1 }] = ends;
-  const up = Math.min(LIGHT, h0 + ((h1 - h0) * -f0) / (f1 - f0) - y - HOOK + LIGHT); // as far below a straight wire as on a level street
+  const sag = Math.min(HOOK - LIGHT, 0.45 + 0.025 * (f1 - f0)), up = Math.min(LIGHT, h0 + ((h1 - h0) * -f0) / (f1 - f0) - y - sag); // sag: a short wire hangs less deep
   if (up < LOWEST) return null;
   for (const { far, high } of ends) if ((y + up + high) / 2 < ctx.heightAt(x + (nx * far) / 2, z + (nz * far) / 2) + OVER) return null;
   return { x, z, y, nx, nz, ends, up, rot: Math.atan2(nx, nz), dish: DISHES.has(name) };
@@ -257,7 +258,7 @@ function wall(ctx, x, z, nx, nz, least = WALL, reach = SIDE) {
     if (!c) continue;
     if (!(c.data?.h >= least * 10) || c.data.mh) return null;
     let lo = d - 1.5, hi = d;
-    for (let k = 0; k < 5; k++) { const m = (lo + hi) / 2; if (house(m)) hi = m; else lo = m; }
+    for (let k = 0; k < 5; k++) { const m = (lo + hi) / 2; if (house(m) === c) hi = m; else lo = m; }
     return { far: hi, top: eavesOf(ctx, c.data) };
   }
   return null;
