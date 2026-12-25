@@ -78,8 +78,8 @@ From the air, early autumn (compare from 960,1120, 110 m up, facing south-southe
 | House | Centre x,z | Real | Game |
 |---|---|---|---|
 | Music and drama school | 933,1186 | Several sloping planes of **pale metal**, like a folded sheet; yellow brick walls | One dark flat roof with a box |
-| Former court of appeal | 1025,1236 | Pale **green copper** roof round the court | Red tiles |
-| University library | 1102,1312 | **Flat, nearly white roof** with a court or light well in the middle | Red pitched roof |
+| Former court of appeal | 1025,1236 | Pale **green copper** roof round the court | Red tiles before; a pale green mansard on 5e39bdfd |
+| University library | 1102,1312 | **Flat, nearly white roof** with a court or light well in the middle | Red pitched roof before; pale and flat-looking on 5e39bdfd |
 | Humanities | 1086,1428 | Low, brown-grey flat roofs in steps towards the lawn | Right shape and flat; taller and more even |
 | Languages tower | 1124,1504 | Yellow brick slab, **7** floors (written) | 22.7 m, fits |
 

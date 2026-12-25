@@ -13,7 +13,7 @@ The photos are from about 2013. Since then the square has been dug up for the ra
   *Game*: right at Korsvägen since #674; Eklandagatan has white plaster on its east side ([below](#korsvägen-in-2023-from-four-places)).
 - **Södra Vägen**: pale smooth plaster with soft round shapes, yellow-white, green sheet roofs.
 - **Johannebergs landeri** (1128,1216), an old manor on a terrace: **two floors** of pale grey-white boards `#d5d0cb`, a long low front with a glazed veranda on posts under a gable with a half-round window, wide decorated
-  eaves; big old ash trees and a rough stone wall round it. *Game*: a white stone house on a foot two floors high, alone on a paved field. More photos, and the game as it was on 5e39bdfd: [Inside Liseberg](liseberg-inside.md).
+  eaves; big old ash trees and a rough stone wall round it. *Game then*: a white stone house on a foot two floors high, alone on a paved field. More photos, and the game as it was on 5e39bdfd: [Inside Liseberg](liseberg-inside.md).
 - **Kiosk and waiting hall** in the middle (about 2003): walls of grey stone slabs, a thin flat roof reaching far out, glass, wooden benches, a square stone block with a large clock.
 - Paving: small pale grey concrete stones `#a2a39e`, low granite walls.
 
@@ -44,7 +44,7 @@ Three of the viewpoints are marked on its map, good to about 20 m; the one at th
   Along that side the tracks lie in grass at the edge of a broad lawn, with a clipped hedge beside them and large dense trees (T02, T46); the game has a row of much smaller trees before the houses, and less lawn.
 
 ### The hotel towers from the east, about 1575,1092 facing yaw 278 (T23)
-**The towers are built since #1287**, looked at in Standard on 68a64dd1: dark mirror glass in small panes under a thin black grid with heavier uprights, flat tops, the glazed lift shaft one storey higher, the pool. Left: by day the lift shaft mirrors the sky grey-blue like the walls, only with larger panes and pale edges, real green glass. The footbridge and the hall are as described here.
+**The towers are built since #1287**, looked at in Standard on 68a64dd1: dark mirror glass in small panes under a thin black grid with heavier uprights, flat tops, the glazed lift shaft one storey higher, the pool. Left: by day the lift shaft mirrors the sky grey-blue like the walls, only with larger panes and pale edges, real green glass. The hall is as described here, the footbridges are built (below).
 Heights 75, 82 and 96 m (w), from west to east (a, as in the map data); in the game 77, 82 and 100.
 - **By day the glass is a mirror**: the sky in it `#5177a5`, a cloud with sharp edges. Over it a **close, thin, dark grid**, every pane outlined, and three or four heavier dark uprights from top to bottom. Seen in evening light the same glass is nearly black ([tower-pool]).
 - **Flat top.** The eastern tower's north-east end has two plain blue-grey faces, `#3e556d` and `#596c85` in shade, with only faint joints; dark glass on the top two or three floors there.
