@@ -50,8 +50,8 @@ function build(p, f, drop) {
   wall(f, gate, foot, Y, WALL);
   f.quad(FLOOR, [gate.a[0], Y, gate.a[1]], [gate.b[0], Y, gate.b[1]], out(gate.len), out(0), [0, 1, 0]);
   // The lower one: a wide door under the deck, and the flat roof beside it.
-  const [dx, dz] = at(north, 11.6, 0), low = Math.max(foot, p.ground(...at(north, 11.6, 1)));
-  f.block(dx, dz, ...north.n, 4.4, low, low + 2.1, 0.08, DOOR);
+  const drive = 9.4, low = Math.max(foot, p.ground(...at(north, drive, 1))); // where the drive of the map meets the edge
+  f.block(...at(north, drive), ...north.n, 4.4, low, Math.min(low + 2.1, Y - 0.1), 0.08, DOOR);
   for (const e of edges(ROOF)) wall(f, e, foot, Y - 0.6, WALL);
   lid(f, ROOF, [(ROOF[0][0] + ROOF[2][0]) / 2, (ROOF[0][1] + ROOF[2][1]) / 2], Y - 0.6, FELT);
 }
