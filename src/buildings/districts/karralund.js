@@ -18,7 +18,7 @@ const tennis = (at, rows) => hall('#6f7a83', { roof: 'gabled', pitch: 0.14, shee
 const tent = (oriel, more) => brick('#b9a880', { stairwell: { sides: 8, stone: '#a39e93', cross: 1, oriel }, roof: 'hipped', ...more });
 const fresh = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roof: 'flat', cap, fresh: 1, ...more });
 
-const LOW = { style: PLAIN, roof: 'flat', board: 0.18, rim: 0.06 }; // a shed or a room under a flat lid with a thin edge
+const LOW = { style: PLAIN, roof: 'flat', board: 0.18, rim: 0.06 }; // a shed under a flat lid with a thin edge
 const greyRidge = (more) => fresh(['#ddd8cc', '#e2dfd6'], undefined, { roof: 'gabled', pitch: 0.18, sheet: '#444c53', ...more });
 const blueRidge = (more) => fresh(['#e0dcd1'], undefined, { roof: 'gabled', pitch: 0.25, sheet: '#8199aa', ...more });
 /** Terraces cut into a ridged roof, as low white boxes that end `h` metres up. */
@@ -68,8 +68,6 @@ export const LOOKS = {
   // The sheds between the gardens of the new terraces, upright grey boards on a photo, under pale or grey roofs; kaShedGrey also for two flat grey buildings elsewhere.
   kaShedWhite: { ...LOW, walls: ['#959793'], cap: '#e8e7e2', felt: '#dcdedb' },
   kaShedGrey: { ...LOW, walls: ['#959793'], cap: '#8c9296', felt: '#55616a' },
-  // Rooms and garages built onto the villas (pipeline/karralund-sheds.json); that their walls are pale is a guess.
-  kaAnnexe: { ...LOW, walls: ['#dedbd0', '#d3cdbd', '#e4e1d8'], cap: '#dcdad2' },
   // Four houses in two lines: a low ridge under grey sheet, and south of them two in blue-grey. White terraces are cut into four of these roofs.
   kaGreyRidge: greyRidge(),
   kaGreyRidgeNorth: greyRidge({ tower: cuts(15, [
@@ -329,10 +327,7 @@ const HOUSES = {
   kaShedGrey: [
     [2794, 838], [2797, 844], [2818, 846], [2803, 854], [2824, 858], [2794, 859], [2809, 866], [2800, 871], [2842, 810], [2832, 815], [2845, 816], [2865, 819], [2835, 821], [2850, 827],
     [2871, 830], [2841, 832], [2856, 838], [2826, 840], [2848, 843], [2832, 851], [3319, 369], [3375, 832],
-    [2808, 830], [2812, 835], [2818, 822], [2820, 829], [2856, 802], [2860, 808], [2785, 843], [2788, 849],
-  ],
-  kaAnnexe: [
-    [2912, -130], [3004, -52], [3064, -25], [3066, -116], [3070, -114], [3141, -89], [2922, 32], [2977, 88], [3013, 81], [3036, 13], [2896, 123], [2998, 153], [3208, 134],
+    [2808, 830], [2812, 835], [2818, 822], [2820, 829], [2856, 802], [2860, 808], [2785, 843], [2788, 849], [2778, 867], [2785, 879],
   ],
   kaGreyRidge: [
     [3080, 730],
