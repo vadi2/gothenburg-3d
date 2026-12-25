@@ -98,7 +98,7 @@ Mostly beyond the ground of the game, which ends at x 4784, so these 525 houses 
 ## The ground
 61% of the ground is green in the photo of 2025. The game had paved most of it round the blocks and much of it between the villas, 10 ha in all, because `build_terrain.py` paves wherever houses stand close. With grass there, the game's own hedges, fences and beds came as well: they are only set where the ground is not paved. Which plot has a hedge and which a fence is a guess; OpenStreetMap knows 101 hedges and 18 fences here that are not used yet.
 
-**Yards of asphalt** (`pipeline/asphalt_yards.py`, "Kålltorp (T68)"): 32 yards, car parks and drives, traced by eye on the photo of 2025, to about a metre. Those too small for the grid of the ground, three garage drives, are left out.
+**Yards of asphalt** (`pipeline/asphalt_yards.py`, "Kålltorp (T68)"): 34 yards, car parks and drives, traced by eye on the photo of 2025, to about a metre. Those too small for the grid of the ground, three garage drives, are left out.
 
 **Roof windows** (`PANES` in `districts/kalltorp.js`): which slopes of the courtyard blocks and of Munkebäckstorget have a row of them was read off the photo of 2025; how many there are and
 where in the row is a guess. North slopes lie in shadow, so some may be missed.
@@ -113,6 +113,7 @@ where in the row is a guess. North slopes lie in shadow, so some may be missed.
 ## What stands on the roofs
 Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of 461 houses, flats and villas, are in `src/buildings/districts/kalltorp-tops.js`; `src/buildings/slope-works.js` draws them. A house in that list gets no chimneys and no roof windows by chance any more. The flat roofs of the shops, the filling station, the school in the south (three heights) and the house on the rock beside it are in `kalltorp-centre.js`. Rows of roof windows on the courtyard blocks still come from `PANES`, see above. On 28 nearly square villas the ridge runs across the longer side (`TURNED` in `kalltorp.js`), and seven L-shaped blocks have a ridge along each wing (`CORNERS`): both measured by which slope is in the light in the photo.
 - **Read by eye** from the photo of 2025: which there are, where (to about half a metre, after taking off how far each roof leans in the photo), how wide and long, and their colour. What would have reached past the eaves, 12 terraces and a few dormers, moved up the slope by 1.2 m at most.
+- **Roof work in the photo**: the south slope of (3513,-1658) lay under pale sheeting; it has orange tiles here, as in 2021.
 - **Guesses**: how high they stand, how many windows a dormer has (one for each 1.45 m), the glass wall at the back of a terrace. North slopes lie in shadow, so some may be missed.
 
 ## Houses cut into their parts
@@ -124,6 +125,7 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 
 `pipeline/blocks/kalltorp_wings.py`: what has two roofs in the photo of 2025 and one outline on the map.
 - **Four blocks by the tram line** (3769,-1585 to 3867,-1674): each with a wing across its end under newer orange tiles. Eaves are level on the base map. The wing at (3841,-1645) was being rebuilt in the photo: its tiles are a guess after the others.
+- **The corner house (3449,-669)** has a roof that turns the corner with a hip, as in the photo; its two ends are hipped too, where the photo has gables.
 - **The shopping hall**: the northern hall is 9.4 m high, the southern 6.6 m (base map); the line between them follows the pale edge in the photo.
 
 ## Doors
