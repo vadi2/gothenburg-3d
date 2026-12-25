@@ -6,9 +6,9 @@
 import { paint } from '../../core/landmark-kit.js';
 import { edges, rect, lid, wall, beam, posts, at } from './facade.js';
 
-const PALE = paint('#c3bcae', 'ochre'), BLUE = paint('#54677b', 0), BOARDS = paint('#546a80', 'wood'), BLACK = paint('#34373a', 0), RIB = paint('#4a4e51', 0), SHEET = paint('#6d777d', 0), STEEL = paint('#b9bdbf', 0);
+const PALE = paint('#c3bcae', 'ochre'), BLUE = paint('#596879', 0), BOARDS = paint('#586876', 'wood'), BLACK = paint('#34373a', 0), RIB = paint('#4b4e52', 0), SHEET = paint('#6d777d', 0), STEEL = paint('#b9bdbf', 0);
 const TIMBER = paint('#4b3d35', 'wood'), BELL = paint('#59675a', 0), LAMP = paint('#dfe6ea', 0), SKY = paint('#4f7594', 'pane');
-const BRICK = paint('#744a3e', 'brick'), CAP = paint('#9c5a4d', 0), WHITE = paint('#e9e9e5', 0), FELT = paint('#6b7378', 'roofing'), DARK = paint('#33302e', 0), PANEL = paint('#25384f', 0), AWNING = paint('#28405f', 0), BROWN = paint('#4a3a32', 0), GLASS = paint('#36454f', 'paneLit');
+const BRICK = paint('#6c4b41', 'brick'), CAP = paint('#9c5a4d', 0), WHITE = paint('#e8e9e5', 0), FELT = paint('#6b7378', 'roofing'), DARK = paint('#33302e', 0), PANEL = paint('#25384f', 0), AWNING = paint('#2e3f55', 0), BROWN = paint('#4a3a32', 0), GLASS = paint('#36454f', 'paneLit');
 
 const UP = [0, 1, 0];
 const LOW = 2.75, HEAD = 3.4, EAVE = 3.7; // of the church: top of the concrete, of the windows, of the blue edge

@@ -34,7 +34,7 @@ const point = (x, z, ne, nw) => {
     { to: [0.94, -0.33], at: down(ne), w: 3.2, deep: 1.9, tooth: -1, top: SHEET }, { to: [-0.94, 0.33], at: down(nw), w: 3.2, deep: 1.9, tooth: 1, top: SHEET }] } }, 0, 0, SHEET, 9];
 };
 const hut = (walls, more) => ({ style: LAMELLA, walls: [walls], brick: 1, plain: 1, roof: 'hipped', pitch: 0.45, ...more });
-const CABINS = { style: LAMELLA, walls: ['#3f6187'], brick: 0, plain: 1, roof: 'flat' };
+const CABINS = { style: WOOD, walls: ['#47586c'], brick: 0, plain: 1, roof: 'flat' };
 
 const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   yard(102, -2380), yard(-25, -2368), yard(-63, -2387), yard(-91, -2304), yard(15, -2303), yard(122, -2302), // Berättelsegatan
