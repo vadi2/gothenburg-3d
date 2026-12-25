@@ -65,9 +65,9 @@ The game's ground has one height every 16 m, and beside a steep drop it lies up 
 ## Gables that go up past the eaves, north of z 3650 (T69, 25 December)
 
 - **Measured:** 50 gables on 46 villas (`pipeline/cross_gables.py`): where, how wide and how far their eaves stand above those of the house, 0.8 to 3.1 m, from the heights of the roof's corners in the city's survey
-  (Baskarta). They stand on the wall of the game's own plan, up to 3 m from the survey's. Where that plan has no such part of the house, 16 gables, they rise straight from the long wall; in truth that part stands 1 to 3 m out.
+  (Baskarta). They stand on the wall of the game's own plan, up to 3 m from the survey's. Where that plan has no such part of the house, 14 gables, they rise straight from the long wall; in truth that part stands 1 to 3 m out.
 - **Seen** in the aerial photo of 2025: the ridges of such gables run into the main ridge. So the main roof is as steep as it takes to reach them, at most 50 degrees; the survey has no ridges. The windows in them are a guess.
-- **Left out**, as the photo shows something else: a glazed veranda, a porch of eight sides, a flat extension, Dalaskolan, a bay below a tree, a cross of two equal roofs, and four roofs in steps.
+- **Left out**, as the photo shows something else: a glazed veranda, a porch of eight sides, a flat extension, Dalaskolan, a bay below a tree, a cross of two equal roofs, and roofs in steps.
 - **Two rows of brick**, -3453,3596 and -3468,3637: the survey has their eaves rise 2.4 m from north to south, the photo shows five homes with a step at each. Half a metre a step is the 2.4 m shared out evenly.
   Missing: the white balcony before each dormer.
 
