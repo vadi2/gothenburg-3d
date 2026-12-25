@@ -18,8 +18,8 @@ export function slopeWorks(t, from, tops, col, seed) {
   const found = tops.flatMap((o) => o.at.flatMap((x, i) => i % 2 ? [] : { ...o, x, z: o.at[i + 1], s: slopeAt(t, from, x, o.at[i + 1]) }));
   for (const o of found) if (!o.s) console.warn(`no roof under the ${o.kind} at ${o.x}, ${o.z}`);
   const works = found.filter((o) => o.s);
-  for (const o of works) for (let k = 0; o.kind === 'terrace' && k < 6; k++) { // its floor would show under the eaves: a little up the slope
-    const [x, , z] = point(o.s, 0, -o.d / 2 - 0.8, 0);
+  for (const o of works) for (let k = 0; (o.kind === 'terrace' || o.kind === 'box') && k < 6; k++) { // past the eaves, or a terrace's floor would show under them: a little up the slope
+    const [x, , z] = point(o.s, 0, -o.d / 2 - (o.kind === 'box' ? 0.15 : 0.8), 0);
     if (topAt(t, from, x, z)) break;
     const [nx, ny, nz] = point(o.s, 0, 0.2, 0);
     Object.assign(o.s, { x: nx, y: ny, z: nz });
@@ -91,14 +91,13 @@ function nearestSlope(t, from, x, z) {
   return best;
 }
 
-/** How far the roof lies below the slope of `s` at the worst corner of what stands from `v0` to `v1` up it, `w` wide. */
+/** How far the roof lies below the slope of `s` at the four corners of what stands from `v0` to `v1` up it, `w` wide; null where it is the slope itself. */
 function gap(t, from, s, w, v0, v1) {
-  let deep = 0;
-  for (const u of [-w / 2, w / 2]) for (const v of [v0, v1]) {
+  const deep = [[-w / 2, v0], [w / 2, v0], [w / 2, v1], [-w / 2, v1]].map(([u, v]) => {
     const [x, y, z] = point(s, u, v, 0), roof = topAt(t, from, x, z);
-    if (roof) deep = Math.max(deep, y - roof.y);
-  }
-  return deep < 0.05 ? 0 : deep + 0.1;
+    return roof ? Math.max(0, y - roof.y) : 0;
+  });
+  return Math.max(...deep) < 0.05 ? null : deep.map((h) => h + 0.1);
 }
 
 /** The point `u` metres along the eaves and `v` up the slope from the middle of `s`, `h` above the roof there. */
@@ -145,16 +144,17 @@ function glazed(t, s, w, v, y0, high, wall, seed) {
 /** How high the front of a dormer is that runs `d` metres back into the slope. */
 const rise = (s, d) => Math.min(1.75, s.g * d * 0.9);
 
-/** Sides and roof of a dormer whose front, `high` above the slope, stands at `v` and which runs `d` back; in the colour that is set. `deep`: how far its walls go down below the slope. */
+/** Sides and roof of a dormer whose front, `high` above the slope, stands at `v` and which runs `d` back; in the colour that is set. `deep`: how far its walls go down below the slope at its corners. */
 function hood(t, s, w, v, d, high, deep, seed) {
   const a = w / 2, b = v + d, lip = 0.15, back = s.g * d - high, long = Math.hypot(d, high), l = Math.hypot(d, back); // back: how far its roof still rises
   t.setFac(ROOF_METAL, seed, 0, 0);
   face(t, s, [[a, v, 0], [a, b, 0], [a, v, high]], [1, 0, 0], [[0, 0], [long, 0], [0, high]]);
   face(t, s, [[-a, b, 0], [-a, v, 0], [-a, v, high]], [-1, 0, 0], [[long, 0], [0, 0], [0, high]]);
-  if (deep) for (const [[u0, v0], [u1, v1], n] of [[[-a, v], [a, v], [0, 0, -1]], [[a, v], [a, b], [1, 0, 0]], [[a, b], [-a, b], [0, 0, 1]], [[-a, b], [-a, v], [-1, 0, 0]]]) {
-    const L = n[0] ? d : w;
-    face(t, s, [[u0, v0, -deep], [u1, v1, -deep], [u1, v1, 0.03], [u0, v0, 0.03]], n, [[0, 0], [L, 0], [L, deep], [0, deep]]);
-  }
+  if (deep) [[-a, v], [a, v], [a, b], [-a, b]].forEach(([u0, v0], i, c) => {
+    if (!i && v > 0) return; // over a terrace: its glass is there
+    const k = (i + 1) % 4, [u1, v1] = c[k], L = i % 2 ? d : w;
+    face(t, s, [[u0, v0, -deep[i]], [u1, v1, -deep[k]], [u1, v1, 0.03], [u0, v0, 0.03]], [[0, 0, -1], [1, 0, 0], [0, 0, 1], [-1, 0, 0]][i], [[0, 0], [L, 0], [L, deep[k]], [0, deep[i]]]);
+  });
   const edge = high + lip * (s.g - back / d) + 0.03;
   face(t, s, [[-a - lip, v - lip, edge], [a + lip, v - lip, edge], [a + lip, b, 0.03], [-a - lip, b, 0.03]], [0, d / l, -back / l],
     [[0, 0], [w + lip * 2, 0], [w + lip * 2, l], [0, l]]);

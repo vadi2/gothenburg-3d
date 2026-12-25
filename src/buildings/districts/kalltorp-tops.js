@@ -412,7 +412,7 @@ export const TOPS = [
     { kind: 'pane', w: 1.2, d: 1.2, at: [3721.5, -1643, 3753.3, -1633.3] },
   ]],
   [3776, -1587, [
-    { kind: 'box', w: 18, d: 3.8, col: CORAL, at: [3780.3, -1579.5] },
+    { kind: 'box', w: 17.2, d: 3.8, col: CORAL, at: [3780.3, -1579.5] },
     { kind: 'stack', w: 1, d: 1, col: WHITE, at: [3759.5, -1588.7, 3774.1, -1584.5] },
     { kind: 'pane', w: 22, d: 0.7, col: PALE, at: [3764.9, -1588.2] },
     { kind: 'box', w: 6.4, d: 3.6, col: SALMON, at: [3791.2, -1592] },
