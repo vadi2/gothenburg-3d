@@ -28,6 +28,7 @@ def main(data):
     houses = layer["buildings"]
     first = lambda b: tuple(b["r"][0][:2])
     there, corners = {tuple(b["r"][0]): b for b in houses}, {first(b) for b in houses}
+    marks = {first(b): {"new": 1} for b in houses if "new" in b}  # a house in the place of one from beyond_edge.py keeps its mark, see pack.py
     middles = [(middle(b["r"][0]), first(b)) for b in houses]
     take, drop, behind, added = {}, {tuple(p) for p in todo["gone"]}, {}, 0
     for h in todo["houses"]:
@@ -41,7 +42,7 @@ def main(data):
             sys.exit(f"the house at {h['r'][:2]}: {same or old} is not as it was when the list was made. Start from the data without these houses, or look again")
         b, added = {"r": [h["r"]], **facts}, added + 1
         if old:
-            take[old[0]] = b
+            take[old[0]] = {**b, **marks.get(old[0], {})}
             drop.update(old[1:])
         else:  # behind its neighbour in the file: "new" gives it a number after all the others, see pack.py
             near = min((abs(u - h["r"][0]) + abs(v - h["r"][1]), i) for i, (u, v) in enumerate(map(first, houses)))[1]
