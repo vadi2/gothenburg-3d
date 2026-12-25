@@ -55,13 +55,6 @@ export const LOOKS = {
   longHall: { style: INDUSTRY, hall: 1, walls: ['#7d5546'], brick: 1, roof: 'gabled', pitch: 0.25, sheet: '#4c4f52' },
   closedBrick: { style: LAMELLA, walls: ['#5a4038'], brick: 1, blind: 1, gable: '#5a4038', roof: 'flat', cap: '#8a8c8c' },
   redSheet: { style: INDUSTRY, hall: 1, walls: ['#6f2f33'], roof: 'skillion', sheet: '#4b4a4d' },
-  // Gothia, a hostel of 1920; Tornen, two towers of seven floors with glass between, 1989; Citadellet, a store of 1960 rebuilt in 1987: five floors
-  // of plaster, two in dark sheet and glass. After the photos in the city's report on Götaverken's houses.
-  hostel: { style: STONE, seed: 60, walls: ['#c08a4a'], roof: 'hipped', pitch: 0.55, sheet: '#4a484a' },
-  hostelStair: { style: LAMELLA, plain: 1, tight: 1, walls: ['#c08a4a'], roof: 'flat', cap: '#4a484a', deck: ['#4a484a'] },
-  apricot: { style: LAMELLA, plain: 1, walls: ['#e4b086'], foot: [1.2, '#8d8a84'], roof: 'hipped', pitch: 0.2, sheet: '#626668' },
-  glassHall: { style: MODERN, walls: ['#c9cbc5'], seed: 255, roof: 'flat', cap: '#d3d3cc', deck: ['#a9b4ba'] },
-  citadel: { style: LAMELLA, plain: 1, walls: ['#ded0a0'], foot: [3.4, '#b9b3a6'], roof: 'flat', cap: '#6a4a45', deck: ['#8ea896'], set: [5.6, 1.6, '#5d4643'] },
   // M2, 1958: red-brown brick, very low roofs, the nave higher than the halls on either side. Its red window frames and gutters are not drawn.
   engineWorks: { style: MODERN, walls: ['#8a5a4b'], brick: 1, seed: 140, roof: 'gabled', pitch: 0.1, sheet: '#7f898d' },
   // Uni3 by the river. Hotel The Pier is black glass, wine-red sheet towards Planetgatan; the tower beside it has a grid the colour of brass.
@@ -85,8 +78,6 @@ const HOUSES = [
   [-1278, 201, 'm1', 14.5],
   [-1210, 162, 'closedBrick', 11],
   [-1283, 274, 'redSheet', 10],
-  [-1270, 361, 'hostel'], [-1243, 376, 'hostel'], [-1281, 336, 'hostel'], [-1264, 358, 'hostelStair'], [-1335, 422, 'citadel', 21.4, 1],
-  [-1312, 372, 'apricot'], [-1283, 403, 'apricot'], [-1300, 390, 'glassHall'],
   [-1409, 340, 'engineWorks'], [-1372, 305, 'engineWorks'], [-1390, 322, 'engineWorks', 19, 1], // the nave's height is read off a photo
   // Uni3: read off a photo from Citadellet's roof
   [-1087, 378, 'pierHotel', 34.4, 1], [-1142, 348, 'brassTower', 48, 1], [-1217, 408, 'tealPiers'], [-1160, 417, 'blackGlass'], [-1244, 482, 'blueGlass'],
