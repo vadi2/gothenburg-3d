@@ -23,7 +23,7 @@ const EXTRAS = [['shed', 0.3, 8, 5.2, 0.95, 1.25, 0.5, -Math.PI / 2], ['greenhou
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 /** Generator: pauses often. things: the lists of gardens.js, which draws what is put there. tools: as in place.js. Returns { plots, cottages }. */
-export function* placeAllotments(ctx, { landuse, segments }, things, { free, lawn, crowded, occupy, add, skip }) {
+export function* placeAllotments(ctx, { landuse, segments }, things, { free, lawn, crowded, hedged, occupy, add, skip }) {
   for (const k of [...CROPS, 'compost', 'barrel', 'dug']) things[k] ??= [];
   const yards = [], count = { plots: 0, cottages: 0 };
   for (const l of landuse) {
@@ -148,13 +148,13 @@ export function* placeAllotments(ctx, { landuse, segments }, things, { free, law
   }
 
   // ---------- What stands on the plots
-  /** Is a rectangle turned by rot free? a: half its length along (cos rot, -sin rot); b: half its width. */
-  const room = (x, z, rot, a, b, uneven, mine, apart = 0.62) => {
+  /** Is a rectangle turned by rot free? a: half its length along (cos rot, -sin rot); b: half its width. fenced: m, how far from any fence, wall or hedge. */
+  const room = (x, z, rot, a, b, uneven, mine, apart = 0.62, fenced = 0) => {
     const c = Math.cos(rot), s = Math.sin(rot);
     let low = Infinity, high = -Infinity;
     for (let i = -Math.ceil(a / 0.8); i <= Math.ceil(a / 0.8); i++) for (const j of b > 0.5 ? [-1, 0, 1] : [-1, 1]) {
       const u = (i / Math.ceil(a / 0.8)) * a, w = j * b, px = x + c * u + s * w, pz = z - s * u + c * w;
-      if (!mine(px, pz) || !lawn(px, pz) || !free(px, pz, 0.35) || crowded(px, pz, apart)) return null;
+      if (!mine(px, pz) || !lawn(px, pz) || !free(px, pz, 0.35) || crowded(px, pz, apart) || (fenced && hedged(px, pz, fenced, true))) return null;
       const y = ctx.heightAt(px, pz); low = Math.min(low, y); high = Math.max(high, y);
     }
     return high - low > uneven ? null : (high - low) / 2;
@@ -212,7 +212,7 @@ export function* placeAllotments(ctx, { landuse, segments }, things, { free, law
       for (let k = 0; k < 8; k++) {
         const [x, z] = dug ? at(1.75 + (k & 1) * 3.3, 1.2 + (k >> 1) * 1.34) : at(1.75 + (k & 1) * 3.6, 0.85 + (k >> 1) * 1.62), luck = hash(x, z, 107);
         if (luck < (dug ? 0.12 : idle ? 0.7 : 0.2)) continue;
-        const pick = dug ? sorts[k >> 2] : (luck * 13) % 1, sort = pick < 0.12 ? 'beans' : pick < 0.45 ? 'potatoes' : pick < 0.78 ? 'greens' : 'blooms', up = room(x, z, rot, ...BED, 0.55, inside, dug ? 0.02 : 0.28); // dug over whole: row touches row
+        const pick = dug ? sorts[k >> 2] : (luck * 13) % 1, sort = pick < 0.12 ? 'beans' : pick < 0.45 ? 'potatoes' : pick < 0.78 ? 'greens' : 'blooms', up = room(x, z, rot, ...BED, 0.55, inside, dug ? 0.02 : 0.28, 0.5); // dug over whole: row touches row
         if (up === null) continue;
         put(sort, x, z, rot, ...BED, up);
         some = true;
