@@ -32,7 +32,7 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Guldheden": None,
     "Änggården": None,
     # T53
-    "Krokslätt": None,
+    "Krokslätt": ALL,
     # T54
     "Skår": VILLAS,
     "Kallebäck": VILLAS,
@@ -104,6 +104,7 @@ COTTAGE = 14  # m2, as in src/yards/allotments.js: smaller ones are sheds
 PRESCHOOL = 2.5  # m from the outline of its yard: there the game puts a fence of its own
 TERMINAL = shapely.box(-2300, -775, -1250, -600)  # m east and north: the ferries' quays at Masthuggskajen, whose fences are of steel though the huts beside them look like homes on the map
 LEFT_OUT = shapely.union_all([
+    shapely.box(-2960, -1180, -2725, -1040),  # the quay with containers west of Masthugget: no garden fences
     shapely.box(2080, -2030, 2270, -1740),  # by Kallebäcksmotet, where the city blurs its aerial photo, and the works yard beside it: nothing is added there (docs/reference/skar.md)
     shapely.box(2594, -2534, 2633, -2490),  # a parking deck whose wall stands in src/features/kalleback-decks.js
     shapely.box(-3330, -1010, -3312, -957),  # the solid beams of the old slipway at Eriksberg
