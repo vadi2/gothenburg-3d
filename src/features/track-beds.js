@@ -244,7 +244,8 @@ function* build(ctx, photo) {
       const { pts, kinds } = next, n = kinds.length, first = e === pts[0], at = (k) => (first ? k : n - 1 - k);
       let k = 0;
       while (k < n && isLoose(kinds[at(k)])) k++;
-      const l = Math.abs(pts[at(Math.min(k, n - 1))].d - e.d);
+      const stop = k === n ? n - 1 : first ? k : Math.max(k - 1, 0); // a section's kind counts from there to the next one along the line
+      const l = Math.abs(pts[at(stop)].d - e.d);
       most = Math.max(most, l >= left ? Infinity : k < n ? l : l + looseBeyond(next, pts[at(n - 1)], left - Math.max(l, 0.5)));
     }
     if (most >= 0) return most;
