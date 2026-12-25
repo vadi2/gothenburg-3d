@@ -6,7 +6,7 @@ import { LOOKS as DECKS } from './parking-west.js';
 import { nameLooks, settleHouses } from './settle.js';
 
 const EAST = [1, 0], WEST = [-1, 0], SOUTH = [0, -1];
-const CREAM = ['#e6d5a6', '#e0cd9b'], PEACH = ['#e2c3a0', '#dfc7a6'], WHITE = ['#e4e2da', '#dedbd1'], BRICK = ['#b98f7c', '#b38873'], PINK = ['#d9ac94'], BROWN = ['#84553f'], OCHRE = '#cda863', PALE = '#e9e2cd';
+const CREAM = ['#e6d5a6', '#e0cd9b'], PEACH = ['#e2c3a0', '#dfc7a6'], WHITE = ['#e4e2da', '#dedbd1'], BRICK = ['#b98f7c', '#b38873'], PINK = ['#d2b49e'], BROWN = ['#84553f'], OCHRE = '#cda863', PALE = '#e9e2cd';
 const DARK = '#5a6167', RUST = '#9a6158', SAGE = '#7f8a82', COPPER = '#8fb0a0';
 const rails = ({ to, court, min = 14 }) => ({ cols: ['#e6e6e2'], every: 4, from: 1, min, ...(to && { to }), ...(court && { court }) });
 const home = (walls, { to, court, min, ...more }) => ({ style: LAMELLA, walls, balcony: rails({ to, court, min }), ...more });
