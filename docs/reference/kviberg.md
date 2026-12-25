@@ -19,5 +19,6 @@ The houses are in `public/data/far-houses.json`, made by `python3 -I pipeline/fa
 The pale yellow of the main house at Kvibergsnäs and its wings, and the walls of the villas of Utby: the photo shows their roofs only. Colours of all walls that the photo from above does not show: the pale and grey sheet of the plant, the works along the road, the plastered and brick houses of the estate outside the two developments named. Where the gates and doors of the works are. The colours of the conveyors, the chimney and the two blue halls are seen in the photo.
 
 ## Left
+- The row houses of the estate (4221, -3014 and the like) have one door each instead of one for every home, and no gardens.
 - The barracks: how high ridges, cones and gables rise is by eye (the survey ends at the eaves), windows are counted only where a photo shows the wall; the walls that look away from both yards and the park are filled in the same way. The steps between the yards, their lamps and bollards are missing. The western wing had a tent over it in 2025: the wing is drawn like the eastern one.
 - A dark hall at about (4495, -2690) has its middle east of x 4500: still a box.

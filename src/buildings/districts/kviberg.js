@@ -77,7 +77,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kviberg', [
   [4000.7, -3273.7, flat('#8d8f88', '#6b6144')], [4054.6, -3132.8, { style: MODERN, walls: ['#b98a5a'], roof: 'flat', felt: '#69757c', noPlant: 1 }], [4214.6, -3144.7, { style: MODERN, walls: ['#d5d6d2'], roof: 'flat', felt: '#b9c2c8', noPlant: 1 }],
   [4334.6, -3184.8, { style: MODERN, walls: ['#8f5c4a'], brick: 1, roof: 'flat', felt: '#59656d', noPlant: 1 }], [4341.4, -3253.6, flat('#8f5c4a', '#515a66')],
   // The landeri at Kvibergsnäs, of about 1800: boards under old tiles, the main house towards the river with its two wings before it, and its store
-  [4417.7, -2829.6, { ...villa('#e6dcb8', '#b5583f', 'hipped'), pitch: 0.55 }], [4398.8, -2850.2, villa('#e6dcb8', '#a8654a')], [4420.9, -2855.8, villa('#e6dcb8', '#8b5a45')], [4441.4, -2846.9, villa('#9c4b3c', '#a8683f')],
+  [4416.8, -2830.3, { ...villa('#e6dcb8', '#b5583f', 'hipped'), pitch: 0.55 }, 72, 1], [4425.7, -2835.4, flat('#e6dcb8', '#a8654a', { style: WOOD })], [4398.8, -2850.2, villa('#e6dcb8', '#a8654a')], [4420.9, -2855.8, villa('#e6dcb8', '#8b5a45')], [4441.4, -2846.9, villa('#9c4b3c', '#a8683f')],
   // The first villas of Utby, each under the roof of the photo
   [4442.3, -3018.8, villa('#e3e2dc', '#454a4f')], [4488.8, -3020.4, villa('#dcd3bb', '#c4754c')], [4442.8, -2992.1, villa('#d8cba8', '#87604f')], [4488.6, -2998.3, villa('#e3e2dc', '#7a695e')],
   [4490.6, -2976.3, villa('#e3e2dc', '#cbd6d6')], [4443.8, -2966.2, villa('#dcd3bb', '#6f8a94')], [4491.7, -2954.7, villa('#d8cba8', '#605b57')], [4448.1, -2940.8, villa('#e3e2dc', '#7b7068')],

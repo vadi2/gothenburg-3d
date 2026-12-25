@@ -18,6 +18,7 @@ The houses are in `public/data/far-houses.json`, made by `python3 -I pipeline/fa
 - On which side balconies hang: south, where the photo does not show another.
 
 ## Left
+- Shop windows and signs along the square: its houses have the ground floors of offices.
 - The houses north of z -5090 (seven long houses, a tower of 14 storeys, the offices by the main road): there is no ground there, and they hung in the air.
 - The balconies along the whole top floor and the bay windows of Kalendervägen, the half columns at the doors of the towers with three corners, the stairs and the paving pattern of the square, the bridge over the street with its stair down to the tram.
 - Lyktan, the kiosk over the way in to Gregorianska gatan, lies west of x 3759 or was not found in the photo.
