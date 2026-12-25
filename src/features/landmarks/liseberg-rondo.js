@@ -32,7 +32,7 @@ const DOORS = edges(FRONT)[0], MID = 8.55, DEEP = 1.9, PORCH = [[-5.35, 0], [5.3
 const SHAFT = [0.1, -18.6, 1.4], FAR = edges(KITCHEN)[1], EXIT = FAR.len * 0.72; // the kitchen's far wall and its door
 const STEPS = [[-0.7, 0], [0.7, 0], [0.7, 3.2], [-0.7, 3.2]].map(([t, d]) => at(FAR, EXIT + t, d)); // as long as the stairs drawn in kitchen()
 
-const bushes = (x, z, x1, z1, h, wide) => ({ x: (x + x1) / 2 - ORIGIN[0], z: (z + z1) / 2 - ORIGIN[1], rot: Math.atan2(-(z1 - z), x1 - x), len: Math.hypot(x1 - x, z1 - z), kind: 'shrubs', luck: 0.5, h, wide });
+const bushes = (x, z, x1, z1, h, wide) => ({ x: (x + x1) / 2 - ORIGIN[0], z: (z + z1) / 2 - ORIGIN[1], rot: Math.atan2(x1 - x, z1 - z), len: Math.hypot(x1 - x, z1 - z), kind: 'shrubs', luck: 0.5, h, wide });
 // `gone`: the map's second house is the kitchen, drawn 16 m too long; as `also` its outline would stop the bike on the open bank.
 export default [{
   name: 'Rondo', at: [1534, 1133], gone: [[1565, 1114]], origin: ORIGIN, heading: 0, door: at(DOORS, MID, 2), fine: true, open: true, unplanted: true, tall: 11, build,

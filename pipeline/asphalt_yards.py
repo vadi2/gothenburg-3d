@@ -204,6 +204,11 @@ YARDS = {
     # Guldheden (T59): from the car park in the west to the turning place before the doors
     "care home on Doktor Allards gata": [[(545.5, 2537), (554.5, 2524.5), (563, 2531), (571.5, 2539.5), (577, 2543), (584, 2546), (589, 2550), (597, 2556), (604, 2560), (607, 2554), (625, 2566), (630, 2576), (637, 2581), (633, 2586),
         (622, 2583.5), (600, 2571.5), (580, 2560), (560, 2548)]],
+    # Krokslätt north of z 2300 (T65)
+    "yard of the sheds by Södra vägen": [[(1368.5, 1473), (1391.5, 1460), (1400, 1476), (1405, 1487), (1412, 1503), (1418, 1520), (1420, 1534), (1404.5, 1547), (1398, 1539), (1383, 1512), (1372, 1493)]],
+    "walled yard across the street from the hotel": [[(1354.6, 1568), (1375, 1555.4), (1381, 1562), (1387.5, 1568), (1388.5, 1583), (1360.4, 1590.8), (1354.6, 1576.7)]],
+    "car park north of Carlanderska": [[(1290, 1561), (1298, 1556.7), (1306.7, 1555.6), (1321, 1566), (1325, 1575.4), (1313, 1578.5), (1300.4, 1570)]],
+    "forecourt of Carlanderska's park": [[(1243, 1549), (1266, 1548), (1265, 1560), (1272, 1573), (1266, 1574), (1256, 1564), (1243, 1561)]],
     # Krokslätt (T53)
     "yard of the works on Mölndalsvägen, 1005,2575": [[(972, 2547), (983, 2545), (1010, 2550), (1026, 2590), (1032, 2602), (1033, 2612), (1030, 2616), (1000, 2616), (997, 2612), (981, 2581), (976, 2580), (973, 2562)]],
     "Emilsborg, round the car park and between the slabs and the sheds": [[(1087.5, 2836), (1103.5, 2832.5), (1102.5, 2855), (1122, 2862), (1140, 2874), (1155, 2890), (1165, 2908), (1170, 2925), (1170, 2938), (1160, 2941), (1150, 2937), (1150, 2920), (1143, 2905),
@@ -372,6 +377,8 @@ YARDS = {
     "Meijerbergsgatan, north of the slab": [[(1141, 1920), (1150, 1917), (1160, 1922), (1170, 1935), (1173, 1944), (1168, 1946), (1156, 1935), (1150, 1930), (1140, 1936)]],
     "between the point houses at 1160,2190": [[(1145, 2188), (1165, 2180), (1176, 2177), (1172, 2186), (1165, 2192), (1150, 2201), (1144, 2192)]],
     "Gibraltargatan, bays from 921,2208 to 977,2325": [[(918, 2208), (925, 2207), (952, 2262), (980, 2322), (975, 2327), (966, 2313), (945, 2267), (926, 2228)]],
+    "Lindströmsgatan, bays west of the slab at 917,2339": [[(889.5, 2313), (896.5, 2311), (918.5, 2364.5), (911.5, 2367)]],
+    "Lindströmsgatan, bays east of the slab at 878,2348": [[(875, 2317), (881, 2315), (898.5, 2358), (897, 2368), (894.5, 2369)]],
     "yard between the two curved rows by Eklandagatan": [[(1246.5, 1426), (1274.6, 1422), (1299, 1412), (1312.5, 1434.5), (1294, 1443), (1276.5, 1449), (1257.7, 1451), (1246.5, 1451.5)]],
     "car park with garages by Eklandagatan": [[(1200.7, 1907), (1204.5, 1903), (1217, 1901.5), (1222, 1941), (1207, 1941)]],
     "yard by Karl Gustavsgatan": [[(178, 1362), (186, 1362), (191, 1380), (197, 1400), (203, 1418), (209, 1438), (214, 1452), (208, 1456), (200, 1440), (192, 1412), (184, 1398), (182, 1385)]],
@@ -627,6 +634,8 @@ YARDS = {
     # Hugo Hammars kaj (T08). Behind the fence it is old asphalt or gravel, as grey as asphalt; along the water runs a strip of concrete. The yard by the crane was like that in 2025, and has new asphalt on a photo of May 2026
     "Hugo Hammars kaj, behind the fence": [[(-898.9, -256), (-890.8, -257.8), (-880, -283), (-805, -254.8), (-775, -241), (-777, -230), (-789, -201.5), (-797, -175), (-819.2, -179.2), (-805.9, -217.7), (-841.3, -231.6)]],
     "between the car park, the hall and crane 10": [[(-841.3, -231.6), (-805.9, -217.7), (-819.2, -179.2), (-820, -172), (-838, -172), (-911.7, -207.4), (-916.1, -219.9), (-856.9, -194.8)]],
+    # Bosgården in Mölndal, beyond the southern edge too: the car parks of OpenStreetMap, and a guess: the pavement before shops and garages (T62)
+    **{f"Bosgården, {kind} {i}": [ring] for kind, rings in json.loads(pathlib.Path(__file__).with_name("bosgarden-yards.json").read_text()).items() if kind != "playground" for i, ring in enumerate(rings, 1)},
 }
 # The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
