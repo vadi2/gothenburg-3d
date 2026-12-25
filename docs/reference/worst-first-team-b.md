@@ -25,7 +25,7 @@ Numbers such as 53-2 stay with their row.
 - **T53:** 53-23 to 53-32 · **T65:** 53-11, 65-1, 65-2, 65-5 to 65-8, 65-10, 65-11 · **T62:** 62-1, 62-2, 62-9 · **T63:** 63-1, 63-2, 63-4 to 63-12
 - **T54:** 54-8, 54-20, 54-23 to 54-27, 54-29 to 54-34 · **T64:** 64-2, 64-5 to 64-7, 64-9 to 64-14
 - **T55:** 55-14 to 55-20 · **T66:** 55-9, 66-1 to 66-5, 66-7, 66-8
-- **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-6, 67-11 · **T68:** 68-3 to 68-15, 56-3, 56-21, 56-22; T67's is the asphalt yard in 68-6
+- **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-6, 67-11 · **T68:** 68-4, 68-12, 56-3, 56-21, 56-22; T67's is the asphalt yard in 68-6
 - **T57:** 57-5, 57-14, 57-19 to 57-22 · **T69:** 69-1 to 69-7 · **T70:** 70-2, 70-3, 70-5, 70-7, 70-9, 70-10
 - **T72:** 72-1, 72-5 to 72-8, 72-11, 72-13 to 72-17, 72-18 · **T73:** 73-3 to 73-9, 73-12 to 73-14 · **T74:** 74-2 to 74-7
 
@@ -48,7 +48,7 @@ Numbers such as 53-2 stay with their row.
 - **School yards are lawn.** Real: asphalt with painted games, some trees, a sand pit (72-1, 53-25, 63-7, 68-6).
 - **Long blocks have one roof.** Where a block consists of several houses, the real roof changes colour at every house wall. Right in Övre Johanneberg since #1366 (51-1).
 - **Dormers and roof terraces are missing** on flats and terraces; the roofs are plain slopes (68-1, 53-24, 63-2, 73-3, 74-6).
-- **Car parks between houses are lawn** (51-21, 53-29, 54-20, 56-23, 56-24, 68-8).
+- **Car parks between houses are lawn** (51-21, 53-29, 54-20, 56-23, 56-24).
 - **Parking decks look wrong.** Decks a storey high are drawn as a closed box or hall (53-23, 54-29, 57-19, 63-4), or as a house with a roof (54-23). The one at Marklandsgatan, -2162,4202, is right since #1398.
 
 ## Houses that are missing, and houses that are not there
@@ -246,19 +246,9 @@ Compared in `12a0ba5d`, tile by tile. The villas and the square blocks are right
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 68-3 | The ends by the tram line: 3778,-1587; 3801,-1615; 3826,-1643; 3848,-1668 | The roof runs on to the end, one hipped piece. | The eastern end of each is higher: newer orange tiles, a gable across, a roof terrace, walls that stick up between. 3826,-1643 was being rebuilt in the same way in April 2025. | A seen | 3740,-1540, 25 m up, yaw 20 |
 | 68-4 | The filling station, 3485,-1798 | Asphalt, empty. | About 35 white vans and a dozen cars parked along the edges. | A seen | 3480,-1740, 25 m up, yaw 350 |
-| 68-5 | 3513,-1658 | Since #1486 orange tiles, a plain gable at each end, a field of black solar panels on the south slope. | Hipped at both ends. In A21 plain orange tiles on the south slope; in April 2025 pale blue sheeting with battens lay there, so roof work. Whether panels came afterwards is not known. | A and A21 seen | from above |
-| 68-6 | Behind the school, 3890,-850, and its yard, 3920,-930 (T67) | Lawn. The yard is asphalt with one ring of stones. | A second ball court of green artificial grass with white lines and fences (the first, 3910,-899, is there since T67). On the asphalt yard painted games and a half round of grass with steps at 3920,-945. | A seen | 3890,-830, 30 m up, yaw 0 |
-| 68-7 | The flats at 3577,-813 | One roof of brown tiles, four small dormers on the eastern slope, none on the northern arm. | Six or seven deep dormers one behind the other to the east, three broad ones on the northern arm, others to the west; a flat roof in the corner at 3569,-823. | A seen | from above |
-| 68-8 | Car parks: 3582,50; 3885,-1728 | Still lawn beside a lane in `4cce52bf`, though #1486 took this row off. (3768,-1390 has its asphalt, without cars.) | Asphalt with marked bays: x 3572 to 3594, z 28 to 62, about seven cars; x 3855 to 3888, z -1732 to -1720, about a dozen. | A seen | from above |
-| 68-9 | The play yard by the shops, 3580,-1410 | Lawn with a path round it. | Sand, paving, play houses and a patch of green ground, a fence round it. | A seen | from above |
-| 68-10 | The school yard round 3860,-430 | Grey asphalt; lawn in the south-west. | Pale sand and rubber with play areas and small houses in the east, south and south-west, grey paving with round sand areas in the north-west; a small green pitch with a fence at 3880,-490. | A seen | from above |
-| 68-11 | The shopping hall, 3325,-1790 | One even dark roof over the whole hall, with one patch of plant. | Two roofs, the line between them slanting from 3292,-1799 to 3312,-1821: the northern dark grey with much plant along its south-west and east edges, the southern pale blue-grey. | A seen | from above |
+| 68-6 | The yard of the school, 3920,-930 (T67) | The yard is asphalt with one ring of stones. | Painted games and a half round of grass with steps at 3920,-945. | A seen | 3890,-830, 30 m up, yaw 0 |
 | 68-12 | The new estate, x 3470 to 3580, z -1640 to -1400 | Many roofs as red planks, also the hall at 3540,-1430; about five already olive-brown. Lawn between the houses, crossed by a pale path. | Sedum without joints: brown to green in A, rust-red in A21, so perhaps by season. The yards are planted beds, terraces and gravel with little lawn. The blue-grey sheet along the edges, the dormers and the path are right. | A and A21 seen | 3440,-1540, 25 m up, yaw 70; and from above |
-| 68-13 | Between three houses, 3483,-22; 3522,-50; 3527,-15 | Lawn. | A paved street with parked cars between them, lawn only round 3507,-8. (Their dormers are there.) | A seen | from above |
-| 68-14 | The playground at 3805,-1100 | Lawn. | Sand with play things, a round paved place beside it at 3815,-1098, hedges round both. | A seen | from above |
-| 68-15 | The church, 3385,-1345, and its parish house, 3341,-1304 | Brown tiles, pale red on the church's lower parts, no edges of another colour. | Grey-brown roofs with a copper-green edge all round, on both houses; the church's lower parts reddish. | A and A21 seen | from above |
 
 ## T69: Grimmered north of z 3650
 
@@ -467,8 +457,8 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | (no row) | The old brewery at Almedal, 1868,2158 | #1485 | Red brick on a stone foot, stepped gables, a gate with a clock; from above the angle and the rows of dormers of A. Its roof is plain orange, in A brown-orange with dark patches. |
 | 68-2 | The three rows on the bend: 3257,-1774; 3301,-1731; 3333,-1681 | #1486 | Broad red dormers on both slopes of the first two, brown tiles and chimneys on the third. Left: the walled terraces along the garden side; the first roof is dark red, in A bright orange; the second pink-red, in A brown. |
 | 68-1, most | 3659,-1673; 3709,-1747; 3587,-1589; 3790,-1366 | #1486 | Dormers in rows on the slopes where A has them; 3790,-1366 in steps. Left: T67's house, 68-1. |
-| 68-7, most | Flats beside the villas: 3551,-855; 3650,-855; 3684,-850 | #1486 | Dormers on both arms of each. Left: 68-7. |
-| 68-13, the roofs | 3483,-22; 3522,-50; 3527,-15 | #1486 | Dormers one behind the other on all three. Left: the street, 68-13; the first two are dark red, in A orange. |
+| 68-7, most | Flats beside the villas: 3551,-855; 3650,-855; 3684,-850 | #1486 | Dormers on both arms of each. |
+| 68-13, the roofs | 3483,-22; 3522,-50; 3527,-15 | #1486 | Dormers one behind the other on all three; the first two are dark red, in A orange. |
 | (no row) | Solar panels on Grimmered's villas; -3655,3669; -3871,3690; -4079,4170 | #1470 | On the roofs where A has them at the places looked at, also at -3980,4220. |
 | 73-1 | The stepped slab, -2114,-2365 | #1481 | No rows outside the wall any more. Two small dormers on the north side of each half as built, in A small light things at more places near the eaves; balconies in stacks on the south side. |
 | (no row) | Slätta Damm: Gulmårevägen, x -1700 to -1420, z -2545 to -2500, and the slabs -2199,-2373 and -2278,-2381 | #1481 | Ridges along the street, blue-grey sheet on the houses with one slope, brown-pink tiles on the others, as in A. Some north of the street, about -1480,-2538, are darker than in A. Left: the last two homes in the north-east, about -1435,-2543 and -1421,-2545, are still boxes in grey with an orange and a black annex; in A brown-pink like the others. |
@@ -498,7 +488,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 57-12, the rest | The western edge of Grimmered, x -3970 to -4180 | #1322 | Real houses, nearly all with the roofs of the photo. |
 | 56-11 | The linked villas, 4380 to 4500, -840 to -690 | #1337 | Eleven gabled houses in orange and brown-grey, each in its place, with low dark links and garages between them. |
 | 56-12 | Car parks and yards east of x 3760 | #1337 | Asphalt in all nine places. No cars on them; the largest, 4500,-1720, holds about a hundred in A. |
-| 56-13 | The school at 3870,-430, and the hall behind it, 3850,-540 | #1337 | Orange, red, grey and dark roofs, a paved yard; solar panels and a brown planted strip on the hall. Left: 68-10. |
+| 56-13 | The school at 3870,-430, and the hall behind it, 3850,-540 | #1337 | Orange, red, grey and dark roofs, a paved yard; solar panels and a brown planted strip on the hall. |
 | 56-14 | The home for the old, 4622,-798 | #1337 | Three wings with hipped dark blue roofs, each with a raised part on the ridge, joined by two lower bridges. Left: the garden courts between the wings are plain lawn, and the car park is missing (56-23). |
 | 56-17 | Three houses at 3987,-872; 3973,-841; 3968,-810 | #1337 | Three houses with solar panels and striped fronts. Since T67 pale blue-grey roofs. |
 | 56-18 | The branching building, 4040,-1640 | #1337 | Flat grey roof with six fields of solar panels. |
