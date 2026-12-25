@@ -87,7 +87,7 @@ export function linesOf(s) {
     const { lanes, lane, off } = highwayLanes(s);
     return [...Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, w: LANE, off: off + (i + 1 - lanes / 2) * lane })), ...edges((lanes * lane) / 2, EDGE[s.c], off)];
   }
-  return MAIN.has(s.c) ? laneLines(s) : [];
+  return MAIN.has(s.c) || (s.c === 'unclassified' && s.ow && s.ln > 1) ? laneLines(s) : [];
 }
 
 /** The sides of a street without a pavement, m metres along it: 1 left, 2 right, 3 both, 7 both and no kerb either. np: of roads.json, from pipeline/no_pavements.py. */

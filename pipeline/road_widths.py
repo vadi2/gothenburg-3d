@@ -11,6 +11,10 @@ build_city.py calls fix().
 """
 import collections, json, math, pathlib, sys
 
+from shapely.geometry import LineString
+
+STREETS = ("tertiary", "unclassified")
+ISLAND, LANE = 10, 30                 # dm: the island between two one-way streets that lead to ramps, and the least they keep for a lane (a single one half as much again)
 WANT = {"motorway": 9.0, "trunk": 8.5}
 LEAST = {"motorway": 7.0, "trunk": 6.5}
 RAMP = {"motorway": 5.0, "trunk": 5.0, "primary": 4.5, "secondary": 4.5, "tertiary": 4.5}
@@ -93,6 +97,42 @@ def fix(segs):
     return changes
 
 
+def beside_ramps(segs):
+    """Two one-way streets side by side that lead to ramps (and the next piece of the same name) get narrower where they overlap, so that ISLAND
+    is left between them: the survey of kerbs often took both as one. The end of one ramp and the next are streets for the map, not links. Returns the changes."""
+    ends = lambda s: (tuple(s["p"][:2]), tuple(s["p"][-2:]))
+    ramps = {e for s in segs if s["t"] == "road" and s.get("sc") == "link" and s["c"] in RAMP for e in ends(s)}
+    ways = [s for s in segs if s["t"] == "road" and s["c"] in STREETS and s.get("sc") != "link" and s.get("ow") and s.get("w") and s.get("n") and not s.get("tu")]
+    names = collections.defaultdict(list)
+    for s in ways:
+        names[s["n"]].append(s)
+    changes = 0
+    for same in names.values():
+        touch = {e for s in same if any(e in ramps for e in ends(s)) for e in ends(s)}
+        lines = [LineString(list(zip(s["p"][::2], s["p"][1::2]))) for s in same]
+        for k, (s, line) in enumerate(zip(same, lines)):
+            if not any(e in touch for e in ends(s)):
+                continue
+            apart = []
+            for d in range(25, int(line.length), 50):
+                p, q = line.interpolate(d), line.interpolate(d + 10)
+                for o, other in enumerate(lines):
+                    away = other.distance(p)
+                    if o == k or not 40 < away < 180 or same[o].get("lv", 0) != s.get("lv", 0):
+                        continue
+                    on = other.project(p)
+                    a, b = other.interpolate(max(on - 10, 0)), other.interpolate(on + 10)
+                    if (b.x - a.x) * (q.x - p.x) + (b.y - a.y) * (q.y - p.y) < -0.9 * math.dist((a.x, a.y), (b.x, b.y)) * math.dist((p.x, p.y), (q.x, q.y)):
+                        apart.append(away)
+            if len(apart) < 2:
+                continue
+            room = round(sorted(apart)[len(apart) // 4] - ISLAND)
+            if s["w"] > room >= LANE * max(s.get("ln", 1), 1.5):
+                s["w"] = room
+                changes += 1
+    return changes
+
+
 def lasting(some, lines):
     """Those of the lines numbered in `some` that together, end to end, go on for LASTS or more."""
     at = collections.defaultdict(list)
@@ -118,7 +158,7 @@ def lasting(some, lines):
 if __name__ == "__main__":
     path = pathlib.Path(sys.argv[1])
     data = json.loads(path.read_text(encoding="utf-8"))
-    changes = fix(data["segments"])
+    changes = fix(data["segments"]) + beside_ramps(data["segments"])
     count = collections.Counter((s["c"], s.get("sc", ""), s["w"]) for s in data["segments"] if "w" in s)
     print(f"{changes} changes", *(f"{c} {sc} {w / 10} m: {n}" for (c, sc, w), n in sorted(count.items())), sep="\n")
     if "--check" in sys.argv:
