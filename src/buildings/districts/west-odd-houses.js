@@ -4,7 +4,7 @@ import { LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const CREAM = '#ddd2ac', LIGHT = '#d6d5ce', WHITE = '#dedcd2', FRAME = '#e6e5df', STONE = '#8f8c85';
-const TILES = '#b4795d';
+const TILES = '#b99a86';
 const OFFICE = { style: LAMELLA, walls: ['#c3c5c3'], roof: 'flat', cap: '#d2d4d2', plain: 1, fresh: 1, seed: 6 };
 const slab = (more) => ({ style: LAMELLA, walls: [CREAM], roof: 'gabled', pitch: 0.45, felt: TILES, tiles: 2, foot: [0.9, STONE, 0], boxes: { at: [] }, seed: 6, ...more });
 const window = (win, u, w, y = [1, 2.3]) => ({ win, u, w, y });
@@ -13,12 +13,12 @@ export const LOOKS = {
   dockOffice: { ...OFFICE, deck: ['#5d6365'] }, dockOfficeWhite: { ...OFFICE, deck: ['#d9dad6'] },
   lundbySlab: slab({ plain: 1 }),
   lansmanSlab: slab({ balcony: { cols: ['#dfdfda'], every: 4, from: 0, to: [-0.35, -0.94] } }),
-  brackeRow: { style: LAMELLA, walls: [WHITE], blind: 1, gable: WHITE, roof: 'gabled', pitch: 0.55, tiles: 2, felt: '#cc7f5c', plain: 1, seed: 6,
+  brackeRow: { style: LAMELLA, walls: [WHITE], blind: 1, gable: WHITE, roof: 'gabled', pitch: 0.55, tiles: 2, felt: '#d09a7c', plain: 1, lights: 1, seed: 6,
     terrace: { unit: 7.2, white: FRAME, fronts: [
       { to: [0.1, -1], parts: [{ door: '#6d4a35', u: 4.6, w: 1 }, window(3, 1, 2.6)] },
       { to: [-0.1, 1], parts: [{ door: '#6d4a35', u: 0.9, w: 1, over: 1 }, window(2, 3.4, 1.6)] },
     ] } },
-  sannSix: slab({ walls: [WHITE], felt: '#8a5a50', pitch: 0.5, hall: 2, boxes: { col: '#85797a', sill: 0.7, at: [0.09, 0.25, 0.41, 0.58, 0.74, 0.91], wide: 3, to: [0.08, -1] } }),
+  sannSix: slab({ walls: [WHITE], felt: '#a37468', pitch: 0.5, hall: 2, boxes: { col: '#85797a', sill: 0.7, at: [0.09, 0.25, 0.41, 0.58, 0.74, 0.91], wide: 3, to: [0.08, -1] } }),
   jattestenNew: { style: LAMELLA, walls: [LIGHT], roof: 'gabled', wings: 1, pitch: 0.25, sheet: '#4d565b', fresh: 1, seed: 6 },
   biskopNew: { style: LAMELLA, walls: [LIGHT], roof: 'gabled', pitch: 0.3, sheet: '#8ba1ab', fresh: 1, seed: 6 },
   // Fields of panels and the glass roof lie where the photo of 2025 has them, 6.5 m further north: up there the photo leans that much.
