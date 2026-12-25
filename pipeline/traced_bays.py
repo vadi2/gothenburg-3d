@@ -164,6 +164,8 @@ ROWS = [
     (2563, -25812, 2718, -25652, 8, 44, 22, 93.0),
     (2481, -25953, 2723, -25689, 12, 44, 22, 93.0),
     (7469, -29370, 7654, -29668, 15, 50, 25, 34.0),
+    # -104, -1811: north of the nursery at Raketgatan (T52)
+    (-1126, -18064, -953, -18154, 9, 50, 24, 62.3),
     # 2370, -3290: round the old works on Grafiska vägen in Mölndal, which the photo of 2025 leaves blank: from the one of 2021. Its bend takes single bays
     (22736, -32308, 22990, -32780, 21, 50, 26, 28),
     (23036, -32420, 23106, -32685, 11, 50, 25, 14.8),
