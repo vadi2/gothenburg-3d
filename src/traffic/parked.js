@@ -214,7 +214,7 @@ function layBy(streets, mx, mz, ux, uz, nx, nz, half) {
     const x = mx + ux * e, z = mz + uz * e, p = streets.around(x + nx * (half + 0.3), z + nz * (half + 0.3)).find((o) => o.cls === 'layby' && distSqToSegment(x + nx * (half + 0.3), z + nz * (half + 0.3), o.ax, o.az, o.bx, o.bz) < o.hw * o.hw);
     return p ? Math.sqrt(distSqToSegment(x, z, p.ax, p.az, p.bx, p.bz)) + p.hw - half : 0;
   });
-  return Math.max(...deep) - Math.min(...deep) > 0.3 ? NaN : Math.min(...deep);
+  return Math.max(...deep) - Math.min(...deep) > 0.2 ? NaN : Math.min(...deep);
 }
 
 /** Is there a lay-by beside a lane, at its right kerb or, where it is the only one, at either? */

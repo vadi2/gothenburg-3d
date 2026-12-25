@@ -23,6 +23,7 @@ GAP = 3                     # so many places without a kerb may lie in between: 
 UNDER = 1.0                 # m that it reaches in under the edge of the street
 SLOPE = 1.6                 # m along the street for every metre it swings out
 WALL = 1.2                  # m to the next house, at least
+RAMPS = {(-28975, -14284)}  # corners in dm of streets that climb to a bridge further on: Kustgatan to Taubegatan's
 OTHERS = {"service", "cycleway", "motorway", "trunk", "pedestrian", "living_street", *USUAL}
 
 
@@ -32,12 +33,14 @@ def fix(segs, kerbs, solid=(), bays=()):
     edges = Edges(kerbs, bays)
     streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in USUAL and not s.get("tu")])
     walls = [Polygon([(x / 10, y / 10) for x, y in zip(r[::2], r[1::2])]).buffer(0) for r in solid if len(r) >= 6]
-    others = [(k, line_of(s["p"], 0.1).buffer(1.5 if s["t"] == "rail" else (s.get("w") or 30) / 20, cap_style="flat"))
-              for k, s in enumerate(segs) if len(s["p"]) >= 4 and not s.get("tu") and (s["t"] == "rail" or s["c"] in OTHERS)]
+    others = [(k, line_of(s["p"], 0.1).buffer(1.5 if s["t"] == "rail" else (s.get("w") or (80 if s.get("br") else 30)) / 20, cap_style="flat"))
+              for k, s in enumerate(segs) if len(s["p"]) >= 4 and not s.get("tu") and (s["t"] == "rail" or s["c"] in OTHERS or s.get("br"))]
     near_walls, near = STRtree(walls), STRtree([g for _, g in others])
+    ends = lambda s: (tuple(s["p"][:2]), tuple(s["p"][-2:]))
+    ramps = RAMPS | {q for s in segs if s["t"] == "road" and s.get("br") for q in ends(s)}  # the street before a bridge climbs to it: src/bridges/plan.js
     out = []
     for k, s in enumerate(segs):
-        if s["t"] != "road" or s["c"] not in USUAL or not s.get("w") or s.get("tu") or s.get("br") or s.get("no") or s.get("sc") == "link":
+        if s["t"] != "road" or s["c"] not in USUAL or not s.get("w") or s.get("tu") or s.get("br") or s.get("no") or s.get("sc") == "link" or ramps.intersection(ends(s)):
             continue
         line, half = line_of(s["p"], 0.1), s["w"] / 20
         if line.length < SHORT + 6:
