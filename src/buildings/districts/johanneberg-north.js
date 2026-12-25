@@ -16,7 +16,7 @@ const flat = { roof: 'flat', attic: 1 };
 // The black house at Chalmers' southern gate: white ventilation ducts along its roof, coolers of four pipes on both sides of them. Places read off the aerial photo of 2025, with its lean of 8 m
 // taken off; heights are a guess. [x, z of the middle, metres along the house, across it, height, pipes]
 const DUCTS = [
-  [750.3, 1960.7, 15.2, 0.8, 1.3], [770, 1950.8, 16, 0.8, 1.3], // along the house
+  [750.3, 1960.7, 15.2, 0.8, 1.3], [769.3, 1951.1, 14.4, 0.8, 1.3], // along the house
   [755, 1961.6, 0.8, 4.5, 1], [757.7, 1962.9, 3.2, 0.8, 1], [767.3, 1955.4, 0.8, 4.4, 1], [766.5, 1958.7, 3.2, 0.8, 1], [774.9, 1952.5, 0.8, 5, 1], [776.7, 1955, 2.6, 0.8, 1],
   ...[[749.7, 1964.2], [756.9, 1960.2], [765.3, 1955.8], [771.9, 1953], [743.9, 1961.8], [748.1, 1959.7], [755.3, 1956], [763.3, 1952], [769.8, 1949]].map(([x, z]) => [x, z, 3, 2.6, 0.9, 4]),
   [773.8, 1946.2, 1.6, 1.6, 0.8], [775.8, 1950.6, 1.6, 1.6, 0.8],
@@ -30,7 +30,7 @@ const BRICKS = {
   njPlain: { ...plain, plain: 1 }, njTops: { ...plain, plain: 1, lights: 0 }, // njTops: what is on the roof stands in johanneberg-tops.js
   // Round Terrassgatan, 1924 to 1928: orange tiles, no balconies towards the streets, dormers in the east and south only.
   njTerrace: { ...plain, plain: 1 }, njTerraceDormers: { ...plain, dormers: 1 },
-  njBays: { ...plain, balcony: iron(5, 12) },
+  njBays: { ...plain, balcony: iron(5, 12) }, njBaysTops: { ...plain, balcony: iron(5, 12), lights: 0 },
   // Kvarteret Entitan, 1935 to 1938: functionalist, wide windows and balconies.
   njEntitan: { ...plain, walls: ['#785543', '#805b48'], balcony: iron(4, 12) },
   njEntitanTops: { ...plain, walls: ['#785543', '#805b48'], balcony: iron(4, 12), lights: 0 },
@@ -97,6 +97,8 @@ const HOUSES = [
 /** Dormers on the southern house of the student homes in Gibraltargatan, three to a side; they are pointed in the photo. See ../slope-works.js. */
 const DORMERS = [{ kind: 'box', w: 2.2, d: 3.4, col: '#b0604f', at: [955, 1871.5, 955, 1877, 955, 1883.5, 965.6, 1871.5, 965.6, 1877, 965.6, 1883.5] }];
 
+const TOPPED = { njPlain: 'njTops', njBays: 'njBaysTops', njEntitan: 'njEntitanTops' };
+
 export function settle(buildings, chance) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
@@ -109,8 +111,8 @@ export function settle(buildings, chance) {
     n++;
   }
   for (const b of buildings) {
-    const own = (b.look === 'njPlain' || b.look === 'njBays' || b.look === 'njEntitan') && houseAt(TOPS, b.r[0]);
-    if (own) { b.tops = own[3]; b.rc = own[2] ?? b.rc; b.look = b.look === 'njEntitan' ? 'njEntitanTops' : 'njTops'; }
+    const own = TOPPED[b.look] && houseAt(TOPS, b.r[0]);
+    if (own) { b.tops = own[3]; b.rc = own[2] ?? b.rc; b.look = TOPPED[b.look]; }
   }
   for (const b of buildings) if (BRICKS[b.look] && houseAt(CORNERS, b.r[0])) b.look += CORNER;
   return n;

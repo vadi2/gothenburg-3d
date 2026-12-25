@@ -41,7 +41,7 @@ export const LAWN_GRILL = [...GRILL, 0];
 
 /** Places of [middle x, z, reach, things], the things as [sort, x, z, rot, luck, paint]. */
 export const LAWN_PLACES = [
-  [...GRILL, 6, lowWall(...GRILL, 3.4, -2.95, 0.56, 6)],
+  [...GRILL, 6, lowWall(...GRILL, 3.4, -2.95, 0.56, 5)],
   [1012, 2087, 6, [['greenTable', 1010.6, 2086.6, 0, 0.4, 3], ['greenTable', 1013.4, 2086.6, 0, 0.7, 3], ['greenTable', 1013.4, 2088.9, 0, 0.2, 3]]],
   [1015, 2263, 5, [['greenTable', 1015.2, 2263.2, 0.7, 0.4, 3]]],
   [1152, 2005, 11, [['tower', 1147.4, 2005.2, 0.5, 0.4, 0], ['swings', 1155.2, 2006.2, 0.45, 0.4, 0], ['logs', 1152.4, 2003.6, 0.4, 0.4, 3], ['rocker', 1154.4, 2001.6, 0.5, 0.6, 0]]],
