@@ -22,24 +22,23 @@ Numbers such as 53-2 stay with their row.
 **Whose row it is.** Since 25 December the ground is split among 24 sessions, and a row belongs to the session whose ground it lies on. Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
 - **T51:** 51-16, 51-19, 51-21 · **T59:** 51-2, 51-10, 59-2 to 59-8
 - **T52:** 52-18, 52-24 to 52-29 · **T60:** 60-2, 60-4 to 60-6 · **T61:** 61-1, 61-2, 61-5, 61-7, 61-10, 61-11, 61-16
-- **T53:** 53-23 to 53-32 · **T65:** 53-11, 65-1, 65-2, 65-5 to 65-8, 65-10, 65-11 · **T62:** 62-1, 62-2, 62-6, 62-9 · **T63:** 63-1, 63-2, 63-4 to 63-12
+- **T53:** 53-23 to 53-32 · **T65:** 53-11, 65-1, 65-2, 65-5 to 65-8, 65-10, 65-11 · **T62:** 62-1, 62-2, 62-9 · **T63:** 63-1, 63-2, 63-4 to 63-12
 - **T54:** 54-8, 54-20, 54-23 to 54-27, 54-29 to 54-34 · **T64:** 64-2, 64-5 to 64-7, 64-9 to 64-14
 - **T55:** 55-14 to 55-20 · **T66:** 55-9, 66-1 to 66-5, 66-7, 66-8
 - **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-6, 67-11 · **T68:** 68-3 to 68-15, 56-3, 56-21, 56-22; T67's is the asphalt yard in 68-6
 - **T57:** 57-5, 57-14, 57-19 to 57-22 · **T69:** 69-1 to 69-7 · **T70:** 70-2, 70-3, 70-5, 70-7, 70-9, 70-10
 - **T72:** 72-1 to 72-18 · **T73:** 73-3 to 73-9, 73-12 to 73-14 · **T74:** 74-2 to 74-7
 
-## The nine to start with
+## The eight to start with
 
 1. (68-1 has its dormers now; T58 fills this place)
 2. **73-4** and 73-6 to 73-8: the north of Slätta Damm, still boxes, x -2700 to -1400, z -2700 to -2545 (T73)
 3. **72-1** and 72-2: Brunnsboskolan, boxes on lawn, 78,-2518 to 210,-2650 (T72)
-4. **62-1** The southern edge of Toltorp, boxes with salmon and black gables, x 640 to 1010, z 4140 (T62)
-5. **51-2** Landala Egnahem, 270 to 560, 2180 to 2480 (T59)
-6. **53-23** Two parking decks in Krokslätt drawn as closed houses, 2085,2415 and 2195,2660 (T53)
-7. **57-22** and 70-9: the last boxes round Grimmered, x -4000 to -3690, z 4480 to 4640 (T57), and -4180,3000 (T70)
-8. **54-26** The homes with terraces in steps, 2085,3335 to 2155,3480 (T54)
-9. **61-10** The hospital's garden under a roof, -190,2965 (T61)
+4. **51-2** Landala Egnahem, 270 to 560, 2180 to 2480 (T59)
+5. **53-23** Two parking decks in Krokslätt drawn as closed houses, 2085,2415 and 2195,2660 (T53)
+6. **57-22** and 70-9: the last boxes round Grimmered, x -4000 to -3690, z 4480 to 4640 (T57), and -4180,3000 (T70)
+7. **54-26** The homes with terraces in steps, 2085,3335 to 2155,3480 (T54)
+8. **61-10** The hospital's garden under a roof, -190,2965 (T61)
 
 ## Everywhere in Team B's districts
 
@@ -226,6 +225,8 @@ Compared in `0bfd36cd` with A21, because A is blank there. That photo is four ye
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
+| 62-1 | South of Toltorp, x 895 to 1010, z 4305 to 4335, and 1006,4232 | Six plain boxes of `outskirts.js` against the new houses. | Not known: the photos of 2017 and 2021 at hand end at z 4300. | - | from above |
+| 62-2 | The yard of the school at 971,4096 | Bare asphalt, and a pale sand ground at 905,4105. | Painted games on the asphalt, climbing frames on the sand. | A21 seen | 935,4165, 25 m up, yaw 25 |
 | 63-1 | The court between the homes round the pool, 1037,3335 | Since #1484 nine white houses alike, each with a dark top set back, as in A21. Lawn with narrow paths round the pool. | A paved court round the pool, from house to house; a car park at 1010,3365. | A21 seen | 1050,3400, 30 m up, yaw 0 |
 | 63-2 | Terraces: 1749,3271; 1803,3256; 1863,3236; 1857,3285; 1933,3278 | Since #1445 48 homes in steps under tiled roofs in the right tones. 1933,3278 has two flat dormers for each home towards the wood and single roof windows to the west. The sheds stand free on lawn. Behind 1749,3271 stand five sheds, no two alike, one red, one with a black hipped roof. | 1933,3278: on the western slope two large things for each home that throw pointed shadows, probably dormers, not one small window; on the eastern two pale ones, dormers or windows. `toltorp-terraces.md` reads the photos the other way round, so look at both slopes again before changing them. To the west of every home a terrace closed by white walls. 1863,3236 and 1857,3285: paved courts between house and shed, closed by white walls. 1803,3256: a paved court along the whole east side, closed by a wall. 1749,3271: grey flat sheds, paving and an asphalt lane with cars between them. | A21 seen | 1735,3330, 30 m up, yaw 0; 1880,3330, 35 m up, yaw 0 |
 | 63-4 | Parking deck, 1585,3265 | A closed house of yellow brick with a roof and vents. | An open deck with marked bays and cars, one small stair house. | A21 seen | 1580,3310, 25 m up, yaw 0 |
@@ -237,9 +238,6 @@ Compared in `0bfd36cd` with A21, because A is blank there. That photo is four ye
 | 63-10 | The long house north of the play yard, 1748,3500 | One even blue-grey roof. | North slope dark grey, somewhat darker than in the game; the south slope pale grey, most of it covered by a long field of solar panels; plant at the ridge. Its yard is in 63-7. | A21 seen | from above |
 | 63-11 | The group at 1270 to 1300, 3645 to 3665 | A house, a link and a block with one wing, with gaps between them, all in one plain orange. | One closed chain of narrow gabled houses, each a step beside the next, ridges side by side as in the game, in pink-brown, orange and red; a paved yard with cars on the south-west side. | A21 seen | from above |
 | 63-12 | Small parts beside the villas, x 1000 to 2000, for example 1470,3750 and 1464,3764; the roof at 1921,3646 | The first two are missing; the third is a nearly white pyramid. | 1470,3750: something white and low, about 7 by 5 m, garage or cover not known. 1464,3764: a low pale part at the house's north end. 1921,3646: nearly black. | A21 seen | from above |
-| 62-1 | The edge at z 4140, x 640 to 1010 | Boxes of `outskirts.js` with salmon and black gables. | Rows of terraces with flat grey roofs and small walled yards (780 to 900, 4170 to 4300); L and U shaped houses with grey roofs (890 to 1010, 4210 to 4330). | A21 seen | from above |
-| 62-2 | The school at 971,4096 | Since #1494 a yard of plain asphalt and a pale sand ground at 905,4105. | Painted games on the asphalt, climbing frames on the sand, a green ball court at 912,4125. | A21 seen | 935,4165, 25 m up, yaw 25 |
-| 62-6 | The two rows of L-shaped terraces, x 735 to 803, z 3380 to 3410, and x 785 to 820, z 3310 to 3400 | Lawn and hedges between house and street. | Paved forecourts with cars, a pale wall between every two houses. | A21 seen | 770,3425, 16 m up, yaw 0; and from above |
 | 62-9 | Two villas, 208,3385 and 565,3973 | 208,3385: mossy mid-grey tiles, lawn all round. 565,3973: one plain blue-grey sheet roof. | 208,3385: a nearly white hipped roof, a dark terrace with a white rim on two sides. 565,3973: a roof in parts, a broad pale one full of solar panels in the middle, blue-grey in the north-east, lower dark and grey ones in the south-west. | A21 seen | from above |
 
 ## T68: Kålltorp
@@ -486,7 +484,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | (no row) | Kärralund's new quarter, x 2780 to 3030, z 758 to 972: the houses of 66-1 and 66-4 | #1444 | Looked at from above and at 2850,900; 2990,960; 2960,740: homes with their own roofs, blocks in two parts, planted roofs where A has them. Left: the yards, 66-1 and 66-4. |
 | (no row) | Toltorp's five terraces round 1840,3260: the houses of 63-2 | #1445 | Looked at from above and at 1735,3330; 1880,3330; 1960,3300: steps, ridges and tones as in A21. Left: 63-2. |
 | (no row) | Porches, garages and sheds in Grimmered north of z 3650 | #1442 | Looked at round -3632,3385; -3655,3655; -3825,3655 and -3764,3094: those looked at stand where A has them. The turret at -3628,3383 is a tall blank drum that cuts into the roof. 69-1 to 69-7 are otherwise unchanged. |
-| (no row) | Toltorp's garages and sheds, x 0 to 1000, z 3310 to 4145 | #1424 | Looked at round 150,3700; 500,3600 and 82,3818: they stand beside the villas where A21 has them. Left: 62-6. |
+| (no row) | Toltorp's garages and sheds, x 0 to 1000, z 3310 to 4145 | #1424 | Looked at round 150,3700; 500,3600 and 82,3818: they stand beside the villas where A21 has them. |
 | (no row) | Drives, forecourts and patios in Skår north of z 1700 | #1423 | Looked at at 2155,1443; 2300,1100; 2480,1300 and 2300,1480: asphalt and slabs beside many villas. Many patios seen in A are still lawn, and so is the strip in front of the shops (64-2). |
 | 56-24, most of it | The ground at 4690,-950; 5470,-1300; 5270,-1130 | #1426 | Asphalt with rows of parked cars, somewhat fewer than in A. Left: Spåntorget. |
 | (no row) | The slabs of Krokslätts Parkgata and Hökegårdsgatan, x 1300 to 1700, z 3300 to 3650, with 1647,3631 of 63-5 | #1415 | Brown and orange roofs in steps, each in the tone of A21; red dormers where A21 shows them, though brighter. Looked at from above in `09243d42`; the walls not compared. Left: 63-8. |
