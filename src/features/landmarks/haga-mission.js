@@ -15,7 +15,7 @@ import { at } from './school-jarntorget.js';
 
 const flat = (h) => paint(h, 0);
 const RED = paint('#b0665a', 'copper'), TILE = paint('#b07c62', 'tile'), RIM = paint('#8a4a42', 'copper'), CHIM = paint('#a57a68', 'brick'), POLISHED = paint('#62534d', 'granite'), STONE = paint('#a39c91', 'granite');
-const WALL = flat('#cbc4b0'), SHADE = flat('#a39c8a'), WHITE = flat('#ebe7da'), YELLOW = flat('#dcd3b0'), DIM = flat('#b6ad8a'), CREAM = flat('#e4d9b4'), RUST = flat('#7d3a30'), AWNING = flat('#8f2f2f'), SASH = flat('#4a4340'), DARK = flat('#1f1d1c'), OAK = paint('#6a3a2c', 'wood'), PIPE = flat('#c3b9ab');
+const WALL = paint('#cbc4b0', 'battens'), SHADE = flat('#a39c8a'), WHITE = flat('#ebe7da'), YELLOW = paint('#dcd3b0', 'battens'), DIM = flat('#b6ad8a'), CREAM = flat('#e4d9b4'), RUST = flat('#7d3a30'), AWNING = flat('#8f2f2f'), SASH = flat('#4a4340'), DARK = flat('#1f1d1c'), OAK = paint('#6a3a2c', 'wood'), PIPE = flat('#c3b9ab');
 const V = ([x, z], y) => [x, y, z], O = [-485, 994], place = (x, z) => [x - O[0], z - O[1]], ringOf = (list) => list.map(([x, z]) => place(x, z));
 const round = (ring) => ring.map((a, i) => edge(a, ring[(i + 1) % ring.length])), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 /** Where the line through `a` along `u` meets the line through `b` along `v`. */
@@ -68,7 +68,7 @@ function chapel(p, f, drop) {
   for (const t of [C - 2.75, C, C + 2.75]) F.block(t, 0.16, 3.45, 6.9, 0.05, YELLOW);
   for (const [t, w] of [[16.4, 2.1], [21.2, 2]]) { const b = low(p, north, t, 0.5); F.window(t, b, w, 2.2 - b, { frame: WHITE, bar: SASH, bars: [1, 0], fw: 0.08, out: 0.04, depth: 0.14, lit: 0.85 }); F.window(t, 2.36, w, 0.5, { frame: WHITE, bar: SASH, bars: [6, 0], fw: 0.08, out: 0.04, depth: 0.14, lit: 0.5 }); }
   way(p, F, 18.8, 1.15, 2.6); for (const [y0, y1, d] of [[3.1, 3.32, 0.18], [6.95, 7.15, 0.12]]) F.block(C, L - SPLIT, y0, y1, d, WHITE);
-  F.strips(0.24, 0.05, 3.4, y - 0.42, SHADE); F.block(6.05, 12.1, y - 0.42, y - 0.22, 0.1, WHITE); foot(p, F, STONE, 0.45); F.drain(12.42, -drop, y - 0.2, PIPE, 0.16);
+  F.block(6.05, 12.1, y - 0.42, y - 0.22, 0.1, WHITE); foot(p, F, STONE, 0.45); F.drain(12.42, -drop, y - 0.2, PIPE, 0.16);
   // Skolgatan: level boards round shop windows with red awnings and deep doors, a band of flat panels, upright boards with narrow windows in pairs.
   const W = (d) => west.len - d, BAND = [2.95, 3.75], shop = { frame: CREAM, bar: RUST, fw: 0.06, out: 0.02, lit: 0.85 }; G.trim = CREAM;
   for (const d of [1.65, 5.35, 9.05, 12.75, 16.45]) for (const u of [-0.55, 0.55]) { G.window(W(d + u), 4.15, 0.72, 1.85, { frame: CREAM, bar: RUST, bars: [1, 2], fw: 0.1, out: 0.04, depth: 0.12, lit: 0.4 }); G.block(W(d + u), 0.98, 3.95, 4.05, 0.1, CREAM); }
@@ -79,7 +79,7 @@ function chapel(p, f, drop) {
     G.block(W(d + 1.3), 1.15, y - 0.9, y, 0.3, STONE); awning(f, at(west, W(d + 0.62)), west.n, 2.7, 2.72, 3, 0.75, AWNING);
   }
   G.window(W(15.6), 1, 1.05, 1.7, { ...shop, bars: [1, 1], depth: 0.14 });
-  G.keep(0, west.len, ...BAND); G.lines(Array.from({ length: 11 }, (_, i) => 0.55 + i * 0.21), 0.025, DIM); G.strips(0.24, 0.05, BAND[1] + 0.05, y - 0.2, DIM);
+  G.keep(0, west.len, ...BAND); G.lines(Array.from({ length: 11 }, (_, i) => 0.55 + i * 0.21), 0.025, DIM);
   for (const s of BAND) ledge(f, west, s - 0.05, s + 0.07, 0.09, CREAM); for (let i = 0, n = 13; i <= n; i++) G.block(0.08 + ((west.len - 0.16) * i) / n, 0.13, ...BAND, 0.035, CREAM);
   foot(p, G); G.drain(west.len - 0.12, -drop, y - 0.2, PIPE, 0.12);
 

@@ -36,7 +36,7 @@ export default [
 
 /* ---------- the wooden corner house, 1859 ---------- */
 function wood(p, f, drop) {
-  const WALL = flat('#a3a595'), SHADE = flat('#8f9182'), TRIM = flat('#e6e3d6'), y = 6.4, H = 9.6, BAND = 3.2;
+  const WALL = paint('#a3a595', 'battens'), TRIM = flat('#e6e3d6'), y = 6.4, H = 9.6, BAND = 3.2;
   const E = round(WOOD), [west, south, yardE, yardS, party, north] = E;
   f.walls(WOOD, -drop, y, WALL);
   const plans = [
@@ -53,7 +53,7 @@ function wood(p, f, drop) {
     // Pilasters over the upper floor, between a ledge and a plain beam under the eaves; on Östra Skansgatan only between groups of two or three windows.
     const list = pil.length ? pil : [3, 6, 9, 11].map((i) => (up[i - 1] + up[i]) / 2);
     for (const t of [0.2, ...list, e.len - 0.2]) { F.keep(t - 0.25, t + 0.25, BAND, y); f.pilaster(e, t, BAND + 0.15, 5.86, 0.3, 0.09, TRIM); }
-    F.strips(0.22, 0.045, 0.4, BAND - 0.12, SHADE); F.strips(0.22, 0.045, BAND + 0.16, 5.84, SHADE);
+
     ledge(f, e, BAND - 0.1, BAND + 0.15, 0.16, TRIM); ledge(f, e, 5.86, y - 0.12, 0.06, TRIM); ledge(f, e, 5.8, 5.88, 0.13, TRIM); foot(p, F); F.drain(e === west ? 0.5 : e.len - 0.5, -drop, y - 0.2, PIPE, 0.14);
   }
   const K = mid(west.a, yardS.a), R1 = mid(south.a, south.b), R0 = mid(party.a, party.b), [[n0, c], [, w1]] = eaves(f, E, [5, 0], y, 0.5, TRIM, 0);
@@ -67,7 +67,7 @@ function wood(p, f, drop) {
 
 /* ---------- the landshövdingehus in the middle ---------- */
 function middle(p, f, drop) {
-  const L = { band: 2.95, eave: 8.4, boards: flat('#d1cfc3'), shade: flat('#a5a397'), trim: flat('#e6e3d6'), clay: plaster('#b7ab99'), joint: null, party: [0, 2], streets: [3] }, H = 11.5, y = L.eave;
+  const L = { band: 2.95, eave: 8.4, boards: paint('#d1cfc3', 'lap'), trim: flat('#e6e3d6'), clay: plaster('#b7ab99'), joint: null, party: [0, 2], streets: [3] }, H = 11.5, y = L.eave;
   const E = round(MIDDLE), [west, yard, east, north] = E, F = front(f, north), axes = [1.8, 3.6, 5.7, 7.6, 9.4]; F.trim = L.trim;
   walls(p, f, E, drop, L); floors(F, axes, [3.6, 5.95], L, 1.55);
   axes.forEach((t, i) => { if (i === 2) return way(p, F, t, 1.15, 2.4); const s = low(p, north, t, 0.6); F.window(t, s, 1.15, 2.5 - s, SHOP(L.clay, 1.15)); });
@@ -94,7 +94,7 @@ function shopfront(p, f, F, L) {
 }
 
 function corner(p, f, drop) {
-  const L = { band: 3, eave: 9.1, boards: flat('#e6e1cd'), shade: flat('#b9b4a0'), trim: flat('#ece8da'), clay: plaster('#cfc9b6'), joint: null, party: [0, 4], streets: [5, 6, 7] }, FRIEZE = 3.65, H = 12.3, y = L.eave, S = [4, 6.55];
+  const L = { band: 3, eave: 9.1, boards: paint('#e6e1cd', 'lap'), shade: flat('#b9b4a0'), trim: flat('#ece8da'), clay: plaster('#cfc9b6'), joint: null, party: [0, 4], streets: [5, 6, 7] }, FRIEZE = 3.65, H = 12.3, y = L.eave, S = [4, 6.55];
   const E = round(CORNER), [west, yardS, yardW, lower, south, east, cut, north] = E;
   walls(p, f, E, drop, L);
   for (const [e, ts, doors] of [[north, AXES[1], [3]], [east, spread(0.6, east.len - 0.8, 12), null], [cut, [cut.len / 2], [0]]]) {

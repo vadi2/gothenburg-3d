@@ -19,7 +19,8 @@ export const C = {
 // clay tiles, slate, seamed copper, plaster, planks, patinated bronze, roofing felt, slabs. From 9 up they only matter at night:
 // lit windows, the wheel's running lights, lit water, gilding. 11 also moves: ripples. 13 is free.
 export const KIND = {
-  rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
+  rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, lap: 39, battens: 71, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
+  // lap and battens are for paint() too: a painted wooden wall of level boards, or of upright ones with a strip over every joint
   roofing: 18, paving: 19, enamel: 20, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
@@ -198,7 +199,13 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec2 alongX = dFdx(vSurf), alongY = dFdy(vSurf);
         int photoKind = photoOn > 0.0 ? photoOf(diffuseColor.rgb) : -1;
-        if (photoKind >= 0) { sPhoto = photoPick(photoKind, vSurf, alongX, alongY); sPhoto.tilt *= photoOn; }
+        if (photoKind >= 0) {
+          bool lap = photoKind == 6 && abs(vPane - 1.0) < 0.5; // its boards stand in the photo
+          mat2 lay = lap ? mat2(0.0, -BOARDS, BOARDS, 0.0) : mat2(photoKind == 6 && vPane > 1.5 ? 0.5 : 1.0);
+          sPhoto = photoPick(photoKind, lay * vSurf, lay * alongX, lay * alongY); sPhoto.tilt *= photoOn;
+          if (lap) sPhoto.tilt = vec2(-sPhoto.tilt.y, sPhoto.tilt.x);
+          if (vKind < 0.5) sPhoto.tilt *= 0.5; // paint has smoothed what is under it
+        }
         diffuseColor.rgb = surface(diffuseColor.rgb);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         vec2 finish = surfaceFinish(diffuseColor.rgb); roughnessFactor = finish.x; metalnessFactor = finish.y;`)
@@ -256,10 +263,11 @@ const COATED_PANES = /* glsl */ `
 const SURFACE_PARS = /* glsl */ `
 uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze;
 varying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong; flat varying float vKind, vPane, vRoom;
+const float BOARDS = 5.0 / 7.0, BOARD = 2.4 / 21.0; // m, a board in the photo; level ones are laid larger: 16 cm
 Photo sPhoto = PHOTO_NONE;
 int photoOf(vec3 c) {
   int k = int(vKind + 0.5);
-  return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 4) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
+  return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 4) : k == 6 || k == 0 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
 }
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
@@ -401,9 +409,19 @@ vec3 drawn(vec3 c) {
   }
   return c;
 }
+// Painted boards: each took its paint in its own way, and the edge over the next one, or the strip over the joint, throws a thin shade.
+vec3 boarded(vec3 c, vec2 p) {
+  bool lap = vPane < 1.5;
+  float x = lap ? p.y : p.x, wide = lap ? BOARD / BOARDS : 2.0 * BOARD, px = max(fwidth(x), 1e-4), near = 1.0 - smoothstep(0.15, 0.6, px / wide);
+  float nth = floor(x / wide), q = (x / wide - nth) * wide, d = min(q, wide - q);
+  c *= mix(vec3(1.0), sPhoto.tint, photoOn) * (1.0 + near * 0.1 * (sHash(vec2(nth + 300.0, floor((lap ? p.x : p.y) / 4.7 + 9.0 * sHash(vec2(nth + 300.0, 7.0))) + 60.0)) - 0.5));
+  float shade = lap ? clamp((0.012 - (wide - q)) / px + 0.5, 0.0, 1.0) + 0.35 * near * smoothstep(0.045, 0.0, wide - q)
+    : (clamp((d - 0.024) / px + 0.5, 0.0, 1.0)) * (clamp((0.032 - d) / px + 0.5, 0.0, 1.0) + 0.35 * near * smoothstep(0.06, 0.03, d));
+  return c * (1.0 - 0.55 * min(shade, 1.0) * near - (1.0 - near) * 0.08);
+}
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
-  if (k == 0 || (k > 8 && k < 16) || k == 20) return drawn(c);
+  if ((k > 8 && k < 16) || k == 20) return drawn(c);
   vec2 p = vSurf;
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
   if (k != 3 && k != 4 && vWall > 0.45 && vWall < 0.65) { // upright walls: rain streaks, and splashed dirt near the ground
@@ -416,6 +434,8 @@ vec3 surface(vec3 c) {
     c *= mix(vec3(1.0), vec3(0.5, 0.52, 0.58), mix(0.33, step(course, 0.33), near));
   }
   if (photoOf(vec3(1.0)) < 0 || photoOn <= 0.0) return drawn(c);
+  if (k == 0) return c * mix(vec3(1.0), sPhoto.tint, 0.6 * photoOn);
+  if (k == 7 && vPane > 0.5) return boarded(c, p);
   if (k == 6 || k == 8 || k == 19 || (k == 2 && abs(vPane - 1.0) > 0.5)) return drawn(c) * mix(vec3(1.0), sPhoto.tint, photoOn); // the photo has the grain, not the joints
   vec3 real = c * sPhoto.tint;
   if (k == 1) real *= mix(vec3(1.05, 1.02, 0.99), vec3(0.8, 0.78, 0.81), 0.8 * sNoise(p * vec2(0.4, 0.6) + 20.0) * (0.3 + sNoise(p * vec2(1.5, 3.2) + 5.0))); // batches from different kilns

@@ -32,14 +32,14 @@ const soffit = (f, e, y, hex, a = 0, b = 0) => f.block(...at(e, (e.len + b - a) 
 
 /* ---------- boards over painted brick ---------- */
 function boards(p, f, drop) {
-  const L = { band: 3.6, eave: 9.7, shade: flat('#b5a58f'), trim: flat('#ddceb7') }, SASH = flat('#75564a'), WALL = flat('#e3d5c0'), E = shell(p, f, BOARDS, -drop, L.eave, [[5.2, 3.4]], { wall: WALL, side: WALL, foot: brick('#cfbfae'), footTop: L.band, roof: tiles('#8d6f60'), party: [1, 3], yard: [2], over: 0.6 });
+  const L = { band: 3.6, eave: 9.7, trim: flat('#ddceb7') }, SASH = flat('#75564a'), WALL = paint('#e3d5c0', 'lap'), E = shell(p, f, BOARDS, -drop, L.eave, [[5.2, 3.4]], { wall: WALL, side: WALL, foot: brick('#cfbfae'), footTop: L.band, roof: tiles('#8d6f60'), party: [1, 3], yard: [2], over: 0.6 });
   const e = E[0], F = front(f, e), o = { frame: L.trim, bar: SASH, fw: 0.13, out: 0.05, depth: 0.14, lit: 0.4 };
   for (const t of spread(0.9, e.len - 0.9, 8)) {
     const g = p.ground(...at(e, t)), y = low(p, e, t, 1.25); F.window(t, y, 0.95, 3.05 - y, { ...o, frame: SASH, fw: 0.05, out: 0.01, arch: 0.16, bars: [1, 2] }); F.block(t, 1.25, y - 0.14, y - 0.01, 0.12, L.trim);
     if (y - g > 1.15) F.window(t, g + 0.2, 0.55, 0.42, { frame: STONE, bar: L.trim, bars: [1, 1], fw: 0.05, out: 0.09, depth: 0.05, lit: 0 });
     for (const [s, h] of [[4.45, 1.75], [7.25, 1.65]]) { F.window(t, s, 0.95, h, { ...o, bars: [1, 2] }); F.block(t, 1.45, s - 0.26, s - 0.13, 0.15, L.trim); F.hood(t, s + h + 0.13, 1.4, L.trim, s < 5 ? 'tri' : null, 0.16); }
   }
-  ledge(f, e, L.band - 0.05, L.band + 0.2, 0.14, L.trim); ledge(f, e, L.band - 0.3, L.band - 0.2, 0.06, L.trim); soffit(f, e, L.eave, L.trim); F.brackets(L.eave - 0.55, L.eave - 0.16, 1.7, 0.12, 0.5, L.trim); skin(p, f, F, { ...L, joint: null }); front(f, E[1]).lines(Array.from({ length: 27 }, (_, i) => L.band + 0.2 + i * 0.21), 0.025, L.shade);
+  ledge(f, e, L.band - 0.05, L.band + 0.2, 0.14, L.trim); ledge(f, e, L.band - 0.3, L.band - 0.2, 0.06, L.trim); soffit(f, e, L.eave, L.trim); F.brackets(L.eave - 0.55, L.eave - 0.16, 1.7, 0.12, 0.5, L.trim); skin(p, f, F, { ...L, joint: null });
   F.drain(e.len - 0.12, -drop, L.eave - 0.3, L.trim, 0.12); back(f, E, [2], [1.2, 4.5, 7.3], { frame: L.trim, bar: SASH });
   for (const q of [[-540.6, 1195], [-541.8, 1200.5], [-542.6, 1204]]) f.chimney(...place(q), L.eave + 1.6, L.eave + 4.3, 0.9, 0.7, CHIM);
   fence(p, f, drop);
@@ -78,7 +78,7 @@ function bays(p, f, drop) {
 
 /* ---------- the white corner house ---------- */
 function white(p, f, drop) {
-  const eave = 7.95, band = 2.75, WALL = flat('#e4e6df'), SHADE = flat('#b9bdb6'), GREEN = flat('#4f7a62'), RED = flat('#a8453b'), GATE = paint('#b5432e', 'wood'), TRIM = flat('#eceee8');
+  const eave = 7.95, band = 2.75, WALL = paint('#e4e6df', 'lap'), GREEN = flat('#4f7a62'), RED = flat('#a8453b'), GATE = paint('#b5432e', 'wood'), TRIM = flat('#eceee8');
   const E = shell(p, f, WHITE, -drop, eave, [[4, 2.8]], { wall: WALL, side: WALL, foot: YARD, footTop: band, roof: tiles('#c0774c'), party: [1, 5], yard: [2, 3, 4], over: 0.6 });
   const street = (e, ts, logs, lows, gate) => {
     const F = front(f, e), o = { frame: TRIM, bar: GREEN, fw: 0.1, out: 0.04, depth: 0.1, lit: 0.45, bars: [1, 1] };
@@ -88,7 +88,7 @@ function white(p, f, drop) {
     }
     for (const t of lows) { const y = low(p, e, t, 0.95); if (y < 1.8) F.window(t, y, 1.05, 2.3 - y, { ...o, frame: RED, bar: RED }); }
     if (gate) { (F.gaps ??= []).push([gate, 2.3]); const y = p.ground(...at(e, gate)); F.keep(gate - 1.1, gate + 1.1, -9, band); F.block(gate, 2, y - 0.5, Math.min(band - 0.15, y + 2.5), 0.05, GATE); front(f, e).block(gate, 0.05, y - 0.5, Math.min(band - 0.15, y + 2.5), 0.07, DARK); }
-    ledge(f, e, band - 0.08, band + 0.1, 0.07, TRIM); skin(p, f, F, { band, eave, shade: SHADE, joint: null }); return F;
+    ledge(f, e, band - 0.08, band + 0.1, 0.07, TRIM); skin(p, f, F, { band, joint: null }); return F;
   };
   const F = street(E[0], [5.4, 9.3], [2.7, 11.9], [4, 6.9, 9.9], 12.4); F.drain(0.15, -drop, eave - 0.3, TRIM, 0.12);
   street(E[7], [1.4, 3.6, 8.4, 10.7, 13, 17.8, 20], [6, 15.4], [1.4, 3.6, 6, 8.4, 13, 15.4, 17.8, 20], 0); street(E[6], [2, 4.4, 8.8, 11.2], [6.6], [2, 4.4, 6.6, 8.8, 11.2], 0); street(E[8], [E[8].len / 2], [], [E[8].len / 2], 0);

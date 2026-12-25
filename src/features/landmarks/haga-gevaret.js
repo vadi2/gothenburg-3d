@@ -26,7 +26,7 @@ export default [
 
 /* ---------- the corner of 1881: plain, under a saddle roof ---------- */
 function corner(p, f, drop) {
-  const L = { band: 3.7, eave: 10.3, boards: flat('#ddd8ca'), shade: flat('#b0ab9b'), trim: flat('#e9e5d9'), clay: brick('#9c6f60'), joint: flat('#84594d'), party: [0, 4, 8], streets: [1, 2, 3] }, H = 13.4, y = L.eave, S = [4.35, 7.5];
+  const L = { band: 3.7, eave: 10.3, boards: paint('#ddd8ca', 'lap'), trim: flat('#e9e5d9'), clay: brick('#9c6f60'), joint: flat('#84594d'), party: [0, 4, 8], streets: [1, 2, 3] }, H = 13.4, y = L.eave, S = [4.35, 7.5];
   const E = round(CORNER), [west, south, cut, east, by, yardW, yardN, yardE, end] = E;
   walls(p, f, E, drop, L);
   const ts = [spread(0.4, south.len - 0.4, 12), spread(0.4, east.len - 0.4, 5)], doors = [[2, 9], [3]];
@@ -50,7 +50,7 @@ function corner(p, f, drop) {
 
 /* ---------- Husargatan 13, 1890: steep roof, round dormers, a bay along most of the front ---------- */
 function rich(p, f, drop) {
-  const L = { band: 3.8, eave: 10.6, boards: flat('#d2c6a6'), shade: flat('#a3997d'), trim: flat('#ece6d6'), clay: brick('#a06c5c'), joint: flat('#875749'), party: [0, 1, 5, 7], streets: [6] }, y = L.eave, H = 14.6, HN = 13, S = [4.6, 7.65];
+  const L = { band: 3.8, eave: 10.6, boards: paint('#d2c6a6', 'lap'), trim: flat('#ece6d6'), clay: brick('#a06c5c'), joint: flat('#875749'), party: [0, 1, 5, 7], streets: [6] }, y = L.eave, H = 14.6, HN = 13, S = [4.6, 7.65];
   const E = round(RICH), [west, end, yardE, yardS, yardW, by, M, north] = E, F = front(f, M); F.trim = L.trim;
   walls(p, f, E, drop, L);
   floors(F, [0.85, 14.65], S, L); gateway(F, 2.9);
