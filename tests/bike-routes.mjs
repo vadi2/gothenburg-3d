@@ -5,6 +5,7 @@
 // Usage: node tests/bike-routes.mjs [outDir] [--list]     Every place found goes to <outDir>/bike-routes.json.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
+import { near } from './lib/near.mjs';
 
 // Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
 const LIMITS = { missing: 800, narrow: 500, step: 55, wall: 12, post: 16 };
@@ -121,6 +122,13 @@ const edges = await city.page.evaluate(async () => {
   return { m: list.length * EVERY, list };
 });
 
+// The middle of paths as the city has measured it: how far the game's path is beside it.
+const { places: middles } = JSON.parse(readFileSync(new URL('./fixtures/path-middles.json', import.meta.url), 'utf8'));
+const beside = await city.page.evaluate((all) => all.map(([x, z]) => {
+  const hit = window.__game.ctx.nearestRoad(x, z, 5, (r) => r.cls === 'cycleway');
+  return [x, z, hit ? Math.hypot(hit.x - x, hit.z - z) : 5];
+}), middles);
+
 const errors = await city.errors();
 await city.close();
 mkdirSync(out, { recursive: true });
@@ -134,9 +142,13 @@ for (const e of errors.slice(0, 5)) console.log('FAIL page error:', e);
 for (const [c, limit] of Object.entries(LIMITS)) {
   const places = sum(c, (l) => l.length), m = sum(c, metres), ok = (IN_METRES.has(c) ? m : places) <= limit;
   if (!ok) bad++;
+  near(SAYS[c], IN_METRES.has(c) ? m : places, limit);
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${SAYS[c]}: ${places} places, ${m} m (at most ${limit} ${IN_METRES.has(c) ? 'm' : 'places'})`);
   if (!ok || list) for (const r of results) for (const p of r[c].slice(0, list ? 99 : 3)) console.log(`       ${p.x},${p.z}  ${p.m} m  ${p.what}  (${r.n})`);
 }
+const off = beside.filter(([, , d]) => d > 0.5);
+if (off.length) bad++;
+console.log(`${off.length ? 'FAIL' : 'ok  '} ${middles.length} paths lie within 0.5 m of where the city has measured them${off.map(([x, z, d]) => `; ${x},${z}: ${d.toFixed(1)} m`).join('')}`);
 console.log(`${edges.m <= IN_WALLS ? 'ok  ' : 'FAIL'} the edge of a cycle path lies in a house or behind a wall for ${edges.m} m in the whole city (at most ${IN_WALLS} m)`);
 if (edges.m > IN_WALLS) bad++;
 if (list) console.log(`       ${edges.list.map((p) => p.join()).join('  ')}`);

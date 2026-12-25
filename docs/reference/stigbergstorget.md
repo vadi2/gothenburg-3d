@@ -28,14 +28,14 @@ Both of about 1965 (w), one floor, upright boards, flat dark roof that sticks ou
 Three parts, side by side from east to west (w), places read off the air photo, good to about 3 m:
 1. **By Bangatan**, about -1946 to -1926 by 918 to 945: gravel, then a small lawn under three large free-standing limes, bicycle stands, two poster pillars with flat dark caps.
 2. **In front of Gathenhielmska huset, the paved field**, about 17 by 27 m: **a chequered pattern**, squares of about 2 m (a) of round **cobbles**, `#807c73` on average with the dark joints, in a field of small worn setts `#a9a69d`. On each side **a row of limes**, six in the western one (w), and along each row **a low wall of upright granite blocks** (2010 (w)), the western one from -1967,927 to -1957,955 with its limes 2 to 4 m west of it in a strip of grass; about knee-high to seat-high, benches against it.
-   *Game*: setts, cobbled squares and a bed for the eastern trees since T16's round 35, the squares fitted to the air photo: 2.25 m wide, 3.75 m from one to the next. The low walls are still missing.
+   *Game*: setts, cobbled squares and a bed for the eastern trees since T16's round 35, the squares fitted to the air photo: 2.25 m wide, 3.75 m from one to the next. The walls too: the eastern one from the city's survey, the western one as placed above and 0.5 m high (a). The benches against them are missing.
 3. **West part: a car park**, asphalt with white bays. In summer (w) the cars make way for stepped **mint-green wooden platforms with plants**, red-orange benches in a row, red-orange bicycle stands, and in 2024 or 2025 a painted carpet in ochre, violet and dark red. The pink and blue paint on [oceanen] is older.
 - **The footpath along Gathenhielmska huset** is of uneven round cobbles (1930s (w)), beside it a wall of dark stone with a black iron rail, both in the game, and a black cast-iron lantern on a tall post.
 - Two **lamp posts of 1923** under the trees: cast iron, rectangular foot, a domed glass on top (w). Two street lamps hang on wires at the south side.
 
 ## Allmänna vägen, from -2068,1028 facing yaw 54
 **A carriageway of setts**; on the right a narrow raised pavement with a granite edge, on the left a wider one of dark asphalt with a kerb of setts and a black iron bowl of plants. Wooden houses of two and three floors at odd angles: grey-beige boards on the left with a tall row of windows, on the right grey-beige with an old red tile roof, then a yellow one; black wall lanterns; corner boards.
-*Game*: grey asphalt with one pavement (T16); the left house is smooth yellow plaster on a grey foot (T39). The boarded house on the right is white and one floor too low, real two floors, grey-beige; the yellow one behind it is about right.
+*Game*: setts between kerbs since T16's round 37, from -2024,995 on, where OpenStreetMap has them begin; the left house is smooth yellow plaster on a grey foot (T39). The boarded house on the right is white and one floor too low, real two floors, grey-beige; the yellow one behind it is about right.
 
 ## The lawn by the museum, -2046,904 facing yaw 122 (T46)
 Two low **curved steps of granite** in the slope, granite busts on tall dark pillars under the trees (w), a red bench, a gravel path with an edge of setts. *Game* (again on 43847963): lawn with flowers, a little rock and trees 5 to 15 m apart (a); no steps, busts or gravel path in this view. The view to the square is more open in reality.
@@ -50,7 +50,7 @@ Source: [tunnel-report], page 24: one large air photo towards the south, early s
 - **The gardens south of the square** (about -1990,1090) are closed old trees with small brown roofs between them; the game has trees there too, but lawn shows between.
 
 **The old ferry terminal on Masthuggskajen** (T08), -1730,731: **a long white building of two floors**, dark ribbon windows on both floors, flat dark grey roof with boxes and pipes, a square canopy on posts at its east end over the cars' lane; beside it a small white house of one floor (-1762,712).
-*Game* (from -1700,560, 60 m up, facing yaw 190): the long one is **orange-red brick with single white-framed windows** and a grey ridged roof, the canopy green; the small one has two floors with a hipped roof.
+*Game*: **built** (`src/buildings/districts/masthuggskajen.js`). The houses have their measured heights; the canopy to the north is about 6 m by its shadow in the aerial photo of 2025; the one to the south, 5 m, is a guess. Left out: the three check-in booths west of the map's one (-1760 to -1800,755).
 Along the quay west of it stand **about fifteen lorries and trailers**, white, yellow and blue, side by side in slanting bays; cars in rows by the terminal (T14). *Game*: a few cars and boats.
 Whether the ferry line still uses it is not written; the photo is not dated.
 

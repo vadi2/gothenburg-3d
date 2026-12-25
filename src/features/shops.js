@@ -5,6 +5,7 @@ import { Grid } from '../core/spatial.js';
 import { chance, classify, isMeasured, storeys } from '../buildings/classify.js';
 import { LOOKS } from '../buildings/suburbs.js';
 import { LAMELLA } from '../buildings/styles.js';
+import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
@@ -14,10 +15,13 @@ import { awning, CANVAS as PLAIN, claddingOf, crownOf, flushFloor, houseOf, hous
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.js';
+import { lampWallMaterial, lampWalls } from './shops/door-lamps.js';
+import { foldingChair, foldingPaint, foldingTable } from './shops/folding.js';
 import { drawLongTable, longTablesOf } from './shops/long-tables.js';
 import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
 import { hangFlags } from './shops/street-flags.js';
 import { hangLights } from './shops/eaves-lights.js';
+import { LAMPLIGHT, overLamplight } from '../core/over-lamplight.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;          // metres; one mesh per tile
@@ -35,8 +39,8 @@ const VILLAS = new Set(['detached', 'semidetached_house', 'terrace', 'house', 'b
 // What the list of places has inside these gets no shop, here or next door: firms run from home (`house` also stands for old town houses with shops), cafés and copy rooms of a faculty.
 const WITHIN = new Set(['detached', 'semidetached_house', 'terrace', 'religious', 'university', 'college', 'library']);
 const SIGHTS = new Set(['historic_site', 'christian_place_of_worship']);
-const OWN_FRONT = new Set(['shops', 'arches', 'portal']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
-const BARE = new Set(['oceanen', 'yardEnd']); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
+const OWN_FRONT = new Set(['shops', 'arches', 'portal', 'banded', 'panelled']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
+const BARE = new Set(['oceanen', 'yardEnd', ...Object.keys(TOWN_HOUSES)]); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
 // Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
 const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
 const HOURS_OF = { livs: 1, gym: 1, restaurang: 2, bar: 3, snabbmat: 3, hotell: 4 }; // the rest: 0; 4 never closes
@@ -254,8 +258,8 @@ export default {
       return shops;
     })();
     // Cinematic: gloss paint and metal reflect the real sky. Standard keeps a cheap hint of it.
-    const mat = ctx.quality === 'cinematic' ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }) : new THREE.MeshLambertMaterial({ vertexColors: true });
-    mat.name = 'shopfronts';
+    // `standMat`: the same for what stands on the pavement, which is drawn after the light on the ground.
+    const [mat, standMat] = ['shopfronts', 'shops, on the pavement'].map((name) => (ctx.quality === 'cinematic' ? new THREE.MeshStandardMaterial({ name, vertexColors: true, roughness: 1, metalness: 0 }) : new THREE.MeshLambertMaterial({ name, vertexColors: true })));
     const tiles = new Map();
     const open = (shops) => {
       const count = {};
@@ -268,15 +272,15 @@ export default {
       }
       vacant.value = atlas.vacant;
       if (ctx.quality === 'cinematic') { paneMat.defines = { ...paneMat.defines, SHOP_SHARP: '' }; paneMat.needsUpdate = true; }
-      mat.map = atlas.texture; paneMat.map = atlas.rooms;
-      ctx.sky?.reflect?.(mat);
+      mat.map = standMat.map = atlas.texture; paneMat.map = atlas.rooms;
+      ctx.sky?.reflect?.(mat); ctx.sky?.reflect?.(standMat);
       const mirror = new THREE.MeshStandardMaterial(); // only to borrow the sky from, as buildings.js does
       ctx.sky?.reflect?.(mirror);
       if (mirror.envMap) { paneMat.defines = { ...paneMat.defines, SHOP_REFLECT: '' }; env.value = mirror.envMap; paneMat.needsUpdate = true; }
-      const front = likeMesh(mat);
-      front.castShadow = true;
-      front.customDepthMaterial = depth;
-      for (const m of [front, likeMesh(paneMat), likeMesh(clearMat)]) ctx.prepare(m);
+      const front = likeMesh(mat), stand = overLamplight(likeMesh(standMat));
+      front.castShadow = stand.castShadow = true;
+      front.customDepthMaterial = stand.customDepthMaterial = depth;
+      for (const m of [front, stand, likeMesh(paneMat), likeMesh(clearMat), likeMesh(lampMat)]) ctx.prepare(m);
       ctx.stats.shops = shops.length;
       ctx.stats.shopTiles = tiles.size;
       ctx.stats.shopTypes = count;
@@ -296,7 +300,7 @@ export default {
 float shopClosed = 1.0 - (shopNight ? 0.5 : 0.84) * shopShut, shopStays = 1.0 - shopShut * (1.0 + 2.0 * (glow + 1.0));
 vLit = glow < 0.0 && glow > -1.5 ? sqrt(shopClosed) : 1.0;
 vGlow = glow < 0.0 ? (shopNight ? 0.9 * shopStays : -glow * shopClosed) : glow;`;
-    mat.onBeforeCompile = (sh) => {
+    mat.onBeforeCompile = standMat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, granite.uniforms);
       sh.uniforms.shopShuts = shuts; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky; sh.uniforms.shopFine = { value: ctx.quality === 'cinematic' ? 1 : 0 };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;\nattribute vec3 at;\nvarying float vKind;\nvarying vec3 vAt;\nvarying vec3 vEye;\nvarying vec2 vFace;\n' + AWAY_PARS + '\n' + LIT)
@@ -358,7 +362,7 @@ vHall = step(1000.0, abs(room));
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float hours;\nattribute float stays;\n' + AWAY_PARS)
         .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= mix(1.0, stays, shutNow(hours));');
     };
-    const clearMat = terraceGlass(THREE, sky);
+    const clearMat = terraceGlass(THREE, sky), lampMat = lampWallMaterial(THREE);
     const group = new THREE.Group();
     group.name = 'shops';
     ctx.scene.add(group);
@@ -367,18 +371,18 @@ vHall = step(1000.0, abs(room));
     // time nor memory. A busy tile takes 40 ms, so it is made in steps over several frames and shown when complete.
     let job = null;
     function* build(t) {
-      const b = new Builder(THREE, atlas.white), p = new Builder(THREE, atlas.white), clear = new Builder(THREE, atlas.white);
+      const b = new Builder(THREE, atlas.white), p = new Builder(THREE, atlas.white), clear = new Builder(THREE, atlas.white), stand = new Builder(THREE, atlas.white);
       t.inside = [];
       for (const s of t.shops) {
         const inside = s.terrace && new Builder(THREE, atlas.white);
-        buildShop(b, p, s, atlas, clear, inside);
+        buildShop(b, p, s, atlas, clear, inside, stand);
         yield;
         if (!inside) continue;
         const m = new THREE.Mesh(yield* inside.geometry(), mat);
         m.receiveShadow = true; m.customDepthMaterial = depth; m.matrixAutoUpdate = false; m.userData.at = s;
         t.inside.push(m);
       }
-      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = spillGeometry(ctx, t.shops), panes = clear.pos.length ? yield* clear.geometry() : null;
+      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = spillGeometry(ctx, t.shops), panes = clear.pos.length ? yield* clear.geometry() : null, standing = stand.pos.length ? yield* stand.geometry() : null;
       yield;
       // From here on without a pause: the loop below takes a tile with a mesh for a finished one.
       t.mesh = new THREE.Mesh(front, mat);
@@ -396,10 +400,19 @@ vHall = step(1000.0, abs(room));
         t.clear.matrixAutoUpdate = false;
         group.add(t.clear);
       }
+      if (standing) {
+        t.stand = overLamplight(new THREE.Mesh(standing, standMat));
+        t.stand.name = 'shops-standing';
+        t.stand.receiveShadow = true; t.stand.customDepthMaterial = depth; t.stand.matrixAutoUpdate = false;
+        group.add(t.stand);
+      }
       t.spill = new THREE.Mesh(light, spillMat);
       t.spill.matrixAutoUpdate = false;
       t.spill.visible = false;
+      t.spill.renderOrder = LAMPLIGHT;
       group.add(t.spill);
+      const walls = lampWalls(THREE, t.shops);
+      if (walls) { const lit = new THREE.Mesh(walls, lampMat); lit.matrixAutoUpdate = false; lit.renderOrder = LAMPLIGHT; t.spill.add(lit); } // seen when the spill is
     }
     const fine = ctx.quality === 'cinematic' ? DETAIL : FINE;
     let held = false;
@@ -419,7 +432,7 @@ vHall = step(1000.0, abs(room));
       const c = ctx.camera.position, night = ctx.sky?.night ?? 0, lamps = ctx.sky?.lamps ?? 0, hour = ctx.sky?.time ?? 12;
       glow.value = 0.4 + 0.75 * lamps;
       HOURS.forEach((h, i) => shuts.value.setComponent(i, shutAt(h, hour)));
-      spillMat.color.setScalar(lamps);
+      spillMat.color.setScalar(lamps); lampMat.uniforms.lamps.value = lamps;
       sky.value.setRGB(0.5, 0.62, 0.78).multiplyScalar(Math.max(0.02, 1 - night));
       let next = null, nd = VISIBLE;
       for (const t of tiles.values()) {
@@ -432,6 +445,7 @@ vHall = step(1000.0, abs(room));
             m.visible = e < INSIDE; m.castShadow = e < INSIDE / 2;
           }
           t.mesh.castShadow = d < DETAIL;
+          if (t.stand) { t.stand.visible = d < fine; t.stand.castShadow = t.mesh.castShadow; }
           t.spill.visible = lamps > 0.05 && d < DETAIL;
           t.mesh.geometry.setDrawRange(0, d < fine ? Infinity : t.mesh.userData.coarse);
         } else if (d < nd) { nd = d; next = t; }
@@ -678,7 +692,7 @@ function facadeSlots(ctx, { b }, runs) {
         if (n > 1) {
           const s = (k + n / 2) * bw, own = door >= k && door < k + n ? door - k : hash01(ax + k) < 0.5 ? 0 : n - 1;
           out.push({ x: ax + tx * s, z: az + tz * s, nx, nz, w: n * bw - 0.3, y: 0, drop: 0, head: 0, taken: false, street: null,
-            house: { n, bw, door: side > 0 ? own : n - 1 - own, base: house.base, stone: house.stone, arched: house.arched }, clad });
+            house: { n, bw, door: side > 0 ? own : n - 1 - own, base: house.base, stone: house.stone, wood: house.wood, arched: house.arched }, clad });
         }
         k += n || 1;
       }
@@ -911,9 +925,10 @@ function afterHours(s) {
   return h('n') < 0.93 - 0.53 * out ? 0.5 + 0.5 * h('nl') : 0;
 }
 
-function buildShop(t, panes, s, atlas, clear, inside) {
+/** `stand` takes what stands on the pavement, `inside` what only shows close to a terrace. */
+function buildShop(t, panes, s, atlas, clear, inside, stand) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
-  t.frame(s); panes.frame(s); clear.frame(s); inside?.frame(s);
+  t.frame(s); panes.frame(s); clear.frame(s); inside?.frame(s); stand.frame(s);
   const group = hoursOf(s.type), late = group > 3 ? 1 : -1, stays = late < 0 ? afterHours(s) : 0, night = stays && -1.01 - 0.48 * stays; // negative glow: goes out at closing time
   const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer (bulbs) or cooler (tubes)
   const light = `rgb(${lamp * (1 - 0.1 * cool * cool) | 0},${lamp * (0.89 + 0.09 * cool) | 0},${lamp * (0.7 + 0.3 * cool) | 0})`;
@@ -922,7 +937,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
     const own = s.house.model, top = own ? modelFront(t, s, { atlas, T, shuts, h }) : houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h });
     if (own || h('b') < 0.5) hangingSign(t, s, atlas, T, late, night, h, Math.max(2.9, top - 0.3));
     if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
-    else pavement(t, s, atlas, T, shuts, h);
+    else pavement(stand, s, atlas, T, shuts, h);
     return;
   }
   const scheme = s.clad, clad = scheme?.color, metal = scheme?.kind === 'metal', SKIN = metal ? METAL : scheme?.kind === 'timber' ? BOARD : STONE;
@@ -1051,7 +1066,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
 
   if (h('b') < (scheme?.canopy ? 0 : clad ? 0.4 : 0.8)) hangingSign(t, s, atlas, T, late, night, h, 3.55);
   if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
-  else pavement(t, s, atlas, T, shuts, h);
+  else pavement(stand, s, atlas, T, shuts, h);
 }
 
 const picker = (h) => (list, k) => list[Math.floor(h(k) * list.length) % list.length];
@@ -1190,12 +1205,17 @@ function pavement(t, s, atlas, T, shuts, h) {
       if (clear(from + i * 0.5, 0.15)) bouquet(t, from + i * 0.5, s.level(from + i * 0.5, 0.45), 0.45, FLOWERS[(i + s.seed) % FLOWERS.length], s.seed + i);
     }
   } else if (seating) {
-    const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch');
+    const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch'), mixed = h('mx') < (s.house ? 0.5 : 0.15); // mixed: each piece has a paint and shape of its own choice
     for (const { u, y, d, third, long } of tables) {
       if (long) { drawLongTable(t, s, { u, y, d }, KINDS); continue; }
-      cafeTable(t, u, y, d, wood);
-      for (const side of [-1, 1]) cafeChair(t, u + side * CHAIR, y, d, side, seat);
-      if (third) cafeChair(t, u, y, d + CHAIR, 1, seat, true);
+      const chairs = [[u - CHAIR, d, -1], [u + CHAIR, d, 1]];
+      if (third) chairs.push([u, d + CHAIR, 1, true]);
+      if (mixed && h('mt' + u + d) < 0.6) foldingTable(t, { u, y, d }, foldingPaint(s, `${u},${d}`), KINDS); else cafeTable(t, u, y, d, wood);
+      for (const [cu, cd, side, out] of chairs) {
+        const own = mixed ? foldingPaint(s, `${cu},${cd}`) : seat;
+        if (mixed && h('mc' + cu + cd) < 0.7) foldingChair(t, { u: cu, y, d: cd }, side, own, KINDS, out);
+        else cafeChair(t, cu, y, cd, side, own, out);
+      }
     }
   }
   t.t = 0;

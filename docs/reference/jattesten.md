@@ -32,4 +32,5 @@ Read off the city's aerial photos of 2015 to 2025, no street photo found:
   (-3847,-1231) has red boards above (in the game both its gables). That the long walls are white as well is assumed. Dormers are red, white or grey from home to home: in the
   game they have the colour of the roof. Porches and glass rooms are missing.
 - Three point blocks (-3442,-1166; -3426,-1125; -3376,-1137): salmon walls with white corners, white balconies to the south-west, hipped roofs of grey
-  sheet. The corners are missing in the game; that they are of about 2010 is assumed.
+  sheet. White is about a third of each wall at the corners to the east and the west, nearly half of the north-western one; the south-eastern wall shows in no photo, its white end is assumed.
+  That they are of about 2010 is assumed.

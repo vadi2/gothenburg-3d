@@ -1,8 +1,10 @@
-// The streets are as wide as measured (pipeline/street_widths.py), and nothing has taken that away again: the widths and lanes are in the data, no
+// The streets are as wide as measured (pipeline/street_widths.py), and nothing has taken that away again: the widths, the lanes and the setts are in the data, no
 // street changes its width in a square step where nothing joins it, none that is wider than usual runs into a house, and the lines
 // and the traffic agree about the lanes. No browser, a second. Usage: node tests/street-widths.mjs
 import { driveAt, laneCount, linesOf, ROAD_WIDTH, roadWidth, wornLanes } from '../src/core/road-width.js';
 import { OPEN_CLASSES } from '../src/core/passage-search.js';
+import { stoneStreet } from '../src/core/street-stone.js';
+import { EXTENT } from '../src/ui/map/kinds.js';
 import { openCity, readLayer } from './lib/sense.mjs';
 
 let bad = 0;
@@ -12,6 +14,11 @@ const { segments } = readLayer('roads'), streets = segments.filter((s) => s.t ==
 const metres = ({ p }) => { let l = 0; for (let i = 0; i + 3 < p.length; i += 2) l += Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 10; return l; };
 const km = (list) => list.reduce((sum, s) => sum + metres(s), 0) / 1000;
 for (const [key, least] of [['w', 300], ['ln', 75]]) { const l = km(streets.filter((s) => s[key])); check(`streets with "${key}"`, l >= least, `${l.toFixed(0)} km, at least ${least}`); }
+{ const l = km(segments.filter(stoneStreet)); check('streets of setts', l >= 8, `${l.toFixed(1)} km, at least 8 (pipeline/street_setts.py)`); } // 10.1 on 25 December
+{ // Where the houses go on beyond the old edge of the map, the streets do too (pipeline/beyond_edge_streets.py). 12.9 and 9.6 km on 25 December
+  const beyond = (s, x = s.p[0] / 10, z = -s.p[1] / 10) => (x > EXTENT.maxx + 1 ? 'east' : x < EXTENT.minx - 1 || z > EXTENT.maxz + 1 ? 'south-west' : '');
+  for (const [where, least] of [['east', 10], ['south-west', 7]]) { const l = km(streets.filter((s) => beyond(s) === where)); check(`streets beyond the edge in the ${where}`, l >= least, `${l.toFixed(1)} km, at least ${least}`); }
+}
 
 // Highways have slopes there (road-taper.js), other streets have not.
 const ends = new Map(), steps = [], STEPS = 25; // 15 on 24 December, most where a lane ends; 48 when bridges kept the usual width

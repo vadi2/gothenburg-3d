@@ -39,7 +39,7 @@ function wrong(o, above, bad = []) {
 let visited = 0, there = 0, missedPicture = 0, missedShadow = 0, wrongMatrix = 0, notRestored = 0;
 const FRAMES = 40, SCENES = 25;
 for (let s = 0; s < SCENES; s++) {
-  const scene = new THREE.Scene(), hidden = skipHidden(), groups = [scene], all = [];
+  const scene = new THREE.Scene(), hidden = skipHidden(scene), groups = [scene], all = [];
   const add = (parent, o) => { parent.add(o); all.push(o); return o; };
   for (let i = 0; i < 6; i++) { const g = rnd() < 0.5 ? new THREE.Group() : mesh(); groups.push(add(pick(groups), g)); }
   for (let i = 0; i < 400; i++) { const m = add(pick(groups), mesh()); if (rnd() < 0.1) add(m, mesh()); }
@@ -85,7 +85,7 @@ check('all children are back after the frame', !notRestored, notRestored);
 check('and it is worth it', visited < there * 0.65, `visits ${(100 * visited / there).toFixed(0)}%`);
 
 { // someone changes a matrix without a word and then asks for all of them
-  const scene = new THREE.Scene(), hidden = skipHidden();
+  const scene = new THREE.Scene(), hidden = skipHidden(scene);
   for (let i = 0; i < 30; i++) { const m = mesh(true); m.layers.mask = 0; scene.add(m); }
   hidden.watch(scene); scene.updateMatrixWorld();
   scene.children[3].matrix.setPosition(5, 6, 7);
@@ -93,7 +93,7 @@ check('and it is worth it', visited < there * 0.65, `visits ${(100 * visited / t
   check('scene.updateMatrixWorld(true) means all', scene.children[3].matrixWorld.elements[13] === 6);
 }
 { // watched only when the group has its matrix, and its children do not have theirs yet
-  const scene = new THREE.Scene(), hidden = skipHidden(), house = mesh(false);
+  const scene = new THREE.Scene(), hidden = skipHidden(scene), house = mesh(false);
   scene.add(house); house.visible = true; house.position.set(391, 7, 805); house.updateWorldMatrix(true, false);
   const wall = new THREE.Mesh(geometry); wall.matrixAutoUpdate = false; house.add(wall);
   hidden.watch(scene); hidden.watch(house);
@@ -101,7 +101,7 @@ check('and it is worth it', visited < there * 0.65, `visits ${(100 * visited / t
   check('children that were there before', wall.matrixWorld.elements[12] === 391, wall.matrixWorld.elements[12]);
 }
 { // How much each walk visits in a scene where nothing changes
-  const scene = new THREE.Scene(), hidden = skipHidden();
+  const scene = new THREE.Scene(), hidden = skipHidden(scene);
   const add = (mask, visible, castShadow) => { const m = new THREE.Mesh(geometry); m.layers.mask = mask; Object.assign(m, { visible, castShadow, matrixAutoUpdate: false }); scene.add(m); };
   for (let i = 0; i < 50; i++) { add(0, true, true); add(1, false, true); add(1, true, false); add(1, true, true); }
   hidden.watch(scene); scene.updateMatrixWorld();
@@ -117,7 +117,7 @@ check('and it is worth it', visited < there * 0.65, `visits ${(100 * visited / t
   hidden.end();
 }
 { // Hidden, but something may ask where it is
-  const scene = new THREE.Scene(), hidden = skipHidden();
+  const scene = new THREE.Scene(), hidden = skipHidden(scene);
   for (let i = 0; i < 30; i++) { const m = mesh(true); m.layers.mask = 0; scene.add(m); }
   const boat = new THREE.Mesh(geometry), group = new THREE.Group(), person = new THREE.SkinnedMesh(geometry), part = new THREE.Object3D(), bone = new THREE.Object3D();
   boat.layers.mask = 0; group.visible = person.visible = false; group.add(part); person.add(bone);
@@ -129,8 +129,20 @@ check('and it is worth it', visited < there * 0.65, `visits ${(100 * visited / t
   scene.add(late); scene.updateMatrixWorld();
   check('and what arrives hidden', late.matrixWorld.elements[12] === 4);
 }
+{ // A group that is taken out is let go of, and as good as new if it comes back
+  const scene = new THREE.Scene(), hidden = skipHidden(scene), group = new THREE.Group();
+  for (let i = 0; i < 30; i++) { const m = new THREE.Mesh(geometry); m.layers.mask = 0; m.matrixAutoUpdate = false; group.add(m); }
+  scene.add(group); hidden.watch(scene); hidden.watch(group); scene.updateMatrixWorld();
+  group.removeFromParent(); hidden.refresh();
+  check('a group that left the scene is let go of', !Object.hasOwn(group, 'updateMatrixWorld') && !group._listeners.childadded.length && group.children.length === 30);
+  group.position.x = 7; scene.add(group); scene.updateMatrixWorld();
+  const right = () => group.children.every((o) => o.matrixWorld.elements[12] === group.position.x);
+  const back = right();
+  hidden.watch(group); group.position.x = 8; scene.updateMatrixWorld();
+  check('and right again if it comes back', back && right());
+}
 { // Lists that are given up in the middle of a frame, as enough is shown at once
-  const scene = new THREE.Scene(), hidden = skipHidden();
+  const scene = new THREE.Scene(), hidden = skipHidden(scene);
   for (let i = 0; i < 20; i++) { const m = mesh(true); m.visible = false; m.layers.mask = 1; scene.add(m); }
   const all = scene.children.slice();
   hidden.watch(scene); scene.updateMatrixWorld(); hidden.begin(camera);

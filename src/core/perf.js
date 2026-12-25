@@ -20,7 +20,7 @@
 import * as THREE from 'three';
 import { installSunShadow, swapSun } from './sun-shadow.js';
 import { SHADOW_LAYER, apparentSize, canCompact, compactInstances } from './perf-instances.js';
-import { skipHidden } from './skip-hidden.js';
+import { isIn, skipHidden } from './skip-hidden.js';
 import { splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
 import { depthFirst } from './depth-first.js';
@@ -56,7 +56,7 @@ export function optimiseScene(ctx, warm) {
   const fine = [];   // meshes with userData.farVersion whose far version has not been asked for yet
   const unmeasured = []; // of `culled`, those that may be tall
   const compacted = [];
-  const hidden = skipHidden();
+  const hidden = skipHidden(scene);
   const walls = depthFirst();
   const seen = new WeakSet();
   if (shadow) shadow.onCascade = (i, frustum) => {
@@ -187,7 +187,14 @@ export function optimiseScene(ctx, warm) {
     const soon = fog * HANDOVER;
     for (let i = culled.length; i-- > 0;) {
       const { object, sphere: { center, radius }, maxDist, mask, minDist = -Infinity, tall, early } = culled[i];
-      if (!object.parent) { culled.splice(i, 1); continue; }
+      if (!isIn(scene, object)) { // let go of it, or the memory fills up as one rides. As it was, in case it comes back
+        culled.splice(i, 1);
+        object.layers.mask = mask;
+        seen.delete(object);
+        if (object.name === 'far version') object.removeFromParent();
+        changed = true;
+        continue;
+      }
       const m = object.matrixWorld.elements, { x, y, z } = center; // written out, as this runs for thousands of tiles
       const dx = m[0] * x + m[4] * y + m[8] * z + m[12] - last.x, dy = m[1] * x + m[5] * y + m[9] * z + m[13] - last.y, dz = m[2] * x + m[6] * y + m[10] * z + m[14] - last.z;
       const scale = Math.sqrt(Math.max(m[0] * m[0] + m[1] * m[1] + m[2] * m[2], m[4] * m[4] + m[5] * m[5] + m[6] * m[6], m[8] * m[8] + m[9] * m[9] + m[10] * m[10]));
@@ -213,7 +220,14 @@ export function optimiseScene(ctx, warm) {
   const adapt = ctx.quality === 'cinematic' ? null : adaptivePixelRatio(ctx); // Cinematic asks the player instead: quality-control.js
   let turn = 0; // the scene is looked through a little per frame, all of it about once a second
   ctx.onUpdate(() => {
-    for (let i = tiled.length - 1; i >= 0; i--) if (!tiled[i].same()) untile(i);
+    for (let i = tiled.length - 1; i >= 0; i--) {
+      const { mesh, tiles, same } = tiled[i], gone = !isIn(scene, mesh);
+      if (same() && !gone) continue;
+      untile(i);
+      if (!gone) continue;
+      seen.delete(mesh);
+      for (const { object: t } of tiles) if (t.isInstancedMesh) t.dispose(); else t.geometry.dispose(); // what the graphics card has of it
+    }
     const roots = scene.children, some = Math.ceil(roots.length / 60);
     if (turn >= roots.length) turn = 0;
     const look = roots.slice(turn, turn + some);

@@ -10,6 +10,7 @@ import { Grid } from '../src/core/spatial.js';
 import { tunnelIn } from '../src/core/tram-tunnels.js';
 import { between } from '../src/features/elbow-room.js';
 import { cityPage } from './lib/city-page.mjs';
+import { near } from './lib/near.mjs';
 import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense.mjs';
 
 const GARDEN = /^(planting|planter|fence|grave|door-|garden-)/; // what stands between the houses
@@ -31,7 +32,7 @@ const LIMITS = {
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'rails on the hill above a tunnel': 0, 'street under the ground': 0, 'street too steep': 13, // 3 on 24 December
-  'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0,
+  'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0, 'landing off the deck': 0, 'landing against a wall': 0,
   'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
@@ -315,11 +316,13 @@ try {
       const named = (names) => names.includes(m.name) || names.includes(m.parent.name);
       if (named(['terrain'])) under(m, 0, (p, y) => { p.ground = Math.max(p.ground, y); });
       if (named(SURFACES)) under(m, 0.75, (p, y) => { if (p.s.t === 'road' && Math.abs(y - p.top) < 1) p.drawn = true; });
+      if (named(['Lisebergsbron'])) under(m, 0, (p, y) => { if (p.s.n === 'Lisebergsbron' && y - p.top > 5) p.drawn = true; }); // a covered footbridge, a model
       if (named(RAILS)) under(m, 0.75, (p) => { if (p.s.t === 'rail') p.drawn = true; });
     });
     const low = []; // one for each bridge
     for (const p of lookAt) {
       const what = `${p.s.n ?? p.s.c}${p.s.br ? ' (bridge)' : ''}`;
+      if (p.s.n === 'Lisebergsbron' && ctx.blockedAt(p.x, p.z)?.kind === 'building') continue; // its street goes on indoors, through the hotel's gallery
       const roofed = p.s.sunk && ctx.trenches.at(p.x, p.z, true)?.d < 0; // the covered part of a cutting
       if (p.s.t === 'road' && !roofed && p.ground - p.top > 0.3) list.push(['street under the ground', p.x, p.z, what]);
       // Less than 1.6 m is the edge of a ramp beside the street, not a bridge across it.
@@ -414,7 +417,7 @@ try {
     };
     let kerbside = 0;
     for (const [i, car] of cars.entries()) {
-      if (i % Math.ceil(cars.length / 300)) continue;
+      if (i % Math.ceil(cars.length / 300) && ctx.nearestRoad(car.x, car.z, 400)) continue; // a part of them, and all those beyond the streets of the map
       const near = cars.filter((c) => Math.abs(c.x - car.x) < 60 && Math.abs(c.z - car.z) < 60);
       const { x, z, rot } = car, s = Math.sin(rot), k = Math.cos(rot), at = player.position;
       window.__game.land(x + 3 * k, z - 3 * s); // by a link or a test, and below as from the air
@@ -427,6 +430,10 @@ try {
         });
         const ahead = line.filter((c) => (c.x - at.x) * Math.sin(player.heading) + (c.z - at.z) * Math.cos(player.heading) > 0).length;
         if ((ahead && ahead < line.length) || near.some((c) => inCar(c, at))) list.push(['landing between parked cars', at.x, at.z]);
+        if (!ctx.nearestRoad(x, z, 400)) { // no street to go by: still on the floor you asked for, and not against its wall
+          if (Math.abs(at.y - ctx.heightAt(x + 3 * k, z - 3 * s)) > 1.05) list.push(['landing off the deck', at.x, at.z]);
+          if ([0, 1, 2, 3, 4, 5, 6, 7].some((n) => ctx.blockedAt(at.x + Math.sin(n * Math.PI / 4) * 0.45, at.z + Math.cos(n * Math.PI / 4) * 0.45))) list.push(['landing against a wall', at.x, at.z]);
+        }
         ctx._update(0.05);
         const eye = ctx.camera.position;
         if (near.some((c) => inCar(c, eye))) list.push(['camera in a parked car', eye.x, eye.z]);
@@ -517,7 +524,7 @@ try {
     }
     ctx.placing = false;
     // Things that stand on grass or bare ground, against the ground as it is drawn: some of it lies lower than ctx.heightAt.
-    const stands = /^(yard-(hedge|shrubs)|plot-fence|plot-wall|garden-(table|trampoline|barrel|letterbox|compost|shed|gate|border|roses)|grave-(low|hedge|arch|slab|rough|far|frame)|doorstep$|trees-near|furniture)/;
+    const stands = /^(yard-(hedge|shrubs)|plot-(?:fence|wall|blocks|plain|steel|railing)|garden-(table|trampoline|barrel|letterbox|compost|shed|gate|border|roses)|grave-(low|hedge|arch|slab|rough|far|frame)|doorstep$|trees-near|furniture)/;
     const down = new ctx.THREE.Raycaster(), top = new ctx.THREE.Vector3(), south = new ctx.THREE.Vector3(0, -1, 0), place = new ctx.THREE.Matrix4(), measured = new Set();
     down.far = 3;
     for (const [px, pz] of [[604, 3950], [-2129, 2639], [-3048, 2751], [1435, 1141], [300, 2450], [2700, -700]]) {
@@ -627,6 +634,7 @@ try {
     const limit = LIMITS[kind] ?? 0, bad = places.length > limit;
     if (bad) exit = 1;
     console.log(`${bad ? 'FAIL' : 'ok  '} ${kind}: ${places.length} (limit ${limit})${places.length < limit ? ' - lower the limit' : ''}`);
+    near(kind, places.length, limit);
     for (const p of places.slice(0, bad ? 40 : 8)) console.log(`       ${p}`);
   }
   for (const e of [...errors, ...r.errors]) { console.log('FAIL', e); exit = 1; }

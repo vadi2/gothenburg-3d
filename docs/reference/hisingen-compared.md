@@ -13,7 +13,7 @@ Photo [lindholmen-dock], April 2025 (a), and [lindholmen-air]. Karlatornet, the 
 | **Hotel 14825** | Right: glass on the narrow side; the long side in **silvery panels with small windows spread unevenly**, `#637f9e` in blue shade | Done (`src/features/landmarks/lindholmen-hotel.js`); the shore below it is left: [more](klippan-karl-johansgatan-hotel.md) |
 | Between the two | A **low brown house with bands of windows**, four floors | A red block |
 
-- **A wooden church in the water.** In the middle of the dock stands a sculpture: a small house with a pointed roof that grows into a **thin spire**, all in grey weathered planks, `#80786d`, no windows, about 4 m wide and 12 m high (a). About -1485,60 (a). Nothing in the game.
+- **A church of metal in the water.** In the dock near its western quay stands Kent Karlsson's "Tempel för tvivel och hopp" (1994): a small house with a pointed roof and, behind it, a **thin spire** you can see the sky through, all of expanded metal, grey-brown `#80786d`, 19 m high (goteborg.com, "Art along the river"). At -1529,1 (aerial photo of 2025). In the game: `src/features/dock-temple.js`.
 - **The north end of the dock is a deck of pale planks**, `#f0c98a` in sun, two low steps down to the water, over the whole width, with people sitting. In the game a stone quay with a green railing.
 - The east quay is concrete with a **row of timber benches**, no railing.
 
@@ -64,5 +64,5 @@ Photo [volvo-hall], 2023 or 2024 (a); game 1722,1922 facing yaw 95. Mostly right
 
 ## Seen, not compared
 - **A shop in Majorna** [majorna-shop], about -2822,2340: the house has two floors of **dark green boards** over a white ground floor, all of it shop windows; the whole pavement is full of wicker chairs, baskets and tables with china. The game has red brick there.
-- **Slottsberget** [slottsberget-lane]: white-grey, yellow and pink-white boarded houses on a high foot of rough granite, a dark green picket fence, a dark red shed door, a flowering tree over the fence; Karlatornet rises at the end of the lane, sharp and white, at 0.7 km (a).
+- **Slottsberget** [slottsberget-lane]: white-grey, yellow and pink-white boarded houses on a high foot of rough granite, a dark green picket fence, a dark red shed door, a flowering tree over the fence; Karlatornet rises at the end of the lane, sharp and white, at 0.7 km (a). Compared since: [Wooden Lindholmen](lindholmen-wooden-streets.md).
 - **Haga** [haga-banners]: lines of **black flags with one white letter each** hang across the street every 40 m or so (in the game since round 29 of T15); the house at the corner of Kaponjärgatan is grey-white boards with a green awning, opposite yellow plaster between red brick, with zigzag bands of yellow brick.

@@ -11,6 +11,8 @@ import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSy
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { freeMemory } from './lib/memory.mjs';
+import { NEAR } from './lib/near.mjs';
 import { gitIn, next, shortRun } from './lib/short-run.mjs';
 
 // Tools, not tests: they take arguments or run for minutes.
@@ -29,6 +31,7 @@ const SECONDS = { // by name, one a line: two branches that each add a test rare
   'bike-share-docks': 115,
   'bike-wheels': 17,
   'bridge-heights': 3,
+  'cars-and-trams': 45,
   cinematic: 99,
   city: 133,
   'city-sense': 130,
@@ -166,7 +169,7 @@ async function run({ test, part, parts }, city) {
   clearTimeout(timer);
   kill(child);
   remove(dir);
-  const result = { test, part, parts, name, ok: code === 0 && !late, seconds: Math.round((Date.now() - t0) / 1000) };
+  const result = { test, part, parts, name, ok: code === 0 && !late, near: [...log.matchAll(new RegExp(`^ *\\d+s ${NEAR}(.*)$`, 'gm'))].map((m) => m[1]), seconds: Math.round((Date.now() - t0) / 1000) };
   if (full && !result.ok) result.memory = memoryKills() > kills; // CI stays strict: there the memory is part of the test
   if (city) city.kills = memoryKills();
   console.log(`\n===== ${name}: ${result.ok ? 'passed' : 'FAILED'} in ${result.seconds} s${result.memory ? ', and Linux killed a program meanwhile because the memory was full' : ''}\n${log.trimEnd()}`);
@@ -213,8 +216,8 @@ async function runAll(names, pages) {
 }
 
 const t0 = Date.now();
-let least = Infinity; // the least memory that was free at any moment, in GB
-const watch = setInterval(() => { try { least = Math.min(least, Number(/^MemAvailable: +(\d+)/m.exec(readFileSync('/proc/meminfo', 'utf8'))[1]) / 2 ** 20); } catch { /* not Linux */ } }, 1000);
+let least = freeMemory(); // the least that was free at any moment, in GB
+const watch = setInterval(() => { least = Math.min(least, freeMemory()); }, 1000);
 // One shared page is enough for the second half: only bike-share-docks uses it there.
 if (full) {
   await runAll(tests.filter(inFirst), 2);
@@ -232,7 +235,9 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 const passed = tests.filter((t) => results.filter((r) => r.test === t && r.ok).length === (PARTS[t] ?? 1)), failed = tests.filter((t) => !passed.includes(t));
 // Read by the workflow's report jobs.
 if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed${half ? `_${half}` : ''}=${passed.join(' ')}\n`);
-if (least < Infinity) console.log(`Least memory free: ${least.toFixed(1)} GB`);
+if (least >= 0) console.log(`Least memory free: ${least.toFixed(1)} GB`);
+const close = results.flatMap((r) => r.near.map((n) => `  ${r.test}: ${n}`));
+if (close.length) console.log(`\nClose to a limit. The next change may turn the test red: repair some of it first, if your change adds to it.\n${close.join('\n')}`);
 if (full) {
   const repeated = results.filter((r) => r.again).map((r) => r.name);
   console.log(`\nFor the pull request:\nTests: ${failed.length ? `**${failed.length} of ${tests.length} FAILED** (${failed.join(', ')})` : `all ${tests.length} passed`} on ${commit}, with main up to ${main}, in ${Math.round((Date.now() - t0) / 60_000)} minutes${repeated.length ? `; run again alone after the memory ran out: ${repeated.join(', ')}` : ''}${short.tests ? `; a short run, because all ${count} passed on ${short.commit} and only main was merged in since` : ''}`);

@@ -14,7 +14,13 @@ const standsStill = (o) => o.layers.mask === 0 && o.children.length === 0 && !o.
 // something may ask where a part of them is.
 const off = (o) => !o.visible && o.isMesh && !o.isSkinnedMesh;
 
-export function skipHidden() {
+/** Is `o` still part of the scene? A tile the rider has left keeps its parent: the group that was taken out with it. */
+export function isIn(scene, o) {
+  while (o.parent) o = o.parent;
+  return o === scene;
+}
+
+export function skipHidden(scene) {
   // parent -> {
   //   move, seen, cast: children to visit for their matrix, for the picture, for the shadows; null: all of them
   //   off: those in none of these that may be shown at any time, dirty: to be sorted again, whole: every matrix has to be looked at
@@ -45,8 +51,10 @@ export function skipHidden() {
     if (!parent || groups.has(parent) || parent.updateMatrixWorld !== THREE.Object3D.prototype.updateMatrixWorld) return;
     const g = { move: null, seen: null, cast: null, off: [], dirty: true, whole: false, full: null, world: new THREE.Matrix4() };
     g.world.elements.fill(NaN); // none yet: like nothing, so the first walk goes everywhere
-    parent.addEventListener('childadded', ({ child }) => { g.dirty = g.whole = true; child.matrixWorldNeedsUpdate = true; });
-    parent.addEventListener('childremoved', () => { g.dirty = true; });
+    g.added = ({ child }) => { g.dirty = g.whole = true; child.matrixWorldNeedsUpdate = true; };
+    g.removed = () => { g.dirty = true; };
+    parent.addEventListener('childadded', g.added);
+    parent.addEventListener('childremoved', g.removed);
     parent.updateMatrixWorld = function (force) {
       const top = !this.parent;
       if (top) all = force === true;
@@ -72,7 +80,17 @@ export function skipHidden() {
   return {
     watch,
     /** Call every few metres, as features change `castShadow` by distance, and after hiding or showing meshes with `layers`. */
-    refresh() { for (const g of groups.values()) g.dirty = true; },
+    refresh() {
+      for (const [parent, g] of groups) {
+        g.dirty = true;
+        if (isIn(scene, parent)) continue;
+        groups.delete(parent); // or all that was ever built around the rider would stay in memory
+        if (g.full) parent.children = g.full;
+        delete parent.updateMatrixWorld;
+        parent.removeEventListener('childadded', g.added);
+        parent.removeEventListener('childremoved', g.removed);
+      }
+    },
     /** Just before three.js collects what to draw. A camera with layers of its own may be after a hidden mesh: sky-warm.js. */
     begin(camera) {
       if (camera.layers.mask !== 1) return;
