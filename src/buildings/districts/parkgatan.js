@@ -49,6 +49,9 @@ export const LOOKS = {
   parkLow: { style: LAMELLA, hall: 1, walls: ['#e0d8bf'], roof: 'flat', felt: '#5c5f62', cap: '#c9cbca', board: 0.4 },
   parkWorkshop: { style: LAMELLA, hall: 2, walls: ['#c5b282'], roof: 'flat', felt: '#5b605f', cap: '#5f6463', board: 0.4 },
   parkWorkshopGrey: { style: LAMELLA, hall: 2, walls: ['#c5b282'], roof: 'flat', felt: '#7d807d', cap: '#8a8d8a', board: 0.4 },
+  parkWorkshopYard: { style: LAMELLA, hall: 1, walls: ['#c5b282'], roof: 'flat', felt: '#4d5254', cap: '#5f6463', board: 0.4, noPlant: 1 }, // between the two, in deep shade on the photos
+  parkTooth: { style: LAMELLA, hall: 1, walls: ['#6d7370'], roof: 'skillion', stack: 0, pitch: 0.32, sheet: '#7d807d', falls: [1294, -4165], gable: '#8fa3ab', across: { to: [1, 0] } },
+  parkLantern: { style: LAMELLA, hall: 1, walls: ['#6d7370'], roof: 'skillion', stack: 0, pitch: 0.32, sheet: '#646a6d', falls: [1281, -4072], gable: '#8fa3ab', across: { to: [1, 0] } },
   // The estate of the 1960s: slabs with bands of white balconies, towers with pink fields between white ones and end walls of yellow-brown brick.
   parkBand: { style: LAMELLA, walls: ['#b98e60'], brick: 1, roof: 'hipped', pitch: 0.36, sheet: '#4c4e51', plain: 1, gable: '#b98e60', bands: { col: '#dddbcf', from: 0.02, to: 0.36, fronts: 1 } },
   parkPoint: { style: LAMELLA, walls: ['#dcd9cb'], roof: 'flat', felt: '#858b8e', cap: '#dcdcd6', board: 0.5, plain: 1, gable: '#b48b62', ends: 0.45, fields: { col: '#c99c8d', at: [[0.02, 0.32], [0.61, 0.87]] } },
@@ -58,8 +61,8 @@ export const LOOKS = {
   parkBrickGlass: { style: MODERN, seed: 80, walls: ['#6d4339'], brick: 1, roof: 'flat', felt: '#66696e', cap: BLACK },
   parkGlassOffice: { style: MODERN, walls: ['#41484e'], roof: 'flat', felt: '#66696e', cap: BLACK },
   parkSheet: { style: INDUSTRY, hall: 1, walls: ['#a5adb8'], roof: 'gabled', sheet: '#c3ae84' },
-  parkForest: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, roof: 'hipped', felt: '#5f5750', balcony: { cols: ['#5f4438'], every: 2, min: 9 } },
-  parkForestSlate: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, roof: 'hipped', felt: '#454947', balcony: { cols: ['#5f4438'], every: 2, min: 9 } },
+  parkForest: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, roof: 'hipped', felt: '#8b7c6e', balcony: { cols: ['#5f4438'], every: 2, min: 9 } },
+  parkForestSlate: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, roof: 'hipped', felt: '#5f645e', balcony: { cols: ['#5f4438'], every: 2, min: 9 } },
   // Villas: boards or render, the photo does not tell; boards here.
   parkVillaWhiteBrown: villa('#e4e4df', BROWN),
   parkVillaWhiteOrange: villa('#e4e4df', ORANGE),
@@ -118,7 +121,8 @@ const HOUSES = [
   [2460, 3370, 'parkHall', 80], [2495, 3442, 'parkShop', 72], [2525, 3532, 'parkBlack', 128], [2543, 3574, 'parkBlackTower', 195], [2532, 3673, 'parkWorksWhite', 75], [2544, 3711, 'parkWorksRed', 50],
   [2561, 3743, 'parkWorksDark', 90], [2514, 3819, 'parkGarage', 42],
   // Offices and works between Krokslättsgatan and Åbäcksgatan.
-  [2466, 3705, 'parkBrick', 145], [2446, 3619, 'parkPavilion', 65, 1], [2300, 3695, 'parkLongOffice', 155], [2250, 3654, 'parkLow', 50], [2164, 3701, 'parkWorkshop', 75], [2223, 3738, 'parkWorkshopGrey', 75],
+  [2466, 3705, 'parkBrick', 145], [2446, 3619, 'parkPavilion', 65, 1], [2300, 3695, 'parkLongOffice', 155], [2250, 3654, 'parkLow', 50], [2224.5, 3738, 'parkWorkshopGrey', 75], [2220.5, 3738.3, 'parkLantern', 98],
+  [2149, 3707.9, 'parkWorkshop', 75], [2162.8, 3698.2, 'parkWorkshopYard', 34], [2181.5, 3697, 'parkWorkshopGrey', 75], [2185.7, 3692.3, 'parkTooth', 100], [2178, 3696.8, 'parkTooth', 100], [2170.9, 3700.7, 'parkTooth', 100],
   [2196, 3749, 'parkWorkshop', 67],
   // The estate at Marielundsgatan: three slabs, five towers, two lower houses.
   ...POINTS.map(point), [2432, 3809, 'parkBand', 135], [2362, 3830, 'parkBand', 135], [2292, 3851, 'parkBand', 135],

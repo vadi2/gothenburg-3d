@@ -5,6 +5,9 @@ Source: the City of Gothenburg's aerial photo of 2025 (CC0) and its survey of wa
 - **Garage decks**, six (`src/features/kalleback-decks.js`): (2502, 2547), (2519, 2594) and (2539, 2642), 28 by 25 m, each with a planted ledge in the north and a square roof of green sheet in the east; (2584, 2758) with a
   bed towards the car park and a small grey roof; (2598, 2807) with a green roof and a bed; (2617, 2854) with a strip of planks and a square pen of sand. *Seen*: places, sizes, roofs, beds. *Guess*: heights, posts, what
   grows there, the sand. A grid of pale slabs built here before was wrong: those spots are sunlight off the windows of the slabs, they go on over lawn and street. **Not done:** a cabin of 1.5 m at (2633, 2853).
+- **The three garden decks'** floor is earth-brown with a strip of planting along the west edge: *seen*; what grows there is a guess.
+- **The stepped park** (2740, 3055), **the square** (2725, 2980) and **the yard round the green tower** (2757, 2997) (`src/yards/kalleback-steps.js`): paths, long beds, round beds, pale gravel. *Seen*: outlines, to about a metre where the towers lean over
+  them. *Guess*: slabs as the paving, all plants. The ground slopes as the terrain does; the steps and low walls themselves, benches and the play things are **not done**.
 - **Parking deck** at (2614, 2512): a pale wall all round, two ways in from the east. *Seen.* It stands a storey above the ground in the south; in the game cars stand on the ground itself, so only the wall is built.
 - **Court** at (2565, 2715) (`src/yards/kalleback-court.js`): beige paving with single darker slabs, a lawn, a terrace of grey slabs with a bed, a dry bed and a dark roof in the north, two planters. *Seen.* The slabs' exact pattern, the
   height of the roof (2.5 m) and all plants are a **guess**. **Not done:** the wall and slope north of it, tables and benches.

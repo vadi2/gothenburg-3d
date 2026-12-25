@@ -10,7 +10,7 @@ const brick = (deck) => ({ style: LAMELLA, walls: ['#80503f'], brick: 1, roof: '
 const porch = (x) => ({ style: LAMELLA, walls: ['#6f4a3c'], brick: 1, plain: 1, roof: 'skillion', pitch: 0.2, sheet: '#7fa89a', falls: [x, -1080] });
 export const LOOKS = {
   // Six homes under flat roofs of beige sheet, cut apart in pipeline/blocks/skar_steps.py.
-  skarSteps: { style: LAMELLA, walls: ['#ddd5c6'], roof: 'flat', deck: ['#cdbea8'], cap: '#e8dfd0', plain: 1, fresh: 1 },
+  skarSteps: { style: LAMELLA, walls: ['#ddd5c6'], roof: 'flat', felt: '#e6e3de', cap: '#e8dfd0', plain: 1, fresh: 1 },
   // Red-brown brick with an edge of brick round a flat grey roof. Cut into its parts in pipeline/blocks/skar_kalleback_levels.py.
   skarBrickBlocks: brick('#80888b'),
   skarBrickLow: brick('#8f8580'), // the low part, under a paler, redder felt
