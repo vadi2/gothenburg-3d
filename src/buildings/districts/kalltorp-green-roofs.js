@@ -1,9 +1,10 @@
 // The copper roofs of the two houses by the stream in Kålltorp and of the two west of them, for `works` in ../roof-works.js: low, with a steeper slope at the ends.
 // Corners and eaves from the city's base map, the ridge from its aerial photo of 2025 (CC0); how high it stands is a guess. Metres east and south. docs/reference/kalltorp.md
+const SUNK = 0.7; // m: a flat roof lies that far below its eaves (PARAPET in ../extrude.js), and `rise` starts there
 const copper = (at, more) => ({ at, skin: 'copper', ...more });
-const west = (...at) => copper(at, { rise: 0.5, ridge: 1 }); // from the high eaves up to the ridge
-const east = (hip, ...at) => copper(at, { rise: 3.3, ridge: 0, hip }), end = (...at) => copper(at, { rise: 3.3, ridge: 1 }); // from the low eaves up to it
-const whole = (...at) => copper(at, { rise: 1.6, ridge: 0.6, hip: [0.13, 0.07] });
+const west = (...at) => copper(at, { rise: 0.5 + SUNK, ridge: 1 }); // from the high eaves up to the ridge
+const east = (hip, ...at) => copper(at, { rise: 3.3 + SUNK, ridge: 0, hip }), end = (...at) => copper(at, { rise: 3.3 + SUNK, ridge: 1 }); // from the low eaves up to it
+const whole = (...at) => copper(at, { rise: 1.6 + SUNK, ridge: 0.6, hip: [0.13, 0.07] });
 
 export const NORTH_HIGH = [west(3849.5, -1562.8, 3837.1, -1537.2, 3846, -1532.9, 3858.4, -1558.5)];
 export const NORTH_LOW = [
