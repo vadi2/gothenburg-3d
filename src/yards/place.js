@@ -1,7 +1,7 @@
 // Where hedges and beds of shrubs stand between the houses of the suburbs: along the walls between the entrances, along
 // the paths of the estate, and in beds on its lawns. The map knows none of them; they are invented, always in the same places.
 import { Grid } from '../core/spatial.js';
-import { flatToXZArray, distSqToSegment } from '../core/geo.js';
+import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
 import { KUGGEN_MIDDLE } from '../core/kuggen-paving.js';
 import { roadWidth } from '../core/road-width.js';
 import { classify } from '../buildings/classify.js';
@@ -271,6 +271,8 @@ export function* placeRows(ctx) {
   }
 
   // Beds with a rim where a yard is paved.
-  const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), crowded, add, skip: (x, z) => x > MARKET[0] && x < MARKET[2] && z > MARKET[1] && z < MARKET[3] || Math.hypot(x - KUGGEN_MIDDLE[0], z - KUGGEN_MIDDLE[1]) < 55 }); // photos show none round Kuggen
+  const sites = data.landuse.landuse.filter((l) => l.c === 'construction' || l.c === 'brownfield').map((l) => { const ring = flatToXZArray(l.r[0]); return { ring, b: ringBounds(ring) }; });
+  const onSite = (x, z) => sites.some(({ ring, b }) => x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, ring));
+  const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z) && !onSite(x, z), crowded, add, skip: (x, z) => x > MARKET[0] && x < MARKET[2] && z > MARKET[1] && z < MARKET[3] || Math.hypot(x - KUGGEN_MIDDLE[0], z - KUGGEN_MIDDLE[1]) < 55 }); // photos show none round Kuggen
   return { rows, count, gardens, planters, rocks, steps: steps.rows };
 }
