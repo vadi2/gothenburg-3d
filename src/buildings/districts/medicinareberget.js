@@ -86,6 +86,7 @@ export const LOOKS = {
   // A laboratory under a white roof with two small fields of panels.
   mbWhiteRoof: render('#cfc9bb', '#e6e7e5', '#e9eae8', { noPlant: 1, solar: { at: [[-411.8, 2456.1, -409.6, 2461.1, 3.2], [-420.5, 2453.4, -418.3, 2458.4, 3.2]] } }),
   mbHut: render('#6a6f70', '#3d4144', '#c9cbc8', { board: 0.3 }),
+  mbDome: { style: PLAIN, walls: ['#b4b8b9'], roof: 'flat', shut: 1, street: 1, noPlant: 1, sheet: '#bcc1c3', towers: [[-272.6, -2479.7, 4.4, 'shell', 0]] }, // round, silver, on a low wall: 5 m high by its shadow
 };
 groundAll(LOOKS);
 
@@ -97,7 +98,7 @@ const HOUSES = [
   // Many of these are cut from one outline by the edges of their roofs: pipeline/blocks/medicinareberget.py.
   [-467, 2291, 'mbWingD'], [-455, 2279, 'mbWingC'], [-450, 2251, 'mbWingB'], [-439, 2238, 'mbWingA'], [-514, 2307, 'mbNeuro'], [-457, 2341, 'mbBiomedicine'], [-492, 2375, 'mbLundberg'], [-485, 2324, 'mbLink'],
   [-498, 2051, 'mbForensic'], [-482, 2022, 'mbForensicLow'], [-469, 2031, 'mbMoss'], [-496, 2016, 'mbMoss'], [-460, 2097, 'mbCrown'], [-492, 2157, 'mbPanels'],
-  [-362, 2417, 'mbSlabNorth'], [-349, 2471, 'mbSlabMiddle'], [-331, 2534, 'mbSlabSouth'], [-381, 2522, 'mbRound'], [-406, 2457, 'mbWhiteRoof'],
+  [-362, 2417, 'mbSlabNorth'], [-349, 2471, 'mbSlabMiddle'], [-331, 2534, 'mbSlabSouth'], [-381, 2522, 'mbRound'], [-406, 2457, 'mbWhiteRoof'], [-273, 2480, 'mbDome'],
 ];
 
 /** Sets the look of the houses above. Returns how many were found. */
