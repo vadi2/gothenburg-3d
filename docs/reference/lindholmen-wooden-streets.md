@@ -2,7 +2,7 @@
 
 Source: [lindholmsplatsen-report], the city's report on what new offices would do to the view of old Lindholmen, 18 June 2024. Fifteen of its photos, all from January 2024, most in thin snow and low sun, two on a wet grey day, with a map of the viewpoints (its page 36).
 The map was laid over the outlines in the game's data and fits to about 5 m. **Seen** unless marked: (w) = written there, (a) = assumed. White transparent towers in some views are only planned: leave them out.
-*Game* = Standard on 7d0ab112, at 13:00. Colours in shade are bluish; those in sun are marked.
+*Game* = Standard on 7d0ab112, at 13:00; the first two views and the one on Förmansgatan again on 5e39bdfd (since #1375 the city's survey gives this area garden walls, but no fences). Colours in shade are bluish; those in sun are marked.
 
 **The three largest findings: Slottsberget's lane has no pavement and no kerb, the picket fences stand right at the asphalt; the workers' houses have a third row of small windows close under the eaves, which is missing from all of them in the game;
 and there are picket fences before many of the houses, while the game has none.**
