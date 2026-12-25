@@ -60,6 +60,7 @@ export default {
         if (!job && ++waited < PATIENCE && (!there || !ctx.postsIndexed || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees new things one frame later
         job ??= build();
         ctx.spare(() => !(ctx.wallsComing = !job.next().done));
+        if (!ctx.wallsComing) job = null;
         return;
       }
       const { x, y, z } = camera.position;

@@ -1,10 +1,11 @@
-/* The live card, bottom right above the credits, in the HUD's dark panel style. */
-#live-card { position: fixed; right: var(--hud-gap); bottom: 32px; z-index: 5; color: var(--hud-ink); font: 13px/1.35 system-ui, sans-serif; }
+/* The live card: a line of words beside the credits, or a plain dark panel above them. */
+#live-card { position: fixed; right: var(--hud-gap); bottom: 76px; z-index: 5; color: var(--hud-ink); font: 14px/1.35 var(--type); }
+#live-card:not(.open) { right: calc(var(--hud-gap) + 104px); bottom: 41px; } /* one line with the credits */
 #live-card[hidden], #live-card.open .badge, #live-card:not(.open) .card, html.live-card #updates-link { display: none; }
-#live-card .badge, #live-card .card { background: var(--hud-bg); border-radius: 12px; box-shadow: 0 2px 10px #0004; }
+#live-card .card { background: var(--hud-bg); }
 #live-card button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-#live-card .badge { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; background: var(--hud-bg); font-weight: 600; }
-#live-card .badge:hover { background: #2c4155; }
+#live-card .badge { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 9px; font-weight: 600; text-shadow: var(--sky-shade); }
+#live-card .badge:hover { text-decoration: underline; text-underline-offset: 4px; }
 #live-card :is(a, button):focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 1px; }
 #live-card .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #8d979f; }
 #live-card.now .dot { background: #ff4b3e; }
@@ -14,34 +15,34 @@
 #live-card .card { box-sizing: border-box; width: 356px; padding: 8px 14px 12px; }
 #live-card header { display: flex; align-items: center; gap: 9px; }
 #live-card header strong { flex: 1; font-size: 16px; }
-#live-card header button { width: 28px; height: 28px; padding: 0; border-radius: 8px; font-size: 19px; line-height: 1; }
+#live-card header button { width: 28px; height: 28px; padding: 0; font-size: 19px; line-height: 1; }
 #live-card header button:last-child { margin: 0 -8px 0 -7px; }
 #live-card header button:hover { background: #ffffff1f; }
 #live-card .count { margin: 0 0 6px; color: var(--hud-dim); }
 #live-card ul { list-style: none; margin: 0 -8px 8px; padding: 0; overflow: hidden; }
 #live-card li { overflow: hidden; }
-#live-card li a { display: flex; gap: 10px; padding: 6px 8px; border-radius: 8px; color: inherit; text-decoration: none; }
+#live-card li a { display: flex; gap: 10px; padding: 6px 8px; color: inherit; text-decoration: none; }
 #live-card li a:hover { background: #ffffff14; }
 #live-card .pair { display: flex; gap: 2px; flex: none; align-self: flex-start; }
 #live-card .pair > span { position: relative; overflow: hidden; background: #ffffff14; }
-#live-card .pair > :first-child { border-radius: 6px 0 0 6px; }
-#live-card .pair > :last-child { border-radius: 0 6px 6px 0; }
 #live-card .pair img { position: absolute; max-width: none; }
 #live-card .pair.lost { visibility: hidden; }
-#live-card .pair i { position: absolute; left: 3px; bottom: 3px; padding: 0 4px; border-radius: 3px; background: #10202ecc; font: 600 9px/13px system-ui, sans-serif; }
+#live-card .pair i { position: absolute; left: 3px; bottom: 3px; padding: 0 4px; background: #0e1c28cc; font: 600 9px/13px var(--type); }
 #live-card .text { flex: 1; min-width: 0; }
 #live-card .text b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
 #live-card small { display: flex; margin-top: 2px; font-size: 11.5px; color: var(--hud-dim); white-space: nowrap; }
 #live-card small span { overflow: hidden; text-overflow: ellipsis; }
 #live-card time::before { content: '·'; margin: 0 4px; }
-#live-card em { display: inline-block; margin-top: 3px; padding: 0 6px; border-radius: 4px; background: #ffffff1f; font: 11px/17px system-ui, sans-serif; }
+#live-card em { display: inline-block; margin-top: 3px; padding: 0 6px; background: #ffffff1f; font: 11px/17px var(--type); }
 #live-card .all { color: var(--hud-accent); font-weight: 600; text-underline-offset: 2px; }
-/* On a phone the right side belongs to the thumb: the badge goes below the time button, the card opens over the lower edge. */
-html.touch #live-card:not(.open) { left: var(--hud-gap); right: auto; top: 98px; bottom: auto; z-index: 4; }
+/* On a phone the right side belongs to the thumb: the badge goes below the words of the menu (from the air above them), the card opens over the lower edge. */
+html.touch #live-card:not(.open) { left: var(--hud-gap); right: auto; top: 48px; bottom: auto; z-index: 4; }
 html.touch #live-card.open { bottom: var(--hud-gap); z-index: 6; }
 html.touch #live-card .badge { min-height: 40px; }
-html.touch #live-card .card { background: #16222df7; } /* it lies over other words */
-html.touch #sky-ui:not(.closed) ~ #live-card:not(.open) { visibility: hidden; }
-#live-card .card { max-width: calc(100vw - 24px); max-height: calc(100vh - 44px); overflow-y: auto; }
+html.touch #live-card .card { background: #0e1c28f7; } /* it lies over other words */
+html:has(#sky-ui:not(.closed)).touch #live-card:not(.open) { visibility: hidden; }
+#live-card .card { max-width: calc(100vw - 24px); max-height: calc(100vh - 100px); overflow-y: auto; }
 html.touch #live-card header button { width: 40px; height: 40px; }
 @media (prefers-reduced-motion: reduce) { #live-card.now .card .dot::after { animation: none; } }
+@media (max-width: 1000px) { html:not(.touch, .flying) #live-card:not(.open) { bottom: 7px; } html:not(.touch, .flying) #live-card.open { bottom: 44px; } }
+html.touch.flying #live-card:not(.open) { top: auto; bottom: 44px; }

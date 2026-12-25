@@ -4,6 +4,8 @@
 // Not known, so a guess: the colour of the plaster round the yards and west of the square and of the wooden houses.
 import { LAMELLA, WOOD } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
+import { TOPS } from './bjurslatt-tops.js';
+import { houseAt } from './settle.js';
 
 const TILE = { roof: 'gabled', tiles: 1 }, SLATE = ['#474a4e', '#4c4f53'];
 const SOUTH = [-0.3, -0.95], NORTH = [0.3, 0.95], RED = '#8d4f42', PALE = '#cfcdc6', PLINTH = [0.7, '#a39e92'];
@@ -102,6 +104,9 @@ const GABLED = ['stockholmHouse', 'gothenburgHouse', 'bjurLoft', 'bjurLofts'];
 
 export function settle(buildings) {
   const placed = settlePostwar(buildings, HOUSES);
-  for (const b of buildings) if (GABLED.includes(b.look)) b.rs = 'gabled'; // the map says hipped, the aerial photo gabled
+  for (const b of buildings) {
+    if (GABLED.includes(b.look)) b.rs = 'gabled'; // the map says hipped, the aerial photo gabled
+    if (b.look === 'bjurYard' || b.look === 'bjurPoint') { b.tops = houseAt(TOPS, b.r[0])?.[2]; b.panes = ''; } // what the photo shows, nothing left to chance
+  }
   return placed;
 }

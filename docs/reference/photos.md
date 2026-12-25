@@ -229,7 +229,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | sveahuset | goteborg.com guides (`eliteplazahotel`) | not named, © | spring, before Oct 2020 | The hotel's front on Västra Hamngatan | -203,221 / 253 (a) |
 | dickson-front | goteborg.com guides (`Umarell_Elvira-Sandell_2508-11`) | Elvira Sandell, © | Aug 2025 (a) | Dicksonska palatset, porch and verandas | near 398,506 / 53 (a; 413,456 / 140, given here before, was wrong) |
 | victoriapassagen | goteborg.com guides (`Victoriapassagen_Emma-Backman_2510_2`) | Emma Backman, © | Oct 2025 (a) | The passage and the black house beside it | -76,382 / 164 (a) |
-| auction-house | goteborg.com guides (`Goteborgs-Auktionsverk_Klara-Hammerth_2507`) | Klara Hammerth, © | Jul 2025 (a) | Gable, green gateway and the higher part | by -3720,1989, direction not known |
+| auction-house | goteborg.com guides (`Goteborgs-Auktionsverk_Klara-Hammerth_2507`) | Klara Hammerth, © | Jul 2025 (a) | Gable, green gateway and the higher part | by -3720,1989, the north front |
 | moat-steps | goteborg.com guides (`Storan_Sommarkampanj_Happy-Visuals_2109-1`) | Happy Visuals, © | Sep 2021 (a) | The moat's stone wall and landing | not placed |
 | moat-paddan | goteborg.com guides (`Paddan_Klara-Hammerth_2507-4`) | Klara Hammerth, © | Jul 2025 (a) | Grass bank, tour boat, stone bridge | not placed |
 | storan-tram | goteborg.com guides (`Stora-Teatern_Klara-Hammerth_2505`) | Klara Hammerth, © | May 2025 (a) | Stora Teatern across the tram tracks | near 290,462 / 226 (a) |
@@ -246,11 +246,13 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | magasin-yard-2 | goteborg.com guides (`Magasinsgatan_Peter-Kvarnstrom_2304_03`) | Peter Kvarnström, © | Apr 2023 (a) | Yard behind Magasinsgatan | near -247,479 (a) |
 | mural-bruksgatan | goteborg.com guides (`Artscape-ollio-43-1`) | not named, © | 2016 or later (a) | Painted gable | by -3453,2235 (a) |
 | mural-sunnervik | goteborg.com guides (`Artscape-Disk-43-1`) | not named, © | 2016 (a) | Painted gable | by -3676,-1455 (a) |
-| mural-kaken | goteborg.com guides (`Artscape-Henrietta-Kozica-43-2`) | not named, © | 2016 (a) | Painted hall wall | by 2864,-1042 (a) |
-| mural-kalltorp | goteborg.com guides (`Artscape-AnaMaria-43-1`) | not named, © | 2016 or later (a) | Painted gable by the pitch | by 2985,-1040 (a) |
+| mural-kaken | goteborg.com guides (`Artscape-Henrietta-Kozica-43-2`) | not named, © | 2016 (a) | Painted hall wall | 3000,-1051 from the south |
+| mural-kalltorp | goteborg.com guides (`Artscape-AnaMaria-43-1`) | not named, © | 2016 or later (a) | Painted gable by the pitch | 3023,-1010 from the north |
 | mural-hamngatan | goteborg.com guides (`Artscape-KoralieSupakitch-43-1`) | not named, © | 2016 or later (a) | Painting high on an end wall, roofs opposite | by 161,269 (a) |
 | mural-valhalla | goteborg.com guides (`Valhalla-IP-Artscape_2021_Jon-Hogman`) | Jon Högman, © | 2021 | Long painted wall by a car park | by 1399,638 (a) |
-| mural-norrvik | goteborg.com guides (`Sceb_Artscape_2021_Jon-Hogman`) | Jon Högman, © | 2021 | Painted low end wall | by -3784,-1369 (a) |
+| mural-norrvik | goteborg.com guides (`Sceb_Artscape_2021_Jon-Hogman`) | Jon Högman, © | 2021 | Painted low end wall | -3753.8,-1395, from the east (a) |
+| mural-skanstorget | goteborg.com guides (`Kalouf_Artscape_2021-05-17_Fredrik-Åkerberg_43`) | Fredrik Åkerberg, © | May 2021 | Painted gable beside balconies | -496.6,1332.7, from the south-west |
+| mural-bangatan | goteborg.com guides (`MaryQ_Artscape_2021_Gustav-Tornqvist_43`) | Gustav Törnqvist, © | 2021 | Painted end wall under a red sloping edge | -1875.2,985.8, from the north |
 | moat-hotel | goteborg.com guides (`Hotel-Flora-8421`) | not named, © | before Feb 2021 (a) | Hotel front and car park across the moat, dusk | -42,578 / 334 |
 | gothia-pool | goteborg.com guides (`0004_37598158272_ec5e2f11df_o`) | not named, © | before Oct 2020 (a) | Pool on the front of a tower, low sun | not placed |
 | klippan-autumn | goteborg.com guides (`ocean-bus-ny`) | not named, © | before Oct 2020 (a) | Klippan and the bridge from the water, sunset | not placed |
