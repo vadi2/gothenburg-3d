@@ -9,6 +9,7 @@ import { readLayer } from './lib/sense.mjs';
 
 const HIGH = 1.1;     // m, as far down as steps reach (stepModel in attached.js)
 const HANGING = 5;    // doors above that: 1 on 25 December, 129 before entrances were sunk to the ground
+const DEEP = 0.8, SUNK = 3; // m that a threshold may lie below the ground, and doors that lie deeper: 0 on 25 December, 306 before
 const DOORS = 42000;  // that there must be at least: a door left out does not hang either
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
@@ -36,10 +37,12 @@ for (const { position: P, aWall: W, aFac: F } of tiles) {
   }
 }
 const hanging = [...doors.values()].filter((d) => d.rise > HIGH).sort((a, b) => b.rise - a.rise);
+const deep = [...doors.values()].filter((d) => d.rise < -DEEP).sort((a, b) => a.rise - b.rise);
 const checks = [
   [doors.size >= DOORS, `${doors.size} street doors (at least ${DOORS})`],
   [hanging.length <= HANGING, `${hanging.length} of them more than ${HIGH} m above the ground (at most ${HANGING})`],
+  [deep.length <= SUNK, `${deep.length} of them more than ${DEEP} m below it (at most ${SUNK})`],
 ];
 for (const [ok, what] of checks) console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
-for (const { x, z, rise } of hanging.slice(0, 12)) console.log(`     (${Math.round(x)},${Math.round(z)}) ${rise.toFixed(2)} m`);
+for (const { x, z, rise } of [...hanging.slice(0, 12), ...deep.slice(0, 12)]) console.log(`     (${Math.round(x)},${Math.round(z)}) ${rise.toFixed(2)} m`);
 process.exit(checks.every(([ok]) => ok) ? 0 : 1);

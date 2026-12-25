@@ -130,5 +130,7 @@ export function shedDoors(r, { garage, row, area, rnd, lane, clear = () => true 
   // At the end, where it is too narrow for a car the other way. One for two cars is nearly square, and in a large one the street tells.
   // The width comes from the area, not the shortest wall: an end with a step in it is two short walls.
   const wide = area / longest, most = wide < 4.5 ? 1.15 : longest > 9 ? Infinity : 1.35;
-  return pick(walls((l) => l > Math.max(2.4, wide * 0.6) && l < wide * most));
+  const ends = walls((l) => l > Math.max(2.4, wide * 0.6) && l < wide * most);
+  // An outline with no such end, crooked or very narrow: the wall that comes closest to the width, if a door fits there at all.
+  return pick(ends.length ? ends : walls((l) => l > 2.4).sort((p, q) => Math.abs(len[p / 2] - wide) - Math.abs(len[q / 2] - wide)).slice(0, 1));
 }
