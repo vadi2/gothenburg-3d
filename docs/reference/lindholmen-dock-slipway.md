@@ -50,7 +50,8 @@ Seen from the south shore, -2000,1000 or so, in low sun, and once from the west 
 - The fourth, round the corner on the dock (-2103,445), is narrower: five floors, the same brick, a plain gable to the south. In the middle of its long west side it has an arch too, **glazed in upright panes, with a broad edge of dark red sheet**, and two stacks of half-round balconies below.
 - *Game*: seven floors of yellow, four of salmon red (12.3 m) and seven of ochre brick (19.6 m), a fourth in salmon; hipped roofs without arches; lawn and trees between them, no wall.
 
-**The quay in front is a concrete deck on short pillars**: a pale beam, `#b2763c` in evening sun, with dark gaps below it at even distances, about every 12 m (a). *Game*: a solid stone wall.
+**The quay in front is a concrete deck on short pillars**: a pale beam, `#b2763c` in evening sun, with dark gaps below it at even distances, about every 12 m (a). The pillars are about 1 m wide, the beam has a cap with a dark line under it. On the aerial photo of 2025 **short black posts** stand every 3.8 m, nearly 2 m from the edge (m), 33 of them along the front. *Game*: built (T08, `src/bridges/pillar-quays.js`); the lamps are the map's.
+**The quay west of the dock** (-2253,493 to -2153,492) stands on pillars too, but is a smooth pale beam on **wide blocks, about 3.4 m, every 13.9 m**, with a black bollard above each (m, a). *Game*: built with it, bollards every 22 m or so.
 
 **West of the dock** (-2245 to -2150, z 410 to 480): a group of houses in **yellow-grey brick, two and three floors**, the higher ones with a gable to the river, low roofs of red tiles, small white balconies. Three white flagpoles stand at the corner by the bridge. *Game*: dark red boards and white walls.
 
