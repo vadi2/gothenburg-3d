@@ -15,7 +15,12 @@ from build_rocks import ground
 
 # Each area gets a file floors-<name>.js: the district in src/ui/map/districts.js, None for the houses in no outline, and the box they stand in,
 # (west, north, east, south), x east and z south in m, None for all of the district. The middle of a house decides, and the smallest outline round it.
-AREAS = {"grimmered": ("Grimmered", (-5000, 3020, 0, 3650))}
+AREAS = {
+    "grimmered": ("Grimmered", (-5000, 3020, 0, 3650)),
+    # T70
+    "grimmered-south": ("Grimmered", (-5000, 3650, 0, 5000)),
+    "grimmered-west": (None, (-5000, 2500, -4000, 5000)),
+}
 QUAY = 2.0   # m above the sea that is y = 0 in the game, as in build_terrain.py
 LEAST = 0.5  # m that a house has to stand too low
 
