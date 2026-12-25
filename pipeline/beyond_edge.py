@@ -67,8 +67,8 @@ def lonlat(x, y):
     return ORIGIN[0] + x / M_PER_DEG_LON, ORIGIN[1] + y / M_PER_DEG_LAT
 
 
-def fetch(path, area):
-    """The rows of Overture Maps for this strip."""
+def fetch(path, area, layer="buildings"):
+    """The rows of a layer of Overture Maps for an area."""
     if path.exists():
         return
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -77,9 +77,9 @@ def fetch(path, area):
     where = (f("xmax") >= x0) & (f("xmin") <= x1) & (f("ymax") >= y0) & (f("ymin") <= y1)
     s3 = pafs.S3FileSystem(anonymous=True, region="us-west-2")
     t0 = time.time()
-    rows = ds.dataset(f"overturemaps-us-west-2/release/{RELEASE}/theme={THEMES['buildings']}", filesystem=s3, format="parquet").to_table(filter=where)
+    rows = ds.dataset(f"overturemaps-us-west-2/release/{RELEASE}/theme={THEMES[layer]}", filesystem=s3, format="parquet").to_table(filter=where)
     pq.write_table(rows, path, compression="zstd")
-    print(f"{rows.num_rows} houses in {time.time() - t0:.0f} s")
+    print(f"{rows.num_rows} rows of {layer} in {time.time() - t0:.0f} s")
 
 
 def within(area, x, y):
