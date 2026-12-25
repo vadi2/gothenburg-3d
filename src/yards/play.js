@@ -29,7 +29,8 @@ const TRIES = 60, BESIDE = 30; // so many of them close to the first thing, wher
 
 /** Generator: pauses often. Returns [{ x, z, r, things: [{ sort, x, y, z, rot, luck, paint }], edge, soft, fence }], r being how far they reach. */
 export function* placePlay(ctx, landuse) {
-  // Read off photos, wherever the map has a playground or none. Where they stand on one that it has, nothing is invented there as well.
+  // Seen on photos; some stand where the map has no playground. One that it has, or a kindergarten, with one of these things in it gets nothing invented, nor
+  // timbers round the map's outline, which the photo's differs from. A kindergarten's fence stays.
   const seen = [...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...kalltorpPlay(ctx), ...toltorpYard(ctx), ...guldhedenPlay(ctx)], known = seen.flatMap((p) => p.things);
   const places = [], taken = new Grid(8), inDoorway = yield* doorways(ctx); // of the kindergarten
   // Playgrounds first: many a kindergarten has one of them in its yard.
