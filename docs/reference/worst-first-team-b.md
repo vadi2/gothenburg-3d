@@ -63,7 +63,6 @@ Stand in A and are missing in the game. Place, area and eaves from M, as listed 
 - **T54:** 2170,1814 (54-8). The other four stand since #1265.
 - **T51:** none left; both stand since #1366.
 - **T67:** 3587,-2128, an arched hall (67-9)
-- **T65:** 1436,2298, a small house with a red roof (53-9)
 - **T66:** none left; 3320,368 stands since #1366.
 - **T57:** none left; -2138,3521 and -2369,3582 stand since #1322.
 
