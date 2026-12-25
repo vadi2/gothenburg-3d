@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T43, T51, T54, T55, T56, T57, T68);
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T43, T51, T54, T55, T56, T57, T68, T70);
 those of gravel go to public/data/landuse.json (T53).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
@@ -171,6 +171,11 @@ YARDS = {
     "yard by Kemigården": [[(643, 1831), (650, 1824), (656, 1834), (657, 1848), (652, 1851), (645, 1840)]],
     "petrol station at Marklandsgatan": [[(-1868, 3773), (-1860, 3768), (-1860, 3777), (-1840, 3777), (-1818, 3805), (-1808, 3812), (-1806, 3820), (-1818, 3821), (-1855, 3819), (-1866, 3813), (-1871, 3800), (-1871, 3782)],
         [(-1866, 3798), (-1861, 3798), (-1856.5, 3815.5), (-1862, 3813), (-1866, 3805)]],
+    # Grimmered south of z 3650 (T70)
+    "round the shop on Grimmeredsvägen": [[(-4172.5, 4139), (-4147, 4139.5), (-4142, 4139.5), (-4140, 4156), (-4139, 4160), (-4139, 4166), (-4142, 4171), (-4150, 4176), (-4160, 4177.5), (-4168, 4177.5), (-4174, 4170), (-4173, 4150)]],
+    "between the garages of the atrium houses, west": [[(-3849.5, 3822.5), (-3838, 3823.5), (-3838, 3838), (-3850, 3836)]],
+    "between the garages of the atrium houses, middle": [[(-3815, 3823.5), (-3803, 3824.5), (-3803, 3840), (-3816, 3838.5)]],
+    "between the garages of the atrium houses, east": [[(-3781, 3826.5), (-3769, 3827.5), (-3769, 3843), (-3782, 3842)]],
     "yard behind the hall at Doktor Forselius backe": [[(988, 3213), (983.5, 3191.5), (994.3, 3189.6), (999, 3212.6)]],
     "west of the row of garages at Doktor Forselius gata": [[(719.0, 2863.5), (726.8, 2863.8), (730.2, 2866.2), (729.8, 2880.2), (734.3, 2887.2), (731.1, 2892.5), (776.8, 2964.7), (781.7, 2969.5), (776.8, 2976.5), (772.0, 2975.5), (766.1, 2966.8), (754.8, 2947.5), (745.1, 2932.4), (734.8, 2914.6), (728.9, 2902.2), (720.3, 2887.2), (717.9, 2876.9)]],
     "east of it, with the turning circle": [[(731.6, 2865.4), (745.1, 2867.6), (746.4, 2887.7), (747.8, 2895.8), (759.1, 2908.2), (772.0, 2928.6), (781.7, 2943.7), (783.3, 2951.2), (789.2, 2956.1), (798.9, 2969.5), (794.6, 2972.8), (784.9, 2966.3), (783.8, 2962.5), (735.4, 2885.5), (731.1, 2879.6)]],
