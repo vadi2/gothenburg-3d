@@ -6,9 +6,12 @@ import { Grid } from '../core/spatial.js';
 /** m above the ground: over the lawns, under everything that is laid on a car park. */
 export const GROUND_LIFT = 0.055;
 
-let once = null;
+const known = new Map(); // landuse -> the answer: the parked cars and the tables of the cafés ask with the same one, outskirts.js with none
 /** Resolves to { areas: rings of every car park, of the ground at the tram stops (pipeline/stop_ground.py), and of the other `asphalt` of the landuse layer (pipeline/inner_yards.py), on(x, z): is this on one }. */
-export const carParks = (landuse) => (once ??= outlines(landuse)); // for the parked cars, and for the tables of the cafés beside them
+export function carParks(landuse) {
+  if (!known.has(landuse)) known.set(landuse, outlines(landuse));
+  return known.get(landuse);
+}
 async function outlines(landuse) {
   const read = async (name) => {
     const answer = await fetch(`${import.meta.env.BASE_URL}data/${name}.json`, { signal: AbortSignal.timeout(60000) });
