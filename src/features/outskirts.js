@@ -8,7 +8,7 @@ import { inReal, REAL } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
 import { rng } from '../core/geo.js';
-import { Grid } from '../core/spatial.js';
+import { Table } from '../core/spatial.js';
 import { roadWidth } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
 import { carParks } from '../traffic/car-park-ground.js';
@@ -31,11 +31,14 @@ const GONE = [[4059, -1739, 6], [4020, -1238, 6], [3884, -848, 26], [3789, -494,
   [-1040, -2605, 3], [-1041, -2583, 3], [-1044, -2621, 3], [-4009, 3088, 5], [-4062, 3126, 4], [-1823, 4268, 4], [-1822, 4272, 4], [-1634, 4312, 4], [-2076, 4370, 5], [-2516, 4144, 4], [3990, 3139, 9],
   [4152, 4611, 12], [4117, 4631, 12], [4172, 4642, 12], [4192, 4654, 6], [4174, 4667, 6], [4198, 4679, 12], [3748, 4739.5, 3], // see docs/reference/lackareback.md
   [4083, -2456.5, 6], [4128, -2492, 6], [4136, -2483, 6], [4050, -2487, 6], [3838, -2481, 6], [3885, -2496, 6], [4137, -3101, 6], [3960, -2888, 6], [4091.5, -2530, 5], [4079, -3048, 5], [4004.5, -2679.5, 4], // see docs/reference/kviberg.md
-  [2987, 4175, 8], [2644, 4192, 8], [3137, 4378, 8], [2585, 4381, 8], [3000, 4396, 8], [3053, 4401, 8], [2981, 4523, 12], [2997.5, 4520.5, 5], [2902, 4257, 4], [-4052, 3668, 4], [936, 4200, 5], [1074, 4172.5, 3], [1111, 4192, 3], [1238.5, 4227.5, 3], [1249, 4267.5, 3]]; // x, z, m around: no house there any more, or a second box for one; see pipeline/beyond_edge.py, skar-late.js and docs/reference/south-edge.md
+  [2987, 4175, 8], [2644, 4192, 8], [3137, 4378, 8], [2585, 4381, 8], [3000, 4396, 8], [3053, 4401, 8], [2981, 4523, 12], [2997.5, 4520.5, 5], [2902, 4257, 4], [-4052, 3668, 4], [936, 4200, 5], [1074, 4172.5, 3], [1111, 4192, 3], [1238.5, 4227.5, 3], [1249, 4267.5, 3],
+  [1574, 4981.5, 5], [1621, 4942, 5], [1651.5, 4979.5, 5], [1701, 5039.5, 5], [1731.5, 5076.5, 5], [1684.5, 5116, 5]]; // the last six: the yards of Bifrost, see docs/reference/bifrost.md
+  // x, z, m around: no house there any more, or a second box for one; see pipeline/beyond_edge.py, skar-late.js and docs/reference/south-edge.md
 const BUILT = [
-  [-4560, 3880, -4340, 4210], [-4500, 4640, -4330, 4850], [-4480, 2850, -4176, 3130], [-4540, 3080, -4480, 3125], // west of Grimmered
+  [-4560, 3880, -4340, 4210], [-4480, 4240, -4330, 4640], [-4500, 4640, -4330, 4850], [-4335, 5030, -4000, 5490], [-4480, 2850, -4176, 3130], [-4540, 3080, -4480, 3125], // west of Grimmered
   [-4766, 3130, -4500, 3683], [-4990, 3560, -4640, 3930], [-4640, 3683, -4500, 3830], [-4830, 3830, -4540, 4130], // pipeline/grimmered-villas.json and hagen-west.json
   [-4960, 2930, -4766, 3560], [-5000, 3400, -4960, 3560], [-5005, 3178, -4960, 3214], // hagen-church.json
+  [-5005, 2500, -4500, 2950], [-4766, 2930, -4500, 3130], // nya-varvet.json
   [-4500, -3200, -2600, 700], [-4000, 4480, -1480, 4860],
   [3700, 200, 4760, 2500]]; // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...
 const ACROSS = [[-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2]]; // ... but two that stand across an edge: x, z, m around, of the boxes of theirs in there
@@ -283,13 +286,14 @@ const GARDENS = [[-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0
 const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
 /** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them. */
 async function farLines(data, out, pause) {
-  const spots = new Grid(8), near = ([x, z]) => { const d = out(x, z); return d > 0 && (d < NEARBY || byGardens(x, z)) && !inRealStreets(x, z); };
+  const spots = new Table(8, 3), near = ([x, z]) => { const d = out(x, z); return d > 0 && (d < NEARBY || byGardens(x, z)) && !inRealStreets(x, z); };
   for (const [s, kind, mapped] of mappedLines(data)) {
     if (s % 200 === 199) await pause();
     if (!mapped.some(([x, z]) => out(x, z) < 3 * NEARBY || byGardens(x, z))) continue; // points of a straight road can be far apart
-    for (const p of dense(mapped, 1)) if (near(p)) spots.insert([...p, data.widths[kind] / 2 + 0.8], ...p, ...p);
+    for (const p of dense(mapped, 1)) if (near(p)) spots.add(...p, data.widths[kind] / 2 + 0.8);
   }
-  return (x, z) => near([x, z]) && spots.near(x, z, 7).some(([a, b, r]) => Math.hypot(a - x, b - z) < r);
+  const { data: d } = spots;
+  return (x, z) => near([x, z]) && spots.near(x, z, 7).some((o) => Math.hypot(d[o] - x, d[o + 1] - z) < d[o + 2]);
 }
 
 const inRealStreets = (x, z) => REAL_STREETS.some((area) => inside(area, x, z));
