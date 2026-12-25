@@ -101,8 +101,15 @@ Mostly beyond the ground of the game, which ends at x 4784, so these 525 houses 
 **Roof windows** (`PANES` in `districts/kalltorp.js`): which slopes of the courtyard blocks and of Munkebäckstorget have a row of them was read off the photo of 2025; how many there are and
 where in the row is a guess. North slopes lie in shadow, so some may be missed.
 
+## Sheds, garages and annexes
+147 small roofs of the city's base map stood in no house of the game: 33 garages and rows of them, 66 sheds, shelters and a carport, 48 rooms and verandas built on to a house. They are in `pipeline/kalltorp-sheds.json`; `python3 -I pipeline/krokslatt_sheds.py public/data kalltorp-sheds.json` puts them into the city.
+- **Measured**: outlines and heights (base map), the colours of 123 roofs (photo of 2025; the other 24 lie in shadow). What is garage, outbuilding or part of the house is the base map's own code. Each was looked at in the photo.
+- **Guesses**: walls, doors and windows, white on every annexe; glass verandas are drawn as walls with windows.
+- **Changed**: 20 annexes stood up to 2.2 m from a wall that is not quite where the map has it, and now reach it; five garages begin where their driveway ends.
+- **Left out**: six that would stand in a street, a footway or a driveway of the game: (3493,-1656), (3605,-630), (3166,-1788), (3634,-1236), (3709,-573), (3537,-571). Also terraces and landings under 1.7 m, dormers and stairwells that the map draws as roofs, pergolas. **Taken away**, no house in the photo: a pergola in Nya Munkebäck (3512,-1542), one by the slabs (3652,-391), the steps at (3600,-867).
+
 ## Still missing
 - The red sheet dormers and cut-out terraces of the courtyard blocks, nearly all towards the yards.
 - Heights and floors: they wait for the count of floors of the whole city.
-- The front gardens with low walls along Björcksgatan, sheds in its yards, the porches of the villas.
+- The front gardens with low walls along Björcksgatan.
 - The glass on the balconies of Nya Munkebäck, the two paintings (T09).
