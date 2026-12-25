@@ -32,7 +32,8 @@ export const LOOKS = {
   jrCopper: { style: PLAIN, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.4, sheet: '#a9c9b8' },
   jrBlue: { style: PLAIN, walls: ['#c9c6bd'], roof: 'hipped', pitch: 0.3, sheet: '#8f9bab' },
   jrRed: { style: PLAIN, walls: ['#74402f'], roof: 'gabled', pitch: 0.4, tiles: 1, clay: [0.76, 0.85] },
-  jrSlope: { style: PLAIN, walls: ['#a9a69e'], roof: 'gabled', pitch: 0.12, sheet: '#6a6f75' },
+  // The store in the yard behind the hall at 760,2190: where its gates are is a guess, from where there is room to turn.
+  jrSlope: { style: PLAIN, gates: [0.42, -0.9], walls: ['#a9a69e'], roof: 'gabled', pitch: 0.12, sheet: '#6a6f75' },
   jrMossHip: { style: PLAIN, walls: ['#8f8b82'], roof: 'hipped', pitch: 0.3, sheet: MOSS },
 };
 
