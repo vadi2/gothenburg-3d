@@ -9,7 +9,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 import pack
 
 CORNER = [-407, -5181]  # the first corner of the square, in decimetres
-SQUARE = 8  # as "yard": still a square on the map panel (src/ui/map/pack.js)
+SQUARE = 8  # as "yard": still a square on the map panel (src/ui/map/pack.js) and for people (src/features/people.js)
 
 
 def main(data):
