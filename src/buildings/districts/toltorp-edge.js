@@ -9,7 +9,7 @@ const villa = (more) => ({ style: WOOD, walls: ['#e4e2da', '#dfdccf', '#e6e3dc']
 export const LOOKS = {
   teRow: { style: LAMELLA, plain: 1, walls: ['#dedbd0'], roof: 'flat', cap: '#e6e5e0', noPlant: 1 },
   teRowShed: { style: PLAIN, walls: ['#6b5a4c'], roof: 'flat', cap: '#cfcfca', noPlant: 1 },
-  teBrick: { style: LAMELLA, plain: 1, walls: ['#87513f', '#8c5644'], brick: 1, roof: 'flat', cap: COPPER, noPlant: 1 },
+  teBrick: { style: LAMELLA, plain: 1, villa: 1, walls: ['#87513f', '#8c5644'], brick: 1, roof: 'flat', cap: COPPER, noPlant: 1 },
   teVilla: villa(), teVillaTiles: villa(), teVillaFlat: villa({ roof: 'flat', noPlant: 1 }),
   teShed: { style: PLAIN, walls: ['#cfccc2'] }, teShedTiles: { style: PLAIN, walls: ['#8c4a3a'] },
 };
