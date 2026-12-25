@@ -33,7 +33,7 @@ export const LOOKS = {
   ngWhite: { style: LAMELLA, walls: ['#dfddd6'], roof: 'hipped', wings: 1, pitch: 0.55, felt: ORANGE, hood: [2.8, 1.8, 1.6, '#8f5a4c', 0, '#8f5a4c'], balcony: { ...OWN, min: 3 }, art: [
     { ...OPEN, min: 18, max: 20, stacks: [[0.01, 0.25], [0.75, 0.99]], panes: [[0.29, 0.48], [0.52, 0.71]] }, { ...OPEN, min: 16, max: 17.9, stacks: [[0.12, 0.3], [0.62, 0.8]] }, { ...OPEN, min: 3.2, max: 4.2, stacks: [[0.04, 0.96]] },
   ] },
-  ngYellowTower: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'hipped', wings: 1, pitch: 0.5, felt: RED, hood: [2.2, 1.5, 1.4, '#8f5a4c', 0, '#8f5a4c'], plain: 1 },
+  ngYellowTower: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'hipped', wings: 1, pitch: 0.5, felt: RED, hood: [2.2, 1.5, 1.4, '#8f5a4c', 0, '#8f5a4c'], balcony: { ...OWN, min: 10, both: 1 } }, // none in the photos
   // Slabs name only the colours of their balconies: their places are in the list below.
   // Dalheimers gata and the streets round it: three floors of yellow brick, three slabs with white balconies along the front.
   ngYellow: slab('#c5a77b', ORANGE, { cols: ['#cdc8ba'] }, ACROSS),
@@ -49,7 +49,6 @@ export const LOOKS = {
   ] },
   // The slabs round Ängemarken: red brick under brown tiles, some with new orange ones since 2021.
   ngRed: slab('#8f5c4c', BROWN, LONG, { every: 9, rows: [2.4, -2.4], to: EAST, from: 7 }),
-  ngRedWest: slab('#8f5c4c', ORANGE, { cols: WHITE }, TOP),
   // Solar panels as in the photo of 2025: on both sides of the slabs that run north, on the east below the chimneys, on the southern side of the two across, and on the first one in the west alone.
   ngRedCells: { ...slab('#8f5c4c', BROWN, LONG, SHEET), solar: { parts: [[...WEST, 0.18, 0.74, 0.14, 0.62], [...EAST, 0.14, 0.45, 0.42, 0.8], [...EAST, 0.54, 0.78, 0.42, 0.8]] } },
   ngRedSouth: { ...slab('#8f5c4c', BROWN, LONG, { ...SHEET, to: NORTH }), solar: { parts: [[...SOUTH, 0.15, 0.49, 0.16, 0.66], [...SOUTH, 0.5, 0.84, 0.16, 0.66]] } },
@@ -62,7 +61,7 @@ export const LOOKS = {
   // Guldhedstorget: shops with homes above in pale roughcast, the collective house, a point house of 1962 in yellow brick.
   torgRow: { ...TORG_ROW, art: [{ ...FRENCH, to: [-0.88, 0.48] }], stacks: { every: 10, rows: [1.3], to: [0.88, -0.48], from: 7 } },
   torgRowAcross: { ...TORG_ROW, art: [{ ...FRENCH, to: [0.48, 0.88] }], stacks: { every: 10, rows: [1.3], to: [0.48, 0.88], from: 7 } }, // the one that runs the other way
-  torgHome: { style: LAMELLA, walls: ['#e4ddcb'], roof: 'hipped', pitch: 0.45, felt: ORANGE, plain: 1 },
+  torgHome: { style: LAMELLA, walls: ['#e4ddcb'], roof: 'hipped', pitch: 0.45, felt: ORANGE, balcony: { cols: WHITE, from: 99, every: 1, min: 20, long: 1 } }, // none in the photos
   torgPoint: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'flat', cap: '#aeb7bd', board: 0.5, deck: ['#a9b3ba'], balcony: { cols: ['#d8c98f', '#a9b79a'], every: 2, min: 7 } },
   // The nursery school Guldhedsgården, and the row houses of a later time in the east.
   // The nursery at Raketgatan: two long houses with a link and an eight-sided room between them, all under tiles; pipeline/blocks/raketgatan_nursery.py, which also has the shapes of the roofs.
@@ -87,7 +86,7 @@ const HOUSES = [
   [-169, 1859, 'ngYellowWhite'], [-141, 1902, 'ngYellowWhite'], [-99, 1931, 'ngYellowWhite'], [-38, 1852, 'ngPale'], [-19, 1822, 'ngPale'],
   [-351, 1919, 'ngCopper'], [-296, 1911, 'ngCopper'], [-268, 1958, 'ngCopper'], [-317, 1971, 'ngCopper'],
   [-262, 2101, 'ngSheet'], [-291, 2056, 'ngSheet'], [-214, 2049, 'ngSheet'], [-254, 2014, 'ngSheet'],
-  [-246, 1910, 'ngRedNew'], [-222, 1947, 'ngRedNew'], [-198, 1984, 'ngRedWest'], [-128, 2031, 'ngRed'], [-173, 2022, 'ngRedCell'], [-159, 2045, 'ngBend'],
+  [-246, 1910, 'ngRedNew'], [-222, 1947, 'ngRedNew'], [-198, 1984, 'ngRedNew'], [-128, 2031, 'ngRed'], [-173, 2022, 'ngRedCell'], [-159, 2045, 'ngBend'],
   [-102, 2085, 'ngRedCells'], [-111, 2133, 'ngRedCells'], [-165, 2132, 'ngRedCells'], [-160, 2089, 'ngRedCells'], [-150, 2224, 'ngRedSouth'], [-170, 2176, 'ngRedCells'], [-121, 2180, 'ngRedCells'], [-99, 2243, 'ngRedSouth'],
   [-202, 2136, 'ngRedNew'], [-196, 2094, 'ngRedNew'], [-211, 2175, 'ngRedNew'], [-209, 2231, 'ngRedNew'], [-67, 2169, 'ngDark'],
   [-72, 2019, 'ngSteps'], [-62, 2006, 'ngSteps'], [-81, 2033, 'ngSteps'],
@@ -102,7 +101,7 @@ const FOUR = [0.11, 0.42, 0.58, 0.89], SIX = [0.095, 0.28, 0.45, 0.57, 0.74, 0.9
 const ALL = Array.from({ length: 40 }, (_, i) => i / 40);
 seenBalconies(LOOKS, HOUSES, [
   [-133, 1865, SW, FOUR, IN], [-162, 1821, SW, FOUR, IN], [-78, 1909, SOUTH, FOUR, IN], [3, 1884, SOUTH, [0.15, 0.42, 0.57, 0.85]], [-38, 1852, [-0.7, -0.71], [0.15, 0.42, 0.57, 0.85]],
-  [77, 1920], [78, 1881], [23, 1854], [-19, 1822],
+  [77, 1920, SOUTH], [78, 1881, SOUTH], [23, 1854, SOUTH], [-19, 1822, SOUTH],
   [-169, 1859, SW, ALL, FULL], [-141, 1902, SW, ALL, FULL], [-99, 1931, SOUTH, ALL, FULL],
   [-246, 1910, WEST, SIX, IN], [-222, 1947, WEST, SIX, IN], [-198, 1984, WEST, SIX, IN],
   [-202, 2136, SW, [0.115, 0.31, 0.46, 0.54, 0.7, 0.89]], [-196, 2094, SW, [0.15, 0.4, 0.635, 0.89]], [-211, 2175, SW, [0.095, 0.27, 0.43, 0.555, 0.715, 0.89]], [-209, 2231, SW, [0.087, 0.2, 0.32, 0.417, 0.583, 0.68, 0.8, 0.91]],
