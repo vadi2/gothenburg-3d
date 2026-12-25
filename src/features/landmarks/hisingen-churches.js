@@ -1,6 +1,6 @@
 // Three small churches on Hisingen: Biskopsgårdens kyrka (1961: a white concrete tent and two tall concrete fins with bells between them),
 // Länsmansgårdens kyrka (1972, an activity house since 2025: a black board tent with a row of roof windows, a low black house, a concrete bell tower)
-// and Toleredskyrkan (1961: white brick under a steep slate roof, a white tower with a slate spire).
+// and Toleredskyrkan (1961: white render under a steep slate roof, a white tower with a slate spire).
 // Outlines and eaves from the city's base map, roofs from its aerial photos of 2021 and 2025, fronts read off the parish's own photos; docs/reference/hisingen-churches.md says from
 // where, and how the heights the map lacks were found. Guesses: the walls no photo shows, which are Biskopsgården's north, west and south, Länsmansgården's south and west, and Tolered's parish hall.
 import { ShapeUtils, Vector2 } from 'three';
@@ -15,7 +15,7 @@ const WHITE = flat('#d9d8d2'), CONCRETE = flat('#cfcec6'), PATINA = paint('#9dbf
 const SHEET = flat('#72787c'), STEEL = flat('#8b8d8c'), BELL = paint('#5e7d6e', 'bronze'), BOARD = flat('#c9cbc6'), LATTICE = flat('#1f1e1d'), MOSAIC = ['#4c5054', '#64696a', '#3f6f72', '#7f8587', '#3d4f6e'].map(flat);
 const BLACK = flat('#41464a'), GAP = flat('#272a2d'), RIBBED = flat('#53575c'), RIB = flat('#3f4246'), RENDER = flat('#8d8f90'), DOOR_RED = flat('#a2452f'), RAW = flat('#878075'), PALE_SHEET = flat('#7a838a'), CLADDING = flat('#676c71');
 const [GREYS, SANDS] = [['#7b7a79', '#747679', '#82807d'], ['#908677', '#8b847c', '#83776d']].map((tones) => tones.map((hex) => paint(hex, 'paving'))), PALE_FLAGS = paint('#8d887f', 'paving');
-const WHITE_BRICK = paint('#d5d3ca', 'brick'), SLATE = paint('#504d4b', 'slate'), WOOD = flat('#6e4a3c'), BRICK = paint('#4a3a35', 'brick'), GLASS_BLOCK = paint('#5d6c70', 'pane');
+const WHITE_RENDER = paint('#dcdad2', 'ochre'), SLATE = paint('#504d4b', 'slate'), WOOD = flat('#6e4a3c'), BRICK = paint('#4a3a35', 'brick'), GLASS_BLOCK = paint('#5d6c70', 'pane');
 
 const BISKOP = [-4490, -497], biskop = (ring) => ring.map(([x, z]) => [x - BISKOP[0], z - BISKOP[1]]);
 // The low house: the edge of its roof, anticlockwise from the north-east. Corners 14 and 15 are the foot of the tent's narrow end.
@@ -234,8 +234,8 @@ function square(p, f, ground) {
 
 function tolered(p, f, drop, ground) {
   const r = NAVE, house = rect(-r.half, r.half, r.z0, r.z1), y0 = Math.min(foot(house, ground), foot(HALL, ground)), [, right, , left] = edges(house);
-  for (const e of [left, right]) wall(f, e, y0, r.eave, WHITE_BRICK);
-  for (const [z, s] of [[r.z0, -1], [r.z1, 1]]) gable(f, r, z, s, y0, WHITE_BRICK);
+  for (const e of [left, right]) wall(f, e, y0, r.eave, WHITE_RENDER);
+  for (const [z, s] of [[r.z0, -1], [r.z1, 1]]) gable(f, r, z, s, y0, WHITE_RENDER);
   tent(f, r, { over: 0.4, verge: 0.25, peak: 1, skin: SLATE, board: VERDIGRIS });
   p.limb([0, r.top + 0.17, r.z0 - 1], [0, r.top + 0.17, r.z1 + 1], 0.1, 0.1, VERDIGRIS, 6);
   // Tall windows of glass set in concrete between white piers.
@@ -257,7 +257,7 @@ function annexe(p, f, ground) {
 /** The tower: two solid walls, and between them boarded fronts with an opening at the foot, a tall one above it and the bells' at the top. */
 function shaft(p, f, ground) {
   const { x, z, r, eave, top } = TOWER, y0 = foot(SHAFT, ground), t = PIER, u = r - 0.16;
-  for (const q of [z - r, z + r - t]) p.block(x - r, x + r, y0, eave, q, q + t, WHITE_BRICK);
+  for (const q of [z - r, z + r - t]) p.block(x - r, x + r, y0, eave, q, q + t, WHITE_RENDER);
   for (const [a, b] of [[3, 5.2], [9.9, 11.9]]) { p.block(x - u, x + u, a, b, z - r + t, z + r - t, WHITE); for (const s of [-1, 1]) joints(f.fine, { a: [x + s * u, z - r + t], b: [x + s * u, z + r - t], n: [s, 0], len: 2 * (r - t) }, a, b, STEEL, [], 0.16); }
   for (const s of [-1, 1]) f.window(x + s * u, z, s, 0, 11.95, 2 * (r - t) - 0.1, 1.6, { frame: POST, fw: 0.05, out: 0.02, depth: 0.1, glass: GAP, bars: [0, 4] });
   p.block(x - u + 0.12, x + u - 0.12, 11.9, eave, z - r + t, z + r - t, GAP);

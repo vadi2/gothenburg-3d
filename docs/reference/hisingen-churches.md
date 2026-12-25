@@ -26,7 +26,7 @@ On this ground the aerial photos lie some metres off the base map; the houses st
 ## Toleredskyrkan (-2838,-2702)
 1961, Torsten Hansson; the way in rebuilt in 1966, the parish hall added in 1979. Vinlandsgatan 2.
 
-- White brick under a **steep roof of dark slate**, eaves 4 m, ridge 10.6 m, verge boards gone green; a brown wooden cross on the gable towards the street. Tall windows of glass blocks between white piers.
-- A white **tower**, 3.5 m square, 13.7 m to the eaves, with a slate spire to 23.2 m and a cock on it. Two of its sides are solid; between them lie boarded fronts with a passage at the foot, a tall opening above it, and the bells behind slats.
+- Rough white render (sprayed on) under a **steep roof of dark slate**, eaves 4 m, ridge 10.6 m, verge boards gone green; a brown wooden cross on the gable towards the street. Tall windows of glass blocks between white piers.
+- A smooth white **tower**, 3.5 m square, 13.7 m to the eaves, with a slate spire to 23.2 m and a cock on it. Two of its sides are solid; between them lie boarded fronts with a passage at the foot, a tall opening above it, and the bells behind slats.
 - An annexe with a flat roof, white render, with the way in.
 - *Guesses*: the parish hall's walls (dark brick, white window frames); only its roof is on the photos. The parish's name and crest on the annexe are left out.
