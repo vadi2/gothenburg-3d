@@ -3,14 +3,16 @@
 // Plan and heights from the city's base map, roofs from the aerial photos of 2021 and 2025; the north end read off one photo in the city's conservation programme
 // (docs/reference/lundby-works.md). Guesses: the number of bays on the long east side, everything on the west side, the windows of 1942, the entrance building's walls.
 import { paint } from '../../core/landmark-kit.js';
-import { lid, rect } from './facade.js';
+import { edges, lid, LIT, ROOM, UNLIT, wall } from './facade.js';
+import { spread } from './haga-corners.js';
+import { edge } from './linne-row.js';
 import { onWall } from './on-wall.js';
-import { pierced, plain, round, side } from './lundby-ball-works.js';
+import { pierced } from './lundby-ball-works.js';
 
-const BRICK = paint('#9c6b59', 'brick'), EDGE = paint('#7d5647', 'brick'), FOOT = paint('#8f8a81', 'step'), SHEET = paint('#d5d8d7', 0), DARK = paint('#575b5c', 0), COPPER = paint('#8fb0a2', 'copper');
+const BRICK = paint('#9c6b59', 'brick'), EDGE = paint('#7d5647', 'brick'), FOOT = paint('#8f8a81', 'step'), SHEET = paint('#b7bcbd', 0), DARK = paint('#575b5c', 0), COPPER = paint('#8fb0a2', 'copper');
 const TILE = paint('#c2704a', 'tile'), SEDUM = paint('#6f6846', 'roofing'), WHITE = paint('#dddeda', 0), PANEL = paint('#c3c5c2', 0), DOOR = paint('#3f3a34', 'wood'), UNIT = paint('#e4e6e5', 0);
 
-// Local frame: x to the east wall, z south from the joint between 1918 and 1942; y = 0 is the ground halfway along the east side, 15.7 m, the rest heights over that.
+// Local frame: x to the east wall, z south from the joint between 1918 and 1942; y = 0 is the ground halfway along the east side (15.6 m in the game, 17.6 over the sea), the rest heights over that.
 const CORNICE = 19.5, EAVE = 22.9, RIDGE = 24.1, OFFICE = 11.5, YARD = 18.5;
 const OLD = [[-18.8, 0], [-1.4, 0], [-1.4, -38.2], [-18.8, -38.2]], NEW = [[-18.9, 32.4], [-0.6, 30.9], [-0.6, 0], [-18.9, 0]];
 const TOWER = [[-6.8, -32.2], [-1.4, -32.2], [-1.4, -38.3], [-2.3, -39.1], [-6.8, -39.1]], SHAFT = [[-9.1, -38], [-6.8, -38], [-6.8, -40.4], [-9.1, -40.4]];
@@ -18,9 +20,9 @@ const WING = [[-22.8, -38], [-9, -38], [-9, -60.3], [-22.8, -60.3]], BLOCK = [[-
 const DUCTS = [[-22.9, -14.4], [-18.8, -14.4], [-18.8, -18.8], [-22.9, -18.8]], LIFT = [[-21.8, -23.1], [-18.8, -23.1], [-18.8, -27.9], [-21.8, -27.9]];
 const ENTRANCE = [[-42.2, 18.6], [-32.6, 18.6], [-32.6, -21.2], [-42.2, -21.2]], LINKS = [[[-32.6, -14.4], [-22.9, -14.4], [-22.9, -19.1], [-32.6, -19.1]], [[-32.6, 5.9], [-22.6, 5.9], [-22.6, 0.6], [-32.6, 0.6]]];
 
+const SKIN = { reveal: EDGE };
 /** The floors of the works, [sill, top]. */
 const FLOORS = [[3.2, 5], [7.3, 9.3], [11.7, 13.7], [16, 18]];
-const spread = (t0, t1, n) => Array.from({ length: n }, (_, i) => t0 + ((t1 - t0) * (i + 0.5)) / n);
 
 function build(p, f, drop) {
   const foot = -drop - 0.5, make = (e, seed) => onWall(f, e, 0, 5200 + seed);
@@ -29,24 +31,25 @@ function build(p, f, drop) {
 
 /** The factory of 1918: tall recesses between piers on the long side, and a mansard of glass over the cornice. */
 function works(f, foot, make) {
-  const [, east, north, west] = round(OLD), w = make(east, 1), n = 9, end = 32.2, s = end / n;
-  pierced(w, 0, end, [[foot, 1.9, FOOT], [1.9, CORNICE, BRICK]], spread(0, end, n).map((t) => ({ t, w: 1.35, holes: [[0.6, 1.5], ...FLOORS], pane: { widths: [1, 1] } })));
+  const [, east, north, west] = edges(OLD), w = make(east, 1), n = 9, end = 32.2, s = end / n;
+  pierced(w, 0, end, [[foot, 1.9, FOOT], [1.9, CORNICE, BRICK]], spread(0, end, n).map((t) => ({ t, w: 1.35, holes: [[0.6, 1.5], ...FLOORS], pane: { widths: [1, 1] } })), SKIN);
   for (let i = 0; i <= n; i++) w.box(BRICK, Math.max(0, i * s - 0.75), Math.min(end, i * s + 0.75), 2.1, 18.7, 0, 0.3);
   w.box(BRICK, 0, end, 18.7, CORNICE, 0, 0.3);
   const back = make(north, 2); // only the part between the shaft and the corner shows
-  pierced(back, 7.7, north.len, [[foot, CORNICE, BRICK]], [10.2, 14.4].map((t) => ({ t, w: 1.1, holes: [[15.9, 17.7]], pane: { widths: [1, 1] } })));
+  pierced(back, 7.7, north.len, [[foot, CORNICE, BRICK]], [10.2, 14.4].map((t) => ({ t, w: 1.1, holes: [[15.9, 17.7]], pane: { widths: [1, 1] } })), SKIN);
   const rear = make(west, 3);
-  pierced(rear, 0, west.len, [[foot, 1.9, FOOT], [1.9, CORNICE, BRICK]], [2.7, 6.6, 12.6, 21].map((t) => ({ t, w: 1.35, holes: FLOORS, pane: { widths: [1, 1] } })));
-  for (const [e, t0, t1] of [[east, 0, end], [north, 7.7, north.len], [west, 0, west.len]]) {
-    const k = make(e, 4); k.box(EDGE, t0, t1, CORNICE - 0.3, CORNICE, 0, 0.45); k.box(DARK, t0, t1, CORNICE, CORNICE + 0.22, -0.3, 0.6);
+  pierced(rear, 0, west.len, [[foot, 1.9, FOOT], [1.9, CORNICE, BRICK]], [2.7, 6.6, 17.25].map((t) => ({ t, w: 1.35, holes: FLOORS, pane: { widths: [1, 1] } })), SKIN);
+  for (const [k, t0, t1] of [[w, 0, end], [back, 7.7, north.len], [rear, 0, west.len]]) {
+    k.box(EDGE, t0, t1, CORNICE - 0.3, CORNICE, 0, 0.45); k.box(DARK, t0, t1, CORNICE, CORNICE + 0.22, -0.3, 0.6);
   }
   // The east slope is glass from end to end.
   const slope = (t0, t1, y0, y1, d) => { const D = (y) => 0.1 - ((y - CORNICE) / (EAVE - CORNICE)) * 1.1 + d; return [w.P(t0, y0, D(y0)), w.P(t1, y0, D(y0)), w.P(t1, y1, D(y1)), w.P(t0, y1, D(y1))]; };
   const UP = [w.N[0], 0.4, w.N[2]], lights = 27;
   f.quad(DARK, ...slope(0, end, CORNICE, EAVE, 0), UP);
-  for (let i = 0; i < lights; i++) { const a = (end * i) / lights; w.pane(a + 0.07, a + end / lights - 0.07, 20.1, 22.4, { d: 0.02, depth: 0.05, widths: [1], frame: WHITE, lit: 0.3, blinds: 0.1 }); }
+  f.quad(WHITE, ...slope(0.1, end - 0.1, 20, 22.5, 0.03), UP);
+  for (let i = 0; i < lights; i++) { const a = 0.1 + ((end - 0.2) * i) / lights; f.quad(i % 7 === 3 ? LIT : i % 5 === 1 ? ROOM : UNLIT, ...slope(a + 0.05, a + (end - 0.2) / lights - 0.05, 20.08, 22.42, 0.05), UP); }
   // Dark sheet with arched windows on the other two sides.
-  for (const [e, t0, places] of [[north, 7.7, [10.4, 14.6]], [west, 0, [2.7, 7, 12.6, 21, 27]]]) {
+  for (const [e, t0, places] of [[north, 5.4, [9.6, 14.6]], [west, 0, [2.7, 7, 12.6, 27]]]) {
     const k = make(e, 5), D = -1.1;
     f.quad(DARK, k.P(t0, CORNICE, 0.1), k.P(e.len, CORNICE, 0.1), k.P(e.len + (e === north ? D : 0), EAVE, D), k.P(t0 - (e === west ? D : 0), EAVE, D), [k.N[0], 0.4, k.N[2]]);
     for (const t of places) {
@@ -57,12 +60,12 @@ function works(f, foot, make) {
   }
 }
 
-/** The corner tower, a storey higher than the cornice, and the chimney shaft that stands against its north side. */
+/** The corner tower, a storey higher than the cornice, and the chimney shaft in the corner between its west side and the works' north wall. */
 function tower(p, f, foot, make) {
-  const [inner, east, cut, north, west] = round(TOWER), top = RIDGE - 0.1, one = { widths: [1] };
-  pierced(make(east, 10), 0, east.len, [[foot, 1.9, FOOT], [1.9, top, BRICK]], [1.7, 4.4].map((t) => ({ t, w: 0.85, holes: [[0.6, 1.5], [3.2, 4.4], [11.8, 13.4], [16.1, 17.7]], pane: one })));
-  pierced(make(north, 11), 0, north.len, [[foot, 1.9, FOOT], [1.9, top, BRICK]], [{ t: 1.2, w: 0.8, holes: [[0.6, 1.5], [11.7, 12.9]], pane: one }, { t: 2.2, w: 0.9, holes: [[15.8, 17.3]], pane: one }, { t: 3.5, w: 0.8, holes: [[0.6, 1.5], [3.2, 4], [11.7, 12.9]], pane: one }]);
-  plain(f, cut, foot, top, BRICK); for (const e of [inner, west]) plain(f, e, EAVE - 0.4, top, BRICK);
+  const [inner, east, cut, north, west] = edges(TOWER), top = RIDGE - 0.1, one = { widths: [1] };
+  pierced(make(east, 10), 0, east.len, [[foot, 1.9, FOOT], [1.9, top, BRICK]], [1.7, 4.4].map((t) => ({ t, w: 0.85, holes: [[0.6, 1.5], [3.2, 4.4], [11.8, 13.4], [16.1, 17.7]], pane: one })), SKIN);
+  pierced(make(north, 11), 0, north.len, [[foot, 1.9, FOOT], [1.9, top, BRICK]], [{ t: 1.2, w: 0.8, holes: [[0.6, 1.5], [11.7, 12.9]], pane: one }, { t: 2.2, w: 0.9, holes: [[15.8, 17.3]], pane: one }, { t: 3.5, w: 0.8, holes: [[0.6, 1.5], [3.2, 4], [11.7, 12.9]], pane: one }], SKIN);
+  wall(f, cut, foot, top, BRICK); for (const e of [inner, west]) wall(f, e, CORNICE, top, BRICK);
   make(east, 12).quad(DOOR, 2.1, 4.1, 7.2, 9.1, 0.03);
   for (const [e, t, wide] of [[east, 3.05, 1.7], [north, 2.4, 2]]) { const [x, , z] = make(e, 13).P(t, 0, 0); f.window(x, z, ...e.n, 20, wide, 2.7, { arch: 0.95, frame: WHITE, fw: 0.12, out: 0.05, depth: 0.12, bars: [2, 1], lit: 0.4 }); }
   for (const [i, e] of [east, cut, north].entries()) { const w = make(e, 14 + i); w.box(EDGE, 0, e.len, CORNICE - 0.45, CORNICE, 0, 0.45); w.box(DARK, 0, e.len, CORNICE, CORNICE + 0.12, 0, 0.55); w.box(FOOT, 0, e.len, 2.1, 2.35, 0, 0.25); }
@@ -73,21 +76,21 @@ function tower(p, f, foot, make) {
 
 /** The plain half of 1942: a band of windows on every floor. */
 function south(f, foot, make) {
-  const [front, east, joint, west] = round(NEW), rows = [...FLOORS.slice(0, 4), [20, 21.9]].map(([a, b]) => [a, Math.max(b, a + 1.9)]);
+  const [front, east, joint, west] = edges(NEW), rows = [[3.2, 5.1], ...FLOORS.slice(1), [20, 21.9]];
   for (const [i, [e, n]] of [[front, 4], [east, 7], [west, 7]].entries()) {
     const w = make(e, 20 + i), s = e.len / n;
-    pierced(w, 0, e.len, [[foot, 1.2, FOOT], [1.2, EAVE, BRICK]], spread(0, e.len, n).map((t) => ({ t, w: s - 0.9, holes: rows, pane: { widths: [1, 1, 1] } })));
+    pierced(w, 0, e.len, [[foot, 1.2, FOOT], [1.2, EAVE, BRICK]], spread(0, e.len, n).map((t) => ({ t, w: s - 0.9, holes: rows, pane: { widths: [1, 1, 1] } })), SKIN);
     for (const [a] of rows) w.box(FOOT, 0, e.len, a - 0.14, a, 0, 0.1);
   }
-  plain(f, joint, foot, EAVE); // stands a little out of the older half
+  wall(f, joint, foot, EAVE, BRICK); // stands a little out of the older half
 }
 
 /** The office wing: three floors, arched windows on the lower two, and a tiled roof with a row of low windows along its raised middle. */
 function office(p, f, foot, make) {
-  const [, east, north, west] = round(WING), bays = spread(1, east.len, 5), g = 0.75;
+  const [, east, north, west] = edges(WING), bays = spread(1, east.len, 5), g = 0.75;
   for (const [i, e] of [east, north, west].entries()) {
     const w = make(e, 30 + i), places = e === north ? spread(0.4, e.len - 0.4, 4) : e === west ? spread(0, e.len, 5) : bays, wide = e === north ? 1.7 : 1.35;
-    pierced(w, 0, e.len, [[foot, g + 0.5, FOOT], [g + 0.5, OFFICE, BRICK]], places.map((t) => ({ t, w: wide, holes: e === north ? [[2.1, 3.6], [5.6, 7.4], [8.8, 10.3]] : [[8.8, 10.3]], pane: { widths: [1, 1], rails: [] } })));
+    pierced(w, 0, e.len, [[foot, g + 0.5, FOOT], [g + 0.5, OFFICE, BRICK]], places.map((t) => ({ t, w: wide, holes: e === north ? [[2.1, 3.6], [5.6, 7.4], [8.8, 10.3]] : [[8.8, 10.3]], pane: { widths: [1, 1] } })), SKIN);
     w.box(EDGE, 0, e.len, 4.3, 4.55, 0, 0.12);
     if (e !== north) for (const [k, t] of places.entries()) for (const [y, h] of [[2.1, 1.5], [5.5, 2.1]]) {
       const [x, , z] = w.P(t, 0, 0), gate = e === east && k === 2 && y < 3; // the way in, under the middle window
@@ -102,10 +105,13 @@ function office(p, f, foot, make) {
   f.quad(TILE, P(X.m + 0.3, Y.t, z0), P(X.m + 0.3, Y.t, -41), P(X.r, Y.r, -44), P(X.r, Y.r, z0), up);
   f.quad(TILE, P(X.w, Y.e, z0), P(X.w, Y.e, z1), P(X.r, Y.r, -44), P(X.r, Y.r, z0), up);
   f.quad(TILE, P(X.w, Y.e, z1), P(X.m, Y.m, z1), P(X.m + 0.3, Y.t, -41), P(X.r, Y.r, -44), up);
-  const light = make(side([X.m, -41], [X.m, z0]), 34); light.quad(BRICK, 0, light.len, Y.m, Y.t);
+  // What shows of the south wall beside the works, up to the hip, and the end of the raised part.
+  wall(f, edge([-22.8, -38], [-18.8, -38]), foot, (x) => Y.e + ((x - X.w) * (Y.m - Y.e)) / (X.m - X.w), BRICK);
+  f.tri(BRICK, P(X.m, Y.m, z1), P(X.m, Y.m, -41), P(X.m, Y.t, -41), [1, 0, 0]);
+  const light = make(edge([X.m, -41], [X.m, z0]), 34); light.quad(BRICK, 0, light.len, Y.m, Y.t);
   for (const t of spread(0.5, light.len - 0.5, 6)) light.pane(t - 0.55, t + 0.55, Y.m + 0.2, Y.t - 0.12, { d: 0.09, depth: 0.05, widths: [1, 1], frame: WHITE });
   const peak = -60.3, face = [[-9, OFFICE], [X.m, Y.m], [X.m, Y.t], [X.r, Y.r], [-22.8, OFFICE]];
-  for (let i = 1; i < 4; i++) f.tri(BRICK, P(face[0][0], face[0][1], peak), P(...face[i], peak), P(...face[i + 1], peak), [0, 0, -1]);
+  for (let i = 0; i < 3; i++) f.tri(BRICK, P(...face[4], peak), P(...face[i], peak), P(...face[i + 1], peak), [0, 0, -1]);
   for (const t of [6.6, 8.6]) gable.pane(t - 0.7, t + 0.7, 11.8, 13.2, { d: 0.09, depth: 0.05, widths: [1, 1], frame: WHITE });
   for (const s of [X.e, X.w]) p.box(0.14, 0.16, z1 - z0, DARK, s, OFFICE - 0.05, (z0 + z1) / 2);
   for (const z of [-46.5, -53.5]) { p.box(1.5, 2.4, 0.9, BRICK, -15.6, 15.2, z); p.box(1.65, 0.15, 1.05, DARK, -15.6, 16.4, z); }
@@ -113,14 +119,16 @@ function office(p, f, foot, make) {
 
 /** What stands west of the works: a square block under a pyramid roof, ducts, a lift, and the low entrance building with its links. */
 function yard(p, f, foot, make) {
-  const [front, , back, west] = round(BLOCK);
-  for (const [i, [e, n]] of [[front, 4], [back, 4], [west, 5]].entries()) pierced(make(e, 40 + i), 0, e.len, [[foot, 1.2, FOOT], [1.2, YARD, BRICK]], spread(0, e.len, n).map((t) => ({ t, w: 1.35, holes: FLOORS, pane: { widths: [1, 1] } })));
+  const [front, , back, west] = edges(BLOCK), upper = FLOORS.slice(1); // no low windows where a link stands
+  for (const [i, [e, places, rows]] of [[front, spread(0, front.len, 4), upper], [back, [6.3, 9.9], upper], [west, spread(0, west.len, 5), FLOORS]].entries()) {
+    pierced(make(e, 40 + i), 0, e.len, [[foot, 1.2, FOOT], [1.2, YARD, BRICK]], places.map((t) => ({ t, w: 1.35, holes: rows, pane: { widths: [1, 1] } })), SKIN);
+  }
   f.band(BLOCK, YARD - 0.3, YARD, 0.4, DARK); lid(f, p.grow(BLOCK, 0.4), [-24.7, -6.9], (x, z) => (x === -24.7 && z === -6.9 ? YARD + 3.4 : YARD), COPPER);
   for (const [ring, top] of [[DUCTS, 24.6], [LIFT, 19.7]]) { const [x, z] = [(ring[0][0] + ring[1][0]) / 2, (ring[0][1] + ring[2][1]) / 2]; f.walls(ring, foot, top, ring === LIFT ? BRICK : DARK); f.band(ring, top - 0.2, top, 0.12, PANEL); lid(f, ring, [x, z], top, DARK); }
   for (const x of [-22, -20.8, -19.6]) for (const z of [-17.6, -15.6]) p.cyl(0.4, 0.4, 0.8, 10, UNIT, x, 25, z);
-  for (const [i, e] of round(ENTRANCE).entries()) {
-    const w = make(e, 50 + i), n = Math.round(e.len / 3.2);
-    pierced(w, 0, e.len, [[foot, 0.3, FOOT], [0.3, 5.3, PANEL]], spread(0, e.len, n).map((t) => ({ t, w: e.len / n - 0.35, holes: [[1.2, 4.1]], pane: { widths: [1, 1], blinds: 0.15 } })));
+  for (const [i, e] of edges(ENTRANCE).entries()) {
+    const w = make(e, 50 + i), n = Math.edges(e.len / 3.2);
+    pierced(w, 0, e.len, [[foot, 0.3, FOOT], [0.3, 5.3, PANEL]], spread(0, e.len, n).map((t) => ({ t, w: e.len / n - 0.35, holes: [[1.2, 4.1]], pane: { widths: [1, 1], blinds: 0.15 } })), SKIN);
     w.box(WHITE, 0, e.len, 5, 5.5, 0, 0.12);
   }
   lid(f, ENTRANCE, [-37.4, -1.3], 5.3, SEDUM);
