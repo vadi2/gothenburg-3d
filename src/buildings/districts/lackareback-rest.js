@@ -9,13 +9,13 @@ const pane = (win, u, w, y) => ({ win, u, w, y });
 
 // The court: a door for each home on the outside; towards the court a terrace, a balcony above it, and dark boards on all but the middle homes.
 const HOME = 3.9;
-const court = (out, yard, homes) => flat(BROWN, { blind: 1, gable: BROWN, street: 1, cap: '#c9cac7', terrace: { unit: HOME, white: WHITE, alike: 1, fronts: [
+const court = (out, yard, homes) => flat(BROWN, { blind: 1, gable: BROWN, street: 1, grounded: undefined, cap: '#c9cac7', terrace: { unit: HOME, white: WHITE, alike: 1, fronts: [
   { to: out, parts: [{ door: DARK, u: 0.4, w: 1, over: 1 }, pane(1, 2, 1.2, [1, 2.1]), pane(2, 1, 1.9, [3.7, 4.9])] },
   { to: yard, parts: [{ board: DARK, raised: 1, once: 1, u: 0, w: HOME * (homes > 4 ? 2 : 1), y: [0.1, 5.4] }, { board: DARK, raised: 1, once: 1, u: HOME * (homes > 4 ? 3 : 2), w: HOME * (homes - (homes > 4 ? 3 : 2)), y: [0.1, 5.4] },
     pane(2, 0.7, 2.4, [0.2, 2.2]), pane(2, 0.7, 2.4, [3.1, 5]), { balcony: '#c4c6c3', u: 0.4, w: 3.1, y: 2.9, deep: 1.3 }] },
 ] } });
 // The new terraces: two floors, a door and a window to the street, wide windows to the garden.
-const row = (out, garden) => flat(WHITE, { blind: 1, gable: WHITE, terrace: { unit: 6.2, white: '#4a4d4f', fronts: [
+const row = (out, garden) => flat(WHITE, { blind: 1, gable: WHITE, grounded: undefined, terrace: { unit: 6.2, white: '#4a4d4f', fronts: [
   { to: out, parts: [{ door: DARK, u: 0.8, w: 1, over: 1 }, pane(2, 3, 2, [0.9, 2.2]), pane(1, 0.8, 1, [3.7, 5]), pane(2, 3, 2, [3.7, 5])] },
   { to: garden, parts: [pane(3, 1, 4, [0.2, 2.3]), pane(2, 0.8, 1.9, [3.5, 5]), pane(2, 3.6, 1.7, [3.5, 5])] },
 ] } });
@@ -24,6 +24,7 @@ const closed = { blind: 1, gable: RED, brick: 1, shut: 1, sober: 1 };
 export const LOOKS = {
   gunWest: court([-0.82, -0.57], [0.82, 0.57], 3),
   gunNorth: court([-0.25, 0.97], [0.25, -0.97], 5),
+  gunLong: court([-0.25, 0.97], [0.25, -0.97], 6),
   gunEast: court([0.82, 0.57], [-0.82, -0.57], 3),
   gunSouth: court([0.12, -0.99], [-0.12, 0.99], 5),
   gunHouse: flat(BROWN, { cap: '#c9cac7' }),
@@ -34,7 +35,7 @@ export const LOOKS = {
   vattBay: { style: LAMELLA, walls: [RED], ...closed, plain: 1, roof: 'gabled', sheet: '#737b7f', pitch: 0.16, steep: 1, eaves: 0.1, lights: 0, stack: 0 },
   vattOffice: flat(RED, { brick: 1 }),
   vattTank: flat('#b1b2ad', { blind: 1, gable: '#b1b2ad', shut: 1, sober: 1, cap: '#b1b2ad' }),
-  vattPump: flat('#c9cac7', { blind: 1, gable: '#c9cac7', sober: 1 }),
+  vattPump: flat('#c9cac7', { blind: 1, gable: '#c9cac7', shut: 1, sober: 1 }),
   vattShed: flat(DARK, { shut: 1, cap: DARK }),
 
   larSouth: row([0.58, -0.81], [-0.58, 0.81]),
@@ -46,7 +47,8 @@ export const LOOKS = {
 // Middle of each house on the map, x east and z south in metres, by look.
 const HOUSES = {
   gunWest: [[3151.4, 4667.6], [3159.7, 4675.0]],
-  gunNorth: [[3212.4, 4634.4], [3189.8, 4642.4], [3170.8, 4649.4]],
+  gunNorth: [[3189.8, 4642.4]],
+  gunLong: [[3212.4, 4634.4], [3170.8, 4649.4]],
   gunEast: [[3227.2, 4648.8], [3234.2, 4657.1], [3242.8, 4664.1]],
   gunSouth: [[3187.9, 4678.1], [3206.3, 4678.1], [3224.6, 4678.2]],
   gunHouse: [[3206.7, 4657.6]],
