@@ -16,7 +16,7 @@ export const LOOKS = {
   // Two floors of rough pale stone, four of patterned brown brick with a pale band under the top one; a copper shell in a round gable to either side, a gable of brick between the bays towards the square.
   skaneCastle: house(CASTLE, { foot: [7, STONES], sheet: '#5f3d39', dormers: 0, art: [
     { kind: 'course', away: YARD, min: 1.2, skip: [-0.8, 0.6], hex: '#d3d1c8', at: [[6.9, 0.25], [17, 0.35]] },
-    { kind: 'arches', to: SQUARE, away: YARD, min: 4, low: 1, wall: STONES, dark: '#8d8f8a', frame: '#4a3a34', every: 3 }, { kind: 'hoods', to: SQUARE, away: YARD, min: 4, hex: '#26272a', every: 3, r: 1.15, y: 2.1 },
+    { kind: 'stonearches', to: SQUARE, away: YARD, min: 4, wall: STONES, dark: '#8d8f8a', frame: '#4a3a34', every: 3 }, { kind: 'hoods', to: SQUARE, away: YARD, min: 4, hex: '#26272a', every: 3, r: 1.15, y: 2.1 },
     bell(E, 9, 6.4, 4.6, { min: 14, hex: CASTLE, laid: 1 }), bay(E, 9, { hex: CASTLE, shell: 2.3 }),
     { kind: 'rondel', to: [0.99, 0.03], near: [1163.55, -1123.7], min: 2, hex: IRON, at: [7.2, 10.6, 14, 17.4], r: 3, c: 2, bars: 1 },
     bell(SQUARE, 0, 7.2, 5.6, { near: [1148.45, -1134.6], hex: CASTLE, laid: 1, eye: 1 }), ...stack(SQUARE, 0, 3.4, [3, 4, 5], { near: [1148.45, -1134.6] }),
