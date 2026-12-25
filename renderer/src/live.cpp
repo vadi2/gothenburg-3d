@@ -36,14 +36,14 @@ void Live::frame(bool moved, uint32_t spp) {
   pass(pR, {{1, r.film}, {6, guide[a]}, {7, tmp[N & 1]}, {12, pic[a]}, {10, pic[b]}, {11, r.moves}}, true); light = pic[a];
   const float flakes = c.snow[1]; if (count || flakes > 0) {
     if (!pP) { auto m = g.shader("sparks", shaderSource("sparks.wgsl")); pP = g.compute("splat", m, "splat"); pJ = g.compute("join", m, "join"); pF = g.compute("flakes", m, "flakes"); uP = g.buffer("sparks", 144, WGPUBufferUsage_Uniform); }
-    struct { View v; uint32_t res[2], count; float scale, pupil[2], fog, time, low[3], cell; uint32_t box[3], pad, traced[2]; float keep; uint32_t pad2; } q{v, {w, h}, count, c.lightScale, {c.lens[0], c.lens[1]}, c.fog[0], c.time, {}, 1, {}, 0, {rw, rh}, fresh ? 0.f : memcmp(&v, &old, sizeof v) ? .75f : .93f, 0}; static_assert(sizeof q == 144); q.v.pad = c.focus;
+    struct { View v; uint32_t res[2], count; float scale, pupil[2], fog, time, low[3], cell; uint32_t box[3], fixed, traced[2]; float keep; uint32_t pad2; } q{v, {w, h}, count, c.lightScale, {c.lens[0], c.lens[1]}, c.fog[0], c.time, {}, 1, {}, fixed, {rw, rh}, fresh ? 0.f : memcmp(&v, &old, sizeof v) ? .75f : .93f, 0}; static_assert(sizeof q == 144); q.v.pad = c.focus;
     if (flakes > 0) { q.cell = cbrtf(1 / flakes); const float drift[3] = {.55f, -1.25f, .2f}, reach = 14; // the box around what the camera sees, in cells that sink with the snow
       for (int i = 0; i < 3; i++) { float lo = v.eye[i], hi = lo; for (int s = 0; s < 4; s++) { float e = v.eye[i] + reach * (v.fwd[i] + v.right[i] * v.tanX * (s & 1 ? 1.2f : -1.2f) + v.up[i] * v.tanY * (s & 2 ? 1.2f : -1.2f)); lo = std::min(lo, e); hi = std::max(hi, e); }
         q.low[i] = floorf((lo - drift[i] * c.time) / q.cell); q.box[i] = uint32_t(floorf((hi - drift[i] * c.time) / q.cell) - q.low[i]) + 1; } }
     g.write(uP, &q, sizeof q);
     auto run = [&](WGPUComputePipeline pipe, const std::vector<std::pair<uint32_t, Bind>>& in, uint32_t x, uint32_t y) { auto lay = wgpuComputePipelineGetBindGroupLayout(pipe, 0); groups.push_back(bindGroup(g, lay, in)); wgpuBindGroupLayoutRelease(lay);
       auto s = wgpuCommandEncoderBeginComputePass(e, nullptr); wgpuComputePassEncoderSetPipeline(s, pipe); wgpuComputePassEncoderSetBindGroup(s, 0, groups.back(), 0, nullptr); wgpuComputePassEncoderDispatchWorkgroups(s, x, y, 1); wgpuComputePassEncoderEnd(s); wgpuComputePassEncoderRelease(s); };
-    auto points = [&](WGPUComputePipeline pipe, uint32_t many, std::pair<uint32_t, Bind> from, bool lamps = false) { const uint32_t n = (many + 63) / 64, x = std::min(n, 1024u); std::vector<std::pair<uint32_t, Bind>> in{{0, uP}, from, {2, guide[a]}, {3, heap}}; if (lamps) in.push_back({6, shows}); run(pipe, in, x, (n + x - 1) / x); };
+    auto points = [&](WGPUComputePipeline pipe, uint32_t many, std::pair<uint32_t, Bind> from, bool lamps = false) { const uint32_t n = (many + 63) / 64, x = std::min(n, 1024u); std::vector<std::pair<uint32_t, Bind>> in{{0, uP}, from, {2, guide[a]}, {3, heap}}; if (lamps) { in.push_back({6, shows}); in.push_back({7, r.film}); } run(pipe, in, x, (n + x - 1) / x); };
     if (count) points(pP, count, {1, sparks}, true); if (flakes > 0) points(pF, q.box[0] * q.box[1] * q.box[2], {4, pic[a]});
     run(pJ, {{0, uP}, {3, heap}, {4, pic[a]}, {5, lit}}, (w + 7) / 8, (h + 7) / 8); light = lit;
   }
