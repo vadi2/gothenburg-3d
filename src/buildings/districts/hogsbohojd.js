@@ -26,7 +26,7 @@ export const LOOKS = {
   vaxelCare: rebuilt('#d9d8d3', { roof: 'flat', felt: WHITE, cap: '#e2e3e1', board: 0.4, plain: 1, balcony: undefined }),
   // Garages between the rows, each under a small hipped roof.
   vaxelGarage: { style: PLAIN, walls: ['#8a6458'], pitch: 0.5, roof: 'hipped', felt: '#9a5f4c', plain: 1 },
-  vaxelGarageRow: { style: PLAIN, walls: ['#8a6458'], pitch: 0.4, roof: 'gabled', felt: '#8f6153', plain: 1 },
+  vaxelGarageRow: { style: PLAIN, walls: ['#8a6458'], pitch: 0.4, roof: 'gabled', felt: '#6f5b50', plain: 1 },
   hojdenWhite: recent('#bfbdb7'),
   hojdenRose: recent('#9c897f'),
   hojdenPoint: recent(SAGE, { brick: 0, yard: undefined }),
@@ -59,6 +59,7 @@ const HOUSES = [
   [-3130, 3539, 'courtHouse', LOW], [-3178, 3760, 'courtHouse', LOW], [-2875, 3725, 'courtHouse', LOW], [-2974, 3676, 'courtHouse', LOW],
   [-3074, 3686, 'courtHouse', LOW], [-3166, 3666, 'courtHouse', LOW], [-3155, 3640, 'courtHouse', LOW], [-3067, 3598, 'courtHouse', LOW],
   [-2974, 3640, 'courtHouse', LOW], [-3124, 3849, 'courtHouse', LOW], [-3136, 3902, 'courtHouse', LOW], [-2783, 3791, 'courtHouse', LOW],
+  [-3323, 3944, 'hojdStore', 24, 1],
 ];
 
 // West, north, east and south of the terraces, in metres; what stands there in the parts that pipeline/blocks/hogsbohojd_rows.py cuts them into.
