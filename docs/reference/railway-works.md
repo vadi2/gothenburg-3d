@@ -19,8 +19,9 @@ aerial photo of 2025 (Ortofoto, CC0). No photo from the street was found: **wall
 
 ## The villas of Skälltorp, x -505 to -250, z -3130 to -2712
 About 130 houses on the slope between the railway and the wooded hill, all read off the same photo; nothing here has been seen from the street.
-- **By the railway street:** a row of low garages of dark felt that open east onto their own lane, then five twin houses of two floors under low dark roofs (-519,-3096 to -491,-2988), seven single ones like them in lighter grey (-499,-3112 to -468,-2998), and two rows of one floor under pale sheet (-459,-2976; -486,-2965).
+- **By the railway street:** a row of low garages of dark felt that open east onto their own lane, then five twin houses of two floors under low dark roofs (-519,-3096 to -491,-2988), seven single ones like them in lighter grey (-499,-3112 to -468,-2998), and two rows of one floor under grey sheet (-459,-2976; -486,-2965).
 - **East and south of these:** villas from many decades, gabled with orange or brown tiles or dark felt, about a third with a gable or a dormer across. A red hipped house with panels on all slopes at -415,-3025, a pale house with a paved forecourt by the street at -446,-2756.
+- Walls, fences and hedges round the plots: the city's survey, `pipeline/plot_edges.py`.
 - **At -303,-2778** a round tent of pale sheets, 10 m wide. On the plot at -481,-2749 the map still has a house; the photo shows gravel.
 
 ## How it is built
