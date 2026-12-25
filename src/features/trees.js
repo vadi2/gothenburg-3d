@@ -103,8 +103,8 @@ export default {
       const mask = yield* paintMask(withStrips(meta.extent_m), { landuse, woods: [...mapped.woods, ...mapped.groves], buildings: [...buildings, ...(ctx.modelled ?? [])], water, segments, points, tracks });
       const planted = yield* plant(mask, mapped.trees, ctx, segments, heights(canopy), meta.extent_m);
       // Lamps, benches, tram masts and hire bikes stand where they are drawn by now, not quite where the raster has them: no trunk inside one.
-      // Nor inside a house just beyond the map: those come while the trees are being planted.
-      while ((ctx.furniture && !ctx.furniture.done) || ctx.outskirtsComing) yield true; // ends the turn
+      // Nor inside a house just beyond the map: those came while the trees were being planted, which waited for them.
+      while (ctx.furniture && !ctx.furniture.done) yield true; // ends the turn
       const { room, placed } = ctx.furniture ?? {}, trees = [];
       for (const [i, t] of planted.entries()) {
         if (i % 500 === 499) yield;
@@ -521,11 +521,16 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
 
   for (const [x, z] of GIVEN.flatMap((b) => b.trees)) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: 0.5 + lot() * 0.16, sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in beds that are known
   for (const [x, z, s] of ctx.gardenTrees ?? []) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: s * (0.92 + lot() * 0.16), sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in the garden of a landmark
-  for (const [x, z, , tall, spruce, luck, a] of ctx.edgeTrees ?? []) { // sown by outskirts.js right beyond the map, some closer than its simple models can bear
+  // Sown by outskirts.js right beyond the map, where one rides so close that its simple models would show. They come late on a slow line.
+  while (ctx.outskirtsComing) yield true;
+  for (const [x, z, , tall, spruce, luck, a] of ctx.edgeTrees ?? []) {
     if (++n % 200 === 0) yield;
     const sp = spruce ? SPRUCE : luck < BIRCHES ? BIRCH : LINDEN;
     const known = x > mask.minx && x < mask.maxx && z > mask.minz && z < mask.maxz; // the raster ends before the last of them
-    if ((!known || free(x, z, [])) && !crowded(x, z, 2.2)) trees.push({ x, z, sp, s: tall / TOP[sp], sunk: 0, a, tint: (luck * 7) % 1, wide: 1, next: undefined });
+    if ((known && !free(x, z, streetsAt(x, z))) || crowded(x, z, 2.2) || ctx.farLineAt?.(x, z)) continue; // the last: streets and paths out there
+    const k = bucket(x, z), t = { x, z, sp, s: tall / TOP[sp], sunk: 0, a, tint: (luck * 7) % 1, wide: 1, next: taken.get(k) };
+    trees.push(t);
+    taken.set(k, t);
   }
 
   // Most tram masts are not on the map. catenary.js has put them up by now, as a rule.
