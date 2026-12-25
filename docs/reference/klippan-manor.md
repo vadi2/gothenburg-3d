@@ -20,7 +20,7 @@ In `src/buildings/districts/klippan-new.js`: the office (-3440,1922), the lawn f
 the black terrace (-3450,2004) and the black shed (-3424,1962).
 
 Read off slanting aerial photos, so assumed: the sides nobody photographed from the ground (the office's south-west side, the flats' side to the lane and their door there), where the higher part of the big block begins
-and that it is about 31.7 m high, the sizes and the places of single windows.
+and that it is about 31.7 m high, the height of the terrace (6.2 m over its foot; the survey says 4.7, too low for its two floors), the sizes and the places of single windows.
 
-**What still differs:** the big block's windows are small, dark and upright, not white-framed, and two stacks of white balconies hang on its south side; the terrace has reddish porches in the yard; the galleries of the lawn flats
+**What still differs:** the big block's windows are small, dark and upright, not white-framed, and two stacks of white balconies hang on its south side; the terrace is black down to the ground, with a lopsided roof that ends in gables and reddish porches in the yard, in the game it stands on stone under a hipped one; the galleries of the lawn flats
 have rails of tubes, in the game they look closed from afar.

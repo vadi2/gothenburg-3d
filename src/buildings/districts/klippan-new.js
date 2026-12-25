@@ -54,11 +54,11 @@ export const LOOKS = {
   klippanBigTop: { ...BIG, overlook: 1, balcony: [[-0.506, 0.862], [0.862, 0.506]].map((to) => ({ cols: ['#51575c'], every: 4, min: 10, to, both: 1 })) },
 };
 
-const HOUSES = [
+const HOUSES = [ // the terrace: its gable is about 7.6 m from the ground beside a white cube of 8.4 on the slanting photo; the survey's 4.7 is too low for two floors
   [-3439.9, 1922.3, 'klippanOffice', undefined, undefined, undefined, 2], [-3415.3, 1885.1, 'klippanLawn', undefined, undefined, undefined, 3],
   ...[[-3442.2, 1955.4], [-3463.3, 1975.2], [-3492.2, 1989.9]].map((p) => [...p, 'klippanRow', undefined, undefined, undefined, 3]), [-3509.3, 2020.1, 'klippanRowWest', undefined, undefined, undefined, 3],
   ...[[-3438.8, 1983.5], [-3459, 1999.6], [-3482.6, 2012.7]].map((p) => [...p, 'klippanCube', undefined, undefined, undefined, 3]),
-  [-3449.5, 2004, 'klippanTerrace', undefined, undefined, undefined, 2], [-3423.6, 1962, 'klippanShed'],
+  [-3449.5, 2004, 'klippanTerrace', 62, 1, undefined, 2], [-3423.6, 1962, 'klippanShed'],
   [-3476, 1945.1, 'klippanBig', undefined, undefined, undefined, 7], [-3489.3, 1926.5, 'klippanBigTop', undefined, undefined, undefined, 10],
 ];
 
