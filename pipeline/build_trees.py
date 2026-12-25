@@ -109,7 +109,7 @@ MAPLES = [(-909.6, -2752.0), (-918.5, -2751.0)]
 POPLARS = [(-2394.4, 2484), (-2394.8, 2479.2), (-2392.8, 2473.6), (-2390.4, 2468.8), (-2378.8, 2462.4), (-2367.2, 2464.4), (-2358.8, 2485.6), (-2357.6, 2479.6)]
 # Rows of one shape (y north): Östra Hamngatan's limes, cut back to the same knots (docs/reference/stora-nygatan-ostra-hamngatan.md), and the low, broad
 # trees before the ground floors on both sides of the stops at Kungsportsplatsen. Olskroken, from the city's aerial photo of 2025 and docs/reference/margarine-works.md:
-# the cherries on the north side of Ejdergatan, crown to crown, and the six large ones of Svangatan's limes. The canopy map hardly sees either row.
+# the cherries on the north side of Ejdergatan, crown to crown, and the six large ones of Svangatan's limes. The canopy map has the cherries uneven and mostly too low, and hardly sees the limes.
 ROWS = [("pollard", shapely.Polygon([(74, -100), (104, -98), (155, -290), (140, -320), (130, -320)])),
         ("low", shapely.Polygon([(168, -312), (194, -302), (204, -358), (192, -362), (168, -330)])), ("low", shapely.Polygon([(143, -344), (152, -342), (178, -380), (168, -386)])),
         ("gean", shapely.LineString([(2193, 1515), (2302, 1496.3)]).buffer(3)),
