@@ -65,7 +65,7 @@ function shell(p, f, drop, ring, slopes) {
   p.prism(up, RIDGE - 0.05, RIDGE, slopes(0), slopes(0));
 }
 
-/** The round bay on a street corner with three iron balconies and an attic of its own; ends in a red bell roof, whose top is returned. */
+/** The round bay on a street corner with three iron balconies and an attic of its own; ends in an eight-sided red bell roof, whose top is returned. */
 function turret(p, f, c, r = 3.15) {
   const A = around(p, c, 16), H = 20.3, nn = [c.n[0], 0, c.n[1]];
   A.stack([[2.1, 3.0], [r + 0.05, 3.75]], LIGHT); f.walls(A.ring(r), 3.75, H, WALL); for (const [y0, y1, d, h] of [[3.75, 4.12, 0.22, LIGHT], [7.45, 7.6, 0.07, TRIM], [10.85, 10.98, 0.05, TRIM], [14.1, 14.4, 0.16, LIGHT], [16.95, 17.08, 0.08, LIGHT], [17.38, 17.7, 0.34, LIGHT], [H - 0.35, H - 0.18, 0.14, LIGHT], [H - 0.18, H, 0.3, LIGHT]]) f.band(A.ring(r), y0, y1, d, h);
@@ -78,7 +78,7 @@ function turret(p, f, c, r = 3.15) {
   const [gx, gz] = [c.x + c.n[0] * r * 0.985, c.z + c.n[1] * r * 0.985], P = onto(gx, gz, c.n), K = 10, arc = (s, v) => Array.from({ length: K + 1 }, (_, i) => [Math.cos((i * Math.PI) / K) * s, 20.15 + Math.sin((i * Math.PI) / K) * v]);
   f.block(gx, gz, ...c.n, 2.3, 17.7, 20.15, 0.24, LIGHT); for (const s of [-0.45, 0.45]) { const [x, , z] = P(s, 0); f.window(x, z, ...c.n, 18.15, 0.68, 1.6, { ...o, frame: LIGHT, bars: [0, 1], fw: 0.08, proud: 0.24, depth: 0.12 }); }
   { const a = arc(1.35, 1.25), b = arc(1.0, 0.92); for (let i = 0; i < K; i++) { f.quad(LIGHT, P(...a[i], 0.34), P(...a[i + 1], 0.34), P(...b[i + 1], 0.34), P(...b[i], 0.34), nn); f.tri(RED, P(...b[i], 0.25), P(...b[i + 1], 0.25), P(0, 20.15, 0.25), nn); const u = a[i][0] + a[i + 1][0]; f.quad(RED, P(...a[i], 0.34), P(...a[i + 1], 0.34), P(...a[i + 1], -1.6), P(...a[i], -1.6), [c.n[1] * u, 1.4, -c.n[0] * u]); } }
-  A.stack([[r + 0.32, H], [r + 0.1, H + 0.25], [r - 0.1, H + 1.1], [2.6, H + 2], [1.8, H + 2.65], [1.15, H + 2.95], [1.05, H + 3.2]], RED);
+  A.stack([[r + 0.32, H - 0.05], [r + 0.32, H + 0.05]], RED); around(p, c, 8).stack([[r + 0.45, H], [r + 0.22, H + 0.25], [r, H + 1.1], [2.7, H + 2], [1.9, H + 2.65], [1.25, H + 2.95], [1.1, H + 3.2]], RED);
   return H + 3.15;
 }
 
@@ -91,9 +91,9 @@ function south(p, f, drop) {
   for (const [e, ts] of [[S, spread(0.5, S.len - 2.3, 4)], [E, spread(2.4, E.len - 0.4, 9)]]) {
     const F = front(f, e); ts.forEach((t, i) => { column(F, t, 1.05); ground(p, F, t, e === E && i === 4 ? 'door' : 'window'); });
     if (e === S) awning(f, at(e, (ts[0] + ts[1]) / 2), e.n, 5.4, 2.65, 3.3, 1.3, WINE);
-    F.lines(SILL.map((y) => y + 1.1), 0.07, TRIM); teeth(f, e); for (const t of e === S ? [0.25, S.len - 2.1] : [2.1, E.len - 0.25]) F.drain(t, -drop, 17, SASH, 0.24);
+    F.lines(SILL.map((y) => y + 1.1), 0.07, TRIM); teeth(f, e); for (const t of e === S ? [0.25, S.len - 2.65] : [2.65, E.len - 0.25]) F.drain(t, -drop, 17, SASH, 0.24);
   }
-  yard(f, all, [4, 5, 8, 9], [1.2, ...SILL], o); ground(p, front(f, C), C.len / 2, 'shop');
+  yard(f, all, [4, 5, 7], [1.2, ...SILL], o); ground(p, front(f, C), C.len / 2, 'shop');
   for (const [x, z] of [[-920.5, 984], [-926, 987], [-924.5, 995], [-932, 1002], [-938, 1000.5]]) f.chimney(x - O[0], z - O[1], TOP - 0.3, RIDGE + 1.6, 1.2, 0.8, CHIMNEY);
   const c = corner(S, E, 3), y = turret(p, f, c); // the onion and its long finial
   p.lathe([[1.0, 0], [1.28, 0.3], [1.42, 0.75], [1.34, 1.2], [1.05, 1.65], [0.6, 2.05], [0.3, 2.3], [0.2, 2.6], [0.34, 2.72], [0.3, 2.9], [0.1, 3.05], [0.08, 3.9], [0.2, 4.0], [0.06, 4.15], [0.02, 5.6]], 16, LEAD, c.x, y, c.z);
@@ -105,7 +105,7 @@ function north(p, f, drop) {
   for (const [e, ts] of [[E, COLUMNS], [N, SIDE]]) for (const t of ts) hood(f, ...at(e, t), e.n, EAVE, 0.72, 1.7, LIGHT, 0.32);
   middle(p, f, F);
   for (const H of [F, G]) { H.lines(SILL.map((y) => y + 1.1), 0.07, TRIM); teeth(f, H.e); }
-  for (const [H, ts] of [[F, [0.25, MIDDLE, E.len - 2.1]], [G, [2.1, N.len - 0.25]]]) for (const t of ts) H.drain(t, -drop, 17, SASH, 0.24);
+  for (const [H, ts] of [[F, [MIDDLE, E.len - 2.65]], [G, [2.65, N.len - 0.25]]]) for (const t of ts) H.drain(t, -drop, 17, SASH, 0.24);
   yard(f, all, [4, 6, 7], [1.2, ...SILL], o); ground(p, front(f, C), C.len / 2, 'shop');
   for (const [x, z, w = 1.2] of [[-912.5, 949.5, 1.5], [-919, 948.8], [-925.5, 949], [-932, 951.5], [-917.2, 956], [-918.5, 960.5], [-923.3, 968.5, 1.5], [-924.5, 972.5, 1.5]]) f.chimney(x - O[0], z - O[1], TOP - 0.3, RIDGE + 1.6, w, 0.8, CHIMNEY);
   pyramid(p, f, [-922.4 - O[0], 961 - O[1]], E.n, 5.2, EAVE - 1, 21.6, 24.6, PALE, [0, 1, 2, 3]); // over the stairs in the yard
