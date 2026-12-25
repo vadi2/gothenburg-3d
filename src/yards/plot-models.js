@@ -1,7 +1,7 @@
 // Shapes for the edges of plots: a picket fence, an iron railing, and low walls of split granite and of smooth blocks. Each piece is one metre long along z, so that
 // the feature can stretch it a little; colours are multiplied with that of the instance.
 import { model, box } from '../features/street-models.js';
-import { pieces, without, CLEAN } from './plot-look.js';
+import { pieces, without, CLEAN, PLAIN } from './plot-look.js';
 import { DEEP, DOWN } from './garden-steps.js';
 
 export const STEEL = [[0.3, 0.31, 0.3], [0.045, 0.075, 0.05]]; // galvanised, or in green plastic. Linear.
@@ -89,7 +89,7 @@ export function terraceWall(THREE, far = false) {
 /** A plain wall of concrete or render under a flat cap, one metre high: for walls too high for stoneWall(). */
 export function plainWall(THREE) {
   const parts = [[without(box(THREE, 0.24, 1.2, 1, 0, 0.34, 0), ['y', 'z']), '#ffffff'], [without(box(THREE, 0.32, 0.06, 1, 0, 0.97, 0), ['z']), '#dcdcdc']];
-  return pieces(THREE, model(THREE, parts), parts, () => 0);
+  return pieces(THREE, model(THREE, parts), parts, () => PLAIN);
 }
 
 /** A fence of steel mesh, for what lies along a track, a school or a sports ground: posts, three rails and thin wires, a third higher than the pickets.
