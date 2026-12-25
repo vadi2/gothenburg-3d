@@ -84,7 +84,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
   const ways = WAYS.map((which) => ctx.roadsNearby(which));
   /** m from the kerb of the nearest street, less than 0 on the carriageway. */
   const fromKerb = (x, z) => { const way = ways[1](x, z, 8); return way ? way.dist - halfOf(way, x, z) : 8; };
-  const onPavement = (x, z) => { const way = ways[1](x, z, 8); return way && KERBED.has(way.seg.cls) && way.dist < halfOf(way, x, z) + PAVED - 0.35 && pavedSide(way, x, z); };
+  const onPavement = (x, z) => { const way = ways[1](x, z, 8), paved = way && KERBED.has(way.seg.cls) ? pavementWidth(way, x, z) : 0; return paved > 0 && way.dist < halfOf(way, x, z) + paved - 0.2; };
   /** May a piece stand here? Asked every 0.4 m (STEP / 2), so whatever is thinner has to be found from a quarter of a metre away: the glass of a shelter. */
   const open = (x, z, kind) => {
     const half = kind === 'hedge' ? 0.4 : kind === 'wall' ? 0.18 : 0.05;
