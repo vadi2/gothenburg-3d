@@ -3,6 +3,7 @@ And the strips of grass outside them that the map does not know, along quays, st
 
 Usage: python3 -I pipeline/inner_yards.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, pyproj, pyshp, shapely, 11 GB of memory and six minutes)
 Run after build_city.py, split_blocks.py, car_park_ground.py and level_streets.py, whose heights tell what is a bank. Running it twice changes nothing.
+Run it on the landuse.json there is, not on a fresh one: asphalt it laid earlier stays also where inner_paving.py has since made the ground paved.
 
 Source: Ortofoto 2025 by Göteborgs Stad, CC0, taken before the leaves came out.
 What is a yard: ground from which one sees house walls, and no street, in most directions. The map knows few of them, and what it has mapped stays.

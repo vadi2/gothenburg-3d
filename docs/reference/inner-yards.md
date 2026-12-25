@@ -8,8 +8,8 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
 - Lawn, gravel or paved: the city's aerial photo of 2025, taken before the leaves came out. Green is lawn. Grey in the sun stays paved. The rest is gravel, but where the game already draws grass that grass stays unless the photo clearly shows gravel.
 
 - Outside the yards the game knows paved ground only every 32 m. Between a paved point and one of grass it draws ragged blots of grass on the slabs; `pipeline/inner_paving.py`
-  therefore makes each point that was in between paving or grass, as the photo shows (south of the river: 1246 paving, 230 grass; 1249, where it shows both, stay ragged). Where the photo shows grass on ground that would be drawn as paving, a strip of grass
-  lies there (about 430 strips, 6.2 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
+  therefore paves the points in between where the photo shows hardly any green or brown (1195, in the script's box `SOUTH`, which takes in Lindholmen, without Team B's districts); the rest stay ragged. Where the photo shows grass on ground that would be drawn as paving, a strip of grass
+  lies there (439 strips, 6.3 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
   drawn as grass, or as gravel with weeds (what the game invents on paved land far from houses), asphalt does (169 pieces, 62 ha: Frihamnen's piers, the bus yard at Gullbergsvass,
   the field and the car parks on Heden, Ullevi's forecourt). It closes over the rows of cars and up to the kerb, the wall and the water, but not over
   anything green of more than 120 m². In the shade of a house asphalt is told from grass by its blue: only the sky lights it (`COLD`); where it is darker still, nothing is laid. Not over the cuttings where highways and railways go underground, and not in Team B's districts. The strips add no trees of their own: those stand
