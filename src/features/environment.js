@@ -15,6 +15,7 @@
 // The sky-*.js files are parts of this feature, not features of their own: main.js renders a frame
 // between features, so four features would load noticeably slower than one.
 import { CLEAR, LOOK_DOWN } from '../core/tall-fog.js';
+import { overGround } from '../core/sun-shadow.js';
 import { sunAt, paletteAt } from './sky-model.js';
 import { addLampGlow } from './sky-lamps.js';
 import { addRain } from './sky-rain.js';
@@ -111,8 +112,7 @@ export default {
       uniforms.time.value += dt;
       camera.getWorldDirection(view);
       const riding = ctx.mode === 'ride' && ctx.player;
-      const ground = ctx.heightAt(camera.position.x, camera.position.z);
-      const height = Math.max(0, camera.position.y - ground);
+      const height = Math.max(0, overGround(ctx));
       // Seen from high up at night, a camera is set for the street lamps: roofs and squares without lamps go nearly black.
       sky.aloft = sky.night * THREE.MathUtils.smoothstep(height, 50, 250);
       hemi.intensity = pal.hemiI * (1 - 0.45 * sky.aloft);

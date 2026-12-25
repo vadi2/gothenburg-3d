@@ -5,6 +5,7 @@
 // From the air core/sun-shadow.js has a shade of its own instead. A part of the environment feature, in both levels.
 import * as THREE from 'three';
 import './sky-bounce.js'; // it changes the same line: the light from sunlit walls stays as it is
+import { overGround } from '../core/sun-shadow.js';
 import { CELL, GROUND_BASE, GROUND_CELL, GROUND_STEP, SIDE, TOP_STEP, gridOf } from '../core/open-sky.js';
 
 const HIDDEN = [0.42, 0.37, 0.31]; // light from a wall, as part of that from the sky it hides
@@ -59,8 +60,7 @@ export function addOpenSky(ctx) {
   ctx.onUpdate(() => {
     // Not before every feature is up: until then houses are still taken from the list or made higher.
     if (!asked) { asked = true; ctx.background('light between the houses', make(ctx).then(() => { ready = true; })); }
-    const { x, y, z } = ctx.camera.position;
-    amount[0] = ready ? (1 - ctx.sky.night) * (1 - THREE.MathUtils.smoothstep(y - ctx.heightAt(x, z), ...HIGH)) : 0;
+    amount[0] = ready ? (1 - ctx.sky.night) * (1 - THREE.MathUtils.smoothstep(overGround(ctx), ...HIGH)) : 0;
   });
 }
 

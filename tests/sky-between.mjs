@@ -41,8 +41,18 @@ try {
       for (const o of others) o.visible = true;
       return pixels[4 * 36 + 1];
     };
+    // From the air, beside Älvsborgsbron and above its deck: the shade and the haze go by the ground below, or both would jump there.
+    const air = (x, z) => {
+      camera.position.set(x, 90, z); sky.setTime(14); sky.setRain(false); ctx._update(0);
+      return { deck: ctx.heightAt(x, z) - ctx.groundAt(x, z), shade: THREE.ShaderLib.lambert.uniforms.openSkyAmount.value[0], haze: scene.fog.far };
+    };
+    const ride = ctx.mode; ctx.mode = 'fly';
+    let over = null;
+    for (let z = 2400; z >= -2400 && !over; z -= 8) for (let x = -4400; x <= -3000; x += 8) if (ctx.heightAt(x, z) - ctx.groundAt(x, z) > 25) { over = [x, z]; break; }
+    const deck = over && air(...over), beside = over && air(over[0] - 80, over[1]);
+    ctx.mode = ride;
     // Haga Nygata, across the street; Heden, an open field.
-    const seen = { foot: look(-395, 989, 1, 0, 14), eaves: look(-395, 989, 40, 0, 14), field: look(930, 640, 1, 0, 14), nightFoot: look(-395, 989, 1, 0, 0), nightEaves: look(-395, 989, 40, 0, 0) };
+    const seen = { deck, beside, foot: look(-395, 989, 1, 0, 14), eaves: look(-395, 989, 40, 0, 14), field: look(930, 640, 1, 0, 14), nightFoot: look(-395, 989, 1, 0, 0), nightEaves: look(-395, 989, 40, 0, 0) };
     renderer.setRenderTarget(old);
     scene.remove(board); board.geometry.dispose(); board.material.dispose(); target.dispose();
     camera.position.copy(was.position); sky.setRain(!!was.rain); sky.setTime(was.time); sky.run(was.running);
@@ -53,6 +63,8 @@ try {
   check('but is not black', light.foot > 0.5 * light.eaves, `${light.foot} of ${light.eaves}`);
   check('on a field hardly any is missing', light.field > 0.95 * light.eaves, `${light.field} and ${light.eaves}`);
   check('nothing changes at night', Math.abs(light.nightFoot - light.nightEaves) <= 1, `${light.nightFoot} and ${light.nightEaves}`);
+  const { deck, beside } = light, say = (a) => `${a.shade.toFixed(2)} and ${Math.round(a.haze)} m`;
+  check('neither shade nor haze jumps over a high bridge', deck && Math.abs(deck.shade - beside.shade) < 0.1 && Math.abs(deck.haze - beside.haze) < 40, deck ? `${say(deck)} over a deck ${Math.round(deck.deck)} m up, ${say(beside)} beside it` : 'no high bridge found');
   const errors = await city.errors();
   check('no page errors', !errors.length, errors.join(' | '));
 } catch (e) { exit = 1; console.error(e); } finally { await city?.close(); }
