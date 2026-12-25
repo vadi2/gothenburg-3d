@@ -132,8 +132,8 @@ export default defineConfig({
       const { segments } = read('roads'), { buildings } = read('buildings'), { water } = read('water');
       write('passages', (await load('core/passage-search.js')).packPassages(buildings, segments));
       (await load('landmarks/afloat.js')).clearShips({ buildings, water, segments }); // as landmarks-river.js does before
-      const { heightAt } = (await load('core/terrain-mesh.js')).terrainField(read('terrain'), ...['terrain', 'terrain-fine'].map((name) => Uint8Array.from(gunzipSync(readFileSync(resolve(outDir, `data/${name}.bin`)))).buffer));
-      const shore = (await load('bridges/shore.js')).buildShore(water, read('meta').extent_m, heightAt);
+      const { heightAt, shoreAt } = (await load('core/terrain-mesh.js')).terrainField(read('terrain'), ...['terrain', 'terrain-fine'].map((name) => Uint8Array.from(gunzipSync(readFileSync(resolve(outDir, `data/${name}.bin`)))).buffer));
+      const shore = (await load('bridges/shore.js')).buildShore(water, read('meta').extent_m, shoreAt);
       write('bridges', (await load('core/planes.js')).toPlanes((await load('bridges/plan.js')).packPlan({ segments, shore, ground: heightAt })));
     },
   }],

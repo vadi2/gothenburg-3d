@@ -47,11 +47,12 @@ vec2 shopCell(int room, vec3 h) {
 }
 /** How far what the camera saw there is, as a share of the way to the walls: the alpha of the picture (0.2: NEAREST in room_depth.py). */
 float shopSeen(vec2 cell, vec2 at) { return 0.2 + 0.8 * (textureLod(shopPhotos, (cell + at) / SHEET, 0.0).a * 255.0 - 128.0) / 127.0; }
-/** Is the point h behind what the camera saw in that direction? solid: 1 near by, where things stand at their own distance, 0 far away, where all of it lies on the walls. */
-bool shopBehind(int room, vec2 cell, vec4 s, float solid, vec3 h) {
-  float seen = mix(1.0, shopSeen(cell, shopCell(room, h)), solid);
+/** Is the point h behind what the camera saw in that direction? is, seen: how far away both are, as shares of the way to the walls. solid: 1 near by, where things stand at their own distance, 0 far away, where all of it lies on the walls. */
+bool shopBehind(int room, vec2 cell, vec4 s, float solid, vec3 h, out float is, out float seen) {
+  seen = mix(1.0, shopSeen(cell, shopCell(room, h)), solid);
+  is = max(abs(h.x) / s.x, max(h.y < 0.0 ? -h.y / s.z : h.y / s.w, h.z / s.y));
   return seen < 0.985 && // nearer than the walls by more than a step of the alpha
-    max(abs(h.x) / s.x, max(h.y < 0.0 ? -h.y / s.z : h.y / s.w, h.z / s.y)) > seen;
+    is > seen;
 }
 bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
   int k = PHOTO_OF[room];
@@ -69,13 +70,20 @@ bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
   float solid = 1.0 - smoothstep(0.02, 0.03, fwidth(o.y)); // things come away from the wall as one gets nearer, without a jump
   if (solid > 0.0) { // go along the ray until something in the room is in the way
     t = (0.2 * walls - p) / away; // nothing is nearer than that (from beside this box, in windows wider than 9 m, a ray may skip a little of it)
-    float from = max(0.0, min(t.x, min(t.y, t.z))), every = (far - from) / float(SHOP_STEPS);
+    float from = max(0.0, min(t.x, min(t.y, t.z))), every = (far - from) / float(SHOP_STEPS), is, seen, before = 1.0;
     for (int i = 0; i < SHOP_STEPS; i++) {
       float to = from + every;
-      if (shopBehind(room, cell, s, solid, p + away * to)) {
+      bool hit = shopBehind(room, cell, s, solid, p + away * to, is, seen);
+      if (!hit && before < is && before < seen - 0.015) { // past the outline of something: was the ray behind it in between? Without this the steps cut teeth into outlines. (Here before only takes the answers; seen stays that of to.)
+        for (int j = 1; j < 8 && !hit; j++) {
+          float mid = from + every / 8.0;
+          if (shopBehind(room, cell, s, solid, p + away * mid, is, before)) { hit = true; to = mid; } else from = mid;
+        }
+      }
+      if (hit) {
         for (int j = 0; j < 5; j++) { // halve the step to find the place
           float mid = 0.5 * (from + to);
-          if (shopBehind(room, cell, s, solid, p + away * mid)) to = mid; else from = mid;
+          if (shopBehind(room, cell, s, solid, p + away * mid, is, seen)) to = mid; else from = mid;
         }
         // Did the ray slip behind an outline? What is there the camera did not see: go on with what is beside it, instead of with the thing itself.
         vec2 there = shopCell(room, p + away * to), along = there - shopCell(room, p + away * max(to - 0.05 * far, 0.0));
@@ -83,7 +91,7 @@ bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
         at = shopSeen(cell, there - along) - shopSeen(cell, there + along) > 0.06 ? there - along : there;
         break;
       }
-      from = to;
+      from = to; before = seen;
     }
   }
   c = textureGrad(shopPhotos, (cell + at) / SHEET, gx, gy).rgb;

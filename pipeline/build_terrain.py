@@ -2,7 +2,7 @@
 
 Usage: python3 -I pipeline/build_terrain.py [RAW_DIR] [DATA_DIR] [--heights | --pits | --widen BUILT]   (defaults: data-raw public/data)
 --heights: only the heights; the map of paved ground stays as it is. --pits: only the pits listed in real_ground.py filled up, everything else stays; then run level_streets.py.
---widen: only the columns that BUILT has further west, a copy of DATA_DIR in which this script has run; everything else stays, for the same reason.
+--widen: only the columns that BUILT has further west, a copy of DATA_DIR in which this script has run; everything else stays; then run level_streets.py, build_rocks.py and build_outskirts.py.
 Needs: pip install numpy scipy shapely rasterio pyproj tifffile (and zopfli, for smaller files). Run after build_city.py (reads its JSON layers).
 
 GLO-30 is a *surface* model: roofs and tree tops are in it. We want the ground, so:
@@ -51,6 +51,7 @@ NOISE = 1.5      # m of difference from the wide filter that is ignored
 OPEN = 0.1       # building cover within ~100 m below which ground starts to count as open; one lone fort is fine
 QUAY = 2.0       # m above the sea that becomes y = 0
 SCALE = 0.02     # m per int16 step
+OUT = 48.0        # m, the cells of the land around: CELL in build_outskirts.py
 PAVED_STEP = 2   # the paved layer is this much coarser than the heights
 PAVED_FROM, PAVED_TO = 0.17, 0.28  # building cover within ~100 m: villas and lawns below, city blocks above
 OPEN_FROM, OPEN_TO = 14.0, 40.0  # m from the nearest building bigger than a shed: a yard below, open land (car parks, gravel, waste ground) above
@@ -262,7 +263,7 @@ def main(raw, data, heights_only=False):
     pairs = street_points(data)
     h = real.streets(h, x0, ytop, CELL, json.loads((data / "roads.json").read_text())["segments"], QUAY, fixed)
 
-    h = raise_hills(h, x0, ytop)
+    h = by_river(raise_hills(h, x0, ytop), X, Y, data)
 
     # ---- 6. yards between city blocks, docks and rail yards are paved, not grass
     land = json.loads((data / "landuse.json").read_text())["landuse"]
@@ -285,6 +286,9 @@ def main(raw, data, heights_only=False):
     paved = coarse(paved) * 16 + coarse(away)
 
     if heights_only:
+        was = json.loads((data / "terrain.json").read_text())["paved"]
+        if (was["rows"], was["cols"]) != paved.shape:
+            sys.exit("the grid has another size than the one in the folder: run without --heights")
         paved = np.frombuffer(gzip.decompress((data / "terrain.bin").read_bytes())[-paved.size:], np.uint8).reshape(paved.shape)
     q = np.round(h / SCALE).astype("<i2")
     (data / "terrain.bin").write_bytes(gzip.compress(pack_heights(q) + paved.tobytes(), 9, mtime=0))
@@ -314,6 +318,18 @@ def main(raw, data, heights_only=False):
     print("street grade % p50/p90/p99/max:", (np.percentile(grades, [50, 90, 99, 100]) * 100).round(1))
 
 
+def by_river(h, X, Y, data):
+    """The heights h near the edge of the grid, no higher than the bank where the river passes just outside.
+    The land around knows a height only every third point (OUT): its first cell would else slope from the edge down across the shore."""
+    river = [Polygon(np.reshape(w["r"][0], (-1, 2)) / 10).buffer(0) for w in json.loads((data / "water.json").read_text())["water"] if w.get("n") == "beyond"]
+    inside = np.minimum.reduce([X - X.min(), X.max() - X, Y - Y.min(), Y.max() - Y])
+    i = np.flatnonzero(inside < 2 * OUT)
+    away = shapely.distance(shapely.unary_union(river), shapely.points(X.ravel()[i], Y.ravel()[i]))
+    out = h.copy()
+    out.ravel()[i] = np.minimum(h.ravel()[i], np.maximum(away - np.maximum(OUT - inside.ravel()[i], CELL), 0) * 0.7)
+    return out
+
+
 def fill(raw, data):
     """Only the pits listed in real_ground.py filled up, in the heights as they are: other scripts have changed those since."""
     head, at = level_streets.heights(data)
@@ -328,18 +344,21 @@ def fill(raw, data):
 
 
 def widen(built, data):
-    """The columns that the grid in the folder `built` has further west than the one in `data`, added to that; over JOIN columns they come to its heights."""
+    """The columns that the grid in the folder `built` has further west than the one in `data`, added to that; over JOIN columns they come to its heights.
+    Neither paved nor near a building, as all the land out there."""
     JOIN = 8
     (new, wide), (old, at) = level_streets.heights(built), level_streets.heights(data)
     more = int((old["x0"] - new["x0"]) / CELL)
-    if more <= 0 or new["rows"] != old["rows"]:
-        sys.exit("nothing to add")
+    if more <= 0 or old["x0"] - new["x0"] != more * CELL or more % PAVED_STEP or any(new[k] != old[k] for k in ("rows", "z0", "cell")):
+        sys.exit("nothing to add, or the two grids do not line up")
     grid = lambda head, f: f(np.stack([a.ravel() for a in np.meshgrid(head["x0"] + np.arange(head["cols"]) * CELL, -(head["z0"] + np.arange(head["rows"]) * CELL))], axis=1)).reshape(head["rows"], head["cols"])
     a, b = grid(new, wide), grid(old, at)
     fade = np.clip(1 - np.arange(more, 0, -1) / JOIN, 0, 1)
     h = np.hstack([np.maximum(a[:, :more] + (b[:, :1] - a[:, more : more + 1]) * fade * (a[:, :more] > 0), 0), b])
-    paved = [np.frombuffer(gzip.decompress((d / "terrain.bin").read_bytes())[2 * g["cols"] * g["rows"]:], np.uint8).reshape(g["paved"]["rows"], g["paved"]["cols"]) for d, g in ((built, new), (data, old))]
-    paved = np.hstack([paved[0][:, : more // PAVED_STEP], paved[1]])
+    X, Y = np.meshgrid(new["x0"] + np.arange(h.shape[1]) * CELL, -(new["z0"] + np.arange(h.shape[0]) * CELL))
+    h[:, :more] = by_river(h, X, Y, data)[:, :more]
+    paved = np.frombuffer(gzip.decompress((data / "terrain.bin").read_bytes())[2 * b.size:], np.uint8).reshape(old["paved"]["rows"], old["paved"]["cols"])
+    paved = np.hstack([np.full((len(paved), more // PAVED_STEP), 15, np.uint8), paved])
     (data / "terrain.bin").write_bytes(level_streets.pack(pack_heights(np.round(h / SCALE).astype("<i2")) + paved.tobytes()))
     (data / "terrain.json").write_text(json.dumps({**old, "cols": h.shape[1], "x0": new["x0"], "paved": {**old["paved"], "cols": paved.shape[1]}}, separators=(",", ":"), ensure_ascii=False))
     print(f"{more} columns more, {np.abs(b[:, 0] - a[:, more]).max():.1f} m apart at most where they meet")

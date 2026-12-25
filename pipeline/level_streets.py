@@ -295,10 +295,10 @@ def courts(x, y):
 
 
 def car_parks(data):
-    """The car parks, and the rows of bays that lie outside of them."""
+    """The car parks, and the rows of bays that lie outside of them. In whole decimetres a small hole can shrink to a point: left out."""
     areas, rows = json.loads((data / "car-parks.json").read_text())["areas"], json.loads((data / "bays.json").read_text())["rows"]
     lines = shapely.linestrings(np.array([[r[:2], r[2:4]] for r in rows]) / 10)
-    return [Polygon(np.reshape(a[0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in a[1:]]).buffer(0) for a in areas] + list(shapely.buffer(lines, 3))
+    return [Polygon(np.reshape(a[0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in a[1:] if len(r) > 4]).buffer(0) for a in areas] + list(shapely.buffer(lines, 3))
 
 
 def crags(head, ground, data, raw, right):
