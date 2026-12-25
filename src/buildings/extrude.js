@@ -10,7 +10,7 @@ import {
   isConvex, orientedBox, longest,
 } from './shapes.js';
 import { insetBeside } from './shapes.js';
-import { doorsOnWall, sunkBays, drawDoorway } from './mapped-doors.js';
+import { doorsOnWall, bayWarp, EVEN, sunkBays, drawDoorway } from './mapped-doors.js';
 import {
   SEAT, footAt, SOFFIT, SEEN, AVENYN, AVENYN_WIDTH, BRICK, HUT_WALLS, SHED_WALLS, AVENYN_WALLS, QUARTERS, HAGA_NYGATA, HAGA_WALLS, PALETTE, READ_WALLS, FELT,
   TILE_ROOF, METAL_ROOF, clay, depthOf, verdigris, STEP, BALCONY, GLASS, PLANT,
@@ -354,10 +354,12 @@ export const extruder = {
           if ((door || lowDoors.length) && !ri && !wells) sunny.doors[i] = door || lowDoors[0] + 1;
           const blind = !ri && (look?.blind || isEnd(r, i, L)); // the windowless end of a slab
           const plain = blind && b.doors; // a door in it stands in a wall of one floor, so that no window comes over it
-          const wall = { ax, ay, dx, dy, L, bays: plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays, reach: office && !blind ? (span - 1) / 2 : 0, base, eaves, fh: eaves / floors, floors: plain ? 1 : floors, heightAt: ctx.heightAt, clear: (at) => clearIn(r)(i, at, plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays) };
+          const wall = { ax, ay, dx, dy, L, bays: plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays, reach: office && !blind ? (span - 1) / 2 : 0, base, eaves, fh: eaves / floors, floors: plain ? 1 : floors, heightAt: ctx.heightAt, clear: (at) => clearIn(r)(i, at, plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays),
+            exact: !gates.length && !look?.row && !look?.dress && !look?.stairwell && !look?.art }; // those are drawn over the wall in bays of their own
           const mapped = b.doors && wall.bays && !fire ? doorsOnWall(b.doors, wall).filter((o) => !gates.some((q) => o.s1 > q[0] && o.s0 < q[1])) : NO_GATES;
-          if (b.doors && bays && !fire && !blind && !gates.length) blanks = sunkBays(wall);
-          if (mapped.length && !ri) sunny.mapped[i] = mapped;
+          const { place, bay: inBays } = mapped.length ? bayWarp(mapped) : EVEN;
+          if (b.doors && bays && !fire && !blind && !gates.length) blanks = sunkBays(wall, place);
+          if (mapped.length && !ri) sunny.mapped[i] = { doors: mapped, place };
           for (const o of mapped) {
             entrances.push(ax + dx * o.m, -ay - dy * o.m);
             if (office && !blind) canopies.push(ax + dx * o.m, base + o.rise + Math.min(2.72, o.storey * 0.92 + 0.09), -ay - dy * o.m, dx / L, dy / L, (L / bays) * span * 0.5 + 0.25, 0, 1, 0.055, 0.06, 0.065);
@@ -388,7 +390,7 @@ export const extruder = {
           } else { if (inward) t.setColor(col.set(ri ? look.well : look.yard)); t.setFac(kind, seed, count, bits); }
           const ways = look?.penny && door && !gates.length ? entrancesOf(door, bays, L) : NO_GATES; // deep entrances: openings like gateways
           if (ways.length) gates = ways.map((o) => [...o, headOf(base)]);
-          let cuts = bends(ax, ay, dx, dy);
+          let cuts = bends(ax, ay, dx, dy).map(inBays); // in the bays of the shader; place() says where on the wall
           if (gates.length || blanks.length || mapped.length) cuts = [...new Set([...cuts, ...gates.flatMap((o) => [o[0], o[1]]), ...blanks.flatMap((o) => [o[0], o[1]]), ...mapped.flatMap((o) => [o.s0, o.s1])])].sort((p, q) => p - q);
           let d0 = base - g[i / 2], d1 = base - g[k / 2];
           if (d0 > 2.4 || d1 > 2.4 || d0 < -0.3 || d1 < -0.3) {
@@ -397,7 +399,7 @@ export const extruder = {
             for (const m of [0.25, 0.5, 0.75]) up = Math.max(up, d0 + (d1 - d0) * m - base + ctx.heightAt(ax + dx * m, -ay - dy * m));
             d0 -= up; d1 -= up;
           }
-          const fall = under ?? ((s) => d0 + (d1 - d0) * s); // from the ground floor down to the ground
+          const fall = under ?? ((s) => d0 + (d1 - d0) * place(s)); // from the ground floor down to the ground
           if (under) cuts = [...new Set([...cuts, ...Array.from({ length: bays - 1 }, (_, b) => (b + 1) / bays)])].sort((p, q) => p - q);
           // Where the ground is not the straight line between the corners, the wall is cut into pieces that follow it, and each entrance has a stretch of its own.
           let rough = !!sink && !blind;
@@ -453,7 +455,7 @@ export const extruder = {
           const carved = look?.row && !ri && pairedWall(L); // dressRow() draws this wall, with balconies let into it
           for (let q = 0; q < cuts.length - 1 && !carved; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
-            const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
+            const w0 = place(s0), w1 = place(s1), px = ax + dx * w0, py = ay + dy * w0, qx = ax + dx * w1, qy = ay + dy * w1;
             if (rough) {
               const here = Math.floor(((s0 + s1) / 2) * bays), entry = [...entries.keys()].find((b) => Math.abs(b - here) <= side) ?? -1, down = entries.get(entry) ?? 0;
               t.setSink(down); count = storeysHere + Math.round((down * floors) / eaves); bits = (allBits & ((1 << DOOR_SHIFT) - 1)) | ((entry + 1) << DOOR_SHIFT);
@@ -467,7 +469,7 @@ export const extruder = {
               const foot = ri || plainYard ? null : look?.foot ?? footed, low = bottom - base, pale = look?.wells?.col;
               const pieces = bands ? bands.map(([from, to, on]) => [from ?? low, to, on ? look.bands.col : pale, on && look.bands.smooth ? 0 : undefined])
                 : foot && foot[0] > low ? [[low, foot[0], foot[1], foot[2] ? 1 : 0], [foot[0], undefined, pale]] : [plainYard ? [low, undefined, look.clad.col, look.clad.brick ? 1 : 0] : [low, undefined, pale]];
-              const wide = { ...wall, count: plain ? 1 + (look?.sober ? SOBER : 0) : count, kind: plain ? LAMELLA : kind, seed, bits: plain ? bare : bits, pieces, up0: e0, up1: e1, col, cap };
+              const wide = { ...wall, place, count: plain ? 1 + (look?.sober ? SOBER : 0) : count, kind: plain ? LAMELLA : kind, seed, bits: plain ? bare : bits, pieces, up0: e0, up1: e1, col, cap };
               if (look?.evenRows) { // the storeys over the door keep the height they have beside it
                 drawDoorway(t, { ...way, s0, s1 }, { ...wide, pieces: [[low, eaves / floors, pale]] });
                 drawDoorway(t, { ...way, s0, s1, rise: 0, floors }, { ...wide, pieces: [[eaves / floors, undefined, pale]] });
@@ -618,7 +620,7 @@ export const extruder = {
           if (iron && !ri && !fire && bays > 4) {
             const u0 = Math.max(1, Math.round(bays * 0.25 - 0.5)), fh = (eaves - street) / (floors - 1);
             for (const b of bays > 6 ? [u0, bays - 1 - u0] : [Math.floor(bays / 2)]) {
-              const m = (b + 0.5) / bays, x = ax + dx * m, z = -ay - dy * m;
+              const m = place((b + 0.5) / bays), x = ax + dx * m, z = -ay - dy * m;
               if (!clear(b) || gates.some((o) => m > o[0] - 1.5 / L && m < o[1] + 1.5 / L && o[3] > base + street) || ctx.heightAt(x, z) > base + street - 2.6
                 || seen?.bays?.some((o) => Math.hypot(o[0] - x, o[1] + z) < o[2] / 2 + 1.1)) continue;
               irons.push(x, base + street, z, dx / L, dy / L, 1.08, fh, floors - 2, IRON.r, IRON.g, IRON.b);
@@ -652,10 +654,10 @@ export const extruder = {
           const stairs = look?.wells?.bare ? wellBays(L, bays, look.wells.every) : null;
           for (let b = own?.from ?? 1; b < (own ? Math.max(2, own.from === 0 ? bays : bays - 1) : bays - 1); b += every) {
             if (door && (b - door + 1) % ENTRANCES === 0) continue; // a stairwell
-            if (!own?.overDoors && sunny.mapped[i]?.some((o) => o.bay === b)) continue;
+            if (!own?.overDoors && sunny.mapped[i]?.doors.some((o) => o.bay === b)) continue;
             if (only && !only.includes(b)) continue;
             if (stairs?.includes(b)) continue;
-            const u = (b + 0.5) * bw, x = r[i] + dx * u, z = -r[i + 1] - dy * u;
+            const m = (b + 0.5) / bays, u = (sunny.mapped[i]?.place(m) ?? m) * L, x = r[i] + dx * u, z = -r[i + 1] - dy * u;
             // Uphill the street would run through the lowest ones.
             const first = Math.max(1, Math.ceil((ctx.heightAt(x, z) - base + 1.6) / fh)), count = floors - first;
             if (count < 1) continue;
