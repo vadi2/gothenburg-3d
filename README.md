@@ -44,6 +44,7 @@ python3 -I pipeline/yard_piers.py public/data                 # the two piers un
 python3 -I pipeline/pier_square.py public/data                # the paved ground of Stenpiren
 python3 -I pipeline/paddling_pool.py public/data              # the paddling pool Plaskis
 python3 -I pipeline/skar_pools.py public/data                 # three garden pools in Skår that the map lacks
+python3 -I pipeline/skar_playground.py public/data            # the outline of a playground in Skår
 python3 -I pipeline/cemetery_hedges.py data-raw public/data # the clipped hedges of the cemeteries and parks, from the city's survey
 python3 -I pipeline/animal_park.py data-raw public/data    # the fences and pens of Slottsskogen's animal park
 python3 -I pipeline/cemetery_walls.py data-raw public/data   # the walls and fences of the cemeteries, with their heights
@@ -122,6 +123,6 @@ python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and 
 ```
 The game loads small binary copies (`public/data/*.bin`); `npm run build` and `npm run dev` make those of the map layers when they start, with `pipeline/pack.py`.
 
-Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F fly.
+Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F or Esc fly. Click the clock to stop time, drag it to change the time.
 
 Data © Overture Maps Foundation and OpenStreetMap contributors (ODbL). See `public/credits.html` and `credits/`.

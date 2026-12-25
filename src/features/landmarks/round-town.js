@@ -5,7 +5,7 @@ import { C, paint } from '../../core/landmark-kit.js';
 import { at, edges, rect } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), plaster = (hex) => paint(hex, 'ochre');
-const CHALK = plaster('#edeae0'), CHALK_TRIM = plaster('#dcd6c6'), PANTILE = paint('#a85f45', 'tile'), COPPER = metal('#7fb09c'), DARK = paint('#3a3029', 'wood');
+const CHALK = plaster('#edeae0'), CHALK_TRIM = plaster('#dcd6c6'), PANTILE = paint('#a85f45', 'tile'), OLD_PANTILE = paint('#87604c', 'tile'), COPPER = metal('#7fb09c'), DARK = paint('#3a3029', 'wood');
 const OAK = paint('#4a3424', 'wood'), OAK_BAR = paint('#694a31', 'wood'), LOUVRE = paint('#2c2a27', 'wood');
 
 export default [
@@ -21,7 +21,7 @@ function orgryte(p, f, drop) {
   const dress = (r, eave) => { f.band(r, -drop, 0.5, 0.14, C.granite); f.walls(r, 0.5, eave, CHALK); f.band(r, eave - 0.3, eave, 0.22, CHALK_TRIM); };
   dress(nave, E); f.hip(-8.5, 8, -6.2, 4, E, 11.4, PANTILE, { over: 0.35, end: 0, wall: CHALK });
   // The arm to the south ends in a gable, the one to the north in a slope.
-  dress(cross, E); f.hip(-2, 7, 2, 11.1, E, 11.2, PANTILE, { over: 0.35, end: 0, wall: CHALK }); f.hip(-2, 7, -11.2, 7, E, 11.2, PANTILE, { over: 0.35, end: 5 });
+  dress(cross, E); f.hip(-2, 7, 2, 11.1, E, 11.2, OLD_PANTILE, { over: 0.35, end: 0, wall: CHALK }); f.hip(-2, 7, -11.2, 7, E, 11.2, OLD_PANTILE, { over: 0.35, end: 5 });
   const [n, , s] = edges(nave); f.row(span(n, 0.6, 6), 1, 2.2, 1.5, 2.9, w); f.row(span(s, s.len - 6, s.len - 0.6), 1, 2.2, 1.5, 2.9, w);
   for (const [e, sg] of [[edges(cross)[0], -1], [edges(cross)[2], 1]]) {
     const zc = sg < 0 ? -11.2 : 11.1;
@@ -33,6 +33,14 @@ function orgryte(p, f, drop) {
   const choir = [[6.8, -6.1], [11.5, -6], [14.8, -2.6], [14.9, 1.2], [10.9, 4.2], [6.8, 4.1]], g = p.grow(choir, 0.35), top = [9.6, 11, MID], root = [6.6, 11, MID];
   dress(choir, E); edges(choir).slice(0, 5).forEach((e, i) => f.row(e, 1, 2.2, 1.3, 2.9, w));
   for (let i = 0; i < 5; i++) { const a = [g[i][0], E, g[i][1]], b = [g[i + 1][0], E, g[i + 1][1]]; if (i === 0 || i === 4) f.quad(PANTILE, a, b, i ? root : top, i ? top : root, [0, 1, 0]); else f.tri(PANTILE, a, b, top, [0, 1, 0]); }
+  // Green copper over every ridge and hip.
+  const cap = (a, b) => {
+    const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz), x = (-dz / L) * 0.22, z = (dx / L) * 0.22, up = ([px, y, pz]) => [px, y + 0.09, pz], side = ([px, y, pz], s) => [px + x * s, y - 0.12, pz + z * s];
+    for (const s of [-1, 1]) f.quad(COPPER, side(a, s), side(b, s), up(b), up(a), [0, 1, 0]);
+  };
+  cap([-8.4, 11.4, MID], [8.35, 11.4, MID]); cap([8.35, 11.05, MID], top); // the choir a little lower
+  cap([2.5, 11.2, -6.2], [2.5, 11.2, 11.45]); for (const x of [-2.35, 7.35]) cap([x, E, -11.55], [2.5, 11.2, -6.2]);
+  for (const [x, z] of g.slice(1, 5)) cap([x, E, z], top);
   // Tower at the west end: thick and white all the way up, under a square rounded hood of green copper that ends in a point.
   const cx = -11.6, cz = -1.5, TOP = 14.4;
   dress(tower, TOP);
