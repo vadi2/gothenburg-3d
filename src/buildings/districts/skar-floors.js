@@ -8,10 +8,10 @@ import { PLAIN, WOOD } from '../styles.js';
 // [x, z] on a wall, in metres. Guesses: the walls towards the turning circle before the office of three wings, where the aerial photo of 2025 has the paths end.
 const DOORS = [[3155.6, 3293.4], [3156.6, 3316.7]];
 
-// Its door hung 1.4 m above the ground: now in the middle of the south wall, where the ground is level. A guess.
+// Its door hung 1.4 m above the ground: now near the east end of the south wall, where the ground is level. A guess.
 const LEVEL = [2173, 1941, [2173.4, 1969.2]];
-// By the same survey: annexes under 60 m2, which house_floors.py passes over, beside houses that it raises.
-const ANNEXES = [[2652.5, 1797.3, 31.5], [2707.4, 2210.1, 63.5], [2792.3, 2201.7, 52.8]];
+// By the same survey: annexes under 60 m2, which house_floors.py passes over, beside houses that it raises. Not the garage at (2792, 2202): cars drive in from the north, where the ground lies 1 m below its surveyed floor.
+const ANNEXES = [[2652.5, 1797.3, 31.5], [2707.4, 2210.1, 63.5]];
 
 export const LOOKS = {
   floorGarages: { style: PLAIN, walls: ['#7d3a30'], roof: 'flat', felt: '#5f6566', cap: '#4c5052', gates: [1, -0.14], noPlant: 1 }, // doors to the yard in the east, on the level of the survey's floor
