@@ -1,12 +1,12 @@
 // The mooring booms and their ledge at Lindholmen's old dry dock (src/bridges/dock-booms.js), without a browser.
 import { readFileSync } from 'node:fs';
-import { BUOYS, FEET, byBooms, drawBoom, drawLedge } from '../src/bridges/dock-booms.js';
+import { atFence, BUOYS, FEET, FENCE_ITEMS, byBooms, drawBoom, drawLedge } from '../src/bridges/dock-booms.js';
 import { distSqToSegment, pointInRing } from '../src/core/geo.js';
 
 let bad = 0;
 const ok = (name, good, note = '') => { console.log(good ? 'ok  ' : 'FAIL', name, note); if (!good) bad++; };
 const data = (n) => JSON.parse(readFileSync(new URL(`../public/data/${n}.json`, import.meta.url)));
-const pen = () => { const list = [], beams = []; return { list, beams, n: 0, nor: { set() {} }, quad(...a) { this.n++; list.push({ kind: a.pop(), p: [0, 3, 6, 9].map((i) => a.slice(i, i + 3)) }); }, across() {}, beam: (...a) => beams.push(a) }; };
+const pen = () => { const list = [], beams = []; return { list, beams, n: 0, nor: { set() {} }, quad(...a) { this.n++; list.push({ kind: a.pop(), p: [0, 3, 6, 9].map((i) => a.slice(i, i + 3)) }); }, across(...a) { list.at(-1).across = a; }, beam: (...a) => beams.push(a) }; };
 const G = 0, WATER = -1.55, FOOT = -2; // m, as in the game
 const { water } = data('water'), rings = water.filter((w) => w.r).map((w) => w.r.map((r) => r.map((v, i) => (i % 2 ? -v : v) / 10)));
 const wet = (x, z) => rings.some(([outer, ...holes]) => pointInRing(x, z, outer) && !holes.some((h) => pointInRing(x, z, h)));
@@ -23,7 +23,11 @@ ok('no pile, post or ladder reaches higher than a fence', ledge.beams.every(([p,
 ok('the boom in the water floats', ledge.beams.filter(([p, q]) => p[1] === q[1] && p[1] < G - 1).every(([p]) => p[1] > WATER && p[1] < WATER + 0.3));
 const facing = (q) => { const [a, b, c] = q.p, u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]); return u[2] * w[0] - u[0] * w[2]; };
 ok('its boards face up', boards.every((q) => facing(q) > 0));
-ok('every boom stands on it', FEET.length === BUOYS.length && FEET.every(([x, z]) => boards.some((q) => pointInRing(x, z, q.p.flatMap((c) => [c[0], c[2]])))), `${FEET.length}`);
+const [first, last] = [FENCE_ITEMS[0], FENCE_ITEMS.at(-1)], far = Math.hypot(last.x - first.x, last.z - first.z), OUT = [(first.z - last.z) / far, (last.x - first.x) / far]; // across the quay
+ok('its boards run along the quay', boards.every((q) => Math.abs(q.across[0] * OUT[1] - q.across[1] * OUT[0]) < 1e-3));
+ok('every boom stands on it, with both legs of its trestle', FEET.length === BUOYS.length && FEET.every(([x, z]) => [-0.34, 0, 0.34].every((d) => boards.some((q) => pointInRing(x + d * OUT[0], z + d * OUT[1], q.p.flatMap((c) => [c[0], c[2]]))))), `${FEET.length}`);
+const posts = ledge.beams.filter(([, , , , kind]) => kind === 'white').map(([p]) => p);
+ok('the fence that stops a wheel is the one drawn', posts.length > 50 && posts.every(([x, , z]) => !wet(x, z) && atFence(x, z) && FENCE_ITEMS.some((f) => distSqToSegment(x, z, f.x - f.half[0], f.z - f.half[1], f.x + f.half[0], f.z + f.half[1]) < 1e-4)), `${posts.length} posts`);
 const gaps = FEET.slice(1).map(([x, z], i) => Math.hypot(x - FEET[i][0], z - FEET[i][1]));
 ok('as far apart as on the aerial photo', Math.min(...gaps) > 3 && Math.max(...gaps) < 7.5, `${Math.min(...gaps).toFixed(1)} to ${Math.max(...gaps).toFixed(1)} m`);
 
