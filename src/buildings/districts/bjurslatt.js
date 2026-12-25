@@ -6,36 +6,41 @@ import { LAMELLA, WOOD } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
 const TILE = { roof: 'gabled', tiles: 1 }, SLATE = ['#474a4e', '#4c4f53'];
-const SOUTH = [-0.3, -0.95], NORTH = [0.3, 0.95], RED = '#8d4f42', PALE = '#cfcdc6';
+const SOUTH = [-0.3, -0.95], NORTH = [0.3, 0.95], RED = '#8d4f42', PALE = '#cfcdc6', PLINTH = [0.7, '#a39e92'];
 /** A post-war house with gables whose chimneys, dormers and balconies stand where the aerial photo shows them. */
 const ridged = (more) => ({ ...TILE, style: LAMELLA, pitch: 0.5, stack: 0, lights: 0, ...more });
 /** Balconies on the south side only, at these parts of its length from west to east. */
 const balconies = (col, at, more) => ({ cols: [col], every: 1, from: 0, min: 20, to: SOUTH, at, ...more });
 const EIGHT = [0.06, 0.18, 0.31, 0.44, 0.56, 0.69, 0.82, 0.94];
+/** A row of chimneys along the roof, see `chimneys` in suburbs.js. */
 const row = (off, size, up, col, at, brick) => ({ at, off, size, up, col, brick });
+/** A house on the square: yellow brick over a floor of stone. */
+const onSquare = (...chimneys) => ridged({ plain: 1, walls: ['#b39c6a'], brick: 1, foot: [3.3, '#a8a396'], chimneys });
 
 export const LOOKS = {
   // The square, 1950 to 1952: yellow brick over a floor of stone with arcades, and a house of nine floors with a hipped roof of green copper.
-  ...Object.fromEntries(Object.entries({
-    bjurWest: [row(0.2, [0.7, 0.4], 0.9, '#8f8b84', [0.05, 0.28, 0.49, 0.71, 0.9])],
-    bjurSouth: [row(0.45, [0.35, 0.9], 0.9, '#8a5a4a', [0.08, 0.18, 0.32, 0.435, 0.56, 0.675, 0.8, 0.92], 1)],
-    bjurEast: [row(0.04, [19, 0.4], 0.5, '#8d9194', [0.56]), row(-0.3, [0.8, 0.4], 0.9, '#8f8b84', [0.2, 0.8])], // a cap of sheet along the ridge
-  }).map(([name, chimneys]) => [name, ridged({ plain: 1, walls: ['#b39c6a'], brick: 1, foot: [3.3, '#a8a396'], chimneys })])),
+  bjurWest: onSquare(row(0.2, [0.7, 0.4], 0.9, '#8f8b84', [0.05, 0.28, 0.49, 0.71, 0.9])),
+  bjurSouth: onSquare(row(0.45, [0.35, 0.9], 0.9, '#8a5a4a', [0.08, 0.18, 0.32, 0.435, 0.56, 0.675, 0.8, 0.92], 1)),
+  bjurEast: onSquare(row(0.04, [19, 0.4], 0.5, '#8d9194', [0.56]), row(-0.3, [0.8, 0.4], 0.9, '#8f8b84', [0.2, 0.8])), // a cap of sheet along the ridge
   bjurShop: { style: LAMELLA, hall: 1, plain: 1, walls: ['#a8a396'], roof: 'flat', cap: '#6d6a62' }, // one floor beside them
   bjurTower: { style: LAMELLA, plain: 1, walls: ['#b39c6a'], brick: 1, roof: 'hipped', pitch: 0.55, sheet: ['#7fae9b'] },
   bjurYard: { ...TILE, style: LAMELLA, walls: ['#d9cba2', '#dcd2b4'], pitch: 0.5 }, // three floors round open yards
-  bjurSlab: { style: LAMELLA, walls: ['#ddd4bc', '#d8cda9', '#e0dbcb'], foot: [0.7, '#a39e92'], ...TILE, pitch: 0.5 },
+  bjurSlab: { style: LAMELLA, walls: ['#ddd4bc', '#d8cda9', '#e0dbcb'], foot: PLINTH, ...TILE, pitch: 0.5 },
   // Arvid Lindmansgatan 2 and 4: long balconies in pairs (their roofs of glass are left out), three wide caps of sheet south of the ridge of the first; the second got new tiles.
-  bjurLong: ridged({ walls: ['#ddd4bc'], foot: [0.7, '#a39e92'], balcony: balconies('#d5d2c6', [0.09, 0.14, 0.2, 0.44, 0.5, 0.56, 0.75, 0.81, 0.86], { wide: 1 }), chimneys: [row(-0.1, [2.1, 0.45], 0.7, '#b9c4c0', [0.17, 0.5, 0.83])] }),
-  bjurLong2: ridged({ walls: ['#d8cda9'], foot: [0.7, '#a39e92'], balcony: balconies('#d5d2c6', [0.09, 0.2, 0.42, 0.53, 0.75, 0.86]), chimneys: [row(-0.12, [0.45, 0.4], 0.9, RED, [0.25, 0.76, 0.8], 1), row(-0.3, [0.3, 0.3], 0.8, '#5b5450', [0.88])] }),
+  bjurLong: ridged({ walls: ['#ddd4bc'], foot: PLINTH, balcony: balconies('#d5d2c6', [0.09, 0.14, 0.2, 0.44, 0.5, 0.56, 0.75, 0.81, 0.86], { wide: 1 }), chimneys: [row(-0.1, [2.1, 0.45], 0.7, '#b9c4c0', [0.17, 0.5, 0.83])] }),
+  bjurLong2: ridged({ walls: ['#d8cda9'], foot: PLINTH, balcony: balconies('#d5d2c6', [0.09, 0.2, 0.42, 0.53, 0.75, 0.86]), chimneys: [row(-0.12, [0.45, 0.4], 0.9, RED, [0.25, 0.76, 0.8], 1), row(-0.3, [0.3, 0.3], 0.8, '#5b5450', [0.88])] }),
   // Lofts made into flats later: wide dormers of pale sheet.
-  bjurLoft: ridged({ walls: ['#e0dbcb'], foot: [0.7, '#a39e92'], pitch: 0.7, plain: 1, boxes: { col: '#cfc6b4', sill: 0.8, at: [0.18, 0.82], wide: 4, to: NORTH }, chimneys: [row(-0.25, [1, 0.7], 0.8, PALE, [0.53])] }),
+  bjurLoft: ridged({ walls: ['#e0dbcb'], foot: PLINTH, pitch: 0.7, plain: 1, boxes: { col: '#cfc6b4', sill: 0.8, at: [0.18, 0.82], wide: 4, to: NORTH }, chimneys: [row(-0.25, [1, 0.7], 0.8, PALE, [0.53])] }),
   bjurLofts: ridged({
-    walls: ['#ddd4bc'], foot: [0.7, '#a39e92'], pitch: 0.7, plain: 1,
-    boxes: [{ col: '#bcc3c3', sill: 0.7, at: [0.28, 0.4, 0.61, 0.73], wide: 4, to: NORTH }, { col: '#bcc3c3', sill: 0.7, at: [0.095, 0.91], wide: 2, to: NORTH }, { col: '#bcc3c3', sill: 0.7, at: [0.14, 0.22, 0.47, 0.54, 0.785, 0.865], wide: 2, to: SOUTH }],
+    walls: ['#ddd4bc'], foot: PLINTH, pitch: 0.7, plain: 1,
+    boxes: [
+      { at: [0.28, 0.4, 0.61, 0.73], wide: 4, to: NORTH },
+      { at: [0.095, 0.91], wide: 2, to: NORTH },
+      { at: [0.14, 0.22, 0.47, 0.54, 0.785, 0.865], wide: 2, to: SOUTH },
+    ].map((set) => ({ col: '#bcc3c3', sill: 0.7, ...set })),
     chimneys: [row(0.2, [0.7, 0.4], 0.8, PALE, [0.16, 0.5, 0.82])],
   }),
-  bjurPoint: { style: LAMELLA, plain: 1, walls: ['#dfdacb', '#e2ddd0'], foot: [0.7, '#a39e92'], roof: 'hipped', pitch: 0.5 }, // four houses of three floors, plastered
+  bjurPoint: { style: LAMELLA, plain: 1, walls: ['#dfdacb', '#e2ddd0'], foot: PLINTH, roof: 'hipped', pitch: 0.5 }, // four houses of three floors, plastered
   // The three trial houses of 1951. Malmö's: yellow brick, a steep roof with dormers. Stockholm's and Gothenburg's: yellow roughcast.
   malmoHouse: ridged({
     walls: ['#b89f68'], brick: 1, pitch: 0.95, dormers: 'gables', balcony: balconies('#c4c1b8', [0.03, 0.2, 0.42, 0.58, 0.81, 0.97]),
