@@ -110,6 +110,9 @@ OPEN_BANK = [(-1280, -2608, -1262, -2594), (-1245, -2582, -1230, -2572), (-1222,
 # (which kind they are it doesn't tell); where the river is narrower in the game, a step ashore
 RIVERSIDE = [(1473.5, -956), (1472.5, -966), (1474, -975), (1475.2, -983.3), (1477.5, -990.9), (1480.4, -998.2), (1483.7, -1004.8), (1486.9, -1011.4), (1490.2, -1018.4), (1494.5, -1025),
              (1501, -1036), (1504, -1042), (1506.5, -1049), (1510, -1056), (1514.8, -1067.2)]
+# The moat at Trädgårdsföreningen, in the same way: old trees and willows whose crowns reach 5 to 8 m out over the water
+RIVERSIDE += [(377.2, -248.2), (375.7, -261), (372.9, -273.8), (373.8, -285.5), (375.2, -294.2), (376.1, -302.7), (377.6, -314), (379, -321), (379.5, -327.9), (380.6, -339.1),
+              (380.8, -348.9), (379.2, -359.3), (353.8, -377.9), (341.9, -382.1)]
 CLIPPED = ("Linnégatan", 7.5, shapely.box(-960, -1790, -820, -860))  # limes cut to upright walls: the street, m from the middle of it, where (docs/reference/linnegatan.md)
 THICK_ROOM = 2.9  # m between the trees of a thicket
 PARK_ROOM = 5.6   # m from the next tree
