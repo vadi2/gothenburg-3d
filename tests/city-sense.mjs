@@ -417,7 +417,7 @@ try {
     };
     let kerbside = 0;
     for (const [i, car] of cars.entries()) {
-      if (i % Math.ceil(cars.length / 300)) continue;
+      if (i % Math.ceil(cars.length / 300) && ctx.nearestRoad(car.x, car.z, 400)) continue; // a part of them, and all those beyond the streets of the map
       const near = cars.filter((c) => Math.abs(c.x - car.x) < 60 && Math.abs(c.z - car.z) < 60);
       const { x, z, rot } = car, s = Math.sin(rot), k = Math.cos(rot), at = player.position;
       window.__game.land(x + 3 * k, z - 3 * s); // by a link or a test, and below as from the air
