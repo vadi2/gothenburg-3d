@@ -12,12 +12,12 @@ try {
   const r = await city.page.evaluate(async () => {
     const { ctx, land, player } = window.__game, { position } = player, blocked = [];
     const pause = () => new Promise((q) => { setTimeout(q, 0); });
-    land(0, 0);
-    const house = ctx.blockedAt(474, 1887)?.kind; // above the trams' tunnel, higher than the rider
+    const tubes = ctx.trenches.runs.filter((run) => run.tube);
+    land(0, 0); // far off, and lower than most of the tunnels
+    const houses = tubes.flatMap(({ pts }) => pts.filter(({ x, z }) => ctx.blockedAt(x, z)?.kind === 'building')).length;
     land(396, 1893);
 
     // What stands in the way along the middle of each tunnel, apart from its own walls and end? Trams come and go.
-    const tubes = ctx.trenches.runs.filter((run) => run.tube);
     for (const { pts } of tubes) for (const { x, y, z, d } of pts) {
       if (d > -1) continue;
       position.set(x, y + 0.2, z);
@@ -67,10 +67,10 @@ try {
       position.set(x, y, z);
     }
     for (const { t, was } of used) Object.assign(t, was);
-    return { house, tubes: tubes.length, blocked, rides, trams };
+    return { houses, tubes: tubes.length, blocked, rides, trams };
   });
   check('no house above stops the bike in a tunnel', r.tubes > 30 && !r.blocked.length, `${r.blocked.length} of ${r.tubes}${r.blocked.length ? `: ${r.blocked.slice(0, 10).join(', ')}` : ''}`);
-  check('the houses are there for everybody else', r.house === 'building', r.house ?? 'nothing at 474 1887');
+  check('the houses are there for everybody else', r.houses > 120, `${r.houses} points of the tunnels lie below one, at least 120`); // 200, and 48 when a rider far off opened them
   const least = Math.min(...r.rides.map((q) => q.far)), up = Math.max(...r.rides.map((q) => q.up)), high = Math.max(...r.rides.map((q) => q.high));
   check('one can ride into the tunnel of the trams', r.rides.length === 4 && least > 40, `${r.rides.length} openings, ${least.toFixed(0)} m, at least 40`);
   check('its floor is level', high < 0.2, `${high.toFixed(2)} m, at most 0.2`);
