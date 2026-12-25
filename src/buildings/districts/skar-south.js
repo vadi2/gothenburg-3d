@@ -15,7 +15,10 @@ export const LOOKS = {
   skarNursery: pale(['#dcd8cc'], { hall: 1 }),
   skarNurserySheet: pale(['#d8d5cb'], { hall: 1, sheet: '#5c6972', pitch: 0.3 }),
   skarOffice: pale(['#d8cfba'], { hall: 1, roof: 'hipped', pitch: 0.45, felt: '#c07a50' }),
-  skarShed: { style: LAMELLA, walls: ['#c3c7c6'], roof: 'flat', cap: '#e1e3e0', deck: ['#d3d6d3'], plain: 1, hall: 2 },
+  skarShed: { style: LAMELLA, walls: ['#c3c7c6'], roof: 'flat', cap: '#e1e3e0', deck: ['#d3d6d3'], plain: 1, hall: 2, noPlant: 1, works: [ // two skylights in line and a smoke hatch at the north end
+    { at: [2359, 2182, 2360.8, 2198.8, 2364.4, 2198.8, 2362.6, 2182], skin: 'glass', walls: 0.4, rise: 0.8 }, { at: [2358, 2173.2, 2358.4, 2177.8, 2361.6, 2177.4, 2361.2, 2172.8], skin: 'glass', walls: 0.4, rise: 1 },
+    { at: [2356.8, 2164, 2357.2, 2169, 2360.6, 2168.7, 2360.2, 2163.7], skin: 'white', walls: 0.8 },
+  ] },
   skarWash: { style: LAMELLA, walls: ['#d3d6d6'], roof: 'flat', cap: '#dfe3e2', deck: ['#c6c9c6'], plain: 1, hall: 1 },
   skarWoodsVilla: pale(LIGHT),
   skarWoodsHipped: pale(LIGHT, { roof: 'hipped', pitch: 0.5 }),
