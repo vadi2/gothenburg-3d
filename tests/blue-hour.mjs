@@ -9,7 +9,7 @@ const check = (name, ok, detail) => { if (!ok) exit = 1; console.log(`${ok ? 'ok
 try {
   city = await cityPage({ t: 14 });
   const seen = await city.page.evaluate(async () => {
-    const { ctx } = window.__game, { THREE, scene, renderer, sky, camera } = ctx, was = { time: sky.time, running: sky.running, rain: sky.rain, position: camera.position.clone() };
+    const { ctx } = window.__game, { THREE, scene, renderer, sky, camera } = ctx, was = { time: sky.time, position: camera.position.clone() };
     const board = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ color: '#d8d4cc', fog: false }));
     const eye = new THREE.PerspectiveCamera(30, 1, 0.1, 10), gl = renderer.getContext(), pixels = new Uint8Array(8 * 8 * 4);
     scene.add(board);
@@ -25,14 +25,14 @@ try {
     };
     const rows = [];
     for (const hour of [21.2, 21.5, 21.8]) {
-      sky.setTime(hour); sky.setRain(false);
+      sky.setTime(hour);
       camera.position.set(x, y, z);
       for (let i = 0; i < 300 && ctx.stats.photoSky !== 'dusk'; i++) { ctx._update(0.1); await new Promise((r) => setTimeout(r, 100)); } // its picture of the sky arrives
       for (let i = 0; i < 20; i++) ctx._update(0.1); // and fades in
-      const away = -Math.sign(sky.sunDir.x), yaw = Math.atan2(away, 0); // the board looks away from the sunset
+      const away = -Math.sign(sky.sunDir.x); // 1 east, -1 west: the board looks away from the sunset
       for (const o of others) o.visible = false;
-      board.position.set(x, y, z); board.rotation.y = yaw;
-      eye.position.set(x + Math.sin(yaw), y, z + Math.cos(yaw)); eye.lookAt(x, y, z); eye.updateMatrixWorld();
+      board.position.set(x, y, z); board.rotation.y = away * Math.PI / 2;
+      eye.position.set(x + away, y, z); eye.lookAt(x, y, z); eye.updateMatrixWorld();
       const wall = draw(board);
       eye.lookAt(eye.position.x + away, y + 0.6, z); eye.updateMatrixWorld();
       rows.push({ hour, picture: ctx.stats.photoSky, wall, above: draw(dome) });
@@ -40,13 +40,15 @@ try {
       dome.visible = true;
     }
     scene.remove(board); board.geometry.dispose(); board.material.dispose();
-    camera.position.copy(was.position); sky.setRain(!!was.rain); sky.setTime(was.time); sky.run(was.running);
+    camera.position.copy(was.position); sky.setTime(was.time);
     ctx._update(0);
     return rows;
   });
   const bright = ([r, g, b]) => Math.round(0.21 * r + 0.72 * g + 0.07 * b);
   for (const { hour, picture, wall, above } of seen) {
-    check(`at ${hour} a pale wall is darker than the sky that lights it`, bright(wall) < 1.05 * bright(above) && bright(wall) > 0.4 * bright(above), `${bright(wall)} and ${bright(above)} of 255 (${picture})`);
+    const lit = bright(wall), air = bright(above);
+    check(`at ${hour} the photographed sky of dusk is there`, picture === 'dusk', picture);
+    check(`at ${hour} a pale wall is darker than the sky that lights it`, lit > 0.4 * air && lit < 1.05 * air, `${lit} and ${air} of 255`);
     check(`at ${hour} the sky is blue, not violet`, above[2] > 1.25 * above[1] && above[1] > 1.15 * above[0], above.join(', '));
   }
   const errors = await city.errors();

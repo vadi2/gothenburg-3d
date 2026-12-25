@@ -19,8 +19,8 @@ export function sunAt(hours) {
 // One row per sun elevation (degrees). Colours are what you see on screen (sRGB hex).
 // zenith/horizon/glow paint the sky; light/sky/ground feed the lights. By day horizon and glow (the horizon under the
 // sun) are measured from the photographs in sky-photo.js, because the haze has to meet them.
-// After sunset hemiI falls faster than the sky darkens: a wall lit by the sky alone is never brighter than that sky, and
-// lamps and lit windows stand out only against darker walls.
+// In the blue hour (-2 to -7) hemiI keeps a wall that only the sky lights darker than that sky: lamps and lit windows need dark
+// walls to stand out. Later the sky is nearly black, and the light of the whole city keeps walls a little brighter than it.
 // hemiI is what fills the shade: in photos, asphalt in shade is #6b6465 to #727678 while in sun it is #b1a9a6.
 const KEYS = [
   // Once the blue of dusk is gone the city itself lights the sky from below: brown-black, never navy.
