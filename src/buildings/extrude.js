@@ -21,6 +21,7 @@ import { hipRoof } from './hip-roof.js';
 import { nested, chance, classify, isLow, isMeasured, storeys, HAGA, ARENAS, ROWS } from './classify.js';
 import { TileBuffer } from './tile-buffer.js';
 import { atticWindows, drawAttic, eaveCuts, gabledRoof, wingPlans } from './gables.js';
+import { raisedGables, risesFrom } from './cross-gables.js';
 import { wingsOf, wingsAt, coversAt, wingCuts, wingRing } from './wings.js';
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight, pyramid, tent,
@@ -647,9 +648,11 @@ export const extruder = {
           const nx = (dy / L) * ov, ny = (-dx / L) * ov;
           // Tilted outwards more than it really is, so that it catches the light bounced off the street.
           t.setNormal((dy / L) * 0.95, -0.3, (dx / L) * 0.95);
-          const bent = bends(ax, ay, dx, dy), cuts = b.gables ? eaveCuts(bent, L) : bent, last = cuts.length - 1;
+          const bent = bends(ax, ay, dx, dy), tall = b.raised ? risesFrom(b.raised, ax, ay, dx, dy) : [], own = b.gables ? eaveCuts(bent, L) : bent;
+          const cuts = tall.length ? [...new Set([...own, ...tall.flat()])].sort((p, q) => p - q) : own, last = cuts.length - 1;
           for (let q = 0; q < last; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
+            if (tall.some(([from, to]) => s0 >= from && s1 <= to)) continue;
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
             const ox = q === 0 ? o[i] : px + nx, oy = q === 0 ? o[i + 1] : py + ny;
             const wx = q === last - 1 ? o[k] : qx + nx, wy = q === last - 1 ? o[k + 1] : qy + ny;
@@ -881,6 +884,12 @@ export const extruder = {
         for (const [x, y, dx, dy, slope, sill] of roof.dormers) dormer(t, x, y, yE + sill, dx, dy, slope, sheet, sheet, seed);
       }
 
+      if (b.raised && roof.box) raisedGables(t, b.raised, roof.box, {
+        yE, eaves, seed, col,
+        wall: () => { t.setColor(col); t.setFac(style | (15 << 4), seed, floors, brick ? F_BRICK : 0); },
+        tiles: () => { t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0); },
+        boards: () => { t.setColor(soffitCol); t.setFac(PLAIN, seed, 1, F_RAISED); },
+      });
       if (b.attic && (roof.box || roof.wings)) drawAttic(t, atticWindows(outer, roof.wings ?? [roof.box], upAt), yE, col, seed);
 
       if (b.dressed && roof.box && roof.planes) dressRoof(t, b.dressed, { roof, yE, base, wall: col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), tiles: roofCol, style: roofStyle, seed, cap, ramps, ground: (x, y) => ctx.heightAt(x, -y) });
@@ -1053,7 +1062,7 @@ export const extruder = {
       /** Dormers above the windows of the top floor, every bay or every other one. `arch`: how high their round tops are, if they have them. */
       function addDormers(r, y, slopeOf, seed, arch, spread, fronts) {
         const n = r.length, sill = 0.45, own = look?.dormerBay, every = spread > 1 ? spread : own || rounded || (j * 71) % 1 < 0.4 ? 1 : 2;
-        cap.copy(roofCol).multiplyScalar(0.8); col.copy(roofCol);
+        cap.copy(roofCol).multiplyScalar(0.8); if (look?.cheeks) col.set(look.cheeks); else col.copy(roofCol);
         for (let i = 0; i < n; i += 2) {
           const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L;
           const bays = own ? Math.round(L / own) : Math.floor(L / BAY[STONE] + 0.25);
@@ -1234,7 +1243,7 @@ export const extruder = {
         if (wings) return { kind: 'wings', wings, eaves: eavesFor(wings[0].rise) };
       }
       if (b.gables && rings.length === 1) {
-        const read = gabledRoof(outer, b.gables, own ?? (style === LAMELLA ? 0.42 : 0.72), rs || 'gabled', LOOKS[b.look]?.steep ? LOOKS[b.look].highest ?? Infinity : Math.min(5, h * 0.8));
+        const read = gabledRoof(outer, b.gables, own ?? (style === LAMELLA ? 0.42 : 0.72), rs || 'gabled', LOOKS[b.look]?.steep ? LOOKS[b.look].highest ?? Infinity : Math.min(5, h * 0.8), b.raised);
         if (read) return { kind: 'wings', ...read, eaves: eavesFor(read.box.rise) };
       }
       const box = rings.length === 1 && outer.length <= 48 && !look?.bend ? orientedBox(outer) : null; // `bend`: the ridge follows the walls round the corner
