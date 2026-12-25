@@ -63,7 +63,8 @@ export function createLabeller(city, measure) {
 
   /**
    * px: CSS px per metre. mini: the round map, which turns: landmarks are bare icons there and districts are left out.
-   * Returns [{ kind, text, x, z, angle?, w?, back?, ahead?, icon?, named? }] in world metres.
+   * last: the name of a path on the round map zoomed out, for a view without the name of a street.
+   * Returns [{ kind, text, x, z, angle?, w?, back?, ahead?, last?, icon?, named? }] in world metres.
    */
   return function layout(px, mini) {
     const out = [], taken = new Map(), CELL = 40; // everything below is in px
@@ -97,9 +98,9 @@ export function createLabeller(city, measure) {
         const w = measure(name, FONT.street) + 6, room = len * px;
         if (mini) {
           // Slides along the whole stretch, so which names collide depends on the view: draw-labels.js sorts that out.
-          if (room < w * 0.75 || (rank === 2 && px < 0.8)) continue;
+          if (room < w * 0.75) continue;
           const slide = Math.max(0, len / 2 - w / 2 / px);
-          out.push({ kind: 'street', text: name, x: x + (dx * len) / 2, z: z + (dz * len) / 2, angle: Math.atan2(dz, dx), w, back: slide, ahead: slide });
+          out.push({ kind: 'street', text: name, x: x + (dx * len) / 2, z: z + (dz * len) / 2, angle: Math.atan2(dz, dx), w, back: slide, ahead: slide, last: rank === 2 && px < 0.8 });
           continue;
         }
         if (room < w * 0.9 || (rank === 2 && px < 0.8)) continue;

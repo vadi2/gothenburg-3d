@@ -88,7 +88,7 @@ export function drawLabels(g, view, labels, stations, inside, theme, round = 0) 
   const icons = round ? places.map(([, x, y]) => [x, y]) : []; // on the full map the layout has made room already
   const aside = px * STREET_GAP >= ARROW; // zoomed out, a step aside would put a name on the next street
   for (const l of labels) {
-    if (l.kind !== 'street') continue;
+    if (l.kind !== 'street' || (l.last && streets.length)) continue;
     // Most of the city is far away: skip it before doing any sums.
     if (round) { const far = l.back + (l.w + round) / px; if (Math.abs(l.x - view.x) > far || Math.abs(l.z - view.z) > far) continue; }
     let [x, y] = at(l.x, l.z);
