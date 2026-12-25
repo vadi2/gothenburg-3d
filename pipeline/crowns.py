@@ -30,6 +30,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import canopy
 from build_city import CLIP, polys, rings, write
+from level_streets import WIDTH  # noqa: E402
 from build_trees import BELT_ROOM, BELTS, FLANKS, GRID, HILLS, HOLLOWS, MIXED, ROWS, STRIP, THICKETS, TRAINED
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
 
@@ -41,6 +42,7 @@ FAR = 14                           # m from any mapped tree: a lawn there is ope
 SAME = 3.0                         # m between a surveyed tree and a mapped one that are the same tree
 WALL = 1.5                         # m from a house: nearer, a surveyed tree is taken for gone
 FELLED = [(-1844, -4083.2)]        # m, y north up: surveyed trees that the photo of 2025 no longer shows (a pit in a playground's paving)
+EDGE, ASIDE = 0.5, 7               # m: a crown's top this far inside the carriageway, this near to a mapped tree, is no tree of its own
 CRANES = [(-801, 146.8)]           # m, y north up: harbour cranes that the laser took for trees
 LEAST, HOLE = 500, 200             # m2: smaller patches of crowns are left out (single trees are surveyed, and shadows of houses look alike), and smaller gaps in them
 OPEN = {"pitch", "grass", "meadow", "fairway", "golf_course", "plaza", "cemetery"}
@@ -379,7 +381,11 @@ def main(raw="data-raw", out="public/data"):
     known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()])
     shut = forest | paint((b["r"] for b in layer("buildings")["buildings"]), False, 1) | metres(water | paint(l["r"] for l in land if l["c"] in BLANK | {"construction"}))
     seen = canopy.tops(tall, known, shut, WEST, NORTH)
-    seen = seen[(seen[:, 0] > x0) & (seen[:, 0] < x1) & (seen[:, 1] > y0) & (seen[:, 1] < y1) & ~shapely.contains_xy(shapely.union_all([*ROSES, by_hand]), seen)]
+    seen = seen[(seen[:, 0] > x0) & (seen[:, 0] < x1) & (seen[:, 1] > y0) & (seen[:, 1] < y1) & ~shapely.contains_xy(shapely.union_all([*ROSES, by_hand, *(g for _, g in ROWS)]), seen)]
+    # A top over the carriageway next to a mapped tree is the edge of that one's crown: so in a sample of 24 compared with the photo
+    streets = [shapely.LineString(np.reshape(g["p"], (-1, 2)) / 10).buffer((g["w"] / 10 if g.get("w") else WIDTH[g["c"]]) / 2 - EDGE) for g in layer("roads")["segments"]
+               if g["c"] in WIDTH and not g.get("tu") and not g.get("br") and len(g["p"]) > 3]
+    seen = seen[(cKDTree(known).query(seen)[0] >= ASIDE) | ~np.isin(np.arange(len(seen)), shapely.STRtree(streets).query(shapely.points(seen), "within")[0])]
     seen = seen[cKDTree(CRANES).query(seen)[0] > 12]
     seen = snapped(seen)
     data["trees"]["seen"] = [int(v) for v in seen.ravel()]
