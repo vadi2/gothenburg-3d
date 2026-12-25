@@ -9,14 +9,14 @@ Houses: `pipeline/enerbacken.json` (put in by `pipeline/krokslatt_sheds.py`), lo
 - **Outlines**: Overture Maps, not checked against a photo: the free aerial photos of the City of Gothenburg end north of here. The two straight slabs are one long outline with a step in it. The grocery's outline ran under
   the end of the slab it is built against: cut there.
 - **Doors** (`DOORS`): the addresses in OpenStreetMap are points on the walls: Delbancogatan 9 A–G and 11 A–G, Lövgatan 2 A–I, all in the hollow of the bend or towards the road. Of Lövgatan 6 E–G and 4 B–D it has
-  only some of the points; those between are spread evenly.
+  only some of the points; those between are spread evenly. It has none for the straight pair, whose doors stand where the game puts them.
 - **Car parks**: OpenStreetMap, `YARDS` in `pipeline/asphalt_yards.py`. One was only 5 m wide and lies under a road: left out.
 
 ## Guesses
-- **Heights**: three floors of 2.9 m over a basement of one floor, 11.8 m. Not measured: the city's survey ends at its border. The ground of the game climbs by up to 5 m along a slab, so parts of the basement stand in the hill.
+- **Heights**: the bent slabs have three floors over a basement of one floor, 11.8 m; the straight pair, for which the register names no basement, 9.2 m. Not measured: the city's survey ends at its border. The ground of the game climbs by up to 5 m along a slab, so parts of the basement stand in the hill.
 - **The form of the roofs**: a very low ridge that follows the bend, in dark felt.
 - **Balconies**: that they are white and hang on the side away from the doors, one for every second window.
-- **The shop, the nursery and the low house beside it**: yellow brick and a flat roof like the slabs. The garages: white walls.
+- **The shop, the nursery and the low house beside it**: yellow brick and a flat roof like the slabs. The garages: white walls, their doors towards the car parks beside them.
 
 ## Left as they were
 The villas round the estate, and its **streets and trees**, which are Team A's.

@@ -1,35 +1,40 @@
 // Enerbacken in Mölndal, x 3195 to 3395 and z 4820 to 5155: slabs of three floors of 1964 in yellow brick on a hill, five of them bent round a park, drawn by the architects of HSB.
 // Outlines: pipeline/enerbacken.json. What is known and what is a guess: docs/reference/enerbacken.md.
-import { LAMELLA, WOOD } from '../styles.js';
+import { LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { houseAt, settleHouses } from './settle.js';
 
 const YELLOW = '#cdb888', WHITE = '#dfddd4', DARK = '#4a4d4f', ROOF = '#4f5254';
-/** Three floors over a basement with the entrances; the balconies on the side that faces `to`, away from them. */
+/** Three floors, the bent ones over a basement with the entrances; the balconies on the side that faces `to`, away from them. */
 const slab = (to, more) => ({ style: LAMELLA, walls: [YELLOW], brick: 1, roof: 'gabled', bend: 1, felt: ROOF, pasted: 1, pitch: 0.14, steep: 1, soffit: DARK, cap: DARK, street: 1, lights: 0, stack: 0, grounded: 1,
   balcony: { cols: [WHITE], every: 2, from: 1, to }, ...more });
+const garage = (gates) => ({ style: PLAIN, walls: [WHITE], roof: 'flat', cap: DARK, noPlant: 1, stack: 0, gates });
 const low = (more) => ({ style: LAMELLA, walls: [YELLOW], brick: 1, roof: 'flat', cap: DARK, plain: 1, noPlant: 1, stack: 0, grounded: 1, ...more });
 
 export const LOOKS = {
   enerEast: slab([0.85, -0.53]),
   enerWest: slab([-0.96, 0.28]),
-  enerSouth: slab([0.6, -0.8]),
+  enerWestSouth: slab([-0.84, -0.54]),
+  enerSouth: slab([0.6, -0.8], { balcony: { cols: [WHITE], every: 2, from: 1, to: [0.6, -0.8], min: 11 } }), // none on the end that runs into the shop
   enerRow: slab([0.1, -0.99], { bend: undefined, street: undefined }),
   enerShop: low(),
   enerLow: low(),
   enerNursery: low(),
-  enerGarage: low({ walls: [WHITE], brick: undefined }),
+  enerGarageE: garage([1, 0]),
+  enerGarageW: garage([-1, 0]),
   enerShed: { style: WOOD, walls: ['#6b5344'], roof: 'flat', felt: '#565a5c', cap: '#565a5c', noPlant: 1, stack: 0 },
 };
 
 // Middle of each house on the map, x east and z south in metres, by look.
 const HOUSES = {
   enerEast: [[3274.1, 4937.1], [3318.2, 4976.0]],
-  enerWest: [[3212.8, 5016.7], [3232.8, 5118.4]],
+  enerWest: [[3212.8, 5016.7]],
+  enerWestSouth: [[3232.8, 5118.4]],
   enerSouth: [[3327.7, 5055.6]],
   enerRow: [[3362.9, 5113.4]],
   enerShop: [[3374.6, 5015.1]],
   enerLow: [[3274.5, 5094.6]],
-  enerGarage: [[3256.4, 4888.8], [3254.7, 4910.6], [3325.9, 4913.8], [3248.6, 4930.9]],
+  enerGarageE: [[3256.4, 4888.8], [3254.7, 4910.6], [3248.6, 4930.9]],
+  enerGarageW: [[3325.9, 4913.8]],
   enerShed: [[3376.4, 4983.4]],
   enerNursery: [[3261.9, 4838.7]],
 };
