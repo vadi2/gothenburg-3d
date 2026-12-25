@@ -8,7 +8,7 @@ Source: Ortofoto 2025 by Göteborgs Stad, CC0, taken before the leaves came out.
 What is a yard: ground from which one sees house walls, and no street, in most directions. The map knows few of them, and what it has mapped stays.
 Its lawns ("garden") and gravel or setts ("court") go into landuse.json, marked "yard": 1, or 2 for setts, by which the next run finds and replaces them;
 the strips are "grass" with "yard": 3, on which trees.js invents no trees;
-the paving round two houses at Linnéplatsen is "plaza" with "yard": 2; the hard ground is "asphalt", which src/traffic/parked.js lays like that of car parks. Grey gravel and asphalt look the same in the photo.
+the paving round two houses at Linnéplatsen is "plaza" with "yard": 2; the hard ground is "asphalt" (with "yard": 3 where src/features/terrain-yards.js puts containers), which src/traffic/parked.js lays like that of car parks. Grey gravel and asphalt look the same in the photo.
 Many yards lie in the shade of their houses. What is green there is told by the hue, which shade changes little; where it is too dark even
 for that, the yard gets gravel only, or keeps the grass that terrain.js draws there. Grey ground in the sun stays paved. Where exactly a lawn ends is therefore a guess of a metre or two.
 """
@@ -26,7 +26,7 @@ from crowns import PHOTO
 from level_streets import heights
 from measure_heights import M_LAT, M_LON, ORIGIN
 
-BOX = (-3000, -2800, 2900, 700)    # m, x0, y0, x1, y1, north up: Majorna to Lunden, the canal to Guldheden
+BOX = (-3200, -2800, 2900, 1600)   # m, x0, y0, x1, y1, north up: Majorna to Lunden, Frihamnen to Guldheden
 NOT = [(-500, -2700, 1500, -1400), (-200, -700, 980, 700), (980, -700, 1500, 60)]  # Chalmers and Guldheden (T35); Heden, Ullevi and the streets of offices inside the moat, whose yards are paved
 CELL = 0.5                         # m
 RAYS, SIGHT = 24, 46               # directions, m
@@ -42,6 +42,9 @@ GREEN = 0.04                       # (green - the mean of red and blue) / bright
 COPPER = 0.35                      # brighter than this and more blue than red: not a lawn but the green roof of a house that leans over its yard in the photo
 SUNNY = 0.2                        # outside the yards darker green does not count: the shade of a house
 LIT, GREY = 0.36, 0.1              # brightness of ground in the sun, and (red - blue) / brightness below which that is asphalt or slabs
+GAP = 7                            # m, half the width of what hard ground closes over
+YELLOW = 0.6                       # (red - blue) / brightness: more is a container, not grass
+ISLAND = 120                       # m2, green in hard ground: less is a painted container or a single crown
 STEEP, LEVEL = 0.2, 0.08           # m of rise per m: above this a hillside keeps the grass and rock it has; below that some yards have setts
 SETTS = 0.35                       # of the level yards; the photo cannot tell setts from gravel, so which ones is a guess
 
@@ -50,6 +53,7 @@ TEAM_B = {"Johanneberg", "Landala", "Landala Egnahem", "Norra Guldheden", "Guldh
           "Kålltorp", "Torpa", "Björkekärr", "Högsbotorp", "Högsbohöjd", "Grimmered"}  # CLAUDE.md, "Two teams": nothing new there, and what lies there stays
 DRY = [(-1558, 514), (-2192, 424), (-2608, 241),  # x, y of slopes beside the highways whose grass is grey in the photo
        (-2111, 489)]  # and of the ramp down to the tunnel of Lundbyleden, a trench the terrain does not have
+PORT = (-2868, -1154)              # x, y on the quay west of Masthugget, where the photo shows some fifty containers and trailers in rows
 KIOSK = (-850, -1962)              # x, y at Linnéplatsen: the square of the map has a hole there, larger than the walls under the roof
 FRONT = [(-868, -1800), (-872, -1850), (-850, -1866), (-822, -1876), (-815, -1866), (-745, -1740), (-778, -1762),
          (-800, -1792), (-830, -1822), (-850, -1806)]  # from the streets to the middle of the houses of 1985 there: all paving in the photos [linne-tram-report]
@@ -128,13 +132,14 @@ def slopes(data):
 
 
 def drawn_paved(data):
-    """How paved terrain.js draws each cell, 0 to 1: its map has a point every 32 m, and ends on slopes. As pavedAt() in terrain-mesh.js."""
+    """How paved terrain.js draws each cell, 0 to 1: its map has a point every 32 m, and ends on slopes. As pavedAt() in terrain-mesh.js.
+    And how open: far from houses it draws paved ground as gravel with weeds."""
     head, buf = json.loads((data / "terrain.json").read_text()), gzip.decompress((data / "terrain.bin").read_bytes())
     p, step = head["paved"], head["cell"] * head["paved"]["step"]
-    known = (np.frombuffer(buf, np.uint8, p["cols"] * p["rows"], 2 * head["cols"] * head["rows"]).reshape(p["rows"], p["cols"]) >> 4) / 15
+    known = np.frombuffer(buf, np.uint8, p["cols"] * p["rows"], 2 * head["cols"] * head["rows"]).reshape(p["rows"], p["cols"])
     x, z = BOX[0] + (np.arange(COLS) + 0.5) * CELL, -BOX[3] + (np.arange(ROWS) + 0.5) * CELL
     v, u = np.meshgrid((z - head["z0"]) / step, (x - head["x0"]) / step, indexing="ij")
-    return ndimage.map_coordinates(known, [v, u], order=1, output=np.float32)
+    return (ndimage.map_coordinates(k / 15, [v, u], order=1, output=np.float32) for k in (known >> 4, known & 15))
 
 
 def team_b():
@@ -220,7 +225,7 @@ def main(raw, data):
     grey = dull & (hue <= GREEN)
     grey = ndimage.binary_opening(ndimage.binary_closing(grey, iterations=4), iterations=5)
     slope = slopes(data)
-    paved = drawn_paved(data)
+    paved, wild = drawn_paved(data)
     lawn = (paved < DRAWN_PAVED) & ((light <= DARK) | (hue > GREEN / 2))  # already grass in the game, and the photo does not clearly say otherwise
     gravel = outlines(inner & ~grey & ~lawn & (slope < STEEP) & ~drawn([g.buffer(0.1) for g in lawns]), LEAST["gravel"])
     # Strips outside the yards. Shade and green roofs that lean over the ground look like thin ones, so only what is wide and light enough counts.
@@ -228,19 +233,29 @@ def main(raw, data):
     strip = ~yards & ~streets & ~mapped & ~alone & ~theirs & (hue > GREEN) & (light > SUNNY) & ~((light > COPPER) & (a[..., 2] > a[..., 0]))
     strip = ndimage.binary_opening(ndimage.binary_closing(strip, iterations=3) & ~streets & ~mapped & ~alone & ~yards, iterations=3)
     strips = outlines(strip & (paved > DRAWN_PAVED) & (slope < STEEP), LEAST["strip"])
-    def would_be_grass(g):
+    def would_be_other(g):  # grass, or waste ground
         x0, y0, x1, y1 = (int(v) for v in (*pixel([(g.bounds[0], g.bounds[3])])[0], *pixel([(g.bounds[2], g.bounds[1])])[0]))
         im = Image.new("1", (x1 - x0 + 2, y1 - y0 + 2))
         ImageDraw.Draw(im).polygon([(x - x0, y - y0) for x, y in pixel(g.exterior.coords)], fill=1)
-        part = paved[max(y0, 0):y1 + 2, max(x0, 0):x1 + 2]
-        return (part[np.array(im)[:part.shape[0], :part.shape[1]]] < 0.6).mean() > 0.3
+        part = other[max(y0, 0):y1 + 2, max(x0, 0):x1 + 2]
+        return part[np.array(im)[:part.shape[0], :part.shape[1]]].mean() > 0.3
+    other = (paved < 0.6) | (wild > 0.4)
     # Hard ground on what would be grass. Parked cars leave holes in it; roadsides are too narrow to count.
-    lanes = drawn([g.buffer(half(s) if s["t"] == "road" else 2.5) for s, g in segments if not walk(s)])
+    lanes = drawn([g.buffer(2 if s["t"] != "road" else 1.6 if s["c"] in ("service", "unknown") else half(s)) for s, g in segments if not walk(s)])
     fixed = lanes | known("track") | drawn([g.buffer(0.3) for g in houses]) | yards | theirs
     hard = ~fixed & (hue < GREEN / 2) & dull
     hard = ndimage.binary_closing(ndimage.binary_opening(hard, iterations=3), iterations=5) & ~fixed
-    hard = ndimage.binary_opening(hard, iterations=11) & (slope < STEEP)
-    hard = [g for g in outlines(hard, LEAST["hard"]) if would_be_grass(g) and not any(g.distance(shapely.Point(p)) < 5 for p in DRY)]
+    hard = ndimage.binary_opening(hard, iterations=11)
+    # Rows of cars and their shadows, and what is left between it and a street, a wall or the water: hard ground too, where nothing is green.
+    lush = ndimage.binary_opening((hue > GREEN) & (light > DARK) & (a[..., 0] - a[..., 2] < YELLOW * light), iterations=3)
+    near = ndimage.distance_transform_edt(~hard) * CELL < GAP
+    parts, _ = ndimage.label(lush)
+    lush &= (np.bincount(parts.ravel()) * CELL ** 2 >= ISLAND)[parts]
+    lush |= ndimage.binary_opening(light <= DARK, iterations=8)  # nor in the deep shade of a house, where the photo tells nothing
+    whole = hard | lanes | drawn(houses + [g for w in load("water")["water"] if w.get("r") and (g := shape(w)).intersects(region)])
+    whole = ndimage.distance_transform_edt(whole | (ndimage.distance_transform_edt(~whole) * CELL < GAP)) * CELL > GAP
+    hard = (hard | (whole & near & ~lush)) & ~fixed & (slope < STEEP)
+    hard = [g for g in outlines(hard, LEAST["hard"]) if would_be_other(g) and not any(g.distance(shapely.Point(p)) < 5 for p in DRY)]
     print(f"{len(hard)} pieces of hard ground, {sum(g.area for g in hard) / 1e4:.1f} ha")
     print(f"{len(strips)} strips of grass elsewhere, {sum(g.area for g in strips) / 1e4:.1f} ha")
     print(f"{len(lawns)} lawns, {sum(g.area for g in lawns) / 1e4:.1f} ha; {len(gravel)} pieces of gravel, {sum(g.area for g in gravel) / 1e4:.1f} ha; {(inner & grey).sum() * CELL ** 2 / 1e4:.1f} ha stay paved; "
@@ -251,7 +266,7 @@ def main(raw, data):
     def setts(g):
         (x, y), = pixel(g.representative_point().coords)
         return slope[int(y), int(x)] < LEVEL and zlib.crc32(str(dm(g.exterior)[:2]).encode()) / 2 ** 32 < SETTS
-    new = [item(g, "garden", 1) for g in lawns] + [item(g, "court", 2 if setts(g) else 1) for g in gravel] + [item(g, "grass", 3) for g in strips] + [item(g, "asphalt", 1) for g in hard] + [item(g, "plaza", 2) for g in paving]
+    new = [item(g, "garden", 1) for g in lawns] + [item(g, "court", 2 if setts(g) else 1) for g in gravel] + [item(g, "grass", 3) for g in strips] + [item(g, "asphalt", 3 if g.contains(shapely.Point(PORT)) else 1) for g in hard] + [item(g, "plaza", 2) for g in paving]
     land["landuse"] = kept + new
     pack.write_layer(data / "landuse.json", land)
 
