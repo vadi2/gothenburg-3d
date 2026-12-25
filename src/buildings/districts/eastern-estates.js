@@ -1,5 +1,7 @@
 // Stabbegatan, the estate south of it, Robertshöjd, Spåntorget and the hospital, x 4640 to 5560, and Björkekärr's northern end, z -1900 to -2120, beyond the edge of the map: the houses of public/data/far-houses.json that have a look of their own (T56). src/features/eastern-estates.js builds them.
 // Shapes, roofs and their colours, balconies and the sides they are on are read off the city's aerial photo of 2025 (CC0); brick and render where a wall shows in it, else a guess. docs/reference/kalltorp.md, "Stabbegatan, Robertshöjd".
+import { signedArea } from '../shapes.js';
+import { PALETTE } from '../colours.js';
 import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
 import { nameLooks, settleHouses } from './settle.js';
 import { DECK } from '../../yards/far-yards-plan.js';
@@ -132,4 +134,17 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [5316.6, -960.3, { style: MODERN, walls: ['#9a4f3c'], brick: 1, roof: 'flat', felt: '#59656d' }],
 ]);
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+/** The cottages of the allotments beside the hospital that are smaller than 28 m2: without a look classify.js takes them for sheds without windows. */
+LOOKS.eastEstateCottage = { style: WOOD, walls: PALETTE[WOOD] };
+const COLONY = [4500, -1790, 4790, -1510], SMALL = [18, 28]; // x0, z0, x1, z1, m; m2
+
+export function settle(buildings) {
+  let n = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) {
+    const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;
+    if (b.c !== 'allotment_house' || b.look || !b.e || x < COLONY[0] || x > COLONY[2] || z < COLONY[1] || z > COLONY[3]) continue;
+    const area = Math.abs(signedArea(r)) / 100;
+    if (area >= SMALL[0] && area < SMALL[1]) { b.look = 'eastEstateCottage'; n++; }
+  }
+  return n;
+}
