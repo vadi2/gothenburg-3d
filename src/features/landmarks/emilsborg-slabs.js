@@ -79,6 +79,6 @@ function house96(p, f, drop) {
 const post = ([x, z]) => rect(x - 0.45, x + 0.45, z - 0.45, z + 0.45);
 export default [
   { name: 'Emilsborg, Gibraltargatan 82 and 94', at: [1079, 2866], also: [[1073, 2935]], origin: ORIGIN, heading: 0, sea: 59, build: pair },
-  { name: 'Emilsbro, Gibraltargatan 82 A', at: [1077, 2898], origin: ORIGIN, heading: 0, sea: 59, open: true, unplanted: true, solids: [ROOM, ...POSTS.map(post)], roofs: [{ ring: BRIDGE, under: UNDER, top: ROOF }], build: emilsbro },
+  { name: 'Emilsbro, Gibraltargatan 82 A', at: [1072, 2898], origin: ORIGIN, heading: 0, sea: 59, open: true, unplanted: true, solids: [ROOM, ...POSTS.map(post)], roofs: [{ ring: BRIDGE, under: UNDER, top: ROOF }], build: emilsbro },
   { name: 'Emilsborg, Gibraltargatan 96', at: [1051, 2995], origin: SOUTH, heading: 0, sea: 65, build: house96 },
 ];

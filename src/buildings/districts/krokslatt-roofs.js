@@ -126,6 +126,9 @@ const ROOFS = [
   [1405, 2614, { tops: cells([-13, -1.6, -5.3, 1.2], [0, 11, -5.3, 1.2], [-12.3, -9.8, 2.6, 5.2]) }],
 ];
 
+/** For tests/solar-panels.mjs: the houses with panels on a pitched roof. */
+export const PANELS = ROOFS.flatMap(([x, z, { solar }]) => (solar ? [[x, z, solar]] : []));
+
 /** Runs after the tables of Burås, Krokslätt, its slope and Mölndalsvägen: their walls stay. Returns how many houses it found. */
 export function settle(buildings) {
   let found = 0;
