@@ -50,8 +50,8 @@ const BRICKS = '#c2ad80', DARK = '#454d53';
 const school = (x, z, more) => [x, z, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, stack: 0, roof: 'gabled', pitch: 0.14, sheet: DARK, eaves: 0.4, soffit: WHITE, ...more }, 0, 0, DARK];
 /** A hall of the works in the west and by the river: corrugated sheet. Roofs are measured, walls are a guess. */
 const works = (x, z, wall, more) => [x, z, { style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', ...more }];
-/** A row of garages: dark red boards, a flat dark roof, white doors on one side. */
-const garages = (x, z, to) => [x, z, { style: PLAIN, plain: 1, walls: ['#6b2f2b'], roof: 'flat', felt: '#3f464b', cap: '#3f464b', gates: to }, 0, 0, '#3f464b'];
+/** A row of garages: dark red boards, a flat dark roof, white doors to the south. */
+const garages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#6b2f2b'], roof: 'flat', felt: '#3f464b', cap: '#3f464b', gates: SOUTH }];
 
 const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   yard(102, -2380), yard(-25, -2368), yard(-63, -2387), yard(-91, -2304), yard(15, -2303), yard(122, -2302), // Berättelsegatan
@@ -64,12 +64,12 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   paleSlab(399, -2570), paleSlab(426, -2661),
   palePoint(328, -2646, '#7d3330', SHADE), palePoint(355, -2610, '#8d9092', '#a8433a'), palePoint(331, -2702, '#8d9092', SHADE), palePoint(372, -2701, '#8d9092', SHADE),
   school(159, -2634), school(90, -2592), school(109, -2623, { pitch: 0.4 }), school(120, -2610), school(123, -2563), school(202, -2589), school(162, -2557), school(145, -2553),
-  [240, -2551, { style: LAMELLA, walls: ['#c9c6ba'], brick: 0, plain: 1, tight: 1, stack: 0, roof: 'hipped', pitch: 0.16, sheet: DARK, eaves: 0.5, soffit: WHITE }, 0, 0, DARK], // the pre-school
-  [78, -2518, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, roof: 'flat', felt: '#59656c', cap: WHITE, stack: 0, solar: { at: [[65, -2538, 95, -2483, 9]] } }, 0, 0, '#59656c'], // the new school
+  school(240, -2551, { walls: ['#c9c6ba'], brick: 0, roof: 'hipped', pitch: 0.16, eaves: 0.5 }), // the pre-school
+  [78, -2518, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, roof: 'flat', felt: '#59656c', cap: WHITE, stack: 0, solar: { at: [[65, -2538, 95, -2483, 9]] } }], // the new school
   works(-766.5, -2633, '#c3c8c8'), works(-755, -2691, '#d6d8d5'), works(-703, -2594, '#d6d8d5'), works(-585, -2619.5, '#b9bdbc'), works(-533, -2632, '#8d9598'), works(-520, -2593, '#dcdedb'), works(-782.5, -2585, '#a7aeb0'),
-  works(1245.5, -2588, '#7f8d96'), works(1425, -2705, '#8a969d'), works(1479, -2709.5, '#a7aeb0'), works(1480, -2668, '#c3c8c8', { roof: 'gabled' }), works(1400, -2643, '#d6d8d5'), works(1459.5, -2629, '#9aa3a6'),
+  works(1245.5, -2588, '#7f8d96', { roof: 'gabled', pitch: 0.12, span: 45 }), works(1425, -2705, '#8a969d'), works(1479, -2709.5, '#a7aeb0'), works(1480, -2668, '#c3c8c8', { roof: 'gabled' }), works(1400, -2643, '#d6d8d5'), works(1459.5, -2629, '#9aa3a6'),
   works(1500, -2589.5, '#7f8d96'), works(1551, -2652, '#d6d8d5', { roof: 'gabled' }), works(1539, -2568, '#8a969d'),
-  garages(468, -2700, SOUTH), garages(463, -2649, SOUTH), garages(442, -2579, SOUTH),
+  garages(468, -2700), garages(463, -2649), garages(442, -2579),
 ]);
 
 export const LOOKS = {

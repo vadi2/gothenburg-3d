@@ -42,20 +42,20 @@ Nine floors like the slabs by the square, but **smooth pale panels**, off-white 
 - Garages east of the slabs: dark red boards, flat dark roofs, white doors, asphalt between them.
 
 ## The schools (x 60 to 210, z -2660 to -2480)
-- **The old school**: long low parts round a court, pale yellow brick, dark roofs that hardly slope. A slab about 130 m long at 162,-2557 to 202,-2589 has one floor more. The courts are asphalt.
-- **The new school** (78,-2518): flat dark grey roof with a white edge, rows of solar panels on its western half.
+- **The old school**: long low parts round a court, pale yellow brick, dark roofs that hardly slope. The slab at 162,-2557, 144 m long, and the part at 159,-2634 have one floor more. The courts are asphalt.
+- **The new school** (78,-2518): grey sheet roof with a low ridge, rows of solar panels on the south-west slope; a wing in the north-west with one white slope and one dark. The game has a flat roof there.
 - The pre-school (240,-2551): low, dark roof in several parts, a yard of sand in front.
 
 ## The works in the west (x -800 to -500) and by the river (x 1240 to 1560), z -2720 to -2560
-Halls with flat or nearly flat grey roofs, two with a ridge (1480,-2668; 1551,-2652). Yards of asphalt.
+Halls with flat or nearly flat grey roofs, three with a ridge (1480,-2668; 1551,-2652; the largest, 1245,-2588). Yards of asphalt.
 
 ## By the river
-- At 1300,-2157 no hall but 13 stacks of site cabins, dark roofs over blue steel frames, two storeys high, round three sides of a paved yard (aerial of 2025; the height is judged from the shadows).
+- At 1300,-2157 no hall but 13 stacks of site cabins, dark roofs over blue steel frames, two storeys high but for one, round three sides of a paved yard (aerial of 2025; the height is judged from the shadows).
 - The three sheds at 1218,-2328, 1228,-2295 and 1265,-2326 are gone, a cleared site of gravel; marked parking places where the map has a hut at 1299,-1961.
 
 ## In the game
 Right since the first round: walls, roofs, balconies and ends of the blocks, slabs and point blocks, boards and dormers of the row houses.
-Since the second: the church with its belfry and the hall, `src/features/landmarks/brunnsbo.js`; the garage that is gone; the site cabins by the river; the estate, the schools and the works north of z -2545, which were plain boxes until then (`pipeline/beyond_edge.py north`, `pipeline/blocks/brunnsbo.py`); 34 villas on slopes, whose wall on the uphill side stood too deep in the ground.
+Since the second: the church with its belfry and the hall, `src/features/landmarks/brunnsbo.js`; the garage that is gone; the site cabins by the river; the estate, the schools and the works north of z -2545, which were plain boxes until then (`pipeline/beyond_edge.py north`, `pipeline/blocks/brunnsbo.py`); 35 houses on slopes, nearly all villas, whose wall on the uphill side stood too deep in the ground.
 **Guesses:** which of the brick blocks' outer sides to the west carry balconies (seen for one of them, -128,-2385); how far balconies stand out; the colour of the brick, read off photos in sunlight; how high the church (10.8 m), its wing and the prism on the hall (6.3 m over the roof) are, judged from photos and shadows; the backs of both; the walls of all the works, of the new school and of the pre-school; which way the garages open; the ends of the pale slabs beyond the one in the photo.
-**Measured** in the city's height data: the eaves and the roofs of the estate, the old school's eight parts and the works (119 of 142 houses; the rest are sheds too small for it).
+**Measured** in the city's height data: the eaves and the roofs of the estate, the old school's eight parts and the works (119 of 141 houses; for most of the rest, sheds and roofs on posts, the survey has nothing; three of those heights are judged by shadows).
 **Still different:** the row houses' porches, sheet on their chimneys, the wide dormer to the north-east (two small ones stand there); shops under the slab at 268,-2342; the restaurant; the house by the playground; patios.

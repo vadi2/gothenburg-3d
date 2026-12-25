@@ -1,4 +1,4 @@
-// The church and the hall of shops by Brunnsbotorget. The church: low walls of pale concrete on a square with a point on each side, a band of windows under blue
+// The church and the hall of shops by Brunnsbotorget. The church: low walls of pale concrete on a square with a point on each free side, a band of windows under blue
 // timber, over it a steep roof of four dark slopes with a cross; a low wing with blue gables to the north and an open belfry of dark timber to the south-east.
 // The hall: one floor of red brick, a glazed entrance to the square and a tall white roof light over it, glass to the north and sun panels to the south.
 // Outlines from the map, the porch behind the church and what is where on the roofs off the city's aerial photo of 2025; walls and heights off photos (within half a metre or so).
@@ -22,7 +22,7 @@ const BELFRY = [13.6, 4.2];
 
 // Local metres from the middle of the hall
 const HALL = [[30.4, -15.2], [30.2, 15.7], [-30.6, 14.9], [-30.1, -15.2]], ROOF = 4.6;
-const STORES = [[-30, -22, -23.2, 3.9], [-7.5, 3.4, -26.4, 3.9], [-22, 5, -19.2, 3.4]]; // x0, x1, z0, height: behind it, to its north wall
+const STORES = [[-30, -22, -23.2, 3.9], [-7.5, 3.4, -26.4, 3.9], [-22, 5, -19.2, 3.4]]; // x0, x1, z0, height: behind it, to the low link along its north wall
 const PORTAL = rect(9.2, 15.8, 14.6, 17.1);
 const LIGHT = { x0: 0.6, x1: 26, front: 11.6, top: 5.2, back: 0.4, h: 6.3 };
 
@@ -57,10 +57,10 @@ function church(p, f, drop) {
   // The big roof: corrugated black sheet, darker strips on the hips, a cap and a cross with a ring
   const o = HALF + 0.3, eave = EAVE + 0.02, hip = (s, t, k, lift = 0) => [s * o * (1 - k), eave + (APEX - eave) * k + lift, t * o * (1 - k)];
   const sides = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  f.walls(rect(-o, o, -o, o), eave - 0.2, eave, BLUE);
   for (const [nx, nz] of sides) {
     const corner = (s) => [nx ? nx : s, nz ? nz : s], n = [nx, 0.9, nz];
     f.tri(BLACK, hip(...corner(-1), 0), hip(...corner(1), 0), [0, APEX, 0], n);
-    f.quad(BLUE, [nx * o - nz * o, eave - 0.2, nz * o - nx * o], [nx * o + nz * o, eave - 0.2, nz * o + nx * o], [nx * o + nz * o, eave, nz * o + nx * o], [nx * o - nz * o, eave, nz * o - nx * o], [nx, 0, nz]);
     const N = 34, r = 0.09; // the ribs run up the slope and end at the hips
     for (let i = 1; i < N; i++) {
       const u = -o + (2 * o * i) / N, k = 1 - Math.abs(u) / o, Q = (v, q, l) => { const d = o * (1 - q), y = eave + (APEX - eave) * q + l; return [nx * d + (nx ? 0 : v), y, nz * d + (nx ? v : 0)]; };
@@ -154,7 +154,7 @@ function hall(p, f, drop) {
   f.walls(HALL, foot, ROOF, BRICK);
   f.band(HALL, ROOF, top, 0.12, CAP); f.walls(HALL, ROOF, top, CAP, true); lid(f, HALL, [0, 0], ROOF + 0.04, FELT);
 
-  // Towards the square: shop windows under dark blue awnings, a glazed porch, brown sheet at the end; plain brick to the west
+  // Towards the square: shop windows under dark blue awnings, a glazed porch, brown sheet at the end; small windows to the west
   const shop = { frame: DARK, fw: 0.08, out: 0.05, depth: 0.15, lit: 1 };
   for (const [x, w] of [[-3.5, 4.4], [1.4, 4.4], [6.2, 4.4], [18.2, 3.6]]) {
     f.window(...out(x), ...n, 0.45, w, 2.1, { ...shop, bars: [3, 0] });
@@ -193,7 +193,7 @@ function hall(p, f, drop) {
 /** White sheet towards the square with sun panels low on it, glass on the other side. */
 function roofLight(f) {
   const { x0, x1, front, top, back, h } = LIGHT, y0 = ROOF, y1 = ROOF + h;
-  const S = (u, t, d = 0) => [x0 + (x1 - x0) * u, y0 + h * t + d, front + (top - front) * t + d], N = (u, t, d = 0) => [x0 + (x1 - x0) * u, y0 + h * t + d, back + (top - back) * t - d];
+  const slope = (z0, s) => (u, t, d = 0) => [x0 + (x1 - x0) * u, y0 + h * t + d, z0 + (top - z0) * t + s * d], S = slope(front, 1), N = slope(back, -1);
   const face = (hex, F, u0, u1, t0, t1, d, dir) => f.quad(hex, F(u0, t0, d), F(u1, t0, d), F(u1, t1, d), F(u0, t1, d), dir);
   face(WHITE, S, 0, 1, 0, 1, 0, [0, 1, 1]); face(SKY, N, 0, 1, 0, 1, 0, [0, 1, -1]);
   for (const [x, s] of [[x0, -1], [x1, 1]]) f.tri(WHITE, [x, y0, front], [x, y0, back], [x, y1, top], [s, 0, 0]);

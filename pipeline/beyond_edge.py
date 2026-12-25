@@ -37,12 +37,15 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         (43407, 11349), (43047, 8840), (45321, 6802), (43099, 6288), (43110, 6098), (43400, 4597),
         # south-west: vehicles on the motorway and in a car park, a yard, a plot without its house, a sandpit
         (-40023, -30853), (-40652, -31267), (-18260, -42676), (-18199, -42699), (-16347, -43083), (-20703, -43646), (-40486, -36727),
-        # north: lorries and yards at a depot, a field, a football pitch, a lorry and stacks of containers among the works by the river
-        (12446, 26706), (12539, 26532), (13668, 26652), (-4097, 25948), (10567, 25645), (14864, 25417), (15059, 25523)}
+        # north: lorries and yards at a depot, a drive, a field, a football pitch, a lorry and stacks of containers among the works by the river
+        (12446, 26706), (12539, 26532), (13668, 26652), (-4097, 25948), (10567, 25645), (14864, 25417), (15059, 25523), (10099, 25483)}
 # Heights in dm, judged by the shadows in that photo, for low houses that got too much from their size: a parking deck, a sports hall, two of one storey, a garden on a deck.
 LOW = {(45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 35, (45046, 6941): 35,
        # south-west: three rows like the measured ones beside them
-       (-40779, -36862): 41, (-40105, -37190): 41, (-41270, -37763): 41}
+       (-40779, -36862): 41, (-40105, -37190): 41, (-41270, -37763): 41,
+       # north: a canopy of white sheet, two villas
+       (10945, 25616): 45, (6926, 25986): 45, (6965, 25731): 45}
+OPEN = {(10945, 25616)}  # a roof on posts that the map has as a house: canopies.js draws it
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
 
 
@@ -83,7 +86,7 @@ def houses(path, area):
             if not ring or tuple(ring[0][:2]) in GONE:
                 continue
             h, _, guessed = guess_height(r, p.area, x)
-            b = {"r": ring, "h": round(h * 10), "c": r.get("class")}
+            b = {"r": ring, "h": round(h * 10), "c": "roof" if tuple(ring[0][:2]) in OPEN else r.get("class")}
             if guessed: b["g"] = 1
             if r.get("roof_shape"): b["rs"] = r["roof_shape"]
             out.append((-y, b))
