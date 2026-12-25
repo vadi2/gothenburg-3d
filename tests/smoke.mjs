@@ -18,7 +18,7 @@ const out = process.argv[2] || 'test-results';
 mkdirSync(out, { recursive: true });
 const RIDE = 10; // metres it must get
 const PORT = Number(process.env.TEST_PORT) || 7000 + Math.floor(Math.random() * 1000); // this range has no ports Chromium refuses
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
 await new Promise((r, j) => {
   server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r());
   server.stderr.on('data', (d) => process.stderr.write(d));

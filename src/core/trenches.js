@@ -6,12 +6,12 @@ import { Grid } from './spatial.js';
 
 const DEPTH = 5.6;        // m below the ground at the mouth: lorries need 4.7, the roof and the soil the rest
 const RAIL_DEPTH = 6.7;   // m: trains need room for the wire above them
-const RAIL_HALF = 2.5;    // m from the middle of a track to the wall; two tracks side by side share one cutting
+export const RAIL_HALF = 2.5;    // m from the middle of a track to the wall; two tracks side by side share one cutting
 const BED = 1.6;          // m from the middle of a track on the ground, where its bed would hang over the edge
 const SIDING = 100;       // m
 const RAMP = 120, STEEP = 62; // m a cutting is long, if nothing crosses it; with less room than STEEP it would be too steep
 const COVER = 45, RAIL_COVER = 55; // m a mouth may move out to pass below streets that cross right in front of it, or run above the track
-const TUBE = 60;          // m of the tunnel itself that is drawn; its far end is black
+export const TUBE = 60;          // m of the tunnel itself that is drawn; its far end is black
 const STEP = 4;           // m between samples
 const SHOULDER = 0.6;     // m between the asphalt and the wall
 const TOUCH = 0.2;        // m that two roads overlap where they count as one: from there no wall stands between them
@@ -35,7 +35,7 @@ const depthAt = (t, deep) => (t <= 0 ? deep : t >= 1 ? 0 : deep * (1 - (0.45 * t
  * Returns { runs, at(x, z, tube), on(s, x, z) }. runs: [{ s, hw, pts: [{ x, z, nx, nz: to the left, hw: middle to wall, base: ground, y: road, d: m from
  * the mouth, below 0 inside, end: a tunnel is cut off here }] }]. at() gives the lowest road over (x, z) as { y, d, run, x, z: on its middle, off: m from there, ... } or null.
  */
-export function findTrenches(segments, { ground, stop = () => false, wet = () => false }) {
+export function findTrenches(segments, { ground, stop = () => false, wet = () => false, trams = [] }) {
   const nodes = new Map();
   for (const s of segments) if (sinks(s)) for (const i of [0, s.p.length - 2]) {
     const k = key(s.p, i);
@@ -119,6 +119,13 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
   for (const [s, from] of ramps) lay(s, from, { br: 1, sunk: 1 }, (d, share) => ({ d, depth: depthAt(share, isTrain(s) ? RAIL_DEPTH : DEPTH) }));
   for (const [s, from] of tubes) lay(s, from, { sunk: 1, tube: 1 }, (d) => ({ d: -d, depth: isTrain(s) ? RAIL_DEPTH : DEPTH })); // still tu: only cars know their way in
 
+  // The tunnel of the trams, [{ xz, y }] from its mouths inwards. What lies in front of those is tram-courts.js.
+  for (const { xz, y } of trams) {
+    const run = sample({ t: 'rail', c: 'tram', tube: 1, p: Array.from(xz, (v, i) => (i % 2 ? -v : v) * 10) }, (d) => ({ d: -d, depth: 0 }));
+    for (const q of run.pts) { q.depth = q.base - y; q.y = y; }
+    runs.push(Object.assign(run, { rail: true }));
+  }
+
   function sample(s, at) {
     const pts = [], p = flatToXZArray(s.p), hw = half(s);
     let m = 0;
@@ -165,7 +172,7 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
     a.was = { nx: a.q.nx, nz: a.q.nz };
     a.next = { nx: nx / n, nz: nz / n, hw: b.on === a ? Math.max(a.r.hw, b.r.hw) : a.r.hw }; // a ramp that joins there stays as narrow as it is
   }
-  for (const l of joints.values()) for (const { q, r, next } of l) { if (next) { Object.assign(q, next); widen(r, q); } else if (r.tube && l.length === 1) q.end = true; }
+  for (const l of joints.values()) for (const { q, r, next } of l) { if (next) { Object.assign(q, next); widen(r, q); } else if (r.tube && l.length === 1 && q.d < 0) q.end = true; }
 
   // ---------- Which road is at a place?
   const flat = levelRoads(segments, runs);
@@ -494,7 +501,7 @@ function apart(q, ax, az, bx, bz, cx, cz) {
 }
 
 /** Parts of a convex polygon to the right (outside) and to the left (inside) of the line a-b, seen with x to the right and z up. */
-function split(poly, ax, az, bx, bz) {
+export function split(poly, ax, az, bx, bz) {
   const n = poly.length, dx = bx - ax, dz = bz - az, side = [];
   let left = true, right = true;
   for (let i = 0; i < n; i++) {

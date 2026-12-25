@@ -228,7 +228,8 @@ function grassMaterial(THREE, uniforms, flowers) {
           ivec2 size = textureSize(gDepth, 0), c = clamp(ivec2((vec2(p.x - gCentre.x, gCentre.y - p.y) / gView + 0.5) * vec2(size)), ivec2(0), size - 1);
           float deep = texelFetch(gDepth, c, 0).r;
           vec2 q = (vec2(c) + 0.5) / vec2(size) - 0.5, middle = gCentre + vec2(q.x, -q.y) * gView;
-          return gHeight(p) - (deep < 1.0 ? clamp(gHeight(middle) - (gEyeY - 1.0 - deep * 599.0) - 0.06, 0.0, 0.6) : 0.0);
+          float low = gHeight(middle) - (gEyeY - 1.0 - deep * 599.0) - 0.06;
+          return gHeight(p) - (deep >= 1.0 ? 0.0 : low > 1.0 ? low : clamp(low, 0.0, 0.6)); // metres lower: dug away, core/tram-courts.js
         }`)
       // Lit like the ground it stands on, whichever way a blade faces.
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
