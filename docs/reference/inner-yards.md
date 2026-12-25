@@ -1,6 +1,6 @@
 # Courtyards of the inner city
 
-How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Masthugget, Stampen, Gårda, Olskroken and Bagaregården is made (T42, `pipeline/inner_yards.py`, `src/yards/courts.js`, `src/yards/court-plants.js`).
+How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Masthugget, Stampen and Lunden is made (T42, `pipeline/inner_yards.py`, `src/yards/courts.js`, `src/yards/court-plants.js`).
 
 **From data**
 - What is a yard: ground from which at least three quarters of all directions end at a house wall before a street (outlines of the houses and the
@@ -26,7 +26,9 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
 **Assumed**
 - Asphalt that is left on a building site looks like grey stone in the photo and is drawn as that. A patch of one stone under 2000 m² takes the colour of the stone round it.
 - Grey gravel and asphalt look the same in the photo. The field on Heden may be gravel in part.
-- About a tenth of the yards' ground is too dark in the photo to tell: gravel there, unless it lies on a hillside, which keeps its grass and rock.
+- About a tenth of the yards' ground is too dark in the photo to tell: gravel there, unless the game already draws grass, which stays, or it lies on a hillside, which keeps its grass and rock.
+- In Team B's districts the yards laid before the split stay exactly as they were; nothing new is laid.
+- At Linnéplatsen the ground round the kiosk and in front of the houses of 1985 is paving in the photos [linne-tram-report]; setts like those of the square, and the line where it ends at the streets, are a guess.
 - Setts or gravel: the photo cannot tell. About a third of the level pieces have setts.
 - Everything that stands or grows there (sheds for bins, bicycle stands, frames for beating carpets, benches, tables, lilacs, strips of shrubs along
   the walls) is a typical yard, not that very yard.
