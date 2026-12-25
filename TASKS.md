@@ -70,5 +70,5 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T01** Three streets are still steeper than 30 % (`street too steep`), each where the ground may not move: Solhusgatan (3454,3423) 53 %, right before its tunnel, where the hill above the mouth is on the grid;
   Björkedalsgatan (-3665,3696) 41 %, beside a swimming pool; Oscarsleden (-2887,1393) 32 %, below the bridges of Taubegatan, one of which is still on the scan.
 - **T40** By Oscarsleden (-2754,1220): the map's `parking` is a car park on the slope, about 2.5 m over the street behind a wall (Höjdmodell and aerial photo of 2025). The game draws a house with windows.
-- **T28** Surveyed hedges, fences and walls (`pipeline/plot_edges.py`) are in 34 districts. Everywhere else the game still places its own:
-  Lindholmen, Eriksberg and the rest. To add one, set its line in `DISTRICTS` and run the script for it (its first lines say how).
+- **T28** Surveyed hedges, fences and walls (`pipeline/plot_edges.py`) are in 38 districts. In the other 11 (Tuve, Arendal, Björkekärr and
+  some of the middle) the game still places its own. To add one, set its line in `DISTRICTS` and run the script for it (its first lines say how).
