@@ -4,7 +4,7 @@
 //        node pipeline/build_lifelike.mjs <folder with mesh.json>
 import fs from 'node:fs';
 import * as THREE from 'three';
-import { MeshoptSimplifier, MeshoptEncoder } from 'meshoptimizer';
+import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import sharp from 'sharp';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { EXTMeshoptCompression, KHRMeshQuantization, EXTTextureWebP } from '@gltf-transform/extensions';
@@ -12,7 +12,7 @@ import { reorder, quantize } from '@gltf-transform/functions';
 import { REACH } from '../src/features/people/face.js';
 
 const DIR = process.argv[2], info = JSON.parse(fs.readFileSync(`${DIR}/mesh.json`)), { name, sex } = info, OUT = 'public/cinematic/people', LIKE = sex === 'f' ? 'female_01' : 'male_08';
-await MeshoptSimplifier.ready; await MeshoptEncoder.ready;
+await MeshoptSimplifier.ready; await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const LEVELS = [1, 0.3, 0.075];
 
 // ---------- What Blender wrote. Its z is up and people look along -y.
@@ -39,8 +39,22 @@ for (const k of ['', '_Pelvis']) at(k).N = V(0, at('_L_Thigh').N.y + (at('').P.y
 const frame = (a, b) => { const x = a.clone().normalize(), z = V().crossVectors(a, b).normalize(), y = V().crossVectors(z, x); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); };
 const to = (k, next) => { const b = at(k), n = at(next); return new THREE.Quaternion().setFromUnitVectors(n.P.clone().sub(b.P).normalize(), n.N.clone().sub(b.N).normalize()); };
 for (const b of bones) b.M = b.Q.clone();
+// The collarbones: these people slope more than the photographed ones, whose movements would lift their shoulders to the ears. So what
+// the movements call standing (the average of the idle clips) is, for them, how they were modelled.
+const moves = await new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }).read(`${OUT}/moves.glb`);
+const standing = (bone) => {
+  const sum = new THREE.Vector4(), q = [], v = new THREE.Vector4(), idle = moves.getRoot().listAnimations().filter((a) => a.getName().startsWith(`${sex}_idle`));
+  for (const c of idle.flatMap((a) => a.listChannels())) {
+    if (c.getTargetNode().getName() !== bone || c.getTargetPath() !== 'rotation') continue;
+    const turns = c.getSampler().getOutput();
+    for (let i = 0; i < turns.getCount(); i++) { v.fromArray(turns.getElement(i, q)); sum.addScaledVector(v, (v.dot(sum) < 0 ? -1 : 1) / turns.getCount()); }
+  }
+  if (!sum.length()) throw new Error(`moves.glb has no standing ${bone}`);
+  return new THREE.Quaternion(...sum.normalize().toArray());
+};
 for (const s of ['L', 'R']) {
-  for (const [k, next] of [['Clavicle', 'UpperArm'], ['UpperArm', 'Forearm'], ['Forearm', 'Hand'], ['Thigh', 'Calf'], ['Calf', 'Foot'], ['Foot', 'Toe0']]) at(`_${s}_${k}`).M.premultiply(to(`_${s}_${k}`, `_${s}_${next}`));
+  const collar = at(`_${s}_Clavicle`); collar.M = bones[collar.up].M.clone().multiply(standing(collar.name));
+  for (const [k, next] of [['UpperArm', 'Forearm'], ['Forearm', 'Hand'], ['Thigh', 'Calf'], ['Calf', 'Foot'], ['Foot', 'Toe0']]) at(`_${s}_${k}`).M.premultiply(to(`_${s}_${k}`, `_${s}_${next}`));
   const f = (k) => { const h = at(`_${s}_Hand`)[k], g = (n) => at(`_${s}_Finger${n}`)[k].clone().sub(h); return frame(g(2), g(1).sub(g(4))); }, palm = f('N').multiply(f('P').invert());
   at(`_${s}_Hand`).M.premultiply(palm); at(`_${s}_Toe0`).M.premultiply(to(`_${s}_Foot`, `_${s}_Toe0`));
   for (let i = 0; i < 5; i++) { const q = to(`_${s}_Finger${i}`, `_${s}_Finger${i}1`); at(`_${s}_Finger${i}`).M.premultiply(q); at(`_${s}_Finger${i}1`).M.premultiply(q); }
@@ -106,15 +120,15 @@ await doc.transform(reorder({ encoder: MeshoptEncoder }), quantize({ pattern: /^
 doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
 await new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization, EXTTextureWebP]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }).write(`${OUT}/${name}.glb`, doc);
 
-// ---------- Average colours, for the simple figure in the distance.
-const spots = { top: [100, 100, 1080, 1080], legs: [1400, 400, 500, 800], skin: [2350, 300, 300, 400], hair: [2200, 1100, 700, 500] }, hex = {};
+// ---------- Average colours, for the simple figure in the distance. The skin: nose and cheeks beside it, for hair puts its shade on all around them.
+const spots = { top: [100, 100, 1080, 1080], legs: [1400, 400, 500, 800], skin: [2490, 440, 60, 150], hair: [2200, 1100, 700, 500] }, hex = {};
 for (const [k, [left, top, width, height]] of Object.entries(spots)) {
-  const { data } = await sharp(`${DIR}/colour.png`).ensureAlpha().extract({ left, top, width, height }).resize(64, 64).raw().toBuffer({ resolveWithObject: true }), s = [[], [], []];
+  const { data } = await sharp(`${DIR}/colour.png`).ensureAlpha().extract({ left, top, width, height }).resize(64, 64, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true }), s = [[], [], []];
   for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200) for (let c = 0; c < 3; c++) s[c].push(data[i + c]);
   hex[k] = '#' + s.map((l) => l.sort((a, b) => a - b)[l.length >> 1].toString(16).padStart(2, '0')).join('');
 }
 // The hip height of a movement is scaled by leg: a little more of it puts the soles, not the bare feet, on the ground.
-const leg = at('_L_Calf').lt.length() + at('_L_Foot').lt.length(), file = `${OUT}/people.json`, list = JSON.parse(fs.readFileSync(file)), me = { name, ...hex, sex, child: false, tall: +tall.toFixed(3), leg: +(leg - low * 0.9).toFixed(4), fine: true };
+const leg = at('_L_Calf').lt.length() + at('_L_Foot').lt.length(), file = `${OUT}/people.json`, list = JSON.parse(fs.readFileSync(file)), me = { name, ...hex, sex, child: false, tall: +tall.toFixed(3), leg: +(leg - low * 0.9).toFixed(4), fine: true, ...(info.bare && { bare: true }) };
 const i = list.people.findIndex((p) => p.name === name); if (i < 0) list.people.push(me); else list.people[i] = me;
 fs.writeFileSync(file, JSON.stringify(list, null, 1) + '\n');
 console.log(name, 'triangles', count.join('/'), 'tall', tall.toFixed(3), 'low', low.toFixed(3), 'leg', leg.toFixed(3), Math.round(fs.statSync(`${OUT}/${name}.glb`).size / 1024), 'KB', hex);

@@ -22,6 +22,8 @@ import { dashStarts } from '../core/dash-run.js';
 import { tiltDecks, untwisted } from '../bridges/tilt.js';
 import { besideRoads } from '../bridges/beside-road.js';
 import { isHighway, isRamp, linesOf, MERGE_LINE, roadWidth } from '../core/road-width.js';
+import { bikeLanesOn, withBikeLanes } from '../core/bike-lanes.js';
+import { KERBED } from './street-index.js';
 import { inflate } from '../core/unpack.js';
 import { bendRails, trackEnds } from '../core/rail-curve.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
@@ -46,7 +48,7 @@ import { isLattice } from '../bridges/lattice-place.js';
 import { addKampe, drawKampe, isKampe, kampeBaluster } from '../bridges/kampe.js';
 import { addVasa, drawVasa, isVasa, stoneTop, vasaGeometries } from '../bridges/vasa.js';
 import { byShed } from '../landmarks/moat-boat.js';
-import { HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, openPlan, packPlan, onwards } from '../bridges/plan.js';
+import { HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, isJetty, openPlan, packPlan, onwards } from '../bridges/plan.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
 const planFile = import.meta.env?.PROD ? readPlan().catch((err) => console.warn(`bridges: ${err.message}; working them out here`)) : null;
@@ -135,7 +137,7 @@ export default {
     for (const d of decks) if (d.rail && d.s.c === 'tram') d.rails = onTop(bendRails(d.pts, d.s, ends), d, deckAt);
     for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts);
     const starts = dashStarts(segments);
-    for (const d of decks) if (d.wet === 0 || d.major || isHighway(d.s) || isRamp(d.s)) drawLines(d, lines, deckAt, starts.get(d.s));
+    for (const d of decks) drawLines(d, lines, deckAt, starts.get(d.s));
     for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
     const old = drawStone(sides, structure);
     clearLamps(points.street_lamp, old.lamps);
@@ -765,12 +767,18 @@ function streetsBeside(segments, owned, decks) {
   return (x, z) => { for (const e of grid.at(x, z)) if (distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < e.w * e.w) return true; return false; };
 }
 
-/** Painted lines, as on the streets (street-details.js). */
+/** Painted lines, as on the streets (street-index.js), those of bike lanes too. None on the planks of a jetty. */
 function drawLines(d, lines, deckAt, start = 0) { // start: how far into the pattern of dashes the deck begins
   const UP = 0.025, { pts } = d, own = linesOf(d.s), highway = isHighway(d.s);
-  if (d.rail) return;
+  if (d.rail || isJetty(d)) return;
+  const street = KERBED.has(d.s.c) && !isRamp(d.s);
+  const linesAt = (i) => {
+    if (d.painted?.[i]) return d.painted[i]; // see bridges/tapers.js
+    const a = pts[i], b = pts[i + 1], len = b.s - a.s, bikes = street && len > 0.01 && bikeLanesOn({ ax: a.x, az: a.z, ux: (b.x - a.x) / len, uz: (b.z - a.z) / len, len });
+    return bikes ? withBikeLanes(own, bikes, d.hw, !!d.s.ow) : own;
+  };
   const cut = new Set(); // dashes that run onto another deck, all of each: no slivers stay
-  for (const draw of [false, true]) for (let i = 0; i < pts.length - 1; i++) for (const [j, { off, to: end = off, w, dash, gap }] of (d.painted?.[i] ?? own).entries()) { // painted: see bridges/tapers.js
+  for (const draw of [false, true]) for (let i = 0; i < pts.length - 1; i++) for (const [j, { off, to: end = off, w, dash, gap }] of linesAt(i).entries()) {
     const a = pts[i], b = pts[i + 1], l = b.s - a.s, shared = a.piece?.shared;
     if (!a.piece || l < 0.1 || !(draw || (gap && shared))) continue;
     // The place t along the line itself.
@@ -877,7 +885,7 @@ const edgeFree = (cut, side, w) => cut.filter(({ free }) => free.some((f) => f[s
 
 function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts) {
   const { hw, s, major, rail } = d, pts = d.drawn ?? d.pts; // drawn: see bridges/tapers.js
-  const pier = d.profile === PIER;
+  const pier = isJetty(d);
   const colour = pier ? 'wood' : s.c === 'cycleway' ? (d.group?.lift ? 'asphalt' : 'cycle') : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt';
   // A ramp ends square, the street it runs into rarely does: a little more asphalt under the joint fills the wedge between them.
   if (d.land && !rail && !PATHS.has(s.c)) for (const [p, q, last] of [[pts[0], pts[1], false], [pts[pts.length - 1], pts[pts.length - 2], true]]) {

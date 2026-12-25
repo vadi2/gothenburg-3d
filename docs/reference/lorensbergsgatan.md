@@ -48,7 +48,7 @@ So from Lorensbergsgatan you look over the low houses at the plain yard sides of
 
 ## Lorensbergsparken and the theatre
 From [lorensbergsparken-report] (photos of winter 2020 to 2021).
-- **The theatre, 788,1001 (1916, w), stands back to front in the game.** Real: the **temple front with four granite columns (w), a gable and broad granite steps faces the park** (north-west), and the
+- **The theatre, 788,1001 (1916, w)**: right in the game since #1350 (seen on 14be8035: tall columns, gable and steps to the park); before that it stood back to front. Real: the **temple front with four granite columns (w), a gable and broad granite steps faces the park** (north-west), and the
   **rounded end towards Berzeliigatan is the closed stage house**: a low round part with a row of small windows, a higher round one behind it, no columns.
   *Game*: the columns stand on the rounded end; towards the park a flat wall with one brown door (752,962 facing yaw 137; 862,1040 facing yaw 293).
   Walls **pale beige-yellow rough plaster**, brown wooden windows and doors, black sheet roofs (w). (T09)
