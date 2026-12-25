@@ -4,7 +4,7 @@
 import { LAMELLA, PLAIN } from '../styles.js';
 import { all, keepDecks, nameLooks, settleHouses } from './settle.js';
 
-const FRAME = '#ecebe5', DOOR = '#5d4a3e', STEEL = '#62717b', PORCH = '#8798a1', WALL = '#dcd8cc', ROW = '#d5c8ab', PANEL = '#8a8275';
+const FRAME = '#ecebe5', DOOR = '#5d4a3e', STEEL = '#4f5d67', PORCH = '#74838c', WALL = '#dcd8cc', ROW = '#d5c8ab', PANEL = '#8a8275';
 const NORTH = [0.16, 0.99], EAST = [0.99, -0.14], SOUTH = [-0.27, -0.96], WEST = [-0.93, 0.37];
 const window = (u, w, panes, from, to) => ({ win: panes, u, w, y: [from, to] }), door = (u) => ({ door: DOOR, u, w: 0.95, over: 1 });
 const once = (parts) => parts.map((p) => ({ ...p, once: 1 }));
@@ -29,11 +29,11 @@ const tall = home([0.98, 0.17], 0.18, 8, [0.98, 0.17], THREE, THREE_GARDEN, ENDS
 // Four square houses with flats round the crossing in the middle.
 const flats = (low, front) => home(low, 0.095, 8, front, undefined, undefined, undefined, { blind: undefined, terrace: undefined, fresh: 1, balcony: { cols: ['#dfdfda'], every: 2, from: 0, to: front } });
 
-const shed = { style: PLAIN, plain: 1, walls: ['#bfb7a4'], roof: 'flat', noPlant: 1, cap: FRAME, deck: ['#66747d'] }, garage = (front) => ({ ...shed, gates: front });
+const shed = { style: PLAIN, plain: 1, walls: ['#bfb7a4'], roof: 'flat', noPlant: 1, cap: FRAME, rim: 0.12, deck: ['#5b6972'] }, garage = (front) => ({ ...shed, gates: front });
 const link = { ...shed, style: LAMELLA, walls: [ROW], shut: 1 };
 const long = { style: LAMELLA, plain: 1, walls: ['#ddd4bc'], roof: 'hipped', tiles: 1, pitch: 0.5, felt: '#cf7a4d', foot: [0.7, '#a39e92'], lights: 0,
   balcony: { cols: ['#dfdfda'], every: 3, from: 0, to: [-0.99, 0.1] } };
-const office = { style: LAMELLA, plain: 1, stack: 0, walls: ['#a8705a'], brick: 1, roof: 'flat', cap: '#59656d', deck: ['#54626b'], solar: { at: [
+const office = { style: LAMELLA, plain: 1, stack: 0, walls: ['#8f7565'], brick: 1, roof: 'flat', cap: '#59656d', deck: ['#54626b'], solar: { at: [
   [-1427.4, -2857.7, -1427.4, -2841.3, 7], [-1408.7, -2850.5, -1389.4, -2850.5, 12], [-1381.5, -2850.1, -1364.7, -2850.1, 12.5], [-1414.5, -2831.9, -1389, -2831.9, 8], [-1420.5, -2834.4, -1420.5, -2814.1, 9.4], [-1383.4, -2834.4, -1383.4, -2812.5, 9.4]] } };
 
 // The middle of the box round each house, x east and z south in metres; for the homes the height of the low edge in decimetres.
@@ -65,6 +65,10 @@ export { LOOKS };
 export function settle(buildings) {
   const placed = settleHouses(buildings, named, LOOKS);
   keepDecks(buildings, LOOKS, /^solslattNorth/);
-  for (const b of buildings) if (LOOKS[b.look]?.gates && b.look.startsWith('solslattNorth')) b.c = 'garage'; // the map does not say what they are
+  for (const b of buildings) {
+    const look = LOOKS[b.look];
+    if (look?.gates) b.c = 'garage'; // the map does not say what they are
+    if (look?.steep) b.e = b.h; // the height in the list is that of the eaves
+  }
   return placed;
 }

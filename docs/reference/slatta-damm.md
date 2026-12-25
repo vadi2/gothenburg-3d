@@ -86,6 +86,22 @@ Fronts, roofs, chimneys and panels are read off the photo of 2025. The villa at 
 - Play yards: slabs with pits of sand in the four bends of the zigzag, three yards between the long rows at -2000,-2645, one behind the bicycle store of the estate, two small ones at -2249,-2617, and at the school a paved court with a tower in the middle and four pits. Where a thing stands is seen; which sort it is, is often a guess.
 - Not made: the low hedges round the pits at -1982,-2662 on the sides the survey lacks, the round bed in the slabs at -2572,-2588, the canopies for bicycles, the tables with benches.
 
+## North of Gulmårevägen, beyond the old edge of the map
+Outlines from Overture Maps, heights and slopes from the corners of the roofs in the city's survey, colours, porches and ground off the aerial photo of 2025; `pipeline/beyond_edge.py` (strip `gulmarevagen`), `src/buildings/districts/gulmarevagen-north.js`, `src/yards/slatta-damm-estate.js`. No photo from the street was found.
+
+| Place (x, z) | Really | In the game |
+|---|---|---|
+| **-1558,-2852**, -1562,-2832, -1569,-2762, -1571,-2741; -1624,-2776, -1631,-2758; -1576,-2879, -1556,-2875; -1638,-2735, -1618,-2728, -1597,-2723 | Eleven homes under one slope of ribbed blue-grey sheet, 14 by 10 m: 2.7 m high at the street, 5.9 m at the garden (15 to 16 degrees). Before the low side a second, paler strip of roof about 2 m deep, as long as the house | Made. That the strip is an open porch on posts is a guess |
+| **-1528,-2848** to -1540,-2754; -1521,-2869, -1506,-2712, -1518,-2733, -1539,-2732, -1576,-2720; -1589,-2861, -1598,-2842 | Houses of two floors, 16 by 10 m, roofs of 3 degrees; the last two 7 degrees, low towards the garden. Hedges divide the gardens behind the five in the middle in two, so two homes each | Made |
+| **-1603,-2820**, -1566,-2810, -1613,-2794, -1571,-2784 | Four square houses round the crossing, two floors, 5 degrees, each pair falling away from the street between them | Made; that they hold flats, and their balconies, are a guess |
+| **-1502,-2866** to -1479,-2724 | Row along the main road: eight houses of three floors, 10 degrees, low towards the road, with links of two floors; blue strips on the garden side | Made; the blue is drawn as the fronts of balconies |
+| Between them | 25 garages, most joined to the house | Made; which way their gates face is seen by the drives and cars |
+| Three shared gardens | Gravel paths, growing beds, two pits of sand, a dry stream of gravel between lawns, cold frames, beds under dark nets; copper-brown (beech) hedges round nearly every garden | Made; hedges and walls from the survey. What grows is not known |
+| **-1872,-2747** | House of 97 m in two parts along the wood, orange tiles, hipped at both ends, pale chimneys west of the ridge; two low stores north of it | Made; walls and balconies are a guess |
+| **-1392,-2838** | Large flat-roofed workplace across the main road, dark felt, six fields of solar panels, car parks on two sides | Made, all as high as its middle; brick is a guess |
+| x -1750 to -1640, z -2985 to -2740 | Villas by the wood; -1651,-2921 and -1682,-2888 with orange tiles, solar panels on -1685,-2784 | Outlines, heights and colours; walls by the game's own rule |
+| **-1704,-2730** | A meadow, though the map has a house | Taken away |
+
 ## The works in the east, two slabs, the pre-school and the filling station
 Off the city's aerial photo of 2025, in `src/buildings/districts/slatta-damm-works.js` and `src/yards/slatta-damm-play.js`:
 
