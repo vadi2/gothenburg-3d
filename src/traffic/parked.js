@@ -189,6 +189,7 @@ function* plan(ctx, segments, landuse, pick, filled) {
       const looks = random(), w = type.width / 2;
       let wall = false; // the corners of the bay are free, but a thin wall may run between them, along the car
       for (let e = -w; !wall && e <= w; e += 0.24) wall = !!ctx.blockedAt(cx + e * c, cz - e * s);
+      for (const e of [-w, w]) for (const u of [-type.length / 2, type.length / 2]) wall ||= !!ctx.blockedAt(cx + s * u + c * e, cz + c * u - s * e); // the glass of a shelter
       if (wall) continue;
       cars.push({ x: cx, z: cz, y: (front + back) / 2, rot, pitch: -Math.atan2(front - back, half * 2), roll: Math.atan2(left - right, 1.6), type, paint, looks });
     }
