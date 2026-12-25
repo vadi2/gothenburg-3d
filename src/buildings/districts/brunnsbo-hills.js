@@ -28,12 +28,12 @@ const { LOOKS, named: HOUSES } = nameLooks('brunnsboHills', [
   ...[[249, -2960], [294, -2961], [226, -2918], [215, -2866], [314, -2872], [207, -2817], [308, -2815], [345, -2782]].map(([x, z]) => point(x, z)),
   row(188, -2761), row(244, -2727),
   // The parking deck on Poesigatan, under a roof of pale sheet; its height is judged by its shadow
-  [206, -2952, { style: PLAIN, plain: 1, walls: ['#a9aca9'], roof: 'gabled', pitch: 0.06, sheet: '#cfc9bd', eaves: 0.2, noPlant: 1 }, 32, 1, '#cfc9bd'],
+  [206, -2952, { style: PLAIN, plain: 1, walls: ['#a9aca9'], roof: 'gabled', pitch: 0.06, sheet: '#cfc9bd', eaves: 0.2, noPlant: 1, gates: [0.92, -0.4] }, 32, 1, '#cfc9bd'],
   [253, -2817, { style: LAMELLA, walls: ['#a8604a'], brick: 1, plain: 1, stack: 0, roof: 'gabled', pitch: 0.2, eaves: 0.5, soffit: PALE }], // the nursery school under red-brown felt; its walls are a guess
   [461, -3076, { style: MODERN, walls: [PALE], brick: 0, roof: 'gabled', pitch: 0.12, sheet: SHEET, eaves: 0.2, span: 20, stack: 0 }, 0, 0, SHEET, 2], // the people's hall
   [475, -2726, { style: MODERN, walls: ['#b98a6c'], brick: 1, roof: 'flat', cap: DARK }, 0, 0, '#59646c', 2], // by the stop, a court of boards on its roof; its walls are a guess
   // The offices with a roof of orange tiles round a yard; the walls are a guess
-  [865, -2734, { style: LAMELLA, walls: ['#e6d9b8'], brick: 0, roof: 'hipped', wings: 1, pitch: 0.4, eaves: 0.6, soffit: PALE, plain: 1, stack: 0 }, 0, 0, '#c8733f'],
+  [865, -2734, { style: LAMELLA, walls: ['#e6d9b8'], brick: 0, roof: 'hipped', wings: 1, pitch: 0.4, eaves: 0.6, soffit: PALE, plain: 1, stack: 0, lights: 0, grounded: 1 }, 0, 0, '#c8733f'],
   [449, -2774, { style: PLAIN, plain: 1, walls: ['#6b2f2b'], roof: 'flat', felt: '#3f464b', cap: '#3f464b', gates: SOUTH }], // garages between the car parks
 ]);
 export { LOOKS };
@@ -75,6 +75,7 @@ export function settle(buildings) {
     if (x < AREA[0] || x > AREA[2] || z < AREA[1] || z > AREA[3]) continue;
     const roof = roofs.get(`${x},${z}`);
     if (roof?.[3]) b.solar = roof[3];
+    if (LOOKS[b.look]?.gates) Object.assign(b, { c: 'garage', g: 1, ...(b.c === 'parking' && { h: 59, floor: 20.1, exact: 1 }) }); // the deck, cut into the slope: it stands on the ground in the east, up to its roof in the west
     if (b.look) continue;
     if (roof) {
       if (roof[2]) b.gables = roof[2];
