@@ -60,7 +60,7 @@ export function addWaiting(ctx, base) {
       uniforms.uTime.value += dt;
       const far = ctx.camera.position.distanceTo(base.position), seen = open && far < SEE;
       meshes[0].visible = seen && far < CLOSE; meshes[1].visible = seen && far >= CLOSE;
-    });
+    }, 'wheel-people');
     const both = new THREE.Group();
     both.name = 'wheel-people'; both.add(...meshes);
     await add(both);

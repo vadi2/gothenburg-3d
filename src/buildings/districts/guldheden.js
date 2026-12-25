@@ -120,9 +120,6 @@ export const LOOKS = {
   mossenSunNorth: sunDeck(692.7, 2690.3, 716.4, 2678.8), mossenSunMiddle: sunDeck(709.4, 2729.8, 734, 2720.8), mossenSunSouth: sunDeck(722.1, 2770.5, 747.7, 2765), mossenSunLow: sunDeck(754, 2772.6, 761.3, 2788.3),
   mossenGreen: { ...mossen, felt: '#77703f', planted: 1 },
   mossenCarport: { style: LAMELLA, walls: ['#8b8c89'], plain: 1, roof: 'flat', cap: '#8e8a78', felt: '#77703f', planted: 1 },
-  // Johanneberg Science Park, 2015, two houses: dark brown bands round level glass, terraces of rusty sedum; the lower one in copper brown.
-  scienceDark: { style: MODERN, walls: ['#6a5f58'], seed: 80, roof: 'flat', cap: '#41454a', board: 0.5, bands: { col: '#463c38', from: 0, to: 0.32 }, deck: ['#6c5c4e'], planted: 1, set: [10.8, 8.4, '#463c38', 3] },
-  scienceBrown: { style: MODERN, walls: ['#7d6552'], seed: 80, roof: 'flat', cap: '#4a4e52', board: 0.5, bands: { col: '#7a5c45', from: 0, to: 0.36 }, deck: ['#6c5c4e'], planted: 1, set: [3.6, 6, '#7a5c45', 1] },
   // Syster Estrids gata, the west side, 2020: three alike in white render under low roofs of pale sheet, long balconies to the south, on a terrace of concrete, paved, over the cars.
   // North of the ridge a small white house stands on each roof. Only the northern one has a door, a guess, in its end wall.
   ...Object.fromEntries([[169.5, -2885, 27.9], [190.3, -2911.6, 26.9], [210.9, -2938.2, 27]].map(([x, y, h], i) => [`estridNew${i + 1}`, {
@@ -211,7 +208,7 @@ const HOUSES = [
   [338, 2664, 'oliveEnd'], [362, 2709, 'oliveEnd'], [382, 2757, 'oliveEnd'], [397, 2807, 'oliveEnd'], [408, 2856, 'oliveEnd'], [415, 2906, 'oliveEnd'],
   [485, 2825, 'oliveWide'],
   [583, 2520, 'careCourt', 90, 1], [570, 2527, 'careOctagon', 75, 1], [606, 2537, 'careCourtTower', 90, 1], [605, 2516, 'careSheet', 75, 1], [590, 2538, 'careSheet', 75, 1], [618, 2554, 'careTile', 90, 1], [634, 2563, 'careTile'],
-  [555, 2581, 'wedge'], [571, 2593, 'wedgeEnd'], [670, 2532, 'teknikpark'], [673, 2447, 'scienceDark', 192, 1], [713, 2431, 'scienceBrown', 196, 1], // measured 13 m, but the game's ground is 3 m too high at the street
+  [555, 2581, 'wedge'], [571, 2593, 'wedgeEnd'], [670, 2532, 'teknikpark'], // Johanneberg Science Park: landmarks/science-park.js
   [706, 2684, 'mossenSunNorth'], [723, 2725, 'mossenSunMiddle'], [736, 2767, 'mossenSunSouth'], [727, 2695, 'mossenGreen'], [742, 2739, 'mossenGreen'], [758, 2781, 'mossenSunLow'], [696, 2721.3, 'mossenCarport'], [702.4, 2744.8, 'mossenCarport'], [718.2, 2784, 'mossenCarport'],
   [451, 3113, 'yellowRow'], [423, 3088, 'yellowRow'], [394, 3064, 'yellowRow'], [367, 3041, 'yellowRow'], [339, 3019, 'yellowRow'],
   [498, 3257, 'borgen'], [492, 3153, 'emma'], [422, 3245, 'emmaBrown'], [603, 3220, 'westringLong'], [575, 3135, 'emmaBrown'], [572, 3110, 'slabFelt'],

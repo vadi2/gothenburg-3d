@@ -160,13 +160,7 @@ The table in `src/buildings/districts/guldheden.js` follows it:
 
 ### Johanneberg Science Park, Sven Hultins gata
 
-White Arkitekter, listed as 2015: two houses with rounded corners, joined by a bridge, with bands of windows all the way round.
-From the city's air photos: the house by the street is black-brown and steps in three times, each terrace about three metres deep, planted
-with rust-red sedum and edged with dark grey metal. The one by the football field is copper brown, with a single closed box on its roof.
-In the game (`scienceDark`, `scienceBrown`) the depth and height of the steps are read by eye. Missing: the bridge, the solar panel, rounded corners
-on the upper steps, and the closed walls of the top boxes, which have windows here.
-Measured in the city's base map: both main roofs are 13.3 m above the ground, which is nearly level there. The game's ground rises 4 m
-across the dark house, so with that height its roof ended at the pavement; both have about 19 m until the ground is right (see `TASKS.md`, T44).
+See [science-park.md](science-park.md).
 
 ### A Working Lab, Sven Hultins plats, 677,2380
 
