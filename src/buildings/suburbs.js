@@ -46,7 +46,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `felt`: any roof but one of `sheet` in this colour, instead of the map's.
  * `fields`: upright stretches in another colour on every wall over 14 m, { col, at: [[from, to], …] }, parts of its length; or `pairs`: at the bays where `balcony.pairs` puts its balconies; or with `span`: [from, to] only on walls that long, with `to`: [east, north] only on those that face this way.
  * `foot`: [height, colour, 1 for brick, 1 for a cellar floor with only a thin row of windows, 1 for one storey in exactly this colour on a STONE house too] of the floors at the bottom.
- * `footing`: doors only where the ground before them is within 0.4 m above and 1 m below their sill, measured at the door and not between the corners of the wall.
+ * `footing`: doors only where the ground before them is within 0.4 m above and 1 m below their sill.
  * `fresh`: windows of after 2000, and no chimneys.
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap }.
  * `frontons`: a raised middle of a front under a gable, with pilasters and a lantern, see districts/fronton.js.
@@ -86,7 +86,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js.
  * `shut`: no doors, for a part of a house that is entered through another.
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle, 1 to run on level where another house stands against it] (on an outline too crooked for it: the ordinary roof).
- * `sober`: 1 for no moulding under the eaves and no windows in the roof, 2 for the same with every storey as high as the wall over their number.
+ * `sober`: 1 for no moulding under the eaves and no windows in the roof (2, in some districts, says the same).
  * `soffit`: colour of the edge and the underside of a roof that stands out over the walls.
  * `solar`: { to }, panels on the side of a ridged roof that faces this way, [east, north], or { at }, fields on a flat roof, [x, z, x, z, width] from the middle of one end to that of the other, and a sixth number for metres above the roof; or { parts }, fields on a ridged roof where the photo has them, [east, north, from, to, high, low]: the side, parts of the ridge from its northern (or western) end, parts of the way from the ridge down to the eaves.
  * `span`: half the width in metres that one ridged roof may cover, instead of 13.
