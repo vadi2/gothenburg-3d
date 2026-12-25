@@ -1,7 +1,7 @@
 // Car parks and yards of asphalt round the estates east of x 4640: Stabbegatan, Robertshöjd, Spåntorget, the hospital, and the one by Härlanda tjärn in the south.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Drawn by src/features/far-yards.js, as the height grid and the car parks of the city end at x 4784 (T56).
 import { KVIBERG } from './kviberg-yards.js';
-import { GROUNDS, WALKS as HOSPITAL_WALKS } from './hospital-ways.js';
+import { COURT, GROUNDS, WALKS as HOSPITAL_WALKS } from './hospital-ways.js';
 import { LANES as RING_LANES, PLACES } from './robertshojd-lanes.js';
 import { STABBE_PLACES, STABBE_SAND, STABBE_WALKS } from './stabbe-walks.js';
 import { APRON, HEDGE, ROUND, WALKS } from './spantorget-walks.js';
@@ -201,6 +201,7 @@ export const COURTS = [
   // The playground in the wood by Stabbegatan: sand, and green rubber beside it
   ['#a98f7a', [[4967, -1030], [4970.5, -1044], [4980, -1045.5], [4987.5, -1042.5], [4985, -1031], [4983, -1024], [4980.5, -1016], [4974, -1018.5], [4969, -1020]]],
   ['#5d9a63', [[4985, -1031], [4988, -1033], [4992, -1030], [4993, -1024], [4990, -1018], [4985, -1015.5], [4980.5, -1016], [4983, -1024]]],
+  ...COURT,
   ...STABBE_SAND.map((ring) => ['#a98f7a', ring]),
   // The play garden of the children's hospital: pale ground, a pale and a green island
   ['#958877', [[5050, -1412], [5070.5, -1412], [5070.5, -1387.5], [5050, -1387.5]]],

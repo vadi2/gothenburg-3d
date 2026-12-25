@@ -212,13 +212,14 @@ function boardHome(d, t) {
  * of two lights without bars, glazed doors with a canopy. Off the photo from above: a large chimney for each home just east of the ridge, and roofs 3 to 5 m long before the doors. Colours, and where each window is, are a guess.
  */
 const FRANTORP = ['#e8e0c4', '#e9e7df', '#dcc78f', '#cfd6cf', '#e4d3b4'], NORTH_OF = -1910, EAVES = 5.75; // m: the rows are north of this z; just under the lowest eaves of one
-function frantorpHome(wall) {
-  const boards = { board: wall, raised: 1, u: 0, w: 7, y: [0.6, EAVES] }, low = [1.55, 2.75], up = [4.3, 5.5];
-  const front = [boards, { door: '#7a5238', u: 2.5, w: 0.95, glass: 1, over: 1 }, { box: wall, roof: '#a9aeb0', u: 4.3, w: 0.12, h: 2.85, deep: 1.1, canopy: 3.2 }, pane(2, 4.6, 1.5, low), pane(2, 0.8, 1.3, up), pane(2, 4.7, 1.3, up)];
+function frantorpHome(wall, more) { // `more`: how much wider the home is at its southern end, m
+  const boards = { board: wall, raised: 1, u: 0, w: 7 + more, y: [0.6, EAVES] }, low = [1.55, 2.75], up = [4.3, 5.5];
+  const front = [boards, { door: '#7a5238', u: 2.5, w: 0.95, glass: 1, over: 1 }, { box: wall, roof: '#a9aeb0', u: 4.3, w: 0.12, h: 2.85, deep: 1.1, canopy: 3.2 }, pane(2, 4.6, 1.5, low), pane(2, 0.8, 1.3, up), pane(2, 4.7, 1.3, up)].map((p) => (p === boards ? p : { ...p, u: p.u + more }));
   const back = [boards, pane(3, 0.8, 2.3, low), { door: TRIM, u: 4, w: 0.9, glass: 1 }, pane(1, 5.5, 0.8, low), pane(2, 0.9, 1.5, up), pane(2, 4.4, 1.5, up)];
-  return wooden(wall, { blind: 1, pitch: 0.36, ridge: [-0.35, 0.94], chimneys: [{ at: [0.6], off: 0.22, size: [0.5, 0.35], up: 0.95, col: '#7d5a4d' }], terrace: { unit: 7, white: TRIM, alike: 1, fronts: [{ to: [0.94, 0.35], parts: front }, { to: [-0.94, -0.35], parts: back }] } });
+  if (more) { front.push(pane(2, 0.9, 1.4, low), pane(2, 0.9, 1.4, up)); back.push(pane(2, 7.7, 1.4, low), pane(2, 7.7, 1.4, up)); }
+  return wooden(wall, { blind: 1, pitch: 0.36, ridge: [-0.35, 0.94], chimneys: [{ at: [4.2 / (7 + more)], off: 0.22, size: [0.5, 0.35], up: 0.95, col: '#7d5a4d' }], terrace: { unit: 7 + more, white: TRIM, alike: 1, fronts: [{ to: [0.94, 0.35], parts: front }, { to: [-0.94, -0.35], parts: back }] } });
 }
-FRANTORP.forEach((wall, i) => { LOOKS[`eastEstateFrantorp${i}`] = frantorpHome(wall); });
+for (const [more, name] of [[0, ''], [3, 'Wide']]) FRANTORP.forEach((wall, i) => { LOOKS[`eastEstateFrantorp${name}${i}`] = frantorpHome(wall, more); });
 const rowName = (d, t) => `eastEstateRow${d}x${t}`, HOMES = { 1: 16, 2: 15, 5: 14 }; // how many homes the rows at Sörensens gata have, by the way they look
 const boardName = (d, t) => `eastEstateBoards${d}x${t}`, SORENSEN = [4770, -740, 4960, -580]; // x0, z0, x1, z1, m
 for (const d of [1, 3, 7]) for (let t = 0; t < 8; t++) LOOKS[rowName(d, t)] = rowHome(d, t);
@@ -232,7 +233,7 @@ for (let d = 0; d < 8; d++) {
 /** The look of a house by where it stands and by d and t, if it has one. */
 function byPlace(b, x, z) {
   const sorensen = x > SORENSEN[0] && x < SORENSEN[2] && z > SORENSEN[1] && z < SORENSEN[3];
-  if (b.t !== undefined && z < NORTH_OF) return `eastEstateFrantorp${Math.abs(Math.round(x / 7 + z / 5)) % FRANTORP.length}`;
+  if (b.t !== undefined && z < NORTH_OF) return `eastEstateFrantorp${Math.hypot(b.r[0][2] - b.r[0][0], b.r[0][3] - b.r[0][1]) > 85 ? 'Wide' : ''}${Math.abs(Math.round(x / 7 + z / 5)) % FRANTORP.length}`;
   if (b.t !== undefined) return sorensen ? boardName(b.d, b.t) : rowName(b.d, b.t);
   if (sorensen && b.c === 'garage' && b.d !== undefined) return `eastEstateGarage${b.d}`;
   if (sorensen && b.c === 'terrace') return `eastEstatePair${Math.abs(Math.round(x / 7 + z / 5)) % PALE.length}`;

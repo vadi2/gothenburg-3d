@@ -16,6 +16,12 @@ export const GROUNDS = [
   [circle(4989, -1345, 11, 24), circle(4989, -1345, 8.7, 20)], [circle(4989, -1345, 3, 14)],
 ];
 
+/** The court between the wings of the house at 5080,-1330: pale slabs in the north, reddish ones along the southern wing, whose shadow hides most of them. */
+export const COURT = [
+  ['#b8a983', [[5064.3, -1341], [5086.8, -1341], [5086.8, -1335], [5064.3, -1335]]],
+  ['#a08c80', [[5064.3, -1335], [5086.8, -1335], [5086.8, -1327.6], [5063, -1327.6], [5063, -1335]]],
+];
+
 export const WALKS = [
   [2.2, [[4999, -1347.5], [5004, -1346]]],
   [1.8, [[4989, -1354.5], [4989, -1347]]],
