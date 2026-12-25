@@ -207,3 +207,8 @@ To do the same for another district: `python3 -I pipeline/entrances.py RAW_DIR "
 **Roofs of the brick blocks of Nedre Johanneberg** (640 to 900, 1505 to 1770), read off the city's aerial photo of 2025 house by house: rows of four or five dormers on the street side at Gibraltargatan and across the block from it,
 red sheet on many slopes towards the yards, roof terraces and broad dormers. The places are in `src/buildings/districts/johanneberg-tops.js`. In kvarteret Entitan the photo leans about 3.5 m to the west. **Guesses:** the height of each dormer, what its front looks like;
 a white tarpaulin over the yard side at 723,1541 in the photo is building work and left out.
+
+**From above in Övre Johanneberg** (760 to 1230, 1860 to 2260), read off the same photo. The flat roofs of red sheet are bleached: a dull pink-brown, not brick red (`bleached` in `districts/johanneberg.js`). Olof Rudbecksgatan's houses share one tiled roof
+with a hip at either end; there the photo leans, and the true place is 2 m further east and 4 m further north than it shows. The black house at 760,1957 has white ducts and coolers over its whole roof (1.7 m west, 8 m south of where the photo shows them).
+The ground between the slabs: asphalt with marked bays along the streets, listed in `pipeline/asphalt_yards.py`. On the lawns: a pavilion with a terrace (1012,2083), a round place to grill (1012,2225), a small playground in the wood (1152,2005).
+Johannebergsskolan's southern yard: a round red court with a low wall round half of it, paint on the asphalt, earth under the trees. **Guesses:** the height of ducts, walls and pavilion; what the climbing net looks like from the side.
