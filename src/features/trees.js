@@ -12,7 +12,7 @@
 //    shader collapses the two an instance is not; the far geometry is one 26-triangle shape that morphs into each
 //    species. Trees are stored per tile, and only tiles in view are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
-import { roadWidth } from '../core/road-width.js';
+import { dividedPath, roadWidth } from '../core/road-width.js';
 import { overGround } from '../core/sun-shadow.js';
 import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
@@ -39,6 +39,7 @@ const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'uncl
 const BAYS = 8;          // m from the middle of a car park's lane to the back of its bays (parked.js)
 const BUSH_REACH = 4.4;  // m from the stem of a thicket's bush of size 1 to the tips of its crown
 const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
+const RIDER = 0.6;       // m from where a bike rides to the middle of a trunk
 const kerbed = (s) => KERBED.has(s.cls);
 const CELL = 2;          // raster cell, m
 const STEP = 5;          // candidate spacing for area planting, m (so at most 400 trees/ha)
@@ -330,16 +331,25 @@ function* plant(mask, mapped, ctx, segments, tall) {
     return null;
   }
 
-  /** For a clipped row: the first place out from the kerb of its own carriageway that is on no path, so that the row stays as straight as it can. */
+  /**
+   * For a clipped row: the first place out from the kerb of its own carriageway that is on no path, so that the row stays as straight as it can.
+   * Where a wide path leaves none there: in a pit at the kerb, as in reality, before it steps back behind the path.
+   */
   function kerbside(x, z) {
     const r = ctx.nearestRoad(x, z, 12, kerbed);
     if (!r || r.dist < 0.1) return null;
-    const ux = (x - r.x) / r.dist, uz = (z - r.z) / r.dist, from = Math.max(r.dist, r.seg.width / 2 + KERB);
-    for (let out = from; out < from + 4; out += 0.3) for (const along of [0, 1.2, -1.2]) {
-      const u = r.x + ux * out - uz * along, v = r.z + uz * out + ux * along, ways = [];
-      ctx.nearestRoad(u, v, 12, (s) => { ways.push(s); return false; }); // only collects
-      if (ways.every((s) => { const w = ctx.nearestRoad(u, v, 12, (o) => o === s); return !w || w.dist > Math.max(1.3, s.width / 2 + (kerbed(s) ? 0.6 : 0.2)); })
-        && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => wallAt(u + i, v + j))) return { x: u, z: v, dir: r.dir };
+    const ux = (x - r.x) / r.dist, uz = (z - r.z) / r.dist, kerb = r.seg.width / 2, free = Math.max(r.dist, kerb + KERB);
+    const far = (s, pit) => { // m from the middle of a street or path to a trunk
+      if (kerbed(s)) return s.width / 2 + (pit && s === r.seg ? 0 : 0.6);
+      return s.width / 2 + (pit ? RIDER - Math.min(RIDER + 0.6, (dividedPath(s.way)?.ride.w ?? s.width) / 4) : 0.2); // people walk round a trunk, but bikes keep to the middle of their half
+    };
+    for (const [from, to, sides, pit] of [[free, free + 1.2, [0, 1.2, -1.2]], [kerb + 0.5, kerb + 1.5, [0, 1.2, -1.2, 2.4, -2.4], true], [free + 1.2, free + 4, [0, 1.2, -1.2]]]) {
+      for (let out = from; out < to; out += pit ? 0.1 : 0.3) for (const along of sides) {
+        const u = r.x + ux * out - uz * along, v = r.z + uz * out + ux * along, ways = [];
+        ctx.nearestRoad(u, v, 12, (s) => { ways.push(s); return false; }); // only collects
+        if (ways.every((s) => { const w = ctx.nearestRoad(u, v, 12, (o) => o === s); return !w || w.dist > Math.max(1.3, far(s, pit)); })
+          && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => wallAt(u + i, v + j))) return { x: u, z: v, dir: r.dir };
+      }
     }
     return null;
   }
