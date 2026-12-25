@@ -14,7 +14,7 @@ const { LOOKS, named } = nameLooks('hagaShed', [
   [-868.9, 1188.3, flat(RENDER, '#b9bcba', '#c3c5c2', steel([-0.98, 0.23]))], // pale ribbed sheet, by the parking house
   [-663.2, 703.4, flat(SHEET, '#6f7f93', '#7d8894', { gates: [-0.29, -0.96] })],
   [-309.9, 1518.6, flat(RENDER, '#a3b1bb', '#b4bec4', steel([0.85, -0.53]))],
-  [-788.4, 1312.2, flat(GREY, '#6d6a42', '#b5b1a4', { planted: 1, ...steel([0.19, -0.98]) })],
+  [-788.4, 1312.2, flat(GREY, '#6d6a42', '#b5b1a4', { planted: 1, ...steel([-0.98, -0.19]) })],
   [-257.9, 1504.1, flat(BOARDS, '#555b57', '#4d524f', { gates: [-0.5, -0.87] })],
   [-313, 1605.1, flat(RENDER, '#5c5f5e', '#6b6d6b', { gates: [0.52, 0.85] })],
   [-586.1, 1292.3, flat(GREY, '#74787a', '#858a8b', steel([0.95, -0.3]))],
