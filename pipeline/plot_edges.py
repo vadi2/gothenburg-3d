@@ -93,7 +93,8 @@ ON_FOOT = {"footway", "cycleway", "path", "steps", "pedestrian"}
 SMOOTH = [(-259, 1440, 300, 1840), (420, 1500, 760, 2360)]  # m east and south: Landala of the 1970s and the campus have walls of smooth blocks, but not Landala Egnahem
 OFF_RAILS = 7  # m: in the districts with railings, fences between tracks belong to the tram
 # No garden walls, though the survey calls them walls, in m east and north: the pit of the turntable at Torpa's roundhouse, under the tracks, and an underpass at Gamlestadsvägen.
-NOT_HERE = shapely.union_all([shapely.Point(3086, 2022).buffer(14), shapely.Point(2496, 1867).buffer(11), shapely.box(3772, 1221, 3796, 1224)])  # the last: the way out of the fire station
+NOT_HERE = shapely.union_all([shapely.Point(3086, 2022).buffer(14), shapely.Point(2496, 1867).buffer(11), shapely.box(3772, 1221, 3796, 1224),  # the last: the way out of the fire station
+                               shapely.LineString([(-938, -2870.5), (-942, -2899)]).buffer(1.5)])  # the front of a shed by the Botanical garden, now its gates
 # Outlines in metres east and north, corner by corner, of what draws its own fences: the atrium houses of Högsbohöjd (src/features/landmarks/hogsbohojd-atrium.js);
 # the terrace of the corset factory on Kastellgatan (src/features/landmarks/kastellgatan.js);
 # the ball court behind the school in Björkekärr, whose 3 m of wire are in park-fences.json;
