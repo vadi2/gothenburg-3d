@@ -3,6 +3,7 @@
 // It fails when there are more finds of a kind than LIMITS allows. When you have fixed some, lower the limit; never raise one.
 // The first half needs the data only, the second loads the game once and draws nothing: some 15 seconds together.
 // Build first (npm run build). Usage: node tests/city-sense.mjs [outDir]. Writes city-sense.json with all places.
+// run-all: 130 s
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { isShip } from '../src/landmarks/ships.js';
 import { distSqToSegment, flatToXZArray, pointInRing } from '../src/core/geo.js';
@@ -430,7 +431,7 @@ try {
         });
         const ahead = line.filter((c) => (c.x - at.x) * Math.sin(player.heading) + (c.z - at.z) * Math.cos(player.heading) > 0).length;
         if ((ahead && ahead < line.length) || near.some((c) => inCar(c, at))) list.push(['landing between parked cars', at.x, at.z]);
-        if (!ctx.nearestRoad(x, z, 400)) { // no street to go by: still on the floor you asked for, and not against its wall
+        if (!ctx.nearestRoad(x + 3 * k, z - 3 * s, 400)) { // no street to go by from where you asked to land, as in spawnOnRoad() of bike.js: still on the floor you asked for, and not against its wall
           if (Math.abs(at.y - ctx.heightAt(x + 3 * k, z - 3 * s)) > 1.05) list.push(['landing off the deck', at.x, at.z]);
           if ([0, 1, 2, 3, 4, 5, 6, 7].some((n) => ctx.blockedAt(at.x + Math.sin(n * Math.PI / 4) * 0.45, at.z + Math.cos(n * Math.PI / 4) * 0.45))) list.push(['landing against a wall', at.x, at.z]);
         }
@@ -489,7 +490,7 @@ try {
       });
     }
     // The lines people walk along: 8 m or more lengthways inside a carriageway, more than 1 m in from its edge. Crossings are fine.
-    const KERBED = ['primary', 'secondary', 'tertiary', 'residential', 'unclassified'], walkways = ctx.walkways ?? [];
+    const KERBED = ['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby'], walkways = ctx.walkways ?? [];
     let walked = 0; // km
     for (const e of walkways) {
       walked += e.len / 1000;
@@ -575,7 +576,7 @@ try {
     const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
     const walls = ctx.treeWalls.filter((b) => b.h >= 30).map((b) => b.r[0]); // of landmarks that stand where the map has another house or none
     return JSON.stringify({ list, kinds, crowns, huts, walls, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, kerbside, looked: lookAt.length, doors: [...ctx.buildings.entrances] });
-  }, [[...STREETS], HOLES]));
+  }, [[...STREETS, 'layby'], HOLES]));
   for (const { type, text } of await game.said()) {
     if (type === 'error') errors.push(text);
     const lost = /no building at (-?[\d.]+),(-?[\d.]+)/.exec(text);

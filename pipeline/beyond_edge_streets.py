@@ -1,7 +1,7 @@
 """Real streets and paths just beyond the edge of the map, between the houses of beyond_edge.py (T16).
 
 Usage: python3 -I pipeline/beyond_edge_streets.py [RAW_DIR] [DATA_DIR] [STRIP ...]   (defaults: data-raw public/data, and every strip)
-Run after build_city.py and beyond_edge.py. Running it again for the same strips changes nothing: it replaces what it added before (where two strips meet, the later one joins the earlier). With names of STRIPS in beyond_edge.py
+Run after build_city.py and beyond_edge.py; again after beyond_edge_car_parks.py, whose bays are no lay-bys. Running it again for the same strips changes nothing: it replaces what it added before (where two strips meet, the later one joins the earlier). With names of STRIPS in beyond_edge.py
 it does only those, marks their streets "new" (see pack.py), and leaves those of the others as they are. Needs what extract_layout.py needs, and
 fetches the ways of OpenStreetMap and the city's survey of kerbs for each strip into RAW_DIR/streets-<strip>.
 
@@ -19,13 +19,13 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import substring, unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, beyond_edge, car_parks, cycle_paths, extract_layout, future_roads, no_pavements, pack, path_room, path_surfaces, road_ends, road_widths, round_bends, street_access, street_middles, street_room, street_setts, street_widths
+import around_houses, beyond_edge, car_parks, cycle_paths, extract_layout, future_roads, lay_bys, no_pavements, pack, path_room, path_surfaces, road_ends, road_widths, round_bends, street_access, street_middles, street_room, street_setts, street_widths
 from build_city import CLIP, Houses, dm, lines, proj_geom, stretches
 from extract_overture import RELEASE, THEMES
 from measure_heights import SITE, Remote
 
-LACKAREBACK = (3380, -4782, 4640, -4141)  # its houses are in lackareback.json
-STRIPS = {name: box(*area).difference(CLIP) for name, area in [*((n, a) for n, (a, _) in beyond_edge.STRIPS.items()), ("lackareback", LACKAREBACK)]}
+MORE = [("lackareback", (3380, -4782, 4640, -4141)), ("allotments", (4640, 1500, 4800, 1808))]  # houses from other scripts: lackareback.json, far-houses.json
+STRIPS = {name: box(*area).difference(CLIP) for name, area in [*((n, a) for n, (a, _) in beyond_edge.STRIPS.items()), *MORE]}
 GONE = Polygon([(4118, -4612), (4170, -4612), (4205, -4665), (4205, -4705), (4180, -4705), (4118, -4660)])  # Larssons Berg: lanes of six demolished houses, a field on the photo of 2021
 REBUILT = box(-730, 2538, -450, 2713)   # Lillhagsvägen and its paths by the railway: a building site, which future_roads.py sees only with the city's half of it
 AROUND = 100                           # m
@@ -161,9 +161,12 @@ def join(new, city, strip, before):
 
 def main(raw, data, only):
     path, blds = data / "roads.json", json.loads((data / "buildings.json").read_text())["buildings"]
-    city, old = apart(json.loads(path.read_text())["segments"])
+    segs, rows = json.loads(path.read_text())["segments"], json.loads((data / "bays.json").read_text())["rows"]
+    city, old = apart([s for s in segs if s["c"] != "layby"])
     added = [s for s in old if only and strip_of(s) not in only]  # streets that are done, and in `before` their strips
     before = [strip for name, strip in STRIPS.items() if only and name not in only]
+    again = unary_union([strip for strip in STRIPS.values() if strip not in before])
+    lay_by = [s for s in segs if s["c"] == "layby" and not again.contains(line_of(s).centroid)]
     for name in only or STRIPS:
         strip = STRIPS[name]
         folder, (x0, y0, x1, y1) = fetch(raw, name), (v * 10 for v in strip.buffer(AROUND).bounds)
@@ -194,10 +197,12 @@ def main(raw, data, only):
         no_pavements.fix(new, layout[0])
         print(f"{name}: {len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, "
               f"{sum('w' in s for s in new)} with a width of their own. Without a street to join on the edge: {alone or 'none'}")
-        added += [{**s, "new": 1} for s in new] if only else new
+        marked = lambda items: [{**s, "new": 1} for s in items] if only else items
+        lay_by += marked(lay_bys.fix(list(new), layout[1], solid, rows))
+        added += marked(new)
         before.append(strip)
     added.sort(key=beyond)  # the few short pieces first, but for one: apart() finds them between two that are beyond the line
-    pack.write_layer(path, {"segments": city + added[-1:] + added[:-1]})
+    pack.write_layer(path, {"segments": city + added[-1:] + added[:-1] + lay_by})
 
 
 if __name__ == "__main__":

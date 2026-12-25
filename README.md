@@ -55,8 +55,12 @@ python3 -I pipeline/market_square.py public/data             # Kungstorget: sett
 python3 -I pipeline/varvaderstorget.py public/data          # Vårväderstorget in Biskopsgården: slabs between the shops
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
 python3 -I pipeline/arsenal_yard.py public/data              # the yard of Kronhuset: for walking only, lanterns, benches
-python3 -I pipeline/beyond_edge.py houses data-raw public/data  # real houses beyond the eastern edge of the map; all three lines before split_blocks.py
+python3 -I pipeline/beyond_edge.py houses data-raw public/data  # real houses beyond the eastern edge of the map; all lines of it before split_blocks.py
 python3 -I pipeline/beyond_edge.py houses data-raw public/data southwest  # the same in the south-west
+python3 -I pipeline/beyond_edge.py houses data-raw public/data south  # and south of the hospital
+python3 -I pipeline/beyond_edge.py houses data-raw public/data west  # and west and south of Grimmered
+python3 -I pipeline/beyond_edge.py houses data-raw public/data southcorner
+python3 -I pipeline/beyond_edge.py houses data-raw public/data northwest  # Biskopsgården and Länsmansgården
 python3 -I pipeline/beyond_edge.py houses data-raw public/data north  # and in the north
 python3 -I pipeline/beyond_edge.py houses data-raw public/data hagen  # and in Hagen, in the west
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
@@ -71,11 +75,15 @@ python3 -I pipeline/cut_levels.py public/data              # inner city: outline
 python3 -I pipeline/roof_colours.py data-raw public/data    # roof colours from the city's aerial photo (600 MB, fetched once); with `new` at the end only of houses without one
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data   # the roofs of the houses beyond the edge
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data southwest
+python3 -I pipeline/beyond_edge.py roofs data-raw public/data south
+python3 -I pipeline/beyond_edge.py roofs data-raw public/data west
+python3 -I pipeline/beyond_edge.py roofs data-raw public/data southcorner
+python3 -I pipeline/beyond_edge.py roofs data-raw public/data northwest
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data north
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data hagen
 python3 -I pipeline/roof_colours_molndal.py data-raw public/data  # those beyond the city's border, from the photo of 2021; after all lines of beyond_edge.py
 python3 -I pipeline/beyond_edge_streets.py data-raw public/data  # the streets and paths between those houses, with pavements
-python3 -I pipeline/beyond_edge_streets.py data-raw public/data northwest west southcorner north slattadamm lackareback southwest  # and once more for these, as they were made: a change to one strip needs only its name
+python3 -I pipeline/beyond_edge_streets.py data-raw public/data northwest west southcorner north slattadamm lackareback southwest south allotments  # and once more for these, as they were made: a change to one strip needs only its name; again after beyond_edge_car_parks.py, for the lay-bys
 python3 -I pipeline/beyond_rails.py data-raw public/data      # the railways and tramways beyond the edge of the map
 python3 -I pipeline/munkeback_courts.py public/data          # the gravel walk and the planted courts of Nya Munkebäck
 python3 -I pipeline/krokslatt_sheds.py public/data          # garages, sheds and halls of Krokslätt that the map misses, with their roof colours
@@ -90,6 +98,9 @@ python3 -I pipeline/stigberg_square.py public/data           # Stigbergstorget: 
 python3 -I pipeline/garden_yard.py public/data               # the wide gravel yard in Trädgårdsföreningen
 python3 -I pipeline/park_paths.py data-raw public/data       # paths and drives in parks and cemeteries as wide as the city has measured them
 python3 -I pipeline/crowns.py data-raw public/data           # evergreens and woods no map has, from the city's aerial photo; its surveyed trees; tree heights and unmapped trees seen from space
+python3 -I pipeline/beyond_edge_green.py data-raw public/data # lawns, pitches, allotments, woods and trees just beyond the edge of the map; after crowns.py
+python3 -I pipeline/pitches.py data-raw public/data          # sports pitches: the game, the surface and how they lie
+python3 -I pipeline/golf_bunkers.py data-raw public/data     # the golf course's bunkers where the aerial photo shows their sand
 python3 -I pipeline/grave_quarters.py data-raw public/data # which quarters of the cemeteries have framed graves, and gravel instead of lawn, from the aerial photo
 python3 -I pipeline/gardens.py public/data                   # the southern end of Heden, the yard of Öster om Heden, the square and beds round the mirror pool
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
@@ -98,7 +109,7 @@ python3 -I pipeline/hotel_yards.py public/data              # lawns in and besid
 python3 -I pipeline/square_shelters.py public/data           # no grass under the shelters on squares
 python3 -I pipeline/cemetery_works.py public/data            # the works yard of Östra kyrkogården is not cemetery; before car_park_ground.py and asphalt_yards.py
 python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of car parks; needs the layer infrastructure, and runs after all that changes houses, lawns, roads
-python3 -I pipeline/beyond_edge_car_parks.py data-raw public/data northwest west southcorner north slattadamm lackareback  # car parks and bays between the houses beyond the edge; after car_park_ground.py and bays.py
+python3 -I pipeline/beyond_edge_car_parks.py data-raw public/data northwest west southcorner north slattadamm lackareback south allotments  # car parks and bays between the houses beyond the edge; after car_park_ground.py and bays.py
 python3 -I pipeline/asphalt_yards.py public/data            # yards of asphalt that no map outlines; always after car_park_ground.py
 python3 -I pipeline/garden_paving.py data-raw public/data    # drives and patios in the gardens of Grimmered, Högsbohöjd, Högsbotorp and Skår north of z 1700, from five aerial photos; after asphalt_yards.py
 python3 -I pipeline/toltorp_yards.py public/data            # hedges, fences, walls, drives, patios and pools in the gardens of western Toltorp, traced off one photo; after plot_edges.py too

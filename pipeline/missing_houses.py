@@ -49,7 +49,8 @@ def main(data):
     out = []
     for i, b in enumerate(houses):
         if first(b) not in drop:
-            out.append(take.get(first(b), b))
+            new = take.get(first(b))
+            out.append({**new, **({"new": 1} if "new" in b else {})} if new else b)  # in the place of one from beyond_edge.py it keeps the mark, see pack.py
         out += behind.get(i, [])
     layer["buildings"] = out
     pack.write_layer(path, layer)
