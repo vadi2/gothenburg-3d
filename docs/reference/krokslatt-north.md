@@ -51,3 +51,6 @@ The same two sources, and for Olofshöjd the text of the city's plan of 2016 (on
 `pipeline/krokslatt-north-canopies.json` has 62 open roofs from the base map (its type "Skärmtak"): over doors, bicycles and terraces. Those on Mölndalsvägen's shop fronts are not in it.
 
 **Still missing:** the two-storey porches of about 2 x 4 m against Olofshöjd's houses (the photo suggests 3 m of height, the base map 5.6 m), one long shed and a green container at (1597, 2223).
+
+**Doors.** 74 on 34 houses are mapped in OpenStreetMap (`pipeline/entrances.py`, read on 25 December). On the five slabs by Eklandagatan, in ten houses of its rows and at (1474, 1927) they are guessed, in
+`entrances.js`: on the long wall that has a path along it, or towards street and yard.
