@@ -26,8 +26,9 @@ from crowns import PHOTO
 from level_streets import heights
 from measure_heights import M_LAT, M_LON, ORIGIN
 
-BOX = (-3000, -2800, 1500, 700)    # m, x0, y0, x1, y1, north up: Majorna to Heden, the canal to Guldheden
-NOT = [(-500, -2700, 1500, -1400), (-200, -700, 1500, 700)]  # Chalmers and Guldheden (T35); Heden and the streets of offices inside the moat, whose yards are paved
+BOX = (-3000, -2800, 2900, 700)    # m, x0, y0, x1, y1, north up: Majorna to Bagaregården, the canal to Guldheden
+NOT = [(-500, -2700, 1500, -1400), (-200, -700, 980, 700), (980, -700, 1500, 60)]  # Chalmers and Guldheden (T35); Heden, Ullevi and the streets of offices inside the moat, whose yards are paved
+LANDED = 1500                      # m east: up to here the yards are older than the split into two teams, and stay in Landala too
 CELL = 0.5                         # m
 RAYS, SIGHT = 24, 46               # directions, m
 SHUT = 0.74                        # of the directions end at a wall
@@ -46,7 +47,8 @@ STEEP, LEVEL = 0.2, 0.08           # m of rise per m: above this a hillside keep
 SETTS = 0.35                       # of the level yards; the photo cannot tell setts from gravel, so which ones is a guess
 
 
-TEAM_B = {"Johanneberg", "Landala", "Landala Egnahem", "Norra Guldheden", "Guldheden", "Änggården", "Krokslätt", "Skår", "Kallebäck"}  # CLAUDE.md, "Two teams": no strips there
+TEAM_B = {"Johanneberg", "Landala", "Landala Egnahem", "Norra Guldheden", "Guldheden", "Änggården", "Krokslätt", "Skår", "Kallebäck", "Överås", "Kärralund",
+          "Kålltorp", "Torpa", "Björkekärr", "Högsbotorp", "Högsbohöjd", "Grimmered"}  # CLAUDE.md, "Two teams": nothing there
 DRY = [(-1558, 514), (-2192, 424), (-2608, 241),  # x, y of slopes beside the highways whose grass is grey in the photo
        (-2111, 489)]  # and of the ramp down to the tunnel of Lundbyleden, a trench the terrain does not have
 DRAWN_PAVED = 0.3                  # of the terrain's map of paved ground, 0 to 1: below that it shows grass anyway
@@ -183,6 +185,8 @@ def main(raw, data):
                                + [g.buffer(0.5) for w in load("water")["water"] if w.get("r") and (g := shape(w)).intersects(region)])
     mapped = known()
     taken = mapped | drawn([shapely.box(*b) for b in NOT])
+    theirs = team_b()
+    taken |= theirs & drawn([shapely.box(LANDED, BOX[1], BOX[2], BOX[3])])
     walls = drawn(houses)
     yards = ~walls & ~streets & ~taken & (shut_in(walls, streets) >= SHUT)
     parts, _ = ndimage.label(ndimage.binary_opening(yards, iterations=2))
@@ -207,7 +211,7 @@ def main(raw, data):
     gravel = outlines(inner & ~grey & (slope < STEEP) & ~drawn([g.buffer(0.1) for g in lawns]), LEAST["gravel"])
     # Strips outside the yards. Shade and green roofs that lean over the ground look like thin ones, so only what is wide and light enough counts.
     alone = drawn([g.buffer(0.9 if s["c"] in ON_FOOT else 2.2) for s, g in segments if walk(s)] + [g.buffer(1.5) for g in houses])
-    strip = ~yards & ~streets & ~mapped & ~alone & ~team_b() & (hue > GREEN) & (light > SUNNY) & ~((light > COPPER) & (a[..., 2] > a[..., 0]))
+    strip = ~yards & ~streets & ~mapped & ~alone & ~theirs & (hue > GREEN) & (light > SUNNY) & ~((light > COPPER) & (a[..., 2] > a[..., 0]))
     strip = ndimage.binary_opening(ndimage.binary_closing(strip, iterations=3) & ~streets & ~mapped & ~alone & ~yards, iterations=3)
     paved = drawn_paved(data)
     strips = outlines(strip & (paved > DRAWN_PAVED) & (slope < STEEP), LEAST["strip"])
@@ -219,7 +223,7 @@ def main(raw, data):
         return (part[np.array(im)[:part.shape[0], :part.shape[1]]] < 0.6).mean() > 0.3
     # Hard ground on what would be grass. Parked cars leave holes in it; roadsides are too narrow to count.
     lanes = drawn([g.buffer(half(s) if s["t"] == "road" else 2.5) for s, g in segments if not walk(s)])
-    fixed = lanes | known("track") | drawn([g.buffer(0.3) for g in houses]) | yards | team_b()
+    fixed = lanes | known("track") | drawn([g.buffer(0.3) for g in houses]) | yards | theirs
     hard = ~fixed & (hue < GREEN / 2) & dull
     hard = ndimage.binary_closing(ndimage.binary_opening(hard, iterations=3), iterations=5) & ~fixed
     hard = ndimage.binary_opening(hard, iterations=11) & (slope < STEEP)
