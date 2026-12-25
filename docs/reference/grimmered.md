@@ -150,6 +150,10 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
 - **The villas along the tram** (`pipeline/grimmered-villas.json`, `districts/grimmered-villas.js`), x -4700 to -4345, z 3140 to 3888: 233 villas, 5 rows of terraced houses with 19 low rooms on their garden side, a school, and their garages and sheds, 518 in all. The five rows are cut into homes in `hagen-west.json` (docs/reference/hagen.md).
   Outlines are the city's survey, and so are the eaves of all but 39, mostly sheds and garages for which it gives under 2.1 m. Ridges, hips, wings, dormers, tiles and 13 roofs with solar panels by eye off the photo of 2025. The garage at -4406, 3587 is not in the survey: traced off
   that photo. Walls, doors and the colours of both are a guess. West of x -4700 the plain boxes of `outskirts.js` begin.
+- **The black terraced rows** (`pipeline/grimmered-black-rows.json`, `districts/grimmered-black-rows.js`), x -4425 to -4333, z 4250 to 4605: five rows of one floor and an attic with 31 homes, two of the rows cut into three parts that step up the slope, along
+  the seams in the photo; the long garage, and the villas and sheds north of them, 32 in all. Outlines are the city's survey, but for three sheds traced off the photo; so are the eaves of all but 8, mostly sheds. Roofs, and where each dormer stands and how wide it is, by eye off the photo of 2025.
+  That a row's ridge is about 7.5 m up follows from its shadow there, to about a metre. The number of homes follows from the pairs of dormers. The white ends of the rows are seen; their doors, windows and long sides are a guess, and that the
+  doors look onto the lanes, as the awnings are on the other side. Lanes, car park, the sand of the playground and which gardens are paved (`src/yards/black-rows.js`) are traced off the photo; the boards between the gardens show there by their shadows only.
 - **Terraces by eye** (`TERRACES` there): -3605, 4205; -3943, 4122; and the concrete yard with its shed at -3478, 3903.
 
 ## Compared with the city's survey, south of z 3650 and west of x -4180
