@@ -9,6 +9,7 @@ What is a yard: ground from which one sees house walls, and no street, in most d
 Its lawns ("garden") and gravel or setts ("court") go into landuse.json, marked "yard": 1, or 2 for setts, by which the next run finds and replaces them;
 the strips are "grass" with "yard": 3, on which trees.js invents no trees;
 the paving round two houses at Linnéplatsen is "plaza" with "yard": 2; the hard ground is "asphalt", which src/traffic/parked.js lays like that of car parks. Grey gravel and asphalt look the same in the photo.
+North of the river and in Gamlestaden (NORTH) only yards with houses nearly all round are laid (T28): between rows of flats the game already has lawns and paths.
 Many yards lie in the shade of their houses. What is green there is told by the hue, which shade changes little; where it is too dark even
 for that, the yard gets gravel only, or keeps the grass that terrain.js draws there. Grey ground in the sun stays paved. Where exactly a lawn ends is therefore a guess of a metre or two.
 """
@@ -26,11 +27,13 @@ from crowns import PHOTO
 from level_streets import heights
 from measure_heights import M_LAT, M_LON, ORIGIN
 
-BOX = (-3000, -2800, 2900, 700)    # m, x0, y0, x1, y1, north up: Majorna to Lunden, the canal to Guldheden
+BOX = SOUTH = (-3000, -2800, 2900, 700)  # m, x0, y0, x1, y1, north up: Majorna to Lunden, the canal to Guldheden
+NORTH = (-3700, 640, 2900, 2700)   # Hisingen from Eriksberg to Brunnsbo, and Gamlestaden: only the yards, no strips of grass and no hard ground outside them (T28)
 NOT = [(-500, -2700, 1500, -1400), (-200, -700, 980, 700), (980, -700, 1500, 60)]  # Chalmers and Guldheden (T35); Heden, Ullevi and the streets of offices inside the moat, whose yards are paved
 CELL = 0.5                         # m
 RAYS, SIGHT = 24, 46               # directions, m
 SHUT = 0.74                        # of the directions end at a wall
+ROUND = 0.75                       # of the rim of a yard in NORTH is house walls
 WALL = 0.9                         # m of paving that stays along the walls
 PAVEMENT = 2.6                     # m beside a street
 LEAST = {"yard": 80, "garden": 12, "gravel": 30, "strip": 40, "hard": 500}  # m2
@@ -81,7 +84,13 @@ def picture(raw):
     return whole[r:r + ROWS, c:c + COLS]
 
 
-COLS, ROWS = int((BOX[2] - BOX[0]) / CELL), int((BOX[3] - BOX[1]) / CELL)
+def look_at(box):
+    """All masks below are of this box from now on."""
+    global BOX, COLS, ROWS
+    BOX, COLS, ROWS = box, int((box[2] - box[0]) / CELL), int((box[3] - box[1]) / CELL)
+
+
+look_at(SOUTH)
 ring = lambda r: np.reshape(r, (-1, 2)) / 10
 shape = lambda o: shapely.Polygon(ring(o["r"][0]), [ring(h) for h in o["r"][1:]]).buffer(0)
 pixel = lambda pts: [((x - BOX[0]) / CELL - 0.5, (BOX[3] - y) / CELL - 0.5) for x, y in pts]
@@ -170,18 +179,29 @@ def outlines(mask, least, rough=0.45):
 
 
 def main(raw, data):
-    load = lambda name: json.loads((data / f"{name}.json").read_text())
-    land = load("landuse")
-    theirs = team_b()
+    land = json.loads((data / "landuse.json").read_text())
+    for box in (SOUTH, NORTH):  # first all that an earlier run laid goes, in both
+        look_at(box)
+        theirs = team_b()
 
-    def stays(o):
-        if o.get("yard", 4) >= 4:  # 4 and 5: building_sites.py
-            return True
-        if o["c"] == "plaza":  # Linnéplatsen, laid again below
-            return False
-        (x, y), = pixel(shape(o).representative_point().coords)
-        return 0 <= y < ROWS and 0 <= x < COLS and theirs[int(y), int(x)]
-    kept = [o for o in land["landuse"] if stays(o)]
+        def stays(o):
+            if o.get("yard", 4) >= 4:  # 4 and 5: building_sites.py
+                return True
+            if o["c"] == "plaza":  # Linnéplatsen, laid again below
+                return False
+            (x, y), = pixel(shape(o).representative_point().coords)
+            return not (0 <= y < ROWS and 0 <= x < COLS) or bool(theirs[int(y), int(x)])
+        land["landuse"] = [o for o in land["landuse"] if stays(o)]
+    for box in (SOUTH, NORTH):
+        look_at(box)
+        land["landuse"] = land["landuse"] + laid(raw, data, land["landuse"], box == SOUTH)
+    pack.write_layer(data / "landuse.json", land)
+
+
+def laid(raw, data, kept, all_of_it):
+    """What is new in BOX, for landuse.json. all_of_it: also the ground outside the yards."""
+    load = lambda name: json.loads((data / f"{name}.json").read_text())
+    theirs = team_b()
     region = shapely.box(*BOX)
     houses = [g for b in load("buildings")["buildings"] if (g := shape(b)).intersects(region)]
     segments = [(s, shapely.LineString(ring(s["p"]))) for s in load("roads")["segments"] if len(s["p"]) >= 4 and s["t"] != "water" and not s.get("tu")]
@@ -205,6 +225,13 @@ def main(raw, data):
     size = np.bincount(parts.ravel()) * CELL ** 2
     big = size >= LEAST["yard"]
     big[0] = False
+    if not all_of_it:  # between rows of flats and in works the game has good ground already
+        for k, at in enumerate(ndimage.find_objects(parts), 1):
+            if big[k]:
+                at = tuple(slice(max(v.start - 8, 0), v.stop + 8) for v in at)
+                own = ndimage.binary_fill_holes(parts[at] == k)
+                rim = ndimage.binary_dilation(own, iterations=5) & ~ndimage.binary_dilation(own, iterations=2)
+                big[k] = walls[at][rim].mean() >= ROUND
     yards = big[parts]
     print(f"{big.sum()} yards, {yards.sum() * CELL ** 2 / 1e4:.1f} ha")
 
@@ -223,6 +250,17 @@ def main(raw, data):
     paved = drawn_paved(data)
     lawn = (paved < DRAWN_PAVED) & ((light <= DARK) | (hue > GREEN / 2))  # already grass in the game, and the photo does not clearly say otherwise
     gravel = outlines(inner & ~grey & ~lawn & (slope < STEEP) & ~drawn([g.buffer(0.1) for g in lawns]), LEAST["gravel"])
+    dm = lambda c: [int(v) for v in np.round(np.asarray(c.coords)[:-1] * 10).ravel()]
+    item = lambda g, c, kind: {"r": [dm(g.exterior), *(dm(h) for h in g.interiors)], "c": c, "yard": kind}
+
+    def setts(g):
+        (x, y), = pixel(g.representative_point().coords)
+        return slope[int(y), int(x)] < LEVEL and zlib.crc32(str(dm(g.exterior)[:2]).encode()) / 2 ** 32 < SETTS
+    print(f"{len(lawns)} lawns, {sum(g.area for g in lawns) / 1e4:.1f} ha; {len(gravel)} pieces of gravel, {sum(g.area for g in gravel) / 1e4:.1f} ha; {(inner & grey).sum() * CELL ** 2 / 1e4:.1f} ha stay paved; "
+          f"{(inner & (light <= DARK)).sum() / inner.sum():.0%} too dark to tell")
+    new = [item(g, "garden", 1) for g in lawns] + [item(g, "court", 2 if setts(g) else 1) for g in gravel]
+    if not all_of_it:
+        return new
     # Strips outside the yards. Shade and green roofs that lean over the ground look like thin ones, so only what is wide and light enough counts.
     alone = drawn([g.buffer(0.9 if s["c"] in ON_FOOT else 2.2) for s, g in segments if walk(s)] + [g.buffer(1.5) for g in houses])
     strip = ~yards & ~streets & ~mapped & ~alone & ~theirs & (hue > GREEN) & (light > SUNNY) & ~((light > COPPER) & (a[..., 2] > a[..., 0]))
@@ -243,17 +281,7 @@ def main(raw, data):
     hard = [g for g in outlines(hard, LEAST["hard"]) if would_be_grass(g) and not any(g.distance(shapely.Point(p)) < 5 for p in DRY)]
     print(f"{len(hard)} pieces of hard ground, {sum(g.area for g in hard) / 1e4:.1f} ha")
     print(f"{len(strips)} strips of grass elsewhere, {sum(g.area for g in strips) / 1e4:.1f} ha")
-    print(f"{len(lawns)} lawns, {sum(g.area for g in lawns) / 1e4:.1f} ha; {len(gravel)} pieces of gravel, {sum(g.area for g in gravel) / 1e4:.1f} ha; {(inner & grey).sum() * CELL ** 2 / 1e4:.1f} ha stay paved; "
-          f"{(inner & (light <= DARK)).sum() / inner.sum():.0%} too dark to tell")
-    dm = lambda c: [int(v) for v in np.round(np.asarray(c.coords)[:-1] * 10).ravel()]
-    item = lambda g, c, kind: {"r": [dm(g.exterior), *(dm(h) for h in g.interiors)], "c": c, "yard": kind}
-
-    def setts(g):
-        (x, y), = pixel(g.representative_point().coords)
-        return slope[int(y), int(x)] < LEVEL and zlib.crc32(str(dm(g.exterior)[:2]).encode()) / 2 ** 32 < SETTS
-    new = [item(g, "garden", 1) for g in lawns] + [item(g, "court", 2 if setts(g) else 1) for g in gravel] + [item(g, "grass", 3) for g in strips] + [item(g, "asphalt", 1) for g in hard] + [item(g, "plaza", 2) for g in paving]
-    land["landuse"] = kept + new
-    pack.write_layer(data / "landuse.json", land)
+    return new + [item(g, "grass", 3) for g in strips] + [item(g, "asphalt", 1) for g in hard] + [item(g, "plaza", 2) for g in paving]
 
 
 if __name__ == "__main__":
