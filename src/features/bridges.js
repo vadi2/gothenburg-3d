@@ -18,6 +18,7 @@ import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fromPlanes } from '../core/planes.js';
 import { taperDecks } from '../bridges/tapers.js';
+import { dashStarts } from '../core/dash-run.js';
 import { tiltDecks, untwisted } from '../bridges/tilt.js';
 import { besideRoads } from '../bridges/beside-road.js';
 import { isHighway, isRamp, linesOf, MERGE_LINE, roadWidth } from '../core/road-width.js';
@@ -141,7 +142,8 @@ export default {
       const x = i * CELL, z = j * CELL;
       surface.quad(x, y[0], z, x, y[2], z + CELL, x + CELL, y[3], z + CELL, x + CELL, y[1], z, 'asphalt');
     }
-    for (const d of decks) drawLines(d, lines, deckAt);
+    const starts = dashStarts(segments);
+    for (const d of decks) drawLines(d, lines, deckAt, starts.get(d.s));
     for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
     const old = drawStone(sides, structure);
     clearLamps(points.street_lamp, old.lamps);
@@ -772,7 +774,7 @@ function streetsBeside(segments, owned, decks) {
 }
 
 /** Painted lines, as on the streets (street-index.js), those of bike lanes too. None on the planks of a jetty. */
-function drawLines(d, lines, deckAt) {
+function drawLines(d, lines, deckAt, start = 0) { // start: how far into the pattern of dashes the deck begins
   const UP = 0.025, { pts } = d, own = linesOf(d.s), highway = isHighway(d.s);
   if (d.rail || isJetty(d)) return;
   const street = KERBED.has(d.s.c) && !isRamp(d.s);
@@ -792,8 +794,9 @@ function drawLines(d, lines, deckAt) {
     };
     const under = (t) => { const c = at(t), o = deckAt(c.x, c.z, c.y, d); return o && Math.abs(o.y - c.y) < 0.6 ? o : null; };
     if (gap) {
-      for (let k = Math.floor(a.s / (dash + gap)); k * (dash + gap) < b.s; k++) {
-        const from = (Math.max(a.s, k * (dash + gap)) - a.s) / l, to = (Math.min(b.s, k * (dash + gap) + dash) - a.s) / l, id = j + k * 8;
+      const s0 = a.s + start, s1 = b.s + start;
+      for (let k = Math.floor(s0 / (dash + gap)); k * (dash + gap) < s1; k++) {
+        const from = (Math.max(s0, k * (dash + gap)) - s0) / l, to = (Math.min(s1, k * (dash + gap) + dash) - s0) / l, id = j + k * 8;
         if (to <= from) continue;
         // Lanes run together.
         if (!draw) { if ([from, (from + to) / 2, to].some((t) => { const o = under(t); return o && covers(o) && !onwards(o, a, b); })) cut.add(id); }
