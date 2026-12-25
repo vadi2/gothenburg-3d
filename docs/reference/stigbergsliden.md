@@ -5,7 +5,7 @@ From colour photos in [klavestenen-plan] (the city's plan for the block Klåvest
 Some street and air pictures in that report come from a map service or have no named origin; nothing here is taken from those.
 Compared on e3cde5295 at 13:00, in Standard only.
 **Built since** (T39, 25 December): Sjömanshuset, the office house and Stigbergsliden 12 as models in `src/features/landmarks/` (`sjomanshuset.js`, `stigbergshuset.js`, `stigbergsliden12.js`), looks for
-the long house and the yellow neighbours in `districts/stigbergstorget.js`. What "Game" says about these is how they were before. Still open: Henriksberg, the street, the hill, the church, the two new houses on Kjellmansgatan.
+the long house and the yellow neighbours in `districts/stigbergstorget.js`. What "Game" says about these is how they were before. The two new houses on Kjellmansgatan are `src/features/landmarks/kjellmansgatan.js`, after the survey and the same drawing. Still open: Henriksberg's own shape, the street, the hill, the church.
 
 | Look from | Yaw | What |
 |---|---|---|
@@ -54,7 +54,7 @@ Round Masthuggskyrkan the opposite: dark rock, heath, single birches, paths, sma
 *Game*: from the air **pale grey rock with patches of lawn and single round trees**; one belt of wood behind Sjömanshuset is there, the rest is open. St Johannes church (-1640,937) has **pale yellow-brown walls under dark grey roofs**. The top of the tower of Masthuggskyrkan fits the photo.
 
 ## The new houses of the plan
-They are on the game's map: -1773,878 (20.7 m); -1768,920 (22.1 m); -1728,965 (18.9 m). The two on Kjellmansgatan are known only from drawings (r), so look for a photo before building: pale grey-beige brick with a brown top floor and long balconies in orange-brown and dark glass.
+They are on the game's map: -1773,878 (20.7 m); -1768,920 (22.1 m); -1728,965 (18.9 m). The two on Kjellmansgatan are known from the survey (outline, eaves, every stack of balconies) and from drawings (r) only: sand-coloured walls, a black top floor, long pale balconies with thin rails. A photo should still confirm the colours.
 *Game*: cream plaster with rows of small windows, and yellow brick.
 The first is finished, **Stigbergsliden 12** ([sverigehuset-12]), and not as drawn: pale yellow-beige brick over a foot of slate, black window frames in pairs, bays of bronze-coloured sheet on the upper five floors of eight.
 Under them balconies cut into the house, with bronze fronts between piers of brick, also round the corner at the top of the street.

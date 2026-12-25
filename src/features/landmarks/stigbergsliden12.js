@@ -1,13 +1,15 @@
 // Stigbergsliden 12, 30 flats of 2023 by ABAKO above Sjömanshuset: eight floors in pale yellow-beige brick over a foot of slate that grows as the street falls,
 // bays of bronze-coloured sheet on the upper five floors, and under them balconies cut into the house, with the corner on piers.
-// The west end and the street: a photo on the builder's page (sverigehuset.se, Stigbergsliden 2.0); outline and eaves: the roof's edge in the city's survey.
-// Guesses: how far apart windows and bays stand along the lower half of the street, the doors, and the side towards the rock.
+// The west end and the upper street: a photo on the builder's page (sverigehuset.se, Stigbergsliden 2.0). The lower street and the end over Sjömanshuset: the
+// architects' drawing there, places read off its perspective. Outline, eaves and where balconies hang towards the rock: the city's survey and aerial.
+// Guesses: the doors, and the windows towards the rock.
 import { paint } from '../../core/landmark-kit.js';
 import { ROOM, UNLIT, at } from './facade.js';
+import { balcony } from './kjellmansgatan.js';
 import { edge } from './linne-row.js';
 
 const flat = (hex) => paint(hex, 0);
-const BRICK = paint('#c9bba5', 'brick'), SOLDIER = flat('#bfae96'), SLATE = flat('#4a4c4e'), BRONZE = flat('#8a7045'), BLACK = flat('#25262a'), ROOF = paint('#55585b', 'roofing'), PLANT = flat('#8d9091'), CEDAR = paint('#3a2f28', 'wood');
+const BRICK = paint('#c9bba5', 'brick'), SOLDIER = flat('#bfae96'), SLATE = flat('#4a4c4e'), BRONZE = flat('#8a7045'), BLACK = flat('#25262a'), ROOF = paint('#55585b', 'roofing'), PLANT = flat('#8d9091'), PALE = flat('#d8cbb4'), CEDAR = paint('#3a2f28', 'wood');
 
 const O = [-1773, 880], L = (x, z) => [x - O[0], z - O[1]];
 // The corner at the top of the street, the bend in the front, its lower end, then the back.
@@ -54,21 +56,30 @@ function house(p, f, drop) {
   const lane = p.ground(...at(west, 4.6, 0.6)); f.window(...at(west, 4.6), ...west.n, Math.max(0, lane) + 0.04, 1.3, 2.15, { frame: BLACK, fw: 0.06, out: 0.02, bars: [1, 0], depth: 0.25, glass: UNLIT });
   for (let k = 3; k < FLOORS; k++) window(west2, 4, k, 0.5, 1.55, [0, 0]);
 
-  // Along the street, distances from the bend: a bay with balconies under it, narrow and paired windows, and the same again.
+  // Along the street, distances from the bend: a bay with balconies under it, narrow, single and paired windows, and a bay again.
   const down = (d) => street.len - d;
-  for (const [d, wide] of [[2.3, 3.4], [13.4, 3.4]]) {
-    bay(street, down(d), wide, 1);
-    for (let k = 0; k < 3; k++) for (const s of [-1, 1]) loggia(street, down(d + s * 0.95), k, 1.55);
-  }
-  for (let k = 0; k < FLOORS; k++) for (const [d, wide] of [[5.6, 0.55], [8.2, 1.3], [10.2, 1.3], [16.8, 0.55], [19, 1.3], [21.2, 1.3]]) window(street, down(d), k, wide, 1.55, [wide > 1 ? 1 : 0, 0]);
+  for (const d of [2.3, 18.1]) bay(street, down(d), 3.4, 1);
+  for (let k = 0; k < 3; k++) { for (const d of [1.35, 3.25]) loggia(street, down(d), k, 1.55); for (const d of [15.1, 18.1, 20.9]) loggia(street, down(d), k, d > 20 ? 2 : 2.4); }
+  for (let k = 0; k < FLOORS; k++) for (const [d, wide] of [[6, 0.55], [9.8, 1.3]]) window(street, down(d), k, wide, 1.55, [wide > 1 ? 1 : 0, 0]);
+  for (let k = 3; k < FLOORS; k++) for (const [d, wide] of [[13, 0.6], [14.2, 0.6], [21.6, 0.95]]) window(street, down(d), k, wide, 1.55, [0, 0]);
   // Two entrances at the height of the pavement: up here through the brick, further down in the slate.
-  for (const d of [6.7, 17.9]) {
+  for (const d of [7.8, 12]) {
     const y = p.ground(...at(street, down(d), 0.8)) + 0.04;
     f.window(...at(street, down(d)), ...street.n, y, 1.2, 2.1, { frame: BRONZE, fw: 0.08, out: 0.03, bars: [1, 1], glass: CEDAR, bar: CEDAR, door: true, depth: 0.5 });
   }
 
-  // Towards the rock: windows from the floor where the ground ends, and the blank wall over Sjömanshuset.
-  for (let i = 0; i < 8; i++) { const t = ((i + 0.5) / 8) * south.len, g = p.ground(...at(south, t, 0.8)); for (let k = 0; k < FLOORS; k++) if (k * STOREY + 0.6 > g) window(south, t, k, i % 3 === 1 ? 2 : 1.3); }
+  // Over Sjömanshuset, distances from the street: four windows to a floor, and the balcony of the third floor open round the corner.
+  const back = (d) => east.len - d;
+  for (let k = 3; k < FLOORS; k++) for (const [d, wide] of [[1.8, 1.4], [5.7, 1.4], [7.9, 1], [12.3, 0.45]]) window(east, back(d), k, wide, 1.55, [wide > 1 ? 1 : 0, 0]);
+  loggia(east, back(1.55), 2, 1.3, 1); window(east, back(3.5), 2, 1.3); window(east, back(5.7), 2, 1.3, 0.5, [0, 0], 1.1);
+
+  // Towards the rock: windows from the floor where the ground ends, and four stacks of balconies with doors behind them.
+  const stacks = [2.3, 7.4, 15.8, 21.1];
+  for (const t of [...stacks, 10.6, 12.8, 18.45]) {
+    const g = p.ground(...at(south, t, 0.8)), hung = stacks.includes(t), free = Array.from({ length: FLOORS }, (_, k) => k).filter((k) => k * STOREY + 0.6 > g);
+    for (const k of free) if (hung) window(south, t, k, 2.4, 2.3, [2, 0], 0.08); else window(south, t, k, 1);
+    if (hung) for (const k of free) if (k * STOREY > g + 1.5) balcony(f, south, t, k * STOREY + 0.06, 4.3, 2, PALE);
+  }
 
   const V = ([x, z]) => [x, EAVES + 0.12, z];
   for (let i = 1; i + 1 < RING.length; i++) f.tri(ROOF, V(RING[0]), V(RING[i]), V(RING[i + 1]), [0, 1, 0]);
