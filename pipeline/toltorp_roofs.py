@@ -2,8 +2,9 @@
 
 Usage: python3 -I pipeline/toltorp_roofs.py [DATA_DIR]   (default: public/data; roof_colours.py and set_roofs.py run it at their end; twice changes nothing)
 
-The city's photo of 2025 is blank outside the city, so roof_colours.py finds white there, and read_roofs.py finds nothing. toltorp-roofs.json has one line a house:
-p: middle of the house in m, x and north, as in public/data/roofs.json; k: colour, null where the roof is too small to read;
+The city's photo of 2025 is blank outside the city, so roof_colours.py and read_roofs.py find nothing there. toltorp-roofs.json has one line a house:
+p: middle of the house in m, x and north, as in public/data/roofs.json; k: colour, null where the roof is too small to read
+there: such a house keeps the colour that roof_colours_molndal.py has found since;
 s: shape, left out where the photo does not tell; a: the way the ridge runs, in degrees from east towards north.
 A shape already tagged on the map stays. `rx` turns the ridge across the longer side, where the photo shows that.
 """
@@ -38,8 +39,8 @@ def main(data):
         if roof["s"] == "gabled" and abs((roof["a"] - long_side(b) + 90) % 180 - 90) > 45:
             b["rx"] = 1
         shaped += 1
-    kept = [r for r in colours["roofs"] if tuple(r["p"]) not in seen]
     read = [{"p": r["p"], "k": r["k"]} for r in seen.values() if r.get("k")]
+    kept = [r for r in colours["roofs"] if not seen.get(tuple(r["p"]), {}).get("k")]
     colours["roofs"] = sorted(kept + read, key=lambda r: (r["p"][0] // 256, r["p"][1], r["p"][0]))
     pack.write_layer(data / "buildings.json", city)
     pack.write_layer(data / "roofs.json", colours)
