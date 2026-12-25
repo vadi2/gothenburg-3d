@@ -3,6 +3,7 @@
 import { KVIBERG } from './kviberg-yards.js';
 import { GROUNDS, WALKS as HOSPITAL_WALKS } from './hospital-ways.js';
 import { LANES as RING_LANES, PLACES } from './robertshojd-lanes.js';
+import { STABBE_PLACES, STABBE_SAND, STABBE_WALKS } from './stabbe-walks.js';
 import { APRON, HEDGE, ROUND, WALKS } from './spantorget-walks.js';
 
 import { ROWS as ROWS_OF_TWINS } from '../buildings/districts/stockvagnsgatan.js';
@@ -16,8 +17,8 @@ const way = (wide, line) => {
   return [...side(wide / 2), ...side(-wide / 2).reverse()];
 };
 
-/** The walks between the houses round Spåntorget, the lanes and walks at Robertshöjd's half rings, and the ground between the hospital's houses: outlines and holes. */
-export const WAYS = [...[...WALKS, ...RING_LANES, ...HOSPITAL_WALKS].map(([wide, line]) => [way(wide, line)]), [APRON], ...PLACES, ...GROUNDS];
+/** The walks between the houses round Spåntorget, the lanes and walks at Robertshöjd's half rings, and the ground between the hospital's houses and between Stabbegatan's: outlines and holes. */
+export const WAYS = [...[...WALKS, ...RING_LANES, ...HOSPITAL_WALKS, ...STABBE_WALKS].map(([wide, line]) => [way(wide, line)]), [APRON], ...PLACES, ...GROUNDS, ...STABBE_PLACES];
 
 /** The lanes of Robertshöjd, each by a row whose front looks onto it (a row across the lane shares it): the middle of the row, the way its front looks, and how far the lane runs to the right and to the left for one who faces the front; metres. */
 const [EAST, NORTH] = [[0.859, 0.513], [0.513, -0.859]];
@@ -200,6 +201,7 @@ export const COURTS = [
   // The playground in the wood by Stabbegatan: sand, and green rubber beside it
   ['#a98f7a', [[4967, -1030], [4970.5, -1044], [4980, -1045.5], [4987.5, -1042.5], [4985, -1031], [4983, -1024], [4980.5, -1016], [4974, -1018.5], [4969, -1020]]],
   ['#5d9a63', [[4985, -1031], [4988, -1033], [4992, -1030], [4993, -1024], [4990, -1018], [4985, -1015.5], [4980.5, -1016], [4983, -1024]]],
+  ...STABBE_SAND.map((ring) => ['#a98f7a', ring]),
   // The play garden of the children's hospital: pale ground, a pale and a green island
   ['#958877', [[5050, -1412], [5070.5, -1412], [5070.5, -1387.5], [5050, -1387.5]]],
 ];
