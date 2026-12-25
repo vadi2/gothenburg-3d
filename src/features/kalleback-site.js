@@ -1,5 +1,5 @@
 // Kallebäck's building site: hoarding, heaps of gravel, containers and cabins, the long planted beds on the paving east of it, and what grows in the
-// courtyard behind them.
+// courtyards behind them.
 // Places off the aerial photo of 2025, heights and colours of the walls guessed. Its ground is in yards/kalleback-site.js, drawn by pitches.js.
 import { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, IcosahedronGeometry, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -64,7 +64,7 @@ export default {
       const xs = bed.map((p) => p[0]), zs = bed.map((p) => p[1]);
       for (let x = Math.min(...xs) + 0.5, k = i; x < Math.max(...xs); x += 1.1) for (let z = Math.min(...zs) + 0.5; z < Math.max(...zs); z += 1.1, k++) {
         const px = x + 0.3 * Math.sin(7 * k), pz = z + 0.3 * Math.cos(5 * k); // no straight rows
-        if (!pointInRing(px, pz, bed.flat()) || Math.hypot(px - RING_PLAY[0], pz - RING_PLAY[1]) < RING_PLAY[2] + 0.4 || ctx.blockedAt(px, pz)) continue;
+        if (!pointInRing(px, pz, bed.flat()) || RING_PLAY.some(([a, b, r]) => Math.hypot(px - a, pz - b) < r + 0.4) || ctx.blockedAt(px, pz)) continue;
         add(new IcosahedronGeometry(0.32 + 0.09 * (k % 4), 1), LEAVES[k % 2], px, ctx.heightAt(px, pz) + 0.2, pz, k);
       }
     }
