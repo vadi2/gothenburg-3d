@@ -13,6 +13,7 @@ import { MIRROR_GLSL, mirrorScene } from '../core/water-mirror.js';
 // Sheltered water, and painted pools. The rest is river, canal or stream.
 const SHALLOW = 0.8; // between that and 1 the shader mixes from pale to deep turquoise
 const STILL = new Set(['pond', 'lake', 'reservoir', 'water', 'reflecting_pool', 'swimming_pool']);
+const MIRROR = 'Spegeldammen', BLACK = 0.2; // a pool with a black floor, and its g
 const LAMPS = 16, LAMP_REACH = 420; // street lamps mirrored at once, and how far away (m)
 
 export default {
@@ -23,7 +24,7 @@ export default {
     const { water } = await ctx.load('water');
     const pos = [], kinds = [], lines = [];
     const deep = new THREE.Color('#38443a'); // the river carries clay: bottle green where you look down into it
-    // The vertex colour is not a colour: r = still water (between 0 and 1: a canal or small river, half sheltered), g = a pool with painted walls (SHALLOW: a pale one, a hand deep),
+    // The vertex colour is not a colour: r = still water (between 0 and 1: a canal or small river, half sheltered), g = a pool with painted walls (SHALLOW: a pale one, a hand deep; BLACK: a black floor),
     // b = lies lower than the streets (low-water.js). Draping to the hills keeps it.
     const flowing = new THREE.Color(0, 0, 0);
     for (const w of water) {
@@ -31,7 +32,7 @@ export default {
       if (pool === 'river' || gardenPool(w)) continue; // garden-pools.js
       if (w.r) {
         triangulateRings(w.r, 0.05, pos);
-        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : 0, isLow(w) || pool ? 1 : 0);
+        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : w.n === MIRROR ? BLACK : 0, isLow(w) || pool ? 1 : 0);
         ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
       } else if (w.l) {
         lines.push({ xz: flatToXZArray(w.l), width: 2, y: 0.05, color: flowing });
@@ -190,6 +191,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
           still *= smoothstep(0.0, 60.0, off);
         }
         diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.062, 0.072, 0.048), still), mix(vec3(0.18, 0.37, 0.36), vec3(0.07, 0.36, 0.42), smoothstep(0.85, 0.95, vColor.g)), step(0.5, vColor.g));
+        if (still > 0.9 && vColor.g > 0.1 && vColor.g < 0.3) diffuseColor.rgb *= 0.3; // BLACK
         diffuseColor.rgb *= 1.0 - 1.7 * still * (1.0 - still); // olive-black in the canals`)
       .replace('#include <normal_fragment_maps>', `
         vec2 wp = vWater.xz;
@@ -211,10 +213,11 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
       .replace('#include <emissivemap_fragment>', `
         diffuseColor.rgb *= 1.1 - 0.22 * wind * (1.0 - still);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.14, 1.05, 0.94), smoothstep(-0.4, 0.9, gust.y));`)
-      // Distant waves are averaged away by the mipmaps: a wider highlight stands in for them.
+      // Distant waves are averaged away by the mipmaps: on the river a wider highlight stands in for them.
       .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
-        material.specularShininess = mix(260.0, 60.0, smoothstep(20.0, 400.0, far));
-        material.specularStrength = 0.55 * (1.0 - uRain) * (1.0 - 0.88 * uNight); // no sun under rain clouds; the moon glints softly`)
+        material.specularShininess = mix(260.0, mix(mix(110.0, 38.0, wind), 400.0, smoothstep(0.1, 0.5, still)), smoothstep(20.0, 400.0, far)); // ruffled water glitters far to the sides, a sheltered canal hardly
+        float slant = 1.0 - max(dot(toEye / far, wn), 0.0);
+        material.specularStrength = 0.55 * mix(0.1 + 0.9 * slant * slant * slant, 1.0, uNight) * (1.0 - uRain) * (1.0 - 0.88 * uNight); // seen steeply, water mirrors little of the sun: from the air, the river was one white sheet; no sun under rain clouds; the moon glints softly`)
       // The sky's colours are display-referred, like the fog, so they are mixed in after tone mapping.
       .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
         vec3 eye = toEye / far;
@@ -240,10 +243,12 @@ ${mirror ? `
         // Sheltered water only: on the open river waves break up what stands on the banks, and following the ray costs a lot there.
         float calm = smoothstep(0.1, 0.4, still) * uBanksOn;
         if (calm > 0.0 && vColor.g < 0.5) {
+          // Ripples too small to see draw the image out up and down, on a canal, not on a pond.
+          float loose = narrow * (0.03 + 0.04 * wind);
           vec3 low = reflect(-eye, wn);
           low.y = abs(low.y) + 0.004;
           float until;
-          vec4 span = spans(vWater, low, until), bank = banks(vWater, low, step(0.9, still), span, until);
+          vec4 span = spans(vWater, low, until), bank = banks(vWater, low, step(0.9, still), loose, span, until);
           skyCol = mix(skyCol, bank.rgb, bank.a * calm * (1.0 - 0.45 * wind * (1.0 - still)));
         }`}
         float graze = 1.0 - max(dot(eye, wn), 0.0);

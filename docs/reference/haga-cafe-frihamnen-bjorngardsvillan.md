@@ -5,11 +5,11 @@ Photo names: [photos.md](photos.md). Colours are what the pixel shows. House num
 
 ## Björngårdsvillan in Slottsskogen, house 4800, -1360,2385
 Photo [slottsskogen-walpurgis], from the air at dusk, a spring evening; game -1125,2440 from 85 m up facing yaw 284 (a). The villa ends a straight line; in the game no walk leads up to it. Trees, lawn and paths below were looked at again on 43847963, with the camera held (see [photos.md](photos.md)).
-- **The whole front to the east, 31 m, is an open white veranda in two storeys**: slim white posts, a glazed upper floor with a balcony along it, a lit hall behind the lower one. Low dark roof. *Game*: a closed white box with a few small windows and a grey foot.
+- **Built** by T23 (`src/features/landmarks/bjorngardsvillan.js`), with its terrace, the steps and the stage; the points below are what was seen before. Corrected with a photo from the walk and the city's base map: what looked like an open veranda is a **glazed room of fifteen bays, 19.4 m long, that juts out 3.5 m over a yellow-green lit ground floor**; beside it a block of white brick and grey sheet, whose upper floor juts out 2 m over its own ground floor. The roof is flat, 7.8 m over the terrace.
 - **A straight paved walk, about 5 m wide (a), runs from the road up to the middle of the front**, with a cross path half way, lamps in pairs and clipped lawn on both sides. *Game*: thin paths that come in at a slant and end beside the house, and single trees on the lawn in front.
 - **Three tall, very narrow dark trees** stand along the road, two left of the walk and one right of it, about 12 m high (a).
 - The road in front widens to a yard of pale gravel or asphalt; the meadow below it is **one open lawn without a path across**. *Game*: two thin paths cross it.
-- Beside the house to the north a roof like a pale blue sail over an open-air stage (a). *Game*: a red wooden house.
+- Beside the house to the north a white sail over an open-air stage, and a lattice of white tubes over the seats. *Game*: built, with guesses under the roofs.
 - **The wood behind is closed**: crowns touch, different greens, no ground to be seen. *Game*: right from the air; what I wrote here before, single trees on brown ground, was a fault of my camera.
 
 ## Frihamnen across the basin, from -537,-1092 facing yaw 241

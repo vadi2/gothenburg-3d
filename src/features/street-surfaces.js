@@ -21,7 +21,7 @@ export default {
 
     const photo = ctx.materials.use(PHOTOS);
     ctx.materials.near('cobbles', (x, z) => { const [along, out] = fromArsenal(x, z); return (Math.abs(along) < 120 && Math.abs(out - 10) < 110) || Math.hypot(x + 1944, z - 935) < 100; }); // Kronhuset's yard, Stigbergstorget
-    ctx.materials.near('setts-arcs', (x, z) => !!ctx.nearestRoad(x, z, 100, (s) => ['haga', 'dark'].includes(settStreet({ n: s.name, t: 'road', c: s.cls, p: [s.xz[0] * 10, -s.xz[1] * 10] }))));
+    ctx.materials.near('setts-arcs', (x, z) => !!ctx.nearestRoad(x, z, 100, (s) => ['haga', 'dark'].includes(settStreet(s.way))));
 
     // Cinematic: a low sun glints on grit and stone. In Standard only what lies on the street does (street-wear.js).
     const shiny = ctx.quality === 'cinematic';
@@ -57,7 +57,7 @@ export default {
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
     surface('paths', 'if (vColor.r > 0.44) diffuseColor.rgb *= laid(diffuseColor.rgb); else diffuseColor.rgb = footpath(diffuseColor.rgb);');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
-    surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (vColor.r > 0.75) diffuseColor.rgb = vColor.r > 0.88 ? crushedYard() : yard(); else if (vColor.b > 0.25 && vColor.r < 0.65) diffuseColor.rgb *= laid(diffuseColor.rgb);');
+    surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (abs(vColor.r - 0.95) < 0.02) diffuseColor.rgb = crushedYard(); else if (abs(vColor.r - 0.913) < 0.012) diffuseColor.rgb = clearedLand(vColor.b); else if (vColor.r > 0.84) diffuseColor.rgb = court(diffuseColor.rgb); else if (vColor.r > 0.75) diffuseColor.rgb = yard(); else if (vColor.b > 0.25 && vColor.r < 0.65) diffuseColor.rgb *= laid(diffuseColor.rgb);');
     // Rail heads are polished by the wheels; the colours come from roads.js.
     // Near the camera street-wear.js lays tram rails with a head and a groove, bent through the curves: the plain ones of roads.js make way.
     const laid = (ctx.railsLaid = { value: 0 }); // metres around the camera; street-details.js knows
@@ -219,6 +219,13 @@ const COMMON = (deep) => /* glsl */`
   ${PIER_PAVING}
   ${KUGGEN_PAVING}
   ${STIGBERG_PAVING}
+  // A street with a kerb: large worn setts in rows from side to side.
+  vec3 carriageway(inout vec3 colour, vec2 at, vec2 dir, vec4 blotch) { // at: across the street and along it, m
+    vec4 mixed = texture2D(noise, at * 0.45);
+    colour = mix(vec3(0.2, 0.193, 0.186), vec3(0.268, 0.236, 0.21), smoothstep(0.25, 0.7, mixed.x));
+    at.y += 0.05 * sin(at.x * 0.7 + 2.0 * sin(at.y * 0.1)) + 0.03 * sin(at.x * 1.3 + at.y * 0.17); // laid by hand
+    return settsOrCobbles(false, at * 0.75, dir, at * 0.75) * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
+  }
   vec3 laid(inout vec3 colour) {
     vec2 field = vec2(dot(vStreet - vec2(805.49, 1173.34), vec2(-0.7913, 0.6114)), dot(vStreet - vec2(805.49, 1173.34), vec2(-0.6114, -0.7913)));
     if (abs(field.x) < 13.5 && abs(field.y - 67.0) < 18.5) return darkField(colour, field, vec2(-0.6114, -0.7913));
@@ -239,6 +246,7 @@ const COMMON = (deep) => /* glsl */`
       colour = vec3(0.34, 0.333, 0.325);
       return tone;
     }
+    if (colour.r > 0.4975 && colour.r < 0.505) return carriageway(colour, at * 2.4, dir, blotch);
     bool dark = false, broken = colour.r > 0.575, quay = colour.r > 0.565 && !broken; vec3 slabs = colour; // broken: Gustaf Adolfs torg; quay: Packhuskajen
     float size = quay ? 0.55 : 1.0; // its stones are nearly twice as large
     if (colour.r > 0.505) {
@@ -318,6 +326,32 @@ const COMMON = (deep) => /* glsl */`
     vec3 grain = asphalt(0.0, 2);
     vec4 far = textureLod(noise, vStreet * 0.013, 0.0), mid = textureLod(noise, vStreet * 0.06, 0.0);
     return mix(vec3(0.4, 0.3, 0.22), vec3(0.56, 0.43, 0.325), smoothstep(0.3, 0.65, 0.65 * far.x + 0.35 * mid.y)) * (0.42 + 0.6 * grain) * (0.92 + 0.16 * mid.z);
+  }
+  // A courtyard among old houses: trodden gravel, grey-brown, damp and mossy in places, or setts with grit over them.
+  vec3 court(vec3 code) {
+    vec4 far = textureLod(noise, vStreet * 0.017, 0.0), mid = textureLod(noise, vStreet * 0.07, 0.0), fine = texture2D(noise, vStreet * 0.31);
+    float damp = smoothstep(0.42, 0.62, 0.55 * far.y + 0.3 * mid.z + 0.15 * fine.y), moss = smoothstep(0.5, 0.66, 0.6 * mid.x + 0.4 * far.z);
+    vec3 c = mix(vec3(0.3, 0.262, 0.212), vec3(0.205, 0.178, 0.143), damp) * (0.42 + 0.6 * asphalt(0.0, 2)) * (0.86 + 0.28 * fine.x);
+    c = mix(c, vec3(0.13, 0.145, 0.06) * (0.6 + 0.7 * fine.z), 0.42 * moss * damp);
+    float setts = code.r > 0.96 ? smoothstep(0.6, 0.5, 0.5 * mid.w + 0.35 * far.x + 0.15 * fine.y) : 0.0;
+    if (setts > 0.0) {
+      float t = (code.b - 0.3) * 15.708, on = photoOn * photoReady(3);
+      vec2 dir = vec2(cos(t), sin(t)), at = vec2(dot(vStreet, vec2(-dir.y, dir.x)), dot(vStreet, dir)) * 0.4167;
+      vec3 tone = vec3(0.4 + 0.85 * (on < 1.0 ? texture2D(pattern, at).b : 1.0));
+      if (on > 0.0) tone = mix(tone, SETTS * lay(3, at * 2.4, dir), on);
+      vec3 stone = mix(vec3(0.25, 0.235, 0.215), vec3(0.3, 0.26, 0.22), texture2D(noise, at * 1.1).x) * tone * (0.7 + 0.35 * far.x + 0.3 * mid.y);
+      c = mix(c, mix(stone, vec3(0.13, 0.15, 0.06), 0.5 * moss * smoothstep(0.85, 0.45, tone.g)), setts);
+    }
+    return c;
+  }
+  // Building sites and cleared land: crushed granite, reddish or grey, rolled by lorries, pale where they drive, dark where water stood, with weeds at the edges of that.
+  vec3 clearedLand(float reddish) {
+    vec4 far = textureLod(noise, vStreet * 0.0063, 0.0), mid = textureLod(noise, vStreet * 0.037, 0.0), fine = texture2D(noise, vStreet * 0.23);
+    float wet = smoothstep(0.52, 0.76, 0.6 * far.y + 0.3 * mid.z + 0.1 * fine.y), driven = smoothstep(0.32, 0.7, 0.55 * mid.x + 0.45 * far.x);
+    vec3 c = reddish > 0.3 ? mix(vec3(0.262, 0.207, 0.176), vec3(0.318, 0.258, 0.225), driven) : mix(vec3(0.215, 0.205, 0.188), vec3(0.262, 0.253, 0.236), driven);
+    c *= (0.4 + 0.62 * asphalt(0.0, 2)) * (0.84 + 0.3 * fine.x) * (1.0 - 0.3 * wet);
+    float weeds = smoothstep(0.6, 0.7, 0.5 * far.w + 0.3 * mid.w + 0.2 * fine.z) * smoothstep(0.4, 0.6, fine.w);
+    return mix(c, vec3(0.16, 0.165, 0.075) * (0.7 + 0.6 * fine.z), 0.6 * weeds * (1.0 - driven));
   }
   // Trädgårdsföreningen: fine crushed stone, pink-grey, rolled flat. walked: 1 where it is trodden pale.
   vec3 gardenStone(float walked, float shade) {

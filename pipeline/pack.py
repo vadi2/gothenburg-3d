@@ -45,7 +45,7 @@ SPEC = {
                                        ("tu", "int"), ("lv", "int"), ("n", "str"), ("bs", "flat"), ("w", "int"), ("e", "int"),
                                        ("no", "int"), ("ow", "int"), ("s", "int"), ("f", "int"), ("ln", "int")])],
     "water": [("water", "objects", [("r", "rings"), ("l", "flat"), ("c", "str"), ("n", "str")])],
-    "landuse": [("landuse", "objects", [("r", "rings"), ("c", "str")])],
+    "landuse": [("landuse", "objects", [("r", "rings"), ("c", "str"), ("yard", "int")])],
     "furniture": [("points", "dict", [("k", "str"), ("p", "flat")]),
                   ("lines", "objects", [("c", "str"), ("p", "flat", "line")])],
     "trees": [("trees", "dict", [("k", "str"), ("p", "flat")]), ("woods", "objects", [("r", "rings")]), ("groves", "objects", [("r", "rings")])],
