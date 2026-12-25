@@ -17,10 +17,10 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 - **281 garages, sheds, conservatories and covered terraces** in the western half (x 0 to 1000) that the map lacks, traced by eye off the photo of 2021
   (`pipeline/toltorp-west.json`, added by `pipeline/krokslatt_sheds.py`). Their places are good to about a metre, their roof colours are the photo's. Vehicles, tents, dormers, open patios and beds were
   left out. Three outlines of the map had no house (a pool, a car park, a lawn), six lay 3 to 10 m beside theirs.
-- **101 more in the eastern half** (x 1000 to 2000), traced and added in the same way (`pipeline/toltorp-east.json`): 3 or 4 m wide, 2.2 to 2.8 m high (a guess, from
+- **101 more in the eastern half** (x 1000 to 2000), traced and added in the same way (`pipeline/toltorp-east.json`): mostly 2 to 5 m wide, 2.2 to 3.5 m high (a guess, from
   their use). Where one stands against its house, only the part beside the outline of the map is built. One house, (1770,3758), lay 4.5 m west of its roof. Four roofs had a wrong colour in the
   data: (1935,3631) is white, (1178,3252) beige, (1001,3487) and (1921,3646) dark grey.
-  Left out: the covered ramp to the garage under the slab at (1563,3621), which lies in the street of the map, and two sheds on footpaths, (1539,3529) and (1596,3552).
+  Four that would have stood in a street of the map lie 1 to 2 m further from it, or are cut there. Left out: the covered ramp to the garage under the slab at (1563,3621), which lies in the street of the map, and two sheds on footpaths, (1539,3529) and (1596,3552).
 
 ## Seen in street photos
 - **Häradsgatan** (x 1330 to 1660, z 3350 to 3510), slabs of three floors and a cellar floor: yellow brick with pale balconies (1577,3351), brown-yellow brick (1389,3362),
