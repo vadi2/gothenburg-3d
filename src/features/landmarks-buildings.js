@@ -2,6 +2,7 @@
 // The models live in src/features/landmarks/*.js, each file exporting a list of
 //   { name, at: [x, z] inside the footprint, origin: [x, z], heading, door: [lx, lz], build(p, f, drop, ground, quality),
 //     solids: rings of parts that stand outside the outline and stop the bike, open: true = only the solids stop it, tall: their height in m if no tree crown may grow through them,
+//     unplanted: true = with `open`: still no tree or bush within the outline of the map, for a house that stands out over its ground floor,
 //     fences: rings that stop the bike but are lower than the crowns of trees,
 //     gates: false = no gateway where a street goes straight through the outline (landmarks/gateways.js),
 //     trees: [[x, z, size]], hedges: rows as in ctx.hedges (yards.js), both local: the plants of its garden,
@@ -36,7 +37,8 @@ export default {
     houses.forEach((b, i) => {
       const ring = replace(...b.at, { reach: 150, solid: !b.open, keep: b.keep });
       if (!ring) return; // the data changed: keep whatever stands there now
-      if (b.open) (ctx.openSites ??= []).push(taken.get(ring)); // no collider of its own, but no door of a neighbour may open onto it
+      if (b.unplanted) (ctx.modelled ??= []).push(taken.get(ring)); // open below, but trees.js plants nothing within the outline
+      else if (b.open) (ctx.openSites ??= []).push(taken.get(ring)); // no collider of its own, but no door of a neighbour may open onto it
       const rings = [ring, ...(b.also ?? []).map(([x, z]) => replace(x, z, { reach: 150 }))], gates = [];
       for (const r of rings) {
         const data = taken.get(r), entry = byBuilding.get(data);

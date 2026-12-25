@@ -1,7 +1,7 @@
 // Gives the photographed people (pipeline/build_people.mjs) faces that live: says for every corner of their nearest level how far it goes when
 // the lids shut, the corners of the mouth rise and the mouth opens, and which corners belong to an eye (see src/features/people/face.js).
 // The Rocketbox library has a second file of everybody with these expressions, <name>_facial.fbx.
-// Usage, with the library checked out at LIB (only those files are needed), before scripts/people-standard.mjs:
+// Usage, with the library checked out at LIB (only those files are needed), before pipeline/people_shade.mjs (which it undoes) and scripts/people-standard.mjs:
 //   npm i --no-save meshoptimizer @gltf-transform/core @gltf-transform/extensions
 //   node pipeline/photographed_faces.mjs LIB
 import fs from 'node:fs';
