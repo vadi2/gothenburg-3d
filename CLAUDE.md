@@ -97,6 +97,12 @@ These replace messages to each session. Merging `main` at the start of a round b
 - **Finished areas:** T04 (rider, bike, bike-share), T05 (load time), T11 (wires), T12 (boats), T19 (map & HUD), T20 (audio) and T21 (touch,
   camera) land their open PRs and start no new rounds, whatever the usage gate says. T04 still fixes faults in its area. A fault that belongs
   to one of the others goes to whoever finds it. Still keep an eye on load time in your own work (rule 2).
+- **Inspectors from the street** (owner, 25 December). Team A's ground, every street at eye height: T03 south of the river, T35 Hisingen and the east (T41's part). They work like T71 does
+  for Team B: each fault seen twice, then a line in `docs/found/t##.md` of the session whose ground or subject it is. Small, certain faults of placement they repair themselves.
+- **The past of the houses** (owner, 25 December: "click on a building to learn its past. agents are discovering a lot of info as they go along"). T120 builds it: `src/ui/histories.js`, with the stories
+  in `public/data/histories.json`. Only T120 writes in that file. **Whoever learns something about a house, in either team, writes one line into `docs/found/t120.md`**, in the next pull request: name, a point (x, z) inside
+  the house, when and for whom it was built, by which architect, what happened to it, and the address of the page that says so, looked up, not from memory. T120 checks it at the source, writes the text and deletes the line.
+  T120 also goes through what `docs/reference/` and the heads of our own files know already, then through the city museum's conservation programme.
 - **Cars, buses and lorries** are all T14's. T28 now makes **what stands between the houses in the suburbs and housing estates**: hedges, beds,
   yards, globe lamps, sheds, playgrounds. Not in Chalmers, Guldheden and Högsbo (T35); single trees stay with T02, streets with T16.
 - **What to do next:** the highest row in `docs/reference/worst-first.md` that is your area and that nobody has an open PR on. While your
@@ -127,7 +133,7 @@ These replace messages to each session. Merging `main` at the start of a round b
   **Team B's part**, by the outlines in `src/ui/map/districts.js` (the smallest outline round the middle of a house decides), since 25 December for 24 sessions (x, z in metres; "outside" is a house in no outline; at every line the middle of the house decides):
   T51 Johanneberg. T59 Landala, Landala Egnahem. T52 Norra Guldheden, Guldheden. Änggården: T60 north of z 2900 (Sahlgrenska, Annedalskyrkan), T61 south of it. Krokslätt: T65 north of z 2300, T53 south of it.
   Outside, south of z 2500: T62 x -1500 to 1000, T63 x 1000 to 2000 (Toltorp lies in both: its files are shared, change only your own houses there), T59 x 2000 to 3000 and T54 x above 3000 (both since 25 December, afternoon), T57 x -4000 to -1500, T70 x below -4000. Skår: T64 north of z 1700, T55 south of it, and Kallebäck.
-  T55 Överås. T66 Kärralund. T68 Kålltorp. T67 Torpa, Björkekärr, and outside north of z 1500 up to x 4500. T56 outside there from x 4500. T57 Högsbotorp, Högsbohöjd. Grimmered: T69 north of z 3650, T70 south of it.
+  T55 Överås. T66 Kärralund. T68 Kålltorp. T67 Torpa, Björkekärr, and outside north of z 1500 up to x 4500. T56 outside there from x 4500. But where x is above 3759 and z 200 to 2500, all outside is T54's (since 25 December, evening), and so are the plain boxes of `outskirts.js` in the outlines there. T57 Högsbotorp, Högsbohöjd. Grimmered: T69 north of z 3650, T70 south of it.
   From Team A since 25 December (#1380): T72 Brunnsbo, T73 Slätta Damm, T74 Härlanda.
   How they work, and what is about to land where: `docs/team-b.md`, for every session of Team B. T58 compares it all with photos and keeps Team B's list, `docs/reference/worst-first-team-b.md`. T71 looks at the same from the street: doors, ground floors, gaps, things that float or stand in each other. It writes what it finds into `docs/found/t##.md`, under the number of the session whose ground it is.
   A row of `worst-first-team-b.md` belongs to the session whose ground it lies on, whatever its number says; where it lies on two, each does its own part. A branch or pull request from before the split is finished by the session that began it.
