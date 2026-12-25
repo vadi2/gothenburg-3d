@@ -63,23 +63,23 @@ const GARAGES = [
 
 const UNSEEN = ['white', 'white', 'white', 'white', 'white', 'white', 'white', 'white', 'white', 'cream']; // nine in ten of those that show are white
 const NEAR = 25; // m from a garage to the house whose colour it has
-const inWest = (x, z) => x < -4490 && x > -4790 && z > 3080 && z < 3840;
 
-/** Sets roofs, walls and panels; the walls of annexes are for grimmered-annexes.js. It comes after grimmered.js, which has every villa out here. Returns how many houses it found. */
-export function settle(buildings, chance) {
+/** Sets roofs, walls and panels of the villas `within` a part of the outskirts, by tables like those above; the walls of annexes are for grimmered-annexes.js. Returns how many houses it found. */
+export function settleVillas(buildings, chance, { villas, panels, garages, within }) {
   const homes = [], others = [];
   for (const b of buildings) {
     if (b.r[0][0] > -44000 || b.r[0][1] > -30000) continue;
-    const [x, z] = boxMiddle(b.r[0]), villa = houseAt(VILLAS, b.r[0]);
-    if (!inWest(x, z)) continue;
-    if (!villa) { b.gables = houseAt(GARAGES, b.r[0])?.[2] ?? b.gables; if (b.c !== 'annexe') others.push({ b, x, z }); continue; }
+    const [x, z] = boxMiddle(b.r[0]);
+    if (b.look || !within(x, z)) continue;
+    const villa = houseAt(villas, b.r[0]);
+    if (!villa) { b.gables = houseAt(garages, b.r[0])?.[2] ?? b.gables; if (b.c !== 'annexe') others.push({ b, x, z }); continue; }
     const j = chance(b), wall = villa[3] ?? UNSEEN[Math.floor(j * UNSEEN.length)], paint = PAINT[wall] ?? WHITE;
-    b.rs = villa[2] === 'flat' ? 'flat' : villa[2].includes('W Hip') ? 'hipped' : 'gabled';
+    b.rs = villa[2] === 'flat' ? 'flat' : villa[2].includes('Hip') ? 'hipped' : 'gabled';
     b.gables = villa[2];
     if (b.c === 'kindergarten') b.look = 'hagenPreschool';
     b.attic = 1;
     b.fc = paint[Math.floor((j * 977) % 1 * paint.length)];
-    b.solar = houseAt(PANELS, b.r[0])?.[2];
+    b.solar = houseAt(panels, b.r[0])?.[2];
     homes.push({ x, z, wall: b.fc });
   }
   for (const { b, x, z } of others) {
@@ -88,3 +88,6 @@ export function settle(buildings, chance) {
   }
   return homes.length;
 }
+
+/** Comes after grimmered.js, which has every villa out here. */
+export const settle = (buildings, chance) => settleVillas(buildings, chance, { villas: VILLAS, panels: PANELS, garages: GARAGES, within: (x, z) => x < -4490 && x > -4790 && z > 3080 && z < 3840 });

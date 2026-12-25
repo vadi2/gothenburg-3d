@@ -21,4 +21,18 @@ The villas on both sides of the tram to Långedrag, x -4770 to -4500, z 3090 to 
   and were left out. Where a gable has a survey outline of its own, level with its house, the two are one house here (eleven times).
 - **Seen in the photo of 2025**, roof by roof: ridges, gables, dormers, tiles (`roofs.json`), solar panels on ten roofs, and the walls where a strip of them shows. The walls of the others are a guess: nine in ten white, as among those that show.
 - **Moved:** the garage at -4679,3397 stands 1.8 m farther north than it is, because the game's street is wider there than the real one.
-- **Not there yet:** the garden walls, fences, hedges and drives, and the rows of brown and orange tiles west of it, x -4900 to -4640, z 3620 to 3900.
+- **Not there yet:** the garden walls, fences, hedges and drives.
+
+## Carnegie Äng (T69)
+
+The rows of homes on Viggstigen and its neighbours, x -4990 to -4640, z 3560 to 3930, and the villas south-east of them down to z 4130, x -4830 to -4540
+(`pipeline/carnegie-ang.json`, `src/buildings/districts/carnegie-ang.js`). 215 homes in 50 rows, 127 wings, 47 villas, and garages and sheds.
+
+- **From brokers' notices** for Skrattmåsgången 18, 22, 24 and 57: built 1977 and 1979, two and a half floors, a balcony on the upper one towards the garden, roof tiles, walls of sand-lime brick and wood
+  (one says sandstone and wood). None says which part is wood or what colour it has: the pale brick in the game is a guess, and there is no wood yet.
+- **Measured in the city's base map:** two kinds of row. The tall one has eaves at 5.6 m and between its gardens wings whose roofs fall on from there to 3 m, 4.6 m further out: a slope of 0.58, which the main roof
+  has too here. The low one has eaves at 3 m. Homes are 7.2 m wide, or 6.2 m in some low rows; the rows were cut in equal parts, and each part has a dormer of its own in the photo.
+- **Seen in the photo of 2025:** the colour of each roof (many homes have new tiles beside old ones), a wide dormer to the north-west and a small one to the garden on every home of the low kind, solar panels on 27 homes
+  and three villas. The panels are put on as one rectangle each, though several go round a dormer.
+- **Two boxes of the outskirts had no house:** a gravel yard at -4965,3597 and a playground at -4921,3918.
+- **Not there yet:** the school at -4950,3950, fences, hedges and the paving between the rows.

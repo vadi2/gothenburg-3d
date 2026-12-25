@@ -23,9 +23,10 @@ import { SOUTH_PANELS as SOUTHERNMOST } from '../src/buildings/districts/grimmer
 import { PANELS as SKAR } from '../src/buildings/districts/skar-panels.js';
 import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
 import { PANELS as HAGEN } from '../src/buildings/districts/hagen-west.js';
+import { PANELS as CARNEGIE } from '../src/buildings/districts/carnegie-ang.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
-const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...HAGEN, ...SLATTA_DAMM, ...GULMAREVAGEN];
+const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...HAGEN, ...CARNEGIE, ...SLATTA_DAMM, ...GULMAREVAGEN];
 const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL];
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };

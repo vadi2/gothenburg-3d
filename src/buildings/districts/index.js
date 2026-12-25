@@ -46,6 +46,7 @@ import * as graberget from './graberget.js';
 import * as grimmered from './grimmered.js';
 import * as hagen from './hagen.js';
 import * as hagenWest from './hagen-west.js';
+import * as carnegieAng from './carnegie-ang.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
@@ -254,6 +255,7 @@ const DISTRICTS = [
   grimmered,
   hagen, // after grimmered
   hagenWest, // after grimmered
+  carnegieAng, // after hagenWest
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
