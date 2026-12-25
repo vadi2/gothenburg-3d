@@ -5,7 +5,7 @@ import { houseAt, keepDecks, settleHouses } from './settle.js';
 import { groundAll } from './ground-doors.js';
 import NORTH from './floors-norra-guldheden.js';
 import SOUTH from './floors-guldheden.js';
-import { ROUNDABOUT, topsOn } from './guldheden-roofs.js';
+import { HEYMAN_YARD, ROUNDABOUT, STUDIOS, topsOn } from './guldheden-roofs.js';
 
 const WHITE = ['#e4e3de'];
 // Balconies where the city's aerial photos of 2017 to 2025 show them: `at` in suburbs.js, seen from outside from left to right.
@@ -39,6 +39,7 @@ const RED_ROW = { style: LAMELLA, walls: ['#875c50'], brick: 1, felt: '#b98f78',
 const OLIVE_ROW = { style: LAMELLA, walls: ['#a59a7e', '#a0967c'], brick: 1, felt: '#cf9c84', roof: 'hipped', tiles: 1, balcony: [{ cols: OLIVE, every: 2, from: 0, min: 20, to: YARD }, { cols: OLIVE, every: 2, from: 0, min: 20, to: [0.4, -0.92] }] };
 const HEYMAN = [seen(WHITE, [-0.75, -0.75], [], { from: 99, min: 6 }), seen(WHITE, [-1, 0], [0.42, 0.6], { min: 6, wide: 1 }), seen(WHITE, [0, -1], [0.7, 0.85], { min: 15, wide: 1 })]; // the first: no doors to the west and south
 const WENGBERG = { style: LAMELLA, walls: ['#ab745b'], brick: 1, seed: 40, roof: 'hipped', pitch: 0.14, sheet: '#b4bdc2', balcony: { cols: ['#e2e2de'], every: 2, min: 12 } };
+const CREAM = ['#e2dbc4'], SALEN_STREET = [-0.88, -0.48], SALEN_ROW = { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped', tiles: 1, felt: '#cf8a62', stacks: { every: 8, rows: [0.6], to: [0.9, 0.44] } };
 const BENT_TILED = { style: LAMELLA, walls: ['#dfddd3'], roof: 'hipped', tiles: 1, felt: '#d9a283', balcony: seen(WHITE, [-0.71, -0.71], [0.06, 0.2, 0.5, 0.94], { min: 20 }), stacks: { every: 8.5, rows: [1.6], to: [0.6, 0.8] } };
 export const LOOKS = {
   // Doktor Linds gata: four slabs in red sheet on a rock, a strip of windows up the end walls, balconies of raw concrete.
@@ -58,8 +59,16 @@ export const LOOKS = {
   belfrage: { style: LAMELLA, walls: ['#8d6354'], roof: 'gabled', pitch: 0.34, tiles: 1, felt: '#bd8d78', fields: { col: '#dccbad', at: [[0, 1]], span: [6.5, 9], to: [-1, 0] }, art: [{ kind: 'loggia', to: [-0.866, -0.5], min: 20, shade: '#4a3a33', wood: '#8a5f3c' }], balcony: { cols: ['#5c5a58'], every: 2, min: 20, to: [-1, 0] }, stacks: { every: 9, rows: [3.2], to: [0.85, 0.5], from: 4 } },
   // Doktor Saléns gata: yellow brick under low roofs of red sheet; three white slabs with dark roofs.
   salen: { style: LAMELLA, sober: 2, walls: ['#c9b48c'], brick: 1, roof: 'hipped', sheet: '#86605c', balcony: [seen(WHITE, [-1, 0], [0.3, 0.6], { wide: 1 }), seen(WHITE, [0, -0.72], [0.5], { min: 2.5, max: 4 })] },
-  salenRow: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped', stacks: { every: 9, rows: [0.6], to: [0.75, 0.66] } },
-  salenBend: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped', tiles: 1, felt: '#cf8a62', stacks: { every: 8, rows: [0.6], to: [0.9, 0.44] } },
+  // The house bent round a yard at Doktor Heymans gata: the city's aerial photo of 2019 looks into the yard and shows near-white render, four floors, balconies with white fronts in the middle
+  // of the walls to the yard, in both ends and on the short walls at the bends outside; those on the north side are a guess, as is where the doors are. What stands on its roof: HEYMAN_YARD in guldheden-roofs.js.
+  heymanYard: { style: LAMELLA, walls: ['#e6e0d2'], roof: 'hipped', tiles: 1, pitch: 0.42, felt: '#cf9a7f', sober: 1, stacks: 0, balcony: [
+    seen(WHITE, [-0.5, -0.87], [0.3, 0.6], { min: 12, both: 1, wide: 1 }), seen(WHITE, [-0.9, 0.44], [0.33, 0.7], { min: 12 }),
+    seen(WHITE, [-0.79, -0.61], [0.15], { min: 10.2, max: 11, wide: 1 }), seen(WHITE, [-0.79, -0.61], [0.4], { min: 9.5, max: 10.2, wide: 1 }),
+    seen(WHITE, [0.97, 0], [0.2, 0.7], { min: 6, max: 7, wide: 1 }), seen(WHITE, [0.2, 0.98], [0.2, 0.7], { min: 6, max: 7, wide: 1 })] },
+  // Cream balconies to the street, a pair where one part steps back from the next, red chimneys behind the ridge; the art school's studios at its foot in the east (2019 and 2025).
+  salenBend: { ...SALEN_ROW, balcony: seen(CREAM, SALEN_STREET, [0.1, 0.9], { min: 12, both: 1 }) },
+  salenLong: { ...SALEN_ROW, balcony: seen(CREAM, SALEN_STREET, [0.05, 0.2, 0.39, 0.55, 0.81], { min: 20, both: 1 }) },
+  studios: { style: MODERN, walls: ['#b9b3a2'], roof: 'flat', cap: '#6d7674', board: 0.2, felt: '#6f7b77', noPlant: 1 },
   salenSlab: { style: LAMELLA, walls: ['#e6ddd1'], roof: 'flat', cap: '#5f6b75', felt: '#6d7a85', board: 0.5, balcony: seen(['#e6e1d8'], [-1, 0], [0.03, 0.4, 0.5, 0.95], { wide: 1 }) },
   // Doktor Heymans gata: render in pale yellow, one of them pale green, under grey sheet.
   heyman: { style: LAMELLA, sober: 2, walls: ['#e0cda3', '#dcc494'], roof: 'hipped', bend: 1, pitch: 0.4, sheet: '#9aa6ae', balcony: HEYMAN },
@@ -151,7 +160,7 @@ export const LOOKS = {
   kindergarten: { style: LAMELLA, walls: ['#e0dacb'], roof: 'gabled', pitch: 0.25, felt: '#4a4d50', plain: 1, sober: 2 },
   // The international school's house of 2025 along the tramway: four floors of red-brown brick under a dark roof; before it the movement hall, grey boards below a tall band
   // of glass between grey posts, and a flat link to the old school. Two pavilions by the pitch.
-  schoolHall: { style: LAMELLA, walls: ['#8f7063'], brick: 1, fresh: 1, roof: 'gabled', pitch: 0.5, tiles: 1, felt: '#59616a', trim: 1, plain: 1, sober: 2 },
+  schoolHall: { style: LAMELLA, walls: ['#8f7063'], brick: 1, fresh: 1, roof: 'gabled', pitch: 0.5, sheet: '#4b5b6b', trim: 1, plain: 1, sober: 2 },
   // Beside its southern end a low house under six fields of solar panels; the walls, grey boards, are a guess.
   schoolShed: { style: LAMELLA, walls: ['#6f726f'], fresh: 1, roof: 'flat', cap: '#8f979c', felt: '#aab1b6', board: 0.25, plain: 1, sober: 2, noPlant: 1, solar: { at: [[-23.8, 2236.2, -28, 2243.8, 2.1], [-21.6, 2237.4, -25.8, 2245, 2.1], [-19.5, 2238.6, -23.6, 2246.2, 2.1], [-17.3, 2239.8, -21.4, 2247.4, 2.1], [-15.1, 2241, -19.2, 2248.6, 2.1], [-12.9, 2242.2, -17, 2249.8, 2.1]] } },
   schoolLink: { style: LAMELLA, walls: ['#8b847d'], fresh: 1, shut: 1, roof: 'flat', cap: '#c9c8c3', board: 0.25, deck: ['#6b5a50'], plain: 1, noPlant: 1, dress: { ribbon: { wall: '#8b847d', frame: '#b1aca5', from: 3.7, to: 6.35, every: 99, pier: 0.05 } } },
@@ -195,7 +204,7 @@ const HOUSES = [
   [827, 3196, 'forselius'], [745, 3236, 'forselius'],
   [74, 2514, 'belfrage'], [52, 2493, 'belfrage'], [34, 2470, 'belfrage'], [20, 2445, 'belfrage'], [10, 2418, 'belfrage'], [3, 2389, 'belfrage'],
   [78, 2340, 'salen'], [37, 2314, 'salen'], [114, 2397, 'salen'], [127, 2450, 'salen'], [120, 2501, 'salen'], [143, 2548, 'salen'], [177, 2581, 'salen'],
-  [139, 2339, 'salenRow'], [151, 2399, 'salenBend'], [160, 2419, 'salenBend'], [168, 2430, 'salenBend'], [178, 2441, 'salenBend'],
+  [139, 2339, 'heymanYard'], [151, 2399, 'salenLong'], [160, 2419, 'salenBend'], [168, 2430, 'salenBend'], [178, 2441, 'salenBend'], [155, 2393, 'studios'], [160, 2402, 'studios'], [165, 2412, 'studios'],
   [185, 2497, 'salenSlab'], [215, 2525, 'salenSlab'], [245, 2556, 'salenSlab'],
   [217, 2328, 'heyman'], [231, 2376, 'heyman'], [245, 2423, 'heyman'], [264, 2469, 'heymanGreen'], [287, 2517, 'heyman'],
   [283, 2585, 'friesRow'], [320, 2600, 'friesRow'], [222, 2596, 'friesLow', 70], [277, 2654, 'forum'],
@@ -236,6 +245,10 @@ export function settle(buildings) {
   raise(buildings);
   const n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) if (b.look === 'roundabout') Object.assign(b, { tops: topsOn(ROUNDABOUT, b.r[0]), panes: '' });
+  for (const b of buildings) {
+    if (b.look === 'heymanYard') b.tops = HEYMAN_YARD;
+    if (b.look === 'studios') b.tops = topsOn(STUDIOS, b.r[0]);
+  }
   keepDecks(buildings, LOOKS, /^(estrid|school|geo|slab)/);
   return n;
 }

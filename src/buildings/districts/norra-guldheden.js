@@ -4,6 +4,7 @@
 import { LAMELLA, MODERN, PLAIN } from '../styles.js';
 import { settleHouses } from './settle.js';
 import { groundAll } from './ground-doors.js';
+import { towerTops } from './norra-guldheden-roofs.js';
 import { seenBalconies } from './seen-balconies.js';
 
 const ORANGE = '#d9a07c', BROWN = '#a58a80', RED = '#c5937e', WHITE = ['#e4e3de'];
@@ -16,7 +17,7 @@ const OWN = { cols: WHITE, from: 99, every: 1, min: 7, to: SOUTH };
 const SUNK = { kind: 'front', to: SOUTH, brick: 1, out: 0.45, rail: '#e4e3de', side: '#cfc9be' }, OPEN = { ...SUNK, brick: 0, side: null, out: 0.9 }, HUNG = { ...OPEN, out: 1.1, only: 1 };
 // The T-shaped ones: a stack at both corners of the stem with windows between them, and on each arm one next to the stem, the outer half closed.
 const STEM = [{ ...SUNK, min: 11, max: 14, corners: 2, stacks: [[0.03, 0.28], [0.72, 0.97]], panes: [[0.3, 0.46], [0.56, 0.72]] }, { ...SUNK, min: 7, max: 12, corners: 1, inner: 1, stacks: [[0.03, 0.46]] }];
-const washed = (wall, roof = ORANGE) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'gabled', trim: 1, sober: 2, wings: 1, pitch: 0.62, felt: roof, hood: [2.6, 1.7, 1.5, '#8a5647', 1], balcony: OWN, art: STEM });
+const washed = (wall, lift) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'gabled', trim: 1, sober: 2, wings: 1, pitch: 0.62, felt: ORANGE, hood: [2.6, 2.1, 1.5, '#8a5647', 1, lift], balcony: OWN, art: STEM });
 /** `stacks`: rows of chimneys, read off the city's aerial photo of 2025, see stacks.js. */
 const slab = (wall, roof, balcony, stacks) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'hipped', pitch: 0.5, felt: roof, ...(balcony ? { balcony } : { plain: 1 }), stacks });
 
@@ -27,8 +28,9 @@ const NURSERY = { style: LAMELLA, walls: ['#e4ddcb'], tiles: 1, pitch: 0.6, felt
 
 export const LOOKS = {
   // Outside the bend of Raketgatan: towers on a T-shaped plan of red brick, most of them washed over in a pale pink, under steep tiles without eaves.
-  ngWashed: washed('#c3a294'),
-  ngWashedRed: washed('#9c6a59'),
+  // The lift house on the ridge is under red sheet, on one under pale sheet, on two under tiles like the rest (2025).
+  ngWashed: washed('#c3a294', '#9a5550'), ngWashedPale: washed('#c3a294', '#b3b5b4'), ngWashedTiled: washed('#c3a294'),
+  ngWashedRed: washed('#9c6a59', '#9a5550'),
   // Inside it: white towers under hipped tiles. On the broader ones balconies and windows along the whole south front and the two short walls beside it, on the others two stacks (2021).
   ngWhite: { style: LAMELLA, walls: ['#dfddd6'], roof: 'hipped', wings: 1, pitch: 0.55, felt: ORANGE, hood: [2.8, 1.8, 1.6, '#8f5a4c', 0, '#8f5a4c'], balcony: { ...OWN, min: 3 }, art: [
     { ...OPEN, min: 18, max: 20, stacks: [[0.01, 0.25], [0.75, 0.99]], panes: [[0.29, 0.48], [0.52, 0.71]] }, { ...OPEN, min: 16, max: 17.9, stacks: [[0.12, 0.3], [0.62, 0.8]] }, { ...OPEN, min: 3.2, max: 4.2, stacks: [[0.04, 0.96]] },
@@ -80,7 +82,7 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
-  [-211, 1732, 'ngWashed'], [-145, 1734, 'ngWashed'], [-85, 1737, 'ngWashedRed'], [-6, 1722, 'ngWashedRed'], [52, 1768, 'ngWashed'], [111, 1817, 'ngWashed'], [139, 1887, 'ngWashed'],
+  [-211, 1732, 'ngWashed'], [-145, 1734, 'ngWashed'], [-85, 1737, 'ngWashedRed'], [-6, 1722, 'ngWashedRed'], [52, 1768, 'ngWashedPale'], [111, 1817, 'ngWashedTiled'], [139, 1887, 'ngWashedTiled'],
   [-51, 1776, 'ngWhite'], [-119, 1784, 'ngWhite'], [-197, 1781, 'ngWhite'], [0, 1775, 'ngWhite'], [56, 1824, 'ngWhite'], [-48, 1945, 'ngYellowTower'],
   [-133, 1865, 'ngYellow'], [-162, 1821, 'ngYellow'], [-78, 1909, 'ngYellow'], [3, 1884, 'ngYellow'], [77, 1920, 'ngYellow'], [78, 1881, 'ngYellow'], [23, 1854, 'ngYellow'],
   [-169, 1859, 'ngYellowWhite'], [-141, 1902, 'ngYellowWhite'], [-99, 1931, 'ngYellowWhite'], [-38, 1852, 'ngPale'], [-19, 1822, 'ngPale'],
@@ -114,4 +116,8 @@ seenBalconies(LOOKS, HOUSES, [
 groundAll(LOOKS);
 
 /** Sets the look of the houses above. Returns how many were found. */
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  const n = settleHouses(buildings, HOUSES, LOOKS);
+  towerTops(buildings);
+  return n;
+}

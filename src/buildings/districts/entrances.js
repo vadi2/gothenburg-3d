@@ -17,6 +17,8 @@ const BY_HAND = [
   [776.0, 1739.0], [744.1, 1759.1], [659.5, 1581.6], [677.0, 1414.5], [744.0, 1447.5], [747.6, 1426.0], [684.5, 1402.0], // brick blocks in Nedre Johanneberg
   [551.6, 1800.2], [575.5, 1787.3], [627.8, 1770.2], // physics and the low wing behind it
   [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture
+  [139.6, 2322.6], [152.0, 2334.9], [152.0, 2352.2], // the house round a yard at Doktor Heymans gata: a guess, beside the balconies
+  [144.0, 2394.1], [149.0, 2406.5], [156.9, 2422.7], [165.6, 2434.8], [176.3, 2445.4], // the brick row at Doktor Saléns gata, to the street: between its balconies
   [191.4, 2890.0], [212.9, 2918.3], // the stair towers at Syster Estrids gata
   // Norra Guldheden, slabs with paths or porches along the south or west front, between the balconies of two homes where it has any
   [-141.5, 1860.5], [-132.1, 1875.1], [-170.5, 1817.1], [-161.4, 1830.8], [-87.9, 1911.0], [-72.3, 1916.8], [62.4, 1879.6], [75.8, 1885.7], [88.7, 1891.6], [13.7, 1855.4], [26.3, 1862.0],
