@@ -26,7 +26,7 @@ export const LOOKS = {
 };
 
 const box = (w, d, col, at) => ({ kind: 'box', w, d, col, at });
-const gable = (w, d, col, at) => ({ kind: 'gable', w, d, col, at });
+const gable = (w, d, col, at, wall) => ({ kind: 'gable', w, d, col, at, wall });
 const stack = (w, d, up, at, col) => ({ kind: 'stack', w, d, up, col, at });
 const pane = (w, d, at, col) => ({ kind: 'pane', w, d, col, at });
 /** Panels from u0 to u1 and v0 to v1. */
@@ -153,14 +153,14 @@ const ROOFS = [
   [1777, 3057, { felt: '#c98e70', tops: [box(1.6, 2.6, '#9a5048', [-32.5, -7.8, -29.1, -3.6, -25.1, 1.4, -21.3, 6, -17.5, 10.6, -9.4, 14.1, -3.1, 14.1, 2.9, 14.1, 9.2, 14.1, 16.3, 14.1])] }],
   // Round the yard at (2116,3144). The northern house: brown to the streets with broad pointed dormers, orange-red to the yard, a pale strip of roof lights along the ridge.
   [2116.8, 3070.8, { felt: '#b4705c', tops: [
-    { kind: 'tiles', col: BROWN, at: [18.5, -22.1, -24.7, -22.1, -15.7, -13.2, 9.5, -13.2] }, { kind: 'tiles', col: BROWN, at: [24.9, 21.6, 23.4, -16.7, 14.1, -9.6, 15.0, 12.4] },
-    ...[gable(2.8, 3.6, '#a8553f', [8.4, -18.5, 3.7, -18.5, -1.9, -18.5, -6.9, -18.5, -11.7, -18.5, -16.5, -18.5, 21, 13.7, 20.4, 0.6, 20, -9.3]), gable(1.8, 3.6, '#a8553f', [20.7, 6.4, 20.3, -4.1])].map((o) => ({ ...o, wall: '#7d4a3d' })),
-    pane(18.5, 1.8, [-8.7, -12.2], SNOW), pane(17, 1.8, [14.7, 12.4], SNOW),
+    { kind: 'tiles', col: BROWN, at: [18.5, -22.1, -24.7, -22.1, -15.7, -13.2, 14.1, -13.2] }, { kind: 'tiles', col: BROWN, at: [24.9, 21.6, 24.5, -22.1, 14.1, -22.1, 14.1, -9.6, 15, 12.4] },
+    gable(2.8, 3.6, '#a8553f', [8.4, -18.5, 3.7, -18.5, -1.9, -18.5, -6.9, -18.5, -11.7, -18.5, -16.5, -18.5, 21, 13.7, 20.4, 0.6, 20, -9.3], '#7d4a3d'), gable(1.8, 3.6, '#a8553f', [20.7, 6.4, 20.3, -4.1], '#7d4a3d'),
+    pane(15.4, 1.8, [-7.3, -11.6], SNOW), pane(16, 1.8, [13.6, 4.2], SNOW),
   ] }],
   [2110.3, 3095.2, { felt: '#c0705a', tops: [stack(1.2, 1.2, 1.2, [-9, 0, 9, 0])] }],
   // The eastern one: pale green dormers and a copper edge to the street, machines for cooling sunk into the slope to the yard.
   [2146.3, 3119.6, { tops: [
-    ...[gable(1.5, 2.2, PALE, [18.8, -7.6, 14, -7.6, 9.2, -7.6, 4.4, -7.6, -0.4, -7.6, -6.2, -7.6, -11, -7.6, -15.8, -7.6, -20.6, -7.6]), gable(1.9, 3.4, PALE, [24.6, -7, -25.9, -7])].map((o) => ({ ...o, wall: '#8fb3a4' })),
+    gable(1.5, 2.2, PALE, [18.8, -7.6, 14, -7.6, 9.2, -7.6, 4.4, -7.6, -0.4, -7.6, -6.2, -7.6, -11, -7.6, -15.8, -7.6, -20.6, -7.6], '#8fb3a4'), gable(1.9, 3.4, PALE, [24.6, -7, -25.9, -7], '#8fb3a4'),
     pane(0.9, 1.3, [6.9, -7.2, 2.1, -7.2, -3.2, -7.2, -8.6, -7.2, -13.3, -7.2, -18.1, -7.2]), pane(56, 0.7, [0.1, -9.2], '#8fb3a4'), stack(2.4, 2.2, 1.3, [23.9, 4.7, 20.3, 4.7, 15.8, 4.6, 12.2, 4.6], WHITE),
   ] }],
   // Buråsskolan: grey sheet, pale green chimneys along the ridge.
