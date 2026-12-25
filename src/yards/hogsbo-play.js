@@ -30,7 +30,8 @@ const THINGS = [['tower', -2924.6, 4414.6, 0.4, 0.6, 1], ['rocker', -2919.5, 441
 
 /** That yard: nothing is planted on it (features/pitches.js). */
 export const HOGSBO_YARD = box(-1871.2, 4075.4, -1824.7, 4095.8);
-const YARD_THINGS = [['tower', -1841.6, 4077, 0, 0.6, 1], ['sandpit', -1841.7, 4083.6, 0.4, 0.5, 1], ['logs', -1850.7, 4077.5, 0, 0.5, 3]];
+// The stone ring beside the court is in the city's survey (plot-edges.json).
+const YARD_THINGS = [['tower', -1841.6, 4077, 0, 0.6, 1], ['logs', -1850.7, 4077.5, 0, 0.5, 3]];
 
 /** What stands in that yard, or null in another one. inside(x, z): is that in the yard? */
 export const yardThings = (ctx, inside) => (inside(-1850.3, 4086.4) ? onGround(ctx, YARD_THINGS) : null);
