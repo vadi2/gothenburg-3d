@@ -35,11 +35,25 @@ export default {
     const mat = facadeMaterial(THREE, ctx.sky?.uniforms?.lamps ?? { value: 0 }, mirror.envMap, ctx.quality === 'cinematic', ctx.materials.use(WALL_PHOTOS), housesAcross(ctx.later));
     const group = new THREE.Group();
     group.name = 'buildings';
-    const add = (arrays) => {
+    const add = (arrays, into = group) => {
       const m = new THREE.Mesh(toGeometry(THREE, arrays), mat);
       m.castShadow = true; m.receiveShadow = true;
       m.userData.depthFirst = true;
-      group.add(m);
+      into.add(m);
+    };
+    /** Balconies of all kinds, as the extruder lists them. */
+    const hang = (into, { stacks, glazed, irons }) => {
+      const colour = (hex) => new THREE.Color(hex);
+      if (stacks.length) {
+        into.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
+        into.add(addNearby(ctx, mat, 'balcony slabs', stacks, SLAB_DIST, (b) => balconySlab(b, 1.25, colour('#a5a198'), colour('#5d6163')), false));
+      }
+      if (glazed.length) {
+        const part = (m, name, panes) => addNearby(ctx, m, name, glazed, BALCONY_DIST, (b) => glassBalcony(b, 1.6, panes, colour('#ffffff'), colour('#8a8f92')));
+        const glass = new THREE.MeshLambertMaterial({ vertexColors: true, color: '#a9bfc6', transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
+        into.add(part(new THREE.MeshLambertMaterial({ vertexColors: true }), 'glazed balconies', false), part(glass, 'balcony panes', true));
+      }
+      if (irons.length) into.add(addNearby(ctx, mat, 'iron balconies', irons, IRON_DIST, ironBalcony));
     };
     add(new TileBuffer(1).arrays()); // empty, but it lets the shader compile while the worker builds
     // Don't draw the city behind the opaque loading screen: updates only start once loading is over.
@@ -57,18 +71,8 @@ export default {
       return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs, landmarks);
     }).then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, edges, ramps, stats }) => {
       group.clear();
-      tiles.forEach(add);
-      const colour = (hex) => new THREE.Color(hex);
-      if (stacks.length) {
-        group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
-        group.add(addNearby(ctx, mat, 'balcony slabs', stacks, SLAB_DIST, (b) => balconySlab(b, 1.25, colour('#a5a198'), colour('#5d6163')), false));
-      }
-      if (glazed.length) {
-        const part = (m, name, panes) => addNearby(ctx, m, name, glazed, BALCONY_DIST, (b) => glassBalcony(b, 1.6, panes, colour('#ffffff'), colour('#8a8f92')));
-        const glass = new THREE.MeshLambertMaterial({ vertexColors: true, color: '#a9bfc6', transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
-        group.add(part(new THREE.MeshLambertMaterial({ vertexColors: true }), 'glazed balconies', false), part(glass, 'balcony panes', true));
-      }
-      if (irons.length) group.add(addNearby(ctx, mat, 'iron balconies', irons, IRON_DIST, ironBalcony));
+      tiles.forEach((t) => add(t));
+      hang(group, { stacks, glazed, irons });
       if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
       if (canopies.length) {
         const roofs = addNearby(ctx, mat, 'canopies', canopies, CANOPY_DIST, canopy);
@@ -89,8 +93,10 @@ export default {
       Object.assign(ctx.stats, stats);
     });
     ctx.background('buildings', ready);
-    /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door) and `edges` (roof edges round Haga Nygata, see extrude.js); `data` is final at once. */
-    ctx.buildings = { group, data: buildings, ready };
+    /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door) and `edges` (roof edges round Haga Nygata, see extrude.js); `data` is final at once.
+     * `draw` puts more houses, as the extruder makes them, into a group of another feature (eastern-estates.js). */
+    const draw = (into, made) => { made.tiles.forEach((t) => add(t, into)); hang(into, made); };
+    ctx.buildings = { group, data: buildings, ready, draw };
     ctx.stats.buildings = buildings.length;
   },
 };

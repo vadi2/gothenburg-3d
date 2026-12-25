@@ -1,0 +1,72 @@
+// Stabbegatan, the estate south of it, Robertshöjd, Spåntorget and the hospital, x 4640 to 5560, beyond the edge of the map: the houses of public/data/far-houses.json that have a look of their own (T56). src/features/eastern-estates.js builds them.
+// Shapes, roofs and their colours, balconies and the sides they are on are read off the city's aerial photo of 2025 (CC0); brick and render where a wall shows in it, else a guess. docs/reference/kalltorp.md, "Stabbegatan, Robertshöjd".
+import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
+import { nameLooks, settleHouses } from './settle.js';
+
+const YELLOW = ['#d9c58e', '#d6c087'], RED = ['#9c5a44'];
+/** A long house under tiles, straight or bent. `to`: [east, north], the way its balconies face. */
+const tiled = (walls, felt, rail, to, more) => ({ style: LAMELLA, walls, brick: 1, roof: 'hipped', tiles: 1, pitch: 0.42, felt, balcony: { cols: [rail], every: 4, from: 1, min: 12, to }, ...more });
+const flat = (walls, felt, more) => ({ style: LAMELLA, walls, roof: 'flat', felt, plain: 1, ...more });
+const box = (x, z, w, d, h, skin = 'white') => ({ at: [x - w / 2, z - d / 2, x + w / 2, z - d / 2, x + w / 2, z + d / 2, x - w / 2, z + d / 2], skin, walls: h });
+/** The new houses at the top of Stabbegatan: white roofs with a box on them, then the dark ones across the street. */
+const white = (x, z) => flat(['#7b5a4b', '#84604f'], '#e6e9ea', { fresh: 1, noPlant: 1, works: [box(x, z, 4, 3, 1.4)], balcony: { cols: ['#d8dadb'], every: 3, from: 0, min: 12, to: [-0.4, -0.92] } });
+const dark = (more) => flat(['#8a8f90', '#6f7679'], '#59626a', { fresh: 1, ...more });
+/** Half a ring of brick under low sheet, rough render below, pale balconies towards the yard. */
+const ring = { style: LAMELLA, walls: ['#93503f'], brick: 1, roof: 'hipped', tiles: 1, sheet: '#4c565e', pitch: 0.2, foot: [2.8, '#b9b2a4'], balcony: { cols: ['#e4e3de'], every: 3, from: 1, min: 6, court: 1 } };
+const point = (x, z, wall, felt, h = 3) => flat([wall], felt, { brick: 1, noPlant: 1, works: [box(x, z, 7, 6, h)] });
+const BROWN = '#a47a68', ORANGE = '#c06a45';
+const estate = (felt, to, more) => tiled(YELLOW, felt, '#eceae4', to, more);
+const sheet = (walls, colour, pitch) => ({ style: LAMELLA, walls, roof: 'hipped', tiles: 1, sheet: colour, pitch });
+const garages = (felt) => ({ style: INDUSTRY, walls: ['#a9a69d'], roof: 'flat', felt, noPlant: 1 });
+const school = flat(['#b9845f'], '#c9cdcc', { brick: 1 });
+
+// Middle of each house (x east, z south, metres) and its look; then height in decimetres, 1 to set it whatever was measured.
+export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
+  // Stabbegatan: the bow in the north, the rows below it, the ring round the wood
+  [4831, -1175.3, tiled(RED, '#bf6e58', '#d9d6cc', [-0.5, -0.86])], [4789.3, -1158, tiled(YELLOW, '#bf6e58', '#d9d6cc', [-0.5, -0.86])],
+  [4864.5, -1140.6, tiled(YELLOW, '#c06c4e', '#d9d6cc', [-0.38, -0.92])], [4856, -1100.5, tiled(YELLOW, '#c06c4e', '#d9d6cc', [-0.38, -0.92])], [4844.4, -1062.7, tiled(YELLOW, '#bd6d58', '#d9d6cc', [-0.38, -0.92])],
+  [4723.9, -1146.2, tiled(YELLOW, '#bb6a56', '#d9d6cc', [0.9, -0.42])], [4704, -1099, tiled(YELLOW, '#bb6a56', '#d9d6cc', [0.9, -0.42])],
+  [4756.9, -1075.8, tiled(YELLOW, '#bd6c57', '#3f4648', [-0.6, -0.8])], [4893.9, -1031.4, tiled(['#a9583f'], '#bc6450', '#46536a', [0, -1])],
+  [4755.8, -996, tiled(YELLOW, '#b06a44', '#efeeea', [-0.6, -0.8])], [4705.7, -947.7, tiled(YELLOW, '#a5685a', '#efeeea', [-0.6, -0.8])],
+  [4836.7, -911, tiled(YELLOW, '#cf7a45', '#e8d9a0', [0, -1])], [4703.6, -838.4, tiled(YELLOW, '#c08a62', '#efeeea', [0, -1])],
+  [4760.9, -950.4, { ...garages('#b57a5c'), roof: 'gabled' }],
+  // The slab, pale render, yellow and brown balconies, green sheet and a white lift house; the shops at its foot
+  [4790.3, -890.7, flat(['#e8dcb8'], '#8fbba0', { gable: '#8d7a62', noPlant: 1, works: [box(4788, -896.5, 6, 4, 2)], balcony: { cols: ['#d8b23c', '#7a5a34'], every: 3, from: 1, min: 14, to: [-0.1, -0.99] } })],
+  [4811.7, -856.9, { style: MODERN, walls: ['#96523f'], brick: 1, roof: 'flat', felt: '#4c5650', cap: '#9cc2a6' }],
+  [4934.2, -925.1, school], [4937.6, -906.7, school], [4914.6, -897.8, school], [4928.9, -889, school],
+  // The new houses west of the street, on a deck with a garden
+  [4736.6, -1287.4, white(4737, -1288)], [4711.5, -1244.6, white(4712, -1245)], [4699, -1217.5, white(4699, -1218)], [4688.3, -1189.9, white(4688, -1190)],
+  [4656, -1242.7, { style: INDUSTRY, walls: ['#8d8c86'], roof: 'flat', felt: '#7d8268', noPlant: 1, blind: 1 }, 12, 1],
+  [4645.9, -1259, dark()], [4645.3, -1186.5, dark()], [4671.6, -1157.7, flat(['#d9d6cc'], '#dfe3e4', { fresh: 1 })],
+  [4671, -1247.6, dark({ solar: { at: [[4668.5, -1258.5, 4679.5, -1262.5, 9], [4662.5, -1239.5, 4671, -1242.5, 7]] } })],
+  // The estate farther south, round Härlandavägen: all yellow brick, white balconies; brown tiles on some, orange ones that are new on the others
+  [5114.6, -1087.5, estate(BROWN, [0.3, -0.95])], [5133, -1049, estate(ORANGE, [0, -1], { solar: { to: [0, -1] } })], [5067, -989, estate(ORANGE, [0.6, 0.8])], [5078, -1006, estate(ORANGE, [0.93, -0.36])],
+  [5185, -993, estate('#c98a62', [-1, 0])], [5198, -993, estate(BROWN, [0, -1])], [5048, -856, estate(ORANGE, [0.7, -0.7])], [5057, -829, estate(ORANGE, [-1, 0])], [5100, -848, estate(ORANGE, [-1, 0])],
+  [5181, -874, estate(ORANGE, [-0.35, -0.94])], [5167, -819, estate(ORANGE, [0, -1])], [5172, -772, estate(ORANGE, [0.2, -0.98])], [5171, -731, estate(BROWN, [0.35, -0.94])], [5168, -684, estate(BROWN, [0.5, -0.87])],
+  [5052, -741, estate(BROWN, [-1, 0])], [5004, -724, estate(ORANGE, [1, 0])], [5022, -643, estate(ORANGE, [0.92, 0.4])], [5085, -683, estate(BROWN, [-0.7, -0.7])], [5226, -774, estate(ORANGE, [1, 0])],
+  [4736.5, -834.9, tiled(YELLOW, '#bd7f62', '#dfe6e8', [0, -1], { pitch: 0.36 })],
+  // Black sheet on red brick beside Spåntorget; pale new houses; the terraced ones with roof gardens
+  [5422, -890, { ...sheet(['#9a4f3c'], '#4a5156', 0.3), brick: 1, balcony: { cols: ['#e9e8e4'], every: 2, from: 1, min: 12, to: [-0.3, -0.95] } }],
+  [5359, -886, { ...sheet(['#9a4f3c'], '#4a5156', 0.3), brick: 1, balcony: { cols: ['#e9e8e4'], every: 2, from: 1, min: 12, to: [0.9, 0.4] } }],
+  [5303, -819, flat(['#e9e7e0'], '#56616b', { fresh: 1, balcony: { cols: ['#f0efeb'], every: 3, from: 0, min: 12, to: [0, -1] } })], [5293, -868, flat(['#e9e7e0'], '#56616b', { fresh: 1, balcony: { cols: ['#f0efeb'], every: 3, from: 0, min: 12, court: 1 } })],
+  // Robertshöjd north: slabs under hipped sheet, the long bent house round its yard
+  ...[[5511, -1412], [5483, -1469], [5440, -1469], [5352, -1472], [5396, -1472]].map(([x, z]) => [x, z, { ...sheet(['#dcd8cb', '#d8d2bf'], '#5b6973', 0.25), balcony: { cols: ['#c9ccc9'], every: 4, from: 1, min: 14, to: [1, 0] } }]),
+  [5413, -1531, sheet(['#d9d5c8'], '#5b6973', 0.25)], [5417, -1566, flat(['#d9d6cb'], '#4b5860', { fresh: 1, balcony: { cols: ['#e6e5e0'], every: 3, from: 1, min: 12, to: [0, -1] } })],
+  // The hospital: the high house, white since its new cladding, and the low ones round it
+  [4964.7, -1543.9, flat(['#e2e4e2'], '#dfe4e5', { style: MODERN, noPlant: 1, works: [box(4966, -1543, 14, 22, 3.6, 'slate')] })],
+  // Six under orange tiles east of Spåntorget, two storeys by their shadows; a garage that was being built
+  ...[[5451.9, -964.5], [5466.2, -951.1], [5479.6, -918.3], [5469.8, -895.5], [5498.1, -889.6], [5484.6, -854.7]].map(([x, z]) => [x, z, { style: LAMELLA, walls: ['#d8d2c2'], roof: 'gabled', felt: '#cc7a45', plain: 1 }, 60, 1]),
+  [5435, -804.8, garages('#8f9391'), 30, 1],
+  // Rows of garages
+  [4934.4, -1159.4, garages('#d7dbd9')], [4919.4, -1115.4, garages('#5e666a')], [4824.5, -1164.9, garages('#86716a')], [4841.3, -1157.9, garages('#86716a')], [5251.7, -1185, garages('#dfe1de')],
+  // Robertshöjd: the two half rings, point houses with a white box on the roof
+  [5391.5, -1201.2, ring], [5460.8, -1200.5, ring],
+  [5375.3, -1362, point(5374, -1361, '#8c8a85', '#7b7876')], [5343.9, -1342.3, point(5342, -1341, '#8c8a85', '#7b7876')], [5316.9, -1317.2, point(5315, -1316, '#8c8a85', '#7b7876')], [5295.3, -1286.2, point(5293, -1285, '#8c8a85', '#7b7876')],
+  [5425.4, -1356.8, point(5425, -1356, '#8c8a85', '#5f6a73')], [5469.5, -1355, point(5469, -1354, '#8c8a85', '#5f6a73')],
+  [5277.9, -1214.8, point(5278, -1215, '#93503f', '#69737a')], [5292, -1169.6, point(5292, -1169.5, '#93503f', '#747f7a', 2.6)], [5307.3, -1134.2, point(5307, -1134, '#93503f', '#747f7a', 2.6)],
+  // Spåntorget: one block under black sheet round its yard, French windows; the shops south of it
+  [5341.4, -1016.4, { style: LAMELLA, walls: ['#9a4f3c'], brick: 1, roof: 'hipped', tiles: 1, sheet: '#454c50', pitch: 0.3, balcony: { cols: ['#e3e4e1'], every: 2, from: 1, min: 12, court: 1 } }],
+  [5316.6, -960.3, { style: MODERN, walls: ['#9a4f3c'], brick: 1, roof: 'flat', felt: '#59656d' }],
+]);
+
+export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
