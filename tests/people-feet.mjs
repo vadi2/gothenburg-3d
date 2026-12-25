@@ -17,7 +17,7 @@ const OFF = 0.07;          // m between feet and ground that counts as wrong; sl
 const MAX_SHARE = 0.1;     // share of the people who may be wrong: some are halfway up a kerb
 const MAX_GROUND = 0.02;   // share of the grid that may be wrong: a café chair stands on it, or an edge runs through it
 const ORIGIN = [6, 12], HEAP = 8; // Gustaf Adolfs torg, beside x = z = 0; more people than this in one square metre is a heap
-const CAFE = [545, 800], SEEDS = 24, REACH = 0.3; // Avenyn; so many ways to sit for each guest; m from the wrist to the glass at most
+const CAFE = [545, 800], SEEDS = 24, REACH = 0.2; // Avenyn; so many ways to sit for each guest; m from the wrist to the glass at most
 const ANKLE = [0.05, 0.16], LEAN = 0.15; // m from the ground to the lower ankle; m between the neck of who leans back most and who leans forward most
 const ENOUGH = 20, SLABS = 10; // people measured per place, and on slabs over all places, for the result to mean something
 
@@ -270,7 +270,7 @@ try {
         if (up < ANKLE[0] || up > ANKLE[1]) sunk.push([who, +up.toFixed(3)]);
         const neck = where(p, 'Neck'), hips = where(p, 'Pelvis'), sin = a[n * 16 + 8], cos = a[n * 16 + 10];
         leans.push(+((neck.x - hips.x) * sin + (neck.z - hips.z) * cos).toFixed(3));
-        if ((p.seed * 29.3) % 1 >= 0.15 && (p.seed * 47.9) % 1 >= 0.3) { // the others have their hands in the lap
+        if ((p.seed * 29.3) % 1 >= 0.15 && (p.seed * 47.9) % 1 >= 0.3 && !p.scan.say && !p.scan.sip) { // the others have their hands in the lap, in the air or at the lips
           const off = Math.min(...['L', 'R'].map((s) => where(p, `${s}_Hand`).distanceTo(p.glass)));
           hands++; most = Math.max(most, off);
           if (off > REACH) far.push([who, +off.toFixed(2)]);

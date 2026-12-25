@@ -430,6 +430,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   const chance = (p, k) => (p.seed * k) % 1;
   const crosses = (p, e) => e.look[2] !== 'SKIRT' && !e.child && chance(p, 17.3) < 0.4, texting = (g, p) => g.members.length < 2 && chance(p, 23.9) < 0.42;
   const bowed = (g, p, e) => g.members.length < 2 && !crosses(p, e) && !texting(g, p) && chance(p, 41.7) < 0.5; // forearms on the thighs
+  const GRASP = LIMB.map(({ s }) => fist[s].map(([j]) => j));
   const lap = [V(), V()], C = new Float32Array(J * 4); // where the wrists of the one at hand rest
   /** Lays hand i in the lap, or only partly. */
   function rest(q, h, e, i, share, palm) {
@@ -440,7 +441,9 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     for (const i of [0, 1]) {
       for (const j of LEGS) locate(j, q, h, offset);
       locate(FEET[i], q, h, offset); sole.copy(turned[FEET[i]]);
-      goal.copy(at[FEET[i]]); goal.z += far; side.subVectors(at[KNEE[i]], at[HIP[i]]);
+      const H = at[HIP[i]], K = at[KNEE[i]], F = at[FEET[i]], leg = 0.994 * (H.distanceTo(K) + K.distanceTo(F));
+      goal.copy(F); goal.z = Math.min(F.z + far, Math.max(F.z, H.z + Math.sqrt(Math.max(0, leg * leg - (F.x - H.x) ** 2 - (F.y - H.y) ** 2)))); // not further than the leg reaches along the ground
+      side.subVectors(K, H);
       fold(q, h, offset, HIP[i], KNEE[i], FEET[i]);
       own.copy(turned[KNEE[i]]).invert().multiply(sole).toArray(q, FEET[i] * 4);
     }
@@ -513,7 +516,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       }
     }
     for (const k of [0, 1]) rest(q, h, e, k, 1, palms[k]);
-    if (near > 0) curl(q, LIMB[i].s, 0.55 * near); // round the glass
+    if (near > 0) { C.set(q); curl(C, LIMB[i].s, 0.55); take(q, C, GRASP[i], near); } // round the glass
     if (chin) curl(q, LIMB[1 - i].s, 0.9 * (1 - down));
   }
   /** Hand i in the trouser pocket: the wrist at the opening, the hand down inside the leg, where the cloth hides it. */
@@ -621,11 +624,11 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
             if (g.table && palms[i]) { // recorded in the air, where the table is now: the hand goes up from the table as far as it goes up there
               const high = k * k * Math.max(0, Math.min(1, (hand.y - 0.66) / 0.14));
               lap[i].x += (hand.x - lap[i].x) * 0.5 * high; lap[i].y += 0.17 * high; lap[i].z -= 0.05 * high;
-              rest(A, ha, e, i, 1 - up, palms[i] * (1 - 0.7 * high));
+              rest(A, ha, e, i, 1 - up, palms[i] * k * (1 - 0.7 * high)); // k: at first the palm is still as atTable turned it
               continue;
             }
             const low = Math.max(0, Math.min(1, (lap[i].y + 0.2 - hand.y) / 0.17)); // an arm that would hang down goes back to the lap
-            if (low) rest(A, ha, e, i, low * low * (3 - 2 * low) * (1 - up), 0);
+            if (low) rest(A, ha, e, i, low * low * (3 - 2 * low) * (1 - up) * Math.min(1, 3 * k), 0);
           }
         }
         if (texts) { const k = g.table ? 1 : 1 - 2 * up; sample(clips[`${e.sex}_phone1`], t, B, hb, leg); take(A, B, ARM.R, k); take(A, B, LOOK, 0.8 * k); }
@@ -641,6 +644,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         const phone = texts || (s.clip.endsWith('phone1') && go < 0.5);
         s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (g.mode === 'sit' && up < 0.5 ? DOWN : 0) | (rain ? 1 << (UMBRELLA - 1) : phone ? 1 << (PHONE - 1) : 0) | (((p.seed * 3.3) % 1) * 8 << 6);
         if (d < NOTICE + 6) { heed(s, step, phone || s.sip || rain ? null : riderSeen(x, z, h)); if (Math.abs(s.turn) > 0.004) bend(A, ha, e, 1, Y, s.turn); }
+        // The arms hang from the neck: who has turned it to the phone or the rider puts the hands back on the table.
+        if (g.table && p.glass && up < 1) for (const i of [0, 1]) if (palms[i] && !(texts && i)) rest(A, ha, e, i, 1 - up, 0);
         write(s.row, A, ha, e); moved = true;
         if (e.lives && d < shapes[0][1] + 1) express(s, g, p, x, y, z, h, step, phone);
       }
