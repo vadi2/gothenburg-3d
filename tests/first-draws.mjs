@@ -10,12 +10,15 @@ function setup() {
   const scene = new THREE.Scene(), drawn = [], reports = [], sun = new THREE.DirectionalLight();
   sun.castShadow = true; sun.shadow.needsUpdate = false;
   for (let i = 0; i < 20; i++) { const m = new THREE.MeshBasicMaterial(); for (let k = 0; k < 2; k++) scene.add(new THREE.Mesh(new THREE.BufferGeometry(), m)); }
-  const own = (camera, s, geometry, material, object) => { drawn.push(object); };
+  const shade = Array.from({ length: 12 }, () => new THREE.MeshDepthMaterial());
+  const own = (camera, s, geometry, material) => { drawn.push(material); };
   const renderer = {
     renderBufferDirect: own, target: null, broken: false,
     setRenderTarget(t) { this.target = t; },
     render(s, c) {
       if (this.broken) throw new Error('on purpose');
+      if (sun.shadow.needsUpdate) for (const o of s.children) if (o.isMesh) this.renderBufferDirect(c, null, o.geometry, shade[o.material.id % 12], o, null); // twelve kinds of shadows, first: more than fit in one picture
+      sun.shadow.needsUpdate = false;
       for (const o of s.children) if (o.isMesh) this.renderBufferDirect(c, s, o.geometry, o.material, o, null);
     },
   };
@@ -26,8 +29,8 @@ function setup() {
 {
   const { ctx, drawn, first, sun, clean } = setup(), counts = [];
   do counts.push(first.some()); while (counts.at(-1) && counts.length < 50);
-  check('a few new kinds each time, until none is left', counts.join() === '8,8,4,0', counts.join());
-  check('one of each kind', drawn.length === 20 && new Set(drawn.map((o) => o.material)).size === 20, drawn.length);
+  check('a few new kinds each time, until none is left', counts.join() === '8,8,8,8,0', counts.join());
+  check('one of each kind', drawn.length === 32 && new Set(drawn).size === 32, drawn.length);
   check('and all is as before', clean() && ctx.ends === counts.length);
   first.done();
   check('the shadows are due again, as only a few things were drawn into them', sun.shadow.needsUpdate);

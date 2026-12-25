@@ -19,6 +19,9 @@ export function firstDraws(ctx) {
   let last = 0, failed = false;
   const kind = (m, o) => [m.id, m.side, m.alphaTest > 0, !!m.map, !!o.isInstancedMesh, !!o.instanceColor, !!o.isSkinnedMesh, o.geometry.attributes.color?.itemSize].join();
 
+  /** The next picture draws the shadows anew: three.js does so only when asked, and here only a few things are drawn into them. */
+  const askShadows = () => scene.traverse((o) => { if (o.isLight && o.castShadow) o.shadow.needsUpdate = true; });
+
   /** A picture of nothing but up to MOST things in view, or shadows, of a kind that has not been drawn before. Returns how many: 0 when none is left. */
   function some() {
     const draw = renderer.renderBufferDirect;
@@ -31,6 +34,7 @@ export function firstDraws(ctx) {
       draw.call(this, camera, scene, geometry, material, object, group);
     };
     renderer.setRenderTarget(paper);
+    askShadows();
     try {
       renderer.render(scene, camera);
     } finally {
@@ -54,7 +58,7 @@ export function firstDraws(ctx) {
     finish() { renderer.readRenderTargetPixels(paper, 0, 0, 1, 1, new Uint8Array(4)); },
     done() {
       paper.dispose();
-      scene.traverse((o) => { if (o.isLight && o.castShadow) o.shadow.needsUpdate = true; }); // only a few things are in there now
+      askShadows();
     },
   };
 }
