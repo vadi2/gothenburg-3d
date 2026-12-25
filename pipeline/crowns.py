@@ -29,7 +29,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import canopy
 from build_city import polys, rings, write
-from build_trees import BELT_ROOM, BELTS, GRID, ROWS, STRIP, THICKETS
+from build_trees import BELT_ROOM, BELTS, FLANKS, GRID, HOLLOWS, ROWS, STRIP, THICKETS
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
 
 PHOTO = f"{SITE}/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_2025&styles=&crs=CRS:84&format=image/jpeg&width=2000&height=2000&bbox="
@@ -312,7 +312,7 @@ def main(raw="data-raw", out="public/data"):
     shapes = outlines(groves)
     shapes = [p.simplify(5) for p in shapes]
     data["groves"] = [{"r": rg} for p in shapes if (rg := rings(p))]
-    leaves, rocks = shapely.union_all(shapes).intersection(shapely.union_all([shapely.Polygon(np.reshape(q, (-1, 2))) for q in OVERGROWN]).buffer(10)), []
+    leaves, rocks = shapely.union_all(shapes).intersection(shapely.union_all([shapely.Polygon(np.reshape(q, (-1, 2))) for q in OVERGROWN]).buffer(10)).union(shapely.union_all(FLANKS + HOLLOWS).buffer(0.5)), []
     for rock in layer("rocks")["rocks"]:
         g = shapely.make_valid(shapely.Polygon(np.reshape(rock["r"][0], (-1, 2)) / 10, [np.reshape(h, (-1, 2)) / 10 for h in rock["r"][1:]]))
         if g.intersection(leaves).area > SCRAP:
