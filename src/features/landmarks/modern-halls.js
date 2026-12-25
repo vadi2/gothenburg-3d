@@ -11,7 +11,7 @@ import { LIT, ROOM, UNLIT, edges, rect, wall } from './facade.js';
 import { revolvingDoor, slidingDoors } from './glass-doors.js';
 import { garden, houseOutline, smooth } from './hall-garden.js';
 
-const SPRUCE = paint('#b59468', 0), SPRUCE_IN = paint('#7d6547', 0), SOFFIT = paint('#b0916a', 'wood'), EDGE = paint('#b9b2a3', 0), MULLION = paint('#4c4f4e', 0), FLOOR = paint('#8d877b', 0);
+const SPRUCE = paint('#b59468', 'smooth'), SPRUCE_IN = paint('#7d6547', 0), SOFFIT = paint('#b0916a', 'wood'), EDGE = paint('#b9b2a3', 0), MULLION = paint('#4c4f4e', 0), FLOOR = paint('#8d877b', 0);
 const HEDGE = paint('#4f5c3c', 'step'), PATH = paint('#a8a294', 'paving'), CONCRETE = paint('#a5a198', 'step'), BOULDER = paint('#86827a', 'granite'), SHUTTER = paint('#6b7072', 0), GLOW = paint('#d8cdb2', 'paneLit');
 const WHITE = paint('#dfe2e1', 0), LOBE = paint('#5b656c', 'roofing'), BED = paint('#85775f', 'step');
 // Sedum on the round roof and on the deck: red-brown, olive where it is damp

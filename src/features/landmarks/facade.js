@@ -7,7 +7,7 @@ import { inBlocks } from '../../landmarks/gateways.js';
 
 // Same glass by day; at night a lit hall, a lit room with furniture, or dark.
 export const LIT = paint('#36454f', 'paneLit'), ROOM = paint('#36454e', 'paneRoom'), UNLIT = paint('#35444e', 'pane');
-const BRASS = paint('#8d7747', 0), IRONWORK = paint('#1f2122', 0), SEAM = paint('#15110e', 0), PIPE = paint('#4a4f50', 0);
+const BRASS = paint('#8d7747', 0), IRONWORK = paint('#1f2122', 0), SEAM = paint('#15110e', 0), PIPE = paint('#4a4f50', 0), DIAL = paint('#f4f1e6', 'smooth');
 
 /** The same timber, planed and varnished: a little lighter and without the pattern of boards. */
 const joinery = (hex) => paint('#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * 1.12 + 6)).toString(16).padStart(2, '0')).join(''), 0);
@@ -347,7 +347,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
     },
     chimney(x, z, y0, y1, w, d, hex) { const r = rect(x - w / 2, x + w / 2, z - d / 2, z + d / 2); f.walls(r, y0, y1, hex); f.band(r, y1 - 0.25, y1, 0.1, hex); const g = r.map(([a, b]) => [a, y1 - 0.02, b]); f.quad(C.dark, ...g, [0, 1, 0]); },
     clock(x, z, nx, nz, y, r) {
-      p.disc(r * 1.15, C.trim, x, y, z, nx, nz, 0.1); p.disc(r, '#f4f1e6', x, y, z, nx, nz, 0.13);
+      p.disc(r * 1.15, C.trim, x, y, z, nx, nz, 0.1); p.disc(r, DIAL, x, y, z, nx, nz, 0.13);
       const hand = (a, l, w) => { const s = Math.sin(a), c = Math.cos(a), P = (u, v) => [x + nz * u + nx * 0.16, y + v, z - nx * u + nz * 0.16]; f.quad(C.dark, P(-c * w, s * w), P(c * w, -s * w), P(s * l + c * w * 0.5, c * l - s * w * 0.5), P(s * l - c * w * 0.5, c * l + s * w * 0.5), [nx, 0, nz]); };
       hand(5.25, r * 0.55, r * 0.07); hand(1.05, r * 0.85, r * 0.05);
     },
