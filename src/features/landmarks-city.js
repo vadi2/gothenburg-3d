@@ -103,7 +103,9 @@ export default {
     const karl = site('Karl IX', KARL.x, KARL.z, KARL.rot, solid(KARL.x, KARL.z, KARL.solid, 12), (p, drop) => buildKarl(THREE, p, drop), (mean, max) => max);
     const grave = Float64Array.from(tombRing());
     ctx.addCollider(grave, 'landmark'); (ctx.groundHoles ??= []).push(...TOMB_HOLES);
-    const tomb = site('Röhss family tomb', TOMB.x, TOMB.z, TOMB.rot, grave, (p, drop) => buildTomb(THREE, p, drop), () => tombLevel(ctx.heightAt));
+    const dark = await createSites(ctx, 'landmarks-city, tomb', { flood: 0 }); // no lamp shines on it at night
+    const tomb = dark.site('Röhss family tomb', TOMB.x, TOMB.z, TOMB.rot, grave, (p, drop) => buildTomb(THREE, p, drop), () => tombLevel(ctx.heightAt));
+    dark.noGrass();
     (ctx.gardenHedges ??= []).push(...tombShrubs(tomb.position.y));
     for (const f of PARK_FOUNTAINS) {
       const basin = site(f.name, f.x, f.z, 0, solid(f.x, f.z, f.hedge ? f.hedge.r + f.hedge.wide / 2 - 0.1 : f.r, 24), (p, drop) => buildParkFountain(THREE, p, drop, f));
@@ -172,10 +174,9 @@ export default {
       gustaf.add(statue(THREE, mat, figures.gustaf, [KING], '#4a7667'));
       karl.add(statue(THREE, mat, figures.karl, [RIDER], '#82bda9'));
       park.add(statue(THREE, mat, figures.wrestlers, [wrestlersAt(ctx.heightAt)], '#7d9c8d'));
-      for (const [name, places] of TOMB_BRONZES) tomb.add(statue(THREE, mat, figures[name], places, '#66857a'));
+      for (const [name, places] of TOMB_BRONZES) tomb.add(statue(THREE, dark.mat, figures[name], places, '#66857a', UNLIT));
       karl.add(statue(THREE, mat, figures.mask, MASKS, '#82bda9'));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
-    sites.noGrass();
     ctx.stats.landmarksCity = group.children.length;
 
     // ---------------------------------------------------------------- Masthuggskyrkan (tower 60 m)

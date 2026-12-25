@@ -18,7 +18,7 @@ const SWING = [[1.1, 1.55], [1.75, 1.52], [2.4, 1.62], [2.98, 1.87], [3.45, 2.25
 /** The edge of the forecourt from the pier to the steps. */
 const EDGE = [[4, 3], [3.75, 3.75], [3.2, 4.35], [2.45, 4.75], [1.6, FRONT]];
 const flip = (line, s) => (s > 0 ? line : line.map(([x, z]) => [-x, z]));
-const OUTLINE = [...EDGE.slice().reverse(), [4.35, 3.1], [5, 1.5], [5.5, -0.2], [2.3, -2], [0, -2.3]]; // half a metre outside the wall, so that no headstone leans on it
+const OUTLINE = [...EDGE.slice().reverse(), [4.35, 3.1], [5, 1.5], [5.5, -0.2], [2.3, -2], [0, -2.3]]; // half a metre outside the walls at the sides, so that no headstone leans on them
 export const tombRing = () => [...OUTLINE, ...flip(OUTLINE, -1).reverse()].flatMap(([x, z]) => world(x, z));
 /** Here the hill lies above the forecourt and the lower steps: terrain-trenches.js opens it. */
 export const TOMB_HOLES = [[3.3, 1.75, 3.9], [1.5, 3.9, FRONT - 0.03]].map(([half, z0, z1]) => [[-half, z0], [half, z0], [half, z1], [-half, z1]].flatMap(([x, z]) => world(x, z)));
@@ -43,6 +43,8 @@ export function buildTomb(THREE, p, drop) {
     const dx = b[0] - a[0], dz = b[1] - a[1];
     p.add(new THREE.BoxGeometry(Math.hypot(dx, dz) + more, y1 - y0, d), hex, new THREE.Matrix4().makeRotationY(Math.atan2(-dz, dx)).setPosition((a[0] + b[0]) / 2, (y0 + y1) / 2, (a[1] + b[1]) / 2));
   };
+  /** A block from x = a to b, 0 < a < b, on the side `s`. */
+  const sideBlock = (s, a, b, ...rest) => p.block(s > 0 ? a : -b, s > 0 ? b : -a, ...rest);
   /** Turned to face out of the tower at angle `a`. */
   const outward = (a, r, y) => new THREE.Matrix4().makeRotationY(a).setPosition(...polar(a, r, y));
 
@@ -73,8 +75,8 @@ export function buildTomb(THREE, p, drop) {
   // The block with the door: rough hewn jambs, a lintel with a wreath of leaves, a flat top that juts out
   const Z = 2.62, HALF = 1.15;
   for (const s of [-1, 1]) {
-    p.block(Math.min(s * 0.55, s * HALF), Math.max(s * 0.55, s * HALF), foot, 3.06, 0.6, Z, STONE);
-    p.block(Math.min(s * 0.55, s * 0.8), Math.max(s * 0.55, s * 0.8), 0.1, 2.28, Z - 0.02, Z + 0.07, ROUGH);
+    sideBlock(s, 0.55, HALF, foot, 3.06, 0.6, Z, STONE);
+    sideBlock(s, 0.55, 0.8, 0.1, 2.28, Z - 0.02, Z + 0.07, ROUGH);
     for (let i = 0; i < 4; i++) p.ball(0.12, ROUGH, s * (0.62 + 0.06 * (i % 2)), 2.2 + i * 0.045, Z + 0.03);
   }
   p.block(-0.55, 0.55, 2.2, 3.06, 0.6, Z, STONE); p.block(-0.55, 0.55, foot, 0.1, 0.6, Z, STONE);
@@ -89,11 +91,10 @@ export function buildTomb(THREE, p, drop) {
   p.add(new THREE.TorusGeometry(0.1, 0.03, 5, 14), BRONZE, new THREE.Matrix4().makeTranslation(0, 0.53, deep + 0.02));
 
   // The floor of the forecourt and the wall under its edge; the steps lie in a gap of it
-  const gap = 1.25, top = FRONT - STEPS * TREAD, rim = [...EDGE.map((v) => [...v]).reverse(), ...EDGE.map(([x, z]) => [-x, z])];
-  const right = EDGE.slice(0, -1);
+  const gap = 1.25, top = FRONT - STEPS * TREAD;
   p.prism([[-gap, 1.2], [gap, 1.2], [gap, top], [-gap, top]], foot, 0, SMOOTH, FLOOR);
-  for (const s of [-1, 1]) p.prism(flip([[gap, 1.2], [4, 1.9], ...right, [1.6, FRONT], [gap, FRONT]], s), foot, 0, SMOOTH, FLOOR);
-  p.bare([-1.7, 1.6], [1.7, 1.6], [1.7, FRONT + 0.35], [-1.7, FRONT + 0.35]);
+  for (const s of [-1, 1]) p.prism(flip([[gap, 1.2], [4, 1.9], ...EDGE, [gap, FRONT]], s), foot, 0, SMOOTH, FLOOR);
+  p.bare([-3.9, 1.2], [3.9, 1.2], [3.9, 3.95], [-3.9, 3.95]); p.bare([-2.4, 3.9], [2.4, 3.9], [2.4, FRONT + 0.35], [-2.4, FRONT + 0.35]);
   for (let i = 0; i < STEPS; i++) p.block(-gap, gap, foot, -((i + 1) * RISE) / (STEPS + 1), top + i * TREAD - 0.02, top + (i + 1) * TREAD, SMOOTH);
   for (const s of [-1, 1]) {
     const edge = flip(EDGE, s);
@@ -107,13 +108,15 @@ export function buildTomb(THREE, p, drop) {
       slab(a, b, rough ? 0.5 : 0.36, foot, rough ? 0.62 : 1.05, rough ? ROUGH : STONE, 0.1);
       if (rough) slab(a, b, 0.4, 0.62, 1.05, STONE, 0.1);
       slab(a, b, 0.46, 1.05, 1.13, SMOOTH, 0.12); slab(a, b, 0.46, 1.78, 2, SMOOTH, 0.14);
-      for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [((b[0] - a[0]) / l) * 0.12, ((b[1] - a[1]) / l) * 0.12]; slab([x - u[0], z - u[1]], [x + u[0], z + u[1]], 0.3, 1.13, 1.78, STONE); }
+      const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), u = [(dx / l) * 0.12, (dz / l) * 0.12];
+      for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, x = a[0] + dx * t, z = a[1] + dz * t; slab([x - u[0], z - u[1]], [x + u[0], z + u[1]], 0.3, 1.13, 1.78, STONE); }
     }
-    for (let i = 1; i + 1 < swing.length; i++) { const inner = ([x, z]) => [x - s * 0.16, z + 0.36]; slab(inner(swing[i]), inner(swing[i + 1]), 0.42, 0.38, 0.47, SMOOTH, 0.12); slab(inner(swing[i]), inner(swing[i + 1]), 0.12, 0, 0.38, STONE); }
+    const bench = swing.slice(1).map(([x, z]) => [x - s * 0.16, z + 0.36]);
+    for (let i = 0; i + 1 < bench.length; i++) { slab(bench[i], bench[i + 1], 0.42, 0.38, 0.47, SMOOTH, 0.12); slab(bench[i], bench[i + 1], 0.12, 0, 0.38, STONE); }
     p.box(0.62, 2.2 - foot, 0.62, STONE, s * 3.9, (2.2 + foot) / 2, 2.9); p.box(0.7, 0.16, 0.7, SMOOTH, s * 3.9, 2.26, 2.9); p.box(0.5, 0.1, 0.5, SMOOTH, s * 3.9, 2.38, 2.9);
     p.box(0.55, 2.1 - foot, 0.55, STONE, s * 5, (2.1 + foot) / 2, -0.2); p.box(0.62, 0.14, 0.62, SMOOTH, s * 5, 2.16, -0.2);
     p.loft([[s * 3.62, 1.0, 3.1, 0.14, 0.2], [s * 3.55, 0.62, 3.2, 0.1, 0.18], [s * 3.52, 0.3, 3.24, 0.16, 0.2], [s * 3.5, 0.02, 3.26, 0.2, 0.22]], SMOOTH, 'z', 8); // the scroll at the foot of the pier
-    p.block(Math.min(s * 1.15, s * 2.5), Math.max(s * 1.15, s * 2.5), 0, 0.42, 1.6, 2.5, STONE); p.block(Math.min(s * 1.15, s * 2.54), Math.max(s * 1.15, s * 2.54), 0.36, 0.44, 1.6, 2.55, SMOOTH); // what the figures stand on
+    sideBlock(s, 1.15, 2.5, 0, 0.42, 1.6, 2.5, STONE); sideBlock(s, 1.15, 2.54, 0.36, 0.44, 1.6, 2.55, SMOOTH); // what the figures stand on
     // The bed behind the wall
     p.prism(flip([[1.2, 1.4], [2.4, 1.5], [3.4, 2.2], [3.8, 2.6], [4.4, 1.2], [4.9, -0.2], [2, -0.4]], s), foot, BED, ROUGH, SOIL);
   }

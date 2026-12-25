@@ -1,5 +1,5 @@
-// What stands in the works yard of Östra kyrkogården: the red-roofed store by the road, two rows of bays for soil, gravel and sand between walls of concrete blocks, a lean-to and open
-// containers, each where the city's aerial photo of 2025 has it (the second row of walls: 2021, when they threw clear shadows). Heights are guesses, but for the store's eaves. Local frame: +x east, +z south, metres from a point between the bays and the lean-to.
+// What stands in the works yard of Östra kyrkogården: the red-roofed store by the road, two rows of bays for soil, gravel and sand between walls of concrete, the second of loose blocks, a lean-to and open
+// containers, each where the city's aerial photo of 2025 has it (the second row of walls: 2021, when they threw clear shadows). Heights are guesses, but for the store's eaves. Local frame: +x east, +z south, metres from a point among the bays beside the lean-to.
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, rect } from './facade.js';
 
@@ -33,11 +33,11 @@ function build(p, f, drop, ground) {
   const low = (ring) => Math.min(...ring.map((v) => ground(...v)));
   store(f, low(STORE), Math.max(...STORE.map((v) => ground(...v))));
   for (const ring of SLABS) { const y = low(ring); p.prism(ring, y - 0.4, y + HIGH, CONCRETE, CONCRETE); }
-  for (const [a, b] of WALLS) for (const [from, to, high] of [[0, 1, 0.8], [0, 0.55, 1.6]]) {
-    const n = Math.round(5 * (to - from));
-    for (let i = 0; i < n; i++) { // block by block: the joints show
-      const at = (k) => between(a, b, from + ((to - from) * k) / n), ring = plank(at(i + 0.01), at(i + 0.99)), y = Math.min(...plank(a, b).map((v) => ground(...v)));
-      p.prism(ring, high > 1 ? y + 0.8 : y - 0.5, y + high - 0.015, CONCRETE, CONCRETE);
+  for (const [a, b] of WALLS) {
+    const y = low(plank(a, b));
+    for (const [from, to, y0, y1] of [[0, 1, -0.5, 0.8], [0, 0.55, 0.8, 1.6]]) {
+      const n = Math.round(5 * (to - from)), along = (k) => between(a, b, from + ((to - from) * k) / n);
+      for (let i = 0; i < n; i++) p.prism(plank(along(i + 0.01), along(i + 0.99)), y + y0, y + y1 - 0.015, CONCRETE, CONCRETE); // block by block: the joints show
     }
   }
   for (const heap of HEAPS) pile(f, heap, ground);
