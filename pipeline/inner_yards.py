@@ -73,7 +73,9 @@ FRONT = [(-868, -1800), (-872, -1850), (-850, -1866), (-822, -1876), (-815, -186
 QUAY = [(-2307, -801), (-2257, -804), (-2186, -799), (-2018, -797), (-1907, -790), (-1850, -781), (-1757, -766), (-1679, -750), (-1564, -731),
         (-1457, -716), (-1371, -699), (-1264, -681), (-1264, -604), (-1464, -647), (-1821, -683), (-1825, -729), (-2314, -751)]  # Masthuggskajen from Emigrantvägen out into the water: the terminals of the ferries, asphalt all over in the photo (T28)
 GOODS = [[(1002, 893), (1026, 904), (1046, 903), (1076, 868), (1084, 850), (1084, 830), (1060, 800), (1030, 800), (1030, 826), (1041, 838), (1022, 862)],
-         [(1335, 1066), (1346, 1103), (1372, 1122), (1392, 1108), (1372, 1078), (1350, 1060)]]  # x, y in the depots of Gullbergsvass and Ringön, where coloured machines and containers hide the hard ground
+         [(1335, 1066), (1346, 1103), (1372, 1122), (1392, 1108), (1372, 1078), (1350, 1060)],
+         [(1470, 1136), (1476, 1146), (1490, 1154), (1500, 1156), (1502, 1149), (1484, 1134)],
+         [(-1650, 440), (-1650, 451), (-1630, 456), (-1620, 454), (-1620, 440)]]  # x, y in the depots of Gullbergsvass, Ringön and Lindholmen, where coloured machines and containers hide the hard ground
 DRAWN_PAVED = 0.3                  # of the terrain's map of paved ground, 0 to 1: below that it shows grass anyway
 
 

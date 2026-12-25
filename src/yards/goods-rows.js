@@ -3,7 +3,7 @@
 // stack is assumed. Inside `ring` nothing is invented any more: a yard that lies empty there is empty on the photo, too.
 // Rows: kind, 'side' (long sides together) or 'end' (one behind the other), m from middle to middle
 // (what is left over stays free at the end), colour or null, then
-// the line they stand on. In m, x and z. terrain-yards.js leaves out whatever would stand in a street, a door or a tree;
+// the line they stand on. In m, x and z. terrain-yards.js leaves out whatever would stand in a street, less than 1 m from a wall or in a tree;
 // rows that lie wholly on a lane of our map are not listed.
 
 const ORANGE = [0.21, 0.085, 0.038], YELLOW = [0.29, 0.2, 0.055], BLUE = [0.05, 0.088, 0.14], TURQUOISE = [0.06, 0.15, 0.17], PALE = [0.29, 0.28, 0.25], GREY = [0.13, 0.135, 0.14];
@@ -26,7 +26,7 @@ export const DEPOTS = [
       ['container', 'side', 2.8, null, 1246, -912, 1250, -924],
       ['stones', 'side', 1.3, null, 1262, -929, 1290, -925],
       ['pallets', 'side', 1.2, null, 1446, -976, 1469, -992],
-      ['pallets', 'side', 1.2, null, 1447, -974.6, 1470, -990.6],
+      ['pallets', 'side', 1.2, null, 1447.2, -974.2, 1470.2, -990.2],
       // The strip between the ramps
       ['stones', 'side', 1.4, null, 1402, -1138, 1428, -1143],
       ['container', 'end', 6.4, ORANGE, 1431, -1141, 1438, -1142],
@@ -54,7 +54,7 @@ export const DEPOTS = [
       ['container', 'side', 3.2, PALE, 763, -844, 767, -846.5],
       ['container', 'end', 6.6, null, 843, -922, 888, -932],
       ['container', 'end', 6.6, null, 908, -940, 937, -948],
-      ['heap', 'side', 5.5, null, 926, -917, 949, -933],
+      ['heap', 'side', 5.8, null, 926, -917, 949, -933],
       // East of the hall
       ['container', 'end', 6.4, ORANGE, 1027, -899, 1033, -890],
       ['pallets', 'side', 1.2, null, 1012, -892, 1026, -878],

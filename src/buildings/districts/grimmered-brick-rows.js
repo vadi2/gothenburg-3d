@@ -12,7 +12,7 @@ function balcony([x, z], [ex, ez], at) {
     .map(([u0, d0, u1, d1]) => ({ at: [p(u0, d0), p(u1, d0), p(u1, d1), p(u0, d1)].flat(), skin: 'white', walls: PARAPET + RAIL }));
 }
 /** `from`, `to`: the ends of the west wall, x and z in metres; `share`: where along it the balconies are, `dormers`: the same as `boxes` counts it, the way the outline runs. */
-const look = (from, to, share, dormers = share, more = {}) => {
+export const look = (from, to, share, dormers = share, more = {}) => {
   const long = Math.hypot(to[0] - from[0], to[1] - from[1]), way = [(to[0] - from[0]) / long, (to[1] - from[1]) / long];
   return {
     style: LAMELLA, walls: ['#9d5a44'], brick: 1, plain: 1, roof: 'gabled', pitch: 0.75, ...more,
