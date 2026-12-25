@@ -3,18 +3,17 @@
 // The edges of the roofs are the city's survey (Baskarta), 1.75 degrees off north; ridges, the gable to the north, dormers, chimneys and colours are read off its aerial photos of 2021 to 2025, the yard front off
 // photos of the museum. The heights come from a person in one of those, against whom the door is 2.1 m and the eaves are 5.7 m; the survey has 4 to 6 m.
 // Guesses: every window that is not on the yard front, how steep the roofs are, the stone foot in the west, and what stands under the red roof in the north. docs/reference/anggarden.md
-import { C, paint } from '../../core/landmark-kit.js';
-import { board, field, ledge } from './boards.js';
-import { at, edges, rect } from './facade.js';
+import { paint } from '../../core/landmark-kit.js';
+import { board, DOWN, field, ledge, UP } from './boards.js';
+import { at, edges, rect, ROOM } from './facade.js';
 
 const WHITE = paint('#e9e8e3', 0), BATTEN = paint('#f1f0ec', 0), TRIM = paint('#f3f2ee', 0), GREEN = paint('#6a7f73', 0), GROOVE = paint('#46574e', 0), STONE = paint('#8f8a80', 'rubble'), STEP = paint('#a29d92', 'step');
 const MOSSY = paint('#9a7355', 'tile'), RED_TILE = paint('#b9694a', 'tile'), BROWN_TILE = paint('#b07a50', 'tile'), SHEET = paint('#93352e', 'roofing'), GUTTER = paint('#3b2f2a', 0), BRICK = paint('#9a5a45', 'brick');
-const LEAD = paint('#5f716f', 0), BELL = paint('#2e2b28', 'bronze'), LAMP = paint('#33383a', 0), BENCH = paint('#2f5a45', 'wood'), PIPE = paint('#b9b4a8', 0), GLASS = paint('#36454e', 'paneRoom');
-const UP = [0, 1, 0], DOWN = [0, -1, 0];
+const LEAD = paint('#5f716f', 0), BELL = paint('#2e2b28', 'bronze'), LAMP = paint('#33383a', 0), BENCH = paint('#2f5a45', 'wood'), PIPE = paint('#b9b4a8', 0);
 
 // x along the yard front to the east, z out of it to the south. y = 0 is the gravel before the porch.
 const NORTH = -10.35, FRONT = -1.45, WEST = rect(-13.65, -6.2, NORTH, 12.25), MIDDLE = rect(-6.2, -2.3, NORTH, 0.1), EAST = rect(-2.3, 13.35, NORTH, FRONT), BACK = rect(3.4, 9.4, -14.05, NORTH);
-const EAVE = 5.7, LOW = 4.5, BACK_EAVE = 3.7, OVER = 0.32, FOOT = 0.35;
+const EAVE = 5.7, LOW = 4.5, BACK_EAVE = 3.7, FOOT = 0.35;
 const PORCH = rect(6.45, 8.75, FRONT, 0.1), SIDE_PORCH = rect(-6.2, -4.75, 3.7, 5.4), SEAT = rect(-1.4, 0.7, -1.3, -0.8);
 /** A roof with two slopes: along which way its ridge runs, from where to where, the ridge itself (across, height), and its edges to both sides (across, height). */
 const ROOFS = {
@@ -31,10 +30,12 @@ export default [{ name: 'Lilla Änggården', at: [-1182, 3345], origin: [-1172, 
 function build(p, f, drop) {
   for (const [ring, top] of [[WEST, EAVE], [MIDDLE, LOW], [EAST, EAVE], [BACK, BACK_EAVE]]) { f.walls(ring, -drop, FOOT, STONE); f.walls(ring, FOOT, top, WHITE); }
   f.quad(WHITE, [-6.2, LOW, NORTH], [-2.3, LOW, NORTH], [-2.3, 5.45, NORTH], [-6.2, 5.45, NORTH], [0, 0, -1]); // the middle roof ends higher on this side
+  const slope = under(ROOFS.middle);
+  f.quad(WHITE, [-2.3, LOW, FRONT], [-2.3, LOW, 0.1], [-2.3, slope(0.1), 0.1], [-2.3, slope(FRONT), FRONT], [1, 0, 0]); // and stands out into the yard past the eastern front
   for (const roof of Object.values(ROOFS)) tiled(p, f, roof);
   windows(f); battens(f);
   backRoof(f);
-  yardDoor(f, p); porch(p, f, drop); sidePorch(p, f, drop); bell(p, f); bench(p);
+  yardDoor(f); porch(p, f, drop); sidePorch(p, f, drop); bell(p, f); bench(p);
   for (const z of [-8.6, -6.2]) f.dormer(-12.3, z, -1, 0, 6.75, 1.15, 1, 1.3, SHEET, SHEET, { rise: 0, trim: 0.35, sill: 0.15, bars: [1, 0], frame: TRIM });
   for (const [x, w] of [[3.5, 0.55], [6.1, 0.55], [9.5, 1.1]]) f.chimney(x, -6.3, 8, 9.75, w, 0.6, BRICK);
   p.box(0.5, 0.9, 0.5, PIPE, -6.4, 7, -8.3);
@@ -84,7 +85,7 @@ function windows(f) {
   for (const z of [-8, -3.8]) { low(13.35, z, 1, 0); high(13.35, z, 1, 0); }
   for (const x of [5, 7.8]) low(x, -14.05, 0, -1);
   // High in the gables.
-  for (const [x, z, nx, nz, y] of [[-9.95, 12.25, 0, 1, 6.2], [-9.95, NORTH, 0, -1, 6.2], [13.35, -5.9, 1, 0, 6.3], [6.4, NORTH, 0, -1, 5.75]]) f.window(x, z, nx, nz, y, 0.9, 1.15, { ...WIN, ...SHORT, hood: 0 });
+  for (const [x, z, nx, nz, y] of [[-9.95, 12.25, 0, 1, 6.2], [-9.95, NORTH, 0, -1, 6.2], [13.35, -5.9, 1, 0, 6.3], [6.4, NORTH, 0, -1, 6.1]]) f.window(x, z, nx, nz, y, 0.9, 1.15, { ...WIN, ...SHORT, hood: 0 });
 }
 
 /** The gables' upper walls, and battens over the joints of all boards, a little less than a foot apart, with room for the windows. */
@@ -107,10 +108,11 @@ function battens(f) {
     const n = [g.n[0], 0, g.n[1]], V = (p) => p[g.k], ridge = g.k ? [g.a[0], g.ridge] : [g.ridge, g.a[1]], up = (p) => [p[0], g.top(V(p)), p[1]], foot = (p) => [p[0], EAVE, p[1]];
     f.quad(WHITE, foot(g.a), foot(ridge), up(ridge), up(g.a), n); f.quad(WHITE, foot(ridge), foot(g.b), up(g.b), up(ridge), n);
     if (g.n[0] < 0) continue; // the seam between the two roofs, too narrow to see boards on
-    if (g.top === GABLES[4].top) run(g, EAVE, (t) => g.top(V(at(g, t)))); else run(g, FOOT, (t) => g.top(V(at(g, t))));
+    run(g, g === GABLES[4] ? EAVE : FOOT, (t) => g.top(V(at(g, t))));
   }
   const flat = (e, top) => run(e, FOOT, () => top - 0.12), side = (x0, x1, z, n, top) => flat({ a: [x0, z], b: [x1, z], len: x1 - x0, n: [0, n] }, top);
   flat(edges(WEST)[3], EAVE); flat({ a: [-6.2, 0.1], b: [-6.2, 12.25], len: 12.15, n: [1, 0] }, EAVE);
+  run({ a: [-2.3, FRONT], b: [-2.3, 0.1], len: 0.1 - FRONT, n: [1, 0] }, FOOT, (t) => under(ROOFS.middle)(FRONT + t));
   side(-6.2, -2.3, 0.1, 1, LOW); side(-2.3, 13.35, FRONT, 1, EAVE); side(-6.2, 3.4, NORTH, -1, EAVE - 0.1); side(9.4, 13.35, NORTH, -1, EAVE);
   side(3.4, 9.4, -14.05, -1, BACK_EAVE); for (const i of [1, 3]) flat(edges(BACK)[i], BACK_EAVE);
   for (const [x, z, sx, sz, top] of [[-13.65, 12.25, -1, 1, EAVE], [-6.2, 12.25, 1, 1, EAVE], [-13.65, NORTH, -1, -1, EAVE], [13.35, FRONT, 1, 1, EAVE], [13.35, NORTH, 1, -1, EAVE], [-2.3, 0.1, 1, 1, LOW], [3.4, -14.05, -1, -1, BACK_EAVE], [9.4, -14.05, 1, -1, BACK_EAVE]]) {
@@ -137,7 +139,7 @@ function line(f, P, hex, [t0, y0], [t1, y1], d, w = 0.012) {
 /** White boards round a door from -w to w, `h` high, and a step before it. */
 function doorway(f, P, w, h) {
   field(f, P, GREEN, -w, w, 0.12, h, 0.03);
-  for (const s of [-1, 1]) ledge(f, P, TRIM, Math.min(s * w, s * (w + 0.13)), Math.max(s * w, s * (w + 0.13)), 0.05, h, 0.07);
+  for (const t of [-w - 0.13, w]) ledge(f, P, TRIM, t, t + 0.13, 0.05, h, 0.07);
   ledge(f, P, TRIM, -w - 0.13, w + 0.13, h, h + 0.15, 0.07); ledge(f, P, TRIM, -w - 0.22, w + 0.22, h + 0.15, h + 0.22, 0.16);
   ledge(f, P, STEP, -w - 0.2, w + 0.2, -0.3, 0.12, 0.45);
 }
@@ -165,13 +167,13 @@ function porch(p, f, drop) {
   f.walls(PORCH, -drop, 0.2, STONE); f.walls(PORCH, 0.2, eave, WHITE);
   f.tri(WHITE, [x0, eave, z], [x1, eave, z], [m, top - 0.06, z], [0, 0, 1]);
   sheetGable(f, (u, v, y) => [m + u, y, v], x1 - m + o, FRONT, z + o, eave - 0.12, top, [0, 0, 1], (s) => [s, 0, 0]);
-  const front = edges(PORCH)[2], sides = [edges(PORCH)[1], edges(PORCH)[3]];
-  for (const e of [front, ...sides]) for (let t = 0.2; t < e.len; t += 0.27) if (e !== front || Math.abs(t - e.len / 2) > w + 0.18) f.block(...at(e, t), ...e.n, 0.06, 0.2, eave - 0.14, 0.022, BATTEN);
+  const [, east, front, west] = edges(PORCH);
+  for (const e of [front, east, west]) for (let t = 0.2; t < e.len; t += 0.27) if (e !== front || Math.abs(t - e.len / 2) > w + 0.18) f.block(...at(e, t), ...e.n, 0.06, 0.2, eave - 0.14, 0.022, BATTEN);
   doorway(f, P, w, h);
   const cy = 1.62, q = 0.24;
   slanting(f, P, w, h, D, [cy, q]);
   const corner = (r, d) => [P(0, cy - r, d), P(r, cy, d), P(0, cy + r, d), P(-r, cy, d)];
-  f.quad(TRIM, ...corner(q + 0.03, D + 0.004), P.n); f.quad(GLASS, ...corner(q - 0.02, D + 0.008), P.n); ledge(f, P, BELL, 0.42, 0.46, 1.02, 1.2, 0.08);
+  f.quad(TRIM, ...corner(q + 0.03, D + 0.004), P.n); f.quad(ROOM, ...corner(q - 0.02, D + 0.008), P.n); ledge(f, P, BELL, 0.42, 0.46, 1.02, 1.2, 0.08);
   p.limb([m, 2.95, z], [m, 3.02, z + 0.35], 0.02, 0.02, LAMP, 5); p.cyl(0.05, 0.17, 0.12, 10, LAMP, m, 2.94, z + 0.4); // its lamp, a shade on an arm
 }
 
