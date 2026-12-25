@@ -15,7 +15,6 @@ export const LOOKS = {
   rangelTwoWhite: row(['#e2e0d8']),
   rangelPair: pair(PALE),
   rangelPink: pair(PINK),
-  rangelGreen: pair(PALE, { felt: '#5d7a68' }),
 };
 
 const all = (look, places) => places.map(([x, z]) => [x, z, look]);
@@ -32,7 +31,7 @@ const HOUSES = [
   ...all('rangelTwo', [[2435, 1368], [2435, 1376], [2435, 1383], [2434, 1390], [2434, 1398]]), [2434, 1406, 'rangelTwoWhite'],
   // East of the street.
   ...all('rangelPair', [[2375, 1250], [2384, 1293], [2385, 1300], [2388, 1317], [2391, 1336], [2391, 1342], [2393, 1358], [2394, 1363], [2398, 1377], [2399, 1383], [2417, 1443]]),
-  ...all('rangelPink', [[2403, 1397], [2405, 1403], [2409, 1417], [2411, 1422]]), [2379, 1275, 'rangelGreen'],
+  ...all('rangelPink', [[2403, 1397], [2405, 1403], [2409, 1417], [2411, 1422]]),
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
