@@ -52,7 +52,7 @@ export function createPavements(ctx, key) {
   return {
     /** The ends of a bridge stay where the bridge is: moved out to a kerb on land, they led its walkers over the parapet. Before any add(). */
     keep(p) { for (const i of [0, p.length - 2]) moved.set(key(p, i), [p[i] / 10, -p[i + 1] / 10]); },
-    /** Look at a path of the map (all of them but bridges, before the first line()). */
+    /** Look at a path of the map (all that lie on the ground, before the first line()). */
     add(p) {
       let run = [];
       for (let i = 0; i < p.length; i += 2) {

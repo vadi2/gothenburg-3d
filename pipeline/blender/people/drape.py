@@ -157,8 +157,8 @@ dg=bpy.context.evaluated_depsgraph_get()
 for n,c in P.items():
     o=O['Human.'+n];me=bpy.data.meshes.new_from_object(o.evaluated_get(dg));k=bpy.data.objects.new(n+'-drape',me);k.matrix_world=o.matrix_world;[k.vertex_groups.new(name=x.name) for x in o.vertex_groups if x.name not in k.vertex_groups];s.collection.objects.link(k);o.hide_render=True
     for p in me.polygons:p.use_smooth=True
+    if c: hem(me,c.get('iron',0)) # before the buttons join the cloth: their open edges would shrink
     if n in LOOSE: buttons(k,*LOOSE[n])
-    if c: hem(me,c.get('iron',0))
     for m in me.materials: m.use_backface_culling=False
     su=k.modifiers.new('fine','SUBSURF');su.levels=su.render_levels=1
     so=k.modifiers.new('thick','SOLIDIFY');so.thickness=.004;so.offset=-1
