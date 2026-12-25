@@ -61,7 +61,7 @@ SMALL = 6.0  # m2
 TREE, BENCH, SHORT = 1.0, 1.7, 1.5  # m from the middle of a row of shrubs to a tree and to the middle of a bench, and the shortest row
 CLEAR = 1.0  # m from a low wall to the ground where things to play on may stand
 FOOT = {"footway", "path", "cycleway", "pedestrian", "steps"}
-PATH, LANE = 1.0, 1.9  # m from the middle of a path and of a lane that the asphalt leaves free: the game draws those itself
+PATH, LANE = 1.0, 1.4  # m from the middle of a path and of a lane that the asphalt leaves free: the game draws those itself
 
 
 def corners(ring):
