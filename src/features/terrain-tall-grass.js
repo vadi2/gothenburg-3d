@@ -80,7 +80,9 @@ export default {
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
         const a = bx * n + i, b = bz * n + j, x = (a + hash(a, b, 1)) * BLOCK / n, z = (b + hash(a, b, 2)) * BLOCK / n, luck = hash(a, b, 3);
         const k = Math.sin(x * 0.31 + 2 * Math.sin(z * 0.17)) * Math.sin(z * 0.27 + 1.5 * Math.sin(x * 0.21)); // it grows in patches
-        if (luck > 1.25 + k * 0.6 || luck > wild(x, z, 0) + k * 0.6 || !free(x, z)) continue;
+        if (luck > 1.25 + k * 0.6) continue;
+        const dense = wild(x, z, 0);
+        if (!dense || luck > dense + k * 0.6 || !free(x, z)) continue; // none is none, also in the middle of a patch
         const dead = 0.45 + 0.45 * hash(a, b, 6);
         out.push({ x, z, s: 0.55 + 0.6 * hash(a, b, 4) + k * 0.2, rot: 6.283 * hash(a, b, 5), colour: [0.12 + 0.2 * dead, 0.16 + 0.11 * dead, 0.05 + 0.055 * dead] });
       }
