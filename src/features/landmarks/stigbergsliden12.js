@@ -76,9 +76,11 @@ function house(p, f, drop) {
   // Towards the rock: windows from the floor where the ground ends, and four stacks of balconies with doors behind them.
   const stacks = [2.3, 7.4, 15.8, 21.1];
   for (const t of [...stacks, 10.6, 12.8, 18.45]) {
-    const hung = stacks.includes(t), g = highest(p, south, t, hung ? 2.4 : 1, 0.8), free = Array.from({ length: FLOORS }, (_, k) => k).filter((k) => k * STOREY + (hung ? 0.08 : 0.85) > g);
-    for (const k of free) if (hung) window(south, t, k, 2.4, 2.3, [2, 0], 0.08); else window(south, t, k, 1);
-    if (hung) for (const k of free) if (k * STOREY > highest(p, south, t, 4.3, 2) + 1.5) balcony(f, south, t, k * STOREY + 0.06, 4.3, 2, PALE);
+    const hung = stacks.includes(t), g = highest(p, south, t, hung ? 2.4 : 1, 0.8), lowest = hung ? (highest(p, south, t, 4.3, 2) + 0.45) / STOREY : FLOORS;
+    for (let k = 0; k < FLOORS; k++) {
+      if (k >= lowest) { window(south, t, k, 2.4, 2.3, [2, 0], 0.08); balcony(f, south, t, k * STOREY + 0.06, 4.3, 2, PALE); }
+      else if (k * STOREY + 0.85 > g) window(south, t, k, hung ? 2 : 1);
+    }
   }
 
   const V = ([x, z]) => [x, EAVES + 0.12, z];

@@ -82,9 +82,9 @@ function flats(p, f, drop0, H) {
     const m = [(x0 + x1) / 2 - H.o[0], (z0 + z1) / 2 - H.o[1]], wide = Math.hypot(x1 - x0, z1 - z0);
     const off = (w) => { const t = along(w, m); return t < 0 || t > w.len ? 99 : Math.abs((m[0] - w.a[0]) * w.n[0] + (m[1] - w.a[1]) * w.n[1]); };
     const i = walls.reduce((best, w, k) => (off(w) < off(walls[best]) ? k : best), 0), t = along(walls[i], m);
-    hung[i].push([t, wide]);
-    const g = highest(p, walls[i], t, wide, 2);
-    for (let k = 1; k <= 8; k++) if (k * STOREY > g + 2.4) balcony(f, walls[i], t, k * STOREY + 0.05, wide - 0.1, roofed ? 2.2 : 2, PALE);
+    const lowest = Math.max(1, Math.ceil((highest(p, walls[i], t, wide, 2) + 0.45) / STOREY)); // clear of the slope
+    hung[i].push([t, wide, lowest]);
+    for (let k = lowest; k <= 8; k++) balcony(f, walls[i], t, k * STOREY + 0.05, wide - 0.1, roofed ? 2.2 : 2, PALE);
     if (roofed) f.block(...at(walls[i], t, -0.3), ...walls[i].n, wide, EAVES - 0.4, EAVES - 0.18, 2.5, PALE);
   }
   walls.forEach((w, i) => {
@@ -98,7 +98,10 @@ function flats(p, f, drop0, H) {
     }
     for (let k = 0; k < 9; k++) {
       const y = k * STOREY, put = (t, ...o) => (k === 8 ? pane(black[i], along(black[i], at(w, t)), ...o) : pane(w, t, ...o));
-      for (const [t, wide] of doors) for (const s of [-1, 1]) put(t + (s * wide) / 4, y + 0.08, s < 0 ? 0.9 : 1.5, 2.2);
+      for (const [t, wide, lowest] of doors) {
+        const door = k >= lowest || y < highest(p, w, t, wide, 0.8) + 0.6; // onto the balcony or the ground, else a window
+        for (const s of [-1, 1]) put(t + (s * wide) / 4, y + (door ? 0.08 : 0.75), s < 0 ? 0.9 : 1.5, door ? 2.2 : 1.45);
+      }
       for (const t of free) put(t, y + 0.75, 1.3, 1.45);
     }
   });
@@ -115,7 +118,7 @@ function flats(p, f, drop0, H) {
   for (const [x, z] of local(H, H.plant)) p.box(2.2, 1.1, 1.8, PLANT, x, EAVES + 0.6, z);
 }
 
-/** A deck of boards over the cars, a storey above the street, and a taller part on its street side. */
+/** A deck of boards over the cars, one to two metres above the street, and a taller part on its street side. */
 function garage(p, f) {
   const drop = 14; // the rock falls away behind it, further than the map's small outline tells
   const deck = local(GARAGE, GARAGE.ring), stair = local(GARAGE, GARAGE.stair);
