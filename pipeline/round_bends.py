@@ -28,6 +28,8 @@ REACH = 1000  # dm of a ramp that may bend
 SINK = 1200   # dm that a cutting is long: RAMP in src/core/trenches.js. Where a mouth moves out it is longer; tests/tunnel-mouths.mjs would tell
 CLEAR = 35    # dm from the middle of a ramp to a house or a wall
 STREETS = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "service"}
+BACK = range(100, 801, 50)  # dm that the place where a ramp leaves a road (or joins it) may move along that road, if the ramp has no room to bend
+REST = 200    # dm of that road that must be left
 MOVE_IN = 7   # m at a highway: a ramp that runs beside it starts to come nearer (or leaves) further away
 
 
@@ -104,7 +106,7 @@ def solid(houses):
 
 
 def flow(segments, things):
-    """Ramps that meet another road at a corner run into its direction instead, in place, clear of the things from solid(). Returns (ends bent, ends that met at a corner, furthest from the old line in m)."""
+    """Ramps that meet another road at a corner run into its direction instead, in place, clear of the things from solid(). Returns (ends bent, joints moved along the road for that, ends that met at a corner, furthest from the old line in m)."""
     lines = {i: list(zip(s["p"][::2], s["p"][1::2])) for i, s in enumerate(segments) if s["t"] == "road"}
     used = collections.Counter(p for l in lines.values() for p in set(l))
     streets = {p for i, l in lines.items() if not bends(segments[i]) and segments[i]["c"] in STREETS for p in l}
@@ -115,7 +117,7 @@ def flow(segments, things):
             ends[l[0]].append((i, 0))
             ends[l[-1]].append((i, 1))
     below = sinking(segments, lines)
-    met = bent = furthest = 0
+    met = bent = moved = furthest = 0
     for at, here in ends.items():
         if at in streets:
             continue  # a crossing: there everybody turns
@@ -128,24 +130,49 @@ def flow(segments, things):
                 continue
             met += 1
             l = lines[i] if end else lines[i][::-1]  # now it ends at the joint
-            if min(below.get(at, SINK), below.get(l[0], SINK) + max(0, length(l) - REACH)) < SINK:
-                continue  # what would bend lies in a cutting
+            if at in below:
+                continue  # the joint lies in a cutting
+            sunk = SINK - below.get(l[0], SINK)  # so much of the ramp's other end lies in one: that stays
             move = MOVE if segments[j].get("sc") == "link" else MOVE_IN
             shared = next((k for k in range(len(l) - 2, 0, -1) if used[l[k]] > 1), 0)  # a point of another road too: it stays
             beside = [lines[k] for k in level if k not in [h for h, _ in here] and near(lines[k], l)]
             room = [min(WIDE, gap(l, o), *(apart(at, *s) for s in zip(o, o[1:]))) for o in beside]  # the joint itself may be closer
             walls = [w for w in things if near(w, l, 100)]
             free = [min(CLEAR, clear(l, w)) for w in walls]
-            tries = [(max(angle(*c) for c in zip(new, new[1:], [*new[2:], on])), off, new)
-                     for reach in range(100, REACH, 50) for new, off in [arrive(l, shared, on, reach)] if new and off < move]
-            for worst, off, new in sorted(tries):
-                if worst <= min(turn * 0.6, LEFT) and all(gap(new, o) >= r - 1 for o, r in zip(beside, room)) \
-                        and all(clear(new, w) >= r for w, r in zip(walls, free)):
-                    lines[i] = new if end else new[::-1]
-                    segments[i]["p"] = [v for p in lines[i] for v in p]
-                    bent, furthest = bent + 1, max(furthest, off)
-                    break
-    return bent, met, furthest
+
+            def best(l, on):
+                """The smoothest way for l to run into the direction of on, or None."""
+                own = set(zip(l, l[1:], l[2:]))  # corners that it had before don't count
+                tries = [(max(angle(*c) for c in zip(new, new[1:], [*new[2:], on]) if c not in own), off, new)
+                         for reach in range(100, min(REACH, int(length(l) - sunk)), 50) for new, off in [arrive(l, shared, on, reach)] if new and off < move]
+                return next(((new, off) for worst, off, new in sorted(tries) if worst <= min(turn * 0.6, LEFT)
+                             and all(gap(new, o) >= r - 1 for o, r in zip(beside, room)) and all(clear(new, w) >= r for w, r in zip(walls, free))), None)
+
+            def put(k, l):
+                lines[k] = l
+                segments[k]["p"] = [v for p in l for v in p]
+
+            found = best(l, on)
+            after = [k for k, e in here if e == end and k != i]
+            if not found and used[at] == 3 and len(after) == 1 and alike(segments[j], segments[after[0]]) and at not in below:
+                # No room: the ramp leaves (or joins) further along the road instead, as real ones do.
+                go = lines[j] if end else lines[j][::-1]  # the road that runs on from the joint, seen from the ramp
+                for back in BACK:
+                    part, rest = cut(go, back)
+                    if not rest or length(rest) < REST or any(used[p] > 1 for p in part[1:]):
+                        break
+                    if found := best(l + part[1:], rest[1]):
+                        put(j, rest if end else rest[::-1])
+                        other = lines[after[0]]
+                        put(after[0], other + part[1:] if end else part[:0:-1] + other)
+                        used.update(part[1:])
+                        used[part[-1]] += 1
+                        moved += 1
+                        break
+            if found:
+                put(i, found[0] if end else found[0][::-1])
+                bent, furthest = bent + 1, max(furthest, found[1])
+    return bent, moved, met, furthest
 
 
 def sinking(segments, lines):
@@ -170,6 +197,26 @@ def sinking(segments, lines):
                 reach[other] = far
                 todo.append(other)
     return reach
+
+
+def alike(a, b):
+    """Is it the same road on both sides of a joint? Then the joint may lie anywhere along it."""
+    return not raised(a) and not raised(b) and all(a.get(k) == b.get(k) for k in {*a, *b} - {"p", "n"})
+
+
+def cut(l, far):
+    """Line l in two, `far` dm from its start; no rest if it is too short."""
+    for k, (a, b) in enumerate(zip(l, l[1:])):
+        d = math.dist(a, b)
+        if d >= far:
+            at = tuple(round(a[c] + (b[c] - a[c]) * far / d) for c in (0, 1))
+            if math.dist(at, b) < 10:
+                return [*l[:k + 1], b], l[k + 1:]
+            if math.dist(at, a) < 10 and k:
+                return l[:k + 1], l[k:]
+            return [*l[:k + 1], at], [at, *l[k + 1:]]
+        far -= d
+    return l, None
 
 
 def length(l):
@@ -245,7 +292,7 @@ if __name__ == "__main__":
     if "--check" not in sys.argv:
         if "--flow" not in sys.argv:
             print("added %d points, up to %.2f m from the old line" % fix(data["segments"]))
-        print("%d of %d ends of ramps run into the next road without a corner, up to %.2f m from the old line" % flow(data["segments"], solid(json.loads(path.with_name("buildings.json").read_text(encoding="utf-8"))["buildings"])))
+        print("%d ends of ramps (%d with their joint moved) of %d that met a road at a corner now run into it, up to %.2f m from the old line" % flow(data["segments"], solid(json.loads(path.with_name("buildings.json").read_text(encoding="utf-8"))["buildings"])))
         print("now:", report(data["segments"]))
         sys.path.insert(0, str(pathlib.Path(__file__).parent))
         import pack
