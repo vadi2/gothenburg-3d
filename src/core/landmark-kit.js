@@ -508,7 +508,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 10) {
     float a = atan(vSpot.y, vSpot.x) / 6.2832, q = a * 3.0 - length(vSpot.xy) * 0.02 - uClock * 0.08;
     float h = 0.5 + 0.5 * cos(6.2832 * q); // blue and white, brighter where the light runs
-    float d = length(vSpot.xy), side = min(abs(d - 27.0), abs(d - 23.2)); // the wheel's two rims
+    float d = length(vSpot.xy), side = abs(d - 27.0); // the wheel's rim
     vec2 at = side < 0.35 ? vec2(a * 6.2832 * d, side) : vec2(d, 0.0); // along and across a rim, or out along a spoke
     float wide = fwidth(vSpot.x) + fwidth(vSpot.y), bulb = mix(smoothstep(0.13, 0.07, length(vec2((fract(at.x / 0.6) - 0.5) * 0.6, at.y))) * 2.2, 0.7, smoothstep(0.1, 0.35, wide));
     return (0.22 + bulb) * mix(vec3(0.03, 0.3, 1.0), vec3(0.45, 0.8, 1.0), h * h);

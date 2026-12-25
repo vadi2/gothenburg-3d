@@ -76,7 +76,7 @@ function buildRotor(THREE, p) {
     if (i % 2) { for (const s of [-1, 1]) for (const o of [-0.012, 0.012]) p.limb([Math.cos(a + o * 14) * 1.5, Math.sin(a + o * 14) * 1.5, s * 1.7], [Math.cos(a + o) * r, Math.sin(a + o) * r, s * RIM], 0.025, 0.025, C.spoke, 3); continue; }
     for (const s of [-1, 1]) p.limb(on(1.5, s * 1.7), on(r, s * RIM), 0.09, 0.09, C.spoke, 5);
     const STEPS = 13;
-    for (let k = 0; k < STEPS; k++) { const d = (v) => 2 + ((r - 2.4) * v) / STEPS, s = k % 2 ? 1 : -1; p.limb(on(d(k), s * half(d(k))), on(d(k + 1), -s * half(d(k + 1))), 0.045, 0.045, C.spoke, 4); }
+    for (let k = 0; k < STEPS; k++) { const d = (v) => 2 + ((r - 5) * v) / STEPS, s = k % 2 ? 1 : -1; p.limb(on(d(k), s * half(d(k))), on(d(k + 1), -s * half(d(k + 1))), 0.045, 0.045, C.spoke, 4); }
   }
 }
 

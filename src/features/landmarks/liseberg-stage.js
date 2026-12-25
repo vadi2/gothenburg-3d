@@ -18,7 +18,7 @@ const GABLE = [[7.7, 0], [7.7, 0.3], [6.5, 0.75], [6.5, 1.1], [3.35, 1.65], [3.3
 const ballOf = (r) => new THREE.IcosahedronGeometry(r, 0), moved = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
 
 export default [
-  { name: 'Open-air stage', at: [1606, 1199], origin: [1602.4, 1200.65], heading: -68, door: [0, 8], build: stage, fences: [rect(-18.9, 18.9, FENCE - 0.06, FENCE + 0.06)] },
+  { name: 'Open-air stage', at: [1606, 1199], origin: [1602.4, 1200.65], heading: -68, door: [0, 8], build: stage, solids: [rect(-15.5, 15.5, -0.1, 1)], fences: [rect(-18.9, 18.9, FENCE - 0.06, FENCE + 0.06)] },
 ];
 
 function stage(p, f, drop) {
@@ -65,7 +65,7 @@ function house(p, f, drop, box) {
   f.quad(PINK, [-HALF, -drop, BACK], [HALF, -drop, BACK], [HALF, SILL, BACK], [-HALF, SILL, BACK], [0, 0, -1]); f.quad(FELT, [-HALF, SILL, BACK], [HALF, SILL, BACK], [HALF, SILL, WALL], [-HALF, SILL, WALL], [0, 1, 0]);
   f.band(rect(-HALF, HALF, BACK, WALL), SILL - 0.25, SILL + 0.1, 0.12, EAVE);
   box(-HALF, HALF, HOLE, SILL, WALL, 0, PINK);
-  for (const s of [-1, 1]) for (const [a, b] of [[8.35, 9.25], [12.5, HALF]]) { // white piers
+  for (const s of [-1, 1]) for (const [a, b] of [[OPEN, 9.25], [12.5, HALF]]) { // white piers
     box(s * a, s * b, -drop, FLOOR, WALL, 0, WHITE); box(s * a, s * b, FLOOR, SILL, WALL, 0.14, WHITE);
     box(s * (a - 0.1), s * (b + 0.1), FLOOR, FLOOR + 0.35, WALL, 0.26, WHITE); box(s * (a - 0.1), s * (b + 0.1), SILL - 0.4, SILL - 0.05, WALL, 0.26, WHITE);
     box(s * (a + 0.2), s * (b - 0.2), FLOOR + 0.8, SILL - 0.9, 0.14, 0.17, SHADE);
@@ -121,6 +121,7 @@ function canopy(p, f, box) {
     for (let i = 0; i <= n; i++) { const x = -w + (2 * w * i) / n; p.limb([x, y0, z0 + 0.02], [x, y1 + 0.02, z1], 0.035, 0.035, SEAM, 4); }
   };
   step(9.75, 10.15, 4.3, 11.1, 3.5, 24); f.quad(GREEN, [-9.75, 11.1, 3.5], [9.75, 11.1, 3.5], [9.75, 11.15, 0.15], [-9.75, 11.15, 0.15], [0, 1, 0]);
+  for (const s of [-1, 1]) f.quad(GREEN, [s * 8.4, 11.12, 2.3], [s * 8.4, 11.12, 0.15], [s * 8.4, 11.78, 0.15], [s * 8.4, 11.75, 2.3], [s, 0, 0]);
   step(8.4, 11.12, 2.9, 11.75, 2.3, 21); f.quad(GREEN, [-8.4, 11.75, 2.3], [8.4, 11.75, 2.3], [8.4, 11.78, 0.15], [-8.4, 11.78, 0.15], [0, 1, 0]);
   for (const s of [-1, 1]) f.quad(GREEN, [s * 9.75, 10.15, 3.5], [s * 9.75, 10.15, 0.15], [s * 9.75, 11.12, 0.15], [s * 9.75, 11.1, 3.5], [s, 0, 0]);
   f.quad(IRON, [-9.75, 10.14, 4.3], [9.75, 10.14, 4.3], [9.75, 10.14, 0.1], [-9.75, 10.14, 0.1], [0, -1, 0]);
@@ -133,6 +134,7 @@ function canopy(p, f, box) {
 /** Beside the opening: a painted cloth to the left, loudspeakers to the right. */
 function bay(p, f, s, box) {
   const [lo, hi] = s < 0 ? [-12.5, -9.25] : [9.25, 12.5], mid = (lo + hi) / 2;
+  f.quad(BOARDS, [lo, FLOOR, -1.04], [hi, FLOOR, -1.04], [hi, FLOOR, 0], [lo, FLOOR, 0], [0, 1, 0]);
   f.quad(BLACK, [lo, FLOOR, -1.04], [hi, FLOOR, -1.04], [hi, HOLE, -1.04], [lo, HOLE, -1.04], [0, 0, 1]);
   if (s < 0) {
     f.quad(CLOTH, [lo, FLOOR + 0.1, -0.2], [hi, FLOOR + 0.1, -0.2], [hi, HOLE - 0.8, -0.24], [lo, HOLE - 0.8, -0.24], [0, 0, 1]);

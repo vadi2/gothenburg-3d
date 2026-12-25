@@ -35,7 +35,7 @@ Both are **boards, not plaster, and dark**: a grey-brown between white corner po
 
 Named in the report and on its map, but without a photo: an old **storehouse of wood** (loftbod) beside Kindstugan, about 1375,1210 (±8 m), where the game has nothing, and a **summer house of timber** (lusthus) at about 1508,1319.
 
-**The big wheel**: on the hill at **1368.9,1245** (the city's aerial photos), white, 60 m high, 42 closed cabins with dark glass. **The tower** beside it, at 1425,1319: 116 m high, a grey shaft of 3.1 m, an eight-sided crown that widens upwards, a ring of 36 seats that takes 100 s up and falls at some 110 km/h
+**The big wheel**: on the hill at **1368.9,1245** (the city's aerial photos), white, 60 m high, 42 closed cabins with dark glass. **The tower** beside it, at 1425.9,1319.7: 116 m high, a grey shaft of 3.1 m, an eight-sided crown that widens upwards, a ring of 36 seats that takes 100 s up and falls at some 110 km/h
 ([Lisepedia](https://lisepedia.liseberg.se/attraktioner/atmosfear), the park's own encyclopedia). *Game*: both since the round that moved the wheel; before that it stood at 1458,1353, where roller coasters really stand, and the tower was missing.
 
 **Most of the ground is pinkish, not cream.** In the photos red-pink clinker or concrete stones, `#ddc5be` in sun and `#bb8e84` along the restaurant; before the stage pink-grey asphalt `#cbb0a5`, crossed by two flat, red-brown ribbed strips side by side in a strip of greyer asphalt (covers of drains or cables, a); by the theatre medium grey asphalt, `#9c8482` to `#c7bbb6`; grey stones at the restaurant's west tower.

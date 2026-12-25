@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { parkOpen } from './wheel-people.js';
 
-const TOWER = { x: 1425, z: 1319, r: 1.55 };
+const TOWER = { x: 1425.9, z: 1319.7, r: 1.55 };
 const CROWN = { y0: 92.5, y1: 102, low: 2.9, high: 5.2 }, SHEET = 8; // m; the crown's sides
 const HIGH = 86, LOW = 1.6, COLLAR = 2.6; // m: the seats at the top and at rest, and the collar above them
 const LOAD = 25, RISE = 100, HOLD = 4, FALL = 30.6, SOFT = 2, BRAKED = 11, REST = 5, FETCH = 45; // s and m/s; BRAKED: m above the ground where the brakes let go
@@ -101,7 +101,7 @@ export function addParkTower(ctx, { kit, mat, site, solid }) {
   const move = (dt) => {
     if (open || t % CYCLE > LOAD) t += dt; // after closing it ends its ride and stays down
     [ring.position.y, hoist.position.y] = rideAt(t);
-    people.visible = open;
+    people.visible = open || t % CYCLE > LOAD;
   };
   move(0);
   ctx.onUpdate(move);
