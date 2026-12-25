@@ -24,7 +24,7 @@ From the same two sources. Looks: `src/buildings/districts/krokslatt-north-homes
 |---|---|
 | Slabs (1515, 1809), (1481, 1805) | low red-brown roofs with hips, both slopes nearly all solar panels, a pale ridge (brown in the game); the western one is four lengths, each a step to the side; two white lift houses on the other |
 | Patio (1487, 1763) | no roof but a paved deck at the end of the slab |
-| Twins (1399, 1964), (1408, 1995) | a grey ridge roof along the street with five white dormers, a second one behind it with four (three in the game), a white terrace along its south side |
+| Twins (1399, 1964), (1408, 1995) | a mid grey ridge roof along the street with five white dormers, a second one behind it with four (three in the game), a white terrace along its south side |
 | Low house between the brick slabs (1468, 1904) | a low deck with a square court and a dark roof along its east side |
 | Garden (1442, 1959) | a lawn with paths and shrubs, level with the ground above it. The base map has the roof of something under it, 5 m high towards the car park in the west; the game has the garden only |
 | The row on Södra vägen (1322, 1467) to (1364, 1544) | tiles towards the street, red towards the garden (the game has one colour a house), every house its own dormers |
@@ -41,7 +41,8 @@ The same two sources, and for Olofshöjd the text of the city's plan of 2016 (on
 
 | Place (x, z) | What the sources show |
 |---|---|
-| Long yellow houses (1597, 1978), (1635, 2044) | low roof of blue-grey sheet with hipped ends, sunk terraces in a row on the yard side, dark boxes for lifts and fans on the street side |
+| Long yellow houses (1597, 1978), (1635, 2044) | low roof of blue-grey sheet with hipped ends, sunk terraces in a row on the yard side, dark boxes for lifts and fans on the street side. Nothing stands in the gap between them, 1617,2022: the brown field there is the yellow end wall of the southern house, which leans into the picture; the base map has only the edge of the shops' roof, 12.5 m above the sea |
+| The shops in front of them (1630, 2011) | one long flat roof, pale grey-green where the sun reaches it |
 | Common house (1468, 2190) | brown-mauve sheet roof of three low pyramids with two strips of glass between them; an east wing in the same colour |
 | Olofshöjd, some fifty houses | one slope each, 1.9 m from eaves to high edge; which side it falls to is read off the heights of both eaves, house by house, in `olofshojd.js`. At (1470, 2107) the map does not say: guessed. The game gives the two bent ones, (1536, 2078) and (1639, 2354), a hipped roof |
 | The two new ones (1544, 2213), (1546, 2258) | 14 to 15 m to the eaves in the east, 4.8 m more in the west, paler orange. In the photo the roof is two slopes with a step of a metre or so between them; the game has one |
@@ -66,6 +67,8 @@ The same two sources, and for Olofshöjd the text of the city's plan of 2016 (on
 | South end (1247, 1514), (1268, 1511), (1287, 1503), (1188, 1513) | a steep edge of grey sheet or slate about 2.4 m wide along the street, brown, red and slate-grey behind it. The wing (1243, 1498) has an ordinary ridge roof, brown |
 | Clinic (1261, 1728) | a low pyramid of grey sheet, eaves 7.9 m above the ground; OpenStreetMap: once a chapel, brown brick |
 | House (1318, 2262) | eaves 49.8 m above the sea, 7.7 m above the ground downhill and 2 m uphill |
+| South of the court (1261, 1418) | orange to the street, dark to the court with two wide attics under flat sheet: one of 9 m in copper green, one of 4 m in mauve |
+| Open roofs in two courts (1254, 1401), (1526, 2161) | both are in the base map. The first lies in deep shadow, a long dark grey roof when the photo is brightened. Of the second the photo shows a row of white rafters at z 2158 to 2160, so perhaps a pergola; north of it a paved terrace with a sand pit |
 | Canopy (1485, 1896) | open pale roof along the brick slab, 3.5 m high; the game had a closed box of 9 m |
 
 **Not yet:** the felt of the point falls to the court in the same slope as the tiles, and has a dormer there.

@@ -10,11 +10,13 @@ export const LOOKS = {
   eklaSlabTwoTone: twoTone(EKLANDAGATAN.eklaSlab, '#4a4039', [1300, -1e5]),
   eklaSlabPaleTwoTone: twoTone(EKLANDAGATAN.eklaSlabPale, '#4a4039', [1300, -1e5]),
   slopeWhiteDarkTwoTone: twoTone(SLOPE.slopeWhiteDark, '#a8706a', [-1e5, 2278]),
-  eklaRenderTwoTone: twoTone(EKLANDAGATAN.eklaRender, '#a07d78', [-1e5, 1358]),
+  eklaRenderTwoTone: twoTone(EKLANDAGATAN.eklaRender, '#7c6662', [-1e5, 1358]),
   // The curved rows between Eklandagatan and Södra vägen: brown and dark on the side away from the sun
   eklaRenderPink: twoTone(EKLANDAGATAN.eklaRender, '#986060', [-1e5, 1383]),
   eklaRenderPeach: twoTone(EKLANDAGATAN.eklaRender, '#a8785c', [1263, 1e5]),
   eklaRenderGrey: twoTone(EKLANDAGATAN.eklaRender, '#807874', [1287, 1e5]),
+  // South of the court in the block that ends in a point: dark to the court, with the two attics of TOPS
+  eklaRenderAttics: { ...twoTone(EKLANDAGATAN.eklaRender, '#504a4a', [1261, -1e5]), dormers: 0 },
   eklaBlockPaleYard: twoTone(EKLANDAGATAN.eklaBlock, '#947870', [1390, 1e5]),
   eklaBlockPinkYard: twoTone({ ...EKLANDAGATAN.eklaDormers, dormers: 2 }, '#986060', [31400, 1e5]), // 17 degrees east of south, so that the short slope towards the next house is not pink
   eklaBlockBlueYard: twoTone(EKLANDAGATAN.eklaBlock, '#66727f', [-1e5, 1460]),
@@ -23,7 +25,7 @@ export const LOOKS = {
 // [x, z, look]; without a look: the one the house has, with 'TwoTone' behind its name
 const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1435, 2278], [1262, 1358],
   [1375, 1757, 'eklaBlockPaleYard'], [1405, 1760, 'eklaBlockPinkYard'], [1201, 1460, 'eklaBlockBlueYard'], [1200, 1440, 'eklaBlockRedYard'], [1202, 1481, 'eklaBlockRedYard'],
-  [1274, 1383, 'eklaRenderPink'], [1263, 1456, 'eklaRenderPeach'], [1287, 1453, 'eklaRenderGrey']];
+  [1274, 1383, 'eklaRenderPink'], [1263, 1456, 'eklaRenderPeach'], [1287, 1453, 'eklaRenderGrey'], [1261, 1418, 'eklaRenderAttics']];
 
 // Heights of the eaves by the south of Eklandagatan, in dm: the city's base map less the ground beside the house; the map's are up to a floor or two off.
 const HEIGHTS = [
@@ -70,7 +72,13 @@ export const ROOFS = [
   [1567, 1896, '#c08a68', 'Hip u@-24:1.2 u@-20:1.2 u@-16:1.2 u@-12:1.2 u@-8:1.2 u@-4:1.2 d@-21:1.2 d@-13:1.2 d@-5:1.2 u@6:1.2 d@14:1.2'],
   [1463, 1707, '#b07c60', 'Hip U@-32:4.5 U@-18:4 U@-1:4 U@16:4 D@-25:6 D@-14:6 D@2:5 D@18:5 D@35:5'],
   [1427, 1726, '#d0a080'], [1563, 2007, '#b88878'], [1543, 2017, '#c89880'], [1582, 2048, '#887068'],
+  [1630, 2011, '#8d9694'], // the shops in front of the two long houses
   [1487, 2197, '#807070'], // beside the common house of Olofshöjd, brown as that
+];
+
+// [x, z of the middle of the house, attics as in slope-works.js]
+const TOPS = [
+  [1261, 1418, [{ kind: 'box', w: 9, d: 4.6, col: '#5f9a86', at: [1263, 1413] }, { kind: 'box', w: 4, d: 3.4, col: '#8a6468', at: [1252.4, 1413.7] }]],
 ];
 
 /** Sets roofs and heights; it goes after the tables that give the houses their looks. Returns 0: they are counted there. */
@@ -84,6 +92,8 @@ export function settle(buildings) {
     const second = houseAt(TWO_TONE, ring);
     if (second?.[2]) b.look = second[2];
     else if (second && LOOKS[`${b.look}TwoTone`]) b.look += 'TwoTone';
+    const tops = houseAt(TOPS, ring)?.[2];
+    if (tops) b.tops = tops;
     if (!roof) continue;
     const [colour, gables] = roof;
     b.rc = colour;
