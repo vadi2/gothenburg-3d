@@ -18,12 +18,12 @@ const ochre = slab('#b99148', '#6f5a4e', [-0.95, 0.28], { glazed: 1, balcony: { 
 const pale = slab('#d6d4c9', ORANGE, [0.98, -0.18], stacks(10, STACK));
 /** Wide dormers in sheet on both slopes, one every `bay` metres. */
 const dormers = (col, bay) => ({ tiles: 0, pitch: 0.42, boxes: { col, bay, wide: 3, sill: 0.6 } });
-const newFlats = (wall, felt, cap, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', felt, cap, balcony: { cols: ['#dfe2e2'], every: 3, from: 0, min: 12, to: [0.36, -0.93] }, ...more });
+export const newFlats = (wall, felt, cap, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', felt, cap, balcony: { cols: ['#dfe2e2'], every: 3, from: 0, min: 12, to: [0.36, -0.93] }, ...more });
 const yellowSchool = (more) => ({ style: LAMELLA, plain: 1, walls: ['#c9ab70'], brick: 1, hall: 3, roof: 'flat', felt: '#d5dad8', cap: '#e4e4de', stack: 0, noPlant: 1, ...more });
 /** The cottages of Emily Dickson's foundation: yellow boards, white trim, clay tiles, a chimney in the middle. */
 const cottage = (more) => ({ style: WOOD, villa: 1, walls: ['#d8c795'], roof: 'gabled', felt: '#c07a55', pitch: 0.7, ...more });
-const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, noPlant: 1, ...more });
-const modern = (wall, felt, more) => ({ style: MODERN, walls: [wall], roof: 'flat', felt, noPlant: 1, ...more });
+export const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, noPlant: 1, ...more });
+export const modern = (wall, felt, more) => ({ style: MODERN, walls: [wall], roof: 'flat', felt, noPlant: 1, ...more });
 /** The factory for calculating machines of 1920 to 1961: wide windows between piers, the older half in the south white, the newer one grey. */
 const bright = (near, wall, pier, min = 10) => ({ kind: 'grid', near, wall, min, every: 5.4, w: 4.3, h: 2.35, frame: '#454b4e', bars: 5, only: [0, 5], ...(pier && { pier }) });
 const calculators = {

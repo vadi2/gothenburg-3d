@@ -118,6 +118,6 @@ const edges = farSouth.YARDS.flatMap((rings) => rings.flatMap((ring) => ring.map
 const paved = (x, z) => farSouth.YARDS.some(([ring, ...holes]) => pointInRing(x, z, ring.flat()) && !holes.some((h) => pointInRing(x, z, h.flat()))) || edges.some((e) => distSqToSegment(x, z, ...e) < 0.3 ** 2);
 const over = bays.filter(({ x, z, ax, az }) => ENDS.some((d) => !paved(x + ax * d, z + az * d)));
 check(!over.length, `none of them more than 0.3 m over the edge of its asphalt${over.map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
-const inLane = bays.filter(({ x, z, ax, az }) => ENDS.some((d) => lanes.some(([x0, z0, x1, z1, half]) => distSqToSegment(x + ax * d, z + az * d, x0, z0, x1, z1) < (half - 0.5) ** 2)));
+const inLane = [...bays, ...baysOf(KVIBERG_WEST_ROWS)].filter(({ x, z, ax, az }) => ENDS.some((d) => lanes.some(([x0, z0, x1, z1, half]) => distSqToSegment(x + ax * d, z + az * d, x0, z0, x1, z1) < (half - 0.5) ** 2)));
 check(lanes.length > 1000 && !inLane.length, `none of them more than half a metre in a street${inLane.map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
 process.exit(bad ? 1 : 0);
