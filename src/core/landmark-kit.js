@@ -198,7 +198,12 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec2 alongX = dFdx(vSurf), alongY = dFdy(vSurf);
         int photoKind = photoOn > 0.0 ? photoOf(diffuseColor.rgb) : -1;
+        if (vKind < 0.5) sCoat = coated(diffuseColor.rgb, fwidth(vSurf));
         if (photoKind >= 0) { sPhoto = photoPick(photoKind, vSurf, alongX, alongY); sPhoto.tilt *= photoOn; }
+        else if (sCoat * photoOn > 0.0) {
+          sPhoto = photoFixed(3, vSurf, alongX, alongY);
+          sPhoto.tint = mix(vec3(1.0), sPhoto.tint, sCoat); sPhoto.occlusion = mix(1.0, sPhoto.occlusion, sCoat); sPhoto.tilt *= sCoat * photoOn;
+        }
         diffuseColor.rgb = surface(diffuseColor.rgb);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         vec2 finish = surfaceFinish(diffuseColor.rgb); roughnessFactor = finish.x; metalnessFactor = finish.y;`)
@@ -257,6 +262,7 @@ const SURFACE_PARS = /* glsl */ `
 uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze;
 varying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong; flat varying float vKind, vPane, vRoom;
 Photo sPhoto = PHOTO_NONE;
+float sCoat = 0.0; // how much a plain colour looks like painted render
 int photoOf(vec3 c) {
   int k = int(vKind + 0.5);
   return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 4) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
@@ -401,8 +407,21 @@ vec3 drawn(vec3 c) {
   }
   return c;
 }
+// Kind 0 is one plain colour: render, concrete, but also iron and sheet metal. What is nearly black or of a vivid colour is smooth, blue and green are mostly painted sheet.
+float coated(vec3 c, vec2 px) {
+  float top = max(max(c.r, max(c.g, c.b)), 0.001);
+  return 0.8 * smoothstep(0.02, 0.12, dot(c, vec3(0.3, 0.6, 0.1))) * (1.0 - smoothstep(0.75, 0.9, 1.0 - min(c.r, min(c.g, c.b)) / top))
+    * (1.0 - 0.8 * smoothstep(0.1, 0.4, 1.0 - c.r / top)) * (1.0 - smoothstep(0.1, 0.4, max(px.x, px.y)));
+}
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
+  if (k == 0 && sCoat > 0.0) { // clouds, and on upright faces what the rain has left
+    vec2 p = vSurf;
+    float cloud = sNoise(p * 0.45 + 40.0);
+    c *= 1.0 + 0.1 * sCoat * (cloud - 0.5);
+    if (vWall > 0.45 && vWall < 0.65) c *= 1.0 - 0.13 * sCoat * smoothstep(0.35, 0.8, 0.5 * cloud + 0.25 * sNoise(vec2(p.x * 4.3 + 3.0 * cloud, p.y * 0.5)) + 0.25 * sNoise(p * vec2(7.0, 5.0)));
+    return c * mix(vec3(1.0), sPhoto.tint, photoOn);
+  }
   if (k == 0 || (k > 8 && k < 16) || k == 20) return drawn(c);
   vec2 p = vSurf;
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
