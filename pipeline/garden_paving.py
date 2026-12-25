@@ -2,7 +2,7 @@
 
 Usage: python3 -I pipeline/garden_paving.py [RAW_DIR] [DATA_DIR] [DISTRICT ...] [--within=WEST,SOUTH,EAST,NORTH]    (defaults: data-raw public/data, all districts; needs numpy, scipy, pillow, shapely, and for the scripts it imports pyarrow, pyproj, pyshp and tifffile; two minutes)
 Source: Ortofoto 2017, 2019, 2021, 2023 and 2025 by Göteborgs Stad, CC0, all taken in spring, before the leaves came out.
-Writes garden-paving.json: {areas: [[x, y, x, y, ...]], paved: [[kind, outer ring, holes...]]} in decimetres; kind 0: asphalt, 1: slabs or concrete.
+Writes garden-paving.json: {areas: [[x, y, x, y, ...]], paved: [[kind, outer ring, holes...]]} in decimetres; kind 0: asphalt, 1: slabs or concrete, 2: reddish slabs (pond_terraces.py).
 A pixel counts as paved if it is neither green nor brown over the years: a lawn that is worn in one spring is green in another, and a car stands on a
 drive only now and then. The photos are too coarse for the edges, so rectangles square to the house are fitted to these pixels, as large as pays:
 each has to begin at a house, a street or a cycle path, or at another one. To add a district of src/ui/map/districts.js, put its name in DISTRICTS and run this

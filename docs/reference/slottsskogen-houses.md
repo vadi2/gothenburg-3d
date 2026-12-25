@@ -18,6 +18,21 @@ In the game: `src/features/landmarks/pond-restaurant.js`. Its north front, terra
 - **Seen from above:** a low hipped roof of mid grey on the block; on the round part a grey roof that rises from the curve to a flat top, with machines and three large boxes along the east side; the canvas is cream. Rows of small tables outside it, and about forty white ones on the lawn in the north (23 in the game, clear of the paths).
 - **Guessed:** how steep the roofs are, the east side, the windows under the canvas.
 
+## Its terraces
+
+In the game: paving `pipeline/pond_terraces.py`, tables `src/yards/pond-terraces.js`, canopy `src/features/landmarks/pond-canopy.js`.
+
+- **Seen from above, 2025:** reddish slabs round the house as far as the trees on the shore, and a second piece by the path in the north, 2300 m2 together. On the large terrace in the south rows of tables for four, white and wood with dark chairs, and long tables of wood by the canopy; white tables in the north. The grey hall of the map at (-1180,2697) is a pale roof with a strip of glass along its east side.
+- **Guessed:** that this roof stands on posts and has a bar under it, its height, the railing, how the chairs look, and the exact place of each table.
+
+## The park's work yard by Vedbacken, -1915,2715
+
+In the game: `src/features/landmarks/park-yard.js`, `src/features/park-yard-vans.js`; the asphalt in `pipeline/asphalt_yards.py`, one store cut in `pipeline/blocks/park_yard.py`.
+
+- **Measured:** the outlines and heights of the houses.
+- **Seen from above, 2025:** asphalt between all the houses and in the turning place before them; pale, grey and blue-grey roofs; five containers, one of them blue and one rust red; a skip, a row of red machines, about nine vans. Four sheds and a hexagon of the map are gone.
+- **Guessed:** every wall, what the machines are, and what stands in the open store.
+
 ## Three more roofs
 
 T52 put the houses that the map did not have in place; these are closer to the photo of 2025. Looks in `src/buildings/districts/anggarden-new.js`.
