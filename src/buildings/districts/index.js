@@ -64,6 +64,7 @@ import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as guldhedenSingles from './guldheden-singles.js';
 import * as haga from './haga.js';
+import * as hagaSheds from './haga-sheds.js';
 import * as handelshogskolan from './handelshogskolan.js';
 import * as kommendantsangen from './kommendantsangen.js';
 import * as idegranen from './idegranen.js';
@@ -84,6 +85,7 @@ import * as majornaForties from './majorna-forties.js';
 import * as majornaSlopes from './majorna-slopes.js';
 import * as stigbergstorget from './stigbergstorget.js';
 import * as kyrkbyn from './kyrkbyn.js';
+import * as quayCourts from './quay-courts.js';
 import * as varvindsgatan from './varvindsgatan.js';
 import * as landala from './landala.js';
 import * as landalaTown from './landala-town.js';
@@ -333,6 +335,7 @@ const DISTRICTS = [
   krokslattRoofs, // only roofs, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
   kungSverre,
   kyrkbyn,
+  quayCourts,
   varvindsgatan,
   kiosks,
   vallgraven,
@@ -438,6 +441,7 @@ const DISTRICTS = [
   gropegardsgatan, // before the guess for industrial land
   works,
   annedalSlabs,
+  hagaSheds,
   konstepidemin,
   kommendantsangen,
   handelshogskolan,

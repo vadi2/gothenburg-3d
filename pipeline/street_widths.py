@@ -208,9 +208,9 @@ def runs(segs, widths, ends):
         yield run
 
 
-def kerb(edges, streets, mark, side):
+def kerb(edges, streets, mark, side, reach=REACH):
     """How far away the edge of this street is on that side. None without one, or if another street comes before it."""
-    d, o = edges.beside(mark, side, REACH), beyond(streets, mark, side)
+    d, o = edges.beside(mark, side, reach), beyond(streets, mark, side)
     return d if d and (o is None or o > d) else None
 
 
