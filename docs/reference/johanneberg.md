@@ -79,7 +79,7 @@ living lab (reference only).
 walls of 14.4, 22.8 and 32.5 m above the city's laser ground.
 
 **Corner houses.** In the aerial photo the ridge turns with the walls on every corner of the brick blocks, with a hip on the outside; so it does on the corner of Johannebergsskolan (1001,1842), the wing at 470,1856 and the
-C round a yard at 197,1327. They have `bend` in their look (`CORNERS` in `johanneberg-north.js`): without it a house that fills most of its box got one saddle roof over the whole box, a gable towards the street, and at 197,1327 a bare wall over the yard.
+C round a yard at 197,1327. They have `bend` in their look (the brick blocks through `CORNERS` in `johanneberg-north.js`): without it a house that fills most of its box got one saddle roof over the whole box, a gable towards the street, and at 197,1327 a bare wall over the yard.
 **Still wrong:** the wedge-shaped halves of the corners at 659,1575 and 583,1505 are flat, because their outlines are too pointed for a sloping roof.
 
 **Every height in Johanneberg, Landala and Landala Egnahem was compared again** with the roof edges of the base map and the laser ground at half a metre (428 houses). 382 were within 1.2 m.
