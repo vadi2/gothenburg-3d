@@ -29,8 +29,8 @@ For `src/buildings/districts/vastra-torpa.js`, `torpa-bays.js`, `torpa-hospital.
 For `torpa-hospital.js`, `torpa-school.js` and `pipeline/blocks/torpa_hospital_office.py`.
 - **The hospital for lung diseases, 3986,-695 to 4066,-729.** Most of it built 1911 to 1913 to drawings by E. Torulf, partly paid from Sven Renström's fund: the main building of stone, the smaller houses
   of wood, in a large park ([Göteborgs stadsmuseum](https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_2_del_1.pdf), part II, page 79). From the base map: outlines and the height of the eaves of
-  its nine parts. From [A]: orange tiles, hipped heads, a long gabled wing, dormers, terraces on the ground floor, low houses under red sheet. Not built: the cross gables on the long wing, the middle head and the eastern wing, and the eastern wing's dormers.
-- **The office with the glass roof, 3972,-1919 to 4027,-1905.** From the base map: six parts and their eaves. From [A]: dark grey hipped sheet roofs (the wide middle is flat inside its slopes in the game), one large lantern of glass; a second, small one is not built.
+  its nine parts. From [A]: orange tiles, hipped heads, a long gabled wing, dormers, terraces on the ground floor, low houses under red sheet. The gables across the roofs are where [A] shows them; their widths are read off to about a metre.
+- **The office with the glass roof, 3972,-1919 to 4027,-1905.** From the base map: six parts and their eaves. From [A]: dark grey hipped sheet roofs (the wide middle is flat inside its slopes in the game), a square pyramid of glass and a small pointed one between the wings; how high they are is guessed.
 - **The curved school, 4156,-1019 to 4186,-1055.** From [A]: the entrances are in the yard, in two blocks that step forward. The terrain is 1.5 m above the first floor there and 2 m below it at the road.
 - The colour of the render of all three is a reading of thin pale edges in [A].
 - The dark hall at 3925,-1626 is the back of the works in front of it, on the edge of a wood: no door and no path shows from above, so it has none.
@@ -53,6 +53,14 @@ For `torpa_north_works.py`, `torpa_crescent.py`, `bjorkekarr_villas.py`, `missin
 - **The curved house, 2979,-2088.** Base map: outline, eaves 6.4 m. [A]: three parts, the middle one higher (2.6 m by its shadow).
 - **Six villas, 4437 to 4503, -935 to -855.** Base map: house and annex, every corner and eaves. [A]: tiles in orange, one yellow-brown; dark felt on the annexes.
 - **Two tall blocks, 4142,-784 and 4171,-754.** [A]: three and four fields of solar cells and balconies along the south-eastern side.
+
+## Yards, fences and the ball court
+All from [A] of 2025, read off to about a metre, unless it says something else.
+- **Asphalt** round the hotel by the motorway, the home by the tram, the flats at 4005,-1815, the three low houses by Torpagatan and north of the old hospital, with 14 rows of marked places; the number of cars in each is the number in the photo.
+- **Gravel** at the nurseries 4180,-1605 and 4185,-1850 and the school 4190,-980. What stands there is invented.
+- **The hotel's pool, 3985,-2003:** 15.4 by 7.9 m, slabs round it and a lawn in the east.
+- **The ball court behind the school, 3910,-899:** 34.4 by 18.4 m of artificial grass. Its wire fence is where the city's survey has one; that it is 3 m high is the game's rule for ball courts.
+- **Walls, fences and hedges from x 3901 east:** the city's survey (532 walls, 185 fences, 315 hedges). It gives the walls' heights; what the fences look like is the game's.
 
 ## Guessed
 - Which windows of a row have bays: the drawings in [B] give one to each living room, the game puts them at two of every four windows on the southern long side (the western one of a row that runs due north and south). None on the gables yet.

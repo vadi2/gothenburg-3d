@@ -13,7 +13,7 @@ const office = (more) => ({ style: LAMELLA, fresh: 1, plain: 1, walls: ['#ddd6c2
 // Middle of each part (x east, z south, metres) and its look.
 const HOUSES = [
   // The hospital from west to east: a head under a hipped roof, the long wing with its terrace, the tall head in the middle, a link, the wing across, low houses under red sheet.
-  [3986.5, -695.6, ward({ roof: 'gabled' })], [4011.2, -697, terrace], [4007.9, -704.9, ward({ roof: 'gabled', dormers: 3 })], [4032, -714, ward({ dormers: 2 })],
+  [3986.5, -695.6, ward({ roof: 'gabled' })], [4011.2, -697, terrace], [4007.9, -704.9, ward({ roof: 'gabled' })], [4032, -714, ward()],
   [4048.1, -712.4, terrace], [4044.4, -721.2, ward({ roof: 'gabled', ridge: [0.92, 0.38] })], [4049.3, -729.5, ward({ pitch: 1 })], [4066.2, -729.1, shed], [4061.2, -736, shed],
   // The office: the pavilion at the street, the northern wing, the middle, two wings round a court, glass between them, the head in the east.
   [3972.1, -1919.2, office()], [4000.1, -1918, office()],
