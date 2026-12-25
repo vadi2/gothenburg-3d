@@ -3,7 +3,7 @@
 import { balconySides, lookSides, pairBays } from '../../buildings/attached.js';
 import { classify, chance, storeys } from '../../buildings/classify.js';
 import { doorBay } from '../../buildings/openings.js';
-import { inside, orient, signedArea, toSegment } from '../../buildings/shapes.js';
+import { inside, orient, outsideCorner, signedArea, toSegment } from '../../buildings/shapes.js';
 import { LOOKS } from '../../buildings/suburbs.js';
 import { AVENYN, AVENYN_WIDTH, footAt, SEEN } from '../../buildings/colours.js';
 import { BAY, LAMELLA, LANDSHOVDING, MODERN, STONE, TIGHT_BAY, WOOD } from '../../buildings/styles.js';
@@ -39,6 +39,29 @@ function styleOf(b, rings) {
  * drawn (over the door of a stairwell, on a wall against a neighbour, at a house near the limits of three and twelve floors), never less.
  */
 export function balconiesOf(b) {
+  const art = LOOKS[b.look]?.art?.filter((a) => a.kind === 'front' && a.stacks);
+  return art?.length ? [...stacksOf(b), ...frontStacks(orient(b.r[0], true), art)] : stacksOf(b);
+}
+
+/** Those of the walls drawn after a photo, in the same form: see front() in districts/tower-fronts.js. */
+function frontStacks(r, art) {
+  const out = [];
+  for (let i = 0; i < r.length; i += 2) {
+    const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = Math.max(1, Math.floor(L / BAY[LAMELLA] + 0.25));
+    for (const a of art) {
+      if ((a.to && (dy * a.to[0] - dx * a.to[1]) / L < 0.9) || L < (a.min ?? 4) || L > (a.max ?? Infinity)) continue;
+      for (const [p, q] of a.stacks) {
+        const [u, v] = a.inner && outsideCorner(r, k) ? [1 - q, 1 - p] : [p, q];
+        const [from, to] = a.only ? [Math.round(u * bays) / bays, Math.max(Math.round(u * bays) + 1, Math.round(v * bays)) / bays] : [u, v], m = (from + to) / 2;
+        out.push([r[i] + dx * m, -r[i + 1] - dy * m, ((to - from) * L) / 2 + 0.1]);
+      }
+    }
+  }
+  return out;
+}
+
+/** Those one to so many bays: by the look's `balcony`, or by chance. */
+function stacksOf(b) {
   const rings = b.r.map((r, i) => orient(r, i === 0)), r = rings[0], j = chance(b), look = LOOKS[b.look];
   let rows; // [its options, the walls it hangs on], for every entry of a list
   if (look?.balcony) rows = [look.balcony].flat().map((own) => [own, lookSides(r, own).sides]);
