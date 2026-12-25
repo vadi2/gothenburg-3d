@@ -1,7 +1,8 @@
-// Named houses in the western half of Toltorp in Mölndal. Toltorpsskolan: the white house of 1931 with its gym, and the red wooden one of 1918, cut apart by
+// Named houses, and roofs made of several parts, in the western half of Toltorp in Mölndal. Toltorpsskolan: the white house of 1931 with its gym, and the red wooden one of 1918, cut apart by
 // pipeline/blocks/toltorp_school.py. Sources, and what is a guess: docs/reference/toltorp.md.
 import { LAMELLA, STONE, WOOD } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { houseAt, settleHouses } from './settle.js';
+import { ROOFS } from './toltorp-west-roofs.js';
 
 const TILES = '#c8714d', RED = '#8c3a2d', STONE_FOOT = '#8d867b', YARD = [-0.69, -0.72]; // the way the front of 1918 faces, [east, north]
 const white = (more) => ({ style: LAMELLA, plain: 1, walls: ['#e9e7df'], lights: 0, ...more });
@@ -24,8 +25,20 @@ const HOUSES = [
   [959.3, 4094.1, 'toltorpSchoolWhite', undefined, 0, undefined, 3], [975, 4078, 'toltorpSchoolLink'], [982.2, 4092, 'toltorpSchoolGym'], [986.5, 4108.5, 'toltorpSchoolRed'],
 ];
 
+// Houses made of several parts, and three in a row: x, z, the roof in the words of gables.js, and its colour. The other roofs are in toltorp-west-roofs.js.
+const PARTS = [
+  [756, 3489.4, 'Hip d@0.5:7', '#4d4642'], [772.5, 3494.9, 'Hip d@1:7', '#4d4642'], [789.5, 3500.4, 'Hip d@1.5:7', '#4d4642'], // three houses in a row, a wide window in each roof to the south
+  [704.2, 3987.8, 'UD@0:4.6'], [618, 3334.8, 'W', '#b26a50'],
+  [389.2, 3797.9, undefined, '#4a4540'], [382.6, 3802.9, undefined, '#c9d0d6'],
+  [920.5, 3315.5, 'V ~0.3', '#8a8468'], [918.5, 3323.4, 'V ~0.3', '#8a8468'], [925.6, 3323.2, undefined, '#b9685a'],
+];
+
 export const settle = (buildings) => {
   const found = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]) b.gables = LOOKS[b.look].gables;
+  for (const b of buildings) {
+    if (LOOKS[b.look]) b.gables = LOOKS[b.look].gables;
+    const roof = !b.mh && (houseAt(PARTS, b.r[0]) ?? houseAt(ROOFS, b.r[0]));
+    if (roof) { b.gables = roof[2]; b.rc = roof[3] ?? b.rc; }
+  }
   return found;
 };
