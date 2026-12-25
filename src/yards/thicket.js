@@ -12,9 +12,28 @@ const WOODS = [
   [-2840, 358, -2861, 342, -2876, 334, -2874, 341, -2858, 366, -2844, 388, -2833, 388],
   [-2961, 340, -2976, 331, -2979, 310, -2972, 310, -2965, 328],
   [-2970, 286, -2981, 286, -2981, 272, -2977, 258, -2969, 260, -2968, 276],
+  // The hill under Masthuggskyrkan, read off the city's aerial photo of 2025: closed down both flanks
+  [-1838, 1088, -1820, 1084, -1806, 1090, -1800, 1100, -1796, 1115, -1797, 1145, -1802, 1158, -1804, 1175, -1800, 1190, -1802, 1200, -1818, 1196, -1822, 1188, -1826, 1172, -1826, 1132, -1831, 1112, -1838, 1105],
+  [-1778, 962, -1770, 968, -1757, 979, -1746, 988, -1730, 1000, -1712, 1006, -1706, 1012, -1707, 1030, -1720, 1034, -1746, 1036, -1753, 1020, -1752, 1003, -1762, 1000, -1764, 1010, -1776, 1010, -1780, 1000, -1781, 985],
+  [-1833, 968, -1822, 972, -1818, 985, -1825, 1000, -1832, 1004],
+  [-1838, 1052, -1826, 1052, -1822, 1066, -1812, 1064, -1806, 1072, -1804, 1088, -1820, 1084, -1828, 1076, -1838, 1074],
+  [-1752, 1156, -1744, 1157, -1740, 1168, -1743, 1180, -1750, 1178, -1753, 1168],
+  [-1672, 1095, -1661, 1095, -1659, 1126, -1668, 1126, -1671, 1110],
   // Slottsskogen, the slope behind Plikta, on both sides of the steps
   [-1283, 1926, -1272, 1980, -1290, 1979, -1310, 1969, -1316, 1958, -1303, 1950, -1297, 1938, -1290, 1926],
   [-1271, 1993, -1290, 1987, -1277, 2001, -1266, 2020, -1253, 2008, -1262, 1998],
+];
+// On top of that hill: low bushes alone in the hollows between the bare ridges, no trees.
+const HOLLOWS = [
+  [-1779, 1047, -1768, 1050, -1767, 1066, -1777, 1064],
+  [-1761, 1064, -1753, 1064, -1751, 1079, -1759, 1080],
+  [-1801, 1016, -1794, 1016, -1792, 1034, -1800, 1040],
+  [-1713, 1098, -1704, 1098, -1705, 1116, -1712, 1116],
+  [-1711, 1142, -1704, 1142, -1703, 1160, -1711, 1164],
+  [-1700, 1167, -1691, 1172, -1686, 1182, -1692, 1187, -1701, 1177],
+  [-1799, 1056, -1788, 1053, -1785, 1064, -1796, 1072],
+  [-1728, 1040, -1712, 1040, -1700, 1052, -1706, 1062, -1722, 1052],
+  [-1800, 1176, -1786, 1172, -1770, 1176, -1772, 1184, -1788, 1184, -1798, 1192],
 ];
 // Lilac left to grow, in the cathedral's yard: along the gravel to its front, and round the church (docs/reference/landmarks-compared.md).
 const LILACS = [
@@ -30,6 +49,7 @@ const STEP = 3.4, LEN = 2.6; // m between places, and along a row of two bushes
 const SORTS = [
   { tint: [0.13, 0.24, 0.07], h: 2.2, wide: 1.5 }, { tint: [0.17, 0.29, 0.085], h: 1.5, wide: 1.35 }, { tint: [0.11, 0.2, 0.065], h: 2.8, wide: 1.6 }, { tint: [0.2, 0.31, 0.1], h: 1.1, wide: 1.2 },
 ];
+const LOW = [{ ...SORTS[1], h: 0.9 }, { ...SORTS[3], h: 0.6 }];
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 /** Generator. Adds the bushes. */
@@ -48,7 +68,8 @@ export function* placeThickets({ free, crowded, add }) {
       yield;
     }
   }
-  for (const ring of WOODS) {
+  for (const ring of [...WOODS, ...HOLLOWS]) {
+    const sorts = HOLLOWS.includes(ring) ? LOW : SORTS;
     const xs = ring.filter((_, i) => !(i % 2)), zs = ring.filter((_, i) => i % 2);
     for (let z = Math.min(...zs); z < Math.max(...zs); z += STEP) {
       for (let x = Math.min(...xs); x < Math.max(...xs); x += STEP) {
@@ -56,7 +77,7 @@ export function* placeThickets({ free, crowded, add }) {
         // Clumps of one sort some 8 m wide; a third of a wood stays open to look and walk through.
         const cx = Math.floor(px / 8), cz = Math.floor(pz / 8);
         if (!inside(ring, px, pz) || hash(cx, cz, 73) < 0.3) continue;
-        const sort = SORTS[Math.floor(hash(cx, cz, 74) * 0.999 * SORTS.length)], a = hash(x, z, 75) * Math.PI, dx = Math.sin(a), dz = Math.cos(a);
+        const sort = sorts[Math.floor(hash(cx, cz, 74) * 0.999 * sorts.length)], a = hash(x, z, 75) * Math.PI, dx = Math.sin(a), dz = Math.cos(a);
         if ([-1, 0, 1].some((q) => !free(px + dx * q, pz + dz * q, 0.6 + sort.wide * 0.5) || crowded(px + dx * q, pz + dz * q, 1.5))) continue;
         Object.assign(add(px, pz, dx, dz, LEN, 'wild', 'thicket', hash(px, pz, 76), sort.h * (0.8 + 0.4 * hash(px, pz, 77))), { tint: sort.tint, wide: sort.wide });
       }
