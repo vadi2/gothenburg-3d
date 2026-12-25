@@ -42,6 +42,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `gable`: end walls without windows, in this colour.
  * `gates`: a shed or a row of garages has its doors on the wall that faces this way, [east, north], instead of on one by lot.
  * `glazed`: balconies with glass fronts.
+ * `grounded`: 1 for doors on the real ground of a long wall that crosses a hollow or a slope, not only on the line between its corners, see districts/ground-doors.js.
  * `h`: height in decimetres and how much it varies.
  * `hall`: so many rows of windows, however high the walls.
  * `hearth`: 1 for a chimney on a home under 60 m2 too.

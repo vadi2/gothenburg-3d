@@ -70,6 +70,7 @@ export const LOOKS = {
   southNew: slab('#dfdbd0', { roof: 'flat', tiles: undefined, felt: '#59636c', cap: '#6d767d', board: 0.3 }),
   southGarage: { ...HOGSBO.hogsboShed, walls: ['#7c5d53'], brick: 1, cap: '#3f474b', felt: '#3f474b' },
 };
+for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.grounded = 1;
 
 // Middle of each house (x east, z south, metres) and its look.
 const HOUSES = [
