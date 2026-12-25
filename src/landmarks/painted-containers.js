@@ -7,7 +7,7 @@ const FIELDS = [TEAL, RED, CREAM, NIGHT, YELLOW, PINK, GREEN, ORANGE], FROM = [-
 const LONG = 6.06, WIDE = 2.44, TALL = 2.59, GATE = [12.45, 15.35]; // m along the wall
 const ANGLE = Math.atan2(TO[1] - FROM[1], TO[0] - FROM[0]), END = Math.hypot(TO[0] - FROM[0], TO[1] - FROM[1]);
 const box = (u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
-const CONTAINERS = [0.1, 6.25].map((u) => box(u, u + LONG, -WIDE, 0)), HOARDING = box(GATE[1] + 0.1, END, -0.2, -0.1);
+const CONTAINERS = [0.1, 6.25].map((u) => box(u, u + LONG, -WIDE, 0)), HOARDING = box(GATE[1] + 0.1, END, -0.2, -0.1), PLANKS = box(-0.8, 0.1, -0.2, -0.1);
 
 function build(s, _ring, ground) {
   const cos = Math.cos(ANGLE), sin = Math.sin(ANGLE), world = ([u, v]) => [FROM[0] + u * cos - v * sin, FROM[1] + u * sin + v * cos];
@@ -15,9 +15,9 @@ function build(s, _ring, ground) {
   s.at(...FROM, ANGLE);
   const floor = Math.max(...[0, END / 2, END].map((u) => ground(...world([u, 0]))));
   /** One container: ribs on every wall but the painted front. */
-  const container = (r, y, k, plain) => {
-    s.prism(r, y - (plain ? 0.3 : 0), y + TALL, k, k, k);
-    s.windows(r, y + 0.16, y + TALL - 0.16, k, { step: 0.28, gap: 0.12, out: 0.035, filter: (a) => !plain || a !== r[2] });
+  const container = (r, y, k, painted) => {
+    s.prism(r, y - (painted ? 0.3 : 0), y + TALL, k, k, k);
+    s.windows(r, y + 0.16, y + TALL - 0.16, k, { step: 0.28, gap: 0.12, out: 0.035, filter: (a) => !painted || a !== r[2] });
   };
   /** A flat shape on the front, which looks north: [u, height] points, `o` m proud of it. */
   const paint = (points, o, k) => { for (let i = 1; i + 1 < points.length; i++) { const [a, b, c] = [points[0], points[i], points[i + 1]].map(([u, y]) => [u, o, floor + y]); s.tri(a, b, c, k, true); } };
@@ -44,7 +44,7 @@ function build(s, _ring, ground) {
   const [g0, g1] = GATE, top = box(g1 + 0.15 - LONG, g1 + 0.15, -WIDE, 0), legs = [[g1, -0.12], [g1, 0.12 - WIDE]];
   container(top, floor + TALL + 0.03, RUST);
   for (const [u, v] of legs) s.box(u - 0.1, u + 0.1, v - 0.1, v + 0.1, floor - 0.3, floor + TALL + 0.03, STEEL);
-  s.prism(HOARDING, floor - 0.3, floor + 2.1, PLY, PLY);
+  for (const r of [HOARDING, PLANKS]) s.prism(r, floor - 0.3, floor + 2.1, PLY, PLY);
   s.windows(HOARDING, floor + 0.02, floor + 2.08, PLY, { step: 1.22, gap: 0.03, out: 0.015 });
   // A string of lamps from the red container to the far end of the wall.
   const from = [g0 - 2, -0.2, floor + 2 * TALL + 1.3], to = [1, -1, floor + TALL + 2.4];
@@ -54,7 +54,7 @@ function build(s, _ring, ground) {
     const t = i / 16, p = from.map((x, k) => x + (to[k] - x) * t - (k === 2 ? 3.2 * t * (1 - t) : 0));
     s.rope(last, p); s.beam([p[0], p[1], p[2] - 0.14], p, 0.05, 0.03, CREAM, 5); last = p;
   }
-  return [...CONTAINERS, HOARDING, ...legs.map(([u, v]) => box(u - 0.1, u + 0.1, v - 0.1, v + 0.1))].map((r) => r.map(world));
+  return [...CONTAINERS, HOARDING, PLANKS, ...legs.map(([u, v]) => box(u - 0.1, u + 0.1, v - 0.1, v + 0.1))].map((r) => r.map(world));
 }
 
 export const PAINTED_CONTAINERS = { name: 'Hugo Hammars kaj, painted containers', e: -828, n: 177, build };

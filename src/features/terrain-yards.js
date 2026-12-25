@@ -136,7 +136,7 @@ const spot = ({ x, z, rot }, a, b) => [x + a * Math.cos(rot) + b * Math.sin(rot)
 const isPort = (e) => e.c === 'asphalt' && e.yard === 3;
 
 /** Industrial land that lies empty, seen on the aerial photo of 2025: the quay by Hugo Hammars kaj, in m, x and z. */
-const EMPTY = [[-916, -260, -878, -289, -745, -262, -790, -172, -842, -172]];
+const EMPTY = [[-916, -260, -878, -289, -745, -262, -790, -172, -842, -172, -912, -205, -918, -222]];
 
 const APART = 2.5; // m between the points that must be free: no car fits between two of them
 

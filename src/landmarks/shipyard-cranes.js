@@ -28,7 +28,7 @@ export const yardCrane = (c, tips) => (s, _ring, ground) => {
   // The rails lie flush, so that a bike can cross them; they end where the pier does.
   for (const v of [-7.5, 7.5]) for (let u = -40; u < 40; u += 4) {
     const a = h(u, v), b = h(u + 4, v);
-    if (Math.abs(a - h(0, v)) < 0.3 && Math.abs(b - h(0, v)) < 0.3) s.quad([u, v - 0.11, a + 0.05], [u + 4, v - 0.11, b + 0.05], [u + 4, v + 0.11, b + 0.05], [u, v + 0.11, a + 0.05], STEEL);
+    if (Math.abs(a - h(0, v)) < 0.3 && Math.abs(b - h(0, v)) < 0.3) s.quad([u, v - 0.11, a + 0.07], [u + 4, v - 0.11, b + 0.07], [u + 4, v + 0.11, b + 0.07], [u, v + 0.11, a + 0.07], STEEL); // over the asphalt of car-park-ground.js
   }
   const p = parts(s, c, h), solids = p[c.kind]();
   const a = c.rail + c.slew;
@@ -169,7 +169,7 @@ export function parts(s, c, h) {
       s.railing(disc(4.3, 12), RING - 0.9, 1.05, PALE, 3); s.prism(disc(4.35, 12), RING - 1, RING - 0.9, STEEL, STEEL, STEEL);
       ladder([X + 0.95, Y * 0.95, 2.8], [X + 0.75, Y * 0.95, TOP + 1]);
       ladder([2.4, 0.2, TOP], [2.4, 0.2, RING - 1]);
-      flight([1.2, -Y, 2.8], [-4.6, -Y, TOP - 1.1]);
+      flight([1.8, -Y - 0.75, 2.8], [-4.6, -Y - 0.75, TOP]); s.box(-5.9, -4.6, -Y - 1.2, -Y - 0.15, TOP - 0.1, TOP, STEEL); // outside the frame, up to a landing beside it
 
       turn();
       const L = 40, a = c.luff, foot = [3.4, 23.6], P = (t) => [foot[0] + Math.cos(a) * L * t, foot[1] + Math.sin(a) * L * t], head = P(1);
