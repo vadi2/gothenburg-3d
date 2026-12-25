@@ -1,10 +1,9 @@
 // The yards of Brunnsboskolan and of the housing estate south of it (T72), after the city's aerial photo of 2025, to about half a metre: what the ground is
 // made of, and what stands on the playgrounds. Where each thing stands is seen; which sort it is was partly guessed from its shadow. See docs/reference/brunnsbo.md.
 import { SQUARE_GROUND } from './brunnsbo-square.js';
-import { TOWER_GROUND } from './brunnsbo-towers.js';
+import { disc, TOWER_GROUND } from './brunnsbo-towers.js';
 import { placesOf, thingsIn } from './skar-play.js';
 
-const disc = (x, z, r, deep = r) => Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * 2 * Math.PI; return [x + r * Math.sin(a), z + deep * Math.cos(a)]; });
 const LINE = 0.05, SQUARE = 0.54; // m: half as wide as a painted line, and a square of the chess board
 function line(x0, z0, x1, z1) {
   const l = Math.hypot(x1 - x0, z1 - z0), u = (-(z1 - z0) / l) * LINE, v = ((x1 - x0) / l) * LINE;

@@ -1,6 +1,9 @@
 // The yards between the pale tower blocks in the north of Brunnsbo (T72), after the city's aerial photo of 2025, to about half a metre: two play yards of sand,
 // a small green pitch by a paved place, the allotments north of it and beds. What grows in them is a guess. See docs/reference/brunnsbo.md.
-const disc = (x, z, r) => Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * 2 * Math.PI; return [x + r * Math.sin(a), z + r * Math.cos(a)]; });
+/** A round or oval outline. */
+export const disc = (x, z, r, deep = r) => Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * 2 * Math.PI; return [x + r * Math.sin(a), z + deep * Math.cos(a)]; });
+/** The point at `k`, 0 to 1, of the way from a to b. */
+export const between = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 
 // The southern allotment: raised beds in frames of planks on trodden ground. Its corners; where the beds lie along the short side (u) and the long one (v), 0 to 1.
 const PLOT = [[286, -2686], [304.2, -2680], [298, -2661], [279, -2666]];
@@ -24,10 +27,12 @@ export const TOWER_GROUND = [
   ['court', [[309, -2660], [311, -2650], [315.5, -2648], [315, -2639], [309, -2635], [303, -2636], [302, -2642], [306, -2650]]], // round the shed
 ];
 
-const mid = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 /** Low shrubs: from, to and how wide. features/brunnsbo-beds.js. */
 export const TOWER_BEDS = [
-  ...FRAMES.filter((_, i) => i % 5 < 3).map(([a, b, c, d]) => [mid(mid(a, b, 0.5), mid(d, c, 0.5), 0.12), mid(mid(a, b, 0.5), mid(d, c, 0.5), 0.88), 2.2]), // what grows in the frames
+  ...FRAMES.filter((_, i) => i % 5 < 3).map(([a, b, c, d]) => { // what grows in the frames
+    const from = between(a, b, 0.5), to = between(d, c, 0.5);
+    return [between(from, to, 0.12), between(from, to, 0.88), 2.2];
+  }),
   [[345.8, -2694], [346, -2684], 3], [[346.4, -2684], [349.6, -2670], 3],
   [[310, -2627], [316, -2622.5], 5], [[316, -2622.5], [313, -2611], 5],
   [[313.4, -2628.4], [321.6, -2625.8], 2], // under the tower's southern gable

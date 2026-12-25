@@ -47,7 +47,7 @@ const palePoint = (x, z, foot, behind) => [x, z, { ...pale, tip: PANEL, foot: [2
   dress: { stacks: [{ to: [-0.35, -0.93], u: 0.5, n: 2, w: 3, gap: 2.6, deep: 1.2, field: behind }] } }, 0, 0, GREY, 9];
 const BRICKS = '#c2ad80', DARK = '#454d53';
 /** A part of the old school: pale yellow brick under a low dark roof. */
-const school = (x, z, more) => [x, z, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, stack: 0, roof: 'gabled', pitch: 0.14, sheet: DARK, eaves: 0.4, soffit: WHITE, ...more }, 0, 0, DARK];
+const school = (x, z, more, top = DARK) => [x, z, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, stack: 0, roof: 'gabled', pitch: 0.14, sheet: DARK, eaves: 0.4, soffit: WHITE, ...more }, 0, 0, top];
 /** A hall of the works in the west and by the river: corrugated sheet. Roofs are measured, walls are a guess. */
 const works = (x, z, wall, more) => [x, z, { style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', ...more }];
 const BLUISH = '#66747d', LEVEL = { roof: 'gabled', pitch: 0.12, span: 30, hall: 1, noPlant: 1 };
@@ -103,7 +103,7 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   [186, -2282, { style: LAMELLA, walls: ['#564a43'], brick: 0, plain: 1, roof: 'flat', cap: '#303336' }, 0, 0, '#3f4144'], // the restaurant: low and dark
   [539.6, -2484.2, PAIRS], [532, -2461.7, PAIRS],
   planted(371.8, -2673.7), planted(387.3, -2635.8),
-  [418.3, -2716.9, { ...school(0, 0)[2], pitch: 0.2, sheet: '#9fd3bf' }, 0, 0, '#9fd3bf'], // at the end of the pale slab, under green copper; its walls are a guess
+  school(418.3, -2716.9, { pitch: 0.2, sheet: '#9fd3bf' }, '#9fd3bf'), // at the end of the pale slab, under green copper; its walls are a guess
   roofed(1557.3, -2628.9, '#e4e5e1', '#dcded6', { noPlant: 1 }), // the white hall before the dark one
   garages(468, -2700), garages(463, -2649), garages(442, -2579),
 ]);

@@ -3,7 +3,7 @@
 import { BoxGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SEATS, TABLES } from '../yards/brunnsbo-square.js';
-import { FRAMES } from '../yards/brunnsbo-towers.js';
+import { between, FRAMES } from '../yards/brunnsbo-towers.js';
 
 const SEAT = 0.45; // m, its height
 const STONE = new Color('#a8a39a').toArray(), PLANK = new Color('#7a6650').toArray(), GREEN = new Color('#2f7d5b').toArray(), WHITE = new Color('#d8dad8').toArray();
@@ -25,23 +25,24 @@ export default {
       ctx.addCollider(Float64Array.of(ax + v, az - u, bx + v, bz - u, bx - v, bz + u, ax - v, az + u), 'landmark');
     };
     const pieces = (a, b, step, make) => { // follows the ground
-      const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)), at = (k) => [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n];
-      for (let k = 0; k < n; k++) make(at(k), at(k + 1));
+      const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+      for (let k = 0; k < n; k++) make(between(a, b, k / n), between(a, b, (k + 1) / n));
     };
 
     for (const [a, b] of SEATS) {
       pieces(a, b, 2.4, (p, q) => {
         for (const side of [-0.165, 0, 0.165]) bar(p, q, 0.14, 0.05, SEAT - 0.05, PLANK, side);
-        const l = Math.hypot(q[0] - p[0], q[1] - p[1]), on = (d) => [p[0] + (q[0] - p[0]) * d / l, p[1] + (q[1] - p[1]) * d / l];
-        for (const d of [0.4, l - 0.6]) bar(on(d), on(d + 0.2), 0.42, SEAT + 0.15, -0.2, STONE);
+        const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        for (const d of [0.4, l - 0.6]) bar(between(p, q, d / l), between(p, q, (d + 0.2) / l), 0.42, SEAT + 0.15, -0.2, STONE);
       });
       solid(a, b, 0.5);
     }
     for (const [a, b] of TABLES) {
-      const on = (d) => [a[0] + (b[0] - a[0]) * d, a[1] + (b[1] - a[1]) * d], n = [(b[1] - a[1]) / 2.7 * 0.8, (a[0] - b[0]) / 2.7 * 0.8], m = on(0.5); // n: from the middle to a side, and a little beyond
       bar(a, b, 1.52, 0.06, 0.7, GREEN);
-      for (const d of [0.16, 0.72]) bar(on(d), on(d + 0.12), 1, 0.9, -0.2, STONE);
-      bar([m[0] - n[0], m[1] - n[1]], [m[0] + n[0], m[1] + n[1]], 0.02, 0.15, 0.76, WHITE); // the net, of sheet
+      for (const d of [0.16, 0.72]) bar(between(a, b, d), between(a, b, d + 0.12), 1, 0.9, -0.2, STONE);
+      // the net, of sheet: across the middle and a little beyond both sides
+      const [x, z] = between(a, b, 0.5), u = (b[1] - a[1]) / 2.7 * 0.8, v = (a[0] - b[0]) / 2.7 * 0.8;
+      bar([x - u, z - v], [x + u, z + v], 0.02, 0.15, 0.76, WHITE);
       solid(a, b, 1.52);
     }
     for (const f of FRAMES) f.forEach((a, i) => bar(a, f[(i + 1) % 4], 0.06, 0.55, -0.2, PLANK));
