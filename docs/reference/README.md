@@ -72,7 +72,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [landala-egnahem.md](landala-egnahem.md) | Landala Egnahem: brown boards under orange tiles, and every garden wall, fence and hedge where the city surveyed it |
 | [johanneberg.md](johanneberg.md) | Övre Johanneberg is pale render of six to eight floors under flat red-brown roofs in two steps, not brick; row by row, with the colour of each roof. Nedre Johanneberg is dark red-brown brick |
 | [overas.md](overas.md) | Överås and Bö: light walls and not one red wooden villa; Överåsgatan's very steep roofs, Smaragdödlan's yellow brick, Brödragatan's terraces under one low slope |
-| [karralund.md](karralund.md) | Brick slabs on Anders Zornsgatan and Iskällareliden, light render on Birkagatan, a new quarter of white boxes; garden walls, fences and hedges are the surveyed ones |
+| [karralund.md](karralund.md) | Brick slabs on Anders Zornsgatan and Iskällareliden, light render on Birkagatan, a new quarter of cream brick terraces and grey brick blocks; garden walls, fences and hedges are the surveyed ones |
 | [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | Yellow brick with black glazed bays under dark red sheet; Malmgården dark red-brown with one square tower; the museum's onion tower; the orange and blue station |
 | [krokslatts-parkgata.md](krokslatts-parkgata.md) | Which house is which in a photo over the valley: a black office, a car hall, white towers with pink fields, five brick towers in a white row |
 | [molndal-krokslatt.md](molndal-krokslatt.md) | The old mill at the map's south edge: red brick, white bands and panels, a yellow chimney; every villa roof in its own colour from the photo of 2021 |
@@ -84,6 +84,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [kalleback.md](kalleback.md) | Kallebäck: red-brown slabs with wide pale balconies, towers in fields of red and grey, Smörgatan's white, green and black towers with gold balconies, Kallebäcks Terrasser |
 | [buras.md](buras.md) | Buråsskolan, Kvarteret Rusken, the epidemic hospital and the slabs from Fridkullagatan to Fredriksdalsgatan |
 | [hokegardsgatan.md](hokegardsgatan.md) | The slabs on Krokslätts Parkgata and Hökegårdsgatan house by house, and the blocks of yellow brick south of them |
+| [toltorp-terraces.md](toltorp-terraces.md) | The five terraced rows on the hill at Toltorp, home by home |
 | [toltorp.md](toltorp.md) | The Mölndal side of Krokslätt, where the aerial photo of 2025 is blank: roofs from 2017 and 2021, the slabs on Häradsgatan, the red fences of Toltorpsgatan |
 | [teknikparken.md](teknikparken.md) | The long house by the sports ground at Chalmers: pale green sheet, solar panels and fans, dark plant rooms, three round stair towers |
 | [almedal.md](almedal.md) | The textile mill at Almedal: yellow-brown brick with dark red frames, a chimney of 32 m, three saw-teeth, a dye house with a dark grey gable |
