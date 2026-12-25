@@ -116,7 +116,7 @@ python3 -I pipeline/tram_banks.py public/data              # grass along the tra
 node pipeline/estate_lawns.mjs public/data                  # lawn between the post-war blocks of the suburbs
 python3 -I pipeline/garden_ground.py data-raw public/data   # lawn in place of paving in Kålltorp's yards and gardens
 python3 -I pipeline/johanneberg_ground.py public/data        # three places in Landala and Johanneberg it cannot see: two building sites that are none, a court
-python3 -I pipeline/small_parks.py data-raw public/data       # the entrance park of Slottsskogsvallen, two woods, a gravel pitch and a nursery; after all else that changes lawns, paths, trees, hedges
+python3 -I pipeline/small_parks.py data-raw public/data       # the entrance park of Slottsskogsvallen, Fjärdingsparken, two woods, a gravel pitch and a nursery; after all else that changes lawns, paths, trees, hedges
 python3 -I pipeline/park_walls.py data-raw public/data       # the walls in parks; after cemetery_walls.py, small_parks.py, stigberg_square.py, plot_edges.py and park_fences.py
 python3 -I pipeline/entrances.py data-raw                    # doors that OpenStreetMap has mapped, for the districts in src/buildings/districts/entrances-mapped.js
 python3 -I pipeline/yards_east.py public/data               # gardens and school yards in Överås and Kärralund; after build_terrain.py and car_park_ground.py
