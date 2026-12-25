@@ -61,6 +61,8 @@ globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js');
 settleHeights({ stats: {} }, buildings);
 const { stats } = extruder.build({ THREE, heightAt: () => 0, stats: {} }, buildings, new Map(), []);
-check(stats.hippedRoofs > 1900, `${stats.hippedRoofs} houses with a hipped roof over a bent outline (at least 1900)`);
+// A block round its yard has one hipped roof; cut into its houses, each has a piece that runs on over the next one (`joined` in suburbs.js). Both slope up to a ridge.
+const sloping = stats.hippedRoofs + stats.joinedRoofs;
+check(sloping > 2150, `${sloping} houses with a sloping roof over a bent outline (at least 2150): ${stats.hippedRoofs} hipped, ${stats.joinedRoofs} that run on over the next house`);
 check(stats.roofsWithDeck <= DECKS, `${stats.roofsWithDeck} with a sloping foot round a flat deck (at most ${DECKS})`);
 process.exit(bad ? 1 : 0);
