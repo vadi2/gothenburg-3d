@@ -6,7 +6,7 @@
 // Guesses: ground floors, doors and the walls towards the yard of the old post office; its brick is only known from the air. No signs.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { along, board, DOWN, field, ledge, range, UP } from './boards.js';
+import { along, board, DOWN, field, ledge, moved, range, UP } from './boards.js';
 import { edges } from './facade.js';
 
 const RIBS = 37; // ribbed sheet, see landmark-kit.js
@@ -49,16 +49,17 @@ const ROUND = [[2, 0], [2, 0.85], [1.88, 1.25], [1.6, 1.55], [1.2, 1.65]], OUTLI
 function balcony(f, P, t, y, iron) {
   const q = f.fine, V = ([a, d], h, more = 0) => P(t + a * (1 + more / 2), h, d + (d > 0 ? more : 0));
   range(OUTLINE.length - 1).forEach((i) => {
-    const a = OUTLINE[i], b = OUTLINE[i + 1], [ax, , az] = P(...[a[0], 0, a[1]]), [bx, , bz] = P(...[b[0], 0, b[1]]), len = Math.hypot(bx - ax, bz - az);
-    let n = [bz - az, 0, ax - bx]; const [mx, , mz] = P(0, 0, 0.5); if (n[0] * ((ax + bx) / 2 - mx - P.u[0] * t) + n[2] * ((az + bz) / 2 - mz - P.u[2] * t) < 0) n = n.map((v) => -v);
+    const a = OUTLINE[i], b = OUTLINE[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), o = [b[1] - a[1], a[0] - b[0]]; // o: out of the outline, along the wall and away from it
+    const n = P.u.map((v, k) => v * o[0] + P.n[k] * o[1]), inside = n.map((v) => -v);
     f.quad(iron, V(a, y - 0.2), V(b, y - 0.2), V(b, y), V(a, y), n);
     for (const [h, dir, hex] of [[y, UP, SLAB], [y - 0.2, DOWN, SLAB]]) f.tri(hex, V(a, h), V(b, h), P(t, h, 0), dir);
     q.quad(iron, V(a, y + 1.06, 0.1), V(b, y + 1.06, 0.1), V(b, y + 1.12, 0.1), V(a, y + 1.12, 0.1), n);
+    q.quad(iron, V(a, y + 1.06, 0.04), V(b, y + 1.06, 0.04), V(b, y + 1.12, 0.04), V(a, y + 1.12, 0.04), inside);
     q.quad(iron, V(a, y + 1.12, 0.1), V(b, y + 1.12, 0.1), V(b, y + 1.12, 0.04), V(a, y + 1.12, 0.04), UP);
     const bars = Math.max(1, Math.round(len / 0.16)), at = (k) => [a[0] + ((b[0] - a[0]) * k) / bars, a[1] + ((b[1] - a[1]) * k) / bars], s = 0.03 / len;
     for (const k of range(bars)) { // each bar bends outwards, and shows from both sides
       const c = at(k), e = at(k + s * bars);
-      for (const m of [n, n.map((v) => -v)]) q.quad(iron, V(c, y, 0), V(e, y, 0), V(e, y + 1.06, 0.1), V(c, y + 1.06, 0.1), m);
+      for (const m of [n, inside]) q.quad(iron, V(c, y, 0), V(e, y, 0), V(e, y + 1.06, 0.1), V(c, y + 1.06, 0.1), m);
     }
   });
 }
@@ -87,23 +88,24 @@ function streetFront(f, { P, parts, balcony: round = [], french = [], window, do
   }
   for (const [a, b] of wide) { field(f, P, FRAME, a - 0.08, b + 0.08, 0.25, 2.75, 0.02); const n = Math.round((b - a) / 1.6), w = (b - a) / n; for (const i of range(n)) field(f, P, SHOP, a + i * w + 0.05, a + (i + 1) * w - 0.05, 0.3, 2.65, 0.035); }
   for (const [a, b] of gates) { field(f, P, FRAME, a, b, 0.05, 2.7, 0.02); for (let t = a + 0.1; t < b - 0.1; t += 0.2) field(f.fine, P, SLAB, t, t + 0.06, 0.1, 2.6, 0.04); }
-  for (const t of dormers) { const c = colour(t), Q = Object.assign((a, y, d = 0) => P(a, y, d - 0.35), P); box(f, P, t - 1.4, t + 1.4, 0.35, 3.4, 18.45, street, c.roof, c.roof); pane(f, Q, t, 16.95, 1.2, 1.2, 1, seed); }
+  for (const t of dormers) { const c = colour(t); box(f, P, t - 1.4, t + 1.4, 0.35, 3.4, 18.45, street, c.roof, c.roof); pane(f, moved(P, -0.35), t, 16.95, 1.2, 1.2, 1, seed); }
 }
 
 /** The side towards the yard, all of pine: a gallery along every floor with doors and windows behind it. `Y` stands on the yard's wall and looks into the yard. */
-function yardFront(f, Y, t0, t1, boxes, deep, seed) {
+function yardFront(f, Y, t0, t1, corners, boxes, deep, seed) {
   const slope = (d) => EAVES + ((RIDGE - EAVES) * d) / deep; // `deep`: from the yard to the ridge
+  const [a, b] = [t0 + (corners[0] ? 1.52 : 0), t1 - (corners[1] ? 1.52 : 0)]; // where galleries meet in a corner of the yard, no parapet runs across the other one
   field(f, Y, PINE, t0, t1, 0, EAVES);
   for (const k of range(6)) {
     const y = k ? BRICK + 0.1 + (k - 1) * STOREY : 0.1;
     for (let t = t0 + 1.6, i = 0; t < t1 - 1.2; t += 2.7, i++) pane(f, Y, t, i % 2 ? y : y + 0.8, i % 2 ? 1 : 1.5, i % 2 ? 2.1 : 1.3, 1, seed + k);
     if (!k) continue;
-    ledge(f, Y, PINE_DARK, t0, t1, y - 0.25, y, 1.6);
-    for (const [d, n] of [[1.6, Y.n], [1.52, Y.n.map((v) => -v)]]) f.quad(PINE, Y(t0, y - 0.3, d), Y(t1, y - 0.3, d), Y(t1, y + 1.1, d), Y(t0, y + 1.1, d), n);
-    f.quad(PINE, Y(t0, y + 1.1, 1.52), Y(t1, y + 1.1, 1.52), Y(t1, y + 1.1, 1.6), Y(t0, y + 1.1, 1.6), UP);
+    ledge(f, Y, PINE_DARK, t0, t1, y - 0.25, y, 1.56);
+    for (const [d, n] of [[1.6, Y.n], [1.52, Y.n.map((v) => -v)]]) f.quad(PINE, Y(a, y - 0.3, d), Y(b, y - 0.3, d), Y(b, y + 1.1, d), Y(a, y + 1.1, d), n);
+    f.quad(PINE, Y(a, y + 1.1, 1.52), Y(b, y + 1.1, 1.52), Y(b, y + 1.1, 1.6), Y(a, y + 1.1, 1.6), UP);
   }
-  for (let t = t0 + 2.8; t < t1 - 0.5; t += 5.4) { const [x, , z] = Y(t, 0, 1.2); f.block(x, z, Y.n[0], Y.n[2], 0.25, 0, BRICK + 0.1 + 4 * STOREY, 0.25, CONCRETE); }
-  for (const [t, w, c] of boxes) { box(f, Y, t - w / 2, t + w / 2, 1.2, deep - 0.05, RIDGE - 0.02, slope, PINE, c.roof); for (const s of [-1, 1]) pane(f, Object.assign((a, y, d = 0) => Y(a, y, d - 1.2), Y), t + (s * w) / 4, 17.05, w / 4, 1.9, 1, seed + t); }
+  for (let t = t0 + 2.8; t < t1 - 0.5; t += 5.4) { const [x, , z] = Y(t, 0, 1.2); for (const s of [1, -1]) f.block(x + Y.n[0] * (s < 0 ? 0.25 : 0), z + Y.n[2] * (s < 0 ? 0.25 : 0), s * Y.n[0], s * Y.n[2], 0.25, 0, BRICK + 4 * STOREY - 0.1, 0.25, CONCRETE); }
+  for (const [t, w, c] of boxes) { box(f, Y, t - w / 2, t + w / 2, 1.2, deep - 0.05, RIDGE - 0.02, slope, PINE, c.roof); for (const s of [-1, 1]) pane(f, moved(Y, -1.2), t + (s * w) / 4, 17.05, w / 4, 1.9, 1, seed + t); }
 }
 
 function flats(p, f, drop) {
@@ -130,21 +132,22 @@ function flats(p, f, drop) {
   // The yard.
   const yard = (P) => { const [x, , z] = P(0, 0, -P.deep); return board([x, z], [P.u[0], P.u[2]], [-P.n[0], -P.n[2]]); };
   const ySE = yard(SE), yNE = yard(NE), ySW = yard(SW);
-  yardFront(f, ySE, flat(inS, SE), flat(inE, SE), [[17.2, 4.6, GREY], [31.8, 4.6, BLACK]], SE.deep - HALF, 11);
-  yardFront(f, yNE, flat(inE, NE), NE.len, [[14, 4.6, BROWN], [20.4, 4.6, BROWN], [26.4, 4.6, BROWN]], NE.deep - HALF, 12);
-  yardFront(f, ySW, flat(inS, SW), NARROW, [[18.7, 7.4, BROWN], [32.9, 8, BROWN], [47, 7.4, BLACK]], SW.deep - HALF, 13);
+  yardFront(f, ySE, flat(inS, SE), flat(inE, SE), [1, 1], [[17.2, 4.6, GREY], [31.8, 4.6, BLACK]], SE.deep - HALF, 11);
+  yardFront(f, yNE, flat(inE, NE), NE.len, [1, 0], [[14, 4.6, BROWN], [20.4, 4.6, BROWN], [26.4, 4.6, BROWN]], NE.deep - HALF, 12);
+  yardFront(f, ySW, flat(inS, SW), NARROW, [1, 0], [[18.7, 7.4, BROWN], [32.9, 8, BROWN], [47, 7.4, BLACK]], SW.deep - HALF, 13);
   for (const [ring, top] of [[[[0.9, -24.6], [-4.2, -29.3], [-0.1, -33.8], [5, -29.1]], 21.5], [[[-23.1, -43.4], [-26.7, -46.8], [-21.9, -51.9], [-18.3, -48.5]], 18]]) {
     f.walls(ring, -drop, top, PINE); f.quad(LID, ...ring.map(([x, z]) => [x, top, z]), UP); f.band(ring, top - 0.12, top + 0.06, 0.05, FRAME);
     for (const e of edges(ring)) { const P = along(e); for (let y = 0.3; y < top - 0.4; y += 0.45) field(f.fine, P, PINE_DARK, 0.3, e.len - 0.3, y, y + 0.16, 0.03); }
   }
-  for (const k of range(5)) { const y = BRICK + 0.1 + k * STOREY; ledge(f, ySE, PINE_DARK, 21.8, 24.2, y - 0.25, y, 3.9, 1.6); ledge(f, ySW, PINE_DARK, 47.8, 50, y - 0.25, y, 5.3, 1.6); }
+  for (const k of range(5)) { const y = BRICK + 0.1 + k * STOREY; ledge(f, ySE, PINE_DARK, 21.8, 24.2, y - 0.25, y, 4.3, 1.6); ledge(f, ySW, PINE_DARK, 47.8, 50, y - 0.25, y, 5.3, 1.6); }
 }
 
 // The old post office: 3 rows of 13 windows towards the north-west, blank fields at the corners; a lower wing along Herkulesgatan's side.
 const TALL = [[-7.9, -67.5], [-32.2, -41.9], [-41.8, -50.9], [-18.3, -75.7]], WING = [[-3.7, -47], [-16.4, -58.9], [-7.9, -67.5], [4.6, -55.7]];
 function post(p, f, drop) {
   for (const [ring, top, roof] of [[TALL, 13, GRAVEL], [WING, 9.2, PALE]]) { f.walls(ring, -drop, top, OLD); f.quad(roof, ...ring.map(([x, z]) => [x, top - 0.02, z]), UP); f.band(ring, top - 0.25, top + 0.08, 0.06, OLD_TRIM); f.band(ring, -drop, 0.4, 0.04, OLD_TRIM); }
-  f.quad(WHITE, [-12.4, 13.02, -70.9], [-8.2, 13.02, -67.2], [-18.8, 13.02, -54.4], [-24.3, 13.02, -58.4], UP);
+  f.quad(WHITE, [-12.4, 13.02, -70.9], [-8.2, 13.02, -67.2], [-19.9, 13.02, -55.3], [-24.3, 13.02, -58.4], UP);
+  const link = [[-39.2, -48.4], [-40.4, -46.9], [-38.7, -45.4], [-37.5, -46.8]]; f.walls(link, -drop, 3, OLD); f.quad(PALE, ...link.map(([x, z]) => [x, 3, z]), UP); // closes the alley; its height is a guess
   const rows = (e, first, n, pitch, list) => { const P = along(e); for (const i of range(n)) for (const y of list) pane(f, P, first + i * pitch, y, 1.35, 1.35, 1, 21 + y); };
   const [yard, , west, north] = edges(TALL);
   rows(west, 4.4, 13, (west.len - 8.8) / 12, [1.2, 4.7, 7.7, 10.7]); rows(north, 1.6, 6, (north.len - 3.2) / 5, [1.2, 4.7, 7.7, 10.7]); rows(yard, 20, 6, 2.3, [4.7, 7.7, 10.7]);
@@ -153,5 +156,6 @@ function post(p, f, drop) {
 
 export default [
   { name: 'Qvillestaden, Herkulesgatan', origin: [-1168.8, -1003.3], heading: 0, at: [-1183.6, -1024.1], door: [16, -18], fine: true, build(p, f, drop) { flats(p, f, drop); post(p, f, drop); },
+    solids: [[[14.2, -35.2], [17.8, -40.1], [16.4, -41.3], [12.8, -36.5]]], // a slot between the outlines of the data
     also: [[-1150.2, -1036.8], [-1209, -1046], [-1168.4, -1032.5], [-1191.3, -1051], [-1174.6, -1060.6], [-1193.8, -1062]] },
 ];
