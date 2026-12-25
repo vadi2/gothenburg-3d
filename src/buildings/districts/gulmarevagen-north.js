@@ -8,26 +8,30 @@ const FRAME = '#ecebe5', DOOR = '#5d4a3e', STEEL = '#4f5d67', PORCH = '#74838c',
 const NORTH = [0.16, 0.99], EAST = [0.99, -0.14], SOUTH = [-0.27, -0.96], WEST = [-0.93, 0.37];
 const window = (u, w, panes, from, to) => ({ win: panes, u, w, y: [from, to] }), door = (u) => ({ door: DOOR, u, w: 0.95, over: 1 });
 const once = (parts) => parts.map((p) => ({ ...p, once: 1 }));
-/** Homes `unit` metres wide with one slope of ribbed sheet that falls towards `low`. */
-const home = (low, pitch, unit, front, street, garden, side, more) => ({
-  style: LAMELLA, seed: 6, blind: 1, plain: 1, lights: 0, sober: 1, stack: 0, eaves: 0.3, soffit: FRAME, cap: FRAME, walls: [WALL],
+/** A house with one slope of ribbed sheet that falls towards `low`. */
+const sloped = (low, pitch) => ({
+  style: LAMELLA, seed: 6, plain: 1, lights: 0, sober: 1, stack: 0, eaves: 0.3, soffit: FRAME, cap: FRAME, walls: [WALL],
   roof: 'lean_to', steep: 1, pitch, ridge: [low[1], -low[0]], falls: low.map((d) => d * 1e5), sheet: STEEL,
-  terrace: { unit, white: FRAME, fronts: [{ to: front, parts: street }, { to: front.map((d) => -d), parts: garden }, ...[1, -1].map((s) => ({ to: [front[1] * s, -front[0] * s], parts: side }))] }, ...more,
+});
+/** Such a house of homes `units` metres wide, on the street, the garden and the ends. */
+const home = (low, pitch, units, front, street, garden, ends, more) => ({
+  ...sloped(low, pitch), blind: 1, terrace: { unit: units[0], white: FRAME, fronts: [{ to: front, parts: street }, { to: front.map((d) => -d), unit: units[1], parts: garden },
+    ...[1, -1].map((s) => ({ to: [front[1] * s, -front[0] * s], unit: units[2], parts: ends }))] }, ...more,
 });
 
 // 14 m along the street and 10 deep: one floor under the low edge with a porch along all of it, two towards the garden.
-const slope = (low) => home(low, 0.28, 14, low, [{ porch: PORCH, u: 0, w: 14, y: 2.62, deep: 2.2 }, door(6.4), window(1.4, 1.5, 2, 1, 2.15), window(4, 1.3, 1, 1, 2.15), window(8.6, 1.3, 1, 1, 2.15), window(11, 1.5, 2, 1, 2.15)],
-  [window(0.5, 2.4, 3, 0.35, 2.25), window(0.8, 1.7, 2, 3.4, 4.6)], once([window(2, 1.2, 1, 1, 2.15), window(6.4, 1.2, 1, 1, 2.15)]));
+const slope = (low) => home(low, 0.28, [14, 3.6, 8], low, [{ porch: PORCH, u: 0, w: 14, y: 2.62, deep: 2.2 }, door(6.4), window(1.4, 1.5, 2, 1, 2.15), window(4, 1.3, 1, 1, 2.15), window(8.6, 1.3, 1, 1, 2.15), window(11, 1.5, 2, 1, 2.15)],
+  [window(0.5, 2.4, 3, 0.35, 2.25), window(0.8, 1.7, 2, 3.4, 4.6)], once([window(1.6, 1.1, 1, 1, 2.15), window(5.2, 1.1, 1, 1, 2.15)]));
 // Two homes of two floors, 8 m each, under a roof that is nearly flat.
 const TWO = [door(0.8), window(2.5, 0.9, 1, 1.1, 2.2), window(4.9, 1.9, 2, 0.9, 2.2), { board: PANEL, raised: 1, u: 0.5, w: 6.8, y: [3.4, 5] }, window(0.8, 1.7, 2, 3.6, 4.8), window(3.4, 0.9, 1, 3.6, 4.8), window(5.2, 1.7, 2, 3.6, 4.8)];
 const GARDEN = [window(0.7, 2.6, 3, 0.35, 2.25), window(4.6, 1.8, 2, 0.8, 2.25), window(0.9, 1.9, 2, 3.6, 4.8), window(4.6, 1.8, 2, 3.6, 4.8)], ENDS = once([window(4.4, 0.9, 1, 1.1, 2.2), window(4.4, 0.9, 1, 3.7, 4.8)]);
-const two = (front, low = EAST, pitch = 0.05) => home(low, pitch, 7.6, front, TWO, GARDEN, ENDS);
+const two = (front, low = EAST, pitch = 0.05) => home(low, pitch, [7.6, 7.6, 7.6], front, TWO, GARDEN, ENDS);
 // The row along the main road: two homes of three floors in each house, low towards the road, a balcony towards the garden.
 const THREE = [...TWO, window(0.8, 1.7, 2, 6.4, 7.6), window(3.4, 0.9, 1, 6.4, 7.6), window(5.2, 1.7, 2, 6.4, 7.6)];
 const THREE_GARDEN = [...GARDEN, { balcony: '#7f91a8', u: 0.4, w: 5.8, y: 2.95, deep: 1.4 }, window(0.9, 1.9, 2, 6.4, 7.6), window(4.6, 1.8, 2, 6.4, 7.6)];
-const tall = home([0.98, 0.17], 0.18, 8, [0.98, 0.17], THREE, THREE_GARDEN, ENDS, { walls: [ROW] });
+const tall = home([0.98, 0.17], 0.18, [8, 7.2, 8], [0.98, 0.17], THREE, THREE_GARDEN, ENDS, { walls: [ROW] });
 // Four square houses with flats round the crossing in the middle.
-const flats = (low, front) => home(low, 0.095, 8, front, undefined, undefined, undefined, { blind: undefined, terrace: undefined, fresh: 1, balcony: { cols: ['#dfdfda'], every: 2, from: 0, to: front } });
+const flats = (low, front) => ({ ...sloped(low, 0.095), fresh: 1, balcony: { cols: ['#dfdfda'], every: 2, from: 0, to: front } });
 
 const shed = { style: PLAIN, plain: 1, walls: ['#bfb7a4'], roof: 'flat', noPlant: 1, cap: FRAME, rim: 0.12, deck: ['#5b6972'] }, garage = (front) => ({ ...shed, gates: front });
 const link = { ...shed, style: LAMELLA, walls: [ROW], shut: 1 };
@@ -36,19 +40,21 @@ const long = { style: LAMELLA, plain: 1, walls: ['#ddd4bc'], roof: 'hipped', til
 const office = { style: LAMELLA, plain: 1, stack: 0, walls: ['#8f7565'], brick: 1, roof: 'flat', cap: '#59656d', deck: ['#54626b'], solar: { at: [
   [-1427.4, -2857.7, -1427.4, -2841.3, 7], [-1408.7, -2850.5, -1389.4, -2850.5, 12], [-1381.5, -2850.1, -1364.7, -2850.1, 12.5], [-1414.5, -2831.9, -1389, -2831.9, 8], [-1420.5, -2834.4, -1420.5, -2814.1, 9.4], [-1383.4, -2834.4, -1383.4, -2812.5, 9.4]] } };
 
-// The middle of the box round each house, x east and z south in metres; for the homes the height of the low edge in decimetres.
+/** One look for all these houses, with the height of their low edge in decimetres. */
+const homes = (look, eaves, places) => all(look, places).map((p) => [...p, eaves, 1]);
+// The middle of the box round each house, x east and z south in metres.
 const HOUSES = [
-  ...all(slope(NORTH), [[-1576.2, -2878.6], [-1556.3, -2874.8]]).map((p) => [...p, 28, 1]),
-  ...all(slope(EAST), [[-1558.7, -2852.4], [-1561.8, -2831.9], [-1569.3, -2761.6], [-1571.8, -2740.6]]).map((p) => [...p, 28, 1]),
-  ...all(slope(WEST), [[-1623.7, -2775.9], [-1631.2, -2757.7]]).map((p) => [...p, 28, 1]),
-  ...all(slope(SOUTH), [[-1637.9, -2734.8], [-1617.8, -2728.2], [-1596.8, -2723.4]]).map((p) => [...p, 28, 1]),
-  ...all(two(WEST), [[-1528.2, -2847.6], [-1531.8, -2824.6], [-1534.3, -2800.6], [-1537.7, -2777.3], [-1540.3, -2754.1]]).map((p) => [...p, 55, 1]),
-  ...all(two(NORTH, NORTH), [[-1521.0, -2869.2], [-1505.7, -2711.7]]).map((p) => [...p, 55, 1]),
-  ...all(two(SOUTH, NORTH), [[-1517.8, -2732.8], [-1539.2, -2732.2], [-1575.8, -2720.5]]).map((p) => [...p, 55, 1]),
-  ...all(two(WEST, [0.88, -0.47], 0.125), [[-1588.7, -2860.8], [-1598.0, -2841.9]]).map((p) => [...p, 54, 1]),
-  ...all(flats(NORTH, SOUTH), [[-1603.3, -2819.6], [-1566.5, -2810.2]]).map((p) => [...p, 55, 1]),
-  ...all(flats(SOUTH, NORTH), [[-1612.2, -2794.1], [-1570.3, -2784.2]]).map((p) => [...p, 55, 1]),
-  ...all(tall, [[-1502.8, -2865.9], [-1497.0, -2847.9], [-1492.2, -2827.3], [-1487.2, -2806.6], [-1486.0, -2783.9], [-1489.7, -2760.3], [-1488.2, -2741.4], [-1478.8, -2723.7]]).map((p) => [...p, 83, 1]),
+  ...homes(slope(NORTH), 28, [[-1576.2, -2878.6], [-1556.3, -2874.8]]),
+  ...homes(slope(EAST), 28, [[-1558.7, -2852.4], [-1561.8, -2831.9], [-1569.3, -2761.6], [-1571.8, -2740.6]]),
+  ...homes(slope(WEST), 28, [[-1623.7, -2775.9], [-1631.2, -2757.7]]),
+  ...homes(slope(SOUTH), 28, [[-1637.9, -2734.8], [-1617.8, -2728.2], [-1596.8, -2723.4]]),
+  ...homes(two(WEST), 55, [[-1528.2, -2847.6], [-1531.8, -2824.6], [-1534.3, -2800.6], [-1537.7, -2777.3], [-1540.3, -2754.1]]),
+  ...homes(two(NORTH, NORTH), 55, [[-1521.0, -2869.2]]), ...homes(two([-0.41, 0.91], NORTH), 55, [[-1505.7, -2711.7]]),
+  ...homes(two(SOUTH, NORTH), 55, [[-1539.2, -2732.2], [-1575.8, -2720.5]]), ...homes(two([0.42, -0.91], NORTH), 55, [[-1517.8, -2732.8]]),
+  ...homes(two(WEST, [0.88, -0.47], 0.125), 54, [[-1588.7, -2860.8], [-1598.0, -2841.9]]),
+  ...homes(flats(NORTH, SOUTH), 55, [[-1603.3, -2819.6], [-1566.5, -2810.2]]),
+  ...homes(flats(SOUTH, NORTH), 55, [[-1612.2, -2794.1], [-1570.3, -2784.2]]),
+  ...homes(tall, 83, [[-1502.8, -2865.9], [-1497.0, -2847.9], [-1492.2, -2827.3], [-1487.2, -2806.6], [-1486.0, -2783.9], [-1489.7, -2760.3], [-1488.2, -2741.4], [-1478.8, -2723.7]]),
   ...all(link, [[-1500.2, -2858.3], [-1495.5, -2837.3], [-1490.5, -2816.9], [-1485.9, -2795.4], [-1488.8, -2772.2], [-1492.1, -2747.9], [-1476.1, -2715.7], [-1527.6, -2729.2]]),
   ...all(garage([0, 1]), [[-1566.5, -2875.2], [-1600.3, -2778.2], [-1588.0, -2774.8]]),
   ...all(garage([1, 0]), [[-1558.5, -2863.2], [-1561.2, -2842.4], [-1564.0, -2823.3], [-1570.9, -2771.2], [-1572.8, -2751.6], [-1575.2, -2730.6]]),

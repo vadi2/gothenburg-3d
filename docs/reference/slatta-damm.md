@@ -95,11 +95,11 @@ Outlines from Overture Maps, heights and slopes from the corners of the roofs in
 | **-1528,-2848** to -1540,-2754; -1521,-2869, -1506,-2712, -1518,-2733, -1539,-2732, -1576,-2720; -1589,-2861, -1598,-2842 | Houses of two floors, 16 by 10 m, roofs of 3 degrees; the last two 7 degrees, low towards the garden. Hedges divide the gardens behind the five in the middle in two, so two homes each | Made |
 | **-1603,-2820**, -1566,-2810, -1613,-2794, -1571,-2784 | Four square houses round the crossing, two floors, 5 degrees, each pair falling away from the street between them | Made; that they hold flats, and their balconies, are a guess |
 | **-1502,-2866** to -1479,-2724 | Row along the main road: eight houses of three floors, 10 degrees, low towards the road, with links of two floors; blue strips on the garden side | Made; the blue is drawn as the fronts of balconies |
-| Between them | 25 garages, most joined to the house | Made; which way their gates face is seen by the drives and cars |
+| Between them | 26 garages, most joined to the house | Made; which way their gates face is seen by the drives and cars |
 | Three shared gardens | Gravel paths, growing beds, two pits of sand, a dry stream of gravel between lawns, cold frames, beds under dark nets; copper-brown (beech) hedges round nearly every garden | Made; hedges and walls from the survey. What grows is not known |
 | **-1872,-2747** | House of 97 m in two parts along the wood, orange tiles, hipped at both ends, pale chimneys west of the ridge; two low stores north of it | Made; walls and balconies are a guess |
 | **-1392,-2838** | Large flat-roofed workplace across the main road, dark felt, six fields of solar panels, car parks on two sides | Made, all as high as its middle; brick is a guess |
-| x -1750 to -1640, z -2985 to -2740 | Villas by the wood; -1651,-2921 and -1682,-2888 with orange tiles, solar panels on -1685,-2784 | Outlines, heights and colours; walls by the game's own rule |
+| x -1750 to -1525, z -2990 to -2740, and four houses at -1365,-2944 | Villas by the wood, and a yard with its house on the rock; -1651,-2921 and -1682,-2888 with orange tiles, solar panels on -1685,-2784 | Outlines, heights and colours; walls by the game's own rule |
 | **-1704,-2730** | A meadow, though the map has a house | Taken away |
 
 ## The works in the east, two slabs, the pre-school and the filling station

@@ -1,7 +1,9 @@
 // The three shared gardens of the estate north of Gulmårevägen in Slätta Damm (T73), after the city's aerial photo of 2025, to about half a metre: gravel paths, growing beds, sand, cold frames.
 // The hedges round them: the city's survey, plot-edges.json. What grows in the beds and which sort the things in the sand are is not to be seen from above.
 
-const BED = 0.6, box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]; // BED: decimetres above the ground, over the gravel
+import { box } from './hogsbo-play.js';
+
+const BED = 0.6; // decimetres above the ground, over the gravel
 const over = (surface, rings) => rings.map((ring) => [surface, ring, undefined, BED]);
 const round = (x, z, r) => Array.from({ length: 16 }, (_, k) => [x + r * Math.cos((k * Math.PI) / 8), z + r * Math.sin((k * Math.PI) / 8)]);
 
