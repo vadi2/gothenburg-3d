@@ -17,13 +17,13 @@ The photos are from about 2013. Since then the square has been dug up for the ra
   - *Corner of Berzeliigatan, 896,1007*: **brown hard-burnt brick**, `#614a3a` in shade, six floors, cut corners with ribs of brick, a **band of ochre pattern under wide eaves**, round arches in the ground floor with red window frames, brown-red tiles, dormers. Next to it, *877,1024*, **orange-red brick**, `#77493d` in shade.
   - *The southern block's corner, 1005,1145*: iron balconies in stacks. Its roof edge towards the park lies 6 m higher (35.4 m) than towards Södra Vägen (29.1 m) (m).
   - *East side, 1010,1031 to 1082,1077*: two white houses with iron balconies; a **beige one with a round corner under a low dome** and a steep top floor of grey sheet; across the side street a white one with a steep edge of orange tiles round a flat red roof. *Behind them* (1057,1046 to 1118,999) brown and red brick, white in the yards.
-  - **Guesses (a)**: which exact shade of brick each house has; where on the wall the balconies sit; the ground floors on Johannebergsgatan and by the park. **Left out**: the small turret on the beige house's northern end, the curved gables on the white house's corner, the glass and copper dormers towards the southern yard.
+  - **Guesses (a)**: which exact shade of brick each house has; where on the wall the balconies sit; the ground floors on Johannebergsgatan and by the park. **Left out**: the small turret on the beige house's northern end, the curved gables on the white house's corner, the glass and copper dormers towards the southern yard; the roofs of five corner houses do not run on evenly into the next house's.
 - **Johannebergs landeri** (1128,1216), an old manor on a terrace: **two floors** of pale grey-white boards `#d5d0cb`, a long low front with a glazed veranda on posts under a gable with a half-round window, wide decorated
   eaves; big old ash trees and a rough stone wall round it. *Game then*: a white stone house on a foot two floors high, alone on a paved field. More photos, and the game as it was on 5e39bdfd: [Inside Liseberg](liseberg-inside.md).
 - **Kiosk and waiting hall** in the middle (about 2003): walls of grey stone slabs, a thin flat roof reaching far out, glass, wooden benches, a square stone block with a large clock.
 - Paving: small pale grey concrete stones `#a2a39e`, low granite walls.
 
-### Lines for `SEEN` in `src/buildings/colours.js` (in the game since #674, at slightly other positions)
+### Lines for `SEEN` in `src/buildings/colours.js` (in the game since #674, at slightly other positions; those for the block of 1005,1145 gave way to `korsvagen-west.js`)
 Tried together in a private copy of e3dbc7c: build passes, and from 1210,1195 both blocks match the photo's brown-red. A redder start value, `#a5674a`, came out orange, so **brick needs a duller hex than the photo shows**.
 
 ```js
