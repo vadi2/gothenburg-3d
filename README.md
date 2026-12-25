@@ -71,6 +71,7 @@ python3 -I pipeline/beyond_edge.py roofs data-raw public/data southwest
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data hagen
 python3 -I pipeline/roof_colours_molndal.py data-raw public/data  # those beyond the city's border, from the photo of 2021; after all lines of beyond_edge.py
 python3 -I pipeline/beyond_edge_streets.py data-raw public/data  # the streets and paths between those houses, with pavements
+python3 -I pipeline/beyond_edge_car_parks.py data-raw public/data  # their car parks and bays; before asphalt_yards.py
 python3 -I pipeline/beyond_rails.py data-raw public/data      # the railways and tramways beyond the edge of the map
 python3 -I pipeline/munkeback_courts.py public/data          # the gravel walk and the planted courts of Nya Munkebäck
 python3 -I pipeline/krokslatt_sheds.py public/data          # garages, sheds and halls of Krokslätt that the map misses, with their roof colours

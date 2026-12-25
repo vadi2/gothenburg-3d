@@ -23,6 +23,13 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 | Terraces (-3012,-2891 to -2883,-2752) | two floors, cream walls, flat dark roofs, each a step from the next, green caps on the chimneys (not drawn) |
 | Rows of about 2020 (-4020,-1771 to -3988,-1637) | two floors, white, pale grey sheet |
 
+## Streets, car parks and the square (T16, 25 December)
+
+- 1,956 streets and paths with the widths, pavements and crossings of Overture Maps, OpenStreetMap and the city's survey of kerbs (`pipeline/beyond_edge_streets.py`), instead of the bare ribbons of `outskirts.js`.
+- 56 car parks and about 3,000 bays as the map has them (`pipeline/beyond_edge_car_parks.py`). Trees that the map has between the bays, within 8 m of the lane, are left out: cars stand there in the game.
+- Vårväderstorget (-4445,-580): reddish slabs with a pale grid from wall to wall between the shops (`pipeline/varvaderstorget.py`; the game has its usual setts and slabs there), asphalt with bays on both sides.
+- Still grass: yards and forecourts that are on no map, playgrounds and pitches. The square's benches, beds and round seats are missing.
+
 ## Left out, or lower than the map has it
 
 24 outlines have no house in the photo of 2025: lawns, playgrounds, a school's pitches, car parks (`GONE`). Three parking decks would have come out 13 m high from their size (`LOW`).
