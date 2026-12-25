@@ -17,5 +17,4 @@ Colours of all walls that the photo from above does not show: the pale and grey 
 ## Left
 - The barracks: how high ridges, cones and gables rise is by eye (the survey ends at the eaves), windows are counted only where a photo shows the wall; the walls that look away from both yards and the park are filled in the same way. The steps between the yards, their lamps and bollards are missing. The western wing had a tent over it in 2025: the wing is drawn like the eastern one.
 - North of z -3330 the stables of 1903 to 1905, the school and the halls are plain boxes still.
-- The villas of Utby have ordinary looks. The estate has no yards and car parks of its own yet.
-- A dark hall at about (4495, -2690) has its middle east of x 4500: still a box.
+- The villas of Utby have ordinary looks here; east of x 4500: `savenas-utby.md`. The estate has no yards and car parks of its own yet.
