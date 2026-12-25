@@ -41,7 +41,7 @@ For `torpa_slope.py`, `torpa_two_houses.py` and `missing_houses.json`.
   The game's ground climbs only about 6 m there, so the steps in the game are lower than the real ones.
 - **Two houses with a link, 4001,-1800 and 4020,-1820.** Base map: outlines and eaves. [A]: flat grey roofs.
 - **The school, 4180,-980.** Base map: outline and eaves. [A]: three roofs with valleys between them.
-- **The red brick house, 2498,-1930.** [A]: a hipped roof of dull red sheet, seven small pointed dormers towards the street and none to the yard, a red stair hall across the ridge, three chimneys. How high these stand is a guess.
+- **The red brick house, 2498,-1930.** [A]: a hipped roof of dull red sheet, seven small pointed dormers towards the street and none to the yard, a red stair hall on the slope to the street, three chimneys, a few solar panels. How high these stand is a guess.
 - **The arched hall, 3586,-2131.** [A]: its outline, 30 by 11 m, and its round pale roof. Its height is a guess.
 
 ## The works' northern halls, the curved house, six villas and two tall blocks
