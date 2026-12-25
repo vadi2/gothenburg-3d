@@ -58,6 +58,10 @@ export const LOOKS = {
   shPaleTurned: { style: LAMELLA, walls: ['#d3cfc4'], roof: 'hipped', bend: 1, pitch: 0.3, sheet: '#8a9399', plain: 1, sober: 2 },
   shPaleFlat: { style: LAMELLA, walls: ['#cfc9bb'], ...flat('#c5c7c4'), plain: 1, sober: 2, grounded: 2 },
   shYellow: brick(flat(DARK, '#8a8d8c'), '#bfa77c'),
+  // The low wing along the goods yard: three felted roofs with pale rims, the middle one higher, and plant at the eastern end in a frame (T61; how much higher is a guess).
+  shGoods: brick(flat('#504f49', '#cfd1ce', {
+    tower: [{ ring: [-123, -3001.9, -128.4, -3015.4, -106.2, -3024.6, -101.2, -3010.8], h: 5, wall: '#bfa77c', brick: 1, cap: '#cfd1ce', deck: '#4a4945' }, { ring: [-96, -3019.2, -98.4, -3026.4, -94.4, -3028.4, -92, -3020.9], h: 5.1, wall: '#c9cbc8', cap: '#c9cbc8', deck: '#5b5e5f' }],
+  }), '#bfa77c'),
   shYellowCopper: brick(ridged({ pitch: 0.25, sheet: GREENS }), '#bfa77c'),
   // The dental school: bands of windows in brownish walls, pale roofs round low dark ones.
   // One storey and more below its wings, felted dark, twelve lanterns in three rows.
@@ -77,7 +81,7 @@ const HOUSES = [
   [-402, 2870, 'shNurses'], [-580, 2735, 'shCopperFlat'], [-554, 2712, 'shCopperFlat'], [-604, 2726, 'shYellowCopper'], [-619, 2701, 'shYellowCopper'], [-612, 2736, 'shYellow'], [-570, 2760, 'shCopper'], [-614, 2754, 'shDark'], [-579, 2699, 'shDark'],
   [-617, 2781, 'shPaleTurned'], [-572, 2827, 'shPale'],
   [-531, 2564, 'shTiled'], [-494, 2579, 'shCopper'],
-  [-238, 2961, 'shDark'], [-163, 2977, 'shYellow'], [-189, 2973, 'shYellow'], [-123, 3010, 'shYellow'], [-141, 2955, 'shYellow'],
+  [-238, 2961, 'shDark'], [-163, 2977, 'shYellow'], [-123, 3010, 'shGoods'], [-141, 2955, 'shYellow'],
   [-529, 2476, 'shDental'], [-466, 2479, 'shDental'], [-433, 2519, 'shDental'], [-485, 2507, 'shDentalMiddle'], [-249, 2515, 'shYellowCopper'], [-368, 2529, 'shPaleFlat'],
   [-418, 2386, 'shPaleFlat'], [-365, 2448, 'shPaleFlat'], [-319, 2502, 'shPaleFlat'], [-337, 2430, 'shPaleFlat'], [-348, 2513, 'shPaleFlat', 59, 1], [-338, 2501, 'shPaleFlat'], [-316, 2472, 'shPaleFlat'], [-309, 2467, 'shPaleFlat'],
 ];

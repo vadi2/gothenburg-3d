@@ -78,7 +78,27 @@ Assumed on Gulmårevägen, Tomatvägen, Rödlöksvägen and Solslättsvägen: pa
 | **-1692,-2607**, -1708,-2573 | School or preschool of one floor, white roofs | Made; walls a guess |
 | **x -1660 to -1440, z -2705 to -2540** | 50 homes of two floors like those on Gulmårevägen, a garage between every two, a shed in every garden; solar panels on 12 of them; flat blue-grey rows round them, and one stepped block 100 m long at -1406,-2591 | Made; the walls of the flat-roofed ones are a guess |
 
-Fronts, roofs, chimneys and panels are read off the photo of 2025. Without a look of their own: the villas at -1719,-2556 and -1751,-2553 with their garages. Not made: car parks (-2320,-2650; between the blocks of the estate), play yards, the glass roofs on the long block of the estate.
+Fronts, roofs, chimneys and panels are read off the photo of 2025. Without a look of their own: the villas at -1719,-2556 and -1751,-2553 with their garages. Not made: the glass roofs on the long block of the estate.
+
+**The ground between them** (off the same photo, in `pipeline/asphalt_yards.py`, `pipeline/traced_bays.py` and `src/yards/slatta-damm-north-play.js`):
+- Car parks: -2315,-2650 and south of it -2325,-2570 and -2294,-2558; on the estate -1804,-2672, -1760,-2680, -1718,-2700, -1838,-2605 and -1835,-2566, with single rows beside its street and cars end to end on the lane before the long block; the row of 90 m at -2740,-2580; bays and asphalt west of the school. 307 bays; the row in the shade at -1820,-2638 has none, only its asphalt. How many were taken in each row is counted on the photo, by `car_park_fill.py` but for two rows in deep shade (-1835,-2600; -1833,-2563), counted by eye. Rows of two bays are not in that list, so chance fills them.
+- Play yards: slabs with pits of sand in the four bends of the zigzag, three yards between the long rows at -2000,-2645, one behind the bicycle store of the estate, two small ones at -2249,-2617, and at the school a paved court with a tower in the middle and four pits. Where a thing stands is seen; which sort it is, is often a guess.
+- Not made: the low hedges round the pits at -1982,-2662 on the sides the survey lacks, the round bed in the slabs at -2572,-2588, the canopies for bicycles, the tables with benches.
+
+## The works in the east, two slabs, the pre-school and the filling station
+Off the city's aerial photo of 2025, in `src/buildings/districts/slatta-damm-works.js` and `src/yards/slatta-damm-play.js`:
+
+| Place (x, z) | Really | In the game |
+|---|---|---|
+| **-1250,-2449** | Brown sheet with a strip of glass in the west, dark roofs along the north, two pale ridges that meet at an angle in the rest | Made; how steep is a guess |
+| **-1200,-2431**, -1174,-2426, -1172,-2455 | Mid grey, eight small roof lights on the first and four in a row on the third, a darker box a floor higher on the second | Made |
+| **-1151,-2434**, -1134,-2429 | Mid grey, a short pale roof light on the first, one of glass 24 m long on the second. In front of the second a white roof whose shadow falls 6 m across the roof behind it, so it stands about 3 m higher | Made |
+| **-1491,-2297** | Orange tiles, seven dormers to the north, eight roof windows to the south, six balconies with red hoods to the south | Made, without the hoods |
+| **-1445,-2292** | Orange-red tiles, three dormers 10 to 12 m wide to the north, solar panels all along the south | Made |
+| **-1986,-2487** | Pre-school: hipped orange-red roof; asphalt with cars in the north; in the west a fenced yard with green and blue rubber, two pits of sand and a path of asphalt | Made; which play things stand there is partly a guess |
+| **-2446,-2418** | Filling station: flat white roofs, the north-eastern one higher, asphalt to the streets, grass in the east | Made; walls and glass are a guess. Pumps are missing |
+
+The three houses at -1868,-2470, -1879,-2454 and -1861,-2486 look sunk into the slope. Their eaves are surveyed, above the sea; the photo shows level ground cut into the slope round them, which the ground of the game does not have.
 
 ## The villas (Ibsensgatan, Björnsonsgatan, Nansensgatan, Tuvevägen)
 Read off the city's aerial photo of 2025 for each house in its own frame, in `src/buildings/districts/slatta-damm-villas.js` and `pipeline/slatta-damm-sheds.json`:

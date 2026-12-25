@@ -16,7 +16,7 @@ const { x, z, heading, door } = PALM_HOUSE;
 export default [{ name: 'Palmhuset', at: [x, z], origin: [x, z], heading, door, fine: true, solids: FURNISHED, build: palmHouse }];
 
 let seed = 0;
-const rnd = () => hash01(seed++, 77);
+const rnd = () => hash01(seed++);
 const pick = (list) => list[Math.floor(rnd() * list.length) % list.length];
 
 function palmHouse(p, f, drop, ground, quality) {

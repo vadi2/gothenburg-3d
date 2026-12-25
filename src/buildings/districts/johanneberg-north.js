@@ -35,9 +35,8 @@ export const LOOKS = {
   njPlate: { style: LAMELLA, walls: ['#cfcfca'], roof: 'flat', cap: '#8d9192', plain: 1 },
   // The workhouse of 1888, later Vasa hospital: smooth pale render under green copper, and the yard between two of its houses under glass.
   njWard: { style: STONE, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.45, sheet: COPPER, plain: 1 }, njWardLink: { style: STONE, walls: ['#d9d3c2'], roof: 'gabled', pitch: 0.45, sheet: COPPER, plain: 1 },
-  // Gibraltargatan 1 C: yellow brick, a floor of copper set back on top. No. 3, the electricity station: small square windows under a dark hipped roof.
+  // Gibraltargatan 1 C: yellow brick, a floor of copper set back on top.
   njCopperTop: { style: MODERN, walls: ['#a98d63'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, set: [3, 1.2, COPPER], deck: [COPPER] },
-  njStation: { style: MODERN, walls: ['#cfcac4'], seed: 140, roof: 'hipped', pitch: 0.5, sheet: '#5b6066', foot: [1, '#8b8782'] },
   // Student housing of 2004 by Kemivägen: grey-green slabs with a white line under each floor.
   njSlate: { style: LAMELLA, fresh: 1, walls: ['#5f6966'], roof: 'flat', cap: '#d9dcd8', deck: ['#5c6066'], bands: { col: '#d9dcd8', from: 0, to: 0.1, smooth: 1 }, plain: 1 },
   // The guest house of the university at Gibraltargatan, black from top to bottom, and the white living lab of 2016, whose rooms can be exchanged.
@@ -63,7 +62,7 @@ const CORNERS = [
 
 const HOUSES = [
   [437.6, 1565.7, 'njWard', 0, 0, undefined, 3], [471.1, 1549.8, 'njWard', 0, 0, undefined, 3], [504.8, 1534.4, 'njWard', 0, 0, undefined, 3], [454.6, 1558.3, 'njWardLink'],
-  [542.2, 1702.9, 'njSlate', 0, 0, undefined, 5], [576.3, 1709.2, 'njSlate', 0, 0, undefined, 8], [586.6, 1748, 'njSlate', 0, 0, undefined, 12], [626.5, 1709.3, 'njCopperTop'], [649.3, 1737.6, 'njStation'],
+  [542.2, 1702.9, 'njSlate', 0, 0, undefined, 5], [576.3, 1709.2, 'njSlate', 0, 0, undefined, 8], [586.6, 1748, 'njSlate', 0, 0, undefined, 12], [626.5, 1709.3, 'njCopperTop'],
   [760, 1956.9, 'njBlack'], [758.9, 2248.6, 'njLab'], [1032.6, 1776.1, 'njWater'],
   [788.7, 1763.4, 'njParish', 0, 0, '#cf7c4a'], [791, 1783, 'njParishLink'],
   [643.9, 1621.3, 'njPlain', 0, 0, '#c98a5f'], [653.5, 1641.3, 'njPlain', 0, 0, '#cf8d5e'], [662.6, 1656.8, 'njPlain', 0, 0, '#c98a5f'], [671.5, 1671.7, 'njPlain', 0, 0, '#b05550'],

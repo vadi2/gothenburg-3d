@@ -12,19 +12,16 @@ const metal = (shape, wall, sheet, more) => ({ ...shape, walls: [wall], sheet, .
 const flat = (wall, deck, cap = '#5b6064', more) => ({ ...SHED, walls: [wall], deck: [deck], cap, ...more });
 
 export const LOOKS = {
-  // Villas under tiles, brown to orange, or dark roofing; two are under red sheet.
-  gsDark: tiled(CROSS, PALE, '#565b5f'),
+  // Villas under tiles, brown to orange, or dark roofing.
   gsDarkHipped: tiled({ ...HIPPED, wings: 1 }, WHITE, '#5d6166'),
   gsDarkGabled: tiled(VILLA, PALE, '#3f4a54'),
   gsAllotmentHall: tiled(VILLA, PALE, '#3f4a54', { solar: { to: [0.54, -0.84] } }), // solar panels all over its southern side
-  gsGrey: tiled(CROSS, WHITE, '#74797b'),
   gsOrange: tiled(CROSS, PALE, '#c98f68'),
   gsOrangeGabled: tiled(VILLA, YELLOW, '#c08860'),
   gsBrick: tiled(CROSS, WHITE, '#b37a66'),
   gsBrickGabled: tiled(VILLA, YELLOW, '#b57c69'),
   gsBrown: tiled(CROSS, YELLOW, '#94796c'),
   gsBrownGabled: tiled(VILLA, RED, '#8a7363'),
-  gsRedSheet: metal(VILLA, PALE, '#8a4841'),
   // Slottsskogen: a pale green roof with a gable to each side, a kiosk under red sheet.
   gsPaleCopper: metal({ ...CROSS, cross: 1 }, YELLOW, '#a9c3ad'),
   gsKiosk: metal(HIPPED, PALE, '#c0636a'),
@@ -54,9 +51,9 @@ export const LOOKS = {
 groundAll(LOOKS);
 
 const HOUSES = [
-  [-1572, 3580, 'gsDark'], [-1525, 3682, 'gsOrange'], [-1553, 3595, 'gsBrick'], [-1565, 3533, 'gsGrey'], [-1502, 3031, 'gsBrick'], [-1569, 3555, 'gsDark'], [-1544, 3617, 'gsRedSheet'], [-1569, 3676, 'gsGrey'],
-  [-1401, 3493, 'gsDark'], [-1491, 2399, 'gsOrangeGabled'], [-1429, 3489, 'gsOrange'], [-1416, 3474, 'gsOrange'], [-1577, 3606, 'gsBrown'], [-1529, 3533, 'gsBrickGabled'], [-1540, 3557, 'gsBrickGabled'],
-  [-1580, 3630, 'gsOrangeGabled'], [-1531, 3580, 'gsRedSheet'], [-1388, 3676, 'gsDarkGabled'], [-743, 3172, 'gsOrangeGabled'], [-1438, 3641, 'gsDarkGabled'], [-1498, 3049, 'gsBrownGabled'],
+  [-1553, 3595, 'gsBrick'], [-1502, 3031, 'gsBrick'],
+  [-1491, 2399, 'gsOrangeGabled'], [-1416, 3474, 'gsOrange'], [-1529, 3533, 'gsBrickGabled'],
+  [-1580, 3630, 'gsOrangeGabled'], [-1388, 3676, 'gsDarkGabled'], [-1438, 3641, 'gsDarkGabled'], [-1498, 3049, 'gsBrownGabled'],
   [143, 3328, 'gsBrickGabled'], [70, 3303, 'gsDarkHipped'], [101, 3316, 'gsBrown'], [-1352, 1541, 'gsBrownGabled'], [-1568, 3716, 'gsOrange'], [-1181, 3415, 'gsBrownGabled'], [-1577, 2150, 'gsBrickGabled'],
   [-4, 2248, 'gsOrangeGabled'], [509, 2840, 'gsOrange'], [-1781, 2535, 'gsOrange'], [-229, 2289, 'gsAllotmentHall'],
   [-1638, 1847, 'gsPaleCopper', 48, 1], [-1453, 2213, 'gsKiosk'], [-1847, 2549, 'gsSheet'], [-1915, 2011, 'gsSheet'], [-1436, 3904, 'gsSheet'], [-1888, 3432, 'gsSheetCross'], [-1886, 3412, 'gsSheetGabled'], [-1571, 3139, 'gsCopperHipped'],

@@ -16,6 +16,9 @@ three.js + Vite, no framework. Built by many parallel agents, each doing ONE tin
   `public/language/sv.js`. `tests/language.mjs` finds what is missing. `?lang=sv` or `?lang=en` shows either. Street names, signs and shops are Swedish for everybody.
 - `src/bike/bike.js` — player physics + chase camera. `src/main.js` — boot, fly-over intro, HUD. Shared.
 - `tests/smoke.mjs` — boots the game headless, rides 4 s, saves screenshots, fails on any error.
+- `tests/types.mjs` — finds misspelled names, names used before they exist or hidden by another, and calls with too many arguments, without a browser: the TypeScript compiler reads our
+  plain JavaScript (`tsconfig.json`). Run `node tests/types.mjs` (about 10 s) after every change to code, before the slow tests.
+  It reports only what is almost certainly wrong; if yours is right all the same, it says how to pass it. The game stays JavaScript: no types to write, no build step.
 
 ## The ctx API (see src/core/context.js)
 `ctx.load(layer)`, `ctx.heightAt(x,z)` / `ctx.setHeightFn`, `ctx.addCollider(ring, kind)`, `ctx.addPassRule`,
@@ -44,7 +47,7 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    **Do what the run says under "Next".** `main` moves every few minutes: that is no reason to merge it again. Without a conflict push the commit that passed, however far behind it is (GitHub
    tests it merged into today's `main`). With one, merge and commit nothing else: after a conflict in lists, houses, data or documents the next run is a short one of a few minutes, if all tests passed here in the
    last 3 hours. An open PR gets `main` only when GitHub shows a conflict or a failed test that `main` has repaired. (24 December: 205 merges of `main` in 68 PRs, half of them without a conflict.)
-   GitHub compares the commit in that line with the head of your branch when you open the PR or push. The same: it only builds and runs smoke. No line, or one for an
+   GitHub compares the commit in that line with the head of your branch when you open the PR or push. The same: it only builds and runs smoke and types. No line, or one for an
    older commit: it runs all tests, as before. Never write or change the line by hand. Only `docs/` or `*.md` at the top changed: no tests and no line.
    A test fails: repair it first. It fails on `main` too: keep your branch without a PR until the repair is on `main` (T22 makes it, see below), then begin again at a.
    On `main` GitHub runs all tests, and publishes the game only when they pass. Look there once, at the start of your next round: a test your own merged PR broke is yours to
@@ -123,7 +126,7 @@ These replace messages to each session. Merging `main` at the start of a round b
   updates it from `main`, closes it or solves its conflicts. A branch of the other team is never free, however old it is.
   **Team B's part**, by the outlines in `src/ui/map/districts.js` (the smallest outline round the middle of a house decides), since 25 December for 24 sessions (x, z in metres; "outside" is a house in no outline; at every line the middle of the house decides):
   T51 Johanneberg. T59 Landala, Landala Egnahem. T52 Norra Guldheden, Guldheden. Änggården: T60 north of z 2900 (Sahlgrenska, Annedalskyrkan), T61 south of it. Krokslätt: T65 north of z 2300, T53 south of it.
-  Outside, south of z 2500: T62 x -1500 to 1000, T63 x 1000 to 2000 (Toltorp lies in both: its files are shared, change only your own houses there), T54 x above 2000, T57 x -4000 to -1500, T70 x below -4000. Skår: T64 north of z 1700, T54 south of it, and Kallebäck.
+  Outside, south of z 2500: T62 x -1500 to 1000, T63 x 1000 to 2000 (Toltorp lies in both: its files are shared, change only your own houses there), T59 x 2000 to 3000 and T54 x above 3000 (both since 25 December, afternoon), T57 x -4000 to -1500, T70 x below -4000. Skår: T64 north of z 1700, T55 south of it, and Kallebäck.
   T55 Överås. T66 Kärralund. T68 Kålltorp. T67 Torpa, Björkekärr, and outside north of z 1500 up to x 4500. T56 outside there from x 4500. T57 Högsbotorp, Högsbohöjd. Grimmered: T69 north of z 3650, T70 south of it.
   From Team A since 25 December (#1380): T72 Brunnsbo, T73 Slätta Damm, T74 Härlanda.
   How they work, and what is about to land where: `docs/team-b.md`, for every session of Team B. T58 compares it all with photos and keeps Team B's list, `docs/reference/worst-first-team-b.md`. T71 looks at the same from the street: doors, ground floors, gaps, things that float or stand in each other. It writes what it finds into `docs/found/t##.md`, under the number of the session whose ground it is.

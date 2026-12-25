@@ -4,14 +4,14 @@
 // karl-johanstorget.js, hangmattan.js, graberget.js, olivedal.js and stigberget.js; those on Slottsskogsgatan
 // and of the younger houses in Skogen are a guess. Not known: the colour of each house, and which of the houses round the yard at
 // Repslagaregatan are of 1881, with a low roof, and which of 1904, with a broken one, a corner tower and a gable: neither is drawn.
-import { LAMELLA, LANDSHOVDING, STONE } from '../styles.js';
+import { LAMELLA, LANDSHOVDING, STONE, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const JOINED = [8, 0.62, 4.4], RED = '#9c5f56';
 const JORDKLOTET = { style: LANDSHOVDING, walls: ['#d6d5cc'], seed: 100, joined: [8, 0.7, 4.4] };
 const ESKULAPIUS = { style: LANDSHOVDING, walls: ['#ddd0b4'], seed: 205, dormers: 1, sheet: RED, cap: RED, joined: [8, 0.7, 4.4] };
 const SMUGGLAREN = { style: STONE, walls: ['#bba983', '#b4a07a', '#c0b08c'], brick: 1, seed: 91, roof: 'gabled', joined: JOINED };
-const KABELGATAN = { style: LAMELLA, walls: ['#b08d55'], brick: 1, rail: '#8f8a82', roof: 'gabled', joined: JOINED };
+const KABELGATAN = { style: LAMELLA, walls: ['#b08d55'], brick: 1, rail: '#8f8a82', roof: 'gabled', joined: JOINED, dress: { fronts: [{ to: [0.93, 0.37], parts: [{ from: 0, upto: 1, bands: 1, every: 4.6, gap: 0.8, frame: '#3f3029', line: '#c9b98f' }] }] } };
 const HANGMATTAN = { style: LAMELLA, walls: ['#e2cf9f'], tiles: 1, roof: 'gabled', joined: JOINED, balcony: { cols: ['#e6dfcc'], court: 1, every: 2, from: 1 } };
 export const LOOKS = {
   // Kolumbus, between Kaptensgatan and Kommendörsgatan, 1897 to 1900. In its wings two rows of houses stand back to back, half as deep.
@@ -30,8 +30,8 @@ export const LOOKS = {
   smugglarenBrown: { ...SMUGGLAREN, sheet: '#86625a' },
   smugglarenWest: { style: LAMELLA, plain: 1, walls: ['#bba983'], brick: 1, roof: 'gabled', sheet: '#666d70' },
   smugglarenLow: { style: LAMELLA, plain: 1, walls: ['#bba983'], brick: 1, roof: 'flat', cap: '#d9dad6' },
-  // Kabelgatan: three houses under orange tiles between four under grey sheet.
-  kabelgatanTile: { ...KABELGATAN, tiles: 1 },
+  // Kabelgatan: three houses of 1950 in pale boards under orange tiles between four of brick with bands of dark windows under grey sheet.
+  kabelgatanTile: { style: WOOD, seed: 6, walls: ['#a69c8e'], roof: 'gabled', tiles: 1, joined: JOINED },
   kabelgatanSheet: { ...KABELGATAN, sheet: '#5d656c' },
   kabelgatanNorth: { ...KABELGATAN, sheet: '#6b736d' },
   // The corner of Slottsskogsgatan, on both streets.
