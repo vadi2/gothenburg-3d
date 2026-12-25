@@ -25,3 +25,5 @@ export const COURT_GROUND = [];
   lay('straw', bed);
   lay('slab', terrace);
 }
+// The gravel yard of the golf course's keepers, by its sheds at 3273, 2210; outline off the aerial photo.
+COURT_GROUND.push(['grit', [[3295, 2187.2], [3306, 2186.1], [3313.7, 2193.8], [3314.8, 2203.1], [3319.2, 2204.2], [3317, 2208.6], [3307.7, 2218.5], [3297.2, 2228.4], [3294.4, 2235], [3288.4, 2240.5], [3275.8, 2227.8], [3276.8, 2215.8], [3280.7, 2202], [3285.1, 2194.3]]]);
