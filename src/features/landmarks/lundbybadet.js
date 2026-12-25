@@ -76,6 +76,7 @@ function yard(p, f, foot, ground) {
   const [cx, cz] = SPLASH, y = Math.max(...range(12).map((i) => ground(...arc((i * Math.PI) / 6)))) + 0.06; // level with the ground on its highest side, on a white foot where that falls away
   tin(p, R - 0.2, R - 0.2, y + 0.05 - foot, WHITE, cx, foot, cz, 36); tin(p, R - 3.4, R - 3.4, 0.07, POOL, -20.1, y, 8.6, 36); tin(p, 2.2, 2.2, 0.1, SHALLOW, SHADE[0], y, SHADE[1], 24);
   for (const run of WALL) run.slice(1).forEach((b, i) => p.prism([arc(run[i], R + 0.15), arc(b, R + 0.15), arc(b, R - 0.15), arc(run[i], R - 0.15)], foot, y + 1.9, WHITE, RIM));
+  { const a = 0.545, [x, z] = arc(a, 8.8); p.steps(x, z, Math.cos(a), Math.sin(a), 6.4, y + 0.03, 1); } // steps down through the opening, a guess
   // The round roof on one post.
   tin(p, 0.28, 0.28, 3.4, WHITE, SHADE[0], y, SHADE[1], 14); tin(p, 4.4, 0.4, 0.6, WHITE, SHADE[0], y + 2.8, SHADE[1], 32); tin(p, 4.5, 4.5, 0.22, WHITE, SHADE[0], y + 3.4, SHADE[1], 32);
   for (const [x, z] of [[-15.8, 5], [-24.6, 12.4], [-15, 9.4]]) { tin(p, 0.07, 0.07, 1.9, SPRAY, x, y, z, 8); p.ball(0.24, SPRAY, x, y + 1.95, z); }

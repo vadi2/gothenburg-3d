@@ -36,7 +36,8 @@ const CORNERS = [[1, -1], [1, 1], [-1, 1], [-1, -1]].map(([x, z]) => ({ x, z, fe
 
 /** What stops a bike: the stands from the wall behind the posts to the first row, which close the pitch in as the locked gates do, and the walls of the cut corners. */
 const STANDS = [...SIDES.map((s) => { const [a, b] = [half(s, RECESS), half(s, FRONT)]; return [spot(s, -a, RECESS), spot(s, a, RECESS), spot(s, b, FRONT), spot(s, -b, FRONT)]; }),
-  ...CORNERS.map(({ x, z }) => [[NOTCH, 0], [NOTCH, IN], [HIP, HIP], [IN, NOTCH], [0, NOTCH], [HIP + 1.4, HIP + 1.4]].map(([u, v]) => [x * (HX - u), z * (HZ - v)]))];
+  ...CORNERS.map(({ x, z }) => [[NOTCH, IN], [HIP, HIP], [IN, NOTCH], [HIP + 1.4, HIP + 1.4]].map(([u, v]) => [x * (HX - u), z * (HZ - v)])),
+  ...CORNERS.flatMap(({ x, z }) => [rect(NOTCH, NOTCH + 0.3, 0, IN + 0.3), rect(0, IN + 0.3, NOTCH, NOTCH + 0.3)].map((r) => r.map(([u, v]) => [x * (HX - u), z * (HZ - v)])))];
 
 export default [
   { name: 'Rambergsvallen', at: [-2160, -1378], origin: [-2148.4, -1335.1], heading: 15.2, door: [HX + 3, 0], open: true, fine: true, build, tall: MAST,
@@ -104,7 +105,7 @@ function corners(f, foot) {
       const [a, b] = [line[i], line[i + 1]], n = [u, 0, v];
       const q = (hex, lo, hi, k = 0) => f.quad(hex, ...[[a, lo[0]], [b, lo[1]], [b, hi[1]], [a, hi[0]]].map(([e, h]) => [e.at[0] - u * k, h, e.at[1] - v * k]), n);
       q(RIM, [a.y - 0.25, b.y - 0.25], [a.y, b.y]); q(EDGE, [foot, foot], [BAND[1], BAND[1]], 0.07); q(DARK, [BAND[1], BAND[1]], [a.y - 0.2, b.y - 0.2], 0.1);
-      f.quad(RAW, ...[[a, SEAT[1]], [b, SEAT[1]], [b, b.y - 0.2], [a, a.y - 0.2]].map(([e, h]) => [e.at[0] - u * 0.15, h, e.at[1] - v * 0.15]), [-u, 0, -v]); // its back, seen from the pitch
+      f.quad(RAW, ...[[a, foot], [b, foot], [b, b.y - 0.2], [a, a.y - 0.2]].map(([e, h]) => [e.at[0] - u * 0.15, h, e.at[1] - v * 0.15]), [-u, 0, -v]); // its back, seen from the pitch
     });
   }
 }
