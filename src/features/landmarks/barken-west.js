@@ -53,7 +53,7 @@ function crown(f, e, t, half, d, back, face, rim, cap) {
 }
 /** Panel of crossed bricks, sunk into the wall. */
 function lattice(f, F, t, w, y0, y1, hex, dark, d = 0) {
-  F.window(t, y0, w, y1 - y0, { glass: dark, door: false, frame: hex, fw: 0, bars: [0, 0], depth: 0.09, proud: d });
+  F.window(t, y0, w, y1 - y0, { glass: dark, door: false, frame: hex, fw: 0.05, out: 0.015, bars: [0, 0], depth: 0.09, proud: d });
   const P = onto(...at(F.e, t), F.e.n), N = [F.e.n[0], 0, F.e.n[1]], h = y1 - y0, rows = Math.max(1, Math.round(h / 0.34)), n = Math.round((w * rows) / h), a = w / n, b = h / rows, r = 0.035;
   for (let i = 0; i < n; i++) for (let k = 0; k < rows; k++) for (const s of [-1, 1]) { const u = -w / 2 + (i + 0.5) * a, v = y0 + (k + 0.5) * b; f.quad(hex, P(u - (s * a) / 2, v - b / 2 - r, d - 0.015), P(u - (s * a) / 2, v - b / 2 + r, d - 0.015), P(u + (s * a) / 2, v + b / 2 + r, d - 0.015), P(u + (s * a) / 2, v + b / 2 - r, d - 0.015), N); }
 }
@@ -89,13 +89,14 @@ const YARD = { frame: YARD_SASH, bar: YARD_SASH, fw: 0.05, out: 0.02, bars: [1, 
 
 /** 1905: gables with a clipped top at both ends of each front, windows of two floors under one round arch, three balconies on the cut corner. */
 function north(p, f, drop) {
-  const WALL = brick('#b5997c'), RIM = brick('#a98c6f'), BAND = brick('#875347'), SASH = flat('#74302c'), OAK = paint('#493a32', 'wood'), WINE = flat('#6d2831');
+  const WALL = brick('#b09c89'), RIM = brick('#a38c78'), BAND = brick('#875347'), SHADE = brick('#96836f'), SASH = flat('#74302c'), OAK = paint('#493a32', 'wood'), WINE = flat('#6d2831');
   const EAVE = 13.7, FOOTTOP = 0.93, all = edges(NORTH), W = all[0], N = all[7], C = all[8], o = { frame: SASH, bar: SASH, bars: [1, 1], fw: 0.06, out: -0.02, depth: 0.2, lit: 0.4 };
+  const BLIND = { glass: SHADE, door: false, frame: RIM, fw: 0.05, out: 0.015, bars: [0, 0] }; // sunk panel or arch of brick; the thin frame is what gives it sides
   shell(f, NORTH, [0, 7, 8], drop, FOOTTOP, EAVE, WALL, CREAM);
   const column = (F, t, w, d) => { // the three upper floors
-    F.window(t, 5.1, w, 2.05, { ...o, proud: d }); F.window(t, 7.45, w - 0.1, 0.72, { ...o, glass: WALL, door: false, fw: 0, bars: [0, 0], depth: 0.07, proud: d });
-    F.window(t, 8.4, w, 1.95, { ...o, proud: d }); F.window(t, 10.42, w, w / 2, { ...o, arch: true, glass: WALL, door: false, fw: 0, bars: [0, 0], depth: 0.1, proud: d }); F.window(t, 11.6, w, 1.8, { ...o, proud: d });
-    for (const y of [5.1, 8.4, 11.6]) F.block(t, w + 0.24, y - 0.13, y, d + 0.08, RIM);
+    F.window(t, 5.1, w, 2.05, { ...o, proud: d }); F.window(t, 7.45, w - 0.1, 0.72, { ...BLIND, depth: 0.07, proud: d });
+    F.window(t, 8.4, w, 1.95, { ...o, proud: d }); F.window(t, 10.42, w, w / 2, { ...BLIND, arch: true, depth: 0.1, proud: d }); bow(f, F.e, t, 10.42, w / 2 + 0.06, w / 2 + 0.06, 0.2, RIM, 0.03); F.window(t, 11.45, w, 1.65, { ...o, proud: d });
+    for (const y of [5.1, 8.4, 11.45]) F.block(t, w + 0.24, y - 0.13, y, d + 0.08, RIM);
   };
   const street = (e, bays, axes, low, pipe) => {
     const F = front(f, e);
@@ -142,7 +143,7 @@ function north(p, f, drop) {
 
 /** 1904: an eight-sided tower with three curved balconies on the corner, two flat bays with rounded tops on each front. */
 function south(p, f, drop) {
-  const WALL = brick('#ba9f80'), RIM = brick('#ab8f70'), DEEP = brick('#7d6650'), SASH = flat('#b89a5e'), SILLS = flat('#c4a263'), OAK = paint('#493a32', 'wood'), HOOD = sheet('#b9bec0'), LEAD = sheet('#4b5558');
+  const WALL = brick('#b8a591'), RIM = brick('#a89280'), DEEP = brick('#7a685a'), SASH = flat('#b39468'), SILLS = flat('#c4a263'), OAK = paint('#493a32', 'wood'), HOOD = sheet('#b9bec0'), LEAD = sheet('#4b5558');
   const EAVE = 13.5, FOOTTOP = 0.62, all = edges(SOUTH), W = all[0], S = all[2], o = { frame: SASH, bar: SASH, bars: [1, 1], fw: 0.06, out: -0.02, depth: 0.2, lit: 0.4 };
   shell(f, SOUTH, [0, 1, 2], drop, FOOTTOP, EAVE, WALL, CREAM);
   const pane = (F, t, y, w, h, arch = 0.16) => { F.window(t, y, w, h, { ...o, arch, bars: [w > 1.4 ? 2 : 1, 1] }); F.block(t, w + 0.16, y - 0.12, y, 0.09, SILLS); if (arch) bow(f, F.e, t, y + h - arch, w / 2 + 0.07, arch + 0.05, 0.2, RIM); };
@@ -158,7 +159,7 @@ function south(p, f, drop) {
       F.keep(t0, t1, 3.9, 16);
     }
     for (const [t, w = 1.1] of axes) for (const [y, h] of [[4.75, 1.9], [7.95, 1.95]]) pane(F, t, y, w, h);
-    for (const [t, w] of top) pane(F, t, 11.2, w, 1.95, false);
+    for (const [t, w] of top) pane(F, t, 11.15, w, 1.78, false);
     for (const [t, w, gate] of low) { const y = sill(p, F, t); if (gate) F.window(t, y, w, 3.3 - y, { ...o, glass: OAK, bar: OAK, arch: 0.2, bars: [1, 2], door: true, panes: true }); else { pane(F, t, 1.35, w, 1.95); cellar(p, F, t, Math.min(w, 0.9), FOOTTOP); } if (gate) bow(f, e, t, 3.1, w / 2 + 0.07, 0.25, 0.2, RIM); }
     // Belts and eaves run from bay to bay.
     let s = 0; for (const [a, b] of [...bays, [e.len, e.len]]) { if (a - s > 0.3) { const m = (a + s) / 2, l = a - s; for (const y of [4.3, 10.85]) { F.block(m, l, y, y + 0.12, 0.07, RIM); F.block(m, l, y + 0.12, y + 0.22, 0.13, RIM); } F.block(m, l, 13.18, 13.32, 0.18, RIM); F.block(m, l, 13.32, 13.54, 0.36, RED); corbels(f, part(e, s, a), 13.18, RIM, { pitch: 0.55, w: 0.16, h: 0.22, d: 0.12 }); } s = b; }
@@ -194,13 +195,13 @@ function south(p, f, drop) {
 
 /** 1919: white-painted brick, tall arches with iron grilles, flat pilasters that end in urns, a strip of dormers over a low slope of tiles. */
 function works(p, f, drop) {
-  const WALL = brick('#d5d3cd'), GRANITE = stone('#94756a'), GREEN = sheet('#7fa394'), TILE = paint('#a9543f', 'tile'), ORANGE = paint('#bd7a52', 'tile'), PALE = plaster('#cfc6ba'), SASH = flat('#30383c'), DARK = flat('#1f1e1e');
+  const WALL = brick('#d5d3cd'), ARCH = brick('#c4c1b9'), GRANITE = stone('#94756a'), GREEN = sheet('#7fa394'), TILE = paint('#a9543f', 'tile'), ORANGE = paint('#bd7a52', 'tile'), PALE = plaster('#cfc6ba'), SASH = flat('#30383c'), DARK = flat('#1f1e1e');
   const EAVE = 12.5, all = edges(WORKS), e = all[0], F = front(f, e), step = e.len / 8, o = { frame: SASH, bar: SASH, bars: [0, 1], fw: 0.06, out: -0.02, depth: 0.16, lit: 0.35 };
   all.forEach((w) => { wall(f, w, -drop, 0.45, GRANITE); wall(f, w, 0.45, EAVE, WALL); });
   for (let i = 0; i < 8; i++) {
     const t = (i + 0.5) * step, gate = i === 7, w = gate ? 2.5 : 1.85, top = 4.05, y = gate ? sill(p, F, t) - 0.06 : 0.8, spring = top - w / 2;
-    if (gate) F.window(t, y, w, top - y, { glass: DARK, door: false, frame: GRANITE, fw: 0, arch: true, bars: [0, 0], depth: 0.5 }); else { F.window(t, y, w, top - y, { ...o, arch: true, bars: [6, 9], thick: 0.014, fw: 0.05 }); F.block(t, w + 0.3, y - 0.16, y, 0.1, GRANITE); }
-    bow(f, e, t, spring, w / 2 + (gate ? 0.3 : 0.02), w / 2 + (gate ? 0.3 : 0.02), 0.3, WALL, 0.06, 14);
+    if (gate) F.window(t, y, w, top - y, { glass: DARK, door: false, frame: GRANITE, fw: 0.05, out: 0.02, arch: true, bars: [0, 0], depth: 0.5 }); else { F.window(t, y, w, top - y, { ...o, arch: true, bars: [6, 9], thick: 0.014, fw: 0.05 }); F.block(t, w + 0.3, y - 0.16, y, 0.1, GRANITE); }
+    bow(f, e, t, spring, w / 2 + (gate ? 0.3 : 0.02), w / 2 + (gate ? 0.3 : 0.02), 0.3, ARCH, 0.06, 14);
     if (gate) { // granite frame, rounded blocks on the jambs, iron rays above the leaves
       bow(f, e, t, spring, w / 2, w / 2, 0.3, GRANITE, 0.12, 14); for (const s of [-1, 1]) { F.block(t + s * (w / 2 + 0.24), 0.5, y - 0.3, 0.95, 0.24, GRANITE); for (let k = 0; k < 4; k++) F.block(t + s * (w / 2 + 0.24), 0.46, 0.97 + k * 0.42, 1.36 + k * 0.42, 0.2, GRANITE); F.block(t + s * (w / 2 + 0.24), 0.54, 2.66, 2.8, 0.26, GRANITE); }
       const P = onto(...at(e, t), e.n), R = (a, q) => P(Math.cos(a) * q, spring + Math.sin(a) * q, -0.2); for (let k = 0; k <= 10; k++) p.limb(R((k * Math.PI) / 10, 0.12), R((k * Math.PI) / 10, w / 2), 0.014, 0.014, IRON, 4);
@@ -208,15 +209,15 @@ function works(p, f, drop) {
     }
     // Keystone: a block with a scroll above and below.
     const s = [e.n[1], -e.n[0]], [x, z] = at(e, t), k0 = top + (gate ? 0.05 : -0.08); F.block(t, 0.34, k0, k0 + 0.55, 0.2, GRANITE); for (const [v, d, r] of [[k0 + 0.55, 0.17, 0.16], [k0 + 0.03, 0.15, 0.11]]) { const [a, b] = [-0.2, 0.2].map((u) => [x + s[0] * u + e.n[0] * d, v, z + s[1] * u + e.n[1] * d]); p.limb(a, b, r, r, GRANITE, 10); }
-    F.window(t, 5.75, 1.4, 2.1, o); F.window(t, 9, 1.45, 1.95, o); F.block(t, 1.65, 8.88, 9, 0.08, SASH); bow(f, e, t, 10.98, 0.78, 0.2, 0.16, WALL, 0.04);
-    if (i) { const m = i * step; F.block(m, 0.95, 5.3, 10.7, 0.07, WALL); F.block(m, 1.1, 10.7, 10.84, 0.18, GRANITE); const [ux, uz] = off(at(e, m), e.n, 0.02); p.lathe([[0.24, 0], [0.15, 0.1], [0.3, 0.26], [0.37, 0.46], [0.36, 0.56], [0.27, 0.74], [0.2, 0.78], [0.02, 0.8]], 12, GRANITE, ux, 10.84, uz); }
+    F.window(t, 5.75, 1.4, 2.1, o); F.window(t, 9, 1.45, 1.95, o); F.block(t, 1.65, 8.88, 9, 0.08, SASH); bow(f, e, t, 10.98, 0.78, 0.2, 0.16, ARCH, 0.04);
+    if (i) { const m = i * step; F.block(m, 0.95, 5.3, 10.7, 0.1, WALL); F.block(m, 1.1, 10.7, 10.84, 0.18, GRANITE); const [ux, uz] = off(at(e, m), e.n, 0.02); p.lathe([[0.24, 0], [0.15, 0.1], [0.3, 0.26], [0.37, 0.46], [0.36, 0.56], [0.27, 0.74], [0.2, 0.78], [0.02, 0.8]], 12, GRANITE, ux, 10.84, uz); }
   }
   const ledge = (y0, y1, d, hex) => F.block(e.len / 2, e.len, y0, y1, d, hex);
   ledge(4.95, 5.2, 0.16, GRANITE); ledge(5.2, 5.28, 0.22, GREEN); ledge(11.85, 11.98, 0.1, WALL); ledge(12.2, 12.42, 0.3, GRANITE); corbels(f, e, 12.2, GRANITE, { pitch: 1.32, w: 0.16, h: 0.2, d: 0.2 }); for (const t of [0.22, e.len - 0.2]) F.drain(t, -drop, 12.2, IRON, 0.18);
   // Roof of the long house: tiles, the strip of dormers, a flat ridge, and one long slope to the yard; the two stubs behind it have roofs of their own.
   const M = [WORKS[0], WORKS[1], ...from([[-1122.55, 1027.75], [-1153.9, 1033.57]])], E = edges(M), moved = (a, b) => inner(E, [a, 0, b, 0]), RING = [moved(-0.35, -0.3), moved(0.95, 9), moved(0.95, 9), moved(4.2, 7)], Y = [12.42, 13.15, 14.75, 15.35];
   const strip = (hex, i, a, ya, b, yb, up) => { const j = (i + 1) % 4; f.quad(hex, V(a[i], ya), V(a[j], ya), V(b[j], yb), V(b[i], yb), [E[i].n[0], up, E[i].n[1]]); };
-  strip(TILE, 0, RING[0], Y[0], RING[1], Y[1], 1); strip(PALE, 0, RING[1], Y[1], RING[2], Y[2], 0); strip(GREEN, 0, inner(E, [0.75, 0, 9, 0]), Y[2], RING[3], Y[3], 1); strip(ORANGE, 2, RING[0], 12.35, RING[3], Y[3], 1); f.quad(PALE, ...RING[3].map((v) => V(v, Y[3])), [0, 1, 0]);
+  strip(TILE, 0, RING[0], Y[0], RING[1], Y[1], 1); strip(PALE, 0, RING[1], Y[1], RING[2], Y[2], 0); strip(ORANGE, 0, inner(E, [0.75, 0, 9, 0]), Y[2], RING[3], Y[3], 1); strip(ORANGE, 2, RING[0], 12.35, RING[3], Y[3], 1); f.quad(PALE, ...RING[3].map((v) => V(v, Y[3])), [0, 1, 0]);
   { const q = edges(RING[1])[0], G = front(f, q); for (let i = 0; i < 8; i++) G.window((i + 0.5) * step, 13.5, 2.5, 0.95, { ...o, bars: [2, 0], out: 0.02, depth: 0.1 }); }
   for (const [i, a, b] of [[1, 1, 2], [3, 0, 3]]) { // side walls up to the roof: a = the corner on the street, b = the one in the yard
     const q = [V(M[a], EAVE - 0.15), ...[1, 2, 3].map((k) => V(RING[k][a], Y[k])), V(RING[3][b], Y[3]), V(M[b], EAVE - 0.15)]; for (let k = 1; k + 1 < q.length; k++) f.tri(WALL, q[0], q[k], q[k + 1], [E[i].n[0], 0, E[i].n[1]]);
