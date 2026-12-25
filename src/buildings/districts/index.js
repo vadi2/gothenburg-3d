@@ -49,6 +49,7 @@ import * as grimmered from './grimmered.js';
 import * as hagen from './hagen.js';
 import * as hagenWest from './hagen-west.js';
 import * as hagenChurch from './hagen-church.js';
+import * as nyaVarvet from './nya-varvet.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
@@ -282,6 +283,7 @@ const DISTRICTS = [
   grimmered,
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
+  nyaVarvet, // likewise
   hagenWest, // likewise
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
