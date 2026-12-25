@@ -23,7 +23,7 @@ BOX = (2000, 2500, 3000, 4700)  # m, west, north, east, south (z), without the h
 LEFT, LOW, LEFT_LOW = 0.3, 5.0, 0.65  # of the height of a wall; for a house lower than LOW m more
 SMALL = 60    # m2: sheds stand by a rule of their own
 LOOKS = ("molndal", "parkgatan", "flojelbergsgatan")  # files in src/buildings/districts/ whose rows [x, z, 'look', height in dm] change what the data says
-LOWER = {(2746, 3646), (2745, 3659), (2785, 3724), (2821, 3790)}  # their middles, m; the looks have `street`
+LOWER = {(2746, 3646), (2745, 3659), (2785, 3724), (2821, 3790), (2019, 3929)}  # their middles, m, without a row: the looks of the first four have `street`, the last steps down the slope beside its neighbours
 HALLS = [  # their middles, m
     [(2220, 3382)], [(2873, 4258)], [(2922, 4366)], [(2460, 3370)], [(2734, 4289)], [(2565, 4523)], [(2892, 4170)], [(2743, 4399)], [(2495, 3442)], [(2757, 3811)], [(2561, 3743)], [(2532, 3673)],
     [(2544, 3711)], [(2597, 4508)], [(2755, 4540)], [(2377, 4067)], [(2715, 4307)], [(2660, 4267)], [(2620, 4501)], [(2602, 4537)], [(2843, 4161)], [(2569, 4565)], [(2733, 4449)], [(2746, 3768)],
