@@ -27,7 +27,7 @@ import { placeCourtPlants } from './court-plants.js';
 import { placeAllotments } from './allotments.js';
 import { placeRocks } from './rocks.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
-import { ROW_HEDGES, ROW_TABLES } from './harlanda-rows.js';
+import { ROW_BOARDS, ROW_HEDGES, ROW_TABLES } from './harlanda-rows.js';
 import { layersOf } from '../core/spare-time.js';
 
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
@@ -133,8 +133,13 @@ export function* placeRows(ctx) {
 
   const onTrack = (x, z) => rails.at(x, z).some((r) => distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 4);
   const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { add, doors, post, onTrack });
-  const steps = yield* placeSteps(ctx, data['garden-steps'], { doors, onTrack, post, edges: rows, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
+  const occupy = (x, z) => taken.insert([x, z], x, z, x, z);
+  const steps = yield* placeSteps(ctx, data['garden-steps'], { doors, onTrack, post, edges: rows, occupy });
   count.stairs = steps.count;
+
+  // The boards between the gardens of Härlanda's long rows and their tables: nothing grows there.
+  for (const [, , [ax, az, bx, bz]] of ROW_BOARDS) for (const t of [0, 0.5, 1]) occupy(ax + (bx - ax) * t, az + (bz - az) * t);
+  for (const [x, z] of ROW_TABLES) occupy(x, z);
 
   // The beds in the gardens of Kärralund's new quarter, and the hedges between those of Härlanda's long rows: of every one the longest part that is clear of paths, doors, walls, tables and trunks.
   const bare = (x, z) => {
@@ -174,13 +179,13 @@ export function* placeRows(ctx) {
   });
   yield* openGates(plots.villas, rows, taken, doors);
   const trunk = (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r);
-  const gardens = yield* placeGardens(ctx, plots, { along, add, crowded, hedged, free, rows, lawn, trunk, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
+  const gardens = yield* placeGardens(ctx, plots, { along, add, crowded, hedged, free, rows, lawn, trunk, occupy });
   yield* placeRowGardens(ctx, { crowded, free }, gardens);
   for (const [x, z, rot] of ROW_TABLES) if (!ctx.blockedAt(x, z)) gardens.table.push({ x, z, rot, luck: hash(x, z, 6) });
   yield* placeGardenBushes(ctx, data['garden-bushes'].bushes, { free, lawn, crowded, trunk, doors, add });
 
   count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments }, gardens, {
-    free, crowded, add, skip: others, lawn, occupy: (x, z) => taken.insert([x, z], x, z, x, z),
+    free, crowded, add, skip: others, lawn, occupy,
   });
 
   // Along the walls.
@@ -255,7 +260,7 @@ export function* placeRows(ctx) {
     yield;
   }
 
-  const rocks = yield* placeRocks(ctx, data.bedrock.bedrock, { free: (x, z, room) => !drives.on(x, z) && free(x, z, room), crowded, skip: others, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
+  const rocks = yield* placeRocks(ctx, data.bedrock.bedrock, { free: (x, z, room) => !drives.on(x, z) && free(x, z, room), crowded, skip: others, occupy });
   count.rock = rocks.length;
 
   // Beds on the lawns: two or three short rows beside each other.
