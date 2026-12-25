@@ -6,12 +6,12 @@ import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, rect } from './facade.js';
 
 const BRICK = paint('#ad7561', 'brick'), FRIEZE = paint('#9c6655', 'brick'), NEW_BRICK = paint('#ad7d63', 'brick'), TILE = paint('#b8785c', 'tile'), ROCK = paint('#77706a', 'rubble'), STONE = paint('#a9a498', 'step');
-const COPPER = paint('#86a595', 'copper'), DARK = paint('#3b3a37', 0), BOARDS = paint('#5d483b', 'wood'), WHITE = paint('#e2dfd6', 0), OAK = paint('#c4933c', 'wood'), GILT = paint('#c9a03a', 'gold'), FELT = paint('#c9cbc8', 0), BLACK = paint('#2e2f2f', 0), BOULDER = paint('#a19b90', 0), WHALE = paint('#3a444d', 0), VOID = paint('#17191b', 0), VENTS = paint('#8f9492', 0);
+const COPPER = paint('#86a595', 'copper'), DARK = paint('#3b3a37', 0), BOARDS = paint('#5d483b', 'wood'), WHITE = paint('#e2dfd6', 0), OAK = paint('#c4933c', 'wood'), GILT = paint('#c9a03a', 'gold'), FELT = paint('#c9cbc8', 0), BLACK = paint('#2e2f2f', 0), BOULDER = paint('#a8a196', 'step'), WHALE = paint('#45494b', 0), VOID = paint('#17191b', 0), VENTS = paint('#8f9492', 0);
 
 const HALL = [[-18, -21.5], [9.7, -21.5], [8.9, 33.4], [-19, 33.4]], RAISED = [[-11, -13], [2.5, -13], [1.9, 27], [-11.9, 27]]; // the gallery, and the part of its roof that stands up
 const EAVES = 8.2, HALL_EAVES = 9.8;
 const TOWER = [-3.85, -21.85], TOWER_TOP = 19.4;
-const ROTUNDA = [[-21.8, -37.9], [-15.1, -37.8], [-10.6, -33], [-10.7, -26.4], [-15.6, -21.8], [-22.2, -21.9], [-26.7, -26.7], [-26.6, -33.3]];
+const ROTUNDA = [[-21.8, -37.9], [-15.1, -37.8], [-11.4, -33.6], [-11.4, -25.9], [-15.6, -21.8], [-22.2, -21.9], [-26.7, -26.7], [-26.6, -33.3]];
 const STONE_AT = [16.4, 36.2], CANOPY = rect(9.6, 13.6, 31.8, 39.6), POSTS = [[13.2, 32.4], [13.2, 39]];
 const WING = [[-19, 33.4], [8.9, 33.4], [10.2, 33.7], [10, 39.8], [8.6, 40.8], [8.1, 70.6], [-8.1, 69.9], [-10.2, 69.6], [-19.5, 69.4]], WING_TOP = 6.2;
 
@@ -153,6 +153,7 @@ function newWing(p, f, drop, ground) {
   const metal = { frame: BLACK, bar: BLACK, fw: 0.1, out: 0.04, depth: 0.18, lit: 0.6 }, g = foot(path, path.len / 2), sill = Math.max(-0.4, g + 1.7);
   for (let i = 0; i < 6; i++) f.window(...at(path, 2.4 + 4.2 * i), ...path.n, sill, 4, 2.5, { ...metal, bars: [4, 1] });
   f.block(...at(path, 12.9), ...path.n, 25.6, sill + 2.55, sill + 3.1, 0.12, BLACK);
+  for (let i = 0; i < 6; i++) { const t = 3.4 + 4.2 * i, y = foot(path, t) + 0.2; if (sill - y > 1.5) f.window(...at(path, t), ...path.n, y, 1.7, Math.min(1.3, sill - y - 0.35), { ...metal, bars: [5, 0] }); } // cellar, behind bars
   // Entrance under a flat canopy on posts.
   { const porch = all[2], e = foot(porch, 3), [x, z] = at(porch, 3); f.window(x, z, ...porch.n, e + 0.05, 4.6, 2.5, { ...metal, bars: [4, 0], lit: 1 });
     const slab = CANOPY; f.walls(slab, e + 2.85, e + 3.2, BOARDS); for (const [y, s] of [[e + 3.2, 1], [e + 2.85, -1]]) f.quad(s > 0 ? BLACK : BOARDS, ...slab.map((q) => up(q, y)), [0, s, 0]);
@@ -168,14 +169,14 @@ function newWing(p, f, drop, ground) {
 
 /** A whale's tail standing on the canopy, as if it dives through it. */
 function fluke(f, x, y, z) {
-  const spine = [[0.62, 0], [0.42, 0.45], [0.26, 0.9], [0.2, 1.25]];
+  const spine = [[0.85, 0], [0.58, 0.5], [0.4, 0.95], [0.3, 1.35]];
   for (let k = 1; k < spine.length; k++) for (let i = 0; i < 8; i++) {
     const P = (q, [r, h]) => [x + Math.cos((q * Math.PI) / 4) * r * 0.7, y + h, z + Math.sin((q * Math.PI) / 4) * r], m = ((i + 0.5) * Math.PI) / 4;
     f.quad(WHALE, P(i, spine[k - 1]), P(i + 1, spine[k - 1]), P(i + 1, spine[k]), P(i, spine[k]), [Math.cos(m), 0.3, Math.sin(m)]);
   }
   // Two lobes, seen from the path: out and up from the stem, then drooping to a point that sweeps back.
-  const lobe = [[0, 1.15, -0.3, 0.3], [0.6, 1.5, -0.35, 0.45], [1.2, 1.6, -0.2, 0.55], [1.8, 1.45, 0.1, 0.6], [2.2, 1.2, 0.5, 0.55]]; // along z, height, front edge, back edge
-  for (const s of [-1, 1]) for (let i = 1; i < lobe.length; i++) for (const [d, n] of [[0.07, 1], [-0.07, -1]]) {
+  const lobe = [[0, 1.25, -0.45, 0.4], [0.7, 1.65, -0.5, 0.6], [1.4, 1.8, -0.3, 0.75], [2.1, 1.6, 0.1, 0.8], [2.6, 1.2, 0.65, 0.7]]; // along z, height, front edge, back edge
+  for (const s of [-1, 1]) for (let i = 1; i < lobe.length; i++) for (const [d, n] of [[0.14, 1], [-0.14, -1]]) {
     const P = ([t, h], edge, k) => [x - edge, y + h + k, z + s * t], [a, b] = [lobe[i - 1], lobe[i]], ma = (a[2] + a[3]) / 2, mb = (b[2] + b[3]) / 2;
     f.quad(WHALE, P(a, a[2], 0), P(b, b[2], 0), P(b, mb, d), P(a, ma, d), [0, n, 0]); f.quad(WHALE, P(a, ma, d), P(b, mb, d), P(b, b[3], 0), P(a, a[3], 0), [0, n, 0]);
   }
@@ -183,6 +184,6 @@ function fluke(f, x, y, z) {
 
 /** The great rounded boulder beside the entrance. */
 function boulder(f, x, z, y) {
-  const rise = [[-0.4, 0.9], [0.35, 1], [0.95, 0.93], [1.4, 0.68], [1.62, 0.3], [1.66, 0]], P = (i, [h, r]) => { const q = (i * Math.PI) / 7, bump = 1 + 0.07 * Math.sin(q * 3 + h * 2); return [x + Math.cos(q) * 2 * r * bump, y + h * (1 - 0.1 * Math.cos(q)), z + Math.sin(q) * 1.1 * r * bump]; };
-  for (let k = 1; k < rise.length; k++) for (let i = 0; i < 14; i++) { const q = ((i + 0.5) * Math.PI) / 7; f.quad(BOULDER, P(i, rise[k - 1]), P(i + 1, rise[k - 1]), P(i + 1, rise[k]), P(i, rise[k]), [Math.cos(q), k, Math.sin(q)]); }
+  const rise = [[-0.4, 0.9], [0.2, 0.99], [0.6, 1], [0.95, 0.93], [1.25, 0.78], [1.47, 0.56], [1.6, 0.3], [1.66, 0]], P = (i, [h, r]) => { const q = (i * Math.PI) / 11, bump = 1 + 0.07 * Math.sin(q * 3 + h * 2); return [x + Math.cos(q) * 2 * r * bump, y + h * (1 - 0.1 * Math.cos(q) * r), z + Math.sin(q) * 1.1 * r * bump]; };
+  for (let k = 1; k < rise.length; k++) for (let i = 0; i < 22; i++) { const q = ((i + 0.5) * Math.PI) / 11; f.quad(BOULDER, P(i, rise[k - 1]), P(i + 1, rise[k - 1]), P(i + 1, rise[k]), P(i, rise[k]), [Math.cos(q), k, Math.sin(q)]); }
 }

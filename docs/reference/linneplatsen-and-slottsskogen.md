@@ -52,8 +52,8 @@ At street level two floors in pale smooth stone `#a49c89` with a long row of caf
 
 **Naturhistoriska museet**, 1916 to 1923 (-1035,1921). Red-brown brick on a foot of rough granite, pitched tile roofs round a closed court.
 **Its mark is the middle tower: green copper onion domes one above the other, a lantern, and a tall thin spire with a gilded top.** A second, low five-sided tower has a copper dome.
-A flat-roofed brick wing of 1977 (`#af886e`, sun) stands to the south. Around it an oak wood with boulders. *Game* (0bc3686a): brown brick under tile roofs; where the tower should be stands **a glass box with a low green roof**.
-From Konstepidemins väg (-806,1862 facing yaw 256) the real tower and its spire stand clear above the oaks, in the middle of every view from the square ([linne-tram-report], pages 33 and 42). In the game only two bits of roof show above the trees.
+A flat-roofed brick wing of 1977 (`#af886e`, sun) stands to the south. Around it an oak wood with boulders. *Game* (T23, December): modelled after these photos in `src/features/landmarks/natural-history.js`, with both towers, the gallery, the wing of 1977, the whale's tail over the entrance and the boulder.
+From Konstepidemins väg (-806,1862 facing yaw 256) the real tower and its spire stand clear above the oaks, in the middle of every view from the square ([linne-tram-report], pages 33 and 42). In the game the domes and the spire now stand clear above the trees there too.
 The dome alone is about as wide as the brick tower under it; dome, lantern and spire together about 20 m (a, from the photo).
 
 **Annedalskyrkan**, 1908 to 1910 (-761,2236). Brown brick on grey granite with pale bands, near black against the sky. **A row of steep gables along the side**, a round
