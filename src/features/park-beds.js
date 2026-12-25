@@ -1,8 +1,10 @@
 // The flower beds of Trädgårdsföreningen: a low mound of soil with rings of summer flowers, round the fountain, before the director's villa
 // and before the Palm House. Where and which: BEDS in src/yards/park.js. The flowers of one place are one draw call, the mounds one for all.
 // Every other bed on the map (`flowerbed` in the landuse layer) gets perennials in drifts, made when the camera first comes near; what
-// really grows there is not on the map, so the kinds are invented.
+// really grows there is not on the map, so the kinds are invented. The planters with `flowers` (src/yards/given-beds.js) get violet and blue ones.
 import { BEDS } from '../yards/park.js';
+import { GIVEN } from '../yards/given-beds.js';
+import { RIMS } from '../yards/planters.js';
 import { groundNoise } from './terrain.js';
 import { flatToXZArray, hash01, pointInRing, ringBounds, rng } from '../core/geo.js';
 import { likeMesh } from '../core/warm-programs.js';
@@ -16,6 +18,7 @@ const APART = { standard: 0.32, cinematic: 0.26 }, DRIFT = 1.1; // m between per
 const GARDEN = 18;    // m; like PLACE, for beds of perennials
 // Perennials: colour of the blossoms and size, 1 is 0.3 m high. Two are only leaves.
 const KINDS = [[0.3, 0.2, 0.55, 1.35], [0.62, 0.16, 0.4, 1.45], [0.75, 0.72, 0.66, 1.2], [0.72, 0.42, 0.05, 1.3], [0.12, 0.2, 0.06, 1.7], [0.2, 0.26, 0.13, 1.2]];
+const VIOLET = [[0.2, 0.09, 0.5, 2], [0.12, 0.12, 0.52, 1.7], [0.36, 0.24, 0.6, 1.6], [0.26, 0.05, 0.36, 2.3], [0.42, 0.36, 0.2, 2.6]]; // the last one is grass
 
 export default {
   name: 'park-beds',
@@ -23,7 +26,7 @@ export default {
   async init(ctx) {
     const { THREE, scene, camera } = ctx, reach = REACH[ctx.quality] ?? REACH.standard, fewer = FEWER[ctx.quality] ?? FEWER.standard;
     if (!ctx.terrain) return;
-    const plant = flower(THREE), petals = flowerMaterial(THREE), soil = moundMaterial(THREE), rand = rng(1842), places = [];
+    const plant = flower(THREE), spikes = spiked(THREE), petals = flowerMaterial(THREE), soil = moundMaterial(THREE), rand = rng(1842), places = [];
     ctx.prepare(likeMesh(petals));
     for (const bed of BEDS) {
       let place = places.find((p) => Math.hypot(p.x - bed.x, p.z - bed.z) < PLACE);
@@ -44,6 +47,7 @@ export default {
       const place = places.find((p) => p.rings && Math.hypot(p.x - x, p.z - z) < GARDEN);
       if (place) place.rings.push(ring); else places.push({ x, z, rings: [ring] });
     }
+    for (const bed of GIVEN) if (bed.flowers) places.push({ x: bed.x, z: bed.z, bed });
     const ground = new THREE.Group(); // after the parks (terrain-drape.js), before the grass
     ground.renderOrder = 2.55;
     const mounds = new THREE.Mesh(moundGeometry(THREE, ctx), soil);
@@ -55,11 +59,11 @@ export default {
     let settled = 0; // frames
     ctx.stats.parkFlowers = 0;
     const plantOut = (place) => {
-      const plants = place.plants ?? place.rings.flatMap((ring) => perennials(ctx, ring));
+      const plants = place.plants ?? (place.bed ? inPlanter(ctx, place.bed) : place.rings.flatMap((ring) => perennials(ctx, ring)));
       for (let i = plants.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [plants[i], plants[j]] = [plants[j], plants[i]]; } // so that the first few are spread evenly
-      const mesh = place.mesh = new THREE.InstancedMesh(plant, petals, plants.length);
+      const mesh = place.mesh = new THREE.InstancedMesh(place.bed ? spikes : plant, petals, plants.length);
       plants.forEach((p, i) => {
-        mesh.setMatrixAt(i, m.compose(at.set(p.x, ctx.heightAt(p.x, p.z) + p.up - 0.03, p.z), q.setFromAxisAngle(Y, p.turn), size.setScalar(p.size)));
+        mesh.setMatrixAt(i, m.compose(at.set(p.x, p.y ?? ctx.heightAt(p.x, p.z) + p.up - 0.03, p.z), q.setFromAxisAngle(Y, p.turn), size.setScalar(p.size)));
         mesh.setColorAt(i, tint.setRGB(...p.tint));
       });
       Object.assign(mesh, { name: 'park-flowers', visible: false, castShadow: false, receiveShadow: true });
@@ -76,7 +80,7 @@ export default {
       if (settled < 3) settled = !ctx.postAt || (ctx.postsIndexed && !ctx.treesComing && ctx.lampHeads) ? settled + 1 : 0; // trees, lamps and benches were there first; posts.js sees them one frame later
       for (const p of places) {
         const above = y - ctx.heightAt(p.x, p.z), d = Math.hypot(p.x - x, p.z - z, Math.max(0, above)), near = d < reach + 20;
-        if (!p.mesh) { if (near && settled > 2) plantOut(p); continue; } // seen from the next frame on
+        if (!p.mesh) { if (near && settled > 2 && (!p.bed || ctx.planters)) plantOut(p); continue; } // seen from the next frame on
         p.mesh.visible = near && above < MAX_ABOVE;
         p.mesh.count = d < fewer ? p.all : Math.round(p.all * 0.45);
       }
@@ -100,6 +104,20 @@ function perennials(ctx, ring) {
   return out;
 }
 
+/** Violet and blue flowers and grasses in one of GIVEN, on the soil of its planter. */
+function inPlanter(ctx, bed) {
+  const { y, lean = 0 } = ctx.planters.find((p) => p.x === bed.x && p.z === bed.z) ?? { y: ctx.heightAt(bed.x, bed.z) }, soil = y + RIMS[bed.kind].high - 0.08;
+  const s = Math.sin(bed.rot), c = Math.cos(bed.rot), rand = rng(2025), out = [], U = bed.wide / 2 - 0.25, V = bed.len / 2 - 0.25, apart = APART[ctx.quality] ?? APART.standard;
+  for (let u = -U; u <= U; u += apart) for (let v = -V; v <= V; v += apart) {
+    const a = u + (rand() - 0.5) * 0.2, b = v + (rand() - 0.5) * 0.2, x = bed.x + c * a + s * b, z = bed.z - s * a + c * b;
+    if (bed.trees.some(([p, q]) => Math.hypot(p - x, q - z) < 0.3)) continue;
+    const drift = Math.floor((a + 0.4 * Math.sin(b * 1.7)) / 0.9) * 78.23 + Math.floor((b + 0.4 * Math.sin(a * 2.3)) / 1.4) * 12.99, stray = rand() < 0.2; // drifts, with some of their neighbours in them
+    const [red, green, blue, size] = VIOLET[Math.floor((stray ? rand() : hash01(drift)) * VIOLET.length)], light = 0.75 + 0.5 * rand();
+    out.push({ x, y: soil + lean * b, z, size: size * (0.75 + 0.4 * rand()), turn: rand() * 6.283, tint: [red * light, green * light, blue * light] });
+  }
+  return out;
+}
+
 /** One plant, 0.3 m high: a few leaves and a head of blossoms. aBloom: 1 where the colour of the petals goes. */
 export function flower(THREE) {
   const rand = rng(31), pos = [], nor = [], bloom = [], P = (list, n, b) => { for (const v of list) { pos.push(...v); nor.push(...n); bloom.push(b); } };
@@ -112,6 +130,29 @@ export function flower(THREE) {
     for (let k = 0; k < 5; k++) {
       const e = (j) => { const h = t + (j / 5) * 6.283, x = Math.cos(h) * r, z = Math.sin(h) * r; return [c * q + x, y - (x * c + z * s) * 0.5 + 0.008, s * q + z]; };
       P([[c * q, y - 0.006, s * q], e(k + 1), e(k)], n, 1);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  for (const [name, list, n] of [['position', pos, 3], ['normal', nor, 3], ['aBloom', bloom, 1]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
+  return g;
+}
+
+/** Another plant, 0.3 m high: narrow leaves and upright stems, each with a spike of small blossoms, as of sage and catmint. */
+function spiked(THREE) {
+  const rand = rng(77), pos = [], nor = [], bloom = [], P = (list, n, b) => { for (const v of list) { pos.push(...v); nor.push(...n); bloom.push(b); } };
+  for (let i = 0; i < 14; i++) { // leaves: blades that bend outwards
+    const a = i * 2.4 + rand() * 0.5, c = Math.cos(a), s = Math.sin(a), l = 0.05 + 0.06 * rand(), y = 0.1 + 0.07 * rand(), w = 0.007, n = [c * 0.4, 0.9, s * 0.4];
+    const foot = [[-s * w, 0, c * w], [s * w, 0, -c * w]], knee = [[c * l * 0.6 - s * w, y, s * l * 0.6 + c * w], [c * l * 0.6 + s * w, y, s * l * 0.6 - c * w]];
+    P([foot[0], knee[0], foot[1], foot[1], knee[0], knee[1], knee[0], [c * l * 1.5, y * 0.95, s * l * 1.5], knee[1]], n, 0);
+  }
+  for (let i = 0; i < 9; i++) { // stems
+    const a = i * 2.4, q = 0.05 * Math.sqrt(i / 9), out = 0.03 + 0.06 * Math.sqrt(i / 9), high = 0.22 + 0.08 * rand(), long = high * (0.4 + 0.15 * rand()), c = Math.cos(a), s = Math.sin(a);
+    const at = (y) => { const k = q + out * (y / high) ** 1.5; return [c * k, y, s * k]; }, [tx, ty, tz] = at(high - long);
+    P([[c * q - s * 0.003, 0, s * q + c * 0.003], [c * q + s * 0.003, 0, s * q - c * 0.003], [tx, ty, tz]], [c * 0.4, 0.9, s * 0.4], 0);
+    for (let k = 0; k < 13; k++) {
+      const t = k / 12, [x, y, z] = at(high - long * (1 - t)), b = k * 2.4 + rand(), r = (0.017 - 0.011 * t) * (0.8 + 0.4 * rand()), e = Math.cos(b), f = Math.sin(b), h = 0.012 - 0.004 * t;
+      const tip = [x + e * r * 1.5, y + h * 0.5, z + f * r * 1.5], low = [x + e * r * 0.3, y - h * 0.6, z + f * r * 0.3], left = [x + e * r * 0.7 - f * r * 0.7, y + h * 0.4, z + f * r * 0.7 + e * r * 0.7], right = [x + e * r * 0.7 + f * r * 0.7, y + h * 0.4, z + f * r * 0.7 - e * r * 0.7], top = [x + e * r * 0.2, y + h * 1.3, z + f * r * 0.2];
+      P([low, left, tip, low, tip, right, left, top, tip, tip, top, right], [e * 0.6, 0.8, f * 0.6], 1);
     }
   }
   const g = new THREE.BufferGeometry();
