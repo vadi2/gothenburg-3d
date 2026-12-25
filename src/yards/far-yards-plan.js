@@ -1,4 +1,4 @@
-// Car parks and yards of asphalt round the estates east of x 4640: Stabbegatan, Robertshöjd, Spåntorget, the hospital, and the one by Härlanda tjärn in the south.
+// Car parks and yards of asphalt round the estates east of x 4640: Stabbegatan, Robertshöjd, Spåntorget, the hospital, and the one by Härlanda tjärn in the south; and those of Kviberg and Gamlestaden, west of that.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Drawn by src/features/far-yards.js, as the height grid and the car parks of the city end at x 4784 (T56).
 import { GAMLESTADEN, GAMLESTADEN_COURTS, GAMLESTADEN_PLAY, GAMLESTADEN_RINGS } from './gamlestaden-north-yards.js';
 import { KVIBERG } from './kviberg-yards.js';
@@ -206,7 +206,7 @@ export const COURTS = [
   ...GAMLESTADEN_COURTS,
 ];
 
-/** Bands of soft ground on top of a court: colour, middle, inner and outer radius, from and to (degrees, 0 east, 90 south). The rings in the play garden of the children's hospital. */
+/** Bands of soft ground on top of a court: colour, middle, inner and outer radius, from and to (degrees, 0 east, 90 south). Those of the play garden of the children's hospital, and Gamlestaden's. */
 export const RINGS = [
   ['#bfb5a0', 5053.6, -1399.3, 0, 2.6, 0, 360], ['#c08428', 5053.6, -1399.3, 2.6, 3.5, 75, 290],
   ['#6d7a4a', 5060, -1397, 0, 2.3, 0, 360], ['#c08428', 5060, -1397, 2.3, 3.8, 0, 360],

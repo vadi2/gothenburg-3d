@@ -1,21 +1,25 @@
-// Gamlestaden north of the old edge of the map, x 2290 to 2990, z north of -2538: the quarters of the 1920s round Lars Kaggsgatan, the slabs of the 1940s below the hills, the cottages of 1916, two schools and the works by the railway (T74).
+// Gamlestaden north of the old edge of the map, x 2290 to 2990, z north of -2538: the quarters of about 1915 to 1930 round Lars Kaggsgatan, the slabs of the 1940s below the hills, the cottages of 1916, two schools and the works by the railway (T74).
 // The houses are in public/data/far-houses.json, built by src/features/eastern-estates.js; the spire of the church is in the look of its nave.
 // Roofs, dormers and solar cells are read off the city's aerial photo of 2025 (CC0), heights are surveyed; which walls a photo or a text shows and which are a guess: docs/reference/gamlestaden-north.md.
 import { CHURCH, INDUSTRY, LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { all, nameLooks, settleHouses } from './settle.js';
 
-const ORANGE = '#c98a62', CLAY = '#bf8466', STACK = '#8f5546', PINK = '#a9715f', BROWN = '#7d6153', SHEET = '#6d7a84', FELT = '#5b6870';
-const WHITE = '#dcd9cf', CREAM = '#ddd0ae', IVORY = '#d8d1bd', YELLOW = '#cfb678', GREY = '#bfc0ba';
+const ORANGE = '#c98a62', CLAY = '#bf8466', STACK = '#8f5546', PINK = '#a9715f', BROWN = '#7d6153';
+const WHITE = '#dcd9cf', CREAM = '#ddd0ae', IVORY = '#d8d1bd', YELLOW = '#cfb678';
 const EAST = [0.95, 0.3], WEST = [-0.95, -0.3], SOUTH = [-0.3, -0.95];
 /** A house of flats under tiles; `to`: the side of its balconies, none without it. */
 const slab = (wall, tiles, to, more) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', tiles: 1, felt: tiles, ...(to ? { balcony: { cols: ['#d6d5cf'], every: 3, from: 1, min: 14, to } } : { plain: 1 }), ...more });
 /** A row of chimneys along the ridge, one about every so many metres. */
 const stacks = (every, col) => ({ stacks: { every, col, size: [0.8, 0.5], high: 1.5, to: 0 }, lights: 0 });
-/** The quarters of the 1920s, most of them clad anew in the 1980s: smooth walls, tiles all round. */
-const quarter = (wall, tiles, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof: 'gabled', tiles: 1, felt: tiles, ...more });
+/** The quarters round yards, most of them clad anew in the 1980s: smooth walls, tiles all round. */
+const quarter = (wall, tiles, more) => slab(wall, tiles, undefined, more);
 /** Måns Bryntessonsgatan, clad in ribbed sheet: ochre with glazed balconies on the gables to the street, or nearly white with red chimneys. */
-const ochre = slab('#b99148', '#6f5a4e', undefined, { plain: undefined, glazed: 1, balcony: { cols: ['#dcdcd6'], every: 1, from: 0, min: 8, max: 14, to: [-0.95, 0.28] }, ...stacks(11, '#4b4744') });
+const ochre = slab('#b99148', '#6f5a4e', [-0.95, 0.28], { glazed: 1, balcony: { cols: ['#dcdcd6'], every: 1, from: 0, min: 8, max: 14, to: [-0.95, 0.28] }, ...stacks(11, '#4b4744') });
 const pale = slab('#d6d4c9', ORANGE, [0.98, -0.18], stacks(10, STACK));
+/** Wide dormers in sheet on both slopes, one every `bay` metres. */
+const dormers = (col, bay) => ({ tiles: 0, pitch: 0.42, boxes: { col, bay, wide: 3, sill: 0.6 } });
+const newFlats = (wall, felt, cap, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', felt, cap, balcony: { cols: ['#dfe2e2'], every: 3, from: 0, min: 12, to: [0.36, -0.93] }, ...more });
+const yellowSchool = (more) => ({ style: LAMELLA, plain: 1, walls: ['#c9ab70'], brick: 1, hall: 3, roof: 'flat', felt: '#d5dad8', cap: '#e4e4de', stack: 0, noPlant: 1, ...more });
 /** The cottages of Emily Dickson's foundation: yellow boards, white trim, clay tiles, a chimney in the middle. */
 const cottage = (more) => ({ style: WOOD, villa: 1, walls: ['#d8c795'], roof: 'gabled', felt: '#c07a55', pitch: 0.7, ...more });
 const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, noPlant: 1, ...more });
@@ -32,7 +36,7 @@ const RED = '#8b5244';
 
 // Middle of each house (x east, z south, metres) and its look; then height in decimetres where the map only guesses it, 1 to use it whatever was measured.
 export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
-  // The quarters of about 1920 to 1929 along Brahegatan and Lars Kaggsgatan, round yards
+  // The quarters of about 1915 to 1930 along Brahegatan and Lars Kaggsgatan, round yards
   [2594.7, -2669.8, quarter(CREAM, ORANGE)], [2636.6, -2612.7, quarter(WHITE, CLAY)],
   [2455, -2595.2, { style: LANDSHOVDING, walls: [IVORY], seed: 217, roof: 'gabled', tiles: 1, felt: CLAY }],
   // The slabs of the 1930s and 1940s west of them
@@ -45,14 +49,14 @@ export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
   // New since 2022, four and five storeys under a red roof with solar cells
   [2391.7, -3112.7, { style: LAMELLA, fresh: 1, walls: ['#d9d6cc'], roof: 'gabled', tiles: 1, felt: '#7e4642', pitch: 0.42, solar: { to: SOUTH }, balcony: { cols: ['#e3e2dc'], every: 3, from: 1, min: 14, to: [0.97, -0.2] } }],
   // The slabs of the 1940s and 1950 between the school and the hill, two and three storeys; large dormers on some
-  [2828.3, -2926.8, slab(CREAM, ORANGE)], [2900.7, -2907.7, slab(WHITE, CLAY, undefined, { tiles: 0, pitch: 0.42, boxes: { col: '#9a5a4e', bay: 11, wide: 3, sill: 0.6 } })], [2852.5, -2884, slab(IVORY, ORANGE)], [2835.2, -2841.4, slab(CREAM, ORANGE)],
-  [2827.9, -2785.6, slab(WHITE, CLAY, undefined, { tiles: 0, pitch: 0.42, boxes: { col: '#9c5a4c', bay: 9, wide: 3, sill: 0.6 } })], [2818.6, -2744.9, slab(CREAM, ORANGE)], [2852.5, -2720, slab(IVORY, '#bd6b3c')], [2810.8, -2704.2, slab(WHITE, ORANGE)], [2817.3, -2640.8, slab(CREAM, '#c06f3b')],
+  [2828.3, -2926.8, slab(CREAM, ORANGE)], [2900.7, -2907.7, slab(WHITE, CLAY, undefined, dormers('#9a5a4e', 11))], [2852.5, -2884, slab(IVORY, ORANGE)], [2835.2, -2841.4, slab(CREAM, ORANGE)],
+  [2827.9, -2785.6, slab(WHITE, CLAY, undefined, dormers('#9c5a4c', 9))], [2818.6, -2744.9, slab(CREAM, ORANGE)], [2852.5, -2720, slab(IVORY, '#bd6b3c')], [2810.8, -2704.2, slab(WHITE, ORANGE)], [2817.3, -2640.8, slab(CREAM, '#c06f3b')],
   [2783, -2866.8, slab(IVORY, BROWN, EAST)], [2879.6, -2787.1, slab('#d2c8b4', '#83705f', EAST)], [2886.8, -2731.8, slab('#d2c8b4', '#83695f', WEST)], [2898.7, -2839.8, slab(WHITE, '#b5695a', EAST)], [2903.9, -2676.4, slab(YELLOW, '#c06f3b', undefined, stacks(8, '#8e4a3c'))],
-  [2773.7, -2784, slab(CREAM, '#96584d', undefined, { tiles: 0, pitch: 0.42, boxes: { col: '#94564b', bay: 8, wide: 3, sill: 0.6 } })], [2769.2, -2724.9, slab(CREAM, '#a5614f', undefined, { tiles: 0, pitch: 0.42, boxes: { col: '#9a5a4e', bay: 9, wide: 3, sill: 0.6 } })],
+  [2773.7, -2784, slab(CREAM, '#96584d', undefined, dormers('#94564b', 8))], [2769.2, -2724.9, slab(CREAM, '#a5614f', undefined, dormers('#9a5a4e', 9))],
   [2840.6, -2675, slab(IVORY, PINK)], [2872.6, -2668.3, slab(IVORY, '#7a625a')], [2855.8, -2623.2, slab(IVORY, '#96706a')], [2882.4, -2603.2, slab(CREAM, '#b3705f', undefined, stacks(13, '#8e4a3c'))],
   // The block of the 2010s by Artillerigatan, under pale sheet and solar cells
-  ...[[2926.7, -2583.4], [2984.2, -2597.6]].map((p) => [...p, { style: LAMELLA, fresh: 1, walls: ['#dfdeda'], roof: 'flat', felt: '#a4b3bd', cap: '#8d9aa3', balcony: { cols: ['#dfe2e2'], every: 3, from: 0, min: 12, to: [0.36, -0.93] } }]),
-  [2950.8, -2551.9, { style: LAMELLA, fresh: 1, walls: ['#8e9aa3'], roof: 'flat', felt: '#6d8597', cap: '#dfe3e2', balcony: { cols: ['#dfe2e2'], every: 3, from: 0, min: 12, to: [0.36, -0.93] }, works: [{ at: [2925.6, -2541.5, 2975.5, -2561.2, 2977.4, -2556.6, 2927.5, -2537], skin: 'panel', walls: 0.4 }] }],
+  ...all(newFlats('#dfdeda', '#a4b3bd', '#8d9aa3'), [[2926.7, -2583.4], [2984.2, -2597.6]]),
+  [2950.8, -2551.9, newFlats('#8e9aa3', '#6d8597', '#dfe3e2', { works: [{ at: [2925.6, -2541.5, 2975.5, -2561.2, 2977.4, -2556.6, 2927.5, -2537], skin: 'panel', walls: 0.4 }] })],
   // Shops, offices and a deck for cars across the street
   [2784.1, -2588.3, modern('#9a9d9c', '#a7a29a', { paved: 1, works: [{ at: [2750.4, -2605.6, 2758.6, -2602.4, 2780.2, -2555.8, 2772, -2552.6], skin: 'copper', walls: 0.5 }] })], [2751.9, -2575.6, modern('#8c4f42', '#56626b', { brick: 1, works: [{ at: [2745, -2603.8, 2749.4, -2605.6, 2771, -2552, 2766.6, -2550.3], skin: 'blueglass', walls: 0.3 }] })],
   // The people's house of 1959: red brick, and two houses in render
@@ -62,9 +66,9 @@ export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
   [2710.8, -2832.2, { style: LAMELLA, plain: 1, walls: ['#8f5443'], brick: 1, roof: 'gabled', tiles: 1, felt: ORANGE, ...stacks(16, '#9cc0ad') }],
   [2712.2, -2800.3, { style: MODERN, walls: ['#a8644c'], brick: 1, roof: 'hipped', sheet: '#66737d', pitch: 0.12 }], [2674.9, -2787.8, { style: MODERN, walls: ['#d8cfb8'], roof: 'flat', felt: '#565d66', noPlant: 1, cap: '#a9c8b9' }, 45, 1],
   // The school of 1940, yellow brick under white felt, solar cells along the long house
-  ...all({ style: LAMELLA, plain: 1, walls: ['#c9ab70'], brick: 1, hall: 3, roof: 'flat', felt: '#d5dad8', cap: '#e4e4de', stack: 0, noPlant: 1 }, [[2687.5, -3082], [2806.2, -3095.8]]),
-  [2707.7, -3083.7, { style: LAMELLA, plain: 1, walls: ['#c9ab70'], brick: 1, hall: 3, roof: 'flat', felt: '#d5dad8', cap: '#e4e4de', stack: 0, noPlant: 1, works: [{ at: [2705, -3099.5, 2710, -3100.5, 2714.5, -3074, 2709, -3073], skin: 'panel', walls: 0.3, rows: 3, fill: 0.7 }] }],
-  [2757.5, -3087.6, { style: LAMELLA, plain: 1, walls: ['#c9ab70'], brick: 1, hall: 3, roof: 'flat', felt: '#d5dad8', cap: '#e4e4de', stack: 0, noPlant: 1, works: [{ at: [2719, -3079.5, 2793.5, -3095.2, 2792.9, -3098, 2718.4, -3082.2], skin: 'panel', walls: 0.3 }] }],
+  ...all(yellowSchool(), [[2687.5, -3082], [2806.2, -3095.8]]),
+  [2707.7, -3083.7, yellowSchool({ works: [{ at: [2705, -3099.5, 2710, -3100.5, 2714.5, -3074, 2709, -3073], skin: 'panel', walls: 0.3, rows: 3, fill: 0.7 }] })],
+  [2757.5, -3087.6, yellowSchool({ works: [{ at: [2719, -3079.5, 2793.5, -3095.2, 2792.9, -3098, 2718.4, -3082.2], skin: 'panel', walls: 0.3 }] })],
   // A nursery in timber, in building when the photo was taken: its roof was trusses then
   [2879.4, -3092.4, { style: WOOD, walls: ['#b9a184'], brick: 1, plain: 1, roof: 'gabled', sheet: '#7c868c', pitch: 0.25, fresh: 1 }, 80, 1],
   [2438.2, -2968.9, modern('#b98f62', '#4d565d', { solar: { at: [[2431, -2998, 2440, -2965, 9], [2443, -2985, 2448, -2946, 4]] } })], // a nursery
@@ -84,7 +88,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
   [2516.7, -2850.1, { style: WOOD, plain: 1, walls: ['#dcd6c6'], roof: 'gabled', felt: '#b07050', pitch: 0.35, gates: [0.25, 0.97] }],
   ...all({ style: WOOD, plain: 1, walls: ['#a8564a'], roof: 'hipped', tiles: 1, felt: '#b85f4f', pitch: 0.5, stack: 0 }, [[2507.3, -2562.2], [2492.4, -2549.7]]),
   ...all({ style: WOOD, plain: 1, walls: ['#7d6a55'], roof: 'flat', deck: ['#6f6d45'], planted: 1 }, [[2942.1, -2569.9], [2907.4, -2557.1]]),
-  ...all(works('#6b7378', '#3f4a54', { works: [] }), [[2802.3, -2777.6], [2798.9, -2679.2]]),
+  ...all(works('#6b7378', '#3f4a54'), [[2802.3, -2777.6], [2798.9, -2679.2]]),
 ]);
 
 /** Sets the look of the houses above. Returns how many were found. */
