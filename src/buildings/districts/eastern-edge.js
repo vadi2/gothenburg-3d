@@ -27,7 +27,7 @@ const { LOOKS, named } = nameLooks('eastEdge', [
   [3762.4, -1244.9, { ...STATION, roof: 'flat', felt: '#6c7780', works: [{ at: [3761.6, -1256.4, 3764.8, -1256.4, 3764.8, -1222.8, 3761.6, -1222.8], skin: 'orange', rise: 1.5, ridge: 0.3, rows: 9, fill: 0.7 }] }],
   [3745.2, -1259.7, { ...STATION, roof: 'flat', felt: '#e2e5e6', noPlant: 1 }], [3781.6, -1264.8, { ...STATION, roof: 'flat', felt: '#e2e5e6', noPlant: 1 }],
   // Two single houses under green sheet
-  [4316.6, -1246.4, flat('#d9d2c0', '#93a083', { noPlant: 1 })], [3876, -1455.3, flat('#e2ded2', '#8aa596')],
+  [4316.6, -1246.4, { ...PLASTER, plain: 1, walls: ['#d9d2c0'], roof: 'gabled', pitch: 0.35, tiles: 1, sheet: '#aab59a', stack: 0, lights: 0 }], [3876, -1455.3, flat('#e2ded2', '#8aa596')],
   // The works: red sheet in the west and south, dark roofs with coolers in the east
   [3903.4, -1646.5, red], [3911, -1605.3, red], [3875.1, -1614.7, red],
   [3893.6, -1615.8, { ...red, works: [{ at: [3897.5, -1617, 3903.6, -1621.6, 3908, -1615.8, 3902.4, -1610.4], skin: 'sheet', walls: 1.6, rows: 2, fill: 0.6 }] }],
