@@ -3,7 +3,7 @@
 import { inside, orientedBox } from './shapes.js';
 import { roofAt, roofPlanes } from './roofs.js';
 import { coversAt, wingsOf } from './wings.js';
-import { DORMER, DORMER_FRONT } from './styles.js';
+import { BAY, DORMER, DORMER_FRONT, WOOD } from './styles.js';
 
 const STEEP = 1, MOST_STEEP = 1.2, CLEAR = 0.45, EAST = [1, 0.37]; // rise per metre of a gable, which is steeper than the roof; the most for a roof behind a raised one; m from the main ridge to where it starts, so that its eaves don't come out on the other side; the way `R` points, roughly
 const INSIDE = 0.1, SLIVER = 0.02; // m
@@ -158,14 +158,29 @@ export function atticWindows(outer, boxes, up) {
   return out;
 }
 
+const LIFT = 0.9; // m: foot of such a row above the lower eaves
+
+/** The same for a house under one slope: a row of them, a bay of wood apart, along every wall that is high enough for a storey more. */
+export function upperWindows(outer, up) {
+  const out = [], n = outer.length;
+  for (let i = 0; i < n; i += 2) {
+    const x = outer[i], y = outer[i + 1], dx = outer[(i + 2) % n] - x, dy = outer[(i + 3) % n] - y, len = Math.hypot(dx, dy), bays = Math.floor(len / BAY[WOOD]);
+    const at = (s, off = 0) => [x + (dx * s + dy * off) / len, y + (dy * s - dx * off) / len], turn = inside(outer, ...at(len / 2, 0.1)) ? -1 : 1;
+    for (let k = 0; k < bays; k++) {
+      const s = len * (k + 0.5) / bays;
+      if ([s - W / 2, s + W / 2].every((e) => up(...at(e)) > LIFT + H + 0.2)) out.push([...at(s, 0.05 * turn), (dy / len) * turn, (-dx / len) * turn, LIFT]);
+    }
+  }
+  return out;
+}
+
 /** Draws them, in a frame of the wall's colour. */
 export function drawAttic(t, windows, yE, wall, seed) {
-  const foot = yE + FOOT;
   t.setColor(wall); t.setFac(DORMER_FRONT, seed, 0, 0); // without the front round it
-  for (const [x, y, ox, oy] of windows) {
+  for (const [x, y, ox, oy, foot = FOOT] of windows) {
     const id = Math.abs(Math.round((x * 7 + y * 13) * 10)) % 97 + 1;
     t.setNormal(ox, 0, -oy);
-    for (const [w, v] of [[TRIM, TRIM], [W - TRIM, TRIM], [W - TRIM, H - TRIM], [TRIM, H - TRIM]]) t.vert(x - oy * (w - W / 2), foot + v, -(y + ox * (w - W / 2)), w, v, 0, id);
+    for (const [w, v] of [[TRIM, TRIM], [W - TRIM, TRIM], [W - TRIM, H - TRIM], [TRIM, H - TRIM]]) t.vert(x - oy * (w - W / 2), yE + foot + v, -(y + ox * (w - W / 2)), w, v, 0, id);
     t.quad();
   }
 }

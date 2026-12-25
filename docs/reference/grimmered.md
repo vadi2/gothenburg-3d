@@ -66,6 +66,14 @@ The game's ground has one height every 16 m, and beside a steep drop it lies up 
   -3468,3637 have one dormer about 3 m wide for each home, 4 or 5 a row, as in the photo of 2025. In front of each lies a balcony about 1.5 by 3 m, cut into the slope behind a low white wall (`grimmered-brick-rows.js`). How high that wall and the dormers stand is a guess.
 - **Building site:** the house at -3496,3155 was under tarpaulins in 2025. It stays as the survey has it.
 
+### The same south of z 3650 and west of the outline (T70, 25 December)
+
+- **Measured:** 115 houses and parts of houses begin where the survey has them (`floors-grimmered-south.js`, `floors-grimmered-west.js`, read by `grimmered-floors.js`). -3788,3980, -3762,3955 and -3572,4205 are not among them:
+  they stand at the right height, and the game's ground uphill is too high.
+- **Doors:** 78 doors stood 0.35 m or more under the lawn in front of them. 90 houses have doors of their own now (`doors-grimmered.js`): 29 keep those that were free; ten, nine of them homes in the terraces round -4060,3710, have
+  walls high enough to keep their door in its place, on the ground; for 51 a script chose the wall where the ground lies up to 1 m below the floor, with 2.5 m free in front, best towards a drive or the street. All of that is a **guess**:
+  nobody has mapped the doors, and no photo from above shows them. 15 doors stay 0.35 to 0.7 m low, those of the two preschools among them: no wall of the house is better, or the look sets them.
+
 ## Gables that go up past the eaves, north of z 3650 (T69, 25 December)
 
 - **Measured:** 48 gables on 44 villas (`pipeline/cross_gables.py`): where, how wide and how far their eaves stand above those of the house, 0.8 to 3.1 m, from the heights of the roof's corners in the city's survey

@@ -20,7 +20,7 @@ import { LOOKS } from './suburbs.js';
 import { hipRoof } from './hip-roof.js';
 import { nested, chance, classify, isLow, isMeasured, storeys, HAGA, ARENAS, ROWS } from './classify.js';
 import { TileBuffer } from './tile-buffer.js';
-import { atticWindows, drawAttic, eaveCuts, gabledRoof, noSlivers, wingPlans } from './gables.js';
+import { atticWindows, drawAttic, eaveCuts, gabledRoof, noSlivers, upperWindows, wingPlans } from './gables.js';
 import { raisedGables, risesFrom } from './cross-gables.js';
 import { wingsOf, wingsAt, coversAt, wingCuts, wingRing } from './wings.js';
 import {
@@ -867,7 +867,7 @@ export const extruder = {
         tiles: () => { t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0); },
         boards: () => { t.setColor(soffitCol); t.setFac(PLAIN, seed, 1, F_RAISED); },
       });
-      if (b.attic && (roof.box || roof.wings)) drawAttic(t, atticWindows(outer, roof.wings ?? [roof.box], upAt), yE, col, seed);
+      if (b.attic && (roof.box || roof.wings)) drawAttic(t, b.attic === 'row' ? upperWindows(outer, upAt) : atticWindows(outer, roof.wings ?? [roof.box], upAt), yE, col, seed);
 
       if (b.dressed && roof.box && roof.planes) dressRoof(t, b.dressed, { roof, yE, base, wall: col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), tiles: roofCol, style: roofStyle, seed, cap, ramps, ground: (x, y) => ctx.heightAt(x, -y) });
 

@@ -42,7 +42,7 @@ Compared in Standard on 68de595, nos. 1 to 11 and the Haga side again on 0ec170b
 | -905,1395 to -905,1470 | 1899 to 1904: six floors, brick with plaster or stone; two pointed gables next to the church. South corner new in 1982 | White, cream and brown plaster, level |
 | -883,1560 | **1981**, one long even front (w): so the long even block is right here | 25.8 m, fine |
 | -890,1660 | 1973 to 1979 (w) | not compared |
-| -906,1756 Bäckebron | 1924 to 1929, see [Linnéplatsen](linneplatsen-and-slottsskogen.md) | right since #557 |
+| -906,1756 Bäckebron | 1924 to 1929, see [Linnéplatsen](linneplatsen-and-slottsskogen.md) | brick and roof since #557; colour, corner stones and lines still wrong, see [Annedal's crossing](annedal-crossing.md#linnéplatsen-again-t47s-repairs-on-48eefa65) |
 
 **Colours of nos. 35 to 23, from south to north** (seen from the east in evening light, [skansen-air]; numbers by their order, a): the church in tan stone with a red tile roof and a **slim, nearly black spire**, green at its foot; **33** cream under a pale green roof; **31** grey-white with a plain pointed gable; **29** tan with a curved cream gable; **27** the tall cream gable full of ornament; **25** pale brown brick, red roof;
 **23** at Prinsgatan **dark red-brown brick with white arches over the windows** and white bands, dark brown roof, small pale gable at the corner. North of Prinsgatan orange-red brick. All roofs but two are red. The house of 1968 opposite (-838,1300) is **mustard yellow**, a long even slab with a pale yellow edge at the roof.

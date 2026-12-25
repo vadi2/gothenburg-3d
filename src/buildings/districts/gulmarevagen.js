@@ -82,7 +82,7 @@ const COVERED = [
   [-1478.3, -2582.7, field(7, 2.6, -1480.7, -2582.4, -1475.9, -2583)], [-1476.7, -2568.9, field(7, 2.6, -1479.1, -2568.6, -1474.3, -2569.2)], [-1454, -2571.4, field(7, 2.6, -1456.4, -2571.2, -1451.6, -2571.6)],
   [-1597.8, -2574.2, field(6.6, 2.8, -1600.2, -2574.6, -1595.4, -2573.8)], [-1527.4, -2578.8, field(7, 3.4, -1529.8, -2579, -1525, -2578.6)],
 ];
-const TILES = '#b08a78'; // their neighbours'
+const TILES = '#75594e'; // what is left of the tiles round the panels, brown on the photo
 
 export function settle(buildings) {
   const placed = settleHouses(buildings, named, LOOKS);
