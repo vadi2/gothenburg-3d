@@ -36,10 +36,11 @@ export const LORENS = {
     }
   },
   /** An open grid before a dark deck, up to `top`: slats every `every` metres, uprights every `step`. */
-  slatgrid({ paint, flat, box }, { dark, slat, post, top, every, step }, { L }) {
-    paint(dark); flat(0, L, -1, top, 0.02);
-    paint(slat); for (let y = top - 0.16; y > -1; y -= every) box(0, L, y, y + 0.16, 0.2, 0.1);
-    paint(post); const n = Math.max(1, Math.round(L / step)); for (let i = 0; i <= n; i++) { const u = 0.04 + ((L - 0.08) * i) / n; flat(u - 0.04, u + 0.04, -1, top, 0.215); }
+  slatgrid({ paint, flat, box }, { dark, slat, post, top, every, step }, { L, ground }) {
+    const low = Math.max(-1, Math.min(...[0, 0.25, 0.5, 0.75, 1].map(ground)) - 0.3); // nothing far under the ground
+    paint(dark); flat(0, L, low, top, 0.02);
+    paint(slat); for (let y = top - 0.16; y > low - 0.16; y -= every) box(0, L, y, y + 0.16, 0.2, 0.1);
+    paint(post); const n = Math.max(1, Math.round(L / step)); for (let i = 0; i <= n; i++) { const u = 0.04 + ((L - 0.08) * i) / n; flat(u - 0.04, u + 0.04, low, top, 0.215); }
   },
   /** Plain fields and boxes, each [from, to (null: the end of the wall), low, high, colour, metres before the wall, 1 for glass]; more than 0.1 before it they have sides. */
   patch({ paint, flat, pane, box }, { at }, { L }) {

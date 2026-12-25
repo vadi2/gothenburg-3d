@@ -10,7 +10,7 @@ export const LOOKS = {
   lorensDeck: { style: INDUSTRY, plain: 1, blind: 1, gable: DARK, walls: [DARK], roof: 'flat', cap: POST, board: 0.2, deck: ['#8d7a72'], noPlant: 1, paved: 1, street: 1, hall: 1, shut: 1, art: [
     grid({ min: 10 }), grid({ max: 10, slat: CAGE, post: CAGE, step: 0.4 }), // the notched corners stand behind a finer, paler grid
     // From the forecourt: a door, the way in for cars to the lower floor and its blue board, without a name.
-    { kind: 'patch', to: PARK, min: 40, at: [[2, 3.1, -0.5, 2.6, '#121414', 0.24], [23.6, 28.6, -0.5, 3, '#141616', 0.24], [23.9, 28.3, 2.35, 2.75, '#c98a3c', 0.25], [23.6, 28.6, 3, 3.75, '#2a78b4', 0.3]] },
+    { kind: 'patch', to: PARK, min: 40, at: [[2, 3.1, -0.5, 2.6, '#121414', 0.24], [19.6, 24.6, -0.5, 3, '#141616', 0.24], [19.9, 24.3, 2.35, 2.75, '#c98a3c', 0.25], [19.6, 24.6, 3, 3.75, '#2a78b4', 0.3]] },
   ] },
 };
 

@@ -1,4 +1,4 @@
-"""The car park beside Lorensbergsteatern, whose outline on the map cuts straight over the two notched corners on Södra Vägen and stands up to 3 m into the pavement.
+"""The car park beside Lorensbergsteatern, whose outline on the map cuts straight over its three notched corners and stands up to 3 m into the pavement.
 The roof edge of the city's base map (Baskarta, CC0). The form is that of BLOCKS in split_blocks.py."""
 BLOCKS = [
     ((8494, -9968), 6, [

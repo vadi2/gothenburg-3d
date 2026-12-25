@@ -21,14 +21,16 @@ export const FAIR = {
       if (b <= 0.01 || a < 0) top('#c6c8c2', a, Math.min(b, 0), ya - D, rise(Math.min(b, 0)) - D, 0.25, W - 0.25, -1);
       const c = Math.max(a, 0);
       if (b > 0) {
-        brick(BRICK); quad([[c, HALL - 0.6], [b, HALL - 0.6], [b, yb], [c, rise(c)]], 0.03);
+        brick(BRICK); quad([[c, HALL - 0.6], [b, HALL - 0.6], [b, yb], [c, rise(c)]], 0.07);
         t.setNormal(-nx, 0, ny); for (const [u, y] of [[b, HALL - 0.9], [c, HALL - 0.9], [c, rise(c)], [b, yb]]) at(u, y, W, u, y, 131, HALL); t.quad();
       }
       paint('#b9bdb8'); quad([[a, ya - D], [b, Math.max(yb - D, HALL - 0.3)], [b, yb], [a, ya]], 0.25);
       t.setNormal(-nx, 0, ny); for (const [u, y] of [[b, yb - D], [a, ya - D], [a, ya], [b, yb]]) at(u, y, W - 0.25); t.quad();
     }
     const across = (u, y0, y1, laid) => { t.setNormal(-ux, 0, uy); for (const [o, y] of [[W, y0], [0, y0], [0, y1], [W, y1]]) laid ? at(u, y, o, o - W, y, WIDE, HALL) : at(u, y, o); t.quad(); };
-    brick(BRICK); across(0, HALL - 0.6, rise(0) - D, 1); paint('#c4c8c4'); across(-BRIM, rise(-BRIM) - D, rise(-BRIM));
+    brick(BRICK); across(-0.07, HALL - 0.6, rise(0) - D, 1); paint(BRICK); t.setNormal(0, -1, 0); for (const [u, o] of [[0, W], [21, W], [21, -39.3], [0, -39.3]]) at(u, HALL - 0.6, o); t.quad(); // the wall on the lane steps in a little under the sweep
+    paint('#8fa6b2'); t.setNormal(-nx, 0, ny); for (const [u, y] of [[0, 0.9], [-2.11, 0.9], [-2.11, lean(0)], [0, lean(0)]]) at(u, y, -0.08); t.quad(); // the gallery's tip reaches past the hall: its back
+    paint('#c4c8c4'); across(-BRIM, rise(-BRIM) - D, rise(-BRIM));
     // The lift's glass shaft stands through the wall and over the roof.
     paint('#8fa6b2'); box(14.6, 18.2, lean(0), 20.3, 0.7, -4.5); t.setNormal(-nx, 0, ny); for (const [u, y] of [[18.2, HALL - 1], [14.6, HALL - 1], [14.6, 20.3], [18.2, 20.3]]) at(u, y, -4.5); t.quad();
     paint('#5d6f79'); for (const u of [14.65, 15.8, 17, 18.15]) quad([[u - 0.05, lean(0)], [u + 0.05, lean(0)], [u + 0.05, 20.3], [u - 0.05, 20.3]], 0.72); for (let y = 9; y < 20; y += 1.6) quad([[14.6, y - 0.04], [18.2, y - 0.04], [18.2, y + 0.04], [14.6, y + 0.04]], 0.73);
@@ -46,7 +48,7 @@ export const FAIR = {
     const y = (u) => lean((ax + ux * u - CORNER[0]) * RIVER[0] + (ay + uy * u - CORNER[1]) * RIVER[1]) + BASE, n = Math.max(1, Math.round(L / 1.6)), P = (i) => (L * i) / n;
     paint('#59625f'); quad([[0, -0.6], [L, -0.6], [L, 0.35], [0, 0.35]], 0.05);
     for (let i = 0; i < n; i++) { const a = P(i), b = P(i + 1), low = Math.min(y(a), y(b)) - 0.3; pane(a + 0.05, b - 0.05, 0.35, low, 0.05); }
-    paint('#c3cac9'); quad([[0, Math.min(y(0), y(L)) - 0.35], [L, Math.min(y(0), y(L)) - 0.35], [L, y(L)], [0, y(0)]], 0.07);
+    paint('#c3cac9'); quad([[0, y(0) - 0.35], [L, y(L) - 0.35], [L, y(L)], [0, y(0)]], 0.07);
     paint('#8d9694'); for (let i = 0; i <= n; i++) { const u = Math.min(L - 0.04, Math.max(0.04, P(i))); quad([[u - 0.04, 0.35], [u + 0.04, 0.35], [u + 0.04, y(u)], [u - 0.04, y(u)]], 0.09); }
   },
 };
