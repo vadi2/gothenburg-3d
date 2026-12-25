@@ -1,0 +1,44 @@
+// Bangatan's tall houses, the square Stigbergstorget and the school at Älvsborgsplan (T39).
+// Sources: the city's two heritage reports for the tram tunnel (2025) with street and air photos, the plan for kvarteret Signalen (2018, photos
+// pp. 1 to 16), the city museum's conservation programme for the school (area 24:A, photo from the pool), the air photo of 2025 for the roofs.
+// Guesses: how many metres each coloured strip is wide, the stairs, which bays of Bangatan's long brown house are the dark ones.
+// The old cinema and the two kiosks on the square are models: features/landmarks/kaparen.js.
+import { LAMELLA } from '../styles.js';
+import { settleHouses } from './settle.js';
+
+const SOUTH = [0.47, -0.88], WEST = [-0.98, -0.2], YARD = [0.88, 0.47];
+const WHITE = '#e4e1d7', RUST = '#7b5c52', SHEET = '#4a312c', FELT = '#5d6063';
+// Strips the width of a window from the ground to the roof, in rust red, between white panels: [from, to] as parts of the wall.
+const strips = (n, wide) => Array.from({ length: n }, (_, i) => [(i + 0.5) / n - wide / 2, (i + 0.5) / n + wide / 2]);
+
+export const LOOKS = {
+  // Kvarteret Vita Björn, about 1970: five slabs of nine floors end-on to Bangatan and a long one of five along Djurgårdsgatan,
+  // white panels, on each roof one more floor set back in dark brown sheet.
+  vitaBjorn: { style: LAMELLA, walls: [WHITE], hall: 9, roof: 'flat', felt: FELT, cap: '#dedcd4', fields: { col: RUST, at: strips(4, 0.07) }, set: [2.5, 2.3, SHEET], balcony: { cols: ['#d9d6cc'], to: SOUTH, min: 7, every: 2 } },
+  vitaBjornLong: { style: LAMELLA, walls: [WHITE], hall: 5, roof: 'flat', felt: FELT, cap: '#dedcd4', set: [2.3, 2.2, SHEET], balcony: { cols: ['#d9d6cc'], to: YARD, min: 7, every: 3 } },
+  vitaBjornPoint: { style: LAMELLA, walls: ['#e8e6de'], hall: 9, roof: 'flat', felt: FELT, cap: '#dedcd4', balcony: { cols: ['#d3d6d3'], min: 20, every: 2 } },
+  // Kvarteret Signalen, 1966 to 1968: red-brown brick on the long sides, white panels with balconies towards the street, a top floor set back, shops below.
+  signalen: { style: LAMELLA, walls: ['#775142'], brick: 1, hall: 6, roof: 'flat', felt: FELT, cap: '#c9cbc8', foot: [2.9, '#b9b2a4'], streetFoot: 1, clad: { col: '#e2e0d8', faces: [{ to: WEST }] }, set: [2.5, 2.4, '#775142'], balcony: { cols: ['#dcdad2'], to: WEST, min: 4, every: 2 } },
+  // The house of 100 m north of them: brown brick and darker bays by turns.
+  bangatanBrown: { style: LAMELLA, plain: 1, walls: ['#76503f'], brick: 1, roof: 'flat', felt: FELT, cap: '#6b6e6e', foot: [3, '#8f897e'], streetFoot: 1, fields: { col: '#47403b', at: strips(7, 0.06) } },
+  // The square. North side, both of the 1940s: yellow brick with an old cinema in it, and orange-brown brick down the slope.
+  stigbergNorth: { style: LAMELLA, plain: 1, walls: ['#c4a46a'], brick: 1, hall: 6, tight: 1, roof: 'gabled' },
+  stigbergsliden: { style: LAMELLA, plain: 1, walls: ['#b08a63'], brick: 1, hall: 6, roof: 'hipped' },
+  // East side, 1960s: smooth white, stacks of balconies with grey-green glass, dark shop fronts.
+  stigbergEastSide: { style: LAMELLA, walls: ['#e6e5de'], hall: 6, foot: [3.2, '#4a4a47'], streetFoot: 1, balcony: { cols: ['#a3b3a8'], every: 4, min: 9 } },
+  // Kungsladugårdsskolan, R O Swensson 1930: yellow brick under slate, a low strip of windows with a roof of its own on the middle part.
+  kungsladugardsskolan: { style: LAMELLA, plain: 1, walls: ['#c8b488'], brick: 1, hall: 4, roof: 'hipped', felt: '#59646a', hood: [17, 4.6, 0.3, '#59646a', 0, 0, '#2e3639'], towers: [[-2721.1, -2468.5, 0.9, 'hood', 8.4, 9, '#86a596']], stack: 0 },
+  kungsladugardsWing: { style: LAMELLA, plain: 1, walls: ['#c8b488'], brick: 1, hall: 4, roof: 'hipped', felt: '#59646a', stack: 0 },
+};
+
+// Middle of each house on the map (x east, z south, metres) and its look. With a height where a floor is set back: that comes on top of the eaves, which are what was measured.
+// The yellow block on the square's north side stands on a slope of 13 m: its measured height counts from the middle of that, the game's from 3 m lower.
+const HOUSES = [
+  [-1901.5, 1194.3, 'vitaBjorn', 263, 1], [-1892, 1242.5, 'vitaBjorn', 266, 1], [-1883.8, 1290.5, 'vitaBjorn', 278, 1], [-1874.2, 1337.8, 'vitaBjorn', 280, 1], [-1864.5, 1386.5, 'vitaBjorn', 280, 1],
+  [-1944.3, 1286.8, 'vitaBjornLong', 167, 1], [-1944.3, 1226.4, 'vitaBjornPoint'],
+  [-1821.3, 1302, 'signalen', 187, 1], [-1812.8, 1346.5, 'signalen', 183, 1], [-1795.3, 1385, 'signalen', 179, 1], [-1840.7, 1224.7, 'bangatanBrown'],
+  [-2721.1, 2468.5, 'kungsladugardsskolan'], [-2675.2, 2454.4, 'kungsladugardsWing'], [-2729.7, 2516.4, 'kungsladugardsWing'],
+  [-1965.9, 869.5, 'stigbergNorth', 195, 1], [-1874.2, 856.2, 'stigbergsliden'], [-1849.8, 921.8, 'stigbergEastSide'],
+];
+
+export function settle(buildings) { return settleHouses(buildings, HOUSES, LOOKS); }

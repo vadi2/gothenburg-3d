@@ -1,11 +1,11 @@
 // The parking deck of two storeys behind Silvermyntsgatan in Högsbotorp: 110 m long with a bend, the upper floor level with the yard, the lower one with the wood.
 // Outline, both floors (41.3 and 38.6 m above the sea), the walls, the gap in the fence where one drives in, and the stair are the city's survey (Baskarta);
-// the lamps, the wall across the deck and the higher wall at the south-east end are off its aerial photos of 2015 to 2025. That the lower floor is open between
+// the wall across the deck and the higher wall at the south-east end are off its aerial photos of 2015 to 2025. That the lower floor is open between
 // pillars towards the wood is a guess. Its way in, from the drive at the end wall, is left out: the game's ground is too high there.
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, wall } from './facade.js';
 
-const WALL = paint('#8b8880', 'step'), EDGE = paint('#a5a29a', 'step'), FLOOR = paint('#86827b', 'step'), UNDER = paint('#5d5b57', 'step'), LINE = paint('#b4b1aa', 0), IRON = paint('#3c4042', 0), LAMP = paint('#5b6163', 0);
+const WALL = paint('#8b8880', 'step'), EDGE = paint('#a5a29a', 'step'), FLOOR = paint('#86827b', 'step'), UNDER = paint('#5d5b57', 'step'), LINE = paint('#b4b1aa', 0), IRON = paint('#3c4042', 0);
 const AT = [-2300, 3585], from = (list) => list.map(([x, z]) => [x - AT[0], z - AT[1]]);
 const [NW, N, E, SE, HUT, GATE, GAP, BEND, SW] = from([[-2363.9, 3574.4], [-2294.3, 3575], [-2254.6, 3620], [-2263.7, 3627.7], [-2272, 3617.7], [-2276.8, 3621.8], [-2281.9, 3615.7], [-2302.4, 3592.3], [-2364.1, 3591.7]]);
 const RING = [NW, N, E, SE, HUT, GATE, GAP, BEND, SW], LONG = [NW, N, BEND, SW], ARM = [N, E, SE, HUT, GATE, GAP, BEND], ELBOW = from([[-2270, 3612]])[0]; // ELBOW: sees all corners of ARM
@@ -62,9 +62,8 @@ function build(p, f, drop) {
   for (const side of [across, inward(across)]) { wall(f, side, Y, Y + 1.2, WALL); }
   f.block(...at(across, across.len / 2, -0.12), ...across.n, across.len, Y + 1.2, Y + 1.26, 0.24, EDGE);
 
-  // The lines between the bays, and lamps behind the southern row. The cars: silvermynt-deck-cars.js.
+  // The lines between the bays. The cars: silvermynt-deck-cars.js; the lamps behind the southern row are the map's (furniture.json).
   for (const [e, t0, t1] of Object.values(DECK.rows)) for (let t = t0; t <= t1; t += BAY) f.block(...at(e, t, -2.9), e.n[1], -e.n[0], 5, Y - 0.02, Y + 0.012, 0.09, LINE);
-  for (const [e, t] of [[south, 6], [south, 28], [south, 50], [bend, 8], [bend, 26]]) { const [x, z] = at(e, t, -0.45); p.cyl(0.05, 0.07, 4.6, 8, LAMP, x, Y + 2.3, z); p.box(0.45, 0.1, 0.45, LAMP, x, Y + 4.6, z); }
 
   // The stair at the west end, from the lower floor up to the path.
   const [[x0, top], [x1, bottom]] = STAIR, many = 16, deep = (top - bottom) / many;
