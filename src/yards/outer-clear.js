@@ -15,7 +15,8 @@ const DOOR = 1.6;                 // m from the middle of a door to a hedge
  */
 export async function outerClear(ctx, ways, near, pause) {
   const get = (name) => ctx.load(name).catch(() => null);
-  const [paving, districts, landuse, doors] = await Promise.all([get('garden-paving'), get('plot-edges'), get('landuse'), ctx.buildings?.ready.then(() => ctx.buildings.entrances, () => null)]);
+  const [paving, districts, landuse] = await Promise.all([get('garden-paving'), get('plot-edges'), get('landuse')]);
+  const doors = ctx.buildings?.entrances; // the city has been built by now, or boot has given it up
   const parks = landuse && await (ctx.carParks ??= carParks(landuse.landuse)).catch(() => null);
   await pause();
   const streets = new Grid(24), edges = new Grid(8), entrances = new Grid(8);
@@ -29,10 +30,9 @@ export async function outerClear(ctx, ways, near, pause) {
   for (const d of Object.values(districts ?? {})) {
     for (const [kind, tall] of [['wall', 1], ['blocks', 1], ['fence', 0], ['steel', 0], ['railing', 0], ['hedge', 0]]) for (const row of d[kind] ?? []) {
       const p = flatToXZArray(tall ? row.slice(1) : row); // a wall begins with its height
-      if (!near(p[0], p[1])) continue;
       for (let i = 2; i < p.length; i += 2) {
         const [ax, az, bx, bz] = [p[i - 2], p[i - 1], p[i], p[i + 1]], l = Math.hypot(bx - ax, bz - az);
-        if (l > 0.2) edges.insert([ax, az, bx, bz, (bx - ax) / l, (bz - az) / l], Math.min(ax, bx) - BESIDE, Math.min(az, bz) - BESIDE, Math.max(ax, bx) + BESIDE, Math.max(az, bz) + BESIDE);
+        if (l > 0.2 && (near(ax, az) || near(bx, bz))) edges.insert([ax, az, bx, bz, (bx - ax) / l, (bz - az) / l], Math.min(ax, bx) - BESIDE, Math.min(az, bz) - BESIDE, Math.max(ax, bx) + BESIDE, Math.max(az, bz) + BESIDE);
       }
     }
     await pause();
