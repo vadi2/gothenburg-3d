@@ -11,6 +11,7 @@
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
 import { passagePath } from '../landmarks/flood-wall.js';
 import { createFloor } from './people-floor.js';
+import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
 import { SUN_SPOTS } from '../bridges/harbour-pool.js';
 import { MARKET_FOLK } from './landmarks/kville-square.js';
 import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
@@ -101,7 +102,8 @@ export default {
     }
 
     // ---------- Path graph. Segments are split where they share a vertex with another one.
-    const isWalk = (s) => s.t === 'road' && (WALK[s.c] || alsoWalked(s)) && (s.tube || (!s.tu && !(s.lv < 0))); // tube: an underpass
+    const isWalk = (s) => s.t === 'road' && (WALK[s.c] || alsoWalked(s)) && (s.tube || (!s.tu && !(s.lv < 0))) // tube: an underpass
+      && !isLisebergBridge(s); // a glass tube 6 m up, with no floor in heightAt: they crossed the traffic below it
     const uses = new Map();
     const vkey = (p, i) => (p[i] + 50000) * 100000 + p[i + 1] + 50000;
     function countUses(s) {
