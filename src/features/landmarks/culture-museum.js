@@ -129,7 +129,7 @@ function museum(p, f, drop, ground) {
     const u = S0 + ((S1 - S0) * i) / STEPS, w = (S1 - S0) / STEPS, y = (FLOOR * (i + 1)) / STEPS, za = SZ0 + i * 0.35;
     f.quad(OAK_STEP, [u, y - FLOOR / STEPS, za], [u, y - FLOOR / STEPS, SZ1], [u, y, SZ1], [u, y, za], [-1, 0, 0]); level(OAK, rect(u, u + w, za, SZ1), y);
     for (const v of [SZ1, za]) both(f, OAK_STEP, [u, 0, v], [u + w, 0, v], [u + w, y, v], [u, y, v], [0, 0, 1]);
-    for (let k = 0; k < 4; k++) if (hash01(i * 7 + k, 31) < 0.55) { const v = za + 1.5 + k * 4.2 + hash01(i, k) * 2; f.quad(GLOW, [u - 0.01, y - 0.2, v], [u - 0.01, y - 0.2, v + 1.7], [u - 0.01, y - 0.1, v + 1.7], [u - 0.01, y - 0.1, v], [-1, 0, 0]); }
+    for (let k = 0; k < 4; k++) if (hash01(i * 7 + k) < 0.55) { const v = za + 1.5 + k * 4.2 + hash01(i) * 2; f.quad(GLOW, [u - 0.01, y - 0.2, v], [u - 0.01, y - 0.2, v + 1.7], [u - 0.01, y - 0.1, v + 1.7], [u - 0.01, y - 0.1, v], [-1, 0, 0]); }
   }
   for (const v of [SZ1 + 0.04, SZ0]) both(g, OAK, [S0, 0.95, v], [S1, FLOOR + 0.95, v], [S1, FLOOR + 1.07, v], [S0, 1.07, v], [0, 0, 1]);
   const GAL = rect(S1, x1, z0, z1);

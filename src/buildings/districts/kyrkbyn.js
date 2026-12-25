@@ -68,8 +68,8 @@ const HOUSES = [
   [-3424, -463, 'kyrkBrick'], [-3367, -450, 'kyrkBrick'], [-3309, -437, 'kyrkBrick'],
   // Eketrägatan 5, 7 and 9, Äringsgatan 4.
   [-3507, -293, 'kyrkBrickTower'], [-3500, -350, 'kyrkBrickTower'], [-3493, -405, 'kyrkBrickTower'], [-3464, -273, 'kyrkBrickTower'],
-  // Round Kyrkbytorget. The map has the library as one storey and a bit.
-  [-3558, -513, 'kyrkSquare'], [-3518, -566, 'kyrkLibrary', 72, 1], [-3499, -472, 'kyrkShops'], [-3475, -497, 'kyrkShops'],
+  // Round Kyrkbytorget.
+  [-3558, -513, 'kyrkSquare'], [-3526.2, -553.4, 'kyrkLibrary'], [-3505.9, -576.4, 'kyrkLibrary'], [-3510.5, -552.7, 'kyrkLibrary'], [-3499, -472, 'kyrkShops'], [-3475, -497, 'kyrkShops'],
   [-3462, -552, 'kyrkGreen'],
   // Eketrägatan 14 to 20, Byalagsgatan 9 and 11, Inägogatan 10.
   [-3514, -640, 'kyrkCream'], [-3503, -685, 'kyrkCream'], [-3479, -740, 'kyrkCream'], [-3449, -792, 'kyrkCream'],

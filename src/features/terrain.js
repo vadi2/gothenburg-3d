@@ -1,6 +1,7 @@
 // Hills. Loads the height grid (pipeline/build_terrain.py: the city's laser-scanned ground), makes ctx.heightAt follow it
 // and draws the ground. Flat layers are laid onto the hills later by terrain-drape.js.
 // The river, canals and quays are y = 0.
+import { withStrips } from '../core/beyond-edge.js';
 import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
 import { inflate } from '../core/unpack.js';
 import { lowRings } from '../core/low-water.js';
@@ -153,7 +154,8 @@ function mapWoods(ctx) {
     if (asked) return;
     asked = true;
     const graves = ctx.load('cemetery-quarters').catch(() => ({ yards: [] })); // without it their ground stays lawn
-    Promise.all([...['meta', 'trees', 'rocks'].map((n) => ctx.load(n)), graves]).then(([{ extent_m: [x0, south, x1, north] }, trees, { rocks }, { cell, yards }]) => {
+    Promise.all([...['meta', 'trees', 'rocks'].map((n) => ctx.load(n)), graves]).then(([{ extent_m }, trees, { rocks }, { cell, yards }]) => {
+      const [x0, south, x1, north] = withStrips(extent_m);
       const z0 = -north, z1 = -south; // z points south
       const canvas = document.createElement('canvas');
       canvas.width = Math.ceil((x1 - x0) / WOODS_CELL);
