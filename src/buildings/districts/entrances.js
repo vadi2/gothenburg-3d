@@ -12,6 +12,11 @@ const BY_HAND = [
   [551.6, 1800.2], [575.5, 1787.3], [627.8, 1770.2], // physics and the low wing behind it
   [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture
   [1130.1, 2271.5], [1126.5, 2258.5], // the pavilions by the roundabout on Eklandagatan
+  // Krokslätt (T53)
+  [1699.9, 2444.0], [1704.2, 2463.7], [1708.1, 2482.0], // the long brick house's side to the drive
+  [2005.1, 3154.0], // on the yard side, under the stairs' own roof
+  [1626.4, 3223.8], // the hut on Mäster Bengtsgatan, from its yard
+  [1250.5, 3174.5], [1061.8, 3167.7], [1638.2, 3126.7], [1872.8, 2999.2], [1353.7, 2561.4], // villas: the free wall nearest to the street or the drive
 ];
 
 export const LOOKS = {};

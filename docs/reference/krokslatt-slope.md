@@ -19,3 +19,5 @@ What is a guess, or not right yet:
 - Villas behind trees keep what the map says, and so do houses built after 2013.
 - The photo is of 2013: a house may have been repainted since.
 - The office by the railway (x 1971, z 2235) is a slab with a lower wing, one outline on the map; since cut in two by measured heights, see [krokslatt-north.md](krokslatt-north.md).
+- The low house at Mäster Bengtsgatan (1627, 3227): its flat brown roof and the paved yard north of it are off the aerial photo of 2025, walls, windows and height are a guess. It stands on a slope of 5 m with its high side to the street.
+- Doors since 25 December: those people have entered in OpenStreetMap (`pipeline/entrances.py`), and ten by hand in `entrances.js`, on the free wall towards the street or drive. Those ten are a guess.
