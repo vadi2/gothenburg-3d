@@ -98,7 +98,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
   const ways = WAYS.map((which) => ctx.roadsNearby(which));
   /** m from the kerb of the nearest street, less than 0 on the carriageway. */
   const fromKerb = (x, z) => { const way = ways[1](x, z, 8); return way ? way.dist - halfOf(way, x, z) : 8; };
-  const onPavement = (x, z) => { const way = ways[1](x, z, 8); return way && way.dist < halfOf(way, x, z) + PAVED - 0.35 && !bareSide(way.seg, x, z); };
+  const onPavement = (x, z) => { const way = ways[1](x, z, 8); return way && KERBED.has(way.seg.cls) && way.dist < halfOf(way, x, z) + PAVED - 0.35 && !bareSide(way.seg, x, z); };
   /** May a piece stand here? Asked every 0.4 m (STEP / 2), so whatever is thinner has to be found from a quarter of a metre away: the glass of a shelter. */
   const open = (x, z, kind) => {
     const half = kind === 'hedge' ? 0.4 : kind === 'wall' ? 0.18 : 0.05;
@@ -122,8 +122,9 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
         if (line) line.cut += L;
         // Where something is in the way the whole piece may stand a little to the side.
         let ok = [], most = -1, ax = 0, az = 0;
-        // A line that ends on the carriageway, at a corner the game's street is too wide for, stops behind the pavement instead of at the kerb.
-        const ends = [fromKerb(p[i], p[i + 1]), fromKerb(p[i + 2], p[i + 3])], crosses = Math.min(...ends) < 0.15 && Math.abs(ends[0] - ends[1]) > L / 2, clear = (x, z) => !crosses || !onPavement(x, z);
+        // A line that ends on the carriageway, at a corner the game's street is too wide for, or crosses it, stops behind the pavement instead of at the kerb. One that runs along the street doesn't.
+        const off = [0, L / 2, L].map((m) => fromKerb(p[i] + dx * m, p[i + 1] + dz * m)), crosses = Math.min(...off) < 0.15 && Math.max(...off) - Math.min(...off) > 0.4 * L;
+        const clear = (x, z) => !crosses || !onPavement(x, z);
         const gap = Array.from({ length: 2 * many + 1 }, (_, n) => atDoor(p[i] + (dx * n * step) / 2, p[i + 1] + (dz * n * step) / 2, 0)); // but not to pass a door
         for (const aside of kind === 'wall' ? [0] : ASIDE) {
           const x = p[i] - dz * aside, z = p[i + 1] + dx * aside, spot = (n) => !gap[n] && clear(x + (dx * n * step) / 2, z + (dz * n * step) / 2) && open(x + (dx * n * step) / 2, z + (dz * n * step) / 2, kind), now = [];
