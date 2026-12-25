@@ -13,6 +13,7 @@ import * as chalmers from './chalmers.js';
 import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
 import * as easternEdge from './eastern-edge.js';
+import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
@@ -161,6 +162,7 @@ const DISTRICTS = [
   beyondHogsbo,
   hogsbohojd,
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
+  easternEstates, // beyond the map, in a list of their own
   kalltorp,
   karlJohanstorget,
   majornaSlopes,
