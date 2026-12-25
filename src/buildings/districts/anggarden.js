@@ -52,7 +52,7 @@ export const LOOKS = {
   angSlab: render(['#e0dac8'], { roof: 'gabled', pitch: 0.4, eaves: 0.4, stacks: { every: 11, rows: [1.4], to: [0.95, 0.3], from: 8 } }),
   // Änggårdsplatsen, 1915: rendered homes in a row under one very steep roof of orange tiles, a chimney on each wall between two; the end houses stand across it. The dormers are
   // seen on the aerial photo, the windows and doors are a guess.
-  angPlats: { style: LAMELLA, seed: 6, walls: ['#e6dcb8'], blind: 1, plain: 1, roof: 'gabled', pitch: 0.95, eaves: 0.3, felt: '#dc9c76', boxes: { col: '#a85c43', every: 8.75, sill: 1.6, to: [-0.18, -0.98] }, stacks: { every: 8.75, rows: [0], to: [0.18, 0.98], from: 0.45, size: [0.45, 0.6] },
+  angPlats: { style: LAMELLA, seed: 6, walls: ['#e6dcb8'], blind: 1, plain: 1, roof: 'gabled', pitch: 0.95, eaves: 0.3, felt: '#dc9c76', boxes: { col: '#a85c43', every: 8.75, sill: 1.6, to: [-0.18, -0.98] }, stacks: { every: 8.75, to: [0.18, 0.98], from: 0.45, size: [0.45, 0.6] },
     terrace: { unit: 8.75, white: WHITE, fronts: [
       { to: [0.18, 0.98], parts: [{ door: '#5c4a3a', u: 1, w: 1, over: 1 }, panes(3, 1.2, [1.1, 2.4]), panes(6, 1.5, [1.1, 2.4]), panes(0.9, 1.1, [3.9, 5.2]), panes(3, 1.2, [3.9, 5.2]), panes(6, 1.5, [3.9, 5.2])] },
       { to: [-0.18, -0.98], parts: [{ door: '#5c4a3a', u: 5.6, w: 1.1, over: 1 }, panes(1.2, 2.4, [0.9, 2.4]), panes(1.4, 1.6, [3.9, 5.2]), panes(5.4, 1.6, [3.9, 5.2])] },

@@ -4,7 +4,8 @@ import { LAMELLA, MODERN, PLAIN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
 const COPPER = '#8db5a6', FELT = '#5b605f';
-const brick = (wall, deck, cap, more) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, sober: 1, roof: 'flat', deck: [deck], cap, board: 0.4, ...more });
+const render = (wall, deck, cap, more) => ({ style: LAMELLA, walls: [wall], plain: 1, sober: 1, roof: 'flat', deck: [deck], cap, board: 0.4, ...more });
+const brick = (wall, deck, cap, more) => render(wall, deck, cap, { brick: 1, ...more });
 const later = (wall, seed, deck, cap, more) => ({ style: MODERN, walls: [wall], seed, fresh: 1, roof: 'flat', deck: [deck], cap, ...more });
 /** A box on the roof; `corners` as [x, z] clockwise on the map, turned round here: walls face out when a ring runs the other way. */
 const box = (corners, h, wall, cap, more) => ({ ring: [...corners].reverse().flatMap(([x, z]) => [x, -z]), h, wall, cap, deck: cap, ...more });
@@ -13,7 +14,6 @@ const box = (corners, h, wall, cap, more) => ({ ring: [...corners].reverse().fla
 const frame = (ox, oz, dx, dz) => {
   const at = (u, v) => [ox + dx * u - dz * v, oz + dz * u + dx * v];
   return {
-    at,
     /** Solar panels on the rectangles [u from, u to, v from, v to], `up` metres above the roof. */
     cells: (rects, up = 0) => rects.map(([a, b, c, d]) => (b - a >= d - c ? [...at(a, (c + d) / 2), ...at(b, (c + d) / 2), d - c, up] : [...at((a + b) / 2, c), ...at((a + b) / 2, d), b - a, up])),
     box: (a, b, c, d, h, wall, cap, more) => box([at(a, c), at(b, c), at(b, d), at(a, d)], h, wall, cap, more),
@@ -21,22 +21,23 @@ const frame = (ox, oz, dx, dz) => {
 };
 // The laboratories all lie along these two directions. A roof leans off its foot in the photo, the more the higher it is: each house has its own zero.
 const labs = (du, dv) => frame(-451.4 + du * 0.718 - dv * 0.696, 2219 + du * 0.696 + dv * 0.718, 0.718, 0.696);
-const LAB_ROOF = '#8896a1', LAB_CAP = '#8b9599', BLACK = '#4e5357';
-const lab = (at, more) => brick('#b99f74', LAB_ROOF, LAB_CAP, { noPlant: 1, solar: { at }, ...more });
+const lab = (at, more) => brick('#b99f74', '#8896a1', '#8b9599', { noPlant: 1, solar: { at }, ...more });
 /** The four wings of experimental biomedicine, `h` high, with square exhausts of white sheet that stand 4 m above the roof. */
 const wing = (h, cells, stacks) => {
   const f = labs(4.2, 2.1);
   return lab(f.cells(cells), { tower: stacks.map(([u, v]) => f.box(u - 0.7, u + 0.7, v - 0.7, v + 0.7, h + 4.2, '#dfe1e0', '#dfe1e0', { style: PLAIN })) });
 };
 const crown = labs(4.8, 2.5), white = labs(2.4, 1), natrium = labs(4.5, 3.1), forensic = frame(-496.3, 2057.9, 0.474, -0.881);
-const slab = (at) => ({ style: LAMELLA, walls: ['#d8d0bd'], plain: 1, sober: 1, roof: 'flat', deck: ['#c5cace'], cap: '#d9d8d1', board: 0.4, noPlant: 1, solar: { at } });
+const slab = (at) => render('#d8d0bd', '#c5cace', '#d9d8d1', { noPlant: 1, solar: { at } });
+/** On one of the three slabs of Medicinarlängan. */
+const long = (ox, oz, rects) => slab(frame(ox, oz, 0.882, -0.471).cells(rects));
 
 export const LOOKS = {
   // Microbiology: yellow brick under dark felt, a lift house in copper where the wings meet, a terrace and a low copper roof on a white house below it.
   mbYellow: brick('#bfa77c', FELT, '#c9c5b8'),
   mbYellowMain: brick('#bfa77c', FELT, '#c9c5b8', { tower: box([[-119.5, 2472], [-111.5, 2476.5], [-116.5, 2486], [-124.5, 2482]], 26.5, COPPER, COPPER) }),
   mbNorth: brick('#bfa77c', '#5f6562', COPPER, { board: 0.9 }),
-  mbLow: { style: LAMELLA, walls: ['#dcdad2'], plain: 1, sober: 1, roof: 'flat', deck: ['#93baab'], cap: '#dcdad2', board: 0.4 },
+  mbLow: render('#dcdad2', '#93baab', '#dcdad2'),
   mbSheds: brick('#a9926c', '#596067', '#4b5055'),
   // Natrium, 2023: seven floors behind a pale screen with a pattern of slanting lines, a dark floor for the machines set in from the edge, a glass roof over the court.
   mbNatrium: later('#cfc9b9', 80, '#5a5f64', '#d8d3c5', {
@@ -52,7 +53,7 @@ export const LOOKS = {
   mbAcademicum: later('#6f756f', 80, '#a8b9b5', '#646b64', { noPlant: 1, solar: { at: labs(1.8, 1).cells([[-22.5, -13.7, -141.3, -128.7], [-12, -3, -140.8, -128]]) } }),
   // The laboratories of the 1990s on the slope (the glass roof along their northern side is not built); the low houses of the administration; machines.
   mbLab: later('#d6cfbf', 60, '#e3e4e0', '#b7bdbd'),
-  mbOffice: { style: LAMELLA, walls: ['#7b6a5b'], plain: 1, sober: 1, roof: 'flat', deck: ['#6b5a50'], cap: '#4b423c', board: 0.4 },
+  mbOffice: render('#7b6a5b', '#6b5a50', '#4b423c'),
   mbCooling: later('#56666e', 80, '#3d4f59', '#7d8c93', { blind: 1, gable: '#56666e' }),
   // The laboratories of the 1970s in yellow brick: solar panels on nearly every roof (photo of 2025).
   mbLink: brick('#b99f74', '#cdcfc4', '#c3c6bf'),
@@ -69,20 +70,20 @@ export const LOOKS = {
   mbForensicLow: brick('#8f5d4c', '#8f9aa2', '#7a848b'),
   mbMoss: brick('#8f5d4c', '#7c7030', '#6d6f66', { planted: 1 }),
   // Behind the children's hospital: a pale raised roof on a dark one, and a dark one that is nearly all panels, round a long raised roof.
-  mbCrown: { style: LAMELLA, walls: ['#cfc6b2'], plain: 1, sober: 1, roof: 'flat', deck: [BLACK], cap: '#c9cbc8', board: 0.4, noPlant: 1, tower: crown.box(-119, -90.8, -90.6, -79.8, 19, '#d0ccbd', '#c9c5b6', { style: PLAIN, noPlant: 1 }),
-    solar: { at: [...crown.cells([[-89, -70.5, -93, -90.2], [-88, -76.4, -83, -80], [-74.5, -71.3, -88, -83], [-88, -76, -78.5, -75.5]]), ...crown.cells([[-101, -96, -89.3, -86.3], [-95.7, -91.7, -89, -87.7], [-101, -96, -84.8, -79.9], [-93.8, -91.8, -84.5, -80]], 2.9)] } },
-  mbPanels: { style: LAMELLA, walls: ['#dedcd5'], plain: 1, sober: 1, roof: 'flat', deck: ['#59646e'], cap: '#e0e1df', board: 0.4, noPlant: 1, tower: white.box(-92.5, -64.5, -26.5, -12.5, 8.8, '#c9cdce', '#6a7680', { style: PLAIN, noPlant: 1 }),
+  mbCrown: render('#cfc6b2', '#4e5357', '#c9cbc8', { noPlant: 1, tower: crown.box(-119, -90.8, -90.6, -79.8, 19, '#d0ccbd', '#c9c5b6', { style: PLAIN, noPlant: 1 }),
+    solar: { at: [...crown.cells([[-89, -70.5, -93, -90.2], [-88, -76.4, -83, -80], [-74.5, -71.3, -88, -83], [-88, -76, -78.5, -75.5]]), ...crown.cells([[-101, -96, -89.3, -86.3], [-95.7, -91.7, -89, -87.7], [-101, -96, -84.8, -79.9], [-93.8, -91.8, -84.5, -80]], 2.9)] } }),
+  mbPanels: render('#dedcd5', '#59646e', '#e0e1df', { noPlant: 1, tower: white.box(-92.5, -64.5, -26.5, -12.5, 8.8, '#c9cdce', '#6a7680', { style: PLAIN, noPlant: 1 }),
     solar: { at: [...white.cells([[-103, -97.5, -39.3, -19], [-103.3, -98, -18, -7], [-97.5, -94, -17.5, -11], [-94.5, -80.5, -37.5, -32], [-79.5, -63, -36, -31], [-62.3, -52.3, -38, -27], [-57.5, -52.8, -25.5, -15.5], [-58, -53, -14.5, -4.5],
-      [-63, -60, -10, -6.3], [-58.5, -54, -1, 11], [-65, -62, 7, 13.8], [-97, -81.5, -10.8, -5.5]]), ...white.cells([[-91.8, -65.2, -25.7, -20.5]], 2.5)] } },
+      [-63, -60, -10, -6.3], [-58.5, -54, -1, 11], [-65, -62, 7, 13.8], [-97, -81.5, -10.8, -5.5]]), ...white.cells([[-91.8, -65.2, -25.7, -20.5]], 2.5)] } }),
   // Medicinarlängan: three cream slabs across the long low house, pale roofs. The round hall by the southern slab lies under grey felt.
-  mbSlabNorth: slab(frame(-394.7, 2432.9, 0.882, -0.471).cells([[6.5, 11.5, -0.7, 5.3], [16, 37.5, 3.5, 5.5], [21.3, 26.6, -0.7, 3.5], [30.4, 34, -0.7, 3.5], [7, 21, 7.7, 11.1], [21.8, 37.6, 7.7, 11.1], [41.5, 57, -8.2, -3], [58, 71, -8.2, -3],
-    [48.7, 52, -0.4, 1.6], [56, 61, -0.4, 1.6], [65, 70.3, -0.4, 1.6]])),
-  mbSlabMiddle: slab(frame(-366.7, 2484.7, 0.882, -0.471).cells([[0.8, 6, -10.1, -2.9], [7, 12.8, -8.7, -5.3], [20.6, 27.3, -8.7, -5.3], [30.8, 34, -8.5, -5.5], [7, 38.5, -5.1, -3.3], [7.8, 39, -1.4, 2.2]])),
-  mbSlabSouth: slab(frame(-349.7, 2542.6, 0.882, -0.471).cells([[8.8, 24.7, -3.2, 2.3], [2.3, 8.9, 4.3, 9], [10.3, 19.3, 4.2, 5.8], [20.3, 29, 4.2, 5.8], [9.3, 30.7, 7, 9], [31, 36.3, 5.2, 9]])),
+  mbSlabNorth: long(-394.7, 2432.9, [[6.5, 11.5, -0.7, 5.3], [16, 37.5, 3.5, 5.5], [21.3, 26.6, -0.7, 3.5], [30.4, 34, -0.7, 3.5], [7, 21, 7.7, 11.1], [21.8, 37.6, 7.7, 11.1], [41.5, 57, -8.2, -3], [58, 71, -8.2, -3],
+    [48.7, 52, -0.4, 1.6], [56, 61, -0.4, 1.6], [65, 70.3, -0.4, 1.6]]),
+  mbSlabMiddle: long(-366.7, 2484.7, [[0.8, 6, -10.1, -2.9], [7, 12.8, -8.7, -5.3], [20.6, 27.3, -8.7, -5.3], [30.8, 34, -8.5, -5.5], [7, 38.5, -5.1, -3.3], [7.8, 39, -1.4, 2.2]]),
+  mbSlabSouth: long(-349.7, 2542.6, [[8.8, 24.7, -3.2, 2.3], [2.3, 8.9, 4.3, 9], [10.3, 19.3, 4.2, 5.8], [20.3, 29, 4.2, 5.8], [9.3, 30.7, 7, 9], [31, 36.3, 5.2, 9]]),
   mbRound: { style: MODERN, walls: ['#cfc9bb'], seed: 60, roof: 'flat', deck: ['#8d9497'], cap: '#a5abad', board: 0.4 },
   // A laboratory under a white roof with two small fields of panels.
-  mbWhiteRoof: { style: LAMELLA, walls: ['#cfc9bb'], plain: 1, sober: 1, roof: 'flat', deck: ['#e6e7e5'], cap: '#e9eae8', board: 0.4, noPlant: 1, solar: { at: [[-411.8, 2456.1, -409.6, 2461.1, 3.2], [-420.5, 2453.4, -418.3, 2458.4, 3.2]] } },
-  mbHut: { style: LAMELLA, walls: ['#6a6f70'], plain: 1, sober: 1, roof: 'flat', deck: ['#3d4144'], cap: '#c9cbc8', board: 0.3 },
+  mbWhiteRoof: render('#cfc9bb', '#e6e7e5', '#e9eae8', { noPlant: 1, solar: { at: [[-411.8, 2456.1, -409.6, 2461.1, 3.2], [-420.5, 2453.4, -418.3, 2458.4, 3.2]] } }),
+  mbHut: render('#6a6f70', '#3d4144', '#c9cbc8', { board: 0.3 }),
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look.

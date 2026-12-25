@@ -7,6 +7,10 @@ const WHITE = ['#e4e3de'];
 // Rows of chimneys, read off the city's aerial photo of 2025: see stacks.js.
 const PAIRS = { every: 14, rows: [1.3, -1.3], to: [0.94, -0.34], from: 6 }, WIDE = { every: 14, to: [1, 0.3], from: 8, size: [1, 0.45] };
 
+/** Guldhedsskolan's pavilions and its houses under tiles, each also with solar panels below. */
+const SCHOOL_CELLS = { style: LAMELLA, walls: ['#dfe0da'], fresh: 1, roof: 'flat', cap: '#c3cdd0', board: 0.35, deck: ['#a4b1b6'], plain: 1 };
+const SCHOOL_TILED = { style: LAMELLA, walls: ['#e3d6c6'], roof: 'gabled', pitch: 0.42, tiles: 1, felt: '#c67c4a', trim: 1, plain: 1 };
+
 export const LOOKS = {
   // Doktor Linds gata: four slabs in red sheet on a rock, a strip of windows up the end walls, balconies of raw concrete.
   ...Object.fromEntries([ // each with its own fields of solar panels on the roof (photo of 2025)
@@ -77,15 +81,15 @@ export const LOOKS = {
   estridTerrace: { style: MODERN, walls: ['#6f706d'], roof: 'flat', cap: '#d8d8d3', board: 0.3, deck: ['#77805a'], planted: 1 },
   // Guldhedsskolan, read off the air photo of 2025: cream render under orange tiles, two white cubes under black felt (one plain box here), a low
   // house under one brown slope with a pale green strip of windows, pale grey pavilions, and three houses under dark felt at Doktor Saléns gata.
-  schoolTiled: { style: LAMELLA, walls: ['#e3d6c6'], roof: 'gabled', pitch: 0.42, tiles: 1, felt: '#c67c4a', trim: 1, plain: 1 },
+  schoolTiled: SCHOOL_TILED,
   schoolCubes: { style: LAMELLA, walls: ['#ece8de'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.35, deck: ['#43474a'], plain: 1 },
   schoolBrownFlat: { style: MODERN, walls: ['#b9d3c2'], seed: 60, roof: 'flat', cap: '#e4e4df', board: 0.35, deck: ['#7a5d52'], plain: 1 },
   schoolGym: { style: LAMELLA, walls: ['#c9b3a0'], roof: 'flat', cap: '#6d5348', board: 0.35, deck: ['#85655c'], plain: 1 },
   // Two of them and the long school house under orange tiles have solar panels (photo of 2025).
-  schoolSunNorth: { style: LAMELLA, walls: ['#dfe0da'], fresh: 1, roof: 'flat', cap: '#c3cdd0', board: 0.35, deck: ['#a4b1b6'], plain: 1, noPlant: 1, solar: { at: [[65, 2173, 82, 2170.4, 7], [84, 2170, 98, 2168, 7], [99.5, 2167.8, 107, 2166.7, 6]] } },
-  schoolSunSouth: { style: LAMELLA, walls: ['#dfe0da'], fresh: 1, roof: 'flat', cap: '#c3cdd0', board: 0.35, deck: ['#a4b1b6'], plain: 1, solar: { at: [[57.6, 2192.3, 71.4, 2198.2, 6.5]] } },
-  schoolTiledSun: { style: LAMELLA, walls: ['#e3d6c6'], roof: 'gabled', pitch: 0.42, tiles: 1, felt: '#c67c4a', trim: 1, plain: 1, solar: { parts: [[-0.92, -0.39, 0.03, 0.2, 0.2, 0.75], [-0.92, -0.39, 0.23, 0.38, 0.2, 0.75], [-0.92, -0.39, 0.4, 0.55, 0.2, 0.75], [-0.92, -0.39, 0.57, 0.7, 0.2, 0.75], [-0.92, -0.39, 0.8, 0.95, 0.2, 0.75]] } },
-  schoolCells: { style: LAMELLA, walls: ['#dfe0da'], fresh: 1, roof: 'flat', cap: '#c3cdd0', board: 0.35, deck: ['#a4b1b6'], plain: 1 },
+  schoolSunNorth: { ...SCHOOL_CELLS, noPlant: 1, solar: { at: [[65, 2173, 82, 2170.4, 7], [84, 2170, 98, 2168, 7], [99.5, 2167.8, 107, 2166.7, 6]] } },
+  schoolSunSouth: { ...SCHOOL_CELLS, solar: { at: [[57.6, 2192.3, 71.4, 2198.2, 6.5]] } },
+  schoolTiledSun: { ...SCHOOL_TILED, solar: { parts: [[0.03, 0.2], [0.23, 0.38], [0.4, 0.55], [0.57, 0.7], [0.8, 0.95]].map(([from, to]) => [-0.92, -0.39, from, to, 0.2, 0.75]) } },
+  schoolCells: SCHOOL_CELLS,
   schoolFelt: { style: LAMELLA, walls: ['#d9c6b4'], roof: 'flat', cap: '#d8d5cc', board: 0.35, deck: ['#5d666c'], plain: 1 },
   // Workshops at the southern end of Doktor Bex gata: a stair of low ridged roofs in red sheet; the walls are a guess.
   redSheds: { style: LAMELLA, walls: ['#cfc7b8'], roof: 'gabled', pitch: 0.2, sheet: '#a9635b', plain: 1, sober: 1 },

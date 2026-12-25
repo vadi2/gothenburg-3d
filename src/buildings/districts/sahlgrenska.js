@@ -38,7 +38,7 @@ export const LOOKS = {
       later([-406.5, -2811.8, -387.3, -2826.3, -364.8, -2796.7, -384, -2782.2]),
     ],
   })),
-  shYardRoof: brick(flat('#d3d6d5', '#c9cbc8')),
+  shYardRoof: brick(flat('#d3d6d5')),
   shPlanted: brick(flat('#75693a', '#6d6f66', { planted: 1 })),
   // The houses of the 1920s to 1950s: low hipped roofs of copper, or flat ones laid in it.
   shCopper: brick(ridged({ pitch: 0.28, sheet: GREENS })),

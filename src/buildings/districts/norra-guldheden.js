@@ -6,7 +6,8 @@ import { settleHouses } from './settle.js';
 
 const ORANGE = '#d9a07c', BROWN = '#a58a80', RED = '#c5937e', WHITE = ['#e4e3de'];
 const EAST = [1, 0], ACROSS = { every: 10, rows: [3, -3], to: [-0.49, -0.87], from: 7, col: '#c9c1b4' }, TOP = { every: 7.6, rows: [1.2], to: EAST, from: 6 }, SHEET = { every: 9, rows: [1.4], to: EAST, from: 6, col: '#b5b1a8' };
-const SOUTH = [-0.49, -0.87], WEST = [-1, 0], TOWER_WEST = [-0.87, 0.49], TOWER_EAST = [0.87, -0.49]; // east, north
+const LONG = { cols: ['#d5cfc4'], every: 4, min: 20, long: 1 };
+const NORTH = [0.1, 1], SOUTH = [-0.49, -0.87], WEST = [-1, 0], TOWER_WEST = [-0.87, 0.49], TOWER_EAST = [0.87, -0.49]; // east, north
 
 // No balconies of the usual rows (`from` beyond every bay), only entrances on the other sides: `art` draws those of the south fronts where the photo of 2021 shows them.
 const OWN = { cols: WHITE, from: 99, every: 1, min: 7, to: SOUTH };
@@ -39,14 +40,14 @@ export const LOOKS = {
     { ...HUNG, rail: '#9c5048', to: TOWER_WEST, stacks: [[0.14, 0.35]] }, { ...HUNG, rail: '#9c5048', to: TOWER_EAST, stacks: [[0.65, 0.86]] },
   ] },
   // The slabs round Ängemarken: red brick under brown tiles, some with new orange ones since 2021.
-  ngRed: slab('#8f5c4c', BROWN, { cols: ['#d5cfc4'], every: 4, min: 20, long: 1 }, { every: 9, rows: [2.4, -2.4], to: EAST, from: 7 }),
+  ngRed: slab('#8f5c4c', BROWN, LONG, { every: 9, rows: [2.4, -2.4], to: EAST, from: 7 }),
   ngRedWest: slab('#8f5c4c', ORANGE, { cols: WHITE, every: 2, min: 20, to: WEST }, TOP),
   // Solar panels as in the photo of 2025: on both sides of the slabs that run north, on the southern side of the two across, and on the first one in the west alone.
-  ngRedCells: { ...slab('#8f5c4c', BROWN, { cols: ['#d5cfc4'], every: 4, min: 20, long: 1 }, SHEET), solar: { parts: [[...WEST, 0.18, 0.74, 0.14, 0.62], [1, 0, 0.14, 0.45, 0.2, 0.7], [1, 0, 0.54, 0.78, 0.2, 0.7]] } },
-  ngRedSouth: { ...slab('#8f5c4c', BROWN, { cols: ['#d5cfc4'], every: 4, min: 20, long: 1 }, { ...SHEET, to: [0.1, 1] }), solar: { parts: [[...SOUTH, 0.15, 0.49, 0.16, 0.66], [...SOUTH, 0.5, 0.84, 0.16, 0.66]] } },
+  ngRedCells: { ...slab('#8f5c4c', BROWN, LONG, SHEET), solar: { parts: [[...WEST, 0.18, 0.74, 0.14, 0.62], [...EAST, 0.14, 0.45, 0.2, 0.7], [...EAST, 0.54, 0.78, 0.2, 0.7]] } },
+  ngRedSouth: { ...slab('#8f5c4c', BROWN, LONG, { ...SHEET, to: NORTH }), solar: { parts: [[...SOUTH, 0.15, 0.49, 0.16, 0.66], [...SOUTH, 0.5, 0.84, 0.16, 0.66]] } },
   ngRedCell: { ...slab('#8f5c4c', BROWN, { cols: WHITE, every: 2, min: 20, to: WEST }, SHEET), solar: { parts: [[...WEST, 0.22, 0.57, 0.2, 0.75]] } },
-  ngRedNew: slab('#8f5c4c', ORANGE, { cols: ['#d5cfc4'], every: 4, min: 20, long: 1 }, TOP),
-  ngDark: slab('#6f473c', BROWN, null, { ...SHEET, every: 8, to: [0.1, 1] }),
+  ngRedNew: slab('#8f5c4c', ORANGE, LONG, TOP),
+  ngDark: slab('#6f473c', BROWN, null, { ...SHEET, every: 8, to: NORTH }),
   ngSteps: { style: LAMELLA, walls: ['#8f5c4c'], brick: 1, roof: 'gabled', pitch: 0.45, trim: 1, felt: BROWN, balcony: { cols: ['#d5cfc4'], every: 3, min: 10, to: SOUTH }, stacks: { every: 12, rows: [1.4], to: [0.76, -0.65], col: '#b5b1a8' }, solar: { parts: [[0.76, -0.65, 0.08, 0.44, 0.35, 0.8], [0.76, -0.65, 0.58, 0.88, 0.35, 0.8]] } },
   // In the bend of the street: one floor and rooms in the roof, three broad dormers to the north.
   ngBend: { style: LAMELLA, walls: ['#8f5c4c'], brick: 1, roof: 'hipped', pitch: 0.75, felt: ORANGE, plain: 1, boxes: { col: '#b06a4a', at: [0.272, 0.316, 0.478, 0.522, 0.684, 0.728], sill: 0.5, to: [0, 1] }, solar: { parts: [[0, -1, 0.17, 0.33, 0.55, 0.9], [0, -1, 0.38, 0.6, 0.55, 0.9], [0, -1, 0.68, 0.87, 0.55, 0.9]] } },
