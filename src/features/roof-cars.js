@@ -1,0 +1,41 @@
+// The cars on the roofs of parking decks. Where they stand: buildings/districts/parking-west.js. src/traffic/parked.js draws them with all others.
+import { flatToXZArray, pointInRing, rng } from '../core/geo.js';
+import { PARAPET } from '../buildings/roofs.js';
+import { CARS } from '../buildings/districts/parking-west.js';
+
+const LONG = 5, WIDE = 1.95; // m: what fits between the lines
+const LIFT = 0.06; // m that parked.js adds, for the asphalt it lays elsewhere
+
+export default {
+  name: 'roof-cars',
+  order: 61, // after the traffic
+  init(ctx) {
+    ctx.parking?.push(function* (cars, pick) {
+      if (!ctx.buildings) return; // ?only=
+      let list = null;
+      ctx.load('buildings').then((d) => { list = d.buildings; });
+      while (!list) yield;
+      const left = new Set(CARS), random = rng(48);
+      for (let i = 0; i < list.length; i++) {
+        if (i % 2000 === 1999) yield;
+        const b = list[i];
+        if (b.c !== 'parking') continue;
+        const ring = flatToXZArray(b.r[0]);
+        for (const row of left) {
+          if (!pointInRing(row.on[0], -row.on[1], ring)) continue;
+          left.delete(row);
+          let low = Infinity;
+          for (let k = 0; k < ring.length; k += 2) low = Math.min(low, ctx.heightAt(ring[k], ring[k + 1]));
+          const y = low + b.h / 10 - PARAPET - LIFT, along = Math.atan2(row.way[0], -row.way[1]);
+          for (const [x, north] of row.cars) {
+            let car = pick(random);
+            for (let t = 0; t < 20 && (car.type.length > LONG || car.type.width > WIDE); t++) car = pick(random);
+            cars.push({ x, z: -north, y, rot: along + (random() < 0.7 ? 0 : Math.PI) + (random() - 0.5) * 0.04, pitch: 0, roll: 0, type: car.type, paint: car.paint, looks: random(), lot: true });
+          }
+        }
+      }
+      ctx.stats.roofCars = CARS.reduce((n, row) => n + (left.has(row) ? 0 : row.cars.length), 0);
+      yield;
+    });
+  },
+};

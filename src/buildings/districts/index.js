@@ -92,6 +92,7 @@ import * as olivedal from './olivedal.js';
 import * as overas from './overas.js';
 import * as karralund from './karralund.js';
 import * as parkgatan from './parkgatan.js';
+import * as parkingWest from './parking-west.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
 import * as rosendal from './rosendal.js';
@@ -200,6 +201,7 @@ const DISTRICTS = [
   overas,
   karralund,
   parkgatan,
+  parkingWest,
   molndal,
   ringon,
   rosendal,
