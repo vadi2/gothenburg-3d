@@ -68,8 +68,9 @@ const deckAt = (c, x, z) => {
   return y;
 };
 {
-  const own = decks.filter(isLattice), gaps = own.flatMap((d) => d.pts).filter((p) => p.piece?.gapL || p.piece?.gapR).length;
+  const own = decks.filter(isLattice), y = own.flatMap((d) => d.pts.map((p) => p.y)), gaps = own.flatMap((d) => d.pts).filter((p) => p.piece?.gapL || p.piece?.gapR).length;
   check('the lattice footbridge by Liseberg is there, with open water beside it', own.length === 1 && !gaps, `${own.length} deck, ${gaps} pieces with asphalt beside them`);
+  check('and it runs straight from bank to bank', Math.max(...y) - Math.min(...y) < 0.2, `${Math.min(...y).toFixed(2)} to ${Math.max(...y).toFixed(2)} m`);
 }
 for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
   const y = deckAt('motorway', x, z);

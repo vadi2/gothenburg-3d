@@ -16,6 +16,7 @@ const EDGE = 0.5;        // forgiveness beyond the railing, so tight corners on 
 export const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 // slope at the start, height it levels out at, and how far inland the climb starts
 const CANAL = { slope: 0.12, top: 1.8, inland: 0, reach: 40 };
+const STRAIGHT = { slope: 0.12, top: 0.12, inland: 0, reach: 40 }; // a girder from bank to bank: bridges/lattice.js
 export const PIER = { slope: 0.1, top: 0.3, inland: 0, reach: 40 };
 const RIVER = { slope: 0.075, top: 11, inland: 110, reach: 260 };
 // Älvsborgsbron: from the hill on one side to the hill on the other, `crest` higher in the middle. Ships pass below.
@@ -96,6 +97,7 @@ function plan({ segments, shore, ground }) {
 
   // ---------- Height profile along each deck.
   const majors = decks.filter((d) => d.major);
+  for (const d of decks) if (isLattice(d)) d.profile = STRAIGHT;
   for (const d of decks) sampleDeck(d, majors, shore, ground);
   levelMajors(majors.filter((d) => d.profile !== HIGH));
   for (const d of majors) if (!d.line) stayOnBank(d.pts);
@@ -498,7 +500,7 @@ function chooseFeet(decks, free) {
 
 // ------------------------------------------------------------------ the file
 
-const PROFILES = [CANAL, PIER, RIVER, HIGH];
+const PROFILES = [CANAL, PIER, RIVER, HIGH, STRAIGHT];
 const UNITS = 10000; // per metre
 
 /** Tells whether a plan was made for these streets and this water. */

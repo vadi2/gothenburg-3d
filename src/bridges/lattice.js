@@ -9,10 +9,9 @@ const RAIL = [0.09, 0.065], SLANT = 0.05; // m: half the width and height of tho
 const INSIDE = 0.2, BARS = [0.1, 1.02];   // m: how far in the uprights stand, and from where to where
 
 /** Is this deck that bridge? The map gives it no name. */
-export function isLattice(d) {
-  if (d.land || d.s.c !== 'cycleway' || !d.wet) return false;
-  const m = d.pts[d.pts.length >> 1];
-  return Math.hypot(m.x - PLACE.x, m.z - PLACE.z) < PLACE.r;
+export function isLattice({ land, wet, s: { c, p } }) {
+  const mid = (i) => (p[i] + p[p.length - 2 + i]) / 20;
+  return !land && !!wet && c === 'cycleway' && Math.hypot(mid(0) - PLACE.x, -mid(1) - PLACE.z) < PLACE.r;
 }
 
 /** Draws both girders along the edges of the deck, [{ d, side, pts: [{ x, y, z }] }], and its underside. */
@@ -39,8 +38,8 @@ export function drawLattice(sides, structure, bars) {
       structure.beam(at(u, LOW), at(m, TOP), SLANT, SLANT, 'white'); structure.beam(at(m, TOP), at(v, LOW), SLANT, SLANT, 'white');
       plate(bars, u, v, INSIDE, ...BARS, 'white');
       for (const y of BARS) along(u, v, y, 0.02, 0.02, INSIDE);
-      plate(structure, u, v, 0.1, LOW + 0.1, 0, 'white'); // the beam under the deck's edge
-      if (!k) structure.quad(...at(u, LOW + 0.1), ...at(v, LOW + 0.1), ...at(v, LOW + 0.1, across), ...at(u, LOW + 0.1, across), 'girder');
+      plate(structure, u, v, 0.1, LOW, 0, 'white'); // the beam under the deck's edge
+      if (!k) structure.quad(...at(u, LOW), ...at(v, LOW), ...at(v, LOW, across), ...at(u, LOW, across), 'girder');
     }
     for (const u of [0, 1]) structure.beam(at(u, LOW), at(u, TOP + RAIL[1]), 0.07, 0.07, 'white');
   });
