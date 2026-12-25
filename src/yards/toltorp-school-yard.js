@@ -26,8 +26,8 @@ const THINGS = [
 
 /** Fences as height, m, and lines: high behind the goals, low along the sides, with a way in at the western corner and one at the north-east. */
 const FENCES = [
-  [3.5, [[[1680.2, 3489.3], [1672.4, 3507.6]], [[1714.9, 3504.1], [1707.1, 3522.5]]]],
-  [1.1, [[[1680.4, 3489.2], [1712.6, 3503]], [[1674.7, 3508.7], [1706.9, 3522.5]]]],
+  [3.5, [[[1679.6, 3489], [1671.8, 3507.3]], [[1715.6, 3504.4], [1707.8, 3522.8]]]], // 0.7 m outside the court: the goals reach that far back
+  [1.1, [[[1679.8, 3488.9], [1712.6, 3503]], [[1674.7, 3508.7], [1707.6, 3522.8]]]],
 ];
 const BAY = 2.5; // m from post to post
 const bays = ([[x0, z0], [x1, z1]]) => {
