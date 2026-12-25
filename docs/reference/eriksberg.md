@@ -35,7 +35,7 @@ Source: the city's aerial photos of 2015, 2017, 2021 and 2023 (open data); 2017 
 - **Four white point houses** (-2707,452 and neighbours): low grey hipped roofs. **Five north of them** (-2739,416 and on): white, flat white roofs, brick on the lowest floor, the top floor set back to the south (all round in the game).
 - **-3032,475 and -3012,463**: brown brick to the north. **-3020,511**, 38 m: white, striped with balconies to the west.
 - **-3098,537**: a house of the old yard, brick, 7.4 m to the eaves, a steep dark roof with three white dormers and a cross gable to the north. The game had an office of 17 m.
-- Heights of all these are the measured ones since this round (Eriksbergsgården, -2930,443, keeps 14 m from the photos: the measured 9 m is its low hall, the office half stands higher); -3059,523 is 28 m, not 17, which its shadow of 2017 bears out.
+- Heights of all these are the measured ones since this round (Eriksbergsgården, -2930,443, has two parts since: [uneven-west.md](uneven-west.md)); -3059,523 is 28 m, not 17, which its shadow of 2017 bears out.
 
 Assumed: brick on all sides where only the north and east sides are seen; the hue under haze; where balconies hang, except to the west of -3000,645; the shaft's height (23 m).
 Missing: dark recesses between the brick fields on the street fronts, the brick strip up the north side of the five point houses, solar panels, pyramids at the south ends, the orange parts of the roofs, the cross gable of -3098,537, the second shaft and the roof plant of Sjöporten.
