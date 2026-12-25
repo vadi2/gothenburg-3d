@@ -75,7 +75,7 @@ export default {
     }
     ctx.sky?.onChange?.((sky) => { for (const k in materials) materials[k].color.setScalar(sky.rain ? 0.75 : 1); });
 
-    let job = null, placed = null, due = [];
+    let job = null, placed = null, due = [], listed = 0;
     const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
     const lean = new THREE.Quaternion(), spin = new THREE.Quaternion(), pos = new THREE.Vector3(), size = new THREE.Vector3(), n = [0, 1, 0];
     function placeOf(t, h) { // worked out once, when first seen
@@ -98,6 +98,8 @@ export default {
     ctx.onUpdate((dt) => {
       if (!ctx.trees) return; // planted during the first seconds
       if (!placed) {
+        // After the parked cars, or a barrier and a car end up on one spot, depending on who was faster. posts.js knows the cars a frame later.
+        if (!job && ((ctx.traffic && !ctx.stats.parked) || ++listed < 3 || !ctx.postsIndexed)) return;
         job ??= place(ctx);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
