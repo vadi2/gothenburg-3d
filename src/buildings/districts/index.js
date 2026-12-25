@@ -13,6 +13,7 @@ import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bruksgatan from './bruksgatan.js';
+import * as railwayWorks from './railway-works.js';
 import * as brunnsbo from './brunnsbo.js';
 import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
@@ -337,7 +338,7 @@ const DISTRICTS = [
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
-  brunnsbo,
+  brunnsbo, railwayWorks,
   gulmarevagen, slattaDammNorth,
   sannegard,
   landala,

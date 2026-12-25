@@ -32,6 +32,9 @@ STRIPS = {
     # by Delsjön, south of that strip (T54)
     "southeast": ((3700, -2500, 4760, -200), {"WEST": 151600, "EAST": 153000, "SOUTH": 6395800, "MIDDLE": 6397200, "NORTH": 6398600}),
     "north": ((-860, 2480, 1700, 2712), {"WEST": 146800, "EAST": 149800, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
+    # the works along the railway west of Skälltorp's villas (T65), and those west of the brook as far as x -1000
+    "railwayworks": ((-860, 2712, -505, 3120), {"WEST": 146600, "EAST": 147700, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
+    "brookworks": ((-1000, 2480, -860, 3120), {"WEST": 146500, "EAST": 147200, "SOUTH": 6400900, "MIDDLE": 6401300, "NORTH": 6401900}),
     "southwest": ((-4180, -4480, -1600, -3034), {"WEST": 143700, "EAST": 146500, "SOUTH": 6394000, "MIDDLE": 6394900, "NORTH": 6395800}),
     "south": ((-4000, -4860, -1480, -4480), {"WEST": 143800, "EAST": 146700, "SOUTH": 6393700, "MIDDLE": 6394000, "NORTH": 6394400}),
     "hagen": ((-4180, -3034, -3900, -2785), {"WEST": 143700, "EAST": 144400, "SOUTH": 6395400, "MIDDLE": 6395700, "NORTH": 6396100}),
