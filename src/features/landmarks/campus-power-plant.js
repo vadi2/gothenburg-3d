@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { UNLIT, at, edges } from './facade.js';
 
-const RED = paint('#9c4c38', 'brick'), BROWN = paint('#7b5243', 'brick'), CONCRETE = paint('#a5a7a5', 'step'), FELT = paint('#4d5458', 'roofing'), PALE = paint('#c6c8c4', 0), PLATE = paint('#aeb2b1', 0), JOINT = paint('#7f8584', 0);
+const RED = paint('#9c604a', 'brick'), BROWN = paint('#7b5243', 'brick'), CONCRETE = paint('#a5a7a5', 'step'), FELT = paint('#4d5458', 'roofing'), PALE = paint('#c6c8c4', 0), PLATE = paint('#a2a7a8', 0), JOINT = paint('#7f8584', 0);
 const STEEL = paint('#b4bbbe', 0), WHITE = paint('#dddeda', 0), IRON = paint('#6d7376', 0), HOIST = paint('#a4463f', 0), SHAFT = paint('#6f2b2f', 0), GUTTER = paint('#8d9293', 0), DARK = paint('#2b2e30', 0);
 
 const MID = [624, 2000], ZERO = 57; // the model's height 0 in metres above the sea
@@ -62,7 +62,7 @@ function build(p, f, drop) {
   }
   { // the halls behind them, and the higher part in the north-east
     f.walls(HALLS, foot, LOW, BROWN); f.band(HALLS, LOW - 0.3, LOW + 0.35, 0.12, GUTTER); const c = local([[624, 2000]])[0]; edges(HALLS).forEach(({ a, b }) => f.tri(FELT, [a[0], LOW, a[1]], [b[0], LOW, b[1]], [c[0], LOW, c[1]], up));
-    box(EAST, foot, EAST_TOP, BROWN, FELT); f.band(EAST, EAST_TOP - 0.3, EAST_TOP + 0.3, 0.12, PALE);
+    box(p.grow(EAST, 0.2), foot, EAST_TOP, BROWN, FELT); f.band(EAST, EAST_TOP - 0.3, EAST_TOP + 0.3, 0.32, PALE);
     edges(HALLS).forEach((e, i) => { const n = Math.floor(e.len / 6.5), from = i === 0 ? 16.5 : 0, to = i === 0 ? 30.2 : e.len; if (i === 1 || i === 6 || !n) return; const m = Math.max(1, Math.round((to - from) / 6)), g = (to - from) / m; for (let k = 0; k < m; k++) for (const y of [2.4, 6.6, 10.8]) strip(e, from + k * g + 0.6, from + (k + 1) * g - 0.6, y); });
     for (const at2 of [[627.3, 1987.4], [629.8, 1992.8], [632.4, 1998.4]]) { put(at2, 2.3, 2.7, LOW, LOW + 2.4, PALE, STEEL); for (const s of [-1, 0, 1]) p.cyl(0.62, 0.62, 0.3, 12, IRON, at2[0] - MID[0] + V[1] * 1.7 * s, LOW + 2.55, at2[1] - MID[1] - V[0] * 1.7 * s); } // coolers with three fans each
     put([625.6, 1981.6], 1.2, 4.2, LOW, LOW + 1.6, STEEL, STEEL); put([638, 1980.6], 1.3, 1.5, EAST_TOP, EAST_TOP + 1.4, WHITE, WHITE); put([640.2, 1985], 0.8, 1.2, EAST_TOP, EAST_TOP + 0.9, WHITE, WHITE); put([634.6, 1977.6], 0.9, 0.9, EAST_TOP, EAST_TOP + 0.7, WHITE, WHITE);

@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { UNLIT, at, edges } from './facade.js';
 
-const BRICK = paint('#7f4a3c', 'brick'), DEEP = paint('#683a30', 'brick'), BROWN = paint('#86503f', 'brick'), SLATE = paint('#5c6264', 'slate'), COPPER = paint('#8dbba6', 0), CORNICE = paint('#a9a294', 'step'), STONE = paint('#b3aa98', 'step');
+const BRICK = paint('#7d5446', 'brick'), DEEP = paint('#664238', 'brick'), BROWN = paint('#80584a', 'brick'), SLATE = paint('#5c6264', 'slate'), COPPER = paint('#8dbba6', 0), CORNICE = paint('#a9a294', 'step'), STONE = paint('#a5a197', 'step');
 const WHITE = paint('#e9e8e3', 0), SHEET = paint('#6d777e', 'roofing'), CONCRETE = paint('#b5b3ac', 'step'), DARK = paint('#33302d', 0), PIPE = paint('#4a2f27', 0), OAK = paint('#7d5233', 'wood'), GREY = paint('#8b9195', 0), DUCT = paint('#a9adad', 0);
 
 const FOOT = [520, 1885, 66.5]; // a spot in the court and its height in metres above the sea, like the eaves
@@ -55,7 +55,7 @@ function wings(p, f, drop) {
       const t = corner ? e.len - 6.2 - k * gap : (k + 0.5) * gap;
       if (i === 0 && k === 1) { door(e, t, false); column(e, t, k, false); } else column(e, t, k, !high);
     }
-    if (!high) for (const t of corner ? [e.len - 13.7, 6] : e.len > 20 ? [gap * 3, e.len - gap * 3] : []) f.drain(e, t, sill(p, e, t, 0.3), top - 0.25, { out: 0.12, hex: PIPE });
+    if (!high) for (const t of corner ? [e.len - 13.6, 4.75] : e.len > 20 ? [gap * 3, e.len - gap * 3] : []) f.drain(e, t, sill(p, e, t, 0.3), top - 0.25, { out: 0.12, hex: PIPE });
   });
   { // the door in the corner, its stair above it, and the white canopy on two columns
     const e = all[2], t = e.len - 3, put = (y, h, o) => f.window(...at(e, t), ...e.n, y, 1.15, h, { ...pane, ...o });
