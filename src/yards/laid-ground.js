@@ -2,7 +2,7 @@
 // so a path about which the map knows neither surface nor width ends at its edge. A path that does have one of them is seen as such, and goes on.
 import { Grid } from '../core/spatial.js';
 import { pointInRing, ringBounds } from '../core/geo.js';
-import { BESIDE } from '../features/pitches.js';
+import { BESIDE, LIFT } from '../features/pitches.js';
 
 const FLOORS = new Set(['concrete', 'slab', 'stone', 'asphalt', 'pale', 'greygravel', 'redgravel']); // not sand: paths run along it
 const LEAST = 40;                 // m2: smaller ones are spots on a floor, or pieces of a path themselves
@@ -11,17 +11,19 @@ const SHORT = 1;                  // m: no piece of a path is shorter
 
 const area = (r) => Math.abs(r.reduce((sum, [x, z], i) => { const [u, w] = r[(i + 1) % r.length]; return sum + x * w - u * z; }, 0)) / 2;
 let grid = null;
-function onFloor(x, z) {
+function floors(x, z) {
   if (!grid) {
     grid = new Grid(32);
-    for (const [surface, ring] of BESIDE) {
-      if (!ring || !FLOORS.has(surface) || area(ring) < LEAST) continue;
+    for (const [surface, ring, , above = LIFT * 10] of BESIDE) {
       const flat = ring.flat(), b = ringBounds(flat);
-      grid.insert(flat, b.minx, b.minz, b.maxx, b.maxz);
+      grid.insert({ flat, top: above / 10, ends: FLOORS.has(surface) && area(ring) >= LEAST }, b.minx, b.minz, b.maxx, b.maxz);
     }
   }
-  return grid.at(x, z).some((ring) => pointInRing(x, z, ring));
+  return grid.at(x, z).filter(({ flat }) => pointInRing(x, z, flat));
 }
+const onFloor = (x, z) => floors(x, z).some((f) => f.ends);
+/** How far ground laid by hand lies above ctx.heightAt at x, z in m; 0 where there is none. */
+export const laidAt = (x, z) => floors(x, z).reduce((top, f) => Math.max(top, f.top), 0);
 
 /** The pieces of footpath s along xz (x, z pairs in m) that are drawn: [xz] itself where it meets no floor. */
 export function offFloors(s, xz) {
