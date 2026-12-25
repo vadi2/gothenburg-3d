@@ -44,7 +44,11 @@ Seen [alvsborg-side, alvsborg-deck], against the game at -4350,2000 and -3730,20
   outside the outer rail a path for walking and cycling. Asphalt `#6b6762`, slightly violet, with dark cross joints.
 - The approach stands on pairs of tall thin round columns of the same brown-grey concrete.
 - North shore: oil tanks, white and low, jetties on piles; behind them **dense brown woodland in winter** and rows of white blocks on the
-  horizon. The game shows open green lawn there.
+  horizon. **In the game the tanks and long sheds are there now** (2b625d4b, from -4045,1320, 45 m up, yaw 278), on pale open ground with a small wood behind.
+  Closer, from the bridge in summer ([rya-report]): a basin with straight concrete quays, tanks in rows, one large one with a domed roof, a blue office of three floors,
+  long white sheds under dark roofs, pipes on frames, a car park, two beige-brown concrete chimneys (one thick, one thin) and a wooded ridge of rock right behind. From the bridge's deck (-3930,1650, yaw 305) the land
+  west of the map's edge at x -4180 is flat and pale in the game (T01, T02): no ridge, no chimneys. Most of the photo lies there.
+- Röda Sten's hall under the bridge: graffiti covers its brick up to about half its height, on red gravel; in the game a clean black foot on pale slabs (T09).
 
 ## Hisingsbron
 Seen [hising-lift] and [hising-build] (the second taken before it was finished), against the game at -130,-790.

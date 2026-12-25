@@ -88,3 +88,21 @@ Compared in Standard on 88cd7bfe; not in Cinematic. From the hill -3085,350, 95 
 - The hall by the roundabout north of it is dull salmon red with green gates and a roof in two steps; in the game bright orange-red.
 
 **Order by effect:** the green tower; the wood on Bratteråsberget; dark single balconies; Kronjuvelen's crown; the office's roof.
+
+## The slope above Sannegårdshamnen, from the air
+For T48. Source: [sateri-plan], an aerial photo from the south in a plan of November 2016, summer, before the tower at -2956,415 and Kronjuvelen were built. The print is **very pale**: colours are a direction, white walls may be light grey.
+Compared in Standard on 2b625d4b from -3043,1002, 432 m up, yaw 1, pitch -35, field of view 28 (the photo's own camera stood twice as far off); not in Cinematic.
+
+| Place x,z | Real | In the game |
+|---|---|---|
+| **-2970,518; -2945,505; -2940,481**, three white houses in a row | To the south **a white frame round balconies from end to end**, on each floor, behind them walls in warm wood or ochre tones (a), a closed white strip near the east end. Roof one flat plane of grey sheet out to the edges; the set-back top floor known from the north does not show from here | Plain white wall, single windows, a blue-grey top floor all round, no balcony to the south |
+| **-2912,520**, tower, 31 m | **Two parts**: in front a pale grey-green block `#c5cec9` with a field of balconies in the middle, their fronts **red, pink and yellow-green**, and a planted terrace with a pergola on its roof; behind it a white slab some two floors higher and wider, with few small windows | One cream block, even windows |
+| **-2882,494**, curved office | **Pale beige** `#e4ddd5`, four rows of small square windows, dark grey roof. Only the cube in the middle (about -2915,440, a) is red brick; the west wing is white | Brown brick everywhere, brown roof, green edge |
+| -2856,416, long office | Its west side **clearly red** in the sun; the north half of the roof pale grey-green with rows of small lights, the south half black | Dull red-brown |
+| -2987,547, the house at the road | An open white frame with thin floors, a closed **orange field** at the west end, a glazed stair tower at the south corner | White with even windows, the orange field in the middle |
+| The flour mill, -3060,523 and -3041,545 | Both south ends full of balconies, one or more on every floor; the yard behind them (about -3030,500, a) **under a roof of blue glass** | Bare brick ends; an open, dark yard |
+
+The green copper tower of the mill (above) is there too, bleached to blue-white, on the north part of -3041,545. Of a white tower at -3020,511 nothing is seen: at that place stands a slab no higher than the mill, with white balconies on both long sides (a; the photo leans).
+The workshop hall, the towers by the park and the quay's blocks are right.
+
+**Order by effect:** the balconies on the three white houses; the tower in two parts; the pale curved office.
