@@ -10,6 +10,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... toltorp-west.json, toltorp-east.json   (the halves of Toltorp, docs/reference/toltorp.md)
         ... toltorp-edge.json   (Toltorp beyond the southern edge, the same document)
        ... slatta-damm-sheds.json   (docs/reference/slatta-damm.md)
+       ... lackareback.json   (beyond the map's corner in Mölndal, docs/reference/lackareback.md)
 
 A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured;
 g: 1 if it is a guess; rs: form of the roof, if it is not flat; holes: outlines of its yards, the other way round. Or gone: the first corner of an outline of the map with no house there now.
