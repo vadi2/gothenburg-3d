@@ -207,7 +207,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | The cathedral | -182,300 | No brick, a small light green dome | landmarks-compared |
 | Saluhallen, Kronhuset | 128,462; -150,-15 | Both houses right since #852; Kronhuset's yard has its setts, cobbles and lanterns since T16's round 30 | landmarks-compared |
 | The lookout tower in Slottsskogen | -1369,1612 | Right since #809 | landmarks-compared |
-| The park hotel on Avenyn, Bältespännarparken | 610,1000, 45 m up; 430,575, 70 m up | The hotel is right since T40 rebuilt it; look at the fountain | landmarks-compared |
+| The park hotel on Avenyn, Bältespännarparken | 610,1000, 45 m up; 430,575, 70 m up | The hotel is right since T40 rebuilt it; the fountain was not checked | landmarks-compared |
 | Slakthuset | 1985,-2440 | Right since #794 and #827 | slakthuset |
 | Stenpiren and the view across the river | -604,112 | Cranes, red sheds and paving right since #587 and #624 | harbour |
 | Skeppsbron | -603,215 | Otterhall and the blue chimney are right since #586 and #607, the houses beside them since #694 | harbour |
@@ -270,7 +270,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | The moat from the air | 160,-138, 317 m up | Clear since #1112; belts of trees along Nya Allén, single trees towards the moat | museum-theatre-moat-from-above |
 | Kungsportsplatsen | 141,321 | The long house is right since #1157, the low trees since #1278; the glass-fronted hotel at Kungstorget is right since #1204 | curiosa-artilleriet-old-library, botanic-pool-ship-hotel |
 | The department store's block | 99,214; 216,150 | All six houses built since #1289, their plaster with grain and stains and their marble with veins since | kvarteret-varnamo |
-| Avenyn 18 and 20 | 496,785 | Plain white flats for two palaces full of ornament | lorensbergsgatan |
+| Avenyn 18 and 20 | 496,785 | Right since T40 rebuilt them | lorensbergsgatan |
 | Lorensbergsgatan, Södra Vägen from Vasagatan to Engelbrektsgatan | 530,745 to 701,821 | Right since T40 rebuilt it house by house | lorensbergsgatan |
 | Lorensbergsteatern and its park | 752,962; 862,1040 | The theatre is right since #1350; the car park is an open grid of dark slats since T40 rebuilt it | lorensbergsgatan |
 | Stureplatsen, Smålandsgatan, Västgötagatan | 742,258; 826,268; 808,270; 892,420 | Right since #1435 | smalandsgatan |
