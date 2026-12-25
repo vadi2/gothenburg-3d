@@ -16,15 +16,15 @@ const at = (...p) => p.map(([e, n]) => [e, -n]);
 const [NW, SW, NE, SE] = at([-1915.7, -388.5], [-1914.1, -421.2], [-1896.3, -387.4], [-1893.3, -419.5]);
 const NORTH = at([-1903.2, -379.5], [-1903.2, -387.8], [-1897.2, -379.5], [-1896.3, -387.4]); // the strip beside the fenced yard: west side, east side
 const BEAM_LINE = at([-1916.5, -388.4], [-1914.8, -421.1]);
-const KERBS = [at([-1914, -421.5], [-1905.7, -420.7]), at([-1903.6, -420.5], [-1893.2, -419.8]), at([-1892.9, -419.6], [-1895.3, -391.8])];
+const KERBS = [at([-1914, -421.5], [-1905.7, -420.7]), at([-1903.6, -420.5], [-1893.2, -419.8]), at([-1892.9, -419.6], [-1895.3, -391.8]), at([-1895.3, -391.8], [-1896.1, -385.4]), at([-1896.1, -385.4], [-1896.9, -378.8])];
 /** The stumps of the pier, 1.3 m wide. */
-const STUMPS = at([-1939.6, -448], [-1934, -448], [-1950.8, -459], [-1943.3, -456.8], [-1939, -456.4], [-1933.2, -456.1], [-1949, -465.4], [-1942.8, -464.8], [-1938.2, -464.5], [-1932.6, -464], [-1948.3, -473.5], [-1942.1, -473], [-1937.7, -470.5], [-1932, -470.1]);
+const STUMPS = at([-1938.6, -450.4], [-1934, -448], [-1950.8, -459], [-1943.3, -456.8], [-1939, -456.4], [-1933.2, -456.1], [-1949, -465.4], [-1942.8, -464.8], [-1938.2, -464.5], [-1932.6, -464], [-1948.3, -473.5], [-1942.1, -473], [-1937.7, -470.5], [-1932, -470.1]);
 /** Where loose stones lie: from and to, x. Between them stand short walls. */
 const STONES = [[-1976.5, -1958], [-1950.1, -1922.5], [-1915.9, -1893.3], [-1881.8, -1777]];
-const AROUND = at([-1917.4, -387.2], [-1904.2, -386.4], [-1904.2, -378.6], [-1896.2, -378.6], [-1891.7, -420.8], [-1914.6, -422.4]).flat();
+const AROUND = at([-1918.7, -387.2], [-1904.2, -386.4], [-1904.2, -378.6], [-1896.2, -378.6], [-1891.7, -420.8], [-1914.6, -422.4], [-1915.2, -421.2]).flat();
 
 /** Is this spot on the slipway? No invented beds, trees or grass there, and the walls round it are drawn here. */
-export const onSlipway = (x, z) => x > -1918 && x < -1891 && z > 378 && z < 423 && pointInRing(x, z, AROUND);
+export const onSlipway = (x, z) => x > -1919 && x < -1891 && z > 378 && z < 423 && pointInRing(x, z, AROUND);
 /** Do loose stones lie on the shore here (the middle of a piece of it)? */
 export const stonesAt = (x, z) => z > 426 && z < 484 && STONES.some(([a, b]) => x > a && x < b);
 /** Nobody moors by the stones or among the stumps. */
@@ -34,6 +34,9 @@ export const BEAM_RING = (() => {
   const [[ax, az], [bx, bz]] = BEAM_LINE, l = Math.hypot(bx - ax, bz - az), p = ((bz - az) / l) * BEAM.wide / 2, q = (-(bx - ax) / l) * BEAM.wide / 2;
   return [ax + p, az + q, bx + p, bz + q, bx - p, bz - q, ax - p, az - q];
 })();
+
+/** The low edges, for ctx.posts: they stop a wheel, not the camera. half: from the middle to an end. */
+export const KERB_ITEMS = KERBS.map(([[ax, az], [bx, bz]]) => ({ x: (ax + bx) / 2, z: (az + bz) / 2, rot: 0, half: [(bx - ax) / 2, (bz - az) / 2] }));
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
