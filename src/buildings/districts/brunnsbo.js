@@ -1,18 +1,18 @@
 // Brunnsbo, 1962 to 1965: the brick blocks round the yards on Berättelsegatan, the slabs and point blocks by the square and the row houses on Romangatan (T72).
 // What each house is made of: the city museum's conservation programme (Backa 66:B and 66:C), an oblique photo in the city's plan for the square and photos on
 // Wikimedia Commons. Where the balconies are: the same photos and the city's aerial photo of 2025. docs/reference/brunnsbo.md says what is measured and what is a guess.
-import { INDUSTRY, LAMELLA, PLAIN, WOOD } from '../styles.js';
-import { nameLooks, settleHouses } from './settle.js';
+import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
+import { houseAt, nameLooks, settleHouses } from './settle.js';
 
 const WHITE = '#e6e4de', SHADE = '#cfd2d1', SHEET = '#4a5157', SOUTH = [0, -1];
 const NOWHERE = 99; // `balcony` only keeps the doors off the side `to`: the balconies themselves are in `dress`
 const noDoors = (to) => ({ balcony: { cols: [WHITE], from: NOWHERE, to } });
 
 /** Four floors round a yard: pairs of white balconies towards the south and on the outside. [x, z]: the middle of the house. */
-const yard = (x, z) => {
+const yard = (x, z, more) => {
   const pair = { every: 15.2, n: 2, w: 3.7, gap: 0.1, deep: 1.25, field: SHADE, screen: WHITE };
   return [x, z, { style: LAMELLA, walls: ['#8b5a49'], brick: 1, roof: 'hipped', tiles: 1, pitch: 0.5, eaves: 0.7, soffit: '#dcd8ce', ...noDoors(SOUTH),
-    dress: { stacks: [{ ...pair, to: SOUTH }, { ...pair, to: [-1, 0], away: [x, -z] }, { ...pair, to: [1, 0], away: [x, -z] }] } }];
+    dress: { stacks: [{ ...pair, to: SOUTH }, { ...pair, to: [-1, 0], away: [x, -z] }, { ...pair, to: [1, 0], away: [x, -z] }] }, stacks: { every: 10, rows: [3.5], size: [0.45, 0.4], high: 1.2 }, ...more }];
 };
 
 const tower = { style: LAMELLA, walls: ['#7c5245'], brick: 1, roof: 'gabled', sheet: SHEET, eaves: 0.35, soffit: WHITE };
@@ -47,14 +47,27 @@ const palePoint = (x, z, foot, behind) => [x, z, { ...pale, tip: PANEL, foot: [2
   dress: { stacks: [{ to: [-0.35, -0.93], u: 0.5, n: 2, w: 3, gap: 2.6, deep: 1.2, field: behind }] } }, 0, 0, GREY, 9];
 const BRICKS = '#c2ad80', DARK = '#454d53';
 /** A part of the old school: pale yellow brick under a low dark roof. */
-const school = (x, z, more) => [x, z, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, stack: 0, roof: 'gabled', pitch: 0.14, sheet: DARK, eaves: 0.4, soffit: WHITE, ...more }, 0, 0, DARK];
+const school = (x, z, more, top = DARK) => [x, z, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, stack: 0, roof: 'gabled', pitch: 0.14, sheet: DARK, eaves: 0.4, soffit: WHITE, ...more }, 0, 0, top];
 /** A hall of the works in the west and by the river: corrugated sheet. Roofs are measured, walls are a guess. */
 const works = (x, z, wall, more) => [x, z, { style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', ...more }];
+const BLUISH = '#66747d', LEVEL = { roof: 'gabled', pitch: 0.12, span: 30, hall: 1, noPlant: 1 };
+/** The same with the colour of its roof. */
+const roofed = (x, z, wall, top, more) => [...works(x, z, wall, more), 0, 0, top];
+/** One of the large shop's flat roofs. */
+const shop = (x, z, more) => roofed(x, z, '#d3d4d0', '#85847e', { hall: 1, cap: WHITE, ...more });
+/** An office of white panels with a broad white edge round a flat roof. */
+const office = (x, z, top = '#5e635f') => [x, z, { style: MODERN, walls: ['#e4e5e1'], brick: 0, roof: 'flat', cap: '#eceded', board: 0.9, noPlant: 1 }, 0, 0, top];
 /** A row of garages: dark red boards, a flat dark roof, white doors to the south. */
 const garages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#6b2f2b'], roof: 'flat', felt: '#3f464b', cap: '#3f464b', gates: SOUTH }];
 
+/** A low house in the yard between the pale towers, with stonecrop on its flat roof. The walls are a guess. */
+const planted = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#8a8d8b'], roof: 'flat', cap: '#c9cbc7', noPlant: 1 }, 0, 0, '#6b6034'];
+/** Two short rows of four homes: one floor and an attic with a wide box dormer for each on both sides, by the aerial photo. The walls are a guess. */
+const PAIRS = { style: WOOD, walls: ['#b9b2a4'], brick: 0, roof: 'gabled', pitch: 0.7, eaves: 0.3, sheet: '#6e6d6a', footing: 1, villa: 1, boxes: { col: '#8a8984', bay: 4.7, wide: 2, sill: 0.6 } };
+
 const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
-  yard(102, -2380), yard(-25, -2368), yard(-63, -2387), yard(-91, -2304), yard(15, -2303), yard(122, -2302), // Berättelsegatan
+  yard(102, -2380), yard(-25, -2368), yard(-63, -2387, { stacks: undefined }), yard(-91, -2304), yard(15, -2303), yard(122, -2302), // Berättelsegatan
+  [-93.5, -2383.4, hut('#8b5a49', { tiles: 1, eaves: 0.4 })], // the house by the playground in the north-west; its height is a guess from its shadow
   [126, -2354, hut('#d8d2c4', { brick: 0 })], [17, -2329, hut('#8b5a49')], [-90, -2332, hut('#8b5a49')], [123, -2331, hut('#8b5a49', { roof: 'gabled', pitch: 0.15, sheet: '#76818a' })], // in their yards
   toothed(324, -2394, 318, -2432), toothed(268, -2342, 262, -2380),
   [364, -2483, { ...tower, pitch: 0.4, tip: RED, ...noDoors([-1, 0]), dress: { stacks: [{ to: [-1, 0], every: 8, w: 2.9, deep: 1.2 }, slabEnd] } }, 0, 0, SHEET, 9],
@@ -65,10 +78,33 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   palePoint(328, -2646, '#7d3330', SHADE), palePoint(355, -2610, '#8d9092', '#a8433a'), palePoint(331, -2702, '#8d9092', SHADE), palePoint(372, -2701, '#8d9092', SHADE),
   school(159, -2634), school(90, -2592), school(109, -2623, { pitch: 0.4 }), school(120, -2610), school(123, -2563), school(202, -2589), school(162, -2557), school(145, -2553),
   school(240, -2551, { walls: ['#c9c6ba'], brick: 0, roof: 'hipped', pitch: 0.16, eaves: 0.5 }), // the pre-school
-  [78, -2518, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, roof: 'flat', felt: '#59656c', cap: WHITE, stack: 0, solar: { at: [[65, -2538, 95, -2483, 9]] } }], // the new school
+  // the new school: panels on its south-western slope, and a wing whose southern slope is white
+  [78, -2518, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, stack: 0, roof: 'gabled', wings: 1, pitch: 0.14, sheet: '#7f8f9a', eaves: 0.3, soffit: WHITE, sheetBy: { col: '#e4e6e6', at: [[84.2, -2517.7], [60, -2527]] },
+    cells: [{ at: [[65.9, -2533.8], [92.6, -2479.1], [98.9, -2482.2], [72, -2539.6]], rows: 8, cols: 5, fill: [0.92, 0.97] }, { at: [[52.9, -2528.1], [64.6, -2533.2], [65.9, -2540.5], [51, -2533.8]], rows: 6, cols: 2, fill: [0.6, 0.94] }] }],
+  [36.6, -2489.2, { style: PLAIN, plain: 1, walls: ['#6b5a4a'], roof: 'flat', cap: '#8d9092' }, 0, 0, '#b4b6b8'], // the shed in its yard
+  [80, -2498, { style: LAMELLA, walls: [WHITE], brick: 0, plain: 1, tight: 1, roof: 'flat', felt: '#8b99a1', cap: WHITE, stack: 0, shut: 1 }],
   works(-766.5, -2633, '#c3c8c8'), works(-755, -2691, '#d6d8d5'), works(-703, -2594, '#d6d8d5'), works(-585, -2619.5, '#b9bdbc'), works(-533, -2632, '#8d9598'), works(-520, -2593, '#dcdedb'), works(-782.5, -2585, '#a7aeb0'),
-  works(1245.5, -2588, '#7f8d96', { roof: 'gabled', pitch: 0.12, span: 45 }), works(1425, -2705, '#8a969d'), works(1479, -2709.5, '#a7aeb0'), works(1480, -2668, '#c3c8c8', { roof: 'gabled' }), works(1400, -2643, '#d6d8d5'), works(1459.5, -2629, '#9aa3a6'),
+  works(1245.5, -2588, '#7f8d96', { roof: 'gabled', pitch: 0.12, span: 45 }), works(1425, -2705, '#8a969d'), works(1479, -2709.5, '#a7aeb0'), works(1480, -2668, '#c3c8c8', { roof: 'gabled' }), works(1400, -2643, '#a4acb0', { felt: '#66717a', noPlant: 1, solar: { at: [[1376.8, -2655.8, 1390.9, -2651.8, 10.3], [1391.7, -2651.1, 1406.0, -2647.3, 10.1], [1377.4, -2641.8, 1391.8, -2637.6, 10.4], [1392.6, -2637.3, 1407.1, -2633.5, 10.4]] } }), works(1459.5, -2629, '#9aa3a6'),
   works(1500, -2589.5, '#7f8d96'), works(1551, -2652, '#d6d8d5', { roof: 'gabled' }), works(1539, -2568, '#8a969d'),
+  // by the river, roofs off the aerial photo: the timber yard, the large shop, the crane yard's three halls, the depot, the recycling works
+  roofed(1209.4, -2550.1, '#8d9aa1', BLUISH, { hall: 1, noPlant: 1 }), roofed(1202.3, -2527.4, '#8d9aa1', BLUISH, { roof: 'gabled', pitch: 0.2, span: 30, hall: 1, noPlant: 1 }), roofed(1247.3, -2524.5, '#8d9aa1', BLUISH, { noPlant: 1 }), roofed(1177.5, -2500.1, '#5b6469', BLUISH, { hall: 1, noPlant: 1 }),
+  shop(1017.2, -2438.1), shop(1026.8, -2468.8), shop(1036.7, -2500.2), shop(1032.2, -2423.9, { noPlant: 1, solar: { at: [[1024, -2416, 1040, -2411, 11], [1027, -2430, 1042, -2425, 9]] } }), shop(1044.5, -2463.2), shop(1057.1, -2503.3),
+  roofed(1415.8, -2543.5, '#8d979d', '#5d676e', LEVEL), roofed(1437.3, -2539.1, '#8d979d', '#7c868b', LEVEL), roofed(1460, -2537.4, '#8d979d', '#4f5961', LEVEL),
+  roofed(1070.5, -1979, '#a9aeb0', '#5f625f'),
+  roofed(1067.8, -2079.8, '#8f9596', '#3b3e42', { noPlant: 1 }), roofed(1091.4, -2064.2, '#8f9596', '#3b3e42', { noPlant: 1 }), roofed(1111.5, -2054.1, '#c9ccca', '#8b8f8d', { noPlant: 1 }),
+  roofed(1127.8, -2029.3, '#c9ccca', '#6d7376'), roofed(1155, -2026.5, '#c9ccca', '#6d7376'), roofed(1163, -2049.4, '#c9ccca', '#8b8f8d'),
+  // white wings on a dark works, and an office in white steps down to the river
+  roofed(1149.2, -1925.3, PANEL, '#dcdcd6', LEVEL), roofed(1164.2, -1907.2, PANEL, '#59636a', LEVEL), roofed(1177.3, -1882.8, PANEL, '#dcdcd6'), roofed(1147.3, -1894.1, PANEL, '#59636a', { noPlant: 1 }), roofed(1179.2, -1898.2, PANEL, '#4a5258'),
+  office(1273.8, -1952.3), office(1266.6, -1962.1), office(1260.4, -1970.5), office(1235, -1998), office(1238.9, -2003.8, '#7f97a5'),
+  // on Litteraturgatan's east side: four floors in the west, a low middle and a hall round a small green court. Heights are measured, walls are a guess
+  [791.9, -2587, { style: MODERN, walls: ['#8d6a58'], brick: 1, roof: 'flat', cap: DARK }, 0, 0, '#434c55', 4], [813.4, -2572.6, { style: MODERN, walls: ['#8d6a58'], brick: 1, roof: 'flat', cap: DARK, noPlant: 1 }, 0, 0, '#434c55'],
+  roofed(834.2, -2569.6, '#8d9aa1', '#434c55', { gates: [0.95, -0.3] }),
+  works(1363.5, -2352.4, '#a9b4ba', { gates: [0.92, -0.39], noPlant: 1 }),
+  [186, -2282, { style: LAMELLA, walls: ['#564a43'], brick: 0, plain: 1, roof: 'flat', cap: '#303336' }, 0, 0, '#3f4144'], // the restaurant: low and dark
+  [539.6, -2484.2, PAIRS], [532, -2461.7, PAIRS],
+  planted(371.8, -2673.7), planted(387.3, -2635.8),
+  school(418.3, -2716.9, { pitch: 0.2, sheet: '#9fd3bf' }, '#9fd3bf'), // at the end of the pale slab, under green copper; its walls are a guess
+  roofed(1557.3, -2628.9, '#e4e5e1', '#dcded6', { noPlant: 1 }), // the white hall before the dark one
   garages(468, -2700), garages(463, -2649), garages(442, -2579),
 ]);
 
@@ -81,8 +117,19 @@ export const LOOKS = {
 /** The homes of the six rows on Romangatan: the narrow houses with their ridge along the row (`rx`) between these lines. */
 const rowHouse = (b) => { const [x, y] = b.r[0]; return b.rx && x > 2850 && x < 4860 && y > 21600 && y < 23700; };
 
+const FREE = 1.9; // m before the doors of a home where no shed or other house may stand
+const CRAMPED = [[734.9, -2222.2], [723.9, -2231.2], [743.5, -2287.5]]; // a villa and its garage, a metre apart; a villa behind its shed
+
+/** Solar cells on the halls of the crane yard, over whole slopes, and on the large one by the timber yard: x, z, fields in the frame of the house, see ../panels.js. */
+export const PANELS = [[1416, -2543, '-21:21,-9.4:-0.4 -21:21,0.4:9.4'], [1460, -2537, '-20:20,-10:-0.4'], [1245, -2588, '-51:-44,-24.4:-14.6']];
+
 export function settle(buildings) {
   let n = settleHouses(buildings, HOUSES, NAMED);
-  for (const b of buildings) if (!b.look && rowHouse(b)) { b.look = 'brunnsboRow'; n++; }
+  for (const b of buildings) {
+    const cells = b.look?.startsWith('brunnsbo') && houseAt(PANELS, b.r[0]);
+    if (cells) b.solar = cells[2];
+    if (rowHouse(b) || houseAt(CRAMPED, b.r[0])) b.room = FREE;
+    if (!b.look && rowHouse(b)) { b.look = 'brunnsboRow'; n++; }
+  }
   return n;
 }
