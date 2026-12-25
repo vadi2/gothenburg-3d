@@ -561,6 +561,14 @@ export const extruder = {
         ? 0 : homes ? 0.55 : style === LAMELLA ? 0.2 : style === WOOD ? 0.3 : 0;
       const stepped = look?.attic && roof.kind === 'flat' && dressAttic(t, { ring: outer, next, y: yE, seed, sheet: roofCol, soffit: soffitCol, triangulate });
       if (!stepped) { t.setColor(roofCol); t.setFac(seen?.tiles && roof.kind === 'inset' ? ROOF_TILE : roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0); }
+      /** The colour of the slope round x, y that falls towards nx, ny. */
+      const yardSide = look?.sheetBy;
+      const paintSlope = (x, y, nx, ny) => {
+        const [px, pz] = yardSide.at.reduce((a, b) => (Math.hypot(b[0] - x, b[1] + y) < Math.hypot(a[0] - x, a[1] + y) ? b : a));
+        const sheet = nx * (px - x) - ny * (pz + y) > 0;
+        t.setColor(sheet ? col.set(yardSide.col) : roofCol); t.setFac(sheet ? ROOF_METAL : roofStyle, seed, 0, 0);
+      };
+      const middle = (flat, k) => { let sum = 0; for (let v = k; v < flat.length; v += 2) sum += flat[v]; return sum / (flat.length / 2); };
       /** One slope: a flat outline, its texture coordinates and the height of its corners; `share` as in rowOfLights, 0 for no windows. */
       const slopeFace = (i, flat, uv, yAt, share) => {
         const start = t.nv, row = share && chance2(i) < lights ? rowOfLights(uv, share) : null, u0 = row ? row[0] : 0;
@@ -584,6 +592,7 @@ export const extruder = {
           const [a, c, d] = planes[i];
           const g = Math.hypot(a, c), nl = Math.hypot(g, 1);
           t.setNormal(-a / nl, 1 / nl, c / nl);
+          if (yardSide) paintSlope(middle(poly, 0), middle(poly, 1), -a, -c);
           const ux = g > 1e-6 ? c / g : 1, uy = g > 1e-6 ? -a / g : 0; // u runs the same way as on the walls: the shader relies on it
           const up = g > 1e-6 ? nl / g : 0;
           const uv = [];
@@ -613,6 +622,7 @@ export const extruder = {
               const k = (i + 2) % n;
               const dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy) || 1;
               t.setNormal((dy / L) * rise / sl, run / sl, (dx / L) * rise / sl);
+              if (yardSide) paintSlope((r[i] + r[k]) / 2, (r[i + 1] + r[k + 1]) / 2, dy, -dx);
               const along = (x, y) => ((x - x0) * dx + (y - y0n) * dy) / L; // from the same point as in slopeFace, so that tiles run on over the joint
               t.vert(r[i], y0, -r[i + 1], along(r[i], r[i + 1]), 0, 0, 0);
               t.vert(r[k], y0, -r[k + 1], along(r[k], r[k + 1]), 0, 0, 0);
@@ -672,6 +682,7 @@ export const extruder = {
             const [dx, dy] = walls[i], uv = [], flat = [];
             for (let v = 0; v < f.length; v += 3) { flat.push(f[v], f[v + 1]); uv.push((f[v] - x0) * dx + (f[v + 1] - y0n) * dy, foot + f[v + 2] * nl); }
             t.setNormal(dy * slope / nl, 1 / nl, dx * slope / nl);
+            if (yardSide) paintSlope(middle(flat, 0), middle(flat, 1), dy, -dx);
             slopeFace(i, flat, uv, (v) => yT + f[v / 2 * 3 + 2] * slope, 0.9);
           });
         } else {
@@ -1002,9 +1013,9 @@ export const extruder = {
       return THREE.ShapeUtils.triangulateShape(v2[0], v2.slice(1));
     }
 
-    /** `joined`: the roof of one house in a block round a yard, as deep as [deepest, slope] says: slopes from the free walls up to a ridge that goes on over the next house. */
-    function joinedRoof(outer, party, [deepest, slope], h) {
-      for (let d = deepest; d > 3; d -= 0.1) {
+    /** `joined`: the roof of one house in a block round a yard, as deep as [deepest, slope, least] says: slopes from the free walls up to a ridge that goes on over the next house. */
+    function joinedRoof(outer, party, [deepest, slope, least = 3], h) {
+      for (let d = deepest; d > least; d -= 0.1) {
         const top = insetFree(outer, d, party);
         if (!top || signedArea(top) <= 0) continue;
         // Two ridges that cross leave a ring that crosses itself; its triangles would lie over the yard.
