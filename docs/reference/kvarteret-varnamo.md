@@ -1,6 +1,6 @@
 # The department store's block, kvarteret Värnamo: six houses
 
-**Built since #1289**, looked at in Standard on a254ae0f from Fredsgatan and Drottninggatan. The plaster has grain and stains since, the two yellows are set beside the values below. Left: the marble bands on Fredsgatan are plain grey, without veins. What follows is the state before.
+**Built since #1289**, looked at in Standard on a254ae0f from Fredsgatan and Drottninggatan. The plaster has grain and stains since, the two yellows are set beside the values below. The marble on Fredsgatan has its dark green and its veins. What follows is the state before.
 
 House 16198 (number as on 62f6bc7f), middle 167,160: between Östra Hamngatan, Drottninggatan, Fredsgatan and Kyrkogatan. **In the game the closed grey-brown front towards
 Östra Hamngatan (E) is right since #1157, but the same front goes round the other three sides too.** Looked at in Standard on 96117bb4; not compared in Cinematic.
