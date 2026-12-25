@@ -219,7 +219,7 @@ export default {
         if (dt) move(r, step, r.pace, random);
         const d = Math.hypot(r.x - cp.x, (r.height ?? cp.y) - cp.y, r.z - cp.z), sin = Math.sin(r.h), cos = Math.cos(r.h), first = r.height === null;
         if (first || d < 60 || (frame + r.turn) % 4 === 0) {
-          const from = first ? (r.on.bridge ? Infinity : ctx.groundAt?.(r.x, r.z)) : r.height, a = ground(r.x + sin * BIKE.front, r.z + cos * BIKE.front, from), b = ground(r.x + sin * BIKE.rear, r.z + cos * BIKE.rear, from);
+          const from = first ? (r.on.bridge ? Infinity : r.on.under ? -Infinity : ctx.groundAt?.(r.x, r.z)) : r.height, a = ground(r.x + sin * BIKE.front, r.z + cos * BIKE.front, from), b = ground(r.x + sin * BIKE.rear, r.z + cos * BIKE.rear, from);
           r.high = b + ((a - b) * -BIKE.rear) / (BIKE.front - BIKE.rear); r.slope = Math.max(-0.3, Math.min(0.3, Math.atan2(a - b, BIKE.front - BIKE.rear)));
         }
         if (first) { r.height = r.high; r.pitch = r.slope; }
