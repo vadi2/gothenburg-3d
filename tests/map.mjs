@@ -45,9 +45,9 @@ async function riding() {
   let a = await state();
   await page.keyboard.press('-'); await wait(1200);
   check('minus zooms the minimap out', (await state()).radius > a.radius);
-  await page.keyboard.press('k'); await wait();
+  await page.keyboard.press('m'); await wait();
   a = await state();
-  check('K opens the map where the bike is', a.open && Math.hypot(a.view.x - a.x, a.view.z - a.z) < 2);
+  check('M opens the map where the bike is', a.open && Math.hypot(a.view.x - a.x, a.view.z - a.z) < 2);
   await page.keyboard.down('w'); await wait(600); await page.keyboard.up('w');
   let b = await state();
   check('W moves the map, not the bike', b.view.z < a.view.z && Math.hypot(b.x - a.x, b.z - a.z) < 0.5);
@@ -81,7 +81,7 @@ async function riding() {
     for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
     return Math.round(sum / (d.length / 4) / 3);
   }));
-  const at = async (hour) => { await page.evaluate((h) => window.__game.ctx.sky.setTime(h), hour); await wait(1500, 10); await page.keyboard.press('k'); await wait(1500, 10); const l = await light(); await page.keyboard.press('k'); return l; };
+  const at = async (hour) => { await page.evaluate((h) => window.__game.ctx.sky.setTime(h), hour); await wait(1500, 10); await page.keyboard.press('m'); await wait(1500, 10); const l = await light(); await page.keyboard.press('m'); return l; };
   const day = await at(12), night = await at(23), again = await at(12);
   check('both maps are dark at night', night.every((l) => l < 90), String(night));
   check('and light by day, also after a night', [...day, ...again].every((l) => l > 160), `${day} ${again}`);
@@ -90,7 +90,7 @@ async function riding() {
 
 async function flying() {
   const { page, errors, state, spot, wait } = await open('');
-  await page.keyboard.press('k'); await wait();
+  await page.keyboard.press('m'); await wait();
   await page.mouse.click(...await spot(-300, -1000).then(([x, y]) => [Math.max(5, x), Math.max(5, y)]));
   await wait(300);
   check('a click on the river goes nowhere', (await state()).open, (await state()).tip);
