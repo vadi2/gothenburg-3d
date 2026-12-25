@@ -6,6 +6,7 @@ import { ShapeUtils, Vector2 } from 'three';
 import { paint } from '../../core/landmark-kit.js';
 import { LIT, at, edges, wall } from './facade.js';
 import { hash01 } from '../../core/geo.js';
+import { gable, restaurant } from './union-fronts.js';
 
 const BRICK = paint('#87604f', 'brick'), OLD_BRICK = paint('#7c4832', 'brick'), FRAME = paint('#aaaba8', 'step'), EDGE = paint('#8aa595', 'copper'), VERDIGRIS = paint('#a3bfae', 'copper'), FELT = paint('#5c5f61', 'roofing'), SLATE = paint('#33363a', 'slate'), GLAZED = paint('#4b4e54', 'slate');
 const IRON = paint('#24282b', 0), SASH = paint('#d9d9d3', 0), STONE = paint('#cbc7bb', 'step'), CURTAIN = paint('#7e2320', 0), DARK = paint('#1d1f21', 0), SHEET = paint('#8f9698', 0), GREEN_GLASS = paint('#7f9d98', 0), CUBE = paint('#efede6', 'step'), POLE = paint('#e4e3dd', 0), ROUGH = paint('#8c8780', 'step'), PLANK = paint('#8d7252', 'wood');
@@ -143,18 +144,17 @@ function entrance(p, f, drop) {
   slope([[478.2, 2040, 9.4], [482.2, 2037.6, 12.5], [493, 2055.2, 12.5], [489, 2057.7, 9.4]], GLAZED, [0, 2, 3], OLD_BRICK);
   slope([[482.2, 2037.6, 12.5], [490.9, 2031.3, 6.5], [502, 2049.5, 6.5], [493, 2055.2, 12.5]], GLAZED, [0, 1, 2], OLD_BRICK);
   const north = edges(L([[469, 2027.1], [482.3, 2019], [490.2, 2032]])), south = edges(L([[490.9, 2031.3], [502, 2049.5], [489, 2057.7]]));
-  rows(north[1], 0, 4); rows(south[0], 0, 4); rows(north[0], 0, 4);
+  rows(north[1], 0, 4); rows(south[0], 0, 4);
+  gable(p, f, north[0], [7.1, 12.5, 4.3], GLAZED);
   // The hall in the south: one slope, high and glazed to the yard, low over the terrace in front, where rooflights stand in darker felt.
   slope([[462.3, 2087.6, 10.7], [498.8, 2065.3, 10.7], [500.8, 2068.7, 9.3], [464.6, 2091, 9.3]], EDGE, [0, 1, 3]);
   slope([[464.6, 2091, 9.3], [500.8, 2068.7, 9.3], [508.7, 2081.5, 5.3], [472.4, 2103.9, 5.3]], PALE, [1, 3]);
   slope([[472.4, 2103.9, 5.3], [508.7, 2081.5, 5.3], [511.8, 2086.5, 4], [475.5, 2108.9, 4]], FELT, [1, 2, 3]);
   slope([[470.4, 2100.2, 6.6], [478.3, 2095.3, 6.6], [484.9, 2106.3, 10.5], [477, 2111.2, 10.5]], SHEET, [1, 2, 3]);
-  for (let i = 0; i < 6; i++) p.box(1.7, 0.4, 1.7, SKYLIGHT, 485.6 + i * 4.5 - O[0], 4.75, 2099.3 - i * 2.75 - O[1]);
   { // its glass to the yard, and doors to the terrace
     const [yard, , front] = edges(L([[462.3, 2087.6], [498.8, 2065.3], [511.8, 2086.5], [475.5, 2108.9]]));
     f.row(yard, 14, 5.4, 2.3, 4.4, { frame: IRON, fw: 0.08, out: 0.04, bars: [1, 1], bar: IRON, lit: 0.6 });
-    const open = part(front, 9.8, 41.8), y = p.ground(...middle(open));
-    f.row(open, 11, y + 0.1, 2.4, 2.9, { frame: IRON, fw: 0.08, out: 0.04, bars: [1, 0], bar: IRON, lit: 0.6 });
+    restaurant(p, f, front);
   }
 
   const e = court, M = e.len, y0 = p.ground(...middle(part(e, M / 2 - 1, M / 2 + 1, 2)));
