@@ -66,7 +66,7 @@ const ROWS = [
 ];
 const ALL = [...BLOCKS, ...ROWS];
 // Sheds in the yards, which the map gives the height of the houses round them. Not known: how high they are.
-const SHEDS = [[-2360.4, 2575.5], [-2337.9, 2536.9], [-2304.6, 2541.2], [-2278.5, 2490.6], [-2335.8, 2430.8], [-2786.1, 2264.6], [-2868.2, 2268.8]];
+const SHEDS = [[-2360.4, 2575.5], [-2337.9, 2536.9], [-2304.6, 2541.2], [-2278.5, 2490.6], [-2335.8, 2430.8], [-2786.1, 2264.6], [-2868.2, 2268.8], [-2435.3, 2606.3]];
 
 export const LOOKS = {
   // Round a yard the roofs run on from house to house and round the corners.

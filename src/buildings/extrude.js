@@ -1030,7 +1030,7 @@ export const extruder = {
       /** Dormers above the windows of the top floor, every bay or every other one. `arch`: how high their round tops are, if they have them. */
       function addDormers(r, y, slopeOf, seed, arch, spread, fronts) {
         const n = r.length, sill = 0.45, own = look?.dormerBay, every = spread > 1 ? spread : own || rounded || (j * 71) % 1 < 0.4 ? 1 : 2;
-        cap.copy(roofCol).multiplyScalar(0.8); col.copy(roofCol);
+        cap.copy(roofCol).multiplyScalar(0.8); if (look?.cheeks) col.set(look.cheeks); else col.copy(roofCol);
         for (let i = 0; i < n; i += 2) {
           const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L;
           const bays = own ? Math.round(L / own) : Math.floor(L / BAY[STONE] + 0.25);

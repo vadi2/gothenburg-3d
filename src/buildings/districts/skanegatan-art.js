@@ -2,6 +2,21 @@
 const GLASS = '#33393d', BELL = [[0.5, 0], [0.5, 0.12], [0.43, 0.2], [0.39, 0.36], [0.37, 0.56], [0.3, 0.78], [0.18, 0.93], [0.01, 1]]; // half its width and its height, from the foot up
 
 export const SKANE = {
+  /** The ground floor as flat arches of stone, one about every `every` metres, their edges in `dark`, with glass in `frame` between. */
+  stonearches({ paint, quad, flat, pane }, { wall, dark, frame, every }, { L, foot, eaves, floors }) {
+    const top = eaves / floors, n = Math.max(1, Math.round(L / every)), bw = L / n, hw = bw / 2 - 0.62, rise = 0.6, arch = 0.2, spring = top - 0.3 - rise, N = 10;
+    const Y = (x) => spring + rise * (1 - x * x), X = (i) => (2 * i) / N - 1;
+    for (let q = 0; q < n; q++) {
+      const m = (q + 0.5) * bw, P = (i, d = 0, up = 0) => [m + (hw + d) * X(i), Y(X(i)) + up];
+      paint(wall); for (const [a, b] of [[q * bw, m - hw], [m + hw, (q + 1) * bw]]) flat(a, b, foot, top, 0.12);
+      for (let i = 0; i < N; i++) quad([P(i), P(i + 1), [P(i + 1)[0], top], [P(i)[0], top]], 0.12);
+      paint(dark); for (const s of [-1, 1]) flat(m + s * hw + Math.min(0, s * 0.24), m + s * hw + Math.max(0, s * 0.24), foot, spring, 0.14);
+      for (let i = 0; i < N; i++) quad([P(i), P(i + 1), P(i + 1, 0.24, arch), P(i, 0.24, arch)], 0.14);
+      paint(frame); flat(m - hw, m + hw, foot, spring, 0.03); for (let i = 0; i < N; i++) quad([[P(i)[0], spring], [P(i + 1)[0], spring], P(i + 1), P(i)], 0.03);
+      const g = hw - 0.14, k = Math.max(2, Math.round((2 * g) / 1.5));
+      for (let i = 0; i < k; i++) { const a = m - g + (2 * g * i) / k + 0.05, b = m - g + (2 * g * (i + 1)) / k - 0.05; pane(a, b, 0.1, Y(Math.max(Math.abs(a - m), Math.abs(b - m)) / hw) - 0.12, 0.05); }
+    }
+  },
   /** A round bay `w` wide with its middle at `m`, `out` metres before the wall, from floor `from` up to the eaves (or floor `upto`), on a bowl of `stone`; `laid`: in brick. On top a half dome of `sheet`, `shell` metres high, or a flat lid. */
   roundbay({ t, at: put, ux, uy, nx, ny, paint, brick }, { hex, laid, frame, stone, sheet, m, w, out, from, upto, shell }, { L, eaves, floors }) {
     const n = 5, fh = eaves / floors, y0 = from * fh, y1 = upto ? upto * fh : eaves + 0.3, P = (i, k = 1) => [m - Math.cos((Math.PI * i) / n) * (w / 2) * k, Math.sin((Math.PI * i) / n) * out * k];
