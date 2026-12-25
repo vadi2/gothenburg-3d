@@ -216,4 +216,5 @@ Johannebergsskolan's southern yard: a round red court with a low wall round half
 **Roofs and yards of the southern campus, from above** (the city's aerial photo of 2025). The three student houses round the lawn north of chemistry have an upper floor set back on their roofs; the
 tower has a terrace of planks with small coloured houses in its north-western corner. The copper-roofed house beside them rises in its middle, up to the southern edge. Chemistry's western wing carries a
 block in three parts under solar panels, with coolers east of it. Maskin's long slab has two blocks for plant with solar panels between them, and the workshop nine roof lights. How high all this is comes from the
-shadows. West of the school of architecture lie grey-pink setts between two rows of trees and red ones south of them. Johannebergsskolan has orange tiles, its western house duller brown ones.
+shadows. West of the school of architecture lie grey-pink setts between two rows of trees and red ones south of them. Johannebergsskolan has orange tiles, its western house duller brown ones. Mathematics has a strip of roof lights along its
+middle, physics by the lane a pale roof with a higher part that widens to the south. The yard of electronics has planks in its sunny half, and cars stand beside the southern end of the long white hall.
