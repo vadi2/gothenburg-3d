@@ -25,6 +25,12 @@ const inBox = (b, x, z) => x > b[0] && z > b[1] && x < b[2] && z < b[3];
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
+/** (x, z) => true where the survey is in use. */
+export function surveyedGround(districts) {
+  const outlines = Object.values(districts).filter((d) => d.area).map((d) => { const ring = flatToXZArray(d.area); return { ...ringBounds(ring), has: ringTester(ring) }; });
+  return (x, z) => outlines.some((o) => x >= o.minx && x <= o.maxx && o.has(x, z));
+}
+
 const halfOf = (way, x, z) => way.seg.halfAt?.(x, z) ?? way.seg.width / 2; // m, of the carriageway there
 
 /** The points of a line, more of them along long pieces, moved off the pavements: the game's streets are not everywhere as wide as the real ones. */
@@ -133,8 +139,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
       yield;
     }
   }
-  const outlines = edges.map((d) => { const ring = flatToXZArray(d.area); return { ...ringBounds(ring), has: ringTester(ring) }; });
-  return (x, z) => outlines.some((o) => x >= o.minx && x <= o.maxx && o.has(x, z));
+  return surveyedGround(districts);
 }
 
 /**

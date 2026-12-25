@@ -7,6 +7,7 @@ import { indexGreen } from './terrain-tree-beds.js';
 import { model, box } from './street-models.js';
 import { KERBED } from '../core/road-width.js';
 import { nearKerb } from '../core/near-kerb.js';
+import { streetY } from '../core/street-height.js';
 
 const LAWNS = new Set(['grass', 'garden', 'village_green', 'park', 'recreation_ground']);
 const REACH = { standard: 85, cinematic: 170 }; // m
@@ -83,7 +84,7 @@ export default {
           const one = onGreen(x - dz * 0.4, z + dx * 0.4), two = onGreen(x + dz * 0.4, z - dx * 0.4);
           if (one === two || !(one ? paved(x + dz * 0.5, z - dx * 0.5) : paved(x - dz * 0.5, z + dx * 0.5))) continue;
           if (![-0.5, 0, 0.5].every((f) => open(x + dx * l * f, z + dz * l * f))) continue;
-          const y0 = ctx.heightAt(x - (dx * l) / 2, z - (dz * l) / 2), y1 = ctx.heightAt(x + (dx * l) / 2, z + (dz * l) / 2), luck = hash(Math.round(x * 10), Math.round(z * 10));
+          const y0 = streetY(ctx, x - (dx * l) / 2, z - (dz * l) / 2), y1 = streetY(ctx, x + (dx * l) / 2, z + (dz * l) / 2), luck = hash(Math.round(x * 10), Math.round(z * 10));
           m.makeBasis(X.set(dz, 0, -dx), Y.set(0, 1, 0), Z.set(dx * l, y1 - y0, dz * l)).setPosition(x, (y0 + y1) / 2 + 0.012 * luck, z);
           const k = 0.24 + 0.1 * hash(z, x), warm = 0.02 * luck;
           list.push({ x, z, place: Float32Array.from(m.elements), tint: [k + warm, k, k - warm] });
