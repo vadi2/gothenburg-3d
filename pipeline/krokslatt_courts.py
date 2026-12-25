@@ -1,7 +1,7 @@
 """Gardens in the closed courts of Krokslätt which the map leaves blank and the game therefore paves.
 
 Usage: python3 -I pipeline/krokslatt_courts.py [DATA_DIR]   (default: public/data)
-Run it after split_blocks.py; running it again changes nothing. The city's aerial photo of 2025 shows lawn and trees in all three. How wide the paving
+Run it after split_blocks.py; running it again changes nothing. The city's aerial photo of 2025 shows lawn and trees in all of them. How wide the paving
 along the walls is (WALL), is measured on it to about a metre.
 """
 import json, pathlib, sys

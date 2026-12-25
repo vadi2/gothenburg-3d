@@ -16,8 +16,10 @@ export function without(box, hidden) {
   return box;
 }
 
+export const CLEAN = 50;
+
 /** parts: [geometry, colour][] as for model(), boxes only. Adds to `geometry`, made of them, for each corner: its place on its own box, half the size
- * of that box, and `what`: above 0 a stone, below 0 a board, 0 the mortar inside a wall. */
+ * of that box, and `what`: above 0 a stone (from CLEAN on one without earth at its foot), below 0 a board, 0 the mortar inside a wall. */
 export function pieces(THREE, geometry, parts, what) {
   const at = [], half = [], box = new THREE.Box3(), mid = new THREE.Vector3(), size = new THREE.Vector3();
   parts.forEach(([g], i) => {
@@ -46,9 +48,9 @@ export function plotLook(ctx, material) {
           #else
             mat4 plot = mat4(1.0);
           #endif
-          float longer = length(plot[2].xyz);
-          vPieceAt = vec4(pieceAt.xy, pieceAt.z * longer, position.y);
-          vPieceHalf = vec4(pieceHalf.xy, pieceHalf.z * longer, pieceHalf.w);
+          float longer = length(plot[2].xyz), deeper = length(plot[0].xyz);
+          vPieceAt = vec4(pieceAt.x * deeper, pieceAt.y, pieceAt.z * longer, position.y + (pieceHalf.w >= ${CLEAN}.0 ? 1.0 : 0.0));
+          vPieceHalf = vec4(pieceHalf.x * deeper, pieceHalf.y, pieceHalf.z * longer, pieceHalf.w);
           vPieceFace = normal;
           vec2 key = fract(plot[3].xz * vec2(0.1731, 0.2377)) + pieceHalf.w * vec2(0.377, 0.619);
           vec2 luck = fract(sin(vec2(dot(key, vec2(12.99, 78.23)), dot(key, vec2(39.35, 11.14)))) * 437.585);
