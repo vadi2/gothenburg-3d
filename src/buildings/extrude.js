@@ -299,7 +299,7 @@ export const extruder = {
           if (door && !ri) sunny.doors[i] = door;
           const blind = !ri && (look?.blind || isEnd(r, i, L)); // the windowless end of a slab
           const plain = blind && b.doors; // a door in it stands in a wall of one floor, so that no window comes over it
-          const wall = { ax, ay, dx, dy, L, bays: plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays, reach: office && !blind ? (span - 1) / 2 : 0, base, eaves, fh: eaves / floors, floors: plain ? 1 : floors, heightAt: ctx.heightAt };
+          const wall = { ax, ay, dx, dy, L, bays: plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays, reach: office && !blind ? (span - 1) / 2 : 0, base, eaves, fh: eaves / floors, floors: plain ? 1 : floors, heightAt: ctx.heightAt, clear: (at) => clearIn(r)(i, at, plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays) };
           const mapped = b.doors && wall.bays && !fire ? doorsOnWall(b.doors, wall).filter((o) => !gates.some((q) => o.s1 > q[0] && o.s0 < q[1])) : NO_GATES;
           if (b.doors && bays && !fire && !blind && !gates.length) blanks = sunkBays(wall);
           if (mapped.length && !ri) sunny.mapped[i] = mapped;

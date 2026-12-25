@@ -4,7 +4,7 @@ import { inside } from '../shapes.js';
 
 const NEAR = 0.8; // m between a mapped door and the wall
 const SHORT = 5; // m of wall: a shorter one often has no room for a door. A house whose doors all are in such walls keeps the ones it had.
-const NO_HOUSE = new Set(['roof', 'garage', 'shed', 'service']); // these have doors or openings of their own kind
+const NO_HOUSE = new Set(['garage', 'shed', 'service']); // these have doors or openings of their own kind
 // [x, z] on a wall. Guesses, because nobody has mapped these: in the middle of the wall towards the street or the path, which the city's aerial photo of 2025 shows.
 const BY_HAND = [
   [848.7, 2007.0], [1158.4, 1967.2], [1169.6, 1986.0], // Gibraltargatan and Meijerbergsgatan
@@ -20,7 +20,7 @@ export function settle(buildings) {
   let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity;
   for (let i = 0; i < doors.length; i += 2) { west = Math.min(west, doors[i]); east = Math.max(east, doors[i]); north = Math.min(north, doors[i + 1]); south = Math.max(south, doors[i + 1]); }
   const reach = 200; // no house is longer than that
-  const near = buildings.filter((b) => { const x = b.r[0][0] / 10, z = -b.r[0][1] / 10; return !b.mh && x > west - reach && x < east + reach && z > north - reach && z < south + reach; });
+  const near = buildings.filter((b) => { const x = b.r[0][0] / 10, z = -b.r[0][1] / 10; return !b.mh && b.c !== 'roof' && x > west - reach && x < east + reach && z > north - reach && z < south + reach; });
   const own = new Map(), room = new Map(); // for each house: its doors, and the longest wall that has one
   for (let i = 0; i < doors.length; i += 2) {
     const x = doors[i] * 10, y = -doors[i + 1] * 10;

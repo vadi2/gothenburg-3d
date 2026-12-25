@@ -7,13 +7,14 @@ const LEAST = 2.6; // m of wall that a door needs above its threshold
 const SILL = 0.6; // m over the floor: where the ground is higher, the windows of that floor would stand in it
 const LAST = 61; // the last bay that the shader can give a door
 
-/** The doors of the wall from (ax, ay) along (dx, dy), `L` metres in `bays`: [{ s0, s1: the stretch as parts of L, bay, m: its middle, rise: how far its threshold lies over `base`, floors: those above it, storey: the height of one }]. Of two closer than a door is wide only the first counts. `reach`: bays that a door takes on each side of its own. */
-export function doorsOnWall(points, { ax, ay, dx, dy, L, bays, reach, base, eaves, floors, heightAt }) {
+/** The doors of the wall from (ax, ay) along (dx, dy), `L` metres in `bays`: [{ s0, s1: the stretch as parts of L, bay, m: its middle, rise: how far its threshold lies over `base`, floors: those above it, storey: the height of one }]. Of two closer than a door is wide only the first counts. `reach`: bays that a door takes on each side of its own; `clear(bay)`: nothing stands before it. */
+export function doorsOnWall(points, { ax, ay, dx, dy, L, bays, reach, base, eaves, floors, heightAt, clear }) {
   const at = new Set();
   for (let i = 0; i < points.length; i += 2) {
     const px = points[i] - ax, py = -points[i + 1] - ay, m = (px * dx + py * dy) / (L * L);
     if (m < 0 || m > 1 || Math.abs(px * dy - py * dx) / L > NEAR) continue;
-    const bay = Math.min(Math.max(Math.floor(m * bays), reach), bays - 1 - reach, LAST);
+    const fit = (b) => Math.min(Math.max(b, reach), bays - 1 - reach, LAST), own = Math.floor(m * bays);
+    const bay = [own, own - 1, own + 1].map(fit).find((b) => b >= reach && clear(b)) ?? fit(own);
     if (bay >= reach && ![...at].some((b) => Math.abs(b - bay) <= 2 * reach)) at.add(bay);
   }
   return [...at].sort((p, q) => p - q).map((bay) => {
