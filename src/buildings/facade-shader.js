@@ -546,6 +546,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       fGlow = vec3(1.0, 0.66, 0.34) * 0.6 * uNight * pane * step(0.62, fract(r * 7.7));
       return mix(mix(base, vec3(0.8, 0.79, 0.75), frame), glass, pane);
     }
+    if (vFac.z > 2.5) return base * (0.93 + n * 0.14 + 0.14 * fNoise(vec2(u, v) * 0.11 + seed * 50.0)); // a deck for cars: asphalt without joints
     if (vFac.z > 1.5) {
       // Planted with sedum: mats laid edge to edge, yellow-green where it is moist and rusty red where it is dry, in soft patches.
       vec2 q = vec2(u, v) + seed * 70.0;
