@@ -7,7 +7,7 @@ const BRICK = '#a08d68', FELT = '#8c968e', SLOPE = '#7f8a80', SHEET = '#d3d9d8',
 const HALL = 16.35, WIDE = 40.3, SWEEP = 26, BRIM = 8; // m: the flat roof, the hall across, how far from the street wall the roof begins to rise, how far it hangs over
 const rise = (u) => HALL + 3.95 * ((SWEEP - u) / (SWEEP + BRIM)) ** 1.5; // the roof `u` metres in from the street wall
 // The gallery's roof is one plane, down from the hall to the river: height over the hall's base at `out` metres from its wall.
-const lean = (out) => 7.85 - out * 0.34, CORNER = [1468.1, -1065.8], BASE = 0.3; // the gallery's base lies so much below the hall's
+const lean = (out) => 7.85 - out * 0.34, CORNER = [1468.1, -1065.8], BASE = 1.82; // the gallery's base lies so much below the hall's
 const EDGE = [[-2, 0.03], [0.9, 8.3], [6.1, 8.3], [8.3, 14.5], [26.3, 8.3], [69.7, 8.5], [71.6, 13.4], [85.4, 8.6], [123.2, 8.7], [122.8, 0.03]]; // its outline along the hall's wall and out from it
 
 export const FAIR = {
@@ -37,7 +37,7 @@ export const FAIR = {
     const plane = (hex, p, up = 0) => { const l = Math.hypot(1, 0.34); paint(hex); t.setNormal((nx * 0.34) / l, 1 / l, (-ny * 0.34) / l); for (const [u, o] of p) at(u, lean(o) + up, o); t.quad(); };
     const E = EDGE, B = (u) => [u, 0.03];
     for (const [i, j] of [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8]]) plane(SHEET, [E[i], E[j], B(E[j][0]), B(E[i][0])]);
-    plane(SHEET, [E[0], E[1], B(E[1][0]), B(-1)]);
+    plane(SHEET, [E[0], E[1], B(E[1][0]), B(E[1][0])]);
     plane('#6f8ba3', [[1, 3.1], [122, 3.1], [122, 0.3], [1, 0.3]], 0.03);
     for (let u = 1; u < 122; u += 2.42) plane('#c9d1d3', [[u, 3.1], [u + 0.12, 3.1], [u + 0.12, 0.3], [u, 0.3]], 0.05);
   },
