@@ -67,21 +67,24 @@ function brownRibs() {
   ];
 }
 
+/** A row of TOPS whose parts are measured from the tower's own height, `h` decimetres. */
+const above = (h, make) => ({ h, tower: make(h / 10) });
+
 /** By look: the parts on the roof, and `h`, the tower's own height in decimetres below them. */
 export const TOPS = {
-  kalSlabNorth: { h: 273, tower: lifts([2471.6, 2516.7], [2533.1, 2512.8], [2472.4, 2529.7], 27.3, [0.15, 0.443, 0.785]) },
-  kalSlabMiddle: { h: 270, tower: lifts([2489.5, 2563.1], [2551, 2559.2], [2490.3, 2576.1], 27, [0.15, 0.443, 0.785]) },
-  kalSlabSouth: { h: 269, tower: lifts([2507.3, 2610.1], [2568.8, 2606.1], [2508.1, 2623.1], 26.9, [0.14, 0.435, 0.785]) },
-  kalSlabEven: { h: 265, tower: lifts([2525.9, 2657.6], [2586.8, 2653.7], [2526.7, 2669.2], 26.5, [0.17, 0.465, 0.825]) },
-  kalCreamTower: { h: 340, tower: longLift([2571.2, 2511.7], 34) },
-  kalCreamTowerSouth: { h: 328, tower: longLift([2609.7, 2555.7], 32.8) },
+  kalSlabNorth: above(273, (h) => lifts([2471.6, 2516.7], [2533.1, 2512.8], [2472.4, 2529.7], h, [0.15, 0.443, 0.785])),
+  kalSlabMiddle: above(270, (h) => lifts([2489.5, 2563.1], [2551, 2559.2], [2490.3, 2576.1], h, [0.15, 0.443, 0.785])),
+  kalSlabSouth: above(269, (h) => lifts([2507.3, 2610.1], [2568.8, 2606.1], [2508.1, 2623.1], h, [0.14, 0.435, 0.785])),
+  kalSlabEven: above(265, (h) => lifts([2525.9, 2657.6], [2586.8, 2653.7], [2526.7, 2669.2], h, [0.17, 0.465, 0.825])),
+  kalCreamTower: above(340, (h) => longLift([2571.2, 2511.7], h)),
+  kalCreamTowerSouth: above(328, (h) => longLift([2609.7, 2555.7], h)),
   kalRedTower: { h: 405, tower: red([2580.4, 2719.8], [2598, 2718.9], [2581.4, 2739.8]) },
   kalRedTowerNorth: { h: 403, tower: red([2587, 2686.4], [2604.6, 2685.5], [2588, 2706.4]) },
   kalGreenRibs: { h: 466, tower: [roof([2740.3, 2977.6], [2754.7, 2963.8], [2752.7, 2990.6]).box(0.09, 0.255, 0.75, 0.69, 50.1, '#50585a', '#8d9599')] },
   kalRedPanels: { h: 425, tower: redPanels() },
   kalCopperEdge: { h: 290, tower: copperEdge() },
   kalBrownRibs: { h: 423, tower: brownRibs() },
-  kalWhiteGold: { h: 413, tower: smorgatan([2766.7, 3229.8], [2788.7, 3225.7], [2769.9, 3247.6], 41.3, '#d9dce0') },
-  kalGreenGold: { h: 482, tower: smorgatan([2779.4, 3271.8], [2800.1, 3263.3], [2786.2, 3288.3], 48.2, '#505c55') },
-  kalDarkGold: { h: 362, tower: smorgatan([2765.3, 3187.4], [2787.8, 3187.4], [2765.4, 3205.5], 36.2, '#4b4a4d') },
+  kalWhiteGold: above(413, (h) => smorgatan([2766.7, 3229.8], [2788.7, 3225.7], [2769.9, 3247.6], h, '#d9dce0')),
+  kalGreenGold: above(482, (h) => smorgatan([2779.4, 3271.8], [2800.1, 3263.3], [2786.2, 3288.3], h, '#505c55')),
+  kalDarkGold: above(362, (h) => smorgatan([2765.3, 3187.4], [2787.8, 3187.4], [2765.4, 3205.5], h, '#4b4a4d')),
 };

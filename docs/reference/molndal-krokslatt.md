@@ -25,7 +25,7 @@ Swedish Wikipedia "Krokslätts fabriker", Mölndals-Posten of 12 May 2024, and p
 Outlines cut in `pipeline/blocks/molndal_edge.py`, lines good to about 1 m; the photo leans, so roofs lie up to 3 m north of their walls.
 - **The two churches** are houses as low as the villas beside them: 2233, 3792 with a small wing, red-brown; 2282, 3597 in two wings, orange, the southern one hipped.
 - **Five towers** (2295, 3903 to 2468, 3851): grey roof with a raised strip 13 by 5.6 m; panels on the strip and a field south of it on all but the easternmost. **Slabs and blocks** round them are hipped, not flat.
-- **The black hall** (2615, 3873) is a parking deck, a flat hall, three saw-teeth of 6.4 m, rising to 8 m, with glass to the north, a larger flat hall and a lower one. **South of it** (2646, 4050) a grey house with
+- **The black hall** (2615, 3873) is a parking deck, a flat hall, three saw-teeth of 6.4 m, rising from 6.5 to about 8.4 m, with glass to the north, a larger flat hall and a lower one. **South of it** (2646, 4050) a grey house with
   rooflights along its ridge, a red gabled one with a strip on its east side, a low one of sheet.
 - **The school in the wood**: hipped and dark (its dormers are not built: the outline steps in where they would stand); the orange house beside it 54 m long, the map had half of it. The nursery school 2340, 3968 is three hipped houses joined.
 - **Halls round 2750, 3700 and 2860, 4030**: neutral grey, one pale green; panels on 2757, 3811. The colours read by the program had the sky's violet in them.
@@ -39,9 +39,9 @@ Outlines cut in `pipeline/blocks/molndal_edge.py`, lines good to about 1 m; the 
 - **Two works with roofs like saw-teeth** (`pipeline/blocks/krokslatt_teeth.py`, photo of 2021): the one at 2164, 3701 has three teeth with glass to the east on its eastern hall, a low part between its two halls; the one at 2223, 3738 one long lantern. *Seen*: outlines, which side is glass.
 
 ## Guessed
-- The two works: the low part 3.4 m, teeth 8.2 to 10 m, lantern 7.6 to 9.8 m.
+- The two works: the low part 3.4 m, halls 7.5 m; the teeth begin at the edge of the hall's roof and rise about 1.3 m to the glass (in the table each height counts from the ground under that tooth, and the ground slopes).
 - That the annexe is 3.4 m high and the pale hall 4.6 m (from their shadows), and all walls of these two houses.
-- Heights of all these, compared with the shadows of the houses beside them: churches 4.8 and 5.4 m, school 7.5, saw-teeth 8, the strips on the towers 1.2. Walls of the churches and the school.
+- Heights of all these, compared with the shadows of the houses beside them: churches 4.8 and 5.4 m, school 7.5, saw-teeth 8.4, the strips on the towers 1.2. Walls of the churches and the school.
 - Height of the chimney (42 m, give or take 6), of the mill tower (28 m to the eaves, 34 to the top) and the stair tower (16 and 20 m), by comparing with the floors beside them in two photos.
 - Light render on the villas that no photo shows: nearly all whose wall shows beside the roof are white or pale. Backs of all halls. Which wall has doors.
 - That villas the map gives no kind are villas; they get hedges, fences and drives like the others.

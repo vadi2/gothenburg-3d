@@ -28,7 +28,7 @@ Roofs of Kallebäcks Terrasser and of the office are nearly black in the photo o
 *Measured*: the height of the walls (survey; it gives one height a house, 2.1 m lower than the game's base throughout, so the walls here agree with it). *Guess*: how high each thing on a roof stands (from its shadow, to about a metre), its walls and windows, and the
 place of the lift house on the northern cream tower, half hidden by the lean of the photo. The four brown slabs have three lift houses each. The raised parts have the tone of the roof below them; the grey tops over the white roof of the brown-ribbed tower are not told apart.
 
-Not done: roof terraces of the towers, glazed corners of the panelled towers, the round reservoir at 3034, 2755,
+Not done: what stands on the towers' roof terraces, glazed corners of the panelled towers, the round reservoir at 3034, 2755,
 the buildings by the river west of the motorway (the printing works of 1960 among them), Däckshuset (`landmarks/friberger-deck.js`, see below). The site at 2560, 3000 was a building site in 2025.
 
 ## Houses in steps (`pipeline/blocks/kalleback_levels.py`, `districts/kalleback-hill.js`)

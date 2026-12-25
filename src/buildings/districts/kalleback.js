@@ -17,8 +17,7 @@ const brick = (more) => ({ style: LAMELLA, walls: ['#8b5f50'], brick: 1, roof: '
 /** Kallebäcks Terrasser: windows of today, a ground floor of its own, roofs of dark sheet. */
 const fresh = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], foot: [4, CONCRETE], balcony: { cols: ['#4a4c4c'], every: 4 }, ...more });
 const block = (cols, more) => fresh(cols[0], { roof: 'gabled', tiles: 1, sheet: ZINC, pitch: 0.55, hues: { cols, every: 17 }, ...more });
-const GOLDEN = { roof: 'flat', balcony: { cols: [GOLD], every: 3, wide: 1 } }; // Smörgatan's towers
-const TERRACED = { felt: '#a9a39b' }; // pale terraces, grey sheet above them
+const GOLDEN = { roof: 'flat', felt: '#a9a39b', balcony: { cols: [GOLD], every: 3, wide: 1 } }; // Smörgatan's towers, with pale terraces
 const ROSE = '#ab9288', SAGE = '#838d80', OCHRE = '#ada07f', TERRACOTTA = '#8b6158', CHARCOAL = '#514d4f';
 
 const redTower = tower('#785047', { brick: 1, cap: '#8a4b42', balcony: { cols: [WHITE], every: 4, to: SOUTH, both: 1 } });
@@ -40,7 +39,7 @@ export const LOOKS = {
   kalRedTowerNorth: redTower,
   kalCreamTower: cream,
   kalCreamTowerSouth: cream,
-  kalCopperTower: tower('#d3c49d', { brick: 1, felt: TAR, cap: COPPER, board: 0.5, balcony: { cols: [WHITE], every: 4 } }),
+  kalCopperTower: { ...cream, cap: COPPER, board: 0.5 },
   kalStriped: tower('#a06f5e', { felt: TAR, cap: '#8f969a', hues: { cols: ['#a06f5e', '#c5c9ca'], every: 5 }, balcony: { cols: [WHITE], every: 4, to: WEST, both: 1 } }),
   kalGreyTower: tower('#bcc3c7', { felt: TAR, cap: '#8f969a', balcony: { cols: [WHITE], every: 4, to: WEST, both: 1 } }),
   kalLow: { style: LAMELLA, walls: ['#d6cbb0'], brick: 1, roof: 'flat', cap: '#e4e2da', balcony: { cols: [WHITE], every: 4, to: WEST } },
@@ -52,9 +51,9 @@ export const LOOKS = {
   kalLab: { style: LAMELLA, walls: ['#9b6249'], brick: 1, plain: 1, roof: 'flat' },
   kalVilla: { style: WOOD, walls: ['#e4e2da', '#dedbd0'], tiles: 1, roof: 'gabled', pitch: 0.7 },
   // Smörgatan's three towers of 14 and 15 floors, each of its own colour, all with balconies and window frames of gold.
-  kalWhiteGold: fresh('#d9dce0', { ...GOLDEN, ...TERRACED }),
-  kalGreenGold: fresh('#505c55', { ...GOLDEN, ...TERRACED }),
-  kalDarkGold: fresh('#4b4a4d', { ...GOLDEN, ...TERRACED }),
+  kalWhiteGold: fresh('#d9dce0', GOLDEN),
+  kalGreenGold: fresh('#505c55', GOLDEN),
+  kalDarkGold: fresh('#4b4a4d', GOLDEN),
   // The four towers inside the quarter.
   kalWhiteGrid: fresh('#d5d8da', { roof: 'flat' }),
   kalBrownRibs: fresh('#5b5450', { roof: 'flat', felt: '#e2ded4' }),
