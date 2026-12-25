@@ -16,7 +16,7 @@ const DEEP = 1.5, BOX = 1.25, LOGGIA = 0.7, TOWER = 2.5, STRIP = 1.7, BACK = -5;
  * `line`: a thin level line at each floor.
  * `loggias`: colour of the fronts of `n` stacks of loggias side by side.
  * `stairs`: colour of a tower with the stairs before the wall and a little higher than the roof, with a strip of windows in `edge` up both its sides.
- * `bare`: the house's own brick without windows, or with 2 its own dark boards, with `line` as above.
+ * `bare`: the house's own brick without windows, or with 2 its own dark boards, with `line` as above; `smooth`: 1 for no moulding along its top.
  * `panes`: windows of any size in `frame`, [middle as a part of the stretch, sill, width, height, metres it stands out] each; they may lie in the gable above the eaves.
  * `plates`: closed doors and hatches, [middle, foot, width, height, colour] each.
  * `boxes`: colour of loose balcony boxes on every floor above the ground, one before a window about every `every` metres, never over a door.
@@ -53,9 +53,9 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
     if (y1 > fh) skin(a, b, Math.max(fh, y0), y1);
   };
   const free = (a, b, f) => f > 0 || !doors.some(([d0, d1]) => d1 > a && d0 < b);
-  const brick = (a, b, y0, y1, style = LAMELLA) => {
+  const brick = (a, b, y0, y1, style = LAMELLA, high = eaves) => {
     t.setColor(col); t.setFac(style | (15 << 4), seed, floors, F_BRICK); t.setNormal(nx, 0, -ny);
-    for (const [u, y] of [[a, y0], [b, y0], [b, y1], [a, y1]]) P(u, y, 0.012, u, y, L, eaves);
+    for (const [u, y] of [[a, y0], [b, y0], [b, y1], [a, y1]]) P(u, y, 0.012, u, y, L, high);
     t.quad();
   };
   const boards = (...at) => brick(...at, WOOD);
@@ -108,7 +108,7 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
       paint(SLAB); level(a, b, eaves - 0.25, LOGGIA, -1); level(a, b, eaves - 0.05, LOGGIA, 1); flat(a, b, eaves - 0.25, eaves - 0.05, LOGGIA);
       paint(white, 0); for (let i = 0; i <= n; i++) post(a + i * w, (free(a, b, low) ? low : 1) * fh, eaves - 0.05, LOGGIA + 0.03);
     },
-    bare(p, a, b) { cover(a, b, 0, eaves, p.bare === 2 ? boards : brick); if (p.line) lines(a, b, p.line); },
+    bare(p, a, b) { cover(a, b, 0, eaves, p.bare === 2 ? boards : p.smooth ? (...at) => brick(...at, LAMELLA, eaves + 3) : brick); if (p.line) lines(a, b, p.line); },
     panes(p, a, b) {
       for (const [m, y, w, h, out = 0] of p.panes) {
         const l = a + m * (b - a) - w / 2, r = l + w;
