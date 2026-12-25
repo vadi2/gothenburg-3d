@@ -39,7 +39,10 @@ function upper(p, f, drop) {
   // The way up, over the lower level.
   const [r, l] = [up0, up1].map((t) => [at(south, t), at(south, t, LONG)]), P = ([x, z], y) => [x, y, z]; // each side: its top and its foot
   f.quad(FLOOR, P(r[0], HIGH), P(r[1], LOW + 0.02), P(l[1], LOW + 0.02), P(l[0], HIGH), [0, 1, 0]);
-  for (const [top, end] of [r, l]) p.limb(P(top, HIGH), P(end, LOW + 0.1), 0.07, 0.07, EDGE, 4);
+  [r, l].forEach(([top, end], i) => { // a kerb on each side, and the wall under it
+    p.limb(P(top, HIGH), P(end, LOW + 0.1), 0.07, 0.07, EDGE, 4);
+    f.tri(WALL, P(top, HIGH), P(top, LOW), P(end, LOW), [i ? -1 : 1, 0, 0]);
+  });
   const g = p.ground(...at(east, 8.5, 0.6));
   if (HIGH - 0.3 - g > 1.6) f.block(...at(east, 8.5, 0.01), ...east.n, 4.6, g - 0.2, HIGH - 0.3, 0.06, GATE);
 }
