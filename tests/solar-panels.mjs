@@ -60,6 +60,7 @@ check(!bare.length, `every field is drawn ${bare.map(at).join(' ')}`);
 const roofed = buildings.filter((b) => b.stacks), astray = roofed.flatMap((b) => b.stacks.at.map((s) => (s.wide ? s.at : s)).filter(([x, z]) => !clearOf([orient(b.r[0], true)], x, -z, 0)));
 check(roofed.length === STACKS.length, `${roofed.length} houses for ${STACKS.length} lines of chimneys`);
 check(!astray.length, `all of them stand on their house ${astray.map((s) => s.slice(0, 2)).join(' ')}`);
-const alike = roofed.filter((b) => corner(b) === corner({ ...b, stacks: undefined }));
+const shape = (b) => extruder.build({ THREE, heightAt: () => 0, stats: {} }, [b], new Map(), []).tiles.map((o) => o.position.join()).join();
+const alike = roofed.filter((b) => shape(b) === shape({ ...b, stacks: undefined }));
 check(!alike.length, `and are drawn in place of those put there by chance ${alike.map(at).join(' ')}`);
 process.exit(bad ? 1 : 0);
