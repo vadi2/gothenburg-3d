@@ -22,9 +22,10 @@ const TILED = [
 // <table
 ];
 
-// Two with a roof of another shape, seen in the photo: a turret, with a window on every floor in the sides that are wide enough and its way in through the house, and a wing of two floors. How steep they are is a guess, and so are the windows.
+// Three with a roof of another shape, seen in the photo: two turrets, with a window on every floor in the sides that are wide enough and their way in through the house, and a wing of two floors. How steep they are is a guess, and so are the windows.
 const SHAPED = [
   [-3632, 3381, { roof: 'pyramidal', pitch: 1, tight: 1, shut: 1, sober: 2 }],
+  [-3573, 3072, { roof: 'pyramidal', pitch: 1.4, tight: 1, shut: 1, sober: 2 }],
   [-3872, 3588, { roof: 'gabled', pitch: 0.5, ridge: [1, 0] }],
 ];
 const GABLED = { roof: 'gabled', pitch: 0.4 }; // how steep is a guess
