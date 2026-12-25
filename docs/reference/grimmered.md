@@ -86,7 +86,7 @@ Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the pl
 - **Fences and hedges:** what kind, how high and what colour the survey does not say: a guess, one for each line.
 - Where a line would stand on the game's pavement, or up to 2 m inside a street it runs along, it is moved behind the pavement. There is a gap where a street, a path, a track,
   a house, a door, a trunk or a lamp of the game is in the way, and the gap at a door reaches 2.4 m out, past the foot of its steps.
-- **Drives, forecourts and patios:** read by a program off the aerial photos of 2017, 2019, 2021, 2023 and 2025 (`pipeline/garden_paving.py`): 1,121 places, 6.3 ha, none inside the mapped woods, also at the villas beyond the edge of the map, as far as the districts' outlines go. Paved is what is neither
+- **Drives, forecourts and patios:** read by a program off the aerial photos of 2017, 2019, 2021, 2023 and 2025 (`pipeline/garden_paving.py`): none inside the mapped woods, also at the villas beyond the edge of the map, as far as x -4340 and z 4710. Paved is what is neither
   green nor brown over the years; rectangles square to the house are fitted to that. Of 48 picked at random (from a first list of 971, before the villas beyond the edge), 5 are clearly wrong (bare rock, the edge of a wood, a kitchen garden). It misses patios that
   lie free in a garden, what is always in the shade, and gravel, which looks like dry leaves from the air. **A guess:** what is asphalt (beside a street, and neither very pale nor brownish) and what is slabs, and the colours.
 - **Beds, shrubs, tables, trampolines:** as in the city's other villa gardens (`src/yards/gardens.js`), at random, but not on that paving. The photos show such things in most gardens; which garden has what is not read off.
@@ -99,7 +99,7 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
 - **Villas:** ridges, gables, dormers and the colour of the walls of 201 houses and parts of houses, with x below -3971 or z above 4140, are read by eye off the city's aerial photos of 2017 to 2025, as in the rest of the district
   (`src/buildings/districts/grimmered-edge.js`). The photos do not show the walls of about one in four: those are drawn by chance in the shares of the table above. Pitches of 0.4 are for roofs that look low in the photo: a guess.
   The others beyond the edge have wings by their outline and walls by chance.
-- **West of x -4180 and south of z 4480** (to x -4330 and z 4700, since 25 December): 317 houses and parts of houses more, the same way (`src/buildings/districts/grimmered-west.js`), eaves measured for 281. The ridges, dormers and wings of those that are
+- **West of x -4180 and south of z 4480** (to x -4340 and z 4710, since 25 December): 317 houses and parts of houses more, the same way (`src/buildings/districts/grimmered-west.js`), eaves measured for 281. The ridges, dormers and wings of those that are
   no garages or sheds are read off the photo of 2025, one by one. It shows too little of their walls: the colours are by chance, in the shares of the table above. Seven rows are cut where their outline steps (`pipeline/blocks/grimmered_west.py`),
   each piece with eaves of its own; how many homes a piece has, and with that its dormers, is a guess by its length.
 - **Terraces**, x -4119 to -3999, z 3640 to 3780: 48 homes, each a rectangle of its own a step from the next (`pipeline/blocks/grimmered_terraces.py`), after the party walls in the photo of 2025, with eaves measured for 26; the survey lacks the three rows from -4117,3733, -4052,3694 and -3983,3755, whose 22 homes have the height of the others, 3.9 to 4.1 m: a guess. Each has a flue and a
@@ -114,7 +114,18 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
 - **Shop**, -4159,4150: one floor under a low roof of felt (Air). Its height, 3.2 m, is judged by its shadow, as the survey gives 2.1 m. Walls and front are a guess.
 - **Seen in the aerial photo of 2025:** a villa with solar panels on its south slope (-3988,3453) and one under a curved roof (-3985,3204), both in `districts/grimmered.js`; three houses in steps, each with a ridge of its own (-3982,3394; `pipeline/blocks/grimmered.py`, `grimmered-roofs.js`; eaves measured); the asphalt between the garages of the terraces.
 - **Left out**, because the photo of 2025 shows no house there: lorries on the motorway, a row of motorhomes, a yard, a plot, a sandpit.
-- As far as x -4100 and z 4300, the districts' outlines, there are the surveyed walls, fences and hedges, and paving. Beyond that there are none, and nowhere single trees or streets with pavement, only the woods and plain streets of `outskirts.js`.
+- **Gardens** as far as x -4340 and z 4710 (`West of Grimmered` in `pipeline/outlines.py`): the surveyed walls, fences and hedges, and drives and patios off the photos, as in the district. There and in the district `outskirts.js` leaves out the hedges it makes up.
+  Six places where the photo shows rock or undergrowth are not paved (`BARE` in `pipeline/garden_paving.py`). There are no single trees and no streets with pavement, only the woods and plain streets of `outskirts.js`.
+
+## Compared with the city's survey, south of z 3650 and west of x -4180
+Every roof of the city's base map that the game lacked was looked at in the aerial photo of 2025, 319 in all (25 December, `pipeline/grimmered-west-sheds.json`).
+- **Moved:** 451 houses and garages lay 0.6 to 2.5 m beside their place, most of them under 1.8 m, mostly to the south and, beyond the old edge, all the same way. They stand where the survey has them, which is also where the photo shows them. Those cut by hand (`pipeline/blocks/grimmered*.py`) were right.
+- **Added:** 263. Of these 25 are homes, nearly all along the western and southern edge, where the horizon had plain boxes; 148 wings, porches and glazed rooms; 90 garages, halls and sheds.
+  The outlines are measured, but for 15 that the survey closes across a corner: those are made rectangles. The heights of 61 are a guess: the survey gives under 2.1 m, or more than such a shed has.
+- **Roofs of the wings:** 21 fall away from the house, 18 of them as the survey measured their edges (`src/buildings/districts/grimmered-wings.js`). 27 have a ridge, seen in the photos of 2021 and 2025; how steep it is is a guess. The others are flat, with no raised edge.
+  That their walls are like those of the house is a guess.
+- **Left out:** 58, where the photo shows a terrace, a balcony, a pergola, the edge of a roof the game already has, or trees over it.
+- The house at -4322,3741 has a new outline: a third of it was missing.
 
 ## Three villas that were wrong
 -3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a dark roof with a lower, flat part at the back; -3633,3209: orange and pink-red slopes in stepped parts.
