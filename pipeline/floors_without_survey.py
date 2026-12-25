@@ -19,7 +19,7 @@ from house_floors import begins
 BOX = (2000, 2500, 3000, 4700)  # m, west, north, east, south (z), without the houses in an outline of districts.js: T59's
 LEFT, LOW, LEFT_LOW = 0.3, 5.0, 0.65  # of the height of a wall; for a house lower than LOW m more
 SMALL = 60    # m2: sheds stand by a rule of their own
-LOOKS = ("molndal", "parkgatan")  # files in src/buildings/districts/ whose rows [x, z, 'look', height in dm] change what the data says
+LOOKS = ("molndal", "parkgatan", "flojelbergsgatan")  # files in src/buildings/districts/ whose rows [x, z, 'look', height in dm] change what the data says
 LEAST = 0.5   # m that a house has to stand too low
 
 

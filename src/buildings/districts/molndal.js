@@ -47,11 +47,9 @@ export const LOOKS = {
   edgeHallPale: hall(['#d3d4d1', '#c9cbca'], { felt: '#c0c0bd' }),
   edgeHallSolar: hall(['#d3d4d1'], { noPlant: 1, felt: '#c9cac8', cap: '#c9cac8', solar: { at: [[2742.7, 3789.6, 2747.7, 3806.1, 5], [2755.4, 3785.9, 2758.7, 3796.5, 8.3], [2760.9, 3801.9, 2764.9, 3816.3, 8],
     [2767.2, 3816.3, 2771.5, 3831.1, 5], [2752.6, 3815.5, 2756.9, 3835.6, 6.5]] } }),
-  edgeHallGreen: hall(['#d3d4d1'], { felt: '#b7cdc4', cap: '#c6d6cf' }),
   edgeHallGrey: hall(['#c9cbca'], { felt: '#8a8a87' }),
   edgeHallDark: hall(['#c4c3bd', '#b4b5b2'], { felt: '#74716d' }),
   edgeHallSlate: hall(['#c4c3bd', '#b4b5b2'], { felt: '#565b5a' }),
-  edgeTiledHall: villa(['#d9d2c0'], { hall: 2 }),
   // The black hall: a parking deck (its cars: features/krokslatt-deck-cars.js), a hall with rooflights like saw-teeth, glass to the south, and two flat ones.
   edgeBlack: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#666a6a' }),
   edgeBlackDeck: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#a3a19d', noPlant: 1 }),
@@ -122,25 +120,19 @@ const HOUSES = {
     [2647.8, 4079.5],
   ],
   edgeHallPale: [
-    [2821, 3790, 95], [2354, 3205],
+    [2354, 3205],
   ],
   edgeHallSolar: [
     [2757, 3811, 90],
   ],
   edgeHallGrey: [
-    [2721, 3612], [2746, 3646], [2745, 3659], [2752, 3674], [2746, 3768],
-  ],
-  edgeHallGreen: [
-    [2785, 3724, 78],
+    [2721, 3612], [2746, 3646], [2745, 3659], [2746, 3768],
   ],
   edgeHallDark: [
     [2667, 3592, 73],
   ],
   edgeHallSlate: [
     [2256, 3704, 50], [2274, 3727, 58],
-  ],
-  edgeTiledHall: [
-    [2718, 3674, 90],
   ],
   edgeBlack: [
     [2618.8, 3888.9],

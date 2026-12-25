@@ -14,6 +14,23 @@ The ground is one height every 30 m from a satellite, so the game has an even sl
 (2667, 3592) and the nursery (2341, 3968). Houses there sank to their eaves. `pipeline/floors_without_survey.py` gives them a floor of their own, in `src/buildings/districts/floors-molndal.js`: the middle height of the ground below the
 house, and more where the slope would still cover most of a wall. Downhill they stand on a high base for it. That is a guess that hides a fault in the ground. If the ground gets its terraces, run it again: most of the list goes away.
 
+## The works round Flöjelbergsgatan, (2660, 3530) to (2855, 3865)
+
+Off the photo of 2021, `src/buildings/districts/flojelbergsgatan.js`:
+
+| House | Roof | Guess |
+|---|---|---|
+| (2718, 3674), the long house | ridge along it, pale pink to the west, red-brown to the east, vents beside the ridge | walls ochre, as the bit of its northern gable that the photo shows |
+| (2705, 3647) | flat and red, a grey patch in the south-east left out | pale blue-grey walls, seen at its northern edge |
+| (2752, 3674) | grey to the west, dark brown to the east; its red edges left out | walls |
+| (2785, 3724) | pale green, a long box with lights on top, a lower one at the north end, panels at the south | height of the boxes, 1.8 and 1.2 m |
+| (2821, 3790) | the northern half grey, the southern one white, a stair house at the east side | how much higher the white half is, 0.5 m |
+| (2730, 3752) | slate grey with gables and valleys | red brick |
+
+Added in `pipeline/molndal-edge-sheds.json`: a shed (2692, 3626) and an open roof over cars (2796, 3780). All ground between the houses is asphalt: three yards in `asphalt_yards.py`, 23 rows of bays in `traced_bays.py`, how full
+they are counted by hand. The game leaves out bays on ground that falls more than 0.5 m over their length, and beside the lanes: in front of (2785, 3724) and along (2718, 3674) they lie in the data but do not show until the ground
+has its terraces.
+
 ## The power yard at (2800, 3880)
 
 `src/features/landmarks/molndal-switchyard.js`, its ground `pipeline/molndal_yards.py`.
