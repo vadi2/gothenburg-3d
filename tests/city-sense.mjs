@@ -5,7 +5,7 @@
 // Build first (npm run build). Usage: node tests/city-sense.mjs [outDir]. Writes city-sense.json with all places.
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { isShip } from '../src/landmarks/ships.js';
-import { distSqToSegment, flatToXZArray } from '../src/core/geo.js';
+import { distSqToSegment, flatToXZArray, pointInRing } from '../src/core/geo.js';
 import { Grid } from '../src/core/spatial.js';
 import { tunnelIn } from '../src/core/tram-tunnels.js';
 import { between } from '../src/features/elbow-room.js';
@@ -573,7 +573,8 @@ try {
     if (!ctx.stats.outskirts) errors.push('no houses beyond the map, so no tree was checked against them');
     const crowns = ctx.trees.list.flatMap(({ x, z, sp, s, wide, deep, flat, a }) => [x, z, sp, s * wide, deep ?? flat ?? 1, a].map((v) => Math.round(v * 100) / 100));
     const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
-    return JSON.stringify({ list, kinds, crowns, huts, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, kerbside, looked: lookAt.length, doors: [...ctx.buildings.entrances] });
+    const walls = ctx.treeWalls.filter((b) => b.h >= 30).map((b) => b.r[0]); // of landmarks that stand where the map has another house or none
+    return JSON.stringify({ list, kinds, crowns, huts, walls, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, kerbside, looked: lookAt.length, doors: [...ctx.buildings.entrances] });
   }, [[...STREETS], HOLES]));
   for (const { type, text } of await game.said()) {
     if (type === 'error') errors.push(text);
@@ -593,20 +594,25 @@ try {
   }
   for (const [h, { x, z, free }] of homes) if (!free) found('house without a free door', x, z, h.b.n ?? h.b.c ?? '');
   // Leaves may brush a wall, but nobody has a metre of crown in the bedroom. Widths: about those of the models in trees.js.
-  // Houses that are on the map but not in the game: a landmark's file lists what was pulled down since (`gone`).
-  const files = new URL('../src/features/landmarks/', import.meta.url), pulled = new Set();
-  for (const f of readdirSync(files)) {
-    const { default: sites } = await import(new URL(f, files));
-    if (Array.isArray(sites)) for (const [x, z] of sites.flatMap((site) => site.gone ?? [])) for (const { b } of city.buildingsAt(x, z)) pulled.add(b);
+  // Houses that are on the map but not in the game: a landmark's file lists what was pulled down since (`gone`), next to the houses it models (`at`, `also`).
+  const files = new URL('../src/features/landmarks/', import.meta.url), sites = [], pulled = new Set();
+  for (const f of readdirSync(files)) sites.push(...[(await import(new URL(f, files))).default].flat().filter((site) => site?.at));
+  const mapped = ([x, z]) => buildings.filter((b) => pointInRing(x * 10, -z * 10, b.r[0])), modelled = new Set(sites.flatMap((site) => [site.at, ...(site.also ?? [])]).flatMap(mapped));
+  for (const point of sites.flatMap((site) => site.gone ?? [])) {
+    const b = mapped(point).find((o) => !modelled.has(o) && !pulled.has(o)); // one a point, as in the game
+    if (b) pulled.add(b);
   }
+  if (r.walls.length < 10) errors.push(`only ${r.walls.length} walls of landmarks, too few to check crowns against`);
   if (pulled.size < 10) errors.push(`only ${pulled.size} houses found that were pulled down, too few to be all of them`);
   const huts = new Set(r.huts), tall = (b) => !pulled.has(b) && !huts.has(b.r[0].slice(0, 4).join()) && !isOpen(b); // over a shed a crown has room
+  console.log(`DBG pulled ${pulled.size} walls ${r.walls.length} modelled ${modelled.size}`);
   for (let i = 0; i < r.crowns.length; i += 6) {
     const [x, z, sp, size, flat, a] = r.crowns.slice(i, i + 6), reach = [3.7, 2.4, 2.4][sp] * size - 1, s = Math.sin(a), c = Math.cos(a);
     if (reach <= 0) continue;
     for (let k = 0; k < 16; k++) {
       const u = reach * Math.cos(k * Math.PI / 8), v = Math.max(0, (reach + 1) * flat - 1) * Math.sin(k * Math.PI / 8);
-      if (city.buildingsAt(x + c * u + s * v, z - s * u + c * v).some(({ b }) => tall(b))) { found('tree crown in a house', x, z, `${(2 * reach + 2).toFixed(1)} m wide`); break; }
+      const px = x + c * u + s * v, pz = z - s * u + c * v;
+      if (city.buildingsAt(px, pz).some(({ b }) => tall(b)) || r.walls.some((ring) => pointInRing(px * 10, -pz * 10, ring))) { found('tree crown in a house', x, z, `${(2 * reach + 2).toFixed(1)} m wide`); break; }
     }
   }
   // Benches in lamps, bike racks in hire bikes. Rails, fences and hedges are chains whose links do touch.
