@@ -221,7 +221,11 @@ export const extruder = {
         const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), m = (at + 0.5) / bays;
         return ahead(r[i] + dx * m, r[i + 1] + dy * m, dy / L, -dx / L);
       };
-      const clearIn = (r) => (i, at, bays) => !wallBefore(r, i, at, bays);
+      const barred = (r, i, at, bays) => { // `b.noDoor`: spots, [x, z], where a photo or a wall of the garden says there is none
+        const k = (i + 2) % r.length, m = (at + 0.5) / bays, x = r[i] + (r[k] - r[i]) * m, y = r[i + 1] + (r[k + 1] - r[i + 1]) * m;
+        return b.noDoor.some((p) => Math.hypot(p[0] - x, p[1] + y) < 3);
+      };
+      const clearIn = (r) => (i, at, bays) => !wallBefore(r, i, at, bays) && !(b.noDoor && barred(r, i, at, bays));
       const small = style === WOOD && area < 400 && !ROWS.has(b.c) ? houseDoors(outer, ground[0], base, BAY[WOOD], j, clearIn(outer)) : null;
       const doors = !low ? null : look?.gates ? [facing(outer, look.gates)] : look?.doors ? lookSides(outer, { to: look.doors }).sides : shedDoors(outer, garage, area, j2);
       const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), office = style === MODERN && !mh && area > 150;

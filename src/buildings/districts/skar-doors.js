@@ -1,7 +1,8 @@
-// Skår north of z 1700: villas on a slope with their street on the lower side. There the lowest floor is a real one, with the front door at the street,
+// Skår north of z 1700: where the front doors are.
+// Villas on a slope with their street on the lower side: there the lowest floor is a real one, with the front door at the street,
 // instead of a high foot of stone (`under` in ../extrude.js); towards the garden the slope covers it. Listed are the houses whose ground falls by 2.2 m or more
 // from corner to corner, with the nearest street in the lower part of that: docs/reference/skar-north.md.
-import { houseAt } from './settle.js';
+import { boxMiddle, houseAt } from './settle.js';
 
 export const LOOKS = {}; // each keeps the look that its district gave it
 
@@ -21,7 +22,16 @@ const LOW_STREET = [
   [2656, 1606], [2662, 1430], [2665, 1539], [2665, 1693], [2673, 1447], [2681, 1465], [2682, 1563], [2687, 1585], [2698, 1696], [3528, 846],
 ];
 
+// Doors that would open onto the house next door, a garage, a surveyed garden wall, a bed or a fence (`noDoor` in ../extrude.js): x, z. The house gets one elsewhere.
+const NO_DOOR = [[2442, 1105], [2065, 1431], [2239, 1243], [2476, 1364], [2421, 1106], [2578, 1212]];
+const NEAR = 12; // m from the middle of its house to a door
+
 export function settle(buildings) {
-  for (const b of buildings) if (!b.mh && houseAt(LOW_STREET, b.r[0])) b.under = 1;
+  for (const b of buildings) {
+    if (b.mh) continue;
+    if (houseAt(LOW_STREET, b.r[0])) b.under = 1;
+    const [x, z] = boxMiddle(b.r[0]), spots = NO_DOOR.filter((p) => Math.hypot(p[0] - x, p[1] - z) < NEAR);
+    if (spots.length) b.noDoor = spots;
+  }
   return 0; // counted where they got their look
 }
