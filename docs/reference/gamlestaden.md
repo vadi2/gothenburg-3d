@@ -80,9 +80,9 @@ For the factory also: the design programme for Gösen (2023), pp. 5 to 8, and th
 | M-verkstad 1913, R-fabrik 1929 to 1932, Härden | 2873,-2391; 2937,-2410; 2989,-2425 | One and two floors of red brick. M: long halls under orange tiles; R: a **saw-tooth roof** in grey (seen) |
 | South of the river | 2680,-2212; 2662,-2122 | Health centre 1949, red brick under green sheet; a dark brown office (seen). The large works and the head office are in [Torpa](torpa.md) |
 
-Roofs checked against Göteborgs Stad's aerial photo of 2025 (CC0, `orto_2025` at https://opengeodata.goteborg.se): SKF's flat ones are slate to pale grey, 2603,-2465 and 2606,-2517 have brown tiles, the other homes orange.
+Roofs checked against Göteborgs Stad's aerial photo of 2025 (CC0, `orto_2025` at https://opengeodata.goteborg.se): SKF's flat ones are slate to pale grey, with the huts, north-lights and orange halls of `districts/skf-roofs.js` (heights judged by the shadows), 2603,-2465 and 2606,-2517 have brown tiles, the other homes orange.
 
-Still missing: sloping roofs on 2474,-2515 (no roof fits its outline, so it is flat), the round corner of A-fabriken, the saw-tooth roof and M-verkstaden's tiles, the arched gables, shop fronts at the square. Not found in a photo: 2542,-2421.
+Still missing: sloping roofs on 2474,-2515 (no roof fits its outline, so it is flat), the round corner of A-fabriken (cut off straight in the game), the north-lights of the halls at 2989,-2425, the arched gables, shop fronts at the square. Not found in a photo: 2542,-2421.
 
 ## Order of work
 1. The tower, its wing and the library: seen from the motorway, the railway and all of the river's east side. One model.

@@ -25,10 +25,10 @@ export const TALL_ROOF = [
 
 // The machine hall of 1913: two halls under orange tiles with a glass ridge, then grey ones with north-lights.
 export const HALL_ROOF = [
-  { at: [2822.3, -2421, 2856.9, -2334, 2874.6, -2341.6, 2840.4, -2427], skin: 'orange', rise: 3.6, ridge: 0.6 },
-  { at: [2833.8, -2417.3, 2864.1, -2341.8, 2867.7, -2343.1, 2837.7, -2418.7], skin: 'panel', walls: 3.2 },
-  { at: [2834.4, -2417.5, 2864.7, -2342, 2867.1, -2342.9, 2837.1, -2418.5], skin: 'white', walls: 3.25, rise: 0.4 },
-  { at: [2840.6, -2427, 2874.8, -2341.6, 2878.3, -2342.7, 2845.5, -2428.8], skin: 'orange', rise: 1.7, ridge: 1 },
+  { at: [2822.3, -2421, 2856.9, -2334, 2874.6, -2341.6, 2840.4, -2427], skin: 'orange', walls: 0.6, rise: 3.6, ridge: 0.6 },
+  { at: [2833.8, -2417.3, 2864.1, -2341.8, 2867.7, -2343.1, 2837.7, -2418.7], skin: 'panel', walls: 3.8 },
+  { at: [2834.4, -2417.5, 2864.7, -2342, 2867.1, -2342.9, 2837.1, -2418.5], skin: 'white', walls: 3.85, rise: 0.4 },
+  { at: [2840.6, -2427, 2874.8, -2341.6, 2878.3, -2342.7, 2845.5, -2428.8], skin: 'orange', walls: 0.6, rise: 1.7, ridge: 1 },
   { at: [2862.2, -2428.6, 2868.1, -2430.7, 2875.3, -2411.7, 2869.4, -2409.5], skin: ['glass', 'white'], rise: 1.3, ridge: 0.6, rows: 4, fill: 0.4 },
   { at: [2872.9, -2399, 2879.4, -2401.3, 2901.8, -2345.1, 2895.4, -2342.8], skin: ['glass', 'white'], rise: 1.3, ridge: 0.6, rows: 5, fill: 0.2 },
   { at: [2873.4, -2433.1, 2906.8, -2348.8, 2910, -2350, 2876.7, -2434.2], skin: 'glass', rise: 1 },
@@ -36,7 +36,7 @@ export const HALL_ROOF = [
 
 // The works of 1929 to 1932: ten rows of north-lights, and the duct that runs over them.
 export const SAW_ROOF = [
-  { at: [2900.9, -2436.2, 2946, -2454.3, 2973.9, -2384.2, 2928.8, -2366.1], skin: ['glass', 'white'], rise: 2.8, ridge: 0.25, rows: 10 },
+  { at: [2900.9, -2436.2, 2946, -2454.3, 2973.9, -2384.2, 2928.8, -2366.1], skin: ['glass', 'sheet'], rise: 2.8, ridge: 0.25, rows: 10 },
   { at: [2922.9, -2450.4, 2924.5, -2451, 2955, -2371.8, 2953.3, -2371.2], skin: 'pale', walls: 2.9 },
   { at: [2924.1, -2452.1, 2932.4, -2455.3, 2933.5, -2452.9, 2925, -2449.7], skin: 'orange', walls: 2.4 },
   { at: [2953.6, -2373.7, 2964.9, -2376.4, 2966.1, -2372.6, 2954.8, -2369.9], skin: 'orange', walls: 3 },
