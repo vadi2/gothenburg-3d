@@ -221,9 +221,7 @@ export default {
       });
     }
     function moveTo(v, side) {
-      const q = v.lane.vehicles;
       v.side = side; v.changing = true;
-      q.splice(q.indexOf(v), 1); insertVehicle(v.lane, v); // it may have overtaken some: line up again
     }
 
     /** City streets with three lanes: some move to the middle one, and leave it again for a turn or where it ends. Returns how far to the right v still has to move. */
@@ -360,7 +358,10 @@ export default {
       x.waiting.delete(v);
       if (red) return false;
       if (v.wait > 0 || time < v.askAgain) return false;
-      const q = lane.vehicles, ahead = lane === v.lane ? q[q.indexOf(v) - 1] : q[q.length - 1];
+      const q = lane.vehicles, side = lane === v.lane ? v.side : sideOn(v, lane);
+      let i = (lane === v.lane ? q.indexOf(v) : q.length) - 1;
+      while (i >= 0 && lane.wide && !sameLane(v, q[i], side)) i--; // those in the lane beside us have their own queue
+      const ahead = q[i];
       if (ahead && !x.holders.has(ahead)) return false; // first come, first served
       let exit = null;
       for (const l of v.route) if (l !== lane) { exit = l; if (!l.internal) break; }
@@ -521,6 +522,8 @@ export default {
       v.speed = Math.max(0, v.speed + a * dt);
       v.braking += ((a < -0.6 || v.speed < 0.2 ? 1 : 0) - v.braking) * Math.min(1, dt * 10);
       v.s += v.speed * dt;
+      const q = v.lane.vehicles;
+      for (let i = q.indexOf(v); i > 0 && q[i - 1].s < v.s; i--) { q[i] = q[i - 1]; q[i - 1] = v; } // past somebody in the lane beside: the list stays in order, first in front
       v.roll = (v.roll + (v.speed * dt) / v.type.wheel) % (Math.PI * 2);
       v.grow = Math.min(1, v.grow + dt * 2);
       const slide = v.lane.highway ? changeLane(v, dt) : changeStreetLane(v, dt);
