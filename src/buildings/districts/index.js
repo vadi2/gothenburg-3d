@@ -3,6 +3,7 @@ import { POSTWAR } from '../postwar.js';
 import * as anggardenNew from './anggarden-new.js';
 import * as anggardenRows from './anggarden-rows.js';
 import * as anggarden from './anggarden.js';
+import * as anggardenWest from './anggarden-west.js';
 import * as anggardenVillas from './anggarden-villas.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
@@ -46,6 +47,7 @@ import * as grimmered from './grimmered.js';
 import * as hagen from './hagen.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
+import * as grimmeredFloors from './grimmered-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as guldhedenSingles from './guldheden-singles.js';
@@ -71,6 +73,8 @@ import * as landalaTown from './landala-town.js';
 import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslattNorth from './krokslatt-north.js';
+import * as krokslattNorthHomes from './krokslatt-north-homes.js';
+import * as krokslattNorthRoofs from './krokslatt-north-roofs.js';
 import * as johannebergNorth from './johanneberg-north.js';
 import * as johannebergRoofs from './johanneberg-roofs.js';
 import * as krokslatt from './krokslatt.js';
@@ -107,6 +111,7 @@ import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
 import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as slattaDammNorth from './slatta-damm-north.js';
+import * as slattaDammWorks from './slatta-damm-works.js';
 import * as nansensgatan from './nansensgatan.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
@@ -181,6 +186,7 @@ import * as toltorp from './toltorp.js';
 import * as toltorpWest from './toltorp-west.js';
 import * as toltorpWestSlopes from './toltorp-west-slopes.js';
 import * as toltorpEdge from './toltorp-edge.js';
+import * as toltorpEastRoofs from './toltorp-east-roofs.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
@@ -193,12 +199,13 @@ const DISTRICTS = [
   anggardenNew, // before the two lists for all of its ground
   anggardenRows, // before a list for all of Änggården
   anggardenVillas, // and this one
+  anggardenWest,
   anggarden,
   avenyn,
   bagaregarden,
   stampen,
   strommensberg,
-  backaplan,
+  slattaDammWorks, backaplan,
   bramaregarden,
   bruksgatan,
   buras,
@@ -208,6 +215,7 @@ const DISTRICTS = [
   hangmattan,
   egnahem,
   krokslattNorth,
+  krokslattNorthHomes,
   eklandagatan,
   eriksberg,
   eriksbergDocks,
@@ -234,6 +242,7 @@ const DISTRICTS = [
   slattaDammVillas, // likewise, and it gives the villas their walls
   grimmeredAnnexes,
   grimmeredSolar,
+  grimmeredFloors,
   gubbero,
   guldheden,
   guldhedenSingles,
@@ -313,6 +322,7 @@ const DISTRICTS = [
   rosendal,
   sahlgrenskaSouth,
   sandarna,
+  krokslattNorthRoofs, // only roofs, after the tables with the walls
   skarPairs, // only ridges and sloping ends
   skarLate,
   skarShallow,
@@ -344,6 +354,7 @@ const DISTRICTS = [
   toltorpWest,
   toltorpWestSlopes, // only heights, for villas on slopes
   toltorpEdge,
+  toltorpEastRoofs,
   valhalla,
   parks,
   wieselgren,
