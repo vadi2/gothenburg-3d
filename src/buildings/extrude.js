@@ -734,7 +734,8 @@ export const extruder = {
           }
           const tris = slopeFace(i, poly, uv, (v) => yE + a * poly[v] + c * poly[v + 1] + d, up && g < 1.3 ? (style === WOOD ? 0.45 : 0.9) : 0, sideOf(-a, c));
           if (roof.wings && !whole) { // the underside, seen where the wall steps back under the roof
-            t.setNormal(0, -1, 0); underside();
+            if (g > 1e-6) t.setNormal((-a / g) * 0.95, -0.3, (c / g) * 0.95); else t.setNormal(0, -1, 0); // tilted outwards, as under the eaves
+            underside();
             const below = t.nv;
             for (let v = 0; v < poly.length; v += 2) t.vert(poly[v], yE + a * poly[v] + c * poly[v + 1] + d - 0.02, -poly[v + 1], uv[v], uv[v + 1], 0, 0);
             t.faces(below, tris, true);
