@@ -1,4 +1,4 @@
-"""Four large outlines at Chalmers, cut into 35 houses. The form is that of BLOCKS in split_blocks.py; a house may have courts, as more outlines."""
+"""Four large outlines at Chalmers, cut into 36 houses. The form is that of BLOCKS in split_blocks.py; a house may have courts, as more outlines."""
 BLOCKS = [
     # Chalmers. Sven Hultins gata, the schools of architecture and building: towers of four to six floors, low houses between them. Cut along the roofs of the city's base map and aerial photo, eaves from there
     ((6308, -23546), 36, [
@@ -9,7 +9,8 @@ BLOCKS = [
         (16.6, [6244,-23325,6165,-23143,6334,-23071,6412,-23252]),  # 629,2320 363 m2
         (6.5, [6494,-22544,6567,-22512,6749,-22931,6675,-22963]),  # 662,2274 366 m2
         (5.8, [6662,-23604,6579,-23640,6169,-22685,6251,-22649]),  # 642,2314 936 m2
-        (4.4, [5960,-22350,6114,-22705,6010,-22750,6088,-22934,6143,-22910,6231,-23114,6164,-23143,6166,-23148,6140,-23159,6048,-22945,6086,-22929,6012,-22758,5936,-22791,5778,-22427]),  # 600,2275 1003 m2
+        (4.4, [5960,-22350,6114,-22705,6010,-22750,6012,-22758,5936,-22791,5778,-22427]),  # 595,2257 773 m2
+        (4.4, [6088,-22934,6143,-22910,6231,-23114,6164,-23143,6166,-23148,6140,-23159,6048,-22945]),  # 614,2303 227 m2
         (19.9, [6288,-22015,6357,-22175,5840,-22402,5770,-22239]),  # 606,2221 992 m2
         (12.4, [6430,-23068,6251,-22649,6494,-22544,6675,-22963]),  # 646,2281 1211 m2
         (14.6, [6431,-23068,6749,-22932,6981,-23466,6662,-23604]),  # 671,2327 2021 m2
