@@ -27,6 +27,8 @@ AREAS = {
     "krokslatt": (["Krokslätt"], (0, 2300, 3000, 4000)),
     # T48: north of the river. The outlines run on past the box and over the water.
     "hisingen-west": (["Svartedalen", "Kärrdalen", "Jättesten", "Eriksberg", "Kyrkbyn", "Kvillebäcken", None], (-5000, -5000, -2600, 1200)),
+    # T66
+    "karralund": (["Kärralund"], None),
     # T52
     "guldheden": (["Guldheden"], None),
     "norra-guldheden": (["Norra Guldheden"], None),

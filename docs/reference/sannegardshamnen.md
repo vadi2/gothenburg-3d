@@ -23,7 +23,7 @@ Matched by their order in the air photo (sanne-6) and in two photos from the wat
 | -2449,-118 | **All green**, `#89aa9a` on the gable, `#648075` on the long side: five floors, and on the corner to the water a plain **tower piece** that rises one to two floors higher. 13.4 m in the data, about 16 to 21 real (a) |
 | -2454,-159 | Cream `#cccfbe`, four floors over a blank base; the only one here with a **dark hipped roof** `#3b484c`; balconies cut into the wall |
 | -2429,-192 | Dark grey, nearly black brick or slabs `#4f535c` with white windows |
-| -2393,-209 | The tower at the head of the dock, 12 floors or so: **pale yellow** `#ebe4c6` with white corners, glazed balconies up the whole west side. In the game yellow brick |
+| -2393,-209 | The tower at the head of the dock, 12 floors or so: **pale yellow** `#ebe4c6` with white corners, glazed balconies up the whole west side. In the game yellow brick. Two houses on one low base (survey, 25 December): a slab of twelve floors in the east, eaves 38.6 m above the sea, one of seven in the north-west, 24.5 m, and a garden on the base between them, 6.9 m; the street lies at 2.5 m. Built so since |
 
 ## East quay and the head of the dock
 | Place x,z | Real |
