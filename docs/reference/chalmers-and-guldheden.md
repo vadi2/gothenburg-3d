@@ -65,8 +65,8 @@ with a storey set back under a roof that falls inwards, and a plain wing of offi
 
 **Chemistry houses along Gibraltargatan** (written): red brick with **square windows at every three metres**, stepping down towards the homes opposite; the terrace walls are copper.
 
-**Hotel tower**, 1236,1965, from 1150,2000 at 28 m: the height (44.4 m) and the dark and pale bands are right. Missing: the **white short end** `#fdfdf7` with a column of green panels, bands darker and
-bluer (`#172d3f`) against pale grey-green sheet (`#7f949e`), and a dark closed top floor. The large painted faces across the front are a work of art: leave them out.
+**Hotel tower**, 1233,1970, from 1150,2000 at 28 m: a height of 44.4 m, pale and dark bands (`#7f949e` and `#172d3f`), a **white short end** `#fdfdf7` with a column of green panels: so in the game since 25 December. **Measured:** the wing in the north is 24 m lower, a strip of 4 m
+along Eklandagatan 34 m lower (`pipeline/blocks/johanneberg.py`); their walls, and that the northern end is like the southern one, are guesses. Missing: the dark closed top floor. The large painted faces across the front are a work of art: leave them out.
 
 **Student homes at Olofshöjd**: about thirty three-floor houses round yards, 1968. Orange-red brick `#aa6b46` sun, `#bd8360` in raking light; **closed gables without a window**; white
 windows in groups; bay windows in brown copper; a dark brown band `#3f3630` as roof edge; concrete ground floor where the land falls. Not compared with the game.

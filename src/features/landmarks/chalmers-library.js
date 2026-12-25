@@ -51,7 +51,7 @@ function library(p, f, drop) {
 function offices(p, f, foot, rows) {
   const TOP = 7.6, [back, east, , west] = edges(WING);
   for (const e of edges(WING)) wall(f, e, foot, TOP, BRICK);
-  rows(east, [-1.65, 1.55, 4.75], { over: (x, z) => (z < -26.7 ? 3.6 : -9) });
+  rows(east, [1.55, 4.75], { over: (x, z) => (z < -26.7 ? 3.6 : -9) });
   rows(west, [1.55, 4.75]);
   southEnd(p, f);
   roof(f, WING, TOP, 0.55, EDGE);
@@ -61,10 +61,10 @@ function offices(p, f, foot, rows) {
   }
 }
 
-/** The way in at the southern end: a glass door under a white beam, and above each other a broad window, a tall one with a balcony and a casement, with a ladder down from the roof. */
+/** The way in at the southern end: a glass door under a white beam, and above each other a broad window (lower than in the photo: the ground is higher here), a tall one with a balcony and a casement, with a ladder down from the roof. */
 function southEnd(p, f) {
   const zero = p.ground(11, 0.6), X = 7.5, white = { frame: WHITE, fw: 0.1, out: 0.05, bar: WHITE, depth: 0.1, lit: 0.5 }, put = (x, y, w, h, o) => f.window(x, 0, 0, 1, y, w, h, { ...white, ...o });
-  put(X, 5.2, 1.7, 1.75, { bars: [1, 0] }); put(X, 1.15, 1.9, 3.05, { bars: [1, 1] }); put(X, Math.max(zero + 0.35, -1.4), 2.1, 2.1, { bars: [2, 0] });
+  put(X, 5.2, 1.7, 1.75, { bars: [1, 0] }); put(X, 1.15, 1.9, 3.05, { bars: [1, 1] }); put(X, zero + 0.35, 2.1, 0.45 - zero, { bars: [2, 0] });
   put(10.05, zero + 0.06, 1.1, 2.35, { frame: STEEL, bars: [0, 0], glass: INSIDE }); put(11.95, zero + 0.06, 2.4, 2.35, { frame: STEEL, bars: [0, 0], glass: INSIDE });
   f.block(10.5, 0.02, 0, 1, 0.04, zero + 0.9, zero + 1.5, 0.12, STEEL); f.block(11.3, 0, 0, 1, 4.1, zero + 2.5, zero + 2.9, 0.22, WHITE);
   const D = 1.15, A = 2.6, B = 8.7, Y = 1.05; // the balcony: from, to, its floor
