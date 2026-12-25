@@ -49,6 +49,7 @@ export default {
         let step;
         ctx.spare(() => { step = (work ??= build(ctx, photo)).next(); return step.done || step.value; }); // true: it waits for data
         done = step?.done ?? false;
+        if (done) work = null;
       } catch (err) {
         done = true;
         console.error('[feature track-beds]', err);
