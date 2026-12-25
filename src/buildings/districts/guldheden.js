@@ -145,7 +145,7 @@ export const LOOKS = {
   schoolTiledSunSouth: { ...SCHOOL_TILED, solar: { parts: [[0.12, 0.23], [0.31, 0.54], [0.56, 0.95]].map((part) => [-0.92, -0.39, ...part, 0.6, 0.9]) }, boxes: { col: '#8d9a96', sill: 1.04, at: [0.17, 0.41, 0.67], wide: 1, to: [-0.92, -0.39] } },
   schoolCells: SCHOOL_CELLS,
   schoolFelt: { style: LAMELLA, walls: ['#d9c6b4'], roof: 'flat', cap: '#d8d5cc', board: 0.35, deck: ['#5d666c'], plain: 1 },
-  // The shop row of 1950 at the southern end of Doktor Bex gata: drawn by src/features/landmarks/bex-shops.js; this is what stands there until the model has loaded.
+  // The shop row of 1950 at the southern end of Doktor Bex gata: drawn by src/features/landmarks/bex-shops.js; this is what stands there if that model cannot be built.
   redSheds: { style: LAMELLA, walls: ['#cfc7b8'], roof: 'gabled', pitch: 0.2, sheet: '#a9635b', plain: 1, sober: 2 },
   // The kindergarten west of Doktor Håléns gata: a low ridge of dark felt, walls guessed.
   kindergarten: { style: LAMELLA, walls: ['#e0dacb'], roof: 'gabled', pitch: 0.25, felt: '#4a4d50', plain: 1, sober: 2 },

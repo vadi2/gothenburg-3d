@@ -14,7 +14,7 @@ const SILL = 0.82, HEAD = 2.28, BAND = 2.52, T = 0.13; // window from, to, top o
 
 // Origin in the north-west corner; +x along the street to the south, +z out over the pavement, y = 0 before the middle of the row.
 export default [
-  { name: 'Shop row, Doktor Bex gata', at: [484, 2902], origin: [474.1, 2876.3], heading: -84.3, door: [26, 0.6], fine: true, build: row },
+  { name: 'Shop row, Doktor Bex gata', at: [484, 2902], origin: [474.1, 2876.3], heading: -84.3, door: [26, 0.6], fine: true, solids: [rect(0, 53.4, -15.6, -13.9)], build: row },
 ];
 
 function row(p, f, drop) {
@@ -70,6 +70,7 @@ function shop(p, f, foot, x0, x1, i) {
   if (!last) {
     const z = -LEAN - 0.35, V = TOP - CUT - 0.05;
     wall(f, { a: [b, z], b: [x1 + 0.1, z], n: [0, 1], len: x1 + 0.1 - b }, foot, y + V, WALL);
+    for (const [w, s] of [[z, 1], [-DEPTH, -1]]) f.quad(WALL, [b, y + V - 0.02, w], [x1 + 0.1, y + V - 0.02, w], [x1 - 0.12, y + V + 0.12, w], [b, y + V, w], [0, 0, s]); // up to the slope
     f.quad(RED, [b, y + V, z + 0.12], [x1 - 0.12, y + V + 0.12, z + 0.12], [x1 - 0.12, y + V + 0.12, -DEPTH], [b, y + V, -DEPTH], [0, 1, 0]);
     f.quad(EDGE, [x1 - 0.12, y + V - 0.1, z + 0.12], [x1 + 0.1, y + V - 0.1, z + 0.12], [x1 + 0.1, y + V - 0.1, -DEPTH], [x1 - 0.12, y + V - 0.1, -DEPTH], [0, 1, 0]);
     f.quad(RED, [x1 - 0.12, y + V + 0.12, z + 0.12], [x1 - 0.12, y + V - 0.1, z + 0.12], [x1 - 0.12, y + V - 0.1, -DEPTH], [x1 - 0.12, y + V + 0.12, -DEPTH], [1, 0, 0]);
