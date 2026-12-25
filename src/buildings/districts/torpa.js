@@ -22,7 +22,7 @@ export const LOOKS = {
   torpaOffices: flat(YELLOW, GREY), torpaRange: flat(YELLOW, GREY, roofs.RANGE_ROOF), torpaHalls: flat(YELLOW, GREY, roofs.HALLS_ROOF), torpaSouthHalls: flat(YELLOW, GREY, roofs.SOUTH_HALLS_ROOF),
   torpaRailHalls: flat(YELLOW, GREY, roofs.RAIL_HALLS_ROOF),
   torpaCoolerHouse: flat({ style: MODERN, walls: ['#cfcabb'], noPlant: 1 }, GREY, roofs.COOLER_ROOF),
-  torpaClimbing: flat({ style: INDUSTRY, walls: ['#8d9295'], noPlant: 1 }, '#707a80', roofs.CLIMBING_ROOF),
+  torpaClimbing: flat({ style: MODERN, walls: ['#5e342d'], seed: 60, hall: 5, noPlant: 1 }, '#707a80', roofs.CLIMBING_ROOF), // at Kristinedal, once the works' offices: glass in a grid of red sheet
   torpaTall: { ...BROWN, roof: 'hipped' }, torpaLowWing: { ...BROWN, roof: 'gabled' },
   torpaWhiteStore: flat({ style: INDUSTRY, walls: ['#a7adb0'], cap: '#e2e4e2' }, '#dcdcd6', roofs.WHITE_STORE_ROOF),
   torpaEast: flat({ style: INDUSTRY, walls: ['#a98f7f'] }, '#6b7882', roofs.EAST_ROOF),
