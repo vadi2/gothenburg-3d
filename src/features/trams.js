@@ -1151,7 +1151,7 @@ function beamMesh(THREE, trams, lit) {
         float much = mix(f * f, beside * beside * along, vSpill) * lit;
         gl_FragColor = vec4(vC, much);
         #ifdef FROM_ABOVE
-          gl_FragColor = castLight(vC * vC * 7.0 * much, vHigh);
+          gl_FragColor = castLight(vC * 5.0 * much, vHigh);
         #endif
       }`,
   }), 2 * trams.length);
