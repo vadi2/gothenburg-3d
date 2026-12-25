@@ -288,7 +288,7 @@ function onGround(line, level, half) {
 }
 
 const LAP = 0.6;  // m that it goes on below the city's road
-const WIDEN = 150; // m over which it goes over from the width of the city's road to its own
+const WIDEN = 150; // m, or its whole length, over which it goes over from the width of the city's road to its own
 const REACH = 15; // m between the end of a road of the city and the street that goes on from it
 /** The city's roads end where the map does, the streets out here begin a few metres on. Gives a function: the end that a street from `at` on towards `next` should start from, or null. */
 export function cityEnds(segments, out) {
@@ -343,7 +343,7 @@ export async function streetGeometries(ctx, { way, streets, widths, unit, x0, z0
     const from = level(line[0]), to = level(line[last]);
     let along = 0;
     const length = line.reduce((sum, [x, z], i) => sum + (i && Math.hypot(x - line[i - 1][0], z - line[i - 1][1])), 0);
-    const widthAt = (d) => half + joined.reduce((sum, e, end) => sum + (e ? (e.half - half) * Math.max(0, 1 - (end ? length - d : d) / WIDEN) : 0), 0);
+    const widthAt = (d) => half + joined.reduce((sum, e, end) => sum + (e ? (e.half - half) * Math.max(0, 1 - (end ? length - d : d) / Math.min(WIDEN, length)) : 0), 0);
     line.forEach(([x, z], i) => {
       // Square to the street; at a corner, along the line that halves the angle.
       const [ax, az] = line[Math.max(i - 1, 0)], [bx, bz] = line[Math.min(i + 1, last)], meets = i === 0 ? joined[0] : i === last ? joined[1] : null, turn = i ? -1 : 1;
