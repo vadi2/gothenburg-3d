@@ -97,6 +97,12 @@ These replace messages to each session. Merging `main` at the start of a round b
 - **Finished areas:** T04 (rider, bike, bike-share), T05 (load time), T11 (wires), T12 (boats), T19 (map & HUD), T20 (audio) and T21 (touch,
   camera) land their open PRs and start no new rounds, whatever the usage gate says. T04 still fixes faults in its area. A fault that belongs
   to one of the others goes to whoever finds it. Still keep an eye on load time in your own work (rule 2).
+- **Inspectors from the street** (owner, 25 December). Team A's ground, every street at eye height: T03 south of the river, T35 Hisingen and the east (T41's part). They work like T71 does
+  for Team B: each fault seen twice, then a line in `docs/found/t##.md` of the session whose ground or subject it is. Small, certain faults of placement they repair themselves.
+- **The past of the houses** (owner, 25 December: "click on a building to learn its past. agents are discovering a lot of info as they go along"). T120 builds it: `src/ui/histories.js`, with the stories
+  in `public/data/histories.json`. Only T120 writes in that file. **Whoever learns something about a house, in either team, writes one line into `docs/found/t120.md`**, in the next pull request: name, a point (x, z) inside
+  the house, when and for whom it was built, by which architect, what happened to it, and the address of the page that says so, looked up, not from memory. T120 checks it at the source, writes the text and deletes the line.
+  T120 also goes through what `docs/reference/` and the heads of our own files know already, then through the city museum's conservation programme.
 - **Cars, buses and lorries** are all T14's. T28 now makes **what stands between the houses in the suburbs and housing estates**: hedges, beds,
   yards, globe lamps, sheds, playgrounds. Not in Chalmers, Guldheden and Högsbo (T35); single trees stay with T02, streets with T16.
 - **What to do next:** the highest row in `docs/reference/worst-first.md` that is your area and that nobody has an open PR on. While your
