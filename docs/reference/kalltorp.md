@@ -98,7 +98,7 @@ Mostly beyond the ground of the game, which ends at x 4784, so these 525 houses 
 ## The ground
 61% of the ground is green in the photo of 2025. The game had paved most of it round the blocks and much of it between the villas, 10 ha in all, because `build_terrain.py` paves wherever houses stand close. With grass there, the game's own hedges, fences and beds came as well: they are only set where the ground is not paved. Which plot has a hedge and which a fence is a guess; OpenStreetMap knows 101 hedges and 18 fences here that are not used yet.
 
-**Yards of asphalt** (`pipeline/asphalt_yards.py`, "Kålltorp (T68)"): 30 yards, car parks and drives, traced by eye on the photo of 2025, to about a metre. Those too small for the grid of the ground, three garage drives, are left out.
+**Yards of asphalt** (`pipeline/asphalt_yards.py`, "Kålltorp (T68)"): 34 yards, car parks and drives, traced by eye on the photo of 2025, to about a metre. Those too small for the grid of the ground, three garage drives, are left out.
 
 **Roof windows** (`PANES` in `districts/kalltorp.js`): which slopes of the courtyard blocks and of Munkebäckstorget have a row of them was read off the photo of 2025; how many there are and
 where in the row is a guess. North slopes lie in shadow, so some may be missed.
@@ -111,8 +111,9 @@ where in the row is a guess. North slopes lie in shadow, so some may be missed.
 - **Left out**: six that would stand in a street, a footway or a driveway of the game: (3493,-1656), (3605,-630), (3166,-1788), (3634,-1236), (3709,-573), (3537,-571). Also terraces and landings under 1.7 m, dormers and stairwells that the map draws as roofs, pergolas. **Taken away**, no house in the photo: a pergola in Nya Munkebäck (3512,-1542), one by the slabs (3652,-391), the steps at (3600,-867).
 
 ## What stands on the roofs
-Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of 461 houses, flats and villas, are in `src/buildings/districts/kalltorp-tops.js`; `src/buildings/slope-works.js` draws them. A house in that list gets no chimneys and no roof windows by chance any more. The flat roofs of the shops, the filling station, the school in the south (three heights) and the house on the rock beside it are in `kalltorp-centre.js`. Rows of roof windows on the courtyard blocks still come from `PANES`, see above. On 28 nearly square villas the ridge runs across the longer side (`TURNED` in `kalltorp.js`), and seven L-shaped blocks have a ridge along each wing (`CORNERS`): both measured by which slope is in the light in the photo.
+Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of 465 houses, flats and villas, are in `src/buildings/districts/kalltorp-tops.js`; `src/buildings/slope-works.js` draws them. A house in that list gets no chimneys and no roof windows by chance any more. The flat roofs of the shops, the filling station, the school in the south (three heights) and the house on the rock beside it are in `kalltorp-centre.js`. Rows of roof windows on the courtyard blocks still come from `PANES`, see above. On 28 nearly square villas the ridge runs across the longer side (`TURNED` in `kalltorp.js`), and six L-shaped blocks have a ridge along each wing (`CORNERS`): both measured by which slope is in the light in the photo.
 - **Read by eye** from the photo of 2025: which there are, where (to about half a metre, after taking off how far each roof leans in the photo), how wide and long, and their colour. What would have reached past the eaves, 12 terraces and a few dormers, moved up the slope by 1.2 m at most.
+- **Roof work in the photo**: the south slope of (3513,-1658) lay under pale sheeting; it has orange tiles here, as in 2021.
 - **Guesses**: how high they stand, how many windows a dormer has (one for each 1.45 m), the glass wall at the back of a terrace. North slopes lie in shadow, so some may be missed.
 
 ## Houses cut into their parts
@@ -122,8 +123,22 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 - **Villas with low annexes** (seven, x 3532 to 3886) and a garage with a room above its end (3508,-660): each part at its measured height.
 - **Measured**: outlines and eaves (base map); colours of the roofs of the annexes and of the station (photo of 2025). **Guesses**: walls, doors and windows of the annexes.
 
+`pipeline/blocks/kalltorp_wings.py`: what has two roofs in the photo of 2025 and one outline on the map.
+- **Four blocks by the tram line** (3769,-1585 to 3867,-1674): each with a wing across its end under tiles of its own, orange on three, grey-brown on (3867,-1674). Eaves are level on the base map. The wing at (3841,-1645) was being rebuilt in the photo: its tiles are a guess after the others.
+- **The corner house (3449,-669)** has a roof that turns the corner with a hip, as in the photo; its two ends are hipped too, where the photo has gables.
+- **The shopping hall**: the northern hall is 9.4 m high, the southern 6.6 m (base map); the line between them follows the pale edge in the photo.
+
+## Doors
+777 doors at house numbers and 7 more entrances, both from OpenStreetMap (`pipeline/entrances.py`). In Kålltorp a number at a wall is a door: of 118 entrances on the map 84 carry the number themselves, and where the photo of 2025 shows footpaths they lead there.
+- **By hand** (`BY_HAND` in `districts/entrances.js`): five villas whose door opened onto a shed, one at its steps and the gap in its fence (3463,-473), the long flats behind the school (3873,-534), where the paving meets the wall. Number 14B of Munkebäcksgatan is moved to the side of its bay, because a shed stands in front. At (3636,-804) only 1.5 m lie between door and garage: so it is on the map, and the photo shows the canopy there.
+- **Guesses**: the look of every door. Rendered villas without a number at the wall get a front door and one to the garden, on their longest walls.
+
+## Play yards and courts
+`src/yards/kalltorp-play.js`: the school yard (3860,-430), the playground (3805,-1100), the yard of the nursery (3572,-1412) and the ground behind the northern school (3890,-855); two courts of artificial grass (3890,-855; 3884,-487) in `pipeline/pitches.py`.
+- **Read by eye** from the photo of 2025, to about half a metre: where sand, pale ground, rubber and grass lie, and where play things stand. **Guesses**: which thing it is, its colour and height, and the size of the goals.
+
 ## Still missing
 - What stands on the roofs of the new estate's neighbours by the tram line and of about 20 other houses.
-- Heights and floors: they wait for the count of floors of the whole city.
+- Floors: they wait for the count of floors of the whole city. The eaves of 35 houses were measured again on the base map on 25 December (`pipeline/heights.json`).
 - The front gardens with low walls along Björcksgatan.
 - The glass on the balconies of Nya Munkebäck, the two paintings (T09).
