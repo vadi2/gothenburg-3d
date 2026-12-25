@@ -9,9 +9,9 @@ const SMALLEST = 4;       // cells: less is no more than a seam
 const FLOOR = 1;          // m: decks further apart in height leave no hole in a floor
 const UNDER = 0.03;       // m below the decks: it reaches a little under them
 
-/** The cells that close the holes between these decks: [{ i, j, y }], x = i * CELL, z = j * CELL, y at (i, j), (i + 1, j), (i, j + 1) and (i + 1, j + 1). */
+/** The cells that close the holes between these decks, which are no jetties (there the water is meant to show): [{ i, j, y }], x = i * CELL, z = j * CELL, y at (i, j), (i + 1, j), (i, j + 1) and (i + 1, j + 1). */
 export function findHoles(decks, inWater, ground) {
-  const low = decks.filter((d) => !d.land && !d.major && d.profile.top > 0.3 && (!d.rail || d.s.c === 'tram')); // not between jetties: there the water is meant to show
+  const low = decks.filter((d) => !d.land && !d.major && (!d.rail || d.s.c === 'tram'));
   const pieces = low.flatMap((d) => d.pts.filter((p) => p.piece).map((p) => shape(p.piece))), done = new Set(), out = [];
   for (const d of low) {
     const own = pieces.filter((q) => q.d === d);
@@ -43,17 +43,18 @@ export function findHoles(decks, inWater, ground) {
       const hole = new Set(cells), rim = new Set(cells.flatMap((k) => [k - 1, k + 1, k - w, k + w, k - w - 1, k - w + 1, k + w - 1, k + w + 1]).filter((k) => !hole.has(k)));
       const held = [...rim].filter((k) => !Number.isNaN(cover[k])).map((k) => ({ i: k % w + i0 + 0.5, j: Math.floor(k / w) + j0 + 0.5, y: cover[k] }));
       if (held.length < 2 || Math.max(...held.map((c) => c.y)) - Math.min(...held.map((c) => c.y)) > FLOOR) continue;
-      /** Between the decks around it; on the quay no higher than that. */
-      const height = (i, j, quay) => {
+      for (const k of rim) if (Number.isNaN(cover[k])) { const i = k % w + i0 + 0.5, j = Math.floor(k / w) + j0 + 0.5; held.push({ i, j, y: ground(i * CELL, j * CELL) + UNDER }); } // the quay, just below its coping
+      /** Between the decks and the quay around it. */
+      const height = (i, j) => {
         let sum = 0, y = 0;
         for (const c of held) { const f = 1 / ((c.i - i) ** 2 + (c.j - j) ** 2); sum += f; y += f * c.y; }
-        return Math.min(y / sum, quay ? ground(i * CELL, j * CELL) + UNDER : Infinity) - UNDER;
+        return y / sum - UNDER;
       };
       for (const k of [...cells, ...rim]) {
-        const i = k % w + i0, j = Math.floor(k / w) + j0, quay = !hole.has(k) && Number.isNaN(cover[k]);
+        const i = k % w + i0, j = Math.floor(k / w) + j0;
         if (done.has(`${i},${j}`)) continue; // two decks have the same hole
         done.add(`${i},${j}`);
-        out.push({ i, j, y: [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => height(i + a, j + b, quay)) });
+        out.push({ i, j, y: [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => height(i + a, j + b)) });
       }
     }
   }

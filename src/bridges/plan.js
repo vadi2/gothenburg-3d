@@ -541,7 +541,7 @@ export function packPlan({ segments, shore, ground }) {
   for (const d of decks) out.push(number.get(d.s), PROFILES.indexOf(d.profile), +d.major, +d.land | !!d.raised << 1, Math.round(d.wet * UNITS), d.pts.length);
   for (const k of ['x', 'z', 'h', 'base']) { let last = 0, step = 0; for (const p of pts) { const v = Math.round(p[k] * UNITS), d = v - last; out.push(d - step); last = v; step = d; } }
   for (const { wet, up, piece: q, foot } of pts) out.push(wet | up << 1 | !!q?.shared << 2 | !!foot << 3 | (q?.gapL ?? 0) * 2 << 4 | (q?.gapR ?? 0) * 2 << 8);
-  const cells = findHoles(decks, shore.inWater, ground);
+  const cells = findHoles(decks.filter((d) => !isJetty(d)), shore.inWater, ground);
   out.push(cells.length);
   for (const { i, j, y } of cells) out.push(i, j, ...y.map((v) => Math.round(v * UNITS)));
   return Int32Array.from(out);

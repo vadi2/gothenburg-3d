@@ -999,7 +999,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     const under = (gap, w) => (d.land && gap !== null ? hw : w);
     if (d.land ? hangs(a, b) : a.h > 1 || b.h > 1) structure.strip(a, b, under(q.gapL, q.l), -under(q.gapR, q.r), -thick, body);
     // Where a hole beside it is closed (holes.js), one goes straight on there.
-    const outer = [[1, q.gapL, q.l], [-1, q.gapR, q.r]].flatMap((e) => (d.sides ? [[a, b]] : besideHoles(a, b, e[0] * (hw + 0.25), holeAt)).map((part) => [...e, ...part]));
+    const outer = [[1, q.gapL, q.l], [-1, q.gapR, q.r]].flatMap((e) => (d.sides ? [[a, b]] : besideHoles(a, b, e[0] * (hw + 0.25), holeAt, (x, z) => inWater(x, z) && !deckAt(x, z, a.y + 1, d))).map((part) => [...e, ...part]));
     for (const [side, gap, w, a, b] of outer) {
       if (gap !== null || (cut && !edgeFree(cut, side, w))) continue;
       const o = side * w, h = Math.min(a.h, b.h);
@@ -1048,13 +1048,14 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
   }
 }
 
-/** The parts of the edge from a to b, o to the side of the middle, that lie beside no hole which is closed. */
-function besideHoles(a, b, o, holeAt) {
+/** The parts of the edge from a to b, o to the side of the middle, that lie beside no hole which is closed. Next to one, only those with open water beyond. */
+function besideHoles(a, b, o, holeAt, open) {
   const N = 6, shut = Array.from({ length: N }, (_, k) => { const p = mix(a, b, (k + 0.5) / N); return holeAt(p.x + p.nx * o, p.z + p.nz * o) !== null; });
   if (!shut.includes(true)) return [[a, b]];
   const parts = [], at = (k) => (k === 0 ? a : k === N ? b : { ...mix(a, b, k / N), h: a.h + (b.h - a.h) * k / N, tilt: a.tilt + (b.tilt - a.tilt) * k / N, wet: a.wet || b.wet });
   for (let k = 0, from = 0; k <= N; k++) if (k === N || shut[k]) { if (k > from) parts.push([at(from), at(k)]); from = k + 1; }
-  return parts;
+  const beyond = o + 0.6 * Math.sign(o);
+  return parts.filter(([p, q]) => { const m = mix(p, q, 0.5), x = m.x + m.nx * beyond, z = m.z + m.nz * beyond; return open(x, z) && holeAt(x, z) === null; });
 }
 
 /** One side of a jetty between two samples: edge beam, handrail, and what it stands on. Left out where another piece joins. */
