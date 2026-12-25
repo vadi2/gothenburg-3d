@@ -12,19 +12,6 @@ const hall = (walls, more) => ({ style: INDUSTRY, walls, roof: 'flat', ...more }
 // Brick with tall windows. White panels below them (`dress`) and white bands from floor to floor (`bands`) only where a look adds them.
 const mill = (walls, more) => ({ style: MODERN, seed: 150, brick: 1, hall: 3, walls, roof: 'flat', cap: BLACK, ...more });
 
-// The cars on the deck of the black hall as they stood in 2021: x, z, how far the car is turned (0: east-west), paint.
-const DECK_CARS = [
-  [2576.7, 3782.7, 1.4, 0], [2579.1, 3782.5, 1.4, 0], [2581.5, 3782.3, 1.4, 3], [2584, 3782, 1.4, 4], [2586.4, 3781.8, 1.4, 0], [2588.8, 3781.6, 1.4, 1], [2591.2, 3781.4, 1.4, 4],
-  [2593.7, 3781.1, 1.4, 0], [2571.9, 3787.1, -0.17, 1], [2573.1, 3789.2, -0.2, 1], [2572.8, 3792.9, -0.55, 0], [2573.5, 3795.5, -0.55, 0], [2573.8, 3798.2, -0.55, 1], [2574.2, 3801.3, -0.55, 0],
-  [2574.9, 3803.7, -0.55, 1], [2575.2, 3806.5, -0.55, 0], [2575.8, 3809.4, -0.55, 0], [2576.1, 3812.1, -0.55, 0], [2577, 3814.7, -0.55, 2], [2587.1, 3796, 0.05, 1], [2583, 3802.5, 0.05, 1],
-  [2583.5, 3805.3, 0.05, 1], [2588.4, 3803.9, 0.05, 1], [2588.3, 3806.8, 0.05, 0], [2584.1, 3810.9, 0.05, 0], [2585.4, 3813.3, 0.05, 2], [2594.8, 3792.9, -0.55, 0], [2596, 3798.1, -0.55, 1],
-  [2596.3, 3800.9, -0.55, 1], [2596.5, 3803.6, -0.55, 0], [2597.1, 3806.4, -0.55, 1], [2597.5, 3809, -0.55, 2], [2597.9, 3811.5, -0.55, 0], [2616.9, 3809.4, -0.17, 1],
-  [2617.5, 3811.9, -0.17, 1], [2618.4, 3815.4, -0.17, 1], [2618.3, 3818.1, -0.17, 0], [2619, 3820.3, -0.17, 1], [2619.7, 3825.2, -0.17, 0], [2620.2, 3827.9, -0.17, 0],
-  [2620.5, 3830.6, -0.17, 1], [2621.3, 3832.7, -0.17, 0], [2582.1, 3821.6, 1.4, 1], [2584.2, 3821.3, 1.4, 1], [2586.5, 3821.1, 1.4, 0], [2588.9, 3820.7, 1.4, 0], [2591.4, 3820.5, 1.4, 1],
-  [2593.6, 3820, 1.4, 4], [2595.9, 3819.1, 1.4, 4], [2598.4, 3818.6, 1.4, 0], [2601, 3818, 1.4, 0], [2603.4, 3817.7, 1.4, 1], [2605.5, 3817.4, 1.4, 1], [2608, 3817.2, 1.4, 0],
-  [2613.6, 3837.3, 1.4, 0], [2616.2, 3837, 1.4, 1], [2618.7, 3836.5, 1.4, 2],
-];
-
 export const LOOKS = {
   // Krokslätts Fabriker, 1890 to 1907, listed since 1991: the weaving mill of 1904, the spinning mill of 1907, the houses between them and the office.
   edgeWeaving: mill(['#a05a40'], { dress: { panel: CREAM, sill: 0.6 }, bands: { col: CREAM, from: -0.04, to: 0.03 }, roof: 'gabled', pitch: 0.2, span: 18, sheet: '#a9adae' }),
@@ -50,9 +37,9 @@ export const LOOKS = {
   edgeHallDark: hall(['#c4c3bd', '#b4b5b2'], { felt: '#74716d' }),
   edgeHallSlate: hall(['#c4c3bd', '#b4b5b2'], { felt: '#565b5a' }),
   edgeTiledHall: villa(['#d9d2c0'], { hall: 2 }),
-  // The black hall: a deck full of cars, a hall with rooflights like saw-teeth, glass to the north, and two flat ones.
+  // The black hall: a deck for cars, a hall with rooflights like saw-teeth, glass to the north, and two flat ones.
   edgeBlack: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#666a6a' }),
-  edgeBlackDeck: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#a3a19d', noPlant: 1, cars: DECK_CARS }),
+  edgeBlackDeck: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#a3a19d', noPlant: 1 }),
   edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#474b4b', noPlant: 1 }),
   edgeBlackTooth: hall(['#3b3d3f'], { roof: 'skillion', pitch: 0.3, sheet: '#565b5d', falls: [2600, -5000], gable: '#8fa3ab', across: { to: [0, 1] } }),
   edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#878784' },
