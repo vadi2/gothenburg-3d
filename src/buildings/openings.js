@@ -5,12 +5,14 @@ const SURROUND = 0.26; // width of the stone around a gateway
 
 const LEVEL = 0.7; // m a door may lie above or below the ground in front of it
 export const DEEPEST = 6; // m an entrance of its own may lie below the ground floor
-/** Whether the ground is so far down that the entrance has to go down to it. */
+/** Whether the ground is so far down that the entrance has to go down to it, but no further than one may go. */
 export const farBelow = (y) => y < -LEVEL && y > -DEEPEST;
+/** The same for the door of a stairwell, whose bay is given: can it stay `rise` metres above the ground, as in the shader, or does it go down? */
+export const atStreet = (rise) => rise > -0.13 && rise < 0.66, stairsDown = (rise) => rise >= 0.66 && rise < DEEPEST;
 
 /**
  * Bay (0-based) for the street door of a wall, or -1 if the ground is nowhere near the threshold. `soil(bay)`: how high
- * it lies there, in metres from the ground floor. `r` (0..1) picks among equally good bays.
+ * it lies there at the wall, in metres from the ground floor. `r` (0..1) picks among equally good bays.
  */
 export function doorBay(bays, soil, r) {
   const off = (b) => { const y = soil(b); return y > 0.15 ? 2.5 * y : Math.abs(y); }; // better a step up to it than a door in the earth
@@ -79,7 +81,7 @@ export function groundBends(bays, soil, off) {
   return out;
 }
 
-/** A small house has a front door on its longest wall that can take one, and a garden door on the far side. `soil(i, bays)`: the ground along wall i, as for doorBay(). `clear(i, bay, bays)`: nothing stands in front. */
+/** A small house has a front door on its longest wall that can take one, and a garden door on the far side; without a wall at street level only one door, further down. `soil(i, bays)`: the ground along wall i, as for doorBay(). `clear(i, bay, bays)`: nothing stands in front. */
 export function houseDoors(r, soil, bay, rnd, clear) {
   const n = r.length, out = [];
   let fx = 0, fy = 0;
@@ -102,33 +104,30 @@ export function houseDoors(r, soil, bay, rnd, clear) {
   return out;
 }
 
-/** The wall (index of its first corner in the anticlockwise outline `r`) that shows most of itself towards `to`, [east, north]. among: only these walls. */
+/** The wall (index of its first corner in the anticlockwise outline `r`) that shows most of itself towards `to`, [east, north]. among: only these walls, by their direction alone, however long they are. */
 export function facing(r, [east, north], among = null) {
   let best = 0, most = -Infinity;
   for (let i = 0; i < r.length; i += 2) {
     if (among && !among.includes(i)) continue;
-    const k = (i + 2) % r.length, seen = (r[k + 1] - r[i + 1]) * east - (r[k] - r[i]) * north;
+    const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], seen = (dy * east - dx * north) / (among ? Math.hypot(dx, dy) : 1);
     if (seen > most) [best, most] = [i, seen];
   }
   return best;
 }
 
 /** Walls with doors in an outbuilding: the end of a garage, one or both long sides of a row, the long side of a shed.
- * lane: [east, north] to the street, if known: garages with doors on one side open towards it. clear(i): is wall i free of a neighbour? */
-export function shedDoors(r, garage, area, rnd, lane, clear = () => true) {
+ * lane: [east, north] to the street, if known: garages with doors on one side open towards it. clear(i): is there room in front of wall i? */
+export function shedDoors(r, { garage, row, area, rnd, lane, clear = () => true }) {
   const n = r.length, len = [];
   for (let i = 0; i < n; i += 2) len.push(Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]));
-  const pick = (walls) => {
-    const free = walls.filter(clear), some = free.length ? free : walls;
+  const walls = (fits) => len.flatMap((l, i) => (fits(l) ? [2 * i] : []));
+  const pick = (among) => {
+    const free = among.filter(clear), some = free.length ? free : among;
     return some.length ? [garage && lane ? facing(r, lane, some) : some[Math.floor(rnd * 997) % some.length]] : [];
   };
-  const longest = Math.max(...len), row = garage && longest > 9, out = [];
-  if (!garage || row) {
-    len.forEach((l, i) => { if (l > longest * 0.8) out.push(2 * i); });
-    if (row && area / longest > 9) return out; // back to back
-    return pick(out);
-  }
-  len.forEach((l, i) => { if (l > 2.4) out.push(2 * i); });
-  const short = Math.min(...out.map((i) => len[i / 2])), ends = out.filter((i) => len[i / 2] < short * (short > 4.5 ? 1.35 : 1.15)); // for two cars: as often on the other side
-  return pick(ends);
+  const longest = Math.max(...len), long = walls((l) => l > longest * 0.8);
+  if (!garage || (longest > 9 && (row || !lane))) return garage && area / longest > 9 ? long : pick(long); // 9 m deep: back to back
+  // At the end, where it is too narrow for a car the other way. One for two cars is nearly square, and in a large one the street tells.
+  const short = Math.min(...len.filter((l) => l > 2.4)), most = short < 4.5 ? 1.15 : longest > 9 ? Infinity : 1.35;
+  return pick(walls((l) => l > 2.4 && l < short * most));
 }

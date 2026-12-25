@@ -94,6 +94,10 @@ export function collect({ position: P, normal: N, aWall: W, aFac: F }, tests, wa
       known.set(key, w);
       if (tests.some((test) => test(w))) walls.push(w);
     }
+    // An entrance down at the ground is a strip with a base of its own (extrude.js): the wall is what stands round it. Only one strip of a wall that is cut up says where the door is.
+    if (base < w.base - 0.05) continue;
+    if (base > w.base + 0.05) Object.assign(w, { base, H, floors: Math.max(1, F.getZ(i)), door: -1, parts: [] });
+    if (w.door < 0) w.door = ((flags >> DOOR_SHIFT) & 63) - 1;
     w.parts.push([u0, u1, look >> 4]);
   }
 }

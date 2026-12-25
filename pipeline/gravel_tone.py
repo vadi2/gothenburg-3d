@@ -1,7 +1,7 @@
 """Marks the yards of grey gravel in landuse.json ("gravel" with "yard": 6): those that are not reddish on the City of Gothenburg's aerial photo of 2025 (CC0).
 
 Usage: python3 -I pipeline/gravel_tone.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; needs pillow, numpy and shapely)
-Uses the photo that roof_colours.py keeps in RAW_DIR/orto. src/core/landuse-mesh.js gives them their colour. Running it twice changes nothing.
+Runs after every script that lays gravel. Uses the photo that roof_colours.py keeps in RAW_DIR/orto. src/core/landuse-mesh.js gives them their colour. Running it twice changes nothing.
 """
 import json, pathlib, sys
 

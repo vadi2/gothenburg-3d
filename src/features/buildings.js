@@ -27,7 +27,7 @@ export default {
     const passages = await loadPassages(ctx);
     ctx.progress('Building the houses');
     settleHeights(ctx, buildings);
-    await ctx.load('roads').then(({ segments }) => findLanes(buildings, segments), () => {}); // without it a garage opens at either end
+    await ctx.load('roads').then(({ segments }) => findLanes(buildings, segments), (err) => console.warn('[buildings] no streets for the garages:', err.message)); // they open at either end then
     // Colliders (outer ring only; passages.js opens the courtyards and gateways).
     for (const b of buildings) if (!b.open) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
 

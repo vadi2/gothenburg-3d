@@ -326,7 +326,8 @@ const COMMON = (deep) => /* glsl */`
   vec3 yard(float reddish) {
     vec3 grain = asphalt(0.0, 2);
     vec4 far = textureLod(noise, vStreet * 0.013, 0.0), mid = textureLod(noise, vStreet * 0.06, 0.0);
-    vec3 damp = reddish > 0.3 ? vec3(0.4, 0.3, 0.22) : vec3(0.255, 0.235, 0.205), dry = reddish > 0.3 ? vec3(0.56, 0.43, 0.325) : vec3(0.36, 0.335, 0.295);
+    bool pink = reddish > 0.3;
+    vec3 damp = pink ? vec3(0.4, 0.3, 0.22) : vec3(0.255, 0.235, 0.205), dry = pink ? vec3(0.56, 0.43, 0.325) : vec3(0.36, 0.335, 0.295);
     return mix(damp, dry, smoothstep(0.3, 0.65, 0.65 * far.x + 0.35 * mid.y)) * (0.42 + 0.6 * grain) * (0.92 + 0.16 * mid.z);
   }
   // A courtyard among old houses: trodden gravel, grey-brown, damp and mossy in places, or setts with grit over them.
