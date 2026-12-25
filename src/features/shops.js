@@ -12,10 +12,10 @@ import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.j
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { frontAwning } from './shops/awnings.js';
-import { awning, balconiesOf, bayOf, claddingOf, crownOf, flushFloor, houseOf, houseFront, modelFront } from './shops/house.js';
+import { awning, balconiesOf, bayOf, claddingOf, crownOf, floorOf, flushFloor, houseOf, houseFront, modelFront } from './shops/house.js';
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
-import { carParks, GROUND_LIFT } from '../traffic/car-park-ground.js';
+import { carParks } from '../traffic/car-park-ground.js';
 import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.js';
 import { lampWallMaterial, lampWalls } from './shops/door-lamps.js';
 import { foldingChair, foldingPaint, foldingTable } from './shops/folding.js';
@@ -789,7 +789,7 @@ function eavesOf(ctx, b) {
     }
     area += r === f ? Math.abs(a) : -Math.abs(a);
   }
-  const drop = hi - lo, base = lo + (drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5));
+  const base = floorOf(b, lo, hi);
   if (b.rs === 'flat' || (!b.rs && (b.ro === 'flat' || h > 27 || area > 6000))) return base + h;
   if (isMeasured(b)) return base + h;
   if (b.g || Math.abs(((b.h - 10) / 31) % 1) < 0.02) return base + h - 0.9; // height counted in floors: the roof comes on top
@@ -1186,7 +1186,7 @@ function* publishTables(ctx, shops, atlas, asphalt) {
   const streets = ctx.streetIndexJob?.result; // there once the furniture stands
   const inTree = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8);
   // What things outside stand on, from the threshold: the ground often falls away from the wall, and kerbs, slabs and streets for walking lie on top of it.
-  const paved = (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity, asphalt?.on(x, z) ? GROUND_LIFT : -Infinity); // below 0 in yards, where the ground is drawn a little lower
+  const paved = (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity, asphalt?.on(x, z) || -Infinity); // below 0 in yards, where the ground is drawn a little lower
   for (const s of shops) s.level = (u, d) => { const x = s.x + s.nz * u + s.nx * d, z = s.z - s.nx * u + s.nz * d, y = ctx.heightAt(x, z); return y + paved(x, z, y) - s.y; };
   let turn = 0;
   for (const s of shops) {
