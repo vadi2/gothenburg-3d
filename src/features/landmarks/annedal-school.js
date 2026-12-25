@@ -17,6 +17,7 @@ const UP = [0, 1, 0], SEA = 2; // y is the game's own height: metres above the s
 const Y = { foot: 23.1, first: 28.7, second: 33.2, eave: 36.3, west: 34.5, shoulder: 36.8, ridge: 38.6, top: 39.7 };
 const BODY = { x0: -15.2, x1: 14.8, front: 7.37, back: -9.35 };
 const WINGS = [{ x0: -25.4, x1: -15.2, side: -1 }, { x0: 14.8, x1: 24.8, side: 1 }], Z0 = -13.6, Z1 = 11.75; // both wings reach from Z0 to Z1
+const OUT = 0.12; // how far the foot stands out: the same all round, or it gapes at the corners
 const BAY = 33.35; // top of the bays
 const LOW = [[-363.7, 1487.4], [-365.1, 1493.3], [-360.1, 1492.2], [-358.2, 1491.1], [-360, 1486.6]]; // the shelter west of the school, on the map
 
@@ -37,7 +38,7 @@ function school(p, f) {
     const top = s > 0 ? Y.eave : Y.west;
     side(all, e, 3.35, e.len - 3.35, 4, top, s > 0);
     for (const t of [1.6, e.len - 1.6]) {
-      if (s > 0) opening(all, e, t, Y.second + 0.45, 1.1, 2.3, { bars: [1, 2] }); // over each bay a small door on to its roof
+      if (s > 0) opening(all, e, t, Y.second + 0.45, 1.1, 1.75, { bars: [1, 2] }); // over each bay a small door on to its roof
       f.drain(e, t < 9 ? 3.2 : e.len - 3.2, BAY + 0.1, top, { out: 0.16 });
     }
   }
@@ -48,7 +49,7 @@ function school(p, f) {
     const out = along(w.side < 0 ? w.x0 : w.x1, Z0, Z1, w.side), inn = [along(near, BODY.front, Z1, -w.side), along(near, Z0, BODY.back, -w.side)];
     side(all, out, 1.8, out.len - 1.8, 4, Y.eave, false);
     for (const e of inn) { // the short walls beside the bays
-      field(f, e, RED, 0, e.len, Y.foot, Y.eave); base(f, e, FOOT, low, Y.foot, 0.08); cornices(all, e, Y.eave);
+      field(f, e, RED, 0, e.len, Y.foot, Y.eave); base(f, e, FOOT, low, Y.foot, OUT); cornices(all, e, Y.eave);
       opening(all, e, e.len / 2, Y.second + 0.75, 0.8, 1.4, { bars: [1, 1] });
     }
     { const e = along(near, BODY.back, -5.5, -w.side); field(f, e, RED, 0, e.len, Y.west - 0.2, Y.eave); } // above the body's lower eaves on the west side
@@ -97,15 +98,15 @@ function strip({ f, g, foot, first, second }, e, t, w, top) {
 function side(all, e, t0, t1, n, top, clock) {
   const { p, f, g, low, foot, first, second } = all, s = (t1 - t0) / n;
   // Strips at the ends and between, the large window, a window of a pair and its distance from the middle: less in narrow bays.
-  const [END, MID, BIG, W, U] = s > 5.35 ? [1.1, 1.6, 2.1, 1.3, 0.9] : s > 4.5 ? [0.8, 1.2, 2.1, 1.2, 0.75] : [0.8, 1.2, 1.6, 1, 0.6];
-  base(f, e, FOOT, low, foot, 0.1); field(f, e, RED, 0, e.len, foot, top); cornices(all, e, top);
+  const [END, MID, BIG, W, U] = s > 5.35 ? [1.1, 1.6, 2.1, 1.3, 0.9] : s > 4.5 ? [0.8, 1.2, 2.1, 1.2, 0.75] : [0.8, 1.2, 1.6, 1, 0.7];
+  base(f, e, FOOT, low, foot, OUT); field(f, e, RED, 0, e.len, foot, top); cornices(all, e, top);
   for (let k = 0; k <= n; k++) { const end = k === 0 || k === n, w = end ? END : MID; strip(all, e, t0 + s * k + (k === 0 ? END / 2 : k === n ? -END / 2 : 0), w, top); }
   if (clock) { const P = on(e), c = t0 + s, y = first - 1.05; for (const [r, d, hex] of [[0.4, 0.13, CORNICE], [0.33, 0.14, SASH]]) for (let i = 0; i < 16; i++) { const q = (k) => P(c + Math.cos((k * Math.PI) / 8) * r, y + Math.sin((k * Math.PI) / 8) * r, d); f.tri(hex, P(c, y, d), q(i), q(i + 1), [e.n[0], 0, e.n[1]]); } g.block(...at(e, c), ...e.n, 0.04, y, y + 0.24, 0.16, VENT); }
   for (let k = 0; k < n; k++) {
     const c = t0 + s * (k + 0.5), high = top - second > 2.9;
     opening(all, e, c, foot + 0.65, BIG, 3.3, { round: true, bars: [2, 2] });
     for (const u of [-U, U]) { opening(all, e, c + u, first + 0.55, W, 2.4); opening(all, e, c + u, second + (high ? 0.3 : 0.2), W, high ? 2.3 : 0.62, { bars: [1, high ? 2 : 0] }); }
-    const y = foot - 1.25; if (y > p.ground(...at(e, c, 0.4)) + 0.15) for (const u of [-0.8, 0.8]) f.window(...at(e, c + u, 0.1), ...e.n, y, 1, 0.75, { frame: SASH, bar: SASH, fw: 0.05, out: 0.02, bars: [1, 0], lit: 0.2, depth: 0.12 });
+    const y = foot - 1.25; if (y > p.ground(...at(e, c, 0.4)) + 0.15) for (const u of [-0.8, 0.8]) f.window(...at(e, c + u, OUT), ...e.n, y, 1, 0.75, { frame: SASH, bar: SASH, fw: 0.05, out: 0.02, bars: [1, 0], lit: 0.2, depth: 0.12 });
   }
 }
 
@@ -114,7 +115,7 @@ function bay(all, sx, sz) {
   const { p, f, g, low } = all, X = (v) => (sx < 0 ? v : -v - 0.4), W = sz > 0 ? BODY.front : BODY.back, Z = (v) => W + sz * (v - 7.37), top = BAY;
   const pts = [[-15.2, 10.4], [-14.3, 10.4], [-11.9, 8.12], [-11.9, 7.37]].map(([x, z]) => [X(x), Z(z)]); if (sx * sz > 0) pts.reverse(); // left to right as seen from outside
   const back = [X(-15.2), W];
-  for (let i = 0; i < 3; i++) { const e = edge(pts[i], pts[i + 1]); base(f, e, FOOT, low, Y.foot, 0.08); field(f, e, RED, 0, e.len, Y.foot, top); f.block(...at(e, e.len / 2), ...e.n, e.len + 0.1, top - 0.2, top + 0.15, 0.2, CORNICE); teeth(g, e, YELLOW, 0, e.len, top - 0.45, top - 0.2, 0.12); f.block(...at(e, e.len / 2), ...e.n, e.len, Y.first - 0.1, Y.first + 0.1, 0.16, CORNICE); }
+  for (let i = 0; i < 3; i++) { const e = edge(pts[i], pts[i + 1]); base(f, e, FOOT, low, Y.foot, OUT); field(f, e, RED, 0, e.len, Y.foot, top); f.block(...at(e, e.len / 2), ...e.n, e.len + 0.1, top - 0.2, top + 0.15, 0.2, CORNICE); teeth(g, e, YELLOW, 0, e.len, top - 0.45, top - 0.2, 0.12); f.block(...at(e, e.len / 2), ...e.n, e.len, Y.first - 0.1, Y.first + 0.1, 0.16, CORNICE); }
   f.tri(SHEET, [back[0], top + 0.1, back[1]], [pts[1][0], top + 0.1, pts[1][1]], [pts[2][0], top + 0.1, pts[2][1]], UP);
   for (const [a, b] of [[0, 1], [2, 3]]) f.tri(SHEET, [back[0], top + 0.1, back[1]], [pts[a][0], top + 0.1, pts[a][1]], [pts[b][0], top + 0.1, pts[b][1]], UP);
   const e = edge(pts[1], pts[2]), c = e.len / 2, y = Y.foot + 0.1;
@@ -127,9 +128,9 @@ function bay(all, sx, sz) {
 /** The end of a wing: yellow piers at the corners, a row of round ornaments, blind panels, and a low gable with a square top. `m` = 1 or -1: which half has the window. */
 function gable(all, e, m) {
   const { f, g, low, p } = all, L = e.len, P = on(e), N = [e.n[0], 0, e.n[1]], mid = L / 2, T = (t) => (m < 0 ? t : L - t);
-  base(f, e, FOOT, low, Y.foot, 0.12); field(f, e, RED, 0, L, Y.foot, Y.shoulder); cornices(all, e, Y.second + 3.6);
+  base(f, e, FOOT, low, Y.foot, OUT); field(f, e, RED, 0, L, Y.foot, Y.shoulder); cornices(all, e, Y.second + 3.6);
   for (const t of [1, L - 1]) strip(all, e, t, 2, Y.shoulder);
-  for (const u of [-1.6, 1.6]) { const y = Y.foot - 1.25; if (y > p.ground(...at(e, mid + u, 0.4)) + 0.15) f.window(...at(e, mid + u, 0.12), ...e.n, y, 1, 0.75, { frame: SASH, bar: SASH, fw: 0.05, out: 0.02, bars: [1, 0], lit: 0.2, depth: 0.12 }); }
+  for (const u of [-1.6, 1.6]) { const y = Y.foot - 1.25; if (y > p.ground(...at(e, mid + u, 0.4)) + 0.15) f.window(...at(e, mid + u, OUT), ...e.n, y, 1, 0.75, { frame: SASH, bar: SASH, fw: 0.05, out: 0.02, bars: [1, 0], lit: 0.2, depth: 0.12 }); }
   // Ground floor: five round ornaments in a band of yellow.
   f.block(...at(e, mid), ...e.n, L - 4, Y.first - 1.7, Y.first - 0.3, 0.05, YELLOW);
   for (const t of spread(2, L - 2, 5)) { g.block(...at(e, t), ...e.n, 0.86, Y.first - 1.43, Y.first - 0.57, 0.07, RED); plate(g, P, N, t, Y.first - 1, 0.3, 0.3, 0.1, YELLOW); plate(g, P, N, t, Y.first - 1, 0.2, 0.2, 0.11, RED); }
@@ -177,7 +178,7 @@ function small(p, f) {
   ring.forEach((a, i) => {
     const e = edge(a, ring[(i + 1) % ring.length]);
     if (e.len > 8) { side(all, e, 0.3, e.len - 0.3, Math.round(e.len / 5.6), top, false); return; }
-    base(f, e, FOOT, low, all.foot, 0.1); field(f, e, RED, 0, e.len, all.foot, top); cornices(all, e, top);
+    base(f, e, FOOT, low, all.foot, OUT); field(f, e, RED, 0, e.len, all.foot, top); cornices(all, e, top);
   });
   // The corner at the east is cut off: neither roof may reach over it, and a flat piece closes what they leave open.
   lid(f, ring, [0, 0], top + 0.03, SHEET);
