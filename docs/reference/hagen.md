@@ -44,4 +44,16 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
   The same photo shows the school in the background: yellow plaster with a foot of granite under an orange hipped roof.
 - **Seen in the photo of 2025:** the roofs of the villas, one by one; a dormer on both sides of every home in the rows and half-hipped ends, on orange tiles in one of the four; the brown shallow roofs of the flats, cream walls and white balconies on two of them.
 - **A guess:** the windows and doors of the church, its walls inside the tower's foot, on which side three of the blocks have their balconies, the walls of the rows, the preschool, the new school wings and the villas.
-- **Not there yet:** the houses with dark flat roofs at x -5110 to -4980, z 3300 to 3400, and the grey blocks west of the flats; the school yard, paths, walls and fences.
+- **Not there yet:** the grey blocks west of the flats; the school yard, paths, walls and fences.
+
+## Lokattsbacken, west of the school (T69)
+
+121 houses, garages and sheds in place of the boxes at x -5203 to -4960, z 3240 to 3558 (`pipeline/lokattsbacken.json`, `src/buildings/districts/lokattsbacken.js`): four towers in two pairs, four long blocks of flats,
+36 two-storey houses like boxes with their sheds and links, three rows of homes, and four villas. The street name is OpenStreetMap's.
+
+- **Measured in the city's base map and height model:** outlines and eaves. The towers have their eaves at 49, 52, 48 and 45 m above the sea, five or six storeys. Two of the long blocks go down the hill in three steps, 1.1 and 1.7 m each.
+  The rows have eaves 2.3 m higher on the side of the way in than on that of the garden, so their ridge stands off the middle.
+- **Seen in the photo of 2025:** white walls on towers, blocks and boxes; dark grey flat roofs with a white edge on the boxes; brown-grey roofs on the flats, a white one on the northernmost tower; solar panels on four blocks' slopes, on that tower and
+  on two of the boxes; balconies on the south or the west side of the long blocks; brown tiles on the rows and two of the garages, a white roof on one garage.
+- **A guess:** the height of the lower part between the two towers of each pair, which the survey leaves out: four storeys, as high as the balconies beside it, which it has. Where doors and windows are, and the walls of the rows and the villas.
+- **Not there yet:** the beech hedges round the gardens of the boxes, the terraces on the towers' tops, the yard between the blocks.

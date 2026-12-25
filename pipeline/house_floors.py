@@ -22,7 +22,7 @@ AREAS = {
     # T70
     "grimmered-south": (["Grimmered"], (-5000, 3650, 0, 5000)),
     "skar": (["Skår"], (-9999, 1700, 9999, 9999)), "kalleback": (["Kallebäck"], None),  # T55
-    "grimmered-west": ([None], (-5000, 2500, -4000, 5000)),
+    "grimmered-west": ([None], (-5300, 2500, -4000, 5000)),
     # T53
     "krokslatt": (["Krokslätt"], (0, 2300, 3000, 4000)),
     # T48: north of the river. The outlines run on past the box and over the water.

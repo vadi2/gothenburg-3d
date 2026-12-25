@@ -20,7 +20,7 @@ export function settle(buildings) {
   for (const b of own) {
     const floor = houseAt(FLOORS, b.r[0]);
     b.dips = 1; // the villas stand on slopes
-    if (floor) b.floor = floor[2];
+    if (floor) b.floor ??= floor[2]; // some have one of their own
     if (b.rc) b.rc = paler(b.rc, BLUE);
   }
   return giveDoors(own, DOORS);
