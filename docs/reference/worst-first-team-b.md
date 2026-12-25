@@ -180,7 +180,7 @@ The strip north of z -2545 has real houses since #1541; until then it held the b
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 72-13 | The crane yard round 1437,-2540 | A few yellow boxes, red containers and open skips on worn paving. | Yellow parts of cranes in long rows, lorries, frames of steel, close together on pale, dusty ground. | A seen | from above |
+| 72-13 | The crane yard round 1437,-2540 | Yellow masts and jibs in rows, red containers and open skips. No lorry, no car. | Red and white cars in a row before the halls at 1435,-2574; a white mobile crane with its boom up at 1461,-2583; rusty frames and machines close together along the quay. | A seen | from above |
 | 72-19 | The nursery yard at 258,-2600 | Lawn with paths, two small sand pits with play things, a fence. | Sand and paving nearly all over, a blue and an orange round play ground, large sand boxes, a green edge in the east. | A seen | 258,-2560, 25 m up, yaw 0 |
 | 72-20 | The car park south-east of the depot, 1115,-1945 | Empty paving with three containers. | Two double rows of bays with about 40 cars. | A seen | 1110,-1900, 25 m up, yaw 0 |
 
@@ -331,7 +331,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 72-2 | The rest of Brunnsboskolan, x 90 to 210, z -2650 to -2500 | #1541 | The long slab, the halls and the wings in dark grey round asphalt yards. Left: the painted games. |
 | 72-3 | The works at 1300,-2157 | #1541 | Stacks of grey-roofed cabins round three sides of a paved court. |
 | 72-4 | 1228,-2295; 1218,-2328; 1262,-2328 | #1541 | The three sheds are gone. The ground is cracked paving, in A red-brown gravel. |
-| 72-9, the towers | 328,-2646; 355,-2610; 332,-2702; 372,-2701; and the low square house 235,-2550 | #1541 | Four towers in place and shape, a paler grey than in A; the square house under a dark hipped roof. Left: that house has two raised blocks about 15 m long on its roof, in the game three small boxes. |
+| 72-9, the towers | 328,-2646; 355,-2610; 332,-2702; 372,-2701; and the low square house 235,-2550 | #1541 | Four towers in place and shape, a paler grey than in A; the square house under a dark hipped roof. |
 | 72-10 | The long slabs 423,-2665 and 397,-2560 and the garages east of them | #1541 | Grey slabs, dark flat garages, asphalt between them. Left: the parked cars. |
 | 72-12, in the west | The works at -770,-2630 and -533,-2631 | #1541 | Dark grey roofs, a white south end on the second, asphalt round both. |
 | 68-3 | The ends by the tram line: 3778,-1587; 3801,-1615; 3826,-1643; 3848,-1668 | #1506 | Each has a wing of its own in orange tiles, with broad dormers. |
