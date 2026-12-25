@@ -19,8 +19,8 @@ const SCHOOL = metal('#8f5b48', '#565d64', { brick: 1, ridge: [1, 0], pitch: 0.4
 const FLATS = { style: LAMELLA, walls: ['#dcd8cd'], roof: 'flat', felt: '#8c9091', cap: '#dadbd8', balcony: { cols: ['#dcd8cd'], every: 3, from: 1, min: 14, to: [0.6, -0.8] } };
 /** A villa under yellow-brown tiles. The colour of its walls is a guess. */
 const VILLA = { style: WOOD, walls: ['#e8e2d2'], roof: 'gabled', felt: '#c08a58' };
-/** One step of a house on a slope: its ground floor stands at the lower end, and over the roof of the step below it has windows and balconies down the hill. */
-const step = () => ({ style: LAMELLA, walls: ['#e2d3ab'], roof: 'flat', felt: '#c8643a', cap: '#b9582f', street: 1, overlook: 1, noPlant: 1, balcony: { cols: ['#8c8f8d'], every: 3, from: 1, min: 20, to: [-0.6, -0.8] } });
+/** One step of a house on a slope: its ground floor stands at the lower end, and it looks out over the roof of the step below. */
+const STEP = { style: LAMELLA, walls: ['#e2d3ab'], roof: 'flat', felt: '#c8643a', cap: '#b9582f', street: 1, noPlant: 1 };
 const flat = (wall, felt, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof: 'flat', felt, cap: '#c9cdcb', ...more });
 /** Flats under a roof of tiles without windows in it; with `balcony`, or plain. */
 const tiled = (wall, felt, balcony) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', tiles: 1, felt, lights: 0, ...(balcony ? { balcony } : { plain: 1 }) });
@@ -65,11 +65,11 @@ const HOUSES = [
   // Homes for the old and schools farther south.
   [4177.3, -993.7, SCHOOL], [4177.7, -980.2, SCHOOL], [4180.1, -965.8, { ...SCHOOL, ridge: [0.92, 0.39] }], [4299, -986, flat('#e6dfcf', '#50575c')], [4385, -869, low('#e2d3ab', '#b0705a')], [4086, -583, low('#e6d9b8', '#c4683f', { pitch: 0.6, dormers: 2 })],
   [4488, -676, low('#eceae3', '#b0785a')],
-  // The house that climbs its hill in steps of orange sheet: two with a terrace before the flats above, the top one and its wing at the road.
-  [4175.9, -797.7, step()], [4180, -803, step()], [4186.5, -805.6, low('#e2d3ab', '#c8643a', { sheet: '#c8643a', street: 1, overlook: 1, art: [{ kind: 'entrance', near: [4188, 807.8], y: 3, hood: 1.4 }] })], [4169.6, -825.8, low('#e2d3ab', '#c8643a', { sheet: '#c8643a' })],
+  // The house that climbs its hill in steps of orange sheet: two with a terrace before the flats above, the top one and a wing up the hill.
+  [4175.9, -797.7, STEP], [4180, -803, STEP], [4186.5, -805.6, metal('#e2d3ab', '#c8643a', { street: 1, overlook: 1, art: [{ kind: 'entrance', near: [4188, 807.8], y: 3, hood: 1.4 }] })], [4169.6, -825.8, metal('#e2d3ab', '#c8643a')],
   // Two parts that are entered through the house beside them: the dark wooden one at the end of a row, and the wing of a villa in Björkekärr, with that villa.
   [4363.9, -1801, { style: WOOD, brick: 1, walls: ['#5d4637'], roof: 'flat', felt: '#7a5c48', shut: 1 }], [4442.3, -312, { ...VILLA, shut: 1 }], [4432.3, -314.3, VILLA],
-  // Two houses of flats with grey roofs and a low link; the brick house on the highway with a dormer over every other window; the arched hall by the railway.
+  // Two houses of flats with grey roofs and a low link; the brick house with a row of small dormers on both long sides; the arched hall by the railway.
   [4001.6, -1800.3, FLATS], [4010.3, -1810.8, { ...FLATS, balcony: undefined }], [4020.1, -1819.7, FLATS],
   [2498.4, -1930, { style: LAMELLA, plain: 1, walls: ['#8c4f42'], brick: 1, roof: 'hipped', pitch: 0.75, sheet: '#ae5048', dormers: 1, stack: 0, lights: 0 }],
   [3586, -2131.2, { style: INDUSTRY, walls: ['#c3c8c4'], roof: 'round', pitch: 0.7, steep: 1, sheet: '#c3c8c4' }],

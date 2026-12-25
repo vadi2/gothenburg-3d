@@ -37,7 +37,7 @@ For `torpa-hospital.js`, `torpa-school.js` and `pipeline/blocks/torpa_hospital_o
 
 ## The stepped house, the pair of flats, the school in the wood and the arched hall
 For `torpa_slope.py`, `torpa_two_houses.py` and `missing_houses.json`.
-- **The stepped house, 4180,-807.** Base map: its outline; the garden at 52.7 m and the road at 63.5 m above the sea; eaves at 55.7 to 59.8 m at the garden and 66.3 m at the road. [A]: three steps under orange roofs, a wing along the road.
+- **The stepped house, 4180,-807.** Base map: its outline; the garden at 52.7 m and the road at 63.5 m above the sea; eaves at 55.7 to 59.8 m at the garden and 66.3 m at the road. [A]: three steps under orange roofs, a wing up the hill at the north-western end.
   The game's ground climbs only about 6 m there, so the steps in the game are lower than the real ones.
 - **Two houses with a link, 4001,-1800 and 4020,-1820.** Base map: outlines and eaves. [A]: flat grey roofs.
 - **The school, 4180,-980.** Base map: outline and eaves. [A]: three roofs with valleys between them.
@@ -50,7 +50,7 @@ For `torpa_slope.py`, `torpa_two_houses.py` and `missing_houses.json`.
 - The white of the slabs' walls, and all walls that only show their upper edge from above.
 - Red brick on the works' three halls.
 - That the school has plain doors and low windows at the road.
-- The windows and gates of the arched hall, the balconies of the pair of flats and of the stepped house, and the walls of all of them but the brick house.
+- The windows and gates of the arched hall, the balconies of the pair of flats, and the walls of all of them but the brick house.
 
 ## Not done
 - The solar panels on the bent home, 3972,-1520: the game lays them only on a straight roof.
