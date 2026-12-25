@@ -2,7 +2,7 @@
 And the strips of grass outside them that the map does not know, along quays, streets and houses, where terrain.js would draw paving And the reverse: grey fields, forecourts and depots that terrain.js would draw as grass (T42).
 
 Usage: python3 -I pipeline/inner_yards.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, pyproj, pyshp, shapely, 11 GB of memory and six minutes)
-Run after build_city.py, split_blocks.py and car_park_ground.py. Running it twice changes nothing.
+Run after build_city.py, split_blocks.py, car_park_ground.py and level_streets.py, whose heights tell what is a bank. Running it twice changes nothing.
 
 Source: Ortofoto 2025 by Göteborgs Stad, CC0, taken before the leaves came out.
 What is a yard: ground from which one sees house walls, and no street, in most directions. The map knows few of them, and what it has mapped stays.
