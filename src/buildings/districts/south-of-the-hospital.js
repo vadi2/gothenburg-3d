@@ -1,0 +1,80 @@
+// Beyond the southern edge of the map, z 4480 to 4860 (pipeline/beyond_edge.py ... south): the south of Högsbohöjd and Högsbotorp, the old hospital and the works by the motorway.
+// Roofs, floors and the walls that face south were read by eye off the city's aerial photo of 2025; the other walls are taken to be like them. docs/reference/suburbs.md
+import { INDUSTRY, LAMELLA } from '../styles.js';
+import { LOOKS as BEYOND } from './beyond-hogsbo.js';
+import { settleHouses } from './settle.js';
+
+const { southDark, southNew, southTower, southGarage } = BEYOND;
+const flat = (walls, felt, more) => ({ style: LAMELLA, walls: [walls], roof: 'flat', felt, cap: '#6d767d', board: 0.3, plain: 1, ...more });
+const works = (walls, felt, more) => ({ style: INDUSTRY, walls: [walls], roof: 'flat', felt, cap: felt, ...more });
+/** An open parking deck as in parking-west.js, for the cars of ../../features/roof-cars.js. */
+const deck = (col) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: '#a9a79f', walls: ['#a9a79f'], roof: 'flat', cap: '#a9a79f', board: 1.1, deck: [col], noPlant: 1, paved: 1, street: 1 });
+const RED = '#8c4635', TILES = '#b0623e'; // the old hospital: its brick stands beside the new one in the architects' photo
+
+export const LOOKS = {
+  // Three floors under low roofs of sheet, blue-grey or brown. `dale`: the long house in fourteen parts, set off against each other, with solar cells to the south.
+  slopeSlab: { ...southDark, sheet: '#525f61' },
+  slopeBlue: { ...southDark, sheet: '#56646e' },
+  slopeBrown: { ...southDark, sheet: '#6d6966' },
+  slopeDale: { ...southDark, sheet: '#606e79', pitch: 0.22, roof: 'gabled' },
+  slopeDaleSun: { ...southDark, sheet: '#606e79', pitch: 0.22, roof: 'gabled', solar: { to: [0, -1] } },
+  oldHospital: { style: LAMELLA, walls: [RED], brick: 1, roof: 'gabled', pitch: 0.42, felt: TILES, tiles: 1, eaves: 0.3, plain: 1, grounded: 1 },
+  oldHospitalLong: { style: LAMELLA, walls: [RED], brick: 1, roof: 'gabled', pitch: 0.3, sheet: '#96553d', eaves: 0.2, plain: 1, grounded: 1 },
+  oldHospitalLow: { style: LAMELLA, walls: [RED], brick: 1, roof: 'gabled', pitch: 0.3, felt: '#8a6a58', tiles: 1, eaves: 0.3, plain: 1 },
+  // White houses of after 2000 round two yards, under almost flat pale sheet.
+  newWhite: { ...southNew, walls: ['#e6e4dc'], felt: '#98a2aa', cap: '#8a949c', fresh: 1, balcony: { cols: ['#d5d8d8'], every: 2, to: [0, -1] } },
+  newGrey: { ...southNew, walls: ['#d3d0c6'], felt: '#626f7a', fresh: 1, balcony: { cols: ['#c9cccb'], every: 2 } },
+  newTiled: { ...southNew, walls: ['#e0dacb'], roof: 'gabled', pitch: 0.2, felt: '#b2583c', tiles: 1, fresh: 1, balcony: { cols: ['#c9cccb'], every: 2, to: [-1, 0] } },
+  newTeal: { ...southNew, walls: ['#d9d6cc'], roof: 'gabled', pitch: 0.15, tiles: undefined, sheet: '#7d99a3', fresh: 1 },
+  tower: { ...southTower, felt: '#54626d' },
+  school: flat('#a9694f', '#74797c', { brick: 1, cap: '#a35a44' }),
+  schoolRed: flat('#a9694f', '#a8605c', { brick: 1, cap: '#a35a44' }),
+  preschool: flat('#c9b79a', '#7d858b'),
+  shops: flat('#cfcbbf', '#5f6a71', { cap: '#b9c6bd' }),
+  sportsHall: works('#a9694f', '#74797c', { cap: '#a35a44' }),
+  // A big hall for football under a roof in low steps, and a smaller one beside it; the walls are a guess.
+  arena: works('#7c868d', '#5b6873'), tank: works('#a5a39b', '#55636a', { plain: 1, blind: 1, gable: '#a5a39b' }),
+  worksDark: works('#8f9294', '#57626a'), worksPale: works('#b9bab6', '#66717a'), worksPlum: works('#8c3f3a', '#7a5f70'), worksTiled: works('#b9a98c', '#b5714f'),
+  southDeck: deck('#8f8d88'), southDeckPale: deck('#aeb0aa'),
+  office: flat('#cfd0cc', '#5f6c77', { seed: 255 }),
+};
+for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.grounded = 1;
+
+const HOUSES = [
+  // Lamellas along Lantmilsgatan, and the yards on both sides of the tram line
+  [-2836.6, 4526.8, 'slopeSlab'], [-2624.3, 4539.8, 'slopeSlab'], [-2707.3, 4564.5, 'slopeSlab'], [-2792.4, 4580, 'slopeSlab'], [-2579.6, 4589.1, 'slopeSlab'], [-2661.8, 4595.7, 'slopeSlab'], [-2752.7, 4603.9, 'slopeSlab'],
+  [-2869.6, 4580.9, 'slopeSlab'], [-2864.1, 4809.1, 'slopeBlue'], [-2788.7, 4831.8, 'slopeBlue'], [-2423.9, 4501.9, 'slopeBlue'], [-2366.3, 4551.8, 'slopeSlab'], [-2432.6, 4657.1, 'slopeBlue'], [-2447.4, 4721.6, 'slopeBlue'],
+  [-1938.9, 4557.3, 'slopeBlue'], [-1947, 4660.8, 'slopeBrown'], [-2013.5, 4686.2, 'slopeBrown'], [-2033.2, 4763.1, 'slopeBrown'], [-2121, 4808.6, 'slopeBlue'],
+  [-2696.1, 4682.4, 'slopeDaleSun'], [-2646.3, 4681.8, 'slopeDale'], [-2615.7, 4699.6, 'slopeDale'], [-2614.4, 4745.8, 'slopeDale'], [-2612.7, 4792, 'slopeDale'], [-2584.4, 4812, 'slopeDaleSun'], [-2557.2, 4836.5, 'slopeDale'],
+  [-2558.3, 4890.9, 'slopeDale'], [-2593.6, 4913.8, 'slopeDaleSun'], [-2627.7, 4885.1, 'slopeDale'], [-2655.8, 4857.6, 'slopeDaleSun'], [-2690.2, 4831.1, 'slopeDale'], [-2717.2, 4716.9, 'slopeDale'], [-2696.3, 4751.4, 'slopeDaleSun'],
+  [-2249.4, 4494.9, 'oldHospital'], [-2223.8, 4547.6, 'oldHospital'], [-2223.7, 4612.1, 'oldHospital'], [-2177.3, 4580.9, 'oldHospital'], [-2177.7, 4644.6, 'oldHospital'], [-2111.2, 4589.6, 'oldHospitalLong'], [-2011.7, 4543.2, 'oldHospitalLow'],
+  [-2172.8, 4744.3, 'newWhite'], [-2176.8, 4780.4, 'newWhite'], [-2181.9, 4817.9, 'newWhite'], [-1928, 4754.4, 'newGrey'], [-1917.2, 4796.6, 'newGrey'], [-2350.9, 4850.2, 'newGrey'], [-2402.1, 4853.8, 'newGrey'],
+  [-2269.2, 4859.1, 'newTiled'], [-2439.8, 4834.2, 'newTeal'], [-2117.6, 4751.6, 'tower'],
+  [-2395.1, 4799.9, 'schoolRed'], [-2366.7, 4813.5, 'schoolRed'], [-2371.3, 4762.4, 'school'], [-2338.2, 4802.2, 'school'], [-2281.8, 4783.7, 'school'], [-2412.7, 4781, 'school'], [-2291.6, 4726.4, 'sportsHall'],
+  [-2038.1, 4619.2, 'preschool'], [-2008.9, 4643.1, 'preschool'], [-2103.1, 4676.5, 'preschool'], [-2754.6, 4702.9, 'shops'], [-2064.6, 4837.6, 'shops'],
+  [-2792.1, 4711.8, 'southDeckPale'], [-2834.5, 4726.9, 'southDeckPale'], [-2543.8, 4715, 'southDeck'],
+  [-2876.8, 4501.4, 'southGarage'], [-2726.8, 4625.6, 'southGarage'], [-2629.6, 4631.4, 'southGarage'], [-2797.3, 4640.3, 'southGarage'],
+  [-3405.7, 4832.4, 'arena'], [-3312.5, 4801.5, 'worksDark'], [-3002.4, 4604.2, 'tank'], [-2964, 4616.4, 'tank'],
+  // East of the motorway
+  [-1669.5, 4484.4, 'worksPlum'], [-1580.7, 4509.6, 'worksDark'], [-1652.3, 4533.4, 'office'], [-1641.3, 4595.9, 'office'], [-1671.1, 4548.2, 'worksDark'], [-1549.5, 4593.9, 'worksPale'], [-1627.4, 4667.4, 'worksDark'],
+  [-1516.4, 4678.8, 'worksTiled'], [-1669.2, 4738.4, 'worksPale'], [-1508.2, 4800.2, 'worksDark'], [-1616.2, 4817.6, 'worksPale'], [-1702.2, 4841.7, 'worksDark'], [-1555.8, 4799, 'worksPale'], [-1499.4, 4858.6, 'worksDark'],
+];
+
+/** The cars on the decks, as in parking-west.js: x east, y north. Those in the north of the first are caravans and campers in the photo. */
+export const CARS = [
+  { on: [-2543.8, -4715], way: [1, 0], cars: [[-2557, -4669.3], [-2557, -4672], [-2557, -4675.2], [-2557, -4678.5], [-2557, -4684.2], [-2557, -4687.4], [-2557, -4690.6], [-2557, -4693.4], [-2557, -4696.5], [-2557, -4699.5], [-2557, -4703], [-2557, -4706.2],
+    [-2543, -4669.7], [-2543, -4672.8], [-2543, -4684.8], [-2543, -4687.7], [-2543, -4690.6], [-2543, -4693.6], [-2543, -4699.7], [-2543, -4702.7], [-2543, -4706], [-2543, -4709.2],
+    [-2529, -4671.8], [-2529, -4677.6], [-2529, -4683.5], [-2529, -4686.5], [-2529, -4689.6], [-2529, -4692.4], [-2529, -4695.3], [-2529, -4698.3], [-2529, -4701.2], [-2529, -4704],
+    [-2557.5, -4722.9], [-2557.5, -4729.6], [-2557.5, -4739.7], [-2557.5, -4746.8], [-2557.5, -4749.3], [-2557.5, -4756.6],
+    [-2545.5, -4717.5], [-2545.5, -4722.5], [-2545.5, -4737], [-2545.5, -4739.5], [-2545.5, -4742], [-2545.5, -4748.7], [-2545.5, -4753.6], [-2545.5, -4757.2],
+    [-2540.5, -4720.2], [-2540.5, -4722.8], [-2540.5, -4725.4], [-2540.5, -4732.5], [-2540.5, -4739.5], [-2540.5, -4741.9], [-2540.5, -4744.3], [-2540.5, -4756.4],
+    [-2528.7, -4715.8], [-2528.7, -4718.3], [-2528.7, -4720.8], [-2528.7, -4723.2], [-2528.7, -4725.6], [-2528.7, -4728], [-2528.7, -4730.4], [-2528.7, -4739.9]] },
+  { on: [-2792, -4712], way: [0.18, -0.98], cars: [[-2799.3, -4678.4], [-2792.4, -4677], [-2789.7, -4676.5], [-2787.1, -4676.3], [-2800, -4690.7], [-2797.5, -4690.2], [-2794.7, -4689.3], [-2792.2, -4688.8], [-2787.5, -4687.7], [-2786.3, -4693.2], [-2798.6, -4695.9], [-2791.4, -4694.2], [-2801.4, -4709.3], [-2796.3, -4707.9], [-2789.7, -4725.2], [-2788.7, -4730.6], [-2793.8, -4731.3], [-2779.6, -4722.4], [-2798.1, -4743.2], [-2795.4, -4742.8], [-2787.1, -4742], [-2778.8, -4740.6], [-2775.9, -4739.8]] },
+  { on: [-2834.5, -4727], way: [0.18, -0.98], cars: [[-2846.1, -4712], [-2845.6, -4725], [-2842.3, -4724.5], [-2839.4, -4723.3], [-2838.3, -4728.5], [-2829.1, -4721.8], [-2842.7, -4741.6], [-2834.4, -4740], [-2831.8, -4739.7]] },
+];
+
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, { southGarage, ...LOOKS });
+  for (const b of buildings) if (LOOKS[b.look]?.deck) b.rc = undefined; // `deck` instead of the colour in the layer 'roofs'
+  return found;
+}
