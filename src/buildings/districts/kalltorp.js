@@ -49,6 +49,7 @@ export const LOOKS = {
   kallOffices: { style: MODERN, walls: ['#e3e1da'], roof: 'flat', cap: '#e9e8e4', felt: '#606c74', works: OFFICE_ROOF },
   kallTorpaYellow: flats(YELLOWS), kallTorpaYellowSouth: flats(YELLOWS, sunny('#e2e1db')), kallTorpaYellowBrown: flats(['#dcc585'], sunny('#7d5040')), kallPeachFlats: flats(['#d9a67c', '#d5a077'], sunny('#e2e1db')),
   kallCopper: { style: LAMELLA, walls: ['#b0725a'], brick: 1, roof: 'flat', cap: '#a9c2b4', felt: '#8fb0a1', ...sunny('#dddbd4') }, kallGym: hall('#d8cfb8'),
+  kallPaleSheet: { ...flats(WHITES), sheet: '#bcc6cb' }, // two new houses west of the fire station
   kallSheet: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled' },
   kallBox: hall('#dcdcd8'),
   // Porches, verandas and rooms built on to a house, from the city's base map (pipeline/kalltorp-sheds.json).
@@ -140,6 +141,7 @@ const HOUSES = [
   [3842, -1417, 'kallTorpaCream'], [3796, -1421, 'kallTorpaCream'], [3808, -1437, 'kallTorpaCream'], [3819, -1452, 'kallTorpaCream'], [3830, -1468, 'kallTorpaCream'],
   // Two blocks under copper by the stream; four new houses in the south, and two wings of flats with a low part between them.
   [3843, -1536, 'kallCopper'], [3812, -1543, 'kallCopper'], [3788, -1519, 'kallCopper'], [3799, -1530, 'kallCopper'],
+  [3720, -1322, 'kallPaleSheet'], [3750, -1311, 'kallPaleSheet'],
   [3818, -525, 'kallSheet'], [3793, -517, 'kallSheet'], [3833, -500, 'kallSheet'], [3808, -486, 'kallSheet'],
   [3772, -451, 'kallSheet'], [3784, -466, 'kallSheet'], [3763, -458, 'kallLong'],
 ];
