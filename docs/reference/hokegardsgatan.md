@@ -48,7 +48,9 @@ Sources: street photos of September 2024 and April 2025 along both streets on Ka
 - (1497,3496) and (1471,3483) have no brown boards in the gable: with those the windows would no longer be level with the balconies.
 - The dark red foot of 1331 and the shop fronts' red-brown ones are not there; every slab stands on the game's grey plinth.
 - No shops: at the north ends of 1331, 1416, 1471, 1497 and 1531, the last in a low building in front of the gable, and where the white boards of 1560 begin.
-- The ground between the slabs is partly car parks of asphalt; the game has lawn.
+- The ground between the slabs of Krokslätts Parkgata (x 1300 to 1690, z 3330 to 3530), off the photos of 2017 and 2021, in which the shadows lie on opposite sides: asphalt from the street up to the northern ends, with bays along both
+  sides of the street; asphalt and bays below the southern ends and by the pre-school; a paved way along the second slab. In the middle there is lawn. The asphalt is in `pipeline/asphalt_yards.py`, eleven rows of bays that the map lacks,
+  with as many cars as in one of the two photos, in `pipeline/toltorp_bays.py`. Good to about half a metre. South of Hökegårdsgatan the game still has lawn where there are car parks.
 
 ## Chimneys
 Where the chimneys and vents stand on each of the 50 houses is read by eye off the city's aerial photo of 2021 (CC0), roof by roof, to about half a metre (`src/buildings/districts/hokegardsgatan-stacks.js`). Pale plaster or sheet on most of them, red brick on the others. Their height (0.9 to 1 m) and exact size are guesses.

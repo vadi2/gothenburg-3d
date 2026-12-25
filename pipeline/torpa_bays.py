@@ -48,14 +48,16 @@ def lanes(out):
                 yield [*p[:2], *p[-2:], round(100 * sum(beside) / len(beside))]
 
 
-def main(out="public/data"):
+def main(out="public/data", rows=ROWS):
+    """rows: those of another district, see toltorp_bays.py; the lanes of a car park are only looked for here."""
     bays, fill = [], []
-    for x0, z0, x1, z1, n, cars, *turn in ROWS:
+    for x0, z0, x1, z1, n, cars, *turn in rows:
         ends = [round(v * 10) for v in (x0, -z0, x1, -z1)]
         square = (math.degrees(math.atan2(z0 - z1, x1 - x0)) + 90) % 180
         bays.append([*ends, n, LONG, WIDE, round(turn[0] if turn else square, 1)])
         fill.append([*ends, round(100 * cars / n)])
-    fill += lanes(out)
+    if rows is ROWS:
+        fill += lanes(out)
     for name, new in (("bays", bays), ("car-park-fill", fill)):
         path = pathlib.Path(out) / f"{name}.json"
         text = path.read_text()
