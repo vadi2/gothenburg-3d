@@ -50,6 +50,7 @@ python3 -I pipeline/baltespannar_square.py public/data       # the setts round t
 python3 -I pipeline/market_square.py public/data             # Kungstorget: setts from the market hall to the quay
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
 python3 -I pipeline/arsenal_yard.py public/data              # the yard of Kronhuset: for walking only, lanterns, benches
+python3 -I pipeline/beyond_edge.py houses data-raw public/data  # real houses beyond the eastern edge of the map; before the next line
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
 python3 -I pipeline/school_pavilions.py public/data           # three houses the map lacks, by the sports hall in Lunden
 python3 -I pipeline/ghosts.py public/data                   # takes away houses only a machine has seen (pipeline/ghosts.json)
@@ -59,7 +60,10 @@ python3 -I pipeline/set_roofs.py public/data                # flat or pitched, o
 python3 -I pipeline/missing_houses.py public/data            # houses the map lacks, or has only a corner of
 python3 -I pipeline/cut_levels.py public/data              # inner city: outlines whose roof jumps, cut into houses with a height each
 python3 -I pipeline/roof_colours.py data-raw public/data    # roof colours from the city's aerial photo (600 MB, fetched once)
+python3 -I pipeline/beyond_edge.py roofs data-raw public/data   # the roofs of the houses beyond the edge
+python3 -I pipeline/munkeback_courts.py public/data          # the gravel walk and the planted courts of Nya Munkebäck
 python3 -I pipeline/krokslatt_sheds.py public/data          # garages, sheds and halls of Krokslätt that the map misses, with their roof colours
+python3 -I pipeline/around_houses.py public/data             # aisles end at the wall of their car park, once more for the one krokslatt_sheds.py adds
 python3 -I pipeline/krokslatt_courts.py public/data         # lawns in the courts of three blocks in Krokslätt
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
 python3 -I pipeline/wall_colours.py public/data             # colours of villa walls, read by eye off the leaning houses in those photos (after roof_colours.py)
@@ -74,6 +78,7 @@ python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of ca
 python3 -I pipeline/asphalt_yards.py public/data            # yards of asphalt that no map outlines; always after car_park_ground.py
 python3 -I pipeline/build_terrain.py data-raw public/data
 node pipeline/estate_lawns.mjs public/data                  # lawn between the post-war blocks of the suburbs
+python3 -I pipeline/garden_ground.py data-raw public/data   # lawn in place of paving in Kålltorp's yards and gardens
 python3 -I pipeline/yards_east.py public/data               # gardens and school yards in Överås and Kärralund; after build_terrain.py and car_park_ground.py
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 ```
