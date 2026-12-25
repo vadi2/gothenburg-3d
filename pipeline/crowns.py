@@ -1,8 +1,8 @@
 """Evergreens, woods that no map has and surveyed trees, from the City of Gothenburg's own data, and how tall trees are (T46).
 
 Usage: python3 -I pipeline/crowns.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, pyproj, pyshp, shapely, tifffile)
-Run after build_trees.py; it changes trees.json, trees.bin and rocks.json (see OVERGROWN), and writes canopy.json and canopy.bin. Run beyond_edge_green.py after it, every time: that
-puts back the trees beyond the edge of the map and widens canopy.json to the frame trees.js reads. The two together change nothing when run again.
+Run after build_trees.py; it changes trees.json, trees.bin and rocks.json (see OVERGROWN), and writes canopy.json and canopy.bin. Run beyond_edge_green.py and golf_bunkers.py after it, every
+time: it takes out the trees beyond the edge of the map, and may put some back in the yard of the golf course.
 
 Sources, both by Göteborgs Stad, CC0, no account needed (that of the heights: canopy.py):
   Ortofoto 2025  the aerial photo, taken before the leaves came out: bare crowns are rough and grey-brown, lawns smooth and green
@@ -29,7 +29,7 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import canopy
-from build_city import polys, rings, write
+from build_city import CLIP, polys, rings, write
 from build_trees import BELT_ROOM, BELTS, GRID, ROWS, STRIP, THICKETS
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
 
@@ -241,10 +241,21 @@ def snapped(found):
     return q[np.lexsort((q[:, 0], q[:, 0] // 640, q[:, 1] // 640))]
 
 
+def city_only(trees, land):
+    """The layers trees and landuse without what beyond_edge_green.py adds beyond the edge of the map."""
+    margin = CLIP.buffer(0.3)  # places are stored to 4 dm
+    for name, v in trees["trees"].items():
+        q = np.reshape(v, (-1, 2))
+        trees["trees"][name] = [int(k) for k in q[shapely.contains_xy(margin, q / 10)].ravel()]
+    inside = lambda item: CLIP.buffer(0.2).contains(shapely.make_valid(shapely.Polygon(np.reshape(item["r"][0], (-1, 2)) / 10, [np.reshape(h, (-1, 2)) / 10 for h in item["r"][1:]])).representative_point())
+    trees["woods"] = [w for w in trees["woods"] if inside(w)]
+    return trees, [l for l in land if inside(l)]
+
+
 def main(raw="data-raw", out="public/data"):
     raw, out, t0 = pathlib.Path(raw), pathlib.Path(out), time.time()
     layer = lambda name: json.loads((out / f"{name}.json").read_text())
-    data = layer("trees")
+    data, land = city_only(layer("trees"), layer("landuse")["landuse"])
     for name in ("city", "cityneedle", "scotspine", "seen"):
         data["trees"].pop(name, None)
     young = data["trees"].pop("young", None)
@@ -289,7 +300,7 @@ def main(raw="data-raw", out="public/data"):
     x, y = np.meshgrid(WEST + (np.arange(SIDE) + 0.5) * CELL, NORTH - (np.arange(SIDE) + 0.5) * CELL)
     away = cKDTree(np.concatenate([known, city])).query(np.c_[x.ravel(), y.ravel()])[0]
 
-    land, houses, water = layer("landuse")["landuse"], paint((b["r"] for b in layer("buildings")["buildings"]), False), paint(w["r"] for w in layer("water")["water"] if "r" in w)
+    houses, water = paint((b["r"] for b in layer("buildings")["buildings"]), False), paint(w["r"] for w in layer("water")["water"] if "r" in w)
     bare = paint((l["r"] for l in land if l["c"] in OPEN), False) & ~houses
     chance = learn(F, away < 2, bare.ravel() & (away > FAR))
 
@@ -364,7 +375,7 @@ def main(raw="data-raw", out="public/data"):
     if young:
         data["trees"]["young"] = young  # last in the list
     write(out / "trees.json", data)
-    write(out / "canopy.json", {"rows": canopy.squares(tall, np.concatenate([known, seen / 10]), forest, WEST, NORTH)})
+    write(out / "canopy.json", {"rows": canopy.framed(canopy.squares(tall, np.concatenate([known, seen / 10]), forest, WEST, NORTH), WEST)})
     print(f"{new.sum()} surveyed trees added, {(new & needle).sum()} of them conifers, {time.time() - t0:.0f} s")
 
 

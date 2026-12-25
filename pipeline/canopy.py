@@ -21,6 +21,7 @@ TILES = ("1200320203", "1200320212", "1200320221", "1200320230")
 EARTH = 6378137                 # m, of the map projection
 EAST, SOUTH = 1, -3             # m from where the map has a tree to where the city has it
 SQUARE = 10                     # m
+WEST, NORTH, ACROSS = -4200, -3000, 884  # canopy.json: m east and south of its first square, and squares in a row. trees.js has the first two as well
 LETTERS = [0, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 25]  # m, letters 0 to 9, then a, b, ...
 LEAST = 5                       # m, the lowest crown that gets a tree of its own
 CROWN = 0.3                     # radius of a crown as a share of the tree's height, about that of a lime
@@ -90,3 +91,8 @@ def squares(tall, trees, woods, west, north):
     wanted = ndimage.binary_dilation(near) | woods.reshape(n, SQUARE, n, SQUARE).any((1, 3))
     steps = np.abs(high[..., None] - np.array(LETTERS)).argmin(-1) * (wanted & (high >= LETTERS[1] - 1))
     return [{"h": "".join("0123456789abcdefghij"[v] for v in row)} for row in steps]
+
+
+def framed(rows, west):
+    """Rows that begin at west, filled up to the frame of canopy.json."""
+    return [{"h": ("0" * ((west - WEST) // SQUARE) + r["h"]).ljust(ACROSS, "0")} for r in rows]

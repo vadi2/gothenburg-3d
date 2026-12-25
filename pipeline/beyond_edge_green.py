@@ -31,8 +31,6 @@ NEAR = shapely.union_all([CLIP.buffer(ROUND, join_style="mitre"), *STRIPS.values
 WIDE = -4300, -4600, 4800, 2700             # m west, south, east, north: what is fetched
 SMALL = 20                                  # m2, as in build_city.py
 WOOD = 150                                  # m2, as in build_trees.py
-# canopy.json: m east and south of its first square, and how many squares of 10 m a row has. trees.js has the first two as well. crowns.py fills those of the city
-WEST, NORTH, ACROSS = -4200, -3000, 884
 SQUARES = {"east": (3700, 1920, 2120), "southwest": (-4200, -3030, 2610)}  # west, north and side of a square round each strip, m
 TILES = {"east": (3000, -1000, 5000, 2000), "southwest": (-5000, -5000, -1000, -3000)}  # and whole km round it: west, south, east, north
 # Sand in the yard of the school at (3870, 430), traced from the city's aerial photo of 2025, m
@@ -51,10 +49,6 @@ def fetch(raw, name):
 
 def shape(ring_list):
     return shapely.make_valid(shapely.Polygon(np.reshape(ring_list[0], (-1, 2)) / 10, [np.reshape(h, (-1, 2)) / 10 for h in ring_list[1:]]))
-
-
-def outside(item):
-    return not CLIP.buffer(0.2).contains(shape(item["r"]).representative_point())
 
 
 def lawns(raw):
@@ -120,22 +114,14 @@ def evergreens(raw, areas):
 def main(raw="data-raw", out="public/data"):
     raw, out, t0 = pathlib.Path(raw), pathlib.Path(out), time.time()
     layer = lambda name: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))
-    land = [l for l in layer("landuse")["landuse"] if not outside(l)]
+    data, land = crowns.city_only(layer("trees"), layer("landuse")["landuse"])
     beyond = lawns(raw)
     pack.write_layer(out / "landuse.json", {"landuse": land + beyond})
-
-    data = layer("trees")
     margin = CLIP.buffer(0.3)  # places are stored to 4 dm
-    for name, v in data["trees"].items():
-        q = np.reshape(v, (-1, 2))
-        data["trees"][name] = [int(k) for k in q[shapely.contains_xy(margin, q / 10)].ravel()]
-    data["woods"] = [w for w in data["woods"] if not outside(w)]
     young = data["trees"].pop("young", None)
-    left = (crowns.WEST - WEST) // canopy.SQUARE
-    rows = [r["h"] if len(r["h"]) == ACROSS else "0" * left + r["h"] for r in layer("canopy")["rows"]]
-    rows = np.array([list(r.ljust(ACROSS, "0")) for r in rows])
-    x, y = np.meshgrid(WEST + (np.arange(ACROSS) + 0.5) * canopy.SQUARE, -NORTH - (np.arange(len(rows)) + 0.5) * canopy.SQUARE)
-    rows[~shapely.contains_xy(CLIP, x, y)] = "0"
+    rows = np.array([list(r["h"]) for r in layer("canopy")["rows"]])
+    x, y = np.meshgrid(canopy.WEST + (np.arange(canopy.ACROSS) + 0.5) * canopy.SQUARE, -canopy.NORTH - (np.arange(len(rows)) + 0.5) * canopy.SQUARE)
+    rows[~shapely.contains_xy(CLIP.buffer(canopy.SQUARE / 2, join_style="mitre"), x, y)] = "0"  # what touches the city stays
 
     city, needle = crowns.surveyed(raw)
     houses = [shape(b["r"]) for b in layer("buildings")["buildings"] if len(b["r"][0]) > 6]
@@ -183,7 +169,7 @@ def main(raw="data-raw", out="public/data"):
         data["woods"] += [{"r": rg} for p in woods if (rg := rings(p.simplify(1.5)))]
         # Heights, only beyond the line
         letters = np.array([list(r["h"]) for r in canopy.squares(tall, np.concatenate([known, np.reshape(found["seen"], (-1, 2))]), forest, west, north)])
-        n, a, b = len(letters), (-north - NORTH) // canopy.SQUARE, (west - WEST) // canopy.SQUARE
+        n, a, b = len(letters), (-north - canopy.NORTH) // canopy.SQUARE, (west - canopy.WEST) // canopy.SQUARE
         x, y = np.meshgrid(west + (np.arange(n) + 0.5) * canopy.SQUARE, north - (np.arange(n) + 0.5) * canopy.SQUARE)
         r, c = np.nonzero(shapely.contains_xy(strip, x, y))
         rows[a + r, b + c] = letters[r, c]

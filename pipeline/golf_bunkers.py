@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import pack
+import crowns, pack
 from build_city import dm, polys, rings
 
 COURSE = {"golf_course", "fairway", "green", "rough", "tee"}
@@ -29,23 +29,20 @@ def sand(raw, course):
     """The white patches on the course, as polygons in m."""
     found = []
     x0, y0, x1, y1 = (int(np.floor(v / 1000)) for v in course.bounds)
-    for i in range(x0, x1 + 1):
-        for j in range(y0, y1 + 1):
-            path = raw / "orto-jpg" / f"2025_{i}_{j}.jpg"
-            if not path.exists():
+    tiles = [(i, j) for i in range(x0, x1 + 1) for j in range(y0, y1 + 1)]
+    for (i, j), path in zip(tiles, crowns.photo(raw, tiles)):
+        a = np.asarray(Image.open(path).convert("RGB")).astype(int)
+        white = (a.min(2) >= WHITE) & (a.max(2) - a.min(2) <= GREY)
+        here = Image.new("1", (a.shape[1], a.shape[0]))
+        for p in polys(course):
+            ImageDraw.Draw(here).polygon([((x - i * 1000) / PIXEL, ((j + 1) * 1000 - y) / PIXEL) for x, y in p.exterior.coords], fill=1)
+        marks, _ = ndimage.label(ndimage.binary_closing(white & np.asarray(here), iterations=2))
+        for k, box in enumerate(ndimage.find_objects(marks), 1):
+            rows, cols = np.nonzero(marks[box] == k)
+            if len(rows) * PIXEL ** 2 < LEAST:
                 continue
-            a = np.asarray(Image.open(path).convert("RGB")).astype(int)
-            white = (a.min(2) >= WHITE) & (a.max(2) - a.min(2) <= GREY)
-            here = Image.new("1", (a.shape[1], a.shape[0]))
-            for p in polys(course):
-                ImageDraw.Draw(here).polygon([((x - i * 1000) / PIXEL, ((j + 1) * 1000 - y) / PIXEL) for x, y in p.exterior.coords], fill=1)
-            marks, _ = ndimage.label(ndimage.binary_closing(white & np.asarray(here), iterations=2))
-            for k, box in enumerate(ndimage.find_objects(marks), 1):
-                rows, cols = np.nonzero(marks[box] == k)
-                if len(rows) * PIXEL ** 2 < LEAST:
-                    continue
-                x, y = i * 1000 + (cols + box[1].start) * PIXEL, (j + 1) * 1000 - (rows + box[0].start + 1) * PIXEL
-                found += polys(shapely.union_all(shapely.box(x, y, x + PIXEL, y + PIXEL)))
+            x, y = i * 1000 + (cols + box[1].start) * PIXEL, (j + 1) * 1000 - (rows + box[0].start + 1) * PIXEL
+            found += polys(shapely.union_all(shapely.box(x, y, x + PIXEL, y + PIXEL)))
     # Two tiles may each hold a part of one bunker.
     whole = shapely.union_all([p.buffer(0.1) for p in found]).buffer(0.9).buffer(-1.0)
     return [p for p in polys(whole) if p.area >= LEAST and course.contains(p.representative_point())]
