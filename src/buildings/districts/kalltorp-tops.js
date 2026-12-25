@@ -1,8 +1,8 @@
 // What stands on the roofs of Kålltorp's flats and is cut into them, house by house: dormers under sheet, terraces, roof windows, chimneys.
 // Read by eye off the city's aerial photo of 2025: places to about half a metre. Heights are guesses: a photo from above does not show them.
 // Each row: middle of the house, then its rows for ../slope-works.js.
-const RED = '#a4564e', CORAL = '#c4604c', SALMON = '#bd8268', ORANGE = '#c98659', PINK = '#b58b8c', STRAW = '#d8cda9', OLIVE = '#a0987c', WHITE = '#dedad1', GREY = '#8d8b87', PALE = '#b4b7b8';
-const GREENGLASS = '#8fb3ad', BLUEGLASS = '#9fb6c6';
+const RED = '#864740', CORAL = '#a14f3e', SALMON = '#9b6b55', ORANGE = '#a56e49', PINK = '#947273', STRAW = '#b1a88b', OLIVE = '#837d66', WHITE = '#b6b3ab', GREY = '#74726f', PALE = '#7d8081';
+const GREENGLASS = '#75938e', BLUEGLASS = '#8295a2';
 export const TOPS = [
   [3257, -1774, [
     { kind: 'box', w: 4.4, d: 4, col: RED, at: [3245.5, -1788.3, 3253.1, -1782.7, 3263, -1775.2, 3269.4, -1769.9, 3277.1, -1764.2] },

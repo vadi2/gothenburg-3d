@@ -91,6 +91,7 @@ const HOUSES = [
   [3415, -1584, 'kallTorpaCream'], [3390, -1543, 'kallTorpaCream'], [3431, -1530, 'kallTorpaCream'],
   [3682, -1794, 'kallTorpaBrick'], [3616, -1741, 'kallTorpaBrick'], [3490, -1684, 'kallTorpaBrick'], [3594, -1638, 'kallTorpaBrick'], [3656, -1610, 'kallTorpaBrick'],
   [3770, -1831, 'kallTorpaBrick'], [3775, -1587, 'kallTorpaBrick'], [3728, -1566, 'kallTorpaBrick'], [3631, -1546, 'kallTorpaBrick'], [3673, -1561, 'kallTorpaBrick'], [3667, -1495, 'kallTorpaBrick'],
+  [3513, -1658, 'kallSlab', 0, 0, '#b98058'], // tiles under the solar panels
   [3602, -1707, 'kallTorpaCream'], [3638, -1772, 'kallTorpaCream'], [3737, -1635, 'kallTorpaCream'], [3754, -1675, 'kallTorpaCream'], [3710, -1678, 'kallTorpaCream'],
   [3748, -1752, 'kallTorpaCream'], [3707, -1495, 'kallTorpaCream'], [3693, -1356, 'kallTorpaCream'], [3652, -1369, 'kallTorpaCream'], [3610, -1398, 'kallTorpaCream'],
   [3670, -1457, 'kallTorpaCream'], [3727, -1812, 'kallTorpaBrown'],
