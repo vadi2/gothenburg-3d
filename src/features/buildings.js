@@ -3,6 +3,7 @@
 // A worker makes the geometry while the next features build (core/worker-buildings.js runs buildings/extrude.js).
 // All facade detail is drawn in the fragment shader (buildings/facade-shader.js), so a wall is still just one quad.
 // The rest is in src/buildings/: what a house is (classify.js), its colours, roofs, openings and what is fixed to its walls.
+import { findLanes } from '../buildings/garage-lanes.js';
 import { housesAcross } from '../buildings/houses-across.js';
 import { flatToXZArray } from '../core/geo.js';
 import { heightField } from '../core/height-field.js';
@@ -26,6 +27,7 @@ export default {
     const passages = await loadPassages(ctx);
     ctx.progress('Building the houses');
     settleHeights(ctx, buildings);
+    await ctx.load('roads').then(({ segments }) => findLanes(buildings, segments), (err) => console.warn('[buildings] no streets for the garages:', err.message)); // they open at either end then
     // Colliders (outer ring only; passages.js opens the courtyards and gateways).
     for (const b of buildings) if (!b.open) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
 

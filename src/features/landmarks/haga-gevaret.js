@@ -26,7 +26,7 @@ export default [
 
 /* ---------- the corner of 1881: plain, under a saddle roof ---------- */
 function corner(p, f, drop) {
-  const L = { band: 3.7, eave: 10.3, boards: flat('#ddd8ca'), shade: flat('#b0ab9b'), trim: flat('#e9e5d9'), clay: brick('#9c6f60'), joint: flat('#84594d'), party: [0, 4, 8], streets: [1, 2, 3] }, H = 13.4, y = L.eave, S = [4.35, 7.5];
+  const L = { band: 3.7, eave: 10.3, boards: paint('#ddd8ca', 'lap'), trim: flat('#e9e5d9'), clay: brick('#9c6f60'), joint: flat('#84594d'), party: [0, 4, 8], streets: [1, 2, 3] }, H = 13.4, y = L.eave, S = [4.35, 7.5];
   const E = round(CORNER), [west, south, cut, east, by, yardW, yardN, yardE, end] = E;
   walls(p, f, E, drop, L);
   const ts = [spread(0.4, south.len - 0.4, 12), spread(0.4, east.len - 0.4, 5)], doors = [[2, 9], [3]];
@@ -50,7 +50,7 @@ function corner(p, f, drop) {
 
 /* ---------- Husargatan 13, 1890: steep roof, round dormers, a bay along most of the front ---------- */
 function rich(p, f, drop) {
-  const L = { band: 3.8, eave: 10.6, boards: flat('#d2c6a6'), shade: flat('#a3997d'), trim: flat('#ece6d6'), clay: brick('#a06c5c'), joint: flat('#875749'), party: [0, 1, 5, 7], streets: [6] }, y = L.eave, H = 14.6, HN = 13, S = [4.6, 7.65];
+  const L = { band: 3.8, eave: 10.6, boards: paint('#d2c6a6', 'lap'), trim: flat('#ece6d6'), clay: brick('#a06c5c'), joint: flat('#875749'), party: [0, 1, 5, 7], streets: [6] }, y = L.eave, H = 14.6, HN = 13, S = [4.6, 7.65];
   const E = round(RICH), [west, end, yardE, yardS, yardW, by, M, north] = E, F = front(f, M); F.trim = L.trim;
   walls(p, f, E, drop, L);
   floors(F, [0.85, 14.65], S, L); gateway(F, 2.9);
@@ -65,7 +65,6 @@ function rich(p, f, drop) {
   f.walls(B.ring, y0, y, L.boards); for (const e of [B.left, B.face, B.right]) f.quad(L.trim, V(off(e.a, M.n, -0.7), y0 - 0.5), V(off(e.b, M.n, -0.7), y0 - 0.5), V(e.b, y0), V(e.a, y0), [e.n[0], -1, e.n[1]]); p.prism(p.grow(B.ring, 0.4), y - 0.15, y + 0.02, L.trim, RED); f.slope(p.grow(B.ring, 0.4), out(-1.35), y + 0.02, y + 1.3, RED);
   const axes = spread(0.15, B.face.len - 0.15, 6), pitch = axes[1] - axes[0]; floors(G, axes, S, L);
   for (const [i, t] of axes.entries()) { G.hood(t, S[0] + 1.94, 1.55, L.trim, i % 2 ? 'tri' : 'arc', 0.36); G.block(t, 1.15, S[1] - 0.68, S[1] - 0.32, 0.06, L.trim); if (i) G.block(t - pitch / 2, 0.22, y0, 9.75, 0.07, L.trim); }
-  G.lines(Array.from({ length: 26 }, (_, i) => y0 + 0.2 + i * 0.21), 0.025, L.shade);
   for (const e of [B.left, B.right]) front(f, e).window(e.len / 2, S[0], 0.5, 1.8, { frame: L.trim, bar: SASH, bars: [0, 1], fw: 0.09, out: 0.04, depth: 0.1 }), front(f, e).window(e.len / 2, S[1], 0.5, 1.8, { frame: L.trim, bar: SASH, bars: [0, 1], fw: 0.09, out: 0.04, depth: 0.1 });
   // The border under the eaves: a ledge, a row of square fields, small teeth and close brackets.
   for (const e of [B.left, B.face, B.right]) {
