@@ -38,4 +38,5 @@ export const ROOFS = [
   [2672, 525, 'd@0:5.4'], [2698, 523, 'u@0.2:7 d@-1.5:3.8'], [2705, 585, 'Hip u@0.3:6.5 d@0.2:3.8'], [2742, 536, 'V'], [2788, 384, 'd@0.2:3.7'],
   // Ekmanska: its front with two short wings, and the pavilion in the north-east
   [2498, 749, 'W'], [2523, 711, 'Hip'],
+  [2419, 777, '~0.24'], [2455, 778, '~0.24'], [2437, 770, '~0.24'], // the home by Ekmanska
 ];

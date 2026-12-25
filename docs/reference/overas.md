@@ -51,7 +51,7 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 - **Ekmanska** (2495,722), 1910. Seen: wings under dark sheet, two round towers on the north side of the front, a gable across the middle wing, a flat annexe in the west, a red roof and a pale terrace low between the ends of the front. **Measured:** outlines and eaves: 34.7 m above the sea for the front and the
   middle wing, 30 in the north-east, 33.9 for the annexe. The game had walls of 16.5 m all over; the front has 9.8 now. Guessed: the walls, the slopes, and that red roof and terrace are 3 m up.
 
-- **The nursing home by Ekmanska**: its two pavilions (2484,781; 2512,786) have three pale blue-grey tent roofs each (seen). The walls between them are where the photo shows the valleys.
+- **The nursing home by Ekmanska** (2437,777): two gabled wings under blue-grey sheet, a link and a low entrance (seen; outlines and eaves measured), asphalt north of it, a round terrace garden in the south, pale; that it is gravel is a guess. Its two pavilions (2484,781; 2512,786) have three pale blue-grey tent roofs each (seen). The walls between them are where the photo shows the valleys.
 
 ## Gardens
 Walls, fences and hedges stand where the city surveyed them (`pipeline/plot_edges.py`, base map, CC0): in this district and Kärralund 22 km of walls, 23 km of fences and 10 km of hedges. **Measured:** where they run. The game leaves openings in them where a path crosses, at doors, trunks and lamps (`open` in `src/yards/surveyed-edges.js`). Left out:

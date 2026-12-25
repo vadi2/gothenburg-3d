@@ -98,7 +98,8 @@ export const LOOKS = {
   ovHospitalFlat: flat(EKMAN, '#4c5358', { felt: '#4c5358' }),
   ovHospitalRed: sheeted('#a5503f', { walls: [EKMAN], roof: 'skillion', pitch: 0.12, falls: [0, -9000], shut: 1 }),
   ovHospitalDeck: flat(EKMAN, '#e0ddd2', { deck: ['#d2ccbd'], shut: 1 }),
-  ovNursing: sheeted('#54575b', { walls: ['#dcd3bd'], pitch: 0.35 }),
+  ovNursing: sheeted('#5c666e', { walls: ['#dcd3bd'], pitch: 0.24 }), // the home itself: two wings and a link
+  ovNursingEntry: flat('#dcd3bd', '#5c666e', { felt: '#4c5358' }),
   ovNursingTent: sheeted('#75838a', { walls: ['#dcd3bd'], roof: 'pyramidal', pitch: 0.35 }), // its pavilions, under three pale tents each
   // The school at Lilla Danska Vägen: roofs of one slope on both sides of a flat white one, grey links across them, wings in the east.
   ...Object.fromEntries(Object.entries({ N: [2300, 9000], S: [2300, -9000], W: [-9000, 100], E: [9000, 100] }).map(([side, falls]) =>
@@ -341,7 +342,10 @@ const HOUSES = {
     [2503, 754],
   ],
   ovNursing: [
-    [2437, 778],
+    [2419, 777], [2455, 778], [2437, 770],
+  ],
+  ovNursingEntry: [
+    [2437, 762],
   ],
   ovNursingTent: [
     [2487, 772], [2482, 781], [2487, 790], [2510, 777], [2515, 786], [2510, 795],
@@ -480,7 +484,7 @@ export function settle(buildings) {
   // The map gives some of these villas no kind; gardens only come to houses that are villas (src/yards/plots.js).
   for (const b of buildings) {
     if (b.look?.startsWith('ov') && houseAt(surveyed, b.r[0])) b.e = b.h; // measured at the eaves: a pitched roof starts there, see isMeasured()
-    if (!/^ov(Boards|Render|Steep|Flat|Semi|Glass|Hospital)/.test(b.look)) continue;
+    if (!/^ov(Boards|Render|Steep|Flat|Semi|Glass|Hospital|Nursing$)/.test(b.look)) continue;
     if (!b.c && !/Semi/.test(b.look)) b.c = 'detached';
     const door = houseAt(DOORS, b.r[0]);
     if (door) b.doors = door.slice(2);
