@@ -3,7 +3,7 @@
 // Other walls are a guess, but for the flats, whose cream and white shows in the aerial photo. The church and its hall: features/landmarks/alvsborgs-kyrka.js. docs/reference/hagen.md
 import { boxMiddle, houseAt, settleHouses } from './settle.js';
 import { settleVillas } from './hagen-west.js';
-import { LAMELLA, STONE } from '../styles.js';
+import { LAMELLA } from '../styles.js';
 
 const plaster = (wall, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', ...more });
 const flats = (to) => plaster('#e4d6ac', { pitch: 0.24, balcony: { to, cols: ['#eceae4'], every: 2, min: 5 } });
@@ -11,9 +11,9 @@ const flats = (to) => plaster('#e4d6ac', { pitch: 0.24, balcony: { to, cols: ['#
 export const LOOKS = {
   hagenRow: plaster('#e4e1d8', { roof: 'half_hipped', pitch: 0.55, lights: 0 }),
   hagenFlats: flats([-0.5, -0.86]), hagenFlatsWest: flats([-0.86, 0.5]),
-  hagenSchool: { style: STONE, walls: ['#ead48c'], plain: 1, foot: [1.1, '#948f86'], roof: 'hipped', pitch: 0.85, tiles: 1 },
+  hagenSchool: plaster('#ead48c', { foot: [1.1, '#948f86'], roof: 'hipped', pitch: 0.85, tiles: 1 }),
   hagenSchoolSmall: plaster('#ead48c', { foot: [0.6, '#948f86'], pitch: 0.85, tiles: 1 }),
-  hagenSchoolNew: plaster('#c9c5bb', { pitch: 0.22, sheet: '#64737b', hall: 1 }),
+  hagenSchoolNew: plaster('#c9c5bb', { pitch: 0.22, sheet: '#4c565c', hall: 1 }),
   hagenPreschool: plaster('#d9d2c2', { pitch: 0.32, hall: 1 }),
 };
 
@@ -21,7 +21,7 @@ export const LOOKS = {
 const NAMED = [
   [[-4949.9, 3113.9, 'hagenFlatsWest', 0, 0, '#8d7a6b']], [[-4909.4, 3113.6, 'hagenFlatsWest', 0, 0, '#8d7a6b']], [[-4940.9, 3164.6, 'hagenFlatsWest', 0, 0, '#8d7a6b']],
   [[-4904.8, 3059.8, 'hagenFlats', 0, 0, '#927b6d']], [[-4981.2, 3192.9, 'hagenFlats', 0, 0, '#927b6d']],
-  [[-4954.6, 3431.8, 'hagenSchool', 0, 0, '#cf7145'], 'W Hip'], [[-4972.9, 3453.4, 'hagenSchoolSmall', 0, 0, '#cf7145'], 'u@1:3 D@0:5'],
+  [[-4954.6, 3431.8, 'hagenSchool', 0, 0, '#e08c58'], 'W Hip'], [[-4972.9, 3453.4, 'hagenSchoolSmall', 0, 0, '#e08c58'], 'u@1:3 D@0:5'],
   [[-4954.2, 3479.4, 'hagenSchoolNew']], [[-4987, 3506, 'hagenSchoolNew']], [[-4928.1, 3415.9, 'hagenPreschool', 0, 0, '#a8765a']],
 ];
 
@@ -35,7 +35,7 @@ const VILLAS = [
   [-4921, 3329, 'UD@-1:5'], [-4917, 3229, 'W'], [-4912, 3373, 'u@0:3'], [-4910, 3303, 'U@0:4 D@-2:4'], [-4905, 2944, 'u@0:3'], [-4901, 3209, ''], [-4900, 3333, ''],
   [-4899, 3275, ''], [-4898, 3421, 'D@0:4 u@0:3.5'], [-4884, 3309, 'W Hip'], [-4880, 3470, 'U@2.5:5 D@-3:4 D@2:4'], [-4876, 2942, 'W Hip'], [-4876, 3558, 'V'],
   [-4875, 3225, 'u@0:3'], [-4872, 3370, ''], [-4867, 3341, ''], [-4864, 2968, 'V L@1:4 r@1:2.5'], [-4860, 3496, 'u@-0.5:5 d@0:4'], [-4858, 3448, 'ud@0:4'], [-4854, 3418, ''],
-  [-4850, 3331, 'W'], [-4848, 2985, 'W ~0.3'], [-4848, 3520, ''], [-4841, 2950, 'V L@0:4'], [-4841, 3542, 'Hip'], [-4836, 3359, 'D@3:3.5'], [-4832, 3322, 'V L@0:4'],
+  [-4850, 3331, 'W'], [-4848, 2988, 'W ~0.3'], [-4848, 3520, ''], [-4841, 2950, 'V L@0:4'], [-4841, 3542, 'Hip'], [-4836, 3359, 'D@3:3.5'], [-4832, 3322, 'V L@0:4'],
   [-4832, 3382, 'u@0:3.5'], [-4830, 3031, 'W'], [-4828, 3480, ''], [-4822, 3438, 'V'], [-4821, 2985, 'V L@1:3.5'], [-4821, 3407, 'u@0:3 D@0:3.5'],
   [-4820, 3509, 'Hip u@0:3 d@0:3'], [-4813, 3533, 'V'], [-4811, 3109, 'W'], [-4809, 3363, 'U@0.3:5 D@-0.5:2.5'], [-4807, 3056, 'V L@0:4'], [-4806, 3311, 'Hip'],
   [-4804, 3075, 'Hip'], [-4803, 3465, ''], [-4802, 3344, 'W'], [-4801, 3433, 'U@-1.3:5'], [-4796, 2995, 'W Hip'], [-4796, 3506, 'u@0:2.5 d@0.3:3'],
