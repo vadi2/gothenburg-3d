@@ -351,7 +351,8 @@ export const extruder = {
             const m = (door - 0.5) / bays, rise = -soil(door - 1) - sink;
             if (!levelDoor(m, rise) && rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
-          const storeysHere = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : Math.min(floors, SOBER - 1) + (look?.tight ? TIGHT : 0) + (style !== PLAIN && (look?.pairs || look?.sober || look?.terrace || look?.tip) ? SOBER : 0), inward = ri ? !!look?.well : court?.includes(i),
+          const gable = (style === LAMELLA || fire || blind) && !mh && [0.25, 0.5, 0.75].some((m) => upAt(ax + dx * m, ay + dy * m, 0) > 0.3); // goes on above the eaves: a moulding there would run right across it
+          const storeysHere = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : Math.min(floors, SOBER - 1) + (look?.tight ? TIGHT : 0) + (style !== PLAIN && (gable || look?.pairs || look?.sober || look?.terrace || look?.tip) ? SOBER : 0), inward = ri ? !!look?.well : court?.includes(i),
             allBits = (
               look?.pairs
               || look?.penny
