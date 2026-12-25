@@ -5,7 +5,7 @@ T58 looks again after every merge and strikes a row only after seeing it fixed. 
 
 **Looked at:** 24 and 25 December 2026, Standard, 14:00. T54, T56 and T57 in `3f216484` or `a4d5cfcb`, what #1337 and #1340 changed there in `856bfabc` (Stabbegatan, Robertshöjd, Spåntorget and Stora Torp again in `12a0ba5d`); T53 in `9777f2c2`; T52 in `9484aecc`, parts of it closer in `149d1fac`; T51 and T55 in `149d1fac`. The new hipped roofs of #1233 were checked at sixteen places in all districts (`9777f2c2`): no roof there got worse.
 Skår north of z 1700, Grimmered and Toltorp street by street in `0bfd36cd`; Kålltorp and Änggården south of z 2900 in `12a0ba5d`.
-The open rows of Landala, Johanneberg, Överås and Kärralund again in `12a0ba5d`. What waits in #1269 (T53) is still listed. Brunnsbo, Slätta Damm and Härlanda (T72 to T74) for the first time in `7c796217`. Marklandsgatan and Grimmered's western edge again after #1398, and T54's and T57's ground tile by tile from above, in `98042b6b`. The villas south and west of Grimmered after #1404, and T62's and T55's ground tile by tile, in `9f4d497b`. T67's ground tile by tile, and Landala's roofs after #1412, in `31b306e0`.
+The open rows of Landala, Johanneberg, Överås and Kärralund again in `12a0ba5d`. What waits in #1269 (T53) is still listed. Brunnsbo, Slätta Damm and Härlanda (T72 to T74) for the first time in `7c796217`. Marklandsgatan and Grimmered's western edge again after #1398, and T54's and T57's ground tile by tile from above, in `98042b6b`. The villas south and west of Grimmered after #1404, and T62's and T55's ground tile by tile, in `9f4d497b`. T67's ground tile by tile, T51's ground tile by tile, and Landala's roofs after #1412, in `31b306e0`.
 **Heights** are Team B's since #1126. The eaves in the game now come from the city's base map; the rows name the ones that are plainly wrong. Floors follow from the eaves.
 Every block with more than a dozen houses has been compared with the photo from above. Walls, doors and ground floors are compared only where the museum's books describe them.
 
@@ -20,9 +20,9 @@ Numbers such as 53-2 stay with their row.
 - *Seen*: visible in the photo. *Measured*: counted or computed. *Written*: the book says so, and a house may have been rebuilt since; check the roof in A. Walls that no source describes are marked "not known".
 
 **Whose row it is.** Since 25 December the ground is split among 24 sessions, and a row belongs to the session whose ground it lies on. Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
-- **T51:** 51-11 · **T59:** 51-2, 51-10, 59-1, 59-2
+- **T51:** 51-11 to 51-19 · **T59:** 51-2, 51-10, 59-1, 59-2
 - **T52:** 52-1, 52-5, 52-7, 52-8, 52-10, 52-14, 52-18 to 52-25 · **T60:** 52-2, 52-3, 52-4, 52-9, 52-11, 52-12, 52-15, 52-16 · **T61:** 52-13, 61-1 to 61-8
-- **T53:** 53-7, 53-22, in 53-9 the houses south of z 2300 · **T65:** 53-6, 53-11, the rest of 53-9 · **T62:** 62-1 to 62-6, 53-20, 53-21 · **T63:** 63-1 to 63-7, 53-19
+- **T53:** 53-7, 53-22, in 53-9 the houses south of z 2300 · **T65:** 53-6, 53-11, 65-1, the rest of 53-9 · **T62:** 62-1 to 62-6, 53-20, 53-21 · **T63:** 63-1 to 63-7, 53-19
 - **T54:** 54-8, 54-16, 54-17, 54-20, 54-22 to 54-34 · **T64:** 64-1 to 64-11
 - **T55:** 55-14 to 55-20 · **T66:** 55-9, 66-1
 - **T56:** 56-23, 56-24 · **T67:** 56-7, 56-16, 56-20, 67-1 to 67-11 · **T68:** 68-1 to 68-10, 56-3, 56-21, 56-22; T67's are 3926,-1573 in 68-1, and in 68-6 the northern court and the asphalt yard
@@ -76,6 +76,14 @@ The three houses that stood in the game and not in A (2228,182; 2346,27; 2945,60
 | 51-10 | The tall houses at 730,2740 (six parts between 2680 and 2790) | The two northern low houses are planted since #1366. The four others are plain blue-grey sheet, bare rock between the houses. | Rows of solar panels over all four, a pale grey edge round them; the yards between the houses planted. | A seen | 699,2825, 67 m up, yaw 20 |
 | 59-2 | The bent block, 204,1450 | Plain orange tiles. | Fields of solar cells along the south-western slope, on both sides of the bend. | A seen | from above |
 | 59-1 | The nursery's yard, 370,1660 | Lawn with trees. | A yard of sand and rubber with climbing frames, sheds and a fence, right up to the block. | A seen | from above |
+| 51-12 | The parking deck, 715,2330 (x 690 to 740, z 2292 to 2375) | An office of three glazed floors with a flat roof and plant on it. | An open deck with about forty cars, a ramp along its eastern side with planting between; a small grey stair house at each end. | A seen | 760,2340, 20 m up, yaw -90 |
+| 51-13 | Johannebergskyrkan, 795,1790 | No tower; a small round turret at the north-eastern end. | A tall square tower with a pointed copper top at the south-western corner, 796,1812: its shadow reaches past the parish house, 50 m away. No turret in the north-east. How high it is: not measured. | A seen | 800,1870, 25 m up, yaw 0 |
+| 51-14 | The large institute on the hill, 480,1790 | One flat pale blue roof with four strips of glass. | Folded roofs in several heights, solar cells on nearly all of them, between the northern and southern half a glazed street that bends, a long light well with plant in the south. | A seen | from above; 440,1870, 30 m up, yaw 0 |
+| 51-15 | The institute at 625,1990 | One block in brick under one flat pale blue roof. | Parts of several heights with near-black roofs: the largest in the north-east, open plant in the middle, a low pale part in the south-west. | A seen | 640,1950, 20 m up, yaw 200 |
+| 51-16 | The link between Kårhuset and its northern wing, 432,1988 | A flat dark grey roof. | A copper-green roof higher than its neighbours, lower in the middle. The wing north of it (442,1950) is grey-brown, not blue. | A seen | from above |
+| 51-17 | The yard inside the angular block, 1000,1770 | Lawn and paths. | Lawn only in the north. In the south asphalt, with two rows of about eight and seven narrow white roofs over parking, 994,1755 and 1010,1780. | A seen | from above |
+| 51-18 | The school, 1077,1822, and its yard | The gym under an orange-red hipped roof; grey asphalt with a painted pitch. | The gym flat and mid grey, in two heights. A pitch of green turf at 1067,1845, a smaller one at 1032,1845, low curved walls and trees between them. | A seen | from above |
+| 51-19 | Solar cells: 625,1805 and 575,1800; 645,2280 and 660,2340; 745,2110 | Plain red, black and grey roofs. | 625 and 575: long fields on the red roofs; the white lower roof south of 625 has green glass in it. 645 and 660: nearly the whole roof. 745: the eastern wing. | A seen | from above |
 | 51-11 | The yard at 1205,1920 and the house beside it, 1224,1920 | Lawn; plain grey roof. | Asphalt with about ten cars and containers; solar panels over the whole roof. | A seen | from above |
 
 ## T52: Norra Guldheden, Guldheden, Änggården
@@ -118,6 +126,7 @@ The three houses that stood in the game and not in A (2228,182; 2346,27; 2945,60
 | 53-20 | Toltorpskyrkan, 790,3798 | A box with eaves at 13.6 m and tall arched windows, under a black roof. | A low white wooden hall with a round window, under a hipped slate-grey roof, about as high as the villas. | A21 seen (short shadow); walls `toltorp.md` | 735,3860, 35 m up, yaw 20 |
 | 53-21 | Round the crossing south of it: slabs at 765,3724 and 706,3789, block at 747,3842 | Grey-brown to violet roofs on the slabs. The block has one flat brown roof at 16.5 m. | The slabs' roofs are nearly black. The block has a brown roof in two heights, with a pale edge round the upper part and a pale yard deck on its south side. | A21 seen | same |
 | 53-11 | Carlanderska sjukhuset, the dark wings round 1320,1650, and the domed tower, 1349,1618 | The dormers on the dark wings have red-brown tops. The dome is red-brown. The rest is right since #1214. | The dormers are as dark as the roof. The dome looks dark grey from above, but `carlanderska.md` calls it brown copper, from photos taken on the ground: look at those again before changing it; if anything it is darker and greyer. | A seen, against `carlanderska.md` | 1390,1560, 45 m up, yaw 210 |
+| 65-1 | The four rows at 1300,1920; 1290,1955; 1280,1990; 1270,2020 | Bright red-orange, smooth. | The first three a dull brown-pink, black-brown on the northern slope, with a strip of windows along the northern eaves. The fourth paler and more orange, with terraces cut in on the south. | A seen | from above |
 
 ## T54: Skår, Kallebäck, and houses outside the districts east of x 2000
 
