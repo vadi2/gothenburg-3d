@@ -1,7 +1,7 @@
 """Real streets and paths just beyond the edge of the map, between the houses of beyond_edge.py (T16).
 
 Usage: python3 -I pipeline/beyond_edge_streets.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
-Run after build_city.py and beyond_edge.py. Running it again changes nothing: it replaces what it added before. Needs what extract_layout.py needs, and
+Run after build_city.py and beyond_edge.py. Running it again replaces what it added before; beyond_edge_parking.py must follow then, which marks the aisles of car parks there. Needs what extract_layout.py needs, and
 fetches the ways of OpenStreetMap and the city's survey of kerbs for each strip into RAW_DIR/streets-<strip>.
 
 build_city.py cuts the streets off along a straight line, and beyond it outskirts.js draws bare ribbons, without pavements. The strips that have

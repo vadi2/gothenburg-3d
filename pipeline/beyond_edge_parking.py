@@ -1,7 +1,8 @@
 """Car parks, parking bays and cars along the kerb beyond the old edge of the map, between the real houses and streets there (T14).
 
 Usage: python3 -I pipeline/beyond_edge_parking.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
-Run after beyond_edge_streets.py, bays.py, torpa_bays.py, car_park_ground.py and asphalt_yards.py, then car_park_fill.py. It only adds: what is traced by
+Run after beyond_edge_streets.py, bays.py, torpa_bays.py, car_park_ground.py and asphalt_yards.py, then car_park_bays.mjs and
+car_park_fill.py with "new". It only adds: what is traced by
 hand there stays, and running it again changes nothing. Fetches what Overture Maps has of car parks into RAW_DIR/beyond.
 
 The same steps as in the city: car_parks.py marks the aisles in roads.json, bays.py finds the other bays for bays.json, and
@@ -24,6 +25,7 @@ from build_city import CLIP, proj_geom
 BEYOND = unary_union(list(STRIPS.values()))
 ALL = unary_union([CLIP, BEYOND.buffer(0.1)])  # a car park across the old edge is in neither part by itself
 SAME = 2.2  # m: a bay whose middle is so near one that the game has is that one
+ON = 3.0    # m: and so is a whole row, if most of its bays are so near: traced a little beside where the map has it
 
 
 def fetch(raw):
@@ -48,12 +50,13 @@ def main(raw, data):
     read = lambda name: json.loads((data / f"{name}.json").read_text(encoding="utf-8"))
     rows = read("bays")["rows"]
     have = STRtree([p for r in rows for p in middles(r)])
-    new = lambda p: BEYOND.contains(p) and not len(have.query(p, predicate="dwithin", distance=SAME))
+    near = lambda p, far: len(have.query(p, predicate="dwithin", distance=far)) > 0
+    new = lambda p: BEYOND.contains(p) and not near(p, SAME)
     marks = [(r, g) for r, g in ((r, proj_geom(wkb.loads(r["geometry"]))) for r in pq.read_table(folder / "infrastructure.parquet", columns=["class", "geometry"]).to_pylist()) if new(g.centroid)]
     roads = read("roads")
     print(f"{car_parks.fix([s for s in roads['segments'] if len(s['p']) > 3 and not CLIP.contains(line_of(s))], marks)} service roads are aisles of a car park")
     pack.write_layer(data / "roads.json", roads)
-    found = [r for r in bays.find(folder, data, lambda g: new(g.centroid)) if not any(len(have.query(p, predicate="dwithin", distance=SAME)) for p in middles(r))]
+    found = [r for r in bays.find(folder, data, lambda g: new(g.centroid)) if not any(near(p, SAME) for p in middles(r)) and sum(near(p, ON) for p in middles(r)) <= r[4] / 2]
     print(f"{sum(r[4] for r in found)} bays in {len(found)} rows are new")
     for r in found:
         bisect.insort(rows, r)  # rows that others wrote keep their place, so that two branches don't meet
