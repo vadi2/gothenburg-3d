@@ -24,8 +24,8 @@ const HALL = [[-3.8, -33.7], [2.8, -29.9], [4.4, -22.2], [10.9, -16.7], [11, -1.
 const halves = ([x0, x1, z0, z1]) => (x0 < GATE[0] && x1 > GATE[1] ? [rect(x0, GATE[0], z0, z1), rect(GATE[1], x1, z0, z1)] : [rect(x0, x1, z0, z1)]);
 
 export default [
-  { name: 'Restaurant by the pool', at: [1522, 1198], also: [[1589, 1181]], origin: [1531, 1203], heading: 23.4957, door: [0, 4], fine: true, build: restaurant, solids: [rect(22.5, 37.4, 0, 1.6), rect(-35, W0, -0.4, 0.6)], fences: [rect(W0 - 0.2, 17.7, 2.95, 3.25), rect(W0 - 0.3, W0, 0.6, 3.2), rect(17.5, 17.8, 0, 3.2)] },
-  { name: 'Long house by the pool', at: [1560, 1256], origin: [1566.2, 1242.4], heading: 205.1, door: [0, 2], fine: true, open: true, solids: [...PARTS.flatMap(halves), TOWERS[0]], build: longHouse }, // the outline in the data is up to 2 m off the walls,
+  { name: 'Restaurant by the pool', at: [1522, 1198], also: [[1589, 1181]], origin: [1531, 1203], heading: 23.4957, door: [0, 4], fine: true, build: restaurant, solids: [rect(22.5, 38.4, 0, 1.6), rect(-35, W0, -0.4, 0.6)], fences: [rect(W0 - 0.2, 17.7, 2.95, 3.25), rect(W0 - 0.3, W0, 0.6, 3.2), rect(17.5, 17.8, 0, 3.2)] },
+  { name: 'Long house by the pool', at: [1560, 1256], origin: [1566.2, 1242.4], heading: 205.1, door: [0, 2], fine: true, open: true, solids: [...PARTS.flatMap(halves), TOWERS[0]], roofs: [{ ring: rect(GATE[0], GATE[1], PARTS[0][2], PARTS[0][3]), under: GATE[2], top: PARTS[0][5] }], build: longHouse }, // the outline in the data is up to 2 m off the walls,
   { name: 'Tower and covered hall by the river', at: [1621, 1241], origin: [1611.6, 1224.2], heading: 205.1, door: [0, 2], fine: true, open: true, solids: [HALL, TOWERS[1]], build: hall },
   { name: 'Kiosk on the lawn', at: [1570, 1213], origin: [1569.9, 1213.5], heading: 292.3, door: [0, 5], build: (p, f, drop) => kiosk(f, drop, 3.8, 2.35, LAWN) },
   { name: 'Kiosk by the lawn', at: [1539, 1238], origin: [1539.4, 1238.4], heading: 23.5, door: [0, 5], build: (p, f, drop) => kiosk(f, drop, 4.05, 1.75, FELT) },
@@ -171,8 +171,9 @@ function restaurant(p, f, drop, ground) {
   for (const e of es) for (const t of [0.14, e.len - 0.14]) if (e.len > 3) f.fine.block(...at(e, t), ...e.n, 0.28, 0.3, EAVES - 0.45, 0.08, WHITE);
   // The low part to the east with a terrace on top, and the taller house at its end.
   pinkWalls(f, LOW, drop, UP + 0.1, { eave: false }); f.band(LOW, UP - 0.3, UP + 0.1, 0.14, WHITE); lid(f, LOW, [45, -3], UP + 0.1, DECK);
-  for (const i of [2, 3, 4]) { const e = edges(LOW)[i]; rail(p, f, i === 4 ? [37.4, 0] : e.a, i === 4 ? [e.a[0], 0] : e.b, UP + 0.1); const k = Math.max(1, Math.round(e.len / 4)); for (let j = 0; j <= k; j++) f.block(...at(e, Math.min(e.len - 0.2, Math.max(0.2, (e.len * j) / k))), ...e.n, 0.34, 0.3, UP - 0.3, 0.1, WHITE); if (i === 2) f.row(e, k, 0.9, 1.7, 2, white({ skip: (j) => j === 1 })); }
-  pair(f, 44.2, 0.17, 1, ground(44.2, 0.7) + 0.05); rail(p, f, [W1, 0], [35.6, 0], UP + 0.1); // open where the stair arrives
+  for (const i of [2, 3, 4]) { const e = edges(LOW)[i]; rail(p, f, i === 4 ? [38.4, 0] : e.a, i === 4 ? [e.a[0], 0] : e.b, UP + 0.1); const k = Math.max(1, Math.round(e.len / 4)); for (let j = 0; j <= k; j++) f.block(...at(e, Math.min(e.len - 0.2, Math.max(0.2, (e.len * j) / k))), ...e.n, 0.34, 0.3, UP - 0.3, 0.1, WHITE); if (i === 2) f.row(e, k, 0.9, 1.7, 2, white({ skip: (j) => j === 1 })); }
+  pair(f, 44.2, 0.17, 1, ground(44.2, 0.7) + 0.05); rail(p, f, [W1, 0], [37.3, 0], UP + 0.1);
+  p.block(37.3, 38.4, -drop, UP - 0.02, 0, 1.6, WHITE); p.block(37.3, 38.4, UP - 0.02, UP + 0.1, 0, 1.62, DECK); rail(p, f, [37.3, 1.54], [38.34, 1.54], UP + 0.1); rail(p, f, [38.34, 1.54], [38.34, 0], UP + 0.1); // landing of the east stair
   pinkWalls(f, EAST, drop, 9.2, { eave: false }); f.band(EAST, 8.8, 9.25, 0.12, WHITE); lid(f, EAST, [71, 1], 9.1, FELT);
   const q = edges(EAST); for (const i of [0, 2]) { f.row(q[i], 3, 5.6, 1.2, 1.4, white()); f.row(q[i], 3, 1, 1.2, 1.6, white()); } for (const e of q) for (const t of [0.15, e.len - 0.15]) f.block(...at(e, t), ...e.n, 0.3, 0.3, 8.8, 0.08, WHITE);
   flight(p, f, 22.6, 37.3, 0.1, 1.6, ground(22.4, 0.9), UP + 0.1, drop); flight(p, f, -35, W0, -0.4, 0.6, ground(-35.2, 0.2), UP, drop);
@@ -187,7 +188,7 @@ function restaurantRoof(f) {
   q(FELT, [-34.4, y + 1, -18.6], [-23, y + 1, -16.4], [-23, y + 0.66, -8], [-34.4, y + 0.66, -8]);
   q(EAVE, v, w, b, a); q(SHEET, a, b, E(W0 + 0.4, 0), E(-41.1, 0)); q(EAVE, E(-41, -11.9), v, a, E(-41.1, 0)); f.tri(SHEET, E(-41, -11.9), E(-39, -11.9), v, [0, 1, 0]); f.tri(SHEET, E(-39, -11.9), [-39, y + 0.45, -8], v, [0, 1, 0]); q(SHEET, E(-39.9, -20.2), E(-39, -19.8), E(-39, -11.8), E(-39.9, -11.8)); for (const c of [R(-39), E(-39, -11.9)]) f.tri(SHEET, E(-39, -19.8), [-39, y + 0.45, -8], c, [-1, 0, 0]);
   f.quad(PINK, [W0, y - 0.2, -8], [W0, y - 0.2, 0], [W0, y, 0], b, [1, 0, 0]); f.tri(PINK, [W0, y - 0.2, -8], b, w, [1, 0, 0]);
-  q(SHEET, R(W0), R(W1), E(W1, -3.9), E(W0, -3.9)); q(SHEET, R(W1), R(29.9), E(29.9, -1.4), E(W1, -3.9)); q(SHEET, R(29.9), r1, se, E(29.9, -2.8));
+  q(SHEET, R(W0), R(W1), E(W1, -3.9), E(W0, -3.9)); q(SHEET, R(W1), R(29.9), E(29.9, -1.4), E(W1, -3.9)); q(SHEET, R(29.9), r1, se, E(29.9, -2.8)); f.tri(SHEET, R(29.9), E(29.9, -2.8), E(29.9, -1.4), [1, 0, 0]);
   for (let u = -24; u < 39.5; u += 1.8) { const r = R(u), z = u < W1 ? -3.9 : u < 29.9 ? -3.9 + (u - W1) * 0.262 : -2.8 + (u - 29.9) * 0.24; f.fine.quad(SEAM, [u, r[1] + 0.03, r[2]], [u + 0.06, r[1] + 0.03, r[2]], [u + 0.06, y + 0.03, z], [u, y + 0.03, z], [0, 1, 0]); }
 }
 
