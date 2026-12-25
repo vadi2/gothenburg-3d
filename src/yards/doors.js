@@ -60,7 +60,7 @@ export function* placeDoorThings(ctx) {
   };
   /** Is (x, z) free ground? */
   const open = (x, z) => {
-    if (ctx.blockedAt(x, z) || ctx.baysAt?.(x, z) || terrain.rockAt?.(x, z) || terrain.woodAt?.(x, z) > 0.4) return false;
+    if (ctx.blockedAt(x, z) || ctx.baysAt?.(x, z) || ctx.pitchAt?.(x, z) || terrain.rockAt?.(x, z) || terrain.woodAt?.(x, z) > 0.4) return false;
     if (onPath(x, z) || onPavement(x, z)) return false;
     if (rails.at(x, z).some(([ax, az, bx, bz]) => distSqToSegment(x, z, ax, az, bx, bz) < 9)) return false;
     return !ctx.postAt?.(x, z, 0.4);
