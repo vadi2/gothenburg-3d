@@ -370,7 +370,7 @@ export default {
       const first = firstInLine(x, v, path);
       if (first) { v.waits = first; return refuse(x, v, path); }
       let room = v.type.length + MIN_GAP;
-      for (const at of exit.zebras) if (at - ZEBRA_STOP < room) room = at + ZEBRA_STOP + v.type.length; // nor stand on a zebra behind it
+      for (const at of exit.zebras) { const [from, to] = stretch(exit, at); if (at - from < room) room = at + to + v.type.length; } // nor stand on a zebra behind it
       for (const [o, h] of x.holders) {
         if (h.to === exit && o.lane !== exit) room += o.type.length + MIN_GAP;
         if (h.from === lane && (h.to === exit || o.side === v.side)) continue; // following each other, or side by side
@@ -718,19 +718,48 @@ export default {
         for (let j = Math.floor((z - r) / FOOT); j <= Math.floor((z + r) / FOOT); j++) { const c = footCells.get(i * 65537 + j); if (c) yield* c; }
     }
 
+    /**
+     * Metres before and behind the middle of a zebra crossing that belong to those on foot. A path that crosses at a slant takes more of the lane: whoever
+     * stopped as close as at a straight one would stand in their way, they in front of the car, and nobody could go on.
+     */
+    const STRAIGHT = [ZEBRA_STOP, ZEBRA_STOP], SLANT = 8, here = {};
+    function stretch(lane, at) {
+      if (!ctx.crowd) return STRAIGHT;
+      const known = (lane.stretches ??= new Map()).get(at);
+      if (known) return known;
+      pointOnLane(lane, at, 0, here);
+      let from = ZEBRA_STOP, to = ZEBRA_STOP;
+      for (const { e } of ctx.crowd.pathsNear(here.x, here.z, 4)) {
+        let first = 0, last = 0;                   // metres along the lane, from the middle of the crossing
+        for (let i = 0; i < e.xz.length - 2; i += 2) {
+          const ux = e.xz[i + 2] - e.xz[i], uz = e.xz[i + 3] - e.xz[i + 1], l = Math.hypot(ux, uz) || 1;
+          for (let d = 0; d <= l; d += 0.5) for (const w of [-e.hw, 0, e.hw]) {
+            const x = e.xz[i] + (ux * d - uz * w) / l - here.x, z = e.xz[i + 1] + (uz * d + ux * w) / l - here.z, along = x * here.dx + z * here.dz;
+            if (Math.abs(x * here.dz - z * here.dx) < 1.2) { first = Math.min(first, along); last = Math.max(last, along); } // in front of a car
+          }
+        }
+        if (Math.max(-first, last) > SLANT) continue; // it runs along the street, not across
+        from = Math.max(from, 0.7 - first); to = Math.max(to, 0.7 + last);
+      }
+      const found = [from, to];
+      lane.stretches.set(at, found);
+      return found;
+    }
+
     /** Who is at the zebra crossing at `at` on this lane? 2 = someone in our way or about to be, 1 = someone waiting at the kerb. */
     const middle = {};
     function atZebra(lane, at, y) {
       const offset = offsetAt(lane, at), half = lane.half, mine = 1.5 + lane.laneGap;
       pointOnLane(lane, at, 0, middle);
       const { dx, dz } = middle, cx = middle.x + dz * offset, cz = middle.z - dx * offset; // the middle of the street
+      const [from, to] = stretch(lane, at);
       let found = 0;
-      for (const p of onFootNear(cx, cz, half + 2.5)) {
+      for (const p of onFootNear(cx, cz, Math.max(half + 2.5, from, to))) {
         const rx = p.x - cx, rz = p.z - cz, along = rx * dx + rz * dz, right = rz * dx - rx * dz;
-        if (Math.abs(along) > 2.4 || Math.abs(right) > half + 2.2 || Math.abs(p.y - y) > 2.5) continue;
+        if (along < 0.2 - from || along > to - 0.2 || Math.abs(right) > half + 2.2 || Math.abs(p.y - y) > 2.5) continue;
         if (Math.abs(right) > half) { found = Math.max(found, 1); continue; }
-        const to = offset - right, walks = p.hz * dx - p.hx * dz;      // towards our lane?
-        if (Math.abs(to) < mine || to * walks > 0) return 2;
+        const away = offset - right, walks = p.hz * dx - p.hx * dz;    // towards our lane?
+        if (Math.abs(away) < mine || away * walks > 0) return 2;
       }
       return found;
     }
@@ -749,8 +778,9 @@ export default {
       for (let i = -1; i < Math.min(3, v.route.length) && base < reach + length + 6; i++) {
         const l = i < 0 ? v.lane : v.route[i];
         for (const at of l.zebras) {
-          if (base + at - ZEBRA_STOP > -1) zones.push([base + at - ZEBRA_STOP, base + at + ZEBRA_STOP, l, at]);
-          else if (base + at + ZEBRA_STOP > -length) on = true;
+          const [from, to] = stretch(l, at);
+          if (base + at - from > -1) zones.push([base + at - from, base + at + to, l, at]);
+          else if (base + at + to > -length) on = true;
         }
         if (tracks) for (const [at, half] of l.trackCrossings ??= tracks.crossings(l)) {
           if (base + at - half > 0) zones.push([base + at - half - 1.5, base + at + half + 0.5, null, 0]);
