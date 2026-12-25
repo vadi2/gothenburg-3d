@@ -132,7 +132,7 @@ try {
       ...[[2229.9, -2290], [3265, -1967], [1842, -1238], [549, -231], [2068.5, 2277], [-3230, 2163.5], [2263.3, -2360]].filter(([x, z]) => !(bedAt(x, z) > 0.1)),
       ...[[494, -241], [579, -269], [3738.1, -2148.5], [1197.1, -619], [2333, 2888]].filter(([x, z]) => bedAt(x, z) !== 0),
     ];
-    // Tram bridges: ballast on nearly all of them, asphalt by Marklandsgatan, the Central Station and Ullevi.
+    // Tram bridges: ballast on nearly all of them, asphalt by Marklandsgatan, the Central Station, Ullevi, Axel Dahlströms torg, and where a path crosses.
     const beds = [], { THREE } = window.__game.ctx;
     window.__game.ctx.scene.getObjectByName('track-beds').traverse((o) => { if (o.name === 'track-beds-near') beds.push(o); });
     const kindAt = (x, z) => { // 0 ballast, 3 to 4 asphalt; the rails, 5 and 6, lie on top
@@ -142,8 +142,8 @@ try {
       return hits.map((h) => h.object.geometry.attributes.bed.getZ(h.face.a)).find((k) => k < 5) ?? NaN;
     };
     const onBridges = [
-      ...[[2268, -2515], [-1286, -1484], [2224, -2142], [-2388, 3960], [-898, 2408], [-771, -1218]].filter(([x, z]) => kindAt(x, z) !== 0),
-      ...[[-1890, 3654], [172, -463], [1640, -756]].filter(([x, z]) => !(kindAt(x, z) >= 3)),
+      ...[[2268, -2515], [-1286, -1484], [2224, -2142], [-2388, 3960], [-898, 2408], [-766, -1225]].filter(([x, z]) => kindAt(x, z) !== 0),
+      ...[[-1890, 3654], [172, -463], [1640, -756], [-2355.5, 3882], [-1314.5, -1485], [-1314.5, -1489]].filter(([x, z]) => !(kindAt(x, z) >= 3)),
     ];
     return { gone, keptMB: +(bytes / 1e6).toFixed(1), ballast, onBridges };
   }));

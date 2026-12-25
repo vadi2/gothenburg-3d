@@ -38,10 +38,11 @@ const PAVED = [
 const SAME_STOP = 45; // m between the two sides of one stop
 // Grass tracks in the same photo that the map has no grass for: x, z, radius.
 const GREEN = [[3412, -1203, 40], [3452, -1176, 57], [-908, -1497, 24], [-864, -1494, 24]];
-// Tram viaducts that lie in asphalt in the same photo: Marklandsgatan, Axel Dahlströms torg, by the Central Station, over the motorway at Ullevi. x, z, radius.
+// Tram viaducts that lie in asphalt in the same photo: Marklandsgatan, Axel Dahlströms torg, by the Central Station, over the motorway at Ullevi, and the
+// path across the tracks at Vågmästareplatsen. x, z, radius; cutAtEdge() needs an end of a deck's piece inside.
 // All the others carry ballast and sleepers, also at the stops up there.
-const STREETLIKE = [[-1925, 3650, 78], [-2318, 3885, 35], [165, -420, 140], [1605, -757, 120]];
-// And the only tram bridges over water with ballast: over Säveån and by Gullbergsån. On the others the tracks lie in a street.
+const STREETLIKE = [[-1925, 3650, 78], [-2326, 3882, 32], [165, -420, 140], [1605, -757, 120], [-1315, -1487, 3]];
+// And the only tram bridges over water with ballast: over Säveån and beside the motorway on Hisingen. On the others the tracks lie in a street.
 const LOOSE_OVER_WATER = [[2224, -2142, 90], [-768, -1218, 30]];
 export const BED_PHOTOS = ['gravel', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']; // the shader below knows them by their places
 const HALF = { tram: 1.5, standard_gauge: 2.1, unknown: 1.9, narrow_gauge: 1 };
@@ -164,11 +165,11 @@ function* build(ctx, photo) {
     for (let i = 0; i < pts.length - 1; i++) {
       const q = pts[i].piece;
       if (!q) continue;
-      const loose = kinds[i] === BALLAST, l = q.l - (q.gapL === null ? KERB : 0), r = -q.r + (q.gapR === null ? KERB : 0);
+      const ballast = kinds[i] === BALLAST, l = q.l - (q.gapL === null ? KERB : 0), r = -q.r + (q.gapR === null ? KERB : 0);
       // One piece is ballast or paved as a whole: the numbers between the two mean grass and setts.
-      if (loose) { deckQuad(tiles, pts[i], pts[i + 1], l, r, ON_DECK - step); slopes(tiles, pts, i, ON_DECK - step); }
+      if (ballast) { deckQuad(tiles, pts[i], pts[i + 1], l, r, ON_DECK - step); slopes(tiles, pts, i, ON_DECK - step); }
       else deckQuad(tiles, pts[i], pts[i + 1], l, r, IN_ASPHALT - step, kinds[i], kinds[i + 1] === BALLAST ? kinds[i] : kinds[i + 1]);
-      metres[loose ? BALLAST : ASPHALT] += pts[i + 1].s - pts[i].s;
+      metres[ballast ? BALLAST : ASPHALT] += pts[i + 1].s - pts[i].s;
     }
     deckRails(rails, (q) => (deckKind(q) === BALLAST ? PLAIN : STEEL));
   }
@@ -183,12 +184,12 @@ function* build(ctx, photo) {
   function cutAtEdge(pts) {
     const out = [];
     pts.forEach((b, i) => {
-      const a = pts[i - 1], loose = a?.piece && deckKind(a) === BALLAST;
-      if (a?.piece && loose !== (deckKind(b) === BALLAST)) {
+      const a = pts[i - 1], ballast = a?.piece && deckKind(a) === BALLAST;
+      if (a?.piece && ballast !== (deckKind(b) === BALLAST)) {
+        const at = (t, keys) => Object.fromEntries(keys.map((k) => [k, a[k] + (b[k] - a[k]) * t]));
         let from = 0, to = 1;
-        const at = (t) => ({ ...a, ...Object.fromEntries(['x', 'y', 'z', 's', 'nx', 'nz'].map((k) => [k, a[k] + (b[k] - a[k]) * t])) });
-        for (let k = 0; k < 10; k++) { const t = (from + to) / 2; if ((deckKind(at(t)) === BALLAST) === loose) from = t; else to = t; }
-        out.push(at(to));
+        for (let k = 0; k < 10; k++) { const t = (from + to) / 2; if ((deckKind(at(t, ['x', 'z'])) === BALLAST) === ballast) from = t; else to = t; }
+        out.push({ ...a, ...at(to, ['x', 'y', 'z', 's', 'nx', 'nz']) });
       }
       out.push(b);
     });
