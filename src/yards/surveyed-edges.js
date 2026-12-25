@@ -1,13 +1,13 @@
 // The walls, fences and hedges round the plots where the city has surveyed them (pipeline/plot_edges.py): there no edges of villa plots are invented.
 // What a fence looks like, how high a fence or a hedge is, the stone of the walls, and their height where it is not measured, still are.
-import { flatToXZArray, pointInRing } from '../core/geo.js';
+import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 
 const MEET = 6; // m between two lines of one kind that belong to the same garden, a drive between them at most: one paint, one height
 const WALL = 0.51; // m: a wall that is not measured, see stoneWall()
 const STEP = 0.8, SHORTEST = 0.7, LONGEST = 9; // m
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.25, INTO = 0.6, ALONG = 2; // m: the pavement of street-details.js; how far into the carriageway a line may lie and still be meant to stand beside it, and how far if it runs along the street
-const WAYS = [(s) => !s.bridge, (s) => !s.bridge && (s.width > 6 || KERBED.has(s.cls))]; // a path may be nearer than the edge of a wide street
+const WAYS = [(s) => !s.bridge, (s) => !s.bridge && (s.width > 6 || KERBED.has(s.cls) || s.cls === 'living_street')]; // a path may be nearer than the edge of a wide street
 const ROUND = Array.from({ length: 8 }, (_, k) => [0.9 * Math.cos((k * Math.PI) / 4), 0.9 * Math.sin((k * Math.PI) / 4)]); // m; further than ASIDE
 const ORDER = ['wall', 'hedge', 'fence'], ASIDE = [0, 0.35, -0.35, 0.65, -0.65], ON_WALL = 0.45; // what stands there first counts; m
 
@@ -66,8 +66,14 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
         // Where something is in the way the whole piece may stand a little to the side.
         let ok = [], most = -1, ax = 0, az = 0;
         for (const aside of kind === 'wall' ? [0] : ASIDE) {
-          const x = p[i] - dz * aside, z = p[i + 1] + dx * aside, spots = Array.from({ length: 2 * many + 1 }, (_, n) => open(x + (dx * n * step) / 2, z + (dz * n * step) / 2, kind));
-          const now = Array.from({ length: many }, (_, n) => spots[2 * n] && spots[2 * n + 1] && spots[2 * n + 2]), free = now.filter(Boolean).length;
+          const x = p[i] - dz * aside, z = p[i + 1] + dx * aside, spot = (n) => open(x + (dx * n * step) / 2, z + (dz * n * step) / 2, kind), now = [];
+          let free = 0, before = spot(0);
+          for (let n = 0; n < many && free + many - n > most; n++) { // until it cannot beat the best so far any more
+            const after = spot(2 * n + 2), clear = before && after && spot(2 * n + 1);
+            now.push(clear);
+            if (clear) free++;
+            before = after;
+          }
           if (free > most) { ok = now; most = free; ax = x; az = z; }
           if (free === many) break;
         }
@@ -92,6 +98,6 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
       yield;
     }
   }
-  const outlines = edges.areas.map(flatToXZArray);
-  return (x, z) => outlines.some((ring) => pointInRing(x, z, ring));
+  const outlines = edges.areas.map((r) => { const ring = flatToXZArray(r); return { ...ringBounds(ring), has: ringTester(ring) }; });
+  return (x, z) => outlines.some((o) => x >= o.minx && x <= o.maxx && o.has(x, z));
 }
