@@ -1,9 +1,9 @@
 // Krokslätt north of z 2300: the offices of the 2010s north of Lyckholms, the stair at Vörtgatan's footbridge, and the car park with an open deck on top at Södra vägen, with its cars.
 // Walls off photos in the city's study of the brewery, roofs and cars off its aerial photo of 2025, heights off its base map; docs/reference/krokslatt-north.md says what is a guess.
 import { INDUSTRY, MODERN } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { keepDecks, settleHouses } from './settle.js';
 
-const BRICK = '#4d403b', MOSS = '#6a4428', CONCRETE = '#a9a79f', SHADE = '#3b3c3c';
+const BRICK = '#4d403b', MOSS = '#6a4237', CONCRETE = '#a9a79f', SHADE = '#3b3c3c';
 const quad = (skin, at, more) => ({ at, skin, ...more });
 /** Dark brick, square windows, a flat roof under moss. `works`: what stands on it. */
 const office = (works, more) => ({ style: MODERN, seed: 150, brick: 1, walls: [BRICK], roof: 'flat', cap: '#6f6d69', board: 0.5, deck: [MOSS], planted: 1, works, ...more });
@@ -41,18 +41,19 @@ const HOUSES = [
   [1822.5, 1882.6, 'krokNorthBridgeStair', 118, 1], [1477.6, 1616.7, 'krokNorthCarPark', 95, 1],
 ];
 
-/** The cars on the car park, for ../../features/roof-cars.js: a point on the deck, the way they stand, and the middle of each, in metres, x east, y north. */
+/** One way of standing: a point on the deck, the way the cars point, and the middle of each, given as x east, z south and turned into y north. */
 const row = (way, cars) => ({ on: [1481, -1616], way, cars: cars.map(([x, z]) => [x, -z]) });
+/** The cars on the car park, for ../../features/roof-cars.js. */
 export const CARS = [
   row([0.87, 0.49], [
     [1459.2, 1606.8], [1460.6, 1609], [1463.9, 1615.2], [1467.8, 1621.9], [1470.1, 1626.5], [1472.5, 1630.8], [1475, 1635], [1476.4, 1637.4], [1473.4, 1609.9], [1474.9, 1612.9], [1477.2, 1616.6],
     [1480.1, 1621.3], [1481.4, 1623.7], [1477.5, 1604.4], [1483.3, 1593], [1485.7, 1597.3],
   ]),
-  row([0.49, -0.87], [[1461.8, 1598.7], [1464.2, 1597.4], [1466.3, 1595.9], [1468.6, 1594.6], [1476.8, 1590.2], [1487.5, 1637.3], [1495.8, 1631.5]]),
+  row([0.49, -0.87], [[1461.8, 1598.7], [1464.2, 1597.4], [1466.3, 1595.9], [1468.6, 1594.6], [1476.8, 1590.2], [1487.5, 1637.3]]),
 ];
 
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]?.deck) b.rc = undefined; // `deck` instead of the colour in the layer 'roofs'
+  keepDecks(buildings, LOOKS);
   return found;
 }
