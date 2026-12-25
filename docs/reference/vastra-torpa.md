@@ -76,6 +76,9 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 - **The terraces at Sågmästaregatan, 4350 to 4470, -680 to -560.** Brown tiles, darker on the north-western slope, one red stack for two homes; the southern two fifths of the last one are orange [A]. The doors
   of the last one are under the canopies of the base map. The others have none there, so theirs are guesses.
 - **3907,-582 and 3948,-615.** Hipped roofs, pink-brown and orange [A]. The first has two hipped cross wings, of which the game shows the slight bend in its walls only.
+- **Two groups by Torpagatan, 4299,-986 and 4385,-868.** The map has one outline each. The base map has nine parts with their eaves above the ground: in the first the northern block 7.4 m, the low middle 3.8 to 4 m, the long house in the south 10.4 m; in the second
+  two wings of 2.9 and 3.1 m and a flat link of 3.4 m. [A]: roofs and their colours, balconies on the southern front and the eastern side. How many balconies there are, and the colour of the walls, is a guess. The real ridges of the two wings lie north of the middle; the game's are in the middle.
+
 
 ## Guessed
 - Which windows of a row have bays: the drawings in [B] give one to each living room, the game puts them at two of every four windows on the southern long side (the western one of a row that runs due north and south). None on the gables yet.
