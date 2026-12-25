@@ -29,6 +29,7 @@ import * as schoolsWest from './schools-west.js';
 import * as smallRows from './small-rows.js';
 import * as westOddHouses from './west-odd-houses.js';
 import * as villaRoofsWest from './villa-roofs-west.js';
+import * as solarWest from './solar-west.js';
 import * as tolered from './tolered.js';
 import * as gamlaMasthugget from './gamla-masthugget.js';
 import * as gamlestaden from './gamlestaden.js';
@@ -57,6 +58,7 @@ import * as landala from './landala.js';
 import * as landalaTown from './landala-town.js';
 import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
+import * as krokslattNorth from './krokslatt-north.js';
 import * as johannebergNorth from './johanneberg-north.js';
 import * as johannebergRoofs from './johanneberg-roofs.js';
 import * as krokslatt from './krokslatt.js';
@@ -69,9 +71,11 @@ import * as kvarteretVarnamo from './varnamo.js';
 import * as storaNygatan from './stora-nygatan.js';
 import * as opalen from './opalen.js';
 import * as engelbrektsgatan from './engelbrektsgatan.js';
+import * as hokegardsgatan from './hokegardsgatan.js';
 import * as hotelHeden from './hotel-heden.js';
 import * as skanegatan from './skanegatan.js';
 import * as lorensbergsgatan from './lorensbergsgatan.js';
+import * as stureplatsen from './stureplatsen.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -82,6 +86,7 @@ import * as lundbypark from './lundbypark.js';
 import * as porslinsfabriken from './porslinsfabriken.js';
 import * as propellern from './propellern.js';
 import * as rambergsstaden from './rambergsstaden.js';
+import * as lundbySchools from './lundby-schools.js';
 import * as linnegatan from './linnegatan.js';
 import * as kalleback from './kalleback.js';
 import * as kallebackOffice from './kalleback-office.js';
@@ -135,7 +140,8 @@ import * as works from './works.js';
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
-  anggardenRows, anggardenVillas, // before a list for all of Änggården
+  anggardenRows, // before a list for all of Änggården
+  anggardenVillas, // and this one
   avenyn,
   bagaregarden,
   stampen,
@@ -149,6 +155,7 @@ const DISTRICTS = [
   chapmans,
   hangmattan,
   egnahem,
+  krokslattNorth,
   eklandagatan,
   eriksberg,
   eriksbergDocks,
@@ -163,6 +170,7 @@ const DISTRICTS = [
   smallRows,
   westOddHouses,
   villaRoofsWest, // only roofs
+  solarWest, // only solar panels
   tolered,
   gamlaMasthugget,
   gamlestaden,
@@ -197,9 +205,9 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen,
   newTown,
-  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
+  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, // with Lundby and Bjurslätt
   sannegard,
   landala,
   landalaTown,
@@ -244,6 +252,7 @@ const DISTRICTS = [
   skatberget,
   skeppsbron,
   stigberget,
+  hokegardsgatan,
   toltorp,
   valhalla,
   parks,

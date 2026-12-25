@@ -5,9 +5,9 @@ import { PLAIN, F_RAISED } from '../styles.js';
 
 const CELLS = '#27313d', OVER = 0.12; // m above the roof
 
-/** `planes`: the slopes of the roof as [a, c, d], each height = a * east + c * north + d over `y`. */
-export function solarCells(t, fields, planes, y, seed, cap) {
-  const height = (x, n) => y + OVER + Math.min(...planes.map(([a, c, d]) => a * x + c * n + d));
+/** `roof`: its height above `y` at a point (east, north). */
+export function solarCells(t, fields, roof, y, seed, cap) {
+  const height = (x, n) => y + OVER + roof(x, n);
   t.setColor(cap.set(CELLS)); t.setFac(PLAIN, seed, 1, F_RAISED); t.setDepth(0); t.setNormal(0, 1, 0);
   for (const { at: [p, q, r, s], rows, cols, fill } of fields) {
     const corner = (u, v) => {

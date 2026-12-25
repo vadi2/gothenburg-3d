@@ -10,6 +10,14 @@ const SILL = 0.6, STEP = 0.05; // m: foot of a dormer above the eaves; how close
 const [W, H] = DORMER; // m, width and height of a window with its frame
 const WAYS = { R: [1, 0], L: [-1, 0], U: [0, 1], D: [0, -1] };
 
+/** The smallest box around a house, its long side pointing towards R: `at(u, v)` is the point `u` metres that way from the middle and `v` to the left. */
+export function houseFrame(outer) {
+  const box = orientedBox(outer);
+  if (!box) return null;
+  const s = box.ax * EAST[0] + box.ay * EAST[1] < 0 ? -1 : 1, ax = box.ax * s, ay = box.ay * s, { cx, cy, hl, hw } = box;
+  return { cx, cy, ax, ay, hl, hw, at: (u, v) => [cx + ax * u - ay * v, cy + ay * u + ax * v] };
+}
+
 /**
  * `text`: words with a space between. `V`: the main ridge runs across the long side instead of along it, `V[a:b]` only over that part of the
  * long side. `Hip`, `P`: hipped, a pyramid. `W`: the wings are found from the outline. `UD@a:w`: gables to these sides, their ridge `a` metres from the middle of the house, `w` metres wide; small
@@ -19,11 +27,10 @@ const WAYS = { R: [1, 0], L: [-1, 0], U: [0, 1], D: [0, -1] };
  * Returns { wings, dormers: [[x, y, along x, along y, slope, sill], …], box }, or null if the outline has no such wings.
  */
 export function gabledRoof(outer, text, pitch, shape, most) {
-  const box = orientedBox(outer), words = text.split(' '), own = words.find((w) => w[0] === '~');
-  if (!box) return null;
+  const frame = houseFrame(outer), words = text.split(' '), own = words.find((w) => w[0] === '~');
+  if (!frame) return null;
   if (own) pitch = +own.slice(1);
-  const s = box.ax * EAST[0] + box.ay * EAST[1] < 0 ? -1 : 1, ax = box.ax * s, ay = box.ay * s, { cx, cy, hl, hw } = box;
-  const at = (u, v) => [cx + ax * u - ay * v, cy + ay * u + ax * v];
+  const { cx, cy, ax, ay, hl, hw, at } = frame;
   let wings, dormers = [];
   if (words.includes('W')) wings = wingsOf(outer, pitch, shape);
   else {
