@@ -72,6 +72,7 @@ bluer (`#172d3f`) against pale grey-green sheet (`#7f949e`), and a dark closed t
 windows in groups; bay windows in brown copper; a dark brown band `#3f3630` as roof edge; concrete ground floor where the land falls. Not compared with the game.
 
 ## Näckrosen
+From the ground both houses are red brick, white and cream plaster in the game: [Inside Liseberg, Näckrosen](liseberg-inside.md).
 From the air, early autumn (compare from 960,1120, 110 m up, facing south-southeast):
 
 | House | Centre x,z | Real | Game |
