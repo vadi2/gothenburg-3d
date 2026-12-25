@@ -133,7 +133,7 @@ export default {
         off: 0,                                    // metres to the right of the middle of a highway's lanes; eases towards its lane
         paint: new ctx.THREE.Color(pickPaint(type, random)),
         x: p.x, y: 0, z: p.z, heading: null, pitch: 0, tilt: 0, braking: 0,
-        held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
+        held: [], wait: 0, outside: false, paused: false, stopDone: null, stuck: 0, gone: false,
         roll: random() * 6, blink: 0, steer: 0, looks, grow: anywhere ? 1 : 0,
         bikeWait: 0, squeeze: 0, dodge: 0,               // dodge: metres to the right of the normal path
         push: 0, courtesy: 0, since: 0, room: Infinity, onFoot: Infinity, creep: 0, waits: null, blocker: null, eyes: Infinity, aside: 0, turn: vehicles.length % 3, // see 'looking out'
@@ -334,12 +334,12 @@ export default {
     }
 
     /** Not now: v waits at crossing x for a gap to go along `path`. */
-    function refuse(x, v, path) { x.waiting.set(v, path); return false; }
-    /** The next gap is for whoever has waited longest. Returns somebody who has waited longer than v and whose way meets `path`. */
+    function refuse(x, v, path) { x.waiting.set(v, { path, asked: time }); return false; }
+    /** The next gap is for whoever has waited longest. Returns somebody who has waited longer than v, still asks to go, and whose way meets `path`. */
     function firstInLine(x, v, path) {
-      for (const [o, way] of x.waiting) {
-        if (o.gone || o.lane.to.crossing !== x) x.waiting.delete(o);
-        else if (o !== v && o.stuck > 3 && o.stuck > v.stuck && meet(path, way, v.type.width > 2.3 || o.type.width > 2.3)) return o;
+      for (const [o, w] of x.waiting) {
+        if (o.gone || time - w.asked > 0.5) x.waiting.delete(o);
+        else if (o !== v && o.stuck > 3 && o.stuck > v.stuck && !(o.lane === v.lane && o.s < v.s) && meet(path, w.path, v.type.width > 2.3 || o.type.width > 2.3)) return o;
       }
       return null;
     }
@@ -347,7 +347,7 @@ export default {
     function mayEnter(v, line, lane = v.lane) {
       const x = lane.to.crossing;
       if (!x || lane.internal) return true;
-      const red = x.signal && !isGreen(lane, lampTime);
+      const red = x.signal && !isGreen(lane, lampTime) && !v.outside; // whoever stands beyond the line has to get out of the way
       if (x.holders.has(v)) {
         // A short street between two corners of one crossing: having been let in at this end is no leave to drive out at the other.
         if (line > 1 && x.holders.get(v).to === lane) return false;
@@ -378,7 +378,7 @@ export default {
       // Don't block the box: there must be room to leave it again.
       const last = exit.vehicles[exit.vehicles.length - 1];
       if (last && last.s - last.type.length / 2 + last.speed ** 2 / (2 * BRAKE) < room) { v.waits = last; return last.speed > 0.5 ? refuse(x, v, path) : false; } // it soon will be, unless they stand there
-      x.holders.set(v, { from: lane, to: exit, path });
+      x.holders.set(v, { from: lane, to: exit, path }); v.outside = false;
       v.held.push({ crossing: x, entered: false, cleared: 0 });
       return true;
     }
@@ -436,7 +436,7 @@ export default {
           if (!lane.internal && lane.to.crossing && !lane.to.crossing.signal && lane.cls.rank < 6 && random() < (lane.cls.rank <= 2 ? 0.5 : 0.18)) v.wait = 0.8 + random() * 2.2;
         }
         if (v.wait > 0 && v.speed < 1.2) v.wait -= dt;
-        if (!mayEnter(v, line) && line > -v.type.length / 2 - 2) { a = Math.min(a, follow(v, line + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, line)); }
+        if (!mayEnter(v, line) && (v.outside || line > -v.type.length / 2 - 2)) { a = Math.min(a, follow(v, line + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, line)); }
       }
 
       if (line > 0 && lane.to.crossing?.signal && !lane.internal && !isGreen(lane, lampTime)) room = Math.min(room, line);
@@ -531,9 +531,13 @@ export default {
 
       for (let i = v.held.length - 1; i >= 0; i--) {
         const h = v.held[i];
-        // It cannot go after all (a queue, the bike, a tram, people): let others go first, and do not ask again at once, or it would keep the crossing from
-        // them all the time it stands. The crossing may also be the one after the end of this lane.
-        if (!h.entered && v.speed < 0.2 && a < 0.1 && (forBike || line > -v.type.length / 2 - 2 || h.crossing !== v.lane.to.crossing)) { h.crossing.holders.delete(v); v.held.splice(i, 1); v.wait = 1; continue; }
+        // It cannot go after all (a queue, a tram, people): let others go first, and do not ask again at once, or it would keep the crossing from them all the
+        // time it stands. Behind the bike also beyond the line. The crossing may also be the one after the end of this lane.
+        if (!h.entered && v.speed < 0.2 && a < 0.1 && (forBike || line > -1 || h.crossing !== v.lane.to.crossing)) {
+          h.crossing.holders.delete(v); v.held.splice(i, 1);
+          v.wait = 1; v.outside = line <= -1 && h.crossing === v.lane.to.crossing;
+          continue;
+        }
         if (h.entered && !(v.lane.internal && v.lane.to.crossing === h.crossing)) h.cleared += v.speed * dt;
         if (h.cleared > v.type.length / 2 + 0.3) { h.crossing.holders.delete(v); v.held.splice(i, 1); }
       }
@@ -546,7 +550,7 @@ export default {
         v.s -= v.lane.length; v.prev = v.lane; v.lane = n;
         if (n.ramp || v.prev.ramp) v.changing = true;
         if (n.highway) { v.off = v.prev.highway ? v.off + v.prev.offset - n.offset : laneOffset(v) + v.slide; v.slide = 0; } // there `off` glides
-        v.paused = false; v.wait = 0; v.stopDone = null;
+        v.paused = false; v.wait = 0; v.outside = false; v.stopDone = null;
         insertVehicle(n, v);
       }
     }
