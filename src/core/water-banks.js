@@ -260,10 +260,13 @@ export const BANKS_GLSL = /* glsl */`
       if (t > until && span.a > 0.0) { sum += vec4(span.rgb, 1.0) * span.a * (1.0 - sum.a); span.a = 0.0; }
       vec2 at = p.xz + way * t;
       vec4 s = textureLod(uBanks, (at - uBanksAt.xy) / uBanksAt.zw, log2(max(1.0, t * 0.05)));
-      float y = p.y + t * up, k = smoothstep(-(0.025 + loose) * t, 0.5 + (0.025 + loose) * t, s.a * ${TALL}.0 + ${LOW}.0 - y) * step(0.004, s.a) * (1.0 - sum.a); // 0: water
+      float high = s.a * ${TALL}.0 + ${LOW}.0;
+      // Ripples that lean towards you mirror a house from far below its place: its image ends in a long streak, a low quay's in a short one.
+      float streak = loose * mix(2.0, 5.0 - 3.0 * uNight, smoothstep(3.0, 9.0, high));
+      float y = p.y + t * up, k = smoothstep(-(0.025 + streak) * t, 0.5 + (0.025 + 0.3 * loose) * t, high - y) * step(0.004, s.a) * (1.0 - sum.a); // 0: water
       if (k > 0.0) {
         vec3 c = s.rgb * day;
-        float high = s.a * ${TALL}.0 + ${LOW}.0, house = smoothstep(3.0, 6.0, high) * smoothstep(-0.05, 0.03, s.r - s.g); // trees are green
+        float house = smoothstep(3.0, 6.0, high) * smoothstep(-0.05, 0.03, s.r - s.g); // trees are green
         c *= 1.0 + mix(0.5, 0.18, sun) * house * (1.0 - uNight); // even in the shade a pale wall is much brighter than the water
         if (uNight > 0.02 || house > 0.0) {
           // The steps are long: look where the wall is.
