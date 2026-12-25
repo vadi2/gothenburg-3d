@@ -127,7 +127,7 @@ BLOCKS = [
         (12.2, [-24925,-38783,-24949,-38866,-24912,-38877,-24914,-38887,-24723,-38945,-24695,-38853], {"e": 1, "rs": "gabled"}),  # -2482,3886
         (15, [-25122,-38748,-25181,-38730,-25214,-38840,-25149,-38860,-25142,-38837,-25009,-38878,-25016,-38901,-24965,-38916,-24925,-38783,-25115,-38726], {"e": 1, "rs": "gabled"}),  # -2507,3882
     ]),
-    # A slab of eight floors on Marklandsgatan, and behind its north end a wing of two (both measured), under pale green sheet in the aerial photo
+    # A slab of eight floors (on the map) on Marklandsgatan, and behind its north end a low wing (both heights measured), under pale green sheet in the aerial photo
     ((-19181, -37009), 6, [
         (25.7, [-19181,-37009,-19183,-36840,-19044,-36842,-19053,-37596,-19188,-37594], {"e": 1}),  # -1912,3722
         (6.3, [-19181,-37009,-19479,-37005,-19478,-36837,-19183,-36840], {"e": 1, "rc": "#c3ccb6", "rs": "gabled"}),  # -1933,3692

@@ -80,7 +80,7 @@ def main(out):
     blocks += [shape(a["r"]) for a in read("landuse", "landuse") if a["c"] in GREEN]
     blocks += [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4]
     cut = unary_union([b for b in blocks if near(b)])
-    kept = [a for a in read("car-parks", "areas") if not ours.contains(shape(a))]
+    kept = [a for a in read("car-parks", "areas") if shape(a).difference(ours).area > 2]  # not contains(): the outlines written here have small spikes
     added = []
     for name, yard in yards.items():
         left = yard.difference(cut).buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre").simplify(0.15)
