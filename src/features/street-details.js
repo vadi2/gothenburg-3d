@@ -75,7 +75,7 @@ export default {
         return kerbRuns(ctx, streets, crossings, p, side).filter((r) => r[2] !== NONE).map(([t0, t1]) => [at(t0), at(t1)]);
       };
       state.pavementAt = pavements(streets);
-      /** How high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it: cafés put their tables on it. */
+      /** How high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it: cafés put their tables on it. It still counts the scraps that kerbRuns leaves out: no table stands there. */
       state.pavedAt = (x, z) => {
         let top = 0;
         for (const p of streets.kerbedNear(x, z, KERB_W + PAVE_W + WIDE_STEPS * STEP_W)) {
@@ -84,7 +84,6 @@ export default {
           if (d < 0 || d > KERB_W + PAVE_W + (t > 0 && t < 1 || goesOn(streets, p, t >= 1) ? p.wide ? WIDE_STEPS : MAX_STEPS : 0) * STEP_W) continue;
           const st = sideState(ctx, streets, crossings, p, cx, cz, ex, ez), kind = st & 3;
           if (kind === NONE || (kind === KERB_ONLY && d >= KERB_W)) continue;
-          if (streets.trackNear(x, z, 6) && kerbRuns(ctx, streets, crossings, p, side).some((r) => r[2] === NONE && t >= r[0] && t <= r[1])) continue; // a scrap that is left out
           const { ky, width, top: paving } = profile(p, st);
           if (d < KERB_W + width) top = Math.max(top, d < KERB_W ? ky : paving(d - KERB_W));
         }
