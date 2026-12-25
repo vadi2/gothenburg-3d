@@ -1,8 +1,29 @@
 // Slätta Damm on Hisingen: the villas on Ibsensgatan, Björnsonsgatan, Nansensgatan and round them whose roofs are more than one plain ridge along the house, and
 // the solar panels on them. Read one by one off the city's aerial photo of 2025, docs/reference/slatta-damm.md. Villas that are not here have a plain ridge there too.
+// Also what colour their walls have, and what is built onto them (pipeline/slatta-damm-sheds.json) where grimmered-annexes.js does not know it.
+import { WOOD } from '../styles.js';
+import { PAINT, WHITE } from './grimmered.js';
 import { boxMiddle } from './settle.js';
 
-export const LOOKS = {}; // only roofs
+// What is built onto a house and has its roof under tiles: x, z of the middle, and the roof. A lean-to falls towards the point `falls`. White boards are an assumption, and so is how steep they are.
+const UNDER_TILES = [
+  [-1421, -2443, { roof: 'skillion', pitch: 0.3, falls: [-1300, 2443] }], [-1456, -2392, { roof: 'skillion', pitch: 0.3, falls: [-1600, 2392] }],
+  [-1441, -2316, { roof: 'skillion', pitch: 0.4, falls: [-1441, 2200] }], [-1831, -2441, { roof: 'gabled', pitch: 0.4 }],
+];
+const nameOf = ([x, z]) => `slattaAnnexe${x},${z}`;
+export const LOOKS = Object.fromEntries(UNDER_TILES.map((t) => [nameOf(t), { style: WOOD, walls: [WHITE[0]], stack: 0, sober: 1, plain: 1, lights: 0, ...t[2] }]));
+
+// Light walls, seen from the north at a slant in the photo.
+const LIGHT = [
+  [-1307, -2344], [-1318, -2305], [-1328, -2347], [-1351, -2348], [-1380, -2469], [-1397, -2353], [-1400, -2318], [-1436, -2357], [-1439, -2321], [-1448, -2420], [-1475, -2359],
+  [-1478, -2325], [-1494, -2361], [-1495, -2393], [-1532, -2365], [-1555, -2398], [-1571, -2368], [-1573, -2400], [-1591, -2401], [-1618, -2384], [-1620, -2361], [-1622, -2339],
+];
+// Not readable there: white is assumed, so that the house and what is built onto it have one colour.
+const WITH_ANNEXE = [
+  [-1185, -2394], [-1344, -2307], [-1393, -2416], [-1407, -2469], [-1427, -2471], [-1428, -2443], [-1430, -2389], [-1448, -2445], [-1449, -2389], [-1458, -2323], [-1467, -2393],
+  [-1469, -2421], [-1486, -2423], [-1492, -2477], [-1518, -2451], [-1593, -2335],
+];
+const WALLS = [...[...LIGHT, ...WITH_ANNEXE].map(([x, z]) => [x, z, WHITE[Math.abs(x + z) % WHITE.length]]), [-1535, -2330, PAINT.brown[0]]];
 
 // [x, z of the middle of the house in metres, east and south, roof in the words of gables.js, panels in those of panels.js]
 const ROOFS = [
@@ -23,16 +44,26 @@ const ROOFS = [
   [-1888, -2433, 'U@0.1:4.2'], [-1895, -2415, 'U@0.3:4.8'], [-1943, -2393, 'U@-1.4:4.6 d@-4:1.2 d@2.4:1.2'],
 ];
 
-/** Sets the roofs and their panels. Returns 0: no house gets a look here. */
+const byPlace = (rows) => new Map(rows.map((r) => [`${r[0]},${r[1]}`, r]));
+
+/** Sets the roofs, their panels and the walls. Before grimmered-annexes.js, which takes the walls from here. Returns how many houses got a look: what is built on under tiles. */
 export function settle(buildings) {
-  const roofs = new Map(ROOFS.map((r) => [`${r[0]},${r[1]}`, r]));
+  const roofs = byPlace(ROOFS), walls = byPlace(WALLS), tiled = byPlace(UNDER_TILES);
+  let found = 0;
   for (const b of buildings) {
-    const [, , gables, solar] = roofs.get(boxMiddle(b.r[0]).map(Math.round).join()) ?? [];
+    const place = boxMiddle(b.r[0]).map(Math.round).join();
+    const [, , gables, solar] = roofs.get(place) ?? [], annexe = tiled.get(place);
     if (gables) {
       b.gables = gables;
       b.rs = /Hip|P/.test(gables) ? 'hipped' : 'gabled';
     }
     if (solar) b.solar = solar;
+    if (walls.has(place)) b.fc = walls.get(place)[2];
+    if (annexe) {
+      b.look = nameOf(annexe);
+      b.rs = annexe[2].roof;
+      found++;
+    }
   }
-  return 0;
+  return found;
 }

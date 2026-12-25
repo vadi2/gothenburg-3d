@@ -190,6 +190,7 @@ const DISTRICTS = [
   garda,
   graberget,
   grimmered,
+  slattaDammVillas, // before grimmeredAnnexes: gives the villas their walls
   grimmeredAnnexes,
   gubbero,
   guldheden,
@@ -227,7 +228,6 @@ const DISTRICTS = [
   slattaDamm,
   nansensgatan,
   gulmarevagen,
-  slattaDammVillas, // only roofs and solar panels
   sannegard,
   landala,
   landalaTown,
