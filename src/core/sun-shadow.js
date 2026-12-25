@@ -33,10 +33,13 @@ const RISE = [30, 90];
 const AIR_NEAR = 2.6, AIR_FAR = 6.5, AIR_REACH = [900, 2600]; // ends of the cascades: times that height; the far one within AIR_REACH, m
 const STEP = 1.1;            // from one size of those cascades to the next
 const ROOFS = 60;            // m, houses and hills that stand out of the level ground those cascades are measured on
-const SHADE = 0.55, SHADE_FROM = [30, 150]; // part of the sky light lost in the shade seen from the air; m, over which it comes in
+// Part of the sky light lost in the shade seen from the air, and the height, m, over which it comes in. In three photos of the city from
+// above by day the darkest tenth of the picture ends at 45 of 255 or lower; here at 45 to 65, with 0.55 at 60 to 74. With 0.82 brown walls
+// in shade are nearly black.
+const SHADE = 0.7, SHADE_FROM = [20, 60];
 // Sunlight on level ground over which it comes in. Under a low sun nearly all lies in shade: with full shade there, the city would grow
 // dark at 20:00 and light again as the sun sets. The moon gives too little for more than a trace.
-const SHADE_SUN = [0.1, 1.3];
+const SHADE_SUN = [0.1, 1.6];
 const LIT = [0.02, 0.3];     // from which slope to the sun on a surface counts as lit: low sun, high sun
 const GLOW = 1.4;            // under a low sun, what it still shines on gets this many times the shade as extra light, as if eye and camera adapt
 const FAINT = [0.15, 0.35]; // light intensity over which shadows fade in; in rain (0.13) they change no pixel by more than 6 of 255
