@@ -154,6 +154,21 @@ stand, Soliden's shallow roof. **Guessed:** the walls away from the court, the r
 at its top; a part in plates of silver-grey sheet, a stair behind glass between them; rails and chimneys on the roof; a steel silo on legs. **Measured:** the outline, the tower's eaves 82.1 m above the sea (25 m over the ground; the game had 15 m), the plated part 78.3 m.
 **Seen from above:** what stands on the roofs; the height of the north-eastern part by how far its walls lean. **Guessed:** the walls in the east and south, the silo's height. The map's outline lay up to 4 m too far west. The wing the map has at 606,1980 measures under 2 m: gone.
 
+**Linsen** (718,2143; `src/features/landmarks/linsen.js`), 1998 to 2001. **Written** by the block's owner: a house made entirely of glass, set across the court of the EDIT block, on purpose unlike the brick round it. **Seen** in the other owner's photograph:
+panes of one width between thin dark bars, three rows of them to a storey, galleries behind them with light on in the evening, a rim with a rail. **Measured:** the outline (rounded here, the survey has corners) and the rim, 81.6 m above the sea, 4 m over its neighbours. **Seen from above:** the hoods
+on the roof. **Guessed:** six storeys of equal height. The map's own "Linsen", 713,2149, is an older outline of the same house over the paving of the court: gone.
+
+**The chemistry building's front** (631,1821; `src/features/landmarks/chemistry-front.js`). **Read off three photographs** of the owner and the university: light red brick; west of the drain-pipe by the porch a bay of green glass 8 m wide from the ground to the eaves, a pier, a second bay 5 m wide;
+elsewhere broad windows on the ground floor and low ones under the eaves; a porch of glass with a black fascia and white structures of molecules, a sheet of glass over its doors. **Measured:** outline, eaves (67.3 m), porch. **Seen from above:** white sheet that rises to the back, two fields of green
+glass, small roof lights at the back, a row of solar panels along the edge. **Guessed:** a third bay of glass under the eastern field, the windows west of the bays and east of x 652. Not drawn: the garden in front lies a metre lower than the walk, behind a wall of granite.
+
+**The way in to civil engineering, Sven Hultins gata 6** (570,2205; `src/features/landmarks/samhallsbyggnad.js`), 1968. **Read off the owner's photograph:** dark red-brown brick, bronze doors with two panes a leaf between broad panes, a deep copper edge with the name of the school over them,
+steps the width of the doors, a ramp with a white rail along the hall, narrow panes behind copper fins that are green above and brown below. **Measured:** outlines, the links' roofs (51.5 m above the sea), the low edges of the halls (51.4 and 50.7), the floor at the doors (48.1). **Worked out:** the hall roofs climb 0.265 m
+a metre, from that photograph and the length of their shadows. **Guessed:** the walls to the court, the street and the east.
+
+**The mathematics building's front** (607,1903; `src/features/landmarks/maths-front.js`), 1945. **Read off the owner's photograph:** one tall storey of dark red-brown brick, a broad edge of brown sheet over it, large windows in white frames of four panes, brown pipes. **Measured:** outline and eaves. **Seen from above:** a pale
+sheet roof with a low ridge. **Guessed:** thirteen windows (some hide behind trees in the photograph), the short ends. Not drawn: the bed of shrubs before it.
+
 **Photographs of every house on the campus** are on the two owners' sites: chalmersfastigheter.se/en/my-property and akademiskahus.se (Campus Johanneberg, buildings). For looking only; none is in the repository.
 
 # Doors
