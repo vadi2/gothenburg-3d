@@ -7,7 +7,7 @@ import { COLORS } from '../core/landuse-mesh.js';
 const CELL = 80;   // m
 const WOOD = 7;    // m the trees add to the outline
 const PIXEL = 10;  // m of the map
-const STREETS = '#8f8a82', WATER = '#51636a', ROOFS = ['#8a5a4c', '#75706c', '#9a958c', '#7d4a3f'];
+const STREETS = '#8f8a82', GRASS = '#6a7744', TREES = '#4c5a38', WATER = '#51636a', ROOFS = ['#8a5a4c', '#75706c', '#9a958c', '#7d4a3f'];
 const AT_ONCE = 150; // shapes per step
 
 export default {
@@ -63,6 +63,15 @@ function* map(T, water, landuse, buildings) {
   const g = canvas.getContext('2d'), sx = canvas.width / wide, sz = canvas.height / deep;
   g.fillStyle = STREETS;
   g.fillRect(0, 0, canvas.width, canvas.height);
+  /** Steps that colour every square of two pixels whose middle is such ground. */
+  function* where(is, colour) {
+    for (let y = 0; y < canvas.height; y += 2) {
+      g.fillStyle = colour;
+      for (let x = 0; x < canvas.width; x += 2) if (is(T.x0 + (x + 1) / sx, T.z0 + (y + 1) / sz)) g.fillRect(x, y, 2, 2);
+      if (y % 40 === 0) yield;
+    }
+  }
+  yield* where((x, z) => T.pavedAt(x, z) < 0.5, GRASS); // gardens and slopes that no layer names
   const draw = (rings, colour) => {
     g.beginPath();
     for (const r of rings) {
@@ -80,6 +89,7 @@ function* map(T, water, landuse, buildings) {
       if (++n % AT_ONCE === 0) yield;
     }
   }
+  if (T.woodAt) yield* where((x, z) => T.woodAt(x, z) > 0.4, TREES);
   return canvas;
 }
 
