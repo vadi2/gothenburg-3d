@@ -45,3 +45,15 @@ Positions are the game's own. Which house is which I read from the city's two ai
   In the game: `src/bridges/plank-shore.js`, outlines from the aerial photo of 2025, still without posts and loungers. In 2023 there were stones, grass and trees here.
 
 **Order by effect:** the rule in `classify()`, the red and green houses, the white pair at the dock, M1, planks round the dock, the oval park.
+
+## Heights that step, measured on 25 December 2026
+
+From the city's base map (roof lines in metres above the sea) and its aerial photo of 2025; x is east, y is north. The game drew each as one block with one height; cut in `pipeline/blocks/lundby_levels.py`.
+
+| Place (x, y) | Real | Street |
+| --- | --- | --- |
+| Brick homes round a yard, -1440, 126 | East house 24.4 to 26.3, west house 19.8 to 21.1, both roofs falling towards the yard, 16.2 between them; brown planted roofs, as on all the red houses there | 2.3 |
+| The engine works' hall, now a school, -1754, -240 | A roof that rises from 21.4 in the west to 25.6, a part of 21.1 towards the square, a front of 21.5 with a higher corner (25.8, not built), a strip of 7.7 to 8.7 along the square | 1.9 |
+| Goods shed by Lundbyhamnen, -1030, 855 | 12.3 along the water and across the north end; west of it a lean-to, 8.0 rising to 9.7. Ochre yellow over a brown foot, a narrow window up high and a white door in the south wall (in the background of the photo `kanalhuset` in photos.md, of 2003) | 1.9 |
+
+**Not seen, assumed:** the long sides of the shed, drawn like its south wall.
