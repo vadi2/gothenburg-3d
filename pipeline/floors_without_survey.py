@@ -30,6 +30,9 @@ HALLS = [  # their middles, m
     [(2705, 3647)], [(2596, 3809), (2610, 3835), (2614, 3848), (2615, 3854), (2616, 3861), (2619, 3889), (2645, 3935)],
     [(2466, 3705)], [(2525, 3532)], [(2430, 4012)], [(2461, 4017)], [(2741, 4491)], [(2505, 4170)], [(2976, 4217)], [(2878, 4372)],
 ]
+BANKS = {  # the same for works and shops with a look that other houses share: floor in m, and height in dm, so that the roof stays where it was
+    (2667, 3592): (4.5, 143), (2721, 3612): (14, 110), (2857, 4005): (4.8, 114), (2567, 4444): (4.6, 138), (2960, 4138): (9.8, 94), (2582, 4463): (4.7, 92),
+}
 LEAST = 0.5   # m that a house has to stand too low
 
 
@@ -59,6 +62,9 @@ def main(data="public/data"):
     for hall in HALLS:
         floor = statistics.median(v for middle in hall for v in along.pop(min(along, key=lambda k: math.dist(k, middle))))
         rows += [f"[{x}, {z}, {floor:.1f}, 1]" for x, z in hall]
+    for (x, z), (floor, high) in BANKS.items():
+        del along[x, z]
+        rows.append(f"[{x}, {z}, {floor}, 1, {high}]")
     near = shapely.STRtree([s for s, *_ in houses])
     for i, (_, h, x, y, _, base) in enumerate(houses):
         whole, look = {i}, [i]
@@ -70,7 +76,7 @@ def main(data="public/data"):
             rows.append(f"[{round(x)}, {round(-y)}, {floor:.1f}]")
     lines = [", ".join(rows[k:k + 8]) for k in range(0, len(rows), 8)]
     (HERE.parent / "src/buildings/districts/floors-molndal.js").write_text(
-        "// Written by pipeline/floors_without_survey.py: the middle of a house, x east and z south in m, and the height of its ground floor in the game, m; 1: also where that is lower than the game would have it.\nexport default [\n"
+        "// Written by pipeline/floors_without_survey.py: the middle of a house, x east and z south in m, and the height of its ground floor in the game, m; 1: also where that is lower than the game would have it; a new height, dm.\nexport default [\n"
         + "".join(f"  {line},\n" for line in lines) + "];\n")
     print(f"{len(rows)} of {len(houses)} houses")
 
