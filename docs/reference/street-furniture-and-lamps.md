@@ -14,7 +14,8 @@
 - The statue: the king in green-stained bronze on a **white marble** upper block with green run-off, standing on steps and a lower part of
   **red Bohus granite**, with bollards and chain around. Game: dark grey-brown stone, no chain.
 - Kungsportsplatsen [kungsportsplatsen]: granite bollards with rounded tops, long seats on granite blocks, several gratings in the slabs.
-- By the river [packhuskajen]: benches with grey weathered wood and flaking white iron frames; white round bins. The game's benches follow the city's guideline (T34).
+- By the river [packhuskajen]: benches with grey weathered wood and flaking white iron frames; white round bins. The game's benches follow the city's guideline (T34);
+  those of dark slats in the flood wall further north are built as they are (T16).
 - **Bikes**: 10–30 parked together at Järntorget, along the canal and outside every café, leaning, mixed colours, a few fallen, with
   electric scooters between them.
 - Bronze figures are part of the street: fishermen group near -505,704; child on a beast at 117,348.
@@ -35,6 +36,7 @@ Seen, mostly in [browser-finds.md](browser-finds.md); sizes are estimates from t
 | Magasinsgatan | White bell lamps 0.35–0.4 m on iron wall brackets [bf M1] |
 | Järntorget | Tall mast, 8–9 m, four bell lamps on curved arms and a spike on top [bf J2]; round white globes in a row [bf J1]. Both in the game since T16's round 23; which lamp is which is a guess |
 | Gustaf Adolfs torg | Black lantern posts about 3.9 m with a cross bar and copper-green hood; those round the statue have green posts [bf G2, G3] |
+| Streets between houses, wherever the map has a lamp within 1.6 m of the middle (all of Skolgatan, Husargatan and Nordhemsgatan; aerial photo of 2025: white dots over the middle) | On wires from house to house: white half balls [skanstorget-report, bf D9, MA1], flat dark dishes on Haga Nygata, Linnégatan, Långgatorna and Fabriksgatan. In the game since 25 December: `overStreet` in `src/features/sky-hung-lamps.js`. Where a house is missing on one side the game still has posts |
 | Newer streets (Nordenskiöldsgatan) | Slim pale steel poles, white light; lit advertising panels in the shelters [night-ljus] |
 
 ## Järntorget's fountain
