@@ -575,6 +575,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   bool tight = vFac.z > ${TIGHT - 0.5};
   float floors = max(vFac.z - (tight ? ${TIGHT}.0 : 0.0), 1.0);
   bool piece = raised && style == 3 && blank == 15 && floors < 1.5; // a closed piece of wall, as districts/wall-art.js lays them: the cornice and the pipe are the house's
+  bool marble = piece && doorBay > -0.5;       // a piece of wall has no door: the bits say what it is faced with
   vec2 p = vec2(u, v);
 
   // The wall's own axes: right, up, out. \`into\` is how far the line of sight moves along the wall for each metre it goes
@@ -610,7 +611,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   // Landshovdingehus: the "stone" storey under two wooden ones is brick, yellow or red, blocks of stone, or plaster in a colour of its own.
   // Districts choose with the seed: under 41 (of 255) yellow brick, under 153 red, under 190 stone, above that plaster.
   int lower = style != 1 || brick || v > g0 ? 0 : seed < 0.16 ? 1 : seed < 0.6 ? 2 : seed < 0.745 ? 3 : 4;
-  int kind = hewn ? 5 : rustic ? 3 : brick ? (base.g > 0.58 * base.r ? 1 : 0) : lower == 1 ? 1 : lower == 2 ? 0 : lower == 3 ? 5 : lower == 4 ? (fract(seed * 7.7) < 0.6 ? 2 : 3) : style == 2 ? 2 : style == 3 || style == 7 ? 3
+  int kind = marble ? -1 : hewn ? 5 : rustic ? 3 : brick ? (base.g > 0.58 * base.r ? 1 : 0) : lower == 1 ? 1 : lower == 2 ? 0 : lower == 3 ? 5 : lower == 4 ? (fract(seed * 7.7) < 0.6 ? 2 : 3) : style == 2 ? 2 : style == 3 || style == 7 ? 3
     : style == 4 || style == 1 || style == 0 ? 4 : style == 5 ? 6 : style == 6 ? 11 : -1;
   // Brick with arches of dark and light stones in turn over the windows, tied together by a dark band around the house.
   bool banded = style == 2 && brick && floors > 2.5 && fract(seed * 23.1) >= 0.35;
@@ -664,6 +665,22 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float w = mod(v - g0, fh);
     c = mix(c, base.g > 0.58 * base.r ? vec3(0.25, 0.09, 0.05) : c * vec3(0.5, 0.47, 0.52), 0.85 * max(fCov(abs(w - fh * 0.2) - 0.1275, px.y), fCov(abs(w - fh * 0.86) - 0.1275, px.y)));
   }
+  if (marble) {
+    // Sawn slabs, no two cut from the same place: clouds, and veins that end at the joints. White veins in dark marble, darker ones in pale.
+    vec2 size = vec2(1.05, 0.8), cell = floor(p / size);
+    float own = fHash(cell + seed * 90.0), dark = 1.0 - smoothstep(0.08, 0.2, base.g), close = 1.0 - smoothstep(0.02, 0.09, px1);
+    c *= 1.0 + 0.2 * (own - 0.5) * (1.0 - smoothstep(0.25, 0.7, px1));
+    if (close > 0.0) {
+      vec2 q = p + own * 57.0;
+      q = vec2(q.x + 0.6 * q.y, 0.8 * q.y - 0.5 * q.x); // they run aslant
+      float cloud = fNoise(q * vec2(1.9, 3.1)), way = fNoise(q * vec2(6.0, 11.0)), frayed = fNoise(q * vec2(23.0, 31.0));
+      float vein = abs(fNoise(q * vec2(0.7, 3.4) + 0.5 * way + 0.12 * frayed) - 0.5), thin = abs(fNoise(q * vec2(2.1, 7.3) + 0.6 * cloud + 0.15 * frayed) - 0.5);
+      float veins = max(1.0 - smoothstep(0.0, 0.03 + 1.5 * px1, vein), 0.6 * (1.0 - smoothstep(0.0, 0.035 + 2.0 * px1, thin))) * smoothstep(0.25, 0.75, way);
+      c *= 1.0 + close * 0.3 * (cloud - 0.5);
+      c = mix(c, mix(c * vec3(0.72, 0.62, 0.62), vec3(0.42, 0.45, 0.43), dark), close * veins * mix(0.32, 0.7, dark));
+    }
+    c *= 1.0 - 0.45 * max(fLine(u, size.x, 0.012, px.x), fLine(v, size.y, 0.012, px.y));
+  }
   if (kind == 0) c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.78); // old red brick is browner than the clay it is made of
 
   // Battens throw a thin shadow, corrugated sheet is bright on one flank and dark on the other.
@@ -699,7 +716,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       c *= 1.0 + near * batch * vec3(0.0, 0.16, 0.22); // some towards orange, some towards plum
       wear += batch * 0.2 + (fHash(vec2(floor(v / 1.36 + 0.3 * streak), seed * 77.0)) - 0.5) * 0.07;
     }
-    if (fresh) wear *= 0.35;                   // ten years old, not seventy
+    if (fresh || marble) wear *= 0.35;         // ten years old, not seventy, or too smooth for soot to hold on to
     c *= 1.0 + near * wear;
 
     // Years without a painter: none on a third of the houses, plain to see on a few. Not on houses set back or raised above others.

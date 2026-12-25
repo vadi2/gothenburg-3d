@@ -26,7 +26,7 @@ const pictures = args.includes('--pictures');
 const t0 = Date.now();
 let city, exit = 0;
 try {
-  city = await cityPage();
+  city = await cityPage({ draws: true });
   const { page } = city, all = await page.evaluate(setup, ROAD_WIDTH);
   const results = [], shots = [], every = Math.floor(all / 9);
   for (let i = part - 1; i < all; i += parts) {

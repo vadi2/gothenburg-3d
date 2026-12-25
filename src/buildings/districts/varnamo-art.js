@@ -29,21 +29,23 @@ export const VARNAMO = {
     }
     for (const [y, h, out, hex] of ledges) { paint(hex ?? wall); box(0, L, y, y + h, out); }
   },
-  /** The ground floor closed with `wall` up to `top` metres but for its shop windows, `at`: [from, to, 1 for a door]; the glass and what stands behind it are the house's own. `frame`: of the windows, from 0.45 to
-   * `head` metres; `stone`: colour of the foot; `grooves`: level joints in this colour; `band`: [from, to, colour] over the windows; `piers`: { at, w, hex } in stone. */
-  shops({ paint, plaster, flat, box }, { wall, top, at, frame, head = 3, stone = '#77777a', grooves, band, piers, awning }, { L, foot }) {
-    const lay = (a, b, y0, y1) => { if (b - a > 0.02) { plaster(wall); flat(a, b, y0, y1, 0.05); if (grooves) { paint(grooves); for (let y = 0.9; y < y1; y += 0.62) if (y > y0) flat(a, b, y, y + 0.035, 0.055); } if (y0 < 0.5) { paint(stone); flat(a, b, foot, 0.45, 0.07); } } };
+  /** The ground floor closed with `wall` up to `top` metres but for its shop windows, `at`: [from, to, 1 for a door]; the glass and what stands behind it are the house's own, or plain panes with `glass`, for a house without windows down to the pavement. `frame`: of the windows, from 0.45 to
+   * `head` metres; `stone`: colour of the foot; `grooves`: level joints in this colour; `band`: [from, to, colour] over the windows; `piers`: { at, w, hex } in stone; `marble`: band and piers of it, and the wall too with 2. */
+  shops({ paint, plaster, marble, flat, box, pane }, { wall, top, at, glass, frame, head = 3, stone = '#77777a', grooves, band, piers, awning, marble: slabs = 0 }, { L, foot }) {
+    const lay = (a, b, y0, y1) => { if (b - a > 0.02) { (slabs > 1 ? marble : plaster)(wall); flat(a, b, y0, y1, 0.05); if (grooves) { paint(grooves); for (let y = 0.9; y < y1; y += 0.62) if (y > y0) flat(a, b, y, y + 0.035, 0.055); } if (y0 < 0.5) { paint(stone); flat(a, b, foot, 0.45, 0.07); } } };
     let u = 0;
     for (const [a, b, door] of at) {
       lay(u, a, foot, head); u = b;
       if (!door) { paint(stone); flat(a, b, foot, 0.45, 0.07); }
+      if (glass) pane(a, b, door ? foot : 0.45, head, 0.065);
       paint(frame); const y0 = door ? 0 : 0.45, n = Math.max(1, Math.round((b - a) / 1.9)); for (const y of [y0, head - 0.12]) flat(a, b, y, y + 0.12, 0.09);
       for (let i = 0; i <= n; i++) { const x = Math.min(b - 0.1, a + ((b - a) * i) / n); flat(x, x + 0.1, y0, head, 0.09); }
       if (awning) { paint(awning); box(a - 0.1, b + 0.1, head - 0.28, head, 0.5, 0.05); }
     }
     lay(u, L, foot, head); lay(0, L, head, top);
-    if (band) { paint(band[2]); box(0, L, band[0], band[1], 0.12); }
-    if (piers) { paint(piers.hex); for (const m of piers.at) box(Math.max(0, m - piers.w / 2), Math.min(L, m + piers.w / 2), foot, band[0], 0.12); }
+    const dress = slabs ? marble : paint;
+    if (band) { dress(band[2]); box(0, L, band[0], band[1], 0.12); }
+    if (piers) { dress(piers.hex); for (const m of piers.at) box(Math.max(0, m - piers.w / 2), Math.min(L, m + piers.w / 2), foot, band[0], 0.12); }
   },
   /** A wide smooth box of sheet under the eaves, on past the end of the wall at an outer corner: `ends`, [at the start, at the end]. */
   cornice({ paint, box }, { hex, h, out, ends = [0, 0] }, { L, eaves }) { paint(hex); box(-out * ends[0], L + out * ends[1], eaves - h, eaves + 0.06, out); },

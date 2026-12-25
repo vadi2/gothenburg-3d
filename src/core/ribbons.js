@@ -1,6 +1,7 @@
 // Flat ribbons (roads, rails, paths) along polylines. No three.js or ctx here: worker-drape.js runs this too.
 const TIP = 6; // triangles in a rounded end
 
+export const WIDEST = 9.5, PER_METRE = 0.003; // the width in the colour of a footpath: at most, m, and blue per metre. Together below the 0.03 between two kinds
 let COS, SIN; // of the 4096 directions that a piece of footpath can have
 /**
  * One piece of a footpath, a to b: its direction, centre line and width go into its colour, which stays close to that of
@@ -12,7 +13,7 @@ export function footpathColor(ax, az, bx, bz, width, kind) {
   const a = Math.atan2(bz - az, bx - ax) / Math.PI, k = Math.round((a - Math.floor(a)) * 4096) % 4096, t = k / 4096;
   if (!COS) { COS = new Float64Array(4096); SIN = new Float64Array(4096); for (let i = 0; i < 4096; i++) { COS[i] = Math.cos(i / 4096 * Math.PI); SIN[i] = Math.sin(i / 4096 * Math.PI); } }
   const off = ((bz + az) * COS[k] - (bx + ax) * SIN[k]) / 128; // of the middle, in units of 64 m
-  return { r: 0.36 + 0.04 * (off - Math.floor(off)), g: 0.33 + 0.03 * t, b: 0.2 + 0.03 * kind + 0.005 * Math.min(width, 5) };
+  return { r: 0.36 + 0.04 * (off - Math.floor(off)), g: 0.33 + 0.03 * t, b: 0.2 + 0.03 * kind + PER_METRE * Math.min(width, WIDEST) };
 }
 
 /**
@@ -74,7 +75,7 @@ export function ribbonMesh({ xz: p, ends, shape, round, colors, halves = {}, lif
       const ux = (x - p[2 * j]) / l * hw, uz = (z - p[2 * j + 1]) / l * hw, q = end === 1 ? c0 : c - 3;
       r = colors[q]; g = colors[q + 1]; b = colors[q + 2];
       const at = (n) => { const a = (Math.PI * n) / TIP, s = Math.sin(a) * 0.8, t = Math.cos(a), px = x + ux * s - uz * t, pz = z + uz * s + ux * t; return [px, heightAt(px, pz) + yo, pz]; };
-      const middle = [x, heightAt(x, z) + yo, z], half = Math.min(hw, 2.5), worn = r > 0.3 && r < 0.42, kind = Math.floor((b - 0.2) / 0.03 + 0.01);
+      const middle = [x, heightAt(x, z) + yo, z], half = Math.min(hw, WIDEST / 2), worn = r > 0.3 && r < 0.42, kind = Math.floor((b - 0.2) / 0.03 + 0.01);
       for (let n = 1, u = at(0); n <= TIP; n++) {
         const v = at(n);
         if (worn) { // as if a path ran along this part of the outline: the end wears off like the sides do

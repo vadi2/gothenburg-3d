@@ -4,6 +4,7 @@
 // metres by a small addition to their material. Overlapping pieces of street therefore match exactly.
 // What follows the street (wheel tracks, gutters, patches) is in street-wear.js.
 import { rng } from '../core/geo.js';
+import { PER_METRE } from '../core/ribbons.js';
 import { KUGGEN_PAVING } from '../core/kuggen-paving.js';
 import { PIER_PAVING } from '../core/pier-paving.js';
 import { STIGBERG_PAVING } from '../core/stigberg-paving.js';
@@ -293,13 +294,13 @@ const COMMON = (deep) => /* glsl */`
     }
     return tone * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
   }
-  // Footpaths and driveways: the colour holds direction, centre line, width and kind (see footpathColor in geo.js).
+  // Footpaths and driveways: the colour holds direction, centre line, width and kind (see footpathColor in ribbons.js).
   // x = metres from the centre line, y = metres along it.
   vec2 dir_; // along the path
   void ribbon(vec3 code, out float x, out float y, out float hw, out float kind) {
     float t = floor((code.g - 0.33) / 0.03 * 4096.0 + 0.5) / 4096.0 * 3.14159265;
     vec2 dir = vec2(cos(t), sin(t));
-    kind = floor((code.b - 0.2) / 0.03 + 0.01); hw = (code.b - 0.2 - 0.03 * kind) * 100.0;
+    kind = floor((code.b - 0.2) / 0.03 + 0.01); hw = (code.b - 0.2 - 0.03 * kind) * ${(0.5 / PER_METRE).toFixed(3)};
     dir_ = dir;
     x = mod(dot(vStreet, vec2(-dir.y, dir.x)) - (code.r - 0.36) * 1600.0 + 32.0, 64.0) - 32.0; y = dot(vStreet, dir);
   }

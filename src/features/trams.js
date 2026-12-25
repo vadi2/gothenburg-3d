@@ -13,6 +13,8 @@
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DM, buildRibbons, ringBounds, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { TUBE } from '../core/trenches.js';
+import { nearestCourt } from '../core/tram-courts.js';
 import { tunnelIn } from '../core/tram-tunnels.js';
 import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, OLD_LAMPS, OLD_TAILS, ADVERT, oldFace } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
@@ -32,7 +34,7 @@ const isOld = (id) => id % 5 === 1 || id % 5 === 3;    // two in five trams are 
 const NEAR = 38, NEAR_TRAMS = 4;                    // m from the camera and how many trams show their inside
 const BEHIND = 150;                                  // m: trams further off are skipped when behind the camera or in full fog
 const DETAIL = 90;                                 // m within which a tram shows its small parts
-const TUNNEL_DEPTH = 8, TUNNEL_RAMP = 45;
+const TUNNEL_DEPTH = 8;                            // `depth` in the tunnel, out of sight; half of it in the 60 m at its ends that are drawn
 const PLAYER_CLEAR = 2.1;
 const CAR_CLEAR = 1.05, PATIENCE = 60;             // m beside the track's middle that a car may not touch; s to wait for it
 export const TRACK_GAP = 2.95, SHIFT_STEP = 5;           // room two passing trams need; spacing of shift samples
@@ -50,6 +52,8 @@ export default {
     const bellFns = [];
     const trams = [];
     const trackY = (x, z) => { const y = ctx.bridges?.trackAt('tram', x, z); return y == null ? ctx.heightAt(x, z) : y - DECK_LOW; }; // raised on bridges over streets
+    /** In the tunnel the track is as high as at the nearer of its mouths, also past the part that is drawn: a tram that leaves it is still seen. */
+    const railTop = ({ x, z, depth }) => (depth ? nearestCourt(ctx.tramCourts ?? [], x, z)?.level ?? trackY(x, z) - depth : trackY(x, z)) + RAIL_Y;
     const tmp = { x: 0, z: 0, dx: 0, dz: 0, depth: 0 }, front = new THREE.Vector3(), back = new THREE.Vector3();
 
     for (let i = 0; i < COUNT; i++) {
@@ -73,7 +77,7 @@ export default {
     const perInstance = (n, size = 1) => new THREE.InstancedBufferAttribute(new Float32Array(n * size), size).setUsage(THREE.DynamicDrawUsage);
     const lit = { value: 0 }; // lights: 0 off .. 1 night; front and rear lamps burn by day too
     const saloon = { value: 0 }; // the ceiling lamps inside, dimmer by day but never off
-    const haze = { value: ctx.scene.fog?.color ?? new THREE.Color('#b7cbdc') }; // the fog's own colour, so it follows the time of day
+    const haze = { value: ctx.scene.fog?.color ?? new THREE.Color('#b7cbdc') }; // the fog's own colour, so it follows the time of day; the sky in the mirror also glows towards the sunset
     // Cinematic: paint and glass reflect the real sky. Making that map would add a fifth to the load time, so Standard has a painted one.
     const pbr = ctx.quality === 'cinematic', material = (kind) => tramMaterial(THREE, kind === 'interior' ? saloon : lit, haze, kind, pbr && kind !== 'interior');
     // Doors: leaf vertices carry `slide` (how they move), each tram has `door` (0 shut .. 1 open).
@@ -147,7 +151,7 @@ export default {
 
     // The bike asks ctx.blockedAt every frame, so trams simply join the answer as moving colliders.
     const staticBlockedAt = ctx.blockedAt;
-    ctx.blockedAt = (x, z) => staticBlockedAt(x, z) || (ctx.mode === 'ride' && !ctx.placing && carAt(x, z)) || null;
+    ctx.blockedAt = (x, z) => staticBlockedAt(x, z) || (ctx.mode === 'ride' && !ctx.placing && carAt(x, z, 0, ctx.player.position.y)) || null;
 
     ctx.trams = { list: trams, at: carAt, onBell(fn) { bellFns.push(fn); }, network: net };
     ctx.stats.trams = trams.length;
@@ -347,7 +351,7 @@ export default {
 
     /** Never leave the bike inside a tram (tail swing, landing on one): slide it out sideways. */
     function pushBikeOut() {
-      const p = ctx.player.position, c = carAt(p.x, p.z, 0.5);
+      const p = ctx.player.position, c = carAt(p.x, p.z, 0.5, p.y);
       if (!c) return;
       const rx = p.x - c.x, rz = p.z - c.z;
       const side = rx * c.dz - rz * c.dx, along = rx * c.dx + rz * c.dz;
@@ -357,14 +361,15 @@ export default {
         const x = c.x + c.dx * along + c.dz * w, z = c.z + c.dz * along - c.dx * w;
         if (!staticBlockedAt(x, z)) { best = [x, z]; break; }
       }
-      if (best) { p.x = best[0]; p.z = best[1]; p.y = ctx.heightAt(p.x, p.z); }
+      if (best) { p.x = best[0]; p.z = best[1]; p.y = ctx.heightAt(p.x, p.z, p.y); }
     }
 
-    function carAt(x, z, pad = 0) {
+    /** y: how high the one who asks is, for the rider, who may be in the tunnel or on the hill above it. Without it a car counts until all of it is in the tunnel. */
+    function carAt(x, z, pad = 0, y = null) {
       for (const t of trams) {
         if (Math.abs(t.x - x) > LENGTH || Math.abs(t.z - z) > LENGTH) continue;
         for (const c of t.cars) {
-          if (!c.visible || c.depth > 3) continue;
+          if (!c.visible || (y === null ? c.depth > 3 : c.under && Math.abs(y - c.y) > 3)) continue;
           const rx = x - c.x, rz = z - c.z;
           if (Math.abs(rx * c.dx + rz * c.dz) < HALF_L + pad && Math.abs(rx * c.dz - rz * c.dx) < HALF_W + pad) return c;
         }
@@ -445,8 +450,8 @@ export default {
       out.x -= out.dz * off; out.z += out.dx * off;
       out.depth = 0;
       if (e.tunnel) {
-        const inside = Math.min(s - e.tunnel[0], e.tunnel[1] - s) / TUNNEL_RAMP;
-        if (inside > 0) out.depth = TUNNEL_DEPTH * Math.min(1, inside);
+        const inside = Math.min(s - e.tunnel[0], e.tunnel[1] - s);
+        if (inside > 0) out.depth = inside < TUBE - 2 ? TUNNEL_DEPTH / 2 : TUNNEL_DEPTH;
       }
     }
 
@@ -462,9 +467,10 @@ export default {
         c.visible = t.state !== 'away' && s - PITCH >= 0 && s <= t.total;
         if (!c.visible) continue;
         // Each module rides on two points of the track, like bogies.
-        sample(t, s - 1.5, tmp); front.set(tmp.x, trackY(tmp.x, tmp.z) + RAIL_Y - tmp.depth, tmp.z);
+        sample(t, s - 1.5, tmp); front.set(tmp.x, railTop(tmp), tmp.z);
         c.depth = tmp.depth;
-        sample(t, s - PITCH + 1.5, tmp); back.set(tmp.x, trackY(tmp.x, tmp.z) + RAIL_Y - tmp.depth, tmp.z);
+        sample(t, s - PITCH + 1.5, tmp); back.set(tmp.x, railTop(tmp), tmp.z);
+        c.under = Math.max(c.depth, tmp.depth);
         c.depth = Math.min(c.depth, tmp.depth);
         const l = Math.hypot(front.x - back.x, front.z - back.z) || 1;
         c.dx = (front.x - back.x) / l; c.dz = (front.z - back.z) / l;
@@ -798,10 +804,10 @@ const SHUT = `float shut = smoothstep(${(NEAR * 0.55).toFixed(1)}, ${NEAR.toFixe
 
 /**
  * What a flat side mirrors: a row of houses and trees 13 m away, the street in front of it and the sky above. rgb is the colour,
- * a = 1 where it is open sky. It hangs on world coordinates, so it slides along the side as the tram passes. `blur` in metres.
+ * a = 1 where it is open sky. `haze`: the light on all this; `low`: the sky at the horizon that way. It hangs on world coordinates, so it slides along the side as the tram passes. `blur` in metres.
  */
 const STREET_MIRROR = `float hash1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
-vec4 streetMirror(vec3 P, vec3 along, float height, vec3 N, vec3 R, float blur, vec3 haze) {
+vec4 streetMirror(vec3 P, vec3 along, float height, vec3 N, vec3 R, float blur, vec3 haze, vec3 low) {
   vec2 axis = along.xy;
   float ahead = dot(R, N), open = smoothstep(0.35, 0.6, abs(N.y));
   float t = 13.0 / max(ahead, 0.08), y = height + R.y * t, u = dot(P.xz + R.xz * t, abs(dot(N.xz, axis)) > 0.66 ? vec2(-axis.y, axis.x) : axis);
@@ -819,7 +825,7 @@ vec4 streetMirror(vec3 P, vec3 along, float height, vec3 N, vec3 R, float blur, 
   tree *= 1.0 - along.z;
   wall = mix(wall, haze * vec3(0.44, 0.37, 0.3), along.z);
   float sky = smoothstep(mix(top, 15.0, along.z) - wy, mix(top, 15.0, along.z) + wy, y), road = 1.0 - smoothstep(-wy, wy, y);
-  vec3 air = mix(haze, haze * vec3(0.42, 0.6, 0.85), smoothstep(0.05, 0.8, R.y));
+  vec3 air = low * mix(vec3(1.0), vec3(0.42, 0.6, 0.85), smoothstep(0.05, 0.8, R.y));
   vec3 c = mix(wall, air, sky);
   c = mix(c, haze * vec3(0.15, 0.2, 0.08) * (1.0 + 2.0 * edge), tree); sky *= 1.0 - tree;
   c = mix(c, haze * vec3(0.24, 0.235, 0.23), road);
@@ -941,7 +947,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         if (gloss > 0.5 && vGlow < 0.9) {
           bool pane = vGlow > 0.005;
           vec3 N = inverseTransformDirection(normal, viewMatrix), V = normalize(vPlace - cameraPosition);
-          vec4 street = streetMirror(vPlace, vAxis, vAt.y, N, reflect(V, N), pane ? 0.3 : 0.9, haze);
+          vec4 street = streetMirror(vPlace, vAxis, vAt.y, N, reflect(V, N), pane ? 0.3 : 0.9, haze, haze);
           float f = 0.05 + 0.95 * pow(1.0 - abs(dot(V, N)), 5.0);
           reflectedLight.indirectSpecular = mix(street.rgb * f * (pane ? 2.6 : 0.8 * (1.0 - dirt)), reflectedLight.indirectSpecular, street.a);
         }`)
@@ -956,7 +962,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
       // Standard: glass (0 < glow < 1), and faintly the glossy paint, mirrors the street.
       : `if (${body ? 'vGlow < 0.9 && max(diffuseColor.r, diffuseColor.b) > 0.012' : 'vGlow > 0.005 && vGlow < 0.9'}) {
           vec3 V = normalize(vPlace - cameraPosition), N = inverseTransformDirection(normal, viewMatrix);
-          vec3 mirror = streetMirror(vPlace, vAxis, vAt.y, N, reflect(V, N), vGlow < 0.005 ? 0.9 : 0.3, haze).rgb;
+          vec3 mirror = streetMirror(vPlace, vAxis, vAt.y, N, reflect(V, N), vGlow < 0.005 ? 0.9 : 0.3, haze, airMirrored(reflect(V, N), haze)).rgb;
           float fresnel = pow(1.0 - abs(dot(V, N)), 3.0);
           outgoingLight += mirror * (vGlow < 0.005 ? (0.05 + 0.32 * fresnel) * (1.0 - ${body ? 'dirt' : '0.0'}) : 0.2 + 0.55 * fresnel);
           ${glass ? `${SHUT}
