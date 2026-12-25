@@ -26,7 +26,8 @@ const POSTS = [
   ...range(6).map((i) => [74.4 + i * 6.4, 49.3, 0.1, 5, STEEL]), // before the timber
   ...range(18).map((i) => [[139, 143.3, 145.3][i % 3], -17.5 + Math.floor(i / 3) * 10, 0.1, 5.5, WHITE]), // of the racks
 ], SHED_POSTS = [-30, -18, -6, 6, 14].map((z) => [23.9, z + 0.2, 0.1, 5.3, STEEL]);
-const round = ([x, z, half]) => rect(x - half, x + half, z - half, z + half);
+// At least 0.15 m to each side: thinner ones slip between the points at which the bike feels for walls.
+const round = ([x, z, half]) => { const r = Math.max(half, 0.15); return rect(x - r, x + r, z - r, z + r); };
 
 export default [
   { name: 'The building market on Minelundsvägen', at: [-1184, -2600], origin: [-1184.2, -2600.7], heading: -2.224, door: [0, 38], build: market, solids: [...[-44.7, -11.6].map((x) => rect(x, x + 0.6, 33, 36.2)), ...[107.7, 133.7].map((x) => rect(x, x + 0.6, 47.1, 48.8)), ...POSTS.map(round)] },
