@@ -118,9 +118,7 @@ export const SEEN = [
   // Järntorget
   { at: [-830, -865], style: 2, wall: '#b98a76', brick: 1, roof: '#8f5a50', cap: '#66788e', towers: [[-848.2, -857.6, 2.4, 'onion', 2.2], [-828.4, -853.8, 2.6, 'onion', 2.8], [-807, -859.2, 2.4, 'onion', 2.2]] },
   { at: [-786, -872], style: 2, wall: '#ddd0c6', roof: '#96493c' },
-  // Korsvägen, docs/reference/korsvagen-liseberg-orgryte.md: the corner house of 1912 with its turret, and the block above it
-  { at: [1130, -1136], style: 2, wall: '#8c6a55', brick: 1, roof: '#7a4a48', tiles: 1, cap: '#95b8ab', towers: [[1161.2, -1124.2, 2.5, 'dome', 2.4, 2]] },
-  { at: [1152, -1090], style: 2, wall: '#8c6a55', brick: 1, roof: '#7a4a48', tiles: 1 },
+  // Korsvägen, docs/reference/korsvagen-liseberg-orgryte.md: the block above the corner house of 1912, which is in districts/skanegatan.js
   { at: [1098, -1168], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },
   { at: [1099, -1161], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 }, // the same house, cut by cut_levels.py
   { at: [1080, -1149], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },

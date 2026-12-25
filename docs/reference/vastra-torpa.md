@@ -1,0 +1,35 @@
+# Västra Torpa and the houses round Björkekärr's middle
+
+For `src/buildings/districts/vastra-torpa.js` and `torpa-bays.js` (T67). Coordinates are x east, z south, in metres.
+
+## Sources
+- **[A]** The city's aerial photos of 2017, 2021 and 2025, from straight above (Göteborgs Stad, CC0). Outlines and heights: the city's base map and height model.
+- **[B]** Danielsson, Wannerskog, Femenías, Thuvander, *Case Torpa* (Chalmers, project ReBo, 2014),
+  [publications.lib.chalmers.se](https://publications.lib.chalmers.se/records/fulltext/240706/local_240706.pdf). Text and photos, for reference only: pages 1, 34, 46, 49, 77, 79 and 80.
+- **[C]** *Moderna Göteborg*, Göteborgs stadsmuseum, volume 3, the pages on Sävenäs, Björkekärr and Robertshöjd.
+
+## Read off [B]
+| What | How it is |
+|---|---|
+| The rows | About 29 slim slabs of three floors, saddle roofs of red tiles. The western ones of yellow brick, the eastern ones in pale yellow render |
+| Brick | Dull yellow-brown, stone by stone from pale terracotta to warm beige: not golden |
+| Bay windows | Three-sided, white, in three lights, on a stepped corbel of the wall's own material, with a thin cap of yellow sheet. One over the other on all three floors, on sunny long sides and some gables |
+| Ground floor | Half a flight of stairs up, on a pale plinth with cellar windows |
+| Balconies | On some of the flats only. Fronts of pale sheet |
+| Torpa's square | Two houses of 1947 with rough stone round the shops, the third from the middle of the 1950s with an arcade. A passage through the ground floor of one leads to the flats |
+| The nursery on the green, 4186,-1869 | A long low house of yellow boards under a saddle roof |
+
+## Read off [A]
+- No roof windows on any row, and a chimney every ten metres or so.
+- Where a row has a stack of balconies: the list in `vastra-torpa.js`, house by house. One each, only 4146,-1905 has one at both ends. The other rows show none from above. [B] has a photo of a row with many; which one is not known.
+- The four slabs by the main street (4016,-1740 to 4046,-1682): flat, blue-grey sheet, white fans in the middle, balconies on the western end wall only.
+- Colours of all roofs, the wings of schools and homes in the woods, solar panels, boxes and glass lanterns on the halls.
+
+## Guessed
+- Which windows of a row have bays: the drawings in [B] give one to each living room, the game puts them at two of every four windows on the southern long side (the western one of a row that runs due north and south). None on the gables yet.
+- Red brick on the schools, homes and nurseries at 4134,-1291; 4130,-1247; 4188,-1271; 4373,-1263; 4387,-1226; 4348,-1200; 4410,-1198; 4178,-980: no photo found, their walls are in shade from above.
+- The white of the slabs' walls, and all walls that only show their upper edge from above.
+
+## Not done
+- The solar panels on the bent home, 3972,-1520: the game lays them only on a straight roof.
+- Yellow-brown chimneys instead of red ones, the course of slanted bricks under the eaves, the stone round the shops and the arcade on the square.

@@ -1,0 +1,83 @@
+// Rides into every tunnel: no house on the hill above stops the bike, the camera stays down there with it, and the trams in theirs lie level and are solid
+// for who is in there, but not for who is on the hill. Until 25 December houses blocked 20 of 59 tunnels.
+// Draws nothing. Build first (npm run build). Usage: node tests/tunnel-rides.mjs
+import { cityPage } from './lib/city-page.mjs';
+
+let failed = 0;
+const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
+
+let city;
+try {
+  city = await cityPage();
+  const r = await city.page.evaluate(async () => {
+    const { ctx, land, player } = window.__game, { position } = player, blocked = [];
+    const pause = () => new Promise((q) => { setTimeout(q, 0); });
+    const tubes = ctx.trenches.runs.filter((run) => run.tube);
+    land(0, 0); // far off, and lower than most of the tunnels
+    const houses = tubes.flatMap(({ pts }) => pts.filter(({ x, z }) => ctx.blockedAt(x, z)?.kind === 'building')).length;
+    land(396, 1893);
+
+    // What stands in the way along the middle of each tunnel, apart from its own walls and end? Trams come and go.
+    for (const { pts } of tubes) for (const { x, y, z, d } of pts) {
+      if (d > -1) continue;
+      position.set(x, y + 0.2, z);
+      const c = ctx.blockedAt(x, z);
+      if (c && c.kind !== 'cutting' && c.kind !== 'tram') { blocked.push(`${c.kind} ${x.toFixed(0)} ${z.toFixed(0)}`); break; }
+    }
+
+    // Into both ends of the trams' tunnel until it stops, and along its wall.
+    const rides = [];
+    for (const { xz: [x, z, nx, nz], y } of ctx.tramTubes) {
+      const l = Math.hypot(nx - x, nz - z), dx = (nx - x) / l, dz = (nz - z) / l;
+      player.spawn(x - dx * 6, z - dz * 6, Math.atan2(dx, dz));
+      player.autopilot = { throttle: 1, steer: 0, boost: false };
+      let far = 0, up = 0, high = 0;
+      for (let i = 0; i < 300; i++) {
+        ctx._update(0.05);
+        const deep = (position.x - x) * dx + (position.z - z) * dz;
+        if (deep < 0) continue; // on its way in, or out again
+        far = Math.max(far, deep);
+        up = Math.max(up, ctx.camera.position.y - position.y);
+        high = Math.max(high, Math.abs(position.y - y));
+      }
+      rides.push({ far, up, high });
+      await pause();
+    }
+    player.autopilot = null;
+
+    // One tram at each mouth of each of its tracks.
+    const edges = ctx.trams.network.edges.filter((e) => e.tunnel), keys = ['path', 'total', 's', 'speed', 'state', 'exit', 'lastStop', 'stuck', 'dwell', 'door'];
+    const used = edges.flatMap((e) => [e.tunnel[0] - 5, e.tunnel[1] - 90].map((s) => ({ e, s }))).map(({ e, s }, i) => {
+      const t = ctx.trams.list[i], was = Object.fromEntries(keys.map((k) => [k, t[k]]));
+      Object.assign(t, { path: [e], total: e.len, s, speed: 8, state: 'run', exit: null, lastStop: null, stuck: 0 });
+      return { t, was };
+    });
+    const trams = { seen: 0, slope: 0, solid: 0, above: 0 };
+    for (let i = 0; i < 500; i++) {
+      ctx._update(0.05);
+      if (i % 5) continue;
+      const { x, y, z } = position;
+      for (const { t } of used) for (const c of t.cars) if (c.visible && c.under && c.depth < 8) {
+        trams.seen++; trams.slope = Math.max(trams.slope, Math.abs(c.slope));
+        position.set(c.x, c.y, c.z);
+        if (ctx.blockedAt(c.x, c.z)) trams.solid++;
+        position.set(c.x, c.y + 9, c.z);
+        if (ctx.blockedAt(c.x, c.z)?.kind === 'tram') trams.above++;
+      }
+      position.set(x, y, z);
+    }
+    for (const { t, was } of used) Object.assign(t, was);
+    return { houses, tubes: tubes.length, blocked, rides, trams };
+  });
+  check('no house above stops the bike in a tunnel', r.tubes > 30 && !r.blocked.length, `${r.blocked.length} of ${r.tubes}${r.blocked.length ? `: ${r.blocked.slice(0, 10).join(', ')}` : ''}`);
+  check('the houses are there for everybody else', r.houses > 120, `${r.houses} points of the tunnels lie below one, at least 120`); // 200, and 48 when a rider far off opened them
+  const least = Math.min(...r.rides.map((q) => q.far)), up = Math.max(...r.rides.map((q) => q.up)), high = Math.max(...r.rides.map((q) => q.high));
+  check('one can ride into the tunnel of the trams', r.rides.length === 4 && least > 40, `${r.rides.length} openings, ${least.toFixed(0)} m, at least 40`);
+  check('its floor is level', high < 0.2, `${high.toFixed(2)} m, at most 0.2`);
+  check('the camera stays in the tunnel', up < 5, `${up.toFixed(1)} m above the rider, at most 5`);
+  check('trams lie level in there', r.trams.seen > 50 && r.trams.slope < 0.05, `slope ${r.trams.slope.toFixed(3)} in ${r.trams.seen} looks`);
+  check('and are solid, but not for who is on the hill', r.trams.solid === r.trams.seen && !r.trams.above, `${r.trams.solid} of ${r.trams.seen}, ${r.trams.above} from above`);
+  const errors = await city.errors();
+  check('no errors', !errors.length, errors.slice(0, 5).join(' | ') || 'none');
+} finally { await city?.close(); }
+process.exit(failed ? 1 : 0); // the page that run-all.mjs lends would keep it waiting

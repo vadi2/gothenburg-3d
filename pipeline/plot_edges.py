@@ -88,6 +88,8 @@ OFF_RAILS = 7  # m: in the districts with railings, fences between tracks belong
 NOT_HERE = shapely.union_all([shapely.Point(3086, 2022).buffer(14), shapely.Point(2496, 1867).buffer(11)])
 # Outlines in metres east and north, corner by corner, of what draws its own fences: the atrium houses of Högsbohöjd (src/features/landmarks/hogsbohojd-atrium.js)
 OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091]]
+# The same for walls, along their middle: round the old prison of Härlanda (src/features/landmarks/harlanda-prison.js)
+OWN_WALLS = shapely.MultiLineString([[(2898, 1106), (2930, 1024)], [(2947, 1009), (2949, 1005), (2952, 1003), (2957, 1000), (2963, 998), (2969, 999), (2975, 1003), (2980, 1009), (2981, 1013), (2980, 1023), (2987, 1026)]]).buffer(2)
 BESIDE = 0.8  # m from the middle of a wall to where the ground is read
 LOW, HIGH = 0.3, 1.6  # m, of a wall
 CELL = 0.5  # m, of the scanned ground
@@ -240,7 +242,7 @@ def district(raw, out, name, land, houses, survey):
     gardens = shapely.union_all([g.buffer(PLOT) for c, g in near if c in VILLA_KINDS])
     elsewhere, height = drawn_elsewhere(out, land, near), ground(raw, land.bounds)
     data = {}
-    elsewhere["wall"] |= WORKS
+    elsewhere["wall"] |= WORKS | OWN_WALLS
     if setting == CLEARED:
         elsewhere["wall"] |= traffic(out, land)
     if setting == INNER:
