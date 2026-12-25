@@ -204,8 +204,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Lundbyleden | -200,-1916 | Better since #451, bushes and birches since #579; no outer guard rails | highways |
 | Lindholmen | -1893,-86; -1905,20 | Hill with one grove and a patch of rock, no closed belt of trees; old lanterns, Karlatornet's lines | trees, walls, roofs, furniture |
 | Lindholmen's dock | -1430,90, 5 m up | Blue-green glass is there; missing: the steps in height, the overhang, the wooden church, the plank deck | hisingen-compared |
-| Kvillebäcken's market hall | -1300,-1500, 7 m up | A cream shed for brick with a terrace | hisingen-compared |
-| Slottsskogen's big pond | -1235,2574 | Flat grey-green water, no alders; the restaurant right since #833 | parks-and-liseberg |
+| Kvillebäcken's market hall | -1300,-1500, 7 m up | Right since #846; the square's paving, stalls and parasols are left | hisingen-compared |
+| Slottsskogen's big pond | -1235,2574 | Flat grey-green water in Standard; alders since #1136, the restaurant right since #833 | parks-and-liseberg |
 | Liseberg's gate and round hall | 1446,1112; 1440,1205 | Hall right since #876, gate since #1010; trees frame both | parks-and-liseberg |
 | Putsegården, Lundby | -3245,-605 | Right since #978 | parks-and-liseberg |
 | Plikta playground, Slottsskogen | -1196,1964 | The plank whale is there, trees on the slope since #1012 | playgrounds-and-small-places |
