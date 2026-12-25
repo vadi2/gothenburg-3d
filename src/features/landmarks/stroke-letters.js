@@ -10,7 +10,7 @@ const STROKES = {
   C: [[4, 5, 3, 6], [3, 6, 1, 6], [1, 6, 0, 5], [0, 5, 0, 1], [0, 1, 1, 0], [1, 0, 3, 0], [3, 0, 4, 1]],
   H: [[0, 0, 0, 6], [4, 0, 4, 6], [0, 3, 4, 3]], M: [[0, 0, 0, 6], [0, 6, 2, 2], [2, 2, 4, 6], [4, 6, 4, 0]], K: [[0, 0, 0, 6], [0, 2.2, 4, 6], [1.3, 3.4, 4, 0]],
 };
-STROKES.Ö = [...STROKES.O, [0.8, 7.4, 1.5, 7.4], [2.5, 7.4, 3.2, 7.4]]; STROKES.É = [...STROKES.E, [1.6, 7, 2.8, 8]];
+STROKES.Ä = [...STROKES.A, [0.8, 7.4, 1.5, 7.4], [2.5, 7.4, 3.2, 7.4]]; STROKES.Ö = [...STROKES.O, [0.8, 7.4, 1.5, 7.4], [2.5, 7.4, 3.2, 7.4]]; STROKES.É = [...STROKES.E, [1.6, 7, 2.8, 8]];
 
 /** Raised words, centred on u = 0: `P(u, v, d)` gives the points of the wall, a letter is 6 `size` high. */
 export function capitals(f, P, words, size, d, hex) {
