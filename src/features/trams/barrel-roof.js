@@ -15,7 +15,8 @@ export const isBarrel = (b) => {
   return Math.max(Math.hypot(p[2] - p[0], p[3] - p[1]), Math.hypot(p[4] - p[2], p[5] - p[3])) > LONG * 10;
 };
 
-/** Draws one into `solid` (the Tris of canopies.js). free(x, z): may a post stand there? Returns what it covers: { o, under, top }. */
+/** Draws one into `solid` (the Tris of canopies.js). free(x, z): may a post stand there? Returns what it covers: { o, under, top }, and ceiling(x, z, across):
+ *  the height of its sheet, across being -1 at one eaves and 1 at the other. */
 export function barrelRoof(solid, b, { heightAt, free, frame, sheet, luck }) {
   const p = flatToXZArray(b.r[0]), mid = (i, j) => [(p[2 * i] + p[2 * j]) / 2, (p[2 * i + 1] + p[2 * j + 1]) / 2];
   const along = Math.hypot(p[2] - p[0], p[3] - p[1]) > Math.hypot(p[4] - p[2], p[5] - p[3]);
@@ -72,5 +73,6 @@ export function barrelRoof(solid, b, { heightAt, free, frame, sheet, luck }) {
     for (const o of [-HALF, HALF]) bar(top, at(s, o, -0.08), 0.05, 0.14, ux, uz); // arms rise from the post to the eaves
   }
   const edge = [at(0, -HALF, 0), at(L, -HALF, 0), at(L, HALF, 0), at(0, HALF, 0)];
-  return { o: Float64Array.from(edge.flatMap(([x, , z]) => [x, z])), under: Math.min(edge[0][1], edge[1][1]) - 0.4, top: Math.max(edge[0][1], edge[1][1]) + RISE };
+  const ceiling = (x, z, across) => { const o = across * HALF; return at((x - ax) * ux + (z - az) * uz, o, Math.sqrt(r * r - o * o) - r + RISE)[1]; };
+  return { ceiling, o: Float64Array.from(edge.flatMap(([x, , z]) => [x, z])), under: Math.min(edge[0][1], edge[1][1]) - 0.4, top: Math.max(edge[0][1], edge[1][1]) + RISE };
 }
