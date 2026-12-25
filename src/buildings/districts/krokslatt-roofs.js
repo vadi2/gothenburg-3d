@@ -8,7 +8,7 @@ import { LAMELLA } from '../styles.js';
 
 const RED = '#8e443a', DUSKY = '#965854', TILE = '#b07048', WHITE = '#cfccc4', PALE = '#b4cbc3', SNOW = '#d9dbda'; // sheet on dormers; chimneys; a white roof
 const ORANGE = '#d98a5c', CLAY = '#c8916f'; // tiles, before the game darkens them
-const BLUE = '#66757f', GREY = '#737c80'; // sheet and felt in the sun
+const BLUE = '#66757f', GREY = '#737c80', PLANTED = '#94803f'; // sheet and felt in the sun
 
 export const LOOKS = {
   // The dormers of these stand in the table below, not by lot, and so does the colour of every roof here (`felt`).
@@ -109,6 +109,8 @@ const ROOFS = [
   [1569, 2509, { look: 'krokRoofSchoolWing', felt: GREY, tops: [stack(1.5, 1.5, 1.6, [-11.1, 0, 0.4, 0, 10.4, 0], PALE), stack(0.7, 0.7, 1, [-6.3, 0.2], PALE)] }],
   [1557, 2626, { look: 'krokRoofSchoolWing', felt: GREY, tops: [stack(1.5, 1.5, 1.6, [-5.8, 0, 8.6, 0], PALE), stack(0.7, 0.7, 1, [1.3, 1.2], PALE)] }],
   [989, 2598, { felt: BLUE }],
+  // Sheds for bicycles and refuse at Emilsborg, under plants that were yellow-brown in the spring of the photo.
+  ...[[1091, 2941], [1091, 2951], [1093, 2946], [1104, 2954], [1105, 2949], [1108, 2945], [1097, 2924], [1096, 2916], [1096, 2907], [1061, 2862], [1056, 2864], [1060, 2855]].map(([x, z]) => [x, z, { felt: PLANTED }]),
   // Solar panels on villas, a slab, a shop and a preschool, moved back by the lean of the houses in the photo. In fields as in ../panels.js on pitched roofs, else as on the slabs above.
   [1120, 2353, { solar: '-3:2.3,0.9:3' }],
   [1346, 2351, { solar: '-6:-1,-4.8:-1.3 0.5:6,-4.6:-1.3' }],
