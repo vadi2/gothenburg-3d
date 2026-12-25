@@ -26,6 +26,7 @@ STRIPS = {name: box(*area).difference(CLIP) for name, (area, _) in beyond_edge.S
 AROUND = 100                           # m
 NOT = {"motorway", "trunk"}
 JOIN = 60                              # dm: so far apart may two halves of a street end on the line, after both were moved
+REACH = 1.5                            # m beyond the line, at least: a street that does is one of these, all others are the city's
 
 
 def fetch(raw, name):
@@ -53,6 +54,10 @@ def fetch(raw, name):
     return folder
 
 
+def beyond(line):
+    return not CLIP.buffer(REACH, join_style="mitre").contains(line)
+
+
 def streets(strip, raws, houses):
     """The streets of the strip as items of roads.json, in the order of the map. As roads() in build_city.py, for streets only."""
     out, future = [], future_roads.ids(raws)
@@ -61,7 +66,7 @@ def streets(strip, raws, houses):
             continue
         for g, tunnel, flags, level, (no, ow) in stretches(r, g0, houses):
             for ln in lines(g.intersection(strip)):
-                if ln.length < 0.5:
+                if ln.length < 0.5 or not beyond(ln):
                     continue
                 s = {"t": "road", "c": r.get("class") or "unknown", "p": dm(ln.coords)}
                 if r.get("subclass"): s["sc"] = r["subclass"]
@@ -81,7 +86,6 @@ def mark_ends(new, city, strip):
     cars = [s for s in new + city if s["t"] == "road" and s["c"] in road_ends.CARS]
     met, inside = collections.Counter(q for s in cars for q in zip(s["p"][::2], s["p"][1::2])), strip.buffer(-2)
     for s in new:
-        s.pop("e", None)
         if s["c"] not in road_ends.CARS or s.get("tu") or s.get("br"):
             continue
         p = s["p"]
@@ -90,26 +94,27 @@ def mark_ends(new, city, strip):
             s["e"] = a + 2 * b
 
 
-def join(new, city):
-    """Brings the new streets to where those of the city end on the edge. Returns the ends that have none there."""
+def join(new, city, strip):
+    """Brings the new streets to where those of the city end on the edge. Returns the ends for cars, on both sides, that have none there."""
     edge = CLIP.exterior
     ends = lambda segs, near: [(s, i) for s in segs if s["t"] == "road" for i in (0, len(s["p"]) - 2) if edge.distance(Point(s["p"][i] / 10, s["p"][i + 1] / 10)) < near]
-    there, alone = ends(city, 1), []
-    for s, i in ends(new, 0.2):
+    there, mine, alone = ends(city, 1), ends(new, 0.2), []
+    for s, i in mine:
         near = [(math.dist(o["p"][j:j + 2], s["p"][i:i + 2]) + 20 * (o["c"] != s["c"]), k) for k, (o, j) in enumerate(there)]
         d, k = min(near, default=(math.inf, 0))
         if d <= JOIN:
             o, j = there[k]
             s["p"][i:i + 2] = o["p"][j:j + 2]
         else:
-            alone.append((s["c"], s["p"][i] // 10, -s["p"][i + 1] // 10))
-    return alone
+            alone.append((s, i))
+    met = {tuple(s["p"][i:i + 2]) for s, i in mine}
+    alone += [(s, i) for s, i in there if tuple(s["p"][i:i + 2]) not in met and strip.distance(Point(s["p"][i] / 10, s["p"][i + 1] / 10)) < 1]
+    return [(s["c"], s["p"][i] // 10, -s["p"][i + 1] // 10) for s, i in alone if s["c"] in road_ends.CARS and s["c"] not in NOT]
 
 
 def main(raw, data):
     path, blds = data / "roads.json", json.loads((data / "buildings.json").read_text())["buildings"]
-    inside = CLIP.buffer(-0.3)
-    city = [s for s in json.loads(path.read_text())["segments"] if s["t"] != "road" or LineString([(x / 10, y / 10) for x, y in zip(s["p"][::2], s["p"][1::2])]).intersects(inside)]
+    city = [s for s in json.loads(path.read_text())["segments"] if s["t"] != "road" or not beyond(LineString([(x / 10, y / 10) for x, y in zip(s["p"][::2], s["p"][1::2])]))]
     added = []
     for name, strip in STRIPS.items():
         folder, (x0, y0, x1, y1) = fetch(raw, name), (v * 10 for v in strip.buffer(AROUND).bounds)
@@ -128,12 +133,12 @@ def main(raw, data):
         cycle_paths.fix(new, *layout)
         street_setts.fix(new, layout[0])
         path_room.fix(new, near)
-        around_houses.fix(new, near)
-        mark_ends(new, city, strip)  # around_houses.py has done it too, but does not know the city
+        around_houses.fix(new, near, ends=False)  # road_ends.py would take the old edge for an end, and cut back what stops there
         street_widths.lanes(new, layout[0])
         street_middles.fix(new, layout[1], solid)
         street_widths.fix(new, *layout, solid)
-        alone = join(new, city)
+        alone = join(new, city, strip)
+        mark_ends(new, city, strip)
         print(f"{name}: {len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, "
               f"{sum('w' in s for s in new)} with a width of their own. Without a street to join on the edge: {alone or 'none'}")
         added += new
