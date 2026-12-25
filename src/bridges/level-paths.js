@@ -4,7 +4,7 @@
 const APART = 0.6;  // m of height from which one passes over the other
 const BELOW = 0.02; // m that a path lies under the asphalt that it crosses, so that only one of them shows
 const FADE = 0.05;  // m of height that a path gives up per metre, on its way back to its own
-const STEEP = 0.18; // the steepest that it gets by that: before that it stays lower, or higher, than the other
+const STEEP = 0.18, STAIRS = 0.8; // the steepest that it, or stairs, get by that: before that it stays lower, or higher, than the other
 const WALKED = new Set(['footway', 'path', 'pedestrian', 'bridleway', 'track']);
 const STREET = 0, CYCLE = 1, WALK = 2, STEPS = 3;
 /** Who gives way to whom: streets and what lies over water stay. */
@@ -23,8 +23,9 @@ export function levelPaths(decks, deckAt) {
         if (!p.up) return null;
         const o = r !== STEPS && stay.size ? deckAt(p.x, p.z, p.y, d) : null; // not only where the lines meet: over the whole width of a street, and as long as two paths part
         const y = o && !o.past && stay.has(o.piece.d) ? o.y - BELOW : met[i].find((m) => m.p.up)?.p.y;
+        if (r !== STEPS && met[i].some((m) => !m.p.up)) return 0; // that one lies on the ground here
         return Math.abs(y - p.y) < APART ? y - p.y : null;
-      }));
+      }), r === STEPS ? STAIRS : STEEP);
     }
     for (const p of pts) {
       const k = key(p.x, p.z);
@@ -36,7 +37,7 @@ export function levelPaths(decks, deckAt) {
 }
 
 /** by: m that each point has to move, or null. Between those the change fades along the path; the larger one counts, or their sum if one goes up and one down. */
-function move(pts, by) {
+function move(pts, by, steep) {
   if (by.every((v) => v === null)) return;
   const fade = (order) => {
     const out = []; let v = 0, last = null;
@@ -55,7 +56,7 @@ function move(pts, by) {
   for (let again = true, n = 0; again && n < 50; n++) {
     again = false;
     for (let i = 1; i < pts.length; i++) {
-      const p = pts[i - 1], q = pts[i], rise = q.y - p.y, now = rise + v[i] - v[i - 1], most = Math.max(STEEP * Math.hypot(q.x - p.x, q.z - p.z), Math.abs(rise)), much = Math.abs(now) - most, s = Math.sign(now);
+      const p = pts[i - 1], q = pts[i], rise = q.y - p.y, now = rise + v[i] - v[i - 1], most = Math.max(steep * Math.hypot(q.x - p.x, q.z - p.z), Math.abs(rise)), much = Math.abs(now) - most, s = Math.sign(now);
       if (much < 1e-3) continue;
       again = true; // the one that moved this way goes back, else the other
       if (v[i] * s > 0) v[i] = s * Math.max(0, v[i] * s - much); else v[i - 1] = -s * Math.max(0, -v[i - 1] * s - much);

@@ -7,11 +7,13 @@ import { noPavement, roadWidth } from './road-width.js';
 import { Grid } from './spatial.js';
 
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']); // streets that street-details.js gives pavements
+const WALK = new Set(['footway', 'path', 'cycleway', 'pedestrian', 'steps', 'bridleway', 'track']); // no carriageways
 const TOP = 0.095;                     // m above the path's own height: just over the dropped kerb, and over the street's edge
 const UNDER = 0.035;                   // m: further in the path lies below the street's asphalt
 const IN = -0.3, OUT = 0.05;           // m from the street's edge, between which it comes down
 const PAVED = 2.3, LEVEL = 4.5;        // m from the street's edge: as far as the paving reaches, and where the path lies on the ground again
 const BED = { tram: 1.5, standard_gauge: 2.1 }, FLAT = 0.4, FOOT = 2.8, ACROSS = 0.4; // m from the middle of a track to the edge of its bed; m from there: as far as a path lies as high as the bed, and on the ground again; sine of the angle from which it crosses
+const LANE = 0.6, OFF = 2;             // m beside a carriageway where tracks still lie in its asphalt, without a bed (track-beds.js), and m from there until a path is as high as the bed
 const EVERY = 0.35, ALONG = 1.5, FINE = 0.008; // m between two looks along the path, where it crosses a street and where it follows one, and how far from the real height a straight piece may be
 
 /** m that a path lies higher, `over` m from the street's edge. level: beside a lane without a kerb, which it meets as high as the asphalt. */
@@ -29,35 +31,37 @@ const bedAt = (over) => TOP * Math.max(0, Math.min(1, (FOOT - over) / (FOOT - FL
 /** segments: of roads.json. owns(s): is it drawn as a deck? Those have no kerbs here. onGround(s): where the tracks of a deck lie on the ground, as lines of x, z. */
 export function pathRise(segments, owns = () => false, onGround = () => []) {
   const grid = new Grid(20);
-  function add(s, line, hw, bed) {
+  function add(s, line, hw, bed, lane = false) {
     const m = hw + LEVEL;
     let from = 0;
     for (let i = 0; i + 3 < line.length; i += 2) {
       const ax = line[i], az = line[i + 1], bx = line[i + 2], bz = line[i + 3], len = Math.hypot(bx - ax, bz - az);
-      if (len > 0.01) grid.insert({ ax, az, ux: (bx - ax) / len, uz: (bz - az) / len, len, hw, bed, np: s.np, from }, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
+      if (len > 0.01) grid.insert({ ax, az, ux: (bx - ax) / len, uz: (bz - az) / len, len, hw, bed, lane, np: s.np, from }, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
       from += len;
     }
   }
   for (const s of segments) {
     if (s.tu) continue;
     if (s.t === 'rail' && s.c in BED) for (const line of owns(s) ? onGround(s) : s.br ? [] : [flatToXZArray(s.p)]) add(s, line, BED[s.c], true);
-    else if (s.t === 'road' && !s.br && KERBED.has(s.c) && !owns(s)) add(s, flatToXZArray(s.p), roadWidth(s) / 2, false);
+    else if (s.t === 'road' && !s.br && !WALK.has(s.c) && !owns(s)) add(s, flatToXZArray(s.p), roadWidth(s) / 2, false, !KERBED.has(s.c));
   }
   const along = (q, ux, uz) => q.bed && Math.abs(ux * q.uz - uz * q.ux) < ACROSS; // a path beside a track stays on the ground
   function above(list, x, z, ux, uz) { // ux, uz: where the path leads
-    let over = LEVEL, level = false, bed = FOOT;
+    let over = LEVEL, level = false, bed = FOOT, lane = LANE + OFF;
     for (const q of list) {
-      const dx = x - q.ax, dz = z - q.az, t = Math.max(0, Math.min(q.len, dx * q.ux + dz * q.uz)), ox = dx - q.ux * t, oz = dz - q.uz * t, far = q.hw + (q.bed ? bed : over);
+      const dx = x - q.ax, dz = z - q.az, t = Math.max(0, Math.min(q.len, dx * q.ux + dz * q.uz)), ox = dx - q.ux * t, oz = dz - q.uz * t, far = q.hw + (q.bed ? bed : q.lane ? lane : over);
       const d2 = ox * ox + oz * oz;
       if (q.bed) { if (d2 < far * far && !along(q, ux, uz)) bed = Math.sqrt(d2) - q.hw; continue; }
+      if (q.lane) { if (d2 < far * far) lane = Math.sqrt(d2) - q.hw; continue; }
       if (d2 < far * far) { over = Math.sqrt(d2) - q.hw; level = noPavement(q.np, q.from + t) > 3; }
     }
     const rise = riseAt(over, level);
-    return over < OUT ? rise : Math.max(rise, bedAt(bed) * (level ? Math.min(1, (over - OUT) / LEVEL) : 1)); // in a street the tracks lie in its asphalt
+    if (over < OUT || bed >= FOOT) return rise; // in a street the tracks lie in its asphalt
+    return Math.max(rise, bedAt(bed) * (level ? Math.min(1, (over - OUT) / LEVEL) : 1) * Math.max(0, Math.min(1, (lane - LANE) / OFF)));
   }
   /** m that a cycle path lies higher at x, z: a piece of it from a to b, `half` m wide to each side. As shape() lays it, straight from edge to edge. */
   function at(x, z, ax, az, bx, bz, half) {
-    if (!grid.near(x, z, 2 * half).length) return 0;
+    if (!grid.near(x, z, 2 * half).some((q) => !q.lane)) return 0;
     const len = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / len, uz = (bz - az) / len, off = Math.max(-half, Math.min(half, (z - az) * ux - (x - ax) * uz));
     const edge = (o) => { const px = x - uz * (o - off), pz = z + ux * (o - off); return above(grid.at(px, pz), px, pz, ux, uz); };
     const l = edge(-half), r = edge(half);
@@ -75,7 +79,7 @@ export function pathRise(segments, owns = () => false, onGround = () => []) {
       let a = Math.min((-R - side) / turn, (R - side) / turn), b = Math.max((-R - side) / turn, (R - side) / turn);
       if (Math.abs(go) > 1e-6) { const c = (-R - on) / go, d = (q.len + R - on) / go; a = Math.max(a, Math.min(c, d)); b = Math.min(b, Math.max(c, d)); } else if (on < -R || on > q.len + R) continue;
       a = Math.max(a, 0); b = Math.min(b, len);
-      if (a < b) { streets.add(q); spans.push([a, b]); if (Math.abs(turn) > 0.2) step = EVERY; }
+      if (a < b) { streets.add(q); if (q.lane) continue; spans.push([a, b]); if (Math.abs(turn) > 0.2) step = EVERY; }
     }
     const parts = [];
     for (const [a, b] of spans.sort((p, q) => p[0] - q[0])) if (parts.length && a <= parts[parts.length - 1]) parts[parts.length - 1] = Math.max(parts[parts.length - 1], b); else parts.push(a, b);

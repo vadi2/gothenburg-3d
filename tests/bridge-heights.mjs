@@ -130,13 +130,13 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
 }
 { // Where they share a point of the map: over 6 cm apart, but not one passing above the other.
   const at = new Map(), apart = [];
-  for (const d of decks) if (!d.rail && d.s.c !== 'steps') for (const p of d.pts) {
+  for (const d of decks) if (!d.rail) for (const p of d.pts) {
     const k = `${p.x.toFixed(1)},${p.z.toFixed(1)}`, o = at.get(k), gap = o && Math.abs(o.p.y - p.y);
-    if (gap > 0.06 && gap < 0.6 && (d.land || o.land) && [d.s.c, o.c].includes('cycleway')) apart.push([gap, p]);
+    if (gap > 0.06 && gap < 0.6 && (d.land || o.land) && [d.s.c, o.c].some((c) => c === 'cycleway' || c === 'steps')) apart.push([gap, p]);
     if (!o) at.set(k, { p, land: d.land, c: d.s.c });
   }
   apart.sort((a, b) => b[0] - a[0]);
-  check('raised cycle paths lie as high as what they meet (at most 10 places are too steep for it)', apart.length <= 10, `${apart.length} places: ${apart.slice(0, 5).map(([v, p]) => `${Math.round(v * 100)} cm at (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`).join(', ')}`);
+  check('raised cycle paths and stairs lie as high as what they meet, at most 10 places excepted', apart.length <= 10, `${apart.length} places: ${apart.slice(0, 5).map(([v, p]) => `${Math.round(v * 100)} cm at (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`).join(', ')}`);
 }
 { // The end of a path's deck meets the other decks there, except in the places that are known.
   const ends = new Map(), key = (p) => `${Math.round(p.x * 10)},${Math.round(p.z * 10)}`, high = [];
