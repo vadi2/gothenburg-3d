@@ -18,7 +18,11 @@ export const SKANE = {
     paint(stone); all(y0 - 0.25, y0, 1.06, 1.06); all(y0, y0, 1.06, 1, 1); all(y0 - 0.9, y0 - 0.25, 0.8, 1.06, -0.4); all(y0 - 1.5, y0 - 0.9, 0.3, 0.8, -0.8);
     all(y1 - 0.12, y1 + 0.18, 1.06, 1.06); all(y1 - 0.12, y1 - 0.12, 1, 1.06, -1);
     paint(sheet);
-    if (!shell) return all(y1 + 0.18, y1 + 0.18, 1.06, 0, 1);
+    if (!shell) {
+      all(y1 + 0.18, y1 + 0.18, 1.06, 0, 1);
+      if (!upto) { t.setNormal(-nx, 0, ny); for (const [e, y] of [[1, eaves - 0.4], [-1, eaves - 0.4], [-1, y1 + 0.18], [1, y1 + 0.18]]) put(m + e * w * 0.53, y, 0); t.quad(); } // its back, over the edge of the roof
+      return;
+    }
     for (let j = 0; j < 4; j++) { const a = (j / 4) * (Math.PI / 2), b = ((j + 1) / 4) * (Math.PI / 2); all(y1 + 0.18 + Math.sin(a) * shell, y1 + 0.18 + Math.sin(b) * shell, 1.06 * Math.cos(a), 1.06 * Math.cos(b), Math.sin((a + b) / 2)); }
   },
   /** A gable shaped like a bell on the edge of the roof: `m` its middle, `w` wide, `up` high, `out` metres before the wall, `edge` the colour of its rim, `laid`: in brick, `eye`: with a small window. */
@@ -41,7 +45,10 @@ export const SKANE = {
     paint(hex);
     for (let q = 0; q < n; q++) for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
       const [u, v, o] = dir(i + 0.5, j + 0.5), m = ((q + 0.5) * L) / n;
-      t.setNormal(ux * u + nx * o, v, -(uy * u + ny * o)); for (const [a, b] of [[i, j + 1], [i + 1, j + 1], [i + 1, j], [i, j]]) { const [c, d, e] = dir(a, b); put(m + c * r, y + d * r, 0.12 + e * r); } t.quad();
+      for (const s of [1, -1]) { // outside and inside: from the pavement one looks up into it
+        const p = [[i, j + 1], [i + 1, j + 1], [i + 1, j], [i, j]]; t.setNormal((ux * u + nx * o) * s, v * s, -(uy * u + ny * o) * s);
+        for (const [a, b] of s > 0 ? p : p.reverse()) { const [c, d, e] = dir(a, b); put(m + c * r, y + d * r, 0.12 + e * r); } t.quad();
+      }
     }
   },
   /** Level bands along the whole wall, each [height, how thick]. */
