@@ -270,7 +270,7 @@ export default {
       yield;
       hangFlags(ctx, segments);
       endFronts(ctx, shops);
-      ctx.buildings?.ready?.then(() => hangLights(ctx)); // the houses are built by then, or soon will be
+      ctx.buildings?.ready?.then(() => hangLights(ctx)); // not if they could not be built
       return shops;
     })();
     // Cinematic: gloss paint and metal reflect the real sky. Standard keeps a cheap hint of it.

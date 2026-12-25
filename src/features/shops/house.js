@@ -37,7 +37,7 @@ function styleOf(b, rings) {
 /**
  * Where a post-war block has its stacks of balconies, as extrude.js hangs them: [x, z, metres to either side]. It may count in more than is
  * drawn (over the door of a stairwell, on a wall against a neighbour, at a house near the limits of three and twelve floors), never less.
- * What else a look hangs before its walls is measured when it is drawn: src/buildings/overhangs.js.
+ * What else a look draws along with a wall is measured there: src/buildings/overhangs.js.
  */
 export function balconiesOf(b) {
   const rings = b.r.map((r, i) => orient(r, i === 0)), r = rings[0], j = chance(b), look = LOOKS[b.look];
