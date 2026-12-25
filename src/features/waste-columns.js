@@ -15,11 +15,11 @@ export default {
       places.forEach(([x, z], i) => mesh.setMatrixAt(i, at.makeTranslation(x, ctx.heightAt(x, z), z)));
       mesh.name = 'waste-columns';
       mesh.castShadow = mesh.receiveShadow = true;
-      mesh.renderOrder = 2.6; // after the paving of features/pitches.js, which would else be painted over their feet
       mesh.computeBoundingSphere();
       mesh.userData.maxDist = REACH;
       ctx.scene.add(mesh);
-      ctx.posts.push({ kind: 'waste-column', items: places.map(([x, z]) => ({ x, z })), parts: [[0, 0, 0, 0, r]] });
+      const shade = places.map(([x, z]) => ({ x, z, top: ctx.heightAt(x, z), w: r * 0.7, l: r * 0.7, turn: 0, dark: 0.5 })); // on the paving: sky-contact.js would lay it on the lawn, which lies lower
+      ctx.posts.push({ kind: 'waste-column', items: places.map(([x, z]) => ({ x, z })), shade, parts: [[0, 0, 0, 0, r]] });
     }
   },
 };

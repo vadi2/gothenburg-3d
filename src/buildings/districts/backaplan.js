@@ -41,7 +41,7 @@ export const LOOKS = {
   arcTent: { ...back(['#e3e4df']), blind: 1, roof: 'round', pitch: 0.6, sheet: '#e6e7e3' },
   // Works and stores north of the shops
   backTent: back(['#dfe0db'], { roof: 'gabled', pitch: 0.3, sheet: '#e2e3df' }), // a white store tent
-  backWhite: back(['#d8d8d2', '#cfd0cc'], { deck: [PALE_ROOF, '#d3d5d2'], cap: '#c2c4c1' }), backDark: back(['#6f7679', '#7d7a72', '#5e686d', '#8b8579']),
+  backWhite: back(['#d8d8d2', '#cfd0cc'], { deck: [PALE_ROOF, '#d3d5d2'], cap: '#c2c4c1' }), backStrip: back(['#d8d8d2'], { deck: ['#7d7b77'], cap: '#c2c4c1' }), backDark: back(['#6f7679', '#7d7a72', '#5e686d', '#8b8579']),
   backPale: back(['#c9c5b8', '#b9bbb6', '#d0c7ae', '#bdb3a3']), backRed: back(['#b9a894', '#9a5c4a'], { deck: ['#9c5a47'] }),
   depot: back(['#4c605b', '#56625f'], { deck: ['#3d4246', '#454a4d'] }), oldFelt: back(['#8a5a45'], { deck: ['#5d4e44'] }),
 };
@@ -50,7 +50,7 @@ export const LOOKS = {
 const HOUSES = [
   [-821, 1561, 'square1', 6.0, 2], [-852, 1588, 'square2', 8.5, 2], [-873, 1608, 'square4'], [-866, 1596, 'square4'], [-842, 1609, 'square4'], [-897, 1633, 'square3'], [-921, 1667, 'square4'], [-939, 1713, 'square5'],
   [-721, 1747, 'bigHall'], [-582, 1717, 'eastRow', 7.7, 2], [-647, 1943, 'blueHall', 8.8, 2], [-613, 1917, 'navyHall'], [-505, 1843, 'longHouse'],
-  [-807, 2117, 'deltaHall', 8.5, 2], [-853, 2000, 'deltaStore'], [-865, 2066, 'backWhite'], [-746, 2167, 'backWhite'], [-567, 2389, 'backWhite', 8.4, 2],
+  [-807, 2117, 'deltaHall', 8.5, 2], [-853, 2000, 'deltaStore'], [-865, 2066, 'backWhite'], [-746, 2167, 'backWhite'], [-560, 2398, 'backWhite'], [-575, 2368, 'backStrip'],
   [-521, 2343, 'backWhite'], [-672, 2487, 'backWhite'], [-845, 2404, 'backWhite'], [-775, 2189, 'backWhite'], [-685, 2446, 'backWhite'], [-873, 2041, 'backDark'],
   [-833, 2344, 'backDark'], [-828, 2256, 'backDark'], [-1032, 2077, 'backDark', 9.4, 2], [-1058, 2076, 'backDark'], [-1016, 2131, 'backDark'],
   [-948, 2103, 'backDark'], [-961, 2210, 'backDark'], [-954, 2288, 'backDark'], [-1083, 2415, 'backDark', 5.9, 2], [-944, 2369, 'backDark'],
