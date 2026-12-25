@@ -9,9 +9,9 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
 
 - Outside the yards the game knows paved ground only every 32 m. Where the photo shows grass on ground that would be drawn as paving, a strip of grass
   lies there (about 430 strips, 6.2 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
-  drawn as grass, or as gravel with weeds (what the game invents on paved land far from houses), asphalt does (160 pieces, 58 ha: Frihamnen's piers, the bus yard at Gullbergsvass,
+  drawn as grass, or as gravel with weeds (what the game invents on paved land far from houses), asphalt does (169 pieces, 62 ha: Frihamnen's piers, the bus yard at Gullbergsvass,
   the field and the car parks on Heden, Ullevi's forecourt). It closes over the rows of cars and up to the kerb, the wall and the water, but not over
-  anything green of more than 120 m², nor over deep shade. Not over the cuttings where highways and railways go underground, and not in Team B's districts. The strips add no trees of their own: those stand
+  anything green of more than 120 m². In the shade of a house asphalt is told from grass by its blue: only the sky lights it (`COLD`); where it is darker still, nothing is laid. Not over the cuttings where highways and railways go underground, and not in Team B's districts. The strips add no trees of their own: those stand
   where the photo shows crowns. The hedges, shrubs and sheds the game invents round houses everywhere may stand on them (60 rows of plants do).
 
 - Walls, fences and hedges stand where the city has surveyed them (`INNER` in `pipeline/plot_edges.py`; Baskarta), walls as high as the scanned ground says.
@@ -29,12 +29,15 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
   lawns end in ragged edges beside lawns the game already has. The dark ends of the yards are paved or gravel: brightened, the photo is
   blue-grey there, while lawn in the same shade is still green.
 
-- Wide grey ground is also laid on Hisingen north of y = 1600 and west of x = -3190, out to the edge of the map (`MORE`; 72 pieces, 12 ha). Beyond the edge the game has no real streets, so nothing is
+- Wide grey ground is also laid on Hisingen north of y = 1600 and west of x = -3190, out to the edge of the map (`MORE`; 78 pieces, 12.5 ha). Beyond the edge the game has no real streets, so nothing is
   laid there but the quay under Älvsborgsbron. The grey gravel over the tram tunnel at Eriksberg is left out too (`BARE`). Industrial land is left alone: terrain.js draws it as worn asphalt already.
 - Masthuggskajen from the terminal in Majorna to Stenabron: asphalt from the edge of the quay to Emigrantvägen, as in the photo (`QUAY`, one outline drawn by hand, 5.5 ha).
   Its surveyed fences are of steel (`TERMINAL` in `pipeline/plot_edges.py`), which is a guess from their thin line in the photo.
 
 **Assumed**
+- Building sites east of x = 3900 are left to who added them (`EDGE` in `pipeline/building_sites.py`).
+- Dark shrubs in the shade are as blue as asphalt there and count as that: a bed of about 140 m² at (-2428, -1323) is drawn as asphalt, and perhaps
+  some rough ground below Karlatornet (-1655, -360). Such a slope at Eriksberg is left out by hand (`SLOPE`).
 - On the quay west of Masthugget (-2868, 1154) the photo shows some fifty containers and trailers in rows. The game puts rows of containers there: how many and where is invented. The surveyed fences there are left out, as the game would make garden fences of them.
 - Asphalt that is left on a building site looks like grey stone in the photo and is drawn as that. A patch of one stone under 2000 m² takes the colour of the stone round it.
 - Grey gravel and asphalt look the same in the photo. The field on Heden may be gravel in part.

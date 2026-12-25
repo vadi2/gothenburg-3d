@@ -1,6 +1,7 @@
 // The page updates.html (public/updates/), with saved answers instead of GitHub: titles, agents, pictures, and text that tries to be HTML.
 // Build first (npm run build).
 // Usage: node tests/updates-page.mjs [outDir]
+// run-all: 15 s
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -161,6 +162,15 @@ await Promise.all(['refuses', 'silent'].map(async (github) => {
   for (let i = 0; i < 20 && await page.locator('#more').isVisible(); i++) { await page.locator('#more:enabled').click(); await page.waitForTimeout(100); }
   same('all of them in the end', await titles(page), many.map((p) => p.title));
   await page.context().close();
+
+  // From the game to one of them: below the first ten, and also when it is older than all that came at first (30).
+  many[25].body = ''; // without pictures: one line in a list of such
+  for (const [id, where] of [[475, 'further down, without pictures'], [470, 'further down'], [420, 'not there yet']]) {
+    const { page } = await visit({ list, query: `#u${id}` });
+    const seen = await page.waitForFunction((i) => { const r = document.getElementById(`u${i}`)?.getBoundingClientRect(); return r && r.top >= 0 && r.top < innerHeight / 3; }, id, { timeout: 15_000 }).then(() => true, () => false);
+    check(`a link from the game leads to one that is ${where}`, seen, `${await page.evaluate(() => scrollY)} px down, ${(await titles(page)).length} shown`);
+    await page.context().close();
+  }
 }
 
 { // The copy is old: 70 updates since then, more than GitHub gives in one answer. None may be missing between the two.
@@ -180,7 +190,7 @@ await Promise.all(['refuses', 'silent'].map(async (github) => {
   await reader.keyboard.press('ArrowDown');
   await reader.waitForSelector('#fresh:not([hidden])');
   same('what is being read stays', (await titles(reader))[0], 'Old 400');
-  same('the new ones wait', await reader.locator('#fresh').textContent(), 'Show 70 new updates');
+  same('the new ones wait', await reader.locator('#fresh').textContent(), 'Show 70 new improvements');
   await reader.locator('#fresh').click();
   same('and come on a click', (await titles(reader))[0], 'Tree 500');
   await reader.context().close();

@@ -21,10 +21,14 @@ GONE = [
     (853, -18064), (-2498, -23604),  # a small square with bicycle stands at Raketgatan; bushes behind a shed at Medicinaregatan
     (9912, -32012),  # an open yard behind a wall at Doktor Forselius backe
     (202, -21638),  # where Guldhedsskolan's new hall stands
+    (6585, -32195),  # three open bays by the garages, Doktor Forselius Backe
 ]
 
-# x, y in dm of the middle, class, height in dm from the street up: low houses half in the slope that the map calls offices, flat-roofed, with paving or a drive in front.
-RENAMED = [(-692, -17761, "shed", 30), (249, -18931, "garages", 44)]
+# x, y in dm of the middle, class, height in dm: low houses half in the slope whose class or height the map has wrong.
+RENAMED = [(-692, -17761, "shed", 30), (249, -18931, "garages", 44),
+    (7570, -29295, "garages", 23),  # its roof lies level with the cars behind it, a storey above the street
+    (-1040, -18150, "roof", 30),  # an open roof before the nursery at Raketgatan, in the base map a metre below its eaves
+    (-877, -24174, "university", 121)]  # the northern end of microbiology, up to the foot of its copper slopes
 
 MISSING = [
     (61, "service", [-9948,-27165,-9806,-27267,-9855,-27335,-9997,-27233]),  # in the walled yard of the Botanical Garden
@@ -48,6 +52,7 @@ MISSING = [
     (39, "service", [-17225,-35000,-17110,-34966,-17067,-35110,-17182,-35145]),  # the other hall under white canvas
     (24, "parking", [1974,-29370,1846,-29205,2026,-29193,2020,-29092,2221,-29353]),  # terrace at Syster Estrids gata
     (26, "parking", [2052,-29472,2231,-29460,2226,-29358,2288,-29439,2125,-29566]),  # terrace at Syster Estrids gata
+    (103, "apartments", [1864,-28891,1891,-28871,1937,-28929,1910,-28950]), (99, "apartments", [2082,-29172,2106,-29153,2151,-29212,2127,-29231]),  # stair towers from Syster Estrids gata up to its terrace
     (24, "shed", [-20562,-22011,-20545,-22028,-20565,-22047,-20582,-22029]),
     (16, "shed", [-20369,-21547,-20339,-21506,-20327,-21515,-20357,-21555]),
     (33, "shed", [-19310,-27301,-19212,-27274,-19194,-27313,-19270,-27349,-19279,-27323,-19297,-27328]),

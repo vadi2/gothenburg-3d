@@ -1,6 +1,7 @@
 // Audio check: renders every sound of src/audio/synth.js offline in headless Chromium, measures it, fails on
 // clipping, clicks, loop seams or a sound outside its loudness window, and writes a WAV of each for human ears.
 // Numbers cannot say whether something sounds good. Usage: node tests/audio.mjs [outDir]
+// run-all: 14 s
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';

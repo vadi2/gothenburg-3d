@@ -12,7 +12,6 @@
 // `at(east, north, angle)` puts u along `angle` (radians, counter-clockwise from east), v to its left.
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { domeOfVisions } from '../landmarks/dome-bath.js';
-import { PAINTED_HALL } from '../landmarks/painted-hall.js';
 import { frihamnenSauna } from '../landmarks/frihamnen-sauna.js';
 import { harbourPool } from '../landmarks/harbour-pool.js';
 import { posthuset } from '../landmarks/post-office.js';
@@ -28,6 +27,7 @@ import { kuggen } from '../landmarks/kuggen.js';
 import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { redLamps } from '../core/red-lamps.js';
 import { RINGON_CRANES, ringonCrane } from '../landmarks/ringon-cranes.js';
+import { PAINTED_CONTAINERS } from '../landmarks/painted-containers.js';
 import { YARD_CRANES, yardCrane } from '../landmarks/shipyard-cranes.js';
 import { amerikaskjulet, rodaSten } from '../landmarks/klippan.js';
 import { sjomagasinet } from '../landmarks/sjomagasinet.js';
@@ -88,7 +88,7 @@ export default {
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
       ...RINGON_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: ringonCrane(c, tips) })),
       ...YARD_HOUSES,
-      PAINTED_HALL,
+      PAINTED_CONTAINERS,
       { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
       heatPlantModel(tips),
       ...KLIPPAN_QUAY,

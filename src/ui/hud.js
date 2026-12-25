@@ -10,13 +10,13 @@ const NAME_R = 25;           // metres to look for a named street
 const STICKY = 4;            // metres another street must be closer before the name changes
 
 const HINTS = {
-  ride: [['W', 'S', t('Pedal, brake')], ['A', 'D', t('Steer')], [t('Shift'), t('Sprint')], [t('Drag'), t('Look around, or with Q and E')], ['R', t('Back to the street')], ['F', t('Fly over the city')]],
+  ride: [['W', 'S', t('Pedal, brake')], ['A', 'D', t('Steer')], [t('Shift'), t('Sprint')], [t('Drag'), t('Look around, or with Q and E')], ['R', t('Back to the street')], ['F', 'Esc', t('Fly over the city')]],
   fly: [[t('Drag'), t('Move, or turn with the right button')], ['W', 'A', 'S', 'D', t('Move')], ['Q', 'E', t('Turn')], [t('Scroll'), '+', '-', t('Zoom')], ['F', t('Land in the middle')]],
   padRide: [['RT', t('Pedal')], ['LT', t('Brake')], [t('Left stick'), t('Steer')], [t('Right stick'), t('Look around')], ['A', t('Sprint')], ['X', t('Back to the street')], ['Y', t('Fly over the city')]],
   padFly: [['A', t('Land in the middle')], [t('Left stick'), t('Move')], [t('Right stick'), t('Turn')], ['RT', 'LT', t('Zoom')]],
   padExtra: [['View', t('Show or hide this')]],
   brief: [['M', t('Map')], ['H', t('All keys')]],
-  full: [['M', t('Map')], ['T', t('Time and weather')], ['V', t('Sound')], ['H', t('Hide keys')]],
+  full: [['M', t('Map')], ['T', t('Time and weather')], ['V', t('Sound')], ['B', t('Buildings with a history')], ['H', t('Hide keys')]],
 };
 
 export function createHud(ctx) {

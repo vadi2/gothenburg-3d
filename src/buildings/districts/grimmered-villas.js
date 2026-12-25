@@ -1,4 +1,4 @@
-// The villas on the hill south of the tramway, x -4700 to -4345, z 3155 to 3888 (pipeline/grimmered-villas.json): roofs read by eye off the city's aerial photo of 2025.
+// The villas on both sides of the tramway west of Grimmered, x -4700 to -4345, z 3155 to 3888 (pipeline/grimmered-villas.json): roofs read by eye off the city's aerial photo of 2025.
 // The same form as grimmered-edge.js. No colours: the photo does not show the walls.
 export const VILLAS = [
   [-4700, 3295, 'U@1.8:6.9'], [-4698, 3615, 'u@0.5:2.2'], [-4694, 3374, 'U@1.5:5.7 d@1.1:7.4'], [-4694, 3757, ''], [-4692, 3242, 'D@2.2:6.2'], [-4692, 3318, '~0.15'],

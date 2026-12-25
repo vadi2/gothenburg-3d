@@ -19,11 +19,12 @@ from scipy import ndimage
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
-from inner_yards import CELL, GREEN, PAVEMENT, STEEP, TEAM_B, WIDE, WALKS, photo, ring, shape
+from inner_yards import CELL, GREEN, PAVEMENT, STEEP, TEAM_B, WIDE, WALKS, in_place, photo, ring, shape
 from level_streets import heights
 
 SITES = {"construction", "brownfield", "greenfield"}
 SAYS_NOTHING = {"residential", "commercial", "retail", "industrial", "religious", "education", "university"} | SITES  # what a place is for, not what lies there
+EDGE = 3900      # m east: beyond it lies what Team B adds, with ground of its own
 SOUTH = -3000    # m north: below this, houses in no outline are Team B's
 LEAST = 60       # m2
 ALONE = 2000     # m2 of stone of one colour beside the other; less takes the colour of the rest. And of new asphalt; less is a container or a pool
@@ -118,7 +119,7 @@ def main(raw, data):
     land = load("landuse")
     kept = [o for o in land["landuse"] if o.get("yard") not in MARKS]
     sites = [shape(o) for o in kept if o["c"] in SITES]
-    free = shapely.union_all(sites).difference(team_b(districts()))
+    free = shapely.union_all(sites).difference(team_b(districts())).intersection(shapely.box(-1e4, -1e4, EDGE, 1e4))
     height = heights(data)[1]
     near = lambda g: g.intersects(free)
     half = lambda s: (s["w"] / 10 if s.get("w") else WIDE.get(s.get("c"), 7)) / 2  # m, of a street
@@ -146,7 +147,7 @@ def main(raw, data):
                 new.append({"r": [dm(p.exterior), *(dm(h) for h in p.interiors)], "c": c if c in ("grass", "asphalt") else "bare", "yard": 5 if c == "grey" else 4})
                 area[c] = area.get(c, 0) + p.area / 1e4
     print(f"{sum(near(g) for g in sites)} sites, {len(new)} pieces: " + ", ".join(f"{c} {v:.1f} ha" for c, v in area.items()))
-    land["landuse"] = kept + new
+    land["landuse"] = in_place(land["landuse"], kept + new)
     pack.write_layer(data / "landuse.json", land)
 
 

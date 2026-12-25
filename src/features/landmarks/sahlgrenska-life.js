@@ -8,13 +8,13 @@ import { edges, rect } from './facade.js';
 import { at } from './school-jarntorget.js';
 
 const RAW = paint('#a9a69d', 'step'), FRESH = paint('#8e8c85', 'step'), SOIL = paint('#75695a', 'ochre'), RUST = paint('#54392e', 0), SHEET = paint('#6b4a3a', 0), PLY = paint('#b08d5b', 'wood'), DARK = paint('#242628', 0), YELLOW = paint('#d2a21f', 0), GREY = paint('#b9bcbb', 0), WHITE = paint('#d5d5d0', 0), TEAL = paint('#2f7f86', 0);
-// Its corners leave room for the map's roads, and in the west for the hill.
+// Its corners follow the hospital's old roads, and leave room for the hill in the west.
 const PIT = [[-36, -6], [-27, -21], [37, -21], [43.6, -13.2], [50, -8.4], [50, 15], [-36, 15]], SLAB = [[-34, -4], [-24, -19], [6, -19], [6, 13], [-34, 13]], NEXT = rect(6.2, 26, -19, 13); // the finished part of the floor, the part that waits for its concrete
 const DIG = [30.5, -7]; // the digger
 const TOP = 0.45; // of the slab, over the ground
-/** Along the pavement of Per Dubbsgatan, with gaps for the site's two roads; it ends before the cycle path. */
+/** Along the pavement of Per Dubbsgatan, with gaps where the site's traffic comes in; it ends before the cycle path. */
 const STREET = [[[69.5, -21.8], [55.9, -26.8]], [[43.1, -61.7], [40.3, -70.5], [27.2, -72.9]]].flatMap((line) => line.slice(1).map((b, i) => [line[i], b]));
-/** Between the two streets of the site: containers (middle, length, width, colour), two floors of cabins, and piles of pipes (middle, length, how many in a layer). */
+/** On the open floor west of the pit: containers (middle, length, width, colour), two floors of cabins, and piles of pipes (middle, length, how many in a layer). */
 const BOXES = [[10, -35.5, 12.2, 2.45, '#2f6ea3'], [10, -38.4, 12.2, 2.45, '#2f6ea3'], [23.5, -36, 6.1, 2.45, '#8b8d8c'], [-9, -36.5, 6.1, 2.45, '#7d3b30']];
 const CABINS = rect(-3, 13, -56, -48), PIPES = [[22.6, -44.5, 9, 6], [22.6, -49, 9, 5]];
 const around = (x, z, l, w) => rect(x - l / 2, x + l / 2, z - w / 2, z + w / 2);
