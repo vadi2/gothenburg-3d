@@ -4,7 +4,7 @@ Kept on branch `t27-state` only; not meant for `main`. The session is being clos
 ## Where things stand
 - **Film:** out since 25 December, 15:00 UTC: `gothenburg-short-film.mp4` in the release `renderer-latest`, 71.25 s, cut run 51802878636. Looked at from start to end, two pictures a second, and sent to the owner.
 - **#1628, merged:** live film page without lights through passers-by, `--guests`, `cut.json` of this film. The Renderer workflow on `main` (run 51814066655) publishes the page with it; check that it ended well.
-- **`t27-leaves`, the last PR:** skimmia in the cafés' plant boxes (`renderer/tools/plants.h`). The film still shows the old plants.
+- **`t27-leaves`, the last PR (#1657, auto-merge on, all 96 tests passed at the second full run):** skimmia in the cafés' plant boxes (`renderer/tools/plants.h`). The film still shows the old plants.
 
 ## How to render the film again
 1. `renderer/shots/film/settings.json`: which shots, parts and pictures. Push to a branch `film/<name>` (workflow "Film"): one run at a time, three computers in all, some 4 to 6 hours for a few shots.
