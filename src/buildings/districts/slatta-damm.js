@@ -1,7 +1,7 @@
 // Slätta Damm on Hisingen: the chained bungalows of 1956 to 1959 along Rödklintsgatan. A home is a main house under a low ridge and a lower link with its garage and entrance, set back from the drive.
 // What was seen where, and what is only assumed: docs/reference/slatta-damm.md. The outlines are cut in pipeline/blocks/slatta_damm.py.
 import { LAMELLA } from '../styles.js';
-import { nameLooks, settleHouses } from './settle.js';
+import { houseAt, nameLooks, settleHouses } from './settle.js';
 
 const FRAME = '#ecebe5', TIP = '#e6e4dc', GARAGE = '#e2e0d8', DOOR = '#6b4d3a';
 const PLASTER = ['#e2ddd0', '#dad0ba', '#e5e3dc'], BRICK = '#93583f'; // White and cream gables in the photo of 2021. Which chain has which is assumed. One home has red brick below a white gable.
@@ -96,4 +96,22 @@ const HOUSES = CHAINS.flatMap(({ turn, drive, pieces }, i) => {
 
 const { LOOKS, named } = nameLooks('slattaDamm', HOUSES);
 export { LOOKS };
-export const settle = (buildings) => settleHouses(buildings, named, LOOKS);
+
+const panels = (w, d, ...at) => ({ kind: 'solar', w, d, at }); // w along the eaves, d up the slope
+const chimney = (...at) => ({ kind: 'stack', w: 0.8, d: 0.8, at });
+// The middle of the piece, then its solar panels and, as they replace what else a roof gets, its chimney, read off the city's aerial photo of 2025: `b.tops`, see slope-works.js.
+const PANELS = [
+  [-1791.8, -2478.7, [panels(9.4, 3.9, -1792, -2475.6), chimney(-1789.8, -2479.3)]],
+  [-1783.8, -2479.6, [panels(4, 2.5, -1784.5, -2477.5)]],
+  [-1818.8, -2432.2, [panels(9, 3.3, -1819, -2429.5), chimney(-1815.2, -2433)]],
+  [-1810.8, -2411.9, [panels(6.5, 4, -1812, -2409), chimney(-1808.6, -2409.6)]],
+  [-1803.8, -2408.2, [panels(5.5, 3, -1804.2, -2406)]],
+  [-1712.5, -2406, [panels(8, 3.5, -1714.8, -2405.3, -1709.8, -2405.2), chimney(-1713.5, -2409.6)]],
+  [-1673.7, -2396.6, [panels(4, 3.4, -1677.3, -2394.3), panels(4.5, 3, -1672, -2393.2), chimney(-1674.5, -2400.2)]],
+];
+
+export function settle(buildings) {
+  const placed = settleHouses(buildings, named, LOOKS);
+  for (const b of buildings) if (LOOKS[b.look]) b.tops = houseAt(PANELS, b.r[0])?.[2];
+  return placed;
+}

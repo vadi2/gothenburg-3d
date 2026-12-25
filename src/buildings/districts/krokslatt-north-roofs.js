@@ -20,6 +20,7 @@ export const LOOKS = {
   eklaRenderAttics: { ...twoTone(EKLANDAGATAN.eklaRender, '#504a4a', [1261, -1e5]), dormers: 0 },
   // The long row at Södra vägen: brown tiles to the street, orange towards the hill, pink sheet on the gables of both
   krokGreyRow: { ...twoTone(KROKSLATT.krokGrey, '#b9805a', [-6e4, 1e5]), crossSheet: '#b57f7b' },
+  krokRedDark: twoTone(KROKSLATT.krokRed, '#55483d', [1432, 1706]), // the house beside it: dark away from the street; the point is near, so that neither end of the hipped roof faces it
   eklaBlockPaleYard: twoTone(EKLANDAGATAN.eklaBlock, '#947870', [1390, 1e5]),
   eklaBlockPinkYard: twoTone({ ...EKLANDAGATAN.eklaDormers, dormers: 2 }, '#986060', [31400, 1e5]), // 17 degrees east of south, so that the short slope towards the next house is not pink
   eklaBlockBlueYard: twoTone(EKLANDAGATAN.eklaBlock, '#66727f', [-1e5, 1460]),
@@ -28,7 +29,7 @@ export const LOOKS = {
 // [x, z, look]; without a look: the one the house has, with 'TwoTone' behind its name
 const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1435, 2278], [1262, 1358],
   [1375, 1757, 'eklaBlockPaleYard'], [1405, 1760, 'eklaBlockPinkYard'], [1201, 1460, 'eklaBlockBlueYard'], [1200, 1440, 'eklaBlockRedYard'], [1202, 1481, 'eklaBlockRedYard'],
-  [1274, 1383, 'eklaRenderPink'], [1263, 1456, 'eklaRenderPeach'], [1287, 1453, 'eklaRenderGrey'], [1261, 1418, 'eklaRenderAttics'], [1463, 1707, 'krokGreyRow']];
+  [1274, 1383, 'eklaRenderPink'], [1263, 1456, 'eklaRenderPeach'], [1287, 1453, 'eklaRenderGrey'], [1261, 1418, 'eklaRenderAttics'], [1463, 1707, 'krokGreyRow'], [1427, 1726, 'krokRedDark']];
 
 // Heights of the eaves by the south of Eklandagatan, in dm: the city's base map less the ground beside the house; the map's are up to a floor or two off.
 const HEIGHTS = [
@@ -74,7 +75,7 @@ export const ROOFS = [
   [1422, 1911, '#d8d8d8'], [1458, 1952, '#d8d8d0'],
   [1567, 1896, '#c08a68', 'Hip u@-24:1.2 u@-20:1.2 u@-16:1.2 u@-12:1.2 u@-8:1.2 u@-4:1.2 d@-21:1.2 d@-13:1.2 d@-5:1.2 u@6:1.2 d@14:1.2'],
   [1463, 1707, '#8a6a50', 'Hip U@-17:4 U@-1:4 U@16:4 D@-2.6:5.5 D@14:5.5'],
-  [1427, 1726, '#d0a080'], [1563, 2007, '#b88878'], [1543, 2017, '#c89880'], [1582, 2048, '#887068'],
+  [1427, 1726, '#cf9468'], [1563, 2007, '#b88878'], [1543, 2017, '#c89880'], [1582, 2048, '#887068'],
   [1630, 2011, '#8d9694'], // the shops in front of the two long houses
   [1487, 2197, '#807070'], // beside the common house of Olofshöjd, brown as that
 ];
@@ -91,6 +92,8 @@ const TOPS = [
     box('#a85854', 1440.4, 1684.4, 7.5, 2.8), box('#b87878', 1447, 1695.2, 6.5, 2.8), box('#9a9c9e', 1478, 1739, 4, 2.8),
     { kind: 'stack', w: 0.9, d: 0.9, up: 1.2, at: [1451.5, 1690.5, 1456, 1702.5, 1461.5, 1708, 1465, 1716.8, 1470.5, 1722.5, 1472, 1727, 1480, 1731.5, 1483.5, 1736.5] },
   ]],
+  // The house beside it: a deck with plant and a white box on its dark slope to the north
+  [1427, 1726, [box('#8d8f90', 1424, 1722.8, 4.4, 4), box('#dfe3e6', 1431, 1724.8, 4, 3.8)]],
   // The old works at Mölndalsvägen: long sheds in copper and white plant on the slope to the car park
   [1803, 2158, [
     box('#8fb09c', 1794.3, 2155.2, 23.6, 4.4), box('#8fb09c', 1814.9, 2145.3, 6, 4.4), box('#8fb09c', 1820, 2142.8, 3.6, 4.4),

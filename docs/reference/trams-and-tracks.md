@@ -30,6 +30,11 @@ Where Vasagatan crosses Avenyn [avenyn-vasagatan] the tracks do lie in **pinkish
 Marklandsgatan, on the viaduct [five photos, 2020 and 2026, tramtravels.com/stop/marklandsgatan, looked at only]: rails cut into **worn grey asphalt**, with cracks
 along them, mended rectangles and puddles, weeds along the fence. At the stop the asphalt between the rails is red-brown. Grey railings on both sides. Drawn since T10 round 27.
 
+**Other tram bridges** [the city's aerial photo of 2025, CC0, all of them looked at]: ballast with sleepers, also at the stops up there (Vågmästareplatsen, (-2835, -1238)) and over Säveån and
+beside the motorway at (-768, -1218). Asphalt only at Marklandsgatan (from x = -2002 eastwards), at Axel Dahlströms torg, by the Central Station and over the motorway at Ullevi, on the bridges that are streets, and where
+the path crosses at (-1315, -1487).
+Until T10 round 56 all of them had asphalt. The lists are `STREETLIKE` and `LOOSE_OVER_WATER` in `src/features/track-beds.js`.
+
 **Stops and own ground** [the city's technical handbook, tekniskhandbok.goteborg.se, read only: standard drawings 3543 Q and 3582 I]: street track is a concrete plate with
 **asphalt on top, level with the rails**, at stops too; 1435 mm between the rails, two tracks at least 3.4 m apart, one surface from track to track. Outside streets
 the track lies in ballast on sleepers. **Which stops are paved** [the city's aerial photo, 2025, CC0, 76 stops on their own ground looked at]: 27 have flat paving between the platforms, as light as the street and only a little redder (red over green 1.10 to 1.12 in linear light, the street 1.01 to 1.06), the
@@ -70,7 +75,8 @@ such curves in the data (T10 round 39), and `street-wear.js` bends the rails bet
 [The city's aerial photo, 2025, CC0, twelve places from Olskroken to Sävenäs and Backaplan looked at.] A track bed is a warm brown, 0.3 to 0.4 times as bright as a sunlit street beside it, brownest between the rails; the sleepers are hardly lighter
 than the stones, and the rails are thin brown lines. The concrete edges of a railway bridge are 1.3 to 2 times as bright as its bed. Between two tracks up to 11 m apart lies ballast or grey gravel, never grass, and no bush.
 The game lays the bed and the ballast between the tracks in `src/features/track-beds.js` (railway up to `YARD`, trams up to `BESIDE`; not on a road, on a bank or over a track in its cutting), and `trees.js` plants nothing there.
-The tram's bridge over Slakthusgatan (2264, -2500) lies in ballast as well; the game still gives it asphalt.
+The tram's bridge over Slakthusgatan (2264, -2500) lies in ballast as well, like nearly all tram viaducts (see "Other tram bridges").
+The detailed map ends at z -2538, on that bridge. Beyond it `src/features/beyond-rails.js` lets all five tracks go down from the height of the bridge by 1.5 % until they meet the ground, in ballast between two concrete walls: the railways by about z -2600, the trams by z -2760. How the land out there really carries them has not been looked up.
 
 ## Pavement where streets cross the tracks
 A pavement is laid along each street wherever nothing else covers the ground, so scraps of it, raised and with kerbstones, were left between two tracks and in the middle of junctions (Järntorget, Lindholmsallén, Varbergsgatan). `pavedScraps` in `street-details.js` leaves out those shorter than 4 m that lie between two tracks, or within 3 m of a track where the ground is paved anyway. A corner of grass beside one track keeps its kerb. Test: `tests/track-scraps.mjs`.

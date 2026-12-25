@@ -30,6 +30,9 @@ GROUNDS = [
     ("playground", [(-4492.7, 3918.5), (-4484, 3918.5), (-4483.5, 3928), (-4492.3, 3928)]),
     ("playground", [(-4436.8, 4101.5), (-4430, 4101), (-4428, 4104), (-4428, 4120), (-4431, 4124.5), (-4436, 4125), (-4434.4, 4115), (-4435, 4108)]),
     ("playground", [(-4464.5, 4760), (-4460.5, 4760.7), (-4462.3, 4768), (-4466.2, 4768)]),
+    # The green beside the black rows: sand under a frame of swings, and a round of it.
+    ("playground", [(-4385.7, 4462.5), (-4377, 4462.5), (-4377, 4472.8), (-4385.7, 4472.8)]),
+    ("playground", [(-4381, 4457.5), (-4379.8, 4455.8), (-4377.8, 4455), (-4375.5, 4456), (-4375, 4458.5), (-4376.2, 4461), (-4378.4, 4461.8), (-4380.6, 4460.2)]),
     # The school of grimmered-north-west.json: the sand of its yard and of the flats beside it, and the green half of its ball court.
     ("playground", [(-4422, 3018.5), (-4412, 3018), (-4411.5, 3027.5), (-4420.5, 3027.5)]),
     ("playground", [(-4408, 3016.5), (-4402, 3015.5), (-4400.5, 3022.5), (-4407, 3023)]),
@@ -53,6 +56,12 @@ PATIOS = [
 ]
 # The estate west of Grimmeredsvägen again. Its lanes, which neither map has, between the surveyed hedges: the width in metres and the middle line. And its car parks.
 LANES = [
+    # Between the black rows round -4390, 4540, the path past their playground, and the way up to the last villa, of gravel in the photo.
+    (3.7, [(-4342, 4498.7), (-4373, 4498.7), (-4375.1, 4501), (-4377.3, 4548), (-4378.8, 4592)]),
+    (4, [(-4377.3, 4549.9), (-4407.2, 4550.5), (-4432.6, 4543.5)]),
+    (3, [(-4406.9, 4550.5), (-4407.2, 4592)]),
+    (1.7, [(-4373.3, 4458.9), (-4373.9, 4497)]),
+    (3.5, [(-4409.7, 4391.2), (-4412.6, 4405.9), (-4406.8, 4419.1), (-4390.6, 4423.5)]),
     (2.6, [(-4155.4, 4532), (-4160, 4533.9), (-4170, 4538.4), (-4178.5, 4542.2), (-4182, 4546), (-4185.2, 4554), (-4188.6, 4562.9), (-4192.1, 4571.4), (-4199, 4579.6), (-4213.6, 4579.7)]),
     (2, [(-4181.4, 4547.1), (-4181.4, 4579)]),
     (2.2, [(-4199, 4579.7), (-4181.5, 4579.7), (-4176, 4581.6), (-4162, 4587.5), (-4154.3, 4591.4)]),
@@ -110,8 +119,14 @@ LANES = [
     (2.6, [(-4108.3, 4715), (-4098.3, 4721.7), (-4087.5, 4727.5), (-4078.3, 4741.7), (-4070, 4761.7), (-4058.3, 4770), (-4036.7, 4773.3), (-4023.3, 4778.3), (-4011.7, 4788.3), (-4001.7, 4805)]),
     (2.4, [(-4087.5, 4725.8), (-4071.7, 4720), (-4051.7, 4713.3), (-4031.7, 4710), (-4020.8, 4707.5)]),
     (2.4, [(-4051.7, 4713.3), (-4052.5, 4703.3)]),
+    # To the homes in the wood above the works, and round their green.
+    (4, [(-4060, 5073.3), (-4045, 5075), (-4033.3, 5081.7), (-4025, 5093.3), (-4021.7, 5103.3), (-4020.8, 5116.7), (-4015, 5138.3), (-4010.8, 5158.3), (-4006.7, 5176.7), (-4004.7, 5191.7)]),
+    (4, [(-4022, 5116.7), (-4022, 5138.3), (-4020, 5160), (-4015, 5175), (-4010.8, 5193.3)]),
+    (2.5, [(-4068.3, 5003.3), (-4065.8, 5021.7), (-4065, 5033.3)]),
 ]
 CAR_PARKS = [
+    # Beside the long garage of the black rows.
+    [(-4365.4, 4498.7), (-4352.7, 4498.7), (-4352.7, 4563.6), (-4371.7, 4563.6), (-4371.7, 4547), (-4365.4, 4547)],
     [(-4224.5, 4581), (-4235, 4594), (-4230, 4597.5), (-4230, 4604), (-4208, 4604), (-4208, 4597), (-4212, 4597), (-4212, 4577.5), (-4221, 4577)],
     [(-4159.3, 4589.3), (-4145.7, 4585.7), (-4145.7, 4600), (-4148.6, 4601.7), (-4156.4, 4601.7), (-4159.3, 4597.1)],
     [(-4158.6, 4533.1), (-4151.4, 4533.1), (-4150.3, 4547.1), (-4150.3, 4585.7), (-4152.4, 4585.7), (-4152.4, 4545.7), (-4158, 4545.7)],
@@ -140,6 +155,16 @@ CAR_PARKS = [
     [(-4477.9, 4884.8), (-4318.6, 4826.4), (-4312.6, 4837.5), (-4304.1, 4832.8), (-4298.5, 4846.5), (-4307.6, 4849.6), (-4297.5, 4855.6), (-4287.4, 4881.8), (-4282.4, 4888.9), (-4278.3, 4889.9), (-4275.3, 4902), (-4280.3, 4905), (-4276.3, 4911), (-4267.2, 4935.2), (-4262.2, 4941.3), (-4259.2, 4947.3), (-4256.1, 4954.4), (-4261.2, 4955.4), (-4256.5, 4963.5), (-4247.1, 4987.6), (-4242, 4995.7), (-4237, 4996.7), (-4234.4, 5004.8), (-4241.6, 5005.4), (-4240, 5012.8), (-4365, 5058.2), (-4363, 5068.3), (-4369, 5072.3), (-4378.1, 5075.3), (-4389.2, 5070.3), (-4405.3, 5056.2), (-4421.5, 5021.9), (-4429.5, 4995.7), (-4445.6, 4959.4), (-4457.7, 4929.2), (-4466.8, 4913.1), (-4475.9, 4896.9)],
     [(-4204.7, 4802.2), (-4191.6, 4795.7), (-4147.3, 4796.5), (-4144.7, 4801.2), (-4147.3, 4812.3), (-4154.3, 4823.3), (-4147.3, 4829.4), (-4146.3, 4860.6), (-4149.3, 4868.7), (-4147.3, 4880.8), (-4144.3, 4890.9), (-4140.2, 4909), (-4129.1, 4939.3), (-4121.1, 4951.4), (-4113, 4973.5), (-4108, 4993.7), (-4109, 5002.8), (-4127.1, 5009.8), (-4134.2, 5011.8), (-4191.6, 5017.9), (-4183.6, 5034), (-4191.6, 5040.1), (-4201.7, 5039.1), (-4209.8, 5030), (-4221.9, 5001.8), (-4227.9, 4987.6), (-4232, 4981.6), (-4234, 4973.5), (-4240, 4959.4), (-4245.1, 4941.3), (-4253.1, 4923.1), (-4262.2, 4909), (-4271.3, 4884.8), (-4274.3, 4874.8), (-4270.3, 4868.7), (-4279.3, 4867.1), (-4277.3, 4865.7), (-4266.2, 4863.1), (-4255.1, 4858.6), (-4175.5, 4829.4), (-4181.6, 4804.2), (-4200.7, 4812.3)],
     [(-4296.9, 4804.2), (-4252.1, 4794.1), (-4245.7, 4797.1), (-4247.1, 4812.3), (-4268.2, 4824.4), (-4276.3, 4828.4), (-4287.4, 4832.8), (-4293.4, 4820.3)],
+    # The works of grimmered-south-works.json: west of their street, the car dealer's, east of it, the yard of the two open halls; before and behind the long shop; by the homes in the wood.
+    [(-4343.3, 5200), (-4349.3, 5176.7), (-4346.7, 5153.3), (-4333.3, 5136.7), (-4316.7, 5126), (-4306.7, 5114.2), (-4246.7, 5090), (-4223.3, 5079.2), (-4212.5, 5083.3), (-4204.2, 5093.3), (-4200.8, 5104.2), (-4191.7, 5111.7), (-4177.5, 5158.3), (-4173.3, 5166.7), (-4160, 5196.7), (-4143.3, 5240), (-4141.7, 5245), (-4138.3, 5260), (-4133.3, 5273.3), (-4123.3, 5291.7), (-4111.7, 5315), (-4106.7, 5331.7), (-4109.2, 5348.3), (-4118.3, 5353.3), (-4156.7, 5370), (-4157.5, 5376.7), (-4146.7, 5401.7), (-4131.7, 5448.3), (-4123.3, 5475), (-4141.7, 5491.7), (-4173.3, 5500), (-4183.3, 5490), (-4175.8, 5482.5), (-4168.3, 5475), (-4213.3, 5416.7), (-4222.5, 5428.3), (-4231.7, 5417.5), (-4220.8, 5408.3), (-4228.3, 5399.2), (-4253.3, 5353.3), (-4256.7, 5344.2), (-4270.8, 5346.7), (-4311.7, 5276.7), (-4326.7, 5250), (-4330, 5226.7)],
+    [(-4157.5, 5376.7), (-4123.3, 5358.3), (-4091.7, 5350.8), (-4082.5, 5366.7), (-4073.3, 5393.3), (-4066.7, 5410), (-4080, 5433.3), (-4106.7, 5458.3), (-4123.3, 5475), (-4131.7, 5448.3), (-4146.7, 5401.7)],
+    [(-4175, 5115.8), (-4151.7, 5110), (-4143.3, 5113.3), (-4130, 5146.7), (-4125, 5155.8), (-4081.7, 5136.7), (-4082.5, 5125.8), (-4073.3, 5123.3), (-4066.7, 5143.3), (-4065.8, 5153.3), (-4056.7, 5166.7), (-4054.2, 5213.3), (-4052.5, 5216.7), (-4049.2, 5265), (-4047.5, 5275), (-4045.8, 5315), (-4045, 5335), (-4049.2, 5366.7), (-4053.3, 5386.7), (-4058.3, 5398.3), (-4066.7, 5406.7), (-4073.3, 5391.7), (-4082.5, 5366.7), (-4091.7, 5350.8), (-4106.7, 5331.7), (-4111.7, 5315), (-4123.3, 5291.7), (-4133.3, 5273.3), (-4138.3, 5260), (-4141.7, 5245), (-4143.3, 5240), (-4160, 5196.7), (-4173.3, 5166.7), (-4177.5, 5158.3), (-4185, 5126.7)],
+    [(-4131, 5038.1), (-4107.8, 5033.4), (-4101.7, 5037.5), (-4090.6, 5064.7), (-4092.7, 5067.8), (-4117.9, 5075.9), (-4124, 5058.7)],
+    [(-4038, 5235.8), (-4027.5, 5235.8), (-4025.8, 5260), (-4025, 5286.7), (-4021.7, 5334.2), (-4030, 5336.7), (-4034.2, 5335), (-4035.8, 5286.7)],
+    [(-4160, 5380), (-4125, 5367), (-4088, 5352), (-4092, 5335), (-4110, 5330), (-4125, 5345), (-4160, 5366)],
+    [(-4041.7, 5207.5), (-4030.8, 5207.5), (-4029.2, 5230), (-4039.2, 5235)],
+    [(-4009.2, 5278.3), (-3999.2, 5280), (-3981.7, 5308.3), (-3984.2, 5317.5), (-3992.5, 5318.3), (-3993.3, 5336.7), (-4003.3, 5340.8), (-4030, 5342.5), (-4030, 5339.2), (-4006.7, 5337.5), (-4003.3, 5330), (-4003.3, 5316.7), (-4007.5, 5296.7)],
+    [(-4032.5, 5123.3), (-4023.3, 5123.3), (-4022.5, 5141.7), (-4032.5, 5141.7)],
 ]
 # Its squares, of slabs: the northern one, the one with the beds, the one with the round seat, and that beside the swings.
 SQUARES = [
@@ -197,7 +222,18 @@ TURN = -4.3  # degrees: so far the houses stand from north to south
 LEAST = 2    # m2
 HEDGE = 0.35 # m: half the width of a hedge
 THIN, EDGE = 0.4, 1.2  # m: half the width of a strip too thin to leave, and of one beside a lane
-HERE = shapely.union_all([shapely.box(-4560, -4870, -3450, -3640), shapely.box(-4480, -3140, -4176, -2850), shapely.box(-4492, -5085, -3995, -4690)])  # m east and north
+HERE = shapely.union_all([shapely.box(-4560, -4870, -3450, -3640), shapely.box(-4480, -3140, -4176, -2850), shapely.box(-4492, -5168, -3985, -4690)])  # m east and north
+
+VERGES = [  # strips of grass and hedge in that asphalt, width and middle line: along the street of the works, round the brown house, along the big street in the east
+    (2.6, [(-4160.5, 5160), (-4149, 5196)]), (1.6, [(-4137, 5257), (-4122.5, 5291), (-4115, 5312)]), (5, [(-4124.5, 5249), (-4111, 5284)]), (2, [(-4055.5, 5172), (-4052.5, 5212), (-4050, 5262)]), (2, [(-4046.8, 5270), (-4046.5, 5316)]),
+    (1.4, [(-4156, 5374), (-4120, 5360.5), (-4099, 5353.5)]), (1.4, [(-4157.5, 5380), (-4148, 5407), (-4134, 5440), (-4130.4, 5452)]), (1.6, [(-4090, 5355), (-4076, 5393), (-4070, 5410)]),
+]
+SOUTH = -5168  # m north: there the height grid of the city ends, and with it what garden-paving.js can lay. Asphalt that reaches farther goes, all of it, to src/yards/far-yards-grimmered.js, for far-yards.js
+
+
+def widened(strips, **how):
+    """Middle lines with their widths, as areas."""
+    return [shapely.LineString([(x, -z) for x, z in points]).buffer(width / 2, cap_style="flat", **how) for width, points in strips]
 
 
 def north(points):
@@ -215,18 +251,21 @@ def main(data):
     areas = layer["landuse"]
     for kind, points in GROUNDS:
         new = {"r": [[round(v * 10) for x, z in points for v in (x, -z)]], "c": kind}
-        if new not in areas:  # after the last of its kind, not at the end, where every other script adds its own
-            areas.insert(1 + max(i for i, a in enumerate(areas) if a["c"] == kind), new)
+        if new not in ({k: v for k, v in a.items() if k != "new"} for a in areas):  # after the last of its kind, not at the end, where every other script adds its own
+            areas.insert(1 + max(i for i, a in enumerate(areas) if a["c"] == kind), {**new, "new": 1})
     pack.write_layer(data / "landuse.json", layer)
 
     paving = read("garden-paving")
     slabs = [north(COURT)] + [rotate(shapely.box(w, -s, e, -n), TURN) for w, n, e, s in PATIOS] + [north(r) for r in SQUARES + TERRACES]
-    lanes = [shapely.LineString([(x, -z) for x, z in points]).buffer(width / 2, join_style="mitre", cap_style="flat") for width, points in LANES]
+    lanes = widened(LANES, join_style="mitre")
     hedges = shapely.union_all([line({"p": h}) for h in read("plot-edges")["West of Grimmered"]["hedge"]]).buffer(HEDGE)
-    asphalt = without_strips(shapely.union_all(lanes + [north(r) for r in CAR_PARKS]) - hedges, THIN)
+    verges = shapely.union_all(widened(VERGES))
+    asphalt = without_strips(shapely.union_all(lanes + [north(r) for r in CAR_PARKS]) - hedges - verges, THIN)
+    beyond = shapely.union_all([p for p in polygons(asphalt) if p.bounds[1] < SOUTH])
+    asphalt -= beyond
     ours = shapely.union_all([*slabs, asphalt]).buffer(0.1)
     cut = [shape(b["r"]) for b in read("buildings")["buildings"]]
-    added = [json.loads((pathlib.Path(__file__).parent / f"grimmered-{name}.json").read_text(encoding="utf-8")) for name in ("north-west", "works")]
+    added = [json.loads((pathlib.Path(__file__).parent / f"grimmered-{name}.json").read_text(encoding="utf-8")) for name in ("north-west", "works", "south-works")]
     homes = [shape([h["r"]]) for houses in added for h in houses if "r" in h]
     grounds = [north(points) for _, points in GROUNDS]
     cut = shapely.union_all([g for g in cut if g.intersects(ours)] + grounds + [north(LAWN)])
@@ -239,7 +278,7 @@ def main(data):
     new += rows(0, shapely.set_precision(without_strips(asphalt.difference(laid | streets.buffer(-0.5)), THIN), 0.1))  # valid in decimetres as well
     # What the program saw in the playground is its sand; there, here and under the asphalt of asphalt_yards.py what it saw gives way, and so does paving from before the houses there were added.
     parks = [shape(a) for a in read("car-parks")["areas"]]
-    clear = shapely.union_all([ours, *grounds, *homes, *map(north, ROCK), *(a for a in parks if a.intersects(HERE))])
+    clear = shapely.union_all([ours, beyond.buffer(0.1), *grounds, *homes, *map(north, ROCK), *(a for a in parks if a.intersects(HERE))])
     inner = clear.buffer(-0.15)  # what was cut along it before, to the decimetre, stays as it is
     kept = []
     for a in paving["paved"]:
@@ -251,7 +290,16 @@ def main(data):
             kept += rows(a[0], without_strips(left, EDGE if old.intersects(asphalt) else THIN) & left)  # a sharp corner would grow past its point
     paving["paved"] = kept + [a for a in new if a not in kept]
     (data / "garden-paving.json").write_text(in_lines(paving))
+    write_beyond(shapely.set_precision(beyond, 0.1))
     print(f"{len(new)} places paved")
+
+
+def write_beyond(asphalt):
+    """The asphalt where the height grid has ended, as far-yards.js wants it: outlines in metres, x east and z south, with their holes."""
+    rows = [[[[round(x, 1), round(-z, 1)] for x, z in r.coords[:-1]] for r in (p.exterior, *p.interiors)] for p in polygons(asphalt) if p.area >= LEAST]
+    file = pathlib.Path(__file__).parent.parent / "src/yards/far-yards-grimmered.js"
+    file.write_text("// Asphalt by the works south-west of Grimmered, beyond the height grid of the city. Written by pipeline/grimmered_grounds.py: change it there.\nexport const WORKS_YARDS = [\n"
+                    + "".join(f"  {json.dumps(r)},\n" for r in rows) + "];\n", encoding="utf-8")
 
 
 main(pathlib.Path(sys.argv[1] if sys.argv[1:] else "public/data"))

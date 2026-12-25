@@ -59,7 +59,7 @@ const HOUSES = [
   [-1044, 2313, 'backPale'], [-1006, 2235, 'backPale'], [-988, 2396, 'backPale'], [-987, 2434, 'backPale'], [-943, 2415, 'backPale'], [-746, 2393, 'backPale'],
   [-726, 2146, 'backPale'], [-768, 2332, 'backPale'], [-1206, 2492, 'backPale'], [-1132, 2342, 'backPale'], [-1051, 2394, 'backPale'], [-1043, 2394, 'backPale'],
   [-1033, 2165, 'backPale'], [-1109, 2463, 'backPale'],
-  [-1108, 2429, 'backPale'], [-1075, 2456, 'backPale'], [-1074, 2476, 'backPale', 7.7, 2],
+  [-1075, 2456, 'backPale'], [-1074, 2476, 'backPale', 7.7, 2],
   [-1005, 2369, 'backRed'], [-1069, 2181, 'backRed'], [-643, 2302, 'depot'], [-698, 2223, 'depot', 7.5, 2], [-1096, 2218, 'oldFelt'],
   // The vaults and what stands round them
   [-1120, 1974, 'vaults'], [-1113, 1953, 'vaults'], [-1104, 1929, 'vaults'], [-1104, 1904, 'vaults'], [-1160, 1941, 'vaultLink'],
