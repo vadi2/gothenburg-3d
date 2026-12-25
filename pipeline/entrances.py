@@ -1,4 +1,4 @@
-"""Where the houses of a district have their doors, from OpenStreetMap (ODbL): src/buildings/districts/entrances.json (T51). entrances.js beside it gives them to the houses.
+"""Where the houses of a district have their doors, from OpenStreetMap (ODbL): src/buildings/districts/entrances-mapped.js (T51). entrances.js beside it gives them to the houses.
 
 Usage: python3 -I pipeline/entrances.py RAW_DIR [DISTRICT ...]    (default: every district that is in the file already)
 
@@ -13,7 +13,8 @@ import numpy as np
 import shapely
 
 ROOT = pathlib.Path(__file__).parent.parent
-FILE = ROOT / "src/buildings/districts/entrances.json"
+FILE = ROOT / "src/buildings/districts/entrances-mapped.js"
+HEAD = "// Written by pipeline/entrances.py: doors on the walls of houses, by district, from OpenStreetMap (ODbL). [x, z, x, z, ...] in decimetres, east and south.\nexport default "
 LON, LAT = 11.9668, 57.7072  # Gustaf Adolfs torg, as in build_city.py
 M_PER_DEG = 111_320.0
 NOT_THESE = {"emergency", "service", "garage", "exit", "no"}
@@ -37,7 +38,7 @@ def nodes(raw):
 
 
 def main(raw, *names):
-    lines = json.loads(FILE.read_text()) if FILE.exists() else {}
+    lines = json.loads(FILE.read_text().removeprefix(HEAD).rstrip(";\n")) if FILE.exists() else {}
     outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT / "src/ui/map/districts.js").read_text()))
     outlines = {n: shapely.make_valid(shapely.Polygon(np.reshape([int(v) for v in o.split(",")], (-1, 2)))) for n, o in outlines.items()}
     if wrong := [n for n in names if n not in outlines]:
@@ -52,7 +53,7 @@ def main(raw, *names):
     for name in names or lines:
         lines[name] = [round(10 * v) for i, p in enumerate(points) if of.get(i) == name for v in (p.x, p.y)]
         print(f"{name}: {len(lines[name]) // 2} doors on {len({h for i, h in zip(at, on) if of[i] == name})} houses")
-    FILE.write_text("{\n" + ",\n".join(f"{json.dumps(n, ensure_ascii=False)}: {json.dumps(v, separators=(',', ':'))}" for n, v in sorted(lines.items())) + "\n}\n")
+    FILE.write_text(HEAD + "{\n" + ",\n".join(f"{json.dumps(n, ensure_ascii=False)}: {json.dumps(v, separators=(',', ':'))}" for n, v in sorted(lines.items())) + "\n};\n")
 
 
 if __name__ == "__main__":

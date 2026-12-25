@@ -113,6 +113,6 @@ containers and huts. **Seen** in the aerial photo of 2025: untouched wood; a car
 OpenStreetMap has 224 doors on 100 houses in the outline of Johanneberg (state of 24 December 2026), nearly all exactly on the walls the game draws. `pipeline/entrances.py` takes them over; exits for
 emergencies and doors for goods are left out. A house with such doors has these and no others (`src/buildings/mapped-doors.js`). Each stands on the ground in front of it, in a stretch
 of wall whose windows sit higher or lower than their neighbours', as on a stairwell; where the slope covers windows of the lowest floors, there are none.
-**Measured** (by the mappers): where the doors are, to about half a window bay. **Guessed:** twelve doors on ten houses that nobody has mapped (`BY_HAND` in `districts/entrances.js`), in the middle of the wall
+**Measured** (by the mappers): where the doors are, to about half a window bay. **Guessed:** seventeen doors on thirteen houses that nobody has mapped (`BY_HAND` in `districts/entrances.js`), in the middle of the wall
 towards the street or path in the aerial photo; and how high the ground floor lies inside. Houses without a mapped door keep those the game invents.
 To do the same for another district: `python3 -I pipeline/entrances.py RAW_DIR "Its Name"`.
