@@ -767,7 +767,9 @@ def main(out):
     read = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
     asphalt, gravel = ({name: outline(rings) for name, rings in yards.items()} for yards in (YARDS, GRAVEL))
     cleared = {mark: {name: outline([frayed(ring) for ring in rings]) for name, (m, rings) in CLEARED.items() if m == mark} for mark in (4, 5)}
-    walks = {"Bosgården and Bifrost": unary_union([LineString([(x, -z) for x, z in points]).buffer(wide / 2, cap_style="flat", join_style="mitre", mitre_limit=2) for wide, points in WALKS])}
+    mine = [name for name in asphalt if name.startswith(("Bosgården, ", "Bifrost, "))]  # car parks and pavements that overlap: laid once
+    asphalt["Bosgården and Bifrost"] = unary_union([asphalt.pop(name) for name in mine])
+    walks = {"Bosgården and Bifrost, paths": unary_union([LineString([(x, -z) for x, z in points]).buffer(wide / 2, cap_style="flat", join_style="mitre", mitre_limit=2) for wide, points in WALKS])}
     ours, loose = (unary_union(list(yards.values())).buffer(0.5) for yards in ({**asphalt, **walks}, gravel))
     plots = unary_union([g for of in cleared.values() for g in of.values()]).buffer(0.5)
     near = lambda shapes: unary_union([g for g in shapes if any(g.intersects(a) for a in (ours, loose, plots))])
