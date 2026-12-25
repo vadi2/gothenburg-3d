@@ -14,8 +14,8 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
   is 19 of 255 in the worst channel. Where the two years differ by more than 45 the roof is new, and 2021 counts. 206 roofs are too small to read. The chapel's slate shines in the photo of 2021; its colour is that of 2017.
 - **Roof shapes** of 755 houses, read by eye off the same photos: 607 gabled (112 with the ridge across), 53 hipped, 81 flat, 14 like a tent.
 - **The lines of the fences**, off the photos, to about half a metre. The southern one is then moved, see the end.
-- **Wall colours** of 195 villas and row houses in the western half, read by eye off the walls that lean into view in the photos of 2015 and 2017 (`pipeline/wall_colours.json`): 146 white, 23 cream,
-  15 yellow, 8 brown, 3 red. A dark wall is harder to see from the air than a white one, so the others are not in the list and keep the game's own choice: more of those may be dark.
+- **Wall colours** of 204 houses in the western half (17 of them garages and sheds), read by eye off the walls that lean into view in the photos of 2015 and 2017 (`pipeline/wall_colours.json`): 150 white, 25 cream,
+  17 yellow, 9 brown, 3 red. A dark wall is harder to see from the air than a white one, so the others are not in the list and keep the game's own choice: more of those may be dark.
 - **Toltorpsskolan (971,4096)** is three old houses and a link, not one of brick: the brick one is "nya huset" of the seventies at (1035,4143). The long white house of 1931 has two storeys over a
   cellar that shows towards the yard, a hipped roof with a row of windows in it and a gable over the entrance; a low gym stands against it. The wooden house of 1918 is dark red with white corners, on a stone
   foot, with the year and a clock on its blank wall to the yard and a porch with a white double door ([photo](https://commons.wikimedia.org/wiki/File:Gamla_Toltorpsskolan_(1918),_S4024535.jpg), CC BY-SA, not in the game).

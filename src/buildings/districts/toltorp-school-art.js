@@ -4,10 +4,11 @@ import { WOOD, F_RAISED } from '../styles.js';
 const WHITE = '#e6e4dc', GLASS = '#3f4a50', NO_WINDOWS = 15 << 4;
 
 export const TOLTORP_SCHOOL = {
-  /** White boards up the corners of a wooden house and under its eaves, above a stone foot of `foot` metres. */
-  whiteboards({ paint, box, flat }, { foot }, { L, eaves }) {
+  /** White boards up the corners of a wooden house and under its eaves, above a stone foot of `foot` metres. None at `joint`, [east, north],
+   *  where two walls meet in a straight line. */
+  whiteboards({ paint, box, flat }, { foot, joint }, { L, eaves, ax, ay, ux, uy }) {
     paint(WHITE);
-    for (const u of [0, L - 0.32]) box(u, u + 0.32, foot, eaves, 0.05);
+    for (const [u, end] of [[0, 0], [L - 0.32, L]]) if (Math.hypot(ax + ux * end - joint[0], ay + uy * end - joint[1]) > 0.5) box(u, u + 0.32, foot, eaves, 0.05);
     box(0, L, eaves - 0.55, eaves, 0.07); flat(0, L, foot, foot + 0.14, 0.06);
   },
 
@@ -61,7 +62,7 @@ export const TOLTORP_SCHOOL = {
     }
   },
 
-  /** The entrance of the white house, its middle at `m`: a wooden double door with a light above it, on the ground floor `sill` metres up, and stone steps to it. */
+  /** The entrance of the white house, its middle at `m`: a wooden double door with a light above it, on the ground floor `sill` metres up, and stone steps down from it. */
   schooldoor({ paint, box, flat, pane }, { m, sill }) {
     const half = 0.95, top = sill + 2.35, light = top + 0.7;
     paint('#d9d6cc'); box(m - half - 0.25, m + half + 0.25, sill, light + 0.25, 0.12);
@@ -70,6 +71,6 @@ export const TOLTORP_SCHOOL = {
     for (const s of [-1, 1]) pane(m + s * 0.5 - 0.27, m + s * 0.5 + 0.27, sill + 1.1, top - 0.2, 0.15, GLASS);
     pane(m - half, m + half, top + 0.12, light, 0.14, GLASS);
     paint('#a5a198');
-    for (let i = 0; i < 7; i++) box(m - half - 0.35, m + half + 0.35, sill - 2.6, sill - i * 0.17, 1.3 + i * 0.3);
+    for (let i = 0; i < 13; i++) box(m - half - 0.35, m + half + 0.35, sill - 2.6, sill - i * 0.17, 1.3 + i * 0.28);
   },
 };
