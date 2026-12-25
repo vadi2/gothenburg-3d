@@ -16,6 +16,9 @@ const Y = 0.3, LOW = Y - 2.7, SLAB = 0.32, HEAD = Y - SLAB; // m over the yard a
 const ACROSS = from([[-2262, 3612.1], [-2266.2, 3616]]); // a wall across the deck, 1.2 m high
 const STAIR = from([[-2365.4, 3589.7], [-2364.1, 3584.8]]); // its top and its foot
 const walls = edges(RING), sides = walls.filter((e, i) => i !== WAY_IN), across = edges([...ACROSS, [ACROSS[0][0] - 9, ACROSS[0][1] + 9]])[0];
+const BAY = 2.5, [north, wood, , , , , bend, south] = walls;
+/** The rows of bays along the long sides: the side, and from where to where on it. In metres from `origin`. */
+export const DECK = { origin: AT, bay: BAY, rows: { north: [north, 1, north.len - 3], wood: [wood, 3, wood.len - 13], bend: [bend, 3, bend.len - 1], south: [south, 3, south.len - 1] } };
 const thick = ({ a, b, n: [nx, nz] }) => [a, b, [b[0] - nx * 0.3, b[1] - nz * 0.3], [a[0] - nx * 0.3, a[1] - nz * 0.3]];
 
 export default [{ name: 'Silvermyntsgatan, parking deck', at: [-2320, 3585], origin: AT, heading: 0, door: [19.6, 34.8], open: true, deck: { ring: RING, y: Y }, solids: [...sides, across].map(thick), build }];
@@ -59,10 +62,8 @@ function build(p, f, drop) {
   for (const side of [across, inward(across)]) { wall(f, side, Y, Y + 1.2, WALL); }
   f.block(...at(across, across.len / 2, -0.12), ...across.n, across.len, Y + 1.2, Y + 1.26, 0.24, EDGE);
 
-  // Bays along both long sides, 2.5 m wide, and lamps behind the southern row.
-  const row = (e, t0, t1) => { for (let t = t0; t <= t1; t += 2.5) f.block(...at(e, t, -2.9), e.n[1], -e.n[0], 5, Y - 0.02, Y + 0.012, 0.09, LINE); };
-  const [north, wood, , , , , bend, south] = walls;
-  row(north, 1, north.len - 3); row(wood, 3, wood.len - 13); row(south, 3, south.len - 1); row(bend, 3, bend.len - 1);
+  // The lines between the bays, and lamps behind the southern row. The cars: silvermynt-deck-cars.js.
+  for (const [e, t0, t1] of Object.values(DECK.rows)) for (let t = t0; t <= t1; t += BAY) f.block(...at(e, t, -2.9), e.n[1], -e.n[0], 5, Y - 0.02, Y + 0.012, 0.09, LINE);
   for (const [e, t] of [[south, 6], [south, 28], [south, 50], [bend, 8], [bend, 26]]) { const [x, z] = at(e, t, -0.45); p.cyl(0.05, 0.07, 4.6, 8, LAMP, x, Y + 2.3, z); p.box(0.45, 0.1, 0.45, LAMP, x, Y + 4.6, z); }
 
   // The stair at the west end, from the lower floor up to the path.
