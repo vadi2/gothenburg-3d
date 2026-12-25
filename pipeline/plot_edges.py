@@ -20,11 +20,12 @@ from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
 
 INNER = ["Haga", "Linnéstaden", "Annedal", "Vasastaden", "Masthugget", "Stigberget", "Majorna", "Olskroken", "Redbergslid"]  # the yards between blocks of flats: T42
 ALL_FENCES = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Kålltorp", *INNER]  # elsewhere only those near villas: the long ones stand along motorways and railways
-# T28's. In these the walls beside motorways, railways and bridges are left out: there the survey calls the edges of ramps, bridges and platforms walls too
+# T28's. In these the walls beside motorways, railways, bridges and the river are left out: there the survey calls the edges of ramps, bridges, platforms and quays walls too
 OURS = ["Kyrkbyn", "Jättesten", "Kärrdalen", "Slätta Damm", "Brunnsbo", "Sanna", "Kungsladugård", "Härlanda", "Lunden", "Bagaregården",
-        "Kvillebäcken", "Rambergsstaden", "Gamlestaden"]
+        "Kvillebäcken", "Rambergsstaden", "Gamlestaden", "Eriksberg", "Lindholmen", "Svartedalen", "Hagen"]
 CLEAR = {"motorway": 14, "trunk": 14, "standard_gauge": 9}  # m from the middle of the lanes or the track
 BRIDGE, FOOTBRIDGE = 8, 3  # m, the same for every other street or track on a bridge, and for a path
+QUAY = 6  # m from the water of the river and the docks: quays have walls of their own
 ON_FOOT = {"footway", "cycleway", "path", "steps", "pedestrian"}
 MEASURED = [*ALL_FENCES, "Skår", "Kallebäck", *OURS]
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
@@ -176,7 +177,8 @@ def main(raw="data-raw", out="public/data"):
     segments = json.loads((out / "roads.json").read_text())["segments"]
     segments = [s for s in segments if not s.get("tu") and (s.get("c") in CLEAR or s.get("br"))]  # over a tunnel there are gardens
     traffic = [shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10).buffer(CLEAR.get(s.get("c"), FOOTBRIDGE if s.get("c") in ON_FOOT else BRIDGE)) for s in segments]
-    elsewhere["wall"] |= shapely.union_all(traffic) & shapely.union_all([outline(n) for n in OURS]) | WORKS
+    water = [shapely.make_valid(shapely.Polygon(np.reshape(w["r"][0], (-1, 2)) / 10)) for w in json.loads((out / "water.json").read_text())["water"] if w.get("r") and w["c"] in ("strait", "river", "canal")]
+    elsewhere["wall"] |= shapely.union_all(traffic + [g.buffer(QUAY) for g in water]) & shapely.union_all([outline(n) for n in OURS]) | WORKS
     data = {"areas": [g.exterior for g in areas]}
     for name, kind in KINDS.items():
         lines = [g for g in surveyed(raw, kind, True) if land.intersects(g)]
