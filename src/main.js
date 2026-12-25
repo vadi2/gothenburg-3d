@@ -6,6 +6,7 @@ import { createContext } from './core/context.js';
 import { createBike } from './bike/bike.js';
 import { createLanding } from './bike/landing.js';
 import { keys, isGameKey } from './core/keys.js';
+import { firstDraws } from './core/first-draws.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
 import { createPost } from './core/post.js';
 import { onePass, warmPrograms } from './core/warm-programs.js';
@@ -44,7 +45,10 @@ const features = Object.entries(modules)
 
 const player = createBike(ctx);
 const updateHud = createHud(ctx);
-const drawFrame = createPost(ctx);
+const draw = createPost(ctx), first = firstDraws(ctx);
+function drawFrame() {
+  try { draw(); } finally { ctx._drawn?.(); } // perf.js: all is as before, also if drawing failed
+}
 const clock = new THREE.Clock();
 
 // ---------- Fly-over intro: hover above the city, click a street to land on a bike.
@@ -105,12 +109,18 @@ async function goTo(x, z, still) {
 }
 /** Builds what belongs around the bike, unseen. */
 async function visit(options) {
+  chase();
+  ctx.mode = 'ride';
+  await loading.settle(update, options);
+}
+/** The camera to where it is while riding. */
+function chase() {
   const look = new THREE.Vector3();
   player.chaseView(camera.position, look);
   camera.lookAt(look);
-  ctx.mode = 'ride';
-  await loading.settle((dt) => ctx._update(dt), options);
 }
+/** A step of the game that nobody sees. */
+function update(dt) { ctx._update(dt); }
 
 ctx.land = land; // the map sends you places
 
@@ -200,22 +210,31 @@ async function boot() {
   start();
   compileNew();
   ctx.mark('built');
+  // First all of it where most will land, as far more is built and drawn there than for the view from the air.
+  if (!riding) { landNow(fly.target.x, fly.target.z); chase(); }
   await finishCity(built);
-  if (!riding) { landNow(fly.target.x, fly.target.z); await visit(); drawFrame(); } // where most will land first
-  // Two frames nobody sees: whatever still happens at first sight happens here.
+  if (!riding) { start(); await loading.settle(update); }
   start(); // the game ran for a while, and a tram may have pushed the bike
   await warm.ready();
-  await loading.settle((dt) => ctx._update(dt), { calm: 5 });
+  for (let k = 1; k < 200 && first.some(); k++) { // what is in view and was never drawn yet, a little at a time, so that the page can answer
+    first.finish();
+    cover.show('', FINISHED + (1 - FINISHED) * 0.5 * (1 - 0.8 ** k));
+    loading.stir();
+    await loading.breath();
+  }
+  first.done();
+  await loading.settle(update, { calm: 5 });
   const settled = performance.now();
   ctx.stats.tidied = await loading.tidy();
   ctx.timings.tidy = Math.round(performance.now() - settled);
   start();
   const gl = renderer.getContext();
+  // Two frames nobody sees: whatever still happens at first sight happens here.
   for (let k = 0; k < 2; k++) {
     ctx._update(0.001);
     drawFrame();
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // until it is really drawn
-    cover.show('', FINISHED + (1 - FINISHED) * (k + 1) / 2);
+    cover.show('', FINISHED + (1 - FINISHED) * (k + 3) / 4);
     await loading.breath();
   }
   loading.active = false;
@@ -228,12 +247,13 @@ async function boot() {
   console.info('[timings]', JSON.stringify(ctx.timings), '[stats]', JSON.stringify(ctx.stats));
 }
 
-/** Builds and downloads all the rest behind the loading screen, in the place where the player begins. `built`: ms the features took. */
+/** Builds and downloads all the rest behind the loading screen, round the bike: where the player begins or, from the air, where most will land. `built`: ms the features took. */
 async function finishCity(built) {
   ctx._startLater();
   const before = loading.work, all = Math.max(500, built * REST);
-  await loading.settle((dt) => ctx._update(dt), {
+  await loading.settle(update, {
     onRound(calmness) {
+      first.meanwhile();
       let done = (loading.work - before) / all; // of what is expected: evenly to three quarters, then ever slower
       if (done >= 0.75) done = 1 - 0.25 * Math.exp((0.75 - done) / 0.25);
       done += (1 - done) * Math.max(0, 2 * calmness - 1); // less work than expected: the last quiet rounds take the bar the rest of the way. Not the first: short lulls are common
