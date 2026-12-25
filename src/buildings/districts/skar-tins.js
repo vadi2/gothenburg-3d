@@ -1,5 +1,5 @@
 // Skår north of z 1700: dormers of the villas and the terraces, off the city's aerial photo of 2025. TINS: the colour of those that another table lists by letters (gables.js), as on their
-// sunlit tops there, a seventh darker, because sheet comes out light in the game; without a line they are in the colour of the tiles. HOUSES: dormers that no table had, one by one; one that
+// sunlit tops there, a seventh darker, because sheet comes out light in the game; without a line they are in the colour of the tiles. HOUSES and TURNED: dormers that no table had, one by one; one that
 // lies over both halves of a pair is under one of them. That they have windows all along is a guess. docs/reference/skar-north.md
 import { houseAt } from './settle.js';
 
@@ -52,11 +52,12 @@ const TINS = [
   [['#a54f45', 0], [2687, 1485]],
   [['#6b7b83'], [2691, 1607]],
   [['#af9d7a'], [2656, 1509]],
+  [['#b25b54'], [2557, 1162]],
 ];
 
 // [x, z of the house's middle, [x, z of the middle of a front, windows side by side, colour], …]
 const HOUSES = [
-  [2136, 961, [2130.7, 963.9, 2, '#a9655b']],
+  [2136, 961, [2130.7, 962.8, 2, '#a9655b']],
   [2556, 970, [2561.1, 973.2, 2, '#ad594d']],
   [2595, 960, [2591.9, 956.7, 3, '#a74d40']],
   [1961, 1031, [1967.0, 1025.0, 3, '#9c3a36']],
@@ -69,7 +70,6 @@ const HOUSES = [
   [2520, 1135, [2524.6, 1132.5, 1, '#a9544d']],
   [2416, 1181, [2411.6, 1185, 5, '#919ca0']],
   [2441, 1144, [2440.9, 1147.0, 2, '#6d808c']],
-  [2557, 1162, [2551.0, 1158.0, 2, '#b25b54'], [2550.9, 1162.8, 2, '#b25b54']],
   [1904, 1212, [1908.8, 1209.2, 3, '#3b4045']],
   [1910, 1231, [1914.2, 1227.7, 3, '#404a51'], [1904.7, 1229.9, 2, '#7b868a']],
   [2299, 1224, [2294.8, 1223.0, 5, '#915336'], [2302.8, 1221.6, 5, '#915336']],
@@ -86,11 +86,11 @@ const HOUSES = [
   [2480, 1349, [2485.0, 1347.4, 2, '#865b3a']],
   [2618, 1363, [2612.9, 1362.6, 3, '#404547']],
   [2026, 1407, [2028.8, 1405.1, 1, '#ac5b54']],
-  [2557, 1438, [2551.8, 1436.8, 1, '#903728'], [2560.3, 1436.8, 1, '#903728']],
+  [2557, 1438, [2551.8, 1436.8, 1, '#903728'], [2562.8, 1436.8, 1, '#903728']],
   [2183, 1492, [2180.8, 1488.7, 1, '#6d9688'], [2178.4, 1492.4, 1, '#6d9688'], [2185.9, 1491.0, 1, '#6d9688'], [2183.4, 1496.4, 1, '#6d9688']],
   [2533, 1459, [2533.1, 1463.8, 3, '#b2604f'], [2532.3, 1455.5, 2, '#9c4430']],
   [2535, 1478, [2529.9, 1480.0, 2, '#bdbbb5'], [2535.4, 1483.5, 3, '#bdbbb5']],
-  [2539, 1498, [2534.8, 1499.2, 3, '#a54034'], [2544.4, 1499.0, 3, '#a54034']],
+  [2539, 1498, [2534.8, 1499.2, 3, '#a54034'], [2544.4, 1498.2, 2, '#a54034']],
   [2650, 1486, [2645.5, 1487.1, 2, '#babbba']],
   [1994, 1508, [1994.3, 1512.7, 3, '#ad6e65']],
   [2245, 1524, [2241.2, 1524.5, 3, '#a55b45']],
@@ -101,8 +101,8 @@ const HOUSES = [
   [2570, 1678, [2564.1, 1678.3, 5, '#b25b51']],
 ];
 
-// Its ridge runs north to south, between two broad dormers.
-const CREAM = [[2656, 1509, 'V l@0.8:5.2 r@0.8:5.2']];
+// Two whose ridge runs north to south, which no table had: with a broad dormer on either side, and with a wing to the east and two dormers to the west.
+const TURNED = [[2656, 1509, 'V l@0.8:5.2 r@0.8:5.2'], [2557, 1162, 'V[-5.8:3.2] R@1:6.5 l@3.2:2.6 l@-1:2.6']];
 
 const PAINTED = TINS.flatMap(([colours, ...places]) => places.map((p) => [...p, colours]));
 
@@ -111,7 +111,7 @@ export const LOOKS = {}; // each keeps the look that its table gave it
 export function settle(buildings) {
   for (const b of buildings) {
     if (b.mh) continue;
-    b.gables = houseAt(CREAM, b.r[0])?.[2] ?? b.gables;
+    b.gables = houseAt(TURNED, b.r[0])?.[2] ?? b.gables;
     if (b.gables) b.tin = houseAt(PAINTED, b.r[0])?.[2];
     b.perched ??= houseAt(HOUSES, b.r[0])?.slice(2);
   }
