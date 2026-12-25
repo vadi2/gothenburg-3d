@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/missing_houses.py public/data   (after split_blocks.py and set_heights.py; twice changes nothing)
 
 missing_houses.json, all in decimetres. "houses": outline, height up to the eaves, kind and roof form of each, "rc" the colour of the roof if it is known. "for" lists the first corners of the outlines
-of the map that stood for it: the house takes the place of the first in the file, the others go. A house with another outline that stands in its place by now counts as done. "gone": first corners of outlines with nothing there now.
+of the map that stood for it: the house takes the place of the first in the file, the others go. A house whose ground is mostly built on by now, drawn anew or cut into parts, counts as done. "gone": first corners of outlines with nothing there now.
 Outlines and eaves are the roof edges of the city's base map (Baskarta, CC0), less the ground under them, see measure_heights.py. Those of 60 m2 and
 2 m up that no house of the map covers were compared one by one with the city's aerial photo of 2025: decks, walls, canopies, building sites and
 site cabins were left out. In Johanneberg, Landala and Landala Egnahem (T51)
@@ -15,11 +15,24 @@ import json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import pack
 
-SAME = 40  # dm: a house with its middle this near is the same one, moved or corrected
+DONE, CLEAR = 0.6, 0.1  # of its outline: where more is built on, it is there already; where less, only a neighbour stands near
 
 
-def middle(r):
-    return [(min(v) + max(v)) / 2 for v in (r[::2], r[1::2])]
+def inside(r, x, y):
+    hit = False
+    for i in range(0, len(r), 2):
+        (ax, ay), (bx, by) = r[i - 2:i] or r[-2:], r[i:i + 2]
+        if (ay > y) != (by > y) and x < ax + (bx - ax) * (y - ay) / (by - ay):
+            hit = not hit
+    return hit
+
+
+def built_on(r, others):
+    """How much of outline r lies in the others, 0 to 1: of points on a grid of some 40 by 40. No shapely: the test runs on GitHub too."""
+    (x0, x1), (y0, y1) = [(min(v), max(v)) for v in (r[::2], r[1::2])]
+    spots = [(x0 + (x1 - x0) * (i + 0.5) / 40, y0 + (y1 - y0) * (k + 0.5) / 40) for i in range(40) for k in range(40)]
+    spots = [p for p in spots if inside(r, *p)]
+    return sum(any(inside(o, *p) for o in others) for p in spots) / max(1, len(spots))
 
 
 def main(data):
@@ -28,21 +41,21 @@ def main(data):
     houses = layer["buildings"]
     first = lambda b: tuple(b["r"][0][:2])
     there, corners = {tuple(b["r"][0]): b for b in houses}, {first(b) for b in houses}
-    middles = [(middle(b["r"][0]), first(b)) for b in houses]
+    boxes = [(min(r[::2]), min(r[1::2]), max(r[::2]), max(r[1::2])) for r in (b["r"][0] for b in houses)]
     take, drop, behind, added = {}, {tuple(p) for p in todo["gone"]}, {}, 0
     for h in todo["houses"]:
         facts = {"h": h["h"], "c": h["c"], "g": 1, "e": 1, "ro": h["ro"], **({"rc": h["rc"]} if "rc" in h else {})}
         if tuple(h["r"]) in there:
             there[tuple(h["r"])].update(facts)  # set_roofs.py knows nothing of these houses and takes their roof form away
             continue
-        old, (x, y) = [tuple(p) for p in h.get("for", [])], middle(h["r"])
-        same = [c for (u, v), c in middles if abs(u - x) + abs(v - y) < SAME and c not in old and c not in drop]
-        left = set(old) & corners
-        if same and not left:  # drawn anew since, with another outline: nothing to do. Is it wrong all the same, name it in "for"
-            print(f"the house at {h['r'][:2]} is there already, as the one at {same[0]}")
+        old, xs, ys = [tuple(p) for p in h.get("for", [])], h["r"][::2], h["r"][1::2]
+        near = [b for b, (x0, y0, x1, y1) in zip(houses, boxes) if x0 < max(xs) and x1 > min(xs) and y0 < max(ys) and y1 > min(ys) and first(b) not in old and first(b) not in drop]
+        built = built_on(h["r"], [b["r"][0] for b in near])
+        if built > DONE:
+            print(f"the house at {h['r'][:2]} is there already, as {', '.join(str(list(first(b))) for b in near)}")
             continue
-        if same or left != set(old):
-            sys.exit(f"the house at {h['r'][:2]}: {same or sorted(set(old) - left)} is not as it was when the list was made. Start from the data without these houses, or look again")
+        if built > CLEAR or set(old) - corners:
+            sys.exit(f"the house at {h['r'][:2]}: {built:.0%} of it is built on by {[first(b) for b in near]}, and of \"for\" {sorted(set(old) - corners)} are gone. The list was made for other data: look again")
         b, added = {"r": [h["r"]], **facts}, added + 1
         if old:
             take[old[0]] = b
