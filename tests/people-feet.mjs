@@ -1,21 +1,28 @@
 // Pedestrians stand on what is drawn under them: pavement slabs, paths, streets, squares. The people feature finds the
 // slabs in the meshes of street-details, so a change there can leave everybody ankle-deep in the pavement without any
-// error. Steps the game itself in two places, then measures from each pair of feet to the ground that is drawn.
+// error. Steps the game itself in five places, then measures from each pair of feet to the ground that is drawn.
 // The same is asked of a fixed grid of points, whoever walks by: is the ground where the people feature expects it?
 // Also: some push a pram, or pull a suitcase by the station, whose wheels stand on the ground too. And nobody sits or stands inside a heap of others, as when something without a place puts people at the origin.
+// Whoever sits at a café table has the feet on the ground and a hand by the glass, the glass at the lips for a sip, and they do not all sit alike.
+// A picnic is on grass, not on a playground or a car park in the park.
 // Drivers brake for them. And faces: eyes blink now and then and open again, find what they are to look at, and mouths move in speech only.
 // Build first (npm run build). Usage: node tests/people-feet.mjs [outDir]. Writes people-feet-report.json.
+// run-all: 27 s
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { createFace, faceAt, lookFrom, moveFace } from '../src/features/people/face.js';
 
-const PLACES = [['Haga Nygata', -811, 920], ['Drottningtorget', 423, -100]];
+const PLACES = [['Haga Nygata', -811, 920], ['Drottningtorget', 423, -100], ['Avenyn', 560, 830], ['Nordstan', 250, -150], ['Linnégatan', -820, 1500]]; // slabs of light granite on ground that lies lower; a floor indoors; a car park
 const BENCHES = [-180, 324];
 const OFF = 0.07;          // m between feet and ground that counts as wrong; slabs are 0.12 m high
 const MAX_SHARE = 0.1;     // share of the people who may be wrong: some are halfway up a kerb
 const MAX_GROUND = 0.02;   // share of the grid that may be wrong: a café chair stands on it, or an edge runs through it
 const ORIGIN = [6, 12], HEAP = 8; // Gustaf Adolfs torg, beside x = z = 0; more people than this in one square metre is a heap
+const CAFE = [545, 800], SEEDS = 24, REACH = 0.2; // Avenyn; so many ways to sit for each guest; m from the wrist to the glass at most
+const ANKLE = [0.05, 0.16], LEAN = 0.15; // m from the ground to the lower ankle; m between the neck of who leans back most and who leans forward most
+const LIPS = [0.147, 0.165]; // m from the head joint, inside the neck, forwards to the glass at the lips
+const PICNICS = [[-1300, 1900], [-1862, 2690]], RUGS = 40; // Slottsskogen with its playgrounds; asphalt yards between lawns; so many rugs at least for the result to mean something
 const DRIVERS = [423, -100]; // Drottningtorget: cars drive all round it
 const ENOUGH = 20, SLABS = 10; // people measured per place, and on slabs over all places, for the result to mean something
 
@@ -185,7 +192,7 @@ try {
           const hit = drawn(px, py, pz);
           if (!hit) continue;
           people++;
-          if (hit.point.y - ctx.heightAt(px, pz) > 0.15) slabs++;
+          if (hit.point.y - ctx.heightAt(px, pz) > 0.15 && !ctx.indoors?.(px, pz)) slabs++; // Nordstan's floor is no pavement
           const off = hit.point.y - py;
           if (Math.abs(off) > OFF) wrong.push([Math.round(px), Math.round(pz), +off.toFixed(2)]);
         }
@@ -193,6 +200,18 @@ try {
       return { people, slabs, wrong, prams, travellers, near, floating, grid };
     }, { x, z, OFF }) });
   }
+  // Several visits: each time others sit there. What lies under the middle of the rug is asked of the map itself.
+  const picnics = await page.evaluate(async (at) => {
+    const { ctx, land } = window.__game, { landuse } = await ctx.load('landuse'), rugs = new Map();
+    const kinds = ['asphalt', 'gravel', 'court', 'playground', 'plaza', 'flowerbed'], yards = landuse.filter((l) => kinds.includes(l.c));
+    const inside = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > y) !== (r[j + 1] > y) && x < ((r[j] - r[i]) * (y - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; };
+    for (const [x, z] of at) for (let visit = 0; visit < 2; visit++) {
+      for (const [px, pz, frames] of [[0, 2000, 60], [x, z, 200]]) { land(px, pz); for (let i = 0; i < frames; i++) { ctx._update(1 / 30); if (i % 20 === 0) await new Promise((r) => setTimeout(r)); } }
+      for (const g of ctx.crowd.groups) if (g.rug && g.deck === undefined) rugs.set(`${Math.round(g.hx)}, ${Math.round(g.hz)}`, ctx.baysAt?.(g.hx, g.hz) ? 'car park' : yards.find((l) => l.r.reduce((odd, r) => odd !== inside(g.hx * 10, -g.hz * 10, r), false))?.c);
+    }
+    return { rugs: rugs.size, hard: [...rugs].filter(([, kind]) => kind) };
+  }, PICNICS);
+  console.log(`${picnics.rugs} picnics, ${picnics.hard.length} on hard ground`);
   const heap = await page.evaluate(async ([x, z]) => {
     const { ctx, land } = window.__game, squares = new Map();
     land(x, z);
@@ -241,6 +260,58 @@ try {
     const vague = ctx.posts.find((l) => l.kind === 'bench').items.filter((q) => !Number.isFinite(q.y + q.roll)).map((q) => [Math.round(q.x), Math.round(q.z)]);
     return { all: all.length, sitting: sitting.length, vague, photographed, sunk, apart, slanted };
   }, [OFF, ...BENCHES]);
+  // The bones of the guests near the camera, each in turn as somebody else (the seed decides how they sit).
+  const cafe = await page.evaluate(async ([[x, z], SEEDS, REACH, ANKLE]) => {
+    const { ctx, land } = window.__game, { THREE } = ctx, step = async (n) => { for (let i = 0; i < n; i++) { ctx._update(1 / 30); if (i % 20 === 0) await new Promise((r) => setTimeout(r)); } };
+    ctx.mode = 'ride';
+    land(x, z);
+    const layer = ctx.scene.getObjectByName('people-scanned'), { joints, data, stride } = layer.userData.bones, bind = new THREE.Matrix4(), body = new THREE.Matrix4();
+    const guests = () => ctx.crowd.groups.filter((g) => g.table && g.mode === 'sit' && !g.up && Math.hypot(g.x - x, g.z - z) < 35).flatMap((g) => g.members.map((p, i) => ({ g, p, i }))).filter(({ p }) => p.glass && p.scan?.row >= 0);
+    for (let i = 0; i < 100 && guests().length < 6; i++) await step(30);
+    await step(40); // who was drawn at the place before keeps a row for a second
+    // Where a joint is in the world: where it is in the model, moved by its matrix in the row of this person, then by the matrix of the body.
+    const where = ({ scan }, name) => {
+      const j = joints.indexOf(`Bip01_${name}`), o = scan.row * stride + j * 12, v = new THREE.Vector3().setFromMatrixPosition(bind.fromArray(scan.e.inverse, j * 16).invert());
+      return new THREE.Vector3(...[0, 4, 8].map((r) => data[o + r] * v.x + data[o + r + 1] * v.y + data[o + r + 2] * v.z + data[o + r + 3])).applyMatrix4(body);
+    };
+    const some = guests().slice(0, 8), seeds = some.map(({ p }) => p.seed), broken = [], sunk = [], far = [], leans = [], sips = [];
+    let seen = 0, hands = 0, most = 0;
+    for (let k = 0; k < SEEDS; k++) {
+      some.forEach(({ p }, i) => { p.seed = (k + 0.5 + i / 8) / SEEDS; });
+      await step(24);
+      for (const { g, p, i } of some) {
+        const [x, z] = ctx.crowd.placesOf(g)[i], a = layer.instanceMatrix.array, n = Array.from({ length: layer.count }, (_, n) => n).find((n) => Math.hypot(a[n * 16 + 12] - x, a[n * 16 + 14] - z) < 0.02);
+        if (n === undefined || p.scan.row < 0 || g.up) continue;
+        body.fromArray(a, n * 16); seen++;
+        const from = p.scan.row * stride, who = `${p.scan.e.name}, seed ${p.seed.toFixed(3)}`;
+        if (!data.subarray(from, from + joints.length * 12).every(Number.isFinite)) { broken.push(who); continue; }
+        const up = Math.min(...['L', 'R'].map((s) => where(p, `${s}_Foot`).y)) - a[n * 16 + 13]; // the ankle
+        if (up < ANKLE[0] || up > ANKLE[1]) sunk.push([who, +up.toFixed(3)]);
+        const neck = where(p, 'Neck'), hips = where(p, 'Pelvis'), sin = a[n * 16 + 8], cos = a[n * 16 + 10];
+        leans.push(+((neck.x - hips.x) * sin + (neck.z - hips.z) * cos).toFixed(3));
+        if ((p.seed * 29.3) % 1 >= 0.15 && (p.seed * 47.9) % 1 >= 0.3 && !p.scan.say && !p.scan.sip && !(g.members.length < 2 && p.glass.hand > 0)) { // the others have their hands in the lap, in the air, at the lips or, alone and with the menu on the left, at a phone
+          const off = Math.min(...['L', 'R'].map((s) => where(p, `${s}_Hand`).distanceTo(p.glass)));
+          hands++; most = Math.max(most, off);
+          if (off > REACH) far.push([who, +off.toFixed(2)]);
+        }
+      }
+      if (k % 3) continue;
+      // All of them take a sip: is the glass at the mouth, half way through?
+      const drinks = some.filter(({ g, p }) => p.scan.row >= 0 && !g.up && !p.scan.say && (p.seed * 29.3) % 1 >= 0.15 && !(g.members.length < 2 && p.glass.hand > 0));
+      for (const { p } of drinks) p.scan.sip = 1.3;
+      await step(20); // who looked at the rider looks ahead again
+      for (const { g, p, i } of drinks) {
+        const [x, z] = ctx.crowd.placesOf(g)[i], a = layer.instanceMatrix.array, n = Array.from({ length: layer.count }, (_, n) => n).find((n) => Math.hypot(a[n * 16 + 12] - x, a[n * 16 + 14] - z) < 0.02);
+        if (n === undefined || p.scan.row < 0 || !p.scan.sip || !p.glass.up) continue;
+        body.fromArray(a, n * 16);
+        const head = where(p, 'Head'), ahead = Math.hypot(p.glass.up[0] - head.x, p.glass.up[2] - head.z);
+        sips.push([`${p.scan.e.name}, seed ${p.seed.toFixed(3)}, ${g.members.length} at the table`, +ahead.toFixed(3)]);
+      }
+      for (const { p } of drinks) p.scan.sip = 0;
+    }
+    some.forEach(({ p }, i) => { p.seed = seeds[i]; });
+    return { guests: some.length, seen, hands, most, broken, sunk, far, sips, leans: [Math.min(...leans), Math.max(...leans)] };
+  }, [CAFE, SEEDS, REACH, ANKLE]);
   // Drivers see the photographed people too: one of them, put on the road ahead of a car, is seen by its driver. Not always: some are about to turn off.
   const drivers = await page.evaluate(async ([x, z]) => {
     const { ctx, land } = window.__game, tried = new Set();
@@ -258,7 +329,7 @@ try {
       for (let k = 0; k < 6; k++) ctx._update(1 / 30);
       const sin = Math.sin(v.heading), cos = Math.cos(v.heading), at = v.type.length / 2 + 4;
       ctx.crowd.remove(ctx.crowd.groups.find((o) => !o.table && !o.bench && Math.hypot(o.x - v.x, o.z - v.z) > 60)); // the city may be full
-      const g = ctx.crowd.add({ mode: 'stand', members: [{ ...like, scan: undefined, pram: undefined, luggage: undefined, side: 0, back: 0 }], x: v.x + sin * at, z: v.z + cos * at, h: 0 });
+      const g = ctx.crowd.add({ mode: 'stand', members: [{ ...like, gone: 0, scan: undefined, pram: undefined, luggage: undefined, side: 0, back: 0 }], x: v.x + sin * at, z: v.z + cos * at, h: 0 });
       let photographed = false, seen = false;
       for (let k = 0; k < 12; k++) { ctx._update(1 / 30); if (k > 3) { photographed ||= g.members[0].scan?.row >= 0; seen ||= v.onFoot < Infinity; } }
       ctx.crowd.remove(g);
@@ -267,6 +338,7 @@ try {
     return { asked, braked, tried: tried.size };
   }, DRIVERS);
   const errors = await city.errors();
+  console.log(`${drivers.braked} of ${drivers.asked} drivers saw a photographed person ahead of them`);
   const failures = errors.map((e) => `error: ${e}`);
   for (const p of places) {
     if (p.grid.points < 300) failures.push(`${p.name}: only ${p.grid.points} points of ground to measure`);
@@ -276,6 +348,8 @@ try {
   }
   if (!places[0].prams) failures.push(`${places[0].name}: nobody pushes a pram`);
   if (!places[1].travellers) failures.push(`${places[1].name}: nobody has a suitcase`);
+  if (picnics.rugs < RUGS) failures.push(`only ${picnics.rugs} picnics to look at`);
+  if (picnics.hard.length) failures.push(`a picnic on hard ground: ${JSON.stringify(picnics.hard.slice(0, 8))}`);
   const floating = places.flatMap((p) => p.floating);
   if (floating.length) failures.push(`prams or suitcases off the ground: [x, z, ground above wheels (m)] ${JSON.stringify(floating.slice(0, 8))}`);
   if (benches.all < 5 || !benches.sitting) failures.push(`only ${benches.all} benches to measure, ${benches.sitting} in use`);
@@ -284,12 +358,20 @@ try {
   if (benches.sunk.length) failures.push(`${benches.sunk.length} of ${benches.all} benches stand in the ground: [x, z, how deep (m)] ${JSON.stringify(benches.sunk.slice(0, 8))}`);
   if (benches.slanted.length) failures.push(`${benches.slanted.length} benches do not lie along the slope they stand on: [x, z, one end higher above the ground than the other (m)] ${JSON.stringify(benches.slanted.slice(0, 8))}`);
   if (benches.apart.length) failures.push(`sitting above or below their bench: [x, z, how much higher (m)] ${JSON.stringify(benches.apart.slice(0, 8))}`);
+  if (cafe.seen < 60 || cafe.hands < 20) failures.push(`only ${cafe.guests} guests at café tables, seen ${cafe.seen} times, ${cafe.hands} times with a hand by the glass`);
+  if (cafe.broken.length) failures.push(`guests with bones that are no numbers: ${JSON.stringify(cafe.broken.slice(0, 8))}`);
+  if (cafe.sunk.length) failures.push(`${cafe.sunk.length} of ${cafe.seen} guests have their feet in the ground or in the air: [who, lower ankle (m)] ${JSON.stringify(cafe.sunk.slice(0, 8))}`);
+  if (cafe.far.length) failures.push(`${cafe.far.length} of ${cafe.hands} guests have no hand by their glass: [who, wrist to glass (m)] ${JSON.stringify(cafe.far.slice(0, 8))}`);
+  const missed = cafe.sips.filter(([, ahead]) => ahead < LIPS[0] || ahead > LIPS[1]);
+  if (cafe.sips.length < 10) failures.push(`only ${cafe.sips.length} sips to measure`);
+  if (missed.length) failures.push(`${missed.length} of ${cafe.sips.length} sips miss the mouth: [who, glass before the head joint (m)] ${JSON.stringify(missed.slice(0, 8))}`);
+  if (!(cafe.leans[1] - cafe.leans[0] > LEAN)) failures.push(`all guests sit alike: the neck is ${cafe.leans} m before the hips; ${cafe.sips.length} sips, ${Math.min(...cafe.sips.map((s) => s[1]))} to ${Math.max(...cafe.sips.map((s) => s[1]))} m before the head`);
   if (heap[1] > HEAP) failures.push(`Gustaf Adolfs torg: ${heap[1]} people in one square metre at x, z = ${heap[0]}`);
   if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
   if (drivers.asked < 10 || drivers.braked < 5) failures.push(`${drivers.braked} of ${drivers.asked} drivers saw a photographed person ahead of them`);
   failures.push(...(await faces()).map((f) => `faces: ${f}`));
-  writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, benches, drivers, failures }, null, 1));
-  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\nGustaf Adolfs torg: at most ${heap[1]} in one square metre; ${benches.sitting} benches in use, ${benches.sunk.length} of ${benches.all} sunk`);
+  writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, benches, cafe, drivers, failures }, null, 1));
+  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\ncafé on Avenyn: ${cafe.guests} guests, ${cafe.seen} poses, wrist at most ${cafe.most.toFixed(2)} m from the glass in ${cafe.hands} of them, neck ${cafe.leans} m before the hips; ${cafe.sips.length} sips, the glass ${Math.min(...cafe.sips.map((q) => q[1]))} to ${Math.max(...cafe.sips.map((q) => q[1]))} m before the head\nGustaf Adolfs torg: at most ${heap[1]} in one square metre; ${benches.sitting} benches in use, ${benches.sunk.length} of ${benches.all} sunk`);
   for (const f of failures) console.error(f);
   if (failures.length) exit = 1;
 } catch (e) {

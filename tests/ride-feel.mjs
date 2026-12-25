@@ -2,6 +2,7 @@
 // measures pace, hills, wall contact and the chase camera. Build first (npm run build).
 // Usage: node tests/ride-feel.mjs [--part=1/2]
 // --part=1/2 is the bike and the camera on the open road, --part=2/2 street furniture, gateways and landings; run-all.mjs runs both.
+// run-all: 117 s, 3.4 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { drawing, startUndrawn } from './lib/frames.mjs';
@@ -58,7 +59,8 @@ try {
     const res = await town.evaluate((runs) => {
       const { ctx } = window.__game, { THREE } = ctx, models = ctx.scene.getObjectByName('landmarks-buildings');
       models.updateMatrixWorld(true);
-      const ray = new THREE.Raycaster(), out = { runs: runs.length, carved: 0, shut: [], walled: [] };
+      // The street through the shop hall at Eriksberg is too long for a gateway: its model has no opening, so nobody rides through that wall.
+      const ray = new THREE.Raycaster(), out = { closed: ctx.blockedAt(-2749, -263)?.kind === 'building', runs: runs.length, carved: 0, shut: [], walled: [] };
       const carved = new Set([...ctx.passages.byBuilding].filter(([b]) => b.carved).flatMap(([, e]) => e.runs.map((r) => r.p[0].toFixed(1) + r.p[1].toFixed(1))));
       for (const { name, p } of runs) {
         const mine = carved.has(p[0].toFixed(1) + p[1].toFixed(1)), at = `${name} ${p[0].toFixed()},${p[1].toFixed()}`;
@@ -421,11 +423,12 @@ try {
       const { ctx, player: p } = window.__game, { camera: c, fly: f } = ctx, res = { rides: 0, above: 0, landings: 0, through: 0 };
       const runs = [...ctx.passages.byBuilding.values()].flatMap((e) => e.runs).filter((r) => Math.hypot(r.p[2] - r.p[0], r.p[3] - r.p[1]) > 6);
       const inRoof = () => { const r = ctx.roofAt(c.position.x, c.position.z); return !!r && c.position.y > r.under && c.position.y < r.top; };
+      const room = () => { const { x, z } = c.position; return ctx.roofAt(x, z).under - ctx.heightAt(x, z); }; // where the ground comes nearer to the roof than 2 m, the camera stays above the house
       for (let i = 0; i < runs.length; i += Math.ceil(runs.length / 60)) {
         const [ax, az, bx, bz] = runs[i].p, h = Math.atan2(bx - ax, bz - az);
         p.spawn(ax + Math.sin(h), az + Math.cos(h), h); ctx.mode = 'ride'; p.autopilot = { throttle: 0.8, steer: 0 };
         let above = false;
-        for (let n = 0; n < 150; n++) { ctx._update(1 / 60); above ||= inRoof(); }
+        for (let n = 0; n < 150; n++) { ctx._update(1 / 60); above ||= inRoof() && room() > 2; }
         res.rides++; if (above) res.above++;
         const x = (ax + bx) / 2, z = (az + bz) / 2;
         f.target.set(x, ctx.heightAt(x, z), z); f.dist = 400; f.yaw = i; f.pitch = 0.9; f.place(); ctx.mode = 'fly';
@@ -436,6 +439,26 @@ try {
         res.landings++; if (hit) res.through++;
       }
       ctx.mode = 'ride';
+      return res;
+    });
+    // Nothing of a gateway comes out through the roof above it, also where the ground rises under the house. Seen from above, in houses of up to 10 m.
+    const roofs = await street.evaluate(() => {
+      const { ctx } = window.__game, { THREE } = ctx, ray = new THREE.Raycaster(), from = new THREE.Vector3(), down = new THREE.Vector3(0, -1, 0);
+      const res = { seen: 0, out: [] }, { mesh, byBuilding } = ctx.passages, side = mesh.material.side;
+      const top = (o) => ray.intersectObject(o, true)[0]?.point.y;
+      mesh.material.side = THREE.DoubleSide; // its ceilings are drawn from below only
+      for (const [b, { runs }] of byBuilding) {
+        if (b.h > 100) continue;
+        for (const { p } of runs) for (let i = 0; i + 3 < p.length; i += 2) for (const s of [0.1, 0.5, 0.9]) {
+          const x = p[i] + (p[i + 2] - p[i]) * s, z = p[i + 1] + (p[i + 3] - p[i + 1]) * s;
+          ray.set(from.set(x, 300, z), down);
+          const roof = top(ctx.buildings.group), gate = roof !== undefined && top(mesh);
+          if (!gate) continue;
+          res.seen++;
+          if (gate > Math.max(roof, ctx.heightAt(x, z) + 0.3) + 0.05) res.out.push(`${Math.round(x)},${Math.round(z)}: ${(gate - roof).toFixed(1)} m`);
+        }
+      }
+      mesh.material.side = side;
       return res;
     });
     // Standing with a wall right behind: the camera finds a place from which the rider is in the picture.
@@ -453,7 +476,7 @@ try {
       return res;
     });
     await street.close();
-    return { facing, lens, posts: result, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed };
+    return { facing, lens, posts: result, below, shots, upright, lampsInWay, racksInWay, sides, gateways, roofs, backed };
   })();
   if (streetRides) streetRides.catch(() => {}); // reported where it is awaited
   const m = page && await page.evaluate(() => {
@@ -603,7 +626,7 @@ try {
     check('landing hands over without a jump', m.handover.metres < 0.5 && m.handover.degrees < 2, `${m.handover.metres} m, ${m.handover.degrees}°`);
   }
   if (streetRides) {
-    const { facing, lens, posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed } = await streetRides;
+    const { facing, lens, posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, roofs, backed } = await streetRides;
     const sum = (key) => Object.values(posts).reduce((n, r) => n + r[key], 0);
     check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20° and more than the ground`);
     check('road bridges pass over the rails below', below.over.every((y) => y > 5.5), `${below.over.join(', ')} m up`);
@@ -629,6 +652,8 @@ try {
     const through = await straight, solid = through.shut.filter((s) => !/^(Masthuggskyrkan|Nordkaparen|Dan Broström|Ada I) /.test(s)); // under a church tower and through ships
     check('streets go through houses, hand-built ones too', through.runs > 500 && through.carved >= 10 && !solid.length && !through.walled.length,
       `${through.runs} streets, ${through.carved} through hand-built houses; shut: ${solid.join('; ') || 'none'}; a wall across: ${through.walled.join('; ') || 'none'}`);
+    check('no way through the wall of a modelled hall without an opening', through.closed);
+    check('no gateway comes out through a roof', roofs.seen > 100 && roofs.out.length === 0, `${roofs.out.length} of ${roofs.seen} places: ${roofs.out.slice(0, 5).join(', ')}`);
     check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
     check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
     check('landings face the open street', facing.wall <= facing.n * 0.01, `${facing.wall} of ${facing.n} face a wall with the way behind free`);

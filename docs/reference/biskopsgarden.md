@@ -31,5 +31,5 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 
 - One big house stands across the western border, (-4519,-2343); it is still six boxes (`ACROSS` in `src/features/outskirts.js`).
 - Walls that show in no photo from above have the colour of those that do; that some are brick is judged by the colour alone. No photo from the street was at hand: Wikimedia Commons answered 429.
-- 162 heights are guesses by size (sheds 2.5 m); the slab at (-4275,-1660) has the height of its twin to the south, which casts as long a shadow.
+- 162 heights are guesses by size (sheds 2.5 m).
 - The balconies' colour and the storeys of the ground floors.

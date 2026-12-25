@@ -1,6 +1,7 @@
 // Keyboard test: plain keys belong to the game, browser shortcuts stay with the browser. Build first.
 // Usage: node tests/keyboard.mjs
 // Runs in Chromium and checks preventDefault, which is what keeps Firefox's type-to-find bar closed.
+// run-all: 15 s
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
@@ -50,7 +51,7 @@ try {
   for (const [code, key] of [['KeyG', 'g'], ['Quote', "'"], ['Digit0', '0']]) check(`${code} belongs to the game with the map open`, await taken(code, key));
   check('ctrl+F stays with the browser with the map open', !(await taken('KeyF', 'f', { ctrlKey: true })));
   await taken('Escape', 'Escape');
-  check('Esc closes the map', !(await mapOpen()));
+  check('Esc closes the map, and no more than that', !(await mapOpen()) && (await mode()) === 'ride', await mode());
   await taken('KeyM', ',');
   check('on a French keyboard the comma, where others have M, opens nothing', !(await mapOpen()));
   await taken('Semicolon', 'm');
@@ -82,7 +83,9 @@ try {
   for (const next of ['landing', 'ride']) await page.waitForFunction((m) => window.__game.ctx.mode === m, next, { timeout: 60_000 });
   check('on the bike after the flight down', (await mode()) === 'ride');
   await page.emulateMedia({ reducedMotion: 'reduce' }); // lands without a flight
-  await taken('KeyF', 'f'); await taken('Equal', '+');
+  await taken('Escape', 'Escape');
+  check('Esc takes off too', (await mode()) === 'fly', await mode());
+  await taken('Equal', '+');
   await impatient();
   await page.waitForFunction(() => !window.__game.ctx.loading.active, null, { timeout: 60_000 });
   await page.waitForTimeout(500);
@@ -91,7 +94,7 @@ try {
   const shown = () => page.evaluate(() => [...document.querySelectorAll('#hud-help li')].map((li) => [...li.querySelectorAll('kbd')].map((k) => k.textContent).join(' ') + ': ' + li.lastChild.textContent));
   await taken('KeyH', 'h');
   const riding = await shown();
-  check('the list shows the keys while riding', ['M: Map', 'V: Sound', 'F: Fly over the city', 'T: Time and weather'].every((k) => riding.includes(k)), riding.join(', '));
+  check('the list shows the keys while riding', ['M: Map', 'V: Sound', 'F Esc: Fly over the city', 'T: Time and weather'].every((k) => riding.includes(k)), riding.join(', '));
   await taken('KeyF', 'f');
   await page.waitForFunction(() => /Scroll/.test(document.getElementById('hud-help').textContent), null, { timeout: 20_000 });
   const flying = await shown();

@@ -1,6 +1,7 @@
 // Rides into every tunnel: no house on the hill above stops the bike, the camera stays down there with it, and the trams in theirs lie level and are solid
 // for who is in there, but not for who is on the hill. Until 25 December houses blocked 20 of 59 tunnels.
 // Draws nothing. Build first (npm run build). Usage: node tests/tunnel-rides.mjs
+// run-all: 45 s
 import { cityPage } from './lib/city-page.mjs';
 
 let failed = 0;
@@ -24,6 +25,23 @@ try {
       const c = ctx.blockedAt(x, z);
       if (c && c.kind !== 'cutting' && c.kind !== 'tram') { blocked.push(`${c.kind} ${x.toFixed(0)} ${z.toFixed(0)}`); break; }
     }
+
+    // Looking down from as high as one can, in the middle of each tunnel: the camera stays below its ceiling.
+    const looks = { n: 0, out: [] };
+    for (const { pts } of tubes) {
+      const m = pts.reduce((a, p, i) => (p.d < pts[a].d ? i : a), 0), { x, y, z } = pts[m], q = pts[m + 1] ?? pts[m - 1];
+      const ahead = pts[m + 1] ? 1 : -1;
+      player.spawn(x, z, Math.atan2((q.x - x) * ahead, (q.z - z) * ahead));
+      player.autopilot = { throttle: 0, steer: 0 };
+      position.set(x, y, z);
+      for (let i = 0; i < 40; i++) { player.look.pitch = 0.7; ctx._update(0.05); }
+      const roof = ctx.roofAt(position.x, position.z);
+      if (!roof || roof.under < position.y) continue;
+      looks.n++;
+      if (ctx.camera.position.y > roof.under) looks.out.push(`${x.toFixed(0)},${z.toFixed(0)}: ${(ctx.camera.position.y - roof.under).toFixed(1)} m`);
+      if (looks.n % 5 === 0) await pause();
+    }
+    player.look.pitch = 0;
 
     // Into both ends of the trams' tunnel until it stops, and along its wall.
     const rides = [];
@@ -67,7 +85,7 @@ try {
       position.set(x, y, z);
     }
     for (const { t, was } of used) Object.assign(t, was);
-    return { houses, tubes: tubes.length, blocked, rides, trams };
+    return { houses, tubes: tubes.length, blocked, looks, rides, trams };
   });
   check('no house above stops the bike in a tunnel', r.tubes > 30 && !r.blocked.length, `${r.blocked.length} of ${r.tubes}${r.blocked.length ? `: ${r.blocked.slice(0, 10).join(', ')}` : ''}`);
   check('the houses are there for everybody else', r.houses > 120, `${r.houses} points of the tunnels lie below one, at least 120`); // 200, and 48 when a rider far off opened them
@@ -75,6 +93,7 @@ try {
   check('one can ride into the tunnel of the trams', r.rides.length === 4 && least > 40, `${r.rides.length} openings, ${least.toFixed(0)} m, at least 40`);
   check('its floor is level', high < 0.2, `${high.toFixed(2)} m, at most 0.2`);
   check('the camera stays in the tunnel', up < 5, `${up.toFixed(1)} m above the rider, at most 5`);
+  check('nor does it go through the ceiling when one looks down', r.looks.n > 20 && !r.looks.out.length, `${r.looks.out.length} of ${r.looks.n}: ${r.looks.out.slice(0, 5).join(', ')}`);
   check('trams lie level in there', r.trams.seen > 50 && r.trams.slope < 0.05, `slope ${r.trams.slope.toFixed(3)} in ${r.trams.seen} looks`);
   check('and are solid, but not for who is on the hill', r.trams.solid === r.trams.seen && !r.trams.above, `${r.trams.solid} of ${r.trams.seen}, ${r.trams.above} from above`);
   const errors = await city.errors();

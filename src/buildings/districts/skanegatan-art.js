@@ -2,8 +2,8 @@
 const GLASS = '#33393d', BELL = [[0.5, 0], [0.5, 0.12], [0.43, 0.2], [0.39, 0.36], [0.37, 0.56], [0.3, 0.78], [0.18, 0.93], [0.01, 1]]; // half its width and its height, from the foot up
 
 export const SKANE = {
-  /** The ground floor as flat arches of stone, one about every `every` metres, their edges in `dark`, with glass in `frame` between. */
-  stonearches({ paint, quad, flat, pane }, { wall, dark, frame, every }, { L, foot, eaves, floors }) {
+  /** The ground floor as flat arches of stone, one about every `every` metres, their edges in `dark`, with glass in `frame` between and the door where the wall has one. */
+  stonearches({ paint, quad, flat, pane }, { wall, dark, frame, every }, { L, foot, eaves, floors, bays, door }) {
     const top = eaves / floors, n = Math.max(1, Math.round(L / every)), bw = L / n, hw = bw / 2 - 0.62, rise = 0.6, arch = 0.2, spring = top - 0.3 - rise, N = 10;
     const Y = (x) => spring + rise * (1 - x * x), X = (i) => (2 * i) / N - 1;
     for (let q = 0; q < n; q++) {
@@ -15,11 +15,13 @@ export const SKANE = {
       paint(frame); flat(m - hw, m + hw, foot, spring, 0.03); for (let i = 0; i < N; i++) quad([[P(i)[0], spring], [P(i + 1)[0], spring], P(i + 1), P(i)], 0.03);
       const g = hw - 0.14, k = Math.max(2, Math.round((2 * g) / 1.5));
       for (let i = 0; i < k; i++) { const a = m - g + (2 * g * i) / k + 0.05, b = m - g + (2 * g * (i + 1)) / k - 0.05; pane(a, b, 0.1, Y(Math.max(Math.abs(a - m), Math.abs(b - m)) / hw) - 0.12, 0.05); }
+      const d = door ? ((door - 0.5) * L) / bays : -1; // the house's own door, in the arch it falls in
+      if (d >= q * bw && d < (q + 1) * bw) { const c = Math.min(Math.max(d, m - g + 0.8), m + g - 0.8); paint('#4b3327'); flat(c - 0.8, c + 0.8, foot, spring - 0.05, 0.08); paint('#2e2019'); flat(c - 0.03, c + 0.03, foot, spring - 0.05, 0.1); }
     }
   },
-  /** A round bay `w` wide with its middle at `m`, `out` metres before the wall, from floor `from` up to the eaves (or floor `upto`), on a bowl of `stone`; `laid`: in brick. On top a half dome of `sheet`, `shell` metres high, or a flat lid. */
-  roundbay({ t, at: put, ux, uy, nx, ny, paint, brick }, { hex, laid, frame, stone, sheet, m, w, out, from, upto, shell }, { L, eaves, floors }) {
-    const n = 5, fh = eaves / floors, y0 = from * fh, y1 = upto ? upto * fh : eaves + 0.3, P = (i, k = 1) => [m - Math.cos((Math.PI * i) / n) * (w / 2) * k, Math.sin((Math.PI * i) / n) * out * k];
+  /** A round bay `w` wide with its middle at `m`, `out` metres before the wall, from floor `from` up to the eaves (or floor `upto`), on a bowl of `stone`; `laid`: in brick, 2 for plaster. On top a half dome of `sheet`, `shell` metres high, or a flat lid. */
+  roundbay({ t, at: put, ux, uy, nx, ny, paint, brick, plaster }, { hex, laid, frame, stone, sheet, m, w, out, from, upto, shell, level = (k) => (k * eaves) / floors }, { L, eaves, floors }) {
+    const n = 5, y0 = level(from), y1 = upto ? level(upto) : eaves + 0.3, P = (i, k = 1) => [m - Math.cos((Math.PI * i) / n) * (w / 2) * k, Math.sin((Math.PI * i) / n) * out * k];
     // One of its sides between two heights, `k0` and `k1` as wide there; `a` to `b`: part of its width, `off` metres before it, `v`: how far it looks up.
     const side = (i, ya, yb, k0 = 1, k1 = 1, v = 0, a = 0, b = 1, off = 0) => {
       const p = P(i), q = P(i + 1), l = Math.hypot(q[0] - p[0], q[1] - p[1]), gu = (p[1] - q[1]) / l, go = (q[0] - p[0]) / l, h = Math.sqrt(1 - v * v);
@@ -27,9 +29,9 @@ export const SKANE = {
       t.setNormal((ux * gu + nx * go) * h, v, -(uy * gu + ny * go) * h); at(a, k0, ya); at(b, k0, ya); at(b, k1, yb); at(a, k1, yb); t.quad();
     };
     const all = (...a) => { for (let i = 0; i < n; i++) side(i, ...a); };
-    if (laid) brick(hex); else paint(hex);
+    if (laid) (laid === 2 ? plaster : brick)(hex); else paint(hex);
     all(y0, y1);
-    for (let f = from; (f + 1) * fh < y1 + 0.5; f++) for (let i = 1; i < n - 1; i++) { const a = f * fh + 0.9, b = (f + 1) * fh - 0.55; paint(frame); side(i, a, b, 1, 1, 0, 0.16, 0.84, 0.03); paint(GLASS); for (const [q, r] of [[0.23, 0.47], [0.53, 0.77]]) for (const [g, h] of [[a + 0.12, b - 0.8], [b - 0.7, b - 0.12]]) side(i, g, h, 1, 1, 0, q, r, 0.05); }
+    for (let f = from; level(f + 1) < y1 + 0.5; f++) for (let i = 1; i < n - 1; i++) { const a = level(f) + 0.9, b = level(f + 1) - 0.55; paint(frame); side(i, a, b, 1, 1, 0, 0.16, 0.84, 0.03); paint(GLASS); for (const [q, r] of [[0.23, 0.47], [0.53, 0.77]]) for (const [g, h] of [[a + 0.12, b - 0.8], [b - 0.7, b - 0.12]]) side(i, g, h, 1, 1, 0, q, r, 0.05); }
     paint(stone); all(y0 - 0.25, y0, 1.06, 1.06); all(y0, y0, 1.06, 1, 1); all(y0 - 0.9, y0 - 0.25, 0.8, 1.06, -0.4); all(y0 - 1.5, y0 - 0.9, 0.3, 0.8, -0.8);
     all(y1 - 0.12, y1 + 0.18, 1.06, 1.06); all(y1 - 0.12, y1 - 0.12, 1, 1.06, -1);
     paint(sheet);

@@ -6,6 +6,7 @@
 // It doesn't find: wrong values and missing arguments, misspelled options ({ roughnes: 1 }), wrong names shorter than 6 letters, wrong names that exist somewhere else or
 // resemble nothing, a property set with one letter for another or with one s more (stats.horses may be right) or on a short, common name of a variable, too many arguments to three.js. Imports that three.js doesn't have stop `npm run build`.
 // Usage: node tests/types.mjs
+// run-all: 13 s, 1.3 GB
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
@@ -17,6 +18,7 @@ const { SyntaxKind: K } = ts;
 
 // Properties that are right though they look misspelled, because this test can't see who gives or reads them. One a line.
 const OUTSIDE = [
+  'invoker', // of a script in the browser's 'long-animation-frame' entries (Chromium)
 ];
 // The compiler's errors that count; all others are ignored. 2345, 2322, 2339 and the like are nearly always correct JavaScript.
 const UNDECLARED = new Set([2304, 2552, 2580, 2581, 2582, 2583, 2584, 2591, 2592, 2593, 2662, 2663, 2867, 2868, 18004]);

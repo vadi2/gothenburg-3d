@@ -10,7 +10,7 @@ import { slidingDoors } from './glass-doors.js';
 import { UP, DOWN, along, board, field, ledge, moved, range, worldOf } from './boards.js';
 import { hash01 } from '../../core/geo.js';
 
-const OCHRE = paint('#b98d5e', 'ochre'), APRICOT = paint('#dfad78', 'ochre'), WHITE = paint('#dddcd4', 'ochre'), PALE = paint('#e2dfd6', 0), JOINT = paint('#a9a79f', 0), GUTTER = paint('#45403f', 0), SHEET = paint('#55585a', 0), DARKSHEET = paint('#4a4749', 0);
+const OCHRE = paint('#a98e68', 'ochre'), APRICOT = paint('#dfad78', 'ochre'), WHITE = paint('#dddcd4', 'ochre'), PALE = paint('#e2dfd6', 0), JOINT = paint('#a9a79f', 0), GUTTER = paint('#45403f', 0), SHEET = paint('#55585a', 0), DARKSHEET = paint('#4a4749', 0);
 const PANE = paint('#46565f', 'pane'), PANE_LIT = paint('#475861', 'paneRoom'), HALL = paint('#5b7079', 'pane'), HALL_LIT = paint('#5f757e', 'paneLit');
 const STEEL = paint('#b9bfc0', 0), SILVER = paint('#c2c5c4', 0), FOOT = paint('#8d7d72', 'granite'), GREEN = paint('#8fb9a4', 'copper'), GATE = paint('#b4b8b8', 0), PLASTER = paint('#d8d4c8', 'ochre'), DOOR = paint('#2d3234', 0);
 const YELLOW = paint('#e2d5ae', 'ochre'), BLIND = paint('#e4dcc4', 0), LIME = paint('#c6c0b0', 'granite'), BROWN = paint('#5e413b', 0), RUST = paint('#a4573c', 0), POST = paint('#d6cdb8', 0), FRAME = paint('#5c6b68', 0), SEDUM = paint('#75704e', 'roofing');
