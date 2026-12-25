@@ -4,7 +4,7 @@ Source: [heden-air], page 7, one large air photo from the city, spring, sun from
 **-64,643, 557 m up, facing yaw 95, pitch -29, field of view 11.4**. Places on the ground are worked out from that, good to about 5 m; colours are what the pixel shows. (a) = assumed, (w) = written there.
 **Corrected on 24 December, late:** the first version said that the grove and nearly all trees are missing in the game. That was a fault in how the pictures were taken ([why](photos.md)); the trees were looked at again on 43847963.
 *Game* = Standard on a8e7f1d1 from the same position, and close from 765,740 (40 m up, yaw 75) and 800,615 (14 m up, yaw 95). Not compared in Cinematic.
-**Since the photo** the tramway in Engelbrektsgatan has come (it is on the map); it was to take two old trees by the hotel (w). Parking and young street trees along the street may have changed too. The large hall north-west of the hotel in the game is not in the photo: newer or wrong, not known.
+**Since the photo** building of the tramway in Engelbrektsgatan has begun (May 2026, to open in 2027 at the earliest; the map has it already, `pipeline/planned_tracks.py` leaves it out); it was to take two old trees by the hotel (w). Parking and young street trees along the street may have changed too. The large hall north-west of the hotel in the game is not in the photo: newer or wrong, not known.
 
 ## Engelbrektsgatan's front towards Heden: brick, not plaster (T40)
 **Three blocks, all in red-brown to orange brick under red roofs; in the game two of them are white and cream plaster.** Sunlit brick `#cfa58d` to `#d09d7f`, dark brown in shade. From Södra Vägen to the north-east:
