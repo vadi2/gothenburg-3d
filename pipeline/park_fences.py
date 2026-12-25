@@ -39,7 +39,7 @@ def level(g):
 
 def court(p):
     """The ground of a pitch in pitches.json."""
-    if len(p) > 7:
+    if len(p) > 7 and p[7]:
         return shapely.make_valid(shapely.Polygon(np.reshape(p[7], (-1, 2)) / 10))
     x, y, a, b = (v / 10 for v in p[:4])
     return affinity.translate(affinity.rotate(shapely.box(-a, -b, a, b), p[4], origin=(0, 0)), x, y)
