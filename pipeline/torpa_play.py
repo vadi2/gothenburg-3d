@@ -1,6 +1,6 @@
 """The ball court and the playgrounds between the long houses of Östra Torpa and in Rosendal, which no map has: into landuse.json (T56).
 
-Usage: python3 -I pipeline/torpa_play.py [DATA_DIR]    (default: public/data; after build_city.py; running it again changes nothing)
+Usage: python3 -I pipeline/torpa_play.py [DATA_DIR]    (default: public/data; after build_city.py; it only adds what is missing: after a change in PLACES take the old ones out first)
 Source: the city's aerial photo of 2025 (Ortofoto, CC0), read by eye to about half a metre. The colour of the court is in src/features/pitches.js, BESIDE.
 What stands on a playground is invented by src/yards/play.js, as everywhere.
 """
@@ -26,7 +26,8 @@ def main(out="public/data"):
     path = pathlib.Path(out) / "landuse.json"
     data = json.loads(path.read_text())
     there = {tuple(a["r"][0]) for a in data["landuse"]}
-    new = [{"r": [ring], "c": kind} for kind, place in PLACES if tuple(ring := [round(v) for x, z in place for v in (x * 10, -z * 10)]) not in there]
+    rings = [(kind, [round(v) for x, z in place for v in (x * 10, -z * 10)]) for kind, place in PLACES]
+    new = [{"r": [ring], "c": kind} for kind, ring in rings if tuple(ring) not in there]
     if new:
         data["landuse"] += new
         pack.write_layer(path, data)

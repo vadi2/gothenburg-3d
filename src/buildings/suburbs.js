@@ -11,6 +11,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `art`: what single walls carry, as paintings or a stair, see districts/wall-art.js.
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`.
  * `balcony`: { cols, every, from, min, max, long, court, to, both, pairs, wide }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `wide`: joined into one.
+ * `balcony` as a list: a row for each entry; the first says where the entrances are. `outer`: only on walls that look away from the middle, see lookSides().
  * `bands`: a level band in another colour on every floor above the first, { col, from, to, fronts }, parts of a floor's height, `fronts`: not on closed ends.
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js.
  * `blind`: all walls without windows, in the colour of `gable`.
@@ -80,7 +81,6 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `towers`: round bays or towers on corners in the colour of the walls, roofed in `cap` or each in a seventh entry of its own, see cornerTower() in roofs.js.
  * `walls`: colours to pick from.
  * `well`: the walls round a closed yard, smooth and in this colour.
- * `balcony` can be a list, the first of them says where the entrances are; `outer`: only on walls that look away from the middle, as `court` does for those round a yard.
  * `wells`: { col, every }, the stairwells of a slab in a colour of their own, one about every so many metres; with `balcony.to` on the other side, or with `both` the same, else on both sides.
  * `wings`: 1 for a T, an L or a cross whose wings each have a ridge of their own, see wings.js; `pitch` is their slope, less where a side wing is wider than the main one; a plan that is no sum of rectangles gets a hipped roof instead, see hip-roof.js.
  * `works`: north-lights, plant and solar panels on a flat roof, piece by piece, in place of units put there by chance, see roof-works.js.

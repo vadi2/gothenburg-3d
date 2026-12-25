@@ -11,15 +11,19 @@ const flats = (walls, more) => ({ style: LAMELLA, walls, roof: 'gabled', tiles: 
  * On the other slope small white dormers, about every 3.3 m. */
 const torpaRow = (glass) => flats(['#8f4e3e', '#8a4a3a'], { brick: 1, pitch: 0.6, felt: '#bd6f4c', balcony: { cols: ['#dcd9d0'], pairs: 11, wide: 1, from: 1, min: 24, to: glass },
   boxes: [{ bay: 3.3, sill: 0.7, col: '#e8e7e2', to: glass.map((v) => -v) }, { bay: 11, ends: 1, wide: 6, sill: 0.1, col: '#e4e3de', lid: '#39434a', to: glass }] });
-const box = (x, z, w, d, h) => ({ at: [x - w / 2, z - d / 2, x + w / 2, z - d / 2, x + w / 2, z + d / 2, x - w / 2, z + d / 2], skin: 'white', walls: h });
+/** A box on a roof: its middle x, z, width, depth and height in metres. */
+export const box = (x, z, w, d, h, skin = 'white') => ({ at: [x - w / 2, z - d / 2, x + w / 2, z - d / 2, x + w / 2, z + d / 2, x - w / 2, z + d / 2], skin, walls: h });
 /** Rosendal, 1968 to 1970: yellow-orange panels under a flat roof with a white edge. `balcony`: the galleries and balconies, `works`: what stands on the roof or hangs from its edge. */
 const student = (balcony, works) => ({ style: LAMELLA, walls: [YELLOWS[0]], hues: { cols: YELLOWS, every: 3.4 }, roof: 'flat', felt: '#59616a', cap: '#d3d6d5', balcony, works });
 const GALLERY = { cols: [GREY], every: 1, wide: 1, from: 0, min: 26 }; // along every flat of a floor
 const STACKS = { cols: [GREY], every: 1, pairs: 13, wide: 1, from: 1, min: 40 };  // two and two beside each other
-/** The free posts in front of a gallery, `n` of them from a to b along the wall, [x, z] of its corners; they hang from the edge of the roof down to the ground, `high` metres. */
+/** The free posts in front of a gallery: `n` of them along the wall from a to b, [x, z] of its corners, the outside on the left. They hang from the edge of the roof to the ground, `high` metres. */
 const posts = ([ax, az], [bx, bz], n, high) => {
   const long = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / long, uz = (bz - az) / long, spot = (s, out) => [ax + ux * s + uz * out, az + uz * s - ux * out];
-  return Array.from({ length: n }, (_, i) => { const s = 0.4 + (i / (n - 1)) * (long - 0.8); return { at: [...spot(s, 1.7), ...spot(s + 0.16, 1.7), ...spot(s + 0.16, 1.86), ...spot(s, 1.86)], skin: 'slate', walls: -high }; });
+  return Array.from({ length: n }, (_, i) => {
+    const s = 0.4 + (i / (n - 1)) * (long - 0.8), e = s + 0.16; // both edges of the post, m along the wall
+    return { at: [...spot(s, 1.7), ...spot(e, 1.7), ...spot(e, 1.86), ...spot(s, 1.86)], skin: 'slate', walls: -high };
+  });
 };
 /** The narrow half of a double house, `high` metres: a single pitch over the indoor street, a long rectangle a, b, c, d, and glass from the roof to the ground at both its ends. */
 const street = (high, ...at) => {
@@ -31,14 +35,16 @@ const street = (high, ...at) => {
 const wings = (rows, duct) => student([STACKS, { ...GALLERY, outer: 1 }], [...rows.flatMap((r) => posts(...r)), ...(duct ? [{ at: duct, skin: 'red', walls: 0.5 }] : [])]);
 /** A single long house: a gallery along its eastern side. */
 const single = (rows, ...more) => student([{ ...GALLERY, to: [1, 0] }, ...more], rows.flatMap((r) => posts(...r)));
-const SMALL_ONES = { cols: [GREY], every: 3, from: 1, min: 26, to: [-1, 0] };
+const SMALL_ONES = { cols: [GREY], every: 3, from: 1, min: 26, to: [-1, 0] }; // single balconies on the western side
+
+const workshop = (felt, more) => ({ style: LAMELLA, walls: ['#a5695a'], brick: 1, roof: 'flat', felt, cap: '#d8ceb4', plain: 1, noPlant: 1, ...more });
 
 export const LOOKS = {
   // Östra Torpa, 1958 to 1960, see torpaRow()
   rosTorpaW: torpaRow([-0.85, 0.5]), rosTorpaS: torpaRow([0.5, -0.85]), rosTorpaN: torpaRow([0, 1]),
   // The workshop west of them: a high part at the southern end, a hall with a lower strip along it, a white shed
-  rosWorksHigh: { style: LAMELLA, walls: ['#a5695a'], brick: 1, roof: 'flat', felt: '#a87054', cap: '#d8ceb4', plain: 1, noPlant: 1, works: [box(4285.6, -1637.3, 2, 2, 1.6), box(4289.6, -1647.5, 2, 2, 1.6)] },
-  rosWorksHall: { style: LAMELLA, walls: ['#a5695a'], brick: 1, roof: 'flat', felt: '#74695a', cap: '#d8ceb4', plain: 1, noPlant: 1 },
+  rosWorksHigh: workshop('#a87054', { works: [box(4285.6, -1637.3, 2, 2, 1.6), box(4289.6, -1647.5, 2, 2, 1.6)] }),
+  rosWorksHall: workshop('#74695a'),
   rosWorksShed: { style: INDUSTRY, walls: ['#d5d6d2'], roof: 'flat', felt: '#e4e8e6', cap: '#e4e8e6', noPlant: 1 },
   rosStreet1: street(9.5, 4215.1, -793.7, 4224.5, -743.5, 4229.5, -744.5, 4220.1, -794.7), rosStreet2: street(10.5, 4240.4, -691.8, 4232.1, -735.3, 4226.3, -734.2, 4234.6, -690.7),
   rosStreet3: street(9.5, 4243.1, -682.5, 4252.3, -633.2, 4257.4, -634.2, 4248.2, -683.5), rosStreet4: street(9.5, 4268.7, -581.1, 4260.7, -624.2, 4254.9, -623.2, 4262.9, -580.1),

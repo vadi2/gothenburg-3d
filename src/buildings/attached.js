@@ -25,6 +25,7 @@ export function balconySides(r) {
  * `long`: only the long sides.
  * `max`: longest wall that has them.
  * `min`: shortest wall that has them.
+ * `outer`: only the walls that look away from the middle, the opposite of `court`.
  * `to`: only walls that face this way, and the entrances are on the other side.
  */
 export function lookSides(r, { min = 9, max = Infinity, long, court, outer, to, both }) {

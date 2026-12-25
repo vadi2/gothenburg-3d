@@ -1,6 +1,6 @@
 """The parking bays of the car parks east of Kålltorp and Torpa, which no map has, and how full they are: into bays.json and car-park-fill.json (T56).
 
-Usage: python3 -I pipeline/torpa_bays.py [DATA_DIR]    (default: public/data; after bays.py and car_park_fill.py; running it again changes nothing)
+Usage: python3 -I pipeline/torpa_bays.py [DATA_DIR]    (default: public/data; after bays.py and car_park_fill.py; it only adds what is missing: after a change in ROWS take the old lines out first)
 Source: the city's aerial photo of 2025 (Ortofoto, CC0): the rows read by eye to about half a metre, the cars in them counted. The asphalt is in asphalt_yards.py.
 """
 import json, math, pathlib, sys
@@ -43,8 +43,8 @@ def main(out="public/data"):
         there = {tuple(r[:4]) for r in json.loads(text)["rows"]}
         lines = [json.dumps(r, separators=(",", ":")) for r in new if tuple(r[:4]) not in there]
         if lines:
-            end = text.rindex("]}")
-            path.write_text(text[:end].rstrip() + "".join(",\n" + line for line in lines) + "\n" * text[:end].endswith("\n") + text[end:])
+            head, tail = text.rsplit("\n]}", 1)
+            path.write_text(",\n".join([head, *lines]) + "\n]}" + tail)
 
 
 if __name__ == "__main__":
