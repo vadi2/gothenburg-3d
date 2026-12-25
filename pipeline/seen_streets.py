@@ -49,6 +49,9 @@ SEEN = [
     # Thorild Wulffsgatan south of the fork: a lane
     {"ends": [(-1017.4, 3241.1), (-980.1, 3149.4)], "split": (-985.3, 3199.2)},
     {"ends": [(-1017.4, 3241.1), (-985.3, 3199.2)], "w": 30},
+    # Medicinareberget: the aisle ends in the yard behind the house of steel at (-441,2184), older than the house on the map
+    {"ends": [(-436.4, 2157.4), (-440.5, 2192.6)], "cut": True,
+     "line": [(-436.4, 2157.4), (-440.1, 2159.6), (-446.7, 2163.6), (-454.1, 2169.5), (-456.5, 2173.0), (-457.5, 2177.0)]},
     # the building site of Sahlgrenska Life: the hospital's old roads are the site's now, crushed stone, no cars
     {"ends": [(-481.5, 2740.3), (-501.5, 2625.3)], "split": (-521.5, 2700.4)},
     {"ends": [(-521.5, 2700.4), (-501.5, 2625.3)], "c": "path", "s": 3, "w": 50},
