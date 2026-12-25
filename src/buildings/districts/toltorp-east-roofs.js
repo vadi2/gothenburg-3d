@@ -2,7 +2,7 @@
 // (docs/reference/toltorp.md). The others keep the shape in the data. The western half: toltorp-west-roofs.js.
 import { houseAt } from './settle.js';
 
-// [x, z of the middle of the house in metres, east and south, roof in the words of ../gables.js, walls (READ_WALLS in ../colours.js) where the photo shows them]
+// [x, z of the middle of the house in metres, east and south, roof in the words of ../gables.js]
 export const ROOFS = [
   [1010, 3508, 'UD@0:11'], [1026, 3563, 'D@6:6'], [1029, 3426, 'U@-4:4 D@-2:5'], [1045, 3637, 'D@3.5:6'], [1049, 4038, 'V R@0:6.5'],
   [1051, 3422, 'V[-5.5:3.5] R@2.5:3'], [1064, 3544, 'V[-6:4.5] RL@0:4'], [1077, 3388, 'V[-6.5:3.5]'], [1079, 3581, 'U@-1.5:4.5 D@0.5:6'],
@@ -18,7 +18,7 @@ export const ROOFS = [
   [1358, 3539, 'V[0:9] L@-4.5:7'], [1362, 3574, 'V[-7.3:1.2] R@2.5:7.5'], [1383, 3544, 'V[0:9.2] L@-4:7'], [1385, 3794, 'd@2:5.3 u@1.2:4'], [1399, 3813, 'Hip W'],
   [1400, 3567, 'u@0.2:5'], [1423, 3529, 'U@0:5.5'], [1423, 3674, 'D@6:7 u@-1:1.4 u@4:2.8'], [1449, 3717, 'D@-5:7.5'], [1465, 3778, 'UD@0.4:5'],
   [1481, 3680, 'V[-2.8:6.6] L@1:4.5'], [1483, 3611, '~0.4'], [1483, 3644, 'U@-0.5:9'], [1510, 3697, 'D@-1:5'], [1520, 3761, 'V[-8.6:3.3] r@-0.5:5'],
-  [1523, 3621, '~0.35'], [1541, 3834, 'V[-1:7] L@-3.5:8'], [1548, 3765, 'u@2:4'], [1557, 3728, 'UD@-2.7:2.8 UD@2.7:2.8', 'white'], [1577, 3710, 'U@-1.5:5.5'],
+  [1523, 3621, '~0.35'], [1541, 3834, 'V[-1:7] L@-3.5:8'], [1548, 3765, 'u@2:4'], [1557, 3728, 'UD@-2.7:2.8 UD@2.7:2.8'], [1577, 3710, 'U@-1.5:5.5'],
   [1579, 3853, 'V[-7.7:2.5]'], [1595, 3861, 'V[-2.5:5.7] L@1.5:6'], [1598, 3691, 'U@0:3 D@1:4.5'], [1614, 3873, 'V[-2.3:6] L@-3:6'],
   [1626, 3703, 'D@-1:6 U@-5:4 U@3.5:4'], [1629, 3676, 'V[-3.3:6.4]'], [1633, 3833, 'V[-8:0.5] R@-2.8:7'], [1653, 3840, 'D@-0.3:4'],
   [1656, 3966, 'Hip U@-0.5:8 D@0:7'], [1663, 3249, 'UD@-3.7:5'], [1666, 3903, 'V[-1.8:7.4] L@-1:7.5'], [1680, 3682, 'V[-4.5:5.4] RL@0:4.5'],
@@ -50,7 +50,7 @@ export const settle = (buildings) => {
     if (b.mh || b.look || x < 9800 || x > 20200 || y > -32000 || y < -41600) continue; // eastern Toltorp, dm
     const roof = houseAt(ROOFS, b.r[0]);
     if (!roof) continue;
-    b.gables = roof[2]; b.wall = roof[3] ?? b.wall; found++;
+    b.gables = roof[2]; found++;
     b.rs = roof[2].includes('Hip') ? 'hipped' : 'gabled'; // the data have some of them flat, or hipped where the photo shows a gable
   }
   return found;
