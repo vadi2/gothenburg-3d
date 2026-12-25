@@ -98,30 +98,38 @@ try {
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 });
   await page.waitForSelector('#stutter li, #stutter strong:not(:empty)');
   const found = await page.evaluate(async () => {
-    const { ctx } = window.__game, { THREE, scene, camera } = ctx, sleep = (ms) => new Promise((r) => { setTimeout(r, ms); }), from = async (go) => {
+    const { ctx } = window.__game, { THREE, scene, camera } = ctx, sleep = (ms) => new Promise((r) => { setTimeout(r, ms); }), from = async (cause, go) => {
       await sleep(2500);
-      const { count } = window.__game.stutters(), until = performance.now() + 60_000;
-      await go();
-      let now;
-      do { await sleep(500); now = window.__game.stutters(); } while (now.count === count && performance.now() < until);
-      return now.last.slice(now.last.length - (now.count - count));
+      const { count, usual } = window.__game.stutters(), panel = document.getElementById('stutter');
+      let fresh = [], tries = 0;
+      // A busy machine stutters by itself too, and may clear up its memory just then: so until the right one is there, three times at most.
+      while (tries < 3 && !fresh.some((s) => s.cause === cause)) {
+        go(tries++, usual);
+        const until = performance.now() + 20_000;
+        do {
+          await sleep(500);
+          const now = window.__game.stutters();
+          fresh = now.count > count ? now.last.slice(count - now.count) : [];
+        } while (!fresh.some((s) => s.cause === cause) && performance.now() < until);
+      }
+      await sleep(700); // the panel looks twice a second
+      return { fresh, tries, panel: panel.innerText };
     };
     let busy = 0;
     ctx.onUpdate(() => { const end = performance.now() + busy; busy = 0; while (performance.now() < end); }, 'slowpoke');
-    const feature = await from(() => { busy = 400; });
-    const shader = await from(() => { // long to build: the software that draws here needs a while for so many different steps
-      const steps = Array.from({ length: 600 }, (_, i) => `v = sin(v * ${(1 + i / 7).toFixed(3)} + ${(i / 3).toFixed(3)});`).join('\n');
+    const feature = await from('feature:slowpoke', (n, usual) => { busy = Math.max(400, 4 * usual); });
+    const shader = await from('shader', (n) => { // long to build: the software that draws here needs a while for so many different steps
+      const steps = Array.from({ length: 600 }, (_, i) => `v = sin(v * ${(1 + n + i / 7).toFixed(3)} + ${(i / 3).toFixed(3)});`).join('\n');
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: `void main() { vec4 v = gl_FragCoord;\n${steps}\ngl_FragColor = v; }` }));
       mesh.frustumCulled = false; mesh.position.copy(camera.position); scene.add(mesh);
     });
     return { feature, shader, all: window.__game.stutters() };
   });
-  check('a slow feature is found in the game, by its name', found.feature.some((s) => s.cause === 'feature:slowpoke' && s.ms >= 400), JSON.stringify(found.feature.map((s) => [s.cause, s.ms])));
-  check('and a new shader', found.shader.some((s) => s.cause === 'shader'), JSON.stringify(found.shader.map((s) => [s.cause, s.ms, s.new])));
+  check('a slow feature is found in the game, by its name', found.feature.fresh.some((s) => s.cause === 'feature:slowpoke' && s.ms >= 400), `try ${found.feature.tries}: ${JSON.stringify(found.feature.fresh.map((s) => [s.cause, s.ms]))}`);
+  check('and a new shader', found.shader.fresh.some((s) => s.cause === 'shader'), `try ${found.shader.tries}: ${JSON.stringify(found.shader.fresh.map((s) => [s.cause, s.ms, s.new]))}`);
   check('it knows the build and the graphics card', /^[0-9a-f]{9}$/.test(found.all.build) && found.all.gpu.length > 3, `${found.all.build} ${found.all.gpu}`);
-  await page.locator('#stutter').getByText('new shader').waitFor({ timeout: 5000 }).catch(() => {}); // it looks twice a second
-  const panel = await page.locator('#stutter').innerText();
-  check('the panel shows them', /frames per second/.test(panel) && /slowpoke/.test(panel) && /new shader/.test(panel), panel.replaceAll('\n', ' | '));
+  const panel = `${found.feature.panel}\n${found.shader.panel}`; // it shows only the last ones
+  check('the panel shows them', /frames per second/.test(panel) && /slowpoke/.test(found.feature.panel) && /new shader/.test(found.shader.panel), panel.replaceAll('\n', ' | '));
   await page.screenshot({ path: `${out}/stutter.png` });
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.getByRole('button', { name: 'Copy report' }).click();
