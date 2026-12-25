@@ -27,7 +27,7 @@ Numbers such as 53-2 stay with their row.
 - **T55:** 55-15 to 55-17, 54-8, 54-20, 54-30, 54-32, in 54-24 the yard at 3200,2860 · **T66:** 66-1, 66-2, 66-4, 66-5
 - **T56:** 56-25, 56-26 · **T67:** 67-6, 67-11, 67-12 · **T68:** 68-4; T67's is 68-6
 - **T57:** 57-5, 57-14, 57-19 to 57-22 · **T69:** none but one roof in 69-4 · **T70:** 69-4, 70-2, 70-3, 70-5, 70-7, 70-9 to 70-12
-- **T72:** 72-1, 72-9, 72-11 to 72-13, 72-18 · **T73:** 73-3, 73-5, 73-12 to 73-15 · **T74:** 74-2 to 74-7
+- **T72:** 72-13 · **T73:** 73-3, 73-5, 73-12 to 73-15 · **T74:** 74-2 to 74-7
 
 ## The eight to start with
 
@@ -35,7 +35,7 @@ Numbers such as 53-2 stay with their row.
 2. **62-1** and 63-6: the last boxes south of Toltorp, x 880 to 1370, z 4140 to 4440 (T62, T63)
 3. **54-29** The parking deck at the southern edge, a closed house, 2540,4353 (T54)
 4. (72-7, the recycling works, is built; T58 fills this place)
-5. (Brunnsboskolan's yard is built but for what 72-1 lists; T58 fills this place)
+5. (Brunnsboskolan's yard is built; T58 fills this place)
 6. **63-8** Krokslätts Parkgata, lawn where cars park on asphalt, x 1300 to 1690, z 3330 to 3530 (T63)
 7. **73-15** The north of Slätta Damm, lawn where car parks and play yards are, x -2765 to -1400, z -2710 to -2545 (T73)
 8. **66-2** The camping ground in Kärralund, two long gabled houses where four low dark ones stand, lawn where the pitches are, 3765,395 (T66)
@@ -45,7 +45,7 @@ Numbers such as 53-2 stay with their row.
 - **Gardens are one open lawn.** Villas and rows stand on grass that runs from house to house, with a tree here and there. Real: every plot closed by a hedge, wall or fence, and inside it
   shrubs, fruit trees, a terrace, a shed and a path. Seen in A in every district. Landala Egnahem has real gardens since #1502.
   Since #1172 the surveyed fences, walls and hedges stand in Grimmered, Högsbohöjd and Högsbotorp, since #1215 in Kålltorp and Torpa too, since #1485 in Krokslätt, but inside them there is still mostly bare lawn. #1322 adds drives and patios in T57's districts.
-- **School yards are bare.** Lawn or one sheet of asphalt. Real: asphalt with painted games, some trees, a sand pit (72-1, 53-25, 56-25, 73-15).
+- **School yards are bare.** Lawn or one sheet of asphalt. Real: asphalt with painted games, some trees, a sand pit (53-25, 56-25, 73-15).
 - **Long blocks have one roof.** Where a block consists of several houses, the real roof changes colour at every house wall. Right in Övre Johanneberg since #1366 (51-1).
 - **Dormers and roof terraces are missing** on flats and terraces; the roofs are plain slopes (53-24, 55-17, 63-2, 73-3, 74-6).
 - **Car parks between houses are lawn** (51-21, 54-20, 56-26, 63-8, 67-12, 73-15).
@@ -388,7 +388,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 72-4 | 1228,-2295; 1218,-2328; 1262,-2328 | #1541 | The three sheds are gone. The ground is cracked paving, in A red-brown gravel. |
 | 72-9, the towers | 328,-2646; 355,-2610; 332,-2702; 372,-2701; and the low square house 235,-2550 | #1541 | Four towers in place and shape, a paler grey than in A; the square house under a dark hipped roof. Left: that house has two raised blocks about 15 m long on its roof, in the game three small boxes; the ground, 72-9. |
 | 72-10 | The long slabs 423,-2665 and 397,-2560 and the garages east of them | #1541 | Grey slabs, dark flat garages, asphalt between them. Left: the parked cars. |
-| 72-12, in the west | The works at -770,-2630 and -533,-2631 | #1541 | Dark grey roofs, a white south end on the second, asphalt round both. Left: 72-12. |
+| 72-12, in the west | The works at -770,-2630 and -533,-2631 | #1541 | Dark grey roofs, a white south end on the second, asphalt round both. |
 | 68-3 | The ends by the tram line: 3778,-1587; 3801,-1615; 3826,-1643; 3848,-1668 | #1506 | Each has a wing of its own in orange tiles, with broad dormers. |
 | 68-5 | 3513,-1658 | #1506 | Orange tiles, hipped, no panels. Broad dormers to the north, as in A. |
 | 68-6, the courts | Behind the school, 3905,-890 and 3890,-850 | #1506 | Two green courts with lines on asphalt. Left: 68-6. |
@@ -461,7 +461,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 70-6 | The flats round a court, -4002,4149, with the hall, and the shop at -4159,4150 | #1500 | The court paved, with its bow-shaped bed; the hall mid grey. Asphalt round the shop, with parking places in the south. |
 | 70-7, three | -4018,3807; -3943,4122; -3962,4105 | #1496, #1500 | Grey with a pale lower wing in the south; solar panels over the whole roof; orange tiles with a gable. Left: the first has no panels, the second stands on lawn, in A on paved terraces. |
 | 70-8 | The allotments across the line x -4180, -4185,3165 | #1500 | Beds with vegetables, sheds and a greenhouse. More sparse than in A, where bed lies against bed. |
-| (no row) | Brunnsbo: Berättelsegatan's six blocks, the three slabs of nine floors by the square, the rows at Romangatan | #1472 | Red brick with white balconies in pairs under hipped tile roofs; dark brick with triangular balconies and half red, half white ends; dark boarded rows with dormers. Compared from above and from the side; walls only with T72's own sources. Left: 72-8, 72-18. |
+| (no row) | Brunnsbo: Berättelsegatan's six blocks, the three slabs of nine floors by the square, the rows at Romangatan | #1472 | Red brick with white balconies in pairs under hipped tile roofs; dark brick with triangular balconies and half red, half white ends; dark boarded rows with dormers. Compared from above and from the side; walls only with T72's own sources. |
 | (no row) | The house of three copper wings, -181,2776 | #1480 | Two long wings and a broader house by the street under copper, a flat dark part between the two eastern ones, as in A; the green is paler. Left: the grey box on the roof of the northern wing, about -180,2755. |
 | (no row) | The building site of Sahlgrenska Life, -465,2685 | #1480 | In A (April 2025) the two old houses still stand; the hospital writes that they are gone and that building began in April 2026. So this cannot be compared with a photo. |
 | 61-4 | Änggården's villas, x -1000 to -900, z 2940 to 3180 | #1471 | Orange, red-brown and mossy tiles house by house as in A, red dormers on the slopes. |

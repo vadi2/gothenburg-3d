@@ -63,7 +63,7 @@ const garages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#6b2f2b'], r
 /** A low house in the yard between the pale towers, with stonecrop on its flat roof. The walls are a guess. */
 const planted = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#8a8d8b'], roof: 'flat', cap: '#c9cbc7', noPlant: 1 }, 0, 0, '#6b6034'];
 /** Two short rows of four homes: one floor and an attic with a wide box dormer for each on both sides, by the aerial photo. The walls are a guess. */
-const PAIRS = { style: WOOD, walls: ['#b9b2a4'], brick: 0, roof: 'gabled', pitch: 0.7, eaves: 0.3, sheet: '#6e6d6a', footing: 1, villa: 1, boxes: { col: '#8a8984', every: 4.7, sill: 0.6 } };
+const PAIRS = { style: WOOD, walls: ['#b9b2a4'], brick: 0, roof: 'gabled', pitch: 0.7, eaves: 0.3, sheet: '#6e6d6a', footing: 1, villa: 1, boxes: { col: '#8a8984', bay: 4.7, wide: 2, sill: 0.6 } };
 
 const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   yard(102, -2380), yard(-25, -2368), yard(-63, -2387, { stacks: undefined }), yard(-91, -2304), yard(15, -2303), yard(122, -2302), // Berättelsegatan
@@ -98,7 +98,7 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   office(1273.8, -1952.3), office(1266.6, -1962.1), office(1260.4, -1970.5), office(1235, -1998), office(1238.9, -2003.8, '#7f97a5'),
   // on Litteraturgatan's east side: four floors in the west, a low middle and a hall round a small green court. Heights are measured, walls are a guess
   [791.9, -2587, { style: MODERN, walls: ['#8d6a58'], brick: 1, roof: 'flat', cap: DARK }, 0, 0, '#434c55', 4], [813.4, -2572.6, { style: MODERN, walls: ['#8d6a58'], brick: 1, roof: 'flat', cap: DARK, noPlant: 1 }, 0, 0, '#434c55'],
-  roofed(834.4, -2575.8, '#8d9aa1', '#434c55', { gates: [0.95, -0.3] }),
+  roofed(834.2, -2569.6, '#8d9aa1', '#434c55', { gates: [0.95, -0.3] }),
   works(1363.5, -2352.4, '#a9b4ba', { gates: [0.92, -0.39], noPlant: 1 }),
   [186, -2282, { style: LAMELLA, walls: ['#564a43'], brick: 0, plain: 1, roof: 'flat', cap: '#303336' }, 0, 0, '#3f4144'], // the restaurant: low and dark
   [539.6, -2484.2, PAIRS], [532, -2461.7, PAIRS],

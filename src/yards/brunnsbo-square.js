@@ -16,7 +16,7 @@ export const SQUARE_GROUND = [
   ['grass', box(...LAWN)],
 ];
 
-/** Long seats of planks: from, to. One on the low wall along the hedge, one north of the lawn. */
-export const SEATS = [[[245.05, -2345.3], [245.05, -2332.7]], [[226.4, -2341.8], [237.8, -2341.8]]];
+/** Long seats of planks: from, to, and whether they lie on a low wall (the survey's, along the hedge: drawn with the seat, which keeps yards.js from building it). */
+export const SEATS = [[[245.05, -2345.3], [245.05, -2332.7], true], [[226.4, -2341.8], [237.8, -2341.8]]];
 /** Tables for table tennis in the yard of Brunnsboskolan: the middle of both short ends. */
 export const TABLES = [[[27.8, -2432], [30.2, -2433.2]], [[29.1, -2428.1], [31.5, -2429.3]]];

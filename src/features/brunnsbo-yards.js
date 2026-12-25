@@ -29,9 +29,10 @@ export default {
       for (let k = 0; k < n; k++) make(between(a, b, k / n), between(a, b, (k + 1) / n));
     };
 
-    for (const [a, b] of SEATS) {
+    for (const [a, b, wall] of SEATS) {
       pieces(a, b, 2.4, (p, q) => {
         for (const side of [-0.165, 0, 0.165]) bar(p, q, 0.14, 0.05, SEAT - 0.05, PLANK, side);
+        if (wall) return bar(p, q, 0.42, SEAT + 0.15, -0.2, STONE);
         const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
         for (const d of [0.4, l - 0.6]) bar(between(p, q, d / l), between(p, q, (d + 0.2) / l), 0.42, SEAT + 0.15, -0.2, STONE);
       });
