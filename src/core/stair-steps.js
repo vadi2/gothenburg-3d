@@ -100,13 +100,14 @@ export function flightsOf(way, half, ground) {
   if (whole.length) return whole.length < 3 ? [] : [{ way, levels: whole }]; // the map says steps, the ground is flat
   const flights = [];
   let from = 0, last = null; // how high the flight ends that this one would go on from
+  const lay = (to) => {
+    const some = wayOf(part(way, from, to)), levels = levelsOf(some, half, ground);
+    return levels.length && (last === null || Math.abs(levels[0].y - last) <= SOUND.rise) ? { way: some, levels } : null;
+  };
   while (from <= way.length - FLIGHT) {
-    let to = way.length, found = null;
-    for (; !found && to >= from + FLIGHT; to -= Math.max(0.5, (to - from) * 0.1)) {
-      const some = wayOf(part(way, from, to)), levels = levelsOf(some, half, ground);
-      if (levels.length >= 3 && (last === null || Math.abs(levels[0].y - last) <= SOUND.rise)) { found = { way: some, levels }; break; }
-    }
-    if (found) { flights.push(found); from = to; last = found.levels.at(-1).y; }
+    let found = null, to = way.length;
+    if (lay(from + FLIGHT)) while (!(found = lay(to)) && to > from + FLIGHT) to = Math.max(from + FLIGHT, to - Math.max(0.5, (to - from) * 0.1)); // where nothing short fits, nothing long does
+    if (found?.levels.length >= 3) { flights.push(found); from = to; last = found.levels.at(-1).y; }
     else { from += 0.5; last = null; }
   }
   return flights;
