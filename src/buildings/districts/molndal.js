@@ -51,7 +51,7 @@ export const LOOKS = {
   edgeHallSlate: hall(['#c4c3bd', '#b4b5b2'], { felt: '#565b5a' }),
   edgeTiledHall: villa(['#d9d2c0'], { hall: 2 }),
   // The black hall: a deck full of cars, a hall with rooflights like saw-teeth, glass to the north, and two flat ones.
-  edgeBlack: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#5c6163' }),
+  edgeBlack: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#666a6a' }),
   edgeBlackDeck: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#a3a19d', noPlant: 1, cars: DECK_CARS }),
   edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#474b4b', noPlant: 1 }),
   edgeBlackTooth: hall(['#3b3d3f'], { roof: 'skillion', pitch: 0.3, sheet: '#565b5d', falls: [2600, -5000], gable: '#8fa3ab', across: { to: [0, 1] } }),
@@ -124,7 +124,7 @@ const HOUSES = {
     [2757, 3811, 70],
   ],
   edgeHallGrey: [
-    [2721, 3612], [2746, 3646], [2745, 3659], [2752, 3674], [2746, 3768], [2222.8, 3738.2, 65],
+    [2721, 3612], [2746, 3646], [2745, 3659], [2752, 3674], [2746, 3768],
   ],
   edgeHallGreen: [
     [2785, 3724, 78],
@@ -133,7 +133,7 @@ const HOUSES = {
     [2667, 3592, 73],
   ],
   edgeHallSlate: [
-    [2256, 3704, 50], [2274, 3727, 58], [2299.6, 3694.9, 67], [2196.2, 3748.9, 65],
+    [2256, 3704, 50], [2274, 3727, 58],
   ],
   edgeTiledHall: [
     [2718, 3674, 90],
