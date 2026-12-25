@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "allowJs": true, "checkJs": true, "noEmit": true, "strict": false, "skipLibCheck": true,
-    "target": "esnext", "module": "esnext", "moduleResolution": "bundler",
+    "target": "esnext", "module": "esnext", "moduleResolution": "bundler", "moduleDetection": "force",
     "lib": ["esnext", "dom", "dom.iterable", "webworker"], "types": ["vite/client"]
   },
   "include": ["src", "public", "scripts", "vite.config.js"]

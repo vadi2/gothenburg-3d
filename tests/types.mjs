@@ -1,246 +1,192 @@
-// Finds names that don't exist, before a browser does: the TypeScript compiler reads the plain JavaScript (tsconfig.json), and a few looks of our own go over
-// what it has read. No browser, no build, a few seconds. Nothing of it is in the game, and no file needs types or comments for it.
-// What it can't find: a value of the wrong type or a missing argument, a misspelled option ({ roughnes: 1 }), too many arguments to three.js, a wrong name that something
-// else really has (except on ctx), and ctx.name = ... with a wrong name, because that is how a feature adds one (unless nobody reads it and it is nearly the name of another).
+// Finds names that don't exist, before a browser does. The TypeScript compiler reads the plain JavaScript (tsconfig.json); no browser, no build, a few seconds, and
+// nothing of it is in the game. It reports only what is almost certainly a mistake, and is silent about everything else.
+// It finds: a name that is not declared, or used above its const; an import of what our own file doesn't export; a property, also of ctx, that nobody gives or nobody reads and
+// that is nearly one that exists (setTiem); too many arguments to a function of ours; a name that hides the function one means to call; typeof x === 'nubmer'; ctx.load() and
+// new URL() of a file that isn't there.
+// It doesn't find: wrong values and missing arguments, misspelled options ({ roughnes: 1 }), wrong names shorter than 6 letters, wrong names that exist somewhere else or
+// resemble nothing, a property set with one letter for another (stats.horses may be right), too many arguments to three.js. Imports that three.js doesn't have stop `npm run build`.
 // Usage: node tests/types.mjs
-import { readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { gunzipSync } from 'node:zlib';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 
 let ts;
-try { ts = { ...await import('typescript/ast'), ...await import('typescript/fs'), ...await import('typescript/sync') }; } catch (e) {
+try { ts = { ...await import('typescript/ast'), ...await import('typescript/sync') }; } catch (e) {
   console.error(`The TypeScript compiler of package.json is not there: run npm ci first. (${e.message})`); process.exit(1);
 }
 const { SyntaxKind: K } = ts;
 
-// The kinds of error that are nearly always a real fault. Left out, with how many there were on 25 December; none of those looked at was a fault:
-//   2345, 2322, 2769, 2739 to 2741: a value of another type than expected (1500). A list [x, z] is "any number of numbers" to the compiler, a table with rows of mixed kinds a muddle.
-//   2362, 2363, 2365, 2488, 2538, 2698: arithmetic, spreading and indexing with such values (620).
-//   2353, 2339: an option or a property that an object did not have where it was made (330). Instead: 2339 on ctx, and "Nobody's names" below.
-//   2556, 2810: spread arguments, and new Promise((r) => r()) (10).
-const KINDS = new Set([
-  2304, 2552, 2503, 18004, 2662, 2663, // no such name
-  2580, 2581, 2582, 2583, 2584, 2591, 2592, 2593, 2867, 2868, // the same, for names that other surroundings have, like process: see NODE
-  2448, 2449, 2450, 2372, 2373, // used before it exists: a const further down in the same block, which also hides an import of that name up to there
-  2349, 2348, 2351, // called, but not a function
-  2554, 2555, 2575, // wrong number of arguments. Too few only for what the browser has: our own may all be left out
-  2300, 2451, 2393, 1117, // the same name twice
-  2588, 2630, 2632, 2539, // a new value for a const, an import or a function
-  2305, 2306, 2307, 2613, 2614, 2724, 1192, // an import of what is not there
-  2367, 2678, 2839, 2845, // compared with what it can never be
-  2339, 2551, // no such property: on ctx, or with another one of nearly that name
-]);
-const NO_NAME = new Set([2304, 2552, 2580, 2581, 2582, 2583, 2584, 2591, 2592, 2593, 2867, 2868]);
-const NODE = /^scripts\/|^vite\.config/, NODES = /^Cannot find name '(process|Buffer|global|require|__dirname|node:.*)'/; // run by node, whose own names the compiler doesn't know
-// Properties that come from somewhere this test doesn't look. A new one: add it, one a line.
+// Properties that are right though they look misspelled, because this test can't see who gives or reads them. One a line.
 const OUTSIDE = [
-  '__loadFailed', // the script in index.html
-  '_jaw', // the models of people: three.js makes it of _JAW
-  '_ways',
-  'coasting', // the state of the sound, which a test prints as a whole
-  // Only some browsers have these, and the compiler's list of names doesn't. Those that begin with webkit or moz pass by themselves.
-  'TIME_ELAPSED_EXT',
-  'deviceMemory',
-  'effectiveType',
-  'getBattery',
-  'hapticActuators',
-  'pulse',
-  'standalone',
-  'usedJSHeapSize',
-  'userAgentData',
 ];
-const isOutside = (name) => OUTSIDE.includes(name) || /^(webkit|moz)[A-Z]/.test(name), WAY_OUT = 'If it is right, add it to OUTSIDE in tests/types.mjs';
-// Nobody in the game has to read what is put into these: tests, shaders, three.js, styles and index.html do. ctx: for other features, also later ones.
-const READ_ELSEWHERE = new Set(['stats', 'timings', 'counts', 'uniforms', 'defines', 'userData', 'dataset', 'window', 'ctx']);
-const GIVEN_ELSEWHERE = new Set(['dataset', 'env']); // by html and by Vite
-// Forgotten to declare, these are still there: they belong to the browser's window. For the real one write window.name.
-const WINDOWS = new Set('blur close closed event external find focus frames history length menubar name open opener origin parent print screen scroll status stop toolbar top'.split(' '));
+// The compiler's errors that count; all others are ignored. 2345, 2322, 2339 and the like are nearly always correct JavaScript.
+const UNDECLARED = new Set([2304, 2552, 2580, 2581, 2582, 2583, 2584, 2591, 2592, 2593, 2662, 2663, 2867, 2868, 18004]);
+const EARLY = new Set([2448, 2449, 2588]); // used above its const or class; a new value for a const
+const IMPORTS = new Set([1192, 2305, 2307, 2613, 2614, 2724]);
+const TYPEOF = new Set(['bigint', 'boolean', 'function', 'number', 'object', 'string', 'symbol', 'undefined']);
+const AT_ONCE = new Set(['map', 'forEach', 'filter', 'some', 'every', 'find', 'findIndex', 'flatMap', 'sort']); // these call the function they get before they return
 
-const root = resolve('.'), short = (file) => file.slice(root.length + 1), config = { openProjects: [resolve('tsconfig.json')] };
-const texts = new Map(), typed = new Map(); // file => text, and the same with a type for ctx
-const faults = new Map(); // one for each name on a line: the first that is found says it best
-const fault = (file, at, words, text = texts.get(file)) => {
-  const from = text.lastIndexOf('\n', at - 1) + 1, line = String(text.slice(0, at).split('\n').length), key = `${file}:${line.padStart(6)} ${/^[\w$]*/.exec(text.slice(at))[0]}`;
-  const code = text.slice(Math.max(from, at - 50), at + 60).split('\n')[0].replace(/\/\*\* @type \{import.*?\*\/ /g, '').replace(/^.*ctx-type\.js"\)\.Ctx\} \*\/ /, '').trim();
-  if (!faults.has(key)) faults.set(key, `${short(file)}:${line}  ${words}\n      ${code}`);
-};
-const api = new ts.API({ cwd: root });
-
-// ---------- Read everything once
-const first = api.createSnapshot(config), read = first.getProjects()[0], all = read.program.getSourceFileNames();
-const ours = all.filter((f) => f.startsWith(`${root}/`) && !f.includes('/node_modules/')), game = ours.filter((f) => /^(src|public\/language)\//.test(short(f)));
-const named = new Set(OUTSIDE), foreign = new Set(), alsoRead = new Set(), reads = [], sets = [], hiding = [], onCtx = new Set(), toCtx = new Set(), ctxSets = [], ctxReads = new Set(), writes = new Map(), ctxAt = new Map();
-const words = (text, set, pattern = /[A-Za-z_$][\w$]*/g) => { for (const [word] of text.matchAll(pattern)) set.add(word); };
-const GIVING = [K.EqualsToken, K.QuestionQuestionEqualsToken, K.BarBarEqualsToken, K.AmpersandAmpersandEqualsToken];
-const isGiven = ({ parent: p }, n) => p.kind === K.BinaryExpression && p.left === n && GIVING.includes(p.operatorToken.kind); // not +=, which reads it first
-const NAMING = new Set([K.PropertyAssignment, K.ShorthandPropertyAssignment, K.MethodDeclaration, K.PropertyDeclaration, K.GetAccessor, K.SetAccessor]);
-const LOCAL = new Set([K.VariableDeclaration, K.Parameter, K.BindingElement, K.FunctionDeclaration, K.ClassDeclaration]);
-
-/** Notes the names that ctx, or something that stands in for it, gets in another way than ctx.name = ... */
-function giveCtx(n, text) {
-  const isCtx = (e) => e?.kind === K.Identifier && e.text === 'ctx', keys = (o) => o.properties.forEach((q) => { if (q.name?.text) toCtx.add(q.name.text); });
-  const guess = () => { for (const [, name] of text.matchAll(/([A-Za-z_$][\w$]*)['"]?\s*[:,(}\]]/g)) toCtx.add(name); }; // not known which: any key or string of this file
-  if (n.kind === K.ObjectLiteralExpression) { // { ...ctx, base: 3 }
-    if (n.properties.some((q) => q.kind === K.SpreadAssignment && isCtx(q.expression))) keys(n);
-  } else if (n.kind === K.CallExpression && n.arguments.some(isCtx) && ['assign', 'defineProperty', 'defineProperties', 'set'].includes(n.expression.name?.text) && /^(Object|Reflect)$/.test(n.expression.expression.text)) {
-    for (const given of n.arguments) if (given.kind === K.ObjectLiteralExpression) keys(given); else if (given.kind === K.StringLiteral) toCtx.add(given.text); else if (!isCtx(given) && n.expression.name.text === 'assign') guess();
-  } else if (n.kind === K.ElementAccessExpression && isCtx(n.expression) && isGiven(n, n)) {
-    if (n.argumentExpression.kind === K.StringLiteral) toCtx.add(n.argumentExpression.text); else guess();
-  }
+const root = resolve('.'), short = (file) => file.replace(`${root}/`, ''), faults = new Map();
+const api = new ts.API({ cwd: root }), { program, checker } = api.createSnapshot({ openProjects: [resolve('tsconfig.json')] }).getProjects()[0];
+const all = program.getSourceFileNames(), ours = all.filter((f) => f.startsWith(`${root}/`) && !f.includes('/node_modules/'));
+const sources = new Map(ours.map((file) => [file, program.getSourceFile(file)]));
+const lineOf = (text, at) => text.slice(0, at).split('\n').length;
+function fault(file, at, words) {
+  const { text } = sources.get(file), line = lineOf(text, at), lines = text.split('\n'), from = text.lastIndexOf('\n', at - 1) + 1;
+  if (/\/\/ types: right/.test(lines[line - 2])) return;
+  const key = `${file}:${String(at).padStart(8)}`; // one for each place
+  if (!faults.has(key)) faults.set(key, `${short(file)}:${line}  ${words}\n      ${text.slice(Math.max(from, at - 50), at + 60).split('\n')[0].trim()}`);
 }
 
-for (const file of ours) {
-  const source = read.program.getSourceFile(file), { text } = source, inGame = game.includes(file), uses = [], imports = new Map(), top = new Set(), inside = new Set(), params = [];
-  texts.set(file, text);
-  words(text, named, /(?<=\(\?<)[A-Za-z_$][\w$]*(?=>)/g); // the groups of a regular expression
+// ---------- Read everything once
+const LITERAL = new Set([K.StringLiteral, K.NoSubstitutionTemplateLiteral, K.TemplateHead, K.TemplateMiddle, K.TemplateTail, K.RegularExpressionLiteral]);
+const known = new Set(OUTSIDE), said = new Set(OUTSIDE), whole = new Set(), given = new Map(), reads = [], sets = [], calls = [], onWindow = new Set(), tops = new Map(), asks = [];
+const words = (text, set, pattern = /[A-Za-z_$][\w$]*/g) => { for (const [word] of text.matchAll(pattern)) set.add(word); };
+const give = (name, node) => { known.add(name); if (given.has(name)) given.get(name).push(node); else given.set(name, [node]); };
+const nameOf = (e) => e.name?.text ?? e.text;
+/** Does n get a value there? Also in [n, m] = ..., ({ a: n } = ...) and for (n of ...). */
+function isGiven(n) {
+  let p = n.parent;
+  while ([K.ArrayLiteralExpression, K.SpreadElement, K.PropertyAssignment, K.ObjectLiteralExpression, K.SpreadAssignment].includes(p.kind)) { n = p; p = p.parent; }
+  return (p.kind === K.BinaryExpression && p.left === n && /^(\?\?|\|\||&&)?=$/.test(p.operatorToken.getText())) || ([K.ForOfStatement, K.ForInStatement].includes(p.kind) && p.initializer === n);
+}
+for (const [file, source] of sources) {
+  const inGame = /^(src|public\/language)\//.test(short(file)), top = new Map(), inside = new Set(), uses = [];
   const visit = (n) => {
-    const { kind, name } = n;
-    if (inGame) giveCtx(n, text);
-    if (kind === K.PropertyAccessExpression) {
-      if (isGiven(n, n)) {
-        const to = n.expression.name?.text ?? n.expression.text;
-        named.add(name.text);
-        if (to === 'ctx') { onCtx.add(name.text); if (inGame) ctxSets.push([file, name]); }
-        writes.set(file, (writes.get(file) ?? new Set()).add(name.text));
-        if (inGame && n.parent.operatorToken.kind === K.EqualsToken && !READ_ELSEWHERE.has(to)) sets.push([file, name]);
-      } else if (inGame) {
-        const from = n.expression.name?.text ?? n.expression.text;
-        if (from === 'ctx') ctxReads.add(name.text);
-        if (!GIVEN_ELSEWHERE.has(from)) reads.push([file, name]); else alsoRead.add(name.text);
-      }
-    } else if (NAMING.has(kind)) { if (name.text) named.add(name.text); } else if (kind === K.StringLiteral || kind === K.NoSubstitutionTemplateLiteral) {
-      if (/^[\w$]+$/.test(n.text)) { named.add(n.text); alsoRead.add(n.text); } // o['name'], or a list of the names a loop goes through
-    } else if (kind === K.ImportSpecifier || kind === K.ImportClause || kind === K.NamespaceImport) {
-      if (name) { top.add(name.text); let from = n; while (from.kind !== K.ImportDeclaration) from = from.parent; imports.set(name.text, from.moduleSpecifier.text); }
-    } else if (LOCAL.has(kind) && name) {
-      if (kind === K.BindingElement && n.parent.kind === K.ObjectBindingPattern && !n.dotDotDotToken && inGame) {
-        const key = n.propertyName ?? name;
-        if (n.initializer) alsoRead.add(key.text); else if (key.text) reads.push([file, key]); // { size = 3 }: nobody has to give it
-      }
-      let block = n; // is it one of the file, or inside a function or block?
-      do block = block.parent; while (block.parent && !ts.isFunctionLike(block) && ![K.Block, K.CaseBlock, K.ForStatement, K.ForOfStatement, K.ForInStatement].includes(block.kind));
-      if (name.text) (block.kind === K.SourceFile ? top : inside).add(name.text);
-      if (block.kind === K.SourceFile && name.text) named.add(name.text); // import * as all
-      if (kind === K.Parameter && name.text === 'ctx') params.push(name.getStart(source));
-    } else if (kind === K.Identifier && inGame) uses.push(n);
+    const { kind, name, parent } = n;
+    if (kind === K.PropertyAccessExpression && nameOf(n.expression) !== 'dataset') { // which html and styles use too
+      if (isGiven(n)) {
+        give(name.text, parent.right);
+        if (/^(window|self|globalThis)$/.test(n.expression.text)) onWindow.add(name.text);
+        if (inGame) sets.push([file, name, nameOf(n.expression), parent.right]);
+      } else if (inGame) reads.push([file, name]);
+    } else if (kind === K.ElementAccessExpression) whole.add(nameOf(n.expression)); // LOOKS[k] reads them all
+    else if (kind === K.CallExpression || kind === K.NewExpression) {
+      const [arg] = n.arguments ?? [], to = arg?.kind === K.StringLiteral && resolve(dirname(file), arg.text);
+      if (arg && /^(Object\.(keys|values|entries|assign)|JSON\.stringify|console\.\w+|.*\.postMessage|postMessage)$/.test(n.expression.getText())) whole.add(nameOf(arg));
+      if (inGame && n.expression.expression?.text === 'ctx') calls.push([file, n]);
+      if (inGame && to && nameOf(n.expression) === 'URL' && /^\..*\.m?js$/.test(arg.text) && n.arguments[1]?.getText() === 'import.meta.url' && !existsSync(to)) fault(file, arg.getStart(), `there is no file ${short(to)}`);
+      if (inGame && to && n.expression.getText() === 'ctx.load' && !['json', 'bin'].some((end) => existsSync(`public/data/${arg.text}.${end}`))) fault(file, arg.getStart(), `there is no layer public/data/${arg.text}.json`);
+    } else if (kind === K.StringLiteral) {
+      const by = parent.kind === K.BinaryExpression ? [parent.left, parent.right] : parent.kind === K.CaseClause ? [parent.parent.parent.expression] : [];
+      if (by.some((e) => e.kind === K.TypeOfExpression || e.expression?.kind === K.TypeOfExpression) && /^[!=]==?$|^$/.test(parent.operatorToken?.getText() ?? '') && !TYPEOF.has(n.text)) fault(file, n.getStart(), `typeof is never '${n.text}'`);
+    } else if (kind === K.BindingElement && parent.kind === K.ObjectBindingPattern && !n.dotDotDotToken && !n.initializer && inGame) {
+      if ((n.propertyName ?? name).text) reads.push([file, n.propertyName ?? name]); // const { size } = o. With a default nobody has to give it
+      if (n.propertyName && name.text) known.add(name.text);
+    } else if (name?.text) give(name.text, n);
+    if (LITERAL.has(kind)) words(n.text, said); // o['name'], a list of names to go through, a shader, the groups of a regular expression
+    if (kind === K.Identifier && parent.name !== n && parent.propertyName !== n) uses.push(n);
+    if (name?.text && kind !== K.PropertyAccessExpression) {
+      let block = parent; while (block.parent && block.kind !== K.Block && !ts.isFunctionLike(block) && ![K.ForStatement, K.ForOfStatement].includes(block.kind)) block = block.parent;
+      if (block.kind === K.SourceFile) top.set(name.text, n); else inside.add(name.text);
+    }
     n.forEachChild(visit);
   };
-  visit(source);
-  if (params.length && inGame) ctxAt.set(file, params);
-  // Which of the names used here could mean something else than whoever wrote them thought?
-  const ask = uses.filter((n) => n.parent.name !== n && n.parent.propertyName !== n && (WINDOWS.has(n.text) || (top.has(n.text) && inside.has(n.text))));
-  if (ask.length) read.checker.getSymbolAtLocation(ask).forEach((symbol, i) => {
-    const n = ask[i], where = symbol?.valueDeclaration ?? symbol?.declarations[0];
-    if (where) hiding.push({ file, n, at: n.getStart(source), where, hides: top.has(n.text), i18n: imports.get(n.text)?.endsWith('/i18n.js') && n.parent.kind === K.CallExpression && n.parent.expression === n });
-  });
+  visit(source); tops.set(file, top);
+  for (const n of uses) if ((top.has(n.text) && inside.has(n.text)) || (/^(length|name|status)$/.test(n.text) && !/\bself\b|\bonmessage\b/.test(source.text))) asks.push([file, n]);
+}
+const foreign = new Set(), usual = new Set(), three = new Set(['build/three.core.js', 'build/three.module.js']); // all words of the browser and three.js, and those that are properties
+for (const { text } of sources.values()) for (const [, file] of text.matchAll(/'three\/((?:addons|examples|src)\/[^']+)'/g)) three.add(file.replace('addons/', 'examples/jsm/'));
+for (const text of [...all.filter((f) => f.endsWith('.d.ts')).map((f) => program.getSourceFile(f).text), ...[...three].map((f) => readFileSync(resolve('node_modules/three', f), 'utf8'))]) {
+  const code = text.replace(/\/\*[^]*?\*\//g, '');
+  words(code, foreign); words(code, usual, /(?<=\.)[a-z]\w*|(?<![\w$])[a-z]\w*(?=\??[(:<])/g);
+}
+
+// ---------- The compiler's errors
+/** The innermost node that begins there. */
+function nodeAt(file, at) {
+  let found; const look = (n) => { if (n.pos <= at && n.end > at) { if (n.getStart() === at) found = n; n.forEachChild(look); } };
+  look(sources.get(file)); return found;
+}
+/** The compiler reads types in comments. */
+const isComment = (text, at) => { const from = text.lastIndexOf('/**', at); return from >= 0 && text.indexOf('*/', from) >= at; };
+/** More arguments than our own function has parameters? Not if it is empty, and so only stands in for another. */
+function tooMany(file, call, where) {
+  const f = where?.kind === K.ClassDeclaration ? where.members.find((m) => m.kind === K.Constructor) : [K.VariableDeclaration, K.PropertyAssignment].includes(where?.kind) ? where.initializer : where;
+  if (!f?.body || !ts.isFunctionLike(f) || /^(\{\s*\}|[\w']*)$/.test(f.body.getText()) || f.parameters.some((p) => p.dotDotDotToken) || /\barguments\b/.test(f.getText())) return;
+  const own = f.getSourceFile(), most = f.parameters.length, got = call.arguments.length;
+  if (got > most && !call.arguments.some((a) => a.kind === K.SpreadElement)) fault(file, call.arguments[most].getStart(), `${nameOf(call.expression)}() takes ${most || 'no'} argument${most === 1 ? '' : 's'}, not ${got}: see ${short(own.fileName)}:${lineOf(own.text, f.getStart())}`);
+}
+function declared(name) {
+  let symbol = checker.getSymbolAtLocation(name);
+  if (symbol?.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol); // imported
+  return symbol?.declarations?.length === 1 && !symbol.declarations[0].path.includes('/node_modules/') ? symbol.declarations[0].resolve({ program, checker }) : null;
+}
+for (const d of program.getSyntacticDiagnostics()) if (sources.has(d.fileName) && !isComment(sources.get(d.fileName).text, d.pos)) fault(d.fileName, d.pos, d.text);
+for (const { fileName: file, code, pos, text, messageChain = [] } of program.getSemanticDiagnostics()) {
+  const n = sources.has(file) && (UNDECLARED.has(code) || EARLY.has(code) || IMPORTS.has(code) || code === 2349 || code === 2554) && nodeAt(file, pos), whole = sources.get(file)?.text;
+  if (!n || isComment(whole, pos)) continue;
+  const name = /'([^']*)'/.exec(text)?.[1];
+  if (UNDECLARED.has(code)) {
+    const byOthers = /^(scripts\/|vite\.config)/.test(short(file)) ? name in globalThis || name.startsWith('node:') || /^(require|module|exports|__\w+)$/.test(name) : /\b(registerProcessor|importScripts)\b/.test(whole); // node, a worklet, or a worker with scripts of others
+    if (byOthers || onWindow.has(name) || new RegExp(`\\btypeof ${name}\\b`).test(whole)) continue; // or the file asks whether there is one
+  } else if (IMPORTS.has(code)) {
+    let from = n; while (from && !from.moduleSpecifier) from = from.parent;
+    const path = (from?.moduleSpecifier ?? n).text ?? '';
+    if (!/^\.[^?]*$/.test(path) || (code === 2307 ? existsSync(resolve(dirname(file), path)) : !/\.m?js$/.test(path))) continue;
+  } else if (code === 2554) {
+    let arg = n; while (arg && !arg.parent?.arguments?.includes(arg)) arg = arg.parent;
+    const callee = arg?.parent.expression, where = callee && declared(callee.name ?? callee);
+    if (where && (callee.name ? where.parent.kind === K.ClassDeclaration && given.get(callee.name.text)?.length === 1 : where.kind !== K.VariableDeclaration || where.parent.getText().startsWith('const'))) tooMany(file, arg.parent, where);
+    continue;
+  } else if (code === 2349) {
+    const hidden = tops.get(file).get(n.text), where = hidden && declared(n), type = /Type '(Number|String|\{.*\}|.*\[\])' has no call/.exec(JSON.stringify(messageChain))?.[1];
+    if (type && where && where !== hidden && (/Import/.test(K[hidden.kind]) || ts.isFunctionLike(hidden.initializer ?? hidden))) fault(file, pos, `\`${n.text}\` is not the function here: line ${lineOf(whole, where.getStart())} hides it`);
+    continue;
+  }
+  fault(file, pos, short(text));
+}
+for (const [file, call] of calls) { // ctx is a parameter, which the compiler knows nothing about
+  const name = call.expression.name?.text, [where, more] = given.get(name) ?? [];
+  if (where && !more && !foreign.has(name)) tooMany(file, call, where);
 }
 
 // ---------- Hidden names
-const AT_ONCE = new Set(['map', 'forEach', 'filter', 'some', 'every', 'find', 'findIndex', 'flatMap', 'reduce', 'sort', 'from']);
-/** Is n in a function inside the block that declares `found`? Then the name may well have its value when that runs, unless it runs at once, as in list.map(). */
-function runsLater(n, found) {
-  for (let f = n.parent; f && !(f.pos <= found.pos && f.end >= found.end); f = f.parent) {
-    if (!ts.isFunctionLike(f)) continue;
-    const to = f.parent.kind === K.ParenthesizedExpression ? f.parent : f, call = to.parent;
-    if (call.kind !== K.CallExpression || !(call.expression === to || AT_ONCE.has(call.expression.name?.text))) return true;
-  }
-  return false;
-}
-for (const { file, n, at, where, hides, i18n } of hiding) {
-  if (where.path.includes('/node_modules/')) { fault(file, at, `\`${n.text}\` is not declared here, so this is the browser's own. If you mean that one, write window.${n.text} (self.${n.text} in a worker)`); continue; }
-  const found = where.resolve(read);
-  if (!hides || !found || !LOCAL.has(found.kind)) continue;
-  let from = found; while (from.kind === K.BindingElement || from.kind === K.ObjectBindingPattern || from.kind === K.ArrayBindingPattern) from = from.parent;
-  if (from.kind === K.VariableDeclaration && at < found.getStart() && from.parent.parent?.parent?.kind !== K.SourceFile && !runsLater(n, found)) fault(file, at, `\`${n.text}\` is used before its declaration further down, which hides the one of the same name at the top of the file`);
-  else if (i18n && found.kind !== K.FunctionDeclaration && !(found.initializer && ts.isFunctionLike(found.initializer))) fault(file, at, `\`${n.text}\` is not the function that translates here: a variable or parameter of the same name hides it`);
-}
+const atOnce = (f) => ts.isFunctionLike(f) && f.parent.arguments?.[0] === f && AT_ONCE.has(f.parent.expression.name?.text);
+if (asks.length) checker.getSymbolAtLocation(asks.map(([, n]) => n)).forEach((symbol, i) => {
+  const [file, n] = asks[i], where = symbol?.declarations?.[0], top = tops.get(file).get(n.text);
+  if (!where) return;
+  if (!top || where.path.includes('/node_modules/')) { if (where.path.includes('/node_modules/')) fault(file, n.getStart(), `\`${n.text}\` is not declared. If you mean the browser's, write window.${n.text}`); return; }
+  const found = where.resolve({ program, checker });
+  if (found?.kind === K.VariableDeclaration && found.pos > n.pos && found.parent.parent.kind === K.VariableStatement) { // used above its const, in list.map(), which the compiler lets pass
+    const block = found.parent.parent.parent, between = []; for (let f = n; f && f !== block && f.kind !== K.SourceFile; f = f.parent) if (ts.isFunctionLike(f)) between.push(f);
+    if (between.length && between.every(atOnce)) fault(file, n.getStart(), `\`${n.text}\` is used above its declaration in line ${lineOf(sources.get(file).text, found.getStart())}`);
+  } else if (n.text === 't' && n.parent.expression === n && n.parent.kind === K.CallExpression && found?.kind === K.Parameter && atOnce(found.parent) && /Import/.test(K[top.kind])) fault(file, n.getStart(), '`t` is not the function that translates here: the parameter hides it');
+});
 
-// ---------- The names of the browser's and three.js' own things
-for (const file of all) if (file.endsWith('.d.ts')) words(read.program.getSourceFile(file).text.replace(/\/\*[^]*?\*\//g, ''), foreign);
-const onCanvas = new Set(); // a parameter called ctx may also be what draws on a 2D canvas
-for (const file of all) if (file.endsWith('/lib.dom.d.ts')) for (const [, body] of read.program.getSourceFile(file).text.replace(/\/\*[^]*?\*\//g, '').matchAll(/^interface (?:Offscreen)?Canvas\w* [^{]*\{([^]*?)^\}/gm)) words(body, onCanvas, /(?<=^ +(?:readonly )?)\w+(?=[?(:<])/gm);
-const three = new Set(['build/three.core.js', 'build/three.module.js']);
-for (const text of texts.values()) for (const [, file] of text.matchAll(/'three\/((?:addons|examples|src)\/[^']+)'/g)) three.add(file.replace('addons/', 'examples/jsm/'));
-for (const file of three) words(readFileSync(resolve('node_modules/three', file), 'utf8').replace(/\/\*[^]*?\*\//g, ''), foreign);
-
-// ---------- The compiler's own errors. Every parameter called ctx gets the type of what createContext returns, and what any file adds with ctx.name = ... may be anything.
-const added = [...onCtx].map((name) => `'${name}'`).join(' | '), typeFile = resolve('src/core/ctx-type');
-const layer = [[`${typeFile}.ts`, `import { createContext } from './context.js';\ntype Made = ReturnType<typeof createContext>;\nexport type Ctx = Omit<Made, ${added}> & Record<${added}, any>;\n`]];
-for (const [file, params] of ctxAt) {
-  let text = texts.get(file);
-  for (const at of params.sort((a, b) => b - a)) text = `${text.slice(0, at)}/** @type {import("${typeFile}.js").Ctx} */ ${text.slice(at)}`;
-  typed.set(file, text); layer.push([file, text]);
-}
-first.dispose();
-const checked = api.createSnapshot({ ...config, fileSystem: ts.createFileSystemLayer(layer) }).getProjects()[0];
-const flat = ({ text, messageChain = [] }) => [text, ...messageChain.map(flat)].join(' ');
-/** The call that a wrong argument is in. */
-function callAt(file, at) {
-  let call = null;
-  const look = (n) => { if (n.pos > at || n.end < at) return; if ((n.kind === K.CallExpression || n.kind === K.NewExpression) && n.getStart() <= at) call = n; n.forEachChild(look); };
-  look(checked.program.getSourceFile(file));
-  return call;
-}
-/** Where the function called there comes from. Null if that is not certain: () => 0 in a let, a parameter or an option only stands in for the real one. */
-function declared(file, callee) {
-  let symbol = callee && checked.checker.getSymbolAtLocation(callee.name ?? callee);
-  if (symbol?.flags & ts.SymbolFlags.Alias) symbol = checked.checker.getAliasedSymbol(symbol); // imported
-  const where = symbol?.valueDeclaration ?? symbol?.declarations[0];
-  if (!where) return null;
-  if (where.path.includes('/node_modules/')) return 'library';
-  const found = where.resolve(checked);
-  if (/\barguments\b/.test(found?.getText())) return null; // takes any number
-  const fixed = [K.FunctionDeclaration, K.MethodDeclaration, K.ClassDeclaration].includes(found?.kind) || (found?.kind === K.VariableDeclaration && !!found.initializer && ts.isFunctionLike(found.initializer) && found.parent.getText().startsWith('const'));
-  return fixed ? 'ours' : null;
-}
-for (const d of [...checked.program.getSyntacticDiagnostics(), ...checked.program.getSemanticDiagnostics()]) {
-  const file = d.fileName, message = flat(d);
-  if (!file || !texts.has(file) || (d.code >= 2000 && !KINDS.has(d.code))) continue;
-  if (NODE.test(short(file)) && NODES.test(message)) continue;
-  if (d.code === 2307 && !/^Cannot find module '\.[^?]*'/.test(message)) continue; // packages that only some have, and ?raw and the like, which Vite reads
-  if (d.code === 2349 && /Not all constituents|'never'/.test(message)) continue; // a table with functions and numbers in one row; a let that a callback sets
-  const quotes = [...message.matchAll(/'((?:[^'"]|"[^"]*")*)'/g)].map((m) => m[1]);
-  if (NO_NAME.has(d.code) && new RegExp(`\\btypeof ${quotes[0]}\\b`).test(texts.get(file))) continue; // the file asks whether there is one
-  if ((d.code === 2367 || d.code === 2678) && /^(true|false|-?[\d.]+|"[^"]*")$/.test(quotes[d.code === 2367 ? 0 : 1])) continue; // const SIDE = 1, for tuning, or a let that a callback sets
-  if ([2554, 2555, 2575].includes(d.code)) {
-    const callee = callAt(file, d.pos)?.expression, where = callee?.expression?.text === 'ctx' && toCtx.has(callee.name?.text) ? null : declared(file, callee), [, least, got] = /Expected (\d+).*got (\d+)/.exec(message) ?? [];
-    if (!where || (where === 'ours' && +got < +least)) continue;
-  }
-  let words = message.replace("on type 'Ctx'", 'on ctx: neither src/core/context.js nor any ctx.name = ... makes it');
-  if (d.code === 2339 || d.code === 2551) {
-    const [name] = quotes, onGame = words !== message;
-    if (isOutside(name) || (onGame ? toCtx.has(name) || onCanvas.has(name) : d.code === 2339 || foreign.has(name) || writes.get(file)?.has(name))) continue;
-    words += ` ${WAY_OUT}`;
-  }
-  fault(file, d.pos, words, typed.get(file));
-}
-
-// ---------- Nobody's names: read somewhere, but no object, class, data file or library has a property called that. Or the other way round
-const QUOTED = /(?<=(["']))[\w$]+(?=\1)/g, pipeline = process.env.PIPELINE ?? 'pipeline';
-for (const file of readdirSync('public', { recursive: true })) {
-  const bytes = () => readFileSync(resolve('public', file));
-  if (file.endsWith('.json')) words(bytes().toString(), named, /(?<=")[\w$]+(?="\s*:)/g);
-  else if (file.endsWith('.glb')) words(bytes().toString('utf8', 20, 20 + bytes().readUInt32LE(12)), named, QUOTED);
-  else if (file.endsWith('statues.bin')) words(gunzipSync(bytes()).toString('latin1'), named, QUOTED);
-}
-for (const file of readdirSync(pipeline)) if (file.endsWith('.py')) words(readFileSync(resolve(pipeline, file), 'utf8'), named, QUOTED); // fields that no house or street has at the moment
-for (const [file, name] of reads) if (!named.has(name.text) && !foreign.has(name.text) && !isOutside(name.text)) fault(file, name.getStart(), `nothing has a property called \`${name.text}\`. Misspelled? ${WAY_OUT}`);
-for (const file of readdirSync('tests', { recursive: true })) if (file.endsWith('.mjs') && file !== 'types.mjs') words(readFileSync(resolve('tests', file), 'utf8'), alsoRead);
-const isRead = new Set([...OUTSIDE, ...reads.map(([, name]) => name.text), ...alsoRead, ...foreign]);
-for (const [file, name] of sets) if (name.text.length > 1 && !isRead.has(name.text) && !isOutside(name.text)) fault(file, name.getStart(), `\`${name.text}\` gets a value, but nothing in the game reads a property called that. Misspelled? ${WAY_OUT}`); // one letter: an alphabet
-/** How many letters have to be changed, added or left out to make one word of the other. */
+// ---------- Nearly the name of another
+/** How many letters have to be changed, added, left out or swapped with the next to make one word of the other. */
 function distance(a, b) {
-  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) { const last = row; row = [i]; for (let k = 1; k <= b.length; k++) row[k] = Math.min(last[k] + 1, row[k - 1] + 1, last[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1)); }
+  let before, row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const last = row; row = [i];
+    for (let k = 1; k <= b.length; k++) row[k] = Math.min(last[k] + 1, row[k - 1] + 1, last[k - 1] + (a[i - 1] !== b[k - 1]), a[i - 1] === b[k - 2] && a[i - 2] === b[k - 1] ? before[k - 2] + 1 : 99);
+    before = last;
+  }
   return row[b.length];
 }
-for (const [file, name] of ctxSets) if (!isRead.has(name.text) && !isOutside(name.text)) {
-  const near = [...ctxReads].find((other) => distance(name.text, other) <= (name.text.length < 8 ? 1 : 2));
-  if (near) fault(file, name.getStart(), `nobody reads ctx.${name.text}. Did you mean ctx.${near}? ${WAY_OUT}`);
+function near(name, names, most = name.length < 8 ? 1 : 2) {
+  const longer = (a, b) => a.startsWith(b) || a.endsWith(b); // wrestlers is not a misspelled wrestlersAt
+  for (let far = 1; name.length > 5 && far <= most; far++) for (const other of names) if (Math.abs(other.length - name.length) <= far && other !== name && distance(name, other) <= far && (far === 1 || !(longer(name, other) || longer(other, name)))) return other;
+}
+/** Do they differ by an s at the end, or by one letter for another? Then both are more likely real words. */
+const isWord = (a, b) => `${a}s` === b || a === `${b}s` || (a.length === b.length && [...a].sort().join('') !== [...b].sort().join(''));
+for (const file of readdirSync('public/data')) if (file.endsWith('.json')) words(readFileSync(resolve('public/data', file), 'utf8'), known, /(?<=")[\w$]+(?="\s*:)/g);
+const read = new Set(reads.map(([, name]) => name.text)), seen = new Set();
+for (const file of readdirSync('tests', { recursive: true })) if (file.endsWith('.mjs') && file !== 'types.mjs') words(readFileSync(resolve('tests', file), 'utf8'), seen);
+const names = [...given.keys(), ...usual], wanted = [...read, ...usual];
+for (const [file, name] of reads) if (![known, said, foreign].some((set) => set.has(name.text))) {
+  const other = near(name.text, names);
+  if (other) fault(file, name.getStart(), `nobody gives a property \`${name.text}\`. Did you mean \`${other}\`?`);
+}
+for (const [file, name, owner, value] of sets) if (![read, said, foreign, seen].some((set) => set.has(name.text))) {
+  const other = near(name.text, wanted, 1), flag = /^(true|false)$/.test(value?.getText());
+  // castShadows = true is castShadow. But stats.lights = 3 is not a misspelled light, and stats.horses = 3 no misspelled houses
+  if (other && (flag || (!whole.has(owner) && !isWord(name.text, other)))) fault(file, name.getStart(), `nobody reads the property \`${name.text}\`. Did you mean \`${other}\`?`);
 }
 
 api.close();
 const list = [...faults].sort(([a], [b]) => (a < b ? -1 : 1));
-for (const [, words] of list) console.log(`FAIL ${words}`);
-console.log(`${list.length ? 'FAIL' : 'ok  '} ${ours.length} files, ${reads.length} properties read, ${ctxAt.size} files with ctx: ${list.length || 'no'} fault${list.length === 1 ? '' : 's'}`);
+for (const [, text] of list) console.log(`FAIL ${text}`);
+if (list.length) console.log('Is one of them right? A property: add it to OUTSIDE in tests/types.mjs. Anything else: write a line `// types: right, because ...` above it.');
+console.log(`${list.length ? 'FAIL' : 'ok  '} ${ours.length} files, ${reads.length} properties read: ${list.length || 'no'} fault${list.length === 1 ? '' : 's'}`);
 process.exit(list.length ? 1 : 0);
