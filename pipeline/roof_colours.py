@@ -1,7 +1,7 @@
 """Reads the colour of every roof off the City of Gothenburg's aerial photo of 2025 (CC0) and writes it to roofs.json: [{p: middle of the house in m, k: colour}].
 
 Usage: python3 -I pipeline/roof_colours.py [RAW_DIR] [DATA_DIR] [new]   (defaults: data-raw public/data; needs pillow and numpy)
-With `new`, for after houses have changed: every row there is stays as it is, also what was put right by hand, and only houses without one get theirs.
+With `new`, for after houses have changed: every row there is stays as it is, also what was put right by hand, the rows of houses that are gone go, and only houses without one get theirs.
 Run after split_blocks.py and set_heights.py: tall houses lean in the photo, so their heights matter. The photo goes to RAW_DIR/orto, 64 tiles of 1 km, about 600 MB, and is fetched once; nothing of it ships.
 src/buildings/roof-colours.js gives the colours to the houses. It changes nothing in buildings.json, so it can run again whenever houses have changed.
 A roof too small or too shaded to read is left out and keeps the colour the map gives it, if any. Running it twice changes nothing.
@@ -24,6 +24,7 @@ LINE, LINES, FLIGHT = 520, 1060, 1450  # m
 OTHER_STRIP = {(950, -1049), (-219, -1101), (2095, -1008), (2101, -1025), (2460, -1036), (175, -1063), (1072, -2899),
                (4544, 1099), (4012, 1133), (4525, 1255), (4027, 1157), (4488, 1124), (3837, 1141),  # Kålltorp's east
                (4040, 1270), (4048, 1271), (4032, 1269), (4055, 1272), (4015, 1276), (3992, 1272), (4007, 1274), (4000, 1273)}
+BLANK_SOUTH = -3100  # m north: about where the photo ends, at the border of Mölndal
 XS, OFFS = np.arange(-4000, 4001, 25), np.arange(-300, 301, 10)  # m: where the seams between the strips are looked for, see strips()
 
 
@@ -138,7 +139,8 @@ def dominant(px):
     tone = np.floor(use[:, [0, 2]] / use.sum(1, keepdims=True) / 0.03).astype(int)
     keys, back, n = np.unique(tone, axis=0, return_inverse=True, return_counts=True)
     near = [n[np.abs(keys - k).max(1) <= 1].sum() for k in keys]
-    return use[np.abs(tone - keys[int(np.argmax(near))]).max(1) <= 1].mean(0)
+    col = use[np.abs(tone - keys[int(np.argmax(near))]).max(1) <= 1].mean(0)
+    return None if col[0] < 0.6 * col[2] and col[2] < 130 else col  # dark and as blue as that is the shade of a taller house; brighter ones are blue roofs
 
 
 def seam_line(x, off, votes):
@@ -183,13 +185,14 @@ def main(raw, data, new=False):
     roofs = {}
     for i, b in enumerate(obj["buildings"]):
         col = dominant(roof_pixels(b, photo, strip[i]))
-        if col is None:
+        x, y = middle_m(b)
+        if col is None or (y < BLANK_SOUTH and min(col) > 251):  # white there is no photo at all: roof_colours_molndal.py reads those
             continue
         # Steps of 8: fewer different colours pack smaller, and the photo is no more exact than that.
-        x, y = middle_m(b)
         roofs[x // 256, y, x] = {"p": [x, y], "k": "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)}
     path = data / "roofs.json"
-    there = json.loads(path.read_text())["roofs"] if new else []
+    standing = {middle_m(b) for b in obj["buildings"]}
+    there = [r for r in json.loads(path.read_text())["roofs"] if tuple(r["p"]) in standing] if new else []
     rows = {**roofs, **{(r["p"][0] // 256, r["p"][1], r["p"][0]): r for r in there}}
     pack.write_layer(path, {"roofs": [rows[k] for k in sorted(rows)]})  # in strips 256 m wide: neighbours pack smaller
     print(f"{len(roofs)} of {len(obj['buildings'])} roofs read")

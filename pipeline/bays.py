@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/extract_overture.py data-raw infrastructure
        python3 -I pipeline/bays.py data-raw public/data          after car_parks.py, which marks the aisles in roads.json; painted_court.py comes after it
 Needs pyarrow and shapely. The bays along an aisle are worked out by the game itself (src/traffic/parked.js).
 
-A strip of places beside a street that the map only has as one area, without its bays, is divided into bays here.
+A strip of places beside a street that the map only has as one area, without its bays, is divided into bays here. traced_bays.py has rows of car parks that neither the map nor the game has.
 
 Bays side by side make a row: [x, y of the middle of the first bay, x, y of the middle of the last one, number of bays,
 length of a bay, width of a bay, all in dm (x east, y north), and which way the bays point: degrees from east to north, along their length].
@@ -17,6 +17,7 @@ from shapely.strtree import STRtree
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from build_city import CLIP, proj_geom
+from traced_bays import ROWS
 
 AISLE = 8.5            # m from an aisle to the middle of a bay: the game has these already, see car_parks.py
 LONG, WIDE = (3.8, 7.5), (1.7, 3.8)  # m: what a bay for a car can measure
@@ -171,7 +172,7 @@ def write(out, rows):
 
 
 def main(raw, out):
-    write(out, find(raw, out, CLIP.contains))
+    write(out, find(raw, out, CLIP.contains) + [list(r) for r in ROWS])
 
 
 if __name__ == "__main__":
