@@ -109,6 +109,11 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 ## Two roofs that were flat
 Both seen from above in the city's photo of 2025: the bent home at 4316,-1246 has a ridge under pale green sheet, and so has the old stable at 3935,-471, which is grey there and darker in the game. How steep they are is guessed.
 
+## Asphalt between the white rows (3846 to 4070, -1107 to -970) and the small car park at 4066,-885
+Photo of 2025: asphalt from wall to wall between three pairs of rows, with 87 bays across along the eastern walls, some of them between beds. The low walls and hedges of those beds are the survey's. At the northern end of Qvidingsgatan (4064,-1090) the game's street is 6.5 m wide,
+so the bays there are 4.4 m deep and stand at the wall. Two rows of six bays below the bend at 4066,-885. How many cars stand there is by chance.
+Left out: cars along the kerb on the other side between the trees (3995,-1090 to 3955,-1028), and the lines of the crossed-out bays at 3855,-980.
+
 ## Not done
 - The solar panels on the bent home, 3972,-1520: the game lays them only on a straight roof.
 - Yellow-brown chimneys instead of red ones, the course of slanted bricks under the eaves, the stone round the shops and the arcade on the square.
