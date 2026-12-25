@@ -69,9 +69,10 @@ const HOUSES = [
   // Homes for the old and schools farther south.
   [4177.3, -993.7, SCHOOL], [4177.7, -980.2, SCHOOL], [4180.1, -965.8, { ...SCHOOL, ridge: [0.92, 0.39] }],
   // Two groups by Torpagatan, part by part (pipeline/blocks/torpagatan_groups.py): two floors, a low middle and three floors; two wings with a link
-  [4300.2, -1007.5, flat('#e6dfcf', '#50575c', { balcony: { cols: ['#eceae3'], every: 3, from: 1, min: 20, to: [0.989, -0.146] } })], [4293.6, -992.4, flat('#e6dfcf', '#3f464c', { noPlant: 1 })],
-  [4310.5, -989.9, flat('#e6dfcf', '#444b51', { noPlant: 1 })], [4311.1, -967, flat('#e6dfcf', '#4a5254', { noPlant: 1 })],
-  [4292.5, -956.4, flat('#e6dfcf', '#535b5c', { balcony: { cols: ['#eceae3'], every: 2, from: 1, min: 20, to: [-0.146, -0.989] } })],
+  [4460, -1258, { ...garages('#8c989c', [0.66, -0.75]), walls: ['#e4e0d6'], roof: 'flat', noPlant: 1 }], // beside a villa in Björkekärr, its door to the drive
+  [4300.2, -1007.5, flat('#e6dfcf', '#757f85', { balcony: { cols: ['#eceae3'], every: 3, from: 1, min: 20, to: [0.989, -0.146] } })], [4293.6, -992.4, flat('#e6dfcf', '#626b71', { noPlant: 1 })],
+  [4310.5, -989.9, flat('#e6dfcf', '#626b71', { noPlant: 1 })], [4311.1, -967, flat('#e6dfcf', '#69737a', { noPlant: 1 })],
+  [4292.5, -956.4, flat('#e6dfcf', '#6d7779', { balcony: { cols: ['#eceae3'], every: 2, from: 1, min: 20, to: [-0.146, -0.989] } })],
   [4372.9, -874.7, low('#e2d3ab', '#c08a76', { tiles: 1 })], [4388.2, -876.8, flat('#e2d3ab', '#5c676c', { noPlant: 1 })],
   [4373.4, -855.1, low('#e2d3ab', '#c98a68', { tiles: 1 })], [4394.7, -865.5, low('#e2d3ab', '#c98a68', { tiles: 1, pitch: 0.45 })],
   // Two floors under orange tiles and a low house behind under pale green sheet.

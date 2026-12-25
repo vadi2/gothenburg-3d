@@ -103,6 +103,12 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 ## Two roofs that were flat
 Both seen from above in the city's photo of 2025: the bent home at 4316,-1246 has a ridge under pale green sheet, and so has the old stable at 3935,-471, which is grey there and darker in the game. How steep they are is guessed.
 
+## Garage, panels and a canopy
+- The villa at 4454,-1253 has a low garage at its north-eastern corner, both by the survey (eaves 3.4 and 2.4 m). The garage door towards the drive is a guess.
+- Solar panels on that villa, on 4236,-1399 and on the long house 4409,-1198: from the photo of 2025, to about half a metre.
+- The red offices at 2475,-1900 have a red roof on the yard side at 2504,-1944, 15 m long. The survey has it as a canopy, 4.6 m up; that it stands on plain posts is a guess.
+- The felt of the pair of flats at 4300,-985 is lighter now, by the photo.
+
 ## Not done
 - The solar panels on the bent home, 3972,-1520: the game lays them only on a straight roof.
 - Yellow-brown chimneys instead of red ones, the course of slanted bricks under the eaves, the stone round the shops and the arcade on the square.
