@@ -97,7 +97,7 @@ def main(raw="data-raw", out="public/data"):
     areas = [shapely.Polygon(np.reshape([int(v) for v in outlines[n].split(",")], (-1, 2)) * [1, -1]) for n in DISTRICTS]
     houses = [(b.get("c"), shape(b["r"])) for b in load("buildings", "buildings") if b.get("c") != "roof"]
     lanes = [line(s).buffer(WIDTH[s["c"]], cap_style="flat") for s in load("roads", "segments") if s["c"] in WIDTH and not s.get("tu") and len(s["p"]) >= 4]
-    other = [shape(a) for a in load("car-parks", "areas")] + [shape(a["r"]) for a in load("landuse", "landuse") if a["c"] in {"pitch", "playground", "cemetery", "grave_yard"}] + [shape(a["r"]) for a in load("rocks", "rocks")]
+    other = [shape(a) for a in load("car-parks", "areas")] + [shape(a["r"]) for a in load("landuse", "landuse") if a["c"] in {"pitch", "playground", "cemetery", "grave_yard"}] + [shape(a["r"]) for a in load("rocks", "rocks")] + [shape(a["r"]) for a in load("trees", "woods")]
     found = []
     for area in areas:
         x0, y0, x1, y1 = area.bounds

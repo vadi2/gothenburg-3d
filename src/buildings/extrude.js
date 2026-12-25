@@ -106,7 +106,7 @@ export const extruder = {
       const h = steeple ? steeple.eaves : seen?.steps ? seen.steps[0][0] : b.h / 10 - (LOOKS[b.look]?.set?.[0] ?? 0);
       const avenyn = !seen && h > 9 && toSegment(x0, y0n, ...AVENYN) < AVENYN_WIDTH;
       let style = seen ? seen.style : classify(b, h, area, Math.hypot(x0, y0n));
-      if (avenyn && style === STONE && !b.fc && (j * 131) % 1 < 0.3) style = LAMELLA; // a third of the avenue was rebuilt after the war
+      if (avenyn && style === STONE && !b.fc && !LOOKS[b.look] && (j * 131) % 1 < 0.3) style = LAMELLA; // a third of the avenue was rebuilt after the war
       const low = isLow(b, style), garage = low && (b.c === 'garage' || b.c === 'garages');
 
       const look = seen ? null : LOOKS[b.look], end = look?.gable ? longest(outer) * (look.ends ?? (look.strip ? 0.5 : 0.35)) : 0; // walls shorter than this are windowless ends
@@ -729,7 +729,7 @@ export const extruder = {
       const towers = seen?.towers ?? look?.towers;
       if (towers) {
         const face = seen?.wall ?? look.walls[0], sheet = cap.set(seen ? seen.cap ?? seen.roof : look.cap).clone(), trim = cap.set(face).lerp(soffitCol, 0.5).clone(), wall = col.set(face).clone();
-        for (const o of towers) cornerTower(t, o, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet);
+        for (const o of towers) cornerTower(t, o, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, o[6] ? cap.set(o[6]) : sheet);
       }
 
       const gables = seen?.bays ?? look?.bays;
