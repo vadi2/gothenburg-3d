@@ -29,7 +29,7 @@ const POSTS = [[63.65, -11], [63.65, -7.5], [63.65, 24.6], [63.65, 30.4], [-52, 
 
 export default [
   { name: 'Nya maskinverkstaden', at: ORIGIN, also: [[0, 25], [0, -25]].map(spot), origin: ORIGIN, heading: TURN, door: [62, 0], build: works, solids: [rect(-END, END, N, OFFICE_S), ...TOWERS, ...LOW, ...POSTS],
-    gone: [[-1398.4, -371.5]] }, // a shed where a glass stair stands,
+    gone: [[-1398.4, -371.5]] }, // a shed where a glass stair stands
   { name: 'Härderiet', at: [-1282.85, -274], origin: [-1282.85, -274], heading: -43.1, door: [14, 0], build: hardening, solids: [rect(-12.65, 12.65, -8.45, 8.45)] },
   { name: 'Transformatorstationen', at: SWITCH, origin: SWITCH, heading: 30.5, door: [-14, 2], build: transformers, open: true, unplanted: true, // the outline on the map lies up to 2 m off the walls
     solids: [rect(-13.1, 13.1, -6.1, 6.1), rect(-16.2, -13.1, -4.6, 1.9), rect(6.8, 9.8, 6.1, 8.9)] },
