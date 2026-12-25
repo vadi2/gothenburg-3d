@@ -2,7 +2,7 @@
 // and young maples, in clumps. The outlines are read off the photos; the single bushes are invented. Rows for yards.js, placed by place.js.
 import { inside } from './park.js';
 
-// x, z pairs, m. The trees between them: HILLS, THICKETS and SLOPE in pipeline/build_trees.py, the same outlines.
+// x, z pairs, m. The trees between them: HILLS, THICKETS and SLOPE in pipeline/build_trees.py, the same outlines; Bratteråsberget's two edges are strips inside MIXED there.
 const WOODS = [
   [-700, 1078, -683, 1079, -655, 1119, -629, 1132, -590, 1215, -618, 1222, -609, 1234, -601, 1270, -619, 1259, -615, 1293, -642, 1291, -650, 1255, -655, 1233, -664, 1200, -673, 1180, -690, 1160, -705, 1130], // Skansen Kronan, towards Haga
   // Eriksberg: birch, willow and bushes between the roads (docs/reference/eriksberg.md)
@@ -27,7 +27,7 @@ const WOODS = [
   [-3175, 238, -3205, 254, -3250, 285, -3264, 296, -3277, 313, -3273, 325, -3262, 316, -3244, 297, -3200, 266, -3178, 252],
   [-3216, 446, -3205, 466, -3191, 466, -3191, 483, -3196, 500, -3213, 499, -3218, 472],
 ];
-// On top of that hill: low bushes in the hollows between the bare ridges, without trees of their own. The same outlines as HOLLOWS in pipeline/build_trees.py.
+// On top of the hill under Masthuggskyrkan: low bushes in the hollows between the bare ridges, without trees of their own. The same outlines as HOLLOWS in pipeline/build_trees.py.
 const HOLLOWS = [
   [-1779, 1047, -1768, 1050, -1767, 1066, -1777, 1064],
   [-1761, 1064, -1753, 1064, -1751, 1079, -1759, 1080],
@@ -47,7 +47,7 @@ const LILACS = [
   [-105, 317.5, -96, 320, -90, 322, -116, 329, -116, 319], // under the south wall
   [-85, 269, -74, 275, -66, 274, -58, 269, -62, 262], // by the choir
 ];
-const CLINGING = WOODS[0]; // here scrub grows in the cracks of ground so steep that it is rock, too, in every other place (docs/reference/kastellgatan-haga-streets.md)
+const CLINGING = WOODS[0]; // Skansberget: here every other bush may stand on rock as well, mapped or steep. Elsewhere none does
 const LILAC = 2.7; // m between them
 const STEP = 3.4, LEN = 2.6; // m between places, and along a row of two bushes
 // Linear, dark: they stand in shade.

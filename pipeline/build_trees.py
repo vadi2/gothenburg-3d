@@ -61,9 +61,10 @@ HILLS = [
                       (-642, -1291), (-650, -1255), (-655, -1233), (-664, -1200), (-673, -1180), (-690, -1160), (-705, -1130)]),
      shapely.box(-840, -1378, -563, -1062)),  # Skansen Kronan
 ]
+HILL_ROOM = 4.0   # m between the trees on a hill closed with thin ones
 # Bratteråsberget: a closed wood of thin birches, aspens and oaks down to the roads, no conifers (the city's aerial photo of 2025)
 MIXED = (shapely.Polygon([(-3175, -238), (-3154, -274), (-3161, -293), (-3142, -302), (-3126, -336), (-3122, -368), (-3142, -381), (-3143, -398), (-3123, -418), (-3130, -441), (-3140, -472), (-3160, -475), (-3181, -472), (-3199, -465), (-3205, -441), (-3199, -412), (-3208, -408), (-3216, -427), (-3232, -431), (-3241, -370), (-3249, -342), (-3273, -325), (-3277, -313), (-3264, -296), (-3250, -285), (-3205, -254)]),
-         4.0, ("birch", "leafy", "scrub", "leafy"))  # outline, m between the trees, sorts
+         ("birch", "leafy", "scrub", "leafy"))  # outline, sorts. crowns.py puts the city's surveyed trees in the place of these
 # Thickets of birch, willow and bushes, 5 to 10 m high, traced from a drone photo (docs/reference/eriksberg.md); the same outlines as in
 # src/yards/thicket.js. Satellites miss them, so they are woods here as well. Then the pines and the old trees that stand out in that photo
 THICKETS = [
@@ -77,7 +78,7 @@ THICKETS = [
     shapely.Polygon([(-2970, -286), (-2981, -286), (-2981, -272), (-2977, -258), (-2969, -260), (-2968, -276)]),
 ]
 # The hill under Masthuggskyrkan, read off the city's aerial photo of 2025: closed growth down both flanks, and the hollows on top, where only low bushes
-# grow (HOLLOWS in src/yards/thicket.js; no trees are added). crowns.py takes the bare rock away in both
+# grow (HOLLOWS in src/yards/thicket.js; no trees are added). The last of the flanks is on Bratteråsberget. crowns.py takes the bare rock away in all of them
 FLANKS = [
     shapely.Polygon([(-1838, -1088), (-1820, -1084), (-1806, -1090), (-1800, -1100), (-1796, -1115), (-1797, -1145), (-1802, -1158), (-1804, -1175), (-1800, -1190), (-1802, -1200), (-1818, -1196), (-1822, -1188), (-1826, -1172), (-1826, -1132), (-1831, -1112), (-1838, -1105)]),  # the hill under Masthuggskyrkan: down to the houses in Bangatan
     shapely.Polygon([(-1778, -962), (-1770, -968), (-1757, -979), (-1746, -988), (-1730, -1000), (-1712, -1006), (-1706, -1012), (-1707, -1030), (-1720, -1034), (-1746, -1036), (-1753, -1020), (-1752, -1003), (-1762, -1000), (-1764, -1010), (-1776, -1010), (-1780, -1000), (-1781, -985)]),  # its slope to the north-east
@@ -149,7 +150,6 @@ CLIPPED = ("Linnégatan", 7.5, shapely.box(-960, -1790, -820, -860))  # limes cu
 THICK_ROOM = 2.9  # m between the trees of a thicket
 BAY_ROOM = 6.8    # m from the middle of a row of parking bays to the bushes of a thicket
 PARK_ROOM = 5.6   # m from the next tree
-HILL_ROOM = 4.0   # m, on a hill closed with thin trees
 BELT_ROOM = 7.0   # m, the trees are larger there
 BANK_ROOM = 1.8   # m from the water to a tree of a belt
 STREET = {"motorway": 13, "trunk": 11, "primary": 9, "secondary": 8, "tertiary": 7, "path": 0, "footway": 0, "steps": 0, "track": 0, "bridleway": 0, "cycleway": 0}  # m kept free from the middle; others 6
@@ -283,7 +283,6 @@ def main(raw, out):
 
     # On these hills the photos show no conifers.
     kinds = ["leafy" if k == "any" and any(h.contains(shapely.Point(p)) for _, h in HILLS) else k for p, k in zip(pts, kinds)]
-    kinds = [MIXED[2][i % 4] if k == "any" and MIXED[0].contains(shapely.Point(p)) else k for i, (p, k) in enumerate(zip(pts, kinds))]
 
     name, reach, where = CLIPPED
     street = shapely.union_all([proj_geom(shapely.from_wkb(r["geometry"])).intersection(where) for r in pq.read_table(pathlib.Path(raw) / "segments.parquet", columns=["geometry", "names", "subtype"]).to_pylist()
@@ -295,7 +294,7 @@ def main(raw, out):
     before = len(pts)
     wet = shapely.union_all([shapely.make_valid(proj_geom(shapely.from_wkb(r["geometry"]))) for r in pq.read_table(pathlib.Path(raw) / "water.parquet", columns=["geometry"]).to_pylist()]).buffer(BANK_ROOM)
     bays = shapely.union_all([shapely.LineString([(r[0] / 10, r[1] / 10), (r[2] / 10 + 0.01, r[3] / 10)]).buffer(BAY_ROOM) for r in json.loads((pathlib.Path(out) / "bays.json").read_text())["rows"]])
-    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for b in BELTS for g in polys(b.difference(wet))] + [(STRIP, "belt", PARK_ROOM)] + [(g, "leafy", HILL_ROOM) for g, _ in HILLS] + [(MIXED[0], MIXED[2], MIXED[1])] + [(g, "scrub", THICK_ROOM) for t in THICKETS for g in polys(t.difference(bays))] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
+    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for b in BELTS for g in polys(b.difference(wet))] + [(STRIP, "belt", PARK_ROOM)] + [(g, "leafy", HILL_ROOM) for g, _ in HILLS] + [(MIXED[0], MIXED[1], HILL_ROOM)] + [(g, "scrub", THICK_ROOM) for t in THICKETS for g in polys(t.difference(bays))] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
         x0, y0, x1, y1 = g.bounds
         rand = np.random.default_rng([1842, *(int(abs(v)) for v in g.bounds)])  # lots of its own, so that a change here leaves the others as they are
         for x in np.arange(x0, x1, 2.0):
