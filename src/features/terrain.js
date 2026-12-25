@@ -483,8 +483,9 @@ export function groundSurface(ctx, material, wild) {
           vec2 down = vSide.xz + 0.15 * near.rg, size = abs(down); // to the nearest of the eight directions
           unrollWay = min(size.x, size.y) > 0.414 * max(size.x, size.y) ? 0.7071 * sign(down) : size.x > size.y ? vec2(sign(down.x), 0.0) : vec2(0.0, sign(down.y));
           p = unrolled(p, vSide.w); px = unrolled(px, ux); py = unrolled(py, uy);
-          near = textureGrad(groundNoise, p * 0.19, px * 0.19, py * 0.19).rgb - 0.5;
-          mid = textureGrad(groundNoise, turned * p, turned * px, turned * py).rgb - 0.5;
+          float level = log2(${NOISE_SIZE}.0 * max(length(px), length(py))); // of a tile of 1 m; textureGrad took 20% longer
+          near = textureLod(groundNoise, p * 0.19, level + log2(0.19)).rgb - 0.5;
+          mid = textureLod(groundNoise, turned * p, level + log2(0.027)).rgb - 0.5;
         }
         groundPhotoAt = alongStreets(p);
         float wide = sin(above.x * 0.031 + 2.0 * sin(above.y * 0.017)) * sin(above.y * 0.027 + 2.0 * sin(above.x * 0.013)) * 0.3;
