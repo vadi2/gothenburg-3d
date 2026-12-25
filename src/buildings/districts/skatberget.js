@@ -4,7 +4,7 @@
 // the colour of tiled roofs is the map's.
 import { LAMELLA, LANDSHOVDING, WOOD } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
-import { signedArea } from '../shapes.js';
+import { inside, signedArea } from '../shapes.js';
 
 const RED = '#7f4240';
 const SHIPYARD = { frame: '#94625a', door: '#75352f', knee: 1.05, lift: 0.85, h: 1.4, sill: 0.75, foot: '#d3d6d5', canopy: '#2f3133' }; // the windows of the workers' houses: pairs in dull red frames
@@ -28,6 +28,8 @@ export const LOOKS = {
   workersGreen: { style: WOOD, walls: ['#b4baa6', '#c0c1ad'], roof: 'gabled', tiles: 1, casements: SHIPYARD },
   workersMansard: { style: WOOD, walls: ['#cdc6b4'], roof: 'gambrel', pitch: 0.75, tiles: 1, casements: { ...SHIPYARD, frame: '#d9d8d2', knee: 0 } },
   workersGreyFrames: { style: WOOD, walls: ['#d8d2bd'], roof: 'gabled', tiles: 1, casements: { ...SHIPYARD, frame: '#6f8079' } },
+  // The sheds in the yards behind them: red boards, white-edged grey doors, red tiles.
+  workersShed: { style: WOOD, walls: ['#7d3a34'], roof: 'gabled', pitch: 0.5, tiles: 1, hearth: 0, stack: 0, eaves: 0.4, casements: { frame: '#d9d8d2', trim: '#dcdbd5', door: '#66635d', leaves: 1, w: 0 } },
   ochreBoards: { style: WOOD, walls: ['#a98350'], roof: 'gabled', tiles: 1, casements: { ...SHIPYARD, frame: '#8d6a55' } },
 };
 
@@ -36,9 +38,9 @@ const ROW = new Set(['workersCream', 'workersPale', 'workersOchre', 'workersThre
 // A point inside each house (metres east and north), its look, its height in metres where the map has none that is measured.
 const HOUSES = [
   [-2021, -233, 'newRed'], [-2039, -250, 'newRed'], [-2049, -271, 'newRed'],
-  [-2005, -161, 'sheetHouse', 15.3, 2], [-1998, -8, 'sheetHouse'], [-2026, -197, 'sheetHouse'], [-2045, -181, 'sheetHouse'],
+  [-2005, -161, 'sheetHouse', 15.3, 2], [-1998, -8, 'sheetHouse'], [-2026, -197, 'sheetHouse'],
   [-2036, -168, 'sheetHouse'], [-2060, -215, 'sheetHouse'], [-2088, -268, 'sheetHouse'], [-2068, -235, 'sheetHouse', 11.3],
-  [-2076, -252, 'sheetHouse', 11.3], [-2018, -33, 'sheetHouse'], [-2000, -34, 'sheetHouse'],
+  [-2076, -252, 'sheetHouse', 11.3], [-2000, -34, 'sheetHouse'],
   [-1955, -158, 'redHouse'], [-1936, -118, 'stoneSchool'], [-1982, -116, 'woodSchool'], [-1953, -88, 'greyBoards'],
   [-2022, 43, 'hillStudents'], [-1987, 37, 'hillStudents'], [-1942, 97, 'hillOffice'],
   [-1991, -63, 'workers'], [-2001, -81, 'workers'], [-2012, -104, 'workers'], [-2022, -122, 'workers'],
@@ -49,15 +51,17 @@ const HOUSES = [
   [-2094, -169, 'workersPale'], [-2073, -179, 'workersOchre'], [-2051, -190, 'workersPale'], [-2061, -157, 'workersCream'],
   [-2114, -159, 'workersPale'], [-2136, -149, 'workersThree'],
   [-2082, -146, 'workersGreen'], [-2102, -136, 'workersGreen'], [-2123, -126, 'workersGreen'], [-2067, -25, 'workersMansard'], [-2096, -26, 'workers'],
+  [-2079, -165, 'workersShed'], [-2079, -159, 'workersShed'], [-2097, -152, 'workersShed'], [-2136, -135, 'workersShed'], [-2119, -143, 'workersShed'], [-2059, -173, 'workersShed'], [-2054, -174, 'workersShed'], [-2045, -181, 'workersShed'],
   [-2055, 29, 'workersGreyFrames'], [-2046, 4, 'ochreBoards'], [-2041, -14, 'ochreBoards'],
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */
 export function settle(buildings) {
   const n = settlePostwar(buildings, HOUSES);
-  for (const b of buildings) if (b.look && LOOKS[b.look]?.casements) {
+  for (const b of buildings) if (LOOKS[b.look]?.casements?.canopy) {
     b.room = 2; // m before a door, for its porch
     if (ROW.has(b.look) && b.r[0].length === 8) b.doors = yardDoors(b.r[0]);
+    if (inside(b.r[0], -20940, -1690)) b.gables = 'D@0:4.4'; // a small gable in the middle, to the street
   }
   return n;
 }

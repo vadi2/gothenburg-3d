@@ -5,7 +5,8 @@ import { WOOD } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
 const WHITE = '#dfe0dc', TRIM = '#e4e4df', BLACK = '#3b3f43', SLATE = '#59636b', PALE = '#8f9799', RED = '#8a5048';
-const home = (wall, roof, windows, more) => ({ style: WOOD, walls: [wall], roof: 'gabled', eaves: 0.5, soffit: '#dcdcd7', sober: 1, lights: 0, ...roof, casements: { frame: TRIM, trim: TRIM, door: '#5f716a', leaves: 1, every: 3.1, pair: 0, h: 1.35, sill: 0.95, ...windows }, ...more });
+const ROUGH = [8, 37, 63, 92, 118, 147, 173, 202, 236]; // the shader's for a foot of rough stones, on one floor too
+const home = (wall, roof, windows, more) => ({ style: WOOD, walls: [wall], roof: 'gabled', eaves: 0.5, soffit: '#dcdcd7', sober: 1, lights: 0, seeds: ROUGH, ...roof, casements: { frame: TRIM, trim: TRIM, door: '#5f716a', leaves: 1, every: 3.1, pair: 0, h: 1.35, sill: 0.95, ...windows }, ...more });
 const tiles = { tiles: 1 }, sheet = (hex, pitch) => ({ sheet: hex, ...(pitch && { pitch }) }), annex = { roof: 'lean_to', pitch: 0.16, steep: 1, hearth: 0, stack: 0 };
 
 export const LOOKS = {
@@ -21,7 +22,6 @@ export const LOOKS = {
   slottGreen: home('#a9b9ae', tiles, { door: '#5d7a6b' }),
   slottOlive: home('#98a18d', { ...sheet(BLACK), ...annex }, { every: 2.7, w: 0.8, h: 1.1 }),
   slottPink: home('#d3c5c8', tiles, { frame: '#dcd6d3' }),
-  slottPinkAnnex: home('#d3c5c8', { ...sheet(BLACK), ...annex }, { every: 2.7, w: 0.8 }),
   slottSlateAnnex: home(WHITE, { ...sheet(SLATE), ...annex }, { every: 2.7, w: 0.8, h: 1.1 }),
   // One low floor with a row of three high windows of small panes towards the lane.
   slottLow: home('#e2e1db', tiles, { every: 1.55, w: 1.2, h: 1.45, sill: 0.8 }),
@@ -37,7 +37,7 @@ const HOUSES = [
   [-2218, -291, 'slottWhiteBlack'], [-2222, -303, 'slottRedFrames'], [-2203, -303, 'slottWideEaves'], [-2198, -293, 'slottWhiteShed'], [-2185, -304, 'slottGreyBoards'],
   [-2184, -293, 'slottWhiteShed'], [-2163, -305, 'slottGreyWhite'], [-2162, -297, 'slottWhiteBlack'],
   // South of it
-  [-2230, -322, 'slottWhite'], [-2223, -319, 'slottPink'], [-2216, -318, 'slottPinkAnnex'], [-2206, -318, 'slottWhite'], [-2199, -318, 'slottSlateAnnex'],
+  [-2230, -322, 'slottWhite'], [-2223, -319, 'slottPink'], [-2206, -318, 'slottWhite'], [-2199, -318, 'slottSlateAnnex'],
   [-2188, -319, 'slottGreen'], [-2181, -319, 'slottOlive'], [-2166, -319, 'slottLow'], [-2153, -323, 'slottWhiteShed'], [-2141, -330, 'slottWhite'],
   // The next row down, and the ones by the lane to the river
   [-2208, -334, 'slottGreyRoof'], [-2199, -334, 'slottSlateAnnex'], [-2186, -334, 'slottWhite'], [-2180, -335, 'slottSlateAnnex'], [-2165, -336, 'slottWhite'], [-2172, -335, 'slottWhiteShed'],

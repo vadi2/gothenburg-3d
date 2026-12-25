@@ -9,7 +9,7 @@ const OUT = { trim: 0.02, frame: 0.04, pane: 0.055, bar: 0.07 }; // m off the bo
 /**
  * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres; up0, up1, upm: how far it rises above the eaves at its ends and in the middle. The look says with `casements`:
  * { frame: colour of the sashes, trim: of the wood round them, or that of the wall, door: colour, leaves: 1 or 2, every: metres from pair to pair, pair: half the way between the two, 0 for single windows,
- *   w, h: size, sill: metres over the floor, knee: metres of wall above the storeys for the low windows, lift: metres from the ground to the lowest floor, foot: colour of the wall below it,
+ *   w, h: size, with w: 0 no windows, sill: metres over the floor, knee: metres of wall above the storeys for the low windows, lift: metres from the ground to the lowest floor, foot: colour of the wall below it,
  *   canopy: colour of the roof of a porch, with steps up to the door }.
  */
 export function dressCasements(t, { frame, trim, door: leaf = '#5a2023', leaves = 2, every = 4.6, pair = 0.68, w = 0.95, h = 1.5, sill = 0.85, knee = 0, lift = 0, foot, canopy }, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, mapped, seed, col, cap, up0, up1, upm, ground }) {
@@ -42,12 +42,12 @@ export function dressCasements(t, { frame, trim, door: leaf = '#5a2023', leaves 
   if (gable) middles.push(...(L > 5 ? [L * 0.3, L * 0.7] : [L / 2]));
   else if (L < 3.4) middles.push(L / 2);
   else { const n = Math.max(1, Math.round(L / every)); for (let k = 0; k < n; k++) for (const s of pair ? [-pair, pair] : [0]) middles.push((L * (k + 0.5)) / n + s); }
-  for (const u of middles) {
+  if (w) for (const u of middles) {
     if (!clear(u, w / 2)) continue;
     for (let f = 0; f < floors; f++) if (f || doors.every((at) => Math.abs(u - at) > (w + DOOR[leaves]) / 2 + 0.2)) casement(u, lift + f * fh + Math.min(sill, fh - h - 0.3), w, h, 2);
     if (knee && !gable) casement(u, eaves - knee + 0.12, w * 0.85, knee - 0.62, 0);
   }
-  if (gable && upm > 2.3) for (const s of L > 7 ? [-0.8, 0.8] : [0]) casement(L / 2 + s, eaves + (knee ? 0.1 : 0.3), 0.8, 1.1, 1);
+  if (w && gable && upm > 2.3) for (const s of L > 7 ? [-0.8, 0.8] : [0]) casement(L / 2 + s, eaves + (knee ? 0.1 : 0.3), 0.8, 1.1, 1);
 
   for (const at of doors) {
     const wide = DOOR[leaves], a = at - wide / 2, b = at + wide / 2, y = lift;
