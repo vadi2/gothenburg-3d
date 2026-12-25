@@ -133,7 +133,8 @@ function villa(p, f, drop) {
   for (const [s, front, w, low, top] of [[1, Z, W - 0.35, EAVE, TOP - 0.3], [-1, 6, 2.8, 5.5, TOP - 0.1]]) {
     const z = s * front, edge = z + s * 0.35, n = [0, 0, s], k = (top - low) / W, y = (x) => top - Math.abs(x) * k, h = y(w) - 0.12;
     if (s < 0) { f.walls(rect(-w, w, -front, -Z + 0.1), 0.6, h, WALL); f.walls(rect(-w, w, -front, -Z + 0.1), -drop, 0.6, STONE); } else f.quad(WALL, [-w, EAVE, z + 0.02], [w, EAVE, z + 0.02], [w, h, z + 0.02], [-w, h, z + 0.02], n);
-    f.tri(WALL, [-w, h, z + s * 0.02], [w, h, z + s * 0.02], [0, top - 0.12, z + s * 0.02], n);
+    const face = s < 0 ? z : z + 0.02; // in the north in one plane with the wall below, or the window there cuts no opening
+    f.tri(WALL, [-w, h, face], [w, h, face], [0, top - 0.12, face], n);
     for (const q of [-1, 1]) {
       if (s < 0) f.quad(WALL, [q * w, h, z], [q * w, h, -1.5], [q * w, EAVE, -1.5], [q * w, EAVE, z], [q, 0, 0]);
       const a = (d, v) => [q * W, low - d, v], b = (d, v) => [0, top - d, v];
