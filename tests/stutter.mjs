@@ -118,8 +118,8 @@ try {
     let busy = 0;
     ctx.onUpdate(() => { const end = performance.now() + busy; busy = 0; while (performance.now() < end); }, 'slowpoke');
     const feature = await from('feature:slowpoke', (n) => { busy = n * 3000; }); // on GitHub frames of 1.8 s come by themselves
-    const shader = await from('shader', (n) => { // long to build: the software that draws here needs a while for so many different steps
-      const steps = Array.from({ length: 600 }, (_, i) => `v = sin(v * ${(1 + n + i / 7).toFixed(3)} + ${(i / 3).toFixed(3)});`).join('\n');
+    const shader = await from('shader', (n) => { // long to build: the software that draws here needs a while for so many different steps, 2 s for 600 and 5 for 1200
+      const steps = Array.from({ length: 300 + 300 * n }, (_, i) => `v = sin(v * ${(1 + n + i / 7).toFixed(3)} + ${(i / 3).toFixed(3)});`).join('\n');
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: `void main() { vec4 v = gl_FragCoord;\n${steps}\ngl_FragColor = v; }` }));
       mesh.frustumCulled = false; mesh.position.copy(camera.position); scene.add(mesh);
     });
