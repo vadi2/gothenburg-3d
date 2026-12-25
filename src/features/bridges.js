@@ -1027,12 +1027,14 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (!major || (q.gapL === null && q.gapR === null)) structure.strip(a, b, l, -r, top, c);
       else {
         structure.strip(a, b, hw, -hw, top, c);
-        const n = Math.max(1, Math.ceil((b.s - a.s) / 0.5)), at = (k) => (k === 0 ? a : k === n ? b : { ...mix(a, b, k / n), tilt: a.tilt + (b.tilt - a.tilt) * k / n });
+        const at = (t) => (t === 0 ? a : t === 1 ? b : { ...mix(a, b, t), tilt: a.tilt + (b.tilt - a.tilt) * t });
         for (const [side, gap, w] of [[1, q.gapL, l], [-1, q.gapR, r]]) if (w > hw) {
-          const to = Array.from({ length: n + 1 }, (_, k) => upTo(at(k), side, gap, w));
-          for (let k = 1, from = 0; k <= n; k++) if (k === n || to[k] !== to[from] || to[k + 1] !== to[from]) {
-            const [p, e, u, v] = [at(from), at(k), side * to[from], side * to[k]], edge = side * hw;
-            structure.slant(p, e, Math.max(u, edge), Math.min(u, edge), Math.max(v, edge), Math.min(v, edge), top, c);
+          const ends = (step) => { const n = Math.max(1, Math.ceil((b.s - a.s) / step)); return Array.from({ length: n + 1 }, (_, k) => upTo(at(k / n), side, gap, w)); };
+          let to = ends(2); // most sides are clear of other decks
+          if (to.some((o) => o < w)) to = ends(0.5);
+          for (let k = 1, from = 0, n = to.length - 1; k <= n; k++) if (k === n || to[k] !== to[from] || to[k + 1] !== to[from]) {
+            const p = at(from / n), e = at(k / n), u = side * to[from], v = side * to[k], edge = side * hw;
+            if (to[from] > hw || to[k] > hw) structure.slant(p, e, Math.max(u, edge), Math.min(u, edge), Math.max(v, edge), Math.min(v, edge), top, c);
             from = k;
           }
         }
