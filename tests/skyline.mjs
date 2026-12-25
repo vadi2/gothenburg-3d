@@ -137,16 +137,20 @@ check('names on the skyline of the city', seen.size > 0, JSON.stringify([...seen
 await narrow('riding', 'Kungsportsavenyen');
 {
   await page.setViewportSize({ width: 900, height: 700 });
-  await page.evaluate(() => { const { ctx } = window.__game; ctx.blockedAt = () => null; ctx.sky.setTime(18); });
-  const s = await page.evaluate(() => { const d = window.__game.ctx.sky.sunDir; return Math.atan2(d.x, d.z); }), under = new Set();
+  await page.evaluate(() => { window.__game.ctx.blockedAt = () => null; });
+  const under = new Set();
   let inSky = 0;
-  for (let k = -24; k <= 24; k++) { // in small steps: most of them have the menu above the sun, and those prove nothing
-    await look(s + k / 40); await pass(8);
-    const c = await clock();
-    if (Math.hypot(c.x - c.sun[0], c.y - c.sun[1]) < 2) inSky++;
-    for (const n of await page.evaluate(() => [...document.querySelectorAll('#hud-menu button')].filter((b) => { const r = b.getBoundingClientRect(); return b.checkVisibility() && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('#sky-ui'); }).map((b) => b.textContent))) under.add(n);
+  // At 18:00 the sun stands on the line of the menu, from 19:00 well below it, however wide the letters are.
+  for (const hour of [18, 18.25, 18.5, 19, 19.5]) {
+    const s = await page.evaluate((h) => { const { sky } = window.__game.ctx; sky.setTime(h); return Math.atan2(sky.sunDir.x, sky.sunDir.z); }, hour);
+    for (let k = -12; k <= 12; k++) {
+      await look(s + k / 20); await pass(8);
+      const c = await clock();
+      if (Math.hypot(c.x - c.sun[0], c.y - c.sun[1]) < 2) inSky++;
+      for (const n of await page.evaluate(() => [...document.querySelectorAll('#hud-menu button')].filter((b) => { const r = b.getBoundingClientRect(); return b.checkVisibility() && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('#sky-ui'); }).map((b) => b.textContent))) under.add(n);
+    }
   }
-  check('the sun never takes the clicks of the menu', !under.size && inSky > 3, `${[...under].join(', ')}; ${inSky} times in the sky`);
+  check('the sun never takes the clicks of the menu', !under.size && inSky > 25, `${[...under].join(', ')}; ${inSky} times in the sky`);
   await page.setViewportSize({ width: 1280, height: 720 });
 }
 
