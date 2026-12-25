@@ -40,7 +40,11 @@ One height each on the map; the survey has several. Metres above the sea; in the
 - **Hall 2455, 2799** along the motorway: 25.4 in the north, about 21.8 along the middle, 15 to 16 along the west side and round the edges.
 - **Office of three wings 3125, 3335**: 110.4, 107 and 107 to 108, a hall at 102 to the west, courts at 99 between, an open loading yard at 3122, 3360 (photo); round stairs up to 116 and 111.
 - **Office of 2002, 3226, 3589** (year: its owner's reports): 111.2 round the yards, 121.7 and 130 in the north, 130.6 in the south, a hall at 115.6.
-- **Measured:** the levels. **Read off the photo:** most lines between the parts, the panels, that the three wings have ridged roofs of sheet. **Guessed:** every wall and window of both offices and the hall, the slope of the wings' roofs.
+- **Measured:** the levels. **Read off the photo:** most lines between the parts, the panels, that the three wings have ridged roofs of sheet. 
+- **Asphalt that the map does not know** (photo of 2025; `YARDS` in `pipeline/asphalt_yards.py`): the court between the four towers (2725, 2680), in front of the garages (2800, 2705), the car park by the pitch
+  (2857, 2665), round the northern point house (2590, 2505), beside the street at (2545, 2450), and between the third slab and the pavilion (2550, 2680).
+
+**Guessed:** every wall and window of both offices and the hall, the slope of the wings' roofs.
 - **Not done:** the third round stair (3166, 3345), the glass pyramid between the wings, cars in the yards of the office of 2002.
 
 ## Däckshuset, Smörgatan 23 to 27 (3023, 3048), Erik Friberger 1960

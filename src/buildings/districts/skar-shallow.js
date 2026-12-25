@@ -15,10 +15,10 @@ export const LOOKS = {
   shallowWing: flat('#c9d2cd', '#d4d9d5'),
   shallowDark: shallow('#484f55'),
   shallowGreen: shallow('#5f6a67'),
-  shallowWhite: shallow('#c9d2cd'),
+  shallowWhite: shallow('#c9d2cd', { ridge: [-0.2, 0.98] }),
   shallowHipped: shallow('#566066', { roof: 'hipped' }),
-  // The widest one: rows of glass on both sides of its ridge.
-  shallowGlazed: shallow('#474f56', { roof: 'hipped', works: [{ at: [2686.8, 2113.7, 2690, 2113, 2692.3, 2123.1, 2689.1, 2123.8], skin: 'glass', walls: 1.8, rise: 0.5 }] }),
+  // The widest one, nearly square: a long glass roof across its top.
+  shallowGlazed: shallow('#474f56', { roof: 'hipped', works: [{ at: [2690, 2113, 2692.3, 2123.1, 2689.1, 2123.8, 2686.8, 2113.7], skin: 'glass', walls: 2, rise: 0.5 }] }),
 };
 
 // Middle of each house on the map (x east, z south, metres), by look.
@@ -29,8 +29,4 @@ const HOUSES = [
   [2813, 2227.7, 'shallowWhite'], [2815.6, 2234.3, 'shallowWhite'], [2807.1, 2231.9, 'shallowWing'],
 ];
 
-export function settle(buildings) {
-  const found = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (b.look === 'shallowWhite') b.gables = 'V'; // their ridges run north to south, across the longer side
-  return found;
-}
+export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

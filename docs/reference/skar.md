@@ -55,6 +55,6 @@ the garages (only their roofs are seen from the air); all heights there are the 
 - **The yard of Skårsskolan and the two nurseries beside it** (`src/yards/skar-play.js`): fields of green rubber and artificial grass, gravel, pits of sand, and what stands on them, each where the photo of 2025 shows it, to about
   half a metre. From above it is often a **guess** which sort a thing is. **Not done:** the low curved wall, the bike rack, a painted circle, the timber edges of the pits.
 - **The villas with flat or nearly flat roofs in the south** (`src/buildings/districts/skar-shallow.js`, ten houses between z 1980 and 2330): the photo of 2025 shows dark, green-grey, blue-grey or white sheet and
-  felt to a thin edge, no pale parapet. Two have a shallow ridge along the house, one three-part white one steps, two are hipped, one of them with glass along its ridge. Two are cut into a main part and lower ones
+  felt to a thin edge, no pale parapet. Two have a shallow ridge along the house, one three-part white one steps, two are hipped, one of them with a long glass roof across its top. Two are cut into a main part and lower ones
   (`pipeline/blocks/skar_shallow.py`); the low parts' heights (2.8 and 3 m), all pitches (0.15) and walls are guesses. The orange awnings at (2709, 2233) are left out.
 - **The six homes behind Sankt Sigfridsgatan** (2126, 1313) (`pipeline/blocks/skar_steps.py`): one outline on the map, six flat roofs in steps and a garage in the north. Eaves of the homes measured; the garage's 2.4 m is a **guess**.
