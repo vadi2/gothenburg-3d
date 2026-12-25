@@ -9,7 +9,7 @@ import { giveDoors } from './entrances.js';
 import { houseAt } from './settle.js';
 
 const TILE = { roof: 'gabled', tiles: 1 }, SLATE = ['#474a4e', '#4c4f53'];
-const SOUTH = [-0.3, -0.95], NORTH = [0.3, 0.95], WEST = [-1, 0], EAST = [1, 0], RED = '#8d4f42', PALE = '#cfcdc6', PLINTH = [0.7, '#a39e92'];
+const SOUTH = [-0.3, -0.95], NORTH = [0.3, 0.95], WEST = [-1, 0], EAST = [1, 0], DUE_SOUTH = [0, -1], RED = '#8d4f42', PALE = '#cfcdc6', PLINTH = [0.7, '#a39e92'];
 /** A post-war house with gables whose chimneys, dormers and balconies stand where the aerial photo shows them. */
 const ridged = (more) => ({ ...TILE, style: LAMELLA, pitch: 0.5, stack: 0, lights: 0, ...more });
 /** Balconies on the south side only, at these parts of its length from west to east. */
@@ -43,16 +43,16 @@ export const LOOKS = {
   bjurShop: { style: LAMELLA, hall: 1, plain: 1, walls: ['#a8a396'], roof: 'flat', cap: '#6d6a62' }, // one floor beside them
   bjurTower: { style: LAMELLA, plain: 1, walls: ['#b39c6a'], brick: 1, roof: 'hipped', pitch: 0.55, sheet: ['#7fae9b'] },
   // Three floors round open yards, from west to east. A stack of balconies on each side of a stairwell, where the photo shows their rails beyond the eaves; those on the first one's west side lie in shadow and are partly guessed. A stack in the same bay as a door is left out, so they stand beside those of DOORS.
-  bjurYard1: { ...YARD, balcony: [onWall(WEST, [0.04, 0.188, 0.281, 0.374, 0.46, 0.561, 0.646, 0.747, 0.825]), onWall([0, -1], [0.092, 0.168, 0.373, 0.447, 0.652, 0.73, 0.932])] },
+  bjurYard1: { ...YARD, balcony: [onWall(WEST, [0.04, 0.188, 0.281, 0.374, 0.46, 0.561, 0.646, 0.747, 0.825]), onWall(DUE_SOUTH, [0.092, 0.168, 0.373, 0.447, 0.652, 0.73, 0.932])] },
   bjurYard2: { ...YARD, balcony: [
     onWall(WEST, [0.074, 0.185, 0.272, 0.459, 0.531, 0.728, 0.845, 0.914]),
-    onWall([0, -1], [0.064, 0.251, 0.345, 0.595, 0.667, 0.943], 20, 57), // the north wing, to the yard
-    onWall([0, -1], [0.102, 0.211, 0.355, 0.466, 0.592, 0.691, 0.837, 0.939], 57), // the south wing, to the street
+    onWall(DUE_SOUTH, [0.064, 0.251, 0.345, 0.595, 0.667, 0.943], 20, 57), // the north wing, to the yard
+    onWall(DUE_SOUTH, [0.102, 0.211, 0.355, 0.466, 0.592, 0.691, 0.837, 0.939], 57), // the south wing, to the street
   ] },
   bjurYard3: { ...YARD, balcony: [
     onWall(WEST, [0.089, 0.199, 0.285, 0.476, 0.555, 0.748, 0.859, 0.932]),
-    onWall([0, -1], [0.089, 0.277, 0.348, 0.619, 0.692, 0.959], 20, 57),
-    onWall([0, -1], [0.129, 0.232, 0.375, 0.475, 0.617, 0.707, 0.84, 0.948], 57),
+    onWall(DUE_SOUTH, [0.089, 0.277, 0.348, 0.619, 0.692, 0.959], 20, 57),
+    onWall(DUE_SOUTH, [0.129, 0.232, 0.375, 0.475, 0.617, 0.707, 0.84, 0.948], 57),
   ] },
   // Only two stacks, at the south end of the side to the street, and a small gable of pale sheet over each entrance.
   bjurYard4: { ...YARD, balcony: onWall(EAST, [0.052, 0.153]), frontons: ENTRANCES_4.map(([x, z]) => ({ at: [x, -z], bays: 1, gable: [[1, 0], [0, 1.4]], deep: 2.4, sheet: '#d3d2cc' })) },
@@ -128,7 +128,8 @@ const HOUSES = [
 ];
 
 const GABLED = ['stockholmHouse', 'gothenburgHouse', 'bjurLoft', 'bjurLofts'];
-const YARDS = ['bjurYard1', 'bjurYard2', 'bjurYard3', 'bjurYard4'], TOPPED = ['malmoHouse', ...YARDS, 'bjurPoint']; // what stands on their roofs: bjurslatt-tops.js
+const NO_PANES = ['bjurYard1', 'bjurYard2', 'bjurYard3', 'bjurYard4', 'bjurPoint'];
+const TOPPED = ['malmoHouse', ...NO_PANES]; // what stands on their roofs: bjurslatt-tops.js
 
 export function settle(buildings) {
   const placed = settlePostwar(buildings, HOUSES);
@@ -136,7 +137,7 @@ export function settle(buildings) {
     if (GABLED.includes(b.look)) b.rs = 'gabled'; // the map says hipped, the aerial photo gabled
     if (b.look === 'malmoHouse') b.rc = LOOKS.malmoHouse.felt; // settlePostwar() leaves the colour of the map
     if (TOPPED.includes(b.look)) b.tops = houseAt(TOPS, b.r[0])?.[2];
-    if (YARDS.includes(b.look) || b.look === 'bjurPoint') b.panes = ''; // what the photo shows, nothing left to chance
+    if (NO_PANES.includes(b.look)) b.panes = ''; // what the photo shows, nothing left to chance
   }
   giveDoors(buildings, DOORS.flat());
   return placed;
