@@ -138,6 +138,35 @@ export function insetFree(r, d, fixed) {
   return flips(r, out) ? null : out;
 }
 
+/** As insetFree, but bays and steps in the wall of less than `jog` metres don't bend the ring inside: their corners get the point of it that lies across from them. */
+export function insetPastBays(r, d, fixed, jog) {
+  const n = r.length, kept = [];
+  for (let i = 0; i < n; i += 2) kept.push(i);
+  for (;;) {
+    let least = jog, at = -1;
+    for (let j = 0; j < kept.length && kept.length > 4; j++) {
+      const h = kept[(j + kept.length - 1) % kept.length], i = kept[j], k = kept[(j + 1) % kept.length];
+      if (fixed[(i + n - 2) % n] || fixed[i]) continue;
+      const off = toSegment(r[i], r[i + 1], r[h], r[h + 1], r[k], r[k + 1]);
+      if (off < least) { least = off; at = j; }
+    }
+    if (at < 0) break;
+    kept.splice(at, 1);
+  }
+  const main = insetFree(kept.flatMap((i) => [r[i], r[i + 1]]), d, Object.fromEntries(kept.map((i, j) => [j * 2, fixed[i]])));
+  if (!main) return null;
+  const out = new Array(n);
+  for (let j = 0; j < kept.length; j++) {
+    const i = kept[j], k = kept[(j + 1) % kept.length], l = (j + 1) % kept.length, ax = main[j * 2], ay = main[j * 2 + 1], bx = main[l * 2] - ax, by = main[l * 2 + 1] - ay, len = bx * bx + by * by || 1;
+    out[i] = ax; out[i + 1] = ay;
+    for (let v = (i + 2) % n, last = 0; v !== k; v = (v + 2) % n) {
+      last = Math.max(last, Math.min(1, ((r[v] - ax) * bx + (r[v + 1] - ay) * by) / len));
+      out[v] = ax + bx * last; out[v + 1] = ay + by * last;
+    }
+  }
+  return out;
+}
+
 /** The ring without corners that stand out less than `d` metres from the line between their neighbours, smallest first. */
 export function withoutJogs(r, d) {
   const out = [...r];

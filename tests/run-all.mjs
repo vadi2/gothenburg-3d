@@ -106,9 +106,9 @@ if (full) {
 // Tests that use lib/city-page.mjs: one after another on the same loaded page. Two pages at most: one takes up to 4 GB, and with three the
 // machine ran out of memory. Read after the change of folder above, so that a full run looks at the tests of the commit.
 const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
-const says = (words) => (t) => readFileSync(join('tests', `${t}.mjs`), 'utf8').includes(words);
-const DRAW = SHARE.filter(says('cityPage({ draws: true')); // pictures of the shared city
-const memory = (t) => MEMORY[t] ?? (says('playwright')(t) || says('-page.mjs')(t) ? LITTLE : WITHOUT_BROWSER);
+const says = (words) => (t) => words.test(readFileSync(join('tests', `${t}.mjs`), 'utf8'));
+const DRAW = SHARE.filter(says(/cityPage\(\{[^}]*draws: true/)); // pictures of the shared city
+const memory = (t) => MEMORY[t] ?? (says(/playwright|-page\.mjs/)(t) ? LITTLE : WITHOUT_BROWSER);
 // So that both halves take about as long: the tests on a shared city are in the first, except the longest, and to fill it up some of the others.
 const inFirst = (t) => (SHARE.includes(t) ? t !== 'bike-share-docks' : ['smoke', 'map', 'cinematic', 'houses-drawn'].includes(t));
 let tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))

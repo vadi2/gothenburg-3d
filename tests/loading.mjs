@@ -149,14 +149,17 @@ if (part !== 1) {
         let game;
         Object.defineProperty(window, '__game', { get: () => game, set(g) {
           game = g;
+          const { errors } = g, push = errors.push.bind(errors);
+          window.__gone = []; errors.push = (...e) => { window.__gone.push(performance.now()); return push(...e); }; // when each was given up
           for (const n of ['one', 'two']) g.ctx.background(n, new Promise(() => {}));
           g.ctx.background('slow', new Promise((r) => { setTimeout(r, 3000); }).then(() => { window.__slow = true; }));
         } });
       });
     });
     await isReady(page);
-    const { errors, slow, background } = await page.evaluate(() => ({ errors: window.__game.errors, slow: window.__slow, background: window.__game.ctx.timings.background }));
-    check('early work that never gets done is given up once, together, and nothing else with it', errors.length === 2 && slow && background < 110_000 && !said.some((t) => t.includes('started without waiting')), JSON.stringify([errors, slow, background]));
+    // How long the start takes in all depends on the machine. Given up one after the other they would be 60 s apart.
+    const { errors, slow, gone } = await page.evaluate(() => ({ errors: window.__game.errors, slow: window.__slow, gone: window.__gone }));
+    check('early work that never gets done is given up once, together, and nothing else with it', errors.length === 2 && slow && gone[1] - gone[0] < 30_000 && !said.some((t) => t.includes('started without waiting')), JSON.stringify([errors, slow, gone.map(Math.round)]));
     await page.context().close();
   }
   {

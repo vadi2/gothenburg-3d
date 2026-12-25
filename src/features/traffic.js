@@ -681,15 +681,16 @@ export default {
     }
 
     // ---------- people on foot
-    // Drivers see the people that are drawn: people.js keeps where they stand in its instanced meshes.
+    // Drivers see the people that are drawn: people.js keeps where they stand in its instanced meshes, scanned.js (which comes later) in a list like one.
+    const CROWDS = ['people-close', 'people-near', 'people-far', 'people-scanned'];
     const FOOT = 6, footCells = new Map(), crowd = [];
-    let crowds = null;
+    let crowds = [];
     function watchPeople() {
       if (frame % 3) return;
-      crowds ||= ctx.scene.getObjectByName('people-near') && ['people-close', 'people-near', 'people-far'].map((n) => ctx.scene.getObjectByName(n)).filter(Boolean);
+      if (crowds.length < CROWDS.length) crowds = CROWDS.map((n) => ctx.scene.children.find((o) => o.name === n)).filter(Boolean);
       for (const [k, c] of footCells) if (c.length) c.length = 0; else footCells.delete(k);
       let n = 0;
-      for (const mesh of [...(crowds || []), ...(ctx.cyclists?.meshes || [])]) {
+      for (const mesh of [...crowds, ...(ctx.cyclists?.meshes || [])]) {
         const m = mesh.instanceMatrix.array, size = mesh.instanceMatrix.count;
         if (!mesh.visible || !m) continue;
         for (let i = 0, o = 0; i < Math.min(mesh.count, size); i++, o += 16) {

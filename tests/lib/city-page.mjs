@@ -85,7 +85,11 @@ export async function cityPage({ x = 0, z = 0, t = null, draws = false } = {}) {
     // What the loading screen handed to the graphics card takes 1.4 GB of memory here. It never comes back: run-all.mjs gives a page to the tests that draw first.
     const lost = ctx.renderer.getContext().isContextLost();
     if (draws && lost) throw new Error('this page cannot draw any more: a test without draws: true has used it');
-    if (!draws && !lost) ctx.renderer.forceContextLoss();
+    if (!draws && !lost) {
+      const gl = ctx.renderer.getContext();
+      ctx.renderer.forceContextLoss();
+      gl.readPixels = () => { throw new Error('nothing is drawn on this page: a test that draws says cityPage({ draws: true })'); };
+    }
     player.autopilot = null;
     ctx.sky.rain = 0;
     ctx.sky.setTime(t ?? window.__start.time);
