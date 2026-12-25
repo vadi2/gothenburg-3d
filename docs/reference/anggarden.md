@@ -87,3 +87,6 @@ of 1945, the tarred villas, the teachers' house, the garages and Stora Änggård
   The three villas of 1938 throw the shadow of a top floor that is set back; how far (2.4 m) is a guess.
 - **The tram hall at Slottsskogsvallen** has two roofs, dark felt on the northern third, pale sheet on the rest: cut in `pipeline/blocks/anggarden.py`. Its yard with the tracks is paved (`pipeline/asphalt_yards.py`); it was lawn. The orange walls are
   OpenStreetMap's; windows, gates and that they are brick are guesses.
+
+**Kitchen garden by the pitch south of Doktor Fries Torg** (x 270 to 311, z 2848 to 2885): the photo of 2025 shows about thirty small beds on grass, a fence round them. The map calls it a garden, so it
+was bare lawn; it is now an allotment area like the others. Which bed has which crop is invented.

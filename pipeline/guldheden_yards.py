@@ -3,8 +3,14 @@
 Usage: python3 -I pipeline/guldheden_yards.py [DATA_DIR]   (default: public/data)
 Run after pitches.py, which makes the file anew. The map has these yards as lawn. Traced on the city's aerial photo of 2025, metres of the
 game (x east, z south); see docs/reference/anggarden.md. Later ones lie on top of earlier ones. Running it twice changes nothing.
+It also makes the kitchen garden by the pitch at Doktor Fries Torg, "garden" in the map, a place of vegetable beds -> landuse.json.
 """
 import json, pathlib, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import pack
+
+BEDS = (3111, -28644)  # the first corner of its outline
 
 YARDS = [
     # Guldhedsskolan, the east yard: from the path in the north round the pavilions to the long house, the cars south of the low wing.
@@ -43,6 +49,13 @@ def main(data):
     pitches = [p for p in pitches if p not in ours] + ours
     path.write_text('{"pitches":[\n' + ",\n".join(json.dumps(p, separators=(",", ":")) for p in pitches) + "\n]}\n")
     print(f"{len(ours)} pieces of ground in {path}")
+    path = path.with_name("landuse.json")
+    layer = json.loads(path.read_text())
+    garden = next((l for l in layer["landuse"] if tuple(l["r"][0][:2]) == BEDS), None)
+    if garden is None:
+        sys.exit(f"no garden begins at {BEDS}")
+    garden["c"] = "allotments"
+    pack.write_layer(path, layer)
 
 
 if __name__ == "__main__":
