@@ -78,6 +78,7 @@ import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslattNorth from './krokslatt-north.js';
 import * as krokslattNorthHomes from './krokslatt-north-homes.js';
+import * as krokslattNorthOffices from './krokslatt-north-offices.js';
 import * as krokslattNorthRoofs from './krokslatt-north-roofs.js';
 import * as johannebergNorth from './johanneberg-north.js';
 import * as johannebergRoofs from './johanneberg-roofs.js';
@@ -134,6 +135,8 @@ import * as kallebackOffice from './kalleback-office.js';
 import * as kallebackHill from './kalleback-hill.js';
 import * as krokslattSlope from './krokslattSlope.js';
 import * as molndalsvagen from './molndalsvagen.js';
+import * as flojelbergsgatan from './flojelbergsgatan.js';
+import * as molndalTops from './molndal-tops.js';
 import * as molndal from './molndal.js';
 import * as majberget from './majberget.js';
 import * as majorna from './majorna.js';
@@ -169,6 +172,7 @@ import * as skarLate from './skar-late.js';
 import * as skarShallow from './skar-shallow.js';
 import * as worksRoofs from './works-roofs.js';
 import * as southEdge from './south-edge.js';
+import * as molndalFloors from './molndal-floors.js';
 import * as lackareback from './lackareback.js';
 import * as easternWoods from './eastern-woods.js';
 import * as skarSouth from './skar-south.js';
@@ -177,8 +181,12 @@ import * as rangeltorp from './rangeltorp.js';
 import * as skarPairs from './skar-pairs.js';
 import * as skarNorth from './skar-north.js';
 import * as skarRoofs from './skar-roofs.js';
+import * as skarTins from './skar-tins.js';
 import * as skarVillas from './skar-villas.js';
 import * as skarClay from './skar-clay.js';
+import * as skarDoors from './skar-doors.js';
+import * as skarDormers from './skar-dormers.js';
+import * as skarFelt from './skar-felt.js';
 import * as skarFlats from './skar-flats.js';
 import * as skarPanels from './skar-panels.js';
 import * as slakthuset from './slakthuset.js';
@@ -186,6 +194,7 @@ import * as sahlgrenska from './sahlgrenska.js';
 import * as medicinareberget from './medicinareberget.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
+import * as slottsberget from './slottsberget.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
@@ -224,7 +233,7 @@ const DISTRICTS = [
   hangmattan,
   egnahem,
   krokslattNorth,
-  krokslattNorthHomes,
+  krokslattNorthHomes, krokslattNorthOffices,
   eklandagatan,
   eriksberg,
   eriksbergDocks,
@@ -330,6 +339,8 @@ const DISTRICTS = [
   parkgatan,
   worksRoofs,
   parkingWest,
+  flojelbergsgatan, // before molndal: five of its works
+  molndalTops,
   molndal,
   porslinsfabriken,
   ringon,
@@ -341,6 +352,7 @@ const DISTRICTS = [
   skarLate,
   skarShallow,
   southEdge,
+  molndalFloors, // after the looks: only floors
   lackareback,
   easternWoods,
   skarFlats,
@@ -348,6 +360,10 @@ const DISTRICTS = [
   skar,
   skarRoofs, // only roofs, and windows in the gables
   skarClay, // after the tables of Örgryte, Rangeltorp and Skår: more colour for their orange tiles
+  skarFelt, // after them too: which of their grey roofs are smooth, and how dark
+  skarDormers, // no looks, only what stands on roofs
+  skarTins, // no looks, only dormers and their colours
+  skarDoors, // no looks, only where doors are
   skarPanels, // only solar panels
   slakthuset,
   sahlgrenskaRoofs, // before the list for all of the hospital
@@ -355,6 +371,7 @@ const DISTRICTS = [
   medicinareberget,
   skanstorget,
   skatberget,
+  slottsberget,
   skeppsbron,
   stigberget,
   hokegardsgatan,
