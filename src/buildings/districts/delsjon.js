@@ -14,7 +14,7 @@ export const LOOKS = {
   // The camping ground: two rows of cabins under small gables, a third under nearly flat dark ones, and the houses with kitchens and showers.
   delsjoCabin: hut(RED, { pitch: 0.45 }),
   delsjoCabinFlat: hut(BROWN, { sheet: '#474c50', pitch: 0.08 }),
-  delsjoCampHouse: low(['#8a5a45', '#80523f'], { felt: '#858b88', cap: '#9a9d9b', board: 0.2 }),
+  delsjoCampHouse: { style: LAMELLA, walls: ['#8a5a45', '#80523f'], roof: 'skillion', sheet: '#6b7376', pitch: 0.2, ridge: [0.98, 0.21], falls: [3830, -600], plain: 1, noPlant: 1, stack: 0, grounded: 1 }, // each half rises to its north end
   delsjoCampShop: { style: LAMELLA, walls: ['#8a5a45'], roof: 'gabled', sheet: '#6b7376', pitch: 0.12, plain: 1, grounded: 1 },
   delsjoCampWing: low(['#8a5a45'], { felt: '#808482', cap: '#9a9d9b', board: 0.2 }),
 
@@ -46,7 +46,7 @@ const HOUSES = {
   delsjoCabin: [[3774.5, 275.7], [3792.3, 283.1], [3777.5, 286.6], [3794.9, 290.9], [3780.7, 297.6], [3796.7, 298.4], [3782.2, 305.6], [3797.3, 306.6], [3783.8, 313.4], [3797.7, 314.7],
     [3785.2, 321.1], [3799.3, 322.4], [3786.9, 329.1], [3800.6, 330.1], [3809.2, 343.4]],
   delsjoCabinFlat: [[3814.7, 353.2], [3814.4, 361.8], [3818.4, 369.1], [3817.6, 377.8], [3821.7, 385.2], [3821.2, 393.6], [3824.9, 401.2], [3824.6, 409.4], [3828.5, 416.9], [3828.2, 425.4]],
-  delsjoCampHouse: [[3798.6, 366.1], [3807.3, 408.6]],
+  delsjoCampHouse: [[3797, 359.2], [3799.4, 371.9], [3805.9, 401.3], [3808.1, 414.4]],
   delsjoCampShop: [[3830.8, 437.6]],
   delsjoCampWing: [[3831.2, 449.6]],
 

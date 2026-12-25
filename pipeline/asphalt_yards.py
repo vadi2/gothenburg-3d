@@ -109,6 +109,9 @@ YARDS = {
     "Skatås, before the sports centre": [[(4066, 338), (4097, 322.4), (4105, 321), (4116, 326), (4105, 331), (4095, 341), (4089, 348), (4071, 366), (4063.4, 352)]],
     "the yard of the halls by the lake": [[(4125.2, 1715.6), (4132.1, 1747.8), (4142.8, 1757), (4143.5, 1761.6), (4136.6, 1767.8), (4127.5, 1758.6), (4123.6, 1738.6), (4119.8, 1717.2)]],
     "Skatås, car park along the slope": [[(3985, 312.4), (3996, 313), (4013, 320), (4043, 333), (4056, 343), (4059, 351), (4048, 351), (4021, 345), (3993, 328), (3985, 331)]],
+    "the camping ground, lanes and pitches between the lawns east of x 3759": [[(3759, 348.5), (3777, 344.7), (3784, 346), (3787.5, 360), (3791, 376), (3794, 397), (3797, 415), (3800.5, 447), (3797, 452), (3790, 455), (3759, 455)]],
+    "the camping ground, bays by the northern houses": [[(3799.5, 379.5), (3806.5, 378), (3809, 390), (3802, 391.5)]],
+    "the camping ground, bays by the southern houses": [[(3809, 422), (3815.5, 420.5), (3818, 432), (3811.5, 434)]],
     "the camping ground, between the houses and the third row of cabins": [[(3804, 345), (3810, 341), (3814, 353), (3822, 396), (3828, 430), (3826, 446), (3822, 447), (3823, 455), (3811, 458), (3800, 450), (3798, 437), (3812, 433), (3816, 431), (3806, 385), (3803, 360)]],
     # Mölndal, beyond the southern edge of the map: what lies between the halls and offices of south-edge.json (T54, off the photo of 2021)
     "between K21 and the long house behind it": [[(2567, 4208), (2577, 4208), (2583, 4300), (2568, 4302)]],
