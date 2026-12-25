@@ -10,10 +10,10 @@ const plaster = (wall) => ({ style: LAMELLA, walls: [wall], tiles: 1 });
 
 /** Majviken 1 and 2: red plaster since 2014, white bands of windows between stacks of balconies behind glass, closed gables, a foot of granite. */
 const majviken = {
-  ...flat, board: 1.1, walls: [RED], gable: RED, ends: 0.3, foot: [2.9, '#66504a'],
+  ...flat, board: 0.7, walls: [RED], gable: RED, foot: [2.9, '#66504a'],
   dress: { fronts: [{ min: 20, every: 13, parts: [
     { from: 0, upto: 0.66, first: 1, bands: RED, every: 8, gap: 0.3, frame: WHITE }, { from: 0.66, upto: 0.95, first: 1, bands: '#8d9594', every: 3.7, gap: 0.05, frame: '#c6cccb' },
-    { from: 0.95, upto: 1, first: 1, bands: RED, every: 1, gap: 0.6, frame: RED },
+    { from: 0.95, upto: 1, first: 1, bands: RED, every: 1 },
   ] }] },
 };
 
@@ -21,20 +21,20 @@ export const LOOKS = {
   majviken,
   // Majviken 3, the bricks of 1968: shops behind slanting pillars, offices, then two floors of small windows over each long white band, and a terrace round the top floor.
   majvikenThree: {
-    ...flat, walls: [BRICK], brick: 1, hall: 9, set: [2.6, 1.6, '#b9b6ac', 1], gable: BRICK, ends: 0.3,
+    ...flat, walls: [BRICK], brick: 1, hall: 8, set: [2.6, 1.6, '#b9b6ac', 1], gable: BRICK,
     dress: { fronts: [{ min: 20, parts: [
       { ...all, bands: 1, only: [1], every: 3.6, gap: 0.3, frame: '#5b5f60' }, { ...all, bands: '#c9c7be', only: [2, 5], every: 4.5, gap: 0.05, frame: WHITE },
       { ...all, ground: '#a39e92', props: '#aaa598' },
     ] }] },
   },
-  majOrange: { ...flat, walls: ['#ad6a4e'], brick: 1, cap: '#565d60', hall: 8 },
-  majPoint: { ...plaster('#dfcd92'), plain: 1, hall: 8 },
-  majSlab: { ...plaster('#dfcd92'), rail: '#e3dcc6', hall: 4 },
+  majOrange: { ...flat, walls: ['#ad6a4e'], brick: 1, cap: '#565d60' },
+  majPoint: { ...plaster('#dfcd92'), plain: 1 },
+  majSlab: { ...plaster('#dfcd92'), rail: '#e3dcc6' },
   // Two point houses under grey felt: glazed white balconies on their side to the street.
-  majGrey: { ...plaster('#dedbd0'), tiles: undefined, roof: 'hipped', pitch: 0.2, felt: '#5f6b73', glazed: 1, hall: 6, balcony: { cols: [WHITE], every: 2, min: 12, to: [0.97, -0.2], both: 1 } },
-  gronaTall: { ...flat, walls: [BRICK], brick: 1, hall: 10, plain: 0, rail: WHITE },
+  majGrey: { style: LAMELLA, walls: ['#dedbd0'], roof: 'hipped', pitch: 0.2, felt: '#5f6b73', glazed: 1, balcony: { cols: [WHITE], every: 2, min: 12, to: [0.97, -0.2], both: 1 } },
+  gronaTall: { ...flat, walls: [BRICK], brick: 1, hall: 10, plain: 0, balcony: { cols: [WHITE], every: 3, min: 20, both: 1 } },
   gronaWing: { ...flat, walls: [BRICK], brick: 1, hall: 3 },
-  paternoster: { style: LAMELLA, plain: 1, walls: ['#9c826c'], brick: 1, pitch: 0.12, sheet: '#a9ccbd', cap: COPPER },
+  paternoster: { style: LAMELLA, plain: 1, walls: ['#9c826c'], brick: 1, pitch: 0.12, sheet: '#a9ccbd' },
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look. Their heights are measured.
