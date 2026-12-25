@@ -20,6 +20,9 @@ export function groundDoors(want, bays, row, rise, clear, steep = false) {
   return { door: level + 1, low };
 }
 
+/** The stairwells of a look's `wells` whose door has to stand down at the ground; the shader draws it in the others. */
+export const wellDoors = (wells, rise) => wells.filter((b) => (rise(b) <= STEPS[0] || rise(b) >= STEPS[1]) && rise(b) > REACH[0] && rise(b) < REACH[1]);
+
 /** `grounded: 2` for all houses of a table that get their doors from extrude.js: the doors stand on the real ground in front of them, also on a slope. */
 export function groundAll(looks) {
   for (const look of Object.values(looks)) if ((look.style === LAMELLA || look.style === MODERN) && !look.slab && !look.row && !look.terrace && !look.wells) look.grounded = 2;

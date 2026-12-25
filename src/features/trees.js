@@ -23,6 +23,7 @@ import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
 import { closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, shapeOf, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
+import { onPaddock } from '../yards/karralund-paddocks.js';
 import { byPlanks } from '../bridges/plank-shore.js';
 import { onSlipway } from '../bridges/slipway.js';
 import { trimByWalls } from './trees/by-walls.js';
@@ -502,7 +503,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
       yield;
       for (let x = x0; x < x1; x += STEP) {
         const px = x + grid() * STEP, pz = z + grid() * STEP, roll = grid();
-        const h = mask.at(px, pz) === WOOD && !byArbour(px, pz) && tall(px, pz);
+        const h = mask.at(px, pz) === WOOD && !byArbour(px, pz) && !onPaddock(px, pz) && tall(px, pz);
         const full = PER_HA * Math.min(CLOSER, Math.max(1, CLOSES / h));
         if (!h || (area !== city && inCity(px, pz)) || roll > full * MAX_GROVE * share) continue; // cheap reject before the noise
         // Under a closed roof of leaves the trees stand evenly.
