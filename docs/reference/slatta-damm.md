@@ -37,13 +37,14 @@ Assumed: that the brick is yellow, the brown of the panels, every window, and th
 | **-2388,-2446**, -2342,-2462 | Round the square: arcades, ground floor of natural stone, yellow brick above, bay windows, cornices with a profile; roof orange to the south, red-brown edges | Roofs nearly black: **to do** |
 | Tower on the square | Yellow brick, nine floors, hipped roof of sheet, a cornice of brick | |
 | **-2278,-2454**, -2223,-2446, -2140,-2438, -2079,-2431 | Angled blocks of three floors, hipped roofs of tiles, stone round the doors | |
-| **-2053,-2517** to -2165,-2538 | Four point houses on Scholandersgatan: plaster, hipped tiled roofs, the third with red dormers | Dormers missing |
-| **-2114,-2365** Malmöhuset, 1951 | One of three houses built to compare ways of building: yellow brick, steep tiles with dormers, stairwells in plaster, balconies of bare concrete to the south | No balconies: **to do** |
-| **-2199,-2373**, -2278,-2381 Stockholmshuset and Göteborgshuset, 1951 | Yellow roughcast, balconies outside the wall with railings of corrugated sheet | **To do** |
-| **-1915,-2350**, -1987,-2357 | Slabs with long balconies to the south | **To do** |
-| **-2044,-2365**, -2048,-2332 | A ridged roof with pale dormers on both slopes; a pale sheet roof | |
-| **-2354,-2388**, -2522,-2462 | Brown roof with two boxes for plant; a ridged roof with rows of pale boxes on both slopes | |
-| Gamla Björlandavägen, 1948 | Wooden houses of two floors, upright boards with battens, a row of red dormers along both slopes | Dormers missing: **to do** |
+| **-2053,-2517** to -2165,-2538 | Four point houses on Scholandersgatan: plaster, hipped tiled roofs, two pale chimneys at the ridge; the third (-2128,-2531) with new orange tiles and red dormers, one 3.6 m wide to the south, one each to the east and west | Dormers missing: **to do** |
+| **-2114,-2365** Malmöhuset, 1951 | One of three houses built to compare ways of building: two halves of 38 m, one set back 6 m, yellow brick, steep tiles; six balconies of bare concrete to the south on each, 1.5 m deep; red chimneys in pairs on the northern slope, two pale stairwell heads | Made; the flat recesses in the roof behind the balconies are not |
+| **-2199,-2373**, -2278,-2381 Stockholmshuset and Göteborgshuset, 1951 | Yellow roughcast, gabled roofs, eight small balconies to the south with railings of corrugated sheet; red chimneys in a row on the northern slope, six and eight of them | Made |
+| **-1915,-2350**, -1987,-2357 | Slabs with three stairwells and long balconies to the south, at the first one in pairs under glass, with three wide caps of sheet by the ridge; the second has new orange tiles | Made; that the balconies of the second are as long is a guess, the photo shows none clearly |
+| **-2044,-2365**, -2048,-2332 | A gabled roof with five pale dormers on each slope; six homes under pale sheet with four dark roof hatches | Made; the ends of the first are half hipped, here gabled |
+| **-2354,-2388**, -2522,-2462 | A brown roof with two wide pale boxes to the north; a roof whose loft became flats, with six pale dormers on each slope, 2 to 5 m wide | Made |
+
+Widths, places along the roof and colours in this table are read off the photo of 2025. Not known: how high the chimneys are, and every wall colour that the programme does not name.
 
 ## Low houses in the north and the villas
 
