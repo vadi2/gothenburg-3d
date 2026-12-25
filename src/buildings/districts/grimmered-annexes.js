@@ -24,13 +24,13 @@ const TILED = [
 
 // Two with a roof of another shape, seen in the photo: a turret, with a narrow window in each side on every floor and its way in through the house, and a wing of two floors. How steep they are is a guess, and so are the windows.
 const SHAPED = [
-  [-3632, 3381, { roof: 'pyramidal', pitch: 1, tight: 1, shut: 1 }],
+  [-3632, 3381, { roof: 'pyramidal', pitch: 1, tight: 1, shut: 1, sober: 2 }],
   [-3872, 3588, { roof: 'gabled', pitch: 0.5, ridge: [1, 0] }],
 ];
 const GABLED = { roof: 'gabled', pitch: 0.4 }; // how steep is a guess
 const UNDER_SLOPES = [...[...TILED, ...SLOPING].map(([x, z, fx, fz]) => [x, z, { roof: 'skillion', pitch: 0.4, falls: [fx, -fz] }]), ...SHAPED];
 
-const sloped = (roof) => ({ ...roof, stack: 0, sober: 1, plain: 1, lights: 0 });
+const sloped = (roof) => ({ stack: 0, sober: 1, plain: 1, lights: 0, ...roof });
 
 /** A paint as extrude.js mutes it on the house itself, which has the colour in `fc` and not in a look. */
 export const muted = (c) => { const { h, s, l } = new Color(c).getHSL({}, SRGBColorSpace); return `#${new Color().setHSL(h, Math.min(s, 0.42), Math.min(0.82, Math.max(0.3, l)), SRGBColorSpace).getHexString()}`; };
