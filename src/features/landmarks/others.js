@@ -9,7 +9,7 @@ const LION_STONE = paint('#918b80', 'granite'), LION_DARK = paint('#6f6a61', 'gr
 
 export default [
   { name: 'Skansen Lejonet', at: [1348, -789], origin: [1348, -789], heading: 0, door: [2.6, 11], build: lionRedoubt },
-  { name: 'Annedalskyrkan', at: [-759.7, 2231.1], origin: [-759.7, 2231.1], heading: 89.3, door: [-22.4, -0.5], hall: true, solids: [[[-23.6, -18], [-20.2, -18], [-20.2, -14.6], [-23.6, -14.6]]], build: annedal },
+  { name: 'Annedalskyrkan', at: [-759.7, 2231.1], origin: [-759.7, 2231.1], heading: 89.3, door: [24.4, 10], hall: true, solids: [[[-22.1, -17.8], [-18.5, -17.8], [-18.5, -14.2], [-22.1, -14.2]]], build: annedal },
 ];
 
 /** Skansen Lejonet, 1680s: a squat granite redoubt with four sharp points, a round upper storey, and a gilded lion on the roof. */
