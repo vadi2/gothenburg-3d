@@ -250,8 +250,9 @@ try {
     ctx.mode = 'ride';
     land(x, z);
     const layer = ctx.scene.getObjectByName('people-scanned'), { joints, data, stride } = layer.userData.bones, bind = new THREE.Matrix4(), body = new THREE.Matrix4();
-    const guests = () => ctx.crowd.groups.filter((g) => g.table && g.mode === 'sit' && !g.up).flatMap((g) => g.members.map((p, i) => ({ g, p, i }))).filter(({ p }) => p.glass && p.scan?.row >= 0);
+    const guests = () => ctx.crowd.groups.filter((g) => g.table && g.mode === 'sit' && !g.up && Math.hypot(g.x - x, g.z - z) < 35).flatMap((g) => g.members.map((p, i) => ({ g, p, i }))).filter(({ p }) => p.glass && p.scan?.row >= 0);
     for (let i = 0; i < 100 && guests().length < 6; i++) await step(30);
+    await step(40); // who was drawn at the place before keeps a row for a second
     // Where a joint is in the world: where it is in the model, moved by its matrix in the row of this person, then by the matrix of the body.
     const where = ({ scan }, name) => {
       const j = joints.indexOf(`Bip01_${name}`), o = scan.row * stride + j * 12, v = new THREE.Vector3().setFromMatrixPosition(bind.fromArray(scan.e.inverse, j * 16).invert());
