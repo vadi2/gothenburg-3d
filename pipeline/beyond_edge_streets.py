@@ -26,7 +26,8 @@ STRIPS = {name: box(*area).difference(CLIP) for name, (area, _) in beyond_edge.S
 AROUND = 100                           # m
 NOT = {"motorway", "trunk"}
 JOIN = 60                              # dm: so far apart may two halves of a street end on the line, after both were moved
-REACH = 1.5                            # m beyond the line, at least: a street that does is one of these, all others are the city's
+REACH = 1.5                            # m: a street that goes further beyond the line than this is one of these, not the city's
+SHORT = 30                             # m: so short a rest of a street of the city is as wide as the rest of it
 
 
 def fetch(raw, name):
@@ -54,8 +55,18 @@ def fetch(raw, name):
     return folder
 
 
-def beyond(line):
-    return not CLIP.buffer(REACH, join_style="mitre").contains(line)
+def line_of(s):
+    return LineString([(x / 10, y / 10) for x, y in zip(s["p"][::2], s["p"][1::2])])
+
+
+def beyond(s):
+    return s["t"] == "road" and not CLIP.buffer(REACH, join_style="mitre").contains(line_of(s))
+
+
+def without(segs):
+    """The streets without those of an earlier run, which stand together, from the first to the last that is beyond the line."""
+    there = [k for k, s in enumerate(segs) if beyond(s)]
+    return segs[:there[0]] + segs[there[-1] + 1:] if there else segs
 
 
 def streets(strip, raws, houses):
@@ -66,7 +77,7 @@ def streets(strip, raws, houses):
             continue
         for g, tunnel, flags, level, (no, ow) in stretches(r, g0, houses):
             for ln in lines(g.intersection(strip)):
-                if ln.length < 0.5 or not beyond(ln):
+                if ln.length < 0.5:
                     continue
                 s = {"t": "road", "c": r.get("class") or "unknown", "p": dm(ln.coords)}
                 if r.get("subclass"): s["sc"] = r["subclass"]
@@ -105,6 +116,10 @@ def join(new, city, strip):
         if d <= JOIN:
             o, j = there[k]
             s["p"][i:i + 2] = o["p"][j:j + 2]
+            if line_of(s).length < SHORT and all(s.get(k) == o.get(k) for k in ("c", "n", "ow")):
+                for k in ("w", "ln"):
+                    s.pop(k, None)
+                s.update({k: o[k] for k in ("w", "ln") if k in o})
         else:
             alone.append((s, i))
     met = {tuple(s["p"][i:i + 2]) for s, i in mine}
@@ -114,7 +129,7 @@ def join(new, city, strip):
 
 def main(raw, data):
     path, blds = data / "roads.json", json.loads((data / "buildings.json").read_text())["buildings"]
-    city = [s for s in json.loads(path.read_text())["segments"] if s["t"] != "road" or not beyond(LineString([(x / 10, y / 10) for x, y in zip(s["p"][::2], s["p"][1::2])]))]
+    city = without(json.loads(path.read_text())["segments"])
     added = []
     for name, strip in STRIPS.items():
         folder, (x0, y0, x1, y1) = fetch(raw, name), (v * 10 for v in strip.buffer(AROUND).bounds)
@@ -142,7 +157,8 @@ def main(raw, data):
         print(f"{name}: {len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, "
               f"{sum('w' in s for s in new)} with a width of their own. Without a street to join on the edge: {alone or 'none'}")
         added += new
-    pack.write_layer(path, {"segments": city + added})
+    added.sort(key=beyond)  # the few short pieces first, but for one: without() finds them between two that are beyond the line
+    pack.write_layer(path, {"segments": city + added[-1:] + added[:-1]})
 
 
 if __name__ == "__main__":
