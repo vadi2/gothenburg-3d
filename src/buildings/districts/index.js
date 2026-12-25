@@ -24,6 +24,7 @@ import * as smallRows from './small-rows.js';
 import * as westOddHouses from './west-odd-houses.js';
 import * as villaRoofsWest from './villa-roofs-west.js';
 import * as tolered from './tolered.js';
+import * as gamlaMasthugget from './gamla-masthugget.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
@@ -38,6 +39,8 @@ import * as annedalSlabs from './annedalSlabs.js';
 import * as konstepidemin from './konstepidemin.js';
 import * as hangmattan from './hangmattan.js';
 import * as hogsbo from './hogsbo.js';
+import * as beyondHogsbo from './beyond-hogsbo.js';
+import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
@@ -137,6 +140,7 @@ const DISTRICTS = [
   westOddHouses,
   villaRoofsWest, // only roofs
   tolered,
+  gamlaMasthugget,
   gamlestaden,
   garda,
   graberget,
@@ -144,6 +148,8 @@ const DISTRICTS = [
   gubbero,
   guldheden,
   hogsbo,
+  hogsbotorp,
+  beyondHogsbo,
   hogsbohojd,
   kalltorp,
   karlJohanstorget,
