@@ -2,9 +2,10 @@
 // Read off the city's aerial photo of 2025, where a strip of wall shows beside most roofs, and off photos in a thesis of 2022;
 // see docs/reference/kalleback.md, also for what is a guess.
 import { LAMELLA, LANDSHOVDING, WOOD } from '../styles.js';
+import { TOPS } from './kalleback-tops.js';
 import { settleHouses } from './settle.js';
 
-const WHITE = '#dfe0db', GOLD = '#a09371', ZINC = '#464b4e', CONCRETE = '#a19f99', COPPER = '#9cc3b4';
+const WHITE = '#dfe0db', GOLD = '#a09371', ZINC = '#464b4e', CONCRETE = '#a19f99', COPPER = '#9cc3b4', TAR = '#4f5558';
 const SOUTH = [0, -1], WEST = [-1, 0];
 const plaster = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, roof: 'gabled', pitch: 0.4, ...more });
 /** Slab with stairs to the north and wide balconies to the south, on the walls that stand out by a metre. */
@@ -16,24 +17,31 @@ const brick = (more) => ({ style: LAMELLA, walls: ['#8b5f50'], brick: 1, roof: '
 /** Kallebäcks Terrasser: windows of today, a ground floor of its own, roofs of dark sheet. */
 const fresh = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], foot: [4, CONCRETE], balcony: { cols: ['#4a4c4c'], every: 4 }, ...more });
 const block = (cols, more) => fresh(cols[0], { roof: 'gabled', tiles: 1, sheet: ZINC, pitch: 0.55, hues: { cols, every: 17 }, ...more });
-const GOLDEN = { roof: 'flat', balcony: { cols: [GOLD], every: 3, wide: 1 } }; // Smörgatan's towers
+const GOLDEN = { roof: 'flat', felt: '#a9a39b', balcony: { cols: [GOLD], every: 3, wide: 1 } }; // Smörgatan's towers, with pale terraces
 const ROSE = '#ab9288', SAGE = '#838d80', OCHRE = '#ada07f', TERRACOTTA = '#8b6158', CHARCOAL = '#514d4f';
+
+const redTower = tower('#785047', { brick: 1, cap: '#8a4b42', balcony: { cols: [WHITE], every: 4, to: SOUTH, both: 1 } });
+const brown = slab('#7f5243', WHITE, { felt: TAR }), cream = tower('#d3c49d', { brick: 1, felt: TAR, balcony: { cols: [WHITE], every: 4 } });
 
 export const LOOKS = {
   kalBoards: { style: LANDSHOVDING, walls: ['#ddd2ac', '#dcd6c2'], roof: 'gabled', tiles: 1, pitch: 0.5 },
   kalPlaster: plaster(['#e2dac4', '#e0d3b4', '#e4e0d4']),
   kalDormers: plaster(['#dfd2b6', '#e2dac8'], { dormers: 1, balcony: { cols: [WHITE], every: 4, to: WEST } }),
-  kalSlab: slab('#7f5243', WHITE),
-  kalSlabEven: slab('#7f5243', WHITE, { balcony: even(WHITE) }),
+  kalSlabNorth: brown,
+  kalSlabMiddle: brown,
+  kalSlabSouth: brown,
+  kalSlabEven: { ...brown, balcony: even(WHITE) },
   kalGreenRoof: slab('#b09a78', WHITE, { felt: '#b5d3c0', balcony: even(WHITE) }),
   kalGreenRoofJogs: slab('#b09a78', WHITE, { felt: '#b5d3c0' }),
   kalGreenRoofRed: slab('#b09a78', '#a8695c', { felt: '#b5d3c0', balcony: even('#a8695c') }),
   kalStudents: { style: LAMELLA, walls: ['#d6d2c6'], roof: 'flat', cap: '#c9cbc8', plain: 1 },
-  kalRedTower: tower('#785047', { brick: 1, cap: '#8a4b42', balcony: { cols: [WHITE], every: 4, to: SOUTH, both: 1 } }),
-  kalCreamTower: tower('#d3c49d', { brick: 1, balcony: { cols: [WHITE], every: 4 } }),
-  kalCopperTower: tower('#d3c49d', { brick: 1, cap: COPPER, board: 0.5, balcony: { cols: [WHITE], every: 4 } }),
-  kalStriped: tower('#a06f5e', { cap: '#8f969a', hues: { cols: ['#a06f5e', '#c5c9ca'], every: 5 }, balcony: { cols: [WHITE], every: 4, to: WEST, both: 1 } }),
-  kalGreyTower: tower('#bcc3c7', { cap: '#8f969a', balcony: { cols: [WHITE], every: 4, to: WEST, both: 1 } }),
+  kalRedTower: redTower,
+  kalRedTowerNorth: redTower,
+  kalCreamTower: cream,
+  kalCreamTowerSouth: cream,
+  kalCopperTower: { ...cream, cap: COPPER, board: 0.5 },
+  kalStriped: tower('#a06f5e', { felt: TAR, cap: '#8f969a', hues: { cols: ['#a06f5e', '#c5c9ca'], every: 5 }, balcony: { cols: [WHITE], every: 4, to: WEST, both: 1 } }),
+  kalGreyTower: tower('#bcc3c7', { felt: TAR, cap: '#8f969a', balcony: { cols: [WHITE], every: 4, to: WEST, both: 1 } }),
   kalLow: { style: LAMELLA, walls: ['#d6cbb0'], brick: 1, roof: 'flat', cap: '#e4e2da', balcony: { cols: [WHITE], every: 4, to: WEST } },
   kalLowTiled: plaster(['#ddd5c3'], { pitch: 0.35 }),
   kalBrick: brick(),
@@ -48,10 +56,10 @@ export const LOOKS = {
   kalDarkGold: fresh('#4b4a4d', GOLDEN),
   // The four towers inside the quarter.
   kalWhiteGrid: fresh('#d5d8da', { roof: 'flat' }),
-  kalBrownRibs: fresh('#5b5450', { roof: 'flat', cap: '#dcdcd8' }),
-  kalGreenRibs: fresh('#5d655f', { roof: 'flat' }),
-  kalRedPanels: fresh('#70504b', { roof: 'flat', cap: '#7c4a46' }),
-  kalCopperEdge: fresh('#7b857c', { roof: 'flat', cap: '#b98a5e' }),
+  kalBrownRibs: fresh('#5b5450', { roof: 'flat', felt: '#e2ded4' }),
+  kalGreenRibs: fresh('#5d655f', { roof: 'flat', felt: '#87949b' }),
+  kalRedPanels: fresh('#70504b', { roof: 'flat', felt: '#87949b' }),
+  kalCopperEdge: fresh('#7b857c', { roof: 'flat', felt: '#87949b' }),
   // Blocks round a yard, painted as if they were several houses side by side.
   kalYard: block([ROSE, SAGE, OCHRE, TERRACOTTA]),
   kalYardNorth: block([TERRACOTTA, '#c9c7c0', CHARCOAL, SAGE]),
@@ -75,14 +83,18 @@ const HOUSES = {
   kalBoards: [[2359, 2543], [2389, 2542], [2420, 2540]],
   kalPlaster: [[2418, 2349], [2437, 2310], [2408, 2386], [2409, 2429], [2416, 2471], [2507, 2465], [2355, 2434], [2459, 2268]],
   kalDormers: [[2522, 2342], [2527, 2423], [2581, 2443], [2619, 2448], [2583, 2398]],
-  kalSlab: [[2503, 2522], [2521, 2568], [2538, 2615]],
+  kalSlabNorth: [[2503, 2522]],
+  kalSlabMiddle: [[2521, 2568]],
+  kalSlabSouth: [[2538, 2615]],
   kalSlabEven: [[2557, 2661]],
   kalGreenRoof: [[2620, 2827]],
   kalGreenRoofJogs: [[2639, 2875]],
   kalGreenRoofRed: [[2602, 2780]],
   kalStudents: [[2544, 2716]],
-  kalRedTower: [[2592, 2729], [2599, 2696]],
-  kalCreamTower: [[2570, 2511], [2609, 2555]],
+  kalRedTower: [[2592, 2729]],
+  kalRedTowerNorth: [[2599, 2696]],
+  kalCreamTower: [[2570, 2511]],
+  kalCreamTowerSouth: [[2609, 2555]],
   kalCopperTower: [[2660, 2515], [2696, 2556]],
   kalStriped: [[2688, 2667], [2710, 2711]],
   kalGreyTower: [[2711, 2630], [2745, 2668]],
@@ -118,6 +130,7 @@ const HOUSES = {
   kalCedarDeck: [[2684, 3080]],
 };
 
-const ALL = Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look]));
+for (const look in TOPS) LOOKS[look] = { noPlant: 1, cap: LOOKS[look].walls[0], ...LOOKS[look], tower: TOPS[look].tower };
+const ALL = Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => (TOPS[look] ? [x, z, look, TOPS[look].h, 1] : [x, z, look])));
 
 export const settle = (buildings) => settleHouses(buildings, ALL, LOOKS);

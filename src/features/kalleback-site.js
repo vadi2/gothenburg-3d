@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { pointInRing } from '../core/geo.js';
 import { corners } from '../yards/kalleback-court.js';
 import { RING_BEDS, RING_BOXES, RING_PLAY } from '../yards/kalleback-ring.js';
+import { STEP_BEDS } from '../yards/kalleback-steps.js';
 import { BEDS, CABINS, CONTAINERS, HEAPS, SITE } from '../yards/kalleback-site.js';
 import { TERRACE_BEDS } from '../yards/skar-terraces.js';
 
@@ -71,7 +72,7 @@ export default {
       const road = ctx.nearestRoad(x, z, 5);
       return !RING_PLAY.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 0.4) && !boxes.some(([a, b]) => Math.hypot(x - a, z - b) < 1.1) && !ctx.blockedAt(x, z) && !(road && road.dist < road.seg.width / 2 + 0.4);
     };
-    for (const beds of [RING_BEDS, TERRACE_BEDS]) { // two places far apart, each drawn only when it is in sight
+    for (const beds of [[...RING_BEDS, ...STEP_BEDS], TERRACE_BEDS]) { // two places far apart, each drawn only when it is in sight
       const spots = [];
       for (const [i, bed] of beds.entries()) {
         const xs = bed.map((p) => p[0]), zs = bed.map((p) => p[1]), ring = bed.flat();

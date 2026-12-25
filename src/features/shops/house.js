@@ -124,6 +124,13 @@ export function awning(t, atlas, c, hw, top, look, rolled, shuts) {
   t.k = 0; t.t = 0;
 }
 
+/** A shop in a landmark model, which has its own windows, lit rooms and doors: only awnings over the windows. Returns where the hanging sign may begin. */
+export function modelFront(t, s, { atlas, T, shuts, h }) {
+  const { head, axes } = s.house.model, top = head - s.y, look = Math.floor(h('s') * (CANVAS.length + 2)), rolled = h('ro') < 0.35;
+  if (h('a') < T.awning) for (const u of axes) awning(t, atlas, u, 0.78, top, look, rolled, shuts);
+  return top + (axes.length ? 0.3 : 0.45); // over the awnings of a model that has its own
+}
+
 /** Everything on the wall. `o`: { atlas, type, light, late, night, group, shuts, h }. */
 export function houseFront(t, panes, s, o) {
   const { atlas, T, light, late, night, group, shuts, h } = o, { n, bw, door, rise, stone, arched } = s.house, f = atlas.fronts[s.look];
