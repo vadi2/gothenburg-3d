@@ -1,6 +1,6 @@
 // Kyrkbyn, 1951 to 1956: the homes round Kyrkbytorget, along Eketrägatan, Byalagsgatan and Inägogatan.
 // Sources, and which walls are seen and which are only assumed: docs/reference/kyrkbyn.md.
-import { LAMELLA, MODERN } from '../styles.js';
+import { FLOOR, LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const ORANGE = '#d08a6c', BROWN = '#9c7c6c'; // tiles as an air photo shows them: the map's colours are darkened in the game
@@ -12,14 +12,15 @@ const RAILS = { cols: ['#d9d3bd'], every: 3, min: 9 }, WHITE_RAILS = { cols: ['#
 
 // The two towers by the rock: every floor has its windows a step beside those below, and at the low end of the roof stands a
 // room under green sheet, with a corner left open as a terrace. `ring` was read off the city's aerial photo of 2025; the size of the windows is a guess.
-const SHIFT = [0, 1.7, 0.6, 2.3, 1.1, 0.2], FLOOR = 3.1;
+const SHIFT = [0, 1.7, 0.6, 2.3, 1.1, 0.2], TOWER_WHITE = '#dedcd4', TOWER_GREEN = '#6f9080';
+const ROUND = [[1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7]]; // a wall takes the first that fits
 const staggered = SHIFT.flatMap((u, floor) => [{ u: u + 0.3, w: 2, win: 2 }, { u: u + 4.1, w: 0.9, win: 1 }].map((p) => ({ ...p, y: [floor * FLOOR + 0.9, floor * FLOOR + 2.3] })));
 const ENTRANCE = { u: 6.2, w: 1.1, door: '#5c6367', over: 1, once: 1 };
-/** `door`: the side towards the drive between the two, where the entrance is assumed. */
+/** `door`: the side towards the drive between the two, one of ROUND, where the entrance is assumed. */
 const rockTower = (door, ring) => ({
-  style: LAMELLA, walls: ['#dedcd4'], blind: 1, gable: '#dedcd4', sheet: '#cdb981', roof: 'gabled', pitch: 0.4, tiles: 2, fresh: 1, plain: 1, trim: 1,
-  terrace: { unit: 7.4, white: '#6d7376', alike: 1, fronts: [[1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7]].map((to) => ({ to, parts: to[0] * door[0] + to[1] * door[1] > 0.95 ? [...staggered, ENTRANCE] : staggered })) },
-  tower: { ring, h: 23.4, wall: '#dedcd4', gable: '#dedcd4', blind: 1, cap: '#6f9080', deck: '#6f9080', noPlant: 1 },
+  style: LAMELLA, walls: [TOWER_WHITE], blind: 1, gable: TOWER_WHITE, sheet: '#cdb981', roof: 'gabled', pitch: 0.4, tiles: 2, fresh: 1, plain: 1, trim: 1,
+  terrace: { unit: 7.4, white: '#6d7376', alike: 1, fronts: ROUND.map((to) => ({ to, parts: `${to}` === `${door}` ? [...staggered, ENTRANCE] : staggered })) },
+  tower: { ring, h: 23.4, wall: TOWER_WHITE, gable: TOWER_WHITE, blind: 1, cap: TOWER_GREEN, deck: TOWER_GREEN, noPlant: 1 },
 });
 
 export const LOOKS = {

@@ -29,34 +29,39 @@ const ROWS = [
   ['E', 'S', [-3633, -959.7, -3629.5, -1000.3], [-3623.4, -958.8, -3619.9, -999.5]],
 ];
 
-/** The top floor as slabs on the roof: the head, the long strip with a box at the northern end of every home, the wall before the pits. */
+/** The top floor as slabs on the roof: the long strip with a box at the northern end of every home, the head, the wall before the pits. */
 function topFloor([street, head, west, east]) {
   const part = (line, i) => Math.hypot(line[2 * i + 2] - line[2 * i], line[2 * i + 3] - line[2 * i + 1]);
-  const lens = Array.from({ length: west.length / 2 - 1 }, (_, i) => (part(west, i) + part(east, i)) / 2), len = lens.reduce((a, b) => a + b, 0);
+  const lens = Array.from({ length: west.length / 2 - 1 }, (_, i) => (part(west, i) + part(east, i)) / 2);
+  let len = 0;
+  const ends = lens.map((l) => (len += l)); // where each straight part ends: the bends, and the end of the row
   /** `s` metres along the row from the north, `t` metres from its western edge, or from the eastern one where it is below 0; never quite on the wall below. */
-  const at = (s, t) => {
+  const at = ([s, t]) => {
     let i = 0, u = Math.min(len - 0.02, Math.max(0.02, s));
     while (i < lens.length - 1 && u > lens[i]) u -= lens[i++];
-    const on = (line, k) => line[2 * i + k] + (line[2 * i + 2 + k] - line[2 * i + k]) * (u / lens[i]);
-    const w = [on(west, 0), on(west, 1)], e = [on(east, 0), on(east, 1)], wide = Math.hypot(e[0] - w[0], e[1] - w[1]), f = (t < 0 ? wide + t : t) / wide;
+    const on = (line) => [0, 1].map((k) => line[2 * i + k] + (line[2 * i + 2 + k] - line[2 * i + k]) * (u / lens[i]));
+    const w = on(west), e = on(east), wide = Math.hypot(e[0] - w[0], e[1] - w[1]), f = (t < 0 ? wide + t : t) / wide;
     return [w[0] + (e[0] - w[0]) * f, w[1] + (e[1] - w[1]) * f];
   };
-  const between = (s0, s1) => lens.slice(0, -1).map((_, i) => lens.slice(0, i + 1).reduce((a, b) => a + b, 0)).filter((s) => s > s0 && s < s1);
-  /** Round from the north-east down the eastern side and back up the western one, `edge` its corners from south to north. */
-  const ring = (s0, s1, t1, edge) => [[s0, t1], ...between(s0, s1).map((s) => [s, t1]), [s1, t1], ...edge].flatMap(([s, t]) => at(s, t));
+  const bends = (s0, s1) => ends.filter((s) => s > s0 && s < s1);
+  /** A line along the row from north to south, and a strip between two of them: down the eastern side, back up the western one. */
+  const line = (s0, s1, t) => [s0, ...bends(s0, s1), s1].map((s) => [s, t]);
+  const strip = (s0, s1, tEast, tWest) => [...line(s0, s1, tEast), ...line(s0, s1, tWest).reverse()].flatMap(at);
 
-  const north = head === 'N', from = north ? HEAD : 0, to = north ? len : len - HEAD;
-  const homes = 1 + Math.round((len - HEAD_HOME) / HOME), pitch = (len - HEAD_HOME) / (homes - 1), box = street === 'W' ? 1.5 : 2.4, out = street === 'W' ? WALL : 0.02;
-  const starts = Array.from({ length: homes }, (_, i) => (north ? (i ? HEAD_HOME + (i - 1) * pitch : null) : i * pitch)).filter((s) => s !== null);
-  const bends = between(from, to), edge = [[to, PIT]];
-  for (const s of [...starts, ...bends].sort((a, b) => b - a)) {
-    if (bends.includes(s)) { if (!starts.some((o) => s >= o && s <= o + box)) edge.push([s, PIT]); } else edge.push([s + box, PIT], [s + box, out], [s, out], [s, PIT]);
-  }
-  edge.push([from, PIT]);
+  const north = head === 'N', from = north ? HEAD : 0, to = north ? len : len - HEAD, [box, out] = street === 'W' ? [1.5, WALL] : [2.4, 0.02];
+  const homes = Math.round((len - HEAD_HOME) / HOME), pitch = (len - HEAD_HOME) / homes; // without the one under the head
+  const starts = Array.from({ length: north ? homes : homes + 1 }, (_, i) => (north ? HEAD_HOME : 0) + i * pitch); // under a northern head there is no box
+  const edge = [ // the western side: round every box, and the bends between them
+    ...starts.flatMap((s) => [[s + box, PIT], [s + box, out], [s, out], [s, PIT]]),
+    ...bends(from, to).filter((b) => !starts.some((s) => b >= s && b <= s + box)).map((b) => [b, PIT]),
+  ].sort((a, b) => b[0] - a[0]);
+
   const slab = { wall: WHITE, gable: WHITE, blind: 1, cap: EDGE, h: TOP, noPlant: 1 };
-  const slabs = [{ ...slab, ring: ring(from, to, -0.02, edge) }];
-  slabs.push({ ...slab, h: TOP + 0.3, deck: DARK, ring: north ? ring(0, HEAD - 0.02, -0.02, [[HEAD - 0.02, 0.02], [0, 0.02]]) : ring(len - HEAD + 0.02, len, -0.02, [[len, 0.02], [len - HEAD + 0.02, 0.02]]) });
-  if (street === 'W') slabs.push({ ...slab, ring: ring(from, to, WALL, [[to, 0.02], ...between(from, to).reverse().map((s) => [s, 0.02]), [from, 0.02]]) });
+  const slabs = [
+    { ...slab, ring: [...line(from, to, -0.02), [to, PIT], ...edge, [from, PIT]].flatMap(at) },
+    { ...slab, h: TOP + 0.3, deck: DARK, ring: north ? strip(0, HEAD - 0.02, -0.02, 0.02) : strip(len - HEAD + 0.02, len, -0.02, 0.02) },
+  ];
+  if (street === 'W') slabs.push({ ...slab, ring: strip(from, to, WALL, 0.02) });
   return slabs;
 }
 

@@ -19,12 +19,11 @@ export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, 
   const nx = uy, nz = ux, front = d.fronts.find((f) => nx * f.to[0] - nz * f.to[1] > 0.8), doors = [];
   if (!front || L < d.unit * 0.8) return doors;
   const P = (u, y, out, a = 1, b = 1, l = 2, e = 9) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, a, b, l, e);
-  const flat = (u0, u1, y0, y1, out) => { const w = u1 - u0, h = y1 - y0; t.setNormal(nx, 0, nz); P(u0, y0, out, 0, 0, w, h); P(u1, y0, out, w, 0, w, h); P(u1, y1, out, w, h, w, h); P(u0, y1, out, 0, h, w, h); t.quad(); };
+  const flat = (u0, u1, y0, y1, out, s = 1) => { const w = u1 - u0, h = y1 - y0, [a, b] = s > 0 ? [u0, u1] : [u1, u0]; t.setNormal(nx * s, 0, nz * s); P(a, y0, out, 0, 0, w, h); P(b, y0, out, w, 0, w, h); P(b, y1, out, w, h, w, h); P(a, y1, out, 0, h, w, h); t.quad(); };
   const side = (u, y0, y1, o0, o1, s) => { t.setNormal(ux * s, 0, -uy * s); const [a, b] = s > 0 ? [o1, o0] : [o0, o1]; const w = Math.abs(o1 - o0), h = y1 - y0; P(u, y0, a, 0, 0, w, h); P(u, y0, b, w, 0, w, h); P(u, y1, b, w, h, w, h); P(u, y1, a, 0, h, w, h); t.quad(); };
   const level = (u0, u1, y, o0, o1, s) => { t.setNormal(0, s, 0); const [a, b] = s > 0 ? [o1, o0] : [o0, o1]; P(u0, y, a); P(u1, y, a); P(u1, y, b); P(u0, y, b); t.quad(); };
   const paint = (hex, flags = F_RAISED, own = 90, count = 1) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, own, count, flags); };
   const slab = (u0, u1, y0, y1, out, from = 0) => { flat(u0, u1, y0, y1, out); side(u0, y0, y1, from, out, -1); side(u1, y0, y1, from, out, 1); level(u0, u1, y0, from, out, -1); level(u0, u1, y1, from, out, 1); };
-  const back = (u0, u1, y0, y1, out) => { const w = u1 - u0, h = y1 - y0; t.setNormal(-nx, 0, -nz); P(u1, y0, out, 0, 0, w, h); P(u0, y0, out, w, 0, w, h); P(u0, y1, out, w, h, w, h); P(u1, y1, out, 0, h, w, h); t.quad(); };
   const low = (u) => ground(Math.min(1, Math.max(0, u / L)));
   const pane = (u0, u1, y0, y1, n, own, o) => {
     if (low((u0 + u1) / 2) > y0 + 0.1) return; // the lawn reaches over its sill
@@ -52,10 +51,12 @@ export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, 
         side(u0 + 0.02, p.y, p.y + 0.95, 0, p.deep, 1); side(u1 - 0.02, p.y, p.y + 0.95, 0, p.deep, -1);
       } else if (p.box) {
         const foot = bottom - base, off = p.off ?? 0, out = off + p.deep, reach = p.canopy ?? 0, [r0, r1] = i % 2 ? [u0, u1 + reach] : [u0 - reach, u1];
-        paint(p.box, 0); flat(u0, u1, foot, p.h, out); side(u0, foot, p.h, off, out, -1); side(u1, foot, p.h, off, out, 1); if (off) back(u0, u1, foot, p.h, off); if (!p.roof) level(u0, u1, p.h, off, out, 1);
+        paint(p.box, 0); flat(u0, u1, foot, p.h, out); side(u0, foot, p.h, off, out, -1); side(u1, foot, p.h, off, out, 1);
+        if (off) flat(u0, u1, foot, p.h, off, -1);
+        if (!p.roof) level(u0, u1, p.h, off, out, 1);
         if (p.win) pane(u0 + 0.35, u1 - 0.35, p.y[0], p.y[1], p.win, luck(0), out + 0.02);
         else if (p.door) { paint(p.door, F_RAISED, luck(9), GARAGE_DOORS); flat(u0 + 0.35, u1 - 0.35, low(mid), p.h - 0.3, out + 0.02); }
-        if (p.roof) paint(p.roof), slab(r0, r1, p.h, p.h + 0.16, out + 0.25, off && off - 0.25);
+        if (p.roof) { paint(p.roof); slab(r0, r1, p.h, p.h + 0.16, out + 0.25, off && off - 0.25); }
         solid.push([[u0, off], [u1, off], [u1, out], [u0, out]].flatMap(([u, o]) => [ax + ux * u + nx * o, -ay - uy * u + nz * o]));
       } else {
         paint(d.white); flat(u0 - 0.09, u1 + 0.09, Math.min(0, g), g + (p.over ? 2.6 : 2.2), 0.04);

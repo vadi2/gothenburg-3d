@@ -28,7 +28,7 @@ export const LOOKS = {
   // The older shops: two floors of yellow plaster under orange tiles.
   jattShops: { style: LAMELLA, walls: ['#d6c08c'], roof: 'gabled', felt: '#c98a5e', tiles: 2, plain: 1, hall: 2 },
   jattRow5: row(5, SOUTH), jattRow6: row(6, SOUTH), jattRow10: row(10, SOUTH), jattRow12: row(12, SOUTH), jattRow6W: row(6, WEST), jattRow6Red: row(6, WEST, { tip: '#a3564a' }),
-  // Three later point blocks by the crossing: salmon plaster, white balconies (their white corners are not made), low hipped roofs of grey sheet.
+  // Three later point blocks by the crossing: salmon plaster, white corners and balconies, low hipped roofs of grey sheet.
   jattPoint: { style: LAMELLA, walls: ['#cda491'], roof: 'hipped', pitch: 0.18, sheet: '#8b9396', fresh: 1, seed: 6, stretch: WHITE_CORNERS, balcony: { cols: ['#dcdcd6'], every: 2, to: [-0.45, -0.89] } },
   // Shop, boiler house and youth club, 1954: red brick and red tiles, and the tall chimney of the boilers.
   jattBoiler: { style: LAMELLA, walls: ['#7a443a'], brick: 1, felt: '#b06a58', tiles: 2, plain: 1, hall: 1,
