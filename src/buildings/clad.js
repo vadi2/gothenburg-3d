@@ -23,3 +23,6 @@ export function cladding(clad, ring, ax, ay, dx, dy, L) {
 export function stairLine({ width, min, col, seed }, L) {
   return L < min ? null : { from: 0.5 - width / L / 2, to: 0.5 + width / L / 2, col, seed };
 }
+
+/** Does a wall take the `fields` of a look? Every one over 14 m does, or with `span` and `to` those of that length that face that way. */
+export const onField = ({ span, to }, dx, dy, L) => (span ? L > span[0] && L < span[1] : L > 14) && (!to || (dy * to[0] - dx * to[1]) / L > 0.5);

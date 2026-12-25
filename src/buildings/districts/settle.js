@@ -43,3 +43,8 @@ export function settleHouses(buildings, houses, looks) {
   }
   return found;
 }
+
+/** Flat roofs with a `deck` keep that colour: the layer 'roofs' took a shadow or a lift house for some. `only`: for the looks whose names match. */
+export function keepDecks(buildings, looks, only = /./) {
+  for (const b of buildings) if (only.test(b.look) && looks[b.look]?.deck) b.rc = undefined;
+}
