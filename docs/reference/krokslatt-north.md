@@ -25,7 +25,8 @@ From the same two sources. Looks: `src/buildings/districts/krokslatt-north-homes
 | Slabs (1515, 1809), (1481, 1805) | low red-brown roofs with hips, both slopes nearly all solar panels, a pale ridge; the western one is four lengths, each a step to the side; two white lift houses on the other |
 | Patio (1487, 1763) | no roof but a paved deck at the end of the slab |
 | Twins (1399, 1964), (1408, 1995) | a grey ridge roof along the street with five white dormers, a second one behind it with three or four, a white terrace along its south side |
-| Low houses between the brick slabs (1468, 1904), (1442, 1959) | a low deck with a square court and a dark roof along its east side; a garden with paths on a deck |
+| Low house between the brick slabs (1468, 1904) | a low deck with a square court and a dark roof along its east side |
+| Garden (1442, 1959) | a lawn with paths and shrubs, level with the ground above it. The base map has the roof of something under it, 5 m high towards the car park in the west; the game has the garden only |
 | The row down Eklandagatan (1322, 1467) to (1364, 1544) | tiles towards the street, red towards the garden, every house its own dormers |
 
 `pipeline/krokslatt-north-sheds.json` has 24 houses and sheds that the map lacks, with the roof edge from the base map less the ground of the city's height model: glass

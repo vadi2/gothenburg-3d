@@ -55,19 +55,18 @@ export const LOOKS = {
   ]),
   northTwin: white(twin([1386.2, 1954.3])),
   northTwinSouth: white(twin([1394.9, 1985])),
-  // The low houses between the brick slabs: a deck with a court in it, and a garden on a deck.
+  // The low house between the brick slabs: a deck with a court in it.
   northPodium: { style: LAMELLA, walls: ['#7f4a3a'], brick: 1, roof: 'flat', felt: '#98908a', cap: '#c9c8c3', board: 0.5, works: [
     { at: field([1461.5, 1907.5], [1464, 1917], [1475.5, 1914]).quad(0, 0, 9.8, 11.9), skin: 'dark', walls: 0.2 },
     { at: field([1471, 1881], [1481.5, 1921], [1485.5, 1920]).quad(0, 0, 41, 4.1), skin: 'brown', walls: 0.4 },
   ] },
-  northGarden: { style: LAMELLA, walls: ['#7f4a3a'], brick: 1, shut: 1, plain: 1, roof: 'flat', felt: '#69743f', cap: '#a9a59c', board: 0.4, noPlant: 1 },
   northPatio: { style: LAMELLA, walls: ['#ab7f55'], brick: 1, shut: 1, plain: 1, roof: 'flat', felt: '#b0aca4', cap: '#8a6a55', board: 0.9, noPlant: 1 },
 };
 
 // [x, z of the middle of the house, look], as in settle.js
 const HOUSES = [
   [1515, 1809, 'northSolarStreet'], [1481, 1805, 'northSolarSlope'], [1487, 1763, 'northPatio'], [1399, 1964, 'northTwin'], [1408, 1995, 'northTwinSouth'],
-  [1468, 1904, 'northPodium'], [1442, 1959, 'northGarden'],
+  [1468, 1904, 'northPodium'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

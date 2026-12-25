@@ -22,7 +22,7 @@ Numbers such as 53-2 stay with their row.
 **Whose row it is.** Since 25 December the ground is split among 24 sessions, and a row belongs to the session whose ground it lies on. Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
 - **T51:** 51-11 to 51-19 · **T59:** 51-2, 51-10, 59-1, 59-2
 - **T52:** 52-1, 52-5, 52-7, 52-8, 52-10, 52-14, 52-18 to 52-25 · **T60:** 52-2, 52-3, 52-4, 52-9, 52-11, 52-12, 52-15, 52-16 · **T61:** 52-13, 61-1 to 61-8
-- **T53:** 53-7, 53-22, in 53-9 the houses south of z 2300 · **T65:** 53-6, 53-11, 65-1 to 65-10, the rest of 53-9 · **T62:** 62-1 to 62-6, 53-20, 53-21 · **T63:** 63-1 to 63-8, 53-19
+- **T53:** 53-7, 53-22, in 53-9 the houses south of z 2300 · **T65:** 53-6, 53-11, 65-5, 65-6, 65-8, the rest of 53-9 · **T62:** 62-1 to 62-6, 53-20, 53-21 · **T63:** 63-1 to 63-8, 53-19
 - **T54:** 54-8, 54-16, 54-17, 54-20, 54-22 to 54-34 · **T64:** 64-1 to 64-11
 - **T55:** 55-14 to 55-20 · **T66:** 55-9, 66-1
 - **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-1 to 67-11 · **T68:** 68-1 to 68-10, 56-3, 56-21, 56-22; T67's are 3926,-1573 in 68-1, and in 68-6 the northern court and the asphalt yard
@@ -68,7 +68,6 @@ Stand in A and are missing in the game. Place, area and eaves from M, as listed 
 - **T57:** none left; -2138,3521 and -2369,3582 stand since #1322.
 
 The three houses that stood in the game and not in A (2228,182; 2346,27; 2945,609) are gone since #1366.
-One stands still: 1442,1959, a low house 55 m long (65-2, T65).
 
 ## T51: Johanneberg, Landala, Landala Egnahem
 
@@ -128,16 +127,9 @@ One stands still: 1442,1959, a low house 55 m long (65-2, T65).
 | 53-20 | Toltorpskyrkan, 790,3798 | A box with eaves at 13.6 m and tall arched windows, under a black roof. | A low white wooden hall with a round window, under a hipped slate-grey roof, about as high as the villas. | A21 seen (short shadow); walls `toltorp.md` | 735,3860, 35 m up, yaw 20 |
 | 53-21 | Round the crossing south of it: slabs at 765,3724 and 706,3789, block at 747,3842 | Grey-brown to violet roofs on the slabs. The block has one flat brown roof at 16.5 m. | The slabs' roofs are nearly black. The block has a brown roof in two heights, with a pale edge round the upper part and a pale yard deck on its south side. | A21 seen | same |
 | 53-11 | Carlanderska sjukhuset, the dark wings round 1320,1650, and the domed tower, 1349,1618 | The dormers on the dark wings have red-brown tops. The dome is red-brown. The rest is right since #1214. | The dormers are as dark as the roof. The dome looks dark grey from above, but `carlanderska.md` calls it brown copper, from photos taken on the ground: look at those again before changing it; if anything it is darker and greyer. | A seen, against `carlanderska.md` | 1390,1560, 45 m up, yaw 210 |
-| 65-1 | The four rows at 1300,1920; 1290,1955; 1280,1990; 1270,2020 | Bright red-orange, smooth. | The first three a dull brown-pink, black-brown on the northern slope. The fourth paler and more orange, with about four wide raised dormers on the northern slope. | A and A21 seen | from above |
-| 65-2 | By the red slabs: 1442,1959; 1400,1963; 1409,1994 | 1442: a low white house 55 m long with a brown roof, against the slab. The other two white under wide beige tiled gables. | 1442: no house; a garden and parking. The other two: grey and white flat roofs in steps, with roof lights and terraces. | A seen | 1420,2010, 22 m up, yaw 0; and from above |
-| 65-3 | The offices at 1740,1990 and 1745,2050 | One flat black roof with small boxes. | Mid grey roofs in several heights, two blue glass pyramids (1716,1995 and 1738,2058), white plant houses, solar cells, an open court at 1728,2028. | A seen | from above |
-| 65-4 | The offices at 1800,2170 | Three plain roofs: red, dark grey, red-brown. | The northern: copper green on the north slope, pale orange on the south. The middle: dark grey with rows of slanted glass. The southern: pale brown-pink with roof windows. | A seen | from above |
 | 65-5 | The two long houses in line, x 1575 to 1680, z 1945 to 2080 | Plain near-black sheet roofs, a few small roof windows, an open gap between the two. | Blue-grey sheet with rows of dormers and small terraces cut in; a low brown link in the gap, 1617,2022. | A seen | from above |
-| 65-6 | The house at 1465,2190 | Bright orange tiles, one roof with the row east of it (1510,2205). | Purple-brown with several peaks and pale glass strips between them; the row to the east is a house of its own, orange. | A seen | from above |
-| 65-7 | The two rows at 1475,1800 and 1505,1805 | Plain red-brown tiles. | Solar cells on nearly the whole of both roofs. | A seen | from above |
+| 65-6 | The house at 1465,2190 | One ridge; brown since T65's roofs. | Several peaks and pale glass strips between them. | A seen | from above |
 | 65-8 | The rows at x 1480 to 1660, z 2080 to 2300 | Dark red-orange roofs. Lawn with footpaths in the lanes between the rows, for example 1545,2120 and 1645,2270. One shed in the northern part of the oval yard, 1605,2230. | Paler orange. The lanes are mostly paved, with small blue-grey porches or sheds along the houses. In the yard three long grey sheds and a green container. | A seen | from above |
-| 65-9 | 1960,2220 | One near-black roof. | The long wing pale blue-grey with a raised house in the middle (1953,2230), the eastern wing dark grey. | A seen | from above |
-| 65-10 | Two villas, 1432,2275 and 1407,2262 | The first near-black with moss, the second dark red. | The first pink-red in the west, grey in the east. The second grey-brown with moss. | A seen | from above |
 
 ## T54: Skår, Kallebäck, and houses outside the districts east of x 2000
 
