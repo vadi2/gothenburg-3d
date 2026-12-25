@@ -370,7 +370,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
       // Not across a real street, nor in gardens whose hedges are surveyed.
       const gone = (x, z) => surveyed(x, z) || isClear(x, z) || onStreet(ctx, x, z), fine = inRealStreets(...line[0]) || line.some((p) => surveyed(...p) || isClear(...p)) ? dense(mapped, 1) : [];
       if (fine.some((p) => gone(...p))) kept = shown(fine, gone);
-    } else if (kind !== BED && !highway) kept = shown(line, inRealStreets);
+    } else if (kind === BED) { if (dense(mapped, 1).some((q) => isClear(...q))) kept = []; } else if (!highway) kept = shown(line, inRealStreets);
     for (const part of kept) if (part.length > 1) runs.push([s, part]);
   }
   const level = ([x, z]) => drawnAt(x, z);
