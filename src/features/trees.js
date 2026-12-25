@@ -296,7 +296,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
   /** Off these streets and paths? stem: its radius, m, where it is known. */
   function clear(x, z, streets, stem = 0) {
     for (const { xz, width, cls } of streets) {
-      const d2 = (cls === 'cycleway' ? Math.max(1.3, width / 2 + 0.25) + stem : width / 2 + 0.5 + stem) ** 2; // trees stand right beside the asphalt of a cycle path, but nobody rides into one
+      const d2 = (Math.max(1.3, width / 2 + (cls === 'cycleway' ? 0.25 : 0.5)) + stem) ** 2; // trees stand right beside the asphalt of a cycle path, but nobody rides into one
       for (let i = 0; i < xz.length - 2; i += 2) if (distSqToSegment(x, z, xz[i], xz[i + 1], xz[i + 2], xz[i + 3]) < d2) return false;
     }
     return true;
