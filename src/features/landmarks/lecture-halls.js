@@ -6,7 +6,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { ROOM, UNLIT, at, edges, lid, wall } from './facade.js';
 
 const BRICK = paint('#b39a68', 'brick'), CONCRETE = paint('#aaa69c', 'step'), FASCIA = paint('#cfcfc9', 'step'), FELT = paint('#4c5154', 'roofing'), BLACK = paint('#22262a', 0), PALE = paint('#d9d8d0', 0), PINE = paint('#a9814f', 'wood');
-const WOOD = paint('#7d5233', 'wood'), BLUE = paint('#27365e', 0), DUCT = paint('#a9adad', 0), PANEL = paint('#cbcac3', 'step');
+const WOOD = paint('#7d5233', 'wood'), BLUE = paint('#26314a', 0), DUCT = paint('#a9adad', 0), PANEL = paint('#cbcac3', 'step');
 
 /** Outlines in metres of the world, `top` the eaves in metres above the sea, `foot` a spot on the lane and its height. By their number in the outline: `glass` walls of the sunken entrances, `middle` the front of the middle block, `gone` closed sheds of the map that are none: the canopy of the northern hall, drawn here with its door, and one on the lane, where the aerial photo has asphalt. */
 const HALLS = [
@@ -29,6 +29,11 @@ const PANES = { frame: WOOD, fw: 0.07, thick: 0.05 };
 /** Ground along a wall: the highest point of it. */
 const lie = (p, e) => Math.max(...[0.05, 0.35, 0.65, 0.95].map((t) => p.ground(...at(e, e.len * t, 0.4))));
 
+/** Ground before a door `w` wide at `t` along a wall: the highest point of it. */
+const sill = (p, e, t, w) => Math.max(...[-0.5, 0, 0.5].map((s) => p.ground(...at(e, t + s * w, 0.4))));
+/** f.block() with a back, for what stands free of its wall. */
+function box(f, x, z, nx, nz, w, y0, y1, d, hex) { f.block(x, z, nx, nz, w, y0, y1, d, hex); f.back(x, z, nx, nz, w, y0, y1, hex); }
+
 /** Concrete along the foot of a wall, `high` m over the ground, in steps where that falls. */
 function plinth(p, f, e, foot, high) {
   const n = Math.max(1, Math.round(e.len / 3)), l = e.len / n;
@@ -42,31 +47,36 @@ function halls(p, f, drop, h) {
     const y = lie(p, e), long = e.len, middle = h.middle.includes(i);
     plinth(p, f, e, foot, 0.55);
     if (h.glass.includes(i)) { // a sunken entrance: panes from wall to wall under a band of boards and a small roof
-      const w = long - 0.5, high = Math.min(3.8, top - y - 1.7);
-      f.window(...at(e, long / 2), ...e.n, y + 0.6, w, high, { ...PANES, glass: ROOM, bars: [Math.max(1, Math.round(w / 1.7) - 1), 1] });
-      f.block(...at(e, long / 2), ...e.n, long, y + 0.75 + high, top - 0.35, 0.12, WOOD); f.block(...at(e, long / 2), ...e.n, long, top - 0.35, top + 0.1, 0.9, BLACK);
-      if (h.doors) entrance(e, long * 0.62, y, 2.6);
+      const high = Math.min(3.8, top - y - 1.7);
+      const pane = (from, to, y0, y1, across = 1) => f.window(...at(e, (from + to) / 2), ...e.n, y0, to - from, y1 - y0, { ...PANES, glass: ROOM, bars: [Math.max(0, Math.round((to - from) / 1.7) - 1), across] });
+      if (h.doors) { // panes on both sides of the door and above it
+        const t = long * 0.62, side = 1.3 + 0.18, y0 = entrance(e, t, 2.6, false);
+        pane(0.25, t - side, y + 0.6, y + 0.6 + high); pane(t + side, long - 0.25, y + 0.6, y + 0.6 + high); pane(t - side + 0.16, t + side - 0.16, y0 + 2.7, y + 0.6 + high, 0);
+      } else pane(0.25, long - 0.25, y + 0.6, y + 0.6 + high);
+      f.block(...at(e, long / 2), ...e.n, long, y + 0.75 + high, top - 0.35, 0.12, WOOD); box(f, ...at(e, long / 2), ...e.n, long, top - 0.35, top + 0.1, 0.9, BLACK);
       return;
     }
     if (middle) { // a row of low panes between black brackets, under eaves of pine boards
-      f.block(...at(e, long / 2), ...e.n, long + 0.1, top - 1.45, top, 0.06, PALE); f.block(...at(e, long / 2), ...e.n, long + 1.6, top, top + 0.2, 1.4, BLACK); f.block(...at(e, long / 2), ...e.n, long + 1.5, top - 0.06, top, 1.35, PINE);
+      f.block(...at(e, long / 2), ...e.n, long + 0.1, top - 1.45, top, 0.06, PALE); box(f, ...at(e, long / 2), ...e.n, long + 1.6, top, top + 0.2, 1.4, BLACK); box(f, ...at(e, long / 2), ...e.n, long + 1.5, top - 0.06, top, 1.35, PINE);
       const n = Math.round(long / 1.25); for (let k = 0; k <= n; k++) { const t = (k * long) / n; f.block(...at(e, t), ...e.n, 0.08, top - 1.45, top, 0.12, BLACK); const [x0, z0] = at(e, t, 0.1), [x1, z1] = at(e, t, 1.25); p.limb([x0, top - 0.75, z0], [x1, top - 0.08, z1], 0.035, 0.035, BLACK, 4); }
       for (const t of [1.6, long - 1.6]) f.window(...at(e, t), ...e.n, y + 1, 1, Math.min(2.4, top - y - 2.7), { ...PANES, glass: UNLIT, bars: [0, 1] });
-      entrance(e, long * 0.55, y, 2.8);
+      entrance(e, long * 0.55, 2.8);
       return;
     }
-    f.block(...at(e, long / 2), ...e.n, long + 0.1, top - 1.15, top + 0.04, 0.05, FASCIA); f.block(...at(e, long / 2), ...e.n, long + 0.16, top + 0.04, top + 0.12, 0.09, BLACK); // concrete along the top under a dark rim
+    f.block(...at(e, long / 2), ...e.n, long + 0.1, top - 1.15, top + 0.04, 0.05, FASCIA); box(f, ...at(e, long / 2), ...e.n, long + 0.16, top + 0.04, top + 0.12, 0.09, BLACK); // concrete along the top under a dark rim
     if (h.back.includes(i) && long > 3.5 && top - y > 5.2) { const n = Math.round((long - 1) / 2.6); for (let k = 0; k < n; k++) f.window(...at(e, ((k + 0.5) * long) / n), ...e.n, y + 1.3, 1.5, 1.4, { ...PANES, bars: [1, 0] }); } // where the hill falls away there are rooms below the halls
   });
   // on the roof: hatches, vents, and the machinery by the entrances
   for (const i of h.glass) { const e = all[i]; if (e.len > 6) { const [x, z] = at(e, e.len / 2, -2); f.block(x, z, ...e.n, 5, top - 0.1, top + 1.1, 1.3, DUCT); f.block(x, z, -e.n[0], -e.n[1], 5, top - 0.1, top + 1.1, 0.05, DUCT); p.cyl(0.4, 0.4, 1.9, 10, DUCT, ...((v) => [v[0], top + 0.9, v[1]])(at(e, e.len * 0.3, -3.4))); } }
   for (const i of h.back.slice(0, 4)) { const [x, z] = at(all[i], all[i].len / 2, -5); p.cyl(0.28, 0.28, 0.9, 8, DUCT, x, top + 0.4, z); }
 
-  /** Doors under a flat canopy, up a short ramp behind a wall of concrete. */
-  function entrance(e, t, y, w) {
-    f.window(...at(e, t), ...e.n, y + 0.08, w, 2.5, { frame: BLUE, wood: BLUE, fw: 0.09, bars: [1, 1], glass: ROOM, door: true, panes: true });
-    f.block(...at(e, t), ...e.n, w + 1.4, y + 2.95, y + 3.12, 1.9, BLACK);
-    for (const s of [-1, 1]) f.window(...at(e, t + s * (w / 2 + 0.45)), ...e.n, y + 2.1, 0.3, 0.3, { frame: PALE, fw: 0.05, bars: [0, 0], glass: PALE });
+  /** Doors under a flat canopy, with steps where the ground before them falls, and a lamp on each side. Returns the height of the sill. */
+  function entrance(e, t, w, lamps = true) {
+    const y = sill(p, e, t, w) + 0.08;
+    f.window(...at(e, t), ...e.n, y, w, 2.5, { frame: BLUE, fw: 0.09, bars: [1, 1], glass: BLUE, door: true, panes: true });
+    f.block(...at(e, t), ...e.n, w + 1.4, y + 2.87, y + 3.04, 1.9, BLACK); p.steps(...at(e, t), ...e.n, w, y, 1.2);
+    if (lamps) for (const s of [-1, 1]) f.window(...at(e, t + s * (w / 2 + 0.45)), ...e.n, y + 2, 0.3, 0.3, { frame: PALE, fw: 0.05, bars: [0, 0], glass: PALE });
+    return y;
   }
 }
 
@@ -80,16 +90,15 @@ function idea(p, f, drop) {
   f.tri(FELT, E[0], E[1], R[0], [0, 1, 0]); f.quad(FELT, E[1], E[2], R[1], R[0], [0, 1, 0]); f.tri(FELT, E[2], E[3], R[1], [0, 1, 0]); f.quad(FELT, E[3], E[0], R[0], R[1], [0, 1, 0]);
   const brow = p.grow(bay, 0.5); f.band(bay, low - 0.12, low + 0.12, 0.5, BLACK); lid(f, brow, [(bay[0][0] + bay[5][0]) / 2, (bay[0][1] + bay[5][1]) / 2], (x, z) => low + 0.12 + (brow.some(([a, b]) => a === x && b === z) ? 0 : 0.8), FELT);
   all.forEach((e, i) => {
-    const y = lie(p, e);
     if (i < 2 || i === 9) { // the long walls and the north end: pale slabs, two rows of windows
       wall(f, { ...e, a: at(e, 0, 0.06), b: at(e, e.len, 0.06) }, foot, main - 0.15, PANEL);
       const n = Math.round(e.len / 3); for (let k = 0; k < n; k++) for (const h of [1.1, 4.5]) f.window(...at(e, ((k + 0.5) * e.len) / n, 0.06), ...e.n, up + 60 + h, 1.7, 1.5, { frame: BLACK, fw: 0.06, bars: [1, 0], thick: 0.04 });
       for (let k = 0; k <= n; k++) f.block(...at(e, (k * e.len) / n, 0.06), ...e.n, 0.35, foot, main - 0.15, 0.12, PANEL);
     } else plinth(p, f, e, foot, 0.3);
   });
-  for (const v of [body[2], body[3]]) { const e = edges(body)[2], near = v === e.a; f.block(...at(e, near ? 0.35 : e.len - 0.35), ...e.n, 0.75, foot, main - 0.15, 0.08, PANEL); } // the slabs end round the corner
+  for (const v of [body[2], body[3]]) { const e = edges(body)[2], near = v === e.a; f.block(...at(e, near ? 0.35 : e.len - 0.35), ...e.n, 0.75, foot, main - 0.15, 0.2, PANEL); } // the slabs end round the corner
   { // in the bay a wall of dark glass, with a door in its lower part
-    const e = all[5], y = lie(p, e) + 0.05; f.window(...at(e, e.len / 2), ...e.n, y + 2.75, e.len - 0.5, low - y - 3.1, { frame: BLACK, fw: 0.08, bars: [1, 3], glass: UNLIT }); f.window(...at(e, e.len / 2), ...e.n, y, e.len - 0.5, 2.6, { frame: BLACK, wood: BLACK, fw: 0.08, bars: [2, 0], glass: UNLIT, door: true, panes: true });
+    const e = all[5], y = sill(p, e, e.len / 2, e.len - 0.5) + 0.05; f.window(...at(e, e.len / 2), ...e.n, y + 2.75, e.len - 0.5, low - y - 3.1, { frame: BLACK, fw: 0.08, bars: [1, 3], glass: UNLIT }); f.window(...at(e, e.len / 2), ...e.n, y, e.len - 0.5, 2.6, { frame: BLACK, fw: 0.08, bars: [2, 0], glass: BLACK, door: true, panes: true }); p.steps(...at(e, e.len / 2), ...e.n, e.len - 0.5, y, 1.2);
   }
-  { const [x, z] = c; f.block(x, z, ...edges(body)[0].n, 1.5, main + 1, main + 2.1, 1.1, DUCT); }
+  { const [x, z] = c; box(f, x, z, ...edges(body)[0].n, 1.5, main + 1, main + 2.1, 1.1, DUCT); }
 }

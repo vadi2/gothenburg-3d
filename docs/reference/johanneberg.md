@@ -132,7 +132,7 @@ the roofs, solar cells, five chimneys, the light well with its coolers. **Guesse
 **The lecture halls and Idéläran** (712,1972; 747,2054; 779,2125; 708,2219; `src/features/landmarks/lecture-halls.js`). **Read off the owner's photographs:** yellow brick with hardly a window under a pale edge, sunken entrances of
 glass between the blocks, blue doors under dark canopies; on the northern and the southern hall a middle block with a pale strip under broad eaves on black brackets. Idéläran: yellow brick towards the turning place, pale slabs along
 the sides, two dark roofs with sharp edges, a tall pane of dark glass over the door in its bay. **Measured:** outlines and eaves (60.9, 62.2 and 63.6 m; Idéläran 67.8 and 66.7 m). **Seen from above:** felt, ventilation. **Guessed:** the
-sides away from the lane, windows in Idéläran's long walls. The southern ends of the mechanical engineers' slab (707,2036) are bare brick with one column of windows, as in the photograph. Two closed sheds of the map are gone: 704,1977 is the canopy over the northern hall's door, 717,2033 is asphalt in the aerial photo of 2025.
+sides away from the lane, windows in Idéläran's long walls. The southern end of the mechanical engineers' slab (707,2036) is bare brick with one column of windows, as in the photograph; that its northern end and the inner corner are bare is a guess. Two closed sheds of the map are gone: 704,1977 is the canopy over the northern hall's door, 717,2033 is asphalt in the aerial photo of 2025.
 
 **Photographs of every house on the campus** are on the two owners' sites: chalmersfastigheter.se/en/my-property and akademiskahus.se (Campus Johanneberg, buildings). For looking only; none is in the repository.
 

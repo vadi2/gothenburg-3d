@@ -25,7 +25,7 @@ export const LOOKS = {
   tankOffice: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'hipped', sheet: '#7c9c8d' },
   tankBrown: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'hipped', pitch: 0.3, sheet: '#7d7464' },
   tankVaults: { style: INDUSTRY, walls: ['#a9a69e'], roof: 'flat', cap: '#a9a69e', deck: ['#a3a099'] },
-  workSlab: { style: MODERN, walls: ['#80564a'], brick: 1, seed: 140, roof: 'flat', cap: '#d3d1ca', board: 0.5, deck: ['#4a4e53'], gable: '#80564a', ends: 0.4, strip: { from: 0.12, to: 0.26, col: '#80564a' } },
+  workSlab: { style: MODERN, walls: ['#80564a'], brick: 1, seed: 140, roof: 'flat', cap: '#d3d1ca', board: 0.5, deck: ['#4a4e53'], gable: '#80564a', ends: 0.4, strip: { from: 0.142, to: 0.287, col: '#80564a' }, stairs: { from: 0, to: 0.02, under: 15, col: '#80564a' } },
   workWing: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'gabled', pitch: 0.35, sheet: '#50525a' },
   workWingCorner: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'gabled', bend: 1, pitch: 0.35, sheet: '#50525a' },
   workRed: { style: INDUSTRY, walls: ['#7b5243'], brick: 1, roof: 'flat', cap: '#664842', deck: ['#664842'] },
