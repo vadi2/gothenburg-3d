@@ -25,3 +25,7 @@ city's base map (Baskarta, CC0); a **guess** is marked. Looks: `src/buildings/di
   -630,2470 has blue-grey sheet and two round turrets to the road. **Guess:** how far each of the nine stands up (0.5 to 3.3 m), the height of the turrets.
   Left out: the triangular dormers in the ends of -411,2597, the small dormers of the nursing home.
 - **Guess:** the walls of most later houses, floors of the wings.
+- **Three covered walkways** in a line from Medicinareberget to the hospital (`src/features/landmarks/per-dubbsgatan-walkway.js`), heights in the game, roof edges from the base map: over Medicinaregatan, -350,2564, roof at 66.3 m,
+  under it the road at 57; over Per Dubbsgatan, -337,2620, roof at 54.2; over Blå stråket, -332,2685, roof at 54.7 m, 18 m over the square, on two pairs of thick round columns, 9 m to each side of the middle (their shadows in the photo of 2025).
+  **Guess:** windows, how thick they are, the legs of the first.
+- **Heights compared with the base map** for every house north of z 2900: corrected were the wing at -200,2789 (two storeys, not three), the low house at -348,2513 (5.9 m) and the pavilion in Slottsskogen at -1638,1847.

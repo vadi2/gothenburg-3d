@@ -64,7 +64,6 @@ export const LOOKS = {
   shDentalMiddle: { style: MODERN, walls: ['#a08a80'], seed: 80, ...flat('#4d5358', '#6a7176', { tower: lanterns }) },
   shDental: { style: MODERN, walls: ['#a08a80'], seed: 80, ...flat('#818f8d', '#9aa3a2') },
   shKiosk: brick({ roof: 'hipped', pitch: 0.35, eaves: 0.6, sheet: GREEN }),
-  shBridge: { style: MODERN, walls: ['#aeb6ba'], seed: 60, ...flat('#7a8286') },
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look.
@@ -76,11 +75,11 @@ const HOUSES = [
   [-362, 2658, 'shKiosk'], [-433, 2719, 'shNew'], [-486, 2839, 'shNew'], [-381, 2723, 'shCopperFlat'], [-405, 2739, 'shNew'], [-382, 2860, 'shNew'], [-194, 2880, 'shNew'],
   [-222, 2838, 'shDark'], [-180, 2913, 'shDark'], [-458, 2802, 'shDark'], [-365, 2908, 'shDark'], [-430, 2769, 'shNew'],
   [-402, 2870, 'shNurses'], [-580, 2735, 'shCopperFlat'], [-554, 2712, 'shCopperFlat'], [-604, 2726, 'shYellowCopper'], [-619, 2701, 'shYellowCopper'], [-612, 2736, 'shYellow'], [-570, 2760, 'shCopper'], [-614, 2754, 'shDark'], [-579, 2699, 'shDark'],
-  [-617, 2781, 'shPaleTurned'], [-572, 2827, 'shPale'], [-332, 2685, 'shBridge'], [-337, 2620, 'shBridge'], [-350, 2564, 'shBridge'],
+  [-617, 2781, 'shPaleTurned'], [-572, 2827, 'shPale'],
   [-531, 2564, 'shTiled'], [-494, 2579, 'shCopper'],
   [-238, 2961, 'shDark'], [-163, 2977, 'shYellow'], [-189, 2973, 'shYellow'], [-123, 3010, 'shYellow'], [-141, 2955, 'shYellow'],
   [-529, 2476, 'shDental'], [-466, 2479, 'shDental'], [-433, 2519, 'shDental'], [-485, 2507, 'shDentalMiddle'], [-249, 2515, 'shYellowCopper'], [-368, 2529, 'shPaleFlat'],
-  [-418, 2386, 'shPaleFlat'], [-365, 2448, 'shPaleFlat'], [-319, 2502, 'shPaleFlat'], [-337, 2430, 'shPaleFlat'], [-348, 2513, 'shPaleFlat'], [-338, 2501, 'shPaleFlat'], [-316, 2472, 'shPaleFlat'], [-309, 2467, 'shPaleFlat'],
+  [-418, 2386, 'shPaleFlat'], [-365, 2448, 'shPaleFlat'], [-319, 2502, 'shPaleFlat'], [-337, 2430, 'shPaleFlat'], [-348, 2513, 'shPaleFlat', 59, 1], [-338, 2501, 'shPaleFlat'], [-316, 2472, 'shPaleFlat'], [-309, 2467, 'shPaleFlat'],
 ];
 
 /** Sets the look of the houses above. Returns how many were found. */
