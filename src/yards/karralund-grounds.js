@@ -3,6 +3,7 @@
 export const KARRALUND_GROUND = [
   ['paddock', [[3520.8, 906.7], [3542.3, 906.3], [3544.1, 966.4], [3522.8, 966.4]]], // the riding school's ground
   ['paddock', [[3553, 421], [3573.4, 419.5], [3581, 497.5], [3568, 497.5], [3560, 488], [3556.5, 470], [3557, 448], [3553, 433]]], // the horses' yard west of the large riding hall
+  ['gravel', [[3586, 371], [3641, 365.8], [3641.6, 371.3], [3586.6, 377.2]]], // the southern paddock reaches to the wall of the hall
   ['concrete', [[3140.9, 891.5], [3151.4, 893], [3151.8, 900.5], [3153.2, 905], [3153.6, 909.1], [3143.9, 916.6], [3145.4, 905], [3143.9, 899], [3141.2, 899.4]]], // the terrace east of Stora Torp's new wing
   // Bays of asphalt for parked cars on what the map calls lawn, or too small for car-parks.json:
   ['asphalt', [[3235.8, 117.2], [3241.1, 119.6], [3241.5, 131], [3237.4, 129.4]]],

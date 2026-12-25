@@ -1,3 +1,5 @@
+import { distSqToSegment } from '../core/geo.js';
+
 // The fences round the riding school's ground, its pens and its two paddocks in Kärralund (T66), read off the city's aerial photo of 2025: [x, z] of their corners. For features/karralund-paddocks.js.
 // Three rails: their shadows; how high they are: the length of those, about 1.3 m. docs/reference/karralund.md
 export const FENCES = {
@@ -20,5 +22,9 @@ export const FENCES = {
     [[3585.3, 391.6], [3587.1, 391.5]],
   ],
 };
-export const RACKS = [[3597, 330.3], [3584.6, 362.4], [3597, 360], [3612.5, 356.8], [3627.8, 363.9]]; // roofs over hay
 export const JUMPS = [[3525.4, 930], [3525.6, 937], [3525.9, 944.1]]; // poles across the way of the horses, 3.8 m long
+
+const NEAR = 2.2, ROUND = [3500, 320, 3645, 970]; // m; the box they all lie in, [x0, z0, x1, z1]
+const LINES = [...FENCES.ground, ...FENCES.paddocks].flatMap((line) => line.slice(1).map((to, i) => [...line[i], ...to]));
+/** Does one of these fences stand here? The city's survey has some of them too, a little beside: yards/place.js leaves those out. */
+export const byRails = (x, z) => x > ROUND[0] && z > ROUND[1] && x < ROUND[2] && z < ROUND[3] && LINES.some((l) => distSqToSegment(x, z, ...l) < NEAR * NEAR);

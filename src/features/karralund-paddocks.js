@@ -1,11 +1,11 @@
-// What stands on the sand of Kärralund's riding school: fences of three rails, roofs over hay, jumps. Places: yards/karralund-paddocks.js; the sand itself is drawn by pitches.js.
+// What stands on the sand of Kärralund's riding school: fences of three rails and jumps. Places: yards/karralund-paddocks.js; the sand itself is drawn by pitches.js.
 import { BoxGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { FENCES, JUMPS, RACKS } from '../yards/karralund-paddocks.js';
+import { FENCES, JUMPS } from '../yards/karralund-paddocks.js';
 
 const PIECE = 2.4, HIGH = 1.3, RAILS = [0.45, 0.85, 1.24]; // m: from post to post, a post, the middles of the rails
-const WOOD = '#8b8377', TOP = '#d8d5ca', ROOF = '#cfd8dc', HAY = '#a08f5c', STRIPES = ['#e8e6df', '#a5433a'];
-const RACK = [2.2, 2, 1.9], JUMP = [3.8, 0.7]; // m: how wide, deep and high; how long, how high
+const WOOD = '#8b8377', TOP = '#d8d5ca', STRIPES = ['#e8e6df', '#a5433a'];
+const JUMP = [3.8, 0.7]; // m: how long, how high
 
 export default {
   name: 'karralund-paddocks',
@@ -55,15 +55,6 @@ export default {
         block(x, z, 0, long + 0.1, 0.3);
       }
     });
-    place('paddocks', () => {
-      FENCES.paddocks.forEach(fence);
-      for (const [x, z] of RACKS) {
-        const y = ctx.heightAt(x, z), [long, deep, high] = RACK;
-        for (const a of [-1, 1]) for (const b of [-1, 1]) add(0.1, high + 0.2, 0.1, WOOD, x + a * (long / 2 - 0.15), y + high / 2 - 0.1, z + b * (deep / 2 - 0.15), 0);
-        add(long, 0.08, deep, ROOF, x, y + high + 0.04, z, 0);
-        add(long - 0.5, 1.1, deep - 0.5, HAY, x, y + 0.5, z, 0);
-        block(x, z, 0, long - 0.2, deep - 0.2);
-      }
-    });
+    place('paddocks', () => FENCES.paddocks.forEach(fence));
   },
 };

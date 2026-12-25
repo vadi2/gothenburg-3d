@@ -165,11 +165,12 @@ export const LOOKS = {
   // The camp site: service houses with one ridge from end to end under orange tiles, the play barn with solar cells to the south. Their walls: a guess.
   kaCamp: { style: WOOD, walls: ['#ece7da'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0.97, 0.24], felt: '#c98663' },
   // East of the lane: four service houses in pairs with a pale strip between them, a workshop with a wing, cabins at the edge of the wood; all under dark felt or sheet, nearly flat. Their walls: a guess.
-  kaCampHall: { style: WOOD, walls: ['#74787a'], plain: 1, roof: 'gabled', pitch: 0.1, span: 20, ridge: [0.98, 0.2], sheet: '#66716f' },
+  kaCampHall: { style: WOOD, stack: 0, walls: ['#74787a'], plain: 1, roof: 'gabled', pitch: 0.1, span: 20, ridge: [0.98, 0.2], sheet: '#66716f' },
   kaCampLink: { style: PLAIN, walls: ['#74787a'], roof: 'flat', board: 0.2, rim: 0.06, cap: '#b4bab7', felt: '#a3aaa8' },
-  kaCampCabin: { style: WOOD, walls: ['#8f9290'], roof: 'gabled', pitch: 0.12, ridge: [0.98, 0.2], tiles: undefined, felt: '#565a5e' },
-  kaCampShop: { style: WOOD, walls: ['#74787a'], plain: 1, roof: 'gabled', pitch: 0.12, ridge: [0.2, -0.98], sheet: '#6b7773' },
-  kaCampWing: { style: WOOD, walls: ['#74787a'], plain: 1, roof: 'flat', board: 0.2, rim: 0.06, cap: '#7d8784', felt: '#6b7773' },
+  kaCampCabin: { style: WOOD, stack: 0, walls: ['#8f9290'], roof: 'gabled', pitch: 0.12, ridge: [0.98, 0.2], tiles: undefined, felt: '#565a5e' },
+  kaCampHut: { style: WOOD, stack: 0, walls: ['#8f9290', '#a3a5a1'], roof: 'gabled', pitch: 0.35, ridge: [0.98, 0.2], tiles: undefined, felt: '#74777b' },
+  kaCampShop: { style: WOOD, stack: 0, walls: ['#74787a'], plain: 1, roof: 'gabled', pitch: 0.12, ridge: [0.2, -0.98], sheet: '#6b7773' },
+  kaCampWing: { style: WOOD, stack: 0, walls: ['#74787a'], plain: 1, roof: 'flat', board: 0.2, rim: 0.06, cap: '#7d8784', felt: '#6b7773' },
   // The large riding hall and the low roofs that lean on it, the eastern one under pale sheet (pipeline/blocks/karralund.py); its walls are a guess.
   kaRidingHall: hall('#bdbab0', { roof: 'gabled', pitch: 0.155, span: 30, ridge: [0.09, -1], sheet: '#5d6b72', blind: 1, gable: '#bdbab0' }),
   ...Object.fromEntries(Object.entries({ West: '#66767f', East: '#cfdad6', North: '#66767f', South: '#7c8b92' }).map(([side, sheet]) => ['kaRidingHall' + side, hall('#bdbab0', { roof: 'skillion', pitch: 0.6, steep: 1, falls: RIDING_FALLS[side], sheet })])),
@@ -521,7 +522,7 @@ const HOUSES = {
     [3674, 252], [3674, 247], [3686, 248], [3686, 253], [3637, 250], [3648, 242],
   ],
   kaCamp: [
-    [3751, 346], [3757, 344], [3742, 348], [3737, 349], [3722, 352], [3728, 351],
+    [3767, 341], [3751, 346], [3757, 344], [3742, 348], [3737, 349], [3722, 352], [3728, 351],
   ],
   kaCampHall: [
     [3797, 358], [3800, 372], [3806, 401], [3809, 415],
@@ -531,6 +532,9 @@ const HOUSES = {
   ],
   kaCampCabin: [
     [3810, 343], [3815, 353], [3815, 361], [3818, 369], [3818, 377], [3822, 385], [3821, 393], [3825, 401], [3825, 409], [3829, 417], [3828, 425],
+  ],
+  kaCampHut: [
+    [3775, 276], [3778, 287], [3793, 283], [3795, 291], [3781, 298], [3797, 299], [3782, 306], [3798, 307], [3784, 314], [3798, 315], [3785, 321], [3800, 323], [3787, 329], [3801, 330],
   ],
   kaCampShop: [
     [3831, 438],
