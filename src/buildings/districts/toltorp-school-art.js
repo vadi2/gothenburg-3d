@@ -13,10 +13,10 @@ export const TOLTORP_SCHOOL = {
 
   /** The wall towards the yard: bare boards, the two windows of the stairs, the year and a clock, and the porch. Draw it before `whiteboards`. */
   year1918({ t, at, ux, uy, paint, quad, flat, box, pane }, { hex, foot }, { L, eaves, cap }) {
-    // Boards over the windows that every wall gets.
+    // Boards over the windows that every wall gets. They lie flat: the shader draws upright ones along its first coordinate, so that is the height here.
     const wall = [[0, foot], [L, foot], [L, eaves], [0, eaves]];
     t.setColor(cap.set(hex)); t.setFac(WOOD | NO_WINDOWS, 0, 1, F_RAISED);
-    for (const [u, y] of wall) at(u, y, 0.03, u, y, L, eaves);
+    for (const [u, y] of wall) at(u, y, 0.03, y, 3 + u * 0.1, L, eaves);
     t.quad();
 
     const window = (a, b, y0, y1, rows) => {
@@ -59,5 +59,17 @@ export const TOLTORP_SCHOOL = {
       const [near, far] = s > 0 ? [deep + 0.26, 0] : [0, deep + 0.26];
       at(u, h, near); at(u, h, far); at(m, h + up + 0.04, far); at(m, h + up + 0.04, near); t.quad();
     }
+  },
+
+  /** The entrance of the white house, its middle at `m`: a wooden double door with a light above it, on the ground floor `sill` metres up, and stone steps to it. */
+  schooldoor({ paint, box, flat, pane }, { m, sill }) {
+    const half = 0.95, top = sill + 2.35, light = top + 0.7;
+    paint('#d9d6cc'); box(m - half - 0.25, m + half + 0.25, sill, light + 0.25, 0.12);
+    paint('#5b4433'); flat(m - half, m + half, sill + 0.05, top, 0.14);
+    paint('#3c2d22'); flat(m - 0.02, m + 0.02, sill + 0.05, top, 0.15);
+    for (const s of [-1, 1]) pane(m + s * 0.5 - 0.27, m + s * 0.5 + 0.27, sill + 1.1, top - 0.2, 0.15, GLASS);
+    pane(m - half, m + half, top + 0.12, light, 0.14, GLASS);
+    paint('#a5a198');
+    for (let i = 0; i < 7; i++) box(m - half - 0.35, m + half + 0.35, sill - 2.6, sill - i * 0.17, 1.3 + i * 0.3);
   },
 };

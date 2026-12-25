@@ -1,13 +1,13 @@
 // Named houses in the western half of Toltorp in Mölndal. Toltorpsskolan: the white house of 1931 with its gym, and the red wooden one of 1918, cut apart by
 // pipeline/blocks/toltorp_school.py. Sources, and what is a guess: docs/reference/toltorp.md.
-import { LAMELLA, WOOD } from '../styles.js';
+import { LAMELLA, STONE, WOOD } from '../styles.js';
 import { houseAt, settleHouses } from './settle.js';
 
-const TILES = '#c8714d', RED = '#75291f', STONE_FOOT = '#8d867b', YARD = [-0.69, -0.72]; // the way the front of 1918 faces, [east, north]
-const white = (more) => ({ style: LAMELLA, plain: 1, walls: ['#e9e7df'], sober: 1, ...more });
+const TILES = '#c8714d', RED = '#8c3a2d', STONE_FOOT = '#8d867b', YARD = [-0.69, -0.72]; // the way the front of 1918 faces, [east, north]
+const white = (more) => ({ style: LAMELLA, plain: 1, walls: ['#e9e7df'], lights: 0, ...more });
 
 export const LOOKS = {
-  toltorpSchoolWhite: white({ felt: TILES, roof: 'hipped', foot: [1.9, '#b9b5ab', 0, 1] }),
+  toltorpSchoolWhite: white({ style: STONE, felt: TILES, roof: 'hipped', street: 1, foot: [4, '#d6d3ca', 0, 1], art: [{ kind: 'schooldoor', to: [0.72, -0.69], min: 25, m: 28.8, sill: 3.4 }] }),
   toltorpSchoolGym: white({ felt: TILES, roof: 'hipped', hall: 1 }),
   toltorpSchoolLink: white({ felt: '#75675f', roof: 'flat', hall: 1 }),
   toltorpSchoolRed: {

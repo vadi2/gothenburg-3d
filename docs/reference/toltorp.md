@@ -36,7 +36,7 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 ## Guessed
 - The heights of the fences (by eye, beside cars and people), the distance between their posts, and the balconies' places on the slabs.
 - The red-brown brick of the school (1661,3366) is seen, how it is spread over its walls is not.
-- Toltorpsskolan: the colour of the gym and the link (white like the long house), the link's height, and how high the ground stands against the walls.
+- Toltorpsskolan: the colour of the gym and the link (white like the long house), the link's height, the colour of the white house's door and window frames, and how high the ground stands against the walls.
 - The heights of those garages and covered terraces (2.6 m), sheds (2.3 m) and conservatories (2.8 m). A pale roof on a house's wall is taken for an open one on posts, a dark one for a closed room.
 - Walls of every house neither named here nor in `wall_colours.json`: the game's own choice.
 
