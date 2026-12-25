@@ -1,13 +1,14 @@
-// Canvas textures for the shops: one with 188 name signs, icons, chalk boards and awning stripes, so everything outside
+// Canvas textures for the shops: one with 188 name signs (signs.js), icons, chalk boards and awning stripes, so everything outside
 // the glass is one material, and one with the 28 rooms behind it.
 import { rng } from '../../core/geo.js';
 import { uploadCanvas } from '../../core/upload-canvas.js';
 import { TYPES } from './catalog.js';
+import { drawName, ICONS } from './signs.js';
 import { shaded } from './shade.js';
 
-const W = 2048, H = 3072;
+const W = 2048, H = 3840;
 const FRONT_W = 512, FRONT_H = 256, SIGN_W = 512, SIGN_H = 57, SQ = 128;
-const SIGNS_Y = 0, SQ_Y = SIGNS_Y + SIGN_H * 47;
+const SIGNS_Y = 0, SQ_Y = SIGNS_Y + SIGN_H * 47, SQUARES = 16 * 9;
 export const STRIPES = ['#8a3a34', '#3b5a49', '#3a4c66', '#a98340', '#3b3c40'];
 export const FRONTS = ['bread', 'cafe', 'dining', 'bottles', 'clothes', 'salon', 'grocery', 'flowers', 'books', 'bikes', 'home', 'screens', 'pharmacy', 'gallery', 'office', 'lobby',
   'booths', 'kitchen', 'counter', 'shoes', 'taps', 'barber', 'gym', 'waiting', 'toys', 'pets', 'glasses', 'music'];
@@ -58,22 +59,17 @@ export function* buildAtlas(THREE, renderer, sharp = false) {
   }
 
   let n = 0;
-  const FONTS = ['700 40px Georgia, "DejaVu Serif", serif', '700 38px "Trebuchet MS", "DejaVu Sans", sans-serif', 'italic 700 40px Georgia, "Liberation Serif", serif', '600 38px "Gill Sans", "Liberation Sans", Arial, sans-serif'];
   for (const [key, t] of Object.entries(TYPES)) {
     yield;
     signs[key] = t.names.map((name, i) => {
       if (n >= 188) throw new Error('shops: sign atlas is full');
       const k = n++;
-      return cell((k % 4) * SIGN_W, SIGNS_Y + Math.floor(k / 4) * SIGN_H, SIGN_W, SIGN_H, (c, w, h) => {
-        c.fillStyle = t.bg; c.fillRect(0, 0, w, h);
-        c.fillStyle = t.fg; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = FONTS[(k + i) % FONTS.length];
-        c.fillText(name, w / 2, h / 2 + 2, w - 36);
-      });
+      return cell((k % 4) * SIGN_W, SIGNS_Y + Math.floor(k / 4) * SIGN_H, SIGN_W, SIGN_H, (c, w, h) => drawName(c, w, h, name, t.signs[i]));
     });
   }
 
   let q = 0;
-  const square = (draw) => { const k = q++; if (k >= 48) throw new Error('shops: icon atlas is full'); return cell((k % 16) * SQ, SQ_Y + Math.floor(k / 16) * SQ, SQ, SQ, draw); };
+  const square = (draw) => { const k = q++; if (k >= SQUARES) throw new Error('shops: icon atlas is full'); return cell((k % 16) * SQ, SQ_Y + Math.floor(k / 16) * SQ, SQ, SQ, draw); };
   const white = square(() => {});
   const wm = [(white[0] + white[2]) / 2, (white[1] + white[3]) / 2];
   const stripes = STRIPES.map((col) => square((c) => { c.fillStyle = col; for (let x = 0; x < SQ; x += 32) c.fillRect(x, 0, 16, SQ); }));
@@ -85,19 +81,19 @@ export function* buildAtlas(THREE, renderer, sharp = false) {
     }
   });
   const half = (card[1] + card[3]) / 2, cards = [[card[0], half + 2 / H, card[2], card[3]], [card[0], card[1], card[2], half - 2 / H]];
-  // Icons take their colours from the first type that uses them.
-  for (const t of Object.values(TYPES)) {
-    icons[t.icon] ??= square((c) => {
-      c.fillStyle = t.bg; c.fillRect(0, 0, SQ, SQ);
-      c.strokeStyle = c.fillStyle = t.fg; c.lineWidth = 3; c.strokeRect(8, 8, SQ - 16, SQ - 16);
+  // The hanging signs of a kind of shop: one for each of its looks, in the colours of the sign over the window.
+  for (const [key, t] of Object.entries(TYPES)) for (const look of t.signs) {
+    (icons[key] ??= [])[look.k] ??= square((c) => {
+      c.fillStyle = look.bg; c.fillRect(0, 0, SQ, SQ);
+      c.strokeStyle = c.fillStyle = look.fg; c.lineWidth = 3; c.strokeRect(8, 8, SQ - 16, SQ - 16);
       c.lineWidth = 7; c.lineCap = c.lineJoin = 'round'; c.translate(64, 64);
-      ICONS[t.icon](c, t);
+      ICONS[look.icon](c, look);
     });
   }
   // Pavement boards: only as many as fit, spread over the types.
   const spare = [];
-  for (let round = 0; round < 2; round++) for (const [key, t] of Object.entries(TYPES)) if (t.board[round]) spare.push([key, t.board[round]]);
-  for (const [key, text] of spare.slice(0, 48 - q)) {
+  for (let round = 0; round < 3; round++) for (const [key, t] of Object.entries(TYPES)) if (t.board[round]) spare.push([key, t.board[round]]);
+  for (const [key, text] of spare.slice(0, SQUARES - q)) {
     (boards[key] ??= []).push(square((c) => {
       c.fillStyle = '#7b5836'; c.fillRect(0, 0, SQ, SQ); c.fillStyle = '#23282a'; c.fillRect(9, 9, SQ - 18, SQ - 18);
       c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 27px "Comic Sans MS", "Trebuchet MS", "DejaVu Sans", sans-serif';
@@ -117,36 +113,6 @@ const TAU = Math.PI * 2;
 const circle = (c, x, y, r, fill = true) => { c.beginPath(); c.arc(x, y, r, 0, TAU); fill ? c.fill() : c.stroke(); };
 const line = (c, ...p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
 const poly = (c, ...p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); c.fill(); };
-
-// Hanging-sign symbols, drawn around (0,0) within about +-42 px.
-const ICONS = {
-  pretzel(c) { circle(c, -16, -6, 18, false); circle(c, 16, -6, 18, false); line(c, -22, 32, 0, 6, 22, 32); },
-  cup(c) { c.fillRect(-28, -8, 44, 34); c.beginPath(); c.arc(18, 8, 12, -1.4, 1.4); c.stroke(); line(c, -34, 36, 26, 36); line(c, -16, -20, -12, -34); line(c, 4, -20, 8, -34); },
-  cutlery(c) { line(c, -18, -36, -18, 38); line(c, -30, -36, -30, -14, -6, -14, -6, -36); line(c, 18, 38, 18, -36, 32, -18, 32, 4, 18, 4); },
-  pizza(c, t) { poly(c, -34, -26, 34, -26, 0, 40); c.fillStyle = t.bg; circle(c, -10, -10, 6); circle(c, 12, -12, 6); circle(c, 0, 10, 6); },
-  glass(c) { c.fillRect(-24, -20, 36, 54); c.beginPath(); c.arc(14, 8, 16, -1.5, 1.5); c.stroke(); for (const x of [-20, -6, 8]) circle(c, x, -22, 11); },
-  shirt(c) { poly(c, -14, -32, 14, -32, 42, -12, 30, 6, 20, -2, 20, 36, -20, 36, -20, -2, -30, 6, -42, -12); },
-  scissors(c) { circle(c, -18, 26, 11, false); circle(c, 18, 26, 11, false); line(c, -12, 16, 16, -36); line(c, 12, 16, -16, -36); },
-  leaf(c) { c.beginPath(); c.moveTo(-28, 28); c.quadraticCurveTo(-32, -30, 32, -34); c.quadraticCurveTo(32, 28, -28, 28); c.fill(); line(c, -38, 38, -26, 26); },
-  apple(c) { circle(c, -11, 10, 22); circle(c, 11, 10, 22); line(c, 0, -10, 6, -34); },
-  flower(c, t) { for (let i = 0; i < 6; i++) circle(c, Math.cos(i * TAU / 6) * 22, Math.sin(i * TAU / 6) * 22, 14); c.fillStyle = '#e2b13c'; circle(c, 0, 0, 13); },
-  book(c) { line(c, 0, -22, 0, 30); line(c, 0, -22, -36, -30, -36, 22, 0, 30, 36, 22, 36, -30, 0, -22); },
-  bike(c) { c.lineWidth = 5; circle(c, -24, 14, 17, false); circle(c, 24, 14, 17, false); line(c, -24, 14, -10, -14, 16, -14, 0, 14, -24, 14); line(c, 0, 14, -13, -22, -20, -22); line(c, 24, 14, 13, -24, 22, -26); },
-  hammer(c) { c.save(); c.rotate(0.6); c.fillRect(-6, -20, 12, 60); c.fillRect(-26, -36, 52, 20); c.restore(); },
-  bolt(c) { poly(c, 8, -40, -24, 8, -2, 8, -8, 40, 24, -8, 2, -8); },
-  cross(c) { c.fillRect(-12, -36, 24, 72); c.fillRect(-36, -12, 72, 24); },
-  glasses(c) { circle(c, -21, 4, 16, false); circle(c, 21, 4, 16, false); line(c, -5, 2, 5, 2); },
-  coin(c, t) { circle(c, 0, 0, 34); c.fillStyle = t.bg; c.font = '700 44px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('kr', 0, 2); },
-  palette(c, t) { c.beginPath(); c.ellipse(0, 0, 38, 30, 0, 0, TAU); c.fill(); ['#c33', '#36a', '#da2', '#383'].forEach((k, i) => { c.fillStyle = k; circle(c, -22 + i * 14, i % 3 ? -14 : -4, 6); }); c.fillStyle = t.bg; circle(c, 12, 12, 8); },
-  ball(c, t) { circle(c, 0, 0, 34); c.strokeStyle = t.bg; line(c, -34, 0, 34, 0); c.beginPath(); c.ellipse(0, 0, 14, 34, 0, 0, TAU); c.stroke(); },
-  bed(c) { line(c, -38, -22, -38, 28); line(c, -38, 14, 38, 14, 38, 28); c.fillRect(-14, -8, 50, 18); circle(c, -25, 0, 8); },
-  dumbbell(c) { line(c, -20, 0, 20, 0); c.fillRect(-32, -24, 12, 48); c.fillRect(20, -24, 12, 48); c.fillRect(-42, -13, 8, 26); c.fillRect(34, -13, 8, 26); },
-  paw(c) { circle(c, 0, 16, 19); for (const [x, y] of [[-28, -4], [-11, -22], [11, -22], [28, -4]]) circle(c, x, y, 9); },
-  key(c) { circle(c, -20, 0, 15, false); line(c, -4, 0, 38, 0, 38, 14); line(c, 24, 0, 24, 12); },
-  tooth(c) { c.beginPath(); c.moveTo(-28, -26); c.quadraticCurveTo(0, -14, 28, -26); c.quadraticCurveTo(38, 0, 18, 38); c.quadraticCurveTo(8, 38, 0, 8); c.quadraticCurveTo(-8, 38, -18, 38); c.quadraticCurveTo(-38, 0, -28, -26); c.fill(); },
-  compass(c) { circle(c, 0, 0, 36, false); poly(c, 14, -22, 8, 6, -14, 22, -8, -6); },
-  note(c) { circle(c, -18, 26, 11); circle(c, 20, 20, 11); line(c, -8, 26, -8, -28, 30, -34, 30, 20); },
-};
 
 // Wall colours, top and foot.
 const WALLS = { bread: ['#e8d9b8', '#b79a6c'], cafe: ['#8fa08c', '#56665a'], counter: ['#dcb7a0', '#a4745c'], dining: ['#7a5130', '#3a2417'], booths: ['#4a5a50', '#26302a'], bottles: ['#7a5130', '#3a2417'],

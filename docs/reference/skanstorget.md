@@ -16,5 +16,5 @@ which on the map, and the roofs, from the city's aerial photo of 2025. Used as r
 | Behind the row | A bent slab of brown-red brick with stacks of long white balconies, at least eight floors and a top floor set back; it stands well above the row |
 
 **Not certain.** The slab's height in metres (counted: eight rows of balconies and the top floor, more are hidden behind the row). The walls of the
-inner block at -381,1371 and of the two at -341,1375 and -420,1454: only their roofs and one end are seen. The heights of the university's yard wings.
+inner block at -381,1371 and of the two at -341,1375 and -420,1454: only their roofs and one end are seen. (Seen since: -420,1454, brown and yellow bands, and the south-east end of -494,1416, yellow-brown with thin dark bands in pairs, on white columns: [Annedal's crossing](annedal-crossing.md).) The heights of the university's yard wings.
 **Not built.** The curved gable and the mansard's dormers; the small gable on the darkest house; the blue and green painting on the end wall towards Annedal.
