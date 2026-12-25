@@ -2,9 +2,9 @@
 // and young maples, in clumps. The outlines are read off the photos; the single bushes are invented. Rows for yards.js, placed by place.js.
 import { inside } from './park.js';
 
-// x, z pairs, m. The trees between them: HILLS, THICKETS and SLOPE in pipeline/build_trees.py, the same outlines.
+// x, z pairs, m. The trees between them: HILLS, THICKETS and SLOPE in pipeline/build_trees.py, the same outlines; Bratteråsberget's two edges are strips inside MIXED there.
 const WOODS = [
-  [-700, 1078, -683, 1079, -655, 1119, -629, 1132, -590, 1215, -618, 1222, -606, 1270, -619, 1259, -615, 1293, -642, 1291, -650, 1255, -655, 1233, -664, 1200, -673, 1180, -690, 1160, -705, 1130], // Skansen Kronan, towards Haga
+  [-700, 1078, -683, 1079, -655, 1119, -629, 1132, -590, 1215, -618, 1222, -609, 1234, -601, 1270, -619, 1259, -615, 1293, -642, 1291, -650, 1255, -655, 1233, -664, 1200, -673, 1180, -690, 1160, -705, 1130], // Skansen Kronan, towards Haga
   // Eriksberg: birch, willow and bushes between the roads (docs/reference/eriksberg.md)
   [-2915, 323, -2925, 294, -2935, 274, -2940, 262, -2942, 247, -2938, 226, -2958, 226, -2964, 246, -2958, 256, -2952, 266, -2942, 288, -2929, 322, -2917, 350],
   [-2860, 373, -2879, 340, -2905, 331, -2915, 329, -2917, 350, -2902, 357, -2868, 379],
@@ -22,8 +22,12 @@ const WOODS = [
   // Slottsskogen, the slope behind Plikta, on both sides of the steps
   [-1283, 1926, -1272, 1980, -1290, 1979, -1310, 1969, -1316, 1958, -1303, 1950, -1297, 1938, -1290, 1926],
   [-1271, 1993, -1290, 1987, -1277, 2001, -1266, 2020, -1253, 2008, -1262, 1998],
+  // Bratteråsberget: its edges along the roads, and between the rocks of its south end
+  [-3154, 274, -3161, 293, -3142, 302, -3126, 336, -3122, 368, -3132, 372, -3137, 340, -3152, 312, -3170, 296, -3165, 276],
+  [-3175, 238, -3205, 254, -3250, 285, -3264, 296, -3277, 313, -3273, 325, -3262, 316, -3244, 297, -3200, 266, -3178, 252],
+  [-3216, 446, -3205, 466, -3191, 466, -3191, 483, -3196, 500, -3213, 499, -3218, 472],
 ];
-// On top of that hill: low bushes in the hollows between the bare ridges, without trees of their own. The same outlines as HOLLOWS in pipeline/build_trees.py.
+// On top of the hill under Masthuggskyrkan: low bushes in the hollows between the bare ridges, without trees of their own. The same outlines as HOLLOWS in pipeline/build_trees.py.
 const HOLLOWS = [
   [-1779, 1047, -1768, 1050, -1767, 1066, -1777, 1064],
   [-1761, 1064, -1753, 1064, -1751, 1079, -1759, 1080],
@@ -43,6 +47,7 @@ const LILACS = [
   [-105, 317.5, -96, 320, -90, 322, -116, 329, -116, 319], // under the south wall
   [-85, 269, -74, 275, -66, 274, -58, 269, -62, 262], // by the choir
 ];
+const CLINGING = WOODS[0]; // Skansberget: here every other bush may stand on rock as well, mapped or steep. Elsewhere none does
 const LILAC = 2.7; // m between them
 const STEP = 3.4, LEN = 2.6; // m between places, and along a row of two bushes
 // Linear, dark: they stand in shade.
@@ -78,7 +83,8 @@ export function* placeThickets({ free, crowded, add }) {
         const cx = Math.floor(px / 8), cz = Math.floor(pz / 8);
         if (!inside(ring, px, pz) || hash(cx, cz, 73) < 0.3) continue;
         const sort = sorts[Math.floor(hash(cx, cz, 74) * 0.999 * sorts.length)], a = hash(x, z, 75) * Math.PI, dx = Math.sin(a), dz = Math.cos(a);
-        if ([-1, 0, 1].some((q) => !free(px + dx * q, pz + dz * q, 0.6 + sort.wide * 0.5) || crowded(px + dx * q, pz + dz * q, 1.5))) continue;
+        const cling = ring === CLINGING && hash(px, pz, 78) < 0.5;
+        if ([-1, 0, 1].some((q) => !free(px + dx * q, pz + dz * q, 0.6 + sort.wide * 0.5, cling) || crowded(px + dx * q, pz + dz * q, 1.5))) continue;
         Object.assign(add(px, pz, dx, dz, LEN, 'wild', 'thicket', hash(px, pz, 76), sort.h * (0.8 + 0.4 * hash(px, pz, 77))), { tint: sort.tint, wide: sort.wide });
       }
       yield;

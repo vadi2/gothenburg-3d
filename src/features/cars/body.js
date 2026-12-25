@@ -13,7 +13,7 @@ import { onPane } from './panes.js';
 import { Mesher, PART as P, interior, wheel, REFLECTOR } from '../../traffic/models.js';
 
 export const COLOR = {
-  PAINT: [0xffffff, P.PAINTED], CHROME: [0xb9bdc1, P.GLOSSY], GAP: [0x0a0b0c, P.FIXED], NET: [0x0e1215, P.FIXED], BLACK: [0x1b1d1f, P.FIXED], GLOSS: [0x101214, P.GLOSSY],
+  PAINT: [0xffffff, P.PAINTED], CHROME: [0xb9bdc1, P.GLOSSY], MIRROR: [0xb9bdc3, P.GLOSSY], GAP: [0x0a0b0c, P.FIXED], NET: [0x0e1215, P.FIXED], BLACK: [0x1b1d1f, P.FIXED], GLOSS: [0x101214, P.GLOSSY],
   PANE: [0x12181d, P.GLOSSY], HOUSING: [0x2a2e33, P.GLOSSY], LENS: [0xf4f3ea, P.HEADLIGHT], RED: [0xa80f0c, P.BRAKE_LIGHT], REFLECTOR: [REFLECTOR, P.GLOSSY], WHITE: [0xd8d9d6, P.GLOSSY],
   PLATE: [0xeeeeea, P.FIXED], DASH: [0x1d1f22, P.CABIN], LINER: [0x8b8a85, P.CABIN], UNDER: [0x0a0b0c, P.CABIN],
 };
@@ -338,6 +338,7 @@ export function* buildCar(THREE, spec, detail) {
 
 function mirrors({ m, near, shell, spec }, cabin) {
   const { at = cabin.panes[1].from, look = C.PAINT, size = [0.115, 0.075] } = spec.mirror ?? {}, [x, y, z] = shell(at, (typeof cabin.low === 'function' ? cabin.low(at) : cabin.low ?? 0.08) + 0.06);
+  if (near && look !== C.CHROME) return doorMirror(m, [x, y, z], look, size);
   for (const s of [-1, 1]) {
     const X = s * (x + 0.13), Y = y + size[1] * 0.7;
     if (!near) { // four sides that lean in and a lid; nobody sees it from below
@@ -346,10 +347,28 @@ function mirrors({ m, near, shell, spec }, cabin) {
       m.grid(1, 1, (i, j) => at(j ? 3 - i : i, 1), look);
       continue;
     }
-    m.blob(X, Y, z - 0.02, size[0], size[1], 0.07, (i, j) => (look === C.PAINT && j < 2 ? C.BLACK : look), 14, 0, 1, 0.55);
-    m.grid(1, 1, (i, j) => [X + (i ? -1 : 1) * size[0] * 0.78, Y + (j ? 1 : -1) * size[1] * 0.68, z - 0.085], C.HOUSING);
+    m.blob(X, Y, z - 0.02, size[0], size[1], 0.07, look, 14, 0, 1, 0.55);
+    m.grid(1, 1, (i, j) => [X + (i ? -1 : 1) * size[0] * 0.78, Y + (j ? 1 : -1) * size[1] * 0.68, z - 0.085], C.MIRROR);
     m.blob(s * (x + 0.02), y - 0.012, z, 0.075, 0.022, 0.045, C.BLACK, 10); // its foot on the door
   }
+}
+
+/** A modern door mirror: a cap in the colour of the car that is swept back at its outer end, black below, on a black foot; behind it glass in a black rim. */
+function doorMirror(m, [x, y, z], look, [w, h]) {
+  const X = x + 0.13, Y = y + h * 0.75, low = -0.17, over = 12, under = 6, n = over + under, rows = 6; // low: the angle at which the cap ends
+  const round = (v) => Math.sign(v) * Math.abs(v) ** 0.62;
+  // Its outline at angle number i, shrunk towards a point low and near the car; forward: m in front of its rim.
+  const at = (i, scale, forward) => {
+    const a = i < over ? lerp(low, Math.PI - low, i / over) : lerp(Math.PI - low, 2 * Math.PI + low, (i - over) / under), u = round(Math.cos(a));
+    const v = round(Math.sin(a)) * (1 - 0.14 * u) + 0.12 * u, across = lerp(-0.2, u, scale);
+    return [X + across * w, Y + lerp(-0.33, v, scale) * h, z - 0.05 + forward - 0.032 * across];
+  };
+  m.grid(n, rows, (i, j) => { const t = (j / rows) * Math.PI / 2; return at(i, Math.cos(t) ** 0.6, 0.105 * Math.sin(t)); }, (i) => (i < over ? look : C.BLACK), { mirror: true });
+  const back = { mirror: true, inside: true };
+  m.grid(n, 1, (i, j) => at(i, 1 - 0.08 * j, 0), C.BLACK, back);
+  m.grid(n, 1, (i, j) => at(i, 0.92, 0.012 * j), C.BLACK, back);
+  m.grid(n, 1, (i, j) => at(i, j ? 0 : 0.92, 0.012), C.MIRROR, back);
+  for (const s of [-1, 1]) m.blob(s * (x + 0.035), y - 0.004, z + 0.03, 0.085, 0.028, 0.033, C.BLACK, 10); // its foot on the door, ahead of the glass
 }
 
 /** Gaps round the doors, bonnet and boot lid, and the door handles. */
