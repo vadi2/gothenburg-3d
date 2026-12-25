@@ -1,5 +1,5 @@
 // Drives, forecourts and patios in the gardens of villas, as the city's aerial photos show them: public/data/garden-paving.json, from
-// pipeline/garden_paving.py. Laid on the lawns once, a little per frame. The plants and things of the villa gardens (all but letterboxes and gates) keep off them: src/yards/paving.js.
+// pipeline/garden_paving.py. The terraces by the big pond in Slottsskogen too. Laid on the lawns once, a little per frame. The plants and things of the villa gardens (all but letterboxes and gates) keep off them: src/yards/paving.js.
 import { triangulateRings } from '../core/geo.js';
 import { drape } from '../core/drape.js';
 import { likeMesh } from '../core/warm-programs.js';
@@ -7,7 +7,7 @@ import { likeMesh } from '../core/warm-programs.js';
 const TILE = 160, SEEN = { standard: 900, cinematic: 1800 }; // m: one mesh for each square of this size and kind; from how far it is drawn
 const LIFT = 0.045; // m above the ground: over the lawns, under the asphalt of streets and car parks
 // Where paving lies is read off the photos; which kind it is, and the colours, are guesses in their tone. Linear.
-const KINDS = [['asphalt-worn', [0.16, 0.158, 0.155]], ['concrete-slabs', [0.33, 0.315, 0.29]]];
+const KINDS = [['asphalt-worn', [0.16, 0.158, 0.155]], ['concrete-slabs', [0.33, 0.315, 0.29]], ['concrete-slabs', [0.32, 0.262, 0.228]]]; // the last: reddish, pipeline/pond_terraces.py
 const LAID = 0.12; // from yard to yard the tone differs by as much
 
 export default {
