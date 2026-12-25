@@ -27,6 +27,7 @@ import * as schoolsWest from './schools-west.js';
 import * as smallRows from './small-rows.js';
 import * as westOddHouses from './west-odd-houses.js';
 import * as villaRoofsWest from './villa-roofs-west.js';
+import * as solarWest from './solar-west.js';
 import * as tolered from './tolered.js';
 import * as gamlaMasthugget from './gamla-masthugget.js';
 import * as gamlestaden from './gamlestaden.js';
@@ -55,6 +56,7 @@ import * as landala from './landala.js';
 import * as landalaTown from './landala-town.js';
 import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
+import * as krokslattNorth from './krokslatt-north.js';
 import * as johannebergNorth from './johanneberg-north.js';
 import * as johannebergRoofs from './johanneberg-roofs.js';
 import * as krokslatt from './krokslatt.js';
@@ -71,6 +73,7 @@ import * as hokegardsgatan from './hokegardsgatan.js';
 import * as hotelHeden from './hotel-heden.js';
 import * as skanegatan from './skanegatan.js';
 import * as lorensbergsgatan from './lorensbergsgatan.js';
+import * as stureplatsen from './stureplatsen.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -147,6 +150,7 @@ const DISTRICTS = [
   chapmans,
   hangmattan,
   egnahem,
+  krokslattNorth,
   eklandagatan,
   eriksberg,
   eriksbergDocks,
@@ -161,6 +165,7 @@ const DISTRICTS = [
   smallRows,
   westOddHouses,
   villaRoofsWest, // only roofs
+  solarWest, // only solar panels
   tolered,
   gamlaMasthugget,
   gamlestaden,
@@ -195,7 +200,7 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
   sannegard,
