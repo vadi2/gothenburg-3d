@@ -398,7 +398,8 @@ def main(data, raw):
                         decks.append(LineString([tip, tip + (tip - back) / np.hypot(*(tip - back)) * 1.5 * EDGE]).buffer(half))
                 for end in (substring(line, 0, LANDS), substring(line, -LANDS, line.length)) if line.length > LANDS else (line,):
                     keep["bridge"].append(end.buffer(half, cap_style="flat"))
-    by_bridge = shapely.distance(passages, shapely.union_all(decks)) < UNDER[0]  # its edges hang on the ground as it is: there an underpass holds the streets too
+    spans = [substring(LineString(np.reshape(s["p"], (-1, 2)) / 10), a, b) for s in segments for a, b in np.reshape(s.get("bs", []), (-1, 2)) / 10]  # bridges that are a part of a longer line
+    by_bridge = shapely.distance(passages, shapely.union_all(decks + spans)) < UNDER[0]  # its edges hang on the ground as it is: there an underpass holds the streets too
     below_streets = []
     for line, near in zip(passages, by_bridge):
         (tunnels if near else below_streets).append(line)
