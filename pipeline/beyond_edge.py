@@ -1,7 +1,7 @@
 """Real houses just beyond the edge of the map. In the east Björcksgatan's rows, Torpa and Kålltorp's villas run on, and Rosendal (T56);
-in the south-west Högsbotorp, Högsbohöjd and Grimmered (T57), north of them the rest of Hagen (T39); in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the end of Brunnsbo (T72).
+in the south-west Högsbotorp, Högsbohöjd and Grimmered (T57), north of them the rest of Hagen (T39); in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo (T72) and Slätta Damm (T73).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southwest|west|southcorner|northwest|hagen|north]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southwest|west|southcorner|northwest|hagen|north|slattadamm]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
@@ -9,7 +9,7 @@ set_heights.py and set_roofs.py treat these houses like all others.
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
 kilometre, so the first 900 m east of the line and the first 200 to 340 m in the south-west, 500 to 700 m in the north-west and 170 m in the north get the same houses as the city: outlines from Overture Maps, eaves measured as in
 measure_heights.py, roofs in the colour of the city's aerial photo of 2025. A house across the line is the city's or one of these: see in_city().
-Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, biskopsgarden.js and brunnsbo.js. outskirts.js leaves out a box where such a house stands.
+Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, biskopsgarden.js, brunnsbo.js and slatta-damm-north.js. outskirts.js leaves out a box where such a house stands.
 """
 import json, pathlib, sys, time
 
@@ -34,6 +34,7 @@ STRIPS = {
     # west and south of Grimmered (T70)
     "west": ((-4330, -4700, -4180, -3034), {"WEST": 143500, "EAST": 144000, "SOUTH": 6393800, "MIDDLE": 6394700, "NORTH": 6395800}),
     "southcorner": ((-4180, -4700, -4000, -4480), {"WEST": 143600, "EAST": 144100, "SOUTH": 6393800, "MIDDLE": 6394300, "NORTH": 6394700}),
+    "slattadamm": ((-2600, 2480, -1330, 2712), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
 }
 AROUND = 90       # m: the biggest house reaches so far out of this
 LEAST = 12        # m2: smaller ones are left out

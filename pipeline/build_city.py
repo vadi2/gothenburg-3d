@@ -336,6 +336,7 @@ def main(raw, out):
         street_widths.fix(segs, *layout, solid, rows)
         slid = {}
         path_edges.fix(segs, layout[1], blds, slid)  # once the streets lie where they are
+        road_widths.beside_ramps(segs)  # needs the measured widths
         path_room.fix(segs, blds)
         no_pavements.fix(segs, layout[0])  # needs the widths, and counts along the streets as they are drawn
     write(out / "roads.json", {"segments": segs + FISHING_PIER})
