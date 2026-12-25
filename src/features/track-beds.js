@@ -174,12 +174,14 @@ function* build(ctx, photo) {
     // A single odd one out is noise in the map, not another surface.
     for (let i = 1; i < kinds.length - 1; i++) if (kinds[i - 1] === kinds[i + 1] && kinds[i] < SETTS) kinds[i] = kinds[i - 1];
     const paved = (k) => k >= ASPHALT;
-    // Nobody lays ballast or grass for a few metres between two stretches of paving: that is paved too.
-    if (s.c === 'tram') for (let i = 1; i < kinds.length - 1; i++) {
-      if (kinds[i] === NONE || kinds[i] >= SETTS || (kinds[i - 1] !== NONE && kinds[i - 1] < SETTS)) continue;
+    // Nobody lays ballast or grass for a few metres between two stretches of paving: that is paved too. So is a tram's bridge, where the track comes down from one.
+    const onDeck = (q) => ctx.bridges?.deckAt(q.x, q.z, H(q.x, q.z) + 0.5)?.piece.d.s.c === 'tram';
+    if (s.c === 'tram') for (let i = 0; i < kinds.length; i++) {
+      if (kinds[i] === NONE || kinds[i] >= SETTS || (i ? kinds[i - 1] !== NONE && kinds[i - 1] < SETTS : !onDeck(pts[0]))) continue;
       let j = i;
       while (j < kinds.length && kinds[j] !== NONE && kinds[j] < SETTS) j++;
-      if (j < kinds.length && pts[j].d - pts[i].d < SCRAP) kinds.fill(ASPHALT, i, j);
+      const end = pts[Math.min(j, pts.length - 1)];
+      if (end.d - pts[i].d < SCRAP && (j < kinds.length || onDeck(end))) kinds.fill(ASPHALT, i, j);
     }
     // Each piece takes the kind of the section it starts in, so paving starts one section early: a path must not end in ballast.
     if (s.c === 'tram') for (let i = 0; i < kinds.length - 1; i++) if (kinds[i] !== NONE && !paved(kinds[i]) && paved(kinds[i + 1])) kinds[i] = kinds[i + 1];
