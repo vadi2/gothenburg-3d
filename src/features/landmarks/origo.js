@@ -12,10 +12,14 @@ const FOOT = [520, 1885, 66.5]; // a spot in the court and its height in metres 
 const WINGS = { name: 'Origo, physics', at: [540.6, 1878], eave: 83, ring: [[510.9, 1915.6], [543.2, 1902.5], [526.5, 1857.5], [491.9, 1867.5], [488, 1853.4], [532.2, 1839.7], [560.4, 1913.2], [516.6, 1930.1]] };
 const SOLID = { name: 'Soliden', at: [486, 1883], eave: 82, ring: [[468.1, 1870.3], [481.2, 1905.1], [504.4, 1896], [491.3, 1861.2]] };
 const from = (h, [x, z]) => [x - h.at[0], z - h.at[1]];
+/** At the door in the corner: the stone platform with its stair, and the canopy above it. */
+const PLATFORM = [[493, 1867.2], [496.9, 1866], [498.2, 1867.5], [501.3, 1870.6], [500, 1873.2], [496.3, 1874.6]].map((v) => from(WINGS, v)), HOOD = [[493, 1867.2], [496.8, 1866.1], [497.6, 1867.6], [497.4, 1869.5], [496.4, 1871], [495, 1871.9]].map((v) => from(WINGS, v));
+/** The low stair at Soliden's southern end. */
+const BAY = [[3.6, -0.1], [3.6, 2.2], [9.3, 2.2], [9.3, -0.1]].map(([t, d]) => at(edges(SOLID.ring.map((v) => from(SOLID, v)))[1], t, d));
 
 export default [
-  { name: WINGS.name, at: WINGS.at, gone: [[495.3, 1868.3]], origin: WINGS.at, heading: 0, door: from(WINGS, [500, 1871]), build: wings }, // the map's shed in the corner is the canopy over the door
-  { name: SOLID.name, at: SOLID.at, origin: SOLID.at, heading: 0, door: from(SOLID, [505, 1880]), build: soliden },
+  { name: WINGS.name, at: WINGS.at, gone: [[495.3, 1868.3]], origin: WINGS.at, heading: 0, door: from(WINGS, [500, 1871]), solids: [PLATFORM], build: wings }, // the map's shed in the corner is the canopy over the door
+  { name: SOLID.name, at: SOLID.at, origin: SOLID.at, heading: 0, door: from(SOLID, [505, 1880]), solids: [BAY], build: soliden },
 ];
 
 const eaves = (p, h) => p.ground(...from(h, FOOT)) - FOOT[2] + h.eave;
@@ -59,12 +63,12 @@ function wings(p, f, drop) {
   });
   { // the door in the corner, its stair above it, and the white canopy on two columns
     const e = all[2], t = e.len - 3, put = (y, h, o) => f.window(...at(e, t), ...e.n, y, 1.15, h, { ...pane, ...o });
-    door(e, t, true); put(top - 9.6, 2, {}); f.block(...at(e, t), ...e.n, 1.8, top - 7.4, top - 7.15, 0.3, COPPER); put(top - 5.4, 1.85, {}); put(top - 2.45, 0.65, { arch: true, bars: [2, 0] });
-    const hood = [[493, 1867.2], [499.5, 1865.3], [500, 1867.2], [499.3, 1869.8], [497.7, 1872], [495.7, 1873.1]].map((v) => from(WINGS, v)), slab = p.grow(hood, 0.5), under = floor + 3.3;
+    door(e, t, true); put(top - 9.2, 1.7, {}); f.block(...at(e, t), ...e.n, 1.8, top - 7.4, top - 7.15, 0.3, COPPER); put(top - 5.4, 1.85, {}); put(top - 2.45, 0.65, { arch: true, bars: [2, 0] });
+    const hood = HOOD, under = floor + 3.3;
     f.walls(hood, under, under + 0.85, WHITE); f.band(hood, under + 0.85, under + 1, 0.12, GREY);
     for (let i = 1; i + 1 < hood.length; i++) for (const [y, s] of [[under, -1], [under + 0.98, 1]]) f.tri(WHITE, ...[hood[0], hood[i], hood[i + 1]].map(([x, z]) => [x, y, z]), [0, s, 0]);
-    for (const v of [[498.7, 1868.9], [496.9, 1871.5]]) { const [x, z] = from(WINGS, v); p.cyl(0.2, 0.2, 3.35, 12, GREY, x, floor + 1.65, z); }
-    p.prism(slab, foot, floor, STONE, STONE); const way = edges(slab)[2]; p.steps(...at(way, way.len / 2), ...way.n, 3, floor, 0.3);
+    for (const v of [[496.9, 1869.1], [496, 1870.6]]) { const [x, z] = from(WINGS, v); p.cyl(0.2, 0.2, 3.35, 12, GREY, x, floor + 1.65, z); }
+    p.prism(PLATFORM, foot, floor, STONE, STONE); const way = edges(PLATFORM)[3]; p.steps(...at(way, way.len / 2), ...way.n, way.len, floor, 0.3);
   }
   function door(e, t, arch) {
     f.window(...at(e, t), ...e.n, floor, arch ? 1.5 : 1.7, arch ? 2.85 : 2.6, { frame: arch ? OAK : STONE, fw: 0.12, bars: [1, 1], glass: OAK, door: true, panes: true, arch });
@@ -81,15 +85,16 @@ function soliden(p, f, drop) {
     f.block(...at(e, e.len / 2), ...e.n, e.len + 0.1, top - 4, top - 3, 0.05, CONCRETE); f.block(...at(e, e.len / 2), ...e.n, e.len + 0.12, top - 2.75, top - 0.02, 0.06, WHITE);
     const n = Math.round(e.len / 3), gap = e.len / n;
     for (let k = 0; k < n; k++) {
-      const t = (k + 0.5) * gap, wide = { frame: WHITE, fw: 0.1, bars: [0, 0], thick: 0.05 };
+      const t = (k + 0.5) * gap; if ((i === 3 && !k) || (i === 2 && e.len - t < 7.4)) continue; // the old house stands there
+      const under = i === 2 && e.len - t < 12.6, wide = { frame: WHITE, fw: 0.1, bars: [0, 0], thick: 0.05 };
       f.window(...at(e, t, 0.06), ...e.n, top - 2.5, 1.45, 1.9, { ...wide, glass: UNLIT });
       for (const s of [-1.15, 1.15, 1.5]) f.block(...at(e, t + s, 0.06), ...e.n, 0.05, top - 2.7, top - 0.1, 0.04, WHITE); // ribs of the panels
-      for (let y = top - 6.8; y > foot; y -= 4.1) if (y > sill(p, e, t, 1.8) + 0.35) f.window(...at(e, t), ...e.n, y, 1.7, 1.85, wide);
+      for (let y = top - 6.8; y > foot; y -= 4.1) if (!(under && y < top - 7) && y > sill(p, e, t, 1.8) + 0.35) f.window(...at(e, t), ...e.n, y, 1.7, 1.85, wide);
     }
-    for (const t of [gap * 3, e.len - gap * 3]) if (i % 2 === 0) f.drain(e, t, sill(p, e, t, 0.3), top, { out: 0.1, hex: PIPE });
+    for (const t of [gap * 3, e.len - gap * 5]) if (i % 2 === 0) f.drain(e, t, sill(p, e, t, 0.3), top, { out: 0.1, hex: PIPE });
   });
   { // a low stair at the southern end
-    const e = all[1], bay = [at(e, 3.6, -0.1), at(e, 3.6, 2.2), at(e, 10.2, 2.2), at(e, 10.2, -0.1)]; p.prism(bay, foot, top - 7.8, BROWN, SHEET); f.band(bay, top - 7.95, top - 7.75, 0.12, DARK);
+    p.prism(BAY, foot, top - 7.8, BROWN, SHEET); f.band(BAY, top - 7.95, top - 7.75, 0.12, DARK);
   }
   for (const [x, z, w, d, h] of [[479.5, 1876.5, 1.6, 1.8, 1.1], [485.4, 1872, 1.2, 1.4, 1], [489, 1879.5, 1.4, 1.2, 0.9], [484, 1889.5, 1.2, 1.2, 0.8], [489, 1893, 1, 1.2, 0.9]]) { const [a, b] = from(SOLID, [x, z]), n = all[0].n, box = [[a, b, n], [a, b, [-n[0], -n[1]]]]; for (const [i, j, m] of box) f.block(i, j, ...m, d, top + 0.3, top + 1.4 + h, w / 2, DUCT); }
 }

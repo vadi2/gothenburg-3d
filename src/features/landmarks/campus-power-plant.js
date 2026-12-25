@@ -1,4 +1,4 @@
-// The heat and power plant of the campus: a tower of red brick, seven storeys in a frame of grey concrete, with a band of panes in each and hardly a window in its northern end, where a red box
+// The heat and power plant of the campus: a tower of red brick, storeys of nearly four metres in a frame of grey concrete, each with a band of panes, and no window in its northern end, where a red box
 // for a hoist hangs over the yard. South of it a part clad in plates of silver-grey sheet, between them a stair behind glass. A steel silo in front, chimneys, coolers and ducts on the roofs.
 // Outlines and the heights of both: the city's survey. Walls in the west and north, silo: photos of the owners. Roofs and the rest: the aerial photo of 2025, its heights by how far the walls lean.
 // Guesses: the walls in the east and south. See docs/reference/johanneberg.md.
@@ -14,9 +14,10 @@ const TOWER = local([[599.1, 1991.1], [613.7, 1983.9], [624, 2006.1], [609.4, 20
 const PLATED = local([[600.8, 2009.1], [600.6, 2008.8], [600.7, 2008.5], [601, 2008.4], [608.4, 2005.1], [613.2, 2015.4], [605.4, 2018.7]]), PLATED_TOP = 21.3;
 const HALLS = local([[599.3, 1991.2], [639.3, 1971.4], [651.2, 1996.8], [635.6, 2004.4], [639.6, 2012.6], [616.6, 2022.9], [606.4, 2006.4]]), LOW = 15;
 const EAST = local([[630, 1975.9], [639.4, 1971.3], [651.3, 1996.9], [640.4, 2002.1], [637.2, 1998.6], [630.4, 1984.2]]), EAST_TOP = 19.4;
-const SILO = local([[595.6, 1984.6]])[0];
+const SILO = local([[595.6, 1984.6]])[0], around = ([x, z], r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
+const HOIST_AT = 12.6, FOOT_OF_SHAFT = [[-1.1, 0], [-1.1, 0.7], [1.1, 0.7], [1.1, 0]].map(([t, d]) => at(edges(TOWER)[0], HOIST_AT + t, d));
 
-export default [{ name: 'Campus power plant', at: [624, 2008], gone: [[606.5, 1980.5]], origin: MID, heading: 0, sea: ZERO, solids: [[[-1.6, -1.6], [1.6, -1.6], [1.6, 1.6], [-1.6, 1.6]].map(([a, b]) => [SILO[0] + a, SILO[1] + b])], build }];
+export default [{ name: 'Campus power plant', at: [624, 2008], gone: [[606.5, 1980.5]], origin: MID, heading: 0, sea: ZERO, open: true, tall: EAST_TOP, solids: [TOWER, PLATED, HALLS, EAST, FOOT_OF_SHAFT, around(SILO, 1.6)], build }];
 
 function build(p, f, drop) {
   const foot = -drop - 0.5, up = [0, 1, 0];
@@ -38,8 +39,8 @@ function build(p, f, drop) {
     for (let i = 1; i < posts.length; i++) for (const y of rows) strip(west, w(posts[i] - 0.25), w(posts[i - 1] + 0.25), y);
     for (const t of [0.25, 6, 12, 18, east.len - 0.25]) column(east, t, LOW); for (const y of rows.slice(0, 2)) for (const [a, b] of [[0.5, 5.75], [6.25, 11.75], [12.25, 17.75], [18.25, east.len - 0.5]]) strip(east, a, b, y);
     for (const t of [0.25, north.len - 0.25]) column(north, t); column(south, 0.25, LOW);
-    f.drain(west, w(3.3), 0, HIGH - 0.15, { out: 0.32, hex: PALE });
-    const h = 12.6; f.block(...at(north, h), ...north.n, 2.2, foot, HIGH - 3.6, 0.7, SHAFT); for (let y = 2; y < HIGH - 4; y += 2) f.block(...at(north, h), ...north.n, 2.24, y, y + 0.06, 0.73, DARK);
+    f.drain(west, w(2.9), 0, HIGH - 0.15, { out: 0.32, hex: PALE });
+    const h = HOIST_AT; f.block(...at(north, h), ...north.n, 2.2, foot, HIGH - 3.6, 0.7, SHAFT); for (let y = 2; y < HIGH - 4; y += 2) f.block(...at(north, h), ...north.n, 2.24, y, y + 0.06, 0.73, DARK);
     const [hx, hz] = at(north, h, 1.5), [nx, nz] = north.n; box([[-1.6, -1.5], [1.6, -1.5], [1.6, 1.5], [-1.6, 1.5]].map(([a, b]) => [hx + nz * a + nx * b, hz - nx * a + nz * b]), HIGH - 3.6, HIGH + 1.2, HOIST, HOIST);
     f.tri(DARK, ...[[-1.6, -1.5], [1.6, -1.5], [1.6, 1.5]].map(([a, b]) => [hx + nz * a + nx * b, HIGH - 3.61, hz - nx * a + nz * b]), [0, -1, 0]); f.tri(DARK, ...[[-1.6, -1.5], [1.6, 1.5], [-1.6, 1.5]].map(([a, b]) => [hx + nz * a + nx * b, HIGH - 3.61, hz - nx * a + nz * b]), [0, -1, 0]);
     // on its roof: a long flat house along the eastern side, screens of rails over the western edge, a hut, chimneys
@@ -50,7 +51,7 @@ function build(p, f, drop) {
     // the stair behind glass in the corner, half a hexagon, with a duct beside it
     const c = free + 1.25, s = [[-0.9, 0], [-0.6, 1.1], [0.6, 1.1], [0.9, 0]].map(([a, b]) => at(west, w(c + a * 0.95), b)), glass = edges(s);
     box(s, foot, HIGH - 2.6, IRON, GUTTER); for (const e of glass) { const [x, z] = at(e, e.len / 2); if (e.n[0] * west.n[0] + e.n[1] * west.n[1] < 0.1) continue; for (let y = 3; y < HIGH - 5; y += 2.4) f.window(x, z, ...e.n, y, e.len - 0.16, 2.2, { frame: PALE, fw: 0.07, bars: [0, 1], glass: UNLIT }); }
-    { const [x, z] = at(west, w(free + 0.1), 0.5); p.limb([x, 1, z], [x, HIGH - 0.8, z], 0.24, 0.24, STEEL, 10); }
+    { const [x, z] = at(west, w(free + 0.1), 0.5); p.limb([x, foot, z], [x, HIGH - 0.8, z], 0.24, 0.24, STEEL, 10); }
   }
   { // the part in silver-grey plates, laid like bricks
     box(PLATED, foot, PLATED_TOP, PLATE, FELT); f.band(PLATED, PLATED_TOP - 0.02, PLATED_TOP + 0.12, 0.06, PALE);
@@ -61,9 +62,10 @@ function build(p, f, drop) {
     for (const [x, z] of [[606, 2012], [608.6, 2010.4]]) p.cyl(0.35, 0.35, 1, 10, STEEL, x - MID[0], PLATED_TOP + 0.5, z - MID[1]);
   }
   { // the halls behind them, and the higher part in the north-east
-    f.walls(HALLS, foot, LOW, BROWN); f.band(HALLS, LOW - 0.3, LOW + 0.35, 0.12, GUTTER); const c = local([[624, 2000]])[0]; edges(HALLS).forEach(({ a, b }) => f.tri(FELT, [a[0], LOW, a[1]], [b[0], LOW, b[1]], [c[0], LOW, c[1]], up));
-    box(p.grow(EAST, 0.2), foot, EAST_TOP, BROWN, FELT); f.band(EAST, EAST_TOP - 0.3, EAST_TOP + 0.3, 0.32, PALE);
-    edges(HALLS).forEach((e, i) => { const n = Math.floor(e.len / 6.5), from = i === 0 ? 16.5 : 0, to = i === 0 ? 30.2 : e.len; if (i === 1 || i === 6 || !n) return; const m = Math.max(1, Math.round((to - from) / 6)), g = (to - from) / m; for (let k = 0; k < m; k++) for (const y of [2.4, 6.6, 10.8]) strip(e, from + k * g + 0.6, from + (k + 1) * g - 0.6, y); });
+    f.walls(HALLS, foot, LOW, BROWN); f.band(HALLS, LOW - 0.3, LOW + 0.35, 0.12, GUTTER); f.walls(HALLS, LOW, LOW + 0.35, GUTTER, true); const c = local([[624, 2000]])[0]; edges(HALLS).forEach(({ a, b }) => f.tri(FELT, [a[0], LOW, a[1]], [b[0], LOW, b[1]], [c[0], LOW, c[1]], up));
+    const east = p.grow(EAST, 0.2); box(east, foot, EAST_TOP, BROWN, FELT); f.band(east, EAST_TOP - 0.3, EAST_TOP + 0.3, 0.12, PALE); f.walls(east, EAST_TOP, EAST_TOP + 0.3, PALE, true);
+    edges(HALLS).forEach((e, i) => { const n = Math.floor(e.len / 6.5), [from, to] = { 0: [16.5, 30.2], 2: [12.4, e.len], 5: [0, 7.5] }[i] ?? [0, e.len]; // the rest is behind its neighbours
+      if (i === 1 || i === 6 || !n) return; const m = Math.max(1, Math.round((to - from) / 6)), g = (to - from) / m; for (let k = 0; k < m; k++) for (const y of [2.4, 6.6, 10.8]) strip(e, from + k * g + 0.6, from + (k + 1) * g - 0.6, y); });
     for (const at2 of [[627.3, 1987.4], [629.8, 1992.8], [632.4, 1998.4]]) { put(at2, 2.3, 2.7, LOW, LOW + 2.4, PALE, STEEL); for (const s of [-1, 0, 1]) p.cyl(0.62, 0.62, 0.3, 12, IRON, at2[0] - MID[0] + V[1] * 1.7 * s, LOW + 2.55, at2[1] - MID[1] - V[0] * 1.7 * s); } // coolers with three fans each
     put([625.6, 1981.6], 1.2, 4.2, LOW, LOW + 1.6, STEEL, STEEL); put([638, 1980.6], 1.3, 1.5, EAST_TOP, EAST_TOP + 1.4, WHITE, WHITE); put([640.2, 1985], 0.8, 1.2, EAST_TOP, EAST_TOP + 0.9, WHITE, WHITE); put([634.6, 1977.6], 0.9, 0.9, EAST_TOP, EAST_TOP + 0.7, WHITE, WHITE);
     put([626.6, 2014.1], 1.35, 9.2, LOW, LOW + 0.9, WHITE, UNLIT); for (let k = -11; k <= 11; k++) { const x = 626.6 - MID[0] + V[1] * 0.8 * k, z = 2014.1 - MID[1] - V[0] * 0.8 * k; p.limb([x - V[0] * 1.35, LOW + 0.93, z - V[1] * 1.35], [x + V[0] * 1.35, LOW + 0.93, z + V[1] * 1.35], 0.05, 0.05, WHITE, 4); } // the strip of glass along the southern roof
