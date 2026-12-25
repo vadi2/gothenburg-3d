@@ -8,16 +8,17 @@ const CLOSED = LAMELLA | (15 << 4), CLEAR = 0.6, DOOR = 1, BAY = 2.6; // CLEAR: 
  * part of the house. `panes`: [[from, to], …], a row of windows up each; `stacks`: the same for balconies, `out` metres deep behind a closed front in `rail` (a list: another colour on every floor), between side walls in `side`.
  * `back`: the wall behind the balconies in this colour and smooth, instead of the house's own in shade.
  * `only`: the wall keeps the windows and the entrance it has, and gets the balconies alone, each from the edge of one of its bays to another.
+ * `frontStacks` in src/features/shops/house.js keeps shops from under the balconies: change both.
  */
-export function front({ t, at, paint, flat, pane, box, nx, ny }, { panes = [], stacks = [], out, rail, side, brick, inner, only, back }, { L, eaves, floors, bays, gates, base, col, cap, seed, ground, deep, turns, hidden }) {
+export function front({ t, at, paint, flat, pane, box, nx, ny }, { panes = [], stacks = [], out, rail, side, brick, inner, only, back }, { L, eaves, floors, bays, gates, base, col, cap, seed, ground, deep, turns, sober }) {
   const fh = eaves / floors, shade = cap.copy(col).multiplyScalar(0.55).getHex(), turn = inner && turns[1];
   const place = ([a, b]) => (only ? [Math.round(a * bays) * (L / bays), Math.max(Math.round(a * bays) + 1, Math.round(b * bays)) * (L / bays)] : turn ? [(1 - b) * L, (1 - a) * L] : [a * L, b * L]);
   /** From `a` to `b` in the material of the wall, with one row of windows up its middle or none; a gateway in it stays open. */
   const strip = (a, b, windows, n = 0, from = 0, bare = brick) => {
     if (b - a < 0.01) return;
     const off = 0.02, y0 = Math.max(from, ...gates.filter((o) => o[1] * L > a && o[0] * L < b).map((o) => o[3] - base));
-    t.setFac(windows ? LAMELLA : CLOSED, only ? seed : (seed + n * 37) & 255, floors + hidden, bare ? F_BRICK : 0); t.setNormal(nx, 0, -ny);
-    const W = windows ? Math.max(b - a, BAY) : L, u0 = windows ? (W - (b - a)) / 2 : a, u1 = u0 + b - a, top = eaves * (1 + hidden / floors);
+    t.setFac(windows ? LAMELLA : CLOSED, only ? seed : (seed + n * 37) & 255, floors + sober, bare ? F_BRICK : 0); t.setNormal(nx, 0, -ny);
+    const W = windows ? Math.max(b - a, BAY) : L, u0 = windows ? (W - (b - a)) / 2 : a, u1 = u0 + b - a, top = eaves;
     deep(a / L); at(a, y0, off, u0, y0, W, top); deep(b / L); at(b, y0, off, u1, y0, W, top); at(b, eaves, off, u1, eaves, W, top); deep(a / L); at(a, eaves, off, u0, eaves, W, top);
     t.quad();
   };
@@ -73,9 +74,9 @@ export function loggia({ paint, flat, pane, box }, { shade, wood }, { L, eaves, 
 }
 
 /** Every floor above the shops anew: the wall without its own windows, and in every bay a French window with a railing. */
-export function french({ t, at, paint, flat, pane, box, nx, ny }, { frame, rail }, { L, eaves, floors, bays, col, seed, deep, hidden }) {
-  const HALF = 0.92, bw = L / bays, fh = eaves / floors, high = Math.min(2.4, fh - 0.4), top = eaves * (1 + hidden / floors);
-  t.setColor(col); t.setFac(CLOSED, seed, floors + hidden, 0); t.setNormal(nx, 0, -ny); // from half a metre lower: a stair has windows there
+export function french({ t, at, paint, flat, pane, box, nx, ny }, { frame, rail }, { L, eaves, floors, bays, col, seed, deep, sober }) {
+  const HALF = 0.92, bw = L / bays, fh = eaves / floors, high = Math.min(2.4, fh - 0.4), top = eaves;
+  t.setColor(col); t.setFac(CLOSED, seed, floors + sober, 0); t.setNormal(nx, 0, -ny); // from half a metre lower: a stair has windows there
   for (const [u, y] of [[0, fh - 0.5], [L, fh - 0.5], [L, eaves], [0, eaves]]) { deep(u / L); at(u, y, 0.02, u, y, L, top); }
   t.quad(); t.setDepth(0);
   for (let k = 1; k < floors; k++) for (let i = 0; i < bays; i++) {
