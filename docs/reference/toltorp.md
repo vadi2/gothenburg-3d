@@ -48,7 +48,11 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
   the stores stand 17 small roofs on posts, and seven more sheds there and by the villas, a guess in their height; the game gives roofs under 15 m² the colour of felt (`canopies.js`), in the photo most are white. T63 has what lies east of x 1000.
 - **The same east of x 1000** (x 1000 to 1400, z 4140 to 4405): 35 houses (`pipeline/toltorp-south-edge.json`, looks in `src/buildings/districts/toltorp-south-edge.js`), outlines, wings and roof colours off the photos of
   2017 and 2021: the preschool south-east of the brick school, three wings side by side under hipped roofs of orange tiles, with its three stores; eight more of the brick houses round a garden, with three sheds; and 16 villas
-  along the road under the rock and south of it, with their garages and sheds. The photo of 2021 goes on beyond z 4400, so the seven boxes left there (from z 4316) could still be drawn from it.
+  along the road under the rock and south of it, with their garages and sheds.
+- **The villas beyond them** (x 1000 to 1760, z 4316 to 4700, on both sides of the road to the roundabout at 1465,4600): 219 houses, garages and sheds (`pipeline/toltorp-far-villas.json`, looks in
+  `src/buildings/districts/toltorp-far-villas.js`). Outlines from Overture Maps, held against the city's photo of 2021: two outlines there are no houses (a paved drive at 1040,4467 and a hedge at 1710,4551) and are left out, and
+  the garage at 1551,4410 is moved to where the photo has it. Roof colours, hips, wings and ridges across the house are off the same photo. **Guessed:** every height (long houses 3.8 m to the eaves, other houses 4.8 to 5, garages 2.7,
+  sheds 2.4), the pitch, the material and colour of the walls, and where doors and windows are. South of z 4700 the houses are T62's.
 - **The yard of that preschool, and the car park of the brick school** (x 1018 to 1143, z 4072 to 4213), off the same photos: the drive past its northern side, the court on its southern side, two rows of bays, 19 in all,
   before the school (`pipeline/asphalt_yards.py`, `pipeline/toltorp_bays.py`), and a paved court round a lawn between the northern wings with four pits of sand (`src/yards/toltorp-school-yard.js`).
   The football pitch beside it (1176,4251) is of gravel, not grass (`pipeline/pitches.py`).

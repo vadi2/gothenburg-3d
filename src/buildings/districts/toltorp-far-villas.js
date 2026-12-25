@@ -5,7 +5,7 @@ import { boxMiddle, houseAt } from './settle.js';
 
 export const LOOKS = {
   tfVilla: { style: WOOD, walls: ['#e4e2da', '#dfdccf', '#e6e3dc', '#d8cfae', '#c9b48a', '#8c4a3a'] },
-  tfLow: { style: PLAIN, walls: ['#d9d4c6', '#cfc8b8', '#a9604a', '#b98a68', '#e2ded2'], plain: 1 }, // long houses of one floor
+  tfLow: { style: LAMELLA, walls: ['#d9d4c6', '#cfc8b8', '#8a5f50', '#b7a083', '#e2ded2'], plain: 1 }, // long houses of one floor
   tfHall: { style: LAMELLA, plain: 1, walls: ['#cfc6b4'] },
   tfShed: { style: PLAIN, walls: ['#cfccc2', '#8c4a3a', '#6b5a4c'] },
 };
