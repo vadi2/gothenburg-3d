@@ -9,12 +9,15 @@ const STEP = 0.4, UNDER = 0.8;   // m; how far a path runs on under the strip
 const SHARED = 11;               // m between doors that share one path
 const TURNS = [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05]; // radians off straight ahead that a path may lead
 
+/** The spot `out` metres before the door of a shop, as [x, z]. */
+export const doorSpot = (s, out) => [s.x + s.nz * s.door + s.nx * out, s.z - s.nx * s.door + s.nz * out];
+
 /**
- * Generator: pauses often. lawn(x, z): does grass grow there? way(x, z): is that on a street or path? blocked(x, z): a house, water or a trunk?
- * Returns { slabs: [{ x, z, rot, len, luck }], doors: [[x, z]], the spots along the paths that hedges and walls must leave open }.
+ * Generator: pauses often. lawn(x, z): does grass grow there? way(x, z): is that on a street or path? blocked(x, z): a house, water, a track, a pitch or a trunk? taken(x, z): does a bench, a lamp or a rack stand there?
+ * Returns { slabs: [{ x, z, rot, len, luck }], spots: [[x, z]], those along the paths that hedges and walls must leave open }.
  */
-export function* placeShopPaths(shops, { lawn, way, blocked }) {
-  const slabs = [], doors = [], laid = new Grid(4), begun = new Grid(SHARED);
+export function* placeShopPaths(shops, { lawn, way, blocked, taken }) {
+  const slabs = [], spots = [], laid = new Grid(4), begun = new Grid(SHARED);
   const lay = (x, z, rot, len, low) => {
     if (!lawn(x, z) || way(x, z) || blocked(x, z) || laid.near(x, z, LONG).some((q) => Math.hypot(q.x - x, q.z - z) < (low && !q.up ? 0.4 : 0.75))) return;
     const it = { x, z, rot, len: len / LONG, luck: 0.1, up: low ? -0.006 : 0 }; // a path runs on a little way under the strip it begins at
@@ -32,7 +35,7 @@ export function* placeShopPaths(shops, { lawn, way, blocked }) {
   }
   for (const [i, s] of open.entries()) {
     if (i % 100 === 0) yield;
-    const from = DEEP * WIDE + 0.08, x = s.x + s.nz * s.door + s.nx * from, z = s.z - s.nx * s.door + s.nz * from;
+    const from = DEEP * WIDE + 0.08, [x, z] = doorSpot(s, from);
     if (!lawn(x, z) || way(x, z)) continue;
     if (begun.near(x, z, SHARED).some((q) => Math.hypot(q.x - x, q.z - z) < SHARED && q.nx * s.nx + q.nz * s.nz > 0.9 && Math.abs((q.x - x) * s.nx + (q.z - z) * s.nz) < 0.5)) continue; // the neighbour's path will do
     let best = null;
@@ -40,7 +43,7 @@ export function* placeShopPaths(shops, { lawn, way, blocked }) {
       const c = Math.cos(turn), n = Math.sin(turn), dx = s.nx * c - s.nz * n, dz = s.nz * c + s.nx * n;
       for (let m = STEP; m <= (best?.m ?? FURTHEST - from); m += STEP) {
         const px = x + dx * m, pz = z + dz * m;
-        if (blocked(px, pz) || blocked(px - dz * WIDE, pz + dx * WIDE) || blocked(px + dz * WIDE, pz - dx * WIDE)) break;
+        if ([0, WIDE, -WIDE].some((o) => blocked(px - dz * o, pz + dx * o)) || [WIDE / 2, -WIDE / 2].some((o) => taken(px - dz * o, pz + dx * o))) break;
         if (!lawn(px, pz) || way(px, pz)) { if (!best || m < best.m - 1) best = { m, dx, dz }; break; }
       }
     }
@@ -50,8 +53,8 @@ export function* placeShopPaths(shops, { lawn, way, blocked }) {
     for (let k = 0; k < many; k++) {
       const a = (k + 0.5) * len - UNDER, px = x + dx * a, pz = z + dz * a;
       for (const o of [-WIDE / 2, WIDE / 2]) lay(px - dz * o, pz + dx * o, Math.atan2(dx, dz), len, true);
-      if (k % 2 === 0) doors.push([px, pz]);
+      spots.push([px, pz]);
     }
   }
-  return { slabs, doors };
+  return { slabs, spots };
 }

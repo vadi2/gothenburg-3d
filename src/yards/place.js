@@ -21,7 +21,7 @@ import { byPlanks } from '../bridges/plank-shore.js';
 import { onSlipway } from '../bridges/slipway.js';
 import { placePlanters } from './planters.js';
 import { placePark } from './park.js';
-import { placeShopPaths } from './shop-paths.js';
+import { doorSpot, placeShopPaths } from './shop-paths.js';
 import { placeThickets } from './thicket.js';
 import { placeGardenBushes } from './garden-bushes.js';
 import { placeCourtPlants } from './court-plants.js';
@@ -67,12 +67,12 @@ export function* placeRows(ctx) {
     if (i % 4000 === 0) yield;
   }
   // Shops: nothing grows before the window, and hedges and walls stay open where one walks in.
-  const fronts = new Grid(8);
+  const fronts = new Grid(8), ways = []; // ways: [x, z] of every shop door and along the paths to them
   for (const s of ctx.shops ?? []) {
     if (s.indoor) continue;
     const r = s.w / 2 + FRONT;
     fronts.insert(s, s.x - r, s.z - r, s.x + r, s.z + r);
-    for (const out of [0, 2.2]) { const x = s.x + s.nz * s.door + s.nx * out, z = s.z - s.nx * s.door + s.nz * out; doors.insert([x, z], x - DOOR, z - DOOR, x + DOOR, z + DOOR); }
+    ways.push(doorSpot(s, 0), doorSpot(s, 2.2));
   }
   const byShop = (x, z) => fronts.at(x, z).some((s) => { const dx = x - s.x, dz = z - s.z, out = dx * s.nx + dz * s.nz; return out > -0.5 && out < FRONT && Math.abs(dx * s.nz - dz * s.nx) < s.w / 2 + 0.3; });
   let n = 0;
@@ -150,14 +150,19 @@ export function* placeRows(ctx) {
   const onTrack = (x, z) => rails.at(x, z).some((r) => distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 4);
   const drives = pavedGardens(data['garden-paving']), lawn = (x, z) => (terrain.pavedAt(x, z) < 0.45 || onGreen(x, z)) && !drives.on(x, z);
   const shopPaths = yield* placeShopPaths(ctx.shops ?? [], {
-    lawn, blocked: (x, z) => !!ctx.blockedAt(x, z) || trees.at(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < 0.5),
+    lawn, taken: (x, z) => !!post(x, z, 0.5),
+    blocked: (x, z) => !!ctx.blockedAt(x, z) || onTrack(x, z) || !!ctx.pitchAt?.(x, z) || trees.at(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < 0.5),
     way: (x, z) => { const road = anyRoad(x, z, 5); return !!((road && road.dist < (road.seg.width || 2) / 2) || ctx.baysAt?.(x, z) || ctx.terraceAt?.(x, z)); },
   });
-  for (const [x, z] of shopPaths.doors) doors.insert([x, z], x - DOOR, z - DOOR, x + DOOR, z + DOOR);
-  const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { add, doors, post, onTrack, byShop });
+  ways.push(...shopPaths.spots);
+  const open = new Grid(8);
+  for (const w of ways) open.insert(w, ...w, ...w);
+  const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { add, doors: { near: (x, z, r) => [...doors.near(x, z, r), ...open.near(x, z, r)] }, post, onTrack, byShop });
   const occupy = (x, z) => taken.insert([x, z], x, z, x, z);
   const steps = yield* placeSteps(ctx, data['garden-steps'], { doors, onTrack, post, edges: rows, occupy });
   count.stairs = steps.count;
+  for (const [x, z] of ways) doors.insert([x, z], x - DOOR, z - DOOR, x + DOOR, z + DOOR); // only now: a stair may lead to a shop
+  const shopSlabs = shopPaths.slabs.filter((q) => !crowded(q.x, q.z, 0.5)); // none on such a stair
 
   // The boards between the gardens of Härlanda's long rows and their tables: nothing grows there.
   for (const [, , [ax, az, bx, bz]] of ROW_BOARDS) for (const t of [0, 0.5, 1]) occupy(ax + (bx - ax) * t, az + (bz - az) * t);
@@ -201,7 +206,7 @@ export function* placeRows(ctx) {
   yield* openGates(plots.villas, rows, taken, doors);
   const trunk = (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r);
   const gardens = yield* placeGardens(ctx, plots, { along, add, crowded, hedged, free, rows, lawn, trunk, occupy });
-  gardens.path.push(...shopPaths.slabs);
+  gardens.path.push(...shopSlabs);
   yield* placeRowGardens(ctx, { crowded, free }, gardens);
   for (const [x, z, rot] of ROW_TABLES) if (!ctx.blockedAt(x, z) && !hedged(x, z, 1.4, true)) gardens.table.push({ x, z, rot, luck: hash(x, z, 6) });
   yield* placeGardenBushes(ctx, data['garden-bushes'].bushes, { free, lawn, crowded, trunk, doors, add });

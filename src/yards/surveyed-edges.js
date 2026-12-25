@@ -69,8 +69,8 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
     if (!outside.has(door)) {
       let dx = 0, dz = 0;
       for (const [a, b] of ROUND) if (!ctx.blockedAt(door[0] + a, door[1] + b)) { dx += a; dz += b; }
-      const d = Math.hypot(dx, dz) || 1;
-      outside.set(door, [door[0] + (dx / d) * OUT, door[1] + (dz / d) * OUT]);
+      const d = Math.hypot(dx, dz), out = d > 0.1 ? OUT / d : 0; // no wall near: a spot along a path
+      outside.set(door, [door[0] + dx * out, door[1] + dz * out]);
     }
     return outside.get(door);
   };
