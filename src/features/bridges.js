@@ -766,7 +766,7 @@ function closeEnds(d, structure, bars, deckAt) {
 }
 
 /** Wall across a deck on land, down to the ground, where a solid part of it ends (endWalls in passages.js). */
-function endWall(structure, { p, l, r }, thick, body) {
+function endWall(structure, p, l, r, thick, body) {
   const y = p.y - thick, foot = p.y - p.h - 0.6;
   if (y > foot) structure.quad(p.x + p.nx * l, foot, p.z + p.nz * l, p.x - p.nx * r, foot, p.z - p.nz * r, p.x - p.nx * r, y, p.z - p.nz * r, p.x + p.nx * l, y, p.z + p.nz * l, body);
 }
@@ -975,7 +975,8 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     const at = (p) => (p.up2?.[k] ? { ...p, y: p.y + p.up2[k] } : p);
     surface.strip(at(r[i]), at(r[i + 1]), o + 0.045, o - 0.045, 0.13, 'steel');
   }
-  if (d.land && !d.sides && !slim) for (const wall of endWalls(d, deckAt)) endWall(structure, wall, thick, body);
+  const body = pier ? 'wood' : major || d.land ? 'concrete' : 'granite';
+  if (d.land && !d.sides && !slim) for (const { i, l, r } of endWalls(d, deckAt)) endWall(structure, pts[i], l, r, thick, body);
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], q = a.piece;
     if (!q) continue; // on the ground: roads.js
@@ -1004,7 +1005,6 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       const l = b.s - a.s || 1, at = (m) => ({ x: a.x + (b.x - a.x) * m / l, z: a.z + (b.z - a.z) * m / l, y: a.y + (b.y - a.y) * m / l, nx: a.nx, nz: a.nz, tilt: a.tilt });
       surface.strip(at(0), at(0.08), hw, -hw, 0.03, 'steel'); surface.strip(at(0.08), at(0.14), hw, -hw, 0.03, 'gap'); surface.strip(at(0.14), at(0.22), hw, -hw, 0.03, 'steel');
     }
-    const body = pier ? 'wood' : major || d.land ? 'concrete' : 'granite';
     // Just below every surface, so neighbouring decks never z-fight with the filler between them.
     const top = -0.03 - d.lift * 0.5 - Math.max(a.kerb, b.kerb);
     // Between a pavement and the carriageway beside it lies asphalt, up to a kerb.
