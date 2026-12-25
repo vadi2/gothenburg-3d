@@ -3,6 +3,7 @@
 // photo of 2025 (0.05 m a pixel), the rest off a photo (docs/reference/lindholmen-dock-slipway.md); the height of the beam is the city's survey's.
 // How far apart the rails lie, how high the stumps stand and the size of the stones are guesses.
 import { pointInRing } from '../core/geo.js';
+import { onOldSlope } from './eriksberg-slipway.js';
 
 const TOP = 0.05, ROW = 1.2, RAIL = 0.11, PIECE = 4.2;           // m: above the ground; from rail to rail; a rail's width; pieces small enough to follow the ground
 const BEAM = { wide: 1.2, high: 0.7, under: 0.2, block: 3.2 };   // it rests on blocks so far apart, and one sees under it
@@ -23,8 +24,8 @@ const STUMPS = at([-1938.6, -450.4], [-1934, -448], [-1950.8, -459], [-1943.3, -
 const STONES = [[-1976.5, -1958], [-1950.1, -1922.5], [-1915.9, -1893.3], [-1881.8, -1777]];
 const AROUND = at([-1918.7, -387.2], [-1904.2, -386.4], [-1904.2, -378.6], [-1896.2, -378.6], [-1891.7, -420.8], [-1914.6, -422.4], [-1915.2, -421.2]).flat();
 
-/** Is this spot on the slipway? No invented beds, trees or grass there, and the walls round it are drawn here. */
-export const onSlipway = (x, z) => x > -1919 && x < -1891 && z > 378 && z < 423 && pointInRing(x, z, AROUND);
+/** Is this spot on a slipway, here or at Eriksberg? No invented beds, trees or grass there, and the walls round it are drawn here. */
+export const onSlipway = (x, z) => (x > -1919 && x < -1891 && z > 378 && z < 423 && pointInRing(x, z, AROUND)) || onOldSlope(x, z);
 /** Do loose stones lie on the shore here (the middle of a piece of it)? */
 export const stonesAt = (x, z) => z > 426 && z < 484 && STONES.some(([a, b]) => x > a && x < b);
 /** Nobody moors by the stones or among the stumps. */
@@ -42,7 +43,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
 /** A long box from a to b, w wide, between two heights above the ground. */
-function bar(structure, ground, a, b, w, low, high, colour) {
+export function bar(structure, ground, a, b, w, low, high, colour) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / PIECE)), p = ((b[1] - a[1]) / l) * w / 2, q = (-(b[0] - a[0]) / l) * w / 2;
   const row = (i) => { const [x, z] = mix(a, b, i / n), g = ground(x, z); return [[x + p, g + low, z + q], [x + p, g + high, z + q], [x - p, g + high, z - q], [x - p, g + low, z - q]]; };
   const quad = (...c) => structure.quad(...c.flat(), colour);
@@ -132,10 +133,10 @@ function boulder(THREE, kind) {
   return g;
 }
 
-/** The loose stones of drawStones(), in one mesh for each side of the bay. */
+/** The loose stones of drawStones(), in one mesh for each side of the bay and one for Eriksberg. */
 export function boulders(THREE, stones, material, kind) {
   const shape = boulder(THREE, kind), m = new THREE.Matrix4(), turn = new THREE.Quaternion(), way = new THREE.Euler(), pos = new THREE.Vector3(), size = new THREE.Vector3(), tint = new THREE.Color();
-  return [stones.filter((s) => s[0] < BAY), stones.filter((s) => s[0] >= BAY)].map((list) => {
+  return [stones.filter((s) => s[0] < -3000), stones.filter((s) => s[0] >= -3000 && s[0] < BAY), stones.filter((s) => s[0] >= BAY)].map((list) => {
     const mesh = new THREE.InstancedMesh(shape, material, list.length);
     list.forEach(([x, y, z, s, luck], i) => {
       way.set(0.5 * (hash(i, 1, 21) - 0.5), 6.283 * hash(i, 2, 21), 0.5 * (hash(i, 3, 21) - 0.5));
