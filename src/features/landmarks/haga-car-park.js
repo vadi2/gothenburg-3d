@@ -54,7 +54,7 @@ function wall(p, f, a, b, top, seed, open, gate) {
   }
   const hole = (t0, t1, y0, y1) => w.pane(t0, t1, y0, y1, { depth: 0.3, reveal: RENDER, lit: 0.12, blinds: 0 });
   if (!gate) w.grid(RENDER, low - 0.8, top, cols, rows, hole);
-  w.box(FOOT, 0, L, low - 0.8, low + 0.6, 0, 0.05);
+  for (const [a, b] of gate ? [[0, gate], [gate + 4.4, L]] : [[0, L]]) w.box(FOOT, a, b, low - 0.8, low + 0.6, 0, 0.05);
   if (gate) { // a steel shutter, set back in the wall
     const end = gate + 4.4, [x, , z] = w.P(gate + 2.2, 0, 0.5), g = p.ground(x, z), head = g + 2.5, foot = low - 0.8, D = -0.4;
     for (const [a, b] of [[0, gate], [end, L]]) w.grid(RENDER, foot, top, cols.filter(([t0, t1]) => t0 > a && t1 < b), rows, hole, a, b);

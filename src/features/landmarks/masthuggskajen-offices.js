@@ -6,7 +6,8 @@
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { LIT, UNLIT, at, joints, wall } from './facade.js';
-import { edge, off } from './linne-row.js';
+import { edge, ledge, off } from './linne-row.js';
+import { flatRoof } from './on-wall.js';
 
 const flat = (h) => paint(h, 0), UP = [0, 1, 0], N3 = (n) => [n[0], 0, n[1]], V = ([x, z], y) => [x, y, z];
 const from = (o) => (...list) => list.map(([x, z]) => [x - o[0], z - o[1]]), loop = (ring) => ring.map((a, i) => edge(a, ring[(i + 1) % ring.length]));
@@ -42,7 +43,7 @@ function habitat(p, f, drop) {
       }
       if (i % 2 && i < 9) bar(f, e, t + 2.43, 0.2, entry(i) || entry(i + 1) ? 7.7 : -drop, EAVE - 0.6, 0.12, TRIM);
     }
-    bar(f, e, e.len / 2, e.len, EAVE - 0.55, EAVE - 0.05, 0.22, BOARDS); bar(f, e, e.len / 2, e.len, EAVE - 0.05, EAVE + 0.3, 0.42, COPPER);
+    ledge(f, e, EAVE - 0.55, EAVE - 0.05, 0.22, BOARDS); ledge(f, e, EAVE - 0.05, EAVE + 0.3, 0.42, COPPER);
   }
   // Gables: glass set back in a deep frame, the wooden frame of the house right behind it.
   for (const [k, e] of [E, W].entries()) {
@@ -157,24 +158,27 @@ function tower(p, f, drop) {
   for (const [e, d] of [[SOUTH, 0.35], [EAST, 0.35], [WEST, 2]]) bar(f, e, e.len / 2, e.len + (e === WEST ? 0 : 0.5), 3.72, 4.1, d, SHEET);
 }
 
+const LOW = from(SO)([-1228.4, 743.2], [-1178.6, 732.3], [-1182.4, 713.6], [-1232.1, 723.9]), LOW_WEST = edge(LOW[3], LOW[0]);
+const SHAFT = [[14.8, 1.8], [8.7, 1.8], [8.7, 0], [14.8, 0]].map(([t, d]) => at(LOW_WEST, LOW_WEST.len - t, d)); // the stairs, outside the map's outline
+
 function lowHouse(p, f, drop) {
-  const g = f.fine ?? f, L = from(SO)([-1228.4, 743.2], [-1178.6, 732.3], [-1182.4, 713.6], [-1232.1, 723.9]), IN = 1.25, I = [off(off(L[0], edge(L[0], L[1]).n, -IN), edge(L[3], L[0]).n, -IN), off(L[1], edge(L[0], L[1]).n, -IN), L[2], off(L[3], edge(L[3], L[0]).n, -IN)];
+  const g = f.fine ?? f, L = LOW, IN = 1.25, I = [off(off(L[0], edge(L[0], L[1]).n, -IN), edge(L[3], L[0]).n, -IN), off(L[1], edge(L[0], L[1]).n, -IN), L[2], off(L[3], edge(L[3], L[0]).n, -IN)];
   const [S, E, N, W] = loop(L), [IS, , , IW] = loop(I), F4 = 12.9, F5 = 16.35, HEAD = 19.8, ROOFTOP = 21;
   // White bands, long rows of windows, and over the three lowest rows a shelf of slats against the sun
   for (const e of [S, E, N, W]) {
     const yard = e === S || e === W, len = e === W ? 8.6 : e.len;
     for (const [y0, y1, hex] of [[-drop, 3.2, GREY], [3.2, F4, WHITE]]) wall(f, e, y0, y1, hex); if (!yard) wall(f, e, F4, HEAD, BLUE); wall(f, e, HEAD, ROOFTOP, WHITE);
     if (e === E) continue; // it touches the tower
-    if (e === W) { patch(f, e, 0, 5, F4, HEAD, BLUE); for (const y of [4.4, 7.6, 10.8, F4 + 0.8, F5 + 0.8]) f.window(...at(e, 2.6), ...e.n, y, 3, 1.6, { frame: SHELF, fw: 0.04, out: 0.03, bars: [2, 0], depth: 0.14, lit: 0.45 }); }
+    if (e === W) { for (const [y0, y1] of [[F4, F5 - 0.28], [F5, HEAD - 0.12]]) patch(f, e, 0, 5, y0, y1, BLUE); for (const y of [4.4, 7.6, 10.8, F4 + 0.8, F5 + 0.8]) f.window(...at(e, 2.6), ...e.n, y, 3, 1.6, { frame: SHELF, fw: 0.04, out: 0.03, bars: [2, 0], depth: 0.14, lit: 0.45 }); }
     for (const [k, [y, h]] of [[1.15, 1.75], [4.4, 1.55], [7.6, 1.55], [10.8, 1.75]].entries()) {
-      const n = Math.round((len - 0.8) / 4.6); for (let i = 0; i < n; i++) { const w = (len - 0.8) / n, t = e === W ? e.len - len + 0.4 + w * (i + 0.5) : 0.4 + w * (i + 0.5); if (!k && e === S && (i === 3 || i === 10)) f.window(...at(e, t), ...e.n, 0.1, 2.6, 2.7, { frame: SHELF, fw: 0.1, out: 0.05, bars: [3, 0], depth: 0.4, lit: 0.9 }); else f.window(...at(e, t), ...e.n, y, w - 0.06, h, { frame: SHELF, fw: 0.03, out: 0.03, bars: [3, 0], thick: 0.09, depth: 0.16, lit: 0.45 }); }
+      const n = Math.round((len - 0.8) / 4.6); for (let i = 0; i < n; i++) { const w = (len - 0.8) / n, t = e === W ? e.len - len + 0.4 + w * (i + 0.5) : 0.4 + w * (i + 0.5); if (!k && e === S && (i === 3 || i === 10)) { const y0 = Math.max(...[-1.2, 0, 1.2].map((u) => p.ground(...at(e, t + u, 0.5)))) + 0.04; f.window(...at(e, t), ...e.n, y0, 2.6, 2.8 - y0, { frame: SHELF, fw: 0.1, out: 0.05, bars: [3, 0], depth: 0.4, lit: 0.9 }); } else f.window(...at(e, t), ...e.n, y, w - 0.06, h, { frame: SHELF, fw: 0.03, out: 0.03, bars: [3, 0], thick: 0.09, depth: 0.16, lit: 0.45 }); }
       if (k < 3 && yard) { const m = e === W ? e.len - len / 2 : len / 2; f.block(...at(e, m), ...e.n, len, y + h + 0.05, y + h + 0.13, 1.25, SHELF); }
     }
   }
   // Two storeys of dark blue sheet behind balconies to the south and west
-  const ledge = (y) => { p.prism([L[0], L[1], I[1], I[0]], y - 0.28, y, WHITE); p.prism([L[3], L[0], I[0], I[3]], y - 0.28, y, WHITE); };
+  const balcony = (y) => { p.prism([L[0], L[1], I[1], I[0]], y - 0.28, y, WHITE); p.prism([L[3], L[0], I[0], I[3]], y - 0.28, y, WHITE); };
   for (const y of [F4, F5]) {
-    ledge(y);
+    balcony(y);
     for (const [e, n] of [[IS, 11], [IW, 2]]) { const len = e === IW ? 8 : e.len; for (let i = 0; i < n; i++) { const t = e === IW ? e.len - len + (i + 0.5) * (len / n) : (i + 0.5) * (len / n); f.window(...at(e, t), ...e.n, y + 0.08, e === IW && !i ? 1.1 : 2.7, 2.35, { frame: BLUERIB, fw: 0.07, out: 0.04, bars: [2, 0], bar: MESH, thick: 0.06, depth: 0.2, lit: 0.5 }); } }
     for (const [e, a, b] of [[S, 0.05, S.len - 0.05], [W, W.len - 8.6, W.len - 0.05]]) { bar(f, e, (a + b) / 2, b - a, y + 1.02, y + 1.08, 0.03, MESH); f.back(...at(e, (a + b) / 2), ...e.n, b - a, y + 1.02, y + 1.08, MESH); for (let t = a; t < b; t += 0.22) bar(g, e, t, 0.035, y, y + 1.03, 0.02, MESH); }
   }
@@ -182,10 +186,9 @@ function lowHouse(p, f, drop) {
   p.prism([L[0], L[1], I[1], I[0]], HEAD - 0.12, HEAD, WHITE); p.prism([L[3], L[0], I[0], I[3]], HEAD - 0.12, HEAD, WHITE);
   { const n = 12; for (const y of [F4, F5]) for (let i = 0; i < n; i++) f.window(...at(N, 2.1 + i * 4.15), ...N.n, y + 0.9, 2.4, 1.6, { frame: BLUERIB, fw: 0.05, out: 0.03, bars: [2, 0], depth: 0.14, lit: 0.45 }); }
   // The stairs, a shaft of the same blue sheet that stands out from the west wall
-  { const a = W.len - 14.8, b = W.len - 8.7, B = [at(W, a, 1.8), at(W, b, 1.8), at(W, b), at(W, a)]; f.walls(B, -drop, HEAD - 0.1, BLUE); p.prism(B, HEAD - 0.12, HEAD - 0.08, BLUE); for (const y of [3.2, 6.5, 9.7, F4, F5]) f.band(B, y, y + 0.06, 0.03, BLUERIB); for (const t of [1.8, 4.2]) f.window(...at(W, t), ...W.n, 13.8, 1.3, 1.8, { frame: BLUERIB, fw: 0.05, out: 0.03, bars: [1, 0], depth: 0.14 }); }
+  { const B = SHAFT; f.walls(B, -drop, HEAD - 0.1, BLUE); p.prism(B, HEAD - 0.12, HEAD - 0.08, BLUE); for (const y of [3.2, 6.5, 9.7, F4, F5]) f.band(B, y, y + 0.06, 0.03, BLUERIB); for (const t of [1.8, 4.2]) f.window(...at(W, t), ...W.n, 13.8, 1.3, 1.8, { frame: BLUERIB, fw: 0.05, out: 0.03, bars: [1, 0], depth: 0.14 }); }
   // Roof: a white rim, plants, five rows of solar cells and the oval lantern in the middle
-  const rim = p.grow(L, -0.35); for (const [i, a] of L.entries()) { const k = (i + 1) % 4, e = edge(a, L[k]); f.quad(WHITE, V(a, ROOFTOP), V(L[k], ROOFTOP), V(rim[k], ROOFTOP), V(rim[i], ROOFTOP), UP); f.quad(WHITE, V(rim[i], ROOFTOP - 0.7), V(rim[k], ROOFTOP - 0.7), V(rim[k], ROOFTOP), V(rim[i], ROOFTOP), N3(e.n.map((c) => -c))); }
-  f.quad(SEDUM, ...rim.map((a) => V(a, ROOFTOP - 0.7)), UP);
+  flatRoof(p, f, L, ROOFTOP, { up: 0.7, edge: 0.35, coping: WHITE, inside: WHITE, deck: SEDUM, busy: 0 });
   for (const [t0, t1, d] of [[4, 17.5, 14.6], [30, 44, 14.6], [4, 17.5, 9.8], [30, 44, 9.8], [4, 44, 4.6]]) {
     const P = (t, k, y) => V(at(S, t, -d - k), ROOFTOP - 0.7 + y), sun = [S.n[0], 4, S.n[1]]; f.quad(GREY, P(t0, 0, 0), P(t1, 0, 0), P(t1, 1.9, 0.6), P(t0, 1.9, 0.6), sun); f.quad(GREY, P(t0, 1.9, 0), P(t1, 1.9, 0), P(t1, 1.9, 0.6), P(t0, 1.9, 0.6), N3(N.n)); f.tri(GREY, P(t0, 0, 0), P(t0, 1.9, 0), P(t0, 1.9, 0.6), N3(W.n)); f.tri(GREY, P(t1, 0, 0), P(t1, 1.9, 0), P(t1, 1.9, 0.6), N3(E.n));
     const n = Math.round((t1 - t0) / 1.06), w = (t1 - t0) / n; for (let i = 0; i < n; i++) f.quad(CELLS, P(t0 + i * w + 0.04, 0.05, 0.05), P(t0 + (i + 1) * w - 0.04, 0.05, 0.05), P(t0 + (i + 1) * w - 0.04, 1.85, 0.62), P(t0 + i * w + 0.04, 1.85, 0.62), sun);
@@ -197,5 +200,5 @@ function lowHouse(p, f, drop) {
 export default [
   { name: 'Habitat, Masthuggskajen', at: [-1117, 722], origin: HO, heading: 0, sea: 2, door: [-4.4, 12], fine: true, build: habitat },
   { name: 'Stuveriet, the tower', at: [-1168, 728], origin: SO, heading: 0, sea: 2, door: [16, 21], fine: true, gates: false, build: tower },
-  { name: 'Stuveriet, the low house', at: [-1205, 728], origin: SO, heading: 0, sea: 2, door: [-30, 21.5], fine: true, gates: false, build: lowHouse },
+  { name: 'Stuveriet, the low house', at: [-1205, 728], origin: SO, heading: 0, sea: 2, door: [-30, 21.5], fine: true, gates: false, solids: [SHAFT], build: lowHouse },
 ];
