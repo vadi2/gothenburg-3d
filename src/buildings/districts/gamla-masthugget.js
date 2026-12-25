@@ -2,7 +2,8 @@
 // Göteborg, areas 14:B and 13): six blocks of landshövdingehus of 1905 to 1930 round Kompassgatan and Sjömansgatan, and Fjällgatan 3 to 9, begun
 // in 1930 (Ingrid Wallberg and Alfred Roth). Cut into houses at the seams of the roofs on the city's aerial photo of 2025, which also shows what each
 // roof is made of; heights from the city's base map. Not known: which house is which colour, so the colours are spread by chance over those in
-// docs/reference/walls-and-windows.md, and which of the oldest still have the decorated fronts that the programme mentions.
+// docs/reference/walls-and-windows.md; which of the oldest still have the decorated fronts that the programme mentions;
+// and whether the houses with walls of more than 11 m, on the steep streets, show a cellar or a fourth floor there. They are drawn with four rows of windows.
 import { LANDSHOVDING, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
@@ -11,8 +12,8 @@ export const LOOKS = {
   kompassTile: { ...TOWN, tiles: 1 },
   kompassDark: { ...TOWN, sheet: '#565d62' },
   kompassRed: { ...TOWN, sheet: '#a8625a' },
-  // The programme: smooth boards that come down over the ground floor; thicker walls and new windows since the 1980s. The photo shows the balconies.
-  fjallgatan3: { style: WOOD, walls: ['#e2dfd3'], roof: 'gabled', tiles: 1, joined: TOWN.joined, balcony: { cols: ['#e6e8e6'], every: 3, min: 12 } },
+  // The programme: smooth boards that come down over the ground floor; thicker walls and new windows since the 1980s. The photo shows balconies, not drawn.
+  fjallgatan3: { style: WOOD, walls: ['#e2dfd3'], roof: 'gabled', tiles: 1, joined: TOWN.joined },
 };
 
 // Middle of each house on the map (x east, z south, metres), one line a block.
