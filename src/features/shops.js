@@ -148,7 +148,7 @@ vec3 shopRoom() {
     else {
       vec2 at = vec2(vAlong, y), hit = at + d.xy * 17.0 / max(d.z, 0.06);
       // Large panes sag a little, and the one in the door never hangs quite in line with the window.
-      hit += (vec2(fNoise(at * vec2(0.9, 1.3)), fNoise(at.yx * vec2(1.1, 0.8) + 31.0)) - 0.5) * 0.5 + (x > vDoor.x && x < vDoor.y ? vec2(0.7, 0.25) : vec2(0.0));
+      hit += 0.13 * sin(vec2(at.x * 1.9 + at.y * 2.7, at.x * 2.3 - at.y * 1.7)) + (x > vDoor.x && x < vDoor.y ? vec2(0.7, 0.25) : vec2(0.0));
       vec4 house = fAcross(hit, 0.37, px * 2.0 + 0.02);
       if (px < 0.045 && hit.y < 2.2) house.rgb = fStreet(house.rgb, at, hit, max(y, 0.1), 0.37, px * 2.0);
       street = mix(mix(street, vec3(grey), 0.3), house.rgb * grey * 2.3, house.a);
