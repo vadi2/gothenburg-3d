@@ -16,7 +16,7 @@ addEventListener('message', ({ data }) => {
   if (data.city) { render = createTileRenderer(data.city); city = data.city; return; }
   if (data.px) {
     layout ??= createLabeller(city, measure);
-    postMessage({ key: data.key, labels: layout(data.px, data.mini) });
+    postMessage({ key: data.key, labels: layout(data.px) });
     return;
   }
   const canvas = new OffscreenCanvas(1, 1);

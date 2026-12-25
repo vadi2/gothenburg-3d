@@ -111,7 +111,7 @@ export function think(r, movers, cars, post, light = () => null) {
     if (a < (m.who ? (m.who.seed > r.seed ? -LEVEL : LEVEL) : 0.3)) { // side by side where paths meet: one of the two drops back, never both
       onRoute(r, MID + a);
       const off = (at[0] - m.x) * at[3] - (at[1] - m.z) * at[2];
-      passed.push({ off, soon: off, room: m.room + ELBOW });
+      passed.push({ a, off, soon: off, on: m.vx * at[2] + m.vz * at[3], room: m.room + ELBOW, who: m.who });
       continue;
     }
     if (aside === null && r.limit < 99 && a < 8) { // a bend ahead: whoever is behind it is as far away as the way there is long
@@ -175,6 +175,9 @@ export function think(r, movers, cars, post, light = () => null) {
       if (r.wait > 20) { r.wait = 0; r.past = 25; }
       const on = Math.max(0, first.on), gap = first.a - 1.9; // m to spare: less than none, and r falls back
       if (!r.past) r.limit = Math.min(r.limit, Math.max(0, on + gap * 0.8), Math.sqrt(on * on + 4 * Math.max(0, gap))); // the second: can still stop if the one in front does. r.past: nobody waits for ever
+      // Somebody on foot walked into r from behind, and neither gets on: r falls back, or they would go on inside each other.
+      // Not behind somebody very slow after a long wait (r.past): r would hardly get away from them.
+      for (const m of passed) if (!m.who && m.on > (r.past ? 0.75 : 0.3) && Math.abs(m.a) < 1 && Math.abs(m.off - (e.base - r.shift)) < 0.5) r.limit = Math.min(r.limit, Math.max(0, m.on - 0.6));
     }
   }
   // Cars and trams: stop before the first place that one covers now or will soon. Whoever is on the way of one already gets off it.

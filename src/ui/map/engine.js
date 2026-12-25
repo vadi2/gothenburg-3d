@@ -20,7 +20,7 @@ export function createMapEngine(ctx) {
   const buildings = ctx.load('buildings').then((d) => d.buildings.slice());
   buildings.catch(() => {});   // start() reports it
 
-  const tilesInFlight = () => { let n = 0; for (const k of pending) if (!/^[fm]/.test(k)) n++; return n; };
+  const tilesInFlight = () => { let n = 0; for (const k of pending) if (!k.startsWith('names')) n++; return n; };
   const keyOf = (scale, i, j) => `${scale}/${i}/${j}/${theme}`;
 
   function store(key, image) {
@@ -37,15 +37,15 @@ export function createMapEngine(ctx) {
     for (const fn of listeners) fn();
   }
 
-  /** Names to show at px CSS px per metre, for the whole city; [] until the worker has placed them. exact: px is a fixed zoom step. */
-  let lastLabels = { full: [], mini: [] };
-  function labels(px, mini, exact = false) {
+  /** Names to show at px CSS px per metre, for the whole city; [] until the worker has placed them. */
+  let lastLabels = [];
+  function labels(px) {
     // Half-octave steps, rounded down so names never crowd. The last set stays up while a new one is made.
-    const q = exact ? px : 2 ** (Math.floor(Math.log2(px) * 2 + 1e-6) / 2), slot = mini ? 'mini' : 'full', key = `${slot}/${q}`;
+    const q = 2 ** (Math.floor(Math.log2(px) * 2 + 1e-6) / 2), key = `names/${q}`;
     const hit = layouts.get(key);
-    if (hit) lastLabels[slot] = hit;
-    else if (request && !pending.has(key)) { pending.add(key); request({ key, px: q, mini }); }
-    return lastLabels[slot];
+    if (hit) lastLabels = hit;
+    else if (request && !pending.has(key)) { pending.add(key); request({ key, px: q }); }
+    return lastLabels;
   }
 
   async function start() {
@@ -61,8 +61,8 @@ export function createMapEngine(ctx) {
       const render = createTileRenderer(city);
       const g = document.createElement('canvas').getContext('2d');
       const layout = createLabeller(city, (text, font) => { g.font = font; return g.measureText(text).width; });
-      request = ({ key, scale, i, j, theme, px, mini }) => setTimeout(() => {
-        if (px) { storeLabels({ key, labels: layout(px, mini) }); return; }
+      request = ({ key, scale, i, j, theme, px }) => setTimeout(() => {
+        if (px) { storeLabels({ key, labels: layout(px) }); return; }
         const canvas = document.createElement('canvas');
         render(canvas, scale, i, j, theme);
         store(key, canvas);
@@ -84,7 +84,7 @@ export function createMapEngine(ctx) {
   }
 
   /**
-   * Draw the city around world point (x, z). g's origin is that point, rotated as the caller likes, in CSS px.
+   * Draw the city around world point (x, z). g's origin is that point, in CSS px.
    * px: CSS px per metre. halfW/halfH: metres to cover on each side. density: device px per CSS px.
    */
   function draw(g, x, z, px, halfW, halfH, density) {
