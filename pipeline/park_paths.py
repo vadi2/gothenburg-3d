@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/park_paths.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy and shapely)
 RAW_DIR holds kerbs.json of extract_layout.py: the edges of paths and carriageways that the city has measured (Baskarta, Göteborgs Stad, CC0).
 Without "w" the game draws a footpath 2.4 m wide, a trodden path 1.8 m and a drive 4 m. "w" (dm) becomes the distance between the edges to both sides,
-where both are found along most of the path. Those that have a width keep it (cycle_paths.py), so a second run changes nothing. The line stays where it is.
+where both are found along most of the path, but it widens no path into a house. Those that have a width keep it (cycle_paths.py), so a second run changes nothing. The line stays where it is.
 Run it after cycle_paths.py.
 """
 import collections, json, pathlib, sys
@@ -14,6 +14,7 @@ import shapely
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
 from cycle_paths import Lines, line_of, marks
+from street_room import outlines
 
 GREEN = {"park", "garden", "cemetery", "grave_yard", "wood", "forest", "nature_reserve", "recreation_ground", "village_green"}
 USUAL = {"footway": 2.4, "path": 1.8, "service": 4.0}  # m, road-width.js
@@ -57,6 +58,22 @@ def carry_on(segments, unknown):
     return count
 
 
+def out_of_houses(mine, houses):
+    """No path becomes wider than its room to the nearest wall. One that has less than its usual width there keeps that. Returns how many."""
+    tree, count = shapely.STRtree(houses), 0
+    for s, line in mine:
+        old = round(USUAL[s["c"]] * 10)
+        room = 2 * tree.query_nearest(line, return_distance=True, all_matches=False)[1][0]
+        most = max(old, int(room * 10))
+        if s.get("w", 0) > most:
+            count += 1
+            if most > old:
+                s["w"] = most
+            else:
+                del s["w"]
+    return count
+
+
 def main(raw, data):
     layer = json.loads((data / "roads.json").read_text())
     green = [shapely.Polygon(np.reshape(a["r"][0], (-1, 2)) / 10) for a in json.loads((data / "landuse.json").read_text())["landuse"] if a["c"] in GREEN]
@@ -81,8 +98,10 @@ def main(raw, data):
         elif abs(w - USUAL[s["c"]]) >= SAME:
             s["w"] = STEP * round(w * 10 / STEP)
     more = carry_on(layer["segments"], unknown)
+    houses = outlines(json.loads((data / "buildings.json").read_text())["buildings"])
+    held = out_of_houses(mine, houses)
     pack.write_layer(data / "roads.json", layer)
-    print(f"{more} more from the path that they go on from;", {" ".join(k): round(v, 1) for k, v in sorted(km.items())}, "km")
+    print(f"{more} more from the path that they go on from;", f"{held} held back by a house;", {" ".join(k): round(v, 1) for k, v in sorted(km.items())}, "km")
 
 
 if __name__ == "__main__":
