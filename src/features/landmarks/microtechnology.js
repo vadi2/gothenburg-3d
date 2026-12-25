@@ -44,12 +44,12 @@ const WELL = [27.4, 39.6], DEEP = 40.6, TOP = 13, ridge = (s) => 1.5 * (s < TOP 
 
 /** Fields of solar cells, as in campus-panels.js: from the middle of one end to the middle of the other, and how wide; where they lie on the ground plan. */
 const FIELDS = [
-  [434.9, 1766.1, 442.9, 1783.1, 6.4], [443.7, 1766.7, 447.2, 1777.7, 3.5], [449.7, 1766.2, 456.2, 1778.2, 4], [454.7, 1759.2, 460.7, 1773.7, 8], [443.1, 1759.1, 460.1 - 4, 1753.9, 4.5], [463.7, 1765.7, 472.2, 1762.4, 9], [475.7, 1768.2, 478.2, 1763.7, 3.5],
+  [434.9, 1766.1, 442.9, 1783.1, 6.4], [443.7, 1766.7, 447.2, 1777.7, 3.5], [449.7, 1766.2, 456.2, 1778.2, 4], [454.7, 1759.2, 460.7, 1773.7, 8], [443.1, 1759.1, 460.1 - 4, 1753.9, 4.5], [464.4, 1766.9, 472.9, 1763.6, 7], [475.7, 1768.2, 478.2, 1763.7, 3.5],
   [466.7, 1754.7, 480.7, 1749.2, 7], [482.7, 1762.7, 491.2, 1758.8, 8], [498.7, 1751.2, 511.2, 1746.2, 5], [514.2, 1746.7, 515.7, 1758.2, 3.5],
-  [454.7, 1808.3, 460.7, 1805.8, 7], [462.2, 1801.8, 470.2, 1821.3, 9.5],
-  [484.2, 1783.3, 497.2, 1817.8, 6], [491.7, 1781.8, 494.7, 1788.3, 6], [495.2, 1797.3, 500.7, 1795.3, 4], [498.7, 1800.3, 504.7, 1814.8, 8], [500.2, 1775.8, 506.7, 1793.3, 8], [507.2, 1794.8, 513.2, 1810.3, 7],
+  [453.6, 1808.6, 458.2, 1806.7, 7], [462.2, 1801.8, 470.2, 1821.3, 9.5],
+  [484.8, 1783.1, 497.8, 1817.6, 4.6], [491.7, 1781.8, 494.7, 1788.3, 6], [495.2, 1797.3, 500.7, 1795.3, 4], [498.7, 1800.3, 504.7, 1814.8, 8], [500.2, 1775.8, 506.7, 1793.3, 8], [507.2, 1794.8, 513.2, 1810.3, 7],
 ];
-const LIGHTS = [[461.9, 1752.9, 464.9, 1761.2, 5.6], [492.6, 1749.6, 495.5, 1757.6, 5.6]]; // glass over the joints of the wings
+const LIGHTS = [[461.7, 1752.4, 464.4, 1759.8, 5.6], [492.6, 1749.6, 495.5, 1757.6, 5.6]]; // glass over the joints of the wings
 
 function build(p, f, drop) {
   const up = p.ground(...L(FOOT)) - 53.5, Y = (alt) => alt + up, foot = -drop - 0.5;
@@ -72,10 +72,10 @@ function build(p, f, drop) {
   const row = (e, u, eave, k, w, h, o) => { const y = Y(eave) - 1.05 - k * FLOORS - 2.2 + (2.2 - h) / 2; if (y > p.ground(...at(e, u, 0.3)) + 0.5) f.window(...at(e, u), ...e.n, y, w, h, { ...glass, ...o }); };
   const column = (e, u, eave, w, h, { from = 0, to = 7, ...o } = {}) => { for (let k = from; k < to; k++) row(e, u, eave, k, w, h, o); };
   /** A tower of glass from the ground to the eaves, with a door below if there is ground before it. */
-  const tower = (e, u, eave, w, door) => {
-    const y = p.ground(...at(e, u, 0.4)) + 0.45, y0 = door ? y + 2.5 : y + 1.2, h = Y(eave) - 0.9 - y0;
+  const tower = (e, u, eave, w, door, free = 1.2) => {
+    const y = p.ground(...at(e, u, 0.4)) + 0.45, y0 = y + (door ? 2.5 : free), h = Y(eave) - 0.9 - y0;
     f.window(...at(e, u), ...e.n, y0, w, h, { ...glass, glass: UNLIT, bars: [0, Math.round(h / 1.2)] });
-    if (door) { f.window(...at(e, u), ...e.n, y, w, 2.4, { ...glass, glass: ROOM, bars: [2, 0] }); for (const i of [0, 1, 2]) f.block(...at(e, u, 0.3 + i * 0.3), ...e.n, w + 0.6, foot, y - 0.05 - i * 0.16, 0.32, PLINTH); }
+    if (door) { f.window(...at(e, u), ...e.n, y, w, 2.4, { ...glass, glass: ROOM, bars: [2, 0] }); for (const i of [0, 1, 2]) f.block(...at(e, u), ...e.n, w + 0.6, foot, y - 0.05 - i * 0.16, 0.35 + i * 0.3, PLINTH); }
   };
   const pipe = (e, u, eave) => f.drain(e, u, p.ground(...at(e, u, 0.2)), Y(eave), { hex: PIPE, out: 0.03 });
   [[north[0], false], [north[2], false], [north[4], true]].forEach(([e, all]) => { // the long fronts, from their corner in the east
@@ -93,8 +93,8 @@ function build(p, f, drop) {
   plain(south[13], HIGH); plain(north[10], LOW);
   { // the entrance in the corner between the two parts: glass over two storeys under a flat canopy
     const e = south[4], u = 5.2, y = p.ground(...at(e, u, 0.6)) + 0.03;
-    tower(e, u, HIGH, 3.4); f.window(...at(e, u), ...e.n, y, 3.4, 2.5, { ...glass, glass: ROOM, door: true, wood: FRAME, panes: true });
-    f.block(...at(e, u, 2), ...e.n, 4.6, y + 3.2, y + 3.45, 5.4, EAVE); for (const d of [-1.9, 1.9]) p.limb([at(e, u + d, 3.8)[0], y, at(e, u + d, 3.8)[1]], [at(e, u + d, 3.8)[0], y + 3.3, at(e, u + d, 3.8)[1]], 0.07, 0.07, FRAME, 6);
+    tower(e, u, HIGH, 3.4, false, 2.3); f.window(...at(e, u), ...e.n, y, 3.4, 2.5, { ...glass, glass: ROOM, door: true, wood: FRAME, panes: true });
+    f.block(...at(e, u), ...e.n, 4.6, y + 3.2, y + 3.45, 4.4, EAVE); for (const d of [-1.9, 1.9]) p.limb([at(e, u + d, 3.8)[0], y, at(e, u + d, 3.8)[1]], [at(e, u + d, 3.8)[0], y + 3.3, at(e, u + d, 3.8)[1]], 0.07, 0.07, FRAME, 6);
     for (const v of [1.7, 9.5, 12.6]) column(e, v, HIGH, 1.7, 2.2, { to: 5 });
   }
 
@@ -102,6 +102,7 @@ function build(p, f, drop) {
   for (const [ring, c, y, rise] of ROOFS) lid(f, ring.map(L), L(c), (x, z) => Y(y) + 0.16 + (Math.hypot(x - L(c)[0], z - L(c)[1]) < 0.01 ? rise : 0), SHEET);
   const q3 = (s, t, y) => { const [x, z] = L(lab(s, t)); return [x, Y(HIGH) + 0.16 + y, z]; };
   f.quad(SHEET, q3(0, 0, 0), q3(TOP, 0, 1.5), q3(TOP, 42.7, 1.5), q3(0, 42.7, 0), [0, 1, 0]); f.quad(SHEET, q3(TOP, 0, 1.5), q3(WELL[0], 0, 0), q3(WELL[0], 42.7, 0), q3(TOP, 42.7, 1.5), [0, 1, 0]); f.quad(SHEET, q3(WELL[1], 0, 0), q3(43.8, 0, 0), q3(43.8, 42.7, 0), q3(WELL[1], 42.7, 0), [0, 1, 0]);
+  for (const [t0, t1] of [[0, 1.2], [DEEP + 1.4, 42.7]]) f.quad(SHEET, q3(WELL[0], t0, 0), q3(WELL[1], t0, 0), q3(WELL[1], t1, 0), q3(WELL[0], t1, 0), [0, 1, 0]); // the rim at both ends of the light well
   for (const [t, s] of [[0, -1], [42.7, 1]]) { const n = edges([L(lab(0, 0)), L(lab(43.8, 0)), L(lab(43.8, 42.7)), L(lab(0, 42.7))])[s < 0 ? 0 : 2].n; f.tri(EAVE, q3(0, t, -0.05), q3(WELL[0], t, -0.05), q3(TOP, t, 1.5), [n[0], 0, n[1]]); }
   for (const [x0, z0, x1, z1, wide] of FIELDS) cells(CELLS, x0, z0, x1, z1, wide);
   for (const [x0, z0, x1, z1, wide] of LIGHTS) cells(UNLIT, x0, z0, x1, z1, wide);
@@ -123,10 +124,11 @@ function build(p, f, drop) {
     f.block(x - dir[0] * 1.9, z - dir[1] * 1.9, ...dir, 2.3, Y(HIGH) - 2.4, Y(HIGH) + 0.2, 3.8, fans ? PALE : PLANT);
     if (fans) for (const a of [-1.2, 0, 1.2]) for (const b of [-0.55, 0.55]) { const [cx, cz] = L(lab(s + b, t + a)); p.cyl(0.42, 0.42, 0.06, 8, PLANT, cx, Y(HIGH) + 0.24, cz); }
   }
-  // stair houses, chimneys
+  // stair houses, chimneys, a low porch on the east side
+  const porch = [[518.3, 1802.5], [521.1, 1801.4], [522.8, 1806], [520.1, 1807]].map(L); f.walls(porch, foot, Y(56.8), BRICK); f.band(porch, Y(56.75), Y(56.95), 0.2, EAVE); lid(f, porch, mix(porch[0], porch[2], 0.5), Y(56.95), SHEET);
   const house = (corners, top) => { const r = corners.map(L); f.walls(r, Y(HIGH), Y(top), SHEET); f.band(r, Y(top) - 0.1, Y(top) + 0.12, 0.3, EAVE); lid(f, r, mix(r[0], r[2], 0.5), Y(top) + 0.12, SHEET); return edges(r); };
   house([[481.2, 1780.9], [492.8, 1776.5], [491.7, 1773.7], [480.1, 1778.1]], 77.6);
   const bay = [[496.4, 1820.8], [507.7, 1816.5], [508.7, 1819.2], [497.4, 1823.5]]; f.walls(bay.map(L), foot, Y(HIGH), BRICK); house(bay, 77.6);
   { const e = edges(bay.map(L))[2]; tower(e, e.len / 2, 77.6, 3, true); for (const u of [2, 9.8]) column(e, u, HIGH, 1.5, 2.2); }
-  for (const [x, z] of [[452, 1779], [481, 1770], [509.5, 1759.3], [474.5, 1819.8], [509.3, 1814.8]]) { const [a, b] = L([x, z]), y = Y(Math.max(roofAt(x, z), LOW)); p.cyl(0.62, 0.62, 5.5, 14, WHITE, a, y + 2.7, b); p.cyl(0.42, 0.42, 0.06, 12, PLANT, a, y + 5.47, b); }
+  for (const [x, z] of [[452, 1779], [481.6, 1772], [509.5, 1759.3], [474.5, 1819.8], [509.3, 1814.8]]) { const [a, b] = L([x, z]), y = Y(Math.max(roofAt(x, z), LOW)); p.cyl(0.62, 0.62, 5.5, 14, WHITE, a, y + 2.7, b); p.cyl(0.42, 0.42, 0.06, 12, PLANT, a, y + 5.47, b); }
 }

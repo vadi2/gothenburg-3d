@@ -24,7 +24,7 @@ export const LOOKS = {
   jrShop: flat('#cfcac0', '#5f6463'),
   jrPale: hut('#c9c6bd', '#c9d2d0'), jrWhite: hut('#c9c6bd', '#d3d0c6'), jrFelt: hut('#b7b1a6', FELT), jrMoss: hut('#c4bfb3', MOSS), jrGreen: hut('#b7b1a6', '#82742f'),
   // Beside the slabs over Eklandagatan: a narrow block in the slope, its roof all solar panels.
-  jrSolar: hut('#a9a69e', '#8b9094', { noPlant: 1, solar: { at: [[1220.2, 1907.4, 1224.8, 1934, 4], [1225, 1906, 1229.4, 1933.2, 3.2]] } }), jrBlack: hut('#8f8b82', '#33383b'),
+  jrSolar: hut('#a9a69e', '#8b9094', { noPlant: 1, solar: { at: [[1220.2, 1907.4, 1224.8, 1934, 4], [1224.1, 1906, 1228.5, 1933.2, 2.6]] } }), jrBlack: hut('#8f8b82', '#33383b'),
   jrShed: { style: PLAIN, walls: ['#74402f'], roof: 'gabled', pitch: 0.4, sheet: '#7f6a5f' },
   // Out in the yards: pavilions with hipped roofs of copper or grey-blue sheet, sheds with tiles, stores for bicycles with a flat roof.
   jrCopper: { style: PLAIN, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.4, sheet: '#a9c9b8' },
