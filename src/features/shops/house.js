@@ -1,8 +1,10 @@
 // Shops in old houses: Haga, Majorna, Annedal. The house keeps its wall, and each window and door the shop uses gets
 // a frame, glass and perhaps an awning of its own, right in front of the one that src/buildings/ draws there.
-import { classify, chance } from '../../buildings/classify.js';
+import { balconySides, lookSides, pairBays } from '../../buildings/attached.js';
+import { classify, chance, storeys } from '../../buildings/classify.js';
 import { doorBay } from '../../buildings/openings.js';
 import { inside, orient, signedArea, toSegment } from '../../buildings/shapes.js';
+import { LOOKS } from '../../buildings/suburbs.js';
 import { AVENYN, AVENYN_WIDTH, footAt, SEEN } from '../../buildings/colours.js';
 import { BAY, LAMELLA, LANDSHOVDING, MODERN, STONE, WOOD } from '../../buildings/styles.js';
 import { SIGN_ASPECT, STRIPES } from './atlas.js';
@@ -30,6 +32,29 @@ function styleOf(b, rings) {
   const style = classify(b, h, rings.reduce((a, r) => a + signedArea(r), 0), Math.hypot(x, y));
   const rebuilt = style === STONE && h > 9 && !b.fc && (chance(b) * 131) % 1 < 0.3 && toSegment(x, y, ...AVENYN) < AVENYN_WIDTH;
   return rebuilt ? LAMELLA : style;
+}
+
+/**
+ * Where a post-war block has its stacks of balconies, as extrude.js hangs them: [x, z, metres to either side]. Also those that it leaves out for a
+ * stairwell: there is a door below. The height at the eaves is not known here, so a house at the limit of twelve floors may be counted in.
+ */
+export function balconiesOf(b) {
+  const rings = b.r.map((r, i) => orient(r, i === 0)), r = rings[0], j = chance(b), look = LOOKS[b.look], own = look?.balcony;
+  let sides;
+  if (own) sides = lookSides(r, own).sides;
+  else {
+    if (b.mh || look?.plain || (j * 977) % 1 >= 0.72 || styleOf(b, rings) !== LAMELLA) return [];
+    const above = look?.set?.[0] ?? 0, floors = storeys(b, b.h / 10 - above, LAMELLA, look, above);
+    if (floors < 3 || floors > 13) return [];
+    sides = balconySides(r).sides;
+  }
+  const out = [], every = own?.every ?? (j < 0.5 ? 3 : 4), from = own?.from ?? 1;
+  for (const i of sides) {
+    const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
+    const pairs = own?.pairs && pairBays(L, bays, own.pairs), end = own ? Math.max(2, from ? bays - 1 : bays) : bays - 1;
+    for (let q = from; q < end; q += every) if (!pairs || pairs.includes(q)) out.push([r[i] + dx * (q + 0.5) / bays, -r[i + 1] - dy * (q + 0.5) / bays, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) + 0.1]);
+  }
+  return out;
 }
 
 /**

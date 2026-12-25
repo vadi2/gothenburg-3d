@@ -49,8 +49,8 @@ export function* letterSheet(THREE, renderer, sharp) {
   const hours = HOUR_SIGNS.map((lines, i) => cell(i % 4 * W / 4, rows + (i >> 2) * HOURS_H, W / 4, HOURS_H, (w) => {
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = 'italic 700 34px Georgia, "Liberation Serif", serif';
     g.fillText(lines[0][0] === 'Lunch' ? 'Köket öppet' : 'Öppettider', w / 2, 26, w - 20);
-    g.font = '600 25px "Gill Sans", "Liberation Sans", Arial, sans-serif';
-    lines.forEach(([day, time], k) => { g.textAlign = 'left'; g.fillText(day, 26, 68 + k * 32); g.textAlign = 'right'; g.fillText(time, w - 26, 68 + k * 32); });
+    g.font = '600 23px "Gill Sans", "Liberation Sans", Arial, sans-serif';
+    lines.forEach(([day, time], k) => { g.textAlign = 'left'; g.fillText(day, 9, 68 + k * 32); g.textAlign = 'right'; g.fillText(time, w - 9, 68 + k * 32); });
   }));
   const paper = (k, draw) => cell(k * PAPER_W, rows + 2 * HOURS_H, PAPER_W, PAPER_H, (w, h) => { g.textAlign = 'center'; draw(w, h); });
   const menus = Array.from({ length: MENUS }, (_, k) => paper(k, (w, h) => {

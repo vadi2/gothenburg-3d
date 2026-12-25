@@ -2,16 +2,15 @@
 // Overture `places` say what kind of business sits where; names are invented (see shops/catalog.js).
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { chance, classify, isMeasured, storeys } from '../buildings/classify.js';
+import { isMeasured } from '../buildings/classify.js';
 import { LOOKS } from '../buildings/suburbs.js';
-import { LAMELLA } from '../buildings/styles.js';
 import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
-import { awning, CANVAS as PLAIN, claddingOf, crownOf, flushFloor, houseOf, houseFront, modelFront } from './shops/house.js';
+import { awning, balconiesOf, CANVAS as PLAIN, claddingOf, crownOf, flushFloor, houseOf, houseFront, modelFront } from './shops/house.js';
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.js';
@@ -25,7 +24,7 @@ import { hangLights } from './shops/eaves-lights.js';
 import { LAMPLIGHT, overLamplight } from '../core/over-lamplight.js';
 import { likeMesh } from '../core/warm-programs.js';
 
-const DOOR = 2.6;          // metres; a shop keeps this far from a door that is on the map
+const DOOR = 2.6;          // metres; a shop keeps this far from a door that is on the map: the wall draws it in the middle of the nearest bay
 const TILE = 200;          // metres; one mesh per tile
 const DETAIL = 240;        // metres; beyond this only windows, signs and awnings are drawn, without shadows
 const FINE = 170;          // metres; beyond this, small parts are left out in Standard
@@ -52,9 +51,6 @@ const shutAt = ([closes, opens], hour) => {
   const h = (hour - opens + 24) % 24, open = (closes - opens + 24) % 24; // hours since opening, hours open
   return Math.max(0, Math.min(1, h - open, 24 - h));
 };
-// Same lists as in buildings.js, for balconiesOf (kinds that never get shops are left out).
-const WITHOUT_BALCONIES = new Set(['cabin', 'bungalow', 'farm', 'shelter', 'kiosk', 'service', 'toilets', 'boathouse',
-  'industrial', 'warehouse', 'transportation', 'hangar', 'manufacture', 'sports_centre']);
 const BACK_STREETS = new Set(['service', 'footway', 'path', 'cycleway', 'track']);
 const DRIVEN = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']);
 
@@ -681,7 +677,7 @@ function facadeSlots(ctx, { b }, runs) {
   const f = b.r[0], n = f.length / 2, out = [];
   const ring = new Float64Array(f.length);
   for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
-  const balconies = balconiesOf(b), house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b);
+  const hung = balconiesOf(b).concat(Array.from({ length: (b.doors?.length ?? 0) / 2 }, (_, q) => [b.doors[2 * q], b.doors[2 * q + 1], DOOR])), house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b);
   for (let i = 0; i < n; i++) {
     const k = (i + 1) % n;
     const ax = ring[2 * i], az = ring[2 * i + 1], dx = ring[2 * k] - ax, dz = ring[2 * k + 1] - az;
@@ -690,13 +686,13 @@ function facadeSlots(ctx, { b }, runs) {
     const tx = dx / len, tz = dz / len;
     let nx = tz, nz = -tx;
     if (pointInRing(ax + dx / 2 + nx * 0.2, az + dz / 2 + nz * 0.2, ring)) { nx = -nx; nz = -nz; }
-    // Balconies hang at sign height and streets run through gateways, so shops go in the stretches of wall between them.
-    const taken = balconies?.(ax, az, tx, tz, len) ?? [];
-    if (runs?.length) for (const [s0, s1] of wallOpenings(runs, ax, az, ax + dx, az + dz)) taken.push([s0 * len - 0.2, s1 * len + 0.2]);
-    for (let q = 0; q < (b.doors?.length ?? 0); q += 2) { // a door that the map knows: the wall draws it in the middle of the nearest bay, so up to DOOR away
-      const px = b.doors[q] - ax, pz = b.doors[q + 1] - az, at = px * tx + pz * tz;
-      if (Math.abs(px * nx + pz * nz) < 1 && at > -DOOR && at < len + DOOR) taken.push([at - DOOR, at + DOOR]);
+    // Balconies hang at sign height, streets run through gateways and people live behind the doors, so shops go in the stretches of wall between them.
+    const taken = [];
+    for (const [px, pz, half] of hung) {
+      const at = (px - ax) * tx + (pz - az) * tz;
+      if (Math.abs((px - ax) * nx + (pz - az) * nz) < 1 && at > -half && at < len + half) taken.push([at - half, at + half]);
     }
+    if (runs?.length) for (const [s0, s1] of wallOpenings(runs, ax, az, ax + dx, az + dz)) taken.push([s0 * len - 0.2, s1 * len + 0.2]);
     const wall = house?.wall(ax, az, ax + dx, az + dz);
     if (wall) { // two or three windows of the house each
       const { bays, bw, door } = wall, side = tx * nz - tz * nx > 0 ? 1 : -1, free = (k) => k < bays && !taken.some((g) => g[0] < (k + 1) * bw && g[1] > k * bw);
@@ -726,39 +722,6 @@ function facadeSlots(ctx, { b }, runs) {
     }
   }
   return out;
-}
-
-/**
- * Where a post-war block has its balconies: null, or a function giving the [from, to] metres they cover along a wall.
- * Mirrors the balcony part of buildings.js, which draws them only near the camera and does not list them.
- */
-function balconiesOf(b) {
-  const h = b.h / 10, f = b.r[0], j = chance(b);
-  const above = LOOKS[b.look]?.set?.[0] ?? 0, floors = storeys(b, h - above, LAMELLA, b.look, above);
-  if (floors < 3 || floors > 12 || (j * 977) % 1 >= 0.72 || WITHOUT_BALCONIES.has(b.c)) return null;
-  let area = 0, best = 0, ccw = true;
-  for (const r of b.r) {
-    let a = 0;
-    for (let i = 0; i < r.length; i += 2) {
-      const k = (i + 2) % r.length;
-      a += (r[i] * r[k + 1] - r[k] * r[i + 1]) / 200;
-      if (r === f) best = Math.max(best, Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]) / 10);
-    }
-    if (r === f) ccw = a > 0;
-    area += r === f ? Math.abs(a) : -Math.abs(a);
-  }
-  const dist = Math.hypot(f[0], f[1]) / 10;
-  if (best <= 14 || classify(b, h, area, dist) !== LAMELLA) return null;
-  return (ax, az, tx, tz, len) => {
-    const side = ccw ? 1 : -1; // buildings.js walks every wall counter-clockwise
-    if (len < best * 0.8 || (-tz * 0.6 - tx * 0.8) * side > 0) return [];
-    const bays = Math.floor(len / 3.3 + 0.25), bw = len / bays, hw = Math.min(1.45, bw * 0.46) + 0.1, out = [];
-    for (let k = 1; k < bays - 1; k += j < 0.5 ? 3 : 4) {
-      const u = (k + 0.5) * bw, s = ccw ? u : len - u;
-      out.push([s - hw, s + hw]);
-    }
-    return ccw ? out : out.reverse();
-  };
 }
 
 /**
