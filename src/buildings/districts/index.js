@@ -64,6 +64,7 @@ import * as lindholmen from './lindholmen.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
+import * as porslinsfabriken from './porslinsfabriken.js';
 import * as propellern from './propellern.js';
 import * as rambergsstaden from './rambergsstaden.js';
 import * as linnegatan from './linnegatan.js';
@@ -201,6 +202,7 @@ const DISTRICTS = [
   karralund,
   parkgatan,
   molndal,
+  porslinsfabriken,
   ringon,
   rosendal,
   sandarna,

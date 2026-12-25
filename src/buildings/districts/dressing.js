@@ -1,6 +1,6 @@
 // What some post-war fronts carry on top of their wall: awnings and white panels at the windows (`sill`: also below them, metres high), a thin row of windows under the
 // edge of the roof, upright slats before a set-back ground floor, round awnings over a restaurant (`domes`), upright
-// piers of brick (`piers`, `from` a height), slits of light in a closed wall of `boards` (`slits`),
+// piers of brick (`piers`, `from` a height), slits of light in a closed wall of `boards` (`slits`), boards `between` two windows,
 // a sloping ledge of sheet along the first floor (`ledge`) and upright strips where two walls meet (`joints`), both only on walls that face `to`. A look asks for them with `dress`. All of it is a few flat
 // pieces in the mesh of the walls, so it costs no draw calls. Windows follow the shader's grid for offices of brick.
 import { LAMELLA, MODERN, PLAIN, WOOD, F_BRICK, F_RAISED } from '../styles.js';
@@ -66,6 +66,13 @@ export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door
       t.setNormal(nx * 0.7, 0.7, nz * 0.7); at(a, y0, out); at(c, y0, out); at(c, y1, 0.03); at(a, y1, 0.03); t.quad();
       t.setNormal(nx * 0.7, -0.7, nz * 0.7); at(c, y0, out - 0.01); at(a, y0, out - 0.01); at(a, y1, 0.02); at(c, y1, 0.02); t.quad(); // from below
       flat(a, c, y0 - 0.14, y0, out); // the cloth hangs over its front bar
+    }
+  }
+  if (d.between) {
+    // Boards that join two windows of a block of after 2000 side by side; sizes as for `fresh` in facade-shader.js.
+    for (let f = 0; f < floors; f++) for (let b = 0; b < bays - 1; b += 3) {
+      if (!f && (portal(b) || portal(b + 1))) continue;
+      paint(d.between); flat((b + 0.5) * bw + 1.08, (b + 1.5) * bw - 1.08, f * cell + 0.84, f * cell + 2.4, 0.015);
     }
   }
   if (d.high) {
