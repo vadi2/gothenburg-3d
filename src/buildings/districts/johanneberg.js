@@ -2,7 +2,7 @@
 // red-brown sheet in two steps. Floors are counted on photos of each street; where no photo shows a house, its colour follows its neighbours.
 // See docs/reference/johanneberg.md.
 import { LAMELLA } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { houseAt, settleHouses } from './settle.js';
 
 /** One house of a row: its render and its balconies. */
 const row = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', attic: 1, balcony: { cols: [balcony], every: 3, min: 9 }, ...more });
@@ -67,4 +67,14 @@ const HOUSES = [
   [1172, 2155, 'joPoint'], [1146, 2183, 'joPoint'], [1148, 2219, 'joPoint'],
 ];
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+// On the roof of Fribergsgatan's middle house, after the aerial photo of 2025: two broad dormers under pale sheet towards the west, chimneys by the ridge. See ../slope-works.js.
+const TOPS = [[1164, 1964, [
+  { kind: 'box', w: 4.7, d: 4.2, col: '#ded2c2', at: [1158.2, 1962.2] }, { kind: 'box', w: 3.5, d: 4.2, col: '#ded2c2', at: [1162.9, 1970.6] },
+  { kind: 'stack', w: 1.2, d: 0.9, up: 1.3, at: [1165.1, 1963.9, 1167.1, 1967.4] },
+]]];
+
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (b.look === 'joRoundTiled') { const own = houseAt(TOPS, b.r[0]); if (own) b.tops = own[2]; }
+  return found;
+}
