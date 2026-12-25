@@ -1,7 +1,7 @@
 // Brunnsbo, 1962 to 1965: the brick blocks round the yards on Berättelsegatan, the slabs and point blocks by the square and the row houses on Romangatan (T72).
 // What each house is made of: the city museum's conservation programme (Backa 66:B and 66:C), an oblique photo in the city's plan for the square and photos on
 // Wikimedia Commons. Where the balconies are: the same photos and the city's aerial photo of 2025. docs/reference/brunnsbo.md says what is measured and what is a guess.
-import { LAMELLA, WOOD } from '../styles.js';
+import { INDUSTRY, LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { nameLooks, settleHouses } from './settle.js';
 
 const WHITE = '#e6e4de', SHADE = '#cfd2d1', SHEET = '#4a5157', SOUTH = [0, -1];
@@ -34,6 +34,24 @@ const point = (x, z, ne, nw) => {
     { to: [0.94, -0.33], at: down(ne), w: 3.2, deep: 1.9, tooth: -1, top: SHEET }, { to: [-0.94, 0.33], at: down(nw), w: 3.2, deep: 1.9, tooth: 1, top: SHEET }] } }, 0, 0, SHEET, 9];
 };
 const hut = (walls, more) => ({ style: LAMELLA, walls: [walls], brick: 1, plain: 1, roof: 'hipped', pitch: 0.45, ...more });
+const CABINS = { style: INDUSTRY, walls: ['#47586c'], brick: 0, plain: 1, tight: 1, noPlant: 1, roof: 'flat' };
+
+// North of them, on Litteraturgatan: smooth pale panels instead of brick, low grey roofs. Photos on pages 1, 13 and 14 of the city's quality programme for Brunnsbo, 2025.
+const PANEL = '#d9dad6', CLAY = '#b2674f', GREY = '#717c82';
+const pale = { style: LAMELLA, walls: [PANEL], brick: 0, roof: 'gabled', pitch: 0.24, sheet: GREY, eaves: 0.25, soffit: WHITE };
+/** A slab of nine floors: white balconies along the west, the end walls and the ground floor in brick red. */
+const paleSlab = (x, z) => [x, z, { ...pale, tip: CLAY, foot: [2.7, CLAY], ...noDoors([-1, 0]), dress: { stacks: [{ to: [-1, 0], every: 8, w: 2.9, deep: 1.2, field: SHADE },
+  ...[SOUTH, [0, 1]].map((to) => ({ to, panels: [{ from: 0, upto: 0.5, col: CLAY, win: 0.9 }, { from: 0.5, upto: 1, col: CLAY, win: 0.9 }] }))] } }, 0, 0, GREY, 9];
+/** A point block of nine floors: two stacks of balconies in the south gable, before walls in the colour `behind`, a ground floor in the colour `foot`. */
+const palePoint = (x, z, foot, behind) => [x, z, { ...pale, tip: PANEL, foot: [2.7, foot], ...noDoors([-0.35, -0.93]),
+  dress: { stacks: [{ to: [-0.35, -0.93], u: 0.5, n: 2, w: 3, gap: 2.6, deep: 1.2, field: behind }] } }, 0, 0, GREY, 9];
+const BRICKS = '#c2ad80', DARK = '#454d53';
+/** A part of the old school: pale yellow brick under a low dark roof. */
+const school = (x, z, more) => [x, z, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, stack: 0, roof: 'gabled', pitch: 0.14, sheet: DARK, eaves: 0.4, soffit: WHITE, ...more }, 0, 0, DARK];
+/** A hall of the works in the west and by the river: corrugated sheet. Roofs are measured, walls are a guess. */
+const works = (x, z, wall, more) => [x, z, { style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', ...more }];
+/** A row of garages: dark red boards, a flat dark roof, white doors to the south. */
+const garages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#6b2f2b'], roof: 'flat', felt: '#3f464b', cap: '#3f464b', gates: SOUTH }];
 
 const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   yard(102, -2380), yard(-25, -2368), yard(-63, -2387), yard(-91, -2304), yard(15, -2303), yard(122, -2302), // Berättelsegatan
@@ -41,6 +59,17 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   toothed(324, -2394, 318, -2432), toothed(268, -2342, 262, -2380),
   [364, -2483, { ...tower, pitch: 0.4, tip: RED, ...noDoors([-1, 0]), dress: { stacks: [{ to: [-1, 0], every: 8, w: 2.9, deep: 1.2 }, slabEnd] } }, 0, 0, SHEET, 9],
   point(270, -2523, [282, -2532], [267, -2538]), point(314, -2530, [326, -2540], [311, -2545]), point(245, -2476, [257, -2487], [242, -2492]), point(271, -2436, [283, -2446], [268, -2451]),
+  // stacks of site cabins in blue steel frames round a yard by the river, two storeys and one
+  ...[[1310, -2109], [1284, -2175], [1292, -2171], [1301, -2167], [1310, -2164], [1316, -2156], [1330, -2158], [1326, -2149], [1315, -2123], [1321, -2132], [1274, -2141], [1270, -2131], [1282, -2109]].map(([x, z]) => [x, z, CABINS, 0, 0, '#50585c']),
+  paleSlab(399, -2570), paleSlab(426, -2661),
+  palePoint(328, -2646, '#7d3330', SHADE), palePoint(355, -2610, '#8d9092', '#a8433a'), palePoint(331, -2702, '#8d9092', SHADE), palePoint(372, -2701, '#8d9092', SHADE),
+  school(159, -2634), school(90, -2592), school(109, -2623, { pitch: 0.4 }), school(120, -2610), school(123, -2563), school(202, -2589), school(162, -2557), school(145, -2553),
+  school(240, -2551, { walls: ['#c9c6ba'], brick: 0, roof: 'hipped', pitch: 0.16, eaves: 0.5 }), // the pre-school
+  [78, -2518, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, roof: 'flat', felt: '#59656c', cap: WHITE, stack: 0, solar: { at: [[65, -2538, 95, -2483, 9]] } }], // the new school
+  works(-766.5, -2633, '#c3c8c8'), works(-755, -2691, '#d6d8d5'), works(-703, -2594, '#d6d8d5'), works(-585, -2619.5, '#b9bdbc'), works(-533, -2632, '#8d9598'), works(-520, -2593, '#dcdedb'), works(-782.5, -2585, '#a7aeb0'),
+  works(1245.5, -2588, '#7f8d96', { roof: 'gabled', pitch: 0.12, span: 45 }), works(1425, -2705, '#8a969d'), works(1479, -2709.5, '#a7aeb0'), works(1480, -2668, '#c3c8c8', { roof: 'gabled' }), works(1400, -2643, '#d6d8d5'), works(1459.5, -2629, '#9aa3a6'),
+  works(1500, -2589.5, '#7f8d96'), works(1551, -2652, '#d6d8d5', { roof: 'gabled' }), works(1539, -2568, '#8a969d'),
+  garages(468, -2700), garages(463, -2649), garages(442, -2579),
 ]);
 
 export const LOOKS = {

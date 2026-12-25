@@ -92,6 +92,7 @@ export default {
         job ??= place(ctx, free, garden, post);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
+        job = null;
         placed = {};
         terrain.boulders = step.value.boulder;
         ctx.materials.near('rock', (x, z) => { for (const t of placed.boulder.near(x, z, level.reach)) if (Math.hypot(t.x - x, t.z - z) < level.reach) return true; return false; });

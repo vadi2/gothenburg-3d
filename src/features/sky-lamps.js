@@ -1,15 +1,18 @@
 // Street lamps glow at night: a halo at every lamp head and a pool of light under it.
-// Two draw calls for the mapped lamps and two for those of sky-hung-lamps.js, built the first time it gets dark and hidden during the day.
+// Two draw calls for the mapped lamps and two for those of sky-hung-lamps.js, built while the city loads and hidden during the day.
 // The two lamps nearest to the rider are also real lights, so walls, trees and the bike catch their glow.
 import { LAMPLIGHT } from '../core/over-lamplight.js';
 import { M_RAIL } from './street-index.js';
 
 const REAL_LIGHTS = 2, REACH = 34; // m from the rider within which a lamp can be a real light
 const CANDELA = 60;
+const STILL = 15;                  // steps without a new lamp until those that came are built
 const POOL = 8.5;                  // m, radius of the pool of light under a lamp
 const OVER_KERB = 0.32, OVER_DRIVE = 0.23, OVER_PATH = 0.18; // m above the ground: over pavements (0.22) and platforms (0.3); streets without a kerb; paths
 const FOOTWAY = 2.1;               // m, kerb and pavement beside a street
 const LOW = new Set(['footway', 'path', 'cycleway', 'steps', 'bridleway', 'track', 'service', 'unknown']); // have no pavement
+
+export const hasKerb = (road) => !LOW.has(road.cls);
 
 export function addLampGlow(ctx) {
   let group = null;
@@ -21,9 +24,8 @@ export function addLampGlow(ctx) {
     return group;
   };
   ctx.onUpdate(() => {
-    const dark = ctx.sky.lamps > 0.05;
-    if (dark) prepare();
-    if (group) group.visible = dark;
+    prepare();
+    if (group) group.visible = ctx.sky.lamps > 0.05;
   });
   return { prepare };
 }
@@ -33,7 +35,7 @@ function build(THREE, ctx) {
   const group = new THREE.Group(), size = new THREE.Vector2();
   group.name = 'lamp-glow';
   const settling = [];
-  let shown = 0;
+  let shown = 0, last = null, still = 0;
   /** More lamps can be added at the end of ctx.lampHeads: only those get new meshes. */
   const catchUp = () => {
     if (ctx.lampHeads.length <= shown) return;
@@ -45,12 +47,16 @@ function build(THREE, ctx) {
     shown = ctx.lampHeads.length;
   };
   catchUp();
+  ctx.waitFor('lamplight', () => ctx.lampHeads.length > shown);
   ctx.scene.add(group);
   addNearbyLights(THREE, ctx, group);
   ctx.onUpdate(() => {
-    if (!group.visible) return;
-    catchUp();
+    // By day too, behind the loading screen: at nightfall it would be a hitch, and the pools would sink while one looks. Not lamp by lamp, as every catching up costs two draw calls.
+    still = ctx.lampHeads === last ? still + 1 : 0;
+    last = ctx.lampHeads;
+    if (still >= STILL) catchUp();
     if (settling.length && ctx.spare(() => settling[0].next().done)) settling.shift();
+    if (!group.visible) return;
     ctx.renderer.getDrawingBufferSize(size);
     uniforms.pxPerM.value = (size.y * ctx.camera.projectionMatrix.elements[5]) / 2;
     uniforms.fade.value = 450 + Math.max(0, ctx.camera.position.y) * 2;
@@ -61,7 +67,7 @@ function build(THREE, ctx) {
 
 /**
  * Lowers the pools that need not lie OVER_KERB: they are flat sheets, and whatever is lower than the sheet, grass, flowers or
- * the foot of a gravestone, looks washed out. Generator, a lamp at a time: all of them at once would be a hitch at nightfall.
+ * the foot of a gravestone, looks washed out. Generator, a lamp at a time.
  */
 function* settle(ctx, pools, slopes) {
   const at = pools.array;
@@ -74,7 +80,7 @@ function* settle(ctx, pools, slopes) {
 
 /** How far above the ground the pool of a lamp at x,z must lie to clear all it shines on. */
 function poolLift(ctx, x, z, sx, sz) {
-  const kerb = ctx.nearestRoad(x, z, POOL + FOOTWAY + 4, (s) => s.bridge || !LOW.has(s.cls));
+  const kerb = ctx.nearestRoad(x, z, POOL + FOOTWAY + 4, (s) => s.bridge || hasKerb(s));
   if (kerb && kerb.dist < POOL + FOOTWAY + kerb.seg.width / 2) return OVER_KERB;
   const streets = ctx.streetIndexJob?.result; // there since the lamps are; it knows the tracks too, with platforms beside them
   if (!streets || streets.nearest(x, z, POOL + 4, M_RAIL)) return OVER_KERB;

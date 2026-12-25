@@ -74,13 +74,30 @@ if (part !== 2) {
     return { late: [...late], built: Math.round(built.ms), frames: frames.length, middle: frames[frames.length >> 1], longest: frames.at(-3), waiting: ctx.loading.waiting() };
   }, WATCH);
   const files = requests.slice(asked);
-  const tidied = await page.evaluate(() => window.__game.ctx.stats.tidied);
-  check('what building the city left behind was cleared up behind the screen', tidied === true, String(tidied)); // or it stutters in the first seconds
+  const [tidied, how] = await page.evaluate(() => [window.__game.ctx.stats.tidied, window.__game.ctx.loading.tidying]);
+  check('what building the city left behind was cleared up behind the screen', tidied === true, `${tidied} ${JSON.stringify(how)}`); // or it stutters in the first seconds
   check(`no file is fetched in the ${WATCH} s after it`, !files.length, files.join(' '));
   check('no mesh is built', !after.late.length, JSON.stringify(after.late));
   check('no building steps are left', after.built < 200 && !after.waiting.length, `${after.built} ms ${after.waiting}`);
   // Two may be the machine's fault.
   check('no frame is far longer than the others', after.longest < Math.max(60, 6 * after.middle), `${after.frames} frames, the middle one ${after.middle.toFixed(1)} ms, the third longest ${after.longest.toFixed(1)} ms`);
+  // The lamps come on less than a minute after the start. All that shines then is there already, too.
+  const dusk = await page.evaluate(async () => {
+    const { ctx } = window.__game, { scene, spare, sky } = ctx, known = new Set(), late = [];
+    let built = 0;
+    const there = [ctx.stats.quayLamps > 0, ctx.stats.shoreLights > 0, !!scene.getObjectByName('bike-beam')]; // these are built in one go
+    scene.traverse((o) => known.add(o));
+    ctx.spare = (step, weight) => { const t = performance.now(), done = spare(step, weight); built += performance.now() - t; return done; };
+    const lamps = sky.lamps, time = sky.time;
+    sky.setTime(20.7); sky.run(true);
+    await new Promise((r) => { setTimeout(r, 5000); });
+    ctx.spare = spare;
+    scene.traverse((o) => { if (o.isMesh && !known.has(o)) late.push(o.name || o.parent?.name); });
+    const lit = [lamps, sky.lamps].map((v) => +v.toFixed(2));
+    sky.setTime(time); sky.run(true);
+    return { lit, there, built: Math.round(built), late };
+  });
+  check('nothing is built when the lamps come on', dusk.lit[0] < 0.05 && dusk.lit[1] > 0.3 && dusk.there.every(Boolean) && dusk.built < 50 && !dusk.late.length, JSON.stringify(dusk));
   /** Off to a place on the map. What it took in building steps before one sees it, and in the first frames after the wait. */
   const go = (to) => page.evaluate(async (to) => {
     const { ctx } = window.__game, { spare } = ctx, wait = () => new Promise((r) => { setTimeout(r, 5); }), t = performance.now();

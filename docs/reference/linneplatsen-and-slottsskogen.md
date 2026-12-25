@@ -23,10 +23,9 @@ else if (b.fc === '#FF9E6B') { col.set('#a8967a').offsetHSL(0, 0, (j - 0.5) * 0.
 |---|---|---|
 | Bäckebron | `{ at: [-906, -1756], style: 2, wall: '#a89f8a', brick: 1, roof: '#956264' }` | cut corner, dormers |
 | Natural history museum | `{ at: [-1035, -1921], style: 2, wall: '#9a6248', brick: 1, roof: '#b5633a', tiles: 1 }` | tower |
-| Psychology institute | `{ at: [-758, -1924], style: 3, wall: '#8a5340', brick: 1 }` | four to five floors, now six |
 
 **Tried together in a private copy of e3dbc7c** (build passes, seen from -845,1885 and -895,1895): every point lies inside its house. (Malmgården's colour and towers in that try were wrong, see the table and below.)
-What they do not solve: the house of 1985 keeps a flat top, so its roof colour does not show; the psychology institute stands on a bare grey foot two floors high, because the ground slopes there.
+What they do not solve: the house of 1985 keeps a flat top, so its roof colour does not show.
 
 **Built as models since 25 December** (T47): Malmgården and the kiosk in `src/features/landmarks/linneplatsen.js`, the house of 1985 in `linneplatsen-1985.js`; their lines are gone from `SEEN`.
 Guesses in them: the exact distances between windows, both houses' yards, Malmgården's side up the hill, the lower floors along Övre Husargatan. The *Game* lines below for these three describe the time before.
@@ -60,9 +59,10 @@ The dome alone is about as wide as the brick tower under it; dome, lantern and s
 apse, and a tall square tower that ends in a dark, rounded copper cap with clocks and a small lantern. *Game*: rebuilt after its measured roofs, see [annedalskyrkan.md](annedalskyrkan.md).
 
 **Plikt- och prövningsverket**, 1995 (-777,2025), from -838,2015 facing yaw 100. **Four floors**, smooth cream slabs about 1 m wide with thin joints `#b3aaa1`, rounded corners, a continuous band of windows on top,
-a curved entrance set back under it. *Game*: six floors of dark glass bands and red-brown brick.
+a curved entrance set back under it. *Game* (T47, December): modelled in `src/features/landmarks/linneplatsen-offices.js` after the report's page 41 and the aerial photo: recess and bulging glass over the entrance, terrace in the west, glass vault and planted low roof. The side towards the hill is a guess; no sign, no flags.
 
-**Psykologiska institutionen**, 1995 (-758,1924). Four to five floors of red brick, dark arched windows on top, a stair behind glass. *Game*: yellow brick, six floors.
+**Psykologiska institutionen**, 1995 (-758,1924). Four to five floors of red brick, two wings with low gables round a glazed court [psykologen], darker courses every 0.6 m, white frames and sills, solar panels on both wings (aerial photo of 2025).
+In the court south of it three open shelters under solar panels. *Game* (T47, December): modelled in the same file, with the paved ground in front and in the court. How many windows the long sides have is a guess.
 
 **Änggårdsplatsen's row houses**, 1915 to 1922 (about -745 to -860, 2440 to 2496). One floor and an attic under a **mansard of tiles, orange in sun, brown-red `#834632` on the steep lower part**;
 pale yellow plaster, white windows with small panes, a stout brick chimney per pair of houses, skylights, a low wall and front gardens.

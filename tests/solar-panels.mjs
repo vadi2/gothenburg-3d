@@ -1,18 +1,23 @@
-// Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js, grimmered-solar.js and grimmered-panels.js): a field lies on one slope, every line of
-// the lists still finds its house, and every house in them gets its panels in the game. And the steps at doors on a slope. Without a browser, in a few seconds.
+// Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js, grimmered-solar.js, grimmered-panels.js and skar-panels.js): a field lies on one slope, every line of
+// the lists still finds its house, and every house in them gets its panels in the game. And how houses and their steps stand on a slope. Without a browser, in a few seconds.
 // Usage: node tests/solar-panels.mjs
 import { readFileSync } from 'node:fs';
+import FLOORS from '../src/buildings/districts/floors-grimmered.js';
+import { boxMiddle, houseAt } from '../src/buildings/districts/settle.js';
 import { gabledRoof, houseFrame } from '../src/buildings/gables.js';
 import { drawSolar, solarFields } from '../src/buildings/panels.js';
 import { roofAt, roofPlanes } from '../src/buildings/roofs.js';
-import { orient, signedArea } from '../src/buildings/shapes.js';
+import { clearOf, orient, signedArea } from '../src/buildings/shapes.js';
 import { TileBuffer } from '../src/buildings/tile-buffer.js';
-import { boxMiddle } from '../src/buildings/districts/settle.js';
+import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
 import { PANELS as SOUTH } from '../src/buildings/districts/grimmered-panels.js';
+import { PANELS as SKAR } from '../src/buildings/districts/skar-panels.js';
+import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
+import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
-const PANELS = [...WEST, ...NORTH, ...SOUTH];
+const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js');
@@ -59,11 +64,29 @@ check(!off.length, `every field lies within its house ${off.join(' ')}`);
 const corner = (b) => extruder.build({ THREE, heightAt: () => 0, stats: {} }, [b], new Map(), []).tiles.reduce((sum, o) => sum + o.position.length / 3, 0);
 const bare = found.filter((b) => corner(b) - corner({ ...b, solar: undefined }) < 4 * b.solar.split(' ').length);
 check(!bare.length, `every field is drawn ${bare.map(at).join(' ')}`);
+// The same for the chimneys, boxes and dormers of Kärralund, placed piece by piece, see slope-works.js.
+const roofed = buildings.filter((b) => b.tops && houseAt(STACKS, b.r[0]));
+const astray = roofed.flatMap((b) => b.tops.map((o) => o.at).filter(([x, z]) => !clearOf([orient(b.r[0], true)], x, -z, 0)));
+check(roofed.length === STACKS.length, `${roofed.length} houses for ${STACKS.length} lines of chimneys`);
+check(!astray.length, `all of them stand on their house ${astray.join(' ')}`);
+const said = [], { warn } = console;
+console.warn = (...a) => said.push(a.join(' '));
+const bald = roofed.filter((b) => { const empty = corner({ ...b, tops: [] }); return b.tops.some((o) => corner({ ...b, tops: [o] }) - empty < 20); }); // each alone: five faces or more
+console.warn = warn;
+check(!said.length && !bald.length, `and each is drawn on its roof ${[...said, ...bald.map(at)].join(' ')}`);
 // A slope has hollows: with `dips` the steps at a door follow the ground under it, not a line between the corners of the wall.
 const steps = (b) => {
   const heightAt = (x, z) => (b.r[0].some((v, i, r) => i % 2 === 0 && Math.hypot(v / 10 - x, -r[i + 1] / 10 - z) < 0.5) ? 0 : -1);
   return extruder.build({ THREE, heightAt, stats: {} }, [b], new Map(), []).doorsteps.length;
 };
-const villas = buildings.filter((b) => b.dips && b.c === 'detached').slice(0, 50);
+const villas = buildings.filter((b) => b.dips && b.floor === undefined && b.c === 'detached').slice(0, 50);
 check(villas.some(steps) && !villas.some((b) => steps({ ...b, dips: undefined })), 'a door over a hollow between two corners gets steps');
+// A house on a hillside: `floor`, from the survey, lifts it out of a hollow of the game's ground and never lowers it.
+const eaves = (floor) => {
+  const b = { r: [[0, 0, 120, 0, 120, 80, 0, 80]], h: 40, c: 'detached', e: 1, rs: 'flat', floor };
+  return Math.max(...extruder.build({ THREE, heightAt: (x) => x / 2, stats: {} }, [b], new Map(), []).tiles.flatMap((o) => [...o.position].filter((v, i) => i % 3 === 1)));
+};
+check(Math.abs(eaves(5) - eaves() - 1.4) < 0.05 && eaves(1) === eaves(), 'a surveyed floor lifts a house');
+const unset = FLOORS.filter(([x, z, floor]) => buildings.filter((b) => b.floor === floor && Math.hypot(boxMiddle(b.r[0])[0] - x, boxMiddle(b.r[0])[1] - z) < 1).length !== 1);
+check(!unset.length && buildings.filter((b) => b.floor !== undefined).length === FLOORS.length, `${FLOORS.length} surveyed floors each on a house of their own ${unset.join(' ')}`);
 process.exit(bad ? 1 : 0);
