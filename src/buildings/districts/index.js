@@ -1,6 +1,7 @@
 // Districts with a table of their own: each file exports LOOKS (see ../suburbs.js) and settle(buildings, chance), which sets `b.look` and heights.
 import { POSTWAR } from '../postwar.js';
 import * as anggardenRows from './anggarden-rows.js';
+import * as anggardenVillas from './anggarden-villas.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
 import * as stampen from './stampen.js';
@@ -134,7 +135,7 @@ import * as works from './works.js';
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
-  anggardenRows, // before a list for all of Änggården
+  anggardenRows, anggardenVillas, // before a list for all of Änggården
   avenyn,
   bagaregarden,
   stampen,

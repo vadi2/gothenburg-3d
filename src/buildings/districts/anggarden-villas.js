@@ -1,0 +1,33 @@
+// The villas round Änggården's rows: along the wood in the east, on the slope in the south. White walls; hipped tiles with dormers in red sheet by the wood, plain gables further west.
+// Roofs and walls read house by house off the city's aerial photo of 2023, docs/reference/anggarden-villas.md.
+import { WOOD } from '../styles.js';
+import { boxMiddle, houseAt, settleHouses } from './settle.js';
+
+export const LOOKS = {
+  angVillaWhite: { style: WOOD, walls: ['#e6e3da', '#dedcd4', '#e9e7e0'], pitch: 0.7, tin: '#a5604c' },
+};
+
+/** x, z of the middle of the house (m, east and south) and its roof in the words of gables.js. For the ones by the wood: u and U look west, d and D east, l south, and the first number counts northwards. */
+const VILLAS = [
+  // By the wood, two rows of 1920s villas
+  [-951, 2985, 'Hip u@1.5:1.2'], [-952, 3017, 'Hip u@0.4:3.6 d@3.7:2.4 l@0.5:1.2'], [-953, 3041, 'Hip'], [-956, 3065, 'Hip'], [-959, 3088, 'Hip'], [-962, 3114, 'Hip u@2.8:3.6 d@4.2:2.4'], [-967, 3139, 'Hip'],
+  [-920, 2999, 'UD@0.9:5.5'], [-921, 3030, 'Hip u@0.7:3.6 d@3.4:3.6'], [-924, 3056, 'Hip d@0:4.8 l@0.7:1.2'], [-927, 3080, 'Hip d@1.3:7.2 l@0.9:1.2'], [-929, 3104, 'Hip d@1.8:7.2 l@0.7:1.2'],
+  // North of them, and one beside the rows
+  [-953, 2925, 'u@-1:2.4'], [-970, 2906, 'u@1:4.8'], [-917, 2962, ''], [-1008, 3054, ''],
+  // On the slope south of the rows
+  [-1032, 3179, ''], [-1013, 3173, ''], [-1050, 3185, ''], [-1070, 3193, ''], [-1226, 3184, 'd@-1.3:3.6'], [-941, 3169, 'u@4.5:1.2 u@3:2.4 u@-0.3:2.4'],
+  [-1132, 3258, 'u@0:4.8'], [-1160, 3256, ''], [-1183, 3260, ''], [-1226, 3274, 'u@2.6:1.2 u@0.3:1.2 u@-3.8:1.2'], [-1250, 3278, ''],
+];
+const HOUSES = VILLAS.map(([x, z]) => [x, z, 'angVillaWhite']);
+
+/** Sets the looks and the roofs. Returns how many houses were found. */
+export function settle(buildings) {
+  const n = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) {
+    if (b.look !== 'angVillaWhite') continue;
+    const roof = VILLAS[HOUSES.indexOf(houseAt(HOUSES, b.r[0]))][2];
+    b.rs = roof.startsWith('Hip') ? 'hipped' : 'gabled';
+    if (roof) b.gables = roof;
+  }
+  return n;
+}
