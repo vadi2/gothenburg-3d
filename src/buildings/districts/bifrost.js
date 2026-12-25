@@ -4,12 +4,12 @@ import { LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const YELLOW = '#ae9b70', BROWN_BRICK = '#6b4a3e', WHITE = '#e6e4dd', FELT = '#4b4c4d', EDGE = '#3a3532';
-// The ways the walls face, [east, north]. Balconies are on every wall to the south-west and north-west, doors and bands of windows on the others: longer than 1, so that both of a pair count.
+// The ways the walls face, [east, north]. Balconies are on every long wall to the south-west and north-west, doors and bands of windows on the others: longer than 1, so that both of a pair count.
 const NW = [-0.65, 0.76], SE = [0.65, -0.76], SW = [-0.76, -0.65], NE = [0.76, 0.65], WEST = [-1.08, 0.085], EAST = [1.08, -0.085];
 /** A slab of four floors, a stairwell every 17 m: balconies in pairs between white screens on one side, on the other short bands of windows with brown brick between them. */
 const slab = (front, more) => ({
   style: LAMELLA, walls: [YELLOW], brick: 1, roof: 'hipped', felt: FELT, pitch: 0.2, eaves: 0.5, soffit: EDGE, gable: YELLOW, stack: 0, plain: 1, grounded: 1,
-  balcony: { cols: [front], every: 1, from: 0, pairs: 17, to: WEST }, fields: { col: WHITE, pairs: 17, to: WEST }, wells: { col: YELLOW, every: 17, brick: 1 },
+  balcony: { cols: [front], every: 1, from: 0, pairs: 17, min: 20, to: WEST }, fields: { col: WHITE, pairs: 17, to: WEST }, wells: { col: YELLOW, every: 17, brick: 1 },
   bands: { col: BROWN_BRICK, from: 0.28, to: 0.78, ground: 1, side: EAST, fronts: 1 }, ...more,
 });
 const rowGarage = (wall, to, cols) => ({ style: PLAIN, walls: [wall], roof: 'flat', cap: '#2f2d2c', gates: to, noPlant: 1, art: [{ kind: 'rowgates', to, min: 8, cols, post: wall, board: '#2f2d2c' }] });

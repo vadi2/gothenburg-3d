@@ -22,7 +22,7 @@ const villa = (walls, more) => ({ style: WOOD, walls, roof: 'gabled', ...more })
 
 export const LOOKS = {
   // Kellgren: the long yellow house with white fields and white balconies, and the one on a dark foot with green balconies; two red ones in their garden.
-  bosKell: brick(YELLOW, { clad: { col: WHITE, faces: [{ to: [-0.55, 0.83], wrap: 7 }, { to: [0.55, -0.83], wrap: 7 }] }, balcony: { cols: ['#d9d3c2'], every: 2, from: 0, to: W, both: 1 }, wells: { col: WHITE, every: 21 }, stacks: chimneys(12) }),
+  bosKell: brick(YELLOW, { clad: { col: WHITE, faces: [{ to: [-0.55, 0.83], wrap: 7 }, { to: [0.55, -0.83], wrap: 7 }] }, balcony: { cols: ['#d9d3c2'], every: 2, from: 0, to: W, both: 1 }, wells: { col: WHITE, every: 21, bare: 1 }, stacks: chimneys(12) }),
   bosHag: brick(YELLOW, { foot: [2.8, '#5b5e60'], loft: 0, balcony: single('#76867f', S), stacks: chimneys(14) }),
   bosHagGarage: { style: PLAIN, walls: ['#5b5e60'] },
   bosYard: brick('#9a6654', { balcony: { cols: ['#7a8881'], every: 3, from: 0, to: W, wide: 1 }, stacks: chimneys(16) }),
