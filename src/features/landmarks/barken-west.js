@@ -33,7 +33,7 @@ const part = (e, t0, t1) => ({ ...edge(at(e, t0), at(e, t1)), n: e.n });
 const V = ([x, z], y) => [x, y, z];
 
 /** Brick arch standing `d` out of the wall: from (t - half) to (t + half), springing at y and `rise` high. */
-function bow(f, e, t, y, half, rise, thick, hex, d = 0.04, K = 10) {
+export function bow(f, e, t, y, half, rise, thick, hex, d = 0.04, K = 10) {
   const P = onto(...at(e, t), e.n), N = [e.n[0], 0, e.n[1]], q = (i, o) => { const a = (i * Math.PI) / K; return [Math.cos(a) * (half + o), y + Math.sin(a) * (rise + o)]; };
   for (let i = 0; i < K; i++) {
     const [a, b, c, g] = [q(i, 0), q(i + 1, 0), q(i + 1, thick), q(i, thick)], u = c[0] + g[0], v = c[1] + g[1] - 2 * y;
@@ -41,7 +41,7 @@ function bow(f, e, t, y, half, rise, thick, hex, d = 0.04, K = 10) {
   }
 }
 /** Gable or dormer: half its outline from below, [half width, height], stands `d` out of the wall and runs `back` metres into the roof under a cap of sheet with a rim. */
-function crown(f, e, t, half, d, back, face, rim, cap) {
+export function crown(f, e, t, half, d, back, face, rim, cap) {
   const P = onto(...at(e, t), e.n), N = [e.n[0], 0, e.n[1]], base = half[0][1], top = half.at(-1)[1], w = half[0][0], mid = [0, base];
   const line = [...half, ...half.filter(([u]) => u > 0).reverse().map(([u, y]) => [-u, y])], shrunk = line.map(([u, y]) => [u * (1 - 0.13 / w), y - 0.13 * ((y - base) / (top - base))]);
   for (let i = 0; i + 1 < line.length; i++) {
