@@ -24,6 +24,7 @@ Built in `src/features/landmarks/harlanda-staff.js`.
 Colours in `src/buildings/districts/harlanda.js`, roofs in `harlanda-roofs.js` beside it, both house by house.
 - **Kålltorps egnahem** (3050 to 3420, -1200 to -480), 1923-30: about four villas in five white, the others cream, yellow, a few pale green, blue or red. Upright boards or render, orange and brown tiles on steep roofs, white bargeboards. Three in four have more than a plain ridge: a gable across, a wing, or a dormer three to five metres wide under a flat top.
 - **Wooden flats of the 1940s**: yellow, two floors, two wings side by side at a corner, each with a gable of its own (3160 to 3320, -1200 to -1090), and straight ones south of the football ground (3022,-917). White edges along the gables with a pair of attic windows, tiles, brick chimneys: two or more to a wing, the game has one to a house.
+- **Flats with eight dormers** (3129,-1172): cream walls, orange tiles, four wide dormers under grey-blue sheet on each slope; in the game their tops have the colour of the tiles.
 - **Flats in cream** along Kålltorpsgatan and in the south (3054 to 3386, -908 to -671), and **three pale slabs** (3270 to 3347, -638 to -595).
 - **Rows by Munkebäcksgatan** (3403 to 3436, -1078 to -818): long, flat dark roofs with a pale edge, two floors, white.
 

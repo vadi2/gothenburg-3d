@@ -72,6 +72,7 @@ const HOUSES = [
   [3308, -616, 'hrlSlab'], [3347, -638, 'hrlSlab'], [3270, -595, 'hrlSlab'],
   [3436, -1078, 'hrlRow', 60, 1, '#3f474e', 2], [3437, -1038, 'hrlRow', 60, 1, '#3f474e', 2], [3434, -993, 'hrlRow', 60, 1, '#3f474e', 2], [3423, -910, 'hrlRow', 60, 1, '#3f474e', 2], [3403, -818, 'hrlRow', 60, 1, '#3f474e', 2],
   [2988, -1038, 'hrlWorkshop'],
+  [3129, -1172, 'hrlFlatsCream', 0, 0, '#cd8672'], // the map's colour mixes its orange tiles with the grey sheet of its dormers
 ];
 
 const FLATS = new Set(['hrlFlatsYellow', 'hrlFlatsCream']);
