@@ -67,6 +67,8 @@ export const JOHANNA = {
       for (const [u, d] of [[a, -1], [b, 1]]) { t.setNormal(ux * d, 0, -uy * d); const q = [[y0, o0], [y, 0], [y, 0], [y1, o1]]; for (const [v, o] of d > 0 ? q : q.reverse()) put(u, v, o); t.quad(); }
     }
   },
+  /** A flat canopy along the whole wall, its lower side `y` metres up, and on round the corner at its end. */
+  ledge({ paint, box }, { hex, y }, { L }) { paint(hex); box(0, L + 0.9, y, y + 0.35, 0.9); },
   /** A thin rail along the edge of a terrace on top of the wall. */
   rail({ paint, box }, { hex }, { L, eaves }) {
     paint(hex); box(0, L, eaves + 0.95, eaves + 1.02, -0.1, -0.16);
