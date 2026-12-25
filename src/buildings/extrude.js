@@ -514,7 +514,7 @@ export const extruder = {
       }
 
       // ---- underside of the eaves: from a little below the wall top out to the edge of the roof
-      if (ov) { t.setColor(style === WOOD && brick ? cap.copy(col).multiplyScalar(0.8) : soffitCol); t.setFac(PLAIN, seed, 1, F_RAISED); }
+      if (ov) { t.setColor(look?.soffit ? cap.set(look.soffit) : style === WOOD && brick ? cap.copy(col).multiplyScalar(0.8) : soffitCol); t.setFac(PLAIN, seed, 1, F_RAISED); }
       const lined = ov && toSegment(x0, y0n, ...HAGA_NYGATA) < 70;
       for (let ri = 0; ri < over.length; ri++) {
         const r = rings[ri], o = over[ri];

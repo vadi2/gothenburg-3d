@@ -58,6 +58,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `shut`: no doors, for a part of a house that is entered through another.
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle].
  * `sober`: 1 for no moulding under the eaves and no windows in the roof.
+ * `soffit`: colour of the edge and the underside of a roof that stands out over the walls.
  * `solar`: { to }, panels on the side of a ridged roof that faces this way, [east, north], or { at }, fields on a flat roof, [x, z, x, z, width] from the middle of one end to that of the other, and a sixth number for metres above the roof.
  * `span`: half the width in metres that one ridged roof may cover, instead of 13.
  * `stack`: one brick chimney on the flat roof, 0: none on a ridged one.

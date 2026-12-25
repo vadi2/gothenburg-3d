@@ -1,4 +1,4 @@
-// Gamlestaden: the homes round Holländareplatsen, SKF's old factory along Artillerigatan and four of its houses south of the Säveån, docs/reference/gamlestaden.md.
+// Gamlestaden: the office and the homes at Gamlestads torg, the homes round Holländareplatsen, SKF's old factory along Artillerigatan and four of its houses south of the Säveån, docs/reference/gamlestaden.md.
 // The textile mill, SKF's office slab and Gamlestads torg are landmarks of their own. Heights are in the map, measured.
 import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
@@ -8,6 +8,13 @@ const SLATE = ['#565d62', '#5c6367']; // grey-blue felt, off the city's aerial p
 const slab = (wall) => ({ style: LAMELLA, plain: 1, walls: [wall], roof: 'gabled', tiles: 1 });
 const brick = (walls, more) => ({ style: LAMELLA, plain: 1, walls, brick: 1, roof: 'flat', ...more });
 const IVORY = { style: LANDSHOVDING, walls: ['#d8d1bd', '#dbd7ca', '#d3cbb4'], seed: 217, roof: 'gabled', tiles: 1 };
+
+// Gamlestads torg, 2018 to 2024: dark felt, dark bars, and a ground floor of glass on every side.
+const ROUND = [[1, 0], [0, 1], [-1, 0], [0, -1]], BARS = '#2f3335', DARK = '#3b3f42', WINE_SHEET = '#6b4640', ATTIC = 3.9;
+const glassFoot = (h, canopy) => ({ to: ROUND, min: 5, h, canopy, portal: null, frame: '#4d5557' });
+const torg = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], glazed: 1, balcony: { cols: [BARS], every: 2, from: 0, min: 6 }, shop: glassFoot(2.75, wall), ...more });
+const river = (wall) => torg(wall, { roof: 'gabled', ridge: [-0.3, 0.95], pitch: 0.7, sheet: DARK, soffit: DARK });
+const bricks = (yard) => torg('#8f5245', { hall: 8, brick: 1, roof: 'flat', cap: DARK, deck: [DARK], clad: { col: '#cfc8bb', faces: [{ to: yard }] } });
 
 export const LOOKS = {
   // Three-storey blocks of 1915 to 1930 under tiles, most in new cladding since the 1980s. gamWhite has none of the brick ground floor left.
@@ -19,6 +26,19 @@ export const LOOKS = {
   gamHigh: { style: LAMELLA, walls: ['#dcdcd8'], roof: 'flat' },
   gamShop: { style: LAMELLA, plain: 1, walls: ['#cbc4b6'], roof: 'flat', felt: '#a8604f', hall: 1 }, // one floor under a red flat roof
   masen: { style: WOOD, walls: ['#dfdcd2'], roof: 'hipped', tiles: 1 }, // the pharmacy Måsen, 1925: white boards, a steep hipped roof
+  // By the river, two houses in one: each half in a colour of its own, the link between them dark.
+  torgLime: river('#c3c895'), torgWine: river('#653a3c'), torgOrange: river('#94613a'), torgWhite: river('#cfd3d6'),
+  torgLink: { style: LAMELLA, fresh: 1, plain: 1, walls: [DARK], roof: 'flat', cap: DARK, deck: [DARK], shop: glassFoot(2.75, DARK) },
+  // Across the square: a dark corner with a terrace behind glass at the top, wings of red brick, pale plaster to the yard.
+  torgCorner: torg('#54575a', { hall: 10, roof: 'flat', cap: DARK, deck: [DARK], art: [[-0.917, 0.401], [-0.722, -0.694]].map((to) => ({ kind: 'grid', to, wall: '#54575a', every: 20, w: 10, h: 2.3, frame: DARK, bars: 6, only: [9, 10] })) }),
+  torgNorth: bricks([0.917, -0.401]), torgEast: bricks([0.722, 0.694]),
+  torgShed: { style: WOOD, plain: 1, walls: ['#8a6d4f'], blind: 1, gable: '#8a6d4f', roof: 'flat', deck: ['#6f7350'], hall: 1 }, // low stores in the yard under sedum
+  torgHotel: { style: LAMELLA, plain: 1, fresh: 1, walls: ['#cdc8bc'], hall: 8, roof: 'flat', cap: '#b9b6ad', deck: ['#6d7174'], shop: glassFoot(2.75, '#cdc8bc') }, // a guess but for the roof
+  // The office of 2024: brown brick, one wide window beside the other, and a top floor behind sloping red-brown sheet.
+  torgOffice: {
+    style: LAMELLA, plain: 1, fresh: 1, walls: ['#534641'], brick: 1, hall: 7, sheet: WINE_SHEET, soffit: WINE_SHEET, skirt: [2.4, ATTIC - 0.1, '#6e6c57'], shop: glassFoot(3.1, WINE_SHEET),
+    art: [{ kind: 'grid', wall: '#534641', brick: 1, every: 5.9, w: 4.7, h: 1.95, frame: '#2b2624', bars: 5 }, { kind: 'slope', hex: WINE_SHEET, run: 2.4, rise: ATTIC, rows: 1, every: 5.9, w: 4.7, hip: [2.4, 2.4] }],
+  },
   // SKF: close rows of windows in brick.
   skfWorks: brick(RED, { deck: SLATE, hall: 4 }),
   skfTall: { style: LAMELLA, plain: 1, walls: ['#c9c1b8'], roof: 'flat', deck: SLATE, hall: 5 }, // 1937 to 1943: pale; the red stripes between the windows are still missing
@@ -34,6 +54,10 @@ export const LOOKS = {
 
 // The middle of the box round each house (metres east and south) and its look.
 const HOUSES = [
+  [2300, -2244, 'torgLime'], [2314, -2249, 'torgWine'], [2332, -2256, 'torgOrange'], [2346, -2260, 'torgLime'], [2364, -2267, 'torgWhite'], [2378, -2270, 'torgLime'], // Gamlestads torg: by the river
+  [2307, -2247, 'torgLink'], [2339, -2258, 'torgLink'], [2371, -2269, 'torgLink'],
+  [2322, -2338, 'torgCorner'], [2331, -2361, 'torgNorth'], [2332, -2326, 'torgEast'], [2347, -2346, 'torgShed', 28], [2351, -2331, 'torgShed', 28], [2348, -2356, 'torgShed', 28],
+  [2302, -2388, 'torgOffice', 250], [2367, -2355, 'torgHotel', 240],
   [2684, -2512, 'gamWhite'], [2603, -2465, 'gamIvory'], [2502, -2552, 'gamIvoryOrange'], [2507, -2484, 'gamIvoryOrange'], // the blocks round their yards
   [2606, -2520, 'gamYellow'], [2778, -2502, 'gamCream'], [2648, -2517, 'gamNew'], [2898, -2549, 'gamHigh'], [2816, -2518, 'gamShop'],
   [2496, -2291, 'masen'],
