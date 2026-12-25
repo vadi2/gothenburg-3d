@@ -21,16 +21,16 @@ const GOLDEN = { roof: 'flat', felt: '#a9a39b', balcony: { cols: [GOLD], every: 
 const ROSE = '#ab9288', SAGE = '#838d80', OCHRE = '#ada07f', TERRACOTTA = '#8b6158', CHARCOAL = '#514d4f';
 
 const redTower = tower('#785047', { brick: 1, cap: '#8a4b42', balcony: { cols: [WHITE], every: 4, to: SOUTH, both: 1 } });
-const brown = slab('#7f5243', WHITE, { felt: TAR }), cream = tower('#d3c49d', { brick: 1, felt: TAR, balcony: { cols: [WHITE], every: 4 } });
+const GLAZED = '#c0c9ce', pale = slab('#ded5c2', GLAZED, { brick: 0, felt: '#727d82' }), cream = tower('#d3c49d', { brick: 1, felt: TAR, balcony: { cols: [WHITE], every: 4 } });
 
 export const LOOKS = {
   kalBoards: { style: LANDSHOVDING, walls: ['#ddd2ac', '#dcd6c2'], roof: 'gabled', tiles: 1, pitch: 0.5 },
   kalPlaster: plaster(['#e2dac4', '#e0d3b4', '#e4e0d4']),
   kalDormers: plaster(['#dfd2b6', '#e2dac8'], { dormers: 1, balcony: { cols: [WHITE], every: 4, to: WEST } }),
-  kalSlabNorth: brown,
-  kalSlabMiddle: brown,
-  kalSlabSouth: brown,
-  kalSlabEven: { ...brown, balcony: even(WHITE) },
+  kalSlabNorth: pale,
+  kalSlabMiddle: pale,
+  kalSlabSouth: pale,
+  kalSlabEven: { ...pale, balcony: even(GLAZED) },
   kalGreenRoof: slab('#b09a78', WHITE, { felt: '#b5d3c0', balcony: even(WHITE) }),
   kalGreenRoofJogs: slab('#b09a78', WHITE, { felt: '#b5d3c0' }),
   kalGreenRoofRed: slab('#b09a78', '#a8695c', { felt: '#b5d3c0', balcony: even('#a8695c') }),
@@ -42,7 +42,8 @@ export const LOOKS = {
   kalCopperTower: { ...cream, cap: COPPER, board: 0.5 },
   kalStriped: tower('#a06f5e', { felt: TAR, cap: '#8f969a', hues: { cols: ['#a06f5e', '#c5c9ca'], every: 5 }, balcony: { cols: [WHITE], every: 4, to: WEST, both: 1 } }),
   kalGreyTower: tower('#bcc3c7', { felt: TAR, cap: '#8f969a', balcony: { cols: [WHITE], every: 4, to: WEST, both: 1 } }),
-  kalLow: { style: LAMELLA, walls: ['#d6cbb0'], brick: 1, roof: 'flat', cap: '#e4e2da', balcony: { cols: [WHITE], every: 4, to: WEST } },
+  kalLongHouse: plaster(['#e0dccf'], { roof: 'hipped' }),
+  kalLow: { style: LAMELLA, walls: ['#d6cbb0'], brick: 1, roof: 'gabled', pitch: 0.13, sheet: '#565c61', balcony: { cols: [WHITE], every: 4, to: WEST } },
   kalLowTiled: plaster(['#ddd5c3'], { pitch: 0.35 }),
   kalBrick: brick(),
   kalBrickRed: brick({ balcony: { cols: ['#97503f'], every: 3, to: WEST } }),
@@ -67,6 +68,8 @@ export const LOOKS = {
   kalBend: block(['#c3b083', '#b9bcb9', '#b7a98d']),
   kalBendFlat: fresh('#b9bcb9', { roof: 'flat', felt: '#3a3d40', noPlant: 1 }),
   kalBendEnd: fresh('#b7a98d', { roof: 'flat', felt: '#8b7873' }),
+  // The round house by the wood: a low cone of sheet over the whole of it, whose eaves are the cornice of a tower without walls of its own.
+  kalRound: { ...block(['#c9c5ba'], { roof: 'flat', tiles: 0 }), cap: '#a4a8ad', towers: [[3033.8, -2754.1, 7.4, 'plate', 0, 99]] },
   kalGrey: block(['#8e9694', '#a3a8a4']),
   kalPale: block(['#cfcdc6', '#a08f7c']),
   kalPillars: fresh('#bdb6a8', { roof: 'gabled', tiles: 1, sheet: ZINC, pitch: 0.4 }),
@@ -75,13 +78,15 @@ export const LOOKS = {
   kalDarkBrick: fresh('#5e3d35', { brick: 1, roof: 'gabled', sheet: ZINC, pitch: 0.55 }),
   // School and nursery school in shingles of cedar.
   kalCedar: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#8d7257'], roof: 'flat', cap: '#6f6a64' },
+  kalBlueSheet: { style: LAMELLA, walls: ['#e6e3da'], roof: 'gabled', pitch: 0.4, sheet: '#7d959f', stack: 0, plain: 1 }, // two low houses at the wood in the east, smooth pale blue roofs
   kalCedarDeck: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#8d7257'], roof: 'flat', cap: '#6f6a64', felt: '#9a9290', noPlant: 1 }, // a playground on its roof
 };
+for (const [name, look] of Object.entries(LOOKS)) if (look.style === LAMELLA && name !== 'kalLab') look.grounded = 1; // doors on the real ground, see ground-doors.js; the low annexe of the laboratories would lose both its doors
 
 // Middle of each house on the map (x east, z south, metres), by look.
 const HOUSES = {
   kalBoards: [[2359, 2543], [2389, 2542], [2420, 2540]],
-  kalPlaster: [[2418, 2349], [2437, 2310], [2408, 2386], [2409, 2429], [2416, 2471], [2507, 2465], [2355, 2434], [2459, 2268]],
+  kalPlaster: [[2418, 2349], [2437, 2310], [2408, 2386], [2409, 2429], [2416, 2471], [2507, 2465], [2355, 2434]],
   kalDormers: [[2522, 2342], [2527, 2423], [2581, 2443], [2619, 2448], [2583, 2398]],
   kalSlabNorth: [[2503, 2522]],
   kalSlabMiddle: [[2521, 2568]],
@@ -98,7 +103,9 @@ const HOUSES = {
   kalCopperTower: [[2660, 2515], [2696, 2556]],
   kalStriped: [[2688, 2667], [2710, 2711]],
   kalGreyTower: [[2711, 2630], [2745, 2668]],
-  kalLow: [[2919, 2771], [2847, 2794], [2884, 2785], [2810, 2802], [2771, 2808]],
+  // cut into halves and thirds in pipeline/blocks/kalleback_slabs.py
+  kalLow: [[2774.2, 2834.3], [2767.8, 2789], [2816.8, 2828.2], [2805.5, 2784.3], [2855.5, 2819.7], [2841.1, 2776.4], [2893.9, 2809.1], [2876.6, 2767.2], [2930.8, 2795], [2910.6, 2754.2]],
+  kalLongHouse: [[2433.6, 2270.7], [2458.3, 2266.2], [2484.1, 2267.6]],
   kalLowTiled: [[2742, 2850]],
   kalBrick: [[2827, 2950], [2929, 2979], [2964, 2986], [2861, 2961], [2928, 3074], [2959, 3098], [2991, 3010]],
   kalBrickRed: [[2896, 2969]],
@@ -120,6 +127,7 @@ const HOUSES = {
   kalBend: [[2718, 2935]],
   kalBendFlat: [[2696, 2919]],
   kalBendEnd: [[2732, 2956]],
+  kalRound: [[3034, 2755]],
   kalGrey: [[2707, 3003], [2764, 3008], [2726, 2997]],
   kalPale: [[2623, 2978]],
   kalPillars: [[2634, 2921]],
@@ -128,6 +136,7 @@ const HOUSES = {
   kalDarkBrick: [[2783, 3131]],
   kalCedar: [[2658, 3079], [2757, 3156]],
   kalCedarDeck: [[2684, 3080]],
+  kalBlueSheet: [[3651.9, 2328.3], [3679.7, 2328.8]],
 };
 
 for (const look in TOPS) LOOKS[look] = { noPlant: 1, cap: LOOKS[look].walls[0], ...LOOKS[look], tower: TOPS[look].tower };

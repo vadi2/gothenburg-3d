@@ -70,7 +70,6 @@ living lab (reference only).
 | 760,1957, guest house of the university | black, windows in rows; the end towards Gibraltargatan is all glass in a net of white diagonals (without the net in the game) | |
 | 759,2249, living lab, 2016 | large white panels, windows here and there | |
 | 1033,1776, the water tower of 1924 (E Thorburn) | render over a round foot of rough grey stone; students' homes since 1995 | the tint, where the windows are |
-| 710,1973; 743,2051; 778,2127, lecture halls | yellow brick, a broad pale roof edge, dark felt | how the windows sit |
 | 476,1783, the laboratory of 2000 | roof of pale grey sheet in several slopes | grey sheet on the walls |
 | 677,2380, offices | terraces with moss, solar panels on top | the walls |
 | 624,2091 to 691,2248, the long row by Rännvägen | dark low roofs with a pale edge | brick |
@@ -87,12 +86,12 @@ Put right: the student housing (2 to 5.5 m too low), Terrassgatan's block (1.7 m
 (12.6 m, now 9 under its tiles and 7.5 under sheet; the south-east wing at 634,2563 measures 11.3 and keeps its 12.6: the edge is 7 to 8 m over the ground at the entrance, a floor more shows downhill), and Fysik (533,1881), one outline of 9.8 m: its high wings round the yard have 16.9 m.
 **Chemistry and mathematics** (617,1803 and 621,1910) are cut the same way: chemistry's west wing 27.3 m and long house 18.2 m under red-brown felt, a white front 13.6 m high, low halls in the north and east;
 mathematics' east house 16.6 m under brown felt, the low house round two courts 10.2 m with a strip of pale sheet in the north. Physics has dark wings and a white roof in the east. **Guessed:** how many floors (seven, five, three; four, two), the walls of the white front.
-**Left as they are:** the round hotel tower, the car park at 716,2335 and the round roof at 1018,1753, whose outlines mix several levels.
+**Left as they are:** the round hotel tower and the round roof at 1018,1753, whose outlines mix several levels.
 
 ## The small houses between the others
 
 `src/buildings/districts/johanneberg-roofs.js`: the small houses in Johanneberg, Landala and Landala Egnahem that nobody had looked at. **Seen** in the aerial photo of 2025: the shape and
-colour of each roof, the pale yellow render of Idéläran (708,2218), the octagon under red sheet in the middle of the turning place at 345,2130, moss on the low houses at 505,1650;
+colour of each roof, the octagon under red sheet in the middle of the turning place at 345,2130, moss on the low houses at 505,1650;
 1126,2157; 185,1483 and 623,2704. **Assumed:** all other walls.
 At 872,2196, east of Kopparbunken, the map has a house where the photo shows gravel with parked trailers: `pipeline/ghosts.py` takes it away.
 Two houses the map lacks, from the base map and the photo (`pipeline/missing_houses.json`): 1224,1920, narrow, 12 m high on its low side and all solar panels on top; 551,2213, low, under black felt.
@@ -108,6 +107,34 @@ game's ground, which is smoother than the real one; sheds are held to 2.4 to 3.4
 **Two building sites that are none.** The map marks the wood west of Eklandagatan (1143,1573) and the ground by the old Holtermanska hospital (298,1885) as building sites, so the game paved them and set out
 containers and huts. **Seen** in the aerial photo of 2025: untouched wood; a car park with a grove and lawns. `pipeline/johanneberg_ground.py` takes both away and draws the hospital's lawns and the one in the court at 305,2035.
 **Guessed:** how far that court's lawn goes on in the shade of its southern house.
+
+# Johannebergskyrkan
+
+Sigfrid Ericson, 1938 to 1940. `src/features/landmarks/johannebergskyrkan.js`. From the architect's drawing of the south side and three photographs of 2017 in the parish's guide to the church, tegelfogen.se, the
+aerial photo of 2025 and the base map. **Written:** hand-made yellow brick on dark granite, doors clad in copper, 62 m to the top of the cross. **Seen:** nave and chancel under one ridge; the long south slope grey, the
+north slope, the apse and the low top of the tower green; five tall round-arched windows with white bars in the south; a round window over the entrance in the east, and before it a shallow vault of copper on
+four dark columns; on the tower a clock without a dial, twelve studs and two hands on the brick, and in each side of the belfry a niche with green louvres. **Measured** (base map, metres above the sea): eaves
+76.4 and 77.7, ridge 80.6, gallery 101.7, eaves of the tower 115.8, cross 122.6; the ground at the entrance 61.7. **Read off the drawing:** the sizes of windows and doors. **Guessed:** the windows of the north side.
+
+# The car park on Betongvägen
+
+Tengbom, 2015 (714,2335). `src/features/landmarks/campus-deck.js`, the way up in `src/features/campus-deck-ramp.js`, cars in `src/features/campus-deck-cars.js`. From eight photographs by the maker of its screens, the aerial photo of 2025, the base map and the laser ground.
+**Written:** perforated sheets of weathering steel and of aluminium. **Seen:** the steel in the west and south, green sheets in the east, floors as pale bands behind them; a glazed stair house at the south-western corner; two fields
+of tilted plates in blue, teal and yellow over the lane; an open deck with about forty cars, a ramp with planted beds, a small grey stair house in the north. **Measured:** the outline; the deck falls from 56.4 m above the sea in
+the north to 55.0 m in the south, 8 m over the lane; the ramp climbs from 53.7 m. **Read off the photographs:** the screen stands 4 m over the deck in the south and gets lower along the lane.
+**Left out:** the floors inside are not open to the bike. The door of the glazed house is at the wrong end of its glass: at the right one a hill of the game's ground leans on the wall. The game's street at the foot of the ramp lies about 1.5 m lower than the real one, so the way in rises 0.6 m before it reaches the ramp.
+
+**The institute for microtechnology** (Hugo Grauers gata, about 476, 1783; `src/features/landmarks/microtechnology.js`). Three wings of red-brown brick step forward to the north like the teeth of a saw. **Read off the owner's
+photograph:** each long front has, from its eastern corner, a row of slit windows, a strip of glass from the door to the eaves, five upright windows in every storey and a broad bay of glass with a railing; darker courses of brick stand out every metre;
+broad dark eaves; a pale plinth. The owner's text says brick over concrete, not sheet metal as the game had it. **Measured:** eaves 68.6 m above the sea in the north, 75.0 to 75.6 m in the south, two stair houses 77.6 m. **Read off the aerial photo of 2025:** the folds of
+the roofs, solar cells, five chimneys, the light well with its coolers. **Guessed:** the south and west sides, the storeys of the two western wings below their upper three.
+
+**The lecture halls and Idéläran** (712,1972; 747,2054; 779,2125; 708,2219; `src/features/landmarks/lecture-halls.js`). **Read off the owner's photographs:** yellow brick with hardly a window under a pale edge, sunken entrances of
+glass between the blocks, blue doors under dark canopies; on the northern and the southern hall a middle block with a pale strip under broad eaves on black brackets. Idéläran: yellow brick towards the turning place, pale slabs along
+the sides, two dark roofs with sharp edges, a tall pane of dark glass over the door in its bay. **Measured:** outlines and eaves (60.9, 62.2 and 63.6 m; Idéläran 67.8 and 66.7 m). **Seen from above:** felt, ventilation. **Guessed:** the
+sides away from the lane, windows in Idéläran's long walls. The southern end of the mechanical engineers' slab (707,2036) is bare brick with one column of windows, as in the photograph; that its northern end and the inner corner are bare is a guess. Two closed sheds of the map are gone: 704,1977 is the canopy over the northern hall's door, 717,2033 is asphalt in the aerial photo of 2025.
+
+**Photographs of every house on the campus** are on the two owners' sites: chalmersfastigheter.se/en/my-property and akademiskahus.se (Campus Johanneberg, buildings). For looking only; none is in the repository.
 
 # Doors
 OpenStreetMap has 226 doors on 99 houses in the outline of Johanneberg (state of 24 December 2026), nearly all exactly on the walls the game draws. `pipeline/entrances.py` takes them over; exits for
