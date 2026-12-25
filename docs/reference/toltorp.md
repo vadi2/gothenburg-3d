@@ -33,7 +33,7 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 
 ## The brick school, "nya huset" (1035,4143)
 Seen on the city's aerial photo of 2021 (CC0): four wings round a small court, 28.9 by 40.5 m outside, all under one hipped roof of orange tiles whose slopes also fall inwards to the court; in the
-court a long pale roof of glass. The eaves are about 7 m up by their shadow, so two floors. The dark red-brown brick is what is written about it, no photo of its walls was found. Guessed: the glass (7.6 m), the windows.
+court a long pale roof of glass. The eaves are about 7 m up by their shadow, so two floors. The dark red-brown brick is what is written about it, no photo of its walls was found. Guessed: the glass (8.3 m), the windows.
 
 ## The chain by Krokslättsgatan (1282,3657), and three doors
 The map has a house, a garage and one block here, with gaps. On the photos of 2017 and 2021 it is one closed chain: a house with orange tiles, a garage under a pale roof, a second house, a low joint and
