@@ -73,13 +73,13 @@ const HOUSES = [
   [-1776, 1086, 'lundbyCourt', 10.1],
   [-1702, 1058, 'lundbyCourt', 11.3],
   [-1667, 1090, 'lundbyCourt', 10.5],
-  [-1968, 1622, 'wieselSlab', 25.7, 2], // Wieselgrensplatsen 29
-  [-1871, 1619, 'wieselSlab', 25.6, 2], // Wieselgrensplatsen 13
+  [-1968, 1622, 'wieselSlab', 23.7, 2], // Wieselgrensplatsen 29
+  [-1871, 1619, 'wieselSlab', 23.7, 2], // Wieselgrensplatsen 13
   [-1773, 1615, 'wieselSlab', 26.6, 2], // Wieselgrensplatsen 9
   [-1887, 1316, 'virvel', 23.9, 2], // Virvelvindsgatan 18A
   [-1707, 1425, 'virvel', 22.8, 2], // Virvelvindsgatan 10A
   [-1796, 1575, 'wieselClinic'], [-1843, 1562, 'wieselCentre'],
-  [-1753, 1383, 'linjal'], [-1720, 1349, 'linjal'], [-1753, 1320, 'linjal'], [-1720, 1284, 'linjal'], [-1720, 1225, 'linjal'], [-1758, 1194, 'linjal'],
+  [-1753, 1383, 'linjal'], [-1720, 1349, 'linjal'], [-1753, 1320, 'linjal'], [-1720, 1284, 'linjal'], [-1720, 1225, 'linjal'], [-1758, 1194, 'linjal', 12.1, 2],
   [-1720, 1168, 'linjal'], [-1754, 1131, 'linjal'], [-1893, 1180, 'linjal'], [-1862, 1132, 'linjal'],
 ];
 
