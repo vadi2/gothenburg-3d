@@ -8,10 +8,12 @@ import { edges, rect } from './facade.js';
 import { at } from './school-jarntorget.js';
 
 const RAW = paint('#a9a69d', 'step'), FRESH = paint('#8e8c85', 'step'), SOIL = paint('#75695a', 'ochre'), RUST = paint('#54392e', 0), SHEET = paint('#6b4a3a', 0), PLY = paint('#b08d5b', 'wood'), DARK = paint('#242628', 0), YELLOW = paint('#d2a21f', 0), GREY = paint('#b9bcbb', 0), WHITE = paint('#d5d5d0', 0), TEAL = paint('#2f7f86', 0);
-const PIT = rect(-36, 50, -21, 15), SLAB = rect(-34, 6, -19, 13), NEXT = rect(6.2, 26, -19, 13); // the finished part of the floor, the part that waits for its concrete
+// Its corners leave room for the map's roads, and in the west for the hill.
+const PIT = [[-36, -6], [-27, -21], [37, -21], [43.6, -13.2], [50, -8.4], [50, 15], [-36, 15]], SLAB = [[-34, -4], [-24, -19], [6, -19], [6, 13], [-34, 13]], NEXT = rect(6.2, 26, -19, 13); // the finished part of the floor, the part that waits for its concrete
+const DIG = [30.5, -7]; // the digger
 const TOP = 0.45; // of the slab, over the ground
-/** Along the pavement of Per Dubbsgatan, with a gate where the site's road comes out. */
-const STREET = [[[74.2, -20.1], [55.9, -26.8]], [[45.8, -53.5], [40.3, -70.5], [27.2, -72.9]]].flatMap((line) => line.slice(1).map((b, i) => [line[i], b]));
+/** Along the pavement of Per Dubbsgatan, with gaps for the site's two roads; it ends before the cycle path. */
+const STREET = [[[69.5, -21.8], [55.9, -26.8]], [[43.1, -61.7], [40.3, -70.5], [27.2, -72.9]]].flatMap((line) => line.slice(1).map((b, i) => [line[i], b]));
 /** Between the two streets of the site: containers (middle, length, width, colour), two floors of cabins, and piles of pipes (middle, length, how many in a layer). */
 const BOXES = [[10, -35.5, 12.2, 2.45, '#2f6ea3'], [10, -38.4, 12.2, 2.45, '#2f6ea3'], [23.5, -36, 6.1, 2.45, '#8b8d8c'], [-9, -36.5, 6.1, 2.45, '#7d3b30']];
 const CABINS = rect(-3, 13, -56, -48), PIPES = [[22.6, -44.5, 9, 6], [22.6, -49, 9, 5]];
@@ -63,17 +65,17 @@ function site(p, f) {
   p.bare(...PIT);
   // The floor: cast to the west, then forms and iron, then the heads of the piles.
   p.prism(SLAB, -1.2, TOP, RAW, FRESH); guard(p, f, SLAB, TOP);
-  for (let x = -31; x < 5; x += 7.2) for (const z of [-16, -8.5, 3.5, 10]) { if (x > -24 && x < -9 && z > -11 && z < 6) continue; const up = x < -17; if (up) p.box(0.5, 3.4, 0.5, RAW, x, TOP + 1.7, z); bars(p, [x - 0.18, z], [x + 0.18, z], TOP + (up ? 3.4 : 0), 1.1, 0.12); }
+  for (let x = -31; x < 5; x += 7.2) for (const z of [-16, -8.5, 3.5, 10]) { if ((x > -24 && x < -9 && z > -11 && z < 6) || 15 * x + 10 * z < -530) continue; const up = x < -17; if (up) p.box(0.5, 3.4, 0.5, RAW, x, TOP + 1.7, z); bars(p, [x - 0.18, z], [x + 0.18, z], TOP + (up ? 3.4 : 0), 1.1, 0.12); }
   core(p, f, -23, -12, -7, 2, 9.5, true); core(p, f, -2, 4, 4, 11, 5.6, false);
   p.prism(NEXT, -1.2, 0.12, PLY, SOIL); for (const z of [-19, 13]) p.box(19.8, 0.7, 0.08, PLY, 16.1, 0.3, z); p.box(0.08, 0.7, 32, PLY, 26, 0.3, -3);
   for (const y of [0.2, 0.42]) { for (let x = 6.6; x < 26; x += 0.6) p.limb([x, y, -18.8], [x, y, 12.8], 0.014, 0.014, RUST, 3); for (let z = -18.7; z < 13; z += 0.6) p.limb([6.4, y + 0.03, z], [25.8, y + 0.03, z], 0.014, 0.014, RUST, 3); }
-  for (let x = 28.5; x < 49; x += 2.9) for (let z = -18.5; z < 14; z += 3.1) { if (Math.hypot(x - 39, z - 4) < 6.5 || (x > 33 && z < -12)) continue; const g = low(x, z), h = 0.7 + ((x * 7 + z * 3) % 1 + 1) % 1 * 0.9; p.box(0.27, h + 0.3, 0.27, RAW, x, g + (h + 0.3) / 2, z); }
-  for (const [x, z, n] of [[42, -16, 6], [42, -13.6, 4]]) for (let i = 0; i < n; i++) p.box(12, 0.27, 0.27, RAW, x, ground(x, z) + 0.3 + (i >> 1) * 0.42, z + (i % 2) * 0.5); // piles that wait
-  rig(p, 37, 4, ground(37, 4)); digger(p, 30.5, -7);
+  for (let x = 28.5; x < 49; x += 2.9) for (let z = -18.5; z < 14; z += 3.1) { if (Math.hypot(x - 39, z - 4) < 6.5 || Math.hypot(x - DIG[0], z - DIG[1]) < 4 || (x > 35 && z > 9) || x - z > 54) continue; const g = low(x, z), h = 0.7 + ((x * 7 + z * 3) % 1 + 1) % 1 * 0.9; p.box(0.27, h + 0.3, 0.27, RAW, x, g + (h + 0.3) / 2, z); }
+  for (const [x, z, n] of [[43, 10.6, 6], [43, 12.9, 4]]) for (let i = 0; i < n; i++) p.box(12, 0.27, 0.27, RAW, x, ground(x, z) + 0.3 + (i >> 1) * 0.42, z + (i % 2) * 0.5); // piles that wait
+  rig(p, 37, 4, ground(37, 4)); digger(p, ...DIG, ground(...DIG));
 
   // Steel round the pit towards the street and the east, a fence on the other sides.
-  sheetPiles(p, f, PIT[0], PIT[1], low); sheetPiles(p, f, PIT[1], PIT[2], low);
-  fence(p, f, PIT[2], PIT[3], ground); fence(p, f, PIT[3], PIT[0], ground);
+  for (let i = 1; i < 5; i++) sheetPiles(p, f, PIT[i], PIT[i + 1], low);
+  for (const [i, k] of [[5, 6], [6, 0], [0, 1]]) fence(p, f, PIT[i], PIT[k], ground);
   for (const [a, b] of STREET) fence(p, f, a, b, ground);
   for (const b of BOXES) container(p, f, ...b, ground(b[0], b[1]) - 0.05);
   container(p, f, 10, -35.5, 12.2, 2.45, '#3d5f78', ground(10, -35.5) + 2.6);

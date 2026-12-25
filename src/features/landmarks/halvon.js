@@ -71,9 +71,9 @@ export function container(p, f, x, z, l, w, hex, y = 0) {
 }
 
 /** An excavator that stands with its arm along +x. */
-export function digger(p, dx, dz) {
-  for (const s of [-1, 1]) { p.box(3.6, 0.7, 0.5, DARK, dx, 0.42, dz + s * 0.95); for (const u of [-1.8, 1.8]) p.limb([dx + u, 0.42, dz + s * 0.95 - 0.25], [dx + u, 0.42, dz + s * 0.95 + 0.25], 0.35, 0.35, DARK, 10); }
-  p.box(3, 1.1, 2.2, YELLOW, dx - 0.3, 1.5, dz); p.box(1.4, 1.5, 0.95, DARK, dx + 0.6, 2.7, dz + 0.55); p.box(1.5, 0.1, 1.05, YELLOW, dx + 0.6, 3.5, dz + 0.55); p.limb([dx + 1, 1.7, dz - 0.4], [dx + 3.6, 4.4, dz - 0.4], 0.28, 0.22, YELLOW, 4); p.limb([dx + 3.6, 4.4, dz - 0.4], [dx + 5, 1.4, dz - 0.4], 0.2, 0.14, YELLOW, 4); p.limb([dx + 1.4, 1.5, dz - 0.4], [dx + 2.8, 3.4, dz - 0.4], 0.07, 0.07, STEEL, 6); p.box(0.9, 0.8, 1.1, DARK, dx + 4.7, 0.95, dz - 0.4);
+export function digger(p, dx, dz, y = 0) {
+  for (const s of [-1, 1]) { p.box(3.6, 0.7, 0.5, DARK, dx, y + 0.42, dz + s * 0.95); for (const u of [-1.8, 1.8]) p.limb([dx + u, y + 0.42, dz + s * 0.95 - 0.25], [dx + u, y + 0.42, dz + s * 0.95 + 0.25], 0.35, 0.35, DARK, 10); }
+  p.box(3, 1.1, 2.2, YELLOW, dx - 0.3, y + 1.5, dz); p.box(1.4, 1.5, 0.95, DARK, dx + 0.6, y + 2.7, dz + 0.55); p.box(1.5, 0.1, 1.05, YELLOW, dx + 0.6, y + 3.5, dz + 0.55); p.limb([dx + 1, y + 1.7, dz - 0.4], [dx + 3.6, y + 4.4, dz - 0.4], 0.28, 0.22, YELLOW, 4); p.limb([dx + 3.6, y + 4.4, dz - 0.4], [dx + 5, y + 1.4, dz - 0.4], 0.2, 0.14, YELLOW, 4); p.limb([dx + 1.4, y + 1.5, dz - 0.4], [dx + 2.8, y + 3.4, dz - 0.4], 0.07, 0.07, STEEL, 6); p.box(0.9, 0.8, 1.1, DARK, dx + 4.7, y + 0.95, dz - 0.4);
 }
 
 function site(p, f) {

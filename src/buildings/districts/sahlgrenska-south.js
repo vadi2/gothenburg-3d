@@ -3,7 +3,7 @@
 import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const brick = (more) => ({ style: LAMELLA, walls: ['#8f5d4c'], brick: 1, plain: 1, sober: 1, ...more });
+const brick = (more) => ({ style: LAMELLA, walls: ['#8f5d4c'], brick: 1, plain: 1, ...more });
 const low = (deck, cap) => brick({ roof: 'flat', deck: [deck], cap, board: 0.4 });
 
 export const LOOKS = {
