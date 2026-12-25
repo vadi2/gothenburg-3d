@@ -3,6 +3,7 @@
 // aerial photo of 2023, what the roof is made of after the city's own words ("scen med stort speglande tak", October 2021). Not known, and usual: how high
 // the roofs are, how many posts carry them. The ground: yards/entrance-ground.js. Walls and hedges are in the data (pipeline/small_parks.py).
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { pointInRing } from '../core/geo.js';
 import { bar, BASIN, COURT } from '../yards/entrance-ground.js';
 
 const DEEP = 0.3;                         // m into the ground
@@ -41,11 +42,12 @@ export default {
       return ring.map(([x, z]) => { const l = Math.hypot(x - mx, z - mz); return [x + ((mx - x) / l) * d * Math.SQRT2, z + ((mz - z) / l) * d * Math.SQRT2]; });
     };
     const post = (x, z, y0, y1, r, sides = 10) => new THREE.CylinderGeometry(r, r, y1 - y0, sides).toNonIndexed().translate(x, (y0 + y1) / 2, z).deleteAttribute('uv');
-    const concrete = [], mirror = [], steel = [], dark = [], blue = [], bars = []; // bars: what stops a bicycle, two ends and a radius
+    const concrete = [], mirror = [], steel = [], dark = [], blue = [], bars = [], decks = []; // decks: outlines and heights of what one can stand on; bars: what stops a bicycle, two ends and a radius
 
     // The stage: its floor lies level with the yard behind it, and a step runs along the two sides that face the park.
     const stage = highest(FLOOR.slice(1, 3)) + 0.04, foot = lowest(FLOOR) - DEEP, [corner, west, south] = [FLOOR[4], FLOOR[0], FLOOR[3]];
-    concrete.push(prism(FLOOR, foot, stage), prism([[west[0] - 0.9, west[1] - 0.5], west, corner, [corner[0] - 1.3, corner[1] + 0.4]], foot, stage - 0.17), prism([corner, south, [south[0] - 0.45, south[1] + 0.9], [corner[0] - 1.3, corner[1] + 0.4]], foot, stage - 0.17));
+    const edge = [corner[0] - 1.3, corner[1] + 0.4], steps = [[[west[0] - 0.9, west[1] - 0.5], west, corner, edge], [corner, south, [south[0] - 0.45, south[1] + 0.9], edge]];
+    for (const [ring, y] of [[FLOOR, stage], ...steps.map((ring) => [ring, stage - 0.17])]) { concrete.push(prism(ring, foot, y)); decks.push([ring, y]); }
     const canopy = (ring, y, up, slope, r, feet) => {
       mirror.push(solid(ring, y, inset(ring, slope), y + up));
       const [a, b, c, d] = ring, at = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; // the joints between its sheets, from below
@@ -65,6 +67,7 @@ export default {
     }
 
     concrete.push(prism(DECK, lowest(COURT) - DEEP, highest(DECK) + 0.04));
+    decks.push([DECK, highest(DECK) + 0.04]);
     for (const [ax, az, bx, bz] of LEDGES) { // level: as high as the ground at one end, a seat at the other
       const line = [[ax, az], [bx, bz]];
       concrete.push(prism(bar(ax, az, bx, bz, 0.4), lowest(line) - DEEP, Math.max(highest(DECK) + 0.14, lowest(line) + 0.45)));
@@ -78,6 +81,7 @@ export default {
     });
     const floor = ctx.heightAt(DISC[0], DISC[1]) + 0.18, flat = (g, y) => g.toNonIndexed().rotateX(-Math.PI / 2).translate(DISC[0], y, DISC[1]).deleteAttribute('uv');
     concrete.push(post(DISC[0], DISC[1], floor - 0.5, floor, DISC[2], 48));
+    decks.push([Array.from({ length: 24 }, (_, i) => [DISC[0] + DISC[2] * Math.cos((i * Math.PI) / 12), DISC[1] + DISC[2] * Math.sin((i * Math.PI) / 12)]), floor]);
     RINGS.forEach((r, i) => { // the outer two are broken into arcs
       for (let k = 0; k < (i ? 4 : 1); k++) dark.push(flat(new THREE.RingGeometry(r - 0.07, r + 0.07, i ? 16 : 48, 1, k * (Math.PI / 2) + i * 0.4, i ? 1.15 : 2 * Math.PI), floor + 0.006));
     });
@@ -97,6 +101,15 @@ export default {
     mesh(steel, new Lambert({ name: 'grey steel', color: '#8b9194' }), 'entrance-park-steel');
     mesh(blue, new Lambert({ name: 'table top', color: '#7d8a92' }), 'entrance-park-tables');
     mesh(dark, new Lambert({ name: 'dark stone', color: '#4a4a47' }), 'entrance-park-rings');
+    // From the first frame on: the ground is laid by then, and stays under the concrete.
+    ctx.onUpdate(function raise() {
+      if (raise.done) return;
+      raise.done = true;
+      for (const [ring, y] of decks) {
+        const flat = ring.flat(), xs = ring.map(([x]) => x), zs = ring.map(([, z]) => z);
+        ctx.raiseGround((x, z, h) => (pointInRing(x, z, flat) ? Math.max(h, y) : h), { minx: Math.min(...xs), minz: Math.min(...zs), maxx: Math.max(...xs), maxz: Math.max(...zs) });
+      }
+    });
     ctx.posts?.push({ kind: 'railing', items: bars.map(([x, z, bx, bz, r]) => ({ x, z, rot: 0, part: [0, 0, bx - x, bz - z, r] })), parts: ({ part }) => [part] });
   },
 };
