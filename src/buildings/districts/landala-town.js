@@ -5,7 +5,7 @@ import { settleHouses } from './settle.js';
 
 const CONCRETE = '#aaa69c', TILES = '#c99273', CLAY = [0.76, 0.85]; // of the tiles as the photo has them, see `clay` in suburbs.js
 // Landalabergen: long slabs of red brick with a thin pale line of concrete at every floor and low, wide windows side by side.
-const slab = { style: MODERN, brick: 1, seed: 60, eaves: 0.5, tiles: 2, pitch: 0.45, felt: TILES, clay: CLAY, bands: { col: CONCRETE, from: -0.035, to: 0.035, smooth: 1 } };
+const slab = { style: MODERN, brick: 1, seed: 60, eaves: 0.5, tiles: 1, modernTiles: 1, pitch: 0.45, felt: TILES, clay: CLAY, bands: { col: CONCRETE, from: -0.035, to: 0.035, smooth: 1 } };
 // Övre Besvärsgatan: nearly black brick, balconies and panels of brown sheet, stairwells of concrete.
 const dark = { style: LAMELLA, walls: ['#5b483f'], brick: 1, fresh: 1, tiles: 1, felt: TILES, clay: CLAY, pitch: 0.36,
   balcony: { cols: ['#7d6257'], every: 4, from: 1, long: 1 }, wells: { col: '#8f8b82', every: 24 } };

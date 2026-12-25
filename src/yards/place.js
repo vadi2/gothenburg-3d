@@ -91,7 +91,7 @@ export function* placeRows(ctx) {
     return !byStreet(x, z, room, byWall) && !post(x, z, Math.max(0.75, room - 0.6));
   };
   const taken = new Grid(6);
-  const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
+  const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => (q[0] - x) ** 2 + (q[1] - z) ** 2 < r * r);
   const hedged = (x, z, r, any) => taken.near(x, z, r).some((q) => (any ? q[2] : q[2] === 'hedge' || q[2] === 'shrubs') && Math.hypot(q[0] - x, q[1] - z) < r);
   const add = (x, z, dx, dz, len, kind, sort, luck, h) => {
     const many = Math.max(1, Math.ceil(len / 0.8)); // from end to end
@@ -185,7 +185,7 @@ export function* placeRows(ctx) {
     const L = Math.hypot(q[2] - q[0], q[3] - q[1]), D = Math.hypot(q[6] - q[0], q[7] - q[1]), dx = (q[2] - q[0]) / L, dz = (q[3] - q[1]) / L, nx = (q[6] - q[0]) / D, nz = (q[7] - q[1]) / D;
     // One gardener per car park, or per 70 m of a large one; every fifth has none.
     const i = Math.round(q[6] / 70), j = Math.round(q[7] / 70), taste = hash(i, j, 21), kind = hash(i, j, 22) < 0.7 ? 'hedge' : 'shrubs', h = 0.75 + 0.3 * hash(i, j, 23);
-    if (L < 5 || taste < 0.2 || others(q[6], q[7])) continue;
+    if (L < 5 || taste < 0.2 || others(q[6], q[7]) || surveyed(q[6], q[7])) continue;
     /** The hedge from a to b along (ux, uz), moved outwards (ox, oz) to the edge of the car park, if that is near. */
     const plant = (px, pz, ux, uz, a, b, ox, oz) => {
       const spots = [0.1, 0.3, 0.5, 0.7, 0.9].map((t) => a + (b - a) * t);
@@ -211,7 +211,7 @@ export function* placeRows(ctx) {
       const ax = p[i], az = p[i + 1], L = Math.hypot(p[i + 2] - ax, p[i + 3] - az), dx = (p[i + 2] - ax) / L, dz = (p[i + 3] - az) / L;
       if (L < 5) continue;
       const nx = -dz * side * off, nz = dx * side * off;
-      along(ax + nx, az + nz, dx, dz, 1.2, L - 1.2, (x, z) => yard(x, z) && Math.sin(x * 0.075 + luck * 40) + Math.sin(z * 0.09 + luck * 70) > -0.35 && free(x, z) && !crowded(x, z), (x, z, len) => {
+      along(ax + nx, az + nz, dx, dz, 1.2, L - 1.2, (x, z) => yard(x, z) && Math.sin(x * 0.075 + luck * 40) + Math.sin(z * 0.09 + luck * 70) > -0.35 && free(x, z) && !crowded(x, z) && !surveyed(x, z), (x, z, len) => {
         add(x, z, dx, dz, len, 'hedge', 'path', luck * 1.8, 0.75 + 0.45 * hash(p[0], p[1], 6));
       });
     }

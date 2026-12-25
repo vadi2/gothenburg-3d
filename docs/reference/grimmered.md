@@ -23,7 +23,9 @@ Book and photo are copyright: for reading only.
 
 - **Read by eye** from strips of the photos, so good for the colour's name, not for its exact tone. **Not known:** whether a pale wall is boards or render.
 - Garages take the colour of the nearest home: a guess.
-- **Still wrong in the game:** many roofs have a gabled dormer or a cross gable; the game shows a plain ridge.
+- **Ridges, gables and dormers:** read by eye, house by house, off the city's aerial photo of 2025, for every home without a flat roof: 285 have more than one ridge, a ridge
+  across the house, dormers, or are hipped or a pyramid (`src/buildings/districts/grimmered-roofs.js`). Places and widths are good to about half a metre. **Guesses:** how steep they are, how high a dormer stands, and its colour.
+- **Windows up in the gables:** a guess for every house, one or two as they fit. From above the gables are not seen, but nearly all of these roofs have an attic with rooms.
 
 ## Rows and groups
 | Place | What it is | How we know |

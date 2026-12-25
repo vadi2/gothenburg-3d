@@ -8,6 +8,15 @@ export function boxMiddle(r) {
   return [(x0 + x1) / 20, -(y0 + y1) / 20];
 }
 
+/** For a list with the look itself in each line: the table of looks (equal ones share a name: `prefix0`, `prefix1` ...) and the list with names. */
+export function nameLooks(prefix, houses) {
+  const kinds = [...new Set(houses.map((h) => JSON.stringify(h[2])))];
+  return {
+    LOOKS: Object.fromEntries(kinds.map((k, i) => [prefix + i, JSON.parse(k)])),
+    named: houses.map(([x, z, look]) => [x, z, prefix + kinds.indexOf(JSON.stringify(look))]),
+  };
+}
+
 /** Sets look, height and colour of the roof of the listed `houses`. `looks`: the district's table. Returns how many were found. */
 export function settleHouses(buildings, houses, looks) {
   const xs = houses.map((h) => h[0]), zs = houses.map((h) => h[1]), near = 300; // no house is longer than that

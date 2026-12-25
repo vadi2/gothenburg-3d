@@ -23,7 +23,7 @@ Standard still shows solid balls.
 ## Lindholmen
 Seen [lindholmen, lindholmen-air]:
 - The hill Skateberget is **rock with a dense belt of full-grown trees around it**, ash, birch, elm and maple, their crowns closing into one dark mass. Between
-  them lie smooth grey rock faces with pale lichen spots, yellow grass and a worn path. In the game the slope is open lawn and paving with single trees.
+  them lie smooth grey rock faces with pale lichen spots, yellow grass and a worn path. In the game (again on ada963eb, from -1893,-86, 50 m up, facing yaw 178) one grove of tall trees by the stairs and a grey rocky patch with young trees; the rest is open lawn.
 - Lindholmsallén: **four straight rows of trees with crowns clipped into blocks**, like thick hedges on stems, with the road and bus lanes between. The
   game has the rows; the crowns are round.
 - Large car parks have rows of small trees between the bays.

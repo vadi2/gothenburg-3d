@@ -272,9 +272,24 @@ function createPlacer(ctx, points, segments) {
     for (const p of paths) {
       const r = p.width / 2 + HALF_DEPTH + 0.2;
       if (!within(s.x, s.z, p.xz, r + HALF_LEN) || !touches(p, r)) continue; // most are nowhere near
-      cost = Math.max(cost, p.bridge ? 60 : touches(p, HALF_DEPTH + 0.4) ? 40 : 6); // bridge decks are raised
+      // Bridge decks are raised, and where the ground falls away beside a path the rack would have to clear the path, and its other side would stand in the air.
+      cost = Math.max(cost, p.bridge ? 60 : (touches(p, HALF_DEPTH + 0.4) ? 40 : 6) + 100 * Math.max(0, above(s, p) - 0.1));
     }
     return cost;
+  }
+
+  /** How much higher the path lies than the ground at the long edges of the rack that it stands on or beside, up to a metre from its edge. */
+  function above(s, p) {
+    let most = 0;
+    for (const b of [-1, 1]) for (let a = -1; a <= 1; a += 0.25) {
+      const x = s.x + s.ux * a * HALF_LEN + s.vx * b * HALF_DEPTH, z = s.z + s.uz * a * HALF_LEN + s.vz * b * HALF_DEPTH, h = ctx.heightAt(x, z);
+      for (let i = 0; i < p.xz.length - 2; i += 2) {
+        const ax = p.xz[i], az = p.xz[i + 1], dx = p.xz[i + 2] - ax, dz = p.xz[i + 3] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        const px = ax + t * dx, pz = az + t * dz;
+        if (Math.hypot(px - x, pz - z) < p.width / 2 + 1) most = Math.max(most, ctx.heightAt(px, pz) - h);
+      }
+    }
+    return most;
   }
 
   /** The whole rack is off every carriageway and track, and outside buildings, water and other racks. */

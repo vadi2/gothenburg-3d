@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T54, T51).
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T54, T51, T57).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
 its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
@@ -42,6 +42,8 @@ YARDS = {
     "forecourt on Sven Hultins plats": [[(602, 2323), (610, 2316), (617, 2318), (620, 2331), (623, 2335), (612, 2339), (606, 2342), (597, 2322)]],
     "gravel with sheds by Gibraltarvallsvägen": [[(851, 2199), (861, 2193), (868, 2181), (875, 2178), (884, 2189), (882, 2199), (872, 2200), (863, 2200), (860, 2212), (853, 2214), (850, 2207)]],
     "yard by Kemigården": [[(643, 1831), (650, 1824), (656, 1834), (657, 1848), (652, 1851), (645, 1840)]],
+    "petrol station at Marklandsgatan": [[(-1868, 3773), (-1860, 3768), (-1860, 3777), (-1840, 3777), (-1818, 3805), (-1808, 3812), (-1806, 3820), (-1818, 3821), (-1855, 3819), (-1866, 3813), (-1871, 3800), (-1871, 3782)],
+        [(-1866, 3798), (-1861, 3798), (-1856.5, 3815.5), (-1862, 3813), (-1866, 3805)]],
 }
 
 

@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/road_widths.py public/data/roads.json           set the widths in place
        python3 -I pipeline/road_widths.py public/data/roads.json --check   exit 1 if they are out of date
 
-The map has no widths or lane counts. src/core/road-width.js knows a usual width per class; this adds "w" (dm) to
+Overture has no widths or lane counts. src/core/road-width.js knows a usual width per class; this adds "w" (dm) to
 motorways, trunk roads and all ramps. A carriageway is two lanes of 3.5 m with 1 m of asphalt outside the edge line on
 either side, a ramp one lane. Where the opposite carriageway is close, both get narrower so that a median is left.
 The E6 through town has three lanes wherever there is room for them between its carriageways for LASTS or more.

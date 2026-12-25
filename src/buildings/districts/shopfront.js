@@ -1,6 +1,7 @@
 // Shopping halls: bare walls with a front of glass under a canopy, coloured portals at the entrances and a thin row of windows above.
 // A look asks for it with `shop`: { to: the ways its shops face, as [east, north] pairs; h: height of the glass; canopy, portal: colours;
-// every: metres from one entrance to the next; row: { y, h, w, step }, small windows on every wall }. Goes with `blind` walls.
+// every: metres from one entrance to the next; row: { y, h, w, step }, small windows on every wall; min: the narrowest wall with
+// a shop in it, 14 m if left out; `portal: null` leaves the portals out }. Goes with `blind` walls.
 import { MODERN, PLAIN, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 
@@ -28,8 +29,8 @@ export function dressShop(t, d, { ax, ay, ux, uy, L, base, eaves, seed, col, cap
     paint('#39444b');
     for (let i = 0; i < n; i++) flat(from + i * step, from + i * step + w, y, y + h, 0.03);
   }
-  if (L >= 14 && d.to.some(([e, n]) => nx * e - nz * n > 0.6)) {
-    const u0 = 1.6, u1 = L - 1.6, n = Math.max(1, Math.round((u1 - u0) / (d.every ?? 34))), cell = (u1 - u0) / n, wide = Math.min(6, cell * 0.4);
+  if (L >= (d.min ?? 14) && d.to.some(([e, n]) => nx * e - nz * n > 0.6)) {
+    const u0 = 1.6, u1 = L - 1.6, n = d.portal === null ? 0 : Math.max(1, Math.round((u1 - u0) / (d.every ?? 34))), cell = (u1 - u0) / n, wide = Math.min(6, cell * 0.4);
     const portals = [d.portal].flat(), first = Math.floor(hash01(ax * 0.37 + ay * 0.11) * portals.length);
     const foot = (u) => Math.min(0, ground(u / L)) + 0.03; // the wall's foot is level with the highest ground, so the glass goes on down
     glass(d.frame ?? '#8d9496');
