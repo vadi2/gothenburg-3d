@@ -115,6 +115,7 @@ RIVERSIDE += [(377.2, -248.2), (375.7, -261), (372.9, -273.8), (373.8, -285.5), 
               (380.8, -348.9), (379.2, -359.3), (353.8, -377.9), (341.9, -382.1)]
 CLIPPED = ("Linnégatan", 7.5, shapely.box(-960, -1790, -820, -860))  # limes cut to upright walls: the street, m from the middle of it, where (docs/reference/linnegatan.md)
 THICK_ROOM = 2.9  # m between the trees of a thicket
+BAY_ROOM = 4.5    # m from the middle of a row of parking bays to the bushes of a thicket
 PARK_ROOM = 5.6   # m from the next tree
 BELT_ROOM = 7.0   # m, the trees are larger there
 BANK_ROOM = 1.8   # m from the water to a tree of a belt
@@ -259,7 +260,8 @@ def main(raw, out):
     # A jittered grid over the groups of the park and those woods, always the same.
     before = len(pts)
     wet = shapely.union_all([shapely.make_valid(proj_geom(shapely.from_wkb(r["geometry"]))) for r in pq.read_table(pathlib.Path(raw) / "water.parquet", columns=["geometry"]).to_pylist()]).buffer(BANK_ROOM)
-    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for b in BELTS for g in polys(b.difference(wet))] + [(STRIP, "belt", PARK_ROOM)] + [(g, "leafy", PARK_ROOM) for g, _ in HILLS] + [(g, "scrub", THICK_ROOM) for g in THICKETS] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
+    bays = shapely.union_all([shapely.LineString([(r[0] / 10, r[1] / 10), (r[2] / 10 + 0.01, r[3] / 10)]).buffer(BAY_ROOM) for r in json.loads((pathlib.Path(out) / "bays.json").read_text())["rows"]])
+    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for b in BELTS for g in polys(b.difference(wet))] + [(STRIP, "belt", PARK_ROOM)] + [(g, "leafy", PARK_ROOM) for g, _ in HILLS] + [(g, "scrub", THICK_ROOM) for t in THICKETS for g in polys(t.difference(bays))] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
         x0, y0, x1, y1 = g.bounds
         rand = np.random.default_rng([1842, *(int(abs(v)) for v in g.bounds)])  # lots of its own, so that a change here leaves the others as they are
         for x in np.arange(x0, x1, 2.0):
