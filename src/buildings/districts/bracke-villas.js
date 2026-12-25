@@ -1,4 +1,4 @@
-// Bräcke beyond the old western edge of the map: the villas between the two bridges, x -4125 to -3973, z 560 to 790, and the electricity station south of them (T51).
+// Bräcke beyond the old western edge of the map: the villas north of Älvsborgsbron's northern end, x -4125 to -3973, z 560 to 790, and the electricity station south of them (T51).
 // Outlines and heights: pipeline/bracke-villas.json. Roofs and panels are read off the city's aerial photo of 2025; no photo shows the walls. See docs/reference/bracke-villas.md.
 import { signedArea } from '../shapes.js';
 import { PLAIN, WOOD } from '../styles.js';
@@ -11,7 +11,7 @@ const HOME = 50, FAR = 999; // m2; m
 const DARK = '#4d565c', PALE = '#c9ccca';
 const block = { style: PLAIN, plain: 1, walls: ['#8b8e8d'], roof: 'flat', felt: DARK, cap: PALE, noPlant: 1 }; // the walls are a guess
 /** One slope that falls towards `to`, [east, north]. */
-const lean = (x, z, to) => [x, z, { style: WOOD, walls: ['#d9d5ca'], roof: 'skillion', pitch: 0.3, ridge: [-to[1], to[0]], falls: [Math.round(x + to[0] * FAR), Math.round(-z + to[1] * FAR)] }];
+const lean = (x, z, to) => [x, z, { style: WOOD, walls: ['#d9d5ca'], roof: 'skillion', pitch: 0.6, ridge: [-to[1], to[0]], falls: [Math.round(x + to[0] * FAR), Math.round(-z + to[1] * FAR)] }];
 const SOUTH = [-0.23, -0.97], WEST = [-0.97, 0.23];
 
 const { LOOKS, named: HOUSES } = nameLooks('bracke', [
@@ -26,7 +26,7 @@ const ROOFS = [
   [-4053, 746, 'V[-3:5.4] L@0:7.5'], [-3991, 761, 'V[-1.9:6.4] L@0:7.4'], [-3986, 659, 'V[-1.9:5.8] L@0:7.2'], // a wing to the south, as high as the ridge
   [-4110, 653, 'Hip'], [-4000, 712, 'V Hip'], [-4030, 595, 'V'], [-3998, 569, ''],
 ];
-// Sheds and garages whose photo shows two slopes; the others are flat, or as pipeline/bracke-villas.json says.
+// Sheds and garages whose photo shows two slopes; the others are as pipeline/bracke-villas.json says, most of them flat.
 const RIDGED = [[-4099, 565], [-4098, 570], [-4100, 623], [-4017, 621], [-4075, 610], [-4083, 633], [-4012, 670]];
 
 /** Solar panels: x, z, fields of panels.js. Also for tests/solar-panels.mjs. */
