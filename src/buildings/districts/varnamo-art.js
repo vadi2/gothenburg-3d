@@ -5,10 +5,10 @@ import { MODERN } from '../styles.js';
 const N = 8; // steps in an arch
 
 export const VARNAMO = {
-  /** A wall from `foot` metres up, painted in `wall`, with `rows` of windows: { y middle, w, h, at: [middles], bars, frame, trim: [colour, width], head: 1 for a cornice, or the middle of the one window that has a small gable on it too, sill, arch: 1 for a half-round top above `h` }.
+  /** A wall from `foot` metres up, plastered in `wall`, with `rows` of windows: { y middle, w, h, at: [middles], bars, frame, trim: [colour, width], head: 1 for a cornice, or the middle of the one window that has a small gable on it too, sill, arch: 1 for a half-round top above `h` }.
    * `ledges`: [height, thick, out, colour]; `top`: where the wall ends if not at the eaves, `brick`: laid in brick. */
-  rows({ t, at: put, nx, ny, paint, brick, flat, pane, box, quad }, { wall, foot = 0, top: up, brick: laid, frame, rows, ledges = [] }, { L, eaves, cap }) {
-    (laid ? brick : paint)(wall); flat(0, L, foot, up ?? eaves, 0.02);
+  rows({ t, at: put, nx, ny, paint, brick, plaster, flat, pane, box, quad }, { wall, foot = 0, top: up, brick: laid, frame, rows, ledges = [] }, { L, eaves, cap }) {
+    (laid ? brick : plaster)(wall); flat(0, L, foot, up ?? eaves, 0.02);
     // Half a disc on top of a window; `glass` shows the same room as the panes do.
     const half = (m, y, r, out, glass) => {
       if (glass) { t.setColor(cap.set('#3a4144')); t.setFac(MODERN, 200, 1, 0); }
@@ -31,8 +31,8 @@ export const VARNAMO = {
   },
   /** The ground floor closed with `wall` up to `top` metres but for its shop windows, `at`: [from, to, 1 for a door]; the glass and what stands behind it are the house's own. `frame`: of the windows, from 0.45 to
    * `head` metres; `stone`: colour of the foot; `grooves`: level joints in this colour; `band`: [from, to, colour] over the windows; `piers`: { at, w, hex } in stone. */
-  shops({ paint, flat, box }, { wall, top, at, frame, head = 3, stone = '#77777a', grooves, band, piers, awning }, { L, foot }) {
-    const lay = (a, b, y0, y1) => { if (b - a > 0.02) { paint(wall); flat(a, b, y0, y1, 0.05); if (grooves) { paint(grooves); for (let y = 0.9; y < y1; y += 0.62) if (y > y0) flat(a, b, y, y + 0.035, 0.055); } if (y0 < 0.5) { paint(stone); flat(a, b, foot, 0.45, 0.07); } } };
+  shops({ paint, plaster, flat, box }, { wall, top, at, frame, head = 3, stone = '#77777a', grooves, band, piers, awning }, { L, foot }) {
+    const lay = (a, b, y0, y1) => { if (b - a > 0.02) { plaster(wall); flat(a, b, y0, y1, 0.05); if (grooves) { paint(grooves); for (let y = 0.9; y < y1; y += 0.62) if (y > y0) flat(a, b, y, y + 0.035, 0.055); } if (y0 < 0.5) { paint(stone); flat(a, b, foot, 0.45, 0.07); } } };
     let u = 0;
     for (const [a, b, door] of at) {
       lay(u, a, foot, head); u = b;
