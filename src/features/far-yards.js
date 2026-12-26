@@ -51,7 +51,7 @@ YARDS.push(...RYA_YARDS); // in the west
 const MOWN = { putting: '#7d8f50', teeing: '#6c8043', fairway: '#647a3e', roughgrass: '#968c5c', bunker: '#d6ccb4' }; // the golf course: as in pitches.js, with its long grass and its sand
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
 // The places that have a file of their own. New ones go there, not into the lists above
-for (const [list, name] of [[YARDS, 'YARDS'], [PAVED, 'PAVED'], [COURTS, 'COURTS'], [GRAVEL, 'GRAVEL'], [PLAY, 'PLAY'], [EAST_BLOCKS, 'BLOCKS']]) list.push(...far(name));
+for (const [list, name] of [[YARDS, 'YARDS'], [PAVED, 'PAVED'], [COURTS, 'COURTS'], [GROUND_LINES, 'LINES'], [GRAVEL, 'GRAVEL'], [PLAY, 'PLAY'], [EAST_BLOCKS, 'BLOCKS']]) list.push(...far(name));
 RINGS.push(...GAMLESTADEN_RINGS); GROUND_LINES.push(...GAMLESTADEN_LINES.map((rings) => ['#d9dbd4', ...rings])); // of Gamlestaden's courts and play yards
 export { COURTS, GRAVEL, PAVED, YARDS }; // for the test
 
