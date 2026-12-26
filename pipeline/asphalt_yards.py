@@ -3,7 +3,7 @@ those of gravel (T53, T64, T67) and cleared plots (T42) go to public/data/landus
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
 its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
-Without them the ground between houses and lanes there shows as lawn. Houses, lawns and wide streets are cut out, as car_park_ground.py does.
+Without them the ground between houses and lanes there shows as lawn. Houses, lawns and wide streets are cut out, as car_park_ground.py does, and from hand-laid paths what roads.json has as real ones: run it after beyond_edge_streets.py.
 """
 import itertools, json, math, pathlib, sys
 from shapely.geometry import LineString, Point, Polygon
@@ -16,6 +16,7 @@ from car_park_ground import GREEN, LEAST, STREETS, THIN, line, polygons, shape
 
 
 LAP = 0.3  # m that the ground of a junction goes on below the edge of a carriageway
+PATHS = {"footway": 24, "path": 18, "cycleway": 26, "pedestrian": 50, "steps": 20, "living_street": 50}  # dm, as in src/core/road-width.js
 
 
 def disc(x, z, r):
@@ -76,9 +77,7 @@ YARDS = {
     "Länsmansgården, street and bays behind the houses of 2021": [[(-4036, -3290), (-4030, -3283), (-4029.1, -3284.6), (-4027.9, -3284.1), (-4024.4, -3293.3), (-4018, -3305), (-4002, -3345), (-4003, -3365), (-4018, -3372), (-4009, -3362), (-4015, -3340)]],
     "Länsmansgården, yard of the garages": [[(-4097, -3501), (-4110, -3455), (-4124, -3427), (-4118, -3418), (-4092, -3413), (-4068, -3492)]],
     "Länsmansgården, car park east of the garages": [[(-4063.3, -3419.5), (-4041.1, -3413.7), (-4040.7, -3415.2), (-4039.5, -3415), (-4037.3, -3426.4), (-4035.9, -3430.9), (-4036.3, -3431), (-4033.4, -3441.2), (-4032.8, -3441), (-4031.2, -3446.5), (-4029.6, -3451.8), (-4030.3, -3452), (-4026.9, -3462.8), (-4027.4, -3462.9), (-4023.3, -3478.3), (-4023.9, -3478.5), (-4023.4, -3480.3), (-4041.5, -3485.5), (-4041.8, -3484.5), (-4043.3, -3485), (-4047, -3473), (-4052, -3459.5)]],
-    "Länsmansgården, the car hall's yard in the north": [[(-4038, -3620), (-4040, -3602), (-4020, -3599), (-4016, -3606), (-4021, -3624), (-4031, -3626)]],
     "Länsmansgården, bays by the car hall": [[(-4029, -3512.4), (-4014, -3508), (-4013.3, -3511.1), (-4012.7, -3511), (-4009, -3524.6), (-4010.2, -3524.9), (-4009, -3530), (-4025, -3533)]],
-    "Länsmansgården, turning place between the bent houses": [[(-4107, -3590), (-4106, -3567), (-4094, -3569), (-4087, -3568), (-4083, -3574), (-4090, -3590)]],
     "Länsmansgården, school yard": [[(-4829.3, -2842), (-4836.4, -2837.9), (-4836.4, -2833.6), (-4832.1, -2826.4), (-4831.4, -2809.3), (-4842.1, -2807.9), (-4845, -2800.7), (-4836.7, -2793.6), (-4836.7, -2780.7), (-4842, -2745), (-4823, -2742), (-4818, -2765), (-4814.3, -2790), (-4814.3, -2812), (-4801.6, -2813.6), (-4802, -2826.4), (-4812.9, -2826.4), (-4814, -2836.5), (-4810, -2840.7)]],
     "Länsmansgården, school yard, by the street": [[(-4813.6, -2807), (-4812.5, -2788.6), (-4804.3, -2788.6), (-4804.3, -2777), (-4800, -2777), (-4800, -2807)]],
     "Länsmansgården, yard of the clubhouse in the wood": [[(-4913.6, -2920), (-4914.3, -2913.6), (-4908.6, -2900.7), (-4901.4, -2899.3), (-4890, -2902), (-4887, -2917.9)]],
@@ -803,6 +802,19 @@ YARDS = {
     "Rya, by the silo": [[(-4724.8, 1583.8), (-4701.5, 1580.5), (-4692.5, 1607.2), (-4713.1, 1627.2), (-4779.8, 1650.5), (-4779.8, 1607.2), (-4749.8, 1600.5)]],
     "Rya, before the lower barracks": [[(-4489.8, 1460.5), (-4479.8, 1460.5), (-4439.8, 1497.2), (-4446.5, 1507.2), (-4463.1, 1500.5), (-4496.5, 1477.2)]],
     "Rya, the car park in the wood": [[(-4376.5, 1340.5), (-4366.5, 1323.8), (-4349.8, 1317.2), (-4349.8, 1340.5), (-4356.5, 1403.8), (-4386.5, 1403.8), (-4378.1, 1377.2)]],
+    # Nya Varvet (T61): the quays and what lies between the houses there
+    "Nya Varvet, before the western halls": [[(-5007, 2488), (-4955, 2468), (-4956, 2456), (-4943, 2453), (-4941, 2463), (-4919, 2458), (-4905, 2480), (-4899, 2497), (-4887, 2503), (-4870, 2496), (-4866, 2505), (-4880, 2512), (-4897, 2512), (-4908, 2506),
+        (-4922, 2505.5), (-4942, 2503), (-4973, 2498), (-4988, 2503), (-5007, 2515)]],
+    "Nya Varvet, between the workshops and the jetty": [[(-4887.5, 2443), (-4832, 2405), (-4829, 2398), (-4838, 2378), (-4848, 2358), (-4857, 2346), (-4854, 2334), (-4846, 2338), (-4840, 2347), (-4836, 2358), (-4825, 2385), (-4823, 2397), (-4817, 2412), (-4813, 2418),
+        (-4797, 2415), (-4795, 2423), (-4790.5, 2432), (-4790, 2435), (-4790, 2480), (-4803, 2480), (-4843, 2483), (-4860, 2491), (-4866, 2495)]],
+    "Nya Varvet, the long quay": [[(-4790, 2435), (-4720, 2441), (-4625, 2453.5), (-4627, 2463), (-4626.7, 2473), (-4633, 2487), (-4627, 2488), (-4600, 2482.5), (-4600, 2500), (-4594, 2515), (-4685, 2516), (-4697, 2499), (-4730, 2487), (-4765, 2479), (-4790, 2480)]],
+    "Nya Varvet, the street by the rocks and the yards of the works": [[(-4600, 2482.5), (-4580, 2475), (-4574, 2468.5), (-4538, 2459.5), (-4520, 2457), (-4499, 2451), (-4493, 2448.5), (-4480, 2443.5), (-4452, 2437), (-4456, 2429.5), (-4402, 2410.5), (-4380, 2408),
+        (-4373, 2407), (-4372, 2412), (-4383, 2415), (-4380, 2425), (-4377, 2432), (-4371.5, 2450), (-4370, 2478), (-4383, 2462), (-4403, 2465), (-4405, 2477), (-4417, 2477), (-4413, 2460), (-4394, 2456), (-4400, 2421), (-4452, 2443), (-4480, 2453), (-4487, 2460), (-4470, 2507), (-4478, 2511), (-4492, 2516), (-4496, 2526), (-4513, 2530), (-4519, 2510), (-4594, 2510), (-4600, 2500)]],
+    "Nya Varvet, before the hotel": [[(-4395, 2337.5), (-4380, 2331.5), (-4367, 2332), (-4365, 2350), (-4358, 2353), (-4349, 2350), (-4348, 2338), (-4341, 2330.5), (-4322, 2323), (-4316, 2338), (-4316, 2345), (-4350, 2360), (-4364, 2366), (-4360, 2377), (-4356, 2400), (-4340, 2397), (-4334, 2402), (-4332, 2413),
+        (-4335, 2448), (-4335, 2480), (-4338, 2487), (-4357, 2500), (-4362, 2495), (-4373, 2480), (-4377, 2467), (-4373, 2460), (-4348, 2454), (-4340, 2453), (-4337, 2427), (-4345, 2425.5), (-4362, 2427), (-4369, 2425), (-4371.5, 2411), (-4373, 2407), (-4377, 2397), (-4375, 2390), (-4388, 2345), (-4392, 2345)]],
+    "Nya Varvet, the yard of the harbour works": [[(-4317, 2322), (-4297, 2313), (-4287, 2310), (-4273, 2305), (-4242, 2293), (-4237, 2287), (-4218, 2283), (-4208, 2308), (-4213, 2323), (-4227, 2338), (-4250, 2345), (-4280, 2353), (-4308, 2355), (-4310, 2343), (-4315, 2338)]],
+    "Nya Varvet, the yard in the hollow": [[(-4263, 2351), (-4237, 2345), (-4237, 2363), (-4240, 2385), (-4248, 2393), (-4258, 2398), (-4265, 2380), (-4272, 2370)]],
+    "Nya Varvet, behind the last wing": way(3.5, (-4316.5, 2340), (-4316.7, 2360), (-4317, 2395), (-4319, 2447), (-4324, 2495)),
     "Rya, the oil quay": [[(-4645.5, 1808.8), (-4627.5, 1800.0), (-4595.0, 1791.2), (-4588.8, 1787.5), (-4515.0, 1772.5), (-4502.5, 1780.0), (-4500.0, 1788.8), (-4542.5, 1797.5), (-4583.8, 1806.2), (-4585.0, 1796.2), (-4613.8, 1803.8), (-4615.0, 1813.8), (-4627.5, 1816.2), (-4636.2, 1810.0)]],
     "Rya, the yard on the quay": [[(-4467.5, 1768.8), (-4447.5, 1765.0), (-4435.0, 1760.0), (-4400.0, 1755.0), (-4375.0, 1761.2), (-4352.5, 1773.8), (-4332.5, 1791.2), (-4322.5, 1802.5), (-4330.0, 1818.8), (-4345.0, 1816.2), (-4400.0, 1797.5), (-4440.0, 1791.2), (-4453.8, 1786.2)]],
     "Rya, round the house of the oil quay": [[(-4602.5, 1757.5), (-4560.0, 1755.0), (-4552.5, 1757.5), (-4552.5, 1777.5), (-4590.0, 1785.0), (-4595.0, 1775.0)]],
@@ -1071,6 +1083,7 @@ def main(out):
     houses = [h for h in houses if not any(h.contains(Point(x, -z)) for x, z in MOVED)]
     streets = [s for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4]
     hard = near(houses + [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in streets])
+    paths = near([line(s).buffer(s.get("w", PATHS[s["c"]]) / 20 - LAP, cap_style="flat") for s in read("roads", "segments") if s["c"] in PATHS and not s.get("tu") and not s.get("br")])
     lanes = near(houses + [line(s).buffer(s.get("w", 60) / 20 - LAP, cap_style="flat") for s in streets])
 
     layer = json.loads((out / "landuse.json").read_text(encoding="utf-8"))
@@ -1085,7 +1098,7 @@ def main(out):
     kept = [a for a in read("car-parks", "areas") if shape(a).difference(ours).area > 2]  # not contains(): the outlines written here have small spikes
     lawns = near([shape(a["r"]) for a in layer["landuse"] if a["c"] in GREEN])
     added = pieces(asphalt, unary_union([hard, lawns])) + pieces(junctions, unary_union([lanes, lawns]))
-    added += pieces(walks, unary_union([hard, *asphalt.values()]), 0.5, 4)
+    added += pieces(walks, unary_union([hard, paths, *asphalt.values()]), 0.5, 2)  # what roads.json has not: the last metres to the doors
     areas = [a for a, _ in itertools.groupby(sorted(kept + added))]  # what one of its spikes keeps comes twice
     (out / "car-parks.json").write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n", encoding="utf-8")
     print(f"{len(added)} areas of asphalt added, {len(areas)} in all; {len(beds)} of gravel")
