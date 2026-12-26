@@ -56,6 +56,8 @@ const BUILT = [
   [-5525, 3640, -4940, 4205], // hagen-shops.json
   [-6000, 2500, -5525, 4205], [-5525, 2500, -5000, 2900], // hagen-coast.json
   [-6000, 4205, -5000, 5168], // pavelund-west.json
+  [-6000, 5168, -4962, 5950], [-4962, 5725, -4500, 5950], // onnered-north.json
+  [-6000, 5950, -4500, 6760], // onnered-south.json
   [-4500, -3200, -2600, 700], [-4000, 4480, -1480, 4860],
   [-1920, -2999, -1335, -2712], [-1335, -3004, -1002, -2642], [-2000, -3450, -1002, -2999], // north of Gulmårevägen, the works by Tuvevägen, and both sides of that road north of them
   [3700, 200, 4760, 2500]]; // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...

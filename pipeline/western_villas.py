@@ -25,6 +25,8 @@ AREAS = {  # boxes x0, z0, x1, z1, m, the same as in BUILT of src/features/outsk
     "hagen-shops": [(-5525, 3640, -4940, 4205)],
     "hagen-coast": [(-6000, 2500, -5525, 4205), (-5525, 2500, -5000, 2900)],
     "pavelund-west": [(-6000, 4205, -5000, 5168)],
+    "onnered-north": [(-6000, 5168, -4962, 5950), (-4962, 5725, -4500, 5950)],
+    "onnered-south": [(-6000, 5950, -4500, 6760)],
 }
 # What an eye saw better on the photo than the rules below, in western-villas-seen.json, by area: x and z of the middle, m; class; words, "flat" for a flat roof; for the class "homes", a row in steps, which way the walls between them go (homes() cuts it there);
 # and for a row whose outline is wrong in the survey its first home, x, z, ..., and how far from there the others stand
@@ -44,8 +46,9 @@ CUT = {  # by the middles of outlines that are one house: its courts, the lines 
         ([(-5499.6, 4720.6)], [[(-5540, 4724.2), (-5460, 4726.3), (-5460, 4740), (-5540, 4740)]], [], [], ("terrace", "")),  # without the terraces along its south side
     ],
 }
+STRIPS, FAR = ("n", "s", "far"), 6391400  # the last one from FAR north to SOUTH, for the houses south of z 6250
 GROUND = {"WEST": 141400, "EAST": 144000, "SOUTH": 6392600, "MIDDLE": 6395600, "NORTH": 6398600}  # EPSG:3007
-heights.REACH = (-6150, -5100), (-4300, -2400)
+heights.REACH = (-6150, -6900), (-4300, -2400)
 YEAR, TILE, PER_M = 2025, 250, 8  # of the photo: m to a tile, pixels to a metre
 LEAST, HOME, LOW = 10, 45, 1.9  # m2: smaller outlines are left out, and smaller ones than HOME are sheds and garages; m: what has lower eaves is one too
 SITE = "https://opengeodata.goteborg.se/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&styles=&crs=CRS:84&format=image/jpeg"
@@ -172,9 +175,11 @@ def words(p, px, place):
 def main(raw, data, only=None):
     city = raw / "city"
     vars(heights).update(GROUND)
-    if not all((city / f"ground-{k}.tif").exists() for k in "ns"):
+    if not all((city / f"ground-{k}.tif").exists() for k in STRIPS):
         heights.download(city)
-    ground = np.vstack([tifffile.imread(city / f"ground-{k}.tif") for k in "ns"])
+        (city / "ground-far.tif").write_bytes(urllib.request.urlopen(f"{heights.SITE}/services/hojdmodell/wcs/v2?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=hojdmodell-v2__hojdgrid&FORMAT=image/tiff"
+                                                                    f"&SCALEFACTOR={0.5 / heights.CELL}&SUBSET=E({GROUND['WEST']},{GROUND['EAST']})&SUBSET=N({FAR},{GROUND['SOUTH']})", timeout=120).read())
+    ground = np.vstack([tifffile.imread(city / f"ground-{k}.tif") for k in STRIPS])
     shapes, corners = heights.roofs(city)
     photo = Photo(raw / "west")
     here = pathlib.Path(__file__).parent
