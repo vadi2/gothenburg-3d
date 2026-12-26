@@ -75,11 +75,14 @@ export default {
     const boards = boardLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true }));
     const gravel = ctx.materials.cover(new ctx.THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'gravel');
     const courts = [courtMaterial(ctx, 1), courtMaterial(ctx, 2)]; // the second for what lies on the first
+    ctx.farContainers = null; // to come: terrain-yards.js waits
     ctx.later('far-yards', async ({ add, until }) => {
-      await until(() => !ctx.outskirtsBuilding);
-      if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
-      await add(draw(ctx, boards, gravel, courts, await farCemeteries(ctx), await farParks(ctx)));
-      ctx.stats.farYards = YARDS.length;
+      try {
+        await until(() => !ctx.outskirtsBuilding);
+        if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
+        await add(draw(ctx, boards, gravel, courts, await farCemeteries(ctx), await farParks(ctx)));
+        ctx.stats.farYards = YARDS.length;
+      } finally { ctx.farContainers ??= []; }
     }, { standard: true });
     let housed = false; // the houses under the decks have come
     ctx.farHouses?.then(() => { housed = true; }, () => {}); // eastern-estates.js says so
@@ -233,15 +236,26 @@ function sectors(x, z, r, R, from, to) {
   return Array.from({ length: n }, (_, i) => [at(i, R), at(i + 1, R), at(i + 1, r), ...(r ? [at(i, r)] : [])]);
 }
 
-/** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. */
+const HUTS = new Set(['#d8d4c4', '#d8d0b4', '#dcd6bf']); // the builders' by the hospital: as large as a container, but none
+/** Has a block on the ground, long, wide and tall in m, the size of a container for ships or lorries? */
+const isContainer = (long, wide, tall, colour) => Math.min(long, wide) > 2.35 && Math.min(long, wide) < 2.9 && Math.max(long, wide) > 5 && Math.max(long, wide) < 14 && tall > 2.3 && tall < 3.1 && !HUTS.has(colour);
+const INSIDE = 0.07; // m that the plain box is smaller all round than the model of a container round it
+
+/** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. Near the rider terrain-yards.js draws its container, with ribs and doors, round each box of that size: ctx.farContainers. */
 function standing(ctx, material) {
-  const { THREE } = ctx, high = ctx.terrain.drawnAt, posts = [];
+  const { THREE } = ctx, high = ctx.terrain.drawnAt, posts = [], containers = [];
   const parts = [...EAST_BLOCKS, ...SOUTH_BLOCKS, ...WALLS, ...WORKS_THINGS, ...ROW_WALLS, ...GROUND_THINGS].map(([x, z, long, wide, tall, turn, colour, lift]) => {
     const foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), y = high(x, z) + LIFT;
     if (lift === undefined && long < THIN) posts.push({ x, z });
     else if (lift === undefined && tall > STEP) ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark');
-    return [new THREE.BoxGeometry(long, top - foot, wide).rotateY(a).translate(x, y + (foot + top) / 2, z), colour];
+    const slim = lift === undefined && isContainer(long, wide, tall, colour) ? INSIDE : 0;
+    if (slim) {
+      const across = wide > long; // the model lies along z
+      containers.push({ x, z, y, rot: a + (across ? 0 : Math.PI / 2), wide: Math.min(long, wide), long: Math.max(long, wide), tall, colour });
+    }
+    return [new THREE.BoxGeometry(long - 2 * slim, top - foot - slim, wide - 2 * slim).rotateY(a).translate(x, y + (foot + top - slim) / 2, z), colour];
   });
+  ctx.farContainers = containers;
   const things = PLAY.map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z) + COURT, rot, luck, paint }));
   ctx.posts?.push({ kind: 'post', items: posts, parts: () => [[0, 0, 0, 0, THIN / 2]] });
   ctx.posts?.push({ kind: 'play', items: things, parts: ({ sort }) => SORTS[sort].bars });
