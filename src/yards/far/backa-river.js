@@ -1,6 +1,6 @@
 // Asphalt, car parks and what stands on the ground between the motorway and the river behind backa-works.js, by the terraces west of the motorway and on the quay across the river: z -3540 to -3130, x 1000 to 2000.
 // Traced on the city's aerial photo of 2025 (CC0); format as far-yards-plan.js. features/far-yards.js draws them, outskirts.js puts no boxes there (T57). docs/reference/backa-works.md.
-import { container, stack } from '../stacks.js';
+import { container, stack, trailer } from '../stacks.js';
 
 export const BUILT = [[1000, -3530, 2000, -3130]];
 
