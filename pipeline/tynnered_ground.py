@@ -1,6 +1,6 @@
 """Asphalt between the houses of northern Tynnered, x -4500 to -4000, z 6000 to 6752, for src/features/far-yards.js, as the height grid of the city ends at z 5168 (T70).
 Paths and drives are Overture's lines (OpenStreetMap, ODbL) with a width by kind; car parks and squares are traced off the city's aerial photo of 2025 (CC0).
-The residential streets and all larger ones are left out: those are drawn with the ground beyond the map. Writes src/yards/far-yards-tynnered-ground.js.
+Streets are left out: the larger ones are drawn with the ground beyond the map, the residential ones are still missing there (Team A's), and cycle paths are too. Writes src/yards/far-yards-tynnered-ground.js.
 
 Usage: python3 -I pipeline/tynnered_ground.py data-raw   (after far_houses.py has fetched the streets of its areas "frolunda" and "frolunda-north" into it)
 """

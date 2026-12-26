@@ -46,7 +46,7 @@ const low = (wall, felt, more) => ({ style: MODERN, walls: [wall], roof: 'flat',
 const { LOOKS, named } = nameLooks('tynnered', [
   ...all(honey(WEST), [[-4147.2, 6131.3], [-4097.6, 6159.5]]),
   ...all(honey(SOUTH), [[-4136.6, 6048.6], [-4114.6, 6087.0], [-4123.4, 6216.1]]),
-  ...all(honey(SOUTH, tiled), [[-4035.6, 6208.4], [-4030.3, 6239.2]]),
+  ...all(honey(SOUTH, tiled), [[-4035.6, 6208.4]]),
   [-4060.2, 6042.6, low('#cfa564', '#dfe4de', { brick: 1 })], // the round house
   [-4105.6, 6247.0, low('#c9a26a', '#68737a', { brick: 1, noPlant: 0, shop: { to: [WEST, SOUTH], h: 2.8, canopy: '#dfe1dd', portal: null, min: 20 } })], // the shops at Smycketorget
 
@@ -56,7 +56,8 @@ const { LOOKS, named } = nameLooks('tynnered', [
     [-4218.4, 6550.1, [[-4204.7, -6590.8], [-4235.8, -6534.5], [-4195.4, -6512.1]]],
   ].map(([x, z, ridge]) => [x, z, turkos([TURKOS, NORTH], corner(...ridge))]),
   ...all(turkos([TURKOS]), [[-4084.7, 6489.9], [-4006.8, 6529.6], [-4170.5, 6536.5], [-4043.6, 6549.8], [-4129.6, 6595.6]]),
-  ...all(turkos([LEVEL]), [[-4060.2, 6596.4], [-4146.4, 6642.1]]),
+  [-4060.2, 6596.4, turkos([LEVEL]), 90, 1], // the survey has two of its corners 5 and 11 m too low: the others stand at 34.2 m, as its twin's
+  [-4146.4, 6642.1, turkos([LEVEL])],
 
   [-4335.8, 6571.1, court([-4292.2, -6582.5], [-4355.2, -6606.1], [-4373.3, -6558.0], [-4310.5, -6534.4])],
   [-4305.6, 6657.1, court([-4262.2, -6668.5], [-4324.4, -6691.8], [-4342.6, -6643.4], [-4280.8, -6620.1])],
@@ -93,6 +94,6 @@ const FOUR = new Set(named.filter(([, , look]) => LOOKS[look].wells || LOOKS[loo
 
 export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
-  for (const b of buildings) if (FOUR.has(b.look)) b.f = 4;
+  for (const b of buildings) if (FOUR.has(b.look)) Object.assign(b, { f: 4, e: b.e && b.h }); // their eaves are all measured, also the one corrected above: see isMeasured in classify.js
   return found;
 }

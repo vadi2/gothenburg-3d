@@ -73,10 +73,11 @@ export const TYNNERED_DECKS = [
 ];
 
 /** The pergola across the open side of a yard in Briljantgatan: seven pairs of posts, a beam over either row and laths across. */
-const [px, pz] = [-4385, 6402], LONG = 25, WIDE = 2.4, lean = 0.61, ALONG = [Math.sin(lean), Math.cos(lean)], TURN = 90 - (Math.PI - lean) * 180 / Math.PI + 180;
+const [px, pz] = [-4385, 6402], LONG = 25, WIDE = 2.4, lean = 0.61, ALONG = [Math.sin(lean), Math.cos(lean)], TURN = 90 + (lean * 180) / Math.PI;
 const at = (u, v) => [px + ALONG[0] * u + ALONG[1] * v, pz + ALONG[1] * u - ALONG[0] * v];
 export const TYNNERED_BLOCKS = [-WIDE / 2, WIDE / 2].flatMap((v) => [
   ...Array.from({ length: 7 }, (_, i) => [...at(((i - 3) * LONG) / 6.2, v), 0.12, 0.12, 2.3, TURN, WOOD]),
+  [...at(0, v), LONG, 0.12, 0.12, TURN, WOOD, 2.3],
 ]).concat([[-4088.9, 6388.1, 18.6, 6, 4.6, 28, '#454b4f']], // the stairs of the eastern deck, on it
   Array.from({ length: 24 }, (_, i) => [...at(((i - 11.5) * LONG) / 24, 0), 0.07, WIDE + 0.6, 0.12, TURN, WOOD, 2.42]));
 
