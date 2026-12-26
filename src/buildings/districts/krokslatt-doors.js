@@ -1,4 +1,4 @@
-// Doors of 77 houses in southern Krokslätt that no map of doors knows: at the steps ("Trappa") or under the small roof ("Skärmtak", 1.8 to 4.4 m over the ground) that the city's base map (CC0) has at their wall.
+// Doors of 76 houses in southern Krokslätt that no map of doors knows: at the steps ("Trappa") or under the small roof ("Skärmtak", 1.8 to 4.4 m over the ground) that the city's base map (CC0) has at their wall.
 // The place is measured, that a door is there is a guess: of several the one with steps and a roof, then the one towards the street; a second one if there are steps on the other side as well.
 // pipeline/canopy_doors.py does this for other districts by stricter rules; these were chosen by hand. See docs/reference/krokslatt-roofs.md.
 import { houseAt } from './settle.js';
@@ -54,7 +54,6 @@ const DOORS = [
   [1434.3, 3138.6, 1430.9, 3143],
   [1452.5, 2406.4, 1451.5, 2412.9],
   [1462.8, 3040.2, 1461.9, 3043],
-  [1464.2, 3050.7, 1465, 3046],
   [1468.9, 2352.2, 1466.4, 2358.1],
   [1473.8, 3096.8, 1481.9, 3094.2],
   [1498.4, 2897.1, 1570.6, 2949.2, 1555, 2944.5, 1539.1, 2940.7, 1523.3, 2936.8, 1507.3, 2932.8, 1485.9, 2927.6, 1470, 2923.8, 1448.7, 2918.4],
