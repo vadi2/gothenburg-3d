@@ -36,7 +36,7 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 
 ## The western end, x -5005 to -4500, z -1000 to 300
 
-404 houses since 26 December (`pipeline/biskopsgarden-west.json`, `src/buildings/districts/biskopsgarden-west.js`): outlines of the city's survey, heights measured in its base map, roofs in the colour
+403 houses since 26 December (`pipeline/biskopsgarden-west.json`, `src/buildings/districts/biskopsgarden-west.js`): outlines of the city's survey, heights measured in its base map, roofs in the colour
 of the aerial photo of 2025. West of x -5008 the ground of the game ends; there the plain boxes are still drawn.
 
 Walls and balconies were read off the photos and texts of two reports, used only to look at: "PM Kulturmiljö Biskopsgården" (Göteborgs Stad, 2020) and "Kulturkonsekvensanalys Biskopsgården"
@@ -53,6 +53,8 @@ Walls and balconies were read off the photos and texts of two reports, used only
 | East of the towers (-4600..-4505, -460..-325) | houses of two homes under pink-brown tiles, a flat-roofed garage at the end of each |
 | (-4718,-567) | one storey under black felt, by the roundabout |
 | (-4875,60) and round it | works, shops and halls with flat roofs |
+
+A long curved house stands across the northern edge, (-4629,-1003): its boxes are still drawn (`ACROSS` in `src/features/outskirts.js`).
 
 Guessed: which slabs of the horseshoe are red brick and which are white (inner and outer row here), the yellow brick of the bent slab at (-4607,-783) and of the houses of two homes, the colours of each single home on Erik Väderhatts gata,
 the balconies' side on the horseshoe, and every wall of the works in the south.
