@@ -1,0 +1,7 @@
+import {open} from './lib.mjs';import {writeFileSync} from 'node:fs';const [,,b]=process.argv;const g=await open('builds/'+b,`quality=standard&lang=en&t=12`,{width:640,height:360}),p=g.page;
+await p.evaluate(()=>{const P=WebGL2RenderingContext.prototype;for(const n of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])P[n]=()=>{}});
+const out={};
+for(const [n,x,z] of [['Orgryte',2400,1500],['Kviberg',4300,-2300],['Vastra',-1500,2100],['Majorna',-1900,1700],['Hisingen',-3500,-1500],['Guldheden',300,2400],['Haga',-800,900]]){await p.evaluate(([x,z])=>__game.ctx.land(x,z),[x,z]);await p.waitForFunction(()=>__game.ctx.mode==='ride',null,{timeout:60000});await p.waitForTimeout(9000);
+await p.evaluate(([x,z])=>{const P=__game.player;P.position.x=x+400;P.position.z=z},[x,z]);await p.waitForTimeout(4000);await p.evaluate(([x,z])=>{const P=__game.player;P.position.x=x;P.position.z=z;P.heading=0},[x,z]);await p.waitForTimeout(9000);
+out[n]=await p.evaluate(()=>{const r={cam:__game.ctx.camera.position.toArray().map(v=>+v.toFixed(1)).join()};__game.ctx.scene.traverse(o=>{if(o.isInstancedMesh&&o.name&&!/people|car|tram|vehicle|cycl|traffic|bird|boat|wheel|shadow|star|parked/i.test(o.name))r[o.name]=(r[o.name]??0)+(o.visible?o.count:0)});return r});await p.keyboard.press('KeyF');await p.waitForTimeout(3000)}
+writeFileSync(`near-${b}.json`,JSON.stringify(out));await g.close();process.exit()
