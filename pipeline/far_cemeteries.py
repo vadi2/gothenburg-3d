@@ -115,6 +115,25 @@ def joined(lines):
     return parts + add
 
 
+def paths_between(edges, land):
+    """The paths in the land: what lies between two edges, without what is left along a single one."""
+    near = shapely.union_all(edges).buffer(WIDE / 2, quad_segs=4)
+    paths = near.buffer(0.05 - WIDE / 2, quad_segs=4).buffer(-0.45).buffer(0.4, join_style="mitre")
+    paths = shapely.union_all([p for p in shapely.get_parts(paths.intersection(land.buffer(1))) if p.area > 12])
+    return shapely.union_all([shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > 12]) for p in shapely.get_parts(paths)]).simplify(0.12)
+
+
+def packed_trees(found, land, paths, tall):
+    """x, y, height (all in dm), evergreen or not, for each surveyed tree on the land."""
+    trees = [(p, t == "Barrträd") for t in LAYERS["markanvandning_p"] for p in found[t] if land.buffer(6).contains(p) and not paths.contains(p)]
+    high = lambda p: float(tall[max(0, int(p.y) + 6000 - 2):int(p.y) + 6003, int(p.x) + 7000 - 2:int(p.x) + 7003].max())
+    return [v for p, evergreen in trees for v in (*flat(p), round(10 * min(28, max(3, high(p)))), int(evergreen))]
+
+
+def flat(g):
+    return [int(v) for v in np.round(shapely.get_coordinates(g) * [10, -10]).ravel()]
+
+
 def picture(raw, box):
     """The aerial photo of the box, PX pixels to a metre."""
     x0, z0, x1, z1 = box
@@ -195,7 +214,6 @@ def rows_of(field, hedges, photo, box, way=None):
 def main(raw="data-raw", out="public/data"):
     raw, places = pathlib.Path(raw), []
     tall = canopy.heights(raw, -7000, 6000, 14000, ORIGIN, M_LON, M_LAT, Remote, "heights-outer")
-    flat = lambda g: [int(v) for v in np.round(shapely.get_coordinates(g) * [10, -10]).ravel()]
     for place in PLACES:
         land = shapely.union_all([shapely.Polygon(r).buffer(0) for r in place["land"]])
         shapely.prepare(land)
@@ -206,10 +224,7 @@ def main(raw="data-raw", out="public/data"):
             for t, g in survey(raw, layer, box):
                 found[t].append(g)
         edges = [g for t in LAYERS["kommunikation"] for g in found[t]]
-        near = shapely.union_all(edges).buffer(WIDE / 2, quad_segs=4)
-        paths = near.buffer(0.05 - WIDE / 2, quad_segs=4).buffer(-0.45).buffer(0.4, join_style="mitre")  # what lies between two edges, without what is left along a single one
-        paths = shapely.union_all([p for p in shapely.get_parts(paths.intersection(land.buffer(1))) if p.area > 12])
-        paths = shapely.union_all([shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > 12]) for p in shapely.get_parts(paths)]).simplify(0.12)
+        paths = paths_between(edges, land)
         cuts = shapely.union_all([paths.buffer(0.7), *(g.buffer(0.1) for g in joined([g for g in edges + found["Mur"] if g.intersects(land)]))])
         rim = land.boundary.buffer(1)
         faces = [shapely.Polygon(f).buffer(0) for f in place["fields"]]
@@ -236,13 +251,12 @@ def main(raw="data-raw", out="public/data"):
             c = field.representative_point()
             print(f"({c.x:.0f}, {c.y:.0f}) {field.area:.0f} m2: {len(lines)} rows, {turn:.0f} degrees, {period:.1f} m, {strength:.2f}, frames {frames}")
         paths = shapely.union_all([paths, *(f.buffer(0.8) for f in squares)]).buffer(0.01).simplify(0.12)
-        trees = [(p, t == "Barrträd") for t in LAYERS["markanvandning_p"] for p in found[t] if land.buffer(6).contains(p) and not paths.contains(p)]
-        high = lambda p: float(tall[max(0, int(p.y) + 6000 - 2):int(p.y) + 6003, int(p.x) + 7000 - 2:int(p.x) + 7003].max())
+        trees = packed_trees(found, land, paths, tall)
         places.append({"name": place["name"], "gravel": place["gravel"], "land": [flat(shapely.Polygon(r).exterior)[:-2] for r in place["land"]],
                        "paths": [[flat(r)[:-2] for r in (p.exterior, *p.interiors)] for p in shapely.get_parts(paths)],
                        "rows": [[*flat(p), n] for p, n in rows], "hedges": [flat(p) for p in kept],
-                       "trees": [v for p, evergreen in trees for v in (*flat(p), round(10 * min(28, max(3, high(p)))), int(evergreen))]})
-        print(f"{place['name']}: {len(fields)} fields, {len(rows)} rows of {sum(p.length for p, _ in rows) / 1000:.1f} km, {len(kept)} hedges, {len(trees)} trees, {paths.area:.0f} m2 of path")
+                       "trees": trees})
+        print(f"{place['name']}: {len(fields)} fields, {len(rows)} rows of {sum(p.length for p, _ in rows) / 1000:.1f} km, {len(kept)} hedges, {len(trees) // 4} trees, {paths.area:.0f} m2 of path")
     lines = ",\n".join("{" + ",\n".join(f'"{k}":{json.dumps(v, separators=(",", ":"), ensure_ascii=False)}' for k, v in p.items()) + "}" for p in places)
     path = pathlib.Path(out) / "far-cemeteries.json"
     path.write_text(f'{{"places":[\n{lines}\n]}}\n', encoding="utf-8")
