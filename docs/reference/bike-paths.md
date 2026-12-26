@@ -47,8 +47,8 @@ the squares for bikes and the signal there. `tests/bike-routes.mjs` holds the pa
 - What lies between the kerb and the path: at 12 places in the city's aerial photo of 2025, a gap of less than about 0.8 m is kerb or paving, never grass. From about 1.2 m on it can be a real strip of grass, as on Tröskaregatan (-1901, -1981).
   So beside a path of asphalt the game paves a gap of 0.2 to 0.8 m, with the path's asphalt (`strips` in `path-rise.js`): 23 km on one side or the other. The kerbstone itself covers a smaller one. Which stones lie there is in no open data that we know.
 - Where a line divides the path, the city's two edges often lie round the side for bikes alone: 2.4 m apart as a rule, with half a metre of paving between it and the kerb, and people on foot on the other side. `pipeline/path_edges.py` looked for edges
-  as far apart as the whole path, found none, and guessed 4.6 m from the kerb, about 1 m beside the real line. `pipeline/ride_side.py` puts the side for bikes between those edges: 29 paths, 5.0 km, on Övre Husargatan, Stigbergsliden,
-  Polhemsplatsen, Södra Vägen and elsewhere. Two of them have grass on both sides of the edges in the photo (-2957, 3440), (-3628, 133): there everybody shares 2.3 and 2.6 m.
+  as far apart as the whole path, found none, and guessed 4.6 m from the kerb, about 1 m beside the real line. `pipeline/ride_side.py` puts the side for bikes between those edges: 28 paths, 4.6 km, on Övre Husargatan, Stigbergsliden,
+  Polhemsplatsen, Södra Vägen and elsewhere. In the photo two of them have grass on both sides of the edges (-2957, 3440), (-3628, 133): there everybody shares 2.3 and 2.6 m. One has a row of trees beside it (1782, -835): 2.5 m for bikes only.
 
 ### On a hillside
 A path is cut level into the hill. In the game it lay on the hill as it was: until 25 December 18.8 of 233 km tilted more than 12% from edge to edge, 8 km more than 20%, and at Klippan (-2656, 1163) one edge was 4 m above the other.
