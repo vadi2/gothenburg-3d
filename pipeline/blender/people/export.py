@@ -192,7 +192,7 @@ def folds(deep):
         step = np.linalg.norm(np.roll(at, -1, axis) - np.roll(at, 1, axis), axis=-1); fine = used & np.roll(used, 1, axis) & np.roll(used, -1, axis) & (step > 1e-5) & (step < .01)
         tilt.append(np.where(fine, (np.roll(tall, -1, axis) - np.roll(tall, 1, axis)) / np.maximum(step, 1e-5), 0).clip(-.9, .9))
     n[..., 0] -= tilt[0]; n[..., 1] += tilt[1]; n /= np.linalg.norm(n, axis=-1, keepdims=True); normal.paste(Image.fromarray(np.uint8(np.clip(n * .5 + .5, 0, 1) * 255)), (x, y))
-    q = np.asarray(colour.crop((x, y, x + w, y + h))).astype(np.float32).copy(); q[..., :3] *= (1 + np.where(used, np.clip(tall / .009 - .3, -.3, .3) * .3, 0) + rng.normal(0, .018, (h, w)))[..., None]; colour.paste(Image.fromarray(np.uint8(np.clip(q, 0, 255))), (x, y))
+    q = np.asarray(colour.crop((x, y, x + w, y + h))).astype(np.float32).copy(); q[..., :3] *= (1 + np.where(used, np.clip(tall / .009, 0, .6) * .25, 0) + rng.normal(0, .018, (h, w)))[..., None]; colour.paste(Image.fromarray(np.uint8(np.clip(q, 0, 255))), (x, y))
 
 def leather(nn):
     """Leather shoes whose picture is one plain colour: a sole along the lower edge, a dark line over it where it is sewn on, and seams from the normal map."""
