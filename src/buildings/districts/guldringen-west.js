@@ -32,8 +32,8 @@ function cells([e1, r1, c2, e2, half]) {
   return fields;
 }
 
-const deck = (col, cap) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: SHADE, walls: [SHADE], roof: 'flat', cap, board: 1.1, deck: [col], noPlant: 1, paved: 1, street: 1 });
-const shop = (wall, roof) => ({ style: INDUSTRY, walls: [wall], plain: 1, roof: 'flat', deck: [roof], cap: '#d9d9d4', stack: 0 });
+const deck = (cap) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: SHADE, walls: [SHADE], roof: 'flat', cap, board: 1.1, noPlant: 1, paved: 1, street: 1 });
+const shop = (wall) => ({ style: INDUSTRY, walls: [wall], plain: 1, roof: 'flat', cap: '#d9d9d4', stack: 0 });
 
 /** Middle of each block of Beryllgatan, x east and z south in metres, and where its ridge runs, metres east and north, and half its width. */
 const TURNS = [
@@ -49,11 +49,11 @@ const { LOOKS, named } = nameLooks('guldringenWest', [
   [-4547.4, 5447.9, gallery([back([-4548.4, -5423.1]), front([-4561.0, -5416.1], [0.757]), back([-4538.1, -5454.7]), front([-4553.0, -5456.5], [0.772, 0.509, 0.21])], [[-4544.6, -5413], [-4564.8, -5426.2], [-4526.3, -5484.9], 6.6])],
   [-4551.2, 5502.4, gallery([front([-4555.9, -5493.4], [0.733, 0.293]), front([-4530.3, -5517.7], [0.494]), back([-4562.6, -5505.6]), back([-4529.0, -5532.0])], [[-4579.9, -5468.1], [-4538.6, -5530.8], [-4520.7, -5518.9], 6.6])],
   ...TURNS.map(([x, z, turn]) => [x, z, { ...beryll, roof: 'gabled', hips: 1, pitch: 0.16, eaves: 0.25, felt: '#4c5a64', pasted: 1, turn, cells: cells(turn), balcony: { cols: [RED], every: 3, from: 0 } }]),
-  ...all({ ...beryll, roof: 'flat', cap: '#6b7880', deck: ['#5b6972'], noPlant: 1 }, [[-4668.4, 5425.0], [-4745.8, 5476.3], [-4823.1, 5527.4], [-4656.4, 5527.6], [-4733.7, 5578.8], [-4810.9, 5630.1]]),
-  ...all(deck('#a59f99', '#d9d7d0'), [[-4704.3, 5404.6]]), ...all(deck('#a89a94', '#b4b0a8'), [[-4785.9, 5458.6]]),
-  ...all(shop('#b7a48f', '#4d5a62'), [[-4637.9, 5340.7]]), ...all(shop('#cfc9bd', '#59626a'), [[-4509.4, 5575.9]]), ...all(shop('#c9c4b8', '#8f979e'), [[-4498.8, 5226.1], [-4522.1, 5237.1], [-4504.4, 5251.9]]),
+  ...all({ ...beryll, roof: 'flat', cap: '#6b7880', noPlant: 1 }, [[-4668.4, 5425.0], [-4745.8, 5476.3], [-4823.1, 5527.4], [-4656.4, 5527.6], [-4733.7, 5578.8], [-4810.9, 5630.1]]),
+  ...all(deck('#d9d7d0'), [[-4704.3, 5404.6]]), ...all(deck('#b4b0a8'), [[-4785.9, 5458.6]]),
+  ...all(shop('#b7a48f'), [[-4637.9, 5340.7]]), ...all(shop('#cfc9bd'), [[-4509.4, 5575.9]]), ...all(shop('#c9c4b8'), [[-4498.8, 5226.1], [-4522.1, 5237.1], [-4504.4, 5251.9]]),
   ...all({ style: LAMELLA, walls: ['#e6dcbd'], plain: 1, roof: 'hipped', pitch: 0.12, felt: '#c9d3d3', pasted: 1, stack: 0, lights: 0, balcony: { to: SOUTH, cols: ['#c8ccca'], every: 2, min: 5, from: 1 } }, [[-4934.9, 5504.1], [-4898.1, 5479.6], [-4939.2, 5528.0], [-4922.6, 5577.5]]),
-  ...all({ style: PLAIN, walls: ['#dcdcd6'], roof: 'flat', cap: '#e4e6e4', deck: ['#d5d8d4'], noPlant: 1 }, [[-4920.0, 5493.3], [-4923.9, 5522.8], [-4908.9, 5569.7]]), // stairs and lifts
+  ...all({ style: PLAIN, walls: ['#dcdcd6'], roof: 'flat', cap: '#e4e6e4', noPlant: 1 }, [[-4920.0, 5493.3], [-4923.9, 5522.8], [-4908.9, 5569.7]]), // stairs and lifts
   ...all({ style: WOOD, walls: ['#d9c9b4'], roof: 'gabled', pitch: 0.3, felt: '#b06a42', pasted: 1, turn: [[-4579.8, -5537.5], [-4604.2, -5500.8], [-4627.2, -5516.2], 7.6] }, [[-4602.4, 5516.0]]),
   ...all({ style: PLAIN, walls: ['#8b8378'], roof: 'gabled', pitch: 0.25 }, [[-4523.9, 5487.0], [-4513.2, 5540.7], [-4649.4, 5500.8], [-4635.1, 5606.9], [-4712.3, 5658.1], [-4803.9, 5603.4], [-4726.7, 5552.1]]),
 ]);
@@ -67,7 +67,7 @@ const VILLAS = [
   [-4898, 5292, ''], [-4918, 5294, 'W'],
 ];
 // In the form of grimmered-panels.js.
-export const PANELS = [
+const PANELS = [
   [-4855, 5198, '-3.8:6.2,0.2:4.7 -1:5.6,-5.2:-2.6 -4.6:-2,-5:-1'], [-4915, 5263, '-6.8:6,0.4:4.4 -6.8:6,-4.4:-0.4'], [-4819, 5232, '-8:0,-4.2:-1'],
 ];
 
