@@ -1,16 +1,9 @@
 // What people play on between the houses of Länsmansgården's western half (T52), and the cars on top of its four parking decks. Traced on the city's aerial photo of 2025 (CC0) to about half a metre.
 // Where each thing stands is seen; which sort it is was guessed from its shadow. Drawn by features/far-yards.js, the pitches with lines by features/pitches.js (ADDED in pipeline/pitches.py), the car parks
 // by pipeline/lansmansgarden_bays.py and asphalt_yards.py. x east, z south, in metres. See docs/reference/lansmansgarden-west.md.
-const SAND = '#9c8069', BEIGE = '#978a78', SLABS = '#8d8790', GREY = '#7b7d7f', GREEN = '#4f7f42', BLUE = '#3f7fae', PALE = '#8fb6bd', RUBBER = '#6f9a80', TRACK = '#a8605a', PINK = '#ab8078';
+import { oval } from '../oval.js';
 
-/** An oval round x, z: half as wide as a, half as long as b, its long way turned from north to east. */
-const oval = (x, z, a, b = a, turn = 0) => {
-  const c = Math.cos((turn * Math.PI) / 180), s = Math.sin((turn * Math.PI) / 180);
-  return Array.from({ length: 18 }, (_, i) => {
-    const u = a * Math.cos((i * Math.PI) / 9), v = b * Math.sin((i * Math.PI) / 9);
-    return [x + u * c - v * s, z + u * s + v * c].map((n) => Math.round(n * 10) / 10);
-  });
-};
+const SAND = '#9c8069', BEIGE = '#978a78', SLABS = '#8d8790', GREY = '#7b7d7f', GREEN = '#4f7f42', BLUE = '#3f7fae', PALE = '#8fb6bd', RUBBER = '#6f9a80', TRACK = '#a8605a', PINK = '#ab8078';
 
 const NURSERY = [oval(-4540.7, -2941.4, 6.8), oval(-4534.3, -2921.4, 5.2, 7.4), oval(-4544, -2920.7, 2.8)];
 const SCHOOL = [oval(-4808.6, -2819.3, 6), oval(-4809, -2832.4, 5, 3.6), oval(-4827.4, -2819.7, 4), oval(-4830.4, -2801.4, 5)];
