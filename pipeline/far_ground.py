@@ -235,7 +235,7 @@ def main(raw, data, place):
                 tall.append(b["h"] / 10)
     quarters = shapely.union_all(outlines("closed"))
     for i, (h, c) in enumerate(zip(houses, kinds)):
-        if c in ("shed", None) and quarters.contains(h.centroid):  # backa_far.py names them otherwise than western_villas.py
+        if c in ("house", "shed", None) and quarters.contains(h.centroid):  # backa_far.py names them otherwise than western_villas.py
             kinds[i] = "annexe" if c == "shed" or tall[i] < LOW else ("house" if h.area > 0.9 * h.minimum_rotated_rectangle.area else "detached")  # one with an angle is a home of its own
     built = shapely.union_all(houses)
     green = shapely.union_all([*outlines("without"), *outlines("lawn")])
