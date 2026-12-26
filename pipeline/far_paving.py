@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/far_paving.py RAW_DIR DATA_DIR PLACE [PLACE ...]    (
 Source: Ortofoto 2017 to 2025 by Göteborgs Stad, CC0: nothing beyond the city's limits.
 garden-paving.json is not for this: garden-paving.js lays it on the height grid, which ends there. Asphalt becomes YARDS, slabs PAVED; which of the two is a guess from the tone. Look at the result over the photo: worn lawn, rock and bare earth can be in it. A spot in pipeline/far/<place>.json, "bare": [[x, z], ...], takes a piece out.
 """
-import json, pathlib, sys, tempfile
+import json, pathlib, subprocess, sys, tempfile
 
 import shapely
 
@@ -13,6 +13,29 @@ sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
 import garden_paving
 
 SLABS = "#928c81"  # PAVED begins with its colour, see src/yards/far.js
+
+
+def shape(rings):
+    return shapely.make_valid(shapely.Polygon(rings[0], rings[1:]))
+
+
+def laid(place):
+    """The ground that src/yards/ paves already, apart from what this script wrote for the place, as one shape, x east and z south. Needs node: some of it is worked out there."""
+    yards = HERE.parent / "src/yards"
+    files = json.dumps([f.as_uri() for f in [*sorted(yards.glob("*.js")), *sorted((yards / "far").glob("*.js"))] if f.name not in ("far.js", f"{place}-paving.js")])
+    ask = f"""const out = [];
+for (const m of await Promise.allSettled({files}.map((f) => import(f)))) for (const [k, v] of Object.entries(m.value ?? {{}})) if (/YARDS|PAVED|COURTS|GRAVEL/.test(k) && Array.isArray(v))
+  for (const it of v) {{ const rings = Array.isArray(it) ? it.filter(Array.isArray) : []; if (rings.length && rings.every((r) => r.length > 2 && r.every((q) => q.length === 2 && q.every(Number.isFinite)))) out.push(rings); }}
+console.log(JSON.stringify(out));"""
+    found = json.loads(subprocess.run(["node", "--input-type=module", "-e", ask], capture_output=True, text=True, check=True).stdout)
+    print(len(found), "yards and courts are there already")
+    return shapely.union_all([shape(r) for r in found])
+
+
+def rest(piece, taken):
+    """What is left of a piece of paving beside `taken`, without slivers. A piece that touches none of it stays as it is."""
+    left = [piece] if not piece.intersects(taken) else [piece.difference(taken).buffer(-0.4, join_style=2).buffer(0.4, join_style=2).simplify(0.1)]
+    return [g for h in left for g in shapely.get_parts(shapely.get_parts(h)) if g.geom_type == "Polygon" and g.area > 3]
 
 
 def main(raw, data, *places):
@@ -29,8 +52,11 @@ def main(raw, data, *places):
             (there / "buildings.json").symlink_to(data / "far-houses.json")
             garden_paving.main(raw, there)
             paved = json.loads((there / "garden-paving.json").read_text())["paved"]
-        rings = lambda row: ([SLABS] if row[0] else []) + [[[x / 10, -y / 10] for x, y in zip(r[::2], r[1::2])] for r in row[1:]]
-        lists = [f"export const {name} = [\n" + "".join(f"  {json.dumps(rings(row), separators=(',', ':')).replace('.0,', ',').replace('.0]', ']')},\n" for row in paved if row[0] == kind) + "];\n" for kind, name in enumerate(("YARDS", "PAVED"))]
+        there_already, lists = laid(place), []
+        for kind, name in enumerate(("YARDS", "PAVED")):
+            left = [g for row in paved if row[0] == kind for g in rest(shape([[(x / 10, -y / 10) for x, y in zip(r[::2], r[1::2])] for r in row[1:]]), there_already)]
+            rings = lambda g: ([SLABS] if kind else []) + [[[round(v, 1) for v in q] for q in r.coords[:-1]] for r in (g.exterior, *g.interiors)]
+            lists.append(f"export const {name} = [\n" + "".join(f"  {json.dumps(rings(g), separators=(',', ':')).replace('.0,', ',').replace('.0]', ']')},\n" for g in left) + "];\n")
         head = f"// Drives and patios of {place}, read off the city's aerial photos of 2017 to 2025 (CC0) by pipeline/far_paving.py, which writes this file: asphalt, then slabs. m, x east and z south.\n"
         (HERE.parent / "src/yards/far" / f"{place}-paving.js").write_text(head + "".join(lists))
 

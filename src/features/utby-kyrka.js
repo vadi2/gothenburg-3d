@@ -46,15 +46,17 @@ const PANE = { frame: WHITE, bar: WHITE, fw: 0.08, out: 0.02, depth: 0.35, bars:
 
 function nave(f) {
   f.walls(rect(-LONG, LONG, -HALF, HALF), DEEP, EAVE, GNEISS);
-  const low = EAVE - LIP * STEEP + 0.12, top = RIDGE + 0.12, end = LONG + 0.12;
-  for (const s of [-1, 1]) {
-    f.quad(TILE, [-end, low, s * (HALF + LIP)], [end, low, s * (HALF + LIP)], [end, top, 0], [-end, top, 0], [0, 1, s]);
-    f.quad(DOOR, [-end, low - 0.12, s * (HALF + LIP)], [end, low - 0.12, s * (HALF + LIP)], [end, EAVE, s * HALF], [-end, EAVE, s * HALF], [0, -1, 0]);
-    f.block(0, s * (HALF + LIP), 0, s, 2 * end, low - 0.12, low + 0.02, 0.04, DOOR);
-    // the gables, stone up to the ridge, with a board under the tiles
-    f.tri(GNEISS, [s * LONG, EAVE, -HALF], [s * LONG, EAVE, HALF], [s * LONG, RIDGE, 0], [s, 0, 0]);
-    for (const t of [-1, 1]) f.quad(DOOR, [s * end, low - 0.2, t * (HALF + LIP)], [s * end, low + 0.02, t * (HALF + LIP)], [s * end, top, 0], [s * end, top - 0.24, 0], [s, 0, 0]);
+  const low = EAVE - LIP * STEEP + 0.12, top = RIDGE + 0.12, end = LONG + 0.12, lip = HALF + LIP, inside = TOWER[0] + 0.1;
+  const roof = (s, x0, x1, z) => { const y = top - ((top - low) * z) / lip; f.quad(TILE, [x0, y, s * z], [x1, y, s * z], [x1, top, 0], [x0, top, 0], [0, 1, s]); }; // down to z m from the ridge
+  const board = (x, z) => { const y = top - ((top - low) * Math.abs(z)) / lip; f.quad(DOOR, [x, y - 0.24, z], [x, y, z], [x, top, 0], [x, top - 0.24, 0], [x, 0, 0]); };
+  roof(-1, -end, end, lip); roof(1, -end, inside, lip);
+  roof(1, inside, end, TOWER[2] + 0.1); // the tower stands in the southern slope
+  for (const [s, x1] of [[-1, end], [1, inside]]) {
+    f.quad(DOOR, [-end, low - 0.12, s * lip], [x1, low - 0.12, s * lip], [x1, EAVE, s * HALF], [-end, EAVE, s * HALF], [0, -1, 0]);
+    f.block((x1 - end) / 2, s * lip, 0, s, x1 + end, low - 0.12, low + 0.02, 0.04, DOOR);
+    f.tri(GNEISS, [s * LONG, EAVE, -HALF], [s * LONG, EAVE, HALF], [s * LONG, RIDGE, 0], [s, 0, 0]); // the gables, stone up to the ridge
   }
+  board(-end, -lip); board(-end, lip); board(end, -lip); board(end, TOWER[2] + 0.1);
   // Windows close under the eaves: three on the south side, as in the photograph, and four on the north; one high up in the choir's wall
   for (const x of [-5.6, -1.2, 3]) f.window(x, HALF, 0, 1, 1.45, 1.25, 1.15, PANE);
   for (const x of [-6, -2, 2, 6]) f.window(x, -HALF, 0, -1, 1.45, 1.25, 1.15, PANE);
