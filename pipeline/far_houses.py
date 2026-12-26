@@ -513,6 +513,15 @@ def read(raw, survey, name, area):
     return [arcade({**b, **KINDS.get(named(b, KINDS), {})}) for b in found]
 
 
+HANDED_OVER = json.loads((far_layers.HERE / "far" / "savedalen-west.json").read_text(encoding="utf-8"))["boxes"]  # the villas of Partille west of x 5800, which western_villas.py makes off the photo of 2021
+
+
+def handed_over(b):
+    xs, ys = b["r"][0][::2], b["r"][0][1::2]
+    x, z = (min(xs) + max(xs)) / 20, -(min(ys) + max(ys)) / 20
+    return any(x0 < x < x1 and z0 < z < z1 for x0, z0, x1, z1 in HANDED_OVER)
+
+
 def main(raw, data, only=None):
     def survey(name):
         return raw / (f"city-{name}" if name in GROUNDS else "city-far")
@@ -529,7 +538,7 @@ def main(raw, data, only=None):
         else:
             found = [b for name, area in AREAS.items() for b in read(raw, survey(name), name, area)]
         lists_have = {str(b["r"]) for b in far_layers.listed()}
-        far_layers.write_areas([b for b in found if str(b["r"]) not in lists_have])
+        far_layers.write_areas([b for b in found if str(b["r"]) not in lists_have and not handed_over(b)])
     found = far_layers.main(data)
     print(f"{len(found)} houses, {sum('e' in b for b in found)} measured, {sum('k' in b for b in found)} roofs")
 
