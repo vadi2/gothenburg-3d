@@ -149,9 +149,9 @@ export default {
       const [ya, yb] = [a, b].map((p) => { const q = beyond(run, p, side); return Math.max(p.y - 0.1, (q?.run === next.run ? q : next).y - 0.02); });
       soup.quad(...at(a, a.hw * side, a.y - 0.1), ...at(b, b.hw * side, b.y - 0.1), ...at(b, b.hw * side, yb), ...at(a, a.hw * side, ya), 'concrete');
     }
-    /** Two tunnels side by side in one hall, but not level: a low wall along the higher floor, as outside, and a face up to the higher ceiling. */
+    /** Two tunnels side by side in one hall, but not level: a low wall along the higher floor of a path beside a street, as outside, and a face up to the higher ceiling. */
     function step(run, a, b, side, next) {
-      const level = lift(run), other = [a, b].map((p) => (beyond(run, p, side, true) ?? next)), [na, nb] = other.map((q, i) => q.y - [a, b][i].y), up = lift(next.run) - level, kerb = Math.min(na, nb) > 0.3 ? 0.6 : 0, roof = high(next.run), top = high(run);
+      const level = lift(run), other = [a, b].map((p) => (beyond(run, p, side, true) ?? next)), [na, nb] = other.map((q, i) => q.y - [a, b][i].y), up = lift(next.run) - level, kerb = run.street && next.run.path && Math.min(na, nb) > 0.3 ? 0.6 : 0, roof = high(next.run), top = high(run);
       const face = (a0, a1, b0, b1, o = 0, i = 0) => { if (Math.max(a1 - a0, b1 - b0) + i > 0.03) { const corners = [[a, o, a0], [b, o, b0], [b, o + i, Math.max(b0, b1)], [a, o + i, Math.max(a0, a1)]]; inner.quad(...corners.map(([p, off, y]) => at(p, (p.hw + off) * side, p.y + y)), light(a.d), light(b.d), IN.concrete, ...corners.map(([p, off, y]) => [p.d, (p.hw + off) * side, y])); } };
       face(level, level + na + up + kerb, level, level + nb + up + kerb);
       face(Math.min(top, na + roof), top, Math.min(top, nb + roof), top);
