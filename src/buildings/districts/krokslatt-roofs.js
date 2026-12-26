@@ -9,7 +9,7 @@ import { LAMELLA, PLAIN } from '../styles.js';
 const RED = '#8e443a', DUSKY = '#965854', TILE = '#b07048', WHITE = '#cfccc4', PALE = '#b4cbc3', SNOW = '#d9dbda'; // sheet on dormers; chimneys; a white roof
 const ORANGE = '#d98a5c', CLAY = '#c8916f'; // tiles, before the game darkens them
 const BLUE = '#66757f', GREY = '#737c80', PLANTED = '#94803f', BROWN = '#5e4336'; // sheet and felt in the sun
-const HAZE = '#a9bac4', DUST = '#9c7468', INK = '#7d8790', CREAM = '#cdc7b7'; // more sheet: pale blue, pinkish brown, the grey of dark felt in the sun, cream
+const HAZE = '#a9bac4', DUST = '#9c7468', INK = '#7d8790', CREAM = '#cdc7b7', BRIGHT = '#a84f38'; // more sheet: pale blue, pinkish brown, the grey of dark felt in the sun, cream, brick red
 const FROST = '#c3cbd0', LIFT = '#a9b0b4', WORN = '#b57f73'; // a whole roof of pale sheet; tops of lifts; chimneys of worn brick
 
 export const LOOKS = {
@@ -23,6 +23,8 @@ export const LOOKS = {
   // The preschool: mint green walls, the photo shows them because it leans; two storeys. The windows are a guess, posts of pale wood along its yard are left out.
   krokRoofPreschool: { style: LAMELLA, walls: ['#b1c6bc'], hall: 2, roof: 'flat', fresh: 1, noPlant: 1, plain: 1 },
   krokRoofSteps: { ...BURAS.burasLong, walls: ['#dedad0'], ridge: [0.155, 0.988] }, // Fridkullagatan's stepped house: white gables in the photo; its fronts are guesses
+  // The two by the school: white fronts with four stacks of balconies, seen because the photo leans; the colour of the balconies is a guess.
+  krokRoofFourStacks: { ...BURAS.burasPaleHipped, walls: ['#e4e0d4'], balcony: { cols: ['#b7b3a6'], to: [0, -1], at: [0.14, 0.37, 0.61, 0.86], every: 1, from: 0 } },
   krokRoofDormers: { ...BURAS.burasDormers, dormers: undefined },
   krokSawRoof: { style: LAMELLA, walls: ['#d8d2c2'], roof: 'gabled', pitch: 0.5, grounded: 1, balcony: { cols: ['#b9c4c8'], to: [-0.95, 0.3], at: [0.5], wide: 1, every: 1, from: 0 } }, // walls and balconies: guesses
   krokSawAnnex: { style: PLAIN, walls: ['#c9c3b4'], roof: 'flat' },
@@ -218,6 +220,14 @@ const ROOFS = [
   [1719, 3045.3, { look: 'krokRoofSteps', felt: '#b89380', bare: 1, tops: [box(3.4, 3.6, CREAM, [-5.7, 3.7, -5.7, 0, -4.6, -3.7, 5, 1.1, 5, -3.2]), stack(1, 1, 1.3, [-1.6, 3.6, -0.4, 3.8, 0, -2.2], WORN)] }],
   [1716.3, 3054.6, { look: 'krokRoofSteps', felt: '#b08f7d', bare: 1, tops: [box(3.6, 3.4, CREAM, [-4.4, -0.5]), stack(1, 1, 1.3, [0, 2.4, 0, -2.2], WORN)] }],
   [1712.4, 3074.1, { look: 'krokRoofSteps', felt: '#c59479', bare: 1, tops: [box(3.4, 3.4, CREAM, [12.7, 3]), stack(0.9, 1, 1.3, [-14.1, 0.1, -8.1, -0.4, -3.1, -0.3, -5.4, 2.1, 3.1, 1.4, 7.7, -0.4, 12.6, -0.2], WORN)] }],
+  // Hipped roofs by the school: to the wood in the north one broad red dormer, a small one on each hip; on the western of the two strips of glass under the ridge.
+  [1599, 3037, { look: 'krokRoofFourStacks', tops: [box(3.2, 3.4, BRIGHT, [-0.2, 2.8]), box(1.5, 1.6, BRIGHT, [-14, 0.8, 14, 0.8]), stack(0.7, 0.7, 0.9, [-4.4, 2, 4, 2], WORN)] }],
+  [1561, 3017, { look: 'krokRoofFourStacks', tops: [
+    box(3.2, 3.4, BRIGHT, [0, 2.8]), box(1.5, 1.6, BRIGHT, [-14.2, 0.8, 14.2, 0.8]), pane(6.2, 0.8, [-7.2, 1.3]), pane(4.4, 0.8, [8.2, 1.3]), stack(0.7, 0.7, 1, [-4, 1.6, 4.4, 1.6], WORN),
+  ] }],
+  [1525, 2993, { tops: [stack(1, 1, 1.8, [-8.6, 2.1]), box(1.3, 1.4, SNOW, [-13.4, 1.2])] }],
+  [1804, 2986, { tops: [stack(0.9, 0.9, 1.2, [-1.3, 10, 12.2, -1.8, 10.7, -5.8])] }],
+  [1425, 3001, { tops: [stack(1.2, 1, 1.3, [-16.5, 1.6, -9, 1.7, 4.3, 1.4, 18.5, 1.4], WHITE), stack(1.9, 1.7, 1.5, [-3.2, 0.5, 11, 0.4], GREY), stack(0.6, 0.6, 0.7, [-12.8, -3.7, 1.5, -3.9, 15.2, -4])] }],
   // Their neighbours: chimneys, no roof windows.
   [1186, 2771, { tops: [stack(1, 1.4, 1.3, [-13.9, 0.2, -7.3, -0.2, -1.1, 0, 5.3, 0.1, 11.7, 0.3])] }],
   [1217, 2774, { tops: [stack(1, 1.4, 1.3, [-12.7, 0, -5.7, 0, 0.9, 0.6, 7.2, 0])] }],
