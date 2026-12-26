@@ -30,3 +30,4 @@ All of it is built by `pipeline/mapped_places.py` from one short file for each p
 
 The ground of the game ends at x 6368 and z 6752: no place goes beyond that.
 Left out though a map has them: a house in the middle of the playground on Alkegatan (seen from a satellite only), and three small ones on the road through the recycling centre.
+Slottsviken by Rådasjön (6293,5224): of wood, 1890s, by Louis Enders, in a "German castle style"; its Blockhuset (6313,5158): notched logs, 1930s (sv.wikipedia.org/wiki/Slottsviken). Colours, storeys and roofs of both are guesses, and the castle has no tower here because no source we may use shows one.

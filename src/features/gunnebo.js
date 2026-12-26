@@ -3,15 +3,17 @@
 // Outlines from OpenStreetMap; heights, windows and colours read off photos on Wikimedia Commons (only looked at): docs/reference/gunnebo.md.
 // The two houses are in public/data/far-houses.json, but eastern-estates.js leaves them to this file.
 import * as THREE from 'three';
+import { pointInRing } from '../core/geo.js';
 import { createSites, paint } from '../core/landmark-kit.js';
+import { farParks } from '../yards/far-parks.js';
 import { at, edges, facade, rect } from './landmarks/facade.js';
 
 const BOARDS = paint('#c8b186', 'lap'), TRIM = paint('#d2bf96', 0), RED = paint('#b0573f', 'ochre'), COPPER = paint('#7f9f8e', 'copper'), TIN = paint('#4b5052', 'copper');
-const WHITE = paint('#e8e6de', 0), FRAME = paint('#8d9496', 0), DOOR = paint('#8b9294', 'wood'), STONE = paint('#a29c90', 0), RUBBLE = paint('#87827a', 'rubble'), INSIDE = paint('#6b4a34', 'wood'), WATER = paint('#2f4540', 'water');
+const WHITE = paint('#e8e6de', 0), FRAME = paint('#8d9496', 0), DOOR = paint('#8b9294', 'wood'), STONE = paint('#a29c90', 0), RUBBLE = paint('#87827a', 'rubble'), INSIDE = paint('#6b4a34', 'wood');
 
 // Each with the middle of its outline on the map, where its plan begins, how far that is turned (degrees), and the spot whose ground is height 0. In the plans x runs along the north front to the east, z to the garden.
 const HOUSES = [
-  { name: [5447.15, 5482.9], from: [5447.2, 5482.9], turn: 13.7, level: [[0, -14], [-6, -13], [6, -13]], build: manor },
+  { name: [5447.15, 5482.9], from: [5447.2, 5482.9], turn: 13.7, level: [[0, -14], [-6, -13], [6, -13]], build: manor, pond: [5474.3, 5602.3] },
   { name: [5502.5, 5570.55], from: [5502.5, 5571], turn: 13, level: [[-12, -10], [-12, -4]], build: orangery },
 ];
 
@@ -35,11 +37,14 @@ export default {
     const { kit, mat } = await createSites(ctx, 'gunnebo', { closed: true });
     const buildAll = async (add) => {
       if (!ctx.terrain?.beyond) throw new Error('no ground beyond the map');
-      for (const { from, turn, level, build } of HOUSES) {
+      const { waters } = await farParks(ctx), drawn = ctx.terrain.surfaceAt ?? ctx.heightAt; // the rim of the pond lies on the ground as it is drawn
+      for (const { from, turn, level, build, pond } of HOUSES) {
         const angle = (turn * Math.PI) / 180, cos = Math.cos(angle), sin = Math.sin(angle), world = ([x, z]) => [from[0] + x * cos + z * sin, from[1] - x * sin + z * cos];
         const ground = level.reduce((s, q) => s + ctx.heightAt(...world(q)), 0) / level.length;
+        const shore = pond && waters.find((w) => pointInRing(...pond, w.rings[0]))?.rings[0]; // [x, z, ...] in m
+        const plan = shore && Array.from({ length: shore.length / 2 }, (_, i) => { const x = shore[2 * i] - from[0], z = shore[2 * i + 1] - from[1]; return [x * cos - z * sin, x * sin + z * cos]; });
         const p = kit.parts(), f = facade(p, 7);
-        const standing = build(p, f, ([x, z]) => ctx.heightAt(...world([x, z])) - ground); // [outline, height in m] of all that comes up from the ground
+        const standing = build(p, f, ([x, z]) => ctx.heightAt(...world([x, z])) - ground, plan && ((p, f) => rim(p, f, (q) => drawn(...world(q)) - ground, plan))); // [outline, height in m] of all that comes up from the ground
         f.done();
         const mesh = new THREE.Mesh(p.merge(), mat);
         mesh.name = `gunnebo-${build.name}`;
@@ -91,7 +96,7 @@ function light(f, x, z, nx, nz, y, w, h, { roof = 0, ...o } = {}) {
   if (roof === 'gable') f.pediment(x, z, nx, nz, w + 0.3, y + h + 0.56, 0.36, -0.02, TRIM, TRIM, TRIM, 0.2);
 }
 
-function manor(p, f, ground) {
+function manor(p, f, ground, pond) {
   const X = 11.3, N = -10.3, S = 9.4, R = 4.9, OUT = 11.7, L = 5.65, BACK = -7.4, TOP = 7.5, LOW = -6; // the block, the bay in the garden front, the loggia
   const block = rect(-X, X, N, S), cut = [[-X, N], [-L, N], [-L, BACK], [L, BACK], [L, N], [X, N], [X, S], [-X, S]], bay = rect(-R, R, S - 1, OUT);
   const wings = [rect(-14, -X + 0.1, -6.9, 6.3), rect(X - 0.1, 14, -6.9, 6.3)];
@@ -169,20 +174,27 @@ function manor(p, f, ground) {
     for (const z of [a, b]) slopingRail(p, [s * (W + 0.1), FLOOR, z], [s * (W + run), FLOOR - down, z]);
     flights.push([rect(Math.min(s * W, s * (W + run)), Math.max(s * W, s * (W + run)), a, b), 1.5]);
   }
-  const pond = pool(p, f, ground);
-  return [pond, [block, EAVES], [bay, EAVES], ...wings.map((ring) => [ring, EAVES]), [arcade, FLOOR + 1], ...flights, [rect(-7.3, 7.3, N - 1.8, N), FLOOR]];
+  pond?.(p, f);
+  return [[block, EAVES], [bay, EAVES], ...wings.map((ring) => [ring, EAVES]), [arcade, FLOOR + 1], ...flights, [rect(-7.3, 7.3, N - 1.8, N), FLOOR]];
 }
 
-/** The round pond at the end of the garden, in a rim of stone: as the map has it, 17 m wide. */
-function pool(p, f, ground) {
-  const X = -1.9, Z = 122.4, R = 8.4, ring = Array.from({ length: 28 }, (_, i) => [X + R * Math.cos((i * Math.PI) / 14), Z + R * Math.sin((i * Math.PI) / 14)]);
-  const y = Math.max(...ring.map((q) => ground(q)), ground([X, Z])) + 0.06;
-  p.cyl(R - 0.2, R - 0.2, 0.1, 28, WATER, X, y, Z);
-  for (const [i, a] of ring.entries()) { const b = ring[(i + 1) % 28], out = (q, r) => [X + ((q[0] - X) * r) / R, Z + ((q[1] - Z) * r) / R], [c, d] = [out(b, R - 0.45), out(a, R - 0.45)];
-    const q = (u, v, h) => [[u[0], h, u[1]], [v[0], h, v[1]]], n = [(a[0] + b[0]) / 2 - X, 0, (a[1] + b[1]) / 2 - Z].map((k) => k / R), top = y + 0.22;
-    const face = (u, v, y0, m) => f.quad(STONE, ...q(u, v, y0), ...q(v, u, top), m);
-    f.quad(STONE, ...q(a, b, top), ...q(c, d, top), [0, 1, 0]); face(a, b, y - 3, n); face(c, d, y - 0.1, n.map((k) => -k)); }
-  return [ring, y + 0.22];
+/** A low rim of stone round the pond at the end of the garden. The pond itself, its water and its outline are those of far-parks.json: `ring`, [x, z] of its corners in this plan. */
+function rim(p, f, ground, ring) {
+  const n = ring.length, mid = [0, 1].map((k) => ring.reduce((s, q) => s + q[k], 0) / n);
+  const line = ring.flatMap(([x, z], i) => { // in pieces of half a metre, as the ground bends
+    const [u, w] = ring[(i + 1) % n], many = Math.max(1, Math.round(Math.hypot(u - x, w - z) / 0.5));
+    return Array.from({ length: many }, (_, k) => [x + ((u - x) * k) / many, z + ((w - z) * k) / many]);
+  });
+  const corners = line.map(([x, z]) => {
+    const r = Math.hypot(x - mid[0], z - mid[1]), to = [(x - mid[0]) / r, (z - mid[1]) / r], y = ground([x, z]);
+    return { to, y, in: [x - to[0] * 0.15, z - to[1] * 0.15], out: [x + to[0] * 0.35, z + to[1] * 0.35] };
+  });
+  for (const [i, a] of corners.entries()) {
+    const b = corners[(i + 1) % line.length], up = 0.24, at3 = (c, side, h) => [c[side][0], c.y + h, c[side][1]], out = [a.to[0] + b.to[0], 0, a.to[1] + b.to[1]].map((v) => v / 2);
+    f.quad(STONE, at3(a, 'in', up), at3(b, 'in', up), at3(b, 'out', up), at3(a, 'out', up), [0, 1, 0]);
+    f.quad(STONE, at3(a, 'out', -0.5), at3(b, 'out', -0.5), at3(b, 'out', up), at3(a, 'out', up), out);
+    f.quad(STONE, at3(a, 'in', -0.3), at3(b, 'in', -0.3), at3(b, 'in', up), at3(a, 'in', up), out.map((v) => -v));
+  }
 }
 
 /** Its front looks west over the garden: two pavilions with three arches between them. Behind the southern one runs the wing for the plants, with glass to the south. */

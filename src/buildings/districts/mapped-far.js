@@ -14,6 +14,8 @@ export const LOOKS = {
   // Round Gunnebo: the wings before the manor and the other old houses are white boards under tiles (Wikimedia Commons, docs/reference/gunnebo.md); the barns are a guess
   mapEstate: { style: WOOD, walls: ['#e6ded6'], roof: 'gabled', pitch: 0.6 }, mapEstateHut: { style: PLAIN, walls: ['#e6ded6', '#8c4a3a'] },
   mapBarn: { style: PLAIN, walls: ['#8c4235'], roof: 'gabled', pitch: 0.55 },
+  // Slottsviken's Blockhuset by Rådasjön, 1930s: notched logs (Wikipedia, sv:Slottsviken); their colour is a guess
+  mapLogs: { style: WOOD, walls: ['#5d4433'], roof: 'gabled', pitch: 0.5 },
 };
 
 export const settle = () => 0; // nothing to look for

@@ -16,6 +16,8 @@ Built anew after Carlberg's drawings: the same paint, two pavilions with three o
 - The farm to the east: no photo seen. Red barns under tiled roofs are a guess.
 
 ## The garden
+The round pond and its water are drawn by the city (`far-parks.json`); `gunnebo.js` adds its rim of stone.
+
 South of the house a parterre on the axis, paths of **gravel**, clipped lime hedges and linden walks; the forecourt is gravel too. Urns and white benches along the lawns (not built). The maps give the paths and the hedges.
 
 Everything not named here is made up by `pipeline/mapped_places.py`, see [molndal-mapped.md](molndal-mapped.md).
