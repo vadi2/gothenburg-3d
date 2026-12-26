@@ -1,7 +1,7 @@
 // The Standard / Cinematic switch brings the player back to the same place, time and weather. cinematic.mjs tests the
 // whole city in Cinematic; apart, each has its own time limit. Build first (npm run build).
 // Usage: node tests/quality.mjs [outDir]
-// run-all: 36 s, 1.4 GB
+// run-all: 36 s, 1.9 GB
 import { readFileSync, readdirSync } from 'node:fs';
 import { startUndrawn } from './lib/frames.mjs';
 import { check, finish, open, page, ready, state } from './lib/quality-page.mjs';
