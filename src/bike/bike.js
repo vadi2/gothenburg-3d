@@ -68,6 +68,7 @@ export function createBike(ctx) {
           const { y } = player.position;
           return !(Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 1) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3)
             || ctx.penAt?.(px, pz) || ctx.roofAt(px, pz) || ctx.postAt?.(px, pz, RADIUS)
+            || [1, -1].every((way) => [2, 3.7].some((d) => ctx.parkedAt?.(px + Math.sin(player.heading) * d * way, pz + Math.cos(player.heading) * d * way, y, 0.3))) // an empty bay with a car before it and one behind
             || ctx.nearestRoad(px, pz, 12, (s) => ['motorway', 'trunk'].includes(s.cls))); // Älvsborgsbron
         };
         if (free(x, z)) return true;
