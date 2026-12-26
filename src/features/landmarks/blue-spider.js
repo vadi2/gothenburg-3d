@@ -17,7 +17,7 @@ const circle = (x, z, r, n) => Array.from({ length: n }, (_, i) => { const [a, b
 const fin = (i, inner = INNER[0][1]) => { const [c, s] = turn(i, FINS, 1, FIRST); return [[OUT, -HALF], [OUT, HALF], [inner, HALF], [inner, -HALF]].map(([r, w]) => [c * r - s * w, s * r + c * w]); };
 
 export default [
-  { name: 'Blå spindeln', at: [-4727, -1779], origin: [-4726.8, -1778.8], heading: 0, open: true, unplanted: true, build: tower,
+  { name: 'Blå spindeln', at: [-4728, -1782], origin: [-4728.3, -1781.9], heading: 0, open: true, unplanted: true, build: tower,
     solids: [circle(0, 0, SHAFT, 10), ...Array.from({ length: FINS }, (_, i) => fin(i))] },
 ];
 
