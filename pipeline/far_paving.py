@@ -27,8 +27,8 @@ def shape(rings):
     return shapely.make_valid(shapely.Polygon(rings[0], rings[1:]))
 
 
-def laid(place):
-    """The ground that src/yards/ paves already, apart from what this script wrote for the place, as one shape, x east and y north. Needs node: some of it is worked out there."""
+def laid(place, area):
+    """The ground in the area that src/yards/ paves already, apart from what this script wrote for the place, as one shape, x east and y north. Needs node: some of it is worked out there."""
     yards = HERE.parent / "src/yards"
     files = json.dumps([f.as_uri() for f in [*sorted(yards.glob("*.js")), *sorted((yards / "far").glob("*.js"))] if f.name not in ("far.js", f"{place}-paving.js")])
     ask = f"""const out = [];
@@ -37,7 +37,8 @@ for (const m of await Promise.allSettled({files}.map((f) => import(f)))) for (co
 console.log(JSON.stringify(out));"""
     found = json.loads(subprocess.run(["node", "--input-type=module", "-e", ask], capture_output=True, text=True, check=True).stdout)
     print(len(found), "yards and courts are there already")
-    return shapely.union_all([shape([[(x, -z) for x, z in r] for r in rings]) for rings in found])
+    shapes = np.array([shape([[(x, -z) for x, z in r] for r in rings]) for rings in found])
+    return shapely.union_all(shapes[shapely.intersects(shapes, area)])
 
 
 def streets(source, area):
@@ -83,9 +84,9 @@ def main(raw, data, *places):
     far_layers.main(data)
     drawn = garden_paving.ribbons
     for place in places:
-        there_already = laid(place)
         asked = json.loads((HERE / "far" / f"{place}.json").read_text())
-        area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in asked.get("drives", asked.get("ground", asked["boxes"]))])
+        area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in asked.get("drives", asked["boxes"])])
+        there_already = laid(place, area)
         garden_paving.outlines = lambda: {place: area}
         garden_paving.DISTRICTS, garden_paving.PART, garden_paving.BARE = [place], {}, asked.get("bare") or [(0, 0)]
         mapped = streets(raw / f"streets-{place}.parquet", area)

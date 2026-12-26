@@ -20,16 +20,12 @@ from plot_edges import cut, once, outskirts
 BOXES = [(-6050, -6750, -5008, -2400), (-5008, -6750, -4450, -5168)]  # m east and north: west, south, east, north; the ground is drawn as far as z 6752
 UNIT = 0.5  # m
 SHORTEST = 2  # m
-
-
-def ground(place):
-    """The boxes for hedges and paving: a place may have more of them than for houses."""
-    return place.get("ground", place["boxes"])
+WIDER = {"utby-west": [(4400, -3900, 5000, -2670)]}  # x0, z0, x1, z1, m: hedges in more than the "boxes" of the place, where others have built the houses already
 
 
 def main(raw="data-raw", out="public/data", *only):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
-    asked = {p.stem: [shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in ground(json.loads(p.read_text()))] for p in sorted((far_layers.HERE / "far").glob("*.json")) if not p.stem.endswith("-houses")}
+    asked = {p.stem: [shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in WIDER.get(p.stem) or json.loads(p.read_text())["boxes"]] for p in sorted((far_layers.HERE / "far").glob("*.json")) if not p.stem.endswith("-houses")}
     lands = {place: shapely.union_all(boxes) for place, boxes in asked.items()}
     traced = {p.stem: [shapely.LineString(np.reshape(h, (-1, 2)) * [1, -1]) for h in json.loads(p.read_text())] for p in sorted((far_layers.HERE / "far" / "hedges").glob("*.json"))}
     lands |= {place: shapely.union_all(lines).buffer(1) for place, lines in traced.items()}  # so that the houses and streets by them count
