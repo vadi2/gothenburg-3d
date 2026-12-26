@@ -135,7 +135,19 @@ export default {
       const cuts = [0, ...turns(free), ...turns(tight), 1].sort((p, q) => p - q);
       // A sliver of wall with the open road before and behind it is a post in the way: in a bend a hand's breadth belongs to neither stretch of that road.
       const hand = 0.5 / Math.hypot(b.x - a.x, b.z - a.z), post = (t, u) => u - t < hand && !free(t - hand) && !free(u + hand);
-      for (let i = 0; i + 1 < cuts.length; i++) if (cuts[i + 1] - cuts[i] > 0.01 && !post(cuts[i], cuts[i + 1]) && free(Math.min(0.98, Math.max(0.02, (cuts[i] + cuts[i + 1]) / 2)))) openWall(run, cuts[i] ? between(a, b, cuts[i]) : a, cuts[i + 1] < 1 ? between(a, b, cuts[i + 1]) : b, side);
+      for (let i = 0; i + 1 < cuts.length; i++) {
+        const [t, u] = [cuts[i], cuts[i + 1]], from = t ? between(a, b, t) : a, to = u < 1 ? between(a, b, u) : b;
+        if (u - t <= 0.01) continue;
+        if (!post(t, u) && free(Math.min(0.98, Math.max(0.02, (t + u) / 2)))) openWall(run, from, to, side);
+        else if (run.path) sill(run, from, to, side);
+      }
+    }
+    /** Below a path that comes in from the side and has climbed already: one would see through under it. */
+    function sill(run, a, b, side) {
+      const next = beyond(run, between(a, b, 0.5), side);
+      if (!next?.run.path || !joins(run, between(a, b, 0.5), next)) return;
+      const [ya, yb] = [a, b].map((p) => { const q = beyond(run, p, side); return Math.max(p.y - 0.1, (q?.run === next.run ? q : next).y - 0.02); });
+      soup.quad(...at(a, a.hw * side, a.y - 0.1), ...at(b, b.hw * side, b.y - 0.1), ...at(b, b.hw * side, yb), ...at(a, a.hw * side, ya), 'concrete');
     }
     /** Two tunnels side by side in one hall, but not level: a low wall along the higher floor, as outside, and a face up to the higher ceiling. */
     function step(run, a, b, side, next) {
@@ -179,11 +191,12 @@ export default {
       const near = (q) => q && (q.run.street || q.run.path) && Math.abs(q.y - p.y) < 1;
       return [beyond(run, p, side, true), beyond(run, p, side, false, WALL), beyond(run, p, side, true, WALL)].find(near) ?? null;
     }
+    /** Does that path come in from the side? Then it has climbed from the middle of this one already. */
+    function joins(run, p, next) { return !!run.path && !!next.run.path && Math.abs(next.nx * p.nx + next.nz * p.nz) < 0.5; }
     /** No wall here: open towards the road beside it, or held up by its own wall, or towards a street on the ground. */
     function opens(run, p, side) {
       const next = besideOpen(run, p, side);
-      const joins = next && run.path && next.run.path && Math.abs(next.nx * p.nx + next.nz * p.nz) < 0.5; // it comes in from the side, and has climbed from the middle of this one already
-      if (next) return next.y - p.y < (joins ? 0.9 : 0.3);
+      if (next) return next.y - p.y < (joins(run, p, next) ? 0.9 : 0.3);
       const tube = p.d < 1 && beyond(run, p, side, true); // right at the mouth: the tunnel may be wider than this road
       return tube && Math.abs(tube.y - p.y) < 1 ? true : !run.rail && p.depth < 0.3 && T.level(p.x + p.nx * (p.hw + 0.05) * side, p.z + p.nz * (p.hw + 0.05) * side, -0.3);
     }
