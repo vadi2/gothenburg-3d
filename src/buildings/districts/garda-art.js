@@ -4,9 +4,9 @@ const PALE = '#cdb79a', WHITE = '#e2e2dc';
 
 export const GARDA = {
   /** Brick with large windows close together, one about every `every` metres and `w` wide. `rows`: [sill, top] of each row, `lines`: [from, to] of the pale courses between them, all in metres;
-   * `attic`: the height of a row of five upright openings over every window, just below the roof; `panels`: the same between two rows, from and to. */
+   * `attic`: the height of a row of five upright openings over every window, just below the roof; `panels`: [from, to] of a row of four pale upright strips over every window, between two rows. */
   mill({ paint, brick, flat, pane, box }, { wall, every, w, rows, lines, attic, panels }, { L, foot, eaves }) {
-    const n = Math.max(1, Math.round(L / every)), bw = L / n, half = Math.min(w, bw - 0.7) / 2;
+    const n = Math.round(L / every), bw = L / n, half = Math.min(w, bw - 0.7) / 2;
     brick(wall); flat(0, L, foot, eaves, 0.02);
     paint(PALE); for (const [y0, y1] of lines) box(0, L, y0, y1, 0.07);
     /** `q` upright slits in a row round `m`. */

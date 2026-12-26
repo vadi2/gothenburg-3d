@@ -14,7 +14,7 @@ const render = (wall, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof:
 const homes = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', ...more }); // like render(), but the shared code may add balconies
 const bands = (wall, more) => ({ style: MODERN, walls: [wall], brick: 1, seed: 60, roof: 'flat', ...more }); // upright windows between piers of brick
 const boards = (wall, more) => ({ style: WOOD, walls: [wall], roof: 'gabled', ...more });
-const LONG_HOUSE = brick([OLD[0]], { roof: 'gabled', pitch: 0.2, sheet: '#5f6b71', felt: '#5f6b71', hall: 3, sober: 1, art: [LONG] });
+const LONG_HOUSE = brick([OLD[0]], { roof: 'gabled', pitch: 0.2, sheet: '#5f6b71', hall: 3, sober: 1, art: [LONG] });
 
 export const LOOKS = {
   // A ground floor of brick or render under two floors of upright boards, and nobody has painted them for a long time: the shader's wear
@@ -48,7 +48,7 @@ export const LOOKS = {
   spinningRed: brick(OLD, { roof: 'gabled', sheet: '#8b3f3c', hall: 3 }),
   spinningLow: brick(OLD, { roof: 'gabled', sheet: '#8b3f3c', hall: 1 }),
   spinningGrey: brick(OLD, { roof: 'hipped', sheet: '#66686a', hall: 1 }),
-  spinningTwo: brick(OLD, { roof: 'gabled', ridge: [0.23, -0.97], pitch: 0.45, sheet: '#8b3f3c', felt: '#8b3f3c', hall: 2, sober: 1 }),
+  spinningTwo: brick(OLD, { roof: 'gabled', ridge: [0.23, -0.97], pitch: 0.45, sheet: '#8b3f3c', hall: 2, sober: 1 }),
   belts: brick(['#8f4f3f'], { roof: 'gabled', sheet: '#8b3f3c', hall: 3, // Remfabriken; its end towards the garden is white, without a window
     art: [{ kind: 'rows', near: [1466, -477.5], wall: '#dcdbd4', rows: [] }], frontons: [{ at: [1466, -477.5], bays: 3, deep: 6, wall: '#dcdbd4', edge: '#dcdbd4', sheet: '#8b3f3c', gable: [[1, 0], [0, 1.8]] }] }),
   beltsTwo: brick(['#8f4f3f'], { deck: ['#5d6266'], hall: 2 }), // Remfabriken
@@ -103,12 +103,12 @@ const HOUSES = [
   [1639, -540, 'gardaBands'], [1745, -461, 'gardaDarkRed'], [1727, -426, 'gardaDark'], [1753, -424, 'gardaDark'], // Vestagatan
 ];
 
-/** The red sheet over the two fire walls at the north end of the spinning mill's long house, a strip on each slope. */
+/** The red sheet over the fire walls at both ends of the northern part of the spinning mill's long house, a strip on each slope. */
 const FIRE_WALLS = { kind: 'pane', col: '#9a4b3b', w: 0.6, d: 9.6, at: [1546.7, 520.5, 1556.6, 518.8, 1554.8, 559, 1564.6, 557.4] };
 
 /** Sets look and height of the houses above. Returns how many were found. */
 export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES, LOOKS), long = buildings.find((b) => b.look === 'spinningNorth');
-  if (long) { long.tops = [FIRE_WALLS]; long.panes = ''; }
+  if (long) long.tops = [FIRE_WALLS];
   return n;
 }

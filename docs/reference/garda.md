@@ -36,7 +36,7 @@ copper: Drivhuset, 1620,208, the front of Gårda Fabriker, Tomten's corner at th
 the offices on Johan Willins gata. The program behind `pipeline/roofs.json` calls 1510,597 flat; it is an old hipped roof.
 
 ## Towers
-- The spinning mill's stands on the east side of the house of 1910, at 1514,571, about 7.5 m square [aerial photo]: brick to a little over the eaves, then a curved skirt of red sheet, a lantern and a cap with a pole [study, p. 38]. The square house in the yard at 1557,605 is only a stair under a plain red pyramid; the tower stood there in the game until 26 December.
+- The spinning mill's stands on the east side of the house of 1910, at 1515,571, about 7.5 m square [aerial photo]: brick to a little over the eaves, then a curved skirt of red sheet, a lantern and a cap with a pole [study, p. 38]. The square house in the yard at 1557,605 is only a stair under a plain red pyramid; the tower stood there in the game until 26 December.
 - Tomten's is at 1530,722, about 4.5 m square [aerial photo]. Its shadow is 2.2 times as long as that of the 12.5 m eaves, so the brick ends at about 27 m; two green skirts and a needle bring it
   to about 46 m, by the proportions in the study's photo from the south (p. 43).
 

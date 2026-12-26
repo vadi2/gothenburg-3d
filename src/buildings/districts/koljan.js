@@ -1,4 +1,4 @@
-// Kvarteret Koljan on Artillerigatan in Gamlestaden, across from SKF's old factory: landshövdingehus of 1916 and 1917 with new fronts since the 1980s, docs/reference/gamlestaden.md.
+// Kvarteret Koljan on Artillerigatan in Gamlestaden, across from SKF's old factory: landshövdingehus of 1916 and 1917 with new fronts since the 1980s, and two houses north of them, of unknown year, docs/reference/gamlestaden.md.
 // The arched gables stand where the city's aerial photo of 2025 shows their roofs, and look as they do on two oblique air photos in the city's plan for Hornsgatan.
 // Dormers, roof windows and fire walls are read by eye off the aerial photo, to about half a metre; the row over the southern wing's yard side is evenly spaced, as that slope lies in shade.
 import { LANDSHOVDING } from '../styles.js';
@@ -7,7 +7,7 @@ import { settleHouses } from './settle.js';
 const ORANGE = '#cc825e', RED = '#a65f50', BROWN = '#7d665c', SHEET = '#a2543f', WHITE = '#dedcd5', WALL = '#4a312b';
 const ARCH = [[1, 0], [0.96, 0.55], [0.85, 1.1], [0.66, 1.65], [0.4, 2.05], [0, 2.2]]; // share of half the width, metres above the eaves
 const arch = (at, bays = 2, more) => ({ at, bays, deep: 4.5, gable: ARCH, wall: WHITE, edge: WHITE, sheet: SHEET, lights: [[-0.5, 0.45, 0.7, 1.15], [0.5, 0.45, 0.7, 1.15]], ...more });
-const house = (more) => ({ style: LANDSHOVDING, plain: 1, sober: 1, walls: [WHITE], foot: [3.07, '#95695b', 1], roof: 'gabled', tiles: 1, stack: 0, lights: 0, ...more });
+const house = (more) => ({ style: LANDSHOVDING, plain: 1, sober: 1, walls: [WHITE], foot: [3.07, '#95695b', 1], roof: 'gabled', tiles: 1, ...more });
 
 export const LOOKS = {
   koljan: house({
@@ -37,7 +37,7 @@ const HOUSES = [
       2742, -2487.5, 2747.5, -2489.7, 2745.5, -2478.8, 2751, -2480.9, 2680.3, -2491.8, 2685.7, -2493.7, 2674.2, -2465.6, 2680, -2467.9, 2680.9, -2448.4, 2686.5, -2450.4), col: WALL },
   ]],
   [2675, -2571, 'koljanRed', RED, [
-    box(1.6, 3, RED, 2658.5, -2569.9, 2668, -2573.4, 2671, -2574.9, 2678.5, -2577.7, 2687.5, -2581.4), box(2.9, 3, RED, 2661.2, -2570.9, 2674, -2575.9, 2683.2, -2579.4), pane(1.2, 1.3, 2665, -2572.1, 2680.7, -2578.4),
+    box(1.6, 3, RED, 2658.5, -2568.8, 2668, -2573.4, 2671, -2574.9, 2678.5, -2577.7, 2687.5, -2581.4), box(2.9, 3, RED, 2661.2, -2570, 2674, -2575.9, 2683.2, -2579.4), pane(1.2, 1.3, 2665, -2572.1, 2680.7, -2578.4),
   ]],
   [2634, -2551, 'koljanBrown', BROWN, [
     box(1.5, 2.4, '#91867d', 2609.7, -2550.6, 2617, -2553.6, 2619.8, -2554.6, 2628.5, -2552.6, 2636, -2555.4, 2638.7, -2556.7, 2641.8, -2558, 2644.8, -2559.1, 2652, -2562.2),
@@ -49,8 +49,8 @@ const HOUSES = [
 export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES.map(([x, z, look, tiles]) => [x, z, look, 92, 0, tiles, 3]), LOOKS);
   for (const b of buildings) {
-    const tops = b.look?.startsWith('koljan') && HOUSES.find((h) => h[2] === b.look)[4];
-    if (tops) { b.tops = tops; b.panes = ''; } // no other roof windows than those in the photo
+    const tops = HOUSES.find((h) => h[2] === b.look)?.[4];
+    if (tops) b.tops = tops;
   }
   return n;
 }
