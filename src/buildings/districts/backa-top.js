@@ -7,7 +7,7 @@ import { DECKS } from '../../yards/far/backa-top.js';
 const NOWHERE = 99, EAST = [1, 0], SOUTH = [-0.2, -0.98], WEST = [-1, 0]; // east and north
 const BLUE_GREY = '#5e6c76', DARK = '#4c565d', SOD = '#77603f', BRICK = '#a5644a';
 /** Six to eight floors, the northernmost four: a dark roof and stacks of balconies with blue fronts. */
-export const high = (x, z) => [x, z, { ...slab(0, 0, '#d3d5d1', WEST)[2], roof: 'flat', felt: DARK, cap: '#8fb4c6', dress: { stacks: [{ to: WEST, every: 12, w: 4.2, deep: 1.2, rail: '#7fa6b8', field: '#7fa6b8' }] } }];
+const high = (x, z) => [x, z, { ...slab(0, 0, '#d3d5d1', WEST)[2], roof: 'flat', felt: DARK, cap: '#8fb4c6', dress: { stacks: [{ to: WEST, every: 12, w: 4.2, deep: 1.2, rail: '#7fa6b8', field: '#7fa6b8' }] } }];
 /** Three floors with a balcony or a garden for each home, under a hipped roof of blue-grey sheet. */
 export const long = (x, z, to) => [x, z, { ...slab(0, 0, '#cfcabf', to)[2], sheet: BLUE_GREY, dress: { stacks: [{ to, every: 6.5, w: 3.6, deep: 1.4, rail: WHITE, field: '#b9b4a8' }] } }, 0, 0, BLUE_GREY];
 /** The new quarter, of the 2010s and 2020s. */

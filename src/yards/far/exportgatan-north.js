@@ -25,10 +25,10 @@ export const ROWS = [
 
 /** The parking decks, whose cars stand on the roof of a house. */
 export const DECKS = [
-  { ring: [[1524.7, -4529.5], [1529.7, -4560.6], [1561.7, -4555.4], [1556.7, -4524.3]], floor: 10, high: 2.9, rows: [[1532.2, -4555.6, 1529, -4532.3, 10, -9, 55], [1542.3, -4554.4, 1539.3, -4532.5, 9, -9, 60], [1546.9, -4551, 1545, -4536.9, 6, -9, 60], [1557.8, -4552.6, 1554.4, -4530, 10, -9, 80]] },
+  { ring: [[1524.7, -4529.5], [1529.7, -4560.6], [1561.7, -4555.4], [1556.7, -4524.3]], floor: 4.8, high: 2.9, rows: [[1532.2, -4555.6, 1529, -4532.3, 10, -9, 55], [1542.3, -4554.4, 1539.3, -4532.5, 9, -9, 60], [1546.9, -4551, 1545, -4536.9, 6, -9, 60], [1557.8, -4552.6, 1554.4, -4530, 10, -9, 80]] },
 ];
 
-const WHITE = '#dcdedd', PALE = '#cfccc2', SKY = '#4a8fb0', GREEN = '#3f7f5e', RUST = '#8c4a34', YELLOW = '#cfa63c', BOX = '#59636a', DARK = '#3b3d40', WOOD = '#a08d72', STEEL = '#8f979b', CONCRETE = '#b5b3aa';
+const WHITE = '#dcdedd', SKY = '#4a8fb0', GREEN = '#3f7f5e', RUST = '#8c4a34', YELLOW = '#cfa63c', DARK = '#3b3d40', WOOD = '#a08d72', STEEL = '#8f979b';
 /** A trailer or the body of a lorry on its wheels. */
 const trailer = (x, z, turn, colour, long) => [[x, z, long * 0.72, 2, 1.15, turn, '#2f3133', 0], [x, z, long, 2.55, 2.75, turn, colour, 1.15]];
 const container = (x, z, turn, colour, long) => [x, z, long, 2.45, 2.6, turn, colour, 0];

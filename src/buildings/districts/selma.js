@@ -20,7 +20,7 @@ const LAUNDRY = { style: PLAIN, plain: 1, walls: [CREAM], roof: 'flat', felt: '#
 const HUT = { style: PLAIN, plain: 1, walls: ['#c9c4b6'], roof: 'hipped', pitch: 0.5, sheet: '#d5dcd3', eaves: 0.3 };
 const SHED = { style: PLAIN, plain: 1, walls: ['#8b4c3a', '#8f959a', '#a9aca9'], roof: 'flat', noPlant: 1 };
 const COPPER = { style: LAMELLA, walls: ['#d6c7a5'], brick: 0, roof: 'hipped', pitch: 0.3, sheet: GREEN, eaves: 0.3, soffit: WHITE, stack: 0, sober: 1, lights: 0 };
-const SCHOOL = { ...flat('#8f6a55', '#6d7982', { brick: 1 }), roof: 'hipped', pitch: 0.1, sheet: '#6d7982', eaves: 0.4, stack: 0 };
+const SCHOOL = { ...flat('#8f6a55', '#6d7982', { brick: 1 }), roof: 'hipped', pitch: 0.1, span: 26, sheet: '#6d7982', eaves: 0.4, stack: 0 };
 
 export const { LOOKS: LISTED, named: HOUSES } = nameLooks('selma', [
   // Backadalen in the west: three floors, a garden or a balcony to each home on the side of the park or of the meadow
@@ -34,13 +34,13 @@ export const { LOOKS: LISTED, named: HOUSES } = nameLooks('selma', [
   // Small houses in the yards under pyramids of white sheet
   [1303, -5148.9, HUT, 0, 0, '#d5dcd3'], [1085.3, -5087.2, HUT, 0, 0, '#d5dcd3'], [1045.4, -4974.7, HUT, 0, 0, '#d5dcd3'], [1194.5, -4929.1, HUT, 0, 0, '#d5dcd3'], [1026.5, -4859.6, HUT, 0, 0, '#d5dcd3'],
   // The home with solar cells (not drawn), the health centre, the hall under brown sheet by the main road
-  [1171.5, -4846.8, { style: LAMELLA, walls: ['#d9d5c9'], brick: 0, roof: 'hipped', pitch: 0.35, sheet: '#76858e', eaves: 0.4, soffit: WHITE, stack: 0, lights: 0 }, 0, 0, '#76858e'], [1240.8, -4842.9, flat('#8a5a48', '#6b7278', { brick: 1 })], [1355.9, -4793.6, { ...flat('#cfc6b4', '#6d5f58'), roof: 'gabled', pitch: 0.2, sheet: '#6d5f58', eaves: 0.4, stack: 0 }, 0, 0, '#6d5f58'],
+  [1171.5, -4846.8, { style: LAMELLA, walls: ['#d9d5c9'], brick: 0, roof: 'hipped', pitch: 0.35, span: 26, sheet: '#76858e', eaves: 0.4, soffit: WHITE, stack: 0, lights: 0 }, 0, 0, '#76858e'], [1240.8, -4842.9, flat('#8a5a48', '#6b7278', { brick: 1 })], [1355.9, -4793.6, { ...flat('#cfc6b4', '#6d5f58'), roof: 'gabled', pitch: 0.2, span: 26, sheet: '#6d5f58', eaves: 0.4, stack: 0 }, 0, 0, '#6d5f58'],
   // North of the square: the hall with planted roofs and a white storey on top, three slabs of five floors with narrow strips along them, most of them nearly as high, low houses between them under sedum
   [1075.3, -4794.6, flat('#a5644a', '#e2e5e2', { brick: 1, noPlant: 1 })], slabOf(1107, -4764.9, E), slabOf(1147.8, -4754.4, E), slabOf(1188.6, -4743.9, E), strip(1098, -4768.7), strip(1113.3, -4758.9), strip(1139, -4751.6), strip(1154.2, -4748.5), strip(1179.8, -4740.9), strip(1194.8, -4737), [1138, -4790.9, flat('#a5644a', SOD, { brick: 1, noPlant: 1 })], [1185, -4780.6, flat('#a5644a', SOD, { brick: 1, noPlant: 1 })],
   // The house for the old under pale green sheet, with its low wings
-  [1229.3, -4735.1, { ...COPPER, pitch: 0.2 }, 0, 0, GREEN], [1206.8, -4730.8, COPPER, 0, 0, GREEN], [1204.7, -4720.1, COPPER, 0, 0, GREEN],
+  [1229.3, -4735.1, { ...COPPER, pitch: 0.2, span: 26 }, 0, 0, GREEN], [1206.8, -4730.8, COPPER, 0, 0, GREEN], [1204.7, -4720.1, COPPER, 0, 0, GREEN],
   // The square's eastern end: a block under yellow and red sheet; the school, its hall and its pavilions; the great white tent for sport
-  fresh(1019, -4748.9, '#d7b35a', '#d8bd74', W, ridged('#cdaa62')), [1091.6, -4700.7, SCHOOL, 0, 0, '#6d7982'], [1141.3, -4683.5, SCHOOL, 0, 0, '#6d7982'], [1167, -4677.1, flat('#8f6a55', '#6b7881', { brick: 1 })], [1244.8, -4658.9, flat('#d9dad6', '#d3d7d6', { noPlant: 1 })], [1229, -4647.8, flat('#d9dad6', '#d3d7d6', { noPlant: 1 })], [1209.3, -4604.6, { style: INDUSTRY, walls: [CLOTH], brick: 0, roof: 'hipped', pitch: 0.42, sheet: CLOTH, eaves: 0.02, hall: 1, noPlant: 1, stack: 0 }, 0, 0, CLOTH],
+  fresh(1019, -4748.9, '#d7b35a', '#d8bd74', W, ridged('#cdaa62')), [1091.6, -4700.7, SCHOOL, 0, 0, '#6d7982'], [1141.3, -4683.5, flat('#8f6a55', '#6d7982', { brick: 1 })], [1167, -4677.1, flat('#8f6a55', '#6b7881', { brick: 1 })], [1244.8, -4658.9, flat('#d9dad6', '#d3d7d6', { noPlant: 1 })], [1229, -4647.8, flat('#d9dad6', '#d3d7d6', { noPlant: 1 })], [1209.3, -4604.6, { style: INDUSTRY, walls: [CLOTH], brick: 0, roof: 'hipped', pitch: 0.32, span: 26, steep: 1, sheet: CLOTH, eaves: 0.02, hall: 1, noPlant: 1, stack: 0 }, 0, 0, CLOTH],
   // Along the main street: brown roofs with solar cells round a high yard, two white ones round gardens
   fresh(1083.4, -4623.9, BRICK, SOD, S, { brick: 1, solar: { at: [[1054, -4655, 1046, -4632, 6], [1045, -4621, 1066, -4614, 6], [1071, -4613, 1092, -4605, 6]] } }), fresh(1020, -4584.7, '#dcdeda', '#dfe4e6', S, ridged('#d5dde1')), fresh(1066.5, -4560.3, '#dcdeda', '#dfe4e6', S, ridged('#d5dde1')),
   // By the motorway: the tall office, the lower ones; the four decks for cars, of which the first two stand further north
