@@ -12,6 +12,7 @@ import { FLOORS as FLOORS_HISINGEN, HEIGHTS } from '../src/buildings/districts/h
 import { FLOORS as FLOORS_HARASGATAN } from '../src/buildings/districts/harasgatan.js';
 import { FLOORS as FLOORS_MORS_BACKE } from '../src/buildings/districts/mors-backe.js';
 import { FLOORS as FLOORS_GODHEMS_BACKE } from '../src/buildings/districts/godhems-backe.js';
+import { FLOORS as FLOORS_BORGEN } from '../src/buildings/districts/borgen.js';
 import FLOORS_MOLNDAL from '../src/buildings/districts/floors-molndal.js';
 import FLOORS_GULDHEDEN from '../src/buildings/districts/floors-guldheden.js';
 import FLOORS_NORRA from '../src/buildings/districts/floors-norra-guldheden.js';
@@ -94,6 +95,7 @@ check(solarFields(HOUSE, '-3:3,-3:-1', { kind: 'flat' }).length === 0, 'none on 
 PANELS.push(...BRUNNSBO, ...BRACKE);
 FLOORS.push(...FLOORS_KARRALUND);
 FLOORS.push(...FLOORS_MORS_BACKE); // Mors Backe (T39)
+FLOORS.push(...FLOORS_BORGEN); // Borgen (T39)
 FLOORS.push(...FLOORS_GODHEMS_BACKE); // Godhems Backe (T39)
 FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));

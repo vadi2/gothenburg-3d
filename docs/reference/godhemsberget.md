@@ -1,7 +1,7 @@
 # Borgen on Godhemsberget (Dahlströmsgatan)
 
 The ring of flats on the hill above Majorna, one outline round -2045,1590. From one plan of the city, [godhem-plan], June 2017, pages 10, 12 to 14 and 21, spring and summer. **Seen** unless marked (a) = assumed, (w) = in the plan's text,
-(air) = the city's aerial photo of 2025. Compared on df8c4ac4, Standard, 14:00.
+(air) = the city's aerial photo of 2025. 
 
 | Look from | Yaw | What |
 |---|---|---|
@@ -22,12 +22,10 @@ The plan would allow two more storeys on it; nothing of that shows on the roof i
 - Yard: asphalt with marked bays, an asphalt walk with a pale kerb; in the middle **a hill of bare rock with grass, birches and a white flagpole**; a second, smaller car park south of it; at the south end a playground with low sheds. A lawn with a table in the notch on the south-west side.
 - Outside to the south: a dense belt of leafy trees up to the wall, then the hilltop, **bare rock with heath and scattered low trees** (air; the plan calls it bare too, page 11). West: rock and trees.
 
-*Game*:
-- **Three floors, red brick on every side, also in the yard.**
-- Balconies only on the northern half of the south-west side, small and single.
-- Roof paler and bluer. Passage and parking bays are there; the hill in the yard is a smooth lawn with a few small spots of rock, no flagpole.
-- **A dark red slab, 2 x 4 m and 12 m high, stands in the play yard (-2039,1641)**: a shed that got the height of a house (`h` 121 in the data). In 2025 only low sheds stand there (air).
-- The hill south of the ring is smooth brown-green grass with single trees and hardly any rock on top; the trees along the south-east end are there, but looser than the real belt.
+*In the game since T39's round of 26 December* (`src/buildings/districts/borgen.js`, `borgen-art.js`, cut and moved to the roof edges of the base map in `pipeline/blocks/borgen.py`: the map had the ring 6 m too far west):
+- Four floors over a half-cellar, eaves 64.1 m over the sea in the west and north, 66.0 in the south and east (air), a low dark roof; red-brown brick outside, yellow in the yard; stacks of white balconies about every 13 m on the long outside fronts; doors with steps and thin canopies in the yard. The low shed in the play yard is 2.2 m high (air).
+- **Assumed**: where the doors are, the mix of single and double windows, the exact place of each stack and that all are of one width.
+- **Still different**: the hill in the yard is a lawn with small spots of rock, no flagpole; the posts of the passage are pale; the small vents on the roof are missing. The hill south of the ring is smooth brown-green grass with hardly any rock on top; the trees along the south-east end are looser than the real belt.
 
 Right already: the three angled blocks to the north on Harisgatan and Oljekvarnsgatan, ochre brick with blue balconies under dark roofs.
 Changed since the photos: the two garage buildings on Stenklevsgatan and Kolumbusgatan are gone, and Godhems Backe stands there.
