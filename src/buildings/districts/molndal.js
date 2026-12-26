@@ -2,6 +2,7 @@
 // Roofs are read off the city's aerial photo of 2021 (pipeline/roof_colours_molndal.py), the mill off photos on Wikimedia Commons.
 // What is measured and what is a guess: docs/reference/molndal-krokslatt.md. The mill's chimney and towers: features/landmarks/krokslatt-mill.js.
 import { HALL, OFFICES } from './molndal-south-roofs.js';
+import { LONG_HOUSE, STOREY, STREET_HALL } from './mill-street-roofs.js';
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
@@ -61,9 +62,10 @@ export const LOOKS = {
   edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#626668', noPlant: 1 }),
   edgeBlackTeeth: hall(['#3b3d3f'], { ...TOOTHED, works: [...TEETH.map(tooth), LANTERN] }), // one of its four parts carries what stands on all: their roofs are level
   edgeBlackToothed: hall(['#3b3d3f'], TOOTHED),
-  edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#878784' },
+  edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#777c79', noPlant: 1, works: LONG_HOUSE, tower: STOREY },
   edgeLongHall: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#5b605f', noPlant: 1, works: HALL, tower: OFFICES },
-  edgeRedShed: hall(['#8d4537']),
+  edgeStreetHall: hall(['#b9bbb8'], { felt: '#5c6362', cap: '#c9cbca', noPlant: 1, works: STREET_HALL }), // its walls are a guess
+  edgeGatehouse: villa(['#dcd8cc'], { felt: '#c9764f', pitch: 0.3, stack: 0 }), // beside it
   // Beside the motorway: one house, half under pale sheet, half under orange, with a flat annexe. By the river: four halls round a yard.
   edgePaleHalf: villa(['#d9d8d2'], { roof: 'hipped', tiles: undefined, pitch: 0.4, sheet: '#b4b7b7' }),
   edgeOrangeHalf: villa(['#d9d8d2'], { felt: '#c9764f', pitch: 0.4 }),
@@ -159,8 +161,11 @@ const HOUSES = {
     [2922, 4003, 84],
   ],
   edgeLongHall: [[2867, 4106, 94]],
-  edgeRedShed: [
+  edgeStreetHall: [
     [2960, 4138, 60],
+  ],
+  edgeGatehouse: [
+    [2958, 4097],
   ],
   edgePaleHalf: [
     [2703.2, 3746.7],
