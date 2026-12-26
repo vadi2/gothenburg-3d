@@ -35,6 +35,7 @@ import { drawFlushEdge, PROUD } from '../bridges/flush-edge.js';
 import { drawBank, drawTownWall, planMoat } from '../bridges/moat.js';
 import { SLOPE_BARS, drawOldSlope, eriksbergShore, noGrass, slopeAt } from '../bridges/eriksberg-slipway.js';
 import { byStep, drawCorner, EDGE, HOLE, inCorner, lampsAbove, outside } from '../bridges/moat-steps.js';
+import { shoreGround } from '../core/edge-seam.js';
 import { buildShore } from '../bridges/shore.js';
 import { FENCE_ITEMS, atFence, booms, drawBoom, drawLedge } from '../bridges/dock-booms.js';
 import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
@@ -77,8 +78,8 @@ export default {
     const { THREE } = ctx;
     const [{ water }, { segments }, meta, { points, lines: outlines }, { buildings }, { landuse }, baked] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture'), ctx.load('buildings'), ctx.load('landuse'), planFile]);
     ctx.progress('Building the bridges');
-    const ground = ctx.heightAt, t0 = performance.now();
-    const shore = buildShore(water, meta.extent_m, ground);
+    const ground = ctx.heightAt, atShore = shoreGround(ground, ctx.terrain), t0 = performance.now();
+    const shore = buildShore(water, meta.extent_m, atShore);
     const { inWater } = shore;
     // The file is for the whole city on its hills: not for ?only=... without them. The build must see the same streets and water.
     const use = ctx.stats.bridgesBaked = !!(ctx.terrain && baked && fits(baked, segments, shore));
@@ -204,7 +205,7 @@ export default {
     const stony = shore.edges.filter((e) => e.side && e.side !== 'wild');
     ctx.materials.near('rubble', (x, z) => stony.some((e) => Math.abs(e.mx - x) < 100 && Math.abs(e.mz - z) < 100));
     const quaysFrom = structure.n; // from this quad on it is quays, no bridges
-    drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts, stones);
+    drawQuays(shore, structure, bollards, atShore, deckAt, moorings, granitePosts, stones);
     drawShoreDeck(structure, ground); drawFields(structure, stones, ground, toPaths(segments));
     ctx.posts.push({ kind: 'shore-stones', items: HEAPS.map((pieces) => ({ x: pieces[0][0], z: pieces[0][1], rot: 0, pieces })), shade: [], parts: ({ x, z, pieces }) => pieces.map(([ax, az, bx, bz, r]) => [ax - x, az - z, bx - x, bz - z, r]) });
     drawPillars(structure, (x, z) => lowWater(ground(x, z)));

@@ -19,7 +19,7 @@ let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 const file = (name) => readFileSync(new URL(`../public/data/${name}`, import.meta.url)), json = (name) => JSON.parse(file(name));
 const packed = (name) => inflate(Uint8Array.from(file(name)).buffer);
-const inner = terrainField(json('terrain.json'), await packed('terrain.bin'), await packed('terrain-fine.bin')), data = read(await packed('outskirts.bin')), ring = landAround(data, inner);
+const inner = terrainField(json('terrain.json'), await packed('terrain.bin'), await packed('terrain-fine.bin')), data = read(await packed('outskirts.bin')), low = lowRings(readLayer('water').water, readLayer('buildings').buildings), ring = landAround(data, inner, low);
 const [west, south, east, north] = json('meta.json').extent_m, { segments } = readLayer('roads');
 const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
 const { drawnAt: ground } = groundDrawn(inner, ring); // as the game asks for it
@@ -32,7 +32,7 @@ const { drawnAt: ground } = groundDrawn(inner, ring); // as the game asks for it
   for (let x = inner.x0; x < x1; x += 2) { meets(x, inner.z0, 0, -1); meets(x, z1, 0, 1); }
   for (let z = inner.z0; z < z1; z += 2) { meets(inner.x0, z, -1, 0); meets(x1, z, 1, 0); }
   check(worst < 0.05, `at the edge of the city's height grid the ground goes on at the same height (${worst.toFixed(2)} m apart at most)`);
-  const low = lowRings(readLayer('water').water, readLayer('buildings').buildings), water = new Cutter(low), at = [], rows = ringTriangles(ring, inner, low, (x, z, y) => at.push([x, y, z]) - 1);
+  const water = new Cutter(low), at = [], rows = ringTriangles(ring, inner, low, (x, z, y) => at.push([x, y, z]) - 1);
   let row = rows.next(), flooded = 0, area = 0;
   while (!row.done) row = rows.next();
   for (let i = 0; i < row.value.length; i += 3) {
@@ -43,6 +43,12 @@ const { drawnAt: ground } = groundDrawn(inner, ring); // as the game asks for it
   const all = (ring.cols - 1) * (ring.rows - 1) * ring.cell ** 2 - (x1 - inner.x0) * (z1 - inner.z0);
   let river = 0; // m2 of it out there, by points 8 m apart
   for (let z = ring.z0 + 4; z < ring.z0 + (ring.rows - 1) * ring.cell; z += 8) for (let x = ring.x0 + 4; x < ring.x0 + (ring.cols - 1) * ring.cell; x += 8) if ((x < inner.x0 || x > x1 || z < inner.z0 || z > z1) && water.wet(x, z)) river += 64;
+  let uneven = 0; // the river is drawn level out there, with banks up to the ground at 0
+  for (const rings of low) for (const r of rings) for (let i = 0; i < r.length; i += 2) {
+    const [x, z] = [r[i], r[i + 1]], inside = x > ring.x0 && z > ring.z0 && x < ring.x0 + (ring.cols - 1) * ring.cell && z < ring.z0 + (ring.rows - 1) * ring.cell;
+    if (inside && (x < inner.x0 - ring.cell || x > x1 + ring.cell || z < inner.z0 - ring.cell || z > z1 + ring.cell)) uneven = Math.max(uneven, Math.abs(ground(x, z)));
+  }
+  check(uneven < 0.01, `along its shores that ground lies level (${uneven.toFixed(2)} m at most)`);
   check(river > 1e6 && flooded < 200, `the ground is cut open for the river beyond the city's grid (${Math.round(flooded)} m2 of ${Math.round(river / 1e4)} ha under it)`);
   check(Math.abs(area + river - all) < all * 0.001, `and for nothing else (${((area + river) / all * 100).toFixed(2)} % of the land around is ground or river)`);
 }

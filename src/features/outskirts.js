@@ -6,7 +6,7 @@
 // get those too as soon as the player comes near: trees/out-there.js.
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
 import { inReal, REAL, STREETS } from '../core/beyond-edge.js';
-import { besideCity, meetCity, ringTriangles } from '../core/edge-seam.js';
+import { besideCity, levelShores, meetCity, ringTriangles } from '../core/edge-seam.js';
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
 import { distSqToSegment, rng } from '../core/geo.js';
@@ -111,7 +111,7 @@ async function build(ctx, { add, pause: rest }) {
   const data = read(await inflate(await res.arrayBuffer()));
   const { extent_m: [west, south, east, north] } = await ctx.load('meta');
   await pause();
-  const { THREE, scene } = ctx, inner = ctx.terrain, ring = landAround(data, inner);
+  const { THREE, scene } = ctx, inner = ctx.terrain, ring = landAround(data, inner, inner.water);
   /** How far beyond the play area, m. */
   const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
   const { inGrid, drawnAt } = groundDrawn(inner, ring), heightAt = (x, z) => (inGrid(x, z) ? inner : ring).heightAt(x, z);
@@ -320,8 +320,8 @@ export async function takenAt(data, cells, out, pause) {
 }
 
 /** The heights beyond the city's grid, as a heightField() that meets it along the edge. `more`: what is added to the corners' heights in between. */
-export function landAround(data, inner) {
-  const ring = heightField(meetCity(data, inner)), more = besideCity(ring, inner);
+export function landAround(data, inner, water) {
+  const ring = heightField(levelShores(meetCity(data, inner), inner, water)), more = besideCity(ring, inner);
   return { ...ring, more, heightAt: (x, z) => ring.heightAt(x, z) + more(x, z) };
 }
 

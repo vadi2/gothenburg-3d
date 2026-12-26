@@ -1,5 +1,6 @@
 // Where the city's fine height grid ends, the coarse one of the land around (outskirts.js) begins. The two come from different surveys and
-// missed each other by up to 4.5 m: slits one could look through, and steps in the ground. Here the coarse one is made to meet the other.
+// missed each other by up to 4.5 m: slits one could look through, and steps in the ground. Here the coarse one is made to meet the other, and to
+// lie level along the rivers that go on out there, as they do in the city where they cross that edge.
 // No three.js here: tests run this too.
 import { Cutter } from './low-water.js';
 
@@ -23,6 +24,26 @@ export function meetCity(ring, inner) {
   return ring;
 }
 
+const beyond = (water, [west, north, east, south]) => water.filter((rings) => rings[0].some((v, i) => (i % 2 ? v < north || v > south : v < west || v > east)));
+
+/** Lays the cells of `ring` that a river runs through level with its shore. water: as lowRings() makes it. */
+export function levelShores(ring, inner, water) {
+  const { cols, rows, cell, x0, z0, h } = ring, edge = bounds(inner), [west, north, east, south] = edge, cut = new Cutter(beyond(water, edge));
+  for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
+    const x = x0 + c * cell, z = z0 + r * cell;
+    if (x >= west && x < east && z >= north && z < south || !cut.look(x, z, x + cell, z + cell)) continue;
+    for (const [i, u, v] of [[0, x, z], [1, x + cell, z], [cols, x, z + cell], [cols + 1, x + cell, z + cell]]) if (u < west || u > east || v < north || v > south) h[r * cols + c + i] = 0;
+  }
+  return ring;
+}
+
+/** Height of the ground at a shore, for all that is built before the land around has arrived: level beyond the city's grid. */
+export function shoreGround(heightAt, inner) {
+  if (!inner) return heightAt;
+  const [west, north, east, south] = bounds(inner);
+  return (x, z) => (x < west || x > east || z < north || z > south ? 0 : heightAt(x, z));
+}
+
 /**
  * What to add to the height of `ring`, once meetCity() has seen it, between its corners: along the edge the ground goes up and down as the
  * city's does, and one cell further out no more. 0 elsewhere.
@@ -44,7 +65,7 @@ export function besideCity({ cell, x0, z0, cols, h }, inner) {
  */
 export function* ringTriangles(ring, inner, water, add) {
   const { cols, rows, cell, x0, z0, h, more } = ring, [west, north, east, south] = bounds(inner), idx = [];
-  const cut = new Cutter(water.filter((rings) => rings[0].some((v, i) => (i % 2 ? v < north || v > south : v < west || v > east))));
+  const cut = new Cutter(beyond(water, [west, north, east, south]));
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) add(x0 + c * cell, z0 + r * cell, h[r * cols + c] - DOWN);
   yield;
   for (let r = 0; r < rows - 1; r++, yield) for (let c = 0; c < cols - 1; c++) {
