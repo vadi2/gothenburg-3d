@@ -11,7 +11,7 @@ Outlines, streets, paths, levels and house numbers: Overture Maps and OpenStreet
 made by lot from the place of each house, so that it stays the same from run to run. The door faces the street of the house's number, or the nearest one; a garage its street; the path and the drive go there, clear of all houses.
 A row: r, h, c, g, k, look, rs as in far_houses.py; `gables`, the roof in the words of gables.js; `doors`, x, z, ... in m; `way`, the gate of a garage, degrees from east over north.
 """
-import json, math, pathlib, random, sys, urllib.request
+import gzip, json, math, pathlib, random, sys, urllib.request
 import xml.etree.ElementTree as ElementTree
 
 import numpy as np
@@ -23,14 +23,12 @@ import shapely
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
-import canopy
 import measure_heights as heights
 from build_city import M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN
 from build_outskirts import STREETS, gardens
 from extract_overture import RELEASE
 from far_gardens import longer, outskirts
 from far_houses import lists
-from scipy import ndimage
 
 LEAST, HOME, FLATS = 12, 60, 260            # m2: smaller outlines are left out; from HOME a house; from FLATS one with more than one home in it
 KERB = 0.1                                  # m: how far a drive runs into the street as it is drawn
@@ -44,7 +42,6 @@ ROW, THIN = 17, 7.6                         # m: a house this long and no wider 
 STAIRS = 19                                 # m of front to a door of a house with flats
 STEP, FALL = 13.5, 0.5                      # m: a row of garages goes down a slope in pieces this long, if the ground falls by more than that
 APRON = 6.5                                 # m of asphalt before its gates
-CROWNED, ASIDE = 5, 1.5                     # m: the lowest tree; and how far the trunks stand from houses, streets, drives and paths
 YARD = 16                                   # m of tarmac round the halls of works
 TILE = 150                                  # m: asphalt in pieces no larger
 # What stands on the land of works and schools, and the flats of one street, by lot: a look, and how many storeys where the map does not say
@@ -85,7 +82,6 @@ def fetch_houses(path, west, south, east, north):
 
 def drawn_ground(path):
     """The ground as the game draws it out there, a function of x east and y north: triangles between heights 48 m apart, see ringTriangles() in src/core/edge-seam.js."""
-    import gzip
     raw = gzip.decompress(path.read_bytes())
     at = raw.index(b"\n") + 1
     head = json.loads(raw[:at])
@@ -217,18 +213,6 @@ def steps(place, shape):
     cuts = [shapely.Polygon([box[0] + a * i / many, box[0] + a * (i + 1) / many, box[0] + a * (i + 1) / many + b, box[0] + a * i / many + b]).buffer(0.01) for i in range(many)]
     parts = [p for cut in cuts for p in shapely.get_parts(shape.intersection(cut)) if p.geom_type == "Polygon" and p.area > LEAST]
     return parts or [shape]
-
-
-def trees(place, raw, taken):
-    """[x, z, how tall] of the trees outside the woods, in gardens and along streets, by the heights of what grows as seen from space: see canopy.py."""
-    x0, y0, x1, y1 = place.area.bounds
-    side = math.ceil(max(x1 - x0, y1 - y0))
-    tall = canopy.heights(raw, x0, y1, side, ORIGIN, M_PER_DEG_LON, M_PER_DEG_LAT, heights.Remote, f"heights-{place.name}")
-    spots = canopy.tops(tall, np.array([[x0 - 999.0, y0 - 999.0]]).repeat(6, 0), np.zeros(tall.shape, bool), x0, y1)
-    free = place.area.difference(shapely.union(taken.buffer(ASIDE), place.green(x0, -y1, x1, -y0)))
-    shapely.prepare(free)
-    high = ndimage.maximum_filter(tall, 3)
-    return [[round(float(x), 1), round(float(-y), 1), int(high[int(y1 - y), int(x - x0)])] for x, y in spots if free.contains(shapely.Point(x, y)) and high[int(y1 - y), int(x - x0)] >= CROWNED]
 
 
 def lay_out(place):
@@ -406,6 +390,21 @@ def grounds(place, solid):
     return [(c, p) for c, shape in courts for p in shapely.get_parts(shape.difference(solid)) if p.geom_type == "Polygon" and p.area > 4], things
 
 
+def felled(place, paved):
+    """The trees of far-trees.bin that stand on what is paved here, x and z. Written by far_trees.py: how is told there."""
+    raw = gzip.decompress((place.data / "far-trees.bin").read_bytes())
+    many, numbers, value, shift = int.from_bytes(raw[:4], "little"), [], 0, 0
+    for byte in raw[4:]:
+        value |= (byte & 127) << shift
+        shift += 7
+        if byte < 128:
+            numbers.append(value)
+            value = shift = 0
+    x, z = (np.cumsum([v >> 1 ^ -(v & 1) for v in numbers[i * many:(i + 1) * many]]) / 2 for i in (0, 1))
+    shapely.prepare(paved)
+    return [[float(a), float(b)] for a, b in zip(x, z) if paved.contains(shapely.Point(a, -b))]
+
+
 def bays(place, solid):
     """Rows of cars for far-yards.js, [x, z of the first bay, x, z of the last, how many, which way they stand, how full]: one along a car park, or one on either side of its aisle."""
     out, ways = [], shapely.union_all([line.buffer(half) for _, _, line, half in place.streets] + [line.buffer(2.2) for line in place.aisles])
@@ -461,21 +460,19 @@ def main(raw, data, name):
     short = lambda points: "[" + ",".join(f"[{x:.1f},{-y:.1f}]".replace(".0,", ",").replace(".0]", "]") for x, y in points) + "]"
     rings = lambda p: "[" + ",".join(short(r.coords[:-1]) for r in (p.exterior, *p.interiors)) + "]"
     lines, cars = hedges(place, rows, laid.buffer(0.7)), bays(place, solid)
-    streets = shapely.union_all([line.buffer(half) for _, _, line, half in place.streets] + [line.buffer(list(STREETS.values())[k] / 2) for k, _, line in place.lines if k < list(STREETS).index("hedge") and line.intersects(place.area)])
+    fallen = felled(place, shapely.union_all([tar, *gravel, *[p for _, p in slabs]]).buffer(0.4))
     courts, play = grounds(place, solid)
-    grown = trees(place, raw, shapely.union_all([solid, laid, streets, *gravel, *[p for _, p in courts]]))
     many = lambda items: "".join(f"  {item},\n" for item in items)
     (HERE.parent / f"src/yards/far/{name}.js").write_text(
-        f"// Drives, paths to the doors, car parks{', small streets' if place.asked.get('streets') else ''} and hedges, {place.asked.get('about', name)}: car parks, walks and streets as in OpenStreetMap, trees outside the woods as seen from space (pipeline/canopy.py), the rest made up between them and the houses.\n"
+        f"// Drives, paths to the doors, car parks{', small streets' if place.asked.get('streets') else ''} and hedges, {place.asked.get('about', name)}: car parks, walks and streets as in OpenStreetMap, the rest made up between them and the houses.\n"
         f"// Written by pipeline/mapped_places.py from pipeline/mapped/{name}.json, not by hand. Which lists there are: src/yards/far.js.\n"
         f"export const BUILT = {json.dumps(place.asked['boxes'])};\nexport const HEDGED = BUILT;\n"
         f"export const YARDS = [\n{many(map(rings, yards))}];\nexport const GRAVEL = [\n{many(map(rings, gravel))}];\n"
         f"export const PAVED = [\n{many(f'["{c}",{short(p.exterior.coords[:-1])}]' for c, p in slabs)}];\n"
         f"export const COURTS = [\n{many(f'["{c}",{short(p.exterior.coords[:-1])}]' for c, p in courts)}];\nexport const PLAY = [\n{many(json.dumps(t) for t in play)}];\n"
-        f"export const ROWS = [\n{many(json.dumps(row) for row in cars)}];\nexport const HEDGES = [\n{many(short(h.coords) for h in lines)}];\n"
-        f"export const TREES = [\n{many(','.join(json.dumps(t, separators=(',', ':')) for t in grown[i:i + 12]) for i in range(0, len(grown), 12))}];\n", encoding="utf-8")
+        f"export const ROWS = [\n{many(json.dumps(row) for row in cars)}];\nexport const HEDGES = [\n{many(short(h.coords) for h in lines)}];\nexport const FELLED = {json.dumps(fallen)};\n", encoding="utf-8")
     count = {c: sum(b["c"] == c for b in rows) for c in sorted({b["c"] for b in rows})}
-    print(f"{name}: {len(rows)} houses {count}, {len(drives)} drives, {len(slabs)} paths of slabs for {sum('doors' in b for b in rows)} doors, {len(lines)} hedges, {sum(row[4] for row in cars)} bays, {len(grown)} trees")
+    print(f"{name}: {len(rows)} houses {count}, {len(drives)} drives, {len(slabs)} paths of slabs for {sum('doors' in b for b in rows)} doors, {len(lines)} hedges, {sum(row[4] for row in cars)} bays")
 
 
 if __name__ == "__main__":

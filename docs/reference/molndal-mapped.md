@@ -11,7 +11,7 @@ All of it is built by `pipeline/mapped_places.py` from one short file for each p
 - **Outlines**: Overture Maps (OpenStreetMap, sheds mostly from satellite pictures). Under 12 m2 left out.
 - **Storeys**: `building:levels` in OpenStreetMap where it is there; **the street of a house** from its address.
 - **Streets, footpaths, car parks, playgrounds, pitches, the land of works, schools and preschools**: OpenStreetMap.
-- **Trees outside the woods**: canopy heights from space by Meta and the World Resources Institute, as in the rest of the city. They miss trees below about 4 m, so gardens have fewer trees than in reality.
+- **Trees outside the woods**: canopy heights from space by Meta and the World Resources Institute, as in the rest of the city. They are in `far-trees.bin` already (`pipeline/far_trees.py`, T02). They miss trees below about 4 m. The few that would stand on a drive or a street are left out: `FELLED`.
 - The ground: one height every 48 m, from a satellite, as `outskirts.js` draws it.
 
 ## Made up, by lot from the place of each house
