@@ -22,6 +22,7 @@ import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
 import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, shapeOf, SPECIES } from './trees/close-up.js';
+import { singleTrees } from './trees/singles.js';
 import { plantVerges } from './trees/verges.js';
 import { onPaddock } from '../yards/karralund-paddocks.js';
 import { byPlanks } from '../bridges/plank-shore.js';
@@ -99,6 +100,7 @@ export default {
     const photo = ctx.materials.use(['bark']);
     let data = null, asked = false;
     const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees', 'canopy'].map((n) => ctx.load(n)).concat(ctx.load('beyond-rails').catch(() => ({ tracks: [] })))).then((d) => { data = d; }, (e) => { ctx.treesComing = false; throw e; });
+    singleTrees(); // those beyond the map: outskirts.js hands them over
     ctx.treesComing = true; // until they stand, or it is certain that they won't: shops.js sets its tables out round them
     const job = (function* () {
       const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped, canopy, { tracks }] = data;
@@ -541,9 +543,9 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
   // Sown by outskirts.js right beyond the map and by the houses there, where one rides so close that its simple models would show. They come late on a slow line.
   while (ctx.outskirtsComing) yield true;
   const SHORE = [[0, 0], [1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4]], inWater = (x, z) => SHORE.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'water');
-  for (const [x, z, across, tall, evergreen, luck, a, ground] of ctx.edgeTrees ?? []) {
+  for (const [x, z, across, tall, evergreen, luck, a, ground, surveyed] of ctx.edgeTrees ?? []) {
     if (++n % 200 === 0) yield;
-    const sp = !evergreen && luck < BIRCHES ? BIRCH : LINDEN; // the evergreens are pines, as those of crowns.py in the woods within
+    const sp = !evergreen && (surveyed ? noise(x / 90 + 500, z / 90) > 0.68 : luck < BIRCHES) ? BIRCH : LINDEN; // surveyed: a row or a square is of one kind; the evergreens are pines, as those of crowns.py in the woods within
     const known = x > mask.minx && x < mask.maxx && z > mask.minz && z < mask.maxz; // the raster ends before the last of them
     if (!known && inWater(x, z)) continue; // ponds and streams out there
     if (!(known ? free : clear)(x, z, streetsAt(x, z)) || crowded(x, z, 2.2) || ctx.farLineAt?.(x, z, true)) continue; // the last: streets and paths out there
