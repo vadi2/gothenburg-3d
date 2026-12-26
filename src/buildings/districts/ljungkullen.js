@@ -39,6 +39,7 @@ const HOUSES = [ // x, z, look
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) if ((b.look?.startsWith('ljung') || b.look === 'frojasBacke') && b.words && b.words !== 'flat') b.gables = b.words; // which way the ridge runs
+  for (const b of buildings) if (b.look === 'ljungCourt' || b.look === 'ljungGlass') { b.floor = 47.5; b.exact = 1; } // one house on a slope: all its roofs lie level
   for (const b of buildings) if (LOOKS[b.look]?.deck) b.rc = undefined; // `deck` instead of the colour of the list
   return found;
 }

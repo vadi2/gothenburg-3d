@@ -315,7 +315,7 @@ def main(raw, data, only=None):
                 if w is None and not hand and c not in SHEDS and q.area >= HOME:
                     w = words(q, px, place)
                 b = {"r": r.reshape(-1).tolist(), "h": round(h * 10), "e" if told and c not in {*SHEDS, "annexe"} or c in ("detached", "semidetached_house") else "g": 1, "c": c}
-                rows.append({**b, **({"k": tone} if (tone := colour(px, seen)) else {}), **({} if w is None else {"words": w})})
+                rows.append({**b, **({"k": tone} if (tone := colour(px, seen)) and tone != "#ffffff" else {}), **({} if w is None else {"words": w})})
                 used = shapely.union(used, q)
                 continue
             x, y = heights.TO_CITY.transform(heights.ORIGIN[0] + r[:, 0] / 10 / heights.M_LON, heights.ORIGIN[1] + r[:, 1] / 10 / heights.M_LAT)
