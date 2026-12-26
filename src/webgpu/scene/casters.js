@@ -10,7 +10,7 @@ import { describe, uniformsOf } from './casters/kinds.js';
 const EVERY = 0.5, STEP = 8, JUMP = 80; // s, m: gone through again after both; a jump starts over
 const REACH = 700, NEARBY = 250, SMALL = 0.004; // m; what is smaller than this part of its distance is left out
 const STILL = 35044, ROOM = 65536, MOVERS = 6000; // rays' room for instances, and what is kept for those that move
-const CHUNK = 8000; // triangles: a large mesh is sent in pieces, so that none takes long
+const CHUNK = 4000; // triangles: a large mesh is sent in pieces, so that none takes long
 const LEVELS = [220, 420]; // m: further than these, a standing mesh is coarsened
 const SLICE = 0.8, RUSH = 4; // ms a picture for going through the scene and for sending: usual, and when there is nothing yet (start, jump)
 
@@ -265,8 +265,10 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     [front, back] = [back, front];
     stillCount = stillN; fresh = true; movers = moving; triangles = sum; dropped = left;
     skins = skinned.filter((o) => o.material.visible && roleOf(o.material, o) === 'solid').map(skinOf);
-    for (const [key, p] of protos) {
-      if (round - p.used > 3) { rays.removeMesh(p.id); protos.delete(key); continue; }
+    // What is no longer named is kept a while, as far as there is room: after a jump the old place must not keep the new one out.
+    let spare = most * 1.08 - sum;
+    for (const [key, p] of [...protos].sort((a, b) => b[1].used - a[1].used)) {
+      if (p.used !== round && (round - p.used > 3 || (spare -= p.tris ?? 0) < 0)) { rays.removeMesh(p.id); protos.delete(key); continue; }
       if (p.state === 'ready' && rays.has && !rays.has(p.id)) p.state = 'new'; // put out for something nearer
       if (p.state === 'refused' && round - p.tried > 6) p.state = 'new';
     }
