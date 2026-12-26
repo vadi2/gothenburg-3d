@@ -60,8 +60,10 @@ export default {
           if ((s.c === 'footway' || s.c === 'path') && !s.br) {
             // Across a square, a footpath is paved like the square instead of drawing a stripe over it.
             line.pieces = offFloors(s, line); // the rest of it lies on the floor of a playground
-            for (const run of line.pieces.flatMap((l) => upToYard(splitRuns(cutAtEdges(l, squares), squares), squares))) {
-              if (run.on?.r === STONE_RED.pier || run.on?.r > 0.75) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
+            const runs = line.pieces.flatMap((l) => upToYard(splitRuns(cutAtEdges(l, squares), squares), squares)), inYard = (run) => run.on?.r > 0.75;
+            if (runs.some(inYard)) line.pieces = runs.filter((run) => !inYard(run)).map((run) => run.xz); // there one stands on the gravel itself
+            for (const run of runs) {
+              if (run.on?.r === STONE_RED.pier || inYard(run)) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else if (s.sc === 'sidewalk' && onWalk((run.xz[0] + run.xz[2]) / 2, (run.xz[1] + run.xz[3]) / 2)) continue; // a street for walking is of one stone from wall to wall
               else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s, climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6) paths.push(bed(p)); });
