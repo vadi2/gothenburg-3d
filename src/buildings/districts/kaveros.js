@@ -54,7 +54,7 @@ const { LOOKS, named } = nameLooks('kaveros', [
   // Ruddalen: the hall over the ice oval, what stands beside it, the club houses, the old heating plant and its chimney
   [-3443, 4987, works('#c3c7c8', '#7b858b', { noPlant: 1 })], [-3391, 4934, works('#9aa0a2', '#7f888d')], [-3390, 4953, works('#9aa0a2', '#7f888d')], [-3394, 4945, garages], [-3396, 4958, garages], [-3398, 4981, works('#e4e5e2', '#dfe1df', { noPlant: 1 })],
   [-3467, 4875, works('#8f9294', '#6a747b')], [-3367, 4895, { style: LAMELLA, walls: ['#d8d5cb'], plain: 1, roof: 'flat', felt: '#d5d6d2', cap: '#c9cac6' }], [-3298, 4867, boards('#7d4a38', '#6b5a50')], [-3252, 4892, boards('#8a4a3a', '#7a5a4c')], [-3286, 4893, boards('#7d4a38', '#4b5257')], [-3272, 4906, boards('#7d4a38', '#4b5257')],
-  [-3224, 4981, works('#8c5344', '#8f979b', { brick: 1 })], [-3234, 4969, garages], [-3239, 4966, { style: PLAIN, walls: ['#9b9890'], blind: 1, gable: '#9b9890', roof: 'flat', felt: '#3a3a3a', cap: '#8a877f', noPlant: 1, shut: 1 }, 300, 1],
+  [-3224, 4981, { style: PLAIN, walls: ['#8c5344'], brick: 1, plain: 1, blind: 1, gable: '#8c5344', roof: 'flat', felt: '#8f979b', cap: '#8f979b', shop: { to: [], row: { y: 2, h: 0.6, w: 2.2, step: 4 } } }], [-3234, 4969, garages], [-3239, 4966, { style: PLAIN, walls: ['#9b9890'], blind: 1, gable: '#9b9890', roof: 'flat', felt: '#3a3a3a', cap: '#8a877f', noPlant: 1, shut: 1 }, 300, 1],
   ...all(garages, [[-2922, 4891], [-2872, 4937]]),
   ...all(shed, [[-2984, 5003], [-2911, 5068], [-3254, 5077], [-2626, 5078], [-2512, 5092], [-2551, 5099], [-2600, 5100], [-2936, 5114], [-3322, 5153]]),
   // East of the motorway
@@ -63,6 +63,7 @@ const { LOOKS, named } = nameLooks('kaveros', [
 ]);
 export { LOOKS };
 
+const HEAT_DOOR = [-3224, 4981, [-3204.5, 4966.1]]; // the heating plant's, in the wall to the yard, where the ground lies lowest
 const ACROSS = [[-3292, 5172], [-2700, 5155], [-2096, 5155]]; // they stand across the end of the height grid, z 5168
 
 /** Looks for Kaverös; ground floors for Flatås too. */
@@ -72,6 +73,7 @@ export function settle(buildings) {
     if (x < -40000 || x > -14000 || y > -48000 || b.mh) continue;
     const floor = houseAt(FLOORS, b.r[0]);
     if (floor) b.floor = floor[2];
+    if (houseAt([HEAT_DOOR], b.r[0])) b.doors = HEAT_DOOR[2];
     if (houseAt(ACROSS, b.r[0])) b.deep = 3;
   }
   return settleHouses(buildings, named, LOOKS);
