@@ -1,6 +1,7 @@
 // Where the floor of a garage beyond the city's border stands: level with the ground before its gates (T62).
-// The game puts the floor of a low building between its lowest and its highest corner. On a slope the gates then hang above the drive, or lie in the bank.
-// The gates are where the game puts them: garage-lanes.js and shedDoors() say so here too. A garage that opens uphill keeps FREE of its wall above the ground at every corner.
+// The game puts the floor of a low building between its lowest and its highest corner. On a slope the gates then lie in the bank, or the garage
+// stands high above its drive, with gates that extrude.js stretches down to it.
+// The gates are where the game puts them: garage-lanes.js and shedDoors() say so here too. Where the gates look downhill, the ground reaches no higher than FREE below the top of the wall.
 // For which garages: AREAS in src/buildings/districts/garage-floors.js. Keep those that have a floor from another file (floors-molndal.js) out of it.
 // Usage: node pipeline/garage_floors.mjs [public/data]   (again after a change of the ground, the houses or the streets). Writes src/buildings/districts/floors-garages.js.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -15,7 +16,7 @@ import { isOurs } from '../src/buildings/districts/garage-floors.js';
 import { boxMiddle } from '../src/buildings/districts/settle.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 
-const FREE = 0.7;   // m
+const FREE = 1.2;   // m; the eaves of a gabled one lie up to 0.55 m lower than its height says, so at least 0.65 m of wall is left
 const LEAST = 0.25; // m that the gates have to be off the ground, up or down
 
 const folder = process.argv[2] || 'public/data', read = (name) => readFileSync(`${folder}/${name}`), json = (name) => JSON.parse(read(name));

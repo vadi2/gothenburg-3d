@@ -1,7 +1,7 @@
 // Garages beyond the city's border. On a slope their floor is level with the ground before the gates, so that a car can drive in: pipeline/garage_floors.mjs works it out.
-// The map gives some a height of 2.6 m that nobody measured: they are garages like the others, with gates, not houses.
+// Those traced off the photo have a guessed height that does not say so: they are garages like the others, with gates, not houses. One that no car fits in is a shed.
 import { DISTRICTS } from '../../ui/map/districts.js';
-import { inside } from '../shapes.js';
+import { inside, orient, signedArea } from '../shapes.js';
 import FLOORS from './floors-garages.js';
 import { boxMiddle, houseAt } from './settle.js';
 
@@ -14,11 +14,22 @@ export function isOurs(b) {
   return AREAS.some(([w, n, e, s]) => x >= w && x < e && z >= n && z < s) && !DISTRICTS.some(([, ring]) => inside(ring, x, z));
 }
 
+const LONG = 4.4, WIDE = 2.4; // m, for a car
+function fitsCar(outline) {
+  const r = orient(outline, true), n = r.length;
+  let long = 0;
+  for (let i = 0; i < n; i += 2) long = Math.max(long, Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]));
+  return long >= LONG && signedArea(r) / long >= WIDE;
+}
+
 export const LOOKS = {};
 export function settle(buildings) {
   for (const b of buildings) {
     if (!isOurs(b)) continue;
-    if (!b.e && b.h < 35) b.g = 1; // a guess
+    if (!b.g && !b.e) {
+      b.g = 1;
+      if (!fitsCar(b.r[0])) { b.c = 'shed'; continue; }
+    }
     const garage = houseAt(FLOORS, b.r[0]);
     if (garage) { b.floor = garage[2]; b.exact = true; }
   }
