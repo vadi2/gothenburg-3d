@@ -338,7 +338,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | av-2 | [Commons: Avenyn 2](https://commons.wikimedia.org/wiki/File:Avenyn_2.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | West front and Parkgatan side | 345,575 / 92 (a) |
 | av-3 | [Commons: Avenyn 3](https://commons.wikimedia.org/wiki/File:Avenyn_3.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Corner on Storgatan | 397,630 / 240 (a) |
 | av-4 | [Commons: Avenyn 4](https://commons.wikimedia.org/wiki/File:Avenyn_4.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Corner on Storgatan, nos 6 to 12 behind | 373,600 / 118 (a) |
-| av-5 | [Commons: Avenyn 5](https://commons.wikimedia.org/wiki/File:Avenyn_5.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Front | 410,680 / 240 (a) |
+| av-5 | [Commons: Avenyn 5](https://commons.wikimedia.org/wiki/File:Avenyn_5.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Front | 406,652 / 240 (a) |
 | av-14 | [Commons: Avenyn 14](https://commons.wikimedia.org/wiki/File:Avenyn_14.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Corner on Vasagatan, nos 6 to 12 behind | 440,715 / 41 (a) |
 | av-17 | [Commons: Avenyn 17](https://commons.wikimedia.org/wiki/File:Avenyn_17.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Corner on Vasagatan, the row of 1872 behind | 457,747 / 311 (a) |
 | av-20 | [Commons: Avenyn 20](https://commons.wikimedia.org/wiki/File:Avenyn_20.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Front, from the tram stop | see [Lorensbergsgatan](lorensbergsgatan.md) |

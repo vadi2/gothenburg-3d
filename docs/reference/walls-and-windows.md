@@ -15,12 +15,12 @@ Seen [haga-street, haga-above]:
 - Two and three storeys, gables towards the street mixed with eaves. Low yard fences and gates fill gaps between houses.
 
 ## Avenyn, from Parkgatan
-Every house up to no. 35, from photos taken in the street: [Kungsportsavenyn](kungsportsavenyn.md). It counts where this table differs.
+Nos 1 to 35 and 2 to 22, from photos taken in the street: [Kungsportsavenyn](kungsportsavenyn.md). It counts where this table differs.
 Seen [avenyn-air]. Building centres from the game's own data; these are single houses worth setting by hand:
 | House | Centre x,z | Real | Game before #418, which set these five by hand |
 |---|---|---|---|
-| East corner | 405,563 | Light grey-white rendered palace, 4 floors, heavy cornice, bays, light grey sheet roof | Red-brown brick, black roof |
-| West corner | 333,621 | Beige and grey-white, corner rooms with green copper domes, dark violet-grey roof (the wine-red mansard once named here was wrong) | Yellow, black roof |
+| East corner | 405,563 | Light grey-white rendered palace, 3 floors over a high cellar, heavy cornice, bays, light grey sheet roof | Red-brown brick, black roof |
+| West corner | 333,621 | Beige and grey-white, corner rooms with domes, green copper in 2011, dark violet-grey like the roof in 2025 (the wine-red mansard once named here was wrong) | Yellow, black roof |
 | East, next | about 450,600 | White modern block with brown balconies, green roof; dark brown brick block behind | Red brick |
 | East, after that | about 460,642 | White modern slabs, balcony bands, set-back top floors | Brick/plaster with old-style windows |
 | West, after | about 353,663 | Cream plaster, 3 floors, orange-red sheet roof | Yellow, red roof (close) |
