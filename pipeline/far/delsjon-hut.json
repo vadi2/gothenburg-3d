@@ -1,0 +1,14 @@
+{
+ "about": "The hut by the lake at (5814, 2460) (T67)",
+ "year": 2021,
+ "unsurveyed": 1,
+ "streets": 1,
+ "boxes": [
+  [ 5750, 2400, 5900, 2500
+  ]
+ ],
+ "seen": [
+  [ 5813.4, 2461, "detached", "", 2.8
+  ]
+ ]
+}
