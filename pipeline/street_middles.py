@@ -81,7 +81,7 @@ def offsets(segs, kerbs, solid, bays):
         if not sure or any(known[j][0] - known[i][0] > GAP and abs(known[i][1] - known[j][1]) > STEADY for i, j in zip(sure, sure[1:])):
             return None
         first, last = sure[0], sure[-1]
-        # before the first and after the last it goes on as there, but not past a place that says something else, nor for ever
+        # before the first and after the last it runs back to nothing, by the next place that says something else or within GAP
         start = known[first - 1][0] if first else known[first][0] - GAP
         stop = known[last + 1][0] if last + 1 < len(known) else known[last][0] + GAP
         along, out = [(line.project(Point(m[:2])), m) for m in at], []
@@ -151,7 +151,7 @@ def room_for_trams(off, half, at, rails):
             if abs(t) <= room:  # it fits as it is
                 may = min(t + room, max(t - room, may))
         fits.append(may)
-    return sorted(fits)[len(fits) // 2]
+    return sorted(fits, key=abs)[len(fits) // 5]
 
 
 def normals(p, i):
