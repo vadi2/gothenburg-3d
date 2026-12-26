@@ -332,10 +332,10 @@ vec4 handmade(vec2 p) {
   x -= n * 0.745; k = min(floor(x / 0.3), 2.0);
   return vec4(x - (k > 1.5 ? 0.6725 : 0.15 + 0.3 * k), p.y - (row + 0.5) * COURSE, k > 1.5 ? 0.0725 : 0.15, sHash(vec2(n * 3.0 + k + 13.0, row + 37.0)));
 }
-// Kind 129: "flamed" facing brick, pressed and smooth. Only the ends show, twice as long as high. m with the joint.
-#define MIXED (vKind < 1.5 && vKind > 0.5 && abs(vPane - 4.0) < 0.1)
+// Kind 129: "flamed" facing brick, pressed and smooth. Only the ends show, nearly twice as long as high. m with the joint.
+#define MIXED (vKind < 1.5 && abs(vPane - 4.0) < 0.1)
 const vec2 FACING = vec2(0.128, 0.076);
-// The shade of one brick by its number 0..1: plum, wine red, plain, orange, grey-beige. Together they make 1.
+// The shade of one brick by its number 0..1: plum, wine red, plain, orange, grey-beige. Together they make about 1.
 vec3 flamed(float h) { return h < 0.25 ? vec3(0.55, 0.5, 0.6) : h < 0.4 ? vec3(0.8, 0.66, 0.68) : h < 0.6 ? vec3(1.0) : h < 0.85 ? vec3(1.4, 1.36, 1.1) : vec3(1.27, 1.56, 1.69); }
 // Bricks and blocks up close: worn edges round off into the joints, and no two faces are quite in line.
 vec3 masonry(vec3 n) {
@@ -377,12 +377,13 @@ vec3 drawn(vec3 c) {
   if (MIXED) { // each brick its own shade from plum and wine red to orange and grey-beige, in thin pale joints; from afar only the average
     float row = floor(p.y / FACING.y), x = p.x / FACING.x + mod(row, 2.0) * 0.5, two = floor(row * 0.5), size = max(px.y / FACING.y, px.x / FACING.x);
     float near = 1.0 - smoothstep(0.3, 1.0, size), batch = sNoise(p * vec2(1.3, 3.1) + 11.0) - 0.5; // batches still show when the bricks no longer do
-    vec3 four = mix(vec3(1.0), flamed(sHash(vec2(floor(p.x / FACING.x * 0.5 + two * 0.37) + 71.0, two + 5.0))), 0.5 * (1.0 - smoothstep(0.8, 2.4, size))); // farther off, two by two: half the contrast
+    vec3 four = mix(vec3(1.0), flamed(sHash(vec2(floor(p.x / FACING.x * 0.5 + two * 0.37) + 71.0, two + 5.0))), 0.5 * (1.0 - smoothstep(0.8, 1.9, size))); // farther off, two by two: half the contrast
     vec3 one = flamed(sHash(vec2(floor(x) + 13.0, row + 37.0)));
     vec2 d = (abs(fract(vec2(x, p.y / FACING.y)) - 0.5) * FACING - 0.5 * FACING + 0.0045) / max(px, vec2(0.002)); // into the joint
-    float joint = mix(0.18, clamp(0.5 + max(d.x, d.y), 0.0, 1.0), near);
-    vec3 mortar = c * 0.6 + vec3(0.21, 0.24, 0.22); // dirty where the wall is
-    c = max(c * vec3(1.05, 1.02, 1.01) - vec3(0.045, 0.052, 0.047), c * 0.6); // so that the joints do not make the whole wall paler
+    vec2 line = min(clamp(0.5 + d, 0.0, 1.0), 0.009 / max(px, vec2(0.002))); // never more than its share of the pixel
+    float joint = mix(0.18, max(line.x, line.y), near);
+    vec3 pale = min(vec3(1.0), c / 0.15), mortar = c * 0.6 + pale * vec3(0.21, 0.24, 0.22); // dark where the wall is dark or dirty
+    c = c * vec3(1.05, 1.02, 1.01) - pale * vec3(0.045, 0.052, 0.047); // so that the joints do not make the whole wall paler
     c *= mix(four * (1.0 + batch * vec3(0.34, 0.42, 0.42) * (1.0 - smoothstep(0.1, 0.35, px.y))), one * (1.0 + 0.3 * batch) * (1.0 + 0.24 * (sNoise(p * 34.0) - 0.5)), near);
     return mix(c, mortar, joint);
   }
