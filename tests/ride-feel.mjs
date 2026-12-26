@@ -447,8 +447,8 @@ try {
       const res = { seen: 0, out: [] }, { mesh, byBuilding } = ctx.passages, side = mesh.material.side;
       const top = (o) => ray.intersectObject(o, true)[0]?.point.y;
       mesh.material.side = THREE.DoubleSide; // its ceilings are drawn from below only
-      const off = []; // perf.js takes what is far from the camera off its layer, and a ray does not meet that: how much was seen hung on where the test stood last
-      for (const all of [ctx.buildings.group, mesh]) all.traverse((o) => { if (!o.layers.mask) { off.push(o); o.layers.set(0); } });
+      const hidden = []; // what is out of sight of the last ride is on no layer, and no ray would meet it
+      for (const part of [ctx.buildings.group, mesh]) part.traverse((o) => { if (!o.layers.mask) { hidden.push(o); o.layers.set(0); } });
       for (const [b, { runs }] of byBuilding) {
         if (b.h > 100) continue;
         for (const { p } of runs) for (let i = 0; i + 3 < p.length; i += 2) for (const s of [0.1, 0.5, 0.9]) {
@@ -460,8 +460,7 @@ try {
           if (gate > Math.max(roof, ctx.heightAt(x, z) + 0.3) + 0.05) res.out.push(`${Math.round(x)},${Math.round(z)}: ${(gate - roof).toFixed(1)} m`);
         }
       }
-      mesh.material.side = side;
-      for (const o of off) o.layers.mask = 0;
+      mesh.material.side = side; for (const o of hidden) o.layers.mask = 0;
       return res;
     });
     // Standing with a wall right behind: the camera finds a place from which the rider is in the picture.
