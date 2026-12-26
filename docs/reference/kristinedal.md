@@ -27,9 +27,9 @@ Houses: `pipeline/kristinedal.json` (put in by `pipeline/krokslatt_sheds.py`) an
 `src/yards/far/kristinedal.js`, written by `pipeline/kristinedal_gardens.py` (T64, 26 December), which also holds what was traced.
 - **Read off the photo of 2021**: the hedges and the overgrown strips between gardens back to back, the bare rock, the playground in the edge of the wood and the walk past it, the asphalt before the three carports in a row,
   and the three drives that go round a corner.
-- **From the outlines**: every carport has its floor of asphalt and a drive to the street, every house of two storeys one before its garage, every home of the terrace one under its upper floor. That they lie there is on the photo; how wide they are follows the carport.
-- **Guesses**: which carports have a car (35 cars), paths of slabs from the drive to the front door, and what stands on the playground: a tower with a slide, and swings.
+- **From the outlines**: every carport has its floor of asphalt and a drive to the street, every house of two storeys one before its garage, six of the twelve homes of the terrace one from under their upper floor. That they lie there is on the photo; how wide they are follows the carport.
+- **Guesses**: which drives have a car (14 of those with room for one before the gate or the carport), paths of slabs from the drive to the front door, and what stands on the playground: a tower with a slide, and swings.
 
 ## Left as they were
-The older villas west of x 4784, and the streets, which are still the plain ones of `outskirts.js`: about 5.5 m wide, where the long one is nearly 8 m on the photo. The western end of the terrace's street is drawn up to 3 m too far north, into the fronts
-of the first four homes, so these have no drives.
+The older villas west of x 4784, and the streets, which are still the plain ones of `outskirts.js`: about 5.5 m wide, where the long one is nearly 8 m on the photo. The western end of the terrace's street is drawn up to 2.7 m too far north, into the fronts
+of the first six homes, so these have no drives.

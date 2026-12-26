@@ -10,7 +10,6 @@ import json, math, pathlib, random, re, sys
 
 import numpy as np
 import shapely
-import shapely.affinity
 import shapely.ops
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -24,7 +23,8 @@ REACH = 16                                 # m: the longest drive
 PATH = 1.2                                 # m wide, and as far from the wall as half of that and a little more
 FAR = 15                                   # m: a door farther from the carport than that gets no path
 SLABS = ["#a5a199", "#b3aea4", "#98938b"]
-CARS = 0.55                                # so many of the drives have a car
+CAR = 4.7                                  # m long, and
+CARS = 0.7                                 # so many of the drives with room for one have it
 ROCK, SAND = "#8a857b", "#a98a66"
 
 # x east, z south, m. Clipped hedges and the overgrown strips between gardens that stand back to back
@@ -73,10 +73,10 @@ PAVED = [
     [(4681.0, 4587.5), (4681.5, 4592.0), (4688.0, 4597.5), (4692.5, 4597.0), (4688.0, 4589.5)],  # ... at the end of the lane in the west ...
     [(4723.0, 4714.0), (4729.5, 4712.5), (4730.5, 4731.5), (4726.5, 4732.5), (4726.0, 4719.0), (4723.0, 4719.2)],  # ... and down to the street in the south
 ]
-# The front doors that the game itself puts west of x 4784, as it draws them; the others are in FLOORS and FLOORS_EAST of kristinedal.js
+# The front doors that the game itself puts west of x 4784, as it draws them; most others are in FLOORS and FLOORS_EAST of kristinedal.js. A home whose door is in neither gets no path.
 DOORS = [
-    (4758.7, 4562), (4765.5, 4545.3), (4669.7, 4588.1), (4666.1, 4604.8), (4665.4, 4620.9), (4709.4, 4613.6), (4757.5, 4621.9), (4755.1, 4605.4), (4755.4, 4578.4), (4765, 4671.7), (4757.6, 4655.1), (4761.6, 4638.5),
-    (4702.1, 4629.8), (4664.9, 4637.2), (4701.7, 4646.1), (4661.2, 4653.6), (4726.2, 4683.6), (4710.2, 4679.1), (4694.1, 4689.4), (4705, 4717), (4736.5, 4746), (4699.2, 4734.3),
+    (4758.7, 4562.0), (4765.5, 4545.3), (4666.1, 4604.8), (4665.4, 4620.9), (4757.5, 4621.9), (4755.1, 4605.4), (4755.4, 4578.4), (4765.0, 4671.7), (4757.6, 4655.1), (4761.6, 4638.5),
+    (4664.9, 4637.2), (4661.2, 4653.6), (4705.0, 4717.0), (4736.5, 4746.0), (4699.2, 4734.3),
 ]
 
 to_map = lambda ring: [(x, -z) for x, z in ring]
@@ -122,19 +122,19 @@ def main(data):
         edge = u * wide / 2
         return shapely.Polygon([start - edge, start + edge, start + edge + v * far, start - edge + v * far]), start, v, far
 
-    def side(shape, least=0.0):
-        """The side of an outline that looks at its street."""
+    def side(shape, least=0.0, way=None):
+        """The side of an outline that looks at its street, or that way."""
         ring = np.array(shapely.geometry.polygon.orient(shape).exterior.coords)
-        foot = np.array(shapely.ops.nearest_points(nearest(shape)[0], shape.centroid)[0].coords[0])
-        way = foot - np.array(shape.centroid.coords[0])
+        if way is None:
+            way = np.array(shapely.ops.nearest_points(nearest(shape)[0], shape.centroid)[0].coords[0]) - np.array(shape.centroid.coords[0])
         good = [(a, b) for a, b in zip(ring, ring[1:]) if math.dist(a, b) > least]
         return max(good, key=lambda w: float(np.dot([w[1][1] - w[0][1], w[0][0] - w[1][0]], way)) / math.dist(*w))
 
-    def car(start, v, far, deep, shape):
-        """A car under the roof, or before the gate if it does not stand in the street there."""
+    def car(start, v, far, shape, before=0.6):
+        """A car on the open drive, if it does not stand in the street there."""
         lot = random.Random(f"{shape.centroid.x:.0f} {shape.centroid.y:.0f}")
-        if lot.random() < CARS and far >= deep:
-            p = start + v * (deep / 2)
+        if lot.random() < CARS and far - KERB >= before + CAR:
+            p = start + v * (before + CAR / 2)
             cars.append([*(round(float(c), 1) for c in (p[0], -p[1], p[0] + v[0], -p[1] - v[1])), 1, 100])
 
     def slab(shape, near):
@@ -145,23 +145,21 @@ def main(data):
         drives.append(port)
         if found := out(a, b, 0.2, math.dist(a, b) - 0.4, 0.2):
             drives.append(found[0])
-            inside = shapely.affinity.translate(shapely.Point(found[1]), *(-found[2] * 5.2))
-            if port.buffer(0.6).contains(inside):
-                car(found[1] - found[2] * 5.2, found[2], 9, 4.6, port)
+            car(found[1], found[2], found[3], port)
     for look in ("kriTwoE", "kriTwoW"):
         for home in of(look):
             a, b = side(home, 5)
             gate, door = out(a, b, 3.9, 3.6), out(a, b, 1.0, PATH + 0.2)
             drives.append(gate[0])
             slab(door[0], home.centroid)
-            car(gate[1] + gate[2] * 0.6, gate[2], gate[3] - KERB, 4.6, home)
+            car(gate[1], gate[2], gate[3], home)
     for home in of("kriRow"):
-        a, b = side(home, 8)
+        a, b = side(home, 8, (0, -1))              # the front looks south, whatever street is nearer
         for first, wide, what in ((0.7, 5.6, drives), (7.2, 2.4, slabs)):
             if found := out(a, b, first, wide, 0.2):
                 if what is drives:
                     drives.append(found[0])
-                    car(found[1] + found[2] * 0.7, found[2], found[3] - KERB, 4.6, home)
+                    car(found[1], found[2], found[3], home)
                 else:
                     slab(found[0], home.centroid)
     # From the carport along the wall to the front door
@@ -183,13 +181,13 @@ def main(data):
             if math.dist(start, end) < FAR and whole.distance(port) < 0.5:
                 slab(whole, home.centroid)
     drives += [*(shapely.Polygon(to_map(ring)) for ring in PAVED), shapely.LineString(to_map(WALK)).buffer(1.1, cap_style="flat")]
-    clean = lambda shape: [p for p in shapely.get_parts(shape.buffer(-0.15, join_style="mitre").buffer(0.15, join_style="mitre")) if p.area > 1]
+    clean = lambda shape, least: [p for p in shapely.get_parts(shape.buffer(-0.15, join_style="mitre").buffer(0.15, join_style="mitre").simplify(0.05)) if p.area > least]
     ground = solid.buffer(0.02).union(paved.buffer(-KERB))
     tar = shapely.union_all(drives).difference(ground)
-    yards = clean(tar)
+    yards = clean(tar, 3)
     paths, taken = [], tar.union(paved)
     for colour, shape in slabs:
-        paths += [(colour, p) for p in clean(shape.difference(ground).difference(taken))]
+        paths += [(colour, p) for p in clean(shape.difference(ground).difference(taken), 1.6)]
         taken = taken.union(shape)
     free = shapely.union_all([taken, solid.buffer(0.3), *carports]).buffer(0.6)
     hedges = [p for line in HEDGES for p in shapely.get_parts(shapely.LineString(to_map(line)).difference(free)) if p.length > 1.5]
