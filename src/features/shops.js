@@ -743,6 +743,21 @@ function wholeBays(from, to, len, bay, gap) {
   return out.length ? out : null;
 }
 
+/** The shop windows of a modelled house (ctx.modelBays) by the walls of `ring`: per wall its bays, with `at` = m along it. null = not such a house. */
+function modelBaysOf(ctx, ring) {
+  let any = false;
+  const x = ring.filter((_, i) => !(i & 1)), z = ring.filter((_, i) => i & 1), [x0, x1, z0, z1] = [Math.min(...x) - 1, Math.max(...x) + 1, Math.min(...z) - 1, Math.max(...z) + 1];
+  const near = (ctx.modelBays ?? []).filter((m) => m.x > x0 && m.x < x1 && m.z > z0 && m.z < z1);
+  if (!near.length) return null;
+  const walls = Array.from(x, (ax, i) => {
+    const az = z[i], k = (i + 1) % x.length, len = Math.hypot(x[k] - ax, z[k] - az) || 1, tx = (x[k] - ax) / len, tz = (z[k] - az) / len;
+    const on = near.filter((m) => Math.abs(m.nx * tz - m.nz * tx) > 0.99 && Math.abs((m.x - ax) * tz - (m.z - az) * tx) < 1).map((m) => ({ ...m, at: (m.x - ax) * tx + (m.z - az) * tz })).filter((m) => m.at > 0 && m.at < len);
+    any ||= on.length > 0;
+    return on;
+  });
+  return any ? walls : null;
+}
+
 /** Cut the outer walls of a building into shop-sized slots with outward normals. */
 function facadeSlots(ctx, { b }, runs) {
   const f = b.r[0], n = f.length / 2, out = [];
@@ -752,6 +767,7 @@ function facadeSlots(ctx, { b }, runs) {
   const doors = b.doors ?? b.pathDoors ?? []; // as in extrude.js
   for (let q = 0; q < doors.length; q += 2) hung.push([doors[q], doors[q + 1], DOOR]);
   const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b), glazed = GLAZED[b.look], { shop: hall, front: glass } = LOOKS[b.look] ?? {};
+  const modelled = modelBaysOf(ctx, ring);
   for (let i = 0; i < n; i++) {
     const k = (i + 1) % n;
     const ax = ring[2 * i], az = ring[2 * i + 1], dx = ring[2 * k] - ax, dz = ring[2 * k + 1] - az;
@@ -770,15 +786,13 @@ function facadeSlots(ctx, { b }, runs) {
     if (runs?.length) for (const [s0, s1] of wallOpenings(runs, ax, az, ax + dx, az + dz)) taken.push([s0 * len - 0.2, s1 * len + 0.2]);
     const canopy = hall && shopWall(hall, len, nx, nz); // over the whole wall, with portals that stand out from it
     if (canopy) taken.push([0, canopy.from - 0.3], ...canopy.portals.map((m) => [m - canopy.wide / 2 - 0.2, m + canopy.wide / 2 + 0.2]), [canopy.to + 0.3, len]);
-    const along = (m) => (m.x - ax) * tx + (m.z - az) * tz;
-    const bays = (ctx.modelBays ?? []).filter((m) => m.nx * nx + m.nz * nz > 0.99 && Math.abs((m.x - ax) * nx + (m.z - az) * nz) < 1 && along(m) > 0 && along(m) < len);
-    if (bays.length) { // a modelled house: one shop between two of its pillars, or two where they are far apart
-      for (const m of bays) {
+    if (modelled) { // one shop between two of its pillars, or two where they are far apart; none on a wall without shop windows
+      for (const m of modelled[i]) {
         if (m.w < 2.6) continue;
-        const n = Math.ceil(m.w / WIDEST), w = m.w / n, mid = along(m);
+        const n = Math.ceil(m.w / WIDEST), w = m.w / n, mid = m.at;
         for (let j = 0; j < n; j++) {
           const s = mid + (j - (n - 1) / 2) * w;
-          if (!taken.some((g) => g[0] < s + w / 2 && g[1] > s - w / 2)) out.push({ x: m.x + tx * (s - mid), z: m.z + tz * (s - mid), nx, nz, w: w - 0.1, y: 0, drop: 0, head: 0, taken: false, street: null, b, clad: null, slim: true });
+          if (!taken.some((g) => g[0] < s + w / 2 && g[1] > s - w / 2)) out.push({ x: m.x + tx * (s - mid), z: m.z + tz * (s - mid), nx, nz, w: w - 0.1, y: 0, drop: 0, head: 0, taken: false, street: null, b, clad: null, slim: true, back: m.back });
         }
       }
       continue;
@@ -853,7 +867,7 @@ function streetSide(ctx, s, e) {
   if (s.drop > 1.2 || mid > 0.95 || mid < -0.55 || s.head < 3.7) return { ok: false }; // too steep, or the sign would stick up past the eaves
   const ox = s.nz * s.w * 0.45, oz = -s.nx * s.w * 0.45;
   if (HUNG.some(([x, z]) => Math.hypot(x - s.x, z - s.z) < 3)) return { ok: false };
-  for (const [k, d] of [[0, 2.2], [0, 0.3], [0, 0.7], [1, 0.7], [-1, 0.7]]) // the second: another house right against the wall; the third: a ramp to the house door
+  for (const [k, d] of [[0, 2.2], ...[[0, 0.3], [0, 0.7], [1, 0.7], [-1, 0.7]].map(([k, d]) => [k, d + (s.back ?? 0)])]) // the second: another house right against the wall; the third: a ramp to the house door
     if (ctx.blockedAt(s.x + s.nx * d + ox * k, s.z + s.nz * d + oz * k)) return { ok: false };
   const r = ctx.nearestRoad(s.x + s.nx * 2, s.z + s.nz * 2, 18, (g) => g.level >= 0 && g.cls !== 'motorway' && g.cls !== 'trunk');
   if (!r) return { ok: false };
