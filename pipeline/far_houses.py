@@ -84,6 +84,11 @@ ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärr
          [[43186, 37777, 43302, 37717, 43228, 37573, 43112, 37633]],
          [[43546, 38265, 43481, 38121, 43380, 38167, 43445, 38311]]]  # two houses in the wood, which the map has as two halves, one for each side of the roof
 
+ADDED += [[[1715, 43491, 682, 44029, 597, 43866, 733, 43795, 706, 43745, 566, 43818, 433, 43563, 818, 43363, 853, 43430, 1082, 43310, 1205, 43317, 1170, 43531, 1186, 43561, 1149, 43580, 1163, 43608, 1813, 43270, 1912, 43460, 1745, 43547],
+           [728, 43741, 766, 43817, 1110, 43645, 1087, 43597, 1038, 43622, 1023, 43593]],  # Skälltorpsskolan with the yard inside it, which the map leaves out
+          [[8410, 41026, 8726, 40962, 8797, 40992, 8811, 41064, 8759, 41121, 8437, 41186]],  # Backa kyrka without its tower, which its look has
+          [[4405, 42477, 4389, 42493, 4367, 42493, 4351, 42477, 4351, 42455, 4367, 42439, 4389, 42439, 4405, 42455]], [[4027, 41751, 4011, 41767, 3989, 41767, 3973, 41751, 3973, 41729, 3989, 41713, 4011, 41713, 4027, 41729]]]  # two white pavilions between the houses of Backa Röd
+GONE += [(117.2, -4365), (857.7, -4107.4), (105.6, -3973), (72.6, -4117.8), (57, -4120.8), (612.5, -4442.4)]  # these two, a lawn, and strips of wall
 EXACT = (5465, 952, 5562, 1092)  # m east and north, a box: white houses in steps, each with a roof of one slope. The map has one outline for each group, the base map one for every roof, with the height of each corner
 ROWS = {7: [(5573.4, -955.4), (5599.7, -939.1), (5555.7, -899), (5585.9, -881), (5529.2, -814.6), (5577.1, -786.1), (5512.3, -758), (5626.6, -756), (5560.1, -729.5), (5609.9, -699.5), (5485.1, -672), (5542.5, -639.2), (5590.4, -610.4)],
         3: [(5619.6, -927.4), (5605.6, -869.5), (5549.1, -802.6), (5596.9, -773.9), (5531.9, -746.1), (5646.4, -744.2), (5580.2, -717.3), (5629.7, -687.9), (5505.1, -660.1), (5562.3, -627.4), (5610.2, -598.6)],
@@ -99,6 +104,9 @@ DRIVEN = {"residential", "living_street", "service", "unclassified", "tertiary",
 ARCADES = {(5316.6, -960.2): (0.44, -0.9, 4.6), (5331.5, -927.7): (-0.43, 0.9, 4)}  # x, z: (east, north) and m, how far the wall of the shops at Spåntorget stands behind the edge of their roofs, on that side
 KINDS = {(4827.4, -877.9): {"c": "garages", "g": 1}, (5099.3, -844.45): {"c": "apartments"},
          **dict.fromkeys([(4736.4, -834.4), (4738.6, -836.65), (4703, -840.5), (4705.55, -835.7)], {"c": "apartments"})}  # x, z: what a house is, where the map has no word for it: the row behind the shops at Stabbetorget, the long house at Trätorget, the two south of Stabbetorget
+KINDS |= {(117.2, -4365): {"c": "school"}, (861.05, -4107.4): {"c": "church"},
+          (639.8, -4404.4): {"h": 32, "g": 1, "c": None}, (487.9, -4122.1): {"h": 32, "g": 1, "c": None},  # raised yards between new blocks, over their garages
+          (592.7, -4379.1): {"h": 28}, (555.3, -4312.2): {"h": 28}, (398.2, -3983.9): {"h": 140}}  # two sheds under grass, and Selma Lagerlöfs Center, by its shadow
 LEAN = [(5247.0, -670.0), (5224.3, -643.2), (5193.0, -624.0), (5160.0, -606.0), (5124.0, -597.0)]  # x, z: rows at Stockvagnsgatan under one roof with eaves at two heights: the base map has them without the double garages, which stand before them
 ACROSS = {  # x, z: long houses under tiles whose eaves step or whose tiles change: outlines off the base map, cut along these lines, x, z to x, z
     (4755.8, -996): [(4753.9, -1019.9, 4748.4, -1010)], (4705.6, -947.7): [(4692, -889.9, 4694, -901.5)], (4789.3, -1158): [(4787, -1170.9, 4792, -1164.6)], (4836.6, -911): [], (4893.9, -1031.3): [], (4831.1, -1175.3): [], (4756.9, -1075.8): [],

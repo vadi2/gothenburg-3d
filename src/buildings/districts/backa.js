@@ -6,7 +6,7 @@ import { BACKA_DECKS } from '../../yards/backa-yards.js';
 import { settleVillas } from './brunnsbo-hills.js';
 import { boxMiddle, houseAt, nameLooks, settleHouses } from './settle.js';
 
-const WHITE = '#e6e4de', SHADE = '#cfd2d1', SHEET = '#465059';
+export const WHITE = '#e6e4de', SHADE = '#cfd2d1', SHEET = '#465059';
 const NORTH = [0, 1], SOUTH = [0, -1], EAST = [1, 0], WEST = [-1, 0];
 const NOWHERE = 99; // `balcony` only keeps the doors off the side `to`: the balconies themselves are in `dress`
 
@@ -17,23 +17,23 @@ const court = (x, z, ...to) => [x, z, { style: LAMELLA, walls: ['#86604e'], bric
 const hut = (x, z) => [x, z, { style: WOOD, walls: ['#7d4a38'], brick: 0, plain: 1, stack: 0, roof: 'pyramidal', pitch: 0.75, sheet: '#b5513c', eaves: 0.3, soffit: WHITE }];
 
 // Backa Röd: concrete panels, plastered since, under low hipped roofs of dark sheet. Doors on the north or the west, balconies towards the sun
-const slab = (x, z, wall, to) => [x, z, { style: LAMELLA, walls: [wall], brick: 0, roof: 'hipped', pitch: 0.24, sheet: SHEET, eaves: 0.25, soffit: WHITE, stack: 0, sober: 1, lights: 0,
+export const slab = (x, z, wall, to) => [x, z, { style: LAMELLA, walls: [wall], brick: 0, roof: 'hipped', pitch: 0.24, sheet: SHEET, eaves: 0.25, soffit: WHITE, stack: 0, sober: 1, lights: 0,
   balcony: { cols: [WHITE], from: NOWHERE, to }, dress: { stacks: [{ to, every: 11, w: 3.4, deep: 1.3, field: SHADE }] } }, 0, 0, SHEET];
 // S, E, W: south, east and west as the streets of Backa Röd run, turned by 25 degrees
-const S = [-0.42, -0.91], E = [0.91, -0.42], W = [-0.91, 0.42], PALE = '#d5d6cf', GREY = '#a9a59b';
+export const S = [-0.42, -0.91], E = [0.91, -0.42], W = [-0.91, 0.42], PALE = '#d5d6cf', GREY = '#a9a59b';
 /** Six floors of orange-red plaster under a grey roof, balconies at the corners. */
-const POINT = { style: LAMELLA, walls: ['#b4573a'], brick: 0, roof: 'flat', felt: '#8f9495', cap: '#c9ccca', sober: 1, balcony: { cols: [WHITE], min: 6, every: 8, from: 1 } };
+export const POINT = { style: LAMELLA, walls: ['#b4573a'], brick: 0, roof: 'flat', felt: '#8f9495', cap: '#c9ccca', sober: 1, balcony: { cols: [WHITE], min: 6, every: 8, from: 1 } };
 /** Three floors, white, two gables wide. */
-const WHITES = { style: LAMELLA, walls: ['#e3e3de'], brick: 0, roof: 'gabled', wings: 1, pitch: 0.36, sheet: SHEET, eaves: 0.35, soffit: WHITE, stack: 0, sober: 1, balcony: { cols: [WHITE], min: 9, every: 9, from: 1 } };
+export const WHITES = { style: LAMELLA, walls: ['#e3e3de'], brick: 0, roof: 'gabled', wings: 1, pitch: 0.36, sheet: SHEET, eaves: 0.35, soffit: WHITE, stack: 0, sober: 1, balcony: { cols: [WHITE], min: 9, every: 9, from: 1 } };
 /** Twelve homes in two rows, the ridge along the row, pale sheet. */
-const ROW = { style: LAMELLA, walls: ['#d9d7cf'], brick: 0, roof: 'gabled', pitch: 0.3, sheet: '#8b918f', eaves: 0.3, soffit: WHITE, stack: 0, sober: 1, lights: 0 };
+export const ROW = { style: LAMELLA, walls: ['#d9d7cf'], brick: 0, roof: 'gabled', pitch: 0.3, sheet: '#8b918f', eaves: 0.3, soffit: WHITE, stack: 0, sober: 1, lights: 0 };
 const ROW_AREA = [30, -3950, 110, -3860]; // x0, z0, x1, z1, m: every house in it is one of these
 
 const CREAM = '#e6dcc4', TILES = '#d07a50', PLANTED = '#6d5d45';
 /** The old school: pale plaster under tiles. */
-const PLASTER = { style: LAMELLA, walls: [CREAM], brick: 0, roof: 'gabled', wings: 1, pitch: 0.7, eaves: 0.4, soffit: WHITE, sober: 1 };
-const NURSERY = { style: LAMELLA, walls: ['#8b4c3a'], brick: 0, roof: 'gabled', pitch: 0.25, eaves: 0.6, soffit: WHITE, stack: 0, plain: 1 };
-const DECK = { style: PLAIN, plain: 1, walls: ['#a9aca9'], roof: 'flat', felt: '#a0a0a0', cap: '#c2c5c4', noPlant: 1 };
+export const PLASTER = { style: LAMELLA, walls: [CREAM], brick: 0, roof: 'gabled', wings: 1, pitch: 0.7, eaves: 0.4, soffit: WHITE, sober: 1 };
+export const NURSERY = { style: LAMELLA, walls: ['#8b4c3a'], brick: 0, roof: 'gabled', pitch: 0.25, eaves: 0.6, soffit: WHITE, stack: 0, plain: 1 };
+export const DECK = { style: PLAIN, plain: 1, walls: ['#a9aca9'], roof: 'flat', felt: '#a0a0a0', cap: '#c2c5c4', noPlant: 1 };
 
 const { LOOKS: LISTED, named: HOUSES } = nameLooks('backa', [
   // round the north-western yard, whose doors and huts are on the inside, and the slabs along Litteraturgatan
@@ -76,7 +76,7 @@ const pair = (garden) => {
   return { style: WOOD, walls: RED, brick: 0, roof: 'flat', noPlant: 1, stack: 0, balcony: { cols: ['#6b4a36'], from: NOWHERE, to: garden },
     dress: { stacks: [{ to: garden, every: 6.5, w: 2.4, deep: 1.2, rail: '#6b4a36' }, ...ends.map((to) => ({ to, panels: [{ from: 0, upto: 1, col: BRICK }] }))] } };
 };
-const STORE = { style: PLAIN, plain: 1, walls: RED, roof: 'flat' };
+export const STORE = { style: PLAIN, plain: 1, walls: RED, roof: 'flat' };
 
 export const LOOKS = { ...LISTED, backaPairSouth: pair(G), backaPairWest: pair([G[1], -G[0]]), backaStore: STORE, backaRow: ROW };
 
