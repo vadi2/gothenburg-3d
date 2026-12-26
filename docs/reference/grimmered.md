@@ -262,4 +262,4 @@ Sweden's first purpose-built mosque, 1976, enlarged to its present size in 2001 
 
 ## Schools, preschools and allotments west of x -4300 (T70, off the aerial photo of 2025)
 Five of them have green ground and sand to play on, most of it on the side away from the street: (-4594, 6342), (-4601, 5514), (-4986, 3506), (-4960, 3938), (-4303, 4768). South of the office at (-4324, 3213)
-lie some 25 allotments between it and the tramway, about 10 by 8 m each, in rows that rise to the east; `src/yards/far/southwest-schools.js`. Not built: the solar panels on the inner roofs of (-4601, 5514).
+lie some twenty allotments between it and the tramway, about 10 by 8 m each, in rows that rise to the east; `src/yards/far/southwest-schools.js`. Not built: the solar panels on the inner roofs of (-4601, 5514).

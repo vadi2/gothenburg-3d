@@ -18,7 +18,7 @@ const NAMES = new Set(['GONE', 'BUILT', 'ACROSS', 'GARDENS', 'HEDGED', 'SURVEYED
 const FILES = Object.entries(import.meta.glob('./far/*.js', { eager: true }));
 for (const [file, lists] of FILES) for (const name of Object.keys(lists)) if (!NAMES.has(name)) throw new Error(`${file}: nobody reads ${name}, see src/yards/far.js`);
 
-/** What all places have in the list of that name. */
-export const far = (name) => FILES.flatMap(([, lists]) => lists[name] ?? []);
-/** The same, but a list for each place that has one: for what is drawn place by place. */
+/** The lists of that name, one for each place that has one: for what is drawn place by place. */
 export const farByPlace = (name) => FILES.flatMap(([, lists]) => (lists[name] ? [lists[name]] : []));
+/** What all places have in the list of that name. */
+export const far = (name) => farByPlace(name).flat();

@@ -1,7 +1,7 @@
 // What the children of five schools and preschools play on, the allotments south of the office by the tramway and the cars west of it, off the city's aerial photo of 2025 (T70).
 // The towers and swings are the game's own, where the photo has something of that kind. Where each row of plots lies is off the photo too, what grows on them is invented (kortedala-allotments.js).
 
-const GREEN = '#41664a', SAND = '#c9b08c', SLABS = '#b8a68c', ASPHALT = '#8b8580';
+const GREEN = '#41664a', SAND = '#c9b08c', SLABS = '#b3aa9a', ASPHALT = '#8b8580';
 
 export const COURTS = [
   // The preschool by the wood, (-4594, 6342)
@@ -50,7 +50,7 @@ export const ROWS = [
 
 /** The allotments south of the office: rows of plots, each the middle of its western and of its eastern end. */
 export const PLOTS = [
-  [[-4362.7, 3241.7], [-4337.4, 3236.1]], [[-4335.0, 3238.0], [-4323.9, 3235.2]], [[-4312.7, 3234.6], [-4295.5, 3224.7]], [[-4292.4, 3227.2], [-4274.5, 3222.3]],
-  [[-4361.5, 3250.3], [-4332.5, 3243.9]], [[-4329.4, 3244.8], [-4312.7, 3240.5]], [[-4306.0, 3243.2], [-4283.7, 3234.0]], [[-4360.3, 3258.7], [-4332.5, 3252.2]],
-  [[-4329.4, 3253.1], [-4312.7, 3248.8]], [[-4356.6, 3267.9], [-4333.7, 3261.1]], [[-4329.4, 3261.8], [-4312.7, 3256.8]],
+  [[-4362.7, 3242.3], [-4337.4, 3237.7]], [[-4335.0, 3238.0], [-4323.9, 3235.2]], [[-4312.7, 3234.6], [-4295.5, 3224.7]], [[-4292.4, 3227.2], [-4274.5, 3222.3]],
+  [[-4361.5, 3250.8], [-4332.5, 3245.6]], [[-4329.4, 3244.8], [-4312.7, 3240.5]], [[-4306.0, 3243.2], [-4283.7, 3234.0]], [[-4360.3, 3259.3], [-4332.5, 3253.8]],
+  [[-4356.6, 3268.2], [-4333.7, 3262.2]], [[-4324.0, 3251.7], [-4312.7, 3248.8]],
 ];
