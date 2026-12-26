@@ -23,6 +23,10 @@ import { KALLTORP_GROUND } from '../yards/kalltorp-play.js';
 import { PATIO_GROUND } from '../yards/kalltorp-patios.js';
 import { PRISON_GROUND } from '../yards/harlanda-prison-yard.js';
 import { HEDEN_GROUND } from '../yards/heden-play.js';
+import { ENTRANCE_GROUND } from '../yards/entrance-ground.js';
+import { SLOTTSSKOGEN_GROUND } from '../yards/slottsskogen-ground.js';
+import { PARK_GROUND } from '../yards/park-ground.js';
+import { RIDING_GROUND } from '../yards/riding-ground.js';
 import { TERRACE_GROUND } from '../yards/skar-terraces.js';
 import { BLACK_ROW_GROUND } from '../yards/black-rows.js';
 import { ROW_GROUND } from '../yards/harlanda-rows.js';
@@ -49,6 +53,10 @@ const NONE = 0, FOOTBALL = 1, SMALL_FOOTBALL = 2, BASKETBALL = 3, TENNIS = 4, BE
 const SURFACES = {
   hogsbogravel: ['#75736f', GRAVEL, '#d6d2c8', 0],
   turf: ['#5c7040', LAWN, '#e4e6de', 0.9], grass: ['#667a3c', LAWN, '#dfe2d8', 0.75], asphalt: ['#6a6a68', ASPHALT, '#d6d5cd', 0.75], concrete: ['#8f8d86', ASPHALT, '#e0dfd8', 0.7],
+  dust: ['#8a7f70', SOIL, '#ffffff', 0], // the ponies' ring in Slottsskogen
+  mist: ['#8f99a3', ASPHALT, '#ffffff', 0], mustard: ['#b3913f', ASPHALT, '#ffffff', 0], palestone: ['#b3aea2', ASPHALT, '#ffffff', 0], cream: ['#c4b596', ASPHALT, '#ffffff', 0], // the entrance park, Slottsskogen: yards/entrance-ground.js, slottsskogen-ground.js
+  roughgrass: ['#8b8650', LAWN, '#ffffff', 0], // as the meadows beyond the edge of the map: riding-ground.js
+  putting: ['#7d8f50', LAWN, '#ffffff', 0], teeing: ['#6c8043', LAWN, '#ffffff', 0], fairway: ['#647a3e', LAWN, '#ffffff', 0], // the golf course: pipeline/golf_grounds.py
   mint: ['#577a56', ASPHALT, '#ffffff', 0],
   green: ['#3f7252', ASPHALT, '#ffffff', 0], white: ['#d2d1ca', ASPHALT, '#ffffff', 0], // rubber and paint: yards/brunnsbo-play.js
   paved: ['#b5a78f', ASPHALT, '#e0dfd8', 0.7], // school yards: pipeline/guldheden_yards.py
@@ -73,6 +81,10 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ['blue', [[2633.7, 2559.1], [2635.9, 2559.1], [2633.0, 2576.9], [2630.7, 2576.7], [2632.2, 2564.4]]],
   ['teal', [[2638.6, 2544.9], [2644.9, 2546.0], [2643.6, 2551.1], [2646.2, 2555.1], [2637.0, 2554.7]]],
   ['blue', [[2644.9, 2546.0], [2647.1, 2547.1], [2649.8, 2556.0], [2646.2, 2555.1], [2643.6, 2551.1]]],
+  // Parks: the entrance park and Slottsskogen, a small yellow place north of Götaplatsen, a pitch without lines in the woods beyond the eastern edge.
+  ...ENTRANCE_GROUND, ...SLOTTSSKOGEN_GROUND, ...PARK_GROUND, ...RIDING_GROUND,
+  ['mustard', [[725.7, 957.1], [731.9, 955.8], [735.3, 959.4], [731.7, 963.6], [726.6, 961.9]]],
+  ['redgravel', [[4273.5, -309], [4302, -323], [4307, -320], [4316, -308], [4323, -287], [4329, -273], [4333.5, -261], [4327, -257], [4315, -257], [4301, -244], [4296, -251], [4293, -268], [4287, -288], [4280, -303]]],
   ['lime', [[2637.0, 2554.7], [2646.2, 2555.1], [2647.1, 2558.2], [2646.2, 2566.2], [2641.8, 2564.4], [2636.3, 2559.1]]],
   ['teal', [[2646.2, 2555.1], [2649.8, 2556.0], [2648.7, 2569.8], [2646.2, 2566.2], [2647.1, 2558.2]]],
   ['blue', [[2636.3, 2559.1], [2641.8, 2564.4], [2646.2, 2566.2], [2644.0, 2573.3], [2642.5, 2581.8], [2633.3, 2577.3]]],
@@ -145,6 +157,10 @@ function finder(pitches) {
     const x = x10 / 10, z = -y10 / 10, hl = hl10 / 10 + 1, hw = hw10 / 10 + 1, a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), r = Math.hypot(hl, hw);
     grid.insert({ x, z, hl, hw, c, s }, x - r, z - r, x + r, z + r);
   }
+  for (const ring of SLOTTSSKOGEN_GROUND.map(([, outline]) => outline.flat())) { // kept free like KEPT
+    const xs = ring.filter((_, i) => i % 2 === 0), zs = ring.filter((_, i) => i % 2);
+    grid.insert({ ring }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+  }
   for (const { x, z, turn, straight, radius, lanes } of OVALS) {
     const a = (-turn * Math.PI) / 180, wide = radius + (lanes ? lanes * LANE : GRAVEL_TRACK), r = straight + wide;
     grid.insert({ x, z, hl: straight, hw: 0, wide, c: Math.cos(a), s: Math.sin(a) }, x - r, z - r, x + r, z + r);
@@ -158,7 +174,7 @@ function finder(pitches) {
 }
 
 function* lay(ctx, pitches, material, group, bare) {
-  const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], beach: [] }, c = new THREE.Color(), l = new THREE.Color();
+  const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], beach: [], flag: [] }, c = new THREE.Color(), l = new THREE.Color();
   const kinds = {};
   const beside = BESIDE.map(([surface, ring, oval, above = LIFT * 10]) => [(oval?.x ?? ring[0][0]) * 10, -(oval?.z ?? ring[0][1]) * 10, 1, 1, -(oval?.turn ?? 0), '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10]), above, oval]);
   for (const [x10, y10, hl10, hw10, deg, sport, given, outline, above = LIFT * 10, oval] of [...beside, ...pitches]) {
@@ -200,6 +216,7 @@ function* lay(ctx, pitches, material, group, bare) {
       const px = x + ux * s - uz * t, pz = z + uz * s + ux * t, rot = Math.atan2(ux * dx - uz * dz, uz * dx + ux * dz);
       if (!ctx.blockedAt(px, pz)) things[kind].push({ x: px, z: pz, y: ctx.heightAt(px, pz) + above / 10 - LIFT, rot });
     };
+    if (sport === 'golf') put('flag', 0, 0, 1, 0);
     for (const k of courts) {
       if (k.sport === TENNIS || k.sport === PADEL) put('tennis', k.x, k.z, 1, 0);
       else if (k.sport === BEACH) put('beach', k.x, k.z, k.turned ? 0 : 1, k.turned ? 1 : 0);
@@ -257,6 +274,7 @@ function* furnish(ctx, things) {
     if (!items.length) continue;
     const made = MODELS[kind](THREE);
     for (const [geo, material, name] of [[made.frame, frame, 'pitch-things'], [made.net, net, 'pitch-nets']]) {
+      if (!geo) continue;
       const m = new THREE.InstancedMesh(geo, material, items.length);
       items.forEach((it, i) => { o.position.set(it.x, it.y, it.z); o.rotation.y = it.rot; o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
       m.name = name; m.castShadow = material === frame; m.receiveShadow = true;
@@ -322,11 +340,17 @@ function basket(T) {
   return { frame: model(T, parts), net: nets(T, a.slice(1).map((p, i) => [a[i], p, b[i + 1], b[i]])), solid: [[0, -0.7, 0, -0.7, 0.11]] };
 }
 
+/** The flag in the hole of a golf green. */
+function flag(T) {
+  return { frame: model(T, [[bar(T, [0, 0, 0], [0, 2.15, 0], 0.015), '#e2e0d6'], [box(T, 0.5, 0.35, 0.012, 0.26, 1.95, 0), '#c8a52a'], [cyl(T, 0.054, 0.054, 0.004, 12, 0, 0.034, 0), '#1d1f1a']]), solid: [[0, 0, 0, 0, 0.02]] };
+}
+
 const MODELS = {
   goal: (T) => goal(T, 3.66, 2.44, 0.9, 1.9),
   goal5: (T) => goal(T, 2.5, 2, 0.7, 1.4),
   goal3: (T) => goal(T, 1.5, 2, 0.6, 1.1),
   basket,
+  flag,
   tennis: (T) => across(T, 6.4, 0.03, 0.95, '#dfe0da', GREEN),
   beach: (T) => across(T, 4.6, 1.43, 2.43, '#c9a227', GALVANISED),
 };
