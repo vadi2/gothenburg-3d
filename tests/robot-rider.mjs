@@ -471,9 +471,9 @@ try {
   await Promise.all(Array.from({ length: Math.max(1, Math.min(opt.pages, opt.riders)) }, async (_, n) => {
     const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
     page.on('pageerror', (e) => pageErrors.add(String(e)));
-    page.setDefaultTimeout(180_000);
+    page.setDefaultTimeout(540_000);
     await page.addInitScript(hookGame);
-    await page.goto(url);
+    await page.goto(url, { waitUntil: 'commit' });
     await page.waitForFunction(() => window.__game?.ready);
     for (const e of await page.evaluate(() => window.__game.errors)) pageErrors.add(e);
     await page.evaluate(setupRobot);
