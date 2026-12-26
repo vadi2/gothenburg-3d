@@ -131,3 +131,17 @@ its roofs of clay tiles, paler on the south-eastern wing, are off the photos of 
 - Toltorpsgatan's cycle path lies on the line of the southern fence, which therefore stands 1.4 to 2.5 m further out than in the photos.
 - Three street lamps stood in the northern fences, which stand 0.4 to 0.5 m further from the street there.
 - Ivy on the red fence at (690,3722), and the hedge in front of the grey one.
+
+## Garages west of x 1000 (T62)
+
+175 garages stood here in no outline of `districts.js`. 48 of them, traced off the photo (`pipeline/toltorp-west.json`), had no gate at all: their guessed height of 2.6 to 2.9 m does not say that it is a guess, and the game takes no house of
+known height for a garage. `src/buildings/districts/garage-floors.js` marks those as guesses; 13 of them are shorter than 4.4 m or narrower than 2.4 m, too small for a car, and are sheds now. On a slope the game puts a garage's floor between its lowest and its highest corner, so gates lay up to 1.3 m in the
+bank, and where they look downhill the garage stood up to 1.8 m above its drive, with gates stretched down to it.
+`pipeline/garage_floors.mjs` puts the floor level with the ground before the gates, for the 69 that were more than 25 cm off; where the gates look downhill, at least 65 cm of the wall stays free uphill. Which wall has the gates is the
+game's own rule (`garage-lanes.js`, `shedDoors()`): a guess by the nearest street, not read off a photo. Another part of the map: add it to `AREAS`.
+
+## Garages and sheds east of x 1000 (T63)
+
+Here too the traced ones had no gate or door: 24 garages and 74 sheds. `garage-floors.js` and `toltorp-garages.js` give them one. I compared 60 garages with the aerial photo of 2021: those without a gate, those too far from any street the game
+knows, and those whose gate looked away from a traced drive. For 33 the photo puts the gate at another wall, or is the only thing that tells which: `GATES` in `toltorp-garages.js`. About ten of those lie in deep shadow or have no
+clear drive, and there it is a guess. 18 are sheds now: they stand in a lawn or a wood, against a house or on a car park, and nothing leads up to them that a car could use. The doors of the sheds, and which long side has them, are the game's own choice.
