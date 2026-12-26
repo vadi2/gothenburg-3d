@@ -14,6 +14,7 @@ import json, pathlib, sys
 import numpy as np
 import pyarrow.parquet as pq
 import shapely
+import shapely.affinity
 import shapely.ops
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
@@ -29,10 +30,15 @@ AREAS["kviberg"] = (3759, 2360, 4500, 3330)
 AREAS["kortedala"] = (3759, 3330, 4500, 5090)  # the stables and sports halls north of the barracks, and behind the wood the south of Kortedala (T68)
 AREAS["frolunda"] = (-4500, -6750, -4000, -6112)  # the flats, villas and row houses south of the Freja school, and the slabs north-east of them (T70). The ground of outskirts.bin ends at z 6752
 AREAS["frolunda-north"] = (-4280, -6112, -4000, -5995)
+AREAS["tuve"] = (-3250, 3565, -2500, 4004)  # the villas on the hill in Tuve north of the strip "tuvevillas" of beyond_edge.py (T73): the height grid of the city ends at z -3568
 SOUTH = {"WEST": 143200, "EAST": 144300, "SOUTH": 6391000, "MIDDLE": 6391900, "NORTH": 6392900}
 GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE": 6401500, "NORTH": 6402400},
            "kortedala": {"WEST": 151600, "EAST": 153600, "SOUTH": 6401800, "MIDDLE": 6403000, "NORTH": 6404400},
-           "frolunda": SOUTH, "frolunda-north": SOUTH}
+           "frolunda": SOUTH, "frolunda-north": SOUTH,
+           "tuve": {"WEST": 144500, "EAST": 145800, "SOUTH": 6402000, "MIDDLE": 6402400, "NORTH": 6403000}}
+SURVEYED = {"tuve"}  # villas whose outlines the map has metres beside their roofs: from_survey() of beyond_edge.py draws them anew
+CHAIN, ONE_FLOOR = (-2920, 3880, -2640, 4000), 3.4  # m: the houses of one storey east on that hill, joined by their garages, for which the survey has one roof; and how high their eaves are at most. See chain()
+LOWEST = 18  # dm: a garage or shed on the slope there, whose eaves are lower than that above the middle of its ground, is drawn that high
 # Between the hospital and the railway: the villas of Sävenäs, and those of Partille beyond the edge of the city, where neither the base map nor the photo reaches (T56)
 AREAS["savenas"] = (4640, 1910, 5800, 2560)
 AREAS["savenaswest"] = (4500, 1910, 4640, 2560)
@@ -60,6 +66,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "onnered-north.json",
     "onnered-south.json",
 ]
+LEAST_WALL = heights.LEAST  # m: how low eaves may be elsewhere
 VILLAS, VILLA = {"savenas", "savenaswest", "utby"}, (36, 160)  # and where a measured house that the map has no word for is one of the villas round it, if it has this many m2: nearly all have a ridge in the photo
 HOUSE = 28  # dm: a villa with lower eaves is a garage or an annexe the map calls a house
 LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map in "far"
@@ -67,7 +74,8 @@ COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along th
 WIDE, PART, STEP = 1500, 200, 3  # m2: houses that may be cut, and the smallest part; m between the roofs of two parts
 APART = {(4846.9, -786.7): 100, (4196.1, -2598.6): 150, (4376.6, -2892.2): 60}  # x, z and smallest part, m2: cut whatever the heights, because the photo shows another roof on each: the school, with a wing under tiles between two flat ones; the works with saw teeth and a low wing; two stables at Kviberg under one outline
 SHED = 400  # m2: a smaller house that nobody measured and the map has no word for is taken for a shed or a row of garages
-GONE = [(4132.4, -2658.7), (4417.7, -2829.6), (4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (4860.4, -1519), (5538.4, -1453.9), (5350.8, -876.5),  # x, z: not there in the photo: an old wing of the hospital, a patch of ground by the school, sheds that made way for lawn, bays and a building site
+GONE = [(-3206.5, -3566.7), (-3186.7, -3915.35), (-2938.2, -3892),  # Tuve: a wing of a villa in buildings.json, a deck and a patio
+        (4132.4, -2658.7), (4417.7, -2829.6), (4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (4860.4, -1519), (5538.4, -1453.9), (5350.8, -876.5),  # x, z: not there in the photo: an old wing of the hospital, a patch of ground by the school, sheds that made way for lawn, bays and a building site
         (5066.2, -542.9), (5066, -544.6),  # the water tower: src/features/bjorkekarr-tower.js
         (3774.5, -2269.6),  # a shed by the railway where cars are parked
         (4764.7, -757.2),  # Björkekärrs kyrka, one outline for five roofs: in ADDED
@@ -107,7 +115,9 @@ ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärr
          [[38996, 34169, 39144, 34173, 39165, 33431, 39015, 33427]], [[38968, 34147, 38997, 34148, 39015, 33446, 38988, 33446]],
          [[39144, 34149, 39174, 34150, 39194, 33452, 39165, 33451]],  # the three stables north of the barracks: a high middle between two low sides, and what is built against them
          [[43186, 37777, 43302, 37717, 43228, 37573, 43112, 37633]],
-         [[43546, 38265, 43481, 38121, 43380, 38167, 43445, 38311]]]  # two houses in the wood, which the map has as two halves, one for each side of the roof
+         [[43546, 38265, 43481, 38121, 43380, 38167, 43445, 38311]],  # two houses in the wood, which the map has as two halves, one for each side of the roof
+         [[-28944, 39170, -28919, 39247, -28985, 39269, -29011, 39192]], [[-31535, 38975, -31512, 39051, -31556, 39064, -31578, 38988]],
+         [[-28169, 38510, -28151, 38568, -28186, 38579, -28204, 38521]], [[-26629, 38216, -26631, 38265, -26669, 38264, -26667, 38215]]]  # Tuve: two garages and two sheds in the photo and on the map, for which the survey has no roof or one too low to be measured
 
 EXACT = (5465, 952, 5562, 1092)  # m east and north, a box: white houses in steps, each with a roof of one slope. The map has one outline for each group, the base map one for every roof, with the height of each corner
 ROWS = {7: [(5573.4, -955.4), (5599.7, -939.1), (5555.7, -899), (5585.9, -881), (5529.2, -814.6), (5577.1, -786.1), (5512.3, -758), (5626.6, -756), (5560.1, -729.5), (5609.9, -699.5), (5485.1, -672), (5542.5, -639.2), (5590.4, -610.4)],
@@ -127,6 +137,7 @@ GARAGE, DRIVE, LOW = (11, 70), 9, 45  # m2, m from the middle line of a street t
 DRIVEN = {"residential", "living_street", "service", "unclassified", "tertiary", "unknown"}
 ARCADES = {(5316.6, -960.2): (0.44, -0.9, 4.6), (5331.5, -927.7): (-0.43, 0.9, 4)}  # x, z: (east, north) and m, how far the wall of the shops at Spåntorget stands behind the edge of their roofs, on that side
 KINDS = {(-4483.8, 6612.1): {"c": "carport"},  # the roof over the pumps at Grevegårdsvägen, on posts
+         **dict.fromkeys([(-2896.5, -3922), (-3154.5, -3902)], {"c": "garage", "g": 1, "d": 6}), **dict.fromkeys([(-2817.8, -3854.5), (-2664.8, -3824)], {"c": "shed", "g": 1}),  # the four in Tuve, see ADDED
          **dict.fromkeys([(-4396.6, 6256.6), (-4394.1, 6234.9), (-4403.1, 6253.9), (-4362.8, 6620.1), (-4330.9, 6706.8), (-4356.5, 6636.7), (-4326.3, 6722.1), (-4367.4, 6651.3)], {"c": "shed"}), (-4107.4, 6280.8): {"c": "kiosk"},  # bicycles, bins and a kiosk in Tynnered
          (4827.4, -877.9): {"c": "garages", "g": 1}, (5099.3, -844.45): {"c": "apartments"},
          **dict.fromkeys([(4736.4, -834.4), (4738.6, -836.65), (4703, -840.5), (4705.55, -835.7)], {"c": "apartments"})}  # x, z: what a house is, where the map has no word for it: the row behind the shops at Stabbetorget, the long house at Trätorget, the two south of Stabbetorget
@@ -228,6 +239,46 @@ def across(b, shapes, corners, tree):
     return out
 
 
+def chain(mapped, shapes, survey, streets):
+    """The houses of CHAIN, one rectangle under a ridge each, then the garages and roofs between them; and those of `mapped` that are none.
+
+    The map has each rectangle in its true size, with or without its garage, but a metre or two away: it is moved to where it lies on the roofs of the survey and most of its walls on their lines."""
+    near = [s for s in shapes if s.intersects(shapely.box(*CHAIN).buffer(30))]
+    lines, roofs, steps = shapely.union_all([s.boundary for s in near]).buffer(0.2), shapely.union_all(near), np.arange(-2.6, 2.7, 0.2)
+    moved = {}
+    for i, b in enumerate(mapped):
+        if b["c"] != "detached" or not edge.within(CHAIN, *edge.outline(b).centroid.coords[0]):
+            continue
+        opened = edge.outline(b).buffer(-2.7, join_style="mitre").buffer(2.7, join_style="mitre")  # without the garage, up to 5 m wide
+        p = max(shapely.get_parts(opened), key=lambda q: q.area).simplify(0.2)
+        if p.area > LEAST and p.area > 0.95 * p.minimum_rotated_rectangle.area:
+            def fit(at):
+                q = shapely.affinity.translate(p, *at)
+                return q.boundary.intersection(lines).length + 0.5 * q.intersection(roofs).area - np.hypot(*at) / 2
+
+            at = max(((x, y) for x in steps for y in steps), key=fit)
+            p = shapely.affinity.translate(p, *at)
+            own = max(near, key=lambda s: s.intersection(p).area)
+            if own.area > LEAST and own.area > 0.97 * own.minimum_rotated_rectangle.area:  # the survey has a roof for this house alone
+                p = own.simplify(0.2)
+            moved[i] = {**b, "r": [[round(v * 10) for xy in p.exterior.coords[:-1] for v in xy[:2]]]}
+    keys = list(moved)
+    low = {keys[k] for k, h in heights.measure(list(moved.values()), survey).items() if h < ONE_FLOOR}
+    out, others = [moved[i] for i in keys if i in low], [b for i, b in enumerate(mapped) if i not in low]
+    theirs = [edge.outline(b) for b in others if b["c"] == "detached"]
+    left, near_street = shapely.union_all([edge.outline(b).buffer(0.05) for b in out]), shapely.STRtree(streets)
+    for s in shapes:
+        if not s.intersects(left) or any(s.intersection(t).area > t.area / 2 for t in theirs):  # the roof of another house
+            continue
+        for p in shapely.get_parts(s.difference(left).buffer(-SLIM / 2, join_style="mitre").buffer(SLIM / 2, join_style="mitre").simplify(0.15)):
+            if p.area > HUT:
+                out.append({"r": [[round(v * 10) for xy in p.exterior.coords[:-1] for v in xy]], "h": 25, "c": "annexe", "g": 1})
+                k = near_street.query_nearest(p, max_distance=DRIVE)
+                if len(k) and PORCH[0] < p.area < GARAGE[1]:
+                    out[-1].update(c="garage", d=turn(p.centroid, shapely.ops.nearest_points(p.centroid, streets[k[0]])[1]))
+    return out, others
+
+
 def homes(b):
     """The homes of one of the ROWS, eight of them, of the LONG ones or of those of FRANTORP, or the house as it is."""
     place = named(b, FRONTS)
@@ -268,10 +319,15 @@ def turn(a, b):
     return round(np.arctan2(b.y - a.y, b.x - a.x) / (np.pi / 4)) % 8
 
 
+def lanes(source, area):
+    """The middle lines of the streets that cars use there."""
+    edge.fetch(source, area, "segments")
+    return [edge.proj_geom(shapely.from_wkb(s["geometry"])) for s in pq.read_table(source).to_pylist() if s["subtype"] == "road" and s["class"] in DRIVEN]
+
+
 def small(shapes, found, source, area):
     """What the base map has a roof for where none of these houses stands: garages, sheds and annexes, a few larger ones too. Not what is left over of a roof whose house lies a metre beside it."""
-    edge.fetch(source, area, "segments")
-    streets = [edge.proj_geom(shapely.from_wkb(s["geometry"])) for s in pq.read_table(source).to_pylist() if s["subtype"] == "road" and s["class"] in DRIVEN]
+    streets = lanes(source, area)
     ours, near, out = shapely.box(*area), shapely.STRtree(streets), []
     houses = [edge.outline(b) for b in found]
     tree, taken = shapely.STRtree(houses), []
@@ -308,7 +364,7 @@ def read(raw, survey, name, area):
     """The houses of one area, with the colours of their roofs."""
     source, tile = raw / f"beyond-{name}.parquet", roof_colours.TILE
     edge.fetch(source, area)
-    vars(heights).update(GROUNDS.get(name, GROUND), REACH=((area[0] - edge.AROUND, area[1] - edge.AROUND), (area[2] + edge.AROUND, area[3] + edge.AROUND)))
+    vars(heights).update(GROUNDS.get(name, GROUND), LEAST=edge.LEAST_SHED if name in SURVEYED else LEAST_WALL, REACH=((area[0] - edge.AROUND, area[1] - edge.AROUND), (area[2] + edge.AROUND, area[3] + edge.AROUND)))
     for x, y in ((area[i], area[j]) for i in (0, 2) for j in (1, 3)):  # measure() would give a house outside the ground that of its edge
         e, n = heights.TO_CITY.transform(ORIGIN[0] + x / heights.M_LON, ORIGIN[1] + y / heights.M_LAT)
         assert heights.WEST < e < heights.EAST and heights.SOUTH < n < heights.NORTH, f"{name}: no ground at {x}, {y}"
@@ -317,7 +373,12 @@ def read(raw, survey, name, area):
     tree = shapely.STRtree(shapes)
     ours = shapely.box(area[0], area[1], area[2], area[3])
     drawn = [{"r": r, "h": 28, "c": None, "g": 1} for r in ADDED if ours.contains(edge.outline({"r": r}))]
-    found = drawn + [p for b in edge.houses(source, area) if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in lean(b, shapes, corners, tree) or across(b, shapes, corners, tree) or parts(b, shapes, corners, tree) for p in homes(p)]
+    mapped = edge.houses(source, area)
+    if name in SURVEYED:
+        joined, others = chain(mapped, shapes, survey, lanes(raw / f"streets-{name}.parquet", area))
+        drawn += joined
+        mapped = edge.from_survey(others, area, survey, False, joined)
+    found = drawn + [p for b in mapped if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in lean(b, shapes, corners, tree) or across(b, shapes, corners, tree) or parts(b, shapes, corners, tree) for p in homes(p)]
     for i, h in heights.measure(found, survey).items():
         found[i].update(h=round(h * 10), e=1)
         found[i].pop("g", None)
@@ -356,6 +417,11 @@ def read(raw, survey, name, area):
                 huts[i]["c"] = None
                 huts[i].pop("d", None)
         found += [huts[i] for i in sorted(high)]  # the rest is lower than a house
+    if name in SURVEYED:
+        for b in found:
+            b["h"] = max(b["h"], LOWEST)
+            if b["c"] == "garage":
+                b["g"] = 1  # else it gets no gate: isLow() in classify.js
     if name in VILLAS:  # before the heights that others take from them
         for b in found:
             if b.get("c") is None and "e" in b and VILLA[0] <= edge.outline(b).area < VILLA[1] and b["h"] >= HOUSE:
