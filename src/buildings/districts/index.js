@@ -154,6 +154,8 @@ import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
 import * as gulmarevagenNorth from './gulmarevagen-north.js';
 import * as tuveWorks from './tuve-works.js';
+import * as tuvevagenVillas from './tuvevagen-villas.js';
+import * as tuvevagenWorks from './tuvevagen-works.js';
 import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as slattaDammNorth from './slatta-damm-north.js';
 import * as slattaDammWorks from './slatta-damm-works.js';
@@ -371,7 +373,7 @@ const DISTRICTS = [
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
   brunnsbo, brunnsboHills, brunnsboNorth,
-  gulmarevagen, gulmarevagenNorth, tuveWorks, slattaDammNorth,
+  gulmarevagen, gulmarevagenNorth, tuveWorks, tuvevagenVillas, tuvevagenWorks, slattaDammNorth,
   sannegard,
   landala,
   landalaTown,
