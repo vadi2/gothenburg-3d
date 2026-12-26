@@ -47,6 +47,9 @@ const { LOOKS, named } = nameLooks('jarnbrottNorth', [
   ...floors(7, [...all(tower([CREAM, '#e6dcae'], '#d3d8d6'), [[-2561.4, 5420.6], [-2566.8, 5473.8], [-2563.8, 5528.4], [-2530.9, 5569.9]]), ...all(tower([WHITE, '#e9e2c4'], '#54585e'), [[-2050.4, 5400.9], [-2051.7, 5452.9], [-2052.7, 5504.9]])]),
   // Experimenthuset, 1953: six floors, a trial of flats that can be rearranged, in three materials
   ...floors(6, all(flat(['#d9dad4'], '#4d5157', { noPlant: 1, stretch: [{ to: EAST, from: 0, upto: 0.34, col: '#b9bfc0' }, { to: EAST, from: 0.66, upto: 1, col: '#e6e2d4' }, { to: WEST, from: 0, upto: 0.34, col: '#e6e2d4' }, { to: WEST, from: 0.66, upto: 1, col: '#b9bfc0' }] }), [[-2437.4, 5405.8]])),
+  // What fills the bends of the two lines: narrow stairs under low lids
+  ...floors(3, [...all(flat(CREAM, '#b07a58', { noPlant: 1, plain: 1, cap: '#b07a58' }), [[-2631.3, 5460.4], [-2629.3, 5492.9], [-2620.9, 5523.4], [-2606.4, 5551.6], [-2586.4, 5576.1], [-2561.6, 5595.9]]),
+    ...all(flat('#a45a40', '#b4bcbc', { noPlant: 1, plain: 1, brick: 1 }), [[-2138.4, 5628.9], [-2162.3, 5658.9]]), ...all(flat('#cfae6e', '#c0c6c2', { noPlant: 1, plain: 1, brick: 1 }), [[-2259.4, 5753.2], [-2234.8, 5740], [-2287, 5759.1]])]),
   // Bildradiogatan
   ...floors(3, all(painted(), [[-2452.8, 5472.2], [-2394.6, 5554.6], [-2326.4, 5613.2], [-2235.8, 5575.6]])),
   // Rundradiogatan: four slabs in steps, the second under a white roof with a glasshouse along its south side
@@ -70,7 +73,7 @@ const { LOOKS, named } = nameLooks('jarnbrottNorth', [
   // Offices, works and what one parks in
   ...all(works('#c9c6bb', '#7e8b93'), [[-2133.9, 5315.9], [-2120.7, 5313.9], [-2121.2, 5336.4]]), ...all(flat('#d8d2c2', '#5d6b74', { plain: 1 }), [[-2106.8, 5335.8]]), ...all(works('#dcdad3', '#a5acb2'), [[-2023.5, 5331.4]]), ...all(works('#c4c6c4', '#66737b'), [[-2018.5, 5349.4]]), ...all(works('#b98c6c', '#c0917f'), [[-2187.6, 5380.1]]),
   ...all(works('#a9adaf', '#7a868e'), [[-2719.1, 5551.8]]), ...all({ ...works('#b5b4ae', '#93938f'), paved: 1, deck: ['#8f8d89'] }, [[-2675.7, 5219.1], [-2112.7, 5249.2], [-2092.4, 5537.6], [-2687.6, 5602.9]]),
-  ...all(garages('#c9c2b2', '#6b787c'), [[-2538.3, 5363.4], [-2506.6, 5395.2], [-2233.3, 5378.9], [-2209.8, 5411.6], [-2186.4, 5444.4], [-2179.9, 5334.8]]), ...all(garages('#a5503f', '#96574b'), [[-2468.1, 5587.8]]),
+  ...all(garages('#c9c2b2', '#6b787c'), [[-2538.3, 5363.4], [-2506.6, 5395.2], [-2233.3, 5378.9], [-2209.8, 5411.6], [-2186.4, 5444.4], [-2179.9, 5334.8], [-2040.8, 5658.9]]), ...all(garages('#a5503f', '#96574b'), [[-2468.1, 5587.8]]),
   ...all(shed, [[-2587.4, 5300.4], [-2559.2, 5318.9], [-2406.2, 5322.6], [-2515.5, 5420.3], [-2578.6, 5445.6], [-2659.9, 5439.1], [-2618.2, 5420.9], [-2697.9, 5626.9], [-2535, 5629.2], [-2488, 5614.2], [-2471.1, 5638.1], [-2163.4, 5734.5], [-2061, 5726.4], [-2492, 5753.9], [-2681, 5636.5], [-2666.8, 5652.8], [-2646.5, 5676.8], [-2629.9, 5691.3], [-2620.4, 5730.3], [-2611.4, 5717.3], [-2465.8, 5681.4]]),
   // Stairs and lifts that stand against the houses of the 1990s
   ...all({ style: PLAIN, walls: ['#dcdcd6'], blind: 1, gable: '#dcdcd6', roof: 'flat', felt: '#b9c0c2', cap: '#c9ced0', noPlant: 1, shut: 1 }, [[-2646.8, 5706.4], [-2633.8, 5709.4], [-2606.2, 5700.4], [-2599.7, 5694.7], [-2591.9, 5712.5], [-2590.1, 5698.6], [-2632.4, 5722.8]]),
