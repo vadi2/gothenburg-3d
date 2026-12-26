@@ -1,4 +1,4 @@
-// The lookout tower in Fogelbergsparken and the milestone at Backaplan, without a browser: both stand clear of every path and street of the map, in the ground on all sides,
+// The lookout tower in Fogelbergsparken, the milestone at Backaplan, and the fountain and the Segerstedt monument on Vasaplatsen, without a browser: all stand clear of every path and street of the map, in the ground on all sides,
 // and every face of what they are made of looks outward.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -8,17 +8,18 @@ import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { TOWER, buildFogelbergTower, oldWall, rockOutline, shrubs, slabOutline } from '../src/features/landmarks-city/fogelberg-tower.js';
 import { POST, buildMilestone } from '../src/features/landmarks-city/backaplan-milestone.js';
+import { BASIN, PILLAR, buildBowl, buildPillar, buildPools, buildRim, pillarFoot } from '../src/features/landmarks-city/vasaplatsen.js';
 
 const file = (name) => readFileSync(new URL(`../public/data/${name}`, import.meta.url)), bytes = (name) => { const b = file(name); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const { heightAt } = terrainField(JSON.parse(file('terrain.json')), await bytes('terrain.bin'), await bytes('terrain-fine.bin'));
 const { segments } = JSON.parse(file('roads.json'));
 
 /** Room between a point and the edge of the nearest street or path. */
-const room = (x, z) => {
+const room = (x, z, wide = true) => { // wide: false to measure from the middle of the path
   let best = Infinity;
   for (const s of segments) if (s.t === 'road') for (let i = 0; i + 3 < s.p.length; i += 2) {
     const [ax, az, bx, bz] = [s.p[i] / 10, -s.p[i + 1] / 10, s.p[i + 2] / 10, -s.p[i + 3] / 10];
-    if (Math.min(Math.abs(ax - x), Math.abs(bx - x)) < 300) best = Math.min(best, Math.sqrt(distSqToSegment(x, z, ax, az, bx, bz)) - (s.w ?? 40) / 20); // no width given: a path or a drive, at most 4 m
+    if (Math.min(Math.abs(ax - x), Math.abs(bx - x)) < 300) best = Math.min(best, Math.sqrt(distSqToSegment(x, z, ax, az, bx, bz)) - (wide ? (s.w ?? 40) / 20 : 0)); // no width given: a path or a drive, at most 4 m
   }
   return best;
 };
@@ -76,4 +77,22 @@ assert(Math.min(...heights) < -0.1 && Math.abs(Math.max(...heights) - POST.high 
 // The letters look south-east and north-east.
 const turned = (nx, nz) => [nx * Math.cos(POST.rot) + nz * Math.sin(POST.rot), -nx * Math.sin(POST.rot) + nz * Math.cos(POST.rot)];
 assert(turned(0, 1).every((v) => v > 0.5) && turned(1, 0)[0] > 0.5 && turned(1, 0)[1] < -0.5);
-console.log(`ok   lookout tower ${tower.pos.length / 9} triangles, ${free.toFixed(1)} m from the path; milestone ${stone.pos.length / 9}, ${room(POST.x, POST.z).toFixed(1)} m`);
+// Vasaplatsen
+const highest = (mean, max) => max, about = (r, n) => Float64Array.from(Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return [BASIN.x + r * Math.cos(a), BASIN.z + r * Math.sin(a)]; }).flat());
+const foot3 = pillarFoot(), basinRoom = room(BASIN.x, BASIN.z, false) - BASIN.r, pillarRoom = Math.min(...[0, 2, 4, 6, 8, 10].map((i) => room(foot3[i], foot3[i + 1])));
+assert(basinRoom > 0.8, `the basin reaches to ${basinRoom.toFixed(2)} m from the middle of a path`); // paving on both sides of the path there
+assert(pillarRoom > 0.5, `the monument reaches to ${pillarRoom.toFixed(2)} m from a path`);
+const corner = Math.max(...foot3.filter((_, i) => i % 2 === 0)) - PILLAR.x;
+assert(corner > 1.4 && corner < 1.8, 'no corner of the monument points east');
+const rim = shape(BASIN, about(BASIN.r + 0.05, 24), buildRim, highest), [bowl, pools] = [buildBowl, buildPools].map((build) => shape(BASIN, Float64Array.of(BASIN.x, BASIN.z), build, () => rim.ground)), pillar = shape(PILLAR, foot3, buildPillar, highest);
+for (const [name, { ground, pos }, ring, high] of [['basin', rim, about(BASIN.r, 24), BASIN.over], ['monument', pillar, foot3, PILLAR.high]]) {
+  const y = pos.filter((_, i) => i % 3 === 1);
+  assert(y.every(Number.isFinite));
+  assert(Math.abs(Math.max(...y) - high) < 0.02, `the ${name} is ${Math.max(...y).toFixed(2)} m high`);
+  for (let i = 0; i < ring.length; i += 2) assert(ground + Math.min(...y) < heightAt(ring[i], ring[i + 1]) - 0.2, `the ${name} ends above the ground`);
+}
+assert(faces(pillar).every(([m, n]) => n[1] > 0.99 || m[0] * n[0] + m[2] * n[2] > 0), 'faces of the monument look inward');
+assert(Math.abs(Math.max(...bowl.pos.filter((_, i) => i % 3 === 1)) - 2.175) < 0.01, 'the bowl has another height');
+const floor = Math.min(...faces(pools).filter(([m, n]) => n[1] > 0.99 && Math.hypot(m[0], m[2]) < 4.4).map(([m]) => m[1]));
+assert(floor > 0.2 && floor < BASIN.over, 'the water does not stand between the ground and the rim');
+console.log(`ok   lookout tower ${tower.pos.length / 9} triangles, ${free.toFixed(1)} m from the path; milestone ${stone.pos.length / 9}, ${room(POST.x, POST.z).toFixed(1)} m; fountain ${(rim.pos.length + bowl.pos.length) / 9}, monument ${pillar.pos.length / 9}, ${pillarRoom.toFixed(1)} m`);
