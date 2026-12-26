@@ -4,9 +4,10 @@
 import { rng } from '../core/geo.js';
 import { paint } from '../core/landmark-kit.js';
 import { FLEETS, STACKS } from '../landmarks/goods/rya-port.js';
-import { TALL, WIDE, containers, footOf, longOf } from '../landmarks/port-goods.js';
+import { TALL, WIDE, containers, floorOver, footOf, longOf, spotsOf } from '../landmarks/port-goods.js';
 import { TANKS } from '../landmarks/tanks/rya-port.js';
 import { beam, worksBeyond } from '../landmarks/works-beyond.js';
+import { COURTS } from '../yards/far/rya-port.js';
 
 const FILM = paint('#cdd2d1', 'smooth'), LIME = paint('#b9d59a', 'smooth'), WAGON = paint('#5d5458', 0), OCHRE = paint('#7f7450', 0), FRAME = paint('#33383a', 'smooth'), MAST = paint('#9aa1a3', 'smooth'), LAMP = paint('#4d5456', 'smooth');
 
@@ -27,7 +28,7 @@ const TIMBER = [
 const TRAINS = [[WAGON, [[-6021.8, 1349.2], [-5995, 1351.7], [-5965, 1352.1], [-5940, 1353.3], [-5915, 1360.4], [-5880.3, 1371.8], [-5845.7, 1383.1]]], [OCHRE, [[-5937.2, 1369.7], [-5880.2, 1387.7], [-5830.4, 1403.7]]]], WAGONS = [14.6, 1, 2.8, 2.3]; // m: length, gap, width, height of the box
 /** High masts with a ring of lamps. */
 const MASTS = [
-  [-6576, 1617], [-6434, 1618], [-6551, 1655], [-6406, 1656], [-6577, 1855], [-6551, 1888], [-6409, 1888], [-6268.5, 1890], [-6124, 1890.6], [-6133, 1871], [-6553, 2020], [-6409, 2020], [-6270, 2007], [-6126.6, 2010], [-6437, 1974], [-6152.5, 1977], [-6579, 1972.5],
+  [-6576, 1617], [-6434, 1620.5], [-6551, 1655], [-6406, 1656], [-6577, 1855], [-6551, 1888], [-6409, 1888], [-6268.5, 1890], [-6124, 1890.6], [-6133, 1871], [-6553, 2020], [-6409, 2020], [-6270, 2009.3], [-6126.6, 2010], [-6437, 1974], [-6152.5, 1977], [-6579, 1972.5],
   [-6172.5, 1229.5], [-6065, 1209.5], [-6180, 1312.5], [-6114, 1345], [-6030, 1358.7], [-6014, 1376], [-5945, 1390], [-5889, 1334], [-5796, 1359], [-5802.5, 1285], [-5820, 1262],
 ], HIGH = 30;
 
@@ -45,13 +46,16 @@ export default {
     ctx.later('rya-port-goods', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
       if (!ctx.terrain?.beyond) return;
-      await add(containers(STACKS, ctx.heightAt));
+      await add(containers(STACKS, floorOver(ctx, COURTS)));
     }, { standard: true });
     return worksBeyond(ctx, 'rya-port', {
       tanks: TANKS, racks: RACKS, at: [-6100, 1300],
       stand(solid, circle) {
         for (const [x, z, way, pitch, tiers, word] of STACKS) solid(footOf(x, z, way, (word.length - 1) * pitch + longOf(word[0]), WIDE), tiers * TALL);
-        for (const [x, z, turn, pitch, word] of FLEETS) if (word[0] !== 'H') solid(footOf(x, z, turn, word.length * pitch - 0.6, 1.8), 1.5);
+        for (const [x, z, turn, pitch, word] of FLEETS) {
+          if (word[0] !== 'H') solid(footOf(x, z, turn, word.length * pitch - 0.6, 1.8), 1.5);
+          else for (const s of spotsOf(x, z, turn, pitch, word)) solid(footOf(s.x, s.z, turn, 6, 2.3), 1); // parked.js stops a bike only at the cab
+        }
         for (const [x, z, long, wide] of TIMBER) solid(footOf(x, z, 15, long, wide), 3);
         for (const [, a, b] of TRAINS.flatMap(wagonsOf)) solid(stripOf(a, b, WAGONS[2]), 3.5);
         for (const [x, z] of MASTS) solid([...circle(x, z, 0.6, 8)], HIGH);

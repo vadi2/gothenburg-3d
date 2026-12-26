@@ -1,15 +1,18 @@
 // What stands in rows on the yards of a port: containers in stacks, and new cars that wait for their ship (T61). The lists come from pipeline/port_goods.py.
 import * as THREE from 'three';
-import { rng } from '../core/geo.js';
+import { pointInRing, rng } from '../core/geo.js';
 import { boxes } from '../traffic/parked-far.js';
 
 export const WIDE = 2.44, TALL = 2.59, LONG = 12.19, SHORT = 6.06; // m: a container
 const LOWER = 0.22;                     // share of the stacks that are one container lower than those round them, by lot
 const TILE = 160, NEAR = 260, FAR = 2600; // m: the cars are drawn in squares; from NEAR on the cars are plain, from FAR on nobody sees them
-const YARD = 0.13;                      // m: the asphalt of far-yards.js above the ground
+const ASPHALT = 0.12, COURT = 0.2;       // m: the asphalt and the COURTS of far-yards.js above the ground
 const SHADES = { W: '#c9cac5', G: '#8f9495', K: '#44484a', R: '#96463d', O: '#b0704a', N: '#7d5348', Y: '#b8a478', L: '#5f8260', T: '#558583', B: '#486589', D: '#354154' };
 const PAINTS = { W: '#e6e7e5', G: '#858b8f', K: '#202327', R: '#971b1e', B: '#2f4b74' };
 export const paintOf = (letter) => PAINTS[letter] ?? PAINTS.W;
+
+/** How high the ground is drawn, once the outskirts stand: function(x, z), courts: what the COURTS of src/yards/far/<place>.js there are. */
+export const floorOver = (ctx, courts) => { const rings = courts.map(([, ring]) => ring.flat()); return (x, z) => ctx.terrain.drawnAt(x, z) + (rings.some((ring) => pointInRing(x, z, ring)) ? COURT : ASPHALT); };
 
 /** One spot for each letter of a row: x, z, the letter, its place in the row. */
 export const spotsOf = (x, z, turn, pitch, word) => [...word].map((letter, k) => { const s = (k - (word.length - 1) / 2) * pitch, a = turn * Math.PI / 180; return { x: x + s * Math.cos(a), z: z + s * Math.sin(a), letter, k }; });
@@ -35,11 +38,11 @@ function instances(name, geometry, material, things, place, colour, more) {
 }
 
 /** The containers, one mesh: perf.js cuts it into tiles. */
-export function containers(rows, ground) {
+export function containers(rows, floor) {
   const lot = rng(6151), all = [], turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), size = new THREE.Vector3();
   const top = rows.map((r) => r[5]).join('').toUpperCase();
   for (const [x, z, way, pitch, tiers, word] of rows) for (const spot of spotsOf(x, z, way, pitch, word)) {
-    const high = tiers > 1 && lot() < LOWER ? tiers - 1 : tiers, y = ground(spot.x, spot.z) + YARD, long = longOf(spot.letter);
+    const high = tiers > 1 && lot() < LOWER ? tiers - 1 : tiers, y = floor(spot.x, spot.z), long = longOf(spot.letter);
     for (let k = 0; k < high; k++) all.push({ x: spot.x, z: spot.z, y: y + k * TALL, way, long, worn: 0.82 + 0.3 * lot(), letter: k === high - 1 ? spot.letter.toUpperCase() : top[Math.floor(lot() * top.length)] }); // only the uppermost one is seen on the photo
   }
   const geometry = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
@@ -100,12 +103,12 @@ function car(near) {
 function lamp(box, x, z, y, shade) { box([0.17, z - 0.05, z + 0.07, y], [0.17, z - 0.05, z + 0.05, y + 0.14], shade, undefined, shade, x); }
 
 /** New cars, [{ x, z, turn, letter, size: [width, height, length] of the shape's }], a near and a far mesh for each square. Returns [[near, far], ...]: show one of the two, see showCars. */
-export function newCars(cars, ground) {
+export function newCars(cars, floor) {
   const material = new THREE.MeshLambertMaterial({ name: 'port-cars', vertexColors: true }), shapes = [car(true), car(false)];
   material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.34, 0.39), 0.16);'); }; // the sky in the paint and the windows
   const turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), size = new THREE.Vector3();
   return squares(cars).map((list) => shapes.map((geometry, i) => instances('port-cars', geometry, material, list,
-    (m, t) => m.compose(at.set(t.x, ground(t.x, t.z) + YARD, t.z), turn.setFromAxisAngle(up, t.rot), size.set(...t.size)),
+    (m, t) => m.compose(at.set(t.x, floor(t.x, t.z), t.z), turn.setFromAxisAngle(up, t.rot), size.set(...t.size)),
     (c, t) => c.set(paintOf(t.letter)), { castShadow: !i, visible: false, userData: { noTile: true } })));
 }
 

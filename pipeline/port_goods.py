@@ -139,6 +139,18 @@ def fleet(photo, ring, turn, pitch):
     return out
 
 
+def clear(rows, side, long):
+    """Without the rows that reach into a longer one: two places to look may overlap. side: how far apart two rows lie at least, long(row): how long one thing in it is, m."""
+    kept, taken = [], []
+    for r in sorted(rows, key=lambda r: -len(r[-1])):
+        way, spots = np.array([math.cos(math.radians(r[2])), math.sin(math.radians(r[2]))]), []
+        for k in range(len(r[-1])):
+            spots.append((np.array(r[:2]) + way * (k - (len(r[-1]) - 1) / 2) * r[3], long(r)))
+        if not any(abs((q - p) @ way) < (a + b) / 2 - 0.5 and abs((q - p) @ (-way[1], way[0])) < side for p, a in spots for q, b in taken if abs(q - p).max() < 14):
+            kept.append(r); taken += spots
+    return [r for r in rows if r in kept]
+
+
 def main(raw, name, look=None):
     from western_villas import PLACES, Photo
     said = json.loads((PLACES.parent / "works" / f"{name}.json").read_text())
@@ -149,6 +161,7 @@ def main(raw, name, look=None):
     out = lambda x, z: any(a <= x <= c and b <= z <= d for a, b, c, d in said.get("keep_out", []))
     boxed = [r for z in said.get("stacks", []) for r in stacks(photo, *z) if not out(r[0], r[1])]
     cars = [r for z in said.get("fleets", []) for r in fleet(photo, *z) if not out(r[0], r[1])] + [(*z[:4], "H" * z[4]) for z in said.get("lorries", [])]
+    boxed, cars = clear(boxed, 1.6, lambda r: LONG if r[5].isupper() else SHORT), clear(cars, 1.1, lambda r: 4.6)
     path = ROOT.parent / "src" / "landmarks" / "goods" / f"{name}.js"
     path.parent.mkdir(exist_ok=True)
     say = lambda r: "  [" + ", ".join(f"'{v}'" if isinstance(v, str) else f"{v:.10g}" for v in r) + "],\n"

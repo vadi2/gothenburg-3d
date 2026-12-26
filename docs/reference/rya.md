@@ -138,8 +138,8 @@ Houses: `pipeline/far/rya-port.json`, looks: `src/buildings/districts/rya-depots
 **Measured** (the city's survey, Baskarta, CC0): outlines and eaves of 77 houses; place, radius and height of 51 tanks (`pipeline/far_tanks.py`), most 20.6 m high.
 
 **Read off the city's aerial photo of 2023** (CC0; over the port it is far sharper than that of 2025, and what stands there changes every day)
-- 1,808 stacks of containers and some 5,300 new cars, one by one by a program: place, direction, length and colour. Of a stack only the uppermost container is seen. Looked over by eye on the photo: a row of dark cars between white ones is missing here and there, and some containers in the yards by the quay.
-- 87 new lorries without a load (rows counted by eye), 64 trailers, steel in piles, timber in white film, 19 goods wagons, 28 high masts with lamps, the pipes along the street and round the car terminal.
+- 1,805 stacks of containers and some 5,300 new cars, one by one by a program: place, direction, length and colour. Of a stack only the uppermost container is seen. Looked over by eye on the photo: a row of dark cars between white ones is missing here and there, and some containers in the yards by the quay.
+- 87 new lorries without a load (rows counted by eye), 76 trailers, steel in piles, timber in white film, 19 goods wagons, 28 high masts with lamps, the pipes along the street and round the car terminal.
 - How many containers stand on each other, for each yard as a whole, from the length of their shadows: two by the quay, four or five in the northern blocks.
 
 **Read off the photo of 2025**: the two offices at (-6313, 1503) and (-6248, 1544) are gone, sand lies there.
