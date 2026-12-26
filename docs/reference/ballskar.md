@@ -17,5 +17,8 @@ x 1000 to 1262, z -4440 to -3530, between the quarters on Litteraturgatan and th
 ## Lanes, gardens and fences on Legendgatan
 East of x 1000. `closed` in `pipeline/far_ground/ballskar.json` outlines both quarters, and `far_ground.py` makes the lanes out of the gaps between the blocks: they lie in shadow on the photo, so its colours don't tell. The paths round the lawns and the curved one in the south are traced by hand. Fences stand where the city's base map has them.
 
+## Three rows in two halves
+The rows at (1042, -4031), (1038, -4006) and (1072, -4188) stand on a level shelf in the hillside. The game's ground slopes 3 to 3.5 m under them, so `cut` in `pipeline/far/ballskar.json` halves them: each half stands on its own ground, a step of about 1.5 m between them that the real ones don't have.
+
 ## Guesses
 How wide, how deep and of what each terrace is, and that the fences are 1.6 m of red boards. The colours of the walls, but for the end walls of the flats. How many balconies the flats have. The walls of the 14 low houses and of the long row. What stands on the playgrounds: from shadows. Which way 13 of the 29 garages open: the photo did not settle it. The seven of them that are 11 m wide have gates on both sides.
