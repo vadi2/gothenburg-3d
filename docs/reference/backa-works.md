@@ -37,5 +37,5 @@ From the same photo and base map, with the same caveat: no photo from the street
 - **Across the river:** a white cloth hall with red ends (1930,-3161), rows of open containers, mostly blue, behind the concrete quay.
 - **West of the motorway:** villas of one floor, many with an L-shaped roof, and four rows of terraces (1025 to 1070, -3360 to -3255) with an attic under one ridge along the row, wide flat dormers towards the west or the east, small walled gardens, and a row of garages behind each of the two northern rows.
 
-**In the game:** `beyond_edge.py` (`backariver`), `pipeline/blocks/backa_river.py`, `src/buildings/districts/backa-river.js`, `src/yards/far/backa-river.js`.
+**In the game:** `beyond_edge.py` with `beyond_edge_works.py` (`backariver`), `pipeline/blocks/backa_river.py`, `src/buildings/districts/backa-river.js`, `src/yards/far/backa-river.js`.
 **Not in the game:** the walls between the terraces' gardens, lorries with a cab, the machines for hire.

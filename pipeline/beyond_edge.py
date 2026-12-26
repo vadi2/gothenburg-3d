@@ -1,8 +1,8 @@
 """Real houses just beyond the edge of the map. In the east Björcksgatan's rows, Torpa and Kålltorp's villas run on, and Rosendal (T56);
 in the south-west Högsbotorp, Högsbohöjd and Grimmered, and south of these the old hospital and the works by the motorway (T57), north of them the rest of Hagen (T39);
-in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo and the hills behind (T72) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
+in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48), and west of them the yards by Svarte mosse and Solvädersbyn (T59); in the north the ends of Brunnsbo and the hills behind (T72) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|lansmansgarden|lansmansgardennorth|lansmansgardenhill|hagen|north|brunnsbohills|brunnsbonorth|slattadamm|scholandersgatan|gulmarevagen|tuveworks|tuvevagen|tuvevillas]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|lansmansgarden|lansmansgardennorth|lansmansgardenhill|hagen|north|brunnsbohills|brunnsbonorth|slattadamm|scholandersgatan|gulmarevagen|tuveworks|tuvevagen|tuvevillas|farwest]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
@@ -10,7 +10,7 @@ set_heights.py and set_roofs.py treat these houses like all others.
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
 kilometre, so the first 900 m east of the line and the first 200 to 720 m in the south-west, 500 to 700 m in the north-west and 170 to 900 m in the north get the same houses as the city: outlines from Overture Maps, eaves measured as in
 measure_heights.py, roofs in the colour of the city's aerial photo of 2025. A house across the line is the city's or one of these: see in_city().
-Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, lansmansgarden-west.js, brunnsbo.js, brunnsbo-hills.js, slatta-damm-north.js, gulmarevagen-north.js, tuve-works.js, tuvevagen-works.js and tuvevagen-villas.js. outskirts.js leaves out a box where such a house stands.
+Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, lansmansgarden-west.js, svarte-mosse.js, brunnsbo.js, brunnsbo-hills.js, slatta-damm-north.js, gulmarevagen-north.js, tuve-works.js, tuvevagen-works.js and tuvevagen-villas.js. outskirts.js leaves out a box where such a house stands.
 """
 import json, pathlib, sys, time
 
@@ -21,13 +21,14 @@ import pyarrow.parquet as pq
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import beyond_edge_works as works
 import measure_heights as heights
 import pack, roof_colours
 from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, guess_height, in_city, polys, proj_geom, rings
 from extract_overture import RELEASE, THEMES
 
 # m east and north: west, south, east, north. Each reaches into the city, whose houses are left out below. Then the ground for measure_heights.py, EPSG:3007.
-# beyond_edge_streets.py has not run for south, kaveros, west and southcorner yet: before it does, REAL in outskirts.js must reach as far.
+# beyond_edge_streets.py has not run for south, west, southcorner and farwest yet: before it does, REAL in outskirts.js must reach as far.
 STRIPS = {
     "east": ((3700, -200, 4640, 1910), {"WEST": 151600, "EAST": 152900}),
     # by Delsjön, south of that strip (T54)
@@ -36,17 +37,12 @@ STRIPS = {
     # behind that one: the villas and the towers in the hills north of Brunnsbo (T72)
     "brunnsbohills": ((0, 2712, 1000, 3130), {"WEST": 147700, "EAST": 149000, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
     "brunnsbonorth": ((0, 3130, 1003, 3450), {"WEST": 147700, "EAST": 149200, "SOUTH": 6401600, "MIDDLE": 6401900, "NORTH": 6402250}),
-    # behind Brunnsbo's works: the shops by the motorway, Backadalen and Backa's southern end (T57), and what lies east of the strip above; looks in backa-works.js
-    "backa": ((1000, 2712, 2000, 3130), {"WEST": 148600, "EAST": 150100, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
-    "backaeast": ((1700, 2480, 2000, 2712), {"WEST": 149300, "EAST": 150100, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
-    # behind that: the halls between the motorway and the river, and the villas west of it (T57); looks in backa-river.js. The villa at (1000, 3504) came with it when it began at 1000
-    "backariver": ((1003, 3130, 2000, 3530), {"WEST": 148600, "EAST": 150100, "SOUTH": 6401500, "MIDDLE": 6401800, "NORTH": 6402300}),
     "southwest": ((-4180, -4480, -1600, -3034), {"WEST": 143700, "EAST": 146500, "SOUTH": 6394000, "MIDDLE": 6394900, "NORTH": 6395800}),
     "south": ((-4000, -4860, -1480, -4480), {"WEST": 143800, "EAST": 146700, "SOUTH": 6393700, "MIDDLE": 6394000, "NORTH": 6394400}),
-    # south of that, as far as the photo of 2025 reaches: the skating hall, and the blocks on both sides of the tram (T57)
-    "kaveros": ((-4000, -5000, -1480, -4860), {"WEST": 143800, "EAST": 146700, "SOUTH": 6393500, "MIDDLE": 6393800, "NORTH": 6394100}),
     "hagen": ((-4180, -3034, -3900, -2785), {"WEST": 143700, "EAST": 144400, "SOUTH": 6395400, "MIDDLE": 6395700, "NORTH": 6396100}),
     "northwest": ((-4500, -700, -2600, 3200), {"WEST": 143300, "EAST": 145700, "SOUTH": 6397700, "MIDDLE": 6399800, "NORTH": 6402100}),
+    # west of that strip, up to the end of the height grid (T59)
+    "farwest": ((-5008, 1500, -4500, 2538), {"WEST": 142700, "EAST": 143700, "SOUTH": 6399800, "MIDDLE": 6400500, "NORTH": 6401400}),
     # Länsmansgården: its western half at the edge of the woods, and its northern end (T52)
     "lansmansgarden": ((-5000, 2538, -4500, 3200), {"WEST": 142900, "EAST": 143900, "SOUTH": 6400900, "MIDDLE": 6401300, "NORTH": 6402100}),
     "lansmansgardennorth": ((-5000, 3200, -4000, 3440), {"WEST": 142900, "EAST": 144400, "SOUTH": 6401500, "MIDDLE": 6401900, "NORTH": 6402400}),
@@ -83,8 +79,6 @@ GONE = {(-40068, 37410), (-40083, 37249), (-40070, 37073), (-40039, 36899), (-40
         (-40023, -30853), (-40652, -31267), (-18260, -42676), (-18199, -42699), (-16347, -43083), (-20703, -43646), (-40486, -36727),
         # south: trees by a car park, a lawn, a playground, the seats of a football pitch; a villa across the edge, which Grimmered has with its garages
         (-16845, -46436), (-21929, -46962), (-23050, -48560), (-33858, -46947), (-40017, -46404),
-        # kaveros: rubble, woods, a hedge, a roof's own box
-        (-17512, -48834), (-15752, -48998), (-15473, -49038), (-19774, -49782), (-15102, -49935),
         # north: lorries and yards at a depot, a drive, a field, a football pitch, a lorry and stacks of containers among the works by the river
         (12446, 26706), (12539, 26532), (13668, 26652), (-4097, 25948), (10567, 25645), (14864, 25417), (15059, 25523), (10099, 25483),
         # behind these: a car park, a building site, a van
@@ -95,13 +89,8 @@ GONE = {(-40068, 37410), (-40083, 37249), (-40070, 37073), (-40039, 36899), (-40
         (-39281, 28565), (-42856, 30982), (-40593, -81), (-40742, 16867), (-44392, 9468), (-33672, 27312), (-35190, 30688), (-42465, 16459), (-32605, 27194),
         (-30896, 27554), (-33874, 29416), (-27498, 27707), (-39065, 26463), (-41883, 16130), (-42392, 15340), (-42186, 9670), (-43781, 9273), (-43109, 5532),
         (-40372, 2243), (-41377, -3873), (-41539, -5286), (-44541, -5933), (-44835, -6769), (-39871, 19929),
-        # behind Brunnsbo's works and at Marieholm: a cleared quay, where a hall of 115 by 110 m stood until 2025, and its two neighbours; the older halls under a new one; huts of a
-        # building site, stacks of timber, containers, gas tanks and a yard where nothing stands
-        (16128, 28642), (14837, 29235), (14594, 28492), (15988, 30169), (15944, 30121), (15952, 29955), (16171, 29821), (11429, 27796), (11099, 27214), (11272, 27198), (12213, 30116), (12225, 30080),
-        (13131, 30346), (18772, 28283), (18651, 28215), (19414, 28643), (19313, 28052), (19274, 27948), (19128, 29568), (19615, 30794), (17789, 27557), (18027, 27917), (16282, 29388), (18466, 26216),
-        # behind them, up to z -3530: two plots cleared of their halls, lorries and trailers, timber, the edge of the motorway, a yard
-        (16676, 34399), (17906, 34523), (15949, 34900), (14042, 33972), (14965, 33377), (14910, 31414), (13564, 31428), (12099, 34774), (12510, 31501),
-        (19782, 31734), (19635, 31692), (19419, 31527), (19653, 31266),
+        # west of the north-west: a car park, and cars in it that stood as sheds
+        (-47601, 22132), (-47897, 20842), (-47811, 20822), (-47719, 20819), (-47907, 22376), (-47608, 20274),
         # south-east: caravans and pitches at the camping ground, car parks, the edge of a ball court, a ski jump, benches by the lake, beds
         (39125, -2275), (39080, -2487), (39566, -2864), (40062, -3062), (39185, -3297), (37612, -3553), (37680, -4321), (37991, -4471), (37655, -4492), (37770, -4503), (37803, -4687), (37796, -4708), (37778, -4711),
         (37781, -4771), (37776, -4833), (37684, -4861), (37680, -4937), (37752, -5027), (37817, -5107), (37649, -5102), (37738, -5180), (37646, -5243), (37729, -5253), (37773, -5337), (42394, -9711), (44841, -12165),
@@ -121,8 +110,6 @@ LOW = {(3102, 34517): 30, # a cottage in the hills north of Brunnsbo
        (-40779, -36862): 41, (-40105, -37190): 41, (-41270, -37763): 41,
        # south: a school's sports hall, a villa
        (-22725, -47127): 65, (-32611, -48473): 30,
-       # kaveros: a stack of containers by the skating hall, a hut with a planted roof
-       (-33952, -49897): 28, (-28467, -49751): 30,
        # north: a canopy of white sheet, two villas
        (10945, 25616): 45, (6926, 25986): 45, (6965, 25731): 45,
        # by Tuvevägen: a shell of bare concrete, about one floor
@@ -131,18 +118,18 @@ LOW = {(3102, 34517): 30, # a cottage in the hills north of Brunnsbo
        (-44414, 32994): 30, (-44992, 27906): 30, (-45806, 31825): 112, (-40851, 34967): 24, (-40722, 34927): 24, (-40600, 34879): 24,
        # behind these: a parking deck, four villas
        (2106, 29855): 32, (5352, 29339): 32, (5310, 29307): 42, (6012, 27979): 45, (4554, 30416): 35,
-       # behind Brunnsbo's works: a shed by the gas tanks
-       (19364, 30697): 40,
        # north-west: three parking decks, an open steel frame, a gym, and small houses and annexes
        (-42466, 31331): 30, (-43259, 26415): 30, (-41494, 14189): 30, (-40918, 14984): 28, (-35690, 30810): 28, (-43601, 9233): 30, (-41006, 7398): 45,
        (-39620, 30695): 96, (-28513, 28603): 58, (-28573, 28584): 58, (-28639, 28570): 58, (-44060, 28799): 90}
 # First corners of houses drawn from the photo before their strip was: they stay, and the map's outlines under them are left out.
 BY_HAND = {(38872, -18722), (38903, -18693), (40275, -19429), (38972, -18647), (38698, -18575), (37620, -24054), (37582, -24515), (37791, -24579), (37686, -24362), (38028, -3624), (38422, -4297),
            (4045, 27270)}  # the parking deck by Folkvisegatan's towers
-# What a house is where the map is wrong, by its first corner.
-CLASS = {(-34053, -50458): "sports_hall",  # the skating hall, which the map has as a mere roof: it was open until 2023
-         (10945, 25616): "roof"}           # a roof on posts that the map has as a house: canopies.js draws it
+OPEN = {(10945, 25616)}  # a roof on posts that the map has as a house: canopies.js draws it
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
+
+STRIPS |= works.STRIPS
+GONE |= works.GONE
+LOW |= works.LOW
 
 
 def lonlat(x, y):
@@ -165,12 +152,8 @@ def fetch(path, area, layer="buildings"):
     print(f"{rows.num_rows} rows of {layer} in {time.time() - t0:.0f} s")
 
 
-# Middles, m, of houses across the southern edge of "kaveros", where the photo ends: they belong to it too.
-ALSO = [(-1610, -5000.4), (-1512.7, -5032.2), (-2085.2, -5003.6), (-2287.4, -5029.8), (-2423.4, -5069.3), (-2177.6, -5017.5), (-2805.2, -5016.6), (-2984.3, -5003)]
-
-
 def within(area, x, y):
-    if area == STRIPS["kaveros"][0] and any(abs(x - u) + abs(y - v) < 1 for u, v in ALSO):
+    if area == works.STRIPS["kaveros"][0] and any(abs(x - u) + abs(y - v) < 1 for u, v in works.ALSO):
         return True
     return area[0] < x < area[2] and area[1] < y < area[3]
 
@@ -188,7 +171,7 @@ def houses(path, area):
             if not ring or tuple(ring[0][:2]) in GONE:
                 continue
             h, _, guessed = guess_height(r, p.area, x)
-            b = {"r": ring, "h": round(h * 10), "c": CLASS.get(tuple(ring[0][:2]), r.get("class"))}
+            b = {"r": ring, "h": round(h * 10), "c": "roof" if tuple(ring[0][:2]) in OPEN else works.CLASS.get(tuple(ring[0][:2]), r.get("class"))}
             if guessed: b["g"] = 1
             if r.get("roof_shape"): b["rs"] = r["roof_shape"]
             out.append((-y, b))
