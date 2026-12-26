@@ -14,7 +14,7 @@ export const ridged = (x, z, wall, sheet, more) => hall(x, z, wall, { roof: 'gab
 /** Of brick, with a ridge, and storeys as in an ordinary house: not one high hall. */
 export const brick = (x, z, sheet, more) => ridged(x, z, BRICK, sheet, { brick: 1, pitch: 0.3, hall: undefined, ...more });
 /** A tent of white cloth over a frame. */
-const tent = (x, z) => ridged(x, z, CLOTH, CLOTH, { pitch: 0.28, eaves: 0.05 });
+export const tent = (x, z) => ridged(x, z, CLOTH, CLOTH, { pitch: 0.28, eaves: 0.05 });
 export const office = (x, z, wall, top, floors, more) => [x, z, { style: MODERN, walls: [wall], brick: 0, roof: 'flat', cap: WHITE, ...more }, 0, 0, top, floors];
 
 // The streets run a little askew here: metres along ALONG and ACROSS from a point.
