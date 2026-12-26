@@ -19,12 +19,14 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... toltorp-west.json, toltorp-east.json   (the halves of Toltorp, docs/reference/toltorp.md)
        ... toltorp-edge.json, toltorp-south-edge.json, toltorp-far-villas.json   (Toltorp beyond the southern edge, the same document)
        ... bifrost.json   (Bifrost in Mölndal beyond the southern edge, docs/reference/bifrost.md)
+       ... gruvgatan.json   (Gruvgatan in Högsbo beyond the southern edge, docs/reference/gruvgatan.md)
        ... slatta-damm-sheds.json   (docs/reference/slatta-damm.md)
        ... molndal-edge-south.json   (east of the river at the southern end of the same ground, same page)
        ... molndal-edge-sheds.json   (between Krokslätt and the motorway's far side, docs/reference/molndal-edge.md)
        ... lackareback.json   (beyond the map's corner in Mölndal, docs/reference/lackareback.md)
        ... delsjon.json   (Skatås, after beyond_edge.py ... southeast, docs/reference/delsjon.md)
        ... bosgarden.json   (beyond the map's southern edge in Mölndal, docs/reference/bosgarden.md)
+       ... kristinedal.json   (beyond the map's corner in Mölndal, docs/reference/kristinedal.md)
 
 A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured;
 g: 1 if it is a guess; rs: form of the roof, if it is not flat; holes: outlines of its yards, the other way round. Or gone: the first corner of an outline of the map with no house there now.
