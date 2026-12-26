@@ -144,7 +144,8 @@ const bands = Array.from({ length: BANDS }, (_, i) => [[i, i + 0.8], [i + 0.8, i
   return [i % 2 ? '#524f4a' : '#75716a', [at(SQUARE[0], a), at(SQUARE[0], b), at(SQUARE[1], b), at(SQUARE[1], a)]];
 });
 /** Round beds with a wall: middle, how far it reaches and how high it is, metres. The height is a guess. */
-export const BEDS = [[5322.6, -945.4, 2.3, 0.45], [4790, -837.2, 3.4, 0.4]];
+export const BEDS = [[5322.6, -945.4, 2.3, 0.45], [4790, -837.2, 3.4, 0.4], // the last four: before the hospital in Högsbo
+  [-2106.5, 4453.5, 1.8, 0.5], [-2108.2, 4460.1, 1.6, 0.5], [-2106, 4463.8, 2.6, 0.5], [-2107.8, 4473.4, 1.8, 0.5]];
 
 // Edges that two of the courts below share: sand and blue, green and blue, and the path between blue and green at the school
 const SHORE = [[4822.5, -764], [4823.4, -768.5], [4825, -770.2], [4828, -769.8], [4830.5, -768], [4834, -766], [4837, -762.5], [4834, -757.5]];

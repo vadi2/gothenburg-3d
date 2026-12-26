@@ -145,6 +145,3 @@ export const BLOCKS = [
   ...Array.from({ length: 13 }, (_, i) => [-4145 + i * 2.35, 5321.5 - i * 0.8]).flatMap(([x, z], i) => [[x, z, 2.8, 1.6, 1.1, 105, '#33393d'], [x, z, 5.4, 0.5, 0.6, 105, i % 3 ? '#2c5f91' : '#c9cdce', 1.3]]),
   [-2057.6, 4412.7, 5.6, 2.5, 1.6, 0, '#2b5f9e'], [-2057.6, 4416.4, 5.6, 2.5, 1.6, 0, '#2b5f9e'], // behind the new building of the hospital
 ];
-
-/** Round beds with a wall: x, z, radius, height. In the hospital's forecourt. */
-export const BEDS = [[-2106.5, 4453.5, 1.8, 0.5], [-2108.2, 4460.1, 1.6, 0.5], [-2106, 4463.8, 2.6, 0.5], [-2107.8, 4473.4, 1.8, 0.5]];
