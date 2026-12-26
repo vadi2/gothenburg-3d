@@ -202,7 +202,7 @@ async function runAll(names, pages) {
       }
       const draws = job === drawer && drawing.length > 0, next = (draws ? drawing : plain).shift();
       if (!next) break;
-      if (city) {
+      if (city?.page) { // without one the test loads a city itself, for which LOADING is held
         const need = Math.max(draws ? DRAWING : LOADED, needs.get(next.test).gb ?? 0), more = Math.max(0, need - held);
         wanted += more;
         while (more && busy && !fits(more)) await pause(); // busy: two cities must not wait for each other

@@ -23,10 +23,16 @@ try { pw = await import('playwright'); } catch {
 }
 const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
 /** Clears away what the page no longer needs, 1 to 2 s. By itself the browser leaves up to 1.5 GB lying about, and a full run has room for two cities only without that. */
-async function tidy(page) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('HeapProfiler.collectGarbage');
-  await cdp.detach();
+export async function tidy(page) {
+  await page.evaluate(() => 0); // fails at once if the page has crashed. The calls below would wait for ever then, hence the race too
+  let crashed;
+  const crash = new Promise((_, no) => { crashed = () => no(new Error('the page crashed: Target crashed')); page.once('crash', crashed); });
+  const clear = async () => {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('HeapProfiler.collectGarbage');
+    await cdp.detach();
+  };
+  try { await Promise.race([clear(), crash]); } finally { page.off('crash', crashed); }
 }
 
 /** Loads the city. debug: a port through which others can use the page too. */
