@@ -1,0 +1,78 @@
+// Between Magasinsgatan, Ekelundsgatan and Kaserntorget, and the north side of Kungsgatan below Otterhällan: the houses round the models of the telegraph house, Hästkvarnen, Sidenvävaren and the English church.
+// Materials, floors and years: the national register of buildings and its photos, house by house. Roofs: the city's aerial photo of 2025. Eaves: its base map. What is a guess stands in docs/reference/otterhallan.md.
+import { LAMELLA, PLAIN, STONE } from '../styles.js';
+import { settlePostwar } from '../postwar.js';
+import { houseAt } from './settle.js';
+
+const TIN = '#a35750', COPPER = '#a9cdbf', FRAME = '#e2ddd0', DARK = '#4d5557';
+const MAG = [0.96, 0.28], SQUARE = [-0.96, -0.29], KUNGS = [-0.44, -0.9], UP = [-1, -0.05]; // Magasinsgatan from its west side, Kaserntorget from its east side, Kungsgatan from its north side, Kungshöjdsgatan from its east side
+const smooth = (wall, floors, more) => ({ style: LAMELLA, walls: [wall], plain: 1, sober: 2, dormers: 0, hall: floors, noPlant: 1, grounded: 2, overlook: 1, ...more });
+const stone = (wall, floors, sheet, more) => ({ style: STONE, walls: [wall], plain: 1, seed: 101, hall: floors, roof: 'hipped', joined: [7.2, 0.45, 3], sheet, dormers: 0, sober: 2, grounded: 2, overlook: 1, ...more });
+const panes = (wall, more) => ({ kind: 'grid', wall, every: 2.6, w: 1.9, h: 1.45, bars: 3, frame: DARK, ...more });
+const lucarnes = (to, hex, every, more) => ({ kind: 'lucarnes', to, min: 10, hex, every, w: 1.4, h: 1.5, back: 0.6, y: 0.3, deep: 2.6, ...more });
+const WHITE = '#d8d5cd', RUST = '#6e554b', SALMON = '#cfa184';
+
+// The Salvation Army's hall of 1954: three wide windows two floors high in frames of concrete, each behind a white grid.
+const hall = [1.4, 10.6, 19.8].flatMap((a) => [[a, a + 7.6, 3.7, 7.9, '#c4bfb2', 0.12], [a + 0.35, a + 7.25, 4, 7.6, '#46525a', 0.05 + 0.09, 1],
+  ...Array.from({ length: 12 }, (_, i) => [a + 0.35 + i * 0.6, a + 0.42 + i * 0.6, 4, 7.6, '#e6e6e2', 0.22]), ...Array.from({ length: 11 }, (_, i) => [a + 0.42 + i * 0.6, a + 0.95 + i * 0.6, i % 2 ? 5.1 : 6.3, i % 2 ? 5.17 : 6.37, '#e6e6e2', 0.2])]);
+
+export const LOOKS = {
+  // Magasinsgatan and Drottninggatan. The Crown's old storehouse, three floors round a yard under glass; the insurance company's house of 1927; the storehouse of 1838 with the arches of 1882.
+  crownStore: stone('#b39f8d', 3, TIN, { joined: [7, 0.5, 3], foot: [3.7, '#c0a591', 0, 0, 1], art: [
+    { kind: 'eyelids', to: MAG, min: 20, hex: TIN, r: 0.75, at: [3, 7, 11, 15, 19, 23, 27, 31, 35, 38.5] }, { kind: 'eyelids', to: [0.28, -0.96], min: 20, hex: '#b0705f', r: 0.75, at: [5, 9, 13, 17, 21, 25] }] }),
+  insurance: smooth('#c4b592', 3, { brick: 1, seed: 48, foot: [4.8, '#8f8a83', 0, 0, 1], roof: 'flat', skirt: [6, 2.4, '#c4d8cf'], sheet: COPPER, art: [panes('#c4b592', { brick: 1, min: 6, every: 3.3, w: 1.25, h: 2, bars: 2, frame: '#4a4340' }),
+    { kind: 'stonearches', min: 6, wall: '#8f8a83', dark: '#6f6b66', frame: '#4a4340', every: 3.3 }, { kind: 'brackets', min: 6, hex: '#77716a', dark: '#6a655f', every: 0.8, h: 0.5 }] }),
+  archedStore: stone('#cbbd95', 3, TIN, { foot: [4, '#767c85', 0, 0, 1], art: [{ kind: 'stonearches', min: 6, wall: '#767c85', dark: '#5f656e', frame: '#3b3f44', every: 2.9 }] }),
+  // Magasinsgatan 3 of 1937: smooth and white, two to seven floors as the ground climbs, wide windows in dark frames.
+  whiteLow: smooth(WHITE, 2, { roof: 'flat', cap: '#6d6a66', deck: ['#8f908e'], art: [panes(WHITE, { every: 2.9 })] }),
+  whiteMain: smooth(WHITE, 4, { roof: 'flat', cap: '#6d6a66', deck: ['#7f8384'], art: [panes(WHITE, { every: 2.9, w: 2.1 })] }),
+  whiteTall: smooth(WHITE, 6, { roof: 'flat', cap: '#6d6a66', deck: ['#93a0a8'], set: [2.6, 1.6, WHITE], art: [panes(WHITE, { every: 3, w: 1.6 })] }),
+  tileCorner: smooth('#c9bda6', 7, { roof: 'hipped', tiles: 1 }),
+  ochreMagazine: smooth('#b99c6c', 6, { roof: 'hipped', sheet: '#5c6167' }),
+  // The theatre's old house on Kungsgatan, opened up with glass in 1904, and the white house's lower wing.
+  theatre: smooth('#cdc3ae', 4, { roof: 'flat', cap: '#8c948f', deck: ['#c2ccc6'], art: [panes('#cdc3ae', { every: 3.3, w: 2.7, h: 2.1, frame: '#5a4a42', to: [-0.28, 0.96] })] }),
+  whiteWing: smooth('#dcdad4', 4, { roof: 'flat', cap: '#5e6664', deck: ['#cfd3d1'], art: [panes('#dcdad4', { every: 2.55, w: 1.45, bars: 2 })] }),
+  // Kaserntorget: an office of 1940 with bands of windows and its top floor set back, the Salvation Army's yellow brick, a small old house in pink.
+  officeBands: smooth('#cfcabd', 4, { roof: 'flat', cap: '#6f7a72', deck: ['#a9c2b4'], set: [2.8, 1.9, '#cfcabd'], art: [panes('#cfcabd', { every: 1.7, w: 1.5, h: 1.5, bars: 1 })] }),
+  army: smooth('#b9a468', 3, { brick: 1, roof: 'mansard', sheet: '#8fa79a', art: [{ ...panes('#b9a468', { brick: 1, every: 3.05, w: 1.3, h: 1.45, bars: 2, frame: '#d9d6cc', to: SQUARE }) }, { kind: 'patch', to: SQUARE, min: 20, at: hall }, lucarnes(SQUARE, '#8fa79a', 3.05)] }),
+  pinkHouse: { style: LAMELLA, walls: [SALMON], plain: 1, seed: 85, hall: 2, roof: 'gabled', ridge: [-0.28, 0.96], tiles: 1, felt: '#b0603f', dormers: 0, sober: 2, grounded: 2, noPlant: 1, foot: [0.6, '#8d8982', 0, 0, 1], art: [panes(SALMON, { every: 3, w: 1.15, h: 1.4, bars: 2, frame: '#c9c8c0' })] },
+  // Kungsgatan's north side: brown-red brick with square windows under a roof full of solar cells, and the brick castle of 1909 on the crest of the hill.
+  brownKungs: smooth(RUST, 7, { brick: 1, roof: 'flat', cap: '#8c5a55', deck: ['#a4605c'], art: [panes(RUST, { brick: 1, every: 2.7, w: 1.6, h: 1.5, bars: 2, frame: '#cfcac0' })],
+    solar: { at: [[-435.6, 427.4, -435.6, 437.4, 4], [-431.5, 429.5, -413, 420.6, 5.5], [-429.5, 435.7, -411, 426.8, 3.6], [-406.5, 417.6, -386, 407.8, 5.5], [-404, 422.8, -384, 413.2, 4]] } }),
+  brownKungsEast: smooth(RUST, 7, { brick: 1, roof: 'flat', cap: '#8f9a94', deck: ['#b3beb8'], art: [panes(RUST, { brick: 1, every: 2.7, w: 1.6, h: 1.5, bars: 2, frame: '#cfcac0' })] }),
+  kungsCastle: stone('#8d5140', 7, TIN, { brick: 1, seed: 48, joined: [7, 0.62, 3], foot: [4, '#8d8478', 0, 0, 1], towers: [[-450.2, -444.2, 3.1, 'dome', 2.1, 0, '#94504a']], art: [
+    { kind: 'course', min: 9, hex: '#c9b48f', at: [[6.9, 0.3], [18.6, 0.22], [19.2, 0.22], [19.8, 0.22]], out: 0.04 }, { kind: 'roundbay', to: [-0.22, -0.97], min: 14, laid: 1, hex: '#8d5140', frame: FRAME, stone: '#8d8478', sheet: '#94504a', m: 8.5, w: 3, out: 0.9, from: 2, upto: 5 }] }),
+  // Hvitfeldtsgatan 13, a Jugend corner of 1903 in smooth plaster, and up Kungshöjdsgatan two houses of the same years in yellow brick with bands of red, the ground floor of rough concrete.
+  jugendCorner: stone('#b9a272', 6, TIN, { brick: 1, foot: [4, '#a79c8a', 0, 0, 1], clad: { col: '#d5cbb8', brick: 0, faces: [{ to: [0.36, 0.93] }, { to: [-0.23, 0.97] }] }, art: [{ kind: 'course', to: UP, min: 14, hex: '#8f5140', at: [[7.2, 0.3], [10.6, 0.3], [14, 0.3], [17.4, 0.3]], out: 0.04 },
+    lucarnes([-0.23, 0.97], TIN, 3.4), lucarnes([0.36, 0.93], TIN, 3.4)] }),
+  ordnanceEast: stone('#b9a272', 5, '#a8654a', { brick: 1, foot: [4, '#a79c8a', 0, 0, 1], art: [{ kind: 'course', to: UP, min: 14, hex: '#8f5140', at: [[7.1, 0.3], [10.4, 0.3], [13.7, 0.3]], out: 0.04 }] }),
+  // Hvitfeldtsplatsen: the broker's villa of 1872 in yellow brick, and the city architect's own of 1874 in roughcast with pale quoins.
+  brokerVilla: stone('#ab996f', 2, '#4c4f53', { brick: 1, joined: undefined, foot: [1, '#8d877d', 0, 0, 1], art: [{ kind: 'roundbay', to: SQUARE, min: 8, hex: '#c3b99f', frame: FRAME, stone: '#c9c0ab', sheet: '#4c4f53', m: 4.5, w: 3, out: 0.9, from: 0, upto: 2 }] }),
+  architectVilla: stone('#b1a28c', 3, '#cdd4d7', { joined: undefined, corners: '#d8d2c4', foot: [2.9, '#b9ae9d', 0, 0, 1] }),
+};
+
+// A point inside each house (metres east and north), its look, its height to the eaves; 2: sure.
+const HOUSES = [
+  [-318, -250, 'crownStore', 10, 2], [-280, -250, 'insurance', 13.4, 2], [-283, -285, 'archedStore', 10.9, 2],
+  [-316, -276.3, 'whiteLow', 6.9, 2], [-308, -285, 'whiteMain', 11.9, 2], [-322, -296, 'whiteTall', 18.2, 2], [-317, -320, 'tileCorner', 25.5, 2], [-314, -378, 'ochreMagazine', 19.2, 2],
+  [-300, -400, 'theatre', 15.2, 2], [-290, -440, 'whiteWing', 12, 2],
+  [-296, -472, 'officeBands', 14.4, 2], [-288, -496, 'army', 11.1, 2], [-285, -514, 'pinkHouse', 6.8, 2],
+  [-430, -430, 'brownKungs', 23, 2], [-400, -417, 'brownKungs', 21.5, 2], [-374, -400, 'brownKungsEast', 21.4, 2], [-462, -440, 'kungsCastle', 22.6, 2],
+  [-380, -545, 'jugendCorner', 20.8, 2], [-380, -588, 'ordnanceEast', 17.6, 2],
+  [-315, -607, 'brokerVilla', 9.2, 2], [-286, -600, 'architectVilla', 10.4, 2],
+];
+
+// Where their ground floors stand in the game, in metres: level with the street before the door.
+export const FLOORS = [ // the middle of each house, and its floor
+  [-319.9, 247.2, 4.8], [-316.2, 276.2, 4.9], [-306.5, 291.1, 4.9], [-322.1, 296.4, 7.8], [-314.9, 318.8, 4.2], [-425.4, 429.8, 11.7], [-399.7, 417.8, 9.2], [-381.1, 397.2, 8.4], [-464.9, 435.9, 11.2], [-372.4, 545.0, 12.9], [-379.4, 587.6, 18.8],
+];
+
+/** Sets the looks above. Returns how many houses were found. */
+export function settle(buildings) {
+  const found = settlePostwar(buildings, HOUSES);
+  for (const b of buildings) {
+    const house = houseAt(FLOORS, b.r[0]);
+    if (house) Object.assign(b, { floor: house[2], exact: 1 });
+  }
+  return found;
+}
