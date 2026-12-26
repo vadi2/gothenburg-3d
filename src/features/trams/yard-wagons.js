@@ -4,6 +4,7 @@ import { SIDINGS } from './yard-wagons-list.js';
 
 const HALF = 1.5, FLOOR = 1.15, EAVE = 3.35, TOP = 4.05; // m: half a body's width, and heights above the rails
 const CELL = 220; // m of yard in one mesh
+const WHEELS_SEEN = 350; // m from the camera, as the rails of beyond-rails.js
 const COACH = ['#7d5a4c', '#86604c', '#74564c', '#8c6a4c', '#5c6656', '#93694f'], VAN = ['#85645a', '#8c6c60', '#7c6258', '#86786c', '#6c706c'], BOARDS = '#80695c', IRON = '#2b2825', RUST = '#5b4335', GLASS = '#1d2529';
 const WHEEL = 0.46, ROOF = [[1, 0], [0.93, 0.42], [0.7, 0.75], [0.35, 0.95], [0, 1]]; // of HALF and of TOP - EAVE
 
@@ -20,9 +21,9 @@ export function yardWagons(ctx, lines, heightAt, lift) {
     const line = found[1] < found[2] ? found[0] : [...found[0]].reverse();
     for (const [kind, from, to, roof] of list) {
       const a = pointAt(line, from), b = pointAt(line, to), key = Math.floor(a.z / CELL);
-      if (!cells.has(key)) cells.set(key, { position: [], normal: [], color: [], grain: [] });
+      if (!cells.has(key)) cells.set(key, [0, 1].map(() => ({ position: [], normal: [], color: [], grain: [] })));
       for (const q of [a, b]) q.y = Math.max(q.y, heightAt(q.x, q.z)) + lift;
-      const tools = shaper(cells.get(key), a, b, hue);
+      const [bodies, wheels] = cells.get(key), tools = { ...shaper(bodies, a, b, hue), below: shaper(wheels, a, b, hue) };
       MAKE[kind](tools, roof, rand);
       const w = kind === 'H' ? 2.7 : HALF;
       ctx.addCollider(Float64Array.from([[0, -w], [tools.length, -w], [tools.length, w], [0, w]].flatMap(([u, v]) => { const p = tools.at(u, 0, v); return [p[0], p[2]]; })), 'wagon');
@@ -32,12 +33,14 @@ export function yardWagons(ctx, lines, heightAt, lift) {
   if (missing.length) console.warn(`yard-wagons: no track begins at ${missing.join('; ')}`);
   const material = weathered(new THREE.MeshLambertMaterial({ vertexColors: true })), group = new THREE.Group();
   group.name = 'yard-wagons';
-  for (const c of cells.values()) {
+  for (const pair of cells.values()) for (const [n, c] of pair.entries()) {
+    if (!c.position.length) continue;
     const g = new THREE.BufferGeometry();
     for (const [k, v] of Object.entries(c)) g.setAttribute(k, new THREE.Float32BufferAttribute(v, 3));
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g, material);
-    m.name = 'yard-wagons'; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false;
+    m.name = `yard-wagons-${n ? 'wheels' : 'bodies'}`; if (n) m.userData.maxDist = WHEELS_SEEN;
+    m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false;
     group.add(m);
   }
   ctx.stats.yardWagons = count;
@@ -138,7 +141,7 @@ const pick = (list, rand) => list[Math.floor(rand() * list.length)];
 const MAKE = {
   C(t, roof, rand) { // coach: doors at both ends, a row of windows between
     const { length: L, face, box } = t, colour = pick(COACH, rand), old = rand() < 0.35;
-    underneath(t); body(t, roof, colour, rand);
+    underneath(t.below); body(t, roof, colour, rand);
     for (const s of [-1, 1]) {
       const wall = (u0, u1, y0, y1, c, shade, out = 0) => face([[u0, y0, s * (HALF + out)], [u1, y0, s * (HALF + out)], [u1, y1, s * (HALF + out)], [u0, y1, s * (HALF + out)]], [0, 0, s], c, shade);
       wall(0, L, FLOOR - 0.1, 1.95, colour, 0.85 + 0.1 * rand());
@@ -155,7 +158,7 @@ const MAKE = {
   },
   V(t, roof, rand) { // van: upright planks and a sliding door in the middle
     const { length: L, face } = t, colour = pick(VAN, rand), n = Math.round(L / 0.8), door = 1.1;
-    underneath(t); body(t, roof, colour, rand, 1);
+    underneath(t.below); body(t, roof, colour, rand, 1);
     for (const s of [-1, 1]) {
       const wall = (u0, u1, y0, y1, shade, out = 0) => face([[u0, y0, s * (HALF + out)], [u1, y0, s * (HALF + out)], [u1, y1, s * (HALF + out)], [u0, y1, s * (HALF + out)]], [0, 0, s], colour, shade, 1);
       for (let i = 0; i < n; i++) { const shade = 0.8 + 0.28 * rand(); wall(L * i / n, L * (i + 1) / n, FLOOR - 0.1, 1.6, shade * 0.82); wall(L * i / n, L * (i + 1) / n, 1.6, EAVE, shade); }
@@ -166,7 +169,7 @@ const MAKE = {
   },
   O(t, load, rand) { // open wagon: low sides, and something under them
     const { length: L, box } = t, colour = pick(VAN, rand);
-    underneath(t);
+    underneath(t.below);
     box(0, L, FLOOR - 0.05, FLOOR + 0.05, -HALF, HALF, RUST);
     for (const s of [-1, 1]) box(0, L, FLOOR, 2.1, s > 0 ? HALF - 0.08 : -HALF, s > 0 ? HALF : -HALF + 0.08, colour);
     for (const u of [0, L - 0.08]) box(u, u + 0.08, FLOOR, 2.1, -HALF, HALF, colour, 0.9);
@@ -174,13 +177,13 @@ const MAKE = {
   },
   F(t, deck, rand) { // flat wagon: planks and stakes
     const { length: L, box } = t, n = Math.round(L / 1.2);
-    underneath(t);
+    underneath(t.below);
     for (let i = 0; i < n; i++) box(L * i / n, L * (i + 1) / n - 0.03, FLOOR, FLOOR + 0.1, -HALF, HALF, deck, 0.8 + 0.4 * rand());
     for (let i = 0; i <= 4; i++) for (const s of [-1, 1]) { const u = 0.3 + (L - 0.7) * i / 4; box(u, u + 0.1, FLOOR, 2, s * HALF - 0.05, s * HALF + 0.05, IRON); }
   },
   S(t, black) { // steam engine, boiler to the south, and its tender
     const { face, box, wheel } = t, y = 2.35, r = 0.78, ring = Array.from({ length: 13 }, (_, i) => [y + r * Math.cos(i * Math.PI / 6), r * Math.sin(i * Math.PI / 6)]);
-    box(0.4, 10.4, 0.95, 1.2, -1.3, 1.3, black, 0.9);
+    box(0.4, 10.4, 0.9, 1.66, -0.6, 0.6, black, 0.9); box(0.4, 7.6, 1.66, 1.72, -1.3, 1.3, black, 1.3); box(0.2, 0.5, 0.85, 1.72, -1.3, 1.3, black);
     for (let i = 0; i < 12; i++) face([[0.9, ...ring[i]], [7.6, ...ring[i]], [7.6, ...ring[i + 1]], [0.9, ...ring[i + 1]]], [0, (ring[i][0] + ring[i + 1][0]) / 2 - y, (ring[i][1] + ring[i + 1][1]) / 2], black, 1.1);
     for (let i = 0; i < 6; i++) face([[0.9, ...ring[i]], [0.9, ...ring[i + 1]], [0.9, ...ring[11 - i]], [0.9, ...ring[(12 - i) % 12]]], [-1, 0, 0], black, 0.8);
     box(1.4, 1.85, 3.05, 4.1, -0.22, 0.22, black); box(3.6, 4.4, 3.05, 3.55, -0.36, 0.36, '#6d5a33'); box(5.6, 6.1, 3.05, 3.4, -0.25, 0.25, black);
@@ -188,8 +191,8 @@ const MAKE = {
     for (const s of [-1, 1]) face([[8.2, 2.5, s * 1.46], [9.4, 2.5, s * 1.46], [9.4, 3.3, s * 1.46], [8.2, 3.3, s * 1.46]], [0, 0, s], GLASS);
     box(11, 17.6, 0.95, 2.75, -1.4, 1.4, black); box(11.6, 16.6, 2.75, 3, -1, 1, '#1a1a1a');
     const wheels = [[1.4, 0.45], [3.6, 0.8], [5.5, 0.8], [7.4, 0.8], [12, 0.48], [14.3, 0.48], [16.6, 0.48]];
-    for (const [u, w] of wheels) for (const s of [-1, 1]) wheel(u, w, s, w > 0.5 ? 1.18 : 0.8, w > 0.5 ? 1.32 : 0.95, '#7a4438');
-    for (const s of [-1, 1]) { box(3.4, 7.6, 0.72, 0.86, s * 1.36 - 0.04, s * 1.36 + 0.04, '#77736c'); box(-0.2, 0.4, 0.92, 1.18, s * 0.88 - 0.13, s * 0.88 + 0.13, IRON, 1.2); }
+    for (const [u, w] of wheels) for (const s of [-1, 1]) wheel(u, w, s, 0.72, 0.86, '#7a4438');
+    for (const s of [-1, 1]) { box(3.4, 7.6, 0.72, 0.86, s * 0.92 - 0.04, s * 0.92 + 0.04, '#77736c'); box(-0.2, 0.4, 0.92, 1.18, s * 0.88 - 0.13, s * 0.88 + 0.13, IRON, 1.2); }
   },
   H(t, roof, rand) { // the long shed: sheets on a low gable, boarded sides
     const { length: L, face, box } = t, half = 2.7, eave = 4.5, ridge = 5.3, n = Math.round(L / 1.1), rusty = roof === '#a86f4c';
