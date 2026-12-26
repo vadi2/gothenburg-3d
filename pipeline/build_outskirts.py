@@ -63,6 +63,7 @@ LIVED = shapely.union_all([  # but here every street and path gets one: real hou
     shapely.box(0, 3450, 1003, 5150),       # Backa
     shapely.box(-4000, 3190, -3250, 3450),  # the west of Tuve
     shapely.box(-3250, 3565, -2500, 4004),  # and its north
+    shapely.box(-2110, 4070, -1890, 4412),  # Håkansdal
 ])
 GARDENS = 450.0  # m from the play area up to which gardens get hedges and trees
 MEADOW = {"meadow", "farmland", "crop", "golf_course", "fairway", "pitch", "scrub", "wetland", "heath"}
