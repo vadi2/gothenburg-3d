@@ -120,3 +120,8 @@ not drawn yet, as those of `plot-edges.json` stand on the height grid, which end
 4,500 pieces, `public/data/far-paving.json`, by `pipeline/far_paving.py` from the photo of 2025 and the edges of streets in the city's survey. What tells ground apart in that photo, measured in ten places: of all its light, asphalt and concrete have 0 to 3% more red than blue, the floor of a leafless
 wood 4 to 5%, a worn field up to 6%, sand 6%, a meadow 10%. Over 1.75 m the light of asphalt varies by less than 2.2%, that of a wood by 4% and more. Rows of homes: a lane of 4 to 5 m on the side of the doors, patios of pale slabs of 15 to 40 m² on the other, a car park with garages at the end of the lanes.
 Surveyed trees that no crown was seen of from space and that stand on asphalt here are gone in the photo; those in beds between the bays are not.
+
+## The colour of the walls from Hagen to the sea and in Önnered
+
+Nearly all white, and that is right. The photo of 2025 shows the south wall of houses some 300 to 500 m north of the plane's path (z about 3200 to 3450, 4220 to 4470 and 5280 to 5530). Of the 96 with most wall to see, 72 could be read by eye:
+59 white, 8 cream, 2 of red brick, 2 red, 1 yellow (`western-walls.js`). The others get a guess with the same shares. A program that took the colour off that strip read roofs and patios as often as walls.

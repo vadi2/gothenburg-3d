@@ -16,6 +16,7 @@ import { CORNER, CORNER_PANELS } from './grimmered-corner.js';
 import { LOOKS as TERRACE_LOOKS, NAMED as TERRACES } from './grimmered-terraces.js';
 import { LOOKS as BRICK_LOOKS, NAMED as BRICK_ROWS, look as brickRow } from './grimmered-brick-rows.js';
 import { PANELS } from './grimmered-panels.js';
+import { WESTERN_WALLS } from './western-walls.js';
 import { CLOSED } from './rows.js';
 import { houseAt, settleHouses } from './settle.js';
 import { LAMELLA, STONE, WOOD, PLAIN } from '../styles.js';
@@ -159,7 +160,7 @@ const NEAR = 25; // metres from a garage to the house whose colour it has
 /** Sets the looks and the colours of the walls. Heights stay as the map has them. Returns how many houses it found. */
 export function settle(buildings, chance) {
   let found = settleHouses(buildings, NAMED, LOOKS);
-  const colours = new Map(Object.entries(HOUSES).flatMap(([k, at]) => at.flatMap((x, i) => (i % 2 ? [] : [[`${x},${at[i + 1]}`, k]]))));
+  const colours = new Map([...Object.entries(HOUSES), ...Object.entries(WESTERN_WALLS)].flatMap(([k, at]) => at.flatMap((x, i) => (i % 2 ? [] : [[`${x},${at[i + 1]}`, k]]))));
   const roofs = new Map(ROOFS.map(([x, z, text]) => [`${x},${z}`, text]));
   const edge = new Map([...EDGE, ...WEST, ...SOUTH, ...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER].map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
   const panels = new Map([...PANELS, ...SOUTH_PANELS, ...ESTATE_PANELS, ...NORTH_WEST_PANELS, ...VILLA_PANELS, ...BLACK_ROW_PANELS, ...CORNER_PANELS].map(([x, z, fields]) => [`${x},${z}`, fields]));
@@ -182,6 +183,7 @@ export function settle(buildings, chance) {
     b.solar = readAt(panels, x, z);
     let k = seen?.wall ?? readAt(colours, x, z) ?? (beyond(x, z) ? 'unseen' : 'white');
     const j = chance(b);
+    if (k === 'unseen' && b.words !== undefined) k = j < 0.82 ? 'white' : j < 0.93 ? 'cream' : j < 0.95 ? 'yellow' : j < 0.98 ? 'red' : 'grey'; // farther west, by the walls in western-walls.js
     if (k === 'unseen') k = j < 0.72 ? 'white' : j < 0.83 ? 'cream' : j < 0.88 ? 'yellow' : j < 0.94 ? 'red' : 'grey'; // about as many of each as among the others; no brick, and grey for the rarer ones
     if (OWN_LOOK[k]) { b.look = OWN_LOOK[k]; if (b.ro === 'flat' && !seen) b.rs = 'flat'; } // read off the photo, goes before the look's gables
     const paint = OWN_LOOK[k] ? LOOKS[b.look].walls : PAINT[k] ?? WHITE, wall = paint[Math.floor(((j * 977) % 1) * paint.length)];
