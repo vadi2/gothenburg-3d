@@ -27,6 +27,7 @@ import { TileBuffer } from '../src/buildings/tile-buffer.js';
 import FLOORS_SKAR_NORTH from '../src/buildings/districts/floors-skar-north.js';
 import FLOORS_KARRALUND from '../src/buildings/districts/floors-karralund.js';
 import FLOORS_DELSJON from '../src/buildings/districts/floors-delsjon.js';
+import FLOORS_GARAGES from '../src/buildings/districts/floors-garages.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
@@ -94,6 +95,7 @@ PANELS.push(...BRUNNSBO, ...BRACKE);
 FLOORS.push(...FLOORS_KARRALUND);
 FLOORS.push(...FLOORS_SKAR_NORTH); // Skår north of z 1700 (T64)
 FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
+FLOORS.push(...FLOORS_GARAGES);
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
 settleHeights({ stats: {} }, buildings); // with all that the districts set
 const found = buildings.filter((b) => b.solar), at = (b) => boxMiddle(b.r[0]).map(Math.round).join();
