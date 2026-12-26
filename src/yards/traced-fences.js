@@ -21,8 +21,17 @@ export const TRACED = {
   },
   // The walled yard for cars north of the long house at (2921, 4011) in Mölndal, off the photo of 2021. Its height is a guess.
   'The walled car yard': { ...none, area: [28700, -39300, 29300, -39300, 29300, -39700, 28700, -39700], wall: [[9, 28925, -39620, 28884, -39468, 29105, -39385, 29145, -39530]] },
-  // The low hedge on Stora Nygatan's little square, seen in the photo; the bench beside it is not there yet
-  'Stora Nygatan': { ...none, look: { h: 0.8 }, area: [3130, -3160, 3210, -3160, 3210, -3310, 3130, -3310], hedge: [[3170, -3185, 3173, -3295]] },
+  // Stora Nygatan's little square: two low walls to sit on, their place and height from the city's survey, and the low hedge behind the western one, off the photo
+  'Stora Nygatan': {
+    ...none, look: { h: 0.8 }, area: [3130, -3130, 3310, -3130, 3310, -3330, 3130, -3330],
+    wall: [[5, 3288, -3154, 3170, -3168], [5, 3151, -3194, 3165, -3312]],
+    hedge: [[3162, -3196, 3174, -3300]],
+  },
+  // Grimmereds by (T70), docs/reference/grimmered.md: white walls from the sheds of the terraces to the homes, so in the city's aerial photo of 2025. The survey has most of them as fences, which pipeline/plot_edges.py leaves out (WHITE_WALLS). How high they are is a guess.
+  'Grimmereds by': {
+    ...none, look: { luck: 0 }, area: [-44800, -46600, -43200, -46600, -43200, -48200, -44800, -48200],
+    wall: [[18, -44453, -47566, -44399, -47542], [18, -44395, -47664, -44373, -47654], [18, -44701, -48060, -44679, -48140, -44667, -48146, -44640, -48140], [18, -43548, -47130, -43522, -47176], [18, -43611, -46818, -43601, -46848], [18, -43518, -46742, -43504, -46782], [18, -44614, -47965, -44620, -47945], [18, -44499, -47956, -44507, -47925], [18, -44352, -47771, -44326, -47758], [18, -43335, -47043, -43319, -47073], [18, -43255, -47010, -43240, -47038], [18, -43301, -46835, -43278, -46828]],
+  },
   // Low hedges round the lawns on Arkivgatan's west side, towards the street
   'Arkivgatan': {
     ...none, look: { h: 0.7 }, // m, a guess
@@ -37,6 +46,10 @@ export const TRACED = {
     ...none, look: { tall: 0.8, luck: 0.2 }, area: [-41150, -10040, -40790, -10040, -40790, -10500, -41150, -10500],
     steel: [[-41034, -10158, -41110, -10192, -41067, -10289, -40925, -10469, -40831, -10397, -40833, -10242, -40950, -10085, -41015, -10135]],
   },
+  // The clipped hedge on the lawn at the planted end of the courtyard at (499, 946), off the photo; its height is a guess
+  'Vasastaden, courtyard': { ...none, look: { h: 0.7 }, area: [4860, -9240, 4930, -9240, 4930, -9330, 4860, -9330], hedge: [[4881, -9262, 4912, -9303]] },
+  // The long wall through the yard at (889, 893) off Avenyn, 1.1 m above the gardens in the city's height model; that it stands as high above the asphalt is a guess
+  'The yard off Avenyn': { ...none, area: [8650, -8790, 8740, -8750, 9155, -9200, 9080, -9240], wall: [[11, 8732, -8802, 8837, -8912, 8940, -9015, 9010, -9090, 9130, -9210]] },
   // Smaragden's front garden on Sten Sturegatan, docs/reference/smalandsgatan.md: the fences are the survey's; that the clipped shrubs stand along them is assumed. The gate is where the survey leaves a gap.
   'Smaragden': {
     ...none, look: { tall: 1, h: 0.8 }, area: [7770, -4060, 7960, -4060, 8120, -4310, 8020, -4350, 7850, -4120],

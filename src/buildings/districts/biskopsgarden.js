@@ -8,7 +8,7 @@ import { withPanels } from './flat-roof-panels.js';
 import { nameLooks, settleHouses } from './settle.js';
 
 const EAST = [1, 0], WEST = [-1, 0], SOUTH = [0, -1];
-const CREAM = ['#e6d5a6', '#e0cd9b'], PEACH = ['#e2c3a0', '#dfc7a6'], WHITE = ['#e4e2da', '#dedbd1'], BRICK = ['#b98f7c', '#b38873'], PINK = ['#d2b49e'], BROWN = ['#84553f'], OCHRE = '#d8bd86', PALE = '#e9e2cd';
+const CREAM = ['#e6d5a6', '#e0cd9b'], PEACH = ['#e2c3a0', '#dfc7a6'], WHITE = ['#e4e2da', '#dedbd1'], BRICK = ['#b98f7c', '#b38873'], PINK = ['#d2b49e'], BROWN = ['#84553f'], OCHRE = '#d8bd86', YELLOW = ['#b8a17a', '#b09972'], WINE = ['#79503f', '#724838'], BLUSH = ['#e6d3c5'], PANEL = '#d9dad5', PALE = '#e9e2cd';
 const DARK = '#5a6167', RUST = '#9a6158', SAGE = '#7f8a82', COPPER = '#8fb0a0';
 const rails = ({ to, court, min = 14 }) => ({ cols: ['#e6e6e2'], every: 4, from: 1, min, to, court }); // nameLooks drops what is undefined
 const home = (walls, { to, court, min, ...more }) => ({ style: LAMELLA, walls, balcony: rails({ to, court, min }), ...more });
@@ -20,11 +20,15 @@ const hipped = (walls, sheet, more) => slab(walls, sheet, { roof: 'hipped', tile
 const ring = (walls, sheet) => hipped(walls, sheet, { court: 1 });
 const tiled = (walls, felt, more) => home(walls, { roof: 'hipped', tiles: 1, pitch: 0.42, felt, ...more });
 const box = (x, z, [ux, uz], l, w, h, skin) => ({ at: [[-l, -w], [l, -w], [l, w], [-l, w]].flatMap(([a, b]) => [x + (a * ux - b * uz) / 2, z + (a * uz + b * ux) / 2].map((v) => Math.round(v * 10) / 10)), skin, walls: h });
-/** `n` lift houses in a row, `step` metres apart, on the middle of a roof that runs along `way`, [east, south]. */
-const lifts = (x, z, way, n, step, skin = 'dark') => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * step).map((s) => box(x + s * way[0], z + s * way[1], way, 5, 4, 2.4, skin));
+/** `n` lift houses of `l` by `w` metres in a row, `step` metres apart, on the middle of a roof that runs along `way`, [east, south]. */
+const lifts = (x, z, way, n, step, skin = 'dark', [l, w] = [5, 4]) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * step).map((s) => box(x + s * way[0], z + s * way[1], way, l, w, 2.4, skin));
 const high = (walls, felt, more) => home(walls, { roof: 'flat', felt, noPlant: 1, ...more });
 /** A high slab at x, z with `n` lift houses, `step` metres apart, along `way`; balconies on both sides, or only where they face `to`. */
 const lifted = (x, z, walls, felt, way, n, step, to) => [x, z, high(walls, felt, { to, works: lifts(x, z, way, n, step) })];
+/** Stacks of glazed balconies, `w` metres wide, on the west front of Väderbodarna, `at` metres from its northern end. */
+const bodar = (at, w) => ({ kind: 'glassbays', to: WEST, min: 100, at, w, from: 1, out: 1.1, frame: '#e4e2da', hues: ['#dcd8cb', '#e2dfd5'] });
+/** Two columns of windows in red frames up a southern end of nine floors, the lowest of which is in the slope. */
+const redFrames = { kind: 'rows', to: SOUTH, min: 10, wall: PANEL, frame: '#b8606a', rows: Array.from({ length: 8 }, (_, i) => ({ y: 3.84 + i * 2.84, w: 1.8, h: 1.35, bars: 1, at: [4.6, 6.9], trim: ['#b8606a', 0.12] })) };
 /** A house with the panels listed for it. */
 const sunlit = ([x, z, look]) => [x, z, withPanels(x, z, look)];
 /** A tower: narrow windows, on the ochre ones in two pale upright bands, and a long lift house; `sun`: solar cells on both sides of it. */
@@ -45,8 +49,8 @@ const towers = (wall, places) => places.map(([x, z, sun]) => [x, z, tower(wall, 
 /** One look for several houses. */
 const of = (look, places) => places.map(([x, z]) => [x, z, look]);
 
-/** The six slabs of Länsmansgården: wide balconies on the western side only, `at` these parts of it from north to south. */
-const lansman = (at) => ({ ...slab(CREAM, DARK, vents({ at: [0.15, 0.4, 0.65, 0.9], off: -0.1, size: [0.35, 0.35], up: 0.7, col: '#c3c7c6' })), balcony: { cols: ['#e6e6e2'], every: 1, from: 0, min: 20, to: WEST, at, wide: 1 }, hatched: 1 });
+/** The six slabs of Länsmansgården: yellow brick over a foot of dark brick, wide balconies on the western side only, `at` these parts of it from north to south. */
+const lansman = (at) => ({ ...slab(YELLOW, DARK, { brick: 1, foot: [0.9, '#5f3c33', 1], ...vents({ at: [0.15, 0.4, 0.65, 0.9], off: -0.1, size: [0.35, 0.35], up: 0.7, col: '#c3c7c6' }) }), balcony: { cols: ['#e6e6e2'], every: 1, from: 0, min: 20, to: WEST, at, wide: 1 }, hatched: 1 });
 /** Eight pairs of dark hatches on the eastern slope, one above the other: metres along the house from its middle, north is above 0; the photo has them at the same places on all six slabs. */
 const HATCHES = [-30.3, -19.2, -13.2, -2.2, 4.1, 15.1, 21.2, 32.2];
 const hatches = (outer) => {
@@ -56,12 +60,12 @@ const hatches = (outer) => {
 
 // Middle of each house (x east, z south, metres) and its look.
 export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
-  // Länsmansgården and Svartedalen, 1953 to 1960: slabs of three floors with a low roof, most of them in cream plaster; the solar cells of the first six are in solar-west.js
+  // Länsmansgården and Svartedalen, 1953 to 1960: slabs of three floors with a low roof, in yellow or red brick or cream plaster; the solar cells of the first six are in solar-west.js
   ...of(lansman([0.09, 0.19, 0.34, 0.43, 0.58, 0.68, 0.83, 0.92]), [[-4388.9, -3077.2], [-4287.6, -3143.9], [-4309.8, -3068.4], [-4341.6, -3002]]),
   ...of(lansman([0.04, 0.23, 0.26, 0.48, 0.53, 0.72, 0.78, 0.96]), [[-4399.8, -3146.9], [-4421.4, -3015.1]]),
-  [-4486.1, -2767.7, slab(BRICK, SAGE, { brick: 1, to: SOUTH })],
-  ...of(slab(BRICK, SAGE, { brick: 1 }), [[-4450.5, -2678.6], [-4433.8, -2779.9], [-4406.4, -2707.7], [-4491.1, -2660.3]]),
-  [-4366.4, -2744.1, slab(BRICK, SAGE, { brick: 1, tiles: 1, court: 1 })],
+  [-4486.1, -2767.7, slab(WINE, SAGE, { brick: 1, to: SOUTH })],
+  ...of(slab(WINE, SAGE, { brick: 1 }), [[-4450.5, -2678.6], [-4433.8, -2779.9], [-4406.4, -2707.7], [-4491.1, -2660.3]]),
+  [-4366.4, -2744.1, slab(WINE, SAGE, { brick: 1, tiles: 1, court: 1 })],
   ...of(slab(PEACH, RUST), [[-4302.2, -1174.5], [-4264.1, -1254.8], [-4232.6, -1139.3], [-4464.4, -953.2], [-4458.9, -878.5], [-4418, -880.2], [-4402.6, -939.6], [-4266.1, -1081.2], [-4205.1, -994.4], [-4451, -796.5], [-4414.1, -757.4], [-4377.6, -711.5], [-4376, -792.8]]),
   ...of(slab(CREAM, DARK, { to: WEST }), [[-4495.4, -361.8], [-4455.6, -441.4], [-4461.2, -336.6], [-4415.8, -429.8]]),
   ...of(slab(BROWN, '#7d625a', { brick: 1, to: EAST }), [[-3754.8, -2756.9], [-3748, -2717.1], [-3752, -2679.3]]),
@@ -74,11 +78,11 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   ...of(point, [[-4451, -391.4], [-4420.3, -479.7]]),
   // Long houses round their yards
   [-4485.1, -3158.9, ring(CREAM, '#666160')],
-  ...of(ring(WHITE, '#59645f'), [[-4482.4, -1644.7], [-4458.2, -1750.1]]),
+  ...of(ring(BLUSH, '#59645f'), [[-4482.4, -1644.7], [-4458.2, -1750.1]]),
   ...of(tiled(PINK, '#d9803f'), [[-4102, -3093.6], [-4002.6, -3113.1], [-3984.2, -3150.4], [-4104.6, -3031.2], [-4102.9, -2962.1], [-4001.6, -3073.1]]),
   // Cream under orange tiles, with a shop round its southern end
   [-4080.7, -3160.7, tiled(CREAM, '#cf7a50')], ...of(tiled(CREAM, '#cf7a50', { roof: 'gabled' }), [[-4082.3, -3146.8], [-4069.2, -3158]]), [-4084.3, -3137.8, low(CREAM, '#a4504a')],
-  [-4300.6, -1931.8, tiled(WHITE, '#cf7748', { roof: 'gabled', court: 1 })],
+  [-4300.6, -1931.8, tiled(YELLOW, '#cf7748', { brick: 1, roof: 'gabled', court: 1 })],
   [-4248.5, -1489.1, tiled(WHITE, '#cf7748', { roof: 'gabled', to: EAST })],
   [-4272.4, -1988.6, high(CREAM, '#5b666f', { to: SOUTH })],
   [-3839.5, -2593.5, slab(WHITE, SAGE, { tiles: 1, to: WEST })],
@@ -93,9 +97,11 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   lifted(-4108, -2185.2, PEACH, '#6f796f', [-0.21, 0.98], 4, 26, WEST),
   lifted(-4057.2, -2285.2, PEACH, '#6f796f', [-0.2, 0.98], 3, 22, WEST),
   lifted(-4173.4, -2074.2, PEACH, '#6f796f', [-0.07, 1], 2, 24, WEST),
-  lifted(-4450.9, -2005.9, WHITE, '#5f686c', [-0.16, 0.99], 3, 22, WEST),
-  lifted(-4414, -1904.3, WHITE, '#59646c', [0.03, 1], 6, 25, WEST),
-  lifted(-4229.6, -1793.9, WHITE, '#67706f', [-0.04, 1], 7, 19, WEST),
+  // Friskväderstorget: pale panels and pale roofs, the northern one blue up to the second floor, the southern one with red window frames in its end; its lift houses are wide and as pale as the roof
+  [-4450.9, -2005.9, high(['#dfe3e5'], '#d3d6d0', { to: WEST, foot: [5.9, '#3f6194'], works: lifts(-4450.9, -2005.9, [-0.16, 0.99], 3, 22, 'white') })],
+  sunlit([-4414, -1904.3, high([PANEL], '#d6d8cd', { gable: PANEL, to: WEST, works: lifts(-4414.4, -1902.8, [0.033, 1], 7, 22, 'white', [6.1, 5.5]), art: [redFrames] })]),
+  // Väderbodarna: yellow, but stacks of glazed balconies cover nearly all of the west front
+  [-4229.6, -1793.9, high(['#d2bd8e'], '#67706f', { plain: 1, balcony: undefined, gable: '#d9c79a', strip: { from: 0.4, to: 0.6, col: '#e6d9c2' }, works: lifts(-4227.4, -1793.6, [0.041, 1], 7, 19.85, 'dark', [3.2, 7.3]), art: [bodar([18.6, 38.3, 58.1, 77.8, 97.5, 117.4], 13.6), bodar([3.1], 5), bodar([134.5], 8.8)] })],
   lifted(-4195.6, -1642.2, WHITE, '#6b6866', [-0.06, 1], 3, 38, WEST),
   lifted(-4264.9, -1561.5, WHITE, '#727b7c', [-0.99, 0.15], 3, 19, SOUTH),
   lifted(-4183.4, -1541.7, WHITE, '#5b656c', [-0.06, 1], 3, 19, WEST),
