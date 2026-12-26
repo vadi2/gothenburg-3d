@@ -46,6 +46,7 @@ MOVED = {(-1619, 3277): (-1615.2, 3274.3, 50.3, 31),  # Slottsskogsvallen's gras
 ADDED = [# South of z 4480, on the asphalt of src/features/far-yards.js: no outline, and 2 dm above the ground. The two of the sports ground in the wood, and that of the school south of Högsbo hospital
          [-34783, -46068, 523, 322, 103, "football", "turf", None, 2], [-34223, -47480, 518, 330, 13.7, "football", "turf", None, 2],
          [-22330, -47620, 320, 203, 86, "football", "turf", None, 2],
+         [-47014, 1037, 515, 294, 92.3, "football", "turf"],  # by the works south of Biskopsgården (T66)
          [38898, 8549, 207, 89, 69.7, "football", "turf"],  # behind the school in Kålltorp
          [38839, 4870, 100, 47, 0, "multi", "turf"],  # and by the southern one
          [-36210, -44970, 343, 205, 97.1, "football", "turf"], [-34980, -45120, 520, 260, 12.7, "football", "grass"],  # Ruddalen
