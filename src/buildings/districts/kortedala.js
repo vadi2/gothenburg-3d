@@ -26,7 +26,7 @@ export const LOOKS = {
   kortWhite: slab(undefined, { walls: ['#e2e0d8'], brick: undefined, tiles: undefined, sheet: '#c2cccb', pitch: 0.12, balcony: { cols: ['#e6e8e5'], every: 3, from: 0, min: 14, to: [-1, 0] } }),
   kortBlack: slab(undefined, { sheet: '#454c51', walls: ['#dcd9d0'], brick: undefined, balcony: { cols: ['#d5d8d6'], every: 3, from: 1, min: 14, to: [1, 0] } }),
   kortBlue: slab(undefined, { sheet: '#8397a1', walls: ['#dcd9d0'], brick: undefined, pitch: 0.12 }),
-  kortStar: tower('#e4e5e1', '#6b7d8b'), kortCopper: tower('#e6e6e1', '#b4d0c0'), kortTriangle: tower('#dedccb', SHEET), 
+  kortStar: tower('#e4e5e1', '#6b7d8b'), kortCopper: { ...tower('#e6e6e1', '#b4d0c0'), roof: 'hipped', sheet: '#93c8ae', pitch: 0.13, wings: 1 }, kortTriangle: tower('#dedccb', SHEET), 
   kortHigh: tower('#dfe1dd', '#7d878c', { balcony: { cols: ['#e6e8e5'], every: 2, from: 2, min: 7, to: SUN } }),
   // The square: two storeys round a paved street for walking, the Forum house under copper at its head
   kortWhiteOffice: shop(WHITE, '#dfe6e2'), kortShopWhite: shop(WHITE, '#dfe6e2', fronts([ACROSS, DOWN], '#e6e8e5')), kortShopGrey: shop('#cfd3d1', '#a3b2b8', fronts([ACROSS, back(DOWN)], '#e6e8e5')), kortShopGreen: shop('#d8d6cb', '#c3cbbf', fronts([back(ACROSS), back(DOWN)], '#5f8fb0')), kortForum: shop('#c9b48c', '#a9cbb8', fronts([[-0.43, -0.9]], '#d9dcd6', 6)), kortShopPale: shop('#a8584a', '#b3c4ba', fronts([back(ACROSS)], '#a8584a')), kortShopDark: shop('#a9785c', '#64727b', { brick: 1 }),

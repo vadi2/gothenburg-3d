@@ -1,10 +1,12 @@
 // Fences read off the city's aerial photo of 2025 (CC0) and the map by hand, where pipeline/plot_edges.py has no district or the survey lacks them. The same form as public/data/plot-edges.json, in decimetres, x east and y north.
+import { CAMP_EDGES } from './karralund-camp.js';
 import { COURT_EDGES } from './karralund-courts.js';
 
 const none = { wall: [], blocks: [], fence: [], steel: [], railing: [], hedge: [] };
 
 export const TRACED = {
   "Kärralund's courts": COURT_EDGES,
+  "Kärralund's camping ground": CAMP_EDGES,
   // Steel mesh round the bare quay by Hugo Hammars kaj, between the car park and the river. The gateway, 5.6 m wide at its north-west corner, is a guess: something drives in there.
   'Hugo Hammars kaj': {
     ...none, area: [-9100, 2900, -7500, 2900, -7500, 1700, -9100, 1700],
