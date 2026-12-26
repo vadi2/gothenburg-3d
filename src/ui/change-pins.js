@@ -36,6 +36,7 @@ export function createPins(ctx) {
   root.setAttribute('role', 'group');
   panel.hidden = note.hidden = true;
   const onward = button('go', '', '', go);
+  onward.addEventListener('keydown', (e) => { if (e.repeat) e.preventDefault(); }); // held down, Enter goes on by one
   note.append(words, onward, button('', t('Hide'), t('Hide the pins until your next visit'), hide));
   root.append(note, panel);
   document.body.append(root);
@@ -43,11 +44,11 @@ export function createPins(ctx) {
 
   let pins = [], dist = 0, wait = 0, gone = false;
   let items = []; // recent(), without what a pin leaves out: more pictures of one change at one place
-  let goal = null; // the item the camera glides to; `there`: it has arrived
-  let last = null; // idOf() the item that was shown last
+  let goal = null; // the item the camera glides to; `there`: it has arrived; `before`: what `last` was
+  let last = null; // idOf() the one of stops() that was shown last, or is glided to
   const seen = new Set(); // the same of those shown in this round of go(). Not their numbers: new ones come in at the front
   const idOf = ({ update, x, z }) => `${update.id} ${x} ${z}`; // a change at one of its places
-  let shown = null; // the open panel: { pin, item, keyboard, w, h, under }
+  let shown = null; // the open panel: { pin, item, back, w, h, under }; `back`: where the keyboard goes afterwards, if not to the pin
   const spot = {};
   const looking = () => ctx.mode === 'fly' && !ctx.covered;
   const { feed, leave } = joinFeed({ onChange: arrange, wanted: looking });
@@ -66,7 +67,7 @@ export function createPins(ctx) {
     });
     if (shown && !pins.includes(shown.pin)) { // the panel goes on with the pin that has its change now
       const { pin, i } = find(shown.item);
-      if (pin && place(pin)) open(pin, shown.keyboard, i); else close();
+      if (pin && place(pin)) open(pin, hasKeys(), i, shown.back); else close();
     }
     const focused = [...old.values()].find((p) => p.node && p.node === document.activeElement), { pin } = focused ? find(focused.items[0]) : {};
     if (pin && place(pin)) { draw(pin, true); pin.node.focus(); } // or the next Enter would land
@@ -138,9 +139,10 @@ export function createPins(ctx) {
   function label(list) {
     const i = list.length > 1 ? list.findIndex((s) => idOf(s) === last) : -1;
     const text = i < 0 ? t('Show') : t('Next ({i} of {n})', { i: i + 1, n: list.length });
-    if (onward.textContent === text) return;
+    const title = i < 0 && (list.length < 2 || !list.some((s) => seen.has(idOf(s)))) ? t('Show the newest one') : t('Show the next one');
+    if (onward.textContent === text && onward.title === title) return;
     onward.textContent = text;
-    onward.title = i < 0 ? t('Show the newest one') : t('Show the next one');
+    onward.title = title;
     onward.setAttribute('aria-label', i < 0 ? onward.title : text);
   }
 
@@ -155,7 +157,7 @@ export function createPins(ctx) {
     if (words.textContent !== text) words.textContent = text;
     const list = stops(), [only] = list;
     label(list);
-    const useful = list.length > 1 || (!!only && !clear.has(find(only).pin) && metres(only) > ctx.fly.dist * 0.02); // there already: a panel lies over the middle
+    const useful = list.length > 1 || (only && !clear.has(find(only).pin) && metres(only) > ctx.fly.dist * 0.02); // there already: a panel lies over the middle
     if (!useful && document.activeElement === onward) ([...clear].find((p) => p.node && !p.node.hidden)?.node ?? note.lastChild).focus(); // or the next Enter would land
     onward.hidden = !useful;
     note.hidden = !pins.length;
@@ -171,14 +173,27 @@ export function createPins(ctx) {
       if (list.length > 1 && idOf(list[0]) === last) seen.add(last); // the newest came in last, and is on the screen
     }
     close();
-    goal = { ...list.find(isNew) };
+    goal = { ...list.find(isNew), before: last };
     ctx.fly.still = true;
     passed(goal);
   }
-  function passed(item) { last = idOf(item); seen.add(last); label(stops()); }
+  function passed(item) {
+    const id = idOf(item), list = stops();
+    seen.add(id);
+    if (list.some((s) => idOf(s) === id)) last = id;
+    label(list);
+  }
+  /** The camera stays where it is: what it did not reach was not shown. */
+  function stay() {
+    if (!goal) return;
+    seen.delete(idOf(goal));
+    last = goal.before;
+    goal = null;
+    label(stops());
+  }
   /** Whoever steers takes over. */
   function glide(dt) {
-    if ([...ctx.fly.keys].some((k) => STEER.test(k))) { goal = null; return; }
+    if ([...ctx.fly.keys].some((k) => STEER.test(k))) { stay(); return; }
     const { target, dist: height } = ctx.fly, part = calm.matches ? 1 : 1 - Math.exp(-4 * dt);
     target.x += (goal.x - target.x) * part;
     target.z += (goal.z - target.z) * part;
@@ -189,22 +204,22 @@ export function createPins(ctx) {
   function arrive() {
     const { pin, i } = find(goal);
     goal = null;
-    if (pin && place(pin)) open(pin, false, i);
+    if (pin && place(pin)) open(pin, false, i, onward);
   }
-  const stop = () => { goal = null; };
+  const stop = (e) => { if (e.target !== onward) stay(); };
   addEventListener('pointerdown', stop, { capture: true });
 
   /** Called in every frame. */
   function follow(dt) {
     if (gone) return;
     const on = looking();
-    if (root.hidden === on) { root.hidden = !on; if (on) feed.again(); else { close(); goal = null; ctx.pinWords = []; } }
+    if (root.hidden === on) { root.hidden = !on; if (on) feed.again(); else { close(); stay(); ctx.pinWords = []; } }
     if (!on) return;
-    const gliding = !!goal;
-    if (gliding && !goal.there) glide(dt);
+    const gliding = !!goal, there = goal?.there; // since the frame before: the camera follows a frame later
+    if (gliding && !there) glide(dt);
     ctx.camera.updateMatrixWorld();
     if (dist && Math.abs(Math.log(ctx.fly.dist / dist)) > 0.25) arrange();
-    if (gliding && goal?.there) { if (goal.framed) arrive(); else goal.framed = true; } // the camera follows a frame later
+    if (there) arrive();
     let n = 0;
     for (const p of pins) draw(p, place(p) && (++n <= MOST || p === shown?.pin)); // the newest of those in sight
     if (shown) { if (shown.pin.on) beside(); else close(); }
@@ -215,10 +230,12 @@ export function createPins(ctx) {
     }
   }
 
-  function open(pin, keyboard, i = 0) {
+  const hasKeys = () => panel.contains(document.activeElement);
+  function open(pin, keyboard, i = 0, back = null) {
+    stay();
     close(true);
     draw(pin, true);
-    shown = { pin, keyboard };
+    shown = { pin, back };
     ctx.fly.still = true; // as after a drag: no more idle drift for who has found something
     pin.node.classList.add('open');
     panel.hidden = false;
@@ -227,16 +244,16 @@ export function createPins(ctx) {
     addEventListener('keydown', escape);
     addEventListener('resize', measure);
   }
-  /** `on`: another one opens. */
+  /** `on`: another one opens, or the ride begins. */
   function close(on = false) {
     if (!shown) return;
-    const { pin, keyboard } = shown;
+    const { pin, back } = shown, keys = hasKeys();
     shown = null;
     panel.hidden = true;
     pin.node.classList.remove('open');
     removeEventListener('keydown', escape);
     removeEventListener('resize', measure);
-    if (keyboard && !on) pin.node.focus();
+    if (keys && !on) (back && !back.hidden ? back : pin.node).focus(); // or the next Enter would land
   }
   function escape(e) { if (e.key === 'Escape') close(); }
 
@@ -265,7 +282,7 @@ export function createPins(ctx) {
     head.append(el('span', 'room'), button('', '×', t('Close'), () => close()));
     more.href = `${PAGE}#u${u.id}`;
     more.target = '_blank';
-    if (isHere(u)) foot.append(button('ride', t('Ride there'), '', () => { shown.keyboard = false; close(); ctx.land(x, z); }));
+    if (isHere(u)) foot.append(button('ride', t('Ride there'), '', () => { close(true); ctx.land(x, z); }));
     else foot.append(el('em', '', t('Finished, and in the next version of the game')));
     foot.append(more);
     const half = Math.min(200, Math.floor(((low.matches ? innerWidth / 2 - 37 : innerWidth - 24) - 28 - 2) / 2));

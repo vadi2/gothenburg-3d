@@ -440,9 +440,10 @@ async function pins() {
   }
   // Show, again and again: from the newest that can be seen in this version to the oldest of the last hour, and round.
   // (Young enough to stay within the hour, however slow this machine is.)
-  const hour = [placed(30, 'Next version', 10, 60, 0), placed(29, 'Newest', 37, 0, 0), placed(28, 'Second', 38, 700, 0), placed(27, 'Third', 39, 710, 5), placed(26, 'Fourth', 40, -900, 300), placed(25, 'Too old', 90, 50, 50)];
+  const hour = [placed(30, 'Next version', 10, 60, 0), placed(29, 'Newest', 37, 0, 0), placed(28, 'Second', 38, 700, 0), placed(27, 'Third', 39, 710, 5), placed(26, 'Fourth', 40, -900, 300), placed(25, 'Too old', 90, -150, 100)];
   hour[2].pictures.push({ src: `${RAW}28b.jpg`, place: 'Heden', detail: '', at: { x: -400, z: 0 } }); // two places of one change
-  for (const [device, options] of [['desktop', {}], ['phone', { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true }], ['phone held sideways', { viewport: { width: 667, height: 360 }, hasTouch: true, isMobile: true }], ['wide phone held sideways', { viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true }]]) {
+  for (const [device, width, height] of [['desktop'], ['phone', 412, 915], ['phone held sideways', 667, 360], ['wide phone held sideways', 915, 412]]) {
+    const options = width ? { viewport: { width, height }, hasTouch: true, isMobile: true } : {};
     const { page: tour, answers: news, errors: wrong } = await visit({ saves: { ...copy, updates: hour, at: now }, closed: [], only: 'roads,live-card,change-pins,touch-controls', reducedMotion: 'reduce', ...options });
     const button = tour.locator('#change-pins .go'), panel = tour.locator('#change-pins .panel');
     await button.waitFor({ state: 'visible' });
@@ -456,7 +457,13 @@ async function pins() {
     const box = await panel.boundingBox(), size = tour.viewportSize(), note = await tour.locator('#change-pins .note').boundingBox();
     check(`${device}: the panel fits, beside or below the line`, box.x >= 0 && box.x + box.width <= size.width && (box.y >= note.y + note.height || box.x >= note.x + note.width) && box.y + box.height <= size.height, JSON.stringify([box, note]));
     await tour.screenshot({ path: `${out}/change-pins-${device.replaceAll(' ', '-')}.png` });
-    if (device === 'desktop') same('the keyboard stays on the button, and nobody has landed', await tour.evaluate(() => [document.activeElement.className, document.activeElement.ariaLabel, window.__game.ctx.mode]), ['go', 'Next (1 of 5)', 'fly']);
+    const focus = () => tour.evaluate(() => [document.activeElement.className, document.activeElement.ariaLabel, window.__game.ctx.mode]);
+    if (device === 'desktop') {
+      same('the keyboard stays on the button, and nobody has landed', await focus(), ['go', 'Next (1 of 5)', 'fly']);
+      await tour.keyboard.press('Escape'); // the pin lies under the panel
+      await tour.locator('#change-pins .pin[title="Next version"]').click();
+      same('a pin that is not on the way changes nothing', await now1(), ['Next version', 'Next (1 of 5)']);
+    }
     same(`${device}: then the next older one`, await step(), ['Second', 'Next (2 of 5)']);
     news.closed = [{ ...pull(31, 'Came in', 36), body: `![Before and after: Haga](${RAW}31.jpg#at=300,0)` }];
     await later(tour, 4);
@@ -472,12 +479,27 @@ async function pins() {
     await tour.keyboard.press('Escape');
     await played(tour, 1);
     same(`${device}: closed, the button stays`, await now1(), [false, 'Next (3 of 6)']);
+    if (device === 'desktop') {
+      await step();
+      await panel.locator('a').focus();
+      await tour.keyboard.press('Escape');
+      same('Escape in the panel: the keyboard is on the button again', await focus(), ['go', 'Next (4 of 6)', 'fly']);
+      await tour.locator('#change-pins .pin:visible').first().focus();
+      await tour.keyboard.press('Enter');
+      same('on from a panel that a pin opened', [...await step(), ...await focus()], ['Third', 'Next (5 of 6)', 'go', 'Next (5 of 6)', 'fly']);
+    }
     same(`${device}: no errors (step by step)`, wrong, []);
     await tour.context().close();
   }
-  const { page: soon } = await visit({ saves: { ...copy, updates: [placed(30, 'A', 10, 60, 0), placed(29, 'B', 20, 900, 0), placed(28, 'Old', 90, 0, 0)], at: now }, closed: [], only: 'roads,change-pins', reducedMotion: 'reduce' });
-  const ahead = async () => { await soon.locator('#change-pins .go').click(); await played(soon, 1); return [await soon.locator('#change-pins .panel h2').textContent(), await soon.locator('#change-pins .panel em').count(), await soon.locator('#change-pins .go').textContent()]; };
+  const { page: soon } = await visit({ saves: { ...copy, updates: [placed(30, 'A', 10, 60, 0), placed(29, 'B', 20, 900, 0), placed(28, 'Old', 90, 0, 0)], at: now }, closed: [], only: 'roads,change-pins' });
+  const ahead = async () => { await soon.locator('#change-pins .go').click(); await played(soon, 3); return [await soon.locator('#change-pins .panel h2').textContent(), await soon.locator('#change-pins .panel em').count(), await soon.locator('#change-pins .go').textContent()]; };
   await soon.waitForSelector('#change-pins .go', { state: 'visible' });
+  await soon.evaluate(() => { window.__game.ctx.fly.target.set(3000, 0, 0); document.querySelector('#change-pins .go').click(); });
+  await played(soon, 0.2);
+  same('on the way it says where to', await soon.locator('#change-pins .go').textContent(), 'Next (1 of 2)');
+  await soon.evaluate(() => document.querySelector('canvas').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); // the start of a drag
+  await played(soon, 1);
+  same('stopped on the way: nothing was shown yet', [await soon.locator('#change-pins .panel').isVisible(), await soon.locator('#change-pins .go').getAttribute('aria-label')], [false, 'Show the newest one']);
   same('all of the last hour in the next version: through these, and each says so', [await ahead(), await ahead()], [['A', 1, 'Next (1 of 2)'], ['B', 1, 'Next (2 of 2)']]);
   await soon.context().close();
   // A phone held sideways: Show brings the pin to the middle, and the line at its longest must not lie there.
