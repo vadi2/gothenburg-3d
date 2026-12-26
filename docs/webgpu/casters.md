@@ -35,8 +35,8 @@ Camera rays against the drawn depth, 320x180, pixels within 300 m:
 | Avenyn (640, 950) | 1.5 % | 3.1 % | shop fronts, walls, tree crowns, people |
 | Park (450, 380) | 9.6 % | 25.5 % | tree crowns |
 | River (-520, -60) | 0.0 % | 0.0 % | |
+| Tram street by the canal (-40, 130), no stop in sight | 0.8 % | 0.4 % | people, rails |
 
-No tram stop view was usable (the one tried stood against a wall).
 Page time of `casters.update`, riding 140 m at 50 km/h: median 3.2 ms, p95 5.0, max 6.9; `rays.update` 0.1 ms. The aim of 2 ms
 is missed: going through (p95 1.5), sending one mesh (median 1.0) and `setInstances` of what moves (1.3) each cost about that.
 After a jump all is there in 74 pictures, at the start in about 200.
@@ -45,5 +45,5 @@ After a jump all is there in 74 pictures, at the start in about 200.
 - Prams, suitcases, dissolving people (skipped when more than half gone), the rider's morphs, boats' rocking, flags' waving.
 - One tint a vehicle; a house's colour is one a triangle. Figures are coarser than the drawn people and step through four poses.
 - Ray crowns let more light through than the drawn ones look (the park's 25 %); more clumps would darken the shade under trees.
-- At Avenyn the room is full: about 200 000 triangles of far landmarks and terrain are dropped.
-- Never tried on a graphics card. The park and river figures are from before the last merge of `webgpu-renderer`.
+- In the middle of town the room is full: 200 000 to 430 000 triangles of far landmarks and terrain are dropped.
+- Never tried on a graphics card. All figures but the tram street's are from before the last merge of `webgpu-renderer`.
