@@ -1,5 +1,5 @@
 // The tank farm of Rya beyond the western edge of the map: tanks for oil, spheres and lying tanks for gas, the field of pipes between them, the high bridges of blue steel that carry pipes, and the pair of hot water pipes along the road.
-// Tanks are surveyed, pipes traced on the city's aerial photo of 2025 (CC0); docs/reference/rya.md. The houses are in src/buildings/districts/rya-tanks.js.
+// Tanks are surveyed but for the great one, which is traced like the pipes on the city's aerial photo of 2025 (CC0); docs/reference/rya.md. The houses are in src/buildings/districts/rya-tanks.js.
 import { paint } from '../core/landmark-kit.js';
 import { beam, lattice, worksBeyond } from '../landmarks/works-beyond.js';
 import { strip } from './savenas-heat.js';
