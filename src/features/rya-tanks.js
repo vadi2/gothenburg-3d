@@ -18,6 +18,7 @@ const TANKS = [
   [-4753.3, 760.2, 9.8, 21.7, WHITE], [-4727, 761.1, 7.6, 21.2, GREY], [-4691.2, 762.4, 10.3, 20.8, WHITE], [-4663.7, 763.5, 10.2, 20.3, WHITE], [-4754.7, 797.5, 13.4, 22.7, GREY], [-4722.4, 798.7, 13.3, 23.1, GREY], [-4692.5, 799.8, 10.8, 22.2, GREY], [-4665.3, 800.9, 10.6, 22, GREY],
   // Slim ones beside the high plant
   [-4613.2, 779.1, 1.6, 10.6, DULL], [-4613.3, 783.1, 1.7, 14.5, WHITE], [-4613.7, 791.4, 1.7, 14.4, WHITE], [-4613.7, 800.4, 1.7, 6, WHITE], [-4613.9, 805.5, 1.5, 5.8, WHITE], [-4640.6, 815.7, 1.5, 11.6, WHITE],
+  [-4989.3, 550.6, 27.3, 16.8, WHITE], // the south-eastern one of the four great tanks beside the refinery; the one west of it stands in rya-refinery.js
 ];
 /** Spheres for gas on legs: x, z. */
 const SPHERES = [[-4838.1, 728.8], [-4863.6, 771.7], [-4840.1, 773.9], [-4864.6, 796.4]], BALL = { r: 6.3, middle: 9.1 };
