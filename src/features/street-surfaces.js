@@ -367,9 +367,10 @@ const COMMON = (deep) => /* glsl */`
     vec3 damp = pink ? vec3(0.4, 0.3, 0.22) : vec3(0.255, 0.235, 0.205), dry = pink ? vec3(0.56, 0.43, 0.325) : vec3(0.36, 0.335, 0.295);
     return mix(damp, dry, smoothstep(0.3, 0.65, 0.65 * far.x + 0.35 * mid.y)) * (0.42 + 0.6 * grain) * (0.92 + 0.16 * mid.z);
   }
-  // A courtyard among old houses: rolled gravel of one tone, a little darker where it stays damp, or setts with grit and moss in the joints.
+  // A courtyard among old houses: rolled gravel of one tone, a little darker where it stays damp, or setts with grit and moss in the joints. Or asphalt.
   // The dark is wide and soft, without an edge: from the air a yard is even ground, and stains with an outline look like camouflage.
   vec3 court(vec3 code) {
+    if (code.r < 0.87) return vec3(0.164, 0.156, 0.146) * asphalt(1.0, 0) + stones; // as a street
     vec4 far = textureLod(noise, vStreet * 0.011, 0.0), mid = textureLod(noise, vStreet * 0.05, 0.0), fine = texture2D(noise, vStreet * 0.31);
     float damp = smoothstep(0.25, 0.85, 0.6 * far.y + 0.3 * mid.z + 0.1 * fine.y), shade = 0.92 + 0.16 * fine.x;
     vec3 grit = mix(vec3(0.296, 0.262, 0.217), vec3(0.232, 0.204, 0.168), damp) * shade;
