@@ -421,8 +421,9 @@ def grounds(place, solid):
         if t["amenity"] == "kindergarten" and not any(p.intersects(yard) for p in place.play) and free.area > 80:
             free = max(shapely.get_parts(free), key=lambda p: p.area)
             spots.append(shapely.maximum_inscribed_circle(free).interpolate(0).buffer(min(6, shapely.maximum_inscribed_circle(free).length), 3))
+    known = shapely.MultiPoint([(p[0] / 10, p[1] / 10) for p in json.loads((place.data / "pitches.json").read_text())["pitches"]])  # those have their lines and goals from pitches.js
     for t, pitch in place.pitches:
-        if place.area.contains(pitch.centroid):
+        if place.area.contains(pitch.centroid) and not pitch.intersects(known):
             courts.append((TURF if t.get("surface") in ("grass", "artificial_turf") else GRIT, pitch))
     for i, spot in enumerate(p for p in spots if place.area.contains(p.centroid)):
         if spot.area > 700:  # a park around it, not all of it sand
