@@ -59,7 +59,7 @@ export const LOOKS = {
   ngYellowBays: { ...slab('#d8ccb4', ORANGE, { cols: WHITE }, ACROSS), art: [{ kind: 'burspraak', to: [0.84, 0.54], at: [0.38, 0.87], wide: 2.6, out: 0.9, col: '#e6dcc8', lid: '#a9aca8' }] },
   ngPale: slab('#d9cdb4', ORANGE, { cols: ['#d9d7cf'] }, { every: 13, to: SOUTH, from: 9, col: '#c9c1b4' }),
   // Lövskogsgatan: four towers in pale yellow brick under green copper. Two stacks of balconies to the south, one to the west and one to the east (2021).
-  ngCopper: { style: LAMELLA, walls: ['#d5c39d'], brick: 1, roof: 'hipped', pitch: 0.5, sheet: '#86a99f', hood: [2.6, 1.8, 0.9, '#b9bdb8', 0], balcony: OWN, art: [
+  ngCopper: { style: LAMELLA, walls: ['#d5c39d'], brick: 1, roof: 'hipped', pitch: 0.5, sheet: '#7bae9b', hood: [2.6, 1.8, 0.9, '#b9bdb8', 0], balcony: OWN, art: [
     { ...HUNG, brick: 1, stacks: [[0.22, 0.4], [0.52, 0.7]] }, { ...HUNG, brick: 1, to: TOWER_WEST, stacks: [[0.16, 0.37]] }, { ...HUNG, brick: 1, to: TOWER_EAST, stacks: [[0.6, 0.81]] },
   ] },
   // Four towers clad in pale sheet, under new orange tiles (2025). Red balconies to the west and the east, none to the south.
