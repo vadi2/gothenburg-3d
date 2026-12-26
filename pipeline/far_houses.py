@@ -37,6 +37,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "kristinedal-east.json",
     "stensjon-far.json",
     "lokattsbacken.json",
+    "guldringen-west.json",
 ]
 LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map in "far"
 COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along the edge of the map; all but a few have a ridge, whatever the colour of their roofs
