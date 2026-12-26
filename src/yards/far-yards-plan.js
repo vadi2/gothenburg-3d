@@ -1,6 +1,7 @@
 // Car parks and yards of asphalt round the estates east of x 4640: Stabbegatan, Robertshöjd, Spåntorget, the hospital, and the one by Härlanda tjärn in the south; and those of Kviberg and Gamlestaden, west of that.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Drawn by src/features/far-yards.js, as the height grid and the car parks of the city end at x 4784 (T56).
 import { GAMLESTADEN, GAMLESTADEN_COURTS, GAMLESTADEN_PLAY, GAMLESTADEN_RINGS } from './gamlestaden-north-yards.js';
+import { GAMLESTADEN_MORE_PLAY, GAMLESTADEN_SOFT, GAMLESTADEN_STADIUM, GAMLESTADEN_THINGS } from './gamlestaden-north-things.js';
 import { KVIBERG } from './kviberg-yards.js';
 import { KVIBERG_WEST } from './kviberg-west-yards.js';
 import { LANES as RING_LANES, PLACES } from './robertshojd-lanes.js';
@@ -39,6 +40,7 @@ const drives = ([, , , , [x0, z0], [x1, z1], porches], i) => {
 export const YARDS = [
   ...KVIBERG,
   ...GAMLESTADEN,
+  ...GAMLESTADEN_STADIUM,
   ...KVIBERG_WEST,
   ...WAYS,
   // The way between the white houses on the hill east of Spåntorget, out in the west and back in the east, with two drives
@@ -206,6 +208,7 @@ export const COURTS = [
   // The play garden of the children's hospital: pale ground, a pale and a green island
   ['#958877', [[5050, -1412], [5070.5, -1412], [5070.5, -1387.5], [5050, -1387.5]]],
   ...GAMLESTADEN_COURTS,
+  ...GAMLESTADEN_SOFT,
 ];
 
 /** Bands of soft ground on top of a court: colour, middle, inner and outer radius, from and to (degrees, 0 east, 90 south). Those of the play garden of the children's hospital, and Gamlestaden's. */
@@ -258,6 +261,7 @@ export const BLOCKS = [
   ...[0, 45].map((turn) => [5124, -1775, 1.9, 1.9, 6.5, turn, '#d9dcdc']), [5124, -1778.5, 4.4, 9.5, 0.3, 0, '#8d8b86'],
   // The roof for bicycles by the stop: glass on posts, to both sides of a gutter
   ...[-1654.5, -1650.8].flatMap((z) => [[4910.3, z, 24, 2.4, 0.1, 0, '#6b7478', 2.3], ...[-11, -5.5, 0, 5.5, 11].map((u) => [4910.3 + u, z, 0.14, 0.14, 2.3, 0, '#6e7376'])]),
+  ...GAMLESTADEN_THINGS,
   // The garage of the tiled houses under felt, and the wall round the turning place
   [5455.8, -936.8, 12.2, 6, 2.6, 14, '#59616a'],
   ...along(0.4, 0.5, '#8a8478', [[5145, -1611], [5145.2, -1607.5], [5148.5, -1600], [5156, -1595.7], [5165, -1595.4], [5171.5, -1599.5]], 4),
@@ -278,6 +282,7 @@ export const PLAY = [
   ['tower', 4977, -1020.8, 0.2, 0.5, 1], ['swings', 4974, -1041.5, 0.3, 0.6, 3], ['rocker', 4970.5, -1033, 0.5, 0.4, 0], ['nest', 4986, -1022, 0.4, 0.3, 1], ['logs', 4983.5, -1039, 1.1, 0.5, 3],
   ['rocker', 5053.5, -1399.5, 0.4, 0.4, 0], ['logs', 5063, -1391.8, 0.2, 0.6, 3],
   ...GAMLESTADEN_PLAY,
+  ...GAMLESTADEN_MORE_PLAY,
 ];
 
 /** Rows of bays: the middle of the first and of the last (x, z), how many, which way they are driven into (degrees, 0 east, 90 north; the way the row itself runs: one behind the other along a street, 6 m each), how many of a hundred had a car on the photo. */

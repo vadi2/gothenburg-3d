@@ -1,4 +1,5 @@
 // Fences read off the city's aerial photo of 2025 (CC0) and the map by hand, where pipeline/plot_edges.py has no district or the survey lacks them. The same form as public/data/plot-edges.json, in decimetres, x east and y north.
+import { GAMLESTADEN_FENCES } from './gamlestaden-north-things.js';
 import { COURT_EDGES } from './karralund-courts.js';
 
 const none = { wall: [], blocks: [], fence: [], steel: [], railing: [], hedge: [] };
@@ -17,6 +18,7 @@ export const TRACED = {
     look: { tall: 0.8, luck: 0.2 },
     wall: [[8, 21825, -39972, 21892, -40303]], steel: [[21825, -39972, 21892, -40303]],
   },
+  'Gamlestaden, north': GAMLESTADEN_FENCES,
   // The low hedge on Stora Nygatan's little square, seen in the photo; the bench beside it is not there yet
   'Stora Nygatan': { ...none, look: { h: 0.8 }, area: [3130, -3160, 3210, -3160, 3210, -3310, 3130, -3310], hedge: [[3170, -3185, 3173, -3295]] },
   // Low hedges round the lawns on Arkivgatan's west side, towards the street

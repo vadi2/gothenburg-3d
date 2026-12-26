@@ -17,7 +17,13 @@ The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area 
 - The church's height: eaves off the base map, the roof by the photo.
 - Which play thing stands where in the schoolyards. That they stand there is seen.
 
+## Yards, off the same photo
+- **The stadium** (2840, -3005): a white wall all round but in the west, where a fence of steel mesh stands; a way of asphalt inside it; concrete steps for those who watch, in two stretches in the north and one in the south; a goal at either end, the western one on the gravel.
+- **Schools**: ball courts in cages, higher behind the goals (a third at Nylöseskolan with low nets, and an eight-sided ring of boards beside it), long white tables, seats round a tree and a bed, a fence of steel mesh along the eastern edge of Gamlestadsskolan.
+- **The nursery by the park** (2455, -2970): its whole yard is pale gravel, with sheds, two towers and swings, in a fence.
+- **Allotments** (2372, -3240): some twenty plots in frames on both sides of a path. Between the slabs (2505, -2785): nine long beds and nine short ones, a hut, and a play ground east of it.
+- Heights of walls, cages, steps and beds are guesses; so is what grows in which plot, and which play thing is which.
+
 ## Left
-- The yard walls and fences of the schools, the terraces and the wall round the stadium, the allotments at (2372, -3240) and (2505, -2785).
 - Cars on the deck over the shops (2784, -2588). The roof of the sports hall (2560, -3120) is flat here and a low vault in truth.
 - The cottages' porches; boards in the slate of the church (the walls are smooth).
