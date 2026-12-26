@@ -6,30 +6,31 @@ import TRACE from './trace.wgsl?raw';
 import GATHER from './gather.wgsl?raw';
 import SMOOTH from './smooth.wgsl?raw';
 import FINISH from './finish.wgsl?raw';
+import { createLamps } from './lamps.js';
 
 const LIGHT = 'rgba16float';
 const ROUNDS = [1, 2, 4, 8, 16];
 
 /** frameLayout: group 0. rays: createRays(), sky: createSky(). */
 export async function createLight(device, { frameLayout, rays, sky }) {
-  const C = GPUShaderStage.COMPUTE, common = frameWGSL(0) + COMMON;
-  const layoutOf = (label, kinds) => device.createBindGroupLayout({ label, entries: kinds.map((k, binding) => ({ binding, visibility: C, ...(k === 'out' ? { storageTexture: { format: LIGHT } } : { texture: { sampleType: k === 'depth' ? 'depth' : 'unfilterable-float' } }) })) });
+  const lamps = createLamps(device), C = GPUShaderStage.COMPUTE, common = frameWGSL(0) + COMMON;
+  const layoutOf = (label, kinds) => device.createBindGroupLayout({ label, entries: kinds.map((k, binding) => ({ binding, visibility: C, ...(k === 'list' ? { buffer: { type: 'read-only-storage' } } : k === 'out' ? { storageTexture: { format: LIGHT } } : { texture: { sampleType: k === 'depth' ? 'depth' : 'unfilterable-float' } }) })) });
   const make = async (label, code, layouts, constants) => {
     const module = device.createShaderModule({ label, code });
     return device.createComputePipelineAsync({ label, layout: device.createPipelineLayout({ bindGroupLayouts: layouts }), compute: { module, entryPoint: 'main', constants } });
   };
   const layouts = {
-    trace: layoutOf('trace', ['in', 'in', 'in', 'depth', 'in', 'out', 'out', 'out']),
+    trace: layoutOf('trace', ['in', 'in', 'in', 'depth', 'in', 'out', 'out', 'out', 'list', 'list']),
     gather: layoutOf('gather', ['in', 'in', 'depth', 'in', 'in', 'in', 'in', 'in', 'out', 'out', 'out']),
     smooth: layoutOf('smooth', ['in', 'in', 'in', 'out']),
-    finish: layoutOf('finish', ['in', 'in', 'in', 'in', 'depth', 'in', 'in', 'out', 'out']),
+    finish: layoutOf('finish', ['in', 'in', 'in', 'in', 'depth', 'in', 'in', 'out', 'out', 'list', 'list']),
   };
   const roundLayout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: C, buffer: {} }] });
   const [trace, gather, smooth, finish] = await Promise.all([
-    make('trace', common + sky.wgsl({ group: 2 }) + rays.wgsl({ group: 3 }) + TRACE, [frameLayout, layouts.trace, sky.layout, rays.layout]),
+    make('trace', common + sky.wgsl({ group: 2 }) + rays.wgsl({ group: 3 }) + lamps.wgsl(1, 8) + TRACE, [frameLayout, layouts.trace, sky.layout, rays.layout]),
     make('gather', common + GATHER, [frameLayout, layouts.gather]),
     make('smooth', common + SMOOTH, [frameLayout, layouts.smooth, roundLayout]),
-    make('finish', common + sky.wgsl({ group: 2 }) + FINISH, [frameLayout, layouts.finish, sky.layout], { GLOW: sky.glowUnit }),
+    make('finish', common + sky.wgsl({ group: 2 }) + lamps.wgsl(1, 9) + FINISH, [frameLayout, layouts.finish, sky.layout], { GLOW: sky.glowUnit }),
   ]);
   const rounds = ROUNDS.map((step, i) => {
     const buffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -40,28 +41,29 @@ export async function createLight(device, { frameLayout, rays, sky }) {
 
   let made = null, turn = 0;
   function room(surface) {
-    if (made?.surface === surface) return made;
+    if (made?.surface === surface && made.lamps === lamps.version) return made;
     made?.textures.forEach((t) => t.destroy());
     const { width, height, views: s } = surface, textures = [];
     const picture = (label) => { const t = device.createTexture({ label, size: [width, height], format: LIGHT, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.RENDER_ATTACHMENT }); textures.push(t); return t.createView(); };
     const pair = (label) => [picture(`${label} 0`), picture(`${label} 1`)];
     const v = { around: picture('around'), sunny: picture('sunny'), mirrored: picture('mirrored'), lit: picture('lit'), kept: pair('lit without air'), aroundKept: pair('around kept'), sunnyKept: pair('sunny kept'), surfaceKept: pair('surface kept'), smoothed: pair('smoothed') };
-    const lit = textures[3], bind = (name, views) => device.createBindGroup({ label: name, layout: layouts[name], entries: views.map((resource, binding) => ({ binding, resource })) });
+    const lit = textures[3], bind = (name, views) => device.createBindGroup({ label: name, layout: layouts[name], entries: views.map((resource, binding) => ({ binding, resource })) }), list = lamps.buffers.map((buffer) => ({ buffer }));
     const groups = [0, 1].map((now) => {
       const was = 1 - now;
       return {
-        trace: bind('trace', [s.colour, s.shape, s.kind, s.depth, v.kept[was], v.around, v.sunny, v.mirrored]),
+        trace: bind('trace', [s.colour, s.shape, s.kind, s.depth, v.kept[was], v.around, v.sunny, v.mirrored, ...list]),
         gather: bind('gather', [s.shape, s.way, s.depth, v.around, v.sunny, v.aroundKept[was], v.sunnyKept[was], v.surfaceKept[was], v.aroundKept[now], v.sunnyKept[now], v.surfaceKept[now]]),
         smooth: ROUNDS.map((_, i) => bind('smooth', [v.surfaceKept[now], i ? v.smoothed[1 - (i & 1)] : v.aroundKept[now], v.sunnyKept[now], v.smoothed[i & 1]])),
-        finish: bind('finish', [s.colour, s.shape, s.kind, s.glow, s.depth, v.smoothed[(ROUNDS.length - 1) & 1], v.mirrored, v.lit, v.kept[now]]),
+        finish: bind('finish', [s.colour, s.shape, s.kind, s.glow, s.depth, v.smoothed[(ROUNDS.length - 1) & 1], v.mirrored, v.lit, v.kept[now], ...list]),
       };
     });
-    return (made = { surface, textures, lit, views: v, groups, x: Math.ceil(width / 8), y: Math.ceil(height / 8) });
+    return (made = { surface, lamps: lamps.version, textures, lit, views: v, groups, x: Math.ceil(width / 8), y: Math.ceil(height / 8) });
   }
 
   return {
-    /** Fills and returns the picture of the light. frame: group 0 of this picture. */
-    draw(encoder, surface, frame) {
+    /** Fills and returns the picture of the light. frame: group 0 of this picture; street, on: see lamps.js. */
+    draw(encoder, surface, frame, { street, on = 0 } = {}) {
+      lamps.update(street, on);
       const r = room(surface), g = r.groups[turn ^= 1];
       const run = (label, pipeline, ...groups) => {
         const pass = encoder.beginComputePass({ label });
@@ -76,6 +78,6 @@ export async function createLight(device, { frameLayout, rays, sky }) {
     },
     /** To look at while building: the views of all steps. */
     get views() { return made?.views; },
-    destroy() { made?.textures.forEach((t) => t.destroy()); rounds.forEach(({ buffer }) => buffer.destroy()); made = null; },
+    destroy() { lamps.destroy(); made?.textures.forEach((t) => t.destroy()); rounds.forEach(({ buffer }) => buffer.destroy()); made = null; },
   };
 }

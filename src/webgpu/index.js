@@ -46,7 +46,7 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
     busy: () => raster.busy() > 0 || rays.busy,
     /** Draws `scene` from straight above into three's `target`: colour and depth, no light. */
     drawInto: ground,
-    /** Draws one picture into `to`, the view of a texture of the format given above and width x height pixels; share: pixels traced per pixel shown, along each side. dt: seconds since the last one; hour: { sunDir, night, rain, fog }. */
+    /** Draws one picture into `to`, the view of a texture of the format given above and width x height pixels; share: pixels traced per pixel shown, along each side. dt: seconds since the last one; hour: { sunDir, night, rain, fog, lamps: 0..1, street: { heads, round, above } } (light/lamps.js). */
     draw(scene, camera, { width: wide, height: high, share = 1, dt = 1 / 60, shake = true, to, hour }) {
       const width = size[0] = Math.max(16, Math.round(wide * share)), height = size[1] = Math.max(16, Math.round(high * share));
       useLights(scene);
@@ -71,7 +71,7 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
       pass.end();
       casters.update(scene, camera, dt); rays.update(encoder);
       sky.update(encoder, { sunDir: [...hour.sunDir], night: hour.night, rain: hour.rain, fog: hour.fog ?? 0, seconds, camera: [...camera.position] });
-      const lit = light.draw(encoder, pictures, main.group);
+      const lit = light.draw(encoder, pictures, main.group, { street: hour.street, on: hour.lamps });
       film.draw(encoder, { light: lit, depth: pictures.textures.at(-1), way: pictures.textures[4], to, width: wide, height: high, seconds, night: hour.night, shake: [x, y], inverse: inverse.elements, clipWas: clipWas.elements, white: sky.white });
       const read = timer?.done(encoder);
       device.queue.submit([encoder.finish()]);

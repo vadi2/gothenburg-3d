@@ -23,9 +23,9 @@ fn mirrors(f0: vec3f, rough: f32, c: f32) -> vec3f {
   if (d <= 0.0) { let c = skySeen(wayThrough(uv)); textureStore(lit, p, vec4f(c, 1.0)); textureStore(litNow, p, vec4f(c, 0.0)); return; }
   let c = textureLoad(colour, p, 0).rgb; let k = textureLoad(kind, p, 0); let s = textureLoad(shape, p, 0); let l = textureLoad(smoothed, p, 0);
   let at = placeOf(uv, d); let n = unfold(s.xy); let view = at - frame.cameraPosition; let metres = length(view); let to = view / metres;
-  let toSun = sky_u.sunDir; let up = max(0.0, dot(n, toSun)); let sun = sunLight(at) * l.a * up;
+  let toSun = sky_u.sunDir; let up = max(0.0, dot(n, toSun)); let sun = select(vec3f(0.0), sunLight(at) * l.a * up, toSun.y >= 0.0); let lamps = lampsAt(at, n, false).sum * select(l.a, 0.6, toSun.y >= 0.0);
   let f0 = mix(vec3f(0.04), c, k.g); let facing = clamp(-dot(n, to), 0.02, 1.0);
-  var out = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI) + textureLoad(glow, p, 0).rgb * GLOW;
+  var out = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI + lamps) + textureLoad(glow, p, 0).rgb * GLOW;
   let image = textureLoad(mirrored, p, 0);
   if (image.a > 0.0) {
     let pane = 0.04 + 0.96 * pow(1.0 - facing, 5.0);

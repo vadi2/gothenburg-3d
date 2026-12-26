@@ -3,7 +3,7 @@
 // NEW: the parts to take from your worktree; the others are those of the running game, already filled: that saves half a minute. 'raster' (with buffers) for whatever
 // changes shaders or draws, 'casters' (with rays) for what the rays see, 'sky', 'film'. The light is always yours.
 const NEW = [], [W, H] = [480, 270], PICTURES = 10, SHOW = ['film'];
-const { createRenderer } = await load('index.js'), { look, FILM } = await load('debug.js');
+const { createRenderer } = await load('index.js'), { hourOf } = await load('stand-in.js'), { look, FILM } = await load('debug.js');
 const { ctx } = game, { THREE, scene, camera, renderer } = ctx, { opened, ours } = renderer, { device } = opened;
 const parts = { ...ours, film: null }; delete parts.light;
 if (NEW.includes('raster')) parts.raster = parts.buffers = null;
@@ -18,7 +18,7 @@ const r = await createRenderer(opened, { THREE, assembler: ours.assembler, textu
 const out = device.createTexture({ size: [W, H], format: 'rgba8unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
 let last; const t0 = performance.now(), wrong = new Set(), heard = device.onuncapturederror;
 device.onuncapturederror = ({ error }) => wrong.add(error.message.slice(0, 900));
-const one = async () => { last = r.draw(scene, cam, { width: W, height: H, to: out.createView(), hour: ctx.sky }); await device.queue.onSubmittedWorkDone(); };
+const one = async () => { last = r.draw(scene, cam, { width: W, height: H, to: out.createView(), hour: hourOf(ctx) }); await device.queue.onSubmittedWorkDone(); };
 const settle = async () => { while (r.busy() && performance.now() - t0 < 60000) { r.rays.update(); await new Promise((f) => { setTimeout(f, 30); }); } };
 await one(); await settle(); await one(); await settle();
 const t1 = performance.now();

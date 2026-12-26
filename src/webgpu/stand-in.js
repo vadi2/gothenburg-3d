@@ -7,8 +7,8 @@ import { createPace } from './pace.js';
 import { readQuality } from '../core/quality.js';
 import { t } from '../core/i18n.js';
 
-/** hourOf(): { sunDir, night, rain, fog } of this moment, for the sky. Resolves with the renderer, or null if this browser cannot do it: then three.js draws, and the visitor is told once. */
-export async function createStandIn(THREE, canvas, hourOf) {
+/** game(): the features' ctx, for the hour, the weather and the street lamps. Resolves with the renderer, or null if this browser cannot do it: then three.js draws, and the visitor is told once. */
+export async function createStandIn(THREE, canvas, game) {
   let opened;
   try { opened = await openDevice(); } catch (err) { tell(`${err.message} ${t('The city is drawn in the usual way.')}`); return null; }
   const { device } = opened, assembler = createAssembler(THREE, canvas), { renderer } = assembler;
@@ -51,7 +51,7 @@ export async function createStandIn(THREE, canvas, hourOf) {
       if (!camera.parent && camera.matrixWorldAutoUpdate) camera.updateMatrixWorld();
       scene.onBeforeRender(renderer, scene, camera, null);
       renderer.getDrawingBufferSize(size);
-      Object.assign(renderer.info.render, ours.draw(scene, camera, { width: size.x, height: size.y, share: pace.share, dt, hour: hourOf(), to: context.getCurrentTexture().createView() }).counts);
+      Object.assign(renderer.info.render, ours.draw(scene, camera, { width: size.x, height: size.y, share: pace.share, dt, hour: hourOf(game()), to: context.getCurrentTexture().createView() }).counts);
       scene.onAfterRender(renderer, scene, camera);
       renderer.took = performance.now() - now;
     },
@@ -69,6 +69,14 @@ export async function createStandIn(THREE, canvas, hourOf) {
   renderer.capabilities.getMaxAnisotropy = () => 16;
   if (measure) import('./bench.js').then((m) => m.bench(renderer)).catch((err) => console.error('[bench]', err));
   return renderer;
+}
+
+/** What the light needs to know of this moment. */
+let street = null;
+export function hourOf(ctx) {
+  const { sunDir, night, rain, fog, lamps } = ctx.sky;
+  if (ctx.lampHeads && street?.heads !== ctx.lampHeads) street = { heads: ctx.lampHeads, round: ctx.lampsRound, above: (x, y, z) => y - ctx.heightAt(x, z) };
+  return { sunDir, night, rain, fog, lamps, street };
 }
 
 function tell(words) {

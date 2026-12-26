@@ -1,6 +1,6 @@
 // A job for the workbench: rides and draws, as the game does, picture after picture; shows the last one. Copy it and change what is in capitals. See look.js.
 const NEW = [], [W, H] = [480, 270], SHARE = 1, START = [420, 662], TO = [383, 614], SECONDS = 0.4, HOUR = 12, RAIN = false;
-const { createRenderer } = await load('index.js'), { ctx } = game, { THREE, scene, camera, renderer, player } = ctx, { opened, ours } = renderer, { device } = opened;
+const { createRenderer } = await load('index.js'), { hourOf } = await load('stand-in.js'), { ctx } = game, { THREE, scene, camera, renderer, player } = ctx, { opened, ours } = renderer, { device } = opened;
 const parts = { ...ours, film: null }; delete parts.light;
 if (NEW.includes('raster')) parts.raster = parts.buffers = null;
 if (NEW.includes('casters')) parts.casters = parts.rays = null;
@@ -13,7 +13,7 @@ for (let i = 0; i < 60; i++) ctx._update(1 / 30); // up to speed, and what is bu
 camera.aspect = W / H; camera.updateProjectionMatrix();
 const step = (dt) => {
   ctx._update(dt); scene.updateMatrixWorld(); camera.updateMatrixWorld(); scene.onBeforeRender(renderer, scene, camera, null);
-  const t = performance.now(), d = r.draw(scene, camera, { width: W, height: H, share: SHARE, dt, to: out.createView(), hour: ctx.sky }); scene.onAfterRender(renderer, scene, camera);
+  const t = performance.now(), d = r.draw(scene, camera, { width: W, height: H, share: SHARE, dt, to: out.createView(), hour: hourOf(ctx) }); scene.onAfterRender(renderer, scene, camera);
   return [performance.now() - t, d];
 };
 step(1e-3); for (const t0 = performance.now(); r.busy() && performance.now() - t0 < 60000;) { r.rays.update(); await new Promise((f) => { setTimeout(f, 30); }); }
