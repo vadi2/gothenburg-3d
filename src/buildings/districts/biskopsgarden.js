@@ -1,6 +1,7 @@
 // Biskopsgården, Länsmansgården and Svartedalen beyond the edge of the map, x -4500 to -2600, z -3200 to 700: every big house there, and the terraces in the north-east. The villas between them take the look of their size and the colour of their roof.
 // Outlines and heights come from pipeline/beyond_edge.py. Roofs, their colours, balconies and the sides they are on, lift houses and solar cells are read off the city's aerial photo of 2025 (CC0), and so are
 // walls that catch the sun in it; the walls on a side that shows in no photo have the same colour, and that brick is brick is a guess by its colour. docs/reference/biskopsgarden.md.
+import { houseFrame } from '../gables.js';
 import { INDUSTRY, LAMELLA } from '../styles.js';
 import { LOOKS as DECKS } from './parking-west.js';
 import { withPanels } from './flat-roof-panels.js';
@@ -13,6 +14,8 @@ const rails = ({ to, court, min = 14 }) => ({ cols: ['#e6e6e2'], every: 4, from:
 const home = (walls, { to, court, min, ...more }) => ({ style: LAMELLA, walls, balcony: rails({ to, court, min }), ...more });
 /** A long house under a low roof of sheet (`tiles: 1` for a bent one, or its slope would be the usual one); balconies on both sides, or only where they face `to`, [east, north]. */
 const slab = (walls, sheet, more) => home(walls, { roof: 'gabled', sheet, pitch: 0.2, ...more });
+/** Small boxes of sheet by the ridge in place of brick chimneys, see `chimneys` in ../suburbs.js. */
+const vents = (row) => ({ stack: 0, lights: 0, chimneys: [row] });
 const hipped = (walls, sheet, more) => slab(walls, sheet, { roof: 'hipped', tiles: 1, pitch: 0.32, ...more });
 const ring = (walls, sheet) => hipped(walls, sheet, { court: 1 });
 const tiled = (walls, felt, more) => home(walls, { roof: 'hipped', tiles: 1, pitch: 0.42, felt, ...more });
@@ -42,10 +45,20 @@ const towers = (wall, places) => places.map(([x, z, sun]) => [x, z, tower(wall, 
 /** One look for several houses. */
 const of = (look, places) => places.map(([x, z]) => [x, z, look]);
 
+/** The six slabs of Länsmansgården: wide balconies on the western side only, `at` these parts of it from north to south. */
+const lansman = (at) => ({ ...slab(CREAM, DARK, vents({ at: [0.15, 0.4, 0.65, 0.9], off: -0.1, size: [0.35, 0.35], up: 0.7, col: '#c3c7c6' })), balcony: { cols: ['#e6e6e2'], every: 1, from: 0, min: 20, to: WEST, at, wide: 1 }, hatched: 1 });
+/** Eight pairs of dark hatches on the eastern slope, one above the other: metres along the house from its middle, north is above 0; the photo has them at the same places on all six slabs. */
+const HATCHES = [-30.3, -19.2, -13.2, -2.2, 4.1, 15.1, 21.2, 32.2];
+const hatches = (outer) => {
+  const { at } = houseFrame(outer.map((c) => c / 10));
+  return [{ kind: 'pane', at: HATCHES.flatMap((u) => [-1.9, -3.1].flatMap((v) => at(u, v))).map((c, i) => (i % 2 ? -c : c)), w: 0.9, d: 0.8, col: '#2d3339' }];
+};
+
 // Middle of each house (x east, z south, metres) and its look.
 export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
-  // Länsmansgården and Svartedalen, 1953 to 1960: slabs of three floors with a low roof, most of them in cream plaster
-  ...of(slab(CREAM, DARK, { solar: { to: WEST } }), [[-4399.8, -3146.9], [-4388.9, -3077.2], [-4287.6, -3143.9], [-4309.8, -3068.4], [-4421.4, -3015.1], [-4341.6, -3002]]),
+  // Länsmansgården and Svartedalen, 1953 to 1960: slabs of three floors with a low roof, most of them in cream plaster; the solar cells of the first six are in solar-west.js
+  ...of(lansman([0.09, 0.19, 0.34, 0.43, 0.58, 0.68, 0.83, 0.92]), [[-4388.9, -3077.2], [-4287.6, -3143.9], [-4309.8, -3068.4], [-4341.6, -3002]]),
+  ...of(lansman([0.04, 0.23, 0.29, 0.47, 0.54, 0.72, 0.78, 0.96]), [[-4399.8, -3146.9], [-4421.4, -3015.1]]),
   [-4486.1, -2767.7, slab(BRICK, SAGE, { brick: 1, to: SOUTH })],
   ...of(slab(BRICK, SAGE, { brick: 1 }), [[-4450.5, -2678.6], [-4433.8, -2779.9], [-4406.4, -2707.7], [-4491.1, -2660.3]]),
   [-4366.4, -2744.1, slab(BRICK, SAGE, { brick: 1, tiles: 1, court: 1 })],
@@ -73,7 +86,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   // High slabs of seven to nine floors
   ...of(slab(CREAM, '#c17f84', { to: EAST }), [[-4066, -3074.2], [-4062, -2984.8]]),
   ...of(slab(CREAM, RUST, { to: EAST }), [[-4058.5, -2896.8], [-4086.2, -2806.4]]),
-  ...of(slab(CREAM, '#cfc9b6', { to: WEST }), [[-4217.7, -2145.8], [-4176, -2330.5], [-4197.6, -2240.4]]),
+  ...of(slab(CREAM, '#cbb083', { to: WEST, ...vents({ at: [0.14, 0.385, 0.615, 0.86], off: 0.13, size: [0.8, 0.5], up: 0.9, col: '#4c4e4d' }) }), [[-4217.7, -2145.8], [-4176, -2330.5], [-4197.6, -2240.4]]),
   sunlit(lifted(-4152.8, -2514.9, WHITE, '#6d7577', [-0.19, 0.98], 3, 23)),
   sunlit(lifted(-4130.6, -2608.2, WHITE, '#6d7577', [-0.19, 0.98], 3, 23)),
   sunlit(lifted(-4140.4, -2434.1, WHITE, '#6d7577', [-0.21, 0.98], 3, 23)),
@@ -156,6 +169,7 @@ export function settle(buildings) {
     const look = LOOKS[b.look];
     if (!look) continue;
     b.rs = look.roof; // read off the photo; the map has flat roofs on hipped houses
+    if (look.hatched) b.tops = hatches(b.r[0]);
     if (look.deck) b.rc = undefined; // as in parking-west.js
   }
   return found;
