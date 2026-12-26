@@ -66,15 +66,17 @@ export default {
       const jobs = ROWS.map((row) => [ground, row, on]);
       const cover = (deck) => { // a house of cars, with more of them on its roof
         if (!housed) return;
-        const ring = flatToXZArray(flat(deck.ring)), level = (deck.floor ?? Math.min(...deck.ring.map(([x, z]) => ctx.heightAt(x, z)))) + deck.high - PARAPET;
+        const ring = flatToXZArray(flat(deck.ring)), level = (deck.floor ?? Math.min(...deck.ring.map(([x, z]) => ctx.farGround(x, z)))) + deck.high - PARAPET;
         const roof = Object.create(ctx, { groundAt: { value: () => level - LIFT + 0.02 }, blockedAt: { value: () => false }, postAt: { value: null }, trees: { value: null } }); // the house under it is no obstacle
         for (const row of deck.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, ring)]);
       };
       cover(DECK);
       for (const row of [...SOUTH_ROWS, ...KVIBERG_ROWS, ...KORTEDALA_ROWS, ...WORKS_ROWS, ...FLATS_ROWS]) jobs.push([ground, row, on]); // last, new ones at the very end: so all others keep their cars
       [...FLATS_DECKS, ...HILL_DECKS].forEach(cover);
-      for (const row of [...HILL_ROWS, ...DEALER_ROWS, ...TOWER_ROWS, ...TRAM_ROWS, ...HUSEN_ROWS, ...ALLOTMENT_ROWS]) jobs.push([ground, row, on]);
-      [SQUARE_DECK, ...HUSEN_DECKS].forEach(cover);
+      for (const row of [...HILL_ROWS, ...DEALER_ROWS, ...TOWER_ROWS]) jobs.push([ground, row, on]);
+      cover(SQUARE_DECK);
+      for (const row of [...TRAM_ROWS, ...HUSEN_ROWS, ...ALLOTMENT_ROWS]) jobs.push([ground, row, on]);
+      HUSEN_DECKS.forEach(cover);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel
