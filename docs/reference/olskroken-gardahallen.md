@@ -15,7 +15,7 @@ Photos: [garda] printed p. 40 (three) and p. 41. *Game*: since 26 December all o
 - **The yards at both ends and the tracks at the river lie in grey setts** `#6b7581` in shade, with tufts of grass; pinkish seen from the air. *Game*: grey asphalt.
 
 ## Ånässkolan, 2168,-1324 (1902, w)
-Photo: [bevarande-east] printed p. 52. *Game* (from 2163,-1262 facing yaw 0): a long yellow box, three rows of the same window over a grey foot, under red tiles. No door, no tower.
+Photo: [bevarande-east] printed p. 52. *Game*: since 26 December the tower, the arch with its door, the red sheet roof and the skylights (`schoolTower` in `src/buildings/districts/olskroken-art.js`). Missing: pale courses and arched cellar windows on the long walls, the carving, the dormer with a round top on the caretaker's house. Guessed: all heights on the tower.
 - **A tower in the middle of the south front**, at 2163,-1309, 9 m wide (o), standing a little forward and one floor higher than the house: three windows side by side on each floor, **a clock under a curved gable**, a low dome of red sheet, a small open lantern with a green cap `#426777` and a thin spire.
   About 23 m to the top of the wall, 26 m to the top of the dome, 33 m to the tip (a, from the width of the tower and the map's 18.9 m to the eaves).
 - **The entrance at its foot**: a wide round arch of rough limestone (w) with a double door of dark boards; carved ornament and the city's arms (w).
@@ -23,19 +23,19 @@ Photo: [bevarande-east] printed p. 52. *Game* (from 2163,-1262 facing yaw 0): a 
 - The yard to the south is **artificial grass, play areas and a straight path** to the door (o). The old caretaker's house, 2199,-1281: two floors of dark boards, the upper one like shingles, wide eaves and a **large dormer with a round top**.
 
 ## Redbergsskolan, 2132,-966 (1879, one floor more in 1893, w)
-Photo: [bevarande-east] printed p. 51. *Game* (from 2168,-942 facing yaw 305): red brick with white corner stones, a pale stone ground floor with wide windows, a flat roof.
+Photo: [bevarande-east] printed p. 51. *Game*: since 26 December all of this (`redberg` in `olskroken-art.js`; three pieces in `pipeline/blocks/olskroken_landmarks.py`). Guessed: 12 m to the eaves of the middle part, read off the photo; the door in the middle of its east side; the west side, which no photo shows.
 - **Two cross wings of four floors with steep gables**, the fourth floor reaching up into the gable with a single window there, about 17 by 9 m each, and a lower part of three floors between them (o). **Red brick down to the ground**, a course above the ground floor, a foot of rough stone; a row of small arches in the brick along the gables.
 - Tall narrow windows under **flat arches with yellow bricks that look like teeth**. Roofs of dark grey sheet `#61717e` in sun (o).
 
 ## Olskroksgatan 28, the railway house, 1982,-1170 (1899, Hans Hedlund, w)
-Photo: [bevarande-east] printed p. 51. *Game* (from 1997,-1118 facing yaw 350): **a modern office**, pale bands and long rows of glass on four floors, a cut corner, a low red-brown roof. Two houses are mixed up: the programme's map (printed p. 49, plots 10:1 and 11:1) has no. 28 **west** of Olskroksgatan. The house at 2023,-1163 that has its colours and foot of stone is **no. 23**, of 1897, three floors (w), with the half-round terrace, now closed, under a pale green roof (o).
+Photo: [bevarande-east] printed p. 51. *Game*: since 26 December all of this, cut from the office behind it, whose glass roof is missing (`railway`, `railwayTower` in `olskroken-art.js`). Guessed: how the yellow pattern runs, the walls and door towards the yard, the steepness of the roof. Two houses are easily mixed up: the programme's map (printed p. 49, plots 10:1 and 11:1) has no. 28 **west** of Olskroksgatan. The house at 2023,-1163 that has its colours and foot of stone is **no. 23**, of 1897, three floors (w), with the half-round terrace, now closed, under a pale green roof (o).
 - No. 28 is a V: 43 m along Prästgatan, 49 m along Olskroksgatan (m), its tip at 1992,-1147. The map has it in one outline with the younger house north of it, under a salmon-coloured roof (1997,-1222).
 - **The tip is a round tower**, about 6.5 m across (a), as high as the house, with a flat cone of sheet, between **two steep pointed gables**. Round it above the ground floor a large **balcony with a railing of black iron**.
 - Four floors over a cellar with low arched windows, about 16 m to the eaves (a). **Red brick with a very rich pattern in yellow** (w); ground floor in **dark and pale stripes**; foot of hewn granite. Rounded window tops.
 - Roof of **blue-grey sheet** `#738a92` with a row of small pointed dormers on both streets, made in 1997 (w).
 
 ## Flamman, 2075,-826 (1935, w)
-Photo: [bevarande-east] printed p. 61; text in [gubbero.md](gubbero.md). *Game* (from 2042,-852 facing yaw 128): the right curve in the plan, but a yellow wall with five small house windows over a grey foot.
+Photo: [bevarande-east] printed p. 61; text in [gubbero.md](gubbero.md). *Game*: since 26 December the band, the canopy and the higher hall (`flamman`, `flammanEntrance` in `olskroken-art.js`, two pieces in the blocks file). The hall is 3 m higher than the foyer, by the shadow it throws on the foyer's roof (m). Guessed: the pale cream (the photo is black and white, the map says yellow), where the band ends in the south-west, the doors, and that the hall has no windows.
 - **A band of tall windows without a break runs round the curve**, about two fifths of the height, with a strip of pale wall and the **thin dark edge of the roof**, which hardly stands out, above it. The band's lower edge rises in a curve from the north end to the south-west, along the stairs inside. The wall below is closed and smooth, white or very pale, on a low dark foot.
 - At the north end, towards Redbergsvägen, a **recess with a small curved canopy** that stands out in front of it, most likely the main entrance (a) with its wide curved stair (w). Another door up some steps at the south-west end. The hall behind is higher and set back; its roof is dark (o).
 

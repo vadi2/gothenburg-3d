@@ -18,13 +18,13 @@ Close up, window by window, with what is still missing: [margarine-works.md](mar
 **Read, not seen**
 - Övre Olskroksgatan: 4 to 6 floors of dark red or yellow brick, hipped tiles, 1928–44. Which is which follows the colours in OpenStreetMap; 2081,-1320 and 2090,-1216 have none and follow their neighbours.
 - Ånässkolan 1902, four tall floors of yellow brick, a clock tower with a spire. Redbergsskolan 1879, 3 to 4 floors of red brick with yellow courses.
-- Olskroksgatan 28 of 1899: four floors of red brick with yellow patterns on a foot of rough stone. It stands at 1982,-1170, west of the street; the house at 2023,-1163 that got this look is no. 23 of 1897, three floors ([photos](olskroken-gardahallen.md), T29).
+- Olskroksgatan 28 of 1899: four floors of red brick with yellow patterns on a foot of rough stone. It stands at 1982,-1170, west of the street; the house at 2023,-1163 is no. 23 of 1897, three floors, built for the clerks of the mill in Gamlestaden ([photos](olskroken-gardahallen.md), T29).
 - The police house Falken, 1932: yellow brick, flat roof.
 - Kvarteret Renen, 1890–1925: every house another, Ånäsvägen 12 of 1947 plastered.
 
 **Guessed:** the colours of Renen, of Dromedaren away from Svangatan and of the caretaker's house; the flat roof of Falken; where long rows without a step in the roof are cut.
 
-**Still missing:** the clock tower on Ånässkolan, the round corner tower on Olskroksgatan 28, the patterned brick, the name in tiles on the works' gable (a brand, left out on purpose), dormers on the wooden houses, and their bays but for Svangatan's white one and the three of Ånäsvägen 48 to 50 (one on the corner, one on each street).
+**Still missing:** the name in tiles on the works' gable (a brand, left out on purpose), dormers on the wooden houses, and their bays but for Svangatan's white one and the three of Ånäsvägen 48 to 50 (one on the corner, one on each street).
 
 ## Olskrokstorget and the blocks north of Redbergsvägen
 In `src/buildings/districts/olskrokstorget.js`. Thirteen houses. Before, eleven were the same yellow-brown brick, 2004,-896 was red brick, 2109,-921 plain white, and only three had balconies.
