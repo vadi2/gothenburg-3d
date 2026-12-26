@@ -11,7 +11,7 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
  * { win: panes, y: [from, to] }, { board: colour, y } a field of boards (`raised`: one that starts above the ground, without splashes along its foot), { door: colour, over: 1 with a light above it, glass: 1 with a pane in it },
  * { balcony: colour of the front, y: its floor, deep } or { box: colour, roof, h, deep, door: colour of the garage door, canopy: how much further its roof runs }.
  * A box with `win` and `y` has a window instead of the garage door. `off`: how far out from the wall a box stands (a shed in the garden), or how
- * far behind it a window lies (below 0, in the wall behind a terrace). Without `door` and `roof` a box is a fence. `alike` homes are not mirrored; a part with `once` is only on the first one of a wall. A front can have a `unit` of its own.
+ * far behind it a window lies (below 0, in the wall behind a terrace). Without `door` and `roof` a box is a fence. `alike` homes are not mirrored; a part with `once` is only on the first one of a wall. `off` on a board: so much further out. A front can have a `unit` of its own.
  * { porch: colour, y, deep } is a roof of sheet on white posts along the front, `y` its edge at the wall, 0.2 m lower at the posts.
  * Instead of `fronts` a look can have `homes`, [{ line: [x0, y0, x1, y1], parts }], for homes that have to meet something else, as the terraces on the roof: the front of
  * each in metres east and north, in the way the wall runs, the house on the left; a wall takes the parts that lie on it.
@@ -52,7 +52,7 @@ export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, 
       if (p.once && i) return;
       const [u0, u1] = at(p), mid = (u0 + u1) / 2, g = Math.min(0.5, low(mid));
       if (p.win && !p.box) pane(u0, u1, p.y[0], p.y[1], p.win, luck(p.y[0] > 2.4 ? 1 : 0), 0.05 + (p.off ?? 0));
-      else if (p.board) { paint(p.board, p.raised ? F_RAISED : 0); flat(u0, u1, Math.max(p.y[0], bottom - base), p.y[1], 0.03); }
+      else if (p.board) { paint(p.board, p.raised ? F_RAISED : 0); flat(u0, u1, Math.max(p.y[0], bottom - base), p.y[1], 0.03 + (p.off ?? 0)); }
       else if (p.balcony) {
         paint('#d9d8d2'); slab(u0, u1, p.y - 0.2, p.y, p.deep);
         paint(p.balcony); flat(u0, u1, p.y - 0.05, p.y + 0.95, p.deep + 0.03); side(u0, p.y, p.y + 0.95, 0, p.deep, -1); side(u1, p.y, p.y + 0.95, 0, p.deep, 1);
