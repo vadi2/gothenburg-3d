@@ -1,8 +1,7 @@
 """What is paved round the homes beyond the old edge: drives, lanes between rows, car parks, patios and paths, for src/features/far-paving.js (T69).
 
 Usage: python3 -I pipeline/far_drives.py RAW_DIR DATA_DIR [PLACE]   (a place of western_villas.py, or all of them; after far_houses.py ... lists, for no paving lies under a house, and after garage_fronts.py)
-       python3 -I pipeline/far_drives.py RAW_DIR DATA_DIR lists     (only puts the files of all places together: after a conflict in far-paving.json)
-Writes pipeline/far/<place>-paving.json, and all of those together into public/data/far-paving.json. Needs numpy, scipy, pillow, pyproj, pyshp, shapely.
+Writes pipeline/far-paving/<place>.json, which far_layers.py puts together as public/data/far-paving.json. Needs numpy, scipy, pillow, pyproj, pyshp, shapely.
 
 Sources, CC0, Göteborgs Stad: the edges of roads and paths, walls, fences and hedges of Baskarta SHP, and the aerial photo of 2025 that western_villas.py keeps in RAW_DIR/west.
 Paved is what is grey in the photo and smooth: a lawn is green, soil and roof tiles are brown, and bare woods and rock are as grey, but rough. From its smoothest spots it grows as far as the grey goes, though not over an edge, a wall, a fence or a hedge of the survey.
@@ -20,12 +19,13 @@ from scipy import ndimage
 from shapely.ops import nearest_points, polygonize
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import far_layers
 import measure_heights as heights
 import shapefile
 from garage_fronts import GARAGE, walls
 from western_villas import HERE, PLACES, Photo, places
 
-UNIT = 0.2  # m
+UNIT = far_layers.PAVING_UNIT
 K, TILE, AROUND = 4, 200, 20  # pixels to a metre; m: the photo is read in squares of TILE with AROUND m more on each side
 GREY, BROWN, DARK, SMOOTH = 0.05, 0.09, 150, 0.05  # of the light of a pixel: greener or browner than so is not paved; of 765: darker is shade; rougher over 1.75 m is no seed
 GROW = 2.5  # m from a seed
@@ -259,7 +259,7 @@ def read(raw, data, boxes, year, rows, others):
 def main(raw, data, only=None):
     text = lambda rows: ",\n".join(json.dumps(r, separators=(",", ":")) for r in rows)
     everywhere = places()
-    if only not in (None, "lists", *everywhere):
+    if only not in (None, *everywhere):
         raise SystemExit(f"No place {only}")
     before = []
     for name, (boxes, _, _, year, path) in everywhere.items():
@@ -267,13 +267,11 @@ def main(raw, data, only=None):
             houses = json.loads(path.read_text())
             rows = read(raw, data, boxes, year, houses, before)
             path.write_text(f"[\n{text(houses)}\n]\n")
-            PLACES.mkdir(exist_ok=True)
-            (PLACES / f"{name}-paving.json").write_text(f"[\n{text(rows)}\n]\n")
+            far_layers.PAVING.mkdir(exist_ok=True)
+            (far_layers.PAVING / f"{name}.json").write_text(f"[\n{text(rows)}\n]\n")
             print(name, len(rows), "pieces,", sum(len(r) // 2 for l in rows for r in l[1:]), "corners", flush=True)
         before += boxes
-    rows = sorted((r for p in PLACES.glob("*-paving.json") for r in json.loads(p.read_text())), key=lambda l: (l[1][0], l[1][1], l[0]))
-    (data / "far-paving.json").write_text(f'{{"unit":{UNIT},"paving":[\n{text(rows)}\n]}}\n')
-    print(len(rows), "pieces in all")
+    far_layers.main(data)
 
 
 if __name__ == "__main__":

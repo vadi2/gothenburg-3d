@@ -1,6 +1,6 @@
 // What is paved beyond the old edge (public/data/far-paving.json) and the paths to the doors there: without a browser, in a few seconds.
 // Usage: node tests/far-paving.mjs
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'vite';
 
 globalThis.location = { search: '' };
@@ -27,12 +27,10 @@ const torn = pieces.filter(({ rings }) => { const right = areaOf(rings[0]) - rin
 check(!torn.length, `each is drawn as large as it is, its holes left open${torn.map(({ rings }) => ` ${rings[0].slice(0, 2).map(Math.round)}`)}`);
 check(new Set(data.paving.map(String)).size === data.paving.length, 'none is there twice');
 
-const FAR = 'pipeline/far/'; // run-all.mjs copies no pipeline/ to where it runs a test, as in far-houses.mjs
-if (existsSync(FAR)) {
-  const lists = readdirSync(FAR).filter((f) => f.endsWith('-paving.json')).map((f) => json(FAR + f));
-  const all = new Set(data.paving.map((p) => JSON.stringify(p)));
-  check(lists.flat().length === data.paving.length && lists.flat().every((p) => all.has(JSON.stringify(p))), `far-paving.json has the pieces of all ${lists.length} places and no others: else far_drives.py ... lists`);
-} else console.log('skip far-paving.json against the lists of its places: no pipeline/ here');
+const FAR = `${process.env.PIPELINE ?? 'pipeline'}/far-paving/`; // run-all.mjs starts a test in a copy without that folder
+const lists = readdirSync(FAR).map((f) => json(FAR + f));
+const all = new Set(data.paving.map((p) => JSON.stringify(p)));
+check(lists.flat().length === data.paving.length && lists.flat().every((p) => all.has(JSON.stringify(p))), `far-paving.json has the pieces of all ${lists.length} places and no others: else pipeline/far_layers.py`);
 
 const { buildings } = json('public/data/far-houses.json'), middle = (r) => { let x = 0, y = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; } return [x / r.length / 5, -y / r.length / 5]; };
 const flat = (r) => r.map((v, i) => (i % 2 ? -v : v) / 10);

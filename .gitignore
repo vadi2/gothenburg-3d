@@ -18,4 +18,8 @@ public/data/landuse.bin
 public/data/places.bin
 public/data/roofs.bin
 public/data/canopy.bin
+# put together from one file for each place (pipeline/far_layers.py)
+public/data/far-houses.json
+public/data/far-hedges.json
+public/data/far-paving.json
 *.bin.new
