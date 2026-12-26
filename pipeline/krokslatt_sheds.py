@@ -30,6 +30,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... molndal-edge-south.json   (east of the river at the southern end of the same ground, same page)
        ... lackareback.json   (beyond the map's corner in Mölndal, docs/reference/lackareback.md)
        ... rya.json, rya-works.json, rya-sewage.json, rya-tanks.json   (Rya beyond the western edge, docs/reference/rya.md)
+       ... lackareback-rest.json   (the court, the waterworks and the newest terraces there, same page)
        ... brunnsbo-hills.json   (behind Brunnsbo, after beyond_edge.py ... brunnsbohills, docs/reference/brunnsbo.md)
        ... brunnsbo-north.json   (north of these, after beyond_edge.py ... brunnsbonorth)
        ... delsjon.json   (Skatås, after beyond_edge.py ... southeast, docs/reference/delsjon.md)
