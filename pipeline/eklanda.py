@@ -54,7 +54,9 @@ SCHOOL_IS = (242.5, 6186)
 SCHOOL = [((212.8, 6125.5, 238, 6150.8), "ekHall", 55), ((240, 6145.2, 265.2, 6170.3), "ekHall", 60), ((212, 6164, 237.4, 6189.2), "ekHall", 55), ((238, 6134.2, 243.4, 6145.2), "ekLink", 34), ((236.4, 6153, 240, 6161), "ekLink", 34),
           ((237.4, 6170.3, 241.8, 6189.2), "ekLink", 34), ((235.2, 6189.2, 239.8, 6198.8), "ekLink", 34), ([(219.6, 6198.8), (271.4, 6200), (271.4, 6218.7), (238.7, 6218.5), (238.4, 6246.2), (219.2, 6245.8)], "ekWing", 78)]
 ROWS = [[(404.2, 6151.2), (410.8, 6151.6), (417.2, 6152), (423.8, 6152.4), (430.6, 6152.9), (437.3, 6153.4)], [(373.9, 6264.1), (380, 6266.6), (386.2, 6269.3), (392.4, 6272.2)], [(403.4, 6275.4), (409.9, 6276.4), (416.4, 6277.3), (422.8, 6278.2)]]  # homes that the map has one by one, a row each
-FRONT = {(230.6, 5944.4): 15, (239, 5975.7): 25, (257.3, 6004): 42, (276.6, 6027.4): 55, (308, 6043.4): 70, (329.5, 6049.5): 82, (351.6, 6055.6): 0, (367, 6073.2): 90, (402.7, 6073.6): 90, (420, 6058.5): 180, (451.3, 6053.4): 97, (485, 6046.5): 107}  # terraces: their doors are towards the street, their gardens and garages behind them
+FRONT = {(230.6, 5944.4): 15, (239, 5975.7): 25, (257.3, 6004): 42, (276.6, 6027.4): 55, (308, 6043.4): 70, (329.5, 6049.5): 82, (351.6, 6055.6): 0, (367, 6073.2): 90, (402.7, 6073.6): 90, (420, 6058.5): 180, (451.3, 6053.4): 97, (485, 6046.5): 107,
+         (227.4, 6313.7): 270,
+         (421.4, 6150.6): 277, (383.3, 6268.2): 65, (411.2, 6277): 83}  # terraces, and one pair: the white ones have their doors towards the street, the brown ones between their garages; the gardens are behind them
 
 # By place: the first that has the middle and the class decides. Corners or box, classes (None: any), look, height of the eaves in dm, shape of the roof (None: read off the photo)
 BIG = {"detached", "house", "semidetached_house", "terrace", "apartments", None}
@@ -97,6 +99,7 @@ PLACES = [[(13, 6141), (33, 6139), (35, 6161), (15, 6163)], [(86, 6158), (98, 61
 ISLANDS = [(22.5, 6150.2, 2.6), (93.6, 6166.5, 2.6), (156.3, 6137.6, 1.8), (257, 5906.5, 3)]  # x, z, radius: planted, in the middle of these
 DOORSTEP, FAR = 1.4, 24  # m: the width of a path to a door; so far a drive or a path goes to its street
 LANDING = 1.6  # m: the slabs before a door from which no path leads straight to a street
+ONE = {"ekOld", "ekDark", "ekOffice", "ekNew", "ekEast"}  # these have one front door, whatever the map calls them
 UNIT = {"ekHigh": 6.4, "ekTerrace": 6.4}  # m from home to home, as in src/buildings/districts/eklanda.js; 6.2 elsewhere
 
 
@@ -153,6 +156,15 @@ def to_street(walls, streets, others):
         if not any(others.geometries[j].intersects(LineString([m + out * 0.5, m + out * (d + 0.3)])) for j in others.query(ray)):
             best.append((d, i))
     return min(best, default=None)
+
+
+def front_walls(ring, front):
+    """How long each wall is that looks the way `front`, and its middle, the longest first: there src/buildings/districts/eklanda.js and terrace.js put the doors."""
+    way = np.array([math.cos(math.radians(front * 30)), math.sin(math.radians(front * 30))])
+    turn = 1 if Polygon(ring).exterior.is_ccw else -1
+    sides = [(np.array(a), np.array(b)) for a, b in zip(ring, ring[1:] + ring[:1])]
+    looks = [(math.dist(a, b), (a + b) / 2) for a, b in sides if turn * np.array([(b - a)[1], -(b - a)[0]]) @ way > 0.8 * math.dist(a, b) > 0]
+    return sorted(looks, key=lambda s: -s[0])
 
 
 def seen(p, h, photo, pad=4):
@@ -286,29 +298,36 @@ def main(raw="data-raw", data="public/data"):
                 b["way"] = round(math.degrees(math.atan2(out[1], out[0]))) % 360
                 drives.append(LineString([m + out * 0.05, m + out * (way[0] + 0.5)]).buffer(max(1.4, wide / 2 - 0.2), cap_style="flat"))
         elif c in ("detached", "semidetached_house", "terrace", "apartments", "office"):
-            way = to_street(walls, streets, others)
+            fronts = [i for i in range(4) if c in ("detached", "office") or walls[i][2] > 0.85 * long]  # homes side by side have none at the ends of the row
+            way = to_street([walls[i] for i in fronts], streets, others)
+            way = way and (way[0], fronts[way[1]])
             if key := at(FRONT, p, 6):
                 i = max(range(4), key=lambda i: walls[i][1] @ [math.cos(math.radians(FRONT[key])), math.sin(math.radians(FRONT[key]))])
                 way = Point(walls[i][0]).distance(streets), i
             if way is None and not streets.is_empty:  # behind a garage or in a second row: the side that looks to the nearest street
                 near = np.array(shapely.ops.nearest_points(p, streets)[1].coords[0]) - np.array(p.centroid.coords[0])
-                i = max((i for i in range(4) if c == "detached" or walls[i][2] > 0.95 * long or long < 14), key=lambda i: walls[i][1] @ near)
+                i = max(fronts, key=lambda i: walls[i][1] @ near)
                 way = Point(walls[i][0]).distance(streets), i
             if way:
-                m, out, wide = walls[way[1]]
+                out = walls[way[1]][1]
                 b["front"] = round(math.degrees(math.atan2(out[1], out[0])) / 30) % 12
-                along = np.array([-out[1], out[0]])
-                homes = 0 if c == "detached" or look in ("ekOld", "ekDark", "ekOffice") else max(1, round(wide / UNIT.get(look, 6.2)))
-                each = wide / max(homes, 1)  # doors stand in pairs by the wall between two homes, that of a last one by itself at its far end, as terrace.js has them
-                doors = [((2 * k + 1) * each - wide / 2, 1.7) for k in range(homes // 2)] + ([(wide / 2 - each * 0.19, 1)] if homes % 2 else []) if homes else [(0, 1)]
-                for d, broad in doors:
-                    start = m + along * d
-                    end = LineString([start, start + out * FAR]).intersection(streets | walks)
-                    reach = Point(start).distance(end) + 0.3 if not end.is_empty else LANDING
-                    path = LineString([start, start + out * reach]).buffer(DOORSTEP / 2 * broad, cap_style="flat")
-                    if any(others.geometries[j].intersects(path) for j in others.query(path)):  # behind a garage: only the slabs before the door
-                        path = LineString([start, start + out * LANDING]).buffer(DOORSTEP / 2 * broad, cap_style="flat")
-                    slabs.append(path)
+                along, unit = np.array([-out[1], out[0]]), UNIT.get(look, 6.2)
+                alone = c == "detached" or look in ONE
+                sides = front_walls([(x / 10, y / 10) for x, y in r], b["front"])
+                for wide, m in sides[:1] if alone else [s for s in sides if s[0] > unit / 2]:
+                    homes = 2 if c == "semidetached_house" and wide > 15.4 else max(1, round(wide / unit))
+                    each = wide / homes  # doors stand in pairs by the wall between two homes, that of a last one by itself at its far end, as terrace.js has them
+                    doors = [(0, 1)] if alone else [((2 * k + 1) * each - wide / 2, 1.7) for k in range(homes // 2)] + ([(wide / 2 - each * 0.19, 1)] if homes % 2 else [])
+                    for d, broad in doors:
+                        start = m + along * d
+                        if broad > 1:  # before both doors of a pair
+                            slabs.append(LineString([start, start + out * LANDING]).buffer(1.8 * each / unit, cap_style="flat").difference(shapely.union_all(others.geometries)))
+                        end = LineString([start, start + out * FAR]).intersection(streets | walks)
+                        reach = Point(start).distance(end) + 0.3 if not end.is_empty else LANDING
+                        path = LineString([start, start + out * reach]).buffer(DOORSTEP / 2 * broad, cap_style="flat")
+                        if any(others.geometries[j].intersects(path) for j in others.query(path)):  # behind a garage: only the slabs before the door
+                            path = LineString([start, start + out * LANDING]).buffer(DOORSTEP / 2 * broad, cap_style="flat")
+                        slabs.append(path)
         rows.append(b)
     rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
     (HERE / "far" / "eklanda-houses.json").parent.mkdir(exist_ok=True)
