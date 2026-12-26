@@ -9,7 +9,7 @@ import { E6, inReal, REAL, STREETS } from '../core/beyond-edge.js';
 import { foldApron, landAround, ringTriangles, surfaceHeight } from '../core/edge-seam.js';
 import { inflate } from '../core/unpack.js';
 import { onGrid } from '../core/height-field.js';
-import { lowWater } from '../core/low-water.js';
+import { Cutter, lowWater } from '../core/low-water.js';
 import { distSqToSegment, rng } from '../core/geo.js';
 import { Grid, Table } from '../core/spatial.js';
 import { roadWidth } from '../core/road-width.js';
@@ -17,6 +17,7 @@ import { ROAD_Y } from './roads.js';
 import { carParks } from '../traffic/car-park-ground.js';
 import { pavedGardens } from '../yards/paving.js';
 import { surveyedGround } from '../yards/surveyed-edges.js';
+import { farWater } from './far-lakes.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 import { isClear } from '../yards/outskirts-clear.js';
 import { FAR_HEDGES } from '../yards/far-hedges.js';
@@ -131,7 +132,8 @@ async function build(ctx, { add, pause: rest }) {
     return cell;
   };
 
-  const map = await groundMap(ctx, data, ring.rivers, pause);
+  const lakes = await farWater(ctx).catch((err) => { console.warn('[outskirts] lakes stay a colour of the ground:', err.message); return []; });
+  const map = await groundMap(ctx, data, [ring.rivers, new Cutter(lakes)], pause);
   const far = await ctx.farHouses?.catch(() => null) ?? []; // no tree in them; without them their boxes stay
   ctx.edgeHouses = far;
   const byHomes = await nearHomes([...far, ...(await ctx.load('buildings')).buildings], out, pause);
@@ -267,7 +269,7 @@ function withHedges({ way, ...data }, lines) {
 }
 
 /** The ground from above as a texture: colour, and in alpha how much of the grass it hides. */
-async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0, z0 }, cut, pause) {
+async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0, z0 }, cuts, pause) {
   const pixels = new Uint8Array(width * height * 4), rgb = (c) => { const v = parseInt(c.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; };
   const table = new Uint32Array(256), bytes = new Uint8Array(table.buffer), road = rgb(ROAD), out = new Uint32Array(pixels.buffer);
   for (let v = 0; v < 256; v++) {
@@ -279,8 +281,8 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
     for (let i = r * width, end = i + width; i < end; i++) out[i] = table[ground[i]];
     if (r % 300 === 299) await pause();
   }
-  // The river has water of its own (ringGeometry). Its blue came over the banks: let the colour of the land reach into it, three pixels far.
-  const wet = (i) => { const x = x0 + (i % width + 0.5) * pixel, z = z0 + (Math.floor(i / width) + 0.5) * pixel; return [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]].some(([a, b]) => cut.wet(x + a, z + b)); };
+  // The river and the lakes have water of their own (ringGeometry, far-lakes.js). Their blue came over the banks: let the colour of the land reach into it, three pixels far.
+  const wet = (i) => { const x = x0 + (i % width + 0.5) * pixel, z = z0 + (Math.floor(i / width) + 0.5) * pixel; return [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]].some(([a, b]) => cuts.some((cut) => cut.wet(x + a, z + b))); };
   const blue = (i) => (ground[i] & 7) === WATER, sides = [-1, 1, -width, width], done = new Set();
   let shore = [];
   for (let r = 1; r < height - 1; r++) {

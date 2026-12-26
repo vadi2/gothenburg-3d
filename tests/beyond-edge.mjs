@@ -28,6 +28,26 @@ const [west, south, east, north] = json('meta.json').extent_m, { segments } = re
 const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
 const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game asks for it
 
+// The lakes out there lie level on the ground that is drawn (pipeline/far_lakes.py): nothing of it comes through the water, and no shore hangs in the air.
+{
+  const { lakes } = json('far-lakes.json'), WATER = 0.05;
+  const drawn = (x, z) => (inGrid(x, z) ? inner.heightAt(x, z) : surfaceHeight(ring, x, z));
+  let spots = 0, dry = 0, corners = 0, hangs = 0, buried = 0, where = '';
+  for (const { y, r } of lakes) {
+    const rings = r.map(flatToXZArray), wet = (x, z) => pointInRing(x, z, rings[0]) && !rings.slice(1).some((h) => pointInRing(x, z, h)), xs = rings[0].filter((_, i) => i % 2 < 1), zs = rings[0].filter((_, i) => i % 2);
+    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], step = Math.max(3, Math.sqrt((x1 - x0) * (z1 - z0)) / 60);
+    for (let x = x0; x <= x1; x += step) for (let z = z0; z <= z1; z += step) if (wet(x, z)) { spots++; if (!(drawn(x, z) < y + WATER)) dry++; }
+    for (const q of rings) for (let i = 0; i < q.length; i += 2) {
+      const up = y + WATER - drawn(q[i], q[i + 1]);
+      corners++;
+      if (!(up < 0.35)) { hangs++; where = ` at ${q[i]}, ${q[i + 1]}`; }
+      if (!(up > 0)) buried++;
+    }
+  }
+  check(lakes.length > 80 && dry < spots * 0.02, `beyond the map ${lakes.length} lakes and ponds cover the ground under them (${(dry / spots * 100).toFixed(1)} % of it comes through)`);
+  check(corners > 3000 && !hangs && buried < corners * 0.05, `and their shores lie on the ground (${hangs} of ${corners} corners hang in the air${where}, ${buried} are buried)`);
+}
+
 // The land around meets the ground of the city along the whole edge of its height grid, and does not lie over the river.
 {
   const x1 = inner.x0 + (inner.cols - 1) * inner.cell, z1 = inner.z0 + (inner.rows - 1) * inner.cell, step = 1e-6;

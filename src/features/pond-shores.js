@@ -30,39 +30,55 @@ export default {
         const shore = walk(flatToXZArray(ring), hole > 0);
         if (BUILT.has(w.c)) rim(ctx, shore, HIGH_RIM[w.n] ?? RIM_UP, stone);
         else {
-          for (const p of shore) p.path = pathNear(ctx, p.x, p.z);
-          wetEdge(ctx, shore, wet, rnd);
-          plant(ctx, shore, stands, rnd);
+          overgrow(ctx, shore, wet, stands, rnd);
         }
       });
     }
 
-    const edge = new THREE.BufferGeometry();
-    edge.setAttribute('position', new THREE.Float32BufferAttribute(wet.pos, 3));
-    edge.setAttribute('normal', new THREE.Float32BufferAttribute(wet.pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
-    edge.setAttribute('color', new THREE.Float32BufferAttribute(wet.col, 4));
-    edge.setIndex(wet.idx);
-    const mud = new THREE.MeshLambertMaterial({ name: 'wet earth', color: '#72603f', vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
-    add(ctx, new THREE.Mesh(edge, mud), 'pond-edge');
+    const { edge, plants } = growth(ctx);
+    add(ctx, edge(wet), 'pond-edge');
 
     const kerb = new THREE.BufferGeometry();
     kerb.setAttribute('position', new THREE.Float32BufferAttribute(stone, 3));
     kerb.computeVertexNormals();
     add(ctx, new THREE.Mesh(kerb, ctx.materials.cover(new THREE.MeshLambertMaterial({ name: 'stone rim', color: '#a39d92' }), 'granite-slabs')), 'pool-rim');
 
-    const at = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), scale = new THREE.Vector3(), place = new THREE.Vector3(), tint = new THREE.Color();
-    PLANTS.forEach((p, k) => {
-      const mesh = new THREE.InstancedMesh(clump(THREE, p), new THREE.MeshLambertMaterial({ name: p.name, vertexColors: true, side: THREE.DoubleSide }), stands[k].length);
+    for (const mesh of plants(stands, rnd)) add(ctx, mesh, mesh.material.name, ctx.quality === 'cinematic'); // thin blades in front of each other: many costly look-ups for little
+    ctx.stats.pondPlants = stands[0].length + stands[1].length;
+  },
+};
+
+/** What grows along `shore`, points as walk() gives them: added to wet and stands, for growth(). open: it is a part of a shore, and does not end where it began. */
+export function overgrow(ctx, shore, wet, stands, rnd, open = false) {
+  for (const p of shore) p.path = pathNear(ctx, p.x, p.z);
+  wetEdge(ctx, shore, wet, rnd, open);
+  plant(ctx, shore, stands, rnd);
+}
+
+/** The meshes for that: edge(wet) and plants(stands, rnd), one mesh each of reeds and of sedge. All made here share their materials and shapes. */
+export function growth({ THREE }) {
+  const mud = new THREE.MeshLambertMaterial({ name: 'wet earth', color: '#72603f', vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
+  const kinds = PLANTS.map((p) => [clump(THREE, p), new THREE.MeshLambertMaterial({ name: p.name, vertexColors: true, side: THREE.DoubleSide })]);
+  const at = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), scale = new THREE.Vector3(), place = new THREE.Vector3(), tint = new THREE.Color();
+  return {
+    edge(wet) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(wet.pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(wet.pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(wet.col, 4));
+      g.setIndex(wet.idx);
+      return new THREE.Mesh(g, mud);
+    },
+    plants: (stands, rnd) => kinds.map(([shape, material], k) => {
+      const mesh = new THREE.InstancedMesh(shape, material, stands[k].length);
       stands[k].forEach(([x, y, z, s], i) => {
         mesh.setMatrixAt(i, at.compose(place.set(x, y - 0.06, z), turn.setFromAxisAngle(up, rnd() * 6.283), scale.set(s, s * (0.85 + 0.3 * rnd()), s)));
         mesh.setColorAt(i, tint.setRGB(0.9 + 0.3 * rnd(), 0.95 + 0.12 * rnd(), 0.8 + 0.3 * rnd()));
       });
-      add(ctx, mesh, p.name);
-      mesh.receiveShadow = ctx.quality === 'cinematic'; // thin blades in front of each other: many costly look-ups for little
-    });
-    ctx.stats.pondPlants = stands[0].length + stands[1].length;
-  },
-};
+      return mesh;
+    }),
+  };
+}
 
 /** m² inside a ring in decimetres. */
 function size(r) {
@@ -71,16 +87,16 @@ function size(r) {
   return Math.abs(sum) / 200;
 }
 
-function add(ctx, mesh, name) {
+function add(ctx, mesh, name, shaded = true) {
   mesh.name = name;
-  mesh.receiveShadow = true;
+  mesh.receiveShadow = shaded;
   ctx.scene.add(mesh);
 }
 
-function random(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+export function random(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 
 /** Points along a closed ring, no more than STEP apart, as {x, z, nx, nz, corner}: n points away from the water. */
-function walk(xz, island) {
+export function walk(xz, island) {
   const n = xz.length, ends = [], out = [];
   let turned = 0;
   for (let i = 0, j = n - 2; i < n; j = i, i += 2) {
@@ -112,7 +128,7 @@ function pathNear(ctx, x, z) {
   return near;
 }
 
-function wetEdge(ctx, shore, { pos, col, idx }, rnd) {
+function wetEdge(ctx, shore, { pos, col, idx }, rnd, open) {
   const first = pos.length / 3, w = ACROSS.length, n = shore.length;
   const from = idx.length;
   shore.forEach((p, i) => {
@@ -122,7 +138,7 @@ function wetEdge(ctx, shore, { pos, col, idx }, rnd) {
       pos.push(x, ctx.heightAt(x, z) + 0.02, z);
       col.push(light, light, light, hides * clear);
     }
-    for (let k = 0; k < w - 1; k++) {
+    if (!open || i < n - 1) for (let k = 0; k < w - 1; k++) {
       const a = first + i * w + k, b = first + ((i + 1) % n) * w + k;
       idx.push(a, a + 1, b, b, a + 1, b + 1);
     }
