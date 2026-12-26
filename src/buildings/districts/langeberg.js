@@ -18,14 +18,14 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
   ...all(office(WHITE), [[-624.1, 6089.3], [-659.6, 6076.2], [-597.9, 6146.1]]),
   [-600.5, 6043.9, store(WHITE)],
   // The prison
-  ...all({ style: LAMELLA, walls: [SAND], roof: 'hipped', pitch: 0.16, sheet: '#7f3f36', stack: 0, lights: 0, sober: 1, eaves: 0.4, plain: 1, noPlant: 1 }, [[-741.9, 5820.6], [-875, 5883.9], [-766.5, 5881.6], [-873.5, 5921.6]]),
+  ...all({ style: LAMELLA, walls: [SAND], roof: 'hipped', pitch: 0.16, bend: 1, sheet: '#7f3f36', stack: 0, lights: 0, sober: 1, eaves: 0.4, plain: 1, noPlant: 1 }, [[-741.9, 5820.6], [-875, 5883.9], [-766.5, 5881.6], [-873.5, 5921.6]]),
   // The riding stable
   ...all(gabled(GREY, '#5f686c', 0.2), [[-846.8, 5989.2]]),
   ...all(gabled(PALE, '#a9b0b3', 0.2), [[-827.9, 6088.4]]),
   ...all(gabled(BOARDS, '#6d757a', 0.35), [[-831.8, 6016.6], [-878, 6030.6]]),
   // Roofs of red and orange sheet by the crossing
   [-563.9, 6449.1, office(SAND, { felt: '#ab6a62', cap: '#8f5049' })],
-  [-497.6, 6454.1, { style: MODERN, walls: [SAND], roof: 'hipped', pitch: 0.14, sheet: '#ac6851', noPlant: 1 }],
+  [-497.6, 6454.1, { style: MODERN, walls: [SAND], roof: 'hipped', pitch: 0.14, bend: 1, sheet: '#ac6851', noPlant: 1 }],
   // Two halls with a street of glass between them, and a cube
   ...all(hall(BRICK), [[-530.3, 6579.1], [-486.8, 6581.4]]),
   [-207, 6567, office(DARK, { pyramid: { at: [-207.8, 6561.6], half: 4, rise: 2, way: [1, 0.05] } })],

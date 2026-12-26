@@ -8,7 +8,7 @@ x -1000 to 0, z 4000 to 6750, without [Eklanda](eklanda.md); the ground of the g
 | Where (x, z) | What |
 | --- | --- |
 | (-685,6140) | the largest office: a square of 70 m with a grey roof and a cross of glass over the middle, about 25 m high, with three lower parts and a hall under white roofs. South of it a half-round car park in five rings |
-| (-767,5882), (-875,5884) | the prison: low houses under roofs of red sheet, inside two fences. A new wing stood at (-742,5821) after 2021 |
+| (-767,5882), (-875,5884) | the prison: long houses, 10 to 12 m to the eaves, under low roofs of red sheet, inside two fences. A new wing stood at (-742,5821) after 2021 |
 | (-847,5989) to (-828,6088) | a riding stable: two halls with low ridges, two stables, paddocks of sand |
 | (-798,6617) | a car dealer's hall, 190 m long, with car parks on three sides |
 | (-564,6449), (-498,6454) | an office under pink-red sheet, and one under orange sheet round a triangle of glass |
@@ -30,5 +30,5 @@ By shadows: in this photo they run 27 degrees west of north and are 1.17 times a
 
 ## Not there
 
-- The triangle of glass at (-498,6454), and the low ridges on the red sheet of (-564,6449), which is flat in the game.
+- The triangle of glass at (-498,6454), and the low ridges on the red sheet of (-564,6449), which is flat in the game; the main building of the prison (-767,5882) has only a sloping edge, no ridge.
 - Streets, as in Eklanda; the fences and gates of the prison and of the works; goods and containers in the yards.
