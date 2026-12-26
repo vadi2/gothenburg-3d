@@ -113,7 +113,7 @@ export default {
   'Buildings with a history': 'Hus med en historia',
   'About this building': 'Om huset',
   'About {name}': 'Om {name}',
-  'In our own words, from these sources:': 'Med våra egna ord, efter de här källorna:',
+  'Sources:': 'Källor:',
   'Click a sign or its building to read its history.': 'Klicka på en skylt eller på huset för att läsa om det.',
   'No building with a history in sight. The nearest: {name}, {metres} m away.': 'Inget hus med en historia i sikte. Närmast: {name}, {metres} m bort.',
   'Map of Göteborg': 'Karta över Göteborg',
