@@ -60,6 +60,9 @@ const shop = (x, z, more) => roofed(x, z, '#d3d4d0', '#85847e', { hall: 1, cap: 
 const office = (x, z, top = '#5e635f') => [x, z, { style: MODERN, walls: ['#e4e5e1'], brick: 0, roof: 'flat', cap: '#eceded', board: 0.9, noPlant: 1 }, 0, 0, top];
 /** A row of garages: dark red boards, a flat dark roof, white doors to the south. */
 const garages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#6b2f2b'], roof: 'flat', felt: '#3f464b', cap: '#3f464b', gates: SOUTH }];
+/** Two of them stand back to back and have doors on both long sides, as the aisles along either on the aerial photo show: without `gates`, which gives one side only. */
+const BACK_TO_BACK = [[463, -2649], [442, -2579]];
+const doubleGarages = ([x, z]) => { const [, , look] = garages(x, z); return [x, z, { ...look, gates: undefined }]; };
 /** The two rows between Romangatan's homes and the main road: pale boards under a pale green-grey roof, a door for every car towards the homes. */
 const paleGarages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#cdbfa6'], roof: 'flat', felt: '#b3b9ad', cap: '#c3c7bd', gates: [0.76, -0.65] }];
 
@@ -112,7 +115,7 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   school(418.3, -2716.9, { pitch: 0.2, sheet: '#9fd3bf' }, '#9fd3bf'), // at the end of the pale slab, under green copper; its walls are a guess
   roofed(1557.3, -2628.9, '#e4e5e1', '#dcded6', { noPlant: 1 }), // the white hall before the dark one
   paleGarages(357.6, -2292.4), paleGarages(407.1, -2347),
-  garages(468, -2700), garages(463, -2649), garages(442, -2579),
+  garages(468, -2700), ...BACK_TO_BACK.map(doubleGarages),
 ]);
 
 export const LOOKS = {
@@ -141,6 +144,7 @@ export function settle(buildings) {
     const doors = houseAt(DOORS, b.r[0])?.[2];
     if (doors) b.doors = doors;
     if (houseAt(PLANTED, b.r[0])) b.c = 'shed'; // only an outbuilding has its door where `gates` says
+    if (houseAt(BACK_TO_BACK, b.r[0])) b.hut = 1; // or the game takes one with a look and a measured height for a house, without gates
     if (rowHouse(b) || houseAt(CRAMPED, b.r[0])) b.room = FREE;
     if (!b.look && rowHouse(b)) {
       b.look = 'brunnsboRow'; n++;
