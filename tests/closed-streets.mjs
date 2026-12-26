@@ -218,7 +218,8 @@ try {
       for (const m of [...ctx.buildings.group.children, ...ctx.scene.getObjectByName('eastern-estates')?.children ?? []]) if (m.geometry?.attributes.aFac && !m.isInstancedMesh) m.raycast(ray, hits); // not intersectObject(): far houses are on no layer
       return { x: Math.round(c.x), z: Math.round(c.z), off: +(Math.min(...hits.map((h) => h.distance)) - 1 + 0.08).toFixed(2) };
     });
-    return { busways, own, hairpins, islands, air, crowded, deck, roofs, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lot, passed, raised, lined, square: window.__game.ctx.stats.skanstorget?.cars ?? 0, market: window.__game.ctx.stats.kungstorget?.cars ?? 0, errors: window.__game.errors };
+    const { x0, z0, cols, rows, cell } = ctx.terrain, ground = [x0, z0, x0 + (cols - 1) * cell, z0 + (rows - 1) * cell];
+    return { ground, busways, own, hairpins, islands, air, crowded, deck, roofs, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lot, passed, raised, lined, square: window.__game.ctx.stats.skanstorget?.cars ?? 0, market: window.__game.ctx.stats.kungstorget?.cars ?? 0, errors: window.__game.errors };
   }, { places, shut, open, busway });
   console.log(`Watched ${r.seen} vehicles for a minute each in ${places.length} of ${all.length} places, and ${r.cars} parked cars`);
   check('vehicles were about', r.seen > places.length * 10 && r.cars > 500);
@@ -234,6 +235,11 @@ try {
   check('Kungstorget is full of cars', r.market >= 120, `${r.market} cars, at least 120`); // kungstorget.js, as on the aerial photo
   check('cars stand on the parking deck of Högsbohöjd, not under it', r.deck.length >= 33 && r.deck.every((d) => Math.abs(d) < 0.05), `${r.deck.length} cars, at least 33, ${Math.max(...r.deck.map(Math.abs)).toFixed(2)} m off its floor at most`); // hogsbo-deck.js
   const floating = r.roofs.filter((c) => !(Math.abs(c.off) < 0.05)); // also where no roof was found
+  // parked.js lays asphalt on the height grid and knows no ground beyond it: a car park there would lie under or over the grass. features/far-yards.js has those.
+  const PAST = 5; // m: a corner so close beyond the edge still meets the ground
+  const [gx0, gz0, gx1, gz1] = r.ground, laid = [...readLayer('car-parks').areas.map(([ring]) => ring), ...readLayer('bays').rows.map((row) => row.slice(0, 4))];
+  const outside = laid.filter((p) => p.some((v, i) => (i & 1 ? -v / 10 < gz0 - PAST || -v / 10 > gz1 + PAST : v / 10 < gx0 - PAST || v / 10 > gx1 + PAST))).map((p) => `${p[0] / 10} ${-p[1] / 10}`);
+  check('every car park lies on the height grid', laid.length > 4000 && !outside.length, `${laid.length} of them; beyond it: ${outside.slice(0, 5).join('; ')}`);
   check('cars stand on the roofs of the parking decks of western Hisingen', r.roofs.length >= 80 && !floating.length, `${r.roofs.length} cars, at least 80; ${floating.length} off the roof by 0.05 m or more: ${floating.slice(0, 30).map((c) => `(${c.x}, ${c.z}) ${c.off ?? 'no roof'} m`).join(', ')}`); // roof-cars.js
   check('no pavement runs under the cars on Kungstorget', !r.raised.length, r.raised.join('; '));
   check('cars line the quay across from Feskekörka', r.quay >= 40, `${r.quay}, at least 40`); // quay-row.js, as on the photo
