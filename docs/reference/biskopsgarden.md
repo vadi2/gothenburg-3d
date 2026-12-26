@@ -16,7 +16,7 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 | Three high slabs (-4218,-2146), (-4198,-2240), (-4176,-2331) | sand-yellow sheet, browner on the slope away from the sun, a red-brown rail along the ridge and four small dark boxes west of it; balconies on the west side. Roofs of the stair towers stand out 2 m on the east side (not in the game) |
 | Four slabs of 22 m (-4066,-3074; -4062,-2985; -4058,-2897; -4086,-2806) | two under pink sheet, two under red-brown, cream walls |
 | (-4301,-1932), (-4248,-1489), (-4306,-1623) | long bent houses under orange tiles, about 11 m |
-| Slabs of 20 to 27 m (-4230,-1794; -4196,-1642; -4183,-1542; -4169,-1465) | flat, dark or grey-green, a row of lift houses, white walls |
+| Slabs of 20 to 27 m (-4230,-1794; -4196,-1642; -4183,-1542; -4169,-1465) | flat, dark or grey-green, a row of lift houses, white walls; the first is yellow, see [the photos](biskopsgarden-photos.md) |
 | Four round a green (-4354,-532; -4296,-566; -4260,-509; -4307,-439) | seven floors, stepped fronts, white; balconies to the east or south |
 | The square at (-4440,-570) | one and two floors, flat grey roofs with edges of green copper |
 | (-3984,-3150) and round it | angled houses under orange tiles, pale red walls |
