@@ -1,6 +1,6 @@
-# Eklanda in Mölndal
+# Western Eklanda in Mölndal
 
-x -445 to 0, z 5450 to 6366, 1.3 to 2.2 km south of the edge of the map. Until 26 December the game drew plain boxes here, some of them five floors tall. Now it has 468 houses: 143 villas, 41 pairs,
+East of x 0 it is T63's: [eklanda.md](eklanda.md). x -445 to 0, z 5450 to 6366, 1.3 to 2.2 km south of the edge of the map. Until 26 December the game drew plain boxes here, some of them five floors tall. Now it has 468 houses: 143 villas, 41 pairs,
 66 rows, 35 blocks of flats, a school, two nurseries, a shop, and their garages, carports and sheds. Built by Mölndal from 1991 on as a garden suburb of small streets, each with colours of its own.
 
 Mölndal has no open survey, so the outlines are Overture's (`pipeline/far_without_survey.py`). They were laid on the aerial photo of 2021, and from that photo come the shape and the colour of each roof.
