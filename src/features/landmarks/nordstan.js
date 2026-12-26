@@ -189,7 +189,7 @@ function paleHouse(p, f, g, ring, bays, seed, glassEnd) {
     const total = bays.reduce((s, b) => s + b[0], 0), k = e.len / total; let t = 0;
     for (const [width, n] of bays) {
       const a = t, b = (t += width * k), end = n === 0, l = a + (end ? 0.12 : 0.55), r = b - (end ? 0.12 : 0.55);
-      if (!end) { w.quad(T, a, l, -1.5, AWN); w.quad(T, r, b, -1.5, AWN); w.quad(T, l, r, -1.5, 0.2); w.pane(l, r, 0.2, 4.1, { n: Math.max(1, Math.round(n * 0.66)), shop: true, reveal: T, frame: BRONZE, depth: 0.5, rails: [2.6] }); w.quad(BRONZE, l, r, 4.1, AWN, -0.1); w.ledge(T, l, r, AWN, -0.1, 0, DOWN); }
+      if (!end) { w.bay(l, r); w.quad(T, a, l, -1.5, AWN); w.quad(T, r, b, -1.5, AWN); w.quad(T, l, r, -1.5, 0.2); w.pane(l, r, 0.2, 4.1, { n: Math.max(1, Math.round(n * 0.66)), shop: true, reveal: T, frame: BRONZE, depth: 0.5, rails: [2.6] }); w.quad(BRONZE, l, r, 4.1, AWN, -0.1); w.ledge(T, l, r, AWN, -0.1, 0, DOWN); }
       else { w.quad(T, a, b, -1.5, 0.2); w.pane(a, b, 0.2, AWN, { n: 1, shop: true, frame: BRONZE, depth: 0.1 }); }
       if (end) { for (const [y0, y1] of rows) w.pane(a, b, y0, y1, { frame: BRONZE, depth: 0.06, bar: 0.08 }); let y = AWN; for (const [y0, y1] of [...rows, [TOP, TOP]]) { w.quad(T, a, b, y, y0); y = y1; } } else
         w.grid(T, AWN, TOP, [[l, r]], rows, (t0, t1, y0, y1, _, row) => { w.pane(t0, t1, y0, y1, { n, reveal: T2, frame: BRONZE, depth: 0.28, bar: 0.07, shop: row === 0 && hash01(seed + n) < 0.7, blinds: 0.45 }); w.quad(BRONZE, t0, t1, y1 - 0.22, y1, -0.2); }, a, b);
@@ -224,7 +224,8 @@ function bronzeHouse(p, f, g) {
   edges(ring).forEach((e, i) => {
     const w = onWall(f, e, g, 61 + i);
     if (i !== 3) { w.quad(B, 0, e.len, 0, TOP); return; }
-    w.quad(B, 0, e.len, -1.5, 0.15); w.pane(0, e.len, 0.15, G, { n: 9, shop: true, rails: [2.8, 4.6], frame: B2, depth: 0.9, bar: 0.1 }); w.ledge(B, 0, e.len, G, -0.9, 0.35, DOWN);
+    w.quad(B, 0, e.len, -1.5, 0.15, -0.5); w.ledge(B, 0, e.len, 0.15, -0.9, -0.5); w.pane(0, e.len, 0.15, G, { n: 9, shop: true, rails: [2.8, 4.6], frame: B2, depth: 0.9, bar: 0.1 }); w.ledge(B, 0, e.len, G, -0.9, 0.35, DOWN);
+    for (let k = 0; k < 5; k++) w.bay((e.len * k) / 5 + 0.3, Math.min(e.len - 0.3, (e.len * (k + 1)) / 5), { d: -0.5 });
     for (let k = 0; k <= 5; k++) w.box(B2, Math.min(e.len - 0.3, (e.len * k) / 5), Math.min(e.len, (e.len * k) / 5 + 0.3), -1, G, -0.9, -0.5);
     const n = 18, s = e.len / n;
     w.grid(B, G, TOP, w.cols(n, s - 0.3), [0, 1, 2].map((k) => [G + k * H + 1.1, G + k * H + 3]), (t0, t1, y0, y1) => w.pane(t0, t1, y0, y1, { d: 0.35, depth: 0.25, reveal: B2, frame: B2 }), 0, e.len, 0.35);

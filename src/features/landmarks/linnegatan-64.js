@@ -30,7 +30,7 @@ export default [
 ];
 
 /** Where the line `d` metres behind wall e meets the one `c` metres behind wall g. */
-function cross(e, d, g, c) {
+export function cross(e, d, g, c) {
   const k = e.n[0] * g.n[1] - e.n[1] * g.n[0], u = e.a[0] * e.n[0] + e.a[1] * e.n[1] - d, v = g.a[0] * g.n[0] + g.a[1] * g.n[1] - c;
   return [(u * g.n[1] - v * e.n[1]) / k, (v * e.n[0] - u * g.n[0]) / k];
 }
