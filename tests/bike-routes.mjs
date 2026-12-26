@@ -191,10 +191,11 @@ PAINT.forEach(([x, z, want], i) => {
   console.log(`${painted[i] === want ? 'ok  ' : 'FAIL'} the crossing at ${x},${z} is painted ${painted[i]}, in reality ${want}`);
 });
 // Between a kerb and the path close beside it no grass is left: a path 2 m wide north of a street 6 m wide, `gap` m from it.
-const beside6 = (gap, c = 'residential') => pathRise([{ t: 'road', c, w: 60, p: [0, 0, 1000, 0] }]).strips(Float64Array.of(10, -4 - gap, 90, -4 - gap), 2)
+const beside6 = (gap, c = 'residential', more = []) => pathRise([{ t: 'road', c, w: 60, p: [0, 0, 1000, 0] }, ...more]).strips(Float64Array.of(10, -4 - gap, 90, -4 - gap), 2)
   .map(({ xz, halves }) => [xz[0], xz.at(-2), -xz[1] - halves[0], -xz[1] + halves[0]].map((v) => +v.toFixed(2)).join());
 for (const [what, got, want] of [
-  ['0.5 m from a kerb is paved up to it, on that side only', beside6(0.5), '10,90,2.94,3.56'], // m along the street, and from its middle
+  ['0.5 m from a kerb is paved up to it, on that side only', beside6(0.5), '10,90,3.1,3.56'], // m along the street, and from its middle
+  ['0.5 m from a kerb leaves a side street 6 m wide free', beside6(0.5, 'residential', [{ t: 'road', c: 'residential', w: 60, p: [500, 0, 500, 500] }]), '10,46.88,3.1,3.56 53.13,90,3.1,3.56'], // to 0.16 m
   ['1.2 m from a kerb keeps its grass', beside6(1.2), ''], ['against the kerb needs nothing', beside6(0), ''], ['beside a lane without a kerb stays as it is', beside6(0.5, 'service'), ''],
 ]) {
   const ok = got.join(' ') === want;

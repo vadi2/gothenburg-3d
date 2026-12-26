@@ -45,7 +45,7 @@ the squares for bikes and the signal there. `tests/bike-routes.mjs` holds the pa
 - For example, the path of Kungsladugårdsgatan (-2129, 3039) runs behind a strip of grass, and that of Örgrytevägen (1407, 1100) begins at the kerb.
 - A cycle path of slabs (5 km, among them Linnégatan's) or gravel (7 km) is a "path" with a width in `roads.json`. By a kerb it rises like one of asphalt (`src/core/path-rise.js`).
 - What lies between the kerb and the path: at 12 places in the city's aerial photo of 2025, a gap of less than about 0.8 m is kerb or paving, never grass. From about 1.2 m on it can be a real strip of grass, as on Tröskaregatan (-1901, -1981).
-  So the game paves a gap of up to 0.8 m, with the asphalt of the path (`strips` in `path-rise.js`): 29 km on one side or the other. Which stones lie there is in no open data that we know.
+  So beside a path of asphalt the game paves a gap of 0.2 to 0.8 m, with the path's asphalt (`strips` in `path-rise.js`): 23 km on one side or the other. The kerbstone itself covers a smaller one. Which stones lie there is in no open data that we know.
 
 ### On a hillside
 A path is cut level into the hill. In the game it lay on the hill as it was: until 25 December 18.8 of 233 km tilted more than 12% from edge to edge, 8 km more than 20%, and at Klippan (-2656, 1163) one edge was 4 m above the other.

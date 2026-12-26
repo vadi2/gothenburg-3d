@@ -40,7 +40,12 @@ export default {
     const bridges = [], ends = [], cycleEnds = [], later = []; // footpaths, once all streets are known
 
     const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns, ctx.bridges?.onGround);
-    ctx.laidAt = (x, z) => laidAt(x, z) || slipwayFloor(x, z) || shoreFloor(x, z); // or bike and people sink in as deep as bare ground is drawn
+    ctx.laidAt = (x, z) => laidAt(x, z) || slipwayFloor(x, z) || shoreFloor(x, z) || onStrip(x, z); // or bike and people sink in as deep as bare ground is drawn
+    const strips = new Grid(10); // between a kerb and a cycle path
+    const onStrip = (x, z) => {
+      for (const s of strips.at(x, z)) if (distSqToSegment(x, z, s.ax, s.az, s.bx, s.bz) < s.half * s.half) return s.y;
+      return 0;
+    };
     ctx.pathRise = rise.at; // how much higher a cycle path lies by a kerb
 
     const onSquare = (x, z) => { const on = squares(x, z); return on?.r > 0.7 ? null : on; }; // not in a yard of gravel
@@ -73,7 +78,14 @@ export default {
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) {
               roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
-              if (climbs) for (const strip of rise.strips(run.xz, w)) roads.push({ ...strip, y: top - 0.004, color });
+              if (climbs) for (const strip of rise.strips(run.xz, w)) {
+                const y = top - 0.004, p = strip.xz;
+                roads.push({ ...strip, y, color });
+                for (let i = 0; i + 3 < p.length; i += 2) {
+                  const [ax, az, bx, bz] = p.subarray(i, i + 4), half = Math.max(strip.halves[i / 2], strip.halves[i / 2 + 1]);
+                  strips.insert({ ax, az, bx, bz, half, y: y + strip.lifts[i] }, Math.min(ax, bx) - half, Math.min(az, bz) - half, Math.max(ax, bx) + half, Math.max(az, bz) + half);
+                }
+              }
             }
           } else if (setts) paths.push({ xz: line, width: w, y: isPath ? top : top - 0.004, colors: laid(line, squares, plaza, STONE_RED[setts]) }); // where it meets asphalt, that lies on top
           else if (rows && !DRIVEWAYS.has(s.c)) paths.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top - 0.004, colors: laid(taper?.xz ?? line, nowhere, plaza, rows), tips: s.e });
