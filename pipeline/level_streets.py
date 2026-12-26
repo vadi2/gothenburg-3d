@@ -405,7 +405,7 @@ def main(data, raw):
     # Where nothing moves
     keep, decks, tunnels, passages = {"bridge": [], "landing": [], "tunnel": [], "water": [], "pool": [], "tram": []}, [], [], []
     for s in segments:
-        if (s.get("br") or s.get("tu")) and len(s["p"]) > 2:
+        if (s.get("br") or s.get("tu")) and len(s["p"]) > 2 and not bridges_over_streets.over_cutting(s):
             line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
             if s.get("tu"):
                 (passages if s.get("fl") else tunnels).append(line)

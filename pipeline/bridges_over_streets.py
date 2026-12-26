@@ -13,8 +13,9 @@ from shapely.geometry import LineString
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from pack import write_layer  # noqa: E402
 
-# The name of the street below, its box x0, y0, x1, y1 in m, how far to each side of its middle the bridges reach, m: beyond the slopes, onto level ground
-CUTTINGS = [("Södra Sälöfjordsgatan", (-3860, 700, -3820, 760), 19.0)]
+# The name of the street below, its box x0, y0, x1, y1 in m, how far to each side of its middle the bridges reach, m: beyond the slopes, onto level ground; and how
+# high they lie above it, dm: "cl" of the street. With the usual room below, the trams would come down to the stop beside the cutting on a ramp, and its platforms were gone.
+CUTTINGS = [("Södra Sälöfjordsgatan", (-3860, 700, -3820, 760), 19.0, 43)]
 
 
 def line_of(s):
@@ -27,7 +28,13 @@ def within(s, box):
 
 def at_foot(s):
     """A footway at the foot of the slope of one of CUTTINGS: level_streets.py lays it as level as a cycle path."""
-    return s.get("c") == "footway" and any(within(s, box) for _, box, _ in CUTTINGS)
+    return s.get("c") == "footway" and any(within(s, box) for _, box, *_ in CUTTINGS)
+
+
+def over_cutting(s):
+    """A bridge over one of CUTTINGS: the scan has the ground on both sides right up to it, so level_streets.py need not keep off its ends."""
+    x, y = line_of(s).interpolate(0.5, normalized=True).coords[0]
+    return bool(s.get("br")) and any(x0 * 10 < x < x1 * 10 and y0 * 10 < y < y1 * 10 for _, (x0, y0, x1, y1), *_ in CUTTINGS)
 
 
 def piece(s, a, b):
@@ -50,11 +57,14 @@ def piece(s, a, b):
 def fix(segments):
     """Returns how many bridges it made."""
     made = 0
-    for name, (x0, y0, x1, y1), half in CUTTINGS:
+    for name, (x0, y0, x1, y1), half, high in CUTTINGS:
         inside = [s for s in segments if s["t"] == "road" and s.get("tu") and within(s, (x0, y0, x1, y1))]
         below = [s for s in inside if s.get("n") == name]
+        if not below:  # done before
+            continue
         # as wide as the open piece of the street that begins or ends where it does
         ends = {tuple(q) for s in below for q in (s["p"][:2], s["p"][-2:])}
+        below += [s for s in segments if s.get("n") == name and not s.get("tu") and within(s, (x0, y0, x1, y1))]  # what the map has in the open between two tunnels
         beside = next((s for s in segments if s.get("n") == name and s.get("w") and ends & {tuple(s["p"][:2]), tuple(s["p"][-2:])}), {})
         for street in below:
             way = line_of(street)
@@ -64,6 +74,7 @@ def fix(segments):
                     continue
                 at = line.project(line.intersection(way).centroid)
                 a, b = at - half * 10, at + half * 10
+                assert 0 < a and b < line.length and "e" not in s, "a bridge at the end of a street, or a street with a loose end: not needed so far"
                 if s["t"] == "rail":
                     spans = sorted([s["bs"][i:i + 2] for i in range(0, len(s.get("bs", [])), 2)] + [[round(a), round(b)]])
                     s["bs"] = [v for span in spans for v in span]
@@ -73,6 +84,7 @@ def fix(segments):
                     s.update(piece(s, 0, a))
                 made += 1
         for street in below:
+            street["cl"] = high
             if "w" in beside:
                 street["w"] = beside["w"]
         for s in inside:  # the street and the footways beside it lie in the open, on the ground

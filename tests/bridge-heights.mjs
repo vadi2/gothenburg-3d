@@ -168,9 +168,9 @@ const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flat
   const street = [-760, -750, -740, -730, -720, -710].map((z) => heightAt(-3839.5, z)), span = Math.max(...street) - Math.min(...street);
   check('Södra Sälöfjordsgatan runs level below its bridges', Math.max(...street) < 19.3 && span < 1, `${street.map((y) => y.toFixed(1)).join(', ')} m`);
   const over = [['cycleway', -753], ['secondary', -744.5], ['secondary', -734.5], ['cycleway', -727], ['tram', -710.7], ['tram', -706.6]].map(([c, z]) => deckAt(c, -3839.5, z) ?? NaN);
-  check('and all six of them lie little above the ground beside it, at 22.7 m', over.every((y) => y > 22.5 && y < 24.2), `${over.map((y) => y.toFixed(1)).join(', ')} m`);
-  const beside = [[-3885, -732.7], [-3790, -747], [-3790, -720]].map(([x, z]) => up(x, z));
-  check('with no ramp up to them', Math.max(...beside) < 0.6, `${beside.map((h) => h.toFixed(1)).join(', ')} m above the ground`);
+  check('and all six of them lie as high as the ground beside it, 22.7 m', over.every((y) => y > 22.4 && y < 23.2), `${over.map((y) => y.toFixed(1)).join(', ')} m`);
+  const beside = [[-3885, -732.7], [-3790, -747], [-3795, -717.8], [-3808, -714.5], [-3870, -699.4], [-3880, -697]].map(([x, z]) => up(x, z));
+  check('with no ramp up to them, or the tram stop beside the cutting has no platforms', Math.max(...beside) < 0.1, `${beside.map((h) => h.toFixed(1)).join(', ')} m above the ground`);
 }
 {
   const y = deckAt('service', 201, -396);
