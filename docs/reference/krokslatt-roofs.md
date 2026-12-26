@@ -26,6 +26,17 @@ What the walls look like was not checked here, but for the preschool below. The 
 | 1780,2645, the bent block | Slate grey wings with small white vents, no roof windows. In the court paving round beds with shrubs, a deck along the eastern wing. | The same; the outlines of the beds to about a metre, what grows there is a guess |
 | 1582,2566, 1569,2509 and 1557,2626, Buråsskolan | Grey sheet, pale green chimneys along the ridge, a strip of copper at the bend, 1586,2561 | The same |
 | 1995,2822; 2002,2853; 2018,2882, the black offices | Dark flat roofs, two white rooms for machines on each | The same. Their place across the house is a guess: here the photo leans the other way, by about 5 m. |
+| 1005,2497 and 967,2486, two new houses by the park | Hipped roofs of pale grey sheet, not flat; solar cells to the south and on both sides of the long wing | The same; how steep they are is a guess |
+| 917,2500 | A white flat building against the villa, about 12 by 16 m, with a light of pale blue glass: a pool hall by the look of it. The survey does not have it. | The same, 5 m high (from its shadow, roughly) |
+| 1549,2763; 1479,2795 | Brown to the north, four fields of solar cells over the whole southern slope, white chimneys | The same |
+| 1329,2729 | Orange tiles; bright red flat dormers: four small and two broader to the street, four broad and two small to the garden. The broad ones have an opening in them, perhaps a loggia. | The same without the openings |
+| 1369,2758 | Orange tiles, six pointed dormers under the same tiles to the east, four to the west; four broad chimneys, pinkish | The same |
+| 1400,2738 | Orange-red tiles, narrow pale blue dormers on both sides of both wings, 25 in all | The same; in the photo their tops are round, here flat |
+| 1202,2660; 1219,2682; 1237,2704; 1154,2702 | Reddish brown tiles; on each of the first three, on the side to the north-east, a white flat top about 8 by 5 m that throws a shadow; on the long one three such, one of them pinkish | Broad flat dormers in these colours: what is under them is a guess |
+| 1383,3010 | Red-brown tiles, broad dormers under dusty pink sheet, six to each side | The same |
+| 1379,2540 | A villa with a planted flat roof, a round white room on it, white slats over the terraces | The same |
+| 1280,2874, the shops | Brown felt; in the east a grey strip along the south side, machines along the middle | One height |
+| 1865,2844; 1759,2879; 1734,2941; 1787,2940; 1832,2928; 1878,2915; 1699,2963; 1843,3110; 1667,3048; 1186,2771; 1217,2774 | Chimneys along the ridge, four to eleven to a house, and no roof windows | The same |
 
 ## Doors of the black offices
 
@@ -38,5 +49,8 @@ The colour of the tiles on 120 roofs is measured on the same photo: the brighter
 city's tiles, so these houses keep more of their own colour (`KEPT` in `src/buildings/districts/krokslatt-tiles.js`). Six are grey (there all pixels
 count) though the tables called them brown or red. Of three called dark, two are orange and one is brown.
 Fourteen more roofs carry solar cells, placed in the frame of each house to about half a metre. At 1332,3220 something dark lies on the roof that may be cells; it is left out.
+
+Twenty-five more roofs were nearly black in the game, because a table called them dark. The photo has them grey, blue-grey or almost white (1281,2314 and 1345,2435), so they now have the
+colour that `pipeline/roof_colours.py` reads there. Where the two slopes differ (1296,2511; 1311,2547) the sunny one counts.
 
 The preschool at 1354,2918 has mint green walls, seen because the photo leans, and is 8 m high (survey), so two storeys. Its windows are a guess.
