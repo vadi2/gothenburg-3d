@@ -11,7 +11,7 @@ import { readLayer } from './lib/sense.mjs';
 const HIGH = 1.1;     // m, as far down as steps reach (stepModel in attached.js)
 const HANGING = 5;    // doors above that: 1 on 25 December, 129 before entrances were sunk to the ground
 const DEEP = 0.8, SUNK = 3; // m that a threshold may lie below the ground, and doors that lie deeper: 0 on 25 December, 306 before
-const EARTH = 0.25, UPHILL = 280; // the same for a door that only stands in the earth: 246 on 26 December, 1293 before those came up to the ground
+const EARTH = 0.25, UPHILL = 0.007; // the same for a door that only stands in the earth, as a share of all doors, because every new quarter adds some: 0.5 % on 26 December, 2.4 % before those came up to the ground
 const DOORS = 42000;  // that there must be at least: a door left out does not hang either
 const LOWEST = 0.4, BURIED = 215; // share of a wall under 3 m that shows above the ground at its corners, and corners that show less: 181 on 26 December and room for new ground, 1148 when sheds start at their lowest corner
 const TALL = 45;      // dm, from here on a house is not low
@@ -66,7 +66,7 @@ const checks = [
   [doors.size >= DOORS, `${doors.size} street doors (at least ${DOORS})`],
   [hanging.length <= HANGING, `${hanging.length} of them more than ${HIGH} m above the ground (at most ${HANGING})`],
   [deep.length <= SUNK, `${deep.length} of them more than ${DEEP} m below it (at most ${SUNK})`],
-  [uphill <= UPHILL, `${uphill} of them more than ${EARTH} m below it (at most ${UPHILL})`],
+  [uphill <= UPHILL * doors.size, `${uphill} of them more than ${EARTH} m below it (at most ${(UPHILL * 100).toFixed(1)} %)`],
   [buried.size <= BURIED, `${buried.size} corners of low houses with less than ${LOWEST * 100} % of the wall above the ground (at most ${BURIED})`],
   [speckled <= SPECKLED, `${speckled} stretches of wall where the ground lies right on a limit of the shader, so that cellar windows would speckle (at most ${SPECKLED})`],
 ];
