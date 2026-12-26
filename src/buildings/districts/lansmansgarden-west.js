@@ -3,7 +3,7 @@
 // have the colour of those that do. East of here: biskopsgarden.js. docs/reference/lansmansgarden-west.md.
 import { INDUSTRY, LAMELLA } from '../styles.js';
 import { LOOKS as DECKS } from './parking-west.js';
-import { nameLooks, settleHouses } from './settle.js';
+import { houseAt, nameLooks, settleHouses } from './settle.js';
 
 const EAST = [1, 0], WEST = [-1, 0], SOUTH = [0, -1], NORTH = [0, 1];
 const YELLOW = ['#e3cf97', '#dfc98e'], BRICK = ['#a9705c'], CREAM = ['#e6d5a6', '#e0cd9b'], WHITE = ['#e4e2da', '#dedbd1'], PEACH = ['#dfb894'];
@@ -63,11 +63,16 @@ export const { LOOKS, named: HOUSES } = nameLooks('lansman', [
   ...of(DECKS.parkSmall, [[-4686, -3143], [-4699, -2994], [-4418, -3340], [-4545, -2807]]),
 ]);
 
+/** Height of the ground floor in the game, m: two on the rock above the road, found by pipeline/house_floors.py (its area hisingen-west). */
+const FLOORS = [[-4057, -3273, 49.3], [-4039, -3212, 55.4]];
+
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
     const look = LOOKS[b.look];
     if (!look) continue;
+    const floor = houseAt(FLOORS, b.r[0]);
+    if (floor) b.floor = floor[2];
     b.rs = look.roof; // read off the photo; the map has flat roofs on hipped houses
     if (look.deck) b.rc = undefined; // as in parking-west.js
   }
