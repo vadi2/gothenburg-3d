@@ -31,7 +31,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 import canopy
 from build_city import CLIP, polys, rings, write
 from level_streets import WIDTH  # noqa: E402
-from build_trees import BELT_ROOM, BELTS, FLANKS, GRID, HILLS, HOLLOWS, MIXED, ROWS, STRIP, THICKETS, TRAINED
+from build_trees import BELT_ROOM, BELTS, FLANKS, GRID, HILLS, HOLLOWS, MIXED, ROWS, SAPLINGS, STRIP, THICKETS, TRAINED
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
 
 PHOTO = f"{SITE}/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_2025&styles=&crs=CRS:84&format=image/jpeg&width=2000&height=2000&bbox="
@@ -42,6 +42,7 @@ FAR = 14                           # m from any mapped tree: a lawn there is ope
 SAME = 3.0                         # m between a surveyed tree and a mapped one that are the same tree
 WALL = 1.5                         # m from a house: nearer, a surveyed tree is taken for gone
 FELLED = [(-1844, -4083.2), (354.4, -441.2)]  # m, y north up: surveyed trees that the photo of 2025 no longer shows (a pit in a playground's paving; before the gate of Trädgårdsföreningen)
+SHADED = [(3253.6, 37.6), (3257.6, 38.4)]  # m, y north up: here the shadow of a house on gravel was taken for evergreens
 EDGE, ASIDE = 0.5, 7               # m: a crown's top this far inside the carriageway, this near to a mapped tree, is no tree of its own
 CRANES = [(-801, 146.8)]           # m, y north up: harbour cranes that the laser took for trees
 LEAST, HOLE = 500, 200             # m2: smaller patches of crowns are left out (single trees are surveyed, and shadows of houses look alike), and smaller gaps in them
@@ -272,8 +273,8 @@ def main(raw="data-raw", out="public/data"):
     x0, y0, x1, y1 = (v / 10 if abs(v) > 9999 else v for v in layer("meta")["extent_m"])
     here = (city[:, 0] > x0) & (city[:, 0] < x1) & (city[:, 1] > y0) & (city[:, 1] < y1)
     city, needle = city[here], needle[here]
-    # On the hills that build_trees.py fills up, a surveyed tree takes the place of an added one
-    filled, real = shapely.union_all([MIXED[0], *(g for g, _ in HILLS)]), cKDTree(city)
+    # On the hills and the shore that build_trees.py fills up, a surveyed tree takes the place of an added one
+    filled, real = shapely.union_all([MIXED[0], *(g for g, _ in HILLS + SAPLINGS)]), cKDTree(city)
     for name in sorted(set(MIXED[1])):
         q = np.array(data["trees"][name]).reshape(-1, 2)
         data["trees"][name] = [int(v) for v in q[~(shapely.contains_xy(filled, q / 10) & (real.query(q / 10)[0] <= SAME))].ravel()]
@@ -368,6 +369,7 @@ def main(raw="data-raw", out="public/data"):
     spot = spot[cKDTree(np.concatenate([known, city[new]])).query(spot)[0] > 3.4]
     # Outside woods only where the photo also has the look of crowns: shadows of houses are as dark as spruces
     spot = spot[np.kron(crowns, np.ones((CELL // FINE,) * 2, bool))[square(spot)] | shapely.contains_xy(forest, spot)]
+    spot = spot[cKDTree(SHADED).query(spot)[0] > 1]
     print(f"{dropped} mapped trees were evergreens; {len(spot)} added")
     for sort, g in ROWS:  # a surveyed one that stands in such a row is one of it
         mine = new & ~needle & shapely.contains_xy(g, city)
