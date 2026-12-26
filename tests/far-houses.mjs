@@ -145,6 +145,17 @@ const outside = overEdge(upNorth, kortedala.YARDS);
 check(!outside.length, `none of those more than 0.3 m over the edge of its asphalt${outside}`);
 const crossing = inStreet(upNorth);
 check(!crossing.length, `none of those more than half a metre in a street${crossing}`);
+// The allotment garden in the wood east of it, kortedala-allotments.js
+const garden = await import('../src/yards/kortedala-allotments.js'), { CROPS } = await import('../src/yards/allotments.js'), grown = Object.fromEntries([...CROPS, 'greenhouse', 'shed', 'collars', 'table', 'compost', 'barrel'].map((k) => [k, []])), dug = garden.placeFarAllotments(grown);
+const planted = Object.entries(grown).flatMap(([kind, list]) => list.map((o) => ({ kind, ...o }))), ways = [...garden.GARDEN_GRAVEL.map((r) => r.flat()), ...garden.GARDEN_YARDS.map(([r]) => r.flat())];
+const misplaced = planted.filter(({ x, z }) => inside(x, z) || ways.some((r) => pointInRing(x, z, r)) || !garden.FIELDS.some((r) => pointInRing(x, z, r.flat()))), stands = baysOf(garden.GARDEN_ROWS);
+check(dug.length > 60 && planted.length > 400 && !misplaced.length, `${dug.length} plots with ${planted.length} beds, greenhouses and so on in the allotments of Kortedala, none in a hut or on a path${misplaced.map((o) => ` ${o.kind} ${Math.round(o.x)},${Math.round(o.z)}`)}`);
+check(![...strays(stands, garden.GARDEN_YARDS, inside), ...overEdge(stands, garden.GARDEN_YARDS)].length, 'and the four cars there stand on their asphalt');
+// The pitches, car parks and school yards at Kviberg, kviberg-grounds.js
+const grounds = await import('../src/yards/kviberg-grounds.js'), byPitch = baysOf(grounds.GROUND_ROWS), unpaved = [...strays(byPitch, grounds.GROUND_YARDS, inside), ...overEdge(byPitch, grounds.GROUND_YARDS), ...inStreet(byPitch)];
+check(byPitch.length > 500 && !unpaved.length, `${byPitch.length} bays beside the pitches at Kviberg, on their asphalt, in no house and no street${unpaved}`);
+const shut = [...grounds.GROUND_THINGS, ...grounds.GROUND_PLAY.map(([, ...at]) => at)].filter(([x, z]) => inside(x, z) || lanes.some(([x0, z0, x1, z1, half]) => distSqToSegment(x, z, x0, z0, x1, z1) < half ** 2));
+check(grounds.GROUND_THINGS.length > 500 && !shut.length, `goals, fences, masts, nets and what one plays on there stand in no house and no street${shut.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
 const square = kortedala.SQUARE_DECK, level = baysOf(square.rows), rim = square.ring.flat();
 check(level.length > 40 && level.every(({ x, z, ax, az }) => ENDS.every((d) => pointInRing(x + ax * d, z + az * d, rim))) && square.ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))), `${level.length} bays on the deck beside the square from end to end, which has the outline of its house`);
 // Those in the works' yards by the river, kviberg-yards.js
