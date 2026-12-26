@@ -204,7 +204,11 @@ export default {
           if (p.d < 60 + STEP && r.top === undefined && r.kind !== 'wild') soils.push(p);
         }
       }
-      for (const kind in near) for (const k in near[kind]) fill(meshes[kind][k], near[kind][k]);
+      for (const kind in near) {
+        const { fine, far } = near[kind], room = meshes[kind].fine?.instanceMatrix.count ?? Infinity;
+        if (fine.length > room) far.push(...fine.sort((a, b) => a.d - b.d).splice(room)); // more than fit up close: the farthest of them plainer, not gone
+        for (const k in near[kind]) fill(meshes[kind][k], near[kind][k]);
+      }
       fill(beds, soils, true);
       fill(roses, open, false, true);
       fill(flowers, near.bush.loose.filter((p) => p.bloom && p.bloom !== PURPLE), false, true);
