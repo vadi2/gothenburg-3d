@@ -1,4 +1,4 @@
-// The works on both sides of the street west of Biskopsgården's works, beyond the edge of the height grid, x -5170 to -5000, z -177 to 235: a hall of seven roofs side by side with a brick front, a hall of 85 m,
+// The works on both sides of the street west of Biskopsgården's works, beyond the edge of the height grid, x -5211 to -5000, z -177 to 235: a hall of seven roofs side by side with a brick front, a hall of 85 m,
 // workshops, stores. Outlines are traced on the city's aerial photo of 2025, roofs read off it; heights by their shadows, the walls are a guess, docs/reference/biskopsgarden.md. The houses are in public/data/far-houses.json; the car parks: src/yards/far/works-west.js.
 import { INDUSTRY, MODERN } from '../styles.js';
 import { all, nameLooks, settleHouses } from './settle.js';
@@ -30,6 +30,7 @@ const { LOOKS, named } = nameLooks('worksWest', [
   [-5146.5, -38.4, hall(GREY, '#3f464c')],
   [-5108.8, -37.7, hall(PALE, '#7c8992')],
   ...all(gabled(YELLOW, '#686e72', 0.1, EAST), [[-5151.5, -21.1], [-5152, 18.5]]),
+  [-5198.2, -8.2, gabled(PALE, '#737f87', 0.1, EAST)], // the builders' hall in their yard
   [-5100.2, -1.7, hall(YELLOW, '#6c7981')],
   [-5115, -5.6, hall(YELLOW, '#66737b')],
   [-5112.8, 14.4, hall(YELLOW, '#65727a')],

@@ -78,6 +78,9 @@ import * as hagenShops from './hagen-shops.js';
 import * as hagenCoast from './hagen-coast.js';
 import * as pavelundWest from './pavelund-west.js';
 import * as onnered from './onnered.js';
+import * as bergsjonEast from './bergsjon-east.js';
+import * as utbyEast from './utby-east.js';
+import * as partilleWest from './partille-west.js';
 import * as grimmeredAllotments from './grimmered-allotments.js';
 import * as grimmeredsBySheds from './grimmereds-by-sheds.js';
 import * as westernVillas from './western-villas.js';
@@ -354,7 +357,10 @@ import * as topasgatan from './topasgatan.js';
 // T62
 // T63
 // T64
+import * as mappedFar from './mapped-far.js';
 // T65
+import * as hokalla from './hokalla.js';
+import * as tuveTop from './tuve-top.js';
 // T66
 // T67
 // T68
@@ -431,7 +437,10 @@ const DISTRICTS = [
   // T62
   // T63
   // T64
+  mappedFar, // only looks
   // T65
+  hokalla,
+  tuveTop,
   // T66
   // T67
   // T68
@@ -455,6 +464,7 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   onnered,
+  bergsjonEast, utbyEast, partilleWest, // before westernVillas, which takes every roof that has no look yet
   skalltorpNorth, // before westernVillas: rows with roofs of their own
   grimmeredAllotments, // before westernVillas
   westernVillas, // after grimmered, and before grimmeredAnnexes
