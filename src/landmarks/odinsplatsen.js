@@ -178,14 +178,21 @@ export function squareWater() {
 /** The café in the outline of the map, `ring` as local corners: dark frames and glass from the floor to the eaves, and a low roof whose sides meet in one point. */
 export function buildCafe(THREE, p, ring, drop) {
   const eaves = 2.9, wide = 0.55, peak = [0.2, 4.35, -1.2], n = ring.length, turn = ring.reduce((s, [x, z], i) => { const [u, v] = ring[(i + 1) % n]; return s + x * v - u * z; }, 0) > 0 ? 1 : -1;
-  p.prism(ring, -drop, 0.32, DARK, DARK);
+  p.prism(ring, -drop, 0.1, PLINTH, PLINTH);
+  p.prism(ring, 0.1, 0.32, DARK, DARK);
   p.prism(ring, 0.32, eaves, GLASS, DARK);
   const sides = ring.map(([ax, az], i) => { const [bx, bz] = ring[(i + 1) % n], L = Math.hypot(bx - ax, bz - az); return { ax, az, L, ux: (bx - ax) / L, uz: (bz - az) / L, ox: (turn * (bz - az)) / L, oz: (-turn * (bx - ax)) / L }; });
-  for (const { ax, az, L, ux, uz, ox, oz } of sides) {
-    const m = Math.max(1, Math.round(L / 1.15)), basis = new THREE.Matrix4().makeRotationY(-Math.atan2(uz, ux));
+  const front = sides.reduce((s, t) => (t.az + (t.uz * t.L) / 2 > s.az + (s.uz * s.L) / 2 ? t : s)); // looks at the pool
+  for (const side of sides) {
+    const { ax, az, L, ux, uz, ox, oz } = side, m = Math.max(1, Math.round(L / 1.15)), basis = new THREE.Matrix4().makeRotationY(-Math.atan2(uz, ux));
     const bar = (w, h, d, along, y) => p.add(new THREE.BoxGeometry(w, h, d), DARK, basis.clone().setPosition(ax + ux * along + ox * 0.03, y, az + uz * along + oz * 0.03));
     for (let i = 0; i <= m; i++) bar(0.09, eaves - 0.3, 0.1, (L * i) / m, (eaves + 0.3) / 2);
     bar(L, 0.08, 0.1, L / 2, 2.2); bar(L, 0.36, 0.14, L / 2, eaves - 0.18); bar(L, 0.1, 0.12, L / 2, 0.36);
+    if (side !== front) continue;
+    const w = L / m, mid = w * (Math.floor(m / 2) + 0.5); // a glass door with a dark foot, in the bay in the middle
+    for (const s of [-1, 1]) bar(0.13, 2.1, 0.16, mid + s * (w / 2 - 0.1), 1.15);
+    bar(w, 0.24, 0.16, mid, 0.22);
+    p.add(new THREE.BoxGeometry(0.035, 0.7, 0.05), STEEL, basis.clone().setPosition(ax + ux * (mid + w / 2 - 0.24) + ox * 0.14, 1.15, az + uz * (mid + w / 2 - 0.24) + oz * 0.14));
   }
   const eave = ring.map(([x, z], i) => { // pushed out along both walls that meet here
     const a = sides[(i + n - 1) % n], b = sides[i], k = wide / (1 + a.ox * b.ox + a.oz * b.oz);
