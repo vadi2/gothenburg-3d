@@ -20,7 +20,14 @@ Outlines come from Overture Maps, eaves from the city's base map, roofs and what
 - The walls of the five new houses at Björkhöjdsgatan: no photo of them from the ground was found.
 - The colour of each villa's walls; the walls of the preschool and of both shops; doors and windows of the row houses.
 - How often a balcony comes along a slab, and which way those at (-4137, 6049) and (-4115, 6087) face.
-- Heights without a survey behind them: the villa at (-4211, 6155), 3 m, and the parking deck at (-4228, 6482), as high as the other one.
+- Heights without a survey behind them: the villa at (-4211, 6155), 3 m.
+- Which play thing stands on which sand, how wide each path is, and which of the counted cars stands in which bay.
+
+## What lies between the houses
+
+Car parks, squares, play courts and bays: traced off the photo of 2025, `src/yards/far-yards-tynnered.js` and `PAVED` in `pipeline/tynnered_ground.py`. Paths and drives: Overture's lines.
+The parking decks: the city's survey has their roofs at 28.6 and 22.3 m, level with the street at the higher end. The game's ground is coarser there (48 m) and reaches 23.1 m beside the western one, which therefore stands 1.2 m too high.
+The residential streets are missing: the ground beyond the map draws only the larger ones (Team A).
 
 ## South of z 6752
 

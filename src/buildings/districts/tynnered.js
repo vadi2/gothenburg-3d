@@ -79,7 +79,10 @@ const { LOOKS, named } = nameLooks('tynnered', [
   ...all(garage('#8d8f8a', '#66716f', [-0.87, -0.5]), [[-4228.9, 6370.6], [-4256.3, 6386.1], [-4283.8, 6402.0]]),
   ...all({ style: PLAIN, walls: ['#e3dfd4'], roof: 'gabled', tiles: 1, pitch: 0.3, shut: 1 }, [[-4382.1, 6613.4], [-4345.8, 6710.0]]), // the stores between the cars at Grevegårdsvägen
   ...all(garage('#d9c3b8', '#c7a49c'), [[-4362.8, 6620.1], [-4330.9, 6706.8]]), // bins
-  ...all(deck, [[-4059.7, 6388.5]]), [-4228.5, 6482.1, deck, 29, 1],
+  // The two parking decks. The city's survey has their roofs at 28.6 and 22.3 m, level with the street at the higher end; the game's coarser ground reaches 23.1 m there, so the second is a metre higher than it is
+  [-4059.7, 6388.5, deck, 34, 1], [-4228.5, 6482.1, deck, 53, 1],
+  [-4107.4, 6280.8, low('#e4e0d6', '#b05a4c')], // the kiosk
+  ...[[-4396.6, 6256.6], [-4394.1, 6234.9], [-4403.1, 6253.9]].map(([x, z]) => [x, z, garage('#8a7763', '#66704e'), 28, 1]), // Smyckegården's bicycles, under roofs of sedum: boards are a guess
   [-4468.5, 6620.2, low('#d9d9d4', '#69757b', { shop: { to: [[-0.86, 0.51]], h: 2.8, canopy: '#dfe1dd', portal: null, min: 12 } })], // the shop of the petrol station
   [-4439.6, 6658.9, low('#a8795c', '#66757c', { brick: 1 })], // a preschool
   [-4024.4, 6723.1, { style: PLAIN, walls: ['#e3dfd4'], roof: 'hipped', tiles: 1, felt: '#bd7f60', pitch: 0.4, shut: 1 }], // the wash-house
