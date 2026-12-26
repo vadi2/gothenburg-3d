@@ -94,6 +94,7 @@ import * as hogsbohojd from './hogsbohojd.js';
 import * as harlanda from './harlanda.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
+import * as mariaplan from './mariaplan.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
 import * as harasgatan from './harasgatan.js';
 import * as majornaForties from './majorna-forties.js';
@@ -313,6 +314,7 @@ const DISTRICTS = [
   gamlestaden,
   garda,
   graberget,
+  mariaplan,
   grimmered,
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
