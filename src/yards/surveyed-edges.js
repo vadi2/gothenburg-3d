@@ -20,6 +20,7 @@ const NORDHEM = [-1058, 1370, -960, 1502]; // round Nordhemsskolan: high walls a
 const STAIR = 5; // m: shorter railings belong to stairs
 const ALONE = 2.4; // m: a fence of which a part is missing goes if what stands is shorter than this,
 const JOINT = 0.6, BEFORE = 2.6; // joins no other fence, hedge or wall within so many metres, and has a door within so many
+const LONE = 3; // m: a railing shorter than this that joins nothing goes without a door too: what is left beyond a path that the game leads through it. Pickets may stand between a gate and a drive
 const TO_GATE = 3.5, STUB = 0.6; // m from where it was thought to be to the surveyed line; of a row beside a gate, at least
 const ROUND = Array.from({ length: 8 }, (_, k) => [0.9 * Math.cos((k * Math.PI) / 4), 0.9 * Math.sin((k * Math.PI) / 4)]); // m; further than ASIDE
 const ORDER = { wall: ['wall', 'blocks'], hedge: ['hedge'], fence: ['fence', 'steel', 'railing'] }, ASIDE = [0, 0.35, -0.35, 0.65, -0.65], ON_WALL = 0.45; // what stands there first counts; m
@@ -228,19 +229,19 @@ function joined(r, q) {
   return ends(r, q) || ends(q, r);
 }
 
-/** Takes away (len 0) what stands of a fence that is not whole if it is short, joins nothing and has a door close by: a metre of pickets alone before the steps. near: a Grid of rows. */
+/** Takes away (len 0) what stands of a fence that is not whole if it is short, joins nothing and has a door close by: a metre of pickets alone before the steps. Of railings, all that is short and joins nothing. near: a Grid of rows. */
 function dropStubs(rows, near, doors, taken) {
   const byDoor = (r) => doors.near(r.x, r.z, BEFORE).some((d) => Math.hypot(d[0] - r.x, d[1] - r.z) < BEFORE);
   for (const row of rows) {
     if (!row.len || !(row.line?.cut > 0.5)) continue;
     const run = [row];
     let long = row.len;
-    for (let i = 0; i < run.length && long < ALONE; i++) for (const q of near.near(run[i].x, run[i].z, LONGEST)) {
+    for (let i = 0; i < run.length && long < LONE; i++) for (const q of near.near(run[i].x, run[i].z, LONGEST)) {
       if (!q.len || run.includes(q) || !joined(run[i], q)) continue;
       run.push(q);
       long += q.line ? q.len : Infinity; // anything but a surveyed fence holds it
     }
-    if (long >= ALONE || !run.some(byDoor)) continue;
+    if (long >= LONE || (!run.every((r) => r.kind === 'railing') && (long >= ALONE || !run.some(byDoor)))) continue;
     for (const r of run) {
       const { data, kinds } = taken;
       for (const o of taken.near(r.x, r.z, r.len / 2 + 0.1)) if (kinds[data[o + 2]] === r.kind && spotOf(data[o], data[o + 1], r)) data[o] = Infinity; // a gate stands only between two spots that are taken: see gardens.js
