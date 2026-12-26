@@ -4,9 +4,9 @@ import { nameLooks, settleHouses } from './settle.js';
 import { DECK, NURSERY, WHITE, floorsOf, pinDecks, slab } from './backa.js';
 import { DECKS } from '../../yards/far/backa-top.js';
 
-const NOWHERE = 99, EAST = [1, 0], SOUTH = [0.1, 1], WEST = [-1, 0];
+const NOWHERE = 99, EAST = [1, 0], SOUTH = [-0.2, -0.98], WEST = [-1, 0]; // east and north
 const BLUE_GREY = '#5e6c76', DARK = '#4c565d', SOD = '#77603f', BRICK = '#a5644a';
-/** Six to nine floors, a dark roof and stacks of balconies with blue fronts. */
+/** Six to eight floors, the northernmost four: a dark roof and stacks of balconies with blue fronts. */
 const high = (x, z) => [x, z, { ...slab(0, 0, '#d3d5d1', WEST)[2], roof: 'flat', felt: DARK, cap: '#8fb4c6', dress: { stacks: [{ to: WEST, every: 12, w: 4.2, deep: 1.2, rail: '#7fa6b8', field: '#7fa6b8' }] } }];
 /** Three floors with a balcony or a garden for each home, under a hipped roof of blue-grey sheet. */
 const long = (x, z, to) => [x, z, { ...slab(0, 0, '#cfcabf', to)[2], sheet: BLUE_GREY, dress: { stacks: [{ to, every: 6.5, w: 3.6, deep: 1.4, rail: WHITE, field: '#b9b4a8' }] } }, 0, 0, BLUE_GREY];
@@ -27,14 +27,14 @@ export const { LOOKS, named: HOUSES } = nameLooks('backaTop', [
   [893.1, -4778.9, flat('#b9bcb8', '#66757d', { solar: { at: [[881.9, -4787.4, 876.1, -4762.8, 11.5], [905.9, -4781.7, 900.3, -4757.5, 9], [897.6, -4795, 891.6, -4763, 6.5]] } })],
   [880.7, -4742.1, { ...flat('#b8432f', '#b8432f'), roof: 'gabled', pitch: 0.2, sheet: '#b8432f', eaves: 0.1, stack: 0 }, 0, 0, '#b8432f'],
   [894.2, -4696.7, flat('#a9a59b', '#a09e9c', { noPlant: 1 })], [856.8, -4707.4, flat('#8d9599', '#6b7980')],
-  fresh(945.5, -4694.55, '#c9c5ba', SOD, SOUTH),
+  fresh(945.5, -4694.55, '#c9c5ba', SOD, SOUTH, { dress: undefined }),
   // round it
   fresh(905.4, -4856.4, BRICK, '#69767e', SOUTH, { brick: 1 }), fresh(967.7, -4825.25, BRICK, '#69767e', SOUTH, { brick: 1 }), fresh(951.2, -4780.7, BRICK, '#6f6245', SOUTH, { brick: 1 }), fresh(944.6, -4741.75, BRICK, '#69767e', SOUTH, { brick: 1 }),
   fresh(995.9, -4771.95, '#8f9290', '#626f78', SOUTH), fresh(990.9, -4730.95, '#e0c25c', '#e3cd7e', SOUTH, ridged('#e3cd7e')), fresh(990.5, -4705.4, BRICK, '#69767e', SOUTH, { brick: 1 }), fresh(972.4, -4683.7, '#c9c5ba', '#6f7d85', SOUTH),
   fresh(994.3, -4669.75, '#dfe3e2', '#c3d2d6', EAST, ridged('#c3d2d6')), fresh(967.5, -4655.6, '#c5c2b8', '#55656f', SOUTH),
-  fresh(870.5, -4642.4, '#d2cec3', '#5b6a74', SOUTH), fresh(929.8, -4616.75, '#d2cec3', '#5b6a74', WEST), fresh(827, -4634.7, '#c9b394', '#5b6a74', EAST), fresh(841, -4611.35, '#c9b394', '#5b6a74', SOUTH), fresh(868.1, -4618.4, '#d2cec3', '#5b6a74', EAST), fresh(904.8, -4609, '#d2cec3', '#5b6a74', EAST),
+  fresh(870.5, -4642.4, '#d2cec3', '#5b6a74', SOUTH), fresh(929.8, -4616.75, '#d2cec3', '#5b6a74', WEST), fresh(827, -4634.7, '#c9b394', '#5b6a74', EAST), fresh(841, -4611.35, '#c9b394', '#5b6a74', SOUTH), fresh(868.1, -4618.4, '#d2cec3', '#5b6a74', WEST), fresh(904.8, -4609, '#d2cec3', '#5b6a74', EAST),
   // west of the street: two long houses with a ridge, and homes under roofs of sedum
-  fresh(808.1, -4733.95, '#b7bab7', '#46525c', EAST, ridged('#46525c')), fresh(785.6, -4680.5, '#b7bab7', '#46525c', EAST, ridged('#46525c')), fresh(731.5, -4554.65, '#a9a59b', '#555c60', EAST),
+  fresh(808.1, -4733.95, '#b7bab7', '#46525c', EAST, ridged('#46525c')), fresh(785.6, -4680.5, '#b7bab7', '#46525c', EAST, ridged('#46525c')), fresh(731.5, -4554.65, '#a9a59b', '#555c60', [0.87, -0.49]),
   ...[[838, -4854.85], [831.2, -4791.55], [778.9, -4651.45], [768.5, -4628.45], [758.6, -4605.8]].map(([x, z]) => fresh(x, z, '#cfcbc0', SOD, EAST)),
   fresh(677.1, -4570.05, '#8d7a66', '#53595c', SOUTH),
   ...[[877.9, -5039.6], [887.6, -4934.95], [788, -4544.2]].map(([x, z]) => [x, z, DECK]),

@@ -83,7 +83,7 @@ Read off the aerial photo of 2025, the base map and photos of the church; Sägen
 
 ## The north end: Backadalen and Selma Lagerlöfs torg (x 0 to 1003, z -5150 to -4500)
 Read off the aerial photo of 2025, with the city's heights.
-- **The tall slabs by Backadalen (656,-5099; 722,-5059):** six to nine floors, dark flat roofs, blue and white ends; between them and Litteraturgatan a car park of about 130 bays, nearly full at its northern end.
+- **The tall slabs by Backadalen (656,-5099; 722,-5059):** six to eight floors, the northernmost four, dark flat roofs, blue and white ends; between them and Litteraturgatan a car park of about 130 bays, nearly full at its northern end.
 - **East of Litteraturgatan (927,-4986):** six slabs of three floors under hipped roofs of blue-grey sheet, a garden or a balcony for each home on one side. Along the street two low parking decks (878,-5040; 888,-4935).
 - **Selma Lagerlöfs torg (920,-4730), from the 2010s on:** a large public house with solar cells (893,-4779), a small red-orange pavilion on the square, a shop with a car park and a strip of sedum on its roof (894,-4697), offices, a round tower of 18 m with sedum on top (946,-4695). Round it blocks of homes, many with parts of their roofs in brick red, one yellow (991,-4731), one pale blue (994,-4670).
 - **West of the street:** two long dark houses with a ridge (808,-4734; 786,-4681), five small blocks under sedum roofs, then the villas on the hill: orange, brown and grey tiles.
