@@ -32,6 +32,7 @@ import { TORP_FLOORS } from '../src/buildings/districts/karralund.js';
 import FLOORS_DELSJON from '../src/buildings/districts/floors-delsjon.js';
 import { FLOORS as FLOORS_LANSMANSGARDEN } from '../src/buildings/districts/lansmansgarden-west.js';
 import FLOORS_GARAGES from '../src/buildings/districts/floors-garages.js';
+import { FLOORS as FLOORS_LACKAREBACK } from '../src/buildings/districts/lackareback-rest.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
@@ -74,7 +75,7 @@ const EAVES = 0.6; // m
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 const near = (a, b) => Math.abs(a - b) < 0.01;
-FLOORS.push(...FLOORS_KROKSLATT); PANELS.push(...KROKSLATT);
+FLOORS.push(...FLOORS_LACKAREBACK, ...FLOORS_KROKSLATT); PANELS.push(...KROKSLATT);
 
 const HOUSE = [0, 0, 10, 0, 10, 8, 0, 8], box = houseFrame(HOUSE); // its long side runs east, so R is east and U north
 const areas = (text, roof) => solarFields(HOUSE, text, roof).map((f) => signedArea(f.ring));
