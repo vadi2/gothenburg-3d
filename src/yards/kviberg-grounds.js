@@ -3,15 +3,15 @@
 // Guesses: all heights (the masts are off their shadows, to about a metre), and which thing stands on which spot of a playground.
 import { disc } from './brunnsbo-towers.js';
 
-const SAND = '#c9b693', PADEL = '#4a7a5a', PALE = '#aaa593', CHIPS = '#b79d72', OCHRE = '#a98f74', BED = '#5f5a3c', BRICK = '#8f7466', STONE = '#8b8580', SEA = '#4f8791', YELLOW = '#d3bd83', BLUE = '#3f8db0', WHITE = '#dfe2da';
-const TURF = '#4c8052', NEW_TURF = '#3f7d3c', WINTER_TURF = '#4e5e30';
+const SAND = '#b09b74', PADEL = '#41664a', PALE = '#979283', CHIPS = '#a08a63', OCHRE = '#957d64', BED = '#5f5a3c', BRICK = '#8f7466', STONE = '#8b8580', SEA = '#4f8791', YELLOW = '#b9a066', BLUE = '#3f8db0', WHITE = '#dfe2da';
+const TURF = '#55704b', NEW_TURF = '#446d3a', WINTER_TURF = '#4e5e30';
 
 /** Asphalt: rings, the first is the outline. */
 export const GROUND_YARDS = [
   // The car park of the ring hall, with the bed at its southern end left out, and the place in front of that hall
-  [[[4038, -3313], [4080, -3320], [4082.4, -3321], [4112, -3325.6], [4113.6, -3293], [4090, -3290], [4100, -3202], [4103, -3179.2], [4100, -3173.8], [4057, -3171.6], [4051, -3177.6], [4039.2, -3268.4], [4035, -3312]],
+  [[[4038, -3313], [4080, -3320], [4082.4, -3321], [4112, -3325.6], [4113.6, -3293], [4090, -3290], [4100, -3202], [4103, -3179.2], [4101, -3169], [4056, -3168], [4051, -3177.6], [4039.2, -3268.4], [4035, -3312]],
     [[4067, -3177], [4089, -3178], [4091, -3175.4], [4089, -3174.6], [4068, -3173.8]]],
-  [[[3978.4, -3196.2], [4044.6, -3195.4], [4048.4, -3171.6], [3995.4, -3171.6], [3984.6, -3176.2]]],
+  [[[3978.4, -3196.2], [4044.6, -3195.4], [4048.4, -3168], [3985, -3168]]],
   // The long one between the pitches
   [[[4233, -3402], [4260, -3407], [4270.6, -3397], [4299.2, -3310], [4304.6, -3296.6], [4321, -3238.2], [4316.6, -3234], [4293.8, -3225.6], [4288, -3225.6], [4265.4, -3300], [4259, -3326], [4248, -3326], [4246, -3332], [4254, -3334], [4234, -3396]]],
   // Round the school at (4210, -3150), which stands on it, and the nursery school west of the roundabout
@@ -124,13 +124,20 @@ const fence = (ring, high) => ring.flatMap((a, i) => {
 });
 /** A mast, its lamps across the way to the pitch round (x, z). */
 const mast = (x, z, [mx, mz], high = 13.5) => { const turn = TURN([x, z], [mx, mz]) + 90; return [[x, z, 0.22, 0.22, high, turn, STEEL], [x, z, 1.9, 0.3, 0.4, turn, '#c9cdca', high - 0.3]]; };
+/** Nets: the ends of each, and its height with the gap below it. The sand has several courts side by side, which share a line of posts. */
+const net = (a, b, n, high, gap) => Array.from({ length: n + 1 }, (_, k) => { const at = (s) => [0, 1].map((i) => a[i] + ((b[i] - a[i]) * s) / n); return [[...at(k), 0.12, 0.12, high, TURN(a, b), STEEL], ...(k < n ? [[...at(k + 0.5), Math.hypot(b[0] - a[0], b[1] - a[1]) / n, 0.03, high - gap, TURN(a, b), '#59605c', gap]] : [])]; }).flat();
+const middle = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+const NETS = [
+  ...[[[4198.3, -3513.3], [4241.7, -3504.2], 4], [[4187, -3482], [4207, -3480], 2], [[4185, -3459], [4205.6, -3457], 2], [[4162, -3430], [4195, -3428], 3]].flatMap(([a, b, n]) => net(a, b, n, 2.4, 1.4)),
+  ...GROUND_COURTS.filter(([colour]) => colour === PADEL).flatMap(([, [a, b, c, d]]) => net(middle(a, b), middle(c, d), 1, 0.9, 0.05)),
+];
 const MASTS = [
   [[4068, -3343], [4042, -3358], [4048.4, -3319], [4092.4, -3364.8], [4098.4, -3328]], [[4165, -3354], [4128.6, -3311], [4158.4, -3314.6], [4187.4, -3318.8], [4217, -3323], [4117.6, -3383.4], [4147.6, -3385], [4177.2, -3389.6], [4207.2, -3393.6]],
   [[4365, -3326], [4313.6, -3305.6], [4338, -3296], [4360.6, -3286], [4384.4, -3277], [4343.4, -3376], [4367.6, -3365.6], [4391, -3355.6], [4414.4, -3345.6]], [[4316, -4945], [4310, -4922], [4332, -4929.6], [4305.2, -4967], [4291.8, -4962]],
 ];
-/** Goals, fences and masts, as BLOCKS in far-yards-plan.js. */
+/** Goals, fences, masts and nets, as BLOCKS in far-yards-plan.js. */
 export const GROUND_THINGS = [
   ...PITCHES.flatMap(goals), ...PITCHES.slice(0, 3).flatMap(([, ring]) => fence(ring, 3)),
   ...MASTS.flatMap(([middle, ...at]) => at.flatMap(([x, z]) => mast(x, z, middle))),
-  ...GROUND_COURTS.filter(([colour]) => colour === PADEL).flatMap(([, ring]) => fence(ring, 3)),
+  ...GROUND_COURTS.filter(([colour]) => colour === PADEL).flatMap(([, ring]) => fence(ring, 3)), ...NETS,
 ];
