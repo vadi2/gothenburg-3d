@@ -13,9 +13,8 @@ drives and patios in `tuve-top-paving.js` (`pipeline/far_paving.py`, with the ke
 - **Three flats** (-1989, -4956; -1996, -4768; -1958, -4734): 53 by 12.4 m, eaves at 9.2 to 9.9 m, which are three floors above a cellar; paths on the west side, fenced gardens against the wall on the east.
 - **Seven rows of garages** with their gates to the bays before them.
 - **The villas**: roofs read one by one.
-
 - **Streets, footpaths, car parks**: OpenStreetMap. **Drives and patios of the villas**: what is grey and flat in the aerial photos of 2017 to 2025; the tone does not say asphalt or slabs, so where a drive clearly is asphalt it is named by hand.
 
 ## Guesses
 - **Every wall**, window, door and balcony: no photo from the street was at hand. That the balconies of the flats are on the east follows from the gardens there.
-- Which pieces stand on the playgrounds, where only a shadow shows them. In which bays the cars stand; how many there were in a row was counted.
+- Which pieces stand on the playgrounds, where only a shadow shows them. In which bays the cars stand; how many there were was counted in the row by the garages in the south-west, and read off the brightness of the photo in the others.
