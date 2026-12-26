@@ -155,6 +155,7 @@ import * as biskopsgarden from './biskopsgarden.js';
 import * as mistralen from './mistralen.js';
 import * as banersgatan from './banersgatan.js';
 import * as rya from './rya.js';
+import * as ryaRefinery from './rya-refinery.js';
 import * as ryaSewage from './rya-sewage.js';
 import * as ryaTanks from './rya-tanks.js';
 import * as ryaWorks from './rya-works.js';
@@ -188,6 +189,7 @@ import * as krokslattGround from './krokslatt-ground.js';
 import * as krokslattRoofs from './krokslatt-roofs.js';
 import * as krokslattDoors from './krokslatt-doors.js';
 import * as krokslattStacks from './krokslatt-stacks.js';
+import * as krokslattSurvey from './krokslatt-survey.js';
 import * as krokslattTiles from './krokslatt-tiles.js';
 import * as molndalsvagen from './molndalsvagen.js';
 import * as flojelbergsgatan from './flojelbergsgatan.js';
@@ -353,7 +355,7 @@ const DISTRICTS = [
   southOfTheHospital,
   biskopsgarden,
   mistralen,
-  rya, ryaSewage, ryaTanks, ryaWorks,
+  rya, ryaRefinery, ryaSewage, ryaTanks, ryaWorks,
   bifrost,
   gruvgatan,
   hogsbohojd,
@@ -377,6 +379,7 @@ const DISTRICTS = [
   kalleback,
   kallebackOffice,
   kallebackHill,
+  krokslattSurvey, // flats moved onto the survey's outlines, before the tables of Krokslätt
   krokslattGround, // only where the ground floor stands
   krokslattSlope,
   molndalsvagen,
