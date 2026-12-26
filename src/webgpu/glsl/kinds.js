@@ -98,12 +98,15 @@ fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 
   ['bool isPane = vCabin.y > 0.5;', [
     ['if (chrome > 0.0) { fresnel = 0.62 * chrome; outgoingLight *= 1.0 - chrome; }', 'if (chrome > 0.0) fresnel = 0.62 * chrome;'],
     ['outgoingLight *= 1.0 - 0.6 * flakes;', ''],
-    ['outgoingLight += shine;', `if (isPane) { gMirror = 1.0; gRough = 0.03; }
+    ['outgoingLight += shine;', ''],
+    // (by the lamps and not where the shine was: that stands in a block which is compiled away in a program without three's lights)
+    ['outgoingLight += vLamp * glow;', `outgoingLight += vLamp * glow;
+if (vCabin.y > 0.5) { gMirror = 1.0; gRough = 0.03; }
 else if (chrome > 0.0) { gRough = 0.2; gMetal = chrome; }
 else if (bowl > 0.0) { gRough = 0.15; gMetal = bowl; }
 else if (alloy > 0.0) { gRough = 0.35; gMetal = alloy; }
-else if (gloss > 0.5) { gMirror = min(gloss, 1.0); gRough = 0.08; }
-else if (gloss > 0.0) gRough = 0.5;`],
+else if (vGloss * (1.0 - film) > 0.5) { gMirror = min(vGloss * (1.0 - film), 1.0); gRough = 0.08; }
+else if (vGloss > 0.0) gRough = 0.5;`],
   ]],
   // traffic/parked-far.js
   ['diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.34, 0.39), 0.2);', [
