@@ -127,5 +127,5 @@ export const PLANT = ['#a9adad', '#8f9596', '#bcbab2', '#7d8486'];
 export const GLASS = '#9fb4ba';
 export const SEAT = ['#667f94', '#7c8894', '#8f6054'];
 export const SHED_WALLS = ['#7f3f34', '#8a4437', '#8d8375', '#6f7468', '#d9d5c8'];
-// Small unclassified buildings with no house nearby (b.hut): substations, bin sheds, bike sheds, technical huts and kiosks.
+// Service buildings, and small unclassified ones with no house nearby (b.hut): substations, bin sheds, bike sheds, technical huts and kiosks.
 export const HUT_WALLS = ['#565b56', '#6d716c', '#8b8a83', '#5c574f', '#6b5747', '#a7a59c', '#55625b', '#7a6a58']; // sheet metal, concrete, stained boards
