@@ -343,6 +343,7 @@ function* mappedLines({ way, streets, unit, x0, z0 }) {
 const NEARBY = 210; // m beyond the map: as far as the trees of BY_MAP reach, and the allotments of the city, 160 m
 const GARDENS = [[0, -3450, 1003, -2712], [-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
 const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
+GARDENS.push([-4000, -3450, -3250, -2538]); // the west of Tuve and the edge of Biskopsgården south of it
 /** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them.
  * homes: also near the real houses farther out, for the trees there. */
 async function farLines(data, out, byHomes, pause) {
