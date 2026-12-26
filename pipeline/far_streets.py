@@ -76,9 +76,12 @@ def main(raw, data):
 
     bays = shapely.STRtree(shapely.linestrings(np.reshape(json.loads(subprocess.run(["node", "pipeline/far_bays.mjs"], capture_output=True, text=True, check=True).stdout), (-1, 2, 2))))
 
+    # far-yards.js lays these paths, as surveyed
+    graves = shapely.union_all([shapely.Polygon(np.reshape(ring, (-1, 2)) / 10).buffer(0) for place in json.loads((data / "far-cemeteries.json").read_text())["places"] for ring in place["land"]])
+
     def clear(line, name):
-        """The line without what lies in a house, and one of YARDS without what lies across the bays that someone traced off the photo: there the map's aisles are metres off."""
-        half = STREETS[name] / 2
+        """The line without what lies in a cemetery or a house, and one of YARDS without what lies across the bays that someone traced off the photo: there the map's aisles are metres off."""
+        half, line = STREETS[name] / 2, line.difference(graves)
         for things, room in ((walls, half + ROOM if name in NARROW else 0), *([(bays, half)] if name in YARDS else [])):
             line = line.difference(shapely.union_all(things.geometries[things.query(line, "dwithin", room)]).buffer(room))
         return line
