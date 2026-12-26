@@ -11,14 +11,17 @@ dm, x east, y north. Only what the game cannot guess: every street with cars, an
 import json, pathlib, sys
 import osmium
 from shapely.geometry import LineString
+from shapely.ops import unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from beyond_edge_streets import STRIPS
 from build_city import CLIP, proj_geom
 
 STREETS = {"primary", "secondary", "tertiary", "unclassified", "residential", "living_street"}
 ROWS = {"lane", "street_side", "yes", "on_kerb", "half_on_kerb"}   # "separate": drawn by itself, those bays are in bays.json
 SLANTED = {"diagonal", "perpendicular"}                          # not one behind the other: they need more room than a kerb has
 EXACT = 0.4  # m
+AREA = unary_union([CLIP, *(s.buffer(0.1) for s in STRIPS.values())])  # with the streets beyond the old edge
 
 
 def side(tags, name):
@@ -43,7 +46,7 @@ class Streets(osmium.SimpleHandler):
         if 1 not in sides and (0 not in sides or tags["highway"] != "residential"):
             return
         line = proj_geom(LineString([(n.lon, n.lat) for n in w.nodes]))
-        if CLIP.intersects(line):
+        if AREA.intersects(line):
             self.found.append([*sides, *(round(v * 10) for p in line.simplify(EXACT).coords for v in p)])
 
 
