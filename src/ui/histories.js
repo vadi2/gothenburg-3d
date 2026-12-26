@@ -11,7 +11,7 @@ import './histories.css';
 const NEAR = 160;          // m: while riding, signs on what is no further away
 const LEAVE = 220;         // m: the open card goes when the bike is this far from its building
 const APART = 34;          // px between two signs; of two closer ones the nearer building keeps its own
-const HIGH = [3, 7], PIECE = 8; // m above the ground, and the length of a piece of wall: where a sign can hang, seen from the bike
+const HIGH = [3, 7], PIECE = 4; // m above the ground, and the length of a piece of wall: where a sign can hang, seen from the bike. Close to a wall, longer pieces have their middle outside the picture
 const EDGE = 44;           // px: the top edge belongs to the light of the day
 const STEP = 1.5;          // m between two looks along the line of a click
 const FINE = 800, TALLEST = 90, INTO = 0.4; // m: how far away a click is tested against what is drawn, no such building is higher, and from the face of a wall into its house
