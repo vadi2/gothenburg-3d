@@ -17,33 +17,33 @@ export default {
       const { terrain } = ctx;
       if (!terrain?.surfaceAt) return; // the land around did not come
       const lakes = waters.filter(({ kind }) => kind === 'lake'), areas = lakes.map(({ rings }) => area(rings));
+      const there = Object.create(ctx, { heightAt: { value: (x, z) => terrain.surfaceAt(x, z) + lift(terrain, x, z) - UP } }); // as far below the water as on the ponds in the city
       for (const lake of lakes) {
-        const above = lift(lake, terrain) - UP, there = Object.create(ctx, { heightAt: { value: (x, z) => terrain.surfaceAt(x, z) + above } });
         lake.rings.forEach((ring, hole) => {
           const shore = walk(ring, hole > 0);
           for (const p of shore) p.cut = areas.some(({ has }, i) => lakes[i] !== lake && has(p.x + 0.3 * p.nx, p.z + 0.3 * p.nz)); // the map parts some lakes in two
           shore.push(shore[0]);
           for (let i = 0; i < shore.length - 1; i += PIECE) {
             const part = shore.slice(i, i + PIECE + 1), y = terrain.surfaceAt(part[0].x, part[0].z);
-            pieces.push({ part, there, box: new ctx.THREE.Box3().setFromPoints(part.map(({ x, z }) => new ctx.THREE.Vector3(x, y, z))), group: null });
+            pieces.push({ part, box: new ctx.THREE.Box3().setFromPoints(part.map(({ x, z }) => new ctx.THREE.Vector3(x, y, z))), group: null });
           }
         });
         await pause();
       }
-      ctx.onUpdate(shores(ctx, pieces), 'far-shores');
+      ctx.onUpdate(shores(ctx, there, pieces), 'far-shores');
     }, { standard: true });
   },
 };
 
 /** What has to be called in every frame: lets the shores near the eye grow, one piece after the other, and hides the far ones. */
-function shores(ctx, pieces) {
+function shores(ctx, there, pieces) {
   const { edge, plants } = growth(ctx), eye = ctx.camera.position, last = new ctx.THREE.Vector3(Infinity, 0, 0);
   let todo = [];
   const grow = () => {
     const piece = todo.pop();
     if (!piece) return true;
     const wet = { pos: [], col: [], idx: [] }, stands = [[], []], rnd = random(1 + Math.abs(Math.round(piece.part[0].x * 7 + piece.part[0].z * 13)));
-    overgrow(piece.there, piece.part, wet, stands, rnd, true);
+    overgrow(there, piece.part, wet, stands, rnd, true);
     piece.group = new ctx.THREE.Group();
     piece.group.name = 'far-shore';
     piece.group.add(edge(wet), ...plants(stands, rnd));
