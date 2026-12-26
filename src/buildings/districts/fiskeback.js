@@ -13,8 +13,8 @@ const boards = (more) => ({ style: LAMELLA, walls: [RED], plain: 1, stack: 0, ..
 const { LOOKS, named } = nameLooks('fiskeback', [
   // The block that the city wants to build anew: shops in a low hall, offices under a steep roof beside it.
   [-6516.25, 6584.6, boards({ roof: 'flat', felt: '#4f5a63', cap: '#4a4643', noPlant: 1 })],
-  [-6505.3, 6608.3, boards({ roof: 'gabled', pitch: 0.95, sheet: '#c3c6c0' })],
-  [-6574.05, 6554.05, boards({ roof: 'hipped', pitch: 0.2, tiles: 1, felt: TILES })],
+  [-6505.3, 6608.3, boards({ roof: 'gabled', pitch: 0.95, steep: 1, sheet: '#c3c6c0' })],
+  [-6574.05, 6554.05, boards({ roof: 'hipped', pitch: 0.2, tiles: 1, felt: TILES, noPlant: 1 })],
   [-6588.65, 6515.65, { style: LAMELLA, walls: ['#8b9196'], plain: 1, roof: 'flat', felt: '#66727a', cap: '#c9ccca', stack: 0 }],
   ...all(hall(WHITE, '#bfc9ca', 0.1), [[-6424.45, 6679.45], [-6408.3, 6707.65]]),
   [-6468.35, 6730.95, hall(RED, DARK, 0.25)],
@@ -45,6 +45,7 @@ export function settle(buildings) {
     if (!b.look?.startsWith('fiskeback')) continue;
     if (b.words && b.words !== 'flat' && LOOKS[b.look].roof === 'gabled') b.gables = b.words;
     b.tops = houseAt(TOPS, b.r[0])?.[2];
+    if (LOOKS[b.look].steep) b.attic = 1; // windows up in the gables
   }
   return found;
 }
