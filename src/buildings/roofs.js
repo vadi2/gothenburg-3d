@@ -236,9 +236,9 @@ export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, flo
       t.vert(cx + Math.cos(a) * r, yE, -cy - Math.sin(a) * r, 0, H, L, H);
       t.quad();
     }
-    if (skip) { t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK); drum(t, cx, cy, n, turn, r * 0.35, foot - 0.9, r + 0.08, foot, foot); }
+    if (skip) { t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED); drum(t, cx, cy, n, turn, r * 0.35, foot - 0.9, r + 0.08, foot, foot); }
   }
-  t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK);
+  t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED);
   drum(t, cx, cy, n, turn, r + 0.02, yE - 0.1, r + 0.02, top, yE);
   // The cornice is as round as the cap and flares out from inside the flat sides, so neither shows an open underside.
   drum(t, cx, cy, 16, turn, r * 0.86, top - 0.5, r + 0.26, top - 0.12, top);
@@ -393,7 +393,7 @@ export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise, out], ring, y0, yE
   face(0, 0, -1); v(h, -DEEP, yE, 0, H - up, w, G); v(-h, -DEEP, yE, w, H - up, w, G); v(-h, -DEEP, yS, w, H, w, G); v(h, -DEEP, yS, 0, H, w, G); t.quad();
   const b = t.nv; v(h, -DEEP, yS, 0, H, w, G); v(-h, -DEEP, yS, w, H, w, G); v(0, -DEEP, yT, h, H + tip, w, G); t.tri(b, b + 1, b + 2);
   // Underside, and a coping along both slopes that stands a little proud.
-  t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK);
+  t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED);
   face(0, -1, 0); v(-h, 0, foot, 0, 0, w, 9); v(h, 0, foot, w, 0, w, 9); v(h, OUT, foot, w, 0.5, w, 9); v(-h, OUT, foot, 0, 0.5, w, 9); t.quad();
   const C = 0.32, P = OUT + 0.1, top = (C * sl) / h; // as wide as this, and as far out
   for (const e of [-1, 1]) {
