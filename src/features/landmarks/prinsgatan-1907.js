@@ -55,7 +55,8 @@ function shell(f, H, drop, eave, prof, wall, roofHex) {
   for (const [a, b, c] of ShapeUtils.triangulateShape(P2, [])) f.tri(roofHex, all[a], all[b], all[c], [0, 1, 0]);
   for (const e of walls) f.quad(wall, V(e.a, -drop), V(e.b, -drop), V(e.b, eave), V(e.a, eave), [e.n[0], 0, e.n[1]]);
   // The other walls, from one end of the street round to the other: up along the edge of the roof.
-  const side = (j) => [V(j ? walls.at(-1).b : walls[0].a, eave), ...rows.slice(1).map((r) => r.at(j ? -1 : 0))], way = [...side(1), ...rest, ...side(0).reverse()];
+  const [[d0, h0], [d1, h1]] = prof, foot = eave + h0 - (d0 * (h1 - h0)) / (d1 - d0); // the roof's height over the street wall
+  const side = (j) => [V(j ? walls.at(-1).b : walls[0].a, foot), ...rows.slice(1).map((r) => r.at(j ? -1 : 0))], way = [...side(1), ...rest, ...side(0).reverse()];
   for (let i = 0; i + 1 < way.length; i++) { const [a, b] = [way[i], way[i + 1]], e = edge([a[0], a[2]], [b[0], b[2]]); if (e.len > 0.01) { const N = [e.n[0], 0, e.n[1]]; f.quad(wall, [a[0], -drop, a[2]], [b[0], -drop, b[2]], b, a, N); } }
   return rest.slice(1).map((b, i) => ({ ...edge([rest[i][0], rest[i][2]], [b[0], b[2]]), top: Math.min(rest[i][1], b[1]) }));
 }
