@@ -33,7 +33,7 @@ export default {
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room).fill(1), 3);
       for (const a of [mesh.instanceMatrix, mesh.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
       Object.assign(mesh, { name: `grave-${name}`, count: 0, visible: false, frustumCulled: false, castShadow: shadow, receiveShadow: true });
-      mesh.userData.noTile = true;
+      mesh.userData.noTile = true; // also because perf-instances.js would copy the lists while a look around is still filling them
       scene.add(mesh);
       meshes[name] = mesh;
     };

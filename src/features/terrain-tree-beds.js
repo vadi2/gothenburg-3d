@@ -86,7 +86,7 @@ export default {
       if (!onGreen) { ctx.spare(() => indexing.next().done); return; }
       const { x, y, z } = camera.position;
       mesh.visible = y - ctx.heightAt(x, z) < MAX_ABOVE;
-      if (!mesh.visible || (Math.hypot(x - at.x, z - at.y) < STEP && laid === (ctx.streetDetails?.laid ?? 0))) return;
+      if (!mesh.visible || (Math.hypot(x - at.x, z - at.y) < STEP && laid === (ctx.streetDetails?.laid ?? 0)) || !ctx.turn()) return;
       const fresh = laid !== (laid = ctx.streetDetails?.laid ?? 0); // more pavement has been laid
       if (!boulders && terrain.boulders) { // of terrain-undergrowth.js: they lie in a hollow of bare soil, too
         boulders = true;

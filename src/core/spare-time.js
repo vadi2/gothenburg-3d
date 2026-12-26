@@ -25,7 +25,7 @@ export function* layersOf(ctx, names, extras = {}) {
 
 /** hurried(): is the city hidden behind the loading screen? */
 export function createSpareTime(hurried = () => false) {
-  let left = 0, asked = 0, expected = 1, start = Infinity, spent = 0, looked = 0;
+  let left = 0, asked = 0, expected = 1, start = Infinity, spent = 0, looked = 0, pressed = false;
   const refused = new Map(); // who -> frames in a row
   const rest = [0, 0, 0]; // ms the last frames took without the work done here, or that work would earn itself more time
 
@@ -43,6 +43,7 @@ export function createSpareTime(hurried = () => false) {
       start = now;
       spent = 0;
       looked = 0;
+      pressed = false;
       // The shortest of three: a hiccup, or the slow frames in which the city starts, are no reason for another.
       left = hurried() ? RUSH : Math.min(MOST, Math.max(LEAST, Math.min(...rest) * SHARE));
       expected = asked;
@@ -50,10 +51,12 @@ export function createSpareTime(hurried = () => false) {
     },
     /**
      * May this feature look anew at what is near in this frame? The first always, others only shortly after it: all of them do that every few
-     * metres, and together when the camera comes down. Nobody waits longer than PATIENT frames.
+     * metres, and together when the camera comes down. Who has waited PATIENT frames gets a turn all the same, but only one of them per frame.
      */
     turn(who) {
-      const now = performance.now(), waited = refused.get(who) ?? 0, yes = hurried() || !looked || now - looked < TURN || waited >= PATIENT;
+      const now = performance.now(), waited = refused.get(who) ?? 0, late = waited >= PATIENT && !pressed;
+      const yes = hurried() || !looked || now - looked < TURN || late;
+      pressed ||= late;
       looked ||= now;
       refused.set(who, yes ? 0 : waited + 1);
       return yes;

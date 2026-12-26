@@ -1,7 +1,7 @@
 // What the features that place things ask by the hundred thousand. No browser.
 // 1. ctx.roadsNearby() finds what ctx.nearestRoad() finds, wherever one asks and in whatever order.
 // 2. A Grid that remembers the cell asked about last still sees what is put there afterwards.
-// 3. ctx.spare() gives a feature its time, no more, and ends its turn when it waits for others.
+// 3. ctx.spare() gives a feature its time, no more, and ends its turn when it waits for others; ctx.turn() spreads the looks around over frames.
 // 4. ctx.postAt() without a direction finds whatever stands there, also beside something that has been put away,
 //    and below a bridge or on it, whichever it stands on.
 // 5. ctx.nearestRoad() itself finds what the slow way finds, and a Grid holds a river only where it is.
@@ -109,6 +109,23 @@ for (const hurried of [true, false]) {
   check(`a step that waits ends the turn ${said}`, turn(() => { waiting(); return false; }) === false && calls === 1, `${calls} calls`);
   check(`and the next one gets its own ${said}`, turn(() => calls >= 37) === true && calls === 37, `${calls} calls`);
   if (!hurried) check('no more than one step too many while riding', turn(() => { now += calls > 60 ? 3 : 0.1; return false; }) === false && now < 8 + 3.01, `${now.toFixed(1)} ms`);
+  performance.now = real;
+}
+{ // Ten features come due in the same frame, each needs 4 ms for its look around.
+  const real = performance.now, who = Array.from({ length: 10 }, (_, i) => `feature ${i}`);
+  let now = 0, hidden = false;
+  performance.now = () => now;
+  const time = createSpareTime(() => hidden), frame = (due) => { now += 16; time.frame(); return due.filter((w) => time.turn(w) && (now += 4)); };
+  let due = who, most = 0, frames = 0;
+  while (due.length && frames < 50) { const had = frame(due); most = Math.max(most, had.length); due = due.filter((w) => !had.includes(w)); frames++; }
+  check('those who look around at the same time do it one after another', most === 1 && frames === 10, `${frames} frames, at most ${most} in one`);
+  let longest = 0; // the first comes again in every frame: the others get their turns all the same
+  const waits = new Map(who.map((w) => [w, 0]));
+  most = 0;
+  for (let i = 0; i < 200; i++) { const had = frame(who); most = Math.max(most, had.length); for (const w of who) { waits.set(w, had.includes(w) ? 0 : waits.get(w) + 1); longest = Math.max(longest, waits.get(w)); } }
+  check('nobody is kept waiting by one who always asks first', most <= 2 && longest < 30, `at most ${longest} frames, ${most} in one`);
+  hidden = true;
+  check('all at once behind the loading screen', frame(who).length === who.length);
   performance.now = real;
 }
 {
