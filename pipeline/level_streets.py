@@ -88,6 +88,7 @@ WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary"
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from real_ground import Ground  # noqa: E402
 from underpasses import STREETS, ways_down  # noqa: E402
+import bridge_ramps  # noqa: E402
 
 
 def smooth(t):
@@ -455,6 +456,9 @@ def main(data, raw):
     base = np.round(np.stack([(D[:, 0] - head["x0"]) / fine, (-D[:, 1] - head["z0"]) / fine], axis=1)).astype(int)
     span = int(np.ceil((down[1].max() + BANK[1]) / fine))
     lattice.update((int(c) + a, int(r) + b) for c, r in np.unique(base, axis=0) for a in range(-span, span + 1) for b in range(-span, span + 1))
+    for _, middle, half, _ in bridge_ramps.RAMPS:
+        w, s, e, n = LineString(middle).buffer(half + bridge_ramps.OUT + bridge_ramps.SOFT).bounds
+        lattice.update((c, r) for c in range(int((w - head["x0"]) / fine), int((e - head["x0"]) / fine) + 2) for r in range(int((-n - head["z0"]) / fine), int((-s - head["z0"]) / fine) + 2))
     L = np.array(sorted(lattice))
     Q = np.stack([head["x0"] + L[:, 0] * fine, -(head["z0"] + L[:, 1] * fine)], axis=1)
     old, streets_, total, sum_, least = ground(Q), cKDTree(P), np.zeros(len(Q)), np.zeros(len(Q)), np.full(len(Q), 1e9)
@@ -507,7 +511,11 @@ def main(data, raw):
     move -= dig
     move += roof * smooth(clear / fine) * (off[row, col] - move)
     print(f"{(dig > 0.3).sum() * fine * fine:.0f} m2 dug out in front of underpasses, {dig.max():.1f} m at most")
-    steps = np.where((rock > 0.02) & (least > BESIDE[0] + fine), steps[row, col], 1)
+    # Beside a bridge's ramp between walls the ground is flat; the big grid has a heap there.
+    real = Ground(raw, json.loads((data / "meta.json").read_text())["origin"])
+    flat, y = bridge_ramps.beside(Q, lambda p: np.maximum(real.at(*p.T, soft=False)[0] - QUAY, 0))
+    move += flat * (y - old - move)
+    steps = np.where((rock > 0.02) & (least > BESIDE[0] + fine) & (flat == 0), steps[row, col], 1)
     cm = (np.round(move * 100 / steps) * steps).astype(int)
 
     # Patches: the cells of the big grid with anything in them. Outside of them all is 0, so their outer edges have to be as well.

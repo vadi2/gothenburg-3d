@@ -82,7 +82,7 @@ export function findRaised(city) {
     const found = raise(kind, { ...city, riders }, above, water);
     for (const d of found.decks) { decks.push(d); above.add(d, widthOf(d.s) / 2); }
     cuts.push(...found.cuts);
-    if (kind === KINDS[0]) for (const { pts } of found.decks) city.carryOn(pts);
+    if (kind === KINDS[0]) for (const { s, pts } of found.decks) { city.carryOn(pts); riders.delete(s); } // up already, as part of a longer line
     if (kind.on !== WALK && !kind.ride) frees.push(found.free);
   }
   return { decks, cuts, free: (x, z, r) => frees.every((f) => f(x, z, r)) };

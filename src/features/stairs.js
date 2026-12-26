@@ -9,6 +9,7 @@ const REACH = { standard: 150, cinematic: 300 }; // m
 const MOVE = 8, HIGH = 160;                      // m the camera moves before we look again, m up at which steps are too small to see
 const OVER = 0.13;                               // m above the ground: the ribbon lies at 0.1
 const SIDE = 0.17, PROUD = 0.06, BEYOND = 0.02;  // m the side stones are wide and higher than the steps, and reach beyond the ribbon
+const LIP = 4, LONGEST = 0.8, NONE = 0.08;         // m along for every m that the top stands above the ground it leads to, m at most, m that nobody sees
 const RAIL = 0.9, POST = 1.6, RAILED = 5;        // m high, m between posts, from so many steps on
 const STONE = [0.345, 0.33, 0.305], IRON = [[0.03, 0.032, 0.034], [0.03, 0.045, 0.036], [0.3, 0.31, 0.315]]; // black, park green, galvanised
 const SOAKED = 0.6;
@@ -189,6 +190,14 @@ function stones(THREE, way, levels, half, ground, seed) {
   // Both ends, down into the ground.
   for (const [s, y, to] of [[0, levels[0].y, -1], [way.length, levels.at(-1).y, 1]]) {
     const [x, z, nx, nz] = way.at(s), low = Math.min(ground(x, z), ground(x + nx * half, z + nz * half), ground(x - nx * half, z - nz * half)) - 0.2, n = [nz * to, 0, -nx * to];
+    // The top ends in a short slope down to the ground, not in a kerb across the way.
+    const lip = y === Math.max(levels[0].y, levels.at(-1).y) ? Math.min(LONGEST, LIP * (y - ground(x, z))) : 0;
+    const foot = [-1, 1].map((side) => { const fx = x + n[0] * lip + nx * side * half, fz = z + n[2] * lip + nz * side * half; return [fx, Math.min(y, ground(fx, fz) + 0.02), fz]; });
+    if (lip > LIP * NONE) {
+      const [l, r] = foot, up = 1 / Math.hypot(1, 1 / LIP), a = [x - nx * half, z - nz * half], b = [x + nx * half, z + nz * half];
+      face([[a[0], y, a[1], 0.95, 0.1, 0], [b[0], y, b[1], 0.95, 0.1, 2 * half], [r[0], r[1], r[2], 0.8, 0.1 + lip, 2 * half], [l[0], l[1], l[2], 0.8, 0.1 + lip, 0]], [(n[0] / LIP) * up, up, (n[2] / LIP) * up]);
+      for (const [side, [ex, ez], f] of [[-1, a, l], [1, b, r]]) face([[ex, y, ez, 0.8, 0.7, 0], [ex, low, ez, 0.5, 0.7 + y - low, 0], [f[0], Math.min(low, f[1]) - 0.1, f[2], 0.5, 0.7 + y - low, lip], [f[0], f[1], f[2], 0.7, 0.7, lip]], [nx * side, 0, nz * side]);
+    }
     face([[x - nx * half, low, z - nz * half, 0.5, 0.1 + y - low, 0], [x + nx * half, low, z + nz * half, 0.5, 0.1 + y - low, 2 * half], [x + nx * half, y, z + nz * half, 0.85, 0.1, 2 * half], [x - nx * half, y, z - nz * half, 0.85, 0.1, 0]], n);
     for (const side of [-1, 1]) {
       const a = [x + nx * side * inner, z + nz * side * inner], b = [x + nx * side * half, z + nz * side * half];
