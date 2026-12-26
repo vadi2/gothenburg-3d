@@ -86,6 +86,8 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 ## Standing instructions from the owner
 These replace messages to each session. Merging `main` at the start of a round brings the latest version: re-read this section then.
 - **The weekly limit is 98%, for both teams** since 24 December, 16:30 UTC (it was 95%). Each team has the limit of its own Claude account. The owner set it; it replaces any other number you were given.
+  **Until the next weekly reset it is 95%, for both teams** (owner, 26 December): Team A's is on 29 December, 12:00 UTC, Team B's is that of its own account. Until then run `node scripts/usage-gate.mjs 0.95`,
+  and at 95% push your work and pause. After the reset it is 98% again.
   Above 90%, start only what you can finish in half an hour and push your branch after every step (not to a pull request that waits for its tests): at 100% a session stops in the middle of what it does.
 - **Work autonomously.** Don't ask the owner questions or wait for answers; make the sensible choice and note it in the PR.
 - **Merge your own PRs** as soon as build, smoke and CI pass. If auto-merge is available
@@ -206,7 +208,7 @@ The owner wants a relentless pursuit of quality. After your job first works, kee
 2. **Criticise.** Write down the three weakest things a picky Gothenburger or game artist would point at.
 3. **Fix, measure, repeat.** Small rounds may share one PR and one test run, for about three hours of work at most (Team B: two, see "Two teams"): a full run takes half an hour.
    A PR that conflicts in code a second time is split: what is finished and stands alone goes in first, the rest when that is in. Compare before/after from the same camera.
-Before every round, run `node scripts/usage-gate.mjs`. GO means do another round. STOP means finish and merge what is
+Before every round, run `node scripts/usage-gate.mjs` (with `0.95` until the reset, see "The weekly limit"). GO means do another round. STOP means finish and merge what is
 in progress if it is ready, otherwise leave it as an open PR with a note, and end. Never raise the limit.
 When your area has no real flaw left, widen it: new places on the map, other viewports, other times of day, cheaper
 code, better tests, or how your feature works together with the others. Do not make changes just to have a PR.
