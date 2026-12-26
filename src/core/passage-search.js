@@ -125,9 +125,9 @@ export function findPassages(buildings, segments) {
     if (!e) byBuilding.set(buildings[bi], (e = { pieces: [], runs: [] }));
     const shut = deep.filter((q) => !gates.includes(q)).flatMap((q) => q.on); // no gateway there: the bike stops at the wall
     near.forEach(([ax, az, bx, bz], k) => {
-      const l = Math.hypot(bx - ax, bz - az), end = NEAR_R / l;
+      const l = Math.hypot(bx - ax, bz - az), end = (NEAR_R + 0.1) / l, dm = (v) => Math.round(v * 10) / 10; // packPassages keeps whole dm
       let from = 0;
-      const piece = (t0, t1) => { if (t1 > t0) e.pieces.push(ax + (bx - ax) * t0, az + (bz - az) * t0, ax + (bx - ax) * t1, az + (bz - az) * t1, rr * rr); };
+      const piece = (t0, t1) => { if (t1 > t0) e.pieces.push(dm(ax + (bx - ax) * t0), dm(az + (bz - az) * t0), dm(ax + (bx - ax) * t1), dm(az + (bz - az) * t1), rr * rr); };
       for (const [, t0, t1] of shut.filter((q) => q[0] === k)) { piece(from, t0 - end); from = t1 + end; }
       piece(from, 1);
     });
