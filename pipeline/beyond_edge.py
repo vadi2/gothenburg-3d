@@ -1,6 +1,6 @@
 """Real houses just beyond the edge of the map. In the east Björcksgatan's rows, Torpa and Kålltorp's villas run on, and Rosendal (T56);
 in the south-west Högsbotorp, Högsbohöjd and Grimmered, and south of these the old hospital and the works by the motorway (T57), north of them the rest of Hagen (T39);
-in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo (T72) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
+in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48), and west of them the yards by Svarte mosse and Solvädersbyn (T59); in the north the ends of Brunnsbo (T72) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
 
 Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|slattadamm|scholandersgatan|farwest]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
@@ -10,7 +10,7 @@ set_heights.py and set_roofs.py treat these houses like all others.
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
 kilometre, so the first 900 m east of the line and the first 200 to 720 m in the south-west, 500 to 700 m in the north-west and 170 m in the north get the same houses as the city: outlines from Overture Maps, eaves measured as in
 measure_heights.py, roofs in the colour of the city's aerial photo of 2025. A house across the line is the city's or one of these: see in_city().
-Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, brunnsbo.js and slatta-damm-north.js. outskirts.js leaves out a box where such a house stands.
+Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, svarte-mosse.js, brunnsbo.js and slatta-damm-north.js. outskirts.js leaves out a box where such a house stands.
 """
 import json, pathlib, sys, time
 
@@ -26,7 +26,7 @@ from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, guess_height,
 from extract_overture import RELEASE, THEMES
 
 # m east and north: west, south, east, north. Each reaches into the city, whose houses are left out below. Then the ground for measure_heights.py, EPSG:3007.
-# beyond_edge_streets.py has not run for south, west and southcorner yet: before it does, REAL in outskirts.js must reach as far.
+# beyond_edge_streets.py has not run for south, west, southcorner and farwest yet: before it does, REAL in outskirts.js must reach as far.
 STRIPS = {
     "east": ((3700, -200, 4640, 1910), {"WEST": 151600, "EAST": 152900}),
     # by Delsjön, south of that strip (T54)

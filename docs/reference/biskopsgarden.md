@@ -23,13 +23,14 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 | Terraces (-3012,-2891 to -2883,-2752) | two floors, cream walls, flat dark roofs, each a step from the next, green caps on the chimneys (not drawn) |
 | Rows of about 2020 (-4020,-1771 to -3988,-1637) | two floors, white, pale grey sheet |
 
+West of x -4500 the houses go on in [svarte-mosse.md](svarte-mosse.md).
+
 ## Left out, or lower than the map has it
 
 24 outlines have no house in the photo of 2025: lawns, playgrounds, a school's pitches, car parks (`GONE`). Three parking decks would have come out 13 m high from their size (`LOW`).
 
 ## Not known
 
-- One big house stands across the western border, (-4519,-2343); it is still six boxes (`ACROSS` in `src/features/outskirts.js`).
 - Walls that show in no photo from above have the colour of those that do; that some are brick is judged by the colour alone. No photo from the street was at hand: Wikimedia Commons answered 429.
 - 162 heights are guesses by size (sheds 2.5 m).
 - The balconies' colour and the storeys of the ground floors.

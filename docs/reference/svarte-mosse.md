@@ -1,0 +1,25 @@
+# By Svarte mosse: Norra Biskopsgården's yards and Solvädersbyn
+
+x -5008 to -4500, z -2538 to -1500, beyond the north-western edge of the map (T59). Until 26 December the game drew a plain box there for every house; now it has Overture's outlines (`pipeline/beyond_edge.py`, strip `farwest`):
+155 houses, the eaves of 151 measured in the city's base map, roofs in the colour of the aerial photo of 2025. Looks: `src/buildings/districts/svarte-mosse.js`. The tower: `src/features/landmarks/blue-spider.js`.
+What is written about the area: the city's "PM Kulturmiljö Biskopsgården" of 8 January 2020, with a picture of the tower above the rows and one of a yard (the address is in [t120.md](../found/t120.md)).
+
+## Seen
+
+| Where (x, z) | What |
+| --- | --- |
+| Eight closed yards (-4520.7,-2343.5 to -4557.6,-1927) | 1957 and 1958; dark red brick, four floors all the way round, one low hipped roof of dark grey sheet, long white balconies to the yard; large green yards with trees and bare rock |
+| Water tower (-4726.8,-1778.8) | a drum about 27 m wide on twelve blue fins round a pale shaft; silvery sheet above, a rail and masts on the flat grey roof |
+| Solvädersbyn (-4640,-1700) | 58 rows of two or three homes, some four, upright boards in white, pale yellow and pale blue, white corners; steep roofs of brown tiles; for each home a small gable on both sides of the ridge, and a shed with a ridged roof in the garden by the lane |
+| Garages (-4677,-2474.7 and round it) | ridged roofs of grey sheet in the north; by the pond (-4790,-2130) of orange tiles |
+| Seven rows of two floors (-4587,-1553 and round it) | flat, blue-grey roofs with an edge of paler sheet |
+| Slab in the north (-4636.3,-2528.2) | low ridged roof of grey-green sheet, white |
+| Car parks | full in the photo between the yards, half full in Solvädersbyn: 27 rows of bays (`MOSSE` in `pipeline/molndal_bays.py`), 28 yards of asphalt (`pipeline/asphalt_yards.py`) |
+
+The 105 garden sheds are not in the survey: `pipeline/svarte-mosse-sheds.json` has them where the photo shows them, to about a metre, all 2.5 by 4 m.
+
+## Not known
+
+- Which row has which colour: the photo in the report shows the mix, not every house. The colours of the sheds are a guess.
+- The walls of the seven flat rows, the nurseries and the slab: no photo from the street.
+- `beyond_edge_streets.py` and `beyond_edge_green.py` have not run here: walks and lawns are still those of the coarse map.
