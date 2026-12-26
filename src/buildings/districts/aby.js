@@ -1,5 +1,5 @@
-// Åby in Mölndal, x 2000 to 3000 and z 6000 to 6600: the fan of row houses and linked houses of the 1960s by the race track, the yellow blocks that wind along the park, the two schools in it, the houses round Prytzgatan, the track's halls and the flats by Åby allé.
-// Outlines, floors, doors and which house has which look: pipeline/mapped/aby.json. What was read off the inventory of 1999 and what is a guess: docs/reference/aby.md. Front gardens of the rows: src/yards/far/aby-rows.js.
+// Åby in Mölndal, x 2000 to 3000 and south of z 6000: the fan of row houses and linked houses of the 1960s by the race track, the yellow blocks that wind along the park, the two schools in it, the houses round Prytzgatan, the track's halls and the flats by Åby allé.
+// Outlines, floors, doors and which house has which look: pipeline/mapped/aby.json and aby-south.json. What was read off the inventory of 1999 and what is a guess: docs/reference/aby.md. Front gardens of the rows: src/yards/far/aby-rows.js.
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 
 /** The way a wall faces, [east, north], from degrees from east over north; with `far` a point so many metres out that way. */
@@ -42,6 +42,9 @@ export const LOOKS = {
   abyTrav: { style: WOOD, brick: 1, walls: ['#54402f', '#5e4736'], roof: 'skillion', pitch: 0.16, falls: way(299, FAR, ...HERE), ridge: way(29), sheet: '#55575a', eaves: 0.35, stack: 0, plain: 1 },
   abyGarage: { style: PLAIN, walls: ['#5f4634'], roof: 'flat', cap: '#2f3031', noPlant: 1 },
 
+  // The rows of garages by the motorway, yellow on the map.
+  abyGarageYellow: { style: PLAIN, walls: ['#c2a35c'], roof: 'flat', cap: '#2f3031', noPlant: 1 },
+
   abyYellow: yellow(),
   // Later and other houses along the park: guesses.
   abyLate: yellow({ walls: ['#c9b083'], fresh: 1, balcony: { cols: [WHITE], every: 3, from: 1 } }), abyCentre: flat(LAMELLA, ['#b99c63'], { brick: 1, stack: 0, grounded: 1, plain: 1 }),
@@ -49,6 +52,8 @@ export const LOOKS = {
   // The schools: red brick, blue boards over the bands of windows, roofs of felt with one slope.
   abySchool: school({ roof: 'skillion', pitch: 0.14, falls: way(355, FAR, 2745, -6250) }), abySchoolMain: school({ roof: 'skillion', pitch: 0.12, falls: way(355, FAR, 2780, -6320) }),
   abySchoolLow: school({ roof: 'flat' }), abyNursery: { style: WOOD, walls: ['#d3b25a'], roof: 'gabled', pitch: 0.35, eaves: 0.4, plain: 1, stack: 0, cap: '#5a4030' },
+  // South of z 6600: the gym, the nursery and the homes with care between the blocks.
+  abySchoolHall: school({ roof: 'flat', blind: 1 }), abyNurseryBrick: school({ roof: 'flat', walls: ['#b48d54'] }), abyCareLow: yellow({ roof: 'gabled', pitch: 0.3, balcony: undefined }),
   abyChapel: flat(LAMELLA, ['#c9b48e'], { brick: 1, plain: 1, stack: 0, grounded: 1 }),
 
   // Round Prytzgatan. Guesses, after the houses of the forties north of it.

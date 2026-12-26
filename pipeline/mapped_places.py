@@ -103,7 +103,7 @@ def drawn_ground(path):
 
     def ground(x, y):
         u, v = (x - head["x0"]) / cell, (-y - head["z0"]) / cell
-        c, r = int(u), int(v)
+        c, r = min(int(u), cols - 2), min(int(v), rows - 2)  # as the game does at the edge
         u, v = u - c, v - r
         a, b, d, e = h[r, c], h[r, c + 1], h[r + 1, c], h[r + 1, c + 1]
         return a + (b - a) * u + (d - a) * v if u + v < 1 else e + (d - e) * (1 - u) + (b - e) * (1 - v)

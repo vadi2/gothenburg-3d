@@ -1,5 +1,6 @@
-# Åby in Mölndal: rows, yellow blocks, race track, x 2000 to 3000, z 6000 to 6600
+# Åby in Mölndal: rows, yellow blocks, race track, x 2000 to 3000, z 6000 to 6750
 
+The ground of the game ends at z 6752: the yellow blocks that cross that line are cut there, and what lies south of it (the badminton hall, half of the blocks) is not built.
 Beyond the city's survey and its free photo of the air. Outlines, floors, house numbers, car parks and paths are OpenStreetMap's. Photos were looked at only; none is in the repository.
 
 ## Known
@@ -22,4 +23,4 @@ From photos:
 
 ## Guessed
 
-Every height without floors in the map (a storey is 2.9 m), the houses for two families and the flats round Prytzgatan, the offices, the shops, the care home, the chapel, the later flats by the park, the colours of each row's sheet and boards (the register says only that they differ), and which side of a house has balconies.
+Every height without floors in the map (a storey is 2.9 m), the houses for two families and the flats round Prytzgatan, the offices, the shops, the care home, the chapel, the later flats by the park, all south of z 6600 but for the yellow blocks (the map gives only the kind of house and the colour of the garages), the colours of each row's sheet and boards (the register says only that they differ), and which side of a house has balconies.
