@@ -1,4 +1,4 @@
-// What stands on flat roofs: north-lights in rows, long low ridges, plant, solar panels, planted beds. Where and what: `works` of a look.
+// What stands on flat roofs: north-lights in rows, long low ridges, plant, solar panels, planted beds, walls against fire. Where and what: `works` of a look.
 // Every piece stands on four corners A, B, C, D and may have walls and a ridge that runs along A-B. A table of pieces: districts/torpa-roofs.js, kalltorp-roofs.js.
 import { F_RAISED, PLAIN, ROOF_FLAT, ROOF_GLASS, ROOF_METAL } from './styles.js';
 
@@ -45,6 +45,20 @@ export function roofWorks(t, col, works, y, seed) {
   }
 }
 
+/**
+ * The top of a wall against fire that crosses a pitched roof, covered with sheet: from x, y (metres east and north) on the ridge down both slopes.
+ * `ax`, `ay`: the direction of the ridge, `run`: metres from it to the eaves, `z`: its height, `fall`: how much lower the eaves lie.
+ */
+export function fireWall(t, x, y, ax, ay, run, z, fall) {
+  const half = 0.17, up = 0.28;
+  for (const side of [-1, 1]) {
+    const P = (u, v, h) => [x + ax * u * half - ay * side * run * v, z - fall * v + h, -(y + ay * u * half + ax * side * run * v)], mid = P(0, 0.5, 0);
+    slab(t, [P(-1, 0, up), P(1, 0, up), P(1, 1, up), P(-1, 1, up)], mid);
+    for (const u of [-1, 1]) slab(t, [P(u, 0, 0), P(u, 1, 0), P(u, 1, up), P(u, 0, up)], mid);
+    slab(t, [P(-1, 1, 0), P(1, 1, 0), P(1, 1, up), P(-1, 1, up)], mid);
+  }
+}
+
 /** A flat face with three or four corners that looks away from `mid`. Its first edge is level. */
 function slab(t, ring, mid) {
   const [a, b, c] = ring, e = b.map((q, i) => q - a[i]), f = c.map((q, i) => q - a[i]);
@@ -52,8 +66,9 @@ function slab(t, ring, mid) {
   const l = Math.hypot(...n) || 1, back = n[0] * (a[0] - mid[0]) + n[1] * (a[1] - mid[1]) + n[2] * (a[2] - mid[2]) < 0;
   n = n.map((q) => (back ? -q : q) / l);
   const long = Math.hypot(...e) || 1, along = (p) => p.reduce((s, q, i) => s + ((q - a[i]) * e[i]) / long, 0);
+  const wide = (t.f & 15) === ROOF_METAL ? 0 : long; // on sheet metal a length means a row of roof windows
   t.setNormal(...n);
-  for (const p of ring) { const u = along(p); t.vert(...p, u, Math.sqrt(Math.max(0, p.reduce((s, q, i) => s + (q - a[i]) ** 2, 0) - u * u)), long, 0); }
+  for (const p of ring) { const u = along(p); t.vert(...p, u, Math.sqrt(Math.max(0, p.reduce((s, q, i) => s + (q - a[i]) ** 2, 0) - u * u)), wide, 0); }
   const v = t.nv - ring.length;
   for (let i = 2; i < ring.length; i++) if (back) t.tri(v, v + i, v + i - 1); else t.tri(v, v + i - 1, v + i);
 }
