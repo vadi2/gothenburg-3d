@@ -19,6 +19,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
 import beyond_edge
 import roof_colours
+from far_layers import lists
 from far_parks import head_of, heights
 from western_villas import AROUND, LEAST, PER_M, Photo, colour, ring_of, words
 
@@ -124,6 +125,15 @@ def place_of(name):
     return every[name], HERE / f"far/{name}-houses.json", shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in every[name]["boxes"]])
 
 
+def elsewhere(data, path, area):
+    """The houses at a place that the city or another list has already."""
+    drawn = [b["r"][0] for b in json.loads((data / "buildings.json").read_text(encoding="utf-8"))["buildings"]]
+    drawn += [b["r"][0] if isinstance(b["r"][0], list) else b["r"] for f in lists() if f != path and f.exists() for b in json.loads(f.read_text(encoding="utf-8"))]
+    outlines = [np.reshape(r, (-1, 2)) / 10 for r in drawn]
+    near = shapely.dwithin(area, shapely.points([o[0] for o in outlines]), 100)
+    return shapely.union_all([shapely.make_valid(shapely.Polygon(o)) for o, n in zip(outlines, near) if n])
+
+
 def main(raw, data, name):
     plan, path, area = place_of(name)
     around, source = area.buffer(AROUND).bounds, raw / f"far-{name}.parquet"
@@ -132,9 +142,10 @@ def main(raw, data, name):
     found = [(shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)), b["c"]) for b in beyond_edge.houses(source, around)]
     by_hand = [(shapely.Polygon([(x, -z) for x, z in line]), c, eaves) for c, eaves, line in plan.get("drawn", [])]
     every = shapely.STRtree([p for p, *_ in found + by_hand])
+    theirs = elsewhere(data, path, area)
     rows, used, left = [], shapely.Polygon(), {(x, z): hand for x, z, *hand in plan["seen"]}
     for p, c, *drawn in by_hand + sorted(in_rows([h for h in found if h[0].geom_type == "Polygon"]), key=lambda h: -h[0].area):
-        if p.area < LEAST or not area.contains(p.centroid):
+        if p.area < LEAST or not area.contains(p.centroid) or p.intersection(theirs).area > 0.2 * p.area:
             continue
         middle = (p.bounds[0] + p.bounds[2]) / 2, -(p.bounds[1] + p.bounds[3]) / 2
         hand = drawn and [c, None, *drawn] or next((left.pop(m) for m in list(left) if math.dist(m, middle) < 6), None)

@@ -18,7 +18,7 @@ from scipy import ndimage
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from build_outskirts import STREETS, gardens
 from garage_fronts import GARAGE, walls
-from far_without_survey import place_of
+from far_without_survey import elsewhere, place_of
 from western_villas import PER_M, Photo
 
 URL = "https://api.openstreetmap.org/api/0.6/map.json?bbox={},{},{},{}"
@@ -31,6 +31,7 @@ LOOSE = {"gravel", "fine_gravel", "compacted", "unpaved", "pebblestone"}
 WILD = {"ground", "dirt", "earth", "grass", "sand", "woodchips"}  # trodden: not drawn
 STONES = {"paving_stones", "sett", "cobblestone", "unhewn_cobblestone"}
 SLABS, SAND = "#a9a59c", "#b9a88a"
+DONE = 40  # m round a house within the boxes that is finished already: its ground is as well
 BESIDE, AMONG = 9, 30  # m from the middle of a street to its pavement; from a house to a path between the houses
 DRIVE, PATH = 16, 14  # m: the longest from a garage or a door to where one drives or walks
 BAY, LONG = 2.5, 5  # m
@@ -226,7 +227,8 @@ def main(raw, data, name):
     plan, path, area = place_of(name)
     listed = json.loads(path.read_text(encoding="utf-8"))
     houses = [shapely.make_valid(shapely.Polygon(np.reshape(b["r"], (-1, 2)) / 10)) for b in listed]
-    solid = shapely.union_all(houses)
+    others = elsewhere(data, path, area)
+    solid, area = shapely.union_all([*houses, others]), area.difference(others.intersection(area).buffer(DONE))
     streets, service, aisles, walks, loose, stones, lots, play, hedges, lines, spaces = ([] for _ in range(11))
     mapped = ways(raw, name, area)
     beside = shapely.union_all([shapely.LineString(line).buffer(BESIDE) for tags, line in mapped if tags.get("highway") in CARS])
@@ -355,7 +357,7 @@ def main(raw, data, name):
     known = shapely.union_all(hedges)
     table = pd.DataFrame({"geometry": houses, "class": [b["c"] for b in listed]})
     made, _, _ = gardens(table, pd.DataFrame({"geometry": [area], "class": ["residential"]}), shapely.union_all([asphalt, slabs, gravel, sand]).buffer(0.6), lines, area)
-    near = solid.buffer(GARDEN)
+    near = shapely.union_all(houses).buffer(GARDEN)
     stop = shapely.union_all([known.buffer(12), road.buffer(0.5), asphalt.buffer(0.4), slabs.buffer(0.5), gravel.buffer(0.4), solid.buffer(0.5)])
     kept = [g for h in made for g in shapely.get_parts(h.intersection(near).difference(stop)) if g.length > 3]
     real = [g for h in hedges for g in shapely.get_parts(h.difference(shapely.union_all([asphalt, slabs, solid.buffer(0.4)]))) if g.length > 1.5]
