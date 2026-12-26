@@ -34,6 +34,7 @@ WALL = 1                                # m round a house: a crown seen there is
 ALWAYS = (0, 1, 11, 12)                 # of STREETS in build_outskirts.py: motorways, trunk roads, hedges and beds, which are drawn everywhere
 VERGE = 7                               # m: a top over a street, this near to a surveyed tree, is the edge of its crown, as in crowns.py
 KERB, TRUNK = 0.9, 1.3                  # m that a trunk stands clear of streets and of walls: 0.1 m more than outskirts.js asks for, as places are rounded
+EDGE = 0.6                              # m that it stands clear of a street of roads.json: 0.1 m more than trees.js asks for
 ASIDE = 3                               # m that a tree may be moved
 
 
@@ -84,17 +85,17 @@ def of_game(name, pattern):
 def real_strips():
     """The strips where the game draws the streets of roads.json, not those of outskirts.bin."""
     listed = of_game("beyond-edge.js", r"STREETS = (\[.*?\]);")
-    return shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in json.loads(listed)])
+    return shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in [*json.loads(listed), [-4180, 2785, -3970, 3034]]])  # the last: see REAL_STREETS in outskirts.js
 
 
 def real_streets(out):
-    """Those streets, as wide as outskirts.js keeps them clear of trees: with a pavement."""
+    """All streets of roads.json beyond the map, with EDGE."""
     ways = [s for s in json.loads((out / "roads.json").read_text())["segments"] if s["t"] == "road" and not s.get("tu") and len(s["p"]) > 3]
     lines = np.array([shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in ways])
     usual = {k: float(w) for k, w in re.findall(r"(\w+): ([\d.]+)", of_game("road-width.js", r"ROAD_WIDTH = {(.*?)}"))}
     wide = np.array([s["w"] / 10 if s.get("w") else usual.get(s["c"], 4) for s in ways])
-    near = shapely.intersects(real_strips(), lines)
-    return list(shapely.buffer(lines[near], (wide / 2 + np.where(wide < 4.5, 0.6, 2.3))[near]))
+    beyond = ~shapely.covers(CLIP, lines)
+    return list(shapely.buffer(lines[beyond], (wide / 2 + EDGE)[beyond]))
 
 
 def houses(out, boxes):
@@ -104,15 +105,15 @@ def houses(out, boxes):
     return [*real, *np.delete(boxes, np.unique(shapely.STRtree(boxes).query(real, predicate="intersects")[1]))]
 
 
-def aside(p, walls, lines):
-    """Each place, or the nearest one beside it that is clear of walls and streets; and whether there is one."""
+def aside(p, walls, lines, wanted):
+    """Each place, or the nearest one beside it that is clear of walls and streets, on ground that is wanted; and whether there is one."""
     walls, lines = shapely.STRtree(walls), shapely.STRtree(lines)
     p, left = np.rint(p * 2) / 2, np.arange(len(p))
     turns = np.arange(8) * np.pi / 4
     for dx, dy in [(0, 0)] + [(r * np.cos(a), r * np.sin(a)) for r in range(1, ASIDE + 1) for a in turns]:
         q = np.rint((p[left] + (dx, dy)) * 2) / 2
         at = shapely.points(q)
-        shut = np.zeros(len(q), bool)
+        shut = ~wanted(q)
         shut[walls.query(at, "dwithin", TRUNK)[0]] = shut[lines.query(at, "intersects")[0]] = True
         p[left[~shut]] = q[~shut]
         left = left[shut]
@@ -143,9 +144,8 @@ def main(raw="data-raw", out="public/data"):
     print(f"{len(tree)} surveyed trees, {len(tops)} more seen from space")
     tree, sort = np.r_[tree, tops], np.r_[sort, np.full(len(tops), 2)]
     high = ndimage.maximum_filter(tall, 2 * CROWN + 1)[(NORTH - tree[:, 1]).astype(int), (tree[:, 0] - WEST).astype(int)]
-    spot, good = aside(tree, walls, lines + real_streets(out))
-    good &= wanted(spot)
-    good[good] = np.isin(np.arange(good.sum()), np.unique(spot[good], axis=0, return_index=True)[1])  # a few are listed twice
+    spot, good = aside(tree, walls, lines + real_streets(out), wanted)
+    good[good] = np.isin(np.arange(good.sum()), np.unique(spot[good], axis=0, return_index=True)[1])  # some 470 are listed twice
     print(f"{(np.hypot(*(spot - tree).T) > 0.5)[good].sum()} put beside a street or wall, {(~good).sum()} left out")
     tree, sort, high = spot[good], sort[good], high[good]
     x, z = np.rint(tree[:, 0] * 2).astype(int), np.rint(-tree[:, 1] * 2).astype(int)

@@ -201,8 +201,8 @@ async function build(ctx, { add, pause: rest }) {
   const taken = await takenAt(data, cells, out, pause), { x0, z0, pixel, width, height } = data, kindAt = (x, z) => { const c = Math.floor((x - x0) / pixel), r = Math.floor((z - z0) / pixel); return c < 0 || r < 0 || c >= width || r >= height ? 0 : data.ground[r * width + c]; };
   ctx.onUpdate(plantOnApproach(ctx, drawn.filter((d) => d.leafy).map(({ mesh, near }) => ({ mesh, spruce: near === shapes.spruce })), {
     step: (x, z) => ((kindAt(x, z) & 7) === WOOD ? limits.spacing.find(([m]) => out(x, z) < m)[1] : 0), close: limits.spacing[0][1], groundAt,
-    free: (x, z) => out(x, z) > 0 && !inReal(x, z) && !byRoad(ctx, x, z) && !taken(x, z)
-      && ((kindAt(x, z) & 7) !== WOOD || !(kindAt(x, z) & 24) && !ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)), // outside the woods they stand where they really do
+    free: (x, z) => out(x, z) > 0 && !inReal(x, z) && !taken(x, z)
+      && ((kindAt(x, z) & 7) !== WOOD || !byRoad(ctx, x, z) && !(kindAt(x, z) & 24) && !ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)), // outside the woods they stand where they really do
   }), 'outskirts');
   // From here on the ring is there: the ground beyond the height grid makes way, and the map colours what is left of it.
   foldApron(terrain, inner);
@@ -271,7 +271,7 @@ async function plantSingles(ctx, list, cellAt, beside, groundAt, onTrack, pause)
     if (onTrack?.(x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building')) continue; // felled since for that house
     if (!t.surveyed && isClear(x, z)) continue;
     const real = beside(x, z), tree = [x, z, Math.max(3, tall * 0.7) * (needle ? 0.62 : 1), tall, needle ? 1 : 0, luck, turn];
-    if (real) ctx.edgeTrees.push([...tree, groundAt(x, z), t.surveyed]); else if (!onStreet(ctx, x, z)) cellAt(x, z)[needle ? 'spruce' : 'broad'].push(tree);
+    if (real) ctx.edgeTrees.push([...tree, groundAt(x, z), t.surveyed]); else cellAt(x, z)[needle ? 'spruce' : 'broad'].push(tree);
   }
 }
 
