@@ -1,6 +1,6 @@
 // The clock of the game: it runs by itself, a whole day in 15 minutes, stands still where that is asked for, and what depends on
 // the time of day follows it. Build first (npm run build).
-// run-all: 18 s
+// run-all: 18 s, 1.4 GB
 import { startUndrawn } from './lib/frames.mjs';
 import { check, finish, open, page } from './lib/quality-page.mjs';
 
