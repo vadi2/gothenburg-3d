@@ -7,7 +7,7 @@ const DARK = '#4d5963', GREY = '#8b9290', PALE = ['#cfcdc3', '#c8c6bc'];
 const block = (felt, more) => ({ style: LAMELLA, walls: PALE, roof: 'flat', felt, cap: '#c9cccb', board: 0.45, noPlant: 1, stack: 0, grounded: 1, balcony: { cols: ['#b9bfc1'], every: 3, from: 1, min: 9 }, ...more });
 /** Solar cells 9 m wide on a flat roof, from (x0, z0) to (x1, z1). */
 const cells = (x0, z0, x1, z1, wide = 9) => block(DARK, { solar: { at: [[x0, z0, x1, z1, wide]] } });
-const link = { style: LAMELLA, walls: ['#8d9494'], plain: 1, roof: 'flat', felt: '#5d6871', cap: '#8d9494', board: 0.2, noPlant: 1, stack: 0 };
+const link = { style: LAMELLA, walls: ['#8d9494'], plain: 1, roof: 'flat', felt: '#5d6871', cap: '#8d9494', rim: 0.1, board: 0.2, noPlant: 1, stack: 0 };
 
 const { LOOKS, named } = nameLooks('kornett', [
   ...floors(2, all(block(DARK), [

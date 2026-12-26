@@ -5,7 +5,7 @@ import { BUILT as POSITIVGATAN } from '../../yards/far/positivgatan.js';
 import { PLAIN } from '../styles.js';
 import { boxMiddle } from './settle.js';
 
-const hut = (wall, felt) => ({ style: PLAIN, walls: [].concat(wall), roof: 'flat', felt, cap: felt, board: 0.15, noPlant: 1, stack: 0 });
+const hut = (wall, felt) => ({ style: PLAIN, walls: [].concat(wall), roof: 'flat', felt, cap: felt, rim: 0.08, board: 0.15, noPlant: 1, stack: 0 });
 export const LOOKS = { frolundaHut: hut(['#5f4c3e', '#6d5a49', '#57504a'], '#4b555c'), frolundaStore: hut('#8b9190', '#59646d') };
 
 const PLACES = [[ALTFIOLGATAN, 'frolundaHut'], [KORNETTGATAN, 'frolundaStore'], [POSITIVGATAN, 'frolundaStore']];

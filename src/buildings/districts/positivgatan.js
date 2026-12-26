@@ -16,7 +16,7 @@ const gabled = (wall, sheet, more) => base(wall, { roof: 'gabled', pitch: 0.42, 
 const flat = (wall, felt = SLATE, more = {}) => base(wall, { roof: 'flat', felt, cap: '#d5d6d2', board: 0.3, noPlant: 1, grounded: 1, ...more });
 const ridge = (wall, sheet, more) => base(wall, { roof: 'gabled', pitch: 0.28, sheet, grounded: 1, ...more });
 const school = (felt, more) => flat(RED, felt, { brick: 1, cap: '#4a5258', ...more });
-const store = (wall, felt = SLATE) => ({ style: PLAIN, walls: [wall], roof: 'flat', felt, cap: felt, board: 0.15, noPlant: 1 });
+const store = (wall, felt = SLATE) => ({ style: PLAIN, walls: [wall], roof: 'flat', felt, cap: felt, rim: 0.08, board: 0.15, noPlant: 1 });
 const FALU = '#a5402f', GREY = '#a9aca6', WHITE = '#dedcd3', TILED = '#c8623e';
 const care = base('#e3d3a4', { roof: 'hipped', wings: 1, pitch: 0.32, tiles: 1, felt: '#cf8154', plain: undefined, balcony: rails('#e6e4dc', { every: 3, from: 0 }) });
 const altplatsen = (more) => ({ style: LAMELLA, walls: ['#94503d'], brick: 1, grounded: 1, stack: 0, lights: 0, sober: 1, ...more });

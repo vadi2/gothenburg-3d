@@ -5,7 +5,7 @@ import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 import { all, floors, nameLooks, settleHouses } from './settle.js';
 
 const FELT = '#7f8a8d', EDGE = '#33393c', PARTY = '#a3614a';
-const home = (wall, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'flat', deck: [FELT], cap: EDGE, board: 0.35, noPlant: 1, stack: 0, ...more });
+const home = (wall, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'flat', deck: [FELT], cap: EDGE, rim: 0.12, board: 0.35, noPlant: 1, stack: 0, ...more });
 /** Two floors, a front of coloured boards to the road, and end walls of brick, which stand out by a step from the home below. */
 const stepped = (wall) => home(wall, { street: 1, grounded: 2, gable: PARTY, across: { to: [0, 1], brick: 1 } });
 const COLOURS = ['#d9b13f', '#8d989c', '#3f6f9e', '#79b4c0', '#c7603c', '#5f8f6d', '#d8d6cc'];
