@@ -1,0 +1,57 @@
+// The works between Högsbo and the city's border, beyond the southern edge of the map, x -1900 to -1000, z 5168 to 6750 (T61): some three hundred halls, workshops and offices along straight streets of the 1960s and 70s.
+// Outlines and eaves are the city's survey (pipeline/far/hogsbo-works.json), the roofs' colours and what lies on them the aerial photo of 2025. The walls are a guess, drawn by lot from what such streets are built of,
+// brick, concrete and sheet: under a white roof they are white, and what is as high as three storeys is an office. Only the few houses named here have a look of their own.
+import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
+import { signedArea } from '../shapes.js';
+import { boxMiddle, nameLooks, settleHouses } from './settle.js';
+
+const [X0, Z0, X1, Z1] = [-1900, 5168, -1000, 6750];
+const WHITE = '#e0e1dd', PALE = '#c9cdca', GREY = '#a4acb0', BLUE = '#8a969d', DARK = '#5f6a72', SAND = '#cbbfa6', BRICK = '#8f5a47', YELLOW = '#c3a274', CONCRETE = '#b5b1a7';
+const sheet = (wall) => ({ style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat' }), brick = (wall) => ({ style: INDUSTRY, walls: [wall], brick: 1, roof: 'flat' });
+
+const RULE = {
+  hogsboWhite: { ...sheet(WHITE), cap: WHITE }, hogsboPale: sheet(PALE), hogsboGrey: sheet(GREY), hogsboBlue: sheet(BLUE), hogsboDark: sheet(DARK), hogsboSand: sheet(SAND), hogsboConcrete: sheet(CONCRETE),
+  hogsboRed: brick(BRICK), hogsboYellow: brick(YELLOW),
+  hogsboHall: { ...sheet(PALE), hall: 1 }, hogsboHallBlue: { ...sheet(BLUE), hall: 1 }, // one high room
+  hogsboOfficeRed: { style: LAMELLA, walls: [BRICK], brick: 1, plain: 1, roof: 'flat', stack: 0, grounded: 1 }, hogsboOfficeYellow: { style: LAMELLA, walls: [YELLOW], brick: 1, plain: 1, roof: 'flat', stack: 0, grounded: 1 },
+  hogsboOffice: { style: MODERN, walls: [CONCRETE], brick: 0, roof: 'flat', grounded: 1 },
+};
+const WORKSHOPS = ['hogsboRed', 'hogsboYellow', 'hogsboPale', 'hogsboGrey', 'hogsboSand', 'hogsboRed', 'hogsboConcrete', 'hogsboBlue', 'hogsboPale', 'hogsboDark'], HALLS = ['hogsboHall', 'hogsboHallBlue', 'hogsboRed', 'hogsboConcrete', 'hogsboPale'];
+const OFFICES = ['hogsboOfficeRed', 'hogsboOffice', 'hogsboOfficeYellow'];
+const OFFICE = [8.5, 1600], HALL = 1500; // m high and m2 at most; m2 at least
+
+const home = (wall) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, roof: 'flat', stack: 0, grounded: 1 });
+
+/** x and z of the middle, the look. */
+const { LOOKS: OWN, named } = nameLooks('hogsboWorks', [
+  // The first block of flats of the quarter that is being built there
+  [-1596.6, 5253.9, home('#8a4f42')], [-1605.6, 5273.4, home('#cdbb98')], [-1568.7, 5266.1, home('#d8d4c8')], [-1585.8, 5296.8, home('#b98e62')],
+  // The school under the wood, round a court
+  [-1297.9, 5269.5, { style: MODERN, walls: ['#d6d0c2'], brick: 0, roof: 'flat', paved: 1, noPlant: 1, grounded: 1 }],
+  // The hall with ten rows of north-lights
+  [-1386.7, 5728.6, { ...sheet(PALE), noPlant: 1, works: [{ at: [-1398, 5715, -1349, 5711, -1344, 5770, -1392, 5775], skin: 'dark', walls: 0.3, rise: 1.5, rows: 10, fill: 0.8 }] }],
+  // Offices under pale green sheet
+  ...[[-1856.1, 5818.6], [-1827.9, 5809.8]].map(([x, z]) => [x, z, { style: LAMELLA, walls: ['#d9d6cb'], plain: 1, roof: 'flat', felt: '#bcd2c6', cap: '#9db8a8', stack: 0, grounded: 1 }]),
+  // A long house of three storeys under a low hipped roof
+  [-1479.2, 5521.6, { style: LAMELLA, walls: [BRICK], brick: 1, plain: 1, roof: 'hipped', pitch: 0.1, sheet: '#58646d', stack: 0, grounded: 1 }],
+  // The old house with the red roof on the slope
+  [-1203.1, 5412.1, { style: LAMELLA, walls: ['#d9c9a6'], plain: 1, roof: 'hipped', pitch: 0.3, sheet: '#9c7672', grounded: 1 }],
+  // Roofs under solar cells
+  [-1565.4, 5598.8, { ...brick(BRICK), solar: { at: [[-1565, 5582, -1563, 5610, 15]] } }],
+  [-1245, 5568.9, { ...sheet(GREY), solar: { at: [[-1296, 5574, -1290, 5594, 12]] } }],
+]);
+export const LOOKS = { ...RULE, ...OWN };
+
+/** Gives every house of these works its look. Returns how many of the named ones it found. */
+export function settle(buildings, chance) {
+  const found = settleHouses(buildings, named, LOOKS);
+  for (const b of buildings) {
+    if (b.look || b.mh || b.c !== 'industrial' || b.words !== 'flat') continue;
+    const [x, z] = boxMiddle(b.r[0]);
+    if (x < X0 || x > X1 || z < Z0 || z > Z1) continue;
+    const area = Math.abs(signedArea(b.r[0])) / 100, draw = (list) => list[Math.floor(chance(b) * list.length)];
+    b.look = parseInt((b.k ?? '#808080').slice(1, 3), 16) > 190 ? 'hogsboWhite' : b.h > OFFICE[0] * 10 && area < OFFICE[1] ? draw(OFFICES) : draw(area > HALL ? HALLS : WORKSHOPS);
+    b.rs = 'flat';
+  }
+  return found;
+}
