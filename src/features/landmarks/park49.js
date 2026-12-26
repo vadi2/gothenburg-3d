@@ -21,7 +21,7 @@ const SLANT = [-26.3, -17.4].map((v) => v / Math.hypot(26.3, 17.4)); // out of t
 const [A, B, C, D, E, F] = [at(723.9, 239), at(723.9, 267.2), at(741.8, 267.2), at(741.3, 205), at(723.6, 205), at(723.6, 214.5)]; // round the low body
 const [G, H] = [at(718.2, 222.7), at(718.2, 239)], TIP = at(735.7, 196.3), BACK = at(735.7, 239), CROSS = at(729.95, 205), INNER = at(735.7, 205); // the tall one
 const GLASS = [side(A, B, [-1, 0]), side(B, C, [0, 1]), side(C, D, [1, 0]), side(D, E, [0, -1]), side(E, F, [-1, 0])];
-const STARTS = GLASS.map((_, i) => GLASS.slice(0, i).reduce((s, e) => s + e.len, 0)), ROUND = STARTS[4] + GLASS[4].len;
+const STARTS = GLASS.map((_, i) => GLASS.slice(0, i).reduce((s, e) => s + e.len, 0));
 
 // The screens, from the lowest up: 14 levels round the low body. Where one is broken off: [from, to] in metres along the walls from the inner corner A.
 const LEVELS = 14, SOUTH = STARTS[1], EAST = STARTS[2];
@@ -127,19 +127,19 @@ function build(p, f, drop) {
   // A door in the east wall, with a landing and steps down both ways: the ground lies lower there.
   const wall = along(GLASS[2]), z = -6.05;
   ledge(q, wall, DOOR, 36.4, 38, 0.06, 2.6, 0.08); field(q, wall, GREEN_LIT, 36.55, 37.85, 0.2, 2.45, 0.1);
-  p.box(3.4, 0.06 + drop, 8.5, PLINTH, 13.2, (0.06 - drop) / 2, z);
+  p.box(2.8, 0.06 + drop, 8.5, PLINTH, 12.9, (0.06 - drop) / 2, z);
   p.steps(12.4, z - 4.25, 0, -1, 1.7, 0.06, 0.31); p.steps(12.4, z + 4.25, 0, 1, 1.7, 0.06, 0.31);
   const rail = (a, b) => { for (const h of [0.55, 1]) p.limb([a[0], h, a[1]], [b[0], h, b[1]], 0.03, 0.03, STEEL, 5); };
-  rail([14.8, z - 4.2], [14.8, z + 4.2]); for (const s of [-4.2, 4.2]) rail([13.3, z + s], [14.8, z + s]);
-  for (const t of [-4.2, -2.1, 0, 2.1, 4.2]) p.limb([14.8, 0, z + t], [14.8, 1, z + t], 0.03, 0.03, STEEL, 5);
+  rail([14.2, z - 4.2], [14.2, z + 4.2]); for (const s of [-4.2, 4.2]) rail([13.3, z + s], [14.2, z + s]);
+  for (const t of [-4.2, -2.1, 0, 2.1, 4.2]) p.limb([14.2, 0, z + t], [14.2, 1, z + t], 0.03, 0.03, STEEL, 5);
 
-  // Three tubs with shrubs where the two streets meet.
+  // Tubs with shrubs where the two streets meet. The real middle one of three would stand on the map's footway.
   for (const [x, zz] of TUBS) p.box(1.7, 0.75 + drop, 1.3, TUB, x, (0.62 - drop) / 2, zz);
 }
-const TUBS = [[720, 266.9], [717.2, 266.9], [714.4, 267]].map(([x, z]) => at(x, z)), LANDING = rect(11.5, 14.9, -10.3, -1.8);
+const TUBS = [[720, 266.9], [714.4, 267]].map(([x, z]) => at(x, z)), LANDING = rect(11.5, 14.3, -10.3, -1.8);
 
 export default [{
-  name: 'Park49', at: [730.75, 236.45], origin: [730, 236], heading: 0, sea: 3.25, gates: false, fine: true, build,
-  solids: [LANDING, ...TUBS.map(([x, z]) => rect(x - 0.85, x + 0.85, z - 0.65, z + 0.65))],
+  name: 'Park49', at: [730.75, 236.45], origin: [730, 236], heading: 0, sea: 3.25, gates: false, fine: true, open: true, unplanted: true, build,
+  solids: [[A, B, C, D, E, F], [F, G, H, A], LANDING, ...TUBS.map(([x, z]) => rect(x - 0.85, x + 0.85, z - 0.65, z + 0.65))],
   hedges: TUBS.map(([x, z], i) => ({ x, z, rot: i, len: 0, kind: 'bush', luck: 0.3 + i * 0.2, h: 1.9, wide: 1.25 })),
 }];

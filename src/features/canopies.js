@@ -174,9 +174,10 @@ function build(ctx, list, material, heightAt = (x, z) => ctx.heightAt(x, z)) {
     if (!posts.length) for (const [x, z] of refused.splice(0)) post(x, z, driven); // a roof all over a footpath: rather there than in the air
     if (panes) { // bars from one long side to the other, a heavier one at every post
       const k = Math.hypot(o[2] - o[0], o[3] - o[1]) > Math.hypot(o[4] - o[2], o[5] - o[3]) ? 0 : 2, on = (a, c, t) => [o[a % 8] + (o[c % 8] - o[a % 8]) * t, o[(a + 1) % 8] + (o[(c + 1) % 8] - o[(a + 1) % 8]) * t];
-      const many = Math.round(long / 1.4);
-      for (let i = 0; i <= many; i++) {
-        const [px, pz] = on(k, k + 2, i / many), [qx, qz] = on(k + 6, k + 4, i / many), main = i % Math.round(many / 4) === 0, deep = main ? 0.26 : 0.1;
+      const m = Math.max(1, Math.round((long - 2 * inset) / SPAN)), each = Math.max(1, Math.round((long - 2 * inset) / m / 1.4)), many = m * each;
+      for (let i = -1; i <= many + 1; i++) { // the first and the last lie on the edges
+        const t = i < 0 ? 0 : i > many ? 1 : (inset + ((long - 2 * inset) * i) / many) / long, main = i >= 0 && i <= many && i % each === 0;
+        const [px, pz] = on(k, k + 2, t), [qx, qz] = on(k + 6, k + 4, t), deep = main ? 0.26 : 0.1;
         beam([px, y1 - 0.02 - deep, pz], [qx, y1 - 0.02 - deep, qz], deep, main ? 0.06 : 0.03);
       }
     }
