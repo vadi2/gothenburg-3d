@@ -71,7 +71,7 @@ const HILL_FENCES = [
   ['red', [[-2231.2, 313.4], [-2224.2, 313]]], ['red', [[-2220.2, 312.9], [-2210.6, 312.8]]],
 ].map(([look, line]) => [look, onHill(line)]);
 // The lane down to the river: a wall of big stones on its eastern side, where the city's survey has it, a white fence on the southern half and a hedge on the other.
-const WALL_HIGH = 0.95, LANE_WALL = onHill([[-2240.6, 396.4], [-2240.1, 391.4], [-2239.35, 385.1]]), LANE_FENCE = onHill([[-2240.58, 396.2], [-2240.1, 391.4]]);
+const WALL_HIGH = 0.95, LANE_WALL = onHill([[-2240.3, 396.4], [-2239.8, 391.4], [-2239.05, 385.1]]), LANE_FENCE = onHill([[-2240.28, 396.2], [-2239.8, 391.4]]);
 const LANE_HEDGE = (([a, b]) => ({ x: (a[0] + b[0]) / 2 + 0.75, z: (a[1] + b[1]) / 2, rot: Math.atan2(b[0] - a[0], b[1] - a[1]), len: 6, kind: 'hedge', luck: 0.5, h: 1.95, wide: 1.1 }))(LANE_WALL.slice(1));
 const PINK = paint('#d3c5c8', 0), PINK_SEAM = paint('#b5a7ab', 0), SASH = paint('#dfdad7', 0), TILES = paint('#a7603f', 'tile'), FELT = paint('#3b3d3f', 'roofing'), STONES = paint('#6f6a5f', 'granite');
 const ANNEX = onHill([[-2218.2, 313.6], [-2214.2, 313.6], [-2214.2, 322], [-2218.2, 322]]), PORCH = onHill([[-2223.7, 312.3], [-2220.6, 312.3], [-2220.6, 314.75], [-2223.7, 314.75]]);

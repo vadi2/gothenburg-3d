@@ -58,7 +58,7 @@ const hatches = (outer) => {
 export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   // Länsmansgården and Svartedalen, 1953 to 1960: slabs of three floors with a low roof, most of them in cream plaster; the solar cells of the first six are in solar-west.js
   ...of(lansman([0.09, 0.19, 0.34, 0.43, 0.58, 0.68, 0.83, 0.92]), [[-4388.9, -3077.2], [-4287.6, -3143.9], [-4309.8, -3068.4], [-4341.6, -3002]]),
-  ...of(lansman([0.04, 0.23, 0.29, 0.47, 0.54, 0.72, 0.78, 0.96]), [[-4399.8, -3146.9], [-4421.4, -3015.1]]),
+  ...of(lansman([0.04, 0.23, 0.26, 0.48, 0.53, 0.72, 0.78, 0.96]), [[-4399.8, -3146.9], [-4421.4, -3015.1]]),
   [-4486.1, -2767.7, slab(BRICK, SAGE, { brick: 1, to: SOUTH })],
   ...of(slab(BRICK, SAGE, { brick: 1 }), [[-4450.5, -2678.6], [-4433.8, -2779.9], [-4406.4, -2707.7], [-4491.1, -2660.3]]),
   [-4366.4, -2744.1, slab(BRICK, SAGE, { brick: 1, tiles: 1, court: 1 })],

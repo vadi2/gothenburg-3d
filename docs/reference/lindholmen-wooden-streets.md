@@ -34,7 +34,7 @@ Two views along it: from -2154,312 facing yaw 271 and from -2232,311 facing yaw 
 
 ## Slottsberget, the lane down to the river (-2242.5,398 facing yaw 20; until 26 December this said -2237,375, which is 20 m too far up)
 Wet, grey day.
-- The lane bends between a dark red shed on the left, white eaves boards, and on the right a **retaining wall of big dark rough stones** `#252728`, about 1 m high, moss in the joints, with a white fence on top and a thick leafless hedge `#3b2f26` hanging over it. *Game*: built (T43): the wall where the city's survey has it, from (-2240.6,396.4) to (-2239.4,385.1), the fence on its southern half, the hedge green because it is summer. The shed ahead (-2222,353) is two houses, cream boards with one window in the west, dark red in the east.
+- The lane bends between a dark red shed on the left, white eaves boards, and on the right a **retaining wall of big dark rough stones** `#252728`, about 1 m high, moss in the joints, with a white fence on top and a thick leafless hedge `#3b2f26` hanging over it. *Game*: built (T43): the wall where the city's survey has it, from (-2240.3,396.4) to (-2239.1,385.1), the fence on its southern half, the hedge green because it is summer. The shed ahead (-2222,353) is two houses, cream boards with one window in the west, dark red in the east.
 - Above it (-2222,353, a) a low **dark red** house, `#4f271f`, with a nearly flat black roof, white corners and windows. *Game*: a long windowless dark grey box.
 - Farther up a low white shed with one small window, white houses with red tiles, a white two-storey house on the top with two chimneys. Seven or eight wires cross the sky.
 - *Game*: pavement of slabs on both sides, lawn with bare rock on the right.
