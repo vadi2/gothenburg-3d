@@ -1282,7 +1282,7 @@ export const extruder = {
       if (!rs && !pitched && (!homely || h > 27 || area > 6000)) return flat;
       // A tagged total height includes the roof; heights derived from floor counts stop at the eaves.
       const fromFloors = b.g || Math.abs(((b.h - 10) / 31) % 1) < 0.02;
-      const least = isLow(b, style) ? Math.min(h, 2.1) : h * 0.5; // room for the door of a shed
+      const least = isLow(b, style) ? Math.min(h, 2.1) : h * 0.5; // room for the door of an outbuilding, though its roof then stands higher than the total says
       const eavesFor = (rise) => (isMeasured(b) ? h : Math.max(fromFloors ? h - Math.min(rise * 0.3, 0.9) : h - rise, least));
 
       const own = LOOKS[b.look]?.pitch; // a low roof over a stepped plan too
