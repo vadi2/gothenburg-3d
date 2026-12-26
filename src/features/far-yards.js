@@ -42,7 +42,6 @@ const SUNK = 0.5;                // m: how deep the blocks go into the ground, w
 const STEP = 0.5;                // m: what a bike does not get over
 const THIN = 0.3;                // m: a post, which does not stop the camera
 const PIECES = 3, FLAT = 0.02;   // of a line of 5 m, where the ground bends by more than FLAT m: in one piece its middle sinks into the asphalt on a crest
-const UNDER = 0.02;              // m: ctx.heightAt lies so far below a floor, which bike/ground.js adds again for the wheels
 const CLEAR = 2.5;               // m beside a yard without a tree
 const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...KORTEDALA_YARDS, ...ROW_LANES], PAVED = [...KORTEDALA_PAVED, ...ROW_TERRACES], COURTS = [...EAST_COURTS, ...SOUTH_COURTS], PLAY = [...EAST_PLAY, ...FLATS_PLAY, ...HILL_PLAY, ...SCHOOL_PLAY, ...TYNNERED_PLAY], GRAVEL = [...BARRACKS_GRAVEL, ...KORTEDALA_GRAVEL, ...HILL_GRAVEL];
 COURTS.push(...HILLS_COURTS); PLAY.push(...HILLS_PLAY); // north of Brunnsbo
@@ -197,19 +196,29 @@ function draw(ctx, boards, gravel, courts, cemeteries, park) {
   return group;
 }
 
-/** The bike stands on the highest of these floors (outlines, holes in them, and m above the ground as it is drawn), but on the streets of outskirts.js where these go over them. ctx.heightAt follows the land, which is curved, and was up to 0.3 m below. */
+/** The bike stands on the highest of these floors (outlines, holes in them, and m above the ground as it is drawn), but on a street where one goes over them.
+ * ctx.heightAt follows the land, which is curved beyond the city's terrain and up to 0.4 m off the ground as it is drawn: under a floor it becomes the latter. How thick the floor is only bike/ground.js adds, as for a street. */
 export function rideOn(ctx, floors, high) {
   const street = ctx.farFloorAt, lift = (x, z) => {
     let top = 0;
     for (const o of floors.at(x, z)) if (o.lift > top && pointInRing(x, z, o.xz) && !o.holes.some((h) => pointInRing(x, z, h))) top = o.lift;
     return top;
   };
-  ctx.farFloorAt = (x, z) => street(x, z) || (lift(x, z) && UNDER);
-  const level = (x, z, h) => { const up = !street(x, z) && lift(x, z); return up ? high(x, z) + up - UNDER : h; };
+  ctx.farFloorAt = (x, z) => street(x, z) || lift(x, z);
+  const level = (x, z, h) => {
+    if (street(x, z) || !lift(x, z)) return h;
+    const off = high(x, z) - ctx.bareAt(x, z); // 0 on the city's terrain
+    return Math.abs(off) < 0.001 || onRoad(ctx, x, z) ? h : h + off; // roads.js drew the real streets on the land
+  };
   for (const key of floors.map.keys()) {
     const ix = Math.round(key / floors.key(1, 0)), iz = key - floors.key(ix, 0), size = floors.cell;
     ctx.raiseGround(level, { minx: ix * size, minz: iz * size, maxx: (ix + 1) * size - 0.001, maxz: (iz + 1) * size - 0.001 });
   }
+}
+
+function onRoad(ctx, x, z) {
+  const r = ctx.nearestRoad(x, z, 8);
+  return !!r && r.dist < r.seg.width / 2;
 }
 
 /** The courts: each corner's colour, and over it the photo that its attribute `photo` names, a place in COURT_PHOTOS. */
