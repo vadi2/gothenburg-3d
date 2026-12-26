@@ -1,4 +1,4 @@
-// Backa north of backa.js, z -4500 to -3950 (T72): Sägengatan's courts of red brick, the north of Backa Röd, the new blocks along Litteraturgatan, Selma Lagerlöfs torg and Backa kyrka.
+// Backa north of backa.js, z -4500 to -3950 (T72): Sägengatan's courts of red brick, the north of Backa Röd, the new blocks along Litteraturgatan, Litteraturtorget and Backa kyrka.
 // Outlines and heights: pipeline/far_houses.py, area "sagengatan". Roofs, solar cells and, as the city's aerial photo of 2025 looks at them from the south-east, the walls on that side are read off it;
 // what Sägengatan is made of is from the city museum's Moderna Göteborg, volume 3, the church after photos of it. docs/reference/brunnsbo.md says what is measured and what is a guess.
 import { CHURCH, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
@@ -57,7 +57,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('sagengatan', [
   [479.4, -4099.8, fresh('#cbac6d', GREY_SHEET, SOUTH_WEST), 0, 0, GREY_SHEET], [502.2, -4129.1, fresh('#d3bd8e', GREY_SHEET, SOUTH_EAST), 0, 0, GREY_SHEET], [487.9, -4122.1, TERRACE],
   [654.8, -4407.8, fresh(PLUM, '#8ea1ae', SOUTH_EAST), 0, 0, '#8ea1ae'], [631.8, -4379.2, fresh(PLUM, '#8ea1ae', SOUTH_WEST), 0, 0, '#8ea1ae'], [639.8, -4404.4, TERRACE],
   [686, -4479.2, { ...fresh('#d5d3cc', '#4b5862', SOUTH_EAST), roof: 'flat', felt: '#4b5862' }],
-  // Selma Lagerlöfs torg: homes over shops, the health centre, the culture house, the grocer's
+  // Litteraturtorget: homes over shops, public rooms, the grocer's
   [455, -4019.6, { ...fresh('#d6d1c4', '#5d6973', SOUTH_EAST), roof: 'flat', felt: '#5d6973', noPlant: 1,
     solar: { at: [[446.9, -3996.1, 468.5, -4042.9, 5.4], [442.3, -4000.4, 444, -4004.1, 4.7], [445.9, -4008.2, 449, -4015, 4.7], [452.8, -4023.1, 458.9, -4036.3, 4.7], [461.2, -4041.3, 463.3, -4045.8, 4.7]] } }],
   [433.8, -3989.4, flat('#a9a296', '#55616a')],

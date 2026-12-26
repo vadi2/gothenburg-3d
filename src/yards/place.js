@@ -226,7 +226,7 @@ export function* placeRows(ctx) {
     crowded, surveyed, add, skip: (x, z) => others(x, z) && !drives.read(x, z) && !(z < OTHERS[0][3] && surveyed(x, z)),
     far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
   });
-  yield* openGates(plots.villas, rows, taken, doors, spot);
+  yield* openGates(plots.villas, rows, taken, doors, spot, ctx.blockedAt);
   const trunk = (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r);
   const graves = new Grid(40); // a garden ends at the wall of a cemetery
   for (const l of data.landuse.landuse) if (l.c === 'cemetery' || l.c === 'grave_yard') { const r = flatToXZArray(l.r[0]), b = ringBounds(r); graves.insert(r, b.minx, b.minz, b.maxx, b.maxz); }

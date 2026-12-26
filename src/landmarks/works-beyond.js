@@ -23,9 +23,10 @@ export function beam(p, a, b, w, h, hex) {
  * `tanks`: x east and z south of the middle, radius, height of the wall, m, colour; 1: under a dome of triangles.
  * `racks`: { n: pipes side by side, `apart` m from one to the next, at: the bends, [x, z, height above the ground of the beam they lie on]; r: all as thick as that, in tin; `span`: m between two supports, if not about 9; `straight`: from bend to bend as a bridge, not up and down with the ground }.
  * `lying`: rows of tanks that lie on the ground: the middle of the first and of the last, how many, half their length, radius, the way they point.
+ * `gangways`: false where no bridge joins the tops of tanks that stand close together.
  * `at`: about the middle, if there is no tank. `stand(solid, circle)`: what else nobody rides through, solid(ring, height); `draw(p, to, ground)`: what else stands there, to(x, y, z) from metres in the world; `fine`: the same for what nobody sees from far away; `lights(ground)`: points of light to add.
  */
-export async function worksBeyond(ctx, name, { tanks = [], racks = [], lying = [], at = tanks[0], stand, draw, fine, lights }) {
+export async function worksBeyond(ctx, name, { tanks = [], racks = [], lying = [], gangways = true, at = tanks[0], stand, draw, fine, lights }) {
   if (!ctx.outskirtsComing) return; // without the rest of what lies out here
   const { kit, mat, circle } = await createSites(ctx, name, { closed: true });
   let stands = true;
@@ -60,7 +61,7 @@ export async function worksBeyond(ctx, name, { tanks = [], racks = [], lying = [
       await add(Object.assign(mesh, more));
     };
     await put('pipes', (p, to, ground) => { pipes(p, to, ground, racks, posts); for (const row of lying) drumsLying(p, to, ground, row); draw(p, to, ground); domes(p, to, tanks, feet); }, { castShadow: true });
-    if (tanks.length || fine) await put('rails', (p, to, ground) => { rails(p, to, tanks, feet); fine?.(p, to, ground); }, { userData: { maxDist: DETAIL } });
+    if (tanks.length || fine) await put('rails', (p, to, ground) => { rails(p, to, tanks, feet, gangways); fine?.(p, to, ground); }, { userData: { maxDist: DETAIL } });
     for (const points of lights?.(ctx.heightAt) ?? []) await add(points);
   }, { standard: true });
 }
@@ -133,7 +134,7 @@ function pipes(p, to, ground, racks, posts) {
 }
 
 /** A railing round the rim and a stair winding up the wall, on every tank but the thinnest, and gangways from roof to roof where two stand close. */
-function rails(p, to, tanks, feet) {
+function rails(p, to, tanks, feet, gangways) {
   const rod = (a, b, r = 0.035, hex = STEEL) => p.limb(a, b, r, r, hex, 3);
   /** A plate seen from both sides. */
   const plate = (a, b, c, d) => p.tris([...a, ...d, ...c, ...a, ...c, ...b, ...a, ...b, ...c, ...a, ...c, ...d], STEEL);
@@ -154,7 +155,7 @@ function rails(p, to, tanks, feet) {
       rod(at(a, r + 0.75, low + 1), at(b, r + 0.75, high + 1)); rod(e, at(a, r + 0.75, low + 1));
     }
   });
-  for (let i = 0; i < tanks.length; i++) for (let j = i + 1; j < tanks.length; j++) {
+  if (gangways) for (let i = 0; i < tanks.length; i++) for (let j = i + 1; j < tanks.length; j++) {
     const [[ax, az, ar, ah], [bx, bz, br, bh]] = [tanks[i], tanks[j]], l = Math.hypot(bx - ax, bz - az), gap = l - ar - br;
     if (gap > 12 || gap < 0.5 || Math.min(ar, br) < 3 || Math.abs(feet[i] + ah - feet[j] - bh) > 6) continue;
     const u = [(bx - ax) / l, (bz - az) / l], end = (s, up) => { const near = s < 0 ? [ax + u[0] * (ar - 0.2), feet[i] + ah, az + u[1] * (ar - 0.2)] : [bx - u[0] * (br - 0.2), feet[j] + bh, bz - u[1] * (br - 0.2)]; return (o) => to(near[0] - u[1] * o, near[1] + up, near[2] + u[0] * o); };
