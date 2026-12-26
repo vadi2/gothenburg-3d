@@ -21,7 +21,7 @@ import { gitIn, next, shortRun } from './lib/short-run.mjs';
 
 // Tools, not tests: they take arguments or run for minutes.
 const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
-const LIMIT = 10 * 60_000; // per test, for one that hangs; the longest take 3 minutes on a fast machine of GitHub's and 6 on a slow one
+const LIMIT = 20 * 60_000; // per test, for one that hangs, not for a slow one: the longest take 4 minutes here, and up to 3.5 times as long on a bad day of GitHub's
 // Each test says in the comment at its top what it needs: `// run-all: 45 s, 3 GB`, both or one. So two branches with a new test do not meet here.
 // Seconds (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. Without: GUESS, for were a new, long one to
 // start last, the machine would wait for it alone. GB: the most memory it takes at any moment, measured in a full run: a test starts only if there is
@@ -132,7 +132,7 @@ async function openCity() {
   return { page: city, kills, close() { kill(child); if (city) remove(profile); remove(dir); } };
 }
 
-async function run({ test, part, parts }, city, suffix = '') {
+async function run({ test, part, parts }, city, suffix = '', limit = LIMIT) {
   const name = parts > 1 ? `${test}-${part}` : test, folder = join(out, name + suffix);
   const dir = copy(name);
   mkdirSync(folder, { recursive: true });
@@ -142,7 +142,7 @@ async function run({ test, part, parts }, city, suffix = '') {
   running.add(child);
   // Every line gets the second it came in, to see in CI what a slow test spends its time on.
   for (const s of [child.stdout, child.stderr]) s.on('data', (d) => { log += String(d).replace(/^(?=.)/gm, `${String(Math.round((Date.now() - t0) / 1000)).padStart(3)}s `); });
-  const timer = setTimeout(() => { late = true; log += `\nStopped after ${LIMIT / 60_000} minutes.\n`; kill(child); }, LIMIT);
+  const timer = setTimeout(() => { late = true; log += `\nStopped after ${Math.round(limit / 60_000)} minutes.\n`; kill(child); }, limit);
   const code = await new Promise((r) => child.on('close', r));
   clearTimeout(timer);
   kill(child);
@@ -225,7 +225,7 @@ for (const first of secondChance(results, changes.ok ? changes.lines : null)) {
   // The machine is GitHub's for 50 minutes, with building before and after: if they run out, all that this run knows is lost.
   const longest = Math.min(LIMIT, (2 * first.seconds + 180) * 1000);
   if (ci && Date.now() - t0 + longest > 43 * 60_000) { console.log(`\nNo time left to run ${first.name} again.`); continue; }
-  const second = { ...await run(first, null, '-again'), again: 'alone, after it had failed' };
+  const second = { ...await run(first, null, '-again', longest), again: 'alone, after it had failed' };
   results[results.indexOf(first)] = second;
   if (second.ok) unstable.push(`${first.name}${first.shared ? ' (on the shared city, and passed on one of its own)' : ''}: ${first.why}`);
 }
