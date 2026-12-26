@@ -1,4 +1,5 @@
 // Eklanda in Mölndal, x 0 to 560 and z 5740 to 6480: homes of about 1990 to 2010 below a wooded hill, with a school and a nursery (T63). Beyond the height grid of the city.
+// The villas at Strågatan and in Fässbergs by, which pipeline/fassberg.py places, are of the same kinds.
 // Outlines, eaves, roofs, the side with the front door and the way to the garages: pipeline/eklanda.py, which gives every house a look by its place. The colours of the walls, the doors and the windows are a guess: docs/reference/eklanda.md.
 import { LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
@@ -27,6 +28,15 @@ const NARROW = (white, leaf) => ({ ...VILLA(white, leaf), unit: 8,
   front: [pane(2, 0.8, 1.8, DOWN), door(leaf, 3.6), pane(1, 6, 1, DOWN), pane(2, 0.8, 1.8, UP), pane(2, 5.2, 1.8, UP)],
   garden: [pane(3, 0.8, 2.9, TALL), pane(2, 5.2, 1.8, DOWN), pane(2, 0.8, 1.8, UP), pane(1, 5.7, 0.9, UP)] });
 
+/** The houses of one storey on a cellar at Strågatan, north of Eklanda. */
+const LOW = (white, leaf) => ({ white, unit: 14, alike: 1,
+  front: [pane(2, 0.9, 1.9, DOWN), pane(1, 3.6, 0.8, [1.4, 2.2]), door(leaf, 5.1), pane(3, 7.3, 2.8, DOWN), pane(2, 11.2, 1.7, DOWN)],
+  garden: [pane(2, 1, 1.8, DOWN), pane(3, 4, 3, TALL), pane(2, 8.2, 1.8, DOWN), pane(1, 11.6, 1, DOWN)],
+  end: [pane(1, 1.8, 0.9, DOWN), pane(2, 5, 1.5, DOWN)] });
+const LOW_NARROW = (white, leaf) => ({ ...LOW(white, leaf), unit: 9,
+  front: [pane(2, 0.8, 1.9, DOWN), door(leaf, 3.8), pane(2, 6, 1.9, DOWN)],
+  garden: [pane(3, 0.8, 2.8, TALL), pane(2, 5.6, 1.8, DOWN)] });
+
 const WHITE = '#e6e4dc', DARK = '#3f4346', TILES = { roof: 'gabled', pitch: 0.42, tiles: 1, eaves: 0.4 }, SHEET = { roof: 'gabled', pitch: 0.2, steep: 1, pasted: 1, eaves: 0.35 }, FLAT = { roof: 'flat', noPlant: 1 };
 // The walls, in render or in `boards`, the four sides, those of a `single` home among pairs, those of one whose front is `short`, those of a `wide` pair, and the roof
 const HOMES = {
@@ -39,6 +49,7 @@ const HOMES = {
   ekTile: { walls: ['#e2dac4', '#dfddd4', '#d6c490'], boards: 1, sides: TWIN(WHITE, '#3f5a52'), single: VILLA(WHITE, '#3f5a52'), short: NARROW(WHITE, '#3f5a52'), ...TILES },
   ekVall: { walls: ['#e4e0d2', '#dccf9f', '#c6ced0', '#e6e4dc'], boards: 1, sides: TWIN(WHITE, '#4a5866'), single: VILLA(WHITE, '#4a5866'), short: NARROW(WHITE, '#4a5866'), ...TILES },
   ekBrown: { walls: ['#dfd6c0', '#e4e0d2', '#c9b48a'], boards: 1, sides: TWIN(WHITE, '#6b4a35'), single: VILLA(WHITE, '#6b4a35'), short: NARROW(WHITE, '#6b4a35'), ...TILES },
+  ekLow: { walls: ['#a8674c', '#dedad0', '#c9a878', '#8f5a48', '#e2dccb'], sides: LOW(WHITE, '#6b4a35'), short: LOW_NARROW(WHITE, '#6b4a35'), ...TILES, brick: 1, stack: undefined, eaves: 0.55 },
 };
 
 /** Of the shader's 255 sorts of wall those that have aged least: paint that holds, and no streaks below the eaves (`age` in facade-shader.js). */
@@ -89,12 +100,12 @@ export function settle(buildings) {
     if (!b.look?.startsWith('ek') || b.settled) continue;
     const [x, z] = boxMiddle(b.r[0]), luck = hash01(x * 1.7 + z * 3.1), kind = HOMES[b.look], front = b.front === undefined ? null : frontWall(b.r[0], b.front);
     b.settled = true; found++;
+    if (b.words !== undefined) b.gables = b.words;
     if (kind) {
       const alone = !kind.single || b.c === 'detached'; // one home, not two or more side by side
       const long = Math.min(...[front, b.front === undefined ? null : frontWall(b.r[0], (b.front + WAYS / 2) % WAYS)].map((side) => side?.long ?? Infinity)); // the shorter of front and back
       b.look += `${alone && kind.short && long < SHORT ? 'Short' : alone && kind.single ? 'Single' : kind.wide && b.c === 'semidetached_house' && long > 15.4 ? 'Wide' : ''}${Math.floor(luck * kind.walls.length)}-${b.front ?? 0}`;
     } else if (b.words !== undefined) {
-      b.gables = b.words;
       if (b.look === 'ekOld') b.look = luck < 0.6 ? 'ekOldRender' : 'ekOldBoards';
       if (front) b.doors = front.door;
     } else if (b.look === 'ekGarage' && z < 5915) b.look = 'ekGarageGrey';

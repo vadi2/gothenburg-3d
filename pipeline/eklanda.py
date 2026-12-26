@@ -99,16 +99,16 @@ PLACES = [[(13, 6141), (33, 6139), (35, 6161), (15, 6163)], [(86, 6158), (98, 61
 ISLANDS = [(22.5, 6150.2, 2.6), (93.6, 6166.5, 2.6), (156.3, 6137.6, 1.8), (257, 5906.5, 3)]  # x, z, radius: planted, in the middle of these
 DOORSTEP, FAR = 1.4, 24  # m: the width of a path to a door; so far a drive or a path goes to its street
 LANDING = 1.6  # m: the slabs before a door from which no path leads straight to a street
-ONE = {"ekOld", "ekDark", "ekOffice", "ekNew", "ekEast"}  # these have one front door, whatever the map calls them
+ONE = {"ekOld", "ekDark", "ekOffice", "ekNew", "ekEast", "ekLow"}  # these have one front door, whatever the map calls them
 UNIT = {"ekHigh": 6.4, "ekTerrace": 6.4}  # m from home to home, as in src/buildings/districts/eklanda.js; 6.2 elsewhere
 
 
-def fetch(folder):
+def fetch(folder, area=AREA, more=()):
     lonlat = lambda x, z: (heights.ORIGIN[0] + x / heights.M_LON, heights.ORIGIN[1] - z / heights.M_LAT)
-    (west, north), (east, south) = lonlat(AREA[0] - 60, AREA[1] - 60), lonlat(AREA[2] + 60, AREA[3] + 60)
+    (west, north), (east, south) = lonlat(area[0] - 60, area[1] - 60), lonlat(area[2] + 60, area[3] + 60)
     extract_overture.BBOX = dict(xmin=west, xmax=east, ymin=south, ymax=north)
     folder.mkdir(parents=True, exist_ok=True)
-    if missing := [t for t in ("buildings", "segments") if not (folder / f"{t}.parquet").exists()]:
+    if missing := [t for t in ("buildings", "segments", *more) if not (folder / f"{t}.parquet").exists()]:
         extract_overture.main(str(folder), missing)
 
 
@@ -216,8 +216,8 @@ def houses(raw):
     return out
 
 
-def ground(raw):
-    """The streets, and the paths of asphalt."""
+def ground(raw, area=AREA, places=(), woods=()):
+    """The streets, with `places` of asphalt beside them, and the paths, but for those in `woods`, where they are trodden earth."""
     streets, walks = [], []
     for r in pq.read_table(raw / "segments.parquet").to_pylist():
         if r["subtype"] != "road":
@@ -229,12 +229,12 @@ def ground(raw):
             streets.append(g.buffer(wide / 2, cap_style="round"))
         elif c in ON_FOOT:
             walks.append(g.buffer(ON_FOOT[c] / 2, cap_style="flat"))
-    here = box(AREA[0], -AREA[3], AREA[2], -AREA[1])
-    wood = shapely.union_all([plan(w) for w in WOODS])
-    return shapely.union_all(streets + [plan(p) for p in PLACES]).intersection(here), shapely.union_all(walks).intersection(here).difference(wood)
+    here = box(area[0], -area[3], area[2], -area[1])
+    wood = shapely.union_all([plan(w) for w in woods])
+    return shapely.union_all(streets + [plan(p) for p in places]).intersection(here), shapely.union_all(walks).intersection(here).difference(wood)
 
 
-WOODS = [(0, 5740, 118, 5985), (118, 5798, 165, 5985), (30, 5960, 105, 6012), (200, 5740, 245, 5880), (245, 5740, 560, 5868), (285, 5868, 505, 5985)]  # their paths are trodden earth
+WOODS = [(0, 5740, 118, 5985), (118, 5798, 165, 5985), (30, 5960, 105, 6012), (200, 5740, 245, 5880), (245, 5740, 560, 5868), (285, 5868, 505, 5985)]
 
 
 PALE_ROOFS = {"ekTerrace", "ekFlat", "ekGarage", "ekShed", "ekWing", "ekSchool", "ekSports", "ekLink"}  # white or grey felt, which the sky makes bluer on the photo
@@ -256,16 +256,10 @@ def rings(g):
     return sorted(out)
 
 
-def main(raw="data-raw", data="public/data"):
-    raw = pathlib.Path(raw)
-    fetch(raw / "eklanda")
-    streets, walks = ground(raw / "eklanda")
-    islands = shapely.union_all([Point(x, -z).buffer(r) for x, z, r in ISLANDS])
-    streets = streets.difference(islands)
-    photo, rows, used, drives, slabs = Photo(raw / "west", YEAR), [], shapely.Polygon(), [], []
-    found = sorted(houses(raw / "eklanda"), key=lambda h: (h[1] in ("garage", "shed"), -h[0].area))
-    kept = []
-    for p, *what in found:  # a garage in a house's way gives way
+def apart(found):
+    """The houses without what lies in another: (outline, its ring in dm, ...) of each, and the ground they stand on."""
+    kept, used = [], shapely.Polygon()
+    for p, *what in sorted(found, key=lambda h: (h[1] in ("garage", "shed"), -h[0].area)):  # a garage in a house's way gives way
         q = p.difference(used.buffer(0.02, join_style=2))
         if q.area < 0.6 * p.area or q.area < LEAST:
             print(f"in the way of another: {middle(p)[0]:.1f}, {middle(p)[1]:.1f} {what[0]}")
@@ -274,6 +268,85 @@ def main(raw="data-raw", data="public/data"):
         q = Polygon(r / 10)
         kept.append((q, r, *what))
         used = used | q
+    return kept, used
+
+
+def ways(p, r, c, look, tree, streets, walks, front=None):
+    """Where a garage opens (`way`, degrees) or a house has its front door (`front`), and the drives and the slabs from there to the street. `front`: degrees, if it is known."""
+    said, drives, slabs = {}, [], []
+    walls = gable_walls(p)
+    others = shapely.STRtree([q for q in tree.geometries[tree.query(p, "dwithin", FAR + 9)] if not q.equals(p)])
+    long = max(w[2] for w in walls)
+    if c == "garage":  # out of an end, unless it is nearly square or for several cars
+        may = [w for w in walls if w[2] < long * 0.86 or long < 1.2 * min(v[2] for v in walls)]
+        way = to_street(may, streets, others)
+        if way:
+            m, out, wide = may[way[1]]
+            said["way"] = round(math.degrees(math.atan2(out[1], out[0]))) % 360
+            drives.append(LineString([m + out * 0.05, m + out * (way[0] + 0.5)]).buffer(max(1.4, wide / 2 - 0.2), cap_style="flat"))
+    elif c in ("detached", "semidetached_house", "terrace", "apartments", "office"):
+        fronts = [i for i in range(4) if c in ("detached", "office") or walls[i][2] > 0.85 * long]  # homes side by side have none at the ends of the row
+        way = to_street([walls[i] for i in fronts], streets, others)
+        way = way and (way[0], fronts[way[1]])
+        if front is not None:
+            i = max(range(4), key=lambda i: walls[i][1] @ [math.cos(math.radians(front)), math.sin(math.radians(front))])
+            way = Point(walls[i][0]).distance(streets), i
+        if way is None and not streets.is_empty:  # behind a garage or in a second row: the side that looks to the nearest street
+            near = np.array(shapely.ops.nearest_points(p, streets)[1].coords[0]) - np.array(p.centroid.coords[0])
+            i = max(fronts, key=lambda i: walls[i][1] @ near)
+            way = Point(walls[i][0]).distance(streets), i
+        if way:
+            out = walls[way[1]][1]
+            said["front"] = round(math.degrees(math.atan2(out[1], out[0])) / 30) % 12
+            along, unit = np.array([-out[1], out[0]]), UNIT.get(look, 6.2)
+            alone = c == "detached" or look in ONE
+            sides = front_walls([(x / 10, y / 10) for x, y in r], said["front"])
+            for wide, m in sides[:1] if alone else [s for s in sides if s[0] > unit / 2]:
+                homes = 2 if c == "semidetached_house" and wide > 15.4 else max(1, round(wide / unit))
+                each = wide / homes  # doors stand in pairs by the wall between two homes, that of a last one by itself at its far end, as terrace.js has them
+                doors = [(0, 1)] if alone else [((2 * k + 1) * each - wide / 2, 1.7) for k in range(homes // 2)] + ([(wide / 2 - each * 0.19, 1)] if homes % 2 else [])
+                for d, broad in doors:
+                    start = m + along * d
+                    if broad > 1:  # before both doors of a pair
+                        slabs.append(LineString([start, start + out * LANDING]).buffer(1.8 * each / unit, cap_style="flat").difference(shapely.union_all(others.geometries)))
+                    end = LineString([start, start + out * FAR]).intersection(streets | walks)
+                    reach = Point(start).distance(end) + 0.3 if not end.is_empty else LANDING
+                    path = LineString([start, start + out * reach]).buffer(DOORSTEP / 2 * broad, cap_style="flat")
+                    if any(others.geometries[j].intersects(path) for j in others.query(path)):  # behind a garage: only the slabs before the door
+                        path = LineString([start, start + out * LANDING]).buffer(DOORSTEP / 2 * broad, cap_style="flat")
+                    slabs.append(path)
+    return said, drives, slabs
+
+
+def write(place, about, rows, used, streets, walks, islands, drives, slabs, hedges, more=""):
+    """pipeline/far/<place>-houses.json and src/yards/<place>-ground.js; how many hedges are left, and how much asphalt."""
+    rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
+    (HERE / "far").mkdir(exist_ok=True)
+    (HERE / "far" / f"{place}-houses.json").write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
+    clear = used.buffer(0.05, join_style=2)
+    asphalt = shapely.union_all([streets, walks, *drives]).difference(clear).difference(islands).buffer(-0.1).buffer(0.1)
+    steps = shapely.union_all(slabs).difference(clear).difference(asphalt.buffer(0.05)).buffer(-0.2).buffer(0.2)
+    open_ground = shapely.union_all([asphalt, steps]).buffer(0.5) | used.buffer(0.7)
+    hedges = [g for h in hedges for g in shapely.get_parts(LineString([(x, -z) for x, z in h]).difference(open_ground)) if g.length > 1.5]
+    lines = lambda name, about, items: f"/** {about} */\nexport const {place.upper()}_{name} = [\n" + "".join(f"  {json.dumps(i, separators=(',', ':'))},\n" for i in items) + "];\n"
+    pathlib.Path(f"src/yards/{place}-ground.js").write_text(
+        f"// {about}: written by pipeline/{place}.py, not by hand. x east, z south, in metres.\n"
+        + lines("ASPHALT", "Streets, paths and drives: outlines and the holes in them.", rings(asphalt))
+        + lines("SLABS", "From the front doors to the street.", rings(steps))
+        + lines("HEDGES", "Hedges, traced on the photo and cut where a drive, a path or a house is.", [[[round(x, 1), round(-y, 1)] for x, y in g.coords] for g in hedges])
+        + more)
+    count = lambda key: {k: sum(b.get(key) == k for b in rows) for k in sorted({b.get(key) or "" for b in rows}) if k}
+    print(len(rows), "houses", count("look"), count("words"), sum("way" in b for b in rows), "ways,", sum("front" in b for b in rows), "fronts,", len(hedges), "hedges,", round(asphalt.area), "m2 of asphalt")
+
+
+def main(raw="data-raw", data="public/data"):
+    raw = pathlib.Path(raw)
+    fetch(raw / "eklanda")
+    streets, walks = ground(raw / "eklanda", AREA, PLACES, WOODS)
+    islands = shapely.union_all([Point(x, -z).buffer(r) for x, z, r in ISLANDS])
+    streets = streets.difference(islands)
+    photo, rows, drives, slabs = Photo(raw / "west", YEAR), [], [], []
+    kept, used = apart(houses(raw / "eklanda"))
     tree = shapely.STRtree([k[0] for k in kept])
     for p, r, c, look, h, shape in kept:
         px, ring, pix = seen(p, h / 10, photo)
@@ -287,64 +360,12 @@ def main(raw="data-raw", data="public/data"):
             b["words"] = words(p, px, pix)
             shape = "hipped" if "Hip" in b["words"] and "W" not in b["words"] else "gabled"
         b["rs"] = shape
-        walls = gable_walls(p)
-        others = shapely.STRtree([q for q in tree.geometries[tree.query(p, "dwithin", FAR + 9)] if not q.equals(p)])
-        long = max(w[2] for w in walls)
-        if c == "garage":  # out of an end, unless it is nearly square or for several cars
-            may = [w for w in walls if w[2] < long * 0.86 or long < 1.2 * min(v[2] for v in walls)]
-            way = to_street(may, streets, others)
-            if way:
-                m, out, wide = may[way[1]]
-                b["way"] = round(math.degrees(math.atan2(out[1], out[0]))) % 360
-                drives.append(LineString([m + out * 0.05, m + out * (way[0] + 0.5)]).buffer(max(1.4, wide / 2 - 0.2), cap_style="flat"))
-        elif c in ("detached", "semidetached_house", "terrace", "apartments", "office"):
-            fronts = [i for i in range(4) if c in ("detached", "office") or walls[i][2] > 0.85 * long]  # homes side by side have none at the ends of the row
-            way = to_street([walls[i] for i in fronts], streets, others)
-            way = way and (way[0], fronts[way[1]])
-            if key := at(FRONT, p, 6):
-                i = max(range(4), key=lambda i: walls[i][1] @ [math.cos(math.radians(FRONT[key])), math.sin(math.radians(FRONT[key]))])
-                way = Point(walls[i][0]).distance(streets), i
-            if way is None and not streets.is_empty:  # behind a garage or in a second row: the side that looks to the nearest street
-                near = np.array(shapely.ops.nearest_points(p, streets)[1].coords[0]) - np.array(p.centroid.coords[0])
-                i = max(fronts, key=lambda i: walls[i][1] @ near)
-                way = Point(walls[i][0]).distance(streets), i
-            if way:
-                out = walls[way[1]][1]
-                b["front"] = round(math.degrees(math.atan2(out[1], out[0])) / 30) % 12
-                along, unit = np.array([-out[1], out[0]]), UNIT.get(look, 6.2)
-                alone = c == "detached" or look in ONE
-                sides = front_walls([(x / 10, y / 10) for x, y in r], b["front"])
-                for wide, m in sides[:1] if alone else [s for s in sides if s[0] > unit / 2]:
-                    homes = 2 if c == "semidetached_house" and wide > 15.4 else max(1, round(wide / unit))
-                    each = wide / homes  # doors stand in pairs by the wall between two homes, that of a last one by itself at its far end, as terrace.js has them
-                    doors = [(0, 1)] if alone else [((2 * k + 1) * each - wide / 2, 1.7) for k in range(homes // 2)] + ([(wide / 2 - each * 0.19, 1)] if homes % 2 else [])
-                    for d, broad in doors:
-                        start = m + along * d
-                        if broad > 1:  # before both doors of a pair
-                            slabs.append(LineString([start, start + out * LANDING]).buffer(1.8 * each / unit, cap_style="flat").difference(shapely.union_all(others.geometries)))
-                        end = LineString([start, start + out * FAR]).intersection(streets | walks)
-                        reach = Point(start).distance(end) + 0.3 if not end.is_empty else LANDING
-                        path = LineString([start, start + out * reach]).buffer(DOORSTEP / 2 * broad, cap_style="flat")
-                        if any(others.geometries[j].intersects(path) for j in others.query(path)):  # behind a garage: only the slabs before the door
-                            path = LineString([start, start + out * LANDING]).buffer(DOORSTEP / 2 * broad, cap_style="flat")
-                        slabs.append(path)
-        rows.append(b)
-    rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
-    (HERE / "far" / "eklanda-houses.json").parent.mkdir(exist_ok=True)
-    (HERE / "far" / "eklanda-houses.json").write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
-    clear = used.buffer(0.05, join_style=2)
-    asphalt = shapely.union_all([streets, walks, *drives]).difference(clear).difference(islands).buffer(-0.1).buffer(0.1)
-    steps = shapely.union_all(slabs).difference(clear).difference(asphalt.buffer(0.05)).buffer(-0.2).buffer(0.2)
-    open_ground = shapely.union_all([asphalt, steps]).buffer(0.5) | used.buffer(0.7)
-    hedges = [g for h in HEDGES for g in shapely.get_parts(LineString([(x, -z) for x, z in h]).difference(open_ground)) if g.length > 1.5]
-    lines = lambda name, about, items: f"/** {about} */\nexport const {name} = [\n" + "".join(f"  {json.dumps(i, separators=(',', ':'))},\n" for i in items) + "];\n"
-    pathlib.Path("src/yards/eklanda-ground.js").write_text(
-        "// The ground between Eklanda's houses: written by pipeline/eklanda.py, not by hand. x east, z south, in metres.\n"
-        + lines("EKLANDA_ASPHALT", "Streets, paths and drives: outlines and the holes in them.", rings(asphalt))
-        + lines("EKLANDA_SLABS", "From the front doors to the street.", rings(steps))
-        + lines("EKLANDA_HEDGES", "Hedges, traced on the photo and cut where a drive, a path or a house is.", [[[round(x, 1), round(-y, 1)] for x, y in g.coords] for g in hedges]))
-    count = lambda key: {k: sum(b.get(key) == k for b in rows) for k in sorted({b.get(key) or "" for b in rows}) if k}
-    print(len(rows), "houses", count("look"), count("words"), sum("way" in b for b in rows), "ways,", sum("front" in b for b in rows), "fronts,", len(hedges), "hedges,", round(asphalt.area), "m2 of asphalt")
+        key = at(FRONT, p, 6)
+        said, drive, steps = ways(p, r, c, look, tree, streets, walks, FRONT[key] if key else None)
+        rows.append({**b, **said})
+        drives += drive
+        slabs += steps
+    write("eklanda", "The ground between Eklanda's houses", rows, used, streets, walks, islands, drives, slabs, HEDGES)
 
 
 if __name__ == "__main__":
