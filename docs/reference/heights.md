@@ -34,6 +34,10 @@ walls where the old rule was 4.3 m off; 0.7 m off for the middle house (was 2.0)
 What is left is mostly in Mölndal, outside the city's map: Toltorp (all), Toltorpsdalen (90%), a quarter of Krokslätt and Kallebäck.
 The old guesses were mostly too high, by 2.5 to 3 m in Tolered, Majorna, Bjurslätt and Annedal; in Vasastaden 1 m too low.
 
+`tests/heights.mjs` counts them in two parts since 26 December (issue #1911): 3,327 where the city has been surveyed (at most 3,950, a limit that only goes down) and 2,360 beyond the survey (at most 2,950).
+A real house beyond the border with a guessed height is nearer to the truth than the box of `outskirts.js` it replaces, which nothing counts: the pull request that brings such houses may raise the
+second limit by their number, and says so. The place decides which part a house is in: `tests/lib/survey-area.js`, drawn round all roofs of the survey by `pipeline/survey_edge.py`.
+
 ## Checked against sources that were not used to make them
 | | houses | before | after |
 |---|---|---|---|
