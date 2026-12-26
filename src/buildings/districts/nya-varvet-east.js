@@ -1,4 +1,4 @@
-// The middle of Långa längan at Nya Varvet with its clock tower, and the wing that goes on under orange tiles, x -4500 to -4327 and z 2492 to 2604 (pipeline/nya-varvet-east.json, T70). The western wing is in nya-varvet.js.
+// The middle of Långa längan at Nya Varvet with its clock tower, and the wing that goes on under orange tiles, x -4500 to -4327 and z 2492 to 2604 (pipeline/nya-varvet-east.json, T70), and Ankarhuset on the hill. The western wing is in nya-varvet.js.
 // Outlines and eaves are the city's survey, the roofs its aerial photo of 2025. Storeys, tower and the two portals: the city museum's book on its old houses. The front to the south, its colours and windows: a photo on
 // Wikimedia Commons, looked at only. The front to the north has the same rows of windows, which is a guess but for its porch, and so are the walls of the orange wing. docs/reference/nya-varvet.md
 import { LAMELLA } from '../styles.js';
@@ -50,11 +50,24 @@ const ring = (r) => Array.from({ length: 8 }, (_, i) => { const a = ((i + 0.5) /
 const step = (r, from, h) => ({ ring: ring(r), from, h, blind: 1, gable: BLACK, wall: BLACK, cap: BLACK });
 const tower = [step(2.45, 13, 22.2), step(2.9, 21.2, 22.6), step(1.65, 25.1, 25.9)];
 
+// Ankarhuset, 30.7 m long, seven of its axes to the drive after the photo in the museum's book: the door between two anchors of cast iron, a frieze over it. Heights over the floor, which lies about where the drive does.
+const PALE = '#e5d9cb', IRON = '#33332f', DRIVE = [0.3, -0.95], RIVER = [-0.3, 0.95], HALF = 15.35;
+const storeys = (to, at, door) => ({ kind: 'rows', to, min: 20, wall: PALE, foot: -2.2, frame: '#b9b3a6', ledges: [[-2.2, 3.1, 0.06, STONE]], rows: [
+  { y: 2.6, w: 1.15, h: 1.9, cross: 3, at: door ? at.filter((u) => u !== HALF) : at }, { y: 6, w: 1.15, h: 2.1, cross: 3, at }, { y: 9.5, w: 1.15, h: 1.8, cross: 3, at },
+  ...(door ? [{ ...PLAIN_DOOR, w: 1.3, h: 2.35, y: 2.1, frame: '#8d887c', trim: [STONE, 0.3], at: [HALF] }] : [])] });
+/** From the middle `u` metres along, from `y` up: a flat piece on the wall. */
+const flat = (u, y, wide, high, col = IRON) => [0.5 + u / (2 * HALF), y, wide, high, col];
+const anchor = (u) => [flat(u, 3.35, 0.55, 0.5), flat(u, 3.15, 0.95, 0.1), ...[-0.18, 0, 0.18].map((d) => flat(u + d, 1.8, 0.07, 1.4)), flat(u, 1.75, 0.8, 0.13), ...[-0.5, 0.5].map((d) => flat(u + d, 1.85, 0.2, 0.35)), ...[-0.22, 0.22].map((d) => flat(u + d, 1.1, 0.33, 0.4))];
+const ankar = { ...plaster, walls: [PALE], pitch: 0.28, sheet: '#b4bab6', shut: 1, art: [storeys(DRIVE, every(11, 1.85, 2.7), 1), storeys(RIVER, [-12.7, -8.7, -5.5, -2.9, 0, 2.9, 5.5, 8.7, 12.7].map((u) => HALF + u))],
+  dress: { fronts: [{ to: DRIVE, min: 20, parts: [{ from: 0, upto: 1, plates: [...anchor(-1.5), ...anchor(1.5), ...[-0.9, 0, 0.9].map((u) => flat(u, 4.27, 0.6, 0.3))] }] }] },
+  chimneys: [{ at: [0.18, 0.39, 0.61, 0.82], size: [0.6, 0.4], up: 1.5, col: '#8f948e' }] };
+
 /** Middle of each, x east and z south in metres, and its look. */
 const { LOOKS, named } = nameLooks('nvEast', [
   [-4478.2, 2592.4, wing(1)], [-4416.5, 2569, wing(0, { chimneys: stacks([0.52, 0.72]) })],
   [-4447.3, 2580.7, { ...plaster, art: [...middle(SOUTH), ...middle(NORTH)], dress: { fronts: [dress(SOUTH), dress(NORTH, 1)] }, tower, chimneys: stacks([0.1, 0.26, 0.35]) }],
-  [-4365.9, 2529.6, { style: LAMELLA, walls: [YELLOW], plain: 1, shut: 1, lights: 0, roof: 'gabled', pitch: 0.55, tiles: 1, felt: '#c07a56', art: [low([-0.71, 0.71]), low([0.71, -0.71])] }],
+  [-4365.9, 2529.6, { style: LAMELLA, walls: [YELLOW], plain: 1, shut: 1, lights: 0, roof: 'gabled', pitch: 0.55, felt: '#c07a56', art: [low([-0.71, 0.71]), low([0.71, -0.71])] }],
+  [-4461.6, 2859.5, ankar],
   [-4497, 2527, { style: LAMELLA, walls: ['#c9ccca'], plain: 1, roof: 'flat', noPlant: 1, deck: ['#454d54'] }],
 ]);
 export { LOOKS };

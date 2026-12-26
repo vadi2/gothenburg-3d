@@ -46,6 +46,8 @@ export const SCHOOL_BLOCKS = [
     const a = (i / POSTS) * 2 * Math.PI, half = a + Math.PI / POSTS, turn = 90 - (half * 180) / Math.PI, inner = r * Math.cos(Math.PI / POSTS), rail = (lift) => [cx + inner * Math.cos(half), cz + inner * Math.sin(half), side, 0.06, 0.06, turn, '#59616a', lift];
     return [[cx + r * Math.cos(a), cz + r * Math.sin(a), 0.08, 0.08, 3, 0, '#59616a'], rail(1.1), rail(2.95)];
   }).flat(),
+  // S:t Gabriel's church: the terrace before its door, a floor above the walk, and eight steps from it down to the south.
+  [-4343.9, 5988.5, 2.2, 10.2, 2.25, 0, '#b9b6ae'], ...Array.from({ length: 8 }, (_, i) => [-4343.9, 5993.9 + i * 0.6, 2.2, 0.6, 2 - i * 0.25, 0, '#b9b6ae']),
   ...[[-4384.6, 5848.6], [-4356.2, 5863]].flatMap(([x, z]) => [-1.5, 1.5].map((u) => [x - 0.5 * u, z + 0.87 * u, 0.1, 0.1, 2, 0, '#e3e5e4']).concat([[x, z, 3.1, 0.1, 0.1, -60, '#e3e5e4', 1.95]])),
 ];
 export const SCHOOL_PLAY = [['tower', -4451, 5730.5, 1.5, 0.5, 0], ['swings', -4494, 5730, 0, 0.5, 3], ['rocker', -4437.5, 5736.5, 0.4, 0.6, 2]];

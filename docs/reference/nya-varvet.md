@@ -28,3 +28,11 @@ The rest of the western wing, the middle with the clock tower, the wing east of 
 - **Seen in a photo on Wikimedia Commons,** looked at only: the southern front, cream below and yellow above, nine axes in the middle, arched windows at the ground, red frames, the broad cream band under the eaves.
 - **A guess:** the northern front, which has the same windows as the southern one; the columns of its porch; the walls and windows of the orange wing; the walls of the annex and the sheds.
 - **Not there yet:** the dials of the clock; the last hundred metres of the orange wing, north of z 2492.
+
+## Ankarhuset, (-4461.6,2859.5)
+
+- **Written in the museum's book,** page 328: a plastered stone house of three storeys under a saddle roof, with a door framed in limestone between ornaments of cast iron, anchors among them, 1805 to 1813.
+- **Seen in the photo beside it,** black and white, looked at only: the door on its steps, the two anchors, the frieze over it, the windows on either side and the sizes of all of them.
+- **Seen in the city's photos** of 2021 to 2025: pale grey sheet, four chimneys along the ridge, nine windows a floor to the river, pale plaster.
+- **A guess:** that the drive's side goes on with the same distance to its ends, eleven windows; the colour of the frames; the slope of the roof.
+- **Not there yet:** six small round hoods low on the roof.

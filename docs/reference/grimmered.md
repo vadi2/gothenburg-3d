@@ -199,16 +199,16 @@ List `pipeline/grimmered-dealer.json`, looks `src/buildings/districts/grimmered-
 - **A guess:** all walls, windows and gates, how steep the roofs are, that the dealer has no large panes. No name of a firm is used.
 - **Left out:** the skylights across the ridge of the black hall, the ramp in the south-east, flagpoles, fences.
 
-## The Freja school, S:t Gabriel's church and the houses round them, x -4500 to -4300, z 5700 to 6115 (T70, 25 December)
+## The Freja school, S:t Gabriel's church and the houses round them, x -4522 to -4300, z 5700 to 6115 (T70, 25 December)
 26 houses. List `pipeline/grimmered-school.json`, looks `src/buildings/districts/grimmered-school.js`, ground `src/yards/far-yards-school.js`.
 
 - **Measured:** outlines and eaves (the city's height data).
 - **The school, known** ([Tengbom](https://en.tengbom.se/?p=33078)): a competition the city held in 2014; three hexagons round a glazed entrance. **Seen** in photos from the air: the largest has a foot of brick, boards in orange and a top floor of yellow boards set back behind a strip of sedum;
   the two others are of brown brick under sedum, one with the sports hall's white box, one with a box for the plant; solar panels as on the aerial photo of 2025. The roofs of the two boxes are flat here, though that of the sports hall falls 3 m to one side.
-- **The church, seen** in the same photos and the aerial photo: white, stepped gables at both ends, in the western one an orange-brown door, an arched window, two round ones (square here) and a small one, blank sides with three tall panes each, a square tower with a lantern and a dome, a second dome over the altar, a round end, a grey sheet roof with three boxes a side. In reality the door is one floor up, at the top of a stair: the ground falls there, which the game's does not. The heights of tower and domes are a guess, and so are the walls of its hall.
+- **The church, seen** in the same photos and the aerial photo: white, stepped gables at both ends, in the western one an orange-brown door, an arched window, two round ones (square here) and a small one, blank sides with three tall panes each, a square tower with a lantern and a dome, a second dome over the altar, a round end, a grey sheet roof with three boxes a side. The door is one floor up, at the top of a stair: the ground falls there. The heights of tower and domes are a guess, and so are the walls of its hall.
 - **Seen in the aerial photo of 2025:** asphalt, slabs, pitches, ball court, bays and how full they are.
 - **A guess:** the walls of the long house (-4474,5898), of Johannesgården (-4396,6081) and its neighbour, of the villas and sheds; the height of the fence.
-- **The ground of the game** at the church is about 19 m, in the survey about 30 m. The street past the school and the church is missing among the streets.
+- **Not there yet:** the street past the school and the church, which is missing among the streets.
 
 ## Three villas that were wrong
 -3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a dark roof with a lower, flat part at the back; -3633,3209: orange and pink-red slopes in stepped parts.
