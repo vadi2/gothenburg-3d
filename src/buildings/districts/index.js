@@ -17,7 +17,6 @@ import * as brackeVillas from './bracke-villas.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bramaregardenBlocks from './bramaregarden-blocks.js';
 import * as bruksgatan from './bruksgatan.js';
-import * as ballskar from './ballskar.js';
 import * as backa from './backa.js';
 import * as sagengatan from './sagengatan.js';
 import * as backaTop from './backa-top.js';
@@ -362,6 +361,10 @@ import * as tuveTop from './tuve-top.js';
 // T72
 // T73
 // T74
+import * as ballskar from './ballskar.js';
+import * as exportgatan from './exportgatan.js';
+import * as exportgatanNorth from './exportgatan-north.js';
+import * as selma from './selma.js';
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
@@ -373,7 +376,6 @@ const DISTRICTS = [
   anggarden,
   avenyn,
   bagaregarden,
-  ballskar, // before westernVillas, which gives every row a look
   stampen,
   strommensberg,
   slattaDammWorks, backaplan,
@@ -441,6 +443,8 @@ const DISTRICTS = [
   // T72
   // T73
   // T74
+  ballskar, selma,
+  exportgatanNorth, exportgatan, // the first before the second, which gives the rest there a look
   grimmered,
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
