@@ -641,9 +641,9 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   // low and high: how much is there of each kind.
   const shown = { value: 0 }, flat = { value: 0 }, low = { value: 0 }, high = { value: 0 };
 
-  // Pick the species, vary the leaf colour, and sway a little in the wind. model: 'close' | 'near' | 'far' | 'card' | 'above'.
+  // Pick the species, vary the leaf colour, and sway a little in the wind. model: 'close' | 'near' | 'far' | 'card' | 'above' | 'away', which is 'above' for the woods beyond the map: see farTrees.
   const patch = (model, shadow = false) => (shader) => {
-    const close = model === 'close', near = model === 'near', far = model === 'far', above = model === 'above', card = above || model === 'card';
+    const close = model === 'close', near = model === 'near', far = model === 'far', away = model === 'away', above = away || model === 'above', card = above || model === 'card';
     const part = above ? 'vPart' : 'uPart'; // how much of it is there
     Object.assign(shader.uniforms, { uTime: time, uEye: eye, uLeaves: leafMap, uReady: ready, uPart: near ? shown : above ? high : low, uShown: shown, uCards: above ? aboveMap : cardMap, uCardSun: above ? aboveSun : cardSun, uOutline: { value: OUTLINE }, uBoxes: { value: BOXES } });
     const pick = (a, b, c) => `(iKind.x < 0.5 ? ${a} : iKind.x < 1.5 ? ${b} : ${c})`;
@@ -669,9 +669,9 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         ${shadow ? '' : close ? 'vClose = min(1.0, vClose * 2.0);' : near || card ? 'vClose = max(0.0, vClose * 2.0 - 1.0);' : ''}
         ${near && !shadow ? 'vClose = max(vClose, uPart * 2.0 - 1.0);' : ''}
         ${card ? `${above ? `${ABOVE_VERTEX}${ABOVE_SHADE}
-        vPart = distance(uEye, instanceMatrix[3].xyz) < ${CARDS - 8}.0 ? uPart : uShown; // there are no upright ones further out. 8: what the camera moves before the next select()` : CARD_VERTEX}
+        vPart = ${away ? 'uShown' : `distance(uEye, instanceMatrix[3].xyz) < ${CARDS - 8}.0 ? uPart : uShown`}; // there are no upright ones further out. 8: what the camera moves before the next select()` : CARD_VERTEX}
         vLeaf = vec4(transformed, 1.0);
-        if (vClose >= 1.0 || ${part} <= 0.0) transformed = vec3(0.0);` : ''}
+        if (vClose >= 1.0 || ${part} <= 0.0${away ? ' || size.y <= 0.0' : ''}) transformed = vec3(0.0);` : ''}
         ${far || card ? '' : `// No two crowns alike: push the leaves and limbs about, more towards the edge.
         vec3 lump = sin(position.yzx * vec3(0.9, 1.3, 1.1) + iKind.y * vec3(40.0, 71.0, 23.0));
         transformed += lump * vec3(0.32, 0.22, 0.32) * smoothstep(0.2, 2.0, length(position.xz));`}
@@ -778,7 +778,8 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
       .replace('#include <color_fragment>', `
         if (${part} < 1.0 || vClose > 0.0) { float part = piece(vLeaf.xyz); if (part >= ${part} * 2.0 || part < vClose) discard; }
         ${above ? ABOVE_CELL : CARD_CELL}
-        ${cardFragment(above ? ABOVE_MORE : undefined)}`)
+        ${cardFragment(above ? ABOVE_MORE : undefined)}
+        if (vKind > 1.5) diffuseColor.rgb *= mix(vec3(1.0), vec3(2.3, 1.75, 1.25), smoothstep(40.0, 160.0, length(vViewPosition))); // spruces: the pictures are nearly black, a wood of them from afar is not`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal = cardNormal;\nvec3 nonPerturbedNormal = normal;')
       .replace('#include <lights_fragment_end>', above ? CARD_SUN + ABOVE_IN_SHADE : CARD_SUN);
     if ((near || close) && !shadow) {
@@ -805,7 +806,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, ...options }),
   ].map((m, i) => Object.assign(m, { onBeforeCompile: patch(model, i === 1), customProgramCacheKey: () => `trees-${model}` }));
   // In this order, because three.js draws by material: what is close hides what is far, which then costs little.
-  const [closeMaterial, closeDepth] = materials('close', { side: THREE.DoubleSide }), [cardMaterial] = materials('card'), [aboveMaterial] = materials('above');
+  const [closeMaterial, closeDepth] = materials('close', { side: THREE.DoubleSide }), [cardMaterial] = materials('card'), [aboveMaterial] = materials('above'), [awayMaterial] = materials('away');
   const [nearMaterial, nearDepth] = materials('near'), [farMaterial, farDepth] = materials('far');
 
   function lod(name, geo, material, capacity) {
@@ -865,6 +866,17 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   const reach = CLOSE ? CLOSE[1] + 9 : 0; // the selection below stays valid while the camera moves 8 m
   const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), wide = camera.clone();
   const lastPos = new THREE.Vector3(Infinity, 0, 0), lastDir = new THREE.Vector3(), dir = new THREE.Vector3();
+
+  /** Trees far away, with those pictures and nothing else: one mesh that stays as it is. A tree without a size is not drawn. */
+  const lay = tileMaker(ctx), farTrees = (list) => {
+    const { n, mat, kind } = lay(list), geometry = new THREE.BufferGeometry(), mesh = new THREE.InstancedMesh(geometry, awayMaterial, 0);
+    for (const [name, a] of Object.entries(shapes.above.attributes)) if (name !== 'iKind') geometry.setAttribute(name, a);
+    geometry.setIndex(shapes.above.index).setAttribute('iKind', new THREE.InstancedBufferAttribute(kind, 2));
+    geometry.boundingSphere = shapes.above.boundingSphere;
+    mesh.instanceMatrix = new THREE.InstancedBufferAttribute(mat, 16);
+    mesh.count = n;
+    return mesh;
+  };
 
   // Re-select tiles only after the camera has moved or turned noticeably; the culling frustum is
   // widened to cover the movement in between.
@@ -947,6 +959,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
       const was = u.value, now = u.value = Math.min(1, Math.max(0, was + step));
       if (now !== was && (was % 1 === 0 || now % 1 === 0)) lastPos.x = Infinity; // select again at the start and the end of the change
     }
+    if (shown.value === 1) ctx.farTrees ??= farTrees; // for trees/out-there.js
     low.value = Math.min(shown.value, flat.value); high.value = Math.min(shown.value, 1 - flat.value);
     eye.value.copy(camera.position);
     // The simple models cast shadows from the air only: from a street hardly any of those can be seen.
