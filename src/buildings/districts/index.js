@@ -371,6 +371,7 @@ import * as vallhamra from './vallhamra.js';
 import * as ljungkullen from './ljungkullen.js';
 import * as brudaremossen from './brudaremossen.js';
 // T68
+import * as eastEdge from './east-edge.js';
 // T69
 // T70
 // T71
@@ -464,6 +465,7 @@ const DISTRICTS = [
   // T67
   savedalen, vallhamra, ljungkullen, brudaremossen,
   // T68
+  eastEdge, // before grimmeredAnnexes, for the roofs of its annexes
   // T69
   // T70
   // T71
