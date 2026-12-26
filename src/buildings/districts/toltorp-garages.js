@@ -1,5 +1,5 @@
-// Garages and sheds of eastern Toltorp and of the villas beyond the southern edge (T63): which wall has the gate, off the aerial photo of 2021, where the game's
-// own rule (the end towards the nearest street, garage-lanes.js) turned it away from the drive, or knows no street near enough. The flat roofs of the traced ones are set here too. Floors, and which way all others look: garage-floors.js.
+// Garages and sheds of eastern Toltorp and of the villas beyond the southern edge (T63): which wall has the gate, off the aerial photo of 2021. In 16 the game's
+// own rule (the end towards the nearest street, garage-lanes.js) turned it away from the drive; 15 in the south it now puts there too, and here they get their height and colours. The flat roofs of the traced ones are set here too. Floors, and which way all others look: garage-floors.js.
 import { DISTRICTS } from '../../ui/map/districts.js';
 import { chance } from '../classify.js';
 import { PALETTE } from '../colours.js';

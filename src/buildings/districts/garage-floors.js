@@ -10,6 +10,8 @@ const AREAS = [ // m, west, north, east, south (z)
   [1000, 2500, 2000, 4700], // T63's: Toltorp east. Gates that the photo puts elsewhere: toltorp-garages.js
 ];
 
+const T62 = 1000; // x, m: west of it are T62's
+
 /** Whether this is a garage in AREAS and in no outline of districts.js. */
 export function isOurs(b) {
   if (b.c !== 'garage' && b.c !== 'garages') return false;
@@ -30,7 +32,7 @@ export function settle(buildings) {
   for (const b of buildings) {
     if (!isOurs(b)) continue;
     if (!b.g && !b.e) {
-      b.hut = 1; // an outbuilding, as if its height were marked as a guess
+      if (b.look || boxMiddle(b.r[0])[0] < T62) b.hut = 1; // an outbuilding: isLow() needs this for one with a look. Those without are grey with it, as T62 has them
       if (!fitsCar(b.r[0])) { b.c = 'shed'; continue; }
     }
     const garage = houseAt(FLOORS, b.r[0]);
