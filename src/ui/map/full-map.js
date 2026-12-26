@@ -2,6 +2,7 @@
 import { t } from '../../core/i18n.js';
 import { isGameKey } from '../../core/keys.js';
 import { drawLabels } from './draw-labels.js';
+import { emptiness } from './pack.js';
 
 const MAX_PX = 3;            // CSS px per metre
 const START_PX = 0.4;
@@ -63,9 +64,9 @@ export function createFullMap(ctx, map, where) {
   function centreOnMe() { const me = where(); view.x = me.x; view.z = me.z; clamp(); }
 
   const streetAt = (sx, sy) => {
-    const [x, z] = toWorld(sx, sy), r = Math.min(400, SNAP_PX / view.px), ok = (s) => !NOT_RIDEABLE.has(s.cls) && s.level === 0;
+    const [x, z] = toWorld(sx, sy), r = Math.min(400, SNAP_PX / view.px), seen = (hit) => (hit && map.reach && emptiness(map.reach, hit.x, hit.z) >= GONE ? null : hit), ok = (s) => !NOT_RIDEABLE.has(s.cls) && s.level === 0;
     // People aim at streets with names, not at the unnamed path beside them.
-    return ctx.nearestRoad(x, z, r * 0.5, (s) => !!s.name && ok(s)) ?? ctx.nearestRoad(x, z, r, ok);
+    return ctx.nearestRoad(x, z, r * 0.5, (s) => !!s.name && ok(s)) ?? ctx.nearestRoad(x, z, r, ok) ?? seen(map.nearestFar(x, z, r)); // none where the map is plain paper
   };
 
   function go(sx, sy) {

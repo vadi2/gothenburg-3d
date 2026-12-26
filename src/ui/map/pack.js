@@ -17,6 +17,7 @@ const PATHS = new Set(['footway', 'path', 'steps', 'bridleway', 'track']);
 /** Returns { xz, ringAt, shapeAt, kind, width, names, nameOf }: names[nameOf[i]] is shape i's street name (0 = none),
  * shape i owns rings shapeAt[i]..shapeAt[i+1], ring r owns xz[ringAt[r]..ringAt[r+1]].
  * woods: as in trees.json. Of what lies beyond the old edge, each may be missing: farHouses, tracks and ponds as in far-houses.json, beyond-rails.json and far-parks.json; land: see core/land-beyond.js.
+ * lanes: the streets of that land one can ride to, as [x, z, x, z, ...] in m and their width.
  * reach: how far the map goes, see reachOf(). */
 export async function packCity({ segments, water, landuse, buildings, woods = [], farHouses = [], tracks = [], ponds = [], land = null }) {
   let xz = new Float32Array(1 << 19), n = 0;
@@ -61,11 +62,15 @@ export async function packCity({ segments, water, landuse, buildings, woods = []
   await each(ponds, ([, ...rings]) => shape(K.water, rings));
   await each(buildings, (b) => shape(K.building, b.r));
   await each(farHouses, (b) => shape(K.building, b.r));
+  const lanes = [];
   // Outside the strips that have the real ones: a line of points in metres, without a name.
   if (land) await each([...mappedLines(land)], ([, place, line]) => {
     if (place === HEDGE || place === BED) return;
     const k = place < 4 ? K.main : place < SMALL ? K.road : K.path;
-    for (const part of shown(dense(line), place < HIGHWAYS ? inE6 : inRealStreets)) shape(k, [part.flatMap(([x, z]) => [x * 10, -z * 10])], land.widths[place]);
+    for (const part of shown(dense(line), place < HIGHWAYS ? inE6 : inRealStreets)) {
+      shape(k, [part.flatMap(([x, z]) => [x * 10, -z * 10])], land.widths[place]);
+      if (place >= HIGHWAYS) lanes.push({ xz: Float32Array.from(part.flat()), width: land.widths[place] });
+    }
   });
   await each(segments, (s) => {
     if (s.tu) return; // tunnels
@@ -79,6 +84,7 @@ export async function packCity({ segments, water, landuse, buildings, woods = []
   return {
     xz: xz.slice(0, n), ringAt: Uint32Array.from(ringAt), shapeAt: Uint32Array.from(shapeAt),
     kind: Uint8Array.from(kind), width: Float32Array.from(width), names, nameOf: Uint16Array.from(nameOf),
+    lanes,
     ground: land && { x0: land.x0, z0: land.z0, pixel: land.pixel, width: land.width, height: land.height, ground: land.ground },
     reach: reachOf([...buildings, ...farHouses].map((b) => b.r[0]), segments.filter((s) => s.t === 'road').map((s) => s.p), land),
   };
@@ -90,6 +96,12 @@ const dense = (line) => line.flatMap(([x, z], i) => {
   const [px, pz] = line[i - 1] ?? [x, z], n = Math.ceil(Math.hypot(x - px, z - pz) / STEP) || 1;
   return Array.from({ length: n }, (_, k) => [px + (x - px) * (k + 1) / n, pz + (z - pz) * (k + 1) / n]);
 });
+
+/** How many squares it is from here to the nearest real house or street. */
+export function emptiness({ x0, z0, cell, cols, rows, far }, x, z) {
+  const c = Math.floor((x - x0) / cell), r = Math.floor((z - z0) / cell);
+  return c < 0 || r < 0 || c >= cols || r >= rows ? RIM : far[r * cols + c];
+}
 
 const CELL = 100, RIM = 8; // m; cells kept round the last house, which is also the largest distance noted
 /** Where real houses and streets stand: { x0, z0, cell, cols, rows, far: for every square of `cell` m how many squares it is to the nearest one with a house or street, up to RIM }. */

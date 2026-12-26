@@ -58,8 +58,17 @@ async function riding() {
   check('a drag does not travel', (await state()).open);
   for (let i = 0; i < 12; i++) await page.keyboard.press('-');
   await wait();
-  const edges = [await spot(-3973, -2538), await spot(3759, 4141)];
-  check('zoomed right out, the whole city is centred', Math.abs(edges[0][0] + edges[1][0] - 1000) < 2 && Math.abs(edges[0][1] + edges[1][1] - 700) < 2 && edges[0][1] >= -1, JSON.stringify(edges.map((e) => e.map(Math.round))));
+  // The map goes as far as the real houses do, also those beyond the old edge of the city: x -3973 to 3759, z -2538 to 4141.
+  const reach = await page.evaluate(() => { const { x0, z0, cell, cols, rows } = window.__game.ctx.minimap.engine.reach; return [x0, z0, x0 + cols * cell, z0 + rows * cell]; });
+  const edges = [await spot(reach[0], reach[1]), await spot(reach[2], reach[3])], far = await Promise.all([[-5800, 6500], [-2400, -3800], [5600, -1200], [3900, 5200]].map((p) => spot(...p)));
+  check('zoomed right out, the whole city is centred', Math.abs(edges[0][0] + edges[1][0] - 1000) < 2 && Math.abs(edges[0][1] + edges[1][1] - 700) < 2, JSON.stringify(edges.map((e) => e.map(Math.round))));
+  check('and what was built beyond its old edge is on it', far.every(([x, y]) => x > 0 && x < 1000 && y > 0 && y < 700), JSON.stringify(far.map((p) => p.map(Math.round))));
+  const bare = await page.evaluate(() => {
+    const v = window.__game.ctx.minimap.full.view, c = document.querySelector('#map-view canvas'), d = c.width / innerWidth, g = c.getContext('2d');
+    const at = (x, z) => [...g.getImageData((innerWidth / 2 + (x - v.x) * v.px) * d, (innerHeight / 2 + (z - v.z) * v.px) * d, 1, 1).data].slice(0, 3).join();
+    return { corner: at(-6000, -5500), sea: at(-4600, 2100) };
+  });
+  check('where nothing real stands it is plain paper', bare.corner === '201,197,188' && bare.sea !== bare.corner, JSON.stringify(bare));
   await page.keyboard.press('Escape'); await wait();
   check('Escape closes it', !(await state()).open);
 
@@ -72,6 +81,22 @@ async function riding() {
   await page.mouse.click(...p); await wait();
   b = await state();
   check('a click rides there', !b.open && b.mode === 'ride' && Math.hypot(b.x - AVENYN[0], b.z - AVENYN[1]) < 30, `${b.x.toFixed()},${b.z.toFixed()}`);
+
+  // A street beyond the old edge that only the picture of the land around knows (T50).
+  const FAR = await page.evaluate(() => {
+    const { minimap: { engine }, nearestRoad } = window.__game.ctx;
+    for (let x = -5800; x < -4600; x += 50) for (let z = 4300; z < 6300; z += 50) { const hit = engine.nearestFar(x, z, 20); if (hit && !nearestRoad(hit.x, hit.z, 420)) return [hit.x, hit.z]; }
+    return null;
+  });
+  if (FAR) {
+    await page.keyboard.press('m');
+    await page.evaluate(([x, z]) => { const { view } = window.__game.ctx.minimap.full; view.x = x; view.z = z; view.px = 0.6; }, FAR);
+    await page.mouse.move(501, 351); await wait();
+    check('there the map says that one can ride too', /^Ride/.test((await state()).tip), (await state()).tip);
+    await page.mouse.click(500, 350); await wait();
+    b = await state();
+    check('and a click rides there', !b.open && Math.hypot(b.x - FAR[0], b.z - FAR[1]) < 95, `${b.x.toFixed()},${b.z.toFixed()} for ${FAR.map(Math.round)}`);
+  }
 
   // After dark the map turns dark, so it does not outshine the street.
   const light = () => page.evaluate(() => {

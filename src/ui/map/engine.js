@@ -17,6 +17,7 @@ export function createMapEngine(ctx) {
   const listeners = [];
   let theme = 'day';           // 'night' after dark: other tiles, same names
   let reach = null;            // how far the city goes, once it is packed: see pack.js
+  let farStreets = [];         // beyond those of ctx.nearestRoad(): see `lanes` in pack.js
   let request = null;          // (job) => void once the city is packed
   // Landmark features remove the buildings they replace; the map still wants those footprints.
   const buildings = ctx.load('buildings').then((d) => d.buildings.slice());
@@ -54,8 +55,8 @@ export function createMapEngine(ctx) {
     const beyond = (promise, name) => promise.catch((err) => { console.warn(`[map] without ${name}:`, err.message); return null; });
     const [roads, water, landuse, trees, far, rails, parks, land] = await Promise.all([...['roads', 'water', 'landuse'].map((n) => ctx.load(n)),
       ...['trees', 'far-houses', 'beyond-rails', 'far-parks'].map((n) => beyond(ctx.load(n), n)), beyond(landBeyond(), 'outskirts')]);
-    const { reach: known, ...city } = await packCity({ ...roads, ...water, ...landuse, buildings: await buildings, woods: trees?.woods, farHouses: far?.buildings, tracks: rails?.tracks, ponds: parks?.water, land });
-    reach = known;
+    const { lanes, ...city } = await packCity({ ...roads, ...water, ...landuse, buildings: await buildings, woods: trees?.woods, farHouses: far?.buildings, tracks: rails?.tracks, ponds: parks?.water, land });
+    reach = city.reach; farStreets = lanes;
     for (const fn of listeners) fn();
     if (typeof Worker === 'function' && typeof OffscreenCanvas === 'function') {
       const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'map' });
@@ -128,6 +129,17 @@ export function createMapEngine(ctx) {
     return missing.length === 0;
   }
 
+  /** The nearest street of the land round the city, as ctx.nearestRoad() gives those in it, or null. */
+  function nearestFar(x, z, r) {
+    let best = null, least = r * r;
+    for (const { xz, width } of farStreets) for (let i = 0; i + 3 < xz.length; i += 2) {
+      const ax = xz[i], az = xz[i + 1], dx = xz[i + 2] - ax, dz = xz[i + 3] - az, along = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      const px = ax + dx * along, pz = az + dz * along, d = (px - x) ** 2 + (pz - z) ** 2;
+      if (d < least) { least = d; best = { x: px, z: pz, dist: Math.sqrt(d), seg: { xz, width, name: '' } }; }
+    }
+    return best;
+  }
+
   function setNight(on) {
     const next = on ? 'night' : 'day';
     if (next === theme) return;
@@ -135,5 +147,5 @@ export function createMapEngine(ctx) {
     for (const fn of listeners) fn();
   }
 
-  return { start, draw, labels, setNight, get theme() { return theme; }, get reach() { return reach; }, get land() { return LAND[theme]; }, onTile: (fn) => listeners.push(fn) };
+  return { start, draw, labels, nearestFar, setNight, get theme() { return theme; }, get reach() { return reach; }, get land() { return LAND[theme]; }, onTile: (fn) => listeners.push(fn) };
 }
