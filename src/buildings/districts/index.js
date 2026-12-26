@@ -380,7 +380,7 @@ const DISTRICTS = [
   skarLate,
   skarShallow,
   southEdge,
-  molndalFloors, // after the looks: only floors
+  molndalFloors, // after the looks: floors
   lackareback,
   delsjon,
   bosgarden,

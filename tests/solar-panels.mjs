@@ -23,6 +23,7 @@ import { roofAt, roofPlanes } from '../src/buildings/roofs.js';
 import { clearOf, inside, orient, signedArea, toSegment } from '../src/buildings/shapes.js';
 import { HOUSES as FLOORS_KROKSLATT } from '../src/buildings/districts/krokslatt-ground.js';
 import { TileBuffer } from '../src/buildings/tile-buffer.js';
+import FLOORS_KARRALUND from '../src/buildings/districts/floors-karralund.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
@@ -79,6 +80,7 @@ check(n[1] > 0 && n[2] > 0 && n[0] === 0, 'and turned up and to the south, as it
 check(solarFields(HOUSE, '-3:3,-3:-1', { kind: 'flat' }).length === 0, 'none on a flat roof');
 
 PANELS.push(...BRUNNSBO);
+FLOORS.push(...FLOORS_KARRALUND);
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
 settleHeights({ stats: {} }, buildings); // with all that the districts set
 const found = buildings.filter((b) => b.solar), at = (b) => boxMiddle(b.r[0]).map(Math.round).join();
