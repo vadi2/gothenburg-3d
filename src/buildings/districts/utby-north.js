@@ -25,15 +25,15 @@ export const { LOOKS, named: HOUSES } = nameLooks('utbyNorth', [
   [4825.75, -4512.85, { style: LAMELLA, walls: ['#e4ddd0'], plain: 1, roof: 'gabled', wings: 1, tiles: 1, tiled: 1, pitch: 0.36, felt: '#ae7552', cap: '#eceae4', stack: 0 }, 31],
 ]);
 
-// Solar panels, fields in the frame of the house (panels.js), and the gates of the garages between Burskapsgatan and the car park that garage_fronts.py turned to the planting behind them, [east, north]
-const SOLAR = [[4918.95, -4332.1, '-30:-23.6,-4.3:-0.6 -22.4:-16,-4.3:-0.6 -14.7:-8.3,-4.3:-0.6 -7.1:-0.7,-4.3:-0.6 8.2:14.6,-4.3:-0.6 15.8:22.2,-4.3:-0.6'], [4825.75, -4512.85, '-11:-4.2,-8:-1 -3.2:5,-8:-1 6:14.6,-8:-1']];
+// Solar panels: the middle of the house in whole metres and the fields in its frame (panels.js); and the gates of the garages between Burskapsgatan and the car park that garage_fronts.py turned to the planting behind them, [east, north]
+export const PANELS = [[4919, -4332, '-30:-23.6,-4.3:-0.6 -22.4:-16,-4.3:-0.6 -14.7:-8.3,-4.3:-0.6 -7.1:-0.7,-4.3:-0.6 8.2:14.6,-4.3:-0.6 15.8:22.2,-4.3:-0.6'], [4826, -4513, '-11:-4.2,-8:-1 -3.2:5,-8:-1 6:14.6,-8:-1']];
 const GATES = [4911.35, -4291.35, [-0.35, 0.94]];
 
 export function settle(buildings) {
   const near = (b, [x, z]) => { const [u, v] = boxMiddle(b.r[0]); return Math.abs(u - x) < 1 && Math.abs(v - z) < 1; };
   for (const b of buildings) {
     if (near(b, GATES)) b.lane = GATES[2];
-    for (const s of SOLAR) if (near(b, s)) b.solar = s[2];
+    for (const s of PANELS) if (near(b, s)) b.solar = s[2];
   }
   return settleHouses(buildings, HOUSES, LOOKS);
 }
