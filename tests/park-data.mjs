@@ -167,4 +167,8 @@ for (const [name, x, z, sort] of [['west of the terraces in the south-west is pi
 // Woods that no map has, only the heights from space and the photo; and a clearing among them, a building site that those heights still show with trees.
 for (const [name, x, z, wood] of [["by Kviberg's cemetery is one", 3000, -3940, true], ['by Säveån is one', 3564, -2664, true], ['at (-6160, -3150) is gone', -6160, -3150, false]])
   check(`The wood ${name}`, ((kindAt(x, z) & 7) === 1) === wood, `${kindAt(x, z) & 7}`);
+// Slottsskogen's west (small_parks.py): one tree at the place, of that kind, and gravel on the ground.
+const kindsAt = (x, z) => Object.entries(forest.trees).filter(([, l]) => l.some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, l[i + 1] / 10 + z) < 1)).map(([k]) => k);
+check('A Lombardy poplar stands on Azaleamattan', `${kindsAt(-1901.2, 2289.2)}` === 'poplar', `${kindsAt(-1901.2, 2289.2)}`);
+for (const [x, z] of [[-1856, 2741], [-1883, 2756], [-1572, 2134], [-1535, 2176]]) check(`There is gravel at ${x}, ${z}`, landuse.some((l) => l.c === 'gravel' && on(10 * x, -10 * z, l)), 'landuse.json');
 process.exit(failed ? 1 : 0);
