@@ -63,12 +63,14 @@ export default {
   order: 61, // after the traffic
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
-    const outlines = new Grid(40), slabs = new Set(PAVED.map(([, ring]) => ring));
+    const outlines = new Grid(40), slabs = new Set(PAVED.map(([, ring]) => ring)), raised = new Set(); // `raised`: the slabs that something lies or stands on, or that lie on a yard
     for (const rings of [...YARDS, ...STRIPS, ...GRAVEL, ...[...FIELDS, ...JARNBROTT_FIELDS].map((ring) => [ring]), ...[...COURTS, SITE, ...PATTERN.flat(), ...PAVED].map(([, ring]) => [ring])]) {
       const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))), { minx, minz, maxx, maxz } = ringBounds(xz);
-      outlines.insert({ xz, holes, slabs: slabs.has(rings[0]) }, minx, minz, maxx, maxz);
+      outlines.insert({ xz, holes, slab: slabs.has(rings[0]) && rings[0] }, minx, minz, maxx, maxz);
     }
-    const on = (x, z, but = false) => outlines.at(x, z).some((o) => !(but && o.slabs) && pointInRing(x, z, o.xz) && !o.holes.some((h) => pointInRing(x, z, h))); // `but`: leaves the slabs out
+    const on = (x, z, but = false) => outlines.at(x, z).some((o) => !(but && o.slab) && pointInRing(x, z, o.xz) && !o.holes.some((h) => pointInRing(x, z, h))); // `but`: leaves the slabs out
+    for (const [x, z] of [...ROWS, ...far('ROWS'), ...PLAY.map(([, ...at]) => at), ...[...YARDS, ...STRIPS, ...GRAVEL, ...[...COURTS, ...GROUND_LINES].map(([, ...rings]) => rings)].flat(2)]) for (const { xz, slab } of outlines.at(x, z)) if (slab && pointInRing(x, z, xz)) raised.add(slab);
+    for (const slab of slabs) if (slab.some(([x, z], i) => { const [u, w] = slab[(i + 1) % slab.length]; return on(x, z, true) || on((x + u) / 2, (z + w) / 2, true); })) raised.add(slab);
     /** Outskirts asks this before it plants a tree, yards.js before a bush. */
     ctx.farPaved = (x, z) => [[0, 0], [CLEAR, 0], [-CLEAR, 0], [0, CLEAR], [0, -CLEAR]].some(([a, b]) => on(x + a, z + b));
     const toys = new Grid(8); // what one plays on, with room for a trunk
@@ -80,7 +82,7 @@ export default {
     ctx.later('far-yards', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
       if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
-      await add(draw(ctx, boards, gravel, courts, await farCemeteries(ctx), await farParks(ctx), (x, z) => on(x, z, true)));
+      await add(draw(ctx, boards, gravel, courts, await farCemeteries(ctx), await farParks(ctx), raised));
       ctx.stats.farYards = YARDS.length;
     }, { standard: true });
     let housed = false; // the houses under the decks have come
@@ -156,7 +158,7 @@ function edge(ring, heights, side) {
 }
 
 /** The yards in the asphalt of the streets there, and the courts in their colours. */
-function draw(ctx, boards, gravel, courts, cemeteries, park, onYard) {
+function draw(ctx, boards, gravel, courts, cemeteries, park, raised) {
   const { THREE } = ctx, group = new THREE.Group(), high = ctx.terrain.drawnAt;
   group.name = 'far-yards';
   const lay = (name, flats, lift, material, attribute, edged = false) => {
@@ -199,9 +201,9 @@ function draw(ctx, boards, gravel, courts, cemeteries, park, onYard) {
   lay('far-yards-asphalt', [...[...YARDS.map((rings) => rings.map(flat)), ...paths(0)].map((rings) => [rings, [0, 0, 0]]), ...STRIPS.map((rings) => [rings.map(flat), [0, 0, 0], 0, COURT - LIFT])], LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
   const mown = (sand) => park.ground.filter(([surface]) => (surface === 'bunker') === sand).map(([surface, ...rings]) => [rings, new THREE.Color(MOWN[surface]).toArray(), courtPhoto(MOWN[surface])]);
   lay('far-yards-courts', [...COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), ...mown(true)], COURT, courts[0], 'color');
-  /** How much lower than COURT these slabs may lie: not if a yard is under them or a car on them, and so high that no crest of the ground between their corners comes through. */
-  const parked = [...ROWS, ...far('ROWS')], lower = (ring) => {
-    if (ring.some(([x, z]) => onYard(x, z)) || parked.some(([x, z]) => pointInRing(x, z, ring.flat()))) return 0;
+  /** How much lower than COURT these slabs may lie: not those in `raised`, and so high that no crest of the ground between their corners comes through. */
+  const lower = (ring) => {
+    if (raised.has(ring)) return 0;
     let crest = 0;
     const corners = [...cut(triangulateRings([flat(ring)], 0))].map(([x, , z]) => [x, high(x, z), z]);
     for (let i = 0; i < corners.length; i++) {
