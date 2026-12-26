@@ -15,6 +15,8 @@ import * as brackeVillas from './bracke-villas.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bramaregardenBlocks from './bramaregarden-blocks.js';
 import * as bruksgatan from './bruksgatan.js';
+import * as backa from './backa.js';
+import * as sagengatan from './sagengatan.js';
 import * as brunnsbo from './brunnsbo.js';
 import * as brunnsboHills from './brunnsbo-hills.js';
 import * as brunnsboNorth from './brunnsbo-north.js';
@@ -91,6 +93,8 @@ import * as hangmattan from './hangmattan.js';
 import * as hogsbo from './hogsbo.js';
 import * as beyondHogsbo from './beyond-hogsbo.js';
 import * as southOfTheHospital from './south-of-the-hospital.js';
+import * as flatas from './flatas.js';
+import * as kaveros from './kaveros.js';
 import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as harlanda from './harlanda.js';
@@ -158,6 +162,7 @@ import * as lansmansgardenWest from './lansmansgarden-west.js';
 import * as biskopsgardenWest from './biskopsgarden-west.js';
 import * as svarteMosse from './svarte-mosse.js';
 import * as banersgatan from './banersgatan.js';
+import * as koljan from './koljan.js';
 import * as rya from './rya.js';
 import * as ryaRefinery from './rya-refinery.js';
 import * as ryaSewage from './rya-sewage.js';
@@ -185,6 +190,7 @@ import * as rambergsstaden from './rambergsstaden.js';
 import * as lundbySchools from './lundby-schools.js';
 import * as hjalmarBrantingsgatan from './hjalmar-brantingsgatan.js';
 import * as tuve from './tuve.js';
+import * as tuveWest from './tuve-west.js';
 import * as linnegatan from './linnegatan.js';
 import * as kalleback from './kalleback.js';
 import * as kallebackOffice from './kalleback-office.js';
@@ -327,6 +333,7 @@ const DISTRICTS = [
   tolered,
   gamlaMasthugget,
   banersgatan,
+  koljan,
   gamlestaden,
   garda,
   graberget,
@@ -360,6 +367,8 @@ const DISTRICTS = [
   hogsbo,
   hogsbotorp,
   beyondHogsbo,
+  flatas,
+  kaveros,
   southOfTheHospital,
   biskopsgarden,
   biskopsgardenWest, lansmansgardenWest,
@@ -407,8 +416,9 @@ const DISTRICTS = [
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
-  brunnsbo, brunnsboHills, brunnsboNorth,
+  backa, sagengatan, brunnsbo, brunnsboHills, brunnsboNorth,
   gulmarevagen, gulmarevagenNorth, tuveWorks, tuvevagenVillas, tuvevagenWorks, slattaDammNorth,
+  tuveWest,
   sannegard,
   landala,
   landalaTown,

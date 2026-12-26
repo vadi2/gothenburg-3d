@@ -13,6 +13,7 @@ import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from cemetery_walls import HIGHEST, QUAY, cut, dm, flat, ground_beside, lines3, opened, outline, single, thin
+from park_fences import STONE_POSTS
 from small_parks import PARK
 
 GREEN = {"park", "village_green", "nature_reserve", "dog_park"}  # not "garden": most of those are courtyards
@@ -38,7 +39,7 @@ def main(raw="data-raw", out="public/data"):
         near([outline(b["r"]) for b in load("buildings")["buildings"]], HOUSE), near([outline(w["r"]) for w in load("water")["water"] if w.get("r")], SHORE), near(taken, TAKEN),
         *(outline(l["r"]).buffer(NOT_HERE[l["c"]]) for l in land if l["c"] in NOT_HERE)]))
     shapely.prepare(area)
-    walls, fenced, nets = [], [], shapely.union_all([flat(p) for p in lines3(raw, "Staket") if area.intersects(flat(p))]).buffer(BESIDE)
+    walls, fenced, nets = [], [], shapely.union_all([flat(p) for p in lines3(raw, "Staket") if area.intersects(flat(p))]).buffer(BESIDE).difference(STONE_POSTS)
     for p, thick in single(opened([q for p in lines3(raw, "Mur") if area.intersects(flat(p)) for q in cut(p, area)])):
         low, high = sides(p)
         if flat(p).length < SHORTEST or not LOWEST < np.median(p[:, 2] - low) < HIGHEST:
