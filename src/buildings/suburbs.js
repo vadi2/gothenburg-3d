@@ -8,7 +8,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
 /**
  * Looks a building can be given as `b.look`. One option to a line, in alphabetical order, so that two branches that each add one seldom meet:
  * `across`: { to, brick }, the end walls (see `ends`) are the ones that face along `to` instead, 1 for brick.
- * `arch`: the dormers of a ridged roof have round tops that rise so many metres.
+ * `arch`: the dormers have round tops that rise so many metres.
  * `art`: what single walls carry, as paintings or a stair, see districts/wall-art.js.
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`.
  * `balcony`: { cols, every, from, min, max, long, court, to, both, pairs, at, wide, round }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `at`: at these parts of the wall, seen from outside left to right, with `every` 1 and `from` 0; `wide`: joined into one, `round`: with rounded corners.
