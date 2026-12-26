@@ -1,0 +1,257 @@
+"""The villas west of the height grid, x below -5000, hundreds of them: outlines, eaves, colours and the shape of every roof, read by machine (T69). Writes one list a neighbourhood for far_houses.py (LISTS).
+
+Usage: python3 -I pipeline/western_villas.py RAW_DIR DATA_DIR [NAME]   (all AREAS, or one; needs pyproj, pyshp, tifffile, shapely, pillow, numpy)
+Then:  python3 -I pipeline/garage_fronts.py RAW_DIR DATA_DIR   (which way the garages open: the lists come out without it)
+Then:  python3 -I pipeline/far_houses.py RAW_DIR DATA_DIR lists
+
+Outlines and eaves: the city's base map and its height model, as in measure_heights.py. Colours: its aerial photo of 2025, as in roof_colours.py. All CC0. The photo goes to RAW_DIR/west, one tile of 250 m at a time.
+The survey has no ridges, so they come off the photo: the sun stands in the south-west, and two slopes of one roof differ in brightness where they meet. See words(). Of 301 villas of Nya Varvet, Hagen, Påvelund and Guldringen
+whose roofs had been read by eye it gives 231 the same shape; most of the others are hips and wings that it takes for a plain ridge. western-villas-seen.json has what an eye saw better: docs/reference/hagen.md.
+A row has r, h, c, k, g and e as in far_houses.py, and `words`: the roof in the words of gables.js, which districts/western-villas.js and the lists of looks beside it make a roof of.
+"""
+import io, json, math, pathlib, sys, time, urllib.request
+
+import numpy as np
+import shapely
+import shapely.ops
+import tifffile
+from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import measure_heights as heights
+from far_houses import LISTS
+import roof_colours
+
+AREAS = {  # boxes x0, z0, x1, z1, m, the same as in BUILT of src/yards/far/hagen-to-the-sea.js
+    "hagen-far-west": [(-5525, 2900, -5195, 3860), (-5525, 3860, -5300, 3960), (-5525, 3960, -5390, 4040), (-5525, 4040, -5455, 4095), (-5195, 2900, -5110, 3240), (-5195, 3558, -5000, 3640), (-5195, 3640, -5045, 3660), (-5195, 3660, -5100, 3734), (-5195, 3734, -5150, 3800)],
+    "hagen-shops": [(-5525, 3640, -4940, 4205)],
+    "hagen-coast": [(-6000, 2500, -5525, 4205), (-5525, 2500, -5000, 2900)],
+    "pavelund-west": [(-6000, 4205, -5000, 5168)],
+    "onnered-north": [(-6000, 5168, -4962, 5950), (-4962, 5725, -4500, 5950)],
+    "onnered-south": [(-6000, 5950, -4500, 6760)],
+}
+# What an eye saw better on the photo than the rules below, in western-villas-seen.json, by area: x and z of the middle, m; class; words, "flat" for a flat roof; for the class "homes", a row in steps, which way the walls between them go (homes() cuts it there);
+# and for a row whose outline is wrong in the survey its first home, x, z, ..., and how far from there the others stand
+SEEN = json.loads(pathlib.Path(__file__).with_name("western-villas-seen.json").read_text())
+CUT = {  # by the middles of outlines that are one house: its courts, the lines along which its roofs meet, x, z in m, and of each part, by a spot in it, how high its roof lies above the sea; None: as it is. Read off the photo
+    "hagen-shops": [
+        ([(-5099, 3839), (-5092, 3801), (-5025, 3791), (-5007, 3835)],  # the office with roofs of green sheet round a rock: low sides outwards, high ones inwards, and glass over its hall
+         [[(-5099.5, 3819.7), (-5080.3, 3795.4), (-5077, 3798.4), (-5093.6, 3827.5)], [(-5079.6, 3787.7), (-5065, 3776.7), (-5065, 3783), (-5071.3, 3790.4)], [(-5035, 3780), (-5026.3, 3789.2), (-5029.1, 3791.7), (-5034.6, 3788)],
+          [(-5025, 3795.4), (-5000, 3817), (-5004.1, 3821.4), (-5028, 3799.2)], [(-4994.1, 3841.7), (-4988.6, 3839.7), (-4986.6, 3845.9), (-4990.3, 3848)]],
+         [[(-5135, 3867.7), (-5048.3, 3758)], [(-5050, 3758.7), (-4975, 3862.7)], [(-5053.6, 3753.4), (-5053.6, 3806.7)], [(-5045, 3753.4), (-5045, 3806.7)]],
+         [(-5049, 3785, 41.5), (-5062, 3790, 40.3), (-5035, 3795, 40.3), (-5110, 3830, 35.5), (-5000, 3805, 35.5)], ("office", "flat")),
+        ([(-5244, 4042), (-5272, 4044), (-5239, 4005)], [], [[(-5287.3, 4031.3), (-5250, 4076)], [(-5279.6, 4028.4), (-5242.4, 4073.1)], [(-5267.3, 4013.1), (-5230, 4057.8)], [(-5259.6, 4010.4), (-5222.4, 4055.1)]], [], ("retail", "flat")),  # the hall with red roofs, two strips of glass between them
+        ([(-5107, 4100)], [], [[(-5104, 4070), (-5101, 4130)]], [], ("retail", "flat")),  # one with a white roof and a dark one
+        ([(-5090, 3947)], [], [[(-5099.5, 3925), (-5101, 3965)]], [], ("retail", "flat")),  # half tiles, half glass and pale sheet
+    ],
+    "pavelund-west": [
+        ([(-5499.6, 4720.6)], [[(-5540, 4724.2), (-5460, 4726.3), (-5460, 4740), (-5540, 4740)]], [], [], ("terrace", "")),  # without the terraces along its south side
+    ],
+}
+STRIPS, FAR = ("n", "s", "far"), 6391400  # the last one from FAR north to SOUTH, for the houses south of z 6250
+GROUND = {"WEST": 141400, "EAST": 144000, "SOUTH": 6392600, "MIDDLE": 6395600, "NORTH": 6398600}  # EPSG:3007
+heights.REACH = (-6150, -6900), (-4300, -2400)
+YEAR, TILE, PER_M = 2025, 250, 8  # of the photo: m to a tile, pixels to a metre
+LEAST, HOME, LOW = 10, 45, 1.9  # m2: smaller outlines are left out, and smaller ones than HOME are sheds and garages; m: what has lower eaves is one too
+SITE = "https://opengeodata.goteborg.se/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&styles=&crs=CRS:84&format=image/jpeg"
+
+
+class Photo:
+    def __init__(self, folder):
+        self.folder, self.open = folder, {}
+        folder.mkdir(parents=True, exist_ok=True)
+
+    def tile(self, i, j):
+        path = self.folder / f"{YEAR}_{i}_{j}.jpg"
+        if not path.exists():
+            lon, lat = lambda x: heights.ORIGIN[0] + x / heights.M_LON, lambda y: heights.ORIGIN[1] + y / heights.M_LAT
+            box = lon(i * TILE), lat(j * TILE), lon((i + 1) * TILE), lat((j + 1) * TILE)
+            data = urllib.request.urlopen(f"{SITE}&layers=orto_{YEAR}&width={TILE * PER_M}&height={TILE * PER_M}&bbox={','.join(f'{v:.8f}' for v in box)}", timeout=180).read()
+            Image.open(io.BytesIO(data)).verify()
+            path.write_bytes(data)
+            time.sleep(0.5)
+        if (i, j) not in self.open:
+            self.open[i, j] = np.asarray(Image.open(path).convert("RGB"))
+        return self.open[i, j]
+
+    def crop(self, x0, y0, x1, y1):
+        """Pixels of a box in metres east and north, its north-western corner first."""
+        out = np.zeros((round((y1 - y0) * PER_M), round((x1 - x0) * PER_M), 3), np.float32)
+        left, top, side = round(x0 * PER_M), round(-y1 * PER_M), TILE * PER_M
+        for i in range(math.floor(x0 / TILE), math.floor(x1 / TILE) + 1):
+            for j in range(math.floor(y0 / TILE), math.floor(y1 / TILE) + 1):
+                a, b = i * side - left, -(j + 1) * side - top
+                u0, u1, v0, v1 = max(a, 0), min(a + side, out.shape[1]), max(b, 0), min(b + side, out.shape[0])
+                if u0 < u1 and v0 < v1:
+                    out[v0:v1, u0:u1] = self.tile(i, j)[v0 - b:v1 - b, u0 - a:u1 - a]
+        return out
+
+
+def biggest(p):
+    return max(getattr(p, "geoms", [p]), key=lambda g: g.area)
+
+
+def ring_of(p):
+    """The outline in decimetres, clockwise, without slits, spikes and corners that nobody sees."""
+    p = biggest(p.buffer(0.2, join_style=2).buffer(-0.4, join_style=2).buffer(0.2, join_style=2))
+    ring = np.round(np.array(shapely.Polygon(p.exterior).simplify(0.25).exterior.coords[:-1]) * 10).astype(int)
+    return ring[::-1] if shapely.Polygon(ring).exterior.is_ccw else ring
+
+
+def homes(p, turn):
+    """A row in steps, cut where one home stands back from the next: along every short piece of wall that shows there. turn: which way the walls between the homes go, degrees from east over north."""
+    ring = np.array(p.simplify(0.1).exterior.coords)
+    d = np.diff(ring, axis=0)
+    a = math.radians(turn)
+    size, q, out = np.hypot(*d.T), np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
+    at = np.sort((ring[:-1] @ out)[(np.abs(d @ q) > 0.98 * size) & (size > 0.5)])
+    cuts = [np.mean(g) for g in np.split(at, np.nonzero(np.diff(at) > 3)[0] + 1)]
+    far = lambda o, a: o * out + a * q
+    parts = [p.intersection(shapely.Polygon([far(a, -9999), far(b, -9999), far(b, 9999), far(a, 9999)])) for a, b in zip(cuts, cuts[1:])]
+    return [k for k in map(biggest, (k for k in parts if k.area > 0)) if k.area > HOME]
+
+
+def joined(lines):
+    """One house of the survey whose outline comes in pieces that are not closed: where the end of one is near another, they are taken to meet."""
+    ends = [q for c in lines for q in (c[0], c[-1])]
+    links = [shapely.LineString([a, min((b for b in ends if 0 < math.dist(a, b) < 12), key=lambda b: math.dist(a, b), default=a)]) for a in ends]
+    return biggest(shapely.unary_union(list(shapely.polygonize(list(shapely.node(shapely.union_all([*map(shapely.LineString, lines), *links])).geoms)).geoms)))
+
+
+def parts(whole, courts, cuts):
+    """A house without its courts, in the parts between its cuts."""
+    to_east = lambda line: [(x, -z) for x, z in line]
+    pieces = [shapely.difference(whole, shapely.union_all([shapely.Polygon(to_east(c)) for c in courts]))] if courts else [whole]
+    for c in cuts:
+        pieces = [q for p in pieces for q in shapely.ops.split(p, shapely.LineString(to_east(c))).geoms]
+    return [p for p in pieces if p.area > LEAST]
+
+
+def as_seen(p, h, photo):
+    """The picture round a roof, how far it lies from there north in it, as the house leans, and the corner of the picture."""
+    x0, y0, x1, y1 = p.bounds
+    m = 2 + h * 0.6
+    box = math.floor(x0 - m), math.floor(y0 - m), math.ceil(x1 + m), math.ceil(y1 + m)
+    px = photo.crop(*box)
+    ring = lambda lean: [((x - box[0]) * PER_M, (box[3] - y - lean * h) * PER_M) for x, y in p.exterior.coords[:-1]]
+    lean = max(roof_colours.leans(p.centroid.y), key=lambda q: roof_colours.edges(px, ring(q)))
+    return px, ring(lean), lambda x, y: (((x - box[0]) * PER_M).astype(int), ((box[3] - y - lean * h) * PER_M).astype(int))
+
+
+def colour(px, ring):
+    im = Image.new("L", px.shape[1::-1])
+    ImageDraw.Draw(im).polygon(ring, fill=255)
+    on = np.asarray(im) > 0
+    for _ in range(6):  # away from the edge
+        im = im.filter(ImageFilter.MinFilter(3))
+        if (np.asarray(im) > 0).sum() < 120:
+            break
+        on = np.asarray(im) > 0
+    k = roof_colours.dominant(px[on])
+    return k is not None and "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in k)
+
+
+def words(p, px, place):
+    """A roof in the words of gables.js. Brightness on a grid along and across the house: how much of its spread is gone once it is cut where a ridge along it would lie, one across it, or a ridge with hips at both ends."""
+    r = np.array(p.minimum_rotated_rectangle.exterior.coords)
+    a, b = sorted((r[1] - r[0], r[2] - r[1]), key=lambda v: -np.hypot(*v))
+    L, W = np.hypot(*a), np.hypot(*b)
+    u, v = np.meshgrid((np.arange(32) + 0.5) / 32 - 0.5, (np.arange(24) + 0.5) / 24 - 0.5, indexing="ij")
+    x, y = r[:4, 0].mean() + a[0] * u + b[0] * v, r[:4, 1].mean() + a[1] * u + b[1] * v
+    i, j = place(x, y)
+    u, v = u * L, v * W
+    inside = shapely.contains_xy(p, x, y) & (np.abs(u) < L / 2 - 0.7) & (np.abs(v) < W / 2 - 0.7)
+    light = np.log(px.mean(2)[np.clip(j, 0, px.shape[0] - 1), np.clip(i, 0, px.shape[1] - 1)] + 12)
+    spread = lambda on: np.abs(light[on] - np.median(light[on])).sum() if on.sum() > 5 else 0
+    cut = lambda *parts: 1 - sum(spread(inside & q) for q in parts) / (spread(inside) + 1e-6)
+    end = np.abs(u) > L / 2 - W / 2 + np.abs(v)
+    along, across, hips = cut(v > 0, v <= 0), cut(u > 0, u <= 0), cut((v > 0) & ~end, (v <= 0) & ~end, end & (u > 0), end & (u <= 0))
+    hip = hips > max(along, across) + 0.15 and hips > 0.2
+    if p.area < 0.86 * L * W:
+        return "W Hip" if hip else "W"
+    if hip:
+        return "Hip"
+    return "V" if across > max(0.1, along + 0.05) and L < 1.5 * W else ""
+
+
+def main(raw, data, only=None):
+    city = raw / "city"
+    vars(heights).update(GROUND)
+    if not all((city / f"ground-{k}.tif").exists() for k in STRIPS):
+        heights.download(city)
+        (city / "ground-far.tif").write_bytes(urllib.request.urlopen(f"{heights.SITE}/services/hojdmodell/wcs/v2?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=hojdmodell-v2__hojdgrid&FORMAT=image/tiff"
+                                                                    f"&SCALEFACTOR={0.5 / heights.CELL}&SUBSET=E({GROUND['WEST']},{GROUND['EAST']})&SUBSET=N({FAR},{GROUND['SOUTH']})", timeout=120).read())
+    ground = np.vstack([tifffile.imread(city / f"ground-{k}.tif") for k in STRIPS])
+    shapes, corners = heights.roofs(city)
+    photo = Photo(raw / "west")
+    here = pathlib.Path(__file__).parent
+    for name, boxes in AREAS.items():
+        if only and name != only:
+            continue
+        path = here / f"{name}.json"
+        area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
+        rings = [b["r"][0] for b in json.loads((data / "buildings.json").read_text())["buildings"]] + [b["r"][0] if isinstance(b["r"][0], list) else b["r"] for f in LISTS if f != path.name and (here / f).exists() for b in json.loads((here / f).read_text())]
+        others = [np.array(r).reshape(-1, 2) / 10 for r in rings]
+        taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.Point(o[0])) < 60]
+        used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], {(x, z): hand for x, z, *hand in SEEN.get(name, [])}
+        queue, whole = [], set()  # a roof, its corners with their heights, and what is said of it by hand; the outlines that CUT has
+        middle = lambda p: ((p.bounds[0] + p.bounds[2]) / 2, -(p.bounds[1] + p.bounds[3]) / 2)
+        for places, courts, cuts, tops, hand in CUT.get(name, []):
+            mine_too = [k for k, p in enumerate(shapes) if p.area > 60 and any(math.dist((p.centroid.x, -p.centroid.y), m) < 4 for m in places)]
+            whole.update(mine_too)
+            points = np.vstack([corners[k][:-1] for k in mine_too])
+            for q in parts(joined([corners[k][:, :2] for k in mine_too]), courts, cuts):
+                top = next((t for x, z, t in tops if q.contains(shapely.Point(x, -z))), None)
+                queue.append((q, np.array([[0, 0, top]]) if top else points, hand))
+        for k in np.argsort(-shapely.area(shapes)):
+            if k in whole:
+                continue
+            p, points = shapes[k], corners[k][:-1]
+            if p.area < LEAST or not area.contains(p.centroid):
+                continue
+            hand = next((left.pop(m) for m in list(left) if min(math.dist(m, middle(p)), math.dist(m, (p.centroid.x, -p.centroid.y))) < 6), None)
+            if hand and hand[0] == "homes":
+                _, w, turn, *row = hand
+                hand = "terrace", w
+                for q in [shapely.Polygon([(x + i, -z - j) for x, z in row[0]]) for i, j in row[1]] if row else homes(p, turn):
+                    near = shapely.distance(q, shapely.points(points[:, :2]))
+                    queue.append((q, points[near < 0.5] if (near < 0.5).sum() > 1 else points, hand))
+            else:
+                queue.append((p, points, hand))
+        for p, points, hand in queue:
+            free = p.difference(used.buffer(0.02, join_style=2))
+            if free.area < 0.6 * p.area:
+                continue
+            r = ring_of(free)
+            q = shapely.Polygon(r / 10)
+            if len(r) < 4 or not q.is_valid or q.area < LEAST * 0.8:
+                continue
+            x, y = heights.TO_CITY.transform(heights.ORIGIN[0] + r[:, 0] / 10 / heights.M_LON, heights.ORIGIN[1] + r[:, 1] / 10 / heights.M_LAT)
+            g = ground[((GROUND["NORTH"] - y) / heights.CELL).astype(int), ((x - GROUND["WEST"]) / heights.CELL).astype(int)]
+            lo, hi, z = float(g.min()), float(g.max()), float(np.percentile(points[:, 2], 40))
+            h = z - lo - heights.lift(lo, hi, z - lo, q.area)
+            px, seen, place = as_seen(q, max(h, 2), photo)
+            if hand:
+                c, w = hand
+            elif q.area >= HOME and h >= LOW:
+                c, w = "detached", words(q, px, place)
+            else:
+                c, w = "garage" if q.area >= 14 and q.distance(used) > 0.3 else "annexe", None
+            b = {"r": r.reshape(-1).tolist(), "h": round(max(h, 2.4 if w is not None else 2.2) * 10), "g" if h < LOW else "e": 1, "c": c}
+            tone = colour(px, seen)
+            if tone:
+                b["k"] = tone
+            if w is not None:
+                b["words"] = w
+            rows.append(b)
+            used = shapely.union(used, q)
+        if left:
+            print("by hand, but not found:", *left)
+        rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
+        path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
+        print(name, len(rows), {c: sum(b["c"] == c for b in rows) for c in {b["c"] for b in rows}}, {w: sum(b.get("words") == w for b in rows) for w in ("", "V", "W", "Hip", "W Hip", "flat")})
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    main(pathlib.Path(args[0]), pathlib.Path(args[1]), *args[2:])

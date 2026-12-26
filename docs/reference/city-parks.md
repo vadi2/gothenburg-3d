@@ -61,7 +61,7 @@ Hidden on a hill between tall houses; neglected and wild (w). *Real*:
 *Game*: three thin clumps of 15 trees in all on an open lawn; the church and the houses show between them.
 
 *Real*: Vasakyrkan is **brown-red rough granite** (`#352f2f` to `#584d47` in dull light) under green copper. Along its terrace runs a row of **rounded stone posts with an iron rail** between them, over a lawn that slopes to the street, with hawthorns and shrubs as tall as a house door; the pavement is strips of slabs between strips of setts.
-*Game*: walls of pale grey upright planks (T23 has that already), no terrace edge with posts, one round tree.
+*Game*: walls of pale grey upright planks (T23 has that already), one round tree. The stone posts with their iron rail stand since round 16 of T42, on the fence line of the city's survey; their size and distance are guesses.
 
 ## Vasagatan's avenue
 *Real*: two rows of old limes, trunks nearly black `#141011`, lumpy, bare up to 4–5 m (a), a closed roof above. Between them **two lanes of dark asphalt `#4a494f` for walking and cycling with a line of setts down the middle**, whole fields of setts at every crossing, low kerbs; under the trees gravel, bare earth and worn grass with leaves; granite bollards.

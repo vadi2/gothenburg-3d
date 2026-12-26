@@ -123,6 +123,8 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
   (`pipeline/asphalt_yards.py`, `grimmered_grounds.py`). The walls are a guess.
   Behind the homes lie patios inside the city's surveyed walls and screens (`TERRACES` in `grimmered_grounds.py`), traced off the photo of 2025; what they are made of is a guess. Two sheds of the map, at -4018,3669 and -4029,3728,
   are not in the photo and are gone. **Left:** some 15 parked cars, where the game has three.
+  In the western, eastern and northern row the front door of each of the 26 homes stands towards the lane, where in the photo of 2025 one path of asphalt for each leads to the wall (`FRONTS` in `grimmered_grounds.py`, `doors-grimmered.js`): 1.5 m wide. The end at the lane is good to about half a metre; the game puts a door in the middle of a bay, 0.3 to 1.2 m beside the place in the photo, and the path goes there.
+  In the two southern rows a passage beside each garage leads to the front wall, as in the photo; that the door is there, and that the passage is asphalt, is a guess. In the middle row small porch roofs stick out in the north, but the ground there lies in deep shade: doors and paths there are a guess. The home at -4120,3781 has no garage and keeps the door the game gives it. What the doors look like is a guess. In front lie small gardens, not walled terraces; those are the roofs of the garages in the south-east.
 - **Atrium houses**, x -3860 to -3764, z 3826 to 3885: three groups, each of two garages by the street and three homes in the shape of a T behind each other (`pipeline/blocks/grimmered_yards.py`), eaves measured. In each yard a terrace, traced off the photo; what it is made of is a guess. The gates of the garages face the paved yard between the two, for nothing else is paved beside them; that they are of brick is a guess (`grimmered-gates.js`).
 - **Fourth brick row**, -3493,3677: on the west slope a wide dormer for each of its seven homes and a white balcony before it, as on the three rows by the wood, and one field of solar panels on the east slope, all placed after the photo of 2025; eight low stores along its east side; their height, 2.4 m, is a guess.
 - **Villas made of parts** (`pipeline/blocks/grimmered_parts.py`): -4080,4432 with tiles over the middle only; -4074,4137, -3596,4202 and -4020,3813 with low flat parts that the map lacks. How high the low parts are is a guess.
@@ -134,6 +136,8 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
 - **Left out**, because the photo of 2025 shows no house there: lorries on the motorway, a row of motorhomes, a yard, a plot, a sandpit.
 - **Gardens** as far as x -4340 and z 4710 (`West of Grimmered` in `pipeline/outlines.py`): the surveyed walls, fences and hedges, and drives and patios off the photos, as in the district. There and in the district `outskirts.js` leaves out the hedges it makes up.
   Six places where the photo shows rock or undergrowth are not paved (`BARE` in `pipeline/garden_paving.py`). There are no single trees and no streets with pavement, only the woods and plain streets of `outskirts.js`.
+- **Walls, fences and hedges** west of there to x -4500, from z 2500 to 5168, and north of z 3030: the city's survey too (`Nya Varvet, eastern part` and `Påvelund, eastern part`). The streets the game draws there lie up to 1.6 m beside the real ones,
+  so the game moves what would stand in them to their edge (`src/yards/surveyed-edges.js`). Which fences are of pickets, and all colours, are a guess.
 - **The estate round -4215, 4620** (between Grimmeredsvägen and the wood, down to the edge at z 4710): neither map has its inner lanes. `LANES`, `CAR_PARKS`, `SQUARES` and `GROUNDS` in `pipeline/grimmered_grounds.py`
   are traced from the photo of 2025: asphalt lanes 2 to 3.2 m wide, car parks between the garages, four squares and a playground. Slabs on the squares are a guess: the photo shows pale, pinkish ground. The lanes run between
   the surveyed hedges and are cut there.
@@ -191,6 +195,16 @@ List `pipeline/grimmered-hill.json`, looks `src/buildings/districts/grimmered-hi
 - **A guess:** cream plaster (the photo shows only the edge of the walls), doors, plinths, heights of sheds, which play things stand where. When they were built and by whom was not found.
 - **Simpler than it is:** the north-western end of the block at -4130,5790 is a gable; here it is a hip.
 - **The ground of the game** is 2 to 6 m lower than the survey's in the yards (-4180,5761: 30 for 36 m; -4286,5837: 31 for 36) and 2 to 5 m higher at -4117,5879 (38 for 34) and -4096,5918 (37 for 32). So the floors are set by hand (`floor`, `exact`). The street over the hill, -4138,5690 to -4003,5825, is only a strip of asphalt here: it is missing among the streets.
+
+## Guldringen's western half and Beryllgatan, x -4960 to -4490, z 5168 to 5725 (T69, 26 December)
+List `pipeline/guldringen-west.json`, looks `src/buildings/districts/guldringen-west.js`: 140 houses, garages and sheds.
+
+- **Measured:** outlines and eaves. The raised corners of Beryllgatan are 1.7 m higher than the wings, which are 12.9 m wide. The house at -4871,5350 is still in the survey, but in the photo of 2025 there is gravel: left out.
+- **Beryllgatan, known** (city museum, Moderna Göteborg, page 362, with a photo): HSB, 1969, three storeys round open yards, walls of concrete with red and grey stone in level bands, ridged roofs of felt, corner houses that are higher and stand on pillars. The colours are those of the photo.
+- **Guldringen, known:** as its eastern half, above. Where each winding stair stands is seen in the photo of 2025.
+- **Seen in the aerial photo of 2025:** all roofs and their colours, solar cells on the inner slopes of Beryllgatan and on three villas, the pale roofs, cream southern walls and balconies of the four slabs at -4920,5520, the orange roof of the school. The six low links between the garages and the terraces in the south-east are drawn off it.
+- **A guess:** the walls of the school, the food hall, the shops and nearly all villas; that the raised corners have four storeys; doors.
+- **Left out:** the pillars and the way through under the raised corners, the balconies let into the walls of Beryllgatan (they hang outside), the school's solar cells and white canopies, everything on the ground: car parks, cars on the two decks, playgrounds.
 
 ## The car dealer and the halls by the motorway, x -4160 to -3955, z 5465 to 5720 (T70, 25 December)
 List `pipeline/grimmered-dealer.json`, looks `src/buildings/districts/grimmered-dealer.js`, ground `pipeline/grimmered_flats_ground.py` and `src/yards/far-yards-dealer.js`.
