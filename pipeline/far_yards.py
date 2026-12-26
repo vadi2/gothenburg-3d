@@ -214,7 +214,7 @@ def strip(a, b, wide):
 
 
 def main(raw, data, name):
-    boxes, _, _, _, path = places()[name]
+    boxes, *_, path = places()[name]
     plan = json.loads((path.parent / f"{name}.json").read_text(encoding="utf-8"))
     area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
     listed = json.loads(path.read_text(encoding="utf-8"))

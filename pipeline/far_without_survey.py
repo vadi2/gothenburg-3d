@@ -109,7 +109,7 @@ def shadow(p, others, photo):
 
 
 def main(raw, data, name):
-    boxes, seen, _, year, path = places()[name]
+    boxes, seen, _, _, year, path = places()[name]
     plan = json.loads((path.parent / f"{name}.json").read_text())
     area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
     around, source = area.buffer(AROUND).bounds, raw / f"far-{name}.parquet"

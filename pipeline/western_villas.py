@@ -9,7 +9,8 @@ A NEW PLACE, from start to end (RAW_DIR: the same folder every time, it keeps wh
     Then pipeline/far_hedges.py RAW_DIR public/data: the real hedges, from the city's survey, of all places together. Again after 4, for they stop at houses.
  6. LOOK, in the game from the air and against the photo (RAW_DIR/west), roof by roof. About one villa in four has the wrong roof: most often hips and wings taken for a plain ridge, and flat ones for gables. Put what you see into "seen":
     [x, z of the middle, class, words], words as in src/buildings/gables.js or "flat"; classes as in classify.js (detached, terrace, apartments, garage, annexe, school, retail, ...). Then 2 to 4 again. Rows of homes: "homes", see SEEN; courts: "cut", see CUT.
-    Look too for houses that float or sink (their ground: farGround in src/features/eastern-estates.js), for a school or a block taken for a villa, and for new houses that the survey does not have yet.
+    Look too for houses that float or sink (their ground: farGround in src/features/eastern-estates.js), for a school or a block taken for a villa, and for new houses that the survey does not have yet:
+    "more": [[[x, z], ... the corners], height of the eaves above the ground, class, words]. One that has been pulled down: the class "gone" in "seen".
  7. What no source here knows: walls, windows, doors. The walls come by chance as in classify.js. A look for a block or a row: a file of your own in src/buildings/districts/ with one line in index.js. A row gets a door in all unless its look says more: homeDoors() in home-doors.js.
  8. Do not leave the houses on bare lawn: drives, paths to the doors and car parks from YARDS, PAVED, GRAVEL and ROWS in src/yards/far/<place>.js, see src/yards/far.js. Small streets are Team A's. Look at the memory as well: merged or instanced pieces, and the megabytes in the pull request.
 Files of all places that two sessions both change: public/data/far-houses.json and far-hedges.json. In a conflict after git merge origin/main: git checkout --theirs public/data/far-houses.json public/data/far-hedges.json, then 4 and far_hedges.py again (merge_layers.py doesn't know them).
@@ -232,17 +233,17 @@ class Ground:
 
 
 def places():
-    """{name: (boxes, seen, cut, year of the photo, file for the houses)}: those of the west, and every pipeline/far/<place>.json."""
-    out = {name: (boxes, SEEN.get(name, []), CUT.get(name, []), YEAR, HERE / f"{name}.json") for name, boxes in AREAS.items()}
+    """{name: (boxes, seen, cut, more, year of the photo, file for the houses)}: those of the west, and every pipeline/far/<place>.json."""
+    out = {name: (boxes, SEEN.get(name, []), CUT.get(name, []), [], YEAR, HERE / f"{name}.json") for name, boxes in AREAS.items()}
     for path in sorted(PLACES.glob("*.json")):
         if not path.stem.endswith("-houses"):
             place = json.loads(path.read_text())
-            if unknown := place.keys() - {"boxes", "seen", "cut", "year", "source", "about", "bare", "shadows", "drawn", "works", "sand", "rows"}:
+            if unknown := place.keys() - {"boxes", "seen", "cut", "more", "year", "about", "source", "bare", "shadows", "drawn", "works", "sand", "rows"}:  # from "source" on: far_without_survey.py and far_yards.py
                 raise SystemExit(f"{path.name}: nobody reads {', '.join(sorted(unknown))}")
             for x0, z0, x1, z1 in place["boxes"]:
                 if not (DRAWN[0] <= x0 < x1 <= DRAWN[2] and DRAWN[1] <= z0 < z1 <= DRAWN[3]):
                     raise SystemExit(f"{path.name}: box {x0}, {z0}, {x1}, {z1} is not from north-west to south-east, or reaches past the ground of the game, {DRAWN}")
-            out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json"
+            out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("more", []), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json"
     return out
 
 
@@ -253,7 +254,7 @@ def main(raw, data, only=None):
     areas = [b["r"][0] for b in json.loads((data / "far-houses.json").read_text())["buildings"] if of_areas(b)]  # they are in no list
     if only and only not in everywhere:
         raise SystemExit(f"No place {only}: write pipeline/far/{only}.json first")
-    for name, (boxes, seen_here, cut_here, year, path) in everywhere.items():
+    for name, (boxes, seen_here, cut_here, more_here, year, path) in everywhere.items():
         if only and name != only or path.parent == PLACES and "source" in json.loads((PLACES / f"{name}.json").read_text()):  # those of far_without_survey.py
             continue
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
@@ -269,7 +270,7 @@ def main(raw, data, only=None):
         others = [np.array(r).reshape(-1, 2) / 10 for r in rings]
         taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.Point(o[0])) < 60]
         used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], {(x, z): hand for x, z, *hand in seen_here}
-        queue, whole = [], set()  # a roof, its corners with their heights, and what is said of it by hand; the outlines that CUT has
+        queue, whole = [], set()  # a roof, its corners with their heights (of `more` only how high the eaves are above the ground, m), and what is said of it by hand; the outlines that CUT has
         middle = lambda p: ((p.bounds[0] + p.bounds[2]) / 2, -(p.bounds[1] + p.bounds[3]) / 2)
         for middles, courts, cuts, tops, hand in cut_here:
             mine_too = [k for k, p in enumerate(shapes) if p.area > 60 and any(math.dist((p.centroid.x, -p.centroid.y), m) < 4 for m in middles)]
@@ -278,6 +279,11 @@ def main(raw, data, only=None):
             for q in parts(joined([corners[k][:, :2] for k in mine_too]), courts, cuts):
                 top = next((t for x, z, t in tops if q.contains(shapely.Point(x, -z))), None)
                 queue.append((q, np.array([[0, 0, top]]) if top else points, hand))
+        for ring, height, *hand in more_here:
+            p = shapely.Polygon([(x, -z) for x, z in ring])
+            if not p.is_valid or not area.contains(p.centroid):
+                raise SystemExit(f"{name}.json: the house in \"more\" that begins at {ring[0]} crosses itself or lies outside the boxes")
+            queue.append((p, height, hand))
         for k in np.argsort(-shapely.area(shapes)):
             if k in whole:
                 continue
@@ -285,6 +291,9 @@ def main(raw, data, only=None):
             if p.area < LEAST or not area.contains(p.centroid):
                 continue
             hand = next((left.pop(m) for m in list(left) if min(math.dist(m, middle(p)), math.dist(m, (p.centroid.x, -p.centroid.y))) < 6), None)
+            if hand and hand[0] == "gone":
+                print("gone:", [round(v, 1) for v in middle(p)], round(p.area), "m2")
+                continue
             if hand and hand[0] == "homes":
                 _, w, turn, *row = hand
                 hand = "terrace", w
@@ -296,6 +305,8 @@ def main(raw, data, only=None):
         for p, points, hand in queue:
             free = p.difference(used.buffer(0.02, join_style=2))
             if free.area < 0.6 * p.area:
+                if isinstance(points, (int, float)):
+                    print('left out of "more", for another house has its ground:', [round(v, 1) for v in middle(p)])
                 continue
             r = ring_of(free)
             q = shapely.Polygon(r / 10)
@@ -303,8 +314,11 @@ def main(raw, data, only=None):
                 continue
             x, y = heights.TO_CITY.transform(heights.ORIGIN[0] + r[:, 0] / 10 / heights.M_LON, heights.ORIGIN[1] + r[:, 1] / 10 / heights.M_LAT)
             g = ground.at(x, y)
-            lo, hi, z = float(g.min()), float(g.max()), float(np.percentile(points[:, 2], 40))
-            h = z - lo - heights.lift(lo, hi, z - lo, q.area)
+            if isinstance(points, (int, float)):
+                h = points
+            else:
+                lo, hi, z = float(g.min()), float(g.max()), float(np.percentile(points[:, 2], 40))
+                h = z - lo - heights.lift(lo, hi, z - lo, q.area)
             px, seen, place = as_seen(q, max(h, 2), photo)
             if hand:
                 c, w = hand
