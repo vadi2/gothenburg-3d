@@ -8,7 +8,7 @@ import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { TOWER, buildFogelbergTower, oldWall, rockOutline, shrubs, slabOutline } from '../src/features/landmarks-city/fogelberg-tower.js';
 import { POST, buildMilestone } from '../src/features/landmarks-city/backaplan-milestone.js';
-import { BASIN, PILLAR, buildBowl, buildPillar, pillarFoot } from '../src/features/landmarks-city/vasaplatsen.js';
+import { BASIN, PILLAR, buildBowl, buildPillar, buildPools, buildRim, pillarFoot } from '../src/features/landmarks-city/vasaplatsen.js';
 
 const file = (name) => readFileSync(new URL(`../public/data/${name}`, import.meta.url)), bytes = (name) => { const b = file(name); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const { heightAt } = terrainField(JSON.parse(file('terrain.json')), await bytes('terrain.bin'), await bytes('terrain-fine.bin'));
@@ -84,14 +84,15 @@ assert(basinRoom > 0.8, `the basin reaches to ${basinRoom.toFixed(2)} m from the
 assert(pillarRoom > 0.5, `the monument reaches to ${pillarRoom.toFixed(2)} m from a path`);
 const corner = foot3.reduce((m, v, i) => (i % 2 ? m : Math.max(m, v)), -Infinity) - PILLAR.x;
 assert(corner > 1.4 && corner < 1.8, 'no corner of the monument points east');
-const bowl = shape(BASIN, about(BASIN.r + 0.05, 24), buildBowl, highest), pillar = shape(PILLAR, foot3, buildPillar, highest);
-for (const [name, { ground, pos }, ring, high] of [['basin', bowl, about(BASIN.r, 24), 2.18], ['monument', pillar, foot3, PILLAR.high]]) {
+const rim = shape(BASIN, about(BASIN.r + 0.05, 24), buildRim, highest), [bowl, pools] = [buildBowl, buildPools].map((build) => shape(BASIN, Float64Array.of(BASIN.x, BASIN.z), build, () => rim.ground)), pillar = shape(PILLAR, foot3, buildPillar, highest);
+for (const [name, { ground, pos }, ring, high] of [['basin', rim, about(BASIN.r, 24), BASIN.over], ['monument', pillar, foot3, PILLAR.high]]) {
   const y = pos.filter((_, i) => i % 3 === 1);
   assert(y.every(Number.isFinite));
   assert(Math.abs(Math.max(...y) - high) < 0.02, `the ${name} is ${Math.max(...y).toFixed(2)} m high`);
   for (let i = 0; i < ring.length; i += 2) assert(ground + Math.min(...y) < heightAt(ring[i], ring[i + 1]) - 0.2, `the ${name} ends above the ground`);
 }
 assert(faces(pillar).every(([m, n]) => n[1] > 0.99 || m[0] * n[0] + m[2] * n[2] > 0), 'faces of the monument look inward');
-const floor = Math.min(...faces(bowl).filter(([m, n]) => n[1] > 0.99 && Math.hypot(m[0], m[2]) < 4.4).map(([m]) => m[1]));
+assert(Math.abs(Math.max(...bowl.pos.filter((_, i) => i % 3 === 1)) - 2.175) < 0.01, 'the bowl has another height');
+const floor = Math.min(...faces(pools).filter(([m, n]) => n[1] > 0.99 && Math.hypot(m[0], m[2]) < 4.4).map(([m]) => m[1]));
 assert(floor > 0.2 && floor < BASIN.over, 'the water does not stand between the ground and the rim');
-console.log(`ok   lookout tower ${tower.pos.length / 9} triangles, ${free.toFixed(1)} m from the path; milestone ${stone.pos.length / 9}, ${room(POST.x, POST.z).toFixed(1)} m; fountain ${bowl.pos.length / 9}, monument ${pillar.pos.length / 9}, ${pillarRoom.toFixed(1)} m`);
+console.log(`ok   lookout tower ${tower.pos.length / 9} triangles, ${free.toFixed(1)} m from the path; milestone ${stone.pos.length / 9}, ${room(POST.x, POST.z).toFixed(1)} m; fountain ${(rim.pos.length + bowl.pos.length) / 9}, monument ${pillar.pos.length / 9}, ${pillarRoom.toFixed(1)} m`);
