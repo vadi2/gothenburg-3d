@@ -11,7 +11,7 @@ On 26 December 2026 every house south of z 2300 was laid over the roof outlines 
 | 2020,3014; 2038,2992; 2066,2996; 2054,3032, the court north of Flöjelbergsgatan | The eastern corner stood out too far | Cut off, as it is | Outline | |
 | 2089,3205; 2139,3211 | 1.5 to 4 m off | On the survey's roof | Outline | |
 | 1440,2618, a high house by Fridkullagatan | One block of one height | Five parts of 16.6 to 19.6 m with a low floor round the northern end, a low link to the next house | Outlines, heights | Wall colour |
-| 1475,2627, the next one | Coarse outline | Its real corners | Outline | |
+| 1475,2627, the next one | Coarse outline | Its real corners, pale yellow walls. Its roof is flat here; in the real street it rises from 55.8 m at the outer eaves to about 59.3 (docs/reference/buras.md) | Outline | |
 | 1498,2897, the long angled house | No balconies | 23 white stacks, 17 to the south and 6 to the west | Where they hang | Width |
 | 1360,3156 | A villa and its garage as one house | Two | Outlines, height of the garage | |
 | 924,2511 | The same: a villa and its lower wing | Two, both gabled | Outlines, heights | |
