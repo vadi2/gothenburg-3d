@@ -7,22 +7,22 @@ const N = [-0.49, 0.872], E = [0.872, 0.49], S = [0.49, -0.872], W = [-0.872, -0
 const RED = '#9a5a46', TAN = '#a97a63', YELLOW = '#c0a982', PALE = '#cbbfa8', WHITE = '#e6e8e3', GREEN = '#9ab5a7', CREAM = '#adb9ac';
 /** A wing: its brick, that of the yard on the side `yard`, its roof, and the side with the balconies. */
 const wing = (walls, inner, yard, sheet, sunny, more) => ({
-  style: LAMELLA, walls: [walls], brick: 1, sober: 1, stack: 0, lights: 0, roof: 'gabled', pitch: 0.24, sheet, felt: sheet, cap: sheet,
+  style: LAMELLA, walls: [walls], brick: 1, sober: 1, stack: 0, lights: 0, roof: 'gabled', pitch: 0.24, sheet, felt: sheet, cap: sheet, streetFoot: 2,
   ...(yard && { clad: { col: inner, brick: 1, faces: [{ to: yard, min: 4 }] } }), balcony: { cols: [WHITE], to: sunny, every: 3, from: 1, min: 9 }, ...more,
 });
 /** Towards Karl Johansgatan the windows are narrow and close, and the wall ends a floor lower, at a steep roof with a floor of flats in it. */
 const front = (low, more) => ({ falls: [-2400, -1000], higher: low, steeper: 4, tight: 1, ...more });
 /** The glazed top floor on a corner of the front, blue between its windows; `h` from the floor of the house. */
-const pavilion = (ring) => ({ ring, h: 17.4, wall: '#7d9ac9', cap: '#dfe3d8', top: CREAM });
+const pavilion = (ring) => ({ ring, h: 17.7, wall: '#7d9ac9', cap: '#dfe3d8', top: CREAM });
 
 export const LOOKS = {
-  hangAnkaretFront: wing(RED, YELLOW, S, GREEN, S, front(2.6, { streetFoot: 1, foot: [3.2, '#d8cfb8'],
+  hangAnkaretFront: wing(RED, YELLOW, S, GREEN, S, front(2.6, { foot: [3.2, '#d8cfb8'],
     art: [{ kind: 'bayed', to: N, min: 40, hex: RED, frame: '#e9ebe6', lid: '#e9ebe6', out: 0.75, up: 0, bays: [[6.2, 8.4, 2], [20, 22.2, 2], [24.1, 26.3, 2], [43.4, 45.6, 2], [57, 59.2, 2]] }] })),
   hangAnkaretEast: wing(RED, YELLOW, W, GREEN, W), hangAnkaretWest: wing(RED, YELLOW, E, GREEN, W), hangAnkaretSouth: wing(RED, YELLOW, [-0.15, 0.99], GREEN, [0.15, -0.99]), hangAnkaretYard: wing(YELLOW, YELLOW, null, GREEN, S),
-  hoppetFront: wing(RED, YELLOW, S, CREAM, S, front(3.1, { tower: [pavilion([-2410.4, -1176.6, -2408, -1181, -2403.6, -1178.5, -2406, -1174.2]), pavilion([-2348.6, -1142.2, -2353, -1144.6, -2350.5, -1149, -2346.1, -1146.6])],
+  hoppetFront: wing(RED, YELLOW, S, CREAM, S, front(3.1, { tower: [pavilion([-2410.4, -1176.6, -2408.6, -1179.9, -2404.2, -1177.4, -2406, -1174.2]), pavilion([-2348.6, -1142.2, -2353, -1144.6, -2351.1, -1147.9, -2346.7, -1145.5])],
     boxes: { col: RED, lid: CREAM, at: [0.3, 0.55], wide: 3, to: N, sill: 0.3 } })),
   hoppetWest: wing(RED, YELLOW, E, CREAM, W), hoppetEast: wing(RED, YELLOW, W, CREAM, W), hoppetSouth: wing(RED, YELLOW, [-0.394, 0.919], CREAM, SOUTH), hoppetYard: wing(YELLOW, YELLOW, null, CREAM, S),
-  sagangenFront: wing(TAN, PALE, S, CREAM, S), sagangenWest: wing(TAN, PALE, E, CREAM, W), sagangenEast: wing(TAN, PALE, W, CREAM, W), sagangenSouth: wing(TAN, PALE, [-0.6, 0.8], CREAM, [0.6, -0.8]), sagangenYard: wing(TAN, PALE, E, CREAM, W),
+  sagangenFront: wing(TAN, PALE, S, CREAM, S, { plain: 1, balcony: null }), sagangenWest: wing(TAN, PALE, E, CREAM, W), sagangenEast: wing(TAN, PALE, W, CREAM, W), sagangenSouth: wing(TAN, PALE, [-0.6, 0.8], CREAM, [0.6, -0.8]), sagangenYard: wing(TAN, PALE, E, CREAM, W),
 };
 
 /** Middle of each wing on the map (x east, z south, metres), its look, its floor and its eaves on the lower side in metres over the game's sea, which are those over the real one less 2; its storeys. */
