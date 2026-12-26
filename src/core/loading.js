@@ -21,7 +21,7 @@ const STEP = 0.1;        // s of the game per round: what looks around "twice a 
 
 function createLoading() {
   const downloads = new Map(), pending = new Map(), watched = [], told = new Set();
-  const state = { work: 0, doing: '', active: true };
+  const state = { work: 0, doing: '', active: true, stopped: false }; // stopped: for good, whoever takes a breath never comes back
   let moved = performance.now(), turn = moved, worked = 0, ids = 0, heard = 0, end = 0;
   const stir = () => { moved = performance.now(); };
 
@@ -61,11 +61,12 @@ function createLoading() {
   channel.port1.onmessage = () => turns.shift()?.();
   /** Lets the browser paint and answer, once SLICE is used up. Not with a timer or a frame: a tab in the background gets few of those. */
   function breath() {
-    return performance.now() - turn < SLICE ? Promise.resolve() : pass();
+    return performance.now() - turn < SLICE && !state.stopped ? Promise.resolve() : pass();
   }
   /** The same at once. */
   function pass() {
-    return new Promise((r) => { turns.push(() => { turn = performance.now(); r(); }); channel.port2.postMessage(0); });
+    if (state.stopped) return new Promise(() => {});
+    return new Promise((r) => { turns.push(() => { if (state.stopped) return; turn = performance.now(); r(); }); channel.port2.postMessage(0); });
   }
   function wait(name, promise) {
     const id = ++ids, over = () => { pending.delete(id); stir(); };
@@ -97,6 +98,7 @@ function createLoading() {
     const until = most ? performance.now() + most : (end ||= performance.now() + MOST);
     stir();
     for (let quiet = 0; quiet < calm;) {
+      if (state.stopped) await pass();
       worked = 0;
       round(STEP);
       const left = waiting();
