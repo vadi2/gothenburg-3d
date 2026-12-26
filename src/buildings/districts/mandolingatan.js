@@ -1,4 +1,4 @@
-// Mandolingatan's star houses and the slabs round them, x -3950 to -3525, z 5720 to 6070 (T57): Stjärnhusen of 1961 to 1964 (GAKO, Lars Ågren), thirteen houses with five points of homes round a stair drum; the stepped slabs on
+// Mandolingatan's star houses and the slabs round them, x -3950 to -3525, z 5720 to 6070 (T57): Stjärnhusen of 1961 to 1964 (GAKO, Lars Ågren), fourteen houses with five points of homes round a stair drum; the stepped slabs on
 // Speldosegatan and Lergöksgatan, the red tower between the stars, the parking house, offices and works. Outlines and heights: the city's survey (pipeline/far/mandolingatan.json), but the southern half of the slab on Lergöksgatan, younger than its roofs there,
 // was drawn from the survey's lines of the walls and its heights are off its shadow. Roofs: the aerial photo of 2025. Walls: as far as they show from above, else a guess, also those of the stars. docs/reference/frolunda.md
 import { INDUSTRY, LAMELLA, MODERN, PLAIN } from '../styles.js';
