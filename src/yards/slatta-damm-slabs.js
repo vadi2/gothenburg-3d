@@ -1,4 +1,4 @@
-// What lies in the two courtyards of the blocks round -2180,-2450 and -2105,-2440 in Slätta Damm (T73), in the play yard at -1605,-2670, and the cars before the terrace and the slabs on Nansensgatan:
+// What lies in the two courtyards of the blocks round -2180,-2450 and -2105,-2440 in Slätta Damm (T73), in the play yard at -1605,-2670, behind the villa at -1943,-2393, and the cars before the terrace and the slabs on Nansensgatan:
 // off the city's aerial photo of 2025, to about half a metre; a few cars stand up to 1 m further from the street than there, off the pavement of the game. Where things are is seen; which sort a thing in the sand is, is from above a guess.
 
 /** The sand under the swings. */
@@ -21,6 +21,8 @@ export const SLAB_GROUND = [
   // the play yard between the gardens
   ['sand', [[-1610.2, -2673.8], [-1605.6, -2673.4], [-1605.6, -2669.8], [-1610.2, -2670.2]]],
   ['greygravel', [[-1604.3, -2668.9], [-1598.6, -2668.9], [-1598.6, -2662], [-1600, -2661.6], [-1602.5, -2664.5]]],
+  // behind the villa at -1943,-2393, between it and its sheds
+  ['greygravel', [[-1965.0, -2400.5], [-1959.0, -2411.2], [-1950.8, -2407.2], [-1947.8, -2412.5], [-1942.5, -2412.2], [-1939.8, -2410.5], [-1933.0, -2408.0], [-1935.0, -2402.0], [-1935.8, -2398.0], [-1944.2, -2401.7], [-1950.5, -2390.2], [-1951.5, -2389.5], [-1956.0, -2391.5], [-1956.0, -2395.5], [-1960.1, -2397.9], [-1963.0, -2398.0]]],
 ];
 
 /** Each yard as [x, z, how far its things reach, [sort, x, z, rot, luck, paint] ...], see play-models.js. */
