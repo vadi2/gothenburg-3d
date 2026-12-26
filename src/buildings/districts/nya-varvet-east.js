@@ -43,7 +43,7 @@ const dress = (to, porch) => ({ to, min: 20, parts: [{ from: 0, upto: 1, plates:
 const AXIS = every(27, 3.2, 3.42), WINE = '#642a24', PARK = [-0.71, 0.71], WOODS = [0.71, -0.71], DOORS = [4, 13, 22].map((i) => AXIS[i]);
 const arched = (to, doors) => ({ kind: 'rows', to, min: 20, wall: YELLOW, foot: -3.2, frame: WINE, ledges: [[-3.2, 4.5, 0.045, STONE]], rows: [
   { y: 2.6, w: 1.2, h: 1.1, arch: 1, sill: STONE, at: AXIS.filter((u) => !doors.includes(u)) },
-  { y: 0, w: 1.5, h: 2.5, bars: 22, cross: 1, at: doors }, { y: 1.67, w: 1.5, h: 0.8, arch: 1, cross: 1, at: doors }] }); // so many bars make a door of planks, under its light
+  { y: -0.2, w: 1.5, h: 2.9, bars: 22, cross: 1, at: doors }, { y: 1.67, w: 1.5, h: 0.8, arch: 1, cross: 1, at: doors }] }); // so many bars make a door of planks, under its light
 
 // The tower on the ridge, black: eight sides, a crown and an open lantern, in metres above the ground; its posts and its pole are in src/yards/far-yards-nya-varvet.js.
 const TOWER = [-4445.7, 2579.6];
