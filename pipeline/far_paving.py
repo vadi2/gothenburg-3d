@@ -5,7 +5,7 @@ Source: Ortofoto 2017 to 2025 by Göteborgs Stad, CC0: nothing beyond the city's
 garden-paving.json is not for this: garden-paving.js lays it on the height grid, which ends there. Asphalt becomes YARDS, slabs PAVED; which of the two is a guess from the tone and the size. Look at the result over the photo: worn lawn, rock and bare earth can be in it. A spot in pipeline/far/<place>.json, "bare": [[x, z], ...], takes a piece out.
 Four more keys there, all optional: "drives": [[x0, z0, x1, z1], ...], where to look, if not in all "boxes" (works have yards traced by hand); "asphalt": [[x, z], ...], a spot in a piece that is asphalt, though its tone says slabs; "street" and "slabs": other values for STREET and SLABS.
 """
-import json, pathlib, sys, tempfile
+import json, pathlib, subprocess, sys, tempfile
 
 import numpy as np
 import shapely
@@ -29,13 +29,11 @@ def whole(p):
 
 
 def laid(place):
-    """What is laid there already, by far_osm_ground.py (<place>-ground.js) and by hand (COURTS in <place>.js): nothing comes on top of it."""
-    here, rows = HERE.parent / "src/yards/far", []
-    for path in (here / f"{place}-ground.js", here / f"{place}.js"):
-        for line in path.read_text().splitlines() if path.exists() else []:
-            if line.startswith(("  [[[", "  ['#")):  # rings, or a colour and rings
-                rows.append([r for r in json.loads(line.strip().rstrip(",").replace("'", '"')) if isinstance(r, list)])
-    return shapely.union_all([shapely.make_valid(shapely.Polygon(r[0], r[1:])) for r in rows])  # x east, z south
+    """What is laid there already, by far_osm_ground.py (<place>-ground.js) and by hand (<place>.js): nothing comes on top of it. x east, z south."""
+    files = [p for p in (HERE.parent / "src/yards/far" / f"{place}{end}.js" for end in ("-ground", "")) if p.exists()]
+    dump = "for (const f of process.argv.slice(1)) { const m = await import(f); console.log(JSON.stringify([...m.YARDS ?? [], ...m.GRAVEL ?? [], ...[...m.COURTS ?? [], ...m.PAVED ?? []].map(([, ...rings]) => rings)])); }"
+    lines = subprocess.run(["node", "--input-type=module", "-e", dump, *map(str, files)], capture_output=True, text=True, check=True).stdout.splitlines()
+    return shapely.union_all([shapely.make_valid(shapely.Polygon(ring, holes)) for line in lines for ring, *holes in json.loads(line)])
 
 
 def beside(p, laid):

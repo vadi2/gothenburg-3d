@@ -190,6 +190,9 @@ function* place(ctx) {
     for (let i = 0; i < 12; i++) if (ctx.blockedAt(...spot(t, (hx + clear) * Math.cos(i * 0.5236), (hz + clear) * Math.sin(i * 0.5236)))) return false;
     const X = hx + 0.5, Z = hz + 0.5, nx = Math.max(2, Math.ceil(2 * X / APART)), nz = Math.max(2, Math.ceil(2 * Z / APART));
     for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) if (!free(...spot(t, (2 * i / nx - 1) * X, (2 * j / nz - 1) * Z), rings, seen)) return false;
+    // The corner of a parked car does fit between two of those points, and postAt knows cars without their corners: round the outline closer together, and wider.
+    const steps = Math.ceil((2 * Math.max(hx, hz)) / 0.6);
+    for (let i = 0; i <= steps; i++) { const u = 2 * i / steps - 1; for (const [a, b] of [[u * hx, hz], [u * hx, -hz], [hx, u * hz], [-hx, u * hz]]) if (ctx.postAt?.(...spot(t, a, b), 0.8)) return false; }
     return true;
   };
 

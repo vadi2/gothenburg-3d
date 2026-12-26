@@ -26,7 +26,7 @@ const pale = (stripe, more) => ({ style: LAMELLA, walls: [WHITE], grounded: 1, s
 const pastel = (wall) => home(wall, '#a8705f', { pitch: 0.36, balcony: undefined, plain: 1 });
 /** Link houses of 1951: one floor and an attic under a steep roof, with a strong chimney of yellow brick. */
 export const link = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, grounded: 1, sober: 1, roof: 'gabled', tiles: 1, pitch: 0.75, steep: 1, stack: 0, chimneys: [{ at: [0.3], off: 0.15, size: [0.45, 0.4], up: 1, col: '#c5a467', brick: 1 }], dormers: 'gables', ...more });
-const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: felt, noPlant: 1, ...more });
+export const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: felt, noPlant: 1, ...more });
 export const garages = (wall, felt) => works(wall, felt, { board: 0.25 });
 const shops = (wall, felt, more) => flat(wall, felt, { plain: 1, foot: [3.2, '#5b6266'], ...more });
 /** Shop windows under a canopy towards the square, [east, north]. */
@@ -73,8 +73,8 @@ const { LOOKS, named } = nameLooks('jarnbrottNorth', [
   // Offices, works and what one parks in
   ...all(works('#c9c6bb', '#7e8b93'), [[-2133.9, 5315.9], [-2120.7, 5313.9], [-2121.2, 5336.4]]), ...all(flat('#d8d2c2', '#5d6b74', { plain: 1 }), [[-2106.8, 5335.8]]), ...all(works('#dcdad3', '#a5acb2'), [[-2023.5, 5331.4]]), ...all(works('#c4c6c4', '#66737b'), [[-2018.5, 5349.4]]), ...all(works('#b98c6c', '#c0917f'), [[-2187.6, 5380.1]]),
   ...all(works('#a9adaf', '#7a868e'), [[-2719.1, 5551.8]]), ...all({ ...works('#b5b4ae', '#93938f'), paved: 1, deck: ['#8f8d89'] }, [[-2675.7, 5219.1], [-2112.7, 5249.2], [-2092.4, 5537.6], [-2687.6, 5602.9]]),
-  ...all(garages('#c9c2b2', '#6b787c'), [[-2538.3, 5363.4], [-2506.6, 5395.2], [-2233.3, 5378.9], [-2209.8, 5411.6], [-2186.4, 5444.4], [-2179.9, 5334.8], [-2040.8, 5658.9]]), ...all(garages('#a5503f', '#96574b'), [[-2468.1, 5587.8]]),
-  ...all(shed, [[-2587.4, 5300.4], [-2559.2, 5318.9], [-2406.2, 5322.6], [-2515.5, 5420.3], [-2578.6, 5445.6], [-2659.9, 5439.1], [-2618.2, 5420.9], [-2697.9, 5626.9], [-2535, 5629.2], [-2488, 5614.2], [-2471.1, 5638.1], [-2163.4, 5734.5], [-2061, 5726.4], [-2492, 5753.9], [-2681, 5636.5], [-2666.8, 5652.8], [-2646.5, 5676.8], [-2629.9, 5691.3], [-2620.4, 5730.3], [-2611.4, 5717.3], [-2465.8, 5681.4]]),
+  ...all(garages('#c9c2b2', '#6b787c'), [[-2538.3, 5363.4], [-2506.6, 5395.2], [-2233.3, 5378.9], [-2209.8, 5411.6], [-2186.4, 5444.4], [-2179.9, 5334.8], [-2038.1, 5658.5]]), ...all(garages('#a5503f', '#96574b'), [[-2468.1, 5587.8]]),
+  ...all(shed, [[-2587.4, 5300.4], [-2559.2, 5318.9], [-2406.2, 5322.6], [-2515.5, 5420.3], [-2578.6, 5445.6], [-2659.9, 5439.1], [-2618.2, 5420.9], [-2697.9, 5626.9], [-2535, 5629.2], [-2488, 5614.2], [-2471.1, 5638.1], [-2163.4, 5734.5], [-2063.4, 5726.4], [-2492, 5753.9], [-2681, 5636.5], [-2666.8, 5652.8], [-2646.5, 5676.8], [-2629.9, 5691.3], [-2620.4, 5730.3], [-2611.4, 5717.3], [-2465.8, 5681.4]]),
   // Stairs and lifts that stand against the houses of the 1990s
   ...all({ style: PLAIN, walls: ['#dcdcd6'], blind: 1, gable: '#dcdcd6', roof: 'flat', felt: '#b9c0c2', cap: '#c9ced0', noPlant: 1, shut: 1 }, [[-2646.8, 5706.4], [-2633.8, 5709.4], [-2606.2, 5700.4], [-2599.7, 5694.7], [-2591.9, 5712.5], [-2590.1, 5698.6], [-2632.4, 5722.8]]),
 ]);

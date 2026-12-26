@@ -12,6 +12,7 @@ import shapely
 import shapely.ops
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import far_layers
 import measure_heights as heights
 from western_villas import PER_M, PLACES, Photo, YEAR
 
@@ -125,6 +126,7 @@ def pieces(shape):
 
 
 def main(raw, data, place):
+    far_layers.main(data)
     boxes = json.loads((PLACES / f"{place}.json").read_text())
     area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes["boxes"]])
     x0, y0, x1, y1 = area.bounds
