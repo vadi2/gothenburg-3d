@@ -11,7 +11,7 @@ The photo leans: in the east a roof lies about 0.36 m further south than its wal
 | The low brick house (-3868, 5411) | a former boiler house | museum |
 | Banjogatan (-3804, 5365) | 29 homes in four bent rows, one floor to the north, where the doors are, two to the south; 1964, John Snis | museum; outlines traced |
 | Gånglåten (-3770, 5608), (-3729, 5599) | a bent house of four floors under a hipped roof, ochre, towards the works; behind it a meander of five floors, white, flat, with higher stairs on its corners; 1961 and 1962, White, rebuilt after 2000 | museum, seen |
-| Slottsbergsskolan (-3634, 5678) | two floors, a flat roof with sloping dark red sides and a higher middle; 1966 and 1967, Boustedt & Heineman | museum, seen |
+| Slottsbergsskolan (-3634, 5678) | two floors, a roof of dark red sheet with sloping sides and a higher middle; 1966 and 1967, Boustedt & Heineman | museum, seen |
 | Works on Lergöksgatan, four blocks at (-3951, 5534), the garages | roofs seen | walls: guess |
 | Kornettgatan and Lilla Kornettgatan (x -3545 to -3315) | square houses of two to four floors under flat dark roofs, two and two with a low link, many with solar cells | survey, seen; nothing found from the street, **the pale walls are a guess** |
 | Fiolgatan and Musikvägen (-3251, 5221), (-3223, 5276), (-3072, 5189) | towers of twelve floors in red brick under pagoda roofs, like those of Kaverös; 1961 and 1962, Lars Sjölander | museum |

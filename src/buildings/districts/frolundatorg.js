@@ -25,7 +25,7 @@ const oval = (x, z, a, b) => Array.from({ length: 20 }, (_, k) => [x + a * Math.
 const roofHouse = (ring, h, wall, deck) => ({ ring, h, wall, gable: wall, blind: 1, noPlant: 1, deck, cap: deck });
 
 /** The stepped blocks: pale concrete, balconies of glass in yellow frames. */
-const step = (to) => flat(PALE, '#77838c', { fresh: 1, glazed: 1, cap: '#b9bcb9', balcony: { cols: ['#d3bb5c'], every: 3, from: 2, to, both: 1, min: 9 } });
+const step = (to) => flat(PALE, '#77838c', { fresh: 1, glazed: 1, cap: '#b9bcb9', balcony: { cols: ['#d3bb5c'], every: 1, from: 1, to, both: 1, min: 9 } });
 const pavilion = (x, z, h) => roofHouse([x - 3.3, -z - 2.6, x + 2.2, -z - 3.6, x + 3.4, -z + 2.2, x - 2.2, -z + 3.4], h, '#e4e4df', '#e6e7e3');
 /** The garden on the garage at the foot of each block, with its white pavilion. */
 const garden = (x, z, h) => flat('#b9b6ac', '#5f6b42', { shut: 1, board: 0.9, cap: '#c9c7be', tower: [pavilion(x, z, h)] });

@@ -25,7 +25,7 @@ const { LOOKS, named } = nameLooks('positiv', [
   ...floors(13, all(gomma, [[-3020, 5351], [-3029.6, 5520.7]])),
   // Nya Altplatsen: the bent house and its wing, the tower, and the shop round its foot with a garden on the roof
   ...floors(11, [[-3020.5, 5229.8, altplatsen({ roof: 'gabled', pitch: 0.16, sheet: '#6e4a3e', gable: '#b9b0a2', balcony: rails('#7a4a3c', { every: 2, to: [1, 0], both: 1 }) })]]),
-  ...floors(8, [[-3007.5, 5180.2, altplatsen({ roof: 'gabled', turn: [[-3040, -5154.2], [-3019, -5175.5], [-2973.5, -5207.5], 8.6], pitch: 0.42, tiles: 1, felt: '#c4693f', balcony: rails('#e3ddce', { every: 4, court: 1 }) })], [-3018.2, 5195.1, altplatsen({ walls: ['#e3ddce'], brick: 0, plain: 1, shut: 1, roof: 'gabled', pitch: 0.36, tiles: 1, felt: '#c4693f' })]]),
+  ...floors(8, [[-3007.5, 5180.2, altplatsen({ roof: 'gabled', turn: [[-3040, -5154.2], [-3019, -5175.5], [-2973.5, -5207.5], 8.6], pitch: 0.42, tiles: 1, felt: '#c4693f', balcony: rails('#e3ddce', { every: 4, to: [-0.6, -0.8] }) })], [-3018.2, 5195.1, altplatsen({ walls: ['#e3ddce'], brick: 0, plain: 1, shut: 1, roof: 'gabled', pitch: 0.36, tiles: 1, felt: '#c4693f' })]]),
   ...floors(1, [[-3018.5, 5224.5, flat('#b9946a', '#74845a', { fresh: 1, cap: '#a4503c' })]]),
   // The nursery school in the park, the terraces' gardens in the west
   ...floors(2, [[-3115.6, 5219.3, flat('#cfd3d2', '#d5dadb', { fresh: 1, solar: { at: [[-3137, 5212.5, -3106, 5212.5, 9], [-3107, 5222, -3107, 5236, 9.5]] } })]]), [-3139.1, 5238.2, store('#8a6a55', '#786058')],

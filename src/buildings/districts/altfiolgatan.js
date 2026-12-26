@@ -47,7 +47,7 @@ const { LOOKS, named } = nameLooks('altfiol', [
   [-3868.1, 5410.6, low('#9a5b45', '#8c8f8d', { brick: 1 })], [-3865.8, 5643.8, low('#9a5b45', '#6e6650', { brick: 1 })], [-3647.3, 5643.6, low('#7b6a55', '#6b5a40')],
   // The nursery school of 1979 and Slottsbergsskolan
   [-3657.6, 5604.3, low('#a9553f', undefined, { roof: 'gabled', pitch: 0.3, sheet: '#7f8c90' })], [-3607, 5622.5, low('#9a5b45', undefined, { brick: 1, roof: 'gabled', pitch: 0.14, sheet: '#56626b' })],
-  ...floors(2, [[-3580.2, 5599, low('#9a5b45', '#56626b', { brick: 1, grounded: 1 })], [-3633.6, 5678.4, low('#d8cfba', undefined, { skirt: [9, 2.2, '#9d5650'], sheet: '#9d5650', grounded: 1, tower: [{ ring: MIDDLE, h: 2.4, wall: '#9d5650', blind: 1, noPlant: 1, deck: '#9d5650', cap: '#8a4a45' }] })]]),
+  ...floors(2, [[-3580.2, 5599, low('#9a5b45', '#56626b', { brick: 1, grounded: 1 })], [-3633.6, 5678.4, low('#d8cfba', undefined, { skirt: [7, 2, '#9d5650'], sheet: '#9d5650', grounded: 1, tower: [{ ring: MIDDLE, h: 10.8, wall: '#9d5650', blind: 1, noPlant: 1, deck: '#9d5650', cap: '#8a4a45' }] })]]),
   [-3997.1, 5183.8, low('#8e9297', '#8b8d92')], ...floors(1, [[-3987.5, 5330.8, low('#6d5b4c', '#56626b')]]), [-3917.6, 5539.2, { style: PLAIN, walls: ['#7b6a55'], roof: 'flat', felt: '#7b8588', noPlant: 1 }],
   // Lergöksgatan's works
   [-3959.2, 5623, works('#c9ced0', '#87a0ae')], [-3923.2, 5689, works('#a9aeb0', '#66757c')], [-3909.4, 5725.6, works('#7a8388', '#3b464e')], [-3885, 5724, works('#9aa1a4', '#66757c')], [-3968, 5733.2, works('#b3a48e', '#6b757b')], [-3883.2, 5749.2, works('#d4d2c8', '#5f6d76', { hall: 2 })],
