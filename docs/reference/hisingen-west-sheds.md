@@ -7,7 +7,7 @@ Jättesten, Kyrkbyn, Kärrdalen, Eriksberg and the edges of their neighbours. Sl
 |---|---|
 | Outline | Roof edges ("Takkonturer") in the City of Gothenburg's base map (CC0) that no house of our map covers. Open roofs on posts ("Skärmtak") are left out |
 | Place | As surveyed. What is built onto a house is moved with it: the map's houses lie 1 to 3 m beside the survey in many places |
-| Height | Roof edge above the ground in the base map, at least 2.1 m |
+| Height | Roof edge in the base map above the ground, as the game counts it on a slope (`lift()` in `pipeline/measure_heights.py`). Sheds that this makes lower than a door are 2.1 m high |
 | That it still stands | Each looked at in the city's aerial photo of 2025. Left out: terraces, decks, yards, building sites, strips along a wall, and what would stand on a street or path |
 | Garage | A driveway of the map ends at it; its doors face that way |
 | Colour of the roof | The same photo, for 756 of them; the others lie in shade or under trees |
