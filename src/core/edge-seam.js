@@ -9,6 +9,7 @@ const EASE = 3;      // cells of the coarse grid over which the difference fades
 const STEEP = 4;     // how fast the ground beside the edge leaves the city's height where a river runs by, so that it is down at the shore: a power, else 1
 const STEPS = 3;     // pieces each way in the cells beside the edge: 16 m, as the city's grid
 const SKIRT = 6;     // m that a wall under the joint reaches down: the city's ground is drawn a little lower than it is, more so where it is rough
+const OVER = 0.1;    // m by which a piece of the city's ground may reach over the edge, as those at a shore do
 const DOWN = 0.1;    // m, as the coarse ground is drawn below its heights
 
 const bounds = ({ x0, z0, cols, rows, cell }) => [x0, z0, x0 + (cols - 1) * cell, z0 + (rows - 1) * cell];
@@ -103,4 +104,21 @@ export function* ringTriangles(ring, inner, add) {
   for (let x = west; x < east; x += cell, yield) { wall(x, north, x + cell, north); wall(x + cell, south, x, south); }
   for (let z = north; z < south; z += cell, yield) { wall(west, z + cell, west, z); wall(east, z, east, z + cell); }
   return idx;
+}
+
+/**
+ * The city's ground goes on level for some way beyond its height grid. Folds that down into a skirt, which hides the joint.
+ * a: its corners, x y z each. Returns whether any has moved.
+ */
+export function foldApron(a, inner) {
+  const [west, north, east, south] = bounds(inner);
+  let some = false;
+  for (let i = 0; i < a.length; i += 3) {
+    const x = Math.min(Math.max(a[i], west), east), z = Math.min(Math.max(a[i + 2], north), south), far = Math.max(Math.abs(x - a[i]), Math.abs(z - a[i + 2]));
+    if (!far) continue;
+    a[i] = x; a[i + 2] = z;
+    if (far > OVER) a[i + 1] -= SKIRT;
+    some = true;
+  }
+  return some;
 }

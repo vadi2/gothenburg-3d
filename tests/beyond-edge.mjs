@@ -3,10 +3,10 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';
-import { landAround, ringTriangles, shoreGround } from '../src/core/edge-seam.js';
+import { foldApron, landAround, ringTriangles, shoreGround } from '../src/core/edge-seam.js';
 import { Cutter, lowRings } from '../src/core/low-water.js';
 import { flatToXZArray, pointInRing } from '../src/core/geo.js';
-import { terrainField } from '../src/core/terrain-mesh.js';
+import { terrainField, terrainTiles } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
 
@@ -64,6 +64,17 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
     }
   }
   check(uneven < 0.3, `the banks reach up to that ground all along the rivers (${uneven.toFixed(2)} m apart at most${where})`);
+  // The rim of the city's own ground is folded down into the joint, and nothing else of it: at the shores there were pits, down to the sky.
+  let pits = 0, pit = '';
+  for (const { position: p, index } of terrainTiles(inner, [0, 0, 0], [1, 1, 1], low)) {
+    foldApron(p, inner);
+    for (let i = 0; i < index.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => index[i + k] * 3), x = (p[a] + p[b] + p[c]) / 3, z = (p[a + 2] + p[b + 2] + p[c + 2]) / 3;
+      if (x < inner.x0 + 0.03 || x > x1 - 0.03 || z < inner.z0 + 0.03 || z > z1 - 0.03) continue; // the skirt begins 2 cm inside
+      if ([a, b, c].some((k) => p[k + 1] < inner.heightAt(p[k], p[k + 2]) - 3)) { pits++; pit = ` at ${x.toFixed(1)}, ${z.toFixed(1)}`; }
+    }
+  }
+  check(!pits, `no pit in the ground of the city along its edge (${pits} triangles${pit})`);
   check(river > 1e6 && flooded < 200, `the ground is cut open for the river beyond the city's grid (${Math.round(flooded)} m2 of ${Math.round(river / 1e4)} ha under it)`);
   check(Math.abs(area + river - all) < all * 0.001, `and for nothing else (${((area + river) / all * 100).toFixed(2)} % of the land around is ground or river)`);
 }

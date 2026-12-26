@@ -6,7 +6,7 @@
 // get those too as soon as the player comes near: trees/out-there.js.
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
 import { inReal, REAL, STREETS } from '../core/beyond-edge.js';
-import { landAround, ringTriangles, surfaceHeight } from '../core/edge-seam.js';
+import { foldApron, landAround, ringTriangles, surfaceHeight } from '../core/edge-seam.js';
 import { inflate } from '../core/unpack.js';
 import { distSqToSegment, rng } from '../core/geo.js';
 import { Grid, Table } from '../core/spatial.js';
@@ -207,7 +207,7 @@ async function build(ctx, { add, pause: rest }) {
     free: (x, z) => out(x, z) > 0 && !inReal(x, z) && !(kindAt(x, z) & 24) && !byRoad(ctx, x, z) && !ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z) && !taken(x, z),
   }), 'outskirts');
   // From here on the ring is there: the ground beyond the height grid makes way, and the map colours what is left of it.
-  foldApron(terrain, inner);
+  for (const { geometry } of terrain.children) if (foldApron(geometry.attributes.position.array, inner)) { geometry.attributes.position.needsUpdate = true; geometry.computeBoundingSphere(); }
   inner.beyond = ring.heightAt;
   inner.drawnAt = drawnAt;
   inner.surfaceAt = (x, z) => (inGrid(x, z) ? inner.heightAt(x, z) : surfaceHeight(ring, x, z));
@@ -815,22 +815,6 @@ async function terrainReady(ctx) {
   const group = ctx.scene.getObjectByName('terrain');
   while (!group.children.every((m) => m.geometry.index)) await new Promise((r) => setTimeout(r, 200));
   return group;
-}
-
-/** The terrain goes on level for some way beyond its height grid. Folds that down into a skirt, which hides the joint. */
-function foldApron(terrain, { x0, z0, cols, rows, cell }) {
-  const x1 = x0 + (cols - 1) * cell, z1 = z0 + (rows - 1) * cell;
-  for (const { geometry } of terrain.children) {
-    const p = geometry.attributes.position, a = p.array;
-    let some = false;
-    for (let i = 0; i < a.length; i += 3) {
-      const x = Math.min(Math.max(a[i], x0), x1), z = Math.min(Math.max(a[i + 2], z0), z1);
-      if (x === a[i] && z === a[i + 2]) continue;
-      a[i] = x; a[i + 2] = z; a[i + 1] -= 6;
-      some = true;
-    }
-    if (some) { p.needsUpdate = true; geometry.computeBoundingSphere(); }
-  }
 }
 
 // The places that have a file of their own, src/yards/far/<place>.js. New ones go there, not into the lists above
