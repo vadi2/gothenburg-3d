@@ -1,6 +1,6 @@
 # Slottsskogen's hills, zoo and western side
 
-Three sources: photos in a student's thesis, one sunny Friday in March 2025 [slottsskogen-thesis]; the city's development plan, which describes the park part by part [slottsskogen-plan]; and the city's aerial photo of 2025, taken before the leaves were out.
+Three sources: photos in a student's thesis, taken in March 2025, probably on sunny Friday the 14th (a) [slottsskogen-thesis]; the city's development plan, which describes the park part by part [slottsskogen-plan]; and the city's aerial photo of 2025, taken before the leaves were out.
 **Seen** unless marked (a) = assumed, (w) = in the plan's or the thesis's text, (air) = the aerial photo. The plan is of 2017: what it says may have changed. Compared on 3db492578, Standard. The photos have bare trees and the game has summer: only what does not depend on that is compared.
 
 | Look from | Yaw | What | Photo |
@@ -15,7 +15,7 @@ Three sources: photos in a student's thesis, one sunny Friday in March 2025 [slo
 **The zoo from above**: rock, both ponds, paths, houses and fences lie where they do in the aerial photo. So do the dense stands of pine on the tops, and the brook across the big lawn, spiral and all. Azaleamattan's lawn is open, with its groups of trees.
 
 ## The wood: too many birches, and pines that are limes
-- **Kinds.** *Real*: oak, maple and rowan (w, the wood by Björngårdsvillan); on the hill altogether oak, maple, lime, elm, rowan, hazel and bird cherry, old beeches in the north and on the slope to Björngårdsvillan, old oaks along the east edge; birch only with pine, oak and rowan on the thin tops (w). In the photo about 25 trunks, none of them a birch.
+- **Kinds.** *Real*: oak, maple and rowan (w, the wood by Björngårdsvillan); on the central hill elm, maple, oak, rowan, hazel and bird cherry, old beeches in the north and on the slope to Björngårdsvillan, old oaks along the east edge; birch is named there only on the thin tops, with pine, oak and rowan. In the hill's northern part, round the observatory, birch is one of five kinds in the mixed wood too (w). In the photo about 25 trunks, none of them a birch.
   *Game*: **about half of the trees without a kind are birches**, in patches, chalk white far into the wood (`birch = wood ? 0.5` in `src/features/trees.js`). They stand out more than anything else in the view.
 - **Trunks.** *Real*: slender, 25 to 40 cm (a), grey-brown `#bfac87` in sun with moss on one side, many leaning or bent, the first large branch 4 to 8 m up (a). *Game*: straight and nearly black, forking low into a Y.
 - **Pines.** *Real* (air): dark grey-green crowns, `#586148`, in loose tufts with gaps, 5 to 8 m wide. *Game*: the places are right, but each pine is **a lime with a red-brown trunk**: broad leaves that hang in curtains, thick branches in a Y. Seen from the path below, from -1760,2400 facing yaw 45. The far ones have black trunks. The same model stands for all 53,000 evergreens found in the aerial photo.
@@ -29,27 +29,28 @@ The rock is mid grey, `#807f72`, broken into ledges and cracks, with yellow moss
 South of the zoo, pond after pond along the lane: rhododendrons on the slope down to the seals (w), some evergreen bushes there (air).
 
 ## Azaleamattan (-1900,2350)
-- **A Lombardy poplar stands alone on the lawn at -1902,2288**, a dark narrow flame about 20 m high (a, from its shadow and the photo), 3 to 4 m wide. *Game*: **a small spruce of some 5 m**: the tree is in `trees.json` as `cityneedle` (-1901.2,2289.2).
+- **A Lombardy poplar stands alone on the lawn at -1902,2288**, a dark narrow flame about 20 m high (a, from its shadow and the photo), 3 to 4 m wide. *Game*: **a small spruce of 6 to 7 m**: the tree is in `trees.json` as `cityneedle` (-1901.2,2289.2).
 - Round it: groups of old trees, a white birch leaning on a low mound in the south, dark evergreens behind it. The grass is worn and wet by the path, with wheel ruts and puddles.
 - The lane along the east side has **a row of trees on one side only, of mixed kinds** (w): the plan calls it one of the park's strongest rooms. In the south a round of sand for beach volleyball, 28 m wide, at -1895,2478 (air).
 
 ## Azaleadalen (-1770,2340)
 A valley between the lawn and the zoo with about 60 kinds of azalea, planted in 1966 after drawings by the garden architect Magnus Johnsson; they flower from the end of May to the beginning of June (w). (air): small winding paths, evergreen bushes round -1772,2334, a few large trees standing free.
-*Game*: from above a closed roof of trees like everywhere else on the hill; no bushes were seen between them. No photo of it in flower could be opened: don't invent the colours.
+*Game*: from above a closed roof of trees like everywhere else on the hill; no bushes were seen between them, and `trees.json` has no `scrub` there. No photo of it in flower could be opened: don't invent the colours.
 
 ## The orchard by Vedbacken (-1865,2755)
 *Real*: young fruit trees with a round of bark at the foot; a path of grey gravel, 2 m, that winds from the lane in the north (-1848,2712) to a round place in the south (-1870,2820). Beside it **a round of grey gravel, 8 m wide, at -1856,2741, with nine or so single seats**: dark steel, wooden seat and back, each on one post, round small tables on one post. A second round of 6 m at -1883,2756 (air). Three red wooden tables with benches on the grass (air). Along the west and north a strip of tall yellow-brown weeds.
-*Game*: trees and the southern part of the path are there. No rounds, no seats, no tables; in the north the path turns off to the lane at -1845,2731 instead of going on.
+*Game*: trees and the southern part of the path are there. No rounds, no seats, no tables. A short path runs from the winding one to the lane at -1836,2748; the aerial photo shows none there.
 
 ## The brook across Stora mattan
-From the small pond (-1190,2237) to a spiral beside the road (-1262,2554). *Real* (air): two brooks in one. **Down to -1170,2397 it is 2.5 to 4 m wide**, dark, with a pale sill of stone or concrete straight across every 3 to 7 m, bare earth along it and white benches on its east bank. **Below that it is a channel of 1.1 m** with edges of rusty steel (w: corten), a small slab across it here and there, and it ends in a spiral 7.5 m wide.
+From the small pond (-1190,2237) to a spiral beside the road (-1262,2554). *Real* (air): two brooks in one. **Down to -1170,2397 it is 2.5 to 4 m wide**, dark, with a pale sill of stone or concrete straight across, every 3 m at the top and up to 15 m apart further down, bare earth along it and white benches on its east bank. **Below that it is a channel of 1.1 m** with thin dark edges, rusty steel (the plan says corten for the whole brook, w; on the wide part no steel edge can be seen from above), a small slab across it here and there, and it ends in a spiral 7.5 m wide.
+The plan names a second, natural-looking brook from Alpdammen over the grass west of the big pond (w); that is another one.
 *Game* (-1163,2428 facing yaw 165): **a ribbon 2 m wide all the way**, blue-grey and shining, level with the lawn, grass and flowers growing through it; no sills, no edges.
 
 ## Bragebacken (-1540,2850)
-The slope where Gothenburg jumped on skis: laid out in 1922 for competitions, says a guide of 1930 [gothenburg-1930]; **the jump's old tower of 1924 stands there still, facing the lawn** (w, 2017), with fine old stonework. Not found in the aerial photo of 2025, so its place and its state are open: look for a photo before building it.
+The slope where Gothenburg jumped on skis: laid out in 1922 for competitions, says a guide of 1930 [gothenburg-1930]; **the jump's old tower of 1924 stands there still, facing the lawn** (w, 2017). Fine old stonework somewhere on the hill (w). Not found in the aerial photo of 2025, so its place and its state are open: look for a photo before building it.
 On the eastern top a lookout tower (w), not found either. The beginning and the end of a disc golf course of 18 baskets lie here (w); two baskets can be seen on the lawn, -1520,2842 and -1555,2856 (air, a).
 *Game*: the lawn between its woods is right; no tower, no baskets.
 
 ## The big pond from the north
-*Real*: low sun on small ripples, mostly blue sky in the water; the shore is **trodden bare ground, stones and tufts of dry sedge, no reeds**, a big old alder that leans out over the water, about 40 ducks and geese; the restaurant's deck with folded parasols straight across.
+*Real*: low sun on small ripples, mostly blue sky in the water; the shore is **trodden bare ground, stones and tufts of dry sedge, no reeds**, a big old alder that leans out over the water, about 30 birds, mostly ducks, two geese; the restaurant's deck with folded parasols on the left, about 20° from the middle.
 *Game*: tall reeds with cattails in front of everything, trees at the water that hide the restaurant from here, no birds in this view.
