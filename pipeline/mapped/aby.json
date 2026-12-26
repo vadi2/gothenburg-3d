@@ -1,4 +1,4 @@
-{"about": "Åby in Mölndal between Frölundagatan and Södra Nedanvägsgatan, the race track with its halls, and the houses round Prytzgatan", "boxes": [[2000, 6000, 3000, 6600]], "streets": 1, "numbers": 1, "cut": [[2126, 6389.6, 2140, 6417.9], [2281.6, 6106.5, 2302.7, 6108.6], [2283.9, 6083.4, 2305.0, 6085.5], [2289.2, 6027.5, 2308.5, 6027.9], [2289.5, 6004.0, 2308.9, 6004.3]], "looks": [],
+{"about": "Åby in Mölndal between Frölundagatan and Södra Nedanvägsgatan, the race track with its halls, and the houses round Prytzgatan", "boxes": [[2000, 6000, 3000, 6600], [2285, 5979, 2312, 6000]], "streets": 1, "numbers": 1, "cut": [[2126, 6389.6, 2140, 6417.9], [2281.6, 6106.5, 2302.7, 6108.6], [2283.9, 6083.4, 2305.0, 6085.5], [2289.2, 6027.5, 2308.5, 6027.9], [2289.5, 6004.0, 2308.9, 6004.3]], "looks": [],
  "seen": [
   [2129.1, 6054.6, {"look": "abyPointOchre", "h": 122, "k": "#4b4c4d", "rs": "flat", "c": "apartments"}],
   [2055.2, 6070.4, {"look": "abyPointCream", "h": 151, "k": "#4b4c4d", "rs": "flat", "c": "apartments"}],
