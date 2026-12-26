@@ -186,7 +186,7 @@ function pool(p, f, ground) {
 }
 
 /** Its front looks west over the garden: two pavilions with three arches between them. Behind the southern one runs the wing for the plants, with glass to the south. */
-function orangery(p, f) {
+function orangery(p, f, ground) {
   const W = -10.9, E = 11.8, MID = -2.8, H = 5.2, LOW = -6, F = 0.35;
   const north = rect(W, MID, -12, -6.8), hall = rect(W, W + 8.2, -0.8, 7.9), wing = rect(W + 8, E, -0.3, 7.6), middle = rect(W + 2.6, MID, -6.9, -0.7);
   for (const [ring, h] of [[north, H], [hall, H], [wing, H - 0.9], [middle, H - 0.5]]) {
@@ -210,7 +210,11 @@ function orangery(p, f) {
   // Doors to the garden
   for (const [z, w] of [[-9.4, 1.3], [3.55, 1.6]]) {
     f.window(W, z, -1, 0, F, w, 2.75, { glass: DOOR, frame: TRIM, fw: 0.2, bars: [1, 2], depth: 0.2 }); f.block(W, z, -1, 0, w + 1, F + 3.15, F + 3.32, 0.3, TRIM); f.block(W, z, -1, 0, w, H - 1.05, H - 0.6, 0.05, TRIM);
-    for (let i = 0; i < 3; i++) p.block(W - 0.35 * (i + 1), W - 0.35 * i, LOW, F - 0.17 * (i + 1) + 0.12, z - w / 2 - 0.6, z + w / 2 + 0.6, STONE);
+    for (let i = 0; i < 16; i++) { // down to the slope before it
+      const y = F - 0.17 * (i + 1) + 0.12, x = W - 0.35 * (i + 1);
+      p.block(x, x + 0.35, LOW, y, z - w / 2 - 0.6, z + w / 2 + 0.6, STONE);
+      if (y - ground([x - 0.35, z]) < 0.17) break;
+    }
   }
   // Glass to the south
   const GLASS = { ...SASH, frame: TRIM, bars: [2, 5], fw: 0.1 };
