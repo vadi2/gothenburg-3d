@@ -9,12 +9,12 @@ const BLUE_GREY = '#5e6c76', DARK = '#4c565d', SOD = '#77603f', BRICK = '#a5644a
 /** Six to eight floors, the northernmost four: a dark roof and stacks of balconies with blue fronts. */
 const high = (x, z) => [x, z, { ...slab(0, 0, '#d3d5d1', WEST)[2], roof: 'flat', felt: DARK, cap: '#8fb4c6', dress: { stacks: [{ to: WEST, every: 12, w: 4.2, deep: 1.2, rail: '#7fa6b8', field: '#7fa6b8' }] } }];
 /** Three floors with a balcony or a garden for each home, under a hipped roof of blue-grey sheet. */
-const long = (x, z, to) => [x, z, { ...slab(0, 0, '#cfcabf', to)[2], sheet: BLUE_GREY, dress: { stacks: [{ to, every: 6.5, w: 3.6, deep: 1.4, rail: WHITE, field: '#b9b4a8' }] } }, 0, 0, BLUE_GREY];
+export const long = (x, z, to) => [x, z, { ...slab(0, 0, '#cfcabf', to)[2], sheet: BLUE_GREY, dress: { stacks: [{ to, every: 6.5, w: 3.6, deep: 1.4, rail: WHITE, field: '#b9b4a8' }] } }, 0, 0, BLUE_GREY];
 /** The new quarter, of the 2010s and 2020s. */
-const fresh = (x, z, wall, felt, to, more) => [x, z, { style: LAMELLA, fresh: 1, walls: [wall], brick: 0, roof: 'flat', felt, cap: '#8b969c', stack: 0, sober: 1, lights: 0, noPlant: 1,
+export const fresh = (x, z, wall, felt, to, more) => [x, z, { style: LAMELLA, fresh: 1, walls: [wall], brick: 0, roof: 'flat', felt, cap: '#8b969c', stack: 0, sober: 1, lights: 0, noPlant: 1,
   balcony: { cols: [WHITE], from: NOWHERE, to }, dress: { stacks: [{ to, every: 6.5, w: 3.4, deep: 1.5, rail: '#c9cbc8', field: '#dfe0dd' }] }, ...more }];
-const ridged = (sheet) => ({ roof: 'gabled', pitch: 0.3, sheet, eaves: 0.1 });
-const flat = (wall, felt, more) => ({ style: MODERN, walls: [wall], brick: 0, roof: 'flat', felt, cap: '#c3c8c8', ...more });
+export const ridged = (sheet) => ({ roof: 'gabled', pitch: 0.3, sheet, eaves: 0.1 });
+export const flat = (wall, felt, more) => ({ style: MODERN, walls: [wall], brick: 0, roof: 'flat', felt, cap: '#c3c8c8', ...more });
 
 export const { LOOKS, named: HOUSES } = nameLooks('backaTop', [
   high(708, -5144.45), high(590.4, -5139.25), high(656.2, -5098.9), high(722.4, -5058.7),
