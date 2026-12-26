@@ -19,6 +19,7 @@ const GRIP = 0.85 * G;       // most sideways force in a corner: the faster, the
 const RADIUS = 0.45;         // collision radius
 const WALL_TURN = 2.5;       // rad/s at most that a wall turns the bike
 const DEAD_END = 12, WAY_OUT = 20; // m: with less than this ahead a landing turns round, if there is this much the other way
+const FAR_STREET = 150;      // m: a landing goes to no street that is further away, if there is open ground by the place itself
 const POST_RADIUS = 0.3;     // the same against trunks, lamps and other posts: a near miss is a miss
 const STEP = 1 / 60;         // longest physics step; slower frames are split up
 const PROBES = [0, 0.6, -0.6, 1.2, -1.2]; // where the front half of the bike's circle is tested, from its direction of travel
@@ -59,6 +60,31 @@ export function createBike(ctx) {
     spawnOnRoad(x, z, facing = null, outside = false) {
       const rideable = (s) => !['motorway', 'trunk', 'steps', 'layby'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
+      // Beyond the streets of the map: where you asked, or the nearest spot round it on the same level that is clear of walls, posts and parked cars, the camera too. From there you look at what you asked for.
+      const openGround = () => {
+        const level = ctx.heightAt(x, z), ring = Array.from({ length: 8 }, (_, i) => [Math.sin(i * Math.PI / 4) * RADIUS, Math.cos(i * Math.PI / 4) * RADIUS]); // a thin wall slips between the points of clear()
+        const free = (px, pz) => {
+          player.spawn(px, pz, px === x && pz === z ? facing ?? 0 : Math.atan2(x - px, z - pz)); chase.view(eye, aim);
+          const { y } = player.position;
+          const h = player.heading, car = (d) => ctx.parkedAt?.(px + Math.sin(h) * d, pz + Math.cos(h) * d, y, 0.6); // not in an empty bay, a car before you and one behind
+          if ([2, 4].some(car) && [-2, -4].some(car)) return false;
+          return !(Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 1) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3)
+            || ctx.penAt?.(px, pz) || ctx.roofAt(px, pz) || ctx.postAt?.(px, pz, RADIUS)
+            || [1, -1].every((way) => [2, 3.7].some((d) => ctx.parkedAt?.(px + Math.sin(player.heading) * d * way, pz + Math.cos(player.heading) * d * way, y, 0.3))) // an empty bay with a car before it and one behind
+            || ctx.nearestRoad(px, pz, 12, (s) => ['motorway', 'trunk'].includes(s.cls))); // Älvsborgsbron
+        };
+        if (free(x, z)) return true;
+        for (let d = 3; d <= 90; d += 3) for (let a = 0; a < 12; a++) {
+          const spot = (far) => [x + Math.sin(a * Math.PI / 6) * far, z + Math.cos(a * Math.PI / 6) * far];
+          if (!free(...spot(d))) continue;
+          let back = 0; // right before a wall you see only that: up to 12 m back, as far as the ground is open
+          while (back < 12 && free(...spot(d + back + 3))) back += 3;
+          free(...spot(d + back));
+          return true;
+        }
+        return false;
+      };
+      if ((!r || ((outside || facing === null) && r.dist > FAR_STREET)) && openGround()) return;
       const fits = ({ x: px, z: pz, seg }) => clear(px, pz) && !ctx.penAt?.(px, pz) && !ctx.parkedAt?.(px, pz, surfaceOf(seg, px, pz)) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
       // Starting over while riding: a street at your own height, not the bridge above you or the road below.
       if (r && facing !== null && !outside) {
@@ -106,19 +132,7 @@ export function createBike(ctx) {
           if (!better) better = [keepRight(ctx, r, at.heading + Math.PI, free, parked)].find((q) => !overCar(q)); // a path too short for that: face the other way
           start(better ?? at);
         }
-      } else {
-        // Beyond the streets of the map: where you asked, or the nearest spot round it on the same level that is clear of walls and parked cars, the camera too. None: where you asked.
-        const level = ctx.heightAt(x, z), ring = Array.from({ length: 8 }, (_, i) => [Math.sin(i * Math.PI / 4) * RADIUS, Math.cos(i * Math.PI / 4) * RADIUS]); // a thin wall slips between the points of clear()
-        const taken = (px, pz) => {
-          player.spawn(px, pz, 0); chase.view(eye, aim);
-          const { y } = player.position;
-          return Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 1) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3);
-        };
-        const spots = [[x, z]];
-        for (let d = 3; d <= 90; d += 3) for (let a = 0; a < 12; a++) spots.push([x + Math.sin(a * Math.PI / 6) * d, z + Math.cos(a * Math.PI / 6) * d]);
-        if (!spots.some(([px, pz]) => !taken(px, pz))) player.spawn(x, z, 0);
-      }
-      return !!r;
+      } else player.spawn(x, z, facing ?? 0);
     },
     /** Write where the chase camera sits and what it looks at (the landing ends here). */
     chaseView(eye, target) { chase.view(eye, target); },

@@ -15,6 +15,9 @@ const SHAPE = [
   // An ash or a maple among others: a high oval of a few steep boughs.
   { seed: 101, crown: [6.2, 2.75, 3.9], stem: [0.23, 9], limbs: [2.4, 8.9, 21], rise: 1.1, clusters: 185, card: [1.3, 1.9], bend: 0.18, droop: 0.12, limb: 0.46, gaps: 0.24, fork: 0.3, egg: 0.05, lobes: 11, down: 1.6 },
 ];
+export const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
+export const TOP = [9.95, 11.2, 11.6]; // m, height at size 1
+export const BIRCHES = 0.26;             // the share of birches among the leafy trees that are filled in
 /** How many different trees there are, and the species (row of leaves, colours) of each. */
 export const SPECIES = [0, 1, 2, 0, 0, 0];
 export const NAMES = ['linden', 'birch', 'spruce', 'linden-forked', 'linden-full', 'linden-oval'];
