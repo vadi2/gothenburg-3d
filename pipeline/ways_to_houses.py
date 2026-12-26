@@ -40,6 +40,9 @@ class Known(mapped.Place):
         others = [b["r"][0] for f in ("buildings.json", "far-houses.json") for b in json.loads((data / f).read_text())["buildings"]]
         self.beside = [shapely.make_valid(p) for r in others if str(r) not in own and around.intersects(p := shapely.Polygon(np.array(r).reshape(-1, 2) / 10)) and not any(q.intersects(p) for q in self.shapes)]
         self.beyond = self.beside
+        real = HERE / f"far-hedges/{name}.json"  # the city's survey reaches a little way into Sävedalen: no made-up hedge beside a real one, and no drive through it
+        self.real = [shapely.LineString(np.cumsum(np.reshape(row, (-1, 2)), axis=0) * (0.5, -0.5)).buffer(0.4) for row in json.loads(real.read_text())["hedges"]] if real.exists() else []
+        self.pitched += [hedge.buffer(1.1) for hedge in self.real]
         by_hand = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.own.get("courts", [])])
         self.play = [p for p in self.play if not by_hand.contains(p.centroid)]
         self.pitches = [(tags, p) for tags, p in self.pitches if not by_hand.contains(p.centroid)]
@@ -54,7 +57,7 @@ def gate_of(shape, way):
 
 def lay_out(place):
     """Gives the houses their doors. The drives and the paths to them: [(outline, a number by lot from 0 to 1)] each."""
-    drives, paths, solid = [], [], shapely.union_all([*place.shapes, *place.beside])
+    drives, paths, solid = [], [], shapely.union_all([*place.shapes, *place.beside, *place.real])
     shapely.prepare(solid)
     garages = [p for p, b in zip(place.shapes, place.rows) if b["c"] == "garage"]
     for shape, b in zip(place.shapes, place.rows):
