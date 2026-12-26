@@ -767,7 +767,8 @@ export default {
         const lat = g.lane * g.e.hw - g.over + g.dir * g.e.off; // keep to the right, like (most) people do
         if (check) {
           const body = g.members.length > 1 ? 0.7 : 0.35, wide = lat + body, left = lat - body;
-          g.squeeze = !!(inWay(cx + ux - uz * wide, cz + uz + ux * wide, ux, uz) || inWay(cx + ux - uz * left, cz + uz + ux * left, ux, uz));
+          const narrow = (k) => inWay(cx + ux * k - uz * wide, cz + uz * k + ux * wide, ux, uz) || inWay(cx + ux * k - uz * left, cz + uz * k + ux * left, ux, uz);
+          g.squeeze = !!(narrow(1) || (g.squeeze && (narrow(0) || narrow(-0.7)))); // nobody spreads out again before the last one is past it
           if (g.fresh && g.squeeze) g.shrink = 0;
           if (!isOpen(g.e) && solidAt(cx + ux * 0.9, cz + uz * 0.9) && !solidAt(cx, cz)) g.dir = -g.dir; // a terrace went up here meanwhile
           if (!g.fresh && !g.run && !g.e.cross && rand() < 0.0012 && !badSpot(cx, cz)) g.pause = between(3, 10);
