@@ -1,6 +1,9 @@
-// Lorries, and trailers without one, that wait on Masthuggskajen for the ferry: where the city's aerial photo of 2025 has them.
+// Lorries, and trailers without one, that wait on Masthuggskajen for the ferry, and what stands on the depots (src/traffic/depots.js): where the city's aerial photo of 2025 has them.
 // Placed by the generator given to ctx.parking; src/traffic/parked.js draws them with its own cars and makes them solid.
 import { surface } from '../bike/ground.js';
+import { rng } from '../core/geo.js';
+import { fillBays } from '../traffic/car-park.js';
+import * as DEPOTS from '../traffic/depots.js';
 import { COUPLED } from './cars/trailer.js';
 
 const WHITE = '#e2e3e1', GREY = '#8f9598', YELLOW = '#d3a62c', SAND = '#cfc6b2', RED = '#8e1b1f', BLUE = '#1f3f6e', GREEN = '#24443f';
@@ -16,35 +19,45 @@ const LORRIES = [
 const TRAILERS = [[-1586, 685, -1575.5, 679, '#2b6fae'], [-1541.5, 678, -1530, 671, WHITE], [-1682.5, 697, -1676, 688, GREY]];
 const LIFT = 0.08, ASPHALT = 0.055; // m: what parked.js adds to y; how far the quay between the lanes lies above ctx.heightAt
 
+const TRAIN = { lorry: 7, trailer: -5.15 }; // m: how far their middles lie before that of a lorry with a trailer
+const CAR = [4.9, 2.6], VAN = [6.2, 2.7]; // m: how much room they have
+
 export default {
-  name: 'ferry-lorries',
+  name: 'standing-lorries',
   order: 61, // after the traffic
   init(ctx) {
-    ctx.parking?.push(function* (cars, pick) {
+    ctx.parking?.push(function* (cars, pick, found) {
       const me = ctx.player.position, still = () => 0.5;
-      const stand = (name, [x0, z0, x1, z1], along, colour, farPaint) => {
+      const stand = (name, [x0, z0, x1, z1], along, colour, { farPaint, asphalt = 0 } = {}) => {
         const rot = Math.atan2(x1 - x0, z1 - z0), x = (x0 + x1) / 2 + Math.sin(rot) * along, z = (z0 + z1) / 2 + Math.cos(rot) * along;
-        const { type } = pick(still, name), half = type.length / 2 - 1.3, front = ground(ctx, x + Math.sin(rot) * half, z + Math.cos(rot) * half), back = ground(ctx, x - Math.sin(rot) * half, z - Math.cos(rot) * half);
+        const { type } = pick(still, name), half = type.length / 2 - 1.3, front = ground(ctx, x + Math.sin(rot) * half, z + Math.cos(rot) * half, asphalt), back = ground(ctx, x - Math.sin(rot) * half, z - Math.cos(rot) * half, asphalt);
         return { x, z, y: (front + back) / 2 - LIFT, rot, pitch: -Math.atan2(front - back, half * 2), roll: 0, type, paint: new ctx.THREE.Color(colour), farPaint, looks: Math.abs(x * 0.137) % 1 };
       };
+      const box = new ctx.THREE.Color(WHITE);
+      const lorry = (at, asphalt) => (at[5] ? [stand('tractor', at, COUPLED.tractor, at[4], { asphalt }), stand('trailer', at, COUPLED.trailer, at[5], { asphalt })] : [stand('lorry', at, 0, at[4], { farPaint: box, asphalt })]);
       const groups = [
-        ...LORRIES.map((at) => (at[5] ? [stand('tractor', at, COUPLED.tractor, at[4]), stand('trailer', at, COUPLED.trailer, at[5])] : [stand('lorry', at, 0, at[4], new ctx.THREE.Color(WHITE))])),
-        ...TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4])]),
+        ...LORRIES.map((at) => lorry(at, ASPHALT)), ...TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4], { asphalt: ASPHALT })]),
+        ...DEPOTS.LORRIES.map((at) => lorry(at)), ...DEPOTS.TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4])]), ...DEPOTS.BUSES.map((at) => [stand('bus', at, 0, at[4])]),
+        ...DEPOTS.ROAD_TRAINS.map((at) => [stand('lorry', at, TRAIN.lorry, at[4], { farPaint: box }), stand('trailerAlone', at, TRAIN.trailer, at[5])]),
       ];
+      const bays = (list, [long, wide]) => list.flatMap(([[ax, az], at]) => at.map(([x, z]) => ({ x, z, ax, az, long, wide, painted: true }))), random = rng(1746);
+      ctx.stats.depotCars = fillBays(ctx, { bays: bays(DEPOTS.CARS, CAR), full: 1, on: () => false }, cars, pick, found, random).cars
+        + fillBays(ctx, { bays: bays(DEPOTS.VANS, VAN), full: 1, on: () => false }, cars, (r) => pick(r, 'van'), found, random).cars;
+      yield;
       const standing = groups.filter((group) => group.every((c) => free(ctx, c) && Math.hypot(c.x - me.x, c.z - me.z) > 10)), all = standing.flat(); // not on top of the rider
       const others = cars.filter((c) => !all.some((b) => Math.hypot(c.x - b.x, c.z - b.z) < 12 && touching(b, c))); // no cars where they stand
       cars.length = 0;
       for (const c of [...others, ...all]) cars.push(c);
-      ctx.stats.ferryLorries = standing.length;
+      ctx.stats.standingLorries = standing.length;
       yield;
     });
   },
 };
 
-/** How high the asphalt is drawn there. */
-function ground(ctx, x, z) {
+/** How high the ground is drawn there, at least `asphalt` m above ctx.heightAt. */
+function ground(ctx, x, z, asphalt) {
   const y = ctx.heightAt(x, z);
-  return y + Math.max(ASPHALT, surface(ctx, x, y, z));
+  return y + Math.max(asphalt, surface(ctx, x, y, z));
 }
 
 /** Does car c stand within half a metre of lorry b? By its middle, its corners and the middles of its sides. */

@@ -137,6 +137,10 @@ The table in `src/buildings/districts/guldheden.js` follows it:
 - *Row houses above Dalheimers gata* (187,1826; 191,1872; 170,1786): light red brick under pale blue sheet; to the west wide dormers over white balconies, small ones to the east (photos of 2017 to 2025).
 - *Slabs at Dalheimers gata* (-169,1859; -141,1902; -99,1931): brick of a pale, creamy yellow, white balconies along the whole back; the first has two bay windows to the street (photos of 2019 and 2023).
 - *Doktor Saléns gata*: seven point houses in **yellow brick** under low sheet-metal hipped roofs without eaves, and two rows of three to four floors, one with studio windows to the park.
+  - The rows are the house bent round a yard (139,2339) and the four parts from (151,2399) to (178,2441). In the photo of 2019 their walls have the colour of the towers'. Both have orange tiles, red chimneys behind the ridge and balconies: white ones to the yard, cream ones to the street.
+    The studios (160,2402) are three low rooms along the eastern foot of the row, two of them with skylights (photos of 2021 to 2025); their height is a guess.
+- *Towers at Raketgatan*: chimneys round the lift house on the ridge, two on the pink and red ones, five on the white ones; the lift house is under red sheet, pale on (52,1768), tiled on (111,1817) and (139,1887). A terrace is cut into the northern slope of four of them (photo of 2025).
+- *Guldhedsskolan's new hall* (-1,2206): dark blue-grey sheet, not tiles (photo of 2025).
 - *Doktor Heymans gata*: point houses of eight to nine floors in two parts, coloured render, sheet roofs.
 - *Syster Ainas gata, Doktor Liborius gata*: nine point houses of nine floors, two halves shifted sideways under low roofs that slope opposite ways; glass from top to bottom at the stairs.
 - *Doktor Liborius gata*, the comb (632,2699) and the long angled row (604,2852): **three** floors of **red brick** under **hipped tile roofs**, five half-closed courts; eaves with visible rafters, a few small windows with
