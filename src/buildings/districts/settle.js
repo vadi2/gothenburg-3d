@@ -26,6 +26,9 @@ export function nameLooks(prefix, houses) {
 /** One look for all these places. */
 export const all = (look, places) => places.map((p) => [...p, look]);
 
+/** Lines [x, z, look] of houses with `n` floors, counted on a photo. */
+export const floors = (n, houses) => houses.map((h) => [...h, undefined, undefined, undefined, n]);
+
 /** Sets look, height and colour of the roof of the listed `houses`. `looks`: the district's table. Returns how many were found. */
 export function settleHouses(buildings, houses, looks) {
   const xs = houses.map((h) => h[0]), zs = houses.map((h) => h[1]), near = 300; // no house is longer than that

@@ -43,6 +43,16 @@ West of x -4500 the houses go on in [svarte-mosse.md](svarte-mosse.md).
 - 162 heights are guesses by size (sheds 2.5 m).
 - The balconies' colour and the storeys of the ground floors.
 
+## The west of Tuve (x -4000 to -3250, z -3450 to -3200)
+
+Read off the city's aerial photo of 2025; outlines from Overture Maps, heights from the city's survey (22 of 186 not measured and one measured wrongly: 15 judged by their shadow, to about 0.3 m, the rest by their size).
+
+- Villas on both sides of the through road, which has a slower street along each side. The tiled roofs, red and orange, are the minority: most are dark grey sheet or felt. Thirteen have solar panels.
+- At (-3307, -3256), between the road and a side street: a shop with a restaurant, a dark wing with a ridge and a lower grey one with a flat roof, seven places for cars before it.
+- (-3619, -3448): only the foundation of a house in 2025. No house in the game.
+- By (-3630, -3235): a playground with sand, a round red surface and a green court beside it. Not in the game yet.
+- Not known: the colours of the walls, doors and windows. No photo from the street was found.
+
 ## The western end, x -5005 to -4500, z -1000 to 300
 
 403 houses since 26 December (`pipeline/biskopsgarden-west.json`, `src/buildings/districts/biskopsgarden-west.js`): outlines of the city's survey, heights measured in its base map, roofs in the colour
