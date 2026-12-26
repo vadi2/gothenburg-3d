@@ -17,7 +17,7 @@ const bounds = ({ x0, z0, cols, rows, cell }) => [x0, z0, x0 + (cols - 1) * cell
 /**
  * The heights beyond the city's grid `inner`, as a heightField() that meets it along the edge, which runs through corners of the coarse grid.
  * water: outlines of the water that lies lower than the ground, as lowRings() makes them. Changes data.h. Has besides:
- * beside(x, z): the height in the row of cells along the edge, which follows the city's ground there; null elsewhere.
+ * beside(x, z): the height in the row of cells along the edge, which follows the city's ground there, in flat pieces as it is drawn; null elsewhere.
  * rivers: a Cutter with the waters that go on out here.
  */
 export function landAround(data, inner, water) {
@@ -39,15 +39,23 @@ export function landAround(data, inner, water) {
     }
   }
   const ring = heightField(data);
-  const beside = (x, z) => {
-    const u = Math.min(Math.max(x, west), east), v = Math.min(Math.max(z, north), south), far = Math.max(Math.abs(x - u), Math.abs(z - v)) / cell;
-    if (far >= 1 || (u > west && u < east && v > north && v < south)) return null;
-    const near = inner.heightAt(u, v);
+  const curve = (x, z) => {
+    const u = Math.min(Math.max(x, west), east), v = Math.min(Math.max(z, north), south), far = Math.max(Math.abs(x - u), Math.abs(z - v)) / cell, near = inner.heightAt(u, v);
     if (!far) return near;
     // Straight out from the edge to where the row ends. There, and between the corners on the edge, all is linear.
     const outer = ring.heightAt(u + (x - u) / far, v + (z - v) / far), a = (u - x0) / cell, b = (v - z0) / cell, i = Math.floor(b) * cols + Math.floor(a), t = a % 1 || b % 1;
-    const falls = steep[i] + ((t ? steep[i + (a % 1 ? 1 : cols)] : 0) - (t ? steep[i] : 0)) * t;
+    const falls = t ? steep[i] * (1 - t) + steep[i + (a % 1 ? 1 : cols)] * t : steep[i];
     return outer + (near - outer) * (1 - far) ** (1 + (STEEP - 1) * falls);
+  };
+  const step = cell / STEPS;
+  const beside = (x, z) => {
+    if (x <= west - cell || x >= east + cell || z <= north - cell || z >= south + cell || (x > west && x < east && z > north && z < south)) return null;
+    // Of the pieces on both sides of a line the outer one: on the city's side there is none.
+    const c = x >= east ? Math.floor((x - x0) / step) : Math.ceil((x - x0) / step) - 1, r = z >= south ? Math.floor((z - z0) / step) : Math.ceil((z - z0) / step) - 1;
+    const ax = x0 + c * step, az = z0 + r * step, fu = (x - ax) / step, fv = (z - az) / step, b = curve(ax + step, az), d = curve(ax, az + step);
+    if (fu + fv < 1) { const a = curve(ax, az); return a + (b - a) * fu + (d - a) * fv; }
+    const e = curve(ax + step, az + step);
+    return e + (d - e) * (1 - fu) + (b - e) * (1 - fv);
   };
   return { ...ring, beside, rivers, heightAt: (x, z) => beside(x, z) ?? ring.heightAt(x, z) };
 }
@@ -73,8 +81,8 @@ export function surfaceHeight({ cols, rows, cell, x0, z0, h, beside }, x, z) {
  */
 export function* ringTriangles(ring, inner, add) {
   const { cols, rows, cell, x0, z0, rivers } = ring, [west, north, east, south] = bounds(inner), idx = [];
-  const at = (x, z) => add(x, z, surfaceHeight(ring, x, z)), shared = new Int32Array(cols * rows).fill(-1);
-  const corner = (r, c) => { const i = r * cols + c; return shared[i] < 0 ? shared[i] = at(x0 + c * cell, z0 + r * cell) : shared[i]; };
+  const at = (x, z) => add(x, z, surfaceHeight(ring, x, z)), shared = new Map();
+  const corner = (x, z) => { const key = (z - z0) * 1e5 + x - x0; let i = shared.get(key); if (i === undefined) shared.set(key, i = at(x, z)); return i; };
   const piece = (...p) => {
     const [k, l, m, n] = [0, 2, 4, 6].map((j) => at(p[j], p[j + 1]));
     idx.push(k, n, l, l, n, m);
@@ -86,14 +94,13 @@ export function* ringTriangles(ring, inner, add) {
     for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) {
       const [ax, az, bx, bz] = [x + k * d, z + j * d, x + (k + 1) * d, z + (j + 1) * d], whole = [ax, az, bx, az, bx, bz, ax, bz];
       if (rivers.cut(whole, piece)) continue;
-      if (n > 1) { piece(...whole); continue; }
-      const down = corner(r + 1, c), right = corner(r, c + 1);
-      idx.push(corner(r, c), down, right, right, down, corner(r + 1, c + 1));
+      const down = corner(ax, bz), right = corner(bx, az);
+      idx.push(corner(ax, az), down, right, right, down, corner(bx, bz));
     }
   }
   // The wall under the joint, seen from the city.
   const wall = (ax, az, bx, bz) => {
-    const y = (x, z) => inner.heightAt(x, z) - DOWN, on = (t) => [ax + (bx - ax) * t, az + (bz - az) * t], n = STEPS * 4;
+    const y = (x, z) => inner.heightAt(x, z) - DOWN, on = (t) => [ax + (bx - ax) * t, az + (bz - az) * t], n = STEPS * 2;
     for (let k = 0; k < n; k++) {
       const p = on(k / n), q = on((k + 1) / n);
       if ([p, on((k + 0.5) / n), q].some(([x, z]) => rivers.wet(x, z))) continue;
