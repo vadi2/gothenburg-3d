@@ -46,7 +46,7 @@ const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => 
 const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
 const TALLEST = [5050.1, -2728.7]; // the boiler house of the waste plant, surveyed: 44 m
-const doubled = houses.filter((b, i) => b.c !== 'annexe' && houses.some((a, j) => j < i && a.c !== 'annexe' && near(boxMiddle(a.r[0]), boxMiddle(b.r[0])))); // on the line between two areas
+const doubled = houses.filter((b, i) => b.c !== 'annexe' && houses.some((a, j) => j < i && a.c !== 'annexe' && near(middles[j], middles[i]))); // on the line between two areas
 check(!doubled.length, `no house stands there twice${doubled.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < (near(boxMiddle(b.r[0]), TALLEST) ? 450 : 440)));
 check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, the boiler house up to 45${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
@@ -106,8 +106,13 @@ check(stacks.length > 1000, 'balconies on the long houses');
 // The car parks between them, far-yards-plan.js: bays on their asphalt, none reaching into a house or over another one
 const baysOf = (rows) => rows.flatMap(([x0, z0, x1, z1, n, turn], row) => Array.from({ length: n }, (_, k) => ({ row, x: x0 + ((x1 - x0) * k) / (n - 1), z: z0 + ((z1 - z0) * k) / (n - 1), ax: Math.cos((turn * Math.PI) / 180), az: -Math.sin((turn * Math.PI) / 180) })));
 const ENDS = [-2.3, 2.3]; // m from the middle of a bay
-const strays = (bays, yards, inHouse) => [
-  ...bays.filter(({ x, z, ax, az }) => !yards.some(([ring]) => pointInRing(x, z, ring.flat())) || [0, ...ENDS].some((d) => inHouse(x + ax * d, z + az * d))),
+/** Is a point in one of these yards, [outline, ...holes]? */
+const within = (yards, holesToo = false) => {
+  const flat = yards.map((rings) => rings.map((ring) => ring.flat())).map(([xz, ...holes]) => ({ xz, holes, ...ringBounds(xz) }));
+  return (x, z) => flat.some((y) => x >= y.minx && x <= y.maxx && z >= y.minz && z <= y.maxz && pointInRing(x, z, y.xz) && !(holesToo && y.holes.some((h) => pointInRing(x, z, h))));
+};
+const strays = (bays, yards, inHouse, on = within(yards)) => [
+  ...bays.filter(({ x, z, ax, az }) => !on(x, z) || [0, ...ENDS].some((d) => inHouse(x + ax * d, z + az * d))),
   ...bays.filter((a, i) => bays.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2)),
 ].map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`);
 const sidesOf = (ring) => ring.map((p, i) => [p, ring[(i + 1) % ring.length]]);
@@ -135,7 +140,7 @@ check(southern.length > 100 && bays.length > 700 && !astray.length, `${bays.leng
 /** Those bays that reach more than 0.3 m over the edge of their asphalt. */
 const overEdge = (list, yards) => {
   const edges = yards.flatMap((rings) => rings.flatMap((ring) => ring.map((p, i) => [...p, ...ring[(i + 1) % ring.length]])));
-  const paved = (x, z) => yards.some(([ring, ...holes]) => pointInRing(x, z, ring.flat()) && !holes.some((h) => pointInRing(x, z, h.flat()))) || edges.some((e) => distSqToSegment(x, z, ...e) < 0.3 ** 2);
+  const on = within(yards, true), paved = (x, z) => on(x, z) || edges.some((e) => distSqToSegment(x, z, ...e) < 0.3 ** 2);
   return list.filter(({ x, z, ax, az }) => ENDS.some((d) => !paved(x + ax * d, z + az * d))).map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`);
 };
 const over = overEdge(bays, farSouth.YARDS);
