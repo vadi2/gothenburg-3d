@@ -36,7 +36,6 @@ import { GAMLESTADEN_LINES, GAMLESTADEN_RINGS } from '../yards/gamlestaden-north
 
 const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
 const SIDE = 5;                  // m: no triangle has a longer side, so that they follow the ground
-const RIBBON = 0.16;             // m above the ground: a street of outskirts.js
 const PARKED = 0.08;             // m: what parked.js adds to the height of every car
 const SUNK = 0.5;                // m: how deep the blocks go into the ground, which slopes
 const STEP = 0.5;                // m: what a bike does not get over
@@ -111,7 +110,7 @@ export default {
         jobs.push([ground, [x0, z0, x1, z1, n, (Math.atan2(z0 - z1, x1 - x0) * 180) / Math.PI, full], () => true]);
       }
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
-        const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), street = i >= lined, floor = (street ? RIBBON : loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel
+        const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), street = i >= lined, floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel
         const before = cars.length;
         const a = (turn * Math.PI) / 180, ax = Math.cos(a), az = -Math.sin(a), along = Math.hypot(x1 - x0, z1 - z0) / (n - 1), px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * az - pz * ax);
         const kerb = wide < 1, [lx, lz, reach] = kerb ? [-az, ax, 2.2] : [ax, az, 5]; // one behind the other along a street: the lines run across
