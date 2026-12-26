@@ -9,6 +9,8 @@
   ([Vårt Göteborg, March 2026](https://vartgoteborg.se/p/nytt-vattenspel-pa-gotaplatsen/)).
 - **The deck.** No pool: dark grey granite slabs in courses along the street with broken joints, a slab's thickness of dark kerb above one carriageway. 24.6 × 5.6 m on the aerial photos of
   2021 and 2025, with a notch at the upper end where the setts of the island reach in. The game's island is 6.6 m wide, and the deck fills it.
+- **The rest of the island.** On the photo of 2025 setts lie between the deck and the crossing by Götaplatsen, level with the slabs. What the lower end is paved with cannot be told;
+  the game has setts there too, and ends the island where its own kerbs end, about 2 m short of the real one.
 - **The jets.** Three rows 1.63 m apart. The outer two have five groups 3 m long, one every 5 m; the middle one four of 4 m, over the gaps. The photo shows five jets in an outer group.
   On the aerial photo of 2021 the light is yellow at both ends, then green, and blue in the middle. Not known: how high they rise (about a person's height on the photo by night).
 - **Shelters.** Two broad ones with brown roofs, one on each pavement; none on the island.
