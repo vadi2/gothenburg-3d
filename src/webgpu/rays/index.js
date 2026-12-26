@@ -121,10 +121,7 @@ export function createRays(device, opts = {}) {
     m.slot = freeSlots.length ? freeSlots.pop() : slots.length;
     m.gen = ((slots[m.slot]?.gen ?? 0) + 1) & 0xfff || 1;
     slots[m.slot] = m;
-    if (4 + 8 * (m.slot + 1) > table.length) {
-      const more = new Uint32Array(table.length * 2); more.set(table); table = more;
-      tableBuffer.destroy(); tableBuffer = create('meshes', table.byteLength); group = null; tableFrom = 0; tableTo = table.length;
-    }
+    if (4 + 8 * (m.slot + 1) > table.length) { const more = new Uint32Array(table.length * 2); more.set(table); table = more; } // its buffer grows in update()
     if (m.slot >= words.length) {
       const b = new Float32Array(meshBox.length * 2), w = new Uint32Array(words.length * 2); b.set(meshBox); w.set(words); meshBox = b; words = w;
     }
@@ -196,6 +193,7 @@ export function createRays(device, opts = {}) {
     const soup = gather({ ...v.shape, positions });
     const before = v.data.half, half = refitMesh(v.data, soup);
     v.data.half = half;
+    writeEntry(m); // the trees over the instances are built from it
     device.queue.writeBuffer(nodeBuffer, v.node * NODE, v.data.nodes);
     device.queue.writeBuffer(triBuffer, v.tri * TRI, v.data.tris);
     if (stillUses.has(id) && half.some((h, k) => h > before[k] + 0.01)) stillDirty = true;
@@ -354,6 +352,7 @@ export function createRays(device, opts = {}) {
     }
     // While meshes are still arriving, not again at once for each of them.
     if (stillDirty && !stillJob && !stillUpload && (performance.now() - stillStarted > 250 || ![...meshes.values()].some((m) => m.next))) startStill();
+    if (tableBuffer.size < table.byteLength) { tableBuffer.destroy(); tableBuffer = create('meshes', table.byteLength); group = null; tableFrom = 0; tableTo = table.length; }
     if (tableTo > tableFrom) { device.queue.writeBuffer(tableBuffer, tableFrom * 4, table, tableFrom, tableTo - tableFrom); tableFrom = Infinity; tableTo = 0; }
   }
 

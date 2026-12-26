@@ -14,7 +14,7 @@ export const chance = (seed, instance, triangle) => { // as rays_chance
 };
 
 /**
- * world: { tops: [{ nodes, records }], mesh(word) -> { nodes, tris, glow } or null }. seed < 0: everything is solid.
+ * world: { tops: [{ nodes, records, root? }], mesh(word) -> { nodes, tris, glow } or null }, root: the first node, if not 0. seed < 0: everything is solid.
  * -> { t, instance, triangle, bary, normal, colour, glow, moved }, t < 0: nothing
  */
 export function pick(world, origin, direction, most = 1e30, seed = -1, any = false) {
@@ -23,7 +23,7 @@ export function pick(world, origin, direction, most = 1e30, seed = -1, any = fal
   let o = origin, d = d0, best = most, found = null, inside = null, record = 0;
   const stack = [];
   for (const top of world.tops) {
-    let nodes = top.nodes, ng = [0, 0x80000000, 0], tg = null, low = -1;
+    let nodes = top.nodes, ng = [top.root ?? 0, 0x80000000], tg = null, low = -1;
     stack.length = 0;
     for (;;) {
       if (ng[1] > 0x00ffffff) {
