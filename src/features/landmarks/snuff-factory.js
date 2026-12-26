@@ -121,7 +121,7 @@ function canteen(p, f) {
   const X = [73.8, 87], E = H(8.7), R = E + 3.1, m = 80.4, zE = -23.2, zH = -16.7; // the higher part in the east
   T([-0.5, 1, 0], [X[0], E, zE], [m, R, zH], [m, R, 0], [X[0], E, 0]); T([0.5, 1, 0], [X[1], E, zE], [m, R, zH], [m, R, 0], [X[1], E, 0]); f.tri(TILE, [X[0], E, zE], [X[1], E, zE], [m, R, zH], [0, 1, -0.5]);
   const low = [[xW, 0], [xW, zN], [x1, zN], [x1, zS], [xE, zS], [xE, 0]], tall = [[X[0], 0], [X[0], zE], [X[1], zE], [X[1], 0]];
-  const inLow = [[15.9, 0], [15.9, -29.6], [73.8, -29.6], [73.8, -15.2], [32.4, -15.2], [32.4, 0]], inTall = [[75, 0], [75, -21.8], [85.6, -21.8], [85.6, 0]];
+  const inLow = [[15.9, 0], [15.9, -29.6], [73.8, -29.6], [73.8, -15.2], [32.4, -15.2], [32.4, 0]], inTall = [[75, 0], [75, -21.8], [W, -21.8], [W, 0]];
   for (const [roof, house, y] of [[low, inLow, e], [tall, inTall, E]]) {
     p.prism(roof, y - 0.14, y - 0.02, SOFFIT, SOFFIT); f.band(roof, y - 0.22, y + 0.06, 0.05, GUTTER);
     edges(house).slice(0, -1).forEach((v, i) => {
@@ -154,7 +154,7 @@ function yard(p, f, wall) {
     const n = Math.floor((x1 - x0) / 6); for (let i = 0; i < n; i++) { const t = ((x1 - x0) / n) * (i + 0.5); w.box(GATE, t - 1.7, t + 1.7, 0.1, 3.9, 0, 0.08); w.quad(DARK, t - 1.95, t + 1.95, 3.9, 4.2, 0.1); }
     return (x, z) => a + ((b - a) * (z - z0)) / (z1 - z0);
   };
-  lean(43.4, W + 0.3, Z1, 73.8, H(11.1), H(6.9), RED);
+  lean(43.4, W, Z1, 73.8, H(11.1), H(6.9), RED);
   const y = lean(13.6, 43.8, 72.4, 79.7, H(11.4), H(7.3), RED);
   for (let i = 0; i < 16; i++) for (let k = 0; k < 4; k++) { const x = 15.2 + i * 1.72, z = 72.95 + k * 1.6; f.quad(SOLAR, [x, y(x, z) + 0.13, z], [x + 1.64, y(x, z) + 0.13, z], [x + 1.64, y(x, z + 1.52) + 0.13, z + 1.52], [x, y(x, z + 1.52) + 0.13, z + 1.52], [0, 1, 0.5]); }
   p.prism(rect(0, 13.6, 72.4, 80.5), -1.5, H(13.8), BRICK, FELT); f.band(rect(0, 13.6, 72.4, 80.5), H(13.8) - 0.3, H(13.8) + 0.05, 0.08, TRIM);
