@@ -1,4 +1,4 @@
-// Eastern Bergsjön, x 5000 to 6000, z -5152 to -4600 (T56): the looks of the rows, the slab blocks and the school in pipeline/far/ostra-bergsjon-houses.json. The villas between them get theirs in western-villas.js.
+// Eastern Bergsjön, x 5000 to 6000, z -5152 to -4600 (T56): the looks of the rows and the slab blocks in pipeline/far/ostra-bergsjon-houses.json. The villas between them get theirs in western-villas.js.
 // docs/reference/ostra-bergsjon.md says what is measured, what is off the city museum's papers, and what is a guess.
 import { LAMELLA } from '../styles.js';
 import { boxMiddle, nameLooks, settleHouses } from './settle.js';
@@ -15,7 +15,7 @@ BRICKS.forEach((wall, i) => { LOOKS[`bergsjonLane${i}`] = rowHome(0, 7.1, wall,
 
 /**
  * The small houses of two, three and four homes round their yards on the hill: orange or brown tiles between white fire walls. `to`: where the doors look, degrees from east over north.
- * The houses of two homes have a dormer for each, on the side `dormer`; of the rest most stand back from each other. The walls are a guess: only their white edges show from above.
+ * The houses of two homes have a dormer for each, all but two, on the side `dormer`; of the rest most stand back from each other. The walls are a guess: only their white edges show from above.
  */
 const YARDS = { [-34]: 0, 135: 135, [-19]: 0, [-20]: 0, 137: 137, [-28]: 152, 170: 0, [-33]: 147, [-41]: 0, [-63]: 117, 159: 0, [-14]: 0, 81: 81, 90: 90, 106: 106, 27: 0, 138: 0, 179: 0 };
 for (const [to, dormer] of Object.entries(YARDS)) for (const low of [0, 1]) LOOKS[`bergsjonYard${to}${low ? 'Low' : ''}`] = rowHome(+to, 8, WHITE,
@@ -24,7 +24,7 @@ for (const [to, dormer] of Object.entries(YARDS)) for (const low of [0, 1]) LOOK
   { pitch: 0.62, stack: 0, ...(dormer && { boxes: { col: '#9a5a42', bay: 8, sill: 0.4, wide: 2, to: east(dormer) } }) });
 const TWO_STOREYS = 43; // dm, eaves from which there is room for windows upstairs
 
-/** The slab blocks: three storeys on the northern slope, five along the road past the school, in pairs that stand a little back from each other. Colours and balconies are a guess. */
+/** The slab blocks: three storeys on the northern slope, five along the road past the school, most in two parts that stand a little back from each other. Colours and balconies are a guess. */
 const slab = (wall, bands) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', pitch: 0.14, tiles: 1, sheet: '#6d7a80', stack: 0, balcony: { cols: [bands], every: 2, from: 1, min: 30, to: [1, 0] } });
 const { LOOKS: OWN, named: HOUSES } = nameLooks('bergsjonSlab', [
   [5924.9, -5082.2, slab('#ddd6c6', '#c58a4a')], [5849.6, -4991.6, slab('#ddd6c6', '#c58a4a')], [5886.6, -5014.9, slab('#ddd6c6', '#c58a4a')],

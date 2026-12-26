@@ -1,4 +1,4 @@
-// Utby on its hills, and the villas of Utbynäs beside it, x 5000 to 6000, z -4010 to -3330 (T56): what the villas and rows of pipeline/far/utby-hills-houses.json look like. The villas of other kinds get their roof in western-villas.js, their paint in utby.js.
+// Utby on its hills, and the villas of Utbynäs and northern Utby beside it, x 5000 to 6000, z -4600 to -3330 (T56): what the villas and rows of pipeline/far/utby-hills-, utbynas- and utby-north-houses.json look like. The villas of other kinds get their roof in western-villas.js, their paint in utby.js.
 // Most are the city's own small houses, built from 1937 on after a few drawings. The city's guide for them, "Bräcke, Sävenäs & Utby, råd för framtida utveckling i egnahemsområden" (2021), has a map of the types and drawings of all four sides:
 // docs/reference/utby-hills.md says what is off them and what is a guess.
 import { pointInRing } from '../../core/geo.js';
