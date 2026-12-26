@@ -58,7 +58,9 @@ const shapes = new Set(houses.map((b) => String(b.r[0]))), unfinished = places.f
 });
 check(!unfinished.length, `each of the ${places.length} places in ${PLACES} has its houses in far-houses.json and its boxes and hedges in src/yards/far/${unfinished.map((p) => ` ${p}`)}`);
 const inLists = new Set(['pipeline/', PLACES].flatMap((d) => existsSync(d) ? readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(d + f, 'utf8'))) : []).filter(Array.isArray).flat().map((b) => String(b?.r)));
-const asked = places.flatMap((p) => JSON.parse(readFileSync(`${PLACES}${p}.json`, 'utf8')).boxes), stale = houses.filter((b) => { const [x, z] = boxMiddle(b.r[0]); return asked.some(([x0, z0, x1, z1]) => x > x0 + 3 && x < x1 - 3 && z > z0 + 3 && z < z1 - 3) && !inLists.has(String(b.r[0])); });
+// ... or in one of its AREAS, whose houses are in no list
+const AREAS = [...readFileSync('pipeline/far_houses.py', 'utf8').matchAll(/(?:"[\w-]+": |^AREAS\["[\w-]+"\] = )\((-?\d+), (-?\d+), (-?\d+), (-?\d+)\)/gm)].map((m) => m.slice(1).map(Number)), ofAreas = (x, z) => AREAS.some(([w, s, e, n]) => x > w - 2 && x < e + 2 && -z > s - 2 && -z < n + 2);
+const asked = places.flatMap((p) => JSON.parse(readFileSync(`${PLACES}${p}.json`, 'utf8')).boxes), stale = houses.filter((b) => { const [x, z] = boxMiddle(b.r[0]); return asked.some(([x0, z0, x1, z1]) => x > x0 + 3 && x < x1 - 3 && z > z0 + 3 && z < z1 - 3) && !inLists.has(String(b.r[0])) && !ofAreas(x, z); });
 check(!stale.length, `and no house stands there that is in none of the lists${stale.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
 const strip = { x0: 0, z0: 0, unit: 0.5, streets: 3, way: { kind: Uint8Array.of(11, 7, 11), count: Uint8Array.of(2, 3, 2), x: Uint16Array.of(20, 30, 20, 30, 40, 200, 210), z: Uint16Array.of(20, 20, 24, 24, 24, 20, 20) } };
 const hedged = withHedges(strip, [[[12, 12], [14, 12]]], [[0, 0, 50, 50]]);

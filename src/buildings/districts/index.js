@@ -29,6 +29,7 @@ import * as chalmers from './chalmers.js';
 import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
 import * as bjorkekarrTops from './bjorkekarr-tops.js';
+import * as eastEdge from './east-edge.js';
 import * as easternEdge from './eastern-edge.js';
 import * as bjorkekarrVillasEast from './bjorkekarr-villas-east.js';
 import * as easternEstates from './eastern-estates.js';
@@ -400,6 +401,7 @@ const DISTRICTS = [
   kortedala,
   tynnered,
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
+  eastEdge, // before grimmeredAnnexes, as it tells sheds from annexes
   tuveNorth, // before grimmeredAnnexes, for the shape of its annexes, and before easternEstates
   easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
   hisingenWestSheds, // as well

@@ -182,6 +182,10 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 - **Care home** (3411,-1410): the middle house and its two covered walkways with red roofs are three roofs in the survey and so three pieces here (`pipeline/blocks/kalltorp_care_home.py`). What the walls of the walkways look like is a guess.
 - **The nursery's yard** has three sheds and an eight-sided pavilion (3583,-1418) from the photo; their heights are guesses.
 
+## From Kålltorp to Utby (x 3759 to 5000, z -2538 to 4000)
+- **Sheds and houses that the older lists lack** (`pipeline/far/east-edge.json`, looks in `src/buildings/districts/east-edge.js`): 243, of which 215 are sheds and extensions, 15 garages, 13 cottages. Outline and colour of the roof are from the city's map and the photo of 2025; 99 roofs of the map are left out, as they are gone in that photo. What each is was told by eye. Guesses: heights of 2.2 m where nothing is measured, ridges on roofs in the colour of tiles, walls.
+- **Drives, patios, walls and fences** up to x 4784, where the measured ground ends: the shared tools `pipeline/garden_paving.py` and `plot_edges.py` with two new districts; hedges up to x 5000 (`pipeline/far_hedges.py`).
+
 ## Still missing
 - What stands on the roofs of the new estate's neighbours by the tram line and of about 20 other houses.
 - Floors: they wait for the count of floors of the whole city. The eaves of 35 houses were measured again on the base map on 25 December (`pipeline/heights.json`).

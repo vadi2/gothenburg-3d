@@ -8,7 +8,7 @@ A NEW PLACE, from start to end (RAW_DIR: the same folder every time, it keeps wh
  5. src/yards/far/<place>.js: export const BUILT = [the same boxes], HEDGED = BUILT; without it the plain boxes of the horizon stay, and the hedges that were made up. What stands across the edge and is still a box: ACROSS there; a second box for a real house: GONE. tests/far-houses.mjs names them.
     Then pipeline/far_hedges.py RAW_DIR public/data: the real hedges, from the city's survey, of all places together. Again after 4, for they stop at houses.
  6. LOOK, in the game from the air and against the photo (RAW_DIR/west), roof by roof. About one villa in four has the wrong roof: most often hips and wings taken for a plain ridge, and flat ones for gables. Put what you see into "seen":
-    [x, z of the middle, class, words], words as in src/buildings/gables.js or "flat"; classes as in classify.js (detached, terrace, apartments, garage, annexe, school, retail, ...). Then 2 to 4 again. Rows of homes: "homes", see SEEN; courts: "cut", see CUT.
+    [x, z of the middle, class, words], words as in src/buildings/gables.js or "flat"; classes as in classify.js (detached, terrace, apartments, garage, annexe, school, retail, ...). Then 2 to 4 again. Rows of homes: "homes", see SEEN; courts: "cut", see CUT. What the survey has and the photo no longer: "gone", [x, z] of the middle.
     Look too for houses that float or sink (their ground: farGround in src/features/eastern-estates.js), for a school or a block taken for a villa, and for new houses that the survey does not have yet.
  7. What no source here knows: walls, windows, doors. The walls come by chance as in classify.js. A look for a block or a row: a file of your own in src/buildings/districts/ with one line in index.js. A row gets a door in all unless its look says more: homeDoors() in home-doors.js.
  8. Do not leave the houses on bare lawn: drives, paths to the doors and car parks from YARDS, PAVED, GRAVEL and ROWS in src/yards/far/<place>.js, see src/yards/far.js. Small streets are Team A's. Look at the memory as well: merged or instanced pieces, and the megabytes in the pull request.
@@ -231,17 +231,17 @@ class Ground:
 
 
 def places():
-    """{name: (boxes, seen, cut, year of the photo, file for the houses)}: those of the west, and every pipeline/far/<place>.json."""
-    out = {name: (boxes, SEEN.get(name, []), CUT.get(name, []), YEAR, HERE / f"{name}.json") for name, boxes in AREAS.items()}
+    """{name: (boxes, seen, cut, year of the photo, file for the houses, what is gone)}: those of the west, and every pipeline/far/<place>.json."""
+    out = {name: (boxes, SEEN.get(name, []), CUT.get(name, []), YEAR, HERE / f"{name}.json", []) for name, boxes in AREAS.items()}
     for path in sorted(PLACES.glob("*.json")):
         if not path.stem.endswith("-houses"):
             place = json.loads(path.read_text())
-            if unknown := place.keys() - {"boxes", "seen", "cut", "year", "about"}:
+            if unknown := place.keys() - {"boxes", "seen", "cut", "gone", "year", "about"}:
                 raise SystemExit(f"{path.name}: nobody reads {', '.join(sorted(unknown))}")
             for x0, z0, x1, z1 in place["boxes"]:
                 if not (DRAWN[0] <= x0 < x1 <= DRAWN[2] and DRAWN[1] <= z0 < z1 <= DRAWN[3]):
                     raise SystemExit(f"{path.name}: box {x0}, {z0}, {x1}, {z1} is not from north-west to south-east, or reaches past the ground of the game, {DRAWN}")
-            out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json"
+            out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json", place.get("gone", [])
     return out
 
 
@@ -252,7 +252,7 @@ def main(raw, data, only=None):
     areas = [b["r"][0] for b in json.loads((data / "far-houses.json").read_text())["buildings"] if of_areas(b)]  # they are in no list
     if only and only not in everywhere:
         raise SystemExit(f"No place {only}: write pipeline/far/{only}.json first")
-    for name, (boxes, seen_here, cut_here, year, path) in everywhere.items():
+    for name, (boxes, seen_here, cut_here, year, path, gone) in everywhere.items():
         if only and name != only:
             continue
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
@@ -268,6 +268,7 @@ def main(raw, data, only=None):
         others = [np.array(r).reshape(-1, 2) / 10 for r in rings]
         taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.Point(o[0])) < 60]
         used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], {(x, z): hand for x, z, *hand in seen_here}
+        still = [tuple(m) for m in gone]
         queue, whole = [], set()  # a roof, its corners with their heights, and what is said of it by hand; the outlines that CUT has
         middle = lambda p: ((p.bounds[0] + p.bounds[2]) / 2, -(p.bounds[1] + p.bounds[3]) / 2)
         for middles, courts, cuts, tops, hand in cut_here:
@@ -282,6 +283,9 @@ def main(raw, data, only=None):
                 continue
             p, points = shapes[k], corners[k][:-1]
             if p.area < LEAST or not area.contains(p.centroid):
+                continue
+            if spot := next((m for m in still if math.dist(m, middle(p)) < 2), None):
+                still.remove(spot)
                 continue
             hand = next((left.pop(m) for m in list(left) if min(math.dist(m, middle(p)), math.dist(m, (p.centroid.x, -p.centroid.y))) < 6), None)
             if hand and hand[0] == "homes":
@@ -321,6 +325,8 @@ def main(raw, data, only=None):
             used = shapely.union(used, q)
         if left:
             print("by hand, but not found:", *left)
+        if still:
+            print("gone, but not in the survey:", *still)
         rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
         path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
         print(name, len(rows), {c: sum(b["c"] == c for b in rows) for c in {b["c"] for b in rows}}, {w: sum(b.get("words") == w for b in rows) for w in ("", "V", "W", "Hip", "W Hip", "flat")})
