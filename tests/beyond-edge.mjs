@@ -29,7 +29,7 @@ const { drawnAt: ground } = groundDrawn(inner, ring); // as the game asks for it
   const { lakes } = json('far-lakes.json'), walls = [], still = readLayer('water').water.filter((w) => w.r);
   const within = (x, z) => walls.find(({ ring, x0, x1, z0, z1 }) => x >= x0 && x <= x1 && z >= z0 && z <= z1 && pointInRing(x, z, ring));
   const wall = (ring, kind, data) => { const of = (k) => ring.filter((_, i) => i % 2 === k); walls.push({ ring, kind, data, x0: Math.min(...of(0)), x1: Math.max(...of(0)), z0: Math.min(...of(1)), z1: Math.max(...of(1)) }); };
-  const ctx = { THREE, addCollider: wall, blockedAt: (x, z) => within(x, z) ?? null, water: { material: new THREE.MeshPhongMaterial() } };
+  const rules = [], ctx = { THREE, addCollider: wall, addPassRule: (fn) => rules.push(fn), blockedAt: (x, z) => { const c = within(x, z); return c && !rules.some((fn) => fn(x, z, c)) ? c : null; }, water: { material: new THREE.MeshPhongMaterial() } };
   const inWater = lakeWalls(ctx, lakes), islands = lakes.flatMap((w) => w.r.slice(1)).map((r) => flatToXZArray(r));
   const middle = (r) => [0, 1].map((k) => r.filter((_, i) => i % 2 === k).reduce((a, b) => a + b) / (r.length / 2));
   const dry = islands.map(middle).filter(([x, z]) => islands.some((r) => pointInRing(x, z, r)));

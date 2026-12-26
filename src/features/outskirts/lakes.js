@@ -7,12 +7,11 @@ const NEAR = { lift: 0.12, tol: 0.1 }, FAR = { lift: 0.4, tol: 0.35 }; // m over
 
 /** Makes walls of the lakes for the bike, and gives a function: is there open water of any lake or river here? Not on an island. */
 export function lakeWalls(ctx, lakes) {
-  for (const w of lakes) ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
   const islands = new Map(lakes.map((w) => [w, w.r.slice(1).map(flatToXZArray)]));
-  return (x, z) => {
-    const c = ctx.blockedAt(x, z);
-    return c?.kind === 'water' && !islands.get(c.data)?.some((ring) => pointInRing(x, z, ring));
-  };
+  ctx.addPassRule((x, z, c) => !!islands.get(c.data)?.some((ring) => pointInRing(x, z, ring)));
+  ctx.farWater = new Set(lakes); // for bridges.js, which knows only the water in the city
+  for (const w of lakes) ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
+  return (x, z) => ctx.blockedAt(x, z)?.kind === 'water';
 }
 
 /** All lakes as one mesh. fieldAt(x, z): the height grid that is drawn there, with heightAt() as the ground is seen; `fine` where one can ride. */
