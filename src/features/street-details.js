@@ -369,14 +369,14 @@ function paveW(p, ex, ez) {
   return measured ? measured / 10 - KERB_W : PAVE_W;
 }
 
-const RAISED = 0.1; // m that the deck of a bridge over water has to lie above the bank to end the paving of the street beside it
-/** The piece of that deck at x,z, else null. Not one high above: the paving passes below. */
+const RAISED = 0.2; // m above the bank: lower, and a kerb still stands above the deck
+/** The deck of a bridge over water that covers the paving of a street at x,z, as deckAt() finds it, else null. Not one high above: the paving passes below. */
 function bridgeOver(ctx, x, z) {
   const on = ctx.bridges?.deckUnder(x, z);
-  return on && !on.piece.d.land && on.y - ctx.groundAt(x, z) > RAISED && streetY(ctx, x, z) === on.y ? on.piece : null;
+  return on && !on.piece.d.land && (on.wedge || on.y - ctx.groundAt(x, z) > RAISED) && streetY(ctx, x, z) === on.y ? on : null;
 }
 /** Height below the paving. It stays on the ground beside a ramp, up to its wall, and doesn't climb it. */
-const paveY = (ctx, x, z) => (bridgeOver(ctx, x, z) ? ctx.groundAt(x, z) : streetY(ctx, x, z));
+const paveY = (ctx, x, z) => { const on = bridgeOver(ctx, x, z); return on && !ctx.bridges.inWater(x, z) ? ctx.groundAt(x, z) : streetY(ctx, x, z); };
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
@@ -388,8 +388,8 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   if (pit(near)) return NONE;
   if (pit(mid) || pit(far)) return KERB_ONLY;
   // A bridge that leaves at an angle begins beside the street already: its own deck is the surface there.
-  if (bridgeOver(ctx, qx(near), qz(near))) return NONE;
-  if ([mid, far].some((d) => { const q = bridgeOver(ctx, qx(d), qz(d)); return q && (q.a.wet || q.b.wet); })) return KERB_ONLY; // water below
+  if (bridgeOver(ctx, qx(near), qz(near))?.drawn) return NONE;
+  if ([mid, far].some((d) => bridgeOver(ctx, qx(d), qz(d))?.drawn && ctx.bridges.inWater(qx(d), qz(d)))) return KERB_ONLY;
   // Across the mouth of a pedestrian street: no kerb, and two such streets share the paving where they cross.
   const walk = streets.walkAt(qx(near), qz(near), p);
   if (walk && p.setts) return NONE;
