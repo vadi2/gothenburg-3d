@@ -7,8 +7,9 @@ import { nameLooks, settleHouses } from './settle.js';
 const ward = (more) => ({ style: STONE, seed: 40, walls: ['#e9e4d6'], roof: 'hipped', pitch: 0.85, tiles: 1, felt: '#d2824f', lights: 0.2, ...more });
 const terrace = { style: STONE, walls: ['#e9e4d6'], roof: 'flat', felt: '#d5d3c6', cap: '#e6e3d8' };
 const shed = { style: LAMELLA, plain: 1, walls: ['#e6e0cf'], roof: 'gabled', pitch: 0.3, sheet: '#c4745f', stack: 0, lights: 0 };
+const SLATE_GREY = '#454c52';
 /** The office: hipped roofs of dark grey sheet; the wide middle is flat inside its slopes, behind the glass. */
-const office = (more) => ({ style: LAMELLA, fresh: 1, plain: 1, walls: ['#ddd6c2'], roof: 'hipped', pitch: 0.42, sheet: '#454c52', eaves: 0.6, lights: 0, ...more });
+const office = (more) => ({ style: LAMELLA, fresh: 1, plain: 1, walls: ['#ddd6c2'], roof: 'hipped', pitch: 0.42, sheet: SLATE_GREY, eaves: 0.6, lights: 0, ...more });
 
 /** Its villas in the park, tiled: `gables` as below. */
 const villa = (gables, felt, more) => ward({ pitch: 0.7, felt, gables, ...more });
@@ -24,15 +25,19 @@ const HOUSES = [
   [3966.5, -773.4, villa('D@-3:6 U@3:7', '#cf8560', { roof: 'gabled' })], [4125.1, -740.6, villa('D@-1:5.5 u@-5:3.6 u@4.5:3.6', '#d2864f', { roof: 'gabled' })], [3962.7, -732.3, villa('Hip D@0:6 U@0:6', '#d2824f')], [4080.2, -706.4, villa('Hip', '#cf7f55')],
   [4092.4, -635.7, villa('W D@4:4.5', '#d0803f')], [4085.8, -583, villa('Hip U@-1:7 D@-7:3.5 D@7:3.5', '#dc8f55')], [3907.3, -582.2, villa('W', '#a98078', { pitch: 0.6 })],
   [4058.2, -543.6, glasshouse([4062.7, -544.2, 4055, -546.9, 4053.7, -543, 4061.4, -540.2]), 5], [4070.4, -534.8, glasshouse([4064.7, -535.5, 4073.8, -530.3, 4076, -534, 4066.9, -539.2]), 5],
-  // The office: the pavilion at the street, the northern wing, the middle, two wings round a court, glass between them, the head in the east.
+  // The office: the pavilion at the street, the northern wing, the middle, two wings round a court with the head in the east, glass between them.
   [3972.1, -1919.2, office()], [4000.1, -1918, office()],
   [3981.4, -1903.2, office({ noPlant: 1, works: [{ at: [3982.5, -1907.5, 3992.7, -1911.5, 3996.8, -1901, 3986.5, -1897], skin: 'glass', walls: 3.6, rise: 3.6, hip: 0.5 }] })],
-  [4003.3, -1881.7, office()], [4008.3, -1894.2, { style: MODERN, walls: ['#8fa5ac'], roof: 'flat', felt: '#8fa5ac', noPlant: 1, works: [{ at: [4003, -1889, 4005, -1889.6, 4015.5, -1899.4, 4001.5, -1894.6], skin: 'glass', walls: 1, rise: 2.4, hip: 0.5 }] }], [4026.8, -1905.5, office()],
+  [4007, -1887.4, office()], [4008.3, -1894.2, { style: MODERN, walls: ['#8fa5ac'], roof: 'flat', felt: '#8fa5ac', noPlant: 1, works: [{ at: [4003, -1889, 4005, -1889.6, 4015.5, -1899.4, 4001.5, -1894.6], skin: 'glass', walls: 1, rise: 2.4, hip: 0.5 }] }],
 ];
 
 export const { LOOKS, named } = nameLooks('torpaHospital', HOUSES);
 export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]) b.gables = LOOKS[b.look].gables;
+  for (const b of buildings) {
+    if (!LOOKS[b.look]) continue;
+    b.gables = LOOKS[b.look].gables;
+    if (LOOKS[b.look].sheet === SLATE_GREY) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
+  }
   return found;
 }
