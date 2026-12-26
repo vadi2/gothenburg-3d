@@ -1,0 +1,22 @@
+# The works, the bus depot, the school and the hotel by the golf course on Hisingen (T65)
+
+x -2000 to -1000, z -4380 to -3450, and x -1700 to -1000 north of that to the edge of the game's ground. Until 26 December plain boxes of `outskirts.js` on bare ground.
+The houses are made by `pipeline/western_villas.py` from `pipeline/far/hokalla.json` and are in `public/data/far-houses.json`. The looks of the large ones: `src/buildings/districts/hokalla.js`. Yards, courts, cars and what stands in the yards:
+`src/yards/far/hokalla.js`. The buses: `src/traffic/bus-depots-north.js`, drawn by `src/features/standing-lorries.js`.
+
+## Measured or read off
+- **Outlines and eaves**: the city's base map and its height model. **Roofs, solar cells, yards, bays, courts, stacks, buses**: the city's aerial photo of 2025 (CC0), to about half a metre.
+- **The school** (-1500, -4520): an old brick house under tiles, a hall for sports, a low wing with four boxes of light on its northern slope, and a house of 12 m with six north lights. Circles are painted on the yard round trees and round patches of rubber.
+- **The works between the street and the main road** (-1600 to -1450, -4450 to -3850): flat pale and dark roofs, two under solar cells, one hall in the shape of a cross; machines for hire round three white tents; two halls for tennis with a clay court and three pale ones outside.
+- **A course for miniature golf** with 19 lanes (-1712, -4010) and a house under orange tiles beside it.
+- **The hotel** (-1320, -4060): a square house of 16 m, a low one of dark sheet in the north, lawn on the roofs between them, a pool in the yard; a house with stonecrop on its roof across the road (-1218, -4118). The golf course's own house (-1267, -4300) has solar cells on every part and a round southern end.
+- **The bus depot** (-1500 to -1265, -3840 to -3590) and three more yards for buses south and east of it: 137 buses, each where it stood.
+- **The yard for stone** (-1210, -3640): stacks in rows across it, bays for sand and gravel in its south-eastern corner.
+- **The football ground** (-1040, -3650): two artificial pitches with white lines, one of grass north of them, and the long flat club house with solar cells.
+- **The villas** west of the main road and on the hill (-1920, -3530): roofs read one by one.
+
+## Guesses
+- **Every wall**: no photo of them was at hand. Colours, brick, windows and doors are made up.
+- Heights of what stands in the yards, and each single piece in a heap or a row of stacks: only where the row runs is read off. How high the masts and the fences are.
+- In which bays the cars stand; how many there were in a row was counted. The buses are all 12 m long and in one colour each; the real ones are white and blue, and some are longer.
+- Garden paths from the gates to the doors are not in the open data and are left out; drives are there.

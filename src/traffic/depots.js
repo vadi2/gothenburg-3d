@@ -1,6 +1,8 @@
 // What stands on the depots of Ringön and Gullbergsvass: lorries, trailers, buses, vans and cars, read by eye off the city's aerial photo of 2025 (CC0).
 // Whatever stands under the canopy of the haulier's hall there, stands in front of it here: in the game the canopy is part of the hall.
 // The containers and stacks between them are in src/yards/goods-rows.js. Placed by src/features/standing-lorries.js. In m, x and z.
+import { NORTHERN_BUSES } from './bus-depots-north.js';
+
 const WHITE = '#e2e3e1', PALE = '#cfc6b2', GREY = '#8f9598', YELLOW = '#d3a62c', BLUE = '#1f3f6e', LIGHT_BLUE = '#7fa9c4', RED = '#8e1b1f', DARK = '#2a323b';
 
 // x, z of the rear end and of the front; colour of the cab, and of the semitrailer. Without the second colour: a lorry in one piece, 10 m long.
@@ -22,6 +24,7 @@ export const TRAILERS = [
 ];
 // The same of the buses in the yard south of the hall in Gullbergsvass, which waited there for their next turn.
 export const BUSES = [
+  ...NORTHERN_BUSES, // by the golf course on Hisingen (T65)
   [873.2, -768.3, 879.8, -758.2, WHITE], [876.8, -770.6, 883.4, -760.6, WHITE], [880.9, -773.3, 887.4, -763.3, WHITE], [884.2, -775.5, 890.7, -765.4, WHITE], [887.0, -777.4, 893.5, -767.3, WHITE], [891.1, -780.1, 897.6, -770.0, WHITE], [896.9, -784.0, 903.4, -773.9, WHITE],
   [767.3, -694.5, 774.7, -682.2, LIGHT_BLUE], [771, -695, 777.3, -685, WHITE], [774, -697, 780.2, -687, WHITE], [776.5, -700, 784, -688.5, LIGHT_BLUE], [782, -703.5, 789.5, -692.5, WHITE],
   [824.5, -754, 832.5, -742, BLUE], [796, -734, 803.5, -722, DARK], [854.8, -697, 862.8, -687.3, WHITE], [861.5, -701.5, 869.5, -689, DARK], [867.5, -703.7, 874.7, -694, WHITE],

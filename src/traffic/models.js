@@ -33,7 +33,7 @@ export const SPECS = {
   bus: {
     L: 12, W: 2.55, H: 3.02, sill: 0.3, nose: 0.98, cowl: 1.06, tail: 1.12, square: 10, cabin: [5.96, -5.96], roof: [5.6, -5.88], lean: 0.08, upright: 0,
     panes: [[5.35, 4.62], [4.52, 3.06], [2.96, 1.5], [1.4, -0.06], [-0.16, -1.62], [-1.72, -3.18], [-3.28, -5.3]], doors: [], rearPane: true,
-    axles: [3.3, -3.1], tyre: 0.48, seat: 4.75, eyes: 1.9, bus: true,
+    axles: [3.3, -3.1], tyre: 0.48, seat: 4.75, eyes: 1.9, bus: true, tall: true,
   },
 };
 

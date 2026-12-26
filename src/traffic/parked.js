@@ -25,7 +25,7 @@ const LIFT = 0.08, TILE = 400;           // m: asphalt of the bays above the gro
 const PAINT_REACH = 130;                // m from the camera
 const ROOM = 260, ROOM_NEAR = 16, ROOM_PAINT = 1400; // at a time: cars of a type, those with an interior, painted lines
 const NEAR = { standard: 10, cinematic: 45 }, PLAIN = { standard: 45, cinematic: 120 };
-const TINY = { standard: 110, cinematic: 230 }, ROOM_TINY = 1500, ROOM_CRATES = 100; // from here on all are drawn with one shape of some 60 triangles, without a shadow, and from HAND_OVER on by parked-far.js
+const TINY = { standard: 110, cinematic: 230 }, ROOM_TINY = 1500, ROOM_CRATES = 160; // from here on all are drawn with one shape of some 60 triangles, without a shadow, and from HAND_OVER on by parked-far.js
 const PEOPLE = new Set([PART.SKIN, PART.HAIR, PART.SHIRT]);
 const PITCH = 5.9, STRIP = 2.05;        // m along the kerb per car, and of the street's width that they take
 const ONE_WAY = 2.6;                    // m: half the width of the narrowest street with parked cars, one-way with one lane
