@@ -1003,7 +1003,7 @@ export const extruder = {
           t.setNormal(ay * e, 1, ax * e);
           for (const [u, v] of [[us[1], low], [us[0], low], [us[0], high], [us[1], high]]) {
             const x = cx + ax * u + ay * v * hw * e, y = cy + ay * u - ax * v * hw * e;
-            t.vert(x, yE + roofAt(roof.planes, x, y) + 0.1, -y, u, v * hw, 0, 0);
+            t.vert(x, yE + roofAt(roof.planes ?? roof.box.planes, x, y) + 0.1, -y, u, v * hw, 0, 0);
           }
           t.quad();
         }
@@ -1360,7 +1360,7 @@ export const extruder = {
         return { kind: 'wings', wings, eaves: eavesFor(rise) };
       }
       if (look?.turn) {
-        const wings = turnedWings(look.turn, own ?? 0.42);
+        const wings = turnedWings(look.turn, own ?? 0.42, look.hips);
         return { kind: 'wings', wings, box: wings[0], eaves: eavesFor(wings[0].rise) };
       }
       if (look?.wings && rings.length === 1) {
