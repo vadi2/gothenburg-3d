@@ -65,13 +65,13 @@ const OWNERS = [
 ];
 /** The way the lanes lie from their garages: the rows turn along the hill. */
 const TURNS = [[-1000, -0.5, 0.87], [-660, 0, 1], [-515, 0.3, 0.95]]; // from this z on, [east, north]
-const GATES = Object.fromEntries(TURNS.flatMap(([, x, y], i) => [[`${i}N`, [x, y]], [`${i}S`, [-x, -y]]]));
+const GARAGE = { style: PLAIN, plain: 1, walls: ['#7f3f31', '#d9d5c8', '#8a949a'], roof: 'flat', noPlant: 1 };
 export const LOOKS = {
   ...BIG,
   // Works and shops: walls by lot, since no photo shows them; the roofs keep the colour they have in the aerial photo
   biskopWorks: { style: INDUSTRY, walls: ['#c9ccca', '#b9bdbd', '#dcdcd6', '#a08372', '#8f9aa1', '#c6b48f'], roof: 'flat' },
-  // Garages in pairs before those homes, doors to the lane, or the other way where one stands behind another
-  ...Object.fromEntries(Object.entries(GATES).map(([name, gates]) => [`vaderhattGarage${name}`, { style: PLAIN, plain: 1, walls: ['#7f3f31', '#d9d5c8', '#8a949a'], roof: 'flat', noPlant: 1, gates }])),
+  // Garages in pairs before those homes, doors to the lane; a store squeezed in behind one has a small door on a free side
+  ...Object.fromEntries(TURNS.map(([, x, y], i) => [`vaderhattGarage${i}`, { ...GARAGE, gates: [x, y] }])), vaderhattStore: GARAGE,
   // Two homes each, east of the towers, and the garages between them
   biskopTwin: { style: LAMELLA, walls: YELLOW, ...BRICKS, plain: 1, roof: 'gabled', pitch: 0.42, tiles: 1, sober: 1 },
   biskopTwinGarage: { style: PLAIN, plain: 1, walls: ['#ddd9cc'], roof: 'flat', noPlant: 1, gates: [-0.8, 0.6] },
@@ -96,12 +96,12 @@ export function settle(buildings) {
     here.push(b);
     if (!b.look) {
       if (b.c === 'terrace') homes.push([x, z, b]);
-      b.look = { garage: x < -4735 ? `vaderhattGarage${TURNS.findLastIndex((t) => z > t[0])}N` : 'biskopTwinGarage', semidetached_house: 'biskopTwin' }[b.c] ?? (z > -215 && b.h >= 34 ? 'biskopWorks' : undefined);
+      b.look = { garage: x < -4735 ? `vaderhattGarage${TURNS.findLastIndex((t) => z > t[0])}` : 'biskopTwinGarage', semidetached_house: 'biskopTwin' }[b.c] ?? (z > -215 && b.h >= 34 ? 'biskopWorks' : undefined);
       if (b.look) found++;
     }
     if (LOOKS[b.look]) b.rs = LOOKS[b.look].roof; // as in the photo; the map has none
   }
-  for (const b of here) if (/^vaderhattGarage/.test(b.look) && !freeBefore(b, here, LOOKS[b.look].gates, 0.5)) b.look = b.look.replace('N', 'S');
+  for (const b of here) if (/^vaderhattGarage/.test(b.look) && !freeBefore(b, here, LOOKS[b.look].gates, 0.5)) { b.look = 'vaderhattStore'; b.c = 'shed'; }
   // Two homes share a chimney: along a row every other one is the mirror image of the one before, unless a garage or an annexe stands before its door.
   const ends = [], way = (b, to, at, first) => [first, 1 - first].find((m) => freeBefore(b, here, to, (m ? UNIT - at : at) / UNIT));
   for (const [x, z, b] of homes.sort((p, q) => p[0] - q[0])) {
