@@ -68,6 +68,7 @@ function works(p, f, drop) {
     const y = headTop(0, z), M = MID + s * 0.9;
     f.quad(EDGE, [a, y, z], [b, y, z], [b, y + 0.6, z], [a, y + 0.6, z], [0, 0, s]); f.quad(hex, [a, y + 0.6, z], [b, y + 0.6, z], [b, y + 1.65, M], [a, y + 1.65, M], UP); f.quad(DOME, [a, y + 1.65, M], [b, y + 1.65, M], [b, y + 2.05, MID], [a, y + 2.05, MID], UP);
   }
+  for (const [x, s] of [[8, -1], [111.9, 1]]) f.quad(EDGE, [x, 24.3, 7.25], [x, 24.3, 9], [x, 25.77, 9], [x, 24.98, 7.25], [s, 0, 0]);
   for (const [x, s] of [[CROWN[0], -1], [CROWN[1], 1]]) wallZ(x, s, CROWN.slice(2), HEAD, 27.6);
   for (const [z, s] of [[CROWN[2], -1], [CROWN[3], 1]]) { wallX(z, s, CROWN[0], CROWN[1], HEAD, 27.6); rows(f, alongX(z, s), [61.6, 63.8], [26.1], 0.9, 0.9, 1, 1); }
   hip(f, CROWN, 27.8, 0.7, 0.4);
@@ -127,7 +128,7 @@ function oldHall(p, f, { foot, wallX, wallZ, plinth }) {
     f.quad(COPING, G(a, ya, 0.3), G(b, yb, 0.3), G(b, yb, -0.6), G(a, ya, -0.6), UP); f.quad(COPING, G(a, ya - 0.28, 0.3), G(b, yb - 0.28, 0.3), G(b, yb, 0.3), G(a, ya, 0.3), G.n); f.quad(OLD, G(a, ya - 0.28, 0.3), G(b, yb - 0.28, 0.3), G(b, yb - 0.28), G(a, ya - 0.28), DOWN);
   }
   for (const [z, s] of [[49.8, -1], [55.4, 1]]) f.quad(COPING, G(z, 16.4, 0.3), G(z, 18.6, 0.3), G(z, 18.6, -0.6), G(z, 16.4, -0.6), [0, 0, s]);
-  wallX(68.1, 1, W, W + 0.5, foot, 11.2, OLD); wallX(HALL, -1, W, W + 0.5, 14, 14.2, OLD);
+  wallX(68.1, 1, W, W + 0.5, foot, 11.2, OLD); wallX(HALL, -1, W, W + 0.5, 14, 14.2, OLD); wallX(HALL, 1, W, W + 0.5, 14, hallTop);
   // Bricks laid out in steps along the slope, each a little lower than the one before.
   const steps = [[HALL, 46, 13.2], ...range(5).map((i) => [46 + i * 1.12, 47.12 + i * 1.12, 13.8 + i * 0.5]), [51.6, 53.7, 16.7], ...range(13).map((i) => [53.7 + i * 1.12, 54.82 + i * 1.12, 15.8 - i * 0.5])];
   for (const [a, b, y] of steps) { const cuts = [a, ...[49.8, 55.4, 67.2].filter((c) => c > a && c < b), Math.min(b, 68.1)]; for (const i of range(cuts.length - 1)) { const [t0, t1] = [cuts[i], cuts[i + 1]]; f.quad(OLD, G(t0, y, 0.14), G(t1, y, 0.14), G(t1, line(t1 - 0.001) - 0.2, 0.14), G(t0, line(t0 + 0.001) - 0.2, 0.14), G.n); } ledge(f, G, DEEP, a, Math.min(b, 68.1), y - 0.16, y, 0.18); }
@@ -208,7 +209,7 @@ function southSide(p, f, { foot, wallX, wallZ, plinth }) {
     for (const [t, y, h] of [[83.3, 7.4, 1.5], [78.8, 7.4, 1.5], [76.8, 7.4, 1.5], [78.8, 4.8, 1.3], [76.8, 4.8, 1.3], [83.3, 3, 0.8], [78.8, 3, 0.8], [76.8, 3, 0.7]]) win(f, R, t, y, 1.25, h, 2, 1);
     for (const [t, y, h] of [[81, 7.4, 1.5], [83.3, 4.8, 1.3], [81, 4.8, 1.3]]) field(f, R, DEEP, t - 0.65, t + 0.65, y, y + h, 0.02);
     leaf(f, R, 81.3, 1.1, 2.1); field(f, R, GATE, 76.3, 79.6, 0, 2.4, 0.05); }
-  { const [x0, x1, z1] = TAIL, P = alongX(z1, 1); house(TAIL, 15, DEEP, { edge: EDGE }); wallX(SOUTH, -1, x0, x1, 14, 15, DEEP); p.block(x0, x0 + 1.1, 15, 15.6, 68, 70, DEEP); p.block(116.7, 118.7, foot, 1.2, z1, 77.7, PLINTH); field(f, P, FRAME, 116.9, 118.5, 1.2, 3.7, 0.04); field(f, P, GATE, 117, 118.4, 1.2, 3.6, 0.06); }
+  { const [x0, x1, z1] = TAIL, P = alongX(z1, 1); house(TAIL, 15, DEEP, { edge: EDGE }); wallX(SOUTH, -1, x0, x1, 14, 14.75, DEEP); p.block(x0, x0 + 1.1, 15, 15.6, 68, 70, DEEP); p.block(116.7, 118.7, foot, 1.2, z1, 77.7, PLINTH); field(f, P, FRAME, 116.9, 118.5, 1.2, 3.7, 0.04); field(f, P, GATE, 117, 118.4, 1.2, 3.6, 0.06); }
 }
 /** The door from the plastered block to its stair, at height y. */
 const leafAt = (f, P, t, y) => field(f, P, GATE, t - 0.5, t + 0.5, y, y + 2.1, 0.05);
