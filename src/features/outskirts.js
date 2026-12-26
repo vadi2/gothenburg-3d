@@ -127,6 +127,7 @@ async function build(ctx, { add, pause: rest }) {
   if (!res.ok) throw new Error(`data/outskirts.bin: ${res.status}`);
   const cemeteries = farCemeteries(ctx), parkland = farParks(ctx), data = withHedges(read(await inflate(await res.arrayBuffer())), [...FAR_HEDGES, ...await surveyedHedges]);
   const { extent_m: [west, south, east, north] } = await ctx.load('meta');
+  await ctx.farPaving; // far-paving.js: no trees there
   await pause();
   const { THREE, scene } = ctx, inner = ctx.terrain, river = waterBeyond(inner), ring = landAround(data, inner, river);
   /** How far beyond the play area, m. */
@@ -155,7 +156,7 @@ async function build(ctx, { add, pause: rest }) {
   const groundAt = (x, z) => (inGrid(x, z) ? undefined : drawnAt(x, z)); // where the city's terrain does not reach
   ctx.edgeTrees = [];
   const singles = await singleTrees();
-  await plantSingles(ctx, singles, { cellAt, beside, groundAt, pause, chance: rng(1987), shut: (x, z) => onTrack?.(x, z) || ctx.farPlayAt?.(x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building') });
+  await plantSingles(ctx, singles.filter((t) => (t.surveyed && t.high) || !ctx.onFarPaving?.(t.x, t.z)), { cellAt, beside, groundAt, pause, chance: rng(1987), shut: (x, z) => onTrack?.(x, z) || ctx.farPlayAt?.(x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building') });
   await sowTrees(ctx, data, cellAt, out, beside, groundAt, kept, gapsBetween(singles), pause);
   const lot = rng(1864);
   for (const [x, z, tall, evergreen] of places.flatMap(({ trees }) => trees)) ctx.edgeTrees.push([x, z, tall * 0.7, tall, evergreen, lot(), lot() * 6.28, groundAt(x, z)]);
@@ -284,7 +285,7 @@ export function read(buf) {
 }
 
 /** The hedges of far-hedges.json as lines of [x, z], m. */
-const linesOf = ({ unit, hedges }) => hedges.map((p) => {
+export const linesOf = ({ unit, hedges }) => hedges.map((p) => {
   const line = [];
   for (let i = 0, x = 0, z = 0; i < p.length; i += 2) line.push([(x += p[i]) * unit, (z += p[i + 1]) * unit]);
   return line;

@@ -51,7 +51,7 @@ const odd = houses.filter((b) => !(b.h >= 18 && b.h < (near(boxMiddle(b.r[0]), T
 check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, the boiler house up to 45${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
 
 // A place of pipeline/western_villas.py is four files: what is asked for, its houses, those in far-houses.json, and the ground here without plain boxes and hedges made up
-const PLACES = 'pipeline/far/', places = existsSync(PLACES) ? readdirSync(PLACES).filter((f) => f.endsWith('.json') && !f.endsWith('-houses.json')).map((f) => f.slice(0, -5)) : [];
+const PLACES = 'pipeline/far/', places = existsSync(PLACES) ? readdirSync(PLACES).filter((f) => f.endsWith('.json') && !/-(houses|paving).json$/.test(f)).map((f) => f.slice(0, -5)) : [];
 const shapes = new Set(houses.map((b) => String(b.r[0]))), unfinished = places.filter((p) => {
   const list = `${PLACES}${p}-houses.json`, ground = `src/yards/far/${p}.js`;
   return !existsSync(list) || !JSON.parse(readFileSync(list, 'utf8')).every((b) => shapes.has(String(b.r))) || !existsSync(ground) || !/BUILT/.test(readFileSync(ground, 'utf8')) || !/HEDGED/.test(readFileSync(ground, 'utf8'));

@@ -35,7 +35,7 @@ import { COURT_PHOTOS, courtPhoto } from '../yards/court-photos.js';
 import { far } from '../yards/far.js';
 import { GAMLESTADEN_LINES, GAMLESTADEN_RINGS } from '../yards/gamlestaden-north-yards.js';
 
-const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
+export const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
 const SIDE = 5;                  // m: no triangle has a longer side, so that they follow the ground
 const PARKED = 0.08;             // m: what parked.js adds to the height of every car
 const SUNK = 0.5;                // m: how deep the blocks go into the ground, which slopes
@@ -247,7 +247,7 @@ function standing(ctx, material) {
 }
 
 /** The corners of triangles, those with a side longer than SIDE halved until none is left. Both neighbours of a side halve it at the same point. */
-function* cut(p) {
+export function* cut(p) {
   const todo = [];
   for (let i = 0; i < p.length; i += 9) todo.push([0, 3, 6].map((k) => [p[i + k], 0, p[i + k + 2]]));
   while (todo.length) {
