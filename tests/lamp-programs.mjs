@@ -51,7 +51,7 @@ try {
   }, PLACES);
   check('the lamps are lit now', found.lit > 0.5 && found.lamps > 0, `${found.lamps} real lights`);
   check('no program is built a second time because of them', !found.again.length, `${found.before} before; ${found.again.join(', ')}`);
-  check('nor a new one for what is only near by', !found.other.some((n) => /from-above|gantry|nordstan/.test(n)), found.other.join(', '));
+  check('nor a new one for what is only near by', !found.other.some((n) => /from-above|gantry|nordstan|tram-|platform/.test(n)), found.other.join(', '));
   check('no errors', !errors.length, errors.join('\n'));
 } finally {
   await browser.close();
