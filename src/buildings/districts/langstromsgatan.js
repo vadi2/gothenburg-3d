@@ -27,6 +27,7 @@ export const LOOKS = {
   langShops: { style: LAMELLA, felt: '#b37f70', walls: ['#c9c8c1'], roof: 'flat', cap: '#6f8a78', board: 0.4, plain: 1 },
 };
 
+LOOKS.langPinkArms = withPanels(-3862, -2162.5, LOOKS.langPinkBrick);
 LOOKS.langPinkSun = withPanels(-3870.6, -2125.6, LOOKS.langPinkBrick);
 LOOKS.langCreamSun = withPanels(-3874.3, -2052.2, LOOKS.langCreamBrick);
 
@@ -38,7 +39,7 @@ const HOUSES = [
   [-3959, -1737, 'langRed'], [-3922, -1746, 'langSage'], [-3943, -1690, 'langMint'], [-3858, -1663, 'langSage'], [-3896, -1652, 'langMint'],
   [-3933, -1641, 'langMint'], [-3850, -1614, 'langRed'],
   [-3916, -2091, 'langPoint'], [-3913, -1904, 'langPoint'], [-3873, -1708, 'langPoint'],
-  [-3870.6, -2125.6, 'langPinkSun'], [-3862, -2162.5, 'langPinkBrick'], [-3874.3, -2052.2, 'langCreamSun'], [-3871, -2015.6, 'langCreamBrick'], [-3856.3, -2015.5, 'langCreamBrick'], [-3859.5, -1839, 'langWhiteBrick'], [-3851.9, -1876.4, 'langWhiteBrick'],
+  [-3870.6, -2125.6, 'langPinkSun'], [-3862, -2162.5, 'langPinkArms'], [-3874.3, -2052.2, 'langCreamSun'], [-3871, -2015.6, 'langCreamBrick'], [-3856.3, -2015.5, 'langCreamBrick'], [-3859.5, -1839, 'langWhiteBrick'], [-3851.9, -1876.4, 'langWhiteBrick'],
   [-3730, -1957, 'langHotel'], [-3776, -1957, 'langHotel'], [-3822, -1958, 'langHotel'], [-3799, -1882, 'langHotel'], [-3753, -1882, 'langHotel'], [-3816, -1882, 'langShops'],
 ];
 

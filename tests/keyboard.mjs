@@ -92,6 +92,7 @@ try {
   check('the same without a flight', (await mode()) === 'ride', await mode());
 
   const shown = () => page.evaluate(() => [...document.querySelectorAll('#hud-help li')].map((li) => [...li.querySelectorAll('kbd')].map((k) => k.textContent).join(' ') + ': ' + li.lastChild.textContent));
+  await frames(3); // the list takes over a new mode in the next frame, and a landing without a flight is over sooner
   await taken('KeyH', 'h');
   const riding = await shown();
   check('the list shows the keys while riding', ['M: Map', 'V: Sound', 'F Esc: Fly over the city', 'T: Time and weather'].every((k) => riding.includes(k)), riding.join(', '));
