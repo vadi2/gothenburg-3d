@@ -40,6 +40,9 @@ export function heightField({ cols, rows, cell, x0, z0, h, pavedMap, fine }) {
   return { cols, rows, cell, x0, z0, h, pavedMap, fine, heightAt, normalAt, filledAt };
 }
 
+/** Does the grid reach this place? */
+export const onGrid = ({ cols, rows, cell, x0, z0 }, x, z) => x >= x0 && z >= z0 && x <= x0 + (cols - 1) * cell && z <= z0 + (rows - 1) * cell;
+
 /** The value at fu, fv (0..1) in patch p of `d`, which has (N + 1)^2 values per patch. */
 function between({ N }, d, p, fu, fv) {
   const u = fu * N, v = fv * N, c = Math.min(u | 0, N - 1), r = Math.min(v | 0, N - 1), k = (p * (N + 1) + r) * (N + 1) + c;
@@ -54,7 +57,7 @@ function between({ N }, d, p, fu, fv) {
 export function fineHeights(buf, cols, rows) {
   const [count, N] = new Uint32Array(buf, 0, 2), cells = new Uint32Array(buf, 8, count), side = N + 1, n = count * side * side, from = 8 + 4 * count;
   if (buf.byteLength !== from + 2 * n) throw new Error(`terrain-fine.bin: ${buf.byteLength} bytes, expected ${from + 2 * n}`);
-  const low = new Uint8Array(buf, from, n), high = new Uint8Array(buf, from + n, n), d = new Float32Array(n), at = new Uint16Array(cols * rows), above = new Int32Array(side);
+  const low = new Uint8Array(buf, from, n), high = new Uint8Array(buf, from + n, n), d = new Float32Array(n), at = new Uint32Array(cols * rows), above = new Int32Array(side);
   for (let p = 0, k = 0, i = 0; p < count; p++) {
     at[i += cells[p]] = p + 1;
     above.fill(0);

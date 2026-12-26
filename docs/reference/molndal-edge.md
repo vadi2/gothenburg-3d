@@ -18,15 +18,17 @@ Works, shops and offices are different: by the game's own rule their floor was l
 script begin at the middle height of the ground along their walls. Ten more are built into a bank (`BANKS`, `LOWER`): they begin at the lower street and are higher by what that takes, so their roofs stay where they were.
 That they have storeys down there is a guess; the photo shows roofs only.
 
+Since 25 December the same script does Gruvgatan, Bifrost and Bosgården (T62). There the garages beside villas have a floor level with the ground before their gates; where the slope is too steep for that, 0.7 m of the wall stays free uphill.
+
 ## The works round Flöjelbergsgatan, (2660, 3530) to (2855, 3865)
 
 Off the photo of 2021, `src/buildings/districts/flojelbergsgatan.js`:
 
 | House | Roof | Guess |
 |---|---|---|
-| (2718, 3674), the long house | ridge along it, pale pink to the west, red-brown to the east, vents beside the ridge | walls ochre, as the bit of its northern gable that the photo shows |
+| (2718, 3674), the long house | ridge along it, one orange-red on both sides: the sun of the photo, from the south-west, makes it pale pink to the west and red-brown to the east; vents beside the ridge | walls ochre, as the bit of its northern gable that the photo shows |
 | (2705, 3647) | flat and red, a grey patch in the south-east left out | pale blue-grey walls, seen at its northern edge |
-| (2752, 3674) | grey to the west, dark brown to the east; its red edges left out | walls |
+| (2752, 3674) | orange-red to the west with a large grey field on it, dark brown to the east; the grey roof of a box on the eastern side left out | walls |
 | (2785, 3724) | pale green, a long box with lights on top, a lower one at the north end, panels at the south | height of the boxes, 1.8 and 1.2 m |
 | (2821, 3790) | the northern half grey, the southern one white, a stair house at the east side | how much higher the white half is, 0.5 m |
 | (2730, 3752) | slate grey, a long ridge with a hip in the east and a wing to the south; a low dark lean-to in the corner (`pipeline/blocks/flojelbergsgatan.py`) | red brick, lean-to 3.4 m |
@@ -79,3 +81,35 @@ those where a lane of the game runs. The play yard at (2535, 4247) is as small a
 | (2466, 3705), the brick office round a court | terracotta sheet; a flat grey strip lies on the western wing; the court is paved, bays before the southern front | height of the strip, 1 m above the ridge |
 
 The five are in `pipeline/molndal-edge-south.json`; where they stand the game had four plain boxes. Not done: the open store between the two long sheds (2790, 4648), the lorries.
+
+`src/buildings/districts/molndal-south-roofs.js`, off the same photo:
+
+| Roof | Seen | Guess |
+|---|---|---|
+| (2930, 4443), offices round a court | white roof over the hall in three pieces, four fields of solar panels, two rows of plant with a house between them, small vents | heights, 1 to 2.2 m. The low pale house in the court with nine boxes on it (2931, 4442) is missing |
+| (2947, 4522), works | some fifty square vents, a field of smaller things on dark ground, four ducts, three houses for plant, coolers, a passage that crosses the eastern part | heights, 0.5 to 3 m. The passage goes on across the yard and the street in truth, here it ends with the roof |
+| (2867, 4106), a hall in three parts | dark felt, ten long roof lights, vents; pale offices along its western end | the offices are 8 m higher than the hall by their shadow, to 2 m |
+| (2965, 4612), a deck for cars | nine gaps along the northern edge, two walls, four huts, 22 cars where they stood that day | the bays' lines are worn: how many; open sides between bands, four decks from the lower road, the roof 5 m above the upper one. The ramp along the south is part of the roof |
+
+The school in the wood (2133, 4016): asphalt from its eastern wall to the edge of the court, which stands on a wall with a fence (`src/yards/traced-fences.js`). In truth the court is level and the wall over 2 m high; the ground of the game slopes there.
+
+Smaller things, off the same photo: the white shelter in the car park at (2666, 3651) (its height of 4.2 m, the posts and the glass along one side are guesses); the sawtooth hall at (2922, 4366) is pale grey with six dark ridges; the long shed at (2801, 4636) has pale sheet to the west and grey to the east; the yellow house at (2415, 3745) has pale boxes along its ridge, no windows in its roof, and five lawns between the ways to its doors (`pipeline/front_lawns.py`).
+
+## The street east of the motorway, z 3920 to 4400
+
+`src/buildings/districts/mill-street-roofs.js`, off the photo of 2021; heights by the shadows.
+
+| House | Seen | Guess |
+|---|---|---|
+| (2921, 4011), the long house | a storey more, 3.2 m, over the middle of its western side, half under darker felt; two groups of plant north and south of it | its windows |
+| (2958, 4142), the hall south of it | one grey roof in two parts, coolers at the joint. Nothing red, as the game had it | grey sheet on the walls |
+| (2958, 4097), the gatehouse | orange tiles, the ridge along it, grass on two sides | pale render |
+| (2873, 4258), the large hall | dark felt in bands from wall to wall, about 7.5 m each; a white group of plant in the middle, a row of it along the western wall | that the bands are low ridges, 0.55 m |
+| (2892, 4170) and the office at its end (2863, 4178) | a bare roof with two worn seams; the office throws a shadow 6 m longer than the hall's roof is high, so it is 14 m, not 5 | four floors |
+| (2879, 4372) | a low hipped roof, 10 m to the ridge | |
+| (2976, 4216), (2981, 4287), (2994, 4286) | plant and a pale court; vents only; a pale roof | that the court is glazed |
+
+North of the long house lies no hall but a yard for cars with a wall round it (2900, 3950). The bays before the long house are left out: the ground of the game falls 1.7 to 2.3 m over the length of a bay there.
+
+**Cars that stood as houses.** All 178 outlines under 110 m2 that are no villas, and those under 260 m2, looked at one by one on the photo: 19 lay on cars, lorries, empty bays, lawns or bare asphalt, and are `gone` in
+`pipeline/molndal-edge-sheds.json`; two garages stood 2 and 4 m beside their roofs and are `moved`.

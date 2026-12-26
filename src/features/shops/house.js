@@ -3,10 +3,11 @@
 import { balconySides, lookSides, pairBays } from '../../buildings/attached.js';
 import { classify, chance, storeys } from '../../buildings/classify.js';
 import { doorBay } from '../../buildings/openings.js';
-import { inside, orient, outsideCorner, signedArea, toSegment } from '../../buildings/shapes.js';
+import { inside, orient, signedArea, toSegment } from '../../buildings/shapes.js';
 import { LOOKS } from '../../buildings/suburbs.js';
 import { AVENYN, AVENYN_WIDTH, footAt, SEEN } from '../../buildings/colours.js';
-import { BAY, LAMELLA, LANDSHOVDING, MODERN, STONE, TIGHT_BAY, WOOD } from '../../buildings/styles.js';
+import { bayWarp, doorsOnWall, EVEN, yields } from '../../buildings/mapped-doors.js';
+import { BAY, baysOf, LAMELLA, LANDSHOVDING, MODERN, STONE, TIGHT_BAY, WOOD } from '../../buildings/styles.js';
 import { SIGN_ASPECT, STRIPES } from './atlas.js';
 import { letterGlass } from './lettering.js';
 
@@ -37,31 +38,9 @@ function styleOf(b, rings) {
 /**
  * Where a post-war block has its stacks of balconies, as extrude.js hangs them: [x, z, metres to either side]. It may count in more than is
  * drawn (over the door of a stairwell, on a wall against a neighbour, at a house near the limits of three and twelve floors), never less.
+ * What else a look draws along with a wall is measured there: src/buildings/overhangs.js.
  */
 export function balconiesOf(b) {
-  const art = LOOKS[b.look]?.art?.filter((a) => a.kind === 'front' && a.stacks);
-  return art?.length ? [...stacksOf(b), ...frontStacks(orient(b.r[0], true), art)] : stacksOf(b);
-}
-
-/** Those of the walls drawn after a photo, in the same form: see front() in districts/tower-fronts.js. */
-function frontStacks(r, art) {
-  const out = [];
-  for (let i = 0; i < r.length; i += 2) {
-    const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = Math.max(1, Math.floor(L / BAY[LAMELLA] + 0.25));
-    for (const a of art) {
-      if ((a.to && (dy * a.to[0] - dx * a.to[1]) / L < 0.9) || L < (a.min ?? 4) || L > (a.max ?? Infinity)) continue;
-      for (const [p, q] of a.stacks) {
-        const [u, v] = a.inner && outsideCorner(r, k) ? [1 - q, 1 - p] : [p, q];
-        const [from, to] = a.only ? [Math.round(u * bays) / bays, Math.max(Math.round(u * bays) + 1, Math.round(v * bays)) / bays] : [u, v], m = (from + to) / 2;
-        out.push([r[i] + dx * m, -r[i + 1] - dy * m, ((to - from) * L) / 2 + 0.1]);
-      }
-    }
-  }
-  return out;
-}
-
-/** Those one to so many bays: by the look's `balcony`, or by chance. */
-function stacksOf(b) {
   const rings = b.r.map((r, i) => orient(r, i === 0)), r = rings[0], j = chance(b), look = LOOKS[b.look];
   let rows; // [its options, the walls it hangs on], for every entry of a list
   if (look?.balcony) rows = [look.balcony].flat().map((own) => [own, lookSides(r, own).sides]);
@@ -71,13 +50,13 @@ function stacksOf(b) {
     if (floors < 3 || floors > 13) return [];
     rows = [[null, balconySides(r).sides]];
   }
-  const out = [];
+  const out = [], spare = b.doors?.length ? 1.7 : 0; // m: beside a door that a map has, windows and balconies move by up to half a bay
   for (const [own, sides] of rows) {
     const every = own?.every ?? (j < 0.5 ? 3 : 4), from = own?.from ?? 1;
     for (const i of sides) {
-      const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
+      const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = baysOf(L, BAY[LAMELLA]), bw = L / bays;
       const only = own?.at?.map((p) => Math.floor(p * bays)) ?? (own?.pairs && pairBays(L, bays, own.pairs)), end = Math.max(2, from ? bays - 1 : bays);
-      for (let q = from; q < end; q += every) if (!only || only.includes(q)) out.push([r[i] + dx * (q + 0.5) / bays, -r[i + 1] - dy * (q + 0.5) / bays, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) + 0.1]);
+      for (let q = from; q < end; q += every) if (!only || only.includes(q)) out.push([r[i] + dx * (q + 0.5) / bays, -r[i + 1] - dy * (q + 0.5) / bays, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) + 0.1 + spare]);
     }
   }
   return out;
@@ -92,7 +71,7 @@ export function houseOf(ctx, b) {
   if (b.mh) return null;
   const rings = b.r.map((r, i) => orient(r, i === 0)), f = rings[0], style = styleOf(b, rings);
   if (style !== LANDSHOVDING && style !== STONE && style !== WOOD) return null;
-  const arched = style === STONE && !!footAt(f[0], f[1]);
+  const own = LOOKS[b.look], arched = style === STONE && !!footAt(f[0], f[1]) && !(own && !(own.seed > 127)); // a look decides its own ground floor
   if (h > LOW && !arched && (style !== STONE || (chance(b) * 7.31) % 1 > KEPT)) return null; // one roll for the whole house: its shops look alike
   let base = -Infinity, lo = Infinity;
   for (let i = 0; i < f.length; i += 2) { const y = ctx.heightAt(f[i], -f[i + 1]); base = Math.max(base, y); lo = Math.min(lo, y); }
@@ -102,10 +81,10 @@ export function houseOf(ctx, b) {
   return {
     base, stone: style === STONE, arched, wood: style === WOOD,
     wall(ax, az, bx, bz) {
-      const L = Math.hypot(bx - ax, bz - az), bays = Math.floor(L / BAY[style] + 0.25);
+      const L = Math.hypot(bx - ax, bz - az), bays = baysOf(L, BAY[style]);
       if (!bays) return null;
-      const g = [ctx.heightAt(ax, az) - base, ctx.heightAt(bx, bz) - base];
-      const d = doorBay(bays, g[ccw ? 0 : 1], g[ccw ? 1 : 0], (j * 131 + L * 0.37) % 1);
+      const soil = (b) => { const m = ((ccw ? b : bays - 1 - b) + 0.5) / bays; return ctx.heightAt(ax + (bx - ax) * m, az + (bz - az) * m) - base; };
+      const d = doorBay(bays, soil, (j * 131 + L * 0.37) % 1);
       return { bays, bw: L / bays, door: d < 0 || ccw ? d : bays - 1 - d };
     },
   };
@@ -134,6 +113,22 @@ export function claddingOf(ctx, b) {
 export function bayOf(b) {
   const look = LOOKS[b.look];
   return look?.tight ? TIGHT_BAY : BAY[styleOf(b, b.r.map((r, i) => orient(r, i === 0)))] ?? 0;
+}
+
+/**
+ * Where the windows of a wall of flats from (ax, az) along (dx, dz) are, which stand aside for the doors on the map: from a part of `len` in even bays to
+ * metres along the wall. As extrude.js places them, but for the few doors that something stands before, and offices, whose windows count as even here.
+ */
+export function windowsOf(ctx, b) {
+  const even = (ax, az, dx, dz, len) => (s) => s * len;
+  if (!b.doors || !yields(styleOf(b, b.r.map((r, i) => orient(r, i === 0))), LOOKS[b.look]) || bayOf(b) !== BAY[LAMELLA]) return even;
+  const back = signedArea(b.r[0]) < 0; // extrude.js goes round the house the other way, and two doors in reverse order may end up elsewhere
+  return (ax, az, dx, dz, len) => {
+    const way = back ? { ax: ax + dx, ay: -az - dz, dx: -dx, dy: dz } : { ax, ay: -az, dx, dy: -dz };
+    const doors = doorsOnWall(b.doors, { ...way, L: len, bays: baysOf(len, BAY[LAMELLA]), reach: 0, base: 0, eaves: Infinity, floors: 1, heightAt: ctx.heightAt, clear: () => true, exact: true });
+    const { place } = doors.length ? bayWarp(doors) : EVEN;
+    return back ? (s) => (1 - place(1 - s)) * len : (s) => place(s) * len;
+  };
 }
 
 /** How high above its floor such a front ends: on a level between two rows of windows of the house, which lie `ROW` apart, or up to a metre above it. */
@@ -183,11 +178,23 @@ export function awning(t, atlas, c, hw, top, look, rolled, shuts) {
   t.k = 0; t.t = 0;
 }
 
-/** A shop in a landmark model, which has its own windows, lit rooms and doors: only awnings over the windows. Returns where the hanging sign may begin. */
-export function modelFront(t, s, { atlas, T, shuts, h }) {
-  const { head, axes } = s.house.model, top = head - s.y, look = Math.floor(h('s') * (CANVAS.length + 2)), rolled = h('ro') < 0.35;
+/** A shop in a landmark model, which has its own windows, lit rooms and doors: only awnings over the windows, and the name over the door. Returns where the hanging sign may begin. */
+export function modelFront(t, s, { atlas, T, late, night, shuts, h }) {
+  const { head, axes, name } = s.house.model, top = head - s.y, look = Math.floor(h('s') * (CANVAS.length + 2)), rolled = h('ro') < 0.35, hw = s.w / 2;
   if (h('a') < T.awning) for (const u of axes) awning(t, atlas, u, 0.78, top, look, rolled, shuts);
+  const sw = Math.min(hw - 0.1, Math.max(1.1, Math.min(1.9, 0.17 * s.w))), sh = sw / SIGN_ASPECT, y = top + (name?.up ?? 0.16 + sh);
+  if (y + sh < s.head) nameBoard(t, s, atlas, T, Math.max(sw - hw, Math.min(hw - sw, name?.u ?? s.house.door)), y, sw, sw + 0.03, name?.out ?? 0.095, late, night);
   return top + (axes.length ? 0.3 : 0.45); // over the awnings of a model that has its own
+}
+
+/** The name on a board as wide as `wide` to each side of `c`, at the height `y`, `out` from the wall; the lettering is `sw` wide to each side. */
+function nameBoard(t, s, atlas, T, c, y, sw, wide, out, late, night) {
+  const sh = sw / SIGN_ASPECT;
+  t.k = BOARD;
+  t.box(c - wide, c + wide, y - sh - 0.02, y + sh + 0.02, 0, out, T.bg, false, late);
+  t.coarse = true;
+  t.quad([[c - sw, y - sh, out + 0.005], [c + sw, y - sh, out + 0.005], [c + sw, y + sh, out + 0.005], [c - sw, y + sh, out + 0.005]], '#ffffff', atlas.signs[s.type][s.nameIdx], night || late);
+  t.coarse = false; t.k = 0;
 }
 
 /** Everything on the wall. `o`: { atlas, T, light, late, night, group, shuts, h, letters }. */
@@ -294,11 +301,7 @@ export function houseFront(t, panes, s, o) {
   // The sign: a small board over the door or in the middle, or one narrow band along the shop.
   const band = h('si') < 0.25, sw = band ? Math.min(1.45, hw - 0.1) : 1.02 + 0.3 * h('sw'), sh = sw / SIGN_ASPECT, y = rise + head + w + (capped ? CAP + 0.05 : 0.07) + sh;
   const c = band || h('sd') < 0.5 ? 0 : Math.max(sw - hw, Math.min(hw - sw, cx(door))), wide = band ? hw : sw + 0.03, out = boards ? 0.095 : 0.05; // clear of the battens
-  t.k = BOARD;
-  t.box(c - wide, c + wide, y - sh - 0.02, y + sh + 0.02, 0, out, T.bg, false, late);
-  t.coarse = true;
-  t.quad([[c - sw, y - sh, out + 0.005], [c + sw, y - sh, out + 0.005], [c + sw, y + sh, out + 0.005], [c - sw, y + sh, out + 0.005]], '#ffffff', atlas.signs[s.type][s.nameIdx], night || late);
-  t.coarse = false; t.k = 0;
+  nameBoard(t, s, atlas, T, c, y, sw, wide, out, late, night);
   if (boards) boardedWall(t, s, boards, Array.from({ length: n }, (_, i) => [cx(i), edge(i), i === door ? 0 : rise + sill - 0.09]), rise + head + w, y + sh + 0.12);
   return y + sh;
 }

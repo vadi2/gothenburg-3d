@@ -6,7 +6,8 @@ data-raw holds osm_ways.json and kerbs.json of extract_layout.py. build_city.py 
 Without it every ordinary street gets a pavement on both sides, a lane between wooden houses too. OpenStreetMap says for each side whether there is one
 (sidewalk=no, left, right; sidewalk:left=no), or that the pavement is a path of its own. Where the map says nothing, the city's survey answers: between a kerb
 and a garden wall, fence or hedge (plot-edges.json) less than TIGHT behind it nobody can walk. That is decided for a whole side of a street, for drives and gates
-leave gaps, but where the far edge of a pavement is measured it stays. Of the length that the
+leave gaps, but where the far edge of a pavement is measured it stays. A lane of NARROW needs no wall for that. Nor does anybody
+walk between a street and a busway beside it, where the map says nothing. Of the length that the
 survey alone would call bare and that has a tag, the tag says so too for 93 in 100, or 85 if pavements that are paths of their own count against it.
 "np" is a list of pairs: dm along the street, as it is drawn, and which sides have no pavement from there on: 1 the left, 2 the right, 3 both, 0 neither.
 A lane (LANE) without any has no kerb either: 7. src/features/street-index.js reads it.
@@ -14,21 +15,28 @@ A lane (LANE) without any has no kerb either: 7. src/features/street-index.js re
 import collections, itertools, json, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+from shapely import STRtree
+from shapely.geometry import LineString
+
 import pack
 from cycle_paths import Lines, line_of
+from street_access import ONLY_BUSES
 from street_setts import NOT_DRIVEN, heading, nearest_way
-from street_widths import EDGE
+from street_widths import EDGE, Kerbs
 
 PAVED = {"primary", "secondary", "tertiary", "residential", "unclassified"}  # KERBED in street-index.js
 LEFT, RIGHT, BARE = 1, 2, 4
 LANE = 5.5       # m: in a wider street the asphalt ends at a kerb, with or without a pavement
 LANES = {"residential", "unclassified"}
+NARROW = 4.0     # m: along a lane for both directions that is no wider, the map has none on more than 90 of 100 m of side that it says anything about
 STEP = 2.0       # m between the places looked at
 TIGHT = 0.8      # m from the kerb to a wall, fence or hedge: no pavement
 ON = 0.4         # m: a hedge may be measured this much before the kerb
 WALK = 1.1, 4.0  # m from the kerb: the far edge of a pavement, if it is measured
 OWN = 5.0        # m from the kerb to a pavement that the map has as a path of its own
 BEYOND = 3.0     # m from where the kerb is drawn: as far as it is looked for
+BUSES = 5.0      # m between the asphalt of a street and that of a busway beside it: nobody walks there
+ALONGSIDE = 0.9  # cosine of the angle between the two
 SHORT = 10.0     # m: a shorter stretch is a gap in the map, not in the pavement
 
 
@@ -65,14 +73,14 @@ class Survey:
     """What the city has measured beside its streets."""
 
     def __init__(self, kerbs, walls):
-        self.kerbs = Lines([line_of(g) for code, _, g in kerbs if str(code).startswith(EDGE)])
+        self.kerbs = Kerbs(kerbs)
         self.paths = Lines([line_of(g) for code, _, g in kerbs if not str(code).startswith(EDGE)])
         self.walls = Lines([line_of(g[1:] if kind in ("wall", "blocks") else g, 0.1)  # these two begin with their height
-                            for d in walls.values() for kind, rows in d.items() if kind != "area" for g in rows])
+                            for d in walls.values() for kind, rows in d.items() if kind not in ("area", "look") for g in rows])
 
-    def tight(self, line, side, half, places):
+    def tight(self, line, side, half, places, narrow):
         """Those of these places (m along a street) where there is no pavement on this side (1 the left, -1 the right): none, unless the garden begins at the kerb
-        at a fifth of them, and at most of those that have a wall, fence or hedge at all."""
+        at a fifth of them, and at most of those that have a wall, fence or hedge at all, or the lane is narrow."""
         near = far = 0
         walks = [False] * len(places)
         for k, at in enumerate(places):
@@ -81,12 +89,14 @@ class Survey:
             kerb = self.kerbs.beside(mark, side, half + BEYOND)
             if kerb is None:
                 continue
-            out = side * (kerb - ON)
-            wall, path = (lines.beside((p.x - uy * out, p.y + ux * out, -uy, ux), side, WALK[1] + ON) for lines in (self.walls, self.paths))
+            past = -ON if self.kerbs.sure.beside(mark, side, half + BEYOND) == kerb else 0.1  # a kerb without a code is among the paths too: look past it
+            ahead = lambda lines, off: lines.beside((p.x - uy * side * (kerb + off), p.y + ux * side * (kerb + off), -uy, ux), side, WALK[1] - off)
+            wall, path = ahead(self.walls, -ON), ahead(self.paths, past)
             near += wall is not None and wall < TIGHT + ON
             far += wall is not None and wall >= TIGHT + ON
-            walks[k] = path is not None and path >= WALK[0] + ON and not (wall is not None and wall < TIGHT + ON)
-        if near < 3 or near < len(places) * 0.2 or near < 3 * far or sum(walks) > len(places) * 0.3:
+            walks[k] = path is not None and path + past >= WALK[0] and not (wall is not None and wall < TIGHT + ON)
+        open_ = near < 3 or near < len(places) * 0.2 or near < 3 * far
+        if open_ and not narrow or sum(walks) > len(places) * 0.3:
             return []
         return [at for walk, run in itertools.groupby(zip(walks, places), lambda q: q[0]) for run in [[at for _, at in run]]
                 if not walk or len(run) * STEP < SHORT for at in run]
@@ -111,13 +121,35 @@ def said_before(np, metres):
     return next((np[i + 1] & (LEFT | RIGHT) for i in range(len(np) - 2, -1, -2) if np[i] <= metres * 10), 0)
 
 
+class Busways:
+    """Those of busways.py with a width of their own; the others share the trams' tracks, are as wide as any service road, or nobody knows where they end."""
+
+    def __init__(self, segs):
+        own = [s for s in segs if s["t"] == "road" and s["c"] == "service" and s.get("no") == ONLY_BUSES and s.get("w")]
+        self.lines, self.halves = [line_of(s["p"], 0.1) for s in own], [s["w"] / 20 for s in own]
+        self.tree = STRtree(self.lines)
+
+    def beside(self, line, at, side, half):
+        """Does one run along this side (1 the left, -1 the right) of a street, at metres along it?"""
+        p, (ux, uy) = line.interpolate(at), heading(line, at)
+        far = half + BUSES + max(self.halves, default=0)
+        ray = LineString([(p.x, p.y), (p.x - uy * side * far, p.y + ux * side * far)])
+        for i in self.tree.query(ray, predicate="intersects"):
+            other = self.lines[i]
+            q = other.intersection(ray).centroid
+            vx, vy = heading(other, other.project(q))
+            if q.distance(p) - half - self.halves[i] < BUSES and abs(ux * vx + uy * vy) > ALONGSIDE:
+                return True
+        return False
+
+
 def fix(segs, ways, kerbs, walls):
     """kerbs: kerbs.json. walls: plot-edges.json. Marks the streets. Returns the metres of street side without a pavement by class, and those of lanes without a kerb."""
-    from shapely import STRtree
     own = Lines([line_of(w["g"]) for w in ways if w["t"].get("footway") == "sidewalk"])  # pavements that the map has as paths of their own
     ways = [w for w in ways if w["t"]["highway"] not in NOT_DRIVEN]
     shapes = [line_of(w["g"]) for w in ways]
     tree, none, survey = STRtree(shapes), collections.Counter(), Survey(kerbs, walls)
+    busways = Busways(segs)
     for s in segs:
         if s["t"] != "road" or s["c"] not in PAVED or s.get("tu"):
             continue
@@ -136,13 +168,20 @@ def fix(segs, ways, kerbs, walls):
                 (ux, uz), (vx, vz) = heading(line, line.length * share), heading(shapes[k], shapes[k].project(at))
                 if ux * vx + uz * vz < 0:  # drawn the other way round
                     bits, open_ = (b ^ (LEFT | RIGHT) if b in (LEFT, RIGHT) else b for b in (bits, open_))
-            sides.append(bits)
             for bit, places in asks.items():
-                if open_ & bit and not beside(own, line, line.length * share, 1 if bit == LEFT else -1, s.get("w", 65) / 20 + OWN):
+                side, half = 1 if bit == LEFT else -1, s.get("w", 65) / 20
+                if not open_ & bit:
+                    continue
+                if busways.beside(line, line.length * share, side, half):
+                    bits |= bit
+                    none["beside a busway"] += line.length / n
+                elif not beside(own, line, line.length * share, side, half + OWN):
                     places.append(i)
+            sides.append(bits)
+        narrow = s["c"] in LANES and not s.get("ow") and s.get("w", 99) / 10 <= NARROW
         for bit, places in asks.items():
             step = line.length / n
-            for at in survey.tight(line, 1 if bit == LEFT else -1, s.get("w", 65) / 20, [(i + 0.5) * step for i in places]) if places else ():
+            for at in survey.tight(line, 1 if bit == LEFT else -1, s.get("w", 65) / 20, [(i + 0.5) * step for i in places], narrow) if places else ():
                 none["by the survey"] += step
                 sides[int(at / step)] |= bit
         lane, stretches = s["c"] in LANES and 0 < s.get("w", 99) / 10 <= LANE, []
@@ -166,5 +205,5 @@ if __name__ == "__main__":
     ways, kerbs = (json.loads((raw / f"{name}.json").read_text(encoding="utf-8")) for name in ("osm_ways", "kerbs"))
     none = fix(layer["segments"], ways, kerbs, plots(data))
     pack.write_layer(path, layer)
-    lanes, survey = none.pop("lanes", 0), none.pop("by the survey", 0)
-    print(f"{sum(none.values()) / 1000:.1f} km of street side without a pavement:", ", ".join(f"{c} {m / 1000:.1f}" for c, m in none.most_common()), f"; {lanes / 1000:.1f} km of lanes without a kerb. {survey / 1000:.1f} km of side by the survey alone")
+    lanes, survey, buses = (none.pop(k, 0) for k in ("lanes", "by the survey", "beside a busway"))
+    print(f"{sum(none.values()) / 1000:.1f} km of street side without a pavement:", ", ".join(f"{c} {m / 1000:.1f}" for c, m in none.most_common()), f"; {lanes / 1000:.1f} km of lanes without a kerb. {survey / 1000:.1f} km of side by the survey alone, {buses / 1000:.1f} km beside a busway")

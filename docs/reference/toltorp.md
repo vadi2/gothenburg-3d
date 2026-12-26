@@ -54,9 +54,27 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
   `src/buildings/districts/toltorp-far-villas.js`). Outlines from Overture Maps, held against the city's photo of 2021: two outlines there are no houses (a paved drive at 1040,4467 and a hedge at 1710,4551) and are left out, and
   the garage at 1551,4410 is moved to where the photo has it. The outlines at 1439,4405, 1548,4517 and 1716,4604 are straightened to the wings the photo shows, without their porches. Roof colours, hips, wings and ridges across the house are off the same photo. **Guessed:** every height (long houses 3.8 m to the eaves, other houses 4.8 to 5, garages 2.7,
   sheds 2.4), the pitch, the material and colour of the walls, and where doors and windows are. South of z 4700 the houses are T62's.
+  Thirteen on the steepest ground are higher than that guess (`HIGHER` there), so that 2.5 m of wall stays above the lawn at the highest corner; that too is a guess. The house at 1567,4462 has one ridge over the whole, not wings.
+- **The gardens of those villas** (x 1000 to 1710, z 4316 to 4700), traced by eye off the photo of 2021, to about half a metre (`pipeline/toltorp-far-yards.json`): 117 drives and forecourts, 72 patios
+  and garden paths, 5 pools, 51 hedges, 35 walls and 10 fences. Only what is plain to see: under trees and in the houses' shadows more is missing. All walls are 0.8 m high, a guess, and so are the hedges'
+  heights. The game makes up no hedges of its own there any more. The streets there
+  are drawn up to 3 m from where the photo has them, so 27 of the lines are moved off them, by 0.2 to 3.6 m. South of z 4700 is T62's.
 - **The yard of that preschool, and the car park of the brick school** (x 1018 to 1143, z 4072 to 4213), off the same photos: the drive past its northern side, the court on its southern side, two rows of bays, 19 in all,
   before the school (`pipeline/asphalt_yards.py`, `pipeline/toltorp_bays.py`), and a paved court round a lawn between the northern wings with four pits of sand (`src/yards/toltorp-school-yard.js`).
   The football pitch beside it (1176,4251) is of gravel, not grass (`pipeline/pitches.py`).
+- **The ground by the football pitch, Toltorpsvallen** (1840,4040), off the photos of 2017 and 2021: the gravel between the car park and the pitch and the court of sand, which came between the
+  two photos (`src/yards/toltorp-school-yard.js`); the row of eight bays on the car park's north-eastern edge and six of the seven bays in the eastern half of the double row in its middle (`pipeline/toltorp_bays.py`). The other rows
+  painted there lie about where the game puts its own along the map's aisles. A shed of the map at (1844,4037) stands in neither photo, and is gone. What the court is for is not known: no net or goal is seen.
+- **The water reservoir** (1093,3676), off the photos of 2017 and 2021: round, 24 m across, a low cone of grey sheet, no windows. The colour of its wall is a guess: from above
+  only a strip of it shows. Its height (5.6 m) is one too. Look: `src/buildings/districts/toltorp-reservoir.js`.
+- **The gardens in the north of the eastern half** (x 1000 to 1420, z 3256 to 3700, less the slabs), traced by eye off the photo of 2021 (`pipeline/toltorp-east-yards.json`): 45 drives and forecourts, 52 patios,
+  terraces and garden paths, 4 pools, 43 hedges, 32 walls and 4 fences, among them the long wall and the terraces of the houses round the pool towards the road, and the white walls of three houses in a row at
+  (1300,3510) to (1375,3525). Under trees and in the houses' shadows more is missing. All walls are 0.8 m high, a guess.
+  Where the game's streets lie beside the real ones, hedges and walls stand up to 4 m off their place.
+- **The gardens in the south of the eastern half** (x 1200 to 1420, z 3700 to 3850; x 1420 to 1700, z 3600 to 3936; x 1700 to 2000, z 3572 to 3936), traced by eye off the photo of 2021 (`pipeline/toltorp-south-east-yards.json`):
+  102 drives and forecourts, 68 patios and garden paths, 68 hedges, 54 walls and 13 fences, among them the car park at (1710,3662), of gravel but laid as asphalt because the layer has no gravel, and the forecourts along the main road at (1895,3590). The same limits as above.
+- **The gardens in the north-east** (x 1692 to 2000, z 3306 to 3572, less the grounds of the school and the preschool), traced by eye off the photo of 2021 (`pipeline/toltorp-north-east-yards.json`):
+  33 drives and forecourts, 28 patios and garden paths, 30 hedges, 23 walls and 3 fences, among them the car park at (1947,3312) and the walls round the villa at (1965,3490). The same limits as above.
 - **The gardens of the western half** (x 0 to 1000, less Guldheden and Änggården), and those beyond the southern edge down to z 4570, traced by eye off the photo of 2021 (`pipeline/toltorp-yards.json`, laid by `pipeline/toltorp_yards.py`): 160 walls, 269 fences,
   244 hedges, 342 pieces of asphalt (drives and yards), 335 of slabs, 15 pools. Between the stores of the southern rows ten yards are slabs all over in the photo; in the other bays the path along the store is a guess, they lie in the shade. Good to about a metre. Under trees and in the shade of houses there may be more. Toltorpsskolan's
   schoolyard and the sand of its playground are in `pipeline/asphalt_yards.py`, its caged ball court of green turf (912,4131) in `pipeline/pitches.py`.
@@ -108,8 +126,23 @@ its roofs of clay tiles, paler on the south-eastern wing, are off the photos of 
 
 ## Still wrong
 - The block (747,3842) has boards on both ends, not only at the crossing.
-- Nine roofs at the map's south edge are still white. That of the hut (165,3373) is pale grey in truth.
+- Nine roofs at the map's south edge are still white.
 - The wooded hill at Toltorp (x 900 to 1300, z 3650 to 4100) is bare grass: hardly any tree is mapped south of the border.
 - Toltorpsgatan's cycle path lies on the line of the southern fence, which therefore stands 1.4 to 2.5 m further out than in the photos.
 - Three street lamps stood in the northern fences, which stand 0.4 to 0.5 m further from the street there.
 - Ivy on the red fence at (690,3722), and the hedge in front of the grey one.
+
+## Garages west of x 1000 (T62)
+
+175 garages stood here in no outline of `districts.js`. 48 of them, traced off the photo (`pipeline/toltorp-west.json`), had no gate at all: their guessed height of 2.6 to 2.9 m does not say that it is a guess, and the game takes no house of
+known height for a garage. `src/buildings/districts/garage-floors.js` marks those as guesses; 13 of them are shorter than 4.4 m or narrower than 2.4 m, too small for a car, and are sheds now. On a slope the game puts a garage's floor between its lowest and its highest corner, so gates lay up to 1.3 m in the
+bank, and where they look downhill the garage stood up to 1.8 m above its drive, with gates stretched down to it.
+`pipeline/garage_floors.mjs` puts the floor level with the ground before the gates, for the 66 that were more than 25 cm off; where the gates look downhill, 46 % of the wall stays free uphill (a little less than 40 % at two traced garages with a steep roof), and the gates of five garages reach 1.3 to 1.8 m down to the drive. Which wall has the gates is the
+game's own rule (`garage-lanes.js`, `shedDoors()`): a guess by the nearest street, not read off a photo. Another part of the map: add it to `AREAS`.
+
+## Garages and sheds east of x 1000 (T63)
+
+The traced garages and sheds have the roofs they were traced with, most of them flat (`toltorp-garages.js`). I compared 60 garages with the aerial photo of 2021: those without a gate, those too far from any street the game
+knows, and those whose gate looked away from a traced drive. For 32 I read the gate off the photo: `GATES` in `toltorp-garages.js`. In 16 the game's own rule has it at another wall, and for 15 in the south it agrees, since it knows the lanes there (#1920). About ten of those lie in deep shadow or have no
+clear drive, and there it is a guess. The one at (1204,3291), traced as a shed, is a garage dug into the bank beside the street. 18 are sheds now: they stand in a lawn or a wood, against a house or on a car park, and nothing leads up to them that a car could use. The doors of the sheds, and which long side has them, are the game's own choice.
+`garage_floors.mjs` puts the floor of 64 garages here level with the ground before their gates, or as near to it as the slope behind allows.

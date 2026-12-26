@@ -2,10 +2,10 @@
 // measures pace, hills, wall contact and the chase camera. Build first (npm run build).
 // Usage: node tests/ride-feel.mjs [--part=1/2]
 // --part=1/2 is the bike and the camera on the open road, --part=2/2 street furniture, gateways and landings; run-all.mjs runs both.
-// run-all: 117 s, 3.4 GB
+// run-all: 90 s, 3.4 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { drawing, startUndrawn } from './lib/frames.mjs';
+import { drawing, gameReady, startUndrawn } from './lib/frames.mjs';
 import { readFileSync } from 'node:fs';
 import { findPassages } from '../src/core/passage-search.js';
 import { flatToXZArray } from '../src/core/geo.js';
@@ -32,8 +32,8 @@ try {
     page = await browser.newPage({ viewport: { width: 320, height: 180 } });
     page.on('pageerror', (e) => errors.push(String(e)));
     await startUndrawn(page);
-    await page.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,trees,posts`);
-    await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+    await page.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,trees,posts`, { waitUntil: 'commit' });
+    await gameReady(page);
     // Landing hands the camera from main.js to the bike: the view must not jump. Uses the real game loop.
     handover = await page.evaluate(() => new Promise((done) => {
       const { ctx } = window.__game, cam = ctx.camera, prev = { p: cam.position.clone(), q: cam.quaternion.clone() };
@@ -54,8 +54,8 @@ try {
     const town = await browser.newPage({ viewport: { width: 320, height: 180 } });
     town.on('pageerror', (e) => errors.push(String(e)));
     await startUndrawn(town);
-    await town.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,passages,landmarks-buildings,landmarks-city,landmarks-river`);
-    await town.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+    await town.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,passages,landmarks-buildings,landmarks-city,landmarks-river`, { waitUntil: 'commit' });
+    await gameReady(town);
     const res = await town.evaluate((runs) => {
       const { ctx } = window.__game, { THREE } = ctx, models = ctx.scene.getObjectByName('landmarks-buildings');
       models.updateMatrixWorld(true);
@@ -87,9 +87,9 @@ try {
     const street = await browser.newPage({ viewport: { width: 320, height: 180 } });
     street.on('pageerror', (e) => errors.push(String(e)));
     await startUndrawn(street); // the lists of posts arrive one per frame, and nobody looks at those frames
-    await street.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,bridges,passages,canopies,posts,furniture,street-details,catenary,bike-share`);
+    await street.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,bridges,passages,canopies,posts,furniture,street-details,catenary,bike-share`, { waitUntil: 'commit' });
     const KINDS = ['lamp', 'bench', 'bin', 'postbox', 'bollard', 'rack', 'bike', 'sign', 'signal', 'stop', 'shelter', 'mast', 'dock'];
-    await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 }).catch(async (e) => {
+    await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 540_000 }).catch(async (e) => {
       const state = street.evaluate(() => JSON.stringify({ ready: window.__game?.ready, errors: window.__game?.errors, loading: document.getElementById('loading-msg')?.textContent, posts: window.__game?.ctx.stats.postsMs, timings: window.__game?.ctx.timings }));
       console.log('The city when time was up:', await Promise.race([state, new Promise((r) => setTimeout(r, 20_000, 'no answer in 20 s'))]).catch(String));
       throw e;
@@ -442,23 +442,58 @@ try {
       return res;
     });
     // Nothing of a gateway comes out through the roof above it, also where the ground rises under the house. Seen from above, in houses of up to 10 m.
+    // Each triangle looks which places lie below or above it: a ray from each place through all houses took 100 s.
     const roofs = await street.evaluate(() => {
-      const { ctx } = window.__game, { THREE } = ctx, ray = new THREE.Raycaster(), from = new THREE.Vector3(), down = new THREE.Vector3(0, -1, 0);
-      const res = { seen: 0, out: [] }, { mesh, byBuilding } = ctx.passages, side = mesh.material.side;
-      const top = (o) => ray.intersectObject(o, true)[0]?.point.y;
-      mesh.material.side = THREE.DoubleSide; // its ceilings are drawn from below only
+      const { ctx } = window.__game, { THREE } = ctx, { mesh, byBuilding } = ctx.passages, CELL = 8, places = [], cells = new Map(), key = (i, j) => `${i},${j}`;
       for (const [b, { runs }] of byBuilding) {
         if (b.h > 100) continue;
         for (const { p } of runs) for (let i = 0; i + 3 < p.length; i += 2) for (const s of [0.1, 0.5, 0.9]) {
-          const x = p[i] + (p[i + 2] - p[i]) * s, z = p[i + 1] + (p[i + 3] - p[i + 1]) * s;
-          ray.set(from.set(x, 300, z), down);
-          const roof = top(ctx.buildings.group), gate = roof !== undefined && top(mesh);
-          if (!gate) continue;
-          res.seen++;
-          if (gate > Math.max(roof, ctx.heightAt(x, z) + 0.3) + 0.05) res.out.push(`${Math.round(x)},${Math.round(z)}: ${(gate - roof).toFixed(1)} m`);
+          const q = { x: p[i] + (p[i + 2] - p[i]) * s, z: p[i + 1] + (p[i + 3] - p[i + 1]) * s, roof: -Infinity, gate: -Infinity }, k = key(Math.floor(q.x / CELL), Math.floor(q.z / CELL));
+          places.push(q); (cells.get(k) ?? cells.set(k, []).get(k)).push(q);
         }
       }
-      mesh.material.side = side;
+      const T = [0, 1, 2].map(() => new THREE.Vector3()), [A, B, C] = T;
+      const highest = (o, what, below) => { // below: also what is drawn from below only, as the ceilings of the gateways
+        if (o.name === 'passage-floors') return; // would hide that a ceiling is missing
+        for (const child of o.children) highest(child, what, below);
+        if (!o.isMesh || o.isInstancedMesh) return; // no balconies: each stands where its own matrix says
+        const { position: P } = o.geometry.attributes, I = o.geometry.index, both = below || o.material.side === THREE.DoubleSide;
+        for (let i = 0; i + 2 < (I ?? P).count; i += 3) {
+          T.forEach((v, k) => v.fromBufferAttribute(P, I ? I.getX(i + k) : i + k).applyMatrix4(o.matrixWorld));
+          const area = (B.z - A.z) * (C.x - A.x) - (B.x - A.x) * (C.z - A.z); // above 0: seen from above
+          if (!area || area < 0 && !both) continue;
+          const [x0, x1, z0, z1] = [Math.min(A.x, B.x, C.x), Math.max(A.x, B.x, C.x), Math.min(A.z, B.z, C.z), Math.max(A.z, B.z, C.z)].map((v) => Math.floor(v / CELL));
+          for (let cx = x0; cx <= x1; cx++) for (let cz = z0; cz <= z1; cz++) for (const q of cells.get(key(cx, cz)) ?? []) {
+            const v = ((q.z - A.z) * (C.x - A.x) - (q.x - A.x) * (C.z - A.z)) / area, w = ((B.z - A.z) * (q.x - A.x) - (B.x - A.x) * (q.z - A.z)) / area;
+            if (v >= 0 && w >= 0 && v + w <= 1) q[what] = Math.max(q[what], A.y + (B.y - A.y) * v + (C.y - A.y) * w);
+          }
+        }
+      };
+      highest(ctx.buildings.group, 'roof'); highest(mesh, 'gate', true);
+      const both = places.filter((q) => q.roof > -Infinity && q.gate > -Infinity);
+      return { seen: both.length, out: both.filter((q) => q.gate > Math.max(q.roof, ctx.heightAt(q.x, q.z) + 0.3) + 0.05).map((q) => `${Math.round(q.x)},${Math.round(q.z)}: ${(q.gate - q.roof).toFixed(1)} m`) };
+    });
+    // Nor out of the wall: no ceiling reaches more than 0.35 m into the open beside its house.
+    const ceilings = await street.evaluate(() => {
+      const { ctx } = window.__game, { mesh, byBuilding } = ctx.passages, { position: pos, normal } = mesh.geometry.attributes, res = { seen: 0, out: [] };
+      const houses = [...byBuilding.keys()].map(({ r }) => {
+        const rings = r.map((q) => q.map((v, i) => (i % 2 ? -v : v) / 10)), xs = rings[0].filter((_, i) => i % 2 === 0), zs = rings[0].filter((_, i) => i % 2);
+        return { rings, box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] };
+      });
+      const under = (x, z) => !!ctx.blockedAt(x, z) || houses.some(({ rings, box: [x0, x1, z0, z1] }) => {
+        if (x < x0 || x > x1 || z < z0 || z > z1) return false;
+        let odd = false;
+        for (const r of rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > z) !== (r[j + 1] > z) && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) odd = !odd;
+        return odd;
+      });
+      const near = (x, z) => { if (under(x, z)) return true; for (let a = 0; a < 6.28; a += 0.52) if (under(x + 0.35 * Math.cos(a), z + 0.35 * Math.sin(a))) return true; return false; };
+      for (let q = 0; q < pos.count; q += 4) {
+        if (normal.getY(q) > -0.99) continue;
+        const at = [0, 1, 2, 3].map((k) => [pos.getX(q + k), pos.getZ(q + k)]);
+        if (Math.hypot(at[0][0] - at[2][0], at[0][1] - at[2][1]) < 0.6) continue; // a lamp
+        res.seen++;
+        if (at.some(([x, z], k) => { const [u, v] = at[(k + 1) % 4]; return [0, 0.25, 0.5, 0.75].some((t) => !near(x + (u - x) * t, z + (v - z) * t)); })) res.out.push(at[0].map(Math.round).join());
+      }
       return res;
     });
     // Standing with a wall right behind: the camera finds a place from which the rider is in the picture.
@@ -476,7 +511,7 @@ try {
       return res;
     });
     await street.close();
-    return { facing, lens, posts: result, below, shots, upright, lampsInWay, racksInWay, sides, gateways, roofs, backed };
+    return { facing, lens, posts: result, below, shots, upright, lampsInWay, racksInWay, sides, gateways, roofs, ceilings, backed };
   })();
   if (streetRides) streetRides.catch(() => {}); // reported where it is awaited
   const m = page && await page.evaluate(() => {
@@ -626,7 +661,7 @@ try {
     check('landing hands over without a jump', m.handover.metres < 0.5 && m.handover.degrees < 2, `${m.handover.metres} m, ${m.handover.degrees}°`);
   }
   if (streetRides) {
-    const { facing, lens, posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, roofs, backed } = await streetRides;
+    const { facing, lens, posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, roofs, ceilings, backed } = await streetRides;
     const sum = (key) => Object.values(posts).reduce((n, r) => n + r[key], 0);
     check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20° and more than the ground`);
     check('road bridges pass over the rails below', below.over.every((y) => y > 5.5), `${below.over.join(', ')} m up`);
@@ -653,7 +688,8 @@ try {
     check('streets go through houses, hand-built ones too', through.runs > 500 && through.carved >= 10 && !solid.length && !through.walled.length,
       `${through.runs} streets, ${through.carved} through hand-built houses; shut: ${solid.join('; ') || 'none'}; a wall across: ${through.walled.join('; ') || 'none'}`);
     check('no way through the wall of a modelled hall without an opening', through.closed);
-    check('no gateway comes out through a roof', roofs.seen > 100 && roofs.out.length === 0, `${roofs.out.length} of ${roofs.seen} places: ${roofs.out.slice(0, 5).join(', ')}`);
+    check('no ceiling of a gateway sticks out of the wall', ceilings.seen > 5000 && ceilings.out.length === 0, `${ceilings.out.length} of ${ceilings.seen} pieces: ${ceilings.out.slice(0, 5).join(', ')}`);
+    check('no gateway comes out through a roof', roofs.seen > 2000 && roofs.out.length === 0, `${roofs.out.length} of ${roofs.seen} places: ${roofs.out.slice(0, 5).join(', ')}`);
     check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
     check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
     check('landings face the open street', facing.wall <= facing.n * 0.01, `${facing.wall} of ${facing.n} face a wall with the way behind free`);

@@ -214,6 +214,156 @@ function beside(r) {
     if (inside > 3) walls++; // frames: more than touching it
     if (r.z < 75) late++;
   }
+  let kept = 0, touched = 0, cars = 0, shoved = 0; // a car has stopped with its nose over the path, and its driver waits until nobody is in front of it
+  for (const half of [1, 1.5, 2]) for (const turn of [-0.6, 0, 0.6]) for (const from of [-1, 1]) for (const nose of [-1, -0.4, 0.2, 0.8]) for (const pace of [4.2, 5.5]) {
+    const h = -from * Math.PI / 2 + turn, dx = Math.sin(h), dz = Math.cos(h), long = 2.3, wide = 0.95, base = -half / 2;
+    const c = { x: base - from * nose - dx * long, z: 60 - dz * long, dx, dz, half: long, room: wide + 0.55, speed: 0 }, r = Object.assign(newRider({ ...path, half, base: half / 2 }, 20, () => 0.5), { v: pace, seed: 0 });
+    let hit = false, t = 0;
+    for (; t < 40 * 60 && r.z < 72; t++) {
+      if (t % 6 === 0) think(r, [], [c], () => false);
+      move(r, 1 / 60, pace, () => 0.5);
+      if (Math.abs((r.x - c.x) * dx + (r.z - c.z) * dz) < long && Math.abs((r.x - c.x) * dz - (r.z - c.z) * dx) < wide) hit = true;
+    }
+    cars++;
+    if (r.z < 72) kept++;
+    if (hit) touched++;
+  }
+  for (const rail of [true, false]) { // a tram, or a car right across: no way round that
+    const c = { x: 0, z: 60, dx: 1, dz: 0, half: 7, room: 1.5, speed: 0, rail }, r = Object.assign(newRider({ ...path, half: 1.5, base: 0.75 }, 40, () => 0.5), { v: 5, seed: 0 });
+    for (let t = 0; t < 2400; t++) { if (t % 6 === 0) think(r, [], [c], () => false); move(r, 1 / 60, 5, () => 0.5); }
+    if (r.z > 59) shoved++;
+  }
+  let run = 0, streets = 0, across = 0;
+  for (const gap of [2, 3, 4, 6, 9]) for (const speed of [2, 4, 6, 8]) for (const every of [12, 15, 20, 25]) for (const way of [1, -1]) { // behind the car that stands others drive past in the next lane, now and then with a gap
+    const still = { x: -0.75 - way * -0.2 - way * 2.3, z: 60, dx: way, dz: 0, half: 2.3, room: 1.5, speed: 0 }, by = [0, 1, 2, 3, 4, 5].map((i) => ({ i, x: 0, z: 60 + gap, dx: -way, dz: 0, half: 2.3, room: 1.5, speed }));
+    const r = Object.assign(newRider({ ...path, half: 1.5, base: 0.75 }, 40, () => 0.5), { v: 5, seed: 0 });
+    let hit = false;
+    for (let t = 0; t < 5400 && r.z < 80; t++) {
+      for (const c of by) c.x = -c.dx * (60 - ((t / 60) * speed + c.i * speed * every / 6 * 1.8) % 120);
+      if (t % 6 === 0) think(r, [], [still, ...by], () => false);
+      move(r, 1 / 60, 5, () => 0.5);
+      if ([still, ...by].some((c) => Math.abs(r.x - c.x) < 2.3 && Math.abs(r.z - c.z) < 0.95)) hit = true;
+    }
+    streets++;
+    if (hit) run++;
+    if (r.z >= 80) across++;
+  }
+  let slow = 0, ran = 0, rolls = 0; // a driver who rolls on whenever nobody is in front of the car, and every 5 s as well: as in the city, where some waited 90 s
+  for (const nose of [-1, -0.5, 0, 0.5, 1]) for (const from of [-1, 1]) for (const turn of [-0.6, -0.3, 0, 0.3, 0.6]) for (const half of [1.5, 2]) for (const fps of [20, 60]) {
+    const h = -from * Math.PI / 2 + turn, dx = Math.sin(h), dz = Math.cos(h), c = { x: -half / 2 - from * nose - dx * 2.3, z: 60 - dz * 2.3, dx, dz, half: 2.3, room: 1.5, speed: 0 };
+    const r = Object.assign(newRider({ ...path, half, base: half / 2 }, 45, () => 0.5), { v: 5, seed: 0 });
+    let hit = false, stuck = 0, creep = 0, t = 0;
+    for (; t < 60 * fps && r.z < 66; t++) {
+      const f = (r.x - c.x) * dx + (r.z - c.z) * dz, b = Math.abs((r.x - c.x) * dz - (r.z - c.z) * dx), seen = f > 2.1 && f < 5.3 && b < 1.25;
+      stuck = c.speed < 0.3 ? stuck + 1 / fps : 0;
+      if (seen && stuck > 5) creep = 3;
+      creep -= 1 / fps;
+      const want = seen ? (creep > 0 && f > 2.7 ? 0.7 : 0) : t > 6 * fps ? 5 : 0;
+      c.speed = Math.max(0, c.speed + Math.max(-8 / fps, Math.min(1.5 / fps, want - c.speed)));
+      c.x += dx * c.speed / fps; c.z += dz * c.speed / fps;
+      if (t % 6 === 0) think(r, [], [c], () => false);
+      move(r, 1 / fps, 5, () => 0.5);
+      if (Math.abs((r.x - c.x) * dx + (r.z - c.z) * dz) < 2.3 && Math.abs((r.x - c.x) * dz - (r.z - c.z) * dx) < 0.95) hit = true;
+    }
+    rolls++;
+    if (r.z < 66 || t > 30 * fps) slow++;
+    if (hit) ran++;
+  }
+  check('nor starts to wait again whenever that car rolls on a little', !slow && !ran, `${slow} of ${rolls} take longer than half a minute, ${ran} ride into it`);
+  check('nor walks into the cars beside that one', !run && across >= 50, `${run} of ${streets}, ${across} get to the other side`);
+  let sudden = 0, stops = 0;
+  for (let ahead = 1.3; ahead < 5; ahead += 0.1) for (const v of [1.2, 1.6, 2, 2.4]) if (ahead > (v * v) / 6 + 0.45) { // a car stops right in front of a slow rider, who still has room to stop
+    const r = Object.assign(newRider({ ...path, half: 1.5, base: 0.75 }, 40, () => 0.5), { v, seed: 0 }), z = r.z + ahead + 0.95, c = { x: -1.5, z, dx: 1, dz: 0, half: 2.3, room: 1.5, speed: 0 };
+    let hit = false;
+    for (let t = 0; t < 1200; t++) { if (t % 6 === 0) think(r, [], [c], () => false); move(r, 1 / 60, 5, () => 0.5); if (Math.abs(r.x - c.x) < 2.3 && Math.abs(r.z - z) < 0.95) hit = true; }
+    stops++;
+    if (hit) sudden++;
+  }
+  check('nobody rides into a car that has just stopped', !sudden, `${sudden} of ${stops}`);
+  // What stands or drives beside the way round that car: each of these must neither be walked through nor keep everybody there.
+  const nosed = (nose, way) => ({ x: -0.75 + way * (nose - 2.3), z: 60, dx: way, dz: 0, half: 2.3, room: 1.5, speed: 0 });
+  const rides = (name, least, cases) => {
+    let hurt = 0, gone = 0;
+    for (const { others = [], feet = [], post = () => false, light = () => null, row = 1, step = () => {}, bad = () => false } of cases) for (const nose of [-0.5, 0, 0.5, 1, 1.4, 1.8, 2.2]) for (const way of [1, -1]) {
+      const car = nosed(nose, way), all = [...others.map((o) => o(car)), car], rs = Array.from({ length: row }, (_, i) => Object.assign(newRider({ ...path, half: 1.5, base: 0.75 }, 40 - i * 3, () => 0.5), { v: 5, seed: i }));
+      let hit = false, close = 0;
+      for (let t = 0; t < 3600 && rs.some((r) => r.z < 80); t++) {
+        step(all, t / 60);
+        rs.forEach((r, i) => {
+          if ((t + 2 * i) % 6 === 0) think(r, [...feet, ...rs.filter((o) => o !== r).map((o) => ({ x: o.x, z: o.z, vx: Math.sin(o.h) * o.v, vz: Math.cos(o.h) * o.v, room: 0.36, who: o }))], all, post, light);
+          move(r, 1 / 60, 4.5 + i * 0.4, () => 0.5);
+          if (r.z < 65 && all.some((c) => Math.abs(r.x - c.x) < c.half && Math.abs(r.z - c.z) < c.room - 0.55) || post(r.x, r.z) || bad(r, t / 60) || feet.some((f) => Math.hypot(f.x - r.x, f.z - r.z) < 0.4)) hit = true;
+        });
+        close = rs.some((a, i) => rs.some((b, j) => j > i && a.z < 65 && Math.hypot(a.x - b.x, a.z - b.z) < 0.45)) ? close + 1 : 0;
+        if (close > 60) hit = true;
+      }
+      if (hit) hurt++;
+      if (rs.every((r) => r.z > 65)) gone++;
+    }
+    check(`round a car that stands in the way, ${name}`, !hurt && gone >= least, `${hurt} go through something, ${gone} of ${cases.length * 14} get past, at least ${least} should`);
+  };
+  rides('along a rail', 30, [1.5, 1.7, -1.6, -1.8].map((x) => ({ post: (px, pz) => Math.abs(px - x) < 0.1 && pz > 40 && pz < 57.8 })));
+  rides('beside somebody who stands there', 130, [-1.1, -0.7, 0.5, 0.9, 1.3].flatMap((dx) => [55.5, 56.25, 57, 57.75].map((z) => ({ feet: [{ x: -0.75 + dx, z, vx: 0, vz: 0, room: 0.55 }] }))));
+  let into = 0, stay = 0, meets = 0; // the car stands beside the usual line, and somebody further on makes riders move over
+  for (const nose of [0, 0.1, 0.2, 0.3, 0.5, 0.8]) for (const x of [-0.75, -1.05, -0.4]) for (const pace of [4, 5]) for (const [walks, ...at] of [[0, 60, 61, 62, 63, 64, 65, 66], [-1.2, 62, 65, 68, 71, 74, 77, 80], [1.2, 46, 49, 52, 55, 58, 60]]) for (const z of at) {
+    const c = { x: nose + 2.3, z: 60, dx: -1, dz: 0, half: 2.3, room: 1.5, speed: 0 }, foot = { x, z, vx: 0, vz: walks, room: 0.55 }, r = Object.assign(newRider({ ...path, half: 1.5, base: 0.75 }, 40, () => 0.5), { v: pace, seed: 0 });
+    let hit = false;
+    for (let t = 0; t < 3600 && r.z < 75; t++) {
+      foot.z += walks / 60;
+      if (t % 6 === 0) think(r, [foot], [c], () => false);
+      move(r, 1 / 60, pace, () => 0.5);
+      if (Math.abs(r.x - c.x) < 2.3 && Math.abs(r.z - 60) < 0.95) hit = true;
+    }
+    meets++;
+    if (hit) into++;
+    if (r.z < 75) stay++;
+  }
+  check('nobody moves over for somebody on foot into a car that stands beside the way', !into && !stay, `${into} of ${meets} do, ${stay} stay there`);
+  let ridden = 0, stuckAt = 0, along = 0; // a car that stands along the path, or nearly, wherever on it
+  for (const half of [1.5, 2, 2.5]) for (let x = -half - 1; x < half + 1; x += 0.2) for (const turn of [0, 0.3, -0.3, 2.84, 3.44]) {
+    const c = { x, z: 60, dx: Math.sin(turn), dz: Math.cos(turn), half: 2.3, room: 1.5, speed: 0 }, r = Object.assign(newRider({ ...path, half, base: half / 2 }, 40, () => 0.5), { v: 5, seed: 0 });
+    let hit = false;
+    for (let t = 0; t < 3600 && r.z < 72; t++) {
+      if (t % 6 === 0) think(r, [], [c], () => false);
+      move(r, 1 / 60, 5, () => 0.5);
+      if (Math.abs((r.x - c.x) * c.dx + (r.z - c.z) * c.dz) < 2.3 && Math.abs((r.x - c.x) * c.dz - (r.z - c.z) * c.dx) < 0.95) hit = true;
+    }
+    along++;
+    if (hit) ridden++;
+    if (r.z < 72) stuckAt++;
+  }
+  check('everybody gets round a car that stands along the path', !ridden && !stuckAt, `${ridden} of ${along} go through it, ${stuckAt} stay there`);
+  let caught = 0, leaves = 0, left = 0; // that car sets off while they walk beside it, as soon as nobody is in front of it
+  for (const half of [1.5, 2, 2.5]) for (let x = -half; x < half; x += 0.2) for (const turn of [0, 0.15, -0.15, 2.99, 3.29]) for (const after of [9, 11, 13]) {
+    const c = { x, z: 59, dx: Math.sin(turn), dz: Math.cos(turn), half: 2.3, room: 1.5, speed: 0 }, r = Object.assign(newRider({ ...path, half, base: half / 2 }, 40, () => 0.5), { v: 5, seed: 0 });
+    let hit = false;
+    for (let t = 0; t < 3600 && r.z < 72; t++) {
+      const f = (r.x - c.x) * c.dx + (r.z - c.z) * c.dz, b = Math.abs((r.x - c.x) * c.dz - (r.z - c.z) * c.dx), seen = f > 0 && f < 6 && b < 1.25;
+      c.speed = Math.max(0, c.speed + (t > after * 60 && !seen ? Math.min(1.5 / 60, 6 - c.speed) : -8 / 60));
+      c.x += c.dx * c.speed / 60; c.z += c.dz * c.speed / 60;
+      if (t % 6 === 0) think(r, [], [c], () => false);
+      move(r, 1 / 60, 5, () => 0.5);
+      if (Math.abs((r.x - c.x) * c.dx + (r.z - c.z) * c.dz) < 2.3 && Math.abs((r.x - c.x) * c.dz - (r.z - c.z) * c.dx) < 0.95) hit = true;
+    }
+    leaves++;
+    if (hit) caught++;
+    if (r.z < 72) left++;
+  }
+  check('nobody steps back into that car when it sets off', caught < 5 && !left, `${caught} of ${leaves} do, at most 4 (one grazes its tail), ${left} stay there`);
+  let boarded = 0;
+  for (const nose of [0, 0.5, 1]) for (const way of [1, -1]) { // the end of a tram stands over the path: it may set off any time
+    const c = { x: -0.75 + way * (nose - 7), z: 60, dx: way, dz: 0, half: 7, room: 1.95, speed: 0, rail: true }, r = Object.assign(newRider({ ...path, half: 1.5, base: 0.75 }, 40, () => 0.5), { v: 5, seed: 0 });
+    for (let t = 0; t < 2400; t++) { if (t % 6 === 0) think(r, [], [c], () => false); move(r, 1 / 60, 5, () => 0.5); }
+    if (r.z > 60) boarded++;
+  }
+  check('nobody walks round a tram that stands there', !boarded, `${boarded} of 6`);
+  rides('three in a row', 10, [{ row: 3 }]);
+  rides('while another car pulls up behind it', 240, [5, 7, 9, 11.5, 12, 12.5, 13, 13.5, 14, 14.5, 15].flatMap((at) => [4, 7].map((fast) => ({ // listed before it
+    others: [(car) => ({ ...car, back: car })],
+    step: ([c], t) => { const left = Math.max(0, at + 3 - t), brakes = fast / 2.5; c.speed = Math.min(fast, 2.5 * left); c.x = c.back.x - c.dx * (6.6 + (left < brakes ? 1.25 * left * left : (left - brakes / 2) * fast)); },
+  }))));
+  rides('and a red light behind it', 0, [{ light: (x, z) => (z > 60 && z < 72 ? { green: false, phase: 1 } : null), bad: (r) => r.z > 60.5 }]);
+  check('nobody waits for good for a car that stands in the way', !kept && !touched && !shoved, `${kept} of ${cars} do after 40 s, ${touched} ride through it, ${shoved} of 2 through one that leaves no way round`);
   let longest = 0;
   for (let px = -1.355; px < -1.15; px += 0.02) for (let pz = 65.59; pz < 66.6; pz += 0.1) { // a lamp post on the right and three people on the left, further on: now this side looks free, now that one
     const r = Object.assign(newRider({ ...path, half: 2.368, base: 1.184 }, 20, () => 0.5), { v: 5.317, seed: 0 });
@@ -343,6 +493,35 @@ try {
   check('they wait for a red light', sum.crossed >= 10 && sum.red <= 0.1 * sum.crossed, `${sum.red} of ${sum.crossed} went at red, at most 10%`);
   if (list || failed) console.log(JSON.stringify(where, null, 1));
   const errors = await city.errors();
+  const known = await city.page.evaluate(async () => { // drivers have to know every place where a cycle path crosses their street, to stop before it and not on it
+    const { ctx } = window.__game, cells = new Map(), out = [];
+    let all = 0;
+    for (const s of (await ctx.load('roads')).segments) if (s.c === 'cycleway' && !s.tu && !s.br && !s.lv) for (let i = 0; i < s.p.length - 2; i += 2) {
+      const [ax, ay, bx, by] = s.p.slice(i, i + 4).map((v) => v / 10), n = Math.ceil(Math.hypot(bx - ax, by - ay)) || 1;
+      for (let k = 0; k <= n; k++) { // every metre: into the cell it lies in
+        const x = ax + ((bx - ax) * k) / n, z = -(ay + ((by - ay) * k) / n), key = `${Math.floor(x / 4)},${Math.floor(z / 4)}`;
+        if (!cells.has(key)) cells.set(key, new Set());
+        cells.get(key).add(s.p.slice(i, i + 4).join());
+      }
+    }
+    for (const l of ctx.traffic.network.lanes) {
+      if (l.highway || l.bridge || l.seg.lv || l.internal) continue;
+      for (let i = 0; i < l.xz.length - 2; i += 2) {
+        const [ax, az, bx, bz] = l.xz.slice(i, i + 4), long = Math.hypot(bx - ax, bz - az), near = new Set();
+        for (let d = 0; d <= long; d++) for (const q of cells.get(`${Math.floor((ax + ((bx - ax) * d) / long) / 4)},${Math.floor((az + ((bz - az) * d) / long) / 4)}`) ?? []) near.add(q);
+        for (const q of near) {
+          const [px, py, qx, qy] = q.split(',').map((v) => v / 10), side = (x, z) => ((x - ax) * (bz - az) - (z - az) * (bx - ax)) / long, a = side(px, -py), b = side(qx, -qy), t = a / (a - b);
+          if (a * b > 1e-6 || Math.abs(a - b) < 0.4 * Math.hypot(qx - px, qy - py)) continue; // not across, or nearly along the street
+          const x = px + (qx - px) * t, z = -(py + (qy - py) * t), at = ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / long;
+          if (at < 0 || at > long) continue;
+          all++;
+          if (!l.zebras.some((o) => Math.abs(o - l.cum[i / 2] - at) < 4)) out.push([Math.round(x), Math.round(z)]);
+        }
+      }
+    }
+    return { all, out };
+  });
+  check('drivers know where cycle paths cross their street', known.all > 2000 && known.out.length <= 12, `${known.out.length} of ${known.all} they do not, at most 12: ${JSON.stringify(known.out.slice(0, 12))}`); // counts every lane and piece. 0 of 5000; 1062 before the drivers looked for cycle paths
   check('no errors', !errors.length, errors.join('\n'));
 } catch (e) { console.error(e); failed++; }
 await city?.close();

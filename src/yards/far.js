@@ -1,0 +1,20 @@
+// What stands beyond the city's own streets, one file for each place: far/<place>.js. A new place is a new file there: no list here or in the features has to name it, so two places never conflict.
+// For example far/bracke.js: export const BUILT = [[-4225, 700, -3973, 1060]], SURVEYED = ['Bräcke, west of the outlines'];
+// Such a file may export any of these lists, and nothing else (what only its houses need goes in buildings/districts/):
+// for features/outskirts.js, x and z in m:
+//   GONE     [x, z, m around]   no plain box here: the house is gone, or it is a second box for one
+//   BUILT    [x0, z0, x1, z1]   here every house is a real one, so no plain box at all
+//   ACROSS   [x, z, m around]   ... but this one, which stands across the edge of such an area
+//   GARDENS  [x0, z0, x1, z1]   real homes with gardens stand here
+//   HEDGED   [x0, z0, x1, z1]   far-hedges.json has the real hedges here: none are made up (pipeline/far_hedges.py)
+//   SURVEYED 'name'             a district of plot-edges.json with the real hedges: none are made up there
+// for features/far-yards.js, as in far-yards-plan.js:
+//   YARDS, PAVED, COURTS, GRAVEL   ground: asphalt, slabs, any colour, gravel
+//   LINES                          what is painted on the courts: any colour
+//   ROWS, DECKS, BLOCKS, PLAY      rows of bays with cars, decks with such rows on them, blocks, and what one plays on
+const NAMES = new Set(['GONE', 'BUILT', 'ACROSS', 'GARDENS', 'HEDGED', 'SURVEYED', 'YARDS', 'PAVED', 'COURTS', 'LINES', 'GRAVEL', 'ROWS', 'DECKS', 'BLOCKS', 'PLAY']);
+const FILES = Object.entries(import.meta.glob('./far/*.js', { eager: true }));
+for (const [file, lists] of FILES) for (const name of Object.keys(lists)) if (!NAMES.has(name)) throw new Error(`${file}: nobody reads ${name}, see src/yards/far.js`);
+
+/** What all places have in the list of that name. */
+export const far = (name) => FILES.flatMap(([, lists]) => lists[name] ?? []);

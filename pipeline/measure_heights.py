@@ -58,12 +58,16 @@ class Remote(io.RawIOBase):
         return out
 
 
-def download(raw):
+def outlines(raw):
     raw.mkdir(parents=True, exist_ok=True)
     if not (raw / "byggnad_l.shp").exists():
         with zipfile.ZipFile(Remote(f"{SITE}/downloads/baskarta/baskarta_shp_v2.zip")) as z:
             for name in ("byggnad_l.shx", "byggnad_l.dbf", "byggnad_l.shp"):
                 (raw / name).write_bytes(z.read(name))
+
+
+def download(raw):
+    outlines(raw)
     for name, a, b in (("ground-n.tif", MIDDLE, NORTH), ("ground-s.tif", SOUTH, MIDDLE)):  # in one piece the answer is cut short
         if not (raw / name).exists():
             url = (f"{SITE}/services/hojdmodell/wcs/v2?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=hojdmodell-v2__hojdgrid"
@@ -117,7 +121,7 @@ def inner_points(house, area):
 
 
 def lift(lo, hi, h, area):
-    """How far above the lowest corner the walls begin: as `base` in src/buildings/extrude.js."""
+    """How far above the lowest corner the walls begin, for eaves `h` above it: as `base` in src/buildings/extrude.js."""
     drop = hi - lo
     return drop * 0.6 if h < 6 and area < HUT else 0 if h < 3 else drop if drop < 2 else min(max(2, drop * 0.6), 5)
 

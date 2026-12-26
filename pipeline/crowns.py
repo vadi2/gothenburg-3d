@@ -41,7 +41,7 @@ SIDE = KM * 1000 // CELL
 FAR = 14                           # m from any mapped tree: a lawn there is open for certain
 SAME = 3.0                         # m between a surveyed tree and a mapped one that are the same tree
 WALL = 1.5                         # m from a house: nearer, a surveyed tree is taken for gone
-FELLED = [(-1844, -4083.2)]        # m, y north up: surveyed trees that the photo of 2025 no longer shows (a pit in a playground's paving)
+FELLED = [(-1844, -4083.2), (354.4, -441.2)]  # m, y north up: surveyed trees that the photo of 2025 no longer shows (a pit in a playground's paving; before the gate of Trädgårdsföreningen)
 EDGE, ASIDE = 0.5, 7               # m: a crown's top this far inside the carriageway, this near to a mapped tree, is no tree of its own
 CRANES = [(-801, 146.8)]           # m, y north up: harbour cranes that the laser took for trees
 LEAST, HOLE = 500, 200             # m2: smaller patches of crowns are left out (single trees are surveyed, and shadows of houses look alike), and smaller gaps in them
@@ -192,7 +192,7 @@ def surveyed(raw):
 
 def learn(F, crown, bare):
     """The chance that a square is a crown: a logistic regression on the looks, their squares and products."""
-    n = F.shape[-1]
+    high, across, n = F.shape
     F = F.reshape(-1, n)
     mid, width, (a, b) = F.mean(0), F.std(0), np.triu_indices(n)
 
@@ -210,13 +210,13 @@ def learn(F, crown, bare):
         return B
 
     chance = lambda f, B: 1 / (1 + np.exp(-terms(f) @ B))
-    r, c = np.divmod(np.arange(len(F)), SIDE)
-    half = (r // 100 + c // 100) % 2 == 0  # a chessboard of 400 m
+    r, c = np.divmod(np.arange(len(F)), across)
+    half = (r // 100 + c // 100) % 2 == 0  # a chessboard of 100 squares a field
     for part in (half, ~half):
         B = fit(part)
         print(f"on ground not learnt from: {(chance(F[bare & ~part], B) < 0.5).mean():.0%} of the open squares and {(chance(F[crown & ~part], B) >= 0.5).mean():.0%} of those with a tree are told right")
     B = fit(np.ones(len(F), bool))
-    return np.concatenate([chance(f, B) for f in np.array_split(F, 40)]).reshape(SIDE, SIDE)
+    return np.concatenate([chance(f, B) for f in np.array_split(F, 40)]).reshape(high, across)
 
 
 def tidy(mask):
@@ -387,6 +387,7 @@ def main(raw="data-raw", out="public/data"):
                if g["c"] in WIDTH and not g.get("tu") and not g.get("br") and len(g["p"]) > 3]
     seen = seen[(cKDTree(known).query(seen)[0] >= ASIDE) | ~np.isin(np.arange(len(seen)), shapely.STRtree(streets).query(shapely.points(seen), "within")[0])]
     seen = seen[cKDTree(CRANES).query(seen)[0] > 12]
+    seen = seen[cKDTree(FELLED).query(seen)[0] > 5]
     seen = snapped(seen)
     data["trees"]["seen"] = [int(v) for v in seen.ravel()]
     print(f"{len(seen)} trees on no map")

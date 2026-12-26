@@ -30,11 +30,29 @@ Where Vasagatan crosses Avenyn [avenyn-vasagatan] the tracks do lie in **pinkish
 Marklandsgatan, on the viaduct [five photos, 2020 and 2026, tramtravels.com/stop/marklandsgatan, looked at only]: rails cut into **worn grey asphalt**, with cracks
 along them, mended rectangles and puddles, weeds along the fence. At the stop the asphalt between the rails is red-brown. Grey railings on both sides. Drawn since T10 round 27.
 
+**Other tram bridges** [the city's aerial photo of 2025, CC0, all of them looked at]: ballast with sleepers, also at the stops up there (Vågmästareplatsen, (-2835, -1238)) and over Säveån and
+beside the motorway at (-768, -1218). Asphalt only at Marklandsgatan (from x = -2002 eastwards), at Axel Dahlströms torg, by the Central Station and over the motorway at Ullevi, on the bridges that are streets, and where
+the path crosses at (-1315, -1487).
+Until T10 round 56 all of them had asphalt. The lists are `STREETLIKE` and `LOOSE_OVER_WATER` in `src/features/track-beds.js`.
+
 **Stops and own ground** [the city's technical handbook, tekniskhandbok.goteborg.se, read only: standard drawings 3543 Q and 3582 I]: street track is a concrete plate with
 **asphalt on top, level with the rails**, at stops too; 1435 mm between the rails, two tracks at least 3.4 m apart, one surface from track to track. Outside streets
 the track lies in ballast on sleepers. **Which stops are paved** [the city's aerial photo, 2025, CC0, 76 stops on their own ground looked at]: 27 have flat paving between the platforms, as light as the street and only a little redder (red over green 1.10 to 1.12 in linear light, the street 1.01 to 1.06), the
 others lie in ballast or grass like the track around them (the list is in `src/features/track-beds.js`; left as they were: two in Mölndal, outside the photo, and a few in deep shadow or under trees). Squares
 are flat too: the same pinkish paving goes on between the rails, no setts. All three curves of the triangle at (3440,-1190) are grass. Drawn since T10 round 45; before, every stop had two rounded banks of setts.
+**Tracks in the street** [the same photo; every stretch of up to 70 m that the game had in ballast looked at, and the longer ones between x -2000 and 2000, z -900 and 2100]: the map often has no carriageway
+under tram lanes, junctions, roundabouts and yards, so the game laid ballast there, also in Nya Allén, on Stigbergsliden, Guldhedsgatan, the street past Svingeln, Burggrevegatan and in both depots. All of
+that is asphalt: 9 km of single track, and on 26 December 16 km more, a good part of it under the roofs of the depots. The list is `src/features/trams/street-tracks.js`; only what is plain to see is in it. Not clear in the photo, and left in ballast: (-1360,863), (1893,996),
+(73,1995), (-2638,1290) and Lindholmen's new tracks, which were being built when it was taken. The longer ones outside that rectangle were looked at on 26 December, where a street or a yard is near
+(Mölndal on the photo of 2021): most lie in ballast as in the game. Left in it on purpose, for sleepers show in the photo: the street on Guldheden from z 2317 to 2387, the tracks between the fences at Marklandsgatan,
+the south-western way into the depot on Ringön (-460,-1540), the yard at (2263,-1921). At (-3448,2729) trees hide the ground, but paving goes in and comes out on both sides of them. Not looked at: ballast far from any street.
+**Between the tracks** at Mariaplan, at the junction (-3262, 1990), in the depot in Majorna and up to Hisingsbron at (-225, -1222) the photo shows asphalt, not lawn: `JUNCTIONS` in `pipeline/asphalt_yards.py`, which unlike `YARDS` reaches up to the carriageways.
+South-west of the first two the tracks do lie in gravel.
+
+**Missing tracks** (25 and 26 December). Overture has a way that is both tramway and bus lane only as a road. OpenStreetMap has eight of them, 900 m in all, and `MISSING` in `pipeline/planned_tracks.py` adds
+them: both tracks of Norra Hamngatan from Brunnsparken to Drottningtorget, the track to the west in Stampgatan from (588, -44) by the station to there, and Järntorget towards
+Stenpiren. Första Långgatan west of x -925 keeps its gravel: on the photo the ground beside the rails is browner there than the asphalt further east.
+
 **Crossings** [the same, "Övergångar över spår", 2023-10-24]: the surface between the tracks is black or grey asphalt; across the path a **yellow line** (slabs or thick paint); bollards 90 cm high,
 NCS 8502-Y (nearly black), at its middle and as far out as possible at both ends, with a yellow reflector that shows a tram. Drawn since round 45 (`src/features/tram-crossings.js`) where a
 footpath crosses track on its own ground. The sheet does not say how far from the rails the line lies: 2.3 m from the middle of the track is assumed. That every such crossing has one is assumed too.
@@ -65,12 +83,21 @@ such curves in the data (T10 round 39), and `street-wear.js` bends the rails bet
 
 **Stops at night** (T10 round 52, no photo by night looked at): white strip lights under the roofs, the boards lit from within, and a lamp on the nearest tram pole where a platform had none within 13 m. All three are a guess after what such stops have.
 **The ground at stops** (T10 round 53): the map has the roofs but not what they stand on, so 52 of 190 stood in the grass. `pipeline/stop_ground.py` lays asphalt under them and up to the platform (`stop-ground.json`); squares and setts stay. That it is asphalt is a guess.
+**Stops on a viaduct** (T10 round 61; the city's aerial photo of 2025): only two of the 215 places where trams stop lie high up, Eketrägatan and the one by the footbridge at (-1290,-1486). At both, a pale platform runs
+along either side of the tracks, its railing about 3.6 to 4.1 m from the middle of the track, with one roof of about 10.5 m by 1.6 m against the railing. Eketrägatan's are reached by stairs in the west and a path in the east, the other's from
+the footbridge, which crosses the tracks on the level. `pipeline/tram_stop_decks.py` adds them as footways on the first level, so the viaduct gets wider there; the stairs and paths of the map ran into the tracks and end on the platforms now.
+Whoever is up there asks with their height: `ctx.platformAt(x, z, y)`; without one it means the ground below. Test: `tests/viaduct-stops.mjs`. **A guess:** the height, 0.3 m above the deck as at other stops, and the look of the shelters.
+**Shelters**: a stop within 10 m of a shelter of the map, on the same side of the street, gets none of the game's own (`street-details.js`); 81 stood within 5 m of one before.
 
 ## Railway beds from above
 [The city's aerial photo, 2025, CC0, twelve places from Olskroken to Sävenäs and Backaplan looked at.] A track bed is a warm brown, 0.3 to 0.4 times as bright as a sunlit street beside it, brownest between the rails; the sleepers are hardly lighter
 than the stones, and the rails are thin brown lines. The concrete edges of a railway bridge are 1.3 to 2 times as bright as its bed. Between two tracks up to 11 m apart lies ballast or grey gravel, never grass, and no bush.
 The game lays the bed and the ballast between the tracks in `src/features/track-beds.js` (railway up to `YARD`, trams up to `BESIDE`; not on a road, on a bank or over a track in its cutting), and `trees.js` plants nothing there.
-The tram's bridge over Slakthusgatan (2264, -2500) lies in ballast as well, from z -2360 on, unlike the other tram viaducts (`GRAVEL`).
+The rest of a yard, between and beside its tracks, is grey stone, not lawn: darker than a street in the sun, lighter than old ballast (brightness in the photo 139, against 168 and 122 of 255). `pipeline/rail_yards.py` reads it off the photo into the ground (`landuse.json`, `yard: 24`): 62 ha of
+stone, partly under the ballast of the tracks, and 1.6 ha of grass where the photo is green. Where the photo is blank (Mölndal) it changes nothing. What stands under a viaduct on its own stays as it was. After new tracks or a new photo run it again; `tests/rail-yards.mjs` looks at ten places between tracks.
+At Olskroken seven tracks had no gauge in the map, so they got no wires, and the three of them on the viaduct no deck: they lay on the ground under it. Two disused sidings there are left out (`pipeline/planned_tracks.py`). A track that parts from a bridge over water at a switch starts at its height, and if it is a bridge too and
+runs right beside, it keeps that height (`raise()` in `src/bridges/raised.js`; `tests/tram-decks.mjs` compares both sides of every switch).
+The tram's bridge over Slakthusgatan (2264, -2500) lies in ballast as well, like nearly all tram viaducts (see "Other tram bridges").
 The detailed map ends at z -2538, on that bridge. Beyond it `src/features/beyond-rails.js` lets all five tracks go down from the height of the bridge by 1.5 % until they meet the ground, in ballast between two concrete walls: the railways by about z -2600, the trams by z -2760. How the land out there really carries them has not been looked up.
 
 ## Pavement where streets cross the tracks
@@ -82,3 +109,8 @@ The bridge lies about 11 degrees north of east on the photo; in the game 8, wher
 Tracks lead from the pit to the wall of the roundhouse, so none of them ends at a buffer stop. Eleven of them are on the map, and two more tracks lead away from the pit; the photo shows a few more in the south, half under asphalt, which the game does not have.
 **A guess:** girders, pivot and wheels under the bridge, the railings, the look of the hut, and the gates (4.3 m high, 3.5 m wide, 2.9 m where two tracks lie close).
 **Left out:** a small sunken landing in the wall in the north-west (3076,-2027), and the engines and vans that stand in the yard on the photo.
+
+## The coaches on the sidings at Marieholm
+[The city's aerial photo of 2025, straightened along each track; T10, 26 December.] West of the main line, x 2170 to 2240, z -3440 to -2880, about 110 old coaches, vans and wagons stand on nine sidings, many coupled close, with a steam engine by the level crossing
+at z -3045 and a shed about 5.5 m wide and 149 m long over the westernmost track, its roof two thirds rust and one third pale sheet. Most coaches measure 22 to 23 m, most vans 7 to 14 m, all about 3 m wide. Where each begins and ends and the colour of its roof
+are in `src/features/trams/yard-wagons-list.js`. The ground is grey stone, reddish gravel west of the shed. **A guess:** the colours and windows of their sides, the type of the engine, what lies in the open wagons, and the shed's walls and doors.

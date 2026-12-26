@@ -28,9 +28,11 @@ jobs:
       github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
       && contains(github.event.pull_request.body, format(' passed on {0},', github.event.pull_request.head.sha))
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 32 # usually 3: more only if smoke fails and runs once more, or for changed tests
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2 # run-all.mjs looks what the PR changes
       - uses: actions/setup-node@v6
         with:
           node-version: 22
@@ -42,6 +44,9 @@ jobs:
           npm install -g "playwright@$PLAYWRIGHT_VERSION"
           playwright install --only-shell chromium
       - run: node tests/run-all.mjs --only=smoke,types
+      # Trial since 26 December, to be taken out again unless it helps: issue 2014
+      - name: Tests that this pull request adds or changes, if they are short
+        run: node tests/run-all.mjs --changed
       - name: Upload screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
@@ -58,7 +63,7 @@ jobs:
       !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
       && contains(github.event.pull_request.body, format(' passed on {0},', github.event.pull_request.head.sha)))
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # some machines are half as fast as others
+    timeout-minutes: 50 # some machines are half as fast as others, and what failed runs once more
     strategy:
       fail-fast: false # one run shows everything that is wrong
       matrix:
@@ -70,6 +75,8 @@ jobs:
     outputs:
       passed_1: ${{ steps.tests.outputs.passed_1 || steps.scope.outputs.untested }}
       passed_2: ${{ steps.tests.outputs.passed_2 || steps.scope.outputs.untested }}
+      unstable_1: ${{ steps.tests.outputs.unstable_1 }}
+      unstable_2: ${{ steps.tests.outputs.unstable_2 }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -167,6 +174,25 @@ jobs:
         if: github.ref == 'refs/heads/main' && matrix.half == 1
         with:
           path: site
+
+  # Tests that failed on main and passed when they ran again: the site goes out, and they are written down, or nobody would ever repair them.
+  unstable:
+    name: Note unstable tests
+    continue-on-error: true # the site is out: no reason for a red main
+    needs: test
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.test.outputs.unstable_1 != '' || needs.test.outputs.unstable_2 != '') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash scripts/note-unstable.sh "Failed on main, and passed when run again alone" "$HALF_1 | $HALF_2"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HALF_1: ${{ needs.test.outputs.unstable_1 }}
+          HALF_2: ${{ needs.test.outputs.unstable_2 }}
 
   # The checks branch protection asks for by name. These jobs run only to fail: if the tests passed they are skipped, which GitHub counts
   # as passed (https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions), and

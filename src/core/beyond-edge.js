@@ -1,9 +1,16 @@
 // The strips just beyond the edge of the map that have the real houses, streets, lawns and trees, those of STRIPS in
 // pipeline/beyond_edge.py less what lies within the city. Elsewhere out there outskirts.js draws all but the lawns and pitches of the first 150 m
-// and the trees of the first 60 m, which it sows and trees.js plants.
+// and the trees of the first 200 m and near real houses (more by its GARDENS), which it sows and trees.js plants.
 
 /** x0, z0, x1, z1, m. The west one begins a whole number of 2 m from the edge of the map: so the raster of trees.js keeps its squares in the city. */
 export const REAL = [[3759, -1910, 4640, 200], [-4181, 3034, -1600, 4480]];
+
+/** Of the strips below the one with its highway as well, the E6 in Mölndal. */
+export const E6 = [500, 4141, 3380, 5110];
+
+/** Further strips where only the streets are the real ones, see pipeline/beyond_edge_streets.py: outskirts.js draws none there, but still sows the trees. */
+export const STREETS = [[3380, 4141, 4640, 4782], [-4330, 3034, -4180, 4700], [-4180, 4480, -4000, 4700], [-4000, 4480, -1480, 4860], [4640, -1808, 4800, -1500],
+  [-4500, -3200, -3973, 700], [-3973, -3200, -2600, -2538], [-2600, -2712, -1330, -2538], [-860, -2712, 1700, -2538], E6, [-1480, 4480, -950, 5110]];
 
 export const inReal = (x, z) => REAL.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
 

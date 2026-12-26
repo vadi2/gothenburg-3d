@@ -90,7 +90,7 @@ export function createFloor(ctx, isWalk) {
     },
     /** How far the surface at x,z lies above ctx.heightAt(x, z) = h. */
     above(x, z, h) {
-      if (ctx.groundAt && h > ctx.groundAt(x, z) + 0.01) return 0; // on the deck of a bridge
+      if (ctx.groundAt && h > ctx.groundAt(x, z) + 0.01) return ctx.platformAt?.(x, z, h) || 0; // on the deck of a bridge
       if ((ctx.bridges?.poolAt(x, z) ?? null) !== null) return 0; // on a pontoon of the harbour pool
       const platform = ctx.platformAt?.(x, z); // tram-platforms.js
       if (platform) return platform;
@@ -98,7 +98,9 @@ export function createFloor(ctx, isWalk) {
       if (down !== undefined) return down;
       px = x; pz = z; street = -Infinity;
       ctx.nearestRoad(x, z, 10, covers);
-      street = Math.max(street, ctx.trackBedAt?.(x, z) || -Infinity, ctx.laidAt?.(x, z) || -Infinity, ctx.stairAt?.(x, z) || -Infinity, ctx.indoorFloor?.(x, z) || -Infinity); // track-beds.js, yards/laid-ground.js, stairs.js, nordstan-inside.js
+      const bed = ctx.trackBedAt?.(x, z);
+      if (bed) street = Math.max(street, bed, ctx.baysAt?.(x, z) || -Infinity); // the edge of its paving goes down below that of a car park
+      street = Math.max(street, ctx.laidAt?.(x, z) || -Infinity, ctx.stairAt?.(x, z) || -Infinity, ctx.indoorFloor?.(x, z) || -Infinity); // yards/laid-ground.js, stairs.js, nordstan-inside.js
       if (street === -Infinity) street = ctx.baysAt?.(x, z) || -Infinity; // car parks: traffic/parked.js
       if (street === -Infinity) street = ctx.sunkAt ? -ctx.sunkAt(x, z) : LAWN_Y;
       const slab = slabAt(x, z) - h;

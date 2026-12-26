@@ -1,6 +1,6 @@
-// Lunden round its park: Prästgårdsängen's three slabs and atrium houses of 1965, the schools on Kärralundsgatan, the test houses on
-// Skillnadsgatan, and Pauli backe's terraces of 1978. Sources: docs/reference/lunden.md. PLACES in ../suburbs.js says where the atrium
-// houses and the terraces stand.
+// Lunden round its park: Prästgårdsängen's three slabs of 1965 and the garages of its patio houses (those are in lundenPatio.js), the schools on Kärralundsgatan, the test houses on
+// Skillnadsgatan, and Pauli backe's terraces of 1978. Sources: docs/reference/lunden.md. PLACES in ../suburbs.js says where the garages
+// and the terraces stand.
 import { LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
@@ -12,14 +12,11 @@ const slab = (hall, parts, every, half) => ({
 /** The test houses: plain upright boards and a low roof, felt in truth and grey sheet here. */
 const boards = (wall) => ({ style: WOOD, walls: [wall], brick: 1, roof: 'gabled', pitch: 0.2, sheet: '#5b5f62', plain: 1 });
 const school = (wall, more) => ({ style: LAMELLA, plain: 1, walls: [wall], brick: 1, tiles: 1, ...more });
-const atrium = (felt) => ({ style: LAMELLA, plain: 1, hall: 1, walls: ['#96584a', '#8e5244'], brick: 1, roof: 'flat', cap: '#4a423d', board: 0.85, felt });
 
 export const LOOKS = {
   lpSlab9: slab(9, 17, 3, 0.005), lpSlab9short: slab(9, 8, 4, 0.008), lpSlab8: slab(8, 8, 4, 0.008),
   lpShop: { style: LAMELLA, plain: 1, hall: 1, walls: ['#6d635f'], roof: 'flat', cap: '#6f8a82', board: 0.9 },
-  // One floor of red brick round a courtyard, black boards up to the roof.
-  atrium: atrium('#4a4d50'), atriumCopper: atrium('#7fa294'),
-  atriumGarages: { style: PLAIN, walls: ['#4a423d'], roof: 'flat', felt: '#4a4d50' },
+  atriumGarages: { style: PLAIN, walls: ['#4a423d'], roof: 'flat' },
   // Dark brown brick, white boards along a flat roof of gravel.
   pauliBacke: { style: LAMELLA, plain: 1, walls: ['#4e3a34', '#553e36'], brick: 1, roof: 'flat', cap: '#d3d2ce', board: 0.62, stack: 1, felt: '#77787a' },
   oldLunden: school('#5d3a30', { hall: 4, foot: [3, '#8d887e'] }),
@@ -38,7 +35,7 @@ const HOUSES = [
   [2398, 99, 'lpSlab9'], [2442, 206, 'lpSlab9short'], [2465, -26, 'lpSlab8'], [2406, 282, 'lpShop'], [2455, 281, 'lpShop'],
   [2523, -37, 'oldLunden'], [2496, -3, 'oldLundenGym'], [2650, -85, 'newLunden'],
   [2604, -7, 'lundenWings'], [2606, 50, 'lundenHall'], [2604, 80, 'lpPavilion'], [2604, 99, 'lpPavilion'], [2617, 117, 'lpPavilion'],
-  [2508, 345, 'atriumCopper'], [2736, 293, 'atriumGarages'], [2751, 293, 'atriumGarages'],
+  [2736, 293, 'atriumGarages'], [2751, 293, 'atriumGarages'],
   // Skillnadsgatan and its two short streets, 13 houses. The colours are assumed: the photos are black and white.
   [2791, 87, 'lpTestBrown'], [2814, 90, 'lpTestRed'], [2834, 94, 'lpTestGrey'], [2856, 93, 'lpTestCement'], [2788, 110, 'lpTestGrey'],
   [2802, 129, 'lpTestRed'], [2824, 121, 'lpTestBrown'], [2846, 125, 'lpTestRed'], [2794, 160, 'lpTestBrown'], [2815, 158, 'lpTestGrey'],

@@ -8,7 +8,7 @@ photographed people, so every recorded movement fits. Cinematic only.
 | `cast.py` | The people: body, face, skin, clothes, what is draped, colours. Add a person here; `<who>` is their key |
 | `person.py <who> blend/<who>` | Body, face, skin, hair and clothes, with the add-on MPFB |
 | `drape.py <who>` | Lowers the arms, lets sweater or shirt fall over a smooth shape round body and trousers. Reads and writes `blend/<who>.blend`, `blend/<who>-draped.blend` |
-| `export.py <who> <folder>` | One mesh, one picture of 3072 x 2048; bakes the shade between hair, chin, lids and folds into it. Ends the hair in loose locks (not curls), puts a T-shirt or skin under an open collar, leaves out the trousers under what hangs over them, blanks what no triangle uses, and notes how far each point of the face goes when the lids shut, the mouth smiles or opens |
+| `export.py <who> <folder>` | One mesh, one picture of 3072 x 2048; bakes the shade between hair, chin, lids and folds into it. Ends the hair in loose locks (not curls), paints folds into plain tops and trousers, stubble along the edge of dark hair and soles on leather shoes, puts a T-shirt or skin under an open collar, leaves out the trousers under what hangs over them, blanks what no triangle uses, and notes how far each point of the face goes when the lids shut, the mouth smiles or opens |
 | `node pipeline/build_lifelike.mjs <folder>` | Fits it to the skeleton `Bip01`, makes three detail levels (only the nearest has the locks and a face that moves), writes the `.glb` and its line in `people.json` |
 
 Needs Python 3.13 with `bpy` 5.x, `numpy` and `pillow`; the add-on MPFB 2 from extensions.blender.org; the asset packs of MakeHuman unzipped
@@ -27,6 +27,10 @@ What went wrong on the way, so that nobody repeats it:
 - The hem of a sweater rolls up over the waistband of some trousers: `hem=.7` holds it.
 - Cloth on the body itself folds along the edge of the chest muscles, sinks between the buttocks and hangs on belt loops: it falls on a smooth
   shape instead, whose level slices are convex and which reaches round the trousers.
-- The collarbones: aligned bone by bone with the photographed people, the movements lift the shoulders to the ears. `build_lifelike.mjs` takes the average idle pose as their rest.
+- The collarbones: aligned bone by bone with the photographed people, the movements lift the shoulders to the ears. `build_lifelike.mjs` takes the average idle pose as their rest,
+  and 14 degrees lower (`SLOPE`): `drape.py` turns down the arms alone, and with collarbones still raised everybody seemed to wear shoulder pads.
+- Folds painted along lines of equal noise close into rings, like stomach muscles or the shell of a tortoise. `folds()` in `export.py` draws long ones that begin and end.
 - Curls on the mesh of `afro01` show its grid; the picture of curls on `short01` does not.
 - Hair to the chin (`bob01`, `bob02`, `short03`) covers an eye: look at a face from both sides first.
+- A T-shirt modelled to be tucked in ends in a jagged edge and stretches over the hips: `long` levels and lowers its hem, `wide` gives it room, `iron=1` calms the cloth.
+- The window of the face in the picture of the skin reaches over parts of the left hand: `export.py` tells them apart by their bones.

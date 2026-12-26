@@ -1,8 +1,8 @@
 // Plays the game with sound on in headless Chromium and checks that sound reacts to place and action.
 // Needs a build. Nothing is drawn, so frames are quick. Usage: node tests/audio-ride.mjs
-// run-all: 103 s
+// run-all: 140 s
 import { createRequire } from 'node:module';
-import { drawing } from './lib/frames.mjs';
+import { drawing, gameReady } from './lib/frames.mjs';
 import { execSync } from 'node:child_process';
 import { preview } from 'vite';
 
@@ -20,8 +20,8 @@ async function open(context) {
   const page = await context.newPage();
   page.on('pageerror', (e) => check(false, 'page error', String(e)));
   page.on('console', (m) => m.type() === 'error' && check(false, 'console error', m.text()));
-  await page.goto(url);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+  await page.goto(url, { waitUntil: 'commit' });
+  await gameReady(page);
   await drawing(page, false); // sound follows the game loop; slow frames would only upset the timing
   return page;
 }
@@ -144,9 +144,10 @@ try {
   const pass = await page.evaluate(async () => {
     const { ctx, player } = __game, p = player.position, car = { x: p.x, z: p.z + 5, speed: 10 };
     ctx.traffic = { vehicles: [car, { x: p.x + 5000, z: 0, speed: 3 }] };
-    await new Promise((r) => setTimeout(r, 400)); const near = ctx.audio.state.voices;
-    car.x += 3000; await new Promise((r) => setTimeout(r, 400));
-    const gone = ctx.audio.state.voices; delete ctx.traffic; return { near, gone };
+    const heard = async (n) => { for (const t = performance.now(); ctx.audio.state.voices !== n && performance.now() - t < 20_000;) await new Promise((r) => setTimeout(r, 30)); return ctx.audio.state.voices; };
+    const near = await heard(1);
+    car.x += 3000;
+    const gone = await heard(0); delete ctx.traffic; return { near, gone };
   });
   check(pass.near === 1 && pass.gone === 0, 'a passing car gets a voice and loses it', JSON.stringify(pass));
 

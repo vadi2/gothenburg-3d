@@ -2,7 +2,8 @@
 // docs/reference/eriksberg-docks.md says what each colour was read from, and which are assumed.
 import { LAMELLA } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
-import { chequered, headSlab, headTower, N, E, S, W } from './eriksberg-chequer.js';
+import { chequered, chequeredStep, headSlab, headTower, N, E, S, W } from './eriksberg-chequer.js';
+import { PANELS } from './eriksberg-panels.js';
 import { all } from './settle.js';
 import { LOOKS as ROW_LOOKS, HOUSES as ROWS } from './eriksberg-rows.js';
 
@@ -15,8 +16,19 @@ const slab = (faces, more) => home(CREAM, { clad: { col: BROWN, brick: 1, faces 
 const toYard = { ...stacks(STEEL, 4), to: S };
 const WHITE_YARD = { walls: [WHITE], set: [2.9, 1.6, WHITE] }, SLATE = '#666b6e';
 const northWest = [{ to: N }, { to: W }], northEast = [{ to: N }, { to: E }], west = [{ to: W, wrap: 11 }], east = [{ to: E, wrap: 11 }];
-const redSlab = (faces, h) => slab(faces, { ...WHITE_YARD, set: undefined, balcony: toYard, terrace: chequered(h) }); // flush up to the roof in the air photos
+const redSlab = (faces, terrace) => slab(faces, { ...WHITE_YARD, set: undefined, balcony: toYard, terrace }); // flush up to the roof in the air photos
 const tower = (ring, h, wall, brick) => ({ ring, h, wall, brick, cap: '#5a5552' });
+
+/** The higher end of a slab towards the dock. `wall`: its northern wall from the street to the dock, [x, z, x, z]; `long` and `deep` in metres, `top` its height above the ground floor. */
+const dockEnd = ([x0, z0, x1, z1], long, deep, top) => {
+  const wide = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / wide, uz = (z1 - z0) / wide, south = Math.sign(-ux);
+  const at = (u, v) => [x1 - ux * u + south * uz * v, -(z1 - uz * u - south * ux * v)]; // from the corner by the dock along the wall and into the house; east, north
+  return { ring: [...at(0.03, 0.03), ...at(0.03, deep), ...at(long, deep), ...at(long, 0.03)], h: top, wall: WHITE, cap: '#d5d8d7', deck: FELT[0] };
+};
+/** The yard's side in white, without the top floor set back, and a higher end. */
+const stepped = (...end) => ({ ...WHITE_YARD, set: undefined, noPlant: 1, tower: dockEnd(...end) }); // the game's machines on the lower roof would stick through its walls
+/** A slab with panels, `h` metres high, and its higher end. */
+const steppedSlab = (wall, h, long, deep, top) => ({ ...redSlab(northEast, chequeredStep(wall, h, long, top)), noPlant: 1, tower: dockEnd(wall, long, deep, top) });
 
 /** The white slabs east of the dock, each pair of end walls in a colour of its own. */
 const eastPlain = home(WHITE, { deck: PALE_ROOF, cap: '#c9cbca', balcony: stacks('#d9dcdb', 3) });
@@ -29,9 +41,14 @@ const red = { roof: 'hipped', sheet: ['#b9776a', '#b37166'], cap: '#c4c4be' };
 
 export const LOOKS = {
   ...ROW_LOOKS,
-  dockNorthWest: slab(northWest, WHITE_YARD), dockNorthEast: slab(northEast, WHITE_YARD), dockWest: slab(west, WHITE_YARD), dockEast: slab(east, WHITE_YARD),
+  dockNorthWest: slab(northWest, stepped([-3519.2, 918.6, -3477, 913.8], 25, 7, 27.6)), dockEast: slab(east, stepped([-3367.5, 871.4, -3403.4, 875.1], 24, 8, 28.3)),
+  dockWestFirst: slab(west, stepped([-3521.9, 822.6, -3487.3, 818.9], 23.5, 8.3, 27.8)), dockWestSecond: slab(west, stepped([-3515.9, 887.2, -3481, 883.7], 25.5, 9.5, 28.9)),
+  dockWestThird: slab(west, stepped([-3508.9, 950.3, -3473.5, 948.1], 23.7, 7, 27.6)),
   // Panels in red and grey towards the street in the north; the number is the height.
-  dockWestRed: redSlab(northWest, 21.6), dockEastRed: redSlab(northEast, 24.1), dockEastRedLow: redSlab(northEast, 20.8), dockEastRedHigh: redSlab(northEast, 24.8),
+  dockWestRed: { ...redSlab(northWest, chequered(24.9)), noPlant: 1, tower: dockEnd([-3527, 856, -3484, 851.2], 24, 8, 28.7) }, // its higher end stands back from the panels
+  // Those whose end towards the dock is one or two floors higher than the rest: length, depth and height of that end.
+  dockEastRedNorth: steppedSlab([-3370.8, 771.1, -3412.2, 775.3], 24.1, 22, 8, 27.8), dockEastRed: steppedSlab([-3373.7, 806.5, -3410.4, 810.4], 24.2, 24.2, 7.5, 27.8),
+  dockEastRedLow: steppedSlab([-3368.8, 836.6, -3406.9, 840.7], 20.8, 23, 6.8, 27.1), dockEastRedHigh: steppedSlab([-3364.7, 901.4, -3400.5, 905.2], 24.8, 24.7, 8.4, 29),
   dockLowEnd: slab(northEast, { walls: [WHITE], set: undefined }), // the end of a slab without its top floor
   dockCream: slab(west), // the one in the photo from the hill
   dockOchre: slab([{ to: E, wrap: 9 }, { to: W, wrap: 9 }], { walls: ['#bda878'] }), dockSlate: { ...slate, deck: ['#bcc0c0'] }, dockSlateTower: { ...slate, set: undefined, deck: ['#bcc0c0'] },
@@ -59,6 +76,16 @@ export const LOOKS = {
   squareTower: home(WHITE, { set: [6, 1.4, '#53585b'], balcony: stacks('#d9dcdb', 3, 12) }),
   riverPoint: point(6), riverPointSmall: point(1.6),
   yardShed: home(BROWN, { brick: 1, plain: 1, deck: SEDUM, cap: '#5a5552' }), // between the slabs, as high as the map has them
+  // The terrace by the dock's mouth: paving, a lawn in a pale rim, beds and hedges. Seen from above only, the walls are a guess.
+  dockGarden: home(BROWN, { brick: 1, blind: 1, gable: BROWN, shut: 1, plain: 1, cap: '#b9b4aa', deck: ['#aba294'], works: [
+    { at: [-3361.8, 1045.2, -3348.6, 1044.6, -3347.6, 1058.2, -3360.8, 1059.4], skin: 'pale', walls: 0.12 },
+    { at: [-3360.4, 1047.4, -3349.6, 1046.9, -3348.8, 1057.2, -3359.4, 1058], skin: 'lawn', walls: 0.18 },
+    { at: [-3360.5, 1045.5, -3349.7, 1045.2, -3349.6, 1046.5, -3360.4, 1046.9], skin: 'hedge', walls: 0.5 },
+    { at: [-3365.4, 1046.6, -3362, 1046.4, -3361.3, 1055.2, -3364.6, 1055.4], skin: 'hedge', walls: 0.4 },
+    { at: [-3361.2, 1059.9, -3352, 1058.9, -3351.8, 1060.1, -3361, 1061], skin: 'hedge', walls: 0.9 },
+    { at: [-3349.4, 1058.6, -3345.4, 1058.2, -3346.2, 1059.6, -3349.3, 1060.1], skin: 'hedge', walls: 0.7 },
+    { at: [-3348.4, 1042, -3347.5, 1042, -3346.6, 1056.6, -3347.4, 1056.6], skin: 'timber', walls: 0.35 },
+  ] }),
   yardPlain: home(['#d8d7d0', '#d2d2cc'], { plain: 1, deck: PALE_ROOF, cap: '#c9cbca' }),
   yardPoint: home('#7f6256', { brick: 1, plain: 1, deck: SEDUM, cap: '#dadbd8' }), // brown walls in the air photo of the report
   yardHouse: home('#c6c5be', { plain: 1, deck: SEDUM }), yardHouseGrey: home('#c6c5be', { plain: 1, deck: ['#a9acb0'] }),
@@ -69,13 +96,13 @@ export const LOOKS = {
 // A point inside each house (metres east and north), its look, its height in metres where the map has none.
 const HOUSES = [
   // The dock, west side from the north, then the east side
-  [-3520, -797, 'dockHead'], [-3497, -791, 'dockHeadTower'], [-3508, -828, 'dockWest'], [-3505, -858, 'dockWestRed'], [-3501, -893, 'dockWest'],
-  [-3497, -923, 'dockNorthWest'], [-3494, -956, 'dockWest'], [-3490, -991, 'dockWhiteTower'], [-3487, -1023, 'dockCream'], [-3478, -1059, 'dockRust'],
-  [-3391, -779, 'dockEastRed'], [-3391, -814, 'dockEastRed'], [-3370, -813, 'dockLowEnd'], [-3385, -845, 'dockEastRedLow'], [-3381, -879, 'dockEast'],
+  [-3520, -797, 'dockHead'], [-3497, -791, 'dockHeadTower'], [-3508, -828, 'dockWestFirst', 24.5, 1], [-3505, -858, 'dockWestRed', 24.9, 1], [-3501, -893, 'dockWestSecond', 25.3, 1],
+  [-3497, -923, 'dockNorthWest', 24, 1], [-3494, -956, 'dockWestThird', 23.8, 1], [-3490, -991, 'dockWhiteTower'], [-3487, -1023, 'dockCream'], [-3478, -1059, 'dockRust'],
+  [-3391, -779, 'dockEastRedNorth'], [-3391, -814, 'dockEastRed'], [-3370, -813, 'dockLowEnd'], [-3385, -845, 'dockEastRedLow'], [-3381, -879, 'dockEast'],
   [-3378, -910, 'dockEastRedHigh'], [-3375, -942, 'dockBridgeTower'], [-3379, -980, 'dockSlate'], [-3359, -978, 'dockSlateTower'], [-3368, -1014, 'dockOchre'], [-3375, -1049, 'dockRust'], [-3374, -1061, 'dockRust'],
   ...[[-3522, -876], [-3496, -1008], [-3487, -875], [-3516, -940], [-3516, -876], [-3406, -799], [-3372, -793], [-3398, -864], [-3365, -861], [-3393, -927],
     [-3358, -924], [-3384, -996], [-3350, -996], [-3276, -691], [-3256, -689], [-3257, -774]].map((p) => [...p, 'yardShed']),
-  [-3355, -1052, 'yardShed', 3.4, 1], [-3244, -846, 'yardPlain'], // the first is a terrace with a lawn on top
+  [-3355, -1052, 'dockGarden', 3.4, 1], [-3244, -846, 'yardPlain'],
   [-3538, -1034, 'hillTower'], [-3535, -1083, 'hillTower'], [-3529, -1134, 'hillTower'],
   [-3541, -1189, 'kajen'], [-3567, -1210, 'kajen'], [-3593, -1231, 'kajen'], [-3624, -1250, 'kajen'], [-3600, -1291, 'kajen'],
   [-3571, -1269, 'kajen'], [-3542, -1246, 'kajen'], [-3628, -1314, 'kajen'], [-3654, -1264, 'kajen'], [-3515, -1224, 'kajen'],
@@ -95,9 +122,17 @@ const HOUSES = [
   [-3188, -761, 'riverRedLink'], [-3208, -781, 'yardHouse', 3.7, 1], [-3203, -809, 'riverRedLink', 6.3, 1], [-3194, -842, 'riverRedLink', 7.1, 1], // lower than the red houses, by the city's roof edges
 ];
 
+// The strips lie where the photo has them, so each roof with panels gets its house's look under a name of its own.
+const seats = HOUSES.map(([x, y, look, ...height]) => {
+  const at = PANELS[`${x},${y}`], name = `${look} ${x},${y}`;
+  if (!at) return [x, y, look, ...height];
+  LOOKS[name] = { ...LOOKS[look], noPlant: 1, solar: { at } };
+  return [x, y, name, ...height];
+});
+
 /** Sets look and height of the houses above. Returns how many were found. */
 export function settle(buildings) {
-  const found = settlePostwar(buildings, HOUSES);
+  const found = settlePostwar(buildings, seats);
   for (const b of buildings) if (ROW_LOOKS[b.look]) b.rs = 'flat'; // four of the rows are tagged as gabled; the city's photos show pale sheet with terraces in it
   return found;
 }

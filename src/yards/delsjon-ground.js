@@ -1,4 +1,4 @@
-// Reddish gravel in the allotments by Delsjövägen and round the houses of Skatås (T54): paths between the rows, yards, a car park. Traced off the city's aerial photo of 2025
+// Reddish gravel in the allotments by Delsjövägen, round the houses of Skatås and at the café in the wood (T54): paths between the rows, yards, a car park. Traced off the city's aerial photo of 2025
 // (CC0), to about half a metre. Drawn by features/pitches.js; outskirts-clear.js keeps made-up trees, hedges and beds off it. See docs/reference/delsjon.md.
 /** Surface and outline, x east and z south in metres. */
 export const DELSJON_GROUND = [
@@ -14,4 +14,14 @@ export const DELSJON_GROUND = [
   [[4111.8, 299.3], [4114.5, 314], [4104.9, 318.8], [4109, 319.8], [4122.4, 330.2], [4125.5, 340.5], [4131.7, 349.8], [4146.2, 346.7], [4160.7, 343.6], [4149.3, 338.5], [4160.7, 332.3], [4156.6, 324], [4145.2, 321.9], [4139, 327.1], [4129.7, 338.4], [4120.4, 326], [4117.9, 315.5], [4118.4, 315.4], [4115.4, 299], [4116, 279.2], [4110.7, 265.3], [4102.1, 251], [4098.4, 220.4], [4094.9, 220.8], [4098.6, 252.2], [4107.4, 266.9], [4112.4, 279.8]], // Skatås, between the sports centre and the field, and the path along the huts
   [[4242.4, 278.5], [4238.9, 287.8], [4238.3, 293], [4226.5, 298.2], [4226.5, 307], [4240, 306], [4245.1, 294.1], [4245.9, 291], [4253.8, 285.8], [4260, 279.6], [4251.7, 273.4]], // Skatås, the yard of the houses in the north-east
   [[4212.3, 410.9], [4216.5, 423.3], [4221.6, 433.6], [4222.7, 442.9], [4242.3, 437.8], [4243.4, 429.5], [4241.3, 419.2], [4231, 406.7], [4232, 396.4], [4212.4, 403.6]], // Skatås, the yard of the houses in the south-east
+  [[3869.3, 1841.6], [3874.9, 1843.8], [3889, 1850.4], [3893.2, 1852.1], [3899.2, 1852.7], [3909.4, 1856.8], [3911.6, 1863.6], [3900.7, 1860.2], [3899.8, 1869.8], [3895.6, 1869.8], [3897.7, 1865.7], [3898.6, 1859.3], [3897.7, 1858.5], [3885.1, 1856.8], [3874, 1850.8], [3867.2, 1845.7]], // the café in the wood (delsjon-cafe.js), behind the two houses
+  [[3900.5, 1864.2], [3908.6, 1865.9], [3909.2, 1871.9], [3899.8, 1869.6]], // its terrace in the east
+  [[3874.5, 1855.1], [3877.9, 1856.3], [3883.6, 1858.5], [3883.4, 1868.7], [3879.6, 1865.7], [3878.5, 1863.8], [3871.9, 1858.5]], // between the houses
+  [[3853.6, 1863.8], [3858.7, 1861.9], [3862.1, 1858.5], [3870.2, 1857.6], [3871.9, 1858.5], [3869.3, 1861.9], [3869.3, 1868.3], [3865.7, 1869.6], [3864, 1876.3], [3850.8, 1871]], // and in the west
 ].map((ring) => ['redgravel', ring]);
+
+/** The car park of the allotments on Delsjövägen, for far-yards.js: its ground, about 0.3 m wider than the map's outline so that the asphalt which car-park-ground.js lays there stays below it; rows of cars, as in far-yards-plan.js. */
+export const ALLOTMENT_PARK = [[[4097.4, 958.2], [4160.1, 955.6], [4166.4, 949.9], [4234.8, 949.6], [4235.1, 954], [4245.3, 961.5], [4248.2, 982.4], [4112.4, 985.4], [4111.4, 970.9], [4097.4, 970.6]]];
+export const ALLOTMENT_ROWS = [[4117.5, 980, 4156, 980, 14, 90, 50], [4171.5, 978.5, 4185, 978.5, 5, 90, 100], [4121.5, 960.5, 4144, 959.8, 8, 90, 25], [4172.5, 953.5, 4196.5, 953, 9, 90, 25]];
+/** The low rail of logs across its eastern half, 10 m a piece, so that it follows the ground. */
+export const ALLOTMENT_RAIL = Array.from({ length: 6 }, (_, i) => [4173 + i * 10, 965.4, 10, 0.25, 0.4, 0, '#6b5a48']);

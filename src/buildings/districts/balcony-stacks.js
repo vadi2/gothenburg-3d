@@ -11,10 +11,12 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT), RAIL = 0.95, WHITE = '#e6e4de';
  * look away from this point [east, north] in the yard:
  * `every`: about so many metres from one group of balconies to the next, on whole bays and beside the doors, or `at`: points [east, north] within 3 m of the wall, for
  * single ones, each before the window it is nearest to, or `u`: where the middle of the only group is, as a part of the wall's length.
+ * `min`, `max`: only on walls of so many metres.
  * `n`, `w`, `gap`: balconies in a group, width of one, wall between them. `deep`: how far they stand out. `rail`: their colour.
  * `field`: colour of the wall behind them, with a glazed door and a window to each balcony. `between`: colour of the strip between two. `screen`: colour of the uprights at their sides. `tooth`: three-cornered, deepest at the right-hand end, or with -1 at
  * the left-hand one. `top`: a small roof over the uppermost one, in this colour.
- * `panels`: { from, upto, col, brick, win }, parts of the length from the ground to the eaves, `win`: one window up the middle on each floor.
+ * `panels`: { from, upto, col, brick, win, low }, parts of the length from the ground to the eaves, `win`: one window up the middle on each floor, `low`: metres that
+ * a coloured one goes on below the floor of the house, where the street falls.
  */
 export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap }) {
   const nx = uy, ny = -ux, fh = eaves / floors;
@@ -41,12 +43,12 @@ export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
   if (door) for (let b = (door - 1) % ENTRANCES; b < bays; b += ENTRANCES) doors.add(b);
 
   for (const r of rows) {
-    if (nx * r.to[0] + ny * r.to[1] < 0.8) continue;
+    if (nx * r.to[0] + ny * r.to[1] < 0.8 || L < (r.min ?? 0) || L > (r.max ?? Infinity)) continue;
     if (r.away && nx * (ax + (ux * L) / 2 - r.away[0]) + ny * (ay + (uy * L) / 2 - r.away[1]) < 0) continue;
     for (const p of r.panels ?? []) {
       const a = p.from * L, b = p.upto * L, m = (a + b) / 2;
       if (p.brick) { t.setColor(col); t.setFac(LAMELLA | (15 << 4), seed, floors, F_BRICK); t.setNormal(nx, 0, -ny); P(a, 0, 0.012, a, 0, L, eaves); P(b, 0, 0.012, b, 0, L, eaves); P(b, eaves, 0.012, b, eaves, L, eaves); P(a, eaves, 0.012, a, eaves, L, eaves); t.quad(); }
-      else { paint(p.col, 0); flat(a, b, 0, eaves, 0.02); }
+      else { paint(p.col, 0); flat(a, b, -(p.low ?? 0), eaves, 0.02); }
       if (p.win) for (let f = 0; f < floors; f++) pane(m - p.win / 2, m + p.win / 2, f * fh + 0.85, f * fh + 2.2, 0.03, luck(m, f));
     }
     const { n = 1, w, gap = 0, deep = 1.3, rail = WHITE, field, between, screen, tooth, top } = r, bw = L / bays, wide = n * w + (n - 1) * gap;

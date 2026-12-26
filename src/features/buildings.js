@@ -3,9 +3,10 @@
 // A worker makes the geometry while the next features build (core/worker-buildings.js runs buildings/extrude.js).
 // All facade detail is drawn in the fragment shader (buildings/facade-shader.js), so a wall is still just one quad.
 // The rest is in src/buildings/: what a house is (classify.js), its colours, roofs, openings and what is fixed to its walls.
+import { findLanes } from '../buildings/garage-lanes.js';
 import { housesAcross } from '../buildings/houses-across.js';
 import { flatToXZArray } from '../core/geo.js';
-import { heightField } from '../core/height-field.js';
+import { heightField, onGrid } from '../core/height-field.js';
 import { loadPassages } from './passages.js';
 import { colourRoofs } from '../buildings/roof-colours.js';
 import { settleHeights } from '../buildings/classify.js';
@@ -21,11 +22,13 @@ export default {
   order: 10,
   async init(ctx) {
     const { THREE } = ctx;
+    const farLanes = ctx.load('far-lanes').then(({ lanes }) => lanes, (err) => { console.warn('[buildings] no lanes for the garages farthest out:', err.message); return []; }); // asked for now, so that it does not hold up the houses
     const { buildings } = await ctx.load('buildings');
     await ctx.load('roofs').then((roofs) => colourRoofs(buildings, roofs), (err) => console.warn('[buildings] no roof colours:', err.message)); // houses without them are still houses
     const passages = await loadPassages(ctx);
     ctx.progress('Building the houses');
     settleHeights(ctx, buildings);
+    await Promise.all([ctx.load('roads'), farLanes]).then(([{ segments }, far]) => findLanes(buildings, segments, far), (err) => console.warn('[buildings] no streets for the garages:', err.message)); // they open at either end then
     // Colliders (outer ring only; passages.js opens the courtyards and gateways).
     for (const b of buildings) if (!b.open) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
 
@@ -69,13 +72,15 @@ export default {
     ctx.scene.add(group);
 
     const { cols, rows, cell, x0, z0, h, fine } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h, fine } : null;
+    // Across the edge of the height grid the ground is another one later on, up to 2 m lower: the walls go down to it.
+    if (grid) for (const b of buildings) if (b.r[0].some((v, i, r) => i % 2 === 0 && !onGrid(grid, v / 10, -r[i + 1] / 10))) b.deep ??= 3;
     const runs = new Map(); // building index -> the streets through it
     buildings.forEach((b, i) => { const e = passages.byBuilding.get(b); if (e?.runs.length) runs.set(i, e.runs); });
     const landmarks = [...(ctx.modelled ?? []), ...(ctx.openSites ?? [])]; // no longer in the list, but no door may open onto their walls
     const ready = extrudeInWorker({ buildings, grid, runs, landmarks }).catch((err) => {
       console.warn(`buildings worker: ${err.message || 'did not start'}; building on the main thread`);
       return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs, landmarks);
-    }).then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, edges, walls, ramps, gateTops, stats }) => {
+    }).then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, edges, walls, hung, ramps, gateTops, stats }) => {
       group.clear();
       draw(group, { tiles, stacks, glazed, irons });
       if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
@@ -96,11 +101,13 @@ export default {
       ctx.buildings.entrances = entrances;
       ctx.buildings.edges = edges;
       ctx.buildings.walls = walls;
+      ctx.buildings.hung = new Map();
+      for (let i = 0; i < hung.length; i += 4) { const b = buildings[hung[i]], own = ctx.buildings.hung.get(b); if (own) own.push(hung.subarray(i + 1, i + 4)); else ctx.buildings.hung.set(b, [hung.subarray(i + 1, i + 4)]); }
       ctx.buildings.gateTops = new Map([...gateTops].map(([i, y]) => [buildings[i], y]));
       Object.assign(ctx.stats, stats);
     });
     ctx.background('buildings', ready);
-    /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door), `edges` (roof edges round Haga Nygata), `walls`, see extrude.js, and `gateTops` (house with gateways -> how high they may reach); `data` is final at once.
+    /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door), `edges` (roof edges round Haga Nygata), `walls`, see extrude.js, `hung` (house -> what its look hangs before its walls at the height of a shop's name, [x, z, metres to either side] each), and `gateTops` (house with gateways -> how high they may reach); `data` is final at once.
      * `draw` puts more houses, as the extruder makes them, into a group of another feature (eastern-estates.js). */
     ctx.buildings = { group, data: buildings, ready, draw };
     ctx.stats.buildings = buildings.length;

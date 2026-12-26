@@ -8,12 +8,16 @@ import { ROAD_WIDTH, isHighway, isRamp, roadWidth } from '../core/road-width.js'
 import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
 import { carriagewayRed, settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
-import { EDGING, gardenPath, inGarden, seminaryPath } from '../core/garden.js';
+import { EDGING, gardenPath, inGarden, openWalk, seminaryPath } from '../core/garden.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { outsideTunnel } from '../core/tram-tunnels.js';
+import { carParks } from '../traffic/car-park-ground.js';
 import { onKungstorget } from '../traffic/kungstorget.js';
 import { onSkanstorget } from '../traffic/skanstorget.js';
 import { laidAt, offFloors } from '../yards/laid-ground.js';
+import { waterPlayFloor } from './landmarks-city/water-play.js';
+import { slipwayFloor } from '../bridges/slipway.js';
+import { shoreFloor } from '../bridges/frihamnen-shore.js';
 
 // Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
 // surfaces at the same height would flicker through each other.
@@ -29,7 +33,8 @@ export default {
     const { THREE } = ctx;
     const [{ segments }, { landuse }] = await Promise.all([ctx.load('roads'), ctx.load('landuse')]);
     const squares = indexSquares(landuse, new THREE.Color('#b9b0a0'));
-    hard = indexSquares(landuse, new THREE.Color(), ['asphalt']);
+    const parks = await carParks(landuse).catch((e) => console.warn('car-parks.json, for the edges of the lanes:', e.message));
+    hard = parks ? (x, z) => parks.on(x, z) > 0 : indexSquares(landuse, new THREE.Color(), ['asphalt']); // without the file, the fields of asphalt alone
     ctx.progress('Paving the streets');
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),
@@ -38,16 +43,17 @@ export default {
     const bridges = [], ends = [], cycleEnds = [], later = []; // footpaths, once all streets are known
 
     const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns, ctx.bridges?.onGround);
-    ctx.laidAt = laidAt;
+    ctx.laidAt = (x, z) => laidAt(x, z) || slipwayFloor(x, z) || shoreFloor(x, z) || waterPlayFloor(x, z); // or bike and people sink in as deep as bare ground is drawn
     ctx.pathRise = rise.at; // how much higher a cycle path lies by a kerb
 
+    const onGravel = (x, z) => squares(x, z)?.r > 0.75; // a yard of gravel: a lane through it is of the same
     const onSquare = (x, z) => { const on = squares(x, z); return on?.r > 0.7 ? null : on; }; // not in a yard of gravel
 
     for (const s of segments) {
       if (s.tu) continue; // tunnels are underground (Götatunneln etc.)
       const drive = s.t === 'road' && s.e && !s.br && DRIVEWAYS.has(s.c), xz = flatToXZArray(s.p);
       // What crosses water is drawn by bridges.js, but only as far as its deck reaches.
-      const deck = ctx.bridges?.owns(s), lines = deck ? ctx.bridges.onGround(s) : [drive ? toTheDoor(ctx, xz.slice(), s.e) : xz]; // riders stop before the wall, the drive is drawn up to it
+      const deck = ctx.bridges?.owns(s), lines = deck ? ctx.bridges.onGround(s) : s.onTracks ? [] : [drive ? toTheDoor(ctx, xz.slice(), s.e) : xz]; // riders stop before the wall, the drive is drawn up to it
       const y = s.br && !deck && (s.t !== 'rail' || s.c === 'tram') && s.c !== 'cycleway' ? 0.25 : 0; // bridges: slight lift, but no step for bikes
       if (s.t === 'road') {
         const taper = tapers.has(s) ? tapered(s, xz, tapers.get(s)) : null; // never a deck: lines is just [xz]
@@ -60,11 +66,13 @@ export default {
           if ((s.c === 'footway' || s.c === 'path') && !s.br) {
             // Across a square, a footpath is paved like the square instead of drawing a stripe over it.
             line.pieces = offFloors(s, line); // the rest of it lies on the floor of a playground
-            for (const run of line.pieces.flatMap((l) => upToYard(splitRuns(cutAtEdges(l, squares), squares), squares))) {
-              if (run.on?.r === STONE_RED.pier || run.on?.r > 0.75) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
+            const runs = line.pieces.flatMap((l) => upToYard(splitRuns(cutAtEdges(l, squares), squares), squares)), inYard = (run) => run.on?.r > 0.75;
+            if (runs.some(inYard)) line.pieces = runs.filter((run) => !inYard(run)).map((run) => run.xz); // there one stands on the gravel itself
+            for (const run of runs) {
+              if (run.on?.r === STONE_RED.pier || inYard(run)) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
-              else if (s.sc === 'sidewalk' && onWalk((run.xz[0] + run.xz[2]) / 2, (run.xz[1] + run.xz[3]) / 2)) continue; // a street for walking is of one stone from wall to wall
-              else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s, climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6) paths.push(bed(p)); });
+              else for (const { xz } of splitRuns(cutAtEdges(run.xz, onWalk, 1), onWalk).filter((r) => !r.on)) // a street for walking is of one stone from wall to wall
+                later.push(() => { const p = footpath(ctx, xz, w, top, null, s, climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6 && !openWalk(s)) paths.push(bed(p)); });
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
@@ -86,7 +94,12 @@ export default {
               paths.push({ xz: round, width: w, y: DRIVE_Y - 0.0025 - 0.005 * (paths.length % 3), colors: laid(round, rows === STONE_RED.rows ? nowhere : onSquare, plaza, rows), tips: s.e });
             } else later.push(() => { // once all streets are known
               const clear = offTheStones(ctx, s, line);
-              if (clear) roads.push({ ...footpath(ctx, clear, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
+              if (!clear) return;
+              const runs = splitRuns(cutAtEdges(clear, onGravel), onGravel);
+              if (runs.some((run) => run.on)) seg.drawn = seg.drawn.flatMap((l) => (l === line ? runs.filter((run) => !run.on).map((run) => run.xz) : [l])); // there one stands on the gravel itself
+              runs.forEach(({ xz: run, on }, i) => { // only the map's own ends are worn, not a cut
+                if (!on) roads.push({ ...footpath(ctx, run, w, DRIVE_Y - 0.005 * (roads.length % 3), null, null, null, onSquare), tips: s.e & ((i ? 0 : 1) | (i < runs.length - 1 ? 0 : 2)) });
+              });
             });
           }
           else {
@@ -228,13 +241,14 @@ function laid(xz, squares, color, red = color.r) {
  * A footpath: of what the map says (s.s, see pipeline/path_surfaces.py). Where it says nothing: slabs between houses, treads on steps,
  * and over grass asphalt if people have laid it, gravel if they have only walked it. Or a driveway, over a yard or over grass.
  */
-function footpath(ctx, line, width, y, kind = null, s = null, rise = null) {
+function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onStone = null) { // onStone(x, z): for a drive, where no soil lies beside it
   if (s && kind === null && gardenPath(s)) { kind = 4; line = curved(line); }
   if (s && kind === null && seminaryPath(s)) { kind = 6; line = curved(line); }
+  if (s && kind === null && openWalk(s)) kind = 6;
   const smooth = kind === 2 ? line : rounded(line), { xz, lifts } = (rise && rise.shape(smooth, width)) || { xz: smooth }, n = xz.length / 2 - 1, m = 2 * (n >> 1), colors = [];
   if (s?.s > 1) kind ??= s.s === 2 ? 1 : 0;
   kind ??= pavedAt(ctx, (xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : s && (s.s === 1 || s.c === 'footway') ? 3 : 0;
-  for (let i = 0; i < 2 * n; i += 2) colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], width, kind));
+  for (let i = 0; i < 2 * n; i += 2) colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], width, onStone?.((xz[i] + xz[i + 2]) / 2, (xz[i + 1] + xz[i + 3]) / 2) ? 1 : kind));
   return { xz, ...(lifts && { lifts }), width, y, colors, kind };
 }
 
@@ -358,9 +372,9 @@ function rounded(p) {
 }
 let bent = new Float64Array(1024);
 
-/** How paved the ground is, 0 to 1. The terrain's map is coarse and knows nothing of fields of asphalt (landuse `asphalt`). */
+/** How paved the ground is, 0 to 1. The terrain's map is coarse and knows nothing of fields of asphalt (landuse `asphalt`) and car parks. */
 const pavedAt = (ctx, x, z) => (hard?.(x, z) ? 1 : ctx.terrain?.pavedAt(x, z));
-let hard = null; // fn(x, z): is this on such a field? Set in init
+let hard = null; // fn(x, z): is this on one? Set in init
 
 /** Returns fn(x, z): the colour of the paved square at this point, or null. */
 function indexSquares(landuse, color, classes = ['plaza', 'pedestrian', 'gravel']) {
@@ -376,17 +390,17 @@ function indexSquares(landuse, color, classes = ['plaza', 'pedestrian', 'gravel'
   return (x, z) => grid.at(x, z).find(({ rings }) => pointInRing(x, z, rings[0]) && !rings.slice(1).some((hole) => pointInRing(x, z, hole)))?.color ?? null;
 }
 
-/** Extra points in the long stretches of a line on which test(x, z) changes, so that splitRuns() cuts them within 1.5 m of the edge. */
-function cutAtEdges(xz, test) {
+/** Extra points in the long stretches of a line on which test(x, z) changes, so that splitRuns() cuts them within half a step (m) of the edge. */
+function cutAtEdges(xz, test, step = 3) {
   let out = null, on; // on: the answer at this corner, where the last stretch has asked for it
   for (let i = 0; i + 3 < xz.length; i += 2) {
     const ax = xz[i], az = xz[i + 1], dx = xz[i + 2] - ax, dz = xz[i + 3] - az, len = Math.hypot(dx, dz);
-    if (len <= 6) { out?.push(ax, az); on = undefined; continue; }
+    if (len <= 2 * step) { out?.push(ax, az); on = undefined; continue; }
     if (on === undefined) on = test(ax, az);
     const next = test(ax + dx, az + dz);
     if (next !== on || test(ax + dx / 2, az + dz / 2) !== on) {
       out ??= [...xz.subarray(0, i)];
-      const n = Math.ceil(len / 3);
+      const n = Math.ceil(len / step);
       for (let k = 0; k < n; k++) out.push(ax + (dx * k) / n, az + (dz * k) / n);
     } else out?.push(ax, az);
     on = next;

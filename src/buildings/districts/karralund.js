@@ -5,7 +5,7 @@ import { INDUSTRY, LAMELLA, PLAIN, STONE, WOOD } from '../styles.js';
 import FLOORS from './floors-karralund.js';
 import { houseAt, settleHouses } from './settle.js';
 import { NEW_ROOFS } from './karralund-roofs.js';
-import { STACKS, topsOf } from './karralund-stacks.js';
+import { topsAt } from './karralund-stacks.js';
 
 const LIGHT = ['#e3e2dc', '#dfdcd1', '#e2d8c0', '#d2d5d3', '#e3e2dc', '#e8e6de'];
 const render = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, plain: 1, roof: 'gabled', pitch: 0.45, ...more });
@@ -32,6 +32,7 @@ const TORP = '#e0dac9', torp = (more) => ({ style: STONE, hall: 2, walls: [TORP]
 const RIDING_FALLS = { West: [3500, -458], East: [3700, -453], North: [3609, -300], South: [3615, -600] };
 const threeRoofs = (more) => render(['#ded5c0'], { roof: 'hipped', felt: '#cd7a4c', stack: 0, ...more });
 const field = (rows, cols, ...at) => ({ at, rows, cols, fill: [0.96, 0.96] }); // of solar cells, by its corners
+const club = (more) => fresh('#c9c7bf', undefined, { roof: 'gabled', pitch: 0.4, sheet: '#48535a', lights: 0, ...more });
 const FELT = '#66737b', PLANTED = '#86733f';
 // The new quarter, on photos in sale adverts of 2025: terraces of cream brick whose roofs slope one way, and nine blocks of flats.
 const EAST = [4000, -830], WEST = [1700, -830], ALONG = [0.46, -0.89];
@@ -42,8 +43,8 @@ const terraceBox = (pitch) => terrace({ falls: EAST, pitch, overlook: 1 });
 const BALCONY = { cols: ['#a3a9a8', '#8f9696'], every: 3 };
 /** Light grey brick with a darker course at every floor, slate-coloured windows, balconies with bars; `felt`: colour of the flat roof, PLANTED for a green one. */
 const greyBrick = (felt, more) => fresh('#a8a9a5', '#737b7f', { brick: 1, overlook: 1, seed: 120, bands: { col: '#7f7f7c', from: -0.05, to: 0.03 }, felt, balcony: BALCONY, ...more });
-/** The two of the housing association Synvillan, 2017: dark brick, pale frames, a thin edge of grey sheet that hangs far out. */
-const darkBrick = (more) => fresh('#5c5a58', '#7b868c', { brick: 1, overlook: 1, seed: 30, balcony: BALCONY, ...more });
+/** The two of the housing association Synvillan, 2017: dark brick, pale frames, glass round the balconies, a thin edge of grey sheet that hangs far out. */
+const darkBrick = (more) => fresh('#5c5a58', '#7b868c', { brick: 1, overlook: 1, seed: 30, glazed: 1, balcony: BALCONY, ...more });
 const NEW_BLOCKS = Object.fromEntries(Object.entries(NEW_ROOFS).map(([name, works]) => [name,
   name.startsWith('kaDark') ? darkBrick({ roof: 'gabled', pitch: 0.05, ridge: ALONG, eaves: 0.6, sheet: '#515e66', soffit: '#8d979c', lights: 0, works })
     : greyBrick(name.startsWith('kaGreen') ? PLANTED : FELT, { works })]));
@@ -137,14 +138,18 @@ export const LOOKS = {
   kaRiding: { style: WOOD, walls: ['#7a3529'], roof: 'gabled', pitch: 0.2, sheet: '#d3d5d4' },
   // Stora Torp, 1873: a house of stone in smooth pale plaster under slate, each part with a roof of its own: the middle with its round tower, a pavilion under a
   // cut-off roof, one like a tent, the front in the south, a square tower; a white house of 1987 beside it.
-  kaTorpCastle: torp({ roof: 'hipped', pitch: 1, dormers: 1, shut: undefined, towers: [[3099.9, -899.9, 3.5, 'cone', 4.6, 0]] }),
+  kaTorpCastle: torp({ roof: 'hipped', pitch: 1, dormers: 1, shut: undefined, towers: [[3099.8, -899.7, 3.3, 'cone', 4.8, 0, '#4f5c65']] }),
   kaTorpPavilion: torp({ skirt: [2.9, 4, '#434f55'], dormers: 0 }),
   kaTorpTent: torp({ roof: 'pyramidal', pitch: 1.35, steep: 1, dormers: 1 }),
   kaTorpFront: torp({ skirt: [2.2, 3.8, '#434f55'], dormers: 1 }),
   kaTorpDeck: torp({ roof: 'flat', deck: ['#a9aca4'], sheet: undefined }),
   kaTorpTower: torp({ hall: 3, roof: 'pyramidal', pitch: 2.4, steep: 1 }),
   kaTorpLow: { style: STONE, hall: 1, walls: [TORP], roof: 'flat', cap: '#e9e4d6' },
+  kaTorpBay: { style: STONE, hall: 1, walls: [TORP], roof: 'flat', cap: '#e9e4d6', shut: 1 }, // half round, on the pavilion's eastern wall
   kaTorpNew: fresh('#e3e1d8', '#f0eee6', { felt: '#74797c' }),
+  kaTorpSpine: fresh('#e3e1d8', '#f0eee6', { felt: '#e4e1d6', blind: 1, gable: '#e3e1d8', shut: 1, noPlant: 1 }), // the white wall between the roofs of 1987
+  kaTorpTurret: fresh('#e3e1d8', '#f0eee6', { felt: '#8a8781', blind: 1, gable: '#e3e1d8', shut: 1, noPlant: 1 }),
+  kaTorpCourt: fresh('#e3e1d8', '#f0eee6', { felt: '#74797c', blind: 1, gable: '#e3e1d8', shut: 1, noPlant: 1 }), // a low roof between a turret and the wing
   // The tennis halls: sheet all over, the large one with two ridges.
   // The two halls under one gable each, dark, with solar cells on both southern slopes; those and the darker roofs around: seen.
   kaTennisHall: tennis([[3507.3, 776.4], [3553.9, 762.2], [3551, 749.9], [3503, 764.4]], 9),
@@ -161,6 +166,12 @@ export const LOOKS = {
   kaTorpGardener: { style: WOOD, walls: ['#7f3a2c'], tiles: 1, roof: 'gabled', pitch: 0.75, foot: [0.9, '#e4e1d8'], felt: '#b9693f' },
   kaFlatPale: { style: LAMELLA, walls: ['#e2dccb'], roof: 'flat', cap: '#6d6f70', felt: '#37393d', plain: 1 }, // Skillnadsgatan, between two gables
   kaGreySheet: render(['#d9d5c9'], { tiles: undefined, sheet: '#3f484d', pitch: 0.2 }), // the long low house by Lilla Torp; its walls are a guess
+  // The football club's house of 2012, in three pieces (pipeline/blocks/karralund.py): grey sheet with seven fields of solar cells, a gable in the west; its walls and the slope of the roof are a guess.
+  kaClubNorth: club({ hipAt: [3700, -1085], cells: [field(3, 14, [3648, 1065.4], [3662.8, 1071.8], [3664, 1069.1], [3649.2, 1062.7]), field(3, 5, [3672.3, 1076.4], [3677.3, 1078.6], [3678.7, 1075.5], [3673.6, 1073.3])] }),
+  kaClubBend: club({ turn: [[3668.3, -1071.4], [3651, -1082.4], [3654.8, -1094.2], 5.5], cells: [field(3, 7, [3655.3, 1083.8], [3662.4, 1079.3], [3661.1, 1077.2], [3654, 1081.7]),
+    field(4, 6, [3647.3, 1085.5], [3649, 1092.2], [3652.5, 1092.2], [3651.4, 1086.5]), field(4, 5, [3657, 1091.5], [3656.3, 1088.5], [3652.9, 1087], [3654.3, 1092])] }),
+  kaClubSouth: club({ cells: [field(4, 6, [3649.2, 1093.5], [3650.2, 1099], [3653.7, 1099], [3652.7, 1092.9]), field(4, 6, [3658.2, 1099], [3657.1, 1092.5], [3654.8, 1092.9], [3654.9, 1099]),
+    field(4, 7, [3650.6, 1101], [3650.6, 1109], [3654, 1109], [3653.8, 1101]), field(4, 7, [3658.6, 1109], [3658.4, 1101], [3655, 1101], [3655.1, 1109])] }),
   // The holiday village by the pond: cottages all alike under pale red tiles, two homes in each. Red boards are a guess.
   kaCabin: { style: WOOD, walls: ['#8a4434'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0, 1], felt: '#c08a74' },
   // The camp site: service houses with one ridge from end to end under orange tiles, the play barn with solar cells to the south. Their walls: a guess.
@@ -458,22 +469,34 @@ const HOUSES = {
     [3120, 899],
   ],
   kaTorpTent: [
-    [3104, 911],
+    [3104, 910],
   ],
   kaTorpFront: [
-    [3113, 910],
+    [3113, 911],
   ],
   kaTorpDeck: [
     [3122, 909],
   ],
+  kaTorpLow: [
+    [3111, 896], [3114, 916],
+  ],
   kaTorpTower: [
     [3125, 911],
   ],
-  kaTorpLow: [
-    [3111, 896], [3113, 915],
+  kaTorpBay: [
+    [3125, 898],
   ],
   kaTorpNew: [
-    [3129, 905], [3135, 889], [3139, 903], [3138, 919],
+    [3130, 903], [3134, 889], [3139, 903], [3139, 918], [3132, 926],
+  ],
+  kaTorpSpine: [
+    [3129, 889], [3135, 916],
+  ],
+  kaTorpTurret: [
+    [3130, 919], [3127, 885],
+  ],
+  kaTorpCourt: [
+    [3134, 920],
   ],
   kaTennisHall: [
     [3527, 753],
@@ -510,6 +533,15 @@ const HOUSES = {
   ],
   kaGreySheet: [
     [3388, 804],
+  ],
+  kaClubNorth: [
+    [3665, 1069],
+  ],
+  kaClubBend: [
+    [3658, 1080],
+  ],
+  kaClubSouth: [
+    [3654, 1104],
   ],
   kaCabin: [
     [3670, 289], [3670, 294], [3658, 296], [3658, 291], [3660, 281], [3649, 274], [3650, 270], [3663, 268], [3664, 263], [3660, 276], [3684, 276], [3683, 281], [3686, 262], [3685, 267],
@@ -561,8 +593,14 @@ const HOUSES = {
 
 // Entrances where the aerial photo shows the way to them: [middle of the house, doors on its walls]. x, z, metres.
 const DOORS = [
+  [3114, 916, [3113.7, 917]], // Stora Torp, towards the lawn: steps on the photo
   [3312, 638, [3323.8, 629.1, 3314.4, 648.6]], // from the street in the east; in the west the garden lies two metres lower at one end
   [3221, 700, [3226.9, 687, 3226.6, 706.3]], [3242, 742, [3248.2, 729.3, 3247.9, 748.6]], [3264, 784, [3270, 771.2, 3269.6, 791]], // one plan: 10 and 29 m from the northern end
+];
+
+// Where the walls of Stora Torp begin, metres above the sea in the game, whose ground lies 2.2 m lower here than in the survey: its roofs lie level, though the ground falls four metres to the east.
+export const TORP_FLOORS = [
+  [3108, 902, 34.7], [3120, 899, 34.7], [3104, 910, 34.7], [3113, 911, 34.7], [3122, 909, 34.7], [3111, 896, 34.7], [3125, 911, 34.7], [3114, 916, 34.7], [3125, 898, 33.2], [3130, 903, 32.7], [3134, 889, 31.4], [3139, 903, 30.8], [3139, 918, 31], [3132, 926, 32.6], [3129, 889, 32.2], [3135, 916, 32.2], [3130, 919, 32.7], [3127, 885, 32.7], [3134, 920, 32.7],
 ];
 
 /** Sets the look of the houses above; their heights are the map's. Returns how many were found. */
@@ -573,9 +611,13 @@ export function settle(buildings) {
     if (floor) b.floor = floor[2]; // or it would sink into the slope
     if (!b.look?.startsWith('ka')) continue;
     if (/^kaTorp./.test(b.look)) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
-    const stacks = houseAt(STACKS, b.r[0]), doors = houseAt(DOORS, b.r[0]);
-    if (stacks) b.tops = topsOf(stacks[2]);
+    const torp = houseAt(TORP_FLOORS, b.r[0]);
+    if (torp) { b.floor = torp[2]; b.exact = true; }
+    const tops = topsAt(b.r[0]), doors = houseAt(DOORS, b.r[0]);
+    if (tops) { b.tops = tops; b.panes = ''; } // no other roof windows than those
     if (doors) b.doors = doors[2];
+    if (houseAt([[3256, 417]], b.r[0])) b.rc = '#d0a080'; // the same tiles as on its wing
+    if (houseAt([[3295, 409]], b.r[0])) b.gables = 'V[-19.1:-8.3] R@1.3:11.9'; // the school's eastern part: a roof along the main house, and one that runs into it
     if (/^ka(ThreeRoofs|Round)/.test(b.look)) b.panes = ''; // no roof windows on the photo
   }
   return found;

@@ -1,6 +1,7 @@
 // Grimmered: villas of the 1920s to the 2020s, white and cream under orange tiles, a school of 1924 and a few rows.
 // The colour of each wall that shows was read by eye off the city's aerial photos of 2017 to 2025, which show the houses at a slant;
 // the rest is a guess (docs/reference/grimmered.md).
+import { Grid } from '../../core/spatial.js';
 import { inside } from '../shapes.js';
 import { DISTRICTS } from '../../ui/map/districts.js';
 import { ROOFS } from './grimmered-roofs.js';
@@ -12,7 +13,7 @@ import { NORTH_WEST, NORTH_WEST_PANELS } from './grimmered-north-west.js';
 import { VILLAS, VILLA_PANELS } from './grimmered-villas.js';
 import { BLACK_ROWS, BLACK_ROW_PANELS } from './grimmered-black-rows.js';
 import { CORNER, CORNER_PANELS } from './grimmered-corner.js';
-import { LOOKS as TERRACE_LOOKS, NAMED as TERRACES, DECKS } from './grimmered-terraces.js';
+import { LOOKS as TERRACE_LOOKS, NAMED as TERRACES } from './grimmered-terraces.js';
 import { LOOKS as BRICK_LOOKS, NAMED as BRICK_ROWS, look as brickRow } from './grimmered-brick-rows.js';
 import { PANELS } from './grimmered-panels.js';
 import { CLOSED } from './rows.js';
@@ -52,7 +53,7 @@ export const LOOKS = {
   grimmeredStore: { style: PLAIN, plain: 1, walls: ['#7d6a58'], roof: 'flat', gates: [1, 0] },
   // Preschools of one floor. The walls are a guess.
   grimmeredPreschool: { style: WOOD, walls: ['#8f4a3b', '#c7a560'], roof: 'gabled', pitch: 0.4 },
-  grimmeredPreschoolNew: { style: WOOD, walls: ['#8b7a66'], brick: 1, sheet: '#4e5357', roof: 'gabled', pitch: 0.3, tiles: 1 },
+  grimmeredPreschoolNew: { style: WOOD, walls: ['#8b7a66'], brick: 1, sheet: '#4e5357', roof: 'gabled', wings: 1, pitch: 0.3, tiles: 1 },
   // Villas of brick.
   grimmeredTanBrick: { style: LAMELLA, walls: ['#a98866', '#b3946f'], brick: 1, plain: 1, roof: 'gabled' },
   grimmeredRedBrick: { style: LAMELLA, walls: ['#935443', '#a0604c'], brick: 1, plain: 1, roof: 'gabled' },
@@ -161,9 +162,8 @@ export function settle(buildings, chance) {
   const colours = new Map(Object.entries(HOUSES).flatMap(([k, at]) => at.flatMap((x, i) => (i % 2 ? [] : [[`${x},${at[i + 1]}`, k]]))));
   const roofs = new Map(ROOFS.map(([x, z, text]) => [`${x},${z}`, text]));
   const edge = new Map([...EDGE, ...WEST, ...SOUTH, ...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER].map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
-  const decks = new Map(DECKS.map(([x, z, colour]) => [`${x},${z}`, colour]));
   const panels = new Map([...PANELS, ...SOUTH_PANELS, ...ESTATE_PANELS, ...NORTH_WEST_PANELS, ...VILLA_PANELS, ...BLACK_ROW_PANELS, ...CORNER_PANELS].map(([x, z, fields]) => [`${x},${z}`, fields]));
-  const homes = [], garages = [];
+  const homes = new Grid(NEAR), garages = [];
   for (const b of buildings) {
     if (ROOMY.test(b.look) && b.r[0][1] < -36500) b.room = ROOM;
     if (b.look === 'grimmeredStore') b.hut = 1; // an outbuilding, though its height is not guessed by chance
@@ -172,7 +172,7 @@ export function settle(buildings, chance) {
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
     const x = (x0 + x1) / 20, z = -(y0 + y1) / 20;
-    if (GARAGES.has(b.c)) { b.rc = readAt(decks, x, z) ?? b.rc; garages.push({ b, x, z }); continue; }
+    if (GARAGES.has(b.c)) { garages.push({ b, x, z }); continue; }
     if (!HOMES.has(b.c) || (x1 - x0) * (y1 - y0) < 5500) continue; // sheds and cabins keep the colours of sheds
     const seen = readAt(edge, x, z);
     if (seen) b.rs = shapeOf(seen.roof); // the photo goes before what a program made of the roof
@@ -186,7 +186,7 @@ export function settle(buildings, chance) {
     if (OWN_LOOK[k]) { b.look = OWN_LOOK[k]; if (b.ro === 'flat' && !seen) b.rs = 'flat'; } // read off the photo, goes before the look's gables
     const paint = OWN_LOOK[k] ? LOOKS[b.look].walls : PAINT[k] ?? WHITE, wall = paint[Math.floor(((j * 977) % 1) * paint.length)];
     if (!b.look) b.fc = wall;
-    homes.push({ x, z, wall });
+    homes.insert({ x, z, wall }, x - NEAR, z - NEAR, x + NEAR, z + NEAR);
     found++;
   }
   for (const [x, z, ...house] of WINGS) {
@@ -195,7 +195,7 @@ export function settle(buildings, chance) {
   }
   for (const { b, x, z } of garages) {
     let best = NEAR, wall = WHITE[0];
-    for (const h of homes) { const d = Math.hypot(h.x - x, h.z - z); if (d < best) { best = d; wall = h.wall; } }
+    for (const h of homes.at(x, z)) { const d = Math.hypot(h.x - x, h.z - z); if (d < best) { best = d; wall = h.wall; } }
     b.fc = wall;
   }
   return found;

@@ -3,7 +3,7 @@
 // It fails when there are more finds of a kind than LIMITS allows. When you have fixed some, lower the limit; never raise one.
 // The first half needs the data only, the second loads the game once and draws nothing: some 15 seconds together.
 // Build first (npm run build). Usage: node tests/city-sense.mjs [outDir]. Writes city-sense.json with all places.
-// run-all: 130 s
+// run-all: 130 s, 6.4 GB
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { isShip } from '../src/landmarks/ships.js';
 import { inReal } from '../src/core/beyond-edge.js';
@@ -25,26 +25,34 @@ const LIMITS = {
   'garden thing inside another': 4, 'planting inside a building': 4,
   'shelter on a street': 0, // or on a track; fix the data with pipeline/clear_streets.mjs
   'thing inside another': 0, 'post in a guard rail': 0, 'thing on a track': 0, 'masts side by side': 2,
-  'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'house above the ground': 0, 'building in the water': 13, 'buildings overlap': 7,
+  'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'house above the ground': 0, 'building in the water': 0, 'buildings overlap': 7,
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
-  'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
-  'lamp on the kerb': 81, 'mast on the kerb': 28, // or up to 0.6 m into the street. 67 and 18 have nowhere else to go: a wall or another carriageway right behind them, or a track
-  'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'tree crown in a house': 18, // 10 on 25 December, 8 of them along the parking deck at (704, 2338)
+  'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0, 'pole over the water': 0,
+  'lamp on the kerb': 30, 'mast on the kerb': 21, // or up to 0.6 m into the street. 17 and 11 on 25 December: a wall or another carriageway right behind them, or a track
+  'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'tree in a cutting': 0, 'far tree where one rides': 0, 'tree crown in a house': 14, // 4 on 26 December: stems by the parking deck at (704, 2338), which is drawn 1.8 m narrower than the map has it
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'parked car across a path': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'rails on the hill above a tunnel': 0, 'street under the ground': 0, 'street too steep': 13, // 3 on 24 December
   'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0, 'landing off the deck': 0, 'landing against a wall': 0, 'landing across the street': 0,
   'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
-  'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
+  'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'person sits on a street': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
+  'tall grass on paving': 0, 'place without its tall grass': 0, // 597 on 25 December
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
-  'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 18, // narrow streets without a pavement
-  'plants before a shop door': 0, 'house before a shop name': 0, // a canopy, a balcony, a bay or another house: if yours came in between, add the shop's point to HUNG in src/features/shops/catalog.js
+  'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 16, // narrow streets without a pavement
+  'plants before a shop door': 0, 'table or stand in a shop door': 0, 'house before a shop name': 0, // what a house's look draws on its walls the shops know (src/buildings/overhangs.js); if something else of yours came in between, add the shop's point to HUNG in src/features/shops/catalog.js
   'shop front that does not know its windows': 160, // 134 on 25 December, on halls and stations built elsewhere: see endFronts in shops.js
   'thing in front of a door': 6, // within 1.3 m of it
   'door facing a wall': 11, 'house without a free door': 2, // of houses that have doors; one inside the wall of the house next door counts too
   'house in a lane': 6, 'wall or water in a lane': 0, // more than 1.2 m in from the edge of the street, where you ride into it
 };
+// What belongs in the water, each looked at on 25 December: [x, z] of its middle, and what carries it. Yours stands on a pier or floats too: look at it, and add it.
+const AFLOAT = [
+  [-3440, 1092, 'Eriksberg crane, astride the quay'], [-2828, 728, 'pier shed'], [-2845, 689, 'pier shed'], [-3044, 839, 'on its pier'], [-3007, 690, 'fish shop on the pier'], [-1616, 364, 'Örnen, on its pier'],
+  [-612, 202, 'Eira, a ship'], [1710, 1363, 'Lisen, a boat'], [357, -997, 'Astoria, a ship that has left and is not drawn'], [-579, -1080, 'the sauna on stilts'], [-588, -1019, 'on the bathing jetty'],
+  [1128, 3118, 'a shed on grass, where the map has a pool that is not drawn'],
+  [1762, -3276, 'a boathouse on a foot of stone in the river'],
+];
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
 for (const kind of Object.keys(LIMITS)) finds[kind] = [];
 
@@ -55,7 +63,8 @@ const city = openCity({ buildings, segments, water: readLayer('water').water });
 const street = (e) => e.s.t === 'road' && STREETS.has(e.s.c) && !e.s.br;
 const track = (e) => e.s.t === 'rail' && !e.s.br && !(e.s.lv < 0);
 for (const h of city.all) {
-  if (h.b.c === 'shelter' && h.area < 60 && share(city.pointsIn(h), (x, z) => city.linesAt(x, z).some((e) => street(e) && !(e.s.lv < 0) || track(e))) > 0.1) found('shelter on a street', ...middle(h.rings[0]), `${Math.round(h.area)} m2`);
+  const above = city.onViaduct(h);
+  if (h.b.c === 'shelter' && h.area < 60 && share(city.pointsIn(h), (x, z) => city.linesAt(x, z).some((e) => street(e) && !(e.s.lv < 0) && !above || track(e))) > 0.1) found('shelter on a street', ...middle(h.rings[0]), `${Math.round(h.area)} m2`);
   if (isOpen(h.b)) continue;
   const points = city.pointsIn(h), at = middle(h.rings[0]), what = `${h.b.n ?? h.b.c ?? 'building'} ${Math.round(h.area)} m2`;
   const gate = city.passages.get(h.b)?.runs.length; // a street through a house, with a gateway
@@ -63,7 +72,7 @@ for (const h of city.all) {
   if (!gate && on(street) > 0.15) found('building on a street', ...at, what);
   if (h.area < 60 && on((e) => STREETS.has(e.s.c) && e.s.br) > 0.15) found('hut on a bridge', ...at, what);
   if (['detached', 'semidetached_house', 'apartments', 'residential', 'house', 'terrace'].includes(h.b.c) && on(track) > 0.15) found('home on a railway', ...at, what);
-  if (share(points, (x, z) => !!city.wetAt(x, z)) > 0.5 && !(h.b.h > 500)) found('building in the water', ...at, what);
+  if (share(points, (x, z) => !!city.wetAt(x, z)) > 0.5 && !(h.b.h > 500) && !AFLOAT.some(([x, z]) => Math.hypot(x - at[0], z - at[1]) < 3)) found('building in the water', ...at, what);
   if (!h.b.mh && share(points, (x, z) => city.buildingsAt(x, z).some((o) => o.i < h.i && !isOpen(o.b) && !o.b.mh && Math.abs(o.b.h - h.b.h) < 60)) > 0.3) found('buildings overlap', ...at, what);
 }
 // Streets and paths through a house have a gateway. Stairs indoors do not need one.
@@ -104,7 +113,7 @@ let game, exit = 0;
 try {
   game = await cityPage();
   const { page } = game, errors = [];
-  const r = JSON.parse(await page.evaluate(async ([names, holes]) => { // as text: Playwright takes half a minute for this many small arrays
+  await page.evaluate(async ([names, holes]) => {
     const { ctx, errors } = window.__game, streets = new Set(names), list = [];
     // Furniture and shops are placed after boot, bit by bit: go on until nothing new arrives for a while.
     let steps = 0;
@@ -174,6 +183,10 @@ try {
         if (hit === 'building') list.push([`${kind} inside a building`, x, z]);
         else if (hit === 'water') list.push([`${kind} in the water`, x, z]);
         else if (hit === 'terrace') list.push(['thing inside a terrace', x, z, kind]);
+        if ((kind === 'signal' || kind === 'sign') && ctx.bridges.inWater(x, z)) { // blockedAt, which inside() asks, lets riders half a metre past the railing and round the end of a bridge
+          const on = ctx.bridges.deckAt(x, z, Infinity);
+          if (!on?.drawn && !on?.wedge) list.push(['pole over the water', x, z, kind]);
+        }
         if (item.kerb) { // parked along a street: both ends right at its kerb, so that there is room to pass and it blocks no other street
           for (const e of [-2, 2]) {
             const q = ctx.nearestRoad(x + Math.sin(item.rot) * e, z + Math.cos(item.rot) * e, 8, isStreet), inset = q ? q.seg.width / 2 - q.dist : 0;
@@ -214,6 +227,10 @@ try {
       }
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
       for (const d of [1, 2]) if (!s.indoor && ctx.postAt(s.x + s.nz * s.door + s.nx * d, s.z - s.nx * s.door + s.nz * d, 0.3)?.kind === 'planting') { list.push(['plants before a shop door', s.x, s.z, `${s.type}, ${d} m`]); break; }
+      for (const d of [0.5, 0.8, 1.1]) if (!s.indoor && !s.terrace) {
+        const what = ctx.postAt(s.x + s.nz * s.door + s.nx * d, s.z - s.nx * s.door + s.nz * d, 0.35)?.kind;
+        if (/^(table|board|goods|door-)/.test(what)) { list.push(['table or stand in a shop door', s.x, s.z, what]); break; }
+      }
       if (!s.house && !s.indoor && s.top === undefined) list.push(['shop front that does not know its windows', s.x, s.z, s.type]);
     }
     // Does a ray from the street meet a wall of the houses as drawn before the middle of a shop's name or window?
@@ -332,7 +349,7 @@ try {
         }
       }
     };
-    const SURFACES = ['roads', 'paths', 'landuse', 'passage-floors', 'bridge-surface', 'bridge-structure', 'sunk-roads', 'Götaplatsen', 'Jubileumsbadet'], RAILS = ['rails', 'sunk-rails', 'tram-link-rails', 'bridge-surface', 'bridge-structure', 'bridge-bars', 'bridge-lines'];
+    const SURFACES = ['roads', 'paths', 'landuse', 'passage-floors', 'bridge-surface', 'bridge-structure', 'sunk-roads', 'Götaplatsen', 'Jubileumsbadet', 'flume-bridge'], RAILS = ['rails', 'sunk-rails', 'tram-link-rails', 'bridge-surface', 'bridge-structure', 'bridge-bars', 'bridge-lines'];
     ctx.scene.updateMatrixWorld(true);
     ctx.scene.traverse((m) => {
       if (m.isMesh && m.userData.terrace) under(m, 0, (p, y) => { if (p.s.t === 'road' && Math.abs(y - p.top) < 0.3 && ctx.terraceAt(p.x, p.z)) p.drawn = true; }); // the stone in front of a landmark
@@ -467,7 +484,7 @@ try {
         };
         if (ctx.nearestRoad(at.x, at.z, 12) && ![0, 3, -3].some(goes)) list.push(['landing across the street', at.x, at.z]);
         if (carsBy(eye).some((c) => inCar(c, eye))) list.push(['camera in a parked car', eye.x, eye.z]);
-        if (!ctx.nearestRoad(x, z, 400)) { // no street to go by: still on the floor you asked for, and not against its wall
+        if (!ctx.nearestRoad(x + 3 * k, z - 3 * s, 400)) { // no street to go by, as bike.js asks it, from the place you asked for and not from the car: still on its floor, and not against its wall
           if (Math.abs(at.y - ctx.heightAt(x + 3 * k, z - 3 * s)) > 1.05) list.push(['landing off the deck', at.x, at.z]);
           if ([0, 1, 2, 3, 4, 5, 6, 7].some((n) => ctx.blockedAt(at.x + Math.sin(n * Math.PI / 4) * 0.45, at.z + Math.cos(n * Math.PI / 4) * 0.45))) list.push(['landing against a wall', at.x, at.z]);
         }
@@ -475,7 +492,7 @@ try {
     }
     // People only live around the bike: land in places spread over the map and look at who is there.
     const visited = new Set();
-    let people = 0;
+    let people = 0, onGrass = 0; // people; those who sit on the ground
     const ray = new ctx.THREE.Raycaster();
     /** Is a floor of a hand-built model drawn at this height? It goes on around the person: the seat of a chair is no floor. */
     const drawnUnder = (x, y, z) => {
@@ -492,9 +509,10 @@ try {
       const dx = x - c.x, dz = z - c.z, side = dx * c.dz - dz * c.dx, along = dx * c.dx + dz * c.dz; // the doors are at -1.3 m
       return c.visible && Math.abs(along) < 5 && side > -1.9 && side < -1.2 && y > ctx.heightAt(x, z, y) - 0.1 && y < c.y + c.slope * along + 0.85;
     }));
-    for (const s of segments) {
-      if (s.t !== 'road' || s.tu || s.br || !['footway', 'pedestrian', 'living_street', 'residential', 'tertiary'].includes(s.c)) continue;
-      const x = s.p[0] / 10, z = -s.p[1] / 10, cell = `${Math.floor(x / 1200)},${Math.floor(z / 1200)}`;
+    const starts = segments.filter((s) => s.t === 'road' && !s.tu && !s.br && ['footway', 'pedestrian', 'living_street', 'residential', 'tertiary'].includes(s.c))
+      .map(({ p: [x, y] }) => [x / 10, -y / 10, `${Math.floor(x / 12000)},${Math.floor(-y / 12000)}`]);
+    for (const [x, z] of [[-2440, -2560], [-2640, -2550], [-2790, -2640]]) starts.push([x, z, `${x},${z}`]); // lawns beyond the old edge, where people sat on the streets
+    for (const [x, z, cell] of starts) {
       if (visited.has(cell)) continue;
       visited.add(cell);
       window.__game.land(x, z);
@@ -507,6 +525,11 @@ try {
           if (seen.has(id)) continue;
           seen.add(id); people++;
           const hit = inside(px, pz, 0.1);
+          const pose = Math.floor(m.geometry.attributes.aAnim.array[i / 4 + 2]); // 3 and 4: on the ground, see people.js
+          if (pose === 3 || pose === 4) {
+            if (z < -2529) onGrass++; // beyond the old edge, in the north
+            if (ctx.farLineAt(px, pz)) list.push(['person sits on a street', px, pz]);
+          }
           if (hit === 'building') list.push(['person inside a building', px, pz]);
           else if (hit === 'water') list.push(['person in the water', px, pz]);
           // Bridges have two floors, and a companion may walk half a step beside the deck: any floor within 1 m will do.
@@ -521,6 +544,17 @@ try {
           if (!deck && !onTramStep(px, py, pz) && !drawnUnder(px, py, pz)) list.push(['person off the ground', px, pz]);
         }
       });
+    }
+    // Grass that nobody mows grows on natural banks and slopes beside highways. It is only drawn round the bike: look at three highways where it
+    // once grew out of the paving too, at the pavements of Klippan beside Oscarsleden, at the bank by (1427, 486), and at Stampgatan, a paved street by the canal that need not have any.
+    for (const [x, z, any] of [[740, -916], [-2362, 1043], [1739, -1605], [-3278, 1812], [1427, 486], [880, -50, true]]) {
+      const grass = ctx.scene.getObjectByName('tall-grass'), a = grass.instanceMatrix.array;
+      grass.count = 0; // what was drawn at the place before
+      window.__game.land(x, z);
+      for (let k = 0; k < 80; k++) { ctx._update(0.05); if (k % 8 === 0) await new Promise((q) => { setTimeout(q, 0); }); } // a few blocks of it per frame
+      const count = grass.visible ? grass.count : 0;
+      if (!count && !any) list.push(['place without its tall grass', x, z]);
+      for (let k = 0; k < count * 16; k += 16) if (ctx.terrain.pavedAt(a[k + 12], a[k + 14]) >= 0.35 || ctx.streetDetails.pavedAt(a[k + 12], a[k + 14]) > 0) list.push(['tall grass on paving', a[k + 12], a[k + 14]]);
     }
     // The lines people walk along: 8 m or more lengthways inside a carriageway, more than 1 m in from its edge. Crossings are fine.
     const KERBED = ['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby'], walkways = ctx.walkways ?? [];
@@ -604,12 +638,27 @@ try {
     if (measured.size < 500) errors.push(`only ${measured.size} things on the ground were measured, too few to check`);
     if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
     for (const { x, z } of ctx.trees.list) if (ctx.blockedAt(x, z)?.kind === 'outskirts') list.push(['tree in a house beyond the map', x, z]);
+    for (const { x, z } of ctx.trees.list) if (ctx.trenches.at(x, z)) list.push(['tree in a cutting', x, z]);
+    // The trees of outskirts.js are smooth lumps, to be seen from afar. One rides beyond the old edge too: there trees.js draws them.
+    const { extent_m: [w0, s0, e0, n0] } = await ctx.load('meta');
+    let lumps = 0;
+    ctx.scene.traverse((m) => {
+      if (!/^outskirts-(broad|spruce)$/.test(m.name)) return;
+      for (let i = 0, a = m.instanceMatrix.array; i < a.length; i += 16, lumps++) {
+        const x = a[i + 12], z = a[i + 14];
+        if (Math.hypot(Math.max(w0 - x, x - e0, 0), Math.max(-n0 - z, z + s0, 0)) < 180) list.push(['far tree where one rides', x, z]);
+      }
+    });
+    if (onGrass < 10) errors.push(`only ${onGrass} people sat on the lawns beyond the edge, too few to check`);
+    if (lumps < 50000) errors.push(`only ${lumps} trees beyond the map were found, too few to check`);
     if (!ctx.stats.outskirts) errors.push('no houses beyond the map, so no tree was checked against them');
     const crowns = ctx.trees.list.flatMap(({ x, z, sp, s, wide, deep, flat, a }) => [x, z, sp, s * wide, deep ?? flat ?? 1, a].map((v) => Math.round(v * 100) / 100));
     const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
-    const walls = ctx.treeWalls.filter((b) => b.h >= 30).map((b) => b.r[0]); // of landmarks that stand where the map has another house or none
-    return JSON.stringify({ list, kinds, crowns, huts, walls, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, kerbside, looked: lookAt.length, doors: [...ctx.buildings.entrances] });
-  }, [[...STREETS, 'layby'], HOLES]));
+    const walls = ctx.treeWalls.map((b) => b.r[0]); // of landmarks that stand where the map has another house or none. Also low ones: trees.js keeps clear of those too
+    window.__sense = { list, kinds, crowns, huts, walls, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, kerbside, looked: lookAt.length, doors: [...ctx.buildings.entrances] };
+  }, [[...STREETS, 'layby'], HOLES]);
+  await game.tidy(); // before the text comes on top: 1 GB
+  const r = JSON.parse(await page.evaluate(() => { const text = JSON.stringify(window.__sense); delete window.__sense; return text; })); // as text: Playwright takes half a minute for this many small arrays
   for (const { type, text } of await game.said()) {
     if (type === 'error') errors.push(text);
     const lost = /no building at (-?[\d.]+),(-?[\d.]+)/.exec(text);
@@ -636,6 +685,8 @@ try {
     const b = mapped(point).find((o) => !modelled.has(o) && !pulled.has(o)); // one a point, as in the game
     if (b) pulled.add(b);
   }
+  // Of an `open` landmark only the walls it tells itself are real (ctx.treeWalls, below), not the outline on the map: a crown may reach over that, but no tree stands in it.
+  const redrawn = new Set(sites.filter((site) => site.solids?.length && site.open && !site.unplanted).flatMap((site) => mapped(site.at)));
   const walls = new Grid(20), span = (ring, k) => ring.filter((_, i) => i % 2 === k);
   for (const flat of r.walls) { const ring = flatToXZArray(flat), xs = span(ring, 0), zs = span(ring, 1); walls.insert(ring, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); }
   // Outside the map and its strips trees.js plants what outskirts.js sows, and must wait for it.
@@ -644,14 +695,24 @@ try {
   if (beyond < 4000) errors.push(`only ${beyond} trees just outside the map: trees.js did not get those of outskirts.js`);
   if (r.walls.length < 10) errors.push(`only ${r.walls.length} walls of landmarks, too few to check crowns against`);
   if (pulled.size < 10) errors.push(`only ${pulled.size} houses found that were pulled down, too few to be all of them`);
+  if (redrawn.size < 20) errors.push(`only ${redrawn.size} houses found whose landmark tells its own walls, too few to be all of them`);
   const huts = new Set(r.huts), tall = (b) => !pulled.has(b) && !huts.has(b.r[0].slice(0, 4).join()) && !isOpen(b); // over a shed a crown has room
+  const crosses = (ax, az, bx, bz, ring) => { // a crown goes through a thin wall and ends behind it
+    for (let i = 0, k = ring.length - 2; i < ring.length; k = i, i += 2) {
+      const [cx, cz, dx, dz] = [ring[k], ring[k + 1], ring[i], ring[i + 1]], side = (px, pz, qx, qz, x, z) => (qx - px) * (z - pz) - (qz - pz) * (x - px);
+      if (side(ax, az, bx, bz, cx, cz) * side(ax, az, bx, bz, dx, dz) < 0 && side(cx, cz, dx, dz, ax, az) * side(cx, cz, dx, dz, bx, bz) < 0) return true;
+    }
+    return false;
+  };
   for (let i = 0; i < r.crowns.length; i += 6) {
     const [x, z, sp, size, flat, a] = r.crowns.slice(i, i + 6), reach = [3.7, 2.4, 2.4][sp] * size - 1, s = Math.sin(a), c = Math.cos(a);
+    if (city.buildingsAt(x, z).some(({ b }) => redrawn.has(b) && tall(b))) { found('tree crown in a house', x, z, 'its stem'); continue; }
     if (reach <= 0) continue;
+    const near = walls.near(x, z, reach);
     for (let k = 0; k < 16; k++) {
       const u = reach * Math.cos(k * Math.PI / 8), v = Math.max(0, (reach + 1) * flat - 1) * Math.sin(k * Math.PI / 8);
       const px = x + c * u + s * v, pz = z - s * u + c * v;
-      if (city.buildingsAt(px, pz).some(({ b }) => tall(b)) || walls.at(px, pz).some((ring) => pointInRing(px, pz, ring))) { found('tree crown in a house', x, z, `${(2 * reach + 2).toFixed(1)} m wide`); break; }
+      if (city.buildingsAt(px, pz).some(({ b }) => tall(b) && !redrawn.has(b)) || near.some((ring) => pointInRing(px, pz, ring) || crosses(x, z, px, pz, ring))) { found('tree crown in a house', x, z, `${(2 * reach + 2).toFixed(1)} m wide`); break; }
     }
   }
   // Benches in lamps, bike racks in hire bikes. Rails, fences and hedges are chains whose links do touch.

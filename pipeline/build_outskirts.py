@@ -9,7 +9,7 @@ a coarse height grid, a ground map with 8 m pixels, streets as centre lines, and
 Output: gzip of a JSON line (the header, see main()) and these arrays, one after the other:
   heights   int16, (rows, cols), first row = northernmost, step `cell` m; differences as in terrain.bin, low bytes first
   ground    uint8, (rows, cols), step `pixel` m: bits 0-2 what it is (KINDS), 3-4 how much of it is road without a line of its own,
-            5 a tree stands here
+            5 a tree stands here, 6-7 the trees of a wood: outer_woods.py adds these and more woods, so run that afterwards
   houses    a column per field: x, z (uint16, `unit` m from the corner; low bytes first, differences in z), width, depth
             (uint8, `unit` m), angle (uint8, 180/256 degrees), height (uint8, 0.25 m), kind (uint8: 0 villa, 1 flats, 2 large, 3 a storage tank)
   streets   a column per field: kind (uint8: bits 0-3 a place in STREETS, 4 a bridge), number of points (uint8); then for all points
@@ -46,16 +46,19 @@ KINDS = ["grass", "wood", "meadow", "yard", "water", "rock"]
 SMALL = 40.0     # m2: sheds and garages smaller than this are left out ...
 NEAR = 250.0     # ... beyond this distance (m) from the play area
 HOMES = {"allotment_house", "detached", "semidetached_house", "house", None}
-COLUMNS = {"buildings": ["geometry", "class", "height", "num_floors"], "segments": ["geometry", "subtype", "class", "road_flags"],
+COLUMNS = {"buildings": ["geometry", "class", "height", "num_floors"], "segments": ["geometry", "subtype", "class", "road_flags", "road_surface"],
            "water": ["geometry", "class"], "land": ["geometry", "class"], "land_use": ["geometry", "class"], "land_cover": ["geometry", "subtype"]}
 WIDTH = {"motorway": 20, "trunk": 15, "primary": 12, "secondary": 9, "tertiary": 8, "unclassified": 6.5, "residential": 6, "living_street": 5.5,
          "service": 4, "pedestrian": 5}  # m, in the ground map; paths are too narrow for it
 STREETS = {"motorway": 11, "trunk": 9.5, "primary": 9, "secondary": 8, "tertiary": 7, "link": 6, "unclassified": 6, "residential": 5.5, "living_street": 5,
-           "service": 3.6, "path": 1.8, "hedge": 0.9, "bed": 1.3}  # m; the last two are no streets, but are kept the same way
+           "service": 3.6, "path": 1.8, "hedge": 0.9, "bed": 1.3, "walk": 2.4}  # m; hedges and beds are no streets, but are kept the same way. A path is gravel, a walk asphalt
 PATHS = {"path", "footway", "cycleway", "track", "bridleway"}
+WALKS = {"footway", "cycleway"}  # paved, in LIVED, unless the map names another surface
+LOOSE = {"unpaved", "gravel", "dirt"}
 MINOR = 1400.0   # m from the play area up to which the small streets, from "unclassified" on, get lines too: farther off they stay pixels ...
 LINED = {"service": 500.0, "path": 300.0}  # ... and the narrower ones (m): farther off, paths are left out
 LANDING = 45.0   # m
+LIVED = shapely.box(4640, -200, 5830, 2150)  # but here every street and path gets one: real houses (far_houses.py), and one rides between them
 GARDENS = 450.0  # m from the play area up to which gardens get hedges and trees
 MEADOW = {"meadow", "farmland", "crop", "golf_course", "fairway", "pitch", "scrub", "wetland", "heath"}
 YARD = {"industrial", "commercial", "retail", "railway", "construction", "brownfield", "plaza", "landfill", "quarry"}
@@ -94,10 +97,12 @@ def span(rule):
 def streets(roads, play, frame):
     """Centre lines beyond the play area as [(place in STREETS, on a bridge?, line)], tunnels left out, and what is left for the ground map."""
     names, kept, rest = list(STREETS), {}, []
-    small, near = names.index("unclassified"), {k: play.buffer(LINED.get(k, MINOR)) for k in names}
-    for g, subtype, cls, flags in zip(roads["geometry"], roads["subtype"], roads["class"], roads["road_flags"]):
+    small, near = names.index("unclassified"), {k: play.buffer(LINED.get(k, MINOR)).union(LIVED) for k in names}
+    for g, subtype, cls, flags, made in zip(*(roads[k] for k in COLUMNS["segments"])):
         if subtype != "road" or cls not in WIDTH and cls not in PATHS or play.contains(g):
             continue
+        ground = made[0].get("value") if made else None
+        walk = cls in PATHS and g.intersects(LIVED) and (cls in WALKS if ground in (None, "unknown") else ground not in LOOSE)
         # Fractions of the length where something begins or ends
         rules = [(*span(f), set(f.get("values") or ())) for f in flags or []]
         cuts = sorted({0, 1, *(v for a, b, _ in rules for v in (a, b))})
@@ -106,7 +111,7 @@ def streets(roads, play, frame):
             if here & {"is_tunnel", "is_under_construction", "is_indoor"}:
                 continue
             part = shapely.ops.substring(g, a, b, normalized=True).intersection(frame).difference(play)
-            name = "link" if "is_link" in here else "path" if cls in PATHS else cls
+            name = "link" if "is_link" in here else "walk" if walk else "path" if cls in PATHS else cls
             kind = names.index(name) if name in STREETS else None
             for line in shapely.get_parts(part):
                 if line.geom_type != "LineString" or line.length < 0.5:

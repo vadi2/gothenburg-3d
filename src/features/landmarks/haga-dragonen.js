@@ -29,7 +29,7 @@ const place = (x, z) => [x - O[0], z - O[1]];
 export default [
   { name: 'Haga Nygata/Sprängkullsgatan, south corner', at: [-376, 1006], origin: O, heading: 0, door: place(-369.4, 996), build: corner, fine: true },
   { name: 'Haga Nygata, south side by Husargatan', at: [-404, 997], origin: O, heading: 0, door: place(-393, 991.8), build: (p, f, drop) => { middle(p, f, drop); west(p, f, drop); },
-    shops: [counter(round(MIDDLE)[8], [13.6], 10.5, 3.45, 11.9), counter(round(WEST)[9], [17.5, 20], 14.9, 2.65, 9.1)] },
+    shops: [counter(round(MIDDLE)[8], [13.6], 10.5, 3.45, 11.9), counter(round(WEST)[9], [17.5, 20], 14.9, 2.65, 9.1, false, onLedge(3.15))] },
 ];
 
 /** Walls: stone foot, brick with pale joints up to `band`, level boards above; plain boards on the yard walls. */
@@ -41,10 +41,10 @@ export function walls(p, f, E, drop, { band, eave, boards, trim, clay, party, st
     if (streets.includes(i)) { ledge(f, e, band - 0.05, band + 0.22, 0.14, trim); ledge(f, e, eave - 0.62, eave - 0.45, 0.08, trim); }
   });
 }
-/** What is only drawn once the windows of a street front are known: joints (none if `joint` is null), boards and foot. */
-export function skin(p, f, F, { band, eave, shade, joint = JOINT }) {
-  const e = F.e, rows = (y0, y1, s) => Array.from({ length: Math.floor((y1 - y0) / s) }, (_, i) => y0 + (i + 1) * s);
-  if (joint) F.lines(rows(0.2, band - 0.2, 0.42), 0.05, joint); F.lines(rows(band + 0.2, eave - 0.6, 0.21), 0.025, shade);
+/** What is only drawn once the windows of a street front are known: joints of the ground floor (none if `joint` is null) and foot. */
+export function skin(p, f, F, { band, joint = JOINT }) {
+  const e = F.e;
+  if (joint) F.lines(Array.from({ length: Math.floor((band - 0.4) / 0.42) }, (_, i) => 0.2 + (i + 1) * 0.42), 0.05, joint);
   let from = 0; // the foot, in pieces that follow the ground, open at doors and gateways
   for (const [t, w] of [...(F.gaps ?? [])].sort((a, b) => a[0] - b[0]).concat([[e.len, 0]])) {
     const to = t - w / 2, n = Math.max(1, Math.round((to - from) / 3)), l = (to - from) / n;
@@ -72,11 +72,17 @@ const chimneys = (f, list) => { for (const [x, z, y0, y1, w, d] of list) f.chimn
 /** Shop door with its steps. */
 export const way = (p, F, t, w, top) => { (F.gaps ??= []).push([t, w + 0.3]); F.keep(t - w / 2 - 0.35, t + w / 2 + 0.35, -9, top + 0.1); door(p, F, t, w, top, { frame: F.trim, fw: 0.14, out: 0.05, glass: OAK, bar: SASH }); };
 
-/** One shop for `shops` in the list of houses: wall `e`, the distances `ts` of its windows, `door` = that of its door, top of the windows, eaves. `bare` = the model has awnings of its own. */
-export function counter(e, ts, door, head, eave, bare = false) {
+/**
+ * One shop for `shops` in the list of houses: wall `e`, the distances `ts` of its windows, `door` = that of its door, top of the windows, eaves. `bare` = the model has awnings of its own.
+ * `name` = where the name board hangs if there is no room between the door and what stands out above it: { y: its middle, out: how far from the wall, t: along the wall, else over the door }.
+ */
+export function counter(e, ts, door, head, eave, bare = false, name = null) {
   const all = [...ts, door], m = (Math.min(...all) + Math.max(...all)) / 2;
-  return { at: at(e, m), out: e.n, w: Math.max(...all) - Math.min(...all) + 1.5, door: door - m, head, eave, axes: bare ? [] : ts.map((t) => t - m) };
+  return { at: at(e, m), out: e.n, w: Math.max(...all) - Math.min(...all) + 1.5, door: door - m, head, eave, axes: bare ? [] : ts.map((t) => t - m), name: name && { up: name.y - head, out: name.out, u: (name.t ?? door) - m } };
 }
+
+/** A name board before the ledge that `walls` puts round a house at the height `band`. */
+export function onLedge(band) { return { y: band + 0.085, out: 0.18 }; }
 
 /** The map's footway into the yard: `passages.js` cuts a gateway here, so the ground floor has no window, joint or foot at it. */
 export const gateway = (F, t) => { (F.gaps ??= []).push([t, 2.5]); F.keep(t - 1.25, t + 1.25, -9, 3.05); };
@@ -87,7 +93,7 @@ export const under = (f, hex, y, ...q) => { for (let i = 1; i + 1 < q.length; i+
 
 /* ---------- the corner of Sprängkullsgatan, 1880 ---------- */
 function corner(p, f, drop) {
-  const L = { band: 3.45, eave: 10.2, boards: flat('#d8cbb3'), shade: flat('#a99d88'), trim: flat('#e3d9c5'), clay: brick('#d6b98a'), party: [0], streets: [4, 5, 6] }, H = L.eave + 3;
+  const L = { band: 3.45, eave: 10.2, boards: paint('#d8cbb3', 'lap'), trim: flat('#e3d9c5'), clay: brick('#d6b98a'), party: [0], streets: [4, 5, 6] }, H = L.eave + 3;
   const E = round(CORNER), [, yardS, yardW, south, east, cut, north] = E, S = [4.15, 7.4], d = 0.6;
   walls(p, f, E, drop, L);
   for (const [e, up, shops] of [[east, [1.8, 4.25, 6.7, 9.15, 11.6, 14.05, 16.5], [1.8, 4.25, 6.7, 9.15, 'door', 14.05, 16.5]], [north, [1.75, 3.85, 5.95, 7.95, 10.4], [1.75, 3.85, 5.95, 7.95]]]) {
@@ -115,7 +121,7 @@ function corner(p, f, drop) {
 
 /* ---------- the house beside it, 1880 ---------- */
 function middle(p, f, drop) {
-  const L = { band: 4.1, eave: 11.9, boards: flat('#dcc6a3'), shade: flat('#ad9a7b'), trim: flat('#e4d6bd'), clay: brick('#d9bf92'), party: [0, 1, 7], streets: [8] }, H = L.eave + 3;
+  const L = { band: 4.1, eave: 11.9, boards: paint('#dcc6a3', 'lap'), trim: flat('#e4d6bd'), clay: brick('#d9bf92'), party: [0, 1, 7], streets: [8] }, H = L.eave + 3;
   const E = round(MIDDLE), north = E[8], F = front(f, north), axes = [1.9, [4.8, 2.5], 7.5, 10.5, 13.6], y = L.eave, d = 0.6; F.trim = L.trim;
   walls(p, f, E, drop, L); floors(F, axes, [4.95, 8.6], L);
   for (const [i, t] of [1.9, 4.8, 7.5, 10.5, 13.6].entries()) { if (i === 3) { way(p, F, t, 1.4, 3.1); continue; } const w = i === 1 ? 2.3 : 1.3, s = low(p, north, t, 0.55); F.window(t, s, w, 3.45 - s, SHOP(L.clay, w)); }
@@ -137,7 +143,7 @@ function middle(p, f, drop) {
 
 /* ---------- the lower house by Husargatan ---------- */
 function west(p, f, drop) {
-  const L = { band: 3.15, eave: 9.1, boards: flat('#ddc99c'), shade: flat('#ae9d78'), trim: flat('#e6dabb'), clay: brick('#d4bc94'), party: [7, 8], streets: [9, 10, 0] }, H = L.eave + 2.9;
+  const L = { band: 3.15, eave: 9.1, boards: paint('#ddc99c', 'lap'), trim: flat('#e6dabb'), clay: brick('#d4bc94'), party: [7, 8], streets: [9, 10, 0] }, H = L.eave + 2.9;
   const E = round(WEST), [side, south] = E, north = E[9], cut = E[10], y = L.eave, d = 0.55, S = [3.85, 6.75], doors = [5, 5];
   walls(p, f, E, drop, L);
   for (const [k, [e, ts]] of [[side, [1.5, 4, 6.5, 9, 11.5, 14, 16.5, 19, 21.4]], [north, [1.7, 4, 7, 9.5, 12.4, 14.9, 17.5, 20]]].entries()) {

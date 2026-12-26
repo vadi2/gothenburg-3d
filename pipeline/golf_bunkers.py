@@ -1,5 +1,5 @@
 """The golf course's bunkers as they lie now (T46): it has been rebuilt since the map was drawn, whose bunkers lie up to 20 m off or are gone.
-And no trees in the greenkeepers' yard, where the map has a wood.
+And no trees in the greenkeepers' yard, where the map has a wood, and one less beside it.
 
 Usage: python3 -I pipeline/golf_bunkers.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, shapely)
 Source: the aerial photo of 2025 (Ortofoto, Göteborgs Stad, CC0) in the tiles that crowns.py fetches: little else on a golf course is as white as their sand (see NEITHER).
@@ -22,6 +22,7 @@ WHITE, GREY = 165, 45  # the darkest channel is at least this bright, and the ch
 LEAST = 18         # m2
 NEITHER = [(3450, 2725, 12), (3286, 2225, 20), (3443, 2882, 20)]  # x, z, how far around, m: cloth by the clubhouse, the greenkeepers' yard, a path
 
+FELLED = [33412, -21248]  # dm, y north: a mapped tree on the practice ground, not in the photo
 YARD = shapely.Polygon([(3281.5, -2201.5), (3295.0, -2186.0), (3304.0, -2183.0), (3312.0, -2191.0), (3318.0, -2201.0), (3315.0, -2207.0), (3296.0, -2233.0), (3291.0, -2246.0), (3285.0, -2243.0), (3276.0, -2229.0), (3277.0, -2217.0), (3273.0, -2211.0)])  # m, north up: open gravel in that photo
 
 
@@ -71,7 +72,7 @@ def main(raw="data-raw", data="public/data"):
     trees = json.loads((data / "trees.json").read_text())
     for sort, v in trees["trees"].items():
         q = np.reshape(v, (-1, 2))
-        trees["trees"][sort] = [int(k) for k in q[~shapely.contains_xy(YARD, q / 10)].ravel()]
+        trees["trees"][sort] = [int(k) for k in q[~shapely.contains_xy(YARD, q / 10) & (q != FELLED).any(axis=1)].ravel()]
     trees["woods"] = [w for wood in trees["woods"] for w in without_yard(wood)]
     pack.write_layer(data / "trees.json", trees)
     print(f"{len(bunkers)} bunkers, {sum(p.area for p in bunkers):.0f} m2, for the {old} that were there")

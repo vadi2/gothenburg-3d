@@ -10,6 +10,9 @@
 //   kept    - what was built around earlier rides and taken out of the scene since stays in memory (1 GB on 25 December)
 //   baked   - the bridges the build worked out were not used, as something changed the streets or water before (0.5 s slower)
 //   ballast - missing between two tracks, or lying on a road, a bank or a sunken track, at one of twelve known places
+//   onBridges, inStreets - a tram track lies in ballast, asphalt or grass where the aerial photo shows another of them, at known places
+//   paving  - the asphalt of a tram track ends in a step beside the street, at one of three known places
+//   lakes   - one of four lakes beyond the city's streets lets the bike in, or shuts it out of its island
 // Build first (npm run build). Usage: node tests/city.mjs [outDir]. Writes city-report.json.
 // run-all: 133 s
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -112,7 +115,7 @@ try {
   // Meshes that are out of the scene, but that something still holds on to.
   const cdp = await city.context.newCDPSession(page);
   await cdp.send('HeapProfiler.collectGarbage');
-  Object.assign(r, await page.evaluate(() => {
+  Object.assign(r, await page.evaluate(async () => {
     const { scene } = window.__game.ctx, seen = new Set();
     const arrays = (o) => [...Object.values(o.geometry?.attributes ?? {}), o.geometry?.index].map((a) => (a?.data?.array ?? a?.array)?.buffer).filter((b) => b && !seen.has(b));
     scene.traverse((o) => arrays(o).forEach((b) => seen.add(b))); // some meshes come and go, but share what is in them with one that stays
@@ -129,10 +132,38 @@ try {
     // but not on a service road between tracks, over a track in its cutting, or on a bank.
     const bedAt = (x, z) => window.__game.ctx.trackBedAt?.(x, z) ?? NaN;
     const ballast = [
-      ...[[2229.9, -2290], [3265, -1967], [1842, -1238], [549, -231], [2068.5, 2277], [-3230, 2163.5], [2263.3, -2360]].filter(([x, z]) => !(bedAt(x, z) > 0.1)),
+      ...[[2229.9, -2290], [3265, -1967], [1842, -1238], [549, -231], [2068.5, 2277], [-3031.1, 2192.9], [2263.3, -2360]].filter(([x, z]) => !(bedAt(x, z) > 0.1)),
       ...[[494, -241], [579, -269], [3738.1, -2148.5], [1197.1, -619], [2333, 2888]].filter(([x, z]) => bedAt(x, z) !== 0),
     ];
-    return { gone, keptMB: +(bytes / 1e6).toFixed(1), ballast };
+    // Tram bridges: ballast on nearly all of them, asphalt by Marklandsgatan, the Central Station, Ullevi, Axel Dahlströms torg, and where a path crosses.
+    const beds = [], { THREE } = window.__game.ctx;
+    window.__game.ctx.scene.getObjectByName('track-beds').traverse((o) => { if (o.name === 'track-beds-near') beds.push(o); });
+    const kindAt = (x, z) => { // 0 ballast, 3 to 4 asphalt; the rails, 5 and 6, lie on top
+      const ray = new THREE.Raycaster(new THREE.Vector3(x, 200, z), new THREE.Vector3(0, -1, 0)), hits = [];
+      for (const bed of beds) bed.raycast(ray, hits); // not intersectObjects: it leaves out what is hidden far from the camera
+      hits.sort((a, b) => a.distance - b.distance);
+      return hits.map((h) => h.object.geometry.attributes.bed.getZ(h.face.a)).find((k) => k < 5) ?? NaN;
+    };
+    const onBridges = [
+      ...[[2268, -2515], [-1286, -1484], [2224, -2142], [-2388, 3960], [-898, 2408], [-766, -1225]].filter(([x, z]) => kindAt(x, z) !== 0),
+      ...[[-1890, 3654], [172, -463], [1640, -756], [-2355.5, 3882], [-1314.5, -1485], [-1314.5, -1489]].filter(([x, z]) => !(kindAt(x, z) >= 3)),
+    ];
+    // On the ground: asphalt in Nya Allén, past Svingeln, on Stigbergsliden, Guldhedsgatan, at the depot, the river bridge's ramp and the junction at (-3250, 1998); no scraps of ballast where a bridge or
+    // a piece of the map ends; but ballast beside the railway yard, between the houses at (-1824, 1720) and in the north-west, and grass in the roundabout at Korsvägen
+    // and down to the crossing at Burgårdsplatsen. And no gap in the track at Järntorget, where the map has only a street.
+    const { segments } = await window.__game.ctx.load('roads');
+    const inStreets = [
+      ...[[-560, 828.1], [1261.7, -281.6], [-1762.2, 863.9], [-1.4, 2140.1], [1513.5, -299.2], [223.7, -616.5], [-3250, 1998], [-3305, 2055], [-3190.8, 2215.8], [-406.8, -1546.4], [-540.1, -1473.5], [-1790.2, -1510.7], [-3230.8, 1925.4], [-189.5, 2519.4]].filter(([x, z]) => kindAt(x, z) !== 3),
+      ...[[1003.8, -43.3], [1105.8, -20.6], [-1921.3, 3648.7]].filter(([x, z]) => !(kindAt(x, z) >= 3)),
+      ...[[922.9, -324.4], [-1824.2, 1720.6], [1032.2, -372.5], [-3374.2, -1046.8]].filter(([x, z]) => kindAt(x, z) !== 0),
+      ...[[1146.1, 820.8], [1151.2, 857.7]].filter(([x, z]) => kindAt(x, z) !== 1),
+      ...[[-768.4, 735.1]].filter(([x, z]) => !segments.some((s) => s.t === 'rail' && s.c === 'tram' && s.p.some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, -s.p[i + 1] / 10 - z) < 1))),
+    ];
+    // Paving comes up to the rails gently: 1.85 m beside the middle of the track it has half its height, where a steep edge has come down to the street already.
+    const paving = [[-561.3, 826.2], [-1790.5, -1512.5], [-3232.2, 1924.2]].map(([x, z]) => [x, z, +bedAt(x, z).toFixed(3)]).filter(([, , y]) => !(y > 0.03 && y < 0.16));
+    const shut = ([x, z]) => window.__game.ctx.blockedAt(x, z)?.kind === 'water';
+    const lakes = [...[[4566, 2559], [4922, -60], [4688, 5336], [4048, 3976]].filter((p) => !shut(p)), ...[[4438, 2753], [-963, 4296], [5899, 2787], [3894, 3857]].filter(shut)];
+    return { gone, keptMB: +(bytes / 1e6).toFixed(1), ballast, onBridges, inStreets, paving, lakes };
   }));
   await cdp.detach();
 
@@ -148,6 +179,10 @@ try {
     kept: !(r.gone > 100 && r.keptMB <= MAX_KEPT),
     baked: !r.bridgesBaked,
     ballast: r.ballast.length > 0,
+    onBridges: r.onBridges.length > 0,
+    inStreets: r.inStreets.length > 0,
+    paving: r.paving.length > 0,
+    lakes: r.lakes.length > 0,
   };
   const report = { failed: Object.keys(failures).filter((k) => failures[k]), pageErrors, ...r };
   writeFileSync(`${out}/city-report.json`, JSON.stringify(report, null, 1));

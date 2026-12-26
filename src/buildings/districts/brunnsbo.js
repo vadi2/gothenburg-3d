@@ -60,11 +60,15 @@ const shop = (x, z, more) => roofed(x, z, '#d3d4d0', '#85847e', { hall: 1, cap: 
 const office = (x, z, top = '#5e635f') => [x, z, { style: MODERN, walls: ['#e4e5e1'], brick: 0, roof: 'flat', cap: '#eceded', board: 0.9, noPlant: 1 }, 0, 0, top];
 /** A row of garages: dark red boards, a flat dark roof, white doors to the south. */
 const garages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#6b2f2b'], roof: 'flat', felt: '#3f464b', cap: '#3f464b', gates: SOUTH }];
+/** Two of them stand back to back and have doors on both long sides, as the aisles along either on the aerial photo show: without `gates`, which gives one side only. */
+const BACK_TO_BACK = [[463, -2649], [442, -2579]];
+const doubleGarages = ([x, z]) => { const [, , look] = garages(x, z); return [x, z, { ...look, gates: undefined }]; };
 /** The two rows between Romangatan's homes and the main road: pale boards under a pale green-grey roof, a door for every car towards the homes. */
 const paleGarages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#cdbfa6'], roof: 'flat', felt: '#b3b9ad', cap: '#c3c7bd', gates: [0.76, -0.65] }];
 
+const PLANTED = [[371.8, -2673.7], [387.3, -2635.8]];
 /** A low house in the yard between the pale towers, with stonecrop on its flat roof. The walls are a guess. */
-const planted = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#8a8d8b'], roof: 'flat', cap: '#c9cbc7', noPlant: 1 }, 0, 0, '#6b6034'];
+const planted = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#8a8d8b'], roof: 'flat', cap: '#c9cbc7', noPlant: 1, gates: [-1, 0] }, 0, 0, '#6b6034'];
 /** Two short rows of four homes: one floor and an attic with a wide box dormer for each on both sides, by the aerial photo. The walls are a guess. */
 const PAIRS = { style: WOOD, walls: ['#b9b2a4'], brick: 0, roof: 'gabled', pitch: 0.7, eaves: 0.3, sheet: '#6e6d6a', footing: 1, villa: 1, boxes: { col: '#8a8984', bay: 4.7, wide: 2, sill: 0.6 } };
 
@@ -107,11 +111,11 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   works(1363.5, -2352.4, '#a9b4ba', { gates: [0.92, -0.39], noPlant: 1 }),
   [186, -2282, { style: LAMELLA, walls: ['#564a43'], brick: 0, plain: 1, roof: 'flat', cap: '#303336' }, 0, 0, '#3f4144'], // the restaurant: low and dark
   [539.6, -2484.2, PAIRS], [532, -2461.7, PAIRS],
-  planted(371.8, -2673.7), planted(387.3, -2635.8),
+  ...PLANTED.map(([x, z]) => planted(x, z)),
   school(418.3, -2716.9, { pitch: 0.2, sheet: '#9fd3bf' }, '#9fd3bf'), // at the end of the pale slab, under green copper; its walls are a guess
   roofed(1557.3, -2628.9, '#e4e5e1', '#dcded6', { noPlant: 1 }), // the white hall before the dark one
   paleGarages(357.6, -2292.4), paleGarages(407.1, -2347),
-  garages(468, -2700), garages(463, -2649), garages(442, -2579),
+  garages(468, -2700), ...BACK_TO_BACK.map(doubleGarages),
 ]);
 
 export const LOOKS = {
@@ -122,6 +126,9 @@ export const LOOKS = {
 
 /** The homes of the six rows on Romangatan: the narrow houses with their ridge along the row (`rx`) between these lines. */
 const rowHouse = (b) => { const [x, y] = b.r[0]; return b.rx && x > 2850 && x < 4860 && y > 21600 && y < 23700; };
+
+/** The large shop's middle hall and its goods gates, [x, z, …], two of them under the roof on posts behind it (features/brunnsbo-loading.js). */
+const DOORS = [[1044.5, -2463.2, [1055.7, -2457, 1053, -2448.5, 1051.3, -2443]]];
 
 const FREE = 1.9; // m before the doors of a home where no shed or other house may stand
 const CRAMPED = [[734.9, -2222.2], [723.9, -2231.2], [743.5, -2287.5]]; // a villa and its garage, a metre apart; a villa behind its shed
@@ -134,6 +141,10 @@ export function settle(buildings) {
   for (const b of buildings) {
     const cells = b.look?.startsWith('brunnsbo') && houseAt(PANELS, b.r[0]);
     if (cells) b.solar = cells[2];
+    const doors = houseAt(DOORS, b.r[0])?.[2];
+    if (doors) b.doors = doors;
+    if (houseAt(PLANTED, b.r[0])) b.c = 'shed'; // only an outbuilding has its door where `gates` says
+    if (houseAt(BACK_TO_BACK, b.r[0])) b.hut = 1; // or the game takes one with a look and a measured height for a house, without gates
     if (rowHouse(b) || houseAt(CRAMPED, b.r[0])) b.room = FREE;
     if (!b.look && rowHouse(b)) {
       b.look = 'brunnsboRow'; n++;

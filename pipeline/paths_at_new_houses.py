@@ -1,4 +1,4 @@
-"""Paths and drives of the map that run into houses which it did not know, or not so exactly, in Guldheden and Änggården (T52) -> public/data/roads.json.
+"""Paths and drives of the map that run into houses which it did not know, or not so exactly, in Guldheden, Änggården and Majorna (T52, T61, T39) -> public/data/roads.json.
 
 Usage: python3 -I pipeline/paths_at_new_houses.py [DATA_DIR]   (default: public/data)
 The path to the old entrance of Naturhistoriska museet ends at its door, not in the closed court behind it, and the one in the Botanical Garden runs along the north ends of the
@@ -27,6 +27,27 @@ PATHS = [  # before, after: points in decimetres
     ([(457, -22571), (555, -22646), (683, -22710), (857, -22799), (965, -22838), (1008, -22841)],
      [(457, -22571), (555, -22646), (683, -22710), (857, -22799), (965, -22838), (1008, -22841), (1061, -22854)]),  # the drives west of them still meet
     ([(-1782, -23371), (-1771, -23400), (-2181, -23532), (-2508, -23644), (-2575, -23413)], [(-1782, -23371), (-1771, -23400), (-2181, -23532), (-2440, -23640), (-2515, -23685), (-2555, -23625), (-2575, -23413)]),  # round a shed
+    # The yard of the school by Kapellgatan: its drive follows the aisle of the car park east of the long house of missing_houses.json, and what was that aisle carries on from there (T40).
+    ([(4831, -13208), (4926, -13170), (4952, -13165), (5011, -13168), (5071, -13215), (5109, -13295), (5125, -13367), (5144, -13490), (5153, -13555), (5317, -13900), (5339, -13945), (5338, -14047), (5365, -14094), (5436, -14096), (5715, -13957), (5741, -13929), (5735, -13881), (5656, -13717), (5424, -13236)],
+     [(4831, -13208), (4926, -13170), (4952, -13165), (5011, -13168), (5071, -13215), (5109, -13295), (5125, -13367), (5144, -13490), (5256, -13535), (5406, -13855), (5317, -13900)]),
+    ([(5144, -13490), (5256, -13535), (5406, -13855), (5317, -13900)],
+     [(5317, -13900), (5339, -13945), (5338, -14047), (5365, -14094), (5436, -14096), (5715, -13957), (5741, -13929), (5735, -13881), (5656, -13717), (5424, -13236)]),
+    ([(-15806, -35383), (-15656, -35468), (-15568, -35495), (-15547, -35543), (-15594, -35667)],
+     [(-15806, -35383), (-15656, -35468), (-15568, -35495), (-15560, -35543), (-15615, -35590), (-15622, -35638), (-15594, -35667)]),  # round a garage above Tulebergsvägen (T61)
+    ([(-13520, -29905), (-13543, -30023), (-13557, -30102), (-13560, -30129), (-13563, -30156), (-13568, -30229), (-13571, -30260), (-13574, -30288), (-13579, -30313), (-13583, -30335), (-13590, -30361), (-13602, -30396), (-13612, -30423)],
+     [(-13537, -29988), (-13543, -30023), (-13557, -30102), (-13560, -30129), (-13563, -30156), (-13568, -30229), (-13571, -30260), (-13574, -30288), (-13579, -30313), (-13583, -30335), (-13590, -30361), (-13602, -30396), (-13612, -30423)]),  # a siding of the depot ends before the white hall, where no tram runs (T61)
+    ([(-20442, -15279), (-20620, -15062), (-21392, -15526)], [(-20385, -15261), (-20442, -15228), (-20547, -15059), (-20591, -15048), (-21392, -15526)]),  # round the north corner of Borgen, Kolumbusgatan (T39)
+    ([(-20217, -16114), (-20566, -16111), (-20612, -16108), (-20639, -16103), (-20653, -16100), (-20684, -16087), (-20714, -16067), (-20729, -16050), (-20900, -15768), (-20987, -15625), (-20595, -15378), (-20585, -15372)],
+     [(-20217, -16114), (-20566, -16111), (-20605, -16100), (-20635, -16089), (-20650, -16085), (-20680, -16072), (-20712, -16056), (-20729, -16050), (-20900, -15768), (-20987, -15625), (-20595, -15378), (-20585, -15372)]),  # the lane in its yard, clear of the south wing's corner (T39)
+    ([(-20639, -16103), (-20620, -16148), (-20494, -16342), (-20400, -16488), (-20263, -16505)], [(-20635, -16089), (-20620, -16148), (-20494, -16342), (-20400, -16488), (-20263, -16505)]),  # the footway that meets it there
+    # Over the garden on the roof of the flats at Nordostpassagen (T39): the game cut tunnels through the floor below it for them. What lies on the ground north of it stays. An empty list: the path goes.
+    ([(-11676, -17517), (-11581, -17512), (-11527, -17509)], []),
+    ([(-11557, -17619), (-11558, -17567), (-11561, -17528), (-11581, -17512), (-11597, -17474), (-11614, -17434), (-11618, -17398), (-11600, -17320), (-11595, -17306), (-11559, -17205), (-11554, -16940), (-11557, -16592), (-11553, -16559), (-11548, -16543), (-11537, -16521), (-11537, -16257), (-11499, -16231)], [(-11537, -16521), (-11537, -16257), (-11499, -16231)]),
+    ([(-11679, -17307), (-11595, -17306)], []),
+    ([(-11557, -17619), (-11709, -17619)], []),
+    ([(-11462, -17642), (-11663, -17642), (-11683, -17649), (-11709, -17648), (-11709, -17619)], [(-11462, -17642), (-11663, -17642), (-11683, -17649)]),  # ends where another joins it
+    ([(-11557, -16592), (-11562, -16571), (-11570, -16554), (-11579, -16537), (-11592, -16522), (-11691, -16522)], [(-11592, -16522), (-11691, -16522)]),
+    ([(-31591, -13458), (-31746, -13248)], [(-31607, -13436), (-31746, -13248)]),  # the footbridge from the ferry ends at the terminal's wall (T39): inside it, the game cut a gateway below it
 ]
 
 
@@ -35,6 +56,10 @@ def main(data):
     roads = json.loads(file.read_text(encoding="utf-8"))
     flat = lambda points: [v for q in points for v in q]
     moved = 0
+    gone = [flat(old) for old, new in PATHS if not new]
+    before = len(roads["segments"])
+    roads["segments"] = [s for s in roads["segments"] if s["p"] not in gone]
+    moved += before - len(roads["segments"])
     for s in roads["segments"]:
         for old, new in PATHS:
             if s["p"] == flat(old):
@@ -42,7 +67,7 @@ def main(data):
                 moved += 1
     if moved:
         pack.write_layer(file, roads)
-    print(f"{moved} paths moved")
+    print(f"{moved} paths moved or gone")
 
 
 if __name__ == "__main__":

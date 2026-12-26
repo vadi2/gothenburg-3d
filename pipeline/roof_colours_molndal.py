@@ -52,9 +52,10 @@ def fetch(folder, lon, lat, tiles):
 def read(b, photo):
     """The roof's colour in the photo of 2021, in the tones of the photo of 2025, or None."""
     fits = city.roof_pixels(b, photo)
-    col = city.dominant(city.roof_pixels(b, photo, int(np.argmax(fits))))
-    if col is None:
-        return None
+    pixels = city.roof_pixels(b, photo, int(np.argmax(fits)))
+    col = city.dominant(pixels)
+    if col is None or (pixels.min(1) >= 254).mean() > .05:
+        return None  # too small or dark, or this photo ends across the roof and is white from there on
     if col[1] >= col[0] and col[1] > 1.2 * col[2]:
         return None  # the grass round a shed
     col = np.clip(DARKER * (col.mean() + COLOUR * (col - col.mean())), 1, 255)

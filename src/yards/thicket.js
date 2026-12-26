@@ -1,6 +1,7 @@
 // Bushes under the trees of woods that photos show to be green down to the ground (docs/reference/skansen-kronan.md): hazel, elder, rowan
 // and young maples, in clumps. The outlines are read off the photos; the single bushes are invented. Rows for yards.js, placed by place.js.
 import { inside } from './park.js';
+import { BUSHES } from '../bridges/frihamnen-shore.js';
 
 // x, z pairs, m. The trees between them: HILLS, THICKETS and SLOPE in pipeline/build_trees.py, the same outlines; Bratteråsberget's two edges are strips inside MIXED there.
 const WOODS = [
@@ -26,6 +27,7 @@ const WOODS = [
   [-3154, 274, -3161, 293, -3142, 302, -3126, 336, -3122, 368, -3132, 372, -3137, 340, -3152, 312, -3170, 296, -3165, 276],
   [-3175, 238, -3205, 254, -3250, 285, -3264, 296, -3277, 313, -3273, 325, -3262, 316, -3244, 297, -3200, 266, -3178, 252],
   [-3216, 446, -3205, 466, -3191, 466, -3191, 483, -3196, 500, -3213, 499, -3218, 472],
+  ...BUSHES, // the bank in Frihamnen
 ];
 // On top of the hill under Masthuggskyrkan: low bushes in the hollows between the bare ridges, without trees of their own. The same outlines as HOLLOWS in pipeline/build_trees.py.
 const HOLLOWS = [
@@ -39,6 +41,14 @@ const HOLLOWS = [
   [-1728, 1040, -1712, 1040, -1700, 1052, -1706, 1062, -1722, 1052],
   [-1800, 1176, -1786, 1172, -1770, 1176, -1772, 1184, -1788, 1184, -1798, 1192],
 ];
+// Banks grown over with low brush, read off the city's aerial photo of 2025, without trees of their own.
+const BANKS = [
+  // Plejadgatan, Lindholmen (docs/reference/lindholmen-wooden-streets.md): on both sides of the long stair, and below the houses
+  [-1951, 203.5, -1943, 208.5, -1953, 217, -1961, 221, -1960, 212],
+  [-1943, 143, -1931, 141, -1929, 150, -1936, 162, -1942, 172, -1947, 179, -1954, 179, -1952, 172, -1946, 162, -1942, 152],
+];
+// Between that street and the long hall: evergreen, close and even
+const EVERGREEN = [[-1949, 200, -1941, 203.5, -1934, 196, -1927, 182, -1921, 172, -1916, 160, -1909, 145.5, -1912, 146, -1922, 161, -1932, 174, -1942, 190]];
 // Lilac left to grow, in the cathedral's yard: along the gravel to its front, and round the church (docs/reference/landmarks-compared.md).
 const LILACS = [
   [-162, 293, -151, 292, -143, 290, -133, 286, -124, 285, -118, 285, -118, 277, -132, 280, -162, 289], // north of the gravel
@@ -47,18 +57,23 @@ const LILACS = [
   [-105, 317.5, -96, 320, -90, 322, -116, 329, -116, 319], // under the south wall
   [-85, 269, -74, 275, -66, 274, -58, 269, -62, 262], // by the choir
 ];
-const CLINGING = WOODS[0]; // Skansberget: here every other bush may stand on rock as well, mapped or steep. Elsewhere none does
+const BY_HAND = [...WOODS, ...HOLLOWS, ...BANKS, ...EVERGREEN]; // the outlines read off the photo by eye go before those of pipeline/slope_soil.py
+const CLINGING = WOODS[0]; // Skansberget: here every other bush may stand on rock as well, mapped or steep, and on BANKS and EVERGREEN all may. Elsewhere none does
 const LILAC = 2.7; // m between them
 const STEP = 3.4, LEN = 2.6; // m between places, and along a row of two bushes
 // Linear, dark: they stand in shade.
 const SORTS = [
   { tint: [0.13, 0.24, 0.07], h: 2.2, wide: 1.5 }, { tint: [0.17, 0.29, 0.085], h: 1.5, wide: 1.35 }, { tint: [0.11, 0.2, 0.065], h: 2.8, wide: 1.6 }, { tint: [0.2, 0.31, 0.1], h: 1.1, wide: 1.2 },
 ];
+const CLOSED = new Set([...WOODS.slice(1, 7), ...BANKS]); // no gaps to walk through: Eriksberg's thickets and the banks
+const TIGHT = 2.3; // m between places there
+const IVY = [0.11, 0.2, 0.07]; // dark, evergreen
+const SUNNY = SORTS.map((s) => ({ ...s, tint: s.tint.map((v) => v * 1.4), h: s.h * 0.8 })); // on an open bank
 const LOW = [{ ...SORTS[1], h: 0.9 }, { ...SORTS[3], h: 0.6 }];
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
-/** Generator. Adds the bushes. */
-export function* placeThickets({ free, crowded, add }) {
+/** Generator. Adds the bushes. brush: overgrown slopes in the inner city, soil.json. */
+export function* placeThickets({ brush, free, crowded, add }) {
   for (const ring of LILACS) {
     const xs = ring.filter((_, i) => !(i % 2)), zs = ring.filter((_, i) => i % 2);
     for (let z = Math.min(...zs); z < Math.max(...zs); z += LILAC) {
@@ -73,18 +88,31 @@ export function* placeThickets({ free, crowded, add }) {
       yield;
     }
   }
-  for (const ring of [...WOODS, ...HOLLOWS]) {
-    const sorts = HOLLOWS.includes(ring) ? LOW : SORTS;
+  for (const ring of EVERGREEN) {
     const xs = ring.filter((_, i) => !(i % 2)), zs = ring.filter((_, i) => i % 2);
-    for (let z = Math.min(...zs); z < Math.max(...zs); z += STEP) {
-      for (let x = Math.min(...xs); x < Math.max(...xs); x += STEP) {
-        const px = x + hash(x, z, 71) * STEP, pz = z + hash(x, z, 72) * STEP;
-        // Clumps of one sort some 8 m wide; a third of a wood stays open to look and walk through.
+    for (let z = Math.min(...zs); z < Math.max(...zs); z += 1.1) {
+      for (let x = Math.min(...xs); x < Math.max(...xs); x += 1.1) {
+        const px = x + hash(x, z, 91) * 0.6, pz = z + hash(x, z, 92) * 0.6, a = hash(x, z, 93) * Math.PI;
+        if (inside(ring, px, pz) && free(px, pz, 0.6, true) && !crowded(px, pz, 0.75)) add(px, pz, Math.sin(a), Math.cos(a), 1.6, 'shrubs', 'thicket', 0, 0.9 + 0.4 * hash(x, z, 94)).tint = IVY;
+      }
+    }
+    yield;
+  }
+  const found = new Map(brush.map(({ r }) => { const [ring, ...holes] = r.map((flat) => flat.map((v, i) => (i % 2 ? -v : v) / 10)); return [ring, holes]; }));
+  for (const ring of [...WOODS, ...HOLLOWS, ...BANKS, ...found.keys()]) {
+    const holes = found.get(ring);
+    const sorts = HOLLOWS.includes(ring) ? LOW : holes || BANKS.includes(ring) ? SUNNY : SORTS, closed = CLOSED.has(ring), steep = BANKS.includes(ring), step = closed ? TIGHT : STEP;
+    const xs = ring.filter((_, i) => !(i % 2)), zs = ring.filter((_, i) => i % 2);
+    for (let z = Math.min(...zs); z < Math.max(...zs); z += step) {
+      for (let x = Math.min(...xs); x < Math.max(...xs); x += step) {
+        const px = x + hash(x, z, 71) * step, pz = z + hash(x, z, 72) * step;
+        // Clumps of one sort some 8 m wide; a third of a wood stays open to look and walk through, but where it is CLOSED.
         const cx = Math.floor(px / 8), cz = Math.floor(pz / 8);
-        if (!inside(ring, px, pz) || hash(cx, cz, 73) < 0.3) continue;
+        if (!inside(ring, px, pz) || (!closed && hash(cx, cz, 73) < 0.3)) continue;
+        if (holes && [...holes, ...BY_HAND].some((r) => inside(r, px, pz))) continue;
         const sort = sorts[Math.floor(hash(cx, cz, 74) * 0.999 * sorts.length)], a = hash(x, z, 75) * Math.PI, dx = Math.sin(a), dz = Math.cos(a);
-        const cling = ring === CLINGING && hash(px, pz, 78) < 0.5;
-        if ([-1, 0, 1].some((q) => !free(px + dx * q, pz + dz * q, 0.6 + sort.wide * 0.5, cling) || crowded(px + dx * q, pz + dz * q, 1.5))) continue;
+        const cling = steep || (ring === CLINGING && hash(px, pz, 78) < 0.5);
+        if ([-1, 0, 1].some((q) => !free(px + dx * q, pz + dz * q, (steep ? 0.2 : 0.6) + sort.wide * 0.5, cling) || crowded(px + dx * q, pz + dz * q, steep ? 0.9 : closed ? 1.1 : 1.5))) continue;
         Object.assign(add(px, pz, dx, dz, LEN, 'wild', 'thicket', hash(px, pz, 76), sort.h * (0.8 + 0.4 * hash(px, pz, 77))), { tint: sort.tint, wide: sort.wide });
       }
       yield;

@@ -11,6 +11,7 @@
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
 import { passagePath } from '../landmarks/flood-wall.js';
 import { createFloor } from './people-floor.js';
+import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
 import { SUN_SPOTS } from '../bridges/harbour-pool.js';
 import { MARKET_FOLK } from './landmarks/kville-square.js';
 import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
@@ -48,12 +49,15 @@ export const HAIRS = ['#d9b777', '#c79f5c', '#a57c48', '#6d4a2f', '#4a3323', '#2
 const OUT = [[0, 0.22], [3, 0.05], [5, 0.05], [7, 0.45], [9, 0.75], [11, 1], [20, 1], [22, 0.6], [24, 0.22]];
 const POSE_NONE = 0, POSE_PHONE = 1, POSE_TALK = 2, POSE_KNEES = 3, POSE_LOUNGE = 4, POSE_CHAIR = 5, POSE_BENCH = 7; // from 3 on: sitting
 const PARKS = new Set(['park', 'garden', 'village_green']);
+const ROUND_RUG = [[1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1], [0.8, 0.8], [0.8, -0.8], [-0.8, 0.8], [-0.8, -0.8]]; // who sits on a rug sits up to 0.95 m from its middle, on any side
 const NO_RUGS = new Set(['asphalt', 'gravel', 'bare', 'court', 'playground', 'plaza', 'pedestrian', 'flowerbed', 'construction', 'track']); // of landuse: lies in a park, but nobody has a picnic on it
 const LAWN = 0.9;                    // groups sitting on the grass per 40 m cell of park, at noon
 const RUGS = ['#6b2f2c', '#2c3a52', '#3c4f3a', '#7a6a4c', '#4c4a4e'];
 const PRAMS = 0.04, PRAM_PLACES = [[-811, 920, 240, 0.1], [-235, 450, 240, 0.1]]; // share of the walking groups with a pram; more in Haga and around Magasinsgatan
 const STATION = [440, -170, 270, 0.3];  // x, z, m around it, share of the walking groups on their way to or from a train or coach
 const CLEAR = 3.7;                   // m in front of the camera that stay free of people (the rider is at 4.9)
+const LEFT = -0.25;                  // how far to the left of the middle of a path they walk at most, 1: its right edge
+const PATIENCE = 25;                // s that they wait for a car or tram in their way: longer than one stands at a stop
 const SPORTY = ['#9c4c3b', '#a87551', '#557891', '#5b7a68', '#2b2e33', '#d6d4ce', '#874c63'];
 
 export default {
@@ -101,7 +105,8 @@ export default {
     }
 
     // ---------- Path graph. Segments are split where they share a vertex with another one.
-    const isWalk = (s) => s.t === 'road' && (WALK[s.c] || alsoWalked(s)) && (s.tube || (!s.tu && !(s.lv < 0))); // tube: an underpass
+    const isWalk = (s) => s.t === 'road' && (WALK[s.c] || alsoWalked(s)) && (s.tube || (!s.tu && !(s.lv < 0))) // tube: an underpass
+      && !isLisebergBridge(s); // a glass tube 6 m up, with no floor in heightAt: they crossed the traffic below it
     const uses = new Map();
     const vkey = (p, i) => (p[i] + 50000) * 100000 + p[i + 1] + 50000;
     function countUses(s) {
@@ -200,7 +205,7 @@ export default {
     function lawnPoint(it) {
       for (let t = 0; t < 6; t++) {
         const x = it.x + between(-0.5, 0.5) * CELL, z = it.z + between(-0.5, 0.5) * CELL, y = ctx.heightAt(x, z);
-        if (!inPlaza(it, x, z) || EDGES.some(([i, j]) => hard.at(x + i, z + j).some((yard) => inPlaza(yard, x + i, z + j)) || ctx.baysAt?.(x + i, z + j)) || ctx.nearestRoad(x, z, 5) || nearTrunk(x, z, 2.2)) continue;
+        if (!inPlaza(it, x, z) || EDGES.some(([i, j]) => hard.at(x + i, z + j).some((yard) => inPlaza(yard, x + i, z + j)) || ctx.baysAt?.(x + i, z + j)) || ctx.nearestRoad(x, z, 5) || ctx.pitchAt?.(x, z) || ROUND_RUG.some(([i, j]) => ctx.farLineAt?.(x + i, z + j)) || nearTrunk(x, z, 2.2)) continue;
         if (!roomy(x, z, 1.1) || [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([i, j]) => solidAt(x + i, z + j) || Math.abs(ctx.heightAt(x + i, z + j) - y) > 0.15)) continue;
         return [x, z];
       }
@@ -288,6 +293,7 @@ export default {
       yield;
       for (let i = 0; i < walkSegs.length; i++) { countUses(walkSegs[i]); if (i % 200 === 199) yield; }
       for (let i = 0; i < walkSegs.length; i++) { if (!apart(walkSegs[i])) pavements.add(walkSegs[i].p); if (i % 100 === 99) yield; }
+      for (const s of walkSegs) if (s.br) pavements.keep(s.p);
       for (let i = 0; i < walkSegs.length; i++) { addPath(walkSegs[i]); if (i % 100 === 99) yield; }
     }
     let indexing = null, indexed = false;
@@ -301,15 +307,17 @@ export default {
     const carRoad = (s) => !WALK[s.cls] && s.cls !== 'cycleway' && s.level >= 0;
     const cyclePath = (s) => s.cls === 'cycleway' && s.level >= 0;
     /** Is this a bad spot to stand still: in a building, on tram tracks, in the carriageway or in the way of bikes? */
+    const highAt = (x, z) => ctx.highPlatformAt?.(x, z); // a tram stop on a viaduct
     function badSpot(x, z) {
       if (solidAt(x, z)) return true;
+      if (highAt(x, z) !== undefined) return false; // the streets pass below
       for (const r of rails.at(x, z)) if (distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 1.8 * 1.8) return true;
       const road = ctx.nearestRoad(x, z, 7, carRoad);
       if (road && road.dist < road.seg.width / 2 + 0.3) return true;
       const path = ctx.nearestRoad(x, z, 5, cyclePath);
       return !!path && path.dist < path.seg.width / 2 + 0.4;
     }
-    const byPost = (x, z, r) => ctx.postAt?.(x, z, r);
+    const byPost = (x, z, r) => ctx.postAt?.(x, z, r, undefined, undefined, highAt(x, z));
     /** For those who walk towards dx,dz: walls and water, but also café tables, lamps and trees. */
     const inWay = (x, z, dx, dz) => solidAt(x, z) || ctx.postAt?.(x, z, 0.25, dx, dz);
     /** Room for a chat circle: nothing solid within arm's length either. */
@@ -370,7 +378,7 @@ export default {
       for (const g of groups) embody(g);
     }, { standard: true });
     // Every field any mode uses, so that all groups have one shape: many shapes made the step below clearly slower.
-    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, lawn: u, deck: u, pram: u, cases: u,
+    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, hemmed: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, lawn: u, deck: u, pram: u, cases: u,
       place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u };
     /** Some of those who walk push a pram. Not a matter of rand(), whose order decides where everybody is. */
     function maybePram(g) {
@@ -389,7 +397,7 @@ export default {
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
       maybePram(g);
-      groups.push(Object.assign({ ...BLANK, id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, hold: 9, over: 0, passing: 0, fresh: true, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
+      groups.push(Object.assign({ ...BLANK, id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, hold: 9, over: 0, passing: 0, hemmed: 0, fresh: true, held: 0, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
       if (scanned) embody(groups[groups.length - 1]);
       return groups[groups.length - 1];
@@ -453,7 +461,7 @@ export default {
         if (!isOpen(it)) return;
         const run = rand() < (green.has(bkey(Math.floor(it.xz[0] / CELL), Math.floor(it.xz[1] / CELL))) ? 0.14 : 0.012);
         const members = run ? jogger() : company();
-        addGroup({ mode: 'path', run, e: it, s: rand() * it.len, i: 0, dir: rand() < 0.5 ? 1 : -1, lane: between(-0.25, 1), members, speed: run ? between(2.4, 3.3) : pace(members), y: it.y });
+        addGroup({ mode: 'path', run, e: it, s: rand() * it.len, i: 0, dir: rand() < 0.5 ? 1 : -1, lane: between(LEFT, 1), members, speed: run ? between(2.4, 3.3) : pace(members), y: it.y });
       } else if (it.kind === 'plaza') {
         const standing = rand() < 0.55, members = standing ? null : company(), p = plazaPoint(it, standing, members ? span(members) : 0);
         if (!p) return;
@@ -463,7 +471,7 @@ export default {
         const pair = it.on.w > 1.7 && rand() < 0.25, place = platformSpot(it, pair);
         if (!place) return;
         const members = pair ? circle(2) : [person(0, 0, 0, rand() < 0.45 ? POSE_PHONE : POSE_NONE)];
-        addGroup({ mode: 'stand', waiting: true, x: place.x, z: place.z, y: 0.3, h: place.h, it, place, members });
+        addGroup({ mode: 'stand', waiting: true, x: place.x, z: place.z, y: 0.3, at: highAt(place.x, place.z), h: place.h, it, place, members });
       } else if (it.kind === 'bench') {
         if (solidAt(it.x, it.z) || solidAt(it.x + Math.sin(it.h) * 0.5, it.z + Math.cos(it.h) * 0.5)) return;
         const two = rand() < 0.4, side = between(0.3, 0.5) * (rand() < 0.5 ? 1 : -1);
@@ -734,7 +742,11 @@ export default {
         if (zone) {
           // Caught in its way: finish crossing quickly, or (walking along it, standing) step off sideways below.
           if (zone.ahead && go && Math.abs(ux * zone.dz - uz * zone.dx) > 0.5) { go = Math.max(2.6, g.speed); zone = null; }
-        } else if (go && zoneAt(g.x + ux * (0.6 + g.v * 0.4), g.z + uz * (0.6 + g.v * 0.4))) go = 0; // let it pass
+        } else if (go && zoneAt(g.x + ux * (0.6 + g.v * 0.4), g.z + uz * (0.6 + g.v * 0.4))) { // let it pass; but a car may wait for them in turn
+          go = 0;
+          g.held += dt;
+          if (g.held > PATIENCE) { g.held = 0; g.dir = -g.dir; g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // back along the path, on the side where they are, or to another place on the square
+        } else g.held = 0;
       }
       if (g.pause > 0) g.pause -= dt;
       g.v += (go - g.v) * Math.min(1, dt * 4);
@@ -750,13 +762,16 @@ export default {
         const j = 2 * g.i, l = cum[g.i + 1] - cum[g.i] || 1, t = (g.s - cum[g.i]) / l;
         const ux = ((xz[j + 2] - xz[j]) / l) * g.dir, uz = ((xz[j + 3] - xz[j + 1]) / l) * g.dir;
         const cx = xz[j] + (xz[j + 2] - xz[j]) * t, cz = xz[j + 1] + (xz[j + 3] - xz[j + 1]) * t;
-        g.passing -= dt;
-        g.over += ((g.passing > 0 && !g.squeeze ? 0.95 : 0) - g.over) * Math.min(1, dt * 1.6);
+        g.passing -= dt; g.hemmed -= g.v * dt;
+        g.over += ((g.passing > 0 && !g.squeeze && g.lane >= LEFT ? 0.95 : 0) - g.over) * Math.min(1, dt * 1.6);
         g.mx = cx; g.mz = cz;
+        if (g.lane < LEFT) g.lane = Math.min(LEFT, g.lane + 0.1 * g.v * dt); // turned back, and little by little over to the right again
         const lat = g.lane * g.e.hw - g.over + g.dir * g.e.off; // keep to the right, like (most) people do
         if (check) {
           const body = g.members.length > 1 ? 0.7 : 0.35, wide = lat + body, left = lat - body;
-          g.squeeze = !!(inWay(cx + ux - uz * wide, cz + uz + ux * wide, ux, uz) || inWay(cx + ux - uz * left, cz + uz + ux * left, ux, uz));
+          // Seen a metre ahead: in file until the last one is past it as well, 2.2 m further on.
+          if (inWay(cx + ux - uz * wide, cz + uz + ux * wide, ux, uz) || inWay(cx + ux - uz * left, cz + uz + ux * left, ux, uz)) g.hemmed = 2.2;
+          g.squeeze = g.hemmed > 0;
           if (g.fresh && g.squeeze) g.shrink = 0;
           if (!isOpen(g.e) && solidAt(cx + ux * 0.9, cz + uz * 0.9) && !solidAt(cx, cz)) g.dir = -g.dir; // a terrace went up here meanwhile
           if (!g.fresh && !g.run && !g.e.cross && rand() < 0.0012 && !badSpot(cx, cz)) g.pause = between(3, 10);

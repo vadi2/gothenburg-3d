@@ -8,10 +8,13 @@ import { clearLens } from '../core/lens-fade.js';
 import { LOOK, canopyLook } from '../core/canopy-look.js';
 import { barrelRoof, isBarrel } from './trams/barrel-roof.js';
 
+const BESIDE = 3.6; // m from the middle of the track to that of a shelter on its platform
 const THICK = 0.28, POST = 0.09, SPAN = 7;
 const THIN = 0.2, SLIM = 0.06; // the same for small roofs
 const SMALL = 12;       // m; roofs no longer than this make way for the camera, larger ones are a ceiling over it
 const EVER = -1e5;      // half size of a roof that never does
+// Roofs of four corners that are panes of glass between steel bars, with their height over the ground in m: the one between a school's houses by Skånegatan (base map, aerial photo of 2025).
+const GLAZED = [[1131, 444, 5.3]];
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps']);
 
 const PARTS = { position: 3, normal: 3, color: 3, aFoot: 4, look: 3 }; // numbers per corner; aFoot = which roof, see lens-fade.js; look: see canopy-look.js
@@ -26,15 +29,18 @@ export default {
     // Solid while the city is being furnished, so nobody puts a tree or a kiosk under a roof; open once you can play.
     for (const b of list) ctx.addCollider(flatToXZArray(b.r[0]), 'canopy', b);
     ctx.addPassRule((x, z, c) => c.kind === 'canopy' && ctx.mode !== 'loading');
+    ctx.addPassRule((x, z, c) => c.kind === 'screen' && c.data != null && ctx.mode === 'ride' && ctx.player.position.y < c.data - 1.5); // below the viaduct
     ctx.stats.canopies = list.length;
     const material = canopyLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true })); // photos are asked for before the first frame
     // Posts keep off the streets, which are registered later: build when the first frame starts.
     let built = false;
     ctx.onUpdate(() => { if (!built) { built = true; build(ctx, list, material); } });
+    /** More of them, on ground that comes later: eastern-estates.js, which says how high it is. */
+    ctx.addCanopies = (more, heightAt) => build(ctx, more, canopyLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true })), heightAt);
   },
 };
 
-function build(ctx, list, material) {
+function build(ctx, list, material, onGround = (x, z) => ctx.heightAt(x, z)) {
   const { THREE } = ctx;
   const solid = new Tris(), glass = new Tris(), roofsAt = new Grid(20);
   ctx.addRoof((x, z) => roofsAt.at(x, z).find((q) => pointInRing(x, z, q.o)) ?? null); // the camera and landings keep out of them
@@ -49,32 +55,42 @@ function build(ctx, list, material) {
     return new THREE.Color().setHSL(h, Math.min(s, h > 0.5 && h < 0.75 ? 0.04 : 0.16), Math.min(l * 0.78, 0.6), THREE.SRGBColorSpace); // blue: the sky's, on grey sheet
   };
   const stains = [c('#766e62'), c('#6f4a30'), c('#4b4540')], ceiling = c('#a98f6c'), felt = c('#4c4d4e'); // timber: gone grey, oiled, tarred
+  let high = false, heightAt = onGround; // of the roof in hand: a shelter close beside tracks on a viaduct stands up there, with the streets below it
+  const onDeck = (x, z) => ctx.heightAt(x, z, Infinity);
+  const raised = (b, o) => {
+    if (b.c !== 'shelter' || !ctx.bridges?.trackAt) return false;
+    const x = (o[0] + o[4]) / 2, z = (o[1] + o[5]) / 2;
+    return ctx.bridges.trackAt('tram', x, z, BESIDE) > onGround(x, z) + 2;
+  };
   const onStreet = (x, z, which = null) => {
+    if (high) return false;
     const r = ctx.nearestRoad(x, z, 8, which);
     return !!r && r.dist < r.seg.width / 2 + 0.3;
   };
   const driven = (s) => !WALK.has(s.cls) && !alsoWalked(s.way);
   list.forEach((b, bi) => {
     const rings = b.r.map(flatToXZArray), o = rings[0], n = o.length;
+    high = raised(b, o); heightAt = high ? onDeck : onGround;
     let lo = Infinity, hi = -Infinity, area = 0;
     for (let i = 0; i < n; i += 2) {
-      const y = ctx.heightAt(o[i], o[i + 1]), k = (i + 2) % n;
+      const y = heightAt(o[i], o[i + 1]), k = (i + 2) % n;
       lo = Math.min(lo, y); hi = Math.max(hi, y);
       area += (o[i] * o[k + 1] - o[k] * o[i + 1]) / 2;
     }
     const wind = Math.sign(area) || 1; area = Math.abs(area);
     if (isBarrel(b)) {
       solid.foot = [(o[0] + o[4]) / 2, (o[1] + o[5]) / 2, EVER, EVER];
-      const q = barrelRoof(solid, b, { heightAt: (x, z) => ctx.heightAt(x, z), free: (x, z) => !onStreet(x, z, driven), frame: c('#484c4f'), sheet: c('#c4c4b8'), luck: 0.3 });
+      const q = barrelRoof(solid, b, { heightAt, free: (x, z) => !onStreet(x, z, driven), frame: c('#484c4f'), sheet: c('#c4c4b8'), luck: 0.3 });
       const e = ringBounds(q.o);
       roofsAt.insert(q, e.minx, e.minz, e.maxx, e.maxz);
       return;
     }
     // Guessed heights are for houses; people-sized roofs are lower.
-    const tall = b.g && b.c !== 'roof' ? 2.7 : Math.max(2.6, Math.min(b.h / 10, 7));
+    const panes = n === 8 && GLAZED.find(([x, z]) => pointInRing(x, z, o));
+    const tall = panes ? panes[2] : b.g && b.c !== 'roof' ? 2.7 : Math.max(2.6, Math.min(b.h / 10, 7));
     const y1 = Math.max(hi + 2.4, (lo + hi) / 2 + tall), y0 = y1 - (area < 80 ? THIN : THICK);
     const [xs, zs] = [0, 1].map((k) => Array.from(o).filter((_, i) => i % 2 === k));
-    roofsAt.insert({ o, under: y0, top: y1 }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+    roofsAt.insert({ o, under: y0, top: y1, high }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
 
     const [mx, mz, hx, hz] = [xs, zs].map((v) => [(Math.min(...v) + Math.max(...v)) / 2, (Math.max(...v) - Math.min(...v)) / 2]).reduce((p, q) => [p[0], q[0], p[1], q[1]]);
     const small = Math.max(hx, hz) * 2 <= SMALL;
@@ -87,7 +103,7 @@ function build(ctx, list, material) {
       if (l > long) { long = l; ax = dx / l; az = dz / l; }
     }
     // Carports and small roofs in the yards are carpentry, the rest is steel.
-    const luck = Math.abs(Math.sin(bi * 12.9898 + 4.1) * 437.585) % 0.98, wood = b.c === 'carport' || (b.c === 'roof' && area < 80);
+    const luck = Math.abs(Math.sin(bi * 12.9898 + 4.1) * 437.585) % 0.98, wood = !panes && (b.c === 'carport' || (b.c === 'roof' && area < 80));
     const stain = stains[bi % stains.length], bar = wood ? stain : steel, barLook = (wood ? LOOK.timber : LOOK.steel) + luck;
     const flat = (kind) => (p) => [(p[0] - mx) * ax + (p[2] - mz) * az, (p[2] - mz) * ax - (p[0] - mx) * az, kind + luck];
     // Slab.
@@ -95,6 +111,7 @@ function build(ctx, list, material) {
     const all = v2.flat(), col = b.edge ? c(b.edge) : wood ? stain : roofs[bi % roofs.length], top = topOf(b, area);
     for (const [p, q, r] of THREE.ShapeUtils.triangulateShape(v2[0], v2.slice(1))) {
       const t = [all[p], all[q], all[r]];
+      if (panes) { glass.tri(...t.map((v) => [v.x, y1, v.y]), [0, 1, 0], pane); continue; }
       solid.tri(...t.map((v) => [v.x, y1, v.y]), [0, 1, 0], top, flat(LOOK.felt));
       solid.tri(...t.map((v) => [v.x, y0, v.y]), [0, -1, 0], wood ? ceiling : under, flat(wood ? LOOK.boards : LOOK.sheet));
     }
@@ -130,12 +147,13 @@ function build(ctx, list, material) {
       for (const [y, up] of [[0, -1], [h, 1]]) solid.quad([px - nx * w, py + y, pz - nz * w], [qx - nx * w, qy + y, qz - nz * w], [qx + nx * w, qy + y, qz + nz * w], [px + nx * w, py + y, pz + nz * w], [0, up, 0], bar, uv(w), barLook);
     };
     // Posts a little inside the edge, and beams from one to the next.
-    const posts = [];
-    const post = (x, z) => {
-      if (!pointInRing(x, z, o) || rings.slice(1).some((h) => pointInRing(x, z, h)) || onStreet(x, z, b.c === 'shelter' ? driven : null)) return; // a shelter may stand on the pavement
+    const posts = [], refused = [];
+    const post = (x, z, roads = b.c === 'shelter' ? driven : null) => { // a shelter may stand on the pavement
+      if (!pointInRing(x, z, o) || rings.slice(1).some((h) => pointInRing(x, z, h))) return;
+      if (onStreet(x, z, roads)) { refused.push([x, z]); return; }
       if (posts.some(([u, w]) => Math.hypot(u - x, w - z) < 1.4)) return;
       posts.push([x, z]);
-      const w = area > 150 ? POST * 1.8 : area > 80 ? POST : wood ? 0.07 : SLIM, g = ctx.heightAt(x, z);
+      const w = area > 150 ? POST * 1.8 : area > 80 ? POST : wood ? 0.07 : SLIM, g = heightAt(x, z);
       column(x, z, w, g - 0.2, y0);
       if (area > 80) plate(x, z, w + 0.035, g + 0.015);
     };
@@ -155,7 +173,8 @@ function build(ctx, list, material) {
       if (b.c === 'shelter' && l > 1.8 && area < 60) {
         const [x, z] = at(l / 2), d = ctx.nearestRoad(x, z, 30)?.dist ?? 30;
         // The screen stands along a long side, the one further from the street.
-        const score = l + Math.min(d, 6) * 0.3;
+        const outer = high && onDeck(x - ix * 1.2, z - iz * 1.2) < lo - 1; // or by the railing
+        const score = l + (outer ? 3 : Math.min(d, 6) * 0.3);
         if (!back || score > back.score) back = { score, a: at(inset), b: at(l - inset), n: [ix, iz] };
       }
     }
@@ -164,18 +183,28 @@ function build(ctx, list, material) {
       for (let i = 0; i < n; i += 2) { x0 = Math.min(x0, o[i]); x1 = Math.max(x1, o[i]); z0 = Math.min(z0, o[i + 1]); z1 = Math.max(z1, o[i + 1]); }
       for (let x = x0 + 5; x < x1; x += 10) for (let z = z0 + 5; z < z1; z += 10) post(x, z);
     }
+    if (!posts.length) for (const [x, z] of refused.splice(0)) post(x, z, driven); // a roof all over a footpath: rather there than in the air
+    if (panes) { // bars from one long side to the other, a heavier one at every post
+      const k = Math.hypot(o[2] - o[0], o[3] - o[1]) > Math.hypot(o[4] - o[2], o[5] - o[3]) ? 0 : 2, on = (a, c, t) => [o[a % 8] + (o[c % 8] - o[a % 8]) * t, o[(a + 1) % 8] + (o[(c + 1) % 8] - o[(a + 1) % 8]) * t];
+      const m = Math.max(1, Math.round((long - 2 * inset) / SPAN)), each = Math.max(1, Math.round((long - 2 * inset) / m / 1.4)), many = m * each;
+      for (let i = -1; i <= many + 1; i++) { // the first and the last lie on the edges
+        const t = i < 0 ? 0 : i > many ? 1 : (inset + ((long - 2 * inset) * i) / many) / long, main = i >= 0 && i <= many && i % each === 0;
+        const [px, pz] = on(k, k + 2, t), [qx, qz] = on(k + 6, k + 4, t), deep = main ? 0.26 : 0.1;
+        beam([px, y1 - 0.02 - deep, pz], [qx, y1 - 0.02 - deep, qz], deep, main ? 0.06 : 0.03);
+      }
+    }
 
     if (back) {
       const { a: [ax, az], b: [bx, bz], n: [nx, nz] } = back;
       const clear = [0, 0.25, 0.5, 0.75, 1].every((t) => !onStreet(ax + (bx - ax) * t, az + (bz - az) * t));
       if (clear) {
-        const ga = ctx.heightAt(ax, az), gb = ctx.heightAt(bx, bz);
+        const ga = heightAt(ax, az), gb = heightAt(bx, bz);
         glass.quad([ax, ga + 0.25, az], [bx, gb + 0.25, bz], [bx, y0 - 0.15, bz], [ax, y0 - 0.15, az], [nx, 0, nz], pane);
         // Its frame: a rail below and above, and an upright every 1.3 m or so.
         for (const [ya, yb] of [[ga + 0.21, gb + 0.21], [y0 - 0.19, y0 - 0.19]]) beam([ax, ya, az], [bx, yb, bz], 0.05, 0.022);
         const many = Math.max(2, Math.round(Math.hypot(bx - ax, bz - az) / 1.3));
         for (let i = 1; i < many; i++) { const f = i / many, g = ga + (gb - ga) * f; column(ax + (bx - ax) * f, az + (bz - az) * f, 0.022, g + 0.2, y0 - 0.15); }
-        ctx.addCollider(Float64Array.of(ax, az, bx, bz, bx + nx * 0.12, bz + nz * 0.12, ax + nx * 0.12, az + nz * 0.12), 'screen');
+        ctx.addCollider(Float64Array.of(ax, az, bx, bz, bx + nx * 0.12, bz + nz * 0.12, ax + nx * 0.12, az + nz * 0.12), 'screen', high ? ga : undefined);
       }
     }
   });
@@ -184,7 +213,7 @@ function build(ctx, list, material) {
   const panes = new THREE.Mesh(glass.geometry(THREE), clearLens(new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide }), { gone: 1, merged: true }));
   panes.name = 'canopy glass';
   ctx.scene.add(mesh, panes);
-  ctx.stats.canopyTriangles = (solid.count + glass.count) / 3;
+  ctx.stats.canopyTriangles = (ctx.stats.canopyTriangles ?? 0) + (solid.count + glass.count) / 3;
 }
 
 /** Triangles written straight into typed arrays: there are 270,000 corners, all made in the first frame. */

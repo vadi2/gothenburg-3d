@@ -13,11 +13,15 @@ const STEP = 0.8, SHORTEST = 0.7, LONGEST = 9; // m
 const BACK = 0.15, KERB = { hedge: 0.65 }, AT_KERB = 0.3, INTO = 0.6, ALONG = 2; // m: a line from the back of the pavement; the middle of a hedge, and of a wall or fence, from the asphalt where there is none; how far into the carriageway a line may lie and still be meant to stand beside it, and how far if it runs along the street
 const WAYS = [(s) => !s.bridge && s.cls !== 'layby', (s) => !s.bridge && s.cls !== 'layby' && (s.width > 6 || KERBED.has(s.cls) || s.cls === 'living_street'), (s) => s.cls === 'layby']; // a path may be nearer than the edge of a wide street
 const EGNAHEM = [190, 2150, 570, 2480]; // Landala Egnahem, [x0, z0, x1, z1]: all fences tarred, walls of rough stones however high they are
+const INNER = new Set(['Haga', 'Linnéstaden', 'Annedal', 'Vasastaden', 'Masthugget', 'Stigberget', 'Majorna', 'Olskroken', 'Redbergslid']); // as in plot_edges.py: here a wall or fence that a path runs along steps aside for it, and a wall for what stands in its way, as fences do everywhere, instead of ending
+const PATH_SIDE = 0.35; // m from the edge of that path to the middle of the wall or fence
 const OUT = 1.4; // m from a door to where one stands before it, at the foot of the steps if there are any
+const FORENING = [[-47, 1345, -14, 1352], [-17, 1370, -14, 1378]]; // Föreningsgatan 23: the wall to the street is of rough stones (docs/reference/foreningsgatan-karl-gustavsgatan.md), and so, assumed, is the one it turns into
 const NORDHEM = [-1058, 1370, -960, 1502]; // round Nordhemsskolan: high walls are of blasted rock
 const STAIR = 5; // m: shorter railings belong to stairs
 const ALONE = 2.4; // m: a fence of which a part is missing goes if what stands is shorter than this,
 const JOINT = 0.6, BEFORE = 2.6; // joins no other fence, hedge or wall within so many metres, and has a door within so many
+const LONE = 3, GAP = 1, AT_HOUSE = 0.6; // m: a railing shorter than this goes without a door too, if nothing stands within GAP of its ends and no house within AT_HOUSE: what is left beyond a path that the game leads through it. Pickets may stand between a gate and a drive
 const TO_GATE = 3.5, STUB = 0.6; // m from where it was thought to be to the surveyed line; of a row beside a gate, at least
 const ROUND = Array.from({ length: 8 }, (_, k) => [0.9 * Math.cos((k * Math.PI) / 4), 0.9 * Math.sin((k * Math.PI) / 4)]); // m; further than ASIDE
 const ORDER = { wall: ['wall', 'blocks'], hedge: ['hedge'], fence: ['fence', 'steel', 'railing'] }, ASIDE = [0, 0.35, -0.35, 0.65, -0.65], ON_WALL = 0.45; // what stands there first counts; m
@@ -36,7 +40,7 @@ export function surveyedGround(districts) {
 const halfOf = (way, x, z) => way.seg.halfAt?.(x, z) ?? way.seg.width / 2; // m, of the carriageway there
 
 /** The points of a line, more of them along long pieces, moved off the pavements: the game's streets are not everywhere as wide as the real ones. */
-function beside(ctx, p, kind) {
+function beside(ctx, p, kind, paths) {
   const out = [];
   let ox = 0, oz = 0; // where the last point was before
   /** Does the piece that ends at point a run along this street? */
@@ -46,9 +50,15 @@ function beside(ctx, p, kind) {
     for (let k = 1; k <= many; k++) {
       const bx = i ? p[i - 2] + ((p[i] - p[i - 2]) * k) / many : p[0], bz = i ? p[i - 1] + ((p[i + 1] - p[i - 1]) * k) / many : p[1];
       let x = bx, z = bz;
-      const way = nearKerb(ctx, x, z, 8, (s) => !s.bridge && KERBED.has(s.cls)), half = way ? halfOf(way, x, z) : 0, paved = way ? pavementWidth(way, x, z) : 0;
+      const street = nearKerb(ctx, x, z, 8, (s) => !s.bridge && KERBED.has(s.cls)), way = street ?? ctx.farLane?.(x, z), half = way ? halfOf(way, x, z) : 0, paved = street ? pavementWidth(street, x, z) : 0; // beyond the map: a lane of outskirts.js, without a pavement
       const along = way && ((i > 0 && runs(i, way)) || (i + 3 < p.length && (i === 0 || k === many) && runs(i + 2, way)));
       if (way && way.dist > Math.max(0.5, half - (along ? ALONG : INTO))) { const by = Math.max(1, (half + (paved ? paved + BACK : KERB[kind] ?? AT_KERB)) / way.dist); x = way.x + (x - way.x) * by; z = way.z + (z - way.z) * by; }
+      // Not one that a street has moved already, nor onto a pavement: there the path wins.
+      const path = paths && x === bx && z === bz ? nearKerb(ctx, x, z, 4, (s) => !s.bridge && !KERBED.has(s.cls) && s.cls !== 'layby') : null, room = path ? halfOf(path, x, z) + PATH_SIDE : 0;
+      if (path && path.dist > 0.3 && path.dist < room && ((i > 0 && runs(i, path)) || (i + 3 < p.length && (i === 0 || k === many) && runs(i + 2, path)))) {
+        const px = path.x + ((x - path.x) * room) / path.dist, pz = path.z + ((z - path.z) * room) / path.dist, street = nearKerb(ctx, px, pz, 8, (s) => !s.bridge && KERBED.has(s.cls));
+        if (!street || street.dist > halfOf(street, px, pz) + pavementWidth(street, px, pz)) { x = px; z = pz; }
+      }
       // Two points moved by different streets, or round a corner, may change places: the second is one too many.
       if (out.length && (x - out.at(-2)) * (bx - ox) + (z - out.at(-1)) * (bz - oz) <= 0) continue;
       out.push(x, z); ox = bx; oz = bz;
@@ -63,7 +73,7 @@ function beside(ctx, p, kind) {
  * Leaves out what a street, a path, a house or a thing of the game stands in the way of. Returns (x, z) => true where the survey is in use.
  */
 export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, byShop }) {
-  const edges = Object.values(districts).filter((d) => d.area); // the others are not surveyed yet
+  const edges = Object.entries(districts).filter(([, d]) => d.area).map(([name, d]) => ({ ...d, inner: INNER.has(name) })); // the others are not surveyed yet
   const green = new Grid(4), stone = new Grid(4); // where hedges and walls stand by now
   const within = (grid, x, z, r) => grid.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
   const outside = new Map();
@@ -87,23 +97,26 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
   /** m from the kerb of the nearest street, less than 0 on the carriageway. */
   const fromKerb = (x, z) => { const way = ways[1](x, z, 8); return way ? way.dist - halfOf(way, x, z) : 8; };
   const onPavement = (x, z) => { const way = ways[1](x, z, 8), paved = way && KERBED.has(way.seg.cls) ? pavementWidth(way, x, z) : 0; return paved > 0 && way.dist < halfOf(way, x, z) + paved - 0.2; };
+  /** Over the way into a street's tunnel: what stands there is its own front (tunnel-mouths.js). */
+  const atMouth = (x, z) => { const q = ctx.trenches?.at(x, z, true, null, 0.5); return !!q?.run.street && q.d > -4; };
+  const onFarLane = (x, z, half) => { const lane = ctx.farLane?.(x, z); return !!lane && lane.dist < lane.seg.width / 2 + half; };
   /** May a piece stand here? Asked every 0.4 m (STEP / 2), so whatever is thinner has to be found from a quarter of a metre away: the glass of a shelter. */
   const open = (x, z, kind) => {
     const half = kind === 'hedge' ? 0.4 : kind === 'wall' ? 0.18 : 0.05;
-    return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !byRails(x, z) && !ways.some((nearest) => { const way = nearest(x, z, 8); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !atDoor(x, z, half) && !(kind !== 'wall' && byShop(x, z)) && !post(x, z, Math.max(half + 0.1, 0.25))
-      && !(kind === 'hedge' && within(stone, x, z, 0.6)) && !(kind === 'fence' && within(green, x, z, 0.5));
+    return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !byRails(x, z) && !ways.some((nearest) => { const way = nearest(x, z, 8); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !onFarLane(x, z, half) && !atDoor(x, z, half) && !(kind !== 'wall' && byShop(x, z)) && !post(x, z, Math.max(half + 0.1, 0.25))
+      && !(kind === 'hedge' && within(stone, x, z, 0.6)) && !(kind === 'fence' && within(green, x, z, 0.5)) && !atMouth(x, z);
   };
   for (const [kind, looks] of Object.entries(ORDER)) {
     const corners = new Grid(4);
-    for (const [look, row, given] of edges.flatMap((d) => looks.flatMap((name) => d[name].map((line) => [name, line, d.look])))) {
-      const h = kind === 'wall' ? row[0] / 10 : 0, at = flatToXZArray(h ? row.slice(1) : row), p = beside(ctx, at, kind), mine = []; // m, how high a wall stands
+    for (const [look, row, given, inner] of edges.flatMap((d) => looks.flatMap((name) => d[name].map((line) => [name, line, d.look, d.inner])))) {
+      const h = kind === 'wall' ? row[0] / 10 : 0, at = flatToXZArray(h ? row.slice(1) : row), p = beside(ctx, at, kind, inner && kind !== 'hedge'), mine = []; // m, how high a wall stands
       let luck = hash(at[0], at[1], 41);
       for (let i = 0; i < at.length; i += 2) luck = corners.near(at[i], at[i + 1], MEET).find((c) => Math.hypot(c.x - at[i], c.z - at[i + 1]) < MEET)?.luck ?? luck;
       for (let i = 0; i < at.length; i += 2) corners.insert({ x: at[i], z: at[i + 1], luck }, at[i], at[i + 1], at[i], at[i + 1]);
       let long = 0;
       for (let i = 2; i < at.length; i += 2) long += Math.hypot(at[i] - at[i - 2], at[i + 1] - at[i - 1]);
       const line = look === 'fence' || look === 'steel' || (look === 'railing' && long > STAIR) ? { cut: 0 } : null; // m of it that are not there, for dropStubs(); the short railings are of stairs
-      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill ? 'stretched' : inBox(NORDHEM, at[0], at[1]) ? 'terrace' : null; // what a high wall is made of, instead of render
+      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill || FORENING.some((b) => inBox(b, at[0], at[1])) ? 'stretched' : inBox(NORDHEM, at[0], at[1]) ? 'terrace' : null; // what a high wall is made of, instead of render
       if (kind === 'fence' && hill) luck = 0.86 + 0.13 * luck;
       const high = kind === 'hedge' ? 0.95 + 0.7 * hash(luck, 1, 42) : 1;
       for (let i = 0; i + 3 < p.length; i += 2) {
@@ -116,7 +129,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
         const off = [0, L / 2, L].map((m) => fromKerb(p[i] + dx * m, p[i + 1] + dz * m)), crosses = Math.min(...off) < 0.15 && Math.max(...off) - Math.min(...off) > 0.4 * L;
         const clear = (x, z) => !crosses || !onPavement(x, z);
         const gap = Array.from({ length: 2 * many + 1 }, (_, n) => atDoor(p[i] + (dx * n * step) / 2, p[i + 1] + (dz * n * step) / 2, 0)); // but not to pass a door
-        for (const aside of kind === 'wall' ? [0] : ASIDE) {
+        for (const aside of kind === 'wall' && !inner ? [0] : ASIDE) {
           const x = p[i] - dz * aside, z = p[i + 1] + dx * aside, spot = (n) => !gap[n] && clear(x + (dx * n * step) / 2, z + (dz * n * step) / 2) && open(x + (dx * n * step) / 2, z + (dz * n * step) / 2, kind), now = [];
           let free = 0, before = spot(0);
           for (let n = 0; n < many && free + many - n > most; n++) { // until it cannot beat the best so far any more
@@ -155,9 +168,9 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
 
 /**
  * Generator, for villas inside the survey: moves each gate of placePlots() onto the surveyed line that the way to the door crosses, cuts the rows open there, and drops a gate
- * that would stand in none; then takes away short leftovers of fences before doors. doors: a Grid of [x, z]. rows: of placeRows(), cut in place. taken: its Grid of spots [x, z, kind]; those in a gate are moved out of the way, so the path fits through.
+ * that would stand in none; then takes away short leftovers of fences before doors. doors: a Grid of [x, z]. rows: of placeRows(), cut in place. taken: its Table of spots; those in a gate are moved out of the way, so the path fits through. spot(x, z, kind) adds one. solid(x, z): a house there?
  */
-export function* openGates(villas, rows, taken, doors) {
+export function* openGates(villas, rows, taken, doors, spot, solid) {
   const near = new Grid(12);
   for (const r of rows) near.insert(r, r.x, r.z, r.x, r.z);
   yield;
@@ -192,47 +205,51 @@ export function* openGates(villas, rows, taken, doors) {
         });
       }
       // Free are only spots on what was cut out: another hedge or fence close by keeps its own, and each new end gets one.
-      const left = near.near(gx, gz, LONGEST).filter((r) => r.len), on = (q) => left.some((r) => spotOf(q, r));
-      for (const q of taken.near(gx, gz, half)) if (Math.hypot(q[0] - gx, q[1] - gz) < half && !on(q)) q[0] = Infinity;
-      for (const q of ends) taken.insert(q, q[0], q[1], q[0], q[1]);
+      const left = near.near(gx, gz, LONGEST).filter((r) => r.len), on = (x, z) => left.some((r) => spotOf(x, z, r));
+      const { data } = taken;
+      for (const o of taken.near(gx, gz, half)) if (Math.hypot(data[o] - gx, data[o + 1] - gz) < half && !on(data[o], data[o + 1])) data[o] = Infinity;
+      for (const q of ends) spot(...q);
       return true;
     });
     yield;
   }
-  dropStubs(rows, near, doors, taken);
+  dropStubs(rows, near, doors, taken, solid);
   for (let i = rows.length; i--;) if (!rows[i].len) rows.splice(i, 1);
 }
 
 /** Is this one of the spots of a row? */
-function spotOf([x, z], r) {
+function spotOf(x, z, r) {
   const dx = Math.sin(r.rot), dz = Math.cos(r.rot);
   return Math.abs((x - r.x) * dx + (z - r.z) * dz) <= r.len / 2 + 0.01 && Math.abs((x - r.x) * dz - (z - r.z) * dx) < 0.1;
 }
 
-/** Does an end of one row lie on the other? */
-function joined(r, q) {
+/** Does an end of one row lie on the other, or within `reach` of it? */
+function joined(r, q, reach = JOINT) {
   const ends = (a, b) => [-1, 1].some((e) => {
     const x = a.x + Math.sin(a.rot) * e * a.len / 2 - b.x, z = a.z + Math.cos(a.rot) * e * a.len / 2 - b.z, dx = Math.sin(b.rot), dz = Math.cos(b.rot);
-    return Math.hypot(Math.max(0, Math.abs(x * dx + z * dz) - b.len / 2), x * dz - z * dx) < JOINT;
+    return Math.hypot(Math.max(0, Math.abs(x * dx + z * dz) - b.len / 2), x * dz - z * dx) < reach;
   });
   return ends(r, q) || ends(q, r);
 }
 
-/** Takes away (len 0) what stands of a fence that is not whole if it is short, joins nothing and has a door close by: a metre of pickets alone before the steps. near: a Grid of rows. */
-function dropStubs(rows, near, doors, taken) {
+/** Takes away (len 0) what stands of a fence that is not whole if it is short, joins nothing and has a door close by: a metre of pickets alone before the steps. Of railings, all that is short and stands alone. near: a Grid of rows. solid(x, z): a house there? */
+function dropStubs(rows, near, doors, taken, solid) {
   const byDoor = (r) => doors.near(r.x, r.z, BEFORE).some((d) => Math.hypot(d[0] - r.x, d[1] - r.z) < BEFORE);
+  const atHouse = (r) => [-1, 1].some((s) => { const m = s * (r.len / 2 + AT_HOUSE); return solid(r.x + Math.sin(r.rot) * m, r.z + Math.cos(r.rot) * m); });
+  const alone = (run) => run.every((r) => r.kind === 'railing' && !atHouse(r) && !near.near(r.x, r.z, LONGEST).some((q) => q.len && !run.includes(q) && joined(r, q, GAP)));
   for (const row of rows) {
     if (!row.len || !(row.line?.cut > 0.5)) continue;
     const run = [row];
     let long = row.len;
-    for (let i = 0; i < run.length && long < ALONE; i++) for (const q of near.near(run[i].x, run[i].z, LONGEST)) {
+    for (let i = 0; i < run.length && long < LONE; i++) for (const q of near.near(run[i].x, run[i].z, LONGEST)) {
       if (!q.len || run.includes(q) || !joined(run[i], q)) continue;
       run.push(q);
       long += q.line ? q.len : Infinity; // anything but a surveyed fence holds it
     }
-    if (long >= ALONE || !run.some(byDoor)) continue;
+    if (long >= LONE || ((long >= ALONE || !run.some(byDoor)) && !alone(run))) continue;
     for (const r of run) {
-      for (const q of taken.near(r.x, r.z, r.len / 2 + 0.1)) if (q[2] === r.kind && spotOf(q, r)) q[0] = Infinity; // a gate stands only between two spots that are taken: see gardens.js
+      const { data, kinds } = taken;
+      for (const o of taken.near(r.x, r.z, r.len / 2 + 0.1)) if (kinds[data[o + 2]] === r.kind && spotOf(data[o], data[o + 1], r)) data[o] = Infinity; // a gate stands only between two spots that are taken: see gardens.js
       r.len = 0;
     }
   }

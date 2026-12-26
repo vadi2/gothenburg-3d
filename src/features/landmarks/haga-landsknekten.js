@@ -8,7 +8,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { awning } from './corner-turrets.js';
 import { front, spread } from './haga-corners.js';
-import { counter, eaves, floors, gable, meet, SHOP, skin, under, walls, way } from './haga-dragonen.js';
+import { counter, eaves, floors, gable, meet, onLedge, SHOP, skin, under, walls, way } from './haga-dragonen.js';
 import { foot, slab, upright } from './haga-kanonen.js';
 import { back, low } from './linne-east.js';
 import { edge, ledge, off } from './linne-row.js';
@@ -31,12 +31,12 @@ const AXES = [along(NORTH[0], [-533.2, -536.7, -539.7, -543.3, -548.5, -552.8, -
 
 export default [
   { name: 'Haga Nygata, south side from Skolgatan to Östra Skansgatan', at: [-552, 985], also: [[-526.5, 987], [-513, 989]], origin: O, heading: 0, door: place(-531, 980.6), build: (p, f, drop) => { wood(p, f, drop); middle(p, f, drop); corner(p, f, drop); }, fine: true,
-    shops: [counter(NORTH[0], [1, 3].map((i) => AXES[0][i]), AXES[0][2], 2.7, 6.4), counter(NORTH[0], [4, 6].map((i) => AXES[0][i]), AXES[0][5], 2.7, 6.4), counter(NORTH[1], [3.6, 7.6], 5.7, 2.5, 8.4), counter(NORTH[2], [2, 4].map((i) => AXES[1][i]), AXES[1][3], 2.7, 9.1)] },
+    shops: [counter(NORTH[0], [1, 3].map((i) => AXES[0][i]), AXES[0][2], 2.7, 6.4), counter(NORTH[0], [4, 6].map((i) => AXES[0][i]), AXES[0][5], 2.7, 6.4), counter(NORTH[1], [3.6, 7.6], 5.7, 2.5, 8.4), counter(NORTH[2], [2, 4].map((i) => AXES[1][i]), AXES[1][3], 2.7, 9.1, false, onLedge(3))] },
 ];
 
 /* ---------- the wooden corner house, 1859 ---------- */
 function wood(p, f, drop) {
-  const WALL = flat('#a3a595'), SHADE = flat('#8f9182'), TRIM = flat('#e6e3d6'), y = 6.4, H = 9.6, BAND = 3.2;
+  const WALL = paint('#a3a595', 'battens'), TRIM = flat('#e6e3d6'), y = 6.4, H = 9.6, BAND = 3.2;
   const E = round(WOOD), [west, south, yardE, yardS, party, north] = E;
   f.walls(WOOD, -drop, y, WALL);
   const plans = [
@@ -53,7 +53,6 @@ function wood(p, f, drop) {
     // Pilasters over the upper floor, between a ledge and a plain beam under the eaves; on Östra Skansgatan only between groups of two or three windows.
     const list = pil.length ? pil : [3, 6, 9, 11].map((i) => (up[i - 1] + up[i]) / 2);
     for (const t of [0.2, ...list, e.len - 0.2]) { F.keep(t - 0.25, t + 0.25, BAND, y); f.pilaster(e, t, BAND + 0.15, 5.86, 0.3, 0.09, TRIM); }
-    F.strips(0.22, 0.045, 0.4, BAND - 0.12, SHADE); F.strips(0.22, 0.045, BAND + 0.16, 5.84, SHADE);
     ledge(f, e, BAND - 0.1, BAND + 0.15, 0.16, TRIM); ledge(f, e, 5.86, y - 0.12, 0.06, TRIM); ledge(f, e, 5.8, 5.88, 0.13, TRIM); foot(p, F); F.drain(e === west ? 0.5 : e.len - 0.5, -drop, y - 0.2, PIPE, 0.14);
   }
   const K = mid(west.a, yardS.a), R1 = mid(south.a, south.b), R0 = mid(party.a, party.b), [[n0, c], [, w1]] = eaves(f, E, [5, 0], y, 0.5, TRIM, 0);
@@ -67,7 +66,7 @@ function wood(p, f, drop) {
 
 /* ---------- the landshövdingehus in the middle ---------- */
 function middle(p, f, drop) {
-  const L = { band: 2.95, eave: 8.4, boards: flat('#d1cfc3'), shade: flat('#a5a397'), trim: flat('#e6e3d6'), clay: plaster('#b7ab99'), joint: null, party: [0, 2], streets: [3] }, H = 11.5, y = L.eave;
+  const L = { band: 2.95, eave: 8.4, boards: paint('#d1cfc3', 'lap'), trim: flat('#e6e3d6'), clay: plaster('#b7ab99'), joint: null, party: [0, 2], streets: [3] }, H = 11.5, y = L.eave;
   const E = round(MIDDLE), [west, yard, east, north] = E, F = front(f, north), axes = [1.8, 3.6, 5.7, 7.6, 9.4]; F.trim = L.trim;
   walls(p, f, E, drop, L); floors(F, axes, [3.6, 5.95], L, 1.55);
   axes.forEach((t, i) => { if (i === 2) return way(p, F, t, 1.15, 2.4); const s = low(p, north, t, 0.6); F.window(t, s, 1.15, 2.5 - s, SHOP(L.clay, 1.15)); });
@@ -94,7 +93,7 @@ function shopfront(p, f, F, L) {
 }
 
 function corner(p, f, drop) {
-  const L = { band: 3, eave: 9.1, boards: flat('#e6e1cd'), shade: flat('#b9b4a0'), trim: flat('#ece8da'), clay: plaster('#cfc9b6'), joint: null, party: [0, 4], streets: [5, 6, 7] }, FRIEZE = 3.65, H = 12.3, y = L.eave, S = [4, 6.55];
+  const L = { band: 3, eave: 9.1, boards: paint('#e6e1cd', 'lap'), frieze: paint('#e5e0cc', 'battens'), trim: flat('#ece8da'), clay: plaster('#cfc9b6'), joint: null, party: [0, 4], streets: [5, 6, 7] }, FRIEZE = 3.65, H = 12.3, y = L.eave, S = [4, 6.55];
   const E = round(CORNER), [west, yardS, yardW, lower, south, east, cut, north] = E;
   walls(p, f, E, drop, L);
   for (const [e, ts, doors] of [[north, AXES[1], [3]], [east, spread(0.6, east.len - 0.8, 12), null], [cut, [cut.len / 2], [0]]]) {
@@ -102,7 +101,7 @@ function corner(p, f, drop) {
     if (doors) ts.forEach((t, i) => { if (doors.includes(i)) return way(p, F, t, e === cut ? 1.35 : 1.15, 2.6); const s = low(p, e, t, 0.55); F.window(t, s, 1.15, 2.7 - s, { ...SHOP(L.clay, 1.15), bar: BLUE }); });
     else shopfront(p, f, F, L);
     // A band of upright boards between the ground floor and the first row of windows; level boards only above it.
-    F.keep(0, e.len, 0, FRIEZE + 0.12); skin(p, f, F, L); for (let i = 1, n = Math.round(e.len / 0.3); i < n; i++) F.block((e.len * i) / n, 0.05, L.band + 0.24, FRIEZE, 0.02, L.shade);
+    F.keep(0, e.len, 0, FRIEZE + 0.12); skin(p, f, F, L); F.block(e.len / 2, e.len, L.band + 0.24, FRIEZE, 0.02, L.frieze);
     ledge(f, e, FRIEZE, FRIEZE + 0.1, 0.1, L.trim); if (e !== cut) F.drain(e === north ? e.len - 0.2 : 0.3, -drop, y - 0.3, PALE, 0.12);
   }
   const K = mid(meet(east, north, 0), yardS.b), R0 = mid(west.a, west.b), R1 = mid(south.a, south.b), [[s1, c0], [, c1], [, n1]] = eaves(f, E, L.streets, y, 0.6, L.trim, 0.9);

@@ -8,6 +8,7 @@ import { likeMesh } from '../core/warm-programs.js';
 import { bikeGeo } from './street-details.js';
 import { bikeFine, lowBikeFine } from './street-models-fine.js';
 import { placeDoorThings } from '../yards/doors.js';
+import { KVILLERED_PERGOLAS } from '../yards/kvillered-courts.js';
 import { stand, bench, bin, carpets, shed, slab, picnic, grill, pergola, SHEDS } from '../yards/door-models.js';
 
 const LEVELS = { standard: { fine: 24, scale: 1 }, cinematic: { fine: 70, scale: 1.8 } }; // m with all details, and how much further everything is seen
@@ -85,6 +86,7 @@ export default {
     ctx.sky?.onChange((sky) => { if (wet !== !!sky.rain) { wet = !!sky.rain; at.x = Infinity; } });
     function* prepare() {
       const things = yield* placeDoorThings(ctx), c = new THREE.Color();
+      things.pergola.push(...KVILLERED_PERGOLAS.map((p, i) => ({ ...p, wood: (Math.floor(i / 4) * 0.4 + 0.1) % 1 })));
       for (const b of things.bike) { b.tint = c.set(b.paint).toArray(); }
       for (const b of [...things.picnic, ...things.pergola]) b.tint = c.set(WOOD[Math.floor(b.wood * 0.999 * WOOD.length)]).toArray();
       for (const b of things.slab) { const k = 0.94 + 0.1 * b.luck; b.tint = [k, k, 0.99 * k]; }
@@ -101,7 +103,7 @@ export default {
       ctx.stats.doorThings = Object.fromEntries(Object.entries(things).map(([k, l]) => [k, l.length]));
     }
     ctx.onUpdate(() => {
-      if (!ready) { // after what the map puts there itself, the parked cars, the bike racks, the playgrounds, and the hedges and walls of the parks
+      if (!ready) { // after what the map puts there itself (streetProps, which come after the shops), the parked cars, the bike racks, the playgrounds, and the hedges and walls of the parks
         if (!job) {
           listed = ctx.trees && ctx.lampHeads && terrain.yards && ctx.buildings.entrances && ctx.stats.parked && ctx.stats.streetProps && ctx.stats.playgrounds && !ctx.hedgesComing && !ctx.wallsComing ? listed + 1 : 0;
           if (listed < 3 || !ctx.postsIndexed) return; // posts.js sees new things one frame later
