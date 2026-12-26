@@ -1,0 +1,47 @@
+# Kungsgatan and Vallgatan: Strömshuset and Hernhutaren after their rebuilding
+
+Two blocks Inom Vallgraven that were rebuilt between 2019 and 2023. Older photos show them without their new top floors.
+**Seen** = in a photo, (w) = written by the owner, architect or builder, (air) = the city's aerial photo of 2025, (a) = assumed. Photo names: [photos.md](photos.md). Colours are read off photos.
+House numbers are those on f48679a9 and shift; the coordinates decide.
+
+## Strömshuset, Kungsgatan 27 to 29 at the corner of Västra Hamngatan
+A clothes shop of 1935 by Ove Gormsen, opened on 4 December that year (w). Its white plaster was hidden by sheet metal in the 1950s and 60s and has been brought back (w). The bank next to it is by Erik Thelaus, 1971; the part on Vallgatan dates from 2006 (w).
+In 2020 to 2022 all got new floors on top, in timber (w) [strom-arkitema, strom-veidekke].
+
+| Part | Middle x,z | Height in the data | Real |
+|---|---|---|---|
+| The tall corner house | -152,360 | 19.9 m | Five floors over the shop, then two set-back floors of green copper |
+| The low part along Kungsgatan | -136,352 | 18.4 m | Three floors over the shop, then a steep copper roof |
+| The bank, Västra Hamngatan | -143,379; -139,395 | 19.5 and 17 m | Four full rows of windows and a fifth of four bays, white metal floors above |
+| Vallgatan | -114,379 | 13.2 m | No photo found |
+
+### The tall corner house (seen)
+- **Smooth white plaster**, `#cad2d4` in light, `#b4b4b4` on a grey day, `#95a2b2` in shade. No joints, no window frames in relief.
+- **Five bands of windows from end to end, round the corner without a break.** One floor is about 3.07 m, the band about 1.6 m of it. Red-brown frames; on Västra Hamngatan 12 panes of about 1.32 m.
+- Near the south end of the west side **one column of small flat windows**, about 1.65 x 0.5 m, one every metre, about 15 (a): the stairs.
+- A thin dark cornice at about 20 m. Above it **two set-back floors in green standing-seam copper**, `#54676f` to `#6c7b7d`: the lower about 2.8 m with a row of small windows and one half-round window at the south, the upper smaller and nearly closed. So the house is about 25 m high in all (a).
+- Four or five white flagpoles on the front.
+- **A canopy of red-brown metal all round**, about 3.4 m up, `#633c32` in shade, `#957f7d` in light. Below it pale stone and large shop windows.
+
+### The low part (seen)
+Same plaster, three of the same bands. Then a railing, a strip of glass, and a **steep copper roof with skylights**. At its east end an upright black sign with a letter in each box: a real shop's name, so invent one.
+
+### The bank (seen)
+- Upright fins of pale brown stone or concrete, `#92897f` to `#bcb0a8`, slim windows between them, **dark panels that jump sideways from floor to floor**. One floor is about 2.95 m.
+- Above and round it a **new addition of two floors in white metal**, with narrow tall windows; the upper one stands back at the south end.
+- South of Vallgatan follows a cream house with a red roof.
+
+## Kvarteret Hernhutaren, Kungsgatan 55 to 57 and Vallgatan 40
+Rebuilt 2019 to 2023. The fronts to Kungsgatan and the lower roof with its dormers were kept, all behind them is new; the front on Vallgatan was taken down and built again (w) [hern].
+
+### Kungsgatan (seen in 2022, under cloud)
+- **The beige house** (96,293; 24 m wide, 13.4 m high in the data): plaster `#9c907d` cut like stone, **nine window axes, two floors over the shop**. Rich frames with **masks** over the windows, a cornice on brackets.
+- On top of it a steep floor of **dark wine-red sheet metal** with large windows in four panes. Below: large shop windows, an arched door, a dark red door.
+- **The white house west of it** (74,297; 20 m wide) has the same red metal with dormers.
+- **Behind both, new floors in the same red metal rise above the roofs.** One sees them from Avenyn's end [avenyn-end]; from the air the whole depth of the block is red (air).
+
+### Vallgatan 40 (99,330; 11 m wide, 15 m high) (seen)
+- White plaster, **five axes, three floors over four arched openings**. Flat pilasters with scrolls at the top, a **low triangular gable with a half-round window**, dark red windows.
+- Its left neighbour is yellow with red dormers. The right one is grey-cream with rich window frames; on its roof blue solar panels (air).
+
+@GAME1@
