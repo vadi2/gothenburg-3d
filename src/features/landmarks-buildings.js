@@ -10,6 +10,7 @@
 //     trees: [[x, z, size]], hedges: rows as in ctx.hedges (yards.js), both local: the plants of its garden,
 //     shops: where the game may open shops, see counter() in landmarks/haga-dragonen.js: the model draws windows and doors, shops.js the signs, awnings and wares,
 //     deck: { ring, y } = a terrace at local height y that bikes and people use, where the ground is lower; with a bank of turf and steps down it: landmarks/bank.js,
+//     lampsGone: [{ x, z }] = street lamps of the map that stand where the model has something else,
 //     sea: how high its y = 0 lies above the sea, in m, for a model of measured heights: it then stays where it is when the ground at its door changes,
 //     keep: height in dm = the outline stays in the list of buildings, for its shops and passages, and only is not extruded }
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
