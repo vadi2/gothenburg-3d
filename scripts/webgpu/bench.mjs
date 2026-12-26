@@ -12,7 +12,7 @@ const args = process.argv.slice(2), arg = {}, rides = [];
 while (args.length) { const a = args.shift(); if (a.startsWith('--')) arg[a.slice(2)] = args.shift(); else rides.push(a); }
 if (!rides.length) rides.push('');
 const dist = resolve(fileURLToPath(import.meta.url), '../../../dist'), out = resolve(arg.out ?? 'test-results/bench'), size = (arg.size ?? '1920x1080').split('x');
-const LIMIT = 6 * 60000, wait = (ms) => new Promise((next) => { setTimeout(next, ms); });
+const LIMIT = 8 * 60000, wait = (ms) => new Promise((next) => { setTimeout(next, ms); });
 const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 if (!existsSync(join(dist, 'index.html'))) throw new Error('no dist/: run `npm run build` first');
 mkdirSync(out, { recursive: true });

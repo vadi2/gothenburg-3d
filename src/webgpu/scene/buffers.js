@@ -116,7 +116,7 @@ export function createBuffers(device) {
       const put = (key, step, each, get) => { let s = slots.get(key); if (!s) slots.set(key, s = { step, each, get, list: [] }); return s; };
       for (const { name, location, columns = 1 } of wanted) {
         const a = name === 'instanceMatrix' ? o.instanceMatrix : name === 'instanceColor' ? o.instanceColor : geometry.attributes[name];
-        if (!a) { put('none', 0, 'vertex', () => nothing).list.push({ shaderLocation: location, offset: 0, format: 'float32x4' }); continue; }
+        if (!a) { for (let c = 0; c < columns; c++) put('none', 0, 'vertex', () => nothing).list.push({ shaderLocation: location + c, offset: 0, format: 'float32x4' }); continue; }
         used.push([name, a]);
         if (columns > 1) {
           const s = put(a, 16 * columns, 'instance', () => straight(a, GPUBufferUsage.VERTEX));

@@ -59,7 +59,7 @@ fn hash(p: vec3u) -> f32 {
   // In the dark the eye and the camera lose colour, and what little is left turns cool; lamplight stays warm.
   if (F.night > 0.0) {
     let L = dot(c, vec3f(0.2126, 0.7152, 0.0722));
-    let warm = smoothstep(1.0, 1.6, c.r / max(c.b, 1e-5));
+    let warm = smoothstep(1.0, 1.6, c.r / max(c.b, 1e-5)) * smoothstep(0.8, 1.15, c.r / max(c.g, 1e-5)); // grass has little blue as well: not warm
     c = mix(c, L * vec3f(0.93, 0.99, 1.12), F.night * 0.45 * (1.0 - warm) * (1.0 - smoothstep(0.0, 0.15, L)));
   }
   c = agx(c, mix(1.4, 1.15, F.night), mix(1.1, 1.0, F.night)); // at night the print stays soft, or the dark goes black

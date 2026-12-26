@@ -152,13 +152,21 @@ if (isOrthographic) diffuseColor.rgb = vec3(0.05, 0.05, 0.1); // the ground seen
 ];
 
 const told = new Set();
+/** Where `find` is in `text`: [from, to], or null. However the lines are indented: the build takes that out of some shader texts and leaves it in others. */
+function placeOf(text, find, from = 0) {
+  if (!find.includes('\n')) { const at = text.indexOf(find, from); return at < 0 ? null : [at, at + find.length]; }
+  const lines = find.split(/\n[ \t]*/).map((line) => line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), found = new RegExp(lines.join('[ \\t]*\\n[ \\t]*'), 'g');
+  found.lastIndex = from;
+  const m = found.exec(text);
+  return m && [m.index, m.index + m[0].length];
+}
 /** The fragment shader `text` with the above done to it. The same text always gives the same: three's cache keys stay good. */
 export function patched(text) {
   for (const [mark, changes] of PATCHES) {
     if (!text.includes(mark)) continue;
     for (const [find, second, third, how] of changes) {
-      const span = how === 'span', at = text.indexOf(find), end = !span ? at + find.length : at < 0 ? -1 : text.indexOf(second, at);
-      if (at >= 0 && end >= 0) text = text.slice(0, at) + (span ? third : second) + text.slice(span ? end + second.length : end);
+      const span = how === 'span', begin = placeOf(text, find), end = begin && span ? placeOf(text, second, begin[0]) : begin;
+      if (end) text = text.slice(0, begin[0]) + (span ? third : second) + text.slice(end[1]);
       else if (third !== true && !told.has(find)) { told.add(find); console.warn(`webgpu/glsl/kinds.js: a feature's shader has changed, not found: ${find}`); }
     }
   }

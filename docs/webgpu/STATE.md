@@ -42,8 +42,12 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - Programs are made ahead (`raster.warm`, `compileAsync`): none is missing at a new place.
 - **Lost card:** the page comes back at the same place one level lower (`&level=low`), after the second time with three.js. Never tried with a real loss.
 
+- **Weather:** fog, falling and lying snow, rain, by day and night (`weather/`, `weather.md`); time panel (T) or `&weather=snow`. Looked at from the street and from the air at 12 and 23.
+- **Speed test in a hidden Chrome:** `node scripts/webgpu/bench.mjs` after `npm run build`, no Playwright needed; tried here with the software renderer (it works; its times mean nothing).
+- **The built game is not the source:** the build takes the indentation out of some shader texts. The workbench loads `src/webgpu/` as it is, so what `kinds.js` changes must also be looked for in a run of `bench.mjs` (its `said`).
+
 ## In work
-Agents: what the rays see (`scene/casters/`), fog, snow and rain in the air (`sky/`, `film/`). Lead: light, pace, memory.
+Lead: the first measurements on the Tuxedo (fetched there: a4e994e93; the owner is asked before it is unpacked), then pace and memory.
 
 ## Next
 Streaming over the whole city; memory; the laptop's level; places side by side with the three.js game and with photos (`scripts/webgpu/jobs/tour.js` draws several places in one job).

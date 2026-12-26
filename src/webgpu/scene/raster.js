@@ -102,7 +102,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     const whole = to.describe?.(wanted, p, o, m) ?? wanted;
     if (to.now) { made.ready = device.createRenderPipeline(whole); return made; }
     waiting++;
-    made.done = device.createRenderPipelineAsync(whole).then((pipeline) => { made.ready = pipeline; }, (err) => fail(p.name, err)).finally(() => { waiting--; });
+    made.done = device.createRenderPipelineAsync(whole).then((pipeline) => { made.ready = pipeline; }, (err) => fail(`${p.name} (${o.name || o.parent?.name || o.type})`, err)).finally(() => { waiting--; });
     return made;
   }
 
