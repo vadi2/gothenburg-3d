@@ -65,11 +65,11 @@ for (const uppers of [[2, 2], [1, 2]]) {
   check(`no upper bridge without room over the lower one, pieces on levels ${uppers.join(' and ')}`, at('lower') > 4 && (at('upper') === undefined || at('upper') - at('lower') > 4.4), `lower ${at('lower')?.toFixed(1)} m, upper ${at('upper')?.toFixed(1) ?? 'none'}`);
 }
 
-{ // Two carriageways that run into each other, one 6 m high, the other 5 m, which begins on the ground 60 m before.
+{ // Two carriageways that run into each other, one 6.5 m high, the other 5 m, which begins on the ground 60 m before.
   const deck = (z, y, c = 'primary') => ({ s: { c }, hw: 4, land: true, rail: false, pts: Array.from({ length: 41 }, (_, i) => ({ x: i * 5, z: z(i * 5), y: y(i * 5), h: y(i * 5), base: 0, s: i * 5, keep: i === 0 || i === 40 })) });
-  const high = deck(() => 0, () => 6), low = deck((x) => Math.max(6, 26 - x / 3), (x) => Math.min(5, x / 12)), over = deck(() => 6, () => 10.9), all = (decks) => { levelAsphalt(decks, () => true, (p) => p.x === 0); return low.pts.map((p) => p.y); };
+  const high = deck(() => 0, () => 6.5), low = deck((x) => Math.max(6, 26 - x / 3), (x) => Math.min(5, x / 12)), over = deck(() => 6, () => 10.9), all = (decks) => { levelAsphalt(decks, () => true, (p) => p.x === 0); return low.pts.map((p) => p.y); };
   const under = all([high, low, over].map((d) => (d === over ? { ...d, hw: 1, pts: d.pts.filter((p) => p.x > 150) } : d)));
-  check('a roadway is as high as the one that it runs into', under[24] > 5.9 && under[24] < 6.1 && under[0] === 0, `${under[24].toFixed(2)} m beside one of 6 m, ${under[0].toFixed(2)} m at its start`);
+  check('a roadway is as high as the one that it runs into', Math.abs(under[24] - 6.5) < 0.1 && under[0] === 0, `${under[24].toFixed(2)} m beside one of 6.5 m, ${under[0].toFixed(2)} m at its start`);
   check('it comes up gently, and leaves room under the next one', under.every((y, i) => !i || y - under[i - 1] < 1) && under.slice(31).every((y) => y < 6.25), `at most ${Math.max(...under.map((y, i) => (i ? y - under[i - 1] : 0))).toFixed(2)} m on 5 m, ${Math.max(...under.slice(31)).toFixed(2)} m under one of 10.9 m`);
 }
 
