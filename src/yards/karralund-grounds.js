@@ -1,3 +1,4 @@
+import { CAMP_GROUND } from './karralund-camp.js';
 import { COURTS } from './karralund-courts.js';
 import { PLAY_GROUND } from './karralund-play.js';
 import { SCHOOL_GROUND } from './karralund-school-yard.js';
@@ -7,6 +8,7 @@ import { OVER_ASPHALT } from './karralund-gardens.js';
 // Traced off the city's aerial photo of 2025, docs/reference/karralund.md.
 export const KARRALUND_GROUND = [
   ...COURTS,
+  ...CAMP_GROUND,
   ...PLAY_GROUND,
   ...SCHOOL_GROUND,
   ['paddock', [[3520.8, 906.7], [3542.3, 906.3], [3544.1, 966.4], [3522.8, 966.4]]], // the riding school's ground

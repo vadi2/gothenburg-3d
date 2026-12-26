@@ -22,6 +22,8 @@ const tallRoof = (place, fields, vents, bays, long) => {
     { kind: 'stack', w: 0.7, d: 0.7, up: 0.7, col: RED, at: place(...vents.map((a) => [a, 5.4])) },
   ];
 };
+/** `n` places at equal steps from one to the other. */
+const officePanes = (x0, z0, x1, z1, n) => Array.from({ length: n }, (_, i) => [x0 + (x1 - x0) * i / (n - 1), z0 + (z1 - z0) * i / (n - 1)]).flat();
 const TOPS = [
   [4454.4, -1253.1, [{ kind: 'solar', w: 10, d: 3.6, at: [4452.5, -1251.7] }]],
   [4409.4, -1198.3, [{ kind: 'solar', w: 22, d: 4.6, at: [4413.9, -1193.6] }]],
@@ -92,6 +94,8 @@ const TOPS = [
   [4393.2, -615.5, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4399.8, -629.6, 4393.5, -616.6, 4387.2, -604] }]],
   [4422.9, -599.1, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4430, -614.2, 4423.4, -601, 4417.4, -589.2] }]],
   [4457.5, -591.8, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4460.6, -599, 4454.4, -586.4] }]],
+  // the office with the glass pyramid: ten roof windows to the railway, six on its eastern head
+  [4007, -1887.4, [{ kind: 'pane', w: 0.8, d: 1.4, at: [...officePanes(4018.2, -1884.3, 4026.7, -1897.4, 10), ...officePanes(4031.9, -1909.5, 4034.1, -1903.9, 6)] }]],
   [4447.1, -571.4, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4448, -573.8] }]],
 ];
 
