@@ -49,6 +49,12 @@ const uneven = waters.filter(({ kind, rings }) => {
 check('Lakes are level', !uneven.length, at(uneven) || 'all');
 
 const lakes = waters.map(({ rings }) => outline(rings)), wet = (x, z) => lakes.some(({ has }) => has(x, z));
+const walls = [], x1 = inner.x0 + (inner.cols - 1) * inner.cell, z1 = inner.z0 + (inner.rows - 1) * inner.cell, IN = 0.001;
+let across = 0;
+const seam = (x, z, dx, dz) => { if (!wet(x, z)) return; across++; if (surfaceHeight(ring, x, z) > inner.heightAt(x + dx, z + dz) + 0.2) walls.push([x, z]); };
+for (let x = inner.x0; x < x1; x += 2) { seam(x, inner.z0, 0, IN); seam(x, z1, 0, -IN); }
+for (let z = inner.z0; z < z1; z += 2) { seam(inner.x0, z, IN, 0); seam(x1, z, -IN, 0); }
+check("Where the city's height grid ends, no edge of the ground beyond stands in them", across > 500 && !walls.length, `${across} places, ${at(walls) || 'none'}`);
 const houses = [...readLayer('far-houses').buildings, ...readLayer('buildings').buildings].map((b) => middle(flatToXZArray(b.r[0]))).filter((p) => wet(...p));
 check('No house stands in them', !houses.length, at(houses) || 'none');
 const drowned = trees.filter(([x, z]) => wet(x, z));

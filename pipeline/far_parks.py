@@ -25,6 +25,7 @@ from measure_heights import M_LAT, M_LON, Remote
 STILL, RUNNING = {"lake", "pond", "water", "reservoir"}, {"stream", "river"}
 LEAST = 150    # m2 of water
 UNEVEN = 0.5   # m from that height
+JETTY = 2.5  # half the width of what is no shore: the map leaves jetties out of the water, and they would be tongues of grass
 BESIDE = 0.3  # the steepest slope beside a lake that was levelled, for four cells: a path along the shore would lie askew
 VERGE = 0.6    # m of ground on each side of a way across a water
 ISLAND = 600   # m2: a smaller one is left out, for the ground map has water there
@@ -81,11 +82,15 @@ def level(data, lakes):
         q = heights(whole, first, head)
         at = shapely.points(*np.meshgrid(head["x0"] + np.arange(head["cols"]) * head["cell"], -head["z0"] - np.arange(head["rows"]) * head["cell"]))
         grids.append((name, whole, head, first, q, q.copy(), at, np.ones(q.shape, bool)))
+    inner = grids[0][2]
+    seam = shapely.box(inner["x0"], -inner["z0"] - (inner["rows"] - 1) * inner["cell"], inner["x0"] + (inner["cols"] - 1) * inner["cell"], -inner["z0"]).exterior  # where the two meet
     for lake in sorted(lakes, key=lambda p: -p.area):  # a point between two lakes belongs to the larger one
         shapely.prepare(lake)
         height = None
         for name, _, head, _, q, before, at, free in grids:
             under = free & shapely.dwithin(lake, at, 0.4 * head["cell"])
+            if name == "outskirts" and height is not None:  # on both sides of it as high, or a wall of grass stands there in the water
+                under |= free & shapely.dwithin(seam, at, 1) & shapely.dwithin(lake.intersection(seam), at, head["cell"])
             free &= ~under
             here = before[under] * head["scale"]
             if len(here) < 3:
@@ -146,7 +151,7 @@ def water(data, frame):
         if not kind or g.area < LEAST or g.intersection(known).area > KNOWN * g.area or not g.difference(CLIP).intersects(frame):
             continue
         g = shapely.union_all([shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > ISLAND]) for p in polys(g)])
-        g = smooth(g, BANK).intersection(frame).difference(known.buffer(0.5)).simplify(0.2 if g.area < 1e4 else 0.5)
+        g = smooth(g.buffer(JETTY).buffer(-JETTY), BANK).intersection(frame).difference(known.buffer(0.5)).simplify(0.2 if g.area < 1e4 else 0.5)
         out += [(kind, p) for p in polys(g) if p.area >= LEAST]
     return out
 
