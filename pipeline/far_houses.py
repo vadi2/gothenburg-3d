@@ -153,6 +153,7 @@ KINDS |= {(117.2, -4365): {"c": "school"}, (861.05, -4107.4): {"c": "church"},
           (639.8, -4404.4): {"h": 32, "g": 1, "c": None}, (487.9, -4122.1): {"h": 32, "g": 1, "c": None},  # raised yards between new blocks, over their garages
           (592.7, -4379.1): {"h": 28}, (555.3, -4312.2): {"h": 28}, (398.2, -3983.9): {"h": 140}, (637.9, -3950.3): {"h": 22, "c": "parking"},
           (979.3, -4329.75): {"h": 28, "g": 1, "c": "shed"}, **dict.fromkeys([(564, -4446), (531, -4382), (537, -4451)], {"c": "shed"})}  # two sheds under grass, the public house at Litteraturtorget by its shadow, and the large deck, level with the street in the east
+KINDS[989.45, -4706.8] = {"c": "annexe"}  # a round stair tower against a house at Selma Lagerlöfs torg
 LEAN = [(5247.0, -670.0), (5224.3, -643.2), (5193.0, -624.0), (5160.0, -606.0), (5124.0, -597.0)]  # x, z: rows at Stockvagnsgatan under one roof with eaves at two heights: the base map has them without the double garages, which stand before them
 ACROSS = {  # x, z: long houses under tiles whose eaves step or whose tiles change: outlines off the base map, cut along these lines, x, z to x, z
     (4755.8, -996): [(4753.9, -1019.9, 4748.4, -1010)], (4705.6, -947.7): [(4692, -889.9, 4694, -901.5)], (4789.3, -1158): [(4787, -1170.9, 4792, -1164.6)], (4836.6, -911): [], (4893.9, -1031.3): [], (4831.1, -1175.3): [], (4756.9, -1075.8): [],
