@@ -241,6 +241,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
 | [haga.md](haga.md) | Block by block: which houses are wood, brick, plaster or landshövdingehus, their floors and years |
 | [pustervik.md](pustervik.md) | The three blocks between the canal and Norra Allégatan: Adventskyrkan, the cinema corner, the houses of 1860 and 1870 |
+| [roda-bryggan.md](roda-bryggan.md) | Three new houses of 2022 by the canal at Järntorget, in stone, plaster and brick, floor by floor; the warehouse of 1859 beside them close up |
 | [handelshogskolan.md](handelshogskolan.md) | The school of business: a new house of grey concrete where the brick wings stood, the marble tower beside it, pale houses of 1995 round the yard |
 | [kommendantsangen.md](kommendantsangen.md) | Block by block between Linnégatan and Övre Husargatan, and the red and yellow brick houses along Carl Grimbergsgatan |
 | [konstepidemin.md](konstepidemin.md) | The former fever hospital, the lying-in hospital and the seminary's small houses in the south of Annedal, house by house |
@@ -281,6 +282,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Stora Badhusgatan: Merkurhuset, new part | -682,406 | Cream palace, real a grid of brick (row 150) | merkurhuset-ekmansgatan |
 | Majorna: Fixfabriken's new blocks | -3405,2297; -3347,2350; -3495,2299 | Yellow for red-brown, a tower and all gables missing (rows 151 to 153) | fixfabriken |
 | Ekmansgatan 5 | 721,1264 | Green boards, real neoclassical brick (row 154) | merkurhuset-ekmansgatan |
+| Röda Bryggan, Järntorgsgatan 2 to 6 and Brogatan 2 | -712,657; -694,656 | One white house for three of stone, plaster and brick (row 155); modern windows in the old warehouse (row 156) | roda-bryggan |
 | Kvarteret Johanna | 208,72 to 301,78 | Shapes right, colours and details not (rows 146, 147) | kvarteret-johanna |
 | Kungsgatan: Strömshuset, Hernhutaren | -146,360; 94,285; 99,330 | Old palaces and brick instead of what stands there since 2023 (rows 139, 140) | kungsgatan-rebuilt |
 | The auction house, Klippan | -3692,2018 | Right since #1509 | sveahuset |

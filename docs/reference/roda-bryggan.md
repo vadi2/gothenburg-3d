@@ -5,7 +5,7 @@ One photo carries nearly all of this: [roda-bryggan], taken from the other side 
 
 **What happened.** The houses of about 1860 along Järntorgsgatan were still there in the aerial photo of 2017, under green sheet, and are gone in that of 2025. In their place stand three houses in one row, 2021 to 2022, architects Semrén & Månsson,
 60 flats (w, [the kitchen maker](https://kvanum.com/en/project-business/jaerntorgsgatan-x-brogatan-goeteborg)). Brogatan 2 round the corner, a warehouse of 1859, was kept; its three floors of offices were done in August 2025 (w, [Inobi](https://inobi.se/projekt/brogatan2/)).
-**In the game** the outline (-712,657) is already that of the new houses, but it wears the look of the old: one long house in plain plaster, `puRow` in `src/buildings/districts/pustervik.js`, after [Pustervik](pustervik.md), whose source is older than the new houses.
+**In the game** the outline (-712,657) is already that of the new houses, but it wears the look of the old: one long house in plain plaster, `puRow` in `src/buildings/districts/pustervik.js`, after [Pustervik](pustervik.md), whose source is older than the new houses. Seen on 953b9de65 in Standard at 13:00, not in Cinematic: four floors, white, flat roof, shops along the street. Brogatan 2 has even yellow brick over a plaster foot, wide white modern windows and no gate (rows 155 and 156 of [worst-first](worst-first.md)).
 
 ## The three, from the canal southwards
 Along Järntorgsgatan each is about 20 m long: the joints lie near (-717,643) and (-724,662) (air). All heights are (a), from the floors.
