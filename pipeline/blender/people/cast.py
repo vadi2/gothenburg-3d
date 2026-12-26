@@ -6,7 +6,7 @@
 # band: metres from the top that stay as modelled, so that a collar keeps its shape;
 # buttons: the small pieces on a garment go along with the cloth;
 # once: cloth in two layers (pockets) that would push each other away.
-# folds: how deep the folds are that are painted into a plain top whose cloth has none (1: about 4 mm);
+# folds: how deep the folds are that are painted into a plain top whose cloth has none, or too few (1: about 4 mm);
 # mend: signs of a maker on trousers, see export.py.
 # The licence of every asset is in credits/t13.html. Take none whose own file names another licence than its pack.
 TENNIS = [(.31, .495, .395, .625), (.58, .5, .625, .625), (.2, .88, .81, .99)] # the maker's name on both soles and a row of signs along the side
