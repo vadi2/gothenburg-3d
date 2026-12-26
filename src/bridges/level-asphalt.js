@@ -29,8 +29,8 @@ export function levelAsphalt(decks, isCar, held) {
   }
 
   const track = new Set(moving.filter((d) => d.rail).flatMap((d) => d.pts));
-  /** By how much q, `long` m from p, may come up more than p does. */
-  const steeper = (p, q, long) => { const [slope, steepest] = track.has(p) && track.has(q) ? [TRACK.slope, TRACK.steepest] : [SLOPE, STEEPEST]; return Math.max(0, Math.min(slope * long, p.y + steepest * long - q.y)); };
+  /** By how much q, `long` m from p, may come up more than p does; at a joint it may come up to it. */
+  const steeper = (p, q, long) => { if (!long) return Math.max(0, p.y - q.y); const [slope, steepest] = track.has(p) && track.has(q) ? [TRACK.slope, TRACK.steepest] : [SLOPE, STEEPEST]; return Math.max(0, Math.min(slope * long, p.y + steepest * long - q.y)); };
 
   // The samples as a net: those of one deck are joined by its length, the ends of two decks by lying in the same place.
   const nodes = new Map(), links = new Map();
@@ -60,7 +60,7 @@ export function levelAsphalt(decks, isCar, held) {
   }
   const level = () => spread(most, links, (p, q, long) => most.get(p) + steeper(p, q, long), (v, w) => v < w);
   level();
-  // A roadway comes up no more than the tracks in it can.
+  // A roadway rises by no more than the tracks in it can, nor they by more than it.
   const least = (p, v) => { if (v < most.get(p)) most.set(p, v); };
   for (const { p, q: { d, a, b }, t } of pairs) if (d.land && d.rail !== track.has(p)) {
     if (d.rail) least(p, most.get(a) * (1 - t) + most.get(b) * t); else { least(a, most.get(p)); least(b, most.get(p)); }

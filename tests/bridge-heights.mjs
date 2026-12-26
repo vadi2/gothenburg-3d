@@ -77,6 +77,13 @@ for (const uppers of [[2, 2], [1, 2]]) {
     levelAsphalt([high, lane, track], isCar, () => false);
     check(what, [lane, track].every((d) => Math.abs(d.pts[30].y - right) < 0.1), `${lane.pts[30].y.toFixed(2)} m, the tracks ${track.pts[30].y.toFixed(2)} m`);
   }
+  const lane = deck((x) => Math.max(6, 26 - x / 3), () => 5), track = { ...deck((x) => Math.max(6, 26 - x / 3), () => 5), rail: true, hw: 1.6 };
+  levelAsphalt([high, lane, track], () => true, (p) => p.x === 100);
+  check('tracks come up more gently than a roadway without them, and theirs with them', [lane, track].every((d) => d.pts[24].y > 5.2 && d.pts[24].y < 5.5), `${lane.pts[24].y.toFixed(2)} m and the tracks ${track.pts[24].y.toFixed(2)} m, 20 m from where they stay at 5 m`);
+  const first = deck(() => 0, () => 5), next = deck(() => 0, () => 4.6);
+  for (const p of next.pts) p.x += 200;
+  levelAsphalt([first, next], () => true, (p) => first.pts.includes(p));
+  check('two that meet end to end are as high as each other there', Math.abs(next.pts[0].y - 5) < 0.06, `${next.pts[0].y.toFixed(2)} m, the other 5 m`);
   const fixed = deck((x) => Math.max(6, 26 - x / 3), () => 5);
   levelAsphalt([high, fixed], () => true, (p) => p.x === 100);
   check('and where a street goes on from it', fixed.pts[20].y === 5 && fixed.pts[40].y > 6.4, `${fixed.pts[20].y.toFixed(2)} m there, ${fixed.pts[40].y.toFixed(2)} m further on`);
@@ -270,9 +277,13 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
     const x = p.x + p.nx * d.hw * side, z = p.z + p.nz * d.hw * side, o = surfaceAt(x, z, p.y, d), e = o && !o.cap && !o.piece.d.rail && !WALKS.has(o.piece.d.s.c) ? Math.abs(o.y - p.y) : 0;
     if (e > 0.3 && e < 1.8) steps.push([x, z, e]);
   }
-  // 3 now, as before, at Redbergsvägen: that track comes from the ground between two higher roadways.
-  const sunk = decks.filter((d) => d.land && d.rail && d.s.c === 'tram').flatMap((d) => d.pts.filter((p) => { const o = surfaceAt(p.x, p.z, p.y, d); return o && !o.cap && !o.piece.d.rail && o.y - p.y > 0.1 && o.y - p.y < 1.8; }));
-  check('hardly any tram tracks below the street that they lie in', sunk.length < 13, `${sunk.length} places: ${sunk.slice(0, 3).map((p) => `${p.x.toFixed(0)}, ${p.z.toFixed(0)}`).join('; ') || 'none'}`);
+  // Nor do the tracks in a roadway stand out of it: 0 now, 11 before the two came up together.
+  const tracks = decks.filter((d) => d.land && d.rail && d.s.c === 'tram').flatMap((d) => d.pts.slice(1).map((b, i) => ({ d, a: d.pts[i], b }))), out = [];
+  for (const d of cars) for (const p of d.pts) for (const { a, b } of tracks) {
+    const dx = b.x - a.x, dz = b.z - a.z, t = ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1), above = a.y + (b.y - a.y) * t - p.y;
+    if (t >= 0 && t <= 1 && above > 0.3 && above < 1.8 && Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t) < d.hw) { out.push(p); break; }
+  }
+  check('no tram tracks high above the roadway that they lie in', out.length < 10, `${out.length} places of more than 30 cm: ${out.slice(0, 3).map((p) => `${p.x.toFixed(0)}, ${p.z.toFixed(0)}`).join('; ') || 'none'}`);
   steps.sort((a, b) => b[2] - a[2]);
   check('hardly any steps where two roadways run into each other', steps.length < ROADWAY_STEPS, `${steps.length} places of more than 30 cm, the highest: ${steps.slice(0, 3).map((s) => `${s[2].toFixed(2)} m at ${s[0].toFixed(0)}, ${s[1].toFixed(0)}`).join('; ')}`);
 }
