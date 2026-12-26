@@ -1,7 +1,7 @@
 # Vasaplatsen and the blocks west of it
 
 Points are x east and z south in metres. Letters say where a fact comes from: (p) four street photographs of 1977 and fifteen of no. 2 from 2007, Riksantikvarieämbetet, CC BY
-(pub.raa.se/dokumentation/0be0fee0-2be3-4eda-b996-8ea58f435675, 0c8d4d09-43e9-46c0-bada-18f406697d5b, b7903106-3512-4009-aa01-482426ae86da and 01e3990a-bc14-4fa7-ac3a-99516137f54f); (o) the city's aerial photo of
+(pub.raa.se/dokumentation/0be0fee0-2be3-4eda-b996-8ea58f435675, 0c8d4d09-43e9-46c0-bada-18f406697d5b, b7903106-3512-4009-aa01-482426ae86da and 01e3990a-bc14-4fa7-ac3a-99516137f54f; no. 2: the search for "Rydboholm" at kulturarvsdata.se, such as 88e489cd-4aca-4cd1-8915-fcc3474ebfd4); (o) the city's aerial photo of
 2025; (h) the city's book on its heritage, the part on Vasastaden; (g) guess. No photo is in the game or the repository.
 
 ## East side: `src/features/landmarks/vasaplatsen-east.js`
