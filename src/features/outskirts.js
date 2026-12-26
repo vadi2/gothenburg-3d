@@ -122,7 +122,7 @@ async function build(ctx, { add, pause: rest }) {
   const pause = async () => { if (performance.now() - since > STINT) { await rest(); since = performance.now(); } };
   const surveyedHedges = ctx.load('far-hedges').then(linesOf, (err) => { console.warn('[outskirts] no real hedges:', err.message); return []; }); // pipeline/far_hedges.py
   const raw = await landBeyond();
-  const cemeteries = farCemeteries(ctx), parkland = farParks(ctx), data = withHedges(raw, [...FAR_HEDGES, ...await surveyedHedges]);
+  const cemeteries = farCemeteries(ctx), parkland = farParks(ctx), data = withHedges(raw, [...FAR_HEDGES, ...PLACED_HEDGES, ...await surveyedHedges]);
   const { extent_m: [west, south, east, north] } = await ctx.load('meta');
   await pause();
   const { THREE, scene } = ctx, inner = ctx.terrain, river = waterBeyond(inner), ring = landAround(data, inner, river);
@@ -153,7 +153,7 @@ async function build(ctx, { add, pause: rest }) {
   const groundAt = (x, z) => (inGrid(x, z) ? undefined : drawnAt(x, z)); // where the city's terrain does not reach
   ctx.edgeTrees = [];
   const singles = await singleTrees();
-  await plantSingles(ctx, singles, { cellAt, beside, groundAt, pause, chance: rng(1987), shut: (x, z) => onTrack?.(x, z) || ctx.farPlayAt?.(x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building') });
+  await plantSingles(ctx, singles, { cellAt, beside, groundAt, pause, chance: rng(1987), shut: (x, z) => FELLED.has(`${x},${z}`) || onTrack?.(x, z) || ctx.farPlayAt?.(x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building') });
   await sowTrees(ctx, data, cellAt, out, beside, groundAt, kept, gapsBetween(singles), pause);
   const lot = rng(1864);
   for (const [x, z, tall, evergreen] of places.flatMap(({ trees }) => trees)) ctx.edgeTrees.push([x, z, tall * 0.7, tall, evergreen, lot(), lot() * 6.28, groundAt(x, z)]);
@@ -1004,4 +1004,5 @@ async function terrainReady(ctx) {
 }
 
 // The places that have a file of their own, src/yards/far/<place>.js. New ones go there, not into the lists above
-for (const [list, name] of [[GONE, 'GONE'], [BUILT, 'BUILT'], [ACROSS, 'ACROSS'], [SURVEYED, 'SURVEYED'], [GARDENS, 'GARDENS'], [HEDGED, 'HEDGED'], [FAR_HEDGES, 'HEDGES']]) list.push(...far(name));
+for (const [list, name] of [[GONE, 'GONE'], [BUILT, 'BUILT'], [ACROSS, 'ACROSS'], [SURVEYED, 'SURVEYED'], [GARDENS, 'GARDENS'], [HEDGED, 'HEDGED']]) list.push(...far(name));
+const PLACED_HEDGES = far('HEDGES'), FELLED = new Set(far('FELLED').map(String));

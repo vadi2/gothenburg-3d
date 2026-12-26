@@ -349,7 +349,10 @@ import * as brannas from './brannas.js';
 // T62
 // T63
 // T64
+import * as mappedFar from './mapped-far.js';
 // T65
+import * as hokalla from './hokalla.js';
+import * as tuveTop from './tuve-top.js';
 // T66
 // T67
 // T68
@@ -426,7 +429,10 @@ const DISTRICTS = [
   // T62
   // T63
   // T64
+  mappedFar, // only looks
   // T65
+  hokalla,
+  tuveTop,
   // T66
   // T67
   // T68
