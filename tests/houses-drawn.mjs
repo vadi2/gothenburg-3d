@@ -5,7 +5,7 @@
 // Build first (npm run build). Usage: node tests/houses-drawn.mjs [outDir] [--part=1/2]
 // --part=1/2 does 1 and one half of the places of 3, --part=2/2 does 2 and the other half; run-all.mjs runs both. On GitHub's AMD processors the shaders of walls and landmarks are about 17 times slower
 // than on the Intel ones tried: a picture of the centre takes 10 s there, and up to a minute beside other tests. So draw no picture that nobody looks at.
-// run-all: 132 s, 2.2 GB
+// run-all: 132 s, 3.4 GB
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { LEVELS, MATERIALS } from '../src/core/material-table.js';
 import { drawing, drawOnce, gameReady, screenshot, startUndrawn } from './lib/frames.mjs';
