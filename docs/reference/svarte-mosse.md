@@ -18,7 +18,7 @@ What is written about the area: the city's "PM Kulturmiljö Biskopsgården" of 8
 
 `pipeline/svarte-mosse-sheds.json`, all of it read off the roof outlines of the city's base map (`byggnad_l`, Takkonturer), which lie on the photo of 2025 to a few decimetres:
 - 117 garden sheds, most 3 by 4.3 m, with their measured eaves (3.0 m). They touch the walls in the survey; here they stand 0.15 m off. Left out: open roofs between two sheds, over the front doors.
-- 87 houses that Overture has 0.4 to 3 m beside their place, most of them 1 to 2 m too far south: each is shifted to where it fits the survey best.
+- 97 houses that Overture has 0.4 to 3 m beside their place, most of them 1 to 2 m too far south: each is shifted to where it fits the survey best, small ones then a little on, clear of their neighbours.
 
 ## Not known
 
