@@ -8,7 +8,7 @@ photographed people, so every recorded movement fits. Cinematic only.
 | `cast.py` | The people: body, face, skin, clothes, what is draped, colours. Add a person here; `<who>` is their key |
 | `person.py <who> blend/<who>` | Body, face, skin, hair and clothes, with the add-on MPFB |
 | `drape.py <who>` | Lowers the arms, lets sweater or shirt fall over a smooth shape round body and trousers. Reads and writes `blend/<who>.blend`, `blend/<who>-draped.blend` |
-| `export.py <who> <folder>` | One mesh, one picture of 3072 x 2048; bakes the shade between hair, chin, lids and folds into it. Ends the hair in loose locks (not curls), paints folds into plain tops and soles on leather shoes, puts a T-shirt or skin under an open collar, leaves out the trousers under what hangs over them, blanks what no triangle uses, and notes how far each point of the face goes when the lids shut, the mouth smiles or opens |
+| `export.py <who> <folder>` | One mesh, one picture of 3072 x 2048; bakes the shade between hair, chin, lids and folds into it. Ends the hair in loose locks (not curls), paints folds into plain tops and trousers, stubble along the edge of dark hair and soles on leather shoes, puts a T-shirt or skin under an open collar, leaves out the trousers under what hangs over them, blanks what no triangle uses, and notes how far each point of the face goes when the lids shut, the mouth smiles or opens |
 | `node pipeline/build_lifelike.mjs <folder>` | Fits it to the skeleton `Bip01`, makes three detail levels (only the nearest has the locks and a face that moves), writes the `.glb` and its line in `people.json` |
 
 Needs Python 3.13 with `bpy` 5.x, `numpy` and `pillow`; the add-on MPFB 2 from extensions.blender.org; the asset packs of MakeHuman unzipped

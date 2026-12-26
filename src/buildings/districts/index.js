@@ -61,6 +61,7 @@ import * as gamlaMasthugget from './gamla-masthugget.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as gamlestadenNorth from './gamlestaden-north.js';
 import * as kvibergWest from './kviberg-west.js';
+import * as marieholm from './marieholm.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as grimmered from './grimmered.js';
@@ -183,6 +184,7 @@ import * as biskopsgarden from './biskopsgarden.js';
 import * as mistralen from './mistralen.js';
 import * as lansmansgardenWest from './lansmansgarden-west.js';
 import * as biskopsgardenWest from './biskopsgarden-west.js';
+import * as worksWest from './works-west.js';
 import * as svarteMosse from './svarte-mosse.js';
 import * as banersgatan from './banersgatan.js';
 import * as koljan from './koljan.js';
@@ -390,6 +392,7 @@ const DISTRICTS = [
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
   kvibergWest,
+  marieholm,
   gamlestadenNorth, // before grimmeredAnnexes and easternEstates too, for the same reasons
   utby, // before easternEstates, as kviberg
   kvibergTram, kvibergshusen, // before the next, for its sheds
@@ -417,6 +420,7 @@ const DISTRICTS = [
   biskopsgarden,
   mistralen,
   biskopsgardenWest, lansmansgardenWest,
+  worksWest,
   svarteMosse,
   rya, ryaNorth, ryaRefinery, ryaSewage, ryaTanks, ryaWest, ryaWorks,
   bifrost,
