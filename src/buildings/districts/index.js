@@ -38,6 +38,7 @@ import * as danaplatsen from './danaplatsen.js';
 import * as tynnered from './tynnered.js';
 import * as kortedala from './kortedala.js';
 import * as kviberg from './kviberg.js';
+import * as utby from './utby.js';
 import * as kubhusen from './kubhusen.js';
 import * as oddHouses from './odd-houses.js';
 import * as ovreEriksberg from './ovre-eriksberg.js';
@@ -338,6 +339,7 @@ const DISTRICTS = [
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
+  utby, // before easternEstates, as kviberg
   kortedala,
   tynnered,
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
