@@ -182,7 +182,8 @@ export default {
     /** No wall here: open towards the road beside it, or held up by its own wall, or towards a street on the ground. */
     function opens(run, p, side) {
       const next = besideOpen(run, p, side);
-      if (next) return next.y - p.y < 0.3;
+      const joins = next && run.path && next.run.path && Math.abs(next.nx * p.nx + next.nz * p.nz) < 0.5; // it comes in from the side, and has climbed from the middle of this one already
+      if (next) return next.y - p.y < (joins ? 0.9 : 0.3);
       const tube = p.d < 1 && beyond(run, p, side, true); // right at the mouth: the tunnel may be wider than this road
       return tube && Math.abs(tube.y - p.y) < 1 ? true : !run.rail && p.depth < 0.3 && T.level(p.x + p.nx * (p.hw + 0.05) * side, p.z + p.nz * (p.hw + 0.05) * side, -0.3);
     }
