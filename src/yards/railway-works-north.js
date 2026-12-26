@@ -35,7 +35,7 @@ export const GOODS = [
   ['container', 1.6, ['pale'], 1, null, [-816.6, -3247.3]],
   ['container', 1.72, ['white'], 1, LORRY, [-786.8, -3236], [-767.5, -3239.5]], // north of the dark hall
   ['skip', 1.7, ['red', 'blue'], 1, null, [-729.5, -3252.3], [-730, -3249.8]],
-  ['skip', 0.25, ['teal', 'green', 'red', 'grey', 'orange', 'wood'], 1, null, [-767.5, -3181.2], [-764.8, -3182], [-760, -3182.7], [-756.4, -3183.8], [-752, -3184.7], [-749.4, -3185.4]], // along the wall south of it
+  ['skip', 0.25, ['teal', 'green', 'red', 'grey', 'orange', 'wood'], 1, null, [-767.5, -3181.2], [-764.8, -3182], [-760, -3182.7], [-756.4, -3183.8], [-752, -3184.7]], // along the wall south of it
   ['container', 1.6, ['sky', 'grey'], 1, null, [-803.4, -3177], [-803, -3170]],
   ['container', 0.15, ['teal'], 1, null, [-807, -3137.5]],
   ['container', 0.17, ['red'], 1, null, [-662.2, -3250], [-661.1, -3243.7]], // the long row by the rails
