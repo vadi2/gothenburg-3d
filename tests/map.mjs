@@ -131,3 +131,4 @@ for (const visit of [riding, flying, touching]) {
 await browser.close();
 server.kill();
 process.exit(failed ? 1 : 0);
+// trial
