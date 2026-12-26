@@ -1,7 +1,7 @@
 // The boiler house of Järnbrott at Televisionsgatan 4, 1951: a low hall of concrete and render, its tall round tank with a chimney of red brick at the side, two pale pipes over the roof, a wing to the west. Sizes and places are read off the
 // city's aerial photo of 2025, the height of the tank off its shadow there, that of the hall off the city's survey. The survey's own outline of it is broken. Guesses: windows and doors. docs/reference/jarnbrott.md
 import { paint } from '../core/landmark-kit.js';
-import { edges, lid, rect } from '../features/landmarks/facade.js';
+import { at, edges, lid, rect } from '../features/landmarks/facade.js';
 
 const RENDER = paint('#cfc9bb', 0), CONCRETE = paint('#a8a69d', 0), FELT = paint('#5d6a66', 0), TANK = paint('#8fa5a1', 'copper'), DRUM = paint('#9ba9a5', 'smooth'), BRICK = paint('#96503f', 0), PIPE = paint('#dcdcd8', 'smooth'), FRAME = paint('#5e6461', 0), SOOT = paint('#2c2c2c', 0), WOOD = paint('#6e5a48', 0);
 const HALL = rect(0, 23.3, -33, 0), WING = rect(-11.4, -2.2, -13, 4.6), LINK = rect(-2.2, 0, -12, 1.2), PORCH = rect(14, 18.4, 0, 5.4), HIGH = 7.6, LOW = 4.4; // x to the east, z to the south
@@ -14,7 +14,8 @@ function build(p, f) {
   const foot = -4;
   const box = (ring, top, holes) => {
     f.walls(ring, foot, 0.5, CONCRETE);
-    edges(ring).forEach((e, i) => f.wall(e, 0.5, top, RENDER, holes[i] ?? []));
+    f.walls(ring, 0.5, top, RENDER);
+    edges(ring).forEach((e, i) => { for (const [t, w, y, h, look] of holes[i] ?? []) f.window(...at(e, t), ...e.n, y, w, h, look); });
     f.band(ring, top, top + 0.3, 0.12, FRAME); lid(f, ring, [(ring[0][0] + ring[1][0]) / 2, (ring[0][1] + ring[2][1]) / 2], top + 0.12, FELT);
   };
   const row = (from, to, step, w, y, h) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => [from + i * step, w, y, h, PANE]);

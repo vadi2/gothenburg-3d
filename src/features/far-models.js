@@ -7,7 +7,7 @@ import { facade } from './landmarks/facade.js';
 import boilers from '../landmarks/jarnbrott-boilers.js';
 import tratten from '../landmarks/tratten.js';
 
-const MODELS = [tratten, boilers];
+export const MODELS = [tratten, boilers];
 
 export default {
   name: 'far-models',

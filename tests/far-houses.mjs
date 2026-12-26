@@ -223,6 +223,15 @@ for (const [file, least] of [['backa-works', 800], ['backa-river', 200]]) {
   const inWall = blocks.filter(([x, z, long, wide, , turned]) => { const a = (turned * Math.PI) / 180, [u, v] = [Math.cos(a), -Math.sin(a)]; return [-0.48, 0, 0.48].some((k) => [-0.45, 0.45].some((q) => inHouse(x + u * long * k - v * wide * q, z + v * long * k + u * wide * q))); });
   check(!inWall.length, `nothing on the ground stands in a wall${inWall.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
 }
+// The models in place of plain walls, far-models.js: each has its house and is built whole
+const { MODELS } = await import('../src/features/far-models.js'), { createKit } = await import('../src/core/landmark-kit.js'), { facade } = await import('../src/features/landmarks/facade.js');
+const broken = MODELS.filter(({ house: [x, z], build, high }) => {
+  const p = createKit().parts(), f = facade(p, 1);
+  build(p, f); f.done();
+  const { array } = p.merge().getAttribute('position');
+  return !houses.some(({ r: [r] }) => { const [cx, cz] = boxMiddle(r); return Math.abs(cx - x) < 0.5 && Math.abs(cz - z) < 0.5; }) || array.length < 900 || !array.every(Number.isFinite) || !array.some((v, i) => i % 3 === 1 && v > high - 0.5);
+});
+check(!broken.length, `each of the ${MODELS.length} models in place of a far house has that house, and every corner somewhere${broken.map(({ name }) => ` ${name}`)}`);
 const wrongDecks = far('DECKS').filter(({ ring, rows, high }) => {
   const on = baysOf(rows), corner = ([x, z]) => everyHouse.some(({ deck, xz }) => deck && xz.some((v, i) => i % 2 === 0 && Math.hypot(v - x, xz[i + 1] - z) < 0.2));
   return !(high > 0) || !on.length || !ring.every(corner) || narrow(rows).length || on.some((a, i) => ![-2.7, 2.7].every((d) => pointInRing(a.x + a.ax * d, a.z + a.az * d, ring.flat())) || on.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2));

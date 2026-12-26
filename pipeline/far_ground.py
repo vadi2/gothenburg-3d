@@ -22,6 +22,7 @@ LEAST, HOLE = 12, 6  # m2: smaller pieces are left out, smaller gaps filled
 TURN, OFF, STEP = 6, 0.5, (2.0, 3.6)  # degrees and m that a bay may differ from the one beside it, and m from one to the next
 BENT, NARROW = 0.3, 2.25  # m that a bay may lie off the straight and even row, and the least from one to the next
 SQUARE = 125  # m: the asphalt comes in pieces of this size
+CAR_LONG = 4.6  # m
 CAR = 17  # how much the brightness varies in a bay with a car on it
 
 
@@ -45,9 +46,9 @@ def fetch(path, x0, z0, x1, z1):
     return json.loads(path.read_text())["elements"]
 
 
-def bays(spaces, photo):
-    """Rows as in src/yards/far.js of the outlines of single bays."""
-    found = []
+def bays(spaces, photo, asphalt):
+    """Rows as in src/yards/far.js of the outlines of single bays, those with room for a car on the asphalt."""
+    found, asphalt = [], asphalt.buffer(0.1)
     for p in spaces:
         r = np.array(p.minimum_rotated_rectangle.exterior.coords)
         a, b = sorted((r[1] - r[0], r[2] - r[1]), key=lambda v: -np.hypot(*v))
@@ -91,6 +92,11 @@ def bays(spaces, photo):
             continue
         full = np.mean([taken(photo, *found[j]) for j in chain])
         turn = np.median([(found[j][1] - found[chain[0]][1] + 90) % 180 - 90 for j in chain]) + found[chain[0]][1]
+        half = np.array([math.cos(math.radians(turn)), math.sin(math.radians(turn))]) * CAR_LONG / 2
+        over = [not asphalt.contains(shapely.MultiPoint([c - half, c, c + half])) for c in (a, b)]
+        if any(over):
+            chains.append(chain[over[0]:len(chain) - over[1]])
+            continue
         rows.append([round(float(a[0]), 1), round(float(-a[1]), 1), round(float(b[0]), 1), round(float(-b[1]), 1), min(len(chain), int(np.hypot(*(b - a)) / NARROW) + 1), round(float((turn + 90) % 180 - 90)), int(round(full * 20) * 5)])
     return rows
 
@@ -137,7 +143,7 @@ def main(raw, data, place):
             out.append(shapely.LineString(line).buffer(WIDE.get(tags.get("service"), WIDE[kind]) / 2, cap_style=1 if kind == "service" else 2, join_style=1, quad_segs=3))
     hard = shapely.union_all(hard).buffer(0.25, join_style=2).buffer(-0.25, join_style=2).difference(houses.buffer(0.1)).intersection(area)
     soft = shapely.union_all(soft).difference(shapely.union(houses, hard)).intersection(area) if soft else shapely.Polygon()
-    rows = bays([p for p in spaces if area.contains(p.centroid) and p.intersection(houses).area < 1], Photo(raw / "west", boxes.get("year", YEAR)))
+    rows = bays([p for p in spaces if area.contains(p.centroid) and p.intersection(houses).area < 1], Photo(raw / "west", boxes.get("year", YEAR)), shapely.union(hard, soft))
     flat = lambda v: json.dumps(v, separators=(",", ":"))
     js = lambda name, items: f"export const {name} = [\n" + "".join(f"  {flat(i)},\n" for i in items) + "];\n"
     text = f"// Made by pipeline/far_ground.py {place}, from OpenStreetMap (ODbL), how full the rows are from the city's aerial photo (CC0): don't edit, what is missing goes into {place}.js. Format: ../far.js\n"
