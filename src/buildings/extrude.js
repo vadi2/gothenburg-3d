@@ -56,6 +56,7 @@ import { EARTH, LEVEL, houseDoors, groundBends, farBelow, atStreet, stairsDown, 
 
 const LOW_ROW = 1.05; // m, a storey of cellar windows
 const ROUND = 116; // the seed that rounds windows in facade-shader.js (districts/farjenas.js); a landshövdingehus that draws it by lot gets the next one
+const VILLA = 45, LARGEST_VILLA = 300; // m² of a house that gets windows in its gables though nobody has looked at it
 const ROUGH = 0.5; // m that the ground may stray from a straight line before the wall follows it
 const WIDEST = 13, HIGHEST = 5, HIGHEST_TOP = 2.6; // m from a wall to its ridge; of a roof, and of its upper part on a stone house
 
@@ -981,7 +982,8 @@ export const extruder = {
         tiles: () => { t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0); },
         boards: () => { t.setColor(soffitCol); t.setFac(PLAIN, seed, 1, F_RAISED); },
       });
-      if (b.attic && (roof.box || roof.wings)) drawAttic(t, b.attic === 'row' ? upperWindows(outer, upAt) : atticWindows(outer, roof.wings ?? [roof.box], upAt), yE, col, seed);
+      const villa = !look && !seen && !hut && !steeple && (b.c === 'detached' || b.c === 'house') && area > VILLA && area < LARGEST_VILLA && (j3 * 613) % 1 < 0.88; // nearly all have a room up there
+      if ((b.attic ?? villa) && (roof.box || roof.wings)) drawAttic(t, b.attic === 'row' ? upperWindows(outer, upAt) : atticWindows(outer, roof.wings ?? [roof.box], upAt), yE, col, seed);
 
       if (b.dressed && roof.box && roof.planes) dressRoof(t, b.dressed, { roof, yE, base, wall: col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), tiles: roofCol, style: roofStyle, seed, cap, ramps, ground: (x, y) => ctx.heightAt(x, -y) });
 

@@ -171,13 +171,35 @@ const FOOT = 0.15, PAIR = 0.75, TRIM = 0.14; // m: foot of an attic window above
 /** Where windows fit high up in the gables, one or two side by side: [[x, y of the middle, outwards x, y], …]. `up(x, y)`: height of the roof above the eaves. */
 export function atticWindows(outer, boxes, up) {
   const out = [];
-  for (const { cx, cy, ax, ay, hl } of boxes) for (const e of [-1, 1]) {
+  for (const { cx, cy, ax, ay, hl, hw } of boxes) for (const e of [-1, 1]) {
     const at = (u, v) => [cx + ax * u * e - ay * v, cy + ay * u * e + ax * v];
     // Both sides of a window are on the wall and under the roof: not at an end that runs into the main roof, nor past a corner.
     const fits = (v) => [v - W / 2, v + W / 2].every((s) => up(...at(hl, s)) > FOOT + H + 0.1 && inside(outer, ...at(hl - 0.4, s)) && !inside(outer, ...at(hl + 0.4, s)));
-    for (const v of fits(-PAIR) && fits(PAIR) ? [-PAIR, PAIR] : fits(0) ? [0] : []) out.push([...at(hl + 0.05, v), ax * e, ay * e]);
+    const whole = fits(-PAIR) && fits(PAIR) ? [-PAIR, PAIR] : fits(0) ? [0] : [];
+    for (const v of whole) out.push([...at(hl + 0.05, v), ax * e, ay * e]);
+    if (!whole.length && !inside(outer, ...at(hl + 0.4, 0))) out.push(...onStep(outer, { cx, cy, ax: ax * e, ay: ay * e, hl, hw }, up));
   }
   return out;
+}
+
+const STEP_BACK = 3; // m: how far behind the end of the roof a piece of a stepped gable may stand
+
+/** The same for a gable that the outline takes in steps: one window, on the piece of wall that has room for it nearest to the middle. */
+function onStep(outer, { cx, cy, ax, ay, hl, hw }, up) {
+  const n = outer.length;
+  let best = Infinity, found = [];
+  for (let i = 0; i < n; i += 2) {
+    const place = (k) => { const x = outer[k % n] - cx, y = outer[(k + 1) % n] - cy; return [x * ax + y * ay, y * ax - x * ay]; };
+    const [u, v0] = place(i), [u1, v1] = place(i + 2), low = Math.min(v0, v1), high = Math.max(v0, v1);
+    if (Math.abs(u1 - u) > 0.1 * (high - low) || u > hl + 0.1 || u < hl - STEP_BACK) continue; // not across the ridge, or too far back
+    const wall = (u + u1) / 2, at = (d, v) => [cx + ax * d - ay * v, cy + ay * d + ax * v];
+    if (!inside(outer, ...at(wall - 0.4, (low + high) / 2))) continue; // it faces the other way
+    const room = W / 2 + 0.3, v = Math.max(low + room, Math.min(high - room, 0));
+    if (high - low < 2 * room || Math.abs(v) >= Math.min(best, hw)) continue;
+    if ([v - W / 2, v + W / 2].some((s) => up(...at(wall, s)) < FOOT + H + 0.1)) continue;
+    best = Math.abs(v); found = [[...at(wall + 0.05, v), ax, ay]];
+  }
+  return found;
 }
 
 const LIFT = 0.65; // m: foot of such a row above the lower eaves
