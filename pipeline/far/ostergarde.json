@@ -1,7 +1,5 @@
-{"boxes": [[-5500, -5152, -5000, -4560]],
+{"boxes": [[-5500, -5145, -5000, -4560]],
 "seen": [
-[-5300.5, -5144.8, "industrial", "flat"],
-[-5094.3, -5148, "warehouse", ""],
 [-5259.5, -5112.9, "industrial", "flat"],
 [-5201, -5110.6, "industrial", "flat"],
 [-5107.8, -5103.6, "industrial", "flat"],
@@ -10,7 +8,6 @@
 [-5234, -5049.3, "industrial", "flat"],
 [-5195, -5047, "industrial", "flat"],
 [-5144.5, -5044, "industrial", "flat"],
-[-5207.5, -5085.3, "industrial", "flat"],
 [-5170, -5043, "industrial", "flat"],
 [-5091.2, -4948.4, "industrial", ""],
 [-5103.7, -4898, "warehouse", "flat"],

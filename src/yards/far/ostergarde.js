@@ -41,5 +41,5 @@ const line = (x, z, step, colours) => [...colours].flatMap((c, i) => trailer(x +
 export const BLOCKS = [
   ...line(-5303.8, -5005.5, 3.3, 'wbw'), ...line(-5286.7, -5003, 3.8, 'wwywywyw'), ...line(-5243, -4998, 3.6, 'wywbwwwyyyybbbywybb'), ...line(-5170, -4990.5, 3.6, 'ybyw'), ...line(-5148.8, -4991, 7, 'yywywby'),
   ...trailer(-5234, -5117.5, WHITE), ...trailer(-5218.5, -5119, WHITE), ...trailer(-5171.5, -5118.5, YELLOW), ...trailer(-5140, -5118, WHITE), ...trailer(-5132.5, -5117, BEIGE),
-  ...trailer(-5250.5, -5044, WHITE), ...trailer(-5242.5, -5043.5, WHITE), ...trailer(-5203, -5041.5, WHITE), ...trailer(-5199.5, -5041.3, WHITE), ...trailer(-5141, -5039.5, WHITE), ...trailer(-5129.5, -5038.8, WHITE),
+  ...trailer(-5250.5, -5044, WHITE), ...trailer(-5242.5, -5043.5, WHITE), ...trailer(-5203, -5041.5, WHITE), ...trailer(-5199.5, -5041.3, WHITE), ...trailer(-5141.2, -5037.2, WHITE), ...trailer(-5129.7, -5036.5, WHITE),
 ];
