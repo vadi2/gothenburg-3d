@@ -145,4 +145,5 @@ Roofs: the city's aerial photo of 2025. Floors of the modelled houses: OpenStree
   plaster from pale to dark, paler and darker brick, balconies of gold-coloured expanded metal.
 - **HSB** (2018): white plaster, top floor in seamed sheet, grey brick at the doors. The two houses with white roofs at Penselgatan and Långängen: a guess
   from the tower over the creek with balconies to its south in the architects' photo.
+- The row by the creek and the missing tower of about 16 floors, with their colours (25 December): [backaplan.md](backaplan.md). HSB's tower: a white house with scattered windows does stand at the place guessed here.
 - Not found: the walls of the other blocks. Orange balconies on both blocks west of Gustaf Dalénsgatan south of Solventilsgatan, seen from the air.

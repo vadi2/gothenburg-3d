@@ -151,6 +151,7 @@ export function createPins(ctx) {
     const { target, dist: height } = ctx.fly, part = calm.matches ? 1 : 1 - Math.exp(-4 * dt);
     target.x += (goal.x - target.x) * part;
     target.z += (goal.z - target.z) * part;
+    if (calm.matches) target.y = ctx.heightAt(goal.x, goal.z); // main.js would ease it: up a hill the pin would be out of sight at first
     if (metres(goal) < height * 0.005) goal = null;
   }
   const stop = () => { goal = null; };
@@ -162,13 +163,18 @@ export function createPins(ctx) {
     const on = looking();
     if (root.hidden === on) { root.hidden = !on; if (on) feed.again(); else { close(); goal = null; ctx.pinWords = []; } }
     if (!on) return;
-    if (goal) glide(dt);
+    const gliding = !!goal;
+    if (gliding) glide(dt);
     ctx.camera.updateMatrixWorld();
     if (dist && Math.abs(Math.log(ctx.fly.dist / dist)) > 0.25) arrange();
     let n = 0;
     for (const p of pins) draw(p, place(p) && (++n <= MOST || p === shown?.pin)); // the newest of those in sight
     if (shown) { if (shown.pin.on) beside(); else close(); }
-    if ((wait -= dt) <= 0) { wait = 0.5; name(); tell(); }
+    if ((wait -= dt) <= 0 && !gliding) { // the camera follows a frame later: what is clear now shows only then
+      wait = 0.5;
+      name();
+      tell();
+    }
   }
 
   function open(pin, keyboard, i = 0) {
