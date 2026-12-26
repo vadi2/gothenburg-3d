@@ -4,7 +4,7 @@ import { MOVING } from './lamps.js';
 
 const FAR = 110; // m from the camera: further away one sees the lamp, not what it lights
 // Candela, in the unit of lamps.js, where a street lamp six metres up has about 550: two dipped headlamps together, the two cabs' lamps of a tram, a good bike lamp, tail lamps
-const CANDELA = 0.0288 / 550, HEAD = 16000 * CANDELA, TRAM = 9000 * CANDELA, BIKE = 1500 * CANDELA, TAIL = 14 * CANDELA;
+const CANDELA = 0.0288 / 550, HEAD = 16000 * CANDELA, TRAM = 9000 * CANDELA, BIKE = 1500 * CANDELA, TAIL = 9 * CANDELA;
 const WHITE = [1.08, 0.99, 0.82], RED = [3.4, 0.22, 0.08];
 const AHEAD = 4; // + the angle from the z axis: a headlamp; less is a lamp that shines to all sides, see lamps.wgsl
 

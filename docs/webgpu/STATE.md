@@ -26,9 +26,9 @@ Rules for `src/webgpu/`: **never `import 'three'`**, take `THREE` from `ctx.THRE
 **Unit of light:** sunlit white is about 1, lamplit pavement about 0.0002, a material's glow of 1.0 is `sky.glowUnit`. `FRAME.gShake` is y up, `film.shake()` y down.
 
 ## How to look at a change
-`npm run build`, then `node scripts/webgpu/workbench.mjs` once (one browser for all, with OUR renderer; `--renderer three` for the old one; 75 s), then a copy of `scripts/webgpu/jobs/look.js` (one place) or
+`npm run build`, then `node scripts/webgpu/workbench.mjs` once (one browser for all, with OUR renderer; `--renderer three` for the old one; 75 s), then a copy of `scripts/webgpu/jobs/look.js` (one place), `jobs/tour.js` (several) or
 `jobs/ride.js` (riding) with `node scripts/webgpu/job.mjs job.js --root <worktree> --out <folder>`: it draws with the worktree's code and takes the parts that have not changed from the running game (`parts`).
-No graphics card here: pictures can be checked, speed never. Chromium needs `--enable-features=Vulkan` beside the flags for SwiftShader, or asking a canvas for WebGPU ends its graphics process.
+No graphics card here: pictures can be checked, speed never. After drawing call `scene.onAfterRender(renderer, scene, camera)`: until then the scene lacks its hidden parts. Chromium needs `--enable-features=Vulkan` beside the flags for SwiftShader, or asking a canvas for WebGPU ends its graphics process.
 
 ## Done
 - `?renderer=webgpu` shows and loads the whole game: all 202 programs translated, textures, skinned and blended shapes, near and far copies as `perf.js` picks them.
@@ -36,12 +36,17 @@ No graphics card here: pictures can be checked, speed never. Chromium needs `--e
 - `&bench` (`bench.js`): the same 900 m every time, Avenyn to Brunnsparken at noon, then figures with a Copy button; `&share=0.67` fixes the traced pixels. Route checked: 67 s, no bumps.
 - Fewer pixels traced while the frame rate is poor (`pace.js`, moved by `core/perf.js`): 0.75 of the screen's per side in Standard, 1 in Cinematic, 0.42 at the least.
 - Texts through `t()`, with their Swedish.
+- **Roughness, metal and mirrors** by kind (`glsl/kinds.js`, `kinds.md`). `kind.b` is the share of mirror times its strength head on, times four. Mirrors are traced, kept over time (`light/mirror.wgsl`) and smoothed by roughness.
+- **Night:** every street lamp of the city in a grid, an exact sum, one ray for the shadow (`light/lamps.*`); headlamps, tail lamps, trams and the bike's lamp, the 24 nearest (`light/vehicles.js`). Lamp heads dazzle.
+- **Seen through:** glass, wires, nets, halos, spray, rain (`over/`, `over.md`).
+- Programs are made ahead (`raster.warm`, `compileAsync`): none is missing at a new place.
+- **Lost card:** the page comes back at the same place one level lower (`&level=low`), after the second time with three.js. Never tried with a real loss.
 
 ## In work
-Agents: what the rays see (`scene/casters/`), glass, wires and glow (`over/`), mirrors, roughness and water (`glsl/kinds.js`). Lead: light, pace, memory, the page while riding.
+Agents: what the rays see (`scene/casters/`), fog, snow and rain in the air (`sky/`, `film/`). Lead: light, pace, memory.
 
 ## Next
-Night with lamps and lit windows; rain, snow, fog; streaming over the whole city; places side by side with the three.js game and with photos.
+Streaming over the whole city; memory; the laptop's level; places side by side with the three.js game and with photos (`scripts/webgpu/jobs/tour.js` draws several places in one job).
 Memory: here the page holds 3.7 GB of JavaScript, 760 MB of shapes and 410 MB of textures on the card after a ride. Too much for a 16 GB computer that does other things too.
 
 ## Waits for a measurement on the Tuxedo
