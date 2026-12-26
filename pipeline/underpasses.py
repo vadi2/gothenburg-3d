@@ -49,8 +49,8 @@ def ways_down(segments, real):
 
 
 def ways_of(segments, real, kind):
-    """Places every STEP m on the paths that lead away from the mouths, up to REACH from there: where, half the width of the path, the height it was measured
-    at (but never steeper than CLIMB up from the floor), and how much that counts, fading out at the far end, and the number of the segment."""
+    """Places every STEP m on the paths or streets (kind) that lead away from the mouths, up to REACH from there: where, half the width (of a street with its
+    pavements), the height it was measured at (but never steeper than CLIMB up from the floor), how much that counts, fading out at the far end, and the number of the segment."""
     tunnels = [s for s in segments if s.get("fl") and s["c"] in kind]
     near = shapely.union_all([shapely.Point(np.array(p) / 10) for s in tunnels for p in (s["p"][:2], s["p"][-2:])]).buffer(REACH + 10)
     shapely.prepare(near)
@@ -124,7 +124,8 @@ def street(s, line, fronts, height, bridge, roads, ground):
     m = np.arange(0, line.length - 1, 0.5)
     middle, ahead = (np.array([line.interpolate(k + d).coords[0] for k in m]) for d in (0, 1))
     side = (ahead - middle)[:, ::-1] * (1, -1)
-    points = [middle + side * o for o in (s.get("w", 65) / 20 + 0.6, 0, -s.get("w", 65) / 20 - 0.6)]
+    half = s.get("w", 65) / 20 + 0.6
+    points = [middle + side * o for o in (half, 0, -half)]
     under = np.any([shapely.contains_xy(roads, *p.T) for p in points], axis=0)  # wherever the road above reaches over a part of its width
     lower = max(0, *(floor[0] + (floor[1] - floor[0]) * m / line.length + STREET_ROOM - np.min([ground(p) for p in points], axis=0))[under]) if under.any() else 0
     floor = [v - lower for v in floor]
@@ -152,15 +153,15 @@ def main(data, raw):
     done, now = 0, ground_now(data)
     for k, s in enumerate(segments):
         s.pop("fl", None)
-        if s.get("tu") and s["t"] == "road" and s["c"] in STREETS and lines[k] is not None and lines[k].length < LONGEST:
-            done += street(s, lines[k], [ends.get((True, at), []) for at in (tuple(s["p"][:2]), tuple(s["p"][-2:]))],
-                           height, any(segments[above[j]].get("br") for j in tree.query(lines[k], predicate="crosses")),
-                           shapely.union_all([lines[above[j]].buffer(segments[above[j]].get("w", 100) / 20 + 0.5) for j in tree.query(lines[k], predicate="crosses")]), now)
+        if not (s.get("tu") and s["t"] == "road" and s["c"] in ON_FOOT | STREETS and lines[k] is not None and lines[k].length < LONGEST):
             continue
-        if not (s.get("tu") and s["t"] == "road" and s["c"] in ON_FOOT and lines[k] is not None and lines[k].length < LONGEST):
+        drives, crossed = s["c"] in STREETS, [above[j] for j in tree.query(lines[k], predicate="crosses")]
+        fronts = [ends.get((drives, at), []) for at in (tuple(s["p"][:2]), tuple(s["p"][-2:]))]
+        if drives:
+            roads = shapely.union_all([lines[j].buffer(segments[j].get("w", 100) / 20 + 0.5) for j in crossed])
+            done += street(s, lines[k], fronts, height, any(segments[j].get("br") for j in crossed), roads, now)
             continue
-        over = [lines[k].intersection(lines[above[j]]).centroid for j in tree.query(lines[k], predicate="crosses")]
-        fronts = [ends.get((False, at), []) for at in (tuple(s["p"][:2]), tuple(s["p"][-2:]))]
+        over = [lines[k].intersection(lines[j]).centroid for j in crossed]
         if not over or not all(fronts):
             continue
         floor = [np.nanmin([np.nanmin(height([line.interpolate(m).coords[0] for m in FRONT if m <= line.length])) for line in front]) for front in fronts]

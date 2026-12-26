@@ -21,10 +21,11 @@ const LAMP = 8;                      // m between the lamps
 const PLINTH = 0.85, PANELS = 3.1;   // m, where the pale panels on the walls of a tunnel begin and end
 const IN = { road: '#4a4a4c', line: '#d9d9d2', panel: '#cdc9bc', concrete: '#7d7a72', ceiling: '#55534e', bed: '#4f4a43', ...RAIL_COLOURS };
 const SKINS = { road: SKIN.road, line: SKIN.paint, panel: SKIN.panel, concrete: SKIN.wall, ceiling: SKIN.ceiling, bed: SKIN.bed, rust: SKIN.paint, rail: SKIN.paint, siding: SKIN.paint };
-/** How well a tunnel is lit d m from its mouth (negative). The drawn part ends in the dark. */
+/** m from the floor of a run to its ceiling. */
 const high = (run) => (run.rail ? OVER_TRACK : run.path ? HEADROOM : run.street ? STREET_HEADROOM : CEILING);
 /** How high its surface lies above its floor: a path goes on outside as high as it is there. */
 const lift = (run) => (run.path ? CYCLE_Y : ROAD_Y);
+/** How well a tunnel is lit d m from its mouth (negative). The drawn part ends in the dark. */
 const light = (d) => Math.min(1, Math.max(0, (d + 57) / 30)) * 0.85;
 
 export default {
@@ -136,12 +137,17 @@ export default {
       const hand = 0.5 / Math.hypot(b.x - a.x, b.z - a.z), post = (t, u) => u - t < hand && !free(t - hand) && !free(u + hand);
       for (let i = 0; i + 1 < cuts.length; i++) if (cuts[i + 1] - cuts[i] > 0.01 && !post(cuts[i], cuts[i + 1]) && free(Math.min(0.98, Math.max(0.02, (cuts[i] + cuts[i + 1]) / 2)))) openWall(run, cuts[i] ? between(a, b, cuts[i]) : a, cuts[i + 1] < 1 ? between(a, b, cuts[i + 1]) : b, side);
     }
-    /** Two tunnels side by side in one hall, but not level: a face up to the higher floor, and one up to the higher ceiling. */
+    /** Two tunnels side by side in one hall, but not level: a low wall along the higher floor, as outside, and a face up to the higher ceiling. */
     function step(run, a, b, side, next) {
-      const level = lift(run), other = [a, b].map((p) => (beyond(run, p, side, true) ?? next)), [na, nb] = other.map((q, i) => q.y - [a, b][i].y), up = lift(next.run) - level, roof = high(next.run), top = high(run);
-      const face = (a0, a1, b0, b1, colour) => { if (Math.max(a1 - a0, b1 - b0) > 0.03) inner.quad(at(a, a.hw * side, a.y + a0), at(b, b.hw * side, b.y + b0), at(b, b.hw * side, b.y + Math.max(b0, b1)), at(a, a.hw * side, a.y + Math.max(a0, a1)), light(a.d), light(b.d), colour); };
-      face(level, level + na + up, level, level + nb + up, IN.concrete);
-      face(Math.min(top, na + roof), top, Math.min(top, nb + roof), top, IN.concrete);
+      const level = lift(run), other = [a, b].map((p) => (beyond(run, p, side, true) ?? next)), [na, nb] = other.map((q, i) => q.y - [a, b][i].y), up = lift(next.run) - level, kerb = Math.min(na, nb) > 0.3 ? 0.6 : 0, roof = high(next.run), top = high(run);
+      const face = (a0, a1, b0, b1, o = 0, i = 0) => { if (Math.max(a1 - a0, b1 - b0) + i > 0.03) { const corners = [[a, o, a0], [b, o, b0], [b, o + i, Math.max(b0, b1)], [a, o + i, Math.max(a0, a1)]]; inner.quad(...corners.map(([p, off, y]) => at(p, (p.hw + off) * side, p.y + y)), light(a.d), light(b.d), IN.concrete, ...corners.map(([p, off, y]) => [p.d, (p.hw + off) * side, y])); } };
+      face(level, level + na + up + kerb, level, level + nb + up + kerb);
+      face(Math.min(top, na + roof), top, Math.min(top, nb + roof), top);
+      if (!kerb) return;
+      const ta = level + na + up + kerb, tb = level + nb + up + kerb;
+      face(ta, ta, tb, tb, 0, WALL); // its top, and the side towards the path
+      face(ta - kerb - 0.1, ta, tb - kerb - 0.1, tb, WALL);
+      walls.push([a, b, side, false, undefined, Math.min(CEILING, top)]);
     }
     /** At which shares between 0 and 1 does yes(t) change its answer? Looks at both ends and the middle. */
     function turns(yes) {
@@ -231,7 +237,7 @@ export default {
         const g = buildRibbons([{ xz, width: 1, y: 0, color }]), pos = g.attributes.position.array;
         // Corners come as (left a, left b, right a), (right a, left b, right b) per piece.
         for (let i = 0; i < pos.length / 18; i++) [0, 1, 0, 0, 1, 1].forEach((k, j) => {
-          const p = pts[i + k], o = middle(p) + (j === 0 || j === 1 || j === 4 ? -1 : 1) * (w ? w / 2 : p.hw - room), at = 18 * i + 3 * j;
+          const p = pts[i + k], o = middle(p) + (j === 0 || j === 1 || j === 4 ? -1 : 1) * (w ? w / 2 : p.hw - (p.snug ? Math.max(room, 0) : room)), at = 18 * i + 3 * j;
           // Square to the road as the walls are, so that no slit opens where two pieces meet.
           pos[at] = p.x + p.nx * o; pos[at + 1] = p.y + y; pos[at + 2] = p.z + p.nz * o;
         });

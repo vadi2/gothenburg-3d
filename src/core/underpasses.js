@@ -41,7 +41,7 @@ function along(p, m) {
   return [p[0] / 10, -p[1] / 10];
 }
 
-/** Whether (x, z) lies on the lanes of a street or the bed of a track, or up to `room` m beside it: over(x, z, room, decks, least). decks: also below one that lies on a bridge. but: streets that lead down themselves. least: not where the ground under its middle is lower than that, in m; a deck counts all the same. */
+/** Whether (x, z) lies on the lanes of a street or the bed of a track, or up to `room` m beside it: over(x, z, room, decks, least). but: streets left out, as they lead down themselves. decks: also below one that lies on a bridge. least: not where the ground under its middle is lower than that, in m; a deck counts all the same. */
 function streetsNear(segments, near, ground, but) {
   const grid = new Grid(20), far = 3;
   for (const s of segments) {
@@ -107,7 +107,7 @@ function dig(segments, { ground, owns = () => false, length, cut, sample }, kind
       for (const [here, there, first] of [[at[i].k, at[i + 1].k, true], [at[i + 1].k, at[i].k, false]]) nodes.set(here, [...(nodes.get(here) ?? []), { s: part, first, here, there }]);
     });
   }
-  const own = new Set(kind.on === ON_FOOT ? [] : tunnels.flatMap((s) => [0, s.p.length - 2].flatMap((i) => ways(key(s.p, i), 0).map((w) => w.s))));
+  const own = new Set(!kind.hill ? [] : tunnels.flatMap((s) => [0, s.p.length - 2].flatMap((i) => ways(key(s.p, i), 0).map((w) => w.s))));
   const over = streetsNear(local, near, ground, own), plans = [], other = new Grid(20), gone = new Set();
   /** Notes where path s lies, for blocked(). */
   const note = (s) => {

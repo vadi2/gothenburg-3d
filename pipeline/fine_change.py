@@ -11,7 +11,7 @@ import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from level_streets import pack_patches  # noqa: E402
 
-LEAST = 3  # cm: less is no change
+LEAST = 3  # cm: up to that is no change
 
 
 def read(path):
@@ -26,15 +26,15 @@ def read(path):
 
 def main(without, with_, target):
     (a, n), (b, _), (now, _) = (read(folder / "terrain-fine.bin") for folder in (without, with_, target))
-    none, changed = np.zeros((n + 1, n + 1), int), 0
-    for cell in a.keys() | b.keys():
-        d = b.get(cell, none) - a.get(cell, none)
-        if np.abs(d).max() > LEAST:
-            now[cell] = now.get(cell, none) + d
-            changed += 1
+    none = np.zeros((n + 1, n + 1), int)
+    moved = [c for c in a.keys() | b.keys() if np.abs(b.get(c, none) - a.get(c, none)).max() > LEAST]
+    if any(np.array_equal(now.get(c, none), b.get(c, none)) for c in moved):
+        sys.exit("your change is in the target already: a second time would double it")
+    for cell in moved:
+        now[cell] = now.get(cell, none) + b.get(cell, none) - a.get(cell, none)
     cells = np.array(sorted(c for c, v in now.items() if v.any()))
     (target / "terrain-fine.bin").write_bytes(pack_patches(cells, np.array([now[c] for c in cells]), n))
-    print(f"{changed} of {len(cells)} patches changed")
+    print(f"{len(moved)} of {len(cells)} patches changed")
 
 
 if __name__ == "__main__":

@@ -487,16 +487,17 @@ def main(data, raw):
     move += rock * (off[row, col] - move)
     print(f"{(rock > 0.5).sum() * fine * fine / 1e4:.1f} ha of rock faces and yards")
 
-    # In front of an underpass the paths go down to its floor. The streets beside and above it stay where they are, with their pavements.
+    # In front of an underpass the paths, or the street if it is one's tunnel, go down to its floor. The other streets beside and above it stay where they are, with their pavements.
     far, i = cKDTree(D).query(Q, distance_upper_bound=down[1].max() + BANK[1])
     i = np.minimum(i, len(D) - 1)
     dig = old + move - down[2][i]
-    lanes = cKDTree(P[drive > 0]).query(Q, k=8, distance_upper_bound=20)
-    clear = (lanes[0] - np.append(W[drive > 0], 0)[np.minimum(lanes[1], (drive > 0).sum())]).min(axis=1) - fine / 2  # that far, or the edge sags
+
+    def room(on):  # m to the nearest of these streets and tracks
+        far, j = cKDTree(P[on]).query(Q, k=8, distance_upper_bound=20)
+        return (far - np.append(W[on], 0)[np.minimum(j, on.sum())]).min(axis=1) - fine / 2  # that far, or the edge sags
+
     # Where a street goes down itself, it is only the others that stay
-    others = (drive > 0) & ~np.isin(K, down[4])
-    lanes = cKDTree(P[others]).query(Q, k=8, distance_upper_bound=20)
-    clear = np.where(down[4][i] < 0, clear, (lanes[0] - np.append(W[others], 0)[np.minimum(lanes[1], others.sum())]).min(axis=1) - fine / 2)
+    clear = np.where(down[4][i] < 0, room(drive > 0), room((drive > 0) & ~np.isin(K, down[4])))
     dig = np.where(np.isfinite(far), np.maximum(dig, 0) * down[3][i] * (1 - smooth(np.maximum(far - down[1][i] - VERGE - fine * 0.6, 0) / np.clip(np.maximum(dig, 0) * 2.2, *BANK))) * smooth(clear / fine), 0)
     for s in segments:  # the hill over a street's tunnel stays: its front is a wall
         if s.get("fl") and s["c"] in STREETS:

@@ -25,15 +25,18 @@ const paths = () => segments.filter((s) => s.t === 'road' && PATHS.has(s.c)).red
 const long = segments.filter((s) => s.fl).map((s) => length(s.p)), measured = long.length, before = paths();
 const T = findTrenches(segments, { ground, owns: (s) => plan.owned.has(s) }), { runs } = T.underpasses, tubes = runs.filter((r) => r.tube);
 
-const places = { Klippan: [-2573, 1144], Oscarsleden: [-3303, 1922], Ullevigatan: [1407, -16], Lundbyleden: [-707, -1349], Sofierogatan: [1840, 1585], 'Munkebäcks Allé': [3448, -1628] }, near = ([x, z]) => tubes.some((t) => t.pts.some((q) => Math.hypot(q.x - x, q.z - z) < 25));
+const places = { Klippan: [-2573, 1144], Oscarsleden: [-3303, 1922], Ullevigatan: [1407, -16], Lundbyleden: [-707, -1349], Sofierogatan: [1840, 1585], 'Munkebäcks Allé': [3448, -1628] }, near = ([x, z], kind = 'path') => tubes.some((t) => t[kind] && t.pts.some((q) => Math.hypot(q.x - x, q.z - z) < 25));
 const e6 = [ground(1857, 1611), ground(1874, 1677)];
 const missing = Object.keys(places).filter((k) => !near(places[k]));
-check('the measured underpasses are there', tubes.length >= 10 && !missing.length, `${tubes.length} of ${measured}, ${missing.length ? `without ${missing.join(', ')}` : 'the busiest among them'}`);
+check('the measured underpasses are there', tubes.length >= 16 && !missing.length, `${tubes.length} of ${measured}, ${missing.length ? `without ${missing.join(', ')}` : 'the busiest among them'}`);
 check('the E6 lies as high as it was measured above Sofierogatan, 12.7 m, and south of it, 13.9 m', Math.abs(e6[0] - 12.7) < 0.5 && Math.abs(e6[1] - 13.9) < 0.5, `${e6.map((y) => y.toFixed(1)).join(' and ')} m`);
-// Ordinary streets: through a hill, and twice under a highway with the cycle path beside it. Almedalsvägen passes below a bridge on level ground, and is no tunnel.
-const drives = { Solhusgatan: [3426, 3403], Otterklintsvägen: [-3930, 2430], Banehagsgatan: [-3447, 2081], 'the cycle path beside it': [-3444, 2077] }, undug = Object.keys(drives).filter((k) => !near(drives[k])), high = tubes.filter((t) => t.street).map((t) => Math.min(...t.pts.map((q) => q.depth)));
+// Ordinary streets: through a hill, and twice under a highway, at Banehagsgatan with the cycle path beside it. Almedalsvägen passes below a bridge on level ground, and is no tunnel.
+const drives = { Solhusgatan: [3426, 3403], Otterklintsvägen: [-3930, 2430], Banehagsgatan: [-3447, 2081], 'the cycle path beside it': [-3444, 2077] }, undug = Object.keys(drives).filter((k) => !near(drives[k], k.startsWith('the') ? 'path' : 'street')), high = tubes.filter((t) => t.street).map((t) => Math.min(...t.pts.map((q) => q.depth)));
 check('streets go through their short tunnels', !undug.length && high.length >= 3 && Math.min(...high) > STREET_HEADROOM + 0.1, `${undug.length ? `without ${undug.join(', ')}` : `${high.length} of them`}, ${Math.min(...high).toFixed(2)} m from the floor to the ground above at least`);
 check('Almedalsvägen goes on below the bridge', !segments.some((s) => s.n === 'Almedalsvägen' && s.tu), 'no tunnel');
+// The path lies almost a metre higher than the street beside it: it may not hang over the lanes, nor leave a gap.
+const shared = tubes.filter((t) => !t.street && Math.hypot(t.pts[0].x + 3444, t.pts[0].z - 2077) < 30).flatMap((t) => t.pts.filter((q) => q.d < -0.5)), aside = shared.map((q) => { const s = T.at(q.x + q.nx * -q.hw, q.z + q.nz * -q.hw, true, T.at(q.x, q.z, true)?.run, 1); return s?.run.street ? s.off - s.hw : NaN; });
+check('the cycle path beside Banehagsgatan ends where the street does', shared.length > 4 && aside.every((d) => Math.abs(d) < 0.15), `${aside.map((d) => d.toFixed(2)).join(' ')} m between them`);
 const bank = ground(1863, 1586), steps = ground(2243, 2450);
 check('the bank lies on the underpass at Sofierogatan, and the ground by the steps at Sankt Sigfridsgatan stays up', bank > 9.5 && steps > 10, `${bank.toFixed(1)} m, at least 9.5, and ${steps.toFixed(1)} m, at least 10`);
 check('cutting the paths loses none of them', Math.abs(paths() - before) < 5, `${(paths() - before).toFixed(1)} m of ${Math.round(before)}`);
