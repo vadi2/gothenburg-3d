@@ -20,8 +20,10 @@ Most walls are drawn twice, once for each face. What they are made of is from th
 | Västra, Djurgården, Bräcke, Tåns, Örgryte nya, the Jewish ones | **assumed** to be rough blocks too: no source found on what they are made of. Some of the small ones have mostly a fence | plain posts |
 
 ## The portals in Stampgatan
-- After C. W. Carlberg's drawings of 1797, of sandstone blocks with deep joints. The main one is a temple front with a marble tablet, **TÄNK PÅ DÖDEN**, on the axis of the chapel.
-- Read off a photo of the Church of Sweden, with the wall as the measure: opening 2.5 m wide and 2.7 m high, pillars about 1 m, 4.5 m to the top, 5.7 m from eave to eave.
+- After C. W. Carlberg's drawings of 1797, of sandstone blocks. The main one is a temple front with a marble tablet, **TÄNK PÅ DÖDEN**, on the axis of the chapel.
+- Read off the photo in the Church of Sweden's news of the repair in 2024 (svenskakyrkan.se/gbs/nyheter/portalen-med-budskapet-tank-pa-doden-renoveras), with the wall and the opening as the measure: opening 2.5 m wide
+  and 2.7 m high, pillars just under 1 m, 4.5 m to the top without the cross, about 4.9 m from eave to eave. A pillar is a broad stack of eight blocks and, beside the opening, a narrower one that stands back about 10 cm (estimated),
+  level with the smooth gable. The joints are thin. Ochre stones below, pinkish grey ones above, all stained, green at the foot. The tablet is 1.3 x 0.6 m, close above the opening; a dark stone cross on the ridge.
 - Its two neighbours have no gable; each carries iron oil lamps. The southern one was built later, with six courses and a cornice.
 - Gates: upright bars, a row of arches along the top, rings under it and near the ground.
 
