@@ -26,7 +26,9 @@ x 6000 to 6362, z -4180 to -3080. `pipeline/far/utby-east.json` and `utby-yards-
 - **Seen or measured**: outlines and eaves of the base map; roofs, dormers, car parks, containers, stacks and walls on the photo of 2025. Four sheds that the base map lacks were traced on the photo: (6227.5,-3574.5), (6312,-3565.8), (6262.8,-3532), (6144.5,-3315).
 - **The rows** round the green have homes of 7.7 m in one and a half floors, steep tiled roofs and two dormers of sheet to a home, towards the garden.
 - **Guesses**: all walls (pale and yellow plaster in turn), the heights of the four sheds and of the walls of the scrap yards, which container has which colour.
-- **Streets, drives and patios** between the homes, z -4030 to -3640: `far_paving.py`, off five photos (`src/yards/far/utby-east-paving.js`, written by the script). Which is slabs and which asphalt is its guess. Traced by hand (`utby-east.js`): the street north of the rows with its six drives, the avenue's two lanes and the street in the south.
+- **Streets, drives and patios** between the homes, z -4030 to -3640: `far_paving.py`, off five photos (`src/yards/far/utby-east-paving.js`, written by the script). Which is slabs and which asphalt is its guess, but for the places in `asphalt` in `pipeline/far/utby-east.json`, set by hand. Traced by hand (`utby-east.js`): the street north of the rows with its six drives, the avenue's two lanes and the street in the south.
+- **The avenue** has a strip of lawn with trees between its lanes. The photo reader takes the worn ground there for asphalt: `unpaved` in `pipeline/far/utby-east.json`.
+- **The nursery school** (6114,-3921) has three wings side by side, each with a ridge, in place of the one outline of the base map (`more`); two floors, seen on its lower side. The game's ground there is 8 to 16 m above the city's survey, and steeper, so its wings stand like steps. When the ground is right they will stand level by themselves.
 - **Left**: the heaps of scrap and of wood (one plain box before), the wagons on the sidings.
 
 ## The solar park (T66)
@@ -35,12 +37,12 @@ x 5620 to 6135, z -3335 to -3180, west of the scrap yard: `src/features/solar-pa
 - **Guesses**: the slope (19 degrees) and the height (0.8 to 2.2 m), from the shadow of a row; the posts. The fence is missing.
 
 ## Partille east of x 6000 (T66)
-x 6000 to 6362, z -3060 to -2530: works by the river, the motorway, and the west of Partille south of it. `pipeline/far/partille-west-houses.json`, a list by hand as `stensjon-far.json`; `src/buildings/districts/partille-west.js`, `src/yards/far/partille-west.js`. 116 plain boxes until 26 December. No survey of the city reaches here.
+x 6000 to 6362, z -3060 to -2538 (south of that they are of `savedalen-north`): works by the river, the motorway, and the west of Partille south of it. `pipeline/far/partille-west-houses.json`, a list by hand as `stensjon-far.json`; `src/buildings/districts/partille-west.js`, `src/yards/far/partille-west.js`. 116 plain boxes until 26 December. No survey of the city reaches here.
 - **Outlines**: OpenStreetMap and Microsoft's, from Overture Maps. South of z -2735 those of OpenStreetMap lay 1 m east and 2.8 m north of the houses in the photo of 2021 (the median of 84 of them): moved. Large buildings are cut where their roofs change. 71 garages, annexes, sheds and small halls that the map lacks were traced on the photo.
 - **Seen on the photo of 2021** (it covers more of Partille than the one of 2025): colours and shapes of the roofs, by eye for 50 villas; hedges, by hand in `pipeline/far/hedges/partille-west.json`, as there is no survey of them; car parks and which bays were taken; playgrounds; tent halls, tanks, containers.
 - **Heights**: off the shadows for the large buildings, about 1 m of shadow to the north for 1 m of height; for the villas a guess by size and kind of roof.
 - **The rows** x 6070 to 6124 have homes of 5.9 m, counted by their canopies; doors to the paths between them, gardens on the other side.
-- **Guesses**: all walls, and the front doors of the three houses of flats. In the scrap yard only how close the old vehicles stand is seen, not which one stands where.
+- **Guesses**: all walls, and the front doors of the three houses of flats. In the scrap yard only how close the old vehicles stand is seen, not which one stands where. The game's cars stand there, too new for scrap.
 - **Streets, drives and patios** (`src/yards/far/partille-west-ways.js`): the map beyond the edge has only the motorway and the main street here, so the four streets of the villas, the lanes and the paths between the rows were traced on the photo, with their width: 7.5 m for the street west of the villas, 5.2 m for the three across. So were the drives, which cars stood on them, the slabs and three dug beds.
 - **By each door of the rows** stands a shed under a roof that reaches to the wall, 2.5 m wide and 3 m from it: seen. Its height, its boards, the fences between the gardens and how deep each patio is are guesses.
 - **Left**: the hall across x 6000 at z -3005 (T56's ground), houses that reach over the end of the drawn ground at x 6368.

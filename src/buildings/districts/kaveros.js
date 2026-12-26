@@ -11,7 +11,7 @@ const home = (walls, felt, more) => ({ style: LAMELLA, walls: [].concat(walls), 
 const brick = (felt, more) => home(RED, felt, { brick: 1, ...more });
 const sheeted = (sheet, more) => brick(undefined, { sheet, ...more });
 /** Twelve floors under a skirt of sheet round a dark roof. */
-const tower = (sheet) => ({ style: LAMELLA, walls: RED, brick: 1, grounded: 1, skirt: [2.6, 3.4, '#4c4a4b'], sheet, stack: 0, noPlant: 1, balcony: rails('#cfd6da', { every: 2, min: 21 }) });
+export const tower = (sheet) => ({ style: LAMELLA, walls: RED, brick: 1, grounded: 1, skirt: [2.6, 3.4, '#4c4a4b'], sheet, stack: 0, noPlant: 1, balcony: rails('#cfd6da', { every: 2, min: 21 }) });
 /** The long house in fourteen parts: ribbons of windows in orange sheet to the outside, white panels and open galleries to its yards. */
 const YARDS = [[-2670, -4715], [-2690, -4715], [-2650, -4715], [-2670, -4695], [-2670, -4735], [-2640, -4745], [-2640, -4730], [-2640, -4765], [-2640, -4780], [-2640, -4795], [-2665, -4835], [-2675, -4820], [-2650, -4835], [-2680, -4812],
   [-2592, -4870], [-2592, -4840], [-2592, -4855], [-2592, -4885], [-2592, -4900], [-2607, -4870], [-2577, -4870]];

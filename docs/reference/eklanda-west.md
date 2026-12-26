@@ -26,4 +26,4 @@ Hage, Skog and Gård are described with pictures by their landlord, molndalsbost
 
 ## Not there
 
-- The streets. Beyond the map they are only a grey tint of the ground until they are added to `LIVED` in `pipeline/build_outskirts.py`.
+- Pavements, kerbs and lines on the streets. The streets lie as plain asphalt, 5.5 m wide and Eklanda Lund 8 m with its pavement (`LAID` in `pipeline/far_yards.py`), where `src/features/outskirts.js` draws none; once it does, run the script again.

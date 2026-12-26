@@ -7,3 +7,6 @@ export const ROWS = [
   [988.8, -3644.5, 984.7, -3625, 8, 348, 50],
   [982.1, -3612.6, 976.2, -3584.2, 12, 348, 35],
 ];
+
+/** Trees of far-trees.txt that would stand on the path along the wood. */
+export const FELLED = [[881, -3667], [858, -3628], [867.5, -3643.5]];
