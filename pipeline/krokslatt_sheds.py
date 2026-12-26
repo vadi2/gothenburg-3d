@@ -23,8 +23,9 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... bifrost.json   (Bifrost in Mölndal beyond the southern edge, docs/reference/bifrost.md)
        ... gruvgatan.json   (Gruvgatan in Högsbo beyond the southern edge, docs/reference/gruvgatan.md)
        ... slatta-damm-sheds.json   (docs/reference/slatta-damm.md)
-       ... molndal-edge-south.json   (east of the river at the southern end of the same ground, same page)
+       ... gamlestaden-lunden-sheds.json   (Stampen, Olskroken, Gamlestaden, Bagaregården and Lunden, docs/reference/bagaregarden.md)
        ... molndal-edge-sheds.json   (between Krokslätt and the motorway's far side, docs/reference/molndal-edge.md)
+       ... molndal-edge-south.json   (east of the river at the southern end of the same ground, same page)
        ... lackareback.json   (beyond the map's corner in Mölndal, docs/reference/lackareback.md)
        ... rya.json, rya-works.json, rya-sewage.json, rya-tanks.json   (Rya beyond the western edge, docs/reference/rya.md)
        ... brunnsbo-hills.json   (behind Brunnsbo, after beyond_edge.py ... brunnsbohills, docs/reference/brunnsbo.md)
@@ -49,7 +50,8 @@ from roof_colours import middle_m
 
 
 def shape(b):
-    return shapely.make_valid(shapely.Polygon(np.array(b["r"][0]).reshape(-1, 2)))
+    walls, *yards = (np.array(ring).reshape(-1, 2) for ring in b["r"])
+    return shapely.make_valid(shapely.Polygon(walls, yards))  # a shed in a yard is not inside the house
 
 
 def shift_houses(houses, roofs, moved):
