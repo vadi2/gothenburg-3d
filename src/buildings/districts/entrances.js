@@ -81,8 +81,8 @@ export function settle(buildings) {
   return giveDoors(buildings, [...mapped, ...measured, ...BY_HAND].flat());
 }
 
-/** `doors`: [x, z, x, z, ...] in metres, each on a wall. Every house that gets one has these doors and no others. */
-export function giveDoors(buildings, doors) {
+/** `doors`: [x, z, x, z, ...] in metres, each on a wall. Every house that gets one has these doors and no others; as `field` 'pathDoors' only the walls that get one do, see path-doors.js. */
+export function giveDoors(buildings, doors, field = 'doors') {
   let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity;
   for (let i = 0; i < doors.length; i += 2) { west = Math.min(west, doors[i]); east = Math.max(east, doors[i]); north = Math.min(north, doors[i + 1]); south = Math.max(south, doors[i + 1]); }
   const reach = 200; // no house is longer than that
@@ -106,7 +106,7 @@ export function giveDoors(buildings, doors) {
     own.set(house, [...(own.get(house) ?? []), doors[i], doors[i + 1]]);
     room.set(house, Math.max(room.get(house) ?? 0, best.L));
   }
-  for (const [b, list] of own) if (!NO_HOUSE.has(b.c) && !STAIRWELLS.has(b.look) && b.h > LOW && room.get(b) >= SHORT) b.doors = list;
+  for (const [b, list] of own) if (!NO_HOUSE.has(b.c) && !STAIRWELLS.has(b.look) && b.h > LOW && room.get(b) >= SHORT) b[field] = list;
   return 0; // it sets no looks
 }
 
