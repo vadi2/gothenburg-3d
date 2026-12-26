@@ -233,7 +233,11 @@ async function build(ctx, { add, pause: rest }) {
   }), 'outskirts');
   // From here on the ring is there: the ground beyond the height grid makes way, and the map colours what is left of it.
   for (const { geometry } of terrain.children) if (foldApron(geometry.attributes.position.array, inner)) { geometry.attributes.position.needsUpdate = true; geometry.computeBoundingSphere(); }
-  inner.beyond = ring.heightAt;
+  // On a street one rides on the street: it lies up to 0.8 m above the ground, or it would flicker from the air.
+  inner.beyond = (x, z) => {
+    const lane = ctx.farLane(x, z), ground = ring.heightAt(x, z);
+    return lane && lane.dist < lane.seg.width / 2 ? Math.max(ground, drawnAt(x, z) + liftOf(out(x, z), Math.max(0, data.widths.findIndex((w) => Math.abs(w - lane.seg.width) < 0.01)))) : ground;
+  };
   inner.drawnAt = drawnAt;
   inner.surfaceAt = surfaceAt;
   const { beyondMap, beyondArea } = beyondUniforms(THREE);
@@ -515,6 +519,9 @@ function hedgeTile(x, z) {
   return HEDGED.some((area) => inside(area, x, z)) ? 16 + HEDGE_TILES + field(x) * FIELDS + field(z) : 0;
 }
 
+/** How high above the ground a street of this kind lies, so many m beyond the map. */
+const liftOf = (out, kind) => 0.25 + Math.min(out / 2000, 1) * 0.6 - kind * 0.015;
+
 /** Streets as ribbons on the ground and hedges as strips with two sides and a top, one geometry of each per eighth of the land around.
  * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
 export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, out, pause, surveyed = () => false, surfaceAt = drawnAt) {
@@ -562,7 +569,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
         if (i === last) idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
         return;
       }
-      const lift = meets ? ROAD_Y - 0.03 : 0.25 + Math.min(out(x, z) / 2000, 1) * 0.6 - kind * 0.015, k = pos.length / 3; // where two meet, the larger one lies on top
+      const lift = meets ? ROAD_Y - 0.03 : liftOf(out(x, z), kind), k = pos.length / 3; // where two meet, the larger one lies on top
       normalAt(x, z, up);
       for (const side of [-1, 1]) {
         const y = level([x + nx * side, z + nz * side]), middle = level([x, z]);
