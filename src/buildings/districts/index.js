@@ -171,6 +171,7 @@ import * as gulmarevagen from './gulmarevagen.js';
 import * as gulmarevagenNorth from './gulmarevagen-north.js';
 import * as tuveWorks from './tuve-works.js';
 import * as tuvevagenVillas from './tuvevagen-villas.js';
+import * as tuveNorth from './tuve-north.js';
 import * as tuvevagenWorks from './tuvevagen-works.js';
 import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as slattaDammNorth from './slatta-damm-north.js';
@@ -345,6 +346,7 @@ const DISTRICTS = [
   kortedala,
   tynnered,
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
+  tuveNorth, // before grimmeredAnnexes, for the shape of its annexes, and before easternEstates
   easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
   grimmeredAnnexes,
   grimmeredSolar,
