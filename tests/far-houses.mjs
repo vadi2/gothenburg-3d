@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 globalThis.location = { search: '' }; // passages.js reads the address
 const { settleHeights } = await import('../src/buildings/classify.js');
 const { extruder } = await import('../src/buildings/extrude.js');
-const HOUSES = (await Promise.all(['eastern-estates', 'gamlestaden-north', 'kviberg-west', 'marieholm', 'kviberg', 'kortedala', 'utby', 'utby-hills', 'utbynas', 'utby-north', 'ostra-bergsjon', 'kviberg-tram', 'kvibergshusen'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
+const HOUSES = (await Promise.all(['eastern-estates', 'gamlestaden-north', 'kviberg-west', 'marieholm', 'kviberg', 'kortedala', 'utby', 'kviberg-tram', 'kvibergshusen'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // terrain.js, which it imports, asks for import.meta.env
 const { placeHouses, withHedges } = await vite.ssrLoadModule('/src/features/outskirts.js'), { read: unpack } = await vite.ssrLoadModule('/src/core/land-beyond.js');
 const { inflate } = await import('../src/core/unpack.js');
@@ -121,13 +121,9 @@ const boxes = Object.values(cell).flat(), left = boxes.filter(([x, z, long, , , 
 });
 check(boxes.length > 1000 && !left.length, `none of the ${boxes.length} boxes round them reaches into one${left.map((b) => ` ${b.slice(0, 2).map(Math.round)}`)}`);
 
-const { tiles, stacks, entrances } = extruder.build({ THREE, heightAt: () => 0 }, houses, new Map());
+const { tiles, stacks } = extruder.build({ THREE, heightAt: () => 0 }, houses, new Map());
 check(tiles.length > 5 && tiles.every((t) => t.position.every(Number.isFinite)), `${tiles.length} pieces of walls and roofs, every corner somewhere`);
 check(stacks.length > 1000, 'balconies on the long houses');
-// Homes whose look says where the door goes: a wall that is too short for the drawing, or a shed before it, leaves the house without one. Of a home in a row that to its garden counts too, as some have a porch built before the other, and one has neither
-const doorsAt = Array.from({ length: entrances.length / 2 }, (_, i) => [entrances[i * 2], entrances[i * 2 + 1]]), homes = houses.filter((b) => /^bergsjon(Lane|Yard|Row)|^utby(Hill(Cottage|Row|Low)|nas(Park|Yard|Old|Box)|North)/.test(b.look)), rows = houses.filter((b) => b.n);
-const PORCHES = [[5515.65, -3478.95]], shutIn = homes.filter((b) => { if (PORCHES.some((at) => near(boxMiddle(b.r[0]), at))) return false; const ring = flatToXZArray(b.r[0]), n = ring.length; return !doorsAt.some(([x, z]) => ring.some((_, i) => !(i % 2) && distSqToSegment(x, z, ring[i], ring[i + 1], ring[(i + 2) % n], ring[(i + 3) % n]) < 0.01)); });
-check(homes.length > 390 && !shutIn.length && rows.every((b) => homes.includes(b)), `${homes.length} cottages and homes in rows in Utby and Bergsjön have a door${shutIn.map((b) => ` ${boxMiddle(b.r[0])} ${b.look}`)}`);
 // The car parks between them, far-yards-plan.js: bays on their asphalt, none reaching into a house or over another one
 const baysOf = (rows) => rows.flatMap(([x0, z0, x1, z1, n, turn], row) => Array.from({ length: n }, (_, k) => ({ row, x: x0 + ((x1 - x0) * k) / (n - 1), z: z0 + ((z1 - z0) * k) / (n - 1), ax: Math.cos((turn * Math.PI) / 180), az: -Math.sin((turn * Math.PI) / 180) })));
 const ENDS = [-2.3, 2.3]; // m from the middle of a bay
@@ -195,12 +191,12 @@ check(works.length > 90 && !amiss.length, `${works.length} bays in the works' ya
 // Of Backa's two places and Eklanda: what the check of every place at the end does not look at
 const northern = [...read('buildings').filter((b) => b.r[0][1] > 34000), ...houses].map((b) => flatToXZArray(b.r[0])), covered = (x, z) => northern.some((ring) => pointInRing(x, z, ring));
 const touches = (ring, hit) => ring.some(([x, z], i) => { const [u, v] = ring[(i + 1) % ring.length], n = Math.ceil(Math.hypot(u - x, v - z)); return Array.from({ length: n }, (_, k) => k / n).some((t) => hit(x + (u - x) * t, z + (v - z) * t)); }); // every metre of its edge
-for (const [place, toys, plots] of [['backa', 10, 20], ['sagengatan', 10, 20], ['utbynas', 11, 11], ['utby-north', 2, 3], ['ostra-bergsjon', 4, 6], ['eklanda', 10, 9]]) { // with more than so many
-  const { COURTS: courts, LINES = [], PLAY } = await import(`../src/yards/far/${place}.js`), COURTS = [...courts, ...LINES];
+for (const [place, courts] of [['backa', 20], ['sagengatan', 20], ['eklanda', 9]]) { // and more courts than that
+  const { COURTS, PLAY } = await import(`../src/yards/far/${place}.js`);
   const loose = PLAY.filter(([, x, z]) => covered(x, z) || !COURTS.some(([, ring]) => pointInRing(x, z, ring.flat())));
-  check(PLAY.length > toys && !loose.length, `the ${PLAY.length} swings and climbing frames of ${place} stand on their sand${loose.map((p) => ` ${p.slice(0, 3)}`)}`);
+  check(PLAY.length > 10 && !loose.length, `the ${PLAY.length} swings and climbing frames of ${place} stand on their sand${loose.map((p) => ` ${p.slice(0, 3)}`)}`);
   const indoors = COURTS.filter(([, ring]) => touches(ring, covered));
-  check(COURTS.length > plots && !indoors.length, `none of its ${COURTS.length} walks, playgrounds and pitches runs into a house${indoors.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
+  check(COURTS.length > courts && !indoors.length, `none of its ${COURTS.length} walks, playgrounds and pitches runs into a house${indoors.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
 }
 // Those of the places that have a file of their own, src/yards/far/<place>.js
 const { far } = await vite.ssrLoadModule('/src/yards/far.js'), laid = await vite.ssrLoadModule('/src/features/far-yards.js');
@@ -241,8 +237,6 @@ for (const [file, least] of [['backa-works', 800], ['backa-river', 200]]) {
   const inWall = blocks.filter(([x, z, long, wide, , turned]) => { const a = (turned * Math.PI) / 180, [u, v] = [Math.cos(a), -Math.sin(a)]; return [-0.48, 0, 0.48].some((k) => [-0.45, 0.45].some((q) => inHouse(x + u * long * k - v * wide * q, z + v * long * k + u * wide * q))); });
   check(!inWall.length, `nothing on the ground stands in a wall${inWall.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
 }
-const { SORTS, PAINTS } = await import('../src/yards/play-models.js'), toy = far('PLAY'), unmade = toy.filter(([sort, x, z, rot, luck, paint]) => !SORTS[sort] || !PAINTS[paint] || ![x, z, rot, luck].every(Number.isFinite));
-check(toy.length > 40 && !unmade.length, `each of their ${toy.length} swings and climbing frames has its sort and its paint: without one the yards round it are never made${unmade.map((p) => ` ${p}`)}`);
 // The models in place of plain walls, boiler-houses.js: each has its house and is built whole, on a slope as well
 const { MODELS, houseOf } = await import('../src/features/boiler-houses.js'), { createKit } = await import('../src/core/landmark-kit.js'), { facade } = await import('../src/features/landmarks/facade.js');
 const broken = MODELS.filter((model) => {

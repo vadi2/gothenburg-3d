@@ -28,3 +28,5 @@ export const COURTS = [
   [SAND, at(5080, -4994, 5083.5, -4989)], [SAND, at(5087, -4992.5, 5097, -4984.5)], [SAND, at(5080, -4986, 5086, -4978)], [SAND, at(5097.5, -4983.5, 5105, -4976)],
   [GREEN, at(5828.5, -4863, 5842.5, -4849.5)], [BLUE, [[5829.5, -4848], [5842.5, -4848], [5842.5, -4838], [5837, -4831], [5829.5, -4831]]], [BLUE, oval]]; // the play yards before the slab blocks and the cage in the schoolyard
 export const PLAY = [['tower', 5092, -4988.5, 0.3, 0.5, 0], ['swings', 5101.2, -4979.7, 0.1, 0.4, 0], ['sandpit', 5083, -4982, 0.1, 0.5, 3], ['tower', 5833.5, -4836, 0.2, 0.7, 1], ['nest', 5835.5, -4843.5, 0.5, 0.4, 1]];
+// Trees of far-trees.bin in a house or a hedge that was not there when it was made
+export const FELLED = [[5175.5, -5005.5], [5241.5, -5140.5], [5437.5, -5125.5], [5464.5, -5131.5], [5193.5, -5006.5], [5869.5, -4895.5], [5910.5, -4871.5]];

@@ -20,3 +20,5 @@ export const COURTS = [
 ];
 export const LINES = [[BLUE, round(5117.2, -4243.7, 2.1)], [BLUE, round(5122.8, -4240.6, 1)], [BLUE, round(5129, -4236.7, 2.1)]];
 export const PLAY = [['tower', 5106.8, -4225, 0.4, 0.5, 2], ['swings', 5118, -4230.5, 0.8, 0.4, 2], ['bar', 5101.5, -4229, 0.4, 0.3, 1]];
+// Trees of far-trees.bin in a house or a hedge that was not there when it was made
+export const FELLED = [[5089.5, -4498.5]];

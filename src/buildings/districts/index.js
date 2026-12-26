@@ -370,6 +370,10 @@ import * as hokalla from './hokalla.js';
 import * as tuveTop from './tuve-top.js';
 // T66
 // T67
+import * as savedalen from './savedalen.js';
+import * as vallhamra from './vallhamra.js';
+import * as ljungkullen from './ljungkullen.js';
+import * as brudaremossen from './brudaremossen.js';
 // T68
 import * as eastEdge from './east-edge.js';
 // T69
@@ -467,6 +471,7 @@ const DISTRICTS = [
   tuveTop,
   // T66
   // T67
+  savedalen, vallhamra, ljungkullen, brudaremossen,
   // T68
   eastEdge, // before grimmeredAnnexes, for the roofs of its annexes
   // T69

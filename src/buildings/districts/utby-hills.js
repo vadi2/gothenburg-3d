@@ -57,7 +57,11 @@ export const fjallboHome = (wall, more) => ({ style: LAMELLA, walls: [wall], roo
 export const YELLOW = '#e3d9ae', GREEN = '#b3bcae';
 
 // Middle of each house (x east, z south, metres) and its look
+/** A porch before two homes of a row on Lemmingsgatan's lanes: a door for each, and windows between. That it is shared is seen from above, what its front looks like is a guess. */
+const PORCH = wooden(FRANTORP[0], { terrace: { unit: 12, white: TRIM, fronts: [{ to: turned([1, 0], (LANES.East * Math.PI) / 180), parts: [{ door: '#7a5238', u: 1.6, w: 0.95, glass: 1 }, pane(2, 3.6, 1.6, [1.2, 2.3]), pane(2, 6.8, 1.6, [1.2, 2.3]), { door: '#7a5238', u: 9.6, w: 0.95, glass: 1 }] }] } });
+
 const { LOOKS: OWN, named: HOUSES } = nameLooks('utbyHill', [
+  [5520.85, -3479.25, PORCH],
   [5519.2, -3960.9, fjallboHome(YELLOW)], [5530.1, -3913.3, fjallboHome(GREEN)], [5528.4, -3875.5, fjallboHome(YELLOW)], [5537.6, -3844.2, fjallboHome(YELLOW)], [5548.6, -3795.5, fjallboHome(YELLOW)], [5548.5, -4008.2, fjallboHome(GREEN, { boxes: 0 })],
   // The house with shops on the ground floor at the roundabout, and the long one by Fjällbo's lane under orange tiles and solar panels: the walls are a guess
   [5490.4, -3414.9, { style: LAMELLA, walls: ['#d9cdb0'], roof: 'gabled', pitch: 0.3 }], [5352.4, -3795.8, { style: LAMELLA, walls: ['#e2ddcf'], roof: 'hipped', pitch: 0.5 }],
