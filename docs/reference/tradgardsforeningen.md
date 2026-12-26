@@ -44,7 +44,7 @@ Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with 
 - **Fence** all round: wrought iron at the gates and along Slussgatan, elsewhere wooden slats between iron posts, 1904 (w).
 - The gatehouse and seed shop at Slussgatan are pale ochre with dark brown details (w).
 
-**Built since:** the main paths are 4 m wide, smooth and pink-grey with a sharp grass edge, those of the rose gardens stay narrow (`src/core/garden.js`); globe lamps on dark red posts with green leaves.
+**Built since:** the main paths are 4 m wide, smooth and pink-grey with a sharp grass edge, those of the rose gardens stay narrow (`src/core/garden.js`); globe lamps on dark red posts with green leaves; the fences and the gate at Södra Vägen ([iron-fences](iron-fences.md)).
 
 **Tree heights and places (T46):** two trees in three have their height from the canopy height map of Meta and WRI (`pipeline/canopy.py`); the rest,
 which it doesn't show, are small. Crowns that nobody had mapped have a tree. Along the moat most are 10 to 16 m tall and stand close. Crowns cover 61% of the canopy that map

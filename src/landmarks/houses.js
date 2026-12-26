@@ -16,7 +16,7 @@ let kit = null;
 
 /**
  * Model house `i` of the list. { x, z, rot, ring } as in modelSite(), `level` = height of its door, `blocks` = gateways through it.
- * Returns { house, details, bays }: the first two each { arrays, sphere, ground, colliders, footings }; details = null without `fine`; bays: { x, z, nx, nz, w }, its shop windows in the world.
+ * Returns { house, details, bays }: the first two each { arrays, sphere, ground, colliders, footings }; details = null without `fine`; bays: { x, z, nx, nz, w, back }, its shop windows in the world, `back` m behind the wall.
  */
 export function modelHouse({ i, x, z, rot, ring, level, blocks }, heightAt, quality) {
   kit ??= createKit();
@@ -38,7 +38,7 @@ export function modelHouse({ i, x, z, rot, ring, level, blocks }, heightAt, qual
     f.done();
   });
   if (blocks.length) for (const part of [house, details]) if (part) carve({ BufferAttribute }, part.geometry, blocks);
-  return { house: plain(house), details: details && plain(details), bays: bays.map((v) => ({ x: x + v.x * cos + v.z * sin, z: z - v.x * sin + v.z * cos, nx: v.nx * cos + v.nz * sin, nz: v.nz * cos - v.nx * sin, w: v.w })) };
+  return { house: plain(house), details: details && plain(details), bays: bays.map((v) => ({ x: x + v.x * cos + v.z * sin, z: z - v.x * sin + v.z * cos, nx: v.nx * cos + v.nz * sin, nz: v.nz * cos - v.nx * sin, w: v.w, back: v.back })) };
 }
 
 /** Geometry as bare arrays, which can be handed from one thread to the other without copying. */

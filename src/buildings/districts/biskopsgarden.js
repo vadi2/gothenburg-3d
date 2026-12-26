@@ -163,6 +163,9 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   [-4359.3, -918.5, low(['#b9b6ac'], '#7d8588')],
 ]);
 
+// for biskopsgarden-west.js, the ground west of this
+export { slab, hipped, tiled, box, high, low, hall, garages, of };
+
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
