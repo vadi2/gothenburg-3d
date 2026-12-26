@@ -120,7 +120,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kvibergTram', [
 
   // Works by Säveån
   [3292.4, -2662.2, { style: LAMELLA, walls: ['#d9c8a6'], brick: 0, roof: 'gabled', tiles: 1, felt: '#a9644a', pitch: 0.4, eaves: 0.4, plain: 1, stack: 0 }, 0, 0, 0, 4],
-  [3201.2, -2566, flat('#c9ccc8', '#e2e4de', { cap: '#e9e9e4' })], [3245.2, -2535.2, flat('#a9aca6', '#8d9296')],
+  [3201.2, -2566, flat('#c9ccc8', '#e2e4de', { cap: '#e9e9e4' })],
   [3346.6, -2552.1, flat('#8f5c4a', '#4d565e', { brick: 1 })], [3312, -2610.1, flat('#a87a5e', '#5b656d', { brick: 1 })], [3328.8, -2585.7, ridged('#8d9a94', '#7b827f')], [3420.1, -2575.4, flat('#9aa0a2', '#626b72')],
   [3394.7, -2642.1, flat('#9c5f4c', '#4f5960', { brick: 1 })], [3372.6, -2626.2, ridged('#8a9094', '#7d858a', { pitch: 0.08 })], [3350.7, -2620.8, flat('#7c5a45', '#7a4f3a')], [3331.4, -2617.8, flat('#8d9296', '#7f8588')],
   [3348.9, -2671.4, flat('#cfd2cc', '#cfd6cb')], [3345.8, -2658.7, flat('#a58f78', '#c0a88c')], [3302.4, -2645.4, flat('#b3aa98', '#69776c')], [3433.5, -2612.6, ridged('#b46a58', '#b8695a', { pitch: 0.1 })],
