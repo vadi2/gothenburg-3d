@@ -11,6 +11,7 @@ import FLOORS_SOUTH from '../src/buildings/districts/floors-grimmered-south.js';
 import FLOORS_WEST from '../src/buildings/districts/floors-grimmered-west.js';
 import { FLOORS as FLOORS_HISINGEN, HEIGHTS } from '../src/buildings/districts/hisingen-floors.js';
 import { FLOORS as FLOORS_HARASGATAN } from '../src/buildings/districts/harasgatan.js';
+import { FLOORS as FLOORS_KUNGSHOJD } from '../src/buildings/districts/kungshojd.js';
 import { FLOORS as FLOORS_MORS_BACKE } from '../src/buildings/districts/mors-backe.js';
 import { FLOORS as FLOORS_GODHEMS_BACKE } from '../src/buildings/districts/godhems-backe.js';
 import { FLOORS as FLOORS_BORGEN } from '../src/buildings/districts/borgen.js';
@@ -118,6 +119,7 @@ FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
 FLOORS.push(...FLOORS_KAVEROS);
 FLOORS.push(...FLOORS_LANSMANSGARDEN); // Länsmansgården's western half (T52)
 FLOORS.push(...FLOORS_GARAGES);
+FLOORS.push(...FLOORS_KUNGSHOJD); // Kungshöjd (T40)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
 buildings.push(...JSON.parse(readFileSync('public/data/far-houses.json', 'utf8')).buildings.filter((b) => b.r[0][1] > 34000)); // Backa's lie beyond the height grid
 settleHeights({ stats: {} }, buildings); // with all that the districts set

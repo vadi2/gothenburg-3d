@@ -12,6 +12,8 @@ const THICK = 0.28, POST = 0.09, SPAN = 7;
 const THIN = 0.2, SLIM = 0.06; // the same for small roofs
 const SMALL = 12;       // m; roofs no longer than this make way for the camera, larger ones are a ceiling over it
 const EVER = -1e5;      // half size of a roof that never does
+// Roofs of four corners that are panes of glass between steel bars, with their height over the ground in m: the one between a school's houses by Skånegatan (base map, aerial photo of 2025).
+const GLAZED = [[1131, 444, 5.3]];
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps']);
 
 const PARTS = { position: 3, normal: 3, color: 3, aFoot: 4, look: 3 }; // numbers per corner; aFoot = which roof, see lens-fade.js; look: see canopy-look.js
@@ -73,7 +75,8 @@ function build(ctx, list, material, heightAt = (x, z) => ctx.heightAt(x, z)) {
       return;
     }
     // Guessed heights are for houses; people-sized roofs are lower.
-    const tall = b.g && b.c !== 'roof' ? 2.7 : Math.max(2.6, Math.min(b.h / 10, 7));
+    const panes = n === 8 && GLAZED.find(([x, z]) => pointInRing(x, z, o));
+    const tall = panes ? panes[2] : b.g && b.c !== 'roof' ? 2.7 : Math.max(2.6, Math.min(b.h / 10, 7));
     const y1 = Math.max(hi + 2.4, (lo + hi) / 2 + tall), y0 = y1 - (area < 80 ? THIN : THICK);
     const [xs, zs] = [0, 1].map((k) => Array.from(o).filter((_, i) => i % 2 === k));
     roofsAt.insert({ o, under: y0, top: y1 }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
@@ -89,7 +92,7 @@ function build(ctx, list, material, heightAt = (x, z) => ctx.heightAt(x, z)) {
       if (l > long) { long = l; ax = dx / l; az = dz / l; }
     }
     // Carports and small roofs in the yards are carpentry, the rest is steel.
-    const luck = Math.abs(Math.sin(bi * 12.9898 + 4.1) * 437.585) % 0.98, wood = b.c === 'carport' || (b.c === 'roof' && area < 80);
+    const luck = Math.abs(Math.sin(bi * 12.9898 + 4.1) * 437.585) % 0.98, wood = !panes && (b.c === 'carport' || (b.c === 'roof' && area < 80));
     const stain = stains[bi % stains.length], bar = wood ? stain : steel, barLook = (wood ? LOOK.timber : LOOK.steel) + luck;
     const flat = (kind) => (p) => [(p[0] - mx) * ax + (p[2] - mz) * az, (p[2] - mz) * ax - (p[0] - mx) * az, kind + luck];
     // Slab.
@@ -97,6 +100,7 @@ function build(ctx, list, material, heightAt = (x, z) => ctx.heightAt(x, z)) {
     const all = v2.flat(), col = b.edge ? c(b.edge) : wood ? stain : roofs[bi % roofs.length], top = topOf(b, area);
     for (const [p, q, r] of THREE.ShapeUtils.triangulateShape(v2[0], v2.slice(1))) {
       const t = [all[p], all[q], all[r]];
+      if (panes) { glass.tri(...t.map((v) => [v.x, y1, v.y]), [0, 1, 0], pane); continue; }
       solid.tri(...t.map((v) => [v.x, y1, v.y]), [0, 1, 0], top, flat(LOOK.felt));
       solid.tri(...t.map((v) => [v.x, y0, v.y]), [0, -1, 0], wood ? ceiling : under, flat(wood ? LOOK.boards : LOOK.sheet));
     }
@@ -132,9 +136,10 @@ function build(ctx, list, material, heightAt = (x, z) => ctx.heightAt(x, z)) {
       for (const [y, up] of [[0, -1], [h, 1]]) solid.quad([px - nx * w, py + y, pz - nz * w], [qx - nx * w, qy + y, qz - nz * w], [qx + nx * w, qy + y, qz + nz * w], [px + nx * w, py + y, pz + nz * w], [0, up, 0], bar, uv(w), barLook);
     };
     // Posts a little inside the edge, and beams from one to the next.
-    const posts = [];
-    const post = (x, z) => {
-      if (!pointInRing(x, z, o) || rings.slice(1).some((h) => pointInRing(x, z, h)) || onStreet(x, z, b.c === 'shelter' ? driven : null)) return; // a shelter may stand on the pavement
+    const posts = [], refused = [];
+    const post = (x, z, roads = b.c === 'shelter' ? driven : null) => { // a shelter may stand on the pavement
+      if (!pointInRing(x, z, o) || rings.slice(1).some((h) => pointInRing(x, z, h))) return;
+      if (onStreet(x, z, roads)) { refused.push([x, z]); return; }
       if (posts.some(([u, w]) => Math.hypot(u - x, w - z) < 1.4)) return;
       posts.push([x, z]);
       const w = area > 150 ? POST * 1.8 : area > 80 ? POST : wood ? 0.07 : SLIM, g = heightAt(x, z);
@@ -165,6 +170,16 @@ function build(ctx, list, material, heightAt = (x, z) => ctx.heightAt(x, z)) {
       let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
       for (let i = 0; i < n; i += 2) { x0 = Math.min(x0, o[i]); x1 = Math.max(x1, o[i]); z0 = Math.min(z0, o[i + 1]); z1 = Math.max(z1, o[i + 1]); }
       for (let x = x0 + 5; x < x1; x += 10) for (let z = z0 + 5; z < z1; z += 10) post(x, z);
+    }
+    if (!posts.length) for (const [x, z] of refused.splice(0)) post(x, z, driven); // a roof all over a footpath: rather there than in the air
+    if (panes) { // bars from one long side to the other, a heavier one at every post
+      const k = Math.hypot(o[2] - o[0], o[3] - o[1]) > Math.hypot(o[4] - o[2], o[5] - o[3]) ? 0 : 2, on = (a, c, t) => [o[a % 8] + (o[c % 8] - o[a % 8]) * t, o[(a + 1) % 8] + (o[(c + 1) % 8] - o[(a + 1) % 8]) * t];
+      const m = Math.max(1, Math.round((long - 2 * inset) / SPAN)), each = Math.max(1, Math.round((long - 2 * inset) / m / 1.4)), many = m * each;
+      for (let i = -1; i <= many + 1; i++) { // the first and the last lie on the edges
+        const t = i < 0 ? 0 : i > many ? 1 : (inset + ((long - 2 * inset) * i) / many) / long, main = i >= 0 && i <= many && i % each === 0;
+        const [px, pz] = on(k, k + 2, t), [qx, qz] = on(k + 6, k + 4, t), deep = main ? 0.26 : 0.1;
+        beam([px, y1 - 0.02 - deep, pz], [qx, y1 - 0.02 - deep, qz], deep, main ? 0.06 : 0.03);
+      }
     }
 
     if (back) {
