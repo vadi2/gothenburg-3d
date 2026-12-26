@@ -1,15 +1,12 @@
 // Balconies of the flats in southern Krokslätt where they really hang. The city's base map (CC0) has the small roof over the top one of every stack; the aerial photos of 2019 to 2025 lean four
 // different ways and show the rest, and what the walls look like. See docs/reference/krokslatt-roofs.md. Written by hand from those two, no script fills it.
-import { LAMELLA } from '../styles.js';
 import { LOOKS as BURAS } from './buras.js';
 import { LOOKS as GULDHEDEN } from './guldheden.js';
 import { LOOKS as ROOFS } from './krokslatt-roofs.js';
 import { LOOKS as MILE } from './molndalsvagen.js';
 import { houseAt } from './settle.js';
 
-const WHITE = '#e4e3dd', CREAM = '#e6dcc0', WOOD = '#c9b08a', GLASS = '#c4cdcf', SEDUM = '#7d6a3e';
-/** White flats of 2010s round a courtyard: smooth walls, a flat roof under plants. */
-const court = (felt, more) => ({ style: LAMELLA, fresh: 1, plain: 1, walls: ['#dfe0dc'], roof: 'flat', felt, cap: '#c9cbc8', board: 0.35, ...more });
+const WHITE = '#e4e3dd', CREAM = '#e6dcc0', WOOD = '#c9b08a', GLASS = '#c4cdcf';
 const RUSKEN = { ...BURAS.burasRusken, walls: ['#cdbf90'] }, SLAB = { ...BURAS.burasSlabBrown, walls: ['#e4dccf'] };
 
 // For each house: [x, z, the look it is made from, colour of the balconies, walls, doors]. A wall: [east, north, its length in metres, where its stacks hang: parts of the length from left to right as seen from outside].
@@ -33,13 +30,6 @@ const HOUSES = [
   [1549, 2763, SLAB, '#dedcd4', [[-0.22, -0.98, 58, 0.06, 0.24, 0.3, 0.48, 0.54, 0.72, 0.78, 0.97]]],
   [1699, 2963, { ...BURAS.burasPaleHipped, walls: [CREAM] }, '#d9d7ce', [[-0.99, 0.12, 34.6, 0.05, 0.25, 0.38, 0.58, 0.71, 0.91], [-0.99, 0.11, 35.6, 0.04, 0.18, 0.36, 0.57, 0.7, 0.88]]],
   [944, 3235, GULDHEDEN.slabPlanted, '#e4e4df', [[-1, -0.02, 37, 0.06, 0.23, 0.5, 0.76], [1, 0.02, 37, 0.39, 0.61, 0.94], [0.02, -1, 19, 0.17, 0.84]]],
-  // The white flats round a courtyard, see pipeline/blocks/krokslatt_courtyard.py.
-  [1890, 2475, court(SEDUM), WHITE, [[-0.94, -0.34, 11, 0.52], [-0.34, 0.94, 25, 0.5], [0.34, -0.94, 12, 0.2, 0.5, 0.8]]],
-  [1893, 2502, court('#a89f8d', { planted: 0 }), WHITE, [[-0.94, -0.34, 40, 0.01, 0.17, 0.3, 0.45, 0.55, 0.7, 0.84]]],
-  [1907, 2524, court(SEDUM), WHITE, [[-0.94, -0.34, 11, 0.63], [0.34, -0.94, 25.5, 0.55]]],
-  [1913, 2467, court(SEDUM), WHITE, [[-0.94, -0.34, 10, 0.92]]],
-  [1918, 2481, court(SEDUM), WHITE, [[-0.94, -0.34, 21, 0.42, 0.74]]],
-  [1927, 2505, court('#6c7478'), WHITE, [[-0.94, -0.34, 32, 0.22, 0.42, 0.72]]],
   // Mölndalsvägen: two blocks round gardens, and the slabs by the river.
   [1903, 2694, MILE.mileWingWest, WOOD, [[0.94, 0.34, 77, 0.1, 0.15, 0.22, 0.27, 0.33, 0.39, 0.46, 0.5, 0.57, 0.63, 0.7, 0.74, 0.81, 0.86, 0.94], [-0.94, -0.35, 69, 0.19, 0.46, 0.72, { cols: [GLASS], wide: 1 }], [0.34, -0.94, 13, 0.28]]],
   [1916, 2644, MILE.mileWing, WOOD, [[0.34, -0.94, 42, 0.05, 0.17, 0.33, 0.46, 0.54, 0.67, 0.83, 0.95]]],

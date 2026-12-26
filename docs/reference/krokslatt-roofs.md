@@ -61,19 +61,16 @@ What is on the northern sides is not known; the game puts the entrances there.
 ## Balconies from the base map
 
 The city's base map (CC0) draws the small roof over the top balcony of a stack as "Skärmtak", with its height: 2 to 20 m², more than 4.4 m above the ground. That gives the place of most of
-the 233 stacks on 34 houses to within a few centimetres, and the photos give the rest; the game then puts each in the nearest bay of about 3.3 m. They are in `src/buildings/districts/krokslatt-stacks.js`. Balconies without such a roof are missing in the map.
+the 213 stacks on 28 houses to within a few centimetres, and the photos give the rest; the game then puts each in the nearest bay of about 3.3 m. They are in `src/buildings/districts/krokslatt-stacks.js`. Balconies without such a roof are missing in the map.
 The aerial photos of the other years lean other ways than the one of 2025: that of 2021 and 2019 a little to the north-east, that of 2023 to the south. Between them they show all sides of a house, and they agree with the map:
 
 - **Kvarteret Rusken**: the slabs have six stacks to the west, the last one apart, and one at the eastern corner of the southern end. On the eastern side are three (at 1734,2941 five) flat white canopies over the
   doors. An earlier version of this page had the balconies on the eastern side: that was wrong.
 - **1478,2694; 1482,2739**: no roofs over the balconies; stacks in pairs to the south, on the photo of 2021. All three slabs with 1549,2763 have nearly white fronts.
-- **1903,2502**: a U of three wings with its back to the villas and a slab along the road, not a closed ring. Eaves of the northern wing 16.4 m above the sea, of the southern one 21.8 m; of the slab 19.0 m in
-  the north and 24.6 m in the south. The roof steps up twice on the way (photo); the middle heights are guesses. On the western wing is a terrace of planks with small rooms, which the game does not have.
-  The white fronts are seen on the photo of 2021 only from the south.
 
 ## Doors at the steps in the survey
 
-79 houses, nearly all villas, had doors where the game put them. The same base map has steps ("Trappa") and low canopies ("Skärmtak", 1.8 to 4.4 m over the ground) at their walls. That place is measured to within
+78 houses, nearly all villas, had doors where the game put them. The same base map has steps ("Trappa") and low canopies ("Skärmtak", 1.8 to 4.4 m over the ground) at their walls. That place is measured to within
 a few decimetres; that the front door is there is a guess, because a canopy can also be over a patio. Of several the door is at the one with both, then at the one towards the street. They are in `krokslatt-doors.js`.
 
 ## Doors of the black offices
