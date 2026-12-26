@@ -8,13 +8,13 @@ What is written about the area: the city's "PM Kulturmiljö Biskopsgården" of 8
 
 | Where (x, z) | What |
 | --- | --- |
-| Eight closed yards (-4520.7,-2343.5 to -4557.6,-1927) | 1957 and 1958; dark red brick, four floors all the way round, one low hipped roof of dark grey sheet, long white balconies to the yard; large green yards with trees and bare rock |
+| Eight closed yards (-4520.7,-2343.5 to -4557.6,-1927) | 1957 and 1958; dark red brick, four floors all the way round, one low hipped roof of dark grey sheet, white balconies on every front to the south and the east, towards the yard or away from it; large green yards with trees and bare rock |
 | Water tower (-4726.8,-1778.8) | a drum about 27 m wide on twelve blue fins round a pale shaft; silvery sheet above, a rail and masts on the flat grey roof |
 | Solvädersbyn (-4640,-1700) | 58 rows of two or three homes, some four, upright boards in white, pale yellow and pale blue, white corners; steep roofs of brown tiles; for each home a small gable on both sides of the ridge, and a shed with a ridged roof in the garden by the lane |
 | Garages (-4677,-2474.7 and round it) | ridged roofs of grey sheet in the north; by the pond (-4790,-2130) of orange tiles |
 | Seven rows of two floors (-4587,-1553 and round it) | flat, blue-grey roofs with an edge of paler sheet |
 | Slab in the north (-4636.3,-2528.2) | low ridged roof of grey-green sheet, white |
-| Car parks | full in the photo between the yards, half full in Solvädersbyn: 27 rows of bays (`MOSSE` in `pipeline/molndal_bays.py`), 28 yards of asphalt (`pipeline/asphalt_yards.py`) |
+| Car parks | full in the photo between the yards, half full in Solvädersbyn: 51 rows of bays (`MOSSE` in `pipeline/molndal_bays.py`), 28 yards of asphalt (`pipeline/asphalt_yards.py`) |
 
 The 105 garden sheds are not in the survey: `pipeline/svarte-mosse-sheds.json` has them where the photo shows them, to about a metre, all 2.5 by 4 m.
 
@@ -22,4 +22,5 @@ The 105 garden sheds are not in the survey: `pipeline/svarte-mosse-sheds.json` h
 
 - Which row has which colour: the photo in the report shows the mix, not every house. The colours of the sheds are a guess.
 - The walls of the seven flat rows, the nurseries and the slab: no photo from the street.
+- Not drawn: solar cells on most southern slopes of the yards, the small hatch houses on the corners of four of their roofs, the fenced patios before the ground floors.
 - `beyond_edge_streets.py` and `beyond_edge_green.py` have not run here: walks and lawns are still those of the coarse map.

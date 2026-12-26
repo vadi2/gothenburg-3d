@@ -19,7 +19,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js.
  * `bleached`: 1 for a flat roof of red sheet that the sun has turned pink: duller and a little paler than other red sheet.
  * `bend`: 1 for a house round a corner, whose ridge turns with its walls: a hip on the outside, no gable towards the street.
- * `blind`: all walls without windows, in the colour of `gable`.
+ * `blind`: all walls without windows, in the colour of `gable`; 'boards': of boards instead of render.
  * `board`: height of the roof edge in metres.
  * `steep`: 1 where the `pitch` holds however low the walls (else a roof is at most 0.8 times as high as they are).
  * `boxes`: { col, every, sill, to }, two box dormers of sheet for every home of a row, or with { at, wide } instead of `every` boxes of `wide` windows at these parts of the length; its `pitch` then holds however low the walls; without `col` in the colour of the roof; `to`: only on the slope that faces this way, [east, north]. `at` runs the way the outline does, not always from west to east.
