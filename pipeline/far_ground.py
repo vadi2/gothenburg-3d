@@ -68,7 +68,7 @@ def bays(line, free):
         rows, run = [], []
         for k in range(n + 1):
             c = a + (b - a) * k / (n - 1) + end / ENDS * push
-            if k < n and free.contains(shapely.LineString([c - end, c + end])):
+            if k < n and free.contains(shapely.LineString([c - end, c + end]).buffer(0.9, cap_style="flat")):
                 run.append(c)
                 continue
             if len(run) > 1:
