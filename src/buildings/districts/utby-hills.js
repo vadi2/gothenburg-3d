@@ -39,11 +39,11 @@ const LEAST = 58; // dm: the eaves of such a row; two of them were measured at 5
 function lowHome(to, wall, sheet) {
   const way = turned([1, 0], (to * Math.PI) / 180), y = [1, 2.15];
   const lane = [{ door: '#5b4a3c', u: 0.7, w: 0.95 }, pane(1, 1.9, 0.5, [0.5, 2.15]), pane(2, 3.4, 1.3, y), pane(2, 5.7, 1.3, y)], garden = [{ door: TRIM, u: 0.8, w: 0.9, glass: 1 }, pane(3, 1.8, 2.4, [0.7, 2.15]), pane(2, 5.4, 1.5, y)];
-  return { style: LAMELLA, walls: [wall], gable: wall, brick: 1, blind: 1, roof: 'gabled', pitch: 0.28, stack: 0, ...sheet, ridge: [-way[1], way[0]], chimneys: [{ at: [0.12, 0.7], off: 0.1, size: [0.4, 0.3], up: 0.7, col: '#b9bcba' }], terrace: { unit: 8.1, white: TRIM, fronts: [{ to: way, parts: lane }, { to: [-way[0], -way[1]], parts: garden }] } };
+  return { style: LAMELLA, walls: [wall], gable: wall, brick: 1, blind: 1, roof: 'gabled', pitch: 0.28, felt: '#42494e', stack: 0, ...sheet, ridge: [-way[1], way[0]], chimneys: [{ at: [0.12, 0.7], off: 0.1, size: [0.4, 0.3], up: 0.7, col: '#b9bcba' }], terrace: { unit: 8.1, white: TRIM, fronts: [{ to: way, parts: lane }, { to: [-way[0], -way[1]], parts: garden }] } };
 }
 const LOW = { 105: 0, 122: 1, 52: 2 }, BRICKS = ['#c9b796', '#d3c9b2', '#b98f72']; // which way the doors look, and the bricks: a guess
 for (const to in LOW) LOOKS[`utbyHillLow${to}`] = lowHome(+to, BRICKS[LOW[to]]);
-LOOKS['utbyHillLow-135'] = lowHome(-135, '#dcd8cc', { sheet: '#65727b', tiles: 1 });
+LOOKS['utbyHillLow-135'] = lowHome(-135, '#dcd8cc', { sheet: '#65727b', felt: undefined, tiles: 1 });
 
 /** Fjällbohemmet, 1939, a home for the poor and now flats: smooth render in pale yellow or grey-green, tall windows in white frames, dormers of sheet. The colours are off a photo in the city's programme for Fjällbo Park (2010); which house has which is a guess. */
 const home = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', pitch: 0.55, boxes: { col: '#d9d9d3', every: 7, sill: 0.5 }, balcony: { cols: ['#d9d9d3'], every: 3, from: 1, min: 14, to: [1, 0] }, ...more });
