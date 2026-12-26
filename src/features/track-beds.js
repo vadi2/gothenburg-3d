@@ -442,7 +442,8 @@ function pavedQuad(tiles, laid, a, b, lift, kind, H) {
     t.nor.push(0, 1, 0);
     t.bed.push(u, q.d, kind === RED ? FAINT : kind, WHOLE);
   }
-  flat(tileOf(tiles, a, 'far'), a, b, ...[a, b].map((q) => [-q.r - EASE, q.l + EASE]), (q, x, z) => H(x, z) + lift, kind === RED ? FAINT : kind);
+  const end = (reach) => (reach > inner ? reach : reach + EASE / 2); // half way to the next track, or as far as the paving shows
+  flat(tileOf(tiles, a, 'far'), a, b, ...[a, b].map((q) => [-end(q.r), end(q.l)]), (q, x, z) => H(x, z) + lift, kind === RED ? FAINT : kind);
   const n = at.length / 2;
   for (let k = 0; k < n - 1; k++) for (const [i, j, m] of [[k, k + 1, k + n], [k + 1, k + n + 1, k + n]]) {
     t.idx.push(v + i, v + j, v + m);
