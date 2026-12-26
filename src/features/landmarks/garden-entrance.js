@@ -25,7 +25,7 @@ export default [
 const on = (e, t, d = 0) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * d, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * d];
 
 /** Windows and doors of a house, and lying boards round them. */
-function boarded(f, lap) {
+export function boarded(f, lap) {
   const holes = new Map();
   return {
     open(e, t, y, w, h, o) {
