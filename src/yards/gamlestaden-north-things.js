@@ -121,6 +121,6 @@ export const GAMLESTADEN_SOFT = [
 
 /** As PLAY there. Which thing it is, is partly a guess; that one stands there is seen. */
 export const GAMLESTADEN_MORE_PLAY = [
-  ['tower', 2452.6, -2980.2, 0.2, 0.4, 1], ['nest', 2451, -2992.6, 0.3, 0.3, 1], ['swings', 2446.6, -2996.6, 1.5, 0.5, 3], ['tower', 2457.6, -2965.6, 0.1, 0.6, 0], ['sandpit', 2456, -2949.4, 0.1, 0.5, 1],
+  ['tower', 2452.6, -2980.2, 0.2, 0.4, 1], ['nest', 2453.4, -2986, 0.3, 0.3, 1], ['swings', 2448.6, -2994, 0.2, 0.5, 3], ['tower', 2457.6, -2965.6, 0.1, 0.6, 0], ['sandpit', 2456, -2949.4, 0.1, 0.5, 1],
   ['swings', 2544.6, -2778.6, 0.3, 0.4, 3], ['tower', 2553.8, -2773, 0.4, 0.5, 1], ['bar', 2800.4, -3050.6, 0.1, 0.5, 1],
 ];

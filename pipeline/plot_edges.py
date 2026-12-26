@@ -135,7 +135,9 @@ COTTAGE = 14  # m2, as in src/yards/allotments.js: smaller ones are sheds
 PRESCHOOL = 2.5  # m from the outline of its yard: there the game puts a fence of its own
 TERMINAL = shapely.box(-2300, -775, -1250, -600)  # m east and north: the ferries' quays at Masthuggskajen, whose fences are of steel though the huts beside them look like homes on the map
 LEFT_OUT = shapely.union_all([
-    shapely.Point(2457.5, 2982.5).buffer(1.6),  # Gamlestaden: a gate to the nursery's yard, where the survey has none
+    # Gamlestaden: gates to the nursery's yard and to its small pen, where the survey has none; a long table; and rows of bays that the game has a little nearer to a fence
+    shapely.MultiPoint([(2457.5, 2982.5), (2454, 2992.5)]).buffer(1.6), shapely.LineString([(2753.4, 2761), (2753.4, 2780)]).buffer(1),
+    shapely.union_all([shapely.LineString(p) for p in ([(2531, 2745.5), (2541.4, 2742)], [(2733, 2709.4), (2751.8, 2711.2)], [(2561.2, 2747.3), (2558.2, 2733)], [(2134.4, 2741.4), (2137.6, 2741.4)], [(2793.8, 2849), (2791.8, 2836)], [(2854, 2875.6), (2864.4, 2873.4)], [(2880, 2839), (2882.4, 2839)], [(2601, 2992), (2603.8, 2992)], [(2668, 2920.4), (2681, 2916.2)])]).buffer(2.7),
     shapely.box(-2960, -1180, -2725, -1040),  # the quay with containers west of Masthugget: no garden fences
     shapely.box(2080, -2030, 2270, -1740),  # by Kallebäcksmotet, where the city blurs its aerial photo, and the works yard beside it: nothing is added there (docs/reference/skar.md)
     shapely.box(2594, -2534, 2633, -2490),  # a parking deck whose wall stands in src/features/kalleback-decks.js
@@ -380,13 +382,14 @@ def main(raw="data-raw", out="public/data", *names):
         raise SystemExit(f"{file} has {', '.join(sorted(unknown))}, which DISTRICTS does not: take this script of main too, and set your line again")
     outlines = {n: g for n, g in all_outlines().items() if DISTRICTS.get(n)}
     outlines = {n: g & shapely.box(PART[n][0], -9999, PART[n][1], 9999) if n in PART else g for n, g in outlines.items()}
-    houses = [(b.get("c"), shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))) for file_of in ("buildings.json", "far-houses.json") for b in json.loads((out / file_of).read_text())["buildings"]]
+    read = lambda file: [(b.get("c"), shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))) for b in json.loads((out / file).read_text())["buildings"]]
+    houses = read("buildings.json")
     survey = {kind: list(surveyed(raw, word, True)) for kind, word in KINDS.items()}
     rank = lambda n: (DISTRICTS[n] == INNER, outlines[n].area)  # where two overlap, the smaller one has it, and one of the inner city never: after adding a small one, run the one round it again
     for n in names or outlines:
         whole = outlines[n]
         land = whole - NOT_HERE - shapely.union_all([g for m, g in outlines.items() if rank(m) < rank(n)])
-        blocks[n] = {"area": flat(whole.exterior), **district(raw, out, n, land, houses, survey, shapely.union_all([g for m, g in outlines.items() if m != n and DISTRICTS[m] == INNER]))}
+        blocks[n] = {"area": flat(whole.exterior), **district(raw, out, n, land, houses + (read("far-houses.json") if n == FAR else []), survey, shapely.union_all([g for m, g in outlines.items() if m != n and DISTRICTS[m] == INNER]))}
         print(n + ": " + ", ".join(f"{len(rows)} {kind}" for kind, rows in blocks[n].items() if kind != "area"), flush=True)
     file.write_text("{\n" + "\n,\n".join(f'"{n}":\n' + text(b) for n, b in [*((n, blocks.get(n, {})) for n in DISTRICTS), *traced.items()]) + "\n}\n")
 
