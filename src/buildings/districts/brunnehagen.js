@@ -82,7 +82,7 @@ export function settle(buildings) {
     if (!b.look && b.c === 'apartments' && b.words === 'Hip') { b.look = 'brunneLong'; b.rc = ROOF; found++; } // along the car park, in pieces
     if (!b.look && b.h > 24) {
       const [u, v] = boxMiddle(b.r[0]), villa = VILLAS.findIndex(([p, q]) => Math.hypot(u - p, v - q) < 10.5);
-      if (villa >= 0) { b.look = `brunneVilla${villa}`; b.gables = b.words ?? ''; found++; }
+      if (villa >= 0) { b.look = `brunneVilla${villa}`; b.gables = b.words ?? ''; b.attic = 1; found++; }
     }
     if (b.look) b.rs = LOOKS[b.look]?.roof ?? b.rs;
     else if (b.c === 'terrace' && (z < -5000 || x < -2400)) { b.look = x > -2200 && z < -5000 ? 'brunnePale' : Math.round(z / 90) % 2 ? 'brunneRowA' : 'brunneRowB'; b.rs = 'gabled'; b.gables = b.words; found++; }
