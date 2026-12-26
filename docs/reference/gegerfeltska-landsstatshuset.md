@@ -6,14 +6,14 @@ Compared in Standard on 720b25240 at 13:00. Not compared in Cinematic.
 ## Gegerfeltska villan, Arkitektgatan 3 (-286.6,599.1) (seen, [gegerfelt-2026], [gegerfelt-front])
 Built 1874 to 1875 by Victor von Gegerfelt as his own home, neo-Renaissance, protected with its garden since 1967. Roof, plaster, leaded windows and the cast iron fence with bronze knobs repaired by April 2026 (w). (The owner writes no. 3, the news article no. 4.)
 
-- **Shape**: a free-standing villa of two floors over a high cellar floor, about 11.7 m to the eaves (measured off the front photo with the front's 18.3 m in the data; the game's house is 10.3 m). Wide, low, with few large windows.
+- **Shape**: a free-standing villa of two floors over a high cellar floor, about 11.7 m to the eaves (measured off the front photo with the front's 18.3 m in the data; the game's house is 10.3 m). Wide, with few large windows; not lower than the game's house.
 - **The front, east, to Arkitektgatan**: three parts, each with three rows of windows. The middle, about 7.9 m, stands out and is about 0.7 m higher.
 - **The west side** (outline and gegerfelt-2026): the middle, 8.2 m, stands out 1.4 m; **the two corners beside it are lower, each with a round window in a curved gable** in a cream ring.
 - **Walls**: rough pink-beige plaster `#c9b8a1` in sun, `#ae9881` in shade. Corner stones, bands, window frames and the whole top floor smooth cream, `#f9f9ed` in sun, `#e8eadc` to `#c5b69f` in shade.
 - **Windows of the front**: dark green frames. Each side part has one tall window under a flat arch, a low one below it and one of two panes in the top floor; the middle has **five narrow ones close under the eaves**.
 - **Over the green door (`#3e543d`) a green wooden bay with leaded panes**, `#5d725d`, about 5.7 m wide and 3.1 m high, on brackets.
 - **Roof**: low, hipped, blue-grey sheet `#737583`; wide eaves on a row of small blocks; **broad cream chimneys**, one with a figure on top.
-- **Garden** (seen): lawn and rhododendrons before the front, large bare trees at the back. **A black iron fence with a stepped pattern on a low granite wall, a single gate in line with the door.** At the yard in the south-west a plainer fence with spear points and a
+- **Garden** (seen): lawn and rhododendrons before the front, large trees on the south side, behind the fence. **A black iron fence with a stepped pattern on a low granite wall, a single gate in line with the door.** At the yard in the south-west a plainer fence with spear points and a
   double gate. Slabs along the wall, then a street of setts.
 - In the front photo the yellow brick on the right is the English church, on the left a school building (a). In gegerfelt-2026 the brick wall on the left is the neighbour at -318,609 (a).
 
@@ -31,7 +31,7 @@ ones (w). The photo is from a winter before that: the brick is probably paler an
 - The long side is the same brick with few windows, in groups.
 
 **The hall**, between B and Residenset, three floors:
-- Ochre plaster `#8d7657` with a pale grey concrete band `#7c8a93` over the ground floor another at the roof's edge and a low grey foot; flat roof.
+- Ochre plaster `#8d7657` with a pale grey concrete band `#7c8a93` over the ground floor, another at the roof's edge and a low grey foot; flat roof.
 - **Three columns of tall dark windows**, between narrow posts of the same ochre plaster, plaster also between the two upper rows; on the ground floor two windows, and the entrance in the third column. A cut front that follows the street.
 
 **Residenset** ([residens-canal], [landsstat-b]): pale pink plaster, grey corner stones, red-brown windows: right in the game. Landsstatshus A beside it is pale grey plaster with three arched brown doors (not compared again).
