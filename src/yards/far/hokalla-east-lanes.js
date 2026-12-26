@@ -1,4 +1,4 @@
-// Small streets, walks and woodland paths of hokalla-east, after OpenStreetMap (ODbL). Written by pipeline/far_lanes.py, not by hand. Which lists there are: src/yards/far.js.
+// Small streets, walks and woodland paths of hokalla-east, after OpenStreetMap (ODbL). Written by pipeline/far_small_streets.py, not by hand. Which lists there are: src/yards/far.js.
 export const YARDS = [
   [[[-855.2,-4129.1],[-852,-4129.7],[-854,-4138.1],[-856.4,-4150],[-855.9,-4150],[-850,-4124.4],[-850,-4121.6],[-850.5,-4123.9],[-853.8,-4123.3],[-850,-4107.2],[-850,-4105.3],[-861.1,-4150],[-860.6,-4150]]],
   [[[-851,-4081],[-853.9,-4093.2],[-853.6,-4093.2],[-850.6,-4081.2],[-850,-4079],[-850,-4077.5]]],
