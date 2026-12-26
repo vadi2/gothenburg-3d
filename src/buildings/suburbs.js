@@ -45,7 +45,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `ends`: which walls are ends, as a part of the longest.
  * `felt`: any roof but one of `sheet` in this colour, instead of the map's.
  * `fields`: upright stretches in another colour on every wall over 14 m, { col, at: [[from, to], …] }, parts of its length; or `pairs`: at the bays where `balcony.pairs` puts its balconies; or with `span`: [from, to] only on walls that long, with `to`: [east, north] only on those that face this way.
- * `foot`: [height, colour, 1 for brick, 1 for a cellar floor with only a thin row of windows, 1 for one storey in exactly this colour on a STONE house too] of the floors at the bottom.
+ * `foot`: [height, colour, 1 for brick, 1 for a cellar floor with only a thin row of windows, 1 for one storey in exactly this colour on a STONE house too, 1 to keep its height on a wall with a gateway] of the floors at the bottom.
  * `footing`: doors only where the ground before them is within 0.4 m above and 1 m below their sill.
  * `fresh`: windows of after 2000, and no chimneys.
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap }.
@@ -132,7 +132,6 @@ export const LOOKS = {
 // Whole neighbourhoods seen in photos (docs/reference/suburbs.md): [west, south, east, north] in metres, the kinds of building, the look.
 const PLACES = [
   { area: [400, -2360, 880, -1610], kinds: ['university'], look: 'campus', under: 200 },
-  { area: [2380, -387, 2702, -230], kinds: ['house'], look: 'atrium', under: 55 },
   { area: [2380, -387, 2702, -230], kinds: ['garages'], look: 'atriumGarages' },
   { area: [1945, 205, 2065, 340], kinds: ['semidetached_house', null], look: 'pauliBacke', most: 290 },
 ];
