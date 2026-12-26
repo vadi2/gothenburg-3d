@@ -5,7 +5,7 @@ Then:  python3 -I pipeline/far_houses.py RAW_DIR DATA_DIR lists
 
 Sources: outlines, streets and paths from Overture Maps (OpenStreetMap), into RAW_DIR/fassberg; west of x 620 the City of Gothenburg's aerial photo of 2021 (CC0), into RAW_DIR/west.
 Read off the photo: the roofs of the four farms and the halls west of x 620, their yards and rows of cars. East of there no free photo from above was found: which house is a barn is by its size, and the roofs are red tiles,
-as in the photos of the village in Mölndal's plan for the valley (Fördjupad översiktsplan för Fässbergsdalen, pages 14 and 17). Heights: OpenStreetMap has them for five of the works; those with a photo are by how far the roof lies from its foot in it; the others are a guess.
+as in the photos of the village in Mölndal's plan for the valley (Fördjupad översiktsplan för Fässbergsdalen, pages 14 and 17). Heights: OpenStreetMap has them for three of the works; those with a photo are by how far the roof lies from its foot in it; the others are a guess.
 Writes pipeline/far/fassberg-houses.json and src/yards/fassberg-ground.js, as eklanda.py does. Running it twice changes nothing.
 """
 import math, pathlib, sys
@@ -19,6 +19,7 @@ import eklanda as ek
 from western_villas import Photo, biggest, colour, words
 
 AREA = 0, 4980, 1000, 6750  # x0, z0, x1, z1, m: a house belongs here if its middle does, and is not Eklanda's. The land of outskirts.bin ends at z 6752: the hall at (950, 6756) would hang over its edge
+BEYOND = 50  # m east of AREA: the houses at that edge turn to the streets there as well, which are not drawn from here
 PHOTO = 612  # x, m: so far east the photo reaches
 VILLAS = 640, 5385, 900, 5665  # Strågatan, Slåttervallsgatan and Axgatan
 WORKS = [  # x, z, look, eaves in dm: by the photo ...
@@ -38,12 +39,13 @@ YARDS = [  # of asphalt or trodden gravel, off the photo: the dealer north of Jo
 LOTS = [[(695, 6388), (736, 6404), (757, 6462), (757, 6517), (734, 6526), (718, 6482), (720, 6474)]]  # car parks that the map has only the lanes of: the garden centre's
 LANE = [(84, 6606), (98, 6610), (125, 6618), (148, 6630), (175, 6645), (195, 6659), (215, 6673), (250, 6693)]  # the northern lane of Jolengatan, off the photo: the map has one line for both
 BLOCKS = [  # x, z of the first and the last of two rows of cars back to back, off the photo
-    (122.2, 6515, 116.2, 6538), (137.9, 6523.3, 132, 6543), (155, 6525, 148.3, 6547), (171.7, 6529, 164.2, 6553), (187.5, 6533, 180.3, 6558), (155.8, 6562, 150, 6584), (169.5, 6566, 164.2, 6592),
+    (121, 6519.6, 116.2, 6538), (137.9, 6523.3, 132, 6543), (155, 6525, 148.3, 6547), (170, 6534.4, 164.2, 6553), (185.7, 6539.2, 180.3, 6558), (155.8, 6562, 150, 6584), (169.5, 6566, 164.2, 6592),
     (87, 6640, 79, 6653), (107, 6641, 93, 6663), (122.5, 6646, 106.5, 6673), (137, 6656, 122.5, 6677), (151.5, 6663, 139.5, 6677), (165, 6669, 157, 6678),
 ]
 LINES = [(113, 6510, 102.5, 6533, -18, 90), (118, 6511, 145, 6518.5, 75, 95), (152, 6520, 187, 6530.5, 75, 95), (102, 6549.5, 127.5, 6555.5, 78, 85), (40.5, 6733, 62, 6735.5, 90, 80), (50, 6687, 63, 6688, 90, 75),
          (28.3, 6483.3, 24.5, 6501, -10, 90), (33.4, 6483.3, 30.5, 6506, -8, 85), (10, 6673.7, 35, 6680, 76, 60), (9, 6690, 27, 6695, 76, 60), (3, 6705, 20, 6710, 76, 55)]  # x, z of its ends, the way the cars stand, how many of a hundred bays are taken
 BAY, HALF = 2.6, 2.7  # m: from car to car, and from the middle of two rows to one of them
+ROOM = 5  # m that a barn wants free before its gate
 AISLE = 6.2  # m from the middle of a lane of a car park to the cars beside it
 ROOFS = ["#8d5a47", "#7a4c3f", "#57585b", "#9a6650", "#6a5548"]  # of the villas: a guess, brown and red tiles, some of concrete
 TILES = ["#a4593f", "#9a5038", "#ad6547", "#8f4c38"]  # of the farms
@@ -106,11 +108,12 @@ def aisles(raw, asphalt, used):
 
 
 
-def gate(p, streets):
-    """The way the gate of a barn looks, twelfths of a turn from east over north: out of the long wall that is nearer to a street or yard."""
+def gate(p, streets, others):
+    """The way the gate of a barn looks, twelfths of a turn from east over north: out of the long wall that is nearer to a street or yard, but not at another house."""
     c = list(shapely.geometry.polygon.orient(p.minimum_rotated_rectangle, 1).exterior.coords)
     walls = sorted(zip(c, c[1:]), key=lambda w: -math.dist(*w))[:2]
-    (x0, y0), (x1, y1) = min(walls, key=lambda w: streets.distance(Point((w[0][0] + w[1][0]) / 2, (w[0][1] + w[1][1]) / 2)))
+    middle = lambda w: Point((w[0][0] + w[1][0]) / 2, (w[0][1] + w[1][1]) / 2)
+    (x0, y0), (x1, y1) = min(walls, key=lambda w: (others.distance(middle(w)) < ROOM, streets.distance(middle(w))))
     return round(math.degrees(math.atan2(x0 - x1, y1 - y0)) / 30) % 12
 
 
@@ -135,12 +138,14 @@ def main(raw="data-raw", data="public/data"):
     land = shapely.union_all([g for r in pq.read_table(here / "land_use.parquet").to_pylist() if r["class"] in ("industrial", "commercial", "retail") for g in [ek.flat(shapely.from_wkb(r["geometry"]))] if g.geom_type.endswith("Polygon")]) | works.buffer(12, join_style=2)
     farms = shapely.union_all([p for p, _, c, look, _ in kept if look in ("faBarn", "faShed", "ekOld") and ek.middle(p)[1] > 6000])
     # Paths by the villas and along Frölundagatan are of asphalt, those in the woods and fields are not
-    streets, walks = ek.ground(here, AREA, YARDS + LOTS, [(0, 4980, 1000, 5380), (0, 5380, 640, 5740), (905, 5380, 1000, 6330), (560, 5665, 905, 6340)])
+    streets, walks = ek.ground(here, (*AREA[:2], AREA[2] + BEYOND, AREA[3]), YARDS + LOTS, [(0, 4980, 1000, 5380), (0, 5380, 640, 5740), (905, 5380, 1000, 6330), (560, 5665, 905, 6340)])
     lanes = streets.difference(shapely.union_all([ek.plan(y) for y in YARDS]))
     # Between the works all is asphalt but for the edges, and so are the yards between barn and house where a lane comes in: both a guess
     paved = works.buffer(20, join_style=2).buffer(-9, join_style=2) & land.buffer(-3) | farms.buffer(9).buffer(-7) & lanes.buffer(11)
     elsewhere = box(ek.AREA[0], -ek.AREA[3], ek.AREA[2], -ek.AREA[1])
-    streets, walks = (streets | paved | LineString([(x, -z) for x, z in LANE]).buffer(2.3)).difference(elsewhere) & box(AREA[0], -AREA[3], AREA[2], -AREA[1]), walks.difference(elsewhere)
+    here_or_by = box(AREA[0], -AREA[3], AREA[2], -AREA[1]) | used.buffer(6) & box(AREA[2], -AREA[3], AREA[2] + BEYOND, -AREA[1])  # some houses stand across the eastern edge
+    near = (streets | paved).difference(elsewhere)
+    streets, walks = (streets | paved | LineString([(x, -z) for x, z in LANE]).buffer(2.3)).difference(elsewhere) & here_or_by, walks.difference(elsewhere)
     photo, rows, drives, slabs = Photo(raw / "west", ek.YEAR), [], [], []
     for p, r, c, look, h in kept:
         b = {"r": r.reshape(-1).tolist(), "h": h, "c": c, "g": 1, "look": look}
@@ -156,9 +161,9 @@ def main(raw="data-raw", data="public/data"):
             b["k"] = (ROOFS if look == "ekLow" else TILES)[luck(p, 5 if look == "ekLow" else 4)]
             b["words"] = "W" if p.area < 0.86 * p.minimum_rotated_rectangle.area else ""
         b["rs"] = "gabled" if roofed or look == "faTent" else "flat"
-        said, drive, steps = ek.ways(p, r, c, look, tree, streets, walks)
+        said, drive, steps = ek.ways(p, r, c, look, tree, near, walks)
         if look == "faBarn":
-            said = {**said, "front": gate(p, streets)}
+            said = {**said, "front": gate(p, near, shapely.union_all([q for q in tree.geometries if q is not p]))}
         rows.append({**b, **said})
         drives += drive
         slabs += steps

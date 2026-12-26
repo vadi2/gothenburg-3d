@@ -28,15 +28,6 @@ const NARROW = (white, leaf) => ({ ...VILLA(white, leaf), unit: 8,
   front: [pane(2, 0.8, 1.8, DOWN), door(leaf, 3.6), pane(1, 6, 1, DOWN), pane(2, 0.8, 1.8, UP), pane(2, 5.2, 1.8, UP)],
   garden: [pane(3, 0.8, 2.9, TALL), pane(2, 5.2, 1.8, DOWN), pane(2, 0.8, 1.8, UP), pane(1, 5.7, 0.9, UP)] });
 
-/** The houses of one storey on a cellar at Strågatan, north of Eklanda. */
-const LOW = (white, leaf) => ({ white, unit: 14, alike: 1,
-  front: [pane(2, 0.9, 1.9, DOWN), pane(1, 3.6, 0.8, [1.4, 2.2]), door(leaf, 5.1), pane(3, 7.3, 2.8, DOWN), pane(2, 11.2, 1.7, DOWN)],
-  garden: [pane(2, 1, 1.8, DOWN), pane(3, 4, 3, TALL), pane(2, 8.2, 1.8, DOWN), pane(1, 11.6, 1, DOWN)],
-  end: [pane(1, 1.8, 0.9, DOWN), pane(2, 5, 1.5, DOWN)] });
-const LOW_NARROW = (white, leaf) => ({ ...LOW(white, leaf), unit: 9,
-  front: [pane(2, 0.8, 1.9, DOWN), door(leaf, 3.8), pane(2, 6, 1.9, DOWN)],
-  garden: [pane(3, 0.8, 2.8, TALL), pane(2, 5.6, 1.8, DOWN)] });
-
 const WHITE = '#e6e4dc', DARK = '#3f4346', TILES = { roof: 'gabled', pitch: 0.42, tiles: 1, eaves: 0.4 }, SHEET = { roof: 'gabled', pitch: 0.2, steep: 1, pasted: 1, eaves: 0.35 }, FLAT = { roof: 'flat', noPlant: 1 };
 // The walls, in render or in `boards`, the four sides, those of a `single` home among pairs, those of one whose front is `short`, those of a `wide` pair, and the roof
 const HOMES = {
@@ -49,12 +40,11 @@ const HOMES = {
   ekTile: { walls: ['#e2dac4', '#dfddd4', '#d6c490'], boards: 1, sides: TWIN(WHITE, '#3f5a52'), single: VILLA(WHITE, '#3f5a52'), short: NARROW(WHITE, '#3f5a52'), ...TILES },
   ekVall: { walls: ['#e4e0d2', '#dccf9f', '#c6ced0', '#e6e4dc'], boards: 1, sides: TWIN(WHITE, '#4a5866'), single: VILLA(WHITE, '#4a5866'), short: NARROW(WHITE, '#4a5866'), ...TILES },
   ekBrown: { walls: ['#dfd6c0', '#e4e0d2', '#c9b48a'], boards: 1, sides: TWIN(WHITE, '#6b4a35'), single: VILLA(WHITE, '#6b4a35'), short: NARROW(WHITE, '#6b4a35'), ...TILES },
-  ekLow: { walls: ['#a8674c', '#dedad0', '#c9a878', '#8f5a48', '#e2dccb'], sides: LOW(WHITE, '#6b4a35'), short: LOW_NARROW(WHITE, '#6b4a35'), ...TILES, brick: 1, stack: undefined, eaves: 0.55 },
 };
 
 /** Of the shader's 255 sorts of wall those that have aged least: paint that holds, and no streaks below the eaves (`age` in facade-shader.js). */
 const KEPT = Array.from({ length: 255 }, (_, i) => i).filter((i) => [[43.7, 0.33], [47.3, 0.5], [71.3, 0.5]].every(([by, most]) => (i / 255 * by) % 1 < most));
-const SHORT = 0.81; // of the length that the long front is drawn for: less has no room for it
+const SHORT = 9.7; // m: a front that has no room for the long one
 export const WAYS = 12; // the sides that `front` counts, from east over north
 export const turned = (n) => [Math.cos(n * Math.PI * 2 / WAYS), Math.sin(n * Math.PI * 2 / WAYS)];
 const home = ({ walls: _, single: __, short: ___, wide: ____, boards, sides: { white, unit, alike, front, garden, end }, ...roof }, wall, way) => ({
@@ -70,6 +60,8 @@ export const LOOKS = {
   // The older villas in the west, and the dark new ones east of them
   ekOldRender: old(LAMELLA, ['#e2dccb', '#d9cba6', '#dcd8cc'], { tiles: 1 }),
   ekOldBoards: old(WOOD, ['#e4e2da', '#d8c48f', '#a9563f'], { tiles: 1 }),
+  // The houses of one storey on a cellar at Strågatan, north of Eklanda
+  ekLowBrick: old(LAMELLA, ['#a8674c', '#c9a878', '#8f5a48'], { tiles: 1, brick: 1, pitch: 0.36 }), ekLowRender: old(LAMELLA, ['#dedad0', '#e2dccb'], { tiles: 1, pitch: 0.36 }),
   ekDark: old(LAMELLA, ['#e4e2da', '#c9c8c1', '#4d5154'], { fresh: 1, stack: 0, seeds: KEPT }),
   // Eklandaskolan: three halls under pyramids of sheet, the wing round the yard, what joins them; the hall for sports and the school east of the walk
   ekHall: school('#b7b3a8', { roof: 'hipped', pitch: 0.3, noPlant: undefined, eaves: 0.6 }), ekWing: school('#b7b3a8'), ekLink: school('#8f9290'),
@@ -104,11 +96,12 @@ export function settle(buildings) {
     if (kind) {
       const alone = !kind.single || b.c === 'detached'; // one home, not two or more side by side
       const long = Math.min(...[front, b.front === undefined ? null : frontWall(b.r[0], (b.front + WAYS / 2) % WAYS)].map((side) => side?.long ?? Infinity)); // the shorter of front and back
-      b.look += `${alone && kind.short && long < SHORT * (kind.single ?? kind.sides).unit ? 'Short' : alone && kind.single ? 'Single' : kind.wide && b.c === 'semidetached_house' && long > 15.4 ? 'Wide' : ''}${Math.floor(luck * kind.walls.length)}-${b.front ?? 0}`;
+      b.look += `${alone && kind.short && long < SHORT ? 'Short' : alone && kind.single ? 'Single' : kind.wide && b.c === 'semidetached_house' && long > 15.4 ? 'Wide' : ''}${Math.floor(luck * kind.walls.length)}-${b.front ?? 0}`;
     } else if (b.words !== undefined) {
       if (b.look === 'ekOld') b.look = luck < 0.6 ? 'ekOldRender' : 'ekOldBoards';
+      if (b.look === 'ekLow') b.look = luck < 0.6 ? 'ekLowBrick' : 'ekLowRender';
       if (front) b.doors = front.door;
-    } else if (b.look === 'ekGarage' && z < 5915) b.look = 'ekGarageGrey';
+    } else if (b.look === 'ekGarage' && z > 5740 && z < 5915) b.look = 'ekGarageGrey';
   }
   return found;
 }
