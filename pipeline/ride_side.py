@@ -26,12 +26,16 @@ MOST = 0.5               # of the places along a path that must have such edges
 STEADY_WIDTH = 0.4       # m by which half of them may differ from the usual width
 REACH = 7                # m to either side in which edges are looked for
 LEAST = 0.2              # m: a path that is off by less than this everywhere, and as wide, stays
-# By their ends, dm. In the city's aerial photo of 2025 grass lies on both sides of the two edges: they are those of the whole path, and everybody shares it.
+# By their ends, dm, as the city's aerial photo of 2025 shows them. The two edges are those of the whole path:
 WHOLE = {
-    (-29880, -34410, -29874, -34268),   # by (-2957, 3440)
-    (-36525, -1144, -36089, -1561),   # by (-3628, 133): people walk on a path of their own, behind the verge
+    (-29880, -34410, -29874, -34268): 1,   # by (-2957, 3440), grass on both sides: everybody shares it
+    (-36525, -1144, -36089, -1561): 1,   # by (-3628, 133), the same
+    (17846, 8053, 17854, 8871): None,   # by (1782, -835), a row of trees and the pavement behind it: for bikes only
 }
-BY_WATER = (15043, -7506, 15021, -7554)   # by (1503, 753), a corner of 15 m: what lies beside the side for bikes is planting
+NOT = {  # stay as they are
+    (15043, -7506, 15021, -7554),   # by (1503, 753), a corner of 15 m: what lies beside the side for bikes is planting
+    (-8321, -16180, -8846, -12320),   # Linnégatan, by (-859, 1415): the lime trees stand between the measured edge and the kerb, and the path lies behind them
+}
 
 
 def side(s):
@@ -39,12 +43,12 @@ def side(s):
     return 1 if s["f"] == 2 else -1
 
 
-def lane(edges, tree, place, middle):
-    """(from, to) of the measured side for bikes, in m to the left of the line at this place, or None. middle: where the game has its middle."""
+def lane(edges, tree, place, middle, both=False):
+    """(from, to) of the measured side for bikes, in m to the left of the line at this place, or None. middle: where the game has its middle. both: only between two edges of cycle paths, not a kerb."""
     p, (nx, ny) = place
     ray = LineString([(p.x - nx * REACH, p.y - ny * REACH), (p.x + nx * REACH, p.y + ny * REACH)])
     met = sorted((ray.project(q) - REACH, edges[i][1]) for i in tree.query(ray, predicate="intersects") for q in parts(edges[i][0].intersection(ray)))
-    pairs = [(a, b) for (a, own), (b, too) in zip(met, met[1:]) if (own or too) and RIDE[0] <= b - a <= RIDE[1] and abs((a + b) / 2 - middle) <= FAR]
+    pairs = [(a, b) for (a, own), (b, too) in zip(met, met[1:]) if (own and too if both else own or too) and RIDE[0] <= b - a <= RIDE[1] and abs((a + b) / 2 - middle) <= FAR]
     return min(pairs, key=lambda q: abs((q[0] + q[1]) / 2 - middle), default=None)
 
 
@@ -63,14 +67,17 @@ def fix(segs, kerbs, buildings, slid=None):
             continue
         line = path_room.line_of(s)
         ends = tuple(s["p"][:2] + s["p"][-2:])
-        if line.length < 2 * path_room.STEP or ends == BY_WATER:
+        if line.length < 2 * path_room.STEP or ends in NOT:
             continue
         at, rows = path_room.along_it(line)
         to, w = side(s), GUESSED / 10
         walk = min(WALK, w * 0.43)
-        found = [lane(edges, tree, row, -to * walk / 2) for row in rows]
-        known = [b - a for a, b in filter(None, found)]
-        if len(known) < MOST * len(rows):
+        for both in True, False:  # where a path has two edges of its own, what lies between it and the kerb is something else
+            found = [lane(edges, tree, row, -to * walk / 2, both) for row in rows]
+            known = [b - a for a, b in filter(None, found)]
+            if len(known) >= MOST * len(rows):
+                break
+        else:
             continue
         ride = statistics.median(known)
         if statistics.median(abs(v - ride) for v in known) > STEADY_WIDTH:
@@ -79,8 +86,8 @@ def fix(segs, kerbs, buildings, slid=None):
             walk = 0
         else:  # as wide as there is room for beside the measured lane
             free = [walls.beside((p.x, p.y, *left), to, 9) for p, left in rows]
-            beside = [min(WALK, d - path_room.WALL - to * (f[1] if to > 0 else f[0])) for d, f in zip(free, found) if d and f]
-            walk = min([WALK] + ([statistics.quantiles(beside, n=10)[1]] if len(beside) > 2 else beside))
+            beside = sorted(min(WALK, d - path_room.WALL - to * (f[1] if to > 0 else f[0])) if d else WALK for d, f in zip(free, found) if f)
+            walk = beside[len(beside) // 5]  # a corner of a house here and there does not count
             if walk < LEAST_WALK:
                 continue
         wide = ride + walk
@@ -92,8 +99,10 @@ def fix(segs, kerbs, buildings, slid=None):
         limits = [(max(low for low, _ in near[max(0, i - 1):i + 2]), min(high for _, high in near[max(0, i - 1):i + 2])) for i in range(len(near))]
         plans[k] = line, at, rows, path_room.steps(want, limits)
         s["w"] = round(wide * 10)
-        if not walk:
-            s["f"] = 1
+        if ends in WHOLE:
+            s.pop("f")
+            if WHOLE[ends]:
+                s["f"] = WHOLE[ends]
         done[k] = GUESSED, s["w"], list(plans[k][3])
     path_room.move(segs, plans, {} if slid is None else slid)
     return done
