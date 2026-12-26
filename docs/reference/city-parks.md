@@ -45,7 +45,7 @@ From the colour photos in [parks-report] (taken in autumn, by the leaves; report
 - The path in the eastern avenue is **brown gravel** `#534846`, no edging, the leaves lying up to the trunks. The western one is asphalt. A round flower bed between them; at the street iron gates between big stone gateposts (w).
 - South of the house a yard of gravel with a round bed (w), an old stone stair up to a small garden behind a lilac hedge (w). Then the English park on **a steep little hill**: mounds of rough grass, trodden earth paths, short stairs of six or so slabs of natural stone, a stone table on the top (w).
 
-*Game*: the avenues, the round bed's ring of path and the small houses beside the yard are there, but the manor is **a slab of yellow-ochre brick with even modern windows and a low grey roof**. The limes fork low, at 2 to 3 m, into wide crowns; the path is pale grey and narrower; the yard to the south is lawn. The hill is an even slope with ferns and grass, no mounds or stairs.
+*Game*: the avenues, the round bed's ring of path and the small houses beside the yard are there, and since T40 built them the white manor, its wings, granary and cistern and the gravel yard ([Stora Katrinelund](stora-katrinelund.md)). The limes fork low, at 2 to 3 m, into wide crowns; the path is pale grey and narrower. The hill is an even slope with ferns and grass, no mounds or stairs.
 
 ## Fogelbergsparken (-170 to -60, 1170 to 1290)
 Hidden on a hill between tall houses; neglected and wild (w). *Real*:
