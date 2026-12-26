@@ -13,7 +13,7 @@ import { REACH } from '../src/features/people/face.js';
 
 const DIR = process.argv[2], info = JSON.parse(fs.readFileSync(`${DIR}/mesh.json`)), { name, sex } = info, OUT = 'public/cinematic/people', LIKE = sex === 'f' ? 'female_01' : 'male_08';
 await MeshoptSimplifier.ready; await MeshoptEncoder.ready; await MeshoptDecoder.ready;
-const LEVELS = [1, 0.3, 0.075];
+const LEVELS = [1, 0.3, 0.075], SLOPE = +(process.env.SLOPE ?? 0) * Math.PI / 180;
 
 // ---------- What Blender wrote. Its z is up and people look along -y.
 const bin = fs.readFileSync(`${DIR}/mesh.bin`), raw = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length);
@@ -53,7 +53,7 @@ const standing = (bone) => {
   return new THREE.Quaternion(...sum.normalize().toArray());
 };
 for (const s of ['L', 'R']) {
-  const collar = at(`_${s}_Clavicle`); collar.M = bones[collar.up].M.clone().multiply(standing(collar.name));
+  const collar = at(`_${s}_Clavicle`); collar.M = bones[collar.up].M.clone().multiply(standing(collar.name)).premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, s === 'L' ? 1 : -1), SLOPE));
   for (const [k, next] of [['UpperArm', 'Forearm'], ['Forearm', 'Hand'], ['Thigh', 'Calf'], ['Calf', 'Foot'], ['Foot', 'Toe0']]) at(`_${s}_${k}`).M.premultiply(to(`_${s}_${k}`, `_${s}_${next}`));
   const f = (k) => { const h = at(`_${s}_Hand`)[k], g = (n) => at(`_${s}_Finger${n}`)[k].clone().sub(h); return frame(g(2), g(1).sub(g(4))); }, palm = f('N').multiply(f('P').invert());
   at(`_${s}_Hand`).M.premultiply(palm); at(`_${s}_Toe0`).M.premultiply(to(`_${s}_Foot`, `_${s}_Toe0`));
