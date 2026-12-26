@@ -17,6 +17,7 @@ The houses are made by `pipeline/western_villas.py` from `pipeline/far/hokalla.j
 
 ## Guesses
 - **Every wall**: no photo of them was at hand. Colours, brick, windows and doors are made up.
+  The white halls have their gate on the side that opens on the yard in the photo; how large it is, is a guess too.
 - Heights of what stands in the yards, and each single piece in a heap or a row of stacks: only where the row runs is read off. How high the masts and the fences are.
 - In which bays the cars stand; how many there were in a row was counted. The buses are all 12 m long and in one colour each; the real ones are white and blue, and some are longer.
 - Garden paths from the gates to the doors are not in the open data and are left out; drives are there.
