@@ -224,7 +224,7 @@ def ground(raw):
 WOODS = [(0, 5740, 118, 5985), (118, 5798, 165, 5985), (30, 5960, 105, 6012), (200, 5740, 245, 5880), (245, 5740, 560, 5868), (285, 5868, 505, 5985)]  # their paths are trodden earth
 
 
-PALE_ROOFS = {"ekTerrace", "ekFlat", "ekGarage", "ekShed", "ekWing", "ekSchool", "ekSports", "ekLink"}  # white or grey felt, which the sky makes blue on the photo
+PALE_ROOFS = {"ekTerrace", "ekFlat", "ekGarage", "ekShed", "ekWing", "ekSchool", "ekSports", "ekLink"}  # white or grey felt, which the sky makes bluer on the photo
 
 
 def greyer(tone):
@@ -266,7 +266,7 @@ def main(raw="data-raw", data="public/data"):
         px, ring, pix = seen(p, h / 10, photo)
         b = {"r": r.reshape(-1).tolist(), "h": h, "c": c, "g": 1, "look": look}
         tone = colour(px, ring)
-        if tone and look in PALE_ROOFS:
+        if tone and look in PALE_ROOFS and tone[5:] > tone[1:3]:
             tone = greyer(tone)
         if tone and not (look == "ekShed" and int(tone[1:3], 16) < 80):  # that is the shadow of the house beside it
             b["k"] = tone

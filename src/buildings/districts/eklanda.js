@@ -22,13 +22,17 @@ const VILLA = (white, leaf) => ({ white, unit: 12, alike: 1,
   front: [pane(2, 0.9, 1.9, DOWN), door(leaf, 5.2), pane(1, 6.6, 0.6, [1.2, 2.2]), pane(2, 8.8, 1.9, DOWN), pane(2, 0.9, 1.9, UP), pane(1, 5.5, 0.9, UP), pane(2, 8.8, 1.9, UP)],
   garden: [pane(3, 1.2, 3.2, TALL), pane(2, 6.6, 1.8, TALL), pane(1, 10, 0.9, DOWN), pane(2, 1.6, 1.9, UP), pane(1, 5.6, 0.9, UP), pane(2, 8.6, 1.9, UP)],
   end: [pane(1, 1.7, 0.9, DOWN), pane(2, 5.4, 1.7, DOWN), pane(1, 1.7, 0.9, UP), pane(1, 6, 0.9, UP)] });
+/** The same with its door in a short side. */
+const NARROW = (white, leaf) => ({ ...VILLA(white, leaf), unit: 8,
+  front: [pane(2, 0.8, 1.8, DOWN), door(leaf, 3.6), pane(1, 6, 1, DOWN), pane(2, 0.8, 1.8, UP), pane(2, 5.2, 1.8, UP)],
+  garden: [pane(3, 0.8, 2.9, TALL), pane(2, 5.2, 1.8, DOWN), pane(2, 0.8, 1.8, UP), pane(1, 5.7, 0.9, UP)] });
 
 const WHITE = '#e6e4dc', DARK = '#3f4346', TILES = { roof: 'gabled', pitch: 0.42, tiles: 1, eaves: 0.4 }, SHEET = { roof: 'gabled', pitch: 0.2, steep: 1, pasted: 1, eaves: 0.35 }, FLAT = { roof: 'flat', noPlant: 1 };
-// The walls, in render or in `boards`, the four sides, and the roof
+// The walls, in render or in `boards`, the four sides, those of a house whose front is `short`, and the roof
 const HOMES = {
   ekHigh: { walls: [WHITE], sides: TERRACE(DARK, DARK, '#7d6a58'), ...FLAT, cap: DARK },
-  ekNew: { walls: ['#dfddd4', '#c9c8c1', '#e6e4dc', '#8d9193'], boards: 1, sides: VILLA(WHITE, DARK), ...SHEET },
-  ekEast: { walls: ['#e6e4dc', '#d8d2c2', '#a9adab', '#c8b795'], boards: 1, sides: VILLA(WHITE, '#5b4a3e'), ...SHEET },
+  ekNew: { walls: ['#dfddd4', '#c9c8c1', '#e6e4dc', '#8d9193'], boards: 1, sides: VILLA(WHITE, DARK), short: NARROW(WHITE, DARK), ...SHEET },
+  ekEast: { walls: ['#e6e4dc', '#d8d2c2', '#a9adab', '#c8b795'], boards: 1, sides: VILLA(WHITE, '#5b4a3e'), short: NARROW(WHITE, '#5b4a3e'), ...SHEET },
   ekTerrace: { walls: ['#e8e6df'], sides: TERRACE('#6e7274', '#5b4a3e', '#8a6f56'), ...FLAT, cap: '#d9d9d5' },
   ekFlat: { walls: ['#e3dbc6', '#e6e2d6'], sides: TWIN(WHITE, '#6b4a35'), ...FLAT, cap: '#cfc9b8' },
   ekRow: { walls: ['#e2dac4', '#dfddd4'], boards: 1, sides: TWIN(WHITE, '#3f5a52'), ...TILES },
@@ -37,37 +41,41 @@ const HOMES = {
   ekBrown: { walls: ['#dfd6c0', '#e4e0d2', '#c9b48a'], boards: 1, sides: TWIN(WHITE, '#6b4a35'), ...TILES },
 };
 
+/** Of the shader's 255 sorts of wall those that have aged least: paint that holds, and no streaks below the eaves (`age` in facade-shader.js). */
+const KEPT = Array.from({ length: 255 }, (_, i) => i).filter((i) => [[43.7, 0.33], [47.3, 0.5], [71.3, 0.5]].every(([by, most]) => (i / 255 * by) % 1 < most));
+const SHORT = 9.7; // m: a front that has no room for the long one
 const WAYS = 12; // the sides that `front` counts, from east over north
 const turned = (n) => [Math.cos(n * Math.PI * 2 / WAYS), Math.sin(n * Math.PI * 2 / WAYS)];
-const home = ({ walls: _, boards, sides: { white, unit, alike, front, garden, end }, ...roof }, wall, way) => ({
-  style: boards ? WOOD : LAMELLA, walls: [wall], gable: wall, blind: boards ? 'boards' : 1, plain: 1, fresh: 1, stack: 0, lights: 0, ...roof,
-  terrace: { unit, white, alike, fronts: [{ to: turned(way), parts: front }, { to: turned(way + 6), parts: garden }, { to: turned(way + 3), parts: end, unit: 9 }, { to: turned(way + 9), parts: end, unit: 9 }] } });
+const home = ({ walls: _, short: __, boards, sides: { white, unit, alike, front, garden, end }, ...roof }, wall, way) => ({
+  style: boards ? WOOD : LAMELLA, walls: [wall], gable: wall, blind: boards ? 'boards' : 1, plain: 1, fresh: 1, stack: 0, lights: 0, dug: 0.5, seeds: KEPT, ...roof,
+  terrace: { unit, white, alike, fronts: [{ to: turned(way), parts: front }, { to: turned(way + 6), parts: garden }, { to: turned(way + 3), parts: end, unit: 8.2 }, { to: turned(way + 9), parts: end, unit: 8.2 }] } });
 
-const old = (style, walls, more) => ({ style, villa: 1, plain: 1, walls, roof: 'gabled', pitch: 0.45, eaves: 0.5, ...more });
-const school = (wall, more) => ({ style: LAMELLA, walls: [wall], plain: 1, fresh: 1, stack: 0, ...FLAT, cap: '#54585a', grounded: 1, ...more });
+const old = (style, walls, more) => ({ style, villa: 1, plain: 1, walls, roof: 'gabled', pitch: 0.45, eaves: 0.5, dug: 0.5, ...more });
+const school = (wall, more) => ({ style: LAMELLA, seeds: KEPT, walls: [wall], plain: 1, fresh: 1, stack: 0, ...FLAT, cap: '#54585a', grounded: 1, ...more });
 
 export const LOOKS = {
-  ...Object.fromEntries(Object.entries(HOMES).flatMap(([name, look]) => look.walls.flatMap((wall, i) => Array.from({ length: WAYS }, (_, way) => [`${name}${i}-${way}`, home(look, wall, way)])))),
+  ...Object.fromEntries(Object.entries(HOMES).flatMap(([name, look]) => [['', look.sides], ['Short', look.short]].filter(([, sides]) => sides).flatMap(([size, sides]) =>
+    look.walls.flatMap((wall, i) => Array.from({ length: WAYS }, (_, way) => [`${name}${size}${i}-${way}`, home({ ...look, sides }, wall, way)]))))),
   // The older villas in the west, and the dark new ones east of them
   ekOldRender: old(LAMELLA, ['#e2dccb', '#d9cba6', '#dcd8cc'], { tiles: 1 }),
   ekOldBoards: old(WOOD, ['#e4e2da', '#d8c48f', '#a9563f'], { tiles: 1 }),
-  ekDark: old(LAMELLA, ['#e4e2da', '#c9c8c1', '#4d5154'], { fresh: 1, stack: 0 }),
+  ekDark: old(LAMELLA, ['#e4e2da', '#c9c8c1', '#4d5154'], { fresh: 1, stack: 0, seeds: KEPT }),
   // Eklandaskolan: three halls under pyramids of sheet, the wing round the yard, what joins them; the hall for sports and the school east of the walk
   ekHall: school('#b7b3a8', { roof: 'hipped', pitch: 0.3, noPlant: undefined, eaves: 0.6 }), ekWing: school('#b7b3a8'), ekLink: school('#8f9290'),
   ekSports: school('#c3bca9'), ekSchool: school('#c9c3b3'), ekOffice: school('#d9d3c2', { roof: 'gabled', pitch: 0.35, tiles: 1, noPlant: undefined }),
-  ekNursery: { style: WOOD, walls: ['#c9a35f'], plain: 1, fresh: 1, stack: 0, roof: 'gabled', wings: 1, pitch: 0.35, tiles: 1, eaves: 0.5 },
-  ekGarage: { style: PLAIN, walls: ['#dedbd0', '#c9c8c1', '#cfc6b0'], roof: 'flat', noPlant: 1 },
-  ekGarageGrey: { style: PLAIN, walls: ['#54585a'], roof: 'flat', noPlant: 1 }, // beside the new villas in the north-west
+  ekNursery: { style: WOOD, dug: 0.5, walls: ['#c9a35f'], plain: 1, fresh: 1, stack: 0, roof: 'gabled', wings: 1, pitch: 0.35, tiles: 1, eaves: 0.5 },
+  ekGarage: { style: PLAIN, seeds: KEPT, walls: ['#dedbd0', '#c9c8c1', '#cfc6b0'], roof: 'flat', noPlant: 1 },
+  ekGarageGrey: { style: PLAIN, seeds: KEPT, walls: ['#54585a'], roof: 'flat', noPlant: 1 }, // beside the new villas in the north-west
   ekShed: { style: PLAIN, walls: ['#cfccc2', '#b9b5a9', '#8a7a68'], roof: 'flat', noPlant: 1 },
 };
 
-/** The middle of the longest wall that looks the way `front`, for the door: [x, z] in metres. */
-function frontDoor(r, front) {
+/** The longest wall that looks the way `front`: how long it is, and its middle, x and z, for the door; all in metres. Null for a crooked house without one. */
+function frontWall(r, front) {
   const [east, north] = turned(front);
-  let best = null, long = 20;
+  let best = null, long = 20; // dm
   for (let i = 0; i < r.length; i += 2) {
     const dx = r[(i + 2) % r.length] - r[i], dy = r[(i + 3) % r.length] - r[i + 1], l = Math.hypot(dx, dy);
-    if (l > long && (dy * east - dx * north) / l > 0.8) { long = l; best = [(r[i] + dx / 2) / 10, -(r[i + 1] + dy / 2) / 10]; }
+    if (l > long && (dy * east - dx * north) / l > 0.8) { long = l; best = { long: l / 10, door: [(r[i] + dx / 2) / 10, -(r[i + 1] + dy / 2) / 10] }; }
   }
   return best;
 }
@@ -77,13 +85,13 @@ export function settle(buildings) {
   let found = 0;
   for (const b of buildings) {
     if (!b.look?.startsWith('ek') || b.settled) continue;
-    const [x, z] = boxMiddle(b.r[0]), luck = hash01(x * 1.7 + z * 3.1), kind = HOMES[b.look];
+    const [x, z] = boxMiddle(b.r[0]), luck = hash01(x * 1.7 + z * 3.1), kind = HOMES[b.look], front = b.front === undefined ? null : frontWall(b.r[0], b.front);
     b.settled = true; found++;
-    if (kind) b.look += `${Math.floor(luck * kind.walls.length)}-${b.front ?? 0}`;
+    if (kind) b.look += `${kind.short && front?.long < SHORT ? 'Short' : ''}${Math.floor(luck * kind.walls.length)}-${b.front ?? 0}`;
     else if (b.words !== undefined) {
       b.gables = b.words;
       if (b.look === 'ekOld') b.look = luck < 0.6 ? 'ekOldRender' : 'ekOldBoards';
-      if (b.front !== undefined) b.doors = frontDoor(b.r[0], b.front) ?? undefined;
+      if (front) b.doors = front.door;
     } else if (b.look === 'ekGarage' && z < 5915) b.look = 'ekGarageGrey';
   }
   return found;

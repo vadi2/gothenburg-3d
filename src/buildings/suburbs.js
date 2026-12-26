@@ -42,6 +42,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `dormers`, on a roof with slopes all round: one over every bay or every other one; if that roof stands in from the walls, only on houses above 8 m or with a `skirt`; 0 for none, where a STONE house would get them by chance.
  * `dormers` above 1: so many to a side of a ridged roof, or one over every so many bays on a roof with slopes all round.
  * `dress`: what a front carries on top of its wall, see districts/dressing.js.
+ * `dug`: this part of the rise of the ground along the house is dug into the slope, 0 to 1: its ground floor stands so much lower than by the uphill corner, on a lower foot; see also `street`.
  * `eaves`: how far a pitched roof hangs out, in metres.
  * `ends`: which walls are ends, as a part of the longest.
  * `felt`: any roof but one of `sheet` in this colour, instead of the map's.
