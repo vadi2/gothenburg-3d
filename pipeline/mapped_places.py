@@ -8,6 +8,7 @@ A NEW PLACE:
     A street of one kind: "looks": [[x0, z0, x1, z1], {the same keys}], in order; what a later one says counts, and "seen" last. "small": {...} there is for garages and sheds, everything else for houses from HOME m2.
 
     One outline for two houses: "cut": [[x, z, x, z], ...], lines along which the outlines that they cross from side to side are cut; each part is then a house of its own.
+    "squares": [[x, z], ...], houses of a town centre: slabs instead of grass round them, from wall to wall and out to the streets.
     "numbers": 1, doors where the map has the numbers of the stairs, just inside the wall. "played": [[x, z], ...], playgrounds that another list has already, a point in each.
 
 Outlines, streets, paths, levels and house numbers: Overture Maps and OpenStreetMap (ODbL). Nothing else is read: no free photo and no survey reaches here. So heights, roofs, colours, doors, paths, drives and hedges are guesses,
@@ -23,6 +24,7 @@ import pyarrow.dataset as dataset
 import pyarrow.fs
 import pyarrow.parquet as parquet
 import shapely
+import shapely.ops
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
@@ -46,8 +48,10 @@ ROW, THIN = 17, 7.6                         # m: a house this long and no wider 
 NUMBER = 6                                  # m from a house number to the wall with its door, at most
 STAIRS = 19                                 # m of front to a door of a house with flats
 STEP, FALL = 13.5, 0.5                      # m: a row of garages goes down a slope in pieces this long, if the ground falls by more than that
+AROUND, GAP = 7, 18                         # m of slabs round the houses at a square, and how far apart they may be for it to be slabs from wall to wall
 APRON = 6.5                                 # m of asphalt before its gates
 YARD = 16                                   # m of tarmac round the halls of works
+SLAB = 50                                   # m: and slabs
 TILE = 150                                  # m: asphalt in pieces no larger
 # What stands on the land of works and schools, and the flats of one street, by lot: a look, and how many storeys where the map does not say
 WORKS, SCHOOLS, HOMES = ["mapHallBrick", "mapHallYellow", "mapHallSheet"], {"school": ("mapSchool", 2), "kindergarten": ("mapNursery", 1)}, ["stenFarFlats", "stenFarSlab", "stenFarEnda"]
@@ -124,7 +128,7 @@ def strip(line, wide):
 class Place:
     def __init__(self, raw, data, name):
         self.name, self.asked = name, json.loads((HERE / f"mapped/{name}.json").read_text())
-        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "cut", "numbers", "played"}:
+        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "cut", "numbers", "played", "squares"}:
             raise SystemExit(f"{name}.json: nobody reads {', '.join(sorted(unknown))}")
         self.area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.asked["boxes"]])
         around = [round(v) for v in self.area.buffer(150).bounds]
@@ -161,7 +165,7 @@ class Place:
         """Every outline once, the largest first, without those that other lists or the city have."""
         others = [np.array(r).reshape(-1, 2) / 10 for r in ([b["r"][0] for b in json.loads((self.data / "buildings.json").read_text())["buildings"]]
                   + [b["r"][0] if isinstance(b["r"][0], list) else b["r"] for f in lists() if f != self.path and f.exists() for b in json.loads(f.read_text())])]
-        taken = shapely.union_all([shapely.make_valid(shapely.Polygon(o)) for o in others if self.area.distance(shapely.Point(o[0])) < 60])
+        taken = self.taken = shapely.union_all([shapely.make_valid(shapely.Polygon(o)) for o in others if self.area.distance(shapely.Point(o[0])) < 60])
         out, left = [], [(x, z, more) for x, z, more in self.asked.get("seen", [])]
         for row in sorted(self.found, key=lambda row: -row["shape"].area):
             shape = row["shape"].simplify(0.15)
@@ -388,7 +392,23 @@ def hedges(place, rows, free):
     return kept
 
 
-def asphalt(place, drives, solid):
+def squares(place, solid):
+    """The land round the houses of a town centre, and between them."""
+    of = [p for p in [*shapely.get_parts(solid), *shapely.get_parts(place.taken)] if any(p.distance(shapely.Point(x, -z)) < 1 for x, z in place.asked.get("squares", []))]
+    return shapely.union_all(of).buffer(AROUND + GAP, join_style="mitre").buffer(-GAP, join_style="mitre").intersection(place.area)
+
+
+def whole(shape):
+    """Its parts, cut up so that none has a hole."""
+    for p in shapely.get_parts(shape):
+        if p.geom_type == "Polygon" and p.interiors:
+            x, (_, y0, _, y1) = shapely.Polygon(p.interiors[0]).centroid.x, p.bounds
+            yield from whole(shapely.ops.split(p, shapely.LineString([(x, y0 - 1), (x, y1 + 1)])))
+        elif p.geom_type == "Polygon" and p.area > 1.5:
+            yield p
+
+
+def asphalt(place, drives, solid, square):
     """The drives of asphalt, the car parks, the paved walks and, if `streets` asks for them, the small streets, without what the game draws already: outlines with holes. And the walks of gravel, and the rows of bays."""
     drawn = shapely.union_all([line.buffer(list(STREETS.values())[k] / 2 - 0.3, cap_style="flat") for k, _, line in place.lines if k < list(STREETS).index("path") and line.intersects(place.area)])
     near = shapely.union_all([shape for shape in shapely.get_parts(solid)]).buffer(REACH).buffer(60).buffer(-60)
@@ -400,7 +420,7 @@ def asphalt(place, drives, solid):
         halls = shapely.union_all([p for p in shapely.get_parts(solid) if land.intersects(p.centroid)])
         paved.append(land.intersection(halls.buffer(YARD + 6).buffer(-6)).difference(wild))
     for good, line in place.walks:
-        (paved if good else loose).append(line.intersection(near).buffer((WALK if good else TRAIL) / 2, cap_style="flat"))
+        (paved if good else loose).append(line.intersection(near).difference(square).buffer((WALK if good else TRAIL) / 2, cap_style="flat"))
     if place.asked.get("streets"):
         paved += [line.buffer(half, cap_style="round") for kind, _, line, half in place.streets] + [line.buffer(2.6, cap_style="flat") for line in place.aisles]
     clean = lambda shape: shape.difference(shapely.union(drawn, solid.buffer(0.05))).intersection(place.area).simplify(0.1).buffer(-0.15, join_style="mitre").buffer(0.15, join_style="mitre")
@@ -483,11 +503,14 @@ def main(raw, data, name):
     rows, drives, paths = lay_out(place)
     drives = [(shape, lot) for shape, lot in drives if shape.area > 1.5]  # not where the gate stands in the street
     solid = shapely.union_all([shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10) for b in rows])
-    tar, yards, trails = asphalt(place, [shape for shape, lot in drives if lot >= LOOSE], solid)
+    square = squares(place, solid)
+    tar, yards, trails = asphalt(place, [shape for shape, lot in drives if lot >= LOOSE], solid, square)
     gravel = [shape.difference(tar) for shape, lot in drives if lot < LOOSE]
     laid = shapely.union_all([tar, *gravel, *trails])
     gravel += trails
-    slabs = []
+    slabs = [(SLABS[0], p) for x in np.arange(square.bounds[0], square.bounds[2], SLAB) for y in np.arange(square.bounds[1], square.bounds[3], SLAB)
+             for p in whole(square.intersection(shapely.box(x, y, x + SLAB, y + SLAB)).difference(shapely.union_all([laid, solid.buffer(-0.3), place.taken.buffer(-0.3), *[line.buffer(half) for _, _, line, half in place.streets]])))] if not square.is_empty else []
+    laid = shapely.union(laid, square)
     for shape, lot in paths:
         rest = max(shapely.get_parts(shape.difference(laid)), key=lambda q: q.area, default=None)
         if rest is None or rest.area < 0.8:
