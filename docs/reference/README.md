@@ -204,7 +204,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [skanstorget.md](skanstorget.md) | The wooden row is cream and white, not red; eight tall houses in order; Annedal's tan and brown brick of the 1970s |
 | [kastellgatan-haga-streets.md](kastellgatan-haga-streets.md) | Kastellgatan is brick with dark steel balconies, opposite a high stone wall; Haga's Skolgatan is boards over painted brick, and setts from kerb to kerb; Skansberget's foot is a closed green slope |
 | [eriksberg-docks.md](eriksberg-docks.md) | The dock, plateau, towers and quay west of the halls: brown clay to the street, cream to the yard, coloured gables |
-| [hisingen-west-sheds.md](hisingen-west-sheds.md) | 889 sheds, garages and extensions west of x −2600 that the map leaves out: from which source, and what is a guess |
+| [hisingen-west-sheds.md](hisingen-west-sheds.md) | 893 sheds, garages and extensions west of x −2600 that the map leaves out: from which source, and what is a guess |
 | [haga-campus.md](haga-campus.md) | The university in Haga: a hollow front of red brick over two floors of glass, and yellow brick south of Pilgatan |
 | [eriksberg.md](eriksberg.md) | Dark red brick, white houses on a brick foot with grey tops, a thicket and car parks between the roads; the old flour mill and its green copper tower; the slope from the south, white frames round balconies |
 | [kyrkbyn.md](kyrkbyn.md) | 1950s estate on Hisingen: yellow-brown brick under orange tiles south of the square, pale plaster under brown tiles north of it, salmon point houses |

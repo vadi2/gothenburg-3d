@@ -15,7 +15,7 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
  * { porch: colour, y, deep } is a roof of sheet on white posts along the front, `y` its edge at the wall, 0.2 m lower at the posts.
  * Instead of `fronts` a look can have `homes`, [{ line: [x0, y0, x1, y1], parts }], for homes that have to meet something else, as the terraces on the roof: the front of
  * each in metres east and north, in the way the wall runs, the house on the left; a wall takes the parts that lie on it.
- * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `shut(s)`: another building stands right in front of that part of it, 0 to 1, a porch say: no door there. Returns where the doors are, in metres along it; `solid` gets
+ * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `shut(s)`: another building stands within a metre of that part of it, 0 to 1, a porch say: no door there. Returns where the doors are, in metres along it; `solid` gets
  * the outline [x, z, ...] of every box.
  */
 export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, shut, ground }, solid) {
