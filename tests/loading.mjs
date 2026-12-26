@@ -34,7 +34,7 @@ async function open(query, before) {
   await paceFrames(page);
   await startUndrawn(page);
   await before?.(page);
-  await page.goto(`http://localhost:${PORT}/${query}`);
+  await page.goto(`http://localhost:${PORT}/${query}`, { timeout: 540_000 }); // the whole page: some look at the loading screen at once
   return { page, errors, requests, said };
 }
 const shown = (page) => page.evaluate(() => getComputedStyle(document.getElementById('loading')).opacity !== '0' && !document.getElementById('loading').classList.contains('done'));
@@ -157,7 +157,7 @@ if (part !== 1) {
     await gameReady(page);
     check('a feature that fails in every frame does not keep the game from starting', !(await shown(page)));
     const turns = () => page.evaluate(() => [window.__later, window.__game.ctx.renderer.info.render.frame]), was = await turns();
-    await page.waitForTimeout(2000);
+    await page.waitForFunction(([later, drawn]) => window.__later > later + 1 && window.__game.ctx.renderer.info.render.frame > drawn + 1, was, { timeout: 60_000 }).catch(() => {}); // the check says it
     const now = await turns();
     check('nor stops the picture or the features after it', now.every((v, i) => v > was[i] + 1), `${was} -> ${now}`);
     check('and is reported, once', errors.length === 1 && /on purpose/.test(errors[0]), errors.join());

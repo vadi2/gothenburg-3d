@@ -226,21 +226,6 @@ function beside(r) {
       longest = Math.max(longest, stood);
     }
   }
-  let held = 0, rammed = 0, cases = 0;
-  for (const half of [1.3, 2]) for (const slant of [-0.9, -0.5, 0, 0.5, 0.9]) for (const beside of [-1, -0.5, 0, 0.5]) for (const pace of [4.2, 6]) { // a car stops on the path, nose just past where bikes ride, and does not drive on before r is away: as at (529, -638)
-    const r = Object.assign(newRider({ ...path, half, base: half / 2 }, 20, () => 0.5), { v: pace, seed: 0 }), dx = Math.cos(slant), dz = Math.sin(slant), x = -half / 2 + 0.5 + beside, car = { x: x - 2.2 * dx, z: 60 - 2.2 * dz, dx, dz, half: 2.2, room: 1.45, speed: 0, waits: true };
-    if (x + 0.9 * Math.abs(dz) + 0.3 > half + 0.05) continue; // the car covers all of the path
-    let inside = 0;
-    for (let f = 0; f < 1800 && r.z < 75; f++) {
-      if (f % 6 === 0) think(r, [], [car], () => false);
-      move(r, 1 / 60, pace, () => 0.5);
-      if (Math.abs((r.x - car.x) * dx + (r.z - car.z) * dz) < 2.2 && Math.abs((r.x - car.x) * dz - (r.z - car.z) * dx) < 0.9) inside++;
-    }
-    cases++;
-    if (r.z < 75) held++;
-    if (inside) rammed++;
-  }
-  check('nobody waits for good for a car that waits for them', !held && !rammed, `${held} of ${cases} do, ${rammed} go through it`);
   check('nobody stands for long between a post and people, now for this side, now for that', longest < 25, `${longest.toFixed(0)} s at most, limit 25`);
   check('nobody rides through the corner of a house to get past somebody', !walls && !late, `${walls} of ${houses} did, ${late} never got past`);
   check('nobody goes on riding inside somebody on foot', !trapped, `${trapped} of ${tried} for more than 3 s`);

@@ -144,9 +144,10 @@ try {
   const pass = await page.evaluate(async () => {
     const { ctx, player } = __game, p = player.position, car = { x: p.x, z: p.z + 5, speed: 10 };
     ctx.traffic = { vehicles: [car, { x: p.x + 5000, z: 0, speed: 3 }] };
-    await new Promise((r) => setTimeout(r, 400)); const near = ctx.audio.state.voices;
-    car.x += 3000; await new Promise((r) => setTimeout(r, 400));
-    const gone = ctx.audio.state.voices; delete ctx.traffic; return { near, gone };
+    const heard = async (n) => { for (const t = performance.now(); ctx.audio.state.voices !== n && performance.now() - t < 20_000;) await new Promise((r) => setTimeout(r, 30)); return ctx.audio.state.voices; };
+    const near = await heard(1);
+    car.x += 3000;
+    const gone = await heard(0); delete ctx.traffic; return { near, gone };
   });
   check(pass.near === 1 && pass.gone === 0, 'a passing car gets a voice and loses it', JSON.stringify(pass));
 

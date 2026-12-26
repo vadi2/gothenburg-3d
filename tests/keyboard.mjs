@@ -89,7 +89,6 @@ try {
   await taken('Equal', '+');
   await impatient();
   await page.waitForFunction(() => !window.__game.ctx.loading.active, null, { timeout: 60_000 });
-  await page.waitForTimeout(500);
   check('the same without a flight', (await mode()) === 'ride', await mode());
 
   const shown = () => page.evaluate(() => [...document.querySelectorAll('#hud-help li')].map((li) => [...li.querySelectorAll('kbd')].map((k) => k.textContent).join(' ') + ': ' + li.lastChild.textContent));
