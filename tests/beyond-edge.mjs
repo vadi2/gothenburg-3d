@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';
-import { flatToXZArray } from '../src/core/geo.js';
+import { flatToXZArray, pointInRing } from '../src/core/geo.js';
 import { heightField } from '../src/core/height-field.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
@@ -11,6 +11,7 @@ import { readLayer } from './lib/sense.mjs';
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
 const { read, takenAt, cityEnds, groundDrawn, streetGeometries } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { lakeWalls, lakeMesh } = await vite.ssrLoadModule('/src/features/outskirts/lakes.js');
 const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
 const { sections, level, RAILS } = await vite.ssrLoadModule('/src/features/beyond-rails.js');
 
@@ -22,6 +23,31 @@ const inner = terrainField(json('terrain.json'), await packed('terrain.bin'), aw
 const [west, south, east, north] = json('meta.json').extent_m, { segments } = readLayer('roads');
 const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
 const { drawnAt: ground } = groundDrawn(inner, ring); // as the game asks for it
+
+// The lakes: the ground map has water in squares of 8 m, and on nearly all of it lies water with a real shore.
+{
+  const { lakes } = json('far-lakes.json'), walls = [], still = readLayer('water').water.filter((w) => w.r);
+  const within = (x, z) => walls.find(({ ring, x0, x1, z0, z1 }) => x >= x0 && x <= x1 && z >= z0 && z <= z1 && pointInRing(x, z, ring));
+  const wall = (ring, kind, data) => { const of = (k) => ring.filter((_, i) => i % 2 === k); walls.push({ ring, kind, data, x0: Math.min(...of(0)), x1: Math.max(...of(0)), z0: Math.min(...of(1)), z1: Math.max(...of(1)) }); };
+  const ctx = { THREE, addCollider: wall, blockedAt: (x, z) => within(x, z) ?? null, water: { material: new THREE.MeshPhongMaterial() } };
+  const inWater = lakeWalls(ctx, lakes), islands = lakes.flatMap((w) => w.r.slice(1)).map((r) => flatToXZArray(r));
+  const middle = (r) => [0, 1].map((k) => r.filter((_, i) => i % 2 === k).reduce((a, b) => a + b) / (r.length / 2));
+  const dry = islands.map(middle).filter(([x, z]) => islands.some((r) => pointInRing(x, z, r)));
+  check(dry.length > 20 && dry.every(([x, z]) => !inWater(x, z) && within(x, z)), `${dry.length} islands in ${lakes.length} lakes are land`);
+  for (const w of still) wall(flatToXZArray(w.r[0]), 'water', w);
+  let squares = 0, wet = 0;
+  data.ground.forEach((v, i) => {
+    if ((v & 7) !== 4) return;
+    const x = data.x0 + (i % data.width + 0.5) * data.pixel, z = data.z0 + (Math.floor(i / data.width) + 0.5) * data.pixel;
+    if (!out(x, z)) return;
+    squares++;
+    if (within(x, z)) wet++;
+  });
+  check(wet > squares * 0.95, `real water lies on ${(wet / squares * 100).toFixed(1)} % of the ${squares} squares of water in the ground map`);
+  const { geometry: g } = await lakeMesh(ctx, lakes, (x, z) => (x > inner.x0 && z > inner.z0 && x < inner.x0 + (inner.cols - 1) * inner.cell && z < inner.z0 + (inner.rows - 1) * inner.cell ? inner : ring), async () => {});
+  const p = g.attributes.position;
+  check(p.count > 3000 && p.count < 400000 && p.array.every(Number.isFinite), `they are ${p.count / 3} triangles`);
+}
 
 // The tracks: each of the city's that ends on the edge goes on, and no hump of the ground comes through a bed near the city.
 const { tracks } = json('beyond-rails.json');
