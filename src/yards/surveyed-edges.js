@@ -97,12 +97,14 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
   /** m from the kerb of the nearest street, less than 0 on the carriageway. */
   const fromKerb = (x, z) => { const way = ways[1](x, z, 8); return way ? way.dist - halfOf(way, x, z) : 8; };
   const onPavement = (x, z) => { const way = ways[1](x, z, 8), paved = way && KERBED.has(way.seg.cls) ? pavementWidth(way, x, z) : 0; return paved > 0 && way.dist < halfOf(way, x, z) + paved - 0.2; };
+  /** Over the way into a street's tunnel: what stands there is its own front (tunnel-mouths.js). */
+  const atMouth = (x, z) => { const q = ctx.trenches?.at(x, z, true, null, 0.5); return !!q?.run.street && q.d > -4; };
   const onFarLane = (x, z, half) => { const lane = ctx.farLane?.(x, z); return !!lane && lane.dist < lane.seg.width / 2 + half; };
   /** May a piece stand here? Asked every 0.4 m (STEP / 2), so whatever is thinner has to be found from a quarter of a metre away: the glass of a shelter. */
   const open = (x, z, kind) => {
     const half = kind === 'hedge' ? 0.4 : kind === 'wall' ? 0.18 : 0.05;
     return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !byRails(x, z) && !ways.some((nearest) => { const way = nearest(x, z, 8); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !onFarLane(x, z, half) && !atDoor(x, z, half) && !(kind !== 'wall' && byShop(x, z)) && !post(x, z, Math.max(half + 0.1, 0.25))
-      && !(kind === 'hedge' && within(stone, x, z, 0.6)) && !(kind === 'fence' && within(green, x, z, 0.5));
+      && !(kind === 'hedge' && within(stone, x, z, 0.6)) && !(kind === 'fence' && within(green, x, z, 0.5)) && !atMouth(x, z);
   };
   for (const [kind, looks] of Object.entries(ORDER)) {
     const corners = new Grid(4);
