@@ -58,11 +58,11 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
 /** The kinds that are not in that list. */
 const OTHER = {
   langebergHall: hall(PALE), langebergGrey: hall(GREY), langebergWhite: hall(WHITE), langebergShed: { style: PLAIN, walls: ['#9aa09f', '#b9bdb9', '#7c8384'], roof: 'flat' }, langebergHut: { style: PLAIN, walls: [BOARDS, '#6f5a48', '#8b7a62'] },
-  langebergCottage: { style: PLAIN, walls: [BOARDS, '#d9cfa8', '#dcdad2'], pitch: 0.5, eaves: 0.35, villa: 1 }, langebergSchool: { style: PLAIN, walls: [BOARDS], roof: 'flat', cap: WHITE, noPlant: 1 }, langebergTiled: { style: PLAIN, walls: [SAND], roof: 'flat', felt: TILES },
+  langebergSchool: { style: PLAIN, walls: [BOARDS], roof: 'flat', cap: WHITE, noPlant: 1 }, langebergTiled: { style: PLAIN, walls: [SAND], roof: 'flat', felt: TILES },
 };
 export const LOOKS = { ...NAMED, ...OTHER };
 
-const HOMES = new Set(['detached', 'house']), WOODED = [-1000, 4000, 0, 5800], SCHOOL = [-520, 6320, -430, 6385], WIDE = 58; // m2
+const WOODED = [-1000, 4000, 0, 5800], SCHOOL = [-520, 6320, -430, 6385], WIDE = 58; // m2
 const area = (r) => { let a = 0; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) a += r[j] * r[i + 1] - r[i] * r[j + 1]; return Math.abs(a) / 200; };
 
 /** Sets looks and roofs. Returns how many houses it found. */
@@ -74,8 +74,7 @@ export function settle(buildings) {
     if (!within([-1000, 4000, 0, 6750]) || within([-440, 5450, 0, 6390]) || b.c === 'carport') continue; // Eklanda and roofs on posts
     found++;
     const small = area(b.r[0]) < WIDE;
-    if (HOMES.has(b.c)) { b.look = 'langebergCottage'; b.rs = 'gabled'; }
-    else if (within(WOODED)) { b.look = 'langebergHut'; b.rs ??= 'gabled'; }
+    if (within(WOODED)) { b.look = 'langebergHut'; b.rs ??= 'gabled'; }
     else if (within(SCHOOL)) b.look = 'langebergSchool';
     else if (/^#c[0-9a-f]b0/.test(b.k ?? '') && !small) b.look = 'langebergTiled';
     else b.look = small ? 'langebergShed' : ['langebergHall', 'langebergGrey', 'langebergWhite'][Math.abs(Math.round(x + z)) % 3];
