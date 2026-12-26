@@ -27,6 +27,9 @@ const pavilion = (x, z) => [x, z, { style: WOOD, walls: ['#d9d9d4'], brick: 0, p
 const flat = (wall, felt, more) => ({ style: MODERN, walls: [wall], brick: 0, roof: 'flat', felt, cap: '#c3c8c8', ...more });
 const TERRACE = { ...DECK, walls: ['#b3aca0'], felt: '#b8ae9c', cap: '#cbc7bd' };
 
+/** The tower of Backa kyrka, which stands beside the outline of the house: east and north, m. */
+export const TOWER = [834.4, 4107.7, 842.9, 4106, 844.6, 4114.4, 836.2, 4116.2];
+
 export const { LOOKS, named: HOUSES } = nameLooks('sagengatan', [
   brick(801.9, -4449.6, SOUTH_WEST, SOUTH_EAST), brick(755.5, -4362, SOUTH_WEST, SOUTH_EAST), brick(705.2, -4274.4, SOUTH_WEST, SOUTH_EAST), brick(657.9, -4185.4, SOUTH_WEST, SOUTH_EAST),
   ...[[867.8, -4471], [818.4, -4382.3], [772, -4294.8], [775.2, -4212.8], [724, -4206.4], [735.7, -4141], [678, -4123.5]].map(([x, z]) => brick(x, z, SOUTH_EAST)), brick(697.8, -4091.2, SOUTH_WEST),
@@ -63,12 +66,12 @@ export const { LOOKS, named: HOUSES } = nameLooks('sagengatan', [
 
   // Backa kyrka, 1864, white plaster and green copper; the tower's pyramid of slate is of 1927
   [861.05, -4107.4, { style: CHURCH, walls: ['#ebe8e0'], brick: 0, roof: 'gabled', pitch: 0.75, sheet: '#8fb0a0', hipAt: [1, -0.2], eaves: 0.35, soffit: '#a98f6a',
-    tower: { ring: [834.4, 4107.7, 842.9, 4106, 844.6, 4114.4, 836.2, 4116.2], h: 15.5, wall: '#ebe8e0', gable: '#ebe8e0', style: PLAIN, blind: 1, noPlant: 1, cap: '#59635f', ground: 1, tent: { rise: 9, sheet: '#5b6163', over: 0.75, cross: '#d0a640' },
+    tower: { ring: TOWER, h: 15.5, wall: '#ebe8e0', gable: '#ebe8e0', style: PLAIN, blind: 1, noPlant: 1, cap: '#59635f', ground: 1, tent: { rise: 9, sheet: '#5b6163', over: 0.75, cross: '#d0a640' },
       arches: [[-1.1, 11.2, 0.95, 1.9, DARK], [1.1, 11.2, 0.95, 1.9, DARK], [0, 0.5, 1.7, 2.3, '#55483b', WEST], [0, 6, 1, 0.5, DARK, WEST], [0, 6, 0.6, 1.1, DARK, [0.2, 1]], [0, 6, 0.6, 1.1, DARK, [-0.2, -1]]] } }, 0, 0, '#8fb0a0'],
   [739.6, -4007, flat('#8b5a45', '#6d6a66', { brick: 1 })], [868.3, -4025.2, { ...PLASTER, pitch: 0.6 }, 0, 0, '#8d6757'],
-  // what is left of the farm below it: the long barn, the red house, a store
+  // what is left of the farm below it: the long barn, the red house, a store; and the red shed of the nursery school at the edge
   [854.2, -4311.2, { style: PLAIN, plain: 1, walls: ['#8b3f30'], brick: 0, stack: 0, gates: SOUTH_EAST, noPlant: 1, roof: 'gabled', pitch: 0.7, eaves: 0.4 }, 0, 0, '#b4654b'], [888.8, -4323.8, { style: WOOD, walls: ['#8b3f30'], brick: 0, roof: 'gabled', pitch: 0.65, eaves: 0.4, corners: WHITE }, 0, 0, '#96685a'],
-  [905.2, -4340.1, { ...STORE, walls: ['#8b3f30'], roof: 'gabled', pitch: 0.2, sheet: '#dc9a68' }, 0, 0, '#dc9a68'],
+  [905.2, -4340.1, { ...STORE, walls: ['#8b3f30'], roof: 'gabled', pitch: 0.2, sheet: '#dc9a68' }, 0, 0, '#dc9a68'], [979.3, -4329.75, { ...STORE, walls: ['#8b3f30'], roof: 'gabled', pitch: 0.35 }, 0, 0, '#6d2f35'],
   // the rows of homes that go on from backa.js
   ...[[29.1, -3992], [26.4, -3986.3], [23.6, -3980.6], [20.8, -3975], [30.1, -3961.1], [33.9, -3955.6], [37.8, -3950.2]].map(([x, z]) => [x, z, ROW]),
 ]);

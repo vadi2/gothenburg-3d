@@ -17,6 +17,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HILLS_COURTS, HILLS_PLAY } from '../yards/brunnsbo-hills.js';
 import { BACKA_COURTS, BACKA_DECKS, BACKA_GRAVEL, BACKA_PLAY, BACKA_ROWS, BACKA_YARDS } from '../yards/backa-yards.js';
 import { SAGEN_COURTS, SAGEN_DECKS, SAGEN_GRAVEL, SAGEN_PAVED, SAGEN_PLAY, SAGEN_ROWS, SAGEN_YARDS } from '../yards/sagengatan-yards.js';
+import { TOWER } from '../buildings/districts/sagengatan.js';
 import { ROW_WALLS } from '../yards/brunnsbo-rows.js';
 import { boardLook, grain } from '../core/board-look.js';
 import { model } from './street-models.js';
@@ -41,6 +42,7 @@ export default {
   order: 61, // after the traffic
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
+    ctx.addCollider(Float64Array.from(TOWER, (v, i) => (i % 2 ? -v : v)), 'building'); // buildings are only solid inside the outline on the map
     const outlines = new Grid(40);
     for (const rings of [...YARDS, ...GRAVEL, ...[...COURTS, ...PAVED, SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
       const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))), { minx, minz, maxx, maxz } = ringBounds(xz);
