@@ -5,7 +5,7 @@
 //   'shine'  light that is added (glow of lamps, headlights seen from the front)
 //   'depth'  nothing to be seen, only in the way
 //   ''       not drawn. three.js' game paints the light of lamps and windows, and the shade under things, onto the ground: here the light is traced. The sky is ours too.
-const PAINTED = /^(lamp-pool|contact|tram-beams|traffic-beams|shop-light|light-under-coping|lit-facades|bike-lamp|passage-floor|sky|ridge haze|depth-first)$/;
+const PAINTED = /^(lamp-pool|contact|tram-beams|traffic-beams|shop-light|light-under-coping|lit-facades|passage-floor|sky|ridge haze|depth-first)$/;
 const PAINTED_BY = /^(sky-dome|dome)$/;
 
 const roles = new WeakMap();
@@ -19,7 +19,10 @@ export function roleOf(m, o) {
 function find(m, o) {
   if (PAINTED.test(m.name) || PAINTED_BY.test(o.name)) return '';
   if (!m.colorWrite) return 'depth';
-  if (m.isShaderMaterial) return m.blending === 2 || m.blending === 5 ? 'shine' : 'over'; // have none of our ends (glsl/chunks.js), so they can only be drawn as they are
+  // CustomBlending with "what is there" as a factor: times twice the colour is dirt and wear (street-wear.js), times one plus it is light painted on.
+  if (m.blending === 5 && m.blendSrc === 208) return m.blendDst === 202 ? 'laid' : '';
+  // ShaderMaterials have none of our ends (glsl/chunks.js): over/ takes their one colour as it is
+  if (m.isShaderMaterial) return m.blending === 2 || (m.blending === 5 && m.blendDst === 201) ? 'shine' : 'over';
   if (m.blending === 2) return 'shine';
   if (!m.transparent || m.blending === 0) return 'solid';
   return m.polygonOffset || m.depthWrite || o.renderOrder < 0 ? 'laid' : 'over';

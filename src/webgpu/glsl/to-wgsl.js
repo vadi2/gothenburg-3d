@@ -1185,7 +1185,10 @@ class Translator {
       }
     }
     const builtin = (stage, glsl) => this.privates.get(`${glsl} ${GL[stage][glsl].wgsl}`);
-    if (vs.gl.has('gl_VertexID')) { inputs.push('@builtin(vertex_index) vertexIndex: u32'); take.push(`${builtin('vertex', 'gl_VertexID')} = i32(vertexIndex);`); }
+    // WebGPU's points are one pixel: a program that sizes them is drawn as a square per point (a strip of four corners, its attributes one per instance)
+    const square = this.pointSize;
+    if (square) { inputs.push('@builtin(vertex_index) corner: u32'); pass.fields.push(`@location(${pass.fields.length - 1}) g_pointCoord: vec2f`); }
+    if (vs.gl.has('gl_VertexID')) { const index = square ? 'instance_index) pointIndex' : 'vertex_index) vertexIndex'; inputs.push(`@builtin(${index}: u32`); take.push(`${builtin('vertex', 'gl_VertexID')} = i32(${square ? 'pointIndex' : 'vertexIndex'});`); }
     if (vs.gl.has('gl_InstanceID')) { inputs.push('@builtin(instance_index) instanceIndex: u32'); take.push(`${builtin('vertex', 'gl_InstanceID')} = i32(instanceIndex);`); }
     const position = this.declarePrivate('gl_Position', vec('f', 4));
 
@@ -1197,7 +1200,7 @@ class Translator {
       // as in WebGL: y from below, z from 0 (near) to 1 (far)
       fragTake.push(`${builtin('fragment', 'gl_FragCoord')} = vec4f(i.gl_Position.x, frame.gSize.y - i.gl_Position.y, 1.0 - i.gl_Position.z, i.gl_Position.w);`);
     }
-    if (fs.gl.has('gl_PointCoord')) fragTake.push(`${builtin('fragment', 'gl_PointCoord')} = vec2f(0.5);`);
+    if (fs.gl.has('gl_PointCoord')) fragTake.push(`${builtin('fragment', 'gl_PointCoord')} = ${square ? 'i.g_pointCoord' : 'vec2f(0.5)'};`);
     const pictures = [], outputs = [], give = [];
     let next = 0;
     for (const rec of [...fs.used].sort((a, b) => a.seq - b.seq)) {
@@ -1276,7 +1279,7 @@ class Translator {
       ...(pictures.length ? [`struct Pictures {\n${pictures.map((f) => `  ${f},`).join('\n')}\n}`] : []),
       `@vertex\nfn vs(${inputs.join(', ')}) -> Varyings {\n${block(take)}${vsStarts.map((l) => `${l}\n`).join('')}  ${vs.main}();\n  var o: Varyings;\n`
         // three's depth runs from -w (near) to w; ours from 1 (near) to 0
-        + `  let p = ${position};\n  o.gl_Position = vec4f(p.x, p.y, (p.w - p.z) * 0.5, p.w);\n${block(pass.write)}  return o;\n}`,
+        + `  let p = ${position};\n  o.gl_Position = vec4f(p.x, p.y, (p.w - p.z) * 0.5, p.w);\n${block(pass.write)}${square ? `  let q = vec2f(f32(corner & 1u), f32(corner >> 1u)) * 2.0 - 1.0;\n  o.gl_Position = vec4f(o.gl_Position.xy + q * ${builtin('vertex', 'gl_PointSize')} * frame.gSize.zw * p.w, o.gl_Position.zw);\n  o.g_pointCoord = vec2f(q.x, -q.y) * 0.5 + 0.5;\n` : ''}  return o;\n}`,
       `@fragment\nfn fs(${fragIn.join(', ')})${pictures.length ? ' -> Pictures' : ''} {\n${block(fragTake)}${fsStarts.map((l) => `${l}\n`).join('')}  ${fs.main}();\n`
         + `${pictures.length ? `  var o: Pictures;\n${block(give)}  return o;\n` : ''}}`,
     ].filter(Boolean).join('\n\n');

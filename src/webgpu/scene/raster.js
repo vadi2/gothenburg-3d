@@ -67,8 +67,9 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
   const topology = (o) => (o.isPoints ? 'point-list' : o.isLineSegments ? 'line-list' : o.isLine ? 'line-strip' : 'triangle-list');
   function pipelineOf(p, plan, o, m, role, to, turned, strip) {
     const { key: target, formats } = to, cull = ['back', 'front', 'none'][m.side];
+    const variant = to.variant?.(o, m) ?? '', squares = o.isPoints && p.w.pointSize; // squares: see glsl/to-wgsl.js
     const offset = m.polygonOffset ? [Math.round(-m.polygonOffsetUnits * UNIT), -m.polygonOffsetFactor] : [0, 0];
-    const key = [target, role, plan.key, topology(o), strip, cull, turned, m.blending, m.transparent, m.premultipliedAlpha, m.blending === 5 ? [m.blendSrc, m.blendDst, m.blendSrcAlpha, m.blendDstAlpha] : '', m.depthTest, m.depthWrite, m.depthFunc, m.colorWrite, offset].join();
+    const key = [target, variant, role, plan.key, topology(o), squares, strip, cull, turned, m.blending, m.transparent, m.premultipliedAlpha, m.blending === 5 ? [m.blendSrc, m.blendDst, m.blendSrcAlpha, m.blendDstAlpha] : '', m.depthTest, m.depthWrite, m.depthFunc, m.colorWrite, offset].join();
     let made = p.pipelines.get(key);
     if (made) return made;
     p.pipelines.set(key, made = { ready: null, id: `${p.id}/${p.pipelines.size}` });
@@ -80,15 +81,16 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
       if (laid && name !== 'colour' && name !== 'glow') return { format, writeMask: 0 };
       return { format, blend: laid ? blend : undefined, writeMask: all };
     }).map((t, k) => (p.w.outputs === undefined || p.w.outputs.length > k || p.w.outputs > k ? t : { format: t.format, writeMask: 0 }));
-    const kind = topology(o), lines = kind !== 'triangle-list';
+    const kind = squares ? 'triangle-strip' : topology(o), lines = kind !== 'triangle-list' && !squares;
     waiting++;
-    device.createRenderPipelineAsync({
+    const wanted = {
       label: p.name, layout: p.pipelineLayout,
-      vertex: { module: p.module, entryPoint: 'vs', buffers: plan.layout },
+      vertex: { module: p.module, entryPoint: 'vs', buffers: squares ? plan.layout.map((b) => ({ ...b, stepMode: 'instance' })) : plan.layout },
       fragment: { module: p.module, entryPoint: 'fs', targets },
-      primitive: { topology: kind, cullMode: lines ? 'none' : cull, frontFace: turned ? 'cw' : 'ccw', ...(kind === 'line-strip' ? { stripIndexFormat: strip } : {}) },
+      primitive: { topology: kind, cullMode: lines || squares ? 'none' : cull, frontFace: turned ? 'cw' : 'ccw', ...(kind === 'line-strip' ? { stripIndexFormat: strip } : {}) },
       depthStencil: { format: DEPTH, depthCompare: m.depthTest ? COMPARE[m.depthFunc] : 'always', depthWriteEnabled: m.depthWrite && m.depthTest, ...(lines ? {} : { depthBias: offset[0], depthBiasSlopeScale: offset[1] }) },
-    }).then((pipeline) => { made.ready = pipeline; }, (err) => { failed.set(p.name, String(err.message ?? err)); }).finally(() => { waiting--; });
+    };
+    device.createRenderPipelineAsync(to.describe?.(wanted, p, o, m) ?? wanted).then((pipeline) => { made.ready = pipeline; }, (err) => { failed.set(p.name, String(err.message ?? err)); }).finally(() => { waiting--; });
     return made;
   }
 
@@ -215,10 +217,10 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
         const pipeline = pipelineOf(p, r.plan, o, m, role, to, way.turned !== !!to.mirrored, index ? (index.array.BYTES_PER_ELEMENT === 4 ? 'uint32' : 'uint16') : undefined);
         const state = stateOf(p, m, scene);
         if (!pipeline.ready) continue;
-        const range = geometry.drawRange, most = index ? index.count : geometry.attributes.position?.count ?? 0;
+        const range = geometry.drawRange, squares = o.isPoints && p.w.pointSize, most = index && !squares ? index.count : geometry.attributes.position?.count ?? 0;
         const from = Math.max(range.start, item.group?.start ?? 0), till = Math.min(most, range.start + range.count, item.group ? item.group.start + item.group.count : Infinity);
         if (till <= from) continue;
-        draws.push({ pipeline: pipeline.ready, object: objectGroupOf(p, o), material: state.group, corners: r.plan.buffers.map((get) => get(instances)), index: index && buffers.index(index), from, count: till - from, instances: instances === Infinity ? 1 : instances });
+        draws.push({ pipeline: pipeline.ready, object: objectGroupOf(p, o), material: state.group, corners: r.plan.buffers.map((get) => get(instances)), index: !squares && index && buffers.index(index), from, count: till - from, instances: instances === Infinity ? 1 : instances, squares });
       }
       if (draws.length) device.queue.writeBuffer(objects, first * STEP, numbers.buffer, first * STEP, draws.length * STEP);
       taken += draws.length;
@@ -229,6 +231,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
           pass.setBindGroup(1, d.object, [(first + k) * STEP]);
           if (d.material !== material) pass.setBindGroup(2, material = d.material);
           for (let i = 0; i < d.corners.length; i++) if (corners[i] !== d.corners[i]) pass.setVertexBuffer(i, corners[i] = d.corners[i]);
+          if (d.squares) { pass.draw(4, d.count, 0, d.from); return; }
           if (!d.index) { pass.draw(d.count, d.instances, d.from); return; }
           if (d.index.buffer !== index) pass.setIndexBuffer(index = d.index.buffer, d.index.format);
           pass.drawIndexed(d.count, d.instances, d.from);
