@@ -28,7 +28,7 @@ export function warmPrograms(ctx) {
   const queue = [], known = new Map(); // what a program is for -> the program, once it is being built
   const held = []; // { object, keys }: hidden until the programs of these keys are ready
   const depths = new Map(); // three.js keeps its own depth materials to itself; programs are shared between equal ones
-  const lit = []; // { o, material, look }: what has other programs when the lamps are lit, see sky-warm.js
+  const lit = [], perProgram = new Set(); // { o, material, look }: what has other programs when the lamps are lit, see sky-warm.js; one for each program is enough
   let target = null; // stands in for the shadow map, which comes with the first frame
 
   // renderer.compile() does not note which version of a material it has compiled, so the first draw asks for the program anew. The number of
@@ -61,8 +61,11 @@ export function warmPrograms(ctx) {
     if (!known.has(key)) {
       known.set(key, null);
       queue.push(() => {
-        known.set(key, compile(o, material, look));
-        if (look || renderer.properties.get(material).needsLights) lit.push({ o: outline(o), material, look });
+        const program = compile(o, material, look);
+        known.set(key, program);
+        if (perProgram.has(program) || !(look || renderer.properties.get(material).needsLights)) return;
+        perProgram.add(program);
+        lit.push({ o: outline(o), material, look });
       });
     }
     return key;
