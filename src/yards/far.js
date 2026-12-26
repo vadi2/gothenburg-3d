@@ -16,8 +16,12 @@
 //   LINES                          what is painted on the courts: any colour
 //   ROWS, DECKS, BLOCKS, PLAY      rows of bays with cars, decks with such rows on them, blocks, and what one plays on
 //   TRAILERS [x0, z0, x1, z1, colour]  for features/standing-lorries.js: trailers without a lorry, their rear end and their front (m)
+//   LORRIES [x0, z0, x1, z1, colour of the cab]  the same of lorries in one piece, 10 m long
+// for features/terrain-yards.js:
+//   GOODS ['kind', x, z, turn, colour, long, wide]  one of its models (KINDS there), turned like a block; its size in m, or none for that of the model
+// for features/far-yards.js again:
 //   KERBS [x0, z0, x1, z1, n, full]  cars one behind the other at the kerb of a street of outskirts.js: middle of the first and last place (m), places, of a hundred taken. No lines
-const NAMES = new Set(['GONE', 'BUILT', 'ACROSS', 'GARDENS', 'HEDGED', 'HEDGES', 'FELLED', 'SURVEYED', 'YARDS', 'STRIPS', 'PAVED', 'COURTS', 'LINES', 'GRAVEL', 'ROWS', 'KERBS', 'DECKS', 'BLOCKS', 'PLAY', 'TRAILERS']);
+const NAMES = new Set(['GONE', 'BUILT', 'ACROSS', 'GARDENS', 'HEDGED', 'HEDGES', 'FELLED', 'SURVEYED', 'YARDS', 'STRIPS', 'PAVED', 'COURTS', 'LINES', 'GRAVEL', 'ROWS', 'KERBS', 'DECKS', 'BLOCKS', 'PLAY', 'TRAILERS', 'LORRIES', 'GOODS']);
 const FILES = Object.entries(import.meta.glob('./far/*.js', { eager: true }));
 for (const [file, lists] of FILES) for (const name of Object.keys(lists)) if (!NAMES.has(name)) throw new Error(`${file}: nobody reads ${name}, see src/yards/far.js`);
 
