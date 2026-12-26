@@ -2,6 +2,7 @@
 // Outlines and eaves are the city's survey, roofs and what stands on them its aerial photo of 2025, which shops there are OpenStreetMap. No photo from the street was found: walls, doors and windows are guesses by the kind of
 // house. docs/reference/brunnehagen.md. x east and z south, m.
 import { DECKS } from '../../yards/far/brunnehagen.js';
+import { floorsOf, pinDecks } from './backa.js';
 import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
 import DOORS from './brunnehagen-doors.js';
 import { giveDoors } from './entrances.js';
@@ -71,14 +72,16 @@ const HOUSES = [
   ...all('brunneSedum', [[-2371.2, -5125.8], [-2199.9, -5020.3], [-2240, -4951.6], [-2240.6, -4805.3]]),
 ];
 
+export const FLOORS = floorsOf(DECKS);
+
 /** Comes before westernVillas, which gives all the others the shape of their roofs. */
 export function settle(buildings) {
   let found = settleHouses(buildings, HOUSES, LOOKS);
+  pinDecks(buildings, FLOORS);
   for (const b of buildings) {
     const x = b.r[0][0] / 10, z = -b.r[0][1] / 10;
     if (x < -2600 || x > -2000 || z < -5152 || z > -4250 || b.mh) continue;
     if (b.look === 'brunneNorthYard' && b.c === 'annexe') b.look = 'brunneShed'; // in the middle of the yard, so of the block as well
-    if (b.look === 'brunneDeck') { b.floor = DECKS[0].floor; b.exact = 1; }
     if (!b.look && b.c === 'apartments' && b.words === 'Hip') { b.look = 'brunneLong'; b.rc = ROOF; found++; } // along the car park, in pieces
     if (!b.look && b.h > 24) {
       const [u, v] = boxMiddle(b.r[0]), villa = VILLAS.findIndex(([p, q]) => Math.hypot(u - p, v - q) < 10.5);

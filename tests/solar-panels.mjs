@@ -62,6 +62,7 @@ import { PANELS as BRUNNSBO_NORTH } from '../src/buildings/districts/brunnsbo-no
 import { PANELS as TUVE_WEST } from '../src/buildings/districts/tuve-west.js';
 import { FLOORS as FLOORS_BACKA, PANELS as BACKA } from '../src/buildings/districts/backa.js';
 import { FLOORS as FLOORS_SAGEN, PANELS as SAGEN } from '../src/buildings/districts/sagengatan.js';
+import { FLOORS as FLOORS_BRUNNEHAGEN } from '../src/buildings/districts/brunnehagen.js';
 import { FLOORS as FLOORS_TOP } from '../src/buildings/districts/backa-top.js';
 import { PANELS as NYA_VARVET } from '../src/buildings/districts/nya-varvet.js';
 import { PANELS as SKALLTORP } from '../src/buildings/districts/skalltorp.js';
@@ -126,6 +127,7 @@ FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
 FLOORS.push(...FLOORS_KAVEROS);
 FLOORS.push(...FLOORS_LANSMANSGARDEN); // Länsmansgården's western half (T52)
 FLOORS.push(...FLOORS_GARAGES);
+FLOORS.push(...FLOORS_BRUNNEHAGEN); // the parking deck at Gubbe-Lars Väg (T73)
 FLOORS.push(...FLOORS_KUNGSHOJD, ...FLOORS_OTTERHALLAN); // Kungshöjd and Otterhällan (T40)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
 buildings.push(...JSON.parse(readFileSync('public/data/far-houses.json', 'utf8')).buildings.filter((b) => b.r[0][1] > 34000)); // Backa's lie beyond the height grid
