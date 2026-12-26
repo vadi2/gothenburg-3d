@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { createSites, paint } from '../core/landmark-kit.js';
 import { tank, tankMaterial } from '../features/outskirts.js';
 import { strip } from '../features/savenas-heat.js';
+import { slim } from '../yards/slim.js';
 
 const TIN = paint('#b9c0c2', 'smooth'), STEEL = paint('#7b8386', 'smooth'), PIPE = paint('#c9cdcb', 'smooth'), DARK = paint('#4a5054', 'smooth'), PALE = paint('#dfe0da', 'smooth'), CONCRETE = paint('#a19d94', 0);
 const DETAIL = 700;         // m from which nobody sees a railing
@@ -58,7 +59,7 @@ export async function worksBeyond(ctx, name, { tanks = [], racks = [], lying = [
       mesh.name = `${name}-${part}`;
       mesh.position.set(at[0], base, at[1]);
       mesh.receiveShadow = true;
-      await add(Object.assign(mesh, more));
+      await add(slim(Object.assign(mesh, more)));
     };
     await put('pipes', (p, to, ground) => { pipes(p, to, ground, racks, posts); for (const row of lying) drumsLying(p, to, ground, row); draw(p, to, ground); domes(p, to, tanks, feet); }, { castShadow: true });
     if (tanks.length || fine) await put('rails', (p, to, ground) => { rails(p, to, tanks, feet, gangways); fine?.(p, to, ground); }, { userData: { maxDist: DETAIL } });

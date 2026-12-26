@@ -41,4 +41,6 @@ x 6000 to 6362, z -3060 to -2530: works by the river, the motorway, and the west
 - **Heights**: off the shadows for the large buildings, about 1 m of shadow to the north for 1 m of height; for the villas a guess by size and kind of roof.
 - **The rows** x 6070 to 6124 have homes of 5.9 m, counted by their canopies; doors to the paths between them, gardens on the other side.
 - **Guesses**: all walls, and the front doors of the three houses of flats. In the scrap yard only how close the old vehicles stand is seen, not which one stands where.
-- **Left**: drives and garden paths, the hall across x 6000 at z -3005 (T56's ground), houses that reach over the end of the drawn ground at x 6368.
+- **Streets, drives and patios** (`src/yards/far/partille-west-ways.js`): the map beyond the edge has only the motorway and the main street here, so the four streets of the villas, the lanes and the paths between the rows were traced on the photo, with their width: 7.5 m for the street west of the villas, 5.2 m for the three across. So were the drives, which cars stood on them, the slabs and three dug beds.
+- **By each door of the rows** stands a shed under a roof that reaches to the wall, 2.5 m wide and 3 m from it: seen. Its height, its boards, the fences between the gardens and how deep each patio is are guesses.
+- **Left**: the hall across x 6000 at z -3005 (T56's ground), houses that reach over the end of the drawn ground at x 6368.
