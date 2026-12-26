@@ -1,15 +1,14 @@
 // The works farther north along the railway, z -3562 to -3120 (T65): outlines from pipeline/beyond_edge.py (northworks), cut by
 // pipeline/blocks/railway_works_north.py, with the parts the map lacks from pipeline/railway-works-north.json. Heights: the city's building survey. Colours, ridges and what stands
 // on the roofs: its aerial photo of 2025. No photo from the street was found, so walls, windows and gates are a guess.
-import { INDUSTRY, MODERN, PLAIN } from '../styles.js';
+import { INDUSTRY, MODERN } from '../styles.js';
+import { DARK, GREY, PALE, WHITE, hut, works } from './railway-works.js';
 import { nameLooks, settleHouses } from './settle.js';
 
-const PALE = '#c3c8c8', GREY = '#a7aeb0', DARK = '#8a969d', WHITE = '#d9dad6', CREAM = '#d3cfbd', BLACK = '#565d61';
-const works = (wall, more) => ({ style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', noPlant: 1, ...more });
+const CREAM = '#d3cfbd', BLACK = '#565d61';
 /** Under two low slopes of sheet with the ridge along the hall. */
 const ridged = (wall, sheet, pitch = 0.08) => ({ style: INDUSTRY, hall: 1, walls: [wall], roof: 'gabled', pitch, sheet: [sheet], stack: 0 });
 const office = (wall, more) => ({ style: MODERN, walls: [wall], brick: 0, roof: 'flat', noPlant: 1, ...more });
-const hut = (wall) => ({ style: PLAIN, plain: 1, walls: [wall], roof: 'flat', noPlant: 1, stack: 0 });
 const domes = (...at) => at.map(([x, z]) => ({ skin: 'light', walls: 0.35, at: [x - 1.1, z - 0.4, x + 0.9, z - 1, x + 1.2, z, x - 0.8, z + 0.6] }));
 
 const { LOOKS, named: HOUSES } = nameLooks('railwayNorth', [

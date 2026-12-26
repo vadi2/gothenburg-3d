@@ -4,14 +4,15 @@
 import { INDUSTRY, MODERN, PLAIN } from '../styles.js';
 import { nameLooks, settleHouses } from './settle.js';
 
-const PALE = '#c3c8c8', GREY = '#a7aeb0', DARK = '#8a969d', WHITE = '#d9dad6', RED = '#8f3b36', BROWN = '#8a6a55', RUST = '#94614a';
-const works = (wall, more) => ({ style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', noPlant: 1, ...more });
+export const PALE = '#c3c8c8', GREY = '#a7aeb0', DARK = '#8a969d', WHITE = '#d9dad6';
+const RED = '#8f3b36', BROWN = '#8a6a55', RUST = '#94614a';
+export const works = (wall, more) => ({ style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', noPlant: 1, ...more });
 /** Under one slope of about 4 degrees, falling the way (dx, dz) points, east and south. */
 const shed = (wall, x, z, dx, dz) => works(wall, { roof: 'skillion', pitch: 0.066, falls: [x + dx * 999, -(z + dz * 999)] });
 /** An office or a small house with windows, of brick or plaster. */
 const office = (wall, brick, more = { roof: 'flat', noPlant: 1 }) => ({ style: MODERN, walls: [wall], brick, ...more });
 /** A cabin, a container or a shelter: bare walls. */
-const hut = (wall) => ({ style: PLAIN, plain: 1, walls: [wall], roof: 'flat', noPlant: 1, stack: 0 });
+export const hut = (wall) => ({ style: PLAIN, plain: 1, walls: [wall], roof: 'flat', noPlant: 1, stack: 0 });
 const NO_RIM = 0.7; // m: the PARAPET of roofs.js; where an outline has edges too short for a rim, extrude.js lays the roof this much higher than what stands on it
 const domes = (up, ...at) => at.map(([x, z]) => ({ skin: 'light', walls: 0.35 + up, at: [x - 1.3, z - 0.5, x + 1.3, z - 1.2, x + 1.6, z, x - 1, z + 0.7] }));
 const EAST = [0.86, 0.5], WEST = [-0.86, -0.5];

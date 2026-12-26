@@ -4,7 +4,7 @@
 
 /** The ground in which features/terrain-yards.js invents nothing, and the goods that stand there instead: both as in brunnsbo-works.js. */
 export const WORKS = [[-1003, -3130, -630, -3130, -556, -2832, -541, -2872, -505, -2872, -484, -2808, -520, -2690, -1003, -2634]];
-const OPEN = [1.3, 1.45, 1.6]; // a skip's model, drawn out to a large open container, as in brunnsbo-works.js
+export const OPEN = [1.3, 1.45, 1.6]; // a skip's model, drawn out to a large open container, as in brunnsbo-works.js
 export const GOODS = [
   ['container', 1.67, ['sky'], 1, null, [-817.3, -2998]], // the yard by the brook, north of the ditch
   ['container', 1.62, ['white', 'sky', 'red', 'sky', 'grey'], 1, null, [-828, -2979.9], [-828.2, -2977.5], [-827.3, -2975], [-828.1, -2972.5], [-827, -2970]],
@@ -108,8 +108,10 @@ export const GOODS = [
 ];
 
 const LONG = 4.8, WIDE = 2.3; // m: the room of a car
+/** Rows of a direction, then x and z of each car that points that way, as one [x, z, direction, length, width] a car. */
+export const eachCar = (rows) => rows.flatMap(([turn, ...at]) => at.flatMap((x, i) => (i % 2 ? [] : [[x, at[i + 1], turn, LONG, WIDE]])));
 /** Cars on ground without painted bays, for features/slatta-damm-yard.js: the way they point in degrees from east to north, then x and z of the middle of each. */
-export const CARS = [
+export const CARS = eachCar([
   [150, -960.2, -3095.4, -960.7, -3093.4, -961.7, -3089.8, -968.1, -3081.7, -970.6, -3076, -984.8, -3055.1, -996.9, -3036.1], // along the western stores
   [148, -908.7, -3078.6, -913.8, -3069.9, -930.8, -3043.8, -936.9, -3023.7, -932.4, -3021, -937.9, -3018.4, -940.1, -3017.2, -943, -3012.3, -952.5, -2996, -962.3, -2979.7, -962.9, -2976.7],
   [60, -936.9, -3011.8],
@@ -189,4 +191,4 @@ export const CARS = [
   [15, -649.5, -2868.5],
   [100, -514.6, -2805.2, -507.5, -2801.8, -531.6, -2848.6, -501, -2839.2],
   [122, -503.6, -2863, -497.6, -2852, -495.6, -2838.9, -492.2, -2841.8],
-].flatMap(([turn, ...at]) => at.flatMap((x, i) => (i % 2 ? [] : [[x, at[i + 1], turn, LONG, WIDE]])));
+]);

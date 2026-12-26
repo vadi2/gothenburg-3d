@@ -1,9 +1,9 @@
 // What stands in the yards of the works along the railway north of those in railway-works.js, z -3562 to -3120 (T65): read off the city's aerial photo of 2025, to about half a metre. Metres, x east and z south.
 // As there: place, colour and length are seen, what is in them is a guess; painted bays are in pipeline/railway_works_bays.py; lorries, machines and boats are left out.
+import { OPEN, eachCar } from './railway-works.js';
 
 /** The ground in which features/terrain-yards.js invents nothing. */
 export const WORKS = [[-905, -3562, -735, -3562, -712, -3440, -700, -3420, -634, -3120, -812, -3120, -832, -3310, -858, -3372, -905, -3395]];
-const OPEN = [1.3, 1.45, 1.6]; // as in railway-works.js
 const LORRY = [1, 1, 1.7]; // the long box of a trailer
 export const GOODS = [
   ['container', 1.6, ['sky', 'wood'], 1, null, [-898, -3556], [-896, -3562]], // the gravel by the brook
@@ -47,9 +47,8 @@ export const GOODS = [
   ['pallets', 0.2, null, 1, null, [-658.4, -3236], [-657.4, -3232], [-675.3, -3222], [-674.8, -3218.5], [-657.5, -3202], [-656.6, -3199], [-654.6, -3195.5]],
 ];
 
-const LONG = 4.8, WIDE = 2.3; // m: the room of a car
 /** Cars on ground without painted bays, as in railway-works.js: the way they point in degrees from east to north, then x and z of the middle of each. */
-export const CARS = [
+export const CARS = eachCar([
   [12, -875, -3545, -899.5, -3428.5, -866.5, -3472, -867, -3476, -882, -3472], // the gravel by the brook
   [105, -891.5, -3456, -889.1, -3456.6, -886.7, -3457.5, -882, -3459, -875, -3460, -872.7, -3461.8, -870, -3462.5, -892, -3468.7, -887.5, -3471, -880, -3450, -876.5, -3450.5, -863, -3465],
   [97, -827.5, -3533, -824.6, -3533.6, -821.8, -3534.2, -818.9, -3534.9, -816, -3535.5], // behind the northern hall
@@ -79,4 +78,4 @@ export const CARS = [
   [8, -686, -3179, -669, -3135, -663.4, -3136.5, -657.7, -3138.3, -652.2, -3139.6],
   [10, -660.5, -3180.7, -655.3, -3182.9, -654, -3180.3, -648.6, -3181.3, -648.8, -3177.4, -645.6, -3183.8, -644.6, -3179.2, -643.8, -3176.4, -648, -3170.8, -643.4, -3171.7],
   [108, -653, -3166.1, -650.4, -3166.6, -647.8, -3167, -645.2, -3165.9, -653, -3161, -650.2, -3161.4, -646.4, -3161.4],
-].flatMap(([turn, ...at]) => at.flatMap((x, i) => (i % 2 ? [] : [[x, at[i + 1], turn, LONG, WIDE]])));
+]);
