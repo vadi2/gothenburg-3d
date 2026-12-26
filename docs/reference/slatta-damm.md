@@ -212,3 +212,10 @@ x -2110 to -1890, z -4412 to -4070, beyond the height grid: 54 homes with steep 
 - **Seen** (city's photo of 2025): colours of the roofs, one red, a few brown, the rest nearly black; rows of roof windows; a drive of asphalt from each garage to its lane. The shadows of the gables give a slope of about 45 degrees.
 - **Guessed:** walls of pale boards, windows and doors. No photo from the street was found.
 - **Missing:** the lanes (Team A's). Four garages at the ends of lanes have no drive, because the map's lane stops before them.
+
+## Nansensgatan's south side and the two courtyards
+
+- **Seen** (city's photo of 2025, its shadows brightened): the long terrace has a drive of asphalt before each home, with five beds and hedges between them, and 13 cars. What the map took for a small house at -1668,-2322 is one of them. Round the slabs at -1580,-2305, -1536,-2301 and -1491,-2297 the ground is asphalt, but for a strip of lawn along the south walls.
+- The three rows of garages open on that asphalt, north of them: there is none on their south side. **Guessed:** their red and pale boards, and their gates.
+- The courtyards at -2180,-2450 and -2105,-2440 each have a round of sand with swings, two more squares of sand and a paved place with seats. Which sort the small things in the sand are is a guess. So it is in the play yard at -1605,-2670.
+- **Left out:** the tables of the two places with seats; whether the ground north of the slab at -1491,-2297 is lawn or asphalt lies too deep in shadow.
