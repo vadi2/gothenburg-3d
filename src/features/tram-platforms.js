@@ -12,6 +12,7 @@ const TOP = 0.3;                        // m above the ground: 6 cm over the rai
 const LENGTH = 31;                      // m, a whole tram and a step
 const FACE = 1.43;                      // m from the middle of the tram to the kerb
 const WIDTHS = [2.6, 2.2, 1.8, 1.4, 1];// m, the widest that fits
+const VIADUCT = 2;                      // m above the ground from which the tracks of a stop lie on a viaduct: its platforms are footways there (pipeline/tram_stop_decks.py)
 const STEP = 1, SHORTEST = 8, RAMP = 1.6; // m
 const REACH = 350;                      // m
 const RAIL_ROOM = 1.5, RAIL_FAR = 4.2;  // m from the kerb: a railing stands between the waiting people and a carriageway in this range
@@ -88,9 +89,15 @@ function* build(ctx, photo) {
     return !ctx.blockedAt(x, z) && !atDocks(x, z);
   };
 
-  // For wheels, feet, benches and shelters: how far the platform at x,z lies above the ground, or 0.
-  const pieces = new Strips();
-  const platformAt = (x, z) => Math.max(0, pieces.at(x, z) - H(x, z));
+  // For wheels, feet, benches and shelters: how far the platform at x,z lies above the ground, or 0. On a viaduct it is a platform only
+  // to who says to be up there, at height y, and as far above the deck.
+  const pieces = new Strips(), upstairs = new Strips(), deck = (x, z) => ctx.heightAt(x, z, Infinity); // Infinity: the highest there is
+  const platformAt = (x, z, y) => {
+    const top = y === undefined ? -Infinity : upstairs.at(x, z);
+    if (Math.abs(top - y) < 1) return Math.max(0, top - ctx.heightAt(x, z, y));
+    return Math.max(0, pieces.at(x, z) - H(x, z));
+  };
+  const freeUp = (x, z, y) => Math.abs(deck(x, z) - y) < 0.2 && !net.grid.near(x, z, FACE).some(([ax, az, bx, bz]) => distSqToSegment(x, z, ax, az, bx, bz) < (FACE - 0.3) ** 2);
 
   // Where a railing belongs: between a stop and the cars behind it, with gaps for paths, shelters, masts and doors.
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -139,15 +146,16 @@ function* build(ctx, photo) {
   for (let n = 0; n < PATIENCE && AROUND.some((kind) => ctx.stats.postsMs?.[kind] === undefined); n++) yield true;
   for (const { e, s } of stops) {
     const shift = (e.shift ||= keepRight(e, net.grid)), rows = [];
+    const mid = pointAt(e, Math.max(0, s - LENGTH / 2)), high = ctx.bridges?.trackAt?.('tram', mid.x, mid.z) > H(mid.x, mid.z) + VIADUCT;
     for (let d = Math.max(0, s - LENGTH + 0.5); d <= Math.min(e.len, s + 0.5); d += STEP) {
       const q = pointAt(e, d), u = d / SHIFT_STEP, i = Math.min(shift.length - 2, Math.floor(u));
       q.face = FACE + shift[i] + (shift[i + 1] - shift[i]) * (u - i);
       q.d = d;
       q.width = 0;
       const up = ctx.bridges?.trackAt?.('tram', q.x, q.z) ?? -Infinity; // on a viaduct (bridges.js) the doors open far above the ground
-      for (let w = 0; w <= WIDTHS[0] + 0.01 && !(up > H(q.x, q.z) + 0.1); w += 0.2) {
-        const o = q.face + w;
-        if (!free(q.x + q.rx * o, q.z + q.rz * o, w < 0.3)) break;
+      for (let w = 0; w <= WIDTHS[0] + 0.01 && (high || !(up > H(q.x, q.z) + 0.1)); w += 0.2) {
+        const o = q.face + w, x = q.x + q.rx * o, z = q.z + q.rz * o;
+        if (!(high ? freeUp(x, z, up) : free(x, z, w < 0.3))) break;
         q.width = w;
       }
       rows.push(q);
@@ -179,7 +187,8 @@ function* build(ctx, photo) {
       }
     }
     if (!best) continue;
-    const mesh = new THREE.Mesh(strip(THREE, best.rows, best.w, H, pieces), material);
+    best.high = high;
+    const mesh = new THREE.Mesh(strip(THREE, best.rows, best.w, high ? deck : H, high ? upstairs : pieces), material);
     mesh.receiveShadow = true;
     mesh.matrixAutoUpdate = false;
     mesh.userData.maxDist = REACH;
@@ -194,6 +203,8 @@ function* build(ctx, photo) {
   for (let n = 0; n < PATIENCE && ctx.postsIndexed === false; n++) yield true; // signs and shelters keep off the railings
   yield* furnish(ctx, group, laid, H, clear, platformAt);
   ctx.scene.add(group);
+  /** Height of a platform on a viaduct above x,z, or null. */
+  ctx.highPlatformAt = (x, z) => { const y = upstairs.at(x, z); return y > -Infinity ? y : null; };
   ctx.platformAt = platformAt; // others take its presence as a sign that all platforms are there
   for (let n = 0; n < PATIENCE && ctx.postsIndexed === false; n++) yield true; // or people would wait inside the new glass
   ctx.platforms = platforms;
@@ -212,8 +223,10 @@ function* furnish(ctx, group, laid, H, clear, platformAt) {
   yield;
   const { models, material } = stopSigns(THREE, LINE_SIGNS);
   ctx.sky?.onChange(({ night }) => material.emissive.setScalar(SIGN_GLOW * night));
-  for (const { rows, w } of laid) {
+  for (const { rows, w, high } of laid) {
     yield;
+    const floor = (x, z) => (high ? ctx.heightAt(x, z, Infinity) : H(x, z));
+    const clearHere = high ? (x, z) => !ctx.postAt?.(x, z, 0.35, 0, 0, floor(x, z)) : clear;
     const from = (off) => rows[rows.length - 1 - Math.round(off)], roofed = (p, r) => roofs.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < r);
     // The board hangs over the platform where that is wide enough, and points away from the track elsewhere.
     const back = Math.max(0.9, w - 0.2);
@@ -222,10 +235,10 @@ function* furnish(ctx, group, laid, H, clear, platformAt) {
       const q = from(off), over = o - SIGN_REACH > 0.35;
       if (!q || o < 0.9) continue;
       const p = at(q, o), s = over ? -1 : 1;
-      if (!clear(p.x, p.z, q.rx, q.rz) || roofed(p, 1.2) || [0.6, SIGN_REACH].some((d) => ctx.postAt?.(p.x + q.rx * s * d, p.z + q.rz * s * d, 0.3, 1, 0)?.kind === 'tree')) continue;
+      if (!clearHere(p.x, p.z, q.rx, q.rz) || roofed(p, 1.2) || [0.6, SIGN_REACH].some((d) => ctx.postAt?.(p.x + q.rx * s * d, p.z + q.rz * s * d, 0.3, 1, 0)?.kind === 'tree')) continue;
       const near = signs.filter((t) => Math.hypot(t.x - p.x, t.z - p.z) < 130).length; // A, B, C, D within one stop
       const mesh = new THREE.Mesh(models[(near % 4 + 4 * (Math.abs(Math.round(q.x / 150)) % 2)) % BOARDS], material);
-      mesh.position.set(p.x, H(p.x, p.z) + platformAt(p.x, p.z), p.z);
+      mesh.position.set(p.x, floor(p.x, p.z) + platformAt(p.x, p.z, high ? floor(p.x, p.z) : undefined), p.z);
       mesh.rotation.y = Math.atan2(-q.rz * s, q.rx * s);
       mesh.updateMatrix();
       mesh.matrixAutoUpdate = false; mesh.castShadow = true;
@@ -241,7 +254,7 @@ function* furnish(ctx, group, laid, H, clear, platformAt) {
       const p = at(q, w - 0.84); // its back stands along the back edge
       if (roofed(p, ROOFED)) break;
       if (signs.some((t) => Math.hypot(t.x - p.x, t.z - p.z) < 3) || ends.some((e) => Math.abs(e.rx * q.rx + e.rz * q.rz) < 0.997)) continue; // not in a bend
-      if (![0.95, 1.5, 2, w].every((d) => along.every((e) => { const c = at(e, d); return clear(c.x, c.z, 0, 0); }))) continue;
+      if (![0.95, 1.5, 2, w].every((d) => along.every((e) => { const c = at(e, d); return clearHere(c.x, c.z, 0, 0); }))) continue;
       roofs.push([p.x, p.z]);
       shelters.push({ ...p, rot: Math.atan2(-q.rx, -q.rz) });
       break;

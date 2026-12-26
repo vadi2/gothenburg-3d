@@ -8,6 +8,7 @@ import { clearLens } from '../core/lens-fade.js';
 import { LOOK, canopyLook } from '../core/canopy-look.js';
 import { barrelRoof, isBarrel } from './trams/barrel-roof.js';
 
+const BESIDE = 3.6; // m from the middle of the track to that of a shelter on its platform
 const THICK = 0.28, POST = 0.09, SPAN = 7;
 const THIN = 0.2, SLIM = 0.06; // the same for small roofs
 const SMALL = 12;       // m; roofs no longer than this make way for the camera, larger ones are a ceiling over it
@@ -26,6 +27,7 @@ export default {
     // Solid while the city is being furnished, so nobody puts a tree or a kiosk under a roof; open once you can play.
     for (const b of list) ctx.addCollider(flatToXZArray(b.r[0]), 'canopy', b);
     ctx.addPassRule((x, z, c) => c.kind === 'canopy' && ctx.mode !== 'loading');
+    ctx.addPassRule((x, z, c) => c.kind === 'screen' && c.data != null && ctx.mode === 'ride' && ctx.player.position.y < c.data - 1.5); // below the viaduct
     ctx.stats.canopies = list.length;
     const material = canopyLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true })); // photos are asked for before the first frame
     // Posts keep off the streets, which are registered later: build when the first frame starts.
@@ -36,7 +38,7 @@ export default {
   },
 };
 
-function build(ctx, list, material, heightAt = (x, z) => ctx.heightAt(x, z)) {
+function build(ctx, list, material, onGround = (x, z) => ctx.heightAt(x, z)) {
   const { THREE } = ctx;
   const solid = new Tris(), glass = new Tris(), roofsAt = new Grid(20);
   ctx.addRoof((x, z) => roofsAt.at(x, z).find((q) => pointInRing(x, z, q.o)) ?? null); // the camera and landings keep out of them
@@ -51,13 +53,22 @@ function build(ctx, list, material, heightAt = (x, z) => ctx.heightAt(x, z)) {
     return new THREE.Color().setHSL(h, Math.min(s, h > 0.5 && h < 0.75 ? 0.04 : 0.16), Math.min(l * 0.78, 0.6), THREE.SRGBColorSpace); // blue: the sky's, on grey sheet
   };
   const stains = [c('#766e62'), c('#6f4a30'), c('#4b4540')], ceiling = c('#a98f6c'), felt = c('#4c4d4e'); // timber: gone grey, oiled, tarred
+  let high = false, heightAt = onGround; // of the roof in hand: a shelter close beside tracks on a viaduct stands up there, with the streets below it
+  const onDeck = (x, z) => ctx.heightAt(x, z, Infinity);
+  const raised = (b, o) => {
+    if (b.c !== 'shelter' || !ctx.bridges?.trackAt) return false;
+    const x = (o[0] + o[4]) / 2, z = (o[1] + o[5]) / 2;
+    return ctx.bridges.trackAt('tram', x, z, BESIDE) > onGround(x, z) + 2;
+  };
   const onStreet = (x, z, which = null) => {
+    if (high) return false;
     const r = ctx.nearestRoad(x, z, 8, which);
     return !!r && r.dist < r.seg.width / 2 + 0.3;
   };
   const driven = (s) => !WALK.has(s.cls) && !alsoWalked(s.way);
   list.forEach((b, bi) => {
     const rings = b.r.map(flatToXZArray), o = rings[0], n = o.length;
+    high = raised(b, o); heightAt = high ? onDeck : onGround;
     let lo = Infinity, hi = -Infinity, area = 0;
     for (let i = 0; i < n; i += 2) {
       const y = heightAt(o[i], o[i + 1]), k = (i + 2) % n;
@@ -76,7 +87,7 @@ function build(ctx, list, material, heightAt = (x, z) => ctx.heightAt(x, z)) {
     const tall = b.g && b.c !== 'roof' ? 2.7 : Math.max(2.6, Math.min(b.h / 10, 7));
     const y1 = Math.max(hi + 2.4, (lo + hi) / 2 + tall), y0 = y1 - (area < 80 ? THIN : THICK);
     const [xs, zs] = [0, 1].map((k) => Array.from(o).filter((_, i) => i % 2 === k));
-    roofsAt.insert({ o, under: y0, top: y1 }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+    roofsAt.insert({ o, under: y0, top: y1, high }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
 
     const [mx, mz, hx, hz] = [xs, zs].map((v) => [(Math.min(...v) + Math.max(...v)) / 2, (Math.max(...v) - Math.min(...v)) / 2]).reduce((p, q) => [p[0], q[0], p[1], q[1]]);
     const small = Math.max(hx, hz) * 2 <= SMALL;
@@ -157,7 +168,8 @@ function build(ctx, list, material, heightAt = (x, z) => ctx.heightAt(x, z)) {
       if (b.c === 'shelter' && l > 1.8 && area < 60) {
         const [x, z] = at(l / 2), d = ctx.nearestRoad(x, z, 30)?.dist ?? 30;
         // The screen stands along a long side, the one further from the street.
-        const score = l + Math.min(d, 6) * 0.3;
+        const outer = high && onDeck(x - ix * 1.2, z - iz * 1.2) < lo - 1; // or by the railing
+        const score = l + (outer ? 3 : Math.min(d, 6) * 0.3);
         if (!back || score > back.score) back = { score, a: at(inset), b: at(l - inset), n: [ix, iz] };
       }
     }
@@ -177,7 +189,7 @@ function build(ctx, list, material, heightAt = (x, z) => ctx.heightAt(x, z)) {
         for (const [ya, yb] of [[ga + 0.21, gb + 0.21], [y0 - 0.19, y0 - 0.19]]) beam([ax, ya, az], [bx, yb, bz], 0.05, 0.022);
         const many = Math.max(2, Math.round(Math.hypot(bx - ax, bz - az) / 1.3));
         for (let i = 1; i < many; i++) { const f = i / many, g = ga + (gb - ga) * f; column(ax + (bx - ax) * f, az + (bz - az) * f, 0.022, g + 0.2, y0 - 0.15); }
-        ctx.addCollider(Float64Array.of(ax, az, bx, bz, bx + nx * 0.12, bz + nz * 0.12, ax + nx * 0.12, az + nz * 0.12), 'screen');
+        ctx.addCollider(Float64Array.of(ax, az, bx, bz, bx + nx * 0.12, bz + nz * 0.12, ax + nx * 0.12, az + nz * 0.12), 'screen', high ? ga : undefined);
       }
     }
   });

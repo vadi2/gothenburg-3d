@@ -86,10 +86,11 @@ export function createBoarding(ctx, { model, trams, boarded, rand }) {
     }
     return null;
   }
+  const platformUp = (x, z) => ctx.highPlatformAt?.(x, z) ?? undefined;
   /** Where somebody who gets off goes: { way, arrive, faces, it, place } or null. */
   function* goal(door) {
-    const [x, z] = door.clear, { it } = door;
-    if (!it || rand() < 0.75) for (const p of ctx.crowd.pathsNear(x, z, HOME).slice(0, 5)) {
+    const [x, z] = door.clear, { it } = door, high = platformUp(...door.out);
+    if (!it || rand() < 0.75) for (const p of ctx.crowd.pathsNear(x, z, HOME).filter(({ e }) => high === undefined || e.from === Infinity).slice(0, 5)) { // from a viaduct nobody steps down onto the street
       const { e, i } = p, dir = rand() < 0.5 ? 1 : -1, lane = between(0, 0.8);
       const l = (e.cum[i + 1] - e.cum[i] || 1) * dir, ux = (e.xz[2 * i + 2] - e.xz[2 * i]) / l, uz = (e.xz[2 * i + 3] - e.xz[2 * i + 1]) / l;
       const way = yield* wayTo(x, z, p.x - uz * lane * e.hw, p.z + ux * lane * e.hw);
@@ -244,7 +245,7 @@ export function createBoarding(ctx, { model, trams, boarded, rand }) {
   function asGroup(r, door) {
     const [x, z] = world(door.c, SILL, door.dz), [hips, belly, style, dress] = r.body, [shirt, trousers, skin, hair] = r.col, w = r.walk;
     const g = ctx.crowd.add({
-      x, z, y: 0.1, h: heading(door.c, r.yaw), phase: w.phase, v: w.v, rank: 0, shown: 1, car: door.c, deckY: door.deckY, rise: 1,
+      x, z, y: 0.1, at: platformUp(...door.out), h: heading(door.c, r.yaw), phase: w.phase, v: w.v, rank: 0, shown: 1, car: door.c, deckY: door.deckY, rise: 1,
       members: [{ woman: hips > 0.5, child: false, gone: 0, near: 1, side: 0, back: 0, yaw: 0, pose: 0, size: r.size, girth: r.girth ?? 1, flags: r.look[0], head: r.look[1],
         seed: r.anim[3], hips, belly, style, top: dress % 8, legs: Math.floor(dress / 8), shirt, trousers, skin, hair }],
     });

@@ -307,15 +307,17 @@ export default {
     const carRoad = (s) => !WALK[s.cls] && s.cls !== 'cycleway' && s.level >= 0;
     const cyclePath = (s) => s.cls === 'cycleway' && s.level >= 0;
     /** Is this a bad spot to stand still: in a building, on tram tracks, in the carriageway or in the way of bikes? */
+    const highAt = (x, z) => ctx.highPlatformAt?.(x, z) ?? undefined; // a tram stop on a viaduct
     function badSpot(x, z) {
       if (solidAt(x, z)) return true;
+      if (highAt(x, z) !== undefined) return false; // the streets pass below
       for (const r of rails.at(x, z)) if (distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 1.8 * 1.8) return true;
       const road = ctx.nearestRoad(x, z, 7, carRoad);
       if (road && road.dist < road.seg.width / 2 + 0.3) return true;
       const path = ctx.nearestRoad(x, z, 5, cyclePath);
       return !!path && path.dist < path.seg.width / 2 + 0.4;
     }
-    const byPost = (x, z, r) => ctx.postAt?.(x, z, r);
+    const byPost = (x, z, r) => ctx.postAt?.(x, z, r, undefined, undefined, highAt(x, z));
     /** For those who walk towards dx,dz: walls and water, but also café tables, lamps and trees. */
     const inWay = (x, z, dx, dz) => solidAt(x, z) || ctx.postAt?.(x, z, 0.25, dx, dz);
     /** Room for a chat circle: nothing solid within arm's length either. */
@@ -469,7 +471,7 @@ export default {
         const pair = it.on.w > 1.7 && rand() < 0.25, place = platformSpot(it, pair);
         if (!place) return;
         const members = pair ? circle(2) : [person(0, 0, 0, rand() < 0.45 ? POSE_PHONE : POSE_NONE)];
-        addGroup({ mode: 'stand', waiting: true, x: place.x, z: place.z, y: 0.3, h: place.h, it, place, members });
+        addGroup({ mode: 'stand', waiting: true, x: place.x, z: place.z, y: 0.3, at: highAt(place.x, place.z), h: place.h, it, place, members });
       } else if (it.kind === 'bench') {
         if (solidAt(it.x, it.z) || solidAt(it.x + Math.sin(it.h) * 0.5, it.z + Math.cos(it.h) * 0.5)) return;
         const two = rand() < 0.4, side = between(0.3, 0.5) * (rand() < 0.5 ? 1 : -1);
