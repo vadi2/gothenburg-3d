@@ -2,7 +2,7 @@
 
 The streets between Brunnsparken and the moat. **In the game nearly every house here is one plaster house of around 1900, in white, cream, yellow or pale green.** Real: half of them
 are from the 1970s to 1990s, in **pink marble, patterned brick, black sheet and grey ribs**. Looked at in Standard on 96117bb4; not compared in Cinematic.
-**Built since for Södra Hamngatan's south side and the hotel** (#1250, looked at on 471a5092): the *Game* notes in those two sections and on the round black corner describe the game before, except on Palacehuset, which is still the plain white house. The hotel's marble slabs and the arcade on round columns came later; its glass stands only half a metre behind them. Left: the black corner has bands of glass now, but is angular, not round. The brick quarter as it stands today comes from drawings and an air photo (T40), not from a street photo.
+**Built since for Södra Hamngatan's south side and the hotel** (#1250, looked at on 471a5092): the *Game* notes in those two sections and on the round black corner describe the game before, except on Palacehuset, which is still the plain white house. The hotel's marble slabs and the arcade on round columns came later; its glass stands only half a metre behind them. Left: the black corner has bands of glass now, but is angular, not round. The brick quarter as it stands today, from street photos: [Kvarteret Johanna](kvarteret-johanna.md).
 
 Sources: [sydostra-city-report], pp. 22, 29 and 35, and [gullbergsvass-report], in [photos.md](photos.md). The city photos are from winter about 2015, overcast; shops and one building site have
 surely changed. (w) = written there, the rest is seen in the photos, (a) = assumed. Colours are what the pixel shows, much of it in shade. Every x, z of a house lies inside its outline.
@@ -22,7 +22,7 @@ From across the canal, 402,-28 facing yaw 237; from Hotellplatsen, 301,24 facing
 From 178,32 facing yaw 103 and 207,50 facing yaw 75. *Game*: a yellow and a pale green plaster house of five to six floors.
 - **The corner at Fredsgatan, 205,65**, 1880s (w): **yellow-red brick with plaster details** (w), orange ochre `#a58066` in the photo; three high floors and a low one under the eaves (w), a small gable
   over every window on the second row, shops below; on Fredsgatan rough grey stone round the doors.
-- East of it was a **burnt-out plot** (w) with a bare yellow wall and hoardings; what stands there today is not known.
+- East of it was a **burnt-out plot** (w) with a bare yellow wall and hoardings; since 2026 the finished [Kvarteret Johanna](kvarteret-johanna.md) stands there.
 - **Then a block planned in 1972 (w), built about 1980 (a), 280,50**, that looks like five or six houses: the **bricklaying, the kind of brick, the rhythm of the windows and the height of the eaves change** (w) about every 15 m (a): red-brown, yellow-brown, dark red,
   ochre. Rows of small windows, set-back glass top floors (w), **canopies clad in green copper** (w), one glazed bay in dark red. Five floors.
 - At Hotellplatsen its corner stands on **square brick piers** `#756b5f`, open below. The same on Drottninggatan: rough yellow brick with large square openings to an arcade.
