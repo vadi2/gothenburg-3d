@@ -1,0 +1,21 @@
+# The works north of Gamlestaden, on both banks (T74)
+
+x 2000 to 3200, z -3450 to -5150: the shops at the foot of the hill, the halls by the river, the works along the street at the northern edge with the switchyard and its old homes, the works on the western bank, the allotments and the burial chapel in the wood. Until 26 December plain boxes of `outskirts.js` stood here.
+The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area `marieholm`), their looks in `src/buildings/districts/marieholm.js`, yards, parked cars and the switchyard in `src/yards/far/marieholm.js`.
+
+## Measured or read off
+- **Outlines** Overture Maps, small ones and **eaves** the city's base map. **Roofs, solar cells, yards and where cars stood**: the city's aerial photo of 2025 (CC0).
+- **The shops** (2514, -4025): one row of 250 m in five or six roofs of their own heights, one with a point, two with solar cells; a green hall south of it (2493, -3866), a dark one with a white strip (2422, -3806).
+- **By the river**: a hall with seven ridges and one with three (2135, -3650), ridges at 2223, -3927 and 2197, -3849, then a chain of three halls from z -4040 to -4500, the southern one 12 m from the others: pale, dark and blue-grey roofs.
+- **At the northern edge**: solar cells at 2586, -4976 and 2767, -4982, a white hall with three low vaults (2783, -5063), a hall round three sides of its yard (2200, -5050), a tent of white cloth beside it and two more south of it (2172, -4905; 2196, -4912).
+- **The old homes** by the switchyard: four under orange tiles along the street (2587 to 2611, -4540 to -4620), houses round a yard (2572 to 2611, -4440 to -4485), a row of four (2667, -4587).
+- **The chapel** (3086, -3707): two wings, green metal on the western one.
+- The city's ground ends at z -5140: three halls that reach over it end there, and a third, 2686, -5148, is left out.
+
+## Guesses
+- **Every wall**: no photo of them was at hand. Colours, brick, boards, windows and doors are made up; so are the glass fronts of the shops.
+- Height of the part between the office and the white hall (2755, -5101): that of the office. Rise of the ridges, height of the smaller building at the chapel, of the long shed 2684, -4680 and of the low house 2395, -3822, the masts of the switchyard: how many rows is roughly seen, their height is not.
+- What Overture Maps or the base map has and the photo does not (lorries, containers, boats, jetties, a frame without a roof): left out, the second `GONE` list for this area.
+
+## Left
+- Heaps and containers in the scrap yard (2270, -4700), stacks of steel by the quay, the garden shop's plants (2400, -3890).
