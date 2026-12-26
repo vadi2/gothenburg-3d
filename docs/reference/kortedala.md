@@ -14,10 +14,12 @@ The houses are in `public/data/far-houses.json`, made by `python3 -I pipeline/fa
 - **The paving of the square**: bands of reddish stone that wind round three long beds, rings, the garden with its lawn and fountain, the pale arc before the tower. Traced off the aerial photo to about half a metre: `src/yards/kortedala-torg.js`.
 - **The three towers under copper** (4132,-5046; 4110,-4996; 4098,-4947): a plan like a T, not a square; a low roof of mint-green sheet that falls to all sides, without a parapet. The car park north of two of them, and the yard by the red garage.
 - **The deck for cars** (3778,-4957): some eighty bays in the photo, about ten cars. The game has 46 bays, with the outline of the house from far-houses.json. The street round it, the bed between the two rows beside it, the shelter for bicycles at its place and length.
+- **The allotment garden** in the wood (4235,-4640), `src/yards/kortedala-allotments.js`: the rows of plots, the long path, the car park with its four cars and the way in from the north are traced off the photo, the 33 huts are the city's outlines. The road from the long car park west of the wood as well.
 
 ## Guesses
 - The shop fronts: glass under a canopy on the walls towards the square and the gap between two of its houses, as centres of that time have it. The blue edge of one canopy and the red one south of it show on the photo.
 - The pitch of the mint roofs (about 7 degrees), and the height and colour of the bicycle shelter.
+- In the allotments: how wide each plot is, what grows there, where a greenhouse or tool shed stands, the colours and doors of the huts, and that the paths are gravel.
 - All other walls: that the blocks east of the hill are of red brick (reddish where the photo sees them from the side), the white of the long houses under pale sheet, the towers under copper, the schools, the shops except the Forum house.
 - The small houses: two storeys of pale plaster or yellow brick. The photo shows their roofs only.
 - On which side balconies hang: south, where the photo does not show another.

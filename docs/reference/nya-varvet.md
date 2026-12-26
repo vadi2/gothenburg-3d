@@ -50,3 +50,13 @@ in place of the boxes, x -5008 to -4180, z 2280 to 2510 (`pipeline/nya-varvet-qu
 - **Seen in the city's photos** of 2021 to 2025: pale grey sheet, four chimneys along the ridge, nine windows a floor to the river, pale plaster.
 - **A guess:** that the drive's side goes on with the same distance to its ends, eleven windows; the colour of the frames; the slope of the roof.
 - **Not there yet:** six small round hoods low on the roof.
+
+## Two homes north of Ankarhuset, x -4497 to -4380, z 2689 to 2843
+
+A villa with its three outbuildings at the edge of the wood, (-4390.2,2705.6), and a bungalow with its garage and three sheds beside the tennis court, (-4469.9,2809): in the same three files, and the court in `public/data/pitches.json`
+(T70, 26 December). Plain boxes before, and no court.
+
+- **Measured in the city's survey:** outlines and eaves, but for the shed at (-4443.5,2837.3), whose height is a guess.
+- **Seen in the city's photos** of 2017 to 2025: the villa's pale sheet, whose two ridges cross, the bungalow's reddish roof, which bleaches, the ridges of the garages, the slate behind the bungalow, the lines of the court.
+- **A guess:** all walls, white and red; gates, doors and windows; how steep the roofs are.
+- **Not there yet:** the round pool behind the bungalow; the lane that comes down to it from the north, which the map of streets lacks.

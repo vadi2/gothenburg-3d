@@ -9,7 +9,7 @@ import { cityPage } from './lib/city-page.mjs';
 const PLACES = [
   ['street', 1470, 1100], ['worn street', 285, -36], ['pavement up to a wall', -990, -159], ['another wide pavement', -1178, -1132],
   ['bridge over the canal', 205, 398], ['footbridge over water', -601, -1027], ['footbridge of planks', -560, -1027],
-  ['path mapped as a bridge', 501, -3], ['motorway bridge on land', -833, -1213], ['street where a ramp comes down', -1109, 1498], ['street under a bridge', 178, -710], ['under a trunk road', 891, -1019],
+  ['path mapped as a bridge', 501, -3], ['motorway bridge on land', -833, -1213], ['street where a ramp comes down', -1109, 1498], ['street under a bridge', 178, -710], ['under a trunk road', 891, -1019], ['under a closed corner between two ramps', 2224.5, 2059.8],
   ['cycle path beside a kerb', 1222, 1707], ['bend of a cycle path by a kerb', -2938, 1582], ['another', -2611, 3526],
   ['parking bay', 253.3, 525.2], ['another parking bay', 460.6, -603.3],
 ];
