@@ -4,7 +4,7 @@ x 5447, z 5483 (T64). A summer house of 1784 to 1796 by Carl Wilhelm Carlberg, a
 
 ## The house (`src/features/gunnebo.js`)
 - Boards painted like pale sandstone, ochre to cream; trim a little lighter. Roof of green copper, flat, behind a parapet. Two chimneys.
-- North front, towards the forecourt: two storeys, and a loggia in the middle behind four Ionic columns, reached by broad steps.
+- North front, towards the forecourt: two storeys, and a loggia in the middle behind six Ionic columns, two pairs and one at each end, reached by broad steps.
 - South front, towards the garden: a red basement with arches that carries a terrace; two flights of steps lead down from it. Above, three tall windows with round tops, a long white relief with children, and a pediment over it.
 - Windows with small panes, frames grey.
 

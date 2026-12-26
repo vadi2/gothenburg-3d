@@ -11,10 +11,10 @@ import { at, edges, facade, rect } from './landmarks/facade.js';
 const BOARDS = paint('#c8b186', 'lap'), TRIM = paint('#d2bf96', 0), RED = paint('#b0573f', 'ochre'), COPPER = paint('#7f9f8e', 'copper'), TIN = paint('#4b5052', 'copper');
 const WHITE = paint('#e8e6de', 0), FRAME = paint('#8d9496', 0), DOOR = paint('#8b9294', 'wood'), STONE = paint('#a29c90', 0), RUBBLE = paint('#87827a', 'rubble'), INSIDE = paint('#6b4a34', 'wood');
 
-// Each with the middle of its outline on the map, where its plan begins, how far that is turned (degrees), and the spot whose ground is height 0. In the plans x runs along the north front to the east, z to the garden.
+// Each with the middle of its outline on the map, where its plan begins, how far that is turned (degrees), the spots whose ground is height 0, and how far above it (the gravel before the orangery lies 0.2 m high). In the plans x runs along the north front to the east, z to the garden.
 const HOUSES = [
   { name: [5447.15, 5482.9], from: [5447.2, 5482.9], turn: 13.7, level: [[0, -14], [-6, -13], [6, -13]], build: manor, pond: [5474.3, 5602.3] },
-  { name: [5502.5, 5570.55], from: [5502.5, 5571], turn: 13, level: [[-12, -10], [-12, -4]], build: orangery },
+  { name: [5502.5, 5570.55], from: [5502.5, 5571], turn: 13, level: [[-12, -10], [-12, -4]], lift: 0.35, build: orangery },
 ];
 
 export default {
@@ -37,14 +37,14 @@ export default {
     const { kit, mat } = await createSites(ctx, 'gunnebo', { closed: true });
     const buildAll = async (add) => {
       if (!ctx.terrain?.beyond) throw new Error('no ground beyond the map');
-      const { waters } = await farParks(ctx), drawn = ctx.terrain.surfaceAt ?? ctx.heightAt; // the rim of the pond lies on the ground as it is drawn
-      for (const { from, turn, level, build, pond } of HOUSES) {
+      const { waters } = await farParks(ctx), drawn = ctx.terrain.surfaceAt ?? ctx.heightAt; // the ground as it is drawn: in the wide grid out here heightAt is up to 0.6 m off
+      for (const { from, turn, level, lift = 0, build, pond } of HOUSES) {
         const angle = (turn * Math.PI) / 180, cos = Math.cos(angle), sin = Math.sin(angle), world = ([x, z]) => [from[0] + x * cos + z * sin, from[1] - x * sin + z * cos];
-        const ground = level.reduce((s, q) => s + ctx.heightAt(...world(q)), 0) / level.length;
+        const ground = level.reduce((s, q) => s + drawn(...world(q)), 0) / level.length + lift;
         const shore = pond && waters.find((w) => pointInRing(...pond, w.rings[0]))?.rings[0]; // [x, z, ...] in m
         const plan = shore && Array.from({ length: shore.length / 2 }, (_, i) => { const x = shore[2 * i] - from[0], z = shore[2 * i + 1] - from[1]; return [x * cos - z * sin, x * sin + z * cos]; });
         const p = kit.parts(), f = facade(p, 7);
-        const standing = build(p, f, ([x, z]) => ctx.heightAt(...world([x, z])) - ground, plan && ((p, f) => rim(p, f, (q) => drawn(...world(q)) - ground, plan))); // [outline, height in m] of all that comes up from the ground
+        const standing = build(p, f, (q) => drawn(...world(q)) - ground, plan && ((p, f) => rim(p, f, (q) => drawn(...world(q)) - ground, plan))); // [outline, height in m] of all that comes up from the ground
         f.done();
         const mesh = new THREE.Mesh(p.merge(), mat);
         mesh.name = `gunnebo-${build.name}`;
