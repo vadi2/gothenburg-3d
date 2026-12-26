@@ -15,7 +15,6 @@
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
 import { redLamps } from '../core/red-lamps.js';
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
-import { Grid } from '../core/spatial.js';
 import { fromPlanes } from '../core/planes.js';
 import { taperDecks } from '../bridges/tapers.js';
 import { dashStarts } from '../core/dash-run.js';
@@ -62,6 +61,7 @@ import { isLattice } from '../bridges/lattice-place.js';
 import { addKampe, drawKampe, isKampe, kampeBaluster } from '../bridges/kampe.js';
 import { addVasa, drawVasa, isVasa, stoneTop, vasaGeometries } from '../bridges/vasa.js';
 import { byShed } from '../landmarks/moat-boat.js';
+import { LEVEL, crossesStreet, streetsBeside } from '../bridges/streets-beside.js';
 import { leans, HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, isJetty, layWedges, openPlan, packPlan, onwards } from '../bridges/plan.js';
 import { endWalls, isSolid } from '../bridges/passages.js';
 
@@ -399,12 +399,12 @@ const C = {
   ...RAIL_COLOURS, asphalt: '#4b4e53', paving: '#a8a194', cycle: '#5b5e63', red: '#6f4540', plaza: '#968b81', setts: '#968b81', steel: '#3a3530', gap: '#0d0d0d', wood: '#7d7568', plank: '#c1ad8e',
   concrete: '#b4b3ac', pier: '#8b8a83', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', sage: '#717b72', moss: '#5b7353', line: '#d9d9d2', earth: '#566a35',
   pylon: '#a39b91', truss: '#88bbb6', cable: '#d3e4ea', hull: '#efe9da', // the two great bridges (../bridges/great.js)
-  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', rust: '#7a4f3f', shade: '#1b231e', chain: '#26282a', alu: '#a3a5a3', buoy: '#d06e4c', faded: '#d8a48c', rubble: '#6b6258', riprap: '#736e66', shingle: '#7a7772', turf: '#6d7f43', gneiss: '#888680', 'damp-gneiss': '#74736c', 'wet-gneiss': '#55564d', sand: '#c0b193', 'pipe-blue': '#6d9bb8', // along the water (../bridges/edges.js)
+  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', 'old-rust': '#7a4f3f', shade: '#1b231e', chain: '#26282a', alu: '#a3a5a3', buoy: '#d06e4c', faded: '#d8a48c', rubble: '#6b6258', riprap: '#736e66', shingle: '#7a7772', turf: '#6d7f43', gneiss: '#888680', 'damp-gneiss': '#74736c', 'wet-gneiss': '#55564d', sand: '#c0b193', 'pipe-blue': '#6d9bb8', // along the water (../bridges/edges.js)
 };
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9, TOWER = 10;
-const MADE_OF = { asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, sand: EARTH, gneiss: COLUMN, 'damp-gneiss': COLUMN, 'wet-gneiss': COLUMN, 'pipe-blue': PAINT, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, rust: PAINT, chain: PAINT, alu: PAINT };
+const MADE_OF = { asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, sand: EARTH, gneiss: COLUMN, 'damp-gneiss': COLUMN, 'wet-gneiss': COLUMN, 'pipe-blue': PAINT, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, 'old-rust': PAINT, chain: PAINT, alu: PAINT };
 
 // Photographed walls, coping stones, concrete, what the streets are paved with, and the banks (core/materials.js); "sort" in the shader is the place in this list.
 const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts', 'lawn', 'soil', 'rubble'];
@@ -835,27 +835,7 @@ function meetsEnd(a, b, o, d, deckAt) {
 
 const EDGE_IN = 0.4; // m that an edge line runs into the roadway of another ramp
 const APRON = 1.6; // m of asphalt under the joint between a ramp and a street
-const LEVEL = 0.5; // m: a ramp lower than this is still part of the street beside it
 const FOOT = 12;   // m: so far from its foot a ramp still lies in the crossing that it comes down to
-
-/** Does the asphalt of a street on the ground cover (x, z)? Knows only the surroundings of low ramps and of the ends of river bridges. */
-function streetsBeside(segments, owned, decks) {
-  const near = new Set(), grid = new Grid(20), cell = (x, z) => Math.floor(x / 20) * 10007 + Math.floor(z / 20);
-  for (const d of decks) if ((d.land || d.major) && !d.rail) for (const p of d.pts) if (p.h < LEVEL || (d.major && !p.wet && p.h < 3)) for (const u of [-15, 0, 15]) for (const v of [-15, 0, 15]) near.add(cell(p.x + u, p.z + v));
-  for (const s of segments) {
-    if (s.t !== 'road' || s.tu || s.br || s.lv < 0 || owned.has(s) || PATHS.has(s.c)) continue;
-    const { p } = s;
-    for (let i = 2; i < p.length; i += 2) {
-      const ax = p[i - 2] / 10, az = -p[i - 1] / 10, bx = p[i] / 10, bz = -p[i + 1] / 10, n = Math.ceil(Math.hypot(bx - ax, bz - az) / 15) || 1;
-      let found = false;
-      for (let k = 0; k <= n && !found; k++) found = near.has(cell(ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n));
-      if (!found) continue;
-      const w = roadWidth(s) / 2;
-      grid.insert({ ax, az, bx, bz, w }, Math.min(ax, bx) - w, Math.min(az, bz) - w, Math.max(ax, bx) + w, Math.max(az, bz) + w);
-    }
-  }
-  return (x, z) => { for (const e of grid.at(x, z)) if (distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < e.w * e.w) return true; return false; };
-}
 
 /** Painted lines, as on the streets (street-index.js), those of bike lanes too. None on the planks of a jetty. */
 function drawLines(d, lines, deckAt, start = 0) { // start: how far into the pattern of dashes the deck begins
@@ -1171,7 +1151,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       // In a crossing on a slope it can be further above the ground under its middle, but not above the street at its edge.
       const foot = Math.min(pts[0].h < LEVEL ? a.s - pts[0].s : Infinity, pts.at(-1).h < LEVEL ? pts.at(-1).s - b.s : Infinity) < FOOT;
       const sx = (a.x + b.x) / 2 + a.nx * (o + side * 0.3), sz = (a.z + b.z) / 2 + a.nz * (o + side * 0.3); // just outside
-      if ((cars && d.land && inStreet(sx, sz) && (Math.max(a.h, b.h) < LEVEL || (foot && (a.y + b.y + o * (a.tilt + b.tilt)) / 2 - ground(sx, sz) < LEVEL)))
+      if (crossesStreet(a, b, o, inStreet, ground) || (cars && d.land && inStreet(sx, sz) && (Math.max(a.h, b.h) < LEVEL || (foot && (a.y + b.y + o * (a.tilt + b.tilt)) / 2 - ground(sx, sz) < LEVEL)))
         || (colour === 'asphalt' && meetsEnd(a, b, o, d, deckAt))) { structure.wall(a, b, o, -Math.max(LEVEL, a.h, b.h) - 0.3, top, colour); continue; }
       // Low ramps are solid down to the ground; high decks show their edge beam only.
       const solid = !q.open && !hangs(a, b);

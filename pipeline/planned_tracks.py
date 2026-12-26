@@ -44,11 +44,23 @@ CORRECT = [
     ((5068, 16078, 2948, 14702), {"p": [5068, 16078, 4618, 15803, 4047, 15454, 3785, 15293]}),
 ]
 
-# Overture knows a way that is both a tramway and a lane for buses only as a road. Without this one the tracks along Järntorget towards Stenpiren end at the crossing.
-# Its line is the lane's, without the lane's kink at the switch.
+# Overture knows a way that is both a tramway and a lane for buses only as a road. These are all of them (OpenStreetMap's ways with railway=tram and highway, 26 December).
+# Their lines are the lanes', with about 3 m to the other track and bent gently where they join. The first is the track along Järntorget towards Stenpiren.
 MISSING = [
     [-7772, -7718, -7753, -7630, -7742, -7575, -7727, -7514, -7717, -7473, -7698, -7398, -7684, -7351, -7651, -7253, -7610, -7141, -7533, -6925,
      -7487, -6795, -7462, -6727, -7429, -6632, -7366, -6456, -7273, -6204, -7249, -6141, -7203, -6014],
+    # Stampgatan to Ullevigatan, the track to the west
+    [5881, 443, 5850, 440, 5800, 440, 5749, 441, 5554, 440, 5359, 437, 5212, 434, 5050, 428, 4932, 424],
+    # its switch by the canal's bend
+    [4932, 424, 4880, 427, 4823, 433, 4778, 439, 4741, 444, 4673, 456],
+    # past the station to Drottningtorget
+    [4673, 456, 4479, 489, 4404, 499, 4286, 514, 4227, 521, 4100, 532, 3791, 565, 3670, 574, 3625, 575, 3589, 575, 3531, 572, 3495, 567, 3459, 560, 3413, 549, 3365,
+     537],
+    [3365, 537, 3318, 523],
+    # Norra Hamngatan, to Brunnsparken
+    [3318, 523, 3225, 499, 3126, 471, 3004, 433, 2940, 412, 2869, 392, 2762, 363, 2367, 245, 1818, 80, 1660, 32, 1200, -103, 1031, -147, 951, -170, 911, -181, 891, -188, 871, -196, 851, -206, 831, -218],
+    # and back
+    [888, -232, 908, -222, 928, -213, 948, -206, 978, -196, 1028, -182, 1350, -94, 1584, -26, 1716, 12, 1763, 25, 2811, 339],
 ]
 
 
