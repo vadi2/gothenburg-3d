@@ -44,6 +44,12 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
   }
   let skinned = new WeakMap(); // bone texture -> bind group
 
+  /** What cannot be drawn is missing from the city: say so, once. */
+  function fail(name, err) {
+    if (!failed.has(name)) console.error(`[webgpu] cannot be drawn: ${name}:`, err);
+    failed.set(name, String(err.message ?? err));
+  }
+
   // ---------- Shaders and pipelines
   function programOf(o, material) {
     const made = assembler.program(o, material);
@@ -64,7 +70,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
       p.layout = device.createBindGroupLayout({ label: p.name, entries: [...(w.uniformSize ? [{ binding: 0, visibility: S.VERTEX | S.FRAGMENT, buffer: {} }] : []), ...p.textures.flatMap(entry)] });
       p.pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [frameLayout, p.objectLayout, p.layout] });
       p.ok = true;
-    } catch (err) { failed.set(p.name, String(err.message ?? err)); }
+    } catch (err) { fail(p.name, err); }
     return p;
   }
 
@@ -86,7 +92,6 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
       return { format, blend: laid ? blend : undefined, writeMask: all };
     }).map((t, k) => (p.w.outputs === undefined || p.w.outputs.length > k || p.w.outputs > k ? t : { format: t.format, writeMask: 0 }));
     const kind = squares ? 'triangle-strip' : topology(o), lines = kind !== 'triangle-list' && !squares;
-    waiting++;
     const wanted = {
       label: p.name, layout: p.pipelineLayout,
       vertex: { module: p.module, entryPoint: 'vs', buffers: squares ? plan.layout.map((b) => ({ ...b, stepMode: 'instance' })) : plan.layout },
@@ -94,7 +99,10 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
       primitive: { topology: kind, cullMode: lines || squares ? 'none' : cull, frontFace: turned ? 'cw' : 'ccw', ...(kind === 'line-strip' ? { stripIndexFormat: strip } : {}) },
       depthStencil: { format: DEPTH, depthCompare: m.depthTest ? COMPARE[m.depthFunc] : 'always', depthWriteEnabled: m.depthWrite && m.depthTest, ...(lines ? {} : { depthBias: offset[0], depthBiasSlopeScale: offset[1] }) },
     };
-    made.done = device.createRenderPipelineAsync(to.describe?.(wanted, p, o, m) ?? wanted).then((pipeline) => { made.ready = pipeline; }, (err) => { failed.set(p.name, String(err.message ?? err)); }).finally(() => { waiting--; });
+    const whole = to.describe?.(wanted, p, o, m) ?? wanted;
+    if (to.now) { made.ready = device.createRenderPipeline(whole); return made; }
+    waiting++;
+    made.done = device.createRenderPipelineAsync(whole).then((pipeline) => { made.ready = pipeline; }, (err) => fail(p.name, err)).finally(() => { waiting--; });
     return made;
   }
 
@@ -125,7 +133,8 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     }
     if (s.used === frame) return s;
     s.used = frame;
-    if (s.group && s.still > STILL && (frame + s.turn) % LOOK) return s;
+    if (s.group && s.still > STILL && s.freed === textures.freed && (frame + s.turn) % LOOK) return s;
+    s.freed = textures.freed;
     const uniforms = assembler.uniforms(m);
     refresh(uniforms, m, scene);
     if (s.packer?.pack(morph ? morphs.uniforms(uniforms, o) : uniforms)) { device.queue.writeBuffer(s.buffer, 0, s.packer.data); s.still = 0; } else s.still++;
@@ -266,7 +275,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     },
     busy: () => waiting,
     /** name -> what is wrong, of the shaders that could not be made. */
-    failed,
+    failed, fail,
     get programs() { return programs.size; },
     destroy() { objects?.destroy(); },
   };

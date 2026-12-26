@@ -15,11 +15,15 @@ export async function createStandIn(THREE, canvas, game) {
   if (!level) { tell(t('The city is drawn in the usual way.')); return null; }
   let opened;
   try { opened = await openDevice(); } catch (err) { tell(`${err.message} ${t('The city is drawn in the usual way.')}`); return null; }
+  const failed = (err) => { console.error('[webgpu]', err); tell(`${t('The new way of drawing did not start.')} ${t('The city is drawn in the usual way.')}`); opened.device.destroy(); return null; };
   const { device } = opened, assembler = createAssembler(THREE, canvas), { renderer } = assembler;
-  const context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
-  context.configure({ device, format, alphaMode: 'opaque' });
+  const format = navigator.gpu.getPreferredCanvasFormat();
   const textures = createTextures(device, opened.features), measure = asked.has('bench');
-  const ours = await createRenderer(opened, { THREE, assembler, textures, format, level, timed: measure }), pace = createPace(level);
+  let ours;
+  try { ours = await createRenderer(opened, { THREE, assembler, textures, format, level, timed: measure }); } catch (err) { return failed(err); }
+  const pace = createPace(level), context = canvas.getContext('webgpu'); // now, and not before: a canvas that has given one kind of context gives no other
+  if (!context) return failed(new Error('the canvas gives no context'));
+  context.configure({ device, format, alphaMode: 'opaque' });
   device.lost.then((why) => {
     if (why.reason === 'destroyed') return;
     console.error('[webgpu] the graphics card was lost:', why.message);

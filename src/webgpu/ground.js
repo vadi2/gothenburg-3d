@@ -1,5 +1,5 @@
 // The one picture that a feature makes for itself and that is needed here: the ground from straight above, for the colour, place and height of grass
-// (features/terrain-grass.js). Drawn with our own shaders into the textures that stand for three's render target.
+// (features/terrain-grass.js). It is asked for once, so its programs cannot come later (`now`). Drawn with our own shaders into the textures that stand for three's render target.
 import { DEPTH } from './layout.js';
 
 const FLIP = /* wgsl */`
@@ -30,7 +30,7 @@ export function createGround(device, { THREE, raster, textures, listOf }) {
       projection, view: camera.matrixWorldInverse, clipNow: clip, clipWas: clip, inverse: clip.clone().invert(), position: camera.position, size: [width, height], shake: [0, 0, 0, 0], orthographic: true,
       sun: { direction: up, color: black }, hemisphere: { direction: up, skyColor: black, groundColor: black }, ambient: black, exposure: 1,
     });
-    const encoder = device.createCommandEncoder(), draws = raster.prepare(listOf(scene, camera).surface, scene, camera, { key: 'ground', formats, mirrored: true });
+    const encoder = device.createCommandEncoder(), draws = raster.prepare(listOf(scene, camera).surface, scene, camera, { key: 'ground', formats, mirrored: true, now: true });
     const how = { loadOp: clear ? 'clear' : 'load', storeOp: 'store' };
     const pass = encoder.beginRenderPass({ label: 'ground', colorAttachments: [{ view: t.colour.createView(), ...how, clearValue: [0, 0, 0, 1] }], depthStencilAttachment: { view: t.depth.createView(), depthLoadOp: how.loadOp, depthStoreOp: 'store', depthClearValue: 0 } });
     pass.setBindGroup(0, eye.group); draws(pass); pass.end();

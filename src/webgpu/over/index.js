@@ -27,12 +27,13 @@ fn over(i: Varyings${front ? ', @builtin(front_facing) frontFacing: bool' : ''})
 
 /** The numbers of over.wgsl that depend on the material. */
 function lookOf(o, m, glow) {
-  const names = `${m.name} ${o.name}`;
+  const names = `${m.name} ${o.name || o.parent?.name}`;
   const additive = m.blending === 2 || (m.blending === 5 && m.blendDst === 201);
   const premultiplied = m.premultipliedAlpha || (m.blending === 5 && m.blendSrc === 201 && m.blendDst === 205);
   const glass = !additive && PANES.test(names);
   // Brighter than a lit window: halos and points of lamps, and the small flames of bulbs.
-  const gain = additive ? (o.isPoints || LAMPS.test(names) ? 3 : 1) : m.isPointsMaterial ? 6 : premultiplied ? 4 : 1;
+  const gain = /lamp-glow|traffic-glow/.test(names) ? 0.4 // the film's glare does it, but far off these halos are all there is of a lamp
+    : additive ? (o.isPoints || LAMPS.test(names) ? 3 : 1) : m.isPointsMaterial ? 6 : premultiplied ? 4 : 1;
   return { GLOW: glow, GAIN: gain, GLASS: +glass, PANE: +(glass && !!m.isMeshBasicMaterial), ADDITIVE: +additive, PREMULTIPLIED: +premultiplied };
 }
 
@@ -78,7 +79,7 @@ export function createOver(device, { raster, rays, sky }) {
     draw(encoder, { list, scene, camera, frame, pictures, lit }) {
       if (!list.length) return 0;
       let draw;
-      try { draw = raster.prepare(list, scene, camera, target); } catch (err) { raster.failed.set('over', String(err.message ?? err)); return 0; }
+      try { draw = raster.prepare(list, scene, camera, target); } catch (err) { raster.fail('over', err); return 0; }
       const traced = rays.bindGroup; // made anew when the buffers of the rays have grown
       if (of !== traced) {
         of = traced;

@@ -42,7 +42,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       const level = o.isInstancedMesh ? 0 : distance < LEVELS[0] ? 0 : distance < LEVELS[1] ? 1 : 2;
       if (!budget(shared, Math.ceil(tris / (1 + level)))) continue;
       const cell = level * (g.attributes.paved ? 6 : 1.5); // the ground may be coarser: it hides little
-      const at = (l, c) => info.parts.map((part) => [part, use(proto(`${shared}.${l}.${part.tag}`, () => ({ tris, part, label: o.name || m.name || `${o.parent?.name}:${Object.keys(g.attributes)}`, build: () => { const made = soup(g, m, a, b, part.keep, part.lift); return made && c ? coarse(made, c) : made; } })), distance)]);
+      const at = (l, c) => info.parts.map((part) => [part, use(proto(`${shared}.${l}.${part.tag}`, () => ({ tris, part, shared, level: l, label: o.name || m.name || `${o.parent?.name}:${Object.keys(g.attributes)}`, build: () => { const made = soup(g, m, a, b, part.keep, part.lift); return made && c ? coarse(made, c) : made; } })), distance)]);
       let pieces = at(level, cell);
       // Until the new level is there, the one before stays.
       const before = sent.get(shared);
@@ -155,6 +155,12 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     else if (!r.moves && !r.matrix.equals(o.matrixWorld)) r.moves = true;
     return r;
   }
+  /** Many instances may change but seldom do (plants laid out anew as one rides): those stand still until they are gone through again. */
+  function changedLately(o, r) {
+    const { version, usage } = o.instanceMatrix, lately = usage !== STILL && (r.seen === undefined ? o.count < 1000 : r.seen !== version);
+    r.seen = version;
+    return lately;
+  }
   /** Where a mesh is, with all its instances. */
   function boxOf(o, r) {
     const g = o.geometry, version = o.isInstancedMesh ? o.instanceMatrix.version + o.count * 1e7 : g.attributes.position.version ?? 0;
@@ -212,6 +218,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       if (!(++done & 31)) yield;
       if (o.isInstancedMesh && !o.count) continue;
       const r = recordOf(o), g = o.geometry, several = Array.isArray(o.material);
+      const lately = o.isInstancedMesh && changedLately(o, r);
       for (let k = 0, till = several ? g.groups.length : 1; k < till; k++) {
         const group = several ? g.groups[k] : null, m = several ? o.material[group.materialIndex] : o.material;
         if (!m?.visible || roleOf(m, o) !== 'solid') continue;
@@ -223,7 +230,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
         if (d > (info.people ? NEARBY : REACH) || small) continue;
         const shop = info.parts?.[1]?.tag === 'shop';
         if ((shop ? !env.shopIn : !env.nightIn && info.parts?.some((p) => p.glow)) && !asked.has(m)) { asked.add(m); const u = uniformsOf(m); env.nightIn ??= u.uNight; env.shopIn ??= u.shopGlow; } // once a material: it costs
-        const moves = o.isInstancedMesh ? o.instanceMatrix.usage !== STILL || r.moves : r.moves || !!g.attributes.grime; // grime: the player's bike
+        const moves = o.isInstancedMesh ? lately || r.moves : r.moves || !!g.attributes.grime; // grime: the player's bike
         const ground = !moves && !o.isInstancedMesh && info.parts?.length === 1 && level(o, r);
         candidates.push({ o, m, group, info, ground, record: r, moves, distance: d, score: d < 60 ? d - 1000 : -r.radius / d });
       }
@@ -268,7 +275,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     // What is no longer named is kept a while, as far as there is room: after a jump the old place must not keep the new one out.
     let spare = most * 1.08 - sum;
     for (const [key, p] of [...protos].sort((a, b) => b[1].used - a[1].used)) {
-      if (p.used !== round && (round - p.used > 3 || (spare -= p.tris ?? 0) < 0)) { rays.removeMesh(p.id); protos.delete(key); continue; }
+      if (p.used !== round && (round - p.used > 3 || (spare -= p.tris ?? 0) < 0)) { rays.removeMesh(p.id); protos.delete(key); if (sent.get(p.shared) === p.level) sent.delete(p.shared); continue; }
       if (p.state === 'ready' && rays.has && !rays.has(p.id)) p.state = 'new'; // put out for something nearer
       if (p.state === 'refused' && round - p.tried > 6) p.state = 'new';
     }

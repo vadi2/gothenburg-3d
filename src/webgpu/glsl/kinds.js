@@ -11,6 +11,7 @@ float gMirror = 0.0;   // how much of the pixel is one
 float gStraight = 0.08; // what the mirror throws back seen straight on: 0.08 a pane with its two faces, 0.04 one coat of paint, 0.02 water
 float gRough = -1.0;
 float gMetal = -1.0;
+float gThin = 0.0;     // 1: a leaf, which the sun shines through
 vec3 gOwn = vec3(0.0); // light of its own, besides what the chunks find
 #endif
 `;
@@ -18,6 +19,7 @@ vec3 gOwn = vec3(0.0); // light of its own, besides what the chunks find
 /** For Lambert and Phong: [in the name of the material or its object, roughness, metal, mirror]. The first that fits. Metal only below 0.45 rough: the
  *  light traces those; rougher metal gets no reflection from it yet and would be black. */
 const NAMED = [
+  [/^(fern|reeds|sedge|park-flower|yard-(spray|wild|blossom|bloom))$|^garden-(greens|potatoes|beans|blooms|border|roses)|^grave-(afar|bed|flowers)$/, 0.7, 0, 2], // leaves and petals: 2 in the place of the mirror
   [/guard-rail|switchyard|cemetery-net|grey steel|flood-wall-steel|entrance-park-steel|beyond-rails-rails|buffer-stops/, 0.4, 0.6], // bare and galvanized steel
   [/\biron\b|black paint|bridge-bars|bridge-posts|platform-railing|vasa-(posts|brackets)|kampe|quay-bollards|quay-tubes|handrails|Landmark railings/, 0.45, 0], // painted iron
   [/-lamps|street-poles|catenary|furniture|tram-stop-sign/, 0.5, 0], // painted steel, signs, lamp heads
@@ -38,6 +40,13 @@ export function surfaceOf(o, material) {
 
 // Each: a mark that tells the shader, and changes [find, replace, may be missing]; [from, to, replace, 'span'] replaces all from one to the other.
 const PATCHES = [
+  // Blades of grass (features/terrain-grass.js, terrain-tall-grass.js) face up for the light, whichever way they stand.
+  ['diffuseColor.rgb = vGrass;', [['diffuseColor.rgb = vGrass;', 'diffuseColor.rgb = vGrass; gThin = 1.0;']]],
+  ['vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;', [['vec3 nonPerturbedNormal = normal;', 'vec3 nonPerturbedNormal = normal; gThin = 1.0;']]],
+  // Leaves (features/trees.js): the sun comes through them, worked out by the light. The pictures of trees far off know which way their leaves face.
+  ['* through * SUN_COLOR', [['#ifdef SUN_COLOR\n      float ', '#endif', 'gThin = step(0.5, vLeaf.w);', 'span']]],
+  ['vec4 cardSun = ', [['#ifdef SUN_COLOR\n    vec3 to = SUN_DIRECTION', '#endif', `gThin = 1.0;
+  { vec3 w_ = (cardSun.rgb - 0.5) * 3.2; normal = normalize(mat3(viewMatrix) * (vec3(vTurn.x * w_.x - vTurn.y * w_.z, w_.y + 0.2, vTurn.y * w_.x + vTurn.x * w_.z) + 1e-4)); }`, 'span']]],
   // Houses: buildings/facade-shader.js. A pane is dark inside, lit at night, and mirrors by itself; frames and walls do not.
   ['vec3 fMirror(vec3 back', [
     // (the painting stays, uncalled: a return inside it would leave code that WGSL warns about)

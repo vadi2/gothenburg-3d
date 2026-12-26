@@ -45,17 +45,19 @@ fn sunWay() -> vec3f { return sky_u.sunDir; }
   let d = textureLoad(depth, p, 0);
   if (d <= 0.0) { textureStore(around, p, vec4f(0.0)); textureStore(sunny, p, vec4f(0.0)); textureStore(mirrored, p, vec4f(0.0)); return; }
   throwDice(p, 1u);
-  let at = placeOf(middle(p), d); let s = textureLoad(shape, p, 0); let k = textureLoad(kind, p, 0);
+  let at = placeOf(middle(p), d); let s = textureLoad(shape, p, 0); var k = textureLoad(kind, p, 0);
+  let leaf = isLeaf(k); if (leaf) { k.b = 0.0; }
   let n = unfold(s.xy); let flat_ = unfold(s.zw);
   let view = at - frame.cameraPosition; let metres = length(view); let to = view / metres;
   let start = at + flat_ * (0.012 + 0.0012 * metres); // off the surface: the further away, the coarser its place is known
 
   // The sun. After it has set the same ray asks for the lamps.
   var reach = 0.0; var gap = 0.0;
-  if (dot(n, sunWay()) > 0.0 && dot(flat_, sunWay()) > 0.0 && sunWay().y >= 0.0) {
+  if (((dot(n, sunWay()) > 0.0 && dot(flat_, sunWay()) > 0.0) || leaf) && sunWay().y >= 0.0) {
     let r = sqrt(chance()) * SUN_WIDE; let a = 2.0 * PI * chance();
     let way = normalize(across(sunWay()) * vec3f(r * cos(a), r * sin(a), 1.0));
-    reach = select(1.0, 0.0, traceAny(start, way, FAR, chance()));
+    let from_ = select(start, at + way * 0.03, leaf);
+    reach = select(1.0, 0.0, traceAny(from_, way, FAR, chance()));
   } else if (sunWay().y < 0.0) {
     let l = lampsAt(at, n, true);
     reach = 1.0; if (l.which > 0u) { reach = select(1.0, 0.0, lampHidden(start, l.which)); }
@@ -64,7 +66,7 @@ fn sunWay() -> vec3f { return sky_u.sunDir; }
 
   // All round
   var way = round(n);
-  if (dot(way, flat_) <= 0.0) { way = reflect(way, flat_); }
+  if (dot(way, flat_) <= 0.0 && !leaf) { way = reflect(way, flat_); }
   let hit = traceNearest(start, way, FAR, chance());
   var light: vec3f; var far = FAR;
   if (hit.t < 0.0) { light = skyLight(way); } else { light = hitLight(start, way, hit); far = hit.t; }
