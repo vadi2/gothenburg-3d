@@ -3,7 +3,7 @@
 // district's heritage (2020), good to about half a metre. docs/reference/svarte-mosse.md.
 import { paint } from '../../core/landmark-kit.js';
 
-const BLUE = paint('#6b9cb8', 'smooth'), SHADE = paint('#5d8ba6', 'smooth'), CREAM = paint('#cfc8b4', 'ochre'), PANELS = ['#c3c9cd', '#bcc3c8', '#c8cdd0'].map((c) => paint(c, 'steel'));
+const BLUE = paint('#7fa0b1', 'smooth'), SHADE = paint('#6f909f', 'smooth'), CREAM = paint('#cfc8b4', 'ochre'), PANELS = ['#c3c9cd', '#bcc3c8', '#c8cdd0'].map((c) => paint(c, 'steel'));
 const JOINT = paint('#8a949b', 0), RIM = paint('#59656c', 0), FELT = paint('#59656a', 'roofing'), STEEL = paint('#7e868a', 'steel'), GRAVEL = paint('#8d857a', 'paving');
 
 const OUT = 13.4, FINS = 12, HALF = 0.28, SHAFT = 3.2, NECK = 7;              // m from the middle, half a fin's width

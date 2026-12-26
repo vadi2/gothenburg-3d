@@ -14,6 +14,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `balcony`: { cols, every, from, min, max, long, court, to, both, pairs, at, wide, round }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `at`: at these parts of the wall, seen from outside left to right, with `every` 1 and `from` 0; `wide`: joined into one, `round`: with rounded corners.
  * `balcony` with { overDoors: 1 }: they also hang over the doors of `b.doors`, instead of a stairwell there.
  * `balcony` as a list: a row for each entry; the first says where the entrances are. `outer`: only on walls that look away from the middle, see lookSides().
+ * `balcony` as a list, an entry after the first with { hole: 1 }: on the walls round the yard of a block that is closed on all sides, its second outline.
  * `bands`: a level band in another colour on every floor above the first, { col, from, to, fronts, smooth, ground, side, between }, parts of a floor's height, `fronts`: not on closed ends, `smooth`: concrete on a wall of brick, `ground`: on the ground floor too, `side`: only on walls that face this way, [east, north], `between`: render in this colour between the bands. Not in the stairwells of `wells`.
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js.
  * `bleached`: 1 for a flat roof of red sheet that the sun has turned pink: duller and a little paler than other red sheet.

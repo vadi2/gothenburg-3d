@@ -1,4 +1,5 @@
 """The parking bays in Mölndal between the railway and the works on both sides of Flöjelbergsgatan, which no map has, and how full they are: into bays.json and car-park-fill.json (T59).
+Also those by the pond Svarte mosse in Norra Biskopsgården, off the photo of 2025 (MOSSE).
 
 Usage: python3 -I pipeline/molndal_bays.py [DATA_DIR]    (default: public/data; after bays.py and car_park_fill.py; it only adds what is missing: after a change in ROWS take the old lines out first)
 Source: the city's aerial photo of 2021 (Ortofoto, CC0), as that of 2025 ends north of here: the rows read by eye to about half a metre, the cars in them counted. The asphalt is in asphalt_yards.py.
@@ -25,10 +26,23 @@ STEEP = [
 # Seen too, but the lanes of the game run over them, or leave no room between lane and house
 UNDER_LANES = [(2452.5, 3417, 2483, 3488, 30, 20, 12), (2722.6, 3655, 2734.2, 3684.8, 13, 21, 9), (2565, 3592, 2571, 3607, 6, 20, 1)]
 
+MOSSE = [
+    # with the garages in the north
+    (-4728.4, -2499.6, -4733, -2464.4, 14, 172, 5), (-4723.5, -2499, -4728.1, -2464, 14, 172, 6), (-4711.8, -2496.7, -4716.4, -2462, 14, 172, 6), (-4706.9, -2496, -4711.5, -2461.4, 14, 172, 7), (-4694, -2496.7, -4697.8, -2466.7, 12, 172, 5),
+    (-4658, -2492, -4662, -2462, 12, 172, 3), (-4642.7, -2489, -4646.7, -2461, 11, 172, 3), (-4637.8, -2488.4, -4641.8, -2460.4, 11, 172, 3), (-4627.5, -2485.5, -4630.8, -2460, 10, 172, 2), (-4669, -2444, -4673, -2409, 14, 173, 0),
+    # along the street between the yards
+    (-4621, -2413, -4623, -2371, 16, 177, 5), (-4603, -2426.7, -4608, -2360, 26, 176, 12), (-4615.5, -2319, -4625.5, -2251, 27, 172, 17), (-4583, -2302, -4592, -2244, 23, 171, 16), (-4599, -2295.5, -4603, -2269, 10, 171, 5),
+    (-4627, -2089, -4639, -2011, 31, 171, 10), (-4610, -2075.5, -4622, -2022, 21, 167, 13), (-4598, -2091, -4607.5, -2010, 32, 173, 12),
+    # by the pond
+    (-4781, -2232, -4763, -2229, 8, 81, 4), (-4787, -2215.5, -4764, -2211, 9, 79, 6), (-4798, -2181, -4766, -2176, 12, 81, 3), (-4801, -2145.5, -4768, -2140.5, 13, 81, 4), (-4800, -2110, -4770, -2105, 12, 81, 3),
+    (-4800, -2087, -4767, -2081.5, 13, 81, 4), (-4799, -2070, -4767, -2064.5, 13, 81, 5), (-4796, -2034, -4755, -2029, 16, 83, 6),
+    (-4692, -1911, -4631, -1886.6, 26, 68, 9),
+]
+
 
 def main(out="public/data"):
     bays, fill = [], []
-    for x0, z0, x1, z1, n, way, cars in ROWS:
+    for x0, z0, x1, z1, n, way, cars in ROWS + MOSSE:
         ends = [round(v * 10) for v in (x0, -z0, x1, -z1)]
         bays.append([*ends, n, LONG, WIDE, way])
         fill.append([*ends, round(100 * cars / n)])
@@ -37,10 +51,10 @@ def main(out="public/data"):
         lines = path.read_text(encoding="utf-8").split("\n")
         have = {tuple(json.loads(line.rstrip(","))[:4]) for line in lines if line.startswith("[")}
         new = sorted(row for row in new if tuple(row[:4]) not in have)
-        if new:  # before the first row that lies further east, beyond the middle: the file is not sorted throughout
-            at = next(i for i, line in enumerate(lines) if i > len(lines) // 2 and line.startswith("[") and json.loads(line.rstrip(",")) > new[0])
-            lines[at:at] = [json.dumps(row, separators=(",", ":")) + "," for row in new]
-            path.write_text("\n".join(lines), encoding="utf-8")
+        for row in reversed(new):  # before the first row that lies further east, west or east of the middle: the file is not sorted throughout
+            at = next(i for i, line in enumerate(lines) if i > (len(lines) // 2 if row[0] > 0 else 1) and line.startswith("[") and json.loads(line.rstrip(",")) > row)
+            lines.insert(at, json.dumps(row, separators=(",", ":")) + ",")
+        path.write_text("\n".join(lines), encoding="utf-8")
         print(f"{name}.json: {len(new)} rows added")
 
 
