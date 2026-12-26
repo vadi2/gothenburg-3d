@@ -1,6 +1,6 @@
 // Cuts a large standing mesh into pieces by place, not by the order of its list: a mesh of the game holds the houses of a whole district, and pieces that each reach across
-// it would lie over one another, so that a ray had to look into dozens. (Measured at Avenyn: a third of all steps.) Each piece also has a distance and a detail of its own.
-const MOST = 4000, WIDE = 56, FEW = 24, SPELL = 4096; // triangles in a piece; m, and how few triangles may stay together though they reach further; triangles between two pauses
+// it would lie over one another, so that a ray had to look into dozens. (Counted at Avenyn: twice the steps.) Each piece also has a distance and a detail of its own.
+const MOST = 4000, WIDE = 56, FEW = 24, SPELL = 8192; // triangles in a piece; m, and how few triangles may stay together though they reach further; triangles between two pauses
 
 export const versionOf = ({ attributes: { position: p } }) => p.version ?? p.data.version;
 
@@ -24,11 +24,15 @@ export function createPlaces() {
     while (open.length) {
       const [a, b] = open.pop(); if (b <= a) continue;
       lo.fill(Infinity); hi.fill(-Infinity);
-      for (let i = 3 * a; i < 3 * b; i += 3) for (let k = 0; k < 3; k++) { const v = middle[i + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; }
+      for (let i = a; i < b; i++) {
+        if ((i - a) % SPELL === SPELL - 1) yield;
+        for (let k = 0; k < 3; k++) { const v = middle[3 * i + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; }
+      }
       const w = hi.map((v, k) => v - lo[k]), axis = w[0] >= w[1] && w[0] >= w[2] ? 0 : w[2] >= w[1] ? 2 : 1;
       if (b - a > MOST || (b - a > FEW && w[axis] > WIDE)) {
         const half = lo[axis] + w[axis] / 2; let i = a, j = b - 1;
-        while (i <= j) {
+        for (let looked = 1; i <= j; looked++) {
+          if (looked % SPELL === 0) yield;
           if (middle[3 * i + axis] < half) { i++; continue; }
           const l = list[i]; list[i] = list[j]; list[j] = l;
           for (let k = 0; k < 3; k++) { const m = middle[3 * i + k]; middle[3 * i + k] = middle[3 * j + k]; middle[3 * j + k] = m; }
@@ -36,7 +40,6 @@ export function createPlaces() {
         }
         if (i === a || i === b) i = (a + b) >> 1; // all in one place
         open.push([i, b], [a, i]);
-        if (b - a > SPELL) yield;
         continue;
       }
       pieces.push(piece(p, index, list.slice(a, b).sort()));

@@ -325,6 +325,30 @@ async function add(rays, scene, id, spec) {
   check(!(await e), 'destroy settles what was on its way');
 }
 
+// Large meshes are cut by place (scene/casters/places.js): every triangle once, no piece too large, and anew when the mesh or the part of it that is drawn changes.
+{
+  const { createPlaces } = await import('../src/webgpu/scene/casters/places.js'), places = createPlaces();
+  const all = (work) => { let s; do s = work.next(); while (!s.done); return s.value; };
+  for (const [n, wide, indexed] of [[0, 9, false], [1, 9, false], [9000, 0, false], [30000, 700, false], [30000, 700, true], [200, 5000, true]]) {
+    const a = new Float32Array(9 * n);
+    for (let t = 0; t < n; t++) { const c = [between(0, wide), between(0, 20), between(0, wide)]; for (let k = 0; k < 9; k++) a[9 * t + k] = c[k % 3] + (wide ? random() : 0); }
+    const position = { array: a, itemSize: 3, count: 3 * n, version: 0, getX: (i) => a[3 * i], getY: (i) => a[3 * i + 1], getZ: (i) => a[3 * i + 2] };
+    const index = indexed ? { array: Uint32Array.from({ length: 3 * n }, (_, i) => 3 * n - 1 - i) } : null, g = { attributes: { position }, index };
+    const whole = all(places.get(g, 0, 3 * n)), seen = new Set(), what = `${n} triangles over ${wide} m${indexed ? ', with an index' : ''}`;
+    let named = 0, far = 0, large = 0;
+    for (const { list, centre, radius } of whole.pieces) {
+      named += list.length; large = Math.max(large, list.length);
+      for (const at of list) { seen.add(at); for (let k = 0; k < 3; k++) { const v = 3 * (index ? index.array[at + k] : at + k); if (Math.hypot(a[v] - centre[0], a[v + 1] - centre[1], a[v + 2] - centre[2]) > radius + 1e-3) far++; } }
+    }
+    check(seen.size === n && named === n && !far && large <= 4000, `${what}: ${seen.size} in ${whole.pieces.length} pieces, ${named - seen.size} twice, ${far} corners outside, at most ${large}`);
+    check(whole.pieces.every((c) => c.list.length <= 24 || c.radius < 56), `${what}: no piece reaches far`);
+    check(all(places.get(g, 0, 3 * n)) === whole, `${what}: not cut again`);
+    if (n > 3) check(all(places.get(g, 9, 21)).pieces.reduce((m, c) => m + c.list.length, 0) === 4, `${what}: only the part that is drawn`);
+    position.version++; const again = all(places.get(g, 0, 3 * n));
+    check(again !== whole && again.version === 1, `${what}: cut again when its corners have changed`);
+  }
+}
+
 check(INSTANCE_WORDS === 16 && NODE_WORDS === 20 && TRI_WORDS === 11, 'the sizes rays.wgsl counts on');
 console.log(failed ? `${failed} checks failed` : 'webgpu rays: all checks passed');
 process.exit(failed ? 1 : 0);
