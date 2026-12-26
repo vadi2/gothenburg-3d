@@ -2,11 +2,11 @@
 
 A NEW PLACE: as in western_villas.py, with two differences. pipeline/far/<place>.json says {"boxes": [...], "seen": [...], "source": "overture", "year": 2021}, and step 2 is this script:
   python3 -I pipeline/far_without_survey.py RAW_DIR public/data <place>        writes pipeline/far/<place>-houses.json
-Then garage_fronts.py and far_houses.py as there. "seen" may have a fifth entry, metres from the ground to the eaves, and a line [x, z] alone leaves that house out.
+Then garage_fronts.py as there, far_yards.py for the ground between the houses, and far_houses.py last. far_yards.py writes src/yards/far/<place>.js anew each time. "seen" may have a fifth entry, metres from the ground to the eaves, and a line [x, z] alone leaves that house out.
 Which look each house gets is for a file of your own in src/buildings/districts/, before onnered in index.js, which takes every row: eklanda.js does it by streets.
 
 What is known and what is not: outlines are drawn off photos by people, about 0.5 m right. Homes in a row, which the map cuts one by one, are one house here, so that one ridge runs over all of them.
-Heights are guesses by the kind of house (EAVES), unless "seen" says better: they have `g` and count under the second limit of tests/heights.mjs. A house on a slope gets as much more as its middle lies over its lowest corner.
+Heights are guesses by the kind of house (EAVES), unless "seen" says better: they have `g`. A house on a slope gets as much more as its middle lies over its lowest corner.
 """
 import gzip, json, math, pathlib, sys
 
@@ -16,29 +16,24 @@ import shapely
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import beyond_edge
 import roof_colours
+from far_parks import head_of, heights
 from western_villas import AROUND, LEAST, PER_M, Photo, colour, places, ring_of, words
 
 HOMES = {"detached", "semidetached_house", "house", "terrace", "apartments", "residential", "bungalow"}
 ROWS = {"terrace", "house", "semidetached_house"}  # what the map cuts home by home
-SMALL = {"garage", "garages", "carport", "shed", "roof", "service", "hut"}
 EAVES = {"garage": 2.5, "garages": 2.5, "carport": 2.6, "roof": 3, "annexe": 2.3, "shed": 2.3, "retail": 4.5, "commercial": 6.5, "office": 9.5, "industrial": 7, "warehouse": 7, "kindergarten": 3.6, "school": 5}  # m
 TWO_FLOORS, ONE_FLOOR = 5.7, 3.1  # m: eaves of a home over and under COTTAGE
 COTTAGE = 58  # m2: what the map gives no kind is a home from here, else a garage
 WALL = 3  # m: two homes that share so much wall are one row
-REACH = np.arange(-2, 2.01, 0.25)  # m: how far the outline may lie beside its roof in the photo
+REACH = np.arange(-2, 2.01, 0.25)  # m: how far the outline may lie north or south of its roof in the photo; east or west half as far
 
 
 class Drawn:
     """The ground as outskirts.js draws it south of the city's grid: flat triangles over a height every 48 m. Nearer than two of them to the grid it is a little off."""
     def __init__(self, path):
-        raw = gzip.decompress(path.read_bytes())
-        at = raw.index(b"\n") + 1
-        self.head = head = json.loads(raw[:at])
-        n = head["cols"] * head["rows"]
-        low, high = (np.frombuffer(raw, np.uint8, n, at + i * n).astype(int) for i in (0, 1))
-        d = low | high << 8
-        step = (d >> 1 ^ -(d & 1)).reshape(head["rows"], head["cols"])
-        self.h = np.cumsum(np.cumsum(step, 0), 1) * head["scale"]  # each value is its difference from those above and to the left
+        whole = gzip.decompress(path.read_bytes())
+        self.head, first = head_of(whole)
+        self.h = heights(whole, first, self.head) * self.head["scale"]
 
     def at(self, x, z):
         u, v = (x - self.head["x0"]) / self.head["cell"], (z - self.head["z0"]) / self.head["cell"]
@@ -83,7 +78,7 @@ def as_seen(p, h, photo):
 def main(raw, data, name):
     boxes, seen, _, year, path = places()[name]
     area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
-    around, source = [v for v in area.buffer(AROUND).bounds], raw / f"far-{name}.parquet"
+    around, source = area.buffer(AROUND).bounds, raw / f"far-{name}.parquet"
     beyond_edge.fetch(source, around)
     photo, ground = Photo(raw / "west", year), Drawn(data / "outskirts.bin")
     found = [(shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)), b["c"]) for b in beyond_edge.houses(source, around)]
@@ -105,7 +100,6 @@ def main(raw, data, name):
             continue
         if c is None:
             c = "detached" if q.area >= COTTAGE else "garage" if q.area >= 14 else "annexe"
-        home = c in HOMES
         at = [ground.at(x, -y) for x, y in r / 10]
         eaves = EAVES.get(c) or (TWO_FLOORS if q.area > COTTAGE else ONE_FLOOR)
         px, there, place = as_seen(q, eaves, photo)

@@ -7,7 +7,7 @@
 //   ACROSS   [x, z, m around]   ... but this one, which stands across the edge of such an area
 //   GARDENS  [x0, z0, x1, z1]   real homes with gardens stand here
 //   HEDGED   [x0, z0, x1, z1]   far-hedges.json has the real hedges here: none are made up (pipeline/far_hedges.py)
-//   HEDGES   [[x, z], ...]      a hedge that is in no file of the pipeline's
+//   HEDGES   [[x, z], ...]      a hedge that is not in far-hedges.json, real or made up (pipeline/far_yards.py)
 //   SURVEYED 'name'             a district of plot-edges.json with the real hedges: none are made up there
 // for features/far-yards.js, as in far-yards-plan.js:
 //   YARDS, PAVED, COURTS, GRAVEL   ground: asphalt, slabs, any colour, gravel

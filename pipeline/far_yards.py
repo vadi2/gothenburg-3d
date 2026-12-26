@@ -1,6 +1,6 @@
 """The ground between the houses of a place beyond the city's survey, off OpenStreetMap: src/yards/far/<place>.js, read by src/yards/far.js (T62).
 
-Usage: python3 -I pipeline/far_yards.py RAW_DIR public/data <place>        after far_houses.py; the houses are those of pipeline/far/<place>-houses.json
+Usage: python3 -I pipeline/far_yards.py RAW_DIR public/data <place>        after garage_fronts.py and before far_houses.py: a garage whose gate the photo does not show gets the `way` of its drive; the houses are those of pipeline/far/<place>-houses.json
 It fetches the map once (RAW_DIR/far-<place>-osm-*.json; api.openstreetmap.org, ODbL). Take a file away to have it anew.
 
 From the map: car parks, service roads, the footpaths between the houses, playgrounds, hedges. Streets with their pavements and cycle paths are left out, and paths far from any house: they are not yards.
@@ -43,7 +43,7 @@ def ways(raw, name, area):
     x0, y0, x1, y1 = area.buffer(AROUND).bounds
     w, s, e, n = LON + x0 / k, LAT + y0 / PER_DEGREE, LON + x1 / k, LAT + y1 / PER_DEGREE
     cols, rows = math.ceil((e - w) / TILE), math.ceil((n - s) / TILE)
-    points, found = {}, {}
+    points, found, joined = {}, {}, {}
     for i in range(cols):
         for j in range(rows):
             path = raw / f"far-{name}-osm-{i}-{j}.json"
@@ -56,7 +56,15 @@ def ways(raw, name, area):
                     points[x["id"]] = (x["lon"] - LON) * k, (x["lat"] - LAT) * PER_DEGREE
                 elif x["type"] == "way":
                     found[x["id"]] = x
+                elif x["tags"].get("amenity") == "parking":
+                    joined[x["id"]] = x
     out = []
+    for x in joined.values():  # a car park whose outline is cut in pieces
+        pieces = [[points[i] for i in found[m["ref"]]["nodes"]] for m in x["members"] if m["type"] == "way" and m["role"] == "outer" and m["ref"] in found]
+        whole = shapely.get_parts(shapely.polygonize([shapely.LineString(p) for p in pieces]))
+        if not len(whole):
+            print("a car park whose outline is not all in the map, left out: relation", x["id"])
+        out += [(x["tags"], [*p.exterior.coords]) for p in whole]
     for x in found.values():
         line = [points[i] for i in x["nodes"] if i in points]
         if len(line) > 1:
@@ -76,10 +84,9 @@ def rings(shape, least=3, step=0.15):
 def bays(lot):
     """Rows of bays along both long sides of a car park, and back to back in the middle of a wide one: [x0, z0, x1, z1, how many, turn, full]."""
     c = np.array(shapely.minimum_rotated_rectangle(lot).exterior.coords)[:4]
+    if np.hypot(*(c[1] - c[0])) < np.hypot(*(c[2] - c[1])):
+        c = np.roll(c, -1, 0)
     a, b = c[1] - c[0], c[2] - c[1]
-    if np.hypot(*a) < np.hypot(*b):
-        c, a, b = np.roll(c, -1, 0), b, c[0] - c[3]
-        b = c[2] - c[1]
     long, wide = np.hypot(*a), np.hypot(*b)
     u, v, half = a / long, b / wide, LONG / 2
     if wide < 3.2:  # along a kerb
@@ -115,7 +122,7 @@ def along(lot, aisles):
             u = (b - a) / max(long, 1e-6)
             for v in (np.array([-u[1], u[0]]), np.array([u[1], -u[0]])):
                 run = []
-                for k in range(int(long // BAY) + 1):
+                for k in range(int(long // BAY) + 2):  # the last one ends the run
                     p = a + u * (k + 0.5) * BAY + v * (AISLE + LONG) / 2 if (k + 1) * BAY <= long + 0.3 else None
                     bay = p is not None and shapely.Polygon([p + s * u * BAY * 0.49 + t * v * LONG * 0.47 for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
                     if bay and lot.buffer(0.2).contains(bay) and not taken.intersects(bay):
@@ -143,7 +150,7 @@ def main(raw, data, name):
     area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
     listed = json.loads(path.read_text(encoding="utf-8"))
     houses = [shapely.make_valid(shapely.Polygon(np.reshape(b["r"], (-1, 2)) / 10)) for b in listed]
-    solid, tree = shapely.union_all(houses), shapely.STRtree(houses)
+    solid = shapely.union_all(houses)
     streets, service, aisles, walks, loose, stones, lots, play, hedges, lines = ([] for _ in range(10))
     mapped = ways(raw, name, area)
     beside = shapely.union_all([shapely.LineString(line).buffer(BESIDE) for tags, line in mapped if tags.get("highway") in CARS])
@@ -174,7 +181,6 @@ def main(raw, data, name):
             hedges.append(g.intersection(area))
     road = shapely.union_all([g.buffer(2.75) for g in streets])
     asphalt = shapely.union_all([*service, *lots])
-    paved = shapely.union_all([asphalt, *walks, *loose, *stones])
 
     # Drives: from the doors of a garage straight on, or to the nearest street
     drives, goal = [], shapely.union_all([road, asphalt])
@@ -190,6 +196,7 @@ def main(raw, data, name):
             to = (near - middle) / max(1e-6, np.hypot(*(near - middle)))
         side, at = max(sides, key=lambda s: (s[1] - middle) @ to / np.hypot(*(s[1] - middle)))
         out = (at - middle) / np.hypot(*(at - middle))
+        b.setdefault("way", round(math.degrees(math.atan2(out[1], out[0]))) % 360)  # its gate comes where the drive is
         half = side / 2 * (1 - 0.4 / np.hypot(*side))
         reach = next((d for d in np.arange(0, DRIVE + 0.1, 0.5) if goal.intersects(shapely.Point(at + out * d).buffer(0.6))), None)
         if reach is None:  # nothing straight ahead: a bent drive to what is nearest
@@ -199,7 +206,7 @@ def main(raw, data, name):
             if np.hypot(*(end - front)) < DRIVE:
                 drives.append(strip(front - out * 1.5, end, 3))
         drives.append(shapely.Polygon([at - half, at + half, at + half + out * (reach + 0.5), at - half + out * (reach + 0.5)]))
-    drives = shapely.union_all([d for d in drives]).difference(solid.buffer(0.05))
+    drives = shapely.union_all(drives).difference(solid.buffer(0.05))
     asphalt = shapely.union_all([asphalt, drives, *walks]).buffer(0.25, join_style="mitre").buffer(-0.25, join_style="mitre")  # no slits between them
 
     # Slabs to the front doors
@@ -224,6 +231,7 @@ def main(raw, data, name):
                 fronts[1 if e @ u > 0 else -1].append((line.length if ok else 99, line))
         side = min(fronts.values(), key=lambda f: np.mean([v for v, _ in f]) if f else 99)
         slabs += [strip(*line.coords, SLAB) for v, line in side if v < PATH and v > 0.2]
+    path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in listed) + "\n]\n", encoding="utf-8")
     ground = lambda shape, *over: shape.intersection(area).difference(shapely.union_all([solid, *over]))
     asphalt = ground(asphalt, road.buffer(-0.5))
     slabs = ground(shapely.union_all(slabs), asphalt)
