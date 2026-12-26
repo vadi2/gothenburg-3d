@@ -21,7 +21,7 @@ export const LOOKS = {
   // Vattumannen: large balconies in pale grey-green, put up by the co-operative
   jungWater: block({ balcony: balconies('#b9c6bb', 15) }),
   // Oxen: smooth to the street with upright fields of yellow render at the stairs, white balconies
-  jungOx: block({ balcony: balconies(WHITE, 16), fields: { col: '#c9b679', pairs: 16, to: EAST } }),
+  jungOx: block({ balcony: balconies(WHITE, 16), fields: { col: '#bdb088', pairs: 16, to: EAST } }),
   // Vågen: fields of grey render, light blue panels under the windows
   jungScales: block({ fields: { col: '#a9abab', pairs: 16, to: WEST }, bands: { col: '#a9c0cc', from: 0.05, to: 0.28, smooth: 1, side: EAST, fronts: 1 }, balcony: balconies('#d8dad8', 16) }),
   // Skorpionen: brick more violet, a white socle
