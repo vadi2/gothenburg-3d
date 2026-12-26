@@ -1,9 +1,9 @@
 """Drives, patios, front doors and the paths to them for the homes of one place of western_villas.py (T73).
 
 Usage: python3 -I pipeline/far_doors.py RAW_DIR DATA_DIR PLACE   (after far_houses.py and far_hedges.py; again when its houses change; four minutes the first time)
-The yards that src/yards/far/<PLACE>.js draws by hand count as street here. Drives and patios are read off five of the city's aerial photos by garden_paving.py, which is asked here about pipeline/far/<PLACE>.json instead of a district.
+The yards that src/yards/far/<PLACE>.js draws by hand and those of far_ground.py (T74) count as street here. Drives and patios are read off five of the city's aerial photos by garden_paving.py, which is asked here about pipeline/far/<PLACE>.json instead of a district.
 No source tells where a front door is. Here it stands in the wall that lies nearest to paved ground and to the street, with a path to whichever of them is nearer: a guess. A home too low for a door over its foot gets none here, and keeps what the game gives it.
-Writes src/yards/far/<PLACE>-ground.js (YARDS, PAVED: see src/yards/far.js) and src/buildings/districts/<PLACE>-doors.js, for giveDoors() in entrances.js with LOWEST and WALL.
+Writes src/yards/far/<PLACE>-paths.js (YARDS, PAVED: see src/yards/far.js) and src/buildings/districts/<PLACE>-doors.js, for giveDoors() in entrances.js with LOWEST and WALL.
 """
 import json, math, pathlib, subprocess, sys, tempfile
 
@@ -45,8 +45,9 @@ def paved(raw, data, place, area):
 
 
 def traced(place):
-    """The yards drawn by hand in src/yards/far/<PLACE>.js."""
-    code = f"import('{(ROOT / f'src/yards/far/{place}.js').as_uri()}').then((m) => console.log(JSON.stringify(m.YARDS)))"
+    """The yards drawn by hand in src/yards/far/<PLACE>.js, and those of far_ground.py beside it."""
+    files = [p.as_uri() for p in (ROOT / f"src/yards/far/{place}{more}.js" for more in ("", "-ground")) if p.exists()]
+    code = f"Promise.all({json.dumps(files)}.map((f) => import(f))).then((all) => console.log(JSON.stringify(all.flatMap((m) => m.YARDS ?? []))))"
     rings = json.loads(subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, check=True).stdout)
     return shapely.union_all([shapely.Polygon(outer, holes).buffer(0) for outer, *holes in ([[(x, -z) for x, z in r] for r in yard] for yard in rings)])
 
@@ -65,7 +66,10 @@ def fronts(home, n, ways, ground, others, fits):
             for s in PLACES_ON_WALL if n == 1 else [0.4]:
                 x, y = ax + (i + s) / n * (bx - ax), ay + (i + s) / n * (by - ay)
                 if n > 1:  # from the box in to the wall
-                    x, y = shapely.shortest_line(shapely.Point(x, y), shapely.LineString([(x, y), (x - DEEP * out[0], y - DEEP * out[1])]).intersection(home)).coords[1]
+                    wall = shapely.LineString([(x, y), (x - DEEP * out[0], y - DEEP * out[1])]).intersection(home)
+                    if wall.is_empty:
+                        continue
+                    x, y = shapely.shortest_line(shapely.Point(x, y), wall).coords[1]
                 before = shapely.LineString([(x + 0.2 * out[0], y + 0.2 * out[1]), (x + CLEAR * out[0], y + CLEAR * out[1])]).buffer(0.6, cap_style="flat")
                 if not any(o.intersects(before) for o in others) and not home.intersects(before) and fits(x, y):
                     doors.append((x, y))
@@ -126,7 +130,7 @@ def main(raw, data, place):
     asphalt = lambda kind, p: kind == 0 or p.area > LARGE
     lanes, slabs = ([p for kind, p in found if asphalt(kind, p) == large] for large in (True, False))
     by = "Written by pipeline/far_doors.py (T73)."
-    (ROOT / f"src/yards/far/{place}-ground.js").write_text(
+    (ROOT / f"src/yards/far/{place}-paths.js").write_text(
         f"// Drives, patios and the paths to the front doors of {place}. {by}\nexport const YARDS = [\n" + "".join(f"  [{ring(p)}],\n" for p in lanes)
         + "];\nexport const PAVED = [\n" + "".join(f"  ['{SLABS[i % len(SLABS)]}', {ring(p)}],\n" for i, p in enumerate(slabs + paths)) + "];\n")
     (ROOT / f"src/buildings/districts/{place}-doors.js").write_text(f"// Front doors of {place}, x and z in m. A guess: in the wall nearest to the street and to paved ground. {by}\nexport default [\n" + "".join(f"  {x:.1f}, {-y:.1f},\n" for x, y in doors) + "];\n")

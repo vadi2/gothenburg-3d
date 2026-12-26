@@ -1,6 +1,6 @@
 // The hills in the west and north of Tuve: villas in their gardens round two valleys, see pipeline/far/karrdalen.json (T73). Format: ../far.js.
 export const BUILT = [[-4000, -4250, -3250, -3450], [-3250, -4250, -2110, -4004]], HEDGED = BUILT; // m
-// The two schools, traced off the city's aerial photo of 2025; the drives and paths of the homes are in karrdalen-ground.js
+// The two schools, traced off the city's aerial photo of 2025; the drives and paths of the homes are in karrdalen-paths.js
 export const YARDS = [
   [[[-2895.0, -4150.0], [-2890.0, -4153.8], [-2882.5, -4156.2], [-2875.0, -4150.0], [-2843.8, -4140.0], [-2840.0, -4130.6], [-2830.0, -4120.0], [-2818.8, -4110.0], [-2818.8, -4106.2], [-2831.2, -4112.5], [-2843.8, -4125.0], [-2881.2, -4135.0], [-2884.8, -4120.0], [-2892.5, -4103.8], [-2905.0, -4087.5], [-2922.5, -4061.2], [-2928.8, -4061.2], [-2925.0, -4075.0], [-2928.8, -4080.0], [-2925.0, -4086.2], [-2916.2, -4087.5], [-2907.5, -4100.0], [-2893.8, -4125.0]]], // Kärrdalsskolan: its yard and the way up to it
   [[[-2884.8, -4119.8], [-2850.6, -4110.2], [-2851.9, -4098.8], [-2860.0, -4101.2], [-2875.0, -4107.5], [-2880.0, -4107.5], [-2886.2, -4115.0]]],
