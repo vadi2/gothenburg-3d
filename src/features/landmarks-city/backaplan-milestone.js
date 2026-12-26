@@ -8,7 +8,7 @@ import { capitals } from '../landmarks/stroke-letters.js';
 export const POST = { x: -718.93, z: -1601.46, rot: Math.PI / 4, half: 0.2, high: 1.4 };
 const SLABS = 0.11; // m from the ground to the top of the slabs round it
 const HEAD = 1.06, BAND = 0.74; // m above the ground: the rough head begins, the smooth band with the letters begins
-const GRANITE = '#8f7f6f', CUT = '#4b4037', GRASS = '#7c7a41', STRAW = '#a3915a';
+const GRANITE = '#8c8074', CUT = '#4b4037', GRASS = '#7c7a41', STRAW = '#a3915a';
 
 export function buildMilestone(p) {
   let seed = 1936;

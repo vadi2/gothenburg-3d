@@ -35,7 +35,7 @@ function buildRock(p) {
   p.put({ pos: new Float32Array(pos), nor: roundNormals(pos, index), index: new Uint16Array(index) }, ROCK);
   // The slab of concrete that leans on the rock below the west wall, towards the path.
   const [x0, x1] = [-TOWER.a - 0.2, -TOWER.a - REACH.west - 0.35], y1 = p.ground(x1, 0) + 0.5, y0 = TOWER.foot + 0.35, plate = [[x0, y0, -1.15], [x0 - 0.1, y0 - 0.05, 1.35], [x1, y1, 1.7], [x1 + 0.12, y1 + 0.1, -0.55], [(x0 + x1) / 2, (y0 + y1) / 2 + 0.05, -1.1]];
-  const slab = piles(), low = plate.map(([x, y, z]) => [x + 0.35, y - 0.45, z]);
+  const slab = piles(), low = plate.map(([x, y, z]) => [x + 0.5, y - 1, z]);
   slab.face(SLAB, ...plate.toReversed());
   plate.forEach((a, i) => { const j = (i + 1) % plate.length; slab.face(CAP, a, plate[j], low[j], low[i]); });
   slab.each((l, hex) => p.tris(l, hex));
