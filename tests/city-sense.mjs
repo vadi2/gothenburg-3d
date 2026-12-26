@@ -29,7 +29,7 @@ const LIMITS = {
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on the kerb': 30, 'mast on the kerb': 21, // or up to 0.6 m into the street. 17 and 11 on 25 December: a wall or another carriageway right behind them, or a track
-  'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'far tree where one rides': 0, 'tree crown in a house': 18, // 10 on 25 December, 8 of them along the parking deck at (704, 2338)
+  'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'far tree where one rides': 0, 'tree crown in a house': 10, // 0 on 26 December
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'parked car across a path': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
@@ -658,6 +658,8 @@ try {
     const b = mapped(point).find((o) => !modelled.has(o) && !pulled.has(o)); // one a point, as in the game
     if (b) pulled.add(b);
   }
+  // The trees keep clear of the walls that are drawn (ctx.treeWalls, below): where a landmark tells those, the outline on the map says nothing.
+  const redrawn = new Set(sites.filter((site) => site.solids?.length && (site.open || site.tall)).flatMap((site) => [site.at, ...(site.also ?? [])]).flatMap(mapped));
   const walls = new Grid(20), span = (ring, k) => ring.filter((_, i) => i % 2 === k);
   for (const flat of r.walls) { const ring = flatToXZArray(flat), xs = span(ring, 0), zs = span(ring, 1); walls.insert(ring, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); }
   // Outside the map and its strips trees.js plants what outskirts.js sows, and must wait for it.
@@ -666,7 +668,8 @@ try {
   if (beyond < 4000) errors.push(`only ${beyond} trees just outside the map: trees.js did not get those of outskirts.js`);
   if (r.walls.length < 10) errors.push(`only ${r.walls.length} walls of landmarks, too few to check crowns against`);
   if (pulled.size < 10) errors.push(`only ${pulled.size} houses found that were pulled down, too few to be all of them`);
-  const huts = new Set(r.huts), tall = (b) => !pulled.has(b) && !huts.has(b.r[0].slice(0, 4).join()) && !isOpen(b); // over a shed a crown has room
+  if (redrawn.size < 3) errors.push(`only ${redrawn.size} houses found whose landmark tells its own walls, too few to be all of them`);
+  const huts = new Set(r.huts), tall = (b) => !pulled.has(b) && !redrawn.has(b) && !huts.has(b.r[0].slice(0, 4).join()) && !isOpen(b); // over a shed a crown has room
   for (let i = 0; i < r.crowns.length; i += 6) {
     const [x, z, sp, size, flat, a] = r.crowns.slice(i, i + 6), reach = [3.7, 2.4, 2.4][sp] * size - 1, s = Math.sin(a), c = Math.cos(a);
     if (reach <= 0) continue;
