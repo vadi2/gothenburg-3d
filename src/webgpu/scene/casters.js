@@ -327,15 +327,15 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
   }
 
   return {
-    /** Call once per picture, before rays.update(). */
-    update(scene, camera, dt) {
+    /** Call once per picture, before rays.update(). ms: page time for it, when no picture waits. */
+    update(scene, camera, dt, ms) {
       const t0 = performance.now();
       wait -= dt;
       eye.copy(camera.position);
       if (eye.distanceTo(was) > JUMP) { walk = null; wait = 0; rush = true; last.setX(Infinity); }
       was.copy(eye);
       env.night = env.nightIn?.value ?? 0; env.shopGlow = env.shopIn?.value ?? 0.6;
-      const slice = rush ? RUSH : SLICE;
+      const slice = ms ?? (rush ? RUSH : SLICE);
       if (!walk && wait <= 0 && (eye.distanceTo(last) > STEP || wait < -3)) {
         wait = EVERY; round++; last.copy(eye); walkMs = 0; walk = gather(scene);
       }
@@ -363,11 +363,13 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       fresh = false;
       worst = Math.max(worst, performance.now() - t0);
     },
+    /** The city round the camera is not all named or sent yet. */
+    get busy() { return !!walk || queue.length > 0 || !round; },
     /** Look again in the next picture: after a jump to another place. */
     again() { walk = null; wait = 0; rush = true; last.setX(Infinity); },
     /** walkMs: page time of the last going through; worstMs: the longest update() since it was last asked for. */
     get stats() {
-      const s = { triangles, dropped, meshes: protos.size, still: stillCount, moving: movers.length, busy: !!walk || queue.length > 0 || !round, walkMs: +walkMs.toFixed(1), worstMs: +worst.toFixed(1) };
+      const s = { triangles, dropped, meshes: protos.size, still: stillCount, moving: movers.length, busy: this.busy, walkMs: +walkMs.toFixed(1), worstMs: +worst.toFixed(1) };
       worst = 0;
       return s;
     },

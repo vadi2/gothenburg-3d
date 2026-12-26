@@ -100,7 +100,7 @@ async function goTo(x, z, still) {
   const at = player.position.clone(), { heading } = player;
   cover.wait(true);
   loading.active = true;
-  try { await visit({ calm: 8, most: PREPARE_MS, quietly: true }); } finally {
+  try { await visit({ calm: 8, most: PREPARE_MS, quietly: true }); await renderer.settled?.(2000); } finally {
     loading.active = false;
     cover.wait(false);
     clock.getDelta();

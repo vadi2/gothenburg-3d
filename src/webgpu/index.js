@@ -76,7 +76,7 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
       pass.setBindGroup(0, main.group);
       const drawn = draw(pass);
       pass.end();
-      casters.update(scene, camera, dt); rays.update(encoder);
+      casters.update(scene, camera, dt); rays.update();
       const air = weather.ease(hour, dt);
       sky.update(encoder, { sunDir: [...hour.sunDir], night: hour.night, rain: air.skyRain, fog: air.skyFog, snow: air.lies, seconds, camera: [...camera.position] });
       const lit = light.draw(encoder, weather.lie(encoder, pictures, main.group, camera), main.group, { street: hour.street, on: hour.lamps, moving: hour.moving });

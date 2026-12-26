@@ -24,6 +24,7 @@ function gather({ positions, stride = 3, offset = 0, index = null, scale = 1, no
   return out;
 }
 
+const HELD = 6; // meshes that a worker is given at a time
 // Workers that build. Without them (Node, or when they fail to start) the page builds, one job after the other.
 function makeBuilders(wanted) {
   const queue = [], workers = [], running = new Map();
@@ -34,25 +35,26 @@ function makeBuilders(wanted) {
       if (!running.size && queue.length) { const job = queue.shift(); running.set(job.id, job); setTimeout(() => { running.delete(job.id); if (!stopped) { try { job.done(runJob(job.data)[0]); } catch (e) { job.fail(e); } later(); } }, 0); }
       return;
     }
-    for (const w of workers) {
-      if (w.job || !queue.length) continue;
-      w.job = queue.shift();
-      w.worker.postMessage({ id: w.job.id, job: w.job.data }, w.job.hand);
+    // Each has the next few at hand: most meshes are small, and a worker with nothing to do would wait until the page is free.
+    for (let k = 0; k < HELD; k++) for (const w of workers) {
+      if (w.jobs.length > k || !queue.length) continue;
+      const job = queue.shift(); w.jobs.push(job);
+      w.worker.postMessage({ id: job.id, job: job.data }, job.hand);
     }
   };
   const fallBack = (why) => {
     if (inline) return;
     console.warn(`rays: no workers (${why}), building on the page`);
     inline = true;
-    for (const w of workers) { if (w.job) w.job.fail(new Error('rays: its worker is gone')); w.worker.terminate(); }
+    for (const w of workers) { for (const job of w.jobs) job.fail(new Error('rays: its worker is gone')); w.worker.terminate(); }
     workers.length = 0;
     later();
   };
   if (typeof Worker === 'function' && wanted > 0) {
     try {
       for (let i = 0; i < wanted; i++) {
-        const w = { worker: new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }), job: null };
-        w.worker.onmessage = ({ data }) => { const job = w.job; w.job = null; if (job) { if (data.error) job.fail(new Error(data.error)); else job.done(data.out); } later(); };
+        const w = { worker: new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }), jobs: [] };
+        w.worker.onmessage = ({ data }) => { const job = w.jobs.shift(); /* they answer in turn */ if (job) { if (data.error) job.fail(new Error(data.error)); else job.done(data.out); } later(); };
         w.worker.onerror = (e) => fallBack(e.message ?? 'error');
         workers.push(w);
       }
@@ -342,9 +344,10 @@ export function createRays(device, opts = {}) {
     return out;
   }
 
-  function update() {
+  /** most: bytes to send at once, when no picture waits. */
+  function update(most) {
     if (dead) return;
-    let budget = uploadBytes;
+    let budget = most ?? uploadBytes;
     if (stillUpload) {
       const u = stillUpload, side = 1 - stillSide, { records } = u.tree, total = u.nodes.byteLength + records.byteLength;
       while (u.done < total && budget > 0) {

@@ -55,9 +55,16 @@ export async function createStandIn(THREE, canvas, game) {
     behind: () => flying >= MOST,
     /** The canvas has the screen's pixels, never more: smooth edges come from the film. How many of them are traced is pace.js'. */
     setPixelRatio: () => setRatio(Math.min(devicePixelRatio, 2)),
-    /** Resolves when everything that the last picture asked for (programs, trees for the rays) is there; after a minute without, anyway. */
-    async settled() {
-      for (const till = performance.now() + 60000; ours.busy() && performance.now() < till;) { ours.rays.update(); await new Promise((next) => { setTimeout(next, 30); }); }
+    /** Resolves when all that a picture from here needs is there: programs, and the city that the rays see. After `most` ms, anyway. For when nobody is looking: behind the loading screen, before a jump. */
+    async settled(most = 60000) {
+      const { scene, camera } = game(), { casters, rays } = ours;
+      for (const till = performance.now() + most; performance.now() < till;) {
+        scene.updateMatrixWorld(); camera.updateMatrixWorld();
+        scene.onBeforeRender(renderer, scene, camera, null); casters.update(scene, camera, 0, 25); scene.onAfterRender(renderer, scene, camera);
+        rays.update(2 ** 25);
+        if (!casters.busy && !ours.busy()) break;
+        await new Promise((next) => { setTimeout(next, casters.busy ? 0 : 10); });
+      }
       await device.queue.onSubmittedWorkDone();
     },
     /** Only what nobody else can make for us is drawn into a texture: the ground from above (terrain-grass.js). Mirrors, painted light and trial draws are not needed here. */

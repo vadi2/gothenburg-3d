@@ -51,7 +51,7 @@ function fakeDevice(binding = 128 * 2 ** 20) {
 }
 async function settle(rays) {
   for (let i = 0; rays.busy; i++) {
-    rays.update({});
+    rays.update();
     await new Promise((ok) => setTimeout(ok, i < 3000 ? 0 : 5));
     if (i > 20000) throw new Error('rays never settled');
   }
@@ -195,7 +195,7 @@ async function add(rays, scene, id, spec) {
   place(rays, scene, 5); await settle(rays);
   compare(rays, scene, 700, [-90, -90, -90], [90, 90, 90], 'fewer and changed');
   check(rays.removeMesh(1), 'remove'); scene.meshes.delete(1);
-  rays.update({}); // one picture later: the trees are still the old ones, the mesh is passed over
+  rays.update(); // one picture later: the trees are still the old ones, the mesh is passed over
   compare(rays, scene, 300, [-90, -90, -90], [90, 90, 90], 'removed, first picture after');
   await settle(rays);
   compare(rays, scene, 700, [-90, -90, -90], [90, 90, 90], 'removed');
@@ -282,7 +282,7 @@ async function add(rays, scene, id, spec) {
         rays.setMesh(id, spec).then((ok) => { if (ok) scene.meshes.set(id, { soup: [...s] }); else refused++; });
       }
     }
-    rays.update({});
+    rays.update();
     await new Promise((ok) => setTimeout(ok, 0));
     buffers.add(rays.bindGroup);
     if (turns % 400 === 0) {
