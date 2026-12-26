@@ -8,7 +8,7 @@ Overture has no widths or lane counts. src/core/road-width.js knows a usual widt
 motorways, trunk roads and all ramps. A carriageway is two lanes of 3.5 m with 1 m of asphalt outside the edge line on
 either side, a ramp one lane, or as many as "ln" says. Where the opposite carriageway is close, both get narrower so that a median is left.
 The E6 has three lanes, narrower ones where it is 11 m wide, in the places listed in E6 below, wherever there is room for them between its carriageways for LASTS or more.
-build_city.py calls fix(), and beside_ramps() once the streets have their measured widths.
+build_city.py calls fix(), again after ramp_lanes(), and beside_ramps() once the streets have their measured widths.
 """
 import collections, json, math, pathlib, sys
 

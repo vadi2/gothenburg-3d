@@ -1124,14 +1124,15 @@ function makeLane(g, xz, from, to) {
   }
   const length = cum[n / 2 - 1], width = roadWidth(g.seg);
   // Two lanes side by side; a wider highway has a third between them. Roundabouts have no `ow`, but often their number of lanes.
-  const highway = isHighway(g.seg) && highwayLanes(g.seg), abreast = g.seg.ow || g.seg.ln ? laneCount(g.seg) : width >= 10 ? 2 : 1, wide = !!highway || (g.oneway && abreast > 1);
+  // On a highway's ramp of two lanes everybody keeps to the right one: there is nobody to change lanes with.
+  const highway = isHighway(g.seg) && highwayLanes(g.seg), fast = g.c === 'motorway' || g.c === 'trunk', keep = fast && isRamp(g.seg), abreast = keep ? 1 : g.seg.ow || g.seg.ln ? laneCount(g.seg) : width >= 10 ? 2 : 1, wide = !!highway || (g.oneway && abreast > 1);
   return {
     xz, cum, from, to, cls, length, bridge: g.bridge, seg: g.seg, name: g.name, wide,
-    offset: highway ? highway.off : g.oneway ? 0 : driveAt(g.seg), shift: 0, // shift: see offsetAt
+    offset: highway ? highway.off : keep && laneCount(g.seg) === 2 ? width / 4 - 0.3 : g.oneway ? 0 : driveAt(g.seg), shift: 0, // shift: see offsetAt
     laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width * (abreast - 1) / (2 * abreast) : 0,
     mid: highway ? (highway.lanes === 3 ? 0 : null) : wide && abreast > 2 ? (abreast % 2 ? 0 : width / (2 * abreast)) : null, // the lane between the outer two, m to the right of the middle (of four, the right one of the inner two); null = there is none
     ramp: isRamp(g.seg), ring: !!g.roundabout, half: width / 2,
-    lanes: highway ? highway.lanes : 0, highway: g.c === 'motorway' || g.c === 'trunk', // including their ramps
+    lanes: highway ? highway.lanes : 0, highway: fast, // including their ramps
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
     room: undefined, free: null,             // between the walls, see walls.js
     stopBack: null,                          // see stopLine
@@ -1568,7 +1569,7 @@ const P0 = {}, P1 = {}, P2 = {}, E = {}, BESIDE = {};
 /** Where v should drive now, in metres to the right of the middle of its lane. The end of a ramp bends towards the lane it joins. */
 function laneOffset(v) {
   const l = v.lane, n = v.route[0];
-  if (l.highway && l.ramp) return n?.lanes && l.length - v.s < TAPER ? n.offset + n.laneGap * rampSide(l) : 0;
+  if (l.highway && l.ramp) return n?.lanes && l.length - v.s < TAPER ? n.offset - l.offset + n.laneGap * rampSide(l) : 0;
   return l.laneGap * v.side;
 }
 /** Where vehicles drive on l, m to the right of its middle. */

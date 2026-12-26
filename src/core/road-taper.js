@@ -1,20 +1,26 @@
 // Where a highway or a ramp goes on wider or narrower (a lane more, a bridge without hard shoulders), its edges run over to the new
 // width along a slope, as they are painted, instead of in a square step. Asphalt (roads.js), lines and guard rails
 // (street-index.js) ask here. No three.js.
-import { highwayLanes, isHighway, isRamp, linesOf, roadWidth } from './road-width.js';
+import { highwayLanes, isHighway, isRamp, KERBED, linesOf, roadWidth } from './road-width.js';
 
 const PER_METRE = 26, LEAST = 14, MOST = 46; // m along the road for each metre sideways
 const PIECE = 8; // m: guard rails follow in steps of this
 const cache = new WeakMap();
 
 /** The places where a highway or a ramp goes on in another width, with or without a ramp beside it: [{ wide, slim }], each { s, end: 0 first, 1 last }.
- * Where a ramp forks, or two become one, `branch` is the arm that goes straight on: that one changes its width. */
+ * Where a ramp forks, or two become one, `branch` is the arm that goes straight on: that one changes its width, unless
+ * one of the arms is as wide as before. At a crossing with a street a ramp keeps its width, and so does one for both directions. */
 export function widthChanges(segments) {
-  const nodes = new Map(), out = [];
-  for (const s of segments) if (s.t === 'road' && (isHighway(s) || isRamp(s))) for (const end of [0, 1]) { const k = key(s, end); if (nodes.has(k)) nodes.get(k).push({ s, end }); else nodes.set(k, [{ s, end }]); }
-  for (const all of nodes.values()) {
+  const nodes = new Map(), crossings = new Set(), out = [];
+  for (const s of segments) if (s.t === 'road') for (const end of [0, 1]) {
+    const k = key(s, end);
+    if (!isHighway(s) && !(isRamp(s) && s.ow)) { if (isRamp(s) || KERBED.has(s.c)) crossings.add(k); } else if (nodes.has(k)) nodes.get(k).push({ s, end }); else nodes.set(k, [{ s, end }]);
+  }
+  for (const [k, all] of nodes) {
     const through = all.filter((a) => isHighway(a.s)), arms = through.length === 2 ? through : all;
+    if (arms === all && crossings.has(k)) continue;
     const stem = arms.length > 2 && arms.find((a) => arms.every((b) => a === b || a.end !== b.end)), branch = stem && straightOn(stem, arms);
+    if (stem && arms.some((a) => a !== stem && Math.abs(roadWidth(a.s) - roadWidth(stem.s)) < 0.3)) continue;
     const pair = stem ? [stem, branch] : arms;
     if (pair.length !== 2 || pair[0].s === pair[1].s || pair[0].end === pair[1].end) continue;
     const [wide, slim] = pair.sort((a, b) => roadWidth(b.s) - roadWidth(a.s));
@@ -97,7 +103,7 @@ export function halfAt({ xz, halves }, x, z) {
   }
   return half;
 }
-/** Have both roads the same number of lanes? */
+/** Have both roads the same number of dashed lines between their lanes? */
 export const sameDashes = (s, o) => { const [a, b] = [s, o].map((r) => linesOf(r).filter((l) => l.gap).length); return a === b; };
 /** Where the edge line of a highway or its ramp is on one side (-1: left, 1: right), in metres to the right of the drawn line. A ramp between city streets has none: where it would be. */
 const edge = (s, side) => linesOf(s).find((l) => !l.gap && Math.sign(l.off) === side)?.off ?? side * (roadWidth(s) / 2 - 0.6);

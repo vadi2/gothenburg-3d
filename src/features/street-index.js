@@ -2,7 +2,7 @@
 // use it to keep things off the carriageway and turn them towards it. Built once, in slices.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { dividedPath, highwayLanes, isHighway, isRamp, KERBED, linesOf, noPavement, roadWidth, wornLanes } from '../core/road-width.js';
+import { dividedPath, highwayLanes, isHighway, isRamp, KERBED, laneCount, linesOf, noPavement, roadWidth, wornLanes } from '../core/road-width.js';
 import { roadTapers, tapered } from '../core/road-taper.js';
 import { dashFrom, dashStarts } from '../core/dash-run.js';
 import { BIKE_LANE, bikeLanesOn, withBikeLanes } from '../core/bike-lanes.js';
@@ -50,7 +50,7 @@ function* indexStreets(segments, bridges) {
     else kind = MAJOR;
     const hw = kind === RAIL ? 1.4 : roadWidth(s) / 2;
     const hasKerb = kind === MAJOR && (KERBED.has(s.c) || setts);
-    const lines = linesOf(s), ramp = isRamp(s), lanes = isHighway(s) ? highwayLanes(s) : null, driven = kind === MAJOR && !lanes && !ramp && s.c !== 'layby' ? wornLanes(s) : null;
+    const lines = linesOf(s), ramp = isRamp(s), lanes = isHighway(s) ? highwayLanes(s) : null, driven = kind === MAJOR && !lanes && !(ramp && laneCount(s) < 2) && s.c !== 'layby' ? wornLanes(s) : null;
     // A road in a cutting (tunnel-mouths.js) only keeps other things away.
     const runs = deck && !s.sunk ? bridges.onGround(s) : [flatToXZArray(s.p)], ground = runs.length;
     if (deck && !s.sunk && kind === RAIL) runs.push(...bridges.lowRuns(s)); // on a bank: it too only keeps other things away

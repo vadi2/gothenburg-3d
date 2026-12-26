@@ -1151,10 +1151,10 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
         }
       }
     }
-    // Seen from below. Not below the filler beside another ramp: where that one is lower, it would lie on its asphalt.
     if (cars && d.land) for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) if (gap !== null) {
       closeEnd(b, a, side, w); closeEnd(a, b, side, w);
     }
+    // Seen from below. Not below the filler beside another ramp: where that one is lower, it would lie on its asphalt.
     const under = (gap, w) => (d.land && gap !== null ? hw : w);
     if (d.land ? hangs(a, b) : a.h > 1 || b.h > 1) structure.strip(a, b, under(q.gapL, q.l), -under(q.gapR, q.r), -thick, body);
     // Where a hole beside it is closed (holes.js), one goes straight on there.
