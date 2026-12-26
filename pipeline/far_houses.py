@@ -14,6 +14,7 @@ import json, pathlib, sys
 import numpy as np
 import pyarrow.parquet as pq
 import shapely
+import shapely.affinity
 import shapely.ops
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
@@ -29,10 +30,15 @@ AREAS["kviberg"] = (3759, 2360, 4500, 3330)
 AREAS["kortedala"] = (3759, 3330, 4500, 5090)  # the stables and sports halls north of the barracks, and behind the wood the south of Kortedala (T68)
 AREAS["frolunda"] = (-4500, -6750, -4000, -6112)  # the flats, villas and row houses south of the Freja school, and the slabs north-east of them (T70). The ground of outskirts.bin ends at z 6752
 AREAS["frolunda-north"] = (-4280, -6112, -4000, -5995)
+AREAS["tuve"] = (-3250, 3565, -2500, 4000)  # the villas on the hill in Tuve north of the strip "tuvevillas" of beyond_edge.py (T73): the height grid of the city ends at z -3568
 SOUTH = {"WEST": 143200, "EAST": 144300, "SOUTH": 6391000, "MIDDLE": 6391900, "NORTH": 6392900}
 GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE": 6401500, "NORTH": 6402400},
            "kortedala": {"WEST": 151600, "EAST": 153600, "SOUTH": 6401800, "MIDDLE": 6403000, "NORTH": 6404400},
-           "frolunda": SOUTH, "frolunda-north": SOUTH}
+           "frolunda": SOUTH, "frolunda-north": SOUTH,
+           "tuve": {"WEST": 144500, "EAST": 145800, "SOUTH": 6402000, "MIDDLE": 6402400, "NORTH": 6403000}}
+SURVEYED = {"tuve"}  # villas whose outlines the map has metres beside their roofs: from_survey() of beyond_edge.py draws them anew
+CHAIN, ONE_FLOOR = (-2950, 3880, -2640, 4000), 3.4  # m: the houses of one storey east on that hill, joined by their garages, for which the survey has one roof; and how high their eaves are at most. See chain()
+LOWEST = 18  # dm: a garage or shed on the slope there, whose eaves are lower than that above the middle of its ground, is drawn that high
 LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the edges of the height grid, z 5168 and x 4784
     "grimmered-far-south.json",
     "grimmered-flats.json",
@@ -50,7 +56,8 @@ COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along th
 WIDE, PART, STEP = 1500, 200, 3  # m2: houses that may be cut, and the smallest part; m between the roofs of two parts
 APART = {(4846.9, -786.7): 100, (4196.1, -2598.6): 150, (4376.6, -2892.2): 60}  # x, z and smallest part, m2: cut whatever the heights, because the photo shows another roof on each: the school, with a wing under tiles between two flat ones; the works with saw teeth and a low wing; two stables at Kviberg under one outline
 SHED = 400  # m2: a smaller house that nobody measured and the map has no word for is taken for a shed or a row of garages
-GONE = [(4132.4, -2658.7), (4417.7, -2829.6), (4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (4860.4, -1519), (5538.4, -1453.9), (5350.8, -876.5),  # x, z: not there in the photo: an old wing of the hospital, a patch of ground by the school, sheds that made way for lawn, bays and a building site
+GONE = [(-3206.5, -3566.7), (-3187, -3914.8),  # Tuve: a wing of a villa in buildings.json, and a deck
+        (4132.4, -2658.7), (4417.7, -2829.6), (4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (4860.4, -1519), (5538.4, -1453.9), (5350.8, -876.5),  # x, z: not there in the photo: an old wing of the hospital, a patch of ground by the school, sheds that made way for lawn, bays and a building site
         (5066.2, -542.9), (5066, -544.6),  # the water tower: src/features/bjorkekarr-tower.js
         (3774.5, -2269.6),  # a shed by the railway where cars are parked
         (4764.7, -757.2),  # Björkekärrs kyrka, one outline for five roofs: in ADDED
@@ -204,6 +211,38 @@ def across(b, shapes, corners, tree):
     return out
 
 
+def chain(mapped, shapes, survey):
+    """The houses of CHAIN, one rectangle under a ridge each, then the garages and roofs between them; and those of `mapped` that are none.
+
+    The map has each rectangle in its true size, with or without its garage, but a metre or two away: it is moved to where it lies on the roofs of the survey and most of its walls on their lines."""
+    near = [s for s in shapes if s.intersects(shapely.box(*CHAIN).buffer(30))]
+    lines, roofs, steps = shapely.union_all([s.boundary for s in near]).buffer(0.2), shapely.union_all(near), np.arange(-2.6, 2.7, 0.2)
+    moved = {}
+    for i, b in enumerate(mapped):
+        if b["c"] != "detached" or not edge.within(CHAIN, *edge.outline(b).centroid.coords[0]):
+            continue
+        opened = edge.outline(b).buffer(-2.7, join_style="mitre").buffer(2.7, join_style="mitre")  # without the garage, up to 5 m wide
+        p = max(shapely.get_parts(opened), key=lambda q: q.area).simplify(0.2)
+        if p.area > LEAST and p.area > 0.95 * p.minimum_rotated_rectangle.area:
+            def fit(at):
+                q = shapely.affinity.translate(p, *at)
+                return q.boundary.intersection(lines).length + 0.5 * q.intersection(roofs).area - np.hypot(*at) / 2
+
+            at = max(((x, y) for x in steps for y in steps), key=fit)
+            moved[i] = {**b, "r": [[round(v * 10) for xy in shapely.affinity.translate(p, *at).exterior.coords[:-1] for v in xy]]}
+    keys = list(moved)
+    low = {keys[k] for k, h in heights.measure(list(moved.values()), survey).items() if h < ONE_FLOOR}
+    out = [moved[i] for i in keys if i in low]
+    left = shapely.union_all([edge.outline(b).buffer(0.05) for b in out])
+    for s in shapes:
+        if not s.intersects(left):
+            continue
+        for p in shapely.get_parts(s.difference(left).buffer(-SLIM / 2, join_style="mitre").buffer(SLIM / 2, join_style="mitre").simplify(0.15)):
+            if p.area > HUT:
+                out.append({"r": [[round(v * 10) for xy in p.exterior.coords[:-1] for v in xy]], "h": 25, "c": "annexe", "g": 1})
+    return out, [b for i, b in enumerate(mapped) if i not in low]
+
+
 def homes(b):
     """The homes of one of the ROWS, eight of them, or of the LONG ones, or the house as it is."""
     place = named(b, FRONTS)
@@ -289,7 +328,13 @@ def read(raw, survey, name, area):
     tree = shapely.STRtree(shapes)
     ours = shapely.box(area[0], area[1], area[2], area[3])
     drawn = [{"r": r, "h": 28, "c": None, "g": 1} for r in ADDED if ours.contains(edge.outline({"r": r}))]
-    found = drawn + [p for b in edge.houses(source, area) if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in lean(b, shapes, corners, tree) or across(b, shapes, corners, tree) or parts(b, shapes, corners, tree) for p in homes(p)]
+    mapped = edge.houses(source, area)
+    if name in SURVEYED:
+        heights.LEAST = edge.LEAST_SHED
+        joined, others = chain(mapped, shapes, survey)
+        drawn += joined
+        mapped = edge.from_survey(others, area, survey, False, joined)
+    found = drawn + [p for b in mapped if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in lean(b, shapes, corners, tree) or across(b, shapes, corners, tree) or parts(b, shapes, corners, tree) for p in homes(p)]
     for i, h in heights.measure(found, survey).items():
         found[i].update(h=round(h * 10), e=1)
         found[i].pop("g", None)
@@ -328,6 +373,9 @@ def read(raw, survey, name, area):
                 huts[i]["c"] = None
                 huts[i].pop("d", None)
         found += [huts[i] for i in sorted(high)]  # the rest is lower than a house
+    if name in SURVEYED:
+        for b in found:
+            b["h"] = max(b["h"], LOWEST)
     box = (*edge.lonlat(area[0] // tile * tile, area[1]), *edge.lonlat(area[2] + edge.AROUND, area[3]))
     photo = roof_colours.Photo(roof_colours.fetch(raw / "orto", {"origin": ORIGIN, "bbox": box}))
     roof_colours.XS = np.arange(area[0], area[2] + 1, 25)  # else no house here has a say in where the strips of the photo meet
