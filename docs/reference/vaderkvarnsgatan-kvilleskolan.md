@@ -13,12 +13,18 @@ Compared on e3cde5295 at 13:00, in Standard only.
 ## The block (-1135,-1165), open to the east
 *Real*: a landshövdingehus: **two floors of grey-green upright boards over a ground floor in dark red plaster**, white window frames, a four-sided roof of brown-red tiles with roof windows. A pink house with a gable behind it.
 In front a row of limes, a clipped hedge, a lawn and an asphalt path.
-*Game*: the shape, boards, white frames and tiles are right; the boards are **cream** and the ground floor is **bare red brick**. No hedge along the path; the lawn is patchy.
+*Game* (25 December): grey-green boards over dark red plaster, white frames, roof windows. Still missing: the clipped hedge and the row of limes along the path, which is paved with slabs.
 
 ## Kvilleskolan (-1072,-1165)
 *Real*: **mottled yellow-brown brick** with patterns in dark red brick, **wine-red window frames**, double doors under round arches, gables with steps and red sheet on their edges.
-*Game*: a plain box of even yellow-brown brick, four rows of wide windows with white surrounds, a small green door, a low red roof. **No gable, no arch, no pattern.**
+Built in 1910, "förbländertegel" with lime mortar; the street and south-western fronts were repaired by the masonry firm whose [page](https://fcmureri.se/kvilleskolan/) shows that gable. Eaves 11.9 m over the street (base map); five chimneys along the ridge, a spiral iron stair on the south-western gable, FOLKSKOLA over the doors.
+*Game*: built by hand since 25 December, `src/features/landmarks/kvilleskolan.js`. **Guesses**: the north-eastern gable (as the other one, without the stair) and the back (windows as in the street front).
 
 ## From the air
 *Real*: **every house has its own colour**: yellow, pink, mint, grey-green, white, brown; roofs of orange-red tiles with rows of dark red dormers; trees in the yards.
-*Game*: the roofs differ from orange to brown as they should, but the walls are nearly all pale cream, and there are no rows of dormers.
+*Game*: since 25 December the seven blocks round Kvilletorget are cut into 51 parts (houses, two cross wings) at the seams of their roofs, each with its own walls, tiles and dormers: `src/buildings/districts/bramaregarden-blocks.js`.
+**Where the colours come from**: this air photo (about 2012: Kville market hall is a building site in it), and the fronts facing north that lean into the city's orthophoto of 2025. A house painted since, on a side that neither shows, has its old colour.
+Each dormer is where the orthophoto has it, to a metre or so along the roof; all stand near the eaves. The blocks south of (-1120,-1040) and west of Hallegatan still have colours by lot.
+**Heights**: the eaves in the base map, part by part: 11.1 to 12.1 m above the sea, over ground at 1 to 2 m; along Brämaregatan 12.9, by Hisingsgatan 13.5 on higher ground.
+**The porcelain factory of 1898** (a guess): the part north of (-953,-1208). Its eaves are 1.6 m above its neighbour's, the air photo shows four even rows of windows in a yellow wall there, and the orthophoto wide glazed dormers. The game had it at (-923,-1181), by the address Kvillegatan 10; that part has the eaves and windows of an ordinary house.
+The house in the largest yard was a bare slab in the orthophoto; the base map, which is newer, has a flat house of about 3 m there.
