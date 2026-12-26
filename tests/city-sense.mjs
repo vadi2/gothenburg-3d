@@ -51,6 +51,7 @@ const AFLOAT = [
   [-3440, 1092, 'Eriksberg crane, astride the quay'], [-2828, 728, 'pier shed'], [-2845, 689, 'pier shed'], [-3044, 839, 'on its pier'], [-3007, 690, 'fish shop on the pier'], [-1616, 364, 'Örnen, on its pier'],
   [-612, 202, 'Eira, a ship'], [1710, 1363, 'Lisen, a boat'], [357, -997, 'Astoria, a ship that has left and is not drawn'], [-579, -1080, 'the sauna on stilts'], [-588, -1019, 'on the bathing jetty'],
   [1128, 3118, 'a shed on grass, where the map has a pool that is not drawn'],
+  [1762, -3276, 'a boathouse on a foot of stone in the river'],
 ];
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
 for (const kind of Object.keys(LIMITS)) finds[kind] = [];
@@ -62,7 +63,8 @@ const city = openCity({ buildings, segments, water: readLayer('water').water });
 const street = (e) => e.s.t === 'road' && STREETS.has(e.s.c) && !e.s.br;
 const track = (e) => e.s.t === 'rail' && !e.s.br && !(e.s.lv < 0);
 for (const h of city.all) {
-  if (h.b.c === 'shelter' && h.area < 60 && share(city.pointsIn(h), (x, z) => city.linesAt(x, z).some((e) => street(e) && !(e.s.lv < 0) || track(e))) > 0.1) found('shelter on a street', ...middle(h.rings[0]), `${Math.round(h.area)} m2`);
+  const above = city.onViaduct(h);
+  if (h.b.c === 'shelter' && h.area < 60 && share(city.pointsIn(h), (x, z) => city.linesAt(x, z).some((e) => street(e) && !(e.s.lv < 0) && !above || track(e))) > 0.1) found('shelter on a street', ...middle(h.rings[0]), `${Math.round(h.area)} m2`);
   if (isOpen(h.b)) continue;
   const points = city.pointsIn(h), at = middle(h.rings[0]), what = `${h.b.n ?? h.b.c ?? 'building'} ${Math.round(h.area)} m2`;
   const gate = city.passages.get(h.b)?.runs.length; // a street through a house, with a gateway
@@ -540,15 +542,15 @@ try {
       });
     }
     // Grass that nobody mows grows on natural banks and slopes beside highways. It is only drawn round the bike: look at three highways where it
-    // once grew out of the paving too, at the bank by (1427, 486), and at Stampgatan, a paved street by the canal that need not have any.
-    for (const [x, z, any] of [[740, -916], [-2362, 1043], [1739, -1605], [1427, 486], [880, -50, true]]) {
+    // once grew out of the paving too, at the pavements of Klippan beside Oscarsleden, at the bank by (1427, 486), and at Stampgatan, a paved street by the canal that need not have any.
+    for (const [x, z, any] of [[740, -916], [-2362, 1043], [1739, -1605], [-3278, 1812], [1427, 486], [880, -50, true]]) {
       const grass = ctx.scene.getObjectByName('tall-grass'), a = grass.instanceMatrix.array;
       grass.count = 0; // what was drawn at the place before
       window.__game.land(x, z);
       for (let k = 0; k < 80; k++) { ctx._update(0.05); if (k % 8 === 0) await new Promise((q) => { setTimeout(q, 0); }); } // a few blocks of it per frame
       const count = grass.visible ? grass.count : 0;
       if (!count && !any) list.push(['place without its tall grass', x, z]);
-      for (let k = 0; k < count * 16; k += 16) if (ctx.terrain.pavedAt(a[k + 12], a[k + 14]) >= 0.35) list.push(['tall grass on paving', a[k + 12], a[k + 14]]);
+      for (let k = 0; k < count * 16; k += 16) if (ctx.terrain.pavedAt(a[k + 12], a[k + 14]) >= 0.35 || ctx.streetDetails.pavedAt(a[k + 12], a[k + 14]) > 0) list.push(['tall grass on paving', a[k + 12], a[k + 14]]);
     }
     // The lines people walk along: 8 m or more lengthways inside a carriageway, more than 1 m in from its edge. Crossings are fine.
     const KERBED = ['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby'], walkways = ctx.walkways ?? [];

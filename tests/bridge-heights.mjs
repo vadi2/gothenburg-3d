@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { findRaised, widthOf } from '../src/bridges/raised.js';
 import { isJetty, leans, openPlan, packPlan } from '../src/bridges/plan.js';
+import { crossesStreet, streetsBeside } from '../src/bridges/streets-beside.js';
 import { endWalls, isSolid, onGround, roomFor } from '../src/bridges/passages.js';
 import { CELL, overHoles } from '../src/bridges/holes.js';
 import { tiltDecks } from '../src/bridges/tilt.js';
@@ -71,7 +72,7 @@ const endsOf = (s) => [`${s.p[0]},${s.p[1]}`, `${s.p.at(-2)},${s.p.at(-1)}`];
 const countEnds = () => { const n = new Map(); for (const s of segments) if (s.t === 'road') for (const k of new Set(endsOf(s))) n.set(k, (n.get(k) ?? 0) + 1); return n; };
 const pairs = [], ended = countEnds(); // streets that share an end, before the plan changes them
 { const at = new Map(); for (const s of segments) if (s.t === 'road') for (const k of new Set(endsOf(s))) { for (const o of at.get(k) ?? []) pairs.push([o, s, k]); at.set(k, [...(at.get(k) ?? []), s]); } }
-const { decks, deckAt: surfaceAt, holes } = openPlan(packPlan({ segments, shore, ground: heightAt }), segments);
+const { decks, owned, deckAt: surfaceAt, holes } = openPlan(packPlan({ segments, shore, ground: heightAt }), segments);
 /** Height of the road deck of class c nearest to (x, z), within 6 m. */
 const deckAt = (c, x, z) => {
   let best = 6, y = null;
@@ -122,6 +123,17 @@ const up = (x, z) => Math.max(0, ...decks.flatMap((d) => d.pts).filter((p) => Ma
     const above = ctx.heightAt(x, z) - heightAt(x, z), y = streetY(ctx, x, z) - heightAt(x, z);
     check(`the street under ${what} has its kerbs on the ground`, above > 3 && y === 0, `${y.toFixed(1)} m, the bridge ${above.toFixed(1)} m`);
   }
+}
+{ // A path, a track or a short bridge at street level has no kerb across the lanes of a street, but keeps the one along it.
+  const inStreet = streetsBeside(segments, owned, decks), left = [];
+  for (const d of decks) for (let i = 0; i + 1 < d.pts.length; i++) {
+    const a = d.pts[i], b = d.pts[i + 1], q = a.piece;
+    for (const [gap, o] of q ? [[q.gapL, q.l], [q.gapR, -q.r]] : []) if (gap === null && crossesStreet(a, b, o, inStreet, heightAt)) left.push([a.x + a.nx * o, a.z + a.nz * o, d.s.c]);
+  }
+  const by = (c, x, z) => left.filter((e) => e[2] === c && Math.hypot(e[0] - x, e[1] - z) < 12).length;
+  const across = [['cycleway', 1380, 310], ['cycleway', -144, 770], ['footway', 4004, -1770]].map((e) => by(...e)), along = by('tram', -872, 2261);
+  check('no kerb of a low bridge or path lies across the lanes of a street', left.length > 40 && across.every((n) => n), `${left.length} pieces left out; ${across.join(', ')} by Gårdavägen, Nya Allén and Kaggeledsgatan`);
+  check('a tram track along a lane keeps its kerb', !along, `${along} pieces left out south of Slottsskogen`);
 }
 { // Trees, bins and signs below a bridge stand on the ground there; bins that are on a bridge over the river stay on it.
   const ctx = { groundAt: heightAt, heightAt: (x, z) => surfaceAt(x, z)?.y ?? heightAt(x, z), bridges: { deckUnder: surfaceAt },
