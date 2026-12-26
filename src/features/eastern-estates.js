@@ -45,7 +45,7 @@ export default {
       openStores(known);
       await Promise.all([ctx.load('roads'), landBeyond()]).then(([{ segments }, land]) => {
         const drives = Array.from(mappedLines(land)).filter(([, kind]) => DRIVES.has(kind)).map(([, , line]) => line);
-        garageLanes(known, segments, drives, [...YARDS, ...STRIPS].map(([ring]) => ring));
+        garageLanes(known, segments, drives, [...YARDS, ...STRIPS]);
       }).catch((err) => console.warn('[eastern-estates] no streets for the garages:', err.message)); // they open at either end then
       const build = (houses) => extruder.build({ THREE: ctx.THREE, heightAt: ctx.farGround, footAt: (x, z) => Math.min(ctx.farGround(x, z), ctx.terrain.surfaceAt(x, z)) }, houses, new Map());
       const { built, houses, wrong } = withoutWrong(known, build);

@@ -8,6 +8,7 @@ export function withoutWrong(all, build) {
   const wrong = [];
   const sound = (houses) => {
     try { build(houses); return houses; } catch (err) {
+      if (wrong.length > 2000) throw err; // it is not the houses: no look has as many
       if (houses.length === 1) { wrong.push(err); return []; }
       const half = houses.length >> 1;
       return [...sound(houses.slice(0, half)), ...sound(houses.slice(half))];

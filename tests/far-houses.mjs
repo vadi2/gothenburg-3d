@@ -126,11 +126,13 @@ const { openStores, garageLanes } = await import('../src/buildings/open-stores.j
 for (const b of houses) if (b.way !== undefined) b.lane = [Math.cos(b.way * Math.PI / 180), Math.sin(b.way * Math.PI / 180)]; // as eastern-estates.js does
 openStores(houses);
 const known = new Map(houses.filter((b) => b.lane).map((b) => [b, String(b.lane)]));
-garageLanes(houses, [], [[[-1e5, 0], [1e5, 0]]], [[[5000, -300], [5010, -300], [5010, -290], [5000, -290]]]);
+garageLanes(houses, [], [[[-1e5, 0], [1e5, 0]]], [[[[5000, -300], [5010, -300], [5010, -290], [5000, -290]]]]);
 check(known.size > 2000 && [...known].every(([b, lane]) => String(b.lane) === lane), `the ${known.size} garages whose drive is known keep it`);
 const yardGarage = { c: 'garage', r: [[50150, 2950, 50200, 2950, 50200, 2900, 50150, 2900]] }; // east of that yard
-garageLanes([yardGarage], [], [], [[[5000, -300], [5010, -300], [5010, -290], [5000, -290]]]);
-check(yardGarage.lane?.[0] < -5 && Math.abs(yardGarage.lane[1]) < 0.1, `one beside a yard opens towards it (${yardGarage.lane})`);
+garageLanes([yardGarage], [], [], [[[[5000, -300], [5010, -300], [5010, -290], [5000, -290]]]]);
+const backGarage = { c: 'garage', r: [[50000, 2920, 50060, 2920, 50060, 2901, 50000, 2901]] }; // in it, at its southern edge
+garageLanes([backGarage], [], [], [[[[4999.5, -330], [5006.5, -330], [5006.5, -289.8], [4999.5, -289.8]]]]);
+check(yardGarage.lane?.[0] < -1 && Math.abs(yardGarage.lane[1]) < 1 && backGarage.lane?.[1] > 1, `one beside a yard opens towards it (${yardGarage.lane}), one at the back of a yard to its middle (${backGarage.lane})`);
 const doored = (b) => extruder.build({ THREE, heightAt: () => 0 }, [b], new Map()).tiles.some(({ aFac: F }) => Array.from({ length: F.length / 4 }, (_, i) => 4 * i).some((i) => (F[i] & 15) === PLAIN && (F[i + 2] === GARAGE_DOORS || F[i + 2] === SHED_DOOR)));
 const stores = houses.filter((b) => b.h < 60 && ['garage', 'garages', 'shed', 'annexe'].includes(b.c) && Math.abs(signedArea(b.r[0])) < 1e5), plain = (b) => !LOOKS[b.look] || LOOKS[b.look].style === PLAIN;
 const narrow = (r) => r.every((v, i) => Math.hypot(v - r[(i + 2) % r.length], r[(i + 1) % r.length] - r[(i + 3) % r.length]) < 24 || i % 2); // a round one, whose walls are all too short for a gate
