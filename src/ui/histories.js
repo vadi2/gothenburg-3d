@@ -1,10 +1,12 @@
 // Signs on the buildings whose history is known, and the card "About this building". Made when somebody switches it on: src/features/histories.js.
 // The texts, in both languages and each with its sources: public/data/histories.json, one building a line. A building that is not in there opens nothing.
+// Words in a text that lead further: public/data/history-links.json, chosen by history-links.js.
 import * as THREE from 'three';
 import { el } from '../../public/updates/feed.js';
 import { lang, t } from '../core/i18n.js';
 import { distSqToSegment, pointInRing } from '../core/geo.js';
 import { button, keepToItself } from './live-feed.js';
+import { linkStory } from './history-links.js';
 import { clearWay, onScreen, panelBoxes, topAt } from './sight.js';
 import './histories.css';
 
@@ -25,7 +27,28 @@ function nearestSq(x, z, ring) {
   return best;
 }
 
+/** The links in the texts. Until they are there, and without them, the cards are plain text. */
+async function readLinks() {
+  try {
+    const answer = await fetch(`${import.meta.env.BASE_URL}data/history-links.json`);
+    if (!answer.ok) throw new Error(`history-links.json: ${answer.status}`);
+    return (await answer.json()).links;
+  } catch (err) {
+    console.warn('[histories]', err.message);
+    return [];
+  }
+}
+
+/** A link that opens beside the game. */
+function away(words, href, attributes) {
+  const a = el('a', '', words);
+  Object.assign(a, { href, target: '_blank', rel: 'noopener', ...attributes });
+  return a;
+}
+
 export async function createHistories(ctx) {
+  let links = [];
+  readLinks().then((list) => { links = list; });
   const answer = await fetch(`${import.meta.env.BASE_URL}data/histories.json`);
   if (!answer.ok) throw new Error(`histories.json: ${answer.status}`);
   const places = (await answer.json()).histories.map((story) => ({ story, parts: story.at.map(([x, z]) => part(x, z)), node: null, wall: null, shown: false, far: 0, left: 0, top: 0, on: false }));
@@ -129,12 +152,14 @@ export async function createHistories(ctx) {
     const shut = button('', '×', t('Close'), () => close());
     head.append(el('span', '', t('About this building')), shut);
     from.append(...story.sources.map(({ title: words, url }) => {
-      const li = el('li'), a = el('a', '', words);
-      Object.assign(a, { href: url, target: '_blank', rel: 'noopener', lang: 'sv' });
-      li.append(a);
+      const li = el('li');
+      li.append(away(words, url, { lang: 'sv' }));
       return li;
     }));
-    card.replaceChildren(head, title, el('p', 'years', years[lang] ?? years), el('p', '', story[lang]), el('p', 'from', t('In our own words, from these sources:')), from);
+    const text = el('p', 'story');
+    text.append(...linkStory(story[lang], links, { lang, id: story.id, sources: story.sources })
+      .map((p) => (typeof p === 'string' ? p : away(p.text, p.url, p.hreflang && { hreflang: p.hreflang }))));
+    card.replaceChildren(head, title, el('p', 'years', years[lang] ?? years), text, el('p', 'from', t('Sources:')), from);
     if (ctx.mode === 'fly') card.append(button('ride', t('Ride there'), '', () => { const [{ x, z }] = place.parts; close(); ctx.land(x, z); }));
     card.hidden = false;
     card.classList.toggle('right', place.on && place.left < innerWidth / 2); // beside the building, not over it
