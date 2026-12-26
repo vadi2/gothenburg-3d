@@ -10,9 +10,9 @@ export const LOOKS = {
   kulleStore: { ...home, blind: true, gable: WALL, rim: 0.1 }, // no windows, and no door either: the wall is too low for one of doorsOnWall()
 };
 
-// The middle of a house (x east, z south, metres), its upper floor (m, level with the game's ground at the doors: again when that changes), and its doors, x and z.
-const HOMES = [
-  [1444.7, 3296.4, 55.6, 1442.2, 3291.1, 1448.2, 3291.2], [1458.2, 3295.2, 55.4, 1454.8, 3289.9, 1461.1, 3289.9], [1477.5, 3262.8, 56.3, 1475.2, 3257.5, 1481.1, 3257.6],
+// The middle of a house (x east, z south, metres), its upper floor (m, level with the game's ground at the doors: again when that changes; 1.6 m over its lowest corner at least, or the game gives it no storey there), and its doors, x and z.
+export const FLOORS = [
+  [1444.7, 3296.4, 55.6, 1442.2, 3291.1, 1448.2, 3291.2], [1458.2, 3295.2, 55.4, 1454.8, 3289.9, 1461.1, 3289.9], [1477.5, 3262.8, 56.4, 1475.2, 3257.5, 1481.1, 3257.6],
   [1491.2, 3261.6, 56.3, 1487.8, 3256.3, 1494, 3256.3], [1489.3, 3293.4, 54.3, 1487, 3288.1, 1492.9, 3288.3], [1503, 3292.2, 54.1, 1499.5, 3286.9, 1505.8, 3287],
   [1520.1, 3291.2, 52.6, 1517.2, 3285.9, 1523.1, 3286], [1533.2, 3290, 52.4, 1529.8, 3284.7, 1536, 3284.7], [1478.4, 3319.2, 52.1, 1476, 3313.8, 1482, 3314],
   [1492, 3317.9, 52.2, 1488.5, 3312.6, 1494.9, 3312.7], [1509, 3316.5, 50.7, 1506.1, 3311.2, 1512.1, 3311.4], [1522.2, 3315.3, 50.3, 1518.8, 3310, 1525, 3310.1],
@@ -20,8 +20,7 @@ const HOMES = [
   [1529.8, 3259, 56.4, 1524.2, 3253.7, 1530.5, 3253.8], [1502.3, 3341.7, 47.9, 1499, 3336.4, 1504.8, 3336.4],
   [1438.1, 3266.2, 58.3, 1430.4, 3264.2, 1433.6, 3264, 1449.6, 3262.7, 1452.8, 3262.5], // the row in the north-west: four doors, in its two courts
 ];
-// The ground falls only 1.5 m along one house, less than the game asks for a storey of its own, and 1 m along another, which has none.
-const SHALLOW = HOMES.find((h) => h[0] === 1477.5), LEVEL = HOMES.find((h) => h[0] === 1502.3);
+const LEVEL = FLOORS.find((h) => h[0] === 1502.3); // the ground falls only 1 m along this one: no storey below
 const ROW_STORES = [[1451, 3256.9], [1432.2, 3258.2]]; // in the courts of the row
 
 export function settle(buildings) {
@@ -29,8 +28,8 @@ export function settle(buildings) {
   for (const b of buildings) {
     const [x, y] = b.r[0];
     if (x < 14100 || x > 15450 || y > -32400 || y < -33650) continue;
-    const home = houseAt(HOMES, b.r[0]);
-    if (home) Object.assign(b, { look: 'kulleHome', floor: home[2], exact: true, under: home !== LEVEL, doors: home.slice(3) }, home === SHALLOW && { f: 2 });
+    const home = houseAt(FLOORS, b.r[0]);
+    if (home) Object.assign(b, { look: 'kulleHome', floor: home[2], exact: true, under: home !== LEVEL, doors: home.slice(3) });
     else if (b.c === 'shed' && b.h === 23 || houseAt(ROW_STORES, b.r[0])) Object.assign(b, { look: 'kulleStore', c: 'shed', rs: 'flat' });
     else if (b.c === 'roof' && b.h === 25) b.edge = EDGE; // without it a roof this small does not take its colour
     else continue;
