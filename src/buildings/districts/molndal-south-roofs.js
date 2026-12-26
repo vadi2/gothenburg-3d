@@ -44,10 +44,9 @@ export const PLANT = [
   // houses for plant on the southern wing
   box('tarred', 3, [2935, 4540, 2947, 4537.4, 2949, 4550, 2937, 4552]), box('tarred', 3, [2973, 4534, 2978, 4533, 2980.4, 4546, 2975.2, 4547]), box('tarred', 2.6, [2918, 4554.5, 2921.8, 4554, 2923, 4559.6, 2919, 4560.2]),
   box('pale', 1.2, [2955, 4545, 2958, 4544.5, 2958.6, 4547.5, 2955.6, 4548]), box('sheet', 1.5, [2928.5, 4541.5, 2932, 4540.9, 2932.5, 4543.9, 2929, 4544.5]),
-  // the eastern part: two groups of coolers, two strips of glass, and the pale passage that crosses the roof
+  // the eastern part: two groups of coolers and two strips of glass; the passage that crosses the roof is in sodra-porten-bridges.js
   box('sheet', 2.2, [2963.4, 4494.3, 2968.5, 4493.5, 2969.7, 4503.6, 2964.7, 4504.4]), box('sheet', 2.2, [2965, 4505, 2970, 4504.3, 2971.2, 4511.4, 2966.2, 4512.2]),
   box('glass', 0.4, [2973, 4497.5, 2974.2, 4497.3, 2974.9, 4502, 2973.7, 4502.2]), box('glass', 0.4, [2976, 4497, 2977.2, 4496.8, 2977.9, 4501.5, 2976.7, 4501.7]),
-  box('light', 2.6, [2956.8, 4492.4, 2959.3, 4492, 2963.8, 4512.8, 2961.3, 4513.2]),
 ];
 
 const lamp = ([x, z]) => box('light', 0.6, [x - 2.3, z - 0.3, x + 2, z - 1.2, x + 2.3, z + 0.3, x - 2, z + 1.2]); // a long roof light

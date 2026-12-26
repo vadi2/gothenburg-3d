@@ -359,6 +359,14 @@ import * as utbyHills from './utby-hills.js';
 import * as utbyNorth from './utby-north.js';
 import * as utbynas from './utbynas.js';
 // T57
+import * as altfiolgatan from './altfiolgatan.js';
+import * as frolundaHuts from './frolunda-huts.js';
+import * as kornettgatan from './kornettgatan.js';
+import * as positivgatan from './positivgatan.js';
+import * as mandolingatan from './mandolingatan.js';
+import * as valthornsgatan from './valthornsgatan.js';
+import * as frolundatorg from './frolundatorg.js';
+import * as topasgatan from './topasgatan.js';
 // T58
 // T59
 import * as bosgardenSouth from './bosgarden-south.js';
@@ -368,6 +376,8 @@ import * as abyEast from './aby-east.js';
 import * as jarnbrottNorth from './jarnbrott-north.js';
 import * as frolundaTorgEast from './frolunda-torg-east.js';
 import * as jarnbrottVillas from './jarnbrott-villas.js';
+import * as dragspelsgatan from './dragspelsgatan.js';
+import * as tofta from './tofta.js';
 // T61
 import * as hogsboWorks from './hogsbo-works.js';
 import * as ryaDepots from './rya-depots.js';
@@ -475,6 +485,7 @@ const DISTRICTS = [
   utbynas, // before the next, which gives its cottages to the villas that are left
   utbyHills, // before the next, which gives every row a flat roof
   // T57
+  altfiolgatan, kornettgatan, positivgatan, mandolingatan, valthornsgatan, frolundatorg, topasgatan, frolundaHuts, // the huts after the houses
   // T58
   // T59
   bosgardenSouth,
@@ -484,6 +495,8 @@ const DISTRICTS = [
   jarnbrottNorth,
   frolundaTorgEast,
   jarnbrottVillas,
+  dragspelsgatan,
+  tofta,
   // T61
   hogsboWorks,
   ryaDepots,
