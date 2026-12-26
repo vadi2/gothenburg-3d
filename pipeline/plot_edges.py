@@ -86,6 +86,8 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "West of Grimmered": CLEARED,
     # T69
     "Nya Varvet, western Hagen and Påvelund": CLEARED,
+    # T51
+    "Bräcke, west of the outlines": CLEARED,
 }
 TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
 APART = {"Nya Varvet, western Hagen and Påvelund": 1.1}  # m, how far apart the two sides of one wall, fence or hedge may be, if not 0.8: the wall round the cemetery is 0.9 m thick

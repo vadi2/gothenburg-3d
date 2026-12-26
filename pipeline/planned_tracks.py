@@ -1,4 +1,5 @@
-"""Leaves out the tramways that the map already has, but the city does not, and three disused railway tracks, and puts right nine others: two in a tunnel, seven at Olskroken (T24).
+"""Leaves out the tramways that the map already has, but the city does not, and three disused railway tracks, and puts right nine others: two in a tunnel, seven at Olskroken (T24);
+and adds the tramway that the map has only as a street (T10).
 
 Usage: python3 -I pipeline/planned_tracks.py [DATA_DIR]   (default: public/data)
 The map draws the tramways as railways without a gauge, right over the streets of today. None can be seen on the city's aerial photo of 2025, and none was in
@@ -41,9 +42,16 @@ CORRECT = [
     ((5292, 4955, 4858, 4867), {"tu": 1, "lv": -1}),
 ]
 
+# Overture knows a way that is both a tramway and a lane for buses only as a road. Without this one the tracks along Järntorget towards Stenpiren end at the crossing.
+# Its line is the lane's, without the lane's kink at the switch.
+MISSING = [
+    [-7772, -7718, -7753, -7630, -7742, -7575, -7727, -7514, -7717, -7473, -7698, -7398, -7684, -7351, -7651, -7253, -7610, -7141, -7533, -6925,
+     -7487, -6795, -7462, -6727, -7429, -6632, -7366, -6456, -7273, -6204, -7249, -6141, -7203, -6014],
+]
+
 
 def without(segs):
-    """The segments that are there today, put right. A tunnel is cut off from the tracks before and after it, so each of the three is listed."""
+    """The segments that are there today, put right, with the tramways that are missing. A tunnel is cut off from the tracks before and after it, so each of the three is listed."""
     ends = lambda s: (*s["p"][:2], *s["p"][-2:])
     near = lambda a, b: math.dist(a[:2], b[:2]) <= NEAR and math.dist(a[2:], b[2:]) <= NEAR
     kept = [s for s in segs if not (s["t"] == "rail" and s["c"] == "unknown" and any(near(ends(s), p) for p in ABSENT))]
@@ -56,6 +64,15 @@ def without(segs):
             print(f"planned_tracks: {len(found)} tracks at {at}, not 1")
         for s in found:
             s.update(right)
+    trams = [s for s in kept if s["t"] == "rail" and s["c"] == "tram"]
+    for line in MISSING:
+        if any(near(ends(s), (*line[:2], *line[-2:])) for s in trams):
+            continue
+        joined = [min((s["p"][k:k + 2] for s in trams for k in (0, len(s["p"]) - 2)), key=lambda q: math.dist(q, end)) for end in (line[:2], line[-2:])]
+        if any(math.dist(a, b) > NEAR for a, b in zip(joined, (line[:2], line[-2:]))):
+            print(f"planned_tracks: no track to join at an end of {line[:2]} to {line[-2:]}")
+        else:
+            kept.append({"t": "rail", "c": "tram", "p": [*joined[0], *line[2:-2], *joined[1]]})
     return kept
 
 
@@ -65,5 +82,5 @@ if __name__ == "__main__":
     layer = json.loads(path.read_text())
     before = len(layer["segments"])
     layer["segments"] = without(layer["segments"])
-    print("tracks left out:", before - len(layer["segments"]), "of", len(ABSENT))
+    print("tracks:", len(layer["segments"]) - before, "more than before")
     pack.write_layer(path, layer)
