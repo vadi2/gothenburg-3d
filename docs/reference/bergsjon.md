@@ -19,5 +19,8 @@ The city museum's programme for modern buildings (volume 3) and Schulz and other
 ## Guesses
 Every wall's exact colour, windows and doors on the ground floor, the shop's front, which sort of play thing stands where. Komettorget's slab: walls after its neighbours.
 
+## The allotments, x 6248 to 6310, z -4932 to -4889
+Two blocks of beds with a way between them, `src/yards/far/bergsjon-allotments.js`. **Seen on the photo of 2025**: each covered bed, 1.1 to 3.3 m wide and up to 14 m long, some under white film and some under grey net; 16 sheds and their roofs, nearly all along the northern edges; that a fence runs round each block. **Guesses**: the arches, 0.6 m high; the sheds' walls and doors, and 2.1 m for their height, from their shadows; the posts and rail of the fence.
+
 ## Left
-The tram stop's surfaces and the road for buses round its loop, the lines of the bays at the slabs, which slant in the photo by an angle that was judged by eye, the lamps, the allotments under plastic north of the shop (x 6247 to 6308, z -4934 to -4890; one plain box before), and the cage round the pitch for football.
+The tram stop's surfaces and the road for buses round its loop, the lines of the bays at the slabs, which slant in the photo by an angle that was judged by eye, the lamps, and the cage round the pitch for football.

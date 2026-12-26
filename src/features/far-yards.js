@@ -292,6 +292,12 @@ function standing(ctx, material) {
     solid(x, z, long, wide, a);
     parts.push([new THREE.BoxGeometry(long - 0.2, tall + SUNK - 0.07, wide - 0.2).rotateY(a).translate(x, y + (tall - 0.07 - SUNK) / 2, z), WOOD]);
   }
+  for (const [x, z, long, wide, tall, turn, colour] of far('TUNNELS')) { // an arch of film over a bed, which follows the slope
+    const a = (turn * Math.PI) / 180, [y0, y1] = [-1, 1].map((k) => high(x + k * Math.cos(a) * long / 2, z - k * Math.sin(a) * long / 2) + COURT);
+    const arch = new THREE.CylinderGeometry(1, 1, 1, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2); // its axis along x, its back up
+    parts.push([arch.scale(long, tall, wide / 2).rotateZ(Math.atan2(y1 - y0, long)).rotateY(a).translate(x, (y0 + y1) / 2, z), colour]);
+    solid(x, z, long, wide, a);
+  }
   for (const [x, z, long, wide, turn, colour] of far('TANKS')) { // on two saddles, with dished ends
     const a = (turn * Math.PI) / 180, r = wide / 2, y = high(x, z) + LIFT, half = long / 2, set = (g) => g.rotateY(a).translate(x, y, z);
     const side = [0, 0.2, 0.4, 0.6, 0.8, 1].map((k) => [r * Math.sin((k * Math.PI) / 2), half - r * 0.45 * (1 - Math.cos((k * Math.PI) / 2))]), outline = [...side, ...side.map(([d, u]) => [d, -u]).reverse()].map(([d, u]) => new THREE.Vector2(d, u)).reverse();
