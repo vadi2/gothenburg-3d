@@ -5,17 +5,17 @@ import { roleOf } from './roles.js';
 import { createSoups } from './casters/soup.js';
 import { createTrees } from './casters/trees.js';
 import { createBodies } from './casters/bodies.js';
+import { createPlaces } from './casters/places.js';
 import { describe, uniformsOf } from './casters/kinds.js';
 
 const EVERY = 0.5, STEP = 8, JUMP = 80; // s, m: gone through again after both; a jump starts over
 const REACH = 700, NEARBY = 250, SMALL = 0.004; // m; what is smaller than this part of its distance is left out
 const STILL = 35044, ROOM = 65536, MOVERS = 6000; // rays' room for instances, and what is kept for those that move
-const CHUNK = 4000; // triangles: a large mesh is sent in pieces, so that none takes long
 const LEVELS = [220, 420]; // m: further than these, a standing mesh is coarsened
 const SLICE = 0.8, RUSH = 4; // ms a picture for going through the scene and for sending: usual, and when there is nothing yet (start, jump)
 
 export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
-  const { soup, coarse, word, mean } = createSoups(THREE), trees = createTrees(THREE), bodies = createBodies(THREE, word);
+  const { soup, coarse, word, mean } = createSoups(THREE), trees = createTrees(THREE), bodies = createBodies(THREE, word), places = createPlaces();
   const protos = new Map(), sent = new Map(), records = new WeakMap(), asked = new WeakSet(), env = { night: 0, shopGlow: 0.6, nightIn: null, shopIn: null };
   const eye = new THREE.Vector3(), last = new THREE.Vector3(Infinity, 0, 0), was = new THREE.Vector3(), corner = new THREE.Vector3(), at = new THREE.Matrix4(), local = new THREE.Matrix4(), colour = new THREE.Color();
   const buffers = () => ({ transforms: new Float32Array(ROOM * 12), meshes: new Uint32Array(ROOM), tints: new Uint32Array(ROOM), flags: new Uint32Array(ROOM) });
@@ -31,26 +31,22 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     return p;
   };
 
-  // The protos of one group of a mesh: [part, proto][]
-  function piecesOf(o, m, group, info, distance, budget) {
-    const g = o.geometry, p = g.attributes.position;
-    const from = Math.max(g.drawRange.start, group?.start ?? 0), till = Math.min((g.index ?? p).count, g.drawRange.start + g.drawRange.count, group ? group.start + group.count : Infinity);
-    const list = [];
-    for (let a = from; a + 2 < till; a += 3 * CHUNK) {
-      const b = Math.min(till, a + 3 * CHUNK), tris = (b - a) / 3;
-      const shared = `${g.id}.${p.version ?? p.data.version}.${m.id}.${a}.${b}`;
-      const level = o.isInstancedMesh ? 0 : distance < LEVELS[0] ? 0 : distance < LEVELS[1] ? 1 : 2;
-      if (!budget(shared, Math.ceil(tris / (1 + level)))) continue;
-      const cell = level * (g.attributes.paved ? 6 : 1.5); // the ground may be coarser: it hides little
-      const at = (l, c) => info.parts.map((part) => [part, use(proto(`${shared}.${l}.${part.tag}`, () => ({ tris, part, shared, level: l, label: o.name || m.name || `${o.parent?.name}:${Object.keys(g.attributes)}`, build: () => { const made = soup(g, m, a, b, part.keep, part.lift); return made && c ? coarse(made, c) : made; } })), distance)]);
-      let pieces = at(level, cell);
-      // Until the new level is there, the one before stays.
-      const before = sent.get(shared);
-      if (pieces.every(([, q]) => q.state === 'ready' || q.state === 'empty')) sent.set(shared, level);
-      else if (before !== undefined && before !== level) { const old = info.parts.map((part) => [part, protos.get(`${shared}.${before}.${part.tag}`)]); if (old.every(([, q]) => q)) pieces = old.map(([part, q]) => [part, use(q, distance)]); }
-      list.push(...pieces);
-    }
-    return list;
+  /** Which corners of a mesh are drawn, of one of its groups. */
+  const rangeOf = ({ geometry: g }, group) => [Math.max(g.drawRange.start, group?.start ?? 0), Math.min((g.index ?? g.attributes.position).count, g.drawRange.start + g.drawRange.count, group ? group.start + group.count : Infinity)];
+
+  // The protos of one candidate: [part, proto][]; null: no room. list: its triangles, see soup.js.
+  function piecesOf({ o, m, info, list, name, tris, distance }, budget) {
+    const g = o.geometry, p = g.attributes.position, shared = `${g.id}.${p.version ?? p.data.version}.${m.id}.${name}`;
+    const level = o.isInstancedMesh ? 0 : distance < LEVELS[0] ? 0 : distance < LEVELS[1] ? 1 : 2;
+    let real = 0; for (const { tag } of info.parts) real += protos.get(`${shared}.${level}.${tag}`)?.real ?? NaN; // what came of it, once it has been made
+    if (!budget(shared, real >= 0 ? real : Math.ceil(tris / (1 + level)))) return [];
+    const cell = level * (g.attributes.paved ? 6 : 1.5); // the ground may be coarser: it hides little
+    const pieces = info.parts.map((part) => [part, use(proto(`${shared}.${level}.${part.tag}`, () => ({ tris, part, shared, level, label: o.name || m.name || `${o.parent?.name}:${Object.keys(g.attributes)}`, build: () => { const made = soup(g, m, list, part.keep, part.lift); return made && cell ? coarse(made, cell) : made; } })), distance)]);
+    // Until the new level is there, the one before stays.
+    const before = sent.get(shared);
+    if (pieces.every(([, q]) => q.state === 'ready' || q.state === 'empty')) sent.set(shared, level);
+    else if (before !== undefined && before !== level) { const old = info.parts.map((part) => [part, protos.get(`${shared}.${before}.${part.tag}`)]); if (old.every(([, q]) => q)) return old.map(([part, q]) => [part, use(q, distance)]); }
+    return pieces;
   }
 
   // ---------- Instances
@@ -232,7 +228,15 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
         if ((shop ? !env.shopIn : !env.nightIn && info.parts?.some((p) => p.glow)) && !asked.has(m)) { asked.add(m); const u = uniformsOf(m); env.nightIn ??= u.uNight; env.shopIn ??= u.shopGlow; } // once a material: it costs
         const moves = o.isInstancedMesh ? lately || r.moves : r.moves || !!g.attributes.grime; // grime: the player's bike
         const ground = !moves && !o.isInstancedMesh && info.parts?.length === 1 && level(o, r);
-        candidates.push({ o, m, group, info, ground, record: r, moves, distance: d, score: d < 60 ? d - 1000 : -r.radius / d });
+        const [from, till] = rangeOf(o, group), whole = { o, m, info, ground, record: r, moves };
+        if (till - from < 3) continue;
+        if (moves || o.isInstancedMesh) { candidates.push({ ...whole, list: [from, till], name: from, tris: Math.floor((till - from) / 3), distance: d, score: d < 60 ? d - 1000 : -r.radius / d }); continue; }
+        const pieces = yield* places.get(g, from, till), scale = o.matrixWorld.getMaxScaleOnAxis();
+        for (let i = 0; i < pieces.length; i++) {
+          const { list, centre, radius } = pieces[i], size = radius * scale, near = Math.max(0, corner.fromArray(centre).applyMatrix4(o.matrixWorld).distanceTo(eye) - size);
+          if (near > REACH || size < SMALL * near) continue;
+          candidates.push({ ...whole, list, name: `${from}.${i}`, tris: list.length, distance: near, score: near < 60 ? near - 1000 : -size / near });
+        }
       }
     }
     yield;
@@ -260,7 +264,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
           local.fromArray(matrices, o); put(local.elements, p.id, TINT, 0);
         });
       } else if (!c.info.people) {
-        c.pieces = piecesOf(c.o, c.m, c.group, c.info, c.distance, budget);
+        c.pieces = piecesOf(c, budget);
         c.size = c.record.size;
         const own = /^(parked|traffic|tram)/.test(c.o.name) || c.info.variant; // cars and trams cast, whatever three.js is told
         c.flags = (c.o.castShadow || own ? 0 : 1) | (c.moves ? 2 : 0) | (c.ground ? 4 : 0);
@@ -287,6 +291,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
   const glowOf = (p) => p.part?.glow?.(env, p.sum) ?? [0, 0, 0];
   function send(p) {
     const made = p.build();
+    p.real = made ? made.colours.length : 0;
     if (!made) { p.state = 'empty'; return 0; }
     if (made.sum) p.sum = made.sum;
     p.glow = glowOf(p);

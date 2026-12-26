@@ -26,17 +26,17 @@ export function createSoups(THREE) {
   }
 
   /**
-   * Corners from..to of the geometry (places in its index, if it has one). keep(a, b, c, up): which triangles, by their corners and how far they face up.
+   * Triangles of the geometry: list = the place of the first corner of each (in its index, if it has one), or [from, till] for all in between. keep(a, b, c, up): which triangles, by their corners and how far they face up.
    * lift(v): a corner's height, where the shader makes it. Returns { positions, colours, sum (mean colour, linear), count } or null.
    */
-  function soup(g, m, from, to, keep, lift) {
+  function soup(g, m, list, keep, lift) {
     const p = g.attributes.position, a = m.vertexColors ? g.attributes.color : null, index = g.index?.array;
-    const most = Math.floor((to - from) / 3), positions = new Float32Array(most * 9), colours = new Uint32Array(most), sum = [0, 0, 0];
+    const all = Array.isArray(list), most = all ? Math.floor((list[1] - list[0]) / 3) : list.length, positions = new Float32Array(most * 9), colours = new Uint32Array(most), sum = [0, 0, 0];
     const base = m.color ?? { r: 1, g: 1, b: 1 }, map = m.map ? mean(m.map) : white;
     const br = base.r * map[0], bg = base.g * map[1], bb = base.b * map[2], clear = m.alphaTest > 0 ? 1 - map[3] : 0;
     let n = 0;
     for (let t = 0; t < most; t++) {
-      const i = index ? index[from + 3 * t] : from + 3 * t, j = index ? index[from + 3 * t + 1] : from + 3 * t + 1, k = index ? index[from + 3 * t + 2] : from + 3 * t + 2, at = 9 * n;
+      const first = all ? list[0] + 3 * t : list[t], i = index ? index[first] : first, j = index ? index[first + 1] : first + 1, k = index ? index[first + 2] : first + 2, at = 9 * n;
       positions[at] = p.getX(i); positions[at + 1] = lift ? lift(i) : p.getY(i); positions[at + 2] = p.getZ(i);
       positions[at + 3] = p.getX(j); positions[at + 4] = lift ? lift(j) : p.getY(j); positions[at + 5] = p.getZ(j);
       positions[at + 6] = p.getX(k); positions[at + 7] = lift ? lift(k) : p.getY(k); positions[at + 8] = p.getZ(k);

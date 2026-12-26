@@ -40,6 +40,10 @@ export async function createStandIn(THREE, canvas, game) {
     for (const own of [m, assembler.uniforms(m)]) for (const k in own) { const v = own[k]?.isTexture ? own[k] : own[k]?.value; if (Array.isArray(v)) v.forEach(once); else once(v); }
   }
 
+  // Pictures that the card has not finished. With more than two of them the browser makes the page wait in the middle of its work, for tens of milliseconds.
+  const MOST = (measure && +asked.get('flying')) || 2; let flying = 0;
+  const landed = () => { flying--; };
+
   let target = null, last = performance.now(); const size = new THREE.Vector2();
   const list = (m) => (Array.isArray(m) ? m : [m]);
   const setRatio = renderer.setPixelRatio;
@@ -47,6 +51,8 @@ export async function createStandIn(THREE, canvas, game) {
     ours, opened, pace,
     /** This renderer shows fog and snow: the time panel offers them (features/sky-controls.js). */
     weathers: true,
+    /** The card has enough to do: this turn of the page is better left out as a whole (main.js). */
+    behind: () => flying >= MOST,
     /** The canvas has the screen's pixels, never more: smooth edges come from the film. How many of them are traced is pace.js'. */
     setPixelRatio: () => setRatio(Math.min(devicePixelRatio, 2)),
     /** Resolves when everything that the last picture asked for (programs, trees for the rays) is there; after a minute without, anyway. */
@@ -63,6 +69,8 @@ export async function createStandIn(THREE, canvas, game) {
       scene.onBeforeRender(renderer, scene, camera, null);
       renderer.getDrawingBufferSize(size);
       Object.assign(renderer.info.render, ours.draw(scene, camera, { width: size.x, height: size.y, share: pace.share, dt, hour: hourOf(game()), to: context.getCurrentTexture().createView() }).counts);
+      flying++; device.queue.onSubmittedWorkDone().then(landed, landed);
+      renderer.pictures = (renderer.pictures ?? 0) + 1;
       scene.onAfterRender(renderer, scene, camera);
       renderer.took = performance.now() - now;
     },

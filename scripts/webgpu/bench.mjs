@@ -1,5 +1,8 @@
 // The speed test of the WebGPU renderer (src/webgpu/bench.js) in a hidden Chrome, on a computer with a real graphics card. Needs `npm run build` before it, and nothing but node 22 and Chrome.
 //   node scripts/webgpu/bench.mjs [--chrome /usr/bin/google-chrome] [--size 1920x1080] [--out test-results/bench] ["quality=cinematic" "share=1" ...]
+// On a laptop with two graphics cards under Linux (tried with an Nvidia one, 26 December) Chrome takes the right one with
+//   VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_icd.json __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
+//   and --flags "--use-angle=gl-egl --disable-vulkan-surface --disable-gpu-compositing"; the picture at the end then lacks the canvas.
 // One ride for each text at the end, which is added to the address; without any: Standard as it is. For each ride <out>/<n>.json (the figures) and <n>.png (what stood on the screen at the end).
 // The browser has a profile of its own, which is deleted afterwards, and pictures are not held back to the screen's rate.
 import { spawn } from 'node:child_process';

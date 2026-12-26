@@ -76,9 +76,7 @@ fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 
   ]],
   // Landmarks: core/landmark-kit.js
   ['float paneMirror(', [
-    ['outgoingLight = mix(outgoingLight * mix(0.42, 1.0, uNight), mix(mirror, uHaze * street.rgb, street.a), paneMirror(V, normal));', 'outgoingLight *= mix(0.42, 1.0, uNight);\ngMirror = 1.0; gRough = 0.03;'],
-    ['outgoingLight = mix(outgoingLight * mix(0.7, 1.0, uNight), mix(mirror, uHaze * street.rgb, 0.35 * street.a), mix(0.6, 0.25, uNight));', 'gRough = 0.38; gMetal = 0.8; // stainless steel, its hammering is in the normal'],
-    // What its finishes are (granite, copper, steel), which three's Lambert never asks. Before the panes above, which have the last word.
+    // What its finishes are (granite, copper, steel), which three's Lambert never asks. Before the panes below, which have the last word.
     ['outgoingLight = wetLook(outgoingLight, normal, normalize(vViewPosition), (normal * mat3(viewMatrix)).y);', `outgoingLight = wetLook(outgoingLight, normal, normalize(vViewPosition), (normal * mat3(viewMatrix)).y);
 {
   int k_ = int(vKind + 0.5); vec3 c_ = diffuseColor.rgb; vec2 f_ = surfaceFinish(c_);
@@ -87,6 +85,14 @@ fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 
 }`, true],
     ['return mix(mix(c * (0.55 + 0.45 * uNight), mirror, share), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.5 * foam);', 'gStraight = 0.02; gMirror = 1.0 - foam; gRough = 0.05;\nreturn mix(c * (0.55 + 0.45 * uNight), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.5 * foam);'],
     ['return c * mix(1.0, mix(0.86, mix(0.62, 0.45, film), level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.03 + glance * mix(0.1, 0.42, film));', 'if (level * uRain * film > 0.0) gRough = mix(0.6, 0.12, level * film);\nreturn c * mix(1.0, mix(0.86, mix(0.62, 0.45, film), level), uRain);'],
+  ]],
+  // Their panes and polished steel: PANES in Standard, COATED_PANES in Cinematic
+  ['outgoingLight * mix(0.42, 1.0, uNight)', [
+    ['outgoingLight = mix(outgoingLight * mix(0.42, 1.0, uNight), mix(mirror, uHaze * street.rgb, street.a), paneMirror(V, normal));', 'outgoingLight *= mix(0.42, 1.0, uNight);\ngMirror = 1.0; gRough = 0.03;'],
+    ['outgoingLight = mix(outgoingLight * mix(0.7, 1.0, uNight), mix(mirror, uHaze * street.rgb, 0.35 * street.a), mix(0.6, 0.25, uNight));', 'gRough = 0.38; gMetal = 0.8; // stainless steel, its hammering is in the normal'],
+  ]],
+  ['day /= 1.0 + uNight * 5.0 * day.g;', [
+    ['outgoingLight = totalEmissiveRadiance + mix(day, uHaze * street.rgb * paneMirror(V, normal), street.a) + uHaze * 0.012 * (1.0 - uNight);', 'if (vKind > 13.5) { outgoingLight *= mix(0.42, 1.0, uNight); gMirror = 1.0; gRough = 0.03; }'],
   ]],
   // Shop windows: the room behind (features/shops.js), lit by its own lamps.
   ['vec3 shopRoom()', [

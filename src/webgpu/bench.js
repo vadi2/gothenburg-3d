@@ -1,4 +1,5 @@
 // ?renderer=webgpu&bench: a ride that is the same every time, down Avenyn to Brunnsparken at noon, and then one block of figures with a button that copies it.
+// &flying=99: pictures that may be under way to the card (else 2).
 // &share=0.67 (0.3 to 1): pixels traced per pixel shown, along each side; without it that of the level. It does not change on the way, or two rides could not be compared.
 import { t } from '../core/i18n.js';
 
@@ -22,11 +23,12 @@ export async function bench(renderer) {
   player.autopilot = { throttle: 0, steer: 0 };
   await new Promise((next) => { setTimeout(next, WARM); });
 
-  const gaps = [], page = [], begun = performance.now(); let goal = 1, was = begun;
+  const gaps = [], page = [], begun = performance.now(); let goal = 1, was = begun, drawn = renderer.pictures;
   ours.timer?.start();
   await new Promise((done) => {
     const step = (now) => {
-      gaps.push(now - was); was = now; page.push(renderer.took ?? 0);
+      if (renderer.pictures === drawn && now - begun < LONGEST) { requestAnimationFrame(step); return; } // the page left this turn out
+      gaps.push(now - was); was = now; drawn = renderer.pictures; page.push(renderer.took ?? 0);
       const p = player.position;
       while (goal < WAY.length && Math.hypot(WAY[goal][0] - p.x, WAY[goal][1] - p.z) < 9) goal++;
       if (goal === WAY.length || now - begun > LONGEST) { done(); return; }

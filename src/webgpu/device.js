@@ -7,7 +7,12 @@ const USEFUL = ['timestamp-query', 'float32-filterable', 'rg11b10ufloat-renderab
 /** { device, adapter, features } or throws an Error whose message says to a visitor what is missing. */
 export async function openDevice() {
   if (!navigator.gpu) throw new Error(t('This browser has no WebGPU.'));
-  const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+  // A browser that has only just started may say no for its first half second (Chrome on Linux).
+  let adapter = null;
+  for (let i = 0; i < 5 && !adapter; i++) {
+    if (i) await new Promise((next) => { setTimeout(next, 300); });
+    adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+  }
   if (!adapter) throw new Error(t('The browser gives no graphics card for WebGPU.'));
   if (adapter.limits.maxColorAttachmentBytesPerSample < 40) throw new Error(t('This graphics card cannot draw enough at once.')); // the five pictures of SURFACE, layout.js
   const requiredFeatures = USEFUL.filter((f) => adapter.features.has(f));

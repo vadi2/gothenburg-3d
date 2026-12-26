@@ -272,6 +272,7 @@ window.__game.land = landNow;
 window.__game.player = player;
 
 renderer.setAnimationLoop(() => {
+  if (renderer.behind?.()) return; // only the new renderer (src/webgpu/stand-in.js)
   const dt = Math.min(clock.getDelta(), 0.1);
   stutters.begin();
   if (!loading.active) {
