@@ -27,7 +27,7 @@ export function settle(buildings) {
   for (const b of buildings) {
     if (!isOurs(b)) continue;
     if (!b.g && !b.e) {
-      b.g = 1;
+      b.hut = 1; // an outbuilding, as if its height were marked as a guess
       if (!fitsCar(b.r[0])) { b.c = 'shed'; continue; }
     }
     const garage = houseAt(FLOORS, b.r[0]);
