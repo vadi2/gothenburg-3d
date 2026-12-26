@@ -49,8 +49,9 @@ AREAS = {  # of the west, from before PLACES; boxes x0, z0, x1, z1, m, the same 
     "onnered-north": [(-6000, 5168, -4962, 5950), (-4962, 5725, -4500, 5950)],
     "onnered-south": [(-6000, 5950, -4500, 6760)],
 }
-# What an eye saw better on the photo than the rules below, in western-villas-seen.json, by area: x and z of the middle, m; class; words, "flat" for a flat roof; for the class "homes", a row in steps, which way the walls between them go (homes() cuts it there);
+# What an eye saw better on the photo than the rules below, in western-villas-seen.json, by area: x and z of the middle, m; class; words, "flat" for a flat roof; for the class "row", a straight row under one roof, which way its doors look and how many homes it has (straight()); for "homes", a row in steps, which way the walls between them go (homes() cuts it there);
 # and for a row whose outline is wrong in the survey its first home, x, z, ..., and how far from there the others stand
+# "pieces": such a row whose homes stand back from each other or have wings, each home cut out of the outline as it is. "gone" does for what is no house either, such as a garage under a yard
 SEEN = json.loads(pathlib.Path(__file__).with_name("western-villas-seen.json").read_text())
 CUT = {  # by the middles of outlines that are one house: its courts, the lines along which its roofs meet, x, z in m, and of each part, by a spot in it, how high its roof lies above the sea; None: as it is. Read off the photo
     "hagen-shops": [
@@ -132,11 +133,21 @@ def homes(p, turn):
     return [k for k in map(biggest, (k for k in parts if k.area > 0)) if k.area > HOME]
 
 
+def straight(p, n):
+    """A straight row of n homes under one roof, cut across its long side."""
+    a, b, c, d = np.array(p.minimum_rotated_rectangle.exterior.coords[:4])
+    if math.dist(a, b) < math.dist(b, c):
+        a, b, c, d = b, c, d, a
+    at = lambda s, e, i: s + (e - s) * i / n
+    return [shapely.Polygon([at(a, b, i), at(a, b, i + 1), at(d, c, i + 1), at(d, c, i)]) for i in range(n)]
+
+
 def joined(lines):
     """One house of the survey whose outline comes in pieces that are not closed: where the end of one is near another, they are taken to meet."""
     ends = [q for c in lines for q in (c[0], c[-1])]
     links = [shapely.LineString([a, min((b for b in ends if 0 < math.dist(a, b) < 12), key=lambda b: math.dist(a, b), default=a)]) for a in ends]
-    return biggest(shapely.unary_union(list(shapely.polygonize(list(shapely.node(shapely.union_all([*map(shapely.LineString, lines), *links])).geoms)).geoms)))
+    closed = shapely.polygonize(list(shapely.node(shapely.union_all([*map(shapely.LineString, lines), *links])).geoms)).geoms
+    return biggest(shapely.unary_union(list(closed))) if closed else shapely.Polygon(lines[0])  # one piece with its ends far apart: straight from one to the other, as measure_heights.py has it
 
 
 def parts(whole, courts, cuts):
@@ -353,7 +364,13 @@ def main(raw, data, only=None):
             if hand and hand[0] == "gone":
                 print("gone:", [round(v, 1) for v in middle(p)], round(p.area), "m2")
                 continue
-            if hand and hand[0] == "homes":
+            if hand and hand[0] == "row":
+                _, w, turn, n = hand
+                queue += [(q, points, ("terrace", w, turn, n)) for q in straight(p, n)]
+            elif hand and hand[0] == "pieces":
+                _, w, turn, n = hand
+                queue += [(biggest(q.intersection(p)), points, ("terrace", w, turn, n)) for q in straight(p, n)]
+            elif hand and hand[0] == "homes":
                 _, w, turn, *row = hand
                 hand = "semidetached_house" if mapped else "terrace", w
                 for q in [shapely.Polygon([(x + i, -z - j) for x, z in row[0]]) for i, j in row[1]] if row else homes(p, turn):
@@ -390,7 +407,7 @@ def main(raw, data, only=None):
                 h = z - lo - heights.lift(lo, hi, z - lo, q.area)
             px, seen, place = as_seen(q, max(h, 2), photo)
             if hand:
-                c, w = hand
+                c, w, *front = hand
             elif rest and q.area >= HOME and h >= LOW:
                 c, w = rest
             elif q.area >= HOME and h >= LOW:
@@ -406,6 +423,8 @@ def main(raw, data, only=None):
                 b["ro"] = "pitched" if b["c"] == "shed" and tone and int(tone[1:3], 16) - int(tone[5:7], 16) > TILES else "flat"
             if w is not None:
                 b["words"] = w
+            if hand and front:
+                b["d"], b["n"] = front  # which way the door looks, degrees from east over north, and how many homes the row has: for the looks
             rows.append(b)
             used = shapely.union(used, q)
             if b["c"] not in ("annexe", "shed", "garage"):
