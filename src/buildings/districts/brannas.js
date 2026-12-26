@@ -23,9 +23,9 @@ export const LOOKS = {
   brWorks: works('#b9b4a6', { style: INDUSTRY }), brWorksBrick: works('#8a5b4b', { style: INDUSTRY, brick: 1 }),
   brHall: { style: LAMELLA, plain: 1, walls: ['#b9b4a6'], roof: 'gabled', pitch: 0.16, sheet: '#8d918f', stack: 0, hall: 1 },
   // Kronogårdsgatan, 1973: wood in yellow, two rows in ochre and two in white; and the low blocks on the meadow
-  brLong: row(NE, WOODEN, 6.3, BROWN), brOchre: row(NW, OCHRE, 6.3, BROWN), brWhite: row(NW, '#dcd9cf', 6.3, GREEN),
+  brLong: row(NE, WOODEN, 6.3, BROWN), brOchre: row(NW, OCHRE, 6.3, BROWN), brWhite: row(NW.map((v) => -v), '#dcd9cf', 6.3, GREEN),
   brLowOut: low([0.79, 0.61]), brLowIn: low([-0.79, -0.61]), brLowUp: low([-0.6, 0.8]), brLowDown: low([0.6, -0.8]),
-  // Flintegatan, the sixties: every home a step in front of the next, under red tiles
+  // Flintegatan, the sixties: fronts that stand out and in by turns, 4 m, under red tiles. The two short ends of a front stay blank
   brStep: row(NW, '#d9cba6', 5.9, BROWN, { sheet: undefined, tiles: 1, pitch: 0.3 }),
   // Three floors on the slope below Brännåsvägen
   brBeige: { style: LAMELLA, walls: ['#d3c6a5'], roof: 'gabled', pitch: 0.3, eaves: 0.5, stack: 0, balcony: { cols: ['#8a6a4e'], every: 3, from: 1 } },

@@ -10,7 +10,7 @@ An oblique air photo from the north-west in the [study for the railway by Trafik
 - **Nämndemansgatan**: a depot (3365, 6305), 155 by 142 m, white-grey with a row of loading doors in the north, ochre on its other sides, dark grey roof; two low works beside it (3473, 6277; 3509, 6334), dark red walls, a white edge and a white flat roof.
 - **The meadow north of Kronogårdsgatan**: ten low blocks of homes, pale grey, flat roofs, each lower than the last.
 - **Kronogårdsgatan**: four long and four short rows in two groups, two floors, pale grey roofs of little slope; walls in yellow wood, two rows (3593, 6369; 3615, 6400) ochre, two (3468, 6455; 3489, 6485) white.
-- **Flintegatan**: seven rows in which every home stands a step in front of the next, light walls, red roofs.
+- **Flintegatan**: seven rows whose fronts stand out and in by turns, light walls, red roofs. The game has five doors to a row of six homes: the ends of the fronts are too short for one.
 - **Below Brännåsvägen**: two blocks (3684, 6249; 3707, 6235), beige walls, dark brown ridged roofs, two to three floors.
 - **Brännås**: villas in white, cream and yellow under orange to red tiles, one or two floors.
 
@@ -18,8 +18,8 @@ An oblique air photo from the north-west in the [study for the railway by Trafik
 The villas of Brännås are of the 1940s, its rows of homes of the 1960s and 70s: [Trafikverket, analysis of the cultural heritage, chapter 5](https://bransch.trafikverket.se/contentassets/17dee024e88743f7a5d4e6ba086dbb49/kulturarvsanalys/kulturarvsanalys-kapitel-5-bebyggelse.pdf).
 
 ## Guesses
-- **All heights**: storeys times 3.1 m. None is measured.
-- **How wide a home in a row is** (5.9 to 6.6 m, from its length), **on which side its door is** (towards the sheds, or the street), and its windows.
+- **All heights**: up to the eaves, by the number of storeys in the photo, 2.7 to 3.1 m each; works by eye. None is measured.
+- **How wide a home in a row is** (5.9 to 6.6 m, from its length), **on which side its door is** (towards the sheds, or the street; the two white rows away from the garages, which stand 1 m from the wall), and its windows.
 - **The works along Skedebrogatan** (round 3180, 6480): nothing known but their outlines; grey-beige plaster or brick, one or two floors. The office (3077, 6079) has two floors on the map; its colour is a guess.
 - **Sheds and garages** between the rows that the map has no word for: by their shape.
 - Which villa has which wall and height, all doors, drives, paths and hedges: by lot, as in the middle of Mölndal.
