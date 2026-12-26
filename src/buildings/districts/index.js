@@ -61,8 +61,6 @@ import * as gamlaMasthugget from './gamla-masthugget.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as gamlestadenNorth from './gamlestaden-north.js';
 import * as kvibergWest from './kviberg-west.js';
-import * as hokalla from './hokalla.js';
-import * as tuveTop from './tuve-top.js';
 import * as marieholm from './marieholm.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
@@ -273,6 +271,7 @@ import * as sahlgrenskaSouth from './sahlgrenska-south.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skalltorp from './skalltorp.js';
+import * as skalltorpNorth from './skalltorp-north.js';
 import * as skar from './skar.js';
 import * as skarFloors from './skar-floors.js';
 import * as skarLate from './skar-late.js';
@@ -393,8 +392,7 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   onnered,
-  hokalla, // before westernVillas, which gives every other house there its roof
-  tuveTop, // likewise
+  skalltorpNorth, // before westernVillas: rows with roofs of their own
   grimmeredAllotments, // before westernVillas
   westernVillas, // after grimmered, and before grimmeredAnnexes
   lokattsbacken, // likewise, and before grimmeredAnnexes
