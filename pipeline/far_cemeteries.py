@@ -15,13 +15,13 @@ import json, pathlib, sys, zipfile
 import numpy as np
 import shapefile, shapely
 from PIL import Image, ImageDraw
-from pyproj import Transformer
 from scipy import ndimage
 from shapely.ops import nearest_points
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import canopy, crowns
-from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
+from grave_quarters import DARK, PALE  # brightness: shade tells nothing, stone and gravel begin
+from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_CITY, TO_MAP
 
 # m, x east and z south. land: by eye, off the aerial photo, just outside the outer paths. fields: lawns with graves whose edge has a gap in the survey, off the photo.
 # bare: a point in each field that has no graves. ways: (x, z, degrees), the direction of the rows, read off the photo where shade hides it from rows_of.
@@ -65,7 +65,6 @@ LEAST = 60                    # m2: a smaller field has no rows
 PX = 2                        # pixels to a metre
 ROW = (2.8, 6.2)              # m from row to row
 PAVED = 0.45                  # so much grey, and it is no lawn but a square or a broad avenue
-DARK, PALE = 75, 125          # as in grave_quarters.py: shade tells nothing, stone and gravel begin
 ALONG, OFF = 4, 0.7           # degrees: rows lie along an edge or a hedge of their field; how much a direction counts that does not
 
 
@@ -77,9 +76,8 @@ def survey(raw, layer, box):
         with zipfile.ZipFile(Remote(f"{SITE}/downloads/baskarta/baskarta_shp_v2.zip")) as z:
             for n in names:
                 (folder / n).write_bytes(z.read(n))
-    back = Transformer.from_crs(TO_MAP.target_crs, TO_MAP.source_crs, always_xy=True)
     x0, z0, x1, z1 = box
-    x, y = back.transform([x0 / M_LON + ORIGIN[0], x1 / M_LON + ORIGIN[0]] * 2, [-z0 / M_LAT + ORIGIN[1]] * 2 + [-z1 / M_LAT + ORIGIN[1]] * 2)
+    x, y = TO_CITY.transform([x0 / M_LON + ORIGIN[0], x1 / M_LON + ORIGIN[0]] * 2, [-z0 / M_LAT + ORIGIN[1]] * 2 + [-z1 / M_LAT + ORIGIN[1]] * 2)
     out = []
     for r in shapefile.Reader(str(folder / layer), encoding="utf-8").iterShapeRecords(bbox=(min(x), min(y), max(x), max(y))):
         if r.record["typ"] not in LAYERS[layer]:
@@ -128,7 +126,8 @@ def picture(raw, box):
 
 
 def rows_of(field, hedges, photo, box, way=None):
-    """The rows of graves in a field: where strips that are not green lie side by side. Also their period and how many of ten graves have a frame."""
+    """The rows of graves in a field, where strips that are not green lie side by side: (lines, their direction in degrees, m from row to row, how clear the pattern is,
+    how many of ten graves have a frame). None if it is paved. way: the direction, if it is known."""
     x0, z0, x1, z1 = field.bounds
     a, b = int((x0 - box[0]) * PX), int((z0 - box[1]) * PX)
     w, h = int((x1 - x0) * PX) + 2, int((z1 - z0) * PX) + 2

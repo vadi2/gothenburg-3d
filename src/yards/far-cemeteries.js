@@ -10,9 +10,9 @@ export function area(rings) {
   return { box: [minx, minz, maxx, maxz], has: (x, z) => x > minx && x < maxx && z > minz && z < maxz && inside.every((test, i) => test(x, z) === !i) };
 }
 
-/** Promises [{ gravel, land: [area], paths: [rings of the layer, as triangulateRings takes them], paved: [area], rows: [{ line, frames }], hedges: [line], trees: [[x, z, height, evergreen]] }], m; none if the layer does not come. */
+/** Promises [{ gravel, land: [area], paths: [rings of the layer, as triangulateRings takes them], paved: [area], rows: [{ line, share: of its graves that have a frame, 0 to 1 }], hedges: [line], trees: [[x, z, height, evergreen]] }], m; none if the layer does not come. */
 export function farCemeteries(ctx) {
-  if (!reads.has(ctx)) reads.set(ctx, ctx.load('far-cemeteries').then(({ places }) => places.map(unpack), (e) => { console.warn('[data] no cemeteries beyond the city:', e.message); return []; }));
+  if (!reads.has(ctx)) reads.set(ctx, ctx.load('far-cemeteries').then(({ places }) => places.map(unpack)).catch((e) => { console.warn('[data] no cemeteries beyond the city:', e.message); return []; }));
   return reads.get(ctx);
 }
 
@@ -20,7 +20,7 @@ function unpack({ gravel, land, paths, rows, hedges, trees }) {
   const rings = paths.map((path) => path.map(flatToXZArray));
   return {
     gravel, paths, paved: rings.map(area), land: land.map((ring) => area([flatToXZArray(ring)])),
-    rows: rows.map((row) => ({ line: flatToXZArray(row.slice(0, 4)), frames: row[4] / 10 })), hedges: hedges.map(flatToXZArray),
+    rows: rows.map((row) => ({ line: flatToXZArray(row.slice(0, 4)), share: row[4] / 10 })), hedges: hedges.map(flatToXZArray),
     trees: Array.from({ length: trees.length / 4 }, (_, i) => [trees[4 * i] / 10, -trees[4 * i + 1] / 10, trees[4 * i + 2] / 10, trees[4 * i + 3]]),
   };
 }
