@@ -60,7 +60,7 @@ def off_kerbs(piece, street):
             if 1.5 < edge.length < KERB[1]:
                 ends = [shapely.Point(c) for c in (edge.coords[0], edge.coords[-1])]
                 ways.append(shapely.MultiPoint([*ends, *(shapely.ops.nearest_points(street, p)[0] for p in ends)]).convex_hull.buffer(0.05).intersection(piece))
-    return shapely.get_parts(shapely.union_all([*behind, *ways]))
+    return shapely.get_parts(tidy(shapely.union_all([*behind, *ways])).simplify(0.1))
 
 
 def rest(piece, taken):
