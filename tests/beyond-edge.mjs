@@ -180,11 +180,13 @@ level(plain, slope, () => 0.2);
 check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no viaduct');
 // The simple trees near the player give way to those of the city, once, and only there; these are as close as in a wood by the map, stand clear of walls and are solid.
 {
-  const N = 900, lumps = new THREE.InstancedMesh(new THREE.BufferGeometry(), undefined, N), at = (i) => [(i % 30) * 20 + 10, Math.floor(i / 30) * 20 + 10], planted = [], tiles = [];
+  const N = 900, lumps = new THREE.InstancedMesh(new THREE.BufferGeometry(), undefined, N), at = (i) => [(i % 30) * 20 + 10.1, Math.floor(i / 30) * 20 + 10.3], planted = [], tiles = [];
   for (let i = 0; i < N; i++) { const [x, z] = at(i); lumps.setMatrixAt(i, new THREE.Matrix4().makeScale(12, 10, 12).setPosition(x, 0, z)); }
   lumps.boundingSphere = new THREE.Sphere(new THREE.Vector3(300, 0, 300), 430);
   const t0 = performance.now(), taken = await takenAt(data, new Map([[0, { pitched: [[9000, 0, 12, 4, 0, 0, 0, 8], [3800, 0, 12, 4, 0, 0, 0, 8]], flat: [], tanks: [] }]]), out, async () => {}), spent = performance.now() - t0;
-  check(taken(9000, 3) && !taken(9000, 40), 'a house that is too far out to be a wall is known as one');
+  check(taken(9000, 3) && taken(9006.5, 0) && !taken(9000, 6) && !taken(9000, 40), 'a house that is too far out to be a wall is known as one, in its own shape');
+  const turned = await takenAt({ ...data, streets: 0 }, new Map([[0, { pitched: [[9000, 0, 60, 4, 0, 0, Math.PI / 6, 10]], flat: [], tanks: [] }]]), out, async () => {});
+  check(turned(9000 + 28 * Math.cos(Math.PI / 6), -28 * Math.sin(Math.PI / 6)) && !turned(9000 + 28 * Math.cos(Math.PI / 6), 28 * Math.sin(Math.PI / 6)), 'and turned as it is drawn');
   let onLine = 0, middles = 0; // of the mapped streets, wherever they are
   for (let s = 0, first = 0; s < data.streets; first += data.way.count[s++]) for (let i = 1; i < data.way.count[s]; i++) {
     const [x, z] = [[data.way.x, data.x0], [data.way.z, data.z0]].map(([v, from]) => from + (v[first + i - 1] + v[first + i]) / 2 * data.unit);
@@ -192,7 +194,8 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
   }
   check(middles > 10000 && onLine === middles, `no tree on any of the ${middles} pieces of street beyond the map (${onLine} known; indexed in ${Math.round(spent)} ms)`);
   const wall = (x, z) => x > 80 && x < 120, ctx = { THREE, quality: 'standard', stats: {}, camera: { position: new THREE.Vector3(0, 2, 0) }, postAt: () => null, blockedAt: (x, z) => (wall(x, z) ? { kind: 'outskirts' } : null), spare: (step) => { while (!step()); return true; } };
-  const frame = plantOnApproach(ctx, [{ mesh: lumps, spruce: false }], { step: () => 20, close: 9, free: (x, z) => z < 1000, groundAt: () => 0 });
+  const cell = { mesh: lumps, spruce: false, items: Array.from({ length: N }, (_, i) => [at(i)[0], at(i)[1], 12, 10]) };
+  const frame = plantOnApproach(ctx, [cell], { step: () => 20, close: 9, free: (x, z) => z < 1000, groundAt: () => 0 });
   const left = () => Array.from({ length: N }, (_, i) => i).filter((i) => lumps.instanceMatrix.array[i * 16 + 5] > 0);
   frame();
   check(left().length === N, 'as long as the trees of the city are not there, the simple ones stay');
@@ -210,6 +213,16 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
   ctx.camera.position.set(30, 2, 0); frame(); ctx.camera.position.set(0, 2, 0); for (let i = 0; i < 3; i++) frame();
   const spots = new Set(planted.map((p) => `${p.x} ${p.z}`));
   check(spots.size === planted.length, 'whoever comes back finds the same trees, not a second set');
+  // Once trees.js has its pictures, those take the place of the lumps that are left, and give way to real trees like them.
+  const gone = N - left().length, before = planted.length;
+  let pictured = null;
+  new THREE.Group().add(lumps);
+  ctx.farTrees = (list) => { list.reverse(); pictured = list; const mesh = new THREE.InstancedMesh(new THREE.BufferGeometry(), undefined, list.length); list.forEach((t, i) => mesh.setMatrixAt(i, new THREE.Matrix4().setPosition(t.x, 0, t.z))); mesh.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 6); return mesh; };
+  for (let i = 0; i < 3; i++) frame();
+  check(cell.mesh !== lumps && cell.mesh.parent && !lumps.parent && pictured.length === N - gone && !pictured.some((t) => Math.hypot(t.x, t.z) < 150), `pictures of trees take the place of the ${pictured.length} simple ones that are left, and of no others`);
+  ctx.camera.position.set(590, 2, 590); for (let i = 0; i < 3; i++) frame();
+  const { array } = cell.mesh.instanceMatrix, off = pictured.filter((t, i) => !array[i * 16 + 5]), fresh = planted.slice(before);
+  check(off.length > 0 && off.every((t) => Math.hypot(t.x - 590, t.z - 590) < 250) && off.filter((t) => fresh.some((q) => Math.hypot(q.x - t.x, q.z - t.z) < 0.01 && q.sp === t.sp && q.s === t.s && q.tint === t.tint)).length > off.length * 0.9, `near the player ${off.length} of the pictures become real trees of the same kind and size at the same place`);
 }
 // The motorways and trunk roads go on from the city's at the same height. From the height grid of the city on, the finer relief there counts: where only its
 // coarse part was asked, the motorway at Kungssten lay 2.3 m above the ground, and with it above the city's end of it.

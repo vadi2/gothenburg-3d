@@ -103,7 +103,7 @@ export function addControls(ctx, onOpen) {
     else {
       const look = (wait -= dt) <= 0;
       if (look) { wait = 0.25; words = menu.getBoundingClientRect(); }
-      if (words.top < 60 && words.right > x - 26) y = words.bottom + 30; // below the words, not on them
+      if (words.top < 60 && words.right > x - 26) y = words.bottom + (width < 380 && touch.contains('touch') ? 69 : 30); // below the words, not on them, and in the narrowest windows not on the changes of today
       if (sky.sunDir.y > 0 && !sky.rain) {
         const s = place(sky.sunDir, spot);
         // Below the edge of the screen, above the street, clear of the thumbs and of the menu.
@@ -125,7 +125,7 @@ export function addControls(ctx, onOpen) {
   /** Where the stick and the buttons are on a phone (src/features/touch-controls.js), with room for the time beside the sun. */
   const underThumb = ({ x, y }, width) => touch.contains('touch') && y > innerHeight - 350 && (x < 200 || x > width - 260);
   /** The menu stands at the top left in narrow windows and on phones, there with the changes of today below it. */
-  const onMenu = ({ x, y }, width) => words.top < 60 && y < (touch.contains('touch') ? 115 : words.bottom + 32) && (x < Math.max(330, words.right + 26) || width <= 600);
+  const onMenu = ({ x, y }, width) => words.top < 60 && y < words.bottom + (touch.contains('touch') ? 69 : 32) && (x < Math.max(330, words.right + 26) || width <= 600);
   ctx.onUpdate(follow);
 
   let shown = '';
