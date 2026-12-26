@@ -119,7 +119,7 @@ Houses: `pipeline/rya-north.json`, by `far_houses.py`, looks: `src/buildings/dis
 Houses: `pipeline/far/rya-depots.json`, looks: `src/buildings/districts/rya-depots.js`. Tanks, pipes, filling places: `src/features/rya-depots.js`; asphalt: `pipeline/works_ground.py`; containers and lorries: `src/yards/far/rya-depots.js`.
 
 **Measured** (the same survey, read by machine)
-- Place, radius and height of 205 tanks (`pipeline/far_tanks.py`: every roof that is a circle), radius 1.3 to 20 m, 3 to 22 m high. Outlines and heights of 215 of the 228 houses; 13 more are only drawn as walls or open roofs there: their outlines are the survey's, some of their heights a guess (3 to 6 m).
+- Place, radius and height of 205 tanks (`pipeline/far_tanks.py`: every roof that is a circle), radius 1.3 to 20 m, 3 to 22 m high. Outlines and heights of 213 of the 226 houses; 13 more are only drawn as walls or open roofs there: their outlines are the survey's, some of their heights a guess (3 to 6 m).
 
 **Read off the aerial photo of 2025**
 - Colours of tanks and roofs. Two tanks by the slope in the north are rust red on top.

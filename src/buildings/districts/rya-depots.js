@@ -1,6 +1,6 @@
 // The halls, workshops and offices among the oil depots of Rya, x -5712 to -5012, z 905 to 1800 (T61). Outlines and eaves are the city's survey (pipeline/far/rya-depots.json), the colours of the roofs its aerial photo of 2025;
 // the walls are a guess, drawn by lot from what works of this kind are built of: sheet in white, grey and blue, concrete, and some brick. Only the few houses named here have a look of their own.
-import { INDUSTRY, LAMELLA } from '../styles.js';
+import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 import { signedArea } from '../shapes.js';
 import { boxMiddle, nameLooks, settleHouses } from './settle.js';
 
@@ -8,11 +8,14 @@ const [X0, Z0, X1, Z1] = [-5712, 905, -5012, 1802];
 const WHITE = '#e0e1dd', PALE = '#cdd0cc', GREY = '#a2abaf', BLUE = '#8799a4', CONCRETE = '#b5b1a7', BRICK = '#8a5a48', YELLOW = '#c3a676';
 const sheet = (wall, more) => ({ style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', ...more }), office = (wall, brick) => ({ style: LAMELLA, walls: [wall], brick, plain: 1, roof: 'flat', stack: 0, grounded: 1 });
 
+const shed = (wall) => ({ style: PLAIN, plain: 1, walls: [wall], brick: 0, roof: 'flat' }); // pump houses, stores and garages, not the red boards of a garden
+
 const RULE = {
   ryaDepotWhite: sheet(WHITE, { cap: WHITE }), ryaDepotPale: sheet(PALE), ryaDepotGrey: sheet(GREY), ryaDepotBlue: sheet(BLUE), ryaDepotConcrete: sheet(CONCRETE), ryaDepotBrick: { ...sheet(BRICK), brick: 1 },
+  ryaDepotShedPale: shed(PALE), ryaDepotShedGrey: shed(GREY), ryaDepotShedBlue: shed(BLUE), ryaDepotShedConcrete: shed(CONCRETE),
   ryaDepotHall: sheet(PALE, { hall: 1 }), ryaDepotHallGrey: sheet(GREY, { hall: 1 }), // one high room
 };
-const SHOPS = ['ryaDepotPale', 'ryaDepotGrey', 'ryaDepotBlue', 'ryaDepotConcrete', 'ryaDepotPale', 'ryaDepotBrick'], HALLS = ['ryaDepotHall', 'ryaDepotHallGrey'], HALL = 800; // m2 at least
+const SHOPS = ['ryaDepotPale', 'ryaDepotGrey', 'ryaDepotBlue', 'ryaDepotConcrete', 'ryaDepotPale', 'ryaDepotBrick'], SHEDS = ['ryaDepotShedPale', 'ryaDepotShedGrey', 'ryaDepotShedBlue', 'ryaDepotShedConcrete'], HALLS = ['ryaDepotHall', 'ryaDepotHallGrey'], HALL = 800; // m2 at least
 
 /** x and z of the middle, the look. */
 const { LOOKS: OWN, named } = nameLooks('ryaDepots', [
@@ -26,11 +29,12 @@ export const LOOKS = { ...RULE, ...OWN };
 export function settle(buildings, chance) {
   const found = settleHouses(buildings, named, LOOKS);
   for (const b of buildings) {
-    if (b.look || b.mh || b.c !== 'industrial' || b.words !== 'flat') continue;
+    const small = b.c === 'garage' || b.c === 'annexe';
+    if (b.look || b.mh || !small && (b.c !== 'industrial' || b.words !== 'flat')) continue;
     const [x, z] = boxMiddle(b.r[0]);
     if (x < X0 || x > X1 || z < Z0 || z > Z1) continue;
     const draw = (list) => list[Math.floor(chance(b) * list.length)];
-    b.look = parseInt((b.k ?? '#808080').slice(1, 3), 16) > 200 ? 'ryaDepotWhite' : draw(Math.abs(signedArea(b.r[0])) / 100 > HALL ? HALLS : SHOPS);
+    b.look = small ? draw(SHEDS) : parseInt((b.k ?? '#808080').slice(1, 3), 16) > 200 ? 'ryaDepotWhite' : draw(Math.abs(signedArea(b.r[0])) / 100 > HALL ? HALLS : SHOPS);
     b.rs = 'flat';
   }
   return found;
