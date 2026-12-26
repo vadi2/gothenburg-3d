@@ -54,7 +54,7 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
     streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in USUAL and not s.get("tu")])
     if not any("ln" in s for s in segs):  # street_middles.py has read them already, before it moved the streets away from their ways
         lanes(segs, ways)
-    done, widths, tight = collections.Counter(), {}, {}  # tight: those between two kerbs that leave their lanes less than is usual
+    done, widths = collections.Counter(), {}
     for k, s in enumerate(segs):
         if not ordinary(s):
             continue
@@ -84,11 +84,7 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
         w = found[int(len(found) * 0.4)]
         if s["c"] == "residential" and not s.get("ow") and not s.get("no") and found[int(len(found) * 0.6)] < VILLA:
             low, w = VILLA_LANE, found[len(found) // 2]
-        if not low * 0.9 <= w <= high * 1.15:
-            continue
-        if s.get("ow") and w < s.get("ln", 0) * LEAST:
-            if len(whole) > len(at) / 2:
-                tight[k] = w
+        if not low * 0.9 <= w <= high * 1.15 or s.get("ow") and w < s.get("ln", 0) * LEAST:
             continue
         widths[k] = max(low, min(high, w)), line.length
         done[s["c"]] += line.length / 1000
@@ -103,7 +99,7 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
                 todo.append(b)
     for k, s in enumerate(segs):
         if k not in widths and (ordinary(s) or bridge(s)) and s.get("ow") and "ln" in s:
-            widths[k] = min(USUAL[s["c"]], 1 + LANE * s["ln"], tight.get(k, 99)), line_of(s["p"], 0.1).length
+            widths[k] = min(USUAL[s["c"]], 1 + LANE * s["ln"]), line_of(s["p"], 0.1).length
             done["one-way, by its lanes"] += widths[k][1] / 1000
     for run in runs(segs, widths, ends):
         w = sum(widths[k][0] * widths[k][1] for k in run) / sum(widths[k][1] for k in run)
