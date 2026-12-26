@@ -9,8 +9,8 @@ import { DOWN, UP, board, field, ledge, range } from './boards.js';
 import { slab, startPanes, win } from './plate-works.js';
 import { capitals } from './stroke-letters.js';
 
-const BRICK = paint('#87594a', 'brick'), OLD = paint('#96634f', 'brick'), DEEP = paint('#7a5145', 'brick'), RIB = paint('#80543f', 'brick'), PALE = paint('#b3aa9a', 0), PLINTH = paint('#97928a', 0), PLASTER = paint('#a85f4e', 'ochre');
-const FRAME = paint('#7c3a32', 0), GATE = paint('#9a4a3a', 0), SHAFT = paint('#a9573f', 0), GROOVE = paint('#8d4633', 0), EDGE = paint('#6d3b33', 0), COPING = paint('#8b8d8c', 0);
+const BRICK = paint('#846253', 'brick'), OLD = paint('#98705d', 'brick'), DEEP = paint('#785a4d', 'brick'), RIB = paint('#7f5d4e', 'brick'), PALE = paint('#b3aa9a', 0), PLINTH = paint('#97928a', 0), PLASTER = paint('#a26c5e', 'ochre');
+const FRAME = paint('#6f4a44', 0), GATE = paint('#8f5f54', 0), SHAFT = paint('#a87159', 0), GROOVE = paint('#8d5b47', 0), EDGE = paint('#5f4843', 0), COPING = paint('#8b8d8c', 0);
 const FELT = paint('#7f8589', 'roofing'), SLOPE = paint('#747b80', 'roofing'), SKY = paint('#5a6b7c', 'pane'), DOME = paint('#dfe2dc', 0), ZINC = paint('#a4abad', 0), DARK = paint('#33373a', 0), INK = paint('#2b2c2e', 0);
 
 // Local frame: x along the north front (east-north-east), z across the works (south-south-east), y = 0 on the yard. Walls stand 0.4 m inside the edges of the roofs on the base map.
@@ -56,6 +56,7 @@ function works(p, f, drop) {
   for (const i of range(20)) for (const d of [-1.35, 1.35]) { const x = 4.3 + i * 6.006 + d; win(f, L, x, 11, 1.7, 4.6, 2, 7); win(f, L, x, 17.3, 1.7, 2.9, 2, 4); }
   for (const x of stripes) { win(f, L, x, 21.6, 0.8, 1.45, 1, 2); if (x > 8.4 && x < 114.3) win(f, back, x, 21.6, 0.8, 1.45, 1, 2); }
   ledge(f, back, EDGE, 8, 114.7, 21, 21.2, 0.1);
+  for (const x of [28, 52, 75.2, 97.6]) for (const B of [L, back]) ledge(f, B, EDGE, x - 0.07, x + 0.07, B === L ? 0 : 16, HEAD, 0.16); // downpipes
   // The ground floor: strips of glass between narrow piers; the entrance is east of the middle.
   for (const [a, b] of [[5.6, 27], [28.4, 51.2], [52.3, 58.2], [76.1, 97], [98.1, 120.4]]) { const n = Math.round((b - a) / 1.64), k = (b - a) / n; for (const i of range(n)) win(f, L, a + (i + 0.5) * k, 1.1, k - 0.36, 7, 2, 8); }
   field(f, L, FRAME, 64.4, 74.3, 0, 8.1, 0.03); for (const i of range(6)) { win(f, L, 65.3 + i * 1.62, 3, 1.4, 5, 2, 5); win(f, L, 65.3 + i * 1.62, 0.15, 1.4, 2.6, 1, 1); }
@@ -114,7 +115,7 @@ function works(p, f, drop) {
 function oldHall(p, f, { foot, wallX, wallZ, plinth }) {
   slab(f, W + 0.5, E, HALL, SOUTH, 52.7, oldTop, FELT, [0, 0.4, 0, 0.5], EDGE);
   { const y = 17.8, [a, b] = [2.6, 117.4]; for (const [z0, z1, y0, y1] of [[51.2, 52, 0, 0.7], [52, 52.7, 0.7, 0.95], [52.7, 53.4, 0.95, 0.7], [53.4, 54.2, 0.7, 0]]) f.quad(DOME, [a, y + y0 - 0.1, z0], [b, y + y0 - 0.1, z0], [b, y + y1 - 0.1, z1], [a, y + y1 - 0.1, z1], UP); for (const x of [a, b]) f.quad(DOME, [x, y - 0.2, 51.2], [x, y - 0.2, 54.2], [x, y + 0.75, 53.2], [x, y + 0.75, 52.2], [x === a ? -1 : 1, 0, 0]); }
-  for (const x of [21, 57, 93]) p.block(x, x + 5, 16.6, 18.4, 58.5, 61.5, ZINC); // ventilation
+  for (const x of [18, 54, 89]) p.block(x, x + 4.6, 16, 18.4, 37.4, 41, SLOPE); for (const i of range(7)) p.block(53 + i * 1.9, 54.5 + i * 1.9, 16.8, 18.1, 47, 48.3, ZINC); // ventilation and cooling
 
   // The gable. `line` is its upper edge: two slopes and a square head between them.
   const G = alongZ(W, -1), CUTS = [HALL, 49.8, 49.8, 55.4, 55.4, 67.2, 68.1], TOPS = [14.2, 16.7, 18.6, 18.6, 16.7, 11.2, 11.2], line = (z) => { const i = CUTS.findIndex((c, k) => k && z <= c && c > CUTS[k - 1]); return TOPS[i - 1] + ((TOPS[i] - TOPS[i - 1]) * (z - CUTS[i - 1])) / (CUTS[i] - CUTS[i - 1]); };
@@ -149,7 +150,7 @@ function oldHall(p, f, { foot, wallX, wallZ, plinth }) {
     f.quad(SLOPE, [x0 - 0.3, 2.25, z0 - 0.2], [x0 - 0.3, 2.25, z1 + 0.2], [x1, 2.95, z1 + 0.2], [x1, 2.95, z0 - 0.2], UP); f.quad(EDGE, [x0 - 0.3, 2.05, z0 - 0.2], [x0 - 0.3, 2.05, z1 + 0.2], [x0 - 0.3, 2.25, z1 + 0.2], [x0 - 0.3, 2.25, z0 - 0.2], [-1, 0, 0]); rows(f, T, [45.6, 47.3, 49, 50.6], [0.95], 1, 1, 2, 1, PALE); }
 
   // Towards the south: tall windows between pilasters, some half bricked up, a row over them, and above that the floor of 1941.
-  const Q = alongX(SOUTH, 1); wallX(SOUTH, 1, W, E, foot, 11.1, OLD); wallX(SOUTH, 1, W, E, 11.1, oldTop, DEEP); plinth(Q, W, STAIR[0], 1.4); ledge(f, Q, EDGE, W, E, 11.1, 11.4, 0.1);
+  const Q = alongX(SOUTH, 1); wallX(SOUTH, 1, W, E, foot, 11.1, OLD); wallX(SOUTH, 1, W, E, 11.1, oldTop, DEEP); plinth(Q, W, STAIR[0], 0.4); ledge(f, Q, EDGE, W, E, 11.1, 11.4, 0.1);
   for (const x of [1.75, 7.2, 13.2, 19.2, 25.1]) pilaster(Q, x, 9.6);
   rows(f, Q, [3.2, 5.4, 9.1, 11.4, 14.5, 16.2, 18, 20.4, 22.2, 24, 26.4, 28.2, 39.7, 43.2, 45.1, 46.9], [12.3], 1.3, 1.45, 2, 1); win(f, Q, 41.4, 11.6, 1.3, 2.2, 2, 2);
   rows(f, Q, [3.6, 5.5, 14.9, 17.4, 21, 23.4, 27.4, 40.2, 42.4, 45.2, 47.4], [7.8], 1.5, 1.5, 3, 2); rows(f, Q, [8.6, 10.2, 11.9], [7.8], 1.05, 1.5, 2, 2);
