@@ -87,6 +87,12 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "onnered-north.json",
     "onnered-south.json",
 ]
+def lists():
+    """The files of LISTS, and those that western_villas.py writes, one a place: a new place is a new file there, and no line here."""
+    here = pathlib.Path(__file__).resolve().parent
+    return [here / name for name in LISTS] + sorted((here / "far").glob("*-houses.json"))
+
+
 LEAST_WALL = heights.LEAST  # m: how low eaves may be elsewhere
 VILLAS, VILLA = {"savenas", "savenaswest", "utby"}, (36, 160)  # and where a measured house that the map has no word for is one of the villas round it, if it has this many m2: nearly all have a ridge in the photo
 HOUSE = 28  # dm: a villa with lower eaves is a garage or an annexe the map calls a house
@@ -524,7 +530,7 @@ def main(raw, data, only=None):
     def survey(name):
         return raw / (f"city-{name}" if name in GROUNDS else "city-far")
 
-    listed = [{**{k: v for k, v in b.items() if k != "holes"}, "r": b["r"] if isinstance(b["r"][0], list) else [b["r"], *b.get("holes", [])]} for name in LISTS for b in json.loads(pathlib.Path(__file__).with_name(name).read_text())]
+    listed = [{**{k: v for k, v in b.items() if k != "holes"}, "r": b["r"] if isinstance(b["r"][0], list) else [b["r"], *b.get("holes", [])]} for path in lists() for b in json.loads(path.read_text())]
     if only:
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
     if only == "lists":

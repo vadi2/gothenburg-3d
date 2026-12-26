@@ -1,9 +1,9 @@
-"""Which way the garages between Hagen, Önnered and the sea open: `way` in the lists that far_houses.py puts together, degrees from east over north (T69).
+"""Which way the garages of the places of western_villas.py open: `way` in the lists that far_houses.py puts together, degrees from east over north (T69).
 
-Usage: python3 -I pipeline/garage_fronts.py RAW_DIR DATA_DIR   (after western_villas.py, whose photo in RAW_DIR/west it reads)
+Usage: python3 -I pipeline/garage_fronts.py RAW_DIR DATA_DIR [PLACE]   (all places, or one; after western_villas.py, whose photo in RAW_DIR/west it reads)
 Then:  python3 -I pipeline/far_houses.py RAW_DIR DATA_DIR lists
 
-No open map has the drives there. The city's aerial photo of 2025 has: a garage opens where the ground before a wall is paved, not where a lawn, a hedge or another house begins.
+No open map has the drives out there. The city's aerial photo of 2025 has: a garage opens where the ground before a wall is paved, not where a lawn, a hedge or another house begins.
 Asked are only the walls that shedDoors() in src/buildings/openings.js would choose from. A garage whose walls differ too little gets none and opens at an end by lot, as before.
 """
 import json, math, pathlib, sys
@@ -13,10 +13,9 @@ import shapely
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-from far_houses import LISTS
-from western_villas import PER_M, Photo
+from western_villas import HERE, PER_M, YEAR, Photo, places
 
-BOX = (-6100, -7000, -4500, -2400)  # m, east and north
+OLDER = ["lokattsbacken", "guldringen-west"]  # lists of the west that western_villas.py did not write
 DEEP = (0.6, 8)  # m before a wall: the ground that is looked at
 SURE = 0.1  # by so much of that ground must the best wall beat the next
 GARAGE = ("garage", "garages")
@@ -49,21 +48,25 @@ def paved(a, b, out, photo, others):
     return free * float(np.mean((2 * g - r - b < 0.05 * light) & (r - b < 0.07 * light) & (light > 150)))  # neither lawn, nor bare soil and leaves, nor deep shade
 
 
-def main(raw, data):
-    photo, outline = Photo(raw / "west"), lambda b: shapely.Polygon(np.array(b["r"][0] if isinstance(b["r"][0], list) else b["r"]).reshape(-1, 2) / 10).buffer(0)
+def main(raw, data, only=None):
+    outline = lambda b: shapely.Polygon(np.array(b["r"][0] if isinstance(b["r"][0], list) else b["r"]).reshape(-1, 2) / 10).buffer(0)
+    asked_for = {**{name: (HERE / f"{name}.json", YEAR) for name in OLDER}, **{name: (path, year) for name, (*_, year, path) in places().items()}}
+    if only and only not in asked_for:
+        raise SystemExit(f"No place {only}")
     everything = [outline(b) for name in ("far-houses", "buildings") for b in json.loads((data / f"{name}.json").read_text())["buildings"]]
-    everything = [p for p in everything if shapely.box(*BOX).intersects(p)]
-    for name in LISTS:
-        path = pathlib.Path(__file__).with_name(name)
-        text = path.read_text()
-        rows, asked, told = json.loads(text), 0, 0
-        for b in rows:
-            p = outline(b)
-            if b.get("c") not in GARAGE or not shapely.box(*BOX).contains(p):
+    for name, (path, year) in asked_for.items():
+        if only and name != only or not path.exists():
+            continue
+        photo, rows, asked, told = Photo(raw / "west", year), json.loads(path.read_text()), 0, 0
+        shapes = [outline(b) for b in rows]
+        tree = shapely.STRtree(everything + shapes)  # far-houses.json does not have these yet when a place is new
+        for b, p in zip(rows, shapes):
+            if b.get("c") not in GARAGE:
                 continue
             b.pop("way", None)
             asked += 1
-            others = shapely.STRtree([q for q in everything if q.distance(p) < 9 and q.intersection(p).area < p.area / 2])
+            near = tree.geometries[tree.query(p, "dwithin", 9)]
+            others = shapely.STRtree([q for q in near if q.intersection(p).area < p.area / 2])
             scores = sorted(((paved(*w, photo, others), i, w[2]) for i, w in enumerate(walls(p))), reverse=True)
             if len(scores) > 1 and scores[0][0] > scores[1][0] + SURE or len(scores) == 1:
                 b["way"] = round(math.degrees(math.atan2(scores[0][2][1], scores[0][2][0]))) % 360
@@ -74,4 +77,4 @@ def main(raw, data):
 
 
 if __name__ == "__main__":
-    main(*map(pathlib.Path, sys.argv[1:]))
+    main(*map(pathlib.Path, sys.argv[1:3]), *sys.argv[3:4])

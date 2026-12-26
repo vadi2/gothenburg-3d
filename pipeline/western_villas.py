@@ -1,12 +1,22 @@
-"""The villas west of the height grid, x below -5000, hundreds of them: outlines, eaves, colours and the shape of every roof, read by machine (T69). Writes one list a neighbourhood for far_houses.py (LISTS).
+"""Villas and rows beyond the old edge by the hundred: outlines, eaves, colours, the shape of every roof and which way the garages open, read by machine (T69). Any place within the city's survey; one list of houses a place, which far_houses.py finds.
 
-Usage: python3 -I pipeline/western_villas.py RAW_DIR DATA_DIR [NAME]   (all AREAS, or one; needs pyproj, pyshp, tifffile, shapely, pillow, numpy)
-Then:  python3 -I pipeline/garage_fronts.py RAW_DIR DATA_DIR   (which way the garages open: the lists come out without it)
-Then:  python3 -I pipeline/far_houses.py RAW_DIR DATA_DIR lists
+A NEW PLACE, from start to end (RAW_DIR: the same folder every time, it keeps what was downloaded, some 250 MB; run all of it with python3 -I):
+ 1. pipeline/far/<place>.json: {"boxes": [[x0, z0, x1, z1], ...], "seen": []}, in m, x east and z south. Boxes of two places may touch, not overlap. Take the name of the place, small letters and hyphens.
+ 2. pipeline/western_villas.py RAW_DIR public/data <place>        writes pipeline/far/<place>-houses.json. "No survey": see MÖLNDAL below.
+ 3. pipeline/garage_fronts.py RAW_DIR public/data <place>         the wall of each garage that has the gate, `way`: off the paved ground in the photo. Again after every run of 2, whose list comes without it.
+ 4. pipeline/far_houses.py RAW_DIR public/data lists              puts the lists into public/data/far-houses.json. After a conflict with main in that file: take main's, run 4 again.
+ 5. src/yards/far/<place>.js: export const BUILT = [the same boxes]; or the plain boxes of the horizon stay. What stands across the edge and is still a box: ACROSS there; a second box for a real house: GONE. tests/far-houses.mjs names them.
+ 6. LOOK, in the game from the air and against the photo (RAW_DIR/west), roof by roof. About one villa in four has the wrong roof: most often hips and wings taken for a plain ridge, and flat ones for gables. Put what you see into "seen":
+    [x, z of the middle, class, words], words as in src/buildings/gables.js or "flat"; classes as in classify.js (detached, terrace, apartments, garage, annexe, school, retail, ...). Then 2 to 4 again. Rows of homes: "homes", see SEEN; courts: "cut", see CUT.
+    Look too for houses that float or sink (their ground: farGround in src/features/eastern-estates.js), for a school or a block taken for a villa, and for new houses that the survey does not have yet.
+ 7. What no source here knows: walls, windows, doors. The walls come by chance as in classify.js. A look for a block or a row: a file of your own in src/buildings/districts/ with one line in index.js. A row gets a door in all unless its look says more: homeDoors() in home-doors.js.
+ 8. Do not leave the houses on bare lawn: hedges come from pipeline/far_hedges.py (a box more in BOXES), drives, paths and car parks from YARDS, GRAVEL and ROWS in src/yards/far/<place>.js.
+
+MÖLNDAL and all else outside the city has no survey: then this stops and says so. Outlines come from OpenStreetMap or Overture Maps there, heights are guesses by the kind of house, and the photo is orto_2021 ("year": 2021): lists as pipeline/stensjon-far.json and enerbacken.json (T64, #1970), added to LISTS.
 
 Outlines and eaves: the city's base map and its height model, as in measure_heights.py. Colours: its aerial photo of 2025, as in roof_colours.py. All CC0. The photo goes to RAW_DIR/west, one tile of 250 m at a time.
 The survey has no ridges, so they come off the photo: the sun stands in the south-west, and two slopes of one roof differ in brightness where they meet. See words(). Of 301 villas of Nya Varvet, Hagen, Påvelund and Guldringen
-whose roofs had been read by eye it gives 231 the same shape; most of the others are hips and wings that it takes for a plain ridge. western-villas-seen.json has what an eye saw better: docs/reference/hagen.md.
+whose roofs had been read by eye it gives 231 the same shape; most of the others are hips and wings that it takes for a plain ridge. western-villas-seen.json has what an eye saw better there: docs/reference/hagen.md.
 A row has r, h, c, k, g and e as in far_houses.py, and `words`: the roof in the words of gables.js, which districts/western-villas.js and the lists of looks beside it make a roof of.
 """
 import io, json, math, pathlib, sys, time, urllib.request
@@ -19,10 +29,12 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import measure_heights as heights
-from far_houses import LISTS
+from far_houses import lists
 import roof_colours
 
-AREAS = {  # boxes x0, z0, x1, z1, m, the same as in BUILT of src/yards/far/hagen-to-the-sea.js
+HERE = pathlib.Path(__file__).resolve().parent
+PLACES = HERE / "far"  # <place>.json: what is asked for; <place>-houses.json: the houses
+AREAS = {  # of the west, from before PLACES; boxes x0, z0, x1, z1, m, the same as in BUILT of src/yards/far/hagen-to-the-sea.js
     "hagen-far-west": [(-5525, 2900, -5195, 3860), (-5525, 3860, -5300, 3960), (-5525, 3960, -5390, 4040), (-5525, 4040, -5455, 4095), (-5195, 2900, -5110, 3240), (-5195, 3558, -5000, 3640), (-5195, 3640, -5045, 3660), (-5195, 3660, -5100, 3734), (-5195, 3734, -5150, 3800)],
     "hagen-shops": [(-5525, 3640, -4940, 4205)],
     "hagen-coast": [(-6000, 2500, -5525, 4205), (-5525, 2500, -5000, 2900)],
@@ -48,25 +60,24 @@ CUT = {  # by the middles of outlines that are one house: its courts, the lines 
         ([(-5499.6, 4720.6)], [[(-5540, 4724.2), (-5460, 4726.3), (-5460, 4740), (-5540, 4740)]], [], [], ("terrace", "")),  # without the terraces along its south side
     ],
 }
-STRIPS, FAR = ("n", "s", "far"), 6391400  # the last one from FAR north to SOUTH, for the houses south of z 6250
-GROUND = {"WEST": 141400, "EAST": 144000, "SOUTH": 6392600, "MIDDLE": 6395600, "NORTH": 6398600}  # EPSG:3007
-heights.REACH = (-6150, -6900), (-4300, -2400)
+STRIP = 2000  # m: the ground comes in squares of this size, EPSG:3007, whatever place asks for them
+AROUND = 150  # m round a place that is read as well
 YEAR, TILE, PER_M = 2025, 250, 8  # of the photo: m to a tile, pixels to a metre
 LEAST, HOME, LOW = 10, 45, 1.9  # m2: smaller outlines are left out, and smaller ones than HOME are sheds and garages; m: what has lower eaves is one too
-SITE = "https://opengeodata.goteborg.se/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&styles=&crs=CRS:84&format=image/jpeg"
+PHOTOS = "https://opengeodata.goteborg.se/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&styles=&crs=CRS:84&format=image/jpeg"
 
 
 class Photo:
-    def __init__(self, folder):
-        self.folder, self.open = folder, {}
+    def __init__(self, folder, year=YEAR):
+        self.folder, self.year, self.open = folder, year, {}
         folder.mkdir(parents=True, exist_ok=True)
 
     def tile(self, i, j):
-        path = self.folder / f"{YEAR}_{i}_{j}.jpg"
+        path = self.folder / f"{self.year}_{i}_{j}.jpg"
         if not path.exists():
             lon, lat = lambda x: heights.ORIGIN[0] + x / heights.M_LON, lambda y: heights.ORIGIN[1] + y / heights.M_LAT
             box = lon(i * TILE), lat(j * TILE), lon((i + 1) * TILE), lat((j + 1) * TILE)
-            data = urllib.request.urlopen(f"{SITE}&layers=orto_{YEAR}&width={TILE * PER_M}&height={TILE * PER_M}&bbox={','.join(f'{v:.8f}' for v in box)}", timeout=180).read()
+            data = urllib.request.urlopen(f"{PHOTOS}&layers=orto_{self.year}&width={TILE * PER_M}&height={TILE * PER_M}&bbox={','.join(f'{v:.8f}' for v in box)}", timeout=180).read()
             Image.open(io.BytesIO(data)).verify()
             path.write_bytes(data)
             time.sleep(0.5)
@@ -174,30 +185,70 @@ def words(p, px, place):
     return "V" if across > max(0.1, along + 0.05) and L < 1.5 * W else ""
 
 
+class Ground:
+    """The laser-scanned ground, m above the sea, in squares of STRIP m."""
+    def __init__(self, folder):
+        self.folder, self.open = folder, {}
+        folder.mkdir(parents=True, exist_ok=True)
+
+    def square(self, i, j):
+        path, size = self.folder / f"ground-{i}-{j}.tif", STRIP // heights.CELL
+        if not path.exists():
+            data = urllib.request.urlopen(f"{heights.SITE}/services/hojdmodell/wcs/v2?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=hojdmodell-v2__hojdgrid&FORMAT=image/tiff"
+                                          f"&SCALEFACTOR={0.5 / heights.CELL}&SUBSET=E({i * STRIP},{(i + 1) * STRIP})&SUBSET=N({j * STRIP},{(j + 1) * STRIP})", timeout=180).read()
+            if tifffile.imread(io.BytesIO(data)).shape != (size, size):
+                raise SystemExit(f"The ground of square {i},{j} came incomplete: run this again")
+            path.write_bytes(data)
+        if (i, j) not in self.open:
+            self.open[i, j] = tifffile.imread(path)
+        return self.open[i, j]
+
+    def at(self, x, y):
+        """At points in EPSG:3007."""
+        i, j, out = (x // STRIP).astype(int), (y // STRIP).astype(int), np.zeros(len(x))
+        for a, b in {*zip(i.tolist(), j.tolist())}:
+            on = (i == a) & (j == b)
+            out[on] = self.square(a, b)[(((b + 1) * STRIP - y[on]) / heights.CELL).astype(int).clip(0, STRIP // heights.CELL - 1), ((x[on] - a * STRIP) / heights.CELL).astype(int)]
+        return out
+
+
+def places():
+    """{name: (boxes, seen, cut, year of the photo, file for the houses)}: those of the west, and every pipeline/far/<place>.json."""
+    out = {name: (boxes, SEEN.get(name, []), CUT.get(name, []), YEAR, HERE / f"{name}.json") for name, boxes in AREAS.items()}
+    for path in sorted(PLACES.glob("*.json")):
+        if not path.stem.endswith("-houses"):
+            place = json.loads(path.read_text())
+            if unknown := place.keys() - {"boxes", "seen", "cut", "year", "about"}:
+                raise SystemExit(f"{path.name}: nobody reads {', '.join(sorted(unknown))}")
+            out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json"
+    return out
+
+
 def main(raw, data, only=None):
     city = raw / "city"
-    vars(heights).update(GROUND)
-    if not all((city / f"ground-{k}.tif").exists() for k in STRIPS):
+    if not (city / "byggnad_l.shp").exists():
         heights.download(city)
-        (city / "ground-far.tif").write_bytes(urllib.request.urlopen(f"{heights.SITE}/services/hojdmodell/wcs/v2?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=hojdmodell-v2__hojdgrid&FORMAT=image/tiff"
-                                                                    f"&SCALEFACTOR={0.5 / heights.CELL}&SUBSET=E({GROUND['WEST']},{GROUND['EAST']})&SUBSET=N({FAR},{GROUND['SOUTH']})", timeout=120).read())
-    ground = np.vstack([tifffile.imread(city / f"ground-{k}.tif") for k in STRIPS])
-    shapes, corners = heights.roofs(city)
-    photo = Photo(raw / "west")
-    here = pathlib.Path(__file__).parent
-    for name, boxes in AREAS.items():
+    ground, everywhere = Ground(raw / "ground"), places()
+    if only and only not in everywhere:
+        raise SystemExit(f"No place {only}: write pipeline/far/{only}.json first")
+    for name, (boxes, seen_here, cut_here, year, path) in everywhere.items():
         if only and name != only:
             continue
-        path = here / f"{name}.json"
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
-        rings = [b["r"][0] for b in json.loads((data / "buildings.json").read_text())["buildings"]] + [b["r"][0] if isinstance(b["r"][0], list) else b["r"] for f in LISTS if f != path.name and (here / f).exists() for b in json.loads((here / f).read_text())]
+        west, south, east, north = area.buffer(AROUND).bounds
+        heights.REACH = (west, south), (east, north)
+        shapes, corners = heights.roofs(city)
+        if not any(area.contains(p.centroid) for p in shapes):
+            raise SystemExit(f"{name}: No survey, the city's base map has no roof in these boxes. See MÖLNDAL at the top of western_villas.py")
+        photo = Photo(raw / "west", year)
+        rings = [b["r"][0] for b in json.loads((data / "buildings.json").read_text())["buildings"]] + [b["r"][0] if isinstance(b["r"][0], list) else b["r"] for f in lists() if f != path and f.exists() for b in json.loads(f.read_text())]
         others = [np.array(r).reshape(-1, 2) / 10 for r in rings]
         taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.Point(o[0])) < 60]
-        used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], {(x, z): hand for x, z, *hand in SEEN.get(name, [])}
+        used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], {(x, z): hand for x, z, *hand in seen_here}
         queue, whole = [], set()  # a roof, its corners with their heights, and what is said of it by hand; the outlines that CUT has
         middle = lambda p: ((p.bounds[0] + p.bounds[2]) / 2, -(p.bounds[1] + p.bounds[3]) / 2)
-        for places, courts, cuts, tops, hand in CUT.get(name, []):
-            mine_too = [k for k, p in enumerate(shapes) if p.area > 60 and any(math.dist((p.centroid.x, -p.centroid.y), m) < 4 for m in places)]
+        for middles, courts, cuts, tops, hand in cut_here:
+            mine_too = [k for k, p in enumerate(shapes) if p.area > 60 and any(math.dist((p.centroid.x, -p.centroid.y), m) < 4 for m in middles)]
             whole.update(mine_too)
             points = np.vstack([corners[k][:-1] for k in mine_too])
             for q in parts(joined([corners[k][:, :2] for k in mine_too]), courts, cuts):
@@ -227,7 +278,7 @@ def main(raw, data, only=None):
             if len(r) < 4 or not q.is_valid or q.area < LEAST * 0.8:
                 continue
             x, y = heights.TO_CITY.transform(heights.ORIGIN[0] + r[:, 0] / 10 / heights.M_LON, heights.ORIGIN[1] + r[:, 1] / 10 / heights.M_LAT)
-            g = ground[((GROUND["NORTH"] - y) / heights.CELL).astype(int), ((x - GROUND["WEST"]) / heights.CELL).astype(int)]
+            g = ground.at(x, y)
             lo, hi, z = float(g.min()), float(g.max()), float(np.percentile(points[:, 2], 40))
             h = z - lo - heights.lift(lo, hi, z - lo, q.area)
             px, seen, place = as_seen(q, max(h, 2), photo)
