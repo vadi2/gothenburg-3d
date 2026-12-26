@@ -812,6 +812,7 @@ function meetsEnd(a, b, o, d, deckAt) {
 const EDGE_IN = 0.4; // m that an edge line runs into the roadway of another ramp
 const APRON = 1.6; // m of asphalt under the joint between a ramp and a street
 const LEVEL = 0.5; // m: a ramp lower than this is still part of the street beside it
+const FOOT = { long: 12, high: 1.4 }; // m: over this length from its foot, in the crossing that it comes down to, one lower than that
 
 /** Does the asphalt of a street on the ground cover (x, z)? Knows only the surroundings of low ramps and of the ends of river bridges. */
 function streetsBeside(segments, owned, decks) {
@@ -1137,8 +1138,9 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (pier && a.wet + b.wet) { jettyEdge(a, b, o, side, i, d, structure, posts, deckAt, platforms, ground, piles, moorings); continue; }
       if (q.shared && joined(a, b, o, d, deckAt)) continue;
       // Hardly raised yet and beside it lies the asphalt of a street on the ground: one runs into the other, without a kerb or railing.
-      if ((cars && d.land && Math.max(a.h, b.h) < LEVEL && inStreet((a.x + b.x) / 2 + a.nx * (o + side * 0.3), (a.z + b.z) / 2 + a.nz * (o + side * 0.3)))
-        || (colour === 'asphalt' && meetsEnd(a, b, o, d, deckAt))) { structure.wall(a, b, o, -LEVEL - 0.3, top, colour); continue; }
+      const foot = Math.min(pts[0].h < LEVEL ? a.s - pts[0].s : Infinity, pts.at(-1).h < LEVEL ? pts.at(-1).s - b.s : Infinity) < FOOT.long;
+      if ((cars && d.land && Math.max(a.h, b.h) < (foot ? FOOT.high : LEVEL) && inStreet((a.x + b.x) / 2 + a.nx * (o + side * 0.3), (a.z + b.z) / 2 + a.nz * (o + side * 0.3)))
+        || (colour === 'asphalt' && meetsEnd(a, b, o, d, deckAt))) { structure.wall(a, b, o, -Math.max(LEVEL, a.h, b.h) - 0.3, top, colour); continue; }
       // Low ramps are solid down to the ground; high decks show their edge beam only.
       const solid = !q.open && !hangs(a, b);
       if (slim) footEdge(structure, a, b, o, side);
