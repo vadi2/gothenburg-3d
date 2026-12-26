@@ -50,6 +50,7 @@ GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
         (19302, -22555), (12091, -22980),  # Krokslätt: the shadow of a mast on the paving in front of a hall, and that of a house in its yard
         (13593, -22624),  # a garden with a tree there
         (17318, -17562), (17459, -17420), (17504, -17408), (17410, -17455),  # huts where the hotel's tower stands now: src/features/landmarks/the-book.js
+        (5212, 22704), (8014, 24262),  # in Brunnsbo: a paved bay for a car, a lawn
         }
 # Outlines of something open that people walk through: a white frame of timber in front of Chalmers.
 OPEN = {(4929, -19969)}
