@@ -22,10 +22,10 @@ import { HILLS_COURTS, HILLS_PLAY } from '../yards/brunnsbo-hills.js';
 import { ROW_WALLS } from '../yards/brunnsbo-rows.js';
 import { boardLook, grain } from '../core/board-look.js';
 import { model } from './street-models.js';
+import { BAYS } from '../yards/hospital-ways.js';
+import { UTBY_ROWS } from '../yards/utby-yards.js';
 import { SORTS, build } from '../yards/play-models.js';
 import { streetMaterial } from './outskirts.js';
-import { RIVER_BLOCKS, RIVER_GRAVEL, RIVER_ROWS, RIVER_YARDS } from '../yards/backa-river-yards.js';
-import { BACKA_BLOCKS, BACKA_GRAVEL, BACKA_ROWS, BACKA_YARDS } from '../yards/backa-yards.js';
 
 const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
 const SIDE = 5;                  // m: no triangle has a longer side, so that they follow the ground
@@ -39,8 +39,6 @@ const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...KORTEDALA_YARDS, ...ROW_LANES],
 COURTS.push(...HILLS_COURTS); PLAY.push(...HILLS_PLAY); // north of Brunnsbo
 YARDS.push(...RYA_YARDS); // in the west
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
-YARDS.push(...BACKA_YARDS, ...RIVER_YARDS); // the works in the north
-GRAVEL.push(...BACKA_GRAVEL, ...RIVER_GRAVEL);
 
 export default {
   name: 'far-yards',
@@ -85,7 +83,7 @@ export default {
       TYNNERED_DECKS.forEach(cover);
       for (const row of TYNNERED_ROWS) jobs.push([ground, row, on]);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
-      for (const row of [...BACKA_ROWS, ...RIVER_ROWS]) jobs.push([ground, row, on]);
+      for (const row of [...BAYS, ...UTBY_ROWS]) jobs.push([ground, row, on]); // after all of those above
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel
         const before = cars.length;
@@ -163,7 +161,7 @@ function sectors(x, z, r, R, from, to) {
 /** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. */
 function standing(ctx, material) {
   const { THREE } = ctx, high = ctx.terrain.drawnAt, posts = [];
-  const parts = [...EAST_BLOCKS, ...SOUTH_BLOCKS, ...WALLS, ...WORKS_THINGS, ...ROW_WALLS, ...BACKA_BLOCKS, ...RIVER_BLOCKS].map(([x, z, long, wide, tall, turn, colour, lift]) => {
+  const parts = [...EAST_BLOCKS, ...SOUTH_BLOCKS, ...WALLS, ...WORKS_THINGS, ...ROW_WALLS].map(([x, z, long, wide, tall, turn, colour, lift]) => {
     const foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), y = high(x, z) + LIFT;
     if (lift === undefined && long < THIN) posts.push({ x, z });
     else if (lift === undefined && tall > STEP) ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark');

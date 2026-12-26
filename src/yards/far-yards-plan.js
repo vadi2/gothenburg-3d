@@ -1,8 +1,11 @@
 // Car parks and yards of asphalt round the estates east of x 4640: Stabbegatan, Robertshöjd, Spåntorget, the hospital, and the one by Härlanda tjärn in the south.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Drawn by src/features/far-yards.js, as the height grid and the car parks of the city end at x 4784 (T56).
 import { KVIBERG } from './kviberg-yards.js';
+import { COURT, GROUNDS, WALKS as HOSPITAL_WALKS } from './hospital-ways.js';
 import { LANES as RING_LANES, PLACES } from './robertshojd-lanes.js';
+import { STABBE_PLACES, STABBE_SAND, STABBE_WALKS } from './stabbe-walks.js';
 import { APRON, HEDGE, ROUND, WALKS } from './spantorget-walks.js';
+import { UTBY, UTBY_BLOCKS, UTBY_FIELDS } from './utby-yards.js';
 
 import { ROWS as ROWS_OF_TWINS } from '../buildings/districts/stockvagnsgatan.js';
 
@@ -15,8 +18,8 @@ export const way = (wide, line) => {
   return [...side(wide / 2), ...side(-wide / 2).reverse()];
 };
 
-/** The walks between the houses round Spåntorget, and the lanes and walks at Robertshöjd's half rings: outlines and holes. */
-export const WAYS = [...[...WALKS, ...RING_LANES].map(([wide, line]) => [way(wide, line)]), [APRON], ...PLACES];
+/** The walks between the houses round Spåntorget, the lanes and walks at Robertshöjd's half rings, and the ground between the hospital's houses and between Stabbegatan's: outlines and holes. */
+export const WAYS = [...[...WALKS, ...RING_LANES, ...HOSPITAL_WALKS, ...STABBE_WALKS].map(([wide, line]) => [way(wide, line)]), [APRON], ...PLACES, ...GROUNDS, ...STABBE_PLACES];
 
 /** The lanes of Robertshöjd, each by a row whose front looks onto it (a row across the lane shares it): the middle of the row, the way its front looks, and how far the lane runs to the right and to the left for one who faces the front; metres. */
 const [EAST, NORTH] = [[0.859, 0.513], [0.513, -0.859]];
@@ -36,6 +39,7 @@ const drives = ([, , , , [x0, z0], [x1, z1], porches], i) => {
 /** Outlines, the first ring; the others are holes. */
 export const YARDS = [
   ...KVIBERG,
+  ...UTBY,
   ...WAYS,
   // The way between the white houses on the hill east of Spåntorget, out in the west and back in the east, with two drives
   [way(5, [[5472.5, -998.7], [5481, -1005], [5488, -1013.7], [5496, -1030], [5506, -1045], [5514, -1056], [5525, -1062], [5540, -1064.2], [5550.5, -1062], [5555, -1056], [5553.2, -1045], [5546.6, -1035.5], [5536.7, -1018.3], [5528.6, -1003], [5520.4, -986.5], [5515.3, -975], [5513.9, -965], [5517.8, -956], [5523.7, -947.5]])],
@@ -200,6 +204,9 @@ export const COURTS = [
   // The playground in the wood by Stabbegatan: sand, and green rubber beside it
   ['#a98f7a', [[4967, -1030], [4970.5, -1044], [4980, -1045.5], [4987.5, -1042.5], [4985, -1031], [4983, -1024], [4980.5, -1016], [4974, -1018.5], [4969, -1020]]],
   ['#5d9a63', [[4985, -1031], [4988, -1033], [4992, -1030], [4993, -1024], [4990, -1018], [4985, -1015.5], [4980.5, -1016], [4983, -1024]]],
+  ...COURT,
+  ...UTBY_FIELDS,
+  ...STABBE_SAND.map((ring) => ['#a98f7a', ring]),
   // The play garden of the children's hospital: pale ground, a pale and a green island
   ['#958877', [[5050, -1412], [5070.5, -1412], [5070.5, -1387.5], [5050, -1387.5]]],
 ];
@@ -264,6 +271,7 @@ export const BLOCKS = [
   [4846, -794.3, 16.6, 0.3, 0.45, 18, '#7d694b'],
   ...[0, 1].flatMap((i) => [0, 1, 2].map((k) => [4869 + i * 3.4 + k * 0.6, -747.4 + k * 2.2, 2.2, 1.1, 0.45, 17, '#7d694b'])),
   [4860, -770.8, 5, 1.6, 0.12, 24, '#dcd8cc', 2.3], ...[-2.2, 2.2].map((u) => [4860 + u * 0.914, -770.8 - u * 0.407, 0.14, 0.14, 2.3, 24, '#7d694b']),
+  ...UTBY_BLOCKS,
 ];
 
 /** Play things: sort, x, z, how it is turned, luck and paint, see play-models.js. Where they stand is seen, which sort it is often a guess. */

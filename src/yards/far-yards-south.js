@@ -11,7 +11,6 @@ import { SCHOOL_BLOCKS, SCHOOL_COURTS, SCHOOL_YARDS } from './far-yards-school.j
 import { TYNNERED_BLOCKS, TYNNERED_COURTS } from './far-yards-tynnered.js';
 import { TYNNERED_YARDS } from './far-yards-tynnered-ground.js';
 import { SCHOOL_TURF, SPORTS_ROW, SPORTS_YARD } from './sports-ground.js';
-import { KAVEROS_COURTS, KAVEROS_ROWS, KAVEROS_YARDS } from './far-yards-kaveros.js';
 
 export const YARDS = [
   ...SCHOOL_YARDS,
@@ -75,7 +74,6 @@ export const YARDS = [
   [[[-2591, 4781], [-2582, 4781], [-2580, 4792], [-2592, 4793]]],
   [[[-2545, 4862], [-2533, 4862], [-2532, 4884], [-2534, 4899], [-2545, 4900]]],
   [[[-2683, 4864], [-2640, 4864], [-2640, 4881], [-2683, 4880]]],
-  ...KAVEROS_YARDS,
   // Under the pitch east of the school, which is in ADDED of pipeline/pitches.py
   [SCHOOL_TURF],
   ...WORKS_YARDS, // south-west of Grimmered
@@ -101,7 +99,6 @@ export const COURTS = [
   // A round of sand and a square of slabs among the houses on the hill
   [SAND, [[-2806, 4486], [-2802.5, 4487.5], [-2801, 4491], [-2802.5, 4494.5], [-2806, 4496], [-2809.5, 4494.5], [-2811, 4491], [-2809.5, 4487.5]]],
   [SLABS, [[-2659, 4779], [-2649, 4767], [-2640, 4777], [-2649, 4790]]],
-  ...KAVEROS_COURTS,
 ];
 
 /** The big car park of the works, east of the street: columns of bays, the first at x (where z is 4731), with how many of a hundred had a car. Rows and columns there lean by 10 degrees. */
@@ -148,7 +145,6 @@ export const ROWS = [
   [-4155.5, 5380.5, -4142.5, 5375, 6, 110, 100], [-4139, 5373, -4097.5, 5358, 17, 110, 97], [-4090, 5366, -4074.5, 5410, 18, 19, 97], [-4143.5, 5409, -4131.5, 5438, 12, 0, 95],
   [-4130.7, 5441, -4123.2, 5464, 10, 15, 97], [-4125.1, 5441, -4118.2, 5462, 9, 15, 97], [-4119.5, 5441, -4112.7, 5462, 9, 15, 97], [-4101, 5419, -4084, 5413, 7, 107, 70], [-4112.3, 5425, -4105.3, 5422.8, 4, 107, 100], [-4127, 5434.5, -4113.5, 5429, 6, 107, 85],
   [-4101, 5434, -4092.5, 5426.5, 5, -30, 95], [-4096.5, 5437, -4083.5, 5425.5, 7, -30, 97], [-4092, 5440, -4081, 5430, 6, -30, 97],
-  ...KAVEROS_ROWS,
   SPORTS_ROW,
 ];
 
@@ -166,5 +162,4 @@ export const BLOCKS = [
   [-4054, 5275.5, 6, 2.6, 2.6, 5, '#2a55a0'], [-4050.5, 5280.5, 3.2, 2.5, 1.6, 0, '#35688f'], [-4050.4, 5284, 3.2, 2.5, 1.6, 0, '#35688f'], [-4055, 5220.5, 5.5, 2.5, 2.6, 90, '#c05a34'], [-4048.5, 5323, 5, 4, 1.4, 5, '#2a5a9a'],
   // a lift: its body on wheels, and the arm folded over it
   ...Array.from({ length: 13 }, (_, i) => [-4145 + i * 2.35, 5321.5 - i * 0.8]).flatMap(([x, z], i) => [[x, z, 2.8, 1.6, 1.1, 105, '#33393d'], [x, z, 5.4, 0.5, 0.6, 105, i % 3 ? '#2c5f91' : '#c9cdce', 1.3]]),
-  [-2057.6, 4412.7, 5.6, 2.5, 1.6, 0, '#2b5f9e'], [-2057.6, 4416.4, 5.6, 2.5, 1.6, 0, '#2b5f9e'], // behind the new building of the hospital
 ];
