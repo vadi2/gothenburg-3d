@@ -180,9 +180,10 @@ export const extruder = {
         const flat = roofStyle === ROOF_FLAT, pale = hsl.l > 0.7 && depthOf(hsl) < 0.1, blue = !copper && hsl.h > 0.5 && hsl.h < 0.75;
         const faint = !copper && hsl.h > 0.24 && hsl.h < 0.505; // a breath of green or cyan on grey sheet or felt comes from the photo
         const grey = hsl.s < 0.13 || faint || blue || pale; // sheet, not clay
+        const kept = b.clay ?? look?.clay; // how much of the photo's lightness and colour tiles keep: `clay` in suburbs.js, or set by a district for a house
         const ochre = hsl.h > 0.09 && hsl.h < 0.2; // nobody paints a roof yellow: weathered felt or sheet
-        roofCol.setHSL(copper ? hsl.h * 0.45 + 0.13 + j3 * 0.04 : hsl.h, Math.min(hsl.s, copper ? 0.1 : faint ? 0.03 : blue || pale ? 0.08 : ochre ? 0.16 : flat ? look?.bleached ? 0.18 : 0.3 : look?.clay ? hsl.s * look.clay[1] : 0.42),
-          copper ? Math.min(0.68, Math.max(0.5, hsl.l * 0.88)) : flat ? Math.min(hsl.l * 0.78, grey ? 0.6 : look?.bleached ? 0.44 : 0.4) : grey ? Math.min(0.58, hsl.l * 0.75) : look?.clay ? hsl.l * look.clay[0] : Math.min(0.43, hsl.l * 0.4 + 0.16), SRGB);
+        roofCol.setHSL(copper ? hsl.h * 0.45 + 0.13 + j3 * 0.04 : hsl.h, Math.min(hsl.s, copper ? 0.1 : faint ? 0.03 : blue || pale ? 0.08 : ochre ? 0.16 : flat ? look?.bleached ? 0.18 : 0.3 : kept ? hsl.s * kept[1] : 0.42),
+          copper ? Math.min(0.68, Math.max(0.5, hsl.l * 0.88)) : flat ? Math.min(hsl.l * 0.78, grey ? 0.6 : look?.bleached ? 0.44 : 0.4) : grey ? Math.min(0.58, hsl.l * 0.75) : kept ? hsl.l * kept[0] : Math.min(0.43, hsl.l * 0.4 + 0.16), SRGB);
       }
       else if (roofStyle === ROOF_FLAT) roofCol.set((look?.deck ?? FELT)[Math.floor(j3 * (look?.deck ?? FELT).length)]).offsetHSL(0, 0, (j - 0.5) * 0.06);
       else { const pal = (!seen && !look && style === STONE && QUARTERS.find((q) => inside(q.ring, x0, y0n))?.roofs) || (roofStyle === ROOF_TILE ? TILE_ROOF : METAL_ROOF); roofCol.set(pal[Math.floor(j2 * pal.length)]); }
@@ -829,7 +830,7 @@ export const extruder = {
             );
           }
           const stacked = !b.tops && (homes || style === LAMELLA) && look?.stack !== 0 ? addStacks(top, yT, area, roof.hip ? roof.hip.slope * 1.1 + 0.3 : 0) : [];
-          if (area > PLANT_AREA && !roof.hip && style !== LANDSHOVDING && !look?.noPlant) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
+          if (area > PLANT_AREA && !roof.hip && style !== LANDSHOVDING && !look?.noPlant && !b.bare) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(look?.skirt ? roofCol.set(look.skirt[2]) : roofCol); t.setFac(look?.skirt && (yardSide || look.tiled) ? ROOF_METAL : roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
         if (walled) {
