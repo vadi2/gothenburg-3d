@@ -27,7 +27,6 @@ export const LOOKS = {
   asYellow: { style: LAMELLA, walls: ['#a5916a'], brick: 1, foot: [3.4, '#5f4a42'], roof: 'flat', felt: '#54585b', cap: '#6b5a50', deck: ['#a9684f'], set: [2.8, 2.2, '#ad9c78'], balcony: { cols: [WHITE], every: 3, from: 2, min: 14 } },
   asSchool: { style: LAMELLA, plain: 1, walls: ['#6b5146'], brick: 1, roof: 'gabled', tiles: 1, felt: '#7d5b50' },
   lpEighties: eighties('#93745a'),
-  lpBrown: eighties('#957c62'),
   lp1904: { style: STONE, walls: ['#cdbb94'], brick: 1, seed: 91, sheet: RED, iron: 1 },
 };
 
@@ -42,8 +41,8 @@ const HOUSES = [
   [-445.4, 1657, 'asPale'], [-412.3, 1676.4, 'asPale'], [-477.5, 1709.5, 'asPale'], [-443.8, 1729.8, 'asPale'],
   // Brunnsgatan: flats, the nursery school.
   [-405.7, 1606.1, 'asYellow'], [-467.2, 1622, 'asSchool', 38],
-  // Linnégatan south of Olivedalsgatan: Slottsskogsledet, all of 1985 but for two houses of 1904, and the block north of it.
-  [-794.5, 1664, 'lpBrown'], [-775.7, 1643, 'lpBrown'], [-743.2, 1665, 'lpBrown'], [-816.2, 1758.6, 'lpEighties'],
+  // Linnégatan south of Olivedalsgatan: Slottsskogsledet, all of 1985 but for two houses of 1904 (the block north of it: ../../features/landmarks/linnegatan-64.js).
+  [-816.2, 1758.6, 'lpEighties'],
   [-774.3, 1753.1, 'lp1904'], // its neighbour with the round corner is in SEEN (../colours.js), for the tower,
 ];
 
