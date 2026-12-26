@@ -39,8 +39,8 @@ fn hash3(n: u32) -> vec3f { // pcg3d (Jarzynski & Olano 2020)
   let a = now.xy / now.w * halfSize; let b = before.xy / before.w * halfSize;
   let run = a - b; let long_ = min(length(run), 0.06 * frame.gSize.y);
   let along = select(vec2f(0.0, 1.0), normalize(run), long_ > 0.01); let aside = vec2f(-along.y, along.x);
-  // 3 to 9 mm: the clumps that one sees
-  var r = (0.003 + 0.006 * more.x * more.x) * abs(frame.projectionMatrix[1][1]) * halfSize.y / now.w;
+  // 1 to 3 cm across: the wet clumps that one sees on the coast
+  var r = (0.006 + 0.01 * more.x * more.x) * abs(frame.projectionMatrix[1][1]) * halfSize.y / now.w;
   var solid = 0.85 * smoothstep(0.25, 0.9, now.w) * (1.0 - smoothstep(0.35, 0.5, length(rel.xz / box.xz)));
   if (r < 0.75) { solid *= (r / 0.75) * (r / 0.75); r = 0.75; }
   r = min(r, 0.014 * frame.gSize.y);

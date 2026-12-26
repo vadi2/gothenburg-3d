@@ -77,7 +77,7 @@ export async function createWeather(device, { frameLayout, rays, sky, light, lev
       if (!now) now = { rain: goal.rain, fog: goal.fog, snow: goal.snow, lies: goal.lies };
       for (const k in TAKES) { const step = Math.max(0, dt) / TAKES[k]; now[k] += Math.min(step, Math.max(-step, goal[k] - now[k])); }
       // Snow falls from a closed, grey sky and thickens the air a little; it is not wet.
-      now.skyRain = Math.max(now.rain, 0.85 * now.snow);
+      now.skyRain = Math.max(now.rain, now.snow);
       now.skyFog = Math.max(now.fog, 0.08 * now.snow);
       // A camera is opened up for snow and for bright fog, or both would come out grey.
       now.bias = (1 - 0.6 * hour.night) * (0.4 * now.lies + 0.35 * now.fog);
