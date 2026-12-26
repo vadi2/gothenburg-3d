@@ -17,7 +17,9 @@ const RAIL_W = 3.2;              // deck width of one track
 const STAIRS = 3;                       // steps climb this much faster,
 const STEEP = 0.62;                     // and up to this steep to reach the ground at their foot
 const JOINT = 0.6;                      // m above the ground from which a path that joins a bridge gets a ramp
-const STAYS = new Set(['Vegagatan', 'Kustgatan']);   // streets that lie on the ground on the city's aerial photo: a ramp comes down where it meets one, steeper if need be
+const STAYS = new Set(['Vegagatan', 'Kustgatan', 'Egnahemsvägen', 'Södra Ågatan']); // streets that lie on the ground on the city's aerial photo, the last by the map: a ramp comes down where it meets one, steeper if need be
+const LEAVES = 25;                      // m: so close to its own bridge such a street may still be on the way down
+const BY = 9;                           // m from the middle of such a street to its pavements
 const JUNCTION = 5;                     // m: a joint one piece of street shorter than this away from there lies on the ground as well
 const SWITCH = 150, BESIDE = 5.5;         // m along the rails from a switch on a bridge over water, and from that bridge's track, within which another track on a bridge is as high
 const UNDER = 3;                        // m under a road bridge from which a path that carries straight on passes below it
@@ -423,6 +425,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   const mouths = [];
   for (let i = 0; i < segments.length; i++) {
     const s = segments[i], p = s.p;
+    if (walks && s.tu && WALK.has(s.c) && near(i)) for (const k of [0, p.length - 2]) { const n = node(p, k); n.street = n.lies = true; } // a path comes down to the mouth of an underpass
     if ((s.tu && s.t !== 'rail') || (s.t !== 'road' && s.t !== 'rail') || s.c === 'unknown' || !near(i)) continue;
     if (s.t === 'rail' && s.lv < 0 && s.c !== 'tram') { // a tunnel, deep below: only its mouths matter
       if (rails) mouths.push(node(p, 0), node(p, p.length - 2));
@@ -489,9 +492,19 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     if ((s.lv < 0 && !at.some((m) => m.links.some((q) => q[3]))) || top < ground(n.x, n.z) + 0.3) n.street = true; else if (rail !== null) n.ceil = top;
   }
 
+  /** Returns fn(node): is it LEAVES or more from every bridge among these paths? */
+  const clearOf = (list) => { const at = list.filter(({ s }) => s.br).flatMap((q) => q.at); return (n) => !at.some((b) => Math.hypot(b.x - n.x, b.z - n.z) < LEAVES); };
   if (on === DRIVE) {
     for (const s of viaducts) for (const n of paths.get(s)?.at ?? []) n.street = false;
-    for (const { s, at } of paths.values()) if (STAYS.has(s.n)) for (const n of at) for (const m of [n, ...n.links.filter((q) => q[1] < JUNCTION).map((q) => q[0])]) m.street = true;
+    const own = [...paths.values()].filter(({ s }) => STAYS.has(s.n)), off = clearOf(own);
+    for (const { at } of own) for (const n of at) if (off(n)) for (const m of [n, ...n.links.filter((q) => q[1] < JUNCTION).map((q) => q[0])]) m.street = m.lies = true;
+  }
+  if (walks) { // The pavements of such a street lie on the ground with it.
+    const off = clearOf([...paths.values()]);
+    for (const { s, at } of paths.values()) if (!s.br) for (const n of at) {
+      const by = [-BY, BY].flatMap((d) => [...streets(n.x + d, n.z + d), ...streets(n.x + d, n.z - d)]).some((e) => STAYS.has(e.s.n) && (!e.s.br || e.s.ramp) && distSqToSegment(n.x, n.z, e.ax, e.az, e.bx, e.bz) < BY ** 2);
+      if (by && off(n)) n.street = n.lies = true;
+    }
   }
 
   /** Distances (m of ramp) from a spot between vertices to all vertices around it, over this network only, up to the first beyond reach. Steps count `tall` times. */
@@ -542,7 +555,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     const a = at[i], b = at[i + 1], l = b ? Math.hypot(b.x - a.x, b.z - a.z) : 0, low = y;
     const reachFrom = (c) => {
       if (c.n && f > 0 && (a === c.n ? b !== c.m : b === c.n && a !== c.m)) return; // the ramp of another way off the bridge
-      if (c.n && b && (c.dist.has(a) ? a !== c.n && a.street && !c.dist.has(b) : b !== c.n && b.street)) return; // beyond the street it leads to
+      if ((c.n || a.lies || b?.lies) && b && (c.dist.has(a) ? a !== c.n && a.street && !c.dist.has(b) : b !== c.n && b.street)) return; // beyond the street it leads to
       if (walks && b && ((!c.dist.has(a) && c.dist.get(b) >= reach) || (!c.dist.has(b) && c.dist.get(a) >= reach))) return; // beyond the longest ramp
       const cost = flat < 1 && c.tall ? flat / c.tall : flat;
       const d = Math.min((c.dist.get(a) ?? Infinity) + (l * f) / cost, b ? (c.dist.get(b) ?? Infinity) + (l * (1 - f)) / cost : Infinity);
