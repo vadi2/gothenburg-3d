@@ -65,9 +65,9 @@ export function createBike(ctx) {
         const level = ctx.heightAt(x, z), ring = Array.from({ length: 8 }, (_, i) => [Math.sin(i * Math.PI / 4) * RADIUS, Math.cos(i * Math.PI / 4) * RADIUS]); // a thin wall slips between the points of clear()
         const free = (px, pz) => {
           player.spawn(px, pz, px === x && pz === z ? facing ?? 0 : Math.atan2(x - px, z - pz)); chase.view(eye, aim);
-          const { y } = player.position, s = Math.sin(player.heading), k = Math.cos(player.heading);
-          const car = (way) => [2, 4, 5.5].some((d) => ctx.parkedAt?.(px + s * d * way, pz + k * d * way, y, 1));
-          if (car(1) && car(-1)) return false; // across the aisle of a car park, with a car in front and one behind
+          const { y } = player.position;
+          const h = player.heading, car = (d) => ctx.parkedAt?.(px + Math.sin(h) * d, pz + Math.cos(h) * d, y, 1); // not in an empty bay or across an aisle, a car before you and one behind
+          if ([2, 4, 5.5].some(car) && [-2, -4, -5.5].some(car)) return false;
           return !(Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 1) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3)
             || ctx.penAt?.(px, pz) || ctx.roofAt(px, pz) || ctx.postAt?.(px, pz, RADIUS)
             || ctx.nearestRoad(px, pz, 12, (s) => ['motorway', 'trunk'].includes(s.cls))); // Älvsborgsbron
