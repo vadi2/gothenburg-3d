@@ -9,6 +9,7 @@ A wide house whose roofs lie more than 3 m apart, as at the hospital, is cut alo
 Garages, sheds, annexes and what else Overture Maps lacks come off the base map as well, in the area "far", see small().
 One house a line: r, h, c, e, g, ro as in buildings.json, k the colour of the roof, d the way the doors of a garage face, towards its street, and that of a shed against a house, away from it (0 to 7, eighths of a turn from east over north).
 A home in a row of Robertshöjd or Sörensens gata has t, its place in the row from left to right seen from its front, and d for the way that front looks, see homes().
+A garage west of x -4500 has `way` instead of d: degrees from east over north, without a look of its own, see garage_fronts.py.
 """
 import json, pathlib, sys
 
@@ -40,9 +41,11 @@ GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE
 SURVEYED = {"tuve"}  # villas whose outlines the map has metres beside their roofs: from_survey() of beyond_edge.py draws them anew
 CHAIN, ONE_FLOOR = (-2920, 3880, -2640, 4000), 3.4  # m: the houses of one storey east on that hill, joined by their garages, for which the survey has one roof; and how high their eaves are at most. See chain()
 LOWEST = 18  # dm: a garage or shed on the slope there, whose eaves are lower than that above the middle of its ground, is drawn that high
-# Backa north of what backa_far.py lists: Sägengatan, Selma Lagerlöfs torg, the church and the north of Backa Röd (T72), all of it off the height grid
+# Backa north of what backa_far.py lists: Sägengatan, Litteraturtorget, the church and the north of Backa Röd (T72), all of it off the height grid
 AREAS["sagengatan"] = (0, 3950, 1003, 4500)
 GROUNDS["sagengatan"] = {"WEST": 147700, "EAST": 149200, "SOUTH": 6402350, "MIDDLE": 6402850, "NORTH": 6403400}
+AREAS["backatop"] = (0, 4500, 1003, 5150)  # and what is left of Backa north of that: the houses round its centre, slabs, villas in the north-west (T72)
+GROUNDS["backatop"] = {"WEST": 147700, "EAST": 149200, "SOUTH": 6402900, "MIDDLE": 6403450, "NORTH": 6404100}
 # Between the hospital and the railway: the villas of Sävenäs, and those of Partille beyond the edge of the city, where neither the base map nor the photo reaches (T56)
 AREAS["savenas"] = (4640, 1910, 5800, 2560)
 AREAS["savenaswest"] = (4500, 1910, 4640, 2560)
@@ -70,6 +73,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "stensjon-far.json",
     "lansmansgarden-far.json",  # north of the grid, z -3568; cut out of what beyond_edge.py finds in "lansmansgardenhill"
     "rya-refinery.json",  # beyond the western edge of the grid, x -5008 (T61)
+    "rya-north.json",  # the yard north of it (T66)
     "lokattsbacken.json",
     "guldringen-west.json",
     "hagen-far-west.json",
@@ -90,6 +94,10 @@ SHED = 400  # m2: a smaller house that nobody measured and the map has no word f
 GONE = [(-3206.5, -3566.7), (-3186.7, -3915.35), (-2938.2, -3892),  # Tuve: a wing of a villa in buildings.json, a deck and a patio
         (4132.4, -2658.7), (4417.7, -2829.6), (4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (4860.4, -1519), (5538.4, -1453.9), (5350.8, -876.5),  # x, z: not there in the photo: an old wing of the hospital, a patch of ground by the school, sheds that made way for lawn, bays and a building site
         (5066.2, -542.9), (5066, -544.6),  # the water tower: src/features/bjorkekarr-tower.js
+        (2315.7, -2830.2), (2751.3, -2818.8), (2746.4, -2792.6), (2737.8, -2775.8), (2742.8, -2723.1), (2693.6, -3015.1), (2590.9, -3010.9), (2957.8, -2625.2), (2405.4, -3187.0),  # Gamlestaden: where a house stood and cars park now, play grounds at Gamlestadsskolan, a pitch, bays, a sandpit; and the church, in two parts in ADDED
+        (3001.2, -2615.2), (2981.9, -2913.9), (3188.4, -2589.6),  # west of Kviberg: a playground, a corner of the nursery, and the front of the great hall by Artillerigatan, which outskirts.js has whole
+        (2011.8, -3243.6), (2049.6, -3222.2), (2072.3, -3216.9), (2053.4, -3203.7), (2204.5, -2876.3), (2182.8, -2857.6), (2171.8, -2608.6), (2157.8, -2583.8), (2205.9, -2965.2), (2063.9, -3335.6),  # by the river: containers, heaps of stone and goods, a slab, railway wagons
+        (2135.1, -2725.8), (2138.0, -2730.8), (2140.9, -2735.8), (2147.8, -2757.6), (2017.3, -2747.8), (2102.2, -2797.3), (2106.3, -2797.8), (2069.2, -3157.4), (2036.5, -3168.5), (2142.8, -2717.2), (2172.6, -2696.8),  # ... vans, containers, tanks and small things in the yards
         (3774.5, -2269.6),  # a shed by the railway where cars are parked
         (4764.7, -757.2),  # Björkekärrs kyrka, one outline for five roofs: in ADDED
         (5100.5, -847.9),  # a long house at Trätorget and the shops before it, one outline: in ADDED
@@ -106,6 +114,15 @@ GONE = [(-3206.5, -3566.7), (-3186.7, -3915.35), (-2938.2, -3892),  # Tuve: a wi
         (-4117.0, 6268.6), (-4407.3, 6365.9), (-4438.1, 6391.2), (-4462.4, 6449.4), (-4150.9, 6717.6), (-4200.4, 6736.9), (-4079.6, 6747.4), (-4079.15, 6746.25), (-4448.6, 6751.3), (-4030.35, 6239.25),  # Tynnered: a ramp, a lorry, spots under trees, an open car park, two houses pulled down, and two that reach past the end of the ground (the first as each of the two sources has it), and the western end of a slab whose middle is east of -4000: the box of outskirts.js stands for it
         (3759.3, -4578.9)]  # two houses pulled down, a lorry, a playground, a row of patios, a house in two parts that ADDED has, the foot of the conveyor, a beach for volleyball, a playground, houses that ADDED has in parts or as one, and one that a box across the edge of this area has already
 
+# Gamlestaden north of the city's edge: the quarters round Lars Kaggsgatan, the rendered slabs below the hill, works along the railway (T74)
+AREAS["gamlestaden"] = (2290, 2500, 2990, 3260)
+GROUNDS["gamlestaden"] = {"WEST": 150000, "EAST": 151300, "SOUTH": 6401000, "MIDDLE": 6401600, "NORTH": 6402200}
+# On either side of it: the flats below the cemetery of Kviberg, and the works between the river and the railway (T74)
+AREAS["kviberg-west"] = (2990, 2500, 3200, 3450)
+GROUNDS["kviberg-west"] = {"WEST": 150600, "EAST": 151500, "SOUTH": 6401000, "MIDDLE": 6401600, "NORTH": 6402500}
+AREAS["riverside"] = (2000, 2500, 2290, 3450)
+GROUNDS["riverside"] = {"WEST": 149600, "EAST": 150500, "SOUTH": 6401000, "MIDDLE": 6401600, "NORTH": 6402500}
+
 ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärrs kyrka, roof by roof off the base map: the bell tower, the church, its higher northern end, the parish hall, and the low part by the door
          [[47543, 7486, 47779, 7564, 47745, 7653, 47602, 7606, 47583, 7665, 47491, 7634]], [[47491, 7634, 47592, 7668, 47566, 7756, 47539, 7747, 47528, 7783, 47463, 7763]],
          [[47760, 7401, 47830, 7429, 47778, 7564, 47705, 7540]], [[47602, 7606, 47648, 7621, 47631, 7705, 47639, 7726, 47615, 7737, 47603, 7714, 47579, 7711, 47583, 7665]],
@@ -121,6 +138,7 @@ ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärr
          [[44155, 27300, 44224, 27325, 44251, 27242, 44175, 27220]], [[44472, 27360, 44536, 27374, 44564, 27232, 44480, 27212]], [[44405, 27060, 44600, 27140, 44618, 27060, 44420, 27005]],  # a shed, a hall under solar cells and an office round the blue hall there
          [[39801, 25070, 39947, 24974, 39899, 24913, 39755, 24995]],  # a new hall by the siding west of the heating plant
          [[39819, 31152, 39940, 31164, 39969, 30891, 39850, 30878]], [[39664, 30950, 39839, 30969, 39851, 30856, 39676, 30838]],  # a house at the barracks, one part under tiles and one under felt
+         [[23954, 31833, 23976, 31702, 24202, 31747, 24174, 31917, 24050, 31897]], [[24120, 32012, 23916, 32038, 23906, 31926, 23978, 31918, 23981, 31946, 24035, 31943, 24050, 31897, 24126, 31908]],  # the church by Gamlestadsvägen, and its hall
          [[37691, 34129, 37837, 34133, 37856, 33394, 37709, 33390]], [[37667, 34105, 37692, 34105, 37709, 33408, 37685, 33407]],
          [[37838, 34112, 37873, 34112, 37890, 33411, 37856, 33410]], [[37880, 33823, 37952, 33824, 37961, 33457, 37889, 33456]],
          [[38349, 34129, 38496, 34133, 38512, 33433, 38369, 33429]], [[38316, 34128, 38349, 34129, 38369, 33429, 38335, 33428]],
@@ -148,6 +166,7 @@ ADDED += [[[1715, 43491, 682, 44029, 597, 43866, 733, 43795, 706, 43745, 566, 43
           [[6412, 39200, 6652, 39640, 6346, 39806, 6106, 39366]],  # the large parking deck south of the church
           [[9750, 43254, 9829, 43248, 9836, 43342, 9758, 43347]]]  # a red shed beside a nursery school
 GONE += [(117.2, -4365), (857.7, -4107.4), (105.6, -3973), (72.6, -4117.8), (57, -4120.8), (612.5, -4442.4)]  # these two, a lawn, and strips of wall
+GONE += [(748.5, -5133.1)]  # an open car park at Backadalen, which the map has as a house
 EXACT = (5465, 952, 5562, 1092)  # m east and north, a box: white houses in steps, each with a roof of one slope. The map has one outline for each group, the base map one for every roof, with the height of each corner
 ROWS = {7: [(5573.4, -955.4), (5599.7, -939.1), (5555.7, -899), (5585.9, -881), (5529.2, -814.6), (5577.1, -786.1), (5512.3, -758), (5626.6, -756), (5560.1, -729.5), (5609.9, -699.5), (5485.1, -672), (5542.5, -639.2), (5590.4, -610.4)],
         3: [(5619.6, -927.4), (5605.6, -869.5), (5549.1, -802.6), (5596.9, -773.9), (5531.9, -746.1), (5646.4, -744.2), (5580.2, -717.3), (5629.7, -687.9), (5505.1, -660.1), (5562.3, -627.4), (5610.2, -598.6)],
@@ -173,7 +192,8 @@ KINDS = {(-4483.8, 6612.1): {"c": "carport"},  # the roof over the pumps at Grev
 KINDS |= {(117.2, -4365): {"c": "school"}, (861.05, -4107.4): {"c": "church"},
           (639.8, -4404.4): {"h": 32, "g": 1, "c": None}, (487.9, -4122.1): {"h": 32, "g": 1, "c": None},  # raised yards between new blocks, over their garages
           (592.7, -4379.1): {"h": 28}, (555.3, -4312.2): {"h": 28}, (398.2, -3983.9): {"h": 140}, (637.9, -3950.3): {"h": 22, "c": "parking"},
-          (979.3, -4329.75): {"h": 28, "g": 1, "c": "shed"}, **dict.fromkeys([(564, -4446), (531, -4382), (537, -4451)], {"c": "shed"})}  # two sheds under grass, Selma Lagerlöfs Center by its shadow, and the large deck, level with the street in the east
+          (979.3, -4329.75): {"h": 28, "g": 1, "c": "shed"}, **dict.fromkeys([(564, -4446), (531, -4382), (537, -4451)], {"c": "shed"})}  # two sheds under grass, the public house at Litteraturtorget by its shadow, and the large deck, level with the street in the east
+KINDS[989.45, -4706.8] = {"c": "annexe"}  # a round stair tower against a house at Selma Lagerlöfs torg
 LEAN = [(5247.0, -670.0), (5224.3, -643.2), (5193.0, -624.0), (5160.0, -606.0), (5124.0, -597.0)]  # x, z: rows at Stockvagnsgatan under one roof with eaves at two heights: the base map has them without the double garages, which stand before them
 ACROSS = {  # x, z: long houses under tiles whose eaves step or whose tiles change: outlines off the base map, cut along these lines, x, z to x, z
     (4755.8, -996): [(4753.9, -1019.9, 4748.4, -1010)], (4705.6, -947.7): [(4692, -889.9, 4694, -901.5)], (4789.3, -1158): [(4787, -1170.9, 4792, -1164.6)], (4836.6, -911): [], (4893.9, -1031.3): [], (4831.1, -1175.3): [], (4756.9, -1075.8): [],
