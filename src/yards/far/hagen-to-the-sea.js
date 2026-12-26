@@ -9,4 +9,4 @@ export const BUILT = [
   [-6000, 5168, -4962, 5950], [-4962, 5725, -4500, 5950], // onnered-north.json
   [-6000, 5950, -4500, 6760], // onnered-south.json
 ];
-export const ACROSS = [[-6008.5, 5897, 2], [-6003.5, 6232, 2]]; // over the western edge of Önnered, on real houses
+export const GONE = [[-6008.5, 5897, 2], [-6003.5, 6232, 2]]; // just past the western edge of Önnered, on real houses
