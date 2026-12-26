@@ -7,6 +7,7 @@ import { guestTables, LEANING_BIKES } from '../landmarks/kville-square.js';
 import { ROSENLUND_CANAL as TERRACE_QUAY, TERRACE_TABLES } from '../../landmarks/rosenlund-canal.js';
 import { POND_TERRACES } from '../../yards/pond-terraces.js';
 import { DELSJON_CAFE } from '../../yards/delsjon-cafe.js';
+import { SLATTA_DAMM_CAFE } from '../../yards/slatta-damm-cafe.js';
 import { LINNEGATAN_CAFES } from '../../yards/linnegatan-cafes.js';
 import { CAFE_SQUARE } from '../../landmarks/gronsakstorget.js';
 import { ALONG_DECK, DECK as MUSEUM_DECK, TABLES as MUSEUM_TABLES } from '../../bridges/museum-decks.js';
@@ -45,6 +46,7 @@ const YARDS = [
   ...DELSJON_CAFE,
   CAFE_SQUARE,
   ...LINNEGATAN_CAFES,
+  SLATTA_DAMM_CAFE,
 ];
 /** Is this in one of the yards? */
 export const inYard = (x, z) => YARDS.some(({ at, along, size }) => {
@@ -104,7 +106,7 @@ export function* furnishYards(ctx, mat) {
       const [x, z] = spot(yard, u, v);
       if (!ctx.blockedAt(x, z)) (ctx.yardBikes ??= []).push({ x, z, rot: yard.along - Math.PI / 2 + turn, id: `yard${n}bike${i}` });
     }
-    if (solid.length > before) show(ctx, shape, mat, n ? `yard-cafes ${n}` : 'yard-cafes');
+    if (solid.length > before || yard.deck) show(ctx, shape, mat, n ? `yard-cafes ${n}` : 'yard-cafes');
     yield;
   }
   if (ctx.scene.getObjectByName('Ship museum')) { // the café on the ship museum's floating deck
