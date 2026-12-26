@@ -3,6 +3,12 @@
 For the sessions T51 to T74. `CLAUDE.md` comes first; its item "Two teams" says what belongs to which team; who of us has which ground stands below. This adds what each of them needs besides.
 Then read in this folder's `reference/`: `README.md`, `open-geodata.md`, `houses-by-address.md`, `worst-first-team-b.md` and the files about your own ground.
 
+## Team A pauses until Tuesday 29 December
+The owner said so on 26 December. Until then nobody of Team A repairs `main`, answers an issue or lands anything. So, instead of what `CLAUDE.md` says about T22:
+- A test that also fails on `main`: T99 repairs it or names one of us in an issue "For Team B: ...". Look there first; whose own merged pull request broke it repairs it at once, as always.
+- Team A's branches and pull requests stay as they are, also those that wait. What you find for Team A still goes under "For Team A" in your pull request.
+- Streets, ground, trees, trams, water, people and shared code stay Team A's. T99 gives out what cannot wait.
+
 ## Goal: correctness
 A Gothenburger should recognise every house: place, height, storeys, roof, material, colour, doors, ground floor, and what stands around it. The bar is a real photo of the same street.
 
@@ -89,11 +95,11 @@ In the same night Team A gave us the last strip beyond the old edge (#1812): the
 
 In a file that two sessions share, change only your own houses; new ones go in a file of your own.
 
-**No two places meet in one file** (26 December: 35 of 45 branches conflicted in the same three files, and each merge threw the others back). `public/data/far-houses.json` and `far-hedges.json` are not in git any more:
-`pipeline/far_layers.py` puts them together from `pipeline/far-houses-areas.json`, the lists of houses and `pipeline/far-hedges/<place>.json`; the build does so by itself, and after a merge `python3 -I pipeline/far_layers.py` does it without one. In `src/buildings/districts/index.js`
+**No two places meet in one file** (26 December: 35 of 45 branches conflicted in the same three files, and each merge threw the others back). `public/data/far-houses.json`, `far-hedges.json` and `far-trees.bin` are not in git any more:
+`pipeline/far_layers.py` puts them together from `pipeline/far-houses-areas.json`, the lists of houses, `pipeline/far-hedges/<place>.json` and `public/data/far-trees.txt` (a tree a line, git merges those of two places by itself); the build does so by itself, and after a merge `python3 -I pipeline/far_layers.py` does it without one. In `src/buildings/districts/index.js`
 the lines of a new place go under your own number: the import, and the name in the first list of numbers in `DISTRICTS`, or in the second if your file needs what `westernVillas` made of the roofs. A branch from before that, once: `git merge origin/main`; take `main`'s side of `index.js` and of the scripts in `pipeline/`
 that you did not change yourself, and put your own lines of `index.js` under your number; `git rm --cached --ignore-unmatch public/data/far-houses.json public/data/far-hedges.json`; `python3 -I pipeline/far_hedges.py RAW_DIR public/data <place>` for each of your places; `git add` what it wrote; the full tests.
-A line you added to `LISTS` in `far_houses.py` goes to `LISTS` in `far_layers.py`: without it the houses are gone, and no test says so. Did you change houses of an area of `far_houses.py`? Then run it for that area again: they are in `far-houses-areas.json` now.
+A line you added to `LISTS` in `far_houses.py` goes to `LISTS` in `far_layers.py`: without it the houses are gone, and no test says so. Did you change houses of an area of `far_houses.py`? Then run it for that area again: they are in `far-houses-areas.json` now. Last, when all houses are in: `git rm --cached --ignore-unmatch public/data/far-trees.bin`, `python3 -I pipeline/far_trees.py RAW_DIR public/data`, `git add public/data/far-trees.txt`. Should `far-trees.txt` conflict one day: `git checkout --theirs public/data/far-trees.txt` and that script again.
 
 **A place beyond the city's own streets has one file for all of its lists**, `src/yards/far/<place>.js` (since 26 December; the lists it may have are described in `src/yards/far.js`): boxes that are gone or replaced, gardens, surveyed hedges, yards, gravel, rows of parked cars, parking decks, blocks, play. Nothing has to name the file. Don't add entries or imports to `src/features/outskirts.js` or `far-yards.js` any more: there every two branches conflicted, and as both are code, each time all tests ran again. What a branch already has in those two may stay there. `tests/far-houses.mjs` checks the new files by itself. Car parks and houses go where they did before: `pipeline/`, `far-houses.json`, `src/buildings/districts/`.
 

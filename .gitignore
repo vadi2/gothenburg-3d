@@ -22,4 +22,5 @@ public/data/canopy.bin
 public/data/far-houses.json
 public/data/far-hedges.json
 public/data/far-paving.json
+public/data/far-trees.bin
 *.bin.new
