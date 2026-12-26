@@ -1,4 +1,4 @@
-"""Leaves out the tramways that the map already has, but the city does not, and one abandoned railway track, and puts right two tracks in a tunnel (T24).
+"""Leaves out the tramways that the map already has, but the city does not, and three disused railway tracks, and puts right nine others: two in a tunnel, seven at Olskroken (T24).
 
 Usage: python3 -I pipeline/planned_tracks.py [DATA_DIR]   (default: public/data)
 The map draws the tramways as railways without a gauge, right over the streets of today. None can be seen on the city's aerial photo of 2025, and none was in
@@ -24,9 +24,19 @@ ABSENT = [
     (-7074, 12902, -5777, 14707), (-7052, 12858, -5812, 14752), (-7019, 14819, 4743, 25381), (4687, 25381, -7089, 14789),
     # Abandoned, at Slakthusgatan: bare gravel on the photo; the game laid it on the ground below the railway bridge
     (22608, 25191, 22630, 25381),
+    # Disused, at Olskroken: a loading yard and a drive on the photo
+    (20314, 15497, 20349, 15519), (21159, 17482, 20588, 15824),
 ]
 # Both ends as above, and what is true of that track.
 CORRECT = [
+    # Olskroken, opened since the map had them as being built: without a gauge the game laid those of the viaduct on the ground below it, and hung no wires over any
+    *((at, {"c": "standard_gauge"}) for at in ((17042, 12381, 19962, 15028),
+        (19595, 14268, 18008, 13077),
+        (19403, 14575, 19934, 15062),
+        (19373, 14610, 19962, 15028),
+        (21357, 16968, 17053, 12329),
+        (21385, 17064, 21357, 16968),
+        (19962, 15028, 21357, 16968))),
     ((4870, 4813, 5280, 5000), {"tu": 1, "lv": -1}),                # crossovers between the two tunnels of Västlänken at the Central Station
     ((5292, 4955, 4858, 4867), {"tu": 1, "lv": -1}),
 ]

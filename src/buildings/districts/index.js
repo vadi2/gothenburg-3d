@@ -27,6 +27,7 @@ import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as entrances from './entrances.js';
 import * as entrancesSouthEast from './entrances-south-east.js';
+import * as pathDoors from './path-doors.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
 import * as danaplatsen from './danaplatsen.js';
@@ -53,6 +54,7 @@ import * as hagenWest from './hagen-west.js';
 import * as hagenChurch from './hagen-church.js';
 import * as nyaVarvet from './nya-varvet.js';
 import * as pavelund from './pavelund.js';
+import * as hagenEdge from './hagen-edge.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
@@ -61,6 +63,10 @@ import * as grimmeredFloors from './grimmered-floors.js';
 import * as grimmeredEstates from './grimmered-estates.js';
 import * as grimmeredWorks from './grimmered-works.js';
 import * as grimmeredSouthWorks from './grimmered-south-works.js';
+import * as stensjonFar from './stensjon-far.js';
+import * as grimmeredFlats from './grimmered-flats.js';
+import * as grimmeredHill from './grimmered-hill.js';
+import * as grimmeredDealer from './grimmered-dealer.js';
 import * as hisingenFloors from './hisingen-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
@@ -143,6 +149,8 @@ import * as gruvgatan from './gruvgatan.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
+import * as gulmarevagenNorth from './gulmarevagen-north.js';
+import * as tuveWorks from './tuve-works.js';
 import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as slattaDammNorth from './slatta-damm-north.js';
 import * as slattaDammWorks from './slatta-damm-works.js';
@@ -297,6 +305,7 @@ const DISTRICTS = [
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
   nyaVarvet, // likewise
   pavelund, // likewise
+  hagenEdge, // likewise
   hagenWest, // likewise
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
@@ -306,7 +315,7 @@ const DISTRICTS = [
   grimmeredAnnexes,
   grimmeredSolar,
   grimmeredEstates,
-  grimmeredWorks, grimmeredSouthWorks,
+  grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer,
   grimmeredTops,
   grimmeredFloors,
   gubbero,
@@ -325,6 +334,7 @@ const DISTRICTS = [
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   bjorkekarrVillasEast,
+  stensjonFar, // before easternEstates, as kviberg
   easternEstates, // beyond the map, in a list of their own
   harlanda,
   kalltorp,
@@ -358,7 +368,7 @@ const DISTRICTS = [
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
   brunnsbo,
-  gulmarevagen, slattaDammNorth,
+  gulmarevagen, gulmarevagenNorth, tuveWorks, slattaDammNorth,
   sannegard,
   landala,
   landalaTown,
@@ -454,6 +464,7 @@ const DISTRICTS = [
   wieselgren,
   entrances, // only doors, for houses of any table
   entrancesSouthEast, // the same
+  pathDoors, // the same, only on walls where a path ends
   gropegardsgatan, // before the guess for industrial land
   works,
   annedalSlabs,

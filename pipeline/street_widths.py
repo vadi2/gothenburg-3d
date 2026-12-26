@@ -26,6 +26,8 @@ WIDEST = {"primary": 15, "secondary": 14, "tertiary": 13, "residential": 10, "un
 ONE_WAY_WIDEST = 11.0
 NARROWEST = {"primary": 6, "secondary": 5.5, "tertiary": 4.5, "residential": 3.6, "unclassified": 3.6}
 ONE_WAY_NARROWEST = 3.4
+VILLA, VILLA_LANE = 4.0, 3.0        # m: a street for both directions that is narrower than the first for most of its way is a lane between gardens or
+                                    # in the woods, and may be as narrow as the second
 REACH = 12.0                        # m, to either side
 SHARE = 0.4                         # of the places along a street that must have an edge
 SEEN = 3                            # places with an edge on either side, for a street that seldom has both at the same place
@@ -77,6 +79,8 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
             continue
         found.sort()
         w = found[int(len(found) * 0.4)]
+        if s["c"] == "residential" and not s.get("ow") and not s.get("no") and found[int(len(found) * 0.6)] < VILLA:
+            low, w = VILLA_LANE, found[len(found) // 2]
         if not low * 0.9 <= w <= high * 1.15 or s.get("ow") and w < s.get("ln", 0) * LEAST:
             continue
         widths[k] = max(low, min(high, w)), line.length
