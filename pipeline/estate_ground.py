@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/estate_ground.py RAW_DIR DATA_DIR PLACE    (needs what garden_paving.py needs; the photos go to RAW_DIR/orto-<year>)
 Source: Ortofoto 2017 to 2025 by Göteborgs Stad, CC0.
 garden_paving.py fits rectangles to drives of villas; here the pixels it finds paved are taken as they lie, for between blocks paths wind. In the shade of a block it knows nothing, but asphalt is less green
-than a lawn there too: SHADED. A house and what is laid by hand in the files of LAID is cut out; the streets of outskirts.js lie on top. Sand, gravel and slabs count as paved: trace them by hand, in one of those files.
+than a lawn there too: SHADED. The gardens and lawns along the walls look paved from above and are cut out: GARDENS. A house and what is laid by hand in the files of LAID is cut out; the streets of outskirts.js lie on top. Sand, gravel and slabs count as paved: trace them by hand, in one of those files.
 """
 import json, pathlib, subprocess, sys
 
@@ -31,7 +31,7 @@ UNDER_CARS = {"flatas-works": [[(-1571.4, 5044.8), (-1555.3, 5108.2), (-1540.8, 
 # Yards with a garden before each ground floor, whose beds and patios look paved from above: boxes round the yards
 GARDENS = {"flatas": [(-2437, 4968, -2380, 5060), (-2372, 4976, -2304, 5038), (-2258, 4982, -2226, 5082), (-2445, 5098, -2396, 5160), (-2378, 5082, -2330, 5162), (-2286, 5118, -2238, 5180),
                       (-2212, 4998, -2162, 5048), (-2220, 5098, -2172, 5182), (-2200, 4903, -2152, 4953)]}
-STRIP = 5.7          # m from a long wall: the gardens; in the shade the lawn or bed there, which every house has
+STRIP = 5.7          # m from a long wall: the gardens; before a wall that faces north, always in the shade, the lawn or bed that all houses of these places have there
 WALL = 13            # m: a shorter one is the end of a wing, with a path along it
 SHADED = 0.045       # (green - the mean of red and blue) / brightness in the middle photo, for what lies in the shade
 HOLE = 8             # m2: a smaller spot of green in it is a car or a lid
@@ -75,8 +75,8 @@ def outline(mask, x0, z0):
 
 
 def beside(houses):
-    """The strips along the long walls of the houses."""
-    out = []
+    """The strips along the long walls of the houses: all, and those before walls that face north."""
+    out, north = [], []
     for h in shapely.get_parts(shapely.union_all([h.buffer(0.2, join_style="mitre") for h in houses if h.area > 300])):
         xz = np.array(shapely.geometry.polygon.orient(h.simplify(2.5)).exterior.coords)  # the wall runs on over a step in it
         for a, b in zip(xz, xz[1:]):
@@ -84,7 +84,16 @@ def beside(houses):
             if long > WALL:
                 away = np.array([b[1] - a[1], a[0] - b[0]]) / long * STRIP
                 out.append(shapely.Polygon([a, b, b + away, a + away]))
-    return shapely.union_all(out)
+                if away[1] < -0.8 * STRIP:
+                    north.append(out[-1])
+    return shapely.union_all(out), shapely.union_all(north)
+
+
+def hedged(place):
+    """The gardens between two hedges of the same yard, from the path to the wall: some are deeper than STRIP."""
+    dump = "const m = await import(process.argv[1]); console.log(JSON.stringify(m.HEDGES))"
+    hedges = json.loads(subprocess.run(["node", "--input-type=module", "-e", dump, str(HERE.parent / "src/yards" / f"{place}-yards.js")], capture_output=True, text=True, check=True).stdout)
+    return [shapely.MultiPoint([*a, *b]).convex_hull.buffer(0.5) for a, b in zip(hedges, hedges[1:]) if np.hypot(*np.subtract(a[1], b[1])) < 14]
 
 
 def by_hand(place):
@@ -102,8 +111,12 @@ def main(raw, data, place):
     houses = [shapely.Polygon(np.reshape(r, (-1, 2)) / [10, -10], [np.reshape(h, (-1, 2)) / [10, -10] for h in holes]) for r, *holes in (b["r"] for b in json.loads((data / "buildings.json").read_text())["buildings"])]
     houses = [h.buffer(0) for h in houses if h.intersects(area)]
     read = [paved(raw, *b) for b in boxes]
-    strips = beside(houses)
-    beds = strips.intersection(shapely.union_all([*(shade for _, shade in read), *(shapely.box(*b) for b in GARDENS.get(place, []))])).buffer(-0.3).buffer(0.3)
+    beds = shapely.Polygon()
+    if place in GARDENS:
+        walls, north = beside(houses)
+        yards = shapely.union_all([shapely.box(*b) for b in GARDENS[place]])
+        shade = shapely.union_all([s for _, s in read])
+        beds = shapely.union_all([walls & yards, (north & shade).buffer(-0.3).buffer(0.3), *hedged(place)])
     away = shapely.union_all([*houses, beds, by_hand(place), *map(shapely.Polygon, NOT_THERE.get(place, []))])
     ground = shapely.union_all([*(g for g, _ in read), *(shapely.Polygon(r).intersection(area) for r in UNDER_CARS.get(place, []))])
     ground = ground.buffer(0.3).buffer(-0.3).difference(away)
