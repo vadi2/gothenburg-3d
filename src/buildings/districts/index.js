@@ -146,6 +146,7 @@ import * as lindholmen from './lindholmen.js';
 import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
 import * as banersgatan from './banersgatan.js';
+import * as koljan from './koljan.js';
 import * as rya from './rya.js';
 import * as ryaSewage from './rya-sewage.js';
 import * as ryaTanks from './rya-tanks.js';
@@ -307,6 +308,7 @@ const DISTRICTS = [
   tolered,
   gamlaMasthugget,
   banersgatan,
+  koljan,
   gamlestaden,
   garda,
   graberget,

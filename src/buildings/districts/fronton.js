@@ -1,6 +1,6 @@
 // A raised middle on a long front: the wall goes on above the eaves under a gable of any outline, with pilasters down the wall and an open lantern on top,
 // as on kvarteret Standaret and Vagnborgen at Karl Johanstorget. A look asks for them with `frontons`, a list of
-//   at: [x, y] near the wall (houses that share a look pass over those further than 3 m from their own walls), bays: how many windows wide, storey: 1 for one more row of windows above the eaves,
+//   at: [x, y] near the wall (houses that share a look pass over those further than 3 m from their own walls), yard: 1 for a wall round a closed yard, bays: how many windows wide, storey: 1 for one more row of windows above the eaves,
 //   gable: [[share of half the width, metres], …] from the edge up to the top, deep: how far the roof behind it goes back, wall: a colour of its own, edge: that of the board along its edge,
 //   pilasters: { at: [bay, …] counted from the edge, foot: metres above the ground floor's floor, wide, col }, sheet: colour of its roof, or tiles: the same for one of tiles,
 //   lights: windows in the gable, [metres from the middle, foot above its foot, width, height], or half-round ones, [metres from the middle, foot, radius],
