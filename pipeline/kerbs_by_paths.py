@@ -6,7 +6,7 @@ build_city.py calls fix() if data-raw has the file.
 data-raw holds kerbs.json of extract_layout.py.
 
 street_widths.py gives a street the width that it has along most of its length, the same to both sides of its middle. Where only one kerb is
-known, where the edge has another code in the city's base map, or where there was no survey at all, the street then lay over the cycle path beside
+known, where the edge is that of an island or a yard, or where there was no survey at all, the street then lay over the cycle path beside
 it. Here the edge on the side of the path goes to where it was measured, or, where the city has not measured at all (Mölndal), to where the path begins.
 The other edge stays, or comes nearer if it was measured there too. So the middle moves, and what is joined to it. Only a street that would then be
 too narrow to drive on goes further out on the other side, as far as it has to and at most up to the kerb there.
