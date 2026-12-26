@@ -1,5 +1,5 @@
 // Doors, gateways and the window bays they take.
-import { STONE, MODERN, ENTRANCES, PLAIN, DRESSED } from './styles.js';
+import { STONE, MODERN, ENTRANCES, PLAIN, DRESSED, baysOf } from './styles.js';
 
 const SURROUND = 0.26; // width of the stone around a gateway
 
@@ -94,7 +94,7 @@ export function houseDoors(r, soil, bay, rnd, clear) {
     for (let i = 0; i < n; i += 2) {
       const k = (i + 2) % n, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
       if (L <= best || (round && (dx * fx + dy * fy) / L > -0.7)) continue;
-      const bays = Math.floor(L / bay + 0.25);
+      const bays = baysOf(L, bay);
       if (!bays) continue;
       const along = soil(i, bays), roll = (rnd * 131 + L * 0.37) % 1, b = deep ? Math.floor(roll * bays) : doorBay(bays, along, roll);
       if (b >= 0 && ((!deep && clear(i, b, bays)) || freeBay(b, [], bays, 0, along, (o) => clear(i, o, bays), deep ? farBelow : undefined) >= 0)) { best = L; at = i; }
@@ -120,13 +120,14 @@ export function facing(r, [east, north], among = null) {
 }
 
 /** Walls with doors in an outbuilding: the end of a garage, one or both long sides of a row, the long side of a shed.
- * lane: [east, north] to the street, if known: garages with doors on one side open towards it. clear(i): is there room in front of wall i? */
-export function shedDoors(r, { garage, row, area, rnd, lane, clear = () => true }) {
+ * lane: [east, north] to the street, if known: garages with doors on one side open towards it. clear(i): is there room in front of wall i? soil(i): how far the ground there lies over the floor: better a door above it. */
+export function shedDoors(r, { garage, row, area, rnd, lane, clear = () => true, soil = () => 0 }) {
   const n = r.length, len = [];
   for (let i = 0; i < n; i += 2) len.push(Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]));
   const walls = (fits) => len.flatMap((l, i) => (fits(l) ? [2 * i] : []));
   const pick = (among) => {
-    const free = among.filter(clear), some = free.length ? free : among;
+    const free = among.filter(clear), above = free.filter((i) => soil(i) < 0.15);
+    const some = above.length ? above : free.length ? [free.reduce((a, b) => (soil(b) < soil(a) ? b : a))] : among;
     return some.length ? [garage && lane ? facing(r, lane, some) : some[Math.floor(rnd * 997) % some.length]] : [];
   };
   const longest = Math.max(...len), long = walls((l) => l > longest * 0.8);
