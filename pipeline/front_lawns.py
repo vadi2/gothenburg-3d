@@ -1,4 +1,4 @@
-"""Small lawns between house and pavement in the inner city, and a square of slabs, where inner_yards.py finds only scraps (T42).
+"""Small lawns between house and pavement in the inner city, and a square of slabs, where inner_yards.py finds only scraps (T42), and one yard in Brämaregården (T43).
 Outlines read off the city's aerial photo of 2025 (Göteborgs Stad, CC0).
 
 Usage: python3 -I pipeline/front_lawns.py [DATA_DIR]   (default: public/data)
@@ -23,8 +23,19 @@ AREAS = [
     ("garden", [(577.5, 1060.4), (581.9, 1060.4), (581.2, 1070.6), (576.6, 1070.6)]),  # not over (580, 1060): src/features/people.js would take the whole 40 m square for a park
     # the corner of Götabergsgatan
     ("garden", [(203.2, 713), (205, 712.4), (210.5, 720.5), (214.8, 729), (214.3, 731), (210.5, 731.6), (207.8, 729.8), (209.5, 726.5), (208.2, 722)]),
+    # Brämaregården, the largest yard: too wide for inner_yards.py to take for one (T43)
+    ("garden", [(-1149.5, -1236), (-1138, -1235), (-1136, -1228.5), (-1128, -1228), (-1126, -1212), (-1150, -1212), (-1151, -1225)]),
+    ("garden", [(-1143.5, -1264), (-1137, -1262), (-1136, -1238), (-1142, -1238)]),
+    ("court", [(-1119, -1262), (-1086.5, -1261), (-1087.5, -1238.5), (-1119, -1238.5)]),  # gravel under the trees of the preschool
+    ("garden", [(-1124, -1237), (-1066, -1236), (-1065, -1225), (-1124, -1226)]),
+    ("garden", [(-1065, -1258), (-1047, -1257), (-1045.5, -1246), (-1047, -1236), (-1043.5, -1224), (-1064, -1222)]),
+    ("garden", [(-1044, -1257), (-1024, -1257), (-1022, -1250), (-1037, -1224), (-1041, -1226), (-1044.5, -1237), (-1042.8, -1246)]),
     # Stora Nygatan's little square
     ("plaza", [(303, 308), (311, 312.5), (322, 312.5), (331, 309), (337, 312), (336, 318), (329, 326), (318, 337), (308.5, 337), (307.5, 322)]),
+    # between the houses and the pavement on Stampgatan, where the grid has the grass of the river bank
+    ("plaza", [(837.5, -60), (884, -60), (884, -51.5), (837.5, -51)]),
+    # before the café at the park, where the terrain's grid has half the grass of the park
+    ("plaza", [(22, 796), (34, 793.6), (36.7, 798.8), (42.3, 820.5), (41.8, 823.7), (38.1, 826.1), (30, 828.6)]),
     # Mölndal, before the yellow house at (2415, 3745), between the paved ways to its doors, off the photo of 2021 (T59)
     ("garden", [(2390.5, 3759.2), (2395.4, 3757.7), (2396.6, 3761.2), (2393.2, 3762.6), (2391, 3761.5)]),
     ("garden", [(2397.5, 3757), (2405, 3754.7), (2406.7, 3758.6), (2398.5, 3761)]),
@@ -61,7 +72,7 @@ def main(data):
         new += [{"r": [dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors)], "c": kind, "new": 1} for p in parts]
 
     def stays(item):
-        if item.get("yard") not in (1, 2, 3) and not (item.get("new") and item["c"] in ("garden", "plaza")):
+        if item.get("yard") not in (1, 2, 3) and not (item.get("new") and item["c"] in ("garden", "plaza", "court")):
             return True
         g = shape(item["r"])
         return g.intersection(all_of_it).area < 0.4 * g.area
