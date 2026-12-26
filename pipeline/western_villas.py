@@ -139,7 +139,8 @@ def joined(lines):
     """One house of the survey whose outline comes in pieces that are not closed: where the end of one is near another, they are taken to meet."""
     ends = [q for c in lines for q in (c[0], c[-1])]
     links = [shapely.LineString([a, min((b for b in ends if 0 < math.dist(a, b) < 12), key=lambda b: math.dist(a, b), default=a)]) for a in ends]
-    return biggest(shapely.unary_union(list(shapely.polygonize(list(shapely.node(shapely.union_all([*map(shapely.LineString, lines), *links])).geoms)).geoms)))
+    closed = shapely.polygonize(list(shapely.node(shapely.union_all([*map(shapely.LineString, lines), *links])).geoms)).geoms
+    return biggest(shapely.unary_union(list(closed))) if closed else shapely.Polygon(lines[0])  # one piece with its ends far apart: straight from one to the other, as measure_heights.py has it
 
 
 def parts(whole, courts, cuts):
