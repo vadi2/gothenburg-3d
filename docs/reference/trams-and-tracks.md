@@ -92,6 +92,7 @@ Whoever is up there asks with their height: `ctx.platformAt(x, z, y)`; without o
 (`src/features/trams/beyond.js`), and come back on the track beside. Not at (-3973, -677): there a tunnel follows after 180 m that the data leaves out. The line to Frölunda by Axel Dahlströms torg
 and a track near Linnéplatsen were closed to trams since the first version ("a car park", "a house"); nothing stands on them now, so trams run there too. Still without trams: the track
 northwards over Slakthusgatan (2272, -2538), a single track in the map that is drawn in one direction only. No wires out there yet. Test: `tests/trams-beyond.mjs`.
+
 **Shelters**: a stop within 10 m of a shelter of the map, on the same side of the street, gets none of the game's own (`street-details.js`); 81 stood within 5 m of one before.
 
 ## Railway beds from above
