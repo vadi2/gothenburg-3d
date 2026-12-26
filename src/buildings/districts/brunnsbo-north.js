@@ -3,6 +3,7 @@
 import { LAMELLA, PLAIN } from '../styles.js';
 import { WALLED, across } from '../../yards/brunnsbo-rows.js';
 import { settleVillas } from './brunnsbo-hills.js';
+import { NORTH_LANES } from './north-lanes.js';
 import { boxMiddle, houseAt, nameLooks, settleHouses } from './settle.js';
 
 const PALE = '#e4e2da', FRAME = '#ecebe5', TILES = '#414a54', LOW = 31; // one roof for a whole row; dm: the eaves, measured as 29, and 2 more for the floor that lies above the ground here
@@ -40,7 +41,7 @@ const ROOFS = [
 /** The panels alone, for tests/solar-panels.mjs. */
 export const PANELS = ROOFS.filter((r) => r[3]).map(([x, z, , solar]) => [x, z, solar]);
 
-/** Sets the looks of the row houses and their garages, and the roofs, panels and walls of the villas. */
+/** Sets the looks of the row houses, the side of the garages' gates, and the roofs, panels and walls of the villas. */
 export function settle(buildings) {
   const placed = settleHouses(buildings, HOUSES, LOOKS);
   let homes = 0;
@@ -56,5 +57,12 @@ export function settle(buildings) {
   const flats = buildings.find((b) => b.c === 'apartments' && houseAt([[259, -3339]], b.r[0]));
   if (flats) flats.c = 'detached';
   settleVillas(buildings, [0, -3450, 1003, -3130], ROOFS);
+  for (const b of buildings) {
+    if (b.c !== 'garage' && b.c !== 'garages') continue;
+    const lane = houseAt(NORTH_LANES, b.r[0]);
+    if (!lane) continue;
+    const turn = lane[2] * Math.PI / 180;
+    b.lane = [Math.sin(turn), Math.cos(turn)];
+  }
   return placed + homes;
 }
