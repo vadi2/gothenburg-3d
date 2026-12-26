@@ -5,7 +5,7 @@ All of it is built by `pipeline/mapped_places.py` from one short file for each p
 
 | place | x, z | houses |
 |---|---|---|
-| `glasberget` | 4000 to 5000, 5425 to 6110: Glasberget, Ryet, the works by Grevedämmet | 305, of which 117 garages and sheds |
+| `glasberget` | 4000 to 5000, 5425 to 6110: Glasberget, Ryet, the works by Grevedämmet | 305, of which 118 garages and sheds |
 
 ## From open data
 - **Outlines**: Overture Maps (OpenStreetMap, sheds mostly from satellite pictures). Under 12 m2 left out.
@@ -16,9 +16,9 @@ All of it is built by `pipeline/mapped_places.py` from one short file for each p
 
 ## Made up, by lot from the place of each house
 - **All colours, materials and roofs**, and the height of a storey (2.75 m). Where the map has no number of storeys: one or two for a villa, two for flats. The flats of one street are alike.
-- Doors: on the wall towards the street of the address, a second one to the garden. Paths and drives go from there to the street the shortest way clear of all houses; a third of them are of gravel.
+- Doors: on the wall towards the street of the address, if no other house stands before it; a second one to the garden. Paths and drives go from there to the street, or to a footpath, clear of all houses; a third of them are of gravel. A few houses have none, where no such way of 45 m was found.
 - Hedges, as `build_outskirts.py` makes them up closer to the city.
-- A narrow outline longer than 17 m is taken for a row of garages. On a slope it goes down in steps.
+- A narrow outline longer than 17 m, up to 7.6 m wide, is taken for a row of garages. On a slope it goes down in steps.
 - Halls on industrial land: 4.4 to 6.4 m high, with tarmac for 16 m around them.
 - At each preschool one playground, in the widest open spot of its yard.
 - How many cars stand in the car parks.
