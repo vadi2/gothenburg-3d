@@ -27,7 +27,8 @@ The rest of the western wing, the middle with the clock tower, the wing east of 
 - **Seen in the city's photo of 2025:** the black sheet and the orange tiles, chimneys, the way with its two rows of parked cars, eight flagpoles, slabs before the southern portal, the porch in the north.
 - **Written in the museum's book,** page 328: three storeys in the middle, a clock tower, a way through between two rich portals.
 - **Seen in a photo on Wikimedia Commons,** looked at only: the southern front, cream below and yellow above, nine axes in the middle, arched windows at the ground, red frames, the broad cream band under the eaves.
-- **A guess:** the northern front, which has the same windows as the southern one; the columns of its porch; the walls and windows of the orange wing; the walls of the annex and the sheds.
+- **Seen in a photo from the air** that the landlord shows, looked at by T61: the orange wing towards the park, one row of arched windows and doors in dark red over a foot of granite, like the last wing north of it.
+- **A guess:** the northern front, which has the same windows as the southern one; the columns of its porch; the side of the orange wing to the wood, and how many doors there are to the park; the walls of the annex and the sheds.
 - **Not there yet:** the dials of the clock.
 
 ## The quays north of z 2500

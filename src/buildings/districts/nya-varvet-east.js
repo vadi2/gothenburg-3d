@@ -1,6 +1,6 @@
 // The middle of Långa längan at Nya Varvet with its clock tower, and the wing that goes on under orange tiles, x -4500 to -4327 and z 2492 to 2604 (pipeline/nya-varvet-east.json, T70), Ankarhuset on the hill, and the two homes north of it. The western wing is in nya-varvet.js.
 // Outlines and eaves are the city's survey, the roofs its aerial photo of 2025. Storeys, tower and the two portals: the city museum's book on its old houses. The front to the south, its colours and windows: a photo on
-// Wikimedia Commons, looked at only. The front to the north has the same rows of windows, which is a guess but for its porch, and so are the walls of the orange wing. docs/reference/nya-varvet.md
+// Wikimedia Commons, looked at only. The front to the north has the same rows of windows, which is a guess but for its porch, and so is the southern side of the orange wing; its northern one is after a photo from the air that the landlord shows, looked at only (T61). docs/reference/nya-varvet.md
 import { LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { houseAt, nameLooks, settleHouses } from './settle.js';
 
@@ -39,10 +39,11 @@ const upright = (u, wide, high) => [u, -1, wide, high + 1, CREAM];
 const dress = (to, porch) => ({ to, min: 20, parts: [{ from: 0, upto: 1, plates: [upright(0.022, 1.5, 11.4), upright(0.978, 1.5, 11.4),
   ...(porch ? [] : [0.45, 0.55].map((u) => upright(u, 0.6, 4.9)))] }] });
 
-/** The eastern wing: two low rows of windows, the lower one under the floor that `base` in extrude.js means, for the ground beside it lies 1 to 1.7 m deeper; every ninth is a door. */
-const AXIS = every(27, 3.2, 3.42);
-const low = (to) => ({ kind: 'rows', to, min: 20, wall: YELLOW, foot: -3.2, frame: RED, ledges: [[-3.2, 1.6, 0.05, STONE]], rows: [
-  { y: 0.1, w: 1.1, h: 1.2, sill: CREAM, at: AXIS.filter((_, i) => i % 9 !== 4) }, { ...PLAIN_DOOR, y: -0.2, at: AXIS.filter((_, i) => i % 9 === 4) }, { y: 3.2, w: 1.1, h: 1.35, sill: CREAM, at: AXIS }] });
+/** The eastern wing: one row of arched windows in dark red over a high foot of granite, level with those of its northern half (nya-varvet-quays.js). The ground beside it lies 1 to 1.7 m under the floor. Three doors to the park. */
+const AXIS = every(27, 3.2, 3.42), WINE = '#642a24', PARK = [-0.71, 0.71], WOODS = [0.71, -0.71], DOORS = [4, 13, 22].map((i) => AXIS[i]);
+const arched = (to, doors) => ({ kind: 'rows', to, min: 20, wall: YELLOW, foot: -3.2, frame: WINE, ledges: [[-3.2, 4.5, 0.045, STONE]], rows: [
+  { y: 2.6, w: 1.2, h: 1.1, arch: 1, sill: STONE, at: AXIS.filter((u) => !doors.includes(u)) },
+  { y: 0, w: 1.5, h: 2.5, bars: 22, cross: 1, at: doors }, { y: 1.67, w: 1.5, h: 0.8, arch: 1, cross: 1, at: doors }] }); // so many bars make a door of planks, under its light
 
 // The tower on the ridge, black: eight sides, a crown and an open lantern, in metres above the ground; its posts and its pole are in src/yards/far-yards-nya-varvet.js.
 const TOWER = [-4445.7, 2579.6];
@@ -73,7 +74,7 @@ const WORDS = [[-4390.2, 2705.6, 'UD@-0.1:5.6'], [-4407.9, 2694.9, 'P']];
 const { LOOKS, named } = nameLooks('nvEast', [
   [-4478.2, 2592.4, wing(1)], [-4416.5, 2569, wing(0, { chimneys: stacks([0.52, 0.72]) })],
   [-4447.3, 2580.7, { ...plaster, art: [...middle(SOUTH), ...middle(NORTH)], dress: { fronts: [dress(SOUTH), dress(NORTH, 1)] }, tower, chimneys: stacks([0.1, 0.26, 0.35]) }],
-  [-4365.9, 2529.6, { style: LAMELLA, walls: [YELLOW], plain: 1, shut: 1, lights: 0, roof: 'gabled', pitch: 0.55, felt: '#c07a56', art: [low([-0.71, 0.71]), low([0.71, -0.71])] }],
+  [-4365.9, 2529.6, { style: LAMELLA, walls: [YELLOW], plain: 1, shut: 1, lights: 0, roof: 'gabled', pitch: 0.55, felt: '#c07a56', art: [arched(PARK, DOORS), arched(WOODS, [])] }],
   [-4461.6, 2859.5, ankar],
   [-4390.2, 2705.6, wood(WHITE, { pitch: 0.55, sheet: '#aab5b8' })], [-4407.9, 2694.9, wood(FALU, { felt: '#55504d', tiles: 1 })], [-4402.2, 2717.7, { style: PLAIN, walls: [FALU], roof: 'gabled', pitch: 0.4, sheet: '#775548', gates: [-0.33, 0.94] }], [-4388, 2727.7, wood(FALU, tiled('#6a4a3f'))],
   [-4469.9, 2809, plainWalls(tiled('#b08c82', 0.3))], [-4469.2, 2802.2, plainWalls(flatRoof('#59615f'))],
