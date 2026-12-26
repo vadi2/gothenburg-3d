@@ -18,13 +18,12 @@ export const SISJON = [
   // The white hall and its office on the corner; the new halls and offices with solar cells
   [-1239.7, 6458.9, { style: MODERN, walls: [WHITE], brick: 0, roof: 'flat', cap: WHITE, grounded: 1 }],
   [-1084.2, 6707.4, sheet(DARK, { solar: { at: [[-1107, 6712.8, -1064.5, 6712.8, 7.5]] } })],
-  [-1194.8, 5942.9, sheet(GREY, { solar: { at: [[-1202, 5930.5, -1192, 5961, 7], [-1194, 5932, -1184, 5958, 7]] } })],
+  [-1194.8, 5942.9, sheet(GREY, { solar: { at: [[-1202, 5930.5, -1192, 5961, 7], [-1194.6, 5933, -1185.6, 5957, 5.4]] } })],
   [-1890.3, 6118.6, sheet(GREY, { solar: { at: [[-1892.5, 6113.8, -1882.7, 6113.8, 5], [-1897, 6132.5, -1884.5, 6132.5, 7]] } })],
-  [-1699.8, 6695.2, office(WHITE, { solar: { at: [[-1746, 6686, -1653, 6686, 9], [-1712, 6702.5, -1664, 6702.5, 8]] } })],
+  [-1699.8, 6695.2, office(WHITE, { solar: { at: [[-1746, 6687.5, -1653, 6686, 9], [-1712, 6702.5, -1664, 6704, 8]] } })],
   // Offices of red brick under dark felt along the wood
   [-1803.5, 6478.8, office(BRICK)], [-1939.7, 6624.6, office(BRICK)],
-  [-1785, 6395, office(BRICK, { solar: { at: [[-1810, 6392, -1773, 6393.5, 8], [-1811.5, 6404, -1775, 6405.5, 8]] } })],
-  [-1769.3, 6451.1, office(BRICK, { solar: { at: [[-1767, 6423.6, -1767, 6442.4, 15]] } })],
+  [-1769.3, 6451.1, office(BRICK, { solar: { at: [[-1811, 6396.8, -1775, 6400, 6], [-1811.5, 6404.6, -1776, 6406.6, 7], [-1767, 6423.6, -1767, 6442.4, 15]] } })],
   // The office of four pavilions under hipped roofs
   [-1546.5, 6479.7, HIPPED], [-1527.6, 6470.1, HIPPED], [-1490.8, 6472.1, HIPPED], [-1472.1, 6462.4, HIPPED],
   // The shop in the west and the round tower of glass on its corner
