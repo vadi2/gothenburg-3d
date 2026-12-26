@@ -2,6 +2,8 @@
 // Where each thing stands is seen; which sort it is, is a guess from above for all but the tower and the swings.
 import { box } from './hogsbo-play.js';
 import { onGround } from './skar-play.js';
+import { ESTATE_GROUND, ESTATE_YARDS } from './slatta-damm-estate.js';
+import { WASTE_GROUND } from './slatta-damm-waste.js';
 import { NORTH_GROUND, NORTH_YARDS } from './slatta-damm-north-play.js';
 
 /** A soft island `w` by `d` metres round (x, z). */
@@ -25,10 +27,10 @@ export const SLATTA_GROUND = [
   ['pink', box(-2002.8, -2506.2, -1996.8, -2498.6)],
   ['teal', [[-2003, -2498.4], [-1996.8, -2498.4], [-1996.8, -2491.6], [-2008.2, -2491.8], [-2008.6, -2496.8], [-2003, -2496.8]]],
   ['sand', box(-2027.4, -2491.8, -2022.8, -2483.6)], ['sand', box(-2022.6, -2487.8, -2014.4, -2483.4)],
-  ...NORTH_GROUND,
+  ...NORTH_GROUND, ...ESTATE_GROUND, ...WASTE_GROUND,
 ];
 const THINGS = [
   ['tower', -2022.8, -2499, 0.3, 0.6, 1], ['tower', -2018, -2499.4, 2.6, 0.3, 1], ['nest', -2005.6, -2494.6, 1.5, 0.4, 2], ['swings', -1999.8, -2494.8, 0, 0.6, 2],
   ['rocker', -1999.6, -2504.2, 0.4, 0.3, 1], ['sandpit', -2025.1, -2487.7, 0, 0.5, 3], ['rocker', -2019.6, -2485.8, 1.2, 0.7, 0], ['logs', -2018.4, -2490.4, 0, 0.5, 3],
 ];
-export const slattaPlay = (ctx) => [[-2012, -2497, 20, THINGS], ...NORTH_YARDS].map(([x, z, r, things]) => ({ x, z, r, edge: [], things: onGround(ctx, things) }));
+export const slattaPlay = (ctx) => [[-2012, -2497, 20, THINGS], ...NORTH_YARDS, ...ESTATE_YARDS].map(([x, z, r, things]) => ({ x, z, r, edge: [], things: onGround(ctx, things) }));
