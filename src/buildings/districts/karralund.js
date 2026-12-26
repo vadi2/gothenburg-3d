@@ -599,7 +599,7 @@ const DOORS = [
 ];
 
 // Where the walls of Stora Torp begin, metres above the sea in the game, whose ground lies 2.2 m lower here than in the survey: its roofs lie level, though the ground falls four metres to the east.
-const TORP_FLOORS = [
+export const TORP_FLOORS = [
   [3108, 902, 34.7], [3120, 899, 34.7], [3104, 910, 34.7], [3113, 911, 34.7], [3122, 909, 34.7], [3111, 896, 34.7], [3125, 911, 34.7], [3114, 916, 34.7], [3125, 898, 33.2], [3130, 903, 32.7], [3134, 889, 31.4], [3139, 903, 30.8], [3139, 918, 31], [3132, 926, 32.6], [3129, 889, 32.2], [3135, 916, 32.2], [3130, 919, 32.7], [3127, 885, 32.7], [3134, 920, 32.7],
 ];
 

@@ -25,6 +25,7 @@ import { PANELS as KROKSLATT } from '../src/buildings/districts/krokslatt-roofs.
 import { HOUSES as FLOORS_KROKSLATT } from '../src/buildings/districts/krokslatt-ground.js';
 import { TileBuffer } from '../src/buildings/tile-buffer.js';
 import FLOORS_KARRALUND from '../src/buildings/districts/floors-karralund.js';
+import { TORP_FLOORS } from '../src/buildings/districts/karralund.js';
 import FLOORS_DELSJON from '../src/buildings/districts/floors-delsjon.js';
 import FLOORS_GARAGES from '../src/buildings/districts/floors-garages.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
@@ -91,7 +92,7 @@ check(n[1] > 0 && n[2] > 0 && n[0] === 0, 'and turned up and to the south, as it
 check(solarFields(HOUSE, '-3:3,-3:-1', { kind: 'flat' }).length === 0, 'none on a flat roof');
 
 PANELS.push(...BRUNNSBO, ...BRACKE);
-FLOORS.push(...FLOORS_KARRALUND);
+FLOORS.push(...FLOORS_KARRALUND, ...TORP_FLOORS);
 FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
 FLOORS.push(...FLOORS_GARAGES);
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
