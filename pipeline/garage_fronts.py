@@ -1,7 +1,8 @@
 """Which way the garages of the places of western_villas.py open: `way` in the lists that far_houses.py puts together, degrees from east over north (T69).
 
 Usage: python3 -I pipeline/garage_fronts.py RAW_DIR DATA_DIR [PLACE]   (all places, or one; after western_villas.py, whose photo in RAW_DIR/west it reads)
-Then:  python3 -I pipeline/far_houses.py RAW_DIR DATA_DIR lists
+Then:  python3 -I pipeline/far_yards.py RAW_DIR DATA_DIR PLACE   for places with "source": "overture": it gives the garages without a `way` that of their drive (T62)
+       python3 -I pipeline/far_houses.py RAW_DIR DATA_DIR lists
 
 No open map has the drives out there. The city's aerial photo of 2025 has: a garage opens where the ground before a wall is paved, not where a lawn, a hedge or another house begins.
 Asked are only the walls that shedDoors() in src/buildings/openings.js would choose from. A garage whose walls differ too little gets none and opens at an end by lot, as before.

@@ -15,6 +15,7 @@ import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from build_outskirts import STREETS, gardens
+from garage_fronts import GARAGE, walls
 from western_villas import places
 
 URL = "https://api.openstreetmap.org/api/0.6/map.json?bbox={},{},{},{}"
@@ -194,9 +195,12 @@ def main(raw, data, name):
         else:
             near = np.array(shapely.ops.nearest_points(g, goal)[1].coords[0])
             to = (near - middle) / max(1e-6, np.hypot(*(near - middle)))
+            gates = walls(g) if b["c"] in GARAGE else []  # the game puts them nowhere else
+            if gates:
+                to = max((way for _, _, way in gates), key=lambda way: way @ to)
+                b["way"] = round(math.degrees(math.atan2(to[1], to[0]))) % 360
         side, at = max(sides, key=lambda s: (s[1] - middle) @ to / np.hypot(*(s[1] - middle)))
         out = (at - middle) / np.hypot(*(at - middle))
-        b.setdefault("way", round(math.degrees(math.atan2(out[1], out[0]))) % 360)  # its gate comes where the drive is
         half = side / 2 * (1 - 0.4 / np.hypot(*side))
         reach = next((d for d in np.arange(0, DRIVE + 0.1, 0.5) if goal.intersects(shapely.Point(at + out * d).buffer(0.6))), None)
         if reach is None:  # nothing straight ahead: a bent drive to what is nearest
