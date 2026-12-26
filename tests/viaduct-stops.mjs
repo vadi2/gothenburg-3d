@@ -70,6 +70,14 @@ try {
   });
   check('a bridge over a platform is not raised by it', over.length > 0 && over.every((d) => d === 0), `${over.length} places, ${over.filter(Boolean).length} raised`);
 
+  // The masts of the wires on a viaduct stop who rides up there, not who rides in the street below.
+  const masts = await city.page.evaluate(() => {
+    const { ctx } = window.__game, high = ctx.catenary.masts.items.map(({ x, z }) => ({ x, z, low: ctx.groundAt(x, z), y: ctx.bridges.trackAt('tram', x, z, 3.5) })).filter((m) => m.y > m.low + 3);
+    const hits = (y) => high.filter((m) => ctx.postAt(m.x, m.z, 0.3, undefined, undefined, y(m))?.kind === 'mast').length;
+    return { all: high.length, up: hits((m) => m.y), down: hits((m) => m.low) };
+  });
+  check('masts on a viaduct are solid up there only', masts.all > 30 && masts.up === masts.all && masts.down === 0, `of ${masts.all}, ${masts.up} stop a wheel up there and ${masts.down} in the street below`);
+
   const twice = await city.page.evaluate(async () => {
     const { ctx } = window.__game, { buildings } = await ctx.load('buildings'), real = buildings.filter((b) => b.c === 'shelter').map((b) => b.r[0]);
     const own = ctx.posts.filter((p) => p.kind === 'shelter').flatMap((p) => p.items), close = ({ x, z }, r) => r.some((_, i) => i % 2 === 0 && Math.hypot(r[i] / 10 - x, -r[i + 1] / 10 - z) < 3);

@@ -231,6 +231,8 @@ for (const [file, least] of [['backa-works', 800], ['backa-river', 200]]) {
   const inWall = blocks.filter(([x, z, long, wide, , turned]) => { const a = (turned * Math.PI) / 180, [u, v] = [Math.cos(a), -Math.sin(a)]; return [-0.48, 0, 0.48].some((k) => [-0.45, 0.45].some((q) => inHouse(x + u * long * k - v * wide * q, z + v * long * k + u * wide * q))); });
   check(!inWall.length, `nothing on the ground stands in a wall${inWall.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
 }
+const { SORTS, PAINTS } = await import('../src/yards/play-models.js'), toy = far('PLAY'), unmade = toy.filter(([sort, x, z, rot, luck, paint]) => !SORTS[sort] || !PAINTS[paint] || ![x, z, rot, luck].every(Number.isFinite));
+check(toy.length > 40 && !unmade.length, `each of their ${toy.length} swings and climbing frames has its sort and its paint: without one the yards round it are never made${unmade.map((p) => ` ${p}`)}`);
 const wrongDecks = far('DECKS').filter(({ ring, rows, high }) => {
   const on = baysOf(rows), corner = ([x, z]) => everyHouse.some(({ deck, xz }) => deck && xz.some((v, i) => i % 2 === 0 && Math.hypot(v - x, xz[i + 1] - z) < 0.2));
   return !(high > 0) || !on.length || !ring.every(corner) || narrow(rows).length || on.some((a, i) => ![-2.7, 2.7].every((d) => pointInRing(a.x + a.ax * d, a.z + a.az * d, ring.flat())) || on.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2));
