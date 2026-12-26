@@ -28,6 +28,7 @@ import * as easternEdge from './eastern-edge.js';
 import * as bjorkekarrVillasEast from './bjorkekarr-villas-east.js';
 import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
+import * as easternSheds from './eastern-sheds.js';
 import * as entrances from './entrances.js';
 import * as entrancesSouthEast from './entrances-south-east.js';
 import * as pathDoors from './path-doors.js';
@@ -70,6 +71,9 @@ import * as stensjonFar from './stensjon-far.js';
 import * as grimmeredFlats from './grimmered-flats.js';
 import * as grimmeredHill from './grimmered-hill.js';
 import * as grimmeredDealer from './grimmered-dealer.js';
+import * as grimmeredGates from './grimmered-gates.js';
+import * as grimmeredSchool from './grimmered-school.js';
+import * as nyaVarvetEast from './nya-varvet-east.js';
 import * as hisingenFloors from './hisingen-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
@@ -144,8 +148,10 @@ import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
+import * as banersgatan from './banersgatan.js';
 import * as rya from './rya.js';
 import * as ryaSewage from './rya-sewage.js';
+import * as ryaTanks from './rya-tanks.js';
 import * as ryaWorks from './rya-works.js';
 import * as bifrost from './bifrost.js';
 import * as gruvgatan from './gruvgatan.js';
@@ -154,6 +160,8 @@ import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
 import * as gulmarevagenNorth from './gulmarevagen-north.js';
 import * as tuveWorks from './tuve-works.js';
+import * as tuvevagenVillas from './tuvevagen-villas.js';
+import * as tuvevagenWorks from './tuvevagen-works.js';
 import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as slattaDammNorth from './slatta-damm-north.js';
 import * as slattaDammWorks from './slatta-damm-works.js';
@@ -184,6 +192,7 @@ import * as majornaParts from './majorna-parts.js';
 import * as lunden from './lunden.js';
 import * as lundenHill from './lundenHill.js';
 import * as lundenPark from './lundenPark.js';
+import * as lundenPatio from './lundenPatio.js';
 import * as newTown from './new-town.js';
 import * as fiskhamnen from './fiskhamnen.js';
 import * as masthugget from './masthugget.js';
@@ -300,6 +309,7 @@ const DISTRICTS = [
   hisingenFloors, // only ground floors, and a few heights
   tolered,
   gamlaMasthugget,
+  banersgatan,
   gamlestaden,
   garda,
   graberget,
@@ -307,6 +317,7 @@ const DISTRICTS = [
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
   nyaVarvet, // likewise
+  nyaVarvetEast,
   pavelund, // likewise
   hagenEdge, // likewise
   hagenWest, // likewise
@@ -315,10 +326,11 @@ const DISTRICTS = [
   slattaDammVillas, // likewise, and it gives the villas their walls
   kortedala,
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
+  easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
   grimmeredAnnexes,
   grimmeredSolar,
   grimmeredEstates,
-  grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer,
+  grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer, grimmeredGates, grimmeredSchool,
   grimmeredTops,
   grimmeredFloors,
   gubbero,
@@ -329,7 +341,7 @@ const DISTRICTS = [
   beyondHogsbo,
   southOfTheHospital,
   biskopsgarden,
-  rya, ryaSewage, ryaWorks,
+  rya, ryaSewage, ryaTanks, ryaWorks,
   bifrost,
   gruvgatan,
   hogsbohojd,
@@ -371,7 +383,7 @@ const DISTRICTS = [
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
   brunnsbo, brunnsboHills, brunnsboNorth,
-  gulmarevagen, gulmarevagenNorth, tuveWorks, slattaDammNorth,
+  gulmarevagen, gulmarevagenNorth, tuveWorks, tuvevagenVillas, tuvevagenWorks, slattaDammNorth,
   sannegard,
   landala,
   landalaTown,
@@ -386,6 +398,7 @@ const DISTRICTS = [
   lunden,
   lundenHill,
   lundenPark,
+  lundenPatio,
   olivedal,
   fiskhamnen,
   masthugget,
