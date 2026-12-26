@@ -204,6 +204,10 @@ const inHouse = (x, z) => everyHouse.some((h) => x > h.minx && x < h.maxx && z >
 const ground = [...laid.YARDS, ...laid.STRIPS, ...laid.GRAVEL, ...[...laid.COURTS, ...laid.PAVED].map(([, ...rings]) => rings)];
 const unread = laid.COURTS.filter(([colour]) => !/^#[0-9a-f]{6}$/.test(colour)).map(([colour]) => ` ${colour}`);
 check(!unread.length, `the colour of each of the ${laid.COURTS.length} courts can be read, as it says which photographed ground lies there (court-photos.js)${unread}`);
+const { BESIDE } = await vite.ssrLoadModule('/src/features/pitches.js'), { pitches } = JSON.parse(readFileSync('public/data/pitches.json'));
+const afar = pitches.filter((p) => p[8] === 1).map((p) => [p[0] / 10, -p[1] / 10]), drawn = [...laid.COURTS, ...BESIDE.filter(([surface, ring]) => surface !== 'roughgrass' && ring)].map(([, ring]) => ring.flat());
+const coveredTwice = afar.filter(([x, z]) => drawn.some((ring) => pointInRing(x, z, ring)));
+check(afar.length > 150 && !coveredTwice.length, `none of the ${afar.length} pitches laid 1 dm above the ground, most of them by far_pitches.py, lies on a court that is drawn already${coveredTwice.map((p) => ` ${p}`)}`);
 const kerbs = far('KERBS').map(([x0, z0, x1, z1, n]) => [x0, z0, x1, z1, n, (Math.atan2(z0 - z1, x1 - x0) * 180) / Math.PI]); // one behind the other: along their row
 const own = baysOf([...far('ROWS'), ...kerbs]), older = baysOf([...ROWS, ...farSouth.ROWS, ...FLATS_ROWS, ...HILL_ROWS, ...DEALER_ROWS, ...kortedala.ROWS, ...kortedala.TOWER_ROWS, ...KVIBERG_ROWS, ...WORKS_ROWS, ...VARVET_ROWS, ...SCHOOL_ROWS, ...TYNNERED_ROWS, ...BAYS, ...UTBY_ROWS]);
 const sides = kerbs.flatMap((row) => baysOf([row])).flatMap((b) => [-0.9, 0.9].map((d) => ({ ...b, x: b.x - b.az * d, z: b.z + b.ax * d })));
