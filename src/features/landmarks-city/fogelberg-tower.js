@@ -123,7 +123,7 @@ export function buildFogelbergTower(p) { buildRock(p); buildWalls(p); buildTop(p
 /** Undergrowth on the ground round the rock, thickest towards the path. */
 export const shrubs = () => [[-1.7, -3.1, 1, 0.9, 0.8], [-0.3, -3.3, 2.4, 1.5, 1.6], [3.6, -4.2, 2, 1.2, 1.4], [5.9, 2.4, 1.8, 1, 1.2]].map(([a, b, len, h, wide], i) => {
   const [x, z] = world([a, b]);
-  return { x, z, rot: Math.PI / 2 + TOWER.rot + 0.3 * (i % 3), len, kind: 'shrubs', luck: 0.1 + 0.11 * i, h, wide };
+  return { x, z, rot: Math.PI / 2 + TOWER.rot + 0.3 * (i % 3), len, kind: 'shrubs', loose: true, luck: 0.1 + 0.11 * i, h, wide };
 });
 
 /** `sites`: what createSites() returned. */
