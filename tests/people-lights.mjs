@@ -1,10 +1,10 @@
 // At traffic lights people wait for the walker's green before they step onto the crossing, so that the drivers who have green can go. Some look round and
 // cross at red (the owner, 26 December: not everybody is a robot), but only if nothing comes. Steps the game, draws nothing.
 // Build first (npm run build). Usage: node tests/people-lights.mjs [outDir]
-// run-all: 90 s
+// run-all: 120 s
 import { cityPage } from './lib/city-page.mjs';
 
-const PLACES = [['Södra Vägen', 700, 700], ['Vasagatan', 330, 640]]; // the bike stands beside the crossings: on one, the drivers would wait for it
+const PLACES = [['Södra Vägen', 700, 700], ['Vasagatan', 330, 640], ['Vasagatan without traffic', 330, 640, true]]; // the bike stands beside the crossings: on one, the drivers would wait for it
 const MINUTES = 3, RED = 3, STAND = 30; // s of game time that somebody waits at the most: a light is red for 17.5 of its 24 s, then a driver may still have to pass
 // RED: groups that may step out at red in front of something that drives; one that swerves in front of the light may be counted.
 let failed = 0, crossed = 0, red = 0, dared = 0;
@@ -14,13 +14,15 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} 
 let city;
 try {
   city = await cityPage();
-  for (const [name, x, z] of PLACES) {
-    const r = await city.page.evaluate(async ({ x, z, minutes }) => {
-      const { ctx, land } = window.__game;
+  for (const [name, x, z, empty] of PLACES) {
+    const r = await city.page.evaluate(async ({ x, z, minutes, empty }) => {
+      const { ctx, land } = window.__game, { traffic, trams } = ctx;
+      if (empty) { ctx.traffic = { ...traffic, vehicles: [] }; ctx.trams = { ...trams, list: [] }; } // for the people nothing drives any more
       land(x, z);
       const on = new Map(), stood = new Map(), red = [];
-      let crossed = 0, dared = 0, longest = 0, at = '';
-      for (let i = 0; i < minutes * 1200; i++) {
+      const patient = new Set();
+      let crossed = 0, dared = 0, nowhere = 0, longest = 0, at = '';
+      for (let i = 0; i < minutes * 1200 && !(empty && dared >= 3 && patient.size >= 3); i++) { // without traffic: until both have been seen
         ctx._update(0.05);
         if (i % 25 === 0) await new Promise((q) => { setTimeout(q, 0); });
         if (i % 5 || i < 400) continue; // 20 s: those who were put onto a crossing leave it
@@ -38,26 +40,32 @@ try {
           if (light && on.get(g) === false && g.v > 0.3) {
             crossed++;
             if (!light.green && [-1.5, 1.5].every((s) => lightAt(g.x, g.z, dx, dz, s)?.green === false)) {
-              if (comes(g, dx, dz)) red.push(`${Math.round(g.x)} ${Math.round(g.z)}${g.e.cross ? '' : ' beside a crossing'}${g.run ? ' runs' : ''}`);
+              if (g.e.lit?.some((l) => Number.isNaN(g.dir > 0 ? l.before : l.after))) nowhere++; // a path that comes along the street: no place to wait
+              else if (comes(g, dx, dz)) red.push(`${Math.round(g.x)} ${Math.round(g.z)}${g.e.cross ? '' : ' beside a crossing'}${g.run ? ' runs' : ''}`);
               else dared++;
             }
           }
           on.set(g, !!light);
           const s = g.v < 0.1 && g.lit ? (stood.get(g) || 0) + 0.25 : 0;
           stood.set(g, s);
+          if (s > 8) patient.add(g);
           if (s > longest) { longest = s; at = `${Math.round(g.x)} ${Math.round(g.z)}`; }
         }
       }
-      return { crossed, dared, red, longest, at };
-    }, { x, z, minutes: MINUTES });
-    console.log(`     ${name}: ${r.crossed} groups crossed, ${r.dared} at red when nothing came, ${r.red.length} in front of something`);
+      Object.assign(ctx, { traffic, trams });
+      return { crossed, dared, patient: patient.size, nowhere, red, longest, at };
+    }, { x, z, minutes: empty ? 10 : MINUTES, empty });
+    console.log(`     ${name}: ${r.crossed} groups crossed, ${r.dared} at red when nothing came, ${r.red.length} in front of something, ${r.nowhere} where there is no place to wait`);
     check(`nobody waits at the kerb for ever at ${name}`, r.longest < STAND, `${r.longest} s at ${r.at}, at most ${STAND}`);
+    if (empty) {
+      check('where nothing drives some do not wait for the green', r.dared >= 3, `${r.dared} groups, at least 3`);
+      check('and others do all the same', r.patient >= 3, `${r.patient} stood for more than 8 s, at least 3`);
+      continue;
+    }
     crossed += r.crossed; dared += r.dared; red += r.red.length; where.push(...r.red);
   }
   check('people cross at the lights at all', crossed > 8, `${crossed} groups`);
-  check('some at red, when nothing comes', dared > 0, `${dared} of ${crossed}`);
-  check('but not everybody', dared < crossed / 2);
-  check('and hardly anybody in front of something', red <= RED, `${red} of ${crossed}, at most ${RED}: ${[...new Set(where)].slice(0, 12).join(', ')}`);
+  check('and hardly anybody steps out at red in front of something', red <= RED, `${red} of ${crossed}, and ${dared} when nothing came; at most ${RED}: ${[...new Set(where)].slice(0, 12).join(', ')}`);
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('; '));
 } finally { await city?.close(); }

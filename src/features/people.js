@@ -57,7 +57,7 @@ const PRAMS = 0.04, PRAM_PLACES = [[-811, 920, 240, 0.1], [-235, 450, 240, 0.1]]
 const STATION = [440, -170, 270, 0.3];  // x, z, m around it, share of the walking groups on their way to or from a train or coach
 const CLEAR = 3.7;                   // m in front of the camera that stay free of people (the rider is at 4.9)
 const LEFT = -0.25;                  // how far to the left of the middle of a path they walk at most, 1: its right edge
-const DARING = 0.5, USUAL = 1.3, BRISK = 1.8, RUN = 2.8; // share of the groups that cross at red when nothing comes; m/s
+const DARING = 0.6, USUAL = 1.3, BRISK = 1.8, RUN = 2.8; // share of the groups that cross at red when nothing comes; m/s
 const PATIENCE = 25;                // s that they wait for a car or tram in their way: longer than one stands at a stop
 const SPORTY = ['#9c4c3b', '#a87551', '#557891', '#5b7a68', '#2b2e33', '#d6d4ce', '#874c63'];
 
@@ -647,13 +647,10 @@ export default {
       const { e } = g.lit, dir = e !== g.e ? (e.a === (g.dir > 0 ? g.e.b : g.e.a) ? 1 : -1) : g.dir, way = dir > 0 ? e.lit : [...e.lit].reverse();
       let last = g.lit; // or the next half, if there is no place to stand between the two
       for (const o of way) if ((o.from - last.from) * dir > 0 && !(dir > 0 ? o.before > last.to : o.after < last.from)) last = o;
-      let to = dir > 0 ? last.to : last.from;
-      const end = dir > 0 ? e.len : 0, node = dir > 0 ? e.b : e.a;
-      const goesOn = Math.abs(end - to) < 0.3 && (inLane(...pointOn(e, end)) || node.some((o) => o !== e && litPieces(o).some((q) => (o.a === node ? q.from < 0.3 : q.to > o.len - 0.3)))); // on another path: too long to look over
-      const beyond = dir > 0 ? last.after : last.before; // past the tracks that lie outside the lights
-      if (!Number.isNaN(beyond)) to = beyond;
+      const over = dir > 0 ? last.to : last.from, to = dir > 0 ? last.after : last.before, end = dir > 0 ? e.len : 0, node = dir > 0 ? e.b : e.a; // to: past the tracks that lie outside the lights
+      const goesOn = Number.isNaN(to) || (Math.abs(end - over) < 0.3 && node.some((o) => o !== e && litPieces(o).some((q) => (o.a === node ? q.from < 0.3 : q.to > o.len - 0.3)))); // on another path: too long to look over
       if (!goesOn && emptyStreet(pointOn(e, dir > 0 ? g.lit.before : g.lit.after), pointOn(e, to), runs(g) ? RUN : BRISK)) { g.bold = e; g.boldTo = to; g.lit = null; g.pause = 0; }
-      g.kerb -= 2.8; // or they look again in a moment
+      g.kerb -= 2.1; // or they look left and right again
     }
     /** Can one go from a to b at `speed` before anything that drives gets there? Also what stands at its own light counts: it may start. */
     function emptyStreet([ax, az], [bx, bz], speed) {
@@ -661,7 +658,7 @@ export default {
       const comes = (x, z, dx, dz, v, half) => {
         const t = Math.max(0, Math.min(1, ((x - ax) * lx + (z - az) * lz) / l2)), rx = ax + lx * t - x, rz = az + lz * t - z;
         const d = Math.hypot(rx, rz) - half, ahead = rx * dx + rz * dz;
-        return ahead > -half && (d < 8 || (ahead > (d < 25 ? 0.35 : 0.8) * d && d < 4 + Math.min(Math.max(11, v) * time, v * time + time * time))); // it gains up to 2 m/s each second
+        return ahead > -half && (d < 8 || (ahead > (d < 25 ? 0.35 : 0.8) * d && d < 4 + Math.min(Math.max(11, v) * time, v * time + 0.7 * time * time))); // it gains up to 1.4 m/s each second
       };
       for (const v of ctx.traffic?.vehicles || []) if (!v.gone && v.heading !== null && comes(v.x, v.z, Math.sin(v.heading), Math.cos(v.heading), v.speed, v.type.length / 2)) return false;
       for (const t of ctx.trams?.list || []) if (t.state !== 'away') for (const c of t.cars) if (c.visible && c.depth <= 2 && comes(c.x, c.z, c.dx, c.dz, t.speed, 5.6)) return false;

@@ -702,7 +702,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
           const clip = clips[g.run ? `${e.sex}_run1` : s.walk], way = clip.way * (leg / clip.leg) * s.scale;
           const far = ((g.phase / (Math.PI * 2)) * (g.run ? 2 : STRIDE)) / way + p.seed;
           sample(clip, far * clip.seconds, B, hb, leg); blend(A, ha, B, hb, go);
-          if (g.hurry > 0.01) { // over the street at red: the same way in the steps of a runner
+          if (!g.run && g.hurry > 0.01) { // over the street at red: the same way in the steps of a runner
             const fast = clips[`${e.sex}_run1`];
             sample(fast, (((g.phase / (Math.PI * 2)) * STRIDE) / (fast.way * (leg / fast.leg) * s.scale) + p.seed) * fast.seconds, B, hb, leg); blend(A, ha, B, hb, g.hurry * go);
           }
