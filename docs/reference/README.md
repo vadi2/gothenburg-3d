@@ -25,7 +25,13 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [suburbs.md](suburbs.md) | 1950s to 1970s: flat roofs, bands of windows, dark brick and hedges; Högsbo lies in closed forest |
 | [grimmered.md](grimmered.md) | The villas are white and cream, few are red; the rows with sheet dormers; Dalaskolan; the mosque in yellow brick with domes and a minaret |
 | [hagen.md](hagen.md) | Beyond the old edge of the map: grey and orange roofs of the shops on Långedragsvägen, the turrets, the allotments; the walls are a guess |
+| [helgered.md](helgered.md) | Homes on both sides of Björlandavägen in the north-west: roofs off the photo, thirteen linked houses, a works, a preschool; the walls are a guess |
+| [hogsbo-works.md](hogsbo-works.md) | Beyond the southern edge: halls, a school with pitches on its roof, asphalt and parked cars; the walls are a guess |
+| [sisjon-works.md](sisjon-works.md) | South of them: a hall 300 m long, a shopping centre with cars on its roof, offices, villas; the walls are a guess |
 | [onnered.md](onnered.md) | Beyond the old edge of the map: rows of homes under flat sheet or steep tiles with broad dormers, courtyard homes, the heating plant; the walls are a guess |
+| [ostergarde.md](ostergarde.md) | The works by Hisingsleden: a lorry terminal, 58 small gabled workshops in four rows, two works under solar panels, dark padel halls, a golf range |
+| [sorred.md](sorred.md) | The north-western corner of the map: eleven white and blue-grey warehouses with their yards, the riding school, farms and allotments; walls and doors are a guess |
+| [car-works.md](car-works.md) | The car works by the western edge: halls of 200 to 400 m, the head office with its glass pyramids, seven parking decks, containers and bridges; walls are a guess |
 | [nya-varvet.md](nya-varvet.md) | The old naval station: yellow and red wooden houses of the 1700s and 1800s, Långa längan, the prison, and the villas behind; what the city museum's book says, and what is a guess |
 | [bracke-villas.md](bracke-villas.md) | Bräcke beyond the old western edge of the map: villas with ridges east to west, the electricity station; what is measured and what is a guess |
 | [pavelund.md](pavelund.md) | Påvelund by the western edge: 79 flat-roofed homes in a chessboard round their gardens, the villas and the tennis hall; roofs are read off, walls mostly a guess |
@@ -47,9 +53,14 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [solar-west.md](solar-west.md) | Solar panels on 104 villas on western Hisingen, field by field off the aerial photo of 2025, and which ones were left out |
 | [biskopsgarden.md](biskopsgarden.md) | The 1531 houses of Biskopsgården, Länsmansgården and Svartedalen beyond the map's north-western edge: towers, slabs, angled blocks, what the aerial photo shows of them and what it cannot |
 | [mistralen.md](mistralen.md) | The edge west of Biskopsgården: the ten bent slabs of Mistralen with their half-round stair towers, six towers, Byvädersgatan's 17 white houses and villas |
+| [eklanda-west.md](eklanda-west.md) | Western Eklanda in Mölndal, x below 0: the colours of Eklanda Hage, Skog, Gård and Lund, storeys, and what is a guess there |
+| [langeberg.md](langeberg.md) | Works, offices, car dealers, a riding stable and a prison on both sides of Söderleden, west and south of Eklanda: roofs, heights by shadows, what is a guess |
 | [ringon-park.md](ringon-park.md) | Ringön from the street: the quay park on Järnmalmsgatan with every tree, the wooden deck, old sidings, the green house, painted halls, floating boathouses, fences and heaps |
 | [biskopsgarden-photos.md](biskopsgarden-photos.md) | Twelve photos from the street of Biskopsgården and Länsmansgården: which slabs and yards are yellow or dark red-brown brick, Väderbodarna's yellow strips, Friskväderstorget's blue foot, Vårväderstorget's paving |
 | [svarte-mosse.md](svarte-mosse.md) | West of Biskopsgården, x -5008 to -4500: the eight closed brick yards of 1957 and 1958, the water tower “Blå spindeln”, the wooden rows of Solvädersbyn |
+| [bosgarden-south.md](bosgarden-south.md) | Mölndal west of the river, z 5020 to 5570: the brick estates of 1950 to 1965 and their school from the texts of the national register, and what is only a guess there |
+| [molndal-torg.md](molndal-torg.md) | The centre of Mölndal, z 5570 to 6000: Fässbergs kyrka, the round office, the hotel, the shopping centre of 2018, the squares of 1976: what is known, and what is a guess |
+| [aby-east.md](aby-east.md) | Åby in Mölndal, z 6000 to 6750: the rows of the 1960s, the yellow blocks, two schools, the race track's hotel and grandstand, the new flats: what is known, and what is a guess |
 | [hisingen-churches.md](hisingen-churches.md) | Biskopsgården's white concrete tent with its two fins, Länsmansgården's black tent, Tolered's white render with a slate spire: what is measured, what is guessed |
 | [langstromsgatan.md](langstromsgatan.md) | Grey slabs with a red, green or pale end each since 2023; white point houses; the red brick hotel |
 | [post-war-buildings.md](post-war-buildings.md) | Material and floors of the big houses after 1940; the worst ones are fixed since #600 |
@@ -138,7 +149,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [buras.md](buras.md) | Buråsskolan, Kvarteret Rusken, the epidemic hospital and the slabs from Fridkullagatan to Fredriksdalsgatan |
 | [hokegardsgatan.md](hokegardsgatan.md) | The slabs on Krokslätts Parkgata and Hökegårdsgatan house by house, and the blocks of yellow brick south of them |
 | [toltorp-terraces.md](toltorp-terraces.md) | The five terraced rows on the hill at Toltorp, home by home |
-| [pool-ring.md](pool-ring.md) | The white ring round a pool and the flat-roofed pairs in Mölndal, home by home |
+| [pool-ring.md](pool-ring.md) | The white ring round a pool and the flat-roofed houses of Fredrikskulle in Mölndal, with their stores, slopes and yards |
 | [toltorp.md](toltorp.md) | The Mölndal side of Krokslätt, where the aerial photo of 2025 is blank: roofs from 2017 and 2021, the slabs on Häradsgatan, the red fences of Toltorpsgatan |
 | [teknikparken.md](teknikparken.md) | The long house by the sports ground at Chalmers: pale green sheet, solar panels and fans, dark plant rooms, three round stair towers |
 | [almedal.md](almedal.md) | The textile mill at Almedal: yellow-brown brick with dark red frames, a chimney of 32 m, three saw-teeth, a dye house with a dark grey gable |

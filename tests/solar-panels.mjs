@@ -41,6 +41,7 @@ import { TORP_FLOORS } from '../src/buildings/districts/karralund.js';
 import FLOORS_DELSJON from '../src/buildings/districts/floors-delsjon.js';
 import { FLOORS as FLOORS_LANSMANSGARDEN } from '../src/buildings/districts/lansmansgarden-west.js';
 import FLOORS_GARAGES from '../src/buildings/districts/floors-garages.js';
+import { FLOORS as FLOORS_FREDRIKSKULLE } from '../src/buildings/districts/fredrikskulle.js';
 import { FLOORS as FLOORS_LACKAREBACK } from '../src/buildings/districts/lackareback-rest.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
@@ -60,6 +61,7 @@ import { PANELS as HAGEN_CHURCH } from '../src/buildings/districts/hagen-church.
 import { DECK, PANELS as BRUNNSBO_HILLS } from '../src/buildings/districts/brunnsbo-hills.js';
 import { PANELS as BRUNNSBO_NORTH } from '../src/buildings/districts/brunnsbo-north.js';
 import { PANELS as TUVE_WEST } from '../src/buildings/districts/tuve-west.js';
+import { PANELS as HELGERED } from '../src/buildings/districts/helgered.js';
 import { FLOORS as FLOORS_BACKA, PANELS as BACKA } from '../src/buildings/districts/backa.js';
 import { FLOORS as FLOORS_SAGEN, PANELS as SAGEN } from '../src/buildings/districts/sagengatan.js';
 import { FLOORS as FLOORS_TOP } from '../src/buildings/districts/backa-top.js';
@@ -79,6 +81,7 @@ const FLOORS = [...FLOORS_HOSPITAL,
 PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE, ...SKALLTORP, ...SKALLTORP_NORTH); // west and south of Grimmered
 
 PANELS.push(...TUVE_WEST); // the west of Tuve (T60)
+PANELS.push(...HELGERED); // three of the linked houses (T52)
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { LOOKS } = await import('../src/buildings/suburbs.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
@@ -127,6 +130,7 @@ FLOORS.push(...FLOORS_GODHEMS_BACKE); // Godhems Backe (T39)
 FLOORS.push(...FLOORS_SKAR_NORTH, ...FLOORS_KRISTINEDAL); // Skår north of z 1700, Kristinedal (T64)
 FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
 FLOORS.push(...FLOORS_KAVEROS);
+FLOORS.push(...FLOORS_FREDRIKSKULLE); // Fredrikskulle in Mölndal (T63)
 FLOORS.push(...FLOORS_LANSMANSGARDEN); // Länsmansgården's western half (T52)
 FLOORS.push(...FLOORS_GARAGES);
 FLOORS.push(...FLOORS_KUNGSHOJD, ...FLOORS_OTTERHALLAN); // Kungshöjd and Otterhällan (T40)

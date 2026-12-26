@@ -34,7 +34,7 @@ export const LOOKS = {
   ovBoardsDarkSheet: boards({ pitch: 0.4, sheet: DARK }),
   ovBoardsRedSheet: boards({ pitch: 0.4, sheet: RED }),
   ovBoardsRoseSheet: boards({ pitch: 0.4, sheet: '#94625b' }), // duller
-  ovBoardsBrickSheet: boards({ pitch: 0.4, sheet: '#a5533b' }),
+  ovBoardsBrickSheet: boards({ pitch: 0.4, sheet: '#93503e' }),
   ovBoardsCopper: boards({ roof: 'hipped', pitch: 0.4, sheet: COPPER }),
   ovBoardsGreen: boards({ roof: 'hipped', pitch: 0.4, sheet: GREEN }), // copper too, of a deeper green
   // Överåsgatan, 1925 to 1931: one floor under a very steep tiled roof with rooms in it.
@@ -90,7 +90,7 @@ export const LOOKS = {
   // Ekmanska, 1910: wings under dark sheet, round towers to the north, a flat annexe, a red roof and a terrace between the ends of the front.
   ovHospital: sheeted('#3f454b', { walls: [EKMAN], pitch: 0.6 }),
   ovHospitalFront: sheeted('#3f454b', { walls: [EKMAN], pitch: 0.55, cap: '#3f454b', towers: [[2483.4, -741.6, 3.4, 'hat', 1.3, 0], [2513.1, -742.2, 3.3, 'hat', 1.3, 0]] }),
-  ovHospitalFlat: flat(EKMAN, '#4c5358', { felt: '#4c5358' }),
+  ovHospitalFlat: flat(EKMAN, '#7b8284', { felt: '#7b8284' }),
   ovHospitalRed: sheeted('#a5503f', { walls: [EKMAN], roof: 'skillion', pitch: 0.12, falls: [0, -9000], shut: 1 }),
   ovHospitalDeck: flat(EKMAN, '#e0ddd2', { deck: ['#d2ccbd'], shut: 1 }),
   ovNursing: sheeted('#5c666e', { walls: ['#dcd3bd'], pitch: 0.24 }), // the home itself: two wings and a link

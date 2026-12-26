@@ -35,6 +35,7 @@ import { streetMaterial } from './outskirts.js';
 import { COURT_PHOTOS, courtPhoto } from '../yards/court-photos.js';
 import { far } from '../yards/far.js';
 import { GAMLESTADEN_LINES, GAMLESTADEN_RINGS } from '../yards/gamlestaden-north-yards.js';
+import { slim } from '../yards/slim.js';
 
 const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
 const SLAB = 0.06;               // m, the same for slabs that lie on nothing else: nearly level with the lawn
@@ -84,7 +85,7 @@ export default {
       try {
         await until(() => !ctx.outskirtsBuilding);
         if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
-        await add(draw(ctx, boards, gravel, courts, await farCemeteries(ctx), await farParks(ctx), raised));
+        await add(slim(draw(ctx, boards, gravel, courts, await farCemeteries(ctx), await farParks(ctx), raised)));
         ctx.stats.farYards = YARDS.length;
       } finally { ctx.farContainers ??= []; }
     }, { standard: true });

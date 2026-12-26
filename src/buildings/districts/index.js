@@ -337,6 +337,10 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 // T51
 import * as hokallaEast from './hokalla-east.js';
 // T52
+import * as carWorks from './car-works.js';
+import * as helgered from './helgered.js';
+import * as ostergarde from './ostergarde.js';
+import * as sorred from './sorred.js';
 // T53
 import * as bifrostSouth from './bifrost-south.js';
 import * as solangen from './solangen.js';
@@ -347,16 +351,27 @@ import * as openPlaces from './open-places.js';
 import * as molndalCentre from './molndal-centre.js';
 import * as brannas from './brannas.js';
 // T56
+import * as ostraBergsjon from './ostra-bergsjon.js';
+import * as utbyHills from './utby-hills.js';
+import * as utbyNorth from './utby-north.js';
+import * as utbynas from './utbynas.js';
 // T57
 // T58
 // T59
+import * as bosgardenSouth from './bosgarden-south.js';
+import * as molndalTorg from './molndal-torg.js';
+import * as abyEast from './aby-east.js';
 // T60
 import * as jarnbrottNorth from './jarnbrott-north.js';
 import * as frolundaTorgEast from './frolunda-torg-east.js';
 import * as jarnbrottVillas from './jarnbrott-villas.js';
 // T61
+import * as hogsboWorks from './hogsbo-works.js';
 // T62
+import * as eklandaWest from './eklanda-west.js';
+import * as langeberg from './langeberg.js';
 // T63
+import * as fredrikskulle from './fredrikskulle.js';
 import * as eklanda from './eklanda.js';
 import * as fassberg from './fassberg.js';
 // T64
@@ -436,6 +451,7 @@ const DISTRICTS = [
   // T51
   hokallaEast,
   // T52
+  carWorks, helgered, ostergarde, sorred,
   // T53
   bifrostSouth,
   solangen,
@@ -444,16 +460,27 @@ const DISTRICTS = [
   // T55
   openPlaces, molndalCentre, brannas,
   // T56
+  ostraBergsjon, // before westernVillas, which gives every row a flat roof
+  utbyNorth, // before utbyHills too
+  utbynas, // before the next, which gives its cottages to the villas that are left
+  utbyHills, // before the next, which gives every row a flat roof
   // T57
   // T58
   // T59
+  bosgardenSouth,
+  molndalTorg,
+  abyEast,
   // T60
   jarnbrottNorth,
   frolundaTorgEast,
   jarnbrottVillas,
   // T61
+  hogsboWorks,
   // T62
+  eklandaWest, // before onnered, which takes every row beyond the map
+  langeberg,
   // T63
+  fredrikskulle,
   eklanda,
   fassberg,
   // T64
