@@ -14,7 +14,7 @@ On 26 December 2026 every house south of z 2300 was laid over the roof outlines 
 | 1360,3156 | A villa and its garage as one house | Two | Outlines, height of the garage | |
 | 924,2511 | The same: a villa and its lower wing | Two, both gabled | Outlines, heights | |
 | 917,2500 | A pool hall 5 m high, my own mistake | A pool: the photo of 2021 shows the hole for it, later ones a low sliding cover | Place | The cover is left out |
-| 1414,2647; 1593,2810; 1487,2456; 1360,3226; 1356,3221; 913,2511 | Off by 1.5 to 5 m or the wrong size | On the survey's roof | Outline | |
+| 1414,2647; 1593,2810; 1487,2456; 1359,3225; 1350,3220; 913,2511 | Off by 1.5 to 5 m or the wrong size | On the survey's roof | Outline | |
 
 The base map also has 80 garages, sheds and annexes that the map lacked. They are in `pipeline/krokslatt-survey.json`: outline and height are measured, the colours of 69 are read off the photo of 2025.
 

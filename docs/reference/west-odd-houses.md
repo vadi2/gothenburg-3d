@@ -40,6 +40,9 @@ Heights are those the game already had, and the storeys follow from them. Search
 | **-3714,-120** | Brown tiles with hips; the northern side is darker | White walls |
 | **-2992,-463**, -3452,-332, -2988,-2368 low houses with playgrounds | Low ridges without chimneys: dark sheet with solar panels (not made) over a cream wall, grey sheet, brown tiles | Light walls of the last two |
 | **-3016,-2394**, -3042,-2450 with -3048,-2450 school buildings | Low ridges of blue-grey sheet, narrow side wings; a strip of red wall at the second | Red at the first too |
+| **-2605,-120** hall by the harbour railway (37 x 45 m) | A flat roof of grey sheet, 8 m, with eleven pale hoods in rows and one flue; a yard with machines and materials to the north and west. The game had flats with balconies here | Grey walls, no windows, three gates to the yard in the west |
+| **-2883,41** shop of the petrol station | A flat grey roof with two groups of machines, joined to the roof over the pumps. The game had a cream cottage here | Pale walls, a front of glass towards the pumps |
+| **-3410,-2019** house on the slope | Orange tiles on a ridge from north to south; eaves 41 m above the sea by the survey, 3.9 m over the ground in the west (the map had 1.9 m, so the roof was drawn flat). One roof window to the west and a low annexe in the north-east are not made | White walls (the gables are pale on the photo), the pitch |
 
 ## Looked at and left as it is
 - The estate round (-3700,-2510): its tiles were grey-pink in 2023 and are new and orange in 2025, as in the game.

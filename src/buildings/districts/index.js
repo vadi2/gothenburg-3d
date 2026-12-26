@@ -28,12 +28,14 @@ import * as easternEdge from './eastern-edge.js';
 import * as bjorkekarrVillasEast from './bjorkekarr-villas-east.js';
 import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
+import * as easternSheds from './eastern-sheds.js';
 import * as entrances from './entrances.js';
 import * as entrancesSouthEast from './entrances-south-east.js';
 import * as pathDoors from './path-doors.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
 import * as danaplatsen from './danaplatsen.js';
+import * as tynnered from './tynnered.js';
 import * as kortedala from './kortedala.js';
 import * as kviberg from './kviberg.js';
 import * as kubhusen from './kubhusen.js';
@@ -70,6 +72,9 @@ import * as stensjonFar from './stensjon-far.js';
 import * as grimmeredFlats from './grimmered-flats.js';
 import * as grimmeredHill from './grimmered-hill.js';
 import * as grimmeredDealer from './grimmered-dealer.js';
+import * as grimmeredGates from './grimmered-gates.js';
+import * as grimmeredSchool from './grimmered-school.js';
+import * as nyaVarvetEast from './nya-varvet-east.js';
 import * as hisingenFloors from './hisingen-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
@@ -90,6 +95,7 @@ import * as hogsbohojd from './hogsbohojd.js';
 import * as harlanda from './harlanda.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
+import * as mariaplan from './mariaplan.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
 import * as harasgatan from './harasgatan.js';
 import * as majornaForties from './majorna-forties.js';
@@ -144,6 +150,7 @@ import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
+import * as banersgatan from './banersgatan.js';
 import * as rya from './rya.js';
 import * as ryaSewage from './rya-sewage.js';
 import * as ryaTanks from './rya-tanks.js';
@@ -190,6 +197,7 @@ import * as majornaParts from './majorna-parts.js';
 import * as lunden from './lunden.js';
 import * as lundenHill from './lundenHill.js';
 import * as lundenPark from './lundenPark.js';
+import * as lundenPatio from './lundenPatio.js';
 import * as newTown from './new-town.js';
 import * as fiskhamnen from './fiskhamnen.js';
 import * as masthugget from './masthugget.js';
@@ -256,6 +264,7 @@ import * as toltorpSouthEdge from './toltorp-south-edge.js';
 import * as toltorpFarVillas from './toltorp-far-villas.js';
 import * as toltorpWestDoors from './toltorp-west-doors.js';
 import * as toltorpEastRoofs from './toltorp-east-roofs.js';
+import * as toltorpReservoir from './toltorp-reservoir.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
@@ -306,13 +315,16 @@ const DISTRICTS = [
   hisingenFloors, // only ground floors, and a few heights
   tolered,
   gamlaMasthugget,
+  banersgatan,
   gamlestaden,
   garda,
   graberget,
+  mariaplan,
   grimmered,
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
   nyaVarvet, // likewise
+  nyaVarvetEast,
   pavelund, // likewise
   hagenEdge, // likewise
   hagenWest, // likewise
@@ -320,11 +332,13 @@ const DISTRICTS = [
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
   kortedala,
+  tynnered,
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
+  easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
   grimmeredAnnexes,
   grimmeredSolar,
   grimmeredEstates,
-  grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer,
+  grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer, grimmeredGates, grimmeredSchool,
   grimmeredTops,
   grimmeredFloors,
   gubbero,
@@ -394,6 +408,7 @@ const DISTRICTS = [
   lunden,
   lundenHill,
   lundenPark,
+  lundenPatio,
   olivedal,
   fiskhamnen,
   masthugget,
@@ -468,6 +483,7 @@ const DISTRICTS = [
   toltorpSouthEdge,
   toltorpFarVillas, // after those two: every house there that has no look yet
   toltorpWestDoors, // only doors
+  toltorpReservoir,
   toltorpEastRoofs,
   valhalla,
   parks,
