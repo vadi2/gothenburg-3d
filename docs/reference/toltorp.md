@@ -47,6 +47,8 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
   `src/buildings/districts/toltorp-edge.js`): nine rows of terraces with flat grey roofs and white edges, their stores between the front yards, twelve brick houses with a wing round a garden, their roof
   edges and canopies green as copper, and 25 villas with ten sheds and garages, one of each alone in the wood at (691,4592). The roof at (978,4424) was being relaid in 2021: the dark rows on it are battens, not solar panels. Between and beside
   the stores stand 17 small roofs on posts, and seven more sheds there and by the villas, a guess in their height; the game gives roofs under 15 m² the colour of felt (`canopies.js`), in the photo most are white. T63 has what lies east of x 1000.
+  On the rows' roofs stand 33 low pale chimneys with as many small vents (the six northern rows, one of each to a home), and on the three deeper rows three broad ones, three thin pipes and one more at each end: places off the photo
+  of 2021, heights off their shadows. Round the rows, off the same photo: 11 hedges, the lanes paved from store to store, 14 small terraces, and the car park in two parts along the wood west of the street.
 - **The same east of x 1000** (x 1000 to 1400, z 4140 to 4405): 35 houses (`pipeline/toltorp-south-edge.json`, looks in `src/buildings/districts/toltorp-south-edge.js`), outlines, wings and roof colours off the photos of
   2017 and 2021: the preschool south-east of the brick school, three wings side by side under hipped roofs of orange tiles, with its three stores; eight more of the brick houses round a garden, with three sheds; and 16 villas
   along the road under the rock and south of it, with their garages and sheds.
