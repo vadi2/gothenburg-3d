@@ -190,6 +190,7 @@ import * as krokslattGround from './krokslatt-ground.js';
 import * as krokslattRoofs from './krokslatt-roofs.js';
 import * as krokslattDoors from './krokslatt-doors.js';
 import * as krokslattStacks from './krokslatt-stacks.js';
+import * as krokslattSurvey from './krokslatt-survey.js';
 import * as krokslattTiles from './krokslatt-tiles.js';
 import * as molndalsvagen from './molndalsvagen.js';
 import * as flojelbergsgatan from './flojelbergsgatan.js';
@@ -380,6 +381,7 @@ const DISTRICTS = [
   kalleback,
   kallebackOffice,
   kallebackHill,
+  krokslattSurvey, // flats moved onto the survey's outlines, before the tables of Krokslätt
   krokslattGround, // only where the ground floor stands
   krokslattSlope,
   molndalsvagen,
