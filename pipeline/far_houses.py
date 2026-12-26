@@ -58,6 +58,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "grimmered-dealer.json",
     "grimmered-school.json",
     "kristinedal-east.json",
+    "rya-west.json",  # beyond x -5008, as rya-refinery.json (T61)
     "radasjon.json",
     "radasjon-north.json",
     "stensjon-far.json",

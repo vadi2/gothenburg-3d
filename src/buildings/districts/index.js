@@ -85,6 +85,7 @@ import * as grimmeredDealer from './grimmered-dealer.js';
 import * as grimmeredGates from './grimmered-gates.js';
 import * as grimmeredSchool from './grimmered-school.js';
 import * as nyaVarvetEast from './nya-varvet-east.js';
+import * as nyaVarvetQuays from './nya-varvet-quays.js';
 import * as hisingenFloors from './hisingen-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
@@ -178,6 +179,7 @@ import * as rya from './rya.js';
 import * as ryaRefinery from './rya-refinery.js';
 import * as ryaSewage from './rya-sewage.js';
 import * as ryaTanks from './rya-tanks.js';
+import * as ryaWest from './rya-west.js';
 import * as ryaWorks from './rya-works.js';
 import * as bifrost from './bifrost.js';
 import * as gruvgatan from './gruvgatan.js';
@@ -358,6 +360,7 @@ const DISTRICTS = [
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
   nyaVarvet, // likewise
   nyaVarvetEast,
+  nyaVarvetQuays,
   pavelund, // likewise
   hagenEdge, // likewise
   hagenWest, // likewise
@@ -395,7 +398,7 @@ const DISTRICTS = [
   biskopsgarden,
   biskopsgardenWest, lansmansgardenWest,
   svarteMosse,
-  rya, ryaRefinery, ryaSewage, ryaTanks, ryaWorks,
+  rya, ryaRefinery, ryaSewage, ryaTanks, ryaWest, ryaWorks,
   bifrost,
   gruvgatan,
   hogsbohojd,
