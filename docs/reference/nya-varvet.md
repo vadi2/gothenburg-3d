@@ -44,6 +44,6 @@ A villa with its three outbuildings at the edge of the wood, (-4390.2,2705.6), a
 (T70, 26 December). Plain boxes before, and no court.
 
 - **Measured in the city's survey:** outlines and eaves, but for the shed at (-4443.5,2837.3), whose height is a guess.
-- **Seen in the city's photos** of 2017 to 2025: the villa's pale sheet with a gable to the north and one to the south, the bungalow's reddish roof, which bleaches, the ridges of the garages, the slate behind the bungalow, the lines of the court.
+- **Seen in the city's photos** of 2017 to 2025: the villa's pale sheet, whose two ridges cross, the bungalow's reddish roof, which bleaches, the ridges of the garages, the slate behind the bungalow, the lines of the court.
 - **A guess:** all walls, white and red; gates, doors and windows; how steep the roofs are.
 - **Not there yet:** the round pool behind the bungalow; the lane that comes down to it from the north, which the map of streets lacks.

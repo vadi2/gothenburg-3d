@@ -67,7 +67,7 @@ const WHITE = '#e6e4dc', FALU = '#84392e';
 const wood = (wall, more) => ({ style: WOOD, walls: [wall], lights: 0, ...more }), plainWalls = (more) => ({ style: LAMELLA, walls: [WHITE], plain: 1, lights: 0, ...more });
 const tiled = (felt, pitch = 0.5) => ({ roof: 'gabled', pitch, tiles: 1, felt }), flatRoof = (felt) => ({ roof: 'flat', noPlant: 1, deck: [felt] });
 /** Two of their roofs in the words of gables.js. */
-const WORDS = [[-4390.2, 2705.6, 'V[-2.9:2.7]'], [-4407.9, 2694.9, 'P']];
+const WORDS = [[-4390.2, 2705.6, 'UD@-0.1:5.6'], [-4407.9, 2694.9, 'P']];
 
 /** Middle of each, x east and z south in metres, and its look. */
 const { LOOKS, named } = nameLooks('nvEast', [
@@ -84,9 +84,6 @@ export { LOOKS };
 
 export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]) {
-    b.gables = houseAt(WORDS, b.r[0])?.[2];
-    if (LOOKS[b.look].gates) b.hut = 1; // as in grimmered-gates.js
-  }
+  for (const b of buildings) if (LOOKS[b.look]) b.gables = houseAt(WORDS, b.r[0])?.[2];
   return found;
 }
