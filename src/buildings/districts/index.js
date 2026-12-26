@@ -337,6 +337,10 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 // T51
 import * as hokallaEast from './hokalla-east.js';
 // T52
+import * as carWorks from './car-works.js';
+import * as helgered from './helgered.js';
+import * as ostergarde from './ostergarde.js';
+import * as sorred from './sorred.js';
 // T53
 import * as bifrostSouth from './bifrost-south.js';
 import * as solangen from './solangen.js';
@@ -443,6 +447,7 @@ const DISTRICTS = [
   // T51
   hokallaEast,
   // T52
+  carWorks, helgered, ostergarde, sorred,
   // T53
   bifrostSouth,
   solangen,
