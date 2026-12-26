@@ -134,7 +134,7 @@ its roofs of clay tiles, paler on the south-eastern wing, are off the photos of 
 
 ## Garages and sheds east of x 1000 (T63)
 
-Here too the traced ones had no gate or door: 25 garages and 74 sheds. `toltorp-garages.js` gives them one; their roofs stay as traced, most of them flat. I compared 60 garages with the aerial photo of 2021: those without a gate, those too far from any street the game
+The traced ones had no gate or door: 25 garages and 73 sheds. `toltorp-garages.js` gives them one; their roofs stay as traced, most of them flat. I compared 60 garages with the aerial photo of 2021: those without a gate, those too far from any street the game
 knows, and those whose gate looked away from a traced drive. For 31 the photo puts the gate at another wall, or is the only thing that tells which: `GATES` in `toltorp-garages.js`. About ten of those lie in deep shadow or have no
 clear drive, and there it is a guess. 18 are sheds now: they stand in a lawn or a wood, against a house or on a car park, and nothing leads up to them that a car could use. The doors of the sheds, and which long side has them, are the game's own choice.
 `toltorp-garage-floors.js` puts the floor of 72 garages on slopes level with the ground before their gates; where the gates look downhill, some wall stays free uphill.

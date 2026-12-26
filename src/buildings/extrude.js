@@ -166,7 +166,7 @@ export const extruder = {
           || style === CHURCH
           || (style === MODERN && !look?.modernTiles)
           || style === INDUSTRY
-          || b.hut
+          || (b.hut && !look?.tiled)
           || (seen && !seen.tiles)
           || (!seen && !look?.tiled && style === STONE && ((j * 313) % 1 < 0.55 || (b.rc && !clay(b.rc))))
           ? ROOF_METAL : ROOF_TILE;
