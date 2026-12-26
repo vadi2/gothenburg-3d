@@ -2,7 +2,8 @@
 // Outlines and eaves come from pipeline/beyond_edge.py. The yards and the rows: two photos in the city's report on Biskopsgården's heritage (2020). Roofs, porches and garages: the city's photo of 2025 (CC0).
 // The water tower among the rows is src/features/landmarks/blue-spider.js. docs/reference/svarte-mosse.md.
 import { INDUSTRY, LAMELLA, WOOD } from '../styles.js';
-import { nameLooks, settleHouses } from './settle.js';
+import { boxMiddle, nameLooks, settleHouses } from './settle.js';
+import { houseFrame } from '../gables.js';
 
 const WHITE = ['#e4e2da', '#dedbd1'], BRICK = ['#6b4238', '#664036'], SLATE = '#454d54', TILES = '#6f4c3e', ORANGE = '#cf7748';
 const RAILS = { cols: ['#e9e9e5'], every: 3, from: 1, min: 14 };
@@ -10,9 +11,12 @@ const RAILS = { cols: ['#e9e9e5'], every: 3, from: 1, min: 14 };
 const yard = { style: LAMELLA, walls: BRICK, brick: 1, roof: 'hipped', sheet: SLATE, tiles: 1, pitch: 0.3, balcony: [{ ...RAILS, min: 999 }, { ...RAILS, hole: 1 }] };
 /** Homes of upright boards under steep brown tiles, two windows up in each gable. */
 const row = (wall) => ({ style: WOOD, walls: [wall], roof: 'gabled', tiles: 1, felt: TILES, pitch: 0.85, steep: 1, dormers: 'gables', corners: '#f0efe9', plain: 1 });
+const HOME = 9.6; // m of a row for each home, about
 const low = (walls, felt, roof = 'flat', more = {}) => ({ style: LAMELLA, walls, roof, plain: 1, ...(roof === 'flat' || more.tiles ? { felt } : { sheet: felt, pitch: 0.3 }), ...more });
 const garages = (sheet, gates) => ({ style: INDUSTRY, walls: ['#b9b4a6'], roof: 'gabled', sheet, pitch: 0.12, gates });
 const of = (look, places) => places.map(([x, z]) => [x, z, look]);
+const shed = (wall) => ({ style: WOOD, walls: [wall], roof: 'gabled', tiles: 1, felt: TILES, pitch: 0.6, plain: 1, blind: 1, corners: '#f0efe9' });
+const HUTS = [[-4701.5, -1843.4], [-4703.6, -1819.8], [-4712.2, -1819], [-4600.4, -1794.2], [-4586.7, -1791.4], [-4687, -1791.1], [-4688, -1721.2], [-4602.8, -1718.4], [-4702.7, -1709.7], [-4619.5, -1709], [-4525.2, -1706.4], [-4617.7, -1664.9], [-4710.5, -1655.6], [-4696.8, -1653.2], [-4641.1, -1638.4], [-4716.6, -1628.5]];
 const PAINTS = ['#e9e8e2', '#e7dfb9', '#e9e8e2', '#dfe6ea', '#e7dfb9'];
 
 // Middle of each house (x east, z south, metres) and its look.
@@ -32,12 +36,30 @@ export const { LOOKS, named: HOUSES } = nameLooks('mosse', [
   [-4553.3, -1677, low(WHITE, '#b8c6ca')],
   ...[[-4536.6, -2256.2], [-4652.9, -1954.1]].map((at) => [...at, low(WHITE, '#7d8a80'), 28, 1]), // sheds in the yards, which the base map gives the height of the roofs round them
   [-4581.4, -2468.8, low(['#d3cbb9'], '#5f6b70')],
+  // Garden sheds which the survey has too, and huts with grey roofs on the car parks
+  ...of(shed('#e4e2da'), [[-4576.6, -1726], [-4537.2, -1781], [-4709.7, -1700], [-4753.4, -1611.9]]),
+  ...of({ ...shed('#8d8579'), felt: '#8b9294', pitch: 0.3 }, HUTS),
   // Homes of two floors by Solvädersgatan's end: dark flat roofs, a shed for each
   ...of(low(['#e2dcc8', '#dcd6c4'], '#5b6871', 'flat', { fresh: 1, noPlant: 1, cap: '#6b757b' }), [[-4550.6, -1553.2], [-4587.2, -1553], [-4523.8, -1547.5], [-4557.2, -1528.7], [-4622.1, -1523.8], [-4530.6, -1522.8], [-4597.5, -1517]]),
 ]);
 
+/** The sheds in the gardens of the rows, by the lanes (pipeline/svarte-mosse-sheds.json); what colour each has is a guess. */
+const GARDEN = Object.fromEntries(['#8a5a48', '#e4e2da', '#a89a86', '#e4e2da', '#dfd6b0'].map((wall, i) => [`mosseShed${i}`, shed(wall)]));
+Object.assign(LOOKS, GARDEN);
+
 export function settle(buildings) {
+  let sheds = 0;
+  for (const b of buildings) {
+    const [x, z] = b.c === 'shed' ? boxMiddle(b.r[0]) : [0, 0];
+    if (x > -4760 && x < -4500 && z > -1860 && z < -1580) { b.look = `mosseShed${(sheds++ * 3) % 5}`; b.rc = TILES; }
+  }
   const found = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]) b.rs = LOOKS[b.look].roof; // read off the photo
-  return found;
+  for (const b of buildings) {
+    if (LOOKS[b.look]) b.rs = LOOKS[b.look].roof; // read off the photo
+    if (LOOKS[b.look]?.dormers) { // a row: a small gable for each home, on both sides of the ridge
+      const long = houseFrame(b.r[0]).hl / 5, homes = Math.round(long / HOME);
+      b.gables = Array.from({ length: homes }, (_, i) => `UD@${(((i + 0.5) / homes - 0.5) * long).toFixed(1)}:3.4`).join(' ');
+    }
+  }
+  return found + sheds;
 }
