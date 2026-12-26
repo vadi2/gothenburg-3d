@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/open_places.py RAW_DIR DATA_DIR PLACE...   (needs pya
 Then:  python3 -I pipeline/far_houses.py RAW_DIR DATA_DIR lists
 Reads  pipeline/open/<place>.json: {"boxes": [[x0, z0, x1, z1], ...], "seen": [[x, z, {...}], ...], "gone": [[x, z], ...]}, in m, x east and z south. "seen": what is known of the house whose middle is nearest, within 6 m; its words go
        into the row as they are (look, h, k, c, rs, gables, doors, ...); "homes": n cuts a row into n homes; "parts": [{"ring": [[x, z], ...], ...}, ...] puts
-       these pieces in its place, each with words of its own; "free": 1, no drive, path or hedge of its own; "street": 1, its look has `street`, so its height counts from the lowest corner. "gone": outlines of houses that are no longer there.
+       these pieces in its place, each with words of its own; "row": [east, north, m], a row of homes so wide each, whose look has `terrace`, with its doors on this side: a footpath along it and one to each door; "free": 1, no drive, path or hedge of its own; "street": 1, its look has `street`, so its height counts from the lowest corner. "gone": outlines of houses that are no longer there.
        "quarters": [[[x0, z0, x1, z1], {"look": [...], "k": [...], "h": [least, most]}], ...]: what the villas of that part look like, instead of what kind_of() makes up; by lot.
 Writes pipeline/far/<place>-houses.json, for far_houses.py, and src/yards/far/<place>.js, not to be changed by hand: what you add yourself goes in <place>-more.js.
 
@@ -199,6 +199,27 @@ def route(start, out, onto, solid, wide, own=None):
     return best
 
 
+def front_path(p, east, north, wide, streets, houses):
+    """Along the side of a row that has the doors, one to each door, and on to the nearest street. The doors stand where terrace.js puts them: 1.2 m from the wall between two homes, every other home mirrored."""
+    out = np.array([east, north]) / math.hypot(east, north)
+    front = [w for w in walls(p, wide * 0.8) if w[2] @ out > 0.8]
+    if not front:
+        return []
+    along, line = np.array([-out[1], out[0]]), max(b @ out for _, b, *_ in front) + 2.6
+    doors = []
+    for a, b, _, size in front:
+        n = max(1, round(size / wide))
+        w = size / n
+        doors += [a + (b - a) * ((i * w + 1.2 if i % 2 else (i + 1) * w - 1.2) / size) for i in range(n)]
+    s = sorted(d @ along for d in doors)
+    path = shapely.LineString([along * s[0] + out * line, along * s[-1] + out * line])
+    lanes = [path.buffer(0.8, cap_style="square")] + [shapely.LineString([d, d + out * (line - d @ out)]).buffer(PATH / 2, cap_style="flat") for d in doors]
+    here, there = shapely.ops.nearest_points(path, streets.all)
+    links = [g for q in (here, shapely.Point(path.coords[0]), shapely.Point(path.coords[-1])) for e in [shapely.ops.nearest_points(q, streets.all)[1]] if 0.8 < q.distance(e) < REACH and (g := shapely.LineString([q, e])).length and not g.buffer(0.8).intersects(houses)]
+    lanes += [g.buffer(0.8, cap_style="square") for g in sorted(links, key=lambda g: g.length)[:1]]
+    return parts(shapely.union_all(lanes).difference(streets.all).difference(houses), 0.8)
+
+
 def drive_beside(p, streets, solid):
     """A villa without a garage: a place for a car along the wall that is square to the street."""
     spot = shapely.ops.nearest_points(p, streets.roads)[1]
@@ -315,7 +336,7 @@ def main(raw, data, names):
                 b["attic"] = 1
             if "look" in hand:  # what is known of it does not go with a roof made up for a villa
                 b.pop("gables", None), b.pop("attic", None)
-            b.update({k: v for k, v in hand.items() if k not in ("homes", "free", "street")})
+            b.update({k: v for k, v in hand.items() if k not in ("homes", "row", "free", "street")})
             if b["rs"] == "flat" or b["c"] != "detached":
                 for k in ("gables", "attic"):
                     if k not in hand:
@@ -324,7 +345,11 @@ def main(raw, data, names):
             buried = fall if hand.get("street") else fall * 0.4 if fall > 2 else 0  # m of the wall uphill: extrude.js lifts the base of a house by the rest, unless its look has `street`
             b["h"] = max(b["h"], round(fall * 4 + 17) if b["h"] < 30 else round(buried * 10 + 25))
             others_here = houses.difference(p.buffer(0.3))
-            if not hand.get("free"):
+            if "row" in hand:
+                ways = front_path(p, *hand["row"], streets, houses)
+                slabs.extend((pick(p, 8, STONE), q) for q in ways)
+                drives.extend(ways)
+            elif not hand.get("free"):
                 if b["c"] == "garage":
                     ends = sorted(walls(p), key=lambda w: abs(w[3] - max(2.6, frame(p)[1])))[:2]
                     ways = [(w, route((w[0] + w[1]) / 2, w[2], streets.roads, others_here, DRIVE, p)) for w in ends]
