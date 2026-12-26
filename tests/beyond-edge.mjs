@@ -4,13 +4,14 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';
 import { flatToXZArray } from '../src/core/geo.js';
-import { heightField } from '../src/core/height-field.js';
+import { ringTriangles } from '../src/core/edge-seam.js';
+import { Cutter, lowRings } from '../src/core/low-water.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
-const { read, takenAt, cityEnds, groundDrawn, streetGeometries } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { read, takenAt, cityEnds, groundDrawn, landAround, streetGeometries } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
 const { sections, level, RAILS } = await vite.ssrLoadModule('/src/features/beyond-rails.js');
 
@@ -18,10 +19,33 @@ let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 const file = (name) => readFileSync(new URL(`../public/data/${name}`, import.meta.url)), json = (name) => JSON.parse(file(name));
 const packed = (name) => inflate(Uint8Array.from(file(name)).buffer);
-const inner = terrainField(json('terrain.json'), await packed('terrain.bin'), await packed('terrain-fine.bin')), data = read(await packed('outskirts.bin')), ring = heightField(data);
+const inner = terrainField(json('terrain.json'), await packed('terrain.bin'), await packed('terrain-fine.bin')), data = read(await packed('outskirts.bin')), ring = landAround(data, inner);
 const [west, south, east, north] = json('meta.json').extent_m, { segments } = readLayer('roads');
 const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
 const { drawnAt: ground } = groundDrawn(inner, ring); // as the game asks for it
+
+// The land around meets the ground of the city along the whole edge of its height grid, and does not lie over the river.
+{
+  const x1 = inner.x0 + (inner.cols - 1) * inner.cell, z1 = inner.z0 + (inner.rows - 1) * inner.cell, step = 1e-6;
+  let worst = 0;
+  const meets = (x, z, dx, dz) => { worst = Math.max(worst, Math.abs(ground(x + dx * step, z + dz * step) - inner.heightAt(x, z))); };
+  for (let x = inner.x0; x < x1; x += 2) { meets(x, inner.z0, 0, -1); meets(x, z1, 0, 1); }
+  for (let z = inner.z0; z < z1; z += 2) { meets(inner.x0, z, -1, 0); meets(x1, z, 1, 0); }
+  check(worst < 0.05, `at the edge of the city's height grid the ground goes on at the same height (${worst.toFixed(2)} m apart at most)`);
+  const low = lowRings(readLayer('water').water, readLayer('buildings').buildings), water = new Cutter(low), at = [], rows = ringTriangles(ring, inner, low, (x, z, y) => at.push([x, y, z]) - 1);
+  let row = rows.next(), flooded = 0, area = 0;
+  while (!row.done) row = rows.next();
+  for (let i = 0; i < row.value.length; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => at[row.value[i + k]]), m2 = Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])) / 2;
+    if (water.wet((a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3)) flooded += m2;
+    area += m2;
+  }
+  const all = (ring.cols - 1) * (ring.rows - 1) * ring.cell ** 2 - (x1 - inner.x0) * (z1 - inner.z0);
+  let river = 0; // m2 of it out there, by points 8 m apart
+  for (let z = ring.z0 + 4; z < ring.z0 + (ring.rows - 1) * ring.cell; z += 8) for (let x = ring.x0 + 4; x < ring.x0 + (ring.cols - 1) * ring.cell; x += 8) if ((x < inner.x0 || x > x1 || z < inner.z0 || z > z1) && water.wet(x, z)) river += 64;
+  check(river > 1e6 && flooded < 200, `the ground is cut open for the river beyond the city's grid (${Math.round(flooded)} m2 of ${Math.round(river / 1e4)} ha under it)`);
+  check(Math.abs(area + river - all) < all * 0.001, `and for nothing else (${((area + river) / all * 100).toFixed(2)} % of the land around is ground or river)`);
+}
 
 // The tracks: each of the city's that ends on the edge goes on, and no hump of the ground comes through a bed near the city.
 const { tracks } = json('beyond-rails.json');

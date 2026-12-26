@@ -6,6 +6,7 @@
 // get those too as soon as the player comes near: trees/out-there.js.
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
 import { inReal, REAL, STREETS } from '../core/beyond-edge.js';
+import { besideCity, meetCity, ringTriangles } from '../core/edge-seam.js';
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
 import { distSqToSegment, rng } from '../core/geo.js';
@@ -110,7 +111,7 @@ async function build(ctx, { add, pause: rest }) {
   const data = read(await inflate(await res.arrayBuffer()));
   const { extent_m: [west, south, east, north] } = await ctx.load('meta');
   await pause();
-  const { THREE, scene } = ctx, ring = heightField(data), inner = ctx.terrain;
+  const { THREE, scene } = ctx, inner = ctx.terrain, ring = landAround(data, inner);
   /** How far beyond the play area, m. */
   const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
   const { inGrid, drawnAt } = groundDrawn(inner, ring), heightAt = (x, z) => (inGrid(x, z) ? inner : ring).heightAt(x, z);
@@ -147,7 +148,7 @@ async function build(ctx, { add, pause: rest }) {
   const group = new THREE.Group();
   group.name = 'outskirts';
   const terrain = await terrainReady(ctx);
-  const ground = new THREE.Mesh(ringGeometry(THREE, ring, inner), terrain.children[0].material);
+  const ground = new THREE.Mesh(await ringGeometry(THREE, ring, inner, pause), terrain.children[0].material);
   ground.userData.noTile = true;
   ground.receiveShadow = false;
   ground.renderOrder = terrain.renderOrder;
@@ -318,6 +319,12 @@ export async function takenAt(data, cells, out, pause) {
   return (x, z) => lines.at(x, z).some((i) => distSqToSegment(x, z, l[i], l[i + 1], l[i + 2], l[i + 3]) < l[i + 4] ** 2) || houses.at(x, z).some((i) => Math.hypot(h[i] - x, h[i + 1] - z) < h[i + 2]);
 }
 
+/** The heights beyond the city's grid, as a heightField() that meets it along the edge. `more`: what is added to the corners' heights in between. */
+export function landAround(data, inner) {
+  const ring = heightField(meetCity(data, inner)), more = besideCity(ring, inner);
+  return { ...ring, more, heightAt: (x, z) => ring.heightAt(x, z) + more(x, z) };
+}
+
 /** Is a place on the height grid of the city, and how high is the ground drawn there or on the land around? The city's grid has finer relief than its `h`. */
 export function groundDrawn(inner, ring) {
   const inGrid = (x, z) => x >= inner.x0 && z >= inner.z0 && x <= inner.x0 + (inner.cols - 1) * inner.cell && z <= inner.z0 + (inner.rows - 1) * inner.cell;
@@ -325,18 +332,18 @@ export function groundDrawn(inner, ring) {
 }
 
 /** Height of the ground as it is drawn: in triangles, cut along whichever diagonal lies higher. */
-function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
+function drawnHeight({ cols, rows, cell, x0, z0, h, more }, x, z) {
   const u = (x - x0) / cell, v = (z - z0) / cell, c = Math.min(Math.max(u | 0, 0), cols - 2), r = Math.min(Math.max(v | 0, 0), rows - 2);
   const fu = u - c, fv = v - r, i = r * cols + c, a = h[i], b = h[i + 1], d = h[i + cols], e = h[i + cols + 1];
   return Math.max(fu + fv < 1 ? a + (b - a) * fu + (d - a) * fv : e + (d - e) * (1 - fu) + (b - e) * (1 - fv),
-    fu > fv ? a + (b - a) * fu + (e - b) * fv : a + (e - d) * fu + (d - a) * fv);
+    fu > fv ? a + (b - a) * fu + (e - b) * fv : a + (e - d) * fu + (d - a) * fv) + more(x, z);
 }
 
 /** Height of the land around in the picture: the triangles of ringGeometry(), all cut the same way and 0.1 m down. Often a metre and more off heightAt(), which is curved between the corners. */
-function surfaceHeight({ cols, rows, cell, x0, z0, h }, x, z) {
+function surfaceHeight({ cols, rows, cell, x0, z0, h, more }, x, z) {
   const u = (x - x0) / cell, v = (z - z0) / cell, c = Math.min(Math.max(u | 0, 0), cols - 2), r = Math.min(Math.max(v | 0, 0), rows - 2);
   const fu = u - c, fv = v - r, i = r * cols + c, a = h[i], b = h[i + 1], d = h[i + cols], e = h[i + cols + 1];
-  return (fu + fv < 1 ? a + (b - a) * fu + (d - a) * fv : e + (d - e) * (1 - fu) + (b - e) * (1 - fv)) - 0.1;
+  return (fu + fv < 1 ? a + (b - a) * fu + (d - a) * fv : e + (d - e) * (1 - fu) + (b - e) * (1 - fv)) + more(x, z) - 0.1;
 }
 
 /** Every street, path, hedge and bed: [its number, its kind, its points]. */
@@ -796,19 +803,18 @@ function houseMaterial(ctx) {
 }
 
 /** The hills beyond the height grid of the city, meeting it edge to edge. */
-function ringGeometry(THREE, ring, inner) {
-  const { cols, rows, cell, x0, z0, h } = ring, n = cols * rows, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), idx = [];
-  const low = new THREE.Color('#6a7744').toArray(), left = Math.round((inner.x0 - x0) / cell), top = Math.round((inner.z0 - z0) / cell);
-  const right = left + Math.round((inner.cols - 1) * inner.cell / cell), bottom = top + Math.round((inner.rows - 1) * inner.cell / cell);
-  for (let r = 0, i = 0; r < rows; r++) for (let c = 0; c < cols; c++, i++) {
-    pos[i * 3] = x0 + c * cell; pos[i * 3 + 1] = h[i] - 0.1; pos[i * 3 + 2] = z0 + r * cell;
-    ring.normalAt(x0 + c * cell, z0 + r * cell, nor, i * 3);
-    for (let j = 0; j < 3; j++) col[i * 3 + j] = low[j];
-    if (r === rows - 1 || c === cols - 1 || (c >= left && c < right && r >= top && r < bottom)) continue;
-    idx.push(i, i + cols, i + 1, i + 1, i + cols, i + cols + 1);
+async function ringGeometry(THREE, ring, inner, pause) {
+  const pos = [], rows = ringTriangles(ring, inner, inner.water, (x, z, y) => pos.push(x, y, z) / 3 - 1);
+  let row = rows.next();
+  for (; !row.done; row = rows.next()) await pause();
+  const idx = row.value, n = pos.length / 3;
+  const nor = new Float32Array(n * 3), col = new Float32Array(n * 3), low = new THREE.Color('#6a7744').toArray();
+  for (let i = 0; i < n; i++) {
+    ring.normalAt(pos[i * 3], pos[i * 3 + 2], nor, i * 3);
+    col.set(low, i * 3);
   }
   const g = new THREE.BufferGeometry();
-  for (const [k, a] of Object.entries({ position: pos, normal: nor, color: col })) g.setAttribute(k, new THREE.BufferAttribute(a, 3));
+  for (const [k, a] of Object.entries({ position: new Float32Array(pos), normal: nor, color: col })) g.setAttribute(k, new THREE.BufferAttribute(a, 3));
   g.setAttribute('paved', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
   g.setIndex(idx);
   return g;
