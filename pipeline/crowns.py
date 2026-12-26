@@ -211,7 +211,7 @@ def learn(F, crown, bare):
 
     chance = lambda f, B: 1 / (1 + np.exp(-terms(f) @ B))
     r, c = np.divmod(np.arange(len(F)), across)
-    half = (r // 100 + c // 100) % 2 == 0  # a chessboard of 400 m
+    half = (r // 100 + c // 100) % 2 == 0  # a chessboard of 100 squares a field
     for part in (half, ~half):
         B = fit(part)
         print(f"on ground not learnt from: {(chance(F[bare & ~part], B) < 0.5).mean():.0%} of the open squares and {(chance(F[crown & ~part], B) >= 0.5).mean():.0%} of those with a tree are told right")

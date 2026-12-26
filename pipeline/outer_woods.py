@@ -13,6 +13,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import shapely
+import shapely.affinity
 from PIL import Image
 from scipy import ndimage
 
@@ -25,7 +26,7 @@ AREA = -7000, -7000, 7000, 6000     # m, west, south, east, north: whole km roun
 WOOD, WATER, ROAD = 1, 4, 24         # the first two: their places in KINDS of build_outskirts.py; the bits of a road
 SIDE = 14000                        # m, of the square of canopy heights that begins in the north-west of AREA
 TALL, CLOSE = 5, 0.6                # m: crowns that high cover at least this share of the ground around, 24 m wide
-VERGE = 3                           # m from the edge of a street or path
+VERGE = 3                           # m from the edge of a street, a path or a house
 LEAST = 0.3                         # ha: smaller groups of trees are no wood
 PATCH = 4                           # pixels: of all in such a square, 32 m wide, the bits are the same
 MIX = [0.2, 0.5]                    # share of evergreens: up to the first the bits are 1, up to the second 2, then 3. 0: not known, no wood, or trees.js has the real trees
@@ -60,14 +61,18 @@ def crowned(raw, share):
 
 
 def beside(whole, head, at):
-    """Which of these places are on or beside the streets, paths, hedges and beds of the file, but for bridges: as in build_outskirts.py, no trees there."""
-    n, points = head["streets"], head["points"]
-    street = np.frombuffer(whole, np.uint8)[-(2 * n + 4 * points):]
+    """Which of these places are on or beside the streets, paths, hedges, beds and houses of the file, but for bridges: as in build_outskirts.py, no trees there. A planted roof looks like crowns."""
+    n, points, houses, unit = head["streets"], head["points"], head["houses"], head["unit"]
+    house, street = np.split(np.frombuffer(whole, np.uint8)[-(9 * houses + 2 * n + 4 * points):], [9 * houses])
+    x, x_high, z, z_high, wide, deep, angle = house.reshape(9, houses)[:7].astype(int)
+    z = np.cumsum(z | z_high << 8) & 65535  # differences
     kind, count, steps = street[:n], street[n:2 * n], street[2 * n:].reshape(2, 2, points).astype(int)
     steps = steps[:, 0] | steps[:, 1] << 8
-    xy = np.cumsum(steps >> 1 ^ -(steps & 1), 1).T * head["unit"] * (1, -1) + (head["x0"], -head["z0"])
+    xy = np.cumsum(steps >> 1 ^ -(steps & 1), 1).T * unit * (1, -1) + (head["x0"], -head["z0"])
     lines = np.split(xy, np.cumsum(count.astype(int))[:-1])
     strips = [shapely.LineString(l).buffer(head["widths"][k & 15] / 2 + VERGE) for k, l in zip(kind, lines) if not k & 16 and len(l) > 1]
+    for east, south, w, d, a in zip(head["x0"] + (x | x_high << 8) * unit, head["z0"] + z * unit, wide * unit / 2 + VERGE, deep * unit / 2 + VERGE, angle * 180 / 256):
+        strips.append(shapely.affinity.translate(shapely.affinity.rotate(shapely.box(-w, -d, w, d), a), east, -south))
     return np.isin(np.arange(len(at)), shapely.STRtree(strips).query(shapely.points(at), "intersects")[0])
 
 
@@ -89,11 +94,11 @@ def main(raw="data-raw", out="public/data"):
     kind = ground & 7
     trees = (around(share) >= CLOSE) & (around(crowned(raw, share)) > 0.5) & (kind != WATER) & (ground & ROAD == 0) & (kind != WOOD) & ~real
     trees = ndimage.binary_opening(trees, np.ones((3, 3)))  # a wood, not the edge of one
+    trees[trees] = ~beside(whole, head, np.c_[x[trees], y[trees]])
     parts, _ = ndimage.label(trees | (kind == WOOD))
     big = np.bincount(parts.ravel()) * step ** 2 / 1e4 >= LEAST
     big[0] = False
     found = trees & big[parts]
-    found[found] = ~beside(whole, head, np.c_[x[found], y[found]])
     ground[found] = WOOD  # a tree of its own (bit 5) is one of many now
 
     wood, n = (ground & 7 == WOOD) & ~real, step // crowns.FINE
