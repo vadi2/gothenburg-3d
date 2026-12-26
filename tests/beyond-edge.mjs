@@ -13,7 +13,7 @@ import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
-const { read, takenAt, cityEnds, groundDrawn, streetGeometries, ringGeometry, waterBeyond } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { read, takenAt, cityEnds, groundDrawn, streetGeometries, ringGeometry, waterBeyond, farLines, rideOnLanes } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
 const { narrow } = await vite.ssrLoadModule('/src/features/water.js');
 const { lower } = await vite.ssrLoadModule('/src/features/terrain-drape.js');
@@ -214,8 +214,51 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
 // The motorways and trunk roads go on from the city's at the same height. From the height grid of the city on, the finer relief there counts: where only its
 // coarse part was asked, the motorway at Kungssten lay 2.3 m above the ground, and with it above the city's end of it.
 const beside = { THREE, nearestRoad: () => null }, up = (x, z, to) => { to[0] = to[2] = 0; to[1] = 1; };
-const streets = await streetGeometries(beside, data, cityEnds(segments, out), ground, up, out, () => {});
+const inUtby = (x, z) => x > 5200 && x < 5400 && z > -3180 && z < -2980, onYard = (x, z) => x > 5280 && x < 5320 && z > -3140 && z < -3040;
+const lines = await farLines(data, out, inUtby, () => {}), { laneAt: farLane, onLane } = lines, kerbAt = (x, z, s) => inUtby(x, z) && !onLane(x, z, s); // as the game asks for them, but for the streets of the city
+const streets = await streetGeometries(beside, data, cityEnds(segments, out), ground, up, out, () => {}, undefined, undefined, { byHomes: inUtby, crosses: onYard, kerbAt });
+{
+  // The residential streets between the real houses out there have kerbs, on both sides and only there: not across a drive or another street, and none of the three faces turned inward.
+  const tops = [];
+  let inward = 0;
+  for (const { attributes: { position: p, normal: n }, index: { array: a } } of streets.filter((g) => g.name === 'kerbs')) for (let i = 0; i < a.length; i += 3) {
+    const [q, r, t] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(p, a[i + k])), middle = q.clone().add(r).add(t).divideScalar(3);
+    if (r.sub(q).cross(t.sub(q)).dot(new THREE.Vector3().fromBufferAttribute(n, a[i])) <= 0) inward++;
+    if (n.getY(a[i]) === 1) tops.push(middle);
+  }
+  const lanes = tops.map(({ x, z }) => farLane(x, z));
+  const wrong = tops.filter(({ x, y, z }, i) => {
+    const lane = lanes[i], beyond = lane && lane.dist - lane.seg.width / 2, over = y - ground(x, z);
+    return !lane || lane.seg.width < 5 || lane.seg.width > 6 || beyond < -0.05 || beyond > 0.3 || over < 0.05 || over > (onYard(x, z) ? 0.8 : 0.6);
+  });
+  const left = tops.filter(({ x, z }, i) => lanes[i] && (x - lanes[i].x) * Math.cos(lanes[i].dir) - (z - lanes[i].z) * Math.sin(lanes[i].dir) > 0).length;
+  check(tops.length > 100 && !inward && wrong.length < tops.length / 20 && Math.min(left, tops.length - left) > tops.length / 3, `kerbs along both sides of the streets of Utby (${tops.length} pieces, ${left} on the left), ${wrong.length} where none belongs, ${inward} faces turned inward`);
+}
 const points = streets.filter((g) => g.name === 'streets').flatMap(({ attributes: { position: { array, count } } }) => Array.from({ length: count }, (_, i) => array.slice(3 * i, 3 * i + 3)));
+{
+  // The bike stands on the streets between those houses, not half a metre in them.
+  const boxes = [], high = [];
+  await rideOnLanes({ raiseGround: (fn, box) => boxes.push({ fn, box }) }, data, inUtby, lines, onYard, ground, () => {});
+  const stand = (x, z) => boxes.reduce((h, { fn, box: b }) => (x >= b.minx && x <= b.maxx && z >= b.minz && z <= b.maxz ? fn(x, z, h) : h), -99);
+  const off = [], sides = [], beds = streets.filter((g) => g.name === 'streets').flatMap(({ attributes: { lane } }) => Array.from({ length: lane.count }, (_, i) => lane.getZ(i) === -2));
+  for (let i = 0; i < points.length; i += 2) { // left and right of a street
+    const [x, y, z] = [0, 1, 2].map((k) => (points[i][k] + points[i + 1][k]) / 2);
+    if (inUtby(x, z) && !beds[i]) off.push(stand(x, z) - y);
+    // Beside the middle too, next to a yard (on a slope: bike-wheels.mjs); not where another street may lie on top.
+    if (inUtby(x, z) && !beds[i]) for (const side of [0.15, 0.85]) {
+      const [a, h, b] = [0, 1, 2].map((k) => points[i][k] * (1 - side) + points[i + 1][k] * side), lane = farLane(a, b);
+      if (lane && Math.hypot(lane.x - x, lane.z - z) < 0.6) sides.push(stand(a, b) - h);
+    }
+    if (onYard(x, z) && !beds[i]) high.push(y - ground(x, z));
+  }
+  check(high.length > 5 && Math.min(...high) >= 0.26, `where they cross a yard or track they lie above it (${high.length} places, from ${Math.min(...high).toFixed(2)} m)`); // far-yards.js and beyond-rails.js: up to 0.26 m
+  let beside = 0, lifted = 0;
+  for (let x = 5202; x < 5400; x += 3) for (let z = -3178; z < -2980; z += 3) if (!farLane(x, z)) { beside++; if (stand(x, z) !== -99) lifted++; }
+  check(beside > 500 && !lifted, `beside the streets of Utby it stands on the land (${lifted} of ${beside} places not)`);
+  for (const list of [off, sides]) list.sort((a, b) => a - b);
+  check(sides.length > 50 && sides[0] > -0.15 && sides.at(-1) < 0.15, `and on their left and right side (${sides.length} places, ${sides[0].toFixed(2)} to ${sides.at(-1).toFixed(2)} m)`);
+  check(off.length > 50 && off[0] > -0.15 && off.at(-1) < 0.15 && Math.abs(off[off.length >> 1]) < 0.06, `the bike stands on the streets of Utby (${off[0].toFixed(2)} to ${off.at(-1).toFixed(2)} m from their middle, mostly ${off[off.length >> 1].toFixed(2)})`);
+}
 // In Mölndal the city's E6 goes on to the far side of its strip, and only there the simple one begins.
 const highways = segments.filter((s) => s.t === 'road' && !s.tu && !s.br && !s.sc && (s.c === 'motorway' || s.c === 'trunk'))
   .flatMap(({ p, w }) => [[p[0], p[1], w], [p.at(-2), p.at(-1), w]]).map(([x, y, w]) => [x / 10, -y / 10, w / 20]);
