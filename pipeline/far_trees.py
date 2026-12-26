@@ -1,7 +1,7 @@
 """The trees beyond the edge of the map where they really stand: public/data/far-trees.bin (T02).
 
 Usage: python3 -I pipeline/far_trees.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs what crowns.py needs)
-Run after build_outskirts.py, far_gardens.py, far_hedges.py, far_cemeteries.py and far_parks.py. build_trees.py and crowns.py do the same for the city itself and for the strips of beyond_edge.py.
+Run after build_outskirts.py, far_streets.py, far_gardens.py, far_hedges.py, far_cemeteries.py and far_parks.py. build_trees.py and crowns.py do the same for the city itself and for the strips of beyond_edge.py.
 
 Sources: the survey of Göteborgs Stad (Baskarta, CC0) for where they stand and which are conifers. It ends with the municipality: Mölndal and
 Partille are not in it, nor are most trees in gardens. The canopy height maps of canopy.py (CC BY 4.0) for those, one under the top of each
