@@ -20,7 +20,7 @@ import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, OLD_LAMPS, OLD
 import { bodyGeometry, dress } from './people-body.js';
 import { createBoarding } from './trams/boarding.js';
 import { ADVERTS, advertTexture } from './trams/adverts.js';
-import { tramsBeyond } from './trams/beyond.js';
+import { farTracks, tramsBeyond } from './trams/beyond.js';
 import { RAILS } from './beyond-rails.js';
 import { CAST_LIGHT, HANDED_OVER, HANDOVER, isRaised, lightFromAbove } from '../core/ground-light.js';
 
@@ -48,8 +48,7 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const [{ segments }, meta] = await Promise.all([ctx.load('roads'), ctx.load('meta')]);
-    const { tracks } = ctx.farTracks ? await ctx.load('beyond-rails').catch(() => ({ tracks: [] })) : { tracks: [] }; // beyond-rails.js says so if they are missing
-    const net = buildNetwork(segments, meta.extent_m, tramsBeyond(tracks, meta.extent_m, RAILS));
+    const net = buildNetwork(segments, meta.extent_m, tramsBeyond(await farTracks(ctx), meta.extent_m, RAILS));
     const rand = rng(1879); // the year Gothenburg's first tram ran
     const bellFns = [];
     const trams = [];
