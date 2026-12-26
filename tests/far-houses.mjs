@@ -120,9 +120,13 @@ const boxes = Object.values(cell).flat(), left = boxes.filter(([x, z, long, , , 
 });
 check(boxes.length > 1000 && !left.length, `none of the ${boxes.length} boxes round them reaches into one${left.map((b) => ` ${b.slice(0, 2).map(Math.round)}`)}`);
 
-const { tiles, stacks } = extruder.build({ THREE, heightAt: () => 0 }, houses, new Map());
+const { tiles, stacks, entrances } = extruder.build({ THREE, heightAt: () => 0 }, houses, new Map());
 check(tiles.length > 5 && tiles.every((t) => t.position.every(Number.isFinite)), `${tiles.length} pieces of walls and roofs, every corner somewhere`);
 check(stacks.length > 1000, 'balconies on the long houses');
+// Homes whose look says where the door goes: a wall that is too short for the drawing, or a shed before it, leaves the house without one. One home in a row has a porch along all of its front
+const doorsAt = Array.from({ length: entrances.length / 2 }, (_, i) => [entrances[i * 2], entrances[i * 2 + 1]]), homes = houses.filter((b) => /^utbyHill(Cottage|Row|Low)/.test(b.look)), rows = houses.filter((b) => b.n);
+const PORCH = [5515.65, -3478.95], shutIn = homes.filter((b) => { if (near(boxMiddle(b.r[0]), PORCH)) return false; const ring = flatToXZArray(b.r[0]), n = ring.length; return !doorsAt.some(([x, z]) => ring.some((_, i) => !(i % 2) && distSqToSegment(x, z, ring[i], ring[i + 1], ring[(i + 2) % n], ring[(i + 3) % n]) < 0.01)); });
+check(homes.length > 390 && !shutIn.length && rows.every((b) => homes.includes(b)), `${homes.length} cottages and homes in rows on Utby's hillside have a door${shutIn.map((b) => ` ${boxMiddle(b.r[0])} ${b.look}`)}`);
 // The car parks between them, far-yards-plan.js: bays on their asphalt, none reaching into a house or over another one
 const baysOf = (rows) => rows.flatMap(([x0, z0, x1, z1, n, turn], row) => Array.from({ length: n }, (_, k) => ({ row, x: x0 + ((x1 - x0) * k) / (n - 1), z: z0 + ((z1 - z0) * k) / (n - 1), ax: Math.cos((turn * Math.PI) / 180), az: -Math.sin((turn * Math.PI) / 180) })));
 const ENDS = [-2.3, 2.3]; // m from the middle of a bay
