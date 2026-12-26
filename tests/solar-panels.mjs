@@ -61,8 +61,10 @@ import { PANELS as HAGEN_CHURCH } from '../src/buildings/districts/hagen-church.
 import { DECK, PANELS as BRUNNSBO_HILLS } from '../src/buildings/districts/brunnsbo-hills.js';
 import { PANELS as BRUNNSBO_NORTH } from '../src/buildings/districts/brunnsbo-north.js';
 import { PANELS as TUVE_WEST } from '../src/buildings/districts/tuve-west.js';
+import { PANELS as HELGERED } from '../src/buildings/districts/helgered.js';
 import { FLOORS as FLOORS_BACKA, PANELS as BACKA } from '../src/buildings/districts/backa.js';
 import { FLOORS as FLOORS_SAGEN, PANELS as SAGEN } from '../src/buildings/districts/sagengatan.js';
+import { FLOORS as FLOORS_BRUNNEHAGEN } from '../src/buildings/districts/brunnehagen.js';
 import { FLOORS as FLOORS_TOP } from '../src/buildings/districts/backa-top.js';
 import { FLOORS as FLOORS_SELMA } from '../src/buildings/districts/selma.js';
 import { FLOORS as FLOORS_EXPORT } from '../src/buildings/districts/exportgatan-north.js';
@@ -80,6 +82,7 @@ const FLOORS = [...FLOORS_HOSPITAL,
 PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE, ...SKALLTORP, ...SKALLTORP_NORTH); // west and south of Grimmered
 
 PANELS.push(...TUVE_WEST); // the west of Tuve (T60)
+PANELS.push(...HELGERED); // three of the linked houses (T52)
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { LOOKS } = await import('../src/buildings/suburbs.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
@@ -131,6 +134,7 @@ FLOORS.push(...FLOORS_KAVEROS);
 FLOORS.push(...FLOORS_FREDRIKSKULLE); // Fredrikskulle in Mölndal (T63)
 FLOORS.push(...FLOORS_LANSMANSGARDEN); // Länsmansgården's western half (T52)
 FLOORS.push(...FLOORS_GARAGES);
+FLOORS.push(...FLOORS_BRUNNEHAGEN); // the parking deck at Gubbe-Lars Väg (T73)
 FLOORS.push(...FLOORS_KUNGSHOJD, ...FLOORS_OTTERHALLAN); // Kungshöjd and Otterhällan (T40)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
 buildings.push(...JSON.parse(readFileSync('public/data/far-houses.json', 'utf8')).buildings.filter((b) => b.r[0][1] > 34000)); // Backa's lie beyond the height grid

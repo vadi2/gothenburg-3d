@@ -7,6 +7,7 @@ import { baysOf } from '../buildings/styles.js';
 import { boxMiddle } from '../buildings/districts/settle.js';
 import { HOMES, LOOKS, ROWS } from '../buildings/districts/anggarden-rows.js';
 import { STAIRS } from '../buildings/districts/anggarden-stairs.js';
+import { slim } from '../yards/slim.js';
 
 const BAY = 2.9, HALF = 0.5, HIGH = 2.1;       // m: a window bay of these walls (styles.js), half a door, its height
 const COVER = 0.78, HEAD = 2.46;               // m: the surround hides the window that the wall has here, to this side of the middle and up to here
@@ -230,7 +231,7 @@ export default {
         const mesh = new THREE.Mesh(g, material);
         Object.assign(mesh, { name: 'anggarden-doors', castShadow: true, receiveShadow: true });
         mesh.userData.noTile = true;
-        scene.add(mesh);
+        scene.add(slim(mesh));
         meshes.push(mesh);
       }
       Object.assign(ctx.stats, { anggardenDoors: found.length / 2, anggardenHomes: homes, anggardenDoorsMs: Math.round(performance.now() - t0) });

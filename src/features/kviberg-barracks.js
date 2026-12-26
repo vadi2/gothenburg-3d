@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { createSites, paint } from '../core/landmark-kit.js';
 import { edges, facade, rect } from './landmarks/facade.js';
 import { corbels } from './landmarks/masonry.js';
+import { slim } from '../yards/slim.js';
 
 const BRICK = paint('#a06254', 'brick'), DARK = paint('#875346', 'brick'), SHEET = paint('#3f464b', 'copper'), CAP = paint('#34393c', 0), PALE = paint('#cbbfa4', 0), STONE = paint('#a8a193', 0), FOOT = paint('#8d877c', 'granite');
 const GREEN = paint('#4c6353', 0), DOOR = paint('#3f5747', 'wood'), IRON = paint('#2a2d2f', 0), GLAZED = paint('#6d8a8c', 'pane'), TEAL = paint('#5f8a84', 0);
@@ -55,7 +56,7 @@ export default {
         mesh.rotation.y = TURN;
         mesh.castShadow = mesh.receiveShadow = true;
         mesh.userData.farVersion = true;
-        await add(mesh);
+        await add(slim(mesh));
         for (const wall of p.standing) stop(...wall);
       }
     };
