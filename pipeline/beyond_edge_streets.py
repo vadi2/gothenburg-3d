@@ -2,7 +2,7 @@
 
 Usage: python3 -I pipeline/beyond_edge_streets.py [RAW_DIR] [DATA_DIR] [STRIP ...]   (defaults: data-raw public/data, and every strip)
 Run after build_city.py and beyond_edge.py; again after new rows in bays.json there, for those are no lay-bys. Running it again for the same strips changes nothing: it replaces what it added before (where two strips meet, the later one joins the earlier). beyond_edge_parking.py must follow, which marks the aisles of car parks there. With names of STRIPS in beyond_edge.py
-it does only those, marks their streets "new" (see pack.py), and leaves those of the others as they are. Needs what extract_layout.py needs, and
+it does only those, marks their streets "new" (see pack.py), and leaves those of the others as they are. Name all that share a line with streets on it: what lies on the line itself could be of either. Needs what extract_layout.py needs, and
 fetches the ways of OpenStreetMap and the city's survey of kerbs, walls, fences and hedges for each strip into RAW_DIR/streets-<strip>
 (for the last three it reads the whole city once: two minutes and 2 GB of memory).
 
@@ -191,7 +191,8 @@ def join(new, city, strip, before):
     edge = CLIP.exterior.union(strip.boundary.intersection(unary_union(before)))  # not the outer rim: nothing joins there
     ends = lambda segs, near: [(s, i) for s in segs if s["t"] == "road" for i in (0, len(s["p"]) - 2) if edge.distance(Point(s["p"][i] / 10, s["p"][i + 1] / 10)) < near]
     there, mine, alone = ends(city, MOVED), ends(new, 0.2), []
-    mine += [(s, i) for s, i in ends(new, MOVED) if (s, i) not in mine and "n" in s and any(o.get("n") == s["n"] for o, _ in ends_near(there, s, i))]
+    joined = {id(s) for s, _ in mine}  # of these the other end stays where others meet it, however near the line that is
+    mine += [(s, i) for s, i in ends(new, MOVED) if id(s) not in joined and "n" in s and any(o.get("n") == s["n"] for o, _ in ends_near(there, s, i))]
     for s, i in mine:
         near = [(math.dist(o["p"][j:j + 2], s["p"][i:i + 2]) + 20 * (o["c"] != s["c"]), k) for k, (o, j) in enumerate(there)]
         d, k = min(near, default=(math.inf, 0))
