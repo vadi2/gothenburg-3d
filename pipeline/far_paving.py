@@ -28,10 +28,27 @@ def whole(p):
     return [r for q in halves if q.area > 1 for r in whole(q)]
 
 
+def laid(place):
+    """What is laid there already, by far_ground.py (<place>-ground.js) and by hand (COURTS in <place>.js): nothing comes on top of it."""
+    here, rows = HERE.parent / "src/yards/far", []
+    for path in (here / f"{place}-ground.js", here / f"{place}.js"):
+        for line in path.read_text().splitlines() if path.exists() else []:
+            if line.startswith(("  [[[", "  ['#")):  # rings, or a colour and rings
+                rows.append([r for r in json.loads(line.strip().rstrip(",").replace("'", '"')) if isinstance(r, list)])
+    return shapely.union_all([shapely.make_valid(shapely.Polygon(r[0], r[1:])) for r in rows])  # x east, z south
+
+
+def beside(p, laid):
+    """What is left of a piece beside that, without slivers."""
+    rest = shapely.make_valid(p).difference(laid.buffer(0.1)).buffer(-0.3, join_style=2).buffer(0.3, join_style=2).simplify(0.15)
+    return [q for q in getattr(rest, "geoms", [rest]) if q.area > 3]
+
+
 def main(raw, data, *places):
     raw, data = pathlib.Path(raw).resolve(), pathlib.Path(data).resolve()
     far_layers.main(data)
     for place in places:
+        there_already = shapely.transform(laid(place), lambda q: q * [1, -1])
         asked = json.loads((HERE / "far" / f"{place}.json").read_text())
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in asked.get("drives", asked["boxes"])])
         garden_paving.outlines = lambda: {place: area}
@@ -46,6 +63,8 @@ def main(raw, data, *places):
         ring = lambda c: [[round(x, 1), round(-y, 1)] for x, y in list(c.coords)[:-1]]
         points = lambda r: np.array(r).reshape(-1, 2) / 10
         pieces = [(kind, shapely.Polygon(points(outer), [points(h) for h in holes])) for kind, outer, *holes in paved]
+        if not there_already.is_empty:
+            pieces = [(kind, q) for kind, p in pieces for q in beside(p, there_already)]
         street, colour, spots = asked.get("street", STREET), asked.get("slabs", SLABS), shapely.MultiPoint([(x, -z) for x, z in asked.get("asphalt", [])])
         black = [kind == 0 or p.area > street or p.intersects(spots) for kind, p in pieces]
         asphalt, slabs = [p for (_, p), b in zip(pieces, black) if b], [p for (_, p), b in zip(pieces, black) if not b]

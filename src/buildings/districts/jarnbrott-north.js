@@ -25,7 +25,7 @@ const black = home(['#e0cf9f', '#dccb9c'], '#3b3f45', { tiles: 0, pasted: 1, pit
 const pale = (stripe, more) => ({ style: LAMELLA, walls: [WHITE], grounded: 1, sober: 1, roof: 'hipped', pitch: 0.24, sheet: '#c3cbd0', stack: 0, balcony: rails('#d5d8d8', { every: 4 }), ...(stripe && { fields: { col: stripe, at: [[0.08, 0.16], [0.28, 0.36], [0.48, 0.56], [0.68, 0.76]] } }), ...more });
 const pastel = (wall) => home(wall, '#a8705f', { pitch: 0.36, balcony: undefined, plain: 1 });
 /** Link houses of 1951: one floor and an attic under a steep roof, with a strong chimney of yellow brick. */
-export const link = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, grounded: 1, sober: 1, roof: 'gabled', tiles: 1, pitch: 0.75, steep: 1, stack: 0, chimneys: [{ at: 0.3, off: 0.15, size: [0.45, 0.4], up: 1, col: '#c5a467', brick: 1 }], dormers: 'gables', ...more });
+export const link = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, grounded: 1, sober: 1, roof: 'gabled', tiles: 1, pitch: 0.75, steep: 1, stack: 0, chimneys: [{ at: [0.3], off: 0.15, size: [0.45, 0.4], up: 1, col: '#c5a467', brick: 1 }], dormers: 'gables', ...more });
 const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: felt, noPlant: 1, ...more });
 export const garages = (wall, felt) => works(wall, felt, { board: 0.25 });
 const shops = (wall, felt, more) => flat(wall, felt, { plain: 1, foot: [3.2, '#5b6266'], ...more });

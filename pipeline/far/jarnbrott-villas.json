@@ -1,5 +1,6 @@
 {"boxes": [[-2720, 5765, -2000, 6400]],
  "links": true,
+ "drives": [[-2520, 5765, -2200, 6345], [-2200, 5765, -2000, 5895], [-2200, 6225, -2060, 6390]],
  "about": "Järnbrott's villas, rows and slabs: outlines, eaves and colours are the survey's, the shapes of the roofs were read by machine and all looked at on the photo of 2025",
  "seen": [
   [-2535.4, 5796.9, "garage", "flat"],

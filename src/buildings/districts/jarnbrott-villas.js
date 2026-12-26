@@ -4,7 +4,7 @@ import { all, floors, nameLooks, settleHouses } from './settle.js';
 import { WOOD } from '../styles.js';
 import { flat, garages, home, link, rails } from './jarnbrott-north.js';
 
-const WHITE = '#e6e3da', BROWN = '#8b6254';
+const WHITE = '#e6e3da', BROWN = '#a37b68';
 /** Slabs of 1952 along Antenngatan, two floors in pastel since the 1980s, white canopies over the doors; small gardens in front of the flats below. */
 const slab = (wall, felt = BROWN) => home(wall, felt, { pitch: 0.36, plain: 1, balcony: undefined });
 /** Homes in a row, two floors: render below tiles. */
@@ -38,12 +38,12 @@ const { LOOKS, named } = nameLooks('jarnbrottVillas', [
   ...all(flat('#96523d', '#8a908f', { brick: 1, plain: 1, noPlant: 1, cap: '#6c6f6c' }), [[-2571.7, 5912.4], [-2562.3, 5913.1]]), ...all(home('#c9b593', undefined, { tiles: 0, sheet: '#5e6b72', plain: 1, wings: 1, pitch: 0.3, balcony: undefined }), [[-2531.2, 5894.7]]),
   ...all(home('#5e4436', '#a06650', { brick: 1, plain: 1, pitch: 0.25, balcony: undefined }), [[-2563.7, 6002.1]]),
   // The school of today under red sheet, the preschool by the playing field, the care home of brown tiles, the villa Fridelund with its red roof
-  ...floors(2, all(home('#d9cfba', undefined, { tiles: 0, sheet: '#b04038', plain: 1, wings: 1, pitch: 0.3, balcony: undefined }), [[-2258, 5809.1]])), ...all(home('#c8b48e', undefined, { tiles: 0, sheet: '#647480', plain: 1, pitch: 0.2, balcony: undefined }), [[-2209.4, 6022]]),
+  ...floors(2, all(home('#d9cfba', undefined, { tiles: 0, sheet: '#a03a32', plain: 1, wings: 1, pitch: 0.3, balcony: undefined }), [[-2258, 5809.1]])), ...all(home('#c8b48e', undefined, { tiles: 0, sheet: '#6d7577', plain: 1, pitch: 0.2, balcony: undefined }), [[-2209.4, 6022]]),
   ...floors(2, all(home('#cdb27e', '#9a7a70', { brick: 1, plain: 1, wings: 1, pitch: 0.36, balcony: undefined }), [[-2237.6, 6179.8]])),
   // The new blocks
   ...floors(3, [...all(fresh(['#e2e0da'], '#a3a3a0'), [[-2462.8, 5791.2]]), ...all(fresh(['#3f4245'], '#66737b'), [[-2429.2, 5841.5]])]),
   // Garages: long sheds of sheet, those under the lids between the slabs
-  ...all(garages('#c9c2b2', '#7a8890'), [[-2524.4, 5782.4], [-2104.4, 5771.4], [-2011.2, 5802.2], [-2088.3, 5993.7], [-2047.1, 6004.1], [-2066.2, 6069.2], [-2070.2, 6087.9], [-2080.4, 6120.8], [-2428.2, 6239.2], [-2411.9, 6245.1], [-2395, 6246.6], [-2246.5, 6267.8], [-2215.3, 6288.5], [-2181.8, 6273.6], [-2204.8, 6322.9], [-2193.4, 6316.6], [-2111.6, 5833.6], [-2099.2, 5879.1], [-2087.1, 5924.3], [-2100.2, 6041.9], [-2113.5, 6089.9], [-2126.7, 6136.4], [-2143.9, 6183.4], [-2160.9, 6228.4]]),
+  ...all(garages('#c9c2b2', '#7d8788'), [[-2524.4, 5782.4], [-2104.4, 5771.4], [-2011.2, 5802.2], [-2088.3, 5993.7], [-2047.1, 6004.1], [-2066.2, 6069.2], [-2070.2, 6087.9], [-2080.4, 6120.8], [-2428.2, 6239.2], [-2411.9, 6245.1], [-2395, 6246.6], [-2246.5, 6267.8], [-2215.3, 6288.5], [-2181.8, 6273.6], [-2204.8, 6322.9], [-2193.4, 6316.6], [-2111.6, 5833.6], [-2099.2, 5879.1], [-2087.1, 5924.3], [-2100.2, 6041.9], [-2113.5, 6089.9], [-2126.7, 6136.4], [-2143.9, 6183.4], [-2160.9, 6228.4]]),
   ...all(home('#cfd6d2', undefined, { tiles: 0, roof: 'flat', felt: '#6fa08c', plain: 1, balcony: undefined }), [[-2535.4, 5796.9]]), // the glass passage between the two slabs
 ]);
 export { LOOKS };

@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/far_ground.py RAW_DIR public/data <place>      after far_houses.py: nothing is laid under a house
 RAW_DIR as for western_villas.py; the map's answer stays in RAW_DIR/osm/<place>.json, take it away for a new one.
 It is worth it where the map has the bays one by one (amenity=parking_space), as in Järnbrott; elsewhere draw the car parks by hand, see src/yards/far.js. What the map does not have (beds, play yards, what a yard is made of) goes into src/yards/far/<place>.js by hand.
-Streets with a name are not laid here: outskirts.js draws them.
+Small streets are laid too, for outskirts.js has them only as a grey blur; the larger ones, from "unclassified" up, it draws itself. Where Team A brings the real streets of a place, take "residential" and "living_street" out of WIDE.
 """
 import json, math, pathlib, sys, time, urllib.parse, urllib.request
 
@@ -16,7 +16,7 @@ import measure_heights as heights
 from western_villas import PER_M, PLACES, Photo, YEAR
 
 SERVERS = ["https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter"]
-WIDE = {"service": 3.6, "parking_aisle": 5.5, "driveway": 3, "footway": 2, "path": 2, "pedestrian": 3, "steps": 1.8, "track": 2.6, "cycleway": 2.6}  # m
+WIDE = {"residential": 5.8, "living_street": 5, "service": 3.6, "parking_aisle": 5.5, "driveway": 3, "footway": 2, "path": 2, "pedestrian": 3, "steps": 1.8, "track": 2.6, "cycleway": 2.6}  # m
 LOOSE = {"gravel", "fine_gravel", "pebblestone", "unpaved", "ground", "dirt", "compacted", "woodchips"}
 LEAST, HOLE = 12, 6  # m2: smaller pieces are left out, smaller gaps filled
 TURN, OFF, STEP = 6, 0.5, (2.0, 3.6)  # degrees and m that a bay may differ from the one beside it, and m from one to the next
@@ -142,8 +142,8 @@ def main(raw, data, place):
             hard.append(spaces[-1].buffer(0.5, join_style=2))
         elif tags.get("amenity") == "parking" and closed or kind and closed and tags.get("area") == "yes":
             out.append(shapely.make_valid(shapely.Polygon(line)))
-        elif kind in WIDE and "name" not in tags:
-            out.append(shapely.LineString(line).buffer(WIDE.get(tags.get("service"), WIDE[kind]) / 2, cap_style=1 if kind == "service" else 2, join_style=1, quad_segs=3))
+        elif kind in WIDE:
+            out.append(shapely.LineString(line).buffer(WIDE.get(tags.get("service"), WIDE[kind]) / 2, cap_style=1 if kind in ("service", "residential") else 2, join_style=1, quad_segs=3))
     hard = shapely.union_all(hard).buffer(0.25, join_style=2).buffer(-0.25, join_style=2).difference(houses.buffer(0.1)).intersection(area)
     soft = shapely.union_all(soft).difference(shapely.union(houses, hard)).intersection(area) if soft else shapely.Polygon()
     rows = bays([p for p in spaces if area.contains(p.centroid) and p.intersection(houses).area < 1], Photo(raw / "west", boxes.get("year", YEAR)), shapely.union(hard, soft))
