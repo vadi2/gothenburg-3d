@@ -1,6 +1,6 @@
 // skip-hidden.js shortens the walks of three.js through the scene. Here full walks, written as three.js does them, check it on
 // scenes that change between frames: things are shown, hidden, moved, added and removed without a word, `layers` and `castShadow`
-// with a refresh(). Nothing that shows, casts a shadow or has moved may be missed. And then how perf.js uses it.
+// with a touch() or refresh(). Nothing that shows, casts a shadow or has moved may be missed. And then how perf.js uses it.
 // run-all: 1 s
 import * as THREE from 'three';
 import { skipHidden } from '../src/core/skip-hidden.js';
@@ -55,7 +55,13 @@ for (let s = 0; s < SCENES; s++) {
     if (rnd() < 0.3) { const g = pick(groups.slice(1)); g.position.z += 1; if (!g.matrixAutoUpdate) g.updateMatrix(); }
     if (rnd() < 0.5) add(pick(groups), mesh());
     if (rnd() < 0.3) { const o = pick(loose()); o.removeFromParent(); all.splice(all.indexOf(o), 1); }
-    if (rnd() < 0.2) { for (let i = 0; i < 20; i++) { const o = pick(all); o.layers.mask ^= 1; o.castShadow = !o.castShadow; } hidden.refresh(); }
+    if (rnd() < 0.2) {
+      const each = rnd() < 0.5; // told one by one, or all at once
+      for (let i = 0; i < 20; i++) { const o = pick(all); o.layers.mask ^= 1; o.castShadow = !o.castShadow; if (each) hidden.touch(o); }
+      if (!each) hidden.refresh();
+    }
+    if (rnd() < 0.2) hidden.renew();
+    hidden.step();
     if (rnd() < 0.3) { const g = pick(groups), o = pick(loose().filter((x) => x.parent !== g)); g.add(o); } // to another group
     const before = new Map([scene, ...all].map((o) => [o, o.children.slice()])), picture = walk(scene, shows), shadow = walk(scene, casts);
     // As in WebGLRenderer.render()
@@ -142,6 +148,18 @@ check('and it is worth it', visited < there * 0.65, `visits ${(100 * visited / t
   hidden.watch(group); group.position.x = 8; scene.updateMatrixWorld();
   check('and right again if it comes back', back && right());
 }
+{ // Asked for again while a round of sorting is still going on: what changed meanwhile in a group that had its turn is found as well
+  const scene = new THREE.Scene(), hidden = skipHidden(scene), groups = [0, 1, 2, 3].map(() => new THREE.Group());
+  for (const g of groups) { scene.add(g); for (let i = 0; i < 2000; i++) { const m = new THREE.Mesh(geometry); m.matrixAutoUpdate = false; g.add(m); } hidden.watch(g); }
+  hidden.watch(scene);
+  const frame = () => { hidden.step(); scene.updateMatrixWorld(); hidden.begin(camera); hidden.shadows(); const n = walk(scene, casts).size; hidden.end(); return n; };
+  frame(); hidden.renew(); frame();
+  for (const g of groups) g.children[7].castShadow = true;
+  hidden.renew();
+  let found = 0;
+  for (let f = 0; f < 10; f++) found = frame();
+  check('asked for twice, all are sorted again', found === 4, `${found} of 4`);
+}
 { // Lists that are given up in the middle of a frame, as enough is shown at once
   const scene = new THREE.Scene(), hidden = skipHidden(scene);
   for (let i = 0; i < 20; i++) { const m = mesh(true); m.visible = false; m.layers.mask = 1; scene.add(m); }
@@ -194,5 +212,48 @@ check('and it is worth it', visited < there * 0.65, `visits ${(100 * visited / t
   check('perf.js: nothing is missed in the picture, the shadows, or by the water', !picture && !shadow && !mirror, `${picture}, ${shadow}, ${mirror} of 200 frames`);
   check('perf.js: the shadows look only at what casts one', longest < 20, `${longest} of 300`);
   check('perf.js: all children are back, also if drawing failed', !lost, lost);
+
+  // Tiles are looked at only when the way since the last look may have changed them: the same must show as if all were looked at
+  const sheds = new THREE.Group(), shed = new THREE.BoxGeometry(120, 6, 10), at = new THREE.Vector3();
+  for (let i = 0; i < 900; i++) { const m = new THREE.Mesh(shed, material); m.userData.maxDist = 500; m.position.set(rnd() * 3000, 0, rnd() * 3000); m.matrixAutoUpdate = false; m.updateMatrix(); sheds.add(m); }
+  scene.add(sheds);
+  shed.computeBoundingSphere();
+  let wrongly = 0, changes = 0, was = [], turn = 0;
+  for (let f = 0; f < 600; f++) {
+    turn += (rnd() - 0.5) * 0.5;
+    if (f % 150 === 149) eye.position.set(rnd() * 3000, 2, rnd() * 3000); // a jump on the map
+    else eye.position.add(at.set(Math.cos(turn), 0, Math.sin(turn)).multiplyScalar(5 + rnd() * 20));
+    if (f % 40 > 30) scene.fog.far = 150 + rnd() * 700;
+    updates.forEach((u) => u(0.016));
+    const now = sheds.children.map((m) => m.layers.mask);
+    sheds.children.forEach((m, i) => { if (now[i] !== +(m.position.distanceTo(eye.position) - shed.boundingSphere.radius - 10 < Math.min(500, scene.fog.far))) wrongly++; });
+    changes += now.filter((v, i) => v !== was[i]).length;
+    was = now;
+  }
+  check('perf.js: near tiles show and far ones do not, on a winding way and in changing fog', !wrongly && changes > 1000, `${wrongly} wrong, ${changes} changes`);
+
+  // The rider stands still, so nothing is sorted again but what has changed
+  const frame = () => {
+    updates.forEach((u) => u(0.016)); scene.updateMatrixWorld();
+    const p = walk(scene, shows), s = walk(scene, casts);
+    scene.onBeforeRender(renderer, scene, eye, null);
+    const right = equal(walk(scene, shows), p);
+    renderer.shadowMap.render([], scene, eye);
+    scene.onAfterRender(renderer, scene, eye);
+    return right && equal(counts.shadow, s);
+  };
+  let missed = 0;
+  eye.position.set(1500, 2, 1500);
+  for (const far of [200, 200, 300, 500, 800, 250, 600]) { scene.fog.far = far; if (!frame()) missed++; }
+  check('perf.js: what comes out of the fog is drawn at once', !missed, `${missed} of 7 frames`);
+  const yard = new THREE.Group(), add = (x, z) => { const m = new THREE.Mesh(box, material); m.castShadow = true; m.position.set(x, 0, z); m.matrixAutoUpdate = false; m.updateMatrix(); yard.add(m); return m; };
+  blocks.add(yard);
+  for (let i = 0; i < 40; i++) add(1500, 9000);
+  for (let f = 0; f < 60; f++) frame();
+  eye.position.x += 6; frame(); // the yard is left out of the shadows now
+  const near = add(1520, 1500), far = add(3500, 1500);
+  missed = 0;
+  for (let f = 0; f < 60; f++) if (!frame() && f >= scene.children.length) missed++; // until then its turn may not have come
+  check('perf.js: what arrives shows if it is near, and only then', !missed && near.layers.mask === 1 && far.layers.mask === 0, `${missed} frames, ${near.layers.mask}, ${far.layers.mask}`);
 }
 process.exit(failed ? 1 : 0);
