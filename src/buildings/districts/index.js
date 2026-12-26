@@ -11,6 +11,7 @@ import * as bagaregarden from './bagaregarden.js';
 import * as stampen from './stampen.js';
 import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
+import * as brackeVillas from './bracke-villas.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bramaregardenBlocks from './bramaregarden-blocks.js';
 import * as bruksgatan from './bruksgatan.js';
@@ -268,6 +269,7 @@ const DISTRICTS = [
   stampen,
   strommensberg,
   slattaDammWorks, backaplan,
+  brackeVillas,
   bramaregarden,
   bruksgatan,
   buras,
