@@ -92,8 +92,29 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
 }
 // The motorways and trunk roads go on from the city's at the same height. From the height grid of the city on, the finer relief there counts: where only its
 // coarse part was asked, the motorway at Kungssten lay 2.3 m above the ground, and with it above the city's end of it.
-const beside = { THREE, nearestRoad: () => null }, up = (x, z, to) => { to[0] = to[2] = 0; to[1] = 1; };
+const beside = { THREE, nearestRoad: () => null, posts: [] }, up = (x, z, to) => { to[0] = to[2] = 0; to[1] = 1; };
 const streets = await streetGeometries(beside, data, cityEnds(segments, out), ground, up, out, () => {});
+const HEDGE = 11; // as in outskirts.js: what comes before it is ridden on
+// Hedges near the city stop the bike, and landings keep clear of what does: at (1500, 4500) one landed inside a hedge.
+{
+  const [{ kind, items, parts } = {}] = beside.posts, close = (items ?? []).filter((h) => Math.hypot(h.x - 1500, h.z - 4500) < 200);
+  const drawn = streets.filter((g) => g.name === 'hedges').flatMap(({ attributes: { position: { array, count } } }) => Array.from({ length: count / 4 }, (_, i) => [(array[12 * i + 3] + array[12 * i + 6]) / 2, (array[12 * i + 5] + array[12 * i + 8]) / 2])).filter(([x, z]) => out(x, z) < 900);
+  const cells = new Map(), key = (x, z) => `${Math.round(x / 20)} ${Math.round(z / 20)}`;
+  for (const h of items ?? []) { const [[, a, , b]] = parts(h), k = key(h.x, h.z); if (!(b >= a)) check(false, `a hedge of ${h.len} m is solid`); cells.set(k, [...cells.get(k) ?? [], h]); }
+  // Where a hedge is drawn, a solid piece must begin or end.
+  const loose = drawn.filter(([x, z]) => ![-1, 0, 1].some((i) => [-1, 0, 1].some((j) => cells.get(key(x + i * 20, z + j * 20))?.some((h) => [-1, 1].some((e) => Math.hypot(h.x + Math.sin(h.rot) * h.len / 2 * e - x, h.z + Math.cos(h.rot) * h.len / 2 * e - z) < 0.1)))));
+  check(kind === 'planting' && close.length > 20 && drawn.length > 5000 && !loose.length, `the hedges beyond the map are solid where they are drawn (${items?.length} pieces, ${loose.length} of ${drawn.length} corners not${loose.length ? `: ${loose.slice(0, 3)}` : ''})`);
+  // Nor may one shut a street or path out there: 139 did.
+  const side = (a, b, p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]), cross = (a, b, c, d) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+  const rows = (items ?? []).map((h) => [-1, 1].map((e) => [h.x + Math.sin(h.rot) * h.len / 2 * e, h.z + Math.cos(h.rot) * h.len / 2 * e])), shut = [];
+  let ways = 0;
+  for (let s = 0, first = 0; s < data.streets; first += data.way.count[s++]) for (let i = first + 1; (data.way.kind[s] & 15) < HEDGE && i < first + data.way.count[s]; i++) {
+    const [a, b] = [i - 1, i].map((k) => [data.x0 + data.way.x[k] * data.unit, data.z0 + data.way.z[k] * data.unit]);
+    ways++;
+    for (const [c, d] of rows) if (Math.min(c[0], d[0]) < Math.max(a[0], b[0]) && Math.max(c[0], d[0]) > Math.min(a[0], b[0]) && cross(a, b, c, d)) shut.push(c.map(Math.round));
+  }
+  check(ways > 10000 && !shut.length, `no hedge stands across a street or path there (${shut.length} on ${ways} pieces ${shut.slice(0, 5).join('; ')})`);
+}
 const points = streets.filter((g) => g.name === 'streets').flatMap(({ attributes: { position: { array, count } } }) => Array.from({ length: count }, (_, i) => array.slice(3 * i, 3 * i + 3)));
 const roads = segments.filter((s) => s.t === 'road' && !s.tu && !s.br && !s.sc && (s.c === 'motorway' || s.c === 'trunk'))
   .flatMap(({ p, w }) => [[p[0], p[1], w], [p.at(-2), p.at(-1), w]]).map(([x, y, w]) => [x / 10, -y / 10, w / 20])

@@ -291,10 +291,22 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
 
 /** Gives a function: does any street, path, hedge or bed out there cover this spot or come within 0.8 m, or a house that is too far out to be a wall? */
 export async function takenAt(data, cells, out, pause) {
-  const lines = new Grid(40), houses = new Grid(40), ends = [], rounds = []; // the grids hold places in these two long lists: see Table
+  const onLine = await linesAt(data, 0.8, pause), houses = new Grid(40), rounds = []; // the grid holds places in this long list: see Table
+  for (const { pitched, flat, tanks } of cells.values()) {
+    await pause();
+    for (const [x, z, long, , , , , short] of [pitched, flat, tanks].flat()) if (out(x, z) >= SOLID) { const r = Math.hypot(long, short) / 2 + CLEAR; houses.insert(rounds.length, x - r, z - r, x + r, z + r); rounds.push(x, z, r); }
+  }
+  const h = Float32Array.from(rounds);
+  return (x, z) => onLine(x, z) || houses.at(x, z).some((i) => Math.hypot(h[i] - x, h[i + 1] - z) < h[i + 2]);
+}
+
+/** Gives a function: does a street or path out there cover this spot or come within `room` m? Of the kinds before `end`, which are all, with hedges and beds, if it is left out. */
+async function linesAt(data, room, pause, end = Infinity) {
+  const lines = new Grid(40), ends = [];
   for (const [s, kind, points] of mappedLines(data)) {
     if (s % 200 === 199) await pause();
-    const r = data.widths[kind] / 2 + 0.8;
+    if (kind >= end) continue;
+    const r = data.widths[kind] / 2 + room;
     for (let i = 1; i < points.length; i++) {
       const [[a, b], [c, d]] = [points[i - 1], points[i]], parts = Math.ceil(Math.hypot(c - a, d - b) / 40) || 1; // in parts, or a long slanting one would fill many squares
       for (let k = 0; k < parts; k++) {
@@ -304,12 +316,8 @@ export async function takenAt(data, cells, out, pause) {
       }
     }
   }
-  for (const { pitched, flat, tanks } of cells.values()) {
-    await pause();
-    for (const [x, z, long, , , , , short] of [pitched, flat, tanks].flat()) if (out(x, z) >= SOLID) { const r = Math.hypot(long, short) / 2 + CLEAR; houses.insert(rounds.length, x - r, z - r, x + r, z + r); rounds.push(x, z, r); }
-  }
-  const l = Float32Array.from(ends), h = Float32Array.from(rounds);
-  return (x, z) => lines.at(x, z).some((i) => distSqToSegment(x, z, l[i], l[i + 1], l[i + 2], l[i + 3]) < l[i + 4] ** 2) || houses.at(x, z).some((i) => Math.hypot(h[i] - x, h[i + 1] - z) < h[i + 2]);
+  const l = Float32Array.from(ends);
+  return (x, z) => lines.at(x, z).some((i) => distSqToSegment(x, z, l[i], l[i + 1], l[i + 2], l[i + 3]) < l[i + 4] ** 2);
 }
 
 /** Is a place on the height grid of the city, and how high is the ground drawn there or on the land around? The city's grid has finer relief than its `h`. */
@@ -391,6 +399,17 @@ function shown(line, hidden) {
   return parts.filter((part) => part.length > 1);
 }
 
+/** The line without the points that it does not need: straight on there, and the ones it keeps stay close enough to follow the ground. */
+function sparse(line) {
+  let from = line[0];
+  return line.filter((p, i) => {
+    const q = line[i + 1], [ax, az] = [p[0] - from[0], p[1] - from[1]], long = Math.hypot(ax, az);
+    if (i && q && Math.hypot(q[0] - from[0], q[1] - from[1]) <= STREET_STEP && Math.abs(ax * (q[1] - p[1]) - az * (q[0] - p[0])) < 0.01 * long * Math.hypot(q[0] - p[0], q[1] - p[1])) return false;
+    from = p;
+    return true;
+  });
+}
+
 /** Points on a line, no more than `step` m apart. */
 function dense(line, step) {
   return line.flatMap(([x, z], i) => {
@@ -447,13 +466,14 @@ export function cityEnds(segments, out) {
  * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
 export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, out, pause, surveyed = () => false) {
   const { THREE } = ctx, { way, widths } = data, parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [], solid = [];
+  const crossed = await linesAt(data, 0.3, pause, HEDGE);
   for (const [s, kind, mapped] of mappedLines(data)) {
     const line = dense(mapped, STREET_STEP), highway = kind < HIGHWAYS || (kind === RAMP && line[0][0] < WEST);
     let kept = [line];
     if (kind === HEDGE) {
-      // Not across a real street, nor in gardens whose hedges are surveyed.
-      const gone = (x, z) => surveyed(x, z) || isClear(x, z) || onStreet(ctx, x, z), fine = inRealStreets(...line[0]) || line.some((p) => surveyed(...p) || isClear(...p)) ? dense(mapped, 1) : [];
-      if (fine.some((p) => gone(...p))) kept = shown(fine, gone);
+      // Not across a street or path, nor in gardens whose hedges are surveyed.
+      const gone = (x, z) => crossed(x, z) || surveyed(x, z) || isClear(x, z) || onStreet(ctx, x, z), fine = dense(mapped, 1);
+      if (fine.some((p) => gone(...p))) kept = shown(fine, gone).map(sparse);
     } else if (kind === BED) { if (dense(mapped, 1).some((q) => isClear(...q))) kept = []; } else if (!highway) kept = shown(line, inRealStreets);
     for (const part of kept) if (part.length > 1) runs.push([s, part]);
   }
@@ -520,10 +540,13 @@ function hedgeMaterial(THREE) {
   mat.onBeforeCompile = (s) => {
     s.uniforms.groundNoise = { value: groundNoise(THREE) };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOn = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D groundNoise; varying vec3 vOn;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        uniform sampler2D groundNoise; varying vec3 vOn;
+        float leafy(float k, vec3 face) { vec3 p = vOn * k; return dot(face, vec3(texture2D(groundNoise, p.zy).r, texture2D(groundNoise, p.xz).r, texture2D(groundNoise, p.xy).r)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        vec2 at = vOn.xz + vOn.y * vec2(0.7, 0.4);
-        diffuseColor.rgb *= 1.0 + (texture2D(groundNoise, at * 0.19).r - 0.5) * 1.1 + (texture2D(groundNoise, at * 0.011).g - 0.5) * 0.9;`);
+        vec3 face = cross(dFdx(vOn), dFdy(vOn)); // each face takes the noise from straight in front of it: from one slant for all, it was smeared where a hedge ran along it
+        face *= face; face /= face.x + face.y + face.z + 1e-20;
+        diffuseColor.rgb *= max(0.25, 1.0 + (leafy(0.19, face) - 0.5) * 0.7 + (leafy(1.3, face) - 0.5) * 1.5 + (texture2D(groundNoise, vOn.xz * 0.011).g - 0.5) * 0.9);`);
   };
   mat.customProgramCacheKey = () => 'outskirts-hedges';
   return mat;
