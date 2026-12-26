@@ -4,11 +4,11 @@ Usage: python3 -I pipeline/far_ground.py RAW_DIR DATA_DIR PLACE     after wester
 Sources, both by Göteborgs Stad, CC0: kerbs, fences, walls and hedges of its base map (Baskarta SHP), and the aerial photo of 2025 that western_villas.py keeps in RAW_DIR/west.
 
 Kerbs, fences and the walls of the houses divide the ground into faces. The photo says of each whether it is paved: grey, not green or brown. Out of a paved one come the lawns that no kerb divides from it, spots of LAWN m2 or more.
-A small one between a house and its shed is a garden: slabs if it is grey (PAVED), else left as it is. A garage beside a villa gets a drive to the street.
+A small one between a house and its shed is a garden: slabs if it is grey (PAVED), else left as it is. A garage beside a villa gets a drive to the street. The rows of cars in src/yards/far/PLACE.js get asphalt whatever the photo says: run it again when they change.
 pipeline/far_ground/PLACE.json: `within`, the outline of what is wanted, x east and z south in m; `without`, outlines of woods and the like, whose bare floor is as grey as gravel; `lawn`, `asphalt`, `sand`, `slabs`: spots, [x, z], whose whole face is that, where an eye saw better, or outlines, [[x, z], ...].
 Streets come along, for no kerb ends a street where a lane begins: where roads.json gets them, they lie on top.
 """
-import json, math, pathlib, sys
+import json, math, pathlib, re, sys
 
 import numpy as np
 import shapefile
@@ -22,12 +22,14 @@ from measure_heights import M_LAT, M_LON, ORIGIN, TO_CITY
 from western_villas import PER_M, Photo
 
 HERE = pathlib.Path(__file__).resolve().parent
+YARDS = HERE.parent / "src/yards/far"
 LAYERS = {"kommunikation": ("Vägkant", "Vägräcke"), "markdetaljer": ("Staket", "Mur", "Häck")}
 GAP = 2.5  # m: a line that ends so near to another one is taken to meet it
 CELL = 0.5  # m, of the picture that lawns are looked for in
 GREY, WARM = 0.02, 0.12  # what is greener or browner than this is not paved: parts of the brightness
 LAWN, GARDEN, PATIO = 25, 1500, 6  # m2
 DEEP, TERRACE = (4.5, 11), 3.5  # m: how far the shed of a pair of houses stands from it, across the garden; what is paved of that before the house
+BAY = 5.8, 3  # m: a parked car and a little asphalt round it
 COLOURS = {"slabs": "#a8a298", "sand": "#b9a283"}
 KINDS = ("lawn", "asphalt", "sand", "slabs")
 
@@ -133,6 +135,17 @@ def drive(garage, street):
     return shapely.LineString([m - way * 0.2, m + way * far]).buffer(1.5, cap_style="flat")
 
 
+def bays(place):
+    """The ground under the rows of cars in src/yards/far/PLACE.js: ROWS there, a row a line."""
+    path, out = YARDS / f"{place}.js", []
+    listed = re.search(r"^export const ROWS = (\[.*?^\]);", path.read_text(), re.M | re.S) if path.exists() else None
+    for x0, z0, x1, z1, _, turn, _ in json.loads(re.sub(r",\s*\]", "]", listed[1])) if listed else []:
+        a = math.radians(turn)
+        along, across = np.array([math.cos(a), -math.sin(a)]) * BAY[0] / 2, np.array([math.sin(a), math.cos(a)]) * BAY[1] / 2
+        out.append(shapely.MultiPoint([np.add(p, i * along + j * across) for p in ((x0, z0), (x1, z1)) for i in (-1, 1) for j in (-1, 1)]).convex_hull)
+    return out
+
+
 def main(raw, data, place):
     said = json.loads((HERE / "far_ground" / f"{place}.json").read_text())
     within = shapely.Polygon(said["within"])
@@ -176,11 +189,11 @@ def main(raw, data, place):
     pairs = [(h, shapely.union_all([h, *(s for s, k in zip(houses, kinds) if k == "annexe" and DEEP[0] < s.distance(h) < DEEP[1])]).convex_hull) for h, c in zip(houses, kinds) if c == "house"]
     gardens = shapely.union_all([hull - built for h, hull in pairs])
     slabs = (shapely.union_all(out["slabs"]) | shapely.union_all([asphalt & hull & h.buffer(TERRACE) for h, hull in pairs])) - sand
-    asphalt = asphalt - gardens - slabs
+    asphalt = asphalt - gardens - slabs | shapely.union_all(bays(place)) - built
     yards = [rings(p) for p in tidy(asphalt & within, 12)]
     courts = [[COLOURS[k], *rings(p)] for k, g in (("slabs", slabs), ("sand", sand)) for p in tidy(g & within, PATIO)]
     dump = lambda rows: "[\n" + "".join(f"  {json.dumps(r, separators=(',', ':'))},\n" for r in rows) + "]"
-    path = HERE.parent / "src/yards/far" / f"{place}-ground.js"
+    path = YARDS / f"{place}-ground.js"
     path.write_text(f"// Written by pipeline/far_ground.py: don't edit. Asphalt, then slabs and sand, from the city's kerbs and its aerial photo of 2025 (CC0).\nexport const YARDS = {dump(yards)};\n\nexport const COURTS = {dump(courts)};\n")
     print(place, len(faces), "faces:", len(yards), "of asphalt,", round((asphalt & within).area), "m2;", len(courts), "of slabs and sand,", round((slabs | sand).area), "m2;", path.stat().st_size // 1000, "KB")
 
