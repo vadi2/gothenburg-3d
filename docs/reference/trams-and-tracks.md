@@ -43,11 +43,11 @@ are flat too: the same pinkish paving goes on between the rails, no setts. All t
 **Tracks in the street** [the same photo; every stretch of up to 70 m that the game had in ballast looked at, and the longer ones between x -2000 and 2000, z -900 and 2100]: the map often has no carriageway
 under tram lanes, junctions, roundabouts and yards, so the game laid ballast there, also in Nya Allén, on Stigbergsliden, Guldhedsgatan, the street past Svingeln, Burggrevegatan and in both depots. All of
 that is asphalt: 9 km of single track, and on 26 December 16 km more, a good part of it under the roofs of the depots. The list is `src/features/trams/street-tracks.js`; only what is plain to see is in it. Not clear in the photo, and left in ballast: (-1360,863), (1893,996),
-(73,1995), (-3448,2729), (-2638,1290) and Lindholmen's new tracks, which were being built when it was taken. The longer ones outside that rectangle were looked at on 26 December, where a street or a yard is near
+(73,1995), (-2638,1290) and Lindholmen's new tracks, which were being built when it was taken. The longer ones outside that rectangle were looked at on 26 December, where a street or a yard is near
 (Mölndal on the photo of 2021): most lie in ballast as in the game. Left in it on purpose, for sleepers show in the photo: the street on Guldheden from z 2317 to 2387, the tracks between the fences at Marklandsgatan,
-the south-western way into the depot on Ringön (-460,-1540), the yard at (2263,-1921). Not looked at: ballast far from any street.
+the south-western way into the depot on Ringön (-460,-1540), the yard at (2263,-1921). At (-3448,2729) trees hide the ground, but paving goes in and comes out on both sides of them. Not looked at: ballast far from any street.
 **Between the tracks** at Mariaplan, at the junction (-3262, 1990), in the depot in Majorna and up to Hisingsbron at (-225, -1222) the photo shows asphalt, not lawn: `JUNCTIONS` in `pipeline/asphalt_yards.py`, which unlike `YARDS` reaches up to the carriageways.
-South-west of both the tracks do lie in gravel.
+South-west of the first two the tracks do lie in gravel.
 
 **A missing track** (25 December). Overture has a way that is both tramway and bus lane only as a road. `MISSING` in `pipeline/planned_tracks.py` adds the one where that broke a track: Järntorget towards
 Stenpiren. Första Långgatan west of x -925 keeps its gravel: on the photo the ground beside the rails is browner there than the asphalt further east.
