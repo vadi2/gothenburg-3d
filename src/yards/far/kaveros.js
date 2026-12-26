@@ -1,5 +1,9 @@
 // Car parks and yards of asphalt in Kaverös, Flatås and Ruddalen, south of z 4840, where roads.json has long ended (REAL in ../core/beyond-edge.js): traced on the city's aerial photo of 2025 (CC0), the cars where it has them.
-// Format and drawing as far-yards-plan.js; each row of bays is [x, z of the first, x, z of the last, bays, the way the cars stand in degrees from east, how full in per cent].
+// Format: ../far.js, and drawn as far-yards-plan.js; each row of bays is [x, z of the first, x, z of the last, bays, the way the cars stand in degrees from east, how full in per cent].
+
+export { PLAY } from '../flatas-yards.js';
+
+export const BUILT = [[-4000, 4860, -1500, 5180]], ACROSS = [[-3034, 5162, 2], [-2829, 5144.5, 2]];
 
 export const YARDS = [
   // Flatås: the big car park south of the blocks, with the way before their last wall, and the two along Distansgatan

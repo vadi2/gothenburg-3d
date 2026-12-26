@@ -17,6 +17,7 @@ import { pavedGardens } from '../yards/paving.js';
 import { surveyedGround } from '../yards/surveyed-edges.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 import { isClear } from '../yards/outskirts-clear.js';
+import { far } from '../yards/far.js';
 import { LEAF } from './trees/close-up.js';
 import { plantOnApproach } from './trees/out-there.js';
 
@@ -28,6 +29,7 @@ const GONE = [[-1388.5, -2540, 3], [4059, -1739, 6], [4020, -1238, 6], [3884, -8
   [-1706, -2731, 6], // Slätta Damm, north
   [4535, -677, 6], [4308, -627, 6], [4309, -613, 6], [4306, -887, 6], [4339, -1132, 6], [4594, -1311, 6], [4552, -1255, 6], [4184, -1368, 6], [4126, -1283, 4], [4120.5, -1238, 4], [4484.5, -925, 4], [4874, -960, 12], [4945, -1502, 30], [4683, -987, 6], [4930, -1533, 6], [4769, -765, 4],
   [5090, -1743, 4], [4860, -1519, 4], [4949, -1373, 4], [5351, -876, 4], [5538, -1454, 4], [5066, -543, 6], [3774, -2270, 4],
+  [4653, -1304.5, 3], [4906.5, -1694.5, 3], [4955, -1357, 3], [4520, -2548.5, 3], [4507, -2547.5, 3], [4588, -2555, 3], [4921.5, -846, 3], [5077, -771.5, 3], [4534, -2743, 3], [4528.5, -3015, 3], [4964.5, -2813, 3], [4962, -2772, 3], [4989, -2735.5, 3], // grass, a wood, a fenced terrace, a pitch on the photo of 2025
   [1241, -2665, 6], [1252, -2658, 6], [1362, -2659, 6], [-406, -2594, 6], [1056, -2562, 6], [1497, -2553, 6], [1489, -2540, 6], [1015, -2550, 6], [1103, -2555, 6],
   [-1040, -2605, 3], [-1041, -2583, 3], [-1044, -2621, 3], [-4009, 3088, 5], [-4062, 3126, 4], [-1823, 4268, 4], [-1822, 4272, 4], [-1634, 4312, 4], [-2076, 4370, 5], [-2516, 4144, 4], [3990, 3139, 9],
   [4152, 4611, 12], [4117, 4631, 12], [4172, 4642, 12], [4192, 4654, 6], [4174, 4667, 6], [4198, 4679, 12], [3748, 4739.5, 3], // see docs/reference/lackareback.md
@@ -60,7 +62,6 @@ const ACROSS = [[-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2], [-
 BUILT.push([0, -3130, 1000, -2712], [0, -3450, 1003, -3130]); // brunnsbohills and brunnsbonorth, in its STRIPS too
 const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [along, across])); // where such a house may meet a box, in parts of its length and depth
-BUILT.push([-4000, 4860, -1500, 5180]); ACROSS.push([-3034, 5162, 2], [-2829, 5144.5, 2]); // Kaverös and Flatås
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
 const BY_MAP = 200;                    // m beyond the map and its strips: up to there, and near real houses farther out, trees.js plants what is sown here, for one rides among them
 const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
@@ -836,3 +837,6 @@ function foldApron(terrain, { x0, z0, cols, rows, cell }) {
     if (some) { p.needsUpdate = true; geometry.computeBoundingSphere(); }
   }
 }
+
+// The places that have a file of their own, src/yards/far/<place>.js. New ones go there, not into the lists above
+for (const [list, name] of [[GONE, 'GONE'], [BUILT, 'BUILT'], [ACROSS, 'ACROSS'], [SURVEYED, 'SURVEYED'], [GARDENS, 'GARDENS']]) list.push(...far(name));
