@@ -5,7 +5,7 @@ import { Grid } from '../core/spatial.js';
 import { isMeasured } from '../buildings/classify.js';
 import { LOOKS } from '../buildings/suburbs.js';
 import { canopyOver, shopWall } from '../buildings/districts/shopfront.js';
-import { WALL } from '../buildings/styles.js';
+import { WALL, baysOf } from '../buildings/styles.js';
 import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, HUNG, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
@@ -13,7 +13,7 @@ import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.j
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { frontAwning } from './shops/awnings.js';
-import { awning, balconiesOf, bayOf, claddingOf, crownOf, floorOf, flushFloor, houseOf, houseFront, modelFront } from './shops/house.js';
+import { awning, balconiesOf, bayOf, claddingOf, crownOf, floorOf, flushFloor, houseOf, houseFront, modelFront, windowsOf } from './shops/house.js';
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { carParks } from '../traffic/car-park-ground.js';
@@ -31,7 +31,8 @@ import { LAMPLIGHT, overLamplight } from '../core/over-lamplight.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { CAST_LIGHT, HANDED_OVER, HANDOVER, lightFromAbove } from '../core/ground-light.js';
 
-const DOOR = 2.6;          // metres; a shop keeps this far from a door that is on the map: the wall draws it in the middle of the nearest bay
+const BANK = 1, ROCK = 1.2;  // metres; the ground before a shop rises no more than this over its threshold, and falls no deeper within 5 m
+const DOOR = 2.6;          // metres; a shop keeps this far from a door that is on the map: some walls draw it in the middle of the nearest bay
 const TILE = 200;          // metres; one mesh per tile
 const DETAIL = 240;        // metres; beyond this only windows, signs and awnings are drawn, without shadows
 const FINE = 170;          // metres; beyond this, small parts are left out in Standard
@@ -51,7 +52,7 @@ const VILLAS = new Set(['detached', 'semidetached_house', 'terrace', 'house', 'b
 const WITHIN = new Set(['detached', 'semidetached_house', 'terrace', 'religious', 'university', 'college', 'library']);
 const SIGHTS = new Set(['historic_site', 'christian_place_of_worship']);
 const OWN_FRONT = new Set(['shops', 'arches', 'stonearches', 'arcade', 'portal', 'banded', 'panelled', 'twotone']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
-const BARE = new Set(['oceanen', 'yardEnd', 'lorensLow', 'bangatanPainted', 'stureFlats', 'stureFlatsWest', 'stureFlatsMiddle', 'stureFlatsEast', 'kronFlats', 'fairHall', ...Object.keys(TOWN_HOUSES)]); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
+const BARE = new Set(['oceanen', 'yardEnd', 'lorensLow', 'margarineYard', 'bangatanPainted', 'stureFlats', 'stureFlatsWest', 'stureFlatsMiddle', 'stureFlatsEast', 'kronFlats', 'fairHall', ...Object.keys(TOWN_HOUSES)]); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
 // Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
 const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
 const HOURS_OF = { livs: 1, gym: 1, restaurang: 2, bar: 3, snabbmat: 3, hotell: 4 }; // the rest: 0; 4 never closes
@@ -61,7 +62,7 @@ const shutAt = ([closes, opens], hour) => {
   const h = (hour - opens + 24) % 24, open = (closes - opens + 24) % 24; // hours since opening, hours open
   return Math.max(0, Math.min(1, h - open, 24 - h));
 };
-const BACK_STREETS = new Set(['service', 'footway', 'path', 'cycleway', 'track']);
+const BACK_STREETS = new Set(['service', 'footway', 'path', 'cycleway', 'track', 'steps']);
 const DRIVEN = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']);
 
 // A window fragment follows the eye ray into a room 3.2 m deep. Units are metres, x runs along the drawing, z inwards.
@@ -252,7 +253,7 @@ export default {
     let matching = (function* () {
       let built = !ctx.buildings?.ready;
       ctx.buildings?.ready?.then(() => { built = true; }, () => { built = true; });
-      while (!built) yield true; // the extruder's worker knows what hangs before its walls, and where their windows are
+      while (!built) yield true; // the extruder's worker knows what hangs before its walls, and where their windows are. The landmarks (ctx.modelBays) are there: landmarks-ready.js
       while (ctx.outskirtsComing) yield true; // no shopfront against a house just beyond the map
       const shops = yield* placeShops(ctx, places, buildings, segments, (b) => gateways.get(b)?.runs);
       yield* planTerraces(ctx, shops, mapped);
@@ -629,7 +630,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       if (dmin > far) { far = dmin; pickIdx = idx; }
       if (dmin > 400) break;
     }
-    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, flush: best.flush ?? null, glazed: best.glazed, hall: best.hall ?? null, b: best.b, room: best.street.room, calm: best.street.calm, indoor: best.indoor, dry: !!best.hall || !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
+    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, flush: best.flush ?? null, glazed: best.glazed, slim: best.slim, hall: best.hall ?? null, b: best.b, room: best.street.room, calm: best.street.calm, indoor: best.indoor, dry: !!best.hall || !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
       type, nameIdx: pickIdx, name: names[pickIdx], seed, look: lookFor(best, TYPES[type].front, seed), paint };
     mine.push(shop); shops.push(shop);
     opened.insert(shop, best.x, best.z, best.x, best.z);
@@ -727,16 +728,19 @@ function evenly(from, to, gap = 0.3) {
   const l = to - from - 2 * gap, cnt = Math.max(1, Math.round(l / SLOT)), pitch = l / cnt, w = Math.min(WIDEST, pitch - gap);
   return w < NARROWEST ? [] : Array.from({ length: cnt }, (_, j) => [from + gap + pitch * (j + 0.5), w]);
 }
-/** The same, each in front of whole bays of windows, `gap` metres apart, so that none cuts a window in two. Null where that leaves no room for one. */
-function wholeBays(from, to, len, bay, gap) {
-  const bays = bay && Math.floor(len / bay + 0.25);
+/** The same, each in front of whole bays of windows, `gap` metres apart, so that none cuts a window in two; `place` as windowsOf() gives it. Null where that leaves no room for one. */
+function wholeBays(from, to, len, bay, gap, place) {
+  const bays = bay && baysOf(len, bay);
   if (!bays) return null;
-  const bw = len / bays, last = Math.floor(to / bw + 0.01), most = Math.floor((WIDEST + gap) / bw), least = Math.ceil((NARROWEST + gap) / bw);
+  const bw = len / bays, at = Array.from({ length: bays + 1 }, (_, k) => place(k / bays)), last = at.findLastIndex((u) => u <= to + 0.01 * bw), most = Math.floor((WIDEST + gap) / bw), least = Math.ceil((NARROWEST + gap) / bw);
   if (least > most) return null;
   const usual = Math.min(most, Math.max(least, Math.round(SLOT / bw))), out = [];
-  for (let k = Math.ceil(from / bw - 0.01), left; (left = last - k) >= least;) {
+  const first = at.findIndex((u) => u >= from - 0.01 * bw);
+  if (first < 0) return null; // what is taken reaches past the end of the wall
+  for (let k = first, left; (left = last - k) >= least;) {
     const n = left <= most ? left : left - usual < least && left - least >= least ? left - least : usual;
-    out.push([(k + n / 2) * bw, n * bw - gap]);
+    const w = at[k + n] - at[k] - gap;
+    if (w >= NARROWEST) out.push([(at[k] + at[k + n]) / 2, Math.min(w, WIDEST)]); // the bays beside a door may be narrower or wider than the others
     k += n;
   }
   return out.length ? out : null;
@@ -750,7 +754,7 @@ function facadeSlots(ctx, { b }, runs) {
   const hung = [...balconiesOf(b), ...ctx.buildings?.hung?.get(b) ?? []];
   const doors = b.doors ?? b.pathDoors ?? []; // as in extrude.js
   for (let q = 0; q < doors.length; q += 2) hung.push([doors[q], doors[q + 1], DOOR]);
-  const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b), glazed = GLAZED[b.look], { shop: hall, front: glass } = LOOKS[b.look] ?? {};
+  const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b), windows = windowsOf(ctx, b), glazed = GLAZED[b.look], { shop: hall, front: glass } = LOOKS[b.look] ?? {};
   for (let i = 0; i < n; i++) {
     const k = (i + 1) % n;
     const ax = ring[2 * i], az = ring[2 * i + 1], dx = ring[2 * k] - ax, dz = ring[2 * k + 1] - az;
@@ -766,9 +770,23 @@ function facadeSlots(ctx, { b }, runs) {
       const at = (px - ax) * tx + (pz - az) * tz;
       if (Math.abs((px - ax) * nx + (pz - az) * nz) < 1 && at > -half && at < len + half) taken.push([at - half, at + half]);
     }
-    if (runs?.length) for (const [s0, s1] of wallOpenings(runs, ax, az, ax + dx, az + dz)) taken.push([s0 * len - 0.2, s1 * len + 0.2]);
+    const gateways = runs?.length ? wallOpenings(runs, ax, az, ax + dx, az + dz) : [];
+    for (const [s0, s1] of gateways) taken.push([s0 * len - 0.2, s1 * len + 0.2]);
     const canopy = hall && shopWall(hall, len, nx, nz); // over the whole wall, with portals that stand out from it
     if (canopy) taken.push([0, canopy.from - 0.3], ...canopy.portals.map((m) => [m - canopy.wide / 2 - 0.2, m + canopy.wide / 2 + 0.2]), [canopy.to + 0.3, len]);
+    const along = (m) => (m.x - ax) * tx + (m.z - az) * tz;
+    const bays = (ctx.modelBays ?? []).filter((m) => m.nx * nx + m.nz * nz > 0.99 && Math.abs((m.x - ax) * nx + (m.z - az) * nz) < 1 && along(m) > 0 && along(m) < len);
+    if (bays.length) { // a modelled house: one shop between two of its pillars, or two where they are far apart
+      for (const m of bays) {
+        if (m.w < 2.6) continue;
+        const n = Math.ceil(m.w / WIDEST), w = m.w / n, mid = along(m);
+        for (let j = 0; j < n; j++) {
+          const s = mid + (j - (n - 1) / 2) * w;
+          if (!taken.some((g) => g[0] < s + w / 2 && g[1] > s - w / 2)) out.push({ x: m.x + tx * (s - mid), z: m.z + tz * (s - mid), nx, nz, w: w - 0.1, y: 0, drop: 0, head: 0, taken: false, street: null, b, clad: null, slim: true });
+        }
+      }
+      continue;
+    }
     const wall = house?.wall(ax, az, ax + dx, az + dz);
     if (wall) { // two or three windows of the house each
       const { bays, bw, door } = wall, side = tx * nz - tz * nx > 0 ? 1 : -1, free = (k) => k < bays && !taken.some((g) => g[0] < (k + 1) * bw && g[1] > k * bw);
@@ -786,8 +804,9 @@ function facadeSlots(ctx, { b }, runs) {
       continue;
     }
     let from = 0;
+    const place = gateways.length ? (u) => u * len : windows(ax, az, dx, dz, len); // beside a gateway the windows stay where they are
     for (const [b0, b1] of [...taken.sort((p, q) => p[0] - q[0]), [len, len]]) {
-      const fronts = glazed ? evenly(from, b0, 0.1) : wholeBays(from, b0, len, bay, clad ? 0.3 : 0.5) ?? evenly(from, b0), cnt = fronts.length;
+      const fronts = glazed ? evenly(from, b0, 0.1) : wholeBays(from, b0, len, bay, clad ? 0.3 : 0.5, place) ?? evenly(from, b0), cnt = fronts.length;
       const plain = clad && clad.kind !== 'metal' && cnt > 2 ? Math.floor(hash01('p' + (ax + from)) * 4) : 9; // every fourth stretch stays the house's own wall
       fronts.forEach(([s, w], j) => {
         if (j % 4 === plain || (cnt === 3 && plain === 3 && j === 1)) return;
@@ -847,6 +866,11 @@ function streetSide(ctx, s, e) {
   if (depth < 0) return { ok: false };
   const back = BACK_STREETS.has(r.seg.cls) && !r.seg.name;
   const calm = r.seg.cls === 'pedestrian', lane = calm ? 0.5 : (r.seg.width || 4) / 2; // without cars things may stand further out, as long as the middle stays free
+  // On a rock above the street, or behind a bank higher than the window sill, nobody would keep a shop.
+  for (let d = 3; d < (back || r.seg.cls === 'steps' ? 8 : Math.min(8, depth - lane)); d++) { // up to the kerb; a path behind the houses, or a stair, does not count as a street
+    const up = ctx.heightAt(s.x + s.nx * d, s.z + s.nz * d, s.y) - s.y; // not that of a bridge overhead
+    if (up > BANK || (up < -ROCK && d <= 5)) return { ok: false };
+  }
   const cars = ctx.nearestRoad(s.x + s.nx * 0.3, s.z + s.nz * 0.3, 8, (g) => DRIVEN.has(g.cls) && !g.bridge);
   const tight = !!cars && cars.dist < cars.seg.width / 2 - 0.3; // no pavement: whoever leaves the shop stands in the traffic
   return { ok: true, calm, tight, penalty: r.dist * 0.4 + (back ? 9 : 0) + (tight ? 40 : 0), room: r.dist + 2 - lane };
@@ -1019,7 +1043,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
     return;
   }
   const scheme = s.clad, clad = scheme?.color, metal = scheme?.kind === 'metal', SKIN = metal ? METAL : scheme?.kind === 'timber' ? BOARD : STONE;
-  const style = metal || s.indoor || s.hall || s.flush !== null ? SLIM : clad ? PIERS : frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
+  const style = metal || s.slim || s.indoor || s.hall || s.flush !== null ? SLIM : clad ? PIERS : frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
   t.fit = panes.fit = letters.fit = clad ? null : fitTo(s.top ?? FRONT);
   const crown = clad ? s.top ?? Math.max(FRONT, crownOf(s)) : FRONT, tall = crown > 4.5, lift = tall ? 0 : Math.min(0.5, (crown - 3.46) / 2);
   const frame = metal ? (clad === '#2c2f32' ? '#7f8587' : '#26292c') : SKIN === BOARD ? clad : s.glazed ? '#4c4238' : slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = clad ? 0.22 : slim ? 0.13 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out

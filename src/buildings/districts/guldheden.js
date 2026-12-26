@@ -5,7 +5,7 @@ import { houseAt, keepDecks, settleHouses } from './settle.js';
 import { groundAll } from './ground-doors.js';
 import NORTH from './floors-norra-guldheden.js';
 import SOUTH from './floors-guldheden.js';
-import { SALEN_YARD, ROUNDABOUT, STUDIOS, topsOn } from './guldheden-roofs.js';
+import { SALEN_YARD, ROUNDABOUT, STUDIOS, pointHouseTops, topsOn } from './guldheden-roofs.js';
 
 const WHITE = ['#e4e3de'];
 // Balconies where the city's aerial photos of 2017 to 2025 show them: `at` in suburbs.js, seen from outside from left to right.
@@ -69,7 +69,7 @@ export const LOOKS = {
     stacks: { every: 9, rows: [3.2], to: [0.85, 0.5], from: 4, col: '#c9b5a8' }, chimneys: [{ at: bay ? [0.36] : [0.22, 0.46], off: -0.3, size: [0.8, 0.8], up: 1.2, col: '#ddd3bd' }],
   }])),
   // Doktor Saléns gata: yellow brick under low roofs of red sheet; three white slabs with dark roofs.
-  salen: { style: LAMELLA, sober: 2, walls: ['#c9b48c'], brick: 1, roof: 'hipped', sheet: '#86605c', balcony: [seen(WHITE, [-1, 0], [0.3, 0.6], { wide: 1 }), seen(WHITE, [0, -0.72], [0.5], { min: 2.5, max: 4 })] },
+  salen: { style: LAMELLA, sober: 2, walls: ['#c9b48c'], brick: 1, roof: 'hipped', sheet: '#a56c60', balcony: [seen(WHITE, [-1, 0], [0.3, 0.6], { wide: 1 }), seen(WHITE, [0, -0.72], [0.5], { min: 2.5, max: 4 })] },
   // The house bent round a yard: the same brick as the towers (the city's book on housing, and the same colour in the photo), balconies in the middle of the walls to the yard, in both ends and
   // on the short walls at the bends outside (photo of 2019, which looks into the yard); those on the north side and the places of the doors are a guess. On its roof: SALEN_YARD in guldheden-roofs.js.
   salenYard: { style: LAMELLA, walls: ['#c9b48c'], brick: 1, roof: 'hipped', tiles: 1, pitch: 0.42, felt: '#cf9a7f', sober: 1, stacks: 0, balcony: [
@@ -82,8 +82,8 @@ export const LOOKS = {
   studios: { style: MODERN, street: 1, walls: ['#b9b3a2'], roof: 'flat', cap: '#6d7674', board: 0.2, felt: '#6f7b77', noPlant: 1 },
   salenSlab: { style: LAMELLA, walls: ['#e6ddd1'], roof: 'flat', cap: '#5f6b75', felt: '#6d7a85', board: 0.5, balcony: seen(['#e6e1d8'], [-1, 0], [0.03, 0.4, 0.5, 0.95], { wide: 1 }) },
   // Doktor Heymans gata: render in pale yellow, one of them pale green, under grey sheet.
-  heyman: { style: LAMELLA, sober: 2, walls: ['#e0cda3', '#dcc494'], roof: 'hipped', bend: 1, pitch: 0.4, sheet: '#9aa6ae', balcony: HEYMAN },
-  heymanGreen: { style: LAMELLA, sober: 2, walls: ['#b9c9a8'], roof: 'hipped', bend: 1, pitch: 0.4, sheet: '#9aa6ae', balcony: HEYMAN },
+  heyman: { style: LAMELLA, sober: 2, walls: ['#e0cda3', '#dcc494'], roof: 'hipped', bend: 1, pitch: 0.4, sheet: '#7f8f9b', balcony: HEYMAN },
+  heymanGreen: { style: LAMELLA, sober: 2, walls: ['#b9c9a8'], roof: 'hipped', bend: 1, pitch: 0.4, sheet: '#7f8f9b', balcony: HEYMAN },
   // Doktor Fries torg: two rows of shops with homes above, dark red-brown under low sheet roofs (see rows.js), and the low grey houses beside them.
   friesRow: { style: LAMELLA, walls: ['#6b5750'], roof: 'gabled', pitch: 0.2, sheet: '#58626b', trim: 1, plain: 1, row: { white: '#e3e1da', inside: '#cfccc3', rail: '#d9d8d2', door: '#5b4636' } },
   friesLow: { style: MODERN, walls: ['#a9aca8'], seed: 60, roof: 'flat', cap: '#59616a' },
@@ -181,7 +181,7 @@ export const LOOKS = {
   // On the southern one both are to the west, the dormers above a narrow strip of panels; `at` runs from the south there.
   schoolTiledSunSouth: { ...SCHOOL_TILED, solar: { parts: [[0.12, 0.23], [0.31, 0.54], [0.56, 0.95]].map((part) => [-0.92, -0.39, ...part, 0.6, 0.9]) }, boxes: { col: '#8d9a96', sill: 1.04, at: [0.17, 0.41, 0.67], wide: 1, to: [-0.92, -0.39] } },
   schoolCells: SCHOOL_CELLS,
-  schoolFelt: { style: LAMELLA, walls: ['#d9c6b4'], roof: 'flat', cap: '#d8d5cc', board: 0.35, deck: ['#5d666c'], plain: 1 },
+  schoolFelt: { style: LAMELLA, walls: ['#d9c6b4'], roof: 'flat', cap: '#8b8f8b', board: 0.2, deck: ['#474d4e'], plain: 1 },
   // The shop row of 1950 at the southern end of Doktor Bex gata: drawn by src/features/landmarks/bex-shops.js; this is what stands there if that model cannot be built.
   redSheds: { style: LAMELLA, walls: ['#cfc7b8'], roof: 'gabled', pitch: 0.2, sheet: '#a9635b', plain: 1, sober: 2 },
   // The kindergarten west of Doktor Håléns gata: a low ridge of dark felt, walls guessed.
@@ -274,6 +274,8 @@ export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) if (b.look === 'roundabout') Object.assign(b, { tops: topsOn(ROUNDABOUT, b.r[0]), panes: '' });
   for (const b of buildings) {
+    const tops = pointHouseTops(b);
+    if (tops) b.tops = tops;
     if (b.look === 'salenYard') b.tops = SALEN_YARD;
     if (b.look === 'studios') b.tops = topsOn(STUDIOS, b.r[0]);
   }
