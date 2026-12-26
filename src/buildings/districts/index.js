@@ -205,6 +205,7 @@ import * as parkgatan from './parkgatan.js';
 import * as parkingWest from './parking-west.js';
 import * as parks from './parks.js';
 import * as railwayWorks from './railway-works.js';
+import * as railwayWorksNorth from './railway-works-north.js';
 import * as ringon from './ringon.js';
 import * as rosendal from './rosendal.js';
 import * as sahlgrenskaRoofs from './sahlgrenska-roofs.js';
@@ -375,7 +376,7 @@ const DISTRICTS = [
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
-  brunnsbo, brunnsboHills, brunnsboNorth, railwayWorks, skalltorp,
+  brunnsbo, brunnsboHills, brunnsboNorth, railwayWorks, railwayWorksNorth, skalltorp,
   gulmarevagen, gulmarevagenNorth, tuveWorks, tuvevagenVillas, tuvevagenWorks, slattaDammNorth,
   sannegard,
   landala,

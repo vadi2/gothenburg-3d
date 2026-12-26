@@ -51,7 +51,7 @@ const BUILT = [
   [-5001, 4180, -4500, 5160], // pavelund.json
   [-4990, 2950, -4955, 2970], [-4985, 3040, -4960, 3060], [-4995, 3945, -4950, 4055], [-4866, 3928, -4860, 3934], // hagen-edge.json, and a garage of hagen-west.json
   [-4500, -3200, -2600, 700], [-4000, 4480, -1480, 4860],
-  [-1000, -3119.5, -505, -2695], [-1000, -2695, -860, -2538], [-505, -3562, 0, -2712], [-645, -3562, -505, -3119.5], // the works along the railway and the villas east of them, pipeline/beyond_edge.py
+  [-1000, -3119.5, -505, -2695], [-1000, -2695, -860, -2538], [-505, -3562, 0, -2712], [-1000, -3562, -505, -3119.5], // the works along the railway and the villas east of them, pipeline/beyond_edge.py
   [-1920, -2999, -1335, -2712], [-1335, -3004, -1002, -2642], [-2000, -3450, -1002, -2999], // north of Gulmårevägen, the works by Tuvevägen, and both sides of that road north of them
   [3700, 200, 4760, 2500]]; // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...
 const ACROSS = [[-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2]]; // ... but two that stand across an edge: x, z, m around, of the boxes of theirs in there
