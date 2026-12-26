@@ -7,7 +7,7 @@ const FRAME = '#eeece5', LOW = [1, 2.2], HIGH = [3.05, 3.95], BOARDS = ['#e6dfca
 /** Homes `unit` metres wide in one row, all alike: a small roof on two posts over the door and one window beside it to the lane, a wide window and a glazed door to the garden. `two`: the eaves leave room for a floor above. */
 function row(to, unit, wall, felt, two, more) {
   const mid = unit / 2, up = (...us) => (two ? us.map((u) => ({ win: 2, u, w: 1.2, y: HIGH })) : []);
-  const lane = [{ door: '#6d4a35', u: 1.1, w: 0.95, over: 1 }, { porch: '#b06a4a', u: 0.55, w: 2.05, y: 2.85, deep: 1.3 }, { win: 2, u: mid + 0.6, w: 1.5, y: LOW }, { win: 1, u: 3, w: 0.6, y: [1.5, 2.2] }, ...up(1.2, mid + 0.7)];
+  const lane = [{ door: '#6d4a35', u: 1.1, w: 0.95 }, { porch: '#b06a4a', u: 0.55, w: 2.05, y: 2.85, deep: 1.3 }, { win: 2, u: mid + 0.6, w: 1.5, y: LOW }, { win: 1, u: 3, w: 0.6, y: [1.5, 2.2] }, ...up(1.2, mid + 0.7)];
   const garden = [{ door: FRAME, glass: 1, u: 0.8, w: 0.95 }, { win: 3, u: 2, w: 2.1, y: [0.8, 2.2] }, { win: 2, u: unit - 2.6, w: 1.5, y: LOW }, ...up(1.2, unit - 2.6)];
   return { style: LAMELLA, walls: [wall], gable: wall, plain: 1, blind: 1, roof: 'gabled', tiles: 1, tiled: 1, pitch: 0.5, felt, stack: 0, chimneys: [{ at: [0.95], off: 0.1, size: [0.6, 0.5], up: 0.8, col: '#a5654c' }],
     terrace: { unit, white: FRAME, alike: 1, fronts: [{ to, parts: lane }, { to: to.map((c) => -c), parts: garden }] }, ...more };
