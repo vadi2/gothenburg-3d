@@ -70,9 +70,9 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         (-16845, -46436), (-21929, -46962), (-23050, -48560), (-33858, -46947), (-40017, -46404),
         # north: lorries and yards at a depot, a drive, a field, a football pitch, a lorry and stacks of containers among the works by the river
         (12446, 26706), (12539, 26532), (13668, 26652), (-4097, 25948), (10567, 25645), (14864, 25417), (15059, 25523), (10099, 25483),
-        # Skälltorp: woods, a greenhouse, a paved corner, a plot without its house, gardens, a parking bay, a path, a terrace, a yard full of goods
+        # Skälltorp: woods, a greenhouse, a paved corner, a plot without its house, gardens, a parking bay, a path, terraces, a yard full of goods, hedges, a drive
         (-2630, 29985), (-4020, 29416), (-4329, 27695), (-4739, 27588), (-3138, 27330), (-6021, 31516),
-        (-6092, 26731), (-3411, 28745), (-3338, 28816), (-3628, 27306), (-3371, 26182), (-4071, 26299), (-4237, 28835),
+        (-6092, 26731), (-3411, 28745), (-3338, 28816), (-3628, 27306), (-3371, 26182), (-4071, 26299), (-4237, 28835), (-3316, 32743), (-5354, 32671), (-4509, 32421), (-4665, 31823),
         # behind these: a car park, a building site, a van
         (2724, 29960), (3954, 29241), (5544, 27695), (6710, 27368),
         # and north of these: paving, bare rock, brushwood, a pool, two pergolas
