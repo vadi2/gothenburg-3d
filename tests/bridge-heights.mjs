@@ -125,14 +125,18 @@ const up = (x, z) => Math.max(0, ...decks.flatMap((d) => d.pts).filter((p) => Ma
   }
 }
 { // A path, a track or a short bridge at street level has no kerb across the lanes of a street, but keeps the one along it.
-  const inStreet = streetsBeside(segments, owned, decks), left = [];
+  const inStreet = streetsBeside(segments, owned, decks), left = [], walked = [];
   for (const d of decks) for (let i = 0; i + 1 < d.pts.length; i++) {
     const a = d.pts[i], b = d.pts[i + 1], q = a.piece;
-    for (const [gap, o] of q ? [[q.gapL, q.l], [q.gapR, -q.r]] : []) if (gap === null && crossesStreet(a, b, o, inStreet, heightAt)) left.push([a.x + a.nx * o, a.z + a.nz * o, d.s.c]);
+    for (const [gap, o] of q ? [[q.gapL, q.l], [q.gapR, -q.r]] : []) if (gap === null) {
+      const at = [a.x + a.nx * o, a.z + a.nz * o, d.s.c];
+      if (crossesStreet(a, b, o, inStreet, heightAt)) left.push(at); else if (crossesStreet(a, b, o, inStreet, heightAt, true)) walked.push(at);
+    }
   }
-  const by = (c, x, z) => left.filter((e) => e[2] === c && Math.hypot(e[0] - x, e[1] - z) < 12).length;
-  const across = [['cycleway', 1380, 310], ['cycleway', -144, 770], ['footway', 4004, -1770]].map((e) => by(...e)), along = by('tram', -872, 2261);
+  const by = (list, c, x, z) => list.filter((e) => e[2] === c && Math.hypot(e[0] - x, e[1] - z) < 12).length;
+  const across = [['cycleway', 1380, 310], ['cycleway', -144, 770], ['footway', 4004, -1770]].map((e) => by(left, ...e)), along = by([...left, ...walked], 'tram', -872, 2261);
   check('no kerb of a low bridge or path lies across the lanes of a street', left.length > 40 && across.every((n) => n), `${left.length} pieces left out; ${across.join(', ')} by Gårdavägen, Nya Allén and Kaggeledsgatan`);
+  check('nor of a path across its pavements', by(walked, 'cycleway', 1380, 310) > 0, `${walked.length} more pieces, ${by(walked, 'cycleway', 1380, 310)} by Gårdavägen`);
   check('a tram track along a lane keeps its kerb', !along, `${along} pieces left out south of Slottsskogen`);
 }
 { // Trees, bins and signs below a bridge stand on the ground there; bins that are on a bridge over the river stay on it.
