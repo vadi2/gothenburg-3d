@@ -315,6 +315,8 @@ def main(raw, data, only=None):
             else:
                 c, w = "garage" if q.area >= 14 and q.distance(used) > 0.3 else "annexe", None
             b = {"r": r.reshape(-1).tolist(), "h": round(max(h, 2.4 if w is not None else 2.2) * 10), "g" if h < LOW else "e": 1, "c": c}
+            if courts := [ring_of(shapely.Polygon(i)).reshape(-1).tolist() for i in p.interiors]:  # a house in one piece round its yard
+                b["holes"] = courts
             tone = colour(px, seen)
             if tone:
                 b["k"] = tone

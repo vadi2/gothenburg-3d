@@ -349,6 +349,7 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 // T67
 // T68
 // T69
+import * as karingberget from './karingberget.js';
 // T70
 // T71
 // T72
@@ -424,6 +425,7 @@ const DISTRICTS = [
   // T67
   // T68
   // T69
+  karingberget, // before westernVillas
   // T70
   // T71
   // T72
