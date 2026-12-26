@@ -17,10 +17,6 @@ import * as brackeVillas from './bracke-villas.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bramaregardenBlocks from './bramaregarden-blocks.js';
 import * as bruksgatan from './bruksgatan.js';
-import * as ballskar from './ballskar.js';
-import * as exportgatan from './exportgatan.js';
-import * as exportgatanNorth from './exportgatan-north.js';
-import * as selma from './selma.js';
 import * as backa from './backa.js';
 import * as sagengatan from './sagengatan.js';
 import * as backaTop from './backa-top.js';
@@ -333,6 +329,36 @@ import * as wieselgren from './wieselgren.js';
 import * as works from './works.js';
 import * as gropegardsgatan from './gropegardsgatan.js';
 
+// New places beyond the old edge: the line goes under your own number, here and in the two lists of numbers in DISTRICTS. Under one name two pull requests would meet, and each stop the other.
+// T51
+// T52
+// T53
+// T54
+// T55
+// T56
+// T57
+// T58
+// T59
+// T60
+// T61
+// T62
+// T63
+// T64
+// T65
+// T66
+// T67
+// T68
+// T69
+// T70
+// T71
+// T72
+// T73
+// T74
+import * as ballskar from './ballskar.js';
+import * as exportgatan from './exportgatan.js';
+import * as exportgatanNorth from './exportgatan-north.js';
+import * as selma from './selma.js';
+
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
   anggardenNew, // before the two lists for all of its ground
@@ -343,7 +369,6 @@ const DISTRICTS = [
   anggarden,
   avenyn,
   bagaregarden,
-  ballskar, selma, // before westernVillas, which gives every row a look
   stampen,
   strommensberg,
   slattaDammWorks, backaplan,
@@ -361,8 +386,6 @@ const DISTRICTS = [
   eklandagatan,
   eriksberg,
   eriksbergDocks,
-  exportgatanNorth, // before exportgatan, which gives the rest there a look
-  exportgatan, // before westernVillas
   torpa, // before Gamlestaden, which also has a look for two of its houses
   danaplatsen,
   kubhusen,
@@ -385,6 +408,33 @@ const DISTRICTS = [
   graberget,
   mariaplan,
   morsBacke, godhemsBacke, borgen, masthuggetHeights, majnabbe, hangmattanWest,
+  // Places beyond the old edge, before westernVillas, which gives every house there that is left its walls and roof, and before easternEstates:
+  // T51
+  // T52
+  // T53
+  // T54
+  // T55
+  // T56
+  // T57
+  // T58
+  // T59
+  // T60
+  // T61
+  // T62
+  // T63
+  // T64
+  // T65
+  // T66
+  // T67
+  // T68
+  // T69
+  // T70
+  // T71
+  // T72
+  // T73
+  // T74
+  ballskar, selma,
+  exportgatanNorth, exportgatan, // the first before the second, which gives the rest there a look
   grimmered,
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
@@ -402,7 +452,32 @@ const DISTRICTS = [
   skalltorpNorth, // before westernVillas: rows with roofs of their own
   grimmeredAllotments, // before westernVillas
   westernVillas, // after grimmered, and before grimmeredAnnexes
-  lokattsbacken, // likewise, and before grimmeredAnnexes
+  // Places beyond the old edge that need what westernVillas made of their roofs:
+  // T51
+  // T52
+  // T53
+  // T54
+  // T55
+  // T56
+  // T57
+  // T58
+  // T59
+  // T60
+  // T61
+  // T62
+  // T63
+  // T64
+  // T65
+  // T66
+  // T67
+  // T68
+  // T69
+  // T70
+  // T71
+  // T72
+  // T73
+  // T74
+  lokattsbacken, // after westernVillas, and before grimmeredAnnexes
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
