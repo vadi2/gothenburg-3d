@@ -1308,12 +1308,11 @@ function pavement(t, s, atlas, T, shuts, h) {
     t.quad([[u - 0.3, y, d - 0.3], [u - 0.3, y, d + 0.3], [u - 0.04, y + 0.95, d + 0.3], [u - 0.04, y + 0.95, d - 0.3]], '#ffffff', uv, 0.3);
   }
   for (const g of s.goods) drawGoods(t, g, KINDS, drum);
-  // In front of an old house the steps to the door stay clear.
-  const door = s.house && (s.house.door - (s.house.n - 1) / 2) * s.house.bw, clear = (u, r) => !s.house || Math.abs(u - door) > 1.05 + r;
   if (T.buckets && s.room > 1.2) {
-    const from = !s.house ? 0.5 - hw : door < 0 ? hw - 2.2 : -hw + 0.2;
+    // At the other end than the door; the steps up to that of an old house need more room.
+    const door = doorOf(s), clear = s.house ? 1.2 : WAY + 0.15, from = door < 0 ? hw - 2.3 : -hw + 0.3;
     for (let i = 0; i < 5; i++) {
-      if (clear(from + i * 0.5, 0.15)) bouquet(t, from + i * 0.5, s.level(from + i * 0.5, 0.45), 0.45, FLOWERS[(i + s.seed) % FLOWERS.length], s.seed + i);
+      if (Math.abs(from + i * 0.5 - door) > clear) bouquet(t, from + i * 0.5, s.level(from + i * 0.5, 0.45), 0.45, FLOWERS[(i + s.seed) % FLOWERS.length], s.seed + i);
     }
   } else if (seating) {
     const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch'), mixed = h('mx') < (s.house ? 0.5 : 0.15); // mixed: each piece has a paint and shape of its own choice
