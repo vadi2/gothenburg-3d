@@ -24,12 +24,12 @@ check(named.length > 40 && !lost.length, `each of the ${named.length} houses wit
 settleHeights({ stats: {} }, houses);
 const { entrances } = extruder.build({ THREE, heightAt: () => 0 }, houses, new Map());
 // Homes whose look says where the door goes: a wall that is too short for the drawing, or a shed before it, leaves the house without one. Of a home in a row that to its garden counts too, as some have a porch built before the other;
-// and where both sides are built on to, that of a porch, if it has one itself
+// and where both sides are built on to, that of the one porch that two homes share, if it has one itself
 const doorsAt = Array.from({ length: entrances.length / 2 }, (_, i) => [entrances[i * 2], entrances[i * 2 + 1]]);
-const homes = houses.filter((b) => /^bergsjon(Lane|Yard|Row)|^utby(Hill(Cottage|Row|Low)|nas(Park|Yard|Old|Box)|North)/.test(b.look)), rows = houses.filter((b) => b.n), sheds = houses.filter((b) => b.c === 'annexe' && b.look);
+const homes = houses.filter((b) => /^bergsjon(Lane|Yard|Row)|^utby(Hill(Cottage|Row|Low)|nas(Park|Yard|Old|Box)|North)/.test(b.look)), rows = houses.filter((b) => b.n), porches = houses.filter((b) => near(boxMiddle(b.r[0]), [5520.85, -3479.25]));
 const off = (x, z, b) => { const ring = flatToXZArray(b.r[0]), n = ring.length; return Math.min(...Array.from({ length: n / 2 }, (_, i) => distSqToSegment(x, z, ring[2 * i], ring[2 * i + 1], ring[(2 * i + 2) % n], ring[(2 * i + 3) % n]))); };
 const door = (b) => doorsAt.some(([x, z]) => off(x, z, b) < 0.01), against = (a, b) => b.r[0].some((_, i) => !(i % 2) && [0, 0.25, 0.5, 0.75].some((k) => { const r = b.r[0], n = r.length; return off((r[i] + (r[(i + 2) % n] - r[i]) * k) / 10, -(r[i + 1] + (r[(i + 3) % n] - r[i + 1]) * k) / 10, a) < 0.1; }));
-const shutIn = homes.filter((b) => !door(b) && !sheds.some((a) => door(a) && against(a, b)));
+const shutIn = homes.filter((b) => !door(b) && !porches.some((a) => door(a) && against(a, b)));
 check(homes.length > 390 && !shutIn.length && rows.every((b) => homes.includes(b)), `${homes.length} cottages and homes in rows have a door${shutIn.map((b) => ` ${boxMiddle(b.r[0])} ${b.look}`)}`);
 
 const rings = houses.map((b) => flatToXZArray(b.r[0])), covered = (x, z) => rings.some((ring) => pointInRing(x, z, ring));
