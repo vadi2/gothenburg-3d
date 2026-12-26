@@ -13,6 +13,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... hagen-church.json   (Hagen's hill, church and school, docs/reference/hagen.md)
        ... nya-varvet.json   (the old naval station and the villas round it, docs/reference/nya-varvet.md)
        ... pavelund.json   (Påvelund by the edge of the map, docs/reference/pavelund.md)
+       ... hagen-edge.json   (the last of Hagen before the height grid ends, docs/reference/hagen.md)
        ... kalltorp-sheds.json, kalltorp-canopies.json   (docs/reference/kalltorp.md)
        ... harlanda-sheds.json, harlanda-canopies.json   (docs/reference/harlanda.md)
        ... anggarden-canopies.json   (open roofs in Änggården, docs/reference/anggarden.md)
