@@ -250,4 +250,10 @@ Sweden's first purpose-built mosque, 1976, enlarged to its present size in 2001 
 
 - **Seen in five photos, 2017 to 2025,** which lean different ways: the gables and the walls between the homes of the tiled rows are white, and so is the villa at (-4379, 4692). The villas and the long house otherwise show no wall.
 - The lanes round both greens are reddish brown, the drives to the garages grey. Between the sheds and the homes south of the western green the ground is paved, and so is their sunny side.
+- Each terraced home has a shed of about 20 m² between itself and the lane, two under one roof where the homes stand back. White garden walls run from the sheds to the homes; the city's survey calls most of them fences.
 - **A guess:** what the walls are made of, and the colours of the sheds. No written source was found for who built it and when; the city museum's volume on the modern city was not read for it.
+
+## The allotments in the wood, x -4320 to -4000, z 2540 to 2770 (T70, 26 December)
+
+- About a hundred cottages and sheds, most under flat or nearly flat roofs of felt and sheet (photo of 2025). They stand under tall trees; the cars stand at the end of the lane, at (-4060, 2590).
+- **A guess:** boards for the walls, and their colours. A hut of 16 m² or more is taken for a cottage, a smaller one for a shed.
