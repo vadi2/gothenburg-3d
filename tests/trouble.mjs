@@ -88,7 +88,8 @@ const MARK = 'gothenburg3d.running', marked = (page) => page.evaluate((k) => ses
 { // It gives up while the screen of a phone is off: the page loads again by itself, but only once in a short time, and not while somebody looks.
   const page = await open('&ride&x=545&z=800', null, { few: STREETS });
   const old = () => page.evaluate(() => { window.__old = true; }), loadedAgain = () => page.waitForFunction(() => !window.__old && window.__game?.ctx.sun, null, { timeout: 60_000 }).then(() => true, () => false);
-  const later = (s) => page.evaluate((ms) => { const now = Date.now; Date.now = () => now() + ms; }, s * 1000);
+  let clock = Date.now(); // stands still between two steps, so a slow machine changes nothing; a page that has loaded again has the real one until the next step
+  const later = (s) => page.evaluate((ms) => { Date.now = () => ms; }, clock += s * 1000);
   const silent = async () => !(await page.locator('#trouble').isVisible());
   await gameReady(page);
   await page.evaluate(() => window.__game.ctx.sky.setTime(15.5));
@@ -103,24 +104,36 @@ const MARK = 'gothenburg3d.running', marked = (page) => page.evaluate((k) => ses
   await gameReady(page);
   const now = await state();
   check('at the same place and time', now[3] === 'ride' && Math.hypot(now[0] - at[0], now[1] - at[1]) < 30 && Math.abs(now[2] - at[2]) < 0.05, JSON.stringify([at, now]));
+  await later(60);
   await looks(page, true);
   await lose(page);
   check('again soon after that: it says so', /graphics card/.test(await told(page)));
   await again(page).click();
   await page.waitForFunction(() => window.__game?.ctx.sun, null, { timeout: 60_000 });
-  await later(121);
+  await later(1000);
   await old();
   await looks(page, true);
   await looks(page, false);
   await later(4);
   await lose(page).catch(() => {});
   check('some minutes later, just after the screen is on again: it loads again by itself', await loadedAgain() && await silent());
-  await later(121);
+  await later(1000);
   await looks(page, true);
   await looks(page, false);
   await later(6);
   await lose(page);
   check('while somebody has been looking for a while: it says so', /graphics card/.test(await told(page)));
+  await close(page);
+}
+{ // The same while it asks after a crash how to go on.
+  const page = await open('', (p) => p.addInitScript((k) => sessionStorage.setItem(k, 'a tab that died'), MARK));
+  await told(page);
+  await page.waitForFunction(() => window.__game, null, { timeout: 60_000 });
+  await looks(page, true);
+  await lose(page);
+  await page.locator('#trouble', { hasText: 'graphics card' }).waitFor({ timeout: 60_000 }).catch(() => {});
+  await looks(page, false).catch(() => {});
+  check('it gives up in the dark while it asks after a crash: the lighter version is still offered', /graphics card/.test(await told(page)) && await lighter(page).isVisible());
   await close(page);
 }
 { // While loading, in Swedish.
