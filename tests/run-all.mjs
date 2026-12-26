@@ -27,7 +27,7 @@ const LIMIT = 20 * 60_000; // per test, for one that hangs, not for a slow one: 
 // Seconds (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. Without: GUESS, for were a new, long one to
 // start last, the machine would wait for it alone. GB: the most memory it takes at any moment, measured in a full run: a test starts only if there is
 // room for it beside what runs. The whole city takes most while it loads. Tests on a shared city take next to nothing themselves. Without: LITTLE.
-const FEW = 300, NEW = 60, CITY = 130, STOP = 420; // --changed: s; STOP: then it ends, whatever still runs; NEW: a test that does not say how long it takes; CITY: until a shared city is there
+const FEW = 300, NEW = 60, CITY = 130, STOP = 60; // --changed: s; STOP: then it ends, whatever still runs; NEW: a test that does not say how long it takes; CITY: until a shared city is there
 const GUESS = 80, LITTLE = 1, WITHOUT_BROWSER = 0.2;
 const LOADING = 6.4, DRAWING = 6.2, LOADED = 5.4; // a shared city; DRAWING: for the tests that draw on it, see lib/city-page.mjs
 // Tests that draw many large pictures, on all processors at once: only one of these at a time. Beside both parts of houses-drawn, cinematic was
