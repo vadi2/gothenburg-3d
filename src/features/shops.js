@@ -584,8 +584,8 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
   }
 
   // Bays that landmark models offer: they have windows and doors of their own. One bay, one metre wide: `door` is then its distance from the middle.
-  for (const { x, z, nx, nz, w, door, eave, head, axes } of ctx.modelShops ?? []) {
-    index.insert({ b: null, top: eave, slots: [{ x, z, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null, clad: null, house: { n: 1, bw: 1, door, rise: 0, stone: false, model: { head, axes } } }] }, x, z, x, z);
+  for (const { x, z, nx, nz, w, door, eave, head, axes, name } of ctx.modelShops ?? []) {
+    index.insert({ b: null, top: eave, slots: [{ x, z, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null, clad: null, house: { n: 1, bw: 1, door, rise: 0, stone: false, model: { head, axes, name } } }] }, x, z, x, z);
   }
 
   const byType = {}, shops = [];
@@ -1045,7 +1045,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   const light = `rgb(${lamp * (1 - 0.1 * cool * cool) | 0},${lamp * (0.89 + 0.09 * cool) | 0},${lamp * (0.7 + 0.3 * cool) | 0})`;
   const shuts = shutsOf(s); // when in the closing hour this one clears up
   if (s.house) {
-    const own = s.house.model, top = own ? modelFront(t, s, { atlas, T, shuts, h }) : houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h, letters });
+    const own = s.house.model, top = own ? modelFront(t, s, { atlas, T, late, night, shuts, h }) : houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h, letters });
     if (own || h('b') < 0.5) hangingSign(t, s, atlas, T, late, night, h, Math.max(2.9, top - 0.3));
     if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
     else pavement(stand, s, atlas, T, shuts, h);

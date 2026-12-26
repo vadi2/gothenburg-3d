@@ -161,11 +161,23 @@ export function awning(t, atlas, c, hw, top, look, rolled, shuts) {
   t.k = 0; t.t = 0;
 }
 
-/** A shop in a landmark model, which has its own windows, lit rooms and doors: only awnings over the windows. Returns where the hanging sign may begin. */
-export function modelFront(t, s, { atlas, T, shuts, h }) {
-  const { head, axes } = s.house.model, top = head - s.y, look = Math.floor(h('s') * (CANVAS.length + 2)), rolled = h('ro') < 0.35;
+/** A shop in a landmark model, which has its own windows, lit rooms and doors: only awnings over the windows, and the name over the door. Returns where the hanging sign may begin. */
+export function modelFront(t, s, { atlas, T, late, night, shuts, h }) {
+  const { head, axes, name } = s.house.model, top = head - s.y, look = Math.floor(h('s') * (CANVAS.length + 2)), rolled = h('ro') < 0.35, hw = s.w / 2;
   if (h('a') < T.awning) for (const u of axes) awning(t, atlas, u, 0.78, top, look, rolled, shuts);
+  const sw = Math.min(hw - 0.1, Math.max(1.1, Math.min(1.9, 0.17 * s.w))), sh = sw / SIGN_ASPECT, y = top + (name?.up ?? 0.16 + sh);
+  if (y + sh < s.head) nameBoard(t, s, atlas, T, Math.max(sw - hw, Math.min(hw - sw, name?.u ?? s.house.door)), y, sw, sw + 0.03, name?.out ?? 0.095, late, night);
   return top + (axes.length ? 0.3 : 0.45); // over the awnings of a model that has its own
+}
+
+/** The name on a board as wide as `wide` to each side of `c`, at the height `y`, `out` from the wall; the lettering is `sw` wide to each side. */
+function nameBoard(t, s, atlas, T, c, y, sw, wide, out, late, night) {
+  const sh = sw / SIGN_ASPECT;
+  t.k = BOARD;
+  t.box(c - wide, c + wide, y - sh - 0.02, y + sh + 0.02, 0, out, T.bg, false, late);
+  t.coarse = true;
+  t.quad([[c - sw, y - sh, out + 0.005], [c + sw, y - sh, out + 0.005], [c + sw, y + sh, out + 0.005], [c - sw, y + sh, out + 0.005]], '#ffffff', atlas.signs[s.type][s.nameIdx], night || late);
+  t.coarse = false; t.k = 0;
 }
 
 /** Everything on the wall. `o`: { atlas, T, light, late, night, group, shuts, h, letters }. */
@@ -272,11 +284,7 @@ export function houseFront(t, panes, s, o) {
   // The sign: a small board over the door or in the middle, or one narrow band along the shop.
   const band = h('si') < 0.25, sw = band ? Math.min(1.45, hw - 0.1) : 1.02 + 0.3 * h('sw'), sh = sw / SIGN_ASPECT, y = rise + head + w + (capped ? CAP + 0.05 : 0.07) + sh;
   const c = band || h('sd') < 0.5 ? 0 : Math.max(sw - hw, Math.min(hw - sw, cx(door))), wide = band ? hw : sw + 0.03, out = boards ? 0.095 : 0.05; // clear of the battens
-  t.k = BOARD;
-  t.box(c - wide, c + wide, y - sh - 0.02, y + sh + 0.02, 0, out, T.bg, false, late);
-  t.coarse = true;
-  t.quad([[c - sw, y - sh, out + 0.005], [c + sw, y - sh, out + 0.005], [c + sw, y + sh, out + 0.005], [c - sw, y + sh, out + 0.005]], '#ffffff', atlas.signs[s.type][s.nameIdx], night || late);
-  t.coarse = false; t.k = 0;
+  nameBoard(t, s, atlas, T, c, y, sw, wide, out, late, night);
   if (boards) boardedWall(t, s, boards, Array.from({ length: n }, (_, i) => [cx(i), edge(i), i === door ? 0 : rise + sill - 0.09]), rise + head + w, y + sh + 0.12);
   return y + sh;
 }
