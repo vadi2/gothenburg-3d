@@ -1,3 +1,5 @@
+import { trailer } from '../trailers.js';
+
 export const BUILT = [[1440, -5152, 2000, -4440]], HEDGED = BUILT;
 
 /** As ROWS in backa-works.js: middle of the first and of the last bay, how many, which way the cars stand, how many of a hundred bays are taken. */
@@ -29,8 +31,6 @@ export const DECKS = [
 ];
 
 const WHITE = '#dcdedd', SKY = '#4a8fb0', GREEN = '#3f7f5e', RUST = '#8c4a34', YELLOW = '#cfa63c', DARK = '#3b3d40', WOOD = '#a08d72', STEEL = '#8f979b';
-/** A trailer or the body of a lorry on its wheels. */
-const trailer = (x, z, turn, colour, long) => [[x, z, long * 0.72, 2, 1.15, turn, '#2f3133', 0], [x, z, long, 2.55, 2.75, turn, colour, 1.15]];
 const container = (x, z, turn, colour, long) => [x, z, long, 2.45, 2.6, turn, colour, 0];
 const stack = (x, z, turn, colour, long, wide, tall) => [x, z, long, wide, tall, turn, colour, 0];
 /** As BLOCKS in backa-works.js: x, z, length, width, height, turn, colour, and what it floats at, which stops no bike. All read off the photo; heights are guesses. */
