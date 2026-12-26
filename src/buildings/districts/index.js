@@ -87,6 +87,8 @@ import * as grimmeredEstates from './grimmered-estates.js';
 import * as grimmeredWorks from './grimmered-works.js';
 import * as grimmeredSouthWorks from './grimmered-south-works.js';
 import * as stensjonFar from './stensjon-far.js';
+import * as openPlaces from './open-places.js';
+import * as molndalCentre from './molndal-centre.js';
 import * as grimmeredFlats from './grimmered-flats.js';
 import * as grimmeredHill from './grimmered-hill.js';
 import * as grimmeredDealer from './grimmered-dealer.js';
@@ -432,6 +434,7 @@ const DISTRICTS = [
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   bjorkekarrVillasEast,
   stensjonFar, // before easternEstates, as kviberg
+  openPlaces, molndalCentre,
   easternEstates, // beyond the map, in a list of their own
   harlanda, harlandaAnnexes,
   kalltorp,

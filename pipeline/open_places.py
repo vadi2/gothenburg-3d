@@ -3,7 +3,9 @@
 Usage: python3 -I pipeline/open_places.py RAW_DIR DATA_DIR PLACE...   (needs pyarrow, shapely, pyproj, numpy, pandas; RAW_DIR keeps what was downloaded)
 Then:  python3 -I pipeline/far_houses.py RAW_DIR DATA_DIR lists
 Reads  pipeline/open/<place>.json: {"boxes": [[x0, z0, x1, z1], ...], "seen": [[x, z, {...}], ...], "gone": [[x, z], ...]}, in m, x east and z south. "seen": what is known of the house whose middle is nearest, within 6 m; its words go
-       into the row as they are (look, h, k, c, rs, gables, doors, ...); "homes": n cuts a row into n homes; "free": 1, no drive, path or hedge of its own. "gone": outlines of houses that are no longer there.
+       into the row as they are (look, h, k, c, rs, gables, doors, ...); "homes": n cuts a row into n homes; "parts": [{"ring": [[x, z], ...], ...}, ...] puts
+       these pieces in its place, each with words of its own; "free": 1, no drive, path or hedge of its own. "gone": outlines of houses that are no longer there.
+       "quarters": [[[x0, z0, x1, z1], {"look": [...], "k": [...], "h": [least, most]}], ...]: what the villas of that part look like, instead of what kind_of() makes up; by lot.
 Writes pipeline/far/<place>-houses.json, for far_houses.py, and src/yards/far/<place>.js, not to be changed by hand: what you add yourself goes in <place>-more.js.
 
 Read off open maps: outlines, places, the kind of house where the map says one, car parks and streets. All else is made up, by the size and the shape of the outline and by lot, always the same for the same house:
@@ -143,6 +145,16 @@ def kind_of(p, row):
     return "detached", look, h, tone, "hipped" if "Hip" in words else "gabled", words
 
 
+def quarter(p, kind, quarters):
+    """The same, as the villas are in the part of the town that it stands in."""
+    c, look, h, tone, shape, words = kind
+    own = next((o for (x0, z0, x1, z1), o in quarters if x0 <= p.centroid.x < x1 and z0 <= -p.centroid.y < z1), None)
+    if not own or c != "detached":
+        return kind
+    least, most = own["h"]
+    return c, pick(p, 5, own["look"]), least + lot(p, 3, (most - least) // 3 + 1) * 3, pick(p, 1, own["k"]), shape, words
+
+
 def cut_row(p, n):
     """A row of n homes: equal pieces along its length."""
     L, W, u = frame(p)
@@ -277,7 +289,7 @@ def main(raw, data, names):
                 if near and math.dist((c.x, -c.y), near[:2]) < 6:
                     hand = near[2]
                     seen.remove(near)
-                found += [(q, row, hand) for q in (cut_row(p, hand["homes"]) if "homes" in hand else [p])]
+                found += [(q, row, hand) for q in (cut_row(p, hand["homes"]) if "homes" in hand else [p])] if "parts" not in hand else [(shapely.Polygon([(x, -z) for x, z in o["ring"]]), row, {k: v for k, v in o.items() if k != "ring"}) for o in hand["parts"]]
         if seen:
             print("seen, but not found:", *(s[:2] for s in seen))
         found.sort(key=lambda f: (f[0].bounds[3] // -40, f[0].bounds[0]))
@@ -285,7 +297,7 @@ def main(raw, data, names):
         parks = [p for g, r in download(raw, "infrastructure", "base/type=infrastructure", reach) if r["class"] == "parking" and g.geom_type == "Polygon" and area.contains(g.centroid) for p in parts(g.difference(houses.buffer(0.3)).difference(streets.all), 40)]
         solid, tall = shapely.union_all([houses, *parks]), shapely.union_all([f[0] for f in found if f[0].area >= HOME])
         rows, asphalt, gravel, slabs, drives = [], [p.simplify(0.3) for p in parks], [], [], []
-        made = [kind_of(p, row) for p, row, _ in found]
+        made = [quarter(p, kind_of(p, row), place.get("quarters", [])) for p, row, _ in found]
 
         def lay(p, ground_there):
             sort = lot(p, 7, 20)

@@ -25,6 +25,7 @@ A row of `worst-first-team-b.md` belongs to the session whose ground it lies on,
 ### The plain boxes that are left (from 26 December, 10:00 UTC)
 About 16,800 plain boxes of `outskirts.js` still stand beyond the old edge, more than half of them larger than 120 m2. Everyone gets a rectangle of them, whatever the lines above say about boxes there: x and z in metres, a house belongs to the rectangle its middle lies in.
 What another session has built there already stays as it is, and the rest of its ground stays with each session too.
+Where there is no survey: `pipeline/open_places.py` takes any rectangle (T55). It makes the houses with doors, garages, drives, paths, hedges and car parks out of open maps; what you know of a house goes into `pipeline/open/<place>.json`, by its middle. How, stands at its top.
 
 | Session | x | z | Boxes |
 |---|---|---|---|
