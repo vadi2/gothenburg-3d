@@ -69,12 +69,10 @@ def main(raw, data, *places):
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in asked.get("drives", asked["boxes"])])
         garden_paving.outlines = lambda: {place: area}
         garden_paving.DISTRICTS, garden_paving.PART, garden_paving.BARE = [place], {}, asked.get("bare") or [(0, 0)]
-        with tempfile.TemporaryDirectory() as folder:  # the same layers, but with the houses out there
+        with tempfile.TemporaryDirectory() as folder:  # the same layers, for a file of its own
             there = pathlib.Path(folder)
-            for name in ("roads.json", "car-parks.json", "landuse.json", "rocks.json", "trees.json", "outskirts.bin"):
+            for name in ("roads.json", "car-parks.json", "landuse.json", "rocks.json", "trees.json", "outskirts.bin", "buildings.json"):
                 (there / name).symlink_to(data / name)
-            houses = [b for name in ("buildings", "far-houses") for b in json.loads((data / f"{name}.json").read_text())["buildings"]]
-            (there / "buildings.json").write_text(json.dumps({"buildings": houses}))
             garden_paving.main(raw, there)
             paved = json.loads((there / "garden-paving.json").read_text())["paved"]
         ring = lambda c: [[round(x, 1), round(-y, 1)] for x, y in list(c.coords)[:-1]]
