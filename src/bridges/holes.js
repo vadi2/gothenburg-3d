@@ -5,10 +5,12 @@
 
 import { distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { HEADROOM } from './plan.js';
 
 export const CELL = 0.25; // m
 /** under: m below the decks, it reaches a little under them. around: m beyond the decks that are looked at. largest: m², anything larger is a piece of the canal, or has grass and slopes of its own. floor: m, decks further apart in height leave no hole in a floor. least, most: m above the ground, of the highest deck beside it. */
 const WATER = { under: 0.03, around: 3, largest: 8, floor: 1, least: 0, most: Infinity }, ISLAND = { under: 0.1, around: 12, largest: 60, floor: 2, least: 0.4, most: 3 };
+const HIGH = { under: 0.1, around: 6, largest: 8, floor: 0.35, least: 3, most: Infinity }; // above that, where ramps meet on a bridge
 const PAVED = 5;          // m²: a smaller one between ramps is a crack in the asphalt, no island
 const SMALLEST = 4;       // cells: less is a slit along a quay, but not between decks
 export const STREETS = /^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service)$/;
@@ -16,7 +18,7 @@ const ASPHALT = 0.14;     // m that the asphalt of a street lies above the groun
 
 /**
  * The cells that close the holes between these decks, which are no jetties (there the water is meant to show):
- * [{ i, j, y, land: 0 over water, 1 on land, 2 a traffic island there }], x = i * CELL, z = j * CELL, y at (i, j), (i + 1, j), (i, j + 1) and (i + 1, j + 1).
+ * [{ i, j, y, land: 0 over water, 1 on land, 2 a traffic island there, 3 high up between ramps }], x = i * CELL, z = j * CELL, y at (i, j), (i + 1, j), (i, j + 1) and (i + 1, j + 1).
  * decks with their crossfall (tilt.js). streets: those on the ground, [{ xz, half }], in metres.
  */
 export function findHoles(decks, streets, inWater, ground) {
@@ -24,13 +26,14 @@ export function findHoles(decks, streets, inWater, ground) {
   const low = decks.filter((d) => !d.land && !d.major && (!d.rail || d.s.c === 'tram')), ramps = decks.filter((d) => d.land && !d.rail);
   const water = close(low.filter((d) => d.wet && !d.rail), shapes(low), inWater, ground, WATER, corners, done);
   const islands = close(ramps.filter((d) => STREETS.test(d.s.c)), [...shapes(ramps), ...streets.flatMap((s) => onGround(s, ground))], () => true, ground, ISLAND, corners, done);
-  return [...water.map((c) => ({ ...c, land: 0 })), ...islands.map((c) => ({ ...c, land: c.area < PAVED ? 1 : 2 }))];
+  const high = close(ramps.filter((d) => STREETS.test(d.s.c)), shapes(ramps), () => true, ground, HIGH, corners, done);
+  return [...water.map((c) => ({ ...c, land: 0 })), ...high.map((c) => ({ ...c, land: 3 })), ...islands.map((c) => ({ ...c, land: c.area < PAVED ? 1 : 2 }))];
 }
 
 function close(looked, pieces, inside, ground, { under: below, around: beyond, largest, floor, least, most }, corners, done) {
   const out = [], beside = new Grid(20), ofDeck = new Map(looked.map((d) => [d, []]));
   for (const q of pieces) { beside.insert(q, q.x0, q.z0, q.x1, q.z1); ofDeck.get(q.d)?.push(q); }
-  for (const own of [...ofDeck.values()].flatMap((all) => stretches(all, most))) {
+  for (const own of [...ofDeck.values()].flatMap((all) => stretches(all, least, most))) {
     const i0 = Math.floor((Math.min(...own.map((q) => q.x0)) - beyond) / CELL), j0 = Math.floor((Math.min(...own.map((q) => q.z0)) - beyond) / CELL);
     const w = Math.ceil((Math.max(...own.map((q) => q.x1)) + beyond) / CELL) - i0, h = Math.ceil((Math.max(...own.map((q) => q.z1)) + beyond) / CELL) - j0;
     const cover = new Float32Array(w * h).fill(NaN); // height of the deck there
@@ -92,24 +95,29 @@ function close(looked, pieces, inside, ground, { under: below, around: beyond, l
   return out;
 }
 
-/** Height of what closes a hole at (x, z), or null where there is none. */
+/**
+ * Height of what closes a hole at (x, z), or null where there is none. For somebody at height `from` one far above them is a ceiling;
+ * without it those high up between ramps don't count. Both as deckAt() in plan.js has it for the ramps themselves.
+ */
 export function overHoles(cells) {
   const at = new Map(); // by i, then by j: asked with every height of the ground, and nearly always there is nothing at i
-  for (const { i, j, y } of cells) { if (!at.has(i)) at.set(i, new Map()); at.get(i).set(j, y); }
-  return (x, z) => {
-    const i = Math.floor(x / CELL), j = Math.floor(z / CELL), y = at.get(i)?.get(j);
-    if (!y) return null;
+  for (const c of cells) { if (!at.has(c.i)) at.set(c.i, new Map()); at.get(c.i).set(c.j, c); }
+  return (x, z, from) => {
+    const i = Math.floor(x / CELL), j = Math.floor(z / CELL), c = at.get(i)?.get(j);
+    if (!c || (from === undefined && c.land === 3)) return null;
+    const { y } = c;
     const u = x / CELL - i, v = z / CELL - j;
-    return (y[0] * (1 - u) + y[1] * u) * (1 - v) + (y[2] * (1 - u) + y[3] * u) * v;
+    const h = (y[0] * (1 - u) + y[1] * u) * (1 - v) + (y[2] * (1 - u) + y[3] * u) * v;
+    return h > from + HEADROOM ? null : h;
   };
 }
 
-/** A deck's pieces, without those that are too high up for a hole beside them: one row for each stretch in between. */
-function stretches(all, most) {
+/** A deck's pieces, without those that are too high up or too low for a hole beside them: one row for each stretch in between. */
+function stretches(all, least, most) {
   const out = [];
   let last = -2;
   all.forEach((q, i) => {
-    if (q.low > most + 1) return; // 1: a deck comes down beside a hole
+    if (q.low > most + 1 || q.high < least - 1) return; // 1: a deck comes down, or goes up, beside a hole
     if (last === i - 1) out.at(-1).push(q); else out.push([q]);
     last = i;
   });
@@ -133,7 +141,7 @@ function shape({ a, b, d, gapL, gapR, wedgeL, wedgeR }) {
   const ring = [[a, l], [b, l], [b, -r], [a, -r]].map(([p, o]) => [p.x + p.nx * o, p.z + p.nz * o]), xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
   const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, filler = d.kerb > 0.1 ? 0.3 : 0.03 + d.lift / 2 + d.kerb; // 0.3: the asphalt beside a kerb
   const [s, t] = [a, b].map((p) => p.tilt || 0);
-  return { d, low: Math.min(a.h, b.h), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), at(x, z) {
+  return { d, low: Math.min(a.h, b.h), high: Math.max(a.h, b.h), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), at(x, z) {
     for (let i = 0, sign = 0; i < 4; i++) {
       const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % 4], c = (bx - ax) * (z - az) - (bz - az) * (x - ax);
       if (c && sign && Math.sign(c) !== sign) return null;

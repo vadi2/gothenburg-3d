@@ -21,6 +21,7 @@ AREAS = {
     "grimmered": (["Grimmered"], (-5000, 3020, 0, 3650)),
     # T70
     "grimmered-south": (["Grimmered"], (-5000, 3650, 0, 5000)),
+    "skar-north": (["Skår"], (-9999, -9999, 9999, 1700)),  # T64
     "skar": (["Skår"], (-9999, 1700, 9999, 9999)), "kalleback": (["Kallebäck"], None),  # T55
     "grimmered-west": ([None], (-5010, 2500, -4000, 5170)),
     # T53
