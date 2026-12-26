@@ -21,9 +21,11 @@ import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { roofAt, roofPlanes } from '../src/buildings/roofs.js';
 import { clearOf, inside, orient, signedArea, toSegment } from '../src/buildings/shapes.js';
+import { PANELS as KROKSLATT } from '../src/buildings/districts/krokslatt-roofs.js';
 import { HOUSES as FLOORS_KROKSLATT } from '../src/buildings/districts/krokslatt-ground.js';
 import { TileBuffer } from '../src/buildings/tile-buffer.js';
 import FLOORS_KARRALUND from '../src/buildings/districts/floors-karralund.js';
+import FLOORS_DELSJON from '../src/buildings/districts/floors-delsjon.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
@@ -56,7 +58,7 @@ const EAVES = 0.6; // m
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 const near = (a, b) => Math.abs(a - b) < 0.01;
-FLOORS.push(...FLOORS_KROKSLATT);
+FLOORS.push(...FLOORS_KROKSLATT); PANELS.push(...KROKSLATT);
 
 const HOUSE = [0, 0, 10, 0, 10, 8, 0, 8], box = houseFrame(HOUSE); // its long side runs east, so R is east and U north
 const areas = (text, roof) => solarFields(HOUSE, text, roof).map((f) => signedArea(f.ring));
@@ -84,6 +86,7 @@ check(solarFields(HOUSE, '-3:3,-3:-1', { kind: 'flat' }).length === 0, 'none on 
 
 PANELS.push(...BRUNNSBO);
 FLOORS.push(...FLOORS_KARRALUND);
+FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
 settleHeights({ stats: {} }, buildings); // with all that the districts set
 const found = buildings.filter((b) => b.solar), at = (b) => boxMiddle(b.r[0]).map(Math.round).join();
@@ -104,14 +107,14 @@ check(!hanging.length, `and over its walls and eaves, not beside them ${hanging.
 const corner = (b) => extruder.build({ THREE, heightAt: () => 0, stats: {} }, [b], new Map(), []).tiles.reduce((sum, o) => sum + o.position.length / 3, 0);
 const bare = found.filter((b) => corner(b) - corner({ ...b, solar: undefined }) < 4 * b.solar.split(' ').length);
 check(!bare.length, `every field is drawn ${bare.map(at).join(' ')}`);
-// The same for the chimneys, boxes and dormers of Kärralund, placed piece by piece, see slope-works.js.
+// The same for the chimneys, boxes, dormers and roof windows of Kärralund, placed piece by piece, see slope-works.js.
 const roofed = buildings.filter((b) => b.tops && houseAt(STACKS, b.r[0]));
-const astray = roofed.flatMap((b) => b.tops.map((o) => o.at).filter(([x, z]) => !clearOf([orient(b.r[0], true)], x, -z, 0)));
+const astray = roofed.flatMap((b) => b.tops.flatMap(({ at: p }) => p.flatMap((x, i) => (i % 2 ? [] : [[x, p[i + 1]]]))).filter(([x, z]) => !clearOf([orient(b.r[0], true)], x, -z, 0)));
 check(roofed.length === STACKS.length, `${roofed.length} houses for ${STACKS.length} lines of chimneys`);
 check(!astray.length, `all of them stand on their house ${astray.join(' ')}`);
 const said = [], { warn } = console;
 console.warn = (...a) => said.push(a.join(' '));
-const bald = roofed.filter((b) => { const empty = corner({ ...b, tops: [] }); return b.tops.some((o) => corner({ ...b, tops: [o] }) - empty < 20); }); // each alone: five faces or more
+const bald = roofed.filter((b) => { const empty = corner({ ...b, tops: [] }); return b.tops.some((o) => corner({ ...b, tops: [o] }) - empty < (o.kind === 'pane' ? 2 * o.at.length : 20)); }); // each alone: one face for each roof window, five or more for what stands up
 console.warn = warn;
 check(!said.length && !bald.length, `and each is drawn on its roof ${[...said, ...bald.map(at)].join(' ')}`);
 // A slope has hollows: the steps at a door follow the ground under it, not a line between the corners of the wall, at every house but those that build their own doors (`blind`) or have them where they were surveyed, cut down to the ground (`doors`).
