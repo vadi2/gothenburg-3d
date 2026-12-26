@@ -37,7 +37,7 @@ while (!(step = work.next()).done) if (step.value === undefined) await new Promi
 const { graves, hedges } = step.value, framed = graves.filter((g) => g.frame), quarter = quarterAt(readLayer('cemetery-quarters'));
 
 const near = (x, z, r) => graves.filter((g) => Math.hypot(g.x - x, g.z - z) < r);
-for (const [name, x, z, r, least, most] of [['Örgryte gamla kyrkogård', 1820, 958, 60, 0.6, 1], ['Östra kyrkogården, its western ring', 2660, -940, 80, 0.6, 1], ['Stampens kyrkogård', 1324, -229, 120, 0, 0.1], ['Västra kyrkogården, between narrow paths', -2775, 2725, 18, 0.35, 1], ['Kvibergs kyrkogård, in the east', 3240, -3430, 60, 0.3, 1], ['Kvibergs kyrkogård, by the entrance', 3430, -3760, 40, 0, 0], ['Nya Varvets kyrkogård', -4705, 2903, 60, 0.2, 1]]) {
+for (const [name, x, z, r, least, most] of [['Örgryte gamla kyrkogård', 1820, 958, 60, 0.6, 1], ['Östra kyrkogården, its western ring', 2660, -940, 80, 0.6, 1], ['Stampens kyrkogård', 1324, -229, 120, 0, 0.1], ['Västra kyrkogården, between narrow paths', -2775, 2725, 18, 0.35, 1], ['Kvibergs kyrkogård, in the east', 3240, -3430, 60, 0.3, 1], ['Kvibergs kyrkogård, by the entrance', 3430, -3760, 40, 0, 0], ['Nya Varvets kyrkogård', -4705, 2903, 60, 0.2, 1], ['Backa nya kyrkogård, along its hedges', 625, -4055, 40, 0, 0]]) {
   const there = near(x, z, r), share = there.filter((g) => g.frame).length / there.length;
   check(`${name}: ${least >= 0.5 ? 'most' : least ? 'many' : 'hardly any'} graves have a frame`, there.length > (r < 30 ? 50 : 100) && share >= least && share <= most, `${Math.round(share * 100)}% of ${there.length}`);
 }

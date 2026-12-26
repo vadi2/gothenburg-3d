@@ -30,7 +30,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 
 /** Generator: pauses often. Returns lists of { x, z, rot, luck }, front towards (sin rot, cos rot); bikes also have lean, size, low and paint, stands the places left free. */
 export function* placeDoorThings(ctx) {
-  const data = yield* layersOf(ctx, ['landuse', 'roads']);
+  const data = yield* layersOf(ctx, ['landuse', 'roads'], { 'beyond-rails': { tracks: [] } });
   const among = yield* estates(ctx), onGreen = indexGreen(data.landuse.landuse), { terrain } = ctx;
   yield;
   const out = { stand: [], bench: [], bin: [], carpets: [], shed: [], slab: [], bike: [], picnic: [], grill: [], pergola: [], pad: [] };
@@ -38,8 +38,7 @@ export function* placeDoorThings(ctx) {
   let n = 0;
   for (let i = 0; i < e.length; i += 2) { doors.insert({ x: e[i], z: e[i + 1] }, e[i], e[i + 1], e[i], e[i + 1]); if (!(++n % 2000)) yield; }
   for (const t of ctx.trees.list) { trees.insert(t, t.x, t.z, t.x, t.z); if (!(++n % 1000)) yield; }
-  for (const s of data.roads.segments) {
-    if (s.t !== 'rail') continue;
+  for (const s of [...data.roads.segments.filter((s) => s.t === 'rail'), ...data['beyond-rails'].tracks]) {
     const p = flatToXZArray(s.p);
     for (let i = 0; i + 3 < p.length; i += 2) rails.insert([p[i], p[i + 1], p[i + 2], p[i + 3]], Math.min(p[i], p[i + 2]) - 3, Math.min(p[i + 1], p[i + 3]) - 3, Math.max(p[i], p[i + 2]) + 3, Math.max(p[i + 1], p[i + 3]) + 3);
     if (!(++n % 400)) yield;

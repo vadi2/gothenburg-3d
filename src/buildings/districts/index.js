@@ -17,6 +17,7 @@ import * as brackeVillas from './bracke-villas.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bramaregardenBlocks from './bramaregarden-blocks.js';
 import * as bruksgatan from './bruksgatan.js';
+import * as ballskar from './ballskar.js';
 import * as backa from './backa.js';
 import * as sagengatan from './sagengatan.js';
 import * as backaTop from './backa-top.js';
@@ -88,12 +89,7 @@ import * as grimmeredFloors from './grimmered-floors.js';
 import * as grimmeredEstates from './grimmered-estates.js';
 import * as grimmeredWorks from './grimmered-works.js';
 import * as grimmeredSouthWorks from './grimmered-south-works.js';
-import * as savedalen from './savedalen.js';
-import * as vallhamra from './vallhamra.js';
-import * as ljungkullen from './ljungkullen.js';
-import * as brudaremossen from './brudaremossen.js';
 import * as stensjonFar from './stensjon-far.js';
-import * as mappedFar from './mapped-far.js';
 import * as grimmeredFlats from './grimmered-flats.js';
 import * as grimmeredHill from './grimmered-hill.js';
 import * as grimmeredDealer from './grimmered-dealer.js';
@@ -181,6 +177,7 @@ import * as aschebergsgatan from './aschebergsgatan.js';
 import * as viktoriagatan from './viktoriagatan.js';
 import * as vasaplatsen from './vasaplatsen.js';
 import * as kungshojd from './kungshojd.js';
+import * as otterhallan from './otterhallan.js';
 import * as foreningsgatan from './foreningsgatan.js';
 import * as fairHall from './fair-hall.js';
 import * as nackrosen from './nackrosen.js';
@@ -275,6 +272,7 @@ import * as sahlgrenskaSouth from './sahlgrenska-south.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skalltorp from './skalltorp.js';
+import * as skalltorpNorth from './skalltorp-north.js';
 import * as skar from './skar.js';
 import * as skarFloors from './skar-floors.js';
 import * as skarLate from './skar-late.js';
@@ -332,6 +330,37 @@ import * as wieselgren from './wieselgren.js';
 import * as works from './works.js';
 import * as gropegardsgatan from './gropegardsgatan.js';
 
+// New places beyond the old edge: the line goes under your own number, here and in the two lists of numbers in DISTRICTS. Under one name two pull requests would meet, and each stop the other.
+// T51
+// T52
+// T53
+// T54
+// T55
+// T56
+// T57
+// T58
+// T59
+// T60
+// T61
+// T62
+// T63
+// T64
+import * as mappedFar from './mapped-far.js';
+// T65
+// T66
+// T67
+import * as savedalen from './savedalen.js';
+import * as vallhamra from './vallhamra.js';
+import * as ljungkullen from './ljungkullen.js';
+import * as brudaremossen from './brudaremossen.js';
+// T68
+// T69
+// T70
+// T71
+// T72
+// T73
+// T74
+
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
   anggardenNew, // before the two lists for all of its ground
@@ -342,6 +371,7 @@ const DISTRICTS = [
   anggarden,
   avenyn,
   bagaregarden,
+  ballskar, // before westernVillas, which gives every row a look
   stampen,
   strommensberg,
   slattaDammWorks, backaplan,
@@ -381,6 +411,33 @@ const DISTRICTS = [
   graberget,
   mariaplan,
   morsBacke, godhemsBacke, borgen, masthuggetHeights, majnabbe, hangmattanWest,
+  // Places beyond the old edge, before westernVillas, which gives every house there that is left its walls and roof, and before easternEstates:
+  // T51
+  // T52
+  // T53
+  // T54
+  // T55
+  // T56
+  // T57
+  // T58
+  // T59
+  // T60
+  // T61
+  // T62
+  // T63
+  // T64
+  mappedFar, // only looks
+  // T65
+  // T66
+  // T67
+  savedalen, vallhamra, ljungkullen, brudaremossen,
+  // T68
+  // T69
+  // T70
+  // T71
+  // T72
+  // T73
+  // T74
   grimmered,
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
@@ -395,10 +452,35 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   onnered,
-  savedalen, vallhamra, ljungkullen, brudaremossen, // before westernVillas
+  skalltorpNorth, // before westernVillas: rows with roofs of their own
   grimmeredAllotments, // before westernVillas
   westernVillas, // after grimmered, and before grimmeredAnnexes
-  lokattsbacken, // likewise, and before grimmeredAnnexes
+  // Places beyond the old edge that need what westernVillas made of their roofs:
+  // T51
+  // T52
+  // T53
+  // T54
+  // T55
+  // T56
+  // T57
+  // T58
+  // T59
+  // T60
+  // T61
+  // T62
+  // T63
+  // T64
+  // T65
+  // T66
+  // T67
+  // T68
+  // T69
+  // T70
+  // T71
+  // T72
+  // T73
+  // T74
+  lokattsbacken, // after westernVillas, and before grimmeredAnnexes
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
@@ -443,7 +525,6 @@ const DISTRICTS = [
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   bjorkekarrVillasEast,
   stensjonFar, // before easternEstates, as kviberg
-  mappedFar, // only looks
   easternEstates, // beyond the map, in a list of their own
   harlanda, harlandaAnnexes,
   kalltorp,
@@ -474,7 +555,7 @@ const DISTRICTS = [
   kiosks, cityHuts,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, foreningsgatan, fairHall,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, foreningsgatan, fairHall,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,

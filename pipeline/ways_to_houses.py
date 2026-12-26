@@ -31,8 +31,6 @@ VOID = [END, -10000, 10000, 10000]  # x0, z0, x1, z1, m: beyond the last ground 
 
 class Known(mapped.Place):
     """A place of mapped_places.py with houses from elsewhere."""
-    own_streets = True
-
     def __init__(self, raw, data, name):
         self.own = json.loads((HERE / f"far/{name}.json").read_text())
         super().__init__(raw, data, name, {"boxes": self.own["boxes"], "about": self.own.get("about", name), "streets": self.own.get("streets")})
@@ -41,6 +39,7 @@ class Known(mapped.Place):
         around, own = self.area.buffer(mapped.REACH), {str(b["r"]) for b in self.rows}
         others = [b["r"][0] for f in ("buildings.json", "far-houses.json") for b in json.loads((data / f).read_text())["buildings"]]
         self.beside = [shapely.make_valid(p) for r in others if str(r) not in own and around.intersects(p := shapely.Polygon(np.array(r).reshape(-1, 2) / 10)) and not any(q.intersects(p) for q in self.shapes)]
+        self.beyond = self.beside
         by_hand = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.own.get("courts", [])])
         self.play = [p for p in self.play if not by_hand.contains(p.centroid)]
         self.pitches = [(tags, p) for tags, p in self.pitches if not by_hand.contains(p.centroid)]

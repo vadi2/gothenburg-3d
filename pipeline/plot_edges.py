@@ -18,6 +18,7 @@ import shapely, tifffile
 
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
+import far_layers
 from cemetery_hedges import surveyed
 from garden_paving import ribbons
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
@@ -81,6 +82,7 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Hagen": CLEARED,
     "Tuve": CLEARED,
     "Arendal": CLEARED,
+    "Biskopsgården and Tuve, beyond the outlines": CLEARED,
     # T73
     "North of Gulmårevägen": CLEARED,
     # T74
@@ -440,6 +442,7 @@ def main(raw="data-raw", out="public/data", *names):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
     if wrong := [n for n in names if not DISTRICTS.get(n)]:
         raise SystemExit(f"Not set to CLEARED, CLEARED, ALL, RAILED or INNER in DISTRICTS: {', '.join(wrong)}")
+    far_layers.main(out)
     file = out / "plot-edges.json"
     blocks = json.loads(file.read_text())
     traced = {n: blocks.pop(n) for n in list(blocks) if n in TRACED}
