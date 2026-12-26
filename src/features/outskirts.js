@@ -385,7 +385,7 @@ const GARDENS = [[0, -3450, 1003, -2712], [-3250, -3565, -2000, -3200], [-2000, 
 const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
 /** Gives two functions. Does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them.
  * homes: also near the real houses farther out, for the trees there. And which street or path is it whose edge is nearest to this spot, there too, up to 7 m from its middle? As ctx.nearestRoad(), or null. */
-async function farLines(data, out, byHomes, pause) {
+export async function farLines(data, out, byHomes, pause) {
   const lanes = new Table(8, 5), green = new Table(8, 3); // x, z, half the width, and of a lane its direction
   const near = ([x, z], homes) => { const d = out(x, z); return d > 0 && (d < NEARBY || byGardens(x, z) || (homes && byHomes(x, z))); };
   for (const [s, kind, mapped] of mappedLines(data)) {
@@ -418,9 +418,9 @@ async function farLines(data, out, byHomes, pause) {
 /** Is a street or path of this file here? */
 const onLane = (ctx, x, z) => { const lane = ctx.farLane(x, z); return !!lane && lane.dist <= lane.seg.width / 2; };
 /** Between the real houses the bike stands on those streets as they are drawn. The height of the land, which it follows elsewhere, is curved: there its wheels were half a metre in the asphalt. */
-function rideOnLanes(ctx, data, byHomes, drawnAt) {
+export function rideOnLanes(ctx, data, byHomes, drawnAt) {
   const squares = new Set(), side = 40;
-  for (const [, kind, mapped] of mappedLines(data)) if (kind !== HEDGE && kind !== BED) for (const [x, z] of dense(mapped, side / 2)) if (byHomes(x, z)) for (const a of [-4, 4]) for (const b of [-4, 4]) squares.add(`${Math.floor((x + a) / side)},${Math.floor((z + b) / side)}`);
+  for (const [, kind, mapped] of mappedLines(data)) if (kind !== HEDGE && kind !== BED) for (const [x, z] of dense(mapped, 10)) if (byHomes(x, z)) for (const a of [-12, 12]) for (const b of [-12, 12]) squares.add(`${Math.floor((x + a) / side)},${Math.floor((z + b) / side)}`);
   const level = (x, z, h) => (byHomes(x, z) && onLane(ctx, x, z) ? drawnAt(x, z) + ON_IT : h);
   for (const [i, j] of [...squares].map((s) => s.split(',').map(Number))) ctx.raiseGround(level, { minx: i * side, minz: j * side, maxx: (i + 1) * side - 0.001, maxz: (j + 1) * side - 0.001 });
 }

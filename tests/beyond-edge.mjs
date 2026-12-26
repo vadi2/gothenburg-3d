@@ -12,7 +12,7 @@ import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
-const { read, takenAt, cityEnds, groundDrawn, streetGeometries, ringGeometry, waterBeyond } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { read, takenAt, cityEnds, groundDrawn, streetGeometries, ringGeometry, waterBeyond, farLines, rideOnLanes } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
 const { narrow } = await vite.ssrLoadModule('/src/features/water.js');
 const { lower } = await vite.ssrLoadModule('/src/features/terrain-drape.js');
@@ -154,6 +154,19 @@ const streets = await streetGeometries(beside, data, cityEnds(segments, out), gr
   check(tops.length > 100 && tops.every(({ q }) => inUtby(q.x - 1, q.z - 1) || inUtby(q.x + 1, q.z + 1) || inUtby(q.x - 1, q.z + 1) || inUtby(q.x + 1, q.z - 1)) && tops.every((t) => t.up > 0), `kerbs along the streets of Utby (${tops.length} pieces), and nowhere else`);
 }
 const points = streets.filter((g) => g.name === 'streets').flatMap(({ attributes: { position: { array, count } } }) => Array.from({ length: count }, (_, i) => array.slice(3 * i, 3 * i + 3)));
+{
+  // The bike stands on the streets between those houses, not half a metre in them.
+  const boxes = [], [, farLane] = await farLines(data, out, inUtby, () => {});
+  rideOnLanes({ farLane, raiseGround: (fn, box) => boxes.push({ fn, box }) }, data, inUtby, ground);
+  const stand = (x, z) => boxes.reduce((h, { fn, box: b }) => (x >= b.minx && x <= b.maxx && z >= b.minz && z <= b.maxz ? fn(x, z, h) : h), -99);
+  const off = [], beds = streets.filter((g) => g.name === 'streets').flatMap(({ attributes: { lane } }) => Array.from({ length: lane.count }, (_, i) => lane.getZ(i) === -2));
+  for (let i = 0; i < points.length; i += 2) { // left and right of a street
+    const [x, y, z] = [0, 1, 2].map((k) => (points[i][k] + points[i + 1][k]) / 2);
+    if (inUtby(x, z) && !beds[i]) off.push(stand(x, z) - y);
+  }
+  off.sort((a, b) => a - b);
+  check(off.length > 50 && off[0] > -0.6 && off.at(-1) < 0.15 && Math.abs(off[off.length >> 1]) < 0.06, `the bike stands on the streets of Utby (${off[0].toFixed(2)} to ${off.at(-1).toFixed(2)} m from their middle, mostly ${off[off.length >> 1].toFixed(2)})`);
+}
 // In Mölndal the city's E6 goes on to the far side of its strip, and only there the simple one begins.
 const highways = segments.filter((s) => s.t === 'road' && !s.tu && !s.br && !s.sc && (s.c === 'motorway' || s.c === 'trunk'))
   .flatMap(({ p, w }) => [[p[0], p[1], w], [p.at(-2), p.at(-1), w]]).map(([x, y, w]) => [x / 10, -y / 10, w / 20]);
