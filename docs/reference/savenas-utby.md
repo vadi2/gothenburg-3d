@@ -37,7 +37,7 @@ x 5620 to 6135, z -3335 to -3180, west of the scrap yard: `src/features/solar-pa
 - **Guesses**: the slope (19 degrees) and the height (0.8 to 2.2 m), from the shadow of a row; the posts. The fence is missing.
 
 ## Partille east of x 6000 (T66)
-x 6000 to 6362, z -3060 to -2530: works by the river, the motorway, and the west of Partille south of it. `pipeline/far/partille-west-houses.json`, a list by hand as `stensjon-far.json`; `src/buildings/districts/partille-west.js`, `src/yards/far/partille-west.js`. 116 plain boxes until 26 December. No survey of the city reaches here.
+x 6000 to 6362, z -3060 to -2538 (south of that they are of `savedalen-north`): works by the river, the motorway, and the west of Partille south of it. `pipeline/far/partille-west-houses.json`, a list by hand as `stensjon-far.json`; `src/buildings/districts/partille-west.js`, `src/yards/far/partille-west.js`. 116 plain boxes until 26 December. No survey of the city reaches here.
 - **Outlines**: OpenStreetMap and Microsoft's, from Overture Maps. South of z -2735 those of OpenStreetMap lay 1 m east and 2.8 m north of the houses in the photo of 2021 (the median of 84 of them): moved. Large buildings are cut where their roofs change. 71 garages, annexes, sheds and small halls that the map lacks were traced on the photo.
 - **Seen on the photo of 2021** (it covers more of Partille than the one of 2025): colours and shapes of the roofs, by eye for 50 villas; hedges, by hand in `pipeline/far/hedges/partille-west.json`, as there is no survey of them; car parks and which bays were taken; playgrounds; tent halls, tanks, containers.
 - **Heights**: off the shadows for the large buildings, about 1 m of shadow to the north for 1 m of height; for the villas a guess by size and kind of roof.

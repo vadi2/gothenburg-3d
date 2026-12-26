@@ -1,4 +1,4 @@
-// The west of Partille beyond the height grid, x 6000 to 6362, z -3060 to -2530 (T66): works and tent halls between the river and the railway, the shopping house, the works and the market on the main street, three houses of flats, white rows of homes. The villas get their paint at the end of this file and their roofs in western-villas.js.
+// The west of Partille beyond the height grid, x 6000 to 6362, z -3060 to -2538 (T66): works and tent halls between the river and the railway, the shopping house, the works and the market on the main street, three houses of flats, white rows of homes. The villas get their paint at the end of this file and their roofs in western-villas.js.
 // No survey reaches here: outlines are OpenStreetMap's, roofs and their colours are read off an aerial photo of 2021, heights off its shadows, and the walls are a guess: docs/reference/savenas-utby.md. The yards: src/yards/far/partille-west.js
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { EAST, homes, NORTH, SOUTH, store, WEST } from './bergsjon-east.js';
