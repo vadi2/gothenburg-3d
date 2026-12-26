@@ -11,6 +11,7 @@
 //   baked   - the bridges the build worked out were not used, as something changed the streets or water before (0.5 s slower)
 //   ballast - missing between two tracks, or lying on a road, a bank or a sunken track, at one of twelve known places
 //   onBridges, inStreets - a tram track lies in ballast, asphalt or grass where the aerial photo shows another of them, at known places
+//   paving  - the asphalt of a tram track ends in a step beside the street, at one of three known places
 // Build first (npm run build). Usage: node tests/city.mjs [outDir]. Writes city-report.json.
 // run-all: 133 s
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -157,7 +158,9 @@ try {
       ...[[1146.1, 820.8], [1151.2, 857.7]].filter(([x, z]) => kindAt(x, z) !== 1),
       ...[[-768.4, 735.1]].filter(([x, z]) => !segments.some((s) => s.t === 'rail' && s.c === 'tram' && s.p.some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, -s.p[i + 1] / 10 - z) < 1))),
     ];
-    return { gone, keptMB: +(bytes / 1e6).toFixed(1), ballast, onBridges, inStreets };
+    // Paving comes up to the rails gently: 1.85 m beside the middle of the track it has half its height, where a steep edge has come down to the street already.
+    const paving = [[-561.3, 826.2], [-1790.5, -1512.5], [-3232.2, 1924.2]].map(([x, z]) => [x, z, +bedAt(x, z).toFixed(3)]).filter(([, , y]) => !(y > 0.03 && y < 0.16));
+    return { gone, keptMB: +(bytes / 1e6).toFixed(1), ballast, onBridges, inStreets, paving };
   }));
   await cdp.detach();
 
@@ -175,6 +178,7 @@ try {
     ballast: r.ballast.length > 0,
     onBridges: r.onBridges.length > 0,
     inStreets: r.inStreets.length > 0,
+    paving: r.paving.length > 0,
   };
   const report = { failed: Object.keys(failures).filter((k) => failures[k]), pageErrors, ...r };
   writeFileSync(`${out}/city-report.json`, JSON.stringify(report, null, 1));

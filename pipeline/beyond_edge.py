@@ -2,7 +2,7 @@
 in the south-west Högsbotorp, Högsbohöjd and Grimmered, and south of these the old hospital and the works by the motorway (T57), north of them the rest of Hagen (T39);
 in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo and the hills behind (T72) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|brunnsbohills|brunnsbonorth|slattadamm|scholandersgatan|gulmarevagen|tuveworks|tuvevagen|tuvevillas]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|lansmansgarden|lansmansgardennorth|lansmansgardenhill|hagen|north|brunnsbohills|brunnsbonorth|slattadamm|scholandersgatan|gulmarevagen|tuveworks|tuvevagen|tuvevillas]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
@@ -10,7 +10,7 @@ set_heights.py and set_roofs.py treat these houses like all others.
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
 kilometre, so the first 900 m east of the line and the first 200 to 720 m in the south-west, 500 to 700 m in the north-west and 170 to 900 m in the north get the same houses as the city: outlines from Overture Maps, eaves measured as in
 measure_heights.py, roofs in the colour of the city's aerial photo of 2025. A house across the line is the city's or one of these: see in_city().
-Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, brunnsbo.js, brunnsbo-hills.js, slatta-damm-north.js, gulmarevagen-north.js, tuve-works.js, tuvevagen-works.js and tuvevagen-villas.js. outskirts.js leaves out a box where such a house stands.
+Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, lansmansgarden-west.js, brunnsbo.js, brunnsbo-hills.js, slatta-damm-north.js, gulmarevagen-north.js, tuve-works.js, tuvevagen-works.js and tuvevagen-villas.js. outskirts.js leaves out a box where such a house stands.
 """
 import json, pathlib, sys, time
 
@@ -40,6 +40,11 @@ STRIPS = {
     "south": ((-4000, -4860, -1480, -4480), {"WEST": 143800, "EAST": 146700, "SOUTH": 6393700, "MIDDLE": 6394000, "NORTH": 6394400}),
     "hagen": ((-4180, -3034, -3900, -2785), {"WEST": 143700, "EAST": 144400, "SOUTH": 6395400, "MIDDLE": 6395700, "NORTH": 6396100}),
     "northwest": ((-4500, -700, -2600, 3200), {"WEST": 143300, "EAST": 145700, "SOUTH": 6397700, "MIDDLE": 6399800, "NORTH": 6402100}),
+    # Länsmansgården: its western half at the edge of the woods, and its northern end (T52)
+    "lansmansgarden": ((-5000, 2538, -4500, 3200), {"WEST": 142900, "EAST": 143900, "SOUTH": 6400900, "MIDDLE": 6401300, "NORTH": 6402100}),
+    "lansmansgardennorth": ((-5000, 3200, -4000, 3440), {"WEST": 142900, "EAST": 144400, "SOUTH": 6401500, "MIDDLE": 6401900, "NORTH": 6402400}),
+    # and the hill behind that: the long houses above the tram's last stop (T52)
+    "lansmansgardenhill": ((-4500, 3440, -4000, 3750), {"WEST": 143400, "EAST": 144400, "SOUTH": 6401700, "MIDDLE": 6402100, "NORTH": 6402700}),
     # west and south of Grimmered (T70)
     "west": ((-4330, -4700, -4180, -3034), {"WEST": 143500, "EAST": 144000, "SOUTH": 6393800, "MIDDLE": 6394700, "NORTH": 6395800}),
     "southcorner": ((-4180, -4700, -4000, -4480), {"WEST": 143600, "EAST": 144100, "SOUTH": 6393800, "MIDDLE": 6394300, "NORTH": 6394700}),
@@ -64,7 +69,8 @@ ONE_ROOF = 1.3    # m: a part of a villa whose eaves are lower than that is an a
 # m, in the middle of a roof outline: what the photo shows to be a lawn on a wall, terraces, glass or sheets over them, a covered pool, a stack of wood
 NO_HOUSE = [(-3206.5, -3429.0), (-3238.6, -3318.6), (-3074.4, -3274.3), (-2941.4, -3299.3), (-3030.1, -3529.0), (-3192.4, -3202.4)]
 # First corners of outlines where the city's photo of 2025 shows no house: a square, a field, a school's football pitch, a lane, gravel courts, car parks, gardens, woods.
-GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 4911), (45087, 17813), (45134, 17656), (45122, 16946), (41859, 13706), (45962, 13115), (45556, 12561),
+GONE = {(-40068, 37410), (-40083, 37249), (-40070, 37073), (-40039, 36899), (-40077, 36835), (-40841, 36790), (-41228, 35669), (-40268, 36285), (-40520, 35239),  # north of the height grid, z -3568: lansmansgarden-far.json, see far_houses.py
+        (40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 4911), (45087, 17813), (45134, 17656), (45122, 16946), (41859, 13706), (45962, 13115), (45556, 12561),
         (43407, 11349), (43047, 8840), (45321, 6802), (43099, 6288), (43110, 6098), (43400, 4597),
         # south-west: vehicles on the motorway and in a car park, a yard, a plot without its house, a sandpit
         (-40023, -30853), (-40652, -31267), (-18260, -42676), (-18199, -42699), (-16347, -43083), (-20703, -43646), (-40486, -36727),
@@ -103,6 +109,8 @@ LOW = {(3102, 34517): 30, # a cottage in the hills north of Brunnsbo
        (10945, 25616): 45, (6926, 25986): 45, (6965, 25731): 45,
        # by Tuvevägen: a shell of bare concrete, about one floor
        (-14397, 30036): 30,
+       # Länsmansgården, the west: two parking decks, a slab like the measured ones beside it
+       (-44414, 32994): 30, (-44992, 27906): 30, (-45806, 31825): 112, (-40851, 34967): 24, (-40722, 34927): 24, (-40600, 34879): 24,
        # behind these: a parking deck, four villas
        (2106, 29855): 32, (5352, 29339): 32, (5310, 29307): 42, (6012, 27979): 45, (4554, 30416): 35,
        # north-west: three parking decks, an open steel frame, a gym, and small houses and annexes
@@ -159,15 +167,16 @@ def houses(path, area):
     return [b for _, b in sorted(out, key=lambda v: v[0])]
 
 
-def from_survey(new, area, survey):
+def from_survey(new, area, survey, rest=True, drawn=()):
     """The houses of a strip with their outlines from the city's survey: Overture's villas on this hill are plain rectangles, up to 6 m beside the real roofs.
 
     A villa gets the outline of its largest roof and of what joins that at nearly the same height. Lower parts, and the garages and sheds the map lacks, become houses of their own.
-    A garage of the map stays if its outline fits. What the survey has no roof for stays as it is."""
+    A garage of the map stays if its outline fits. What the survey has no roof for stays as it is.
+    Without `rest` the roofs that belong to no house of the map are left out: small() of far_houses.py takes them. `drawn`: houses that stand already."""
     shapes, corners = heights.roofs(survey)
     eaves = [float(np.median(c[:, 2])) for c in corners]
     house = [outline(b).buffer(0) for b in new]
-    out, taken = [], []
+    out, taken = [], [outline(b).buffer(0) for b in drawn]
 
     def covered():
         return shapely.union_all(taken)
@@ -202,7 +211,7 @@ def from_survey(new, area, survey):
         elif best is not None:
             add(free(best), b)
     lawns = [shapely.Point(x, -z) for x, z in NO_HOUSE]
-    for k in sorted(range(len(shapes)), key=lambda k: -shapes[k].area):
+    for k in sorted(range(len(shapes)) if rest else (), key=lambda k: -shapes[k].area):
         left = free(k)
         if within(area, *shapes[k].centroid.coords[0]) and left.area > 0.6 * shapes[k].area and not any(shapes[k].contains(p) for p in lawns):
             add(left, {"h": 25, "c": None, "g": 1})
