@@ -31,7 +31,8 @@ def tones(slabs, photo):
         x0, y0, x1, y1 = (math.floor(inner.bounds[0]), math.floor(inner.bounds[1]), math.ceil(inner.bounds[2]), math.ceil(inner.bounds[3]))
         px = photo.crop(x0, y0, x1, y1)
         mask = Image.new("L", px.shape[1::-1])
-        ImageDraw.Draw(mask).polygon([((x - x0) * PER_M, (y1 - y) * PER_M) for x, y in inner.exterior.coords], fill=1)
+        for ring, fill in ((inner.exterior, 1), *((hole, 0) for hole in inner.interiors)):  # not what stands in its holes
+            ImageDraw.Draw(mask).polygon([((x - x0) * PER_M, (y1 - y) * PER_M) for x, y in ring.coords], fill=fill)
         px = px[np.asarray(mask) > 0]
         light = px.mean(axis=1)
         seen.append(np.median(px[light >= np.percentile(light, 40)], axis=0))
