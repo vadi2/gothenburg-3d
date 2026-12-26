@@ -347,6 +347,8 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 // T63
 // T64
 // T65
+import * as hokalla from './hokalla.js';
+import * as tuveTop from './tuve-top.js';
 // T66
 // T67
 // T68
@@ -423,6 +425,8 @@ const DISTRICTS = [
   // T63
   // T64
   // T65
+  hokalla,
+  tuveTop,
   // T66
   // T67
   // T68
