@@ -10,6 +10,7 @@ BEYOND = {
     "North of Gulmårevägen": (-1725, 2690, -1470, 2990),  # T73
     "Gamlestaden, north of the outlines": (2000, 2500, 3200, 3450),  # T74
     "West of Grimmered": (-4340, -4710, -4000, -3030),  # T70
+    "Bräcke, west of the outlines": (-4225, -800, -3973, -500),  # T51
 }
 
 

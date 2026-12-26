@@ -87,6 +87,8 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Gamlestaden, north of the outlines": ALL,
     # T70
     "West of Grimmered": CLEARED,
+    # T51
+    "Bräcke, west of the outlines": CLEARED,
 }
 TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions

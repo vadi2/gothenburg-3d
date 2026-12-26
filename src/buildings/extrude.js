@@ -431,7 +431,7 @@ export const extruder = {
           }
           // Stretches in another colour: a strip of windows up a closed end wall, or pale parts at the bends of a long front.
           const parts = !ri && !fire && (
-            blind ? (L > 1.2 && L < look.stairs?.under ? look.stairs : look.strip)
+            blind && !look.clad?.gables ? (L > 1.2 && L < look.stairs?.under ? look.stairs : look.strip)
             : look?.clad ? cladding(look.clad, outer, ax, ay, dx, dy, L)
             : look?.stairLine ? stairLine(look.stairLine, L)
             : look?.fields && onField(look.fields, dx, dy, L) ? fieldsOf(look.fields, L, bays)
@@ -484,7 +484,7 @@ export const extruder = {
             const on = parts && (parts.at ?? [[parts.from, parts.to]]).some(([from, to]) => s0 >= from - 1e-9 && s1 <= to + 1e-9);
             if (parts) {
               t.setColor(on ? cap.set(parts.col) : col);
-              if (blind) { if (on) t.setFac(parts.seed ? MODERN : kind, parts.seed ?? seed, count, flags); else t.setFac(LAMELLA | (15 << 4), seed, count, flags); }
+              if (blind) { if (on && !look.clad?.gables) t.setFac(parts.seed ? MODERN : kind, parts.seed ?? seed, count, flags); else t.setFac(LAMELLA | (15 << 4), seed, count, flags); }
               else if (on && parts.seed) t.setFac(MODERN, parts.seed, count, flags);
               else t.setFac(kind, seed, count, on ? (parts.brick ? bits | F_BRICK : bits & ~F_BRICK) : bits);
             }
@@ -521,7 +521,7 @@ export const extruder = {
             if (foot && !blind) {
               const shut = kind | (blanks.length ? (blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4 : 0);
               // The lowest floors in another material, [metres, colour, 1 for brick]: the same wall, cut in two, level with the top of a gateway.
-              const mark = base + foot[0], low = look && gates.length && Math.abs(gates[0][3] - mark) < 1.2 ? gates[0][3] : mark, f = low - base;
+              const mark = base + foot[0], low = look && !foot[5] && gates.length && Math.abs(gates[0][3] - mark) < 1.2 ? gates[0][3] : mark, f = low - base;
               if (y0 < low && foot[3] && well < 0) {
                 // A cellar floor: only a thin row of windows under its ceiling, drawn as the upper one of two very low floors.
                 const row = Math.max(y0, low - LOW_ROW);

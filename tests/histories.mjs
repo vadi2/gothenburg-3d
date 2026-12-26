@@ -5,7 +5,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { paceFrames, startUndrawn } from './lib/frames.mjs';
+import { gameReady, paceFrames, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -35,8 +35,8 @@ async function visit({ status = 200, ...options } = {}) {
   await context.route('**/histories.json', (route) => { asked.push(1); return route.fulfill({ status: answer.status, json: { histories: answer.histories } }); });
   await paceFrames(page);
   await startUndrawn(page);
-  await page.goto(`http://localhost:${PORT}/?t=14&lang=en&only=roads,buildings,histories,touch-controls,look-around,map-gestures,minimap,audio,sky`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 200_000 });
+  await page.goto(`http://localhost:${PORT}/?t=14&lang=en&only=roads,buildings,histories,touch-controls,look-around,map-gestures,minimap,audio,sky`, { waitUntil: 'commit' });
+  await gameReady(page);
   // Three houses with four corners, far enough from each other that nothing meant for one meets the next.
   const houses = await page.evaluate(async () => {
     const { ctx } = window.__game, found = [], middle = ({ r: [ring] }) => { let x = 0, z = 0; for (let i = 0; i < ring.length; i += 2) { x += ring[i]; z -= ring[i + 1]; } return [x / ring.length / 5, z / ring.length / 5]; };
