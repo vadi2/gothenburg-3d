@@ -387,16 +387,19 @@ def neighbours(place):
     for file in (HERE.parent / "src/yards/far").glob("*.js"):
         if file.stem != place.path.stem.removesuffix("-houses") and (HERE / f"mapped/{file.stem}.json").exists():
             for name, rows in re.findall(r"export const (YARDS|GRAVEL|PAVED) = \[\n(.*?)\];\n", file.read_text(), re.S):
-                shapes = [shapely.Polygon([(x, -y) for x, y in ring]) for row in json.loads(f"[{rows.strip().rstrip(',')}]") for ring in [row[1] if name == "PAVED" else row[0]]]
-                found += [shapely.make_valid(p) for p in shapes if p.distance(place.area) < 5 and name != "YARDS"] + [shapely.make_valid(p).intersection(place.area) for p in shapes if p.distance(place.area) < 5 and name == "YARDS"]
+                for row in json.loads(f"[{rows.strip().rstrip(',')}]"):
+                    whole, *holes = [[(x, -y) for x, y in ring] for ring in (row[1:] if name == "PAVED" else row)]
+                    shape = shapely.make_valid(shapely.Polygon(whole, holes))
+                    if shape.distance(place.area) < REACH:
+                        found.append(shape)
     return shapely.union_all(found)
 
 
-def grounds(place, solid, lone):
+def grounds(place, solid, laid, lone):
     """Playgrounds and pitches, those of the map and one at each preschool: [colour, outline], and what one plays on, [what, x, z, ...] as in far-yards-plan.js."""
     courts, things = [], []
     spots = list(place.play)
-    taken = shapely.union_all([solid.buffer(3), *[line.buffer(half + 1.5) for _, _, line, half in place.streets], *place.parks])
+    taken = shapely.union_all([solid.buffer(3), laid.buffer(1), *[line.buffer(half + 1.5) for _, _, line, half in place.streets], *place.parks])
     schools = place.schools + [({"amenity": "kindergarten"}, p.buffer(24)) for p in lone]  # a preschool of which the map has the house alone
     for t, yard in schools:
         free = yard.difference(taken).buffer(-2)
@@ -416,7 +419,7 @@ def grounds(place, solid, lone):
         fits = all(spot.buffer(-1.5).contains(shapely.Point(q)) and solid.distance(shapely.Point(q)) > 1.5 for _, q in two)
         for what, (u, v) in two if fits else [("rocker", (x, y))] if room > 1.5 else []:
             things.append([what, round(float(u), 1), round(float(-v), 1), 0.4, 0.5, i % 4])
-    return [(c, p) for c, shape in courts for p in shapely.get_parts(shape.difference(solid)) if p.geom_type == "Polygon" and p.area > 4], things
+    return [(c, p) for c, shape in courts for p in shapely.get_parts(shape.difference(solid).difference(laid)) if p.geom_type == "Polygon" and p.area > 4], things
 
 
 def felled(place, paved):
@@ -473,9 +476,9 @@ def main(raw, data, name):
     gravel = [shape.difference(tar) for shape, lot in drives if lot < LOOSE]
     laid = shapely.union_all([tar, *gravel, *trails])
     gravel += trails
-    slabs = []
+    slabs, beside = [], neighbours(place)
     for shape, lot in paths:
-        rest = max(shapely.get_parts(shape.difference(laid)), key=lambda q: q.area, default=None)
+        rest = max(shapely.get_parts(shape.difference(laid).difference(beside)), key=lambda q: q.area, default=None)
         if rest is None or rest.area < 0.8:
             continue
         laid = shapely.union(laid, rest)
@@ -489,8 +492,8 @@ def main(raw, data, name):
     place.path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
     short = lambda points: "[" + ",".join(f"[{x:.1f},{-y:.1f}]".replace(".0,", ",").replace(".0]", "]") for x, y in points) + "]"
     rings = lambda p: "[" + ",".join(short(r.coords[:-1]) for r in (p.exterior, *p.interiors)) + "]"
-    courts, play = grounds(place, solid, [p for p in (outline(b) for b in rows if b["c"] == "kindergarten") if not any(yard.contains(p.centroid) for _, yard in place.schools)])
-    lines, cars = hedges(place, rows, shapely.union_all([laid, neighbours(place), *[p for _, p in courts], *place.pitched]).buffer(0.7)), bays(place, solid)
+    courts, play = grounds(place, solid, laid, [p for p in (outline(b) for b in rows if b["c"] == "kindergarten") if not any(yard.contains(p.centroid) for _, yard in place.schools)])
+    lines, cars = hedges(place, rows, shapely.union_all([laid, beside, *[p for _, p in courts], *place.pitched]).buffer(0.7)), bays(place, solid)
     fallen = felled(place, shapely.union_all([tar, *gravel, *[p for _, p in slabs]]).buffer(0.4))
     many = lambda items: "".join(f"  {item},\n" for item in items)
     (HERE.parent / f"src/yards/far/{name}.js").write_text(
