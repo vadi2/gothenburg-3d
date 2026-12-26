@@ -72,6 +72,8 @@ const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach:
 const TORPA_COURT = [[4435.3, -1750.6], [4442.8, -1746.9], [4433.4, -1732.8], [4427.4, -1736.9]]; // the ball court between the long houses of Östra Torpa (pipeline/torpa_play.py)
 // Ground that the map does not have as what it is, seen on photos. World metres. First the gravel between Valhalla IP and Ullevi (docs/reference/valhalla.md).
 export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]],
+  // The yard of the manor Stora Katrinelund, between the main house and its wings (docs/reference/stora-katrinelund.md).
+  ['gravel', [[1250.8, 345], [1281.2, 341.3], [1284, 341], [1284, 352], [1279, 354], [1276.6, 356], [1273, 357], [1272.6, 360], [1271, 359.6], [1266, 359.6], [1262.8, 361], [1260.6, 357.5], [1259.8, 361.8], [1252.5, 362.6], [1251.6, 352]]],
   ...KARRALUND_GROUND,
   ...BRUNNSBO_GROUND,
   ...DELSJON_GROUND,
