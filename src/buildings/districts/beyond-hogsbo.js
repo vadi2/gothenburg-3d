@@ -72,8 +72,12 @@ export const LOOKS = {
   // The long curve along Axel Dahlströms gata, six floors under low sheet.
   // Along both eaves the heads of the stairs, dark boxes of sheet, larger on the west side. The stairwells below those stand a little out of the wall; that is not drawn.
   southCurve: slab('#ddd5bd', { roof: 'hipped', pitch: 0.12, tiles: undefined, sheet: '#6f625e', tower: CURVE_HEADS }),
-  // Six floors, or about four on the three lower ones, under low hipped roofs of dark sheet, balconies on both sides.
-  southDark: slab('#e0d9c4', { roof: 'hipped', pitch: 0.25, tiles: undefined, sheet: '#555c63', balcony: { cols: ['#d8d5ca'], every: 2 } }),
+  // Yellow brick under low hipped roofs of dark sheet, balconies on both sides. `southRaised`: the four with two white floors more on top.
+  // The walls after an oblique photo in the city museum's book on the area: docs/reference/suburbs.md
+  southDark: slab('#c0a678', { brick: 1, roof: 'hipped', pitch: 0.25, tiles: undefined, sheet: '#555c63', balcony: { cols: ['#d8d5ca'], every: 2 } }),
+  southRaised: slab('#e6e4dc', { foot: [11.7, '#c0a678', 1], roof: 'hipped', pitch: 0.25, tiles: undefined, sheet: '#4d5a64', balcony: { cols: ['#e4e4e0'], every: 2 } }),
+  // Flatås, 1962 to 1964: brick in shades of red with pale fields and balconies, under dark hipped roofs (the city museum's Moderna Göteborg, part 5, page 326).
+  southFlatas: slab('#9c6650', { brick: 1, roof: 'hipped', pitch: 0.25, tiles: undefined, sheet: '#555c63', balcony: { cols: ['#dedcd4'], every: 2, long: 1 } }),
   southPoint: slab('#a8735f', { brick: 1, roof: 'hipped', pitch: 0.4, tiles: undefined, sheet: '#5b6166', hood: [2.2, 1.8, 1.6, '#5f666b'], balcony: { cols: ['#d8d5ca'], every: 2 } }),
   southTower: slab('#ddd5c2', { roof: 'flat', tiles: undefined, felt: '#3a4042', cap: '#4a5052', board: 0.3, balcony: { cols: ['#c9b9a0'], every: 2 } }),
   southNew: slab('#dfdbd0', { roof: 'flat', tiles: undefined, felt: '#59636c', cap: '#6d767d', board: 0.3 }),
@@ -91,8 +95,8 @@ const HOUSES = [
   [-2416, 4297, 'southWhite'], [-2370, 4298, 'southWhite'], [-2325, 4297, 'southWhite'], [-2559, 4190, 'southWhite'], [-2538, 4198, 'southWhite'], [-2580, 4181, 'southWhite'],
   [-2562, 4243, 'southWhite'], [-2559, 4258, 'southWhite'], [-2557, 4273, 'southWhite'], [-2538, 4307, 'southWhite'],
   [-2225, 4192, 'southBrick'], [-2225, 4273, 'southBrick'], [-2214, 4224, 'southNew'], [-2259, 4231, 'southNew'], [-2538, 4438, 'southNew'],
-  [-2758, 4300, 'southDark'], [-2697, 4296, 'southDark'], [-2770, 4390, 'southDark'], [-2703, 4442, 'southDark'], [-2866, 4452, 'southDark'], [-2654, 4455, 'southDark'],
-  [-1930, 4457, 'southDark'], [-2600, 4283, 'southTower'], [-2590, 4327, 'southTower'], [-2574, 4345.4, 'southStepNorth'], [-2583.6, 4365.2, 'southStepMid'], [-2593.4, 4383.9, 'southStepSouth'],
+  [-2758, 4300, 'southRaised'], [-2697, 4296, 'southRaised'], [-2770, 4390, 'southRaised'], [-2703, 4442, 'southRaised'], [-2866, 4452, 'southDark'], [-2654, 4455, 'southDark'],
+  [-1930, 4457, 'southFlatas'], [-2600, 4283, 'southTower'], [-2590, 4327, 'southTower'], [-2574, 4345.4, 'southStepNorth'], [-2583.6, 4365.2, 'southStepMid'], [-2593.4, 4383.9, 'southStepSouth'],
   [-1855, 4216, 'southGarage'], [-1826, 4216, 'southGarage'], [-1805, 4254, 'southGarage'], [-1871, 4255, 'southGarage'], [-1842, 4291, 'southGarage'], [-2527, 4227, 'southGarage'], [-2449, 4289, 'southGarage'],
   [-1802.5, 4114, 'southTiled'], [-1802.5, 4122, 'southGarage'], [-1855.3, 4182.8, 'southTiled'], [-2149.5, 4264, 'southHall'], [-2170.5, 4264.5, 'southHall'], [-2160, 4265.5, 'southHallMiddle'], [-1796.7, 4197, 'southShop'], [-2239.9, 4137, 'southCare'],
   [-1818.6, 4463.9, 'southOffice'], [-1829.6, 4445.2, 'southOfficeWest'], [-2187, 4308.1, 'southSchool'], [-3023.4, 4203.9, 'southSports'],

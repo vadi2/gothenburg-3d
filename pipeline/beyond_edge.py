@@ -2,7 +2,7 @@
 in the south-west Högsbotorp, Högsbohöjd and Grimmered, and south of these the old hospital and the works by the motorway (T57), north of them the rest of Hagen (T39);
 in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo (T72), the works behind them and Marieholm (T57) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|backa|backaeast|backariver|slattadamm|scholandersgatan]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|kaveros|west|southcorner|northwest|hagen|north|backa|backaeast|backariver|slattadamm|scholandersgatan]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
@@ -26,7 +26,7 @@ from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, guess_height,
 from extract_overture import RELEASE, THEMES
 
 # m east and north: west, south, east, north. Each reaches into the city, whose houses are left out below. Then the ground for measure_heights.py, EPSG:3007.
-# beyond_edge_streets.py has not run for south, west and southcorner yet: before it does, REAL in outskirts.js must reach as far.
+# beyond_edge_streets.py has not run for south, kaveros, west and southcorner yet: before it does, REAL in outskirts.js must reach as far.
 STRIPS = {
     "east": ((3700, -200, 4640, 1910), {"WEST": 151600, "EAST": 152900}),
     # by Delsjön, south of that strip (T54)
@@ -39,6 +39,8 @@ STRIPS = {
     "backariver": ((1000, 3130, 2000, 3530), {"WEST": 148600, "EAST": 150100, "SOUTH": 6401500, "MIDDLE": 6401800, "NORTH": 6402300}),
     "southwest": ((-4180, -4480, -1600, -3034), {"WEST": 143700, "EAST": 146500, "SOUTH": 6394000, "MIDDLE": 6394900, "NORTH": 6395800}),
     "south": ((-4000, -4860, -1480, -4480), {"WEST": 143800, "EAST": 146700, "SOUTH": 6393700, "MIDDLE": 6394000, "NORTH": 6394400}),
+    # south of that, as far as the photo of 2025 reaches: the skating hall, and the blocks on both sides of the tram (T57)
+    "kaveros": ((-4000, -5000, -1480, -4860), {"WEST": 143800, "EAST": 146700, "SOUTH": 6393500, "MIDDLE": 6393800, "NORTH": 6394100}),
     "hagen": ((-4180, -3034, -3900, -2785), {"WEST": 143700, "EAST": 144400, "SOUTH": 6395400, "MIDDLE": 6395700, "NORTH": 6396100}),
     "northwest": ((-4500, -700, -2600, 3200), {"WEST": 143300, "EAST": 145700, "SOUTH": 6397700, "MIDDLE": 6399800, "NORTH": 6402100}),
     # west and south of Grimmered (T70)
@@ -57,6 +59,8 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         (-40023, -30853), (-40652, -31267), (-18260, -42676), (-18199, -42699), (-16347, -43083), (-20703, -43646), (-40486, -36727),
         # south: trees by a car park, a lawn, a playground, the seats of a football pitch; a villa across the edge, which Grimmered has with its garages
         (-16845, -46436), (-21929, -46962), (-23050, -48560), (-33858, -46947), (-40017, -46404),
+        # kaveros: rubble, woods, a hedge, a roof's own box
+        (-17512, -48834), (-15752, -48998), (-15473, -49038), (-19774, -49782), (-15102, -49935),
         # north: lorries and yards at a depot, a drive, a field, a football pitch, a lorry and stacks of containers among the works by the river
         (12446, 26706), (12539, 26532), (13668, 26652), (-4097, 25948), (10567, 25645), (14864, 25417), (15059, 25523), (10099, 25483),
         # north-west: lawns, playgrounds, a school's pitches, car parks and yards
@@ -80,6 +84,8 @@ LOW = {(45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 
        (-40779, -36862): 41, (-40105, -37190): 41, (-41270, -37763): 41,
        # south: a school's sports hall, a villa
        (-22725, -47127): 65, (-32611, -48473): 30,
+       # kaveros: a stack of containers by the skating hall, a hut with a planted roof
+       (-33952, -49897): 28, (-28467, -49751): 30,
        # north: a canopy of white sheet, two villas
        (10945, 25616): 45, (6926, 25986): 45, (6965, 25731): 45,
        # behind Brunnsbo's works: a shed by the gas tanks
@@ -89,7 +95,9 @@ LOW = {(45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 
        (-39620, 30695): 96, (-28513, 28603): 58, (-28573, 28584): 58, (-28639, 28570): 58, (-44060, 28799): 90}
 # First corners of houses drawn from the photo before their strip was: they stay, and the map's outlines under them are left out.
 BY_HAND = {(38872, -18722), (38903, -18693), (40275, -19429), (38972, -18647), (38698, -18575), (37620, -24054), (37582, -24515), (37791, -24579), (37686, -24362), (38028, -3624), (38422, -4297)}
-OPEN = {(10945, 25616)}  # a roof on posts that the map has as a house: canopies.js draws it
+# What a house is where the map is wrong, by its first corner.
+CLASS = {(-34053, -50458): "sports_hall",  # the skating hall, which the map has as a mere roof: it was open until 2023
+         (10945, 25616): "roof"}           # a roof on posts that the map has as a house: canopies.js draws it
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
 
 
@@ -113,7 +121,13 @@ def fetch(path, area, layer="buildings"):
     print(f"{rows.num_rows} rows of {layer} in {time.time() - t0:.0f} s")
 
 
+# Middles, m, of houses across the southern edge of "kaveros", where the photo ends: they belong to it too.
+ALSO = [(-1610, -5000.4), (-1512.7, -5032.2), (-2085.2, -5003.6), (-2287.4, -5029.8), (-2423.4, -5069.3), (-2177.6, -5017.5), (-2805.2, -5016.6), (-2984.3, -5003)]
+
+
 def within(area, x, y):
+    if area == STRIPS["kaveros"][0] and any(abs(x - u) + abs(y - v) < 1 for u, v in ALSO):
+        return True
     return area[0] < x < area[2] and area[1] < y < area[3]
 
 
@@ -130,7 +144,7 @@ def houses(path, area):
             if not ring or tuple(ring[0][:2]) in GONE:
                 continue
             h, _, guessed = guess_height(r, p.area, x)
-            b = {"r": ring, "h": round(h * 10), "c": "roof" if tuple(ring[0][:2]) in OPEN else r.get("class")}
+            b = {"r": ring, "h": round(h * 10), "c": CLASS.get(tuple(ring[0][:2]), r.get("class"))}
             if guessed: b["g"] = 1
             if r.get("roof_shape"): b["rs"] = r["roof_shape"]
             out.append((-y, b))

@@ -1,6 +1,7 @@
 // The edge of the map in Mölndal, south of Krokslätt: the old cotton mill Krokslätts Fabriker, halls on both sides of the river, and the villas parkgatan.js does not have.
 // Roofs are read off the city's aerial photo of 2021 (pipeline/roof_colours_molndal.py), the mill off photos on Wikimedia Commons.
 // What is measured and what is a guess: docs/reference/molndal-krokslatt.md. The mill's chimney and towers: features/landmarks/krokslatt-mill.js.
+import { HALL, OFFICES } from './molndal-south-roofs.js';
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
@@ -48,6 +49,7 @@ export const LOOKS = {
     [2767.2, 3816.3, 2771.5, 3831.1, 5], [2752.6, 3815.5, 2756.9, 3835.6, 6.5]] } }),
   // At the southern end, east of the river: a white house of two floors in two parts, long sheds, a service building with a black part.
   edgeLongWhite: { style: MODERN, walls: ['#e2e4e2'], roof: 'gabled', pitch: 0.12, sheet: '#dfe2e1', plain: 1, fresh: 1 },
+  edgeShedTwoTone: hall(['#b9bab4', '#a9aca6'], { hall: 1, roof: 'gabled', pitch: 0.14, sheet: '#8d9490', sheetBy: { col: '#c9ccca', at: [[2780, 4640]] } }), // pale sheet to the west, grey to the east
   edgeShedGrey: hall(['#b9bab4', '#a9aca6'], { hall: 1, roof: 'gabled', pitch: 0.14, sheet: '#8d9490' }),
   edgeService: hall(['#d3d5d4'], { hall: 1, felt: '#99a1a2', cap: '#e6e8e6' }),
   edgeServiceBlack: hall(['#4a4d4f'], { hall: 1, felt: '#3a3e41', cap: '#e6e8e6' }),
@@ -60,6 +62,7 @@ export const LOOKS = {
   edgeBlackTeeth: hall(['#3b3d3f'], { ...TOOTHED, works: [...TEETH.map(tooth), LANTERN] }), // one of its four parts carries what stands on all: their roofs are level
   edgeBlackToothed: hall(['#3b3d3f'], TOOTHED),
   edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#878784' },
+  edgeLongHall: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#5b605f', noPlant: 1, works: HALL, tower: OFFICES },
   edgeRedShed: hall(['#8d4537']),
   // Beside the motorway: one house, half under pale sheet, half under orange, with a flat annexe. By the river: four halls round a yard.
   edgePaleHalf: villa(['#d9d8d2'], { roof: 'hipped', tiles: undefined, pitch: 0.4, sheet: '#b4b7b7' }),
@@ -130,7 +133,7 @@ const HOUSES = {
   edgeHallSolar: [
     [2757, 3811, 90],
   ],
-  edgeLongWhite: [[2822.5, 4617.2], [2826.3, 4645.8]], edgeShedGrey: [[2801.4, 4635.9], [2784.4, 4625.8], [2792.4, 4661.9]], edgeService: [[2769.4, 4633.2]], edgeServiceBlack: [[2775.1, 4653.7]],
+  edgeLongWhite: [[2822.5, 4617.2], [2826.3, 4645.8]], edgeShedTwoTone: [[2801.4, 4635.9]], edgeShedGrey: [[2784.4, 4625.8], [2792.4, 4661.9]], edgeService: [[2769.4, 4633.2]], edgeServiceBlack: [[2775.1, 4653.7]],
   edgeHallGrey: [
     [2721, 3612], [2746, 3768],
   ],
@@ -153,8 +156,9 @@ const HOUSES = {
     [2644.5, 3934.6],
   ],
   edgeGlassy: [
-    [2867, 4106, 94], [2922, 4003, 84],
+    [2922, 4003, 84],
   ],
+  edgeLongHall: [[2867, 4106, 94]],
   edgeRedShed: [
     [2960, 4138, 60],
   ],
