@@ -7,6 +7,7 @@ import { settleHeights } from '../buildings/classify.js';
 import { extruder } from '../buildings/extrude.js';
 import { garageLanes, openStores } from '../buildings/open-stores.js';
 import { LOOKS } from '../buildings/suburbs.js';
+import { clearTheSlope } from '../buildings/uphill.js';
 import { withoutWrong } from '../buildings/without-wrong.js';
 import { STRIPS, YARDS } from './far-yards.js';
 
@@ -38,35 +39,35 @@ export default {
     ctx.farEntrances = new Promise((resolve) => { told = resolve; });
     let failed = null; // the houses that nobody will see: one rides through them
     ctx.addPassRule((x, z, c) => !!failed?.has(c.data));
-    ctx.later('eastern-estates', async ({ add, until }) => {
-      try {
-        const all = await ctx.farHouses;
-        await until(() => !ctx.outskirtsBuilding);
-        if (!ctx.terrain?.beyond) failed = new Set(all);
-        if (failed) throw new Error('no ground beyond the map');
-        settleHeights({ stats: {} }, all);
-        const known = all.filter((b) => !b.look || LOOKS[b.look]); // the others are named below. Asked now: some districts name only a kind in the data, and settle() makes a look of it
-        openStores(known);
-        await Promise.all([ctx.load('roads'), landBeyond()]).then(([{ segments }, land]) => {
-          const drives = Array.from(mappedLines(land)).filter(([, kind]) => DRIVES.has(kind)).map(([, , line]) => line);
-          garageLanes(known, segments, drives, [...YARDS, ...STRIPS]);
-        }).catch((err) => console.warn('[eastern-estates] no streets for the garages:', err.message)); // they open at either end then
-        const build = (houses) => extruder.build({ THREE: ctx.THREE, heightAt: ctx.farGround, footAt: (x, z) => Math.min(ctx.farGround(x, z), ctx.terrain.surfaceAt(x, z)) }, houses, new Map());
-        const { built, houses, wrong } = withoutWrong(known, build);
-        if (houses.length < all.length) {
-          const there = new Set(houses);
-          failed = new Set(all.filter((b) => !there.has(b)));
-          console.error(`[eastern-estates] ${failed.size} houses left out, their looks are missing or wrong: ${[...failed].slice(0, 9).map((b) => `(${b.r[0][0] / 10}, ${-b.r[0][1] / 10}) ${b.look}`).join(', ')}`, ...wrong.slice(0, 3));
-        }
-        const group = new ctx.THREE.Group();
-        group.name = 'eastern-estates';
-        ctx.buildings.draw(group, built);
-        told(built.entrances);
-        ctx.addCanopies?.(houses.filter((b) => b.open), ctx.farGround);
-        await add(group);
-        ctx.stats.easternEstates = houses.length;
-      } finally { told([]); } // whoever waits for the doors goes on
-    }, { standard: true });
+    const estates = async ({ add, until }) => {
+      const all = await ctx.farHouses;
+      await until(() => !ctx.outskirtsBuilding);
+      if (!ctx.terrain?.beyond) failed = new Set(all);
+      if (failed) throw new Error('no ground beyond the map');
+      settleHeights({ stats: {} }, all);
+      const known = all.filter((b) => !b.look || LOOKS[b.look]); // the others are named below. Asked now: some districts name only a kind in the data, and settle() makes a look of it
+      clearTheSlope(known, (x, z) => Math.max(ctx.farGround(x, z), ctx.terrain.surfaceAt(x, z)));
+      openStores(known);
+      await Promise.all([ctx.load('roads'), landBeyond()]).then(([{ segments }, land]) => {
+        const drives = Array.from(mappedLines(land)).filter(([, kind]) => DRIVES.has(kind)).map(([, , line]) => line);
+        garageLanes(known, segments, drives, [...YARDS, ...STRIPS]);
+      }).catch((err) => console.warn('[eastern-estates] no streets for the garages:', err.message)); // they open at either end then
+      const build = (houses) => extruder.build({ THREE: ctx.THREE, heightAt: ctx.farGround, footAt: (x, z) => Math.min(ctx.farGround(x, z), ctx.terrain.surfaceAt(x, z)) }, houses, new Map());
+      const { built, houses, wrong } = withoutWrong(known, build);
+      if (houses.length < all.length) {
+        const there = new Set(houses);
+        failed = new Set(all.filter((b) => !there.has(b)));
+        console.error(`[eastern-estates] ${failed.size} houses left out, their looks are missing or wrong: ${[...failed].slice(0, 9).map((b) => `(${b.r[0][0] / 10}, ${-b.r[0][1] / 10}) ${b.look}`).join(', ')}`, ...wrong.slice(0, 3));
+      }
+      const group = new ctx.THREE.Group();
+      group.name = 'eastern-estates';
+      ctx.buildings.draw(group, built);
+      told(built.entrances);
+      ctx.addCanopies?.(houses.filter((b) => b.open), ctx.farGround);
+      await add(group);
+      ctx.stats.easternEstates = houses.length;
+    };
+    ctx.later('eastern-estates', (tools) => estates(tools).finally(() => told([])), { standard: true }); // whoever waits for the doors goes on
   },
 };
 
