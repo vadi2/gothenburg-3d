@@ -12,18 +12,21 @@ const cottage = (wall) => ({ style: WOOD, walls: [wall], pitch: 0.25, plain: 1, 
 
 export const LOOKS = Object.fromEntries([...PAINTS.map((wall, i) => [`plotCottage${i}`, cottage(wall)]), ...BOARDS.map((wall, i) => [`plotShed${i}`, shed(wall)])]);
 
-/** Comes before western-villas.js, which takes what is left for villas. Returns how many it found. */
-export function settle(buildings) {
+/** Looks for all that stands on the plots [x0, z0, x1, z1]; `ridged`: the middles of those with a low ridge. Returns how many it found. */
+export function settlePlots(buildings, plots, ridged) {
   let found = 0;
   for (const b of buildings) {
     const [x, z] = boxMiddle(b.r[0]);
-    if (b.look || x < PLOTS[0] || x > PLOTS[2] || z < PLOTS[1] || z > PLOTS[3]) continue;
+    if (b.look || x < plots[0] || x > plots[2] || z < plots[1] || z > plots[3]) continue;
     const large = Math.abs(signedArea(b.r[0])) / 100 >= COTTAGE, list = large ? PAINTS : BOARDS;
     b.c = large ? 'allotment_house' : 'hut';
     b.look = `plot${large ? 'Cottage' : 'Shed'}${Math.floor(chance(b) * list.length)}`;
-    b.rs = houseAt(RIDGED, b.r[0]) ? 'gabled' : 'flat';
+    b.rs = houseAt(ridged, b.r[0]) ? 'gabled' : 'flat';
     if (!large) b.hut = 1; // a measured height: it would be taken for a house, which gets no shed door, see isLow in classify.js
     found++;
   }
   return found;
 }
+
+/** Comes before western-villas.js, which takes what is left for villas. */
+export const settle = (buildings) => settlePlots(buildings, PLOTS, RIDGED);

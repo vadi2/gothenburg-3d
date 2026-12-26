@@ -12,8 +12,11 @@ const flat = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'fla
 const ridged = (wall, sheet, pitch, more) => ({ style: INDUSTRY, walls: [wall], roof: 'gabled', sheet, pitch, span: 60, noPlant: 1, ...more });
 /** White canvas over a frame. */
 const tent = ridged('#dfe2df', '#eceeec', 0.35, { blind: 1, gable: '#dfe2df' });
-/** Two floors of pale brick under white felt, 5.9 m a home. */
-const row = (street) => homes('#c9b89c', { roof: 'flat', felt: '#d6dadb', cap: '#e4e4de', noPlant: 1 }, street, { unit: 5.9, door: '#5b6d74' });
+/** Two floors of pale brick under white felt, 5.9 m a home, all of them the same way round: the small window leaves room for the sheds by the doors (BLOCKS in yards/far/partille-west-ways.js). */
+const row = (street) => {
+  const look = homes('#c9b89c', { roof: 'flat', felt: '#d6dadb', cap: '#e4e4de', noPlant: 1 }, street, { unit: 5.9, door: '#5b6d74' }), [front, garden] = look.terrace.fronts, [door, , ...upstairs] = front.parts;
+  return { ...look, terrace: { ...look.terrace, alike: 1, fronts: [{ ...front, parts: [door, { win: 1, u: 4.45, w: 1.1, y: [1, 2.2] }, ...upstairs] }, garden] } };
+};
 /** Flats in two floors and a third under a roof of pale sheet with round dormers. */
 const flats = (street) => ({ style: LAMELLA, walls: ['#e3dcc8'], roof: 'gabled', sheet: '#c3cacc', pitch: 0.5, stack: 0, boxes: { col: '#e2e6e6', every: 4.4, sill: 0.9, to: street }, balcony: { cols: ['#e8e6df'], every: 3, from: 1, min: 9, to: street.map((v) => -v) } });
 const inn = (more) => ({ style: LAMELLA, walls: ['#dccfb4'], roof: 'gabled', tiles: 1, felt: '#8a6c5e', pitch: 0.4, stack: 0, boxes: { col: '#7a6156', every: 9, sill: 0.9, to: BACK }, ...more });
