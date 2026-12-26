@@ -23,6 +23,7 @@ import { addParkRides } from './landmarks-city/park-rides.js';
 import { addMilestone } from './landmarks-city/backaplan-milestone.js';
 import { addFogelbergTower } from './landmarks-city/fogelberg-tower.js';
 import { addLibraryLawn } from './landmarks-city/library-lawn.js';
+import { addVasaplatsen } from './landmarks-city/vasaplatsen.js';
 import { addCoasters } from './landmarks-city/coasters.js';
 import { addParkWheel } from './landmarks-city/park-wheel.js';
 import { addLisebergBridge } from '../landmarks/liseberg-bridge.js';
@@ -154,6 +155,7 @@ export default {
     addParkRides(ctx, sites);
     try { await addCoasters(ctx, sites); } catch (err) { console.error('[landmarks-city] no roller coasters', err); }
     addLibraryLawn(ctx, sites);
+    addVasaplatsen(ctx, sites);
     addFogelbergTower(ctx, sites);
     addMilestone(ctx, sites);
     addLisebergBridge(ctx, site);
