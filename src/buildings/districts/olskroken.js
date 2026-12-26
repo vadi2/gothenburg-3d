@@ -1,4 +1,4 @@
-// Olskroken round Redbergsparken, and the margarine works at Svangatan: docs/reference/olskroken.md. Heights are in the map, measured.
+// Olskroken round Redbergsparken, and the margarine works at Svangatan: docs/reference/olskroken.md. Heights are in the map, measured, but for the middle of Redbergsskolan and Olskroksgatan 28: those are counted on photos.
 import { LAMELLA, LANDSHOVDING, MODERN, STONE, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
@@ -53,10 +53,10 @@ export const LOOKS = {
   redbergMiddle: { ...SKOL, pitch: 0.4, art: [redberg({ to: [0.95, -0.3], rows: THREE, every: 3.2, door: 0.5 }), redberg({ to: [-0.95, 0.3], rows: THREE, every: 3.2 })] },
   millClerks: { style: STONE, walls: [RAIL], brick: 1, foot: [2.6, '#8d8a84'], roof: 'gabled', sheet: '#a5605c', hall: 3 }, // Olskroksgatan 23, 1897: flats for the clerks of the mill in Gamlestaden
   // Olskroksgatan 28, 1899, built for the railway's fund for widows and orphans; the offices behind it are younger.
-  railwayHouse: { style: LAMELLA, plain: 1, walls: [RAIL], brick: 1, roof: 'gabled', sheet: RAIL_SHEET, turn: [[1963.4, 1182.9], [1989.8, 1158.2], [1996.6, 1194.2], 6.55], pitch: 0.75, steep: 1, shut: 1, stack: 0, lights: 0, eaves: 0.4,
+  railwayHouse: { ...SKOL, walls: [RAIL], sheet: RAIL_SHEET, turn: [[1963.4, 1182.9], [1989.8, 1158.2], [1996.6, 1194.2], 6.55], pitch: 0.75, steep: 1, eaves: 0.4,
     frontons: [railGable([1986, 1152.8]), railGable([1996.3, 1157.2])],
     art: [{ kind: 'railway', wall: RAIL, to: [-0.68, -0.73], free: 1.4, end: 1 }, { kind: 'railway', wall: RAIL, to: [0.98, -0.18], free: 1.4 },
-      { kind: 'railway', wall: RAIL, yard: 1, to: [0.68, 0.73] }, { kind: 'railway', wall: RAIL, yard: 1, to: [-0.98, 0.18] }, { kind: 'railway', wall: RAIL, yard: 1, to: [-0.73, 0.68] }, { kind: 'railway', wall: RAIL, yard: 1, to: [0.18, 0.98] },
+      ...[[0.68, 0.73], [-0.98, 0.18], [-0.73, 0.68], [0.18, 0.98]].map((to) => ({ kind: 'railway', wall: RAIL, yard: 1, to })),
       { kind: 'railwayTower', wall: RAIL, near: [1992.3, 1151.5], r: 3.7, back: 1.2, up: 0.6, sheet: RAIL_SHEET }] },
   railwayOffice: { style: MODERN, walls: ['#b5a48e'], roof: 'hipped', sheet: '#cf9a86' },
   falken: { style: LAMELLA, plain: 1, walls: ['#b89a66'], brick: 1, roof: 'flat', cap: '#6f8078' }, // police house, 1932
@@ -111,9 +111,10 @@ const STACKS = [[2302.4, -1505.2, 2, 1.6, 1.4], [2293.6, -1506.7, 1.7, 1.6, 1.1]
 /** The ridges on Svangatan, as in `b.gables`: the wide gable, and two houses deeper than they are wide whose ridge still follows the street. */
 const RIDGES = { svanGable: 'W U@-4.8:7', drom1981: 'V', svanNarrow: 'V' };
 
-/** What stands on some roofs, x and z: rows of small pointed dormers towards both streets of the railway's house and wide ones towards its yard; skylights in fours on Ånässkolan, chimneys. */
 const row = (x, z, dx, dz, n) => Array.from({ length: n }, (_, i) => [x + dx * i, z + dz * i]).flat();
+/** What stands on some roofs, x and z: rows of small pointed dormers towards both streets of the railway's house and wide ones towards its yard; skylights in fours on Ånässkolan, chimneys. */
 const TOPS = {
+  anasCorner: STACKS,
   railwayHouse: [
     { kind: 'gable', at: [...row(1980, -1160.8, -3, -2.8, 7), ...row(1996.4, -1167.3, 0.76, -4.03, 7)], w: 1.8, d: 1.9, col: RAIL_SHEET, wall: '#7f9299' },
     { kind: 'box', at: [...row(1979.3, -1173.1, -4.4, -4.05, 3), ...row(1989.7, -1177.6, 1.1, -5.9, 3)], w: 2.8, d: 2.6, col: RAIL_SHEET },
@@ -127,8 +128,7 @@ export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
     if (RIDGES[b.look]) b.gables = RIDGES[b.look];
-    if (b.look === 'anasCorner') { b.tops = STACKS; b.panes = ''; } // its chimneys; no roof windows by lot
+    if (TOPS[b.look]) { b.tops = TOPS[b.look]; b.panes = ''; } // no roof windows by lot
   }
-  for (const b of buildings) if (TOPS[b.look]) { b.tops = TOPS[b.look]; b.panes = ''; }
   return found;
 }

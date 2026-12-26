@@ -17,10 +17,11 @@ const boards = (wall, more) => ({ style: WOOD, walls: [wall], roof: 'gabled', ..
 const HALL = '#9f6858'; // the tram hall's brick
 /** A corner on its roof for `works`, `u` metres from the river's side and `v` from the south end. */
 const onHall = (u, v) => [1500 + 0.8606 * u + 0.5024 * v, -329.3 + 0.5102 * u - 0.8647 * v];
+const hallBox = (u0, u1, v, half) => [onHall(u0, v + half), onHall(u1, v + half), onHall(u1, v - half), onHall(u0, v - half)].flat();
 // Off the aerial photo of 2025: eight long skylights with glass to the north, nine chimneys between them, [u, v, brick?], and seven skylights along the houses' side, [v, half its length].
 const HALL_ROOF = [
-  ...Array.from({ length: 8 }, (_, i) => { const v = 6.4 + 11.7 * i; return { at: [onHall(4, v + 1.35), onHall(31.1, v + 1.35), onHall(31.1, v - 1.35), onHall(4, v - 1.35)].flat(), skin: ['glass', 'sheet'], walls: 0.45, rise: 0.9 }; }),
-  ...[[19.4, 2.3, 1], [15.5, 9.4], [19.4, 21.2, 1], [15.3, 33.2], [19.1, 44.8, 1], [15.1, 56.6], [19, 68.3, 1], [14.9, 80.2, 1], [18.6, 91.7, 1]].map(([u, v, red]) => ({ at: [onHall(u - 0.6, v + 1.1), onHall(u + 0.6, v + 1.1), onHall(u + 0.6, v - 1.1), onHall(u - 0.6, v - 1.1)].flat(), skin: red ? 'orange' : 'concrete', walls: 1.3 })),
+  ...Array.from({ length: 8 }, (_, i) => ({ at: hallBox(4, 31.1, 6.4 + 11.7 * i, 1.35), skin: ['glass', 'sheet'], walls: 0.45, rise: 0.9 })),
+  ...[[19.4, 2.3, 1], [15.5, 9.4], [19.4, 21.2, 1], [15.3, 33.2], [19.1, 44.8, 1], [15.1, 56.6], [19, 68.3, 1], [14.9, 80.2, 1], [18.6, 91.7, 1]].map(([u, v, red]) => ({ at: hallBox(u - 0.6, u + 0.6, v, 1.1), skin: red ? 'orange' : 'concrete', walls: 1.3 })),
   ...[[9.5, 2.5], [19.2, 3], [27.4, 3.5], [47.5, 4], [60.1, 5.5], [70.8, 2], [86, 3]].map(([v, half]) => ({ at: [onHall(37, v - half), onHall(37, v + half), onHall(39.6, v + half), onHall(39.6, v - half)].flat(), skin: 'glass', walls: 0.3, rise: 0.6 })),
 ];
 const LONG_HOUSE = brick([OLD[0]], { roof: 'gabled', pitch: 0.2, sheet: '#5f6b71', hall: 3, sober: 1, shut: 1, art: [LONG] });

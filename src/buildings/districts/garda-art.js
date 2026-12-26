@@ -56,8 +56,8 @@ export const GARDA = {
   tramSide({ paint, brick, flat, pane, box }, { wall, every }, { L, foot, eaves, ground }) {
     const n = Math.round(L / every), bw = L / n, stone = ground(0.5) + 0.6, y0 = stone + 1.4, y1 = 5.4; // the ground is lower at the river than at the houses
     brick(wall); flat(0, L, foot, eaves, 0.02);
-    for (let i = 0; i <= n; i++) { brick(wall); box(Math.max(0, i * bw - 0.36), Math.min(L, i * bw + 0.36), stone, eaves - 0.5, 0.16); }
-    for (const [a, b, out] of [[0.5, 0.36, 0.17], [0.36, 0.22, 0.25], [0.22, 0.08, 0.33]]) { brick(wall); box(0, L, eaves - a, eaves - b, out); }
+    for (let i = 0; i <= n; i++) box(Math.max(0, i * bw - 0.36), Math.min(L, i * bw + 0.36), stone, eaves - 0.5, 0.16);
+    for (const [a, b, out] of [[0.5, 0.36, 0.17], [0.36, 0.22, 0.25], [0.22, 0.08, 0.33]]) box(0, L, eaves - a, eaves - b, out);
     paint('#3b3e41'); box(0, L, eaves - 0.08, eaves + 0.06, 0.42);
     paint('#aaa493'); box(0, L, foot, stone, 0.2);
     for (let i = 0; i < n; i++) {

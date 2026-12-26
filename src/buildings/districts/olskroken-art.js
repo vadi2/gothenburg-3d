@@ -3,7 +3,7 @@ import { MODERN, ROOF_METAL } from '../styles.js';
 import { drum } from '../roofs.js';
 import { tools } from './wall-art.js';
 
-const STONE = '#8d8a84', PALE = '#d9d3c4', IRON = '#2e2f31', YELLOW = '#b99b69';
+const STONE = '#8d8a84', PALE = '#d9d3c4', IRON = '#2e2f31', YELLOW = '#b99b69', DARK = '#6f3a2d';
 
 /** Pens for another wall of the same house, from `a` to `b`, [east, north], with its outside on the right; `eaves`: the height of its top. */
 function side({ t }, { base, cap }, a, b, eaves) {
@@ -11,17 +11,25 @@ function side({ t }, { base, cap }, a, b, eaves) {
   return { L, ...tools(t, { ax: a[0], ay: a[1], ux: (b[0] - a[0]) / L, uy: (b[1] - a[1]) / L, base, cap, L, eaves }) };
 }
 
+/** The paint of a sheet roof. */
+const sheeting = (t, cap) => (hex) => { t.setColor(cap.set(hex)); t.setFac(ROOF_METAL, 7, 0, 0); };
+
+/** Half a disc: `arc(i, q)` is the point `i` of 12 on its round edge, `q` its radius. */
+function halfDisc({ quad }, arc, q, out) {
+  for (let i = 0; i < 6; i++) quad([arc(i, q), arc(12 - i, q), arc(11 - i, q), arc(i + 1, q)], out);
+}
+
 /** A window from `a` to `b` with a frame, a cross and a sill. */
-function window({ paint, flat, pane, box }, a, b, y0, y1, frame = PALE, out = 0.03) {
+function window({ paint, flat, pane, box }, a, b, y0, y1, frame = PALE) {
   const m = (a + b) / 2, y = y1 - (y1 - y0) * 0.32;
-  paint(frame); flat(a, b, y0, y1, out); pane(a + 0.07, b - 0.07, y0 + 0.07, y1 - 0.07, out + 0.015);
-  paint(frame); flat(m - 0.035, m + 0.035, y0, y1, out + 0.03); flat(a, b, y - 0.035, y + 0.035, out + 0.03);
+  paint(frame); flat(a, b, y0, y1, 0.03); pane(a + 0.07, b - 0.07, y0 + 0.07, y1 - 0.07, 0.045);
+  paint(frame); flat(m - 0.035, m + 0.035, y0, y1, 0.06); flat(a, b, y - 0.035, y + 0.035, 0.06);
   paint('#9c978c'); box(a - 0.08, b + 0.08, y0 - 0.12, y0, 0.12);
 }
 
 /** A flat arch of upright bricks over a window, with yellow ends and a yellow middle. */
-function lintel({ paint, flat }, a, b, y, red) {
-  paint(red); flat(a - 0.12, b + 0.12, y, y + 0.32, 0.035);
+function lintel({ paint, flat }, a, b, y) {
+  paint(DARK); flat(a - 0.12, b + 0.12, y, y + 0.32, 0.035);
   paint(YELLOW); for (const [u, v] of [[a - 0.12, a + 0.1], [(a + b) / 2 - 0.1, (a + b) / 2 + 0.1], [b - 0.1, b + 0.12]]) flat(u, v, y - 0.05, y + 0.37, 0.04);
 }
 
@@ -33,7 +41,7 @@ export const OLSKROKEN = {
     plaster(wall); flat(0, L, foot, eaves, 0.02);
     paint('#6b6861'); quad([[-0.04, foot], [L + 0.04, foot], [L + 0.04, floor(L) + 0.45], [-0.04, floor(0) + 0.45]], 0.06); // a little wider than the wall, or slits stay open round the curve
     paint('#4b4c50'); box(-0.06, L + 0.06, eaves - 0.16, eaves + 0.03, 0.14);
-    const i = path.findIndex((p, k) => k + 1 < path.length && Math.hypot(p[0] - ax, p[1] - ay) < 0.3 && L > 0.5);
+    const i = path.findIndex((p, k) => k + 1 < path.length && Math.hypot(p[0] - ax, p[1] - ay) < 0.3);
     if (i >= 0) {
       const far = [0]; for (let k = 1; k < path.length; k++) far.push(far[k - 1] + Math.hypot(path[k][0] - path[k - 1][0], path[k][1] - path[k - 1][1]));
       const whole = far.at(-2) + rest, end = i === path.length - 2 ? rest : L, edge = (u) => low[0] + ((low[1] - low[0]) * (far[i] + u)) / whole, n = Math.max(1, Math.round(end / 0.85));
@@ -74,11 +82,11 @@ export const OLSKROKEN = {
   /** Red brick with yellow in the arches over its narrow windows. `rows`: [sill, top] of the windows of each floor, on a wall under a gable (`gable`: how steep) one window in place of two in the last;
    * `every`: metres from one to the next, `door`: at this part of the wall. */
   redberg(pens, { wall, rows, every, gable, door }, { L, foot, eaves, ground }) {
-    const { paint, brick, flat, quad, box, pane } = pens, n = Math.max(1, Math.round(L / every)), bw = L / n, W = 1.15, dark = '#6f3a2d';
+    const { paint, brick, flat, quad, box, pane } = pens, n = Math.max(1, Math.round(L / every)), bw = L / n, W = 1.15;
     brick(wall); flat(0, L, foot, eaves, 0.02);
     paint(STONE); box(0, L, foot, 0.5, 0.1);
     const belt = rows[0][1] + 0.62;
-    paint(dark); box(0, L, belt, belt + 0.14, 0.1); box(0, L, belt + 0.26, belt + 0.38, 0.14); paint(YELLOW); flat(0, L, belt + 0.14, belt + 0.26, 0.05);
+    paint(DARK); box(0, L, belt, belt + 0.14, 0.1); box(0, L, belt + 0.26, belt + 0.38, 0.14); paint(YELLOW); flat(0, L, belt + 0.14, belt + 0.26, 0.05);
     rows.forEach(([y0, y1], k) => {
       const at = gable && k === rows.length - 1 ? [L / 2] : Array.from({ length: n }, (_, i) => (i + 0.5) * bw);
       for (const m of at) {
@@ -86,32 +94,32 @@ export const OLSKROKEN = {
           const g = ground(door); paint(PALE); flat(m - 1, m + 1, g, y1 + 0.1, 0.03); paint('#4d3a2b'); flat(m - 0.85, m + 0.85, g, y1 - 0.6, 0.05); pane(m - 0.85, m + 0.85, y1 - 0.55, y1, 0.05);
           paint('#a29d92'); box(m - 1.3, m + 1.3, g - 0.3, g + 0.16, 1.1);
         } else window(pens, m - W / 2, m + W / 2, y0, y1);
-        lintel(pens, m - W / 2, m + W / 2, y1, dark);
+        lintel(pens, m - W / 2, m + W / 2, y1);
       }
     });
     if (gable) { // little arches climb along its edges, a block of stone sits on the point
       const up = (gable * L) / 2, N = 9;
       for (const e of [-1, 1]) {
         const u = (s) => L / 2 + e * (1 - s) * (L / 2), line = (s, d) => eaves + up * s - d, strip = (a, b, d0, d1, o) => { const p = [[u(a), line(a, d1)], [u(b), line(b, d1)], [u(b), line(b, d0)], [u(a), line(a, d0)]]; quad(e < 0 ? p : [p[1], p[0], p[3], p[2]], o); };
-        paint(dark); strip(0, 1, 0.1, 0.35, 0.12);
+        paint(DARK); strip(0, 1, 0.1, 0.35, 0.12);
         for (let i = 0; i < N; i++) strip((i + 0.2) / N, (i + 0.65) / N, 0.35, 0.75, 0.08);
       }
       paint(STONE); box(L / 2 - 0.25, L / 2 + 0.25, eaves + up - 0.3, eaves + up + 0.75, 0.2, -0.35);
     } else {
-      paint(dark); box(0, L, eaves - 0.3, eaves - 0.05, 0.16);
+      paint(DARK); box(0, L, eaves - 0.3, eaves - 0.05, 0.16);
       const N = Math.round(L / 0.6); for (let i = 0; i < N; i++) flat(((i + 0.25) * L) / N, ((i + 0.75) * L) / N, eaves - 0.62, eaves - 0.3, 0.06);
     }
   },
-  /** The railway's house: red brick patterned in yellow over a striped ground floor and a cellar of hewn stone; windows in pairs. `yard`: only red brick and windows; `free`: metres without windows at the corner with the
+  /** The railway's house: red brick patterned in yellow over a striped ground floor and a cellar of hewn stone; windows in pairs. `yard`: plain red brick over the stone foot, windows and a door; `free`: metres without windows at the corner with the
    * tower, there the wall begins, or with `end` it ends. */
   railway(pens, { wall, yard, free = 0, end }, { L, foot, eaves, ground }) {
     const { paint, brick, flat, box } = pens, from = end ? 0 : free, to = end ? L - free : L, n = Math.max(1, Math.round((to - from) / 4.1)), bw = (to - from) / n;
-    const rows = OLD_ROWS, tall = 1.95;
+    const tall = 1.95;
     brick(wall); flat(0, L, foot, eaves, 0.02);
     patterned(pens, 0, L, foot, eaves, yard);
     for (let i = 0; i < n; i++) for (const e of [-0.78, 0.78]) {
       const m = from + (i + 0.5) * bw + e, a = m - 0.5, b = m + 0.5;
-      rows.forEach((y) => { window(pens, a, b, y, y + tall, '#cfc6b2'); if (!yard) lintel(pens, a, b, y + tall, '#6f3a2d'); });
+      OLD_ROWS.forEach((y) => { window(pens, a, b, y, y + tall, '#cfc6b2'); if (!yard) lintel(pens, a, b, y + tall); });
       if (!yard) { paint('#23272a'); flat(m - 0.35, m + 0.35, 0.35, 0.95, 0.12); paint(YELLOW); flat(m - 0.45, m + 0.45, 0.95, 1.1, 0.12); }
     }
     if (yard) { const m = bw * Math.floor(n / 2), g = ground(m / L), h = Math.max(g + 2.3, 2.6); if (m) { paint('#bdb39c'); flat(m - 0.72, m + 0.72, g, h + 0.2, 0.11); paint('#4a3527'); flat(m - 0.55, m + 0.55, g, h, 0.12); } }
@@ -125,8 +133,8 @@ export const OLSKROKEN = {
     for (let k = -4; k <= 4; k++) {
       const s = side(pens, w, p(k, r), p(k + 1, r), top);
       s.brick(wall); s.flat(0, s.L, foot, top, 0);
-      patterned(s, -0.04, s.L + 0.04, foot, top, false); // a little wider than its side, or the courses leave slits between them
-      if (k % 2 === 0) for (const y of OLD_ROWS) { window(s, s.L / 2 - 0.5, s.L / 2 + 0.5, y, y + 1.95, '#cfc6b2'); lintel(s, s.L / 2 - 0.5, s.L / 2 + 0.5, y + 1.95, '#6f3a2d'); }
+      patterned(s, -0.04, s.L + 0.04, foot, top); // a little wider than its side, or the courses leave slits between them
+      if (k % 2 === 0) for (const y of OLD_ROWS) { window(s, s.L / 2 - 0.5, s.L / 2 + 0.5, y, y + 1.95, '#cfc6b2'); lintel(s, s.L / 2 - 0.5, s.L / 2 + 0.5, y + 1.95); }
       s.paint('#5d3228'); for (let i = 0; i < 3; i++) s.flat(((i + 0.2) * s.L) / 3, ((i + 0.8) * s.L) / 3, top - 1, top - 0.5, 0.05);
     }
     // The balcony of iron over the ground floor: its floor, and rails between posts.
@@ -134,11 +142,11 @@ export const OLSKROKEN = {
     for (let k = -4; k <= 4; k++) {
       const s = side(pens, w, p(k, q), p(k + 1, q), top), [a, b] = [p(k, r), p(k + 1, r)], [c, d] = [p(k, q), p(k + 1, q)];
       s.paint(IRON); s.flat(0, s.L, y - 0.18, y, 0);
-      for (const [h, e] of [[0, 1], [-0.18, -1]]) { t.setNormal(0, e, 0); for (const [x, n] of e > 0 ? [c, d, b, a] : [a, b, d, c]) s.t.vert(x, base + y + h, -n, 1, 1, 2, 9); t.quad(); }
+      for (const [h, e] of [[0, 1], [-0.18, -1]]) { t.setNormal(0, e, 0); for (const [x, n] of e > 0 ? [c, d, b, a] : [a, b, d, c]) t.vert(x, base + y + h, -n, 1, 1, 2, 9); t.quad(); }
       for (const h of [0.12, 0.55, 1]) s.flat(0, s.L, y + h - 0.025, y + h + 0.025, 0);
       for (let i = 0; i < 9; i++) s.flat((i * s.L) / 9, (i * s.L) / 9 + (i ? 0.025 : 0.06), y, y + 1, 0.005);
     }
-    const metal = (hex) => { t.setColor(cap.set(hex)); t.setFac(ROOF_METAL, 7, 0, 0); };
+    const metal = sheeting(t, cap);
     pens.paint('#5d3228'); ring(r, top - 0.5, top - 0.2, r + 0.35); ring(r + 0.35, top - 0.2, top);
     metal(sheet); ring(r + 0.45, top, top + 0.12); ring(r + 0.45, top + 0.12, top + 2.5, 0.5); ring(0.5, top + 2.5, top + 2.9, 0.4); ring(0.6, top + 2.9, top + 3.2, 0.02);
   },
@@ -159,14 +167,13 @@ export const OLSKROKEN = {
         for (const e of [-1.75, 0, 1.75]) window(s, c + e - 0.6, c + e + 0.6, a, b);
       }
       const r = 2.1, spring = g + 2.9, K = 12, arc = (i, q) => [c - Math.cos((i * Math.PI) / K) * q, spring + Math.sin((i * Math.PI) / K) * q]; // the door in its arch
-      const fan = (q, o) => { for (let i = 0; i < K / 2; i++) s.quad([arc(i, q), arc(K - i, q), arc(K - i - 1, q), arc(i + 1, q)], o); };
-      s.plaster('#b5ad98'); s.flat(c - r - 0.8, c + r + 0.8, foot, spring, 0.05); fan(r + 0.8, 0.05);
+      s.plaster('#b5ad98'); s.flat(c - r - 0.8, c + r + 0.8, foot, spring, 0.05); halfDisc(s, arc, r + 0.8, 0.05);
       s.paint('#8f8874'); for (let i = 0; i < K; i++) { const [a, b, d, e] = [arc(i + 0.94, r), arc(i + 0.94, r + 0.8), arc(i + 1, r + 0.8), arc(i + 1, r)]; s.quad([a, e, d, b], 0.06); }
-      s.paint('#5a4534'); s.flat(c - r, c + r, g, spring, 0.07); s.paint('#3a4144'); fan(r, 0.07);
+      s.paint('#5a4534'); s.flat(c - r, c + r, g, spring, 0.07); s.paint('#3a4144'); halfDisc(s, arc, r, 0.07);
       s.paint('#453527'); for (const e of [-1.4, -0.7, 0, 0.7, 1.4]) s.flat(c + e - 0.05, c + e + 0.05, g, spring + Math.sqrt(r * r - e * e) - 0.05, 0.085); s.flat(c - r, c + r, spring - 0.1, spring + 0.1, 0.085);
       for (const e of [-1.05, -0.35, 0.35, 1.05]) s.pane(c + e - 0.24, c + e + 0.24, g + 1.4, g + 2.6, 0.085);
     }
-    const [cx, cy] = P(m, (out - back) / 2), deep = (out + back) / 2, metal = (hex) => { t.setColor(cap.set(hex)); t.setFac(ROOF_METAL, 7, 0, 0); };
+    const [cx, cy] = P(m, (out - back) / 2), deep = (out + back) / 2, metal = sheeting(t, cap);
     // The edge of the roof, drawn on all four sides, and a gently rising skirt up to the dome.
     const o = 0.65, lip = (q, h) => [[-half - q, deep + q], [half + q, deep + q], [half + q, -deep - q], [-half - q, -deep - q]].map(([u, d]) => [cx + ux * u + nx * d, cy + uy * u + ny * d, h]);
     const v = ([x, n, h]) => t.vert(x, base + h, -n, 1, 1, 2, 9), band = (a, b, up) => { for (let k = 0; k < 4; k++) { const i = (k + 1) % 4, p = a[k], q = a[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]), f = Math.sqrt(1 - up * up); t.setNormal((f * (q[1] - p[1])) / l, up, (f * (q[0] - p[0])) / l); v(p); v(q); v(b[i]); v(b[k]); t.quad(); } };
@@ -181,9 +188,8 @@ export const OLSKROKEN = {
     metal(green); round(8, [[1.55, 6.1], [1.55, 6.25], [0.95, 6.7], [0.62, 7.6], [0.02, 11.2]]);
     // The round gable with the clock, before the dome.
     const f = side(pens, w, ring[0], ring[1], top), c = f.L / 2, y = top + 0.25, K = 12, q = 2, arc = (i, k) => [c - Math.cos((i * Math.PI) / K) * k, y + Math.sin((i * Math.PI) / K) * k * 0.86];
-    const half2 = (k, d) => { for (let i = 0; i < K / 2; i++) f.quad([arc(i, k), arc(K - i, k), arc(K - i - 1, k), arc(i + 1, k)], d); };
     metal(sheet); for (let i = 0; i < K; i++) { const [a, b] = [arc(i, q), arc(i + 1, q)], a0 = Math.cos(((i + 0.5) * Math.PI) / K), b0 = Math.sin(((i + 0.5) * Math.PI) / K); t.setNormal(-ux * a0, b0, uy * a0); for (const [e, d] of [[a, 0.72], [b, 0.72], [b, -2.2], [a, -2.2]]) f.at(e[0], e[1], d); t.quad(); }
-    f.paint('#6e3b34'); half2(q, 0.7); f.paint('#d8cba6'); half2(q - 0.22, 0.71);
+    f.paint('#6e3b34'); halfDisc(f, arc, q, 0.7); f.paint('#d8cba6'); halfDisc(f, arc, q - 0.22, 0.71);
     const dial = (k, hex, d) => { f.paint(hex); const D = 8, z = (i) => [c + Math.cos((i * Math.PI) / D + 0.0001) * k, y + 0.85 + Math.sin((i * Math.PI) / D) * k]; for (let i = 0; i < D; i++) f.quad([z(-i), z(i), z(i + 1), z(-i - 1)], d); };
     dial(0.92, '#6b5a3c', 0.72); dial(0.8, '#ece8dc', 0.735); f.paint(IRON); f.flat(c - 0.03, c + 0.03, y + 0.85, y + 1.5, 0.75); f.flat(c, c + 0.42, y + 0.82, y + 0.88, 0.75);
   },
@@ -198,5 +204,5 @@ function patterned({ paint, plaster, flat, box }, a, b, foot, eaves, plain) {
   paint(YELLOW);
   for (let y = 1.75; y < 4.6; y += 0.52) flat(a, b, y, y + 0.24, 0.025);
   for (const y of OLD_ROWS.slice(1)) { flat(a, b, y + 0.35, y + 0.47, 0.025); flat(a, b, y + 1.45, y + 1.57, 0.025); }
-  paint('#6f3a2d'); box(a, b, 4.85, 5.05, 0.12); flat(a, b, 8.25, 8.45, 0.05); flat(a, b, 11.65, 11.85, 0.05);
+  paint(DARK); box(a, b, 4.85, 5.05, 0.12); flat(a, b, 8.25, 8.45, 0.05); flat(a, b, 11.65, 11.85, 0.05);
 }

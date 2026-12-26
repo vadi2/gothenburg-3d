@@ -1,9 +1,9 @@
 """Three houses in Olskroken with parts of different heights, docs/reference/olskroken-gardahallen.md. The form of the list is told in ../split_blocks.py.
 
-The lines are read off the city's aerial photo of 2025, whose roofs lean by about a third of their height towards the south."""
+The lines are read off the city's aerial photo of 2025 and moved back by the lean of its roofs, which is another one at each house (south at Olskroksgatan 28, north at Redbergsskolan)."""
 
 BLOCKS = [
-    # Flamman: the low foyer round the corner, and the hall behind it, 3 m higher by the shadow it throws on the foyer's roof. The bulge in the north was a canopy.
+    # Flamman: the low foyer round the corner, and the hall behind it, 3 m higher by the shadow it throws on the foyer's roof (heights count from each piece's own ground). The bulge in the north was a canopy.
     ((20653, 8129), 20, [
         (5.7, [20693,8100,20653,8129,20598,8189,20552,8277,20549,8310,20558,8338,20570,8353,20604,8372,20631,8372,20652,8365,20662,8348,20729,8365,20589,8277,20626,8204,20674,8150,20717,8126]),  # 2063,-824
         (7.6, [20746,8375,20790,8404,20906,8423,20917,8423,20937,8411,20945,8391,20940,8368,20717,8126,20674,8150,20626,8204,20589,8277,20729,8365]),  # 2077,-828
