@@ -97,10 +97,10 @@ def main(raw="data-raw", out="public/data"):
     down, right = (AREA[3] - y1) // step, (x0 - AREA[0]) // step
     around = lambda a: ndimage.uniform_filter(a, 3, mode="nearest")[down:down + H, right:right + W]
     kind = ground & 7
-    trees = (around(share) >= CLOSE) & (around(crowned(raw, share)) > 0.5) & (kind != WATER) & (ground & ROAD == 0) & (kind != WOOD) & ~real
+    free = (kind != WATER) & (ground & ROAD == 0) & (kind != WOOD) & ~real
+    trees = (around(share) >= CLOSE) & (around(crowned(raw, share)) > 0.5) & free
     trees = ndimage.binary_opening(trees, np.ones((3, 3)))  # a wood, not the edge of one
-    seen = shapely.contains_xy(shapely.MultiPolygon([[[(a, -b) for a, b in ring]] for ring in SEEN]), x, y) & (kind != WATER) & (ground & ROAD == 0) & (kind != WOOD)
-    trees |= seen
+    trees |= free & shapely.contains_xy(shapely.MultiPolygon([[[(a, -b) for a, b in ring]] for ring in SEEN]), x, y)
     trees[trees] = ~beside(whole, head, np.c_[x[trees], y[trees]])
     parts, _ = ndimage.label(trees | (kind == WOOD))
     big = np.bincount(parts.ravel()) * step ** 2 / 1e4 >= LEAST
