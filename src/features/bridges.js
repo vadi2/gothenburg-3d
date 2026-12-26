@@ -123,7 +123,7 @@ export default {
         return !!d && (d.piece.d.major ? d.piece.a.h > 3 : !!d.piece.d.land && d.piece.a.h > 0.6);
       }
       if (c.kind !== 'water') return false;
-      if (!inWater(x, z)) return true; // islands: colliders only know the outer ring
+      if (!(c.data?.has ?? inWater)(x, z)) return true; // islands: colliders only know the outer ring. Waters beyond the city bring their own (outskirts.js)
       const p = ctx.player?.position;
       // Standing on the quay below a high bridge doesn't let you ride out over the water.
       const y = p && ctx.mode === 'ride' && Math.hypot(p.x - x, p.z - z) < 10 ? p.y : Infinity;
@@ -1173,7 +1173,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       // In a crossing on a slope it can be further above the ground under its middle, but not above the street at its edge.
       const foot = Math.min(pts[0].h < LEVEL ? a.s - pts[0].s : Infinity, pts.at(-1).h < LEVEL ? pts.at(-1).s - b.s : Infinity) < FOOT;
       const sx = (a.x + b.x) / 2 + a.nx * (o + side * 0.3), sz = (a.z + b.z) / 2 + a.nz * (o + side * 0.3); // just outside
-      if (crossesStreet(a, b, o, inStreet, ground) || (cars && d.land && inStreet(sx, sz) && (Math.max(a.h, b.h) < LEVEL || (foot && (a.y + b.y + o * (a.tilt + b.tilt)) / 2 - ground(sx, sz) < LEVEL)))
+      if (crossesStreet(d, a, b, o, inStreet, ground) || (cars && d.land && inStreet(sx, sz) && (Math.max(a.h, b.h) < LEVEL || (foot && (a.y + b.y + o * (a.tilt + b.tilt)) / 2 - ground(sx, sz) < LEVEL)))
         || (colour === 'asphalt' && meetsEnd(a, b, o, d, deckAt))) { structure.wall(a, b, o, -Math.max(LEVEL, a.h, b.h) - 0.3, top, colour); continue; }
       // Low ramps are solid down to the ground; high decks show their edge beam only.
       const solid = !q.open && !hangs(a, b);
