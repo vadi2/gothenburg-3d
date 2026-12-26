@@ -1,0 +1,76 @@
+// The WebGPU renderer: draws the three.js scene that the features build, with traced light. `?renderer=webgpu`. How it is put together: docs/webgpu/STATE.md.
+import { DEPTH } from './layout.js';
+import { createAssembler } from './glsl/assemble.js';
+import { toWGSL } from './glsl/to-wgsl.js';
+import { createBuffers } from './scene/buffers.js';
+import { createTextures } from './scene/textures.js';
+import { createRaster } from './scene/raster.js';
+import { createList } from './scene/list.js';
+import { createSurface } from './surface.js';
+import { createGround } from './ground.js';
+import { createCasters } from './scene/casters.js';
+import { createRays } from './rays/index.js';
+import { createSky } from './sky/index.js';
+import { createFilm } from './film/index.js';
+import { createLight } from './light/index.js';
+
+/** opened: from openDevice(). Everything that draws; it knows nothing of the page. */
+export async function createRenderer({ device, features }, { THREE, assembler = createAssembler(THREE), textures = createTextures(device, features), format = 'rgba8unorm', level = 'standard' }) {
+  const buffers = createBuffers(device), raster = createRaster(device, { THREE, assembler, buffers, textures, toWGSL });
+  const listOf = createList(THREE), surface = createSurface(device), main = raster.frameOf('main camera');
+  const clip = new THREE.Matrix4(), clipWas = new THREE.Matrix4(), shaken = new THREE.Matrix4(), inverse = new THREE.Matrix4(), toView = new THREE.Vector3();
+  let number = 0, seconds = 0, lights = null;
+  const rays = createRays(device, { level }), casters = createCasters(THREE, rays, { most: level === 'high' ? 5e6 : 1.3e6 });
+  const [sky, film] = await Promise.all([createSky(device, { level }), createFilm(device, { format, level })]), light = await createLight(device, { frameLayout: raster.frameLayout, rays, sky });
+
+  /** The game's own sun and hemisphere: their colours and directions are what the features' shaders ask for. */
+  function lightsOf(scene) {
+    const found = { sun: null, hemisphere: null };
+    for (const o of scene.children) { if (o.isDirectionalLight || o.isSunLight) found.sun ??= o; if (o.isHemisphereLight) found.hemisphere ??= o; }
+    return found;
+  }
+  const none = new THREE.Color(0, 0, 0), ground = createGround(device, { THREE, raster, textures, listOf });
+  function useLights(scene) {
+    if (lights?.sun?.parent) return;
+    lights = lightsOf(scene);
+    assembler.setLights([lights.hemisphere, lights.sun].filter(Boolean));
+  }
+
+  return {
+    raster, buffers, textures, assembler, rays, casters, sky, film, light,
+    /** Draws `scene` from straight above into three's `target`: colour and depth, no light. */
+    drawInto: ground,
+    /** Draws one picture into `to`, the view of a texture of the format given above. dt: seconds since the last one; hour: { sunDir, night, rain, fog }. */
+    draw(scene, camera, { width, height, dt = 1 / 60, shake = true, to, hour }) {
+      useLights(scene);
+      number++; seconds += dt;
+      raster.begin();
+      const [x, y] = shake ? film.shake(number) : [0, 0], sx = x, sy = -y; // y up, as in clip space
+      clipWas.copy(clip); clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); inverse.copy(clip).invert();
+      if (number === 1) clipWas.copy(clip);
+      shaken.copy(camera.projectionMatrix); shaken.elements[8] -= 2 * sx / width; shaken.elements[9] -= 2 * sy / height;
+      const { sun, hemisphere } = lights, facing = (l) => toView.setFromMatrixPosition(l.matrixWorld).sub(l.target ? new THREE.Vector3().setFromMatrixPosition(l.target.matrixWorld) : new THREE.Vector3()).transformDirection(camera.matrixWorldInverse).clone();
+      raster.writeFrame(main, {
+        projection: shaken, view: camera.matrixWorldInverse, clipNow: clip, clipWas, inverse, position: camera.position, size: [width, height], shake: [sx, sy, number, seconds],
+        sun: { direction: facing(sun), color: sun.color.clone().multiplyScalar(sun.intensity) },
+        hemisphere: { direction: facing(hemisphere), skyColor: hemisphere.color.clone().multiplyScalar(hemisphere.intensity), groundColor: hemisphere.groundColor.clone().multiplyScalar(hemisphere.intensity) },
+        ambient: none, exposure: 1,
+      });
+      const { surface: list, over } = listOf(scene, camera), pictures = surface.size(width, height);
+      const draw = raster.prepare(list, scene, camera, surface.target);
+      const encoder = device.createCommandEncoder(), pass = surface.pass(encoder);
+      pass.setBindGroup(0, main.group);
+      const drawn = draw(pass);
+      pass.end();
+      casters.update(scene, camera, dt); rays.update(encoder);
+      sky.update(encoder, { ...hour, seconds, camera: camera.position.toArray() });
+      const lit = light.draw(encoder, pictures, main.group);
+      film.draw(encoder, { light: lit, depth: pictures.textures.at(-1), way: pictures.textures[4], to, width, height, seconds, night: hour.night, shake: [x, y], inverse: inverse.elements, clipWas: clipWas.elements, white: sky.white });
+      device.queue.submit([encoder.finish()]);
+      return { counts: { calls: drawn }, listed: list.length, drawn, over: over.length, lit, pictures };
+    },
+    destroy() { buffers.destroy(); textures.destroy(); surface.destroy(); raster.destroy(); light.destroy(); film.destroy(); sky.destroy(); rays.destroy(); },
+  };
+}
+export { openDevice } from './device.js';
+export { DEPTH };

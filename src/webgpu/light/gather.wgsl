@@ -1,0 +1,43 @@
+// Puts the few rays of this picture together with those of the pictures before: each pixel looks where its surface was then.
+@group(1) @binding(0) var shape: texture_2d<f32>;
+@group(1) @binding(1) var way: texture_2d<f32>;
+@group(1) @binding(2) var depth: texture_depth_2d;
+@group(1) @binding(3) var around: texture_2d<f32>;
+@group(1) @binding(4) var sunny: texture_2d<f32>;
+@group(1) @binding(5) var aroundWas: texture_2d<f32>;   // a: how many pictures are in it
+@group(1) @binding(6) var sunnyWas: texture_2d<f32>;    // r: mean, g: mean of the squares, b: how many pictures
+@group(1) @binding(7) var surfaceWas: texture_2d<f32>;  // xy: normal, z: metres ahead
+@group(1) @binding(8) var aroundNow: texture_storage_2d<rgba16float, write>;
+@group(1) @binding(9) var sunnyNow: texture_storage_2d<rgba16float, write>;
+@group(1) @binding(10) var surfaceNow: texture_storage_2d<rgba16float, write>;
+
+const LONG = 40.0;       // pictures that light from all round is kept for
+const LONG_SHADOW = 12.0;
+
+@compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
+  let p = vec2i(id.xy); let size = vec2i(frame.gSize.xy);
+  if (any(p >= size)) { return; }
+  let d = textureLoad(depth, p, 0);
+  if (d <= 0.0) { textureStore(aroundNow, p, vec4f(0.0)); textureStore(sunnyNow, p, vec4f(0.0)); textureStore(surfaceNow, p, vec4f(0.0)); return; }
+  let s = textureLoad(shape, p, 0); let w = textureLoad(way, p, 0); let n = unfold(s.xy); let metres = ahead(d);
+  let at = placeOf(middle(p), d); let expect = (frame.gClipWas * vec4f(at, 1.0)).w;
+  // The four pixels round that place, those that show the same surface
+  let q = (vec2f(p) + 0.5) + w.xy * frame.gSize.xy - 0.5; let corner = floor(q); let f = q - corner;
+  var sum = 0.0; var a = vec4f(0.0); var b = vec4f(0.0);
+  for (var i = 0; i < 4; i++) {
+    let o = vec2i(i & 1, i >> 1u); let r = vec2i(corner) + o;
+    if (any(r < vec2i(0)) || any(r >= size)) { continue; }
+    let was = textureLoad(surfaceWas, r, 0);
+    if (was.z <= 0.0 || dot(unfold(was.xy), n) < 0.85) { continue; }
+    if (w.z < 0.5 && abs(was.z - expect) > 0.03 * expect + 0.05) { continue; }
+    let g = mix(1.0 - f.x, f.x, f32(o.x)) * mix(1.0 - f.y, f.y, f32(o.y));
+    sum += g; a += g * textureLoad(aroundWas, r, 0); b += g * textureLoad(sunnyWas, r, 0);
+  }
+  let ray = textureLoad(around, p, 0).rgb; let sun = textureLoad(sunny, p, 0).r;
+  var count = 0.0; var countSun = 0.0;
+  if (sum > 0.05) { a /= sum; b /= sum; count = min(a.a, LONG); countSun = min(b.b, LONG_SHADOW); }
+  if (w.z > 0.5) { count = min(count, 8.0); countSun = min(countSun, 3.0); }
+  textureStore(aroundNow, p, vec4f(mix(a.rgb, ray, 1.0 / (count + 1.0)), count + 1.0));
+  textureStore(sunnyNow, p, vec4f(mix(b.r, sun, 1.0 / (countSun + 1.0)), mix(b.g, sun * sun, 1.0 / (countSun + 1.0)), countSun + 1.0, 0.0));
+  textureStore(surfaceNow, p, vec4f(s.xy, metres, 1.0));
+}

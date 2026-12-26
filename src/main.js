@@ -19,7 +19,9 @@ const cover = createLoadingScreen();
 
 const canvas = document.getElementById('c');
 // Cinematic smooths edges in its own texture (post.js); the canvas would only waste memory on it.
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic', powerPreference: 'high-performance' });
+// ?renderer=webgpu: a renderer of our own, with traced light (src/webgpu/); three.js if this browser cannot do it.
+const ours = new URLSearchParams(location.search).get('renderer') === 'webgpu' ? await (await import('./webgpu/stand-in.js')).createStandIn(THREE, canvas, () => ctx.sky) : null;
+const renderer = ours ?? new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic', powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
@@ -46,7 +48,7 @@ const features = Object.entries(modules)
 
 const player = ctx._as('bike', () => createBike(ctx));
 const updateHud = createHud(ctx);
-const draw = createPost(ctx), first = firstDraws(ctx), stutters = createStutters(ctx);
+const draw = ours ? () => ours.render(scene, camera) : createPost(ctx), first = firstDraws(ctx), stutters = createStutters(ctx);
 window.__game.stutters = stutters.report;
 function drawFrame() {
   try { draw(); } finally { ctx._drawn?.(); } // perf.js: all is as before, also if drawing failed

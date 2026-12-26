@@ -1,0 +1,61 @@
+// Takes the place of three.js' renderer in the game (`ctx.renderer`), so that the features need not know who draws. It is three's own class on a context that
+// does nothing (glsl/fake-gl.js), so all its settings and lists are there; what would draw or send something goes to the WebGPU renderer.
+import { createRenderer, openDevice } from './index.js';
+import { createAssembler } from './glsl/assemble.js';
+import { createTextures } from './scene/textures.js';
+
+/** hourOf(): { sunDir, night, rain, fog } of this moment, for the sky. Resolves with the renderer, or null if this browser cannot do it: then three.js draws, and the visitor is told once. */
+export async function createStandIn(THREE, canvas, hourOf) {
+  let opened;
+  try { opened = await openDevice(); } catch (err) { tell(`${err.message} The city is drawn in the usual way.`); return null; }
+  const { device } = opened, assembler = createAssembler(THREE, canvas), { renderer } = assembler;
+  const context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+  context.configure({ device, format, alphaMode: 'opaque' });
+  const textures = createTextures(device, opened.features), ours = await createRenderer(opened, { THREE, assembler, textures, format });
+  device.lost.then((why) => {
+    if (why.reason === 'destroyed') return;
+    console.error('[webgpu] the graphics card was lost:', why.message);
+    tell('The graphics card stopped answering. Load the page again to go on.');
+  });
+  const told = new Set();
+  device.onuncapturederror = ({ error }) => { const text = error.message.split('\n')[0]; if (!told.has(text) && told.size < 20) { told.add(text); console.error('[webgpu]', error.message); } };
+
+  let target = null, last = performance.now(); const size = new THREE.Vector2();
+  const list = (m) => (Array.isArray(m) ? m : [m]);
+  Object.assign(renderer, {
+    ours,
+    /** Only what nobody else can make for us is drawn into a texture: the ground from above (terrain-grass.js). Mirrors, painted light and trial draws are not needed here. */
+    render(scene, camera) {
+      if (target) { if (camera.isOrthographicCamera && target.depthTexture) ours.drawInto(target, scene, camera, renderer.autoClear); return; }
+      const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+      if (scene.matrixWorldAutoUpdate) scene.updateMatrixWorld();
+      if (!camera.parent && camera.matrixWorldAutoUpdate) camera.updateMatrixWorld();
+      scene.onBeforeRender(renderer, scene, camera, null);
+      renderer.getDrawingBufferSize(size);
+      Object.assign(renderer.info.render, ours.draw(scene, camera, { width: size.x, height: size.y, dt, hour: hourOf(), to: context.getCurrentTexture().createView() }).counts);
+      scene.onAfterRender(renderer, scene, camera);
+    },
+    compile(what) {
+      const materials = new Set();
+      what.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine) && o.material) for (const m of list(o.material)) { assembler.program(o, m); materials.add(m); } });
+      return materials;
+    },
+    compileAsync(what) { renderer.compile(what); return Promise.resolve(what); },
+    initTexture: textures.upload,
+    copyTextureToTexture(from, to, box, at) { textures.copy(from, to, at); },
+    setRenderTarget(to) { target = to; }, getRenderTarget: () => target,
+    readRenderTargetPixels() {}, clear() {},
+  });
+  renderer.capabilities.getMaxAnisotropy = () => 16;
+  return renderer;
+}
+
+function tell(words) {
+  console.warn('[webgpu]', words);
+  const box = document.createElement('p');
+  box.textContent = words;
+  box.style.cssText = 'position:fixed;left:50%;bottom:4rem;transform:translateX(-50%);max-width:30rem;margin:0;padding:.7rem 1rem;border-radius:.5rem;background:#1c2733e6;color:#fff;font:15px/1.4 system-ui;z-index:50';
+  box.setAttribute('role', 'status');
+  document.body.append(box);
+  setTimeout(() => box.remove(), 12000);
+}

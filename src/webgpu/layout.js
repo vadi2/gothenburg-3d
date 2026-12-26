@@ -43,3 +43,14 @@ export const SURFACE = [
   { name: 'way', format: 'rgba16float' },
 ];
 export const DEPTH = 'depth32float'; // near = 1, far away = 0, nothing there = 0
+
+const WGSL = { float: 'f32', int: 'i32', uint: 'u32', bool: 'u32', vec2: 'vec2f', vec3: 'vec3f', vec4: 'vec4f', mat3: 'mat3x3f', mat4: 'mat4x4f', 'SunLight[1]': 'array<SunLight, 1>', 'HemisphereLight[1]': 'array<HemisphereLight, 1>' };
+/** FRAME for shaders written by hand: `frame.gSize` and so on, at @group(group) @binding(0). */
+export const frameWGSL = (group) => /* wgsl */`
+struct SunLight { direction: vec3f, color: vec3f }
+struct HemisphereLight { direction: vec3f, skyColor: vec3f, groundColor: vec3f }
+struct Frame {
+${FRAME.map(([name, type]) => `  ${name}: ${WGSL[type]},`).join('\n')}
+}
+@group(${group}) @binding(0) var<uniform> frame: Frame;
+`;

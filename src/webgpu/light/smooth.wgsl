@@ -1,0 +1,43 @@
+// Shares the light between neighbours on the same surface: five rounds, each looking twice as far (after Dammertz et al. 2010 and Schied et al. 2017).
+// rgb: light from all round, a: how far the sun reaches it.
+@group(1) @binding(0) var surface: texture_2d<f32>;  // xy: normal, z: metres ahead
+@group(1) @binding(1) var around: texture_2d<f32>;   // round 0: a = pictures; later: a = sun
+@group(1) @binding(2) var sunny: texture_2d<f32>;
+@group(1) @binding(3) var out_: texture_storage_2d<rgba16float, write>;
+struct Round { step: i32, first: u32 }
+@group(2) @binding(0) var<uniform> round_: Round;
+
+fn read(p: vec2i) -> vec4f {
+  let a = textureLoad(around, p, 0);
+  if (round_.first == 1u) { return vec4f(a.rgb, textureLoad(sunny, p, 0).r); }
+  return a;
+}
+@compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
+  let p = vec2i(id.xy); let size = vec2i(frame.gSize.xy);
+  if (any(p >= size)) { return; }
+  let s = textureLoad(surface, p, 0);
+  if (s.z <= 0.0) { textureStore(out_, p, vec4f(0.0)); return; }
+  let mine = read(p); let n = unfold(s.xy); let young = textureLoad(sunny, p, 0); let step = round_.step;
+  // Shadows only where they are not sure yet: soft edges and new pixels. Else they would lose their sharpness.
+  let spread = sqrt(max(0.0, young.g - young.r * young.r)); let unsure = select(clamp(spread * 2.0, 0.0, 1.0), 1.0, young.b < 3.0);
+  // How the distance changes from pixel to pixel, on this surface
+  let dx = textureLoad(surface, clamp(p + vec2i(1, 0), vec2i(0), size - 1), 0).z - s.z; let dx2 = s.z - textureLoad(surface, clamp(p - vec2i(1, 0), vec2i(0), size - 1), 0).z;
+  let dy = textureLoad(surface, clamp(p + vec2i(0, 1), vec2i(0), size - 1), 0).z - s.z; let dy2 = s.z - textureLoad(surface, clamp(p - vec2i(0, 1), vec2i(0), size - 1), 0).z;
+  let slope = vec2f(select(dx2, dx, abs(dx) < abs(dx2)), select(dy2, dy, abs(dy) < abs(dy2)));
+  let own = bright(mine.rgb);
+  var sum = vec4f(0.0); var weight = vec2f(0.0);
+  for (var j = -1; j <= 1; j++) { for (var i = -1; i <= 1; i++) {
+    let o = vec2i(i, j) * step; let q = p + o;
+    if (any(q < vec2i(0)) || any(q >= size)) { continue; }
+    let t = textureLoad(surface, q, 0);
+    if (t.z <= 0.0) { continue; }
+    let theirs = read(q); let k = select(0.5, 1.0, i == 0) * select(0.5, 1.0, j == 0);
+    let off = abs(t.z - s.z - dot(slope, vec2f(o))) / (0.01 * s.z + 0.02 + 0.3 * abs(dot(slope, vec2f(o))));
+    let same = k * exp(-off) * pow(max(0.0, dot(n, unfold(t.xy))), 32.0);
+    let light = same * exp(-abs(bright(theirs.rgb) - own) / (0.6 * own + 1e-6) * select(1.0, 0.25, round_.first == 1u));
+    sum += vec4f(theirs.rgb * light, 0.0); weight.x += light;
+    let shade = same * select(unsure, 1.0, i == 0 && j == 0) * exp(-abs(theirs.a - mine.a) * 1.5);
+    sum.a += theirs.a * shade; weight.y += shade;
+  } }
+  textureStore(out_, p, vec4f(sum.rgb / max(weight.x, 1e-6), sum.a / max(weight.y, 1e-6)));
+}

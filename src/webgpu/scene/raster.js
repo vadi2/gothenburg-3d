@@ -1,0 +1,245 @@
+// Draws a list of the scene's objects with their own, translated shaders: into the surface pictures (layout.js), or over the finished light.
+import { DEPTH, FRAME, OBJECT, OBJECT_TEXTURES, SURFACE, offsets } from '../layout.js';
+import { packer, refresh } from './materials.js';
+import { shines } from './roles.js';
+
+const STEP = 512, F = offsets(FRAME), O = offsets(OBJECT); // bytes; STEP: objects lie at multiples of 256
+if (O.size > STEP) throw new Error('scene/raster.js: an object needs more than STEP');
+const UNIT = 200; // one unit of polygonOffset. Our depth is a float that is as fine far away as near; three.js' depth is 60 to 600 times coarser at 50 to 500 m, which the features have counted on
+
+const FACTORS = { 200: 'zero', 201: 'one', 202: 'src', 203: 'one-minus-src', 204: 'src-alpha', 205: 'one-minus-src-alpha', 206: 'dst-alpha', 207: 'one-minus-dst-alpha', 208: 'dst', 209: 'one-minus-dst', 210: 'src-alpha-saturated' };
+const mix = (src, dst, a = ['one', 'one-minus-src-alpha']) => ({ color: { operation: 'add', srcFactor: src, dstFactor: dst }, alpha: { operation: 'add', srcFactor: a[0], dstFactor: a[1] } });
+/** How a material goes together with what is there. */
+export function blendOf(m) {
+  if (m.blending === 5) { const s = FACTORS[m.blendSrc], d = FACTORS[m.blendDst]; return mix(s, d, [FACTORS[m.blendSrcAlpha] ?? s.replace(/src$/, 'src-alpha').replace(/dst$/, 'dst-alpha'), FACTORS[m.blendDstAlpha] ?? d.replace(/src$/, 'src-alpha').replace(/dst$/, 'dst-alpha')]); }
+  if (m.blending === 2) return mix(m.premultipliedAlpha ? 'one' : 'src-alpha', 'one', ['zero', 'one']);
+  if (m.blending === 4) return mix('dst', 'one-minus-src-alpha', ['zero', 'one']);
+  if (m.blending === 0 || !m.transparent) return undefined;
+  return mix(m.premultipliedAlpha ? 'one' : 'src-alpha', 'one-minus-src-alpha');
+}
+const COMPARE = ['never', 'always', 'greater', 'greater-equal', 'equal', 'less-equal', 'less', 'not-equal']; // three's depthFunc, turned round as near is 1 here
+
+export function createRaster(device, { THREE, assembler, buffers, textures, toWGSL }) {
+  const S = GPUShaderStage, programs = new Map(), records = new WeakMap(), states = new WeakMap(), ways = new WeakMap(), failed = new Map();
+  let waiting = 0, frame = 0;
+
+  // ---------- What all draws share
+  const frameLayout = device.createBindGroupLayout({ label: 'frame', entries: [{ binding: 0, visibility: S.VERTEX | S.FRAGMENT | S.COMPUTE, buffer: {} }] });
+  const plain = { binding: 0, visibility: S.VERTEX | S.FRAGMENT, buffer: { hasDynamicOffset: true, minBindingSize: O.size } };
+  const objectLayout = device.createBindGroupLayout({ label: 'object', entries: [plain] });
+  let room = 0, taken = 0, objects = null, objectGroup = null, numbers = null, whole = null; const old = [];
+  /** For n more objects in this picture. Lists prepared before keep their buffer until it is drawn. */
+  function makeRoom(n) {
+    if (taken + n <= room) return;
+    room = Math.ceil((taken + n) * 1.3 / 256) * 256; taken = 0;
+    if (objects) old.push(objects);
+    objects = device.createBuffer({ label: 'objects', size: room * STEP, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    objectGroup = device.createBindGroup({ layout: objectLayout, entries: [{ binding: 0, resource: { buffer: objects, size: O.size } }] });
+    numbers = new Float32Array(room * STEP / 4); whole = new Uint32Array(numbers.buffer);
+    skinned = new WeakMap();
+  }
+  let skinned = new WeakMap(); // bone texture -> bind group
+
+  // ---------- Shaders and pipelines
+  function programOf(o, material) {
+    const made = assembler.program(o, material);
+    let p = programs.get(made.key);
+    if (p) return p;
+    programs.set(made.key, p = { id: programs.size, name: material.name || material.type, pipelines: new Map(), ok: false });
+    try {
+      const w = toWGSL(made), stage = (s) => (s?.includes?.('vertex') ? S.VERTEX : 0) | (s?.includes?.('fragment') ? S.FRAGMENT : 0) || S.VERTEX | S.FRAGMENT;
+      const own = (group) => w.textures.filter((t) => t.group === group), taken = new Set();
+      const entry = (t) => [
+        { binding: t.binding, visibility: stage(t.stages), texture: { sampleType: t.sampleType ?? 'float', viewDimension: t.dimension } },
+        ...(t.samplerBinding === undefined || taken.has(`${t.group}/${t.samplerBinding}`) ? [] : (taken.add(`${t.group}/${t.samplerBinding}`), [{ binding: t.samplerBinding, visibility: stage(t.stages), sampler: {} }])),
+      ];
+      p.w = w; p.module = device.createShaderModule({ label: p.name, code: w.code });
+      p.objectTextures = own(1).filter((t) => OBJECT_TEXTURES.includes(t.name));
+      p.objectLayout = p.objectTextures.length ? device.createBindGroupLayout({ entries: [plain, ...own(1).flatMap(entry)] }) : objectLayout;
+      p.textures = own(2);
+      p.layout = device.createBindGroupLayout({ label: p.name, entries: [...(w.uniformSize ? [{ binding: 0, visibility: S.VERTEX | S.FRAGMENT, buffer: {} }] : []), ...p.textures.flatMap(entry)] });
+      p.pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [frameLayout, p.objectLayout, p.layout] });
+      p.ok = true;
+    } catch (err) { failed.set(p.name, String(err.message ?? err)); }
+    return p;
+  }
+
+  const topology = (o) => (o.isPoints ? 'point-list' : o.isLineSegments ? 'line-list' : o.isLine ? 'line-strip' : 'triangle-list');
+  function pipelineOf(p, plan, o, m, role, to, turned, strip) {
+    const { key: target, formats } = to, cull = ['back', 'front', 'none'][m.side];
+    const offset = m.polygonOffset ? [Math.round(-m.polygonOffsetUnits * UNIT), -m.polygonOffsetFactor] : [0, 0];
+    const key = [target, role, plan.key, topology(o), strip, cull, turned, m.blending, m.transparent, m.premultipliedAlpha, m.blending === 5 ? [m.blendSrc, m.blendDst, m.blendSrcAlpha, m.blendDstAlpha] : '', m.depthTest, m.depthWrite, m.depthFunc, m.colorWrite, offset].join();
+    let made = p.pipelines.get(key);
+    if (made) return made;
+    p.pipelines.set(key, made = { ready: null, id: `${p.id}/${p.pipelines.size}` });
+    const blend = blendOf(m), all = GPUColorWrite.ALL, laid = role === 'laid';
+    const targets = formats.map((format, k) => {
+      if (role === 'depth') return { format, writeMask: 0 };
+      if (target !== 'surface') return { format, blend };
+      const { name } = SURFACE[k];
+      if (laid && name !== 'colour' && name !== 'glow') return { format, writeMask: 0 };
+      return { format, blend: laid ? blend : undefined, writeMask: all };
+    }).map((t, k) => (p.w.outputs === undefined || p.w.outputs.length > k || p.w.outputs > k ? t : { format: t.format, writeMask: 0 }));
+    const kind = topology(o), lines = kind !== 'triangle-list';
+    waiting++;
+    device.createRenderPipelineAsync({
+      label: p.name, layout: p.pipelineLayout,
+      vertex: { module: p.module, entryPoint: 'vs', buffers: plan.layout },
+      fragment: { module: p.module, entryPoint: 'fs', targets },
+      primitive: { topology: kind, cullMode: lines ? 'none' : cull, frontFace: turned ? 'cw' : 'ccw', ...(kind === 'line-strip' ? { stripIndexFormat: strip } : {}) },
+      depthStencil: { format: DEPTH, depthCompare: m.depthTest ? COMPARE[m.depthFunc] : 'always', depthWriteEnabled: m.depthWrite && m.depthTest, ...(lines ? {} : { depthBias: offset[0], depthBiasSlopeScale: offset[1] }) },
+    }).then((pipeline) => { made.ready = pipeline; }, (err) => { failed.set(p.name, String(err.message ?? err)); }).finally(() => { waiting--; });
+    return made;
+  }
+
+  // ---------- Materials
+  /** The numbers and textures of a material for one program, up to date for this picture. */
+  function stateOf(p, m, scene, unlit) {
+    let own = states.get(m); if (!own) states.set(m, own = new Map());
+    let s = own.get(p);
+    if (!s) {
+      own.set(p, s = { used: -1, views: [], group: null, uniforms: null, packer: null, buffer: null });
+      if (p.w.uniformSize) {
+        s.packer = packer(p.w.uniforms, p.w.uniformSize);
+        s.buffer = device.createBuffer({ label: p.name, size: s.packer.data.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+        m.addEventListener('dispose', () => { s.buffer?.destroy(); s.buffer = null; own.delete(p); });
+      }
+    }
+    if (s.used === frame) return s;
+    s.used = frame;
+    const uniforms = assembler.uniforms(m);
+    refresh(uniforms, m, scene);
+    if (s.packer?.pack(uniforms)) device.queue.writeBuffer(s.buffer, 0, s.packer.data);
+    let changed = !s.group;
+    p.textures.forEach((t, k) => {
+      let v = uniforms[t.name]?.value; if (Array.isArray(v)) v = v[t.index ?? 0];
+      const view = textures.view(v, t.dimension);
+      if (s.views[k] !== view) { s.views[k] = view; changed = true; }
+      t.now = v;
+    });
+    if (!changed) return s;
+    const entries = s.buffer ? [{ binding: 0, resource: { buffer: s.buffer } }] : [], taken = new Set();
+    p.textures.forEach((t, k) => {
+      entries.push({ binding: t.binding, resource: s.views[k] });
+      if (t.samplerBinding !== undefined && !taken.has(t.samplerBinding)) { taken.add(t.samplerBinding); entries.push({ binding: t.samplerBinding, resource: textures.sampler(t.now) }); }
+    });
+    s.group = device.createBindGroup({ layout: p.layout, entries });
+    return s;
+  }
+
+  // ---------- Objects
+  const eye = new THREE.Matrix4(), turn = new THREE.Matrix3();
+  /** Where it was in the picture before. */
+  function wayOf(o) {
+    let w = ways.get(o);
+    if (!w) ways.set(o, w = { now: o.matrixWorld.clone(), was: o.matrixWorld.clone(), frame, turned: o.matrixWorld.determinant() < 0 });
+    else if (w.frame !== frame) {
+      if (w.frame === frame - 1) w.was.copy(w.now); else w.was.copy(o.matrixWorld);
+      if (!w.now.equals(o.matrixWorld)) { w.now.copy(o.matrixWorld); w.turned = o.matrixWorld.determinant() < 0; }
+      w.frame = frame;
+    }
+    return w;
+  }
+  function recordOf(o, geometry, m) {
+    let own = records.get(o); if (!own) records.set(o, own = new Map());
+    let r = own.get(m);
+    if (r && r.version === m.version && r.geometry === geometry && r.colours === !!o.instanceColor && r.plan?.same()) return r;
+    const program = programOf(o, m);
+    r = { version: m.version, geometry, colours: !!o.instanceColor, program, plan: program.ok ? buffers.corners(o, geometry, program.w.attributes) : { same: () => true }, pipelines: {} };
+    own.set(m, r);
+    return r;
+  }
+  const moves = (o) => o.isSkinnedMesh || (o.isInstancedMesh && o.instanceMatrix.usage !== 35044);
+
+  function writeObject(k, item, camera) {
+    const { o, material: m } = item, at = k * STEP / 4, way = wayOf(o);
+    eye.multiplyMatrices(camera.matrixWorldInverse, o.matrixWorld); turn.getNormalMatrix(eye);
+    numbers.set(o.matrixWorld.elements, at + O.modelMatrix / 4);
+    numbers.set(eye.elements, at + O.modelViewMatrix / 4);
+    const e = turn.elements, n = at + O.normalMatrix / 4;
+    for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) numbers[n + 4 * c + r] = e[3 * c + r];
+    numbers.set(way.was.elements, at + O.gModelWas / 4);
+    if (o.isSkinnedMesh) { numbers.set(o.bindMatrix.elements, at + O.bindMatrix / 4); numbers.set(o.bindMatrixInverse.elements, at + O.bindMatrixInverse / 4); }
+    numbers[at + O.gUnlit / 4] = +shines(m, o); numbers[at + O.gMoves / 4] = +!!moves(o);
+    whole[at + O.receiveShadow / 4] = 0;
+    return way;
+  }
+  function objectGroupOf(p, o) {
+    if (!p.objectTextures.length) return objectGroup;
+    const bones = o.skeleton; if (bones && !bones.boneTexture) bones.computeBoneTexture();
+    const key = bones?.boneTexture ?? o; let g = skinned.get(key);
+    if (g?.layout !== p.objectLayout) {
+      skinned.set(key, g = { layout: p.objectLayout, group: device.createBindGroup({ layout: p.objectLayout, entries: [{ binding: 0, resource: { buffer: objects, size: O.size } }, ...p.objectTextures.flatMap((t) => {
+        const value = t.name === 'boneTexture' ? bones?.boneTexture : null;
+        return [{ binding: t.binding, resource: textures.view(value, t.dimension) }, ...(t.samplerBinding === undefined ? [] : [{ binding: t.samplerBinding, resource: textures.sampler(value) }])];
+      })] }) });
+    } else if (bones?.boneTexture) textures.view(bones.boneTexture, '2d'); // sends what has changed
+    return g.group;
+  }
+
+  // ---------- One picture
+  const frameNumbers = new Float32Array(F.size / 4), frameWhole = new Uint32Array(frameNumbers.buffer);
+  return {
+    frameLayout,
+    /** Before the first draw of a picture. */
+    begin() { frame++; taken = 0; buffers.begin(); for (const b of old.splice(0)) b.destroy(); },
+    /** A buffer with the numbers of FRAME, for one camera. */
+    frameOf(label = 'frame') {
+      const buffer = device.createBuffer({ label, size: F.size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+      return { buffer, group: device.createBindGroup({ layout: frameLayout, entries: [{ binding: 0, resource: { buffer } }] }) };
+    },
+    /** v: { projection, view, clipNow, clipWas, inverse: Matrix4; position, size: [w, h], shake: [x, y, number, seconds], orthographic, sun: {direction, color}, hemisphere: {direction, skyColor, groundColor}, ambient, exposure } */
+    writeFrame({ buffer }, v) {
+      const put = (name, list, more = 0) => frameNumbers.set(list, F[name] / 4 + more), rgb = (c) => [c.r, c.g, c.b], xyz = (d) => [d.x, d.y, d.z];
+      put('projectionMatrix', v.projection.elements); put('viewMatrix', v.view.elements); put('gClipNow', v.clipNow.elements); put('gClipWas', v.clipWas.elements); put('gInverse', v.inverse.elements);
+      put('cameraPosition', xyz(v.position)); frameWhole[F.isOrthographic / 4] = +!!v.orthographic;
+      put('gSize', [v.size[0], v.size[1], 1 / v.size[0], 1 / v.size[1]]); put('gShake', v.shake);
+      put('sunLights', xyz(v.sun.direction)); put('sunLights', rgb(v.sun.color), 4);
+      put('hemisphereLights', xyz(v.hemisphere.direction)); put('hemisphereLights', rgb(v.hemisphere.skyColor), 4); put('hemisphereLights', rgb(v.hemisphere.groundColor), 8);
+      put('ambientLightColor', rgb(v.ambient)); frameNumbers[F.toneMappingExposure / 4] = v.exposure;
+      device.queue.writeBuffer(buffer, 0, frameNumbers);
+    },
+    /**
+     * Prepares `list` (from list.js) for a picture: to = { key: 'surface' | ..., formats, mirrored: drawn upside down }. Returns draw(pass), to be called inside a render pass whose group 0 is set.
+     * What is not ready yet (its pipeline is still being made) is left out; busy() tells how many.
+     */
+    prepare(list, scene, camera, to) {
+      makeRoom(list.length);
+      const draws = [], first = taken;
+      for (const item of list) {
+        const { o, geometry, material: m, role } = item, r = recordOf(o, geometry, m), p = r.program;
+        if (!p.ok) continue;
+        const instances = o.isInstancedMesh ? o.count : geometry.isInstancedBufferGeometry ? geometry.instanceCount : 1;
+        if (!instances) continue;
+        const k = first + draws.length, way = writeObject(k, item, camera), index = geometry.index;
+        const pipeline = pipelineOf(p, r.plan, o, m, role, to, way.turned !== !!to.mirrored, index ? (index.array.BYTES_PER_ELEMENT === 4 ? 'uint32' : 'uint16') : undefined);
+        const state = stateOf(p, m, scene);
+        if (!pipeline.ready) continue;
+        const range = geometry.drawRange, most = index ? index.count : geometry.attributes.position?.count ?? 0;
+        const from = Math.max(range.start, item.group?.start ?? 0), till = Math.min(most, range.start + range.count, item.group ? item.group.start + item.group.count : Infinity);
+        if (till <= from) continue;
+        draws.push({ pipeline: pipeline.ready, object: objectGroupOf(p, o), material: state.group, corners: r.plan.buffers.map((get) => get(instances)), index: index && buffers.index(index), from, count: till - from, instances: instances === Infinity ? 1 : instances });
+      }
+      if (draws.length) device.queue.writeBuffer(objects, first * STEP, numbers.buffer, first * STEP, draws.length * STEP);
+      taken += draws.length;
+      return (pass) => {
+        let pipeline = null, material = null, index = null; const corners = [];
+        draws.forEach((d, k) => {
+          if (d.pipeline !== pipeline) pass.setPipeline(pipeline = d.pipeline);
+          pass.setBindGroup(1, d.object, [(first + k) * STEP]);
+          if (d.material !== material) pass.setBindGroup(2, material = d.material);
+          for (let i = 0; i < d.corners.length; i++) if (corners[i] !== d.corners[i]) pass.setVertexBuffer(i, corners[i] = d.corners[i]);
+          if (!d.index) { pass.draw(d.count, d.instances, d.from); return; }
+          if (d.index.buffer !== index) pass.setIndexBuffer(index = d.index.buffer, d.index.format);
+          pass.drawIndexed(d.count, d.instances, d.from);
+        });
+        return draws.length;
+      };
+    },
+    busy: () => waiting,
+    /** name -> what is wrong, of the shaders that could not be made. */
+    failed,
+    get programs() { return programs.size; },
+    destroy() { objects?.destroy(); },
+  };
+}

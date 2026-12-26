@@ -10,13 +10,13 @@ const shape = (o) => {
 };
 
 /** THREE: the game's own copy of it, or the features' changes of its chunks are missed. */
-export function createAssembler(THREE) {
+export function createAssembler(THREE, canvas = document.createElement('canvas')) {
   const { ShaderChunk } = THREE;
-  const renderer = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), context: fakeGL() });
+  const renderer = new THREE.WebGLRenderer({ canvas, context: fakeGL() });
   renderer.debug.checkShaderErrors = false;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  const camera = new THREE.PerspectiveCamera(), scene = new THREE.Scene();
+  const { compile: compileAll } = renderer, camera = new THREE.PerspectiveCamera(), scene = new THREE.Scene(); // compileAll: stand-in.js puts another in its place
   const shapes = new WeakMap(); // material -> Map(shape -> { version, program })
   let chunks = null, lights = [];
 
@@ -25,13 +25,14 @@ export function createAssembler(THREE) {
     const was = Object.fromEntries(Object.keys(chunks).map((k) => [k, ShaderChunk[k]]));
     Object.assign(ShaderChunk, chunks);
     const like = Object.create(o, { material: { value: material }, receiveShadow: { value: false } });
-    try { renderer.compile({ traverse: (fn) => fn(like), traverseVisible() {} }, camera, scene); } finally { Object.assign(ShaderChunk, was); }
+    try { compileAll.call(renderer, { traverse: (fn) => fn(like), traverseVisible() {} }, camera, scene); } finally { Object.assign(ShaderChunk, was); }
     const kept = renderer.properties.get(material), { program, cacheKey } = kept.currentProgram;
     const [vertex, fragment] = program.shaders.map((s) => s.text);
     return { key: cacheKey, vertex, fragment, id: kept.currentProgram.id };
   }
 
   return {
+    renderer,
     /** The game's hemisphere light and sun: shaders ask for their directions and colours. No others: lamps are traced. */
     setLights(list) {
       scene.clear(); lights = list;
