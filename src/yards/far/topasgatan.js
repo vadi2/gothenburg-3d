@@ -92,7 +92,7 @@ export const YARDS = [
 
 /** Slabs along the shops and on the squares. */
 export const PAVED = [
-  [PALE, [[-3794.5, 6230], [-3789, 6230], [-3789, 6251.5], [-3794.5, 6251.5]]], // by the pumps
+  [SLABS, [[-3794.5, 6230], [-3789, 6230], [-3789, 6251.5], [-3794.5, 6251.5]]], // by the pumps
   [PALE, [[-3717, 6565.6], [-3669, 6567], [-3668, 6571], [-3718, 6571]]],
 ];
 

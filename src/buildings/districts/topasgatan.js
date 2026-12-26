@@ -1,7 +1,7 @@
 // Topasgatan, Briljantgatan and the west of Skattegårdsvägen in Tynnered, x -4000 to -3000, z 5770 to 6750 (T57): Bostadsbolaget's long blocks of brick from 1964 to 1967, the white slabs along the tram, slabs of yellow brick under tiles, the tower of ten floors
 // of the 2010s or later on Briljantgatan, decks for cars, a food hall, schools. Outlines and heights: the city's survey (pipeline/far/topasgatan.json); roofs and the walls towards the south: the aerial photo of 2025.
 // Brick and window bands on Topasgatan, and the tower: pictures in the city's programme for Tynnered. The walls in the west follow their neighbours in tynnered.js; those of the schools and small houses are a guess. docs/reference/frolunda.md
-import { MODERN, PLAIN } from '../styles.js';
+import { INDUSTRY, MODERN, PLAIN } from '../styles.js';
 import { DECKS } from '../../yards/far/topasgatan.js';
 import { DECK, floorsOf, pinDecks } from './backa.js';
 import { all, flat, floors, markStores, nameLooks, settleHouses, store } from './settle.js';
@@ -68,8 +68,8 @@ const { LOOKS, named } = nameLooks('topas', [
   ...floors(1, all(hipped(WHITE, undefined, { felt: '#c4764c', tiles: 1, pitch: 0.34 }), [[-3882.6, 6398.3], [-3900.9, 6605.65]])),
   ...all(store('#4a4b4a', '#6c7880'), [[-3579.35, 6468.55], [-3359.5, 6589.05], [-3553.15, 6671.75], [-3516.05, 6749.3]]), ...all(store('#4a4b4a', SEDUM), [[-3363.6, 6517.55], [-3324.75, 6556.1]]), [-3255.5, 6536.2, store('#985a45', '#5f6469')],
   ...all(store('#985a45', '#5f6469'), [[-3245, 6540.65], [-3681.35, 6591.1], [-3680.45, 6657.7]]), ...all(store('#8a7a68', '#5d6870'), [[-3944.5, 5803.75], [-3995.15, 5938.95], [-3930.05, 5999.45], [-3971.05, 6189.15], [-3926.1, 6168.9], [-3948.5, 6341.75], [-3946.45, 6395.6], [-3975.2, 6421.6], [-3756.3, 6337.15], [-3514.95, 6331.8], [-3775, 6522.75], [-3174.8, 6735.15], [-3025.05, 6666.55], [-3010.75, 6657.6]]),
-  // The car wash by the petrol station, a gate to each of its bays and a round roof of sheet. That it washes cars, its walls and which side opens are a guess
-  [-3777.05, 6208.15, { style: PLAIN, plain: 1, walls: ['#cfd3d3'], roof: 'round', pitch: 0.3, ridge: [0.8, 0.6], sheet: '#aebcc0', noPlant: 1, gates: [0.6, -0.8] }],
+  // The car wash by the petrol station, under a round roof of sheet. That it washes cars, its walls and the gate towards the pumps are a guess
+  [-3777.05, 6208.15, { style: INDUSTRY, plain: 1, walls: ['#cfd3d3'], roof: 'round', pitch: 0.3, sheet: '#aebcc0', noPlant: 1, shut: [0.6, -0.8] }],
   // Glazed stairs before the long slab in the north
   ...all(flat('#c9cdc9', TILES, { shut: 1 }), [[-3969.8, 5949.35], [-3961.9, 5963.2], [-3954.05, 5977.05], [-3947.6, 5988.55]]),
   ...all(DECK, [[-3604.7, 6304.35], [-3579.5, 6271.6], [-3569.7, 6303.8], [-3705.3, 6630.9], [-3246.3, 6602.9], [-3244.8, 6701.65], [-3354.75, 6438.9], [-3337.3, 6446.1]]),

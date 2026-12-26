@@ -16,7 +16,7 @@ const ward = (more) => ({ style: LAMELLA, walls: [RED], brick: 1, soffit: '#7a42
 /** The sheds where the tenants sort their waste, with rounded ends under a planted roof; `to`: the side of the door, [east, north], where the paving is in the photo. Walls of boards are a guess. */
 const wasteShed = (to) => ({ style: PLAIN, walls: ['#6f5a47'], roof: 'flat', cap: '#4a4f50', board: 0.25, planted: 1, noPlant: 1, doors: [to] });
 /** A block of Flatås under a roof of sheet; `yards`: see there. */
-const yellow = (sheet, yards) => ({ ...block(undefined, yards), tiles: undefined, sheet });
+const yellow = (sheet, yards) => ({ ...block(undefined, yards), sheet });
 /** A block of sheet on a roof, m: from its north-western corner to its south-eastern one. */
 const box = (x0, z0, x1, z1) => ({ at: [x0, z0, x1, z0, x1, z1, x0, z1], skin: 'orange', walls: 2 });
 
