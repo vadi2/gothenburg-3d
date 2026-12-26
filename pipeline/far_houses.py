@@ -43,6 +43,8 @@ LOWEST = 18  # dm: a garage or shed on the slope there, whose eaves are lower th
 # Backa north of what backa_far.py lists: Sägengatan, Selma Lagerlöfs torg, the church and the north of Backa Röd (T72), all of it off the height grid
 AREAS["sagengatan"] = (0, 3950, 1003, 4500)
 GROUNDS["sagengatan"] = {"WEST": 147700, "EAST": 149200, "SOUTH": 6402350, "MIDDLE": 6402850, "NORTH": 6403400}
+AREAS["backatop"] = (0, 4500, 1003, 5150)  # and what is left of Backa north of that: the houses round its centre, slabs, villas in the north-west (T72)
+GROUNDS["backatop"] = {"WEST": 147700, "EAST": 149200, "SOUTH": 6402900, "MIDDLE": 6403450, "NORTH": 6404100}
 # Between the hospital and the railway: the villas of Sävenäs, and those of Partille beyond the edge of the city, where neither the base map nor the photo reaches (T56)
 AREAS["savenas"] = (4640, 1910, 5800, 2560)
 AREAS["savenaswest"] = (4500, 1910, 4640, 2560)
