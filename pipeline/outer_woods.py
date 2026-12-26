@@ -1,23 +1,32 @@
-"""Where the woods beyond the edge of the map are pine and spruce and where oak and birch, for the ground map of public/data/outskirts.bin (T46).
+"""Woods beyond the edge of the map that no map has, and where the woods there are pine and spruce and where oak and birch, for the ground map of public/data/outskirts.bin (T46).
 
 Usage: python3 -I pipeline/outer_woods.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
-Run after build_outskirts.py, which starts that file anew. Running it again changes nothing. Source: the city's photo of 2025, CC0, see crowns.py; some 110
-squares of it more than that script needs are fetched into RAW_DIR. It ends at the border of Mölndal and Partille: what lies beyond stays not known.
+Run after build_outskirts.py, which starts that file anew. Running it again changes nothing. Sources, both as in crowns.py: canopy heights from space (Meta and
+World Resources Institute, CC BY 4.0) and the city's photo of 2025 (CC0); some 110 squares of it more than that script needs are fetched into RAW_DIR.
+It ends at the border of Mölndal and Partille: what lies beyond stays not known.
 
-The map only says "wood". Bits 6-7 of its pixels now say how much of the wood around is green on that photo of early spring: see MIX.
+1. Where trees stand close together by those heights, and the photo, which is the younger, has the look of crowns too, the ground becomes wood.
+2. The map only says "wood". Bits 6-7 of its pixels now say how much of the wood around is green on that photo of early spring: see MIX.
 """
 import gzip, json, pathlib, sys, time
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
+import shapely
 from PIL import Image
 from scipy import ndimage
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import beyond_edge, beyond_edge_green, crowns, pack
+import beyond_edge, beyond_edge_green, canopy, crowns, pack
 from build_city import CLIP
+from measure_heights import M_LAT, M_LON, ORIGIN, Remote
 
 AREA = -7000, -7000, 7000, 6000     # m, west, south, east, north: whole km round all of the ground map
-WOOD = 1                            # its place in KINDS of build_outskirts.py
+WOOD, WATER, ROAD = 1, 4, 24         # the first two: their places in KINDS of build_outskirts.py; the bits of a road
+SIDE = 14000                        # m, of the square of canopy heights that begins in the north-west of AREA
+TALL, CLOSE = 5, 0.6                # m: crowns that high cover at least this share of the ground around, 24 m wide
+VERGE = 3                           # m from the edge of a street or path
+LEAST = 0.3                         # ha: smaller groups of trees are no wood
 PATCH = 4                           # pixels: of all in such a square, 32 m wide, the bits are the same
 MIX = [0.2, 0.5]                    # share of evergreens: up to the first the bits are 1, up to the second 2, then 3. 0: not known, no wood, or trees.js has the real trees
 
@@ -34,6 +43,34 @@ def photographed(raw):
     return whole
 
 
+def crowned(raw, share):
+    """The chance that the photo shows crowns, per pixel of 8 m of all of AREA: learnt from where the heights say that all is tall and where nothing is. 0 without a photo."""
+    (west, south, east, north), k = AREA, 1000 // (2 * crowns.CELL)
+    F = np.zeros(((north - south) // 1000 * k, (east - west) // 1000 * k, 8), np.float32)
+    paths = crowns.photo(raw, [(i, j) for j in range(south // 1000, north // 1000) for i in range(west // 1000, east // 1000)])
+    with ProcessPoolExecutor(3) as pool:
+        for path, f in zip(paths, pool.map(crowns.look, paths)):
+            i, j = (int(v) for v in path.stem.split("_")[1:])
+            r, c = (north // 1000 - 1 - j) * k, (i - west // 1000) * k
+            F[r:r + k, c:c + k] = f.reshape(k, 2, k, 2, -1).mean((1, 3))
+    seen = F[..., 3] > 0.02
+    seen &= F[..., 3] < 0.98  # beyond the border it is black or white
+    crown, bare = (share > 0.95) & seen, (share == 0) & seen
+    return np.where(seen, crowns.learn(F, crown.ravel(), bare.ravel()), 0)
+
+
+def beside(whole, head, at):
+    """Which of these places are on or beside the streets, paths, hedges and beds of the file, but for bridges: as in build_outskirts.py, no trees there."""
+    n, points = head["streets"], head["points"]
+    street = np.frombuffer(whole, np.uint8)[-(2 * n + 4 * points):]
+    kind, count, steps = street[:n], street[n:2 * n], street[2 * n:].reshape(2, 2, points).astype(int)
+    steps = steps[:, 0] | steps[:, 1] << 8
+    xy = np.cumsum(steps >> 1 ^ -(steps & 1), 1).T * head["unit"] * (1, -1) + (head["x0"], -head["z0"])
+    lines = np.split(xy, np.cumsum(count.astype(int))[:-1])
+    strips = [shapely.LineString(l).buffer(head["widths"][k & 15] / 2 + VERGE) for k, l in zip(kind, lines) if not k & 16 and len(l) > 1]
+    return np.isin(np.arange(len(at)), shapely.STRtree(strips).query(shapely.points(at), "intersects")[0])
+
+
 def main(raw="data-raw", out="public/data"):
     raw, path, t0 = pathlib.Path(raw), pathlib.Path(out) / "outskirts.bin", time.time()
     whole = bytearray(gzip.decompress(path.read_bytes()))
@@ -45,6 +82,20 @@ def main(raw="data-raw", out="public/data"):
 
     x, y = np.meshgrid(x0 + (np.arange(W) + 0.5) * step, y1 - (np.arange(H) + 0.5) * step)
     real = np.any([(x > a) & (x < c) & (y > b) & (y < d) for a, b, c, d in (CLIP.bounds, *(beyond_edge.STRIPS[name][0] for name in beyond_edge_green.STRIPS))], 0)
+    tall = canopy.heights(raw, AREA[0], AREA[3], SIDE, ORIGIN, M_LON, M_LAT, Remote, "heights-outer")[:AREA[3] - AREA[1]] >= TALL
+    share = tall.reshape(-1, step, SIDE // step, step).mean((1, 3), dtype=np.float32)
+    down, right = (AREA[3] - y1) // step, (x0 - AREA[0]) // step
+    around = lambda a: ndimage.uniform_filter(a, 3, mode="nearest")[down:down + H, right:right + W]
+    kind = ground & 7
+    trees = (around(share) >= CLOSE) & (around(crowned(raw, share)) > 0.5) & (kind != WATER) & (ground & ROAD == 0) & (kind != WOOD) & ~real
+    trees = ndimage.binary_opening(trees, np.ones((3, 3)))  # a wood, not the edge of one
+    parts, _ = ndimage.label(trees | (kind == WOOD))
+    big = np.bincount(parts.ravel()) * step ** 2 / 1e4 >= LEAST
+    big[0] = False
+    found = trees & big[parts]
+    found[found] = ~beside(whole, head, np.c_[x[found], y[found]])
+    ground[found] = WOOD  # a tree of its own (bit 5) is one of many now
+
     wood, n = (ground & 7 == WOOD) & ~real, step // crowns.FINE
     top, left = (AREA[3] - y1) // crowns.FINE, (x0 - AREA[0]) // crowns.FINE
     pixels = lambda mask: mask[top:top + H * n, left:left + W * n].reshape(H, n, W, n).mean((1, 3))  # the share of each pixel that a mask covers
@@ -60,7 +111,7 @@ def main(raw="data-raw", out="public/data"):
     old, new = path.stat().st_size, pack.compress(bytes(whole))
     path.write_bytes(new)
     of = lambda k: green[known & (ground >> 6 == k)]
-    print(f"{wood.sum() * step ** 2 / 1e6:.0f} km2 of wood, {known.sum() / wood.sum():.0%} on the photo;", ", ".join(f"{k}: {len(of(k)) / known.sum():.0%}, of which green {of(k).mean():.0%}" for k in (1, 2, 3)),
+    print(f"{found.sum() * step ** 2 / 1e4:.0f} ha of wood that no map has;", f"{wood.sum() * step ** 2 / 1e6:.0f} km2 of wood, {known.sum() / wood.sum():.0%} on the photo;", ", ".join(f"{k}: {len(of(k)) / known.sum():.0%}, of which green {of(k).mean():.0%}" for k in (1, 2, 3)),
           f"; {old} -> {len(new)} bytes, {time.time() - t0:.0f} s")
 
 
