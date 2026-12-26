@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/far_yards.py RAW_DIR public/data <place>        after garage_fronts.py and before far_houses.py: a garage whose gate the photo does not show gets the `way` of its drive; the houses are those of pipeline/far/<place>-houses.json
 It fetches the map once (RAW_DIR/far-<place>-osm-*.json; api.openstreetmap.org, ODbL). Take a file away to have it anew.
 
-From the map: car parks, service roads, the footpaths between the houses, playgrounds, hedges. The small streets are laid too, for outskirts.js has them only as a grey tint; the larger ones it draws itself. Pavements and cycle paths are left out, and paths far from any house: they are not yards.
+From the map: car parks, service roads, the footpaths between the houses, playgrounds, hedges. Streets are laid where outskirts.js has them only as a grey tint, the small ones far from the old map; the others it draws itself. Pavements and cycle paths are left out, and paths far from any house: they are not yards.
 Made up, as no open map has it: the drive of each garage, the slabs to each front door, the bays of most car parks, which things stand on a playground, and where the map has no hedges those between two gardens (gardens() of build_outskirts.py).
 What the map has wrong or lacks is written by hand into pipeline/mapped/<place>.json: "bare": [[x, z], ...], car parks without rows of cars, "rows": [[x0, z0, x1, z1, how many, turn, full of a hundred], ...], more rows of cars.
 Where the map has the bays one by one (amenity=parking_space) the rows of cars are those. With "works" in that file, for works and offices, whatever is grey in the photo of far_without_survey.py round the houses that are no homes is asphalt as well: grey(); inside "sand": [[[x, z], ...], ...], as round a riding stable, it is sand.
@@ -18,6 +18,7 @@ from scipy import ndimage
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from build_outskirts import STREETS, gardens
 from garage_fronts import GARAGE, walls
+from far_gardens import outskirts
 from far_without_survey import elsewhere, place_of
 from mapped_places import felled
 from western_villas import PER_M, Photo
@@ -26,7 +27,8 @@ URL = "https://api.openstreetmap.org/api/0.6/map.json?bbox={},{},{},{}"
 LON, LAT, PER_DEGREE = 11.9668, 57.7072, 111320  # Gustaf Adolfs torg, as in build_city.py
 AROUND = 30  # m round the boxes that are fetched too
 TILE = 0.008  # degrees: the API gives no more than 50,000 points at a time
-SMALL = {"residential", "living_street"}  # the streets that are laid here: as in far_osm_ground.py
+LAID = {"unclassified": 8, "residential": 5.5, "living_street": 5.5}  # m wide, the streets that are laid here; the first with its pavement, as measured on the photo of Norra Långebergsgatan
+DRAWN = 6  # m: a street of outskirts.bin that lies so near is the same one
 CARS = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"}
 SERVICE, AISLE, WALK, SLAB = 3.6, 5.6, 2.4, 1.2  # m wide
 LOOSE = {"gravel", "fine_gravel", "compacted", "unpaved", "pebblestone"}
@@ -231,18 +233,19 @@ def main(raw, data, name):
     houses = [shapely.make_valid(shapely.Polygon(np.reshape(b["r"], (-1, 2)) / 10)) for b in listed]
     others = elsewhere(data, path, area)
     solid, area = shapely.union_all([*houses, others]), area.difference(others.intersection(area).buffer(DONE))
-    streets, small, service, aisles, walks, loose, stones, lots, play, hedges, lines, spaces = ([] for _ in range(12))
+    streets, laid, service, aisles, walks, loose, stones, lots, play, hedges, lines, spaces = ([] for _ in range(12))
     mapped = ways(raw, name, area)
     beside = shapely.union_all([shapely.LineString(line).buffer(BESIDE) for tags, line in mapped if tags.get("highway") in CARS])
     among = solid.buffer(AMONG)
+    drawn = shapely.union_all([line.buffer(DRAWN) for kind, _, line in outskirts(data / "outskirts.bin")[0] if kind <= list(STREETS).index("living_street") and line.intersects(area)])
     for tags, line in mapped:
         g, kind, ground = shapely.LineString(line), tags.get("highway"), tags.get("surface")
         if not g.intersects(area) or tags.get("tunnel") == "yes":
             continue
         if kind in CARS:
             streets.append(g)
-            if kind in SMALL:
-                small.append(g)
+            if kind in LAID:
+                laid.append(g.difference(drawn).buffer(LAID[kind] / 2))
             lines.append((list(STREETS).index(kind if kind in STREETS else "residential"), False, g))
         elif ground in WILD:
             continue
@@ -263,7 +266,7 @@ def main(raw, data, name):
             play.append(shapely.make_valid(shapely.Polygon(line)))
         elif tags.get("barrier") == "hedge":
             hedges.append(g.intersection(area))
-    road, lanes = (shapely.union_all([g.buffer(2.75) for g in some]) for some in (streets, small))
+    road = shapely.union_all([g.buffer(2.75) for g in streets])
     asphalt = shapely.union_all([*service, *lots, *(p.buffer(0.3, join_style="mitre") for p in spaces)])
     riding = shapely.Polygon()
     if "works" in plan:
@@ -332,7 +335,7 @@ def main(raw, data, name):
     path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in listed) + "\n]\n", encoding="utf-8")
     ground = lambda shape, *over: shape.intersection(area).difference(shapely.union_all([solid, *over]))
     asphalt = ground(asphalt, road.buffer(-0.5))
-    paved = shapely.union_all([asphalt, ground(lanes)]).buffer(0.25, join_style="mitre").buffer(-0.25, join_style="mitre").difference(solid)  # cars and hedges below keep off the streets, so they ask `asphalt`
+    paved = shapely.union_all([asphalt, ground(shapely.union_all(laid))]).buffer(0.25, join_style="mitre").buffer(-0.25, join_style="mitre").difference(solid)  # cars and hedges below keep off the streets, so they ask `asphalt`
     slabs = ground(shapely.union_all(slabs), paved)
     gravel = ground(shapely.union_all(loose), paved, slabs)
     sand = ground(shapely.union_all([*play, riding]), paved, slabs, gravel)
