@@ -25,8 +25,8 @@ Positions are on the ground, from the map's outlines and the drawings; in the ae
 | **Second tower** | eastern corner, -3375,2298 | **11** with the one in the roof; 33 m to the eaves, 40 m to the ridge | Its north-western gable is strewn with **pale diamonds** and has no window; the south-eastern one is plain, with a column of wide balconies and framed windows on ten floors; long fronts plain with framed windows |
 | Lower tower | south of it, -3378,2306 (a) | 9 on a low basement, 31 m to the ridge | Its gable has the diamonds too |
 | Row on Bruksgatan | -3390,2287 | 4, the lowest nearly twice as high as the others | Five windows a row, shops or studios (a) below |
-| Row on Walter Bengtssons gata | -3408,2319 | 5, the uppermost set back behind terraces | Six equal pieces divided by brick walls; walled front gardens on the street |
-| Corner house on Spanjolettgatan | -3386,2321 (a) | 5, a saddle roof | Four floors of wide balconies in pairs with a window between; its south-western end is strewn with small pale crosses, one window a floor [spanj-row]; walled front garden |
+| Row on Walter Bengtssons gata | -3408,2319 | 5, the uppermost set back behind terraces | Six equal pieces divided by brick walls, then a plain one with balconies on its four upper floors; walled front gardens on the street. Its south-eastern end has the same small crosses and one window a floor (d), at the left edge of [spanj-row] |
+| Corner house on Spanjolettgatan | -3386,2321 (a) | 5, a saddle roof | Four floors of wide balconies in pairs with a window between; its south-western end is strewn with small pale crosses and has no window (d); walled front garden |
 | Old office | -3408,2272 | **2** on a low basement, 9.7 m | Yellow brick |
 
 The streets round it: Lantvärnsgatan to the north-west, Bruksgatan north-east, Spanjolettgatan south-east, Walter Bengtssons gata south-west.
@@ -50,7 +50,7 @@ In front: a raised terrace of pale concrete with beds, benches, thin columns of 
 
 ## Sannaparken: red-brown brick under steep pale roofs (seen)
 
-135 homes (w), three or four floors in the rows and up to about ten in the tall houses (a). The game has it partly in yellow, partly in red, some of it pale plaster, under broad low roofs with even balconies.
+135 homes (w), four floors in the rows on a low basement towards the park, and up to about ten in the tall houses (a). The game has it partly in yellow, partly in red, some of it pale plaster, under broad low roofs with even balconies.
 
 - **One brick on all of it**, rough and handmade, "Red Shade" (w): `#9c7664` in sun, single bricks from orange to near black, thick pale mortar.
 - **Two groups of tall houses** at the western corner (-3373,2349) and the eastern corner (-3321,2355), low rows between them. Each group is two houses with **steep gables, about 45°**, one two floors higher than the other.
