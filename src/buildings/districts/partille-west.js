@@ -3,6 +3,7 @@
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { EAST, homes, NORTH, SOUTH, store, WEST } from './bergsjon-east.js';
 import { box } from './biskopsgarden.js';
+import { giveDoors } from './entrances.js';
 import { PAINT, WHITE } from './grimmered.js';
 import { all, boxMiddle, nameLooks, settleHouses } from './settle.js';
 
@@ -49,7 +50,11 @@ export const { LOOKS, named: HOUSES } = nameLooks('partilleWest', [
 const [X0, Z0, Z1] = [5998, -2850, -2530];
 const PAINTS = [...WHITE, ...WHITE, ...PAINT.cream, ...PAINT.cream, ...PAINT.yellow, PAINT.blue[0], PAINT.grey[0], PAINT.red[0]];
 
+/** The front doors of the three houses of flats, towards their car parks: a guess. */
+const DOORS = [6204.7, -2742.6, 6228.2, -2751.9, 6254.6, -2764.1];
+
 export function settle(buildings) {
+  giveDoors(buildings, DOORS);
   for (const b of buildings) {
     if (b.c !== 'detached' && b.c !== 'annexe') continue;
     const [x, z] = boxMiddle(b.r[0]);
