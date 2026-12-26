@@ -238,6 +238,7 @@ async function boot() {
     ctx._update(0.001);
     drawFrame();
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // until it is really drawn
+    await ours?.settled();
     cover.show('', FINISHED + (1 - FINISHED) * (k + 3) / 4);
     await loading.breath();
   }

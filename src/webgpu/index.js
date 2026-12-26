@@ -38,6 +38,8 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
 
   return {
     raster, buffers, textures, assembler, rays, casters, sky, film, light,
+    /** Something that the pictures need is still being made. */
+    busy: () => raster.busy() > 0 || rays.busy,
     /** Draws `scene` from straight above into three's `target`: colour and depth, no light. */
     drawInto: ground,
     /** Draws one picture into `to`, the view of a texture of the format given above. dt: seconds since the last one; hour: { sunDir, night, rain, fog }. */

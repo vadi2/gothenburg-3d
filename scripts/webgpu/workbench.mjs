@@ -1,6 +1,7 @@
 // The workbench for the WebGPU renderer: keeps ONE browser open with the finished city in it, so that a change to src/webgpu/ is looked at in seconds, not
 // after another start of a minute and a half. All agents share it; jobs wait for each other.
 //   node scripts/webgpu/workbench.mjs [--quality standard] [--x 640 --z 950 --t 12] [--port 7400]     (after `npm run build`; leave it running)
+//   --renderer three: the game with three.js, to compare with; as a rule it is our own, whose card and textures a job can use (game.ctx.renderer.opened, .ours.textures)
 //   node scripts/webgpu/job.mjs job.js [--root /path/to/worktree] [--out folder] [--limit seconds]
 //   node scripts/webgpu/job.mjs --reload [--x .. --z .. --t .. --quality ..]     starts the game again, after the features or the build have changed
 // job.js is the body of an async function (game, load, log, picture):
@@ -18,7 +19,7 @@ import { gameReady, startUndrawn } from '../../tests/lib/frames.mjs';
 const home = resolve(fileURLToPath(import.meta.url), '../../..');
 const arg = Object.fromEntries(process.argv.slice(2).flatMap((a, i, all) => (a.startsWith('--') ? [[a.slice(2), all[i + 1]]] : [])));
 const port = +(arg.port ?? 7400);
-const place = { quality: arg.quality ?? 'standard', x: arg.x ?? '640', z: arg.z ?? '950', t: arg.t ?? '12' };
+const place = { quality: arg.quality ?? 'standard', x: arg.x ?? '640', z: arg.z ?? '950', t: arg.t ?? '12', renderer: arg.renderer ?? 'webgpu' };
 const roots = new Map(); // number -> worktree
 const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
 
@@ -30,12 +31,13 @@ function file(res, path, headers = {}) {
 const inside = (root, path) => { const full = resolve(root, `.${path}`); return full.startsWith(root + sep) ? full : ''; };
 
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
-let browser, page, turn = Promise.resolve(), said = [];
+let browser, page, turn = Promise.resolve(), said = [], last = '';
 async function open() {
   await browser?.close();
-  browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-vulkan-surface', '--use-vulkan=swiftshader', '--enable-unsafe-webgpu', '--js-flags=--expose-gc'] });
+  browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-vulkan-surface', '--use-vulkan=swiftshader', '--enable-unsafe-webgpu', '--js-flags=--expose-gc', ...(process.env.DEBUG ? ['--enable-logging=stderr'] : [])] });
   page = await browser.newPage({ viewport: { width: 640, height: 360 } });
   page.on('console', (m) => { if (m.type() !== 'debug') said.push(`${m.type()}: ${m.text().slice(0, 1500)}`); });
+  page.on('crash', () => console.log('CRASH after', last, said.slice(-25).join('\n')));
   page.on('pageerror', (e) => said.push(`page: ${e.stack ?? e}`));
   await startUndrawn(page);
   const t0 = Date.now();
@@ -86,6 +88,7 @@ createServer(async (req, res) => {
     res.end(JSON.stringify(answer));
     return;
   }
+  if (pathname.startsWith('/say/')) { last = decodeURIComponent(pathname.slice(5)); res.end(); return; } // for a job that hunts a crash: the last word before it, by a synchronous request
   const own = pathname.match(/^\/v\/(\d+)(\/.*)$/);
   if (own) {
     const path = inside(roots.get(own[1]) ?? home, decodeURIComponent(own[2]));

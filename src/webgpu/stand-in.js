@@ -23,7 +23,12 @@ export async function createStandIn(THREE, canvas, hourOf) {
   let target = null, last = performance.now(); const size = new THREE.Vector2();
   const list = (m) => (Array.isArray(m) ? m : [m]);
   Object.assign(renderer, {
-    ours,
+    ours, opened,
+    /** Resolves when everything that the last picture asked for (programs, trees for the rays) is there; after a minute without, anyway. */
+    async settled() {
+      for (const till = performance.now() + 60000; ours.busy() && performance.now() < till;) { ours.rays.update(); await new Promise((next) => { setTimeout(next, 30); }); }
+      await device.queue.onSubmittedWorkDone();
+    },
     /** Only what nobody else can make for us is drawn into a texture: the ground from above (terrain-grass.js). Mirrors, painted light and trial draws are not needed here. */
     render(scene, camera) {
       if (target) { if (camera.isOrthographicCamera && target.depthTexture) ours.drawInto(target, scene, camera, renderer.autoClear); return; }

@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 const words = process.argv.slice(2), arg = {}, rest = [];
 for (let i = 0; i < words.length; i++) if (words[i] === '--reload') arg.reload = true; else if (words[i].startsWith('--')) arg[words[i].slice(2)] = words[++i]; else rest.push(words[i]);
 const out = resolve(arg.out ?? 'test-results/webgpu');
-const place = Object.fromEntries(['x', 'z', 't', 'quality'].filter((k) => arg[k]).map((k) => [k, arg[k]]));
+const place = Object.fromEntries(['x', 'z', 't', 'quality', 'renderer'].filter((k) => arg[k]).map((k) => [k, arg[k]]));
 const ask = arg.reload ? { reload: true, place } : { code: readFileSync(rest[0], 'utf8'), root: resolve(arg.root ?? '.'), limit: +(arg.limit ?? 120) };
 const answer = await (await fetch(`http://localhost:${arg.port ?? 7400}/`, { method: 'POST', body: JSON.stringify(ask) })).json();
 mkdirSync(out, { recursive: true });
