@@ -1,3 +1,5 @@
+import { trailer } from '../trailers.js';
+
 export const BUILT = [[1262, -4440, 2000, -3530]], HEDGED = BUILT;
 
 /** Bare ground: the slab of a works that has been pulled down, of pale concrete, and the rubble beside it. */
@@ -50,8 +52,6 @@ export const ROWS = [
 ];
 
 const WHITE = '#dcdedd', PALE = '#cfccc2', SKY = '#4a8fb0', GREEN = '#3f7f5e', RUST = '#8c4a34', YELLOW = '#cfa63c', BOX = '#59636a', DARK = '#3b3d40', WOOD = '#a08d72', STEEL = '#8f979b', CONCRETE = '#b5b3aa';
-/** A trailer or the body of a lorry on its wheels. */
-const trailer = (x, z, turn, colour, long) => [[x, z, long * 0.72, 2, 1.15, turn, '#2f3133', 0], [x, z, long, 2.55, 2.75, turn, colour, 1.15]];
 const container = (x, z, turn, colour, long) => [x, z, long, 2.45, 2.6, turn, colour, 0];
 const stack = (x, z, turn, colour, long, wide, tall) => [x, z, long, wide, tall, turn, colour, 0];
 /** A lift or a small digger of the machine hire, folded up: a chassis and a cage. */
