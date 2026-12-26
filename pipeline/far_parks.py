@@ -26,6 +26,7 @@ STILL, RUNNING = {"lake", "pond", "water", "reservoir"}, {"stream", "river"}
 LEAST = 150    # m2 of water
 JETTY = 2.5  # half the width of what is no shore: the map leaves jetties out of the water, and they would be tongues of grass
 ALIKE = 8      # m that the heights of two lakes in one square of the coarse grid may differ for the smaller to take that of the larger
+GRAZED = 0.1   # of a square: with less water in it its corners stay, or paths and houses beside a lake would tilt; the lake ends there
 BESIDE = 0.3  # the steepest slope beside a lake that was levelled, for four cells: a path along the shore would lie askew
 VERGE = 0.6    # m of ground on each side of a way across a water
 ISLAND = 600   # m2: a smaller one is left out, for the ground map has water there
@@ -74,7 +75,7 @@ def head_of(whole):
 
 
 def level(data, lakes):
-    """One height for each lake, in the city's grid and in that of the land around: that of the middle point of the finer grid."""
+    """One height for each lake, in the city's grid and in that of the land around: that of the middle point of the finer grid. Returns the lakes, without the strips where the ground is not level."""
     grids = []
     for name in ("terrain", "outskirts"):
         whole = bytearray(gzip.decompress((data / f"{name}.bin").read_bytes()))
@@ -112,20 +113,26 @@ def level(data, lakes):
             free &= ~under
             q[under] = round(levels[-1] / head["scale"])
     # So do all corners of the squares that a lake reaches into, or its water would climb the bank in them. The city's own ground stays.
+    def squares(lake, at, side):
+        """Which squares of a grid the lake reaches into, the shapes of these, and what each holds of it."""
+        mx, my = shapely.get_x(at[:-1, :-1]) + side, shapely.get_y(at[:-1, :-1]) - side
+        x0, y0, x1, y1 = lake.bounds
+        hit = np.nonzero((mx > x0 - side) & (mx < x1 + side) & (my > y0 - side) & (my < y1 + side))
+        boxes = shapely.box(mx[hit] - side, my[hit] - side, mx[hit] + side, my[hit] + side)
+        water = shapely.intersection(lake, boxes)
+        there = shapely.area(water) > 0
+        return tuple(i[there] for i in hit), boxes[there], water[there]
+
+    corners = [(0, 0), (0, 1), (1, 0), (1, 1)]
     for name, _, head, _, q, _, at, free in grids:
         if name == "terrain":
             free &= ~shapely.intersects(CLIP, at)
-        side = head["cell"] / 2
-        middles = shapely.points(shapely.get_coordinates(at[:-1, :-1]) + [side, -side]).reshape(at.shape[0] - 1, -1)
-        mx, my = shapely.get_x(middles), shapely.get_y(middles)
         for lake, height in zip(lakes, levels):
-            squares = np.zeros(middles.shape, bool)
-            near = shapely.dwithin(lake, middles, side * 1.5)
-            squares[near] = shapely.intersects(lake, shapely.box(mx[near] - side, my[near] - side, mx[near] + side, my[near] + side))
+            (row, col), _, water = squares(lake, at, head["cell"] / 2)
+            full = shapely.area(water) > min(GRAZED * head["cell"] ** 2, 0.2 * lake.area)
             under = np.zeros(at.shape, bool)
-            for a in (slice(None, -1), slice(1, None)):
-                for b in (slice(None, -1), slice(1, None)):
-                    under[a, b] |= squares
+            for a, b in corners:
+                under[row[full] + a, col[full] + b] = True
             under &= free
             free &= ~under
             q[under] = round(height / head["scale"])
@@ -136,6 +143,21 @@ def level(data, lakes):
     _, _, head, _, q, _, at, _ = grids[1]
     seam &= shapely.dwithin(shapely.union_all(lakes), at, 4 * head["cell"])
     q[seam] = np.round(own[(z[seam] / city["cell"]).astype(int), (x[seam] / city["cell"]).astype(int)] * city["scale"] / head["scale"])
+    # What is left of each lake: where all corners of a square are level.
+    city_box, out = shapely.box(city["x0"], -city["z0"] - deep, city["x0"] + wide, -city["z0"]), []
+    for lake, height in zip(lakes, levels):
+        parts = []
+        for name, _, head, _, q, _, at, _ in grids:
+            part = lake.intersection(city_box) if name == "terrain" else lake.difference(city_box)
+            if part.is_empty:
+                continue
+            (row, col), boxes, _ = squares(part, at, head["cell"] / 2)
+            flat = np.max([np.abs(q[row + a, col + b] * head["scale"] - height) for a, b in corners], axis=0) < 0.2
+            parts.append(part.intersection(shapely.union_all(boxes[flat])))
+        rest = shapely.union_all(parts)
+        if rest.area < 0.9 * lake.area:
+            print(f"lake at ({lake.representative_point().x:.0f}, {-lake.representative_point().y:.0f}): {lake.area - rest.area:.0f} of {lake.area:.0f} m2 left out, for the ground is steep there")
+        out += [p for p in polys(rest) if p.area >= min(LEAST, lake.area / 2)]
     for name, whole, _, first, q, before, *_ in grids:
         if (q == before).all():
             continue
@@ -143,6 +165,7 @@ def level(data, lakes):
         z, n = (d << 1) ^ (d >> 31), q.size
         whole[first:first + 2 * n] = (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes()
         (data / f"{name}.bin").write_bytes(gzip.compress(bytes(whole), 9, mtime=0))
+    return out
 
 
 def ways(data):
@@ -219,7 +242,7 @@ def main(raw="data-raw", data="public/data"):
     x0, y1 = head["x0"], -head["z0"]
     frame = shapely.box(x0, y1 - (head["rows"] - 1) * head["cell"], x0 + (head["cols"] - 1) * head["cell"], y1)
     wet = water(data, frame)
-    level(data, [p for c, p in wet if c == "lake"])
+    wet = [("lake", p) for p in level(data, [p for c, p in wet if c == "lake"])] + [(c, p) for c, p in wet if c != "lake"]
     golf = course(raw)
     # A way goes across on a dam, with the water in a pipe below it: no bridge out there is on the map.
     lines = shapely.STRtree(across := ways(data) + [shapely.Polygon(np.reshape(p[0], (-1, 2)) / 10).buffer(VERGE) for p in golf["paths"]])
