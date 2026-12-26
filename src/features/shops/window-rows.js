@@ -31,9 +31,9 @@ function rowsOf([, H, kind, seed, count], deep) {
   }).slice(shut);
 }
 
-/** The height above the pavement at `y`, which falls by `drop` along the front, nearest to `want` where a front can end, from `least` to `most`; `want` itself if there is none. */
-export function clearTop(drawn, y, drop, want, least, most) {
-  const rows = rowsOf(drawn, drawn[0] - y + drop).map((row) => row.map((v) => v + drawn[0] - y));
+/** The height above the pavement at `y` nearest to `want` where a front can end, from `least` to `most`; `want` itself if there is none. */
+export function clearTop(drawn, y, want, least, most) {
+  const rows = rowsOf(drawn, drawn[0] - y).map((row) => row.map((v) => v + drawn[0] - y));
   let best = want, off = Infinity;
   for (let k = 0; k <= rows.length; k++) { // the wall under row k
     const from = k ? Math.max(least, rows[k - 1][1] + OVER) : least, to = k < rows.length ? Math.min(most, rows[k][0] - UNDER) : most;

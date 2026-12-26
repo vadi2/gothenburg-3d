@@ -480,10 +480,10 @@ export function createGoods(THREE, models, timber) {
           at(group(at(screen, -0.32, 0, -0.08), at(soap, 0.1, 0, 0.14), at(orchid(), 0.52, 0, -0.04), ...[0, 1, 2].map((k) => at(solid(0.1, 0.004 + k * 0.001, 0.21, paint(['#d9e4e0', '#e8d9c4', '#c9d6e2'][k], 0.7)), 0.24 + k * 0.004, k * 0.005, 0.12))), 0, top, 0));
       };
       const seats = () => {
-        const chair = (x, turn) => { const c = thing('modern_arm_chair_01', '', 1); c.rotation.y = turn; return at(c, x, 0, -0.1); }, table = thing('modern_coffee_table_01', '', 0.7), top = table.userData.size.y;
+        const chair = (x, turn) => { const c = thing('modern_arm_chair_01', '', 0.92); c.rotation.y = turn; return at(c, x, 0, -0.1); }, table = thing('modern_coffee_table_01', '', 0.7), top = table.userData.size.y;
         const issue = (color, turn, k) => { const m = group(solid(0.21, 0.006, 0.28, paint(color, 0.35)), at(solid(0.17, 0.0005, 0.05, paper), 0, 0.006, -0.09)); m.rotation.y = turn; return at(m, 0.01 * k, k * 0.007, 0); };
         const pot = lathe([[0, 0], [0.15, 0], [0.19, 0.34], [0.175, 0.34], [0.165, 0.29], [0, 0.29]], 48, white), plant = thing('pachira_aquatica_01', '_d', 1);
-        return group(chair(-0.57, 0.22), chair(0.55, -0.22), at(group(table, at(group(issue('#4e7280', 0.2, 0), issue('#b8694a', -0.15, 1), issue('#d8c9a4', 0.45, 2)), 0, top, 0)), 0, 0, 0.3), at(group(pot, at(plant, 0, 0.27, 0)), 0, 0, -0.42));
+        return group(chair(-0.52, 0.2), chair(0.52, -0.2), at(group(table, at(group(issue('#4e7280', 0.2, 0), issue('#b8694a', -0.15, 1), issue('#d8c9a4', 0.45, 2)), 0, top, 0)), 0, 0, 0.3), at(group(pot, at(plant, 0, 0.27, 0)), 0, 0, -0.42));
       };
       return [desk, seats].map((make, i) => at(make(), (i - 0.5) * 1.95, 0, 0));
     },

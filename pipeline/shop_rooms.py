@@ -202,7 +202,7 @@ def stand(name, w, h):
 
 def pack(w, h, path, quality):
     rows = -(-(len(ROOMS) + len(STANDS)) // COLUMNS)
-    sheet = Image.new('RGBA', (w * COLUMNS, h * rows), (0, 0, 0, 255))
+    sheet = Image.new('RGBA', (w * COLUMNS, h * rows), (0, 0, 0, 0))  # unused cells: nothing stands there
     for i, (room, name, middle) in enumerate(ROOMS):
         picture = cell(room, name, middle, w, h).convert('RGBA')
         picture.putalpha(depth(room, name, middle, w, h, picture))
