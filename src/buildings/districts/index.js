@@ -338,6 +338,9 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 import * as hokallaEast from './hokalla-east.js';
 // T52
 // T53
+import * as bifrostSouth from './bifrost-south.js';
+import * as solangen from './solangen.js';
+import * as aby from './aby.js';
 // T54
 // T55
 import * as openPlaces from './open-places.js';
@@ -427,6 +430,9 @@ const DISTRICTS = [
   hokallaEast,
   // T52
   // T53
+  bifrostSouth,
+  solangen,
+  aby,
   // T54
   // T55
   openPlaces, molndalCentre, brannas,
