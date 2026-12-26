@@ -1,15 +1,17 @@
 // Toltorp beyond the southern edge of the map, x 690 to 1010, z 4140 to 4600: nine rows of terraces with their stores in the front yards, twelve brick houses with wings round a garden, and villas.
 // Outlines, heights and roof colours: pipeline/toltorp-edge.json. Sources, and what is a guess: docs/reference/toltorp.md.
 import { LAMELLA, PLAIN, WOOD } from '../styles.js';
+import { PARAPET } from '../roofs.js';
 import { settleHouses } from './settle.js';
 
 const COPPER = '#7fae9b';
 const villa = (more) => ({ style: WOOD, walls: ['#e4e2da', '#dfdccf', '#e6e3dc'], ...more });
 
 // The rows from north to south: the middle of each, x and z, and its chimneys, one for every home, from the western end as parts of the roof's length and depth (`chimneys` in suburbs.js).
+// `high`: metres over the roof itself, off their shadows on it.
 const PALE = '#d3d2ca', DARK = '#3a3b3b';
-const along = (n, first, step, off, half, up, col) => ({ at: Array.from({ length: n }, (_, i) => first + i * step), off, size: [half, half], up, col });
-const low = (n, first, step, off, vent, ventOff) => [along(n, first, step, off, 0.4, 0.8, PALE), along(n, vent, step, ventOff, 0.2, 0.4, DARK)];
+const along = (n, first, step, off, half, high, col) => ({ at: Array.from({ length: n }, (_, i) => first + i * step), off, size: [half, half], up: high - PARAPET, col });
+const low = (n, first, step, off, vent, ventOff) => [along(n, first, step, off, 0.4, 0.85, PALE), along(n, vent, step, ventOff, 0.2, 0.3, DARK)];
 /** The deeper rows: a broad chimney and a thin pipe between every two homes, and one at each end. */
 const deep = (first, pipe, col) => [
   { ...along(3, first, 0.247, 0.27, 0.75, 0.9, col), size: [0.65, 0.8] }, along(3, pipe, 0.247, -0.36, 0.13, 1.6, DARK), along(1, 0.03, 0, 0.27, 0.5, 0.9, DARK), along(1, 0.97, 0, -0.36, 0.45, 0.9, DARK),
