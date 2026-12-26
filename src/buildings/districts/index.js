@@ -82,6 +82,7 @@ import * as grimmeredsBySheds from './grimmereds-by-sheds.js';
 import * as westernVillas from './western-villas.js';
 import * as helgered from './helgered.js';
 import * as ostergarde from './ostergarde.js';
+import * as carWorks from './car-works.js';
 import * as sorred from './sorred.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
@@ -394,7 +395,7 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   onnered,
-  grimmeredAllotments, helgered, ostergarde, sorred, // before westernVillas
+  grimmeredAllotments, helgered, ostergarde, sorred, carWorks, // before westernVillas
   westernVillas, // after grimmered, and before grimmeredAnnexes
   lokattsbacken, // likewise, and before grimmeredAnnexes
   klippanNew,
