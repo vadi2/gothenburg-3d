@@ -93,6 +93,8 @@ TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock"}  # south
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
 CLEAR = {"motorway": 14, "trunk": 14, "standard_gauge": 9}  # m from the middle of the lanes or the track: no walls (CLEARED)
+OUTSKIRTS = {"Biskopsgården, west of the outlines"}  # whose streets are not in roads.json: nothing in the game moves a line off them
+BAY = 1.7  # m from the middle of a row of parking bays: nothing stands so far inside one
 BRIDGE, FOOTBRIDGE = 8, 3  # m, the same for every other street or track on a bridge, and for a path
 QUAY = 6  # m from the water of the river and the docks: quays have walls of their own
 ON_FOOT = {"footway", "cycleway", "path", "steps", "pedestrian"}
@@ -264,6 +266,14 @@ def lived_in(out, land, kinds):
     return [g for g in grounds if g.intersects(land)]
 
 
+def outskirts(out, land):
+    """Streets that outskirts.js draws, which lie a metre or two beside the real ones here and there, and the middle of the parking bays beside them."""
+    from garden_paving import ribbons  # here, for it needs more than the rest of this script
+    rows = json.loads((out / "bays.json").read_text())["rows"]
+    bays = [shapely.LineString(np.reshape(r[:4], (-1, 2)) / 10).buffer(BAY) for r in rows]
+    return shapely.union_all([g for g in ribbons(out) + bays if g.intersects(land)])
+
+
 def drawn_inner(out, land):
     """(for walls, for fences): what else the game draws in the inner city: bridges, what runs along highways and quays, single landmarks, the ground round pitches."""
     read = lambda f: json.loads((out / f"{f}.json").read_text())
@@ -291,6 +301,9 @@ def district(raw, out, name, land, houses, survey, next_door):
     elsewhere["wall"] |= WORKS | OWN_WALLS
     if setting == CLEARED:
         elsewhere["wall"] |= traffic(out, land)
+    if name in OUTSKIRTS:
+        streets = outskirts(out, land)
+        elsewhere = {kind: ground | streets for kind, ground in elsewhere.items()}
     if setting == INNER:
         near_homes, others = shapely.union_all([g.buffer(PLOT) for c, g in near if c is None or c in HOME_KINDS]), drawn_inner(out, land)
     shapely.prepare(land)

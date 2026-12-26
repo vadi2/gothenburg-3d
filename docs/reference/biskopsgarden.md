@@ -61,7 +61,7 @@ the balconies' side on the horseshoe, and every wall of the works in the south.
 
 ### The ground between those houses
 
-- Parking: 1119 bays and ten car parks of the map (`pipeline/beyond_edge_parking.py data-raw public/data listed`, which leaves the rest of the city alone). On the photo of 2025 each row lies on a real one.
+- Parking: 1119 bays and eight car parks of the map (`pipeline/beyond_edge_parking.py data-raw public/data listed`, which leaves the rest of the city alone). On the photo of 2025 each row lies on a real one.
 - Asphalt: 28 yards traced off that photo, and two of gravel, the substation's and that of the machines on the lane west of the wood (`pipeline/biskopsgarden-yards.json`, read by `pipeline/asphalt_yards.py`).
   The works are one area up to their fences; their pale, dusty yards at (-4840,-160) and (-4800,-130) are drawn as asphalt too.
 - Walls, fences and hedges: the city's survey, as "Biskopsgården, west of the outlines" in `pipeline/plot_edges.py`. Two long fences beside gardens are of wire there, which is a guess: the survey only says "fence".
