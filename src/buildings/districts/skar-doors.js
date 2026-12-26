@@ -24,7 +24,7 @@ const LOW_STREET = [
 ];
 
 // Of these: the game's ground lies 1 to 3 m lower at the street than the city's height model has it. One floor of 3 m stands on stone here, or they would get two floors that the houses don't have.
-const DEEP = [[2586, 1621], [2357, 1432], [2342, 1371], [2340, 1352], [2141, 1004], [2632, 1315], [2627, 1295], [2367, 1454], [2616, 1257]];
+const DEEP = [[2586, 1621], [2357, 1432], [2342, 1371], [2141, 1004], [2632, 1315], [2627, 1295]];
 
 // Doors that would open onto the house next door, a garage, a surveyed garden wall, a bed or a fence: x, z of the house's middle, x, z of the door that it does not get (`noDoor` in
 // ../extrude.js). It has or gets one elsewhere.
@@ -35,9 +35,9 @@ const NO_DOOR = [[2443, 1110, 2442, 1105], [2068, 1433, 2065, 1431], [2233, 1245
 export function settle(buildings) {
   for (const b of buildings) {
     if (b.mh) continue;
-    if (houseAt(LOW_STREET, b.r[0])) { b.under = houseAt(DEEP, b.r[0]) ? 3 : true; b.dips = 1; } // `dips`: steps down to the real ground
+    if (houseAt(LOW_STREET, b.r[0])) b.under = houseAt(DEEP, b.r[0]) ? 3 : true;
     const floor = houseAt(FLOORS, b.r[0]); // the ground floor as surveyed: they stood too low in the slope
-    if (floor) { b.floor = floor[2]; b.dips = 1; }
+    if (floor) b.floor = floor[2];
     const spot = houseAt(NO_DOOR, b.r[0]);
     if (spot) b.noDoor = spot.slice(2);
   }
