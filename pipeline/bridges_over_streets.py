@@ -16,6 +16,7 @@ from pack import write_layer  # noqa: E402
 # The name of the street below, its box x0, y0, x1, y1 in m, how far to each side of its middle the bridges reach, m: beyond the slopes, onto level ground; and how
 # high they lie above it, dm: "cl" of the street. With the usual room below, the trams would come down to the stop beside the cutting on a ramp, and its platforms were gone.
 CUTTINGS = [("Södra Sälöfjordsgatan", (-3860, 700, -3820, 760), 19.0, 43)]
+CLIMB = 600  # dm: longer footways are out on level ground for most of their way
 
 
 def line_of(s):
@@ -27,8 +28,9 @@ def within(s, box):
 
 
 def at_foot(s):
-    """A footway at the foot of the slope of one of CUTTINGS: level_streets.py lays it as level as a cycle path."""
-    return s.get("c") == "footway" and any(within(s, box) for _, box, *_ in CUTTINGS)
+    """A footway at the foot of the slope of one of CUTTINGS, or a short one that climbs out of it: level_streets.py lays it as even as a cycle path, or it would fall over the edge."""
+    ends = [{"p": s["p"][:2]}, {"p": s["p"][-2:]}]
+    return s.get("c") == "footway" and line_of(s).length < CLIMB and any(within(end, box) for end in ends for _, box, *_ in CUTTINGS)
 
 
 def over_cutting(s):
