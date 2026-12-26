@@ -339,6 +339,9 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 // T53
 // T54
 // T55
+import * as openPlaces from './open-places.js';
+import * as molndalCentre from './molndal-centre.js';
+import * as brannas from './brannas.js';
 // T56
 // T57
 // T58
@@ -428,6 +431,7 @@ const DISTRICTS = [
   // T53
   // T54
   // T55
+  openPlaces, molndalCentre, brannas,
   // T56
   // T57
   // T58

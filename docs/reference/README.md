@@ -100,6 +100,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [enerbacken.md](enerbacken.md) | Mölndal beyond the southern edge: five bent slabs of 1964 in yellow brick; history from the national register, doors from OpenStreetMap, heights guessed |
 | [lackareback.md](lackareback.md) | Mölndal beyond the south-eastern corner: villas, terraces, the new towers and cubes on the hills; outlines from open data, roofs off the photo of 2021, heights and walls mostly guesses |
 | [stensjon.md](stensjon.md) | Mölndal south of Lackarebäck: Stensjökyrkan from drawings and photos of the national register; 257 villas and blocks on outlines from open data, their looks guessed |
+| [molndal-centre.md](molndal-centre.md) | The middle of Mölndal, Kvarnbyn and Forsåker, z 5168 to 5960: mills, school, fire station, slabs and towers off oblique air photos and the owners' pages; outlines from open data, small houses by lot |
+| [brannas.md](brannas.md) | Mölndal south of the paper mill, z 5960 to 6750: works by the railway, the terraces of Kronogårdsgatan and Flintegatan off an oblique air photo; villas of Brännås by lot |
 | [kristinedal.md](kristinedal.md) | Mölndal beyond the south-eastern corner: the estate of 1964 in red brick, blue and white boards; one plan laid over 48 outlines, heights guessed |
 | [radasjon.md](radasjon.md) | Mölndal east of Kristinedal, down to the lake: 132 villas on outlines from open data, roofs off the photo of 2021 where it reaches, heights and walls guessed |
 | [radasjon-north.md](radasjon-north.md) | Mölndal north of Rådasjön: 80 villas and the boat club's hall on outlines from open data, roofs off the photo of 2021, heights and walls guessed |
