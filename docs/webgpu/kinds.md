@@ -34,5 +34,6 @@ text, `surfaceOf()` into the uniform `gSurface`).
 - Glass that is drawn over (car windscreens, balcony panes, canopies, terraces) is not drawn yet, so cars have no windscreen.
 - Water: no fading to the bed at its edges (no depth in the surface pass). Poseidon's and other fountains barely looked at.
 - Puddles are bright, sharp-edged patches at a low angle (their shape is `sky-wet.js`'s noise).
-- Street lamps light nothing yet, so wet and dry streets are black at night.
+- Night in rain looks right (lit windows run down the wet street). Merged with the lead's lamps; in that job the posts threw no light on the
+  ground, probably because it runs the old game with a new renderer. Not looked into.
 - A workbench job sees this only with `NEW = ['raster']` and `createAssembler(THREE)`, until the workbench is reloaded after the merge.
