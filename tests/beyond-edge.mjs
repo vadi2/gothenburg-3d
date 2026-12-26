@@ -46,7 +46,7 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
   }
   // None of them over water that the game has already, as the basins by Skatås.
   const known = readLayer('water').water.filter((w) => w.r).map((w) => flatToXZArray(w.r[0])), twice = lakes.filter(({ r }) => { const [q, n] = [flatToXZArray(r[0]), r[0].length / 2]; let x = 0, z = 0; for (let i = 0; i < 2 * n; i += 2) { x += q[i] / n; z += q[i + 1] / n; } return pointInRing(x, z, q) && known.some((k) => pointInRing(x, z, k)); });
-  check(!twice.length, `no lake out there lies over water of the city (${twice.length ? `${twice.length} do: run pipeline/far_lakes.py again` : 'none')}`);
+  check(!twice.length, `no lake out there lies over water of the city (${twice.length ? `${twice.length} do: run pipeline/far_lakes.py again` : 'none'})`);
   check(lakes.length > 80 && dry < spots * 0.02, `beyond the map ${lakes.length} lakes and ponds cover the ground under them (${(dry / spots * 100).toFixed(1)} % of it comes through)`);
   check(corners > 3000 && !hangs && buried < corners * 0.05, `and their shores lie on the ground (${hangs} of ${corners} corners hang in the air${where}, ${buried} are buried)`);
 }

@@ -122,7 +122,7 @@ export default {
         return !!d && (d.piece.d.major ? d.piece.a.h > 3 : !!d.piece.d.land && d.piece.a.h > 0.6);
       }
       if (c.kind !== 'water') return false;
-      if (c.data?.islands) return c.data.islands.some((ring) => pointInRing(x, z, ring)); // far-lakes.js: no bridges there
+      if (c.data?.islands) return c.data.islands.some((ring) => pointInRing(x, z, ring)) || !!ctx.nearestRoad(x, z, 1.5); // far-lakes.js: no bridges there, but a path along a shore
       if (!inWater(x, z)) return true; // islands: colliders only know the outer ring
       const p = ctx.player?.position;
       // Standing on the quay below a high bridge doesn't let you ride out over the water.

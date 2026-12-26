@@ -12,7 +12,7 @@
 //   ballast - missing between two tracks, or lying on a road, a bank or a sunken track, at one of twelve known places
 //   onBridges, inStreets - a tram track lies in ballast, asphalt or grass where the aerial photo shows another of them, at known places
 //   paving  - the asphalt of a tram track ends in a step beside the street, at one of three known places
-//   lakes   - a lake beyond the map is not there, does not stop the bike, or an island in it does
+//   lakes   - a lake beyond the map is not there, does not stop the bike or has no shore, or an island or a path in it does
 // Build first (npm run build). Usage: node tests/city.mjs [outDir]. Writes city-report.json.
 // run-all: 133 s
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -164,10 +164,19 @@ try {
     return { gone, keptMB: +(bytes / 1e6).toFixed(1), ballast, onBridges, inStreets, paving };
   }));
   await cdp.detach();
-  // Stora Delsjön, Svarte mosse, and an island in Delsjön: 1 where there should be water.
-  const lakes = await page.evaluate(() => {
+  // Stora Delsjön, Svarte mosse, an island in Delsjön, and a path along a shore: 1 where there should be water. Reeds grow on the shore beside the eye.
+  const lakes = await page.evaluate(async () => {
     const { ctx } = window.__game;
-    const wrong = [[4566, 2559, 1], [-4883, -2164, 1], [4436, 2751, 0]].filter(([x, z, wet]) => (ctx.blockedAt(x, z)?.kind === 'water') !== !!wet);
+    const wrong = [[4566, 2559, 1], [-4883, -2164, 1], [4436, 2751, 0], [4219, 4161.7, 0]].filter(([x, z, wet]) => (ctx.blockedAt(x, z)?.kind === 'water') !== !!wet);
+    const mode = ctx.mode;
+    ctx.mode = 'fly'; // keeps the bike off the camera
+    for (let i = 0; i < 200 && !ctx.stats.farShores; i++) {
+      ctx.camera.position.set(4436, ctx.heightAt(4436, 2751) + 3, 2751);
+      ctx._update(0.02);
+      await new Promise((done) => setTimeout(done, 30));
+    }
+    ctx.mode = mode;
+    if (!ctx.stats.farShores) wrong.push('no shore grows');
     return ctx.stats.farLakes > 80 && ctx.scene.getObjectByName('far-lakes') ? wrong : [...wrong, `${ctx.stats.farLakes} lakes are drawn`];
   });
 
