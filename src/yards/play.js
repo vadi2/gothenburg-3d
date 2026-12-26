@@ -7,6 +7,7 @@ import { SORTS, PAINTS } from './play-models.js';
 import { isPlikta, plikta } from './plikta.js';
 import { hogsboPlay, yardThings } from './hogsbo-play.js';
 import { nurseryThings, skarPlay } from './skar-play.js';
+import { skalltorpPlay } from './skalltorp-play.js';
 import { slattaPlay } from './slatta-damm-play.js';
 import { kalltorpNursery, kalltorpPlay } from './kalltorp-play.js';
 import { karralundPlay } from './karralund-play.js';
@@ -39,7 +40,7 @@ const TRIES = 60, BESIDE = 30; // so many of them close to the first thing, wher
 export function* placePlay(ctx, landuse) {
   // Seen on photos; some stand where the map has no playground. One that it has, or a kindergarten, with one of these things in it gets nothing invented, nor
   // timbers round the map's outline, which the photo's differs from. A kindergarten's fence stays.
-  const seen = [...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...kalltorpPlay(ctx), ...karralundPlay(ctx), ...harlandaPlay(ctx), ...toltorpYard(ctx), ...guldhedenPlay(ctx), toltorpWestPlay(ctx), ...johannebergYard(ctx), ...krokslattPlay(ctx), ...olofshojdPlay(ctx)], known = seen.flatMap((p) => p.things);
+  const seen = [...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...skalltorpPlay(ctx), ...kalltorpPlay(ctx), ...karralundPlay(ctx), ...harlandaPlay(ctx), ...toltorpYard(ctx), ...guldhedenPlay(ctx), toltorpWestPlay(ctx), ...johannebergYard(ctx), ...krokslattPlay(ctx), ...olofshojdPlay(ctx)], known = seen.flatMap((p) => p.things);
   const places = [], taken = new Grid(8), inDoorway = yield* doorways(ctx); // of the kindergarten
   // Playgrounds first: many a kindergarten has one of them in its yard.
   const areas = landuse.filter((a) => a.c === 'playground').concat(landuse.filter((a) => a.c === 'kindergarten'));

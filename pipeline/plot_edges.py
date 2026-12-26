@@ -11,7 +11,7 @@ Writes plot-edges.json: {district: {area: [x, y, x, y, ...], wall, blocks, fence
 blocks; steel: fences of steel mesh, a guess for those far from any villa; railing: of iron. Before the points of a wall, and of one of blocks, comes how high it stands over the
 ground, as the mean of both sides, because the game's hill runs smoothly from the one to the other.
 """
-import io, json, pathlib, sys, urllib.request
+import io, json, math, pathlib, sys, urllib.request
 
 import numpy as np
 import shapely, tifffile
@@ -89,6 +89,8 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "West of Grimmered": CLEARED,
     "Nya Varvet, eastern part": CLEARED,
     "Påvelund, eastern part": CLEARED,
+    # T65
+    "Skälltorp": CLEARED, "Skälltorp north": CLEARED, "Skälltorp top": CLEARED,
     # T69
     "Nya Varvet, western Hagen and Påvelund": CLEARED,
     # T51
@@ -140,6 +142,8 @@ FAR_WALLS = shapely.union_all([shapely.box(2218, 2500, 2290, 3450), shapely.Poin
 FAR_GARDENS = shapely.box(2385, 2850, 2490, 3075)  # its cottages: only their fences are of wood
 KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
 SHORTEST = 1.0  # m
+BY_STREET, CROSSES = 0.35, 2.4  # m: from the edge of a street of outskirts.js to a line beside it; how far a line that lies on one is moved at most
+RIBBONS = {"Skälltorp", "Skälltorp north", "Skälltorp top"}  # districts whose streets are those ribbons
 VILLA_KINDS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
 HOME_KINDS = VILLA_KINDS | {"apartments", "residential", "dormitory"}
 OWN = [(-655, -954, 25), (-814, -833, 20), (-130, -876, 20)]  # x, y, m: Dickson's house, the fountain on Järntorget and a café draw their own
@@ -379,6 +383,9 @@ def district(raw, out, name, land, houses, survey, next_door):
         smooth = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in SMOOTH])
         data["blocks"] = [g for g in data["wall"] if smooth.contains(g.centroid)]
         data["wall"] = [g for g in data["wall"] if not smooth.contains(g.centroid)]
+    if name in RIBBONS:
+        streets = shapely.STRtree([g.buffer(BY_STREET, join_style="mitre") for g in ribbons(out) if g.intersects(land)])
+        data = {kind: once(cut(beside(lines, streets), walls_of_houses, False), 0.3) for kind, lines in data.items()}  # moved ones may have come into a house, or onto another
     low = {}  # of walls that keep a height under LOW: id -> m
     if setting == INNER:
         measured = {id(g): wall_measures(g, height) for g in data["wall"]}
@@ -386,6 +393,35 @@ def district(raw, out, name, land, houses, survey, next_door):
         low = {id(g): measured[id(g)][0] for g in data["wall"] if FLUSH <= measured[id(g)][0] < LOW}
     high = lambda g: [round(10 * (low.get(id(g)) or min(HIGH, max(LOW, wall_height(g, height)))))]
     return {kind: [(high(g) if kind in ("wall", "blocks") else []) + flat(g) for g in sorted(data[kind], key=lambda g: g.coords[0])] for kind in ("wall", "blocks", "fence", "steel", "railing", "hedge")}
+
+
+def beside(lines, streets):
+    """The lines moved off the ribbons that outskirts.js draws for the streets beyond the old edge, which are not everywhere where the real ones are. What lies nearer the middle than CROSSES goes."""
+    out, most = [], [min(CROSSES, 0.85 * g.area / g.length) for g in streets.geometries]  # the second: nearly half the width of a narrow one
+    for g in lines:
+        along = np.unique(np.r_[np.linspace(0, g.length, math.ceil(g.length / 0.5) + 1), np.cumsum([0, *(math.dist(a[:2], b[:2]) for a, b in zip(g.coords, g.coords[1:]))])].round(3))
+        at = [g.interpolate(d) for d in along]
+        on = [streets.query(p, "within") for p in at]
+        if not any(map(len, on)):
+            out.append(g)
+            continue
+        run, before = [], None
+        for p, hits in zip(at, on):
+            q = p
+            for k in hits:
+                rim = streets.geometries[k].exterior
+                near = rim.interpolate(rim.project(q))
+                q = near if streets.geometries[k].contains(q) and near.distance(q) < most[k] else q
+            if len(streets.query(q.buffer(0.05), "within")):  # in the middle of a street, or pushed from one onto another
+                out += [shapely.LineString(run)] if len(run) > 1 else []
+                run, before = [], None
+                continue
+            # Two points that a corner has made change places: the second is one too many.
+            if not run or (q.x - run[-1][0]) * (p.x - before.x) + (q.y - run[-1][1]) * (p.y - before.y) > 0:
+                run.append((q.x, q.y, p.z))
+                before = p
+        out += [shapely.LineString(run)] if len(run) > 1 else []
+    return [g for g in (g.simplify(0.1) for g in out) if g.length >= SHORTEST]
 
 
 def flat(line):
