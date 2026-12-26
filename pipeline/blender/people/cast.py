@@ -1,5 +1,5 @@
 # The people built in Blender: body and face (targets of MakeHuman), skin, clothes, what is draped as cloth (None: its folds are modelled already),
-# and the colours for export.py. swing: how much a loose hem goes with the thigh under it rather than with both (0 to 1); combed: long hair whose picture runs from root to end, and how long its loose ends are (1: usual, .3: cut sharp); plain: shoes without coloured signs,
+# and the colours for export.py. swing: how much a loose hem goes with the thigh under it rather than with both (0 to 1); combed: long hair whose picture runs from root to end, and how long its loose ends are (1: usual, .3: cut sharp); sole: leather shoes, and the colour of the sole that is painted on them; plain: shoes without coloured signs,
 # and what lies in these parts of their picture (u0, v0 from the top, u1, v1) is painted over; even: how far
 # the light and dark of a picture are evened out; vest: a T-shirt under an open collar; bare: skin there, where the collar shows more than the neck; bib: how far down either goes (m); calm: how much of spots and freckles stays; knobs: colour of buttons that are black squares; dots: no dark spots under the buttons; curls: hair of tight curls, without loose locks; hem: how firmly a hem that would roll up is held in its place, and 1: it is tucked into the trousers;
 # short: sleeves that end above the elbow, so the arm is seen; long: metres of cloth added to a shirt that is too short; wide: how much wider it gets towards the hem (.16: 16%); iron: rounds of smoothing for the whole garment after it fell (3 take all folds away);
@@ -24,14 +24,14 @@ CAST = {
   face={'expression/units/caucasian/eyebrows-left-inner-up':.25,'expression/units/caucasian/eyebrows-right-inner-up':.3,'torso/torso-scale-horiz-decr':.45,'torso/torso-vshape-decr':.5,'arms/l-upperarm-shoulder-muscle-decr':1,'arms/r-upperarm-shoulder-muscle-decr':1,'torso/measure-shoulder-dist-decr':.35,'mouth/mouth-angles-up':.4,'head/head-rectangular':.4,'nose/nose-hump-incr':.35,'nose/nose-scale-vert-incr':.2,'chin/chin-width-incr':.3,'chin/chin-prominent-incr':.2,'cheek/l-cheek-volume-decr':.35,'cheek/r-cheek-volume-decr':.3,'eyes/l-eye-scale-decr':.35,'eyes/r-eye-scale-decr':.35,'eyes/l-eye-bag-incr':.4,'eyes/r-eye-bag-incr':.4,'mouth/mouth-scale-horiz-incr':.2,'nose/nose-trans-out':.03},
   skin='jartur69_middleage_slavic_male_with_genitals_and_beard',parts=[('high-poly','Eyes'),('eyelashes01','Eyelashes'),('eyebrow001','Eyebrows'),('teeth_base','Teeth'),('short02','Hair'),('mindfront_knitted_sweater_02','Clothes'),('mindfront_male_trousers_2','Clothes'),('mindfront_shoes_oxford_male','Clothes')],
   drape={'mindfront_knitted_sweater_02':dict(shrink=-.06,bend=4,tension=15,off=.007,mass=.35),'mindfront_male_trousers_2':None},
-  export=dict(eyes='blue',skin='#bd8a72',top='#2a3444',legs='#34363b',hair='#4b3a2c')),
+  export=dict(shoes='#4e3425',sole='#221d1a',eyes='blue',skin='#bd8a72',top='#2a3444',legs='#34363b',hair='#4b3a2c')),
  # About fifty: short ash blond hair going grey, patterned cardigan, wool trousers, ankle boots.
  'woman2':dict(name='woman_02', sex='f',
   macro=dict(gender=0.0,age=.7,muscle=.42,weight=.56,height=.56,proportions=.6,cupsize=.5,firmness=.4,race=dict(asian=.03,caucasian=.95,african=.02)),
   face={'expression/units/caucasian/eyebrows-left-inner-up':.3,'expression/units/caucasian/eyebrows-right-inner-up':.35,'arms/l-upperarm-shoulder-muscle-decr':.6,'arms/r-upperarm-shoulder-muscle-decr':.6,'head/head-round':.35,'nose/nose-hump-incr':.15,'nose/nose-width3-incr':.25,'mouth/mouth-scale-horiz-incr':.3,'mouth/mouth-upperlip-volume-decr':.3,'mouth/mouth-laugh-lines-in':.4,'mouth/mouth-angles-up':.4,'cheek/l-cheek-volume-incr':.2,'cheek/r-cheek-volume-incr':.25,'chin/chin-width-incr':.2,'eyes/l-eye-bag-incr':.4,'eyes/r-eye-bag-incr':.45,'eyes/l-eye-eyefold-down':.35,'eyes/r-eye-eyefold-down':.3},
   skin='onlytheghosts_middle_aged_eurasian_female',parts=[('high-poly','Eyes'),('eyelashes02','Eyelashes'),('eyebrow010','Eyebrows'),('teeth_base','Teeth'),('short01','Hair'),('mindfront_lusekofta','Clothes'),('toigo_wool_pants','Clothes'),('toigo_ankle_boots_male','Clothes')],
   drape={'mindfront_lusekofta':None,'toigo_wool_pants':None},
-  export=dict(eyes='bluegreen',skin='#c8937b',hair='#a08a6c',even=dict(hair=.45),vest='#1c1c1f',brows='#6b5743',legs='#2c2c30',shoes='#2a221d')),
+  export=dict(shoes='#5a4230',sole='#241f1c',eyes='bluegreen',skin='#c8937b',hair='#a08a6c',even=dict(hair=.45),vest='#1c1c1f',brows='#6b5743',legs='#2c2c30')),
  # In her twenties: dark ponytail, hooded jacket, straight jeans, white trainers.
  'woman3':dict(name='woman_03', sex='f',
   macro=dict(gender=0.0,age=0.48,muscle=.5,weight=.48,height=.5,proportions=.75,cupsize=.4,firmness=.6,race=dict(asian=.3,caucasian=.45,african=.25)),
@@ -45,7 +45,7 @@ CAST = {
   face={'expression/units/caucasian/eyebrows-left-inner-up':.3,'expression/units/caucasian/eyebrows-right-inner-up':.2,'torso/torso-vshape-decr':.6,'arms/l-upperarm-shoulder-muscle-decr':1,'arms/r-upperarm-shoulder-muscle-decr':1,'torso/measure-shoulder-dist-decr':.35,'head/head-square':.25,'nose/nose-volume-incr':.35,'nose/nose-hump-incr':.2,'nose/nose-point-width-incr':.3,'mouth/mouth-upperlip-volume-decr':.4,'mouth/mouth-laugh-lines-in':.4,'mouth/mouth-angles-up':.45,'ears/l-ear-scale-incr':.35,'ears/r-ear-scale-incr':.35,'neck/neck-double-incr':.3,'eyes/l-eye-bag-incr':.6,'eyes/r-eye-bag-incr':.55,'eyes/l-eye-eyefold-down':.4,'eyes/r-eye-eyefold-down':.5},
   skin='onlytheghosts_old_eurasian_male',parts=[('high-poly','Eyes'),('eyelashes01','Eyelashes'),('eyebrow001','Eyebrows'),('teeth_base','Teeth'),('short04','Hair'),('toigo_fisherman_sweater','Clothes'),('mindfront_male_trousers_2','Clothes'),('toigo_ankle_boots_male','Clothes')],
   drape={'toigo_fisherman_sweater':dict(shrink=-.06,bend=4,tension=15,off=.010,mass=.35,hem=.7),'mindfront_male_trousers_2':None},
-  export=dict(eyes='lightblue',skin='#c18e78',hair='#a9a59d',brows='#6f675c',top='#8d8370',even=dict(top=.6,hair=.3),legs='#33363c',shoes='#4a3324')),
+  export=dict(shoes='#5c3f2a',sole='#8c7658',eyes='lightblue',skin='#c18e78',hair='#a9a59d',brows='#6f675c',top='#8d8370',even=dict(top=.6,hair=.3),legs='#33363c')),
  # About thirty: short black curls, wine red sweater, dark blue trousers, trainers.
  'man3':dict(name='man_03', sex='m',
   macro=dict(gender=1.0,age=.53,muscle=.52,weight=.45,height=.56,proportions=.8,cupsize=.5,firmness=.5,race=dict(asian=.02,caucasian=.13,african=.85)),
@@ -66,7 +66,7 @@ CAST = {
   face={'expression/units/caucasian/eyebrows-left-inner-up':.3,'expression/units/caucasian/eyebrows-right-inner-up':.35,'arms/l-upperarm-shoulder-muscle-decr':.7,'arms/r-upperarm-shoulder-muscle-decr':.7,'head/head-round':.3,'nose/nose-volume-incr':.2,'nose/nose-point-down':.2,'mouth/mouth-upperlip-volume-decr':.5,'mouth/mouth-lowerlip-volume-decr':.3,'mouth/mouth-laugh-lines-in':.5,'mouth/mouth-angles-up':.5,'neck/neck-double-incr':.3,'eyes/l-eye-bag-incr':.6,'eyes/r-eye-bag-incr':.55,'eyes/l-eye-eyefold-down':.45,'eyes/r-eye-eyefold-down':.4},
   skin='onlytheghosts_old_eurasian_female',parts=[('high-poly','Eyes'),('eyelashes01','Eyelashes'),('eyebrow010','Eyebrows'),('teeth_base','Teeth'),('toigo_blunt_bob','Hair'),('janexx_old_female_sweater','Clothes'),('toigo_wool_pants','Clothes'),('mindfront_shoes_oxford_female','Clothes')],
   drape={'janexx_old_female_sweater':dict(shrink=-.05,bend=2,tension=12,off=.009,mass=.3),'toigo_wool_pants':None},
-  export=dict(eyes='bluegreen',skin='#c69079',bare=1,bib=.09,hair='#b4b0a8',brows='#8a8178',even=dict(top=1,hair=.4),top='#6a4256',legs='#3a3b40',combed=1)),
+  export=dict(shoes='#3c2827',sole='#1d1a1a',eyes='bluegreen',skin='#c69079',bare=1,bib=.09,hair='#b4b0a8',brows='#8a8178',even=dict(top=1,hair=.4),top='#6a4256',legs='#3a3b40',combed=1)),
  # In her twenties: black bob with a fringe, white T-shirt, straight jeans, trainers.
  'woman6':dict(name='woman_06', sex='f', short=1,
   macro=dict(gender=0.0,age=.49,muscle=.45,weight=.44,height=.56,proportions=.75,cupsize=.35,firmness=.6,race=dict(asian=.92,caucasian=.06,african=.02)),
@@ -87,7 +87,7 @@ CAST = {
   face={'expression/units/caucasian/eyebrows-left-inner-up':.2,'expression/units/caucasian/eyebrows-right-inner-up':.25,'torso/torso-vshape-decr':.6,'arms/l-upperarm-shoulder-muscle-decr':.8,'arms/r-upperarm-shoulder-muscle-decr':.8,'torso/measure-shoulder-dist-decr':.3,'head/head-square':.3,'nose/nose-volume-incr':.4,'nose/nose-width3-incr':.3,'mouth/mouth-laugh-lines-in':.35,'mouth/mouth-angles-up':.5,'cheek/l-cheek-volume-incr':.3,'cheek/r-cheek-volume-incr':.3,'neck/neck-double-incr':.4,'eyes/l-eye-bag-incr':.45,'eyes/r-eye-bag-incr':.5,'eyes/l-eye-eyefold-down':.3,'eyes/r-eye-eyefold-down':.35},
   skin='jartur69_old_slavic_male_with_genitals_and_beard',parts=[('high-poly','Eyes'),('eyelashes01','Eyelashes'),('eyebrow001','Eyebrows'),('teeth_base','Teeth'),('short04','Hair'),('namuhekam_male_polo_shirt','Clothes'),('mindfront_male_trousers_2','Clothes'),('mindfront_shoes_monk_strap_male','Clothes')],
   drape={'namuhekam_male_polo_shirt':None,'mindfront_male_trousers_2':None},
-  export=dict(swing=.3,knobs='#46536a',eyes='brownlight',skin='#bf866e',bare=1,bib=.2,hair='#6d6760',brows='#574c43',top='#39495e',legs='#5a5347',shoes='#3a2a20')),
+  export=dict(shoes='#4d3322',sole='#1f1b19',swing=.3,knobs='#46536a',eyes='brownlight',skin='#bf866e',bare=1,bib=.2,hair='#6d6760',brows='#574c43',top='#39495e',legs='#5a5347')),
  # About thirty: black hair, light blue shirt over a T-shirt, sand-coloured trousers, trainers.
  'man6':dict(name='man_06', sex='m',
   macro=dict(gender=1.0,age=.55,muscle=.52,weight=.5,height=.5,proportions=.7,cupsize=.5,firmness=.5,race=dict(asian=.25,caucasian=.6,african=.15)),

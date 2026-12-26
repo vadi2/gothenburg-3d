@@ -25,12 +25,13 @@ const STRIDE = 1.42;                    // as in people.js: metres per turn of g
 // What can be dyed without looking odd. look: [hair style, top, legs] of the built figure,
 // by the names in people-body.js. sporty: may go for a run. coat: colour of what is worn over a shirt; only that is dyed. boots: up to where they reach, m.
 // dress: one piece; how far down it goes in the picture of the legs. sleeved: cloth of the hue of skin, which its place in the picture tells apart; 2: with a bare chest.
+// scarf: hangs over the shoulders, where straps would stick out of it.
 // hair: its place in hair.webp (see pipeline/hair_masks.py) and its colour; not where it is a scarf, shaved, grey, or black curls. male_03 keeps his jacket: its shirt has the same hue.
 const CAST = {
   female_01: { top: 1, legs: 1, hair: [0, '#956d48'], look: ['TAIL', 'TEE', 'JEANS'] },
   female_04: { top: 1, legs: 1, boots: 0.34, sleeved: 2, hair: [1, '#b99364'], look: ['BUN', 'OPEN', 'TROUSERS'] },
   female_05: { top: 1, legs: 1, coat: '#d9a89e', sleeved: 1, hair: [2, '#18110e'], look: ['BOB', 'OPEN', 'JEANS'] },
-  female_06: { top: 1, dress: 1, look: ['LONG', 'COAT', 'TROUSERS'] },
+  female_06: { top: 1, dress: 1, scarf: 1, look: ['LONG', 'COAT', 'TROUSERS'] },
   female_07: { top: 1, legs: 1, coat: '#34221b', boots: 0.34, hair: [3, '#301e14'], look: ['TAIL', 'OPEN', 'JEANS'] },
   female_09: { top: 1, legs: 1, coat: '#5e5142', hair: [4, '#3c281c'], look: ['BUN', 'COAT', 'TROUSERS'] },
   female_11: { top: 1, dress: 0.68, boots: 0.34, hair: [5, '#1a130f'], look: ['BUN', 'SWEATER', 'SKIRT'] },
@@ -146,7 +147,7 @@ const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.5), fineShirt = vec
       bool fineIn(vec4 r) { return vMapUv.x > r.x && vMapUv.y > r.y && vMapUv.x < r.z && vMapUv.y < r.w; }`;
 // Skin lets light through: towards the edge of the shadow it turns red. For each light by itself, a street lamp as well as the sun.
 const throughSkin = (chunk) => chunk.replace('reflectedLight.directDiffuse += irradiance *', `// red falls off late, blue early; all reach nothing at the edge, where the shadow map cuts
-	reflectedLight.directDiffuse += pow(vec3(dotNL), mix(vec3(1.0), vec3(0.66, 0.94, 1.08), bareSkin)) * directLight.color *`);
+	reflectedLight.directDiffuse += pow(vec3(dotNL), mix(vec3(1.0), vec3(0.8, 0.96, 1.04), bareSkin)) * directLight.color *`);
 
 const lum = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
 
@@ -225,6 +226,10 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
           vec3 dyedCloth = dye * min(l, 1.9);
           ${fine ? 'photo.rgb = mix(photo.rgb, dyedCloth, cloth * 0.9);' : `dyedCloth /= 1.0 + max(max(dyedCloth.r, dyedCloth.g), dyedCloth.b) * 0.25; // folds of white cloth are not lost in white
           photo.rgb = mix(photo.rgb, dyedCloth, cloth * 0.97); bareSkin *= 1.0 - cloth;`}
+        }
+        if (bareSkin > 0.0) { // skin in the pictures is up to twice as orange as measured skin, necks most of all: red over green is about 1.7 there, more on lips and ears
+          float grey = dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), red = photo.r / max(photo.g, 0.001), least = min(red, 1.5 + max(red - 1.5, 0.0) * 0.4);
+          photo.rgb = mix(photo.rgb, mix(vec3(grey), photo.rgb, grey * (least - 1.0) / max(photo.r - least * photo.g + grey * (least - 1.0), 1e-4)), bareSkin * step(1.5, red));
         }
         ${fine ? '' : `if (!kit && vHair.r >= 0.0 && vMapUv.x > 0.6667 && vEye.x < 0.5) {
           vec2 at = vec2(vMapUv.x - 0.6667, vMapUv.y) * vec2(3.0, 2.0); // 0 to 1 in the picture of the head; the locks lie below it
@@ -374,7 +379,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1, hair = e.hair && r(6.17) < 0.65 ? pick(e.hairDyes, 8.53) : -1;
     p.scan = { e, scale: e.child ? (p.size * 1.75) / e.tall : 0.965 + 0.065 * r(11.3), row: -1, seen: 0, wait: 0, clip: null, was: null, mix: 1,
       walk: `${e.sex}_walk${1 + ((r(2.9) * set.walks) | 0)}`, dye: [top, legs, hair], bag: 0, bagColour: 0, carry: 0, say: 0, sip: 0, idle: 0, heeds: 0, bored: 0, turn: 0, face: null };
-    p.scan.bag = running ? 0 : p.flags & 4 ? PACK : p.flags & 1 ? BAG : p.flags & 2 ? TOTE : 0;
+    p.scan.bag = running ? 0 : p.flags & 5 && e.scarf ? TOTE : p.flags & 4 ? PACK : p.flags & 1 ? BAG : p.flags & 2 ? TOTE : 0;
     if (p.scan.bag) p.scan.bagColour = pick(BAGS[p.scan.bag], 13.7);
     const { photo } = e;
     return { size: (p.scan.scale * e.tall) / 1.75, look: e.look, shirt: worn(top < 0 ? int(photo.top) : top), trousers: worn(legs >= 0 ? legs : e.dress && top >= 0 ? top : int(photo.legs)), skin: int(photo.skin), hair: hair < 0 ? int(photo.hair) : hair };
