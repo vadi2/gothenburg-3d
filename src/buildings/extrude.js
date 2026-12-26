@@ -2,7 +2,7 @@
 import { cladding, fieldsOf, onBand, onField, stairLine } from './clad.js';
 import { wallOpenings, passageHeight } from '../features/passages.js';
 import {
-  TILE, STONE, LAMELLA, INDUSTRY, WOOD, LANDSHOVDING, ROOF_FLAT, CHURCH, MODERN, FRESH, ROOF_METAL, ROOF_TILE, PLAIN, FLOOR, BAY, baysOf, F_BRICK,
+  TILE, STONE, LAMELLA, INDUSTRY, WOOD, LANDSHOVDING, ROOF_FLAT, CHURCH, MODERN, FRESH, ROOF_METAL, ROOF_TILE, PLAIN, SMOOTH, FLOOR, BAY, baysOf, F_BRICK,
   TIGHT, TIGHT_BAY, SOBER, WALL, F_RAISED, GARAGE_DOORS, SHED_DOOR, DOOR_SHIFT, ENTRANCES, ROOF_GLASS, DORMER, DORMER_FRONT,
 } from './styles.js';
 import {
@@ -1237,8 +1237,8 @@ export const extruder = {
       t.setColor(wall); t.setFac(CHURCH, seed, Math.round(wallTop / 11), flags);
       drum(t, cx, cy, 4, turn, R, bottom, R, y0, base);
       cornice.copy(wall).lerp(soffitCol, 0.5);
-      t.setColor(cornice); t.setFac(PLAIN, seed, 1, F_RAISED);
-      drum(t, cx, cy, 4, turn, R + 0.5, y0 - 0.6, R + 0.5, y0 + 0.3, y0);
+      t.setColor(cornice); t.setFac(SMOOTH, seed, 1, F_RAISED);
+      drum(t, cx, cy, 4, turn, R + 0.5, y0 - 0.6, R + 0.5, y0 + 0.3, base);
       lid(t, cx, cy, 4, turn, R + 0.5, y0 + 0.3);
       cap.set(s.cap); t.setColor(cap); t.setFac(ROOF_METAL, seed, 0, 0);
       const o = hw / Math.cos(Math.PI / 8); // an octagon as wide as the tower
