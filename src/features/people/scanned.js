@@ -160,9 +160,9 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
   const coat = linear(own.coat ?? person.top);
   const uniforms = { ...grips, uBones: bones, uNight: night, uWet: wet, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
     uLum: { value: new THREE.Vector3(lum(coat), lum(linear(person.legs)), lum(skin)) },
-    uCoat: { value: coat }, uCoatOnly: { value: own.coat ? 1 : 0 }, uBoots: { value: own.boots ?? 0 }, uDress: { value: own.dress ?? 0 }, uSleeved: { value: own.sleeved ?? 0 },
+    uCoat: { value: coat }, uCoatOnly: { value: own.coat ? 1 : 0 }, uBoots: { value: own.boots ?? 0 }, uDress: { value: own.dress ?? 0 }, uSleeved: { value: own.sleeved ?? 0 }, uSkirt: { value: own.look[2] === 'SKIRT' ? 1 : 0 },
     // Where the trousers lie in the picture of a Rocketbox person: left of x and right of y; below z for women and girls, above it for men and boys.
-    uLegs: { value: person.sex === 'f' ? new THREE.Vector4(0.215, 0.45, 0.545, 1) : new THREE.Vector4(0.2, 0.472, 0.43, -1) }, uHips: { value: person.tall * 0.62 }, uHead: { value: own.hair ? own.hair[0] : 0 }, uHairLum: { value: own.hair ? lum(linear(own.hair[1])) : 1 } };
+    uLegs: { value: person.sex === 'f' ? new THREE.Vector4(0.215, 0.45, 0.545, 1) : new THREE.Vector4(0.2, 0.472, 0.43, -1) }, uHips: { value: person.tall * 0.62 }, uHead: { value: own.hair ? own.hair[0] : -1 }, uHairLum: { value: own.hair ? lum(linear(own.hair[1])) : 1 } };
   const darkHands = !fine && lum(skin) < 0.2;
   photo ||= NO_PHOTO;
   const look = { name: 'people-scanned', map: texture.map, side: THREE.DoubleSide };
@@ -192,7 +192,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
       varying vec2 vEye; // is it an eye, and how high up on it
       ${darkHands ? 'varying float vHand; // 1 on hands and fingers' : ''}
       varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vHair;
-      uniform float uNight, uWet, uCoatOnly, uBoots, uDress, uSleeved, uHips, uHairLum, uHead; uniform sampler2D uHairs; uniform vec2 uSkin; uniform vec3 uLum, uCoat; uniform vec4 uLegs;
+      uniform float uNight, uWet, uCoatOnly, uBoots, uDress, uSleeved, uSkirt, uHips, uHairLum, uHead; uniform sampler2D uHairs; uniform vec2 uSkin; uniform vec3 uLum, uCoat; uniform vec4 uLegs;
       ${photo.glsl}
       ${KIT_FRAGMENT}`)
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
@@ -225,17 +225,19 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
           }`}
           vec3 dyedCloth = dye * min(l, 1.9);
           ${fine ? 'photo.rgb = mix(photo.rgb, dyedCloth, cloth * 0.9);' : `dyedCloth /= 1.0 + max(max(dyedCloth.r, dyedCloth.g), dyedCloth.b) * 0.25; // folds of white cloth are not lost in white
-          photo.rgb = mix(photo.rgb, dyedCloth, cloth * 0.97); bareSkin *= 1.0 - cloth;`}
+          photo.rgb = mix(photo.rgb, dyedCloth, cloth * 0.97); bareSkin *= 1.0 - cloth;
+          if (uSkirt > 0.5 && !upper && vScan.x > uBoots) bareSkin = max(bareSkin, smoothstep(0.02, 0.08, photo.r) * smoothstep(1.8, 2.0, photo.r / max(photo.g, 0.001))); // knees and shins are redder than the face`}
         }
+        float hair = 0.0;
+        ${fine ? '' : `if (!kit && uHead >= 0.0 && vMapUv.x > 0.6667 && vEye.x < 0.5) {
+          vec2 at = vec2(vMapUv.x - 0.6667, vMapUv.y) * vec2(3.0, 2.0); // 0 to 1 in the picture of the head; the locks lie below it
+          hair = at.y > 1.0 ? 1.0 : textureLod(uHairs, (vec2(mod(uHead, 5.0), floor(uHead / 5.0)) + clamp(at, 0.005, 0.995)) / vec2(5.0, 4.0), 0.0).g;
+        }`}
         if (bareSkin > 0.0) { // skin in the pictures is up to twice as orange as measured skin, necks most of all: red over green is about 1.7 there, more on lips and ears
           float grey = dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), red = photo.r / max(photo.g, 0.001), least = min(red, 1.5 + max(red - 1.5, 0.0) * 0.4);
-          photo.rgb = mix(photo.rgb, mix(vec3(grey), photo.rgb, grey * (least - 1.0) / max(photo.r - least * photo.g + grey * (least - 1.0), 1e-4)), bareSkin * step(1.5, red));
+          photo.rgb = mix(photo.rgb, mix(vec3(grey), photo.rgb, grey * (least - 1.0) / max(photo.r - least * photo.g + grey * (least - 1.0), 1e-4)), bareSkin * (1.0 - hair) * step(1.5, red));
         }
-        ${fine ? '' : `if (!kit && vHair.r >= 0.0 && vMapUv.x > 0.6667 && vEye.x < 0.5) {
-          vec2 at = vec2(vMapUv.x - 0.6667, vMapUv.y) * vec2(3.0, 2.0); // 0 to 1 in the picture of the head; the locks lie below it
-          float hair = at.y > 1.0 ? 1.0 : textureLod(uHairs, (vec2(mod(uHead, 5.0), floor(uHead / 5.0)) + clamp(at, 0.005, 0.995)) / vec2(5.0, 4.0), 0.0).g;
-          photo.rgb = mix(photo.rgb, vHair * min(pow(dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)) / uHairLum, 0.8), 2.2), hair * 0.92);
-        }`}
+        if (vHair.r >= 0.0) photo.rgb = mix(photo.rgb, vHair * min(pow(dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)) / uHairLum, 0.8), 2.2), hair * 0.92);
         // The pictures have black clothes and shoes at 1% and less. Real black cloth sends back 3 to 5%, and its folds can be seen.
         cloth_ = !kit && vEye.x <= 0.5 && (vMapUv.x < 0.6667${fine ? ' || fineIn(fineShirt)' : ''}) ? (1.0 - bareSkin)${darkHands ? ' * (1.0 - smoothstep(0.3, 0.6, vHand) * smoothstep(1.15, 1.4, photo.r / max(photo.g, 0.001)))' : ''} : 0.0; // the back of a dark hand has the hue of brown cloth; a black cuff is less red
         float dark = max(dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.002);

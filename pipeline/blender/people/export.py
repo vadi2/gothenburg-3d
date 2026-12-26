@@ -241,8 +241,8 @@ for o in O:
     if spot == 'hair' and 'hair' in more: a = p.getchannel('A'); p = curls(p) if 'curls' in more else dye(p, 'hair').convert('RGBA'); p.putalpha(a)
     paste(p, spot)
     if nn and spot in ('shoes', 'hair'): paste(picture(nn, 'RGB'), spot, on=normal)
-    if spot == 'shoes' and 'sole' in more: leather(nn)
     elif spot == 'hair': paste(bumps(p.convert('RGB'), .03), spot, on=normal)
+    if spot == 'shoes' and 'sole' in more: leather(nn)
 
 def wipe():
     """What no triangle shows (a signature, a web address) goes, in each part of the picture."""
