@@ -85,7 +85,7 @@ export default {
       return false;
     };
     const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onSquare(x, z) && !onTrack(x, z) && !(ctx.trackBedAt?.(x, z) > 0) && !onEdge(x, z) && !ctx.nearestRoad(x, z, 12, high)
-      && !(ctx.nearestRoad(x, z, 13.1) && WIDTHS.some(([w, like]) => ctx.nearestRoad(x, z, w / 2 + CLEAR, like)));
+      && !(ctx.nearestRoad(x, z, 13.1) && WIDTHS.some(([w, like]) => ctx.nearestRoad(x, z, w / 2 + CLEAR, like))) && !(ctx.streetDetails?.pavedAt?.(x, z) > 0);
     const tuftsIn = (bx, bz) => {
       const out = [], n = Math.round(BLOCK / STEP);
       if (!wild((bx + 0.5) * BLOCK, (bz + 0.5) * BLOCK, BLOCK * 0.75)) return out;
@@ -101,12 +101,15 @@ export default {
       return out;
     };
 
-    let bays = ctx.baysAt, beds = ctx.trackBedAt;
+    let bays = ctx.baysAt, beds = ctx.trackBedAt, pavements = ctx.streetDetails?.pavedAt;
     const at = new THREE.Vector2(Infinity, 0), blocks = new Map(), to = level.reach + MOVE;
     const m = new THREE.Matrix4(), pos = new THREE.Vector3(), size = new THREE.Vector3(), turn = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), colour = new THREE.Color();
     ctx.onUpdate((dt) => {
       if (!terrain.woodAt || !ctx.trees) return;
-      if (bays !== ctx.baysAt || beds !== ctx.trackBedAt) { bays = ctx.baysAt; beds = ctx.trackBedAt; blocks.clear(); at.x = Infinity; } // car parks and the ballast between tracks are laid out later
+      if (bays !== ctx.baysAt || beds !== ctx.trackBedAt || pavements !== ctx.streetDetails?.pavedAt) { // car parks, the ballast between tracks and the pavements are laid out later
+        bays = ctx.baysAt; beds = ctx.trackBedAt; pavements = ctx.streetDetails?.pavedAt;
+        blocks.clear(); at.x = Infinity;
+      }
       if (!edges && ctx.plotEdges) { listEdges(); blocks.clear(); at.x = Infinity; }
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { mesh.visible = false; at.x = Infinity; return; }
