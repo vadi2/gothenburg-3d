@@ -338,6 +338,9 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 import * as hokallaEast from './hokalla-east.js';
 // T52
 // T53
+import * as bifrostSouth from './bifrost-south.js';
+import * as solangen from './solangen.js';
+import * as aby from './aby.js';
 // T54
 // T55
 import * as openPlaces from './open-places.js';
@@ -356,6 +359,8 @@ import * as jarnbrottVillas from './jarnbrott-villas.js';
 import * as eklandaWest from './eklanda-west.js';
 import * as langeberg from './langeberg.js';
 // T63
+import * as eklanda from './eklanda.js';
+import * as fassberg from './fassberg.js';
 // T64
 import * as mappedFar from './mapped-far.js';
 // T65
@@ -429,6 +434,9 @@ const DISTRICTS = [
   hokallaEast,
   // T52
   // T53
+  bifrostSouth,
+  solangen,
+  aby,
   // T54
   // T55
   openPlaces, molndalCentre, brannas,
@@ -445,6 +453,8 @@ const DISTRICTS = [
   eklandaWest, // before onnered, which takes every row beyond the map
   langeberg,
   // T63
+  eklanda,
+  fassberg,
   // T64
   mappedFar, // only looks
   // T65
