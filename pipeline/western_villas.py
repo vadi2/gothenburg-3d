@@ -36,6 +36,7 @@ import far_layers
 import measure_heights as heights
 from far_houses import lists, of_areas
 import roof_colours
+from far_tanks import round_ones
 from unsurveyed import LOW as SHEDS, Unsurveyed
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -339,9 +340,12 @@ def main(raw, data, only=None):
         taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.LineString(o)) < 60]
         homes_here = [t for t in taken if t.area >= HOME]
         used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], {(x, z): hand for x, z, *hand in seen_here}
-        works = PLACES.parent / "works" / f"{name}.json"  # a place of works and shops, see works_ground.py: what a house is there that "seen" does not name
-        rest = json.loads(works.read_text()).get("rest") if works.exists() else None
+        works = PLACES.parent / "works" / f"{name}.json"  # a place of works and shops, see works_ground.py: what a house is there that "seen" does not name; tanks are far_tanks.py's
+        said = json.loads(works.read_text()) if works.exists() else {}
+        rest = said.get("rest")
         queue, whole = [], set()  # a roof, its corners with their heights (of `more` only how high the eaves are above the ground, m), and what is said of it by hand; the outlines that CUT has
+        if said.get("tanks"):
+            whole.update(k for ks, *_ in round_ones(shapes) for k in ks)
         middle = lambda p: ((p.bounds[0] + p.bounds[2]) / 2, -(p.bounds[1] + p.bounds[3]) / 2)
         for middles, courts, cuts, tops, hand in cut_here:
             mine_too = [k for k, p in enumerate(shapes) if p.area > 60 and any(math.dist((p.centroid.x, -p.centroid.y), m) < 4 for m in middles)]
