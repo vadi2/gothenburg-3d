@@ -184,7 +184,9 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
   for (let i = 0; i < N; i++) { const [x, z] = at(i); lumps.setMatrixAt(i, new THREE.Matrix4().makeScale(12, 10, 12).setPosition(x, 0, z)); }
   lumps.boundingSphere = new THREE.Sphere(new THREE.Vector3(300, 0, 300), 430);
   const t0 = performance.now(), taken = await takenAt(data, new Map([[0, { pitched: [[9000, 0, 12, 4, 0, 0, 0, 8], [3800, 0, 12, 4, 0, 0, 0, 8]], flat: [], tanks: [] }]]), out, async () => {}), spent = performance.now() - t0;
-  check(taken(9000, 3) && !taken(9000, 40), 'a house that is too far out to be a wall is known as one');
+  check(taken(9000, 3) && taken(9006.5, 0) && !taken(9000, 6) && !taken(9000, 40), 'a house that is too far out to be a wall is known as one, in its own shape');
+  const turned = await takenAt({ ...data, streets: 0 }, new Map([[0, { pitched: [[9000, 0, 60, 4, 0, 0, Math.PI / 6, 10]], flat: [], tanks: [] }]]), out, async () => {});
+  check(turned(9000 + 28 * Math.cos(Math.PI / 6), -28 * Math.sin(Math.PI / 6)) && !turned(9000 + 28 * Math.cos(Math.PI / 6), 28 * Math.sin(Math.PI / 6)), 'and turned as it is drawn');
   let onLine = 0, middles = 0; // of the mapped streets, wherever they are
   for (let s = 0, first = 0; s < data.streets; first += data.way.count[s++]) for (let i = 1; i < data.way.count[s]; i++) {
     const [x, z] = [[data.way.x, data.x0], [data.way.z, data.z0]].map(([v, from]) => from + (v[first + i - 1] + v[first + i]) / 2 * data.unit);
