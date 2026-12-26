@@ -27,7 +27,7 @@ const LIMITS = {
   'thing inside another': 0, 'post in a guard rail': 0, 'thing on a track': 0, 'masts side by side': 2,
   'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'house above the ground': 0, 'building in the water': 0, 'buildings overlap': 7,
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
-  'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
+  'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0, 'pole over the water': 0,
   'lamp on the kerb': 30, 'mast on the kerb': 21, // or up to 0.6 m into the street. 17 and 11 on 25 December: a wall or another carriageway right behind them, or a track
   'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'tree in a cutting': 0, 'far tree where one rides': 0, 'tree crown in a house': 14, // 4 on 26 December: stems by the parking deck at (704, 2338), which is drawn 1.8 m narrower than the map has it
   'stop on a street': 0, 'mast on a street': 0,
@@ -183,6 +183,10 @@ try {
         if (hit === 'building') list.push([`${kind} inside a building`, x, z]);
         else if (hit === 'water') list.push([`${kind} in the water`, x, z]);
         else if (hit === 'terrace') list.push(['thing inside a terrace', x, z, kind]);
+        if ((kind === 'signal' || kind === 'sign') && ctx.bridges.inWater(x, z)) { // blockedAt, which inside() asks, lets riders half a metre past the railing and round the end of a bridge
+          const on = ctx.bridges.deckAt(x, z, Infinity);
+          if (!on?.drawn && !on?.wedge) list.push(['pole over the water', x, z, kind]);
+        }
         if (item.kerb) { // parked along a street: both ends right at its kerb, so that there is room to pass and it blocks no other street
           for (const e of [-2, 2]) {
             const q = ctx.nearestRoad(x + Math.sin(item.rot) * e, z + Math.cos(item.rot) * e, 8, isStreet), inset = q ? q.seg.width / 2 - q.dist : 0;
