@@ -18,7 +18,7 @@ x -4960 to -4500, z -1500 to -1000. Until 26 December the game drew plain boxes 
 
 ## The ground
 
-Lanes, paths and 326 bays are OpenStreetMap's (`python3 -I pipeline/far_osm_ground.py RAW_DIR public/data mistralen -4960 -1500 -4500 -1000`), how full each row stands is read off the photo of 2025. By hand in `src/yards/far/mistralen.js`, off the same photo: the rows of nine car parks whose bays the map lacks, five sand yards and the green rubber round the slide. Which things stand on them is a guess.
+Lanes, paths and 326 bays are OpenStreetMap's (`python3 -I pipeline/far_osm_ground.py RAW_DIR public/data mistralen -4960 -1500 -4500 -1000`), how full each row stands is read off the photo of 2025. By hand in `src/yards/far/mistralen.js`, off the same photo: nine rows of bays that the map lacks, five sand yards and the green rubber round the slide. Which things stand on them is a guess.
 
 ## Read elsewhere
 

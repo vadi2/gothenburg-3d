@@ -28,7 +28,7 @@ LON, LAT, PER_DEGREE = 11.9668, 57.7072, 111320  # Gustaf Adolfs torg, as in bui
 AROUND = 30  # m round the boxes that are fetched too
 TILE = 0.008  # degrees: the API gives no more than 50,000 points at a time
 LAID = {"unclassified": 8, "residential": 5.5, "living_street": 5.5}  # m wide, the streets that are laid here; the first with its pavement, as measured on the photo of Norra Långebergsgatan
-DRAWN = 6  # m: a street of outskirts.bin that lies so near is the same one
+DRAWN = 4  # m: a street of outskirts.bin that lies so near is the same one
 CARS = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"}
 SERVICE, AISLE, WALK, SLAB = 3.6, 5.6, 2.4, 1.2  # m wide
 LOOSE = {"gravel", "fine_gravel", "compacted", "unpaved", "pebblestone"}
@@ -232,7 +232,8 @@ def main(raw, data, name):
     listed = json.loads(path.read_text(encoding="utf-8"))
     houses = [shapely.make_valid(shapely.Polygon(np.reshape(b["r"], (-1, 2)) / 10)) for b in listed]
     others = elsewhere(data, path, area)
-    solid, area = shapely.union_all([*houses, others]), area.difference(others.intersection(area).buffer(DONE))
+    solid, whole = shapely.union_all([*houses, others]), area
+    area = area.difference(shapely.union_all([p for p in shapely.get_parts(others) if area.contains(p.centroid)]).buffer(DONE))  # houses past the edge have their yards on their own side
     streets, laid, service, aisles, walks, loose, stones, lots, play, hedges, lines, spaces = ([] for _ in range(12))
     mapped = ways(raw, name, area)
     beside = shapely.union_all([shapely.LineString(line).buffer(BESIDE) for tags, line in mapped if tags.get("highway") in CARS])
@@ -335,7 +336,7 @@ def main(raw, data, name):
     path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in listed) + "\n]\n", encoding="utf-8")
     ground = lambda shape, *over: shape.intersection(area).difference(shapely.union_all([solid, *over]))
     asphalt = ground(asphalt, road.buffer(-0.5))
-    paved = shapely.union_all([asphalt, ground(shapely.union_all(laid))]).buffer(0.25, join_style="mitre").buffer(-0.25, join_style="mitre").difference(solid)  # cars and hedges below keep off the streets, so they ask `asphalt`
+    paved = shapely.union_all([asphalt, shapely.union_all(laid).intersection(whole)]).buffer(0.25, join_style="mitre").buffer(-0.25, join_style="mitre").difference(solid)  # cars below keep off the streets, so they ask `asphalt`
     slabs = ground(shapely.union_all(slabs), paved)
     gravel = ground(shapely.union_all(loose), paved, slabs)
     sand = ground(shapely.union_all([*play, riding]), paved, slabs, gravel)
@@ -352,7 +353,7 @@ def main(raw, data, name):
             free, inner = lot.intersection(asphalt).difference(solid.buffer(0.3)), [a for a in aisles if a.intersection(lot).length > 8]
             rows += [written(r) for r in (inner and along(free, inner) or bays(free))]
     for i, p in enumerate(p for p in play if area.contains(p.centroid) and p.area > 25):
-        room, placed = p.buffer(-1.5).difference(solid.buffer(2)), []
+        room, placed = p.buffer(-1.5).difference(shapely.union(solid.buffer(2), paved.buffer(1))), []
         for k in range(min(4, 1 + int(p.area // 90))):
             free = room.difference(shapely.union_all([shapely.Point(q).buffer(5.6) for q in placed]))
             if free.is_empty:
@@ -368,7 +369,7 @@ def main(raw, data, name):
     near = shapely.union_all(houses).buffer(GARDEN)
     stop = shapely.union_all([known.buffer(12), road.buffer(0.5), asphalt.buffer(0.4), slabs.buffer(0.5), gravel.buffer(0.4), solid.buffer(0.5)])
     kept = [g for h in made for g in shapely.get_parts(h.intersection(near).difference(stop)) if g.length > 3]
-    real = [g for h in hedges for g in shapely.get_parts(h.difference(shapely.union_all([asphalt, slabs, solid.buffer(0.4)]))) if g.length > 1.5]
+    real = [g for h in hedges for g in shapely.get_parts(h.difference(shapely.union_all([paved, slabs, solid.buffer(0.4)]))) if g.length > 1.5]
     hedge = [[[round(x, 1), round(-y, 1)] for x, y in g.simplify(0.2).coords] for g in real + kept]
 
     trees = felled(types.SimpleNamespace(data=data), shapely.union_all([paved, solid.intersection(area)]))
