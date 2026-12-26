@@ -196,6 +196,16 @@ List `pipeline/grimmered-hill.json`, looks `src/buildings/districts/grimmered-hi
 - **Simpler than it is:** the north-western end of the block at -4130,5790 is a gable; here it is a hip.
 - **The ground of the game** is 2 to 6 m lower than the survey's in the yards (-4180,5761: 30 for 36 m; -4286,5837: 31 for 36) and 2 to 5 m higher at -4117,5879 (38 for 34) and -4096,5918 (37 for 32). So the floors are set by hand (`floor`, `exact`). The street over the hill, -4138,5690 to -4003,5825, is only a strip of asphalt here: it is missing among the streets.
 
+## Guldringen's western half and Beryllgatan, x -4960 to -4490, z 5168 to 5725 (T69, 26 December)
+List `pipeline/guldringen-west.json`, looks `src/buildings/districts/guldringen-west.js`: 140 houses, garages and sheds.
+
+- **Measured:** outlines and eaves. The raised corners of Beryllgatan are 1.7 m higher than the wings, which are 12.9 m wide. The house at -4871,5350 is still in the survey, but in the photo of 2025 there is gravel: left out.
+- **Beryllgatan, known** (city museum, Moderna Göteborg, page 362, with a photo): HSB, 1969, three storeys round open yards, walls of concrete with red and grey stone in level bands, ridged roofs of felt, corner houses that are higher and stand on pillars. The colours are those of the photo.
+- **Guldringen, known:** as its eastern half, above. Where each winding stair stands is seen in the photo of 2025.
+- **Seen in the aerial photo of 2025:** all roofs and their colours, solar cells on the inner slopes of Beryllgatan and on three villas, the pale roofs, cream southern walls and balconies of the four slabs at -4920,5520, the orange roof of the school. The six low links between the garages and the terraces in the south-east are drawn off it.
+- **A guess:** the walls of the school, the food hall, the shops and nearly all villas; that the raised corners have four storeys; doors.
+- **Left out:** the pillars and the way through under the raised corners, the balconies let into the walls of Beryllgatan (they hang outside), the school's solar cells and white canopies, everything on the ground: car parks, cars on the two decks, playgrounds.
+
 ## The car dealer and the halls by the motorway, x -4160 to -3955, z 5465 to 5720 (T70, 25 December)
 List `pipeline/grimmered-dealer.json`, looks `src/buildings/districts/grimmered-dealer.js`, ground `pipeline/grimmered_flats_ground.py` and `src/yards/far-yards-dealer.js`.
 
