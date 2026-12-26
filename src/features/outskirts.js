@@ -20,7 +20,8 @@ import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 import { isClear } from '../yards/outskirts-clear.js';
 import { FAR_HEDGES } from '../yards/far-hedges.js';
 import { far } from '../yards/far.js';
-import { farCemeteries } from '../yards/far-cemeteries.js';
+import { area, farCemeteries } from '../yards/far-cemeteries.js';
+import { farParks, waterGeometry } from '../yards/far-parks.js';
 import { LEAF } from './trees/close-up.js';
 import { plantOnApproach } from './trees/out-there.js';
 
@@ -112,7 +113,7 @@ async function build(ctx, { add, pause: rest }) {
   const pause = async () => { if (performance.now() - since > STINT) { await rest(); since = performance.now(); } };
   const res = await fetch(`${import.meta.env.BASE_URL}data/outskirts.bin`, { priority: 'low' });
   if (!res.ok) throw new Error(`data/outskirts.bin: ${res.status}`);
-  const cemeteries = farCemeteries(ctx), data = withHedges(read(await inflate(await res.arrayBuffer())), FAR_HEDGES);
+  const cemeteries = farCemeteries(ctx), parkland = farParks(ctx), data = withHedges(read(await inflate(await res.arrayBuffer())), FAR_HEDGES);
   const { extent_m: [west, south, east, north] } = await ctx.load('meta');
   await pause();
   const { THREE, scene } = ctx, ring = heightField(data), inner = ctx.terrain;
@@ -128,7 +129,7 @@ async function build(ctx, { add, pause: rest }) {
     return cell;
   };
 
-  const river = waterBeyond(inner), map = await groundMap(ctx, data, river, pause);
+  const river = waterBeyond(inner), park = await parkland, ponds = park.waters.map(({ rings }) => rings), map = await groundMap(ctx, data, [...river, ...ponds], pause);
   const far = await ctx.farHouses?.catch(() => null) ?? []; // no tree in them; without them their boxes stay
   ctx.edgeHouses = far;
   const byHomes = await nearHomes([...far, ...(await ctx.load('buildings')).buildings], out, pause);
@@ -136,14 +137,14 @@ async function build(ctx, { add, pause: rest }) {
   // Not on a car park or school yard: of 27 trees sown there, next to the photo of 2025, hardly one stood where a real one does.
   const parks = await carParks([]).catch((e) => { console.warn('car-parks.json, for the trees outside the city:', e.message); return null; });
   const gardens = await ctx.load('garden-paving').then(pavedGardens, () => null); // lanes, drives and car parks beside houses
-  const burial = await cemeteries, yards = burial.flatMap(({ land }) => land);
-  const kept = (x, z) => onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z) || yards.some(({ has }) => has(x, z));
+  const places = [...await cemeteries, park], tended = [...places.flatMap(({ land }) => land), ...ponds.map(area)];
+  const kept = (x, z) => onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z) || tended.some(({ has }) => has(x, z));
   const beside = (x, z) => byHomes(x, z) || inGrid(x, z) && (out(x, z) < BY_MAP || byGardens(x, z) || REAL.some(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)) < BY_MAP));
   const groundAt = (x, z) => (inGrid(x, z) ? undefined : drawnAt(x, z)); // where the city's terrain does not reach
   ctx.edgeTrees = [];
   await sowTrees(ctx, data, cellAt, out, beside, groundAt, kept, pause);
   const lot = rng(1864);
-  for (const [x, z, tall, evergreen] of burial.flatMap(({ trees }) => trees)) ctx.edgeTrees.push([x, z, tall * 0.7, tall, evergreen, lot(), lot() * 6.28, groundAt(x, z)]);
+  for (const [x, z, tall, evergreen] of places.flatMap(({ trees }) => trees)) ctx.edgeTrees.push([x, z, tall * 0.7, tall, evergreen, lot(), lot() * 6.28, groundAt(x, z)]);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   [ctx.farLineAt, ctx.farLane] = await farLines(data, out, byHomes, pause);
@@ -160,6 +161,14 @@ async function build(ctx, { add, pause: rest }) {
   ground.receiveShadow = false;
   ground.renderOrder = terrain.renderOrder;
   group.add(ground);
+  if (ctx.water) {
+    const mesh = new THREE.Mesh(await waterGeometry(THREE, park.waters, ring, inner, surfaceAt, pause), ctx.water.material);
+    mesh.name = 'outskirts-water';
+    mesh.matrixAutoUpdate = false;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    for (const [shore] of ponds) ctx.addCollider(shore, 'water');
+  }
   const tar = streetMaterial(THREE), leaves = hedgeMaterial(THREE);
   for (const geometry of streets) {
     const mesh = new THREE.Mesh(geometry, geometry.name === 'hedges' ? leaves : tar);
@@ -265,7 +274,7 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
     for (let i = r * width, end = i + width; i < end; i++) out[i] = table[ground[i]];
     if (r % 300 === 299) await pause();
   }
-  // The river has water of its own (ringGeometry). Its blue came over the banks: let the colour of the land reach into it, three pixels far.
+  // The river, the lakes and the ponds have water of their own (ringGeometry, waterGeometry). Its blue came over the banks: let the colour of the land reach into it, three pixels far.
   const cut = new Cutter(river), wet = (i) => { const x = x0 + (i % width + 0.5) * pixel, z = z0 + (Math.floor(i / width) + 0.5) * pixel; return [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]].some(([a, b]) => cut.wet(x + a, z + b)); };
   const blue = (i) => (ground[i] & 7) === WATER, sides = [-1, 1, -width, width], done = new Set();
   let shore = [];

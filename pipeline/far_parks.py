@@ -1,0 +1,158 @@
+"""Ponds, lakes and brooks beyond the city's own streets, and the golf course at Hökälla: public/data/far-parks.json (T46).
+
+Usage: python3 -I pipeline/far_parks.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
+Run after build_outskirts.py and basins.py. Running it again changes nothing. Sources: Overture Maps (OpenStreetMap, ODbL) for the shores and the mown ground;
+the city's survey (Baskarta, CC0) for paths and trees; heights of the trees from space (Meta and World Resources Institute, CC BY 4.0).
+
+1. The ground map of outskirts.bin has water in pixels of 8 m, which the game showed as blue grass. Here is each shore as a line.
+2. A lake is level: where the height model beyond the city leaves it uneven, its points under a lake go to the height of the middle one, in outskirts.bin.
+"""
+import gzip, json, pathlib, sys
+
+import numpy as np
+import pyarrow.dataset as ds
+import pyarrow.fs as pafs
+import pyarrow.parquet as pq
+import shapely
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import canopy
+from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, polys, proj_geom
+from extract_overture import RELEASE, THEMES
+from far_cemeteries import LAYERS, flat, packed_trees, paths_between, survey
+from measure_heights import M_LAT, M_LON, Remote
+
+STILL, RUNNING = {"lake", "pond", "water", "reservoir"}, {"stream", "river"}
+LEAST = 150    # m2 of water
+UNEVEN = 0.5   # m
+ISLAND = 600   # m2: a smaller one is left out, for the ground map has water there
+KNOWN = 0.3    # of a water that is in water.json: then the game has it
+# The mown ground, the first on top, as in golf_grounds.py: its surface in features/pitches.js.
+MOWN = {"bunker": "bunker", "green": "putting", "tee": "teeing", "fairway": "fairway"}
+COLLAR = 1.5   # m round a green that are mown like a fairway
+ROUND = 1.5    # m, the bends of a mower
+BANK = 3       # m, those of a shore
+COURSE = (-1800, -5152, -500, -3300)  # m, x east and z south; the land the game draws ends at z -5152
+# Long yellow grass between the holes, x and z in m, off the city's aerial photo of 2025, to about 2 m.
+LONG = [
+    [(-1344, -5127), (-1322.5, -5128.5), (-1318.5, -5105), (-1322.5, -5077.5), (-1330, -5050), (-1316, -5030), (-1315, -5005), (-1325, -5010), (-1339, -5017.5), (-1344, -5030), (-1339, -5060), (-1330, -5085), (-1339, -5105)],
+    [(-1300, -4835), (-1285, -4835), (-1255, -4805), (-1257.5, -4795), (-1275, -4797.5), (-1300, -4810)],
+    [(-1350, -4767.5), (-1337.5, -4775), (-1317.5, -4760), (-1310, -4745), (-1322.5, -4727.5), (-1345, -4737.5), (-1351, -4752.5)],
+    [(-1545, -4800), (-1515, -4785), (-1485, -4760), (-1465, -4735), (-1472.5, -4725), (-1495, -4735), (-1525, -4757.5), (-1540, -4780)],
+    [(-1591, -4790), (-1575, -4801), (-1561, -4785), (-1565, -4757.5), (-1570, -4720), (-1581, -4696), (-1591, -4710), (-1595, -4750)],
+    [(-1374, -5022.5), (-1365, -5022.5), (-1357.5, -5010), (-1360, -5000), (-1370, -5001)],
+    [(-1350, -4965), (-1337.5, -4971), (-1322.5, -4950), (-1327.5, -4940), (-1342.5, -4947.5)],
+]
+
+
+def overture(name, box):
+    """[(class, shape in m, y north)] of one theme in the box, y north."""
+    k = np.array([M_PER_DEG_LON, M_PER_DEG_LAT])
+    lo, hi = np.array(box[:2]) / k + ORIGIN, np.array(box[2:]) / k + ORIGIN
+    f = lambda side: ds.field("bbox", side)
+    where = (f("xmax") >= lo[0]) & (f("xmin") <= hi[0]) & (f("ymax") >= lo[1]) & (f("ymin") <= hi[1])
+    s3 = pafs.S3FileSystem(anonymous=True, region="us-west-2")
+    t = ds.dataset(f"overturemaps-us-west-2/release/{RELEASE}/theme={THEMES[name]}", filesystem=s3, format="parquet").to_table(filter=where, columns=["id", "geometry", "class"]).sort_by("id")
+    shapes = proj_geom(np.array([shapely.make_valid(g) for g in shapely.from_wkb(t["geometry"].to_pylist())], dtype=object))
+    return [(c, g) for c, g in zip(t["class"].to_pylist(), shapes) if g.area > 0]
+
+
+def heights(whole):
+    """The heights of outskirts.bin: its head, where they begin, and them in steps of head["scale"] m."""
+    first = whole.index(b"\n") + 1
+    head = json.loads(whole[:first])
+    n, shape = head["cols"] * head["rows"], (head["rows"], head["cols"])
+    z = np.frombuffer(whole, np.uint8, n, first).astype(np.int32) | np.frombuffer(whole, np.uint8, n, first + n).astype(np.int32) << 8
+    return head, first, np.cumsum(np.cumsum(((z >> 1) ^ -(z & 1)).reshape(shape), axis=0), axis=1)
+
+
+def level(path, lakes):
+    whole = bytearray(gzip.decompress(path.read_bytes()))
+    head, first, q = heights(whole)
+    x, y = np.meshgrid(head["x0"] + np.arange(head["cols"]) * head["cell"], -head["z0"] - np.arange(head["rows"]) * head["cell"])
+    before, free = q.copy(), np.ones(q.shape, bool)  # a point between two lakes belongs to the larger one
+    for lake in sorted(lakes, key=lambda p: -p.area):
+        shapely.prepare(lake)
+        under = free & shapely.dwithin(lake, shapely.points(x, y), 0.4 * head["cell"])
+        free &= ~under
+        if under.sum() > 2 and np.ptp(before[under]) * head["scale"] > UNEVEN:
+            q[under] = int(np.median(before[under]))
+            c = lake.representative_point()
+            print(f"lake at ({c.x:.0f}, {-c.y:.0f}): {under.sum()} points from {before[under].min() * head['scale']:.1f} to {before[under].max() * head['scale']:.1f} m, now {q[under][0] * head['scale']:.1f}")
+    if (q == before).all():
+        return
+    d = np.diff(np.diff(q, axis=1, prepend=0), axis=0, prepend=0)
+    z, n = (d << 1) ^ (d >> 31), q.size
+    whole[first:first + 2 * n] = (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes()
+    path.write_bytes(gzip.compress(bytes(whole), 9, mtime=0))
+
+
+def rings(p):
+    return [flat(shapely.transform(r, lambda v: v * [1, -1]))[:-2] for r in (p.exterior, *p.interiors)]
+
+
+def smooth(g, bend):
+    """Without the corners of a line drawn by hand; as it was if that takes something away."""
+    for b in (bend, bend / 2):
+        s = g.buffer(-b).buffer(2 * b).buffer(-b)
+        if s.symmetric_difference(g).area < 0.05 * g.area:
+            return s
+    return g
+
+
+def water(data, frame):
+    known = [shapely.make_valid(shapely.Polygon(np.reshape(w["r"][0], (-1, 2)) / 10)) for w in json.loads((data / "water.json").read_text())["water"] if "r" in w]
+    known = shapely.union_all(known)
+    out = []
+    for c, g in overture("water", frame.bounds):
+        kind = "lake" if c in STILL else "stream" if c in RUNNING else None
+        if not kind or g.area < LEAST or g.intersection(known).area > KNOWN * g.area or not g.difference(CLIP).intersects(frame):
+            continue
+        g = shapely.union_all([shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > ISLAND]) for p in polys(g)])
+        g = smooth(g, BANK).intersection(frame).difference(known.buffer(0.5)).simplify(0.2 if g.area < 1e4 else 0.5)
+        out += [(kind, p) for p in polys(g) if p.area >= LEAST]
+    return out
+
+
+def course(raw):
+    """The golf course: its land, mown ground, paths and trees."""
+    x0, z0, x1, z1 = COURSE
+    frame, found = shapely.box(x0, -z1, x1, -z0), {}
+    for c, g in overture("land_use", frame.bounds):
+        found.setdefault(c, []).append(g.intersection(frame))
+    shapes = {c: shapely.union_all(found[c] if c in ("tee", "bunker") else [smooth(g, ROUND) for g in found[c]]) for c in MOWN}
+    shapes["fairway"] = shapes["fairway"].union(shapes["green"].buffer(COLLAR))
+    land = shapely.union_all([*shapes.values(), *found["rough"]]).buffer(12).buffer(-10)
+    ground, taken = [], shapely.Polygon()
+    for c, surface in [*MOWN.items(), ("rough", "roughgrass")]:
+        g = shapes[c] if c in MOWN else shapely.union_all([shapely.Polygon([(x, -z) for x, z in ring]).buffer(-6).buffer(12).buffer(-6) for ring in LONG])
+        ground += [(surface, p) for p in polys(g.difference(taken).simplify(0.15)) if p.area > 4]
+        taken = taken.union(g)
+    south = shapely.transform(land, lambda v: v * [1, -1])
+    here = {t: [] for sorts in LAYERS.values() for t in sorts}
+    for layer in LAYERS:
+        for t, g in survey(raw, layer, COURSE):
+            here[t].append(g)
+    paths = paths_between([g for t in LAYERS["kommunikation"] for g in here[t]], south)
+    tall = canopy.heights(raw, -7000, 6000, 14000, ORIGIN, M_LON, M_LAT, Remote, "heights-outer")
+    return {"land": [rings(p) for p in polys(land.simplify(0.5))], "ground": [[s, *rings(p)] for s, p in ground],
+            "paths": [[flat(r)[:-2] for r in (p.exterior, *p.interiors)] for p in polys(paths)], "trees": packed_trees(here, south, paths, tall)}
+
+
+def main(raw="data-raw", data="public/data"):
+    raw, data = pathlib.Path(raw), pathlib.Path(data)
+    head = heights(gzip.decompress((data / "outskirts.bin").read_bytes()))[0]
+    x0, y1 = head["x0"], -head["z0"]
+    frame = shapely.box(x0, y1 - (head["rows"] - 1) * head["cell"], x0 + (head["cols"] - 1) * head["cell"], y1)
+    wet = water(data, frame)
+    level(data / "outskirts.bin", [p for c, p in wet if c == "lake"])
+    golf = course(raw)
+    text = lambda v: json.dumps(v, separators=(",", ":"))
+    listed = lambda items: "[\n" + ",\n".join(map(text, items)) + "\n]"
+    path = data / "far-parks.json"
+    path.write_text(f'{{"water":{listed([[c, *rings(p)] for c, p in wet])},\n"land":{listed(golf["land"])},\n"ground":{listed(golf["ground"])},\n"paths":{listed(golf["paths"])},\n"trees":{text(golf["trees"])}}}\n')
+    print(f"{len(wet)} waters, {sum(p.area for _, p in wet) / 1e4:.0f} ha; {len(golf['ground'])} pieces of mown ground, {len(golf['paths'])} paths, {len(golf['trees']) // 4} trees; {path.stat().st_size / 1e3:.0f} kB")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])
