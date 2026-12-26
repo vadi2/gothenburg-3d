@@ -141,7 +141,7 @@ function belltower(p, f, x, z, y) {
 }
 
 /** Ivy on a wall between `t0` and `t1`: thick at the foot, thinning out towards a ragged top. */
-function ivy(f, e, t0, t1, ground, top, seed) {
+export function ivy(f, e, t0, t1, ground, top, seed) {
   const [nx, nz] = e.n, w = t1 - t0, n = Math.round(w * 34);
   for (let i = 0; i < n; i++) {
     const r = (k) => hash01(seed * 9173 + i * 31 + k * 7), t = r(1) * w, x = e.a[0] + ((e.b[0] - e.a[0]) * (t0 + t)) / e.len, z = e.a[1] + ((e.b[1] - e.a[1]) * (t0 + t)) / e.len, g = ground(x + nx, z + nz);
