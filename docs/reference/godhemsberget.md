@@ -30,4 +30,19 @@ The plan would allow two more storeys on it; nothing of that shows on the roof i
 - The hill south of the ring is smooth brown-green grass with single trees and hardly any rock on top; the trees along the south-east end are there, but looser than the real belt.
 
 Right already: the three angled blocks to the north on Harisgatan and Oljekvarnsgatan, ochre brick with blue balconies under dark roofs.
-Changed since the photos: the two garage buildings on Stenklevsgatan and Kolumbusgatan are gone, and new houses stand there, (-1995,1510), (-1983,1560) and (-1965,1575), under green and pale roofs (air); no photo of their fronts found.
+Changed since the photos: the two garage buildings on Stenklevsgatan and Kolumbusgatan are gone, and Godhems Backe stands there.
+
+## Godhems Backe
+
+Drawn in `src/buildings/districts/godhems-backe.js`, cut in `pipeline/blocks/godhems_backe.py`. Sources: [the architects' page](https://www.krooktjader.se/projekt/godhems-backe) with ten photos of 2021 or later, the city's aerial photo of 2025 and its base map (air).
+
+**Known.** 138 rented flats for Wallenstam, part of Bostad 2021, by Krook & Tjäder: three houses, "broken up by colour and form into several smaller ones that climb along the edge of the rock".
+- **The curved house (-2001,1513)** has eight parts from north to south (air): a roof terrace, green, narrow yellow, a terrace with a greenhouse, white, narrow yellow, green, white. Roof edges 41.7, 44.1, 43.8, 44.5, 47.1, 49.4, 49.9 and 49.9 m over the sea.
+- Pitched roofs of seamed sheet in green, sand yellow and nearly white. Towards the wood smooth panels with thin joints, grey-green under the green roofs, cream under the white ones; windows of two lights in olive-brown frames, two and two, each over a darker field.
+- The yellow parts stand back 1.5 m: stairs behind glass from the pavement to the roof, in ochre frames. The southern one is number 5, a dark door with a glass pane.
+- Towards the rock all walls are cream, with **open galleries on every floor**: thin railings of dark bars, dark brown doors, wide windows, a thin roof of pale sheet over the uppermost one. Two lift towers of green sheet and glass stand free beside them.
+- **The house along the street (-1965,1575)**: green roof in the north, white in the south, balconies towards the street (air). **The one across (-1983,1560)**: the northern slope blue, the southern white (air).
+
+**Assumed.** The walls of the last two houses, in the colours of their roofs; their doors; the balconies' exact places; the north end of the curved house; floors of 2.9 m, counted down from the roof edges.
+
+**Not drawn.** The heat pumps in the northern green roof, roof hatches and ladders, the glass side of the lift towers, the blue roof's two darker strips, the number at the door.
