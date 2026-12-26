@@ -107,7 +107,7 @@ export default {
       far('DECKS').forEach(cover);
       const lined = jobs.length; // after these no lines are painted
       for (const [x0, z0, x1, z1, n, full] of far('KERBS')) {
-        if (ctx.nearestRoad(x0, z0, 9, (s) => s.width >= 4.5)) continue; // a real street has come: parked.js puts the cars there
+        if (ctx.nearestRoad((x0 + x1) / 2, (z0 + z1) / 2, 9, (s) => s.width >= 4.5)) continue; // a real street has come: parked.js puts the cars there
         jobs.push([ground, [x0, z0, x1, z1, n, (Math.atan2(z0 - z1, x1 - x0) * 180) / Math.PI, full], () => true]);
       }
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
