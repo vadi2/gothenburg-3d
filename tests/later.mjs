@@ -5,7 +5,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { paceFrames, screenshot } from './lib/frames.mjs';
+import { gameReady, paceFrames, screenshot } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -68,8 +68,8 @@ async function open(query) {
   for (const f of ['halves.webp', 'ball.glb']) await page.route(`**/cinematic/${f}`, (r) => r.fulfill({ path: `tests/fixtures/later/${f}` }));
   await page.addInitScript(jobs);
   await paceFrames(page);
-  await page.goto(`http://localhost:${PORT}/${query}`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+  await page.goto(`http://localhost:${PORT}/${query}`, { waitUntil: 'commit' });
+  await gameReady(page);
   return { page, errors, requests };
 }
 const EXTRA = /cinematic\/|\.glb|GLTFLoader|meshopt/;

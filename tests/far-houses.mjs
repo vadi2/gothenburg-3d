@@ -134,12 +134,14 @@ const inStreet = (list) => list.filter(({ x, z, ax, az }) => ENDS.some((d) => la
 const inLane = inStreet(bays);
 check(lanes.length > 1000 && !inLane.length, `none of them more than half a metre in a street${inLane}`);
 // Those at Kortedala and north of the barracks, kortedala-yards.js
-const upNorth = baysOf(kortedala.ROWS), beside = strays(upNorth, kortedala.YARDS, inside);
+const upNorth = baysOf([...kortedala.ROWS, ...kortedala.TOWER_ROWS]), beside = strays(upNorth, kortedala.YARDS, inside);
 check(upNorth.length > 400 && !beside.length, `${upNorth.length} bays on the car parks of Kortedala${beside}`);
 const outside = overEdge(upNorth, kortedala.YARDS);
 check(!outside.length, `none of those more than 0.3 m over the edge of its asphalt${outside}`);
 const crossing = inStreet(upNorth);
 check(!crossing.length, `none of those more than half a metre in a street${crossing}`);
+const square = kortedala.SQUARE_DECK, level = baysOf(square.rows), rim = square.ring.flat();
+check(level.length > 40 && level.every(({ x, z, ax, az }) => ENDS.every((d) => pointInRing(x + ax * d, z + az * d, rim))) && square.ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))), `${level.length} bays on the deck beside the square from end to end, which has the outline of its house`);
 // Those in the works' yards by the river, kviberg-yards.js
 const works = baysOf(WORKS_ROWS), amiss = [...strays(works, YARDS, inside), ...overEdge(works, YARDS), ...inStreet(works)];
 check(works.length > 90 && !amiss.length, `${works.length} bays in the works' yards by the river, on their asphalt, in no house and no street${amiss}`);

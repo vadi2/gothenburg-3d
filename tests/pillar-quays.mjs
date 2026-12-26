@@ -26,7 +26,7 @@ for (const q of QUAYS) {
   ok(`${q.name}: its dark floor begins where the water ends`, !!floor && Math.abs(Math.min(...floor.p.map(o))) < 1e-6);
   ok(`${q.name}: closed where the wall beside it begins, up to its kerb`, end.length === (q.cap ? 3 : 2) && Math.max(...end.flatMap((f) => f.p.map((c) => c[1]))) === 0.35 && Math.min(...end.flatMap((f) => f.p.map(o))) < -0.11);
   const faces = beam.list.filter((f) => f.kind === q.colour), low = Math.min(...faces.flatMap((f) => f.p.map((c) => c[1])));
-  ok(`${q.name}: dark between the beam and the water, no wall`, beam.list.flatMap((f) => f.p.flat()).every(Number.isFinite) && low > SEA + 0.3 && low < SEA + 0.6, `${(low - SEA).toFixed(2)} m`);
+  ok(`${q.name}: dark between the beam and the water, no wall`, beam.list.flatMap((f) => f.p.flat()).every(Number.isFinite) && Math.abs(low - SEA - q.open) < 0.05 && low > SEA + 0.3 && low < SEA + (q.name === 'eriksberg' ? 1.1 : 0.6), `${(low - SEA).toFixed(2)} m`);
 }
 const pillars = pen();
 drawPillars(pillars, () => SEA);
