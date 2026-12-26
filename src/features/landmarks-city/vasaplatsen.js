@@ -71,8 +71,8 @@ export function buildPillar(p, drop) {
   // What is cut into the foot, on the side towards the crossing in the north
   const a = -Math.PI / 3, n = [Math.cos(a), Math.sin(a)], q = (1.9 + 2 * 0.29) / Math.sqrt(12) + 0.006; // m from the middle to the face
   const P = (y0) => (u, v, d) => { const y = y0 + v, o = q - y * 0.014 + d; return [n[0] * o + n[1] * u, y, n[1] * o - n[0] * u]; }; // the face leans in
-  [['TORGNY SEGERSTEDT', 0.0125], ['DE FRIA FÅGLARNA PLÖJA SIN VÄG', 0.0098], ['GENOM RYMDEN. MÅNGA AV DEM NÅ', 0.0098], ['KANSKE EJ SITT FJÄRRAN MÅL.', 0.0098], ['STOR SAK I DET. DE DÖ FRIA.', 0.0098]]
-    .forEach(([words, size], i) => capitals(f, P(0.78 - (i ? 0.03 : 0) - i * 0.115), words, size, 0, WORDS));
+  ['DE FRIA FÅGLARNA PLÖJA SIN VÄG', 'GENOM RYMDEN. MÅNGA AV DEM NÅ', 'KANSKE EJ SITT FJÄRRAN MÅL.', 'STOR SAK I DET. DE DÖ FRIA.']
+    .forEach((words, i) => capitals(f, P(0.74 - i * 0.13), words, 0.0105, 0, WORDS));
   f.done();
 }
 

@@ -34,7 +34,8 @@ def main(data):
         return Polygon(list(zip(r[::2], r[1::2])))
 
     ours = [o for o in layer["landuse"] if o["c"] in ("pedestrian", "flowerbed") and PAVED.contains(outline(o).buffer(-0.2))]
-    new = [{"r": [dm(PAVED.exterior.coords[:-1])], "c": "pedestrian"}] + [{"r": [dm(bed(*b).exterior.coords[:-1])], "c": "flowerbed"} for b in BEDS]
+    beds = [dm(bed(*b).exterior.coords[:-1]) for b in BEDS]
+    new = [{"r": [dm(PAVED.exterior.coords[:-1]), *beds], "c": "pedestrian"}] + [{"r": [b], "c": "flowerbed"} for b in beds]  # holes: or people stand among the flowers
     layer["landuse"] = [o for o in layer["landuse"] if o not in ours] + new
     pack.write_layer(path, layer)
 
