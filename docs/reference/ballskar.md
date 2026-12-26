@@ -12,6 +12,10 @@ x 1000 to 1262, z -4440 to -3530, between the quarters on Litteraturgatan and th
 - **The flats by the motorway, 1980.** Two storeys under low roofs of dark sheet, in lengths that step sideways. The stairs are on the lane between the two rows, the balconies on the outer sides; the house at (1180, -4080) has its glazed balconies towards the lane. End walls of cream plaster can be seen on the photo.
 - **The nursery school** (1010, -4345): three wings under brown roofs round a glazed middle.
 - **Rimmaregatan:** three low works with flat grey roofs, the western one L-shaped.
+- **Between the houses on Legendgatan.** Narrow lanes, 3 to 5 m wide, run between the blocks. A pair of houses and the sheds across its garden close round two small gardens with a fence between them; a low house and its shed close round one. Before every home lies a terrace, of boards or slabs, then a little lawn. The common lawns have small sandpits.
+
+## Lanes, gardens and fences on Legendgatan
+East of x 1000. `closed` in `pipeline/far_ground/ballskar.json` outlines both quarters, and `far_ground.py` makes the lanes out of the gaps between the blocks: they lie in shadow on the photo, so its colours don't tell. The paths round the lawns and the curved one in the south are traced by hand. Fences stand where the city's base map has them.
 
 ## Guesses
-The colours of the walls, but for the end walls of the flats. How many balconies the flats have. The walls of the 14 low houses and of the long row. What stands on the playgrounds: from shadows. Which way 13 of the 29 garages open: the photo did not settle it. The seven of them that are 11 m wide have gates on both sides.
+How wide, how deep and of what each terrace is, and that the fences are 1.6 m of red boards. The colours of the walls, but for the end walls of the flats. How many balconies the flats have. The walls of the 14 low houses and of the long row. What stands on the playgrounds: from shadows. Which way 13 of the 29 garages open: the photo did not settle it. The seven of them that are 11 m wide have gates on both sides.
