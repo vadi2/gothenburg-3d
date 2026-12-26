@@ -2,7 +2,7 @@
 import { cladding, fieldsOf, onBand, onField, stairLine } from './clad.js';
 import { wallOpenings, passageHeight } from '../features/passages.js';
 import {
-  TILE, STONE, LAMELLA, INDUSTRY, WOOD, LANDSHOVDING, ROOF_FLAT, CHURCH, MODERN, FRESH, ROOF_METAL, ROOF_TILE, PLAIN, FLOOR, BAY, baysOf, F_BRICK,
+  TILE, STONE, LAMELLA, INDUSTRY, WOOD, LANDSHOVDING, ROOF_FLAT, CHURCH, MODERN, FRESH, ROOF_METAL, ROOF_TILE, PLAIN, SMOOTH, FLOOR, BAY, baysOf, F_BRICK,
   TIGHT, TIGHT_BAY, SOBER, WALL, F_RAISED, GARAGE_DOORS, SHED_DOOR, DOOR_SHIFT, ENTRANCES, ROOF_GLASS, DORMER, DORMER_FRONT,
 } from './styles.js';
 import {
@@ -23,7 +23,7 @@ import { atticWindows, crossCuts, drawAttic, eaveCuts, gabledRoof, noSlivers, up
 import { raisedGables, risesFrom } from './cross-gables.js';
 import { wingsOf, turnedWings, wingsAt, coversAt, wingCuts, wingRing, sticksOut, innerGables } from './wings.js';
 import {
-  STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight, pyramid, tent,
+  STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight, pyramid, archedOpenings, tent,
   sideOf, rowOfLights, dormer, stackTop, cornerTower, pointedRoof, gabledBay,
   roofPlanes, hipEnd,
 } from './roofs.js';
@@ -210,7 +210,7 @@ export const extruder = {
         const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], n = Math.ceil(Math.hypot(dx, dy) / 2);
         for (let j = 0; j < n; j++) foot = Math.min(foot, (ctx.footAt ?? ctx.heightAt)(r[i] + (dx * j) / n, -r[i + 1] - (dy * j) / n)); // footAt: the ground as it is drawn, where that is another
       }
-      const bottom = mh ? base : foot - 0.5;
+      const bottom = mh ? base : foot - (b.deep ?? 0.5); // `deep`: further down, for a house across the edge of the height grid, where the ground beyond comes later
       const eaves = roof.eaves + deeper, yE = base + eaves;
       // Churches get a single row of tall windows (two in towers).
       const floors = (look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : storeys(b, roof.eaves, style, seen || look, look?.set?.[0])) + Math.round(deeper / FLOOR);
@@ -624,7 +624,7 @@ export const extruder = {
             const at = dressStair(t, one, { r, k, ux: dx / L, uy: dy / L, base, eaves, floors, seed, col, cap, heightAt: ctx.heightAt });
             if (at) entrances.push(...at);
           }
-          if (look?.dress && (!ri || look.dress.ribbon) && !blind && !(fire && look.dress.ribbon)) dress(t, look.dress, { mapped, gates, ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, doors: door ? [(door - 0.5) / bays, ...more] : [], seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base, closed: () => { t.setColor(col); t.setFac(kind | (15 << 4), seed, count, bits); } });
+          if (look?.dress && (!ri || look.dress.ribbon) && !blind && !(fire && look.dress.ribbon)) dress(t, look.dress, { mapped, gates, ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, doors: door ? [(door - 0.5) / bays, ...more] : [], lowDoors: lowDoors.map((b) => (b + 0.5) / bays), seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base, closed: () => { t.setColor(col); t.setFac(kind | (15 << 4), seed, count, bits); } });
           if (look?.art && !ri && !fire) wallArt(t, look.art, { ax, ay, ux: dx / L, uy: dy / L, L, base, foot: bottom - base, eaves, floors, bays, door, doors: door ? [(door - 0.5) / bays, ...more] : [], gates, col, cap, seed, deep, sober: look.sober ? SOBER : 0, turns: [outsideCorner(r, i), outsideCorner(r, k)], ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (look && !ri && !look.dress?.domes) overhangs(t, drawn, { house: bi, ax, ay, ux: dx / L, uy: dy / L, heightAt: ctx.heightAt }, hung);
           if (look?.shop && !ri && !fire) dressShop(t, look.shop, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
@@ -914,6 +914,7 @@ export const extruder = {
         fascia(t, [ring], base + o.h - 0.8, base + o.h, edge, seed);
         if (o.steeple) { t.setColor(edge); t.setFac(ROOF_METAL, seed, 0, 0); pointedRoof(t, ring, base + o.h, o.steeple); }
         if (o.tent) tent(t, ring, base + o.h, o.tent, seed, cap);
+        if (o.arches) archedOpenings(t, ring, base, o.arches, seed, cap);
       }
       // A front of glass balconies across the ends that face one way.
       if (look?.front) for (let i = 0; i < outer.length; i += 2) {
@@ -938,7 +939,7 @@ export const extruder = {
 
       if (look?.frontons) {
         const wall = col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), trim = cap.copy(wall).lerp(soffitCol, 0.6).clone();
-        for (const o of look.frontons) fronton(t, o, { ring: outer, base, eaves, floors, style, flags: brick ? F_BRICK : 0, seed, wall, trim, paint: (c) => cap.set(c) });
+        for (const o of look.frontons) for (const ring of o.yard ? rings.slice(1) : [outer]) fronton(t, o, { ring, base, eaves, floors, style, flags: brick ? F_BRICK : 0, seed, wall, trim, paint: (c) => cap.set(c) });
       }
 
       // ---- boxes of sheet on both sides of a roof: two with a window for every home of a row, or wider ones at the places `at`, or one every `bay` metres; a list has a row for each entry
@@ -1240,15 +1241,15 @@ export const extruder = {
       t.setColor(wall); t.setFac(CHURCH, seed, Math.round(wallTop / 11), flags);
       drum(t, cx, cy, 4, turn, R, bottom, R, y0, base);
       cornice.copy(wall).lerp(soffitCol, 0.5);
-      t.setColor(cornice); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK);
-      drum(t, cx, cy, 4, turn, R + 0.5, y0 - 0.6, R + 0.5, y0 + 0.3, y0);
+      t.setColor(cornice); t.setFac(SMOOTH, seed, 1, F_RAISED);
+      drum(t, cx, cy, 4, turn, R + 0.5, y0 - 0.6, R + 0.5, y0 + 0.3, base);
       lid(t, cx, cy, 4, turn, R + 0.5, y0 + 0.3);
       cap.set(s.cap); t.setColor(cap); t.setFac(ROOF_METAL, seed, 0, 0);
       const o = hw / Math.cos(Math.PI / 8); // an octagon as wide as the tower
       if (s.top === 'lantern') {
         const H = y1 - y0;
         drum(t, cx, cy, 4, turn, R, y0 + 0.3, hw * 0.75, y0 + H * 0.3);
-        t.setColor(cornice); t.setFac(CHURCH, seed, 1, F_RAISED | F_BRICK);
+        t.setColor(cornice); t.setFac(CHURCH, seed, 1, F_RAISED);
         drum(t, cx, cy, 8, turn, o * 0.55, y0 + H * 0.28, o * 0.55, y0 + H * 0.55, y0 + H * 0.28);
         t.setColor(cap); t.setFac(ROOF_METAL, seed, 0, 0);
         drum(t, cx, cy, 8, turn, o * 0.66, y0 + H * 0.55, o * 0.45, y0 + H * 0.68);
