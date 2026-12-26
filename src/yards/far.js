@@ -1,4 +1,5 @@
 // What stands beyond the city's own streets, one file for each place: far/<place>.js. A new place is a new file there: no list here or in the features has to name it, so two places never conflict.
+// For example far/bracke.js: export const BUILT = [[-4225, 700, -3973, 1060]], SURVEYED = ['Bräcke, west of the outlines'];
 // Such a file may export any of these lists, and nothing else (what only its houses need goes in buildings/districts/):
 // for features/outskirts.js, x and z in m:
 //   GONE     [x, z, m around]   no plain box here: the house is gone, or it is a second box for one
