@@ -8,6 +8,7 @@ import { FLATS_DECKS, FLATS_PLAY, FLATS_ROWS } from '../yards/far-yards-flats.js
 import { DEALER_ROWS } from '../yards/far-yards-dealer.js';
 import { SCHOOL_PLAY, SCHOOL_ROWS } from '../yards/far-yards-school.js';
 import { VARVET_ROWS } from '../yards/far-yards-nya-varvet.js';
+import { QUAY_ROWS } from '../yards/far-yards-nya-varvet-quays.js';
 import { HILL_GRAVEL } from '../yards/far-yards-flats-ground.js';
 import { HILL_DECKS, HILL_PLAY, HILL_ROWS } from '../yards/far-yards-hill.js';
 import { GRAVEL as BARRACKS_GRAVEL, KVIBERG_ROWS, WORKS_ROWS, WORKS_THINGS } from '../yards/kviberg-yards.js';
@@ -75,6 +76,7 @@ export default {
       for (const row of [...HILL_ROWS, ...DEALER_ROWS, ...TOWER_ROWS]) jobs.push([ground, row, on]);
       cover(SQUARE_DECK);
       for (const row of [...VARVET_ROWS, ...SCHOOL_ROWS]) jobs.push([ground, row, on]);
+      for (const row of QUAY_ROWS) jobs.push([ground, row, () => true]); // their asphalt is in car-parks.json, not among the outlines here
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel

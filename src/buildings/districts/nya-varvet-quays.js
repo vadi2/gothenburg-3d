@@ -70,7 +70,7 @@ const HOUSES = [
   [-4420.3, 2448.9, inn], [-4425.7, 2435.2, veranda],
   [-4458.9, 2475.4, flat('#d9dcda', '#7e8c98', { seed: 255 })], [-4449.1, 2473.3, boards(4, 0, 1, { pitch: 0.4, tiles: 1, felt: '#b9704a' })], [-4423, 2475.1, shed(RED, SLATE)], [-4477.8, 2440.2, boards(4, 0, 1, { pitch: 0.4, sheet: SLATE })],
   [-4372.1, 2421.6, boards(3.6, 1.25, 1.5, { pitch: 0.82, steep: 1, tiles: 1, felt: '#8f5b45', soffit: WHITE, foot: [2.5, '#ad6b47', 1], stack: undefined, hearth: 1 })], [-4375, 2415.3, shed(RED, '#3f4549')],
-  [-4350.2, 2440.1, boards(3, 1.25, 1.2, { pitch: 0.62, steep: 1, tiles: 1, felt: '#8a5647', soffit: WHITE, tin: '#4b5257', hearth: 1, stack: undefined }), 'V u@0:5/0.15'],
+  [-4350.2, 2440.1, boards(3, 1.25, 1.2, { pitch: 0.62, steep: 1, tiles: 1, felt: '#8a5647', soffit: WHITE, tin: '#4b5257', hearth: 1, stack: undefined }), 'V r@0:5/0.15 l@0:5/0.15'],
   ...[[-4357.9, 2442.7], [-4342.6, 2437.3]].map((at) => [...at, flat(RED, '#a5684f', { style: WOOD, cap: WHITE, casements: { frame: WHITE, trim: WHITE, every: 3, pair: 0, w: 1.2, h: 1.2, sill: 0.9, cross: 0.5 } })]),
   [-4345.4, 2409.9, shed('#8d8a80', '#7d8487')], [-4353.8, 2348, boards(3, 1.3, 1.4, { pitch: 0.5, tiles: 1, felt: '#96604c' })],
   [-4341.1, 2373.7, hotel, 'W Hip u^@-17:2 u^@-12:2 u^@-7:2 u^@-2:2 u^@3:2 u^@8:2 u^@13:2'],

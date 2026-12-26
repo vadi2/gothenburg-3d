@@ -35,7 +35,7 @@ The workshops, the dark brick block and the hall under red tiles by the western 
 in place of the boxes, x -5008 to -4180, z 2280 to 2510 (`pipeline/nya-varvet-quays.json`, `src/buildings/districts/nya-varvet-quays.js`, the paving in `YARDS` of `pipeline/asphalt_yards.py`, T61, 26 December).
 
 - **Measured in the city's survey:** outlines and eaves.
-- **Seen in the city's photo of 2025:** ridges and hips, the colour of each roof, chimneys, dormers, the glass roof over the hotel's middle, what is paved.
+- **Seen in the city's photo of 2025:** ridges and hips, the colour of each roof, chimneys, dormers, the glass roof over the hotel's middle, what is paved, and where cars stood, row by row (`src/yards/far-yards-nya-varvet-quays.js`).
 - **Seen in photos by the landlord, the hotel and the tourist office,** looked at only: the restaurant in red boards with white frames and a glazed veranda to the water; the hotel in white plaster, windows in wine red frames, black dormers
   in orange tiles; the house at (-4372,2422), red boards over a ground floor of brick; the dark brick block; the last wing of Långa längan, one row of arched windows and doors in dark red over a foot of granite.
 - **A guess:** how many windows most walls have and where, every wall that no photo shows (the workshops in the west, the works in the east), and all doors but those named above.
