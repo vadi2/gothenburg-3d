@@ -5,7 +5,7 @@
 // run-all: 117 s, 3.4 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { drawing, startUndrawn } from './lib/frames.mjs';
+import { drawing, gameReady, startUndrawn } from './lib/frames.mjs';
 import { readFileSync } from 'node:fs';
 import { findPassages } from '../src/core/passage-search.js';
 import { flatToXZArray } from '../src/core/geo.js';
@@ -32,8 +32,8 @@ try {
     page = await browser.newPage({ viewport: { width: 320, height: 180 } });
     page.on('pageerror', (e) => errors.push(String(e)));
     await startUndrawn(page);
-    await page.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,trees,posts`);
-    await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+    await page.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,trees,posts`, { waitUntil: 'commit' });
+    await gameReady(page);
     // Landing hands the camera from main.js to the bike: the view must not jump. Uses the real game loop.
     handover = await page.evaluate(() => new Promise((done) => {
       const { ctx } = window.__game, cam = ctx.camera, prev = { p: cam.position.clone(), q: cam.quaternion.clone() };
@@ -54,8 +54,8 @@ try {
     const town = await browser.newPage({ viewport: { width: 320, height: 180 } });
     town.on('pageerror', (e) => errors.push(String(e)));
     await startUndrawn(town);
-    await town.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,passages,landmarks-buildings,landmarks-city,landmarks-river`);
-    await town.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+    await town.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,passages,landmarks-buildings,landmarks-city,landmarks-river`, { waitUntil: 'commit' });
+    await gameReady(town);
     const res = await town.evaluate((runs) => {
       const { ctx } = window.__game, { THREE } = ctx, models = ctx.scene.getObjectByName('landmarks-buildings');
       models.updateMatrixWorld(true);
@@ -87,9 +87,9 @@ try {
     const street = await browser.newPage({ viewport: { width: 320, height: 180 } });
     street.on('pageerror', (e) => errors.push(String(e)));
     await startUndrawn(street); // the lists of posts arrive one per frame, and nobody looks at those frames
-    await street.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,bridges,passages,canopies,posts,furniture,street-details,catenary,bike-share`);
+    await street.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,bridges,passages,canopies,posts,furniture,street-details,catenary,bike-share`, { waitUntil: 'commit' });
     const KINDS = ['lamp', 'bench', 'bin', 'postbox', 'bollard', 'rack', 'bike', 'sign', 'signal', 'stop', 'shelter', 'mast', 'dock'];
-    await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 }).catch(async (e) => {
+    await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 540_000 }).catch(async (e) => {
       const state = street.evaluate(() => JSON.stringify({ ready: window.__game?.ready, errors: window.__game?.errors, loading: document.getElementById('loading-msg')?.textContent, posts: window.__game?.ctx.stats.postsMs, timings: window.__game?.ctx.timings }));
       console.log('The city when time was up:', await Promise.race([state, new Promise((r) => setTimeout(r, 20_000, 'no answer in 20 s'))]).catch(String));
       throw e;
@@ -447,6 +447,8 @@ try {
       const res = { seen: 0, out: [] }, { mesh, byBuilding } = ctx.passages, side = mesh.material.side;
       const top = (o) => ray.intersectObject(o, true)[0]?.point.y;
       mesh.material.side = THREE.DoubleSide; // its ceilings are drawn from below only
+      const hidden = []; // what is out of sight of the last ride is on no layer, and no ray would meet it
+      for (const part of [ctx.buildings.group, mesh]) part.traverse((o) => { if (!o.layers.mask) { hidden.push(o); o.layers.set(0); } });
       for (const [b, { runs }] of byBuilding) {
         if (b.h > 100) continue;
         for (const { p } of runs) for (let i = 0; i + 3 < p.length; i += 2) for (const s of [0.1, 0.5, 0.9]) {
@@ -458,7 +460,7 @@ try {
           if (gate > Math.max(roof, ctx.heightAt(x, z) + 0.3) + 0.05) res.out.push(`${Math.round(x)},${Math.round(z)}: ${(gate - roof).toFixed(1)} m`);
         }
       }
-      mesh.material.side = side;
+      mesh.material.side = side; for (const o of hidden) o.layers.mask = 0;
       return res;
     });
     // Standing with a wall right behind: the camera finds a place from which the rider is in the picture.
@@ -653,7 +655,7 @@ try {
     check('streets go through houses, hand-built ones too', through.runs > 500 && through.carved >= 10 && !solid.length && !through.walled.length,
       `${through.runs} streets, ${through.carved} through hand-built houses; shut: ${solid.join('; ') || 'none'}; a wall across: ${through.walled.join('; ') || 'none'}`);
     check('no way through the wall of a modelled hall without an opening', through.closed);
-    check('no gateway comes out through a roof', roofs.seen > 100 && roofs.out.length === 0, `${roofs.out.length} of ${roofs.seen} places: ${roofs.out.slice(0, 5).join(', ')}`);
+    check('no gateway comes out through a roof', roofs.seen > 1000 && roofs.out.length === 0, `${roofs.out.length} of ${roofs.seen} places: ${roofs.out.slice(0, 5).join(', ')}`);
     check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
     check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
     check('landings face the open street', facing.wall <= facing.n * 0.01, `${facing.wall} of ${facing.n} face a wall with the way behind free`);

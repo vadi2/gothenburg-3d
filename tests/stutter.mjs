@@ -7,6 +7,7 @@ import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
+import { gameReady } from './lib/frames.mjs';
 
 let failed = 0;
 const check = (what, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what} ${more}`); if (!ok) failed++; };
@@ -94,8 +95,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 640, height: 480 } }), errors = [], outside = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('request', (r) => { if (/^http/.test(r.url()) && new URL(r.url()).port !== String(PORT)) outside.push(r.url()); });
-  await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0&t=13&only=environment&stutter&lang=en`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 });
+  await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0&t=13&only=environment&stutter&lang=en`, { waitUntil: 'commit' });
+  await gameReady(page);
   await page.waitForSelector('#stutter li, #stutter strong:not(:empty)');
   const found = await page.evaluate(async () => {
     const { ctx } = window.__game, { THREE, scene, camera } = ctx, sleep = (ms) => new Promise((r) => { setTimeout(r, ms); }), from = async (cause, go) => {
