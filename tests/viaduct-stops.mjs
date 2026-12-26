@@ -80,3 +80,4 @@ try {
   check('no errors', !errors.length, errors.join('; ') || 'none');
 } finally { await city?.close(); }
 process.exit(failed ? 1 : 0);
+// trial: a comment
