@@ -28,10 +28,13 @@ import { SODRA } from './sodra-vagen-art.js';
 import { TORPA_SCHOOL } from './torpa-school.js';
 import { ANAS } from './anas-art.js';
 import { BANERS } from './banersgatan-art.js';
+import { GARDA } from './garda-art.js';
 import { SVANGATAN } from './svangatan-art.js';
 import { GULDHEDEN } from './guldheden-art.js';
 import { BIFROST } from './bifrost-art.js';
 import { RYA } from './rya-art.js';
+import { GODHEM } from './godhems-art.js';
+import { BORGEN } from './borgen-art.js';
 import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 import { glassbow, french, front, loggia } from './tower-fronts.js';
@@ -110,7 +113,7 @@ const KINDS = {
       paint(c); const r = R * 0.2; quad([[u - r, y], [u, y - r], [u + r, y], [u, y + r]], out + 0.0012);
     }
   },
-  ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...SVANGATAN, ...BANERS,
+  ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...SVANGATAN, ...BANERS, ...GARDA, ...GODHEM, ...BORGEN,
   /** Straight flight of steel up along the wall to a door on the first floor. */
   stair({ paint, flat, quad, box }, { hex }, { L, eaves, floors }) {
     const top = eaves / floors, n = Math.round(top / 0.18), run = Math.min(L - 1.7, n * 0.25), a = 0.2, b = a + run, W = 1.05;

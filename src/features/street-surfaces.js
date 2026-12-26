@@ -227,9 +227,17 @@ const COMMON = (deep) => /* glsl */`
     at.y += 0.05 * sin(at.x * 0.7 + 2.0 * sin(at.y * 0.1)) + 0.03 * sin(at.x * 1.3 + at.y * 0.17); // laid by hand
     return settsOrCobbles(false, at * 0.75, dir, at * 0.75) * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
   }
+  float away(vec2 a, vec2 b) { vec2 to = vStreet - a, way = b - a; return length(to - way * clamp(dot(to, way) / dot(way, way), 0.0, 1.0)); }
+  // Liseberg, by the aerial photo of 2025: a greyish pink walk from the gate, a clearly pink terrace by the pool with the lane south of it, elsewhere beige grey.
+  vec3 lisebergStone() {
+    float walk = min(away(vec2(1449.0, 1132.0), vec2(1498.0, 1250.0)), min(away(vec2(1498.0, 1250.0), vec2(1534.0, 1332.0)), away(vec2(1534.0, 1332.0), vec2(1575.0, 1412.0))));
+    float terrace = min(away(vec2(1512.0, 1217.0), vec2(1592.0, 1184.0)), away(vec2(1516.0, 1258.0), vec2(1600.0, 1226.0)) + 2.0);
+    vec3 stone = mix(vec3(0.33, 0.268, 0.252), vec3(0.33, 0.313, 0.287), smoothstep(12.0, 13.0, walk));
+    return mix(vec3(0.41, 0.285, 0.24), stone, smoothstep(12.0, 13.0, terrace));
+  }
   // Concrete pavers of 21 x 14 cm, every second row half a stone further. at: across the street and along it, m
   vec3 pavers(inout vec3 colour, vec2 at, vec2 dir, float trodden) {
-    colour = colour.r < 0.5095 ? vec3(0.262, 0.248, 0.238) : colour.r < 0.5125 ? vec3(0.262, 0.187, 0.158) : vec3(0.375, 0.318, 0.245);
+    colour = colour.r < 0.5095 ? vec3(0.262, 0.248, 0.238) : colour.r < 0.5125 ? vec3(0.262, 0.187, 0.158) : colour.r < 0.5155 ? vec3(0.375, 0.318, 0.245) : lisebergStone();
     const vec2 size = vec2(0.21, 0.14);
     at.x += 0.105 * mod(floor(at.y / size.y), 2.0);
     vec2 cell = floor(at / size), in_ = (at / size - cell) * size, wide = abs(px_) + abs(py_), f = min(in_, size - in_);
@@ -267,7 +275,7 @@ const COMMON = (deep) => /* glsl */`
       return tone;
     }
     if (colour.r > 0.4975 && colour.r < 0.505) return carriageway(colour, at * 2.4, dir, blotch);
-    if (colour.r > 0.505 && colour.r < 0.517) return pavers(colour, at * 2.4, dir, trodden);
+    if (colour.r > 0.505 && colour.r < 0.5185) return pavers(colour, at * 2.4, dir, trodden);
     bool dark = false, broken = colour.r > 0.575, quay = colour.r > 0.565 && !broken; vec3 slabs = colour; // broken: Gustaf Adolfs torg; quay: Packhuskajen
     float size = quay ? 0.55 : 1.0; // its stones are nearly twice as large
     if (colour.r > 0.505) {

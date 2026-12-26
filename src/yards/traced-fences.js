@@ -37,4 +37,16 @@ export const TRACED = {
     ...none, look: { tall: 0.8, luck: 0.2 }, area: [-41150, -10040, -40790, -10040, -40790, -10500, -41150, -10500],
     steel: [[-41034, -10158, -41110, -10192, -41067, -10289, -40925, -10469, -40831, -10397, -40833, -10242, -40950, -10085, -41015, -10135]],
   },
+  // Smaragden's front garden on Sten Sturegatan, docs/reference/smalandsgatan.md: the fences are the survey's; that the clipped shrubs stand along them is assumed. The gate is where the survey leaves a gap.
+  'Smaragden': {
+    ...none, look: { tall: 1, h: 0.8 }, area: [7770, -4060, 7960, -4060, 8120, -4310, 8020, -4350, 7850, -4120],
+    railing: [[7933, -4066, 7866, -4116, 7917, -4178], [7926, -4191, 8000, -4289], [8010, -4300, 8026, -4322, 8038, -4331, 8050, -4332, 8108, -4290], [7826, -3929, 7772, -3971]],
+    hedge: [[7876, -4115, 7922, -4171], [7936, -4190, 8003, -4279]],
+  },
+  // The iron rail on the stone wall before Föreningsgatan 23, and the hedge behind it, docs/reference/foreningsgatan-karl-gustavsgatan.md. Both heights are guesses.
+  'Föreningsgatan 23': {
+    ...none, look: { tall: 0.5, h: 1.3 }, area: [-460, -13450, -150, -13450, -150, -13530, -460, -13530],
+    railing: [[-457, -13494, -386, -13485], [-303, -13469, -186, -13458, -159, -13482, -157, -13527]],
+    hedge: [[-450, -13503, -388, -13495], [-300, -13479, -190, -13468, -168, -13488, -167, -13525]],
+  },
 };

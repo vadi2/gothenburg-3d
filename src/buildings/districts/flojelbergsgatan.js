@@ -11,11 +11,11 @@ const step = (h, deck, wall, ...at) => ({ style: INDUSTRY, ring: at.map((v, i) =
 const GREEN = '#b7cdc4', GREEN_EDGE = '#c6d6cf', WHITE = '#dcdcd8', EAST = [3000, 3560];
 
 export const LOOKS = {
-  // One long house: pale pink sheet towards the motorway, red-brown towards the hill, vents along the ridge; its annexe to the north under red felt.
-  flojLong: ridged(['#b3a58c'], { hall: 2, pitch: 0.34, sheet: '#cbb2a4', sheetBy: { col: '#76473b', at: [EAST] }, chimneys: [{ at: [0.2, 0.36, 0.84], off: 0.12, size: [0.35, 0.7], up: 0.9, col: '#6b3a30' }] }),
+  // One long house: orange-red sheet on both sides, which the sun of the photo makes pale pink towards the motorway, vents along the ridge; its annexe to the north under red felt.
+  flojLong: ridged(['#b3a58c'], { hall: 2, pitch: 0.34, sheet: '#a3786a', chimneys: [{ at: [0.2, 0.36, 0.84], off: 0.12, size: [0.35, 0.7], up: 0.9, col: '#6b3a30' }] }),
   flojAnnexe: hall(['#b3bfc6'], { felt: '#b8705f', noPlant: 1 }),
   flojShed: hall(['#8f9493'], { felt: '#70787a', noPlant: 1, hall: 1 }),
-  flojTwoTone: ridged(['#c2b59b'], { hall: 2, pitch: 0.16, sheet: '#969c9a', sheetBy: { col: '#5e463c', at: [EAST] } }),
+  flojTwoTone: ridged(['#c2b59b'], { hall: 2, pitch: 0.16, sheet: '#a57263', sheetBy: { col: '#5e463c', at: [EAST] }, cells: [{ at: [[2742.4, 3671.4], [2747.6, 3683.5], [2753.7, 3681.7], [2749, 3668.9]], rows: 1, cols: 1, fill: [1, 1], col: '#8b918e' }] }),
   // Gables and valleys under slate-grey sheet.
   flojSlate: ridged(['#8a5244'], { brick: 1, hall: 2, wings: 1, hipAt: [2800, 3730], pitch: 0.34, sheet: '#4d5053' }),
   flojLean: hall(['#8a5244'], { brick: 1, hall: 1, felt: '#566260', noPlant: 1 }),

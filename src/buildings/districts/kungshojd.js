@@ -4,6 +4,7 @@
 import { LAMELLA, STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 import { gable } from './viktoriagatan.js';
+import { houseAt } from './settle.js';
 
 const S = [0.28, -0.96], SW = [-0.5, -0.87], N = [-0.26, 0.96]; // Hvitfeldtsgatan, its bend, Kungsgatan
 const BRICK = '#8c5443', DARK = '#6e4034', FRAME = '#e2ddd0', COPPER = '#9db8a9', STONEY = '#cbc4b4';
@@ -85,13 +86,20 @@ const HOUSES = [
 ];
 
 // Where their ground floors stand in the game, in metres: level with the street in front of the door. Without it the houses would sink into the hill, whose other side lies up to 7 m lower.
-const FLOORS = { kungsBend: 21.4, kungsShell: 21.4, kungsMeander: 21.4, kungsBay: 21.4, kungsUpper: 14.5, kungsStudio: 14.5, kungsTerrace: 7.2, kungsRenaissance: 7.6, kungsStairs: 9.8,
-  arsenalWest: 21.7, arsenalSix: 21.1, arsenalTwo: 20.5, arsenalTwelve: 20.6, arsenalEast: 20.3, hvitCastle: 21.4, hvitThree: 21.4, hvitFive: 21.4, hvitSeven: 20.4,
-  hvitEight: 20.4, hvitTen: 18.2, hvitFourteen: 14.8, hvitFourteenSide: 13, ordnanceCorner: 15.6, kungsNine: 11.3, kungsNineB: 11.1, kungsNineC: 10.9, kungsRound: 10.4 };
+export const FLOORS = [ // the middle of each house, and its floor
+  [-559.0, 541.8, 21.4], [-539.6, 540.1, 21.4], [-522.3, 535.3, 21.4], [-503.4, 527.1, 21.4], [-560.6, 520.9, 14.5], [-546.9, 510.3, 14.5], [-563.8, 514.4, 7.2],
+  [-536.1, 500.9, 7.6], [-512.1, 493.3, 9.8], [-519.0, 594.3, 21.7], [-494.8, 593.2, 21.1], [-468.6, 594.1, 20.5], [-442.1, 601.4, 20.6], [-408.6, 606.9, 20.3],
+  [-424.9, 606.9, 20.3], [-421.9, 541.3, 15.6], [-523.0, 567.6, 21.4], [-512.1, 562.4, 21.4], [-497.1, 565.6, 21.4], [-482.1, 555.4, 21.4], [-482.9, 571.3, 21.4],
+  [-453.9, 556.1, 20.4], [-471.4, 522.0, 20.4], [-444.9, 509.4, 18.2], [-419.3, 510.1, 14.8], [-417.9, 496.7, 13], [-482.9, 493.0, 11.3], [-463.7, 476.6, 11.1],
+  [-448.8, 478.1, 10.9], [-428.6, 472.4, 10.4],
+];
 
 /** Sets the looks above. Returns how many houses were found. */
 export function settle(buildings) {
   const found = settlePostwar(buildings, HOUSES);
-  for (const b of buildings) if (FLOORS[b.look]) Object.assign(b, { floor: FLOORS[b.look], exact: 1 });
+  for (const b of buildings) {
+    const house = houseAt(FLOORS, b.r[0]);
+    if (house) Object.assign(b, { floor: house[2], exact: 1 });
+  }
   return found;
 }
