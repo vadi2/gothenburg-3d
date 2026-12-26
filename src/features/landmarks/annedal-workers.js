@@ -42,7 +42,7 @@ const local = (x0, z0, turn, cos = Math.cos((turn * Math.PI) / 180), sin = Math.
 /** What stops the bike: the plan of the house. */
 const plan = (X, cut = 0) => [[-X, Z], [X, Z], ...(cut < 0 ? [[X, CUT - Z], [X - CUT, -Z]] : [[X, -Z]]), ...(cut > 0 ? [[CUT - X, -Z], [-X, CUT - Z]] : [[-X, -Z]])];
 
-// The outlines on the map lie one to four metres beside those of the base map. So only the plan of the model stops the bike, except in the row, where both do.
+// The outlines on the map lie one to four metres beside those of the base map. So only the plan of the model stops the bike, except in the row, where both do (up to 1.5 m of open air at the southern ends).
 export default HOUSES.map(([x, z, turn, eave, tiles, { annexe, ...o } = {}]) => { const X = o.long ? 14.65 : 8.8, low = annexe && { ...annexe, ring: annexe.ring.map(local(x, z, turn)) }; return {
   name: `Annedal, Adler house at ${Math.round(x)}, ${Math.round(z)}`, at: AT[x] ?? [x, z], also: ALSO[x], origin: [x, z], heading: -turn, sea: SEA, gates: false, fine: true, open: !AT[x], unplanted: !AT[x],
   solids: [plan(X + OUT, o.cut), ...(low ? [low.ring] : [])],
@@ -157,9 +157,9 @@ function roof(f, { X, C, IN, eave, mid, top, rise, long, cut, over, tiles }) {
     } else {
       slope(hex, across, V([C, 0], [C, side], ...(free < side ? [[C - HALF - over, side]] : []), [xi, free]));
       slope(hex, across, V([C, 0], [C, side], [x1, side], [x1, z1]));
-      board(across, K([C, side]), K([x1, side]), [0, s]); board(across, K([C, side]), K([Math.max(xi, C - HALF - over), side]), [0, s]); board(across, K([x1, side]), K([x1, z1]), [e, 0]); if (free < side) board(across, K([xi, free]), K([xi, side]), [-e, 0]);
+      board(across, K([C, side]), K([x1, side]), [0, s]); board(across, K([C, side]), K([Math.max(xi, C - HALF - over), side]), [0, s]); board(across, K([x1, side]), K([x1, z1]), [e, 0]); board(across, K(free < side ? [xi, free] : [C - valley * eaves, eaves]), K([xi, side]), [-e, 0]);
     }
-    slope(hex, little, V([C, 0], [x2, 0], [x2, z1], [x1, z1])); board(little, K([x2, 0]), K([x2, z1]), [e, 0]);
+    slope(hex, little, V([C, 0], [x2, 0], [x2, z1], [x1, z1])); board(little, K([x2, 0]), K([x2, z1]), [e, 0]); board(little, K([x1, z1]), K([x2, z1]), [0, s]);
     // The middle: up to where the block begins, or to the valley.
     const last = Math.max(over > 0.3 ? 0 : IN, C - valley * eaves), at0 = (C - last) / valley, split = long ? IN - 3.4 : last, gap = long && s > 0 ? (FRONT * eaves) / MID : 0;
     if (long) { slope(tiles[1], along, V([0, 0], [split, 0], [split, eaves], [gap, eaves])); slope(hex, along, V([split, 0], [C, 0], [last, at0], [last, eaves], [split, eaves])); }
