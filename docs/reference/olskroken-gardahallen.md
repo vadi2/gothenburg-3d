@@ -1,0 +1,46 @@
+# Olskroken's and Gårda's landmarks: tram hall, schools, railway house, cinema
+
+Six houses on T41's ground that the game has as plain blocks. Looked at in Standard at 13:00 on aef00d6d; not compared in Cinematic.
+
+Sources in [photos.md](photos.md): [bevarande-east], the city museum's conservation programme, black and white, not dated (1998 at the latest, w); [garda], the study of 2017, in colour; the city's aerial photo of 2025 (o).
+(w) = written there, **m** = measured in the aerial photo or on the map, (a) = estimated or assumed; the rest is seen in the photos. Colours are what the pixel shows. Every x, z of a house lies inside its outline.
+
+## Gårdahallen, the old tram hall, 1542,-360 (1930, w)
+Photos: [garda] printed p. 40 (three) and p. 41. *Game* (from 1503,-283 facing yaw 22): a red wall with a row of twelve small house windows, no gate, a sloping roof with chimneys. **The rails run straight into the wall.**
+- **Both short ends are a row of eight gates**, one for each track (o), from the corner at the river on; the last 7 m or so towards the houses in the east are blank brick. A gate is about 3.9 m wide and 4.6 m high (a, from the map's 6.6 m to the edge of the roof):
+  two leaves of upright boards, **pale grey-beige** `#c9c6bd` in sun, `#828479` in shade, with black hinges; small number plates above. In the first one a door for people. Between them brick piers painted dull pink `#d2c2b3`, `#935b5a` in shade, thin and wide by turns. In front of each pier a short post.
+- **Above the gates a brick wall that rises in steps** to the middle, four or five on each side, from about 7 m at the corners to 9 m (a), each step with a pale capping; under it two thin courses of brick.
+- **Long side to the river**, 95 m (m): brick `#d8b69d` in sun, flat piers with a **tall, narrow window** of many panes in pale wooden frames in pairs between them, courses that step out under the edge of the roof, pale downpipes, a foot of pale stone about 1 m high (a).
+- **Roof** (o): flat, dark felt `#667079`, with **eight long skylights** across it, each about 27 m by 2.7 m, blue glass on one side and pale on the other, and brick chimneys as big as a car between them. On the lower strip along the east side seven smaller ones.
+- **The yards at both ends and the tracks at the river lie in grey setts** `#6b7581` in shade, with tufts of grass; pinkish seen from the air. *Game*: grey asphalt.
+
+## Ånässkolan, 2168,-1324 (1902, w)
+Photo: [bevarande-east] printed p. 52. *Game* (from 2163,-1262 facing yaw 0): a long yellow box of four rows of the same window. No door, no tower.
+- **A tower in the middle of the south front**, at 2163,-1309, 9 m wide (o), standing a little forward and one floor higher than the house: three windows side by side on each floor, **a clock under a curved gable**, a low dome of red sheet, a small open lantern with a green cap `#426777` and a thin spire.
+  About 23 m to the top of the wall, 26 m to the top of the dome, 33 m to the tip (a, from the width of the tower and the map's 18.9 m to the eaves).
+- **The entrance at its foot**: a wide round arch of rough limestone (w) with a double door of dark boards; carved ornament and the city's arms (w).
+- Walls of smooth yellow brick (w) with pale courses. Low arched cellar windows. **Red sheet roof**, not tiles, with rows of four skylights in the slope to the south, two in the west and two in the east of the tower (o).
+- The yard to the south is **artificial grass, play areas and a straight path** to the door (o). The old caretaker's house, 2199,-1281: two floors of dark boards, the upper one like shingles, wide eaves and a **large dormer with a round top**.
+
+## Redbergsskolan, 2132,-966 (1879, one floor more in 1893, w)
+Photo: [bevarande-east] printed p. 51. *Game* (from 2168,-942 facing yaw 305): red brick with white corner stones, a pale stone ground floor with wide windows, a flat roof.
+- **Two cross wings of four floors with steep gables and an attic window**, about 17 by 9 m each, and a lower part of three floors between them (o). **Red brick down to the ground**, a course above the ground floor, a foot of rough stone; a row of small arches in the brick along the gables.
+- Tall narrow windows under **flat arches with yellow bricks that look like teeth**. Roofs of dark grey sheet `#61717e` in sun (o).
+
+## Olskroksgatan 28, the railway house, 1982,-1170 (1899, Hans Hedlund, w)
+Photo: [bevarande-east] printed p. 51. *Game* (from 1997,-1118 facing yaw 350): **a modern office**, pale bands and long rows of glass on four floors, a cut corner, a low red-brown roof. Two houses are mixed up: the programme's map (printed p. 49, plots 10:1 and 11:1) has no. 28 **west** of Olskroksgatan. The house at 2023,-1163 that has its colours and foot of stone is **no. 23**, of 1897, three floors (w), with the half-round terrace, now closed, under a pale green roof (o).
+- No. 28 is a V: 43 m along Prästgatan, 49 m along Olskroksgatan (m), its tip at 1992,-1147. The map has it in one outline with the younger brick house north of it (1988,-1194).
+- **The tip is a round tower**, about 6.5 m across (a), as high as the house, with a flat cone of sheet, between **two steep pointed gables**. Round it above the ground floor a large **balcony with a railing of black iron**.
+- Four floors over a cellar with low arched windows, about 16 m to the eaves (a). **Red brick with a very rich pattern in yellow** (w); ground floor in **dark and pale stripes**; foot of hewn granite. Rounded window tops.
+- Roof of **blue-grey sheet** `#738a92` with a row of small pointed dormers on both streets, made in 1997 (w).
+
+## Flamman, 2075,-826 (1935, w)
+Photo: [bevarande-east] printed p. 61; text in [gubbero.md](gubbero.md). *Game* (from 2042,-852 facing yaw 128): the right curve in the plan, but a yellow wall with six small house windows over a grey foot.
+- **A band of tall windows without a break runs round the curve**, about two fifths of the height, close under a **thin round roof that reaches far out**; its lower edge rises in a curve along the stairs inside. The wall below is closed and smooth, white or very pale. No windows anywhere else on this side.
+- The entrance is at the south-west end, up some steps. The hall behind is higher and set back; its roof is dark (o).
+
+## Ånäsvägen 8 in kvarteret Renen (1905, w)
+Photo: [bevarande-east] printed p. 50. *Game* (from 2247,-990 facing yaw 318): all of Renen's houses are flat fronts without balconies, bays or gables.
+- **Two stacks of white, carved wooden balconies**, two floors each, each under a small gable roof with a carved arch. In the aerial photo two such stacks stand at 2221,-1026 and 2220,-1020, so no. 8 is most likely the house at 2215,-1023 (a), which has the look of the plastered house of 1947 in the game.
+- Pale boards with small pediments over the windows; shops with awnings in the stone ground floor; sheet roof.
+- Nos 14 to 16 (1910 to 1911, w), the north end at 2222,-1088: pale upright boards, a balcony under a **gable with a round top**, a narrow three-sided bay under a pointed one.
