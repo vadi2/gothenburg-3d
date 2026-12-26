@@ -22,8 +22,8 @@ const STANDS = { bikes: [0, 3, 1.3, 0.55, 1], clothes: [1, 6, 1.05, 0.55, 5], sh
   grocery: [3, 3, 1.3, 0.6, 1], bread: [4, 3, 1.3, 0.6, 1], books: [5, 3, 1.4, 0.6, 1], flowers: [6, 3, 1.3, 0.6, 1],
   toys: [7, 3, 1.3, 0.6, 1], screens: [8, 3, 1.3, 0.6, 1], pharmacy: [9, 3, 1.25, 0.6, 1], glasses: [10, 3, 1.3, 0.6, 1],
   home: [11, 3, 1.3, 0.6, 1], music: [12, 3, 1.35, 0.6, 1], pets: [13, 3, 1.3, 0.6, 1],
+  office: [15, 2, 2, 1, 1], // desks and shelves of binders
   ...Object.fromEntries(['dining', 'booths', 'kitchen', 'counter'].map((n) => [n, [14, 2, 2.1, 1, 2]])) }; // laid tables, all alike in one shop (not in `cafe`: that photo has its own right behind the glass)
-STANDS.office = [15, 2, 2, 1, 1]; // desks and shelves of binders
 const STAGED = Object.keys(STANDS).filter((n) => STANDS[n][3] < 1); // with a low stage behind the glass
 const COLUMNS = 4, ROWS = Math.ceil((names.length + 1 + Math.max(...Object.values(STANDS).map((s) => s[0]))) / COLUMNS);
 const bits = (rooms) => rooms.reduce((m, n) => m | 1 << FRONTS.indexOf(n), 0);
