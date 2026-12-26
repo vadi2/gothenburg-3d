@@ -1,8 +1,9 @@
-// Tall yellow grass where nobody mows: beside the highways, on the natural banks of the small rivers and on the shore at
-// Röda Sten. All of it is invented, but always in the same places. It is placed around the rider only, in one instanced mesh.
+// Tall yellow grass where nobody mows: beside the highways, on the natural banks of the small rivers and on the shores at
+// Röda Sten and in Frihamnen. All of it is invented, but always in the same places. It is placed around the rider only, in one instanced mesh.
 import { Grid } from '../core/spatial.js';
-import { distSqToSegment, flatToXZArray } from '../core/geo.js';
+import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { inParkHarbour } from '../bridges/park-harbour.js';
+import { toWild } from '../bridges/frihamnen-shore.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 // reach: m to which it is drawn; tufts: at most this many; blades: in each
@@ -36,7 +37,7 @@ export default {
     ctx.prepare(likeMesh(material));
     ctx.sky?.onChange?.((sky) => material.color.setScalar(sky.rain ? 0.75 : 1));
 
-    const banks = new Grid(32), tracks = new Grid(32);
+    const banks = new Grid(32), tracks = new Grid(32), squares = new Grid(40);
     ctx.load('roads').then(({ segments }) => {
       for (const { t, p } of segments) if (t === 'rail') for (let i = 0; i + 3 < p.length; i += 2) {
         const [ax, az, bx, bz] = [p[i] / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10];
@@ -44,11 +45,19 @@ export default {
       }
     });
     const onTrack = (x, z) => { for (const [ax, az, bx, bz] of tracks.near(x, z, TRACK)) if (distSqToSegment(x, z, ax, az, bx, bz) < TRACK * TRACK) return true; return false; };
+    ctx.load('landuse').then(({ landuse }) => { // the terrain's map of paved ground is too coarse to know them
+      for (const l of landuse) if (l.c === 'plaza' || l.c === 'pedestrian') {
+        const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
+        squares.insert(rings, b.minx, b.minz, b.maxx, b.maxz);
+      }
+    });
+    const onSquare = (x, z) => squares.at(x, z).some(([ring, ...holes]) => pointInRing(x, z, ring) && !holes.some((h) => pointInRing(x, z, h)));
     ctx.load('water').then(({ water }) => addBanks(banks, water));
     const highway = (s) => HIGHWAYS.has(s.cls), high = (s) => s.bridge;
     /** 0: none; the larger, the denser. more: m around x,z where there might be some. */
     const wild = (x, z, more) => {
       if (rodaSten(x, z) < RODA_STEN.deep + more) return !more && rodaSten(x, z) < 0.6 ? 0 : 0.75;
+      if (toWild(x, z) <= more) return 0.9;
       let near = BANK + more;
       for (const e of banks.near(x, z, near)) {
         const d = Math.sqrt(distSqToSegment(x, z, e[0], e[1], e[2], e[3]));
@@ -72,7 +81,7 @@ export default {
       }
       return false;
     };
-    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onTrack(x, z) && !(ctx.trackBedAt?.(x, z) > 0) && !onEdge(x, z) && !ctx.nearestRoad(x, z, 12, high)
+    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onSquare(x, z) && !onTrack(x, z) && !(ctx.trackBedAt?.(x, z) > 0) && !onEdge(x, z) && !ctx.nearestRoad(x, z, 12, high)
       && !(ctx.nearestRoad(x, z, 13.1) && WIDTHS.some(([w, like]) => ctx.nearestRoad(x, z, w / 2 + CLEAR, like)));
     const tuftsIn = (bx, bz) => {
       const out = [], n = Math.round(BLOCK / STEP);
