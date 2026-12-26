@@ -4,7 +4,7 @@ import { paint } from '../core/landmark-kit.js';
 import { beam, mix, worksBeyond } from '../landmarks/works-beyond.js';
 import { strip } from './savenas-heat.js';
 
-const BLUE = paint('#6d9bb8', 'smooth'), STEEL = paint('#7b8386', 'smooth'), SILVER = paint('#b4babb', 'smooth'), CONCRETE = paint('#a8a59c', 0);
+const BLUE = paint('#6d9bb8', 'smooth'), STEEL = paint('#7b8386', 'smooth'), SILVER = paint('#a3aaac', 'smooth'), CONCRETE = paint('#a8a59c', 0);
 const WHITE = '#f1f1ef', DULL = '#a9b3b8', GREY = '#8d979d';
 
 /** x, z, radius, height of the wall, m, colour. */
@@ -66,7 +66,7 @@ export default {
       draw(p, to, ground) {
         for (const wall of walls) {
           const high = wall.map(([x, z]) => ground(x, z));
-          p.prism(wall.map(([x, z]) => { const [a, , b] = to(x, 0, z); return [a, b]; }), to(0, Math.min(...high) - 0.5, 0)[1], to(0, Math.max(...high) + WALL, 0)[1], CONCRETE);
+          p.prism(wall.map(([x, z]) => { const [a, , b] = to(x, 0, z); return [a, b]; }), to(0, Math.min(...high) - 0.5, 0)[1], to(0, Math.max(...high) + WALL, 0)[1], CONCRETE, CONCRETE);
         }
         for (const rack of HIGH) lattice(p, to, ground, rack, BLUE);
         lattice(p, to, ground, { ...HOT, at: HOT.at.slice(1, 6) }, STEEL);
@@ -97,8 +97,8 @@ const legsUnder = ([x, z]) => Array.from({ length: 8 }, (_, i) => [x + Math.cos(
 function spheres(p, to, ground) {
   const { r, middle } = BALL;
   for (const [x, z] of SPHERES) {
-    const y = ground(x, z) + middle, profile = Array.from({ length: 17 }, (_, i) => { const a = (i / 16 - 0.5) * Math.PI; return [Math.max(0, Math.cos(a) * r), Math.sin(a) * r]; });
-    p.lathe(profile, 32, SILVER, ...to(x, y, z));
+    const y = ground(x, z) + middle, profile = Array.from({ length: 25 }, (_, i) => { const a = (i / 24 - 0.5) * Math.PI; return [Math.max(0, Math.cos(a) * r), Math.sin(a) * r]; });
+    p.lathe(profile, 48, SILVER, ...to(x, y, z));
     for (const [lx, lz] of legsUnder([x, z])) p.limb(to(lx, ground(lx, lz) - 0.4, lz), to(lx, y, lz), 0.28, 0.28, SILVER, 8);
     p.cyl(1.5, 1.5, 0.2, 16, STEEL, ...to(x, y + r, z)); // a platform on top, and a stair up to it from the south
     const foot = to(x + 3, ground(x + 3, z + r + 5) + 0.1, z + r + 5), half = to(x + 3, y, z + r + 0.4);
