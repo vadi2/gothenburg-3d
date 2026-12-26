@@ -30,3 +30,5 @@ What went wrong on the way, so that nobody repeats it:
 - The collarbones: aligned bone by bone with the photographed people, the movements lift the shoulders to the ears. `build_lifelike.mjs` takes the average idle pose as their rest.
 - Curls on the mesh of `afro01` show its grid; the picture of curls on `short01` does not.
 - Hair to the chin (`bob01`, `bob02`, `short03`) covers an eye: look at a face from both sides first.
+- A T-shirt modelled to be tucked in ends in a jagged edge and stretches over the hips: `long` levels and lowers its hem, `wide` gives it room, `iron=1` calms the cloth.
+- The window of the face in the picture of the skin reaches over parts of the left hand: `export.py` tells them apart by their bones.
