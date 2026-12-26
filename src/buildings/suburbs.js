@@ -84,7 +84,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `crossSheet`: colour of the sheet on the gables across the ridge (`b.gables`) and over `bays`, where the main roof has tiles.
  * `sheetBy`: { col, at: [[x, z], …] }, the slopes that fall towards the nearest of these points, in the yards, are sheet in this colour; with a `skirt` the flat middle is sheet as well.
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js.
- * `shut`: no doors, for a part of a house that is entered through another.
+ * `shut`: no doors, for a part of a house that is entered through another; or [east, north]: only in walls that face this way, for a hut.
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle, 1 to run on level where another house stands against it] (on an outline too crooked for it: the ordinary roof).
  * `sober`: 1 for no moulding under the eaves and no windows in the roof (2, in some districts, says the same).
  * `soffit`: colour of the edge and the underside of a roof that stands out over the walls.
