@@ -4,7 +4,7 @@
 @group(1) @binding(1) var around: texture_2d<f32>;   // round 0: a = pictures; later: a = sun
 @group(1) @binding(2) var sunny: texture_2d<f32>;
 @group(1) @binding(3) var out_: texture_storage_2d<rgba16float, write>;
-struct Round { step: i32, first: u32 }
+struct Round { step: i32, first: u32, noise: f32 } // noise: how much of it the rounds before have left
 @group(2) @binding(0) var<uniform> round_: Round;
 
 fn read(p: vec2i) -> vec4f {
@@ -24,7 +24,14 @@ fn read(p: vec2i) -> vec4f {
   let dx = textureLoad(surface, clamp(p + vec2i(1, 0), vec2i(0), size - 1), 0).z - s.z; let dx2 = s.z - textureLoad(surface, clamp(p - vec2i(1, 0), vec2i(0), size - 1), 0).z;
   let dy = textureLoad(surface, clamp(p + vec2i(0, 1), vec2i(0), size - 1), 0).z - s.z; let dy2 = s.z - textureLoad(surface, clamp(p - vec2i(0, 1), vec2i(0), size - 1), 0).z;
   let slope = vec2f(select(dx2, dx, abs(dx) < abs(dx2)), select(dy2, dy, abs(dy) < abs(dy2)));
-  let own = bright(mine.rgb);
+  // How far a neighbour's light may be from mine: as far as chance alone may put it, by the spread of the rays of the pixels round here and their number. A fixed
+  // share of my own light instead would keep every pixel dark that its rays have left dark by chance.
+  let own = bright(mine.rgb); var power = young.a * young.a; var mean = own;
+  for (var i = 0; i < 4; i++) {
+    let q = clamp(p + vec2i(select(0, 2 * i - 1, i < 2), select(0, 2 * i - 5, i > 1)), vec2i(0), size - 1);
+    let rms = textureLoad(sunny, q, 0).a; power += rms * rms; mean += bright(textureLoad(around, q, 0).rgb);
+  }
+  mean *= 0.2; let far = 0.08 * own + 1e-7 + round_.noise * select(3.0 * sqrt(max(0.0, power * 0.2 - mean * mean) / young.b), 1e3, young.b < 4.0);
   var sum = vec4f(0.0); var weight = vec2f(0.0);
   for (var j = -1; j <= 1; j++) { for (var i = -1; i <= 1; i++) {
     let o = vec2i(i, j) * step; let q = p + o;
@@ -34,7 +41,7 @@ fn read(p: vec2i) -> vec4f {
     let theirs = read(q); let k = select(0.5, 1.0, i == 0) * select(0.5, 1.0, j == 0);
     let off = abs(t.z - s.z - dot(slope, vec2f(o))) / (0.01 * s.z + 0.02 + 0.3 * abs(dot(slope, vec2f(o))));
     let same = k * exp(-off) * pow(max(0.0, dot(n, unfold(t.xy))), 32.0);
-    let light = same * exp(-abs(bright(theirs.rgb) - own) / (0.6 * own + 1e-6) * select(1.0, 0.25, round_.first == 1u));
+    let light = same * exp(-abs(bright(theirs.rgb) - own) / far);
     sum += vec4f(theirs.rgb * light, 0.0); weight.x += light;
     let shade = same * select(unsure, 1.0, i == 0 && j == 0) * exp(-abs(theirs.a - mine.a) * 1.5);
     sum.a += theirs.a * shade; weight.y += shade;

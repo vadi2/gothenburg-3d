@@ -33,7 +33,8 @@ export async function createLight(device, { frameLayout, rays, sky }) {
   ]);
   const rounds = ROUNDS.map((step, i) => {
     const buffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    device.queue.writeBuffer(buffer, 0, new Int32Array([step, i ? 0 : 1, 0, 0]));
+    const data = new DataView(new ArrayBuffer(16)); data.setInt32(0, step, true); data.setUint32(4, i ? 0 : 1, true); data.setFloat32(8, 0.6 ** i, true);
+    device.queue.writeBuffer(buffer, 0, data);
     return { buffer, group: device.createBindGroup({ layout: roundLayout, entries: [{ binding: 0, resource: { buffer } }] }) };
   });
 

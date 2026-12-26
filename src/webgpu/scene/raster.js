@@ -1,6 +1,7 @@
 // Draws a list of the scene's objects with their own, translated shaders: into the surface pictures (layout.js), or over the finished light.
 import { DEPTH, FRAME, OBJECT, OBJECT_TEXTURES, SURFACE, offsets } from '../layout.js';
 import { packer, refresh } from './materials.js';
+import { createMorphs } from './morphs.js';
 import { shines } from './roles.js';
 
 const STEP = 512, F = offsets(FRAME), O = offsets(OBJECT); // bytes; STEP: objects lie at multiples of 256
@@ -21,6 +22,7 @@ const COMPARE = ['never', 'always', 'greater', 'greater-equal', 'equal', 'less-e
 
 export function createRaster(device, { THREE, assembler, buffers, textures, toWGSL }) {
   const S = GPUShaderStage, programs = new Map(), records = new WeakMap(), states = new WeakMap(), ways = new WeakMap(), failed = new Map();
+  const morphs = createMorphs(THREE);
   let waiting = 0, frame = 0;
 
   // ---------- What all draws share
@@ -94,8 +96,9 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
 
   // ---------- Materials
   /** The numbers and textures of a material for one program, up to date for this picture. */
-  function stateOf(p, m, scene, unlit) {
-    let own = states.get(m); if (!own) states.set(m, own = new Map());
+  function stateOf(p, m, scene, o) {
+    const morph = morphs.has(o), whose = morph ? recordOf(o, o.geometry, m) : m; // how far a shape is blended differs from object to object
+    let own = states.get(whose); if (!own) states.set(whose, own = new Map());
     let s = own.get(p);
     if (!s) {
       own.set(p, s = { used: -1, views: [], group: null, uniforms: null, packer: null, buffer: null });
@@ -109,7 +112,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     s.used = frame;
     const uniforms = assembler.uniforms(m);
     refresh(uniforms, m, scene);
-    if (s.packer?.pack(uniforms)) device.queue.writeBuffer(s.buffer, 0, s.packer.data);
+    if (s.packer?.pack(morph ? morphs.uniforms(uniforms, o) : uniforms)) device.queue.writeBuffer(s.buffer, 0, s.packer.data);
     let changed = !s.group;
     p.textures.forEach((t, k) => {
       let v = uniforms[t.name]?.value; if (Array.isArray(v)) v = v[t.index ?? 0];
@@ -167,10 +170,10 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
   function objectGroupOf(p, o) {
     if (!p.objectTextures.length) return objectGroup;
     const bones = o.skeleton; if (bones && !bones.boneTexture) bones.computeBoneTexture();
-    const key = bones?.boneTexture ?? o; let g = skinned.get(key);
+    const morph = morphs.has(o), key = morph ? o : bones?.boneTexture ?? o; let g = skinned.get(key);
     if (g?.layout !== p.objectLayout) {
       skinned.set(key, g = { layout: p.objectLayout, group: device.createBindGroup({ layout: p.objectLayout, entries: [{ binding: 0, resource: { buffer: objects, size: O.size } }, ...p.objectTextures.flatMap((t) => {
-        const value = t.name === 'boneTexture' ? bones?.boneTexture : null;
+        const value = t.name === 'boneTexture' ? bones?.boneTexture : morph ? morphs.texture(o) : null;
         return [{ binding: t.binding, resource: textures.view(value, t.dimension) }, ...(t.samplerBinding == null ? [] : [{ binding: t.samplerBinding, resource: textures.sampler(value) }])];
       })] }) });
     } else if (bones?.boneTexture) textures.view(bones.boneTexture, '2d'); // sends what has changed
@@ -213,7 +216,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
         if (!instances) continue;
         const k = first + draws.length, way = writeObject(k, item, camera), index = geometry.index;
         const pipeline = pipelineOf(p, r.plan, o, m, role, to, way.turned !== !!to.mirrored, index ? (index.array.BYTES_PER_ELEMENT === 4 ? 'uint32' : 'uint16') : undefined);
-        const state = stateOf(p, m, scene);
+        const state = stateOf(p, m, scene, o);
         if (!pipeline.ready) continue;
         const range = geometry.drawRange, most = index ? index.count : geometry.attributes.position?.count ?? 0;
         const from = Math.max(range.start, item.group?.start ?? 0), till = Math.min(most, range.start + range.count, item.group ? item.group.start + item.group.count : Infinity);
