@@ -1,5 +1,5 @@
 // The western part of the refinery of Rya, x -5760 to -5398: great tanks whose roofs float on the oil, smaller ones, the basins that clean the water, one more plant, and the pipes between them.
-// Places are traced on the city's aerial photo of 2025 (CC0), heights of tanks are the map's, those of the floating roofs come from shadows, the rest is a guess and what stands inside a frame made up: docs/reference/rya.md. The houses are in src/buildings/districts/rya-west.js, the lanes in src/yards/rya-yards.js.
+// Places are traced on the city's aerial photo of 2025 (CC0), heights of tanks are the map's, those of the floating roofs come from shadows, the rest is a guess and what stands inside a frame made up: docs/reference/rya.md. The houses are in src/buildings/districts/rya-west.js, the lanes in src/yards/far/rya-west.js.
 import { paint } from '../core/landmark-kit.js';
 import { NOTHING, column, deck, dice, frame, postsOf, rectOf } from '../landmarks/plants.js';
 import { beam, lattice, worksBeyond } from '../landmarks/works-beyond.js';

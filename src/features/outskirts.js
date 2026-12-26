@@ -51,7 +51,6 @@ const BUILT = [
   [-4745, 985, -4322, 1270], [-4322, 985, -4225, 1175], // its sewage works and the workshops beside them, rya-sewage.json and .js
   [-4800, 1270, -4322, 1860], // its power station, rya-works.json and .js
   [-5398, 442, -5085, 600], [-5394, 600, -4910, 845], // its refinery, rya-refinery.json and .js
-  [-5765, 392, -5398, 830], // the west of it, rya-west.json and .js
   [-4910, 465, -4500, 870], // its tank farm, rya-tanks.json and .js
   [-5005, 2500, -4500, 2950], [-4766, 2930, -4500, 3130], [-4500, 2510, -4340, 2600], // nya-varvet.json, nya-varvet-east.json
   [-4225, 700, -3973, 1060], // bracke-villas.json

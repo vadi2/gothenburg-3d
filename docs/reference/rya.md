@@ -94,7 +94,7 @@ Houses: `pipeline/rya-refinery.json`, by `far_houses.py` in `public/data/far-hou
 - The road tankers, cranes and containers on the photo are not there.
 
 ## West of the refinery (x -5760 to -5398, z 392 to 830)
-Houses: `pipeline/rya-west.json`, by `far_houses.py`, looks: `src/buildings/districts/rya-west.js`. Tanks, basins, pipes and one plant: `src/features/rya-west.js`; lanes and yards: `src/yards/rya-yards.js`.
+Houses: `pipeline/rya-west.json`, by `far_houses.py`, looks: `src/buildings/districts/rya-west.js`. Tanks, basins, pipes and one plant: `src/features/rya-west.js`; lanes and yards: `src/yards/far/rya-west.js`.
 
 **Read off the aerial photo of 2025**
 - Five tanks of 47 m without a lid: their roofs float on the oil, and the shadow of the wall on them shows them some 8 m down that day. 14 with a roof. The foot of a high tank lies about 1.4 m north of its rim on the photo.
