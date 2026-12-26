@@ -9,7 +9,8 @@ export const LOOKS = {
   baners: {
     style: LANDSHOVDING, plain: 1, sober: 2, walls: ['#aca596'], foot: [3.37, '#6b4844', 1, 0, 0, 1], sheet: SHEET, pitch: PITCH, stack: 0, lights: 0,
     turn: [ENDS[0], [2551.5, 2428.6], [2528.6, 2419.6], ENDS[1], 5.95],
-    chimneys: [{ at: [0.837], off: -0.88, size: [0.45, 0.4], up: 0.9, col: CHIMNEY, brick: 1 }, { at: [0.163], off: -0.79, size: [0.45, 0.4], up: 0.9, col: CHIMNEY, brick: 1 }, { at: [0.163, 0.837], off: -0.05, size: [0.5, 0.7], up: 0.9, col: CHIMNEY, brick: 1 }],
+    // Counted from the box round the eastern arm: two at the ends of the arms, two further in, off the aerial photo of 2025.
+    chimneys: [[0.94, 0.01, [0.45, 0.4]], [0.871, -4.06, [0.45, 0.4]], [0.545, 0.01, [0.7, 0.5]], [0.476, -4.06, [0.7, 0.5]]].map(([at, off, size]) => ({ at: [at], off, size, up: 0.9, col: CHIMNEY, brick: 1 })),
     art: ENDS.map((near) => ({ kind: 'sheetGable', near, hex: SHEET, pitch: PITCH })),
   },
 };
