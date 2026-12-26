@@ -58,6 +58,9 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   any more (before: 205,000 and 618,000 triangles), on the card 33 and 50 MB instead of 60 and 66. Same picture. **What that gives in milliseconds is not measured yet.**
 - **Stutter:** with the card behind, Chrome made the page wait in `writeBuffer` and `writeTexture` (7.4 and 3.4 s in one ride). Now at most two pictures are under way and the page leaves out the turn
   (`behind()` in `stand-in.js`, one line in `main.js`); `&bench&flying=99` measures without that. Not measured yet either.
+- **Nothing arrives late:** `renderer.settled(most)` also fills the rays' city, unseen, before the loading screen lifts and (2 s at most) before a landing or a jump. Cutting the houses at a new place costs
+  about 0.5 s once; here a jump of 700 m was complete after 1.4 s. After a flight down from the air the walk starts anew, with the cuts already there.
+- Tried in the built game (software card, 256 x 144, two minutes): no error, nothing that cannot be drawn, all patches found.
 - The page's own work for a picture, 7.8 ms: preparing the draws 30 %, the game 22 %, matrices 10 %, the list 8 %. JavaScript 6.2 GB in Standard: far too much.
 
 ## In work
