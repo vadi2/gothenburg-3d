@@ -1,7 +1,7 @@
 // Every highway carriageway has its hard shoulder on the right, its lines run on into those of the next road, and no grit lies on a lane. Needs no browser.
 // run-all: 1 s
 import { flatToXZArray } from '../src/core/geo.js';
-import { roadTapers, tapered } from '../src/core/road-taper.js';
+import { roadTapers, tapered, widthChanges } from '../src/core/road-taper.js';
 import { dirtyEdges, isHighway, linesOf, roadWidth } from '../src/core/road-width.js';
 import { readLayer } from './lib/sense.mjs';
 
@@ -33,4 +33,12 @@ check('nor where those lines slide to a new width', pieces.filter(({ lines, half
   const [left, right] = lines.filter((l) => !l.gap);
   return dirtyEdges(lines, half).some(([from]) => (from > 0 ? from < Math.max(right.off, right.to) : from > Math.min(left.off, left.to)));
 }).map(({ s }) => at(s)), pieces.length);
+// From the roundabout at Herkulesgatan three lanes come up, then two go on and one turns off.
+const forks = widthChanges(segments).filter(({ branch }) => branch && !branch.s.tu).map(({ wide, slim, branch }) => [branch, branch === slim ? wide : slim]);
+check('where a ramp forks, the lanes that go on begin at its full width', forks.filter(([{ s, end }, stem]) => {
+  const ends = sloped.get(s);
+  return ends?.[end] !== stem.s || !near(tapered(s, flatToXZArray(s.p), ends).halves.at(end ? -1 : 0), roadWidth(stem.s) / 2);
+}).map(([{ s }]) => at(s)), forks.length);
+const ramps = segments.filter((s) => s.t === 'road' && s.sc === 'link' && s.ln > 1);
+check('a ramp of several lanes has a line between them, and room for each', ramps.length < 80 ? [`only ${ramps.length}`] : ramps.filter((s) => linesOf(s).filter((l) => l.gap).length !== s.ln - 1 || roadWidth(s) / s.ln < 3.3).map(at), ramps.length);
 if (failed) process.exit(1);

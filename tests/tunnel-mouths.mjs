@@ -36,6 +36,12 @@ check('no walls fold over in a bend', turn < 1, `${turn.toFixed(2)} rad`);
 let widest = 0; // how much half the width changes per metre
 for (const { pts } of T.runs) for (let i = 1; i < pts.length; i++) widest = Math.max(widest, Math.abs(pts[i].hw - pts[i - 1].hw) / Math.max(3, Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z)));
 check('a cutting changes width along a slope, not in one step', widest < 0.2, `${widest.toFixed(2)} m per m`);
+let kink = 0; // how much the slope of a road changes from one sample to the next
+for (const { pts, tube, rail } of T.runs) if (!tube && !rail) for (let i = 2; i < pts.length; i++) {
+  const [a, b] = [i - 1, i].map((j) => (pts[j].depth - pts[j - 1].depth) / Math.max(1, Math.hypot(pts[j].x - pts[j - 1].x, pts[j].z - pts[j - 1].z)));
+  kink = Math.max(kink, Math.abs(b - a));
+}
+check('no road goes down in steps', kink < 0.12, `the slope changes by ${(100 * kink).toFixed(1)} points at most from one sample to the next`);
 check('every sample is a place with a direction', odd === 0, `${odd} odd`);
 
 // Where the road comes up to the ground, the cutting ends level with it.

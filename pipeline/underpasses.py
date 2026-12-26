@@ -34,6 +34,7 @@ LONGEST = 60.0    # m: more is a tunnel
 STEP, JOIN = 2.0, 1.5  # m between the places looked at; m between the end of a path and one that it joins
 REACH, FADE = 60.0, 20.0  # m from a mouth, as in src/core/underpasses.js; m of those along which the ground comes back to what it was
 CLIMB = 0.12
+WALL = 0.6        # m between a street's asphalt and the wall of its way down, as in src/core/trenches.js
 WALK = 2.6        # m of pavement beside a street, as in level_streets.py
 
 
@@ -134,6 +135,25 @@ def street(s, line, fronts, height, bridge, roads, ground):
     return True
 
 
+def share_the_street(segments):
+    """A path that the map leads through a street's tunnel, on its pavement, has no tunnel of its own: it ends in front of the mouth, beside the way down."""
+    streets = [s for s in segments if s.get("fl") and s["c"] in STREETS]
+    mouths = {tuple(p) for s in streets for p in (s["p"][:2], s["p"][-2:])}
+    lanes = shapely.union_all([line_of(s).buffer(s.get("w", 65) / 20 + WALL) for s in segments if s in streets or (s["t"] == "road" and s["c"] in STREETS and mouths & {tuple(s["p"][:2]), tuple(s["p"][-2:])})])
+    inside = [s for s in segments if s.get("tu") and s["t"] == "road" and s["c"] in ON_FOOT and not s.get("fl") and lanes.contains(line_of(s))]
+    ends = {tuple(p) for s in inside for p in (s["p"][:2], s["p"][-2:])}
+    for s in segments:
+        if s["t"] != "road" or s["c"] not in ON_FOOT or s.get("tu"):
+            continue
+        for first in (True, False):
+            at = slice(0, 2) if first else slice(-2, None)
+            if tuple(s["p"][at]) not in ends:
+                continue
+            while len(s["p"]) > 4 and lanes.contains(shapely.Point(np.array(s["p"][at]) / 10)):
+                del s["p"][at]
+            print("ends beside the street:", s["c"], s["p"][at])
+
+
 def main(data, raw):
     layer = json.loads((data / "roads.json").read_text())
     segments, real = layer["segments"], Ground(raw, json.loads((data / "meta.json").read_text())["origin"])
@@ -173,6 +193,7 @@ def main(data, raw):
         s["fl"] = [int(round(10 * v)) for v in floor]
         done += 1
         print(s["c"], np.round(lines[k].centroid.coords[0]) * (1, -1), "floor", s["fl"], "above", np.round(height(over), 1), f"{lines[k].length:.0f} m")
+    share_the_street(segments)
     write_layer(data / "roads.json", layer)
     print(done, "underpasses")
 
