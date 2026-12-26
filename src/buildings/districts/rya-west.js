@@ -1,5 +1,5 @@
 // The western part of the refinery of Rya beyond the edge of the map, x -5760 to -5398: filter houses by the basins, halls, stores and sheds. Outlines are traced on the city's aerial photo of 2025, roofs read off it;
-// heights by their shadows, the walls are a guess, docs/reference/rya.md. The houses are in public/data/far-houses.json; the tanks, basins and pipes: src/features/rya-west.js.
+// heights of the white halls by their shadows; the other heights and the walls are a guess, docs/reference/rya.md. The houses are in public/data/far-houses.json; the tanks, basins and pipes: src/features/rya-west.js.
 import { INDUSTRY } from '../styles.js';
 import { all, nameLooks, settleHouses } from './settle.js';
 

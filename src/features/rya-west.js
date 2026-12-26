@@ -1,5 +1,5 @@
 // The western part of the refinery of Rya, x -5760 to -5398: great tanks whose roofs float on the oil, smaller ones, the basins that clean the water, one more plant, and the pipes between them.
-// Places are traced on the city's aerial photo of 2025 (CC0), heights come from the shadows there; what stands inside a frame is made up. docs/reference/rya.md. The houses are in src/buildings/districts/rya-west.js, the lanes in src/yards/rya-yards.js.
+// Places are traced on the city's aerial photo of 2025 (CC0), heights of tanks are the map's, those of the floating roofs come from shadows, the rest is a guess and what stands inside a frame made up: docs/reference/rya.md. The houses are in src/buildings/districts/rya-west.js, the lanes in src/yards/rya-yards.js.
 import { paint } from '../core/landmark-kit.js';
 import { NOTHING, column, deck, dice, frame, postsOf, rectOf } from '../landmarks/plants.js';
 import { beam, lattice, worksBeyond } from '../landmarks/works-beyond.js';
@@ -30,14 +30,14 @@ const DECKS = [[-5417.4, 762, -5410.4, 775, 10, '#57504a']];
 const COLUMNS = [[-5519, 718, 1.6, 6], [-5449.5, 752, 1.4, 16]];
 /** Racks of pipes, see works-beyond.js. */
 const HIGH = [
-  // Two pale pipes as thick as a man is high, from the filters in the west to the refinery
-  { n: 3, apart: 0.9, span: 20, straight: true, at: [[-5627, 703.3, 6], [-5565.3, 705, 6], [-5564.8, 720.5, 6], [-5558.8, 720.5, 6], [-5558.3, 709.2, 6], [-5446.6, 712.8, 6], [-5445.8, 724.8, 6], [-5439, 724.8, 6], [-5438.2, 713.2, 6], [-5400, 714.6, 6]] },
+  // Two pale pipes, 0.7 m thick, from the filters in the west to the refinery
+  { n: 2, apart: 1.2, r: 0.35, span: 20, straight: true, at: [[-5627, 703.3, 6], [-5565.3, 705, 6], [-5564.8, 720.5, 6], [-5558.8, 720.5, 6], [-5558.3, 709.2, 6], [-5446.6, 712.8, 6], [-5445.8, 724.8, 6], [-5439, 724.8, 6], [-5438.2, 713.2, 6], [-5400, 714.6, 6]] },
   { n: 5, apart: 0.7, span: 20, straight: true, at: [[-5432, 757.6, 6], [-5357, 758.6, 6]] },
 ];
 const LOW = [
-  // Over the hill from the north-west to the great field
-  { n: 5, apart: 0.8, at: [[-5758, 467, 0.8], [-5744, 471.5, 0.8], [-5710, 482, 0.8], [-5697.4, 497, 0.8], [-5696, 498.6, -0.8]] }, { n: 4, apart: 0.8, at: [[-5696.5, 437, 0.8], [-5709, 480, 0.8]] },
-  { n: 5, apart: 0.8, at: [[-5684, 515, -0.8], [-5682.6, 516.8, 0.8], [-5661, 545, 0.8], [-5633, 552, 0.8], [-5587.5, 585, 0.8], [-5536, 587.6, 0.8], [-5509, 580.3, 0.8], [-5424, 582.2, 0.8], [-5388, 584.5, 0.8]] },
+  // Over the hill from the north-west to the great field, under the lanes
+  { n: 5, apart: 0.8, at: [[-5788, 453.5, 0.8], [-5761, 465, 0.8], [-5759.5, 465.7, -0.8]] }, { n: 5, apart: 0.8, at: [[-5745, 471.2, -0.8], [-5744, 471.5, 0.8], [-5710, 482, 0.8], [-5697.4, 497, 0.8], [-5696, 498.6, -0.8]] }, { n: 4, apart: 0.8, at: [[-5696.5, 437, 0.8], [-5709, 480, 0.8]] },
+  { n: 5, apart: 0.8, at: [[-5675.4, 526.2, -0.8], [-5674, 528, 0.8], [-5661, 545, 0.8], [-5633, 552, 0.8], [-5587.5, 585, 0.8], [-5536, 587.6, 0.8], [-5509, 580.3, 0.8], [-5424, 582.2, 0.8], [-5388, 584.5, 0.8]] },
   { n: 2, at: [[-5650.6, 552, 0.8], [-5650.6, 577, 0.8]] },
   // Along the two streets
   { n: 9, apart: 0.9, at: [[-5613, 628, 0.8], [-5515, 630, 0.8], [-5392, 632.5, 0.8]] }, { n: 8, apart: 0.9, at: [[-5587, 689.5, 0.8], [-5520, 691, 0.8], [-5392, 695, 0.8]] },

@@ -102,4 +102,4 @@ Houses: `pipeline/rya-west.json`, by `far_houses.py`, looks: `src/buildings/dist
 
 **Guesses**
 - Heights of the houses but for the white halls (shadows of 14 m), what the frames hold, all walls. Heights of the tanks are those of the map (`outskirts.bin`).
-- Five round foundations at (-5510, 660) carry no tank any more: those boxes are gone. Stacks of pipes, containers, cranes and the hundreds of drums at (-5510, 775) are not there.
+- Six tanks of the map at (-5471 to -5431, 655 to 675) are gone: a yard and a white hall stand there now. Five round foundations at (-5510, 660) are not drawn. Stacks of pipes, containers, cranes and the hundreds of drums at (-5510, 775) are not there.
