@@ -2,7 +2,7 @@
 // offices, the pavilions in the wood. Roofs, north-lights and solar cells are read off the aerial photo of 2025; walls are a guess where no edge of them shows there.
 import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
 
-const WHITE = '#e0e1dd', PALE = '#c9cdca', GREY = '#a4acb0', DARK = '#5f6a72', BRICK = '#8f5a47', YELLOW = '#c3a274';
+const WHITE = '#e0e1dd', PALE = '#c9cdca', GREY = '#a4acb0', DARK = '#5f6a72', TEAL = '#7d9aa6', BRICK = '#8f5a47', YELLOW = '#c3a274';
 const sheet = (wall, more) => ({ style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', ...more }), hall = (wall, more) => sheet(wall, { hall: 1, ...more });
 const office = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: wall === BRICK ? 1 : 0, plain: 1, roof: 'flat', stack: 0, grounded: 1, ...more });
 const HIPPED = office('#dad6cc', { roof: 'hipped', pitch: 0.24, sheet: '#a58d84' }), CABIN = { style: WOOD, walls: ['#8e9a94'], roof: 'gabled', pitch: 0.2, sheet: '#7f9ea6', plain: 1, grounded: 1 };
@@ -10,11 +10,11 @@ const HIPPED = office('#dad6cc', { roof: 'hipped', pitch: 0.24, sheet: '#a58d84'
 /** x and z of the middle, the look. */
 export const SISJON = [
   // The hall of 300 m: nine north-lights in its northern half; the warehouse with high racks at its southern end
-  [-1483.2, 6134.3, sheet(GREY, { noPlant: 1, works: [{ at: [-1552, 6087, -1485.6, 6078.6, -1471.4, 6182, -1538, 6190], skin: 'dark', walls: 0.4, rise: 2.4, ridge: 0.25, rows: 9, fill: 0.85 }] })],
-  [-1519.9, 6249.9, sheet(GREY)], [-1474.6, 6014.3, sheet(GREY)],
+  [-1483.2, 6134.3, sheet(GREY, { noPlant: 1, works: [{ at: [-1552, 6087, -1485.6, 6078.6, -1471.4, 6182, -1538, 6190], skin: ['pale', 'dark'], walls: 0.5, rise: 2.6, ridge: 0.25, rows: 9, fill: 0.85 }] })],
+  [-1519.9, 6249.9, hall(GREY)], [-1542.1, 6283.9, hall(TEAL)], [-1559.7, 6286.2, hall(TEAL)], [-1503.6, 6299.2, hall(TEAL)], [-1474.6, 6014.3, sheet(GREY)],
   // The shopping centre: the car park on its roof, the block west of it, the great hall, and the hall in the south under solar cells
   [-1146.2, 6228.9, sheet(PALE, { noPlant: 1 })], [-1180, 6242.2, sheet(PALE, { noPlant: 1 })], [-1024.8, 6227.8, hall(GREY)],
-  [-1028.9, 6311.1, sheet(PALE, { solar: { at: [[-1086, 6304.5, -1031, 6304.5, 7], [-1086, 6313.3, -1031, 6313.3, 7.5], [-1086, 6325, -1031, 6325, 8], [-1070.6, 6334, -1031, 6334, 6]] } })],
+  [-1028.9, 6311.1, sheet(PALE, { noPlant: 1, solar: { at: [[-1086, 6304.5, -1031, 6304.5, 7], [-1086, 6313.3, -1031, 6313.3, 7.5], [-1086, 6325, -1031, 6325, 8], [-1070.6, 6334, -1031, 6334, 6]] } })],
   // The white hall and its office on the corner; the new halls and offices with solar cells
   [-1239.7, 6458.9, { style: MODERN, walls: [WHITE], brick: 0, roof: 'flat', cap: WHITE, grounded: 1 }],
   [-1084.2, 6707.4, sheet(DARK, { solar: { at: [[-1107, 6712.8, -1064.5, 6712.8, 7.5]] } })],

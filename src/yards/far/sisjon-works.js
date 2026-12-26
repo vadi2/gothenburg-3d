@@ -5,7 +5,7 @@ import { container, trailer } from '../stacks.js';
 export const BUILT = [[-1960, 5900, -1000, 6500], [-1690, 6500, -1000, 6750]];
 export const HEDGED = BUILT;
 
-const RED = '#b5482f', RUST = '#7d4a33', GREY = '#8c9691';
+const RED = '#94473a', RUST = '#7d4a33', GREY = '#8c9691';
 const upright = (at, turn, colour) => at.map(([x, z]) => container(x, z, turn, colour));
 export const BLOCKS = [
   // The yard north of the great hall: containers and open skips in rows, and trailers
