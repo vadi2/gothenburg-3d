@@ -44,11 +44,11 @@ check(!same, `none of them is there more than once (${same})`);
 const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800 || z < -3400);
 const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
-const TALLEST = [5050.1, -2728.7]; // the boiler house of the waste plant, surveyed: 44 m
+const TALLEST = [[5050.1, -2728.7, 45], [3762.75, 5459.05, 50]]; // m: the boiler house of the waste plant, surveyed: 44 m; the tower in Kvarnbyn, sixteen floors (docs/reference/molndal-centre.md)
 const doubled = houses.filter((b, i) => b.c !== 'annexe' && houses.some((a, j) => j < i && a.c !== 'annexe' && near(boxMiddle(a.r[0]), boxMiddle(b.r[0])))); // on the line between two areas
 check(!doubled.length, `no house stands there twice${doubled.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
-const odd = houses.filter((b) => !(b.h >= 18 && b.h < (near(boxMiddle(b.r[0]), TALLEST) ? 450 : 440)));
-check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, the boiler house up to 45${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
+const odd = houses.filter((b) => !(b.h >= 18 && b.h < 10 * (TALLEST.find((t) => near(boxMiddle(b.r[0]), t))?.[2] ?? 44)));
+check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, the boiler house up to 45, the tower in Kvarnbyn up to 50${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
 
 // A place is what is asked for (in pipeline/far/ for western_villas.py, in pipeline/mapped/ for mapped_places.py), its houses, its real hedges if it was surveyed, and the ground here without plain boxes and hedges made up
 const PIPELINE = process.env.PIPELINE ?? 'pipeline', PLACES = `${PIPELINE}/far/`, ASKED = [PLACES, `${PIPELINE}/mapped/`];
@@ -172,11 +172,11 @@ const outside = overEdge(upNorth, kortedala.YARDS);
 check(!outside.length, `none of those more than 0.3 m over the edge of its asphalt${outside}`);
 const crossing = inStreet(upNorth);
 check(!crossing.length, `none of those more than half a metre in a street${crossing}`);
-// The allotment garden in the wood east of it, kortedala-allotments.js
-const garden = await import('../src/yards/kortedala-allotments.js'), { CROPS } = await import('../src/yards/allotments.js'), grown = Object.fromEntries([...CROPS, 'greenhouse', 'shed', 'collars', 'table', 'compost', 'barrel'].map((k) => [k, []])), dug = garden.placeFarAllotments(grown);
+// The allotment garden in the wood east of it, kortedala-allotments.js, and with it Järnbrott's, jarnbrott-allotments.js
+const { FIELDS: jarnbrottFields } = await import('../src/yards/jarnbrott-allotments.js'), garden = await import('../src/yards/kortedala-allotments.js'), { CROPS } = await import('../src/yards/allotments.js'), grown = Object.fromEntries([...CROPS, 'greenhouse', 'shed', 'collars', 'table', 'compost', 'barrel'].map((k) => [k, []])), dug = garden.placeFarAllotments(grown);
 const planted = Object.entries(grown).flatMap(([kind, list]) => list.map((o) => ({ kind, ...o }))), ways = [...garden.GARDEN_GRAVEL.map((r) => r.flat()), ...garden.GARDEN_YARDS.map(([r]) => r.flat())];
-const misplaced = planted.filter(({ x, z }) => inside(x, z) || ways.some((r) => pointInRing(x, z, r)) || !garden.FIELDS.some((r) => pointInRing(x, z, r.flat()))), stands = baysOf(garden.GARDEN_ROWS);
-check(dug.length > 60 && planted.length > 400 && !misplaced.length, `${dug.length} plots with ${planted.length} beds, greenhouses and so on in the allotments of Kortedala, none in a hut or on a path${misplaced.map((o) => ` ${o.kind} ${Math.round(o.x)},${Math.round(o.z)}`)}`);
+const misplaced = planted.filter(({ x, z }) => inside(x, z) || ways.some((r) => pointInRing(x, z, r)) || ![...garden.FIELDS, ...jarnbrottFields].some((r) => pointInRing(x, z, r.flat()))), stands = baysOf(garden.GARDEN_ROWS);
+check(dug.length > 60 && planted.length > 400 && !misplaced.length, `${dug.length} plots with ${planted.length} beds, greenhouses and so on in the allotments of Kortedala and Järnbrott, none in a hut or on a path${misplaced.map((o) => ` ${o.kind} ${Math.round(o.x)},${Math.round(o.z)}`)}`);
 check(![...strays(stands, garden.GARDEN_YARDS, inside), ...overEdge(stands, garden.GARDEN_YARDS)].length, 'and the four cars there stand on their asphalt');
 // The pitches, car parks and school yards at Kviberg, kviberg-grounds.js
 const grounds = await import('../src/yards/kviberg-grounds.js'), byPitch = baysOf(grounds.GROUND_ROWS), unpaved = [...strays(byPitch, grounds.GROUND_YARDS, inside), ...overEdge(byPitch, grounds.GROUND_YARDS), ...inStreet(byPitch)];
@@ -235,6 +235,16 @@ const trailers = far('TRAILERS'), wrongTrailers = trailers.filter(([x0, z0, x1, 
   return Math.abs(l - 13.6) > 0.2 || [-6.8, 0, 6.8].some((k) => [-1.25, 1.25].some((q) => inHouse(x + u * k - v * q, z + v * k + u * q))) || trailers.some(([a, b, c, d], j) => j > i && Math.hypot((a + c) / 2 - x, (b + d) / 2 - z) < 2.8);
 });
 check(trailers.length > 25 && !wrongTrailers.length, `${trailers.length} trailers without a lorry, 13.6 m long, in no house and not in each other${wrongTrailers.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
+// The models in place of plain walls, boiler-houses.js: each has its house and is built whole, on a slope as well
+const { MODELS, houseOf } = await import('../src/features/boiler-houses.js'), { createKit } = await import('../src/core/landmark-kit.js'), { facade } = await import('../src/features/landmarks/facade.js');
+const broken = MODELS.filter((model) => {
+  const { build, high } = model;
+  const p = createKit().parts(), f = facade(p, 1);
+  build(p, f, (x, z) => (z - x) / 12); f.done();
+  const { array } = p.merge().getAttribute('position');
+  return !houseOf(model, houses) || array.length < 900 || !array.every(Number.isFinite) || !array.some((v, i) => i % 3 === 1 && v > high - 0.5);
+});
+check(!broken.length, `each of the ${MODELS.length} models in place of a far house has that house, and every corner somewhere${broken.map(({ name }) => ` ${name}`)}`);
 const wrongDecks = far('DECKS').filter(({ ring, rows, high }) => {
   const on = baysOf(rows), corner = ([x, z]) => everyHouse.some(({ deck, xz }) => deck && xz.some((v, i) => i % 2 === 0 && Math.hypot(v - x, xz[i + 1] - z) < 0.2));
   return !(high > 0) || !on.length || !ring.every(corner) || narrow(rows).length || on.some((a, i) => ![-2.7, 2.7].every((d) => pointInRing(a.x + a.ax * d, a.z + a.az * d, ring.flat())) || on.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2));
