@@ -12,7 +12,7 @@ const DARK = new Set(['Magasinsgatan', 'Vallgatan']);
 const SLABS = new Set(['Kungsgatan', 'Postgatan', 'Köpmansgatan']); // large slabs in rows, where they are for walking only
 export const WIDE = new Set(['Kungsportsavenyen']); // footways of some 15 m, paved in strips from the kerb to the houses
 // Red of the vertex colour: tells street-surfaces.js which setts these are. Other paving has up to 0.49, bunkers over 0.65.
-export const STONE_RED = { rows: 0.501, pavers: 0.508, paversRed: 0.511, paversSand: 0.514, dark: 0.52, haga: 0.55, quay: 0.57, torg: 0.58, arena: 0.6, slabs: 0.61, kuggen: 0.618, stigberg: 0.627, pier: 0.635, arsenal: 0.648 };
+export const STONE_RED = { rows: 0.501, pavers: 0.508, paversRed: 0.511, paversSand: 0.514, liseberg: 0.517, dark: 0.52, haga: 0.55, quay: 0.57, torg: 0.58, arena: 0.6, slabs: 0.61, kuggen: 0.618, stigberg: 0.627, pier: 0.635, arsenal: 0.648 };
 
 /** Kronhuset, the old arsenal: the middle of the house, the way it runs (a unit vector) and half its depth, as in landmarks/kronhuset.js. Its yard is laid by street-surfaces.js. */
 export const ARSENAL = { x: -187.6, z: -73.1, ux: 0.9583, uz: -0.2857, half: 7.55 };
@@ -78,10 +78,12 @@ export const onTorget = (x, z) => pointInRing(x, z, TORGET);
 
 /** The middles of Bältespännarparken, Brunnsparken and the square by the fish market: grey setts in arcs. */
 export const GREY_ARCS = [[300.5, 461], [141.2, 43.1], [-651.7, 536.3]];
-/** Lindholmsplatsen round Kuggen has dark slabs with white lines, Kungstorget has setts in arcs, Gustaf Adolfs torg and Packhuskajen with the square behind it have red-brown setts, Bältespännarparken, Brunnsparken and the square by the fish market grey ones, Stenpiren slabs with dark bands, the floor in front of Scandinavium long narrow slabs, Kronhuset's yard setts and cobbles, Stigbergstorget setts with squares of cobbles, round its kiosks plain slabs. ring: the outline of a square, x, z in metres. */
+/** Liseberg's paving as the map has it, a middle per piece: the floor between the houses, that before the gate, that on the hill and three small ones south of the pool. */
+const LISEBERG = [[1558.4, 1384.6], [1444.5, 1136.7], [1506.2, 1498.3], [1591.8, 1248.7], [1568.5, 1250.5], [1605.4, 1262.6]];
+/** Lindholmsplatsen round Kuggen has dark slabs with white lines, Kungstorget has setts in arcs, Gustaf Adolfs torg and Packhuskajen with the square behind it have red-brown setts, Bältespännarparken, Brunnsparken and the square by the fish market grey ones, Stenpiren slabs with dark bands, the floor in front of Scandinavium long narrow slabs, Kronhuset's yard setts and cobbles, Stigbergstorget setts with squares of cobbles, round its kiosks plain slabs, Liseberg pinkish pavers. ring: the outline of a square, x, z in metres. */
 export function squareRed(ring, red) {
   let x = 0, z = 0;
   for (let i = 0; i < ring.length; i += 2) { x += ring[i]; z += ring[i + 1]; }
   const at = (cx, cz) => Math.hypot((x * 2) / ring.length - cx, (z * 2) / ring.length - cz) < 12;
-  return at(21, 14) ? STONE_RED.torg : at(120, 444.7) ? STONE_RED.haga : GREY_ARCS.some((m) => at(...m)) ? STONE_RED.dark : at(-431, -123) || at(-351.5, -236) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(-1944.4, 935.4) ? STONE_RED.stigberg : at(-1981.5, 940) ? STONE_RED.slabs : at(1222, 823) ? STONE_RED.arena : at(-182, -55) ? STONE_RED.arsenal : red;
+  return at(21, 14) ? STONE_RED.torg : at(120, 444.7) ? STONE_RED.haga : GREY_ARCS.some((m) => at(...m)) ? STONE_RED.dark : at(-431, -123) || at(-351.5, -236) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(-1944.4, 935.4) ? STONE_RED.stigberg : at(-1981.5, 940) ? STONE_RED.slabs : at(1222, 823) ? STONE_RED.arena : at(-182, -55) ? STONE_RED.arsenal : LISEBERG.some((m) => at(...m)) ? STONE_RED.liseberg : red;
 }
