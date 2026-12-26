@@ -168,12 +168,12 @@ def texels(spot, T, V):
         X, Y = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5); m = ((X - a[0]) * (c[1] - a[1]) - (Y - a[1]) * (c[0] - a[0])) / area; n = ((b[0] - a[0]) * (Y - a[1]) - (b[1] - a[1]) * (X - a[0])) / area
         on = (m > -.1) & (n > -.1) & (m + n < 1.1); yield t, (slice(y0, y1), slice(x0, x1)), on, m, n
 
-def folds(deep):
-    """A plain top is smooth as a balloon where the cloth fell without folds. They go into the normal map and a little into the colour, where cloth has them:
-    slanting down from the armpits, across at the waist, round the elbow and above the cuff. deep: 1 is about 4 mm."""
-    x, y, w, h = SPOT['top']; _, _, S, T, V, _ = parts[-1]; P = posed['top']; at = np.zeros((h, w, 3), np.float32); arm = np.zeros((h, w), np.float32); used = np.zeros((h, w), bool)
+def folds(deep, spot='top'):
+    """Plain cloth is smooth as a balloon where it fell without folds. They go into the normal map and a little into the colour, where cloth has them: on a top
+    slanting down from the armpits, across at the waist, round the elbow and above the cuff; on trousers from the crotch outwards, round the knee and above the shoe. deep: 1 is about 4 mm."""
+    x, y, w, h = SPOT[spot]; _, _, S, T, V, _ = parts[-1]; P = posed[spot]; at = np.zeros((h, w, 3), np.float32); arm = np.zeros((h, w), np.float32); used = np.zeros((h, w), bool)
     sleeve = S[:, [i for i, n in enumerate(names) if 'Arm' in n or 'Hand' in n]].sum(1)
-    for t, part, on, m, n in texels('top', T, V):
+    for t, part, on, m, n in texels(spot, T, V):
         k = np.stack([1 - m - n, m, n], -1)[on]; at[part][on] = k @ P[t]; arm[part][on] = k @ sleeve[t]; used[part][on] = True
     rng = np.random.default_rng(len(P)); grid = rng.random((32, 32, 32), np.float32)
     def noise(q):
@@ -182,15 +182,22 @@ def folds(deep):
         return out
     fold = lambda q: np.clip((noise(q) - .42) / .45, 0, 1.2) ** 1.4 # long folds that begin and end, flatter cloth between them; lines of equal noise would close into rings
     bump = lambda v, mid, wide: np.exp(-((v - mid) / wide) ** 2)
-    bone = lambda n: np.array(rig.pose.bones['mixamorig:' + n].head); X, Y, Z = np.moveaxis(at, -1, 0); low = P[sleeve < .2][:, 2].min(); pit, waist = bone('LeftArm')[2] - .1, max(low + .07, bone('Spine')[2] + .02)
-    slant = np.clip((Z - waist) / (pit - waist), 0, 1); across = Z - .8 * slant * np.sqrt(X * X + .003); warp = noise(at / .11) * .03 # the lines run along equal `across`
-    trunk = fold(np.stack([X / .16, Y / .16, (across + warp) / .03], -1)) * .7 + fold(np.stack([X / .1, Y / .1, (across - warp) / .018 + 9], -1)) * .4
-    strong = .3 + .9 * bump(Z, waist, .075) + .9 * bump(Z, pit - .03, .09) * np.clip((np.abs(X) - .05) / .08, 0, 1)
-    tall = trunk * np.clip(strong, 0, 1.2) * np.clip((Z - low) / .03, 0, 1) # the hem itself hangs straight
-    for side, sign in (('Left', 1), ('Right', -1)):
-        a, b, c = (bone(side + n) for n in ('Arm', 'ForeArm', 'Hand')); up, down = np.linalg.norm(b - a), np.linalg.norm(c - b); along = np.where(np.linalg.norm(at - a, axis=-1) < np.linalg.norm(at - c, axis=-1), (at - a) @ (b - a) / up, up + (at - b) @ (c - b) / down)
-        ring = fold(np.stack([X / .08, Y / .08, (along + warp + .25 * sign * (X - a[0])) / .026], -1)); on = np.clip((X * sign - .05) / .03, 0, 1) * np.clip((arm - .3) / .5, 0, 1)
-        tall = tall * (1 - on) + on * ring * np.clip(.4 + bump(along, up, .07) + .8 * bump(along, up + down - .07, .06) + .5 * bump(along, .1, .05), 0, 1.3)
+    bone = lambda n: np.array(rig.pose.bones['mixamorig:' + n].head); X, Y, Z = np.moveaxis(at, -1, 0); warp = noise(at / .11) * .03
+    if spot == 'top':
+        low = P[sleeve < .2][:, 2].min(); pit, waist = bone('LeftArm')[2] - .1, max(low + .07, bone('Spine')[2] + .02)
+        slant = np.clip((Z - waist) / (pit - waist), 0, 1); across = Z - .8 * slant * np.sqrt(X * X + .003) # the lines run along equal `across`
+        trunk = fold(np.stack([X / .16, Y / .16, (across + warp) / .03], -1)) * .7 + fold(np.stack([X / .1, Y / .1, (across - warp) / .018 + 9], -1)) * .4
+        strong = .3 + .9 * bump(Z, waist, .075) + .9 * bump(Z, pit - .03, .09) * np.clip((np.abs(X) - .05) / .08, 0, 1)
+        tall = trunk * np.clip(strong, 0, 1.2) * np.clip((Z - low) / .03, 0, 1) # the hem itself hangs straight
+        for side, sign in (('Left', 1), ('Right', -1)):
+            a, b, c = (bone(side + n) for n in ('Arm', 'ForeArm', 'Hand')); up, down = np.linalg.norm(b - a), np.linalg.norm(c - b); along = np.where(np.linalg.norm(at - a, axis=-1) < np.linalg.norm(at - c, axis=-1), (at - a) @ (b - a) / up, up + (at - b) @ (c - b) / down)
+            ring = fold(np.stack([X / .08, Y / .08, (along + warp + .25 * sign * (X - a[0])) / .026], -1)); on = np.clip((X * sign - .05) / .03, 0, 1) * np.clip((arm - .3) / .5, 0, 1)
+            tall = tall * (1 - on) + on * ring * np.clip(.4 + bump(along, up, .07) + .8 * bump(along, up + down - .07, .06) + .5 * bump(along, .1, .05), 0, 1.3)
+    else:
+        hip, knee, shoe = (bone('Left' + n)[2] for n in ('UpLeg', 'Leg', 'Foot')); fork = hip - .07; out = np.abs(X); top = np.clip((Z - fork + .12) / .14, 0, 1)
+        across = Z - top * .7 * out + (1 - top) * .35 * (out - abs(bone('LeftLeg')[0])) * np.sin(Z * 23) # up and outwards from the crotch, then this way and that round the leg
+        ring = fold(np.stack([X / .13, Y / .13, (across + warp) / .034], -1)) * .8 + fold(np.stack([X / .08, Y / .08, (across - warp) / .02 + 9], -1)) * .4
+        tall = ring * np.clip(.22 + .9 * bump(Z, fork, .06) + .9 * bump(Z, knee, .08) + bump(Z, shoe + .07, .06), 0, 1.3) * np.clip((P[:, 2].max() - .04 - Z) / .04, 0, 1)
     tall *= .009 * deep; n = np.asarray(normal.crop((x, y, x + w, y + h))).astype(np.float32) / 127.5 - 1; tilt = []
     for axis in (1, 0): # metres of height per metre of cloth; not across the gap between two pieces
         step = np.linalg.norm(np.roll(at, -1, axis) - np.roll(at, 1, axis), axis=-1); fine = used & np.roll(used, 1, axis) & np.roll(used, -1, axis) & (step > 1e-5) & (step < .01)
@@ -226,6 +233,7 @@ for o in drapes:
     add(o, spot, under if spot == 'legs' and not tucked else None); c, n = cloth(o, spot); paste(c.convert('RGBA'), spot)
     if n: paste(mend(picture(n, 'RGB'), spot), spot, on=normal)
     if spot == 'top' and 'folds' in more: folds(more['folds'])
+    if spot == 'legs' and 'creases' in more: folds(more['creases'], spot)
 body = O['Human']
 def vest():
     """A T-shirt under an open collar, or the skin there: the chest of the body itself, a little larger, cut off straight round the neck."""
