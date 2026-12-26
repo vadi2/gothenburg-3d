@@ -4,6 +4,7 @@ Usage: python3 -I pipeline/far_hedges.py [RAW_DIR] [DATA_DIR] [PLACE ...]   (def
 Source: Baskarta SHP by Göteborgs Stad, CC0, the lines of the type "Häck". plot_edges.py does the same for its districts as far as the grid reaches, and what lies in one of those is left to it; beyond it the walls, fences and hedges of plot-edges.json would stand on other ground than the one that is drawn.
 
 Another place: its name, once pipeline/far/<place>.json has its boxes. Add HEDGED = BUILT to src/yards/far/<place>.js, or the hedges that outskirts.bin makes up stand there as well.
+A place without a survey: its hedges by hand, as seen on an aerial photo, in pipeline/far/hedges/<place>.json, a line each: [x, z, x, z, ...] in m, x east and z south.
 Output, both: {"unit": 0.5, "hedges": [[x, z, dx, dz, ...], ...]} in half metres, x east and z south, each point as its difference from the one before. Half a metre is what outskirts.js knows of any line.
 """
 import json, pathlib, sys
@@ -25,8 +26,10 @@ def main(raw="data-raw", out="public/data", *only):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
     asked = {p.stem: [shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in json.loads(p.read_text())["boxes"]] for p in sorted((far_layers.HERE / "far").glob("*.json")) if not p.stem.endswith("-houses")}
     lands = {place: shapely.union_all(boxes) for place, boxes in asked.items()}
+    traced = {p.stem: [shapely.LineString(np.reshape(h, (-1, 2)) * [1, -1]) for h in json.loads(p.read_text())] for p in sorted((far_layers.HERE / "far" / "hedges").glob("*.json"))}
+    lands |= {place: shapely.union_all(lines).buffer(1) for place, lines in traced.items()}  # so that the houses and streets by them count
     west = shapely.union_all([shapely.box(*b) for b in BOXES])  # what a place takes of it, "west" leaves out
-    lands["west"] = west - shapely.union_all(list(lands.values()))
+    lands["west"] = west - shapely.union_all([lands[p] for p in asked])
     if unknown := set(only) - set(lands):
         raise SystemExit(f"No place {', '.join(sorted(unknown))}: write pipeline/far/<place>.json first")
     known = shapely.union_all([shapely.Polygon(np.reshape(b["area"], (-1, 2)) / 10) for b in json.loads((out / "plot-edges.json").read_text()).values() if b.get("area")])
@@ -36,9 +39,9 @@ def main(raw="data-raw", out="public/data", *only):
     houses = [shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for name in ("buildings", "far-houses") for b in json.loads((out / f"{name}.json").read_text())["buildings"]]
     for place in dict.fromkeys([*only, *(["west"] if any(lands[p].intersects(west) for p in only) else [])]) or lands:
         land, rows = lands[place], []
-        lines = [g.simplify(0.2) for g in everything if g.intersects(land)]
+        lines = [] if place in traced else [g.simplify(0.2) for g in everything if g.intersects(land)]
         in_the_way = shapely.union_all([g for g in houses if g.intersects(land)]).buffer(0.4) | outskirts(out, land)
-        for g in sorted(once(cut(cut(lines, land, True), in_the_way, False), 0.8), key=lambda g: g.coords[0]):
+        for g in sorted(once(cut(cut(lines, land, True) + traced.get(place, []), in_the_way, False), 0.8), key=lambda g: g.coords[0]):
             at = np.round(np.array(g.coords)[:, :2] * [1, -1] / UNIT).astype(int)
             at = at[np.r_[True, np.any(np.diff(at, axis=0), axis=1)]]
             if g.length >= SHORTEST and len(at) > 1:
