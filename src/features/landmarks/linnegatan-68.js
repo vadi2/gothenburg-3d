@@ -77,24 +77,24 @@ function build(p, f, drop) {
 
   // ---- Olivedalsgatan ----
   const half = (turn) => {
-    const T = turn ? (t) => N.len - t : (t) => t, ks = all(LOW, 1), G = F.N;
+    const T = turn ? (t) => N.len - t : (t) => t, ks = all(LOW, turn ? 0 : 1), G = F.N;
     if (!turn) for (const t of [3.4, 4.1, 4.9]) column(G, LOW, t, 0.42, { ks }); else column(G, LOW, T(5.4), 1.5, { ks });
     if (!turn) column(G, LOW, 5.9, 0.8, { ks }); for (const t of [11.7, 13.4]) column(G, LOW, T(t), 0.7, { ks }); column(G, LOW, T(12.55), 0.42, { ks }); for (const t of [15.6, 17]) column(G, LOW, T(t), 0.85, { ks });
     // Canted bay under the eaves, on a pale ledge.
     const [b0, b1] = [T(8.1), T(10.7)].sort((a, b) => a - b), B = bay(f, N, b0, b1, 0.8, 0.55), y0 = sill(LOW, 1) - 0.75;
     f.walls(B.ring, y0, LOW.roof[0] - 0.3, BRICK); under(f, CREAM, y0, ...B.ring); f.band(B.ring, LOW.roof[0] - 0.5, LOW.roof[0] + 0.1, 0.12, RIM); p.prism(p.grow(B.ring, 0.12), LOW.roof[0] + 0.1, LOW.roof[0] + 0.2, RED, RED);
-    for (const e of [B.left, B.face, B.right]) for (const k of ks) front(f, e).window(e.len / 2, sill(LOW, k), e.len - 0.12, 1.35, { ...o, bars: [e === B.face ? 1 : 0, 0], depth: 0.05 });
+    for (const e of [B.left, B.face, B.right]) for (const k of all(LOW, 1)) front(f, e).window(e.len / 2, sill(LOW, k), e.len - 0.12, 1.35, { ...o, bars: [e === B.face ? 1 : 0, 0], depth: 0.05 });
     // A part that stands half a metre forward.
     const [q0, q1] = [T(18), T(26)].sort((a, b) => a - b), Q = bay(f, N, q0, q1, 0.5), H = front(f, Q.face), u = (t) => (turn ? 26 - t : t - 18);
     f.walls(Q.ring, -drop, LOW.roof[0] - 0.3, BRICK); f.band(Q.ring, LOW.roof[0] - 0.3, LOW.roof[0] + 0.1, 0.12, RIM); p.prism(p.grow(Q.ring, 0.12), LOW.roof[0] + 0.1, LOW.roof[0] + 0.18, RED, RED);
     column(H, LOW, u(18.75), 0.9, { ks }); column(H, LOW, u(22.1), 2, { ks });
-    // Ground floor: dark green windows under pale ledges, below them brick.
-    for (const [G1, t, w] of [[G, T(9.4), 2.6], [G, T(12.55), 2.3], [G, T(16.3), 2.1], [H, u(20.4), 2.4], [H, u(23.6), 2.4]]) { const s = Math.max(g(G1.e, t) + 0.9, 12.4), top = 14.9; G1.window(t, s, w, top - s, { ...o, frame: TEAL, bar: TEAL, bars: [2, 0], lit: 0.6 }); }
-    G.block(T(9.4), 4, y0 - 0.45, y0 - 0.1, 0.55, CREAM); H.block(4, 8.1, 15.2, 15.6, 0.3, CREAM);
+    // Dark green windows under pale ledges, below them brick: in the east right under the first row of brown ones, in the west, where the pavement lies lower, a floor further down.
+    for (const [G1, t, w] of [[G, T(9.4), 2.6], [G, T(12.55), 2.3], [G, T(16.3), 2.1], [H, u(20.4), 2.4], [H, u(23.6), 2.4]]) { const s = turn ? Math.max(g(G1.e, t) + 0.9, 12.4) : 14.9, top = turn ? 14.9 : 17.1; G1.window(t, s, w, top - s, { ...o, frame: TEAL, bar: TEAL, bars: [2, 0], lit: 0.6 }); }
+    G.block(T(9.4), 4, y0 - 0.45, y0 - 0.1, 0.55, CREAM); H.block(4, 8.1, ...(turn ? [15.2, 15.6] : [17.2, 17.6]), 0.3, CREAM); if (turn) column(G, LOW, T(9.4), 2, { ks: [0] });
     attic(N, LOW, T(6.9), 1); attic(N, LOW, T(9.6), 1); for (const t of [12.6, 16.4]) attic(N, LOW, T(t)); if (!turn) attic(N, LOW, 4, 3); attic(N, LOW, T(21), 2); attic(N, LOW, T(25), 2);
     f.drain(N, T(14.3), -drop, LOW.roof[0] - 0.2, { out: 0.08, hex: PIPE });
   };
-  half(false); half(true); column(F.N, LOW, N.len / 2, 1.6, { ks: all(LOW, 1) }); door(p, F.N, N.len / 2, 1.5, 14.6, { frame: TEAL, bar: TEAL, glass: TEAL }); attic(N, LOW, N.len / 2, 2);
+  half(false); half(true); column(F.N, LOW, N.len / 2, 1.6); door(p, F.N, N.len / 2, 1.5, 14.6, { frame: TEAL, bar: TEAL, glass: TEAL }); attic(N, LOW, N.len / 2, 2);
   // The gate at the eastern end, dark, with small panes above it.
   { const s = g(N, 1.4) + 0.05; F.N.window(1.4, s, 1.9, 2.6, { ...o, frame: DARK, bar: DARK, glass: DARK, door: true, bars: [1, 1] }); F.N.window(1.4, s + 2.8, 1.9, Math.min(1.7, 17.6 - s - 2.8), { ...glass, bars: [2, 2] }); }
 
@@ -142,7 +142,7 @@ function build(p, f, drop) {
     for (let k = 0; P.base + k * FLOOR + 2 < top; k++) { const y = P.base + k * FLOOR; for (const t of spread(0, B.face.len, n)) G.window(t, y + 0.95, B.face.len / n - 0.3, 1.45, { ...o, frame: WHITE, bar: WHITE, bars: [4, 0], fw: 0.05, depth: 0.04 }); } };
   const box = (e, [x0, z0], [x1, z1]) => [on(e, x0, z0), on(e, x1, z1)].sort((a, b) => a - b), parts = [[[-822.9, 1735.6], [-825.6, 1745]], [[-828.8, 1757], [-831.6, 1766.2]]].map(([a, b]) => box(YW, a, b)), last = on(YS, -838.6, 1787.6);
   for (const [a, b] of parts) part(YW, HIGH, a, b, 2.2);
-  part(YS, HIGH, last, YS.len, 2.2); part(YW, HIGH, -0.1, 5.4, 2.2); // one part, round the bend of the wall
+  part(YS, HIGH, last, YS.len, 2.2); part(YW, HIGH, 0, 5.4, 2.2); // one part, round the bend of the wall
   balconies(YW, HIGH, 5.6, parts[1][0] - 0.2, 2); balconies(YW, HIGH, parts[1][1] + 0.2, parts[0][0] - 0.2, 2); balconies(YS, TOP, 4.5, last - 0.2, 1.8); rows(YW, HIGH, parts[0][1] + 0.4, YW.len - 0.3);
   const NP = [box(YN, [-813.8, 1722.8], [-804.7, 1722.8]), box(YN, [-793.2, 1722.8], [-783.7, 1722.8])];
   for (const [a, b] of NP) part(YN, LOW, a, b, 3.6); rows(YN, LOW, 0.4, NP[0][0] - 0.2); balconies(YN, LOW, NP[0][1] + 0.4, NP[1][0] - 0.4, 1.8); rows(YN, LOW, NP[1][1] + 0.3, YN.len - 0.4);
