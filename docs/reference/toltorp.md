@@ -113,3 +113,10 @@ its roofs of clay tiles, paler on the south-eastern wing, are off the photos of 
 - Toltorpsgatan's cycle path lies on the line of the southern fence, which therefore stands 1.4 to 2.5 m further out than in the photos.
 - Three street lamps stood in the northern fences, which stand 0.4 to 0.5 m further from the street there.
 - Ivy on the red fence at (690,3722), and the hedge in front of the grey one.
+
+## Garages west of x 1000 (T62)
+
+175 garages stand here in no outline of `districts.js`. 49 of them had no gate at all: Overture gives them a height of 2.6 m (two: 2.9 m) without saying that it is a guess, and the game takes a house of known height for no garage.
+`src/buildings/districts/garage-floors.js` marks those as guesses. On a slope the game puts a garage's floor between its lowest and its highest corner, so gates lay up to 1.1 m in the bank or above the drive.
+`pipeline/garage_floors.mjs` puts the floor level with the ground before the gates, for the 72 that were more than 25 cm off; where the gates look downhill, at least 70 cm of the wall stays free uphill. Which wall has the gates is the
+game's own rule (`garage-lanes.js`, `shedDoors()`): a guess by the nearest street, not read off a photo. Another part of the map: add it to `AREAS`.
