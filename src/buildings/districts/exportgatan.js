@@ -1,5 +1,5 @@
 // The works between the motorway and the river, x 1262 to 2000, z -4440 to -3530 (T74): Exportgatan, Importgatan and the streets between them.
-// Outlines and eaves: pipeline/far/exportgatan.json, by western_villas.py. Roofs are the colours of the city's aerial photo of 2025; the walls are a guess, as in backa-works.js. docs/reference/exportgatan.md.
+// Outlines and eaves: pipeline/far/exportgatan-houses.json, by western_villas.py. Roofs are the colours of the city's aerial photo of 2025; the walls are a guess, as in backa-works.js. docs/reference/exportgatan.md.
 import { INDUSTRY, MODERN, PLAIN } from '../styles.js';
 import { brick, hall, office, ridged } from './backa-works.js';
 import { boxMiddle, nameLooks, settleHouses } from './settle.js';
@@ -7,7 +7,7 @@ import { boxMiddle, nameLooks, settleHouses } from './settle.js';
 const AREA = [1262, -4440, 2000, -3530]; // x0, z0, x1, z1, m
 const WHITE = '#dfe0dc', PALE = '#c3c8c8', GREY = '#a4acb0', BLUE = '#8a969d', DARK = '#66727a', BRICK = '#8a5a48', SAND = '#c9bda3', CLOTH = '#e8ebe9', RED = '#a8473c';
 
-/** Those that the photo shows to be something of their own; [x, z]: the middle of the house. All others are halls, see hallOf(). */
+/** Those that the photo shows to be something of their own; [x, z]: the middle of the house. For all others see hallOf(). */
 const { LOOKS: OWN, named: HOUSES } = nameLooks('exportgatan', [
   // Offices: the great corner by the roundabout, the two long ones by the motorway and in the middle, those joined by glass walks, by the cement-coloured works
   office(1675, -4418, '#b9b2a4', '#6d6f73', 4, { noPlant: 1 }), office(1431, -4104, '#8d6a58', '#6c7a84', 3, { brick: 1 }), office(1807, -4203, '#8d6a58', '#5e6c75', 2, { brick: 1 }),
@@ -19,9 +19,9 @@ const { LOOKS: OWN, named: HOUSES } = nameLooks('exportgatan', [
   brick(1931, -4362, '#7a5148'), hall(1984, -3825, BRICK, { brick: 1, noPlant: 1 }, '#8a6a5e'),
   // White cloth over a frame
   ridged(1464, -4341, CLOTH, CLOTH, { pitch: 0.2, eaves: 0.05 }), ridged(1735, -3926, CLOTH, CLOTH, { pitch: 0.28, eaves: 0.05 }),
-  // Yellow along the foot of the two great halls in the north-east; one of them is black and white on top
+  // Yellow walls on two halls in the north-east; white ones on the great one between them
   hall(1977, -4215, '#d8b84a', { noPlant: 1 }, '#3a4147'), hall(1902, -4149, '#dfe0dc', {}, '#657582'), hall(1821, -4158, '#d8b84a', {}, '#7b8482'),
-  // Solar cells from end to end
+  // Solar cells from end to end on two, a field of them on the third; a white edge round the fourth
   hall(1380, -3662, DARK, { noPlant: 1, solar: { at: [[1373, -3727, 1360, -3608, 13], [1393, -3725, 1382, -3606, 13]] } }, '#5a4c49'), hall(1487, -3848, GREY, { noPlant: 1, solar: { at: [[1478, -3859, 1509, -3851, 11], [1475, -3847, 1505, -3839, 11]] } }, '#4a565f'),
   hall(1487, -3596, PALE, { solar: { at: [[1474, -3569, 1513, -3565, 28]] } }, '#8d9090'), hall(1386, -3818, '#d5d2c8', { cap: WHITE }, '#4c5156'),
   [1599, -3853, { style: PLAIN, plain: 1, walls: ['#7d9aa3'], roof: 'flat', noPlant: 1 }], // a round tower of 12 m at the corner of the office
@@ -38,7 +38,7 @@ export const LOOKS = {
 
 const light = (hex) => parseInt(hex.slice(1, 3), 16) + parseInt(hex.slice(3, 5), 16) + parseInt(hex.slice(5, 7), 16);
 
-/** The look of a house that is not in HOUSES: a shed, a low one with windows, or a hall whose walls follow from its place. */
+/** The look of a house that is not in HOUSES: a shed, a small one with windows, or a hall whose walls follow from its place. */
 function hallOf(b, x, z) {
   if (b.c !== 'detached' && b.c !== 'retail') return 'exportgatanShed';
   if (b.k && light(b.k) > 600) return 'exportgatanWhite';
