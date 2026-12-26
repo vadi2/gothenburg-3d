@@ -38,6 +38,10 @@ Sources and words as in [overas.md](overas.md): the city museum's book, "Moderna
   East of x 3759 it is in `docs/reference/delsjon.md`.
   The **hostel** (3728,316; 3749,322): two wings under hipped tiled roofs with white tents: five on square bays set on their corners along its long sides, three small ones on the ridge (seen). Place and size of the bays: measured. Tents about as high as half their width: from the length of their shadows. White walls: (a).
   The pitches: grey lanes and strips in the lawn (seen).
+  The **southern field** (3709 to 3797, 462 to 558). Seen, all in place to about half a metre: 42 white caravans in five columns, 5 to 8 m long, the drawbar at the lane; a strip of asphalt north of each; white bays and hatching on the car park west of them;
+  five cars on the pitches, ten vehicles along the eastern edge, two in the bays. **Guessed:** what the caravans look like from the side (no photo from the ground was found): windows, door on the right, height 2.6 m. The game has no campers: vans stand for them.
+  Round the play barn rubber in green and turquoise with rings, and a hedge (seen); which sort of thing stands where is often a guess. The fence round it is the survey's.
+- **The bays by the park** (2990 to 3003, 818 to 838): three cars (seen).
 - **The football club's house** (3665,1085), 2012. Seen: plain grey sheet, seven fields of solar cells, a gable at the west end of the northern wing and a hip at its east end, a wing that comes out of its southern slope and bends to the south; west of it a yard of grey gravel or worn asphalt.
   **Measured:** outline, eaves. Guessed: pale smooth walls, windows, the slope of the roof, the southern end. No open photo of the walls could be fetched.
 - **Four pens in the wood** (3472,1055). Seen: bare grey ground in four steps down the slope, in each a small roof of about 2 by 1.6 m, two pale blue, a white and a blue one. **Measured:** their fences of wire and the lane along them. What is kept there is not known; their height and the little houses under the roofs are a guess.
