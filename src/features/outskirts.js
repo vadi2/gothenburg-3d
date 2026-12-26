@@ -45,14 +45,16 @@ const BUILT = [
   [-4322, 1175, -3970, 1720], [-4250, 1060, -3970, 1175], // Rya, pipeline/rya.json and rya-harbour.js
   [-4745, 985, -4322, 1270], [-4322, 985, -4225, 1175], // its sewage works and the workshops beside them, rya-sewage.json and .js
   [-4800, 1270, -4322, 1860], // its power station, rya-works.json and .js
+  [-4910, 465, -4500, 870], // its tank farm, rya-tanks.json and .js
   [-5005, 2500, -4500, 2950], [-4766, 2930, -4500, 3130], // nya-varvet.json
   [-4225, 700, -3973, 1060], // bracke-villas.json
   [-5001, 4180, -4500, 5160], // pavelund.json
   [-4990, 2950, -4955, 2970], [-4985, 3040, -4960, 3060], [-4995, 3945, -4950, 4055], [-4866, 3928, -4860, 3934], // hagen-edge.json, and a garage of hagen-west.json
   [-4500, -3200, -2600, 700], [-4000, 4480, -1480, 4860],
-  [-1920, -2999, -1335, -2712], [-1335, -3004, -1002, -2642], // north of Gulmårevägen, and the works by Tuvevägen
+  [-1920, -2999, -1335, -2712], [-1335, -3004, -1002, -2642], [-2000, -3450, -1002, -2999], // north of Gulmårevägen, the works by Tuvevägen, and both sides of that road north of them
   [3700, 200, 4760, 2500]]; // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...
 const ACROSS = [[-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2]]; // ... but two that stand across an edge: x, z, m around, of the boxes of theirs in there
+BUILT.push([0, -3130, 1000, -2712], [0, -3450, 1003, -3130]); // brunnsbohills and brunnsbonorth, in its STRIPS too
 const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [along, across])); // where such a house may meet a box, in parts of its length and depth
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
@@ -338,7 +340,7 @@ function* mappedLines({ way, streets, unit, x0, z0 }) {
 }
 
 const NEARBY = 210; // m beyond the map: as far as the trees of BY_MAP reach, and the allotments of the city, 160 m
-const GARDENS = [[-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
+const GARDENS = [[0, -3450, 1003, -2712], [-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
 const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
 /** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them.
  * homes: also near the real houses farther out, for the trees there. */
