@@ -40,6 +40,7 @@ in place of the boxes, x -5008 to -4180, z 2280 to 2510 (`pipeline/nya-varvet-qu
 - **Seen in photos by the landlord, the hotel and the tourist office,** looked at only: the restaurant in red boards with white frames and a glazed veranda to the water; the hotel in white plaster, windows in wine red frames, black dormers
   in orange tiles; the house at (-4372,2422), red boards over a ground floor of brick; the dark brick block; the last wing of Långa längan, one row of arched windows and doors in dark red over a foot of granite.
 - **A guess:** how many windows most walls have and where, every wall that no photo shows (the workshops in the west, the works in the east), and all doors but those named above.
+- **Five boxes had no house in the photo:** containers, boats and stores at (-5012,2467), (-5001,2463), (-4801,2435), (-4274,2344) and (-4223,2290).
 - **Not there yet:** the green firewalls that cut the orange roof into parts, the round dormer on the hotel's western gable, garden tables, fences.
 
 ## Ankarhuset, (-4461.6,2859.5)

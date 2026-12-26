@@ -18,11 +18,11 @@ const windows = (to, min, max, frame, rows, more) => ({ kind: 'rows', to, min, m
 // The restaurant: 14.5 m wide gables to the water with three windows and one more under the ridge, between them the veranda, all glass.
 const WATER = [-0.35, 0.94], PARK = [0.35, -0.94];
 const TRIM = { trim: [WHITE, 0.14], cross: 4 };
-const inn = boards(4.4, 1.3, 1.7, { sheet: '#3f464c', wings: 1, pitch: 0.5, steep: 1, eaves: 0.7, soffit: WHITE, corners: WHITE, sober: 1,
+const inn = boards(4.4, 1.3, 1.7, { sheet: '#3f464c', wings: 1, pitch: 0.5, eaves: 0.7, soffit: WHITE, corners: WHITE, sober: 1,
   casements: { frame: WHITE, trim: WHITE, w: 0, every: 4 },
   art: [
     windows(WATER, 13, 16, WHITE, [{ y: 2.3, w: 1.7, h: 2.6, bars: 3, at: [2.4, 12.1], ...TRIM }, { y: 2.3, w: 3.3, h: 2.6, bars: 6, at: [7.25], ...TRIM }, { y: 5.75, w: 1.7, h: 1.1, bars: 3, cross: 2, at: [7.25], trim: [WHITE, 0.12] }]),
-    windows(PARK, 10, 16, WHITE, [{ y: 2.3, w: 1.6, h: 2.2, bars: 3, at: [2.4, 5.6, 8.8, 12], ...TRIM }]),
+    windows(PARK, 13, 16, WHITE, [{ y: 2.3, w: 1.6, h: 2.2, bars: 3, at: [2.4, 5.6, 8.8, 12], ...TRIM }]), windows(PARK, 10, 13, WHITE, [{ y: 2.3, w: 1.6, h: 2.2, bars: 3, at: [2.2, 6.2, 10.2], ...TRIM }]),
     ...[[-0.94, -0.35], [0.94, 0.35]].map((to) => windows(to, 11, 32, WHITE, [{ y: 2.3, w: 1.6, h: 2.2, bars: 3, at: every(3, 2.4, 3.6), ...TRIM }])),
     ...[[-0.94, -0.35], [0.94, 0.35]].map((to) => windows(to, 26, 32, WHITE, [{ y: 2.3, w: 1.6, h: 2.2, bars: 3, at: every(5, 13.2, 3.6), ...TRIM }])),
   ] });
@@ -33,7 +33,7 @@ const veranda = flat(RED, '#3f464c', { style: WOOD, casements: { frame: WHITE, t
 // The hotel: white plaster, two rows of windows in wine red frames, tiles, black dormers.
 const two = (to, min, max, at) => windows(to, min, max, WINE, [{ y: 1.9, w: 1.25, h: 1.6, at }, { y: 5.1, w: 1.25, h: 1.45, at }]);
 const WHITE_WALL = { blind: 1, gable: WHITE };
-const hotel = plaster(WHITE, { ...WHITE_WALL, pitch: 0.55, tiles: 1, felt: '#a9624a', eaves: 0.35, cheeks: '#2f3336', tin: '#2f3336',
+const hotel = plaster(WHITE, { ...WHITE_WALL, pitch: 0.55, tiles: 1, felt: '#a9624a', eaves: 0.35, tin: '#2f3336',
   art: [two(WATER, 40, 60, every(13, 2.6, 3.28)), two([-0.94, -0.35], 9, 12, [1.6, 3.9, 6.6, 8.9]), two([-0.94, -0.35], 20, 30, every(7, 2.2, 3.35)), two(PARK, 9, 12, [2, 5, 8]), two(PARK, 15, 25, every(6, 1.9, 3.3))] });
 
 // Långa längan's last wing: one row of arched windows and doors in dark red over a foot of granite.
@@ -52,9 +52,9 @@ const HOUSES = [
   ...[[-4820.3, 2392.2], [-4818.7, 2396.6]].map((at) => [...at, boards(4, 0, 1, { pitch: 0.4, sheet: '#565c60' })]),
   [-4909.2, 2404, boards(3, 0.9, 1.1, { pitch: 0.75, tiles: 1, felt: '#8c5c4a' })], [-4930.6, 2434.8, boards(3.2, 1, 1.2, { pitch: 0.7, tiles: 1, felt: '#9a5f49', hearth: 1, stack: undefined })],
   [-4886.9, 2437.7, flat(BEIGE, '#59616a', { style: LAMELLA, brick: 1, plain: 1 })], [-4877.6, 2424.2, shed(BEIGE, '#59616a')], [-4871.9, 2420.5, shed(DARK, SLATE)],
-  [-4848, 2409.6, { style: LAMELLA, walls: [DARK], plain: 1, lights: 0, stack: 0, hall: 2, pitch: 0.12, steep: 1, span: 30, sheet: '#5a636b' }, 'I'],
+  [-4848, 2409.6, { style: LAMELLA, walls: [DARK], plain: 1, lights: 0, stack: 0, hall: 2, pitch: 0.12, steep: 1, sheet: '#5a636b' }, 'I'],
   [-4856.6, 2431.1, shed('#5f3a34', '#474e52', { blind: 0 })], [-4851.7, 2435.2, shed('#5f3a34', '#474e52')],
-  [-4889.4, 2474.9, { style: LAMELLA, walls: [BEIGE], brick: 1, plain: 1, lights: 0, stack: 0, hall: 2, pitch: 0.09, steep: 1, span: 40, sheet: '#636c72' }, 'I'], [-4896, 2490.6, shed(RED, '#555d62', { blind: 0 })],
+  [-4889.4, 2474.9, { style: LAMELLA, walls: [BEIGE], brick: 1, plain: 1, lights: 0, stack: 0, hall: 2, pitch: 0.09, steep: 1, sheet: '#636c72' }, 'I'], [-4896, 2490.6, shed(RED, '#555d62', { blind: 0 })],
   [-4934.6, 2459.3, flat(BEIGE, '#7b868d', { style: LAMELLA, brick: 1, plain: 1 })], [-4923.6, 2454.3, flat(BEIGE, '#5c656b', { style: LAMELLA, brick: 1, plain: 1, shut: 1 })],
   [-4921.2, 2450, { style: LAMELLA, walls: [BEIGE], brick: 1, plain: 1, lights: 0, stack: 0, shut: 1, pitch: 0.4, sheet: '#7b868d' }],
   [-4931.4, 2480.6, boards(4.4, 1.6, 1.3, { pitch: 0.3, steep: 1, sheet: '#5c656b' })], [-4978.5, 2473.6, boards(6, 1.5, 1.2, { pitch: 0.3, steep: 1, sheet: '#5a636b' })], [-4966.7, 2458.2, shed('#77736b', SLATE)],
