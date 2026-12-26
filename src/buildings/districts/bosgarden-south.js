@@ -15,9 +15,12 @@ const garagesBelow = (streets, hex, frame) => ({ art: streets.map((deg) => ({ ki
 const sergel = (yards, more) => brick(RED, yards, { cols: ['#a24c40', '#54718c'], from: 1 }, { roof: 'hipped', dormers: 0, foot: [2.6, FOOT], stacks: chimneys(24), ...more });
 const heidenstam = (yards, streets, more) => brick(RED, yards, { cols: [GREY] }, { loft: 2.4, eaves: 0.25, tip: '#d8a878', stacks: chimneys(18), ...garagesBelow(streets, '#b08a5e', '#e2e0d8'), ...more });
 const fiskarna = (yards, more) => brick(BROWN, yards, { cols: [WHITE] }, { loft: 1.2, cap: '#4a4746', stacks: chimneys(20), ...more });
-/** Homes in a row, two floors to the street and one to the gardens under a roof with a longer slope that way, a garage in each. */
-const row = (street, more) => ({ style: LAMELLA, walls: [RED], brick: 1, roof: 'gabled', tiles: 1, pitch: 0.36, eaves: 0.4, plain: 1, stack: 0, grounded: 1, cap: '#4a4746',
-  art: [{ kind: 'rowgates', to: way(street), min: 14, every: 6, h: 2, cols: ['#8a6a4a', '#d9d6cb', '#5d6b72'], post: RED, board: '#4a4746' }], ...more });
+/** Homes in a row, two floors to the street and one to the gardens under a roof with a longer slope that way: a door under a small balcony and a garage each. `garden`: a point far out on their side, east and north. */
+const row = (street, garden, more) => ({ style: LAMELLA, walls: [RED], brick: 1, blind: 1, gable: RED, across: { to: way(street + 90), brick: 1 }, roof: 'gabled', tiles: 1, pitch: 0.36, eaves: 0.4, falls: garden, higher: 2.3, plain: 1, stack: 0, cap: '#4a4746',
+  terrace: { unit: 11.3, white: '#e0ddd2', fronts: [
+    { to: way(street), parts: [{ door: '#6b4a36', over: 1, u: 0.6, w: 1 }, { win: 1, u: 2.1, w: 0.8, y: [1.1, 2] }, { box: '#5a4438', deep: 0.07, h: 2.55, door: '#8a6a4a', u: 3.5, w: 3.3 }, { win: 2, u: 7.6, w: 2, y: [0.95, 2.1] },
+      { balcony: '#5d6b72', u: 0.3, w: 2.8, y: 2.95, deep: 1.1 }, { win: 1, u: 0.6, w: 0.9, y: [3, 5] }, { win: 1, u: 1.7, w: 1.1, y: [3.8, 5] }, { win: 2, u: 4.2, w: 1.9, y: [3.8, 5] }, { win: 2, u: 7.7, w: 1.9, y: [3.8, 5] }] },
+    { to: way(street + 180), parts: [{ win: 4, u: 0.9, w: 3.8, y: [0.3, 2.3] }, { win: 1, u: 5.4, w: 0.9, y: [0.15, 2.3] }, { win: 2, u: 7.3, w: 2.1, y: [0.95, 2.3] }] }] }, ...more });
 const render = (walls, more) => ({ style: LAMELLA, walls, roof: 'gabled', tiles: 1, pitch: 0.42, eaves: 0.4, grounded: 1, dormers: 'gables', stacks: chimneys(12), ...more });
 const flat = (style, walls, more) => ({ style, walls, roof: 'flat', cap: '#6b6e70', ...more });
 
@@ -39,7 +42,7 @@ export const LOOKS = {
   bsuSnoilskyWest: brick(YELLOW, [35], { cols: [WHITE], from: 1 }, { foot: [2.6, FOOT], ...garagesBelow([215], '#7b4a3c', '#e2e0d8') }),
 
   // Bosgårdsskolan, 1960: one storey, gables of red brick, pale boards and white panels between them. The nursery of 1979.
-  bsuSchool: { style: LAMELLA, walls: ['#d6d3c8'], gable: RED, roof: 'gabled', pasted: 1, pitch: 0.2, eaves: 0.7, plain: 1, stack: 0, grounded: 1, soffit: '#e2e0d8', cap: '#4b4c4d', fields: { col: '#a7aba6', at: [[0.12, 0.22], [0.42, 0.52], [0.72, 0.82]] } },
+  bsuSchool: { style: LAMELLA, walls: ['#d6d3c8'], gable: RED, across: { brick: 1 }, roof: 'gabled', pasted: 1, pitch: 0.2, eaves: 0.7, plain: 1, stack: 0, grounded: 1, soffit: '#e2e0d8', cap: '#4b4c4d', fields: { col: '#a7aba6', at: [[0.12, 0.22], [0.42, 0.52], [0.72, 0.82]] } },
   bsuGym: { style: LAMELLA, walls: [RED], brick: 1, roof: 'gabled', pasted: 1, pitch: 0.16, eaves: 0.5, plain: 1, stack: 0, grounded: 1, soffit: '#e2e0d8', cap: '#4b4c4d' },
   bsuPre: { style: WOOD, walls: ['#b58a52', '#a9563f'], roof: 'gabled', pasted: 1, pitch: 0.3, eaves: 0.6, stack: 0, dormers: 0 }, // colours: a guess
   bsuSchoolHigh: flat(LAMELLA, ['#9a6650', '#b7a27c'], { brick: 1, plain: 1, stack: 0, grounded: 1 }), // a guess
@@ -57,9 +60,9 @@ export const LOOKS = {
     art: [{ kind: 'woodshops', to: way(309), min: 14, wood: '#d9d6cb', board: '#5a4236', sheet: '#a0583f', stone: '#4c3a31', every: 3.4 }] },
 
   // Rows of homes: Lenngren, Liljefors and by Terrakottagatan in red brick, Strindberg in yellow, one storey round small gardens; six homes of 1950 on Biskopsbogatan.
-  bsuLenngren: row(38),
-  bsuLiljefors: row(221),
-  bsuTerrakotta: row(313),
+  bsuLenngren: row(38, [2284, -5512]),
+  bsuLiljefors: row(221, [2338, -5469]),
+  bsuTerrakotta: row(313, [2311, -5496]),
   bsuStrindberg: { style: LAMELLA, walls: [YELLOW], brick: 1, roof: 'gabled', pitch: 0.26, eaves: 0.3, sheet: '#4f5254', plain: 1, stack: 0, grounded: 1, tip: '#4f5254' },
   bsuRow: render(['#d9cfb0'], { plain: 1, stacks: chimneys(9) }),
   bsuPilte: render(['#e0dac8'], { fresh: 1, stacks: undefined, stack: 0, balcony: { cols: ['#8f9ca3'], every: 3, from: 0, to: way(212) } }), // late 1990s; colour: a guess

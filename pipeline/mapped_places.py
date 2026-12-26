@@ -53,7 +53,7 @@ def fetch_map(path, west, south, east, north):
         lon, lat = ORIGIN
         box = lon + west / M_PER_DEG_LON, lat + south / M_PER_DEG_LAT, lon + east / M_PER_DEG_LON, lat + north / M_PER_DEG_LAT
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(urllib.request.urlopen(urllib.request.Request("https://api.openstreetmap.org/api/0.6/map?bbox=" + ",".join(f"{v:.6f}" for v in box), headers={"User-Agent": "gothenburg-3d"}), timeout=180).read())
+        path.write_bytes(urllib.request.urlopen(urllib.request.Request("https://api.openstreetmap.org/api/0.6/map?bbox=" + ",".join(f"{v:.6f}" for v in box), headers={"User-Agent": "map-script"}), timeout=180).read())
     root = ElementTree.parse(path).getroot()
     nodes = {n.get("id"): ((float(n.get("lon")) - ORIGIN[0]) * M_PER_DEG_LON, (float(n.get("lat")) - ORIGIN[1]) * M_PER_DEG_LAT) for n in root.iter("node")}
     numbers = [nodes[n.get("id")] for n in root.iter("node") if any(t.get("k") == "addr:housenumber" for t in n.iter("tag"))]
