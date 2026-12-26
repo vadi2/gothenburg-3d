@@ -12,6 +12,7 @@ build_city.py cuts the city off along a straight line, and beyond it outskirts.j
 kilometre, so the first 900 m east of the line and the first 200 to 720 m in the south-west, 500 to 700 m in the north-west and 170 to 900 m in the north get the same houses as the city: outlines from Overture Maps, eaves measured as in
 measure_heights.py, roofs in the colour of the city's aerial photo of 2025. A house across the line is the city's or one of these: see in_city().
 Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, lansmansgarden-west.js, svarte-mosse.js, brunnsbo.js, brunnsbo-hills.js, slatta-damm-north.js, gulmarevagen-north.js, tuve-works.js, tuvevagen-works.js, tuvevagen-villas.js, tuve-west.js and mistralen.js. outskirts.js leaves out a box where such a house stands.
+And in the north the works along the railway and the villas of Skälltorp east of them (T65): railwayworks|brookworks|northworks and skalltorp|skalltorpnorth|skalltorptop. Their looks: railway-works.js, railway-works-north.js and skalltorp.js.
 """
 import json, pathlib, sys, time
 
@@ -22,6 +23,7 @@ import pyarrow.parquet as pq
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import beyond_edge_works as works
 import measure_heights as heights
 import pack, roof_colours
 from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, guess_height, in_city, polys, proj_geom, rings
@@ -34,7 +36,17 @@ STRIPS = {
     # by Delsjön, south of that strip (T54)
     "southeast": ((3700, -2500, 4760, -200), {"WEST": 151600, "EAST": 153000, "SOUTH": 6395800, "MIDDLE": 6397200, "NORTH": 6398600}),
     "north": ((-860, 2480, 1700, 2712), {"WEST": 146800, "EAST": 149800, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
-    # behind that one: the villas and the towers in the hills north of Brunnsbo (T72)
+    # the works along the railway west of Skälltorp's villas (T65), and those west of the brook as far as x -1000
+    "railwayworks": ((-860, 2712, -505, 3120), {"WEST": 146600, "EAST": 147700, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
+    "brookworks": ((-1000, 2480, -860, 3120), {"WEST": 146500, "EAST": 147200, "SOUTH": 6400900, "MIDDLE": 6401300, "NORTH": 6401900}),
+    # the villas between those works and the wooded hill (T65)
+    "skalltorp": ((-505, 2712, 0, 3120), {"WEST": 147000, "EAST": 148200, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
+    # the streets north of these, up to the next one that crosses (T65)
+    "skalltorpnorth": ((-645, 3120, 0, 3288), {"WEST": 147000, "EAST": 148200, "SOUTH": 6401400, "MIDDLE": 6401700, "NORTH": 6402100}),
+    # the works between the brook and the railway farther north, and the houses along its eastern side (T65)
+    "northworks": ((-1000, 3119.5, -645, 3562), {"WEST": 146500, "EAST": 147700, "SOUTH": 6401400, "MIDDLE": 6401900, "NORTH": 6402400}),
+    "skalltorptop": ((-645, 3288, 0, 3562), {"WEST": 147000, "EAST": 148200, "SOUTH": 6401600, "MIDDLE": 6402000, "NORTH": 6402400}),
+    # behind "north": the villas and the towers in the hills north of Brunnsbo (T72)
     "brunnsbohills": ((0, 2712, 1000, 3130), {"WEST": 147700, "EAST": 149000, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
     "brunnsbonorth": ((0, 3130, 1003, 3450), {"WEST": 147700, "EAST": 149200, "SOUTH": 6401600, "MIDDLE": 6401900, "NORTH": 6402250}),
     "selma": ((0, 3450, 1003, 3950), {"WEST": 147700, "EAST": 149200, "SOUTH": 6401850, "MIDDLE": 6402200, "NORTH": 6402800}),
@@ -125,6 +137,14 @@ GONE = {(-40068, 37410), (-40083, 37249), (-40070, 37073), (-40039, 36899), (-40
         (-29730, 33487), (-30274, 35272), (-31885, 32014),
         # along Tuvevägen farther north: containers, heaps, lorries, parked goods
         (-15576, 32321), (-15353, 32160), (-15714, 32237), (-15613, 31753), (-15429, 31696), (-13766, 31063), (-13985, 30812), (-15433, 32843), (-10063, 31782), (-12076, 30959), (-11006, 30731), (-12257, 30748), (-10209, 30630), (-11850, 30339), (-10609, 30267), (-12261, 33529), (-12191, 33214), (-10494, 32798), (-11862, 32334)}
+GONE |= {  # the same (T65)
+        # Skälltorp: woods, a greenhouse, a paved corner, a plot without its house, gardens, a parking bay, a path, terraces, a yard full of goods, hedges, a drive
+        (-2630, 29985), (-4020, 29416), (-4329, 27695), (-4739, 27588), (-3138, 27330), (-6021, 31516),
+        (-6092, 26731), (-3411, 28745), (-3338, 28816), (-3628, 27306), (-3371, 26182), (-4071, 26299), (-4237, 28835), (-3316, 32743), (-5354, 32671), (-4509, 32421), (-4665, 31823),
+        (-5346, 33679), (-5467, 33636), (-4748, 33500), (-4881, 35523), (-4406, 33782), (-1838, 33121), (-2787, 33083),
+        (-4842, 35385), (-4432, 35298), (-4906, 35163), (-4388, 35204), (-4905, 34961),
+        # among the works farther north: cars, containers and stacks of goods
+        (-7777, 35473), (-8890, 35633), (-7359, 35445), (-7882, 34740), (-8443, 33581), (-6558, 32196), (-8105, 32647), (-8200, 32558), (-8019, 32407), (-8098, 32431), (-8180, 32417), (-7405, 32559), (-6451, 31525),}
 # Heights in dm, judged by the shadows in that photo, for low houses that got too much from their size: a parking deck, a sports hall, two of one storey, a garden on a deck.
 LOW = {(3102, 34517): 30, # a cottage in the hills north of Brunnsbo
        (45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 35, (45046, 6941): 35,
@@ -155,6 +175,10 @@ BY_HAND = {(38872, -18722), (38903, -18693), (40275, -19429), (38972, -18647), (
            (4045, 27270)}  # the parking deck by Folkvisegatan's towers
 OPEN = {(10945, 25616)}  # a roof on posts that the map has as a house: canopies.js draws it
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
+
+STRIPS |= works.STRIPS
+GONE |= works.GONE
+LOW |= works.LOW
 
 
 def lonlat(x, y):
