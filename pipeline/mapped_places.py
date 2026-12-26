@@ -15,6 +15,8 @@ A NEW PLACE:
     One outline for two houses: "cut": [[x, z, x, z], ...], lines along which the outlines that they cross from side to side are cut; each part is then a house of its own.
     "squares": [[x, z], ...], houses of a town centre: slabs instead of grass round them, from wall to wall and out to the streets. A third number: it stands on a drum of that radius round the point, and the slabs go on under it.
     "numbers": 1, doors where the map has the numbers of the stairs, just inside the wall. "played": [[x, z], ...], playgrounds that another list has already, a point in each.
+    "homes": ["<list>.json", ...], lists in pipeline/mapped/ of houses known better than from the map, rows as in the list below: these are the houses then, and keep their height, roof and colour. Only a wall that the slope would bury gets higher. One of them may stand outside the boxes.
+    Where the door on the upper side of a slope would lie in the ground, the house gets a "floor" (m above the sea, see extrude.js) at that door. One in "seen" goes before it.
 
 Outlines, streets, paths, levels and house numbers: Overture Maps and OpenStreetMap (ODbL). Nothing else is read: no free photo and no survey reaches here. So heights, roofs, colours, doors, paths, drives and hedges are guesses,
 made by lot from the place of each house, so that it stays the same from run to run. The door faces the street of the house's number, or the nearest one; a garage its street; the path and the drive go there, clear of all houses.
@@ -43,6 +45,7 @@ from far_layers import lists
 
 LEAST, HOME, FLATS = 12, 60, 260            # m2: smaller outlines are left out; from HOME a house; from FLATS one with more than one home in it
 KERB = 0.1                                  # m: how far a drive runs into the street as it is drawn
+SILL = 0.6                                  # m: ground so far above the ground floor buries a door
 REACH, DRIVE, PATH = 45, 3.0, 1.3           # m: the longest path or drive; how wide each is
 FAR, GATE, DOOR = 120, 5, 2.5               # m: how far off the street of a lonely house may be; what is free before a gate, and before a door
 WIDE = {"living_street": "living_street", "residential": "residential", "service": "service", "unclassified": "unclassified", "tertiary": "tertiary"}  # streets with houses on them, and how wide they are drawn
@@ -56,7 +59,7 @@ NEAR = 4                                    # m: from a house to the point of an
 INSIDE = 4.5                                # m: a point this far within the walls
 STAIRS = 19                                 # m of front to a door of a house with flats
 SORTS = ("small", "garages", "terrace", "apartments", "detached")
-KEYS = {"look", "h", "g", "c", "k", "rs", "mh", "gables", "attic", "street", "nodoor", "nodrive", "gone", "among"}
+KEYS = {"look", "h", "g", "c", "k", "rs", "mh", "gables", "attic", "street", "nodoor", "nodrive", "gone", "among", "floor"}
 TOWN = 14                                   # m round the houses
 PLOT = 16                                   # m from a villa to the hedge along its street, at most
 FENCED, GARDEN = 0.6, 7                     # so many of the gardens behind terraces have a hedge between them, m long
@@ -157,7 +160,7 @@ class Place:
     def __init__(self, raw, data, name, asked=None):
         """asked: what else pipeline/mapped/<name>.json says."""
         self.name, self.asked = name, asked or json.loads((HERE / f"mapped/{name}.json").read_text())
-        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "gravel", "fine", "hedges", "fronts", "cut", "numbers", "played", "squares"}:
+        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "gravel", "fine", "hedges", "fronts", "cut", "numbers", "played", "squares", "homes"}:
             raise SystemExit(f"{name}.json: nobody reads {', '.join(sorted(unknown))}")
         for *_, more in self.asked.get("looks", []) + self.asked.get("seen", []):
             if unknown := {*more, *(k for sort in SORTS for k in more.get(sort, {}))} - KEYS - {*SORTS}:
@@ -165,7 +168,9 @@ class Place:
         self.area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.asked["boxes"]])
         around = [round(v) for v in self.area.buffer(150).bounds]
         self.ways, self.numbers = fetch_map(raw / f"mapped/{name}.osm", *around)
-        self.found = fetch_houses(raw / f"mapped/{name}.parquet", *around)
+        known = [b for file in self.asked.get("homes", []) for b in json.loads((HERE / "mapped" / file).read_text())]
+        self.found = [{"shape": shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10), "class": b["c"], "num_floors": None,
+                       "known": {"look": None, "gables": None, "attic": None, **{k: v for k, v in b.items() if k != "r"}}} for b in known] or fetch_houses(raw / f"mapped/{name}.parquet", *around)
         for x0, z0, x1, z1 in self.asked.get("cut", []):
             line = shapely.LineString([(x0, -z0), (x1, -z1)])
             crossed = [row for row in self.found if len(shapely.get_parts(shapely.ops.split(row["shape"], line))) > 1]
@@ -209,7 +214,7 @@ class Place:
         out, left = [], [(x, z, more) for x, z, more in self.asked.get("seen", [])]
         for row in sorted(self.found, key=lambda row: -row["shape"].area):
             shape = row["shape"].simplify(0.15)
-            if shape.area < LEAST or not self.area.contains(shape.centroid) or shape.intersection(taken).area > 0.2 * shape.area:
+            if "known" not in row and (shape.area < LEAST or not self.area.contains(shape.centroid)) or shape.intersection(taken).area > 0.2 * shape.area:
                 continue
             middle = shape.centroid
             hand = next((s for s in left if math.dist(s[:2], (middle.x, -middle.y)) < 4), None)
@@ -220,7 +225,7 @@ class Place:
                 shape = max(shapely.get_parts(shapely.set_precision(shape, 0.1)), key=lambda p: p.area)  # as the list rounds it, and still a proper outline
             taken = shapely.union(taken, shape)
             if not (hand and hand[2].get("gone")):
-                out.append((shape, row, hand[2] if hand else {}))
+                out.append((shape, row, {**row.get("known", {}), **(hand[2] if hand else {})}))
         if left:
             print("seen, but not found:", *left)
         return out
@@ -423,6 +428,10 @@ def lay_out(place):
                 if found:
                     paths.append((found[2][1], lot.random()))
                 b["doors"] = [round(float(v), 1) for v in (front[1][0], -front[1][1])]
+                before = place.ground(*front[1])
+                if "known" in row and before > low + heights.lift(low, high, b["h"] / 10, area) + SILL:  # the street is on the upper side: one goes in from there, and the cellar shows on the lower side
+                    b["floor"] = said.get("floor", round(float(before) - 0.2, 1))
+                    b["h"] = max(said["h"], math.ceil((high + 2.5 - b["floor"]) * 10))
                 back = min(sides, key=lambda w: float(np.dot(w[1], front[0][1])) - min(w[2], 6) * 0.02 + (0 if open_to(w[0], w[1], DOOR) else 0.6))
                 spot = back[3] + (back[4] - back[3]) * lot.uniform(0.35, 0.65)
                 if float(np.dot(back[1], front[0][1])) < -0.7 and open_to(spot, back[1], DOOR):
