@@ -22,7 +22,7 @@ SHORTEST = 2  # m
 
 def main(raw="data-raw", out="public/data"):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
-    places = [json.loads(p.read_text()) for p in sorted((pathlib.Path(__file__).resolve().parent / "far").glob("*.json")) if not p.stem.endswith("-houses")]
+    places = [json.loads(p.read_text()) for p in sorted((pathlib.Path(__file__).resolve().parent / "far").glob("*.json")) if not p.stem.endswith(("-houses", "-paving"))]
     land = shapely.union_all([shapely.box(*b) for b in BOXES] + [shapely.box(x0, -z1, x1, -z0) for p in places for x0, z0, x1, z1 in p["boxes"]])
     lines = [g.simplify(0.2) for g in surveyed(raw) if g.intersects(land)]
     houses = [shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for name in ("buildings", "far-houses") for b in json.loads((out / f"{name}.json").read_text())["buildings"]]

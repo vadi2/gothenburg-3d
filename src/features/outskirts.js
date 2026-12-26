@@ -120,6 +120,7 @@ async function build(ctx, { add, pause: rest }) {
   if (!res.ok) throw new Error(`data/outskirts.bin: ${res.status}`);
   const cemeteries = farCemeteries(ctx), parkland = farParks(ctx), data = withHedges(read(await inflate(await res.arrayBuffer())), [...FAR_HEDGES, ...await surveyedHedges]);
   const { extent_m: [west, south, east, north] } = await ctx.load('meta');
+  await ctx.farPaving; // far-paving.js: no trees there
   await pause();
   const { THREE, scene } = ctx, inner = ctx.terrain, river = waterBeyond(inner), ring = landAround(data, inner, river);
   /** How far beyond the play area, m. */

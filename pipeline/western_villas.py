@@ -234,7 +234,7 @@ def places():
     """{name: (boxes, seen, cut, year of the photo, file for the houses)}: those of the west, and every pipeline/far/<place>.json."""
     out = {name: (boxes, SEEN.get(name, []), CUT.get(name, []), YEAR, HERE / f"{name}.json") for name, boxes in AREAS.items()}
     for path in sorted(PLACES.glob("*.json")):
-        if not path.stem.endswith("-houses"):
+        if not path.stem.endswith(("-houses", "-paving")):
             place = json.loads(path.read_text())
             if unknown := place.keys() - {"boxes", "seen", "cut", "year", "about"}:
                 raise SystemExit(f"{path.name}: nobody reads {', '.join(sorted(unknown))}")

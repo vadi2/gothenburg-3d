@@ -1,0 +1,229 @@
+"""What is paved round the homes beyond the old edge: drives, lanes between rows, car parks, patios and paths, for src/features/far-paving.js (T69).
+
+Usage: python3 -I pipeline/far_paving.py RAW_DIR DATA_DIR [PLACE]   (a place of western_villas.py, or all of them; after far_houses.py ... lists, for no paving lies under a house, and after garage_fronts.py)
+       python3 -I pipeline/far_paving.py RAW_DIR DATA_DIR lists     (only puts the files of all places together: after a conflict in far-paving.json)
+Writes pipeline/far/<place>-paving.json, and all of those together into public/data/far-paving.json. Needs numpy, scipy, pillow, pyproj, pyshp, shapely.
+
+Sources, CC0, Göteborgs Stad: the edges of roads and paths, walls, fences and hedges of Baskarta SHP, and the aerial photo of 2025 that western_villas.py keeps in RAW_DIR/west.
+Paved is what is grey in the photo and smooth: a lawn is green, soil and roof tiles are brown, and bare woods and rock are as grey, but rough. From its smoothest spots it grows as far as the grey goes, though not over an edge, a wall, a fence or a hedge of the survey.
+Where the edges of the survey close round a piece of it, that piece has their shape. A garage whose gate is known gets a drive in any case: in the photo the shade of a house often hides it.
+What it can't know: asphalt under trees in leaf or in deep shade, decks of wood, gravel that is brown. Look at the picture of the game from above, beside the photo.
+
+Output: {"unit": 0.2, "paving": [[kind, [x, z, dx, dz, ...], hole, ...], ...]}, x east and z south, each point as its difference from the one before; kind 0 asphalt, 1 pale slabs. Sorted by place, so that two branches rarely meet in one line.
+"""
+import json, math, pathlib, sys
+
+import numpy as np
+import shapely
+from PIL import Image, ImageDraw, ImageFilter
+from scipy import ndimage
+from shapely.ops import nearest_points, polygonize
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import measure_heights as heights
+import shapefile
+from western_villas import HERE, PLACES, Photo, places
+
+UNIT = 0.2  # m
+K, TILE, AROUND = 4, 200, 20  # pixels to a metre; m: the photo is read in squares of TILE with AROUND m more on each side
+GREY, BROWN, DARK, SMOOTH = 0.05, 0.09, 150, 0.05  # of the light of a pixel: greener or browner than so is not paved; of 765: darker is shade; rougher over 1.75 m is no seed
+GROW = 2.5  # m from a seed
+SEEDS = 0.25  # so much of a piece must be seeds, and twice that where no house is within NEAR
+NEAR = 10  # m
+GAP = 2.5  # m between two ends of an edge that belong together
+PALE = 495  # of 765: slabs rather than asphalt
+LEAST = 5  # m2
+CUT = 100  # m: pieces are cut along this grid, for a street with all of its drives is one piece of a kilometre with a hundred holes
+DRIVE = 18  # m: no drive is longer that nobody sees
+
+
+def lines(raw, layer, kinds, bounds):
+    """The lines of these kinds in a layer of the survey, in metres of the game, y north."""
+    file = raw / "city" / f"{layer}.shp"
+    if not file.exists():
+        heights.layer(raw / "city", layer)
+    west, south, east, north = bounds
+    corner = lambda x, y: heights.TO_CITY.transform(heights.ORIGIN[0] + x / heights.M_LON, heights.ORIGIN[1] + y / heights.M_LAT)
+    found = []
+    for s in shapefile.Reader(str(file), encoding="utf-8").iterShapeRecords(bbox=(*corner(west, south), *corner(east, north))):
+        if not s.record["typ"].startswith(kinds) or len(s.shape.points) < 2:
+            continue
+        lon, lat = heights.TO_MAP.transform(*np.array(s.shape.points)[:, :2].T)
+        at = np.c_[(lon - heights.ORIGIN[0]) * heights.M_LON, (lat - heights.ORIGIN[1]) * heights.M_LAT]
+        found += [shapely.LineString(p) for p in np.split(at, list(s.shape.parts)[1:]) if len(p) > 1]
+    return found
+
+
+def bridged(edges):
+    """What closes the small gaps between the ends of edges and the next edge."""
+    tree, out = shapely.STRtree(edges), []
+    for n, e in enumerate(edges):
+        for end in (e.coords[0], e.coords[-1]):
+            p = shapely.Point(end)
+            near = [nearest_points(edges[i], p)[0] for i in tree.query(p, "dwithin", GAP) if i != n]
+            if near and 0.001 < (q := min(near, key=p.distance)).distance(p) < GAP:
+                out.append(shapely.LineString([p, q]))
+    return out
+
+
+class Raster:
+    def __init__(self, x0, y0, x1, y1):
+        self.x0, self.y1, self.size = x0, y1, (round((x1 - x0) * K), round((y1 - y0) * K))
+
+    def px(self, coords):
+        return [((x - self.x0) * K, (self.y1 - y) * K) for x, y, *_ in coords]
+
+    def fill(self, shape):
+        image = Image.new("1", self.size)
+        draw = ImageDraw.Draw(image)
+        for p in shapely.get_parts(shape):
+            if p.geom_type == "Polygon" and not p.is_empty:
+                draw.polygon(self.px(p.exterior.coords), fill=1)
+                for hole in p.interiors:
+                    draw.polygon(self.px(hole.coords), fill=0)
+        return np.asarray(image)
+
+    def strokes(self, lines):
+        image = Image.new("1", self.size)
+        draw = ImageDraw.Draw(image)
+        for l in lines:
+            draw.line(self.px(l.coords), fill=1, width=2)
+        return np.asarray(image)
+
+    def shape(self, mask):
+        """The outlines of a mask."""
+        boxes = []
+        for row in range(mask.shape[0]):
+            ends = np.flatnonzero(np.diff(np.r_[0, mask[row], 0])).reshape(-1, 2) / K + self.x0
+            boxes += [(a, self.y1 - (row + 1) / K, b, self.y1 - row / K) for a, b in ends]
+        return shapely.union_all(shapely.box(*np.array(boxes).T)) if boxes else shapely.Polygon()
+
+
+disk = lambda n: np.hypot(*np.mgrid[-n:n + 1, -n:n + 1]) <= n
+
+
+def large(mask, least):
+    label, n = ndimage.label(mask)
+    return (ndimage.sum(mask, label, range(n + 1)) >= least * K * K)[label] & mask
+
+
+def paved(photo, area, edges, fences, houses):
+    """(asphalt, slabs) in a square of the photo, as shapes."""
+    x0, y0, x1, y1 = area
+    r, box = Raster(*area), shapely.box(*area)
+    small = Image.fromarray(photo.crop(*area).astype("uint8")).resize(r.size, Image.BOX)
+    light = np.asarray(small).astype(float).sum(2)
+    red, green, blue = np.moveaxis(np.asarray(small.filter(ImageFilter.GaussianBlur(1))).astype(float), 2, 0)
+    level = red + green + blue
+    mean = ndimage.uniform_filter(light, 7)
+    rough = ndimage.minimum_filter(np.sqrt(np.maximum(0, ndimage.uniform_filter(light ** 2, 7) - mean ** 2)) / np.maximum(mean, 1), 7)
+    grey = (2 * green - red - blue < GREY * level) & (red - blue < BROWN * level) & (level > DARK)
+    roof, bars = r.fill(houses.buffer(0.3)), r.strokes(edges + fences)
+    may = grey & ~roof & ~bars
+    seed = ndimage.binary_opening(may & (rough < SMOOTH), disk(2))
+    grown = ndimage.binary_dilation(seed, iterations=round(GROW * K), mask=may)
+    label, n = ndimage.label(grown)
+    share = ndimage.sum(seed, label, range(n + 1)) / np.maximum(1, ndimage.sum(grown, label, range(n + 1)))
+    home = np.zeros(n + 1, bool)
+    home[np.unique(label[r.fill(houses.buffer(NEAR))])] = True
+    grown &= (share > np.where(home, SEEDS, 2 * SEEDS))[label]
+    pieces = []
+    for face in polygonize(shapely.union_all([*edges, box.exterior, houses.boundary])):
+        inside = r.fill(face) & ~roof & ~bars
+        if inside.sum() > 20 and grown[inside].mean() > 0.5 and not houses.contains(face.representative_point()):
+            pieces.append(face)
+    streets = shapely.union_all(pieces)
+    mask = grown | bars & ndimage.binary_dilation(grown, disk(1))
+    mask = ndimage.binary_opening(ndimage.binary_closing(mask, disk(3)) & ~roof, disk(2)) & ~r.fill(streets)
+    mask = ~large(~large(mask, LEAST), LEAST)
+    pale = ndimage.median_filter(level[::2, ::2], 9).repeat(2, 0).repeat(2, 1)[:level.shape[0], :level.shape[1]] > PALE
+    pale = large(ndimage.binary_opening(mask & pale, disk(3)), LEAST)
+    slabs = r.shape(pale).simplify(0.4).buffer(0)
+    asphalt = shapely.union_all([r.shape(mask & ~pale).simplify(0.4).buffer(0.1), streets.simplify(0.05).buffer(0)]).difference(slabs)
+    return asphalt.difference(houses), slabs.difference(houses)
+
+
+def drives(rows, known, houses):
+    """From each gate that is known to the next paving, or as long as a car."""
+    out = []
+    tree, ground = shapely.STRtree(shapely.get_parts(houses)), shapely.STRtree(shapely.get_parts(known))
+    for b in rows:
+        if "way" not in b:
+            continue
+        ring = np.array(b["r"][0] if isinstance(b["r"][0], list) else b["r"]).reshape(-1, 2) / 10
+        a = math.radians(b["way"])
+        n, side = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
+        front, across = (ring @ n).max(), ring @ side
+        lo, hi = across.min() + 0.2, across.max() - 0.2
+        strip = lambda far: shapely.Polygon([n * front + side * lo, n * front + side * hi, n * (front + far) + side * hi, n * (front + far) + side * lo])
+        near = shapely.union_all(ground.geometries[ground.query(strip(DRIVE))]).intersection(strip(DRIVE + 1))
+        long = next((d for d in np.arange(1, DRIVE, 0.5) if strip(d + 0.5).difference(strip(d)).intersection(near).area > 0.5 * 0.5 * (hi - lo)), 5.5)
+        way = strip(long)
+        if any(tree.geometries[i].intersection(way).area > 0.5 for i in tree.query(way)):
+            continue
+        out.append(way)
+    return shapely.union_all(out)
+
+
+def row(kind, p):
+    """A line of the output, or None if nothing is left of it on the grid."""
+    rings = []
+    for ring in (p.exterior, *p.interiors):
+        at = np.round(np.array(ring.coords)[:-1] * [1, -1] / UNIT).astype(int)
+        at = at[np.any(at != np.roll(at, 1, axis=0), axis=1)]
+        if len(at) >= 3:
+            rings.append(np.r_[at[:1], np.diff(at, axis=0)].ravel().tolist())
+        elif not rings:  # the outline itself
+            return None
+    return [kind, *rings]
+
+
+def read(raw, data, boxes, year, rows):
+    area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
+    west, south, east, north = area.buffer(AROUND).bounds
+    photo = Photo(raw / "west", year)
+    edges, fences = lines(raw, "kommunikation", ("Vägkant",), (west, south, east, north)), lines(raw, "markdetaljer", ("Mur", "Staket", "Häck"), (west, south, east, north))
+    edges += bridged(edges)
+    outline = lambda b: shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))
+    houses = np.array([outline(b) for f in ("far-houses", "buildings") for b in json.loads((data / f"{f}.json").read_text())["buildings"]])
+    trees = [shapely.STRtree(g) for g in (edges, fences, houses)]
+    kinds = [], []
+    for x in np.arange(west // TILE * TILE, east, TILE):
+        for y in np.arange(south // TILE * TILE, north, TILE):
+            square = shapely.box(x, y, x + TILE, y + TILE).intersection(area)
+            if square.is_empty:
+                continue
+            wide = shapely.box(x, y, x + TILE, y + TILE).buffer(AROUND, join_style="mitre")
+            e, f, h = ([t.geometries[i] for i in t.query(wide, "intersects")] for t in trees)
+            for out, shape in zip(kinds, paved(photo, tuple(map(round, wide.bounds)), e, f, shapely.union_all(h))):
+                out.append(shape.intersection(square))
+    asphalt, slabs = (shapely.union_all(k, grid_size=0.01) for k in kinds)
+    built = shapely.union_all([g for g in houses if g.intersects(area)])
+    asphalt = asphalt.union(drives(rows, asphalt.union(slabs), built).intersection(area)).difference(slabs).difference(built)
+    out = []
+    for kind, shape in enumerate((asphalt, slabs)):
+        whole = shapely.union_all([p for p in shapely.get_parts(shape) if p.geom_type == "Polygon" and p.area >= LEAST / 2 and not p.buffer(-0.25).is_empty]).simplify(0.1)
+        grid = [shapely.box(x, y, x + CUT, y + CUT) for x in np.arange(west // CUT * CUT, east, CUT) for y in np.arange(south // CUT * CUT, north, CUT)]
+        for p in shapely.get_parts(shapely.intersection(whole, grid)).tolist() if not whole.is_empty else []:
+            out += [line for q in shapely.get_parts(p) if q.geom_type == "Polygon" and (line := row(kind, q))]
+    return sorted(out, key=lambda l: (l[1][0], l[1][1], l[0]))
+
+
+def main(raw, data, only=None):
+    text = lambda rows: ",\n".join(json.dumps(r, separators=(",", ":")) for r in rows)
+    everywhere = places()
+    if only not in (None, "lists", *everywhere):
+        raise SystemExit(f"No place {only}")
+    for name, (boxes, _, _, year, path) in everywhere.items():
+        if only in (None, name):
+            rows = read(raw, data, boxes, year, json.loads(path.read_text()))
+            PLACES.mkdir(exist_ok=True)
+            (PLACES / f"{name}-paving.json").write_text(f"[\n{text(rows)}\n]\n")
+            print(name, len(rows), "pieces,", sum(len(r) // 2 for l in rows for r in l[1:]), "corners", flush=True)
+    rows = sorted((r for p in PLACES.glob("*-paving.json") for r in json.loads(p.read_text())), key=lambda l: (l[1][0], l[1][1], l[0]))
+    (data / "far-paving.json").write_text(f'{{"unit":{UNIT},"paving":[\n{text(rows)}\n]}}\n')
+    print(len(rows), "pieces in all")
+
+
+if __name__ == "__main__":
+    main(*map(pathlib.Path, sys.argv[1:3]), *sys.argv[3:4])
