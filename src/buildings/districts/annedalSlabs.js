@@ -43,7 +43,7 @@ const HOUSES = [
   [-405.7, 1606.1, 'asYellow'], [-467.2, 1622, 'asSchool', 38],
   // Linnégatan south of Olivedalsgatan: Slottsskogsledet, all of 1985 but for two houses of 1904 (the block north of it: ../../features/landmarks/linnegatan-64.js).
   [-816.2, 1758.6, 'lpEighties'],
-  [-774.3, 1753.1, 'lp1904'], // its neighbour with the round corner: ../../features/landmarks/olivedalsgatan-1904.js
+  [-774.3, 1753.1, 'lp1904'], // its neighbour with the round corner is in SEEN (../colours.js), for the tower,
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */
