@@ -11,10 +11,13 @@ import * as bagaregarden from './bagaregarden.js';
 import * as stampen from './stampen.js';
 import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
+import * as brackeVillas from './bracke-villas.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bramaregardenBlocks from './bramaregarden-blocks.js';
 import * as bruksgatan from './bruksgatan.js';
 import * as brunnsbo from './brunnsbo.js';
+import * as brunnsboHills from './brunnsbo-hills.js';
+import * as brunnsboNorth from './brunnsbo-north.js';
 import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
@@ -268,6 +271,7 @@ const DISTRICTS = [
   stampen,
   strommensberg,
   slattaDammWorks, backaplan,
+  brackeVillas,
   bramaregarden,
   bruksgatan,
   buras,
@@ -366,7 +370,7 @@ const DISTRICTS = [
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
-  brunnsbo,
+  brunnsbo, brunnsboHills, brunnsboNorth,
   gulmarevagen, gulmarevagenNorth, tuveWorks, slattaDammNorth,
   sannegard,
   landala,

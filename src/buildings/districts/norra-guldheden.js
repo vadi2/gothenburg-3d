@@ -26,7 +26,7 @@ const TORG_ROW = { style: LAMELLA, walls: ['#e0d5bd'], roof: 'hipped', pitch: 0.
 
 const NURSERY = { style: LAMELLA, walls: ['#e4ddcb'], tiles: 1, pitch: 0.6, felt: ORANGE, plain: 1 };
 
-/** A house in steps down the slope: `stacks`: its balconies in the west and `panes`: the windows between them, parts of that wall from north to south, each stack under a wide dormer; `flues`: parts of the ridge from the south; `street`: the dormers in the east, from the south, and how many windows wide they are; `west`: the way the balconies face. Also for landala-town.js. */
+/** A house in steps down the slope: `stacks`: its balconies in the west and `panes`: the windows between them, parts of that wall from north to south, each stack under a wide dormer; `flues`: parts of the ridge from the north; `street`: the dormers in the east, from the south, and how many windows wide they are; `west`: the way the balconies face. Also for landala-town.js. */
 export const slopeRow = (stacks, panes, flues, street = { at: [0.09, 0.3, 0.59, 0.8], wide: 1 }, west = WEST) => ({
   style: LAMELLA, walls: ['#b5745a'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#8d9ca8', stack: 0, balcony: { cols: WHITE, every: 1, at: [], from: 99, to: west }, // the balconies are in `art`; `to` keeps the entrances in the east
   // The dormers' places run from the south.

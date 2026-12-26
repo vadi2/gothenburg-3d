@@ -38,7 +38,7 @@ const swan = (sheet, felt) => ({ ...hovding, tiles: 1, walls: ['#62352c', '#5d31
 export const LOOKS = {
   ltSlab: { ...slab, walls: ['#7f5a49', '#795544'] },
   // The northern one of three houses down the slope by Oscar Hanssons trappor: two stacks of balconies in the west, one broad dormer to the street. The windows between the stacks are a guess.
-  ltSlopeRow: slopeRow([[0.14, 0.33], [0.6, 0.79]], [[0.04, 0.1], [0.43, 0.5], [0.86, 0.93]], [0.55], { at: [0.49], wide: 3 }, [-0.89, -0.46]),
+  ltSlopeRow: slopeRow([[0.14, 0.33], [0.6, 0.79]], [[0.04, 0.1], [0.43, 0.5], [0.86, 0.93]], [0.47], { at: [0.49], wide: 3 }, [-0.89, -0.46]),
   ltDark: dark,
   // Two rows of solar cells up both slopes, almost from end to end.
   ltDarkSolar: { ...dark, felt: '#c48a6a', cells: [[[-22.4, 1505], [-19.6, 1572], [-16.5, 1571.9], [-19.3, 1505]], [[-9.9, 1571.5], [-12.7, 1504.5], [-15.8, 1504.6], [-13, 1571.6]]].map((at) => ({ at, rows: 2, cols: 24, fill: [0.96, 0.96] })) },
