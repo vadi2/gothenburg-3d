@@ -61,7 +61,7 @@ function capital(T, parts, x, wide, high) {
 /** The gable and the beam over the opening are one smooth face, front and back. `half` and `rise` are those of the sloping mouldings, whose middle it ends in. */
 function gable(T, parts, open, foot, half, rise) {
   const deep = THICK - 2 * BACK, w = open / 2 + INNER + 0.02;
-  for (const back of [0, 1]) for (const [from, to, low, top] of [[0.2 - half, half - 0.2, foot, (x) => foot + 0.02 + rise * (1 - Math.abs(x) / half)], [-w, w, HIGH, () => foot]]) {
+  for (const back of [0, 1]) for (const [from, to, low, top] of [[0.12 - half, half - 0.12, foot, (x) => foot + 0.02 + rise * (1 - Math.abs(x) / half)], [-w, w, HIGH, () => foot]]) {
     const g = new T.PlaneGeometry(1, 1, 2 * parted((to - from) / 2), parted(0.6)), P = g.attributes.position;
     for (let i = 0; i < P.count; i++) { const x = mix(from, to, P.getX(i) + 0.5); P.setXY(i, x, mix(low, top(x), P.getY(i) + 0.5)); }
     parts.push([g.translate(0, 0, deep / 2).rotateY(back * Math.PI), FIELD]);
