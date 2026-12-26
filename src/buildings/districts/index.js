@@ -357,6 +357,8 @@ import * as jarnbrottVillas from './jarnbrott-villas.js';
 // T61
 // T62
 // T63
+import * as eklanda from './eklanda.js';
+import * as fassberg from './fassberg.js';
 // T64
 import * as mappedFar from './mapped-far.js';
 // T65
@@ -447,6 +449,8 @@ const DISTRICTS = [
   // T61
   // T62
   // T63
+  eklanda,
+  fassberg,
   // T64
   mappedFar, // only looks
   // T65
