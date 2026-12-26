@@ -19,8 +19,7 @@ export default {
   name: 'pond-shores',
   order: 45, // roads and paths are known by now
   async init(ctx) {
-    const { THREE } = ctx, { water } = await ctx.load('water'), { extent_m: [west, south, east, north] } = await ctx.load('meta');
-    const cut = ({ x, z }) => Math.min(x - west, east - x, north + z, -south - z) < 0.5; // no shore: the lake goes on beyond the map, see outskirts/lakes.js
+    const { THREE } = ctx, { water } = await ctx.load('water');
     const wet = { pos: [], col: [], idx: [] }, stone = [], stands = PLANTS.map(() => []);
     const rnd = random(11);
     for (const w of water) {
@@ -31,7 +30,7 @@ export default {
         const shore = walk(flatToXZArray(ring), hole > 0);
         if (BUILT.has(w.c)) rim(ctx, shore, HIGH_RIM[w.n] ?? RIM_UP, stone);
         else {
-          for (const p of shore) p.path = cut(p) ? 0 : pathNear(ctx, p.x, p.z);
+          for (const p of shore) p.path = pathNear(ctx, p.x, p.z);
           wetEdge(ctx, shore, wet, rnd);
           plant(ctx, shore, stands, rnd);
         }

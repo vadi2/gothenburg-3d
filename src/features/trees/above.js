@@ -97,11 +97,3 @@ export const ABOVE_MORE = {
   }`,
   sun: `if (vLevels.y > 0.0) { tone += tc.rgb * wc + td.rgb * wd; cardSun += texture2D(uCardSun, pc) * wc + texture2D(uCardSun, pd) * wd; }`,
 };
-/** The same from the nearer of the two sides only: for trees so far away that nobody sees one side change into the next. */
-export const ABOVE_ONE = {
-  cell: `${ABOVE_CELL}
-  if (vViews.z > 0.5) { pa = pb; pc = pd; }`,
-  cover: `vec4 tc = vec4(0.0); float wc = 0.0;
-  if (vLevels.y > 0.0) { tc = texture2D(uCards, pc); wa *= 1.0 - vLevels.y; wc = tc.a * vLevels.y; cover = wa + wc; }`,
-  sun: 'if (vLevels.y > 0.0) { tone += tc.rgb * wc; cardSun += texture2D(uCardSun, pc) * wc; }',
-};

@@ -121,7 +121,7 @@ export default {
         const p = ctx.mode === 'ride' && ctx.player?.position, d = p && deckAt(x, z, p.y);
         return !!d && (d.piece.d.major ? d.piece.a.h > 3 : !!d.piece.d.land && d.piece.a.h > 0.6);
       }
-      if (c.kind !== 'water' || ctx.farWater?.has(c.data)) return false; // outskirts/lakes.js has a rule of its own
+      if (c.kind !== 'water') return false;
       if (!inWater(x, z)) return true; // islands: colliders only know the outer ring
       const p = ctx.player?.position;
       // Standing on the quay below a high bridge doesn't let you ride out over the water.
