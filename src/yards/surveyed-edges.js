@@ -48,7 +48,7 @@ function beside(ctx, p, kind, paths) {
     for (let k = 1; k <= many; k++) {
       const bx = i ? p[i - 2] + ((p[i] - p[i - 2]) * k) / many : p[0], bz = i ? p[i - 1] + ((p[i + 1] - p[i - 1]) * k) / many : p[1];
       let x = bx, z = bz;
-      const way = nearKerb(ctx, x, z, 8, (s) => !s.bridge && KERBED.has(s.cls)), half = way ? halfOf(way, x, z) : 0, paved = way ? pavementWidth(way, x, z) : 0;
+      const street = nearKerb(ctx, x, z, 8, (s) => !s.bridge && KERBED.has(s.cls)), way = street ?? ctx.farLane?.(x, z), half = way ? halfOf(way, x, z) : 0, paved = street ? pavementWidth(street, x, z) : 0; // beyond the map: a lane of outskirts.js, without a pavement
       const along = way && ((i > 0 && runs(i, way)) || (i + 3 < p.length && (i === 0 || k === many) && runs(i + 2, way)));
       if (way && way.dist > Math.max(0.5, half - (along ? ALONG : INTO))) { const by = Math.max(1, (half + (paved ? paved + BACK : KERB[kind] ?? AT_KERB)) / way.dist); x = way.x + (x - way.x) * by; z = way.z + (z - way.z) * by; }
       // Not one that a street has moved already, nor onto a pavement: there the path wins.
@@ -95,10 +95,11 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
   /** m from the kerb of the nearest street, less than 0 on the carriageway. */
   const fromKerb = (x, z) => { const way = ways[1](x, z, 8); return way ? way.dist - halfOf(way, x, z) : 8; };
   const onPavement = (x, z) => { const way = ways[1](x, z, 8), paved = way && KERBED.has(way.seg.cls) ? pavementWidth(way, x, z) : 0; return paved > 0 && way.dist < halfOf(way, x, z) + paved - 0.2; };
+  const onFarLane = (x, z, half) => { const lane = ctx.farLane?.(x, z); return !!lane && lane.dist < lane.seg.width / 2 + half; };
   /** May a piece stand here? Asked every 0.4 m (STEP / 2), so whatever is thinner has to be found from a quarter of a metre away: the glass of a shelter. */
   const open = (x, z, kind) => {
     const half = kind === 'hedge' ? 0.4 : kind === 'wall' ? 0.18 : 0.05;
-    return !ctx.blockedAt(x, z) && !ctx.farLaneAt?.(x, z, half) && !onDeck(x, z) && !onTrack(x, z) && !byRails(x, z) && !ways.some((nearest) => { const way = nearest(x, z, 8); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !atDoor(x, z, half) && !(kind !== 'wall' && byShop(x, z)) && !post(x, z, Math.max(half + 0.1, 0.25))
+    return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !byRails(x, z) && !ways.some((nearest) => { const way = nearest(x, z, 8); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !onFarLane(x, z, half) && !atDoor(x, z, half) && !(kind !== 'wall' && byShop(x, z)) && !post(x, z, Math.max(half + 0.1, 0.25))
       && !(kind === 'hedge' && within(stone, x, z, 0.6)) && !(kind === 'fence' && within(green, x, z, 0.5));
   };
   for (const [kind, looks] of Object.entries(ORDER)) {
