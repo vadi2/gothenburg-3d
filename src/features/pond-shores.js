@@ -116,7 +116,7 @@ export function walk(xz, island) {
   return out;
 }
 
-/** On the straight line where the map cuts a lake: water goes on there, see far-lakes.js. */
+/** On the straight line where the map cuts a lake: water goes on there, see far-shores.js. */
 const atEdge = ({ x, z }) => Math.abs(x - EXTENT.minx) < 0.3 || Math.abs(x - EXTENT.maxx) < 0.3 || Math.abs(z - EXTENT.minz) < 0.3 || Math.abs(z - EXTENT.maxz) < 0.3;
 
 /** m from the edge of the nearest path or street: they cross ponds on footbridges, where neither mud nor reeds belong. */

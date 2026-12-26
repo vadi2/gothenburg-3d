@@ -114,7 +114,7 @@ export function mirrorScene(ctx, material) {
       body = bodies[0];
       addProbe();
     }
-    while (ctx.water.far?.length) bodies.push(...levelBodies(ctx.water.far.pop()).slice(1)); // far-lakes.js
+    while (ctx.water.far?.length) bodies.push(...levelBodies(ctx.water.far.pop()).slice(1)); // outskirts.js
     now++;
     if ((wait -= dt) < 0) {
       wait = 0.2;

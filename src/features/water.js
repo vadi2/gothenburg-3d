@@ -13,7 +13,7 @@ import { MIRROR_GLSL, mirrorScene } from '../core/water-mirror.js';
 // Sheltered water, and painted pools. The rest is river, canal or stream.
 const SHALLOW = 0.8; // between that and 1 the shader mixes from pale to deep turquoise
 const STILL = new Set(['pond', 'lake', 'reservoir', 'water', 'reflecting_pool', 'swimming_pool']);
-const DARK = new Set(['Spegeldammen', 'basin']), BLACK = 0.2; // pools with a black floor, or deep and dark (pipeline/basins.py), and their g
+const DARK = new Set(['Spegeldammen', 'basin', 'Axlemossen']), BLACK = 0.2; // pools with a black floor, or deep and dark (pipeline/basins.py; Axlemossen goes on beyond the map in far-parks.js), and their g
 const LAMPS = 16, LAMP_REACH = 420; // street lamps mirrored at once, and how far away (m)
 
 export default {
