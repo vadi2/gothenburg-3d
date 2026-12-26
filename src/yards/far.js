@@ -21,9 +21,13 @@
 //   GOODS ['kind', x, z, turn, colour, long, wide]  one of its models (KINDS there), turned like a block; its size in m, or none for that of the model
 // for features/far-yards.js again:
 //   KERBS [x0, z0, x1, z1, n, full]  cars one behind the other at the kerb of a street of outskirts.js: middle of the first and last place (m), places, of a hundred taken. No lines
-const NAMES = new Set(['GONE', 'BUILT', 'ACROSS', 'GARDENS', 'HEDGED', 'HEDGES', 'FELLED', 'SURVEYED', 'YARDS', 'STRIPS', 'PAVED', 'COURTS', 'LINES', 'GRAVEL', 'ROWS', 'KERBS', 'DECKS', 'BLOCKS', 'PLAY', 'TRAILERS', 'LORRIES', 'GOODS']);
+// for features/gardens.js:
+//   PLOTS    [[x, z], [x, z]]   a row of allotments 8 m deep, from the middle of its one end to that of the other (as PLOT_ROWS in kortedala-allotments.js)
+const NAMES = new Set(['GONE', 'BUILT', 'ACROSS', 'GARDENS', 'HEDGED', 'HEDGES', 'FELLED', 'SURVEYED', 'YARDS', 'STRIPS', 'PAVED', 'COURTS', 'LINES', 'GRAVEL', 'ROWS', 'KERBS', 'DECKS', 'BLOCKS', 'PLAY', 'TRAILERS', 'LORRIES', 'GOODS', 'PLOTS']);
 const FILES = Object.entries(import.meta.glob('./far/*.js', { eager: true }));
 for (const [file, lists] of FILES) for (const name of Object.keys(lists)) if (!NAMES.has(name)) throw new Error(`${file}: nobody reads ${name}, see src/yards/far.js`);
 
+/** The lists of that name, one for each place that has one: for what is drawn place by place. */
+export const farByPlace = (name) => FILES.flatMap(([, lists]) => (lists[name] ? [lists[name]] : []));
 /** What all places have in the list of that name. */
-export const far = (name) => FILES.flatMap(([, lists]) => lists[name] ?? []);
+export const far = (name) => farByPlace(name).flat();
