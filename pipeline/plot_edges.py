@@ -139,6 +139,7 @@ OWN_FENCES += [STADIUM, [2733, 2757, 2752.5, 2757, 2752.5, 2786, 2733, 2786], [2
 WHITE_WALLS = shapely.MultiLineString([((-4445.3, -4756.6), (-4439.9, -4754.2)), ((-4439.5, -4766.4), (-4437.3, -4765.4)), ((-4470.1, -4806), (-4467.9, -4814), (-4466.7, -4814.6), (-4464, -4814)), ((-4354.8, -4713), (-4352.2, -4717.6)), ((-4361.1, -4681.8), (-4360.1, -4684.8)), ((-4351.8, -4674.2), (-4350.4, -4678.2)), ((-4461.4, -4796.5), (-4462, -4794.5)), ((-4449.9, -4795.6), (-4450.7, -4792.5)), ((-4435.2, -4777.1), (-4432.6, -4775.8))]).buffer(0.5)
 IRON = shapely.box(-1700, -3440, -1555, -3178)  # m east and north: Slottsskogsvallen, whose fences are railings of iron
 WIRE = shapely.MultiPoint([(-4930, 400), (-4732, 700)]).buffer(12)  # m east and north: long fences that touch gardens but are of wire, through the wood and along the parking west of Biskopsgården
+FLATS = shapely.box(-5008, 1880, -4500, 2538)  # m east and north: the yards by Svarte mosse, where only what touches a house can be a garden's
 WHITE = shapely.box(-1636, -3378, -1618, -3366)  # the way in through its rows, whose walls src/features/landmarks/slottsskogsvallen.js draws
 # The same for walls, along their middle: round the old prison of Härlanda (src/features/landmarks/harlanda-prison.js), and that same terrace of the factory
 OWN_WALLS = shapely.MultiLineString([[(2898, 1106), (2930, 1024)], [(2947, 1009), (2949, 1005), (2952, 1003), (2957, 1000), (2963, 998), (2969, 999), (2975, 1003), (2980, 1009), (2981, 1013), (2980, 1023), (2987, 1026)],
@@ -368,7 +369,7 @@ def district(raw, out, name, land, houses, survey, next_door):
         homes = shapely.union_all([gardens, *(g.buffer(PLOT) for c, g in near if c in (None, "residential") and g.area < SMALL)])
         if name == FAR:
             homes &= FAR_GARDENS
-        wire = lambda g: g.disjoint(homes) or (g.length > 60 and g.intersects(WIRE))
+        wire = lambda g: g.disjoint(homes) or (g.length > 60 and g.intersects(WIRE)) or (FLATS.contains(g) and not g.dwithin(walls_of_houses, JOINED))
         data["steel"] = [g for g in data["fence"] if wire(g)]
         data["fence"] = [g for g in data["fence"] if not wire(g)]
         data["railing"] = [g for kind in ("fence", "steel") for g in data[kind] if IRON.contains(g.centroid)]

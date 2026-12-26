@@ -1,6 +1,6 @@
 """Walks and lanes between the houses by Svarte mosse in Norra Biskopsgården (T59) -> src/yards/far/svarte-mosse-ground.js.
 
-Usage: python3 -I pipeline/svarte_mosse_ground.py RAW_DIR public/data      after asphalt_yards.py: nothing is laid under a house or on a car park
+Usage: python3 -I pipeline/svarte_mosse_ground.py RAW_DIR public/data      after asphalt_yards.py and plot_edges.py: nothing is laid under a house or on a car park
 Lines are OpenStreetMap's (ODbL; the answer stays in RAW_DIR/osm/svarte-mosse.json, take it away for a new one), widths were measured on the city's aerial photo of 2025. outskirts.js draws the streets that have a name here, but no walk and no lane.
 far_osm_ground.py does the same for places whose houses stand in far-houses.json and which have no car parks yet. What one plays on is drawn by hand: src/yards/far/svarte-mosse-play.js.
 """
@@ -17,6 +17,7 @@ AREA = -4815, -2538, -4500, -1500  # m, x east and z south: from the pond to whe
 WIDE = {"service": 4.6, "alley": 3, "footway": 2.2, "path": 2, "pedestrian": 3, "steps": 1.8, "cycleway": 2.8, "track": 2.6}  # m
 ROUND, ALONG = 3.4, 15  # m: how wide the walk is that runs round a yard, and how far from its walls it keeps at the most
 YARD = 1500  # m2: a court inside a block is one of the yards from this size
+STREET, SEAM = 7, 3  # m: how wide a street with a name is, about, and how wide the strip of lawn may be that the lines leave between it and a car park: in the photo both are one floor of asphalt
 WOOD, TRAIL = 30, 1.4  # m from every house: from there on a path is a trail of gravel, and so wide
 
 
@@ -26,12 +27,16 @@ def main(raw, data):
     ring = lambda r: np.array(r).reshape(-1, 2) / 10
     blocks = [shapely.make_valid(shapely.Polygon(ring(b["r"][0]), [ring(h) for h in b["r"][1:]])) for b in json.loads((data / "buildings.json").read_text())["buildings"]]
     houses = shapely.union_all([b for b in blocks if b.intersects(area)])
+    edges = json.loads((data / "plot-edges.json").read_text())["Norra Biskopsgården, by Svarte mosse"]
     yards = shapely.union_all([shapely.Polygon(h) for p in shapely.get_parts(houses) for h in p.interiors if shapely.Polygon(h).area > YARD])
     parks = shapely.union_all([shapely.make_valid(shapely.Polygon(ring(a[0]), [ring(h) for h in a[1:]]) if isinstance(a[0], list) else shapely.Polygon(ring(a))) for a in json.loads((data / "car-parks.json").read_text())["areas"]])
-    hard, soft = [], []
+    kerbs = shapely.union_all([shapely.LineString(ring(line)) for kind, lines in edges.items() if kind != "area" for line in (l[1:] if kind in ("wall", "blocks") else l for l in lines)])
+    hard, soft, streets = [], [], []
     for e in fetch(raw / "osm" / "svarte-mosse.json", *AREA):
         tags = e.get("tags", {})
         kind, line = tags.get("highway"), [((q["lon"] - heights.ORIGIN[0]) * heights.M_LON, (q["lat"] - heights.ORIGIN[1]) * heights.M_LAT) for q in e.get("geometry", [])]
+        if kind in ("residential", "unclassified") and len(line) > 1:
+            streets.append(shapely.LineString(line).buffer(STREET / 2))
         if kind not in WIDE or len(line) < 2 or tags.get("tunnel", "no") != "no" or tags.get("indoor") == "yes":
             continue
         for part in shapely.get_parts(shapely.LineString(line).segmentize(4).intersection(area)):
@@ -45,6 +50,9 @@ def main(raw, data):
             soft.append((near if tags.get("surface") in LOOSE else far).buffer(TRAIL / 2, cap_style="round", quad_segs=2))
     free = area.difference(shapely.union_all([houses.buffer(0.15), parks]))
     hard = shapely.union_all(hard).buffer(0.6, join_style="round").buffer(-0.6).intersection(free)
+    laid = shapely.union_all([*streets, parks, hard])
+    seams = shapely.get_parts(laid.buffer(SEAM / 2, join_style="mitre").buffer(-SEAM / 2, join_style="mitre").difference(laid).intersection(free).difference(kerbs.buffer(0.3)))
+    hard |= shapely.union_all([g.buffer(0.1) for g in seams if g.area > 1 and g.dwithin(parks, 0.01)]).intersection(free)
     soft = shapely.union_all(soft).intersection(free).difference(hard)
     asphalt, gravel = list(pieces(hard)), list(pieces(soft))
     js = lambda name, items: f"export const {name} = [\n" + "".join(f"  {json.dumps(i, separators=(',', ':'))},\n" for i in items) + "];\n"
