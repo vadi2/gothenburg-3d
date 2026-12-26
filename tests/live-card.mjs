@@ -441,7 +441,7 @@ async function pins() {
   // Show, again and again: from the newest that can be seen in this version to the oldest of the last hour, and round.
   // (Young enough to stay within the hour, however slow this machine is.)
   const hour = [placed(30, 'Next version', 10, 60, 0), placed(29, 'Newest', 37, 0, 0), placed(28, 'Second', 38, 700, 0), placed(27, 'Third', 39, 710, 5), placed(26, 'Fourth', 40, -900, 300), placed(25, 'Too old', 90, 50, 50)];
-  hour[2].pictures.push({ src: `${RAW}28b.jpg`, place: 'Heden', detail: '', at: { x: -400, z: 0 } }); // two places, but one change
+  hour[2].pictures.push({ src: `${RAW}28b.jpg`, place: 'Heden', detail: '', at: { x: -400, z: 0 } }); // two places of one change
   for (const [device, options] of [['desktop', {}], ['phone', { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true }], ['phone held sideways', { viewport: { width: 667, height: 360 }, hasTouch: true, isMobile: true }], ['wide phone held sideways', { viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true }]]) {
     const { page: tour, answers: news, errors: wrong } = await visit({ saves: { ...copy, updates: hour, at: now }, closed: [], only: 'roads,live-card,change-pins,touch-controls', reducedMotion: 'reduce', ...options });
     const button = tour.locator('#change-pins .go'), panel = tour.locator('#change-pins .panel');
@@ -452,25 +452,26 @@ async function pins() {
     const now1 = async () => [await panel.isVisible() && await panel.locator('h2').textContent(), await button.isVisible() && await button.textContent()];
     const step = async () => { await press(); await played(tour, 1); return now1(); };
     same(`${device}: at first`, await now1(), [false, 'Show']);
-    same(`${device}: the newest in this version, with before and after`, await step(), ['Newest', 'Next (1 of 4)']);
+    same(`${device}: the newest in this version, with before and after`, await step(), ['Newest', 'Next (1 of 5)']);
     const box = await panel.boundingBox(), size = tour.viewportSize(), note = await tour.locator('#change-pins .note').boundingBox();
     check(`${device}: the panel fits, beside or below the line`, box.x >= 0 && box.x + box.width <= size.width && (box.y >= note.y + note.height || box.x >= note.x + note.width) && box.y + box.height <= size.height, JSON.stringify([box, note]));
     await tour.screenshot({ path: `${out}/change-pins-${device.replaceAll(' ', '-')}.png` });
-    if (device === 'desktop') same('the keyboard stays on the button, and nobody has landed', await tour.evaluate(() => [document.activeElement.className, document.activeElement.ariaLabel, window.__game.ctx.mode]), ['go', 'Next (1 of 4)', 'fly']);
-    same(`${device}: then the next older one`, await step(), ['Second', 'Next (2 of 4)']);
+    if (device === 'desktop') same('the keyboard stays on the button, and nobody has landed', await tour.evaluate(() => [document.activeElement.className, document.activeElement.ariaLabel, window.__game.ctx.mode]), ['go', 'Next (1 of 5)', 'fly']);
+    same(`${device}: then the next older one`, await step(), ['Second', 'Next (2 of 5)']);
     news.closed = [{ ...pull(31, 'Came in', 36), body: `![Before and after: Haga](${RAW}31.jpg#at=300,0)` }];
     await later(tour, 4);
-    await until(async () => await button.textContent() === 'Next (3 of 5)');
-    same(`${device}: a new one comes in at the front: what is shown stays, and has another number`, await now1(), ['Second', 'Next (3 of 5)']);
-    same(`${device}: the new one was not seen yet`, await step(), ['Came in', 'Next (1 of 5)']);
-    same(`${device}: on with one that shares a pin with what was seen`, await step(), ['Third', 'Next (4 of 5)']);
-    same(`${device}: to the last`, await step(), ['Fourth', 'Next (5 of 5)']);
-    same(`${device}: and from the beginning`, await step(), ['Came in', 'Next (1 of 5)']);
+    await until(async () => await button.textContent() === 'Next (3 of 6)');
+    same(`${device}: a new one comes in at the front: what is shown stays, and has another number`, await now1(), ['Second', 'Next (3 of 6)']);
+    same(`${device}: the new one was not seen yet`, await step(), ['Came in', 'Next (1 of 6)']);
+    same(`${device}: on to the second place of what is seen`, [...await step(), await panel.locator('img').first().getAttribute('src')], ['Second', 'Next (4 of 6)', `${RAW}28b.jpg`]);
+    same(`${device}: on with one that shares a pin with what was seen`, await step(), ['Third', 'Next (5 of 6)']);
+    same(`${device}: to the last`, await step(), ['Fourth', 'Next (6 of 6)']);
+    same(`${device}: and from the beginning`, await step(), ['Came in', 'Next (1 of 6)']);
     await press();
-    same(`${device}: pressed twice in a row, it goes on by two`, await step(), ['Second', 'Next (3 of 5)']);
+    same(`${device}: pressed twice in a row, it goes on by two`, await step(), ['Second', 'Next (3 of 6)']);
     await tour.keyboard.press('Escape');
     await played(tour, 1);
-    same(`${device}: closed, the button stays`, await now1(), [false, 'Next (3 of 5)']);
+    same(`${device}: closed, the button stays`, await now1(), [false, 'Next (3 of 6)']);
     same(`${device}: no errors (step by step)`, wrong, []);
     await tour.context().close();
   }

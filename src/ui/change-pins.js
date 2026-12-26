@@ -42,10 +42,11 @@ export function createPins(ctx) {
   for (const part of [note, panel]) keepToItself(part);
 
   let pins = [], dist = 0, wait = 0, gone = false;
-  let items = []; // what changed, each place of it: recent()
+  let items = []; // recent(), without what a pin leaves out: more pictures of one change at one place
   let goal = null; // the item the camera glides to; `there`: it has arrived
-  let last = null; // id of the change that was shown last
-  const seen = new Set(); // ids of the changes shown in this round of go(). Not their numbers: new ones come in at the front
+  let last = null; // idOf() the item that was shown last
+  const seen = new Set(); // the same of those shown in this round of go(). Not their numbers: new ones come in at the front
+  const idOf = ({ update, x, z }) => `${update.id} ${x} ${z}`; // a change at one of its places
   let shown = null; // the open panel: { pin, item, keyboard, w, h, under }
   const spot = {};
   const looking = () => ctx.mode === 'fly' && !ctx.covered;
@@ -56,8 +57,9 @@ export function createPins(ctx) {
     if (gone) return;
     dist = ctx.fly.dist;
     const old = new Map(pins.map((p) => [p.key, p]));
-    items = recent(feed.list());
-    pins = groups(items, dist * NEAR).map((g) => {
+    const all = recent(feed.list()), grouped = groups(all, dist * NEAR);
+    items = all.filter((i) => grouped.some((g) => g.items.includes(i)));
+    pins = grouped.map((g) => {
       const key = JSON.stringify(g.items.map((i) => [i.update.id, i.update.title, i.x, i.z, i.picture.src])), had = old.get(key);
       old.delete(key);
       return had ?? { ...g, key, y: ctx.heightAt(g.x, g.z) + 12 };
@@ -127,14 +129,14 @@ export function createPins(ctx) {
     ctx.pinWords = taken.slice(others);
   }
 
-  /** What go() leads through, the newest first, once each: the changes of the last hour, or else of the last hours, that can be seen in this version. If none can: all of them. */
+  /** What go() leads through, the newest first: each place of the changes of the last hour, or else of the last hours, that can be seen in this version. If none can: all of them. */
   function stops() {
     const late = items.filter((i) => i.update.at > Date.now() - HOUR), all = late.length ? late : items, now = all.filter((i) => isHere(i.update));
-    return (now.length ? now : all).filter((i, n, list) => i.update !== list[n - 1]?.update);
+    return now.length ? now : all;
   }
   /** On the button: "Show", or where one is, "Next (2 of 11)". */
   function label(list) {
-    const i = list.length > 1 ? list.findIndex((s) => s.update.id === last) : -1;
+    const i = list.length > 1 ? list.findIndex((s) => idOf(s) === last) : -1;
     const text = i < 0 ? t('Show') : t('Next ({i} of {n})', { i: i + 1, n: list.length });
     if (onward.textContent === text) return;
     onward.textContent = text;
@@ -162,18 +164,18 @@ export function createPins(ctx) {
   const metres = (place) => Math.hypot(place.x - ctx.fly.target.x, place.z - ctx.fly.target.z);
   /** To the newest that was not shown yet; after the last one from the beginning. */
   function go() {
-    const list = stops(), isNew = (s) => !seen.has(s.update.id);
+    const list = stops(), isNew = (s) => !seen.has(idOf(s));
     if (!list.length) return;
     if (!list.some(isNew)) {
       seen.clear();
-      if (list.length > 1 && list[0].update.id === last) seen.add(last); // the newest came in last, and is on the screen
+      if (list.length > 1 && idOf(list[0]) === last) seen.add(last); // the newest came in last, and is on the screen
     }
     close();
     goal = { ...list.find(isNew) };
     ctx.fly.still = true;
-    passed(goal.update.id);
+    passed(goal);
   }
-  function passed(id) { seen.add(id); last = id; label(stops()); }
+  function passed(item) { last = idOf(item); seen.add(last); label(stops()); }
   /** Whoever steers takes over. */
   function glide(dt) {
     if ([...ctx.fly.keys].some((k) => STEER.test(k))) { goal = null; return; }
@@ -252,7 +254,7 @@ export function createPins(ctx) {
 
   function show(i) {
     const { items } = shown.pin, { update: u, picture, x, z } = shown.item = items[i];
-    passed(u.id);
+    passed(shown.item);
     const head = el('header'), foot = el('footer'), more = el('a', '', t('See more'));
     const step = (n, sign, label) => {
       const b = button('', sign, label, (e) => { show(i + n); if (!e.detail) (panel.querySelector(`[aria-label="${label}"]:enabled`) ?? panel.querySelector('button:enabled')).focus(); });
