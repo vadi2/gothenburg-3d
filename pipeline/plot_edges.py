@@ -136,6 +136,7 @@ LEFT_OUT = shapely.union_all([
     shapely.box(2080, -2030, 2270, -1740),  # by Kallebäcksmotet, where the city blurs its aerial photo, and the works yard beside it: nothing is added there (docs/reference/skar.md)
     shapely.box(2594, -2534, 2633, -2490),  # a parking deck whose wall stands in src/features/kalleback-decks.js
     shapely.box(-3330, -1010, -3312, -957),  # the solid beams of the old slipway at Eriksberg
+    shapely.Polygon([(-1684, -3056), (-1526.5, -3055), (-1516, -3062), (-1516, -3160), (-1562, -3160), (-1562, -3140), (-1600, -3140), (-1634, -3125), (-1684, -3070)]),  # the entrance park of Slottsskogsvallen: concrete walls and hedges by pipeline/small_parks.py
 ])
 # Works, tracks and Gullbergsmotet between the homes of Olskroken and Gamlestaden, with the edges of Brunnsbo and Torpa: no walls there, hedges only
 WORKS = shapely.Polygon([(1500, 1700), (1500, 2520), (2262, 2520), (2262, 2225), (2420, 2232), (2800, 2225), (2800, 1885), (2680, 1860), (2480, 1820), (2300, 1800)])
