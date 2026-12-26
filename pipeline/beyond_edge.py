@@ -2,7 +2,7 @@
 in the south-west Högsbotorp, Högsbohöjd and Grimmered, and south of these the old hospital and the works by the motorway (T57), north of them the rest of Hagen (T39);
 in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo and the hills behind (T72) and Slätta Damm (T73) and the works along the railway with the villas east of them (T65); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|brunnsbohills|brunnsbonorth|slattadamm|scholandersgatan|gulmarevagen|tuveworks|tuvevagen|railwayworks|brookworks|skalltorp|skalltorpnorth|skalltorptop]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|brunnsbohills|brunnsbonorth|slattadamm|scholandersgatan|gulmarevagen|tuveworks|tuvevagen|railwayworks|brookworks|skalltorp|skalltorpnorth|skalltorptop|northworks]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
@@ -39,6 +39,8 @@ STRIPS = {
     "skalltorp": ((-505, 2712, 0, 3120), {"WEST": 147000, "EAST": 148200, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
     # the streets north of these, up to the next one that crosses (T65)
     "skalltorpnorth": ((-645, 3120, 0, 3288), {"WEST": 147000, "EAST": 148200, "SOUTH": 6401400, "MIDDLE": 6401700, "NORTH": 6402100}),
+    # the works between the brook and the railway farther north, and the houses along its eastern side (T65)
+    "northworks": ((-1000, 3119.5, -645, 3562), {"WEST": 146500, "EAST": 147700, "SOUTH": 6401400, "MIDDLE": 6401900, "NORTH": 6402400}),
     "skalltorptop": ((-645, 3288, 0, 3562), {"WEST": 147000, "EAST": 148200, "SOUTH": 6401600, "MIDDLE": 6402000, "NORTH": 6402400}),
     # behind "north": the villas and the towers in the hills north of Brunnsbo (T72)
     "brunnsbohills": ((0, 2712, 1000, 3130), {"WEST": 147700, "EAST": 149000, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
