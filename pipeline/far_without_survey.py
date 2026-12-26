@@ -6,7 +6,9 @@ Then garage_fronts.py as there, far_yards.py for the ground between the houses, 
 Which look each house gets is for a file of your own in src/buildings/districts/, before onnered in index.js, which takes every row: eklanda.js does it by streets.
 
 What is known and what is not: outlines are drawn off photos by people, about 0.5 m right. Homes in a row, which the map cuts one by one, are one house here, so that one ridge runs over all of them.
-Heights are guesses by the kind of house (EAVES), unless "seen" says better: they have `g`. A house on a slope gets as much more as its middle lies over its lowest corner.
+Heights are guesses by the kind of house (EAVES), unless "seen" says better: they have `g`. With "shadows": 100 every house over 100 m2 whose shadow falls on open ground gets its eaves from that shadow, see shadow().
+With "works": "commercial" what the map gives no kind is that, or a shed if it is small, and no home or garage.
+Parts of one house with heights of their own go into "drawn": [[class, eaves, [[x, z], ...]], ...], outlines by hand, x east and z south in metres; what the map has there gives way. A house on a slope gets as much more as its middle lies over its lowest corner.
 """
 import gzip, json, math, pathlib, sys
 
@@ -24,8 +26,14 @@ ROWS = {"terrace", "house", "semidetached_house"}  # what the map cuts home by h
 EAVES = {"garage": 2.5, "garages": 2.5, "carport": 2.6, "roof": 3, "annexe": 2.3, "shed": 2.3, "retail": 4.5, "commercial": 6.5, "office": 9.5, "industrial": 7, "warehouse": 7, "kindergarten": 3.6, "school": 5}  # m
 TWO_FLOORS, ONE_FLOOR = 5.7, 3.1  # m: eaves of a home over and under COTTAGE
 COTTAGE = 58  # m2: what the map gives no kind is a home from here, else a garage
+HALL = 400  # m2: no home is as large
 WALL = 3  # m: two homes that share so much wall are one row
 REACH = np.arange(-2, 2.01, 0.25)  # m: how far the outline may lie north or south of its roof in the photo; east or west half as far
+
+
+AZIMUTH, LENGTH = math.radians(-27), 1.17  # which way a shadow falls in the photo of 2021, from north to east, and how long for each metre of height: read off Eklanda's houses of two and four storeys
+FAR, DARK, RISE = 36, 75, 25  # m along a shadow that are looked at; brightness of 255 of a shadow at the most, and by how much the ground after it is brighter
+RAYS = 12  # m of wall that must agree at least
 
 
 class Drawn:
@@ -75,19 +83,47 @@ def as_seen(p, h, photo):
     return px, ring(dx, dy), lambda x, y: (((x + dx - box[0]) * PER_M).astype(int), ((box[3] - y - dy) * PER_M).astype(int))
 
 
+def shadow(p, others, photo):
+    """Metres from the ground to the edge of the roof by the length of the shadow, or None. others: all houses nearby in one shape: a shadow that reaches one says nothing."""
+    x0, y0, x1, y1 = p.buffer(FAR + 3).bounds
+    x0, y1 = math.floor(x0), math.ceil(y1)
+    px, to = photo.crop(x0, math.floor(y0), math.ceil(x1), y1).mean(2), np.array([math.sin(AZIMUTH), math.cos(AZIMUTH)])
+    ring, along, ends = np.array(shapely.geometry.polygon.orient(p, 1).exterior.coords), np.arange(0.5, FAR, 0.5), []
+    shapely.prepare(others)
+    for a, d in zip(ring, np.diff(ring, axis=0)):
+        size = np.hypot(*d)
+        if size < 4 or (d[1] * to[0] - d[0] * to[1]) / size < 0.35:
+            continue
+        for t in np.arange(1, size - 1):
+            at = a + d * t / size + to * along[:, None]
+            free = ~shapely.contains_xy(others, at)
+            light = px[((y1 - at[:, 1]) * PER_M).astype(int), ((at[:, 0] - x0) * PER_M).astype(int)]
+            first = next((k for k in range(8) if light[k] < DARK), None)
+            for k in range(first + 1, len(along) - 3) if first is not None else ():
+                if not free[k:k + 3].all():
+                    break
+                if light[k:k + 3].min() > DARK + 5 and light[k:k + 3].mean() > light[first:k].mean() + RISE:
+                    ends.append(along[k])
+                    break
+    return float(np.percentile(ends, 60)) / LENGTH if len(ends) >= RAYS else None  # more than half: cars and lamps in it end some too soon
+
+
 def main(raw, data, name):
     boxes, seen, _, year, path = places()[name]
+    plan = json.loads((path.parent / f"{name}.json").read_text())
     area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
     around, source = area.buffer(AROUND).bounds, raw / f"far-{name}.parquet"
     beyond_edge.fetch(source, around)
     photo, ground = Photo(raw / "west", year), Drawn(data / "outskirts.bin")
     found = [(shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)), b["c"]) for b in beyond_edge.houses(source, around)]
+    by_hand = [(shapely.Polygon([(x, -z) for x, z in line]), c, eaves) for c, eaves, line in plan.get("drawn", [])]
+    every = shapely.STRtree([p for p, *_ in found + by_hand])
     rows, used, left = [], shapely.Polygon(), {(x, z): hand for x, z, *hand in seen}
-    for p, c in sorted(in_rows([h for h in found if h[0].geom_type == "Polygon"]), key=lambda h: -h[0].area):
+    for p, c, *drawn in by_hand + sorted(in_rows([h for h in found if h[0].geom_type == "Polygon"]), key=lambda h: -h[0].area):
         if p.area < LEAST or not area.contains(p.centroid):
             continue
         middle = (p.bounds[0] + p.bounds[2]) / 2, -(p.bounds[1] + p.bounds[3]) / 2
-        hand = next((left.pop(m) for m in list(left) if math.dist(m, middle) < 6), None)
+        hand = drawn and [c, None, *drawn] or next((left.pop(m) for m in list(left) if math.dist(m, middle) < 6), None)
         if hand == []:
             continue
         free = p.difference(used.buffer(0.02, join_style=2))
@@ -99,14 +135,16 @@ def main(raw, data, name):
         if not q.is_valid or q.area < LEAST * 0.8:
             continue
         if c is None:
-            c = "detached" if q.area >= COTTAGE else "garage" if q.area >= 14 else "annexe"
+            c = plan["works"] if "works" in plan and q.area >= COTTAGE else "shed" if "works" in plan else "commercial" if q.area > HALL else "detached" if q.area >= COTTAGE else "garage" if q.area >= 14 else "annexe"
         at = [ground.at(x, -y) for x, y in r / 10]
-        eaves = EAVES.get(c) or (TWO_FLOORS if q.area > COTTAGE else ONE_FLOOR)
+        near = every.geometries[every.query(q, "dwithin", FAR)]
+        cast = shadow(q, shapely.union_all([o for o in near if o.intersection(q).area < o.area / 2]), photo) if q.area > plan.get("shadows", math.inf) else None
+        eaves = cast or EAVES.get(c) or (TWO_FLOORS if q.area > COTTAGE else ONE_FLOOR)
         px, there, place = as_seen(q, eaves, photo)
         w = words(q, px, place) if c in HOMES else None
         if hand:
             c, w, *higher = hand
-            eaves = higher[0] if higher else EAVES.get(c, eaves)
+            eaves = higher[0] if higher else cast or EAVES.get(c, eaves)
         b = {"r": r.reshape(-1).tolist(), "h": round((eaves + np.mean(at) - min(at)) * 10), "g": 1, "c": c}
         tone = colour(px, there)
         if tone:

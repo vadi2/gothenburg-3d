@@ -6,17 +6,19 @@ It fetches the map once (RAW_DIR/far-<place>-osm-*.json; api.openstreetmap.org, 
 From the map: car parks, service roads, the footpaths between the houses, playgrounds, hedges. Streets with their pavements and cycle paths are left out, and paths far from any house: they are not yards.
 Made up, as no open map has it: the drive of each garage, the slabs to each front door, the lines of the bays, which things stand on a playground, and where the map has no hedges those between two gardens (gardens() of build_outskirts.py).
 What the map has wrong or lacks is written by hand into pipeline/far/<place>.json: "bare": [[x, z], ...], car parks without rows of cars.
+Where every bay is in the map (amenity=parking_space) the rows of cars are those. With "works" in that file, for works and offices, whatever is grey in the photo of far_without_survey.py round the houses that are no homes is asphalt as well: grey(); inside "sand": [[[x, z], ...], ...], as round a riding stable, it is sand.
 """
 import json, math, pathlib, sys, urllib.request
 
 import numpy as np
 import pandas as pd
 import shapely
+from scipy import ndimage
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from build_outskirts import STREETS, gardens
 from garage_fronts import GARAGE, walls
-from western_villas import places
+from western_villas import PER_M, Photo, places
 
 URL = "https://api.openstreetmap.org/api/0.6/map.json?bbox={},{},{},{}"
 LON, LAT, PER_DEGREE = 11.9668, 57.7072, 111320  # Gustaf Adolfs torg, as in build_city.py
@@ -35,6 +37,10 @@ GARDEN = 9  # m from a house: as far as hedges are made up
 FULL = 55  # of a hundred bays
 HOME, FIRST = 8, 0.4  # m of wall for each home, and where in it the door is: as in districts/home-doors.js
 HOMES = {"detached", "semidetached_house", "house", "terrace"}
+FINE, TILE_M, EDGE = 2, 200, 10  # pixels to a metre in which grey ground is looked for, in squares of so many m with so many m more on each side
+GREEN, BROWN, DARK = 0.025, 0.025, 45  # shares of a pixel's light: more green or more red than so is no asphalt; of 255: darker is shade or a black roof
+YARD, CORRIDOR = 45, 7  # m from a house that is no home: as far as its asphalt goes; from the middle of a street: the street's own ground
+APART, SKEW, OFF = 6.6, 8, 0.35  # m from one bay to the next of its row at most, degrees they may differ, m a bay may lie beside the line
 THINGS = ("swings", "sandpit", "tower", "rocker", "nest", "logs")  # of play-models.js
 
 
@@ -136,6 +142,68 @@ def along(lot, aisles):
     return out
 
 
+def mapped_rows(spaces):
+    """Rows out of single bays: [x0, y0, x1, y1, how many, turn], in the order of their neighbours."""
+    at = []
+    for p in spaces:
+        c = np.array(shapely.minimum_rotated_rectangle(p).exterior.coords)[:4]
+        a, b = c[1] - c[0], c[2] - c[1]
+        way, wide, long = (a, *sorted((np.hypot(*a), np.hypot(*b)))) if np.hypot(*a) > np.hypot(*b) else (b, *sorted((np.hypot(*a), np.hypot(*b))))
+        if 1.8 < wide < 4 and 3.8 < long < 7.5:
+            at.append((c.mean(0), way / np.hypot(*way), wide, long))
+    left, out = set(range(len(at))), []
+    middles = np.array([m for m, *_ in at]).reshape(-1, 2)
+    turned = lambda i, j: math.degrees(math.acos(min(1, abs(at[i][1] @ at[j][1]))))
+
+    def grow(row, end):
+        """Adds bay after bay at one end as long as they stand in one line, equally far apart."""
+        while True:
+            last, back = row[end], row[end - 1 if end else 1]
+            step = middles[last] - middles[back]
+            to = [j for j in left if np.hypot(*(middles[j] - middles[last] - step)) < OFF and turned(row[0], j) < SKEW]
+            if not to:
+                return
+            j = min(to, key=lambda j: np.hypot(*(middles[j] - middles[last] - step)))
+            a, b = (middles[row[0]], middles[j]) if end else (middles[j], middles[row[-1]])
+            u = (b - a) / np.hypot(*(b - a))
+            if max(abs(u[0] * (middles[k] - a)[1] - u[1] * (middles[k] - a)[0]) for k in row) > OFF:
+                return
+            left.discard(j)
+            row.insert(len(row) if end else 0, j)
+    while left:
+        i = min(left)
+        left.discard(i)
+        m, way, wide, long = at[i]
+        beside = [j for j in left if turned(i, j) < SKEW and np.hypot(*(middles[j] - m)) < APART
+                  and (abs((middles[j] - m) @ way) < OFF and np.hypot(*(middles[j] - m)) < wide + 0.6 or abs((middles[j] - m) @ way) > long - 0.3 and np.hypot(*(middles[j] - m)) < long + 1.2 and abs(way[0] * (middles[j] - m)[1] - way[1] * (middles[j] - m)[0]) < OFF)]
+        if not beside:
+            continue
+        j = min(beside, key=lambda j: np.hypot(*(middles[j] - m)))
+        left.discard(j)
+        row = [i, j]
+        grow(row, -1)
+        grow(row, 0)
+        out.append([*middles[row[0]], *middles[row[-1]], len(row), way])
+    return out
+
+
+def grey(photo, area, x, y):
+    """The grey ground of one square of the photo."""
+    a = photo.crop(x - EDGE, y - EDGE, x + TILE_M + EDGE, y + TILE_M + EDGE)
+    f, n = PER_M // FINE, (TILE_M + 2 * EDGE) * FINE
+    a = a.reshape(n, f, n, f, 3).mean((1, 3))
+    light = a.sum(2) + 1e-6
+    red, green, blue = (ndimage.uniform_filter(a[..., k] / light, 5) for k in range(3))
+    on = (2 * green - red - blue < GREEN) & (red - blue < BROWN) & (light / 3 > DARK)
+    on = ndimage.binary_closing(ndimage.binary_opening(on, iterations=2), iterations=3)
+    boxes = []
+    for r in range(EDGE * FINE, n - EDGE * FINE):  # each run of pixels is a strip; together they are the shape
+        d = np.flatnonzero(np.diff(np.concatenate([[0], on[r, EDGE * FINE:n - EDGE * FINE], [0]])))
+        top = y + TILE_M + EDGE - r / FINE
+        boxes += [shapely.box(x + a / FINE, top - 1 / FINE, x + b / FINE, top) for a, b in zip(d[::2], d[1::2])]
+    return shapely.union_all(boxes).intersection(area)
+
+
 def written(row):
     x0, y0, x1, y1, n, (e, m) = row
     return [round(x0, 1), round(-y0, 1), round(x1, 1), round(-y1, 1), n, round(math.degrees(math.atan2(m, e)), 1) % 360, FULL]
@@ -152,7 +220,7 @@ def main(raw, data, name):
     listed = json.loads(path.read_text(encoding="utf-8"))
     houses = [shapely.make_valid(shapely.Polygon(np.reshape(b["r"], (-1, 2)) / 10)) for b in listed]
     solid = shapely.union_all(houses)
-    streets, service, aisles, walks, loose, stones, lots, play, hedges, lines = ([] for _ in range(10))
+    streets, service, aisles, walks, loose, stones, lots, play, hedges, lines, spaces = ([] for _ in range(11))
     mapped = ways(raw, name, area)
     beside = shapely.union_all([shapely.LineString(line).buffer(BESIDE) for tags, line in mapped if tags.get("highway") in CARS])
     among = solid.buffer(AMONG)
@@ -176,12 +244,25 @@ def main(raw, data, name):
             lines.append((list(STREETS).index("walk"), False, g))
         elif len(line) > 3 and line[0] == line[-1] and tags.get("amenity") == "parking":
             lots.append(shapely.make_valid(shapely.Polygon(line)))
+        elif len(line) > 3 and line[0] == line[-1] and tags.get("amenity") == "parking_space":
+            spaces.append(shapely.make_valid(shapely.Polygon(line)))
         elif len(line) > 3 and line[0] == line[-1] and tags.get("leisure") == "playground":
             play.append(shapely.make_valid(shapely.Polygon(line)))
         elif tags.get("barrier") == "hedge":
             hedges.append(g.intersection(area))
     road = shapely.union_all([g.buffer(2.75) for g in streets])
-    asphalt = shapely.union_all([*service, *lots])
+    asphalt = shapely.union_all([*service, *lots, *(p.buffer(0.3, join_style="mitre") for p in spaces)])
+    riding = shapely.Polygon()
+    if "works" in plan:
+        x0, y0, x1, y1 = area.bounds
+        photo = Photo(raw / "west", plan["year"])
+        yard = shapely.union_all([g for b, g in zip(listed, houses) if b["c"] not in HOMES]).buffer(YARD).intersection(area)
+        yard = yard.difference(shapely.union_all([g.buffer(CORRIDOR) for g in streets]))
+        found = [grey(photo, yard, x, y) for x in np.arange(x0, x1, TILE_M) for y in np.arange(y0, y1, TILE_M) if yard.intersects(shapely.box(x, y, x + TILE_M, y + TILE_M))]
+        found = shapely.union_all([*found, asphalt, solid]).buffer(1).buffer(-3).buffer(2).simplify(0.6)  # neither slits nor strips of 4 m: the edges of streets, paths
+        found, sandy = shapely.union_all([p for p in shapely.get_parts(found.difference(solid)) if p.area > 60]), shapely.union_all([shapely.Polygon([(x, -z) for x, z in line]) for line in plan.get("sand", [])])
+        riding = found.intersection(sandy)
+        asphalt = shapely.union_all([asphalt, found.difference(sandy)])
 
     # Drives: from the doors of a garage straight on, or to the nearest street
     drives, goal = [], shapely.union_all([road, asphalt])
@@ -240,15 +321,17 @@ def main(raw, data, name):
     asphalt = ground(asphalt, road.buffer(-0.5))
     slabs = ground(shapely.union_all(slabs), asphalt)
     gravel = ground(shapely.union_all(loose), asphalt, slabs)
-    sand = ground(shapely.union_all(play), asphalt, slabs, gravel)
+    sand = ground(shapely.union_all([*play, riding]), asphalt, slabs, gravel)
 
     # Cars and play things
     rows, things = [], []
     bare = [shapely.Point(x, -z) for x, z in plan.get("bare", [])]
+    rows += [written(r) for r in mapped_rows([p for p in spaces if area.contains(p) and asphalt.buffer(0.1).contains(p) and not solid.buffer(0.2).intersects(p)])]
+    parked = shapely.union_all(spaces)
     for lot in lots:
-        if area.contains(lot.centroid) and not any(lot.contains(p) for p in bare):
+        if not lot.intersects(parked) and area.contains(lot.centroid) and not any(lot.contains(p) for p in bare):
             free, inner = lot.intersection(asphalt).difference(solid.buffer(0.3)), [a for a in aisles if a.intersection(lot).length > 8]
-            rows += [written(r) for r in (along(free, inner) if inner else bays(free))]
+            rows += [written(r) for r in (inner and along(free, inner) or bays(free))]
     for i, p in enumerate(p for p in play if area.contains(p.centroid) and p.area > 25):
         room, placed = p.buffer(-1.5).difference(solid.buffer(2)), []
         for k in range(min(4, 1 + int(p.area // 90))):

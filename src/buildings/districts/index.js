@@ -34,6 +34,7 @@ import * as bjorkekarrVillasEast from './bjorkekarr-villas-east.js';
 import * as easternEstates from './eastern-estates.js';
 import * as eklanda from './eklanda.js';
 import * as eklandagatan from './eklandagatan.js';
+import * as langeberg from './langeberg.js';
 import * as easternSheds from './eastern-sheds.js';
 import * as entrances from './entrances.js';
 import * as entrancesSouthEast from './entrances-south-east.js';
@@ -389,6 +390,7 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   eklanda, // before onnered, which takes every row beyond the map
+  langeberg,
   onnered,
   westernVillas, // likewise, and before grimmeredAnnexes
   lokattsbacken, // likewise, and before grimmeredAnnexes
