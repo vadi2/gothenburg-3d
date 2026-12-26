@@ -10,7 +10,7 @@ import {
   isConvex, orientedBox, longest,
 } from './shapes.js';
 import { insetBeside } from './shapes.js';
-import { doorsOnWall, sunkBays, drawDoorway } from './mapped-doors.js';
+import { PATH_NEAR, doorsOnWall, pathEndsAt, sunkBays, drawDoorway } from './mapped-doors.js';
 import {
   SEAT, footAt, SOFFIT, SEEN, AVENYN, AVENYN_WIDTH, BRICK, HUT_WALLS, SHED_WALLS, AVENYN_WALLS, QUARTERS, HAGA_NYGATA, HAGA_WALLS, PALETTE, READ_WALLS, FELT,
   TILE_ROOF, METAL_ROOF, clay, depthOf, verdigris, STEP, BALCONY, GLASS, PLANT,
@@ -315,23 +315,25 @@ export const extruder = {
           const joins = !ri && next?.[i] > 0; // against the house next door
           const over = joins && !!look?.overlook && h - next[i] > 1; // windows onto the roof of the lower part, in front of it
           const fire = joins && !over && !look?.blind && !(look?.penny && L > END) && L >= end; // against the house next door
-          const soil = soilIn(r)(i, bays), line = (b) => g[i / 2] + ((g[k / 2] - g[i / 2]) * (b + 0.5)) / bays - base; // the ground as it is, and as a straight line between the corners
-          // The real ground along this wall, where the look asks for it, and the doors down there.
-          const under = look?.grounded && !b.doors && !ri && !mh && bays ? (s) => base - ctx.heightAt(ax + dx * s, -ay - dy * s) : null;
-          const near = under ? line : soil; // groundDoors() starts from the bay that the straight line gives
-          // Stairwells where the look says they are; each has its own door, drawn with its own stretch of wall below.
-          const wells = look?.wells && !b.doors && !ri && !fire && L > 14 && L >= end && (!look.balcony || sunny.backs !== sunny.sides.includes(i)) ? wellBays(L, bays, look.wells.every) : null;
           const yard = !!backs?.includes(i), roll = (j * 131 + L * 0.37) % 1;
-          const wanted = bays && !b.doors && !fire && !over && !yard && !(fronts && (ri || !fronts.includes(i))) && !(office && bays < span + 2)
+          const able = bays && !fire && !over && !yard && !(fronts && (ri || !fronts.includes(i))) && !(office && bays < span + 2)
             && !(!ri && sunny.backs && sunny.sides.includes(i))   // the entrances are on the other side
             && !look?.slab && !look?.terrace                      // dressSlab() and dressTerrace() set their own, on the ground
             && !look?.wells && !look?.shut && !(look?.stairwell && L <= STAIRS_FROM);
+          let given = b.doors ?? (b.pathDoors && pathEndsAt(b.pathDoors, ax, ay, dx, dy, L, gates, 1 / bays, !able) ? b.pathDoors : null); // see districts/path-doors.js
+          const wanted = able && !given;
+          const soil = soilIn(r)(i, bays), line = (b) => g[i / 2] + ((g[k / 2] - g[i / 2]) * (b + 0.5)) / bays - base; // the ground as it is, and as a straight line between the corners
+          // The real ground along this wall, where the look asks for it, and the doors down there.
+          const under = look?.grounded && !given && !ri && !mh && bays ? (s) => base - ctx.heightAt(ax + dx * s, -ay - dy * s) : null;
+          const near = under ? line : soil; // groundDoors() starts from the bay that the straight line gives
+          // Stairwells where the look says they are; each has its own door, drawn with its own stretch of wall below.
+          const wells = look?.wells && !given && !ri && !fire && L > 14 && L >= end && (!look.balcony || sunny.backs !== sunny.sides.includes(i)) ? wellBays(L, bays, look.wells.every) : null;
           let door = wanted ? doorBay(bays, near, roll) + 1 : 0;
           const clear = (at) => clearIn(r)(i, at, bays);
           if (door && (blanks.length || !clear(door - 1))) door = freeBay(door - 1, blanks, bays, side, near, clear) + 1; // no door onto the wall of the house opposite
           if (door && !ri && !office && style === LAMELLA && L > 14 && floors > 2 && !look?.tight && !blanks.length) door = openStairs(door - 1, bays, near, clear) + 1;
           // No bay can take a door at street level: then the entrance goes down to the ground, in a strip of wall of its own.
-          const plainWall = !under && !mh && !low && !b.doors && !gates.length && !look?.penny && !look?.row && !look?.pairs && !look?.stairwell && !look?.loft;
+          const plainWall = !under && !mh && !low && !given && !gates.length && !look?.penny && !look?.row && !look?.pairs && !look?.stairwell && !look?.loft;
           let sink = 0;
           if (!door && wanted && plainWall && (fronts || doorBay(bays, line, roll) >= 0)) {
             door = freeBay(Math.floor(roll * bays), [], bays, side, soil, clear, farBelow) + 1;
@@ -349,6 +351,7 @@ export const extruder = {
               (b) => clear(b) && !inBlank(b) && under((b + 0.5) / bays) > Math.min(-0.13, 2.8 - eaves), steep)); // not in a gateway, nor up through the eaves of a low house
           }
           if (door && office && steep && under && bays > 2) door = levelBay(door, bays, (b) => under((b + 0.5) / bays), (b) => clear(b) && ![b - 1, b, b + 1].some(inBlank));
+          if (!given && !door && !lowDoors.length && !wells && !under && b.pathDoors && pathEndsAt(b.pathDoors, ax, ay, dx, dy, L, gates, 1 / bays, true)) given = b.pathDoors; // no bay can take a door of the game's own
           if (door && office) {
             door = Math.min(Math.max(door, 2), bays - 1, 62);
             const m = (door - 0.5) / bays, w = (L / bays) * span * 0.5, ch = Math.min(2.72, (eaves / floors) * 0.92 + 0.09);
@@ -356,10 +359,10 @@ export const extruder = {
           }
           if ((door || lowDoors.length) && !ri && !wells) sunny.doors[i] = door || lowDoors[0] + 1;
           const blind = !ri && (look?.blind || isEnd(r, i, L)); // the windowless end of a slab
-          const plain = blind && b.doors; // a door in it stands in a wall of one floor, so that no window comes over it
-          const wall = { ax, ay, dx, dy, L, bays: plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays, reach: office && !blind ? (span - 1) / 2 : 0, base, eaves, fh: eaves / floors, floors: plain ? 1 : floors, heightAt: ctx.heightAt, clear: (at) => clearIn(r)(i, at, plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays) };
-          const mapped = b.doors && wall.bays && !fire ? doorsOnWall(b.doors, wall).filter((o) => !gates.some((q) => o.s1 > q[0] && o.s0 < q[1])) : NO_GATES;
-          if (b.doors && bays && !fire && !blind && !gates.length) blanks = sunkBays(wall);
+          const plain = blind && given; // a door in it stands in a wall of one floor, so that no window comes over it
+          const wall = { ax, ay, dx, dy, L, bays: plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays, reach: office && !blind ? (span - 1) / 2 : 0, base, eaves, fh: eaves / floors, floors: plain ? 1 : floors, near: b.doors ? undefined : PATH_NEAR, heightAt: ctx.heightAt, clear: (at) => clearIn(r)(i, at, plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays) };
+          const mapped = given && wall.bays && !fire ? doorsOnWall(given, wall).filter((o) => !gates.some((q) => o.s1 > q[0] && o.s0 < q[1])) : NO_GATES;
+          if (given && bays && !fire && !blind && !gates.length) blanks = sunkBays(wall);
           if (mapped.length && !ri) sunny.mapped[i] = mapped;
           for (const o of mapped) {
             entrances.push(ax + dx * o.m, -ay - dy * o.m);
@@ -404,8 +407,8 @@ export const extruder = {
           if (under) cuts = [...new Set([...cuts, ...Array.from({ length: bays - 1 }, (_, b) => (b + 1) / bays)])].sort((p, q) => p - q);
           // Where the ground is not the straight line between the corners, the wall is cut into pieces that follow it, and each entrance has a stretch of its own.
           let rough = !!sink && !blind;
-          if (plainWall && !blind && !fire) for (let b = 0; b < bays && !rough; b++) rough = Math.abs(soil(b) - line(b)) > ROUGH;
-          if (plainWall && !blind && wells?.some((b) => stairsDown(-soil(b)))) rough = true;
+          if (plainWall && !given && !blind && !fire) for (let b = 0; b < bays && !rough; b++) rough = Math.abs(soil(b) - line(b)) > ROUGH;
+          if (plainWall && !given && !blind && wells?.some((b) => stairsDown(-soil(b)))) rough = true;
           const entries = new Map(door ? [[door - 1, sink]] : []); // bay: how far below the ground floor its door is
           // The other entrances of a long block, the same ones as in the shader.
           const more = [];
@@ -991,7 +994,7 @@ export const extruder = {
           t.setNormal(ay * e, 1, ax * e);
           for (const [u, v] of [[us[1], low], [us[0], low], [us[0], high], [us[1], high]]) {
             const x = cx + ax * u + ay * v * hw * e, y = cy + ay * u - ax * v * hw * e;
-            t.vert(x, yE + roofAt(roof.planes, x, y) + 0.1, -y, u, v * hw, 0, 0);
+            t.vert(x, yE + roofAt(roof.planes ?? roof.box.planes, x, y) + 0.1, -y, u, v * hw, 0, 0);
           }
           t.quad();
         }
@@ -1293,7 +1296,7 @@ export const extruder = {
         return { kind: 'wings', wings, eaves: eavesFor(rise) };
       }
       if (look?.turn) {
-        const wings = turnedWings(look.turn, own ?? 0.42);
+        const wings = turnedWings(look.turn, own ?? 0.42, look.hips);
         return { kind: 'wings', wings, box: wings[0], eaves: eavesFor(wings[0].rise) };
       }
       if (look?.wings && rings.length === 1) {
