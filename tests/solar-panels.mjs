@@ -27,6 +27,7 @@ import { TileBuffer } from '../src/buildings/tile-buffer.js';
 import FLOORS_SKAR_NORTH from '../src/buildings/districts/floors-skar-north.js';
 import { FLOORS as FLOORS_KRISTINEDAL } from '../src/buildings/districts/kristinedal.js';
 import FLOORS_KARRALUND from '../src/buildings/districts/floors-karralund.js';
+import FLOORS_KAVEROS from '../src/buildings/districts/floors-kaveros.js';
 import { TORP_FLOORS } from '../src/buildings/districts/karralund.js';
 import FLOORS_DELSJON from '../src/buildings/districts/floors-delsjon.js';
 import { FLOORS as FLOORS_LANSMANSGARDEN } from '../src/buildings/districts/lansmansgarden-west.js';
@@ -48,6 +49,9 @@ import { PANELS as HAGEN } from '../src/buildings/districts/hagen-west.js';
 import { PANELS as HAGEN_CHURCH } from '../src/buildings/districts/hagen-church.js';
 import { DECK, PANELS as BRUNNSBO_HILLS } from '../src/buildings/districts/brunnsbo-hills.js';
 import { PANELS as BRUNNSBO_NORTH } from '../src/buildings/districts/brunnsbo-north.js';
+import { PANELS as TUVE_WEST } from '../src/buildings/districts/tuve-west.js';
+import { FLOORS as FLOORS_BACKA, PANELS as BACKA } from '../src/buildings/districts/backa.js';
+import { FLOORS as FLOORS_SAGEN, PANELS as SAGEN } from '../src/buildings/districts/sagengatan.js';
 import { PANELS as NYA_VARVET } from '../src/buildings/districts/nya-varvet.js';
 import { PANELS as HAGEN_EDGE } from '../src/buildings/districts/hagen-edge.js';
 import { PANELS as PAVELUND } from '../src/buildings/districts/pavelund.js';
@@ -59,10 +63,12 @@ const FLOORS = [...FLOORS_HOSPITAL,
 
 PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE); // west and south of Grimmered
 
+PANELS.push(...TUVE_WEST); // the west of Tuve (T60)
+
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { LOOKS } = await import('../src/buildings/suburbs.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
 
-PANELS.push(...BRUNNSBO_HILLS, ...BRUNNSBO_NORTH); FLOORS.push(DECK); // north of Brunnsbo (T72)
+PANELS.push(...BRUNNSBO_HILLS, ...BRUNNSBO_NORTH, ...BACKA, ...SAGEN); FLOORS.push(DECK, ...FLOORS_BACKA, ...FLOORS_SAGEN); // north of Brunnsbo, and Backa (T72)
 PANELS.push(...LONG_HOUSE); FLOORS.push(...FLOORS_SKAR); // Skår (T55)
 const EAVES = 0.6; // m
 let bad = 0;
@@ -98,9 +104,11 @@ PANELS.push(...BRUNNSBO, ...BRACKE);
 FLOORS.push(...FLOORS_KARRALUND, ...TORP_FLOORS);
 FLOORS.push(...FLOORS_SKAR_NORTH, ...FLOORS_KRISTINEDAL); // Skår north of z 1700, Kristinedal (T64)
 FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
+FLOORS.push(...FLOORS_KAVEROS);
 FLOORS.push(...FLOORS_LANSMANSGARDEN); // Länsmansgården's western half (T52)
 FLOORS.push(...FLOORS_GARAGES);
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
+buildings.push(...JSON.parse(readFileSync('public/data/far-houses.json', 'utf8')).buildings.filter((b) => b.r[0][1] > 34000)); // Backa's lie beyond the height grid
 settleHeights({ stats: {} }, buildings); // with all that the districts set
 const found = buildings.filter((b) => b.solar), at = (b) => boxMiddle(b.r[0]).map(Math.round).join();
 const lost = PANELS.filter(([x, z]) => !found.some((b) => at(b) === `${x},${z}`));
