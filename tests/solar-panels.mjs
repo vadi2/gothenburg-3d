@@ -12,10 +12,12 @@ import FLOORS_WEST from '../src/buildings/districts/floors-grimmered-west.js';
 import { FLOORS as FLOORS_HISINGEN, HEIGHTS } from '../src/buildings/districts/hisingen-floors.js';
 import { FLOORS as FLOORS_HARASGATAN } from '../src/buildings/districts/harasgatan.js';
 import { FLOORS as FLOORS_KUNGSHOJD } from '../src/buildings/districts/kungshojd.js';
+import { FLOORS as FLOORS_OTTERHALLAN } from '../src/buildings/districts/otterhallan.js';
 import { FLOORS as FLOORS_MORS_BACKE } from '../src/buildings/districts/mors-backe.js';
 import { FLOORS as FLOORS_GODHEMS_BACKE } from '../src/buildings/districts/godhems-backe.js';
 import { FLOORS as FLOORS_BORGEN } from '../src/buildings/districts/borgen.js';
 import { FLOORS as FLOORS_MAJNABBE } from '../src/buildings/districts/majnabbe.js';
+import { FLOORS as FLOORS_HANGMATTAN } from '../src/buildings/districts/hangmattan-west.js';
 import { FLOORS as FLOORS_MASTHUGGET } from '../src/buildings/districts/masthugget-heights.js';
 import FLOORS_MOLNDAL from '../src/buildings/districts/floors-molndal.js';
 import FLOORS_GULDHEDEN from '../src/buildings/districts/floors-guldheden.js';
@@ -115,6 +117,7 @@ FLOORS.push(...FLOORS_KARRALUND, ...TORP_FLOORS);
 FLOORS.push(...FLOORS_MORS_BACKE); // Mors Backe (T39)
 FLOORS.push(...FLOORS_BORGEN); // Borgen (T39)
 FLOORS.push(...FLOORS_MAJNABBE); // Majnabbe's terminal, Paradisgatan (T39)
+FLOORS.push(...FLOORS_HANGMATTAN); // Hoppet, Ankaret and Sågängen (T39)
 FLOORS.push(...FLOORS_MASTHUGGET); // houses too high or too low, by the survey (T39)
 FLOORS.push(...FLOORS_GODHEMS_BACKE); // Godhems Backe (T39)
 FLOORS.push(...FLOORS_SKAR_NORTH, ...FLOORS_KRISTINEDAL); // Skår north of z 1700, Kristinedal (T64)
@@ -122,7 +125,7 @@ FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
 FLOORS.push(...FLOORS_KAVEROS);
 FLOORS.push(...FLOORS_LANSMANSGARDEN); // Länsmansgården's western half (T52)
 FLOORS.push(...FLOORS_GARAGES);
-FLOORS.push(...FLOORS_KUNGSHOJD); // Kungshöjd (T40)
+FLOORS.push(...FLOORS_KUNGSHOJD, ...FLOORS_OTTERHALLAN); // Kungshöjd and Otterhällan (T40)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
 buildings.push(...JSON.parse(readFileSync('public/data/far-houses.json', 'utf8')).buildings.filter((b) => b.r[0][1] > 34000)); // Backa's lie beyond the height grid
 settleHeights({ stats: {} }, buildings); // with all that the districts set

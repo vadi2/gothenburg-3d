@@ -15,8 +15,14 @@ export default {
   order: 61, // after the traffic
   init(ctx) {
     ctx.parking?.push(function* (cars, pick, found) {
-      const bays = [...CARS, ...TUVE_CARS, ...TUVEVAGEN_CARS, ...RAILWAY_CARS, ...NORTH_RAILWAY_CARS].map(([x, z, turn, long, wide]) => ({ x, z, ax: Math.cos((turn * Math.PI) / 180), az: -Math.sin((turn * Math.PI) / 180), long, wide, painted: true }));
-      ctx.stats.slattaDammYard = fillBays(ctx, { bays, full: 1, on: () => false, floor: -PARKED }, cars, pick, found, rng(73));
+      const stats = { bays: 0, cars: 0 };
+      for (const yard of [CARS, TUVE_CARS, TUVEVAGEN_CARS, RAILWAY_CARS, NORTH_RAILWAY_CARS]) { // each with a draw of its own: a car more or less in one changes no other
+        const bays = yard.map(([x, z, turn, long, wide]) => ({ x, z, ax: Math.cos((turn * Math.PI) / 180), az: -Math.sin((turn * Math.PI) / 180), long, wide, painted: true }));
+        const made = fillBays(ctx, { bays, full: 1, on: () => false, floor: -PARKED }, cars, pick, found, rng(73));
+        stats.bays += made.bays;
+        stats.cars += made.cars;
+      }
+      ctx.stats.slattaDammYard = stats;
       yield;
     });
   },
