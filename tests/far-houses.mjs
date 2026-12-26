@@ -265,6 +265,15 @@ const trailers = far('TRAILERS'), wrongTrailers = trailers.filter(([x0, z0, x1, 
   return Math.abs(l - 13.6) > 0.2 || [-6.8, 0, 6.8].some((k) => [-1.25, 1.25].some((q) => inHouse(x + u * k - v * q, z + v * k + u * q))) || trailers.some(([a, b, c, d], j) => j > i && Math.hypot((a + c) / 2 - x, (b + d) / 2 - z) < 2.8);
 });
 check(trailers.length > 25 && !wrongTrailers.length, `${trailers.length} trailers without a lorry, 13.6 m long, in no house and not in each other${wrongTrailers.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
+// The bridges and pipes at the car works, works-bridges.js
+const { BRIDGES, FRONTS, SHAFTS } = await import('../src/yards/works-bridges.js');
+const loose = BRIDGES.flatMap((bridge) => [bridge.line[0], bridge.line.at(-1)].filter(([x, z]) => !inside(x, z) && !SHAFTS.some(([a, b, long, wide]) => Math.abs(x - a) < long / 2 && Math.abs(z - b) < wide / 2)
+  && !BRIDGES.some((other) => other !== bridge && other.line.some(([a, b], i) => i && distSqToSegment(x, z, ...other.line[i - 1].slice(0, 2), a, b) < 0.01))));
+check(BRIDGES.length > 8 && !loose.length, `both ends of ${BRIDGES.length} bridges lie in a hall, on the ground or on another bridge${loose.map(([x, z]) => ` ${x},${z}`)}`);
+const footed = BRIDGES.flatMap(({ line }) => line.filter(([x, z, , leg = 1]) => leg && inside(x, z)));
+check(!footed.length, `none of their legs stands in a house${footed.map(([x, z]) => ` ${x},${z}`)}`);
+const misfits = FRONTS.flatMap(([, walls]) => walls).filter(([x0, z0, x1, z1]) => { const l = Math.hypot(x1 - x0, z1 - z0), [x, z, u, v] = [(x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / l, (z1 - z0) / l]; return !inside(x + v * 0.3, z - u * 0.3) || inside(x - v * 0.3, z + u * 0.3); });
+check(FRONTS.length > 60 && !misfits.length, `the gates and windows of ${FRONTS.length} halls there are on their walls and look outward${misfits.map(([x, z]) => ` ${x},${z}`)}`);
 // Walls that the slope would hide, uphill.js: on a hillside that rises 7 m under a house of 10 m
 const { clearTheSlope } = await import('../src/buildings/uphill.js'), onSlope = (c, h, more) => ({ r: [[0, 0, 100, 0, 100, 100, 0, 100]], c, h, ...more });
 const slope = [onSlope('detached', 39), onSlope('garage', 28), onSlope('detached', 90), onSlope('detached', 18), onSlope('parking', 22), onSlope('detached', 39, { floor: 3 }), onSlope(null, 28), onSlope('retail', 55, { r: [[0, 0, 100, 0, 100, 900, 0, 900]] })];
