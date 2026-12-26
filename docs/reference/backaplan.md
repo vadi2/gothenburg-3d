@@ -1,7 +1,7 @@
 # Kvillebäcken's row by the creek, and Backaplan at street level
 
 From one plan of the city, [backaplan-plan]: an air photo from the south (page 28, low afternoon sun in winter, frost), the car park (page 28, rain) and the milestone (page 27, wet). **Seen** unless marked (a) = assumed,
-(w) = in the plan's text, (air) = the city's aerial photo of 2025. Compared on df8c4ac4, Standard. The same air photo was used for `backaplan.js`; the large halls and the car parks match it well.
+(w) = in the plan's text, (air) = the city's aerial photo of 2025. Compared on df8c4ac4 in Standard; the view from the air in Cinematic too (the same faults). The same air photo was used for `backaplan.js`; the large halls and the car parks match it well.
 
 | Look from | Yaw | What |
 |---|---|---|
