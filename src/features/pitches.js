@@ -202,7 +202,7 @@ function groundBeyond({ surfaceAt, x0, z0 }) {
 }
 
 function* layAll(ctx, pitches, land, material, group, bare) {
-  const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], beach: [], flag: [] }, c = new THREE.Color(), l = new THREE.Color();
+  const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], padel: [], beach: [], flag: [] }, c = new THREE.Color(), l = new THREE.Color();
   const kinds = {};
   for (const [x10, y10, hl10, hw10, deg, sport, given, outline, above = LIFT * 10, oval] of pitches) {
     const surface = given || USUAL[sport] || 'grass', [hex, photo, line, left] = SURFACES[surface];
@@ -245,7 +245,7 @@ function* layAll(ctx, pitches, land, material, group, bare) {
     };
     if (sport === 'golf') put('flag', 0, 0, 1, 0);
     for (const k of courts) {
-      if (k.sport === TENNIS || k.sport === PADEL) put('tennis', k.x, k.z, 1, 0);
+      if (k.sport === TENNIS || k.sport === PADEL) put(k.sport === PADEL ? 'padel' : 'tennis', k.x, k.z, 1, 0);
       else if (k.sport === BEACH) put('beach', k.x, k.z, k.turned ? 0 : 1, k.turned ? 1 : 0);
       else if (k.sport === BASKETBALL) for (const s of k.hl > 9 ? [-1, 1] : [1]) put('basket', s * k.hl, 0, -s, 0);
       else if (k.sport === FOOTBALL || k.sport === HOCKEY) for (const s of [-1, 1]) put(k.sport === HOCKEY ? 'goal3' : 'goal', s * k.hl, 0, -s, 0);
@@ -390,6 +390,7 @@ const MODELS = {
   basket,
   flag,
   tennis: (T) => across(T, 6.4, 0.03, 0.95, '#dfe0da', GREEN),
+  padel: (T) => across(T, 4.95, 0.03, 0.9, '#dfe0da', '#33373a'), // from wall to wall of its cage
   beach: (T) => across(T, 4.6, 1.43, 2.43, '#c9a227', GALVANISED),
 };
 
