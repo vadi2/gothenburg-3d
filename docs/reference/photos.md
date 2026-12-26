@@ -334,6 +334,20 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | gota-2012 | [Commons: Göta Källare i Göteborg](https://commons.wikimedia.org/wiki/File:G%C3%B6ta_K%C3%A4llare_i_G%C3%B6teborg.jpg) | Mattias Blomgren, CC BY-SA 4.0 | 1 April 2012, 13:29 | West end, straight on | 275,12 / 74 (a) |
 | gota-2013 | [Commons: Göta källare](https://commons.wikimedia.org/wiki/File:G%C3%B6ta_k%C3%A4llare.jpg) | Alicia Fagerving, CC BY-SA 3.0 | 15 March 2013, 11:36 | West end and north side from the corner | 278,-2 / 95 (a) |
 | gota-2024 | Commons: [Göta Källare (3)](https://commons.wikimedia.org/wiki/File:G%C3%B6ta_K%C3%A4llare_Goteborg_%283%29.jpg); its plaque, id gota-plaque: [(2)](https://commons.wikimedia.org/wiki/File:G%C3%B6ta_K%C3%A4llare_Goteborg_%282%29.jpg) | MOs810, CC BY 4.0 | 8 Dec 2024, 10:27 | West end, the hotel in red-brown granite on the right | 272,0 / 85 (a) |
+| av-1 | [Commons: Avenyn 1](https://commons.wikimedia.org/wiki/File:Avenyn_1.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | North corner, from Nya Allén | 360,577 / 211 (a) |
+| av-2 | [Commons: Avenyn 2](https://commons.wikimedia.org/wiki/File:Avenyn_2.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | West front and Parkgatan side | 345,575 / 92 (a) |
+| av-3 | [Commons: Avenyn 3](https://commons.wikimedia.org/wiki/File:Avenyn_3.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Corner on Storgatan | 397,630 / 240 (a) |
+| av-4 | [Commons: Avenyn 4](https://commons.wikimedia.org/wiki/File:Avenyn_4.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Corner on Storgatan, nos 6 to 12 behind | 373,600 / 118 (a) |
+| av-5 | [Commons: Avenyn 5](https://commons.wikimedia.org/wiki/File:Avenyn_5.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Front | 406,652 / 240 (a) |
+| av-14 | [Commons: Avenyn 14](https://commons.wikimedia.org/wiki/File:Avenyn_14.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Corner on Vasagatan, nos 6 to 12 behind | 440,715 / 41 (a) |
+| av-17 | [Commons: Avenyn 17](https://commons.wikimedia.org/wiki/File:Avenyn_17.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Corner on Vasagatan, the row of 1872 behind | 457,747 / 311 (a) |
+| av-20 | [Commons: Avenyn 20](https://commons.wikimedia.org/wiki/File:Avenyn_20.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Front, from the tram stop | see [Lorensbergsgatan](lorensbergsgatan.md) |
+| av-21 | [Commons: Avenyn 21-23](https://commons.wikimedia.org/wiki/File:Avenyn_21-23.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Nos 25, 23, 21, Valandhuset, an old tram | 510,790 / 240 (a) |
+| av-22 | [Commons: Avenyn 22](https://commons.wikimedia.org/wiki/File:Avenyn_22.jpg) | Mattias Blomgren, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Corner on Kristinelundsgatan | see [Lorensbergsgatan](lorensbergsgatan.md) |
+| av-25 | [Commons: Avenyn 25](https://commons.wikimedia.org/wiki/File:Avenyn_25.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Corner on Kristinelundsgatan, nos 23 and 21 behind | 545,858 / 300 (a) |
+| av-27 | [Commons: Avenyn 27](https://commons.wikimedia.org/wiki/File:Avenyn_27.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Corner on Kristinelundsgatan, no. 29 beside it | 556,842 / 229 (a) |
+| av-29 | [Commons: Avenyn 29](https://commons.wikimedia.org/wiki/File:Avenyn_29.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Front | 572,866 / 235 (a) |
+| av-31 | [Commons: Avenyn 31-35](https://commons.wikimedia.org/wiki/File:Avenyn_31-35.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Front | 600,903 / 235 (a) |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)
