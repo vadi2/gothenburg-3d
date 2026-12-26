@@ -522,7 +522,7 @@ export const extruder = {
             if (foot && !blind) {
               const shut = kind | (blanks.length ? (blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4 : 0);
               // The lowest floors in another material, [metres, colour, 1 for brick]: the same wall, cut in two, level with the top of a gateway.
-              const mark = base + foot[0], low = look && gates.length && Math.abs(gates[0][3] - mark) < 1.2 ? gates[0][3] : mark, f = low - base;
+              const mark = base + foot[0], low = look && !foot[5] && gates.length && Math.abs(gates[0][3] - mark) < 1.2 ? gates[0][3] : mark, f = low - base;
               if (y0 < low && foot[3] && well < 0) {
                 // A cellar floor: only a thin row of windows under its ceiling, drawn as the upper one of two very low floors.
                 const row = Math.max(y0, low - LOW_ROW);

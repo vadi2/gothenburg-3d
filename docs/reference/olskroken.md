@@ -1,6 +1,6 @@
 # Olskroken: Redbergsparken, Ånäsvägen and the margarine works
 
-The looks are in `src/buildings/districts/olskroken.js`, the cuts in `pipeline/split_blocks.py`. Until T41's round 3 kvarteret Dromedaren was one white house under mint sheet, with its upper end buried so deep that a single floor showed on Ånäsvägen.
+The looks are in `src/buildings/districts/olskroken.js`, the cuts in `pipeline/split_blocks.py` and `pipeline/blocks/olskroken.py`. Until T41's round 3 kvarteret Dromedaren was one white house under mint sheet, with its upper end buried so deep that a single floor showed on Ånäsvägen.
 Close up, window by window, with what is still missing: [margarine-works.md](margarine-works.md) (T29).
 
 | Source | What it gives |
@@ -10,9 +10,9 @@ Close up, window by window, with what is still missing: [margarine-works.md](mar
 | City of Gothenburg's base map and ground model (CC0) | Roof edges with heights: where one house ends and the next begins, and how high each is |
 
 **Seen in photos**
-- **Dromedaren** (2243,-1339): towards Svangatan yellow boards with white bays on red brick, 1910–30; next to it two houses of 1980–81, yellow brick in two shades. Red tiles.
+- **Dromedaren** (2243,-1339): towards Svangatan yellow boards with white bays on red brick, 1910–30; next to it one building of 1980–81, pink brick with yellow on the ground floor and under the eaves (the report writes: yellow in two shades). Red tiles.
 - **Killingen** (2141,-1405): six floors of orange-red brick, 1943–45, pale green balconies.
-- **Pellerin's margarine works** (2227,-1449): red brick, two floors and an attic; four gables side by side in the west, a wing of 1987 in the east, a low yard house under black sheet.
+- **Pellerin's margarine works** (2227,-1449): red brick, two floors and an attic; four gables under orange tiles side by side in the west, a block of 1987 under red sheet round a court in the east, a low yard house under black sheet.
 - **Ejdergatan, south side of kvarteret Sebran:** light blue, red, ochre and olive boards in a row, some under black sheet with dormers. Ånäsvägen 48–50 of 1905 is ochre and richly carved.
 
 **Read, not seen**
@@ -24,7 +24,7 @@ Close up, window by window, with what is still missing: [margarine-works.md](mar
 
 **Guessed:** the colours of Renen, of Dromedaren away from Svangatan and of the caretaker's house; the flat roof of Falken; where long rows without a step in the roof are cut.
 
-**Still missing:** the clock tower on Ånässkolan, the round corner tower on Olskroksgatan 28, the patterned brick, the name in tiles on the works' gable (a brand, left out on purpose), dormers and bays on the wooden houses.
+**Still missing:** the clock tower on Ånässkolan, the round corner tower on Olskroksgatan 28, the patterned brick, the name in tiles on the works' gable (a brand, left out on purpose), dormers on the wooden houses, and their bays but for Svangatan's white one and the one at the corner of Ånäsvägen 48.
 
 ## Olskrokstorget and the blocks north of Redbergsvägen
 In `src/buildings/districts/olskrokstorget.js`. Thirteen houses. Before, eleven were the same yellow-brown brick, 2004,-896 was red brick, 2109,-921 plain white, and only three had balconies.
