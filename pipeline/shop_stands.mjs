@@ -3,6 +3,7 @@
 //   bikes.png    three places of 1.3 m: the game's own model (src/bike/electric-bike.js) in three colours
 //   clothes.png  six places of 0.65 m: people of Microsoft Rocketbox (MIT, public/cinematic/people) as mannequins without a head
 //   tables.png   two places of 1.95 m: laid tables with chairs, see shop_goods.js
+//   guests.png, company.png   the same tables with two people of Microsoft Rocketbox at each
 //   desks.png    two places of 1.95 m: a desk with screens and a swivel chair, and binders on a shelf with a plant beside it
 //   waiting.png two places of 1.95 m: a reception desk, and two armchairs with magazines and a plant
 //   chairs.png   three places of 1.3 m: Poly Haven's "Barber Shop Chair 01" (CC0), from three sides
@@ -153,19 +154,57 @@ try {
       });
     };
 
+    /** Two people at each of the two tables of shop_goods.js. */
+    const guests = (pairs) => async () => {
+      const DIR = '/cinematic/people/', moves = await loader.loadAsync(`${DIR}moves.glb`);
+      return Promise.all(pairs.flat().map(async ([name, sit, hands, look = 0], i) => {
+        const side = i % 2 ? 1 : -1, square = i < 2, { scene: body } = await loader.loadAsync(`${DIR}${name}.glb`), mixer = new THREE.AnimationMixer(body);
+        const sex = /female|woman/.test(name) ? 'f' : 'm', joint = (n) => body.getObjectByName(`Bip01_${n}`), where = (o) => o.getWorldPosition(new THREE.Vector3());
+        mixer.clipAction(moves.animations.find((a) => a.name === `${sex}_sit${sit}`)).play(); mixer.update(0.5);
+        for (const n of ['level1', 'level2']) body.getObjectByName(n).visible = false;
+        body.traverse((o) => { o.frustumCulled = false; });
+        body.rotation.y = -side * (Math.PI / 2 - 0.22); // a little towards the street
+        body.updateMatrixWorld(true);
+        const hip = where(joint('Pelvis'));
+        body.position.set((square ? -0.5 : 0.5) * WIDE / 2 + side * (square ? 0.62 : 0.6) - hip.x, 0.575 - hip.y, -hip.z);
+        body.updateMatrixWorld(true);
+        /** Turns a joint about an axis of the world. */
+        const turn = (o, q) => { const up = o.parent.getWorldQuaternion(new THREE.Quaternion()); o.quaternion.premultiply(up.clone().invert().multiply(q).multiply(up)); o.updateMatrixWorld(true); };
+        turn(joint('Head'), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), look));
+        /** Bends two joints until what hangs on them is at `to`. */
+        const reach = (end, joints, to) => {
+          for (let n = 0; n < 40; n++) for (const o of joints) { const from = where(o); turn(o, new THREE.Quaternion().setFromUnitVectors(where(end).sub(from).normalize(), to.clone().sub(from).normalize())); }
+        };
+        for (const [k, s] of ['L', 'R'].entries()) {
+          const foot = joint(`${s}_Foot`), toe = joint(`${s}_Toe0`), at = where(foot), flat = where(toe).sub(at).setY(0).setLength(0.13).setY(-0.07);
+          reach(foot, [joint(`${s}_Calf`), joint(`${s}_Thigh`)], at.setY(0.1).add(new THREE.Vector3(side * 0.13, 0, 0))); // back under the chair, off the feet of the table
+          reach(toe, [foot], where(foot).add(flat)); // the sole on the floor
+          if (!hands[k]) continue; // it stays on the thigh
+          const [out, aside, high] = hands[k]; // on the table: metres from its middle to the guest, sideways, and above the top
+          reach(joint(`${s}_Hand`), [joint(`${s}_Forearm`), joint(`${s}_UpperArm`)], new THREE.Vector3((square ? -0.5 : 0.5) * WIDE / 2 + side * out, 0.75 + high, aside));
+        }
+        return body;
+      }));
+    };
+
     const middles = (n) => Array.from({ length: n }, (_, i) => ((i + 0.5) / n - 0.5) * WIDE);
-    const goods = (kind, many = 3) => async () => {
+    const goods = (kind, many = 3, people = () => []) => async () => {
       const models = Object.fromEntries(await Promise.all(MODELS.map(async (m) => [m, (await loader.loadAsync(`/models/${m}/model.gltf`)).scene])));
       const timber = await new THREE.TextureLoader().loadAsync('/materials/timber-colour.webp');
       timber.colorSpace = THREE.SRGBColorSpace; timber.wrapS = timber.wrapT = THREE.RepeatWrapping;
-      return picture(createGoods(THREE, models, timber)[kind](), middles(many), 1.8 / many, true);
+      return picture([...createGoods(THREE, models, timber)[kind](), ...await people()], middles(many), 1.8 / many, true);
+    };
+    // Who sits there (left and right at the square table, then at the round one), which way of sitting, where the left and the right hand are (none: on the thigh), and how far the head is turned.
+    const GUESTS = {
+      guests: [[['woman_03', 1, [[0.36, -0.1, 0.03], [0.36, 0.14, 0.05]]], ['business_male_04', 2, [[0.36, 0.15, 0.03], null], -0.15]], [['female_05', 2, [null, [0.34, 0.12, 0.17]], -0.2], ['woman_05', 1, [[0.4, 0.14, 0.03], [0.4, -0.1, 0.03]]]]],
+      company: [[['man_04', 1, [null, [0.36, 0.16, 0.03]], -0.3], ['female_14', 3, [[0.33, 0.16, 0.14], [0.37, -0.12, 0.03]]]], [['male_07', 3, [[0.38, -0.12, 0.03], [0.38, 0.12, 0.03]]], ['man_02', 2, [[0.42, 0.14, 0.03], null], 0.2]]],
     };
     const makers = {
       bikes: () => picture(bikes(), middles(3), 0.58),
       clothes: async () => picture(await clothes(), middles(6), 0.3),
       chairs: async () => { const seats = await chairs(); return picture(seats, seats.map((s) => s.position.x), 0.5); },
       fruit: goods('fruit'), bread: goods('bread'), books: goods('books'), flowers: goods('flowers'),
-      toys: goods('toys'), screens: goods('screens'), pharmacy: goods('pharmacy'), glasses: goods('glasses'), tools: goods('tools'), music: goods('music'), pets: goods('pets'), tables: goods('tables', 2), desks: goods('desks', 2), waiting: goods('waiting', 2),
+      toys: goods('toys'), screens: goods('screens'), pharmacy: goods('pharmacy'), glasses: goods('glasses'), tools: goods('tools'), music: goods('music'), pets: goods('pets'), tables: goods('tables', 2), ...Object.fromEntries(Object.entries(GUESTS).map(([n, pairs]) => [n, goods('tables', 2, guests(pairs))])), desks: goods('desks', 2), waiting: goods('waiting', 2),
     };
     const made = {};
     for (const name of only.length ? only : Object.keys(makers)) made[name] = await makers[name]();

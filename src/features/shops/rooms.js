@@ -18,15 +18,16 @@ const BORROWED = { barber: ['salon', true], bread: ['counter', true], grocery: [
 const MIRRORED = Object.keys(BORROWED).filter((n) => BORROWED[n][1]);
 // What stands in front of a room, from the cells after the rooms, see pipeline/shop_stands.mjs: which cell, how many stand side by side in it,
 // about how many metres from one to the next (they spread out over the window on each side of the doorway), metres behind the glass, and how many to go on in the picture from one to the next.
+const TABLES = 14, GUESTS = 17; // the laid tables; the same with two people at each, and with two others
 const STANDS = { bikes: [0, 3, 1.3, 0.55, 1], clothes: [1, 6, 1.05, 0.55, 5], shoes: [1, 6, 1.35, 0.55, 5], salon: [2, 3, 1.8, 1.3, 1], barber: [2, 3, 1.6, 1.3, 2],
   grocery: [3, 3, 1.3, 0.6, 1], bread: [4, 3, 1.3, 0.6, 1], books: [5, 3, 1.4, 0.6, 1], flowers: [6, 3, 1.3, 0.6, 1],
   toys: [7, 3, 1.3, 0.6, 1], screens: [8, 3, 1.3, 0.6, 1], pharmacy: [9, 3, 1.25, 0.6, 1], glasses: [10, 3, 1.3, 0.6, 1],
   home: [11, 3, 1.3, 0.6, 1], music: [12, 3, 1.35, 0.6, 1], pets: [13, 3, 1.3, 0.6, 1],
   office: [15, 2, 2, 1, 1], // desks and shelves of binders
   waiting: [16, 2, 2, 1, 1], // a reception desk and two armchairs
-  ...Object.fromEntries(['dining', 'booths', 'kitchen', 'counter'].map((n) => [n, [14, 2, 2.1, 1, 2]])) }; // laid tables, all alike in one shop (not in `cafe`: that photo has its own right behind the glass)
+  ...Object.fromEntries(['dining', 'booths', 'kitchen', 'counter'].map((n) => [n, [TABLES, 2, 2.1, 1, 2]])) }; // laid tables, all alike in one shop (not in `cafe`: that photo has its own right behind the glass)
 const STAGED = Object.keys(STANDS).filter((n) => STANDS[n][3] < 1); // with a low stage behind the glass
-const COLUMNS = 4, ROWS = Math.ceil((names.length + 1 + Math.max(...Object.values(STANDS).map((s) => s[0]))) / COLUMNS);
+const COLUMNS = 4, ROWS = Math.ceil((names.length + GUESTS + 2) / COLUMNS);
 const bits = (rooms) => rooms.reduce((m, n) => m | 1 << FRONTS.indexOf(n), 0);
 const LOW = Math.sin(72 * Math.PI / 180), SPAN = LOW + Math.sin(45 * Math.PI / 180); // as in shop_rooms.py
 const f = (n) => n.toFixed(4);
@@ -106,8 +107,8 @@ vec3 shopStage(int room, vec3 o, vec3 d, vec2 door, vec3 c) {
   if ((${bits(STAGED)} >> room & 1) == 0 || z < 0.0 || z > 1.1 || (x > door.x && x < door.y)) return c;
   return vec3(0.27, 0.25, 0.225) * (1.0 - 0.3 * z) * (z > 1.07 ? 0.45 : 1.0);
 }
-/** What stands in front of a photographed room: on each side of the doorway (door: from, to) as many as there is room for, none of them stretched. gx, gy: how o changes from one pixel to the next. */
-vec4 shopStand(int room, vec3 o, vec3 d, float w, vec2 door, vec2 gx, vec2 gy) {
+/** What stands in front of a photographed room: on each side of the doorway (door: from, to) as many as there is room for, none of them stretched. open: there are guests at two of three tables. gx, gy: how o changes from one pixel to the next. */
+vec4 shopStand(int room, vec3 o, vec3 d, float w, vec2 door, bool open, vec2 gx, vec2 gy) {
   const vec2 SIZE = vec2(3.9, 2.4375);
   vec4 s; float skip;
 ${Object.entries(STANDS).map(([n, [cell, many, every, back, next]]) => `  if (room == ${FRONTS.indexOf(n)}) { s = vec4(${names.length + cell}, ${many}, ${f(every)}, ${f(back)}); skip = ${f(next)}; } else`).join('\n')}
@@ -120,6 +121,8 @@ ${Object.entries(STANDS).map(([n, [cell, many, every, back, next]]) => `  if (ro
   float each = side / many, n = floor((at.x - from) / each), x = (at.x - from - (n + 0.5) * each) / SIZE.x * s.y;
   if (abs(x) > 0.49) return vec4(0.0);
   if (past) n += 2.0;
+  float who = mod(n + floor(fract(sin(w * 91.7 + door.x * 47.3) * 43758.5453) * 3.0), 3.0); // 0: nobody; never the same at two tables side by side
+  if (open && s.x == ${f(names.length + TABLES)} && who > 0.5) s.x = ${f(names.length + GUESTS - 1)} + who;
   vec2 q = vec2((mod(n * skip + floor(w * 7.0), s.y) + 0.5 + x) / s.y, clamp((at.y - 0.4375) / SIZE.y, 0.004, 0.99)), k = 1.0 / (SIZE * vec2(${f(COLUMNS)}, ${f(ROWS)}));
   return textureGrad(shopPhotos, (vec2(mod(s.x, ${f(COLUMNS)}), ${f(ROWS - 1)} - floor(s.x / ${f(COLUMNS)})) + q) / vec2(${f(COLUMNS)}, ${f(ROWS)}), gx * k, gy * k);
 }
