@@ -2,7 +2,7 @@
 in the south-west Högsbotorp, Högsbohöjd and Grimmered, and south of these the old hospital and the works by the motorway (T57), north of them the rest of Hagen (T39);
 in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo and the hills behind (T72) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|brunnsbohills|brunnsbonorth|slattadamm|scholandersgatan|gulmarevagen|tuveworks|tuvevagen]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|brunnsbohills|brunnsbonorth|slattadamm|scholandersgatan|gulmarevagen|tuveworks|tuvevagen|tuvevillas]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
@@ -53,7 +53,7 @@ STRIPS = {
     # both sides of Tuvevägen farther north: villas on the hill in the west, works along the road and in the east (T73)
     "tuvevagen": ((-2000, 3004, -1000, 3450), {"WEST": 144700, "EAST": 147100, "SOUTH": 6401200, "MIDDLE": 6401700, "NORTH": 6402400}),
     # the villas on the hill in Tuve, west of that (T73); see from_survey()
-    "tuvevillas": ((-3250, 3200, -2000, 3600), {"WEST": 144000, "EAST": 146200, "SOUTH": 6401400, "MIDDLE": 6401700, "NORTH": 6402400}),
+    "tuvevillas": ((-3250, 3200, -2000, 3605), {"WEST": 144000, "EAST": 146200, "SOUTH": 6401400, "MIDDLE": 6401700, "NORTH": 6402400}),
 }
 AROUND = 90       # m: the biggest house reaches so far out of this
 LEAST = 12        # m2: smaller ones are left out
@@ -166,7 +166,10 @@ def from_survey(new, area, survey):
     shapes, corners = heights.roofs(survey)
     eaves = [float(np.median(c[:, 2])) for c in corners]
     house = [outline(b).buffer(0) for b in new]
-    out, taken = [], [shapely.box(0, 0, 0, 0)]
+    out, taken = [], []
+
+    def covered():
+        return shapely.union_all(taken)
 
     def add(g, facts):
         g = shapely.make_valid(g).buffer(-0.05, join_style="mitre").buffer(0.05, join_style="mitre")  # no slivers
@@ -177,7 +180,7 @@ def from_survey(new, area, survey):
             taken.append(g)
 
     def free(k):
-        return shapes[k].difference(shapely.union_all(taken).buffer(0.1, join_style="mitre"))
+        return shapes[k].difference(covered().buffer(0.1, join_style="mitre"))
 
     mine = {i: [k for k, s in enumerate(shapes) if s.intersection(o).area > 0.25 * min(s.area, o.area)] for i, o in enumerate(house)}
     villas = [i for i, b in enumerate(new) if b["c"] == "detached" and mine[i]]
@@ -186,13 +189,13 @@ def from_survey(new, area, survey):
         whole = shapes[k0]
         near = [k for k, s in enumerate(shapes) if k != k0 and eaves[k] > eaves[k0] - ONE_ROOF and s.distance(whole) < 0.3 and s.area < whole.area]
         whole = shapely.union_all([whole, *(shapes[k] for k in near)]).buffer(0.2, join_style="mitre").buffer(-0.2, join_style="mitre")
-        add(whole.difference(shapely.union_all(taken)), new[i])
+        add(whole.difference(covered()), new[i])
     for i, b in enumerate(new):
         if i in villas:
             continue
         best = max(mine[i], key=lambda k: shapes[k].intersection(house[i]).area, default=None)
         fits = best is None or shapes[best].intersection(house[i]).area > AGREE * shapes[best].union(house[i]).area
-        if fits and house[i].intersection(shapely.union_all(taken)).area < 1:
+        if fits and house[i].intersection(covered()).area < 1:
             out.append(b)
             taken.append(house[i])
         elif best is not None:
@@ -202,7 +205,7 @@ def from_survey(new, area, survey):
         left = free(k)
         if within(area, *shapes[k].centroid.coords[0]) and left.area > 0.6 * shapes[k].area and not any(shapes[k].contains(p) for p in lawns):
             add(left, {"h": 25, "c": None, "g": 1})
-    return sorted(out, key=lambda b: -middle(b)[1])
+    return sorted((b for b in out if within(area, *middle(b))), key=lambda b: -middle(b)[1])  # a house across the edge is the next strip's
 
 
 def middle(b):
