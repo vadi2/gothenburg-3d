@@ -195,13 +195,16 @@ function buildInteriors(ctx, byBuilding, limitOf) {
         const { nx, nz } = at[i], back = ([x, z, u]) => { const d = Math.abs(more) * dir; return [x - nz * d, z + nx * d, u - d]; };
         return more > 0 ? [back(a), c] : [a, back(c)];
       };
-      // One side of a strip, from p to q: an end in the open is drawn in to the wall that lies between them.
-      const drawnIn = (p, q) => {
-        const out = openAir(...p);
-        if (out === openAir(...q)) return [p, q];
-        let [a, c] = out ? [q, p] : [p, q]; // under the house, in the open
-        for (let k = 0; k < 5; k++) { const h = a.map((v, j) => (v + c[j]) / 2); if (openAir(...h)) c = h; else a = h; }
-        return out ? [a, q] : [p, a];
+      // What of a strip lies under the house: its corners there, and the places where its sides pass the wall.
+      const roofed = (corners) => {
+        const open = corners.map(([x, z]) => openAir(x, z));
+        return corners.flatMap((c, k) => {
+          const n = (k + 1) % corners.length, kept = open[k] ? [] : [c];
+          if (open[k] === open[n]) return kept;
+          let [a, b] = open[k] ? [corners[n], c] : [c, corners[n]]; // under the house, in the open
+          for (let step = 0; step < 10; step++) { const h = a.map((v, i) => (v + b[i]) / 2); if (openAir(h[0], h[1])) b = h; else a = h; }
+          return [...kept, a];
+        });
       };
       const beside = (i) => [0.9, -0.9].some((s) => openAir(...edge(i, s)) || openAir(...middle(i, s, s)) || openAir(...edge(i + 1, s)));
       const side = (x0, z0, y0, u0, x1, z1, y1, u1, n, k) => {
@@ -220,12 +223,14 @@ function buildInteriors(ctx, byBuilding, limitOf) {
         const cuts = bent(i) || bent(i + 1) || beside(i) ? STRIPS : WHOLE;
         for (let j = 0; j + 1 < cuts.length; j++) {
           const s = cuts[j], t = cuts[j + 1];
-          let [a0, b0] = [edge(i, s), edge(i, t)], [a1, b1] = [edge(i + 1, s), edge(i + 1, t)];
-          if (cuts === STRIPS) { [a0, b0] = pair(i, s, t); [a1, b1] = pair(i + 1, s, t); [a0, a1] = drawnIn(a0, a1); [b0, b1] = drawnIn(b0, b1); [a0, b0] = drawnIn(a0, b0); [a1, b1] = drawnIn(a1, b1); }
-          if (cuts === STRIPS && (openAir((a0[0] + b1[0]) / 2, (a0[1] + b1[1]) / 2) || [a0, a1, b0, b1].every((c) => openAir(...c)))) continue;
-          const c = [[a0, p.y, r * s], [a1, q.y, r * s], [b1, q.y, r * t], [b0, p.y, r * t]];
-          const top = inside.quad(DOWN, cm, bits + CEILING), ground = floor.quad(UP, cm, bits);
-          for (const [[x, z, u], y, v] of c) { top(x, y + room(y), z, u, v); ground(x, ctx.heightAt(x, z) + FLOOR_Y, z, u, v); }
+          const [a0, b0] = cuts === STRIPS ? pair(i, s, t) : [edge(i, s), edge(i, t)], [a1, b1] = cuts === STRIPS ? pair(i + 1, s, t) : [edge(i + 1, s), edge(i + 1, t)];
+          let c = [[...a0, p.y, r * s], [...a1, q.y, r * s], [...b1, q.y, r * t], [...b0, p.y, r * t]];
+          if (cuts === STRIPS) c = roofed(c);
+          if (cuts === STRIPS && c.length && openAir((c[0][0] + c[2][0]) / 2, (c[0][1] + c[2][1]) / 2)) continue; // across a notch in the front
+          for (let k = 1; k + 1 < c.length; k += 2) { // four corners at a time, a triangle has its last one twice
+            const top = inside.quad(DOWN, cm, bits + CEILING), ground = floor.quad(UP, cm, bits);
+            for (const [x, z, u, y, v] of [c[0], c[k], c[k + 1], c[k + 2] ?? c[k + 1]]) { top(x, y + room(y), z, u, v); ground(x, ctx.heightAt(x, z) + FLOOR_Y, z, u, v); }
+          }
         }
       }
       // Streets that stop inside the building end at a wall.
