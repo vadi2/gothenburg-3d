@@ -117,7 +117,7 @@ export function* placeRows(ctx) {
     // All of these must hold, in whatever order: what costs next to nothing is asked first.
     for (const s of SQUARES) if (x > s[0] && x < s[2] && z > s[1] && z < s[3]) return false;
     if (ctx.terraceAt?.(x, z) || byPlanks(x, z) || onSlipway(x, z)) return false; // the stone floor of a landmark, the planks at Lindholmen's dock
-    if (ctx.farLineAt?.(x, z)) return false; // the streets, hedges and beds of outskirts.js, but for those in its strips with real houses
+    if (ctx.farLineAt?.(x, z)) return false; // the streets, hedges and beds of outskirts.js
     if (ctx.baysAt?.(x, z)) return false; // parking bays, and the asphalt round them
     if (ctx.farPaved?.(x, z)) return false; // the car parks, yards and courts of far-yards.js
     if (isClear(x, z)) return false; // the paths and yards of outskirts-clear.js

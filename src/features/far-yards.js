@@ -6,6 +6,9 @@ import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY as EAST_
 import { BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
 import { FLATS_DECKS, FLATS_PLAY, FLATS_ROWS } from '../yards/far-yards-flats.js';
 import { DEALER_ROWS } from '../yards/far-yards-dealer.js';
+import { SCHOOL_PLAY, SCHOOL_ROWS } from '../yards/far-yards-school.js';
+import { TYNNERED_DECKS, TYNNERED_PLAY, TYNNERED_ROWS } from '../yards/far-yards-tynnered.js';
+import { VARVET_ROWS } from '../yards/far-yards-nya-varvet.js';
 import { HILL_GRAVEL } from '../yards/far-yards-flats-ground.js';
 import { HILL_DECKS, HILL_PLAY, HILL_ROWS } from '../yards/far-yards-hill.js';
 import { GRAVEL as BARRACKS_GRAVEL, KVIBERG_ROWS, WORKS_ROWS, WORKS_THINGS } from '../yards/kviberg-yards.js';
@@ -32,7 +35,9 @@ const STEP = 0.5;                // m: what a bike does not get over
 const THIN = 0.3;                // m: a post, which does not stop the camera
 const PIECES = 3, FLAT = 0.02;   // of a line of 5 m, where the ground bends by more than FLAT m: in one piece its middle sinks into the asphalt on a crest
 const CLEAR = 2.5;               // m beside a yard without a tree
-const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...KORTEDALA_YARDS, ...ROW_LANES, ...TRAM_YARDS, ...HUSEN_YARDS], PAVED = [...KORTEDALA_PAVED, ...ROW_TERRACES], COURTS = [...EAST_COURTS, ...SOUTH_COURTS, ...TRAM_COURTS, ...HUSEN_COURTS], PLAY = [...EAST_PLAY, ...FLATS_PLAY, ...HILL_PLAY, ...TRAM_PLAY, ...HUSEN_PLAY], GRAVEL = [...BARRACKS_GRAVEL, ...KORTEDALA_GRAVEL, ...HILL_GRAVEL, ...TRAM_GRAVEL, ALLOTMENT_PARK];
+const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...KORTEDALA_YARDS, ...ROW_LANES], PAVED = [...KORTEDALA_PAVED, ...ROW_TERRACES], COURTS = [...EAST_COURTS, ...SOUTH_COURTS], PLAY = [...EAST_PLAY, ...FLATS_PLAY, ...HILL_PLAY, ...SCHOOL_PLAY, ...TYNNERED_PLAY], GRAVEL = [...BARRACKS_GRAVEL, ...KORTEDALA_GRAVEL, ...HILL_GRAVEL];
+YARDS.push(...TRAM_YARDS); COURTS.push(...TRAM_COURTS); PLAY.push(...TRAM_PLAY); GRAVEL.push(...TRAM_GRAVEL); // Kviberg, by the tram
+YARDS.push(...HUSEN_YARDS); COURTS.push(...HUSEN_COURTS); PLAY.push(...HUSEN_PLAY); GRAVEL.push(ALLOTMENT_PARK); // Kvibergshusen, and the allotments by Delsjövägen
 COURTS.push(...HILLS_COURTS); PLAY.push(...HILLS_PLAY); // north of Brunnsbo
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
 
@@ -75,7 +80,11 @@ export default {
       [...FLATS_DECKS, ...HILL_DECKS].forEach(cover);
       for (const row of [...HILL_ROWS, ...DEALER_ROWS, ...TOWER_ROWS]) jobs.push([ground, row, on]);
       cover(SQUARE_DECK);
-      for (const row of [...TRAM_ROWS, ...HUSEN_ROWS, ...ALLOTMENT_ROWS]) jobs.push([ground, row, on]);
+      for (const row of [...VARVET_ROWS, ...SCHOOL_ROWS]) jobs.push([ground, row, on]);
+      TYNNERED_DECKS.forEach(cover);
+      for (const row of TYNNERED_ROWS) jobs.push([ground, row, on]);
+      for (const row of TRAM_ROWS) jobs.push([ground, row, on]);
+      for (const row of [...HUSEN_ROWS, ...ALLOTMENT_ROWS]) jobs.push([ground, row, on]);
       HUSEN_DECKS.forEach(cover);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {

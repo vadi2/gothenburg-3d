@@ -122,8 +122,8 @@ def single(lines):
         yield p, float(np.clip(thick, 0.3, 1))
 
 
-def main(raw="data-raw", out="public/data"):
-    raw, out = pathlib.Path(raw), pathlib.Path(out)
+def ground_beside(raw):
+    """A function that says how high the ground is on the lower and on the higher side of a wall, m above the sea."""
     download(raw / "city")
     tiles = np.vstack([tifffile.imread(raw / "city" / f"ground-{k}.tif") for k in "ns"]).astype(float)
 
@@ -135,7 +135,12 @@ def main(raw="data-raw", out="public/data"):
         n = across(p) * ASIDE
         a, b = ground(*(p[:, :2] + n).T), ground(*(p[:, :2] - n).T)
         return np.minimum(a, b), np.maximum(a, b)
+    return sides
 
+
+def main(raw="data-raw", out="public/data"):
+    raw, out = pathlib.Path(raw), pathlib.Path(out)
+    sides = ground_beside(raw)
     yards = [outline(l["r"]) for l in json.loads((out / "landuse.json").read_text())["landuse"] if l["c"] in CEMETERY]
     houses = np.array([outline(b["r"]) for b in json.loads((out / "buildings.json").read_text())["buildings"]])
     land = shapely.union_all(yards).buffer(EDGE)
