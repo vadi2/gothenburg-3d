@@ -2,7 +2,7 @@
 // measures pace, hills, wall contact and the chase camera. Build first (npm run build).
 // Usage: node tests/ride-feel.mjs [--part=1/2]
 // --part=1/2 is the bike and the camera on the open road, --part=2/2 street furniture, gateways and landings; run-all.mjs runs both.
-// run-all: 90 s, 3.4 GB
+// run-all: 90 s, 4.5 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { drawing, gameReady, startUndrawn } from './lib/frames.mjs';
