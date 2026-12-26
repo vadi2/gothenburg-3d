@@ -86,6 +86,7 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Nya Varvet, western Hagen and Påvelund": CLEARED,
 }
 TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
+APART = {"Nya Varvet, western Hagen and Påvelund": 1.1}  # m, how far apart the two sides of one wall, fence or hedge may be, if not 0.8: the wall round the cemetery is 0.9 m thick
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
 CLEAR = {"motorway": 14, "trunk": 14, "standard_gauge": 9}  # m from the middle of the lanes or the track: no walls (CLEARED)
@@ -293,7 +294,7 @@ def district(raw, out, name, land, houses, survey, next_door):
         lines = cut(lines, land & gardens if kind == "fence" and setting in (VILLAS, CLEARED) else land, True)
         if kind == "fence":
             lines = cut(lines, shapely.union_all([shapely.Polygon(np.reshape(o, (-1, 2))) for o in OWN_FENCES]), False)
-        lines = once(cut([g.simplify(0.2) for g in lines], walls_of_houses | LEFT_OUT, False), 0.8)
+        lines = once(cut([g.simplify(0.2) for g in lines], walls_of_houses | LEFT_OUT, False), APART.get(name, 0.8))
         if kind == "fence" and setting in (VILLAS, CLEARED):  # on top of a wall it would stand in the middle of the stones
             lines = cut(lines, shapely.union_all(data["wall"]).buffer(0.5), False)
         data[kind] = cut(lines, elsewhere[kind], False)
