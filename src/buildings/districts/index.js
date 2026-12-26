@@ -93,6 +93,8 @@ import * as hangmattan from './hangmattan.js';
 import * as hogsbo from './hogsbo.js';
 import * as beyondHogsbo from './beyond-hogsbo.js';
 import * as southOfTheHospital from './south-of-the-hospital.js';
+import * as flatas from './flatas.js';
+import * as kaveros from './kaveros.js';
 import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as harlanda from './harlanda.js';
@@ -188,6 +190,7 @@ import * as rambergsstaden from './rambergsstaden.js';
 import * as lundbySchools from './lundby-schools.js';
 import * as hjalmarBrantingsgatan from './hjalmar-brantingsgatan.js';
 import * as tuve from './tuve.js';
+import * as tuveWest from './tuve-west.js';
 import * as linnegatan from './linnegatan.js';
 import * as kalleback from './kalleback.js';
 import * as kallebackOffice from './kalleback-office.js';
@@ -364,6 +367,8 @@ const DISTRICTS = [
   hogsbo,
   hogsbotorp,
   beyondHogsbo,
+  flatas,
+  kaveros,
   southOfTheHospital,
   biskopsgarden,
   biskopsgardenWest, lansmansgardenWest,
@@ -413,6 +418,7 @@ const DISTRICTS = [
   nansensgatan,
   backa, sagengatan, brunnsbo, brunnsboHills, brunnsboNorth,
   gulmarevagen, gulmarevagenNorth, tuveWorks, tuvevagenVillas, tuvevagenWorks, slattaDammNorth,
+  tuveWest,
   sannegard,
   landala,
   landalaTown,
