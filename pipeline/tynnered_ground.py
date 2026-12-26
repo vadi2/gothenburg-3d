@@ -12,6 +12,7 @@ from shapely import wkb
 
 ROOT = pathlib.Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
+import far_layers  # noqa: E402
 from build_city import proj_geom  # noqa: E402
 
 WIDTHS = {"footway": 2.2, "path": 3, "steps": 2, "service": 4.5}  # m, a guess by what the photo shows of each kind
@@ -57,6 +58,7 @@ def main(raw):
     ways = {r["id"]: r for name in ("frolunda", "frolunda-north") for r in pq.read_table(raw / f"streets-{name}.parquet", columns=["id", "class", "geometry"]).to_pylist()}
     lines = {i: shapely.transform(proj_geom(wkb.loads(r["geometry"])), lambda p: p * [1, -1]) for i, r in ways.items()}
     ribbons = lambda widths: shapely.union_all([lines[i].buffer(widths[r["class"]] / 2, cap_style="flat") for i, r in ways.items() if r["class"] in widths])  # noqa: E731
+    far_layers.main(ROOT / "public/data")
     houses = [shapely.Polygon([(x / 10, -y / 10) for x, y in zip(b["r"][0][::2], b["r"][0][1::2])]).buffer(0) for b in json.loads((ROOT / "public/data/far-houses.json").read_text(encoding="utf-8"))["buildings"]]
     houses = shapely.union_all([h for h in houses if h.intersects(GROUND)])
     ground = shapely.union_all([shapely.Polygon(p).buffer(0) for p in PAVED] + [ribbons(WIDTHS)]) & GROUND

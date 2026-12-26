@@ -1,5 +1,5 @@
 // Ponds and lakes beyond the city's streets are whole sheets of water on the ground, level and without houses or trees in them; and the golf course at Hökälla
-// has its greens, sand and trees. No browser or build needed: node tests/far-parks.mjs
+// has its greens, sand and trees. No browser; needs far-houses.json, which the build puts together: npm run build && node tests/far-parks.mjs
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';
