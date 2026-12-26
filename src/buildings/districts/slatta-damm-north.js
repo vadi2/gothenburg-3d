@@ -27,7 +27,7 @@ export const LOOKS = {
   // Below the wood in Tuve, all under the same brown-pink tiles. Brick as on the western ones, in biskopsgarden.js: a guess there too.
   woodSquare: house(BRICK, 'hipped', { brick: 1, tiles: 1, pitch: 0.4, felt: '#b09088', foot: PLINTH, balcony: sides(SOUTH, 2) }),
   woodSlab: house(BRICK, 'hipped', { brick: 1, tiles: 1, pitch: 0.36, felt: '#b09088', foot: PLINTH, balcony: { ...sides(SOUTH), min: 14 } }),
-  woodHall: house('#d9d6cc', 'gabled', { hall: 1, pitch: 0.16, sheet: ['#626d75'] }), // the low house against the wood
+  woodHall: house('#d9d6cc', 'gabled', { pitch: 0.16, sheet: ['#626d75'] }), // the low house against the wood
   northPension: house('#8f4f40', 'hipped', { brick: 1, tiles: 1, pitch: 0.55, felt: '#d9824f' }),
   estate: modern('#55626b', { balcony: sides([-0.3, -0.95], 2) }),
   estateSide: modern('#55626b', { balcony: sides([0.99, 0.05], 2) }),
@@ -56,7 +56,7 @@ const HOUSES = [
   ...all('northSquare', [[-1932.5, -2649.6], [-1954.8, -2611.2], [-1977, -2572.8]]),
   ...all('woodSquare', [[-2564.1, -2736.9], [-2524.2, -2715.6], [-2488.7, -2706.4], [-2452.8, -2697.6]]),
   ...all('woodSlab', [[-2541.6, -2803.3], [-2487, -2788.9], [-2456.8, -2763.3], [-2425.8, -2737.4], [-2350.5, -2744.1]]),
-  ...all('woodHall', [[-2378.9, -2788.9]]), ...all('northHipsOrange', [[-2266.7, -2735.3]]),
+  [-2378.9, -2788.9, 'woodHall', , , , 2], ...all('northHipsOrange', [[-2266.7, -2735.3]]),
   ...all('northPension', [[-1908.5, -2687.7]]),
   ...all('estate', [[-1853.6, -2620.4], [-1836.3, -2587.2], [-1835.8, -2549.3]]),
   ...all('estateSide', [[-1826.2, -2676.9]]),

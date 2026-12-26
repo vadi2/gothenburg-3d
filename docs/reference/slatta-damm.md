@@ -147,12 +147,12 @@ x -3250 to -2000, z -3565 to -3200: 191 houses in place of boxes (`pipeline/beyo
 x -2600 to -2230, z -2850 to -2712: 10 houses in place of boxes (`pipeline/beyond_edge.py`, strip `tuveslabs`; looks in `slatta-damm-north.js`). Five slabs with hipped ends, two of them in two steps, and two square houses; with two more of my square ones and T43's four
 in the west they are one group, all under brown-pink tiles. East of them a slab under orange tiles, a long row of garages, and a wide low house under dark sheet against the wood.
 
-- **Measured:** outlines and all heights. **Seen** (city's photo of 2025): roofs, and balconies on the south sides only. **Guessed:** all walls; brick, as T43 gave the western ones. No photo from the street was found.
+- **Measured:** outlines and all heights. **Seen** (city's photo of 2025): roofs, and balconies on the south sides, on the orange slab on the west side. **Guessed:** all walls; brick, as T43 gave the western ones. No photo from the street was found.
 - **Left out:** a box at -2307,-2814 on worn ground, which the map has.
 
 ## Low sheds in the slope
 
-Eaves of sheds and annexes are measured above the middle of their ground, so on a steep slope a shed 1 to 2 m high lay in the lawn with only its roof showing. `pipeline/low_floors.mjs` lifts 26 of them, so that 1.1 m of wall shows at the highest corner (a choice, not measured).
+Eaves of sheds and annexes are measured above the middle of their ground, so on a steep slope a shed 1 to 2 m high lay in the lawn with only its roof showing. `pipeline/low_floors.mjs` lifts 18 of them, and the villas at -1535,-3281 and -1817,-3174, so that 1.1 m of wall shows at the highest corner (a choice, not measured).
 The pale strip in the lawn at -3208,-3563 is no roof: between the ground of the city and that beyond it, along z -3565, is a gap through which one sees the sky. The ground is Team A's.
 
 ## The villas in Tuve north of the height grid
