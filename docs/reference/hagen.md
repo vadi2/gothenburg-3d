@@ -103,7 +103,7 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
 - **Measured in the city's survey:** outlines and eaves. A row in steps is cut where one home stands back from the next.
 - **Seen in the photo of 2025:** 15 homes on the shore at z 2500 to 2560 under pale blue sheet, their ridges across the row; three rows round a green at (-5580,3270) under black felt and two under pale green sheet, with courts; four long cabins at (-5950,3235); the halls of the tram depot,
   the largest 118 m from corner to corner, and the workshops north of it; a crescent of shops with the tall house across the street, x -5710 to -5640, z 4095 to 4160; Påvelund's school, one new wing like a wedge, and south of it a pit where a hall was being built.
-- **Roofs of the villas:** by the program of the section above, and 330 of them set by eye where it was unsure.
+- **Roofs of the villas:** by the program of the section above, and 258 of them set by eye where it was unsure.
 - **Heights:** the tall house at (-5708,4096) has its eaves 17.2 m up, the school's new wing 7.9 m.
 - **A guess:** all walls but for the white ends that show, windows, doors, and which rows are of brick.
 - **Not there yet:** the school's new hall, balconies, solar panels, garages' gates towards their lanes, hedges and fences.
