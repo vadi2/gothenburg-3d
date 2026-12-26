@@ -10,10 +10,10 @@ const OUT = { trim: 0.02, frame: 0.04, pane: 0.055, bar: 0.07 }; // m off the bo
  * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres; up0, up1, upm: how far it rises above the eaves at its ends and in the middle. The look says with `casements`:
  * { frame: colour of the sashes, trim: of the wood round them, or that of the wall, door: colour, leaves: 1 or 2, every: metres from pair to pair, pair: half the way between the two, 0 for single windows,
  *   w, h: size, with w: 0 no windows, sill: metres over the floor, knee: metres of wall above the storeys for the low windows, lift: metres from the ground to the lowest floor, foot: colour of the wall below it, at most 0.8 m of it,
- *   canopy: colour of the roof of a porch, with steps up to the door }.
+ *   cross: one bar across, at this part of the height, instead of two, canopy: colour of the roof of a porch, with steps up to the door }.
  * `deep`: metres that a porch stands out; `solid` gets the outline [x, z, ...] of each with steps.
  */
-export function dressCasements(t, { frame, trim, door: leaf = '#5a2023', leaves = 2, every = 4.6, pair = 0.68, w = 0.95, h = 1.5, sill = 0.85, knee = 0, lift = 0, foot, canopy }, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, mapped, seed, col, cap, up0, up1, upm, ground, deep = 1.45, solid }) {
+export function dressCasements(t, { frame, trim, door: leaf = '#5a2023', leaves = 2, every = 4.6, pair = 0.68, w = 0.95, h = 1.5, sill = 0.85, knee = 0, lift = 0, foot, cross, canopy }, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, mapped, seed, col, cap, up0, up1, upm, ground, deep = 1.45, solid }) {
   if (L < 1.6) return;
   const nx = uy, nz = ux, gable = upm - Math.max(up0, up1) > 0.8, fh = (eaves - lift - knee) / floors, wall = '#' + col.getHexString();
   const P = (u, y, out, a = 1, b = 1, l = 2, e = 9) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, a, b, l, e);
@@ -32,7 +32,7 @@ export function dressCasements(t, { frame, trim, door: leaf = '#5a2023', leaves 
     for (const [x, y, s, r] of [[a + FRAME, y0 + FRAME, 0, 1], [b - FRAME, y0 + FRAME, 1, 1], [b - FRAME, y1 - FRAME, 1, 2], [a + FRAME, y1 - FRAME, 0, 2]]) P(x, y, OUT.pane, 1.35 * s, high * r, 2.7, 2 * high);
     t.quad();
     paint(frame); flat(u - BAR, u + BAR, y0 + FRAME, y1 - FRAME, OUT.bar);
-    for (let q = 1; q <= bars; q++) { const y = y0 + (high * q) / (bars + 1); flat(a + FRAME, b - FRAME, y - BAR / 2, y + BAR / 2, OUT.bar + 0.012); }
+    for (let q = 1; q <= bars; q++) { const y = y0 + high * (cross ?? q / (bars + 1)); flat(a + FRAME, b - FRAME, y - BAR / 2, y + BAR / 2, OUT.bar + 0.012); }
   };
 
   const doors = mapped.map((o) => o.m * L);
@@ -52,7 +52,7 @@ export function dressCasements(t, { frame, trim, door: leaf = '#5a2023', leaves 
   else { const n = Math.max(1, Math.round(L / every)); for (let k = 0; k < n; k++) for (const s of pair ? [-pair, pair] : [0]) middles.push((L * (k + 0.5)) / n + s); }
   if (w) for (const u of middles) {
     if (!clear(u, w / 2)) continue;
-    for (let f = 0; f < floors; f++) if (f || doors.every((at) => Math.abs(u - at) > (w + DOOR[leaves]) / 2 + 0.2)) casement(u, lift + f * fh + Math.min(sill, fh - h - 0.3), w, h, 2);
+    for (let f = 0; f < floors; f++) if (f || doors.every((at) => Math.abs(u - at) > (w + DOOR[leaves]) / 2 + 0.2)) casement(u, lift + f * fh + Math.min(sill, fh - h - 0.3), w, h, cross ? 1 : 2);
     if (knee && !gable) casement(u, eaves - knee + 0.12, w * 0.85, knee - 0.62, 0);
   }
   if (w && gable && upm > 2.3) for (const s of L > 7 ? [-0.8, 0.8] : [0]) casement(L / 2 + s, eaves + (knee ? 0.1 : 0.3), 0.8, 1.1, 1);

@@ -1,7 +1,8 @@
 // Brämaregården: the blocks round Kvilletorget and down to Lundbyleden, Hallegatan on the slope and the HSB towers at Vågmästareplatsen.
 // What each house is: Göteborgs stadsmuseum's conservation programme, part 1, pages 400 to 411, and part 3 "Moderna Göteborg", with its photos.
 // Heights: eaves in the city's base map (docs/reference/open-geodata.md). Read off the
-// aerial photo: fronts are cream to pale yellow. Which block has which of the pale colours is a guess.
+// aerial photo: fronts are cream to pale yellow. Which block has which of the pale colours is a guess. The blocks round Kvilletorget
+// house by house: bramaregarden-blocks.js.
 import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
@@ -11,8 +12,7 @@ export const LOOKS = {
   // Houses that took the place of the old ones round the square in about 1980 and look a little like them.
   kvilleSquare: { style: LAMELLA, plain: 1, walls: ['#ddd7c6', '#d9ceb0'], foot: [3, '#c9c1ae'], roof: 'gabled', tiles: 1, pitch: 0.6 },
   kvilleSlab: { style: LAMELLA, walls: ['#e0dccf'], roof: 'gabled', pitch: 0.5 }, // two long plastered houses of the 1940s
-  porcelain: { style: LAMELLA, plain: 1, tight: 1, walls: ['#b0905c'], brick: 1, roof: 'gabled', tiles: 1, pitch: 0.25 }, // the porcelain factory of 1898, yellow brick
-  kvilleSchool: { style: LAMELLA, plain: 1, walls: ['#a07f55'], brick: 1, roof: 'hipped', pitch: 0.55, foot: [1.2, '#8f8a80'] }, // 1902, yellow-brown brick
+  kvilleLowHouse: { style: LAMELLA, plain: 1, tight: 1, walls: ['#cfc9bb'], roof: 'flat', fresh: 1 }, // the low house in the largest yard, being built in 2025
   hillSchool: { style: LAMELLA, plain: 1, tight: 1, walls: ['#7a4a3a'], brick: 1, roof: 'gabled', tiles: 1, pitch: 0.8, foot: [1.4, '#8f8a80'] }, // 1916, red-brown brick
   // Six blocks of eleven floors, 1958: yellow-brown brick, a low hipped roof of dark sheet, balconies behind glass.
   hsbTower: { style: LAMELLA, hall: 11, walls: ['#988667'], brick: 1, roof: 'hipped', pitch: 0.3, sheet: ['#3f454b'], rail: '#8b978f', glazed: 1 },
@@ -23,18 +23,11 @@ export const LOOKS = {
 
 // A point inside each house (metres east and north), its look, its height in metres (2: measured at the eaves, also where the map has one).
 const HOUSES = [
-  [-1210, 1237, 'lundbyCourt', 10.8], // Brämaregatan 16
-  [-1078, 1238, 'lundbyCourt', 10.7], // Brämaregatan 10
-  [-1280, 1242, 'lundbyCourt', 10.7], // Hisingsgatan 21
   [-1278, 1343, 'lundbyCourt', 10.5],
   [-1218, 1347, 'lundbyCourt', 11.7], // Kvilletorget 2
   [-1351, 1164, 'lundbyCourt', 11.1],
   [-1185, 1167, 'lundbyCourt', 9.8],
-  [-1157, 1165, 'lundbyCourt', 10.7], // Väderkvarnsgatan 16
-  [-971, 1119, 'lundbyCourt', 11.0],
-  [-1084, 1065, 'lundbyCourt', 10.6], // Herkulesgatan 22
   [-1278, 1106, 'lundbyCourt', 10.7],
-  [-1150, 1089, 'lundbyCourt', 10.7], // Herkulesgatan 11
   [-1320, 1052, 'lundbyCourt', 9.4], // Myntgatan 14
   [-1284, 1081, 'lundbyCourt', 11.0],
   [-1266, 1063, 'lundbyCourt'],
@@ -55,8 +48,7 @@ const HOUSES = [
   [-1117, 1376, 'kvilleSquare', 12.3, 2], // Kvillegatan 20
   [-1078, 1321, 'kvilleSquare', 13.6, 2], // Brämaregatan 3
   [-1022, 1300, 'kvilleSquare', 10.8, 2], // Brämaregatan 1
-  [-923, 1182, 'porcelain', 11.7, 2], // Kvillegatan 10
-  [-1072, 1165, 'kvilleSchool', 12.6],
+  [-1077, 1251, 'kvilleLowHouse'],
   [-1597, 1013, 'hillSchool', 11.9],
   [-1572, 1033, 'hillSchool'],
   [-1557, 1016, 'hillSchool', 13.5],
