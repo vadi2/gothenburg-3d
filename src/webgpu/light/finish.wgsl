@@ -23,6 +23,12 @@ fn shine(n: vec3f, to: vec3f, from_: vec3f, rough: f32, f0: vec3f, wide: f32) ->
   let f = f0 + (1.0 - f0) * pow(1.0 - max(0.0, dot(h, from_)), 5.0); let b = (rough + 1.0) * (rough + 1.0) / 8.0;
   return f * spread * 0.25 / ((max(0.0, dot(n, from_)) * (1.0 - b) + b) * (clamp(-dot(n, to), 0.02, 1.0) * (1.0 - b) + b));
 }
+/** The game paints the glass of a street lamp hardly brighter than a lit window. In truth it dazzles. */
+fn lampHead(at: vec3f) -> f32 {
+  let list = lampsNear(at); var near = 9.0;
+  for (var i = list.x; i < list.y; i++) { near = min(near, length(lamps_list[lamps_u.cells[i]].at - at)); }
+  return 1.0 + 60.0 * lamps_u.on * smoothstep(0.9, 0.6, near);
+}
 fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   var out = vec3f(0.0); let list = lampsNear(at);
   for (var i = list.x; i < list.y; i++) {
@@ -41,9 +47,10 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   let toSun = sky_u.sunDir; let up = max(0.0, dot(n, toSun)); let sun = select(vec3f(0.0), sunLight(at) * l.a * up, toSun.y >= 0.0); let lamps = lampsAt(at, n, false).sum * select(l.a, 0.6, toSun.y >= 0.0);
   // A coat that mirrors (a pane, paint, water: kind.b is four times what it throws back straight on) lies over the surface itself, which shines by its colour if it is metal.
   let facing = clamp(-dot(n, to), 0.02, 1.0); let coated = k.b > 0.02; let coat = select(0.0, k.b * 0.25 + (1.0 - k.b * 0.25) * pow(1.0 - facing, 5.0), coated);
+  var own = textureLoad(glow, p, 0).rgb * GLOW; if (lamps_u.on > 0.0 && bright(own) > 0.1 * GLOW) { own *= lampHead(at); }
   let f0 = mix(vec3f(select(0.04, 0.0, coated)), c, k.g); let image = textureLoad(mirrored, p, 0);
   let around = select(l.rgb * k.r, image.rgb, image.a > 0.0); // rough things have no image of their own: what comes from all round will do
-  let below = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI + lamps) + textureLoad(glow, p, 0).rgb * GLOW + mirrors(f0, k.a, facing) * around;
+  let below = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI + lamps) + own + mirrors(f0, k.a, facing) * around;
   var out = below * (1.0 - coat) + around * coat;
   // The sun and the lamps in what shines a little
   let shiny = select(f0, vec3f(k.b * 0.25), coated);

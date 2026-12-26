@@ -62,7 +62,7 @@ fn hash(p: vec3u) -> f32 {
     let warm = smoothstep(1.0, 1.6, c.r / max(c.b, 1e-5));
     c = mix(c, L * vec3f(0.93, 0.99, 1.12), F.night * 0.45 * (1.0 - warm) * (1.0 - smoothstep(0.0, 0.15, L)));
   }
-  c = agx(c, mix(1.4, 1.0, F.night), mix(1.1, 1.0, F.night)); // at night the print stays soft, or the dark goes black
+  c = agx(c, mix(1.4, 1.15, F.night), mix(1.1, 1.0, F.night)); // at night the print stays soft, or the dark goes black
   if (encode) { c = srgb(c); }
   let q = vec3u(vec2u(p), u32(F.frame));
   let grain = (hash(q) - 0.5) * (1.2 + 1.6 * F.night) / 255.0;
