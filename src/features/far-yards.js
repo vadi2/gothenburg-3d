@@ -155,6 +155,7 @@ function draw(ctx, boards, gravel, cemeteries) {
     const plain = new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2 - i, polygonOffsetUnits: -4 - 2 * i });
     lay(`far-yards-pattern-${i}`, layer.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT + 0.015 * (i + 1), i < 3 ? ctx.materials.cover(plain, 'granite-slabs') : plain, 'color'); // the last: what grows
   }
+  ctx.materials.cover(group.getObjectByName('far-yards-courts').material, 'gravel', { relief: 0.5 }); // sand, rubber and artificial turf: the grain of all three, each in its colour
   group.add(standing(ctx, boards));
   for (const [x, z, r, h, filled = '#5f6b3a'] of [...BEDS, BASIN]) { // the wall, and the soil a hand below its edge
     const foot = high(x, z) - 0.3, rim = new THREE.LatheGeometry([[r, 0], [r, h + 0.3], [r - 0.3, h + 0.3], [r - 0.3, h + 0.2]].map(([a, b]) => new THREE.Vector2(a, b)), 28), soil = new THREE.CircleGeometry(r - 0.3, 28).rotateX(-Math.PI / 2);
