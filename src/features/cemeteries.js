@@ -99,7 +99,7 @@ export default {
 
     ctx.onUpdate(() => {
       if (!grid) { // after the trees, the lamps and the benches
-        if (!ctx.trees || !ctx.lampHeads || !ctx.stats.yards || ctx.wallsComing || ctx.outskirtsBuilding || (!job && !ctx.postsIndexed)) return;
+        if (!ctx.trees || !ctx.lampHeads || !ctx.stats.yards || ctx.wallsComing || ctx.farWallsComing || ctx.outskirtsBuilding || (!job && !ctx.postsIndexed)) return;
         job ??= placeGraves(ctx);
         let step;
         if (ctx.spare(() => (step = job.next()).done)) { build(step.value); job = null; }
