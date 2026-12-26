@@ -94,3 +94,16 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
 - **Measured:** outlines and eaves of the others. **Seen in the photo of 2025:** flat, ridged or hipped, and the colours of the roofs. Two halls whose outline holds two roofs are cut where these meet.
 - **A guess:** walls, windows, doors, and what is a shop and what a workshop.
 - **Not there yet:** signs, car parks, loading bays.
+
+## Between Hagen and the sea, and western Påvelund (T69)
+
+1,955 houses in place of the boxes at x -6000 to -5525, z 2500 to 4205, x -5525 to -5000, z 2500 to 2900, and x -6000 to -5000, z 4205 to 5168 (`pipeline/western_villas.py`, `pipeline/hagen-coast.json`, `pipeline/pavelund-west.json`; looks in `src/buildings/districts/hagen-coast.js` and
+`pavelund-west.js`, the villas in `western-villas.js`).
+
+- **Measured in the city's survey:** outlines and eaves. A row in steps is cut where one home stands back from the next.
+- **Seen in the photo of 2025:** 15 homes on the shore at z 2500 to 2560 under pale blue sheet, their ridges across the row; three rows round a green at (-5580,3270) under black felt and two under pale green sheet, with courts; four long cabins at (-5950,3235); the halls of the tram depot,
+  the largest 118 m from corner to corner, and the workshops north of it; a crescent of shops with the tall house across the street, x -5710 to -5640, z 4095 to 4160; Påvelund's school, one new wing like a wedge, and south of it a pit where a hall was being built.
+- **Roofs of the villas:** by the program of the section above, and 330 of them set by eye where it was unsure.
+- **Heights:** the tall house at (-5708,4096) has its eaves 17.2 m up, the school's new wing 7.9 m.
+- **A guess:** all walls but for the white ends that show, windows, doors, and which rows are of brick.
+- **Not there yet:** the school's new hall, balconies, solar panels, garages' gates towards their lanes, hedges and fences.
