@@ -5,11 +5,11 @@ import { toWGSL } from '../../src/webgpu/glsl/to-wgsl.js';
 import { SURFACE } from '../../src/webgpu/layout.js';
 import { glSide, gpuSide, gpuProgram, gpuRead } from './glsl-run.js';
 
-const W = 240, H = 135;
+const W = 240, H = 136; // even: derivatives are taken over blocks of 2x2, which WebGL counts from below and WebGPU from above
 // looked at first: what fills the picture of a street
 const FIRST = ['building', 'terrain', 'road', 'tree', 'people', 'ped', 'street', 'path', 'vehicle', 'shopfront', 'water', 'grass', 'sky', 'bridge', 'roof', 'rail'];
 
-function programs(ctx) {
+export function programs(ctx) {
   const { THREE, scene } = ctx;
   const assembler = createAssembler(THREE);
   const lights = [];
@@ -444,6 +444,14 @@ async function drawGPU(gpu, p, s, r, vals, textures) {
   return out;
 }
 
+const unfolded = (d, k) => [0, 2].flatMap((o) => {
+  let x = d[k + o], z = d[k + o + 1];
+  const y = 1 - Math.abs(x) - Math.abs(z);
+  if (y < 0) [x, z] = [(1 - Math.abs(z)) * (x >= 0 ? 1 : -1), (1 - Math.abs(x)) * (z >= 0 ? 1 : -1)];
+  const n = Math.hypot(x, y, z) || 1;
+  return [x / n, y / n, z / n];
+});
+
 /** share of the drawn pixels that differ, for each picture; and of those that only one side draws */
 function compare(a, b, outputs) {
   let drawn = 0, edge = 0;
@@ -458,8 +466,10 @@ function compare(a, b, outputs) {
     if (inA !== inB) { edge++; continue; }
     for (const i of outputs) {
       const float = SURFACE[i].format === 'rgba16float';
-      for (let c = 0; c < 4; c++) {
-        const x = a[i][k + c], y = b[i][k + c];
+      // the second picture holds two folded directions (chunks.js): at the folds several pairs of numbers mean the same direction
+      const x_ = i === 1 ? unfolded(a[i], k) : a[i].subarray(k, k + 4), y_ = i === 1 ? unfolded(b[i], k) : b[i].subarray(k, k + 4);
+      for (let c = 0; c < x_.length; c++) {
+        const x = x_[c], y = y_[c];
         if (float ? Math.abs(x - y) > 0.02 * Math.max(1, Math.abs(x)) : Math.abs(x - y) > 4) {
           if (!bad[i]++) seen.push(`picture ${i} at ${p % W},${(p / W) | 0}: ${Array.from(a[i].subarray(k, k + 4), (n) => +n.toFixed(3))} / ${Array.from(b[i].subarray(k, k + 4), (n) => +n.toFixed(3))}`);
           break;
