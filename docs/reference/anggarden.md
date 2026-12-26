@@ -54,7 +54,7 @@ Built by T23: `linneplatsen-and-slottsskogen.md`. The old entrance towards the r
 
 ## Every roof compared with the base map
 Method: `pipeline/guldheden_houses.py` tells it. In Guldheden, Norra Guldheden and Änggården the base map has 1,462 roofs. **187 were missing** from ours and are added: the new hall of
-Guldhedsskolan with its link (-1,2206), two school pavilions (131,2175 and 153,2190), a parking deck (551,3097), larger garages, a terrace on Syster Estrids gata, some yard buildings, and 168 sheds and small garages.
+Guldhedsskolan with its link (-1,2206), two school pavilions (131,2175 and 153,2190), a parking deck (551,3097), another by Doktor Forselius backe (988,3202; floor 72.7 m above the sea, level with the street, 3.1 m over the wood in the east; rust-red railing in the north, bays along both long sides), larger garages, a terrace on Syster Estrids gata, some yard buildings, and 168 sheds and small garages.
 **Eight of ours are not there** and are gone: parked cars, a café's tables, two huts that stand about 5 m further on, and one where Guldhedsskolan's new hall stands.
 Our outlines lie within 1 to 2 m of the base map's. Left out: roofs under 6 m² or lower than 1.5 m; by eye on the photo, parts of roofs that we have in another shape, balconies, terraces and
 outlines of nothing (small ones over 4.5 m); and one shed that our street runs through, -1351,2994.
