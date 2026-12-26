@@ -163,7 +163,7 @@ async function build(ctx, { add, pause: rest }) {
   const surveyed = surveyedGround(SURVEYED.map((name) => edges[name] ?? {}));
   const { lineAt, laneAt, onLane } = await farLines(data, out, byHomes, pause, surveyed);
   Object.assign(ctx, { farLineAt: lineAt, farLane: laneAt });
-  ctx.farStreetAt = (x, z) => (byHomes(x, z) && onLane(x, z) && laneAt(x, z) ? LOW.top : 0); // for the wheels, bike/ground.js: ctx.heightAt is there the height of rideOnLanes, not of the lawn
+  ctx.farFloorAt = (x, z) => (byHomes(x, z) && onLane(x, z) && laneAt(x, z) ? LOW.top : 0); // for the wheels, bike/ground.js: ctx.heightAt is there the height of rideOnLanes, not of the lawn
   const crosses = (x, z) => !!(ctx.farPaved?.(x, z) || onTrack?.(x, z)); // a yard, court or track, over which the streets go
   await rideOnLanes(ctx, data, byHomes, { onLane, laneAt }, crosses, drawnAt, pause);
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing

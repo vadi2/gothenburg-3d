@@ -42,6 +42,7 @@ const SUNK = 0.5;                // m: how deep the blocks go into the ground, w
 const STEP = 0.5;                // m: what a bike does not get over
 const THIN = 0.3;                // m: a post, which does not stop the camera
 const PIECES = 3, FLAT = 0.02;   // of a line of 5 m, where the ground bends by more than FLAT m: in one piece its middle sinks into the asphalt on a crest
+const UNDER = 0.02;              // m: ctx.heightAt lies so far below a floor, which bike/ground.js adds again for the wheels
 const CLEAR = 2.5;               // m beside a yard without a tree
 const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...KORTEDALA_YARDS, ...ROW_LANES], PAVED = [...KORTEDALA_PAVED, ...ROW_TERRACES], COURTS = [...EAST_COURTS, ...SOUTH_COURTS], PLAY = [...EAST_PLAY, ...FLATS_PLAY, ...HILL_PLAY, ...SCHOOL_PLAY, ...TYNNERED_PLAY], GRAVEL = [...BARRACKS_GRAVEL, ...KORTEDALA_GRAVEL, ...HILL_GRAVEL];
 COURTS.push(...HILLS_COURTS); PLAY.push(...HILLS_PLAY); // north of Brunnsbo
@@ -133,8 +134,13 @@ export default {
 /** The yards in the asphalt of the streets there, and the courts in their colours. */
 function draw(ctx, boards, gravel, courts, cemeteries, park) {
   const { THREE } = ctx, group = new THREE.Group(), high = ctx.terrain.drawnAt;
+  const floors = new Grid(40);
   group.name = 'far-yards';
   const lay = (name, flats, lift, material, attribute) => {
+    for (const [rings] of flats) {
+      const [xz, ...holes] = rings.map((ring) => flatToXZArray(ring)), { minx, minz, maxx, maxz } = ringBounds(xz);
+      floors.insert({ xz, holes, lift }, minx, minz, maxx, maxz);
+    }
     const pos = [], own = [], photo = [], index = [];
     for (const [rings, value, kind = 0] of flats) {
       const known = new Map(); // triangles share their corners: 38 MB less for the asphalt
@@ -176,6 +182,7 @@ function draw(ctx, boards, gravel, courts, cemeteries, park) {
     const plain = new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2 - i, polygonOffsetUnits: -4 - 2 * i });
     lay(`far-yards-pattern-${i}`, layer.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT + 0.015 * (i + 1), i < 3 ? ctx.materials.cover(plain, 'granite-slabs') : plain, 'color'); // the last: what grows
   }
+  rideOn(ctx, floors, high);
   group.add(standing(ctx, boards));
   for (const [x, z, r, h, filled = '#5f6b3a'] of [...BEDS, BASIN]) { // the wall, and the soil a hand below its edge
     const foot = high(x, z) - 0.3, rim = new THREE.LatheGeometry([[r, 0], [r, h + 0.3], [r - 0.3, h + 0.3], [r - 0.3, h + 0.2]].map(([a, b]) => new THREE.Vector2(a, b)), 28), soil = new THREE.CircleGeometry(r - 0.3, 28).rotateX(-Math.PI / 2);
@@ -188,6 +195,21 @@ function draw(ctx, boards, gravel, courts, cemeteries, park) {
     ctx.addCollider(Float64Array.from({ length: 24 }, (_, i) => (i % 2 ? z + r * Math.cos((i >> 1) * Math.PI / 6) : x + r * Math.sin((i >> 1) * Math.PI / 6))), 'landmark');
   }
   return group;
+}
+
+/** The bike stands on the highest of these floors (outlines, holes in them, and m above the ground as it is drawn), but on the streets of outskirts.js where these go over them. ctx.heightAt follows the land, which is curved, and was up to 0.3 m below. */
+export function rideOn(ctx, floors, high) {
+  const street = ctx.farFloorAt, lift = (x, z) => {
+    let top = 0;
+    for (const o of floors.at(x, z)) if (o.lift > top && pointInRing(x, z, o.xz) && !o.holes.some((h) => pointInRing(x, z, h))) top = o.lift;
+    return top;
+  };
+  ctx.farFloorAt = (x, z) => street(x, z) || (lift(x, z) && UNDER);
+  const level = (x, z, h) => { const up = !street(x, z) && lift(x, z); return up ? high(x, z) + up - UNDER : h; };
+  for (const key of floors.map.keys()) {
+    const ix = Math.round(key / floors.key(1, 0)), iz = key - floors.key(ix, 0), size = floors.cell;
+    ctx.raiseGround(level, { minx: ix * size, minz: iz * size, maxx: (ix + 1) * size - 0.001, maxz: (iz + 1) * size - 0.001 });
+  }
 }
 
 /** The courts: each corner's colour, and over it the photo that its attribute `photo` names, a place in COURT_PHOTOS. */

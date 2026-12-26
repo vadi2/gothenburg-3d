@@ -11,7 +11,7 @@ const PLACES = [
   ['bridge over the canal', 205, 398], ['footbridge over water', -601, -1027], ['footbridge of planks', -560, -1027],
   ['path mapped as a bridge', 501, -3], ['motorway bridge on land', -833, -1213], ['street where a ramp comes down', -1109, 1498], ['street under a bridge', 178, -710], ['under a trunk road', 891, -1019], ['under a closed corner between two ramps', 2224.5, 2059.8],
   ['cycle path beside a kerb', 1222, 1707], ['bend of a cycle path by a kerb', -2938, 1582], ['another', -2611, 3526],
-  ['street between houses far beyond the old edge', 5535.5, -3099], ['paved path there', 5223.5, -3223.5], ['beside a track there', 3251.5, -2660.5], ['beside a yard there', 5538.2, -703.2], ['at the edge of a yard there', 3547.5, -3029.5], ['on a slope there', 5557.5, -2202.5],
+  ['street between houses far beyond the old edge', 5535.5, -3099], ['paved path there', 5223.5, -3223.5], ['beside a track there', 3251.5, -2660.5], ['beside a yard there', 5538.2, -703.2], ['at the edge of a yard there', 3547.5, -3029.5], ['on a slope there', 5557.5, -2202.5], ['yard of asphalt there', 5533.5, -702.5], ['sports court there', 4200.25, -3435.71], ['gravel there', 1605.65, -2783.28], ['fairway there', -1320.28, -4663.78],
   ['parking bay', 253.3, 525.2], ['another parking bay', 460.6, -603.3],
 ];
 const SLOPES = [['steep street', -993.85, 1368.4, 1.507], ['kerb of a steep street', 2119.19, -672.52, -0.771]]; // the foot on the ground, facing four ways from this heading

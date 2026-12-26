@@ -31,7 +31,7 @@ export function surface(ctx, x, y, z, now = false) {
     else if (over < PAVEMENT_REACH && KERBED.has(s.cls)) pavement = true;
     return false;
   });
-  path = Math.max(path, ctx.trackBedAt?.(x, z) || -1, ctx.baysAt?.(x, z) || -1, ctx.laidAt?.(x, z) || -1, ctx.farStreetAt?.(x, z) || -1, ctx.stairAt?.(x, z, true) || -1, ctx.indoorFloor?.(x, z) || -1); // track-beds.js, traffic/parked.js, yards/laid-ground.js, outskirts.js, stairs.js, nordstan-inside.js
+  path = Math.max(path, ctx.trackBedAt?.(x, z) || -1, ctx.baysAt?.(x, z) || -1, ctx.laidAt?.(x, z) || -1, ctx.farFloorAt?.(x, z) || -1, ctx.stairAt?.(x, z, true) || -1, ctx.indoorFloor?.(x, z) || -1); // track-beds.js, traffic/parked.js, yards/laid-ground.js, outskirts.js and far-yards.js, stairs.js, nordstan-inside.js
   // At its ends a bridge dips below the street on the bank; higher up there is only its deck.
   if (ctx.bridges?.deckUnder(x, z, y)) return Math.max(0, Math.max(street, path) + ctx.groundAt(x, z) - ctx.heightAt(x, z, y));
   if (street > 0) return Math.max(street, path);
