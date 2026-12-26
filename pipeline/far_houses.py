@@ -9,6 +9,7 @@ A wide house whose roofs lie more than 3 m apart, as at the hospital, is cut alo
 Garages, sheds, annexes and what else Overture Maps lacks come off the base map as well, in the area "far", see small().
 One house a line: r, h, c, e, g, ro as in buildings.json, k the colour of the roof, d the way the doors of a garage face, towards its street, and that of a shed against a house, away from it (0 to 7, eighths of a turn from east over north).
 A home in a row of Robertshöjd or Sörensens gata has t, its place in the row from left to right seen from its front, and d for the way that front looks, see homes().
+A garage west of x -4500 has `way` instead of d: degrees from east over north, without a look of its own, see garage_fronts.py.
 """
 import json, pathlib, sys
 
