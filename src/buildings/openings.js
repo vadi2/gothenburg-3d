@@ -3,7 +3,8 @@ import { STONE, MODERN, ENTRANCES, PLAIN, DRESSED, baysOf } from './styles.js';
 
 const SURROUND = 0.26; // width of the stone around a gateway
 
-const LEVEL = 0.7; // m a door may lie above or below the ground in front of it
+export const LEVEL = 0.7; // m a door may lie above or below the ground in front of it
+export const EARTH = 0.25; // m of that below it, as long as another place will do; else it comes up to the ground where the wall has room (extrude.js)
 export const DEEPEST = 6; // m an entrance of its own may lie below the ground floor
 /** Whether the ground is so far down that the entrance has to go down to it, but no further than one may go. */
 export const farBelow = (y) => y < -LEVEL && y > -DEEPEST;
@@ -36,8 +37,12 @@ export function blankBays(gates, bays, L, base, eaves, floors, style) {
   return out;
 }
 
-/** The bay nearest to `want` that is clear of all openings, `reach` bays to each side included, level with the street (`soil` as above, `level`: another rule) and `clear` in front; or -1. */
-export function freeBay(want, blanks, bays, reach, soil, clear = () => true, level = (y) => Math.abs(y) <= LEVEL) {
+/** The bay nearest to `want` that is clear of all openings, `reach` bays to each side included, level with the street (`soil` as above, `level`: another rule; without one, first those at most EARTH below the ground, then those within LEVEL) and `clear` in front; or -1. */
+export function freeBay(want, blanks, bays, reach, soil, clear = () => true, level) {
+  if (!level) {
+    const b = freeBay(want, blanks, bays, reach, soil, clear, (y) => y >= -LEVEL && y <= EARTH);
+    return b >= 0 ? b : freeBay(want, blanks, bays, reach, soil, clear, (y) => Math.abs(y) <= LEVEL);
+  }
   const free = (b) => b >= reach && b < bays - reach && b < 62 && !blanks.some((o) => (b + reach + 1) / bays > o[0] + 1e-9 && (b - reach) / bays < o[1] - 1e-9)
     && level(soil(b)) && clear(b);
   for (let d = 0; d < bays; d++) { if (free(want - d)) return want - d; if (free(want + d)) return want + d; }

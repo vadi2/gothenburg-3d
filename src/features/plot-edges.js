@@ -4,9 +4,11 @@ import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { farPicketFence, farRailing, farStoneWall, picketFence, plainWall, railing, smoothWall, steelFence, stoneStep, stoneWall, terraceWall, PAINT, STEEL, TERRACE } from '../yards/plot-models.js';
 import { plotLook } from '../yards/plot-look.js';
+import { cornersOf } from '../yards/wall-corners.js';
 
 const REACH = { standard: 120, cinematic: 260 }, ROOM = { standard: 1500, cinematic: 4800 }; // m; pieces of each kind at once, twice as many of the simple ones. Round Överåsgatan (1800, 800), where most walls stand, that is as far as 100 m in Standard
 const STEP = 6, MAX_ABOVE = 60; // m
+const REST = 7.5; // m: half of the longest row (14.4 m), and a little
 const WALL = 0.51, TALL = 0.7; // m: how high stoneWall() is, and from where on a wall is a plain one
 const CLOSE = { standard: 35, cinematic: 90 }; // m: further off simpler shapes will do
 const RENDER = [[0.6, 0.59, 0.56], [0.33, 0.32, 0.3], [0.4, 0.38, 0.34], [0.25, 0.25, 0.24]]; // of plain walls. Linear.
@@ -35,19 +37,23 @@ export default {
     ctx.sky?.onChange?.((sky) => material.color.setScalar(sky.rain ? 0.72 : 1));
 
     const m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
+    let grid = null; // of ctx.plotEdges, by their middles
     function piecesOf(r) {
       const dx = Math.sin(r.rot), dz = Math.cos(r.rot), shape = shapeOf(r), many = Math.max(1, Math.round(r.len / (shape === 'steel' ? 2 : 1))), l = r.len / many, list = [], ground = (x, z) => ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0);
+      const [atStart, atEnd] = cornersOf(r, grid.near(r.x, r.z, r.len / 2 + REST), shapeOf), bent = atStart + atEnd ? 0.004 * hash(r.x, r.z) : 0; // m: at a corner one top lies a little over the other
       for (let i = 0; i < many; i++) {
-        const a = (i + 0.5) * l - r.len / 2, x = r.x + dx * a, z = r.z + dz * a, y0 = ground(x - (dx * l) / 2, z - (dz * l) / 2), y1 = ground(x + (dx * l) / 2, z + (dz * l) / 2);
+        // At a corner the piece reaches further, on the same slope.
+        const before = i ? 0 : atStart, after = i < many - 1 ? 0 : atEnd, long = l + before + after, a = (i + 0.5) * l - r.len / 2 + (after - before) / 2, x = r.x + dx * a, z = r.z + dz * a;
+        const y0 = ground(x - (dx * long) / 2, z - (dz * long) / 2), y1 = ground(x + (dx * long) / 2, z + (dz * long) / 2);
         const turn = r.kind === 'wall' && hash(x, z) < 0.5 ? -1 : 1, k = 0.9 + 0.2 * hash(z, x); // half the pieces of a wall stand the other way round
         // Where the ground sags between its ends, a piece goes down with it.
-        m.makeBasis(X.set(dz * turn, 0, -dx * turn), Y.set(0, (r.tall ?? WALL) * (scaleOf[shape] ?? 1 / WALL), 0), Z.set(dx * l * turn, (y1 - y0) * turn, dz * l * turn)).setPosition(x, Math.min((y0 + y1) / 2, ground(x, z)) + (r.up ?? 0), z);
+        m.makeBasis(X.set(dz * turn, 0, -dx * turn), Y.set(0, (r.tall ?? WALL) * (scaleOf[shape] ?? 1 / WALL), 0), Z.set(dx * long * turn, (y1 - y0) * turn, dz * long * turn)).setPosition(x, Math.min((y0 + y1) / 2, ground(x, z)) + (r.up ?? 0) + bent, z);
         list.push({ x, z, d: 0, place: Float32Array.from(m.elements), tint: PALETTE[shape] ? pick(PALETTE[shape], r.luck) : [0.7 * k, 0.695 * k, 0.685 * k] });
       }
       return list;
     }
 
-    let grid = null, atX = Infinity, atZ = 0;
+    let atX = Infinity, atZ = 0;
     ctx.onUpdate(() => {
       if (!ctx.plotEdges) return;
       if (!grid) { grid = new Grid(32); for (const r of ctx.plotEdges) grid.insert(r, r.x, r.z, r.x, r.z); }
