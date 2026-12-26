@@ -83,7 +83,7 @@ Houses: `pipeline/rya-tanks.json`, looks: `src/buildings/districts/rya-tanks.js`
 - No name, sign or number is on anything.
 
 ## The refinery (x -5394 to -4910, z 442 to 845)
-Houses: `pipeline/rya-refinery.json`, looks: `src/buildings/districts/rya-refinery.js`. Everything else: `src/features/rya-refinery.js`. The city's survey does not reach here. The asphalt: `src/yards/rya-yards.js`, laid by `far-yards.js`, as the city's height grid ends at x -5008.
+Houses: `pipeline/rya-refinery.json`, by `far_houses.py` in `public/data/far-houses.json`, looks: `src/buildings/districts/rya-refinery.js`. Everything else: `src/features/rya-refinery.js`. The city's survey does not reach here. The asphalt: `src/yards/rya-yards.js`, laid by `far-yards.js`, as the city's height grid ends at x -5008.
 
 **Read off the aerial photo of 2025**
 - Place and size of 39 steel frames, 14 decks of air coolers, 24 columns, a low tank, 7 chimneys and 64 houses; where the pipes and their bridges run; the colours seen from above.

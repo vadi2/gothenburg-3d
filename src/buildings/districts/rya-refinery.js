@@ -1,5 +1,5 @@
 // The refinery of Rya beyond the western edge, x -5400 to -4910, z 442 to 845: offices and workshops in the north, control house, halls, sheds and huts between the plants. Outlines are traced on the city's aerial photo of 2025, roofs read off it;
-// heights by their shadows, the walls are a guess, docs/reference/rya.md. The plants themselves: src/features/rya-refinery.js.
+// heights by their shadows, the walls are a guess, docs/reference/rya.md. The houses are in public/data/far-houses.json, as they stand beyond the height grid of the city. The plants themselves: src/features/rya-refinery.js.
 import { INDUSTRY } from '../styles.js';
 import { all, nameLooks, settleHouses } from './settle.js';
 
