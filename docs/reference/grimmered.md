@@ -257,3 +257,9 @@ Sweden's first purpose-built mosque, 1976, enlarged to its present size in 2001 
 
 - About a hundred cottages and sheds, most under flat or nearly flat roofs of felt and sheet (photo of 2025). They stand under tall trees; the cars stand at the end of the lane, at (-4060, 2590).
 - **A guess:** boards for the walls, and their colours. A hut of 16 m² or more is taken for a cottage, a smaller one for a shed.
+
+## The ground round Tynnered's flats and villas and in eastern Hagen (T70, 26 December)
+
+- **Streets, drives, paths and patios** are read off the photo of 2025 by `pipeline/southwest_paving.py`, with the rules of `far_paving.py`. It cannot see under trees, and takes leafless woods and worn lawns for asphalt: those are left out by hand.
+- **The two decks of cars** at (-4786, 5459) and (-4704, 5405) lie 2.6 m high (survey), with four rows of bays each; the photo shows about a quarter of them taken.
+- **A guess:** which way 30 garages look, where the paving did not say.
