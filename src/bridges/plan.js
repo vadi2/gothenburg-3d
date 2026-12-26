@@ -234,7 +234,8 @@ const isCar = (s) => !PATHS.has(s.c) && s.c !== 'cycleway';
 function stays(segments, owned, fixed) {
   const node = (x, y) => x * 1e6 + y, ends = new Set(), streets = new Grid(20);
   for (const s of segments) if ((s.t === 'road' || s.c === 'tram') && !s.tu && !(s.lv < 0) && !owned.has(s)) {
-    ends.add(node(s.p[0], s.p[1])).add(node(...s.p.slice(-2)));
+    // Ways for people cross a path in the middle of its line as well.
+    if (isCar(s)) ends.add(node(s.p[0], s.p[1])).add(node(...s.p.slice(-2))); else for (let i = 0; i < s.p.length; i += 2) ends.add(node(s.p[i], s.p[i + 1]));
     const xz = flatToXZArray(s.p), r = widthOf(s) / 2;
     if (s.t === 'road' && isCar(s)) for (let i = 0; i + 3 < xz.length; i += 2) {
       const [ax, az, bx, bz] = xz.subarray(i, i + 4);

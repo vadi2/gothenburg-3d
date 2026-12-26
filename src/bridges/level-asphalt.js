@@ -5,6 +5,8 @@ import { Grid } from '../core/spatial.js';
 const APART = 1.8;     // m: with more between them, one passes over the other
 const SLOPE = 0.05;    // that a deck may climb more than it did, to be there in time
 const STEEPEST = 0.2;  // and by which none gets steeper than this
+const TRACK = { slope: 0.02, steepest: 0.1 }; // the same for tram tracks, and the roadway that they lie in
+const JOINT = 0.6;     // m: ends this close are one joint, as in level-paths.js
 const GENTLE = 0.03;   // slope at which it comes down again where it need not follow what it was
 const ROOM = 4.7;      // m that a deck keeps under the next one above
 const TOUCH = 0.5;     // m: up to this gap between them two roadways are one
@@ -26,12 +28,16 @@ export function levelAsphalt(decks, isCar, held) {
     grid.insert({ d, a, b }, Math.min(a.x, b.x) - r, Math.min(a.z, b.z) - r, Math.max(a.x, b.x) + r, Math.max(a.z, b.z) + r);
   }
 
+  const track = new Set(moving.filter((d) => d.rail).flatMap((d) => d.pts));
+  /** By how much q, `long` m from p, may come up more than p does. */
+  const steeper = (p, q, long) => { const [slope, steepest] = track.has(p) && track.has(q) ? [TRACK.slope, TRACK.steepest] : [SLOPE, STEEPEST]; return Math.max(0, Math.min(slope * long, p.y + steepest * long - q.y)); };
+
   // The samples as a net: those of one deck are joined by its length, the ends of two decks by lying in the same place.
   const nodes = new Map(), links = new Map();
   const link = (p, q, long) => { for (const [a, b] of [[p, q], [q, p]]) { const l = links.get(a); if (l) l.push([b, long]); else links.set(a, [[b, long]]); } };
   for (const { pts } of moving) {
     for (let i = 1; i < pts.length; i++) link(pts[i - 1], pts[i], pts[i].s - pts[i - 1].s);
-    for (const p of pts) if (p.keep) { const k = nodeOf(p), first = nodes.get(k); if (!first) nodes.set(k, p); else if (Math.abs(first.y - p.y) < 0.2) link(first, p, 0); }
+    for (const p of pts) if (p.keep) { const k = nodeOf(p), first = nodes.get(k); if (!first) nodes.set(k, p); else if (Math.abs(first.y - p.y) < JOINT) link(first, p, 0); }
   }
 
   // How far each may rise: not at all where it goes on as a street or has a railway on it, which would stay below, and never into the deck above.
@@ -44,7 +50,6 @@ export function levelAsphalt(decks, isCar, held) {
     }
     most.set(p, held(p) ? 0 : up);
   }
-  spread(most, links, (p, q, long) => most.get(p) + steeper(p, q, long), (v, w) => v < w);
 
   // Which lie on which, or beside them; a foot or cycle path comes up with the roadway that it was level with.
   const pairs = [];
@@ -53,6 +58,15 @@ export function levelAsphalt(decks, isCar, held) {
     const one = cars.has(d) ? over(p, d, q) : null, o = one ?? over(p, d, q, BESIDE);
     if (o && Math.abs(o.y - p.y) < (one ? APART : EVEN)) pairs.push({ p, q, t: o.t });
   }
+  const level = () => spread(most, links, (p, q, long) => most.get(p) + steeper(p, q, long), (v, w) => v < w);
+  level();
+  // A roadway comes up no more than the tracks in it can.
+  const least = (p, v) => { if (v < most.get(p)) most.set(p, v); };
+  for (const { p, q: { d, a, b }, t } of pairs) if (d.land && d.rail !== track.has(p)) {
+    if (d.rail) least(p, most.get(a) * (1 - t) + most.get(b) * t); else { least(a, most.get(p)); least(b, most.get(p)); }
+  }
+  level();
+
   const up = new Map([...most.keys()].map((p) => [p, 0])), high = (p) => p.y + (up.get(p) ?? 0);
   for (let round = 0; round < ROUNDS; round++) {
     let more = false;
@@ -66,9 +80,6 @@ export function levelAsphalt(decks, isCar, held) {
   }
   for (const [p, v] of up) if (v > 0) { p.h += v; p.y += v; p.up = p.h > 0.05; }
 }
-
-/** By how much q, `long` m from p, may come up more than p does. */
-const steeper = (p, q, long) => Math.max(0, Math.min(SLOPE * long, p.y + STEEPEST * long - q.y));
 
 /** Where on the piece q sample p of deck d lies, and how high that is, if their edges are no more than `gap` apart there. */
 function over(p, d, { d: e, a, b }, gap = TOUCH) {
