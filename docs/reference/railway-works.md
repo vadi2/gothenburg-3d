@@ -31,10 +31,16 @@ About 130 houses on the slope between the railway and the wooded hill, all read 
 - **West of the railway street:** two dark villas joined by a lower roof (-598,-3178 to -592,-3157), panels on both sides of their ridges.
 - **In the middle** a pitch of reddish gravel, 40 by 20 m with two small goals (-435,-3184), and a playground on beige, blue and green rubber (-411,-3193). Which things stand there is a guess from above.
 
+## The hill's top, x -645 to -80, z -3562 to -3288
+- **Villas** of one and a half and two floors, about half under orange and brown tiles, half under grey ones, most with a ridge along the house; (-484,-3304) has three gables side by side. A grey house with wings to both sides stands at (-466,-3346).
+- **Two rows of five terraced homes** step down the slope: (-327,-3432 to -286,-3440) and (-274,-3406 to -236,-3412). Pairs of homes under one roof with a double garage in front of each at (-297,-3403; -269,-3407; -241,-3411).
+- **A long low hall** under a white roof (-554,-3497), and a house with orange tiles, a terrace and a flat garage behind it (-637,-3468).
+- **Solar panels** on seven roofs, on (-487,-3416), (-535,-3492) and (-328,-3505) on both sides of the ridge.
+
 ## How it is built
 `beyond_edge.py houses` for `railwayworks` and `brookworks`, then `split_blocks.py` (`pipeline/blocks/railway_works.py`), `beyond_edge.py roofs`, and `krokslatt_sheds.py` with `railway-works.json`: that adds the halls the map lacks and takes out 30 outlines that are
-vehicles, boats and containers. Looks: `src/buildings/districts/railway-works.js`. The villas: `skalltorp` in the same script, looks and roofs in `src/buildings/districts/skalltorp.js`; 38 garages, wings and back rooms that the map misses, from the city's survey: `pipeline/skalltorp-sheds.json`. North of z -3120: `skalltorpnorth`, `pipeline/blocks/skalltorp.py` and `pipeline/skalltorp-north-sheds.json`, `src/yards/skalltorp-play.js`. Walls, fences and hedges: `plot_edges.py`, moved off the streets that `outskirts.js` draws, which lie up to 2 m beside the real ones. Yards: `pipeline/asphalt_yards.py`; bays: `pipeline/railway_works_bays.py`; goods and loose cars: `src/yards/railway-works.js`.
+vehicles, boats and containers. Looks: `src/buildings/districts/railway-works.js`. The villas: `skalltorp` in the same script, looks and roofs in `src/buildings/districts/skalltorp.js`; 38 garages, wings and back rooms that the map misses, from the city's survey: `pipeline/skalltorp-sheds.json`. North of z -3120: `skalltorpnorth`, `pipeline/blocks/skalltorp.py` and `pipeline/skalltorp-north-sheds.json`, `src/yards/skalltorp-play.js`. North of z -3288: `skalltorptop`, and `pipeline/skalltorp-top-sheds.json` with 41 garages, wings and sheds. Walls, fences and hedges: `plot_edges.py`, moved off the streets that `outskirts.js` draws, which lie up to 2 m beside the real ones. Yards: `pipeline/asphalt_yards.py`; bays: `pipeline/railway_works_bays.py`; goods and loose cars: `src/yards/railway-works.js`.
 
 ## Left
 - The northern half of the football pitch (z -2742 to -2690) has the colour of a meadow: from 150 m beyond the old edge `outskirts.js` colours the ground.
-- Machines, boats, lorries and scrap in the yards. The works north of z -3130 and the villas north of z -3288 are still boxes.
+- Machines, boats, lorries and scrap in the yards. The works north of z -3130 and the houses north of z -3562 are still boxes: at z -3568 the height grid ends.

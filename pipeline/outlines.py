@@ -11,6 +11,7 @@ BEYOND = {
     "West of Grimmered": (-4340, -4710, -4000, -3030),  # T70
     "Skälltorp": (-505, 2540, -235, 3120),  # T65
     "Skälltorp north": (-645, 3120, -235, 3290),  # T65
+    "Skälltorp top": (-645, 3290, -85, 3566),  # T65
     "Bräcke, west of the outlines": (-4225, -800, -3973, -500),  # T51
 }
 
