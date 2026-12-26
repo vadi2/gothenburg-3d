@@ -316,6 +316,11 @@ function shareDepth(runs, joints, flat) {
     for (let i = pts.length - 2; i >= 0; i--) if (pts[i].d < pts[i + 1].d) sink(pts[i], pts[i + 1].depth);
   }
   spread();
+  // Only the places that touch another road were kept from going down: here the slope between them and the next ones evens out.
+  for (let k = 0; k < 2; k++) for (const { pts } of open) {
+    const even = pts.map((p, i) => (i && i + 1 < pts.length && deep.has(p) && !held.has(p) ? (pts[i - 1].depth + 2 * p.depth + pts[i + 1].depth) / 4 : p.depth));
+    pts.forEach((p, i) => { p.depth = even[i]; });
+  }
   for (const p of deep.keys()) p.y = p.base - p.depth;
 }
 
