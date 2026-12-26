@@ -26,7 +26,7 @@ AREAS = {  # boxes x0, z0, x1, z1, m, the same as in BUILT of src/features/outsk
     "hagen-coast": [(-6000, 2500, -5525, 4205), (-5525, 2500, -5000, 2900)],
     "pavelund-west": [(-6000, 4205, -5000, 5168)],
 }
-# What an eye saw better on the photo than the rules below, in western-villas-seen.json, by area: x and z of the middle, m; class ("homes": a row in steps, cut at the walls between them); words, "flat" for a flat roof;
+# What an eye saw better on the photo than the rules below, in western-villas-seen.json, by area: x and z of the middle, m; class; words, "flat" for a flat roof; for the class "homes", a row in steps, which way the walls between them go (homes() cuts it there);
 # and for a row whose outline is wrong in the survey its first home, x, z, ..., and how far from there the others stand
 SEEN = json.loads(pathlib.Path(__file__).with_name("western-villas-seen.json").read_text())
 CUT = {  # by the middles of outlines that are one house: its courts, the lines along which its roofs meet, x, z in m, and of each part, by a spot in it, how high its roof lies above the sea; None: as it is. Read off the photo
@@ -40,12 +40,14 @@ CUT = {  # by the middles of outlines that are one house: its courts, the lines 
         ([(-5107, 4100)], [], [[(-5104, 4070), (-5101, 4130)]], [], ("retail", "flat")),  # one with a white roof and a dark one
         ([(-5090, 3947)], [], [[(-5099.5, 3925), (-5101, 3965)]], [], ("retail", "flat")),  # half tiles, half glass and pale sheet
     ],
+    "pavelund-west": [
+        ([(-5499.6, 4720.6)], [[(-5540, 4724.2), (-5460, 4726.3), (-5460, 4740), (-5540, 4740)]], [], [], ("terrace", "")),  # without the terraces along its south side
+    ],
 }
 GROUND = {"WEST": 141400, "EAST": 144000, "SOUTH": 6392600, "MIDDLE": 6395600, "NORTH": 6398600}  # EPSG:3007
 heights.REACH = (-6150, -5100), (-4300, -2400)
 YEAR, TILE, PER_M = 2025, 250, 8  # of the photo: m to a tile, pixels to a metre
 LEAST, HOME, LOW = 10, 45, 1.9  # m2: smaller outlines are left out, and smaller ones than HOME are sheds and garages; m: what has lower eaves is one too
-PARTY = (0.8645, -0.5027)  # east and north: the way of the walls between the homes in all of these rows
 SITE = "https://opengeodata.goteborg.se/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&styles=&crs=CRS:84&format=image/jpeg"
 
 
@@ -91,11 +93,12 @@ def ring_of(p):
     return ring[::-1] if shapely.Polygon(ring).exterior.is_ccw else ring
 
 
-def homes(p):
-    """A row in steps, cut where one home stands back from the next: along every short piece of wall that shows there."""
+def homes(p, turn):
+    """A row in steps, cut where one home stands back from the next: along every short piece of wall that shows there. turn: which way the walls between the homes go, degrees from east over north."""
     ring = np.array(p.simplify(0.1).exterior.coords)
     d = np.diff(ring, axis=0)
-    size, q, out = np.hypot(*d.T), np.array(PARTY), np.array([-PARTY[1], PARTY[0]])
+    a = math.radians(turn)
+    size, q, out = np.hypot(*d.T), np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
     at = np.sort((ring[:-1] @ out)[(np.abs(d @ q) > 0.98 * size) & (size > 0.5)])
     cuts = [np.mean(g) for g in np.split(at, np.nonzero(np.diff(at) > 3)[0] + 1)]
     far = lambda o, a: o * out + a * q
@@ -201,9 +204,9 @@ def main(raw, data, only=None):
                 continue
             hand = next((left.pop(m) for m in list(left) if min(math.dist(m, middle(p)), math.dist(m, (p.centroid.x, -p.centroid.y))) < 6), None)
             if hand and hand[0] == "homes":
-                _, w, *row = hand
+                _, w, turn, *row = hand
                 hand = "terrace", w
-                for q in [shapely.Polygon([(x + i, -z - j) for x, z in row[0]]) for i, j in row[1]] if row else homes(p):
+                for q in [shapely.Polygon([(x + i, -z - j) for x, z in row[0]]) for i, j in row[1]] if row else homes(p, turn):
                     near = shapely.distance(q, shapely.points(points[:, :2]))
                     queue.append((q, points[near < 0.5] if (near < 0.5).sum() > 1 else points, hand))
             else:
