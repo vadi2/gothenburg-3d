@@ -69,9 +69,9 @@ export async function createLight(device, { frameLayout, rays, sky }) {
   }
 
   return {
-    /** Fills and returns the picture of the light. frame: group 0 of this picture; street, on: see lamps.js. */
-    draw(encoder, surface, frame, { street, on = 0 } = {}) {
-      lamps.update(street, on);
+    /** Fills and returns the picture of the light. frame: group 0 of this picture; street, on, moving: see lamps.js. */
+    draw(encoder, surface, frame, { street, on = 0, moving } = {}) {
+      lamps.update(street, on, moving);
       const r = room(surface), g = r.groups[turn ^= 1];
       const run = (label, pipeline, ...groups) => {
         const pass = encoder.beginComputePass({ label });

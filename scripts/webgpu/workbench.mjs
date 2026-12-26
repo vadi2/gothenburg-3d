@@ -64,6 +64,7 @@ async function run({ code, root = home, limit = 120 }) {
       const value = await new Job('game', 'load', 'log', 'picture', code)(window.__game, load, log, picture);
       return { value, logs, pictures };
     } catch (e) { return { error: e.stack ?? String(e), logs, pictures }; }
+    finally { const { scene, camera, renderer } = window.__game.ctx; scene.onAfterRender(renderer, scene, camera); } // core/skip-hidden.js gives the scene its hidden parts back
   }, { code, id });
   let timer;
   const late = new Promise((ok) => { timer = setTimeout(() => ok({ late: true, error: `not done after ${limit} s: the game is started again` }), limit * 1000); });

@@ -96,14 +96,25 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     return made;
   }
 
+  /** The same, without putting the long key together for each object of each picture: only when something in it has changed. */
+  function pipelineFor(r, o, m, role, to, turned, strip) {
+    const c = r.made;
+    if (c && c.to === to.key && c.role === role && c.turned === turned && c.strip === strip && c.side === m.side && c.blending === m.blending && c.transparent === m.transparent && c.depthTest === m.depthTest && c.depthWrite === m.depthWrite
+      && c.depthFunc === m.depthFunc && c.colorWrite === m.colorWrite && c.lifted === m.polygonOffset && c.units === m.polygonOffsetUnits && c.factor === m.polygonOffsetFactor) return c.pipeline;
+    const pipeline = pipelineOf(r.program, r.plan, o, m, role, to, turned, strip);
+    r.made = { pipeline, to: to.key, role, turned, strip, side: m.side, blending: m.blending, transparent: m.transparent, depthTest: m.depthTest, depthWrite: m.depthWrite, depthFunc: m.depthFunc, colorWrite: m.colorWrite, lifted: m.polygonOffset, units: m.polygonOffsetUnits, factor: m.polygonOffsetFactor };
+    return pipeline;
+  }
+
   // ---------- Materials
+  const STILL = 30, LOOK = 4; // a material whose numbers have not changed for STILL pictures is looked at in every LOOK-th: most never change, and there are hundreds
   /** The numbers and textures of a material for one program, up to date for this picture. */
   function stateOf(p, m, scene, o) {
     const morph = morphs.has(o), whose = morph ? recordOf(o, o.geometry, m) : m; // how far a shape is blended differs from object to object
     let own = states.get(whose); if (!own) states.set(whose, own = new Map());
     let s = own.get(p);
     if (!s) {
-      own.set(p, s = { used: -1, views: [], group: null, uniforms: null, packer: null, buffer: null });
+      own.set(p, s = { used: -1, still: 0, turn: own.size + p.id, views: [], group: null, uniforms: null, packer: null, buffer: null });
       if (p.w.uniformSize) {
         s.packer = packer(p.w.uniforms, p.w.uniformSize);
         s.buffer = device.createBuffer({ label: p.name, size: s.packer.data.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -112,9 +123,10 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     }
     if (s.used === frame) return s;
     s.used = frame;
+    if (s.group && s.still > STILL && (frame + s.turn) % LOOK) return s;
     const uniforms = assembler.uniforms(m);
     refresh(uniforms, m, scene);
-    if (s.packer?.pack(morph ? morphs.uniforms(uniforms, o) : uniforms)) device.queue.writeBuffer(s.buffer, 0, s.packer.data);
+    if (s.packer?.pack(morph ? morphs.uniforms(uniforms, o) : uniforms)) { device.queue.writeBuffer(s.buffer, 0, s.packer.data); s.still = 0; } else s.still++;
     let changed = !s.group;
     p.textures.forEach((t, k) => {
       let v = uniforms[t.name]?.value; if (Array.isArray(v)) v = v[t.index ?? 0];
@@ -218,7 +230,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
         const instances = o.isInstancedMesh ? o.count : geometry.isInstancedBufferGeometry ? geometry.instanceCount : 1;
         if (!instances) continue;
         const k = first + draws.length, way = writeObject(k, item, camera), { index } = geometry;
-        const pipeline = pipelineOf(p, r.plan, o, m, role, to, way.turned !== !!to.mirrored, stripOf(geometry));
+        const pipeline = pipelineFor(r, o, m, role, to, way.turned !== !!to.mirrored, stripOf(geometry));
         const state = stateOf(p, m, scene, o);
         if (!pipeline.ready) continue;
         const range = geometry.drawRange, most = index ? index.count : geometry.attributes.position?.count ?? 0;

@@ -4,6 +4,7 @@ import { createRenderer, openDevice } from './index.js';
 import { createAssembler } from './glsl/assemble.js';
 import { createTextures } from './scene/textures.js';
 import { createPace, levelFor } from './pace.js';
+import { createMoving } from './light/vehicles.js';
 import { readQuality, remember } from '../core/quality.js';
 import { t } from '../core/i18n.js';
 
@@ -80,10 +81,11 @@ const attempt = (fn) => { try { return fn(); } catch { return null; } }; // stor
 
 /** What the light needs to know of this moment. */
 let street = null;
-export function hourOf(ctx) {
+const moving = createMoving();
+export function hourOf(ctx, camera = ctx.camera) {
   const { sunDir, night, rain, fog, lamps } = ctx.sky;
   if (ctx.lampHeads && street?.heads !== ctx.lampHeads) street = { heads: ctx.lampHeads, round: ctx.lampsRound, above: (x, y, z) => y - ctx.heightAt(x, z) };
-  return { sunDir, night, rain, fog, lamps, street };
+  return { sunDir, night, rain, fog, lamps, street, moving: lamps > 0 ? moving(ctx.scene, camera) : null };
 }
 
 function tell(words) {
