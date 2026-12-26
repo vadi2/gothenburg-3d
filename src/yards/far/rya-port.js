@@ -14,7 +14,7 @@ export const BLOCKS = STEEL.flatMap((one) => stack(...one, RUST));
 /** Trailers without a lorry: rows of them side by side, x and z of the first and of the last, how many, the way they point, their colour. */
 const PARKED = [[-6371, 1066, -6350, 1067, 7, 85, WHITE], [-6371, 1111, -6350, 1111, 7, 88, WHITE], [-6370, 1146, -6344, 1148, 9, 82, CREAM], [-6340, 1163, -6338, 1196, 10, 176, CREAM], [-6371, 1207, -6345, 1208, 9, 80, WHITE],
   [-6358, 1303, -6361, 1377, 21, 178, RED], [-6365, 1407, -6362, 1432, 8, 175, RED], [-6418, 1229, -6402, 1229, 5, 90, WHITE]];
-const HALF = 6.7; // m: half a trailer
+const HALF = 6.8; // m: half a trailer
 export const TRAILERS = PARKED.flatMap(([x0, z0, x1, z1, n, turn, colour]) => Array.from({ length: n }, (_, i) => {
   const x = x0 + ((x1 - x0) * i) / (n - 1), z = z0 + ((z1 - z0) * i) / (n - 1), a = (turn * Math.PI) / 180, u = Math.cos(a) * HALF, v = -Math.sin(a) * HALF;
   return [x - u, z - v, x + u, z + v, colour].map((q) => (typeof q === 'number' ? Math.round(q * 10) / 10 : q));

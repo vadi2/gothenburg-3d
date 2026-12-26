@@ -3,8 +3,8 @@
 // The houses are in src/buildings/districts/rya-depots.js, the cars themselves in rya-port-cars.js, the ground in src/yards/far/rya-port.js.
 import { rng } from '../core/geo.js';
 import { paint } from '../core/landmark-kit.js';
-import { FLEETS, STACKS } from '../landmarks/goods/rya-port.js';
-import { TALL, WIDE, containers, floorOver, footOf, longOf, spotsOf } from '../landmarks/port-goods.js';
+import { STACKS } from '../landmarks/goods/rya-port.js';
+import { TALL, WIDE, containers, floorOver, footOf, longOf } from '../landmarks/port-goods.js';
 import { TANKS } from '../landmarks/tanks/rya-port.js';
 import { beam, worksBeyond } from '../landmarks/works-beyond.js';
 import { COURTS } from '../yards/far/rya-port.js';
@@ -52,10 +52,6 @@ export default {
       tanks: TANKS, racks: RACKS, at: [-6100, 1300],
       stand(solid, circle) {
         for (const [x, z, way, pitch, tiers, word] of STACKS) solid(footOf(x, z, way, (word.length - 1) * pitch + longOf(word[0]), WIDE), tiers * TALL);
-        for (const [x, z, turn, pitch, word] of FLEETS) {
-          if (word[0] !== 'H') solid(footOf(x, z, turn, word.length * pitch - 0.6, 1.8), 1.5);
-          else for (const s of spotsOf(x, z, turn, pitch, word)) solid(footOf(s.x, s.z, turn, 6, 2.3), 1); // parked.js stops a bike only at the cab
-        }
         for (const [x, z, long, wide] of TIMBER) solid(footOf(x, z, 15, long, wide), 3);
         for (const [, a, b] of TRAINS.flatMap(wagonsOf)) solid(stripOf(a, b, WAGONS[2]), 3.5);
         for (const [x, z] of MASTS) solid([...circle(x, z, 0.6, 8)], HIGH);
