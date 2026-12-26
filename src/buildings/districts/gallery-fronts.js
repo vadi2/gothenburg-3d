@@ -92,11 +92,16 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
       for (let f = 1; f < floors; f++) {
         const y = f * fh;
         if (over(a, b) > y - 0.3) continue; // it would lie in the slope
+        const shut = arches.filter(([w0, w1, top]) => w1 > a && w0 < b && y - 0.2 < top).sort((q, r) => q[0] - r[0]); // gateways as high as this floor
         if (p.doors !== 0) {
           paint('#6b4d3a');
-          for (let i = Math.ceil(a / bw + 0.3); i * bw < b - 0.5; i += 2) flat(i * bw - 0.45, i * bw + 0.45, y + 0.02, y + 2.1, 0.03); // between two of the shader's windows
+          for (let i = Math.ceil(a / bw + 0.3); i * bw < b - 0.5; i += 2) if (!shut.some(([w0, w1]) => w1 > i * bw - 0.5 && w0 < i * bw + 0.5)) flat(i * bw - 0.45, i * bw + 0.45, y + 0.02, y + 2.1, 0.03); // between two of the shader's windows
         }
-        tray(a, b, y, DEEP, p.gallery, ways);
+        const ends = [a, ...shut.flatMap(([w0, w1]) => [w0, w1]), b];
+        for (let i = 0; i < ends.length; i += 2) {
+          const [l, r] = [ends[i], ends[i + 1]];
+          if (r - l > 0.6) tray(l, r, y, DEEP, p.gallery, ways.filter((u) => u > l && u < r));
+        }
       }
       if (p.screen) {
         paint(p.screen, 0);
