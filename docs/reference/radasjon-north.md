@@ -1,7 +1,7 @@
 # The houses north of Rådasjön (Mölndal, beyond the map's eastern edge)
 
 x 5140 to 5690, z 4200 to 4565: both sides of the road north from the lake, the boat club's hall and the villas on the hill above it. Until 25 December every house here was one of the plain boxes of `outskirts.js`.
-Houses: `pipeline/radasjon-north.json`, 80 villas, 43 garages and sheds and the hall, put into `far-houses.json` by `pipeline/far_houses.py` (`LISTS`). They have no look of their own.
+Houses: `pipeline/radasjon-north.json`, 80 villas, 43 garages and sheds and the hall, put into `far-houses.json` by `pipeline/far_houses.py` (`LISTS`). They have no look of their own. They stand on the ground as it is drawn out here, not on `ctx.heightAt`: see [stensjon-south.md](stensjon-south.md), "The ground".
 
 ## Read off
 - **Outlines**: Overture Maps (from OpenStreetMap), laid over the City of Gothenburg's aerial photo of 2021 (CC0). Left out: two shelters at the bus stops, and six where the photo shows bare ground or bushes, for example (5493, 4404) and (5561, 4336). The boat club's hall, (5458, 4524), is smaller than its outline: in the photo it ends 10 m further south-east.

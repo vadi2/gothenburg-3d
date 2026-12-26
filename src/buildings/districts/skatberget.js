@@ -42,7 +42,7 @@ const CLOSE = [[-2022, -122], [-2010, -52], [-2080, -40], [-2082, -146], [-2102,
 // A point inside each house (metres east and north), its look, its height in metres where the map has none that is measured.
 const HOUSES = [
   [-2021, -233, 'newRed'], [-2039, -250, 'newRed'], [-2049, -271, 'newRed'],
-  [-2005, -161, 'sheetHouse', 15.3, 2], [-1998, -8, 'sheetHouse'], [-2026, -197, 'sheetHouse'],
+  [-1998, -8, 'sheetHouse'], [-2026, -197, 'sheetHouse'],
   [-2036, -168, 'sheetHouse'], [-2060, -215, 'sheetHouse'], [-2088, -268, 'sheetHouse'], [-2068, -235, 'sheetHouse', 11.3],
   [-2076, -252, 'sheetHouse', 11.3], [-2000, -34, 'sheetHouse'],
   [-1955, -158, 'redHouse'], [-1936, -118, 'stoneSchool'], [-1982, -116, 'woodSchool', 10.3, 2], [-1953, -88, 'greyBoards'],
