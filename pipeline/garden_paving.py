@@ -18,6 +18,7 @@ from scipy import ndimage
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 from car_park_ground import line, polygons, shape
+import far_layers
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE
 from outlines import outlines
 from pack import in_lines
@@ -113,6 +114,7 @@ def ribbons(out, path=2.5):
 
 
 def main(raw="data-raw", out="public/data", *names):
+    far_layers.main(out)
     part = [shapely.box(*map(float, n.split("=")[1].split(","))) for n in names if n.startswith("--within=")]
     names = [n for n in names if not n.startswith("--")]
     raw, out = pathlib.Path(raw), pathlib.Path(out)
