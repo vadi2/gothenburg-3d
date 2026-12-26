@@ -350,13 +350,20 @@ import * as brannas from './brannas.js';
 // T57
 // T58
 // T59
+import * as bosgardenSouth from './bosgarden-south.js';
+import * as molndalTorg from './molndal-torg.js';
+import * as abyEast from './aby-east.js';
 // T60
 import * as jarnbrottNorth from './jarnbrott-north.js';
 import * as frolundaTorgEast from './frolunda-torg-east.js';
 import * as jarnbrottVillas from './jarnbrott-villas.js';
 // T61
+import * as hogsboWorks from './hogsbo-works.js';
 // T62
+import * as eklandaWest from './eklanda-west.js';
+import * as langeberg from './langeberg.js';
 // T63
+import * as fredrikskulle from './fredrikskulle.js';
 import * as eklanda from './eklanda.js';
 import * as fassberg from './fassberg.js';
 // T64
@@ -447,13 +454,20 @@ const DISTRICTS = [
   // T57
   // T58
   // T59
+  bosgardenSouth,
+  molndalTorg,
+  abyEast,
   // T60
   jarnbrottNorth,
   frolundaTorgEast,
   jarnbrottVillas,
   // T61
+  hogsboWorks,
   // T62
+  eklandaWest, // before onnered, which takes every row beyond the map
+  langeberg,
   // T63
+  fredrikskulle,
   eklanda,
   fassberg,
   // T64

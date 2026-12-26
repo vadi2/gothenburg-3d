@@ -8,6 +8,9 @@ All of it is built by `pipeline/mapped_places.py` from one short file for each p
 | `glasberget` | 4000 to 5000, 5425 to 6110: Glasberget, Ryet, the works by Grevedämmet | 305, of which 118 garages and sheds |
 | `kikas` | 4000 to 4700, 6110 to 6750: Glasbergsskolan, Kikås | 470, of which 153 |
 | `kikas-east` | 4700 to 6360, 6110 to 6750: villas, a nursery, the cemetery's chapel, the recycling centre, farms | 127, of which 56 |
+| `bosgarden-south` | 2000 to 3000, 5020 to 5570: [bosgarden-south.md](bosgarden-south.md) | 215 |
+| `molndal-torg` | 2000 to 3000, 5570 to 6000: [molndal-torg.md](molndal-torg.md) | 232 |
+| `aby-east`, `aby-south` | 2000 to 3000, 6000 to 6750: [aby-east.md](aby-east.md) | 404, 88 |
 | `gunnebo` | 5000 to 6360, 5380 to 6110: Gunnebo with its park and farm, Herkulesgården, Hedegatan; the manor and the orangery by hand ([gunnebo.md](gunnebo.md)) | 81 |
 | `radasjon-north` | small pieces from z 4000 on: Sjöstigen and the houses west of it, Slottsviken, the last ones by Stensjön, and the row north of Glasberget | 61, of which 16 |
 
