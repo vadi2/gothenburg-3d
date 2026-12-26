@@ -31,4 +31,4 @@ By shadows: in this photo they run 27 degrees west of north and are 1.17 times a
 ## Not there
 
 - The triangle of glass at (-498,6454), and the low ridges on the red sheet of (-564,6449), which is flat in the game; the main building of the prison (-767,5882) has only a sloping edge, no ridge.
-- Streets, as in Eklanda; the fences and gates of the prison and of the works; goods and containers in the yards.
+- Pavements and lines on the small streets, as in Eklanda; the fences and gates of the prison and of the works; goods and containers in the yards.
