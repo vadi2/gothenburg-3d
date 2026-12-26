@@ -5,15 +5,17 @@ import { hash01 } from '../../core/geo.js';
 
 const N = 8, LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT); // flat pieces to a half circle, an even number: the door takes the two in the middle
 
-/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres, `ground(s)`: how far the ground lies over `base` at a part of it. Draws those of the towers that stand on it. */
-export function dressRounds(t, { at, r, wall, glass, door, lid }, { ax, ay, ux, uy, L, base, eaves, floors, seed, cap, ground }) {
+/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres, `ground(s)`: how far the ground lies over `base` at a part of it.
+ * `solid` gets the outline [x, z, ...] of each tower, `entrances` the place x, z of its door. Draws those of the towers that stand on it. */
+export function dressRounds(t, { at, r, wall, glass, door, lid }, { ax, ay, ux, uy, L, base, eaves, floors, seed, cap, ground, solid, entrances }) {
   const nx = uy, ny = -ux, fh = eaves / floors, top = eaves - 0.12;
   const paint = (hex) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, seed, 1, F_RAISED); };
   for (const [x, y] of at) {
     const s = (x - ax) * ux + (y - ay) * uy;
     if (s < 0 || s >= L || Math.abs((x - ax) * nx + (y - ay) * ny) > 1) continue;
     // Counter-clockwise seen from above, from the far end of the wall round to the near one.
-    const rim = (k, q, h, U = 0, V = 0, W = 1, H = 1) => { const a = (k / N) * Math.PI, u = s - Math.cos(a) * q, o = Math.sin(a) * q; t.vert(ax + ux * u + nx * o, base + h, -(ay + uy * u + ny * o), U, V, W, H); };
+    const spot = (k, q) => { const a = (k / N) * Math.PI, u = s - Math.cos(a) * q, o = Math.sin(a) * q; return [ax + ux * u + nx * o, -(ay + uy * u + ny * o)]; };
+    const rim = (k, q, h, U = 0, V = 0, W = 1, H = 1) => { const [px, pz] = spot(k, q); t.vert(px, base + h, pz, U, V, W, H); };
     const face = (k) => { const a = ((k + 0.5) / N) * Math.PI, u = -Math.cos(a), o = Math.sin(a); t.setNormal(ux * u + nx * o, 0, -(uy * u + ny * o)); };
     const strip = (from, upto, y0, y1, q) => { for (let k = from; k < upto; k++) { face(k); rim(k, q, y0); rim(k + 1, q, y0); rim(k + 1, q, y1); rim(k, q, y1); t.quad(); } };
     const disc = (q, h, up) => { t.setNormal(0, up, 0); for (let k = 0; k < N; k += 2) { const p = [k, k + 1, k + 2]; if (up < 0) p.reverse(); for (const i of p) rim(i, q, h); rim(N / 2, 0, h); t.quad(); } };
@@ -22,6 +24,8 @@ export function dressRounds(t, { at, r, wall, glass, door, lid }, { ax, ay, ux, 
       const H = y1 - y0, W = (upto - from) * 1.35;
       for (let k = from; k < upto; k++) { const a = (k - from) * 1.35, b = a + 1.35, q = r + 0.02; face(k); rim(k, q, y0, a, H, W, 2 * H); rim(k + 1, q, y0, b, H, W, 2 * H); rim(k + 1, q, y1, b, 2 * H, W, 2 * H); rim(k, q, y1, a, 2 * H, W, 2 * H); t.quad(); }
     };
+    solid.push(Array.from({ length: N + 1 }, (_, k) => spot(k, r)).flat());
+    entrances.push(...spot(N / 2, r));
     const low = Math.min(ground(Math.max(0, s - r) / L), ground(Math.min(L, s + r) / L)), sill = ground(s / L) + 0.05;
     paint(wall); strip(0, N, low - 1, top, r);
     paint(lid); disc(r + 0.12, top, 1); strip(0, N, top - 0.22, top, r + 0.12); disc(r + 0.12, top - 0.22, -1);

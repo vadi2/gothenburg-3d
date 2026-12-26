@@ -3,7 +3,7 @@
 // pipeline/beyond_edge.py and blocks/mistralen.py. Roofs, stair towers and balconies are read off the city's aerial photos of 2021 and 2025 (CC0), the colours of walls off the photo of 2021
 // and OpenStreetMap; docs/reference/mistralen.md says what is a guess.
 import { INDUSTRY, LAMELLA, WOOD } from '../styles.js';
-import { nameLooks, settleHouses } from './settle.js';
+import { houseAt, nameLooks, settleHouses } from './settle.js';
 
 const PANELS = ['#e4e4df'], WHITE = ['#e9e8e3'], RAIL = '#eeeeea', BLUE = '#7fa6bd', GREY = '#5c666c', DARK = '#4e585c', PALE = '#aeb5b8', BLACK = '#3a3a38', BROWN = '#86807a';
 const round1 = (v) => Math.round(v * 100) / 100, way = (deg) => [Math.cos, Math.sin].map((f) => round1(f(deg * Math.PI / 180)));
@@ -27,6 +27,13 @@ const flat = (walls, felt, more) => ({ style: INDUSTRY, walls, roof: 'flat', fel
 const storeys = (n, houses) => houses.map(([x, z, look]) => [x, z, look, undefined, undefined, undefined, n]);
 /** One look for several houses. */
 const of = (look, places) => places.map(([x, z]) => [x, z, look]);
+
+// Homes of one family each, middles as below: Byvädersgatan's odd numbers, 2 to 8, 10 to 14 and 16 to 34.
+const ROW = [[-4719.2, -1415.8], [-4706.8, -1412.2], [-4694, -1409], [-4681.5, -1405.6], [-4668.8, -1402], [-4656.3, -1399.2],
+    [-4643.4, -1395.8], [-4630.8, -1392.6], [-4618.3, -1389.1], [-4599.6, -1384.4], [-4587.4, -1380.7], [-4575.7, -1375.4], [-4564.4, -1367.5], [-4553.8, -1355.2], [-4543.7, -1343.1], [-4534.1, -1327.7], [-4523.2, -1321.3]];
+const BLACKS = [[-4669.6, -1468.5], [-4636.1, -1465.5], [-4606.1, -1456.3], [-4678.4, -1440.9]];
+const BROWNS = [[-4582.8, -1443.5], [-4621.2, -1435.7], [-4590.1, -1415.5]];
+const VILLAS = [[-4563.1, -1498.8], [-4556.6, -1443.7], [-4518.2, -1441.5], [-4536.8, -1437.7], [-4561.2, -1427.2], [-4516.1, -1415.4], [-4564.9, -1399.6], [-4520.6, -1399.3], [-4526.8, -1359], [-4508.4, -1351]];
 
 // Middle of each house (x east, z south, metres) and its look.
 export const { LOOKS, named: HOUSES } = nameLooks('mistral', [
@@ -60,25 +67,28 @@ export const { LOOKS, named: HOUSES } = nameLooks('mistral', [
   // The nursery: two slopes, the western one wider
   [-4744.2, -1476.8, low(['#8d8780'], { roof: 'gabled', sheet: '#8d8882', pitch: 0.12, tiles: 1, fresh: 1 })],
   // Byvädersgatan 1 to 33: seventeen white houses, each under one slope of dark felt
-  ...of(low(WHITE, { roof: 'lean_to', felt: '#59636a', pasted: 1, pitch: 0.1, steep: 1, falls: [-4400, -9000], fresh: 1 }), [[-4719.2, -1415.8], [-4706.8, -1412.2], [-4694, -1409], [-4681.5, -1405.6], [-4668.8, -1402], [-4656.3, -1399.2],
-    [-4643.4, -1395.8], [-4630.8, -1392.6], [-4618.3, -1389.1], [-4599.6, -1384.4], [-4587.4, -1380.7], [-4575.7, -1375.4], [-4564.4, -1367.5], [-4553.8, -1355.2], [-4543.7, -1343.1], [-4534.1, -1327.7], [-4523.2, -1321.3]]),
-  // ... and their carports, open to the street in the north
-  ...of(flat(WHITE, '#59636a', { gates: [0, 1] }), [[-4714.1, -1411.5], [-4701.6, -1407.8], [-4688.9, -1404.7], [-4676.4, -1401.2], [-4663.8, -1397.7], [-4651.2, -1394.8], [-4638.3, -1391.5], [-4625.8, -1388.2], [-4613.2, -1384.8], [-4594.4, -1380.0], [-4582.2, -1376.3], [-4570.6, -1371.0], [-4559.4, -1363.2], [-4548.6, -1351.0], [-4538.6, -1338.8], [-4528.9, -1323.3], [-4518.1, -1317.0]]),
+  ...of(low(WHITE, { roof: 'lean_to', felt: '#59636a', pasted: 1, pitch: 0.1, steep: 1, falls: [-4400, -9000], fresh: 1 }), ROW),
   // Numbers 2 to 8, black boards under grey tiles, two wings each, and their sheds
-  ...of(boards(BLACK, '#8a817a', { wings: 1 }), [[-4669.6, -1468.5], [-4636.1, -1465.5], [-4606.1, -1456.3], [-4678.4, -1440.9]]),
+  ...of(boards(BLACK, '#8a817a', { wings: 1 }), BLACKS),
   ...of(shed(BLACK, '#8a817a'), [[-4628.9, -1454.1], [-4617.6, -1451.3], [-4665.9, -1451.3]]),
   // Numbers 10 to 14, grey under red tiles
-  ...of(boards(BROWN, '#a7725e'), [[-4582.8, -1443.5], [-4621.2, -1435.7], [-4590.1, -1415.5]]),
+  ...of(boards(BROWN, '#a7725e'), BROWNS),
   ...of(shed(BROWN, '#a7725e'), [[-4643.1, -1437.3], [-4655.1, -1433.8], [-4612.8, -1413]]),
   // Numbers 16 to 34, from about 2015: white villas under pale sheet, garages between them, and a home for several at the corner
-  ...of(villa, [[-4563.1, -1498.8], [-4556.6, -1443.7], [-4518.2, -1441.5], [-4536.8, -1437.7], [-4561.2, -1427.2], [-4516.1, -1415.4], [-4564.9, -1399.6], [-4520.6, -1399.3], [-4526.8, -1359], [-4508.4, -1351]]),
+  ...of(villa, VILLAS),
   ...of(low(WHITE, { roof: 'flat', felt: PALE, fresh: 1, noPlant: 1 }), [[-4561.4, -1415.8]]),
   ...of(flat(WHITE, PALE), [[-4555.7, -1435.2], [-4517.6, -1430], [-4518.6, -1407.5]]),
   [-4526.3, -1384.2, low(WHITE, { roof: 'gabled', sheet: '#7f8587', pitch: 0.12, fresh: 1 })],
 ]);
 
+const HOMES = [...ROW, ...BLACKS, ...BROWNS, ...VILLAS];
+
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]) b.rs = LOOKS[b.look].roof; // read off the photo
+  for (const b of buildings) {
+    if (!LOOKS[b.look]) continue;
+    b.rs = LOOKS[b.look].roof; // read off the photo
+    if (houseAt(HOMES, b.r[0])) b.c = 'detached'; // the map does not say it, and the yard of a block of flats would come to them
+  }
   return found;
 }

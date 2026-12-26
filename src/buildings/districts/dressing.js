@@ -20,11 +20,11 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT); // a window of a home
 
 /**
  * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `door` counts from 1, 0 for none; `doors`: the middles of all its entrances, as parts of the wall; `mapped`: the doors of the map, from s0 to s1, in the same parts; `col` is the wall's colour,
- * `cap` a colour to work with, `closed()` sets the wall's own look without its windows.
+ * `cap` a colour to work with, `closed()` sets the wall's own look without its windows. `solid`, `entrances`: as in round-stairs.js.
  */
-export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, doors, seed, col, cap, ground, closed, mapped = [] }) {
+export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, doors, seed, col, cap, ground, closed, mapped = [], solid, entrances }) {
   if (d.kiosk) { dressKiosk(t, d.kiosk, { ax, ay, ux, uy, L, base, eaves, cap }); t.setNormal(uy, 0, ux); t.setColor(col); return; }
-  if (d.rounds) dressRounds(t, d.rounds, { ax, ay, ux, uy, L, base, eaves, floors, seed, cap, ground }); // beside its `stacks`
+  if (d.rounds) dressRounds(t, d.rounds, { ax, ay, ux, uy, L, base, eaves, floors, seed, cap, ground, solid, entrances }); // beside its `stacks`
   if (d.stacks) { dressStacks(t, d.stacks, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap }); return; }
   if (d.fronts) { dressFronts(t, d.fronts, { ax, ay, ux, uy, L, base, eaves, floors, bays, doors, seed, col, cap, ground }); return; }
   if (d.torpa) { dressTorpa(t, d.torpa, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, col, cap }); t.setNormal(uy, 0, ux); t.setColor(col); return; }
