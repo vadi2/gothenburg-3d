@@ -14,7 +14,7 @@ export default {
   init(ctx) {
     if (!ctx.outskirtsComing || !ctx.buildings) return; // no ground there
     /** The ground that these houses stand on, once the land beyond the map is there: whoever puts something on their roofs asks the same (far-yards.js). */
-    ctx.farGround = (x, z) => (onDrawnGround(x, z) ? ctx.terrain.surfaceAt : ctx.heightAt)(x, z);
+    ctx.farGround = (x, z) => (onDrawnGround(x, z) || inTheWest(x, z) ? ctx.terrain.surfaceAt : ctx.heightAt)(x, z);
     /** Outskirts waits for this before it sets down its boxes: none where one of these houses stands. */
     ctx.farHouses = ctx.load('far-houses').then(({ buildings }) => {
       for (const b of buildings) {
@@ -42,3 +42,6 @@ export default {
     }, { standard: true });
   },
 };
+
+/** From Hagen to the sea, west of the height grid: these too stand on the ground as it is drawn. */
+function inTheWest(x, z) { return x < -5008 && z > 2400; }
