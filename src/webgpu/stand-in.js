@@ -57,12 +57,14 @@ export async function createStandIn(THREE, canvas, game) {
     setPixelRatio: () => setRatio(Math.min(devicePixelRatio, 2)),
     /** Resolves when all that a picture from here needs is there: programs, and the city that the rays see. After `most` ms, anyway. For when nobody is looking: behind the loading screen, before a jump. */
     async settled(most = 60000) {
-      const { scene, camera } = game(), { casters, rays } = ours;
+      const { scene, camera } = game(), { casters, rays } = ours; let again = true;
+      casters.again();
       for (const till = performance.now() + most; performance.now() < till;) {
         scene.updateMatrixWorld(); camera.updateMatrixWorld();
         scene.onBeforeRender(renderer, scene, camera, null); casters.update(scene, camera, 0, 25); scene.onAfterRender(renderer, scene, camera);
         rays.update(2 ** 25);
-        if (!casters.busy && !ours.busy()) break;
+        // Gone through once more when all is there: only then do coarse pieces, made for this place from afar, give way to the full ones.
+        if (!casters.busy && !ours.busy()) { if (!again) break; again = false; casters.again(); }
         await new Promise((next) => { setTimeout(next, casters.busy ? 0 : 10); });
       }
       await device.queue.onSubmittedWorkDone();
