@@ -6,7 +6,7 @@ Then:  python3 -I pipeline/far_houses.py RAW_DIR DATA_DIR lists
 Outlines and eaves: the city's base map and its height model, as in measure_heights.py. Colours: its aerial photo of 2025, as in roof_colours.py. All CC0. The photo goes to RAW_DIR/west, one tile of 250 m at a time.
 The survey has no ridges, so they come off the photo: the sun stands in the south-west, and two slopes of one roof differ in brightness where they meet. See words(). Of 301 villas of Nya Varvet, Hagen, Påvelund and Guldringen
 whose roofs had been read by eye it gives 231 the same shape; most of the others are hips and wings that it takes for a plain ridge. western-villas-seen.json has what an eye saw better: docs/reference/hagen.md.
-A row has r, h, c, k, g and e as in far_houses.py, and `words`: the roof in the words of gables.js, for districts/western-villas.js.
+A row has r, h, c, k, g and e as in far_houses.py, and `words`: the roof in the words of gables.js, which districts/western-villas.js and the lists of looks beside it make a roof of.
 """
 import io, json, math, pathlib, sys, time, urllib.request
 
@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import measure_heights as heights
+from far_houses import LISTS
 import roof_colours
 
 AREAS = {  # boxes x0, z0, x1, z1, m, the same as in BUILT of src/features/outskirts.js
@@ -187,9 +188,9 @@ def main(raw, data, only=None):
         if only and name != only:
             continue
         path = here / f"{name}.json"
-        mine = {tuple(b["r"]) for b in json.loads(path.read_text())} if path.exists() else set()
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
-        others = [np.array(b["r"][0]).reshape(-1, 2) / 10 for f in ("buildings", "far-houses") for b in json.loads((data / f"{f}.json").read_text())["buildings"] if tuple(b["r"][0]) not in mine]
+        rings = [b["r"][0] for b in json.loads((data / "buildings.json").read_text())["buildings"]] + [b["r"] for f in LISTS if f != path.name and (here / f).exists() for b in json.loads((here / f).read_text())]
+        others = [np.array(r).reshape(-1, 2) / 10 for r in rings]
         taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.Point(o[0])) < 60]
         used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], {(x, z): hand for x, z, *hand in SEEN.get(name, [])}
         queue, whole = [], set()  # a roof, its corners with their heights, and what is said of it by hand; the outlines that CUT has
@@ -240,7 +241,6 @@ def main(raw, data, only=None):
             if tone:
                 b["k"] = tone
             if w is not None:
-                b["rs"] = "flat" if w == "flat" else "gabled"
                 b["words"] = w
             rows.append(b)
             used = shapely.union(used, q)

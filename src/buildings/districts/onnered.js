@@ -1,6 +1,6 @@
 // Önnered, x -6000 to -4500, z 5168 to 6760 (pipeline/onnered-north.json and onnered-south.json, by western_villas.py; in public/data/far-houses.json): 190 rows of homes, their schools, a few blocks of flats and the heating plant.
-// Outlines and eaves are the city's survey; roofs and their dormers were seen in its aerial photo of 2025. Walls, windows and doors are a guess, but for the white gables that show there. The villas between them: western-villas.js. docs/reference/hagen.md
-import { all, settleHouses } from './settle.js';
+// Outlines and eaves are the city's survey; roofs and their dormers were seen in its aerial photo of 2025. Walls, windows and doors are a guess, but for the white gables that show there. The villas between them: western-villas.js. docs/reference/onnered.md
+import { all, boxMiddle, settleHouses } from './settle.js';
 import { INDUSTRY, LAMELLA } from '../styles.js';
 
 const WHITE = '#e6e3da';
@@ -50,7 +50,7 @@ function fills(r) {
 export function settle(buildings) {
   let found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
-    if (b.c !== 'terrace' || b.words === undefined || b.look || b.r[0][1] > -51680) continue;
+    if (b.c !== 'terrace' || b.words === undefined || b.look || boxMiddle(b.r[0])[1] < 5168) continue;
     b.look = row(b);
     b.gables = b.words;
     found++;

@@ -1,10 +1,10 @@
-// Villas and rows by the hundred west of the height grid, x below -5000 (pipeline/hagen-far-west.json, by western_villas.py; in public/data/far-houses.json). Outlines and eaves are the city's survey; the shape of each roof was read off the shading in its aerial photo of 2025
+// Villas and rows by the hundred west of the height grid, x below -5000 (the lists that pipeline/western_villas.py makes; in public/data/far-houses.json). Outlines and eaves are the city's survey; the shape of each roof was read off the shading in its aerial photo of 2025
 // by a program, which agrees with the eye on three villas in four, and corrected by eye where it was clearly wrong. The walls are a guess: as many white, yellow and red ones as among the villas that show theirs (grimmered.js). docs/reference/hagen.md
 import { settleHouses } from './settle.js';
 import { LAMELLA } from '../styles.js';
 
 export const LOOKS = {
-  // Five rows of homes on a slope, one storey high, each a step behind the next and between white walls, under roofs that look flat.
+  // Rows of homes on a slope in Hagen and Påvelund, one storey high, each a step behind the next and between white walls, under roofs that look flat.
   westernStep: { style: LAMELLA, walls: ['#e6e3da'], plain: 1, roof: 'flat', cap: '#e8e6df', board: 0.3, noPlant: 1, stack: 0 },
   westernRow: { style: LAMELLA, walls: ['#e6e3da'], plain: 1, roof: 'gabled', pitch: 0.3, tiles: 1, stack: 0 },
   westernBrown: { style: LAMELLA, walls: ['#d8cfc0'], plain: 1, roof: 'gabled', pitch: 0.25, stack: 0 },

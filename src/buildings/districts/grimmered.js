@@ -1,6 +1,7 @@
 // Grimmered: villas of the 1920s to the 2020s, white and cream under orange tiles, a school of 1924 and a few rows.
 // The colour of each wall that shows was read by eye off the city's aerial photos of 2017 to 2025, which show the houses at a slant;
 // the rest is a guess (docs/reference/grimmered.md).
+import { Grid } from '../../core/spatial.js';
 import { inside } from '../shapes.js';
 import { DISTRICTS } from '../../ui/map/districts.js';
 import { ROOFS } from './grimmered-roofs.js';
@@ -163,7 +164,7 @@ export function settle(buildings, chance) {
   const edge = new Map([...EDGE, ...WEST, ...SOUTH, ...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER].map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
   const decks = new Map(DECKS.map(([x, z, colour]) => [`${x},${z}`, colour]));
   const panels = new Map([...PANELS, ...SOUTH_PANELS, ...ESTATE_PANELS, ...NORTH_WEST_PANELS, ...VILLA_PANELS, ...BLACK_ROW_PANELS, ...CORNER_PANELS].map(([x, z, fields]) => [`${x},${z}`, fields]));
-  const homes = [], garages = [];
+  const homes = new Grid(NEAR), garages = [];
   for (const b of buildings) {
     if (ROOMY.test(b.look) && b.r[0][1] < -36500) b.room = ROOM;
     if (b.look === 'grimmeredStore') b.hut = 1; // an outbuilding, though its height is not guessed by chance
@@ -186,7 +187,7 @@ export function settle(buildings, chance) {
     if (OWN_LOOK[k]) { b.look = OWN_LOOK[k]; if (b.ro === 'flat' && !seen) b.rs = 'flat'; } // read off the photo, goes before the look's gables
     const paint = OWN_LOOK[k] ? LOOKS[b.look].walls : PAINT[k] ?? WHITE, wall = paint[Math.floor(((j * 977) % 1) * paint.length)];
     if (!b.look) b.fc = wall;
-    homes.push({ x, z, wall });
+    homes.insert({ x, z, wall }, x - NEAR, z - NEAR, x + NEAR, z + NEAR);
     found++;
   }
   for (const [x, z, ...house] of WINGS) {
@@ -195,7 +196,7 @@ export function settle(buildings, chance) {
   }
   for (const { b, x, z } of garages) {
     let best = NEAR, wall = WHITE[0];
-    for (const h of homes) { const d = Math.hypot(h.x - x, h.z - z); if (d < best) { best = d; wall = h.wall; } }
+    for (const h of homes.at(x, z)) { const d = Math.hypot(h.x - x, h.z - z); if (d < best) { best = d; wall = h.wall; } }
     b.fc = wall;
   }
   return found;
