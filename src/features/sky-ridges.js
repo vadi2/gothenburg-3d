@@ -66,7 +66,8 @@ function* map(T, water, landuse, buildings) {
   const draw = (rings, colour) => {
     g.beginPath();
     for (const r of rings) {
-      for (let i = 0; i < r.length; i += 2) g.lineTo((r[i] / 10 - T.x0) * sx, (-r[i + 1] / 10 - T.z0) * sz); // dm, y north
+      g.moveTo((r[0] / 10 - T.x0) * sx, (-r[1] / 10 - T.z0) * sz); // dm, y north; without it a hole hangs on the ring before it
+      for (let i = 2; i < r.length; i += 2) g.lineTo((r[i] / 10 - T.x0) * sx, (-r[i + 1] / 10 - T.z0) * sz);
       g.closePath();
     }
     g.fillStyle = colour;

@@ -18,6 +18,8 @@ Works, shops and offices are different: by the game's own rule their floor was l
 script begin at the middle height of the ground along their walls. Ten more are built into a bank (`BANKS`, `LOWER`): they begin at the lower street and are higher by what that takes, so their roofs stay where they were.
 That they have storeys down there is a guess; the photo shows roofs only.
 
+Since 25 December the same script does Gruvgatan, Bifrost and Bosgården (T62). There the garages beside villas have a floor level with the ground before their gates; where the slope is too steep for that, 0.7 m of the wall stays free uphill.
+
 ## The works round Flöjelbergsgatan, (2660, 3530) to (2855, 3865)
 
 Off the photo of 2021, `src/buildings/districts/flojelbergsgatan.js`:
@@ -92,3 +94,22 @@ The five are in `pipeline/molndal-edge-south.json`; where they stand the game ha
 The school in the wood (2133, 4016): asphalt from its eastern wall to the edge of the court, which stands on a wall with a fence (`src/yards/traced-fences.js`). In truth the court is level and the wall over 2 m high; the ground of the game slopes there.
 
 Smaller things, off the same photo: the white shelter in the car park at (2666, 3651) (its height of 4.2 m, the posts and the glass along one side are guesses); the sawtooth hall at (2922, 4366) is pale grey with six dark ridges; the long shed at (2801, 4636) has pale sheet to the west and grey to the east; the yellow house at (2415, 3745) has pale boxes along its ridge, no windows in its roof, and five lawns between the ways to its doors (`pipeline/front_lawns.py`).
+
+## The street east of the motorway, z 3920 to 4400
+
+`src/buildings/districts/mill-street-roofs.js`, off the photo of 2021; heights by the shadows.
+
+| House | Seen | Guess |
+|---|---|---|
+| (2921, 4011), the long house | a storey more, 3.2 m, over the middle of its western side, half under darker felt; two groups of plant north and south of it | its windows |
+| (2958, 4142), the hall south of it | one grey roof in two parts, coolers at the joint. Nothing red, as the game had it | grey sheet on the walls |
+| (2958, 4097), the gatehouse | orange tiles, the ridge along it, grass on two sides | pale render |
+| (2873, 4258), the large hall | dark felt in bands from wall to wall, about 7.5 m each; a white group of plant in the middle, a row of it along the western wall | that the bands are low ridges, 0.55 m |
+| (2892, 4170) and the office at its end (2863, 4178) | a bare roof with two worn seams; the office throws a shadow 6 m longer than the hall's roof is high, so it is 14 m, not 5 | four floors |
+| (2879, 4372) | a low hipped roof, 10 m to the ridge | |
+| (2976, 4216), (2981, 4287), (2994, 4286) | plant and a pale court; vents only; a pale roof | that the court is glazed |
+
+North of the long house lies no hall but a yard for cars with a wall round it (2900, 3950). The bays before the long house are left out: the ground of the game falls 1.7 to 2.3 m over the length of a bay there.
+
+**Cars that stood as houses.** All 178 outlines under 110 m2 that are no villas, and those under 260 m2, looked at one by one on the photo: 19 lay on cars, lorries, empty bays, lawns or bare asphalt, and are `gone` in
+`pipeline/molndal-edge-sheds.json`; two garages stood 2 and 4 m beside their roofs and are `moved`.

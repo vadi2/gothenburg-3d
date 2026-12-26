@@ -65,7 +65,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
  * their length along (sin rot, cos rot), and how many there are of each sort.
  */
 export function* placeRows(ctx) {
-  const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, 'plot-edges': {}, 'garden-steps': {}, 'garden-paving': { areas: [], paved: [] }, 'garden-bushes': { bushes: [] }, 'beyond-rails': { tracks: [] } });
+  const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, soil: { brush: [] }, 'plot-edges': {}, 'garden-steps': {}, 'garden-paving': { areas: [], paved: [] }, 'garden-bushes': { bushes: [] }, 'beyond-rails': { tracks: [] } });
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
   const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, court: 0, koloni: 0, seat: 0, bush: 0, survey: 0 };
@@ -115,7 +115,7 @@ export function* placeRows(ctx) {
     // All of these must hold, in whatever order: what costs next to nothing is asked first.
     for (const s of SQUARES) if (x > s[0] && x < s[2] && z > s[1] && z < s[3]) return false;
     if (ctx.terraceAt?.(x, z) || byPlanks(x, z) || onSlipway(x, z)) return false; // the stone floor of a landmark, the planks at Lindholmen's dock
-    if (ctx.farLineAt?.(x, z)) return false; // the streets, hedges and beds of outskirts.js, but for those in its strips with real houses
+    if (ctx.farLineAt?.(x, z, true)) return false; // the streets, hedges and beds of outskirts.js
     if (ctx.baysAt?.(x, z)) return false; // parking bays, and the asphalt round them
     if (ctx.farPaved?.(x, z)) return false; // the car parks, yards and courts of far-yards.js
     if (isClear(x, z)) return false; // the paths and yards of outskirts-clear.js
@@ -215,7 +215,7 @@ export function* placeRows(ctx) {
     yield;
   }
   yield* placePark(data.roads.segments, { free, crowded, add });
-  yield* placeThickets({ crowded, add, free: (x, z, room, cling) => free(x, z, room, 0, false, true, cling) });
+  yield* placeThickets({ brush: data.soil.brush, crowded, add, free: (x, z, room, cling) => free(x, z, room, 0, false, true, cling) });
   yield* placeCourtPlants(data.landuse.landuse, { free, crowded, along, add, blocked: ctx.blockedAt });
 
   const others = (x, z) => OTHERS.some(([a, c, d, f]) => x > a && x < d && z > c && z < f);
@@ -226,7 +226,10 @@ export function* placeRows(ctx) {
   });
   yield* openGates(plots.villas, rows, taken, doors, spot);
   const trunk = (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r);
-  const gardens = yield* placeGardens(ctx, plots, { along, add, crowded, hedged, free, rows, lawn, trunk, occupy });
+  const graves = new Grid(40); // a garden ends at the wall of a cemetery
+  for (const l of data.landuse.landuse) if (l.c === 'cemetery' || l.c === 'grave_yard') { const r = flatToXZArray(l.r[0]), b = ringBounds(r); graves.insert(r, b.minx, b.minz, b.maxx, b.maxz); }
+  const garden = (x, z) => lawn(x, z) && !graves.at(x, z).some((r) => pointInRing(x, z, r));
+  const gardens = yield* placeGardens(ctx, plots, { along, add, crowded, hedged, free, rows, lawn: garden, trunk, occupy });
   gardens.path.push(...shopSlabs);
   yield* placeRowGardens(ctx, { crowded, free }, gardens);
   for (const [x, z, rot] of [...ROW_TABLES, ...YARD_TABLES]) if (!ctx.blockedAt(x, z) && !hedged(x, z, 1.4, true)) gardens.table.push({ x, z, rot, luck: hash(x, z, 6) });
@@ -342,8 +345,8 @@ export function* placeRows(ctx) {
     }
   }
 
-  // Beds with a rim where a yard is paved.
-  const sites = data.landuse.landuse.filter((l) => l.c === 'construction' || l.c === 'brownfield').map((l) => { const ring = flatToXZArray(l.r[0]); return { ring, b: ringBounds(ring) }; });
+  // Beds with a rim where a yard is paved, but none on a building site or in a railway yard (pipeline/rail_yards.py).
+  const sites = data.landuse.landuse.filter((l) => l.c === 'construction' || l.c === 'brownfield' || l.yard === 24).map((l) => { const ring = flatToXZArray(l.r[0]); return { ring, b: ringBounds(ring) }; });
   const onSite = (x, z) => sites.some(({ ring, b }) => x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, ring));
   const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z) && !onSite(x, z), crowded, add, skip: (x, z) => ctx.indoors?.(x, z) || x > MARKET[0] && x < MARKET[2] && z > MARKET[1] && z < MARKET[3] || Math.hypot(x - KUGGEN_MIDDLE[0], z - KUGGEN_MIDDLE[1]) < 55 }); // photos show none round Kuggen
   return { rows, count, gardens, planters, rocks, steps: steps.rows };

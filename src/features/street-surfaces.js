@@ -279,6 +279,9 @@ const COMMON = (deep) => /* glsl */`
       // Here and there a rusty stone or one that is nearly black.
       colour *= mix(vec3(1.0), mix(vec3(1.0), vec3(1.1, 0.96, 0.88), smoothstep(0.62, 0.7, mixed.y)) * (1.0 - 0.24 * smoothstep(0.66, 0.78, mixed.z)), 1.0 - smoothstep(0.02, 0.08, fwidth(vStreet.x) + fwidth(vStreet.y)));
       slabs = vec3(0.36, 0.35, 0.335);
+    } else { // all other squares: grey granite with some pink, in the sun #aaa095 (docs/reference/browser-finds.md), hardly paler than old asphalt
+      colour = mix(vec3(0.216, 0.202, 0.186), vec3(0.28, 0.246, 0.217), texture2D(noise, at * 1.1).x);
+      slabs = vec3(0.34, 0.33, 0.315);
     }
     // Rows laid by hand wander: up to 9 cm to either side within some metres. The slabs between them lie straight.
     vec2 rows = dark ? at : at + vec2(0.0, 0.024 * sin(at.x * 1.7 + 2.0 * sin(at.y * 0.23)) + 0.013 * sin(at.x * 3.1 + at.y * 0.4));
@@ -356,22 +359,20 @@ const COMMON = (deep) => /* glsl */`
     vec3 damp = pink ? vec3(0.4, 0.3, 0.22) : vec3(0.255, 0.235, 0.205), dry = pink ? vec3(0.56, 0.43, 0.325) : vec3(0.36, 0.335, 0.295);
     return mix(damp, dry, smoothstep(0.3, 0.65, 0.65 * far.x + 0.35 * mid.y)) * (0.42 + 0.6 * grain) * (0.92 + 0.16 * mid.z);
   }
-  // A courtyard among old houses: trodden gravel, grey-brown, damp and mossy in places, or setts with grit over them.
+  // A courtyard among old houses: rolled gravel of one tone, a little darker where it stays damp, or setts with grit and moss in the joints.
+  // The dark is wide and soft, without an edge: from the air a yard is even ground, and stains with an outline look like camouflage.
   vec3 court(vec3 code) {
-    vec4 far = textureLod(noise, vStreet * 0.017, 0.0), mid = textureLod(noise, vStreet * 0.07, 0.0), fine = texture2D(noise, vStreet * 0.31);
-    float damp = smoothstep(0.42, 0.62, 0.55 * far.y + 0.3 * mid.z + 0.15 * fine.y), moss = smoothstep(0.5, 0.66, 0.6 * mid.x + 0.4 * far.z);
-    vec3 c = mix(vec3(0.3, 0.262, 0.212), vec3(0.205, 0.178, 0.143), damp) * (0.42 + 0.6 * asphalt(0.0, 2)) * (0.86 + 0.28 * fine.x);
-    c = mix(c, vec3(0.13, 0.145, 0.06) * (0.6 + 0.7 * fine.z), 0.42 * moss * damp);
-    float setts = code.r > 0.96 ? smoothstep(0.6, 0.5, 0.5 * mid.w + 0.35 * far.x + 0.15 * fine.y) : 0.0;
-    if (setts > 0.0) {
-      float t = (code.b - 0.3) * 15.708, on = photoOn * photoReady(3);
-      vec2 dir = vec2(cos(t), sin(t)), at = vec2(dot(vStreet, vec2(-dir.y, dir.x)), dot(vStreet, dir)) * 0.4167;
-      vec3 tone = vec3(0.4 + 0.85 * (on < 1.0 ? texture2D(pattern, at).b : 1.0));
-      if (on > 0.0) tone = mix(tone, SETTS * lay(3, at * 2.4, dir), on);
-      vec3 stone = mix(vec3(0.25, 0.235, 0.215), vec3(0.3, 0.26, 0.22), texture2D(noise, at * 1.1).x) * tone * (0.7 + 0.35 * far.x + 0.3 * mid.y);
-      c = mix(c, mix(stone, vec3(0.13, 0.15, 0.06), 0.5 * moss * smoothstep(0.85, 0.45, tone.g)), setts);
-    }
-    return c;
+    vec4 far = textureLod(noise, vStreet * 0.011, 0.0), mid = textureLod(noise, vStreet * 0.05, 0.0), fine = texture2D(noise, vStreet * 0.31);
+    float damp = smoothstep(0.25, 0.85, 0.6 * far.y + 0.3 * mid.z + 0.1 * fine.y), shade = 0.92 + 0.16 * fine.x;
+    vec3 grit = mix(vec3(0.296, 0.262, 0.217), vec3(0.232, 0.204, 0.168), damp) * shade;
+    if (code.r < 0.96) return grit * (0.42 + 0.6 * asphalt(0.0, 2));
+    float t = (code.b - 0.3) * 15.708, on = photoOn * photoReady(3);
+    vec2 dir = vec2(cos(t), sin(t)), at = vec2(dot(vStreet, vec2(-dir.y, dir.x)), dot(vStreet, dir)) * 0.4167;
+    vec3 tone = vec3(0.4 + 0.85 * (on < 1.0 ? texture2D(pattern, at).b : 1.0));
+    if (on > 0.0) tone = mix(tone, SETTS * lay(3, at * 2.4, dir), on);
+    vec3 stone = mix(vec3(0.25, 0.235, 0.215), vec3(0.285, 0.255, 0.222), texture2D(noise, at * 1.1).x) * tone * mix(1.06, 0.84, damp) * shade;
+    float joint = smoothstep(0.85, 0.45, tone.g);
+    return mix(stone, mix(grit * 0.6, vec3(0.13, 0.15, 0.06), smoothstep(0.35, 0.7, 0.6 * mid.x + 0.4 * far.z)), 0.45 * joint);
   }
   // Building sites and cleared land: crushed granite, reddish or grey, rolled by lorries, pale where they drive, dark where water stood, with weeds at the edges of that.
   vec3 clearedLand(float reddish) {
@@ -379,6 +380,7 @@ const COMMON = (deep) => /* glsl */`
     float wet = smoothstep(0.52, 0.76, 0.6 * far.y + 0.3 * mid.z + 0.1 * fine.y), driven = smoothstep(0.32, 0.7, 0.55 * mid.x + 0.45 * far.x);
     vec3 c = reddish > 0.3 ? mix(vec3(0.262, 0.207, 0.176), vec3(0.318, 0.258, 0.225), driven) : mix(vec3(0.215, 0.205, 0.188), vec3(0.262, 0.253, 0.236), driven);
     c *= (0.4 + 0.62 * asphalt(0.0, 2)) * (0.84 + 0.3 * fine.x) * (1.0 - 0.3 * wet);
+    if (reddish < 0.15) c *= 0.72; // between railway tracks: two thirds as bright as a street in the sun, on the aerial photo
     float weeds = smoothstep(0.6, 0.7, 0.5 * far.w + 0.3 * mid.w + 0.2 * fine.z) * smoothstep(0.4, 0.6, fine.w);
     return mix(c, vec3(0.16, 0.165, 0.075) * (0.7 + 0.6 * fine.z), 0.6 * weeds * (1.0 - driven));
   }

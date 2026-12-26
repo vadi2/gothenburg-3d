@@ -1,4 +1,4 @@
-"""What was traced by eye in the gardens of Toltorp, where no survey reaches (T62: the western half; T63: in the eastern one the terraces, and the villas under the rock): hedges, fences, walls, drives, patios and pools.
+"""What was traced by eye in the gardens of Toltorp, where no survey reaches (T62: the western half; T63: in the eastern one the terraces, the villas under the rock and south of it, and gardens in the north): hedges, fences, walls, drives, patios and pools.
 
 Usage: python3 -I pipeline/toltorp_yards.py [DATA_DIR [NAME...]]    (default: public/data and all LISTS; with names the others stay as they are; after plot_edges.py and garden_paving.py; twice changes nothing)
 Source: the city's aerial photo of 2021 (Ortofoto, CC0), see docs/reference/toltorp.md.
@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 import pack
 from plot_edges import text
 
-LISTS = {"Toltorp west": "toltorp-yards.json", "Toltorp terraces": "toltorp-terraces-yards.json", "Toltorp under the rock": "toltorp-rock-yards.json"}  # their names also stand in TRACED in plot_edges.py
+LISTS = {"Toltorp west": "toltorp-yards.json", "Toltorp terraces": "toltorp-terraces-yards.json", "Toltorp under the rock": "toltorp-rock-yards.json", "Toltorp far villas": "toltorp-far-yards.json", "Toltorp east": "toltorp-east-yards.json", "Toltorp south-east": "toltorp-south-east-yards.json", "Toltorp north-east": "toltorp-north-east-yards.json"}  # their names also stand in TRACED in plot_edges.py
 WALL = 6  # dm: how high a wall stands over the ground, a guess
 LEAST = 400  # dm2 of paving
 HOUSE, POOL = 1, 3  # dm between paving and what stands in it
