@@ -334,6 +334,8 @@ def main(raw, out):
         rows = json.loads((out / "bays.json").read_text(encoding="utf-8"))["rows"] if (out / "bays.json").exists() else []
         solid = street_widths.rings(blds, water)
         street_widths.lanes(segs, layout[0])
+        road_widths.ramp_lanes(segs, layout[0])
+        road_widths.fix(segs)  # again: now it knows the lanes of the ramps
         _, along = street_middles.fix(segs, layout[1], solid, rows)
         street_widths.fix(segs, *layout, solid, rows)
         busways.fix(segs, *layout)

@@ -561,7 +561,7 @@ export default {
         if (!n) { removeVehicle(v); return; } // end of the network (map edge, tunnel mouth)
         for (const h of v.held) if (h.crossing === v.lane.to.crossing) h.entered = true;
         v.lane.vehicles.splice(v.lane.vehicles.indexOf(v), 1);
-        v.sideBefore = v.side; v.side = n.ramp ? rampSide(n) : sideOn(v, n);
+        v.sideBefore = v.side; v.side = n.ramp && (n.highway || !n.wide) ? rampSide(n) : sideOn(v, n); // on a city ramp of several lanes it stays in its own
         v.s -= v.lane.length; v.prev = v.lane; v.lane = n;
         if (n.ramp || v.prev.ramp) v.changing = true;
         if (n.highway) { v.off = v.prev.highway ? v.off + v.prev.offset - n.offset : laneOffset(v) + v.slide; v.slide = 0; } // there `off` glides
@@ -1129,14 +1129,15 @@ function makeLane(g, xz, from, to) {
   }
   const length = cum[n / 2 - 1], width = roadWidth(g.seg);
   // Two lanes side by side; a wider highway has a third between them. Roundabouts have no `ow`, but often their number of lanes.
-  const highway = isHighway(g.seg) && highwayLanes(g.seg), abreast = g.seg.ow || g.seg.ln ? laneCount(g.seg) : width >= 10 ? 2 : 1, wide = !!highway || (g.oneway && abreast > 1);
+  // On a highway's ramp of two lanes everybody keeps to the right one: there is nobody to change lanes with.
+  const highway = isHighway(g.seg) && highwayLanes(g.seg), fast = g.c === 'motorway' || g.c === 'trunk', keep = fast && isRamp(g.seg), abreast = keep ? 1 : g.seg.ow || g.seg.ln ? laneCount(g.seg) : width >= 10 ? 2 : 1, wide = !!highway || (g.oneway && abreast > 1);
   return {
     xz, cum, from, to, cls, length, bridge: g.bridge, seg: g.seg, name: g.name, wide,
-    offset: highway ? highway.off : g.oneway ? 0 : driveAt(g.seg), shift: 0, // shift: see offsetAt
+    offset: highway ? highway.off : keep && laneCount(g.seg) === 2 ? width / 4 - 0.3 : g.oneway ? 0 : driveAt(g.seg), shift: 0, // shift: see offsetAt
     laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width * (abreast - 1) / (2 * abreast) : 0,
     mid: highway ? (highway.lanes === 3 ? 0 : null) : wide && abreast > 2 ? (abreast % 2 ? 0 : width / (2 * abreast)) : null, // the lane between the outer two, m to the right of the middle (of four, the right one of the inner two); null = there is none
     ramp: isRamp(g.seg), ring: !!g.roundabout, half: width / 2,
-    lanes: highway ? highway.lanes : 0, highway: g.c === 'motorway' || g.c === 'trunk', // including their ramps
+    lanes: highway ? highway.lanes : 0, highway: fast, // including their ramps
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
     room: undefined, free: null,             // between the walls, see walls.js
     stopBack: null,                          // see stopLine
@@ -1582,10 +1583,14 @@ function forkSide(n) {
 }
 
 const P0 = {}, P1 = {}, P2 = {}, E = {}, BESIDE = {};
-/** Where v should drive now, in metres to the right of the middle of its lane. The end of a ramp bends towards the lane it joins. */
+/** Where v should drive now, in metres to the right of the middle of its lane. The end of a ramp bends towards the lane it joins,
+ * and to the middle before it goes on with a single lane. */
 function laneOffset(v) {
   const l = v.lane, n = v.route[0];
-  if (l.highway && l.ramp) return n?.lanes && l.length - v.s < TAPER ? n.offset + n.laneGap * rampSide(l) : 0;
+  if (l.highway && l.ramp) {
+    if (!n?.highway || l.length - v.s >= TAPER) return 0;
+    return n.lanes ? n.offset - l.offset + n.laneGap * rampSide(l) : Math.min(0, n.offset - l.offset);
+  }
   return l.laneGap * v.side;
 }
 /** Where vehicles drive on l, m to the right of its middle. */
