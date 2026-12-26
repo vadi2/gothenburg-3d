@@ -492,8 +492,8 @@ async function plantHedges(ctx, data, near, unhedged, clear, pause) {
   for (const [s, kind, mapped] of mappedLines(data)) {
     if (kind !== HEDGE) continue;
     const beside = mapped.some(([x, z]) => near(x, z));
-    if (!beside && !hedgeTile(...mapped[0])) continue;
-    // The real hedges farther out are clear of streets, drives and houses already: pipeline/far_hedges.py and far_drives.py.
+    if (!beside && !mapped.some((p) => hedgeTile(...p))) continue;
+    // The real hedges farther out stop at streets and houses already: pipeline/far_hedges.py.
     const gone = !beside ? unhedged : (x, z) => unhedged(x, z) || byRoad(ctx, x, z) || clear.onWay(x, z, 0.5) || clear.paved(x, z) || !!ctx.blockedAt(x, z) || clear.taken(x, z, ...along(mapped, x, z));
     const fine = dense(mapped, 1), parts = fine.some((p) => gone(...p)) ? shown(fine, gone).filter((part) => lengthOf(part) > STUB).map(corners) : [mapped];
     left.set(s, parts);
