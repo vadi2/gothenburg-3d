@@ -28,7 +28,11 @@ def bed(a, b, near, far):
 def main(data):
     path = data / "landuse.json"
     layer = json.loads(path.read_text())
-    outline = lambda o: Polygon(list(zip((v / 10 for v in o["r"][0][::2]), (v / 10 for v in o["r"][0][1::2]))))
+
+    def outline(o):
+        r = [v / 10 for v in o["r"][0]]
+        return Polygon(list(zip(r[::2], r[1::2])))
+
     ours = [o for o in layer["landuse"] if o["c"] in ("pedestrian", "flowerbed") and PAVED.contains(outline(o).buffer(-0.2))]
     new = [{"r": [dm(PAVED.exterior.coords[:-1])], "c": "pedestrian"}] + [{"r": [dm(bed(*b).exterior.coords[:-1])], "c": "flowerbed"} for b in BEDS]
     layer["landuse"] = [o for o in layer["landuse"] if o not in ours] + new

@@ -78,11 +78,11 @@ assert(Math.min(...heights) < -0.1 && Math.abs(Math.max(...heights) - POST.high 
 const turned = (nx, nz) => [nx * Math.cos(POST.rot) + nz * Math.sin(POST.rot), -nx * Math.sin(POST.rot) + nz * Math.cos(POST.rot)];
 assert(turned(0, 1).every((v) => v > 0.5) && turned(1, 0)[0] > 0.5 && turned(1, 0)[1] < -0.5);
 // Vasaplatsen
-const highest = (mean, max) => max, about = (r, n) => Float64Array.from({ length: 2 * n }, (_, i) => (i % 2 ? BASIN.z : BASIN.x) + r * (i % 2 ? Math.sin : Math.cos)(((i >> 1) * 2 * Math.PI) / n));
+const highest = (mean, max) => max, about = (r, n) => Float64Array.from(Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return [BASIN.x + r * Math.cos(a), BASIN.z + r * Math.sin(a)]; }).flat());
 const foot3 = pillarFoot(), basinRoom = room(BASIN.x, BASIN.z, false) - BASIN.r, pillarRoom = Math.min(...[0, 2, 4, 6, 8, 10].map((i) => room(foot3[i], foot3[i + 1])));
 assert(basinRoom > 0.8, `the basin reaches to ${basinRoom.toFixed(2)} m from the middle of a path`); // paving on both sides of the path there
 assert(pillarRoom > 0.5, `the monument reaches to ${pillarRoom.toFixed(2)} m from a path`);
-const corner = foot3.reduce((m, v, i) => (i % 2 ? m : Math.max(m, v)), -Infinity) - PILLAR.x;
+const corner = Math.max(...foot3.filter((_, i) => i % 2 === 0)) - PILLAR.x;
 assert(corner > 1.4 && corner < 1.8, 'no corner of the monument points east');
 const rim = shape(BASIN, about(BASIN.r + 0.05, 24), buildRim, highest), [bowl, pools] = [buildBowl, buildPools].map((build) => shape(BASIN, Float64Array.of(BASIN.x, BASIN.z), build, () => rim.ground)), pillar = shape(PILLAR, foot3, buildPillar, highest);
 for (const [name, { ground, pos }, ring, high] of [['basin', rim, about(BASIN.r, 24), BASIN.over], ['monument', pillar, foot3, PILLAR.high]]) {

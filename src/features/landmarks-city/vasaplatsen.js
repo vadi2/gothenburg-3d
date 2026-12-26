@@ -63,22 +63,14 @@ const sides = (face, cut) => [0, 1, 2].flatMap((k) => {
 });
 
 export function buildPillar(p, drop) {
-  const f = facade(p), solid = (hex, rings) => { // rings: [height, corners], from the bottom up
-    for (let k = 0; k + 1 < rings.length; k++) {
-      const [y0, a] = rings[k], [y1, b] = rings[k + 1], n = a.length;
-      for (let i = 0; i < n; i++) {
-        const j = (i + 1) % n, [A, B, D, E] = [[a[i][0], y0, a[i][1]], [a[j][0], y0, a[j][1]], [b[j][0], y1, b[j][1]], [b[i][0], y1, b[i][1]]];
-        f.quad(hex, A, B, D, E, [a[i][0] + a[j][0], (Math.hypot(...a[i]) - Math.hypot(...b[i])) / Math.max(0.01, y1 - y0), a[i][1] + a[j][1]]);
-      }
-    }
-  };
+  const f = facade(p), solid = (hex, rings) => rings.slice(1).forEach(([y, ring], k) => f.slope(rings[k][1], ring, rings[k][0], y, hex)); // rings: [height, corners], from the bottom up
   const { high } = PILLAR, top = high - 0.5;
   solid(PLINTH, [[-drop - 0.4, sides(2.5, 0.3)], [0.14, sides(2.5, 0.3)], [0.16, sides(2.46, 0.29)], [0.161, sides(1.94, 0.29)]]);
   solid(PLINTH, [[0.1, sides(1.9, 0.29)], [0.92, sides(1.86, 0.29)], [0.95, sides(1.8, 0.28)], [0.951, sides(1.36, 0.27)]]);
   solid(PINK, [[0.9, sides(1.34, 0.27)], [top - 0.07, sides(0.53, 0.2)], [top, sides(0.44, 0.17)], [top + 0.01, sides(0.22, 0.06)], [high, sides(0.004, 0.002)]]);
   // What is cut into the foot, on the side towards the crossing in the north
-  const a = -Math.PI / 3, n = [Math.cos(a), Math.sin(a)], q = sides(1.9, 0.29).reduce((m, [x, z]) => Math.max(m, x * n[0] + z * n[1]), 0) + 0.006;
-  const P = (y0) => (u, v, d) => [n[0] * (q - (y0 + v) * 0.014 + d) + n[1] * u, y0 + v, n[1] * (q - (y0 + v) * 0.014 + d) - n[0] * u];
+  const a = -Math.PI / 3, n = [Math.cos(a), Math.sin(a)], q = (1.9 + 2 * 0.29) / Math.sqrt(12) + 0.006; // m from the middle to the face
+  const P = (y0) => (u, v, d) => { const y = y0 + v, o = q - y * 0.014 + d; return [n[0] * o + n[1] * u, y, n[1] * o - n[0] * u]; }; // the face leans in
   [['TORGNY SEGERSTEDT', 0.0125], ['DE FRIA FÅGLARNA PLÖJA SIN VÄG', 0.0098], ['GENOM RYMDEN. MÅNGA AV DEM NÅ', 0.0098], ['KANSKE EJ SITT FJÄRRAN MÅL.', 0.0098], ['STOR SAK I DET. DE DÖ FRIA.', 0.0098]]
     .forEach(([words, size], i) => capitals(f, P(0.78 - (i ? 0.03 : 0) - i * 0.115), words, size, 0, WORDS));
   f.done();
