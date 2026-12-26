@@ -31,6 +31,7 @@ import * as pathDoors from './path-doors.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
 import * as danaplatsen from './danaplatsen.js';
+import * as tynnered from './tynnered.js';
 import * as kortedala from './kortedala.js';
 import * as kviberg from './kviberg.js';
 import * as kubhusen from './kubhusen.js';
@@ -314,6 +315,7 @@ const DISTRICTS = [
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
   kortedala,
+  tynnered,
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
   grimmeredAnnexes,
   grimmeredSolar,
