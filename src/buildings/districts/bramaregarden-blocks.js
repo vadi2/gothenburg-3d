@@ -1,11 +1,11 @@
-// The courtyard blocks round Kvilletorget, house by house: cut in pipeline/blocks/bramaregarden.py. Walls: the air photo in the city's plan for Väderkvarnsgatan and what the
+// The courtyard blocks round Kvilletorget, house by house: cut in pipeline/blocks/bramaregarden.py and bramaregarden_south.py. Walls: the air photo in the city's plan for Väderkvarnsgatan and what the
 // aerial photo of 2025 shows of the fronts that face north. Tiles, dormers and seams: that aerial photo. A front that neither shows has the colour of its house's other side.
 import { LAMELLA, LANDSHOVDING } from '../styles.js';
 import { houseAt, nameLooks, settleHouses } from './settle.js';
 
 const YELLOW = '#dfc67c', STRAW = '#ddd0a4', OCHRE = '#cfa95c', BLUE = '#b7c3ca', MINT = '#b3c9b7', WHITE = '#e4e1d8', BEIGE = '#d8c79c', SAGE = '#a7ab99', PINK = '#d9a29c', CLAY = '#b87a68', RED = '#87403b', RED_FOOT = '#a3685a', FACTORY = '#c2a670';
-const ORANGE = '#b88468', BRIGHT = '#c67a4e', BROWN = '#6b4f45', DUN = '#7d6b60', SALMON = '#b38d7c', GREY = '#716a64';
-const TIN = '#8f5650', ROSE = '#a98a86', SLATE = '#80888b', DARK = '#7c4d47';
+const ORANGE = '#b88468', BRIGHT = '#c67a4e', BROWN = '#6b4f45', DUN = '#7d6b60', SALMON = '#b38d7c', GREY = '#716a64', LINK = '#b0705a', WINE = '#a4655c', VIOLET = '#75626a';
+const TIN = '#8f5650', ROSE = '#a98a86', SLATE = '#80888b', DARK = '#7c4d47', RUST = '#b0604c';
 
 // The middle of the box around each house (metres east and south), its walls, its tiles; `yard`: [east, north] towards it and its colour there; `foot`: its ground floor; `wing`: a cross wing with a roof of its own, `past`: the long roof runs on past it; `high`: its eaves in decimetres, where the block was not cut. Then the sheet of its dormers and each of them: x, z, windows side by side if more than one.
 const HOUSES = [
@@ -68,6 +68,44 @@ const HOUSES = [
   [-1120, -1092, PINK, SALMON],
   [-1158, -1101, YELLOW, GREY, {}, DARK, [-1167.6, -1110.9], [-1168.7, -1107.8], [-1169.2, -1105.5], [-1170.2, -1102.8], [-1171, -1100.5], [-1171.8, -1098], [-1154.4, -1109.5], [-1155.2, -1107.1], [-1156.3, -1103.8], [-1157.2, -1100.8], [-1155.9, -1097.5], [-1154.0, -1096.6], [-1148.9, -1094.0], [-1146.7, -1092.9], [-1166.6, -1091.7], [-1164.5, -1090.7], [-1160.6, -1088.6], [-1158.7, -1087.6], [-1151.4, -1083.7]],
   [-1131, -1159, SAGE, ORANGE, { foot: RED_FOOT, whole: 1, high: 99 }], // the green block, painted anew after the air photo was taken: a photo of 2021
+  // South of the square: the block shaped like a V, from its eastern corner round by the south
+  [-1251, -1043, YELLOW, DUN, {}, TIN, [-1254.9, -1027.3]],
+  [-1265, -1023, STRAW, BRIGHT, {}, TIN, [-1269.8, -1024.7], [-1264.5, -1017.0], [-1259.9, -1021.9]],
+  [-1283, -1011, YELLOW, VIOLET, {}, VIOLET, [-1297.8, -1021.7], [-1294.1, -1006.7], [-1273.7, -1007.4]],
+  [-1292, -1044, STRAW, WINE, { high: 110 }, WINE, [-1293.7, -1062.1], [-1294.6, -1057.4], [-1294.9, -1052.9]],
+  [-1282, -1076, STRAW, WINE, { high: 110 }],
+  [-1266, -1063, WHITE, ORANGE, {}, SLATE, [-1265.5, -1069.2, 2], [-1263.0, -1066.8, 2], [-1259.0, -1062.9, 2]],
+  // North of that, on the slope
+  [-1276, -1107, WHITE, GREY, {}, ROSE, [-1276.8, -1110.6, 3], [-1288.5, -1117.2, 2], [-1288.9, -1113.3, 2], [-1287.3, -1108.7], [-1281.5, -1103.1]],
+  [-1265, -1140, WHITE, BROWN, {}, TIN, [-1286.7, -1134.0, 2], [-1287.2, -1129.4, 2], [-1287.6, -1126.0, 2], [-1279.1, -1125.9, 2], [-1282.3, -1142.7], [-1275.8, -1145.3], [-1273.8, -1146.1], [-1272.8, -1137.7], [-1270.5, -1138.4]],
+  [-1237, -1124, WHITE, DUN],
+  [-1214, -1101, WHITE, ORANGE],
+  [-1242, -1079, WHITE, ORANGE],
+  [-1217, -1079, WHITE, LINK],
+  // The closed block east of the V, from its northern corner round by the west
+  [-1223, -1021, WHITE, ORANGE, {}, TIN, [-1237.7, -1026.6, 2], [-1231.1, -1033.5, 2], [-1231.2, -1020.9, 2]],
+  [-1242, -1016, YELLOW, BRIGHT, {}, TIN, [-1245.0, -1018.7], [-1249.5, -1013.8]],
+  [-1252, -1005, YELLOW, BRIGHT, {}, TIN, [-1254.5, -1008.5]],
+  [-1260, -985, STRAW, DUN],
+  [-1232, -958, STRAW, BRIGHT],
+  [-1206, -971, BEIGE, SALMON, {}, TIN, [-1203.8, -979.3, 2], [-1214.5, -967.9, 2]],
+  [-1196, -996, YELLOW, DUN, {}, RUST, [-1210.1, -1005.3, 3], [-1207.1, -1002.5, 2], [-1204.3, -999.7, 2], [-1201.1, -996.7, 3], [-1196.8, -992.6, 2], [-1196.6, -986.9, 2]],
+  // The one next to it by Lundbyleden, the same way round
+  [-1168, -966, WHITE, DUN],
+  [-1187, -951, WHITE, SALMON, {}, TIN, [-1185.2, -958.2], [-1188.0, -955.1], [-1190.7, -952.2], [-1193.4, -949.4], [-1196.1, -946.6], [-1197.8, -944.7]],
+  [-1201, -930, STRAW, DUN, {}, TIN, [-1203.7, -938.4], [-1208.8, -933.0]],
+  [-1187, -912, WHITE, BRIGHT, {}, TIN, [-1196.3, -915.8, 3], [-1191.7, -911.4, 3], [-1187.5, -907.6, 3], [-1183.2, -903.5, 3], [-1190.3, -921.8, 2], [-1183.7, -915.5, 2]],
+  [-1167, -898, WHITE, BRIGHT, {}, TIN, [-1179.1, -899.6, 4], [-1171.9, -892.8, 4], [-1162.6, -891.8, 4], [-1159.3, -895.4, 2], [-1155.4, -899.6, 2], [-1173.6, -905.9, 3]],
+  [-1147, -914, WHITE, DUN],
+  [-1133, -935, WHITE, DUN, {}, RUST, [-1136.1, -947.1, 2]],
+  [-1149, -954, WHITE, SALMON, {}, RUST, [-1152.8, -963.1, 2], [-1150.6, -960.9, 2], [-1148.0, -958.5, 2], [-1144.8, -955.5, 2], [-1142.3, -953.0, 2], [-1139.6, -950.4, 2], [-1158.0, -956.1, 2], [-1154.7, -953.0, 2], [-1151.0, -949.4], [-1149.0, -947.5], [-1145.2, -943.9, 3]],
+  // The one with a gap to the street, the same way round
+  [-1124, -1012, WHITE, ORANGE, {}, ROSE, [-1122.4, -1006.6, 2], [-1119.2, -1003.6, 2]],
+  [-1146, -988, WHITE, BRIGHT],
+  [-1123, -960, WHITE, ORANGE, {}, SLATE, [-1139.6, -969.7], [-1137.1, -967.3], [-1134.2, -964.6], [-1131.4, -962.0], [-1128.8, -959.5], [-1126.1, -956.8], [-1123.5, -954.3], [-1120.7, -951.7]],
+  [-1102, -963, WHITE, SALMON],
+  [-1091, -980, WHITE, BRIGHT, {}, TIN, [-1099.2, -984.8, 3], [-1096.7, -982.5, 2], [-1092.6, -990.6, 2], [-1088.8, -986.6, 2], [-1085.9, -983.8, 2], [-1087.9, -971.3, 2], [-1082.7, -976.9, 2]],
+  [-1107, -998, WHITE, ORANGE, {}, ROSE, [-1113.9, -998.6, 3], [-1105.5, -990.8, 3]],
 ];
 
 const SLOPE = [8, 0.7, 4.4]; // the roofs run on over the next house and round the corners
