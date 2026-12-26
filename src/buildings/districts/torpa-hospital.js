@@ -7,7 +7,7 @@ import { nameLooks, settleHouses } from './settle.js';
 const ward = (more) => ({ style: STONE, seed: 40, walls: ['#e9e4d6'], roof: 'hipped', pitch: 0.85, tiles: 1, felt: '#d2824f', lights: 0.2, ...more });
 const terrace = { style: STONE, walls: ['#e9e4d6'], roof: 'flat', felt: '#d5d3c6', cap: '#e6e3d8' };
 const shed = { style: LAMELLA, plain: 1, walls: ['#e6e0cf'], roof: 'gabled', pitch: 0.3, sheet: '#c4745f', stack: 0, lights: 0 };
-const SLATE_GREY = '#454c52';
+const SLATE_GREY = '#454c52', LINK_GREY = '#8fa5ac'; // of the office and of the link between its wings
 /** The office: hipped roofs of dark grey sheet; the wide middle is flat inside its slopes, behind the glass. */
 const office = (more) => ({ style: LAMELLA, fresh: 1, plain: 1, walls: ['#ddd6c2'], roof: 'hipped', pitch: 0.42, sheet: SLATE_GREY, eaves: 0.6, lights: 0, ...more });
 
@@ -28,7 +28,7 @@ const HOUSES = [
   // The office: the pavilion at the street, the northern wing, the middle, two wings round a court with the head in the east, glass between them.
   [3972.1, -1919.2, office()], [4000.1, -1918, office()],
   [3981.4, -1903.2, office({ noPlant: 1, works: [{ at: [3982.5, -1907.5, 3992.7, -1911.5, 3996.8, -1901, 3986.5, -1897], skin: 'glass', walls: 3.6, rise: 3.6, hip: 0.5 }] })],
-  [4007, -1887.4, office()], [4008.3, -1894.2, { style: MODERN, walls: ['#8fa5ac'], roof: 'flat', felt: '#8fa5ac', noPlant: 1, works: [{ at: [4003, -1889, 4005, -1889.6, 4015.5, -1899.4, 4001.5, -1894.6], skin: 'glass', walls: 1, rise: 2.4, hip: 0.5 }] }],
+  [4007, -1887.4, office()], [4008.3, -1894.2, { style: MODERN, walls: [LINK_GREY], roof: 'flat', felt: LINK_GREY, noPlant: 1, works: [{ at: [4003, -1889, 4005, -1889.6, 4015.5, -1899.4, 4001.5, -1894.6], skin: 'glass', walls: 1, rise: 2.4, hip: 0.5 }] }],
 ];
 
 export const { LOOKS, named } = nameLooks('torpaHospital', HOUSES);
@@ -37,7 +37,7 @@ export function settle(buildings) {
   for (const b of buildings) {
     if (!LOOKS[b.look]) continue;
     b.gables = LOOKS[b.look].gables;
-    if (LOOKS[b.look].sheet === SLATE_GREY) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
+    if (LOOKS[b.look].sheet === SLATE_GREY || LOOKS[b.look].felt === LINK_GREY) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
   }
   return found;
 }
