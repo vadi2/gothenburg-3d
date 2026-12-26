@@ -47,8 +47,9 @@ function castHouse(p, f, g) {
   const ring = PLOTS.cast, E = edges(ring), M = cast('#666b6e'), LIGHT = cast('#7f8486'), PIPE = flat('#3b3630'), BOX = cast('#5b6063'), RUST = metal('#7c5f50'), F = [4.1, 7.7, 11.3], EAVE = 15.4;
   /** Joints between the castings. */
   const joints = (w, t0, t1, d = 0.012) => { for (const y of F.flatMap((q) => [q + 0.12, q + 1.02, q + 3.02])) w.quad(SEAM, t0, t1, y - 0.03, y + 0.03, d); };
+  const corner = 4.4, pairs = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + corner + ((b - a - 2 * corner) / n) * i); // where the pipes are
   const front = (w, a, b, n, boxes) => { // a corner bay at each end and n modules between
-    const corner = 4.4, s = (b - a - 2 * corner) / n;
+    const s = (b - a - 2 * corner) / n;
     for (const t of [a, b - corner]) {
       w.grid(M, F[0], EAVE, [[t + 0.5, t + 1.35], [t + 1.6, t + 3.9]], F.map((y) => [y + 1.05, y + 2.95]), (t0, t1, y0, y1) => w.pane(t0, t1, y0, y1, { reveal: M, frame: PIPE, depth: 0.16 }), t, t + corner);
       joints(w, t, t + corner); for (const q of [0.38, 1.48, 4.02]) w.quad(SEAM, t + q - 0.03, t + q + 0.03, F[0], EAVE, 0.012);
@@ -83,7 +84,7 @@ function castHouse(p, f, g) {
   E.forEach((e, i) => {
     const w = onWall(f, e, g, 11 + i, i > 1);
     if (i < 2) { // Östra Hamngatan and Spannmålsgatan: shops behind the line of the front
-      w.shops(M, F[0], i ? 9 : 12, 0.5, { depth: 1.1, sign: 0.45, signHex: M }); w.ledge(M, 0, e.len, F[0], -1.1, 0, DOWN);
+      w.shops(M, F[0], i ? 9 : 12, 0.5, { depth: 1.1, sign: 0.45, signHex: M, posts: (i ? pairs(0, e.len, 7) : [...pairs(0, e.len / 2 - 0.5, 4), ...pairs(e.len / 2 + 0.5, e.len, 4)]).flatMap((t) => [t - 0.2, t + 0.2]) }); w.ledge(M, 0, e.len, F[0], -1.1, 0, DOWN);
       if (i) front(w, 0, e.len, 7, false); else { front(w, 0, e.len / 2 - 0.5, 4, true); front(w, e.len / 2 + 0.5, e.len, 4, true); w.box(SEAM, e.len / 2 - 0.5, e.len / 2 + 0.5, F[0] - 0.3, EAVE, -0.8, -0.06); }
     } else { w.quad(M, 0, e.len, 0, F[1]); front(w, 0, e.len, Math.round((e.len - 8.8) / 10), false); }
   });
