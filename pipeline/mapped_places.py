@@ -33,6 +33,7 @@ from build_city import M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN
 from build_outskirts import STREETS, gardens
 from extract_overture import RELEASE
 from far_gardens import longer, outskirts
+import far_layers
 from far_layers import lists
 
 LEAST, HOME, FLATS = 12, 60, 260            # m2: smaller outlines are left out; from HOME a house; from FLATS one with more than one home in it
@@ -568,6 +569,7 @@ def bays(place, solid):
 
 
 def main(raw, data, name):
+    far_layers.main(data)
     place = Place(raw, data, name)
     rows, drives, paths = lay_out(place)
     drives = [(shape, lot) for shape, lot in drives if shape.area > 1.5]  # not where the gate stands in the street
