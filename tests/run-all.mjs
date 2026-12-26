@@ -27,7 +27,7 @@ const LIMIT = 20 * 60_000; // per test, for one that hangs, not for a slow one: 
 // Seconds (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. Without: GUESS, for were a new, long one to
 // start last, the machine would wait for it alone. GB: the most memory it takes at any moment, measured in a full run: a test starts only if there is
 // room for it beside what runs. The whole city takes most while it loads. Tests on a shared city take next to nothing themselves. Without: LITTLE.
-const FEW = 300, NEW = 60, CITY = 130; // --changed: s; NEW: a test that does not say how long it takes; CITY: until a shared city is there
+const FEW = 300, NEW = 60, CITY = 130, STOP = 420; // --changed: s; STOP: then it ends, whatever still runs; NEW: a test that does not say how long it takes; CITY: until a shared city is there
 const GUESS = 80, LITTLE = 1, WITHOUT_BROWSER = 0.2;
 const LOADING = 6.4, DRAWING = 6.2, LOADED = 5.4; // a shared city; DRAWING: for the tests that draw on it, see lib/city-page.mjs
 // Tests that draw many large pictures, on all processors at once: only one of these at a time. Beside both parts of houses-drawn, cinematic was
@@ -227,6 +227,13 @@ async function runAll(names, pages) {
 const t0 = Date.now();
 let least = freeMemory(); // the least that was free at any moment, in GB
 const watch = setInterval(() => { least = Math.min(least, freeMemory()); }, 1000);
+if (changed) {
+  setTimeout(() => { // a slow machine says nothing about a test that is not done, but one that has failed counts
+    const names = (list) => list.map((r) => r.name).join(', '), bad = results.filter((r) => !r.ok), done = results.filter((r) => r.ok);
+    console.log(`::${bad.length ? 'error' : 'warning'} title=Changed tests not finished::Stopped after ${STOP / 60} minutes. Passed until then: ${names(done) || 'none'}. Failed: ${names(bad) || 'none'}. Of the others this says nothing.`);
+    process.exit(bad.length ? 1 : 0);
+  }, STOP * 1000);
+}
 // One shared page is enough for the second half: only bike-share-docks uses it there.
 await runAll(tests, half === '2' ? 1 : 2);
 // If Linux killed a program for lack of memory while a test ran, its failure says nothing certain about the game: once more, with the machine to itself, and that counts.

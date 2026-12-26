@@ -46,14 +46,7 @@ jobs:
       - run: node tests/run-all.mjs --only=smoke,types
       # Trial since 26 December, to be taken out again unless it helps: issue 2014
       - name: Tests that this pull request adds or changes, if they are short
-        run: |
-          code=0
-          timeout 7m node tests/run-all.mjs --changed || code=$?
-          if [ $code = 124 ]; then # what timeout says when the time is up
-            echo '::warning title=Changed tests not finished::They took more than 7 minutes, so this says nothing about them.'
-            exit 0
-          fi
-          exit $code
+        run: node tests/run-all.mjs --changed
       - name: Upload screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
