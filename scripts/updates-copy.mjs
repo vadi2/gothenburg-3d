@@ -22,7 +22,7 @@ const pulls = [...new Map(pages.flat().map((p) => [p.number, p])).values()];
 // What is in this build: merges go on while the tests run, so the list knows newer ones. `built` is when the last one in it was merged.
 const [head, seconds] = execFileSync('git', ['log', '-1', '--format=%H %ct']).toString().trim().split(' ');
 const built = Date.parse(pulls.find((p) => p.merge_commit_sha === head)?.merged_at) || seconds * 1000;
-const copy = { at, ...readClosed(pulls, pages.at(-1).length < PER_PAGE ? Infinity : 0), open: readOpen(open) };
+const copy = { at, built, ...readClosed(pulls, pages.at(-1).length < PER_PAGE ? Infinity : 0), open: readOpen(open) };
 writeFileSync(file, JSON.stringify(copy));
 // The mark by which the game knows that it has a list to show (src/features/live-card.js); without it the game asks for nothing.
 const game = join(dirname(file), 'index.html'), html = existsSync(game) ? readFileSync(game, 'utf8') : '';

@@ -20,7 +20,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, busways, car_parks, clear_doorsteps, cycle_paths, flex_stops, future_roads, kerbs_by_paths, lay_bys, new_cycle_paths, no_pavements, pack, path_edges, path_room, path_surfaces, pavement_widths, planned_tracks, road_ends, road_widths, round_bends, seen_streets, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, tram_stop_decks, yard_ways
+import around_houses, bridge_ramps, busways, car_parks, clear_doorsteps, cycle_paths, flex_stops, future_roads, kerbs_by_paths, lay_bys, new_cycle_paths, no_pavements, pack, path_edges, path_room, path_surfaces, pavement_widths, planned_tracks, road_ends, road_widths, round_bends, seen_streets, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, tram_stop_decks, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -339,6 +339,7 @@ def main(raw, out):
         _, along = street_middles.fix(segs, layout[1], solid, rows)
         street_widths.fix(segs, *layout, solid, rows)
         busways.fix(segs, *layout)
+        bridge_ramps.fix(segs)
         slid = {}
         path_edges.fix(segs, layout[1], blds, slid)  # once the streets lie where they are
         road_widths.beside_ramps(segs)  # needs the measured widths
