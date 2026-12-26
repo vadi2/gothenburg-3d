@@ -90,6 +90,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [johanneberg.md](johanneberg.md) | Övre Johanneberg is pale render of six to eight floors under flat red-brown roofs in two steps, not brick; row by row, with the colour of each roof. Nedre Johanneberg is dark red-brown brick |
 | [overas.md](overas.md) | Överås and Bö: light walls and not one red wooden villa; Överåsgatan's very steep roofs, Smaragdödlan's yellow brick, Brödragatan's terraces under one low slope |
 | [brunnsbo.md](brunnsbo.md) | Brick blocks round yards with white balconies in pairs, slabs with half their south end in dark red sheet, dark brown row houses; the hall and the church at the square |
+| [railway-works.md](railway-works.md) | The works on both sides of the brook and along the railway north of Brunnsbo and Slätta Damm: long low stores under one slope, a yard of containers, a depot, red halls; the villas of Skälltorp east of them |
 | [karralund.md](karralund.md) | Brick slabs on Anders Zornsgatan and Iskällareliden, light render on Birkagatan, a new quarter of cream brick terraces and grey brick blocks; garden walls, fences and hedges are the surveyed ones |
 | [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | Yellow brick with black glazed bays under dark red sheet; Malmgården dark red-brown with one square tower; the museum's onion tower; the orange and blue station |
 | [krokslatts-parkgata.md](krokslatts-parkgata.md) | Which house is which in a photo over the valley: a black office, a car hall, white towers with pink fields, five brick towers in a white row |
@@ -347,7 +348,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Kungshöjd, three blocks | -540,540; -503,528; -573,514; -535,491 | Heights, floors, brick and roofs right; the glass front of the studio, the copper bays, how high the corner towers rise and the colours of Kungsgatan 7 are guesses | kungshojd |
 | Stureplatsen, Smålandsgatan, Västgötagatan | 742,258; 826,268; 808,270; 892,420 | Right since #1435 | smalandsgatan |
 | Bangatan, the ferry quay | -1890,1010, 230 m up; -1700,560, 60 m up | Right since #1400 and #1384; no lorries on the quay | stigbergstorget |
-| Olskroken's margarine works, Ejdergatan, Svangatan | 2112,-1455; 2328,-1480; 2331,-1472 | Fronts right since T41; the corner house of 1905 lacks its bays along the street and its bulging roof | margarine-works, olskroken |
+| Olskroken's margarine works, Ejdergatan, Svangatan | 2112,-1455; 2328,-1480; 2331,-1472 | Fronts right since T41, the corner house of 1905 with its bays and bulging roof too | margarine-works, olskroken |
 | Gårdahallen, the old tram hall | 1503,-283 | No gates, the rails run into a wall | olskroken-gardahallen |
 | Olskroken's schools, railway house, Renen; Flamman | 2163,-1262; 2168,-942; 1997,-1118; 2247,-990; 2042,-852 | Plain boxes; the railway house is a modern office, its look is on the house across the street | olskroken-gardahallen |
 | Kastellgatan, Skolgatan, Östra Skansgatan | -624,1360; -530,1124; -564,982 | Kastellgatan right since #1517; Skolgatan has its setts and hanging lamps since #1565, its walls partly; Östra Skansgatan mostly right | kastellgatan-haga |

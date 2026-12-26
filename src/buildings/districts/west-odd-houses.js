@@ -78,7 +78,7 @@ const HOUSES = [
   [-3153.2, -1719.3, 'creamRow'], [-3165.4, -1756.8, 'creamRow'], [-3129.4, -1745.8, 'creamRowOrange'], [-3141.8, -1783.2, 'creamRowBrown'], [-3162.6, -1640, 'gableRow'],
   [-2923.1, -2379.4, 'schoolModules'], [-3069.7, -2425.1, 'schoolLong'], [-3534.8, -1939.8, 'greyHips'], [-3397.2, -843.5, 'greenHips'],
   [-3213.6, -441.1, 'whiteThree'], [-3231.2, -445.4, 'whiteThree'], [-3248.8, -449.7, 'whiteThree'], [-3525.9, -225.3, 'hoodHall'],
-  [-3783.9, 397.7, 'whiteCourt'], [-3788.2, -610.5, 'clubCream'], [-3359, 382.7, 'clubDark'], [-3033.8, -541.8, 'brickLow'], [-3030.8, -423.4, 'copperVilla'],
+  [-3785, 396.8, 'whiteCourt'], [-3788.2, -610.5, 'clubCream'], [-3359, 382.7, 'clubDark'], [-3033.8, -541.8, 'brickLow'], [-3030.8, -423.4, 'copperVilla'],
   [-3640.9, 25.5, 'careHips'], [-3635.1, -14.6, 'careDormers'], [-3760.5, 71, 'brownRow'], [-3217.3, 552.7, 'wasteHall'], [-3744.2, -16.5, 'blueGreyHall'],
   [-3713.6, -120.1, 'brownHips'], [-2991.8, -462.7, 'nurseryDark'], [-3452.1, -331.7, 'nurseryGrey'], [-2988.4, -2367.9, 'nurseryBrown'],
   [-3015.6, -2394.2, 'schoolRed'], [-3041.9, -2450, 'schoolRed', 0, 0, '#66757e'], [-3047.6, -2449.5, 'schoolRed', 0, 0, '#66757e'],
