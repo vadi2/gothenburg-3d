@@ -218,6 +218,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [mariaplan.md](mariaplan.md) | Slottsskogsgatan 20 to 42, Ärlegatan, the new quarter at Kabelgatan, Timmermansgatan 8, Kusttorget and Kommendörsgatan |
 | [mors-backe.md](mors-backe.md) | Mors Backe 1 to 11 above Slottsskogen: grey-blue concrete, yellow window frames, balconies of milky glass, 2004 |
 | [majnabbe.md](majnabbe.md) | Majnabbe's ferry terminal, the stepped house Paradisgatan 12 to 20, a shed in Klippan |
+| [hangmattan.md](hangmattan.md) | Ankaret, Hoppet and Sågängen: three brick blocks of 1988 to 1992 on Karl Johansgatan |
 | [masthugget-heights.md](masthugget-heights.md) | Houses in Masthugget, Majorna and Sandarna whose height was far from the survey: a hall by the river, a garden deck, low rows |
 | [kvillepiren.md](kvillepiren.md) | The wooden homes on the pier: six blocks and their colours, which house is which, floors and storey heights |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
