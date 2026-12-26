@@ -4,6 +4,7 @@ import { container, trailer } from '../stacks.js';
 
 export const BUILT = [[-1960, 5900, -1000, 6500], [-1690, 6500, -1000, 6750]];
 export const HEDGED = BUILT;
+export const FELLED = [[-1756, 6175], [-1754, 6158], [-1752.5, 6142.5], [-1751.5, 6136], [-1751, 6130.5], [-1750, 6125.5], [-1667, 6160.5], [-1664.5, 6168], [-1661.5, 6175.5], [-1659, 6182.5]]; // they stand right in a hedge
 
 const RED = '#94473a', RUST = '#7d4a33', GREY = '#8c9691';
 const upright = (at, turn, colour) => at.map(([x, z]) => container(x, z, turn, colour));

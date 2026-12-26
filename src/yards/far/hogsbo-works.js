@@ -4,6 +4,7 @@ import { container } from '../stacks.js';
 
 export const BUILT = [[-1900, 5168, -1000, 5900]];
 export const HEDGED = BUILT;
+export const FELLED = [[-1249.5, 5415]]; // it stands right in a hedge
 
 const TURF = '#41664a', ROCK = '#76746d', WEEDS = '#5a5644';
 export const COURTS = [
