@@ -86,6 +86,9 @@ const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gr
 const REAL_STREETS = [...REAL, [-4180, 2785, -3970, 3034]]; // x0, z0, x1, z1, m: here roads.json has the real streets, see pipeline/beyond_edge_streets.py ... The last has no real trees and lawns yet
 const SURVEYED = ['Grimmered', 'West of Grimmered', 'Nya Varvet, western Hagen and Påvelund', 'Toltorp west', 'Toltorp under the rock', 'Toltorp far villas', 'Kyrkbyn', 'Bräcke, west of the outlines', 'North of Gulmårevägen']; // districts of plot-edges.json with the real hedges: here none are made up
 const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
+const KERBED = new Set([6, 7, 8]);      // unclassified and residential streets, living streets: between real houses they get kerbs
+const KERB = { wide: 0.15, high: 0.07, down: 0.35, step: 1 }; // m: its top, how far that is above the street, its outer side down into the lawn, and how closely it is asked whether a drive or street comes in
+const LOW_LIFT = 0.17, ON_IT = 0.07;    // m above the ground as it is drawn: streets near real houses, where one sees them from close by (less for each kind, see lift below), and what the bike stands on there
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
 const CLEAR = 1.2;                     // m between a trunk and a house
 const ROUND = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [CLEAR * Math.cos(i * Math.PI / 4), CLEAR * Math.sin(i * Math.PI / 4)])]; // a trunk and round it
@@ -148,10 +151,16 @@ async function build(ctx, { add, pause: rest }) {
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   [ctx.farLineAt, ctx.farLane] = await farLines(data, out, byHomes, pause);
+  rideOnLanes(ctx, data, byHomes, drawnAt);
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
   const edges = await ctx.load('plot-edges').catch(() => ({})); // without it the hedges stay as they are made up
+<<<<<<< ours
   const streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause, surveyedGround(SURVEYED.map((name) => edges[name] ?? {})), surfaceAt);
+=======
+  const streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause, surveyedGround(SURVEYED.map((name) => edges[name] ?? {})),
+    { byHomes, kerbAt: (x, z) => byHomes(x, z) && !byRoad(ctx, x, z) && !onLane(ctx, x, z) });
+>>>>>>> theirs
 
   const group = new THREE.Group();
   group.name = 'outskirts';
@@ -161,9 +170,9 @@ async function build(ctx, { add, pause: rest }) {
   ground.receiveShadow = false;
   ground.renderOrder = terrain.renderOrder;
   group.add(ground);
-  const tar = streetMaterial(THREE), leaves = hedgeMaterial(THREE);
+  const looks = { streets: streetMaterial(THREE), hedges: hedgeMaterial(THREE), kerbs: new THREE.MeshLambertMaterial({ color: '#9b9790', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }) };
   for (const geometry of streets) {
-    const mesh = new THREE.Mesh(geometry, geometry.name === 'hedges' ? leaves : tar);
+    const mesh = new THREE.Mesh(geometry, looks[geometry.name]);
     mesh.name = `outskirts-${geometry.name}`;
     mesh.matrixAutoUpdate = false;
     mesh.userData.noTile = true;
@@ -410,6 +419,16 @@ async function farLines(data, out, byHomes, pause) {
     }];
 }
 
+/** Is a street or path of this file here? */
+const onLane = (ctx, x, z) => { const lane = ctx.farLane(x, z); return !!lane && lane.dist <= lane.seg.width / 2; };
+/** Between the real houses the bike stands on those streets as they are drawn. The height of the land, which it follows elsewhere, is curved: there its wheels were half a metre in the asphalt. */
+function rideOnLanes(ctx, data, byHomes, drawnAt) {
+  const squares = new Set(), side = 40;
+  for (const [, kind, mapped] of mappedLines(data)) if (kind !== HEDGE && kind !== BED) for (const [x, z] of dense(mapped, side / 2)) if (byHomes(x, z)) for (const a of [-4, 4]) for (const b of [-4, 4]) squares.add(`${Math.floor((x + a) / side)},${Math.floor((z + b) / side)}`);
+  const level = (x, z, h) => (byHomes(x, z) && onLane(ctx, x, z) ? drawnAt(x, z) + ON_IT : h);
+  for (const [i, j] of [...squares].map((s) => s.split(',').map(Number))) ctx.raiseGround(level, { minx: i * side, minz: j * side, maxx: (i + 1) * side - 0.001, maxz: (j + 1) * side - 0.001 });
+}
+
 const HOMES = 32; // m, the side of the squares below
 /** Gives a function: does a real house stand near here beyond the map, within some 30 to 60 m? Such houses are in buildings.json and far-houses.json. */
 async function nearHomes(houses, out, pause) {
@@ -465,12 +484,12 @@ function dense(line, step) {
 }
 
 /** Points added to a street halfway between two others where the ground there is not where a straight line would have it. */
-function onGround(line, level, half) {
+function onGround(line, level, half, byHomes) {
   const uneven = (a, b) => {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l * half, nz = (b[0] - a[0]) / l * half;
     return l > 5 && [-1, 0, 1].some((k) => {
       const at = (t) => level([a[0] + (b[0] - a[0]) * t + nx * k, a[1] + (b[1] - a[1]) * t + nz * k]);
-      return Math.abs(at(0.5) - (at(0) + at(1)) / 2) > 0.15;
+      return Math.abs(at(0.5) - (at(0) + at(1)) / 2) > (byHomes(...a) ? 0.05 : 0.15);
     });
   };
   const halved = (p, i, all) => {
@@ -508,10 +527,15 @@ export function cityEnds(segments, out) {
   };
 }
 
-/** Streets as ribbons on the ground and hedges as strips with two sides and a top, one geometry of each per eighth of the land around.
+/** Streets as ribbons on the ground, hedges as strips with two sides and a top, and kerbs where kerbAt(x, z) is true, one geometry of each per eighth of the land around.
  * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
+<<<<<<< ours
 export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, out, pause, surveyed = () => false, surfaceAt = drawnAt) {
   const { THREE } = ctx, { way, widths } = data, parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
+=======
+export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, out, pause, surveyed = () => false, { byHomes = () => false, kerbAt = () => false } = {}) {
+  const { THREE } = ctx, { way, widths } = data, parts = Array.from({ length: 24 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
+>>>>>>> theirs
   for (const [s, kind, mapped] of mappedLines(data)) {
     const line = dense(mapped, STREET_STEP), highway = kind < HIGHWAYS || ((kind === RAMP || way.kind[s] & 16) && line[0][0] < WEST && noStreet(ctx, line));
     let kept = [line];
@@ -524,7 +548,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
   }
   const level = ([x, z]) => drawnAt(x, z); // but hedges on surfaceAt, or they would float
   for (const [n, [s, run]] of runs.entries()) {
-    const kind = way.kind[s] & 15, half = widths[kind] / 2, bridge = way.kind[s] & 16, line = bridge || kind === HEDGE ? run : onGround(run, level, half);
+    const kind = way.kind[s] & 15, half = widths[kind] / 2, bridge = way.kind[s] & 16, line = bridge || kind === HEDGE ? run : onGround(run, level, half, byHomes);
     const joined = [null, null]; // the end of the city's road that it goes on from, at either end
     if (kind < PATH) for (const end of [0, 1]) {
       const at = end ? line.at(-1) : line[0], e = cityEnd(at, end ? line.at(-2) : line[1], half);
@@ -533,7 +557,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
       line.splice(end ? line.length - near : 0, near, [e.x - e.ux * LAP, e.z - e.uz * LAP]);
       joined[end] = e;
     }
-    const { pos, nor, lane, idx } = parts[Math.floor((Math.atan2(line[0][1], line[0][0]) / Math.PI + 1) * 4) % 8 + (kind === HEDGE ? 8 : 0)], last = line.length - 1;
+    const eighth = Math.floor((Math.atan2(line[0][1], line[0][0]) / Math.PI + 1) * 4) % 8, { pos, nor, lane, idx } = parts[eighth + (kind === HEDGE ? 8 : 0)], last = line.length - 1, first = pos.length;
     const from = level(line[0]), to = level(line[last]);
     let along = 0;
     const length = line.reduce((sum, [x, z], i) => sum + (i && Math.hypot(x - line[i - 1][0], z - line[i - 1][1])), 0);
@@ -555,7 +579,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
         if (i === last) idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
         return;
       }
-      const lift = meets ? ROAD_Y - 0.03 : 0.25 + Math.min(out(x, z) / 2000, 1) * 0.6 - kind * 0.015, k = pos.length / 3; // where two meet, the larger one lies on top
+      const lift = meets ? ROAD_Y - 0.03 : byHomes(x, z) ? LOW_LIFT - kind * 0.012 : 0.25 + Math.min(out(x, z) / 2000, 1) * 0.6 - kind * 0.015, k = pos.length / 3; // where two meet, the larger one lies on top
       normalAt(x, z, up);
       for (const side of [-1, 1]) {
         const y = level([x + nx * side, z + nz * side]), middle = level([x, z]);
@@ -565,16 +589,39 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
       }
       if (i) idx.push(k - 2, k - 1, k, k, k - 1, k + 1);
     });
+    if (KERBED.has(kind) && !bridge) for (const side of [0, 1]) addKerb(parts[16 + eighth], line.map((_, i) => pos.slice(first + i * 6 + side * 3, first + i * 6 + side * 3 + 3)), side ? 1 : -1, kerbAt);
     if (n % 60 === 59) await pause();
   }
   return parts.map(({ pos, nor, lane, idx }, i) => {
     const g = new THREE.BufferGeometry();
-    g.name = i < 8 ? 'streets' : 'hedges';
+    g.name = ['streets', 'hedges', 'kerbs'][i >> 3];
     for (const [name, a] of Object.entries({ position: pos, normal: nor, lane })) if (a.length) g.setAttribute(name, new THREE.Float32BufferAttribute(a, 3));
     g.setIndex(idx);
     g.computeBoundingSphere();
     return g;
   }).filter((g) => g.index.count);
+}
+
+/** A kerb along one edge of a street, [x, y, z] of its points: the side to the street, the top, and the side to the lawn. side: 1 to the right of the way the points go, -1 to the left. */
+function addKerb({ pos, nor, idx }, edge, side, kerbAt) {
+  for (let i = 1; i < edge.length; i++) {
+    const a = edge[i - 1], b = edge[i], l = Math.hypot(b[0] - a[0], b[2] - a[2]);
+    if (l < 0.01) continue;
+    const nx = -(b[2] - a[2]) / l * side, nz = (b[0] - a[0]) / l * side, n = Math.ceil(l / KERB.step), at = (k) => a.map((v, j) => v + (b[j] - v) * k / n);
+    const there = (k) => { const [x, , z] = at(k + 0.5); return kerbAt(x + nx * KERB.wide / 2, z + nz * KERB.wide / 2); };
+    for (let from = 0, k = 0; k <= n; k++) {
+      if (k < n && there(k)) continue;
+      if (k > from) {
+        const start = pos.length / 3;
+        for (const [x, y, z] of [at(from), at(k)]) for (const [out, up, across, high] of [[0, 0, -1, 0], [0, KERB.high, -1, 0], [0, KERB.high, 0, 1], [KERB.wide, KERB.high, 0, 1], [KERB.wide, KERB.high, 1, 0], [KERB.wide, -KERB.down, 1, 0]]) {
+          pos.push(x + nx * out, y + up, z + nz * out);
+          nor.push(nx * across, high, nz * across);
+        }
+        for (const j of [0, 2, 4]) { const [p, q, r, t] = [j, j + 1, j + 6, j + 7].map((v) => start + v); idx.push(...(side > 0 ? [p, q, r, r, q, t] : [p, r, q, r, t, q])); }
+      }
+      from = k + 1;
+    }
+  }
 }
 
 /** Clipped leaves: darker towards the ground, and no two metres alike. */

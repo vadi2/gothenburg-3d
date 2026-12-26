@@ -142,7 +142,17 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
 // The motorways and trunk roads go on from the city's at the same height. From the height grid of the city on, the finer relief there counts: where only its
 // coarse part was asked, the motorway at Kungssten lay 2.3 m above the ground, and with it above the city's end of it.
 const beside = { THREE, nearestRoad: () => null }, up = (x, z, to) => { to[0] = to[2] = 0; to[1] = 1; };
-const streets = await streetGeometries(beside, data, cityEnds(segments, out), ground, up, out, () => {});
+const inUtby = (x, z) => x > 5200 && x < 5400 && z > -3180 && z < -2980;
+const streets = await streetGeometries(beside, data, cityEnds(segments, out), ground, up, out, () => {}, undefined, { byHomes: inUtby, kerbAt: inUtby });
+{
+  // The residential streets between the real houses out there have kerbs, only where they are asked for, whose tops can be seen from above.
+  const tops = streets.filter((g) => g.name === 'kerbs').flatMap(({ attributes: { position: p, normal: n }, index: { array: a } }) => {
+    const at = (i) => new THREE.Vector3().fromBufferAttribute(p, i), list = [];
+    for (let i = 0; i < a.length; i += 3) if (n.getY(a[i]) === 1) { const [q, r, t] = [at(a[i]), at(a[i + 1]), at(a[i + 2])]; list.push({ q, up: r.sub(q).cross(t.sub(q)).y }); }
+    return list;
+  });
+  check(tops.length > 100 && tops.every(({ q }) => inUtby(q.x - 1, q.z - 1) || inUtby(q.x + 1, q.z + 1) || inUtby(q.x - 1, q.z + 1) || inUtby(q.x + 1, q.z - 1)) && tops.every((t) => t.up > 0), `kerbs along the streets of Utby (${tops.length} pieces), and nowhere else`);
+}
 const points = streets.filter((g) => g.name === 'streets').flatMap(({ attributes: { position: { array, count } } }) => Array.from({ length: count }, (_, i) => array.slice(3 * i, 3 * i + 3)));
 // In Mölndal the city's E6 goes on to the far side of its strip, and only there the simple one begins.
 const highways = segments.filter((s) => s.t === 'road' && !s.tu && !s.br && !s.sc && (s.c === 'motorway' || s.c === 'trunk'))
