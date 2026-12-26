@@ -9,10 +9,10 @@ const LOW = [1.1, 2.9, 1.7, 3.1, 3], SECOND = [5.9, 7.7, 1.8, 3.1, 4], TOP = [11
 
 export const LOOKS = {
   terminalBlock: { ...DARK,
-    art: [{ kind: 'terminalPanels', rows: [SECOND, TOP], min: 2, skip: WEST }, { kind: 'terminalPanels', to: WEST, rows: [SECOND] }, { kind: 'terminalGlass', to: WEST, from: 10.6, upto: 14.2, wide: 1.9, high: 1.3, part: [0.1, 0.95] }, { kind: 'terminalTerrace', to: WEST, y: 9.9, low: 5 }],
+    art: [{ kind: 'terminalPanels', rows: [LOW, SECOND, TOP], min: 2, skip: WEST }, { kind: 'terminalPanels', to: WEST, rows: [SECOND] }, { kind: 'terminalGlass', to: WEST, from: 10.6, upto: 14.2, wide: 1.9, high: 1.3, part: [0.1, 0.95] }, { kind: 'terminalTerrace', to: WEST, y: 9.9, low: 4.3 }],
     tower: { style: MODERN, ring: [-3148.4, -1342.9, -3143.7, -1360.2, -3130.2, -1357.3, -3135.2, -1338.7], h: 20.5, wall: '#5a5b5c', cap: '#5b5d5e', blind: 1, gable: '#5a5b5c' } },
   terminalWing: { ...DARK, art: [{ kind: 'terminalPanels', rows: [SECOND, TOP, [16.4, 18.4, 1.9, 3.1, 0]], min: 2 }] },
-  terminalStairs: { ...DARK, art: [{ kind: 'terminalGlass', wide: 1.5, high: 0.8, min: 1 }, { kind: 'terminalGlass', to: SOUTH, wide: 1.5, high: 0.8, door: 2.2 }] },
+  terminalStairs: { ...DARK, art: [{ kind: 'terminalGlass', wide: 1.5, high: 0.8, min: 1, skip: SOUTH }, { kind: 'terminalGlass', to: SOUTH, wide: 1.5, high: 0.8, door: 2.2 }] },
   terminalHall: { ...DARK, art: [{ kind: 'terminalPanels', rows: [LOW], edge: 1, min: 2, skip: WEST }, { kind: 'terminalGlass', to: WEST, wide: 2, high: 1.1, min: 10 }] },
   terminalFoot: { ...DARK, noPlant: 1, art: [{ kind: 'terminalPanels', rows: [LOW], edge: 1, gate: [7, 3.2, 3.6], to: SOUTH }, { kind: 'terminalPanels', rows: [LOW], edge: 1, skip: SOUTH, min: 2 }] },
   terminalGates: { ...DARK, noPlant: 1, art: [{ kind: 'terminalPanels', rows: [[3.4, 5, 1.8, 3.1, 0]], min: 2 }] },
