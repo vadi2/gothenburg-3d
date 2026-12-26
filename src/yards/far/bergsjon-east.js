@@ -79,7 +79,7 @@ const [SX, SZ] = [6230.9, -4884.1], [LX, LZ] = [0.53, 0.848], ALONG = turnOf(LX,
 /** The shelter by the square, a long level roof on six posts, longer towards the south where the ground falls, and the boards round the pitch, with two rails on high posts over them behind the goals. The heights are a guess. */
 export const BLOCKS = [
   [SX, SZ, 14.6, 2.8, 0.16, ALONG, '#4f5558', 2.5],
-  ...[-6.6, 0, 6.6].flatMap((u) => [-1.1, 1.1].map((v) => [SX + u * LX - v * LZ, SZ + u * LZ + v * LX, 0.12, 0.12, 2.5 + 0.03 * u, ALONG, STEEL])),
+  ...[-6.6, 0, 6.6].flatMap((u) => [-1.1, 1.1].map((v) => [SX + u * LX - v * LZ, SZ + u * LZ + v * LX, 0.12, 0.12, 2.56 + 0.03 * u, ALONG, STEEL])),
   ...RING.flatMap(([ax, az], i) => {
     const [bx, bz] = RING[(i + 1) % RING.length], dx = bx - ax, dz = bz - az, long = Math.hypot(dx, dz), turn = turnOf(dx, dz), n = Math.round(long / 2.6);
     const at = (k) => [ax + dx * k, az + dz * k], goal = i === 1 || i === 5, high = goal || i === 2 || i === 6; // the short sides 2 and 6 begin with the last post of a goal's
