@@ -8,7 +8,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
 /**
  * Looks a building can be given as `b.look`. One option to a line, in alphabetical order, so that two branches that each add one seldom meet:
  * `across`: { to, brick }, the end walls (see `ends`) are the ones that face along `to` instead, 1 for brick.
- * `arch`: the dormers of a ridged roof have round tops that rise so many metres.
+ * `arch`: the dormers have round tops that rise so many metres.
  * `art`: what single walls carry, as paintings or a stair, see districts/wall-art.js.
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`.
  * `balcony`: { cols, every, from, min, max, long, court, to, both, pairs, at, wide, round }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `at`: at these parts of the wall, seen from outside left to right, with `every` 1 and `from` 0; `wide`: joined into one, `round`: with rounded corners.
@@ -84,7 +84,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `crossSheet`: colour of the sheet on the gables across the ridge (`b.gables`) and over `bays`, where the main roof has tiles.
  * `sheetBy`: { col, at: [[x, z], …] }, the slopes that fall towards the nearest of these points, in the yards, are sheet in this colour; with a `skirt` the flat middle is sheet as well.
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js.
- * `shut`: no doors, for a part of a house that is entered through another.
+ * `shut`: no doors, for a part of a house that is entered through another; or [east, north]: only in walls that face this way, for a hut.
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle, 1 to run on level where another house stands against it] (on an outline too crooked for it: the ordinary roof).
  * `sober`: 1 for no moulding under the eaves and no windows in the roof (2, in some districts, says the same).
  * `soffit`: colour of the edge and the underside of a roof that stands out over the walls.

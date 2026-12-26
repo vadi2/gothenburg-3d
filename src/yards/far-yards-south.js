@@ -8,10 +8,13 @@ import { HILL_BLOCKS, HILL_COURTS } from './far-yards-hill.js';
 import { WORKS_YARDS } from './far-yards-grimmered.js';
 import { VARVET_BLOCKS, VARVET_COURTS, VARVET_YARDS } from './far-yards-nya-varvet.js';
 import { SCHOOL_BLOCKS, SCHOOL_COURTS, SCHOOL_YARDS } from './far-yards-school.js';
+import { TYNNERED_BLOCKS, TYNNERED_COURTS } from './far-yards-tynnered.js';
+import { TYNNERED_YARDS } from './far-yards-tynnered-ground.js';
 import { SCHOOL_TURF, SPORTS_ROW, SPORTS_YARD } from './sports-ground.js';
 
 export const YARDS = [
   ...SCHOOL_YARDS,
+  ...TYNNERED_YARDS,
   ...VARVET_YARDS,
   // The hospital: between the long house and the kitchen, by the kitchen, the car park with the bays south of it, and the spur to the western house
   [[[-2231, 4480], [-2218.5, 4480], [-2219.5, 4490], [-2216, 4500], [-2221, 4503], [-2231, 4500]]],
@@ -84,6 +87,7 @@ export const COURTS = [
   ...FLATS_COURTS,
   ...HILL_COURTS,
   ...SCHOOL_COURTS,
+  ...TYNNERED_COURTS,
   ...VARVET_COURTS,
   // The school yard: the small pitch, two fields of green rubber, and the sand between them
   [TURF, [[-2360, 4763], [-2341, 4762], [-2343, 4788], [-2363, 4786]]],
@@ -149,6 +153,7 @@ export const BLOCKS = [
   ...FLATS_BLOCKS,
   ...HILL_BLOCKS,
   ...SCHOOL_BLOCKS,
+  ...TYNNERED_BLOCKS,
   ...VARVET_BLOCKS,
   ...DEALER_BLOCKS,
   [-4271.5, 5205.5, 6, 2.5, 2.6, 110, '#cfc9ba'], [-4268.3, 5204.3, 6, 2.5, 2.6, 110, '#9db4c0'], [-4304, 5251.7, 4.5, 2.2, 1.5, -65, '#8a7f74'], [-4188, 5263.5, 6, 2.5, 1.6, 20, '#7a6a58'], [-4196, 5268, 4, 3, 2.4, 20, '#2d6f94'],
