@@ -40,7 +40,7 @@ Sources and words as in [overas.md](overas.md): the city museum's book, "Moderna
   The pitches: grey lanes and strips in the lawn (seen).
   The **southern field** (3709 to 3797, 462 to 558). Seen, all in place to about half a metre: 42 white caravans in five columns, 5 to 8 m long, the drawbar at the lane; a strip of asphalt north of each; white bays and hatching on the car park west of them;
   five cars on the pitches, ten vehicles along the eastern edge, two in the bays. **Guessed:** what the caravans look like from the side (no photo from the ground was found): windows, door on the right, height 2.6 m. The game has no campers: vans stand for them.
-  Round the play barn rubber in green and turquoise with rings, and a hedge (seen); which sort of thing stands where is often a guess. The fence round it is the survey's.
+  Round the play barn rubber in green and turquoise with rings, and a hedge (seen; drawn a little further in than it is, clear of the fence); which sort of thing stands where is often a guess. The fence round it is the survey's.
 - **The bays by the park** (2990 to 3003, 818 to 838): three cars (seen).
 - **The football club's house** (3665,1085), 2012. Seen: plain grey sheet, seven fields of solar cells, a gable at the west end of the northern wing and a hip at its east end, a wing that comes out of its southern slope and bends to the south; west of it a yard of grey gravel or worn asphalt.
   **Measured:** outline, eaves. Guessed: pale smooth walls, windows, the slope of the roof, the southern end. No open photo of the walls could be fetched.

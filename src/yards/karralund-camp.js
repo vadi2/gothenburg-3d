@@ -1,5 +1,7 @@
 // The southern field of the camping ground in Kärralund (T66): where the caravans, cars and vans stood on the city's aerial photo of 2025, to about half a metre, x east and z south in metres.
 // Its lanes and pitches are asphalt in pipeline/asphalt_yards.py, the lawns between them mostly the map's. docs/reference/karralund.md
+import { disc } from './brunnsbo-towers.js';
+
 const row = (side, list) => list.map(([x, z, long]) => ({ x, z, long, side }));
 
 /** They all lie along this line, across the lanes, dropping a little to the south at the eastern end. */
@@ -15,7 +17,9 @@ export const CARAVANS = [
 ];
 export const CARS = [[3783.1, 472.9], [3773.3, 475.3], [3779.8, 485.8], [3779.4, 500.1], [3762.2, 547.2]];
 /** Campers. The two in the bays of the car park lie across them, as those do. */
-export const VANS = [[3794.6, 482.5], [3794.1, 485.5], [3792.7, 489.5], [3791.9, 496.6], [3790.9, 503.6], [3789.8, 510.5], [3786.3, 538.5], [3786.2, 545.6], [3795.1, 467.1], [3795, 474.2]];
+export const VANS = [[3794.6, 482.5], [3794.1, 485.5], [3792.7, 489.5], [3791.9, 496.6], [3790.9, 503.6], [3789.8, 510.5], [3795.1, 467.1], [3795, 474.2]];
+/** These two stand on grass. */
+export const VANS_ON_GRASS = [[3786.3, 539.6], [3786.2, 545.6]];
 export const VANS_WEST = [[3723.6, 492.7], [3721.7, 508.8]], ACROSS = [0.95, 0.3];
 
 /** White lines of the car park west of the lawns: from x, z to x, z. */
@@ -27,7 +31,6 @@ export const LINES = [
   [3719.9, 495.5, 3724.2, 492.9], [3719.8, 496.3, 3724.1, 493.6],
 ];
 
-const disc = (x, z, r) => Array.from({ length: 24 }, (_, k) => [x + r * Math.cos((k * Math.PI) / 12), z + r * Math.sin((k * Math.PI) / 12)].map((v) => Math.round(v * 100) / 100));
 /** Round the play barn, for BESIDE in features/pitches.js: rubber in green and turquoise, sand and slabs; the later is seen. */
 export const CAMP_GROUND = [
   ['green', [[3748.3, 459.4], [3748, 453.8], [3751.3, 449.2], [3750.6, 446.5], [3754.8, 442.4], [3758, 442.2], [3759.5, 446], [3761.4, 457.5], [3761, 458.8], [3752.8, 460.5]]],
@@ -40,11 +43,11 @@ export const CAMP_GROUND = [
   ['green', [[3757.6, 473.5], [3761.4, 474], [3761.2, 475.5], [3757.4, 475]]], ['green', [[3752.4, 522.5], [3756.1, 523], [3755.9, 524.5], [3752.2, 524]]], ['green', [[3731.2, 488.6], [3734, 489], [3733.8, 490.4], [3731, 490]]],
 ];
 const hedge = (line) => line.flatMap(([x, z]) => [Math.round(x * 10), Math.round(-z * 10)]);
-/** The hedges round it, for yards/traced-fences.js: x east, y north, in decimetres. */
+/** The hedges round it, 0.75 m inside the survey's fence, for yards/traced-fences.js: x east, y north, in decimetres. */
 export const CAMP_EDGES = {
   area: [], wall: [], blocks: [], fence: [], steel: [], railing: [], look: { h: 0.7 },
   hedge: [
-    hedge([[3748.6, 459.9], [3752.8, 461], [3761.4, 459.1], [3762, 457.8], [3760, 443.4], [3758.3, 441.6], [3754.7, 441.6], [3751, 445.3]]),
-    hedge([[3744.6, 462.3], [3742.9, 463.7], [3734.2, 466], [3726.8, 466.6], [3724.1, 466.3], [3721.8, 463.3], [3721.6, 459.1], [3722, 455]]),
+    hedge([[3749, 459.9], [3753, 460.8], [3760.4, 458.9], [3761.2, 457.6], [3759.3, 447.1], [3758, 444.5], [3757.2, 443.2], [3755, 443.6], [3751.4, 447.3]]),
+    hedge([[3744.3, 462], [3742.7, 463.4], [3735.7, 465.3], [3731.8, 465.9], [3725.8, 466.1], [3724.3, 465.6], [3722.5, 462.9], [3722.9, 455.6]]),
   ],
 };

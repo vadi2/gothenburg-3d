@@ -38,7 +38,7 @@ const PLACES = [
     edge: [[3463.8, 494.4, 3467, 489.2], [3467, 489.2, 3472.4, 492.5], [3473, 483.6, 3482.1, 485.6]],
   },
   { // round the play barn of the camping ground (its ground and hedges: karralund-camp.js)
-    things: [['tower', 3753.3, 453.2, 0.4, 0.4, 0], ['tower', 3757.4, 452.8, 0.1, 0.7, 2], ['swings', 3755, 456.6, 1.5, 0.3, 3], ['tower', 3725.2, 457.6, 0.5, 0.5, 1], ['rocker', 3730.6, 459.6, 0.4, 0.4, 2], ['rocker', 3736, 461, 1.1, 0.6, 0], ['logs', 3736.4, 464.3, 0.1, 0.5, 3]],
+    things: [['tower', 3753.3, 453.2, -0.4, 0.4, 0], ['rocker', 3759.4, 455.4, 0.3, 0.7, 2], ['swings', 3755, 456.6, 1.5, 0.3, 3], ['tower', 3725.2, 457.6, 0.5, 0.5, 1], ['rocker', 3730.6, 459.6, 0.4, 0.4, 2], ['rocker', 3736, 461, 1.1, 0.6, 0], ['logs', 3736.4, 463, 3.2, 0.5, 3]],
     edge: [],
   },
   { // the yard of Kärralundsskolan, and the gravel west of it
