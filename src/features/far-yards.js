@@ -12,7 +12,7 @@ import { VARVET_ROWS } from '../yards/far-yards-nya-varvet.js';
 import { HILL_GRAVEL } from '../yards/far-yards-flats-ground.js';
 import { HILL_DECKS, HILL_PLAY, HILL_ROWS } from '../yards/far-yards-hill.js';
 import { GRAVEL as BARRACKS_GRAVEL, KVIBERG_ROWS, WORKS_ROWS, WORKS_THINGS } from '../yards/kviberg-yards.js';
-import { PAVED as KORTEDALA_PAVED, SITE, SITE_WEEDS, GRAVEL as KORTEDALA_GRAVEL, ROWS as KORTEDALA_ROWS, SQUARE_DECK, TOWER_ROWS, YARDS as KORTEDALA_YARDS } from '../yards/kortedala-yards.js';
+import { PAVED as KORTEDALA_PAVED, SITE, GRAVEL as KORTEDALA_GRAVEL, ROWS as KORTEDALA_ROWS, SQUARE_DECK, TOWER_ROWS, YARDS as KORTEDALA_YARDS } from '../yards/kortedala-yards.js';
 import { FIELDS, GARDEN_GRAVEL, GARDEN_ROWS, GARDEN_YARDS } from '../yards/kortedala-allotments.js';
 import { GROUND_COURTS, GROUND_GRAVEL, GROUND_LINES, GROUND_PLAY, GROUND_ROWS, GROUND_THINGS, GROUND_YARDS } from '../yards/kviberg-grounds.js';
 import { BASIN, PATTERN, WALLS } from '../yards/kortedala-torg.js';
@@ -145,7 +145,7 @@ function draw(ctx, boards, gravel) {
   lay('far-yards-courts', COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray()]), COURT, new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'color');
   lay('far-yards-paving', PAVED.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color');
   const stone = new THREE.Color('#8c796d').toArray(), worn = (x, z) => stone.map((c) => c * (1 + 0.09 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) + 0.07 * Math.sin(z * 0.17 + x * 0.05))); // driven paler here and there
-  lay('far-yards-gravel', [...GRAVEL.map((rings) => [rings.map(flat), worn]), ...[SITE, SITE_WEEDS].map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray()])], COURT, gravel, 'color');
+  lay('far-yards-gravel', [...GRAVEL.map((rings) => [rings.map(flat), worn]), [[flat(SITE[1])], new THREE.Color(SITE[0]).toArray()]], COURT, gravel, 'color');
   lay('far-yards-rings', [...RINGS.flatMap(([colour, ...band]) => sectors(...band).map((ring) => [colour, ring])), ...GROUND_LINES].map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray()]), COURT + 0.02, new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 'color');
   for (const [i, layer] of PATTERN.entries()) {
     const plain = new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2 - i, polygonOffsetUnits: -4 - 2 * i });
