@@ -26,7 +26,7 @@ export async function createLight(device, { frameLayout, rays, sky }) {
   };
   const roundLayout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: C, buffer: {} }] });
   const [trace, gather, smooth, finish] = await Promise.all([
-    make('trace', common + sky.wgsl({ group: 2 }) + rays.wgsl({ group: 3 }) + TRACE, [frameLayout, layouts.trace, sky.layout, rays.layout]),
+    make('trace', common + sky.wgsl({ group: 2 }) + rays.wgsl({ group: 3 }) + TRACE, [frameLayout, layouts.trace, sky.layout, rays.layout], { GLOW: sky.glowUnit }),
     make('gather', common + GATHER, [frameLayout, layouts.gather]),
     make('smooth', common + SMOOTH, [frameLayout, layouts.smooth, roundLayout]),
     make('finish', common + sky.wgsl({ group: 2 }) + FINISH, [frameLayout, layouts.finish, sky.layout], { GLOW: sky.glowUnit }),

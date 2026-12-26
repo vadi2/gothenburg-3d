@@ -187,6 +187,15 @@ export function createRays(device, opts = {}) {
     return ready;
   }
 
+  /** Another glow for a mesh, without sending it again (lamps that come on at dusk). */
+  function setGlow(id, glow) {
+    const m = meshes.get(id);
+    if (!m) return false;
+    m.glow.set(glow); m.next?.glow.set(glow);
+    writeEntry(m);
+    return true;
+  }
+
   function updateMesh(id, positions) {
     const m = meshes.get(id), v = m?.live;
     if (!v?.shape || m.next || !v.data) return false;
@@ -358,7 +367,7 @@ export function createRays(device, opts = {}) {
   }
 
   return {
-    setMesh, updateMesh, removeMesh, setInstances, update, layout,
+    setMesh, updateMesh, setGlow, removeMesh, setInstances, update, layout,
     has: (id) => !!meshes.get(id)?.live,
     get bindGroup() {
       group ??= device.createBindGroup({ label: 'rays', layout, entries: [tableBuffer, instanceBuffer, topBuffer, nodeBuffer, triBuffer].map((buffer, binding) => ({ binding, resource: { buffer } })) });

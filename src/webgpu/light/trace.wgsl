@@ -11,6 +11,7 @@
 const FAR = 600.0;
 const SUN_WIDE = 0.00465; // half its width, as an angle
 
+override GLOW: f32 = 0.0005; // a glow of 1 in the materials, in this light (sky.glowUnit)
 fn hitLight(from_: vec3f, way: vec3f, hit: Hit) -> vec3f {
   let at = from_ + way * hit.t;
   // Seen in the picture before: then its light is known, with every detail and all its bounces.
@@ -25,7 +26,7 @@ fn hitLight(from_: vec3f, way: vec3f, hit: Hit) -> vec3f {
   let up = dot(hit.normal, sunWay());
   var light = skyAround(hit.normal) * 0.55; // it stands among houses, too
   if (up > 0.0 && !traceAny(at + hit.normal * 0.03, sunWay(), FAR, chance())) { light += sunLight(at) * up / PI; }
-  return hit.colour * light + hit.glow;
+  return hit.colour * light + hit.glow * GLOW;
 }
 fn sunWay() -> vec3f { return sky_u.sunDir; }
 
