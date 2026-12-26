@@ -10,7 +10,7 @@ from shapely.geometry import Point, Polygon
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
-from build_city import dm
+from build_city import dm, polys
 
 X, Y = 1070.0, 269.15  # m, the middle of the pool
 EDGE, INSIDE = 32.0, 30.5  # m from there: the wall towards the streets, the beds along it
@@ -30,21 +30,21 @@ def bed(a, b):
 
 def main(data):
     middle = Point(X, Y)
+    outline = lambda o: Polygon(list(zip((v / 10 for v in o["r"][0][::2]), (v / 10 for v in o["r"][0][1::2]))))
     path = data / "water.json"
     layer = json.loads(path.read_text())
-    layer["water"] = [w for w in layer["water"] if not (w["c"] == "pond" and Polygon(list(zip(w["r"][0][::2], w["r"][0][1::2]))).distance(Point(X * 10, Y * 10)) == 0)]
+    layer["water"] = [w for w in layer["water"] if not (w["c"] == "pond" and outline(w).intersects(middle))]
     pack.write_layer(path, layer)
 
     path = data / "landuse.json"
     layer = json.loads(path.read_text())
-    outline = lambda o: Polygon(list(zip((v / 10 for v in o["r"][0][::2]), (v / 10 for v in o["r"][0][1::2]))))
     ours = [o for o in layer["landuse"] if o["c"] in ("gravel", "flowerbed") and outline(o).representative_point().distance(middle) < 34]
     rest = [o for o in layer["landuse"] if o not in ours]
-    ground = Point(X, Y).buffer(EDGE, quad_segs=18)
+    ground = middle.buffer(EDGE, quad_segs=18)
     for o in rest:
         if o["c"] == "grass" and outline(o).distance(middle) < EDGE:
             ground = ground.difference(outline(o).buffer(-0.05))
-    parts = [ground] if ground.geom_type == "Polygon" else [g for g in ground.geoms if g.area > 1]
+    parts = [g for g in polys(ground) if g.area > 1]
     new = [{"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)], "c": "gravel"} for g in parts]
     new += [{"r": [dm(bed(*b).exterior.coords[:-1])], "c": "flowerbed"} for b in BEDS]
     layer["landuse"] = rest + new

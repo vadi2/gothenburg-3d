@@ -1,10 +1,8 @@
 // Puts Odinsplatsen into the city: what it looks like is in landmarks/odinsplatsen.js.
-import { flatToXZArray } from '../core/geo.js';
 import { createSites } from '../core/landmark-kit.js';
 import { waterMesh } from '../landmarks/falling-water.js';
-import { DEEP, OUTER, SOLID, SQUARE, STEPS, buildCafe, buildHut, buildSquare, buildTables, gravel, holes, roundAt, solids, squareWater, tablesInWorld } from '../landmarks/odinsplatsen.js';
+import { CAFE, DEEP, HUTS, OUTER, SOLID, SQUARE, STEPS, TABLE_ROOM, buildCafe, buildHut, buildSquare, buildTables, gravel, holes, roundAt, solids, squareWater, tablesInWorld } from '../landmarks/odinsplatsen.js';
 
-const CAFE = [1066, -296], HUTS = [[1058, -250.5, 3.1, true], [1065.5, -249.2, 2.6, false]]; // x, z, m high, a green roof
 const PINK = [0.95, 0.58, 0.41]; // by its red street-surfaces.js knows the gravel of Trädgårdsföreningen: core/landuse-mesh.js
 
 export default {
@@ -13,19 +11,19 @@ export default {
   async init(ctx) {
     if (!ctx.terrain) return;
     const { THREE } = ctx, { x, z } = SQUARE, { site, solid, circle, group, replace, noGrass } = await createSites(ctx, 'odinsplatsen', { flood: 0.4 });
-    const level = ctx.heightAt(x, z), flat = () => level;
+    const level = ctx.heightAt(x, z);
     (ctx.groundHoles ??= []).push(...holes()); // terrain-trenches.js opens the ground
-    const square = site('Odinsplatsen', x, z, 0, circle(x, z, OUTER.r), (p) => { buildSquare(THREE, p); buildTables(p); }, flat);
+    const square = site('Odinsplatsen', x, z, 0, circle(x, z, OUTER.r), (p) => { buildSquare(THREE, p); buildTables(p); }, () => level);
     group.add(waterMesh(ctx, squareWater(), square));
     solid(x, z, SOLID, 32);
     for (const ring of solids()) ctx.addCollider(ring, 'landmark');
-    for (const [tx, tz] of tablesInWorld()) solid(tx, tz, 0.95, 8);
+    for (const [tx, tz] of tablesInWorld()) solid(tx, tz, TABLE_ROOM, 8);
 
     const house = (name, at, build) => {
       const ring = replace(...at);
       if (!ring) return; // the data changed: keep whatever stands there now
-      const n = ring.length / 2, cx = ring.reduce((s, v, i) => s + (i % 2 ? 0 : v), 0) / n, cz = ring.reduce((s, v, i) => s + (i % 2 ? v : 0), 0) / n;
-      site(name, cx, cz, 0, ring, (p, drop) => build(p, Array.from({ length: n }, (_, i) => [ring[2 * i] - cx, ring[2 * i + 1] - cz]), drop), (mean, max) => max);
+      const corners = Array.from({ length: ring.length / 2 }, (_, i) => [ring[2 * i], ring[2 * i + 1]]), [cx, cz] = [0, 1].map((k) => corners.reduce((s, c) => s + c[k], 0) / corners.length);
+      site(name, cx, cz, 0, ring, (p, drop) => build(p, corners.map(([px, pz]) => [px - cx, pz - cz]), drop), (mean, max) => max);
     };
     house('Odinsplatsen, café', CAFE, (p, ring, drop) => buildCafe(THREE, p, ring, drop));
     HUTS.forEach(([hx, hz, h, green], i) => house(`Odinsplatsen, hut ${i + 1}`, [hx, hz], (p, ring, drop) => buildHut(THREE, p, ring, h, drop, green)));
@@ -54,6 +52,8 @@ export default {
       if (lower.done) return;
       lower.done = true;
       ctx.raiseGround((wx, wz, h) => { const y = roundAt(wx, wz); return y === null ? h : level + y; }, box);
+      const sunk = ctx.sunkAt; // landuse.js still knows the gravel of the map, which was cut out here: wheels and feet would hang where it lay
+      if (sunk) ctx.sunkAt = (wx, wz) => (roundAt(wx, wz) === null ? sunk(wx, wz) : 0);
       let laid = null;
       ctx.scene.getObjectByName('landuse')?.traverse((m) => { laid ??= m.isMesh ? m.material : null; });
       if (laid) floor.material = laid;

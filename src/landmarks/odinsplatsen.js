@@ -13,10 +13,13 @@ const WATER = -DEEP + 0.2, POOL = 8.85, RIM = 0.55, SLABS = 11; // m: the water,
 export const SOLID = POOL + RIM;
 const WALL = [15, 15.45], TOP = 0.12;                       // m from the middle, and above the lawn
 export const STEPS = { from: -33, to: 27.5, at: [14.9, 15.6, 16.3], out: 17.05 }; // at: where one steps up
+/** Houses of the map that are built here instead. */
+export const CAFE = [1066, -296], HUTS = [[1058, -250.5, 3.1, true], [1065.5, -249.2, 2.6, false]]; // x, z, m high, a green roof
+const BESIDE = [STEPS.from - 0.8, STEPS.to + 0.8];           // the two short walls beside them
 /** Where paths come down into the round: the angle, half the width in m. */
-export const MOUTHS = [{ a: -74, half: 1.05 }, { a: -119, half: 1.85 }, { a: -176, half: 2.55 }, { a: 59, half: 1.2 }];
+const MOUTHS = [{ a: -73.5, half: 1.2 }, { a: -119, half: 1.85 }, { a: -176, half: 2.55 }, { a: 59, half: 1.2 }];
 const RAMP = 3, SIDE = 0.5;                                 // m, how long a path slopes, and how soon its sides do
-export const WALLS = [[-70, -33], [-111.5, -78], [-165.5, -126.5], [63.5, 173.5], [27.5, 54]];
+export const WALLS = [[-69, -33], [-111.5, -78], [-165.5, -126.5], [63.5, 173.5], [27.5, 54]];
 const NO_SEAT = [[104.5, 109], [137, 141.5]];               // the long wall has three benches
 /** The wall towards the streets, and the beds inside it. */
 export const OUTER = { r: 32.2, wide: 0.42, h: 0.62, walls: [[-77, -23.5], [-116, -84.5], [-175, -121.5], [128, 174], [64.5, 123.5], [6, 17.5], [24.5, 56.5]] };
@@ -30,6 +33,7 @@ const RED = paint('#b5372f', 0), CLOTH = paint('#d8c9ac', 0), TABLE = paint('#5b
 
 /** Local x, z of a point `r` m out at angle `a`. */
 const polar = (a, r) => [Math.sin(a * RAD) * r, -Math.cos(a * RAD) * r];
+const inWorld = ([x, z]) => [SQUARE.x + x, SQUARE.z + z];
 const between = (v, a, b) => v >= a && v <= b;
 
 /** How high the round lies at a place of the world, above the lawns; null outside it. */
@@ -55,7 +59,7 @@ function ramp(r, a) {
 const SIDES = 48;
 /** The round as convex pieces of four corners, for terrain-trenches.js: the smooth ground lies across it like a lid. */
 export function holes() {
-  const world = (...corners) => corners.flatMap(([x, z]) => [SQUARE.x + x, SQUARE.z + z]), out = [], one = 180 / SIDES;
+  const world = (...corners) => corners.flatMap(inWorld), out = [], one = 180 / SIDES;
   for (let i = 0; i < SIDES; i++) out.push(world(polar(i * one, WALL[0] + 0.1), polar((i + 1) * one, WALL[0] + 0.1), polar(-(i + 1) * one, WALL[0] + 0.1), polar(-i * one, WALL[0] + 0.1)));
   for (let a = STEPS.from, n = 10, w = (STEPS.to - STEPS.from) / n, i = 0; i < n; i++, a += w) out.push(world(polar(a, 14.5), polar(a + w, 14.5), polar(a + w, STEPS.out - 0.05), polar(a, STEPS.out - 0.05)));
   return out;
@@ -72,14 +76,15 @@ export function gravel() {
   return out;
 }
 
-/** Outlines that stop riders and walkers, besides the pool: pieces of the walls. */
+/** Outlines of the walls, in pieces: with the pool and the tables they are what stops riders and walkers. */
 export function solids() {
   const out = [], pieces = (from, to, r0, r1) => {
     const n = Math.max(1, Math.round((to - from) / 6)), w = (to - from) / n;
-    for (let i = 0; i < n; i++) { const a = from + i * w; out.push(Float64Array.from([polar(a, r0), polar(a + w, r0), polar(a + w, r1), polar(a, r1)].flatMap(([x, z]) => [SQUARE.x + x, SQUARE.z + z]))); }
+    for (let i = 0; i < n; i++) { const a = from + i * w; out.push(Float64Array.from([polar(a, r0), polar(a + w, r0), polar(a + w, r1), polar(a, r1)].flatMap(inWorld))); }
   };
   for (const [a, b] of WALLS) pieces(a, b, WALL[0] - 0.05, WALL[1] + 0.1);
   for (const [a, b] of OUTER.walls) pieces(a, b, OUTER.r - OUTER.wide, OUTER.r);
+  for (const a of BESIDE) pieces(a - 0.85, a + 0.85, 14.6, STEPS.out + 0.25);
   return out;
 }
 
@@ -95,7 +100,7 @@ export function buildSquare(THREE, p) {
     const n = Math.max(1, Math.round((b - a) / step)), w = (b - a) / n;
     for (let i = 0; i < n; i++) {
       const c = a + i * w + gap / 2, d = a + (i + 1) * w - gap / 2, mid = polar((c + d) / 2, 1), out = [mid[0], 0, mid[1]], within = [-mid[0], 0, -mid[1]];
-      const lift = ground ? [c, d].map((q) => p.ground(...polar(q, r0))) : [0, 0], [f, g] = lift;
+      const [f, g] = ground ? [c, d].map((q) => p.ground(...polar(q, r0))) : [0, 0];
       quad(hex, UP, at(c, r0, y1 + f), at(d, r0, y1 + g), at(d, r1, y1 + g), at(c, r1, y1 + f));
       if (y0 >= y1) continue;
       quad(hex, within, at(c, r0, y0 + f), at(d, r0, y0 + g), at(d, r0, y1 + g), at(c, r0, y1 + f));
@@ -107,14 +112,14 @@ export function buildSquare(THREE, p) {
   };
 
   // No grass on any of it
-  for (let i = 0; i < 12; i++) p.bare(...[polar(i * 15, STEPS.out), polar((i + 1) * 15, STEPS.out), polar(i * 15 + 195, STEPS.out), polar(i * 15 + 180, STEPS.out)]);
+  for (let i = 0; i < 12; i++) p.bare(polar(i * 15, STEPS.out), polar((i + 1) * 15, STEPS.out), polar(i * 15 + 195, STEPS.out), polar(i * 15 + 180, STEPS.out));
 
   // The pool: a rim of cut stone in pieces, water a hand deep, and the white grating that divides it
   const rim = -DEEP + 0.42;
   arc(CUT, 0, 360, POOL, POOL + RIM, -DEEP - 0.1, rim, { step: 3.75 });
   for (let a = 0; a < 360; a += 15) p.add(new THREE.BoxGeometry(0.012, 0.012, RIM + 0.02), DARK, new THREE.Matrix4().makeRotationY(-a * RAD).setPosition(...at(a, POOL + RIM / 2, rim - 0.003))); // joints
   p.cyl(POOL + 0.02, POOL + 0.02, 0.04, 72, POOL_FLOOR, 0, WATER - 0.02, 0);
-  arc(PALE, 0, 360, POOL + RIM - 0.02, SLABS, 0, -DEEP + 0.012, { step: 3.75 }); // slabs, laid in 2019
+  arc(PALE, 0, 360, POOL + RIM - 0.02, SLABS, 0, -DEEP + 0.012, { step: 3.75 }); // slabs
   for (const [ax, az, bx, bz] of [[-8.75, 1.05, -JET.r - 0.25, JET.z + 0.1], [JET.r + 0.25, JET.z - 0.05, 8.8, 0.3]]) {
     const L = Math.hypot(bx - ax, bz - az), turn = new THREE.Matrix4().makeRotationY(-Math.atan2(bz - az, bx - ax));
     p.add(new THREE.BoxGeometry(L, 0.03, 0.26), GRATE, turn.clone().setPosition((ax + bx) / 2, WATER + 0.008, (az + bz) / 2));
@@ -125,7 +130,7 @@ export function buildSquare(THREE, p) {
 
   // Three steps to the café between two short walls
   STEPS.at.forEach((r, i) => arc(TREAD, STEPS.from, STEPS.to, r, STEPS.at[i + 1] ?? STEPS.out, -DEEP - 0.1, -DEEP + (DEEP * (i + 1)) / STEPS.at.length + (i === 2 ? 0.045 : 0)));
-  for (const a of [STEPS.from - 0.8, STEPS.to + 0.8]) arc(GRANITE, a - 0.85, a + 0.85, 14.6, STEPS.out + 0.25, -DEEP - 0.2, TOP + 0.02, { step: 1.7 });
+  for (const a of BESIDE) arc(GRANITE, a - 0.85, a + 0.85, 14.6, STEPS.out + 0.25, -DEEP - 0.2, TOP + 0.02, { step: 1.7 });
 
   // Walls that hold the lawns back, setts behind them, and benches of slats on top that look at the water
   for (const [a, b] of WALLS) {
@@ -139,8 +144,8 @@ export function buildSquare(THREE, p) {
       for (let k = 0; k < 3; k++) arc(SLAT, c, d, WALL[1] + 0.02 + k * 0.035, WALL[1] + 0.055 + k * 0.035, TOP + 0.2 + k * 0.125, TOP + 0.3 + k * 0.125, wide);
       const n = Math.round((d - c) / 6);
       for (let i = 0; i <= n; i++) { // steel under the seat and up behind the back
-        const q = Math.min(d - 0.4, Math.max(c + 0.4, c + ((d - c) * i) / n)), [x, z] = polar(q, WALL[0] + 0.2), turn = new THREE.Matrix4().makeRotationY(-q * RAD);
-        p.add(new THREE.BoxGeometry(0.05, 0.05, 0.46), STEEL, turn.clone().setPosition(x, TOP + 0.025, z));
+        const q = Math.min(d - 0.4, Math.max(c + 0.4, c + ((d - c) * i) / n));
+        p.add(new THREE.BoxGeometry(0.05, 0.05, 0.46), STEEL, new THREE.Matrix4().makeRotationY(-q * RAD).setPosition(...at(q, WALL[0] + 0.2, TOP + 0.025)));
         p.limb(at(q, WALL[1] + 0.03, TOP), at(q, WALL[1] + 0.15, TOP + 0.55), 0.022, 0.022, STEEL, 5);
       }
     }
@@ -177,7 +182,7 @@ export function squareWater() {
 
 /** The café in the outline of the map, `ring` as local corners: dark frames and glass from the floor to the eaves, and a low roof whose sides meet in one point. */
 export function buildCafe(THREE, p, ring, drop) {
-  const eaves = 2.9, wide = 0.55, peak = [0.2, 4.35, -1.2], n = ring.length, turn = ring.reduce((s, [x, z], i) => { const [u, v] = ring[(i + 1) % n]; return s + x * v - u * z; }, 0) > 0 ? 1 : -1;
+  const eaves = 2.9, peak = [0.2, 4.35, -1.2], n = ring.length, turn = ring.reduce((s, [x, z], i) => { const [u, v] = ring[(i + 1) % n]; return s + x * v - u * z; }, 0) > 0 ? 1 : -1;
   p.prism(ring, -drop, 0.1, PLINTH, PLINTH);
   p.prism(ring, 0.1, 0.32, DARK, DARK);
   p.prism(ring, 0.32, eaves, GLASS, DARK);
@@ -194,10 +199,7 @@ export function buildCafe(THREE, p, ring, drop) {
     bar(w, 0.24, 0.16, mid, 0.22);
     p.add(new THREE.BoxGeometry(0.035, 0.7, 0.05), STEEL, basis.clone().setPosition(ax + ux * (mid + w / 2 - 0.24) + ox * 0.14, 1.15, az + uz * (mid + w / 2 - 0.24) + oz * 0.14));
   }
-  const eave = ring.map(([x, z], i) => { // pushed out along both walls that meet here
-    const a = sides[(i + n - 1) % n], b = sides[i], k = wide / (1 + a.ox * b.ox + a.oz * b.oz);
-    return [x + (a.ox + b.ox) * k, z + (a.oz + b.oz) * k];
-  });
+  const eave = p.grow(ring, 0.55);
   p.prism(eave, eaves, eaves + 0.2, DARK, DARK);
   const roof = [];
   eave.forEach(([ax, az], i) => { const [bx, bz] = eave[(i + 1) % n], A = [ax, eaves + 0.2, az], B = [bx, eaves + 0.2, bz]; roof.push(...(turn > 0 ? [...B, ...A] : [...A, ...B]), ...peak); });
@@ -206,8 +208,9 @@ export function buildCafe(THREE, p, ring, drop) {
 }
 
 /** Parasols, tables and chairs in front of the café: x, z from the pool, and the colour of the cloth. */
-const TABLES = [[-6.2, -19.3, CLOTH], [-3, -18.9, RED], [0.6, -18.8, RED], [6.2, -20.6, RED], [7.4, -23.6, CLOTH]];
-export const tablesInWorld = () => TABLES.map(([x, z]) => [SQUARE.x + x, SQUARE.z + z]);
+const TABLES = [[-7.4, -19.6, CLOTH], [-3, -19.15, RED], [0.6, -19.6, RED], [6.2, -20.6, RED], [7.4, -23.6, CLOTH]];
+export const TABLE_ROOM = 0.95; // m round a table with its chairs that nobody walks through
+export const tablesInWorld = () => TABLES.map(inWorld);
 export function buildTables(p) {
   for (const [x, z, cloth] of TABLES) {
     const y = p.ground(x, z), ring = (r) => Array.from({ length: 8 }, (_, i) => { const a = (i / 8 + 1 / 16) * 360, [u, v] = polar(a, r); return [x + u, z + v]; });
