@@ -207,6 +207,7 @@ async function phone() {
   await page.tap('#hud-menu button:text-is("History")');
   await page.waitForSelector('#histories .note', { state: 'visible' });
   same('nor the first words of History', await under(), '');
+  check('and these lie below the clock', await page.evaluate(() => document.querySelector('#histories .note').getBoundingClientRect().top >= document.querySelector('#sky-ui .sun i').getBoundingClientRect().bottom));
   await page.tap('#hud-menu button:text-is("History")');
   const suns = [];
   for (let y = 50; y <= 230; y += 20) {

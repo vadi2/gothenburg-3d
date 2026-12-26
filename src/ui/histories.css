@@ -25,6 +25,7 @@
 #histories .card.right { left: auto; right: var(--hud-gap); }
 /* On a phone at the top, below the words of the menu: the lower part belongs to the thumbs. */
 html.touch #histories :is(.note, .card) { left: 12px; top: calc(56px + var(--menu, 40px)); }
+@media (max-width: 379px) { html.touch:not(.flying) #histories .note { top: calc(98px + var(--menu, 40px)); } } /* there the clock waits (sky-controls.js) */
 html.touch #histories .card.right { left: auto; right: 12px; }
 html.touch #histories .card { max-height: min(46vh, 100vh - 68px - var(--menu, 40px)); }
 html.touch #histories header button { width: 44px; height: 44px; }
