@@ -28,7 +28,7 @@ import { byPlanks } from '../bridges/plank-shore.js';
 import { onSlipway } from '../bridges/slipway.js';
 import { trimByWalls } from './trees/by-walls.js';
 import { TRUNK as STEM } from './posts.js';
-import { ABOVE, ABOVE_CELL, ABOVE_IN_SHADE, ABOVE_MORE, ABOVE_SHADE, ABOVE_SHADE_PARS, ABOVE_VERTEX, aboveGeometry, BOXES } from './trees/above.js';
+import { ABOVE, ABOVE_CELL, ABOVE_IN_SHADE, ABOVE_MORE, ABOVE_ONE, ABOVE_SHADE, ABOVE_SHADE_PARS, ABOVE_VERTEX, aboveGeometry, BOXES } from './trees/above.js';
 import { cardGeometry, CARD_CELL, CARD_VERTEX, cardFragment, CARD_SUN, OUTLINE, PICTURES, ROWS } from './trees/cards.js';
 import { nearKerb } from '../core/near-kerb.js';
 import { streetY } from '../core/street-height.js';
@@ -777,8 +777,8 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         ${above ? 'varying vec2 vLevels;\nvarying float vPart, vShade;' : ''}`)
       .replace('#include <color_fragment>', `
         if (${part} < 1.0 || vClose > 0.0) { float part = piece(vLeaf.xyz); if (part >= ${part} * 2.0 || part < vClose) discard; }
-        ${above ? ABOVE_CELL : CARD_CELL}
-        ${cardFragment(above ? ABOVE_MORE : undefined)}
+        ${away ? ABOVE_ONE.cell : above ? ABOVE_CELL : CARD_CELL}
+        ${cardFragment(away ? ABOVE_ONE : above ? ABOVE_MORE : undefined, away)}
         if (vKind > 1.5) diffuseColor.rgb *= mix(vec3(1.0), vec3(2.3, 1.75, 1.25), smoothstep(40.0, 160.0, length(vViewPosition))); // spruces: the pictures are nearly black, a wood of them from afar is not`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal = cardNormal;\nvec3 nonPerturbedNormal = normal;')
       .replace('#include <lights_fragment_end>', above ? CARD_SUN + ABOVE_IN_SHADE : CARD_SUN);
