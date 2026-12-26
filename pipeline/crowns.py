@@ -42,6 +42,7 @@ FAR = 14                           # m from any mapped tree: a lawn there is ope
 SAME = 3.0                         # m between a surveyed tree and a mapped one that are the same tree
 WALL = 1.5                         # m from a house: nearer, a surveyed tree is taken for gone
 FELLED = [(-1844, -4083.2)]        # m, y north up: surveyed trees that the photo of 2025 no longer shows (a pit in a playground's paving)
+SHADED = [(3253.6, 37.6), (3257.6, 38.4)]  # m, y north up: here the shadow of a house on gravel was taken for evergreens
 EDGE, ASIDE = 0.5, 7               # m: a crown's top this far inside the carriageway, this near to a mapped tree, is no tree of its own
 CRANES = [(-801, 146.8)]           # m, y north up: harbour cranes that the laser took for trees
 LEAST, HOLE = 500, 200             # m2: smaller patches of crowns are left out (single trees are surveyed, and shadows of houses look alike), and smaller gaps in them
@@ -368,6 +369,7 @@ def main(raw="data-raw", out="public/data"):
     spot = spot[cKDTree(np.concatenate([known, city[new]])).query(spot)[0] > 3.4]
     # Outside woods only where the photo also has the look of crowns: shadows of houses are as dark as spruces
     spot = spot[np.kron(crowns, np.ones((CELL // FINE,) * 2, bool))[square(spot)] | shapely.contains_xy(forest, spot)]
+    spot = spot[cKDTree(SHADED).query(spot)[0] > 1]
     print(f"{dropped} mapped trees were evergreens; {len(spot)} added")
     for sort, g in ROWS:  # a surveyed one that stands in such a row is one of it
         mine = new & ~needle & shapely.contains_xy(g, city)
