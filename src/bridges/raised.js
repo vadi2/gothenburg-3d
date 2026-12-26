@@ -176,7 +176,7 @@ export function cutRailBridges(segments, inWater) {
 export function layFlat(segments, owned, trackAt) {
   const cuts = [];
   for (const s of segments) {
-    if (!s.br || s.t !== 'road' || s.tu || !DRIVE.has(s.c) || owned.has(s)) continue;
+    if (!s.br || s.t !== 'road' || s.tu || s.onTracks || !DRIVE.has(s.c) || owned.has(s)) continue;
     const cut = { s, parts: s.no === ONLY_BUSES ? alongTracks(s.p, trackAt) : [{ p: s.p, up: GROUND }] };
     cutStreet(segments, s, cut.parts);
     cuts.push(cut);

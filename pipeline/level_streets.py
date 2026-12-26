@@ -456,7 +456,7 @@ def main(data, raw):
     base = np.round(np.stack([(D[:, 0] - head["x0"]) / fine, (-D[:, 1] - head["z0"]) / fine], axis=1)).astype(int)
     span = int(np.ceil((down[1].max() + BANK[1]) / fine))
     lattice.update((int(c) + a, int(r) + b) for c, r in np.unique(base, axis=0) for a in range(-span, span + 1) for b in range(-span, span + 1))
-    for _, middle, half, _ in bridge_ramps.RAMPS:
+    for _, middle, half, _, _ in bridge_ramps.RAMPS:
         w, s, e, n = LineString(middle).buffer(half + bridge_ramps.OUT + bridge_ramps.SOFT).bounds
         lattice.update((c, r) for c in range(int((w - head["x0"]) / fine), int((e - head["x0"]) / fine) + 2) for r in range(int((-n - head["z0"]) / fine), int((-s - head["z0"]) / fine) + 2))
     L = np.array(sorted(lattice))
