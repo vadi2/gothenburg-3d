@@ -53,7 +53,7 @@ function build(p, f, drop) {
     ledge(f, e, eave - 0.16, eave + 0.02, 0.16, walls === LOWS ? COPPER : BEIGE);
     const k = Math.ceil(e.len / 4); if (!shops) for (let j = 0; j < k; j++) { const a = (e.len * j) / k, b = (e.len * (j + 1)) / k; F.block((a + b) / 2, b - a, -drop, Math.max(ground(e, a), ground(e, b)) + 0.25, 0.04, FOOT); }
   });
-  roof(f, { eave: LOW, up: 2.5, ridge: 0.8, band: COPPER, top: FELT, sides: [
+  roof(f, { eave: LOW, up: 2.5, ridge: 0.8, band: COPPER, top: FELT, other: LOWS[27], sides: [
     { walls: LOWS.slice(0, 5), main: STREET, deep: 2.4, terraces: [[6.5, 15.9], [24.2, 33], [40.5, 49.7], [57.9, 62.8]] }, { walls: LOWS.slice(5, 6), main: SOUTH, deep: 2.6 }, { walls: LOWS.slice(6, 23), main: YARD, deep: 2.9 },
     { walls: LOWS.slice(23, 27), main: NYARD, deep: 2.6, terraces: [[0.6, 7.6], [7.6, 14.6], [14.6, 21.6], [21.6, 28.6]] }, null, { walls: LOWS.slice(28), main: NORTH, deep: 2.4 }] });
   roof(f, { eave: HIGH, up: 2.5, ridge: 0.8, band: BEIGE, top: BEIGE, sides: [
@@ -73,11 +73,11 @@ function build(p, f, drop) {
 }
 const along = (e, q) => ((q[0] - e.a[0]) * (e.b[0] - e.a[0]) + (q[1] - e.a[1]) * (e.b[1] - e.a[1])) / e.len;
 
-/** A steep band `up` metres high round a nearly flat roof. Each side: its walls with their bays, the line they stand on, how `deep` the band is and the `terraces` [from, to] cut out of it along that line. null = the side against the other wing. */
-function roof(f, { eave, up, ridge, band, top, sides }) {
+/** A steep band `up` metres high round a nearly flat roof. Each side: its walls with their bays, the line they stand on, how `deep` the band is and the `terraces` [from, to] cut out of it along that line. null = the side against the `other` wing, its wall. */
+function roof(f, { eave, up, ridge, band, top, sides, other }) {
   const n = sides.length, y1 = eave + up, IN = ({ main, deep }) => edge(at(main, 0, -deep), at(main, main.len, -deep)), inner = sides.map((s) => s && IN(s));
   // Corners where the band meets the flat part; beside the other wing they lie on its wall.
-  const corner = (i) => { const s = sides[i], q = sides[(i + 1) % n]; if (s && q) return cross(s.main, s.deep, q.main, q.deep); const [w, end] = s ? [s, s.walls.at(-1).b] : [q, q.walls[0].a], e = IN(w); return at(e, along(e, end)); };
+  const corner = (i) => { const s = sides[i], q = sides[(i + 1) % n]; if (s && q) return cross(s.main, s.deep, q.main, q.deep); const w = s ?? q; return cross(w.main, w.deep, other, 0); };
   const C = sides.map((_, i) => corner(i));
   sides.forEach((s, i) => {
     if (!s) return;

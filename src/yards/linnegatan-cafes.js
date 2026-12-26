@@ -5,7 +5,7 @@ const ALONG = Math.atan2(-0.9794, 0.2018);
 const yard = (at, size, tables) => ({ at, along: ALONG, size, long: [], small: [], planters: [], four: tables, tones: ['white', 'white', 'white', 'teak'] });
 const rows = (us, vs) => us.flatMap((u) => vs.map((v) => [u, v]));
 export const LINNEGATAN_CAFES = [
-  yard([-868.4, 1318.2], [12.5, 9.5], rows([2.4, 4.4, 6.4, 8.4, 10.4], [2.5, 4.5, 6.5])),
-  yard([-865.3, 1333.6], [12.5, 9], rows([1.5, 3.7, 5.9, 8.1, 10.3], [2.9, 5.1])),
+  yard([-868.4, 1318.2], [12.5, 9.5], rows([2.4, 4.4, 6.4, 8.4, 10.4], [2.8, 4.6, 6.35])),
+  yard([-865.3, 1333.6], [12.5, 9], rows([1.8, 3.9, 6, 8.1, 10.2], [2.9, 5.1])),
   yard([-862.6, 1346.6], [9, 8], rows([2.5, 4.5, 6.5], [2.3, 4.4])),
 ];
