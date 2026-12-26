@@ -6,7 +6,7 @@
 // run-all: 65 s
 import { roadWidth } from '../src/core/road-width.js';
 import { STONE_RED, squareRed } from '../src/core/street-stone.js';
-import { pointInRing } from '../src/core/geo.js';
+import { distSqToSegment, pointInRing } from '../src/core/geo.js';
 import { fillKey } from '../src/traffic/car-park-fill.js';
 import { cityPage } from './lib/city-page.mjs';
 import { readLayer, STREETS } from './lib/sense.mjs';
@@ -218,8 +218,19 @@ try {
       for (const m of [...ctx.buildings.group.children, ...ctx.scene.getObjectByName('eastern-estates')?.children ?? []]) if (m.geometry?.attributes.aFac && !m.isInstancedMesh) m.raycast(ray, hits); // not intersectObject(): far houses are on no layer
       return { x: Math.round(c.x), z: Math.round(c.z), off: +(Math.min(...hits.map((h) => h.distance)) - 1 + 0.08).toFixed(2) };
     });
+    // Motorcycles (motorcycles.js): both ends of each, and how far those are from the middle of the nearest lane. Which of them stand in a car or in a house?
+    const lanes = ctx.traffic.network.lanes.flatMap(({ xz }) => Array.from({ length: xz.length / 2 - 1 }, (_, i) => [xz[2 * i], xz[2 * i + 1], xz[2 * i + 2] - xz[2 * i], xz[2 * i + 3] - xz[2 * i + 1]]));
+    const motorcycles = ctx.motorcycles.map(({ x, z, rot }) => {
+      const ends = [-0.95, 0.95].map((d) => [x + Math.sin(rot) * d, z + Math.cos(rot) * d]);
+      let room = Infinity;
+      for (const [ax, az, dx, dz] of lanes) for (const [ex, ez] of ends) {
+        const t = Math.max(0, Math.min(1, ((ex - ax) * dx + (ez - az) * dz) / (dx * dx + dz * dz || 1)));
+        room = Math.min(room, Math.hypot(ex - ax - t * dx, ez - az - t * dz));
+      }
+      return { at: `${Math.round(x)} ${Math.round(z)}`, ends, room, inside: ends.some(([ex, ez]) => ctx.blockedAt(ex, ez) || ctx.parkedAt(ex, ez, ctx.heightAt(ex, ez))) };
+    });
     const { x0, z0, cols, rows, cell } = ctx.terrain, ground = [x0, z0, x0 + (cols - 1) * cell, z0 + (rows - 1) * cell];
-    return { ground, busways, own, hairpins, islands, air, crowded, deck, roofs, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lot, passed, raised, lined, square: window.__game.ctx.stats.skanstorget?.cars ?? 0, market: window.__game.ctx.stats.kungstorget?.cars ?? 0, errors: window.__game.errors };
+    return { ground, motorcycles, busways, own, hairpins, islands, air, crowded, deck, roofs, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lot, passed, raised, lined, square: window.__game.ctx.stats.skanstorget?.cars ?? 0, market: window.__game.ctx.stats.kungstorget?.cars ?? 0, errors: window.__game.errors };
   }, { places, shut, open, busway });
   console.log(`Watched ${r.seen} vehicles for a minute each in ${places.length} of ${all.length} places, and ${r.cars} parked cars`);
   check('vehicles were about', r.seen > places.length * 10 && r.cars > 500);
@@ -241,6 +252,11 @@ try {
   const outside = laid.filter((p) => p.some((v, i) => (i & 1 ? -v / 10 < gz0 - PAST || -v / 10 > gz1 + PAST : v / 10 < gx0 - PAST || v / 10 > gx1 + PAST))).map((p) => `${p[0] / 10} ${-p[1] / 10}`);
   check('every car park lies on the height grid', laid.length > 4000 && !outside.length, `${laid.length} of them; beyond it: ${outside.slice(0, 5).join('; ')}`);
   check('cars stand on the roofs of the parking decks of western Hisingen', r.roofs.length >= 80 && !floating.length, `${r.roofs.length} cars, at least 80; ${floating.length} off the roof by 0.05 m or more: ${floating.slice(0, 30).map((c) => `(${c.x}, ${c.z}) ${c.off ?? 'no roof'} m`).join(', ')}`); // roof-cars.js
+  const rails = readLayer('roads').segments.filter((s) => s.t === 'rail' && !s.tu).map((s) => s.p.map((v, i) => (i & 1 ? -v : v) / 10));
+  const toRail = ([x, z]) => Math.min(...rails.flatMap((p) => Array.from({ length: p.length / 2 - 1 }, (_, i) => distSqToSegment(x, z, p[2 * i], p[2 * i + 1], p[2 * i + 2], p[2 * i + 3])))) ** 0.5;
+  // 1.4 m: half a car, and some air; 2 m: half a tram, and some air.
+  const amiss = r.motorcycles.filter((m) => m.inside || m.room < 1.4 || m.ends.some((e) => toRail(e) < 2)).map((m) => `${m.at} (${m.inside ? 'in something' : `${m.room.toFixed(1)} m from a lane`})`);
+  check('motorcycles stand in their bays, clear of traffic, trams, cars and walls', r.motorcycles.length >= 200 && !amiss.length, `${r.motorcycles.length} of them, at least 200; ${amiss.join('; ')}`);
   check('no pavement runs under the cars on Kungstorget', !r.raised.length, r.raised.join('; '));
   check('cars line the quay across from Feskekörka', r.quay >= 40, `${r.quay}, at least 40`); // quay-row.js, as on the photo
   check('cars stand along the main streets where the map records them', Object.values(r.lined).every((n) => n >= 10), Object.entries(r.lined).map((d) => d.join(' ')).join(', ')); // kerb-parking.js
