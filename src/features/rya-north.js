@@ -4,11 +4,11 @@ import { worksBeyond } from '../landmarks/works-beyond.js';
 /** x, z, radius, height of the wall, m, colour. */
 const TANKS = [[-5051.4, 481.9, 27.3, 16.8, '#6b6f70'], [-4985.5, 484.7, 27.3, 16.8, '#ab8264']];
 
-/** Pipes on the ground between them and the two in the south, see works-beyond.js. */
-const PIPES = [{ n: 6, apart: 0.8, at: [[-5021, 517, 0.8], [-5019.5, 596, 0.8]] }];
+/** Pipes on the ground from them to the refinery's own field of pipes, see works-beyond.js. */
+const PIPES = [{ n: 6, apart: 0.8, at: [[-5021, 517, 0.8], [-5019.7, 586.8, 0.8]] }];
 
 export default {
   name: 'rya-north',
   order: 13, // as rya-harbour.js
-  init: (ctx) => worksBeyond(ctx, 'rya-north', { tanks: TANKS, racks: PIPES, stand() {}, draw() {} }),
+  init: (ctx) => worksBeyond(ctx, 'rya-north', { tanks: TANKS, racks: PIPES, gangways: false, stand() {}, draw() {} }),
 };
