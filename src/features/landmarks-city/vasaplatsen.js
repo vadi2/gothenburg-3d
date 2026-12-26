@@ -82,12 +82,12 @@ export const pillarFoot = () => Float64Array.from(sides(2.5, 0.3).flatMap(([x, z
 
 /** Lets lamps near the ground light a material of materials.cover() after dark. A lamp: [x, y, z, its colour as a vec3, how fast it fades]. */
 function litBy(material, night, lamps) {
-  const before = material.onBeforeCompile, key = material.customProgramCacheKey.call(material), list = lamps.map(([x, y, z, colour, fade]) => `lampLight(vec3(${[x, y, z].map((v) => v.toFixed(2))}), ${fade.toFixed(2)}, normal) * ${colour}`).join(' + ');
+  const before = material.onBeforeCompile, key = material.customProgramCacheKey.call(material), list = lamps.map(([x, y, z, colour, fade]) => `groundLamp(vec3(${[x, y, z].map((v) => v.toFixed(2))}), ${fade.toFixed(2)}, normal) * ${colour}`).join(' + ');
   material.onBeforeCompile = function (s, renderer) {
     before.call(this, s, renderer);
     s.uniforms.uNight = night;
     s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float uNight;
-      float lampLight(vec3 lamp, float fade, vec3 n) {
+      float groundLamp(vec3 lamp, float fade, vec3 n) {
         vec3 to = lamp - vPhotoAt;
         return max(dot(n, mat3(viewMatrix) * normalize(to)), 0.0) / (1.0 + fade * dot(to, to));
       }
