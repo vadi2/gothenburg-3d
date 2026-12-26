@@ -8,7 +8,8 @@ const DECK = { x: 722.6, z: 1066.4, turn: 0.9112, from: -11.2, to: 13.4 }; // tu
 const EAST = [[-11.2, -3.52], [3, -3.46], [13.4, -3.41]], WEST = [[-11.2, 2.98], [3, 3.25], [13.4, 3.24]]; // just outside the faces of the island's kerbs, v at u
 const TOP = 0.27, EDGE = 0.34; // m above the ground, just over the kerbs that lie there; the width of the slabs along them
 const SLAB = [0.78, 0.4], JOINT = 0.012, NOTCH = [11.8, 1.1]; // m; where the notch begins, and half its width at the end
-const ISLAND = { from: -20.1, to: 17.8, top: 0.255, kerb: 0.2, open: -18, step: 1 }; // open: up to here the game draws no kerb on the western side; m: the setts at both ends of the deck and in its notch, between the kerbs that lie there
+// The setts at both ends of the deck and in its notch, m: `top` above the ground, `kerb` wide the stones round them. The game draws a kerb of its own on the western side from `open` on, on the eastern to `shut`
+const ISLAND = { from: -20.28, to: 18.08, top: 0.255, kerb: 0.2, open: -18, shut: 17.5, step: 1 };
 /** v, m between the jets, how many in a group, and where each group begins. */
 const ROWS = [[-1.75, 0.75, 5, [-10.1, -5.1, -0.15, 4.85, 9.8]], [-0.12, 0.8, 6, [-7.95, -3.2, 1.8, 6.9]], [1.5, 0.75, 5, [-10.1, -5.1, -0.15, 4.85, 9.8]]];
 
@@ -69,21 +70,22 @@ export function deckGeometry(THREE, heightAt) {
     if (kerb < 0) wall(u1, a1, u0, a0, [S, 0, -C], tone);
     if (kerb > 0) wall(u0, b0, u1, b1, [-S, 0, C], tone);
   }
-  // Kerbstones where the game has none: at both ends of the island, and round its north-western corner
-  const { from, to, open, kerb } = ISLAND, stone = new THREE.Color('#a8a49a'), east = (u) => edgeAt(EAST, u), west = (u) => edgeAt(WEST, u);
+  // Kerbstones where the game has none or half a one: at both ends of the island and round its corners
+  const { from, to, open, shut, kerb } = ISLAND, stone = new THREE.Color('#a8a49a'), east = (u) => edgeAt(EAST, u), west = (u) => edgeAt(WEST, u);
   for (const u of [from, to - kerb]) flat(u, u + kerb, east(u), east(u + kerb), west(u), west(u + kerb), stone);
   wall(from, east(from), from, west(from), [-C, 0, -S], stone);
   wall(to, west(to), to, east(to), [C, 0, S], stone);
   flat(from + kerb, open, west(from + kerb) - kerb, west(open) - kerb, west(from + kerb), west(open), stone);
   wall(from, west(from), open, west(open), [-S, 0, C], stone);
+  wall(to, east(to), shut, east(shut), [S, 0, -C], stone);
   return geometry();
 }
 
-/** The setts, in strips across the island: beyond the deck at both ends, and a little under its upper end for the notch. */
+/** The setts, in strips across the island: beyond the deck at both ends, and a little way under it and under the kerbstones, so that no edge shows. */
 export function islandGeometry(THREE, heightAt) {
   const { flat, geometry } = sheets(THREE, heightAt, ISLAND.top), colour = new THREE.Color('#77766f');
   const across = (u) => [edgeAt(EAST, u) + ISLAND.kerb, edgeAt(WEST, u) - ISLAND.kerb];
-  for (const [from, to] of [[ISLAND.from, DECK.from], [NOTCH[0], ISLAND.to]]) for (let u = from; u < to - 0.01; u += ISLAND.step) {
+  for (const [from, to] of [[ISLAND.from + ISLAND.kerb / 2, DECK.from + 0.1], [NOTCH[0], ISLAND.to - ISLAND.kerb / 2]]) for (let u = from; u < to - 0.01; u += ISLAND.step) {
     const u1 = Math.min(u + ISLAND.step, to), [a0, b0] = across(u), [a1, b1] = across(u1);
     flat(u, u1, a0, a1, b0, b1, colour);
   }
