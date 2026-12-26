@@ -135,7 +135,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [buras.md](buras.md) | Buråsskolan, Kvarteret Rusken, the epidemic hospital and the slabs from Fridkullagatan to Fredriksdalsgatan |
 | [hokegardsgatan.md](hokegardsgatan.md) | The slabs on Krokslätts Parkgata and Hökegårdsgatan house by house, and the blocks of yellow brick south of them |
 | [toltorp-terraces.md](toltorp-terraces.md) | The five terraced rows on the hill at Toltorp, home by home |
-| [pool-ring.md](pool-ring.md) | The white ring round a pool and the flat-roofed pairs in Mölndal, home by home |
+| [pool-ring.md](pool-ring.md) | The white ring round a pool and the flat-roofed houses of Fredrikskulle in Mölndal, with their stores, slopes and yards |
 | [toltorp.md](toltorp.md) | The Mölndal side of Krokslätt, where the aerial photo of 2025 is blank: roofs from 2017 and 2021, the slabs on Häradsgatan, the red fences of Toltorpsgatan |
 | [teknikparken.md](teknikparken.md) | The long house by the sports ground at Chalmers: pale green sheet, solar panels and fans, dark plant rooms, three round stair towers |
 | [almedal.md](almedal.md) | The textile mill at Almedal: yellow-brown brick with dark red frames, a chimney of 32 m, three saw-teeth, a dye house with a dark grey gable |

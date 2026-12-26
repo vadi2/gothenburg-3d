@@ -357,6 +357,7 @@ import * as jarnbrottVillas from './jarnbrott-villas.js';
 // T61
 // T62
 // T63
+import * as fredrikskulle from './fredrikskulle.js';
 // T64
 import * as mappedFar from './mapped-far.js';
 // T65
@@ -447,6 +448,7 @@ const DISTRICTS = [
   // T61
   // T62
   // T63
+  fredrikskulle,
   // T64
   mappedFar, // only looks
   // T65

@@ -100,7 +100,7 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     # T66
     "Biskopsgården, west of the outlines": ALL,
 }
-TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock", "Toltorp far villas", "Toltorp east", "Toltorp south-east", "Toltorp north-east"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
+TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock", "Toltorp far villas", "Toltorp east", "Toltorp south-east", "Toltorp north-east", "Toltorp, Fredrikskulle"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
 APART = {"Nya Varvet, western Hagen and Påvelund": 1.1, "Nya Varvet, eastern part": 1.5, "Påvelund, eastern part": 1.5}  # m, how far apart the two sides of one wall, fence or hedge may be, if not 0.8: the wall round the cemetery is 0.9 m thick, the one through the wood by Nya Varvet 1.2
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
