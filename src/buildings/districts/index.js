@@ -78,6 +78,7 @@ import * as hagenCoast from './hagen-coast.js';
 import * as pavelundWest from './pavelund-west.js';
 import * as onnered from './onnered.js';
 import * as hokallaEast from './hokalla-east.js';
+import * as hokallaHills from './hokalla-hills.js';
 import * as westernVillas from './western-villas.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
@@ -388,7 +389,7 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   onnered,
-  hokallaEast, // before the next, which takes all that are left
+  hokallaEast, hokallaHills, // before the next, which takes all that are left
   westernVillas, // likewise, and before grimmeredAnnexes
   lokattsbacken, // likewise, and before grimmeredAnnexes
   klippanNew,
