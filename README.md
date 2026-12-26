@@ -136,6 +136,7 @@ python3 -I pipeline/wood_edges.py data-raw public/data       # trees no map has 
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 python3 -I pipeline/far_lanes.py public/data                # its small streets, for the garages there
 python3 -I pipeline/outer_woods.py data-raw public/data      # adds the woods no map has (tall, close trees on the photo), and says which are pine and spruce and which oak and birch; after build_outskirts.py
+python3 -I pipeline/far_cemeteries.py data-raw public/data   # Kviberg's and Nya Varvet's cemeteries, beyond the city's streets: paths, hedges and trees from the survey, rows of graves from the aerial photo
 ```
 The game loads small binary copies (`public/data/*.bin`); `npm run build` and `npm run dev` make those of the map layers when they start, with `pipeline/pack.py`.
 
