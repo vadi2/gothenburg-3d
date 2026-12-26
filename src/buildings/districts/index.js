@@ -155,6 +155,7 @@ import * as lindholmen from './lindholmen.js';
 import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
 import * as mistralen from './mistralen.js';
+import * as lansmansgardenWest from './lansmansgarden-west.js';
 import * as biskopsgardenWest from './biskopsgarden-west.js';
 import * as banersgatan from './banersgatan.js';
 import * as rya from './rya.js';
@@ -361,7 +362,7 @@ const DISTRICTS = [
   southOfTheHospital,
   biskopsgarden,
   mistralen,
-  biskopsgardenWest,
+  biskopsgardenWest, lansmansgardenWest,
   rya, ryaRefinery, ryaSewage, ryaTanks, ryaWorks,
   bifrost,
   gruvgatan,
