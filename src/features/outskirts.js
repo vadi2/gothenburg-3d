@@ -176,7 +176,7 @@ async function build(ctx, { add, pause: rest }) {
     group.add(mesh);
   }
   const seen = { ...ring, heightAt: (x, z) => surfaceHeight(ring, x, z) };
-  if (lakes.length) group.add(await lakeMesh(ctx, lakes, (x, z) => (inGrid(x, z) ? inner : seen), pause));
+  if (lakes.length && ctx.water) group.add(await lakeMesh(ctx, lakes, (x, z) => (inGrid(x, z) ? inner : seen), pause));
   const materials = { trees: treeMaterial(ctx), houses: houseMaterial(ctx), tanks: tankMaterial(ctx) };
   const shapes = { broad: tree(THREE, false), spruce: tree(THREE, true), pitched: house(THREE, true), flat: house(THREE, false), tanks: tank(THREE) };
   const simple = { broad: tree(THREE, false, true), spruce: tree(THREE, true, true) }, drawn = [];
