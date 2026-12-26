@@ -118,6 +118,7 @@ import * as krokslatt from './krokslatt.js';
 import * as langangen from './langangen.js';
 import * as kungSverre from './kung-sverre.js';
 import * as kiosks from './kiosks.js';
+import * as cityHuts from './city-huts.js';
 import * as vallgraven from './vallgraven.js';
 import * as kvarteretJohanna from './johanna.js';
 import * as kvarteretVarnamo from './varnamo.js';
@@ -142,6 +143,7 @@ import * as hedasgatan from './hedasgatan.js';
 import * as arkivgatan from './arkivgatan.js';
 import * as aschebergsgatan from './aschebergsgatan.js';
 import * as viktoriagatan from './viktoriagatan.js';
+import * as foreningsgatan from './foreningsgatan.js';
 import * as fairHall from './fair-hall.js';
 import * as nackrosen from './nackrosen.js';
 import * as langgatorna from './langgatorna.js';
@@ -263,6 +265,7 @@ import * as toltorpEdge from './toltorp-edge.js';
 import * as toltorpSouthEdge from './toltorp-south-edge.js';
 import * as toltorpFarVillas from './toltorp-far-villas.js';
 import * as toltorpWestDoors from './toltorp-west-doors.js';
+import * as garageFloors from './garage-floors.js';
 import * as toltorpEastRoofs from './toltorp-east-roofs.js';
 import * as toltorpReservoir from './toltorp-reservoir.js';
 import * as torpa from './torpa.js';
@@ -385,10 +388,10 @@ const DISTRICTS = [
   kyrkbyn,
   quayCourts,
   varvindsgatan,
-  kiosks,
+  kiosks, cityHuts,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, fairHall,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, foreningsgatan, fairHall,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
@@ -483,6 +486,7 @@ const DISTRICTS = [
   toltorpSouthEdge,
   toltorpFarVillas, // after those two: every house there that has no look yet
   toltorpWestDoors, // only doors
+  garageFloors, // only garages: floors and gates
   toltorpReservoir,
   toltorpEastRoofs,
   valhalla,
