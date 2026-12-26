@@ -1,4 +1,4 @@
-"""The estates east of x 4640, on the hills behind Kålltorp: Stabbegatan, Robertshöjd, Spåntorget; and what stands north of Björkekärr, up to the motorway; and from LISTS the works south-west of Grimmered, and in Mölndal the eastern part of Kristinedal, the villas south of Stensjön and those by Rådasjön and north of it. Writes public/data/far-houses.json, for src/features/eastern-estates.js.
+"""The estates east of x 4640, on the hills behind Kålltorp: Stabbegatan, Robertshöjd, Spåntorget; and what stands north of Björkekärr, up to the motorway; and from LISTS the works south-west of Grimmered, and in Mölndal the eastern part of Kristinedal, the villas south of Stensjön and those by Rådasjön and north of it, and the refinery of Rya. Writes public/data/far-houses.json, for src/features/eastern-estates.js.
 
 Usage: python3 -I pipeline/far_houses.py [RAW_DIR] [DATA_DIR] [AREA]   (defaults: data-raw public/data, all AREAS; with one of them the lines of the others stay as they are; "lists": only the houses of LISTS; needs pyarrow, shapely, pyproj, pyshp, tifffile, pillow, numpy)
 
@@ -46,6 +46,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "radasjon.json",
     "radasjon-north.json",
     "stensjon-far.json",
+    "rya-refinery.json",  # beyond the western edge of the grid, x -5008 (T61)
 ]
 LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map in "far"
 COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along the edge of the map; all but a few have a ridge, whatever the colour of their roofs
