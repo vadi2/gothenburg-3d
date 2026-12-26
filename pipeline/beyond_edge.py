@@ -2,7 +2,7 @@
 in the south-west Högsbotorp, Högsbohöjd and Grimmered, and south of these the old hospital and the works by the motorway (T57), north of them the rest of Hagen (T39);
 in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo and the hills behind (T72) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|lansmansgarden|lansmansgardennorth|hagen|north|brunnsbohills|brunnsbonorth|slattadamm|scholandersgatan|gulmarevagen|tuveworks|tuvevagen]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|lansmansgarden|lansmansgardennorth|lansmansgardenhill|hagen|north|brunnsbohills|brunnsbonorth|slattadamm|scholandersgatan|gulmarevagen|tuveworks|tuvevagen]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
@@ -42,6 +42,8 @@ STRIPS = {
     # Länsmansgården: its western half at the edge of the woods, and its northern end (T52)
     "lansmansgarden": ((-5000, 2538, -4500, 3200), {"WEST": 142900, "EAST": 143900, "SOUTH": 6400900, "MIDDLE": 6401300, "NORTH": 6402100}),
     "lansmansgardennorth": ((-5000, 3200, -4000, 3440), {"WEST": 142900, "EAST": 144400, "SOUTH": 6401500, "MIDDLE": 6401900, "NORTH": 6402400}),
+    # and the hill behind that: the long houses above the tram's last stop (T52)
+    "lansmansgardenhill": ((-4500, 3440, -4000, 3750), {"WEST": 143400, "EAST": 144400, "SOUTH": 6401700, "MIDDLE": 6402100, "NORTH": 6402700}),
     # west and south of Grimmered (T70)
     "west": ((-4330, -4700, -4180, -3034), {"WEST": 143500, "EAST": 144000, "SOUTH": 6393800, "MIDDLE": 6394700, "NORTH": 6395800}),
     "southcorner": ((-4180, -4700, -4000, -4480), {"WEST": 143600, "EAST": 144100, "SOUTH": 6393800, "MIDDLE": 6394300, "NORTH": 6394700}),
@@ -96,7 +98,7 @@ LOW = {(3102, 34517): 30, # a cottage in the hills north of Brunnsbo
        # by Tuvevägen: a shell of bare concrete, about one floor
        (-14397, 30036): 30,
        # Länsmansgården, the west: two parking decks, a slab like the measured ones beside it
-       (-44414, 32994): 30, (-44992, 27906): 30, (-45806, 31825): 112,
+       (-44414, 32994): 30, (-44992, 27906): 30, (-45806, 31825): 112, (-40851, 34967): 24, (-40722, 34927): 24, (-40600, 34879): 24, (-40851, 34967): 24, (-40722, 34927): 24, (-40600, 34879): 24,
        # behind these: a parking deck, four villas
        (2106, 29855): 32, (5352, 29339): 32, (5310, 29307): 42, (6012, 27979): 45, (4554, 30416): 35,
        # north-west: three parking decks, an open steel frame, a gym, and small houses and annexes
