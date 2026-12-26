@@ -8,15 +8,17 @@ import * as anggardenVillas from './anggarden-villas.js';
 import * as anggardenGarages from './anggarden-garages.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
+import * as backaRiver from './backa-river.js';
+import * as backaWorks from './backa-works.js';
 import * as stampen from './stampen.js';
 import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
-import * as backaRiver from './backa-river.js';
-import * as backaWorks from './backa-works.js';
 import * as brackeVillas from './bracke-villas.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bramaregardenBlocks from './bramaregarden-blocks.js';
 import * as bruksgatan from './bruksgatan.js';
+import * as backa from './backa.js';
+import * as sagengatan from './sagengatan.js';
 import * as brunnsbo from './brunnsbo.js';
 import * as brunnsboHills from './brunnsbo-hills.js';
 import * as brunnsboNorth from './brunnsbo-north.js';
@@ -63,6 +65,13 @@ import * as hagenChurch from './hagen-church.js';
 import * as nyaVarvet from './nya-varvet.js';
 import * as pavelund from './pavelund.js';
 import * as hagenEdge from './hagen-edge.js';
+import * as lokattsbacken from './lokattsbacken.js';
+import * as guldringenWest from './guldringen-west.js';
+import * as hagenShops from './hagen-shops.js';
+import * as hagenCoast from './hagen-coast.js';
+import * as pavelundWest from './pavelund-west.js';
+import * as onnered from './onnered.js';
+import * as westernVillas from './western-villas.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
@@ -93,12 +102,18 @@ import * as hangmattan from './hangmattan.js';
 import * as hogsbo from './hogsbo.js';
 import * as beyondHogsbo from './beyond-hogsbo.js';
 import * as southOfTheHospital from './south-of-the-hospital.js';
+import * as flatas from './flatas.js';
+import * as kaveros from './kaveros.js';
 import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as harlanda from './harlanda.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as mariaplan from './mariaplan.js';
+import * as morsBacke from './mors-backe.js';
+import * as godhemsBacke from './godhems-backe.js';
+import * as borgen from './borgen.js';
+import * as masthuggetHeights from './masthugget-heights.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
 import * as harasgatan from './harasgatan.js';
 import * as majornaForties from './majorna-forties.js';
@@ -160,6 +175,7 @@ import * as lansmansgardenWest from './lansmansgarden-west.js';
 import * as biskopsgardenWest from './biskopsgarden-west.js';
 import * as svarteMosse from './svarte-mosse.js';
 import * as banersgatan from './banersgatan.js';
+import * as koljan from './koljan.js';
 import * as rya from './rya.js';
 import * as ryaRefinery from './rya-refinery.js';
 import * as ryaSewage from './rya-sewage.js';
@@ -187,6 +203,7 @@ import * as rambergsstaden from './rambergsstaden.js';
 import * as lundbySchools from './lundby-schools.js';
 import * as hjalmarBrantingsgatan from './hjalmar-brantingsgatan.js';
 import * as tuve from './tuve.js';
+import * as tuveWest from './tuve-west.js';
 import * as linnegatan from './linnegatan.js';
 import * as kalleback from './kalleback.js';
 import * as kallebackOffice from './kalleback-office.js';
@@ -240,8 +257,11 @@ import * as worksRoofs from './works-roofs.js';
 import * as southEdge from './south-edge.js';
 import * as molndalFloors from './molndal-floors.js';
 import * as lackareback from './lackareback.js';
+import * as lackarebackRest from './lackareback-rest.js';
 import * as delsjon from './delsjon.js';
 import * as bosgarden from './bosgarden.js';
+import * as stensjon from './stensjon.js';
+import * as enerbacken from './enerbacken.js';
 import * as kristinedal from './kristinedal.js';
 import * as easternWoods from './eastern-woods.js';
 import * as skarSouth from './skar-south.js';
@@ -329,10 +349,12 @@ const DISTRICTS = [
   tolered,
   gamlaMasthugget,
   banersgatan,
+  koljan,
   gamlestaden,
   garda,
   graberget,
   mariaplan,
+  morsBacke, godhemsBacke, borgen, masthuggetHeights,
   grimmered,
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
@@ -341,6 +363,13 @@ const DISTRICTS = [
   pavelund, // likewise
   hagenEdge, // likewise
   hagenWest, // likewise
+  guldringenWest,
+  hagenShops,
+  hagenCoast,
+  pavelundWest,
+  onnered,
+  westernVillas, // likewise, and before grimmeredAnnexes
+  lokattsbacken, // likewise, and before grimmeredAnnexes
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
@@ -362,6 +391,8 @@ const DISTRICTS = [
   hogsbo,
   hogsbotorp,
   beyondHogsbo,
+  flatas,
+  kaveros,
   southOfTheHospital,
   biskopsgarden,
   biskopsgardenWest, lansmansgardenWest,
@@ -409,9 +440,10 @@ const DISTRICTS = [
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
+  backa, sagengatan, brunnsbo, brunnsboHills, brunnsboNorth,
   backaWorks, backaRiver,
-  brunnsbo, brunnsboHills, brunnsboNorth,
   gulmarevagen, gulmarevagenNorth, tuveWorks, tuvevagenVillas, tuvevagenWorks, slattaDammNorth,
+  tuveWest,
   sannegard,
   landala,
   landalaTown,
@@ -463,8 +495,11 @@ const DISTRICTS = [
   southEdge,
   molndalFloors, // after the looks: floors
   lackareback,
+  lackarebackRest,
   delsjon,
   bosgarden,
+  stensjon,
+  enerbacken,
   kristinedal,
   easternWoods,
   skarFlats,

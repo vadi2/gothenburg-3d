@@ -14,7 +14,6 @@ export const LOOKS = {
   hagenEdgeSchoolMid: flat({ solar: { at: [[-4944, 3953.7, -4934.7, 3971.5, 2.2], [-4948.6, 3956.2, -4939.3, 3974, 1.8]] } }),
   hagenEdgeSchoolSouth: flat({ solar: { at: [[-4946, 3985.4, -4930, 3977, 8]] } }),
   hagenEdgeSchoolLow: flat(),
-  hagenEdgeFlats: plaster('#d9d6cd', { balcony: { to: [0.87, -0.5], cols: ['#eceae4'], every: 2, min: 5 } }),
   hagenEdgeFlatsWing: plaster('#d9d6cd', { noPlant: 1 }),
   hagenEdgeLong: plaster('#e9e6de', { roof: 'hipped', pitch: 0.42, tiles: 1, balcony: { to: [-0.467, 0.884], cols: ['#e4e2dc'], every: 2, min: 5 } }),
   hagenEdgePreschool: plaster('#d9d2c2', { roof: 'gabled', pitch: 0.2, hall: 1, lights: 0 }),
@@ -23,7 +22,7 @@ export const LOOKS = {
 const NAMED = [
   [-4959.8, 3938.2, 'hagenEdgeSchoolNorth'], [-4949.1, 3967.8, 'hagenEdgeSchoolWest'], [-4941.2, 3963.7, 'hagenEdgeSchoolMid'], [-4936.2, 3980.2, 'hagenEdgeSchoolSouth'],
   [-4923, 3973.3, 'hagenEdgeSchoolLow'], [-4934.9, 3959.6, 'hagenEdgeSchoolLow'], [-4948.9, 3932.4, 'hagenEdgeSchoolLow'],
-  [-4976.3, 3055.8, 'hagenEdgeFlats'], [-4973.7, 3032.8, 'hagenEdgeFlatsWing'], [-4990.3, 4007.3, 'hagenEdgeLong'], [-4977.6, 4047.3, 'hagenEdgePreschool'],
+  [-4973.7, 3032.8, 'hagenEdgeFlatsWing'], [-4990.3, 4007.3, 'hagenEdgeLong'], [-4977.6, 4047.3, 'hagenEdgePreschool'],
 ];
 
 // In the form of grimmered-panels.js.

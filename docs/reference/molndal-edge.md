@@ -26,9 +26,9 @@ Off the photo of 2021, `src/buildings/districts/flojelbergsgatan.js`:
 
 | House | Roof | Guess |
 |---|---|---|
-| (2718, 3674), the long house | ridge along it, pale pink to the west, red-brown to the east, vents beside the ridge | walls ochre, as the bit of its northern gable that the photo shows |
+| (2718, 3674), the long house | ridge along it, one orange-red on both sides: the sun of the photo, from the south-west, makes it pale pink to the west and red-brown to the east; vents beside the ridge | walls ochre, as the bit of its northern gable that the photo shows |
 | (2705, 3647) | flat and red, a grey patch in the south-east left out | pale blue-grey walls, seen at its northern edge |
-| (2752, 3674) | grey to the west, dark brown to the east; its red edges left out | walls |
+| (2752, 3674) | orange-red to the west with a large grey field on it, dark brown to the east; the grey roof of a box on the eastern side left out | walls |
 | (2785, 3724) | pale green, a long box with lights on top, a lower one at the north end, panels at the south | height of the boxes, 1.8 and 1.2 m |
 | (2821, 3790) | the northern half grey, the southern one white, a stair house at the east side | how much higher the white half is, 0.5 m |
 | (2730, 3752) | slate grey, a long ridge with a hip in the east and a wing to the south; a low dark lean-to in the corner (`pipeline/blocks/flojelbergsgatan.py`) | red brick, lean-to 3.4 m |
