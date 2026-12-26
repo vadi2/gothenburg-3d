@@ -47,6 +47,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [solar-west.md](solar-west.md) | Solar panels on 104 villas on western Hisingen, field by field off the aerial photo of 2025, and which ones were left out |
 | [biskopsgarden.md](biskopsgarden.md) | The 1531 houses of Biskopsgården, Länsmansgården and Svartedalen beyond the map's north-western edge: towers, slabs, angled blocks, what the aerial photo shows of them and what it cannot |
 | [mistralen.md](mistralen.md) | The edge west of Biskopsgården: the ten bent slabs of Mistralen with their half-round stair towers, six towers, Byvädersgatan's 17 white houses and villas |
+| [eklanda.md](eklanda.md) | Eklanda in Mölndal: the colours of Eklanda Hage, Skog, Gård and Lund, storeys, and what is a guess there |
 | [ringon-park.md](ringon-park.md) | Ringön from the street: the quay park on Järnmalmsgatan with every tree, the wooden deck, old sidings, the green house, painted halls, floating boathouses, fences and heaps |
 | [biskopsgarden-photos.md](biskopsgarden-photos.md) | Twelve photos from the street of Biskopsgården and Länsmansgården: which slabs and yards are yellow or dark red-brown brick, Väderbodarna's yellow strips, Friskväderstorget's blue foot, Vårväderstorget's paving |
 | [svarte-mosse.md](svarte-mosse.md) | West of Biskopsgården, x -5008 to -4500: the eight closed brick yards of 1957 and 1958, the water tower “Blå spindeln”, the wooden rows of Solvädersbyn |

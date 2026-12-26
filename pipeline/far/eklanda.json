@@ -1,0 +1,19 @@
+{
+ "about": "Eklanda in Mölndal: docs/reference/eklanda.md",
+ "boxes": [[-445, 5450, 0, 5990], [-390, 5990, 0, 6390], [-440, 6035, -390, 6185]],
+ "seen": [
+  [-228.7, 5682, "semidetached_house", ""],
+  [-254.2, 5697.1, "garages", ""],
+  [-324.1, 5686.4, "apartments", "W"],
+  [-328.5, 5750.4, "apartments", "W"],
+  [-305.1, 5794.2, "apartments", "W"],
+  [-276.6, 5787.6, "apartments", "W", 11.6],
+  [-128, 5631.9, "detached", ""],
+  [-27.9, 5819.2, "apartments", "W", 15],
+  [-11, 5847.8, "apartments", "W", 17.8],
+  [-111.9, 6015.4, "apartments", "W", 7.6],
+  [-117.4, 6274.8, "retail", "W", 4.6]
+ ],
+ "source": "overture",
+ "year": 2021
+}

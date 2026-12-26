@@ -14,7 +14,8 @@ A NEW PLACE, from start to end (RAW_DIR: the same folder every time, it keeps wh
  8. Do not leave the houses on bare lawn: drives, paths to the doors and car parks from YARDS, PAVED, GRAVEL and ROWS in src/yards/far/<place>.js, see src/yards/far.js. Small streets are Team A's. Look at the memory as well: merged or instanced pieces, and the megabytes in the pull request.
 Files of all places that two sessions both change: public/data/far-houses.json and far-hedges.json. In a conflict after git merge origin/main: git checkout --theirs public/data/far-houses.json public/data/far-hedges.json, then 4 and far_hedges.py again (merge_layers.py doesn't know them).
 
-MÖLNDAL and all else outside the city has no survey: then this stops and says so. Outlines come from OpenStreetMap or Overture Maps there, heights are guesses by the kind of house, and the photo is orto_2021 ("year": 2021): lists as pipeline/stensjon-far.json and enerbacken.json (T64, #1970), added to LISTS.
+MÖLNDAL and all else outside the city has no survey: then this stops and says so. Outlines come from OpenStreetMap or Overture Maps there, heights are guesses by the kind of house, and the photo is orto_2021 ("year": 2021): lists as pipeline/stensjon-far.json and enerbacken.json (T64, #1970), added to LISTS,
+or a place in pipeline/far/ with "source": "overture", read by far_without_survey.py (T62): the same files and steps, that script in place of this one.
 
 Outlines and eaves: the city's base map and its height model, as in measure_heights.py. Colours: its aerial photo of 2025, as in roof_colours.py. All CC0. The photo goes to RAW_DIR/west, one tile of 250 m at a time.
 The survey has no ridges, so they come off the photo: the sun stands in the south-west, and two slopes of one roof differ in brightness where they meet. See words(). Of 301 villas of Nya Varvet, Hagen, Påvelund and Guldringen
@@ -236,7 +237,7 @@ def places():
     for path in sorted(PLACES.glob("*.json")):
         if not path.stem.endswith("-houses"):
             place = json.loads(path.read_text())
-            if unknown := place.keys() - {"boxes", "seen", "cut", "year", "about"}:
+            if unknown := place.keys() - {"boxes", "seen", "cut", "year", "source", "about"}:
                 raise SystemExit(f"{path.name}: nobody reads {', '.join(sorted(unknown))}")
             for x0, z0, x1, z1 in place["boxes"]:
                 if not (DRAWN[0] <= x0 < x1 <= DRAWN[2] and DRAWN[1] <= z0 < z1 <= DRAWN[3]):
@@ -253,7 +254,7 @@ def main(raw, data, only=None):
     if only and only not in everywhere:
         raise SystemExit(f"No place {only}: write pipeline/far/{only}.json first")
     for name, (boxes, seen_here, cut_here, year, path) in everywhere.items():
-        if only and name != only:
+        if only and name != only or path.parent == PLACES and "source" in json.loads((PLACES / f"{name}.json").read_text()):  # those of far_without_survey.py
             continue
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
         west, south, east, north = area.buffer(AROUND).bounds

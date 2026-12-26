@@ -935,4 +935,4 @@ async function terrainReady(ctx) {
 }
 
 // The places that have a file of their own, src/yards/far/<place>.js. New ones go there, not into the lists above
-for (const [list, name] of [[GONE, 'GONE'], [BUILT, 'BUILT'], [ACROSS, 'ACROSS'], [SURVEYED, 'SURVEYED'], [GARDENS, 'GARDENS'], [HEDGED, 'HEDGED']]) list.push(...far(name));
+for (const [list, name] of [[GONE, 'GONE'], [BUILT, 'BUILT'], [ACROSS, 'ACROSS'], [SURVEYED, 'SURVEYED'], [GARDENS, 'GARDENS'], [HEDGED, 'HEDGED'], [FAR_HEDGES, 'HEDGES']]) list.push(...far(name));
