@@ -366,7 +366,7 @@ export const extruder = {
           if (door && office) {
             door = Math.min(Math.max(door, 2), bays - 1, 62);
             const m = (door - 0.5) / bays, w = (L / bays) * span * 0.5, ch = Math.min(2.72, (eaves / floors) * 0.92 + 0.09);
-            canopies.push(ax + dx * m, base + ch - sink, -ay - dy * m, dx / L, dy / L, w + 0.25, 0, 1, 0.055, 0.06, 0.065);
+            if (!blind) canopies.push(ax + dx * m, base + ch - sink, -ay - dy * m, dx / L, dy / L, w + 0.25, 0, 1, 0.055, 0.06, 0.065);
           }
           if ((door || lowDoors.length) && !ri && !wells) sunny.doors[i] = door || lowDoors[0] + 1;
           if (door && ri === 1) (sunny.within ??= {})[i] = door; // round a yard
