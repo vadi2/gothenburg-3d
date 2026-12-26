@@ -7,8 +7,9 @@ A NEW PLACE:
  4. Look at all of it, and write what is wrong into "seen": [x, z of the middle of a house, {what it is instead}], keys as in a row of the list below; {"gone": 1} for one that is not there.
     A street of one kind: "looks": [[x0, z0, x1, z1], {the same keys}], in order; what a later one says counts, and "seen" last. "small": {...} there is for garages and sheds, everything else for houses from HOME m2;
     "garages", "terrace", "apartments", "detached": {...} are for that sort alone.
+    "among": [[weight, {the same keys}], ...] draws one of them for each house by lot; where the map knows the number of floors, its "h" does not count.
  5. Where OpenStreetMap has each entrance as a point, "fine": 1. Then the doors are at these points, each with a path to the nearest walk or street, cars stand in the bays that are mapped one by one, and playgrounds and courts are laid.
-    "hedges": 0 where the gardens are no villas': then none are made up but those between terraced homes.
+    "hedges": 0 where the gardens are no villas': then none are made up but those between terraced homes. "fronts": so many of the villas, from 0 to 1, have one along the street.
 
 Outlines, streets, paths, levels and house numbers: Overture Maps and OpenStreetMap (ODbL). Nothing else is read: no free photo and no survey reaches here. So heights, roofs, colours, doors, paths, drives and hedges are guesses,
 made by lot from the place of each house, so that it stays the same from run to run. The door faces the street of the house's number, or the nearest one; a garage its street; the path and the drive go there, clear of all houses.
@@ -46,6 +47,7 @@ NEAR = 4                                    # m: from a house to the point of an
 STAIRS = 19                                 # m of front to a door of a house with flats
 SORTS = ("small", "garages", "terrace", "apartments", "detached")
 TOWN = 14                                   # m round the houses
+PLOT = 16                                   # m from a villa to the hedge along its street, at most
 FENCED, GARDEN = 0.6, 7                     # so many of the gardens behind terraces have a hedge between them, m long
 COURTS, SAND, PLAY = {"tennis": "#8c5a48", "basketball": "#6d7274"}, "#b8a585", ("swings", "tower", "rocker", "sandpit", "bar")  # other pitches are of grass
 TILE = 150                                  # m: asphalt in pieces no larger
@@ -134,7 +136,7 @@ def pieces(lines, free):
 class Place:
     def __init__(self, raw, data, name):
         self.name, self.asked = name, json.loads((HERE / f"mapped/{name}.json").read_text())
-        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "fine", "hedges"}:
+        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "fine", "hedges", "fronts"}:
             raise SystemExit(f"{name}.json: nobody reads {', '.join(sorted(unknown))}")
         self.area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.asked["boxes"]])
         around = [round(v) for v in self.area.buffer(150).bounds]
@@ -236,6 +238,9 @@ def lay_out(place):
         small = area < HOME and not address[0] and row["class"] not in ("detached", "house", "terrace", "apartments")
         sort = "small" if small else row["class"] if row["class"] in SORTS else "detached" if area < FLATS else "apartments"
         said = {**({} if small else {k: v for k, v in said.items() if k not in SORTS}), **said.get(sort, {}), **hand}
+        if among := said.pop("among", None):  # by a lot of its own, so that the other guesses stay
+            _, drawn = random.Random(f"{middle.y:.0f} {middle.x:.0f}").choices(among, [weight for weight, _ in among])[0]
+            said = {**{k: v for k, v in drawn.items() if k != "h" or not (address[1] or row["num_floors"])}, **said}
         long, wide = sorted((math.dist(*q) for q in np.array(shape.minimum_rotated_rectangle.exterior.coords)[[[0, 1], [1, 2]]]), reverse=True)
         row_of = said.get("c") == "garages" or "c" not in said and (row["class"] == "garages" or long > ROW and wide < THIN)
         flats = not small and not row_of and (area >= FLATS or row["class"] in ("apartments", "terrace") or said.get("c") in ("apartments", "terrace"))
@@ -370,6 +375,21 @@ def hedges(place, rows, free):
     return pieces(found, free)
 
 
+def along_streets(place, rows, share):
+    """Hedges in front of the villas, 0.8 m from the street or the walk beside it; the drives and paths are cut out later."""
+    homes = [shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10) for b in rows if b["c"] == "detached"]
+    middles = shapely.MultiPoint([home.centroid for home in homes])
+    paved = shapely.union_all([line.buffer(half) for _, _, line, half in place.streets] + [line.buffer(WALK / 2) for good, line in place.walks if good])
+    edge = paved.buffer(3).buffer(-2.2).simplify(0.2).boundary
+    plots = shapely.STRtree(plot := shapely.get_parts(shapely.voronoi_polygons(middles)))
+    out = []
+    for home in homes:
+        if random.Random(f"{home.centroid.x:.0f} hedge").random() < share:
+            line = edge.intersection(plot[plots.query(home.centroid, predicate="within")[0]]).intersection(home.buffer(PLOT))
+            out += shapely.get_parts(shapely.line_merge(line) if line.geom_type == "MultiLineString" else line).tolist()
+    return out
+
+
 def asphalt(place, drives, solid):
     """The drives of asphalt, the car parks, the paved walks and, if `streets` asks for them, the small streets, without what the game draws already: outlines with holes. And the walks of gravel, and the rows of bays."""
     drawn = shapely.union_all([line.buffer(list(STREETS.values())[k] / 2 - 0.3, cap_style="flat") for k, _, line in place.lines if k < list(STREETS).index("path") and line.intersects(place.area)])
@@ -494,6 +514,8 @@ def main(raw, data, name):
     lines, parked = pieces(behind, clear), bays(place, solid)
     if place.asked.get("hedges", 1):
         lines = hedges(place, rows, clear) + lines
+    if share := place.asked.get("fronts"):
+        lines += pieces(along_streets(place, rows, share), clear)
     courts, play = playgrounds(place, solid)
     many = lambda items: "".join(f"  {item},\n" for item in items)
     coloured = lambda items: many(f'["{c}",{short(p.exterior.coords[:-1])}]' for c, p in items)
