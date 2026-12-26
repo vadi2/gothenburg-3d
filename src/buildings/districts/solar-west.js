@@ -1,4 +1,4 @@
-// Solar panels on villas and two slabs on Hisingen west of x -2600, read by eye off the city's aerial photo of 2025, field by field
+// Solar panels on villas and eight slabs on Hisingen west of x -2600, read by eye off the city's aerial photo of 2025, field by field
 // (docs/reference/solar-west.md; the court at (-2802,551) and the nursery at (-3511,113): quay-courts.md). Only what can be seen plainly.
 import { boxMiddle } from './settle.js';
 
@@ -64,6 +64,13 @@ export const PANELS = [
   [-2837, -2399, '-3.1:0,1.2:3.5 -1.4:0,-3.5:1.2'], [-2735, -2395, '-7.1:-3.9,1.2:5.3 -6.1:-4.7,-0.7:0.7 -7.1:-3.7,-6.1:-2.2'],
   [-2687, -1690, '-6.1:-0.8,-4.4:-0.2 1.2:6.3,-4.4:-0.2'],
   [-2682, -1712, '-4.6:4.5,-2.1:-0.2 -4.6:-2.6,-4.1:-2.2 -1.4:0.9,-4.1:-2.2 2.3:4.5,-4.1:-2.2'],
+  // Länsmansgården: blue cells on six slabs, one field each and on the fifth three in a row, joined along the eaves
+  [-4400, -3147, '-6.3:6.5,0.3:5.5,#343e4d'],
+  [-4389, -3077, '-16.9:8.5,0.3:5.6,#343e4d'],
+  [-4288, -3144, '-16.6:7.9,0.6:5.6,#343e4d'],
+  [-4310, -3068, '-16.1:8.9,0.5:5.6,#343e4d'],
+  [-4421, -3015, '-22.9:-12,0.3:5.3,#343e4d -9.8:5.4,0.3:5.3,#343e4d 9.8:21.4,0.3:5.3,#343e4d -12:-9.8,3.6:5.3,#343e4d 5.4:9.8,3.6:5.3,#343e4d'],
+  [-4342, -3002, '-16.7:7.8,0.6:5.6,#343e4d'],
   [1747, 3501, '-13.4:23.7,-7.6:-3.2'], // Toltorp in Mölndal, the long house of the school (T63), off the photo of 2021
 ];
 
