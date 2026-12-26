@@ -11,6 +11,7 @@ import { levelTracks } from './tram-decks.js';
 import { AS_IS, BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
 import { isLattice } from './lattice-place.js';
 import { findHoles, STREETS } from './holes.js';
+import { levelAsphalt } from './level-asphalt.js';
 import { tiltDecks } from './tilt.js';
 import { roadWidth } from '../core/road-width.js';
 
@@ -183,6 +184,9 @@ function plan({ segments, shore, ground }) {
     decks.push(d); owned.add(s);
   }
   levelAgain(decks, fixed);
+  const node = (x, y) => x * 1e6 + y, stay = new Set(fixed.keys()); // ends of streets on the ground and of bridges over water
+  for (const s of segments) if (s.t === 'road' && !owned.has(s)) stay.add(node(s.p[0], s.p[1])).add(node(...s.p.slice(-2)));
+  levelAsphalt(decks, (d) => !PATHS.has(d.s.c) && d.s.c !== 'cycleway', (p) => stay.has(node(Math.round(p.x * 10), Math.round(-p.z * 10))));
   for (const d of decks) if (d.land && d.rail) comeDown(d.pts);
   meetAgain(decks);
 
