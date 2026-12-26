@@ -235,6 +235,12 @@ const trailers = far('TRAILERS'), wrongTrailers = trailers.filter(([x0, z0, x1, 
   return Math.abs(l - 13.6) > 0.2 || [-6.8, 0, 6.8].some((k) => [-1.25, 1.25].some((q) => inHouse(x + u * k - v * q, z + v * k + u * q))) || trailers.some(([a, b, c, d], j) => j > i && Math.hypot((a + c) / 2 - x, (b + d) / 2 - z) < 2.8);
 });
 check(trailers.length > 25 && !wrongTrailers.length, `${trailers.length} trailers without a lorry, 13.6 m long, in no house and not in each other${wrongTrailers.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
+// Walls that the slope would hide, uphill.js: on a hillside that rises 7 m under a house of 10 m
+const { clearTheSlope } = await import('../src/buildings/uphill.js'), onSlope = (c, h, more) => ({ r: [[0, 0, 100, 0, 100, 100, 0, 100]], c, h, ...more });
+const slope = [onSlope('detached', 39), onSlope('garage', 28), onSlope('detached', 90), onSlope('detached', 18), onSlope('parking', 22), onSlope('detached', 39, { floor: 3 })];
+clearTheSlope(slope, (x) => x * 0.7);
+const floors = slope.map((b) => b.floor?.toFixed(1)).join(' ');
+check(floors === '5.2 5.4 0.1 7.0  3.0', `on a hillside 2.1 m of a house shows uphill, 1.2 m of a garage, and decks and surveyed floors stay as they are: ${floors}`);
 // The models in place of plain walls, boiler-houses.js: each has its house and is built whole, on a slope as well
 const { MODELS, houseOf } = await import('../src/features/boiler-houses.js'), { createKit } = await import('../src/core/landmark-kit.js'), { facade } = await import('../src/features/landmarks/facade.js');
 const broken = MODELS.filter((model) => {
