@@ -1,7 +1,7 @@
 // The parking bays that the map has as areas of their own, beside streets and where no aisle is mapped: public/data/bays.json, from
 // pipeline/bays.py. This file finds out which side they are driven into from, paves them up to the carriageway and paints and fills them;
 // src/traffic/parked.js draws all that with its own bays, and street-details.js leaves out the kerb and the pavement in front (ctx.bays).
-import { distSqToSegment, pointInRing, rng } from '../core/geo.js';
+import { distSqToSegment, hash01, pointInRing, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fillKey } from '../traffic/car-park-fill.js';
 import { fillHogsboDeck } from '../traffic/hogsbo-deck.js';
@@ -136,7 +136,8 @@ function* fill(ctx, cars, pick, found) {
   let k = 0;
   for (const row of ctx.bays.rows) {
     if (++k % 4 === 0) yield;
-    const { dx, dz, nx, nz, lx, lz, long, wide, step, lined } = row, random = rng(31001 + k * 77), busy = found.filled(row.key) ?? 0.35 + 0.5 * random();
+    // By its place, not its number: a row put into bays.json or taken out leaves the cars of all others as they are.
+    const { dx, dz, nx, nz, lx, lz, long, wide, step, lined } = row, random = rng(Math.floor(hash01(`bays ${row.key}`) * 2 ** 32)), busy = found.filled(row.key) ?? 0.35 + 0.5 * random();
     for (const b of row.bays) { // those along an aisle and the bike-share stations were there first
       if (b.free && (docks.some((s) => Math.hypot(s.x - b.x, s.z - b.z) < s.halfLen + 3.2) || [-0.45, 0, 0.45].some((u) => inside(have, b.x + lx * long * u, b.z + lz * long * u)))) b.free = false;
     }
