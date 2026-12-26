@@ -8,7 +8,7 @@ A NEW PLACE:
     A street of one kind: "looks": [[x0, z0, x1, z1], {the same keys}], in order; what a later one says counts, and "seen" last. "small": {...} there is for garages and sheds, everything else for houses from HOME m2.
 
     One outline for two houses: "cut": [[x, z, x, z], ...], lines along which the outlines that they cross from side to side are cut; each part is then a house of its own.
-    "squares": [[x, z], ...], houses of a town centre: slabs instead of grass round them, from wall to wall and out to the streets.
+    "squares": [[x, z], ...], houses of a town centre: slabs instead of grass round them, from wall to wall and out to the streets. A third number: it stands on a drum of that radius round the point, and the slabs go on under it.
     "numbers": 1, doors where the map has the numbers of the stairs, just inside the wall. "played": [[x, z], ...], playgrounds that another list has already, a point in each.
 
 Outlines, streets, paths, levels and house numbers: Overture Maps and OpenStreetMap (ODbL). Nothing else is read: no free photo and no survey reaches here. So heights, roofs, colours, doors, paths, drives and hedges are guesses,
@@ -394,7 +394,7 @@ def hedges(place, rows, free):
 
 def squares(place, solid):
     """The land round the houses of a town centre, and between them."""
-    of = [p for p in [*shapely.get_parts(solid), *shapely.get_parts(place.taken)] if any(p.distance(shapely.Point(x, -z)) < 1 for x, z in place.asked.get("squares", []))]
+    of = [p for p in [*shapely.get_parts(solid), *shapely.get_parts(place.taken)] if any(p.distance(shapely.Point(x, -z)) < 1 for x, z, *_ in place.asked.get("squares", []))]
     return shapely.union_all(of).buffer(AROUND + GAP, join_style="mitre").buffer(-GAP, join_style="mitre").intersection(place.area)
 
 
@@ -508,8 +508,10 @@ def main(raw, data, name):
     gravel = [shape.difference(tar) for shape, lot in drives if lot < LOOSE]
     laid = shapely.union_all([tar, *gravel, *trails])
     gravel += trails
+    drums = [shapely.Point(x, -z).buffer(r[0]) for x, z, *r in place.asked.get("squares", []) if r]
+    models = shapely.union_all([p for p in shapely.get_parts(place.taken) if not any(p.contains(d.centroid) for d in drums)] + drums)
     slabs = [("#a5a199", p) for x in np.arange(square.bounds[0], square.bounds[2], SLAB) for y in np.arange(square.bounds[1], square.bounds[3], SLAB)
-             for p in whole(square.intersection(shapely.box(x, y, x + SLAB, y + SLAB)).difference(shapely.union_all([laid, solid.buffer(-0.3), place.taken.buffer(-0.3), *[line.buffer(half) for _, _, line, half in place.streets]])))] if not square.is_empty else []
+             for p in whole(square.intersection(shapely.box(x, y, x + SLAB, y + SLAB)).difference(shapely.union_all([laid, solid.buffer(-0.3), models.buffer(-0.3), *[line.buffer(half) for _, _, line, half in place.streets]])))] if not square.is_empty else []
     laid = shapely.union(laid, square)
     for shape, lot in paths:
         rest = max(shapely.get_parts(shape.difference(laid)), key=lambda q: q.area, default=None)

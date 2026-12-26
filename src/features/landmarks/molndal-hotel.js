@@ -19,7 +19,7 @@ function build(p, f) {
   const ring = rect(BACK, BODY, -HALF, HALF); f.band(ring, FOOT, 0.25, 0.06, STONE); f.walls(ring, 0.2, EAVE, TERRA);
   edges(ring).forEach((e, i) => {
     if (i === 1) return; // behind the front
-    for (let k = 0; k < 5; k++) { if (i !== 3 || k) f.row(e, Math.round(e.len / 3.4), k * FLOOR + 1.1, 1.5, 1.6, { ...WINDOW, margin: 1.2, ...(k ? {} : { skip: (n) => i === 2 && n > 9 }) }); if (k) f.band(ring, k * FLOOR - 0.03, k * FLOOR + 0.03, 0.02, JOINT); }
+    for (let k = 0; k < 5; k++) { if (i !== 3 || k) f.row(e, Math.round(e.len / 3.4), k * FLOOR + 1.1, 1.5, 1.6, { ...WINDOW, margin: 1.2, ...(k ? {} : { skip: (n) => (i === 2 ? n > 9 : i === 0 && n < 12) }) }); if (k) f.band(ring, k * FLOOR - 0.03, k * FLOOR + 0.03, 0.02, JOINT); }
   });
   f.band(ring, EAVE - 0.05, EAVE + 0.35, 0.3, ALU); lid(f, ring, [(BACK + BODY) / 2, 0], EAVE + 0.2, FELT);
   for (const x of [-68, -45, -24]) { p.box(9, 2.3, 7, ALU, x, EAVE + 1.35, 0); p.box(9.3, 0.15, 7.3, DARK, x, EAVE + 2.55, 0); }
@@ -47,10 +47,11 @@ function front(f, p) {
     f.quad(FELT, P(i, crest(at(i)) + 0.3, 0.55), P(i + 1, crest(at(i + 1)) + 0.3, 0.55), [BODY - 1.5, EAVE + 0.3, at(i + 1)], [BODY - 1.5, EAVE + 0.3, at(i)], [0, 1, 0]);
   }
   for (const s of [-1, 1]) for (const z of [6, 8.4]) for (let k = 1; k < 5; k++) { const n = [1, (s * 2 * 5.2 * -z) / HALF ** 2], l = Math.hypot(...n); f.window(bow(z), s * z, n[0] / l, n[1] / l, k * FLOOR + 1.3, 0.62, 0.8, { ...WINDOW, bars: [0, 0], depth: 0, out: 0.05 }); }
-  // The two returns between the curve and the house: glass round the corner, then wall.
+  // The two returns between the curve and the house: glass round the corner, then wall, up to the roof that falls back to the house.
+  const under = (x) => EAVE + 0.28 + ((crest(HALF) - EAVE) * (x - BODY + 1.5)) / (0.55 - BODY + 1.5), DEEP = 0.8;
   for (const s of [-1, 1]) {
-    const z = s * HALF, Q = (x, y) => [x, y, z]; f.quad(TERRA, Q(BODY, FOOT), Q(-3, FOOT), Q(-3, crest(HALF)), Q(BODY, EAVE + 0.3), [0, 0, s]); f.quad(STONE, Q(-3, FOOT), Q(0, FOOT), Q(0, 0.3), Q(-3, 0.3), [0, 0, s]);
-    for (let k = 0; k < 5; k++) { const y = k * FLOOR + 0.3, sill = k ? y + 0.55 : y, top = k < 4 ? y + FLOOR - 0.12 : crest(HALF) - 0.75; f.quad(PANE[k % 2], Q(-3, sill), Q(0, sill), Q(0, top), Q(-3, top), [0, 0, s]); f.quad(TERRA, Q(-3, top), Q(0, top), Q(0, k < 4 ? top + 0.67 : crest(HALF)), Q(-3, k < 4 ? top + 0.67 : crest(HALF)), [0, 0, s]); p.limb(Q(-1.5, sill), Q(-1.5, top), 0.045, 0.045, ALU, 4); }
+    const z = s * HALF, Q = (x, y) => [x, y, z]; f.quad(TERRA, Q(BODY, FOOT), Q(-3, FOOT), Q(-3, under(-3)), Q(BODY, under(BODY)), [0, 0, s]); f.quad(STONE, Q(-3, FOOT), Q(0, FOOT), Q(0, 0.3), Q(-3, 0.3), [0, 0, s]);
+    for (let k = 0; k < 5; k++) { const y = k * FLOOR + 0.3, sill = k ? y + 0.55 : y, top = (x) => (k < 4 ? y + FLOOR - 0.12 : under(x) - DEEP), over = (x) => (k < 4 ? top(x) + 0.67 : under(x)); f.quad(PANE[k % 2], Q(-3, sill), Q(0, sill), Q(0, top(0)), Q(-3, top(-3)), [0, 0, s]); f.quad(TERRA, Q(-3, top(-3)), Q(0, top(0)), Q(0, over(0)), Q(-3, over(-3)), [0, 0, s]); p.limb(Q(-1.5, sill), Q(-1.5, top(-1.5)), 0.045, 0.045, ALU, 4); }
   }
   // The lantern of glass over the hall.
   p.box(4.2, 4, 6.6, C.glass, BODY - 0.6, EAVE + 2, 0); for (const [x, z] of [[-2.1, -3.3], [2.1, -3.3], [2.1, 3.3], [-2.1, 3.3], [2.1, 0]]) p.box(0.14, 4, 0.14, ALU, BODY - 0.6 + x, EAVE + 2, z); p.box(4.7, 0.2, 7.1, ALU, BODY - 0.6, EAVE + 4.1, 0);
