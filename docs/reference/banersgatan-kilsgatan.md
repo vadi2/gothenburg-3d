@@ -21,7 +21,9 @@ A landshövdingehus of 1929 (w), "the only one in the area that never got added 
 - Between the arms open balconies in the inner corners, a wooden fence across the yard, and lawn in front.
 - Roof of red-painted sheet (w: "bandplåt"), not tiles.
 
-*Game*: bright red brick, then **one** tall floor of near-white boards; the arms end in hipped roofs of red tiles, with windows and doors in both gables, and a tall grey foot of cut stone. The outline and the total height (10.1 m) can stay (a).
+*Game* since December 2026 (`src/buildings/districts/banersgatan.js`): three floors, dark purple-red brick under grey-beige boards, a roof of red sheet whose ridge goes round the U, and the two ends blind in red ribs up to the ridge. Outline and height (10.1 m) as before.
+From the aerial photo of 2025: hips over the two northern corners, gables at the arms, and four chimneys. **Guessed**: how steep the roof is, how high the chimneys are, and where the doors stand.
+**Still different**: a pale moulding between brick and boards, a foot of cut stone instead of concrete, the filled-in shop windows, the balconies in the inner corners, the fence across the yard.
 
 ## The block between Kilsgatan and Kämpegatan (395,-784)
 **Put right on 25 December (T36)** from the city's air photo of 2025, which the plan's older photos do not show: Kilsgatan 10 stands at 383,-746 to 372,-763, the dark grey office north of it at 372,-763 to 360,-780, and the strip along the south
