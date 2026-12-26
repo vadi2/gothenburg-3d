@@ -7,6 +7,7 @@
 import { PANE_EDGE, PANE_NORMAL, PANE_PARS, PANE_VERTEX_PARS } from './cars/panes.js';
 import { HOUSE_ROW, surroundings, THROUGH_WINDOW } from './cars/surroundings.js';
 import { overLamplight } from '../core/over-lamplight.js';
+import { CAST_LIGHT, HANDED_OVER, HANDOVER, lightFromAbove } from '../core/ground-light.js';
 import { STREET_AT_NIGHT, streetAtNight } from './cars/street-at-night.js';
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
@@ -56,7 +57,7 @@ const LEAN = 0.25;                      // the steepest a street leans sideways:
 const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
 const TYPES = [...Object.entries({ hatch: 0.144, crossover: 0.13, van: 0.13 }).map(([name, share]) => typeOf(name, share, EVERYDAY[name], EVERYDAY_PAINT[name])), typeOf('bus', 0, SPECS.bus)];
 // Built or designed in Gothenburg, see cars/specs.js: nearly six in ten, nearly all of them from this century. A classic is a treat.
-// The car of 1927 is only at a gathering (car-meets.js), tractors and trailers stand by the ferry (ferry-lorries.js).
+// The car of 1927 is only at a gathering (car-meets.js), tractors and trailers stand by the ferry and on depots (standing-lorries.js).
 for (const [name, share] of Object.entries({ v60: 0.075, v70: 0.055, v90: 0.03, xc60: 0.08, xc90: 0.04, oldXc90: 0.035, e850: 0.02, xc40: 0.06, v40: 0.045, ex30: 0.03, liftback: 0.03, suv: 0.01, coupe: 0.01, e740: 0.01, e240: 0.009, s240: 0.006,
   amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003, tourer: 0, taxi: 0.03, tractor: 0, trailer: 0, trailerAlone: 0, lorry: 0 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
 const BUS = TYPES[3], LORRY = TYPES.at(-1); // these two keep to the roads marked for them in CLASS
@@ -1679,25 +1680,26 @@ function createLights(ctx, lampsOf) {
     }`;
   const head = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 4), 4), rear = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 4), 4);
   const matrices = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 16), 16);
-  const bend = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 4), 4); // how far the road rises above the vehicle's own plane, 6.7, 13.3 and 20 m ahead; and metres to whoever is in front
+  const bend = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 4), 4); // how far the road rises above the vehicle's own plane, 6.7, 13.3 and 20 m ahead; and metres to whoever is in front (on a bridge or in a tunnel -1 less that)
   const buffers = [head, rear, matrices, bend];
   for (const a of buffers) a.setUsage(THREE.DynamicDrawUsage);
   const make = (name, geometry, vertex, fragment, blending) => {
     geometry.setAttribute('head', head); geometry.setAttribute('rear', rear); geometry.setAttribute('bend', bend);
     const m = new THREE.InstancedMesh(geometry, new THREE.ShaderMaterial({
-      name, uniforms: { uNight: night, uRain: rain }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, ...blending,
+      name, uniforms: { ...HANDOVER, uNight: night, uRain: rain }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, ...blending,
       vertexShader: `
         attribute vec3 kind; attribute vec4 bend; attribute vec4 head, rear; // lamp: side, height, along; and how hard it shines
-        varying vec2 vP; varying vec4 vLight; varying float vFree;
+        varying vec2 vP; varying vec4 vLight; varying float vFree, vHigh;
         uniform float uNight, uRain;
+        ${HANDED_OVER}
         float rise() { return position.y < -0.9 ? 0.0 : position.y < 0.0 ? bend.x : position.y < 0.9 ? bend.y : bend.z; }
         void main() {
           vec4 lamp = kind.z > 0.0 ? head : rear;
           vec3 at = vec3(lamp.x * kind.y, lamp.yz);
-          vP = position.xy; vFree = bend.w;
+          vP = position.xy; vFree = bend.w < -0.5 ? -1.0 - bend.w : bend.w;
           ${vertex}
         }`,
-      fragmentShader: `varying vec2 vP; varying vec4 vLight; varying float vFree; uniform float uNight, uRain;\n${BEAM}\nvoid main() { ${fragment} }`,
+      fragmentShader: `varying vec2 vP; varying vec4 vLight; varying float vFree, vHigh; uniform float uNight, uRain;\n${BEAM}\n${CAST_LIGHT}\nvoid main() { ${fragment} }`,
     }), MAX_VEHICLES);
     m.instanceMatrix = matrices;
     m.name = name; m.count = 0; m.visible = false; m.frustumCulled = false;
@@ -1709,8 +1711,9 @@ function createLights(ctx, lampsOf) {
       vec2 p = kind.x < 0.5 ? vec2(position.x * 7.0, (position.y * 0.5 + 0.5) * 20.0) : vec2(position.x * 2.6, (position.y * 0.5 + 0.5) * 4.5);
       vP = p;
       vLight = vec4(lamp.x, lamp.w, kind.x, 0.0);
-      vec4 mv = viewMatrix * instanceMatrix * vec4(p.x, 0.07 + (kind.x < 0.5 ? rise() : 0.0), lamp.z + (kind.x < 0.5 ? p.y : -p.y), 1.0);
-      vLight.y *= 1.0 - smoothstep(180.0, 320.0, -mv.z);
+      vec4 spot = vec4(p.x, 0.07 + (kind.x < 0.5 ? rise() : 0.0), lamp.z + (kind.x < 0.5 ? p.y : -p.y), 1.0), mv = viewMatrix * instanceMatrix * spot;
+      vLight.y *= (1.0 - smoothstep(180.0, 320.0, -mv.z)) * handedOver(instanceMatrix[3].xz, step(bend.w, -0.5));
+      vHigh = (instanceMatrix * spot).y - uLitBase;
       gl_Position = projectionMatrix * mv;`, `
       float z = vP.y;
       if (vLight.z < 0.5) {
@@ -1718,7 +1721,11 @@ function createLights(ctx, lampsOf) {
       } else {
         float f = exp(-0.55 * dot(vP, vP)) * smoothstep(4.5, 2.5, z) * smoothstep(2.6, 1.6, abs(vP.x)) * smoothstep(0.0, 0.5, z);
         gl_FragColor = vec4(vec3(1.0, 0.05, 0.02) * f * vLight.y * uNight, 1.0);
-      }`,
+      }
+      #ifdef FROM_ABOVE
+        gl_FragColor = castLight(gl_FragColor.rgb * 5.0, vHigh);
+      #endif
+`,
   { blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   const air = make('traffic-glow', quads([...lamps.map(([x, z]) => [0, x, z]), ...lamps.map(([x, z]) => [1, x, z]), [2, 0, 1, 3]]), `
       mat3 turn = mat3(instanceMatrix);
@@ -1739,7 +1746,7 @@ function createLights(ctx, lampsOf) {
         vP = vec2(position.x * 7.0, (position.y * 0.5 + 0.5) * 20.0);
         mv = viewMatrix * instanceMatrix * vec4(vP.x, 0.07 + rise(), at.z + vP.y, 1.0);
         far = -mv.z;
-        power = lamp.w * uNight * (1.0 - smoothstep(180.0, 320.0, far));
+        power = lamp.w * uNight * (1.0 - smoothstep(180.0, 320.0, far)) * handedOver(instanceMatrix[3].xz, step(bend.w, -0.5));
         mv.xyz *= 0.997;
         vLight = vec4(tint * power * 0.2, 2.0 + lamp.x);
       } else {                                     // where the wet road mirrors the lamp, drawn out towards the camera
@@ -1755,6 +1762,7 @@ function createLights(ctx, lampsOf) {
       float d = min(1.0, length(vP)), f = 1.0 - d;
       gl_FragColor = vec4(vLight.rgb * (vLight.a > 1.5 ? beam(vP, vLight.a - 2.0) : vLight.a > 0.5 ? max(0.0, 1.0 - vP.x * vP.x) * max(0.0, 1.0 - vP.x * vP.x) * pow(max(0.0, 1.0 - abs(vP.y)), 1.3) * 0.8 : f * f * f + 0.9 * pow(f, 12.0)), 1.0);`,
   { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation });
+  lightFromAbove(road);
   let frame = 0;
   return {
     begin() {
@@ -1778,7 +1786,8 @@ function createLights(ctx, lampsOf) {
           rise[k] = flat ? 0 : Math.max(-1.5, Math.min(1.5, (ctx.groundAt ?? ctx.heightAt)(x, z) + ROAD_Y - v.y - m[9] * d));
         }
       }
-      bend.setXYZW(i, ...rise, Math.min(v.free ?? 99, 99));
+      const free = Math.min(v.free ?? 99, 99);
+      bend.setXYZW(i, ...rise, v.lane.bridge ? -1 - Math.max(free, 0) : free);
     },
     end() {
       if (air.count) for (const a of buffers) { a.clearUpdateRanges(); a.addUpdateRange(0, air.count * a.itemSize); a.needsUpdate = true; }

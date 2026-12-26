@@ -95,7 +95,7 @@ function* plan(ctx, segments, landuse, pick, filled) {
       if (Math.abs(dx * nx + dz * nz) < reach[0] && Math.abs(dx * nz - dz * nx) < reach[1]
         && Math.abs(dx * o.nx + dz * o.nz) < reach[0] && Math.abs(dx * o.nz - dz * o.nx) < reach[1]) return false;
     }
-    if (inYard(cx, cz) || onSkanstorget(cx, cz) || onKungstorget(cx, cz) || !clearOfDocks(x, z, nx, nz)) return false; // people sit there
+    if (inYard(cx, cz) || onSkanstorget(cx, cz) || onKungstorget(cx, cz) || !clearOfDocks(x, z, nx, nz) || ctx.farPaved?.(cx, cz)) return false; // people sit there; far-yards.js brings the bays of its own yards, traced by hand
     const beside = new Set([-6, 6].flatMap((e) => [-6, 6].flatMap((f) => streets.around(cx + e, cz + f))));
     for (const u of [0.05, DEEP / 2, DEEP - 0.1]) for (const w of [-1, 0, 1]) {
       const px = x + nx * u - nz * w * BAY / 2, pz = z + nz * u + nx * w * BAY / 2;
@@ -352,7 +352,9 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), S = new THREE.Vector3();
   const looking = new THREE.Vector3();
 
-  const matrixOf = (o, y) => M.compose(P.set(o.x, o.y + y, o.z), Q.setFromEuler(R.set(o.pitch, o.rot, o.roll || 0)), S.set(1, 1, o.long ?? 1)).toArray(new Float32Array(16));
+  /** Where each car and each line stands, 16 numbers from its `at` on: one long list, for an array each is far more memory than the numbers. */
+  let matrices;
+  const place = (o, y, i) => { o.at = i * 16; M.compose(P.set(o.x, o.y + y, o.z), Q.setFromEuler(R.set(o.pitch, o.rot, o.roll || 0)), S.set(1, 1, o.long ?? 1)).toArray(matrices, o.at); };
 
   /** The same shape as a moving car, with nobody in it. */
   function empty(mesh, room) {
@@ -443,8 +445,9 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     found.cars = found.cars.filter((c) => !barsOf(c, barOf(c)).some(inDoorway));
     const stand = new Grid(8);
     let n = 0;
+    matrices = new Float32Array(16 * (found.cars.length + found.lines.length));
     for (const c of found.cars) {
-      c.matrix = matrixOf(c, LIFT);
+      place(c, LIFT, n);
       grid.insert(c, c.x, c.z, c.x, c.z);
       const half = Math.hypot(c.type.width, c.type.length) / 2; // whichever way it stands
       stand.insert(c, c.x - half, c.z - half, c.x + half, c.z + half);
@@ -457,12 +460,12 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     }) ?? null;
     paintGrid = new Grid(60);
     for (const l of found.lines) {
-      l.matrix = matrixOf(l, LIFT + 0.03);
+      place(l, LIFT + 0.03, n);
       paintGrid.insert(l, l.x, l.z, l.x, l.z);
       if (++n % 200 === 0) yield;
     }
     yield* shapes(new Set(found.cars.map((c) => c.type)));
-    far = yield* createParkedFar(ctx, found.cars, (type) => sets.get(type).size);
+    far = yield* createParkedFar(ctx, found.cars, matrices, (type) => sets.get(type).size);
     const asphalt = [...found.rows, ...found.strips];
     yield* lay(asphalt, outlined?.areas ?? [], outlined?.hard ?? []);
     const bays = new Grid(20);
@@ -523,7 +526,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
         const reach = Math.min(farReach(eye.y - ctx.heightAt(eye.x, eye.z)), fog);
         for (const m of [...paved, ...far]) { const { center, radius } = m.boundingSphere ?? m.geometry.boundingSphere; m.visible = Math.hypot(center.x - eye.x, center.z - eye.z) < radius + reach; } // an InstancedMesh has a sphere of its own, round all its cars
         around = grid.near(eye.x, eye.z, HAND_OVER + 12);
-        lines.fill(paintGrid.near(eye.x, eye.z, PAINT_REACH + 12), eye, PAINT_REACH + 12);
+        lines.fill(paintGrid.near(eye.x, eye.z, PAINT_REACH + 12), matrices, eye, PAINT_REACH + 12);
       }
       for (const s of sets.values()) for (const level of [s.near, s.far, s.plain]) for (const m of level) m.count = 0;
       for (const m of blocks) m.count = 0;
@@ -537,7 +540,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
           const m = blocks[c.type.spec.tall ? 1 : 0];
           if (m.count === (c.type.spec.tall ? ROOM_CRATES : ROOM_TINY)) continue;
           const i = m.count++, to = m.instanceMatrix.array;
-          for (let k = 0; k < 16; k++) to[i * 16 + k] = c.matrix[k] * (k < 12 ? s.size[k >> 2] : 1);
+          for (let k = 0; k < 16; k++) to[i * 16 + k] = matrices[c.at + k] * (k < 12 ? s.size[k >> 2] : 1);
           m.setColorAt(i, c.farPaint ?? c.paint);
           m.geometry.attributes.looks.setX(i, c.looks);
           continue;
@@ -546,7 +549,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
         for (const m of level) {
           if (m.count >= ROOM) continue;
           const i = m.count++;
-          m.instanceMatrix.array.set(c.matrix, i * 16);
+          copyMatrix(m, i, matrices, c.at);
           m.setColorAt(i, c.paint);
           m.geometry.attributes.looks.setX(i, c.looks);
         }
@@ -579,6 +582,12 @@ function block(THREE, { position, normal, color, part }) {
   return geo;
 }
 
+/** Copies the matrix that begins at `at` in `from` to place i of an InstancedMesh. By hand: subarray() would make an object each time. */
+function copyMatrix(mesh, i, from, at) {
+  const to = mesh.instanceMatrix.array;
+  for (let k = 0; k < 16; k++) to[i * 16 + k] = from[at + k];
+}
+
 /** The white lines between the bays: thin, worn, one draw call. */
 function paintedLines(ctx, room) {
   const { THREE } = ctx, geo = new THREE.PlaneGeometry(0.1, DEEP, 1, 1).rotateX(-Math.PI / 2);
@@ -597,9 +606,9 @@ function paintedLines(ctx, room) {
   const mesh = new THREE.InstancedMesh(geo, mat, room);
   mesh.name = 'parked-lines';
   mesh.count = 0; mesh.frustumCulled = false; mesh.receiveShadow = true;
-  mesh.fill = (items, eye, reach) => {
+  mesh.fill = (items, matrices, eye, reach) => {
     let n = 0;
-    for (const l of items) if (n < room && Math.hypot(l.x - eye.x, l.z - eye.z) < reach) { mesh.instanceMatrix.array.set(l.matrix, n * 16); n++; }
+    for (const l of items) if (n < room && Math.hypot(l.x - eye.x, l.z - eye.z) < reach) copyMatrix(mesh, n++, matrices, l.at);
     mesh.count = n; mesh.visible = n > 0; mesh.instanceMatrix.needsUpdate = true;
   };
   return mesh;

@@ -22,7 +22,7 @@ const BOARDED = [['#938c85', '#5e2622'], ['#938c85', '#5e2622'], ['#6d7a72', '#d
 const CLOTH = 1, PAINT = 2, BOARD = 3, METAL = 4, SOCKLE = 5, STEP = 6; // surfaces, as in shops.js
 
 /** The height of the ground floor of house `b` on a street between `lo` and `hi`, as in extrude.js. */
-export const floorOf = (b, lo, hi) => Math.max(lo + (hi - lo < 2 ? hi - lo : Math.min(Math.max(2, (hi - lo) * 0.6), 5)), b.floor ?? -Infinity);
+export const floorOf = (b, lo, hi) => b.exact ? b.floor : Math.max(lo + (hi - lo < 2 ? hi - lo : Math.min(Math.max(2, (hi - lo) * 0.6), 5)), b.floor ?? -Infinity);
 
 /** The kind of house that stands there, as extrude.js decides it: after a photo, or from its size and place. */
 function styleOf(b, rings) {
@@ -37,6 +37,7 @@ function styleOf(b, rings) {
 /**
  * Where a post-war block has its stacks of balconies, as extrude.js hangs them: [x, z, metres to either side]. It may count in more than is
  * drawn (over the door of a stairwell, on a wall against a neighbour, at a house near the limits of three and twelve floors), never less.
+ * What else a look draws along with a wall is measured there: src/buildings/overhangs.js.
  */
 export function balconiesOf(b) {
   const rings = b.r.map((r, i) => orient(r, i === 0)), r = rings[0], j = chance(b), look = LOOKS[b.look];
@@ -81,8 +82,8 @@ export function houseOf(ctx, b) {
     wall(ax, az, bx, bz) {
       const L = Math.hypot(bx - ax, bz - az), bays = Math.floor(L / BAY[style] + 0.25);
       if (!bays) return null;
-      const g = [ctx.heightAt(ax, az) - base, ctx.heightAt(bx, bz) - base];
-      const d = doorBay(bays, g[ccw ? 0 : 1], g[ccw ? 1 : 0], (j * 131 + L * 0.37) % 1);
+      const soil = (b) => { const m = ((ccw ? b : bays - 1 - b) + 0.5) / bays; return ctx.heightAt(ax + (bx - ax) * m, az + (bz - az) * m) - base; };
+      const d = doorBay(bays, soil, (j * 131 + L * 0.37) % 1);
       return { bays, bw: L / bays, door: d < 0 || ccw ? d : bays - 1 - d };
     },
   };

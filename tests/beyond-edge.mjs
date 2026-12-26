@@ -10,7 +10,8 @@ import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
-const { read, cityEnds, groundDrawn, streetGeometries } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { read, takenAt, cityEnds, groundDrawn, streetGeometries } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
 const { sections, level, RAILS } = await vite.ssrLoadModule('/src/features/beyond-rails.js');
 
 let bad = 0;
@@ -45,6 +46,50 @@ for (const t of tracks) {
   }
 }
 check(metres > 30000 && through < 30 && highest < 2, `along ${Math.round(metres / 1000)} km of track near the city the ground comes through at ${through} places, and the bed lies at most ${highest.toFixed(1)} m above it`);
+// A track that comes off a bridge at the edge goes down gently from the height of the bridge until it meets the ground, whichever way it was drawn and whether the ground rises
+// or not (the last 60 m before that are evened out); one that ends at the ground follows the ground.
+const bridge = (x) => (x < 1 ? 5.12 : undefined), rail = Array.from({ length: 201 }, (_, i) => ({ x: i * 4, z: 0, d: i * 4 }));
+for (const [land, slope] of [['rising', (x) => Math.min(x / 40, 8)], ['flat', () => 0]]) for (const [name, line] of [['away from', rail.map((q) => ({ ...q }))], ['towards', rail.toReversed().map((q, i) => ({ ...q, d: i * 4 }))]]) {
+  level(line, slope, bridge);
+  const height = (x) => 5 - x * 0.015, free = (q) => slope(q.x) < height(q.x), low = line.filter((q) => free(q) && slope(q.x + 60) < height(q.x + 60) && Math.abs(q.y - height(q.x)) > 0.02), wrong = line.filter((q) => !!q.raised !== free(q));
+  check(line.some((q) => q.raised) && !line.every((q) => q.raised) && !low.length && !wrong.length, `over ${land} ground a track drawn ${name} its bridge goes down gently from the deck to the ground (${low.length} points off it, ${wrong.length} on the wrong side)`);
+}
+const slope = (x) => x / 40, plain = rail.map(({ x, z, d }) => ({ x, z, d }));
+level(plain, slope, () => 0.2);
+check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no viaduct');
+// The simple trees near the player give way to those of the city, once, and only there; these are as close as in a wood by the map, stand clear of walls and are solid.
+{
+  const N = 900, lumps = new THREE.InstancedMesh(new THREE.BufferGeometry(), undefined, N), at = (i) => [(i % 30) * 20 + 10, Math.floor(i / 30) * 20 + 10], planted = [], tiles = [];
+  for (let i = 0; i < N; i++) { const [x, z] = at(i); lumps.setMatrixAt(i, new THREE.Matrix4().makeScale(12, 10, 12).setPosition(x, 0, z)); }
+  lumps.boundingSphere = new THREE.Sphere(new THREE.Vector3(300, 0, 300), 430);
+  const t0 = performance.now(), taken = await takenAt(data, new Map([[0, { pitched: [[9000, 0, 12, 4, 0, 0, 0, 8], [3800, 0, 12, 4, 0, 0, 0, 8]], flat: [], tanks: [] }]]), out, async () => {}), spent = performance.now() - t0;
+  check(taken(9000, 3) && !taken(9000, 40), 'a house that is too far out to be a wall is known as one');
+  let onLine = 0, middles = 0; // of the mapped streets, wherever they are
+  for (let s = 0, first = 0; s < data.streets; first += data.way.count[s++]) for (let i = 1; i < data.way.count[s]; i++) {
+    const [x, z] = [[data.way.x, data.x0], [data.way.z, data.z0]].map(([v, from]) => from + (v[first + i - 1] + v[first + i]) / 2 * data.unit);
+    middles++; if (taken(x, z)) onLine++;
+  }
+  check(middles > 10000 && onLine === middles, `no tree on any of the ${middles} pieces of street beyond the map (${onLine} known; indexed in ${Math.round(spent)} ms)`);
+  const wall = (x, z) => x > 80 && x < 120, ctx = { THREE, quality: 'standard', stats: {}, camera: { position: new THREE.Vector3(0, 2, 0) }, postAt: () => null, blockedAt: (x, z) => (wall(x, z) ? { kind: 'outskirts' } : null), spare: (step) => { while (!step()); return true; } };
+  const frame = plantOnApproach(ctx, [{ mesh: lumps, spruce: false }], { step: () => 20, close: 9, free: (x, z) => z < 1000, groundAt: () => 0 });
+  const left = () => Array.from({ length: N }, (_, i) => i).filter((i) => lumps.instanceMatrix.array[i * 16 + 5] > 0);
+  frame();
+  check(left().length === N, 'as long as the trees of the city are not there, the simple ones stay');
+  ctx.plantTile = (list) => { tiles.push(list); planted.push(...list); };
+  for (let i = 0; i < 3; i++) frame();
+  const stay = left(), far = (i) => Math.hypot(...at(i)), first = planted.length;
+  check(stay.length < N && stay.every((i) => far(i) > 150) && Array.from({ length: N }, (_, i) => i).every((i) => far(i) < 250 || stay.includes(i)), `simple trees give way near the player, and only there (${N - stay.length} of ${N})`);
+  check(first > 2.5 * (N - stay.length) && first < 6 * (N - stay.length), `${first} trees stand in their place, as dense as by the map`);
+  check(!planted.some((t) => wall(t.x + 2, t.z) || wall(t.x - 2, t.z)), 'none of them in a wall or right beside one');
+  let tight = Infinity;
+  for (const [i, a] of planted.entries()) for (const b of planted.slice(i + 1)) tight = Math.min(tight, Math.hypot(a.x - b.x, a.z - b.z));
+  check(tight > 3, `two of them stand at least 3 m apart (${tight.toFixed(1)})`);
+  const t = planted[0];
+  check(ctx.postAt(t.x - 0.3, t.z, 0.35, 1, 0)?.kind === 'tree' && !ctx.postAt(t.x - 0.3, t.z, 0.35, -1, 0), 'one bumps into a trunk, and can ride away from it');
+  ctx.camera.position.set(30, 2, 0); frame(); ctx.camera.position.set(0, 2, 0); for (let i = 0; i < 3; i++) frame();
+  const spots = new Set(planted.map((p) => `${p.x} ${p.z}`));
+  check(spots.size === planted.length, 'whoever comes back finds the same trees, not a second set');
+}
 // The motorways and trunk roads go on from the city's at the same height. From the height grid of the city on, the finer relief there counts: where only its
 // coarse part was asked, the motorway at Kungssten lay 2.3 m above the ground, and with it above the city's end of it.
 const beside = { THREE, nearestRoad: () => null }, up = (x, z, to) => { to[0] = to[2] = 0; to[1] = 1; };

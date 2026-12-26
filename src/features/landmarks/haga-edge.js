@@ -154,11 +154,12 @@ function row(p, f, drop) {
   const south1 = { frame: TRIM, fw: 0.15, out: 0.07, bar: SASH, bars: [1, 1], lit: 0.45 }, north1 = { ...south1, frame: GTRIM };
   const holes = [], hole = (x, w, y0, y1) => holes.push([28.4 - x, w / 2 + 0.2, y0 - 0.2, y1 + 0.2]);
   const low = (x, o, arch) => { f.window(x, Z, 0, 1, 1.25, 1, 1.65, { ...o, sill: 0.12, arch: arch ? 0.18 : false }); hole(x, 1, 1.25, 2.9); };
-  const gate = (x) => { f.window(x, Z, 0, 1, 0, 1.9, 2.95, { glass: DOOR, bars: [1, 0], bar: DOOR, frame: TRIM, fw: 0.14, out: 0.06, planks: true }); hole(x, 1.9, 0, 3); };
+  const street = (x, z, n) => p.ground(x + n[0] * 0.5, z + n[1] * 0.5) + 0.05; // it falls 1.7 m along the row: doors start on it
+  const gate = (x) => { const y = street(x, Z, [0, 1]); f.window(x, Z, 0, 1, y, 1.9, 2.95 - y, { glass: DOOR, bars: [1, 0], bar: DOOR, frame: TRIM, fw: 0.14, out: 0.06, planks: true }); hole(x, 1.9, y, 3); };
   // From the south: six windows over shops, six with a gate at the left, then pairs under small gabled dormers.
   for (const [i, x] of [-26.6, -24.7, -22.8, -20.9, -19, -17].entries()) { floors(f, x, Z, [0, 1], south1, 4.2, 7.05); if (i > 3) low(x, south1); }
   for (const x of [-25.7, -22.4]) { f.window(x, Z, 0, 1, 0.45, 2.3, 2.35, { ...south1, bars: [1, 0], lit: 0.95 }); hole(x, 2.3, 0, 2.9); }
-  f.window(-20.4, Z, 0, 1, 0.05, 1, 2.7, { ...south1, glass: DOOR, bar: DOOR, bars: [1, 0], panes: true }); hole(-20.4, 1, 0, 2.8);
+  const shop = street(-20.4, Z, [0, 1]); f.window(-20.4, Z, 0, 1, shop, 1, 2.75 - shop, { ...south1, glass: DOOR, bar: DOOR, bars: [1, 0], panes: true }); hole(-20.4, 1, shop, 2.8);
   for (const [i, d] of [1.37, 4.45, 6.45, 8.54, 10.6, 13.7].entries()) { floors(f, d - 15.2, Z, [0, 1], south1, 4.2, 7.05, false); if (i) low(d - 15.2, south1); else gate(d - 15.2); }
   for (let i = 0; i < 13; i++) { const x = 1.1 + i * 2.17, o = x > 7.7 ? north1 : south1; floors(f, x, 6.03, [0, 1], o, 4.2, 7.05); if (i === 6) gate(x); else low(x, o, true); }
   rustic(f, front, 0.5, 3.3, 7, JOINT, holes);
@@ -173,7 +174,7 @@ function row(p, f, drop) {
     for (const [i, t] of bays(e, n).entries()) {
       const [x, z] = at(e, t), k = e === south ? n - 1 - i : i; floors(f, x, z, e.n, o, 4.2, 7.05);
       if (isShop && i < 6) { if (i % 2 === 0) { const q = at(e, t + 1); f.window(...q, ...e.n, 0.45, 2.4, 2.35, { ...o, bars: [1, 0], lit: 0.95 }); cut.push([t + 1, 1.4, 0, 3]); } }
-      else if (!isShop && i === 4) { f.window(x, z, ...e.n, -0.5, 1.5, 3.4, { ...o, glass: DOOR, bar: DOOR, bars: [1, 0], planks: true }); cut.push([t, 0.95, 0, 3.1]); }
+      else if (!isShop && i === 4) { const y = street(x, z, e.n), head = Math.min(2.9, y + 2.7); f.window(x, z, ...e.n, y, 1.5, head - y, { ...o, glass: DOOR, bar: DOOR, bars: [1, 0], planks: true }); if (head < 2.2) f.window(x, z, ...e.n, head + 0.2, 1.5, 2.7 - head, { ...o, bars: [1, 0] }); cut.push([t, 0.95, y, 3.1]); }
       else { f.window(x, z, ...e.n, 1.25, 1, 1.65, { ...o, sill: 0.12, arch: isShop ? false : 0.18 }); cut.push([t, 0.7, 1.05, 3.1]); }
       if (i % 2 === 1) (isShop ? oxeye(f, x, z, e.n, EAVE + 0.8, 0.46, RED) : gabled(x, z, e.n));
     }

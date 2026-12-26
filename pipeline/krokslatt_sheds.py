@@ -6,19 +6,36 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... krokslatt-north-canopies.json   (open roofs on posts there, same page)
        ... krokslatt-north-porch-roofs.json   (tall roofs over the doors of Olofshöjd, same page)
        python3 -I pipeline/krokslatt_sheds.py public/data south-edge.json   (beyond the map's edge in Mölndal, docs/reference/south-edge.md)
+       ... karralund-sheds.json   (docs/reference/karralund.md)
        ... grimmered-west-sheds.json   (Grimmered south of z 3650 and west of it, docs/reference/grimmered.md)
-       ... grimmered-estates.json, grimmered-north-west.json, grimmered-works.json, grimmered-villas.json   (west and south of that, same page)
+       ... grimmered-estates.json, grimmered-north-west.json, grimmered-works.json, grimmered-villas.json, grimmered-black-rows.json, grimmered-south-works.json   (west and south of that, same page)
+       ... hagen-west.json   (Hagen west of that, after grimmered-villas.json, whose five rows of terraces it replaces; docs/reference/hagen.md)
+       ... hagen-church.json   (Hagen's hill, church and school, docs/reference/hagen.md)
+       ... nya-varvet.json   (the old naval station and the villas round it, docs/reference/nya-varvet.md)
+       ... bracke-villas.json   (Bräcke beyond the old western edge of the map, docs/reference/bracke-villas.md)
+       ... pavelund.json   (Påvelund by the edge of the map, docs/reference/pavelund.md)
+       ... hagen-edge.json   (the last of Hagen before the height grid ends, docs/reference/hagen.md)
        ... kalltorp-sheds.json, kalltorp-canopies.json   (docs/reference/kalltorp.md)
+       ... harlanda-sheds.json, harlanda-canopies.json   (docs/reference/harlanda.md)
        ... anggarden-canopies.json   (open roofs in Änggården, docs/reference/anggarden.md)
        ... toltorp-west.json, toltorp-east.json   (the halves of Toltorp, docs/reference/toltorp.md)
-       ... toltorp-edge.json, toltorp-south-edge.json   (Toltorp beyond the southern edge, west and east of x 1000, the same document)
+       ... toltorp-edge.json, toltorp-south-edge.json, toltorp-far-villas.json   (Toltorp beyond the southern edge, the same document)
+       ... bifrost.json   (Bifrost in Mölndal beyond the southern edge, docs/reference/bifrost.md)
+       ... gruvgatan.json   (Gruvgatan in Högsbo beyond the southern edge, docs/reference/gruvgatan.md)
        ... slatta-damm-sheds.json   (docs/reference/slatta-damm.md)
+       ... molndal-edge-south.json   (east of the river at the southern end of the same ground, same page)
        ... molndal-edge-sheds.json   (between Krokslätt and the motorway's far side, docs/reference/molndal-edge.md)
        ... lackareback.json   (beyond the map's corner in Mölndal, docs/reference/lackareback.md)
+       ... rya.json, rya-works.json, rya-sewage.json, rya-tanks.json   (Rya beyond the western edge, docs/reference/rya.md)
+       ... brunnsbo-hills.json   (behind Brunnsbo, after beyond_edge.py ... brunnsbohills, docs/reference/brunnsbo.md)
+       ... brunnsbo-north.json   (north of these, after beyond_edge.py ... brunnsbonorth)
+       ... delsjon.json   (Skatås, after beyond_edge.py ... southeast, docs/reference/delsjon.md)
+       ... bosgarden.json   (beyond the map's southern edge in Mölndal, docs/reference/bosgarden.md)
+       ... kristinedal.json   (beyond the map's corner in Mölndal, docs/reference/kristinedal.md)
 
 A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured;
-g: 1 if it is a guess; rs: form of the roof, if it is not flat; holes: outlines of its yards, the other way round. Or gone: the first corner of an outline of the map with no house there now.
-Or moved: the first corner of an outline of the map that lies beside its house, and by: how far it has to go, east and north.
+g: 1 if it is a guess; rs: form of the roof, if it is not flat; mh: height in dm of the free way under a house that bridges a street; holes: outlines of its yards, the other way round. Or gone: the first corner of an outline of the map with no house there now.
+Or moved: the first corner of an outline of the map that lies beside its house, and by: how far it has to go, east and north; c: its class, if the map has none or a wrong one.
 """
 import json, pathlib, sys
 
@@ -38,7 +55,10 @@ def shift_houses(houses, roofs, moved):
     """Puts each outline over its house, and the row with its roof colour with it."""
     colours = {tuple(r["p"]): r for r in roofs}
     for b in houses:
-        if by := moved.get(tuple(b["r"][0][:2])):
+        if row := moved.get(tuple(b["r"][0][:2])):
+            by = row["by"]
+            if "c" in row:
+                b["c"] = row["c"]
             colour = colours.get(middle_m(b))
             b["r"] = [[v + by[i % 2] for i, v in enumerate(ring)] for ring in b["r"]]
             if colour:
@@ -49,12 +69,12 @@ def main(data, name="krokslatt-sheds.json"):
     rows = json.loads(pathlib.Path(__file__).with_name(name).read_text())
     sheds, gone = [s for s in rows if "r" in s], {tuple(s["gone"]) for s in rows if "gone" in s}
     city, colours = (json.loads((data / f"{layer}.json").read_text()) for layer in ("buildings", "roofs"))
-    shift_houses(city["buildings"], colours["roofs"], {tuple(s["moved"]): s["by"] for s in rows if "moved" in s})
+    shift_houses(city["buildings"], colours["roofs"], {tuple(s["moved"]): s for s in rows if "moved" in s})
     old = [b for b in city["buildings"] if tuple(b["r"][0][:2]) not in gone]
     tree = shapely.STRtree([shape(b) for b in old])
     behind, roofs = {}, {}  # behind: number of the nearest house -> the new ones that follow it in the file
     for s in sheds:
-        new = {"r": [s["r"], *s.get("holes", [])], "h": s["h"], "c": s["c"], **({"g": 1, "e": 1} if s.get("e") else {}), **{f: s[f] for f in ("g", "rs") if f in s}, "new": 1}  # g: the map did not say it, e: measured; "new": see pack.py
+        new = {"r": [s["r"], *s.get("holes", [])], "h": s["h"], "c": s["c"], **({"g": 1, "e": 1} if s.get("e") else {}), **{f: s[f] for f in ("g", "rs", "mh") if f in s}, "new": 1}  # g: the map did not say it, e: measured; "new": see pack.py
         over = tree.query(shape(new).representative_point(), predicate="within")
         if len(over):  # there already, perhaps moved a little off a street since
             new = old[over[0]]

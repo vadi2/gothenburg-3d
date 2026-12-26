@@ -2,7 +2,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { paceFrames } from './frames.mjs';
+import { gameReady, paceFrames } from './frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -28,10 +28,13 @@ page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (/GL_INVALID|Shader Error|^\[feature /.test(m.text())) errors.push(m.text().slice(0, 300)); }); // the browser calls the first two warnings; the last is a feature that gave up
 await paceFrames(page);
 export const ready = async () => {
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 400_000 });
+  await gameReady(page);
   await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); }));
 };
-export const open = async (query) => { await page.goto(`http://localhost:${PORT}/${query}`); await ready(); };
+/** Waits until the graphics side has done all it was asked for. A test that steps the game itself (ctx._update) leaves a long queue behind,
+ *  and the browser works through it before it leaves the page: longer than the 30 s that goto() waits, on a busy machine. */
+const drained = () => page.evaluate(() => { const gl = window.__game?.ctx.renderer.getContext(); gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); });
+export const open = async (query) => { await drained(); await page.goto(`http://localhost:${PORT}/${query}`, { waitUntil: 'commit' }); await ready(); };
 export const state = () => page.evaluate(() => {
   const { ctx, player: p, errors: e } = window.__game;
   return { quality: ctx.quality, mode: ctx.mode, x: p.position.x, z: p.position.z, heading: p.heading, time: ctx.sky.time, rain: ctx.sky.rain, dist: ctx.fly.dist, errors: e };

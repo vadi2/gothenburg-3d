@@ -13,7 +13,7 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 
 # World metres, x east and z south, as in the game's address. "ends": where the map has the two ends. "line": where it runs instead.
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
-# "c" and "w" (dm) are set as they stand. "split": first cut in two at this point of the map's line. "drop": it is not there.
+# "c", "w" (dm) and "np" (as in no_pavements.py) are set as they stand. "split": first cut in two at this point of the map's line. "drop": it is not there.
 SEEN = [
     # Kallebäcks Torggata winds between the beds and the houses; the map has it straight, through the beds
     {"ends": [(2597.0, 3001.2), (2622.9, 3075.7)],
@@ -39,6 +39,32 @@ SEEN = [
     {"ends": [(1885.7, 2040.9), (1889.3, 2195.0)], "at": {(1885.0, 2163.5): (1884.5, 2163.0), (1886.4, 2176.1): (1887.7, 2176.1)}, "w": 37},
     # an aisle on the roof of a parking deck in Högsbo, drawn on the ground under it
     {"ends": [(-2181.8, 4228.0), (-2159.3, 4172.6)], "drop": True},
+    # Högsbo sjukhus: the lane north of the row of cars, between their bonnets and the kerb of the car park
+    {"ends": [(-2189.0, 4541.3), (-2138.3, 4544.3)], "w": 50, "np": [0, 7],
+     "at": {(-2189.0, 4541.3): (-2189.0, 4540.0), (-2168.1, 4541.4): (-2168.1, 4540.3), (-2159.8, 4542.9): (-2159.8, 4541.2),
+            (-2151.5, 4543.0): (-2151.5, 4541.8), (-2145.6, 4544.0): (-2145.6, 4542.4)}},
+    # Synhållsgatan by the shops: what is left between the two rows of cars, which src/yards/far-yards-south.js has
+    {"ends": [(-1891.2, 4838.7), (-2097.4, 4812.4)], "w": 58, "np": [910, 3]},
+    {"ends": [(-1978.8, 4825.0), (-2017.3, 4820.5)], "drop": True},
+    {"ends": [(-2012.8, 4820.9), (-2052.8, 4816.1)], "drop": True},
+    # and the pavement north of it: along the cars there is only grass
+    {"ends": [(-2014.3, 4813.5), (-1890.1, 4826.2)], "split": (-1980.5, 4817.3)},
+    {"ends": [(-2014.3, 4813.5), (-1980.5, 4817.3)], "drop": True},
+    {"ends": [(-1980.5, 4817.3), (-1890.1, 4826.2)], "line": [(-1977.5, 4810.3), (-1977.5, 4817.6), (-1908.4, 4826.0), (-1897.1, 4826.7), (-1890.1, 4826.2)]},
+    # the aisle of the car park by the works further east: a little further north, and on to the turning circle
+    {"ends": [(-1480.0, 4744.7), (-1576.1, 4763.0)], "line": [(-1459.0, 4738.6), (-1480.0, 4742.6), (-1530.0, 4752.0), (-1570.5, 4760.6), (-1576.1, 4763.0)]},
+    # short aisles of car parks in Högsbo that run through a row of cars
+    {"ends": [(-1719.3, 4698.0), (-1735.1, 4703.0)], "line": [(-1719.3, 4698.0), (-1731.2, 4701.8)]},
+    {"ends": [(-1715.3, 4717.6), (-1736.0, 4722.0)], "drop": True},
+    {"ends": [(-1658.4, 4830.6), (-1670.0, 4833.3)], "drop": True},
+    {"ends": [(-2770.7, 4730.8), (-2739.2, 4742.5)], "drop": True},
+    {"ends": [(-2664.4, 4644.2), (-2663.7, 4663.3)], "drop": True},
+    {"ends": [(-2646.0, 4644.8), (-2645.5, 4664.1)], "drop": True},
+    # the path into the wood by the football ground starts south of the hut, not between the parked cars north of it
+    {"ends": [(-3289.3, 4826.4), (-3360.2, 4720.2)], "cut": True,
+     "line": [(-3289.3, 4826.4), (-3292.0, 4797.9), (-3295.2, 4788.9), (-3298.4, 4778.1), (-3307.3, 4766.6), (-3315.0, 4755.7), (-3334.0, 4736.5), (-3343.0, 4736.5), (-3358.8, 4742.8)]},
+    # Länsmansgårdens kyrka: across the square, not along the foot of its wall (src/features/landmarks/hisingen-churches.js)
+    {"ends": [(-4429.4, -2887.5), (-4383.7, -2877.6)], "cut": True, "line": [(-4429.4, -2887.5), (-4406.7, -2888.5), (-4390.0, -2888.0), (-4382.2, -2886.7)]},
     # Almedalsvägen bends round the hall that stands on its old line, where Grafiska Vägen starts
     {"ends": [(2118.7, 2602.5), (2145.9, 2676.0)], "split": (2159.8, 2597.5)},
     {"ends": [(2118.7, 2602.5), (2159.8, 2597.5)], "drop": True},
@@ -76,6 +102,35 @@ SEEN = [
     {"ends": [(-521.5, 2700.4), (-501.5, 2625.3)], "drop": True},
     {"ends": [(-501.5, 2625.3), (-535.1, 2638.3)], "drop": True},
     {"ends": [(-405.5, 2646.9), (-521.5, 2700.4)], "drop": True},
+    # the recycling works in Brunnsbo: containers stand in rows on three of the map's lanes and by the house; the way through is the open strip between them
+    {"ends": [(1055.3, -2038.3), (1035.1, -2017.5)], "drop": True},
+    {"ends": [(1013.1, -1994.8), (1035.1, -2017.5)], "drop": True},
+    {"ends": [(1035.1, -2017.5), (1013.1, -1994.8)], "drop": True},
+    {"ends": [(1055.3, -2038.3), (915.7, -2141.0)],
+     "line": [(1055.3, -2038.3), (1036.3, -2050.5), (1021.4, -2058.1), (1000.0, -2065.0), (984.0, -2067.5), (962.0, -2079.5), (950.0, -2092.0), (939.8, -2103.3), (934.2, -2107.9),
+              (927.9, -2116.0), (915.7, -2141.0)]},
+    {"ends": [(1037.2, -1974.1), (1013.1, -1994.8)],
+     "line": [(1037.2, -1974.1), (1025.7, -1991.0), (1017.5, -2004.0), (1017.1, -2032.9), (1020.0, -2050.0), (1021.4, -2058.1)]},
+    # through the restaurant at the foot of Skansberget and up from its balcony, between its tables (skansberget-terrace.js): the way of its guests
+    {"ends": [(-382.5, 1212.7), (-402.4, 1228.2)], "drop": True},
+    {"ends": [(-402.4, 1228.2), (-403.4, 1230.1)], "drop": True},
+    {"ends": [(-403.4, 1230.1), (-401.0, 1230.7)], "drop": True},
+    {"ends": [(-398.5, 1227.7), (-401.0, 1230.7)], "drop": True},
+    {"ends": [(-404.9, 1228.7), (-403.4, 1230.1)], "drop": True},
+    {"ends": [(-398.5, 1227.7), (-389.9, 1224.9)], "at": {(-398.5, 1227.7): (-396.6, 1226.2)}},
+    # and the steps and the path beside it, in the middle of the gap to the next house instead of along its wall
+    {"ends": [(-375.4, 1211.2), (-375.5, 1214.9)], "at": {(-375.4, 1211.2): (-373.0, 1211.2), (-375.5, 1214.9): (-372.7, 1214.9)}},
+    {"ends": [(-375.5, 1214.9), (-380.1, 1227.5)], "at": {(-375.7, 1223.9): (-373.4, 1223.9)}},
+    # the plot before the manor house at Klippan: bare stone and thin grass where the map's lane goes on; only the paved path does
+    {"ends": [(-3441.7, 1843.2), (-3395.7, 1959.1)], "split": (-3377.7, 1920.3)},
+    {"ends": [(-3377.7, 1920.3), (-3395.7, 1959.1)], "drop": True},
+    # Rambergsstaden: the lane bends round the halls' northern corner, between them and the parked cars
+    {"ends": [(-2818.4, -1074.1), (-2918.5, -1065.2)],
+     "line": [(-2818.4, -1074.1), (-2841.2, -1105.5), (-2851.3, -1117.6), (-2863.9, -1115.7), (-2891.0, -1095.0), (-2901.0, -1087.5), (-2910.0, -1081.0), (-2915.0, -1075.0), (-2918.5, -1065.2)]},
+    # Grafiska vägen: the lane along the southern wall of the northern hall leaves room for the cars that stand against it (traced_bays.py)
+    {"ends": [(2390.2, 3211.4), (2288.2, 3237.9)], "line": [(2390.7, 3215.3), (2358.0, 3223.9), (2350.0, 3221.9), (2288.2, 3237.9)]},
+    {"ends": [(2427.2, 3211.4), (2390.7, 3215.3)], "split": (2423.3, 3200.7)},
+    {"ends": [(2423.3, 3200.7), (2390.7, 3215.3)], "line": [(2425.0, 3206.3), (2390.7, 3215.3)]},
 ]
 
 
@@ -136,7 +191,7 @@ def fix(segs):
                 print("no point to move any more:", was, "of", seen["ends"])
         for t in roads if move else []:
             t["p"] = [v for p in points(t) for v in move.get(p, p)]
-        s.update({k: seen[k] for k in ("c", "w") if k in seen})
+        s.update({k: seen[k] for k in ("c", "w", "np") if k in seen})
         changed += json.dumps(s) != before
     # Only where this step opened or closed an end: the committed layer goes on past the edge that road_ends.py measures from.
     now = road_ends.loose_ends(segs)

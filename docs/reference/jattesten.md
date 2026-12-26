@@ -6,21 +6,29 @@ Code: `src/buildings/districts/jattesten.js`.
 ## Sources
 - Register of buildings of the National Heritage Board (Bebyggelseregistret), environment 21310000000898: text only.
 - The city's aerial photos of 2021, 2023 and 2025 (CC0), each slab turned level and looked at from both sides.
+- Photos from the street in the city's plan for the crossing (figures 18 to 20), as read in [jattesten-centre.md](jattesten-centre.md).
+- Edges of roofs in the city's base map (CC0): outlines and heights of the houses at the crossing.
 - The map: outlines, measured heights, and a wall colour for each slab.
 
 ## Seen
 - Four floors: a plastered cellar floor above the ground with small windows high up, and three floors clad in grey sheets (1960).
   Low saddle roof, grey. White balcony fronts, in pairs, single ones at the corners.
-- **Only the stairwells are coloured**: light blue, pea green or lemon. The map gives that colour to the whole house, so the game had blue and green houses.
+- **The eight blue-grey slabs** (blue on the map): slate walls and pale stairwells on the shady side (on (-3600,-1111) they are assumed beside the balconies, see below). Seen from the street on (-3623,-1194) and (-3547,-1082), from the air (2025) on (-3536,-1214) and
+  (-3586,-1224). The north gables of (-3623,-1194), (-3507,-1167) and (-3600,-1111) are equally dark from the air. The side of the balconies is pale on (-3536,-1214) and (-3586,-1224) (2021), and so are the south gables of (-3623,-1194) (2021) and (-3517,-1035) (2025).
+- **The five the map has as grey are pale all over**, stairwells too: seen from the street on (-3561,-1168); from the air (-3657,-1377), (-3635,-904) and (-3584,-923).
+- **The lemon and green ones**: coloured stairwells in grey walls, by the register's text; no photo from the street.
 - 18 slabs have a stairwell about every 13.6 m, on the shady side; the balconies are on the other side, south or west. Vents on the roof stand in pairs over the stairwell side.
-- Four have larger flats, with a stairwell every 20 m. On Jättestensgatan's 58 m slab and the 96 m one paths lead to the same side as the balconies.
-- Roofs of three slabs are white in 2025 (two of them carry solar panels, which are not built).
-- The shop and boiler house of 1954: red brick, red tiles, a brick chimney of about 15 m. The older shops north-west of it: orange tiles, two floors.
+- Four have larger flats, with a stairwell every 20 m; on (-3547,-1082) they are on the north side, away from the balconies. On Jättestensgatan's 58 m slab and the 96 m one paths lead to the same side as the balconies.
+- Roofs of three slabs are white in 2025, two of them with two fields of solar panels each.
+- The shop and boiler house of 1954: a long house under steep orange tiles between two gables, wider in its southern half; windows cut into the slope between dark red cheeks, one of the cuts 9 m long; a glass gable to the yard and a low part under red sheet;
+  a chimney whose top is 44.9 m above the sea, some 19 m above the ground, with a black head. The older shops: two houses at an angle with gables, glass and awnings to the street, windows cut into the slope behind; a row of garages south of them.
 
 ## Assumed
-- Which of the three colours a slab has comes from the map alone; the photos show the fronts at too flat an angle. The five slabs the map has as grey are built without a strong colour.
-- That entrances and balconies share a side on all four slabs with larger flats: seen on two.
-- The walls of the two slabs with new white roofs are as before; whether they were clad anew is not known.
+- That (-3502,-1114) and (-3517,-1035) are slate on the shady side as the other blue ones: from the map's colour alone. That the other blue ones have a pale south gable too. The balcony side of the slate slabs that face west shows in no photo.
+- Which of the two colours a lemon or green slab has comes from the map alone.
+- At the crossing: the slopes of the roofs (40° and 29°, by the photos from the street), the length of the cuts up the slope. Not built: the pointed windows in the gables, the terrace of granite with its stair and flagpoles, the white porch.
+- That entrances and balconies share a side on three of the four slabs with larger flats: seen on two; the fourth, (-3547,-1082), has them on opposite sides.
+- The walls of the three slabs with new white roofs are as before; whether they were clad anew is not known.
 - Ends without windows: some have a few small ones. Balconies hang outside the wall here; the real ones are half set into it.
 - The slab that was plastered on trial in 1999 is probably the short one with the white roof; not certain, so built like the others.
 

@@ -13,11 +13,20 @@ const STAIRWELLS = new Set(['ltDark', 'ltDarkSolar']); // slabs with a door in e
 const BY_HAND = [
   [848.7, 2007.0], [1158.4, 1967.2], [1169.6, 1986.0], [889.5, 2091.6], [898.5, 2110.4], [907.6, 2129.2], // Gibraltargatan and Meijerbergsgatan
   [1206.7, 1667.5], [1211.5, 1682.1], [1215.4, 1694.1], // Eklandagatan 23 to 27, one for each of the three stairs that the roof shows
+  [1225.8, 1729.5], [1232.7, 1750.9], // Eklandagatan 33, on a photo, and 35
   [776.0, 1739.0], [744.1, 1759.1], [659.5, 1581.6], [677.0, 1414.5], [744.0, 1447.5], [747.6, 1426.0], [684.5, 1402.0], // brick blocks in Nedre Johanneberg
   [551.6, 1800.2], [575.5, 1787.3], [627.8, 1770.2], // physics and the low wing behind it
   [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture
-  [191.4, 2890.0], [212.9, 2918.3], // the stair towers at Syster Estrids gata
+  [139.6, 2322.6], [152.0, 2334.9], [152.0, 2352.2], // the house round a yard at Doktor Saléns gata: a guess, beside the balconies
+  [144.0, 2394.1], [149.0, 2406.5], [156.9, 2422.7], [165.6, 2434.8], [176.3, 2445.4], // the brick row at Doktor Saléns gata, to the street: between its balconies
+  [191.4, 2890.0], [212.9, 2918.3], [157.8, 2892.4], // the stair towers at Syster Estrids gata, and the western end of the northernmost slab
+  [150.4, 2259.2], // the row of classrooms at Guldhedsskolan, to the school yard
+  // Norra Guldheden, slabs with paths or porches along the south or west front, between the balconies of two homes where it has any
+  [-141.5, 1860.5], [-132.1, 1875.1], [-170.5, 1817.1], [-161.4, 1830.8], [-87.9, 1911.0], [-72.3, 1916.8], [62.4, 1879.6], [75.8, 1885.7], [88.7, 1891.6], [13.7, 1855.4], [26.3, 1862.0],
+  [-251.4, 1898.5], [-251.8, 1910.4], [-252.2, 1922.6], [-227.6, 1935.4], [-227.9, 1947.2], [-228.1, 1959.3], [-203.5, 1972.1], [-203.6, 1983.9], [-203.7, 1996.1],
   [1130.1, 2271.5], [1126.5, 2258.5], // the pavilions by the roundabout on Eklandagatan
+  [1389.2, 1496.95], [1378.7, 1491.2], // the high shed at Södra vägen: to its yard and in the gable where no other shed stands (T65)
+  [1825.6, 1884.9], // the stair tower at Vörtgatan, beside the footbridge
   // Krokslätt north of z 2300 (T65). The five slabs across the slope: a path runs along one long wall of each. One of them has a mapped door, and the others keep its distance from the corner.
   [1277.3, 2015.0], [1290.7, 2019.1], [1304.7, 2023.3],
   [1252.3, 2044.1], [1266.3, 2048.3], [1279.7, 2052.4], [1293.7, 2056.6],
@@ -33,6 +42,7 @@ const BY_HAND = [
   // Krokslätt (T53)
   [1699.9, 2444.0], [1704.2, 2463.7], [1708.1, 2482.0], // the long brick house's side to the drive
   [2005.1, 3154.0], // on the yard side, under the stairs' own roof
+  [2042.9, 2807.5], // the northern one of the three black offices: its end towards Mölndalsvägen
   [1626.4, 3223.8], // the hut on Mäster Bengtsgatan, from its yard
   [1250.5, 3174.5], [1061.8, 3167.7], [1638.2, 3126.7], [1872.8, 2999.2], [1353.7, 2561.4], // villas: the free wall nearest to the street or the drive
   [3549.2, -789.8], [3742.0, -757.9], [3593.0, -570.8], [3577.6, -554.2], // villas in Kålltorp whose door opened onto a shed
@@ -45,16 +55,20 @@ const BY_HAND = [
   [349.1, 1507.2], // the fish shop at Kapellplatsen, under its awning
   [614.4, 2558.2], // the care home on Doktor Allards gata, towards the turning place
   [-491.5, 2585.4], [-576.6, 2770.5], [-769.3, 2415.7], [-352.1, 2545.5], // Sahlgrenska: the first by the canopy towards the street, the others where the game had them, now on the ground
+  // Free walls of houses whose door opened onto the next house or stood behind a hedge or a fence
+  [433.9, 1740.8], [-336.8, 2479.9], [443.8, 2292.8], // the low wing at Hugo Grauers gata, Medicinarlängan, Furugatan
+  [2476.3, 4140.3], [2482.4, 4103.9], // an office and a restaurant by the works in Mölndal
+  [-1532.5, 2314.0], [-1264.0, 2847.7], [609.7, 3681.9], // the house by the seals in the park, a villa at its southern edge, one by Toltorpsgatan
   [4230.7, -860.6], // the low hall behind the high one in Björkekärr: its real door is down in a pit that the game's ground does not have, so here it is where the ground is lowest
-  // the roundhouse in Sävenäs: engine gates evenly along the inner walls, left out where the wall has no room or a buffer stop stands before it (their number is a guess: the walls lie in the shadow of the roof)
-  [3065.0, -1995.2], [3068.4, -1992.6], [3076.4, -1988.6], [3080.4, -1987.5], [3084.6, -1986.8], [3088.9, -1986.9], [3093.2, -1987.3], [3097.2, -1988.2], [3101.3, -1990.0], [3105.3, -1992.2], [3108.6, -1994.8], [3111.6, -1997.6], [3114.3, -2000.9], [3116.5, -2004.4], [3118.4, -2008.3], [3120.9, -2020.7], [3120.6, -2025.3],
+  // the roundhouse in Sävenäs: engine gates evenly along the inner walls, but not where a track ends: those gates are in features/turntable.js (their number is a guess: the walls lie in the shadow of the roof)
+  [3076.4, -1988.6], [3080.4, -1987.5], [3084.6, -1986.8], [3088.9, -1986.9], [3093.2, -1987.3], [3097.2, -1988.2], [3101.3, -1990.0], [3105.3, -1992.2], [3108.6, -1994.8], [3111.6, -1997.6], [3114.3, -2000.9], [3116.5, -2004.4],
 ];
 
-// Mapped doors in walls too low for one on the ground (mapped-doors.js): those two houses in Krokslätt keep the door the game gives them.
-const TOO_LOW = [[1212.7, 2180.1], [1012.1, 2755], [1028, 2750.3]];
+// Mapped doors the game can't have: in a wall too low for one on the ground (mapped-doors.js), and in a corner, of one house or between two, where it would open onto a wall or get one on either side.
+const TOO_LOW = [[1212.7, 2180.1]], CORNER = [[1012.1, 2755], [432.9, 1752.4], [-340.1, 2482.3]];
 // Mapped doors on a wall that a model stands before: landmarks/linsen.js has this one, 2 m further out.
 const MODELLED = [[705.2, 2114.7]];
-const DROPPED = [...TOO_LOW, ...MODELLED];
+const DROPPED = [...TOO_LOW, ...CORNER, ...MODELLED];
 
 export const LOOKS = {};
 export function settle(buildings) {
@@ -68,8 +82,8 @@ export function settle(buildings) {
   return giveDoors(buildings, [...mapped, ...measured, ...BY_HAND].flat());
 }
 
-/** `doors`: [x, z, x, z, ...] in metres, each on a wall. Every house that gets one has these doors and no others. */
-export function giveDoors(buildings, doors) {
+/** `doors`: [x, z, x, z, ...] in metres, each on a wall. Every house that gets one has these doors and no others; as `field` 'pathDoors' only the walls that get one do, see path-doors.js. */
+export function giveDoors(buildings, doors, field = 'doors') {
   let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity;
   for (let i = 0; i < doors.length; i += 2) { west = Math.min(west, doors[i]); east = Math.max(east, doors[i]); north = Math.min(north, doors[i + 1]); south = Math.max(south, doors[i + 1]); }
   const reach = 200; // no house is longer than that
@@ -93,7 +107,7 @@ export function giveDoors(buildings, doors) {
     own.set(house, [...(own.get(house) ?? []), doors[i], doors[i + 1]]);
     room.set(house, Math.max(room.get(house) ?? 0, best.L));
   }
-  for (const [b, list] of own) if (!NO_HOUSE.has(b.c) && !STAIRWELLS.has(b.look) && b.h > LOW && room.get(b) >= SHORT) b.doors = list;
+  for (const [b, list] of own) if (!NO_HOUSE.has(b.c) && !STAIRWELLS.has(b.look) && b.h > LOW && room.get(b) >= SHORT) b[field] = list;
   return 0; // it sets no looks
 }
 

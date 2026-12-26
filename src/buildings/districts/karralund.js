@@ -2,9 +2,10 @@
 // school, Broströmsgården, the farm of Stora Torp, and the new quarter of brick south of Bö. After the city museum's book and the city's aerial photo of
 // 2025, where a strip of wall shows beside most roofs; see docs/reference/karralund.md, also for what is a guess.
 import { INDUSTRY, LAMELLA, PLAIN, STONE, WOOD } from '../styles.js';
+import FLOORS from './floors-karralund.js';
 import { houseAt, settleHouses } from './settle.js';
 import { NEW_ROOFS } from './karralund-roofs.js';
-import { STACKS, topsOf } from './karralund-stacks.js';
+import { topsAt } from './karralund-stacks.js';
 
 const LIGHT = ['#e3e2dc', '#dfdcd1', '#e2d8c0', '#d2d5d3', '#e3e2dc', '#e8e6de'];
 const render = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, plain: 1, roof: 'gabled', pitch: 0.45, ...more });
@@ -18,6 +19,7 @@ const tennis = (at, rows) => hall('#6f7a83', { roof: 'gabled', pitch: 0.14, shee
 const tent = (oriel, more) => brick('#b9a880', { stairwell: { sides: 8, stone: '#a39e93', cross: 1, oriel }, roof: 'hipped', ...more });
 const fresh = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roof: 'flat', cap, fresh: 1, ...more });
 
+const LOW = { style: PLAIN, roof: 'flat', board: 0.18, rim: 0.06 }; // a shed under a flat lid with a thin edge
 const greyRidge = (more) => fresh(['#ddd8cc', '#e2dfd6'], undefined, { roof: 'gabled', pitch: 0.18, sheet: '#444c53', ...more });
 const blueRidge = (more) => fresh(['#e0dcd1'], undefined, { roof: 'gabled', pitch: 0.25, sheet: '#8199aa', ...more });
 /** Terraces cut into a ridged roof, as low white boxes that end `h` metres up. */
@@ -27,8 +29,10 @@ const cuts = (h, rings) => rings.map((ring) => ({ ring, h, wall: '#e8e7e2', cap:
 const tentBay = (x, z, r, h, ground) => ({ ring: [x, -z + r, x - r, -z, x, -z - r, x + r, -z], h, ground, wall: '#ece7da', cap: '#e4e6e4', tent: { rise: r * 0.9, sheet: '#dfe3e3' }, ...(ground ? {} : { blind: 1 }) });
 const TORP = '#e0dac9', torp = (more) => ({ style: STONE, hall: 2, walls: [TORP], tiles: 1, sheet: '#4a545b', cap: '#66736f', shut: 1, ...more }), hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
 
+const RIDING_FALLS = { West: [3500, -458], East: [3700, -453], North: [3609, -300], South: [3615, -600] };
 const threeRoofs = (more) => render(['#ded5c0'], { roof: 'hipped', felt: '#cd7a4c', stack: 0, ...more });
 const field = (rows, cols, ...at) => ({ at, rows, cols, fill: [0.96, 0.96] }); // of solar cells, by its corners
+const club = (more) => fresh('#c9c7bf', undefined, { roof: 'gabled', pitch: 0.4, sheet: '#48535a', lights: 0, ...more });
 const FELT = '#66737b', PLANTED = '#86733f';
 // The new quarter, on photos in sale adverts of 2025: terraces of cream brick whose roofs slope one way, and nine blocks of flats.
 const EAST = [4000, -830], WEST = [1700, -830], ALONG = [0.46, -0.89];
@@ -64,8 +68,8 @@ export const LOOKS = {
   kaDarkDeck: darkBrick({ felt: '#c4c2bb', balcony: undefined }),
   kaShed: { style: PLAIN, walls: ['#dedbd0', '#a8a49a', '#c9c6bc'] },
   // The sheds between the gardens of the new terraces, upright grey boards on a photo, under pale or grey roofs; kaShedGrey also for two flat grey buildings elsewhere.
-  kaShedWhite: { style: PLAIN, walls: ['#959793'], cap: '#e8e7e2', deck: ['#d9d9d5'] },
-  kaShedGrey: { style: PLAIN, roof: 'flat', walls: ['#959793'], cap: '#8c9296', felt: '#55616a' },
+  kaShedWhite: { ...LOW, walls: ['#959793'], cap: '#e8e7e2', felt: '#dcdedb' },
+  kaShedGrey: { ...LOW, walls: ['#959793'], cap: '#8c9296', felt: '#55616a' },
   // Four houses in two lines: a low ridge under grey sheet, and south of them two in blue-grey. White terraces are cut into four of these roofs.
   kaGreyRidge: greyRidge(),
   kaGreyRidgeNorth: greyRidge({ tower: cuts(15, [
@@ -158,10 +162,19 @@ export const LOOKS = {
   kaTorpGardener: { style: WOOD, walls: ['#7f3a2c'], tiles: 1, roof: 'gabled', pitch: 0.75, foot: [0.9, '#e4e1d8'], felt: '#b9693f' },
   kaFlatPale: { style: LAMELLA, walls: ['#e2dccb'], roof: 'flat', cap: '#6d6f70', felt: '#37393d', plain: 1 }, // Skillnadsgatan, between two gables
   kaGreySheet: render(['#d9d5c9'], { tiles: undefined, sheet: '#3f484d', pitch: 0.2 }), // the long low house by Lilla Torp; its walls are a guess
+  // The football club's house of 2012, in three pieces (pipeline/blocks/karralund.py): grey sheet with seven fields of solar cells, a gable in the west; its walls and the slope of the roof are a guess.
+  kaClubNorth: club({ hipAt: [3700, -1085], cells: [field(3, 14, [3648, 1065.4], [3662.8, 1071.8], [3664, 1069.1], [3649.2, 1062.7]), field(3, 5, [3672.3, 1076.4], [3677.3, 1078.6], [3678.7, 1075.5], [3673.6, 1073.3])] }),
+  kaClubBend: club({ turn: [[3668.3, -1071.4], [3651, -1082.4], [3654.8, -1094.2], 5.5], cells: [field(3, 7, [3655.3, 1083.8], [3662.4, 1079.3], [3661.1, 1077.2], [3654, 1081.7]),
+    field(4, 6, [3647.3, 1085.5], [3649, 1092.2], [3652.5, 1092.2], [3651.4, 1086.5]), field(4, 5, [3657, 1091.5], [3656.3, 1088.5], [3652.9, 1087], [3654.3, 1092])] }),
+  kaClubSouth: club({ cells: [field(4, 6, [3649.2, 1093.5], [3650.2, 1099], [3653.7, 1099], [3652.7, 1092.9]), field(4, 6, [3658.2, 1099], [3657.1, 1092.5], [3654.8, 1092.9], [3654.9, 1099]),
+    field(4, 7, [3650.6, 1101], [3650.6, 1109], [3654, 1109], [3653.8, 1101]), field(4, 7, [3658.6, 1109], [3658.4, 1101], [3655, 1101], [3655.1, 1109])] }),
   // The holiday village by the pond: cottages all alike under pale red tiles, two homes in each. Red boards are a guess.
   kaCabin: { style: WOOD, walls: ['#8a4434'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0, 1], felt: '#c08a74' },
   // The camp site: service houses with one ridge from end to end under orange tiles, the play barn with solar cells to the south. Their walls: a guess.
   kaCamp: { style: WOOD, walls: ['#ece7da'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0.97, 0.24], felt: '#c98663' },
+  // The large riding hall and the low roofs that lean on it, the eastern one under pale sheet (pipeline/blocks/karralund.py); its walls are a guess.
+  kaRidingHall: hall('#bdbab0', { roof: 'gabled', pitch: 0.155, span: 30, ridge: [0.09, -1], sheet: '#5d6b72', blind: 1, gable: '#bdbab0' }),
+  ...Object.fromEntries(Object.entries({ West: '#66767f', East: '#cfdad6', North: '#66767f', South: '#7c8b92' }).map(([side, sheet]) => ['kaRidingHall' + side, hall('#bdbab0', { roof: 'skillion', pitch: 0.6, steep: 1, falls: RIDING_FALLS[side], sheet })])),
   kaPlayBarn: render(['#ece7da'], { roof: 'pyramidal', pitch: 0.45, felt: '#c4735a', cells: [
     { at: [[3735.3, 453.3], [3738.3, 448.7], [3736.3, 445], [3733, 447.3]], rows: 3, cols: 5, fill: [0.92, 0.92] },
     { at: [[3741.7, 452.7], [3748.3, 445.7], [3746.6, 443.4], [3740.5, 451]], rows: 2, cols: 8, fill: [0.92, 0.92] },
@@ -316,10 +329,13 @@ const HOUSES = {
   kaShedWhite: [
     [2866, 797], [2869, 802], [2872, 808], [2913, 774], [2916, 779], [2889, 784], [2919, 785], [2922, 791], [2895, 796], [2887, 800], [2902, 808], [2875, 814], [2908, 819], [2878, 820],
     [2882, 826], [2937, 761], [2943, 772], [2934, 777], [2949, 784], [2941, 789], [2955, 796], [2926, 797], [2929, 803],
+    [2881, 789], [2885, 832], [2899, 824], [2905, 776], [2908, 781], [2911, 787], [2914, 793], [2921, 805], [2924, 811], [2928, 766], [2932, 809], [2947, 800], [2953, 752], [2956, 758],
+    [2959, 764], [2962, 770], [2965, 776], [2968, 782], [2971, 788], [2893, 812], [2918, 799],
   ],
   kaShedGrey: [
     [2794, 838], [2797, 844], [2818, 846], [2803, 854], [2824, 858], [2794, 859], [2809, 866], [2800, 871], [2842, 810], [2832, 815], [2845, 816], [2865, 819], [2835, 821], [2850, 827],
     [2871, 830], [2841, 832], [2856, 838], [2826, 840], [2848, 843], [2832, 851], [3319, 369], [3375, 832],
+    [2808, 830], [2812, 835], [2818, 822], [2820, 829], [2856, 802], [2860, 808], [2785, 843], [2788, 849], [2778, 867], [2785, 879],
   ],
   kaGreyRidge: [
     [3080, 730],
@@ -502,12 +518,36 @@ const HOUSES = {
   kaGreySheet: [
     [3388, 804],
   ],
+  kaClubNorth: [
+    [3665, 1069],
+  ],
+  kaClubBend: [
+    [3658, 1080],
+  ],
+  kaClubSouth: [
+    [3654, 1104],
+  ],
   kaCabin: [
     [3670, 289], [3670, 294], [3658, 296], [3658, 291], [3660, 281], [3649, 274], [3650, 270], [3663, 268], [3664, 263], [3660, 276], [3684, 276], [3683, 281], [3686, 262], [3685, 267],
     [3674, 252], [3674, 247], [3686, 248], [3686, 253], [3637, 250], [3648, 242],
   ],
   kaCamp: [
-    [3751, 346], [3757, 344], [3742, 348], [3737, 349], [3722, 352], [3728, 351],
+    [3770, 341], [3764, 342], [3751, 346], [3757, 344], [3742, 348], [3737, 349], [3722, 352], [3728, 351],
+  ],
+  kaRidingHall: [
+    [3612, 454],
+  ],
+  kaRidingHallWest: [
+    [3582, 458],
+  ],
+  kaRidingHallEast: [
+    [3641, 453],
+  ],
+  kaRidingHallNorth: [
+    [3609, 418],
+  ],
+  kaRidingHallSouth: [
+    [3615, 491],
   ],
   kaPlayBarn: [
     [3740, 444],
@@ -545,11 +585,15 @@ const DOORS = [
 export function settle(buildings) {
   const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look, /^kaTerrace[WE]/.test(look) ? LOW_EAVES : undefined])), LOOKS);
   for (const b of buildings) {
+    const [x, y] = b.r[0], floor = x > 27000 && x < 38500 && y < 2000 && y > -12000 && houseAt(FLOORS, b.r[0]); // also houses without a look of their own
+    if (floor) b.floor = floor[2]; // or it would sink into the slope
     if (!b.look?.startsWith('ka')) continue;
     if (/^kaTorp./.test(b.look)) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
-    const stacks = houseAt(STACKS, b.r[0]), doors = houseAt(DOORS, b.r[0]);
-    if (stacks) b.tops = topsOf(stacks[2]);
+    const tops = topsAt(b.r[0]), doors = houseAt(DOORS, b.r[0]);
+    if (tops) { b.tops = tops; b.panes = ''; } // no other roof windows than those
     if (doors) b.doors = doors[2];
+    if (houseAt([[3256, 417]], b.r[0])) b.rc = '#d0a080'; // the same tiles as on its wing
+    if (houseAt([[3295, 409]], b.r[0])) b.gables = 'V[-19.1:-8.3] R@1.3:11.9'; // the school's eastern part: a roof along the main house, and one that runs into it
     if (/^ka(ThreeRoofs|Round)/.test(b.look)) b.panes = ''; // no roof windows on the photo
   }
   return found;

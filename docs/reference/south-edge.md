@@ -10,7 +10,7 @@ boxes (`src/features/outskirts.js`). They are 108 houses of their own now: `pipe
   shadow falls on level asphalt, less so on the slope and where it falls on another house.
 - The hotel tower: 21 storeys, by what is published about it; that makes 71 m. Its walls: tall narrow strips of glass and of sheet, from dark copper to bare metal.
 - The long office by the street (K21): green roof, white plant rooms, solar panels along the eastern edge.
-- What the ground is: asphalt everywhere between the halls (`YARDS` in `pipeline/asphalt_yards.py`), except the garden round the villa at (2938, 4264).
+- What the ground is: asphalt everywhere between the halls (`YARDS` in `pipeline/asphalt_yards.py`), except the garden round the villa at (2938, 4264) and the lawns in `pipeline/front_lawns.py`.
 
 **No house there** on the photo, so the boxes are gone (`GONE` in `outskirts.js`): (2987, 4175), (2644, 4192), (3137, 4378), (2585, 4381), (3000, 4396), (3053, 4401). From (2965, 4522) to (3008, 4520) there is a
 footbridge over the street, not a house.
@@ -22,11 +22,11 @@ footbridge over the street, not a house.
   bays, two stair houses, the plant and the edge along the strip in the west. No car stood on it. Its eight lamps are not drawn, nor the footbridge at (2512, 4336).
 
 **Not done**
-- The footbridge at (2981, 4523), the cars in the car parks. In the gravel car park east of the railway (3340, 4460), laid since 25 December off the photo of 2021, the low rails between the rows
+- The footbridge at (2981, 4523). In the gravel car park east of the railway (3340, 4460), laid since 25 December off the photo of 2021, the low rails between the rows
   are missing, and the lanes on it show as asphalt, which the photo does not have (streets: Team A's).
 - Between the office wings (3080, 4460), before their southern front and round the bays in the wood (3250, 4520) lie asphalt and lawns off the same photo (`pipeline/lackareback_yards.py`). Much is in the shade there: the edges are a guess of a metre or two, and
   that the dark lanes are asphalt is one too. The lines of the bays are missing.
-- The villas and the long house with a red roof at (3386 to 3487, 4600), and everything south of z 4640.
+- The villas and the long house with a red roof at (3386 to 3487, 4600), and everything south of z 4640 (west of x 3000 done to z 4690: `molndal-edge.md`).
 
 ## In the woods to the east (`eastern-woods.js`)
 

@@ -1,6 +1,8 @@
 // The edge of the map in Mölndal, south of Krokslätt: the old cotton mill Krokslätts Fabriker, halls on both sides of the river, and the villas parkgatan.js does not have.
 // Roofs are read off the city's aerial photo of 2021 (pipeline/roof_colours_molndal.py), the mill off photos on Wikimedia Commons.
 // What is measured and what is a guess: docs/reference/molndal-krokslatt.md. The mill's chimney and towers: features/landmarks/krokslatt-mill.js.
+import { HALL, OFFICES } from './molndal-south-roofs.js';
+import { LONG_HOUSE, STOREY, STREET_HALL } from './mill-street-roofs.js';
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
@@ -46,6 +48,12 @@ export const LOOKS = {
   edgeHallPale: hall(['#d3d4d1', '#c9cbca'], { felt: '#c0c0bd' }),
   edgeHallSolar: hall(['#d3d4d1'], { noPlant: 1, felt: '#c9cac8', cap: '#c9cac8', solar: { at: [[2742.7, 3789.6, 2747.7, 3806.1, 5], [2755.4, 3785.9, 2758.7, 3796.5, 8.3], [2760.9, 3801.9, 2764.9, 3816.3, 8],
     [2767.2, 3816.3, 2771.5, 3831.1, 5], [2752.6, 3815.5, 2756.9, 3835.6, 6.5]] } }),
+  // At the southern end, east of the river: a white house of two floors in two parts, long sheds, a service building with a black part.
+  edgeLongWhite: { style: MODERN, walls: ['#e2e4e2'], roof: 'gabled', pitch: 0.12, sheet: '#dfe2e1', plain: 1, fresh: 1 },
+  edgeShedTwoTone: hall(['#b9bab4', '#a9aca6'], { hall: 1, roof: 'gabled', pitch: 0.14, sheet: '#8d9490', sheetBy: { col: '#c9ccca', at: [[2780, 4640]] } }), // pale sheet to the west, grey to the east
+  edgeShedGrey: hall(['#b9bab4', '#a9aca6'], { hall: 1, roof: 'gabled', pitch: 0.14, sheet: '#8d9490' }),
+  edgeService: hall(['#d3d5d4'], { hall: 1, felt: '#99a1a2', cap: '#e6e8e6' }),
+  edgeServiceBlack: hall(['#4a4d4f'], { hall: 1, felt: '#3a3e41', cap: '#e6e8e6' }),
   edgeHallGrey: hall(['#c9cbca'], { felt: '#8a8a87' }),
   edgeHallDark: hall(['#c4c3bd', '#b4b5b2'], { felt: '#74716d' }),
   edgeHallSlate: hall(['#c4c3bd', '#b4b5b2'], { felt: '#565b5a' }),
@@ -54,8 +62,10 @@ export const LOOKS = {
   edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#626668', noPlant: 1 }),
   edgeBlackTeeth: hall(['#3b3d3f'], { ...TOOTHED, works: [...TEETH.map(tooth), LANTERN] }), // one of its four parts carries what stands on all: their roofs are level
   edgeBlackToothed: hall(['#3b3d3f'], TOOTHED),
-  edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#878784' },
-  edgeRedShed: hall(['#8d4537']),
+  edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#777c79', noPlant: 1, works: LONG_HOUSE, tower: STOREY },
+  edgeLongHall: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#5b605f', noPlant: 1, works: HALL, tower: OFFICES },
+  edgeStreetHall: hall(['#b9bbb8'], { felt: '#5c6362', cap: '#c9cbca', noPlant: 1, works: STREET_HALL }), // its walls are a guess
+  edgeGatehouse: villa(['#dcd8cc'], { felt: '#c9764f', pitch: 0.3, stack: 0 }), // beside it
   // Beside the motorway: one house, half under pale sheet, half under orange, with a flat annexe. By the river: four halls round a yard.
   edgePaleHalf: villa(['#d9d8d2'], { roof: 'hipped', tiles: undefined, pitch: 0.4, sheet: '#b4b7b7' }),
   edgeOrangeHalf: villa(['#d9d8d2'], { felt: '#c9764f', pitch: 0.4 }),
@@ -72,6 +82,11 @@ export const LOOKS = {
   edgeSchool: villa(['#dcd3bb'], { roof: 'hipped', tiles: undefined, pitch: 0.7, sheet: '#5a5d60', stack: 0, works: SCHOOL_TOPS }),
   edgeSchoolBay: flat(['#dcd3bb'], { cap: '#c9cbca' }),
   edgeSchoolLong: villa(['#dcd3bb'], { felt: '#c9764f' }),
+  edgePreschool: villa(['#d8bd86'], { brick: 1, ridge: [0.29, -0.957], felt: '#c49d8c', stack: 0 }),
+  // Another in two houses by the long blocks, a store of pale sheet beside the shop with the carport, and a villa by the railway.
+  edgeNursery: villa(['#a5553f'], { brick: 1, felt: '#c79a7c' }),
+  edgeNurserySmall: villa(['#d2b47c'], { brick: 1, felt: '#c79274' }),
+  edgeStorePale: hall(['#c9cbca'], { felt: '#c3c8cb', noPlant: 1 }),
   edgeSchoolGrey: villa(['#dcd3bb'], { tiles: undefined, wings: 1, sheet: '#4a5054' }),
 
   // Villas, nearly all in light render.
@@ -120,8 +135,9 @@ const HOUSES = {
   edgeHallSolar: [
     [2757, 3811, 90],
   ],
+  edgeLongWhite: [[2822.5, 4617.2], [2826.3, 4645.8]], edgeShedTwoTone: [[2801.4, 4635.9]], edgeShedGrey: [[2784.4, 4625.8], [2792.4, 4661.9]], edgeService: [[2769.4, 4633.2]], edgeServiceBlack: [[2775.1, 4653.7]],
   edgeHallGrey: [
-    [2721, 3612], [2746, 3646], [2745, 3659], [2746, 3768],
+    [2721, 3612], [2746, 3768],
   ],
   edgeHallDark: [
     [2667, 3592, 73],
@@ -142,10 +158,14 @@ const HOUSES = {
     [2644.5, 3934.6],
   ],
   edgeGlassy: [
-    [2867, 4106, 94], [2922, 4003, 84],
+    [2922, 4003, 84],
   ],
-  edgeRedShed: [
+  edgeLongHall: [[2867, 4106, 94]],
+  edgeStreetHall: [
     [2960, 4138, 60],
+  ],
+  edgeGatehouse: [
+    [2958, 4097],
   ],
   edgePaleHalf: [
     [2703.2, 3746.7],
@@ -186,6 +206,18 @@ const HOUSES = {
   edgeSchoolLong: [
     [2076.9, 4007.4],
   ],
+  edgePreschool: [
+    [2017.4, 3929.3], [2023.1, 3942.2], [2027.3, 3954.7],
+  ],
+  edgeNursery: [
+    [2399, 3783],
+  ],
+  edgeNurserySmall: [
+    [2427, 3773],
+  ],
+  edgeStorePale: [
+    [2488, 3410],
+  ],
   edgeSchoolGrey: [
     [2108.3, 3987.5],
   ],
@@ -202,7 +234,7 @@ const HOUSES = {
     [2290, 3534], [2110, 3546], [2005, 3535], [2009, 3416], [2030, 3412], [2057, 3407], [2011, 3388], [2290, 3221], [2050, 3918], [2040, 3897], [2006, 3911], [2017, 3868], [2034, 3860],
     [2092, 3849], [2148, 3836], [2251, 3829], [2276, 3791], [2307, 3780], [2128, 3749], [2140, 3763], [2108, 3764], [2092, 3774], [2124, 3788], [2107, 3811], [2131, 3810], [2079, 3826], [2075, 3800],
     [2059, 3840], [2018, 3787], [2039, 3774], [2060, 3759], [2011, 3733], [2011, 3702], [2027, 3719], [2048, 3708], [2080, 3741], [2098, 3731], [2117, 3721], [2071, 3709], [2020, 3665], [2013, 3579],
-    [2086, 3551], [2099, 3598], [2181, 3603], [2239, 3612], [2240, 3723, 58], [2361, 3797], [2331, 3805], [2296, 4077],
+    [2086, 3551], [2099, 3598], [2181, 3603], [2239, 3612], [2240, 3723, 58], [2361, 3797], [2331, 3805], [2296, 4077], [2869, 3819],
   ],
 };
 

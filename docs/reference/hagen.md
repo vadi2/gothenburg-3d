@@ -11,3 +11,50 @@ air photo of 2025 and base map (CC0) and OpenStreetMap on 25 December.
 - **Heights** come from the city's survey (eaves). Two that the map only guessed, and got far too high, were judged by their shadows: (-4089,2916) and (-4158,3023).
 - **The walls are a guess**, on the shops as well as the villas: no open photo of them was found.
 - The allotments between Långedragsvägen and the tram, and the houses west of x -4180, are in `pipeline/grimmered_grounds.py` and `beyond_edge.py` (T70).
+
+## West of the villas along the tram: Carnegie Äng and round it (T69)
+
+671 houses, garages and sheds stand here in place of the plain boxes of `outskirts.js` (`pipeline/hagen-west.json`, `src/buildings/districts/hagen-west.js`): 215 homes in 50 rows on Viggstigen and its neighbours,
+x -4990 to -4640, z 3560 to 3930, 127 wings of theirs, and 90 villas: x -4775 to -4700 north of them, z 3090 to 3130 as far east as x -4590, and x -4830 to -4540 south-east of them, down to z 4130. The villas between are in
+`grimmered-villas.json` (T70); the five rows of terraces that were single houses there are cut into homes here, and 24 small annexes, garages and sheds beside its villas are added.
+
+- **From brokers' notices** for Skrattmåsgången 18, 22, 24 and 57: built 1977 and 1979, two and a half floors, a balcony on the upper one towards the garden, roof tiles, walls of sand-lime brick and wood
+  (one says sandstone and wood). None says which part is wood or what colour it has: the pale brick in the game is a guess, and there is no wood yet but on the balconies.
+- **Measured in the city's base map and height model:** outlines and eaves. Two kinds of row. The tall one has eaves at 5.6 m, and between its gardens wings whose roofs fall on from there to 3 m, 4.6 m further out: a slope of 0.58,
+  which the main roof has too here. The low one has eaves at 3 m. Homes are 7.2 m wide, or 6.2 m in some low rows; the rows were cut in equal parts, and each part has a dormer of its own in the photo.
+  Garages and annexes dug into the slope that get less than 1.9 m from the height model are 2.3 m, a guess.
+- **Seen in the photo of 2025,** roof by roof: ridges, gables, dormers, the colour of each roof (many homes have new tiles beside old ones), solar panels on 27 homes and six villas, and the walls of villas where a strip of them
+  shows. The walls of the others are a guess: eight in ten white and the rest cream, as among the 36 that show (28 white, 6 cream, 2 yellow). The panels on the homes are one rectangle each, though several go round a dormer.
+- **A guess:** where doors and windows are. The way into a home in a row is on its north-west side.
+- **Two boxes of the outskirts had no house:** a gravel yard at -4965,3597 and a playground at -4921,3918.
+- **Not there yet:** fences, hedges, drives and the paving between the rows.
+
+## The hill, the church and the school (T69)
+
+187 houses, garages and sheds in place of the boxes at x -5005 to -4766, z 2930 to 3560 (`pipeline/hagen-church.json`, `src/buildings/districts/hagen-church.js`): four rows with 41 homes, five blocks of flats on the hill,
+Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish hall (`src/features/landmarks/alvsborgs-kyrka.js`), and 66 villas.
+
+- **Measured in the city's base map and height model:** outlines and eaves. The church has its eaves at 35.8 m above the sea, the parish hall at 34.4 m, the old school at 40.3 m.
+- **The church, written on the parish's page** (svenskakyrkan.se/vastra-frolunda-pastorat/alvsborgs-kyrka): burnt on 20 January 1918 down to the chimney and the outer walls of granite, built again in 1919 after Yngve Rasmussen's
+  own drawings; long white plastered walls, a choir that stands out, large roofs of tiles with dormers, a slender tower with a spire, tower and gables of brown impregnated wood. Swedish Wikipedia has 1917 for the first building.
+- **Seen in the city's photos of 2019, 2021, 2023 and 2025:** two broad dormers on each side of the nave, a lower west end and a lower choir, a chimney at the east end of the ridge, a gabled porch on the north side, a roofed passage
+  from there to the parish hall, a spire of green copper that starts broad and goes on as a thin needle. That of 2021 looks at it from the south, from a slant.
+- **From shadows in the photo of 2025:** the corner of the school's eaves, 10.7 m above the ground there, throws 14 m. By that the church's ridge is 12 to 13 m above the ground, the tower's walls end at 20 m and the spire at 31 m, all within a metre or two.
+- **The parish hall,** seen in a photo on the parish's page: white plaster over red boards, white barge boards, pointed windows that stand up into the roof, awnings, a red box for the air on the roof. Permit 1954, more built in 1984 and 1985, with the passage.
+  The same photo shows the school in the background: yellow plaster with a foot of granite under an orange hipped roof.
+- **Seen in the photo of 2025:** the roofs of the villas, one by one; a dormer on both sides of every home in the rows and half-hipped ends, on orange tiles in one of the four; the brown shallow roofs of the flats, cream walls and white balconies on two of them.
+- **A guess:** the windows and doors of the church, its walls inside the tower's foot, on which side three of the blocks have their balconies, the walls of the rows, the preschool, the new school wings and the villas.
+- **Not there yet:** the houses with dark flat roofs at x -5110 to -4980, z 3300 to 3400, and the grey blocks west of the flats, beyond the end of the height grid; the school yard, paths, walls and fences.
+
+## The last houses before the edge of the height grid (T69)
+
+16 houses in place of boxes at x -5018 to -4919, z 2948 to 4063 (`pipeline/hagen-edge.json`, `src/buildings/districts/hagen-edge.js`).
+
+- **The school at -4945,3950,** in seven parts. Measured: outlines, and eaves at 11 m in the north, 12.8 m in the middle and 14 m in the south, with lower parts of 4 to 5 m along the yard. Seen in the photos of 2021 and 2025: orange tiles on the hipped north
+  part and on the western half of the middle, dark flat roofs on the rest, a strip of red sheet to the east, black solar panels on nearly all of it since 2021. The western half falls to the west; how steep is a guess. The storey set back on the north part is left out.
+- **The long house at -4990,4007:** orange hipped roof, balconies to the north, gardens to the south, white walls where the photo of 2021 shows a strip. Its western end stands 10 m past the grid, where the ground is coarse.
+- **The yards round them:** car parks, lanes, the schoolyard and the sand yard, traced off the photo of 2025 as far as x -5007 (`pipeline/asphalt_yards.py`). Not there yet: the green rubber and the play things east of the school.
+- **The preschool at -4978,4047:** a shallow brown gable; the fenced sand yard south of it says what it is. **The flats at -4976,3056:** flat grey roof, white balconies to the east, a low wing with a pale sheet roof. **The villa at -4961,2963:** dark, with a gable on both sides.
+- **A guess:** all other walls, doors and windows, and how the ridges stand on the villa.
+- **Left as they are:** the villas at -4603,3335 and -4537,3306, whose uphill wall is two metres in the ground. The survey has their eaves no higher than the game: they are built into the hill.
+- **Waiting for a grid that reaches further west:** the blocks at -5011,3016, -5054,3058 and -5010,4064. The coarse ground out there is 1.6 m off the survey under half of the houses, and more under the rest.

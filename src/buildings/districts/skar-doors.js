@@ -24,7 +24,9 @@ const LOW_STREET = [
 
 // Doors that would open onto the house next door, a garage, a surveyed garden wall, a bed or a fence: x, z of the house's middle, x, z of the door that it does not get (`noDoor` in
 // ../extrude.js). It has or gets one elsewhere.
-const NO_DOOR = [[2443, 1110, 2442, 1105], [2068, 1433, 2065, 1431], [2233, 1245, 2239, 1243], [2480, 1369, 2476, 1364], [2416, 1108, 2421, 1106], [2574, 1207, 2578, 1212]];
+const NO_DOOR = [[2443, 1110, 2442, 1105], [2068, 1433, 2065, 1431], [2233, 1245, 2239, 1243], [2480, 1369, 2476, 1364], [2416, 1108, 2421, 1106], [2574, 1207, 2578, 1212],
+  [2151, 1060, 2143, 1058.8], // the round bay stands there
+  [-1008, 2713, -1011.5, 2709]]; // the Botanical Garden's hut under plants, behind a hedge (T60)
 
 export function settle(buildings) {
   for (const b of buildings) {

@@ -41,7 +41,7 @@ def polygons(g):
 
 
 def find(raw, out, wanted):
-    """The areas of the car parks in raw/infrastructure.parquet that wanted() says yes to, and their size in m2."""
+    """The areas of raw/infrastructure.parquet that wanted() says yes to."""
     out = pathlib.Path(out)
     read = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
     blocks = [shape(b["r"]) for b in read("buildings", "buildings")]
@@ -53,7 +53,7 @@ def find(raw, out, wanted):
         half = RAIL if s["t"] == "rail" else STREETS.get(s["c"])
         if half:
             blocks.append(line(s).buffer(half, cap_style="flat"))
-    tree, areas, total = STRtree(blocks), [], 0
+    tree, areas = STRtree(blocks), []
     for r in pq.read_table(pathlib.Path(raw) / "infrastructure.parquet", columns=["class", "geometry", "level", "surface", "source_tags"]).to_pylist():
         tags = dict(r["source_tags"] or [])
         if r["class"] != "parking" or r["level"] or tags.get("parking") not in KINDS or r["surface"] not in MADE or tags.get("location") == "underground" or tags.get("covered", "no") != "no":
@@ -67,15 +67,17 @@ def find(raw, out, wanted):
             if p.area >= LEAST:
                 p = p.normalize()
                 areas.append([dm(list(ring.coords)[:-1]) for ring in (p.exterior, *p.interiors)])
-                total += p.area
-    return sorted(areas), total
+    return areas
+
+
+def write(out, areas):
+    text = '{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in sorted(areas)) + "\n]}\n"
+    (pathlib.Path(out) / "car-parks.json").write_text(text, encoding="utf-8")
+    print(f"{len(areas)} areas, {sum(shape(a).area for a in areas) / 1e4:.1f} ha, {len(text) / 1e3:.0f} kB")
 
 
 def main(raw, out):
-    areas, total = find(raw, out, CLIP.contains)
-    text = '{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n"
-    (pathlib.Path(out) / "car-parks.json").write_text(text, encoding="utf-8")
-    print(f"{len(areas)} areas, {total / 1e4:.1f} ha, {len(text) / 1e3:.0f} kB")
+    write(out, find(raw, out, CLIP.contains))
 
 
 if __name__ == "__main__":

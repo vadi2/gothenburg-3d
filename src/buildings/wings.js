@@ -1,9 +1,9 @@
 // Roofs over a T, an L or a cross: every wing has a ridge of its own, and the lower ones run in under the highest. For looks with `wings`, and for `b.gables` (gables.js).
 // Plain geometry, metres, x east and y north. Heights are above the eaves.
-import { inside, orientedBox } from './shapes.js';
-import { edgeCuts, roofAt, roofPlanes } from './roofs.js';
+import { inside, orientedBox, toSegment } from './shapes.js';
+import { edgeCuts, hipEnd, roofAt, roofPlanes } from './roofs.js';
 
-const JOG = 1.4, THIN = 3.5, LEFT = 0.04, MOST = 4, MISFIT = 0.13; // m: smaller steps in the outline count as straight, and no wing is narrower; stop looking for wings when so small a part of the plan is left; how much of the plan may be without a roof or the roof without a plan
+const JOG = 1.4, THIN = 3.5, LEFT = 0.04, MOST = 4, MISFIT = 0.13, BEYOND = 1.5; // m: smaller steps in the outline count as straight, and no wing is narrower; stop looking for wings when so small a part of the plan is left; how much of the plan may be without a roof or the roof without a plan; how far outside the house a corner of a wing may lie
 
 /** The lines along one direction on which corners of the outline lie; those close together are one, the outermost where it is the edge. */
 function lines(at) {
@@ -75,19 +75,26 @@ export function wingsOf(outer, pitch, shape) {
 }
 
 /**
- * Two wings that meet at a street corner of any angle: `a` and `b` the free ends of their ridges, `c` where these meet, [x, y] each; `hw`: half their width.
- * Each runs on past the corner and ends there under the outer slope of the other: a hip on the outside, a valley in the yard, plain gables at the free ends.
+ * Wings that meet at corners of any angle: the free end of the first ridge, the points where one ridge meets the next, the free end of the last, [x, y] each; and half their width.
+ * Each runs on past the corner and ends there under the outer slope of the other: a hip on the outside, a valley in the yard, plain gables at the free ends, or with `hips` hips there too, [0, 1]: only at the last.
  */
-export function turnedWings([a, c, b, hw], pitch) {
-  const dir = (p) => { const d = Math.hypot(c[0] - p[0], c[1] - p[1]); return [(c[0] - p[0]) / d, (c[1] - p[1]) / d, d]; };
-  const [u, v] = [dir(a), dir(b)], cos = u[0] * v[0] + u[1] * v[1], past = hw * Math.max(1, 1 + cos) / Math.sqrt(1 - cos * cos), rise = hw * pitch;
-  const wings = [[a, u], [b, v]].map(([p, [ax, ay, d]]) => {
-    const hl = (d + past) / 2, w = { cx: p[0] + ax * hl, cy: p[1] + ay * hl, ax, ay, hl, hw, rise };
+export function turnedWings(turn, pitch, hips) {
+  const points = turn.slice(0, -1), hw = turn.at(-1), rise = hw * pitch, last = points.length - 2;
+  const ways = points.slice(1).map((q, i) => { // the last one runs from its free end to its corner, the others on along the line
+    const [from, to] = i === last ? [q, points[i]] : [points[i], q], d = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    return { from, ax: (to[0] - from[0]) / d, ay: (to[1] - from[1]) / d, d, on: i === last ? -1 : 1 };
+  });
+  const past = ways.slice(1).map((w, i) => { const v = ways[i], cos = -(v.ax * w.ax + v.ay * w.ay) * v.on * w.on; return hw * Math.max(1, 1 + cos) / Math.sqrt(1 - cos * cos); });
+  const wings = ways.map(({ from, ax, ay, d }, i) => {
+    const back = i && i < last ? past[i - 1] : 0, hl = (back + d + past[Math.min(i, last - 1)]) / 2, w = { cx: from[0] + ax * (hl - back), cy: from[1] + ay * (hl - back), ax, ay, hl, hw, rise };
     return { ...w, planes: roofPlanes('gabled', w, rise) };
   });
   // Just under the slope it ends in, or the two flicker.
-  const ends = wings.map((w, i) => { const [x, y, up] = wings[1 - i].planes.find((p) => p[0] * w.ax + p[1] * w.ay < 0); return [x, y, up - 0.02]; });
-  wings.forEach((w, i) => w.planes.push(ends[i]));
+  const end = (w, way, next) => { const [x, y, up] = next.planes.find((p) => (p[0] * w.ax + p[1] * w.ay) * way < 0); return [x, y, up - 0.02]; };
+  const ends = wings.map((w, i) => [i < last && end(w, 1, wings[i + 1]), i && end(w, i === last ? 1 : -1, wings[i - 1])].filter(Boolean));
+  wings.forEach((w, i) => w.planes.push(...ends[i]));
+  const [first, final = first] = [hips].flat();
+  for (const [w, tip, hip] of [[wings[0], points[0], first], [wings[last], points[last + 1], final]]) if (hip) w.planes.push(hipEnd(w, rise, tip));
   return wings;
 }
 
@@ -111,6 +118,12 @@ export const wingRing = ({ cx, cy, ax, ay, hl, hw }, d = 0, side = d) => [[-1, -
   return [cx + ax * u - ay * v, cy + ay * u + ax * v];
 });
 
+/** Does a corner of a wing lie well outside the house, whose end is cut at a slant? Its roof would hang in the air there, or over the house next door. */
+export function sticksOut(w, outer) {
+  const r = wingRing(w);
+  return [0, 2, 4, 6].some((i) => !inside(outer, r[i], r[i + 1]) && outer.every((_, k) => k & 1 || toSegment(r[i], r[i + 1], outer[k], outer[k + 1], outer[(k + 2) % outer.length], outer[(k + 3) % outer.length]) > BEYOND));
+}
+
 /** Does a wing reach out over this point of the eaves, `d` metres from the wall? Not on a bay with a lid of its own. */
 export const coversAt = (wings, x, y, d) => wings.some((w) => over(w, x, y, d + 0.25));
 
@@ -131,4 +144,38 @@ export function wingCuts(wings, x, y, dx, dy) {
     for (const [p, d, half] of [[u, du, w.hl], [v, dv, w.hw]]) for (const e of [-half, half]) { const s = (e - p) / d; if (s > 0.01 && s < 0.99) cuts.add(s); }
   }
   return [...cuts].sort((p, q) => p - q);
+}
+
+const LOOK = 0.25, OPEN = 0.3; // m: how closely the end of a wing is looked at; how much higher than what stands before it before it needs a wall
+/**
+ * The ends of wings that stand above a lower part of the house, where no wall of the outline closes them: [{ x, y, dx, dy: from its left corner along it, nx, ny: outwards, L, parts: [[from, height, to, height], …] }].
+ * Heights are above the eaves; a part starts at them, also where the lower roof hides its foot.
+ */
+export function innerGables(wings, outer) {
+  const out = [];
+  for (const w of wings) for (const e of [-1, 1]) {
+    const nx = w.ax * e, ny = w.ay * e, dx = -ny, dy = nx, L = 2 * w.hw, x = w.cx + nx * w.hl - dx * w.hw, y = w.cy + ny * w.hl - dy * w.hw;
+    const up = (u) => Math.max(0, roofAt(w.planes, x + dx * u, y + dy * u));
+    /** How far the end stands open at `u`: nothing where the wall of the house is, or where another roof is as high. */
+    const open = (u) => {
+      const px = x + dx * u + nx * LOOK, py = y + dy * u + ny * LOOK;
+      return inside(outer, px, py) ? up(u) - Math.max(0, ...wings.filter((o) => o !== w && over(o, px, py, 0)).map((o) => roofAt(o.planes, px, py))) : 0;
+    };
+    const n = Math.ceil(L / LOOK), mid = (i) => ((i + 0.5) * L) / n, on = (u) => inside(outer, x + dx * u + nx * LOOK, y + dy * u + ny * LOOK), here = Array.from({ length: n }, (_, i) => on(mid(i)));
+    if (!here.some((yes, i) => yes && open(mid(i)) > OPEN)) continue;
+    /** Where the wall of the house begins, between the middles of two looks. */
+    const corner = (yes, no) => { for (let q = 0; q < 6; q++) { const u = (yes + no) / 2; if (on(u)) yes = u; else no = u; } return no; };
+    const bends = edgeCuts(w.planes, x, y, dx * L, dy * L).map((s) => s * L), parts = [];
+    for (let i = 0; i < n; i++) {
+      if (!here[i]) continue;
+      let k = i;
+      while (k + 1 < n && here[k + 1]) k++;
+      const from = i ? corner(mid(i), mid(i - 1)) : 0, to = k < n - 1 ? corner(mid(k), mid(k + 1)) : L;
+      const at = [from, ...bends.filter((u) => u > from + 0.01 && u < to - 0.01), to];
+      for (let q = 0; q + 1 < at.length; q++) parts.push([at[q], up(at[q]), at[q + 1], up(at[q + 1])]);
+      i = k;
+    }
+    out.push({ x, y, dx, dy, nx, ny, L, parts });
+  }
+  return out;
 }

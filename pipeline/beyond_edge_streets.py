@@ -1,7 +1,7 @@
 """Real streets and paths just beyond the edge of the map, between the houses of beyond_edge.py (T16).
 
 Usage: python3 -I pipeline/beyond_edge_streets.py [RAW_DIR] [DATA_DIR] [STRIP ...]   (defaults: data-raw public/data, and every strip)
-Run after build_city.py and beyond_edge.py; again after beyond_edge_car_parks.py, whose bays are no lay-bys. Running it again for the same strips changes nothing: it replaces what it added before (where two strips meet, the later one joins the earlier). With names of STRIPS in beyond_edge.py
+Run after build_city.py and beyond_edge.py; again after new rows in bays.json there, for those are no lay-bys. Running it again for the same strips changes nothing: it replaces what it added before (where two strips meet, the later one joins the earlier). beyond_edge_parking.py must follow, which marks the aisles of car parks there. With names of STRIPS in beyond_edge.py
 it does only those, marks their streets "new" (see pack.py), and leaves those of the others as they are. Needs what extract_layout.py needs, and
 fetches the ways of OpenStreetMap and the city's survey of kerbs for each strip into RAW_DIR/streets-<strip>.
 
@@ -19,7 +19,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import substring, unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, beyond_edge, car_parks, cycle_paths, extract_layout, future_roads, lay_bys, no_pavements, pack, path_room, path_surfaces, road_ends, road_widths, round_bends, seen_streets, street_access, street_middles, street_room, street_setts, street_widths
+import around_houses, beyond_edge, busways, car_parks, cycle_paths, extract_layout, future_roads, lay_bys, no_pavements, pack, path_room, path_surfaces, pavement_widths, road_ends, road_widths, round_bends, seen_streets, street_access, street_middles, street_room, street_setts, street_widths
 from build_city import CLIP, Houses, dm, lines, proj_geom, stretches
 from extract_overture import RELEASE, THEMES
 from measure_heights import SITE, Remote
@@ -185,7 +185,9 @@ def join(new, city, strip, before):
 
 def main(raw, data, only):
     path, blds = data / "roads.json", json.loads((data / "buildings.json").read_text())["buildings"]
+    from beyond_edge_parking import SAME, middles  # not at the top: it needs STRIPS from here
     segs, rows = json.loads(path.read_text())["segments"], json.loads((data / "bays.json").read_text())["rows"]
+    bays = STRtree([p for r in rows for p in middles(r)])
     city, old = apart([s for s in segs if s["c"] != "layby"])
     added = [s for s in old if only and strip_of(s) not in only]  # streets that are done, and in `before` their strips
     before = [strip for name, strip in STRIPS.items() if only and name not in only]
@@ -199,7 +201,8 @@ def main(raw, data, only):
         layout, solid = cycle_paths.read(folder), street_widths.rings(near, [])
         # As in roads() and main() of build_city.py, without the steps for single places and for rails
         new, over = streets(strip, raws, Houses(near))
-        car_parks.fix(new, [(r, proj_geom(wkb.loads(r["geometry"]))) for r in pq.read_table(folder / "infrastructure.parquet", columns=["class", "geometry"]).to_pylist()])
+        marks = [(r, proj_geom(wkb.loads(r["geometry"]))) for r in pq.read_table(folder / "infrastructure.parquet", columns=["class", "geometry"]).to_pylist()]
+        car_parks.fix(new, [(r, g) for r, g in marks if not len(bays.query(g.centroid, predicate="dwithin", distance=SAME))])  # the game fills an aisle itself: not where bays.json has the bays
         if any(s.get("sc") == "link" for s in new):
             round_bends.fix(new)
             round_bends.flow(new, round_bends.solid(near))
@@ -214,12 +217,14 @@ def main(raw, data, only):
         street_widths.lanes(new, layout[0])
         street_middles.fix(new, layout[1], solid)
         street_widths.fix(new, *layout, solid)
+        busways.fix(new, *layout)
         alone = join(new, city + added, strip, before)
         new = [s for s in new if line_of(s).length > 0]  # join() may bring both ends of a very short piece to the same place
         as_wide_as_the_rest(new, city + added)
         mark_ends(new, city + added + over, strip)
         stop_short(new, STRtree([Polygon(zip(r[::2], r[1::2])) for r in solid]))
         no_pavements.fix(new, *layout, no_pavements.plots(data))
+        pavement_widths.fix(new, layout[1], no_pavements.plots(data))
         print(f"{name}: {len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, "
               f"{sum('w' in s for s in new)} with a width of their own. Without a street to join on the edge: {alone or 'none'}")
         marked = lambda items: [{**s, "new": 1} for s in items] if only else items
@@ -227,9 +232,9 @@ def main(raw, data, only):
         added += marked(new)
         before.append(strip)
     added.sort(key=beyond)  # the few short pieces first, but for one: apart() finds them between two that are beyond the line
-    streets_now = city + added[-1:] + added[:-1]
+    streets_now = city + added[-1:] + added[:-1] + lay_by
     print(seen_streets.fix(streets_now), "of them put right by eye")  # the city's were already, so only what lies in the strips made again
-    pack.write_layer(path, {"segments": streets_now + lay_by})
+    pack.write_layer(path, {"segments": streets_now})
 
 
 if __name__ == "__main__":

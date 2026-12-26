@@ -1,6 +1,6 @@
 // What stands about on industrial land and building sites: rows of containers, stacks of pallets and paving stones, cable
 // drums, concrete pipes, skips, barriers and heaps of sand. Where such land is comes from the map; what stands there is
-// invented, but always in the same places; in the yards of yards/brunnsbo-works.js it is what the aerial photo shows. Each yard is laid out along its longest side, with lanes left to drive in.
+// invented, but always in the same places; on the depots of yards/goods-rows.js and in the yards of yards/brunnsbo-works.js it is what the aerial photo shows. Each yard is laid out along its longest side, with lanes left to drive in.
 // Everything is placed once, a little per frame. Each kind is one instanced mesh that holds what is near the camera.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boardLook, grain, BARE } from '../core/board-look.js';
@@ -11,8 +11,13 @@ import { onSlipway } from '../bridges/slipway.js';
 import { groundNoise } from './terrain.js';
 import { indexGreen } from './terrain-tree-beds.js';
 import { layersOf } from '../core/spare-time.js';
-import { GOODS, PAINTS, WORKS } from '../yards/brunnsbo-works.js';
+import { DEPOTS } from '../yards/goods-rows.js';
+import { GOODS as BRUNNSBO_GOODS, PAINTS, WORKS as BRUNNSBO_WORKS } from '../yards/brunnsbo-works.js';
+import { GOODS as SLATTA_GOODS, WORKS as SLATTA_WORKS } from '../yards/slatta-damm-works-yard.js';
+import { GOODS as TUVE_GOODS, WORKS as TUVE_WORKS } from '../yards/tuve-works-yard.js';
+import { GOODS as TUVEVAGEN_GOODS, WORKS as TUVEVAGEN_WORKS } from '../yards/tuvevagen-works-yard.js';
 
+const GOODS = [...BRUNNSBO_GOODS, ...SLATTA_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS], WORKS = [...BRUNNSBO_WORKS, ...SLATTA_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS]; // where a photo says what stands there
 const LEVELS = { standard: { large: 230, small: 100 }, cinematic: { large: 420, small: 190 } }; // m to which they are drawn
 const ROOM = 220;       // at most this many of each kind, or its own `room`
 const STEP = 6;         // m the camera may move before the nearest are chosen again
@@ -23,8 +28,8 @@ const CLEAR = 7;        // m from the middle of a street or path that stays free
 const RAIL_CLEAR = 4.5; // m from the middle of a track
 
 // hx, hz: half width and half length; h: height. wall: solid for the camera, too.
-const KINDS = {
-  container: { hx: 1.22, hz: 3.03, h: 2.59, large: true, wall: true },
+export const KINDS = {
+  container: { hx: 1.22, hz: 3.03, h: 2.59, large: true, wall: true, room: 300 },
   hut: { hx: 1.25, hz: 3.4, h: 2.75, large: true, wall: true },
   skip: { hx: 0.95, hz: 1.9, h: 1.35, large: true, wall: true, room: 300 },
   heap: { hx: 2.7, hz: 2.7, h: 1.8, large: true },
@@ -163,26 +168,45 @@ function* place(ctx) {
   let count = 0;
   for (const t of ctx.trees.list) { trees.insert(t, t.x - 1.5, t.z - 1.5, t.x + 1.5, t.z + 1.5); if (!(++count % 1000)) yield; }
 
-  const free = (x, z, rings) => {
+  /** seen: on the photo it stands there, so it may be as close to a street as it is, and the photo tells what the ground is. */
+  const free = (x, z, rings, seen) => {
     if (EMPTY.some((r) => pointInRing(x, z, r)) || !pointInRing(x, z, rings[0]) || rings.slice(1).some((r) => pointInRing(x, z, r))) return false;
-    if (ctx.blockedAt(x, z) || terrain.pavedAt(x, z) < 0.6 || onGreen(x, z) || byPlanks(x, z, 2) || onSlipway(x, z)) return false;
+    if (ctx.blockedAt(x, z) || (!seen && terrain.pavedAt(x, z) < 0.6) || onGreen(x, z) || byPlanks(x, z, 2) || onSlipway(x, z)) return false;
     const road = ctx.nearestRoad(x, z, 16);
-    if (road && road.dist < Math.max(CLEAR, (road.seg.width || 0) / 2 + 3)) return false;
+    const half = (road?.seg.width || 0) / 2;
+    if (road && road.dist < (seen ? half + 0.8 : Math.max(CLEAR, half + 3))) return false;
     for (const [ax, az, bx, bz] of rails.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < RAIL_CLEAR ** 2) return false;
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < 1.5) return false;
     return !ctx.postAt?.(x, z, 0.5);
   };
   const n = [0, 1, 0];
   /** Level ground, room for all of it, and room to stand beside it. */
-  const fits = (t, { hx, hz }, rings) => {
+  const fits = (t, { hx, hz }, rings, seen = false) => {
+    const clear = seen ? 1 : HOUSE_CLEAR;
     terrain.normalAt(t.x, t.z, n, 0);
     if (n[1] < 0.997) return false;
-    for (let i = 0; i < 12; i++) if (ctx.blockedAt(...spot(t, (hx + HOUSE_CLEAR) * Math.cos(i * 0.5236), (hz + HOUSE_CLEAR) * Math.sin(i * 0.5236)))) return false;
+    for (let i = 0; i < 12; i++) if (ctx.blockedAt(...spot(t, (hx + clear) * Math.cos(i * 0.5236), (hz + clear) * Math.sin(i * 0.5236)))) return false;
     const X = hx + 0.5, Z = hz + 0.5, nx = Math.max(2, Math.ceil(2 * X / APART)), nz = Math.max(2, Math.ceil(2 * Z / APART));
-    for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) if (!free(...spot(t, (2 * i / nx - 1) * X, (2 * j / nz - 1) * Z), rings)) return false;
+    for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) if (!free(...spot(t, (2 * i / nx - 1) * X, (2 * j / nz - 1) * Z), rings, seen)) return false;
     return true;
   };
 
+  const worn = (tint, luck) => tint.map((v) => v * (0.8 + 0.4 * luck));
+  for (const { ring, rows } of DEPOTS) for (const [kind, way, gap, paint, ...line] of rows) {
+    yield;
+    const [ax, az, bx, bz] = line, k = KINDS[kind], long = Math.hypot(bx - ax, bz - az), last = Math.floor(long / gap);
+    const rot = Math.atan2(bx - ax, bz - az) + (way === 'side' ? Math.PI / 2 : 0);
+    for (let i = 0; i <= last; i++) {
+      const h = (q) => hash(Math.round(ax) + i * 7, Math.round(az), q), stack = kind === 'pallets' || kind === 'stones';
+      if (stack && h(5) < 0.2) continue; // a gap
+      const s = i * gap / long, off = (h(6) - 0.5) * (stack ? 0.8 : k.wall ? 0.3 : 0), ux = (bx - ax) / long, uz = (bz - az) / long; // nobody stacks along a string
+      const t = { x: ax + (bx - ax) * s - uz * off, z: az + (bz - az) * s + ux * off, rot: rot + (h(8) - 0.5) * (k.wall ? 0.05 : 0.2) + (h(9) < 0.5 ? Math.PI : 0), level: 0, wide: 1, long: 1, tall: k.wall || kind === 'barrier' || kind === 'pipes' ? 1 : 0.75 + 0.45 * h(10) };
+      if (!fits(t, k, [ring], true)) continue;
+      const set = TINTS[kind];
+      t.tint = worn(set ? paint ?? set[Math.floor(h(11) * set.length)] : [1, 1, 1], h(12));
+      out[kind].push(t);
+    }
+  }
   for (const [kind, rot, paints, high, scale, ...places] of GOODS) for (const [i, [x, z]] of places.entries()) {
     const h = (q) => hash(x * 10, z * 10, q), [wide, tall, long] = scale ?? [1, 1, 1];
     for (let level = 0; level < high && (!level || h(20 + level) < 0.65); level++) {
@@ -202,7 +226,7 @@ function* place(ctx) {
     const mid = { x: (b.minx + b.maxx) / 2, z: (b.minz + b.maxz) / 2, rot }, half = Math.ceil(Math.hypot(b.maxx - b.minx, b.maxz - b.minz) / 2 / CELL);
     for (let j = -half; j <= half; j++) for (let i = -half; i <= half; i++) {
       const [cx, cz] = spot(mid, i * CELL, j * CELL), ix = Math.round(cx), iz = Math.round(cz);
-      if (!pointInRing(cx, cz, ring) || [...groups.near(cx, cz, CELL * 0.8)].some((g) => Math.hypot(g[0] - cx, g[1] - cz) < CELL * 0.8) || WORKS.some((r) => pointInRing(cx, cz, r))) continue; // two areas may overlap
+      if (!pointInRing(cx, cz, ring) || [...groups.near(cx, cz, CELL * 0.8)].some((g) => Math.hypot(g[0] - cx, g[1] - cz) < CELL * 0.8) || WORKS.some((r) => pointInRing(cx, cz, r)) || DEPOTS.some((d) => pointInRing(cx, cz, d.ring))) continue; // two areas may overlap
       groups.insert([cx, cz], cx, cz, cx, cz);
       let luck = hash(ix, iz, 1);
       const group = GROUPS.find((g) => (luck -= g.share[site] ?? 0) < 0);
@@ -219,10 +243,9 @@ function* place(ctx) {
         const t = { x, z, rot: base.rot + (h(8) - 0.5) * (k.wall ? 0.02 : kind === 'barrier' ? 0.05 : 0.22) + (kind !== 'hut' && h(9) < 0.5 ? Math.PI : 0), level: 0, wide: 1, long: 1, tall: k.wall || kind === 'barrier' || kind === 'drum' || kind === 'pipes' ? 1 : 0.75 + 0.45 * h(10) };
         if (!fits(t, k, rings)) { before = false; continue; }
         const set = TINTS[kind], pick = (q) => set ? set[kind === 'hut' ? same % set.length : Math.floor(h(q) * set.length)] : [1, 1, 1]; // huts come from one hirer
-        const worn = (tint, q) => tint.map((v) => v * (0.8 + 0.4 * h(q)));
-        t.tint = worn(pick(11), 12);
+        t.tint = worn(pick(11), h(12));
         out[kind].push(t);
-        if (stacks && h(13) < (before ? 0.5 : 0.3)) out[kind].push({ ...t, level: 1, tint: worn(pick(14), 15) });
+        if (stacks && h(13) < (before ? 0.5 : 0.3)) out[kind].push({ ...t, level: 1, tint: worn(pick(14), h(15)) });
         before = true;
       }
     }
@@ -232,7 +255,7 @@ function* place(ctx) {
 
 // ---------- Models: plain geometry with a colour per corner; the paint comes from the instance ----------
 
-function models(THREE) {
+export function models(THREE) {
   /** Triangles or quads [a, b, c, (d)], each flat, anticlockwise seen from outside. */
   const faces = (list) => {
     const pos = [], nor = [], col = [], u = new THREE.Vector3(), v = new THREE.Vector3();
@@ -403,7 +426,7 @@ function models(THREE) {
 }
 
 /** Faded paint, wood and concrete with stains and rust that run down, and dirt thrown up from the ground. Sinks into the ground at the end of its reach. */
-function goods(THREE, reach) {
+export function goods(THREE, reach) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.name = 'yard-goods';
   m.onBeforeCompile = (s) => {

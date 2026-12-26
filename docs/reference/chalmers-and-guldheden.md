@@ -129,9 +129,18 @@ The table in `src/buildings/districts/guldheden.js` follows it:
 - *Doktor Fries torg*: two parallel rows of **three** floors, shops and loggias at the ground, rendered above with recessed balconies in pairs, low sheet roofs without eaves. The square lies a little
   lower than the shops and is laid in **stone slabs in a chequered pattern**, with a pool on its east side (the sculpture in it is a work of art: leave it out).
 - *Doktor Belfrages gata*: one block 180 m long, slightly bent, seven floors, render with paler stretches; balconies of corrugated sheet. Six parts, each with its eaves a metre higher than the one north of it (95 to 100 m above the sea), and
-  at the northern end of five of them a pale bay of 8 m that stands out 0.7 to 1.1 m (base map and photos of 2017 to 2025). Cut so in `pipeline/blocks/guldheden.py`. The ground floor to the street is
-  an open loggia with glazed doors of wood (written in the book on the city's housing). **Guess:** the red of the render, and that the loggia has a pillar between every two windows; its pillars stand 0.35 m before the wall, since the game cannot hollow one out.
+  at the northern end of five of them a cream bay of 8 m that stands out 0.7 to 1.1 m and ends in a pointed gable (base map and photos of 2017 to 2025). The render is salmon, the tiles pale orange, the balconies grey. Cut so in `pipeline/blocks/guldheden.py`. The ground floor to the street is
+  an open loggia with glazed doors of wood (written in the book on the city's housing). **Guess:** that the loggia has a pillar between every two windows; its pillars stand 0.35 m before the wall, since the game cannot hollow one out.
+- *Syster Estrids gata, three white slabs* (205,2925): roofs of pale sheet in steps, higher over the middle; balconies in stacks to the south and west; the northern fronts open onto a terrace (photos of 2017 to 2025).
+- *Guldhedsskolan's row of classrooms* (148,2267), S Frölén, 1960: six bays like teeth to the south-west, 7.3 m each, large windows under slopes of green copper; the roof brown felt without a pale edge (photos of 2021 to 2025, PDF page 171).
+- *Guldhedens studiehem* (486,2834 and 482,2803), V Mattsson, 1954: yellow brick, two gabled parts under brown tiles, the southern one about a metre higher (its shadow), no balconies; a box under pale felt in its eastern slope and a porch under green copper to the street (photos of 2017 to 2025).
+- *Row houses above Dalheimers gata* (187,1826; 191,1872; 170,1786): light red brick under pale blue sheet; to the west wide dormers over white balconies, small ones to the east (photos of 2017 to 2025).
+- *Slabs at Dalheimers gata* (-169,1859; -141,1902; -99,1931): brick of a pale, creamy yellow, white balconies along the whole back; the first has two bay windows to the street (photos of 2019 and 2023).
 - *Doktor Saléns gata*: seven point houses in **yellow brick** under low sheet-metal hipped roofs without eaves, and two rows of three to four floors, one with studio windows to the park.
+  - The rows are the house bent round a yard (139,2339) and the four parts from (151,2399) to (178,2441). In the photo of 2019 their walls have the colour of the towers'. Both have orange tiles, red chimneys behind the ridge and balconies: white ones to the yard, cream ones to the street.
+    The studios (160,2402) are three low rooms along the eastern foot of the row, two of them with skylights (photos of 2021 to 2025); their height is a guess.
+- *Towers at Raketgatan*: chimneys round the lift house on the ridge, two on the pink and red ones, five on the white ones; the lift house is under red sheet, pale on (52,1768), tiled on (111,1817) and (139,1887). A terrace is cut into the northern slope of four of them (photo of 2025).
+- *Guldhedsskolan's new hall* (-1,2206): dark blue-grey sheet, not tiles (photo of 2025).
 - *Doktor Heymans gata*: point houses of eight to nine floors in two parts, coloured render, sheet roofs.
 - *Syster Ainas gata, Doktor Liborius gata*: nine point houses of nine floors, two halves shifted sideways under low roofs that slope opposite ways; glass from top to bottom at the stairs.
 - *Doktor Liborius gata*, the comb (632,2699) and the long angled row (604,2852): **three** floors of **red brick** under **hipped tile roofs**, five half-closed courts; eaves with visible rafters, a few small windows with
@@ -160,13 +169,7 @@ The table in `src/buildings/districts/guldheden.js` follows it:
 
 ### Johanneberg Science Park, Sven Hultins gata
 
-White Arkitekter, listed as 2015: two houses with rounded corners, joined by a bridge, with bands of windows all the way round.
-From the city's air photos: the house by the street is black-brown and steps in three times, each terrace about three metres deep, planted
-with rust-red sedum and edged with dark grey metal. The one by the football field is copper brown, with a single closed box on its roof.
-In the game (`scienceDark`, `scienceBrown`) the depth and height of the steps are read by eye. Missing: the bridge, the solar panel, rounded corners
-on the upper steps, and the closed walls of the top boxes, which have windows here.
-Measured in the city's base map: both main roofs are 13.3 m above the ground, which is nearly level there. The game's ground rises 4 m
-across the dark house, so with that height its roof ended at the pavement; both have about 19 m until the ground is right (see `TASKS.md`, T44).
+See [science-park.md](science-park.md).
 
 ### A Working Lab, Sven Hultins plats, 677,2380
 
@@ -186,3 +189,9 @@ The game's ground runs from 43.5 to 45.7 m round it, the survey's is level at 47
 Not placed on the map: the book gives numbers 21 to 23 and 34, the data has none.
 - *21 to 23*: a concrete grid `#7e8489` filled with brown panels, tall narrow windows and deep balconies, six and seven floors, thin green copper line at the top.
 - *34*, a corner: **smooth white-grey stone slabs** `#bcb8af` with fine joints, five floors with deep corner balconies and small bays, a dark glazed ground floor all along.
+
+**The schools of Guldheden** (seen in the city paper's photos of June 2025, https://vartgoteborg.se/p/internationella-skolan-pa-guldheden-ar-klar/, and read in the city museum's book, printed pages 171 and 172).
+The seminary of 1950 (27,2226 and 38,2161) and Guldhedsskolan of 1960 (178,2201 to 214,2269, with its low wings) are red brick with pale joints under orange tiles, green copper on the edges of the gables. The new house of 2025 (-1,2206)
+is red-brown brick, four floors, windows in the gables too, dark tiles; before it (12,2171) a hall of grey boards whose upper 2.6 m are glass between grey posts a good metre apart. In the yard one pavilion (64,2198) has a wall of red brick,
+the others cream boards; by the pitch dark grey boards (131,2175) and a pale one (153,2190). Mossebergsskolan (324,2803) is red brick or render, red brick to the south.
+The shop row on Doktor Bex gata (484,2902), 1950, H Orlando: one floor in nine steps down the street, large windows that lean forward, each in a pale frame with cut upper corners. In the game: `src/features/landmarks/bex-shops.js`. Roofs of red sheet with a thin vent on each wide shop, four windows in the southern end wall, asphalt all round (aerial photos). **Guess:** the walls' brown, the back.

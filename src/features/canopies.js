@@ -31,6 +31,8 @@ export default {
     // Posts keep off the streets, which are registered later: build when the first frame starts.
     let built = false;
     ctx.onUpdate(() => { if (!built) { built = true; build(ctx, list, material); } });
+    /** More of them, on ground that comes later: eastern-estates.js. */
+    ctx.addCanopies = (more) => build(ctx, more, canopyLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true })));
   },
 };
 
@@ -40,10 +42,12 @@ function build(ctx, list, material) {
   ctx.addRoof((x, z) => roofsAt.at(x, z).find((q) => pointInRing(x, z, q.o)) ?? null); // the camera and landings keep out of them
   const c = (hex) => new THREE.Color(hex);
   const roofs = [c('#5d6469'), c('#6b7072'), c('#4f5a55'), c('#7a746a')], under = c('#c9c6bd'), steel = c('#4a4f53'), pane = c('#ffffff');
-  // The colour in a sunlit aerial photo, darkened as in extrude.js but greyer: our own sun brightens it once more. Small shelters are too few pixels to read, unless somebody gave them the colour of their edge too.
+  // The colour in a sunlit aerial photo, darkened as in extrude.js but greyer: our own sun brightens it once more. Small shelters are too few pixels to read, other small roofs too unless they are plainly white
+  // or somebody gave them the colour of their edge too.
   const topOf = (b, area) => {
-    if (!b.rc || (area < 15 && !b.edge)) return felt;
+    if (!b.rc) return felt;
     const { h, s, l } = c(b.rc).getHSL({}, THREE.SRGBColorSpace);
+    if (area < 15 && !b.edge && (l < 0.8 || b.c === 'shelter')) return felt;
     return new THREE.Color().setHSL(h, Math.min(s, h > 0.5 && h < 0.75 ? 0.04 : 0.16), Math.min(l * 0.78, 0.6), THREE.SRGBColorSpace); // blue: the sky's, on grey sheet
   };
   const stains = [c('#766e62'), c('#6f4a30'), c('#4b4540')], ceiling = c('#a98f6c'), felt = c('#4c4d4e'); // timber: gone grey, oiled, tarred
@@ -182,7 +186,7 @@ function build(ctx, list, material) {
   const panes = new THREE.Mesh(glass.geometry(THREE), clearLens(new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide }), { gone: 1, merged: true }));
   panes.name = 'canopy glass';
   ctx.scene.add(mesh, panes);
-  ctx.stats.canopyTriangles = (solid.count + glass.count) / 3;
+  ctx.stats.canopyTriangles = (ctx.stats.canopyTriangles ?? 0) + (solid.count + glass.count) / 3;
 }
 
 /** Triangles written straight into typed arrays: there are 270,000 corners, all made in the first frame. */

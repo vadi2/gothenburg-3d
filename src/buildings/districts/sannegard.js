@@ -26,6 +26,7 @@ export const LOOKS = {
   quayHipped: plaster('#cccfbe', { roof: 'hipped', sheet: '#474a4b', cap: '#cccfbe', foot: [0.3, '#a5a296'] }),
   quayBlack: plaster('#4f535c', { brick: 1, cap: '#3a3e45', deck: DARK }),
   headTower: plaster('#e3dab6', { cap: '#dedcd2', balcony: rails('#dfe4e2') }),
+  headBase: plaster('#d9d6c8', { plain: 1, balcony: undefined, noPlant: 1, cap: '#dedcd2', deck: ['#76744b'], planted: 1 }), // a garden between the two
   eastWhite: plaster(['#dbdcd9', '#c6c9c8', '#dfdeda'], { set: [2.9, 2, '#c6c9c8'], cap: '#555c60', deck: DARK }),
   eastRed: plaster('#dbdcd9', { gable: '#97503f', cap: '#555c60' }),
   eastRoof: plaster('#dfdfdb', { deck: ['#d2d4d2', '#c9ccca'] }),
@@ -57,15 +58,15 @@ const HOUSES = [
   [-2449, 118, 'quayGreen', 16.4, 1],
   [-2495, 160, 'quayHipped'],
   [-2430, 190, 'quayBlack'],
-  [-2393, 215, 'headTower'],
+  [-2368, 209, 'headTower'], [-2392, 224, 'headTower'], [-2389, 208, 'headBase'],
   // East quay and the head of the dock
   [-2293, -227, 'eastWhite'], [-2315, -199, 'eastWhite'], [-2310, -170, 'eastWhite'], [-2310, -130, 'eastWhite'],
-  [-2298, -104, 'eastRed'], [-2312, -79, 'eastRed'],
+  [-2298, -104, 'eastRed', 16, 2], [-2312, -79, 'eastRed', 16.2, 2],
   [-2297, -58, 'eastRoof'], [-2298, -19, 'eastRoof'],
   [-2286, 7, 'eastWhite'], [-2280, 48, 'eastWhite'],
   [-2283, 96, 'eastGrey'],
   [-2241, 167, 'quayPlain'],
-  [-2268, 156, 'fanRed'], [-2277, 189, 'fanWhite'], [-2297, 207, 'fanWhite'], [-2322, 225, 'fanWhite'],
+  [-2268, 156, 'fanRed'], [-2277, 189, 'fanWhite'], [-2297, 207, 'fanWhite', 17.5, 2], [-2322, 225, 'fanWhite'],
   [-2274, 246, 'quayPlain'], [-2241, 220, 'quayPlain'], [-2300, 261, 'quayPlain'],
   [-2335, 262, 'harbourOffice'],
   [-3045, -838, 'pierHouse', 7.5], // on its own pier off Eriksberg

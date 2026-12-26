@@ -11,7 +11,7 @@
 //                             (nearby bells also ring through ctx.audio.tramBell when the audio feature is there)
 //   ctx.trams.at(x, z, pad)   the tram car covering a point, or null
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { DM, buildRibbons, ringBounds, rng } from '../core/geo.js';
+import { DM, ringBounds, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { TUBE } from '../core/trenches.js';
 import { nearestCourt } from '../core/tram-courts.js';
@@ -20,6 +20,7 @@ import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, OLD_LAMPS, OLD
 import { bodyGeometry, dress } from './people-body.js';
 import { createBoarding } from './trams/boarding.js';
 import { ADVERTS, advertTexture } from './trams/adverts.js';
+import { CAST_LIGHT, HANDED_OVER, HANDOVER, isRaised, lightFromAbove } from '../core/ground-light.js';
 
 const COUNT = 36;
 const CARS = 3, PITCH = 10, LENGTH = CARS * PITCH; // three 10 m modules
@@ -46,8 +47,6 @@ export default {
     const { THREE } = ctx;
     const [{ segments }, meta] = await Promise.all([ctx.load('roads'), ctx.load('meta')]);
     const net = buildNetwork(segments, meta.extent_m);
-    if (net.links.length < LINKS.length) console.error('trams: a link in LINKS no longer joins the tracks'); // fails the smoke test
-    for (const e of net.links) ctx.scene.add(railMesh(THREE, e, ctx.heightAt));
     const rand = rng(1879); // the year Gothenburg's first tram ran
     const bellFns = [];
     const trams = [];
@@ -124,6 +123,7 @@ export default {
     const numbers = numberMesh(THREE, trams);
     const beams = beamMesh(THREE, trams, lit);
     ctx.scene.add(signs, numbers, beams);
+    lightFromAbove(beams);
     ctx.sky?.onChange((sky) => { lit.value = Math.max(sky.night, sky.rain * 0.5); saloon.value = Math.max(lit.value, 0.5); beams.visible = lit.value > 0.02; });
 
     const mtx = new THREE.Matrix4(), seat = new THREE.Matrix4(), hidden = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -527,8 +527,12 @@ export default {
       signs.instanceMatrix.needsUpdate = numbers.instanceMatrix.needsUpdate = true;
       if (beams.visible) {
         beams.instanceMatrix.needsUpdate = true;
-        const { tint } = beams.geometry.attributes;
+        const { tint, raised } = beams.geometry.attributes;
         trams.forEach((t, j) => {
+          if (t.slot >= 0) [t.cars[0], t.cars[CARS - 1]].forEach((c, i) => {
+            const is = isRaised(ctx, c.x, c.y, c.z);
+            if (raised.array[2 * j + i] !== is) { raised.array[2 * j + i] = is; raised.needsUpdate = true; }
+          });
           const k = Math.fround(TAIL_TINT[0] * (1 + 0.5 * t.brake)), at = 6 * j + 3;
           if (t.slot < 0 || tint.array[at] === k) return;
           for (let i = 0; i < 3; i++) tint.array[at + i] = TAIL_TINT[i] * (1 + 0.5 * t.brake);
@@ -557,33 +561,10 @@ const isClosed = (p) => {
   return false;
 };
 
-/**
- * Tram streets that the source maps as a road only, which breaks the track in two: [start, end].
- * Järntorget towards Stenpiren; without it no tram could leave Järntorget along the river.
- */
-const LINKS = [[[-7777, -7714], [-7203, -6014]]];
-
-/** Copy of a line with both ends moved onto the nearest track vertex: pipeline/separate_tracks.py shifts tracks a little. */
-function snapEnds(line, tracks) {
-  const p = [...line];
-  for (const i of [0, p.length - 2]) {
-    let best = 20; // dm
-    for (const { p: q } of tracks) for (let k = 0; k < q.length; k += 2) {
-      if (Math.abs(q[k] - line[i]) > best) continue;
-      const d = Math.hypot(q[k] - line[i], q[k + 1] - line[i + 1]);
-      if (d < best) { best = d; p[i] = q[k]; p[i + 1] = q[k + 1]; }
-    }
-  }
-  return p;
-}
-
 /** Directed graph of the tram tracks: only edges from which a tram can carry on forever. */
 export function buildNetwork(segments, extent) {
   const tram = segments.filter((s) => s.t === 'rail' && s.c === 'tram');
   const key = (p, i) => p[i] * 1e6 + p[i + 1]; // a number for every place
-  const links = segments.filter((s) => s.t === 'road' && LINKS.some(([a, b]) => key(s.p, 0) === key(a, 0) && key(s.p, s.p.length - 2) === key(b, 0)))
-    .map((s) => ({ ...s, p: snapEnds(s.p, tram) }));
-  tram.push(...links);
   const [minx, miny, maxx, maxy] = extent.map((v) => v / DM);
   const atBorder = (p, i) => p[i] - minx < 30 || maxx - p[i] < 30 || p[i + 1] - miny < 30 || maxy - p[i + 1] < 30;
 
@@ -655,8 +636,7 @@ export function buildNetwork(segments, extent) {
     grid.insert([ax, az, bx, bz, e, e.cum[i / 2]], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
   }
   findCrossings(grid);
-  const isLink = new Set(links.map(({ p }) => `${key(p, 0)} ${key(p, p.length - 2)}`));
-  return { edges: keep, stopCount, grid, links: keep.filter((e) => isLink.has(`${e.a} ${e.b}`)) };
+  return { edges: keep, stopCount, grid };
 }
 
 /** Tracks that cross without a switch: both edges learn where the stretch begins and ends that only one tram may use. */
@@ -674,24 +654,6 @@ function findCrossings(grid) {
     e.crossings.push({ from: s - half, other: f, otherFrom: v - half, otherTo: v + half });
     f.crossings.push({ from: v - half, other: e, otherFrom: s - half, otherTo: s + half });
   }
-}
-
-/** The two rails of a linked piece, looking like those in roads.js. */
-function railMesh(THREE, e, heightAt) {
-  const n = Math.ceil(e.len / 3), left = [], right = [];
-  for (let i = 0, k = 1; i <= n; i++) { // a point every 3 m, so the rails follow the ground
-    const s = (i / n) * e.len;
-    while (k < e.cum.length - 1 && e.cum[k] < s) k++;
-    const l = e.cum[k] - e.cum[k - 1], f = (s - e.cum[k - 1]) / l;
-    const dx = (e.pts[2 * k] - e.pts[2 * k - 2]) / l, dz = (e.pts[2 * k + 1] - e.pts[2 * k - 1]) / l;
-    const x = e.pts[2 * k - 2] + dx * l * f, z = e.pts[2 * k - 1] + dz * l * f;
-    left.push(x + dz * 0.72, z - dx * 0.72); right.push(x - dz * 0.72, z + dx * 0.72);
-  }
-  const color = new THREE.Color('#3a3530');
-  const rails = [left, right].map((xz) => ({ xz: Float64Array.from(xz), width: 0.12, y: RAIL_Y, color }));
-  const mesh = new THREE.Mesh(buildRibbons(rails, heightAt), new THREE.MeshLambertMaterial({ vertexColors: true }));
-  mesh.receiveShadow = true; mesh.name = 'tram-link-rails';
-  return mesh;
 }
 
 function makeEdge(p, a, b, enters, leaves) {
@@ -1124,27 +1086,40 @@ function beamMesh(THREE, trams, lit) {
   const tint = new Float32Array(6 * trams.length);
   for (let i = 0; i < trams.length; i++) tint.set([1, 0.92, 0.72, ...TAIL_TINT], 6 * i);
   geo.setAttribute('tint', new THREE.InstancedBufferAttribute(tint, 3).setUsage(THREE.DynamicDrawUsage)); // the rear ones follow the brake lights
+  geo.setAttribute('raised', new THREE.InstancedBufferAttribute(new Float32Array(2 * trams.length), 1).setUsage(THREE.DynamicDrawUsage)); // see ground-light.js
   const mesh = new THREE.InstancedMesh(geo, new THREE.ShaderMaterial({
-    uniforms: { lit }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    name: 'tram-beams', uniforms: { ...HANDOVER, lit }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
     vertexShader: /* glsl */`
-      attribute float power, type, own; attribute vec3 tint; varying vec2 vP; varying vec3 vC; varying float vSpill;
+      attribute float power, type, own, raised; attribute vec3 tint; varying vec2 vP; varying vec3 vC; varying float vSpill, vHigh;
+      ${HANDED_OVER}
       void main() {
         vSpill = step(power, 0.0);
         vP = uv * 2.0 - 1.0;
         vec4 mv = modelViewMatrix * instanceMatrix * vec4(position * ${ONLY_OWN}, 1.0);
         vC = (power < 0.0 ? -power * vec3(1.0, 0.74, 0.42) : tint * power * (position.y < 0.1 && tint.r < 0.9 ? 0.3 : 1.0)) * (1.0 - smoothstep(500.0, 1200.0, -mv.z));
+        bool halo = power > 0.6;
         // The halo of a lamp is a flat sheet: gone before it is seen as a line from the side.
-        if (power > 0.6) vC *= smoothstep(0.04, 0.4, abs(dot(normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * normal), normalize(mv.xyz))));
+        if (halo) vC *= smoothstep(0.04, 0.4, abs(dot(normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * normal), normalize(mv.xyz))));
+        else vC *= handedOver(instanceMatrix[3].xz, raised);
+        vHigh = (instanceMatrix * vec4(position, 1.0)).y - uLitBase;
         gl_Position = projectionMatrix * mv;
+        #ifdef FROM_ABOVE
+          if (halo) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+        #endif
       }`,
     fragmentShader: /* glsl */`
-      uniform float lit; varying vec2 vP; varying vec3 vC; varying float vSpill;
+      uniform float lit; varying vec2 vP; varying vec3 vC; varying float vSpill, vHigh;
+      ${CAST_LIGHT}
       void main() {
         float f = max(0.0, 1.0 - length(vP));
         // From the windows, over the edge of the side: brightest a metre out, open towards the other half of the tram.
         float out1 = 0.5 - 0.5 * vP.y, beside = smoothstep(0.02, 0.3, out1) * (1.0 - out1), along = 1.0 - smoothstep(0.75, 1.0, abs(vP.x));
-        gl_FragColor = vec4(vC, mix(f * f, beside * beside * along, vSpill) * lit);
+        float much = mix(f * f, beside * beside * along, vSpill) * lit;
+        gl_FragColor = vec4(vC, much);
+        #ifdef FROM_ABOVE
+          gl_FragColor = castLight(vC * 5.0 * much, vHigh);
+        #endif
       }`,
   }), 2 * trams.length);
   mesh.frustumCulled = false; mesh.name = 'tram-beams'; mesh.visible = false;

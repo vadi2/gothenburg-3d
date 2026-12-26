@@ -17,8 +17,11 @@ import { buildMasthuggTower } from './landmarks-city/masthugg-tower.js';
 import { GOTA, buildGotaplatsen, gotaLocal, gotaWorld } from './landmarks-city/gotaplatsen.js';
 import { bronzes as terraceBronzes } from './landmarks-city/square-details.js';
 import { POSTS, buildTheatre } from './landmarks-city/theatre.js';
+import { TOMB, TOMB_BRONZES, TOMB_HOLES, buildTomb, tombLevel, tombRing, tombShrubs } from './landmarks-city/rohss-tomb.js';
 import { addParkTower } from './landmarks-city/park-tower.js';
+import { addParkRides } from './landmarks-city/park-rides.js';
 import { addLibraryLawn } from './landmarks-city/library-lawn.js';
+import { addCoasters } from './landmarks-city/coasters.js';
 import { addParkWheel } from './landmarks-city/park-wheel.js';
 import { addLisebergBridge } from '../landmarks/liseberg-bridge.js';
 
@@ -79,6 +82,7 @@ export default {
     const { THREE } = ctx;
     const bronzes = loadStatues(THREE); // small file, fetched while the buildings load
     bronzes.catch(() => {}); // reported below, once the plinths stand
+    ctx.load('coasters').catch(() => {}); // the same
     const sites = await createSites(ctx, 'landmarks-city'), { mat, group, replace, taken, site, circle, solid } = sites;
 
     const lights = []; // lanterns of our own: [site, local x, y, z, and which way they shine]
@@ -98,6 +102,12 @@ export default {
     const johanna = site('Johanna', JOHANNA.x, JOHANNA.z, JOHANNA.rot, pool, (p, drop) => buildJohanna(THREE, p, drop), high);
     water(johanna, johannaWater());
     const karl = site('Karl IX', KARL.x, KARL.z, KARL.rot, solid(KARL.x, KARL.z, KARL.solid, 12), (p, drop) => buildKarl(THREE, p, drop), (mean, max) => max);
+    const grave = Float64Array.from(tombRing());
+    ctx.addCollider(grave, 'landmark'); (ctx.groundHoles ??= []).push(...TOMB_HOLES);
+    const dark = await createSites(ctx, 'landmarks-city, tomb', { flood: 0 }); // no lamp shines on it at night
+    const tomb = dark.site('Röhss family tomb', TOMB.x, TOMB.z, TOMB.rot, grave, (p, drop) => buildTomb(THREE, p, drop), () => tombLevel(ctx.heightAt));
+    dark.noGrass();
+    (ctx.gardenHedges ??= []).push(...tombShrubs(tomb.position.y));
     for (const f of PARK_FOUNTAINS) {
       const basin = site(f.name, f.x, f.z, 0, solid(f.x, f.z, f.hedge ? f.hedge.r + f.hedge.wide / 2 - 0.1 : f.r, 24), (p, drop) => buildParkFountain(THREE, p, drop, f));
       water(basin, parkFountainWater(f));
@@ -139,6 +149,8 @@ export default {
     for (const [x, z, r, round] of POSTS) solid(...gotaWorld(x, z), r + 0.05, round ? 8 : 4); // the theatre's porch
     addParkWheel(ctx, sites, { face, lantern, lights });
     addParkTower(ctx, sites);
+    addParkRides(ctx, sites);
+    try { await addCoasters(ctx, sites); } catch (err) { console.error('[landmarks-city] no roller coasters', err); }
     addLibraryLawn(ctx, sites);
     addLisebergBridge(ctx, site);
     // They join the street lamps (halo, and real light near the rider) once sky-hung-lamps.js has made its list.
@@ -164,6 +176,7 @@ export default {
       gustaf.add(statue(THREE, mat, figures.gustaf, [KING], '#4a7667'));
       karl.add(statue(THREE, mat, figures.karl, [RIDER], '#82bda9'));
       park.add(statue(THREE, mat, figures.wrestlers, [wrestlersAt(ctx.heightAt)], '#7d9c8d'));
+      for (const [name, places] of TOMB_BRONZES) tomb.add(statue(THREE, dark.mat, figures[name], places, '#66857a', UNLIT));
       karl.add(statue(THREE, mat, figures.mask, MASKS, '#82bda9'));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
     ctx.stats.landmarksCity = group.children.length;

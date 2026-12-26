@@ -1,6 +1,6 @@
 // Jakobsdalsgatan's four blocks of 1928 to 1932 (N. Olsson, G. Ålander and others) round green courts: red or yellow brick, five to six floors, a roof of its own for every house.
 // The blocks are cut in pipeline/blocks/jakobsdalsgatan.py. Roofs off the city's aerial photo of 2025; which house is red and which yellow is seen only where a wall
-// leans into the photo: docs/reference/skar.md says where that is. 19 of the 36 roofs change colour at the ridge: docs/reference/skar-north.md.
+// leans into the photo: docs/reference/skar.md says where that is. 20 of the 36 roofs change colour at the ridge: docs/reference/skar-north.md.
 import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
 
@@ -21,7 +21,7 @@ const HOUSES = [
   [1826, 1319, RED, '#88484a', 0, CREAM], [1843, 1312, RED, '#5c5256', 0, CREAM, '#a08478', 1843, 1340], [1859, 1307, DARK, '#43474b', 0, CREAM, '#a0544e', 1864, 1335], [1876, 1303, RED, '#4b464a', 0, CREAM, '#a0504a', 1881, 1330], [1894, 1302, RED, '#6a564a', 0, CREAM, '#b5613f', 1886, 1318],
   [1902, 1321, RED, '#8b494c', 0, CREAM], [1909, 1339, RED, '#a96b3f', 1], [1915, 1360, RED, '#8a4841', 0], [1897, 1371, RED, '#90524d', 0], [1880, 1373, YELLOW, '#7c8787', 0, 0, '#6d5a5b', 1890, 1360], [1867, 1353, RED, '#7f8689', 0, 0, '#8d443c', 1890, 1335], [1839, 1358, YELLOW, '#7c8385', 0, 0, '#9a6259', 1850, 1340], [1831, 1339, RED, '#727a7d', 0, 0, '#8d443c', 1850, 1335],
   // the southern one
-  [1889, 1408, RED, '#4d555a', 0, CREAM, '#a0534b', 1905, 1415], [1906, 1400, RED, '#54443f', 0, CREAM, '#a24e48', 1908, 1420], [1926, 1395, RED, '#59616a', 0, CREAM, '#cfd0ca', 1912, 1415], [1937, 1417, RED, '#5e6966', 0, 0, '#9c5049', 1915, 1405], [1893, 1430, RED, '#5a6368', 0],
+  [1889, 1408, RED, '#4d555a', 0, CREAM, '#a0534b', 1905, 1415], [1906, 1400, RED, '#54443f', 0, CREAM, '#a24e48', 1908, 1420], [1926, 1395, RED, '#59616a', 0, CREAM, '#cfd0ca', 1912, 1415], [1937, 1417, RED, '#5e6966', 0, 0, '#9c5049', 1917, 1388], [1893, 1430, RED, '#5a6368', 0],
 ];
 
 export const LOOKS = {};
