@@ -1,6 +1,6 @@
 // The breakwater and piers off Nya Varvet and the tankers' jetty (src/bridges/harbour-mouth.js): all are planned, stand in the water and hang together with the land.
 // No browser or build needed: node tests/harbour-mouth.mjs
-import { HARBOUR_MOUTH, HUT_RING, drawTankerJetty } from '../src/bridges/harbour-mouth.js';
+import { HARBOUR_MOUTH, JETTIES, drawJettyPipes } from '../src/bridges/harbour-mouth.js';
 import { planPiers } from '../src/bridges/piers.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { distSqToSegment, pointInRing } from '../src/core/geo.js';
@@ -8,8 +8,11 @@ import { readLayer } from './lib/sense.mjs';
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
-const shore = buildShore(readLayer('water').water, readLayer('meta').extent_m, () => 0), piers = planPiers([], shore, () => null, () => 0);
+const shore = buildShore(readLayer('water').water, readLayer('meta').extent_m, () => 0), piers = planPiers([], shore, () => null, () => 0), all = planPiers(readLayer('furniture').lines, shore, () => null, () => 0);
 check('every pier of the photo is planned', piers.length === HARBOUR_MOUTH.length, `${piers.length} of ${HARBOUR_MOUTH.length}`);
+
+const own = new Set(piers.map((p) => p.edge.join())), under = all.filter((p) => !own.has(p.edge.join()) && piers.some((q) => { for (let i = 0; i < p.edge.length; i += 2) if (pointInRing(p.edge[i], p.edge[i + 1], q.edge)) return true; return false; }));
+check('no pier of the map lies in one of them', all.length > piers.length + 100 && !under.length, `${under.map((p) => p.edge.slice(0, 2).map(Math.round).join(', ')).join('; ') || 'none'}`);
 
 const sides = (r) => Array.from({ length: r.length / 2 }, (_, i) => [r[2 * i], r[2 * i + 1], r[(2 * i + 2) % r.length], r[(2 * i + 3) % r.length]]);
 const walk = (r) => sides(r).flatMap(([ax, az, bx, bz]) => { const n = Math.ceil(Math.hypot(bx - ax, bz - az)); return Array.from({ length: n }, (_, k) => [ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]); });
@@ -20,12 +23,17 @@ for (let more = true; more;) { more = false; for (const p of piers) if (!reached
 const loose = piers.filter((p) => !reached.has(p)).map((p) => p.edge.slice(0, 2).map(Math.round).join(', '));
 check('one can ride on to every one, from land or from another', !loose.length, `${first} from land, not reached: ${loose.join('; ') || 'none'}`);
 
-const seen = [], pen = { quad: (...a) => { a.pop(); for (let i = 0; i < 12; i += 3) seen.push(a.slice(i, i + 3)); }, beam: (a, b) => seen.push(a, b) };
-drawTankerJetty(pen, 0.2, -2);
-check("the tankers' pipes and hut are where the jetty is", seen.length > 100 && seen.every(([x, y, z]) => Number.isFinite(x + y + z) && x > -4190 && x < -4120 && z > 1755 && z < 1820 && y > -2.01 && y < 3), `${seen.length} corners`);
-const way = piers.find((p) => pointInRing(-4160, 1782, p.edge)), pipes = [];
-drawTankerJetty({ quad() {}, beam: (a, b, w) => { if (w > 0.25) for (let i = 0; i <= 60; i++) pipes.push([a[0] + ((b[0] - a[0]) * i) / 60, a[2] + ((b[2] - a[2]) * i) / 60]); } }, 0.2, -2);
-check('the pipes run beside the way, not over it', !!way && pipes.length > 500 && !pipes.some(([x, z]) => pointInRing(x, z, way.edge)), `${pipes.filter(([x, z]) => way && pointInRing(x, z, way.edge)).length} of ${pipes.length} spots over it`);
-const head = piers.find((p) => pointInRing(-4129, 1807, p.edge));
-check('the hut stands on the head', !!head && [0, 2, 4, 6].filter((i) => pointInRing(HUT_RING[i], HUT_RING[i + 1], head.edge)).length >= 3, `${[0, 2, 4, 6].map((i) => pointInRing(HUT_RING[i], HUT_RING[i + 1], head?.edge ?? []))}`);
+for (const j of JETTIES) {
+  const seen = [], pipes = [], head = piers.find((p) => pointInRing(...j.at, p.edge)), near = ([x, y, z]) => Math.hypot(x - j.at[0], z - j.at[1]) < 115 && y > -2.01 && y < 6;
+  const deck = (x, z) => all.some((p) => pointInRing(x, z, p.edge));
+  const legs = drawJettyPipes(j, { quad: (...a) => { for (let i = 0; i < 12; i += 3) seen.push(a.slice(i, i + 3)); }, beam: (a, b, w, h, c) => {
+    seen.push(a, b);
+    if (c === 'alu' && a[1] < 2) for (let i = 0; i <= 60; i++) pipes.push([a[0] + ((b[0] - a[0]) * i) / 60, a[2] + ((b[2] - a[2]) * i) / 60]); // those of the blue bridge are overhead
+  } }, 0.2, -2);
+  check(`the jetty at ${j.at}: what stands on it is there`, !!head && seen.length > 100 && seen.every(near), `${seen.length} corners, ${seen.filter((p) => !near(p)).length} astray`);
+  const over = pipes.filter(([x, z]) => deck(x, z)).length;
+  if (j.pipes) check('  its low pipes run beside the way, not over it', over === 0, `${over} of ${pipes.length} spots over a deck`);
+  if (j.huts.length) check('  its huts stand on it', j.huts.every((h) => h.filter(([x, z]) => pointInRing(x, z, head.edge)).length >= 3), j.huts.map((h) => h.map(([x, z]) => +pointInRing(x, z, head.edge)).join('')).join(' '));
+  if (j.truss) check('  its bridge stands on four legs, none on the way', legs.length === 4 && !legs.some(({ x, z }) => pointInRing(x, z, piers.find((p) => pointInRing(-4645, 1870, p.edge)).edge)) && legs.filter(({ x, z }) => shore.inWater(x, z)).length === 2, legs.map(({ x, z }) => `${x.toFixed(1)}, ${z.toFixed(1)}`).join('; '));
+}
 process.exit(failed ? 1 : 0);
