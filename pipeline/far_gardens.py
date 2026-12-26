@@ -41,7 +41,7 @@ def outskirts(path):
         p = head["pixel"]
         c0, r0, c1, r1 = (int((v - o) // p) for v, o in ((x0, head["x0"]), (z0, head["z0"]), (x1, head["x0"]), (z1, head["z0"])))
         return shapely.union_all([shapely.box(head["x0"] + c * p, -head["z0"] - (r + 1) * p, head["x0"] + (c + 1) * p, -head["z0"] - r * p)
-                                  for r in range(r0, r1 + 1) for c in range(c0, c1 + 1) if KINDS[ground[r, c]] in GREEN])
+                                  for r in range(r0, min(r1 + 1, ground.shape[0])) for c in range(c0, min(c1 + 1, ground.shape[1])) if KINDS[ground[r, c]] in GREEN])
 
     return lines, green
 
