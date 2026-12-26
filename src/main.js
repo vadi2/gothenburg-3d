@@ -8,6 +8,7 @@ import { createLanding } from './bike/landing.js';
 import { keys, isGameKey } from './core/keys.js';
 import { firstDraws } from './core/first-draws.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
+import { wideFormats } from './core/pack-geometry.js';
 import { createPost } from './core/post.js';
 import { onePass, warmPrograms } from './core/warm-programs.js';
 import { isLight, readQuality, remember, resume } from './core/quality.js';
@@ -20,6 +21,7 @@ const cover = createLoadingScreen();
 const canvas = document.getElementById('c');
 // Cinematic smooths edges in its own texture (post.js); the canvas would only waste memory on it.
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic' && !isLight(), powerPreference: 'high-performance' });
+wideFormats(renderer.getContext());
 renderer.setPixelRatio(Math.min(devicePixelRatio, isLight() ? 1 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;

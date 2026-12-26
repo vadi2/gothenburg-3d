@@ -7,6 +7,7 @@ import * as THREE from 'three';
 /** Render layer of objects that exist only to cast shadows. */
 export const SHADOW_LAYER = 1;
 const MIN_TRIS = 1500; // not worth it below this many triangles at full capacity
+const ROOM = 1024;     // instances a copy has room for at first. Of 350,000 trees a few thousand are in view: room for all, three times over, was 150 MB
 
 const sphere = new THREE.Sphere(), pv = new THREE.Matrix4(), viewFrustum = new THREE.Frustum(), world = new THREE.Matrix4();
 
@@ -60,7 +61,7 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
   const reach = (g.boundingSphere.center.length() + g.boundingSphere.radius) * (names.length ? 1.15 : 1), size = apparentSize(g);
 
   const copy = (shadow) => {
-    const m = new THREE.InstancedMesh(names.length ? ownInstances(g, names, capacity) : g, mesh.material, capacity);
+    const m = new THREE.InstancedMesh(names.length ? ownInstances(g, names, first) : g, mesh.material, first);
     mirror(m, mesh);
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     m.frustumCulled = false; m.count = 0;
@@ -70,7 +71,7 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
     mesh.add(m);
     return m;
   };
-  const inView = copy(false), casters = [copy(true), copy(true)];
+  const first = Math.min(ROOM, capacity), inView = copy(false), casters = [copy(true), copy(true)];
   casters.forEach((m, i) => { m.userData.cascade = i; });
   mesh.layers.mask = 0; // hides only the original; children are still visited
 
@@ -78,13 +79,26 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
   function pairsOf(out) {
     const col = mesh.instanceColor;
     if (col && !out.instanceColor) {
-      out.instanceColor = new THREE.InstancedBufferAttribute(new col.array.constructor(capacity * col.itemSize), col.itemSize, col.normalized);
+      out.instanceColor = new THREE.InstancedBufferAttribute(new col.array.constructor(out.instanceMatrix.count * col.itemSize), col.itemSize, col.normalized);
       out.instanceColor.setUsage(THREE.DynamicDrawUsage);
     }
     const pairs = names.map((k, j) => [attributes[j], out.geometry.attributes[k]]);
     if (col) pairs.push([col, out.instanceColor]);
     copied.set(out, { col, pairs });
     return pairs;
+  }
+  /** Room for twice as many, with what is in it already. */
+  function grow(out) {
+    const room = Math.min(capacity, 2 * out.instanceMatrix.count), larger = (a) => {
+      const b = new THREE.InstancedBufferAttribute(new a.array.constructor(room * a.itemSize), a.itemSize, a.normalized).setUsage(THREE.DynamicDrawUsage);
+      b.array.set(a.array);
+      return b;
+    };
+    out.dispose(); // what the graphics card has of the old ones
+    out.instanceMatrix = larger(out.instanceMatrix);
+    if (out.instanceColor) out.instanceColor = larger(out.instanceColor);
+    for (const k of names) out.geometry.setAttribute(k, larger(out.geometry.attributes[k]));
+    return pairsOf(out);
   }
   // Now, not when first filled: the program that is prepared for a copy depends on whether it has colours.
   for (const m of [inView, ...casters]) pairsOf(m);
@@ -95,8 +109,8 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
   };
 
   function fill(out, frustum, eye, minSize) {
-    const src = matrix.array, dst = out.instanceMatrix.array, known = copied.get(out);
-    const pairs = known && known.col === mesh.instanceColor ? known.pairs : pairsOf(out);
+    const src = matrix.array, known = copied.get(out);
+    let dst = out.instanceMatrix.array, pairs = known && known.col === mesh.instanceColor ? known.pairs : pairsOf(out);
     // Tens of thousands of instances a frame: plain numbers, or every one of them leaves garbage behind.
     const m = world.elements, { center } = sphere, ex = eye ? eye.x : 0, ey = eye ? eye.y : 0, ez = eye ? eye.z : 0;
     let n = 0;
@@ -111,6 +125,7 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
       center.x = x; center.y = y; center.z = z;
       sphere.radius = reach * s;
       if (!frustum.intersectsSphere(sphere)) continue;
+      if (16 * n === dst.length) { pairs = grow(out); dst = out.instanceMatrix.array; }
       for (let k = 0; k < 16; k++) dst[16 * n + k] = src[o + k];
       for (let j = 0; j < pairs.length; j++) {
         const from = pairs[j][0], a = from.array, b = pairs[j][1].array, c = from.itemSize;

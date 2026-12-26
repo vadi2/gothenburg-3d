@@ -8,7 +8,7 @@ self.onmessage = ({ data: { jobs, grid, quality } }) => {
   for (const job of jobs) {
     let made;
     try { made = modelHouse(job, heightAt, quality); } catch (err) { self.postMessage({ i: job.i, error: String(err?.stack ?? err) }); continue; }
-    self.postMessage({ i: job.i, ...made }, [made.house, made.details].flatMap((m) => (m ? Object.values(m.arrays).map(([a]) => a.buffer) : [])));
+    self.postMessage({ i: job.i, ...made }, [made.house, made.details].flatMap((m) => (m ? [...Object.values(m.attributes).map((a) => a.array.buffer), ...(m.index ? [m.index.buffer] : [])] : [])));
   }
   self.postMessage({ done: true });
 };

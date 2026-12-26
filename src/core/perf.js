@@ -25,6 +25,7 @@ import { splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
 import { depthFirst } from './depth-first.js';
 import { FAR, coarse } from './far-models.js';
+import { packed, shared, toAttribute } from './pack-geometry.js';
 import { HANDOVER, SIGHT, markTall } from './tall-fog.js';
 
 const TILE = 250;            // m, instances (merged geometry: tile-split.js)
@@ -68,7 +69,26 @@ export function optimiseScene(ctx, warm) {
   shadowMap.render = (...args) => { cast.apply(shadowMap, args); hidden.picture(); };
   ctx._drawn = () => hidden.end();
 
+  const smaller = new WeakMap(); // attribute -> the packed one, or itself: several meshes may share it
+  /** Its attributes in less memory, and the corners of our own models (landmark-kit.js) once instead of once per triangle. Not what changes. */
+  function pack(g) {
+    const { attributes } = g, still = (a) => !a.isInstancedBufferAttribute && !a.isInterleavedBufferAttribute && !a.version && a.usage === THREE.StaticDrawUsage;
+    if (attributes.aKind && !g.index && !g.isInstancedBufferGeometry && Object.values(attributes).every(still)) {
+      const once = shared(attributes);
+      if (once) {
+        for (const name in once.attributes) attributes[name] = toAttribute(THREE, once.attributes[name]);
+        g.setIndex(new THREE.BufferAttribute(once.index, 1));
+      }
+    }
+    for (const name in attributes) {
+      const a = attributes[name];
+      if (name === 'position' || !still(a)) continue;
+      if (!smaller.has(a)) { const to = packed(name, a); smaller.set(a, to ? toAttribute(THREE, to) : a); }
+      attributes[name] = smaller.get(a);
+    }
+  }
   function adopt(mesh) {
+    pack(mesh.geometry);
     if (mesh.userData.farVersion) fine.push(mesh);
     const first = walls.add(mesh);
     if (first) { seen.add(first); warm.add(first); }
