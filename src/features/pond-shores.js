@@ -7,6 +7,7 @@ import { PLASKIS } from './paddling-pool.js';
 import { gardenPool } from '../yards/pools.js';
 
 const NATURAL = new Set(['pond', 'lake', 'reservoir']), BUILT = new Set(['reflecting_pool', 'swimming_pool']);
+export const UP = 0.05; // m that the water of the city lies above the ground
 const STEP = 2.2;       // m between points along the shore
 const RIM = 0.35, RIM_UP = 0.1, HIGH_RIM = { Spegeldammen: 0.2 }; // m, width and height of a stone rim
 // Across the wet edge, from the water to the land: [m outwards, how much it hides, brightness].
@@ -49,7 +50,7 @@ export default {
 
 /** What grows along `shore`, points as walk() gives them: added to wet and stands, for growth(). open: it is a part of a shore, and does not end where it began. */
 export function overgrow(ctx, shore, wet, stands, rnd, open = false) {
-  for (const p of shore) { p.path = pathNear(ctx, p.x, p.z); p.cut = atEdge(p); }
+  for (const p of shore) { p.path = pathNear(ctx, p.x, p.z); p.cut ||= atEdge(p); }
   wetEdge(ctx, shore, wet, rnd, open);
   plant(ctx, shore, stands, rnd);
 }
@@ -134,11 +135,11 @@ function wetEdge(ctx, shore, { pos, col, idx }, rnd, open) {
   const first = pos.length / 3, w = ACROSS.length, n = shore.length;
   const from = idx.length;
   shore.forEach((p, i) => {
-    const wide = 0.7 + 0.6 * rnd(), clear = p.path < 0.4 || p.cut ? 0 : 0.8 + 0.2 * rnd();
+    const wide = 0.7 + 0.6 * rnd(), clear = p.path < 0.4 ? 0 : 0.8 + 0.2 * rnd();
     for (const [out, hides, light] of ACROSS) {
       const x = p.x + p.nx * out * wide, z = p.z + p.nz * out * wide;
       pos.push(x, ctx.heightAt(x, z) + 0.02, z);
-      col.push(light, light, light, hides * clear);
+      col.push(light, light, light, p.cut ? 0 : hides * clear);
     }
     if (!open || i < n - 1) for (let k = 0; k < w - 1; k++) {
       const a = first + i * w + k, b = first + ((i + 1) % n) * w + k;
@@ -186,7 +187,8 @@ function plant(ctx, shore, stands, rnd) {
       if (kind && rnd() < 0.35) continue;
       const out = kind ? 0.35 * (rnd() - 0.5) : 0.1 - 1.7 * rnd(), along = (rnd() - 0.5) * STEP;
       const x = p.x + p.nx * out - p.nz * along, z = p.z + p.nz * out + p.nx * along;
-      if (!p.cut) stands[kind].push([x, ctx.heightAt(x, z), z, 0.7 + 0.5 * rnd()]);
+      const size = 0.7 + 0.5 * rnd();
+      if (!p.cut) stands[kind].push([x, ctx.heightAt(x, z), z, size]);
     }
   });
 }

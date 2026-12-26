@@ -114,7 +114,7 @@ export function mirrorScene(ctx, material) {
       body = bodies[0];
       addProbe();
     }
-    while (ctx.water.far?.length) bodies.push(...levelBodies(ctx.water.far.pop()).slice(1)); // outskirts.js
+    while (ctx.water.far?.length) bodies.push(...levelBodies(ctx.water.far.pop(), true).slice(1)); // outskirts.js
     now++;
     if ((wait -= dt) < 0) {
       wait = 0.2;
@@ -143,8 +143,9 @@ export function mirrorScene(ctx, material) {
 /**
  * Water that lies level: first the river with its canals, then each pond, as {geometry, level, box, hidden}.
  * Triangles belong together when they share a corner. What slopes after draping cannot be a mirror and is left out.
+ * steep: some corners of it may climb a bank, as the coarse ground beyond the city makes them.
  */
-function levelBodies(geometry) {
+export function levelBodies(geometry, steep = false) {
   const { array } = geometry.attributes.position, kind = geometry.attributes.color.array, river = [], still = [];
   const corners = new Map(), group = [];
   const root = (i) => { while (group[i] !== i) i = group[i] = group[group[i]]; return i; };
@@ -171,13 +172,15 @@ function levelBodies(geometry) {
   };
   const out = [make(river, RIVER)];
   for (const p of ponds.values()) {
-    let area = 0, sum = 0, low = Infinity, high = -Infinity;
+    let area = 0, sum = 0, even = 0, low = Infinity, high = -Infinity;
     for (let i = 0; i < p.length; i += 9) {
       const size = Math.abs((p[i + 3] - p[i]) * (p[i + 8] - p[i + 2]) - (p[i + 6] - p[i]) * (p[i + 5] - p[i + 2])) / 2;
       area += size; sum += size * (p[i + 1] + p[i + 4] + p[i + 7]) / 3;
       low = Math.min(low, p[i + 1], p[i + 4], p[i + 7]); high = Math.max(high, p[i + 1], p[i + 4], p[i + 7]);
     }
-    if (area > POND && high - low < 0.4) out.push(make(p, sum / area));
+    const heights = steep ? p.filter((_, i) => i % 3 === 1).sort((a, b) => a - b) : [], level = steep ? heights[heights.length >> 1] : sum / area;
+    if (steep) for (const y of heights) even += Math.abs(y - level) < 0.3;
+    if (area > POND && (steep ? even > 0.85 * heights.length : high - low < 0.4)) out.push(make(p, level));
   }
   return out;
 }

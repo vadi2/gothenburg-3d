@@ -1,7 +1,8 @@
 // Wet earth, reeds and sedge along the lakes and ponds beyond the map (far-parks.json, laid by outskirts.js), as on the ponds in the city,
 // but only where the eye is near: their shores are some 60 km long.
-import { farParks } from '../yards/far-parks.js';
-import { growth, overgrow, random, walk } from './pond-shores.js';
+import { area } from '../yards/far-cemeteries.js';
+import { farParks, lift } from '../yards/far-parks.js';
+import { growth, overgrow, random, UP, walk } from './pond-shores.js';
 
 const PIECE = 60, NEAR = 260, GONE = 320; // points of a shore that grow together; m from the eye where they begin to and where they are hidden
 
@@ -13,13 +14,18 @@ export default {
     ctx.later('far-shores', async ({ until, pause }) => {
       const { waters } = await farParks(ctx), pieces = [];
       await until(() => !ctx.outskirtsBuilding);
-      for (const { kind, rings } of waters) if (kind === 'lake') {
-        rings.forEach((ring, hole) => {
+      const { terrain } = ctx;
+      if (!terrain?.surfaceAt) return; // the land around did not come
+      const lakes = waters.filter(({ kind }) => kind === 'lake'), areas = lakes.map(({ rings }) => area(rings));
+      for (const lake of lakes) {
+        const above = lift(lake, terrain) - UP, there = Object.create(ctx, { heightAt: { value: (x, z) => terrain.surfaceAt(x, z) + above } });
+        lake.rings.forEach((ring, hole) => {
           const shore = walk(ring, hole > 0);
+          for (const p of shore) p.cut = areas.some(({ has }, i) => lakes[i] !== lake && has(p.x + 0.3 * p.nx, p.z + 0.3 * p.nz)); // the map parts some lakes in two
           shore.push(shore[0]);
           for (let i = 0; i < shore.length - 1; i += PIECE) {
-            const part = shore.slice(i, i + PIECE + 1), y = ctx.heightAt(part[0].x, part[0].z);
-            pieces.push({ part, box: new ctx.THREE.Box3().setFromPoints(part.map(({ x, z }) => new ctx.THREE.Vector3(x, y, z))), group: null });
+            const part = shore.slice(i, i + PIECE + 1), y = terrain.surfaceAt(part[0].x, part[0].z);
+            pieces.push({ part, there, box: new ctx.THREE.Box3().setFromPoints(part.map(({ x, z }) => new ctx.THREE.Vector3(x, y, z))), group: null });
           }
         });
         await pause();
@@ -37,11 +43,11 @@ function shores(ctx, pieces) {
     const piece = todo.pop();
     if (!piece) return true;
     const wet = { pos: [], col: [], idx: [] }, stands = [[], []], rnd = random(1 + Math.abs(Math.round(piece.part[0].x * 7 + piece.part[0].z * 13)));
-    overgrow(ctx, piece.part, wet, stands, rnd, true);
+    overgrow(piece.there, piece.part, wet, stands, rnd, true);
     piece.group = new ctx.THREE.Group();
     piece.group.name = 'far-shore';
     piece.group.add(edge(wet), ...plants(stands, rnd));
-    for (const mesh of piece.group.children) { mesh.matrixAutoUpdate = false; mesh.userData.noTile = true; }
+    for (const mesh of piece.group.children) { mesh.matrixAutoUpdate = false; mesh.userData.noTile = true; mesh.receiveShadow = ctx.quality === 'cinematic'; }
     ctx.scene.add(piece.group);
     ctx.stats.farShores = (ctx.stats.farShores ?? 0) + 1;
     return !todo.length;
