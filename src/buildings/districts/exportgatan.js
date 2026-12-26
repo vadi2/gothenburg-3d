@@ -4,7 +4,7 @@ import { INDUSTRY, MODERN, PLAIN } from '../styles.js';
 import { brick, hall, office, ridged } from './backa-works.js';
 import { boxMiddle, nameLooks, settleHouses } from './settle.js';
 
-const AREA = [1262, -4440, 2000, -3530]; // x0, z0, x1, z1, m
+const AREAS = [[1262, -4440, 2000, -3530], [1440, -5152, 2000, -4440]]; // x0, z0, x1, z1, m; the second one: exportgatan-north.js
 const WHITE = '#dfe0dc', PALE = '#c3c8c8', GREY = '#a4acb0', BLUE = '#8a969d', DARK = '#66727a', BRICK = '#8a5a48', SAND = '#c9bda3', CLOTH = '#e8ebe9', RED = '#a8473c';
 
 /** Those that the photo shows to be something of their own; [x, z]: the middle of the house. All others are halls, see hallOf(). */
@@ -53,7 +53,7 @@ export function settle(buildings) {
   for (const b of buildings) {
     if (b.look || b.mh || b.words === undefined && b.c !== 'annexe' && b.c !== 'garage') continue;
     const [x, z] = boxMiddle(b.r[0]);
-    if (x < AREA[0] || x > AREA[2] || z < AREA[1] || z > AREA[3]) continue;
+    if (!AREAS.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) continue;
     b.look = hallOf(b, x, z);
     b.rs = 'flat';
     found++;

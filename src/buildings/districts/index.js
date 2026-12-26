@@ -19,6 +19,8 @@ import * as bramaregardenBlocks from './bramaregarden-blocks.js';
 import * as bruksgatan from './bruksgatan.js';
 import * as ballskar from './ballskar.js';
 import * as exportgatan from './exportgatan.js';
+import * as exportgatanNorth from './exportgatan-north.js';
+import * as selma from './selma.js';
 import * as backa from './backa.js';
 import * as sagengatan from './sagengatan.js';
 import * as backaTop from './backa-top.js';
@@ -389,7 +391,9 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   onnered,
+  exportgatanNorth, // before exportgatan, which gives the rest there a look
   exportgatan, // likewise
+  selma, // likewise
   ballskar, // before the next, which gives every row a look
   westernVillas, // likewise, and before grimmeredAnnexes
   lokattsbacken, // likewise, and before grimmeredAnnexes

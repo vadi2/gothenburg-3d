@@ -168,7 +168,7 @@ def main(raw, data, place):
     for name in ("far-houses", "buildings"):
         for b in json.loads((data / f"{name}.json").read_text())["buildings"]:
             r = np.reshape(b["r"][0], (-1, 2)) / 10 * [1, -1]
-            if land.contains(shapely.Point(r[0])):
+            if land.intersects(shapely.box(*r.min(0), *r.max(0))):
                 houses.append(shapely.make_valid(shapely.Polygon(r)))
                 kinds.append(b["c"])
     built = shapely.union_all(houses)
