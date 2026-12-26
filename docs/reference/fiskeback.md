@@ -4,6 +4,7 @@ West of Önnered, x -6592 to -6000, z 5168 to 6750, beyond the height grid (T69)
 looks in `src/buildings/districts/fiskeback.js`. Read off the City of Gothenburg's base map, height model and air photo of 2025 (CC0) on 26 December.
 
 - **Seen in the photo, roof by roof:** 244 roofs whose shape the program had wrong or could not tell. All the others are the program's.
+- **Walls that show in the photo:** 48 villas, by eye: 42 white, five cream, one yellow (`western-walls.js`). The others by lot in those shares, as in Hagen.
 - **The offices by the harbour, Hälleflundregatan 16** (-6505,6608): 19 by 45 m, dark red boards under a steep roof of pale grey sheet with two rows of windows in each slope, a glazed gable, eaves just above the ground floor. From photos in the
   city's plan for the block (SBF-2023-00236, October 2024, pages 6, 16 and 18), which would have it replaced by homes; in 2025 it still stands. The low hall beside it (-6516,6585) has the same red boards under dark felt.
 - **The large office with orange tiles** (-6574,6554), 40 by 65 m with cut corners: in the same photos dark red, three floors that step back, each under a strip of tiles. In the game it is one hipped roof: the survey has one height for it.
