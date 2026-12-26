@@ -4,7 +4,7 @@
 import { COURTS as FLATAS } from '../flatas-yards.js';
 export { PLAY } from '../flatas-yards.js';
 
-export const BUILT = [[-4000, 4860, -1500, 5180]], ACROSS = [[-3034, 5162, 2], [-2829, 5144.5, 2]];
+export const BUILT = [[-4000, 4860, -1500, 5180]], ACROSS = [[-3034, 5162, 2]];
 
 export const YARDS = [
   // Flatås: the big car park south of the blocks, with the way before their last wall, and the two along Distansgatan
