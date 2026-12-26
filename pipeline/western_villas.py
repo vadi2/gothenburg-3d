@@ -273,7 +273,8 @@ def places():
             for x0, z0, x1, z1 in place["boxes"]:
                 if not (DRAWN[0] <= x0 < x1 <= DRAWN[2] and DRAWN[1] <= z0 < z1 <= DRAWN[3]):
                     raise SystemExit(f"{path.name}: box {x0}, {z0}, {x1}, {z1} is not from north-west to south-east, or reaches past the ground of the game, {DRAWN}")
-            out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("more", []), place.get("links", False), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json", place.get("sheds", False)
+            if place["boxes"]:  # none: only the gardens round houses that come from elsewhere
+                out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("more", []), place.get("links", False), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json", place.get("sheds", False)
     return out
 
 

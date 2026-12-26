@@ -41,8 +41,6 @@ export const ROWS = [
 
 const RUST = ['#7d4f38', '#6b4433', '#8d5c40'], WOOD = ['#94836e', '#7f705d', '#a2937f'];
 const BLUE = '#2b5f9e', GREEN = '#2f7a68', OPEN = '#b98f5e', WHITE = '#dfe1df', YELLOW = '#dcae2c', DARK = '#3c4247';
-/** A trailer of a lorry, parked: the box, which floats, and what carries it, which stops a bike. */
-const trailer = (x, z, turn, colour = WHITE) => [[x, z, 13.4, 2.5, 2.8, turn, colour, 1.15], [x, z, 12, 2.1, 1.2, turn, DARK]];
 /** `n` packages in white foil in a row from [x, z], `dx`, `dz` from one to the next. */
 const parcels = (x, z, dx, dz, n, turn) => Array.from({ length: n }, (_, k) => [x + k * dx, z + k * dz, 2.2, 2.6, 1.3 + 0.35 * (k % 3), turn, WHITE]);
 
@@ -56,12 +54,6 @@ export const BLOCKS = [
   ...[[1708, -3395, 6, 5, 1.3, 20], [1714, -3390, 5, 4, 1.1, 10], [1794, -3435, 12, 3, 1.4, 78], [1812, -3460, 12, 3, 1.3, 78]].flatMap((pile) => stack(...pile, WOOD)),
   ...parcels(1308, -3417.5, 2.8, 0.5, 8, -9), ...parcels(1335, -3412.5, 2.8, 0.5, 10, -9), ...[0, 1, 2, 3].flatMap((k) => parcels(1286.5 - k * 0.5, -3393 + k * 3, 2.7, 0.5, 4, -9)),
   ...parcels(1605, -3263, 5, 1.2, 4, -12), ...parcels(1640, -3281, 0, 5, 5, -10), ...parcels(1648, -3279, 0, 5, 4, -10),
-  // Trailers at the hauliers' and on the asphalt by the quay
-  ...[
-    [1329, -3286, 80], [1360, -3297, -7], [1381, -3292.5, -7], [1411, -3300, 80], [1414.5, -3330, 80], [1397, -3274, 80], [1396, -3239, 80], [1375.5, -3243, -8], [1373, -3223, -7, YELLOW], [1372, -3219, -7, YELLOW], [1311, -3197, -8, YELLOW],
-    [1318, -3229, -8], [1317, -3222, -8], [1603, -3393.5, -8], [1628, -3488, -56], [1637, -3480, -56], [1774, -3447, -8], [1773, -3440, -8], [1780, -3435, -8], [1780, -3426, -8], [1778, -3418, -8], [1776, -3411.5, -8],
-    [1797, -3474.5, -6], [1796, -3470.5, -6], [1793, -3455, -8], [1680, -3263, -8], [1695, -3261, -8], [1985, -3215, 86, GREEN], [1984, -3200, 86, GREEN], [1950, -3151, -14], [1948, -3147, -14],
-  ].flatMap((at) => trailer(...at)),
   // Tanks and containers before the garages, and one by the rough field
   ...[[1704, -3310], [1702, -3302.5], [1700, -3295], [1704.5, -3294], [1713, -3308], [1722, -3307], [1721, -3299.5], [1718, -3292]].map(([x, z]) => container(x, z, 78, WHITE)), container(1689, -3456, 60, BLUE),
   [1651, -3207, 38, 4.4, 0.25, 73, DARK, 3], [1653, -3206.4, 38, 0.3, 3, 73, DARK], // the long shelter along the hire firm's hall
@@ -69,3 +61,13 @@ export const BLOCKS = [
   ...[0, 1, 2, 3].flatMap((row) => Array.from({ length: row ? 11 : 4 }, (_, k) => container(1963 + k * 3 - row * 1.8, -3277 + row * 6.7 + k * 0.7, 75, [BLUE, GREEN, OPEN, BLUE, BLUE][(k * 2 + row) % 5]))),
   ...[0, 1, 2, 3, 4].flatMap((row) => Array.from({ length: 6 }, (_, k) => [1955 + k * 3.9 - row, -3246 + row * 3.2 + k * 0.9, 3.5, 1.8, 1.3, -14, [OPEN, BLUE, RUST[0]][(k + row) % 3]])),
 ];
+
+/** Trailers at the hauliers' and on the asphalt by the quay, from their middle and turn: which end is the front is a guess. */
+export const TRAILERS = [
+  [1329, -3286, 80], [1360, -3297, -7], [1381, -3292.5, -7], [1411, -3300, 80], [1414.5, -3330, 80], [1397, -3274, 80], [1396, -3239, 80], [1375.5, -3243, -8], [1373, -3223, -7, YELLOW], [1372, -3219, -7, YELLOW], [1311, -3197, -8, YELLOW],
+  [1318, -3229, -8], [1317, -3222, -8], [1603, -3393.5, -8], [1628, -3488, -56], [1637, -3480, -56], [1774, -3447, -8], [1773, -3440, -8], [1780, -3435, -8], [1780, -3426, -8], [1778, -3418, -8], [1776, -3411.5, -8],
+  [1797, -3474.5, -6], [1796, -3470.5, -6], [1793, -3455, -8], [1680, -3263, -8], [1695, -3261, -8], [1985, -3215, 86, GREEN], [1984, -3200, 86, GREEN], [1950, -3151, -14], [1948, -3147, -14],
+].map(([x, z, turn, colour = WHITE]) => {
+  const a = (turn * Math.PI) / 180, u = 6.8 * Math.cos(a), v = -6.8 * Math.sin(a);
+  return [x - u, z - v, x + u, z + v, colour];
+});

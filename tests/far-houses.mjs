@@ -237,6 +237,11 @@ for (const [file, least] of [['backa-works', 800], ['backa-river', 200]]) {
   const inWall = blocks.filter(([x, z, long, wide, , turned]) => { const a = (turned * Math.PI) / 180, [u, v] = [Math.cos(a), -Math.sin(a)]; return [-0.48, 0, 0.48].some((k) => [-0.45, 0.45].some((q) => inHouse(x + u * long * k - v * wide * q, z + v * long * k + u * wide * q))); });
   check(!inWall.length, `nothing on the ground stands in a wall${inWall.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
 }
+const trailers = far('TRAILERS'), wrongTrailers = trailers.filter(([x0, z0, x1, z1], i) => {
+  const l = Math.hypot(x1 - x0, z1 - z0), [u, v] = [(x1 - x0) / l, (z1 - z0) / l], [x, z] = [(x0 + x1) / 2, (z0 + z1) / 2];
+  return Math.abs(l - 13.6) > 0.2 || [-6.8, 0, 6.8].some((k) => [-1.25, 1.25].some((q) => inHouse(x + u * k - v * q, z + v * k + u * q))) || trailers.some(([a, b, c, d], j) => j > i && Math.hypot((a + c) / 2 - x, (b + d) / 2 - z) < 2.8);
+});
+check(trailers.length > 25 && !wrongTrailers.length, `${trailers.length} trailers without a lorry, 13.6 m long, in no house and not in each other${wrongTrailers.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
 // The models in place of plain walls, boiler-houses.js: each has its house and is built whole, on a slope as well
 const { MODELS, houseOf } = await import('../src/features/boiler-houses.js'), { createKit } = await import('../src/core/landmark-kit.js'), { facade } = await import('../src/features/landmarks/facade.js');
 const broken = MODELS.filter((model) => {
