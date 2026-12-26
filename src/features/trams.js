@@ -11,7 +11,7 @@
 //                             (nearby bells also ring through ctx.audio.tramBell when the audio feature is there)
 //   ctx.trams.at(x, z, pad)   the tram car covering a point, or null
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { DM, buildRibbons, ringBounds, rng } from '../core/geo.js';
+import { DM, ringBounds, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { TUBE } from '../core/trenches.js';
 import { nearestCourt } from '../core/tram-courts.js';
@@ -47,8 +47,6 @@ export default {
     const { THREE } = ctx;
     const [{ segments }, meta] = await Promise.all([ctx.load('roads'), ctx.load('meta')]);
     const net = buildNetwork(segments, meta.extent_m);
-    if (net.links.length < LINKS.length) console.error('trams: a link in LINKS no longer joins the tracks'); // fails the smoke test
-    for (const e of net.links) ctx.scene.add(railMesh(THREE, e, ctx.heightAt));
     const rand = rng(1879); // the year Gothenburg's first tram ran
     const bellFns = [];
     const trams = [];
@@ -563,33 +561,10 @@ const isClosed = (p) => {
   return false;
 };
 
-/**
- * Tram streets that the source maps as a road only, which breaks the track in two: [start, end].
- * Järntorget towards Stenpiren; without it no tram could leave Järntorget along the river.
- */
-const LINKS = [[[-7777, -7714], [-7203, -6014]]];
-
-/** Copy of a line with both ends moved onto the nearest track vertex: pipeline/separate_tracks.py shifts tracks a little. */
-function snapEnds(line, tracks) {
-  const p = [...line];
-  for (const i of [0, p.length - 2]) {
-    let best = 20; // dm
-    for (const { p: q } of tracks) for (let k = 0; k < q.length; k += 2) {
-      if (Math.abs(q[k] - line[i]) > best) continue;
-      const d = Math.hypot(q[k] - line[i], q[k + 1] - line[i + 1]);
-      if (d < best) { best = d; p[i] = q[k]; p[i + 1] = q[k + 1]; }
-    }
-  }
-  return p;
-}
-
 /** Directed graph of the tram tracks: only edges from which a tram can carry on forever. */
 export function buildNetwork(segments, extent) {
   const tram = segments.filter((s) => s.t === 'rail' && s.c === 'tram');
   const key = (p, i) => p[i] * 1e6 + p[i + 1]; // a number for every place
-  const links = segments.filter((s) => s.t === 'road' && LINKS.some(([a, b]) => key(s.p, 0) === key(a, 0) && key(s.p, s.p.length - 2) === key(b, 0)))
-    .map((s) => ({ ...s, p: snapEnds(s.p, tram) }));
-  tram.push(...links);
   const [minx, miny, maxx, maxy] = extent.map((v) => v / DM);
   const atBorder = (p, i) => p[i] - minx < 30 || maxx - p[i] < 30 || p[i + 1] - miny < 30 || maxy - p[i + 1] < 30;
 
@@ -661,8 +636,7 @@ export function buildNetwork(segments, extent) {
     grid.insert([ax, az, bx, bz, e, e.cum[i / 2]], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
   }
   findCrossings(grid);
-  const isLink = new Set(links.map(({ p }) => `${key(p, 0)} ${key(p, p.length - 2)}`));
-  return { edges: keep, stopCount, grid, links: keep.filter((e) => isLink.has(`${e.a} ${e.b}`)) };
+  return { edges: keep, stopCount, grid };
 }
 
 /** Tracks that cross without a switch: both edges learn where the stretch begins and ends that only one tram may use. */
@@ -680,24 +654,6 @@ function findCrossings(grid) {
     e.crossings.push({ from: s - half, other: f, otherFrom: v - half, otherTo: v + half });
     f.crossings.push({ from: v - half, other: e, otherFrom: s - half, otherTo: s + half });
   }
-}
-
-/** The two rails of a linked piece, looking like those in roads.js. */
-function railMesh(THREE, e, heightAt) {
-  const n = Math.ceil(e.len / 3), left = [], right = [];
-  for (let i = 0, k = 1; i <= n; i++) { // a point every 3 m, so the rails follow the ground
-    const s = (i / n) * e.len;
-    while (k < e.cum.length - 1 && e.cum[k] < s) k++;
-    const l = e.cum[k] - e.cum[k - 1], f = (s - e.cum[k - 1]) / l;
-    const dx = (e.pts[2 * k] - e.pts[2 * k - 2]) / l, dz = (e.pts[2 * k + 1] - e.pts[2 * k - 1]) / l;
-    const x = e.pts[2 * k - 2] + dx * l * f, z = e.pts[2 * k - 1] + dz * l * f;
-    left.push(x + dz * 0.72, z - dx * 0.72); right.push(x - dz * 0.72, z + dx * 0.72);
-  }
-  const color = new THREE.Color('#3a3530');
-  const rails = [left, right].map((xz) => ({ xz: Float64Array.from(xz), width: 0.12, y: RAIL_Y, color }));
-  const mesh = new THREE.Mesh(buildRibbons(rails, heightAt), new THREE.MeshLambertMaterial({ vertexColors: true }));
-  mesh.receiveShadow = true; mesh.name = 'tram-link-rails';
-  return mesh;
 }
 
 function makeEdge(p, a, b, enters, leaves) {
