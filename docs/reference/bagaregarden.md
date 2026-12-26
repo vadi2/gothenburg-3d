@@ -27,3 +27,16 @@ In the game since December 2026 (`frontons`, `towers` and `art` in `src/building
 Seen in photos, but their place along the wall is estimated: the bays on Uddevallagatan (two are 14 m apart in the photo; the third is assumed) and the one on Bagaregårdsgatan. The outline of the two broad gables is taken from the gable in the yard of Vättlefjäll; the text only gives their windows.
 
 Still missing in the game: the balconies, the curved gable in the yard of Vättlefjäll, the slightly projecting middle with pilasters on Kungälvsgatan, the school's clock turret.
+
+## Sheds, garages and additions, from Stampen to Lunden
+
+Overture's map leaves out most small buildings. In December 2026 260 were added between x 1400 and 3460, z −2540 and 400 (`pipeline/gamlestaden-lunden-sheds.json`): sheds, garages, and what is built onto houses.
+
+| What | From where |
+|---|---|
+| Outline | Roof edges in the City of Gothenburg's base map (CC0), those without a house on our map |
+| Height | Roof edge in the base map above the ground, at least 2 m |
+| That it still stands | Each looked at in the city's aerial photo of 2025. Left out: yards, terraces, decks, strips along a wall, and what would lie on a street |
+| Colour of the roof | The same photo, for 164 of them |
+| Shape of the roof | A guess: roofs in the colour of tiles have a ridge (on an addition: one slope), all others are flat with a thin edge |
+| Walls | A guess: additions have the colour of their house as the game paints it (`src/buildings/districts/eastern-sheds.js`), sheds the game's usual shed colours |

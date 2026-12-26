@@ -5,6 +5,8 @@ import { withStrips } from '../core/beyond-edge.js';
 import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
 import { inflate } from '../core/unpack.js';
 import { lowRings } from '../core/low-water.js';
+import { KARRALUND_GROUND } from '../yards/karralund-grounds.js';
+import { SLOTTSSKOGEN_GROUND } from '../yards/slottsskogen-ground.js';
 
 // Start the download with the other layers instead of waiting for our turn to build.
 const load = (name) => fetch(`${import.meta.env.BASE_URL}data/${name}.bin`).then((r) => {
@@ -118,13 +120,18 @@ const GRAVEL_YARDS = [
   [-711, 1202, -708, 1205, -707, 1210, -710, 1216, -701, 1234, -704, 1239, -702, 1250, -699, 1251, -692, 1239, -697, 1236, -695, 1224, -691, 1221, -684, 1221.5, -672, 1212, -678, 1200, -682, 1200.5, -692, 1196, -695, 1200, -700, 1205, -708, 1200],
   // round Örgryte nya kyrka, up to its walls (aerial photo of 2025)
   [2279.5, 441, 2309, 444.5, 2317, 448, 2323, 456, 2325.5, 465, 2326, 473, 2323.5, 482, 2319, 491, 2315, 500, 2309, 504, 2300, 511, 2290, 514, 2282, 514, 2280, 509, 2272, 505, 2268.5, 499, 2270, 487, 2274, 479, 2277, 470, 2279, 455],
+  // Slottsskogen's animal park: the trodden earth in the pens of the deer and the pigs.
+  [-1690, 2189.5, -1652, 2188.5, -1645, 2196, -1640, 2207, -1637, 2212, -1645, 2216, -1652, 2222, -1662, 2219, -1671, 2214, -1680, 2213],
+  [-1636, 2368, -1630, 2359, -1625, 2358, -1613, 2359, -1609, 2355, -1593.5, 2374.5, -1600, 2380.5, -1607, 2377, -1614, 2374, -1616, 2380, -1626, 2378, -1630, 2373],
 ];
 const DRY = 118; // of 255 on the map of the rocks, at a hump in a lawn: from 128 on it would count as rock
 const SOIL_HOLDS = 0.6; // roots hold the soil on a slope in the woods: how much steeper it has to be there before rock shows, as `bare` below
+const SOIL = 40; // of 255, blue on the map of the woods: slopes that hold their earth, in woods and outside them (pipeline/slope_soil.py); gravel yards have 255, and hold it too
+const EARTH_HOLDS = 2.4; // the same as SOIL_HOLDS on those: rock from some 44 degrees on
 export const INDUSTRIAL_ALPHA = 217; // of 255: marks industrial land on the map of what lies outside the play area
 let woods = null;
 
-/** Uniforms that say where the mapped woods and rocks are: a map (red: 1 = wood, green: 1 = bare rock, blue: 1 = gravel), and its corner x, z and 1 / its size in m. */
+/** Uniforms that say where the mapped woods and rocks are: a map (red: 1 = wood, green: 1 = bare rock, blue: 1 = gravel, SOIL = a slope of earth), and its corner x, z and 1 / its size in m. */
 export function woodsUniforms(THREE) {
   if (!woods) {
     const none = new THREE.DataTexture(new Uint8Array(4), 1, 1);
@@ -154,7 +161,8 @@ function mapWoods(ctx) {
     if (asked) return;
     asked = true;
     const graves = ctx.load('cemetery-quarters').catch(() => ({ yards: [] })); // without it their ground stays lawn
-    Promise.all([...['meta', 'trees', 'rocks'].map((n) => ctx.load(n)), graves]).then(([{ extent_m }, trees, { rocks }, { cell, yards }]) => {
+    const earth = ctx.load('soil').catch(() => ({ soil: [], stone: [] })); // without it steep slopes are rock
+    Promise.all([...['meta', 'trees', 'rocks'].map((n) => ctx.load(n)), graves, earth]).then(([{ extent_m }, trees, { rocks }, { cell, yards }, { soil, stone }]) => {
       const [x0, south, x1, north] = withStrips(extent_m);
       const z0 = -north, z1 = -south; // z points south
       const canvas = document.createElement('canvas');
@@ -165,12 +173,20 @@ function mapWoods(ctx) {
       g.setTransform(canvas.width / (x1 - x0), 0, 0, canvas.height / (z1 - z0), -x0 * canvas.width / (x1 - x0), -z0 * canvas.height / (z1 - z0));
       const fill = (rings) => {
         g.beginPath();
-        for (const r of rings) { for (let i = 0; i < r.length; i += 2) g.lineTo(r[i] / 10, -r[i + 1] / 10); g.closePath(); }
+        for (const r of rings) { g.moveTo(r[0] / 10, -r[1] / 10); for (let i = 2; i < r.length; i += 2) g.lineTo(r[i] / 10, -r[i + 1] / 10); g.closePath(); } // without moveTo a hole hangs on the ring before it by a wedge
         g.fill('evenodd');
       };
+      g.fillStyle = `rgb(0,0,${SOIL})`;
+      for (const s of soil) fill(s.r);
+      g.fillStyle = '#000';
+      for (const s of stone) fill(s.r);
+      g.globalCompositeOperation = 'lighter'; // some rocks and slopes lie in a wood
       g.fillStyle = '#f00';
       for (const w of [...trees.woods, ...trees.groves]) fill(w.r);
-      g.globalCompositeOperation = 'lighter'; // some rocks lie in a wood
+      g.globalCompositeOperation = 'multiply'; // takes the red alone away: the soil stays
+      g.fillStyle = '#0ff';
+      for (const [, ring] of [...SLOTTSSKOGEN_GROUND, ...KARRALUND_GROUND]) fill([ring.flatMap(([x, z]) => [10 * x, -10 * z])]); // laid by pitches.js, but wood on the map: no ferns there
+      g.globalCompositeOperation = 'lighter';
       g.fillStyle = '#0f0';
       for (const r of rocks) fill(r.r);
       g.fillStyle = '#00f';
@@ -209,7 +225,8 @@ function mapWoods(ctx) {
         const c = Math.floor((x - x0) / (x1 - x0) * w), r = Math.floor((z - z0) / (z1 - z0) * h);
         if (c >= 0 && r >= 0 && c < w && r < h && data[(r * w + c) * 4 + 1] > 127) return true;
         ctx.terrain.normalAt(x, z, n, 0);
-        return (1 - n[1]) * 11 - (ctx.terrain.woodAt(x, z) > 0.5 ? SOIL_HOLDS : 0) > 0.76;
+        const holds = c >= 0 && r >= 0 && c < w && r < h && data[(r * w + c) * 4 + 2] > SOIL * 0.7 ? EARTH_HOLDS : ctx.terrain.woodAt(x, z) > 0.5 ? SOIL_HOLDS : 0;
+        return (1 - n[1]) * 11 - holds > 0.76;
       };
     });
   });
@@ -525,7 +542,9 @@ export function groundSurface(ctx, material, wild) {
         // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
         // The noise only counts on a slope (from about 5 degrees), or flat lawns would get grey smudges.
         float slope = 1.0 - vGround.y;
-        float bare = slope * 11.0 + (mid.g * 0.9 + wide * 1.4 + near.g * 0.25) * smoothstep(0.003, 0.02, slope) - wood * ${SOIL_HOLDS}${wild ? ' - clamp(-vGround.w, 0.0, 1.0) * 0.8' : ''};
+        float earth = smoothstep(0.55, 0.85, mapped.b * ${(255 / SOIL).toFixed(2)}), bank = earth * smoothstep(0.02, 0.07, slope + 0.03 * mid.g) * (1.0 - wood);
+        if (bank > 0.0) grass = mix(grass, mix(vec3(0.13, 0.185, 0.058), vec3(0.2, 0.195, 0.09), smoothstep(-0.2, 0.25, mid.r + near.b * 0.6)) * (1.0 + near.r * 1.1), 0.7 * bank); // nobody mows it: long grass and scrub
+        float bare = slope * 11.0 + (mid.g * 0.9 + wide * 1.4 + near.g * 0.25) * smoothstep(0.003, 0.02, slope) - max(wood * ${SOIL_HOLDS}, earth * ${EARTH_HOLDS})${wild ? ' - clamp(-vGround.w, 0.0, 1.0) * 0.8' : ''};
         float stone = max(smoothstep(0.7, 0.82, bare), outcrop);
         // On a steep side turf and heather hold on in the hollows and on ledges, less of it the steeper the side.
         float side = smoothstep(0.05, 0.09, slope);
@@ -536,11 +555,15 @@ export function groundSurface(ctx, material, wild) {
           stone *= 1.0 - side * smoothstep(0.05, 0.12, holds);
         }
         if (stone * natural > 0.0) {
-          grass = mix(grass, rock(p, px, py, near, mid, rockTilt), stone);
+          vec3 bed = rock(p, px, py, near, mid, rockTilt);
+          // Steeper than the ice left it (from about 42 degrees, in full at 57): blasted or broken off, dark and brown, with rust where water runs down.
+          float broken = smoothstep(0.26, 0.46, slope);
+          bed = mix(bed, mix(bed * vec3(0.66, 0.61, 0.54), vec3(0.17, 0.115, 0.07), smoothstep(0.1, 0.24, mid.b + near.g * 0.3) * 0.45), broken);
+          grass = mix(grass, bed, stone);
           rockTilt *= stone * natural;
           if (stone * natural > 0.5) groundPhoto = G_ROCK;
         }
-        if (mapped.b > 0.0) { // a gravel yard: pale where people walk, damp in its hollows, grass creeping in from the sides
+        if (mapped.b > 0.25) { // a gravel yard: pale where people walk, damp in its hollows, grass creeping in from the sides
           float trodden = smoothstep(0.42, 0.54, mapped.b + mid.g * 0.3 + near.g * 0.22 + near.r * 0.1);
           vec3 gravel = mix(vec3(0.225, 0.18, 0.135), vec3(0.34, 0.285, 0.22), clamp(0.55 + mid.r * 1.2 + near.g * 0.6, 0.0, 1.0)) * (1.0 + near.r * 0.35);
           grass = mix(grass, gravel, trodden);

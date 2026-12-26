@@ -19,6 +19,7 @@ const LOOKS = { dining: ['dining', 'booths', 'kitchen'], cafe: ['cafe', 'counter
 /** Floors, one bit per room in FRONTS: laid with tiles, or smooth. The others have floorboards. */
 const bits = (names) => names.reduce((m, n) => m | 1 << FRONTS.indexOf(n), 0);
 export const TILED = bits(['bread', 'cafe', 'bottles', 'grocery', 'flowers', 'kitchen', 'barber', 'salon', 'pets']);
+export const COOL = ['screens', 'pharmacy', 'office', 'gallery', 'gym', 'waiting', 'glasses']; // lit by tubes, not bulbs
 export const SMOOTH = bits(['screens', 'pharmacy', 'gallery', 'office', 'gym', 'waiting', 'bikes', 'glasses']);
 export const looksOf = (front) => LOOKS[front] || [front];
 
@@ -126,7 +127,7 @@ const WALLS = { bread: ['#e8d9b8', '#b79a6c'], cafe: ['#8fa08c', '#56665a'], cou
 function drawRoom(wall, mid, kind, rand, people = true) {
   const W = 512, H = 256, R = (a, b) => a + rand() * (b - a), pick = (a) => a[Math.floor(rand() * a.length)];
   const SILL = 208; // where the window display stands
-  const cool = ['screens', 'pharmacy', 'office', 'gallery', 'gym', 'waiting', 'glasses'].includes(kind);
+  const cool = COOL.includes(kind);
   const dark = ['bottles', 'dining', 'booths', 'taps'].includes(kind);
   let c = wall; // the layer being drawn on
   const back = c.createLinearGradient(0, 0, 0, H);

@@ -64,7 +64,10 @@ export const LOOKS = {
   mileGutter: { style: MODERN, seed: 41, hall: 1, walls: ['#96543f'], brick: 1, roof: 'flat', felt: '#8d9294', cap: '#7f8486' },
   mileGutterGreen: { style: MODERN, seed: 41, hall: 1, walls: ['#96543f'], brick: 1, roof: 'flat', felt: '#a3c2b4', cap: '#9dbcae' },
   // The bent row under the wood: white walls, orange tiles; its dormers stand in krokslatt-roofs.js.
-  mileBent: { style: LAMELLA, walls: ['#dedbd2'], plain: 1, roof: 'hipped', tiles: 1, felt: '#cf7a50' },
+  // Its garden side as the aerial photo shows it: white, nine stacks of balconies; the length tells the walls apart, 16.9, 29 and 27.7 m.
+  mileBent: { style: LAMELLA, walls: ['#e6e4de'], plain: 1, roof: 'hipped', tiles: 1, felt: '#cf7a50', balcony: [
+    [[0.2], { min: 14, max: 20 }], [[0.245, 0.475, 0.68, 0.9], { min: 28.5 }], [[0.13, 0.37, 0.575, 0.805], { min: 20, max: 28.5 }],
+  ].map(([at, length]) => ({ cols: ['#a9a79c'], to: [0, -1], every: 1, from: 0, at, ...length })) },
   // On the hill west of the tramway: four floors under brown tiles, and low wings of one floor under slate grey sheet. The colour of the walls is a guess.
   mileHillHigh: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'gabled', tiles: 1, felt: '#a5694c' },
   mileHillLow: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'gabled', pitch: 0.2, sheet: '#56636d' },
@@ -86,7 +89,7 @@ const HOUSES = [
   [1984, 2679, 'mileTiles'], [2002, 2730, 'mileCopper'], [2012, 2781, 'mileDark'],
   [1995, 2822, 'mileBlack'], [2002, 2853, 'mileBlack'], [2018, 2882, 'mileBlack'],
   [2079, 2962, 'mileLattice'], [2018, 2950, 'mileCream'],
-  [2021, 3015, 'mileWhite'], [2042, 2990, 'mileWhite'], [2071, 2995, 'mileWhite'], [2057, 3034, 'mileWhiteSouth'],
+  [2020, 3014, 'mileWhite'], [2038, 2992, 'mileWhite'], [2066, 2996, 'mileWhite'], [2054, 3032, 'mileWhiteSouth'],
   [2117, 3071, 'mileBrick'], [2146, 3120, 'mileBrickOrange'], [2142, 3121, 'mileBrickStair'], [2110, 3095, 'mileBrick'], [2066, 3114, 'mileBrickTan'],
   [2170, 3181, 'mileGreen'], [2162, 3193, 'mileGreenBack'],
   [2091, 2678, 'mileRiver'], [2093, 2724, 'mileRiver'], [2136, 2695, 'mileRiver'], [2132, 2726, 'mileRiverSouth'],

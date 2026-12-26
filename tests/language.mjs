@@ -2,14 +2,14 @@
 // and that no English is left on the start screen, while riding and flying, in the list of keys, on the map, on updates.html and on credits.html.
 // Loads only a few features of the city. Build first (npm run build).
 // Usage: node tests/language.mjs [outDir]
-// run-all: 40 s
+// run-all: 85 s
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import sv from '../public/language/sv.js';
 import { AGENTS } from '../public/updates/agents.js';
-import { startUndrawn } from './lib/frames.mjs';
+import { gameReady, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -134,7 +134,7 @@ try {
     if (msg === 'Laddar') await noEnglish('on it', page);
     go();
     await page.waitForSelector('#loading.failed');
-    same(`and without the script, ${languages[0]}`, await page.locator('#loading-msg').textContent(), broken);
+    same(`and without the script, ${languages[0]}`, await page.locator('#trouble-what').textContent(), broken);
     if (msg === 'Laddar') await noEnglish('there', page);
     await context.close();
   }
@@ -149,7 +149,7 @@ try {
   }) });
   await page.waitForFunction(() => window.__told?.size > 3, null, { timeout: 120_000 });
   await page.screenshot({ path: `${out}/language-start.png` });
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 200_000 });
+  await gameReady(page);
   const told = await page.evaluate(() => [...window.__told]);
   same('the loading screen speaks Swedish', told.filter(isEnglish), []);
   check('and says what it does', told.includes('Asfalterar gatorna') && told.includes('Staden är klar'), told.join(' | '));

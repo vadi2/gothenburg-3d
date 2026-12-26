@@ -1,10 +1,12 @@
 // Fences read off the city's aerial photo of 2025 (CC0) and the map by hand, where pipeline/plot_edges.py has no district or the survey lacks them. The same form as public/data/plot-edges.json, in decimetres, x east and y north.
+import { CAMP_EDGES } from './karralund-camp.js';
 import { COURT_EDGES } from './karralund-courts.js';
 
 const none = { wall: [], blocks: [], fence: [], steel: [], railing: [], hedge: [] };
 
 export const TRACED = {
   "Kärralund's courts": COURT_EDGES,
+  "Kärralund's camping ground": CAMP_EDGES,
   // Steel mesh round the bare quay by Hugo Hammars kaj, between the car park and the river. The gateway, 5.6 m wide at its north-west corner, is a guess: something drives in there.
   'Hugo Hammars kaj': {
     ...none, area: [-9100, 2900, -7500, 2900, -7500, 1700, -9100, 1700],
@@ -17,8 +19,14 @@ export const TRACED = {
     look: { tall: 0.8, luck: 0.2 },
     wall: [[8, 21825, -39972, 21892, -40303]], steel: [[21825, -39972, 21892, -40303]],
   },
-  // The low hedge on Stora Nygatan's little square, seen in the photo; the bench beside it is not there yet
-  'Stora Nygatan': { ...none, look: { h: 0.8 }, area: [3130, -3160, 3210, -3160, 3210, -3310, 3130, -3310], hedge: [[3170, -3185, 3173, -3295]] },
+  // The walled yard for cars north of the long house at (2921, 4011) in Mölndal, off the photo of 2021. Its height is a guess.
+  'The walled car yard': { ...none, area: [28700, -39300, 29300, -39300, 29300, -39700, 28700, -39700], wall: [[9, 28925, -39620, 28884, -39468, 29105, -39385, 29145, -39530]] },
+  // Stora Nygatan's little square: two low walls to sit on, their place and height from the city's survey, and the low hedge behind the western one, off the photo
+  'Stora Nygatan': {
+    ...none, look: { h: 0.8 }, area: [3130, -3130, 3310, -3130, 3310, -3330, 3130, -3330],
+    wall: [[5, 3288, -3154, 3170, -3168], [5, 3151, -3194, 3165, -3312]],
+    hedge: [[3162, -3196, 3174, -3300]],
+  },
   // Low hedges round the lawns on Arkivgatan's west side, towards the street
   'Arkivgatan': {
     ...none, look: { h: 0.7 }, // m, a guess
@@ -28,4 +36,25 @@ export const TRACED = {
   // Krokslätt north of z 2300 (T65), docs/reference/krokslatt-north.md: the wall round the open store behind the shed at Södra vägen, 18 dm high by its shadow, and the hedge at the paved corner of Olofshöjd's court.
   'Södra vägen, open store': { ...none, area: [13870, -14735, 13975, -14690, 14020, -14810, 13930, -14860], wall: [[18, 13873, -14744, 13935, -14845, 14005, -14808, 13966, -14736]] },
   'Olofshöjd, paved corner': { ...none, area: [15268, -21500, 15318, -21490, 15322, -21512, 15270, -21526], hedge: [[15270, -21517, 15313, -21504]] },
+  // Steel mesh round the yard of the electricity station in Bräcke (T51), docs/reference/bracke-villas.md. Closed: the gate towards the road is not to be seen in the photo.
+  'Bräcke, electricity station': {
+    ...none, look: { tall: 0.8, luck: 0.2 }, area: [-41150, -10040, -40790, -10040, -40790, -10500, -41150, -10500],
+    steel: [[-41034, -10158, -41110, -10192, -41067, -10289, -40925, -10469, -40831, -10397, -40833, -10242, -40950, -10085, -41015, -10135]],
+  },
+  // The clipped hedge on the lawn at the planted end of the courtyard at (499, 946), off the photo; its height is a guess
+  'Vasastaden, courtyard': { ...none, look: { h: 0.7 }, area: [4860, -9240, 4930, -9240, 4930, -9330, 4860, -9330], hedge: [[4881, -9262, 4912, -9303]] },
+  // The long wall through the yard at (889, 893) off Avenyn, 1.1 m above the gardens in the city's height model; that it stands as high above the asphalt is a guess
+  'The yard off Avenyn': { ...none, area: [8650, -8790, 8740, -8750, 9155, -9200, 9080, -9240], wall: [[11, 8732, -8802, 8837, -8912, 8940, -9015, 9010, -9090, 9130, -9210]] },
+  // Smaragden's front garden on Sten Sturegatan, docs/reference/smalandsgatan.md: the fences are the survey's; that the clipped shrubs stand along them is assumed. The gate is where the survey leaves a gap.
+  'Smaragden': {
+    ...none, look: { tall: 1, h: 0.8 }, area: [7770, -4060, 7960, -4060, 8120, -4310, 8020, -4350, 7850, -4120],
+    railing: [[7933, -4066, 7866, -4116, 7917, -4178], [7926, -4191, 8000, -4289], [8010, -4300, 8026, -4322, 8038, -4331, 8050, -4332, 8108, -4290], [7826, -3929, 7772, -3971]],
+    hedge: [[7876, -4115, 7922, -4171], [7936, -4190, 8003, -4279]],
+  },
+  // The iron rail on the stone wall before Föreningsgatan 23, and the hedge behind it, docs/reference/foreningsgatan-karl-gustavsgatan.md. Both heights are guesses.
+  'Föreningsgatan 23': {
+    ...none, look: { tall: 0.5, h: 1.3 }, area: [-460, -13450, -150, -13450, -150, -13530, -460, -13530],
+    railing: [[-457, -13494, -386, -13485], [-303, -13469, -186, -13458, -159, -13482, -157, -13527]],
+    hedge: [[-450, -13503, -388, -13495], [-300, -13479, -190, -13468, -168, -13488, -167, -13525]],
+  },
 };

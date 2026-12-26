@@ -46,6 +46,50 @@ Nine floors like the slabs by the square, but **smooth pale panels**, off-white 
 - **The new school** (78,-2518): grey sheet roof with a low ridge, rows of solar panels on the south-west slope; a wing in the north-west with one white slope and one dark.
 - The pre-school (240,-2551): low, dark roof in several parts, a yard of sand in front.
 
+## The hills in the north (x 0 to 1000, z -3130 to -2712)
+The map of the game ended at z -2538; until December 2026 plain grey boxes stood here. Read off the aerial photo of 2025, the base map (which houses, sheds and garages stand) and the city's height data (eaves, ridges, pitches).
+- **Poesigatan and Skaldegatan (x 180 to 480):** three long slabs of nine floors (346,-2934; 372,-2865; 398,-2792) and eight point blocks, all pale, with two slopes of dark sheet that meet in a low ridge; the slabs end in a slope of rust red. Each slab has its car park of asphalt towards Litteraturgatan, the point blocks share the large one in the north (with the offices' some 490 bays, four in ten taken) and a parking deck under pale sheet, cut into the slope at the edge of the wood (206,-2952). A nursery school with a pink-brown roof (253,-2817). Two rows of nine homes under one slope of dark sheet, gardens to the south-west.
+- **The villas (x 0 to 180 and 440 to 1000):** some 150 houses of many ages on narrow streets that wind over the rock, with hedges and sheds. Roofs of orange-red tiles, about as many of black ones, some of dark sheet; a dozen flat. Solar cells on some.
+- **By Bällskärsvägen (865,-2734):** offices in two wings under orange tiles, a small tower at each end, solar cells to the south, a court of asphalt in the north.
+
+**In the game:** `pipeline/beyond_edge.py` (`brunnsbohills`), `pipeline/brunnsbo-hills.json`, `src/buildings/districts/brunnsbo-hills.js`, `pipeline/asphalt_yards.py`, `pipeline/brunnsbo_hills_bays.py`, `src/yards/brunnsbo-hills.js` (drawn by `src/features/far-yards.js`). **Guesses:** every wall and window, for no photo from the street was found; which toy stands where.
+
+## The last houses in the north (x 0 to 1003, z -3450 to -3130)
+Read off the same sources. Litteraturgatan runs up through them; the wood on the rock in the west (x 0 to 200, south of z -3420) and in the middle (x 620 to 800, north of z -3310) has none.
+- **The villas:** some 170 of many ages, as in the hills to the south; the roofs of tiles are orange, brown or black, and many newer ones have gables across. Fourteen have solar cells.
+- **The row houses (x 825 to 1003, z -3420 to -3270):** a planned group of 72 homes in six lines, twelve rows of four to seven, all turned the same way. One floor under a high roof of dark tiles with its ridge along the row (eaves 2.9 m, 13 m deep, 7.75 m from home to home). The rows stand in pairs with a path between, and each home has one wide dormer towards that path. On the other side lie gardens of 8 to 9 m within white walls, with a shed each; back to back, with a narrow path between. Three long rows of garages under flat dark felt, two of them round a lane of their own, a car park of 31 bays along the wood, and two squares: one with sand, a pergola and a lawn (885,-3335), one with three sandpits (991,-3308).
+
+**In the game:** `pipeline/beyond_edge.py` (`brunnsbonorth`), `pipeline/brunnsbo-north.json`, `src/buildings/districts/brunnsbo-north.js`, `src/yards/brunnsbo-rows.js` (the walls and the path between the gardens), and the lists of the hills named above. **Guesses:** walls, windows and doors, also those of the row houses; how high the garden walls are; which toy stands where. The rows go on east of x 1003: those are T57's, and still plain boxes.
+
+## The south of Backa (x 0 to 1003, z -3950 to -3450)
+Read off the aerial photo of 2025, the base map and the height data; the estates also from "Moderna Göteborg" (Göteborgs stadsmuseum, vol. 3, part 7) and the city's early review SBF-2023-01316.
+- **Sagogången (1967 to 1971, 506 flats):** gallery houses of two floors round yards, with round stair towers on the side of the entrances and large balconies on the other. Hipped roofs of dark blue-grey sheet, which step down at the joints.
+- **Backa Röd's south (1968 to 1971):** houses of three and four floors of pale concrete panels, dark hipped roofs, balcony bays towards the south and the yards; two point blocks of six floors in orange-red; the slabs in the west are greyer. By them two parking decks, three white houses and twelve row houses under pale grey roofs.
+- **Bällskär (1973, architect Bengt Börtin):** pairs of two floors, upright boards in light red, gables of pale grey sand-lime brick, brown wooden balconies, red fences and rows of stores.
+- **The school (h70 to h78 in `pipeline/backa_far.py`):** an old tiled house, a new wing with a planted roof and a pale link between them.
+- **The villas:** about 95 roofs read one by one: orange, brown or black tiles, dark sheet, a few flat ones; one house stands round a yard of its own (321,-3668).
+
+**In the game:** `pipeline/beyond_edge.py` (`selma`), `pipeline/blocks/sagogangen.py`, `pipeline/backa-sheds.json`, `src/buildings/districts/backa.js`, `src/yards/far/backa.js` (drawn by `src/features/far-yards.js`). The game's height grid ends at z -3568: what stands north of z -3560 is in `pipeline/backa-far.json`, by way of `pipeline/backa_far.py` and `pipeline/far_houses.py`. **Guesses:** what the walls of Sagogången are made of, every wall and window of the villas, the school and the nursery schools; how high the decks' edges are; which toy stands where. Two building sites on Litteraturgatan (416,-3928; 388,-3907) are left out.
+
+## Sägengatan, Backa kyrka and Litteraturtorget (x 0 to 1003, z -4500 to -3950)
+Read off the aerial photo of 2025, the base map and photos of the church; Sägengatan also from "Moderna Göteborg" (Göteborgs stadsmuseum, vol. 3, part 7).
+- **Sägengatan 1 to 67 (HSB, 1968 to 1971, architect Lars Sjölander):** a row of courts, open to one side. Red brick on a ground floor of pale sprayed plaster, balcony bays with fronts of blue corrugated sheet, low dark hipped roofs. Tarmac courts, playgrounds and pitches inside; the cars stay outside, in long rows and on a deck (679,-4346).
+- **Backa Röd's north (1968 to 1971):** low slabs of cream panels round yards, seven slabs of eight floors with stacks of balconies behind grey louvres, four orange point blocks, sheds under grass roofs, white pavilions with pyramid roofs. Skälltorpsskolan (117,-4365) has a flat roof with thirteen rows of solar panels.
+- **The 2020s along Litteraturgatan:** one block all pink, its roof too (544,-4197), one in yellows (479,-4100), one plum brown (655,-4408).
+- **Litteraturtorget (430,-3960):** homes over shops, public rooms and a grocer round a paved square; a large parking deck east of it (638,-3950).
+- **Backa kyrka (861,-4107):** white plaster under a roof of green copper. The tower in the west has open arches for the bells and a low pyramid of slate with a cross, of 1927.
+
+**In the game:** area `sagengatan` in `pipeline/far_houses.py`, `src/buildings/districts/sagengatan.js`, `src/yards/far/sagengatan.js` (drawn by `src/features/far-yards.js`), and which way the garages look, `src/buildings/districts/north-lanes.js`. **Measured on the photo:** outlines, roofs, bays, courts, walks. **Guesses:** the heights of the raised yards, the houses by the square and both decks (from their shadows), the walls of the school and of the houses that no source describes, which toy stands where. Two blocks by the square (410,-3930; 385,-3915) were still being built in the photo and are left out.
+
+## The north end: Backadalen and Selma Lagerlöfs torg (x 0 to 1003, z -5150 to -4500)
+Read off the aerial photo of 2025, with the city's heights.
+- **The tall slabs by Backadalen (656,-5099; 722,-5059):** six to eight floors, the northernmost four, dark flat roofs, blue and white ends; between them and Litteraturgatan a car park of about 130 bays, nearly full at its northern end.
+- **East of Litteraturgatan (927,-4986):** six slabs of three floors under hipped roofs of blue-grey sheet, a garden or a balcony for each home on one side. Along the street two low parking decks (878,-5040; 888,-4935).
+- **Selma Lagerlöfs torg (920,-4730), from the 2010s on:** a large public house with solar cells (893,-4779), a small red-orange pavilion on the square, a shop with a car park and a strip of sedum on its roof (894,-4697), offices, a round tower of 18 m with sedum on top (946,-4695). Round it blocks of homes, many with parts of their roofs in brick red, one yellow (991,-4731), one pale blue (994,-4670).
+- **West of the street:** two long dark houses with a ridge (808,-4734; 786,-4681), five small blocks under sedum roofs, then the villas on the hill: orange, brown and grey tiles.
+
+**In the game:** area `backatop` in `pipeline/far_houses.py`, `src/buildings/districts/backa-top.js`, `src/yards/far/backa-top.js`. **Measured:** outlines, heights, colours of the roofs, bays and how many of them are taken. **Guesses:** every wall and window, and on which side the balconies are except on the six slabs. **Left out:** the cars on the shop's roof, the shapes of the villas' roofs (as the map has them), the yards inside the new blocks.
+
 ## The works in the west (x -800 to -500) and by the river (x 1240 to 1560), z -2720 to -2560
 Halls with flat or nearly flat grey roofs, three with a ridge (1480,-2668; 1551,-2652; the largest, 1245,-2588). Yards of asphalt.
 

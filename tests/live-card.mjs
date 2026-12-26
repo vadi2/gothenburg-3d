@@ -1,13 +1,13 @@
 // The card "Being built right now" (src/ui/live-card.js) and the pins on the city (src/ui/change-pins.js), with saved answers instead of GitHub and only the streets of the city. Build first (npm run build).
 // Usage: node tests/live-card.mjs [outDir]
-// run-all: 45 s, 3 GB
+// run-all: 200 s, 3 GB
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { today } from '../public/updates/feed.js';
-import { paceFrames, startUndrawn } from './lib/frames.mjs';
+import { gameReady, paceFrames, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -33,6 +33,7 @@ for (const [name, env, want] of [['when its last change was merged', { MERGED: '
   writeFileSync(join(dir, 'index.html'), plainPage);
   save(env); save(env);
   same(`the published page says once ${name}`, marks(), [want]);
+  same(`and the list next to it ${name}`, new Date(JSON.parse(readFileSync(join(dir, 'updates.json'), 'utf8')).built).toISOString(), want);
 }
 rmSync(dir, { recursive: true });
 const midnight = new Date().setHours(0, 0, 0, 0), list = () => [{ at: midnight + 3, agent: 'T07' }, { at: midnight + 2, agent: 'other' }, { at: midnight + 1, agent: 'T07' }, { at: midnight - 1, agent: 'T02' }];
@@ -84,7 +85,7 @@ async function visit({ published = true, closed = [pull(5, EVIL, 30)], status = 
     let real = window.fetch;
     Object.defineProperty(window, 'fetch', { get: () => { const now = real; return (...a) => { if (/github|updates\.json/.test(a[0]?.url ?? a[0])) window.__counted++; return now(...a); }; }, set: (f) => { real = f; } });
   });
-  const load = async () => { await page.goto(`http://localhost:${PORT}/?t=19.25&only=${only}`); await page.waitForFunction(() => window.__game?.ready, null, { timeout: 200_000 }); };
+  const load = async () => { await page.goto(`http://localhost:${PORT}/?t=19.25&only=${only}`, { waitUntil: 'commit' }); await gameReady(page); };
   await load();
   return { page, asked, errors, answers, load };
 }
@@ -96,6 +97,8 @@ const later = (page, minutes) => page.evaluate((ms) => { const { now: real } = D
 
 /** Seconds of the game, however slow this machine is. */
 const played = (page, s) => page.evaluate((end) => new Promise((r) => { let t = 0; window.__game.ctx.onUpdate((dt) => { t += dt; if (t > end) r(); }); }), s);
+/** Until it is so, or 20 s have gone: the check that follows says what is there instead. */
+const until = async (so) => { for (const t = Date.now(); !(await so()) && Date.now() - t < 20_000;) await new Promise((r) => { setTimeout(r, 50); }); };
 
 async function desktop() {
   const { page, asked, errors, answers, load } = await visit();
@@ -125,7 +128,7 @@ async function desktop() {
   answers.closed = [pull(7, 'Second new', 1), { ...pull(6, 'First new', 2), body: '' }, pull(5, EVIL, 30)];
   await later(page, 4);
   await page.waitForFunction(() => ![...document.querySelectorAll('#live-card li b')].some((b) => b.textContent === 'First new'), null, { timeout: 10_000 });
-  await page.waitForTimeout(1500);
+  await until(async () => (await rows(page))[2] === 'Trees');
   same('one that lost its pictures goes, and the next takes its place', await rows(page), ['Second new', EVIL, 'Trees']);
   const settled = asked.length;
   await page.waitForTimeout(1500);
@@ -180,20 +183,44 @@ async function unpublished() {
 
 async function phone() {
   const { defaultBrowserType, deviceScaleFactor, ...device } = pw.devices['Pixel 7'];
-  const { page, asked, errors, answers } = await visit({ ...device, reducedMotion: 'reduce', status: 403, headers: { 'access-control-expose-headers': 'retry-after', 'retry-after': '600' } });
+  const { page, asked, errors, answers } = await visit({ ...device, reducedMotion: 'reduce', only: 'roads,live-card,touch-controls,sky,sky-controls,audio,minimap,histories', status: 403, headers: { 'access-control-expose-headers': 'retry-after', 'retry-after': '600' } });
   await page.waitForSelector('#live-card .badge', { state: 'visible' });
   check('phone: a badge first, without pictures or questions', !(await page.locator('#live-card .card').isVisible()) && asked.join() === 'updates.json', asked.join(' '));
   const under = () => page.evaluate(() => {
     const b = document.querySelector('#live-card .badge').getBoundingClientRect();
-    return [...document.querySelectorAll('#touch button, #touch .stick, #touch .hint, #touch .around, #hud-card, #hud-menu, body > button, #sky-ui .sun i, #sky-ui .sun b, #sky-ui .more')].filter((e) => {
+    return [...document.querySelectorAll('#touch button, #touch .stick, #touch .hint, #touch .around, #hud-card, #hud-menu, body > button, #sky-ui .sun i, #sky-ui .sun b, #sky-ui .more, #histories .note')].filter((e) => {
       const r = e.getBoundingClientRect();
       return r.width && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom;
     }).map((e) => e.id || e.className).join(' ');
   });
+  check('phone: with all words of the menu, which take two lines', await page.locator('#hud-menu').evaluate((m) => m.offsetHeight > 60 && !!m.querySelector('[aria-pressed]')));
   same('the badge covers no control', await under(), '');
   await page.evaluate(() => window.__game.land(0, 0));
   await page.waitForSelector('#touch .sprint', { state: 'visible' });
   same('nor while riding', await under(), '');
+  // On the narrowest phones, with a long number: the clock where it waits, the first words of History, and the sun wherever it stands.
+  const size0 = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.evaluate(() => { document.querySelector('#live-card .badge').style.minWidth = '199px'; window.__game.ctx.sky.setTime(23); });
+  await played(page, 1);
+  same('nor the clock on a narrow phone', await under(), '');
+  await page.tap('#hud-menu button:text-is("History")');
+  await page.waitForSelector('#histories .note', { state: 'visible' });
+  same('nor the first words of History', await under(), '');
+  check('and these lie below the clock', await page.evaluate(() => document.querySelector('#histories .note').getBoundingClientRect().top >= document.querySelector('#sky-ui .sun i').getBoundingClientRect().bottom));
+  await page.tap('#hud-menu button:text-is("History")');
+  const suns = [];
+  for (let y = 50; y <= 230; y += 20) {
+    await page.evaluate((y) => {
+      const { ctx } = window.__game, { camera } = ctx, d = camera.position.clone().set(-0.4, 1 - 2 * y / innerHeight, 0.5).unproject(camera).sub(camera.position).normalize();
+      ctx.sky.sunDir = { x: d.x, y: d.y, z: d.z };
+    }, y);
+    await played(page, 0.8);
+    suns.push([await under(), await page.locator('#sky-ui .sun').evaluate((e) => e.getBoundingClientRect().left < 180)]);
+  }
+  same('nor the sun, wherever it stands', suns.filter(([on]) => on), []);
+  check('which goes into the sky below the badge', suns.at(-1)[1] && !suns[0][1], JSON.stringify(suns));
+  await page.setViewportSize(size0);
   await page.tap('#live-card .badge');
   await three(page);
   same('GitHub refuses: the list of the build', await rows(page), [EVIL, 'Trees', 'More trees']);
@@ -343,14 +370,13 @@ async function pins() {
   await both.page.evaluate(() => { Object.assign(window.__game.ctx.fly, { dist: 800, pitch: 1.4, yaw: 0, still: true }); });
   await played(both.page, 1);
   same('a dozen at most', await both.page.locator('#change-pins .pin:visible').count(), 12);
-  await both.page.waitForTimeout(700); // which have room for their words is looked at twice a second
   const words = await both.page.evaluate(() => { const all = window.__game.ctx.pinWords.map((b) => b.slice(0, 4)), wide = all.filter(([l, , r]) => r - l > 30);
     return { named: document.querySelectorAll('#change-pins .pin.named:not([hidden])').length, wide: wide.length, clash: wide.flatMap((a, i) => wide.slice(i + 1).filter((b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1])).length }; });
   check('some have room for their words, and no words lie on others', words.named >= 2 && words.wide === words.named && !words.clash, JSON.stringify(words));
   same('card and pins ask once', [both.asked.filter((u) => u === 'updates.json').length, both.asked.filter((u) => u.startsWith(API)).length], [1, 1]);
   await both.page.locator('#live-card header button').last().click();
   await later(both.page, 4);
-  await both.page.waitForTimeout(300);
+  await until(() => both.asked.filter((u) => u.startsWith(API)).length > 1);
   same('and the pins go on without the card', both.asked.filter((u) => u.startsWith(API)).length, 2);
   await both.page.context().close();
 

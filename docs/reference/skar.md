@@ -48,7 +48,7 @@ The colours of tiled roofs come from `public/data/roofs.json`; six that it misre
 
 **Guessed:** the walls of houses whose strip lies in the shade of trees; the flat roofed ones in the south; the colour of Skårs gård (the photo is black and white) and of the new gym; every wall of the station, the offices, the nurseries and
 the garages (only their roofs are seen from the air); all heights there are the map's.
-**Not done:** the copper bays, the round corner and the stone portals of Jakobsdalsgatan, rounded balcony fronts, windows in the gables of the terraces and in the dormers, the dormers on the east side of (2301, 1847), the stone frame of the school's entrance.
+**Not done:** the round corner of Jakobsdalsgatan and the carving on its portals, rounded balcony fronts, windows in the gables of the terraces and in the dormers, the dormers on the east side of (2301, 1847), the stone frame of the school's entrance.
 **Left alone on purpose:** the two houses at (2173, 1941) and (2188, 1878), which the city blurs in its aerial photo.
 - **Skårsskolan's long house** (2394, 1903; `pipeline/blocks/skar_school.py`): the western slope runs 3.3 m past the ridge and ends in a wall above the eastern one, except for 8 m at each end. *Measured*: outline and eaves (survey). *Seen* (photo of 2025): the line of the step,
   solar panels over most of the western slope, four grey vents. *Guess*: the slope (about 22 degrees, from the shadow of the step, some 2.6 m high) and that the wall above the step is brick without windows. The low house (2449, 1891) between the other two wings has two shallow slopes of blue-grey sheet, its ridge across; its walls are a guess.

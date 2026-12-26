@@ -96,7 +96,7 @@ Outlines from Overture Maps, heights and slopes from the corners of the roofs in
 | **-1528,-2848** to -1540,-2754; -1521,-2869, -1506,-2712, -1518,-2733, -1539,-2732, -1576,-2720; -1589,-2861, -1598,-2842 | Houses of two floors, 16 by 10 m, roofs of 3 degrees; the last two 7 degrees, low towards the garden. Hedges divide the gardens behind the five in the middle in two, so two homes each | Made |
 | **-1603,-2820**, -1566,-2810, -1613,-2794, -1571,-2784 | Four square houses round the crossing, two floors, 5 degrees, each pair falling away from the street between them | Made; that they hold flats, and their balconies, are a guess |
 | **-1502,-2866** to -1479,-2724 | Row along the main road: eight houses of three floors, 10 degrees, low towards the road, with links of two floors; blue strips on the garden side | Made; the blue is drawn as the fronts of balconies |
-| Between them | 26 garages, most joined to the house | Made; which way their gates face is seen by the drives and cars |
+| Between them | 26 garages, most joined to the house | Made; which way their gates face is seen by the drives and cars; how a gate looks is a guess |
 | Three shared gardens | Gravel paths, growing beds, two pits of sand, a dry stream of gravel between lawns, cold frames, beds under dark nets; copper-brown (beech) hedges round nearly every garden | Made; hedges and walls from the survey. What grows is not known |
 | **-1872,-2747** | House of 97 m in two parts along the wood, orange tiles, hipped at both ends, pale chimneys west of the ridge; two low stores north of it | Made; walls and balconies are a guess |
 | **-1392,-2838** | Large flat-roofed workplace across the main road, dark felt, six fields of solar panels, car parks on two sides | Made, all as high as its middle; brick is a guess |
@@ -121,6 +121,50 @@ x -1335 to -1000, z -3004 to -2642, behind the building market. Outlines from Ov
 **Places on the roofs:** the photo shows a roof up to 1.7 m north of its walls, more the higher it is; what stands on the roofs is set back by that. The hall at -997,-2908 lies across the border to T65's ground and is still two plain boxes.
 
 **Colours:** a photo taken from the air under a blue sky makes grey sheet look bluish, and the game's own sky adds the same blue once more. The roofs are therefore greyer in the code than the pixels are.
+
+## Both sides of Tuvevägen farther north
+x -2000 to -1000, z -3450 to -3000: 165 houses in place of boxes (`pipeline/beyond_edge.py`, strip `tuvevagen`, and two at the north end of `gulmarevagen`). Outlines from Overture Maps, heights and lower parts from the city's survey, everything on the roofs and in the yards off the aerial photo of 2025.
+- **Works:** 38 looks in `src/buildings/districts/tuvevagen-works.js`. West of the road a builders' yard, a workshop of two wings and a dealer in machines with a low office under a folded roof. East of it a shop with an annexe the map lacks, a hall 100 m long with a red north end, four low houses behind it. By the slanting street a brick goods station, a depot with containers up to three high, and seven long workshops.
+- **A shell of bare concrete** at -1425,-3017: walls and a floor without a roof, one floor high, rubble round it. The survey has no roof there; the 3 m are a guess, and the game closes it with a flat roof.
+- **Nineteen outlines left out** (`GONE`): containers, heaps, lorries and parked goods the map took for houses. **Ten houses added** (`pipeline/missing_houses.json`): the annexe, a villa at -1742,-3323, garages and sheds, all with a roof in the survey.
+- **Yards:** `src/yards/tuvevagen-works-yard.js` (284 cars, 522 containers, skips, packs), asphalt in `pipeline/asphalt_yards.py`. No bays are painted there. Machines of the dealer are drawn as skips.
+- **Villas** on the rock: walls by the game's own rule. For 18 houses the shape of the roof is read off the photo (`tuvevagen-villas.js`). The red villa on the wooded hill at -1275,-3086 has a turret, which is not built.
+- **The photo leans both ways here:** up to z about -3280 roofs lie north of their walls (3 m at a height of 5 to 10 m), beyond that south of them (3 m at 10 m). The fourth value in `HALLS` puts that right.
+- **Guessed:** walls other than the southern ones, doors, gates and windows.
+
+## The villas on the hill in Tuve
+x -3250 to -2000, z -3565 to -3200: 191 houses in place of boxes (`pipeline/beyond_edge.py`, strip `tuvevillas`): villas and their garages, sheds and porches. The height grid of the city ends at z -3568: a house beyond that stands on the wrong ground if it is in `buildings.json`, so what comes farther north belongs in `far-houses.json`.
+
+- **Outlines:** Overture Maps has the villas as plain rectangles that lie 1 to 6 m beside the real ones. They stand on the roof edges of the city's survey now, bays and steps included; some 45 garages, sheds and lower parts that Overture lacks come from there too (`from_survey()`).
+  Outlines of garages that fit stayed Overture's.
+- **Heights:** measured for 180. Sheds and garages count from 1 m up (1.8 m in the rest of the city): many here are dug into the slope. The other 11 are lower still or have no survey: they get 2.5 m. The garage at -3000,-3268 was 7.5 m high in the map; it gets the 2.7 m of the game's other garages, which puts its edge some 3 to 4 m above the lowest corner of its ground, where the survey has 3.6 m.
+- **Roofs:** shapes and colours off the aerial photo of 2025. Hip or gable is plain to see where one slope lies in the shade; for some 15 dark felt roofs it is a guess, and how steep they are is a guess for all.
+- **Left out, though the maps have them:** a lawn on a high wall at -3207,-3429, terraces and glass over them at -3239,-3319, -3074,-3274, -2941,-3299 and -2976,-3348, a covered pool at -3030,-3530 and a stack of wood at -3192,-3202.
+- **Guessed:** all walls, doors and windows.
+
+## The slabs and square houses below the wood
+
+x -2600 to -2230, z -2850 to -2712: 10 houses in place of boxes (`pipeline/beyond_edge.py`, strip `tuveslabs`; looks in `slatta-damm-north.js`). Five slabs with hipped ends, two of them in two steps, and two square houses; with two more of my square ones and T43's four
+in the west they are one group, all under brown-pink tiles. East of them a slab under orange tiles, a long row of garages, and a wide low house under dark sheet against the wood.
+
+- **Measured:** outlines and all heights. **Seen** (city's photo of 2025): roofs, and balconies on the south sides, on the orange slab on the west side. **Guessed:** all walls; brick, as T43 gave the western ones. No photo from the street was found.
+- **Left out:** a box at -2307,-2814 on worn ground, which the map has.
+
+## Low sheds in the slope
+
+Eaves of sheds and annexes are measured above the middle of their ground, so on a steep slope a shed 1 to 2 m high lay in the lawn with only its roof showing. `pipeline/low_floors.mjs` lifts 18 of them, and the villas at -1535,-3281 and -1817,-3174, so that 1.1 m of wall shows at the highest corner (a choice, not measured).
+The pale strip in the lawn at -3208,-3563 is no roof: between the ground of the city and that beyond it, along z -3565, is a gap through which one sees the sky. The ground is Team A's.
+
+## The villas in Tuve north of the height grid
+x -3250 to -2500, z -4004 to -3565: 356 houses in place of boxes, in `public/data/far-houses.json` (`python3 -I pipeline/far_houses.py data-raw public/data tuve`), looks in `src/buildings/districts/tuve-north.js`, and that no box stands there in `src/yards/far/tuve-north.js`.
+
+- **Outlines** as for the villas south of there. **The low houses in the east** (x -2920 to -2640, z -4000 to -3880) are joined by garages, and the city's survey has one roof for two or three of them. There each house is the rectangle of
+  Overture Maps, which has the true size, moved by up to 2.6 m to where it fits the survey (`chain()`), or the survey's own rectangle where it has one; what is left of the survey's roof is garages and covered places.
+- **Heights:** 352 measured; a garage or shed on the slope that comes out lower than 1.8 m gets 1.8 m. Two garages (-2897,-3922 and -3155,-3902) and two sheds (-2818,-3855 and -2665,-3824) are in the photo and on the map, but the survey has no roof there or one under 1 m: the garages get 2.8 m, the sheds 2.6 m.
+- **Roofs:** read one by one off the aerial photo of 2025. The nine low houses south of the street in the east have one slope, 0.9 m over 8 m in the survey, down to the garden. How steep the others are is a guess.
+- **Left out:** a deck at -3187,-3915 and a patio at -2938,-3892, white roofs of patios against the houses, and what the map takes for small houses at -3043,-3956 (walls without a roof), -3073,-3849 (beds), -2976,-3893, -2981,-3827 and -2705,-3918 (nothing there).
+- **Guessed:** all walls, doors and windows. A garage has its gate towards the nearest street.
+- **Missing, Team A's:** the western half of the street between the low houses, x -2940 to -2795 at z -3985 to -3945, and the short streets north of it at x -2850, -2790 and -2745.
 
 ## The works in the east, two slabs, the pre-school and the filling station
 Off the city's aerial photo of 2025, in `src/buildings/districts/slatta-damm-works.js` and `src/yards/slatta-damm-play.js`:
@@ -159,3 +203,12 @@ Read off the city's aerial photo of 2025 for each house in its own frame, in `sr
 - **Moved with the house:** most outlines here lie 0.5 to 1.5 m beside the survey's, in every direction. A roof is moved as far as its house, or it would stand free of the wall.
 - **Colours:** read off the photo from 15 m² up, and for smaller ones that are plainly white. Those in the shade of the rows get the grey of `src/features/canopies.js`. The awnings of the pre-school and one of the supermarket look like glass; they are sheet here.
 - **Solar panels** on seven more pieces of the chains (`PANELS` in `slatta-damm.js`), place and size off the same photo, and there the chimneys too; how high these are is a guess.
+
+## The rows at Håkansdal
+
+x -2110 to -1890, z -4412 to -4070, beyond the height grid: 54 homes with steep gables in ten rows, each joined to the next by a flat garage (`pipeline/far_houses.py`, area `tuverows`; looks in `tuve-north.js`; drives by `pipeline/tuve_drives.py`).
+
+- **Measured:** outlines (the map's lie on the roofs in the photo) and the heights of the homes and of 11 garages. The survey has no roof for the other 43 garages: they get 2.6 m, the middle height of those that both it and the map have.
+- **Seen** (city's photo of 2025): colours of the roofs, one red, a few brown, the rest nearly black; rows of roof windows; a drive of asphalt from each garage to its lane. The shadows of the gables give a slope of about 45 degrees.
+- **Guessed:** walls of pale boards, windows and doors. No photo from the street was found.
+- **Missing:** the lanes (Team A's). Four garages at the ends of lanes have no drive, because the map's lane stops before them.

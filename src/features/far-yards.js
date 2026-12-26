@@ -1,4 +1,4 @@
-// Asphalt, bays and parked cars round the estates where the city's own streets have ended (REAL in ../core/beyond-edge.js) and lawn or wood was: src/yards/far-yards-plan.js in the east, far-yards-south.js in the south. Laid on the hills of outskirts.js once these are there.
+// Asphalt, bays and parked cars round the estates where the city's own streets have ended (REAL in ../core/beyond-edge.js) and lawn or wood was: src/yards/far-yards-plan.js in the east, far-yards-south.js in the south, rya-yards.js in the west. Laid on the hills of outskirts.js once these are there.
 import { flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
@@ -6,18 +6,34 @@ import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY as EAST_
 import { BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
 import { FLATS_DECKS, FLATS_PLAY, FLATS_ROWS } from '../yards/far-yards-flats.js';
 import { DEALER_ROWS } from '../yards/far-yards-dealer.js';
+import { SCHOOL_PLAY, SCHOOL_ROWS } from '../yards/far-yards-school.js';
+import { TYNNERED_DECKS, TYNNERED_PLAY, TYNNERED_ROWS } from '../yards/far-yards-tynnered.js';
+import { VARVET_ROWS } from '../yards/far-yards-nya-varvet.js';
+import { QUAY_ROWS } from '../yards/far-yards-nya-varvet-quays.js';
 import { HILL_GRAVEL } from '../yards/far-yards-flats-ground.js';
 import { HILL_DECKS, HILL_PLAY, HILL_ROWS } from '../yards/far-yards-hill.js';
 import { GRAVEL as BARRACKS_GRAVEL, KVIBERG_ROWS, WORKS_ROWS, WORKS_THINGS } from '../yards/kviberg-yards.js';
-import { PAVED as KORTEDALA_PAVED, SITE, GRAVEL as KORTEDALA_GRAVEL, ROWS as KORTEDALA_ROWS, YARDS as KORTEDALA_YARDS } from '../yards/kortedala-yards.js';
+import { PAVED as KORTEDALA_PAVED, SITE, GRAVEL as KORTEDALA_GRAVEL, ROWS as KORTEDALA_ROWS, SQUARE_DECK, TOWER_ROWS, YARDS as KORTEDALA_YARDS } from '../yards/kortedala-yards.js';
+import { FIELDS, GARDEN_GRAVEL, GARDEN_ROWS, GARDEN_YARDS } from '../yards/kortedala-allotments.js';
+import { GROUND_COURTS, GROUND_GRAVEL, GROUND_LINES, GROUND_PLAY, GROUND_ROWS, GROUND_THINGS, GROUND_YARDS } from '../yards/kviberg-grounds.js';
 import { BASIN, PATTERN, WALLS } from '../yards/kortedala-torg.js';
+import { farCemeteries } from '../yards/far-cemeteries.js';
+import { farParks } from '../yards/far-parks.js';
 import { ROW_LANES, ROW_TERRACES } from '../yards/kviberg-rows.js';
+import { RYA_YARDS } from '../yards/rya-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { HILLS_COURTS, HILLS_PLAY } from '../yards/brunnsbo-hills.js';
+import { ROW_WALLS } from '../yards/brunnsbo-rows.js';
 import { boardLook, grain } from '../core/board-look.js';
 import { model } from './street-models.js';
+import { BAYS } from '../yards/hospital-ways.js';
+import { UTBY_ROWS } from '../yards/utby-yards.js';
 import { SORTS, build } from '../yards/play-models.js';
 import { streetMaterial } from './outskirts.js';
+import { COURT_PHOTOS, courtPhoto } from '../yards/court-photos.js';
+import { far } from '../yards/far.js';
+import { GAMLESTADEN_LINES, GAMLESTADEN_RINGS } from '../yards/gamlestaden-north-yards.js';
 
 const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
 const SIDE = 5;                  // m: no triangle has a longer side, so that they follow the ground
@@ -27,8 +43,17 @@ const STEP = 0.5;                // m: what a bike does not get over
 const THIN = 0.3;                // m: a post, which does not stop the camera
 const PIECES = 3, FLAT = 0.02;   // of a line of 5 m, where the ground bends by more than FLAT m: in one piece its middle sinks into the asphalt on a crest
 const CLEAR = 2.5;               // m beside a yard without a tree
-const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...KORTEDALA_YARDS, ...ROW_LANES], PAVED = [...KORTEDALA_PAVED, ...ROW_TERRACES], COURTS = [...EAST_COURTS, ...SOUTH_COURTS], PLAY = [...EAST_PLAY, ...FLATS_PLAY, ...HILL_PLAY], GRAVEL = [...BARRACKS_GRAVEL, ...KORTEDALA_GRAVEL, ...HILL_GRAVEL];
+const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...KORTEDALA_YARDS, ...ROW_LANES], PAVED = [...KORTEDALA_PAVED, ...ROW_TERRACES], COURTS = [...EAST_COURTS, ...SOUTH_COURTS], PLAY = [...EAST_PLAY, ...FLATS_PLAY, ...HILL_PLAY, ...SCHOOL_PLAY, ...TYNNERED_PLAY], GRAVEL = [...BARRACKS_GRAVEL, ...KORTEDALA_GRAVEL, ...HILL_GRAVEL];
+COURTS.push(...HILLS_COURTS); PLAY.push(...HILLS_PLAY); // north of Brunnsbo
+YARDS.push(...GARDEN_YARDS); GRAVEL.push(...GARDEN_GRAVEL.map((ring) => [ring])); // the allotments of Kortedala
+YARDS.push(...GROUND_YARDS); GRAVEL.push(...GROUND_GRAVEL); COURTS.push(...GROUND_COURTS); PLAY.push(...GROUND_PLAY); // the pitches at Kviberg
+YARDS.push(...RYA_YARDS); // in the west
+const MOWN = { putting: '#7d8f50', teeing: '#6c8043', fairway: '#647a3e', roughgrass: '#968c5c', bunker: '#d6ccb4' }; // the golf course: as in pitches.js, with its long grass and its sand
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
+// The places that have a file of their own. New ones go there, not into the lists above
+for (const [list, name] of [[YARDS, 'YARDS'], [PAVED, 'PAVED'], [COURTS, 'COURTS'], [GROUND_LINES, 'LINES'], [GRAVEL, 'GRAVEL'], [PLAY, 'PLAY'], [EAST_BLOCKS, 'BLOCKS']]) list.push(...far(name));
+RINGS.push(...GAMLESTADEN_RINGS); GROUND_LINES.push(...GAMLESTADEN_LINES.map((rings) => ['#d9dbd4', ...rings])); // of Gamlestaden's courts and play yards
+export { COURTS, GRAVEL, PAVED, YARDS }; // for the test
 
 export default {
   name: 'far-yards',
@@ -36,19 +61,23 @@ export default {
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
     const outlines = new Grid(40);
-    for (const rings of [...YARDS, ...GRAVEL, ...[...COURTS, ...PAVED, SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
+    for (const rings of [...YARDS, ...GRAVEL, ...FIELDS.map((ring) => [ring]), ...[...COURTS, ...PAVED, SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
       const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))), { minx, minz, maxx, maxz } = ringBounds(xz);
       outlines.insert({ xz, holes }, minx, minz, maxx, maxz);
     }
     const on = (x, z) => outlines.at(x, z).some((o) => pointInRing(x, z, o.xz) && !o.holes.some((h) => pointInRing(x, z, h)));
     /** Outskirts asks this before it plants a tree, yards.js before a bush. */
     ctx.farPaved = (x, z) => [[0, 0], [CLEAR, 0], [-CLEAR, 0], [0, CLEAR], [0, -CLEAR]].some(([a, b]) => on(x + a, z + b));
+    const toys = new Grid(8); // what one plays on, with room for a trunk
+    for (const [sort, x, z] of PLAY) { const r = SORTS[sort].body + 0.4; toys.insert([x, z, r], x - r, z - r, x + r, z + r); }
+    ctx.farPlayAt = (x, z) => toys.at(x, z).some(([a, b, r]) => Math.hypot(a - x, b - z) < r);
     const boards = boardLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true }));
     const gravel = ctx.materials.cover(new ctx.THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'gravel');
+    const courts = [courtMaterial(ctx, 1), courtMaterial(ctx, 2)]; // the second for what lies on the first
     ctx.later('far-yards', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
       if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
-      await add(draw(ctx, boards, gravel));
+      await add(draw(ctx, boards, gravel, courts, await farCemeteries(ctx), await farParks(ctx)));
       ctx.stats.farYards = YARDS.length;
     }, { standard: true });
     let housed = false; // the houses under the decks have come
@@ -60,15 +89,26 @@ export default {
       const jobs = ROWS.map((row) => [ground, row, on]);
       const cover = (deck) => { // a house of cars, with more of them on its roof
         if (!housed) return;
-        const ring = flatToXZArray(flat(deck.ring)), level = (deck.floor ?? Math.min(...deck.ring.map(([x, z]) => ctx.heightAt(x, z)))) + deck.high - PARAPET;
+        const ring = flatToXZArray(flat(deck.ring)), level = (deck.floor ?? Math.min(...deck.ring.map(([x, z]) => ctx.farGround(x, z)))) + deck.high - PARAPET;
         const roof = Object.create(ctx, { groundAt: { value: () => level - LIFT + 0.02 }, blockedAt: { value: () => false }, postAt: { value: null }, trees: { value: null } }); // the house under it is no obstacle
         for (const row of deck.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, ring)]);
       };
       cover(DECK);
       for (const row of [...SOUTH_ROWS, ...KVIBERG_ROWS, ...KORTEDALA_ROWS, ...WORKS_ROWS, ...FLATS_ROWS]) jobs.push([ground, row, on]); // last, new ones at the very end: so all others keep their cars
       [...FLATS_DECKS, ...HILL_DECKS].forEach(cover);
-      for (const row of [...HILL_ROWS, ...DEALER_ROWS]) jobs.push([ground, row, on]);
+      for (const row of [...HILL_ROWS, ...DEALER_ROWS, ...TOWER_ROWS]) jobs.push([ground, row, on]);
+      cover(SQUARE_DECK);
+      for (const row of [...VARVET_ROWS, ...SCHOOL_ROWS]) jobs.push([ground, row, on]);
+      TYNNERED_DECKS.forEach(cover);
+      for (const row of TYNNERED_ROWS) jobs.push([ground, row, on]);
+      for (const row of GARDEN_ROWS) jobs.push([ground, row, on]);
+      for (const row of GROUND_ROWS) jobs.push([ground, row, on]);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
+      for (const row of [...BAYS, ...UTBY_ROWS]) jobs.push([ground, row, on]); // after all of those above
+      for (const row of QUAY_ROWS) jobs.push([ground, row, () => true]); // their asphalt is in car-parks.json, not among the outlines here
+      const listed = jobs.length;
+      for (const row of far('ROWS')) jobs.push([ground, row, on]);
+      far('DECKS').forEach(cover);
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel
         const before = cars.length;
@@ -83,7 +123,7 @@ export default {
             paintLine(there, found, x + lx * from, z + lz * from, x + lx * to, z + lz * to, floor);
           }
         }
-        const made = fillBays(there, { bays, full: full / 100, on, floor }, cars, pick, found, rng(5600 + i));
+        const made = fillBays(there, { bays, full: full / 100, on, floor }, cars, pick, found, rng(i < listed ? 5600 + i : Math.round(x0 * 7919 + z0 * 104729))); // by its place, so that a new file changes no other's cars
         if (there !== ground) for (let c = before; c < cars.length; c++) cars[c].onRoof = true; // at a height of their own, not on the ground
         stats.bays += made.bays; stats.cars += made.cars;
         yield;
@@ -94,17 +134,30 @@ export default {
 };
 
 /** The yards in the asphalt of the streets there, and the courts in their colours. */
-function draw(ctx, boards, gravel) {
+function draw(ctx, boards, gravel, courts, cemeteries, park) {
   const { THREE } = ctx, group = new THREE.Group(), high = ctx.terrain.drawnAt;
   group.name = 'far-yards';
   const lay = (name, flats, lift, material, attribute) => {
-    const pos = [], own = [];
-    for (const [rings, value] of flats) for (const [x, , z] of cut(triangulateRings(rings, 0))) { pos.push(x, high(x, z) + lift, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); }
+    const pos = [], own = [], photo = [], index = [];
+    for (const [rings, value, kind = 0] of flats) {
+      const known = new Map(); // triangles share their corners: 38 MB less for the asphalt
+      for (const [x, , z] of cut(triangulateRings(rings, 0))) {
+        const key = `${x} ${z}`;
+        let i = known.get(key);
+        if (i === undefined) {
+          known.set(key, i = pos.length / 3);
+          pos.push(x, high(x, z) + lift, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); photo.push(kind);
+        }
+        index.push(i);
+      }
+    }
     const g = new THREE.BufferGeometry(), nor = new Float32Array(pos.length);
     for (let i = 1; i < nor.length; i += 3) nor[i] = 1;
+    g.setIndex(index);
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute(attribute, new THREE.Float32BufferAttribute(own, 3));
+    if (courts.includes(material)) g.setAttribute('photo', new THREE.Uint8BufferAttribute(photo, 1));
     g.computeBoundingSphere();
     const mesh = new THREE.Mesh(g, material);
     mesh.name = name;
@@ -112,13 +165,16 @@ function draw(ctx, boards, gravel) {
     mesh.receiveShadow = true;
     group.add(mesh);
   };
+  const paths = (loose) => cemeteries.filter(({ gravel: g }) => g === loose).flatMap((c) => c.paths);
   const over = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }; // the streets have twice as much
-  lay('far-yards-asphalt', YARDS.map((rings) => [rings.map(flat), [0, 0, 0]]), LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
-  lay('far-yards-courts', COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray()]), COURT, new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'color');
+  lay('far-yards-asphalt', [...YARDS.map((rings) => rings.map(flat)), ...paths(0)].map((rings) => [rings, [0, 0, 0]]), LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
+  const mown = (sand) => park.ground.filter(([surface]) => (surface === 'bunker') === sand).map(([surface, ...rings]) => [rings, new THREE.Color(MOWN[surface]).toArray(), courtPhoto(MOWN[surface])]);
+  lay('far-yards-courts', [...COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), ...mown(true)], COURT, courts[0], 'color');
   lay('far-yards-paving', PAVED.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color');
   const stone = new THREE.Color('#8c796d').toArray(), worn = (x, z) => stone.map((c) => c * (1 + 0.09 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) + 0.07 * Math.sin(z * 0.17 + x * 0.05))); // driven paler here and there
-  lay('far-yards-gravel', [...GRAVEL.map((rings) => [rings.map(flat), worn]), [[flat(SITE[1])], new THREE.Color(SITE[0]).toArray()]], COURT, gravel, 'color');
-  lay('far-yards-rings', RINGS.flatMap(([colour, ...band]) => sectors(...band).map((ring) => [[flat(ring)], new THREE.Color(colour).toArray()])), COURT + 0.02, new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 'color');
+  lay('far-yards-gravel', [...[...GRAVEL.map((rings) => rings.map(flat)), ...paths(1), ...park.paths].map((rings) => [rings, worn]), [[flat(SITE[1])], new THREE.Color(SITE[0]).toArray()]], COURT, gravel, 'color');
+  lay('far-yards-lawns', mown(false), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'lawn'), 'color');
+  lay('far-yards-rings', [...RINGS.flatMap(([colour, ...band]) => sectors(...band).map((ring) => [colour, ring])), ...GROUND_LINES].map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), COURT + 0.02, courts[1], 'color');
   for (const [i, layer] of PATTERN.entries()) {
     const plain = new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2 - i, polygonOffsetUnits: -4 - 2 * i });
     lay(`far-yards-pattern-${i}`, layer.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT + 0.015 * (i + 1), i < 3 ? ctx.materials.cover(plain, 'granite-slabs') : plain, 'color'); // the last: what grows
@@ -137,6 +193,34 @@ function draw(ctx, boards, gravel) {
   return group;
 }
 
+/** The courts: each corner's colour, and over it the photo that its attribute `photo` names, a place in COURT_PHOTOS. */
+function courtMaterial(ctx, above) {
+  const skin = ctx.materials.use(COURT_PHOTOS, { pick: 'court' });
+  const material = new ctx.THREE.MeshLambertMaterial({ name: 'far-yards-courts', vertexColors: true, polygonOffset: true, polygonOffsetFactor: -above, polygonOffsetUnits: -2 * above });
+  material.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, skin.uniforms);
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float photo;\nvarying vec2 vPlace; flat varying float vPhoto;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPlace = position.xz; vPhoto = photo;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec2 vPlace; flat varying float vPhoto;\n${skin.glsl}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      Photo skin = PHOTO_NONE;
+      {
+        vec2 px = dFdx(vPlace), py = dFdy(vPlace);
+        diffuseColor.rgb *= 1.0 + 0.06 * sin(vPlace.x * 0.13 + 2.0 * sin(vPlace.y * 0.071)) * sin(vPlace.y * 0.11 + 2.0 * sin(vPlace.x * 0.053)); // slow changes of tone, as on the pitches: pitches.js
+        if (photoOn > 0.0 && max(dot(px, px), dot(py, py)) < 0.12) {
+          skin = courtPick(int(vPhoto + 0.5), vPlace, px, py);
+          diffuseColor.rgb *= mix(vec3(1.0), skin.tint, photoOn);
+          skin.tilt *= photoOn; skin.occlusion = mix(1.0, skin.occlusion, photoOn);
+        }
+      }`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = photoBend(normal, mat3(viewMatrix) * vec3(1.0, 0.0, 0.0), mat3(viewMatrix) * vec3(0.0, 0.0, 1.0), skin.tilt);')
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= skin.occlusion;');
+  };
+  return material;
+}
+
 /** A band round (x, z) from radius r to R in pieces of about 20 degrees. */
 function sectors(x, z, r, R, from, to) {
   const n = Math.ceil((to - from) / 20), at = (i, s) => { const a = (from + ((to - from) * i) / n) * Math.PI / 180; return [x + s * Math.cos(a), z + s * Math.sin(a)]; };
@@ -146,7 +230,7 @@ function sectors(x, z, r, R, from, to) {
 /** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. */
 function standing(ctx, material) {
   const { THREE } = ctx, high = ctx.terrain.drawnAt, posts = [];
-  const parts = [...EAST_BLOCKS, ...SOUTH_BLOCKS, ...WALLS, ...WORKS_THINGS].map(([x, z, long, wide, tall, turn, colour, lift]) => {
+  const parts = [...EAST_BLOCKS, ...SOUTH_BLOCKS, ...WALLS, ...WORKS_THINGS, ...ROW_WALLS, ...GROUND_THINGS].map(([x, z, long, wide, tall, turn, colour, lift]) => {
     const foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), y = high(x, z) + LIFT;
     if (lift === undefined && long < THIN) posts.push({ x, z });
     else if (lift === undefined && tall > STEP) ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark');

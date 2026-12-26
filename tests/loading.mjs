@@ -6,7 +6,8 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { paceFrames, startUndrawn } from './lib/frames.mjs';
+import { featuresFor } from './lib/features.mjs';
+import { gameReady, paceFrames, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -34,10 +35,9 @@ async function open(query, before) {
   await paceFrames(page);
   await startUndrawn(page);
   await before?.(page);
-  await page.goto(`http://localhost:${PORT}/${query}`);
+  await page.goto(`http://localhost:${PORT}/${query}`, { timeout: 540_000 }); // the whole page: some look at the loading screen at once
   return { page, errors, requests, said };
 }
-const isReady = (page) => page.waitForFunction(() => window.__game?.ready, null, { timeout: 400_000 });
 const shown = (page) => page.evaluate(() => getComputedStyle(document.getElementById('loading')).opacity !== '0' && !document.getElementById('loading').classList.contains('done'));
 
 // ---------- The whole city, with its clock running.
@@ -57,7 +57,7 @@ if (part !== 2) {
     window.__onCanvas = 0;
     renderer.render = function (...rest) { if (!this.getRenderTarget() && timings.tidy === undefined) window.__onCanvas++; return render.apply(this, rest); };
   });
-  await isReady(page);
+  await gameReady(page);
   const bar = await page.evaluate(() => window.__bar);
   check('the bar never goes back and gets to the end', bar.every((v, i) => !i || v >= bar[i - 1]) && bar.at(-1) === 100, [...new Set(bar)].join(' '));
   const largest = Math.max(...bar.map((v, i) => v - (bar[i - 1] ?? 0)));
@@ -144,7 +144,7 @@ if (part !== 1) {
   });
   {
     const { page, errors, said } = await open(`?t=13&only=${FEW},buildings`, async (p) => { await fast(p); await p.route('**/data/roofs.bin', () => {}); await p.route('**/data/roofs.json', () => {}); });
-    await isReady(page);
+    await gameReady(page);
     check('a file that never comes does not keep the game from starting', !(await shown(page)) && !errors.length, errors.join());
     check('and houses without roof colours are still there', await page.evaluate(() => window.__game.ctx.buildings?.data.length > 1000));
     check('and the console says which', said.some((t) => /roofs\.(bin|json)/.test(t)), said.filter((t) => /loading|roofs/.test(t)).join(' | '));
@@ -155,10 +155,10 @@ if (part !== 1) {
       let game;
       Object.defineProperty(window, '__game', { get: () => game, set(g) { game = g; g.ctx.onUpdate(() => { throw new Error('on purpose'); }); g.ctx.onUpdate(() => { window.__later = (window.__later ?? 0) + 1; }); } });
     }));
-    await isReady(page);
+    await gameReady(page);
     check('a feature that fails in every frame does not keep the game from starting', !(await shown(page)));
     const turns = () => page.evaluate(() => [window.__later, window.__game.ctx.renderer.info.render.frame]), was = await turns();
-    await page.waitForTimeout(2000);
+    await page.waitForFunction(([later, drawn]) => window.__later > later + 1 && window.__game.ctx.renderer.info.render.frame > drawn + 1, was, { timeout: 60_000 }).catch(() => {}); // the check says it
     const now = await turns();
     check('nor stops the picture or the features after it', now.every((v, i) => v > was[i] + 1), `${was} -> ${now}`);
     check('and is reported, once', errors.length === 1 && /on purpose/.test(errors[0]), errors.join());
@@ -176,7 +176,7 @@ if (part !== 1) {
         } });
       });
     });
-    await isReady(page);
+    await gameReady(page);
     const gone = said.filter((t) => t.includes('started without waiting'));
     check('what never gets done is waited for once, and named', gone.length === 1 && gone[0].endsWith(': stuck'), gone.join(' | '));
     const late = await page.evaluate(() => window.__game.errors.join());
@@ -199,17 +199,19 @@ if (part !== 1) {
         } });
       });
     });
-    await isReady(page);
+    await gameReady(page);
     const { errors, slow, told, background } = await page.evaluate(() => ({ errors: window.__game.errors, slow: window.__slow, told: window.__told, background: window.__game.ctx.timings.background }));
     const apart = told[1] - told[0]; // the game looks once a second, so 10 s by this clock. One after the other it would be a minute of silence each
     check('early work that never gets done is given up once, together, and nothing else with it', errors.length === 2 && slow && apart < 30_000 && background < 200_000 && !said.some((t) => t.includes('started without waiting')), JSON.stringify([errors, slow, Math.round(apart), background, said.filter((t) => t.startsWith('[loading]'))]));
     await page.context().close();
   }
   {
-    const { page, said } = await open('?ride&x=1900&z=3400&t=13', (p) => p.route(/data\/(bedrock|cemetery-hedges)\./, (r) => r.abort()));
-    await isReady(page);
-    const { yards, errors } = await page.evaluate(() => ({ yards: window.__game.ctx.stats.yards, errors: window.__game.errors }));
-    check('two small files are missing: the yards are laid out without them, and at once', yards?.rows > 1000 && !yards.rock && !errors.length && !said.some((t) => t.includes('started without waiting')), JSON.stringify([yards, errors]));
+    // All but large things that yards and graves can do without: the whole city would take a minute longer.
+    const apart = /^(people|cyclists|outskirts|landmarks-.*|tunnel-mouths|boats|audio|shops|rya-.*|savenas-.*|eastern-estates|far-yards|kviberg-barracks|beyond-rails|terrain-(tall-)?grass|terrain-undergrowth)$/;
+    const { page, said, errors: thrown } = await open(`?ride&x=1900&z=3400&t=13&only=${featuresFor((name) => !apart.test(name))}`, (p) => p.route(/data\/(bedrock|cemetery-hedges)\./, (r) => r.abort()));
+    await gameReady(page);
+    const { yards, graves, errors } = await page.evaluate(() => ({ yards: window.__game.ctx.stats.yards, graves: window.__game.ctx.stats.graves, errors: window.__game.errors }));
+    check('two small files are missing: the yards and graves are laid out without them, and at once', yards?.rows > 1000 && !yards.rock && graves?.graves > 1000 && !graves.hedges && !errors.length && !thrown.length && !said.some((t) => t.includes('started without waiting')), JSON.stringify([yards, graves, errors, thrown]));
     await page.context().close();
   }
   for (const [what, spoil] of [
@@ -230,7 +232,7 @@ if (part !== 1) {
     await page.screenshot({ path: `${out}/failed.png` });
     broken = false;
     await again.click();
-    await isReady(page);
+    await gameReady(page);
     check('and trying again helps', !(await shown(page)));
     await page.context().close();
   }

@@ -6,7 +6,7 @@
 import { findLanes } from '../buildings/garage-lanes.js';
 import { housesAcross } from '../buildings/houses-across.js';
 import { flatToXZArray } from '../core/geo.js';
-import { heightField } from '../core/height-field.js';
+import { heightField, onGrid } from '../core/height-field.js';
 import { loadPassages } from './passages.js';
 import { colourRoofs } from '../buildings/roof-colours.js';
 import { settleHeights } from '../buildings/classify.js';
@@ -22,12 +22,13 @@ export default {
   order: 10,
   async init(ctx) {
     const { THREE } = ctx;
+    const farLanes = ctx.load('far-lanes').then(({ lanes }) => lanes, (err) => { console.warn('[buildings] no lanes for the garages farthest out:', err.message); return []; }); // asked for now, so that it does not hold up the houses
     const { buildings } = await ctx.load('buildings');
     await ctx.load('roofs').then((roofs) => colourRoofs(buildings, roofs), (err) => console.warn('[buildings] no roof colours:', err.message)); // houses without them are still houses
     const passages = await loadPassages(ctx);
     ctx.progress('Building the houses');
     settleHeights(ctx, buildings);
-    await ctx.load('roads').then(({ segments }) => findLanes(buildings, segments), (err) => console.warn('[buildings] no streets for the garages:', err.message)); // they open at either end then
+    await Promise.all([ctx.load('roads'), farLanes]).then(([{ segments }, far]) => findLanes(buildings, segments, far), (err) => console.warn('[buildings] no streets for the garages:', err.message)); // they open at either end then
     // Colliders (outer ring only; passages.js opens the courtyards and gateways).
     for (const b of buildings) if (!b.open) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
 
@@ -71,6 +72,8 @@ export default {
     ctx.scene.add(group);
 
     const { cols, rows, cell, x0, z0, h, fine } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h, fine } : null;
+    // Across the edge of the height grid the ground is another one later on, up to 2 m lower: the walls go down to it.
+    if (grid) for (const b of buildings) if (b.r[0].some((v, i, r) => i % 2 === 0 && !onGrid(grid, v / 10, -r[i + 1] / 10))) b.deep ??= 3;
     const runs = new Map(); // building index -> the streets through it
     buildings.forEach((b, i) => { const e = passages.byBuilding.get(b); if (e?.runs.length) runs.set(i, e.runs); });
     const landmarks = [...(ctx.modelled ?? []), ...(ctx.openSites ?? [])]; // no longer in the list, but no door may open onto their walls

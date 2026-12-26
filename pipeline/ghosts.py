@@ -30,6 +30,7 @@ KEEP = {(-5380, -7846), (-31752, -37641), (-31617, -36634), (-29711, -36370), (-
 
 # Not on that list, because the city's base map still has them, but gone in its photo of 2025.
 GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
+        (2770, -10961), (-1844, -6237), (1043, -7874),  # Vasaparken along Engelbrektsgatan and beside the round library: lawn; Storgatan 1's yard: hedges and seats
         (7059, -21529),  # Chalmers' "Linsen": an older outline of the glass house, over the paving of the court
         (7197, -20354),  # a shed by the lecture halls: only the lane in 2025
         (3878, -24445),  # a part of Guldhedskyrkan drawn a second time
@@ -46,7 +47,13 @@ GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
         (-7170, -18875),  # by Slottsskogsledet: bare earth and two bushes
         (-11599, -26236),  # a small round house by the big pond in Slottsskogen: a path in 2021, tables in 2025
         (-19279, -27521), (-19133, -27484), (-19254, -27396), (-19199, -27508),  # four sheds in the park's work yard, gone in 2025: src/features/landmarks/park-yard.js has what stands there
+        (5212, 22704), (8014, 24262),  # in Brunnsbo: a paved bay for a car, a lawn
         }
+GONE |= {  # T65
+        (19302, -22555), (12091, -22980),  # Krokslätt: the shadow of a mast on the paving in front of a hall, and that of a house in its yard
+        (13593, -22624),  # a garden with a tree there
+        (17318, -17562), (17459, -17420), (17504, -17408), (17410, -17455),  # huts where the hotel's tower stands now: src/features/landmarks/the-book.js
+}
 # Outlines of something open that people walk through: a white frame of timber in front of Chalmers.
 OPEN = {(4929, -19969)}
 

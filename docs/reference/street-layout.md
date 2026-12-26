@@ -16,8 +16,12 @@ Lengths are for the whole city.
 | Single streets and paths that lie elsewhere on the aerial photo of 2025, or are not there | 26 places so far | `pipeline/seen_streets.py`, a list to add to |
 | Meeting places of the on-demand minibus were drawn as bus stops with a shelter | 27 | Done: `pipeline/flex_stops.py` |
 | Every street that OpenStreetMap says nothing about had pavements, also where garden walls and hedges stand at the kerb | 52 km of street side on 269 streets | Done: `pipeline/no_pavements.py` asks the survey. Where it finds no pavement and the map says yes or no, the map agrees over 93% of the length |
-| Pavements were 2.1 m wide everywhere outside the inner city, whatever was built | 271 km of street side measured, most of it about 1.5 m | Done: `pipeline/pavement_widths.py`, one width for each side from junction to junction. The pavement ends where a cycle path is drawn along a good part of it. The rest has no far edge in the survey, or one that jumps about, and keeps the 2.1 m |
+| South of z 4141 in Mölndal (x 500 to 3380) and by Gruvgatan (x -1480 to -950) streets were ribbons of one colour without pavements, and the bridges over the E6 and Mölndalsån were missing | 73 km of streets and paths | Done, 26 December: `pipeline/beyond_edge_streets.py molndal gruvgatan`, with the E6 as a real street. A guess: Gunnebogatan is 7.8 to 8 m wide on its bridge, for the city's photo ends before it |
+| Pavements were 2.1 m wide everywhere outside the inner city, whatever was built | 277 km of street side measured, most of it about 1.5 m | Done: `pipeline/pavement_widths.py`, one width for each side from junction to junction. The pavement ends where a cycle path is drawn along a good part of it. The rest has no far edge in the survey, or one that jumps about, and keeps the 2.1 m |
 | Busways and bus lanes with asphalt of their own were driveways, 4 m wide, for anybody | 40 km, 23 of them on tram tracks | Done: `pipeline/busways.py` marks them, and gives the 6 km that lie between kerbs their width, or less where the drawn line runs nearer to one of them. No buses drive there yet: `traffic.js` leaves out the class `service` |
+| Lanes for both directions of about 3 m, between gardens and in the woods, were 6.5 m wide and had pavements | 22 pieces, 2 km; 7 km of pavement beside 55 pieces of up to 4 m | Done: `street_widths.py` took so little for a wrong measurement, and `no_pavements.py` needed a garden wall at the kerb. Where the map says anything about a side of such a lane, it has no pavement there for more than 90% of the length |
+| Some edges of carriageways have no code in the survey (46 km), and were skipped: Linnégatan's eastern carriageway was 11 m wide for 5.5, for the tram's bed counted too | 109 pieces, 12 km; by 1 m and more on 63, 6.3 km. 17 pieces, 1.2 km, lay 0.8 to 1.5 m off the middle | Done: `Edges` in `street_widths.py` counts them, unless another line lies before them |
+| Streets that have the right width but still lie 0.7 m and more off the middle: they kept their place because their width came from the walls, because the offset changes along the way, or because one wall stood in the way at one place | 252 pieces, 23 km | Done for 81 pieces, 10 km: `street_middles.py` measures the offset place by place, and only where the street is as wide as it usually is. 43 lay-bys went, which were only the strip between such a street and its kerb. The rest are mostly parking bays, tram beds and streets with kerbs at a few places only |
 | Extra lanes before junctions and signals are missing | not measured | Open |
 
 How complete OpenStreetMap is here, by length: `lanes` on 82% of secondary, 67% of tertiary, 28% of unclassified and 7% of residential
@@ -31,7 +35,8 @@ the kerb lines have to give the width elsewhere.
 - `osm_ways.json`: ways with all their tags, which Overture leaves out.
 - `kerbs.json`: the lines of `kommunikation.shp` in the base map (CC0). They agree with the aerial photo to about 0.3 m. By the first four
   digits of `obkod`: 3066 edge of a carriageway, 3071 of a footpath, 3072 of a cycle path. Probably 3067 is a traffic island and 3068 a car
-  park or yard: guessed from the map, not documented.
+  park or yard: guessed from the map, not documented. 1611 lines have none (`0`): edges of carriageways, by the aerial photo
+  of 2025, but not where a bay or a path lies before them.
 
 ## Streets in `roads.json`
 

@@ -10,13 +10,18 @@ import { openPassages } from './passages.js';
 import { levelTracks } from './tram-decks.js';
 import { AS_IS, BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
 import { isLattice } from './lattice-place.js';
-import { findHoles } from './holes.js';
+import { findHoles, STREETS } from './holes.js';
+import { tiltDecks } from './tilt.js';
+import { roadWidth } from '../core/road-width.js';
 
 const STEP = 3;          // m between deck samples
 export const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor
 export const STEP_DOWN = 1;     // a floor further than this below you is one to fall down to, not to ride on to
+const BEND = 0.6;        // m: how far the round end of a piece fills the wedge to the next one at its full width
 const EDGE = 0.5;        // forgiveness beyond the railing, so tight corners on narrow footbridges don't trap a bike
 export const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
+/** Decks with a crossfall where they are low (tilt.js): ramps for cars. */
+export const leans = (d) => d.land && !d.rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway';
 // slope at the start, height it levels out at, and how far inland the climb starts
 const CANAL = { slope: 0.12, top: 1.8, inland: 0, reach: 40 };
 const STRAIGHT = { slope: 0.12, top: 0.12, inland: 0, reach: 40 }; // a girder from bank to bank: bridges/lattice.js
@@ -27,6 +32,7 @@ const RIVER = { slope: 0.075, top: 11, inland: 110, reach: 260 };
 // Älvsborgsbron: from the hill on one side to the hill on the other, `crest` higher in the middle. Ships pass below.
 // north, south: height of the ground where it lands; crest: m above the line between them; reach: how far from the middle the hills are looked for.
 export const HIGH = { north: 31, south: 35.5, crest: 11, reach: 700 };
+const ROAD_Y = 0.14;     // m: the asphalt of a street, see features/roads.js
 const ON_GROUND = 0.08;  // m: a cycle path without a bridge, see CYCLE_Y in features/roads.js
 const MAJOR_SPAN = 100;  // m over water that makes a river bridge
 
@@ -50,6 +56,53 @@ function runsAlong({ xz, hw }, o) {
   const reach = (hw + o.hw + 2) ** 2, n = xz.length;
   const near = (x, z) => { for (let i = 0; i < o.xz.length - 2; i += 2) if (distSqToSegment(x, z, o.xz[i], o.xz[i + 1], o.xz[i + 2], o.xz[i + 3]) < reach) return true; return false; };
   return near(xz[0], xz[1]) && near(xz[n - 2], xz[n - 1]) && near((xz[0] + xz[n - 2]) / 2, (xz[1] + xz[n - 1]) / 2);
+}
+
+/**
+ * The gap between the foot or cycle path of a canal bridge and the street beside it that has not reached its own bridge yet: on a skew bank
+ * one of the two begins metres later. Closed like the gap between two decks, but at the height of the street: see layWedges.
+ */
+function besideStreets(decks, segments, owned, ground) {
+  const alone = []; // [piece, side, name of its gap there]
+  for (const d of decks) if (!d.land && !d.major && d.profile === CANAL && (PATHS.has(d.s.c) || d.s.c === 'cycleway')) for (const [side, key] of [[1, 'gapL'], [-1, 'gapR']]) {
+    // Only where a street goes over with it, not one that passes the end of a footbridge.
+    if (d.pts.some(({ piece: q }) => q && q[key] !== null)) for (const { piece: q } of d.pts) if (q?.[key] === null) alone.push([q, side, key]);
+  }
+  const grid = new Grid(20), mid = ({ a, b }) => [(a.x + b.x) / 2, (a.z + b.z) / 2, (a.y + b.y) / 2];
+  for (const e of alone) { const [x, z] = mid(e[0]); grid.insert(e, x - 25, z - 25, x + 25, z + 25); }
+  for (const s of segments) {
+    if (s.t !== 'road' || s.tu || s.br || s.lv < 0 || owned.has(s) || PATHS.has(s.c) || s.c === 'cycleway') continue;
+    const xz = flatToXZArray(s.p), half = widthOf(s) / 2;
+    for (let i = 0; i < xz.length - 2; i += 2) {
+      const [ax, az, bx, bz] = xz.subarray(i, i + 4), l = Math.hypot(bx - ax, bz - az), seen = new Set();
+      for (let t = 0; t <= l; t += 10) for (const e of grid.at(ax + ((bx - ax) * t) / l, az + ((bz - az) * t) / l)) {
+        const [q, side, key] = e;
+        if (q[key] !== null || seen.has(e)) continue;
+        seen.add(e);
+        const { a, b, d } = q, [x, z, y] = mid(q);
+        if (Math.abs((b.x - a.x) * (bx - ax) + (b.z - a.z) * (bz - az)) < 0.9 * l * Math.hypot(b.x - a.x, b.z - a.z)) continue; // crosses the end of the bridge
+        for (let g = 0.5; g <= 4.5; g += 0.5) {
+          const px = x + a.nx * (d.hw + g) * side, pz = z + a.nz * (d.hw + g) * side;
+          if (distSqToSegment(px, pz, ax, az, bx, bz) < half * half) { if (Math.abs(ground(px, pz) - y) < 0.8) { q[key] = g; q[side > 0 ? 'streetL' : 'streetR'] = true; } break; }
+        }
+      }
+    }
+  }
+  // The filler of the piece that follows, between the two bridges, begins at the same height: no slit to the water.
+  for (const d of new Set(alone.map(([q]) => q.d))) for (const [mark, key] of [['streetL', 'gapL'], ['streetR', 'gapR']]) {
+    const marked = d.pts.map(({ piece: q }) => !!q?.[mark]);
+    d.pts.forEach(({ piece: q }, i) => { if (q && q[key] !== null && (marked[i - 1] || marked[i + 1])) q[mark] = true; });
+  }
+}
+
+/** The heights at both ends of the asphalt in those gaps, as high as the street: wedgeL and wedgeR of a piece, for drawDeck, deckAt and findHoles. */
+export function layWedges(decks, deckAt, ground) {
+  for (const d of decks) for (const { piece: q } of d.pts) for (const [side, on, key, w] of q ? [[1, q.streetL, 'wedgeL', d.hw + q.gapL], [-1, q.streetR, 'wedgeR', d.hw + q.gapR]] : []) if (on) {
+    q[key] = [q.a, q.b].map((c) => {
+      const at = (o) => [c.x + c.nx * side * o, c.z + c.nz * side * o], deck = deckAt(...at(w), c.y, d);
+      return Math.max(...[d.hw, (d.hw + w) / 2, w].map((o) => ground(...at(o)) + 0.04), deck && deck.y - c.y < 0.1 ? deck.y - 0.01 : ground(...at(w)) + ROAD_Y - 0.01);
+    });
+  }
 }
 
 function plan({ segments, shore, ground }) {
@@ -131,8 +184,9 @@ function plan({ segments, shore, ground }) {
   }
   levelAgain(decks, fixed);
   for (const d of decks) if (d.land && d.rail) comeDown(d.pts);
+  meetAgain(decks);
 
-  const { grid, deckAt } = indexDecks(decks);
+  const { grid, deckAt, trackAt } = indexDecks(decks);
   levelPaths(decks, deckAt);
   // Tracks in a raised street lie on top of whichever deck is the highest there.
   for (const d of decks) if (d.land && d.rail) for (const p of d.pts) {
@@ -165,9 +219,11 @@ function plan({ segments, shore, ground }) {
       q[side > 0 ? 'gapL' : 'gapR'] = gap;
     }
   }
+  besideStreets(decks, segments, owned, ground);
+  const flat = layFlat(segments, owned, (x, z) => trackAt('tram', x, z, widthOf({ t: 'rail' })));
   openPassages(grid, segments, owned, ground);
   chooseFeet(decks.filter((d) => d.land), land.free);
-  return { decks, cuts: [...railCuts, ...longer, ...land.cuts, ...layFlat(segments, owned)] };
+  return { decks, deckAt, cuts: [...railCuts, ...longer, ...land.cuts, ...flat] };
 }
 
 /** finishDeck smooths each track by itself, which took those that raised.js had made level a little apart again. Where they join a bridge over water they stay. */
@@ -196,6 +252,13 @@ function landed({ a, b, d, i }, start) {
   return !d.rail && !p.wet && p.h < LANDED && !d.pts[start ? i - 1 : i + 1]?.piece;
 }
 
+/** How wide the deck still is beside a piece's end, `along` of its length l, on one side: the asphalt over to a neighbour stops there with the piece, if the next one has none. */
+function pastPiece(q, along, l, left) {
+  if (Math.max(-along, along - 1) * l < BEND) return Infinity;
+  const next = q.d.pts[q.i + (along < 0 ? -1 : 1)]?.piece, usual = q.d.hw + 0.4;
+  return next ? Math.max(usual, left ? next.l : next.r) : usual;
+}
+
 /** Is x, z past the end of a deck that comes down to land there? q: the piece nearest to it; past its start, or its end. */
 function pastEnd(q, start, x, z) {
   for (; q; q = q.d.pts[start ? q.i - 1 : q.i + 1]?.piece) {
@@ -220,7 +283,7 @@ function indexDecks(decks) {
       grid.insert(q, Math.min(a.x, b.x) - m, Math.min(a.z, b.z) - m, Math.max(a.x, b.x) + m, Math.max(a.z, b.z) + m);
     }
   }
-  /** Highest deck surface at (x, z) that is not a ceiling for something at height y, or null. past: beyond the end of a deck that has come
+  /** Highest deck surface at (x, z) that is not a ceiling for something at height y, or null. drawn: not only within reach of its edge. wedge: on what layWedges laid beside it. past: beyond the end of a deck that has come
    *  down to land, where the ground counts unless there is water: at a skew quay the corners of a street still need its deck. */
   function deckAt(x, z, y, skip = null) {
     const top = y === undefined;
@@ -234,24 +297,24 @@ function indexDecks(decks) {
       // Where ramps, stairs or streets on land overlap or part, you are on the one whose middle is nearest, of those at your height.
       const cap = along !== t;
       const ox = x - a.x - t * dx, oz = z - a.z - t * dz;
-      const w = (ox * -dz + oz * dx > 0 ? q.l - (q.inL ?? 0) : q.r - (q.inR ?? 0)) + (skip ? 0 : EDGE);
-      const off = ox * ox + oz * oz;
+      const left = ox * -dz + oz * dx > 0, off = ox * ox + oz * oz, drawn = Math.min(left ? q.l - (q.inL ?? 0) : q.r - (q.inR ?? 0), cap ? pastPiece(q, along, Math.sqrt(l2), left) : Infinity);
+      const wedge = off > q.d.hw * q.d.hw ? (left ? q.wedgeL : q.wedgeR) : undefined, w = drawn + (skip || wedge ? 0 : EDGE);
       if (off > w * w) continue;
-      const h = a.y + t * (b.y - a.y) + (a.tilt || b.tilt ? lean(a, b, t, ox * -dz + oz * dx > 0 ? Math.sqrt(off) : -Math.sqrt(off)) : 0);
+      const h = wedge ? wedge[0] + t * (wedge[1] - wedge[0]) : a.y + t * (b.y - a.y) + (a.tilt || b.tilt ? lean(a, b, t, left ? Math.sqrt(off) : -Math.sqrt(off)) : 0);
       if (h > y + HEADROOM) continue;
       // First of all the floor you are on: at a bend, a ramp that passes below must not open a hole in it.
       const level = !top && h >= y - STEP_DOWN;
-      if (!best || (best.level !== level ? level : (best.cap && !cap) || (best.cap === cap && (cap || (level && (q.d.land || best.piece.d.land)) ? off < best.off : h > best.y)))) best = { y: h, piece: q, cap, off, level, past: cap && pastEnd(q, along < 0, x, z) };
+      if (!best || (best.level !== level ? level : (best.cap && !cap) || (best.cap === cap && (cap || (level && (q.d.land || best.piece.d.land)) ? off < best.off : h > best.y)))) best = { y: h, piece: q, cap, off, level, wedge: !!wedge, drawn: !cap && off <= drawn * drawn, past: cap && pastEnd(q, along < 0, x, z) };
     }
     return best;
   }
 
-  /** Height of street s itself at (x, z), whatever else lies above or below; undefined where it isn't raised.
+  /** Height of street s itself (or of the tracks that carry it) at (x, z), whatever else lies above or below; undefined where it isn't raised.
    *  within: m past the end of the raised part that still count as on it. */
   const heightOn = (s, x, z, within = Infinity) => {
     let best = Infinity, y;
     for (const { a, b, d } of grid.at(x, z)) {
-      if (d.s !== s) continue;
+      if (d.s !== s && !(s.onTracks && d.land && d.rail)) continue;
       const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, along = ((x - a.x) * dx + (z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, along));
       if (Math.abs(along - t) * Math.sqrt(l2) > within) continue;
       const off = Math.hypot(x - a.x - t * dx, z - a.z - t * dz);
@@ -521,6 +584,15 @@ function carryOn(decks, end) {
   }
 }
 
+/** A railway on land whose end lies on a track that carryOn() raised since goes up with it: all of the step at that end, nothing at the other. */
+function meetAgain(decks) {
+  const over = decks.filter((d) => d.raised).flatMap((d) => d.pts);
+  for (const { land, rail, s, pts } of decks) if (land && rail && s.c !== 'tram') for (const end of [pts[0], pts[pts.length - 1]]) {
+    const on = over.find((p) => Math.hypot(p.x - end.x, p.z - end.z) < 0.1), step = on ? on.y - end.y : 0, long = pts[pts.length - 1].s;
+    if (step > 0.1) for (const p of pts) { const up = step * (1 - Math.abs(p.s - end.s) / long); p.h += up; p.y += up; p.up = p.h > 0.05; }
+  }
+}
+
 /** What follows from the outline and height of a deck: distance along it, direction, height of its surface. */
 function dress(d) {
   let s = 0;
@@ -590,13 +662,13 @@ export const fits = (a, segments, shore) => stamp(segments, shore).every((v, i) 
  *   per cut street its number and that of its parts, then per part: what becomes of it (raised.js), number of coordinates, coordinates (dm);
  *   per deck: street, profile, major, land 1 or lifted by a railway on land 2, length over water, number of samples;
  *   per sample its x, z, height above the ground and ground height, column by column, each as the change of the step from the one before;
- *   per sample: wet 1, up 2, shared 4, foot 8, gapL x 16, gapR x 256 (gaps in half metres, 0 for none), open 4096 (passages.js);
- *   number of cells over holes, per cell its place and the heights of its corners in cm (holes.js).
+ *   per sample: wet 1, up 2, shared 4, foot 8, gapL x 16, gapR x 256 (gaps in half metres, 0 for none), open 4096 (passages.js), streetL 8192, streetR 16384 (besideStreets);
+ *   number of cells over holes, per cell its place, what it is, and the heights of its corners in cm (holes.js).
  */
 export function packPlan({ segments, shore, ground }) {
   const copy = segments.map((s) => ({ ...s })); // the streets themselves are cut by openPlan()
   const number = new Map(copy.map((s, i) => [s, i]));
-  const { decks, cuts } = plan({ segments: copy, shore, ground });
+  const { decks, deckAt, cuts } = plan({ segments: copy, shore, ground });
   copy.forEach((s, i) => number.set(s, i)); // with the parts added
   const pts = decks.flatMap((d) => d.pts), out = [...stamp(segments, shore), cuts.length, decks.length, pts.length];
   for (const { s, parts } of cuts) {
@@ -605,10 +677,13 @@ export function packPlan({ segments, shore, ground }) {
   }
   for (const d of decks) out.push(number.get(d.s), PROFILES.indexOf(d.profile), +d.major, +d.land | !!d.raised << 1, Math.round(d.wet * UNITS), d.pts.length);
   for (const k of ['x', 'z', 'h', 'base']) { let last = 0, step = 0; for (const p of pts) { const v = Math.round(p[k] * UNITS), d = v - last; out.push(d - step); last = v; step = d; } }
-  for (const { wet, up, piece: q, foot } of pts) out.push(wet | up << 1 | !!q?.shared << 2 | !!foot << 3 | (q?.gapL ?? 0) * 2 << 4 | (q?.gapR ?? 0) * 2 << 8 | !!q?.open << 12);
-  const cells = findHoles(decks.filter((d) => !isJetty(d)), shore.inWater, ground);
+  for (const { wet, up, piece: q, foot } of pts) out.push(wet | up << 1 | !!q?.shared << 2 | !!foot << 3 | (q?.gapL ?? 0) * 2 << 4 | (q?.gapR ?? 0) * 2 << 8 | !!q?.open << 12 | !!q?.streetL << 13 | !!q?.streetR << 14);
+  tiltDecks(decks, ground, leans);
+  layWedges(decks, deckAt, ground);
+  const raised = new Set(decks.map((d) => d.s)), onLand = copy.filter((s) => s.t === 'road' && !s.tu && !(s.lv < 0) && !raised.has(s) && !s.onTracks && STREETS.test(s.c));
+  const cells = findHoles(decks.filter((d) => !isJetty(d)), onLand.map((s) => ({ xz: flatToXZArray(s.p), half: roadWidth(s) / 2 })), shore.inWater, ground);
   out.push(cells.length);
-  for (const { i, j, y } of cells) out.push(i, j, ...y.map((v) => Math.round(v * 100)));
+  for (const { i, j, y, land } of cells) out.push(i, j, land, ...y.map((v) => Math.round(v * 100)));
   return Int32Array.from(out);
 }
 
@@ -643,10 +718,10 @@ export function openPlan(a, segments) {
   }
   const { deckAt, heightOn, trackAt } = indexDecks(decks);
   for (const d of decks) for (const { piece: q, more } of d.pts) if (q) {
-    q.shared = !!(more & 4); q.open = !!(more & 4096);
+    q.shared = !!(more & 4); q.open = !!(more & 4096); q.streetL = !!(more & 8192); q.streetR = !!(more & 16384);
     q.gapL = (more >> 4 & 15) / 2 || null; q.gapR = (more >> 8 & 15) / 2 || null;
     q.l = d.hw + (q.gapL ?? 0.4); q.r = d.hw + (q.gapR ?? 0.4);
   }
-  const holes = Array.from({ length: a[F + n] }, (_, k) => { const [i, j, ...y] = a.subarray(F + n + 1 + 6 * k, F + n + 7 + 6 * k); return { i, j, y: y.map((v) => v / 100) }; });
+  const holes = Array.from({ length: a[F + n] }, (_, k) => { const [i, j, land, ...y] = a.subarray(F + n + 1 + 7 * k, F + n + 8 + 7 * k); return { i, j, land, y: y.map((v) => v / 100) }; });
   return { decks, owned, deckAt, heightOn, trackAt, holes };
 }

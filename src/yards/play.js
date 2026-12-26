@@ -7,11 +7,13 @@ import { SORTS, PAINTS } from './play-models.js';
 import { isPlikta, plikta } from './plikta.js';
 import { hogsboPlay, yardThings } from './hogsbo-play.js';
 import { nurseryThings, skarPlay } from './skar-play.js';
+import { skalltorpPlay } from './skalltorp-play.js';
 import { slattaPlay } from './slatta-damm-play.js';
 import { kalltorpNursery, kalltorpPlay } from './kalltorp-play.js';
 import { karralundPlay } from './karralund-play.js';
 import { harlandaPlay } from './harlanda-places.js';
 import { hedenPlay, hedenYard, isHeden } from './heden-play.js';
+import { entrancePlay } from './entrance-ground.js';
 import { toltorpYard } from './toltorp-school-yard.js';
 import { johannebergYard } from './johannebergsskolan-yard.js';
 import { toltorpWestPlay } from './toltorp-west-play.js';
@@ -38,7 +40,7 @@ const TRIES = 60, BESIDE = 30; // so many of them close to the first thing, wher
 export function* placePlay(ctx, landuse) {
   // Seen on photos; some stand where the map has no playground. One that it has, or a kindergarten, with one of these things in it gets nothing invented, nor
   // timbers round the map's outline, which the photo's differs from. A kindergarten's fence stays.
-  const seen = [...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...kalltorpPlay(ctx), ...karralundPlay(ctx), ...harlandaPlay(ctx), ...toltorpYard(ctx), ...guldhedenPlay(ctx), toltorpWestPlay(ctx), ...johannebergYard(ctx), ...krokslattPlay(ctx), ...olofshojdPlay(ctx)], known = seen.flatMap((p) => p.things);
+  const seen = [...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...skalltorpPlay(ctx), ...kalltorpPlay(ctx), ...karralundPlay(ctx), ...harlandaPlay(ctx), ...toltorpYard(ctx), ...guldhedenPlay(ctx), toltorpWestPlay(ctx), ...johannebergYard(ctx), ...krokslattPlay(ctx), ...olofshojdPlay(ctx)], known = seen.flatMap((p) => p.things);
   const places = [], taken = new Grid(8), inDoorway = yield* doorways(ctx); // of the kindergarten
   // Playgrounds first: many a kindergarten has one of them in its yard.
   const areas = landuse.filter((a) => a.c === 'playground').concat(landuse.filter((a) => a.c === 'kindergarten'));
@@ -49,6 +51,9 @@ export function* placePlay(ctx, landuse) {
     fences.set(a, fence);
     for (const p of fenceBars(fence)) lines.insert(p, p.x, p.z, p.x, p.z);
   }
+  const swings = entrancePlay(ctx); // in Slottsskogen's entrance park
+  places.push(swings);
+  known.push(...swings.things);
   const ways = ctx.roadsNearby((s) => s.level === 0);
   const byFence = (x, z, r) => lines.near(x, z, r + 1.3).some((p) => { const dx = Math.sin(p.rot), dz = Math.cos(p.rot), t = Math.max(-p.len / 2, Math.min(p.len / 2, (x - p.x) * dx + (z - p.z) * dz)); return Math.hypot(x - p.x - dx * t, z - p.z - dz * t) < r; });
   for (const a of areas) {

@@ -15,6 +15,7 @@ import { crossingPoints } from '../core/crossings.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
 import { driveAt, highwayLanes, isHighway, isRamp, laneCount, roadWidth } from '../core/road-width.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
+import { busways } from '../traffic/busways.js';
 import { createParked } from '../traffic/parked.js';
 import { clearOfWalls } from '../traffic/walls.js';
 import { LAMP_NORMAL, LAMP_VERTEX } from './cars/lamps.js';
@@ -36,6 +37,7 @@ const CLASS = {
   residential:   { speed: 8,   density: 0.007, rank: 2 },
   living_street: { speed: 4,   density: 0.002, rank: 1 },
 };
+const BUSWAY = { speed: 11, density: 0.016, rank: 4, bus: true }; // a street of their own, see busways.js
 const MAX_VEHICLES = 420;
 const RIDE_RADIUS = 420;
 const ACCEL = 2.2, BRAKE = 3, MIN_GAP = 2;
@@ -57,7 +59,7 @@ const LEAN = 0.25;                      // the steepest a street leans sideways:
 const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
 const TYPES = [...Object.entries({ hatch: 0.144, crossover: 0.13, van: 0.13 }).map(([name, share]) => typeOf(name, share, EVERYDAY[name], EVERYDAY_PAINT[name])), typeOf('bus', 0, SPECS.bus)];
 // Built or designed in Gothenburg, see cars/specs.js: nearly six in ten, nearly all of them from this century. A classic is a treat.
-// The car of 1927 is only at a gathering (car-meets.js), tractors and trailers stand by the ferry (ferry-lorries.js).
+// The car of 1927 is only at a gathering (car-meets.js), tractors and trailers stand by the ferry and on depots (standing-lorries.js).
 for (const [name, share] of Object.entries({ v60: 0.075, v70: 0.055, v90: 0.03, xc60: 0.08, xc90: 0.04, oldXc90: 0.035, e850: 0.02, xc40: 0.06, v40: 0.045, ex30: 0.03, liftback: 0.03, suv: 0.01, coupe: 0.01, e740: 0.01, e240: 0.009, s240: 0.006,
   amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003, tourer: 0, taxi: 0.03, tractor: 0, trailer: 0, trailerAlone: 0, lorry: 0 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
 const BUS = TYPES[3], LORRY = TYPES.at(-1); // these two keep to the roads marked for them in CLASS
@@ -559,7 +561,7 @@ export default {
         if (!n) { removeVehicle(v); return; } // end of the network (map edge, tunnel mouth)
         for (const h of v.held) if (h.crossing === v.lane.to.crossing) h.entered = true;
         v.lane.vehicles.splice(v.lane.vehicles.indexOf(v), 1);
-        v.sideBefore = v.side; v.side = n.ramp ? rampSide(n) : sideOn(v, n);
+        v.sideBefore = v.side; v.side = n.ramp && (n.highway || !n.wide) ? rampSide(n) : sideOn(v, n); // on a city ramp of several lanes it stays in its own
         v.s -= v.lane.length; v.prev = v.lane; v.lane = n;
         if (n.ramp || v.prev.ramp) v.changing = true;
         if (n.highway) { v.off = v.prev.highway ? v.off + v.prev.offset - n.offset : laneOffset(v) + v.slide; v.slide = 0; } // there `off` glides
@@ -666,6 +668,8 @@ export default {
         if (o === v || Math.abs(o.y - v.y) > 2 || (o.lane === v.lane && (!v.lane.wide || o.side === v.side))) return;
         const dx = o.x - v.x, dz = o.z - v.z, f = dx * sh + dz * ch;
         if (f > 0.5 && Math.hypot(dx, dz) < reach + o.type.length / 2 + 3) around.push(o);
+        // Beside us and coming the other way: we stay where we are until it has gone by.
+        if (v.dodge > 0 && f < 1 && f > -(v.type.length + o.type.length) / 2 - 0.5 && sh * Math.sin(o.heading) + ch * Math.cos(o.heading) < -0.85 && Math.abs(dx * ch - dz * sh) < (v.type.width + o.type.width) / 2 + 0.6) v.aside = Math.max(v.aside, v.dodge);
       };
       for (let i = Math.floor((cx - half) / CELL); i <= Math.floor((cx + half) / CELL); i++)
         for (let j = Math.floor((cz - half) / CELL); j <= Math.floor((cz + half) / CELL); j++) for (const o of cells.get(i * 65537 + j) || []) consider(o);
@@ -983,13 +987,14 @@ function* buildNetwork(segments, points, free, cyclePathAlong) {
     return n;
   };
   let count = 0;
-  for (const s of segments) {
+  const linesOf = yield* busways(segments, (s) => s.t === 'road' && (!s.tu || s.tube) && !!CLASS[s.c],
+    (s) => s.no === ONLY_BUSES || !!CLASS[s.c].bus); // tube: the first stretch of a tunnel (tunnel-mouths.js)
+  for (const s of segments) for (const p of linesOf(s) ?? []) {
     if (++count % 1000 === 0) yield;
-    if (s.t !== 'road' || (s.tu && !s.tube) || !CLASS[s.c]) continue; // tube: the first stretch of a tunnel (tunnel-mouths.js)
-    let xz = flatToXZArray(s.p);
+    let xz = flatToXZArray(p);
     const n = xz.length, against = s.ow === 2; // one-way, but drawn from its end to its start
     if (n < 4) continue;
-    const a = nodeAt(s.p, against ? n - 2 : 0), b = nodeAt(s.p, against ? 0 : n - 2);
+    const a = nodeAt(p, against ? n - 2 : 0), b = nodeAt(p, against ? 0 : n - 2);
     if (against) xz = reversed(xz);
     if (s.no && s.no !== ONLY_BUSES) { a.closed = b.closed = true; continue; }
     a.degree++; b.degree++;
@@ -1028,9 +1033,9 @@ function* buildNetwork(segments, points, free, cyclePathAlong) {
   for (const l of lanes) l.closed = l.seg.no === ONLY_BUSES;
   closeTraps(lanes, 'closed');
   closeTraps(lanes, 'busClosed');
-  for (const l of lanes) if (l.closed) l.weight *= l.busClosed ? 0 : 0.12;
+  for (const l of lanes) if (l.closed) l.weight *= l.busClosed ? 0 : l.cls === BUSWAY ? 0.25 : 0.12;
   // Lanes that lead nowhere get less traffic.
-  for (const l of lanes) l.deadEnd = !l.to.out.some((o) => o !== l.reverse && !o.closed);
+  for (const l of lanes) l.deadEnd = !l.to.out.some((o) => o !== l.reverse && !(l.closed ? o.busClosed : o.closed));
 
   // Crossings: junction nodes, merged when only a short link apart (e.g. two divided streets
   // meeting in four nodes). A vehicle reserves its way over the whole crossing, so nobody gets stuck inside one.
@@ -1086,12 +1091,23 @@ function* buildNetwork(segments, points, free, cyclePathAlong) {
       if (h.dist < 2 && !l.zebras.some((o) => Math.abs(o - h.s) < 4)) l.zebras.push(h.s);
     }
   }
+  // And wherever a cycle path crosses, though the map says nothing of a crossing there.
+  for (const c of segments) {
+    if (c.c !== 'cycleway' || c.tu || c.br || c.lv) continue;
+    const xz = flatToXZArray(c.p);
+    for (let i = 0; i < xz.length - 2; i += 2) {
+      if (++count % 100 === 0) yield;
+      const x = xz[i], z = xz[i + 1], dx = xz[i + 2] - x, dz = xz[i + 3] - z, long = Math.hypot(dx, dz), around = new Set();
+      for (let d = 0, parts = Math.ceil(long / 20) || 1; d < parts; d++) for (const l of laneGrid.near(x + (dx * (d + 0.5)) / parts, z + (dz * (d + 0.5)) / parts, 10)) around.add(l);
+      for (const l of around) if (!l.highway && !l.bridge && !l.seg.lv) for (const at of crossingsOf(l, x, z, dx, dz)) if (!l.zebras.some((o) => Math.abs(o - at) < 4)) l.zebras.push(at);
+    }
+  }
   for (const l of lanes) l.zebras.sort((p, q) => p - q);
   for (const l of lanes) l.free = l.laneGap && !l.highway ? (x, z, dx, dz) => free(x, z) && !cyclePathAlong(x, z, dx, dz) : free; // the outer lane reaches further out than the only one did
   yield;
   for (const n of nodes.values()) if (n.degree > 2) findSplits(n);
   yield;
-  for (const l of lanes) if (l.wide && !l.highway) { keepApart(l, laneGrid); if (++count % 20 === 0) yield; }
+  for (const l of lanes) if ((l.wide || l.cls === BUSWAY) && !l.highway) { keepApart(l, laneGrid); if (++count % 20 === 0) yield; }
   return { nodes, lanes, laneGrid };
 }
 
@@ -1107,20 +1123,21 @@ function closeTraps(lanes, key) {
 }
 
 function makeLane(g, xz, from, to) {
-  const cls = g.seg.no === ONLY_BUSES ? { ...CLASS[g.c], bus: true } : CLASS[g.c], n = xz.length, cum = new Float64Array(n / 2);
+  const cls = !CLASS[g.c] ? BUSWAY : g.seg.no === ONLY_BUSES ? { ...CLASS[g.c], bus: true } : CLASS[g.c], n = xz.length, cum = new Float64Array(n / 2);
   for (let i = 2; i < n; i += 2) {
     cum[i / 2] = cum[i / 2 - 1] + Math.hypot(xz[i] - xz[i - 2], xz[i + 1] - xz[i - 1]);
   }
   const length = cum[n / 2 - 1], width = roadWidth(g.seg);
   // Two lanes side by side; a wider highway has a third between them. Roundabouts have no `ow`, but often their number of lanes.
-  const highway = isHighway(g.seg) && highwayLanes(g.seg), abreast = g.seg.ow || g.seg.ln ? laneCount(g.seg) : width >= 10 ? 2 : 1, wide = !!highway || (g.oneway && abreast > 1);
+  // On a highway's ramp of two lanes everybody keeps to the right one: there is nobody to change lanes with.
+  const highway = isHighway(g.seg) && highwayLanes(g.seg), fast = g.c === 'motorway' || g.c === 'trunk', keep = fast && isRamp(g.seg), abreast = keep ? 1 : g.seg.ow || g.seg.ln ? laneCount(g.seg) : width >= 10 ? 2 : 1, wide = !!highway || (g.oneway && abreast > 1);
   return {
     xz, cum, from, to, cls, length, bridge: g.bridge, seg: g.seg, name: g.name, wide,
-    offset: highway ? highway.off : g.oneway ? 0 : driveAt(g.seg), shift: 0, // shift: see offsetAt
+    offset: highway ? highway.off : keep && laneCount(g.seg) === 2 ? width / 4 - 0.3 : g.oneway ? 0 : driveAt(g.seg), shift: 0, // shift: see offsetAt
     laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width * (abreast - 1) / (2 * abreast) : 0,
     mid: highway ? (highway.lanes === 3 ? 0 : null) : wide && abreast > 2 ? (abreast % 2 ? 0 : width / (2 * abreast)) : null, // the lane between the outer two, m to the right of the middle (of four, the right one of the inner two); null = there is none
     ramp: isRamp(g.seg), ring: !!g.roundabout, half: width / 2,
-    lanes: highway ? highway.lanes : 0, highway: g.c === 'motorway' || g.c === 'trunk', // including their ramps
+    lanes: highway ? highway.lanes : 0, highway: fast, // including their ramps
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
     room: undefined, free: null,             // between the walls, see walls.js
     stopBack: null,                          // see stopLine
@@ -1222,9 +1239,10 @@ function bendsOf(lane) {
 }
 
 const NARROW = 6; // m
-/** How far to the right somebody can move in a street, m: in a narrow one with two wheels just over the kerb at most. */
+/** How far to the right somebody can move in a street, m: in a narrow one with two wheels just over the kerb at most, or, where two could not pass each other otherwise, as far as that takes if both move over. */
 function roomBeside(lane, width) {
-  return lane.half * 2 < NARROW ? Math.max(0.03, lane.half - lane.offset - width / 2 + 0.3) : Infinity;
+  if (lane.half * 2 >= NARROW) return Infinity;
+  return Math.max(0.03, lane.half - lane.offset - width / 2 + 0.3, lane.reverse ? width / 2 + 0.1 - lane.offset : 0);
 }
 /** How far from the corner between two lanes a vehicle begins to turn, m. In a bend of a narrow street later, so that it does not cut over the pavement: with a radius of 6 m. */
 function roundFrom(a, b) {
@@ -1472,18 +1490,29 @@ function splitAt(lane, s) {
 
 /**
  * The two halves of a street often lie closer together than their left lanes need. There the left lane moves over to its own
- * side of the middle between them. lane.apart: every APART metres, how far right of its middle vehicles must keep at least.
+ * side of the middle between them. So does a lane that lies half on the buses' own street, or that street half on it. lane.apart: every APART metres, how far right of its middle vehicles must keep at least.
  */
+const JOINT = 30;                       // m from the end of a busway
 const APART = 4, HALF_WIDE = 1.45; // half a bus and a hand's breadth
 function keepApart(lane, laneGrid) {
-  const n = Math.ceil(lane.length / APART) + 1, least = new Float32Array(n).fill(-Infinity), p = {};
+  const n = Math.ceil(lane.length / APART) + 1, least = new Float32Array(n).fill(-Infinity), p = {}, q = {};
   let any = false;
   for (let i = 0; i < n; i++) {
     pointOnLane(lane, i * APART, 0, p);
     const dir = Math.atan2(p.dx, p.dz);
     for (const o of laneGrid.near(p.x, p.z, 8)) {
-      if (o === lane || o.reverse || o.highway) continue;
+      const beside = (o.cls === BUSWAY) !== (lane.cls === BUSWAY); // buses on their own street, cars on the one next to it
+      if (o === lane || o.highway || (o.reverse && !beside)) continue;
       const h = projectOnLane(o, p.x, p.z);
+      if (o.cls === BUSWAY && Math.min(h.s, o.length - h.s) < JOINT) continue; // it joins the street there or leaves it: that is a crossing, not its other half
+      if (beside && Math.abs(wrap(h.dir - dir)) < 0.5) { // the same way: the one on the right moves over
+        if (h.dist > 8 || (lane.cls === BUSWAY && Math.min(i * APART, lane.length - i * APART) < JOINT)) continue;
+        const across = (right) => { pointOnLane(o, h.s, right, q); return (q.z - p.z) * p.dx - (q.x - p.x) * p.dz; }; // m that o's vehicles are to our right
+        const need = Math.min(across(o.laneGap) + 2 * HALF_WIDE - 0.3, lane.half - 1.28); // no further than a bus fits onto the asphalt
+        if (across(0) < 0 && need > -lane.laneGap && need > least[i]) { least[i] = need; any = true; }
+        continue;
+      }
+      if (o.reverse) continue;
       if (h.right > 0.3 || h.dist > 8 || Math.abs(wrap(h.dir - dir)) < 2.6) continue; // not oncoming, or on our right
       const need = o.wide ? HALF_WIDE - h.dist / 2 : 2 * HALF_WIDE - h.dist; // a narrow half has its cars in the middle
       if (need > -lane.laneGap && need > least[i]) { least[i] = need; any = true; }
@@ -1554,10 +1583,14 @@ function forkSide(n) {
 }
 
 const P0 = {}, P1 = {}, P2 = {}, E = {}, BESIDE = {};
-/** Where v should drive now, in metres to the right of the middle of its lane. The end of a ramp bends towards the lane it joins. */
+/** Where v should drive now, in metres to the right of the middle of its lane. The end of a ramp bends towards the lane it joins,
+ * and to the middle before it goes on with a single lane. */
 function laneOffset(v) {
   const l = v.lane, n = v.route[0];
-  if (l.highway && l.ramp) return n?.lanes && l.length - v.s < TAPER ? n.offset + n.laneGap * rampSide(l) : 0;
+  if (l.highway && l.ramp) {
+    if (!n?.highway || l.length - v.s >= TAPER) return 0;
+    return n.lanes ? n.offset - l.offset + n.laneGap * rampSide(l) : Math.min(0, n.offset - l.offset);
+  }
   return l.laneGap * v.side;
 }
 /** Where vehicles drive on l, m to the right of its middle. */
@@ -1603,6 +1636,18 @@ function pathPoint(v, s, out) {
   const over = s < 0 ? s : Math.max(0, s - v.lane.length);
   out.x = E.x + E.dx * over; out.z = E.z + E.dz * over;
   return out;
+}
+
+/** Where the line from x, z on by dx, dz crosses a lane, in metres from its start; not where it runs nearly along it. */
+function crossingsOf(lane, x, z, dx, dz) {
+  const p = lane.xz, found = [], long = Math.hypot(dx, dz);
+  for (let i = 0; i < p.length - 2; i += 2) {
+    const ux = p[i + 2] - p[i], uz = p[i + 3] - p[i + 1], l = Math.hypot(ux, uz), across = ux * dz - uz * dx;
+    if (Math.abs(across) < 0.35 * l * long || !across) continue; // 20 degrees
+    const ex = x - p[i], ez = z - p[i + 1], t = (ex * dz - ez * dx) / across, u = (ex * uz - ez * ux) / across;
+    if (Math.min(t, u) > -1e-6 && Math.max(t, u) < 1 + 1e-6) found.push(lane.cum[i / 2] + t * l);
+  }
+  return found;
 }
 
 function projectOnLane(lane, x, z) {

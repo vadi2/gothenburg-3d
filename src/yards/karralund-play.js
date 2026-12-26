@@ -1,5 +1,6 @@
 // The playgrounds between the slabs of Kärralund (T66), after the city's aerial photo of 2025, to about half a metre: gravel, sand, low timbers, and what stands on them.
 // Where each thing stands is seen; from above it is often a guess which sort it is. See docs/reference/karralund.md.
+import { COURT_PLACES } from './biskopsgarden-west-play.js';
 import { playPlaces } from './kalltorp-play.js';
 
 // The turning place south of the first one and the path past it belong to the same gravel; pipeline/asphalt_yards.py has the outline too, which keeps the wood out.
@@ -37,6 +38,10 @@ const PLACES = [
     things: [['tower', 3468.2, 494, 0.6, 0.4, 2], ['swings', 3478.6, 488.4, 1.5, 0.3, 2], ['rocker', 3465.9, 484, 0.3, 0.4, 0], ['rocker', 3466.6, 487, -0.6, 0.7, 1], ['rocker', 3467.8, 490.9, 0.2, 0.6, 2]],
     edge: [[3463.8, 494.4, 3467, 489.2], [3467, 489.2, 3472.4, 492.5], [3473, 483.6, 3482.1, 485.6]],
   },
+  { // round the play barn of the camping ground (its ground and hedges: karralund-camp.js)
+    things: [['tower', 3753.3, 453.2, -0.4, 0.4, 0], ['rocker', 3759.4, 455.4, 0.3, 0.7, 2], ['swings', 3755, 456.6, 1.5, 0.3, 3], ['tower', 3725.2, 457.6, 0.5, 0.5, 1], ['rocker', 3730.6, 459.6, 0.4, 0.4, 2], ['rocker', 3736, 461, 1.1, 0.6, 0], ['logs', 3736.4, 463, 3.2, 0.5, 3]],
+    edge: [],
+  },
   { // the yard of Kärralundsskolan, and the gravel west of it
     things: [['tower', 3265.8, 429.8, 0.9, 0.4, 1], ['rocker', 3260.9, 435.3, 0.5, 0.4, 0], ['swings', 3237, 450.4, 1.45, 0.3, 3], ['logs', 3240, 455.6, 1.2, 0.5, 3], ['logs', 3244, 462, 0.9, 0.3, 3], ['logs', 3266.4, 449, 0.3, 0.6, 3]],
     edge: [],
@@ -44,4 +49,4 @@ const PLACES = [
 ];
 
 const UP = 0.16; // m: the timbers show above the sand, which lies on the lawn
-export const karralundPlay = (ctx) => playPlaces(ctx, PLACES).map((place) => ({ ...place, up: UP }));
+export const karralundPlay = (ctx) => playPlaces(ctx, [...PLACES, ...COURT_PLACES]).map((place) => ({ ...place, up: UP }));

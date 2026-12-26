@@ -13,6 +13,51 @@ and x -4766 to -4500 down to z 3130 (`pipeline/nya-varvet.json`, `src/buildings/
 - **A guess:** the colour of every other wall. The old wooden houses with a look of their own are yellow, red or cream, the plaster houses pale; every house in the list of villas is white or cream, also the old ones
   (hus 59, 68, 69 and 71, the two villas of 1916); also where most doors and windows are.
 - **Hus 59**, (-4734,2829), has a roof that is longer on one side than the other, says the book; in the game both sides are alike.
-- **Not there yet:** Långa längan goes on east of x -4500, with its middle part and clock tower, as do the houses by the square there; and what stands by the quays north of z 2500. They are still boxes. The wall round the
-  cemetery, fences, drives and the paving round the big buildings.
+- **Not there yet:** the graves and paths of the cemetery, drives and the paving round the big buildings.
+- **The ground:** walls, fences and hedges are the city's survey (`pipeline/plot_edges.py`), also the wall round the cemetery. Eleven car parks and yards are traced off the photo of 2025 (`pipeline/asphalt_yards.py`). So is the outline of the
+  cemetery, which stands only in `public/data/landuse.json`: put it back if that is ever built anew. How high the hedges are is a guess.
 - **Two boxes had no house in the photo:** a lawn at (-4588,3001), a yard with containers at (-4682,2776).
+
+## Långa längan east of x -4500
+
+The rest of the western wing, the middle with the clock tower, the wing east of it and the one that turns away to the north-east under orange tiles, a flat annex and two sheds, x -4502 to -4327, z 2492 to 2604
+(`pipeline/nya-varvet-east.json`, `src/buildings/districts/nya-varvet-east.js`, the ground in `src/yards/far-yards-nya-varvet.js`, T70, 25 December).
+
+- **Measured in the city's survey:** outlines and eaves. The ground there is taken as 2.7 m above the sea, as for the western wing. The tower's height is read off a photo by the storeys beside it: its lantern ends about 26 m up.
+- **Seen in the city's photo of 2025:** the black sheet and the orange tiles, chimneys, the way with its two rows of parked cars, eight flagpoles, slabs before the southern portal, the porch in the north.
+- **Written in the museum's book,** page 328: three storeys in the middle, a clock tower, a way through between two rich portals.
+- **Seen in a photo on Wikimedia Commons,** looked at only: the southern front, cream below and yellow above, nine axes in the middle, arched windows at the ground, red frames, the broad cream band under the eaves.
+- **Seen in a photo from the air** that the landlord shows, looked at by T61: the orange wing towards the park, one row of arched windows and doors in dark red over a foot of granite, like the last wing north of it.
+- **A guess:** the northern front, which has the same windows as the southern one; the columns of its porch; the side of the orange wing to the wood, and how many doors there are to the park; the walls of the annex and the sheds.
+- **Not there yet:** the green firewalls in the orange roof, the dials of the clock.
+
+## The quays north of z 2500
+
+The workshops, the dark brick block and the hall under red tiles by the western quay, and by the eastern one the red restaurant, the white hotel, the works' yard and the last hundred metres of Långa längan: 67 houses and sheds
+in place of the boxes, x -5008 to -4180, z 2280 to 2510 (`pipeline/nya-varvet-quays.json`, `src/buildings/districts/nya-varvet-quays.js`, the paving in `YARDS` of `pipeline/asphalt_yards.py`, T61, 26 December).
+
+- **Measured in the city's survey:** outlines and eaves.
+- **Seen in the city's photo of 2025:** ridges and hips, the colour of each roof, chimneys, dormers, the glass roof over the hotel's middle, what is paved, and where cars stood, row by row (`src/yards/far-yards-nya-varvet-quays.js`).
+- **Seen in photos by the landlord, the hotel and the tourist office,** looked at only: the restaurant in red boards with white frames and a glazed veranda to the water; the hotel in white plaster, windows in wine red frames, black dormers
+  in orange tiles; the house at (-4372,2422), red boards over a ground floor of brick; the dark brick block; the last wing of Långa längan, one row of arched windows and doors in dark red over a foot of granite.
+- **A guess:** how many windows most walls have and where, every wall that no photo shows (the workshops in the west, the works in the east), and all doors but those named above.
+- **Five boxes had no house in the photo:** containers, boats and stores at (-5012,2467), (-5001,2463), (-4801,2435), (-4274,2344) and (-4223,2290).
+- **Not there yet:** the green firewalls that cut the orange roof into parts, the round dormer on the hotel's western gable, garden tables, fences.
+
+## Ankarhuset, (-4461.6,2859.5)
+
+- **Written in the museum's book,** page 328: a plastered stone house of three storeys under a saddle roof, with a door framed in limestone between ornaments of cast iron, anchors among them, 1805 to 1813.
+- **Seen in the photo beside it,** black and white, looked at only: the door on its steps, the two anchors, the frieze over it, the windows on either side and the sizes of all of them.
+- **Seen in the city's photos** of 2021 to 2025: pale grey sheet, four chimneys along the ridge, nine windows a floor to the river, pale plaster.
+- **A guess:** that the drive's side goes on with the same distance to its ends, eleven windows; the colour of the frames; the slope of the roof.
+- **Not there yet:** six small round hoods low on the roof.
+
+## Two homes north of Ankarhuset, x -4497 to -4380, z 2689 to 2843
+
+A villa with its three outbuildings at the edge of the wood, (-4390.2,2705.6), and a bungalow with its garage and three sheds beside the tennis court, (-4469.9,2809): in the same three files, and the court in `public/data/pitches.json`
+(T70, 26 December). Plain boxes before, and no court.
+
+- **Measured in the city's survey:** outlines and eaves, but for the shed at (-4443.5,2837.3), whose height is a guess.
+- **Seen in the city's photos** of 2017 to 2025: the villa's pale sheet, whose two ridges cross, the bungalow's reddish roof, which bleaches, the ridges of the garages, the slate behind the bungalow, the lines of the court.
+- **A guess:** all walls, white and red; gates, doors and windows; how steep the roofs are.
+- **Not there yet:** the round pool behind the bungalow; the lane that comes down to it from the north, which the map of streets lacks.

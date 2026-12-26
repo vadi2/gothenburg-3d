@@ -27,7 +27,8 @@ x -4990 to -4640, z 3560 to 3930, 127 wings of theirs, and 90 villas: x -4775 to
   shows. The walls of the others are a guess: eight in ten white and the rest cream, as among the 36 that show (28 white, 6 cream, 2 yellow). The panels on the homes are one rectangle each, though several go round a dormer.
 - **A guess:** where doors and windows are. The way into a home in a row is on its north-west side.
 - **Two boxes of the outskirts had no house:** a gravel yard at -4965,3597 and a playground at -4921,3918.
-- **Not there yet:** the school at -4950,3950, fences, hedges, drives and the paving between the rows.
+- **Fences, walls and hedges** are the city's survey (`pipeline/plot_edges.py`), here and in the rest of western Hagen; how high the hedges are is a guess.
+- **Not there yet:** drives and the paving between the rows.
 
 ## The hill, the church and the school (T69)
 
@@ -44,4 +45,72 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
   The same photo shows the school in the background: yellow plaster with a foot of granite under an orange hipped roof.
 - **Seen in the photo of 2025:** the roofs of the villas, one by one; a dormer on both sides of every home in the rows and half-hipped ends, on orange tiles in one of the four; the brown shallow roofs of the flats, cream walls and white balconies on two of them.
 - **A guess:** the windows and doors of the church, its walls inside the tower's foot, on which side three of the blocks have their balconies, the walls of the rows, the preschool, the new school wings and the villas.
-- **Not there yet:** the houses with dark flat roofs at x -5110 to -4980, z 3300 to 3400, and the grey blocks west of the flats; the school yard, paths, walls and fences.
+- **Not there yet:** the houses with dark flat roofs at x -5110 to -4980, z 3300 to 3400, and the grey blocks west of the flats, beyond the end of the height grid; paths.
+
+## The last houses before the edge of the height grid (T69)
+
+16 houses in place of boxes at x -5018 to -4919, z 2948 to 4063 (`pipeline/hagen-edge.json`, `src/buildings/districts/hagen-edge.js`).
+
+- **The school at -4945,3950,** in seven parts. Measured: outlines, and eaves at 11 m in the north, 12.8 m in the middle and 14 m in the south, with lower parts of 4 to 5 m along the yard. Seen in the photos of 2021 and 2025: orange tiles on the hipped north
+  part and on the western half of the middle, dark flat roofs on the rest, a strip of red sheet to the east, black solar panels on nearly all of it since 2021. The western half falls to the west; how steep is a guess. The storey set back on the north part is left out.
+- **The long house at -4990,4007:** orange hipped roof, balconies to the north, gardens to the south, white walls where the photo of 2021 shows a strip. Its western end stands 10 m past the grid, where the ground is coarse.
+- **The yards round them:** car parks, lanes, the schoolyard and the sand yard, traced off the photo of 2025 as far as x -5007 (`pipeline/asphalt_yards.py`). Not there yet: the green rubber and the play things east of the school.
+- **The preschool at -4978,4047:** a shallow brown gable; the fenced sand yard south of it says what it is. **The flats at -4976,3056** are one of Tigerstigen's blocks, below. **The villa at -4961,2963:** dark, with a gable on both sides.
+- **A guess:** all other walls, doors and windows, and how the ridges stand on the villa.
+- **Left as they are:** the villas at -4603,3335 and -4537,3306, whose uphill wall is two metres in the ground. The survey has their eaves no higher than the game: they are built into the hill.
+- **Not there yet:** the block at -5010,4064. The two at -5011,3016 and -5054,3058 are with Tigerstigen, below.
+
+## Lokattsbacken and Tigerstigen, west of the school (T69)
+
+141 houses, garages and sheds in place of the boxes at x -5203 to -4960, z 3240 to 3558, and x -5110 to -4960, z 2950 to 3180 (`pipeline/lokattsbacken.json`, `src/buildings/districts/lokattsbacken.js`), beyond the height grid of the city, on the coarser ground as it is drawn there (`far_houses.py`): four towers in two pairs, four long blocks of flats,
+36 two-storey houses like boxes with their sheds and links, three rows of homes, and four villas; on Tigerstigen, north of them, five long blocks round a green, with their rows of garages. The street names are OpenStreetMap's.
+
+- **Measured in the city's base map and height model:** outlines and eaves. The towers have their eaves at 49, 52, 48 and 45 m above the sea, five or six storeys. Two of the long blocks go down the hill in three steps, 1.1 and 1.7 m each.
+  The rows have eaves 2.3 m higher on the side of the way in than on that of the garden, so their ridge stands off the middle.
+- **Seen in the photo of 2025:** white walls on towers, blocks and boxes; dark grey flat roofs with a white edge on the boxes; brown-grey roofs on the flats, a white one on the northernmost tower; solar panels on four blocks' slopes, on that tower and
+  on two of the boxes; balconies on the south or the west side of the long blocks; brown tiles on the rows and two of the garages, a white roof on one garage.
+- **Tigerstigen's blocks, seen in the photos of 2019, 2021, 2023 and 2025:** cream walls, flat roofs of grey-brown felt with white edges, a top storey that stands back 4 to 6 m on the western side (of the northernmost block on the southern).
+  The survey has eaves of one height all round, 45.5 to 48.1 m above the sea on the highest one, in three steps; the top storey throws a shadow of about 4 m on the lower roof, by which it is one storey higher.
+- **A guess:** the height of the lower part between the two towers of each pair, which the survey leaves out: four storeys, as high as the balconies beside it, which it has. Where doors and windows are, and the walls of the rows and the villas.
+- **Not there yet:** the beech hedges round the gardens of the boxes, the terraces on the towers' tops, the notches in the edge of Tigerstigen's top storeys, the yards between the blocks.
+
+## The villas west of Lokattsbacken, to x -5525 (T69)
+
+793 houses in place of the boxes north and west of the tram line, x -5525 to -5000, z 2900 to 4095 (`pipeline/western_villas.py`, `pipeline/hagen-far-west.json`, `src/buildings/districts/western-villas.js`): 382 villas, 26 homes in rows, 383 garages, sheds and wings, an office and a shop.
+
+- **Measured in the city's base map and height model:** outlines and eaves. The survey has no ridges.
+- **Read off the photo of 2025 by a program:** the colour of each roof, and its shape. The sun stands in the south-west, so two slopes of one roof differ in brightness where they meet: the program tries a ridge along the house, one across it, and hips. Of 301 villas farther east
+  that had been read by eye it gives 231 the same shape. All 382 were then looked at in the photo, and 113 of them corrected or confirmed by eye: mainly dark roofs so shallow that both slopes are equally bright, 46 of them called flat.
+- **Five rows of homes at x -5490 to -5395, z 3230 to 3400,** one storey high, each home a step behind the next and with a roof of its own colour. The survey has one outline for each row: the program cuts it at the walls between the homes. Of the last six homes of the western row
+  it has only corners: they are copies of the one north of them, set where their garages stand.
+- **A guess:** all walls. As many are white, cream, yellow, red and grey as among the villas of Grimmered that show theirs. Doors and windows are guesses as well.
+- **Garages** from here to the sea and in Önnered, 979 of 1,236, open where the photo of 2025 shows paved ground before a wall (`pipeline/garage_fronts.py`). Most of the others are huts on a lawn, or stand back to back; these open by lot.
+- **Not there yet:** solar panels, dormers, hedges and fences, the lawns' beds.
+
+## The shops south of the tram line (T69)
+
+140 houses in place of the boxes at x -5525 to -4940, z 3640 to 4205 (`pipeline/western_villas.py`, `pipeline/hagen-shops.json`, `src/buildings/districts/hagen-shops.js`): 21 shops and halls, six pieces of an office, a parking deck, three blocks of flats, two preschools, 42 villas, the rest garages and wings.
+
+- **The green office by the crossroads,** (-5050,3820): seven roofs of pale green sheet round a court with a bare rock in it, low towards the streets and high towards the court, with a hall of glass at the bend. **Measured in the city's survey:** the outlines, in pieces that the program
+  joins, and the higher eaves. **A guess:** how high the lower sides are, all walls and windows.
+- **Measured:** outlines and eaves of the others. **Seen in the photo of 2025:** flat, ridged or hipped, and the colours of the roofs. Two halls whose outline holds two roofs are cut where these meet.
+- **A guess:** walls, windows, doors, and what is a shop and what a workshop.
+- **Not there yet:** signs, car parks, loading bays.
+
+## Between Hagen and the sea, and western Påvelund (T69)
+
+2,051 houses in place of the boxes at x -6000 to -5525, z 2500 to 4205, x -5525 to -5000, z 2500 to 2900, and x -6000 to -5000, z 4205 to 5168 (`pipeline/western_villas.py`, `pipeline/hagen-coast.json`, `pipeline/pavelund-west.json`; looks in `src/buildings/districts/hagen-coast.js` and
+`pavelund-west.js`, the villas in `western-villas.js`).
+
+- **Measured in the city's survey:** outlines and eaves. A row in steps is cut where one home stands back from the next.
+- **Seen in the photo of 2025:** 15 homes on the shore at z 2500 to 2560 under pale blue sheet, their ridges across the row; three rows round a green at (-5580,3270) under black felt and two under pale green sheet, with courts; four long cabins at (-5950,3235); the halls of the tram depot,
+  the largest 118 m from corner to corner, and the workshops north of it; a crescent of shops with the tall house across the street, x -5710 to -5640, z 4095 to 4160; Påvelund's school, one new wing like a wedge, and south of it a pit where a hall was being built.
+- **Roofs of the villas:** by the program of the section above, and 258 of them set by eye where it was unsure.
+- **Heights:** the tall house at (-5708,4096) has its eaves 17.2 m up, the school's new wing 7.9 m.
+- **A guess:** all walls but for the white ends that show, windows, doors, and which rows are of brick.
+- **Not there yet:** the school's new hall, balconies, solar panels, hedges and fences.
+
+## Hedges from Hagen to the sea and in Önnered
+
+54 km of hedges in 2,906 pieces, where the city's survey has them (`pipeline/far_hedges.py`, `public/data/far-hedges.json`, to half a metre). How high each is, 0.8 to 1.7 m, is a guess. The survey has some 100 km of fences and 40 km of walls there too:
+not drawn yet, as those of `plot-edges.json` stand on the height grid, which ends at x -5008 and z 5168.

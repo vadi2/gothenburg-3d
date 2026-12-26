@@ -64,3 +64,53 @@ Houses: `pipeline/rya-sewage.json`, looks: `src/buildings/districts/rya-sewage.j
 **Guesses**
 - All walls of the houses, their windows and gates; the free height under the house across the street (5 m); how far the water lies under the edge (1 to 1.6 m); railings, and the height of the pipes (1 m).
 - No name, sign or number is on anything.
+
+## The tank farm (x -4910 to -4500, z 465 to 870)
+Houses: `pipeline/rya-tanks.json`, looks: `src/buildings/districts/rya-tanks.js`. Tanks, spheres, pipes and their bridges: `src/features/rya-tanks.js`.
+
+**Measured** (the same survey)
+- Place, radius and height of 32 tanks (18 in the rows between the streets, 8 behind a wall, 6 slim ones by the high plant), of four spheres for gas (radius 6.3 m) and of five lying tanks; outlines and heights of 16 houses and an open roof.
+  The high plant has two heights in one outline, 22.9 and 15.4 m. The workshop has one roof at 7.7 m and one that falls from 7.7 to 4.8 m: that one is flat at 6.2 m in the game.
+- A mast of 30 m by the gas tanks.
+- Nothing stands any more at (-4794, 687), (-4844, 660) and (-4678, 818): those boxes are gone.
+
+**Read off the aerial photo of 2025**
+- The pipes: where they run and about how many lie side by side; those of the large field dive under two lanes. The lanes between the rows of tanks (the streets beyond the map have only the main one). The high racks run on beyond x -4955 and -5076: there they go down into the ground until the refinery is built. The bridges of blue steel, 7 and 5 m up by their shadows. Colours of tanks and roofs; the wall round the eight tanks.
+- The pair of hot water pipes north of the main road, with teeth that let them stretch, and their bridge over the road to the workshops by the sewage works, about 9 m up by its shadow; in the game it is 9 to 12 m up at its bends, so that it clears the rise between x -4457 and -4336.
+
+**Guesses**
+- The walls of the houses, the legs of the spheres and their stairs, how high the wall round the eight tanks is (1.8 m), the form of the lattices. The maze of blue pipes at (-4555, 600) is missing.
+- No name, sign or number is on anything.
+
+## The refinery (x -5394 to -4910, z 442 to 845)
+Houses: `pipeline/rya-refinery.json`, by `far_houses.py` in `public/data/far-houses.json`, looks: `src/buildings/districts/rya-refinery.js`. Everything else: `src/features/rya-refinery.js`. The city's survey does not reach here. The asphalt: `src/yards/rya-yards.js`, laid by `far-yards.js`, as the city's height grid ends at x -5008.
+
+**Read off the aerial photo of 2025**
+- Place and size of 39 steel frames, 14 decks of air coolers, 24 columns, a low tank, 7 chimneys and 64 houses; where the pipes and their bridges run; the colours seen from above.
+- The two southern ones of the four great tanks in the east (x -5054 and -4989, z 549), white, 54.6 m across, on grey gravel: `src/yards/far/rya-great-tanks.js`. Their roofs have ribs on top, which are not drawn. The walls are taken as high as those of the two in the north, about 17 m by their shadows.
+- Heights by shadows, which are about 1.3 times as long as a thing is high (the mast of 30 m in the tank farm throws one of 38 m): the great chimney about 120 m, the slim ones about 38 and 45 m.
+
+**Guesses**
+- Heights of frames, decks and most columns (shadows fall on other plants), what stands inside the frames, all walls. No name, sign or number is on anything.
+- The road tankers, cranes and containers on the photo are not there.
+
+## West of the refinery (x -5760 to -5398, z 392 to 830)
+Houses: `pipeline/rya-west.json`, by `far_houses.py`, looks: `src/buildings/districts/rya-west.js`. Tanks, basins, pipes and one plant: `src/features/rya-west.js`; lanes and yards: `src/yards/far/rya-west.js`.
+
+**Read off the aerial photo of 2025**
+- Five tanks of 47 m without a lid: their roofs float on the oil, and the shadow of the wall on them shows them some 8 m down that day. 14 with a roof. The foot of a high tank lies about 1.4 m north of its rim on the photo.
+- Six basins and two round ones, 20 houses, 8 frames, the lanes, and where the pipes run.
+
+**Guesses**
+- Heights of the houses but for the white halls (shadows of 14 m), what the frames hold, all walls. Heights of the tanks are those of the map (`outskirts.bin`).
+- Six tanks of the map at (-5471 to -5431, 655 to 675) are gone: a yard and a white hall stand there now. Five round foundations at (-5510, 660) are not drawn. Stacks of pipes, containers, cranes and the hundreds of drums at (-5510, 775) are not there.
+
+## The yard north of the refinery (x -5398 to -4983, z 345 to 516)
+Houses: `pipeline/rya-north.json`, by `far_houses.py`, looks: `src/buildings/districts/rya-north.js`. The two tanks: `src/features/rya-north.js`. Car parks, courts and gravel: `src/yards/far/rya-north.js`.
+
+**Read off the aerial photo of 2025**
+- Place and size of 35 houses, the long one under green sheet, the dark office of nine metres and the grey halls; about two hundred parked cars and in which rows; a tennis court and a pool with a white house between them.
+- Of the four great tanks in the east the north-western is dark grey, the north-eastern rusty. Both are 54.6 m across; by their shadows the walls are about 17 m high. Gravel lies round them.
+
+**Guesses**
+- All walls, windows and gates, storeys, which bays are empty, the pipes between the tanks. The machines and heaps in the west are not there.

@@ -12,7 +12,7 @@ Heights are those the game already had, and the storeys follow from them. Search
 | **-3378,603** five offices by the docks | Five equal boxes stepping along the street, flat roofs of dark grey felt, the fourth white, a pale edge, light grey walls to the south; one box for plant on each (not made) | |
 | **-2628,-1436**, -2656,-1388, -2615,-1372 slabs in Lundby | Alike: pale cream-yellow gable, brown-orange tiles, chimneys on both slopes, no balconies | Cream on the long sides too |
 | **-2634,-2525**, -2580,-2491 slabs in Länsmansgården | Ridged, not hipped as the map says; cream western gables, brown-orange tiles, white balconies to the south, sheet boxes to the north (not made) | |
-| **-3898,-871**, -3896,-839, -3893,-809 rows in Bräcke | Alike: orange tiles, a roof window for about every 3.6 m to the south and fewer to the north (as many in the game), gardens to the south parted about every 7 m, white flat garages to the north | White walls, homes of 7.2 m |
+| **-3898,-871**, -3896,-839, -3893,-809 rows in Bräcke | Alike: orange tiles, a roof window for about every 3.6 m to the south and fewer to the north (as many in the game), gardens to the south parted about every 7 m, white flat garages in pairs to the north, and between them the front doors in pairs, under small glass roofs (which the game leaves out) | White walls, homes of 7.2 m |
 | **-3001,-695** slab | Red-brown tiles, six wide dormers of grey-brown sheet to the south; to the north one long and one higher box (not made), balconies (not made) | White walls, a high foot |
 | **-3736,-1359** | Built between 2021 and 2023: dark low ridge with a wing at right angles, solar panels (not made), light walls | Balconies |
 | **-3945,-33** | A ridged roof of pale blue-grey sheet, light walls | |
@@ -40,6 +40,9 @@ Heights are those the game already had, and the storeys follow from them. Search
 | **-3714,-120** | Brown tiles with hips; the northern side is darker | White walls |
 | **-2992,-463**, -3452,-332, -2988,-2368 low houses with playgrounds | Low ridges without chimneys: dark sheet with solar panels (not made) over a cream wall, grey sheet, brown tiles | Light walls of the last two |
 | **-3016,-2394**, -3042,-2450 with -3048,-2450 school buildings | Low ridges of blue-grey sheet, narrow side wings; a strip of red wall at the second | Red at the first too |
+| **-2605,-120** hall by the harbour railway (37 x 45 m) | A flat roof of grey sheet, 8 m, with eleven pale hoods in rows and one flue; a yard with machines and materials to the north and west. The game had flats with balconies here | Grey walls, no windows, three gates to the yard in the west |
+| **-2883,41** shop of the petrol station | A flat grey roof with two groups of machines, joined to the roof over the pumps. The game had a cream cottage here | Pale walls, a front of glass towards the pumps |
+| **-3410,-2019** house on the slope | Orange tiles on a ridge from north to south; eaves 41 m above the sea by the survey, 3.9 m over the ground in the west (the map had 1.9 m, so the roof was drawn flat). One roof window to the west and a low annexe in the north-east are not made | White walls (the gables are pale on the photo), the pitch |
 
 ## Looked at and left as it is
 - The estate round (-3700,-2510): its tiles were grey-pink in 2023 and are new and orange in 2025, as in the game.

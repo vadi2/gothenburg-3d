@@ -15,13 +15,27 @@ Compared on e3cde5295 at 13:00, in Standard only.
 | 71,1238 | 155 | Karl Gustavsgatan's east side |
 | 150,1284 | 250 | Föreningsgatan from the east |
 
+## Built on 25 December (T40)
+Every *Game* remark below describes e3cde5295. The houses have since got looks of their own in `src/buildings/districts/foreningsgatan.js`, both sides of Föreningsgatan, Södra Viktoriagatan's left
+side and Karl Gustavsgatan with Viktoriaskolan. **Guessed there**, because no photo shows it: how many windows stand on the walls away from the street, the balconies' places on Karl Gustavsgatan,
+which of Södra Viktoriagatan's houses has which pale colour, the shapes in number 12's gable, and the walls of Viktoriaskolan towards its yard.
+The streets slope up to four metres along one house. Heights are from the base map, which measures from the lowest corner; where a front would have sunk into the slope, the ground floor stands at the highest corner and the wall is that much lower.
+So the white corner house at 118,1296 has four floors below its red roof, and the roof's own is the fifth (a). The two cream houses north of it have three, like the doors and floors the slope leaves room for (a).
+Still missing: the willow and the rhododendrons, the stone walls with iron rails (number 23 has its wall, rail and hedge since T42's round 16; heights are guesses), number 23's bay (its balcony is there), the arched windows and chimneys of number 19.
+Two houses behind the east side of Karl Gustavsgatan (72,1213 and 75,1199) have no look of their own: neither the photos nor the register show them.
+
 ## Föreningsgatan, south side, from the west
-| House | Real | Game |
+T40, 25 December: the first version of this table was one house out. Materials and floors below are from the national register of buildings (Bebyggelseregistret, CC0), checked against the photos and the
+roofs on the city's aerial photo of 2025. *Game before* is what stood there on e3cde5295. The looks are in `src/buildings/districts/foreningsgatan.js`.
+
+| House | Real | Game before |
 |---|---|---|
-| -130,1390 | cream plaster with thin grooves, **oval window in a pointed gable**, a wide arched window in a bay under a curved gable, dark brown frames, foot of rough stone | **yellow-brown brick** with a plain gable and even windows over a foot of dark blocks |
-| -109,1382 | three floors, **brown-red brick with pale stone bands and corners**, arched windows on the ground floor, a low four-sided roof with several chimneys | **white plaster**, a gable and a green sheet roof |
-| -86,1381 | **white boards**, two floors, low roof | a low white house; from this view no more can be told |
-| -62,1381 | cream plaster, a half-timbered gable, a rounded corner, **bright green copper roof**; before it a wall of rough stone with an iron rail and a hedge, a big willow | not in my pictures |
+| no 13, -150,1398 | villa of brown wood on a cellar of grey stone, red sheet roof | not in the pictures |
+| no 15, -130,1392 | brown boards, standing and lying, two floors on a high plastered cellar, pale green sheet | yellow-brown brick |
+| no 17, -110,1385 | cream plaster with thin grooves, **oval window in a pointed gable**, a wide arched window in a bay under a curved gable, dark brown frames, foot of rough stone; rebuilt 1912; dark green sheet | white plaster |
+| no 19, -86,1383 | three floors, **brown-red brick with pale stone bands and corners**, arched windows on the ground floor, a low four-sided red roof with several chimneys | white, low |
+| no 21, -60,1376 | **white boards**, two floors, a round tower on the north-east corner, red roof; behind it an annexe of the 1990s | |
+| no 23, -27,1362 | cream plaster, 1878, a half-timbered gable, a bay with a balcony, **bright green copper roof**; before it a wall of rough stone with an iron rail and a hedge, a big willow | yellow brick |
 
 Between the villas and the pavement: granite posts with iron fences, low stone walls, rhododendrons. No house stands on the pavement.
 

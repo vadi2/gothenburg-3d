@@ -2,14 +2,15 @@
 // other gets the trees of the city in their place, for good: nobody pays for those that nobody rides to. As dense as a wood by the map.
 import { Grid } from '../../core/spatial.js';
 import { TRUNK } from '../posts.js';
-import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP } from './close-up.js';
+import { BIRCH, BIRCHES, LINDEN, TOP } from './close-up.js';
 import { REACH } from './by-walls.js';
 
 const SQUARE = 60;        // m, a tenth of a cell of outskirts.js
 const NEAR = { standard: 200, cinematic: 320 }; // m from the eye
 const APART = 3.2;        // m between two stems
 const HOLD = 2.4;         // m from a wall or water
-const AROUND = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [HOLD * Math.cos(i * Math.PI / 4), HOLD * Math.sin(i * Math.PI / 4)])];
+const TIGHT = 1.2;        // ... for a tree outside the woods, which stands where it really does
+const round = (hold) => [[0, 0], ...Array.from({ length: 8 }, (_, i) => [hold * Math.cos(i * Math.PI / 4), hold * Math.sin(i * Math.PI / 4)])], IN_WOOD = round(HOLD), ALONE = round(TIGHT);
 
 /** Always the same number, 0..1, for a place: a wood looks the same however one gets to it. */
 const lot = (x, z, n) => { const v = Math.sin(x * 12.9898 + z * 78.233 + n * 37.719) * 43758.5453; return v - Math.floor(v); };
@@ -33,11 +34,11 @@ export function plantOnApproach(ctx, meshes, { step, close, free, groundAt }) {
     }
     return squares;
   }
-  const stands = (x, z) => free(x, z) && !solid?.(x, z, 0.8) && !AROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)) && !trunks.near(x, z, APART).some((t) => Math.hypot(t.x - x, t.z - z) < APART);
-  function tree(x, z, spruce, tall, list) {
+  const stands = (x, z) => free(x, z) && !solid?.(x, z, 0.8) && !(step(x, z) ? IN_WOOD : ALONE).some(([i, j]) => ctx.blockedAt(x + i, z + j)) && !trunks.near(x, z, APART).some((t) => Math.hypot(t.x - x, t.z - z) < APART);
+  function tree(x, z, spruce, tall, list) { // what is a spruce from afar is a pine close by, as in the woods on the map
     if (!stands(x, z)) return;
-    const luck = lot(x, z, 1), sp = spruce ? SPRUCE : luck < BIRCHES ? BIRCH : LINDEN, s = tall / TOP[sp];
-    const t = { x, z, sp, s, sunk: 0, a: lot(x, z, 2) * Math.PI * 2, tint: lot(x, z, 3), wide: spruce ? 1 : Math.max(0.9, Math.min(1.4, close / (2 * REACH[sp] * s))), ground: groundAt(x, z) };
+    const luck = lot(x, z, 1), sp = !spruce && luck < BIRCHES ? BIRCH : LINDEN, s = tall / TOP[sp];
+    const t = { x, z, sp, s, sunk: 0, a: lot(x, z, 2) * Math.PI * 2, tint: lot(x, z, 3), pine: spruce, wide: spruce ? 0.62 + luck * 0.2 : Math.max(0.9, Math.min(1.4, close / (2 * REACH[sp] * s))), ground: groundAt(x, z) };
     list.push(t);
     trunks.insert(t, x, z, x, z);
   }
