@@ -69,7 +69,7 @@ const GARAGE = { style: PLAIN, plain: 1, walls: ['#7f3f31', '#d9d5c8', '#8a949a'
 /** Works with solar cells on the roof, seen in the aerial photo: [middle of the house, fields as `solar` in suburbs.js has them]. */
 const CELLS = [
   [-4808, 10, [[-4819.7, 7.2, -4804.5, 12.6, 12], [-4803.3, 13.1, -4788.3, 18.3, 11.6]]],
-  [-4894, -31, [[-4887.4, -49.4, -4889, -44.9, 9], [-4889.9, -42.5, -4891.8, -36.9, 9], [-4893, -34, -4896.7, -23, 8]]],
+  [-4894, -31, [[-4887.4, -49.4, -4889, -44.9, 9, 0.7], [-4889.9, -42.5, -4891.8, -36.9, 9, 0.7], [-4893, -34, -4896.7, -23, 8, 0.7]]], // too low for a parapet: the roof lies higher
   [-4978, -114, [[-4975.9, -126.6, -4975.9, -112.8, 1.7], [-4972.2, -126.6, -4972.2, -112.8, 1.7]]],
 ];
 const WORKS = { style: INDUSTRY, walls: ['#c9ccca', '#b9bdbd', '#dcdcd6', '#a08372', '#8f9aa1', '#c6b48f'], roof: 'flat' };
