@@ -86,7 +86,7 @@ such curves in the data (T10 round 39), and `street-wear.js` bends the rails bet
 **Stops on a viaduct** (T10 round 61; the city's aerial photo of 2025): only two of the 215 places where trams stop lie high up, Eketrägatan and the one by the footbridge at (-1290,-1486). At both, a pale platform runs
 along either side of the tracks, its railing about 3.6 to 4.1 m from the middle of the track, with one roof of about 10.5 m by 1.6 m against the railing. Eketrägatan's are reached by stairs in the west and a path in the east, the other's from
 the footbridge, which crosses the tracks on the level. `pipeline/tram_stop_decks.py` adds them as footways on the first level, so the viaduct gets wider there; the stairs and paths of the map ran into the tracks and end on the platforms now.
-Whoever is up there asks with their height: `ctx.platformAt(x, z, y)`; without one it means the ground below. Test: `tests/viaduct-stops.mjs`. **A guess:** the height, 0.3 m above the deck as at other stops, and the look of the shelters.
+Whoever is up there asks with their height: `ctx.platformAt(x, z, y)`; without one it means the ground below. Test: `tests/viaduct-stops.mjs`. **A guess:** the height, 0.3 m above the deck as at other stops, and the look of the shelters. The masts of the wires go by their own height too: solid on the deck, and not in the street below.
 **Shelters**: a stop within 10 m of a shelter of the map, on the same side of the street, gets none of the game's own (`street-details.js`); 81 stood within 5 m of one before.
 
 ## Railway beds from above
