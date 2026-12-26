@@ -472,7 +472,7 @@ def felled(place, paved):
 
 def bays(place, solid):
     """Rows of cars for far-yards.js, [x, z of the first bay, x, z of the last, how many, which way they stand, how full]: one along a car park, or one on either side of its aisle."""
-    out, ways = [], shapely.union_all([line.buffer(half) for _, _, line, half in place.streets] + [line.buffer(2.2) for line in place.aisles])
+    out, taken, ways = [], [], shapely.union_all([line.buffer(half) for _, _, line, half in place.streets] + [line.buffer(2.2) for line in place.aisles])
     for park in place.parks:
         if not place.area.contains(park.centroid):
             continue
@@ -486,7 +486,8 @@ def bays(place, solid):
         lines = [deep / 2] if deep < 2 * DEEP + 3 else [DEEP / 2 + 0.2, deep - DEEP / 2 - 0.2] if deep < 27 else [DEEP / 2 + 0.2, DEEP * 2.5 + 6, DEEP * 3.5 + 6, *([deep - DEEP / 2 - 0.2] if deep > 33 else [])]
         for off in lines:
             spots = [box[0] + a * ((i + 0.5) * BAY + (long % BAY) / 2) + b * off for i in range(int(long // BAY))]
-            good = [park.buffer(0.3).contains(place_ := shapely.Polygon([p + a * i * 1.2 + b * j * DEEP / 2 for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])) and place.area.contains(place_) and not place_.intersects(solid) and place_.intersection(ways).area < 1.5 for p in spots]
+            good = [park.buffer(0.3).contains(place_ := shapely.Polygon([p + a * i * 1.2 + b * j * DEEP / 2 for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])) and place.area.contains(place_) and not place_.intersects(solid) and place_.intersection(ways).area < 1.5 and all(np.hypot(*(p - q)) > BAY - 0.1 for q in taken) for p in spots]
+            taken += [p for p, fine in zip(spots, good) if fine]  # two car parks on the map may share a corner, or be the same one
             start = None
             for i, fine in enumerate([*good, False]):
                 if fine and start is None:

@@ -27,6 +27,7 @@ function build(p, f) {
     // The hall stands against the back, up to the second row of offices.
     for (let k = back ? 2 : 0; k < 3; k++) for (let i = 0; i < pairs; i++) field(f, e, (i + 0.5) * wide, GROUND + (k + 0.5) * OFFICE, wide - 0.8, OFFICE - 0.9, wide - 1.5, { bars: [2, 0], lit: 0.5 });
     if (front) for (let i = 0; i < 7; i++) { const z = 24 - i * 5.1; f.window(0, z, 1, 0, 0.4, 4.2, 5, { frame: GOLD, bar: FRAME, fw: 0.14, out: 0.05, depth: 0.2, bars: [2, 1], lit: 0.8 }); }
+    if (e.n[1] > 0.9) for (const x of [-3.2, -8.3, -13.4]) f.window(x, HALF, 0, 1, 0.4, 4.2, 5, { frame: GOLD, bar: FRAME, fw: 0.14, out: 0.05, depth: 0.2, bars: [2, 1], lit: 0.8 }); // guessed: the glass goes round the corner
     if (front) for (const z of [-16, -20]) f.window(0, z, 1, 0, 3.6, 2.2, 1.1, { frame: FRAME, bar: FRAME, fw: 0.06, out: 0.04, depth: 0.1, bars: [0, 0], lit: 0.5 });
   }
   // Two entrances under canopies of gilded metal, and the step before them.

@@ -17,10 +17,11 @@ From the national register of buildings (Bebyggelseregistret), which holds the m
 From photos:
 
 - **The hotel** (2170, 6455), opened 2019, 223 rooms: an off-white grid with fields of ochre, a tall ground floor, three rows of offices, ten of rooms, white rooms on the roof. Beside it a pale hall with a strip of windows high up, and a block of terracotta next to an entrance of glass.
+- **The race track**: a lap of 1,000 m, 22 m wide in the map. The maker of its fence says: panels of wire on the old base of concrete round the whole track, a railing of larch on top.
 - **The grandstand**: a long wall of glass to the track.
 - **Åbyvägen 4A to 4D**, 2019: two slabs that step down, dark, white, dark, with 7, 5, 3 and 4, 3, 2 floors, stairwells in ochre, black roofs.
 - **Åby allé**: 55 pale grey with green balconies, 59 cream, 5 floors, 61 ochre, 7 floors; 67 to 73 white with roofs of sedum, white with 7 floors, dark grey with 6.
 
 ## Guessed
 
-Every height without floors in the map (a storey is 2.9 m), the houses for two families and the flats round Prytzgatan, the offices, the shops, the care home, the chapel, the later flats by the park, all south of z 6600 but for the yellow blocks (the map gives only the kind of house and the colour of the garages), the colours of each row's sheet and boards (the register says only that they differ), and which side of a house has balconies.
+The white rail inside the race track, and where one gets in. Every height without floors in the map (a storey is 2.9 m), the houses for two families and the flats round Prytzgatan, the offices, the shops, the care home, the chapel, the later flats by the park, all south of z 6600 but for the yellow blocks (the map gives only the kind of house and the colour of the garages), the colours of each row's sheet and boards (the register says only that they differ), and which side of a house has balconies.
