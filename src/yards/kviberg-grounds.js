@@ -76,7 +76,7 @@ export const GROUND_COURTS = [
 /** A line from p to q, w m wide. */
 const line = ([x0, z0], [x1, z1], w = 0.15) => { const l = Math.hypot(x1 - x0, z1 - z0), a = (-(z1 - z0) / l) * w / 2, b = ((x1 - x0) / l) * w / 2; return [WHITE, [[x0 + a, z0 + b], [x1 + a, z1 + b], [x1 - a, z1 - b], [x0 - a, z0 - b]]]; };
 /** Lines of a pitch from its corner `o`, `p` at the other end of its long side, `q` across from `o`: round it, in the middle, and a box at either end; a full-sized one has the smaller box and the circle too. */
-function lines([, , [o, p, q], full]) {
+export function lines([, , [o, p, q], full]) {
   const long = Math.hypot(p[0] - o[0], p[1] - o[1]), wide = Math.hypot(q[0] - o[0], q[1] - o[1]);
   const at = (u, v) => [0, 1].map((i) => o[i] + ((p[i] - o[i]) * u) / long + ((q[i] - o[i]) * v) / wide);
   const run = (...points) => points.slice(1).map((b, i) => line(at(...points[i]), at(...b)));
