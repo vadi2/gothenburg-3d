@@ -17,7 +17,7 @@ The stretches themselves are in `src/bridges/far-shores.js`.
 | East of it | (-4115, 2191) to (-4138, 2239) | a strip of sand; north of it stones and rock below the path |
 | Bay in the west | (-4915, 2363) to (-4953, 2364) | a beach between two rocks |
 
-Jetties at Rya that the map lacks (`src/bridges/harbour-mouth.js`): the oil pier by Älvsborgsbron, 100 m long, with a way of 60 m, pipes, a dark hut and a pale one; and one
+Jetties at Rya that the map lacks or has only as two thin lines (`src/bridges/harbour-mouth.js`): the oil pier by Älvsborgsbron, 100 m long, with a way of 60 m, pipes, a dark hut and a pale one; and one
 farther west, a head of 80 m with a pale way, beside it a bridge of blue steel for pipes, south of it a catwalk to a round block where ships are tied.
 
 **Guesses:** all heights; how far the beaches run out; how the blue bridge is braced; where the oil pier ends below Älvsborgsbron, which hides it. On the photo that pier's pipes lie

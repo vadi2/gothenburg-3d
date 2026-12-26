@@ -47,6 +47,10 @@ export function farShore(x, z) {
   return found;
 }
 
+/** Does e go on in o without a gap? Round a corner sharper than this the two have no mitre in common, and each closes its own end. */
+export const goesOn = (e, o) => e.side === o.side && 1 + e.nx * o.nx + e.nz * o.nz > MITRE;
+export const MITRE = 0.35;
+
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 /** How a shore runs: m out from the edge (below 0: over the land), and there how high, 1 on land and 0 under the water. up: how much higher the rock may stand, m. */

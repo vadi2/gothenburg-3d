@@ -45,7 +45,7 @@ import { footEdge, footLegs, isFootbridge } from '../bridges/footbridge.js';
 import { floorAt, inPool, poolStreet, shutAt } from '../bridges/own-floors.js';
 import { drawPiers, planPiers } from '../bridges/piers.js';
 import { JETTIES, drawJettyPipes } from '../bridges/harbour-mouth.js';
-import { drawFarShore, farShore } from '../bridges/far-shores.js';
+import { MITRE, drawFarShore, farShore, goesOn } from '../bridges/far-shores.js';
 import { drawPontoons, planPontoons } from '../bridges/pontoons.js';
 import { drawPlankDecks, drawPlankEdge, planksAt } from '../bridges/plank-shore.js';
 import { BEAM_RING, KERB_ITEMS, bar, boulders, drawSlipway, drawStones, stonesAt } from '../bridges/slipway.js';
@@ -178,9 +178,10 @@ export default {
     points.catenary_mast?.push(...masts.flatMap((p) => [Math.round(p.x * 10), Math.round(-p.z * 10)])); // catenary.js hangs the tram wires from them
     drawPlatforms(platforms, structure, posts, (x, z) => inWater(x, z) && !deckAt(x, z));
     drawPiers(piers, structure, piles, inWater, (x, z, self) => platforms.at(x, z, self) ?? deckAt(x, z)?.y ?? null);
+    const legs = [];
     for (const j of JETTIES) {
       const [x, z] = j.at, y = platforms.at(x, z);
-      if (y !== null) { drawJettyPipes(j, structure, y, pileFoot(ground(x, z))); for (const h of j.huts) ctx.addCollider(h.flat(), 'building'); }
+      if (y !== null) { legs.push(...drawJettyPipes(j, structure, y, pileFoot(ground(x, z)))); for (const h of j.huts) ctx.addCollider(h.flat(), 'building'); }
     }
     const pontoons = planPontoons(outlines, shore, ground);
     drawPontoons(pontoons, structure, piles, ground);
@@ -211,7 +212,8 @@ export default {
     const stony = [...shore.edges, ...shore.beyond].filter((e) => e.side && e.side !== 'wild');
     ctx.materials.near('rubble', (x, z) => stony.some((e) => Math.abs(e.mx - x) < 100 && Math.abs(e.mz - z) < 100));
     const quaysFrom = structure.n; // from this quad on it is quays, no bridges
-    drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts, stones);
+    drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts, stones, platforms);
+    for (let i = stones.length - 1; i >= 0; i--) { const [x, y, z, size] = stones[i], deck = platforms.at(x, z); if (deck !== null && y + 0.8 * size > deck) stones.splice(i, 1); } // none comes up through a pier
     drawShoreDeck(structure, ground); drawFields(structure, stones, ground, toPaths(segments));
     ctx.posts.push({ kind: 'shore-stones', items: HEAPS.map((pieces) => ({ x: pieces[0][0], z: pieces[0][1], rot: 0, pieces })), shade: [], parts: ({ x, z, pieces }) => pieces.map(([ax, az, bx, bz, r]) => [ax - x, az - z, bx - x, bz - z, r]) });
     drawPillars(structure, (x, z) => lowWater(ground(x, z)));
@@ -225,7 +227,7 @@ export default {
     drawSlipway(structure, ground, river, river - 0.45);
     drawOldSlope(structure, bar, ground);
     ctx.addCollider(Float64Array.from(BEAM_RING), 'sunk'); // low: the camera sees over it
-    for (const [items, r] of [[KERB_ITEMS, 0.18], [FENCE_ITEMS, 0.03], [POST_ITEMS, POST_RADIUS], ...SLOPE_BARS]) ctx.posts.push({ kind: 'fence', items, shade: [], parts: ({ half: [x, z] }) => [[-x, -z, x, z, r]] });
+    for (const [items, r] of [[KERB_ITEMS, 0.18], [FENCE_ITEMS, 0.03], [POST_ITEMS, POST_RADIUS], ...SLOPE_BARS, [legs.map((p) => ({ ...p, half: [0, 0] })), 0.2]]) ctx.posts.push({ kind: 'fence', items, shade: [], parts: ({ half: [x, z] }) => [[-x, -z, x, z, r]] });
     drawEdges(shore, structure, chains, granitePosts, tubePosts, COPING, (x, z) => !!deckAt(x, z) || platforms.at(x, z) !== null || holeAt(x, z) !== null || byShed(x, z) || inCorner(x, z));
     const low = lowWater(ground(EDGE[0], EDGE[1] - 1));
     drawCorner(structure, ground, low, low - 0.45);
@@ -1359,7 +1361,7 @@ function hideTowerBlocks(ctx, g) {
 /** Granite coping along the harbour, the moat and the canal, with mooring bollards in the harbour. */
 const COPING = 0.35; // m, top of a quay wall above the street
 
-function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, stones) {
+function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, stones, platforms) {
   const IN = FRONT, OUT = 0.5, BANK = 1.9; // BANK: m a natural bank reaches out into the water
   // Where two walls meet they share a mitre, or a slit would gape at the corner: per metre off the wall, x and z.
   const key = (x, z) => `${Math.round(x * 20)},${Math.round(z * 20)}`, starts = new Map(), ends = new Map();
@@ -1367,14 +1369,14 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
   for (const e of all) if (e.p.low) { starts.set(key(e.ax, e.az), e); ends.set(key(e.bx, e.bz), e); }
   const mitre = (e, o) => {
     const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0;
-    return k > 0.35 ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
+    return k > MITRE ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
   };
   const walled = (e) => !['slope', 'bank', 'stones', 'wild', 'rock', 'sand'].includes(e.side) && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
   let run = 0;
   for (const [i, e] of all.entries()) {
     if (!e.p.low) continue;
     const first = mitre(e, ends.get(key(e.ax, e.az))), last = mitre(e, starts.get(key(e.bx, e.bz)));
-    const l = Math.hypot(e.bx - e.ax, e.bz - e.az), n = Math.max(1, Math.round(l / (e.edge === 'deck' ? 4.5 : 8)));
+    const l = Math.hypot(e.bx - e.ax, e.bz - e.az), n = Math.max(1, Math.round(l / (e.edge === 'deck' ? 4.5 : e.far && e.edge === 'quay' ? 2 : 8)));
     const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, edgeTop = e.g + (e.edge === 'parapet' ? PARAPET : COPING), foot = lowWater(e.g) - 0.45, stone = walled(e) && (i < near || e.far), face = e.far ? 'pier' : 'granite';
     const wall = (o) => !!o && walled(o), beside = [wall(ends.get(key(e.ax, e.az))), wall(starts.get(key(e.bx, e.bz)))]; // does a wall go on at a, at b?
     if (e.side === 'slope') continue;
@@ -1387,7 +1389,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
       continue;
     }
     if (e.side === 'rock' || e.side === 'sand') {
-      const end = (o) => (!o ? null : o.side === e.side ? 'same' : wall(o) ? 'wall' : null);
+      const end = (o) => (!o ? null : goesOn(e, o) ? 'same' : wall(o) ? 'wall' : null);
       drawFarShore(structure, e.side, [e.ax, e.az], [e.bx, e.bz], first, last, ground, foot, [end(ends.get(key(e.ax, e.az))), end(starts.get(key(e.bx, e.bz)))], [IN, OUT, edgeTop]);
       continue;
     }
@@ -1446,7 +1448,9 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
       const planks = planksAt((ax + bx) / 2, (az + bz) / 2);
       if (planks !== null) { drawPlankEdge(structure, [ax, az], [bx, bz], [pa, qa], [pb, qb], ground, foot, planks, [IN, OUT, edgeTop]); continue; }
       const steps = atSteps((ax + bx) / 2, (az + bz) / 2), flush = onNewEdge((ax + bx) / 2, (az + bz) / 2);
-      const y = steps ? e.g + 0.03 : flush ? e.g + PROUD : edgeTop; // no raised stone at the head of steps
+      const root = e.far && [0, 0.25, 0.5, 0.75, 1].some((t) => platforms.at(ax + dx * t - e.nx * 0.25, az + dz * t - e.nz * 0.25) !== null); // a pier begins here
+      if (root) for (const [ix, iz, ox, oz] of [[aix, aiz, aox, aoz], [bix, biz, box, boz]]) structure.quad(ix, e.g, iz, ox, e.g, oz, ox, edgeTop, oz, ix, edgeTop, iz, face);
+      const y = steps || root ? e.g + 0.03 : flush ? e.g + PROUD : edgeTop; // no raised stone at the head of steps
       if (steps) drawSteps(structure, [ax, az], [bx, bz], [e.nx, e.nz], { g: e.g, top: edgeTop, out: IN, foot }, posts);
       structure.quad(aix, foot, aiz, bix, foot, biz, bix, y, biz, aix, y, aiz, face);
       if (flush) {

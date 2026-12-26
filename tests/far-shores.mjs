@@ -1,6 +1,6 @@
 // The river's shores at Rya and Nya Varvet (src/bridges/far-shores.js): every piece of them has a kind, and what is drawn there hangs together.
 // No browser or build needed: node tests/far-shores.mjs
-import { farShore, drawFarShore } from '../src/bridges/far-shores.js';
+import { farShore, drawFarShore, goesOn } from '../src/bridges/far-shores.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { readLayer } from './lib/sense.mjs';
 
@@ -12,6 +12,17 @@ for (const e of far) { const k = farShore(e.mx, e.mz); long[k] = (long[k] ?? 0) 
 check('every piece of the shore has its kind', far.length > 250 && !bare.length, `${far.length} pieces, ${bare.map((e) => [e.mx, e.mz].map(Math.round)).join('; ') || 'none without'}`);
 check('quays, stones, rock and beaches', long.quay > 600 && long.stones > 900 && long.rock > 250 && long.sand > 100, Object.entries(long).map(([k, l]) => `${k} ${Math.round(l)} m`).join(', '));
 check('the town, the river and Klippan are none of its business', [[0, 0], [-3900, 1640], [-4500, 2100], [-3000, 1500]].every(([x, z]) => farShore(x, z) === null), 'four places');
+
+// The real shore: where one piece goes on in the next, both draw the same corners there.
+{
+  const key = (x, z) => `${Math.round(x * 20)},${Math.round(z * 20)}`, starts = new Map(far.map((e) => [key(e.ax, e.az), e])), ends = new Map(far.map((e) => [key(e.bx, e.bz), e]));
+  const soft = far.filter((e) => ['rock', 'sand'].includes(e.side = farShore(e.mx, e.mz)));
+  const mitre = (e, o) => { const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0; return k > 0.35 ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz]; }; // as drawQuays
+  const draw = (e) => { const out = new Set(); drawFarShore({ quad: (...v) => [0, 3, 6, 9].forEach((i) => out.add(v.slice(i, i + 3).map((n) => n.toFixed(2)).join())), slope() {} }, e.side, [e.ax, e.az], [e.bx, e.bz], mitre(e, ends.get(key(e.ax, e.az))), mitre(e, starts.get(key(e.bx, e.bz))), () => 0, -1.5, ['same', 'same'], []); return out; };
+  let on = 0, cut = 0; const torn = [];
+  for (const e of soft) { const o = starts.get(key(e.bx, e.bz)); if (!o || o.side !== e.side) continue; const a = draw(e), shared = [...draw(o)].filter((c) => a.has(c)).length >= 5; if (!goesOn(e, o)) cut++; else if (shared) on++; else torn.push([e.bx, e.bz].map(Math.round)); }
+  check('rock and sand go on from piece to piece without a gap', on > 40 && !torn.length, `${on} joints, ${cut} closed at a sharp corner, torn: ${torn.join('; ') || 'none'}`);
+}
 
 // Two pieces of rock in a row, round a bend: the second begins where the first ends, nothing under the water's foot, and it is closed at both ends.
 for (const kind of ['rock', 'sand']) {

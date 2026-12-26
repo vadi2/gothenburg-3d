@@ -32,6 +32,8 @@ export const HARBOUR_MOUTH = [
   { colour: 'pier', p: [-40923, -16405, -40905, -16430, -40853, -16400, -40869, -16375, -40923, -16405] },
   { colour: 'pier', p: [-40866, -16380, -40856, -16393, -40806, -16372, -40814, -16356, -40866, -16380] },
 ].map((q) => ({ c: 'pier', ...q }));
+/** The map has the oil pier by the bridge as two thin lines, one of them out into what is open water on the photo: halfway between their ends, x, z. */
+export const REPLACED = [[-3968.2, 1695.6], [-3932.9, 1679.7]];
 
 /**
  * What stands on a jetty: rows of pipes on frames beside its way, a bridge of blue steel that carries more of them, and huts.
@@ -46,36 +48,38 @@ export const JETTIES = [
 const UP = 1.1, ROWS = [-0.75, -0.25, 0.25, 0.75], FRAME = 6, TALL = 2.6; // m
 const TRUSS = { low: 2.4, high: 5.4, half: 1.7, bay: 3.8 }; // m over the deck, and off its middle
 
-/** y: height of the deck there. foot: how deep what stands in the water goes. */
+/** y: height of the deck there. foot: how deep what stands in the water goes. Returns the legs of the blue bridge, which one bumps into. */
 export function drawJettyPipes({ pipes = [], truss, huts }, structure, y, foot) {
+  const legs = [];
   const along = (a, b) => {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; // across, x and z
     return [l, (t, o, h) => [a[0] + (b[0] - a[0]) * t + nx * o, h, -(a[1] + (b[1] - a[1]) * t) + nz * o]];
   };
   for (const run of pipes) for (let i = 0; i + 1 < run.length; i++) {
     const [l, at] = along(run[i], run[i + 1]);
-    for (const o of ROWS) structure.beam(at(-0.3 / l, o, y + UP), at(1 + 0.3 / l, o, y + UP), 0.26, 0.26, 'alu');
+    for (const o of ROWS) structure.beam(at(-0.3 / l, o, y + UP), at(1 + 0.3 / l, o, y + UP), 0.13, 0.13, 'alu');
     for (let k = 0, n = Math.max(1, Math.round(l / FRAME)); k < n; k++) {
       const t = (k + 0.5) / n;
-      structure.beam(at(t, -1.1, y + UP - 0.22), at(t, 1.1, y + UP - 0.22), 0.16, 0.16, 'iron');
-      for (const o of [-1, 1]) structure.beam(at(t, o, foot), at(t, o, y + UP - 0.22), 0.2, 0.2, 'iron');
+      structure.beam(at(t, -1.1, y + UP - 0.22), at(t, 1.1, y + UP - 0.22), 0.08, 0.08, 'iron');
+      for (const o of [-1, 1]) structure.beam(at(t, o, foot), at(t, o, y + UP - 0.22), 0.1, 0.1, 'iron');
     }
   }
   if (truss) {
     const [l, at] = along(...truss), { low, high, half, bay } = TRUSS, n = Math.round(l / bay), blue = 'pipe-blue', beam = (a, b, w) => structure.beam(at(...a), at(...b), w, w, blue);
     for (const o of [-half, half]) {
-      for (const h of [low, high]) beam([0, o, y + h], [1, o, y + h], 0.26);
+      for (const h of [low, high]) beam([0, o, y + h], [1, o, y + h], 0.13);
       for (let k = 0; k <= n; k++) {
-        beam([k / n, o, y + low], [k / n, o, y + high], 0.16);
-        if (k < n) beam([k / n, o, y + (k % 2 ? high : low)], [(k + 1) / n, o, y + (k % 2 ? low : high)], 0.14);
+        beam([k / n, o, y + low], [k / n, o, y + high], 0.08);
+        if (k < n) beam([k / n, o, y + (k % 2 ? high : low)], [(k + 1) / n, o, y + (k % 2 ? low : high)], 0.07);
       }
-      for (const t of [0.02, 0.98]) beam([t, o, foot], [t, o, y + low], 0.36);
+      for (const t of [0.02, 0.98]) { beam([t, o, foot], [t, o, y + low], 0.18); const [x, , z] = at(t, o, 0); legs.push({ x, z, rot: 0 }); }
     }
-    for (let k = 0; k <= n; k++) for (const h of [low, high]) beam([k / n, -half, y + h], [k / n, half, y + h], 0.14);
-    for (const o of ROWS) structure.beam(at(-0.02, o * 1.3, y + low + 0.3), at(1.02, o * 1.3, y + low + 0.3), 0.34, 0.34, 'alu');
+    for (let k = 0; k <= n; k++) for (const h of [low, high]) beam([k / n, -half, y + h], [k / n, half, y + h], 0.07);
+    for (const o of ROWS) structure.beam(at(-0.02, o * 1.3, y + low + 0.3), at(1.02, o * 1.3, y + low + 0.3), 0.17, 0.17, 'alu');
   }
   for (const hut of huts) {
     hut.forEach((p, i) => { const q = hut[(i + 1) % 4]; structure.quad(q[0], y, q[1], p[0], y, p[1], p[0], y + TALL, p[1], q[0], y + TALL, q[1], 'girder'); });
     structure.quad(...hut.slice().reverse().flatMap(([x, z]) => [x, y + TALL, z]), 'girder');
   }
+  return legs;
 }
