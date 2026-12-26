@@ -444,7 +444,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     for (const [j, half] of fist[side]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half * share); q[j * 4 + 3] = Math.cos(half * share); }
   }
   const loose = joints.flatMap((n, i) => { const [, k, end] = /_Finger([1-4])(\d?)$/.exec(n) ?? []; return k ? [[i * 4, end ? 0.2 + 0.05 * k : 0.04 + 0.05 * k]] : []; });
-  /** A hand that hangs down curls by itself, the little finger most; in the recorded walks the fingers are nearly straight. */
+  /** A hand that hangs down curls by itself, the little finger most; in the recorded walks the women's are nearly straight, the men's half bent. */
   function relax(q, share) {
     for (const [i, half] of loose) {
       const s = Math.sin(half * share), c = Math.cos(half * share), x = q[i], y = q[i + 1], z = q[i + 2], w = q[i + 3];
@@ -701,7 +701,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
           const clip = clips[g.run ? `${e.sex}_run1` : s.walk], way = clip.way * (leg / clip.leg) * s.scale;
           const far = ((g.phase / (Math.PI * 2)) * (g.run ? 2 : STRIDE)) / way + p.seed;
           sample(clip, far * clip.seconds, B, hb, leg); blend(A, ha, B, hb, go);
-          relax(A, go * (0.6 + 0.7 * chance(p, 61.7)));
+          if (!g.run) relax(A, go * (e.sex === 'm' ? 0.25 + 0.4 * chance(p, 61.7) : 0.6 + 0.5 * chance(p, 61.7))); // runners have fists
           if (!g.run) bend(A, ha, e, 1, X, go * ((e.sex === 'm' ? -0.11 : 0) + 0.12 * (chance(p, 41.3) - 0.5))); // in every recorded walk the men look 7 to 9 degrees down; and nobody holds the head quite like the next
         }
         // At a café table or on a bench: the arms talk while the rest sits; whoever is alone looks at a phone, on a bench not everybody.
