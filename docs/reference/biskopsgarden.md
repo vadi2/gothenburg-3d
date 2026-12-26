@@ -93,6 +93,7 @@ the balconies' side on the horseshoe, and every wall of the works in the south.
 
 ## The works west of those, beyond the height grid (x -5170 to -5000, z -177 to 262)
 Houses: `pipeline/works-west.json`, by `far_houses.py` in `public/data/far-houses.json`, looks: `src/buildings/districts/works-west.js`. Asphalt and parked cars: `src/yards/far/works-west.js`. The city's survey does not reach here.
+West of the halls, x -5248 to -5171, a builders' yard: its hall, bays, containers, stone and bags stand as in the photo of 2025, their heights are a guess; the hall is as high as its neighbour, whose shadow is as long. North of it a clearing of gravel in the wood.
 
 **Read off the aerial photo of 2025**
 - Place and size of 53 houses and parts of houses. The great hall east of the street has seven roofs side by side, a higher part in the north and a front of brick in the south; the one west of it is 84 by 91 m; solar cells on the hall at (-5135, 114).

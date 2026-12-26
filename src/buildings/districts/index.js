@@ -78,6 +78,9 @@ import * as hagenShops from './hagen-shops.js';
 import * as hagenCoast from './hagen-coast.js';
 import * as pavelundWest from './pavelund-west.js';
 import * as onnered from './onnered.js';
+import * as bergsjonEast from './bergsjon-east.js';
+import * as utbyEast from './utby-east.js';
+import * as partilleWest from './partille-west.js';
 import * as grimmeredAllotments from './grimmered-allotments.js';
 import * as grimmeredsBySheds from './grimmereds-by-sheds.js';
 import * as westernVillas from './western-villas.js';
@@ -90,7 +93,6 @@ import * as grimmeredEstates from './grimmered-estates.js';
 import * as grimmeredWorks from './grimmered-works.js';
 import * as grimmeredSouthWorks from './grimmered-south-works.js';
 import * as stensjonFar from './stensjon-far.js';
-import * as mappedFar from './mapped-far.js';
 import * as grimmeredFlats from './grimmered-flats.js';
 import * as grimmeredHill from './grimmered-hill.js';
 import * as grimmeredDealer from './grimmered-dealer.js';
@@ -350,7 +352,10 @@ import * as aby from './aby.js';
 // T62
 // T63
 // T64
+import * as mappedFar from './mapped-far.js';
 // T65
+import * as hokalla from './hokalla.js';
+import * as tuveTop from './tuve-top.js';
 // T66
 // T67
 // T68
@@ -429,7 +434,10 @@ const DISTRICTS = [
   // T62
   // T63
   // T64
+  mappedFar, // only looks
   // T65
+  hokalla,
+  tuveTop,
   // T66
   // T67
   // T68
@@ -453,6 +461,7 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   onnered,
+  bergsjonEast, utbyEast, partilleWest, // before westernVillas, which takes every roof that has no look yet
   skalltorpNorth, // before westernVillas: rows with roofs of their own
   grimmeredAllotments, // before westernVillas
   westernVillas, // after grimmered, and before grimmeredAnnexes
@@ -526,7 +535,6 @@ const DISTRICTS = [
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   bjorkekarrVillasEast,
   stensjonFar, // before easternEstates, as kviberg
-  mappedFar, // only looks
   easternEstates, // beyond the map, in a list of their own
   harlanda, harlandaAnnexes,
   kalltorp,
