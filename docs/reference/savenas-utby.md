@@ -20,3 +20,10 @@ Outlines, heights and roofs as measured; walls, windows and gates are a guess, s
 - **Eight rows and a pair in the east**, x 5205 to 5290, z -3200 to -3030, have the form of those of Fräntorp (`kalltorp.md`): the same width, a large chimney just east of the ridge for every home, doors in the east. The city museum's programme (part II, pages 151 and 152) says that the city built rows of one type in Utby and Fräntorp. 32 homes, counted by the chimneys (four on the rows of 25 m, three on those of 18.5 m).
 - **Playing fields** north of the river: a pitch of artificial turf, one of grass, a court of gravel. Goals, fences and the lamps are missing.
 - **Partille**, south and east of the river from about x 5200: neither base map nor photo reaches there. The 7.5 m of the halls, their walls and roofs are a guess, and so are the heights of the villas (dealt out as in Sävenäs).
+
+## Utby east of x 6000, and the yards by the railway (T66)
+x 6000 to 6362, z -4180 to -3080. `pipeline/far/utby-east.json` and `utby-yards-houses.json`, `src/buildings/districts/utby-east.js`, `src/yards/far/utby-east.js`. Plain boxes until 26 December.
+- **Seen or measured**: outlines and eaves of the base map; roofs, dormers, car parks, containers, stacks and walls on the photo of 2025. Four sheds that the base map lacks were traced on the photo: (6227.5,-3574.5), (6312,-3565.8), (6262.8,-3532), (6144.5,-3315).
+- **The rows** round the green have homes of 7.7 m in one and a half floors, steep tiled roofs and two dormers of sheet to a home, towards the garden.
+- **Guesses**: all walls (pale and yellow plaster in turn), the heights of the four sheds and of the walls of the scrap yards, which container has which colour.
+- **Left**: small lanes and drives, the heaps of scrap, the wagons on the sidings, the solar field west of the scrap yard (x 5860 to 6135, z -3340 to -3190).
