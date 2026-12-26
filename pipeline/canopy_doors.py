@@ -5,7 +5,7 @@ Usage: python3 -I pipeline/canopy_doors.py data-raw/city [DISTRICT ...]    (defa
 Source: Baskarta SHP by Göteborgs Stad (CC0), see measure_heights.py, which downloads it: the lines "Skärmtak", each corner with its height above the sea.
 The ground's heights end at about x 3870. Doors that are only in entrances-south-east.js are not known here. Run after entrances.py. A canopy counts if it touches a house, 1.8 to 4.4 m over the ground. Which ones have a door under them is a guess by these rules:
   a villa without a door from OpenStreetMap: a canopy up to 10.5 m2 on a side towards a street; of several the smallest, as larger ones are roofs over patios
-  flats: canopies up to 3 m2, if each has a mapped door within 4.5 m, which is then moved under it, or if they are lower than 2.9 m: higher ones are over balconies
+  flats: canopies up to 3 m2, and those up to 3.6 m2 beside such a one, if each has a mapped door within 4.5 m, which is then moved under it, or if they are lower than 2.9 m: higher ones are over balconies
 In the districts of STEPS a villa that has no door by these rules gets them where the survey has steps at its wall ("Trappa", up to 6 m2): the one nearest to the street, and one on another side. There all doors keep off the corners.
 """
 import json, pathlib, re, sys
@@ -81,6 +81,8 @@ def doors_of(house, kind, found, mapped, streets):
     known = [p for p in mapped if house.exterior.distance(p) < TOUCH]
     if kind in FLATS:
         small = [(p, h) for p, h, area in found if area <= SMALL]
+        if small:  # a row of like ones, some a little larger
+            small = [(p, h) for p, h, area in found if area <= SMALL * 1.2]
         if not small:
             return []
         middle = float(np.median([h for _, h in small]))
@@ -106,6 +108,7 @@ def main(raw, *names):
     read = lambda layer: json.loads((ROOT / f"public/data/{layer}.json").read_text())[{"roads": "segments"}.get(layer, layer)]
     buildings = read("buildings")
     houses = np.array([M.outline(b) for b in buildings])
+    roofs = {i for i, b in enumerate(buildings) if b.get("c") == "roof"}  # on posts: no door in them
     tree = shapely.STRtree(houses)
     streets = shapely.STRtree([shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in read("roads") if s["t"] == "road" and s["c"] in STREETS])
     known = listed(MAPPED, MAPPED_HEAD)
@@ -117,7 +120,7 @@ def main(raw, *names):
             if high is None:
                 beyond += ours.contains(canopy.centroid)
                 continue
-            if not LOW <= high <= HIGH or not len(near := tree.query(canopy, "dwithin", TOUCH)):
+            if not LOW <= high <= HIGH or not (near := [i for i in tree.query(canopy, "dwithin", TOUCH) if i not in roofs]):
                 continue
             middle = shapely.centroid(canopy)
             i = min(near, key=lambda i: houses[i].distance(middle))
