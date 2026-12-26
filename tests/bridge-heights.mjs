@@ -96,6 +96,8 @@ for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
     if (up > most) { most = up; where = `${d.s.n ?? d.s.c} by ${Math.round(d.pts[0].x)}, ${Math.round(d.pts[0].z)}`; }
   }
   check('no piece of a city street is more than 1 m up on a ramp for longer than 150 m', n > 50 && most <= 150, `${most.toFixed(0)} m, ${where}; ${n} ramps`);
+  const hung = decks.filter((d) => ['Vegagatan', 'Kustgatan'].includes(d.s.n)).flatMap((d) => d.pts.filter((p) => p.h > 0.5));
+  check('Vegagatan and Kustgatan lie on the ground beside their bridges', !hung.length, hung.length ? `${hung.length} places, up to ${Math.max(...hung.map((p) => p.h)).toFixed(1)} m, by ${Math.round(hung[0].x)}, ${Math.round(hung[0].z)}` : 'none higher');
 }
 { // Traffic goes from one street to the next where both have an end.
   // A bridge that is cut into parts hands an end on to the last of them; a joint may move, if both streets go with it.
@@ -202,7 +204,7 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   check('the legs of the bridge to Liseberg stand clear of every street and track', Math.min(...room) > 0, `${room.map((v) => v.toFixed(2)).join(', ')} m`);
 }
 { // Corners that decks leave open between them are closed, about as high as those; the water beside bridges and jetties is not.
-  const at = overHoles(holes), corners = [[1673.4, 1677.3], [1502.2, 769.2], [1530, 1085], [671, -36.5]], open = corners.filter(([x, z]) => at(x, z) === null);
+  const cover = overHoles(holes), at = (x, z) => cover(x, z, Infinity), corners = [[1673.4, 1677.3], [1502.2, 769.2], [1530, 1085], [671, -36.5], [885, -1052], [893, -1046.75], [2224, 2475.75]], open = corners.filter(([x, z]) => at(x, z) === null);
   check('small corners between decks are closed', !open.length, `open: ${open.map((p) => p.join(', ')).join('; ') || 'none'}`);
   let most = 0, least = 0, where = '', n = 0;
   for (const { i, j } of holes) {
@@ -212,6 +214,9 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
     least = Math.min(least, at(x, z) - on.y);
     if (at(x, z) - on.y > most) { most = at(x, z) - on.y; where = `${x}, ${z}`; }
   }
+  // Below them passes a street: whoever rides there, or lands there, must not find themselves up on the bridge.
+  const lifted = [[2224.5, 2059.8], [-2894.2, 1391.8], [-2230.6, 884.1], [2093.7, 2588.4]].filter(([x, z]) => at(x, z) === null || cover(x, z) !== null || cover(x, z, heightAt(x, z)) !== null || cover(x, z, at(x, z)) === null);
+  check('high up, they are a floor for who is there, and none for who is below', !lifted.length, `not so: ${lifted.map((p) => p.join(', ')).join('; ') || 'none'}`);
   check('what closes them stays just below the decks around', n > 100 && most < 0.05 && least > -0.5, `from ${least.toFixed(2)} to ${most.toFixed(2)} m${where && ` at ${where}`}, ${n} places`);
   // The same for traffic islands, beside ramps as they are drawn, with their crossfall. Where two of them overlap there is more than one height.
   tiltDecks(decks, heightAt, leans);
@@ -224,11 +229,11 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
     if (at(x, z) - on.y > 0.05) above.push([x, z, (at(x, z) - on.y).toFixed(2)]);
   }
   check('nor do they lie on the ramps around them', ramps > 5000 && above.length * CELL * CELL < 3, `${ramps} places, ${(above.length * CELL * CELL).toFixed(1)} m2 on a ramp: ${above.slice(0, 5).join(' ') || 'none'}`);
-  const over = holes.filter((h) => !h.land).length, water = [[-600, 130], [1403, 325], [-172, 675], [2007, 2578.1]].filter(([x, z]) => at(x, z) !== null);
-  check('the water beside bridges and between jetties stays open', !water.length && over < 4000, `${over} cells, closed: ${water.join(' ') || 'none'}`);
+  const wet = holes.filter((h) => !h.land).length, water = [[-600, 130], [1403, 325], [-172, 675], [2007, 2578.1]].filter(([x, z]) => at(x, z) !== null);
+  check('the water beside bridges and between jetties stays open', !water.length && wet < 4000, `${wet} cells, closed: ${water.join(' ') || 'none'}`);
   // August Kobbsgatan at Vegagatan (2), Norra Gubberogatan by Willinsbron, Örgrytevägen; and lawns inside a loop of ramps, which stay lawns.
   const pits = [[-1116, 1490], [-1113, 1508], [1812, -233], [1764, 1031]].filter(([x, z]) => at(x, z) === null), lawns = [[1255, -1220], [-1717, 3852], [1555, -826]].filter(([x, z]) => at(x, z) !== null);
-  check('traffic islands between ramps are no pits, and lawns there no paving', !pits.length && !lawns.length, `${holes.length - over} cells, open: ${pits.join(' ') || 'none'}, paved: ${lawns.join(' ') || 'none'}`);
+  check('traffic islands between ramps are no pits, and lawns there no paving', !pits.length && !lawns.length, `${holes.length - wet} cells, open: ${pits.join(' ') || 'none'}, paved: ${lawns.join(' ') || 'none'}`);
   const kind = (x, z) => decks.filter((d) => d.s.c === 'footway' && d.wet && d.pts.some((p) => Math.hypot(p.x - x, p.z - z) < 4)).map(isJetty);
   check('the pavement of Levgrensvägen is no jetty, and Pir 4 is one', kind(1403, 314).length && !kind(1403, 314).includes(true) && kind(-2853, 700).includes(true), `${kind(1403, 314)}; ${kind(-2853, 700)}`);
 }
