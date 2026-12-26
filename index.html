@@ -123,6 +123,7 @@
         return (document.hidden || Date.now() - shown < JUST) && attempt(function () { return Date.now() - sessionStorage.getItem(AGAIN) > SOON; });
       }
       function loadAgain() {
+        if (navigator.onLine === false) return show('graphics', function () { location.reload(); }); // a phone that wakes up may have no network yet, and the browser's own page says less
         attempt(function () { sessionStorage.setItem(AGAIN, Date.now()); });
         location.reload();
       }

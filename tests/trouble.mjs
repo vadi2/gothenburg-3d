@@ -1,7 +1,7 @@
 // What the page says when the game cannot go on (index.html): the graphics card gives up, memory runs out, the tab died last time,
 // no network, no WebGL 2. Each with a way on that works, and nothing of it for who simply left. Build first (npm run build).
 // Usage: node tests/trouble.mjs [outDir]
-// run-all: 75 s, 3 GB
+// run-all: 110 s, 3 GB
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -98,6 +98,7 @@ const MARK = 'gothenburg3d.running', marked = (page) => page.evaluate((k) => ses
   await looks(page, true);
   await lose(page);
   await page.waitForFunction(() => window.__game.ctx.loading.stopped);
+  await page.waitForTimeout(500); // a page that loads again lives on for a moment
   check('the graphics card gives up while the screen is off: nothing is said, and nothing loads in the dark', await silent() && await page.evaluate(() => window.__old));
   await looks(page, false).catch(() => {}); // the page goes away under it
   check('once somebody looks it loads again by itself', await loadedAgain() && await silent());
@@ -123,6 +124,17 @@ const MARK = 'gothenburg3d.running', marked = (page) => page.evaluate((k) => ses
   await later(6);
   await lose(page);
   check('while somebody has been looking for a while: it says so', /graphics card/.test(await told(page)));
+  await close(page);
+}
+{ // The same without a network.
+  const page = await open('');
+  await page.waitForFunction(() => window.__game?.ctx.sun, null, { timeout: 60_000 });
+  await looks(page, true);
+  await lose(page);
+  await page.waitForFunction(() => window.__game.ctx.loading.stopped);
+  await page.context().setOffline(true);
+  await looks(page, false).catch(() => {});
+  check('without a network it says so instead of loading again', /graphics card/.test(await told(page)));
   await close(page);
 }
 { // The same while it asks after a crash how to go on.
