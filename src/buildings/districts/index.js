@@ -61,6 +61,9 @@ import * as grimmeredFloors from './grimmered-floors.js';
 import * as grimmeredEstates from './grimmered-estates.js';
 import * as grimmeredWorks from './grimmered-works.js';
 import * as grimmeredSouthWorks from './grimmered-south-works.js';
+import * as grimmeredFlats from './grimmered-flats.js';
+import * as grimmeredHill from './grimmered-hill.js';
+import * as grimmeredDealer from './grimmered-dealer.js';
 import * as hisingenFloors from './hisingen-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
@@ -143,6 +146,8 @@ import * as gruvgatan from './gruvgatan.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
+import * as gulmarevagenNorth from './gulmarevagen-north.js';
+import * as tuveWorks from './tuve-works.js';
 import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as slattaDammNorth from './slatta-damm-north.js';
 import * as slattaDammWorks from './slatta-damm-works.js';
@@ -305,7 +310,7 @@ const DISTRICTS = [
   grimmeredAnnexes,
   grimmeredSolar,
   grimmeredEstates,
-  grimmeredWorks, grimmeredSouthWorks,
+  grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer,
   grimmeredTops,
   grimmeredFloors,
   gubbero,
@@ -357,7 +362,7 @@ const DISTRICTS = [
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
   brunnsbo,
-  gulmarevagen, slattaDammNorth,
+  gulmarevagen, gulmarevagenNorth, tuveWorks, slattaDammNorth,
   sannegard,
   landala,
   landalaTown,

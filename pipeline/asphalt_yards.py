@@ -719,6 +719,29 @@ YARDS = {
        for kind, rings in json.loads(pathlib.Path(__file__).with_name(file).read_text()).items() if kind not in ("playground", "paths") for i, ring in enumerate(rings, 1)},
     # Gruvgatan in Högsbo, there too: read off the photo of 2021 (T62)
     **{f"Gruvgatan, asphalt {i}": rings for i, rings in enumerate(json.loads(pathlib.Path(__file__).with_name("gruvgatan-yards.json").read_text())["asphalt"], 1)},
+    # T73. The works beyond the old edge of the map
+    "works by Tuvevägen, the blue hall south of the street": [[(-1319, -2770), (-1267, -2773), (-1265, -2712), (-1280, -2711), (-1294, -2712), (-1307, -2722), (-1317, -2735), (-1320, -2742)]],
+    "works by Tuvevägen, the hall with a wing": [[(-1262, -2741), (-1203, -2741), (-1203, -2768), (-1200, -2768), (-1200, -2708.5), (-1262, -2708.5)]],
+    "works by Tuvevägen, the L-shaped hall": [[(-1195, -2739), (-1138, -2739), (-1138, -2762), (-1133, -2762), (-1133, -2708.5), (-1195, -2708.5)]],
+    "works by Tuvevägen, beside the small hall": [[(-1131, -2738), (-1118, -2738), (-1118, -2713), (-1131, -2713)]],
+    "works by Tuvevägen, the office": [[(-1086, -2770), (-1080, -2770), (-1067.5, -2757.5), (-1040, -2756), (-1039, -2740), (-1041, -2722), (-1050, -2712.5), (-1055, -2715), (-1048, -2725), (-1049, -2745), (-1065, -2747.5), (-1069, -2750), (-1070, -2741), (-1088, -2741)]],
+    "works by Tuvevägen, along the south": [[(-1318, -2712), (-1300, -2702), (-1200, -2700), (-1100, -2700), (-1052, -2701), (-1051, -2685), (-1039, -2685), (-1039, -2640), (-1316, -2640), (-1316, -2672), (-1318, -2690)]],
+    "works by Tuvevägen, timber and the long blue hall": [[(-1025.5, -2757), (-1000, -2757), (-1000, -2640), (-1039, -2640), (-1039, -2690), (-1028, -2699), (-1026, -2704)]],
+    "works by Tuvevägen, car park west of the long hall": [[(-1320, -2924), (-1302, -2924), (-1302, -2797.5), (-1319, -2803)]],
+    "works by Tuvevägen, round the red hall and east of the long one": [[(-1268, -3000), (-1258, -3012), (-1242, -3030), (-1148, -3030), (-1148, -3016), (-1144, -3014), (-1144, -2958), (-1224, -2957), (-1224, -2795.5), (-1254, -2795.5), (-1254, -2952), (-1262, -2957), (-1268, -2968)]],
+    "works by Tuvevägen, the haulier's yard": [[(-1224, -2957), (-1144, -2957), (-1144, -2836), (-1152, -2832), (-1152, -2796), (-1212, -2796), (-1224, -2804)]],
+    "works by Tuvevägen, east of the street": [[(-1126, -2955), (-1029, -2955), (-1031, -2792), (-1072, -2792), (-1072, -2783), (-1103, -2783), (-1103, -2792), (-1124, -2796), (-1126, -2845), (-1128, -2850), (-1128, -2912), (-1126, -2920)]],
+    "works by Tuvevägen, north-east": [[(-1125, -3030), (-1023, -3030), (-1008, -3004), (-1000, -2992), (-1000, -2956), (-1103, -2956), (-1103, -2970), (-1125, -2970)]],
+    "works by Tuvevägen, east of the lane": [[(-1030, -2950), (-1000, -2950), (-1000, -2785), (-1022, -2785), (-1028, -2800), (-1031, -2880)]],
+}
+# North of Gulmårevägen, beyond the edge of the map (T73): three car parks between the homes, and the asphalt round the large building across the main road
+YARDS |= {
+    "Gulmårevägen, east of the northern garages": [[(-1592.5, -2824), (-1573.5, -2822.5), (-1576.5, -2805.5), (-1585, -2806.5), (-1593.5, -2811)]],
+    "Gulmårevägen, south of the crossing": [[(-1598, -2800), (-1579.5, -2796.5), (-1583, -2776.8), (-1593.5, -2779.6), (-1604, -2782)]],
+    "Gulmårevägen, by the end of the row": [[(-1511.5, -2745.5), (-1498, -2750.5), (-1491, -2735.5), (-1505.5, -2730)]],
+    "Gulmårevägen, along the main road": [[(-1495, -2878), (-1485.5, -2877.5), (-1472, -2822), (-1471, -2815.5), (-1476, -2819), (-1486.7, -2853)]],
+    "across the main road, north of the building": [[(-1396, -2873.8), (-1362.5, -2884.4), (-1344.4, -2884.4), (-1344.4, -2846.9), (-1362.5, -2846.9), (-1362.5, -2858.1), (-1396, -2858.8)]],
+    "across the main road, south of the building": [[(-1427.5, -2809), (-1414, -2809), (-1414, -2824.8), (-1390, -2824.8), (-1390, -2809), (-1376, -2809), (-1376, -2825.2), (-1342.5, -2825.2), (-1342.5, -2788), (-1356, -2788), (-1356, -2783), (-1364, -2783), (-1364, -2791.5), (-1427, -2791.5)]],
 }
 # Annedalsskolan (T42): worn asphalt on both sides of the school, round the beds before the side house; the lawn with trees in the south stays
 YARDS |= {
