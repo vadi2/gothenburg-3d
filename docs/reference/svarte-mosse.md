@@ -22,9 +22,9 @@ What is written about the area: the city's "PM Kulturmiljö Biskopsgården" of 8
 
 ## Between the houses
 
-- **Walks and lanes** (`pipeline/svarte_mosse_ground.py` writes `src/yards/far/svarte-mosse-ground.js`): the lines are OpenStreetMap's, 126 paths and 64 footways among them, the widths the photo's: 3.4 m for the walk that runs round a yard, 2 to 2.2 m for the others, 4.6 m for a lane with cars.
+- **Walks and lanes** (`pipeline/svarte_mosse_ground.py` writes `src/yards/far/svarte-mosse-ground.js`): the lines are OpenStreetMap's, 126 paths and 64 footways among them, the widths the photo's: 3.4 m for the walk that runs round a yard, 2 to 2.2 m for the others, 4.6 m for a lane with cars. Where a strip of less than 3 m stayed green between a car park and a lane, it is asphalt too, as in the photo.
 - **What one plays on** (`src/yards/far/svarte-mosse-play.js`): pits of sand, slabs, rubber and pink gravel in all eight yards, by three nurseries and at three places in Solvädersbyn, traced to half a metre. In the middle of the estate a red court for basketball with green keys and a green pitch of 37 by 30 m (-4617,-2137), and one of 40 by 20 m between the two sports halls by the pond (-4774,-1993).
-- **Walls, fences and hedges** are the city's survey (`pipeline/plot_edges.py`, "Norra Biskopsgården, by Svarte mosse"): round nearly every garden of Solvädersbyn, along the ground floors outside the yards, round the nurseries.
+- **Walls, fences and hedges** are the city's survey (`pipeline/plot_edges.py`, "Norra Biskopsgården, by Svarte mosse"): round nearly every garden of Solvädersbyn, along the ground floors outside the yards, round the nurseries. The survey says only "fence": here steel mesh by the flats and round the ball courts, boards round the gardens and where one touches a house.
 
 ## Not known
 
