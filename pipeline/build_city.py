@@ -344,8 +344,8 @@ def main(raw, out):
         seen_streets.fix(segs)  # what only the eye finds
         no_pavements.fix(segs, *layout, no_pavements.plots(out))  # needs the widths, and counts along the streets as they are drawn
         pavement_widths.fix(segs, layout[1], no_pavements.plots(out))
-        lay_bys.fix(segs, layout[1], solid, rows)  # last: takes the setts and the missing pavements of its street along
         _, along_kerbs = kerbs_by_paths.fix(segs, layout[1], solid)  # once streets and paths are as wide as they are
+        lay_bys.fix(segs, layout[1], solid, rows)  # last: takes the setts and the missing pavements of its street along
     write(out / "roads.json", {"segments": segs + FISHING_PIER})
 
     landuse = []

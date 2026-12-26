@@ -2,6 +2,7 @@
 // No browser or build needed: node tests/piers.mjs
 import { readFileSync } from 'node:fs';
 import { pieces, planPiers } from '../src/bridges/piers.js';
+import { HARBOUR_MOUTH } from '../src/bridges/harbour-mouth.js';
 import { inDock, planPontoons } from '../src/bridges/pontoons.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { pointInRing } from '../src/core/geo.js';
@@ -12,7 +13,7 @@ const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${nam
 const { lines } = readLayer('furniture'), { water } = readLayer('water'), { extent_m } = readLayer('meta');
 const shore = buildShore(water, extent_m, () => 1.1), piers = planPiers(lines, shore, () => null, () => 1.1);
 const drawn = lines.filter((l) => l.c === 'pier').length, { list: afloat, berths } = planPontoons(lines, shore, () => 1.1);
-check('Most piers of the map are there', piers.length + afloat.length > drawn * 0.8, `${piers.length} fixed and ${afloat.length} floating of ${drawn}`);
+check('Most piers of the map are there', piers.length - HARBOUR_MOUTH.length + afloat.length > drawn * 0.8, `${piers.length - HARBOUR_MOUTH.length} fixed and ${afloat.length} floating of ${drawn}`);
 
 const area = (r) => { let a = 0; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) a += (r[j] * r[i + 1] - r[i] * r[j + 1]) / 2; return a; };
 const off = piers.filter((p) => { const sum = pieces(p.edge).reduce((s, q) => s + Math.abs(area(q.flat())), 0); return Math.abs(sum - Math.abs(area(p.edge))) > Math.max(1, Math.abs(area(p.edge)) * 0.03); });
