@@ -5,6 +5,7 @@ import { distSqToSegment, flatToXZArray } from '../core/geo.js';
 import { railStrips, RAIL_COLOURS } from '../core/rail-look.js';
 import { addTrack, trackBeside, YARD } from '../core/side-tracks.js';
 import { bedMaterial, BED_PHOTOS } from './track-beds.js';
+import { holdsWagons, yardWagons } from './trams/yard-wagons.js';
 
 const STEP = 12, FINE = 4; // m between two cross-sections, and where there are rails: humps of the ground must not come through between two
 const HALF = { tram: 1.5, standard_gauge: 2.25 }; // m; tracks of a railway lie 4.5 m apart, so that the beds of two touch
@@ -63,7 +64,7 @@ async function draw(ctx, tracks, out, pause) {
   const H = ctx.terrain.drawnAt, ends = bridgeEnds(ctx.bridges), raised = new Grid(20), walls = new Map(), grey = new THREE.Color(CONCRETE).toArray();
   const trams = new Grid(20), base = (q) => (q.deck ? q.y : Math.max(q.y, H(q.x, q.z)));
   const lines = tracks.map((track) => {
-    const line = sections(track, out);
+    const line = sections(track, holdsWagons(track.p) ? () => 0 : out);
     level(line, H, ends);
     if (track.c === 'tram') for (let i = 1; i < line.length; i++) {
       const [a, b] = [line[i - 1], line[i]];
@@ -87,7 +88,7 @@ async function draw(ctx, tracks, out, pause) {
     return y;
   };
   for (const [n, track] of tracks.entries()) {
-    const line = lines[n], half = HALF[track.c], lift = LIFT - (n % 4) * 0.006; // where two meet at a switch
+    const line = lines[n], yard = holdsWagons(track.p), half = HALF[track.c], lift = LIFT - (n % 4) * 0.006; // where two meet at a switch
     line.slice(1).forEach((b, i) => {
       const a = line[i], t = cell(beds, a), v = t.position.length / 3, onDeck = a.raised && b.raised;
       if (onDeck) viaduct(line, i, half, lift);
@@ -98,7 +99,7 @@ async function draw(ctx, tracks, out, pause) {
         t.bed.push(u, q.d, 0, foot ? 0 : SHOULDER);
       }
       if (!onDeck) for (let k = 0; k < 3; k++) t.index.push(v + k, v + k + 1, v + k + 4, v + k + 1, v + k + 5, v + k + 4);
-      if (out(a.x, a.z) > RAILS) return;
+      if (out(a.x, a.z) > RAILS && !yard) return;
       const r = cell(rails, a);
       railStrips((off, w, up, colour) => {
         const v = r.position.length / 3;
@@ -109,7 +110,7 @@ async function draw(ctx, tracks, out, pause) {
           r.color.push(...iron[colour]);
         }
         r.index.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
-      });
+      }, yard);
     });
     if (n % 20 === 19) await pause();
   }
@@ -160,6 +161,7 @@ async function draw(ctx, tracks, out, pause) {
   make(beds, bedMaterial(ctx, ctx.materials.use(BED_PHOTOS)), 'beds');
   make(walls, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'walls');
   make(rails, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'rails');
+  group.add(yardWagons(ctx, lines, H, LIFT + 0.08));
   return group;
 }
 
