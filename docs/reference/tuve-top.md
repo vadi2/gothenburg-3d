@@ -1,7 +1,7 @@
 # The top of Tuve (T65)
 
 x -2000 to -1700, z -5150 to -4380. Until 26 December plain boxes of `outskirts.js` on bare ground.
-The houses are made by `pipeline/western_villas.py` from `pipeline/far/tuve-top.json` and are in `public/data/far-houses.json`; the looks of the terraces, the flats and one row of garages in `src/buildings/districts/tuve-top.js`;
+The houses are made by `pipeline/western_villas.py` from `pipeline/far/tuve-top.json` and are in `pipeline/far/tuve-top-houses.json`; the looks of the terraces, the flats and one row of garages in `src/buildings/districts/tuve-top.js`;
 yards, playgrounds and cars in `src/yards/far/tuve-top.js`.
 
 ## Measured or read off

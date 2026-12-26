@@ -2,10 +2,10 @@
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south, to about half a metre. How many cars stand in a row was counted, in which bays is a guess.
 import { way } from '../far-yards-plan.js';
 
-/** The boxes of pipeline/far/hokalla.json. */
+/** Round the boxes of pipeline/far/hokalla.json; the terraces of Håkansdal in the north-west are T73's. */
 export const BUILT = [[-2000, -4380, -1000, -3450], [-1700, -5150, -1000, -4380]], HEDGED = BUILT;
 
-const turn = (x, z, r, n = 24) => Array.from({ length: n }, (_, i) => { const a = (i * 2 * Math.PI) / n; return [x + r * Math.cos(a), z + r * Math.sin(a)]; });
+const turn = (x, z, r) => Array.from({ length: 24 }, (_, i) => { const a = (i * Math.PI) / 12; return [x + r * Math.cos(a), z + r * Math.sin(a)]; });
 const disc = (colour, x, z, r) => [colour, turn(x, z, r)];
 /** A painted circle, `wide` m. */
 const circle = (colour, x, z, r, wide) => [colour, turn(x, z, r), turn(x, z, r - wide)];
@@ -140,8 +140,7 @@ export const GRAVEL = [
   [[[-1816.5, -3482], [-1808, -3482], [-1808, -3470.5], [-1816, -3470]]],
 ];
 
-/** Turf, clay, rubber and water. */
-/** The pitches for football, tennis and padel are in public/data/pitches.json (pipeline/far_pitches.py). */
+/** Rubber, paint and the stone borders of the miniature golf. The pitches for football, tennis and padel are in public/data/pitches.json (pipeline/far_pitches.py). */
 export const COURTS = [
   // The school
   ['#a0564a', [[-1572, -4566.8], [-1546.4, -4575.8], [-1543.6, -4564], [-1567.6, -4554.6]]],
@@ -324,9 +323,6 @@ export const BLOCKS = [
   [-1315, -3790, 20, 4, 3.4, -5, '#6f8796'], [-1296.2, -3792, 10, 3, 2.8, 4, '#8a8d8c'], [-1273.8, -3798.8, 5, 18, 3.2, -12, '#8f9293'], [-1280, -3802.5, 6, 8, 2, 0, '#7b7f82'],
   [-1455.5, -3745.5, 13, 2.6, 3.5, 8, '#e2e3df'], [-1452, -3673.8, 8, 8, 3.2, 8, '#ddd8d0'], [-1303.8, -3707.5, 2.6, 9, 3.2, 0, '#a8a29a'],
   // The yard for stone, the football ground and the buses south of them
-  [-1094.4, -3660.7, 0.1, 0.1, 2.44, 0, '#eef0ec'], [-1093.6, -3652.9, 0.1, 0.1, 2.44, 0, '#eef0ec'], [-1094, -3656.8, 0.1, 7.4, 0.1, 10, '#eef0ec', 2.4], [-990.5, -3677.5, 0.1, 0.1, 2.44, 0, '#eef0ec'],
-  [-989.5, -3669.8, 0.1, 0.1, 2.44, 0, '#eef0ec'], [-990, -3673.7, 0.1, 7.4, 0.1, 10, '#eef0ec', 2.4], [-1084.2, -3597.9, 0.1, 0.1, 2.44, 0, '#eef0ec'], [-1083.2, -3591.8, 0.1, 0.1, 2.44, 0, '#eef0ec'],
-  [-1083.7, -3594.8, 0.1, 7.4, 0.1, 10, '#eef0ec', 2.4], [-979.3, -3609.7, 0.1, 0.1, 2.44, 0, '#eef0ec'], [-978.4, -3602.3, 0.1, 0.1, 2.44, 0, '#eef0ec'], [-978.8, -3606, 0.1, 7.4, 0.1, 10, '#eef0ec', 2.4],
   [-1096.7, -3676.7, 0.25, 0.25, 15, 0, '#9aa0a2'], [-1091, -3625, 0.25, 0.25, 15, 0, '#9aa0a2'], [-1038.3, -3629.3, 0.25, 0.25, 15, 0, '#9aa0a2'], [-1043.3, -3655, 0.25, 0.25, 15, 0, '#9aa0a2'],
   [-988.3, -3641.7, 0.25, 0.25, 15, 0, '#9aa0a2'], [-1034, -3585, 0.25, 0.25, 15, 0, '#9aa0a2'], [-994.3, -3660, 0.25, 0.25, 15, 0, '#9aa0a2'], [-985, -3593.3, 0.25, 0.25, 15, 0, '#9aa0a2'],
   [-1061.7, -3629.2, 43, 0.3, 1, 8, '#25302b'], [-1013.3, -3636.2, 43, 0.3, 1, 8, '#25302b'], [-1072.7, -3701, 9, 1.4, 2, 8, '#2f6a4c'], [-1022.7, -3709, 9, 1.4, 2, 8, '#2f6a4c'],

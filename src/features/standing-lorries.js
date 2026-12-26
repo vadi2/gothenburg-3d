@@ -1,4 +1,4 @@
-// Lorries, and trailers without one, that wait on Masthuggskajen for the ferry, and what stands on the depots (src/traffic/depots.js): where the city's aerial photo of 2025 has them.
+// Lorries, and trailers without one, that wait on Masthuggskajen for the ferry, and what stands on the depots (src/traffic/depots.js, bus-depots-north.js): where the city's aerial photo of 2025 has them.
 // Placed by the generator given to ctx.parking; src/traffic/parked.js draws them with its own cars and makes them solid.
 import { surface } from '../bike/ground.js';
 import { rng } from '../core/geo.js';

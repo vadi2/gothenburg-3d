@@ -1,8 +1,9 @@
 // The terraces round their gardens, the flats, the villas and the garages at the top of Tuve, x -2000 to -1700, z -5150 to -4380 (T65): docs/reference/tuve-top.md. See ../far.js.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south, to about half a metre. How many cars stand in a row was counted, in which bays is a guess.
 import { way } from '../far-yards-plan.js';
+import { box } from '../hogsbo-play.js';
 
-/** The box of pipeline/far/tuve-top.json. */
+/** Round the boxes of pipeline/far/tuve-top.json; the south-western corner is Håkansdal's, see tuve-rows.js. */
 export const BUILT = [[-2000, -5150, -1700, -4380]], HEDGED = BUILT;
 
 export const YARDS = [
@@ -23,7 +24,6 @@ export const YARDS = [
   ].map(([wide, line]) => [way(wide, line)]),
   [[[-1982, -4737], [-1971, -4737], [-1971, -4716], [-1977, -4716], [-1977, -4726], [-1984, -4726.5]]], // round the sandpit between the flats
 ];
-const box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const SAND = '#c2ad93', RED = '#ab9384', GREY = '#9b9890';
 export const COURTS = [
   [RED, box(-1946, -4815.4, -1933, -4804)], [RED, box(-1931, -4815, -1917, -4804)], // two pitches of red gravel

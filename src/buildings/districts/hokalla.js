@@ -1,5 +1,5 @@
 // The works between the golf course on Hisingen and the main road west of it, the bus depot, the school, the hotel and the football ground, x -2000 to -1000, z -4380 to -3450, and north of that to z -5150 east of x -1700 (T65).
-// The houses are in public/data/far-houses.json, made from pipeline/far/hokalla.json, built by src/features/eastern-estates.js. Outlines and eaves are the city's survey, roofs are read off its aerial photo of 2025 (CC0).
+// The houses are in pipeline/far/hokalla-houses.json, made by pipeline/western_villas.py from hokalla.json beside it, built by src/features/eastern-estates.js. Outlines and eaves are the city's survey, roofs are read off its aerial photo of 2025 (CC0).
 // Every colour of a wall is a guess: no photo of them was at hand. The villas west of the road have only their roofs, from the words in the list. See docs/reference/hokalla.md.
 import { INDUSTRY } from '../styles.js';
 import { modern, works } from './gamlestaden-north.js';
