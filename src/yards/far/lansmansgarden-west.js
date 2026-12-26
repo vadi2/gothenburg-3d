@@ -62,6 +62,12 @@ export const COURTS = [
   [RUBBER, [[-4815, -2545], [-4808.2, -2544.4], [-4806.2, -2557.8], [-4805.3, -2557.8], [-4813, -2508.8], [-4811.1, -2508.8], [-4806.7, -2536.6], [-4801.8, -2537], [-4807.6, -2496.3], [-4822, -2497.3]]],
 ];
 
+/** Asphalt north of the height grid of the city, which ends at z -3568 (asphalt_yards.py has what lies on it). */
+export const YARDS = [
+  [[[-4038, -3620], [-4040, -3602], [-4020, -3599], [-4016, -3606], [-4021, -3624], [-4031, -3626]]], // the car hall's yard
+  [[[-4107, -3590], [-4106, -3567], [-4094, -3569], [-4087, -3568], [-4083, -3574], [-4090, -3590]]], // the turning place between the bent houses
+];
+
 /** What one plays on: sort, x, z, turn, luck and paint, see play-models.js. */
 export const PLAY = [
   ['tower', -4617, -3083, 0.2, 0.5, 1], ['rocker', -4619.5, -3078.6, 0.4, 0.4, 0], ['swings', -4604.8, -3072, 0.1, 0.5, 3], ['tower', -4611, -2986.4, 0.2, 0.4, 0], ['swings', -4580.9, -2976.6, 1.4, 0.6, 1],
