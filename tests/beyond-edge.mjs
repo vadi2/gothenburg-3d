@@ -3,16 +3,19 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';
+import { E6 } from '../src/core/beyond-edge.js';
 import { flatToXZArray, pointInRing } from '../src/core/geo.js';
-import { heightField } from '../src/core/height-field.js';
+import { heightField, onGrid } from '../src/core/height-field.js';
+import { Cutter, lowRings } from '../src/core/low-water.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
-const { read, takenAt, cityEnds, groundDrawn, streetGeometries } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { read, takenAt, cityEnds, groundDrawn, streetGeometries, ringGeometry, waterBeyond } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
 const { narrow } = await vite.ssrLoadModule('/src/features/water.js');
+const { lower } = await vite.ssrLoadModule('/src/features/terrain-drape.js');
 const { sections, level, RAILS } = await vite.ssrLoadModule('/src/features/beyond-rails.js');
 
 let bad = 0;
@@ -31,6 +34,42 @@ const { drawnAt: ground } = groundDrawn(inner, ring); // as the game asks for it
   const wrong = [...Object.entries(along).filter(([, at]) => { const w = pieceAt(...at); return !w || narrow(w); }), ...Object.entries(small).filter(([, at]) => { const w = pieceAt(...at); return !w || !narrow(w); })];
   const canals = water.filter((w) => w.r && w.c === 'canal');
   check(!wrong.length && canals.length > 3 && canals.every(narrow), `the river is wide water from the harbour mouth to the north, and the canals are not ${wrong.map(([name, at]) => `${name} ${at}`).join('; ')}`);
+}
+
+// The ground beyond the height grid of the city is cut open for the river: it lay over the water, which is lower. And no gap at the shore: a bank goes down from it.
+{
+  const water = lowRings(json('water.json').water, readLayer('buildings').buildings), far = waterBeyond({ ...inner, water }), cut = new Cutter(far), g = ringGeometry(THREE, ring, inner, far);
+  const p = g.attributes.position.array, i = g.index.array, spots = [];
+  for (let z = -5100; z < 7000; z += 37) for (let x = -6500; x < 6300; x += 37) if (!onGrid(inner, x, z) && cut.wet(x, z) && [[9, 0], [-9, 0], [0, 9], [0, -9]].every(([a, b]) => cut.wet(x + a, z + b))) spots.push([x, z]);
+  const at = new Map();
+  for (const s of spots) { const k = `${Math.floor(s[0] / 48)},${Math.floor(s[1] / 48)}`; if (!at.has(k)) at.set(k, []); at.get(k).push(s); }
+  // Dry places right beside the water, which the cutting must leave.
+  const beside = [], dry = new Set();
+  for (const [x, z] of spots) for (const [a, b] of [[60.3, 0], [-60.3, 0], [0, 60.3], [0, -60.3]]) if (!onGrid(inner, x + a, z + b) && !cut.wet(x + a, z + b)) beside.push([x + a, z + b]);
+  for (const s of beside) { const k = `${Math.floor(s[0] / 48)},${Math.floor(s[1] / 48)}`; if (!at.has(k)) at.set(k, []); at.get(k).push(s); }
+  const covered = new Set();
+  let banks = 0, folded = 0, joint = 0;
+  for (let t = 0; t < i.length; t += 3) {
+    const [a, b, c] = [i[t] * 3, i[t + 1] * 3, i[t + 2] * 3], up = (p[b + 2] - p[a + 2]) * (p[c] - p[a]) - (p[b] - p[a]) * (p[c + 2] - p[a + 2]); // twice the area, seen from above
+    if (up < -0.01) folded++;
+    else if (up < 0.01) joint++; // upright: the edge between this ground and the city's
+    else if (Math.min(p[a + 1], p[b + 1], p[c + 1]) < -1.2) banks++;
+    const xs = [p[a], p[b], p[c]], zs = [p[a + 2], p[b + 2], p[c + 2]];
+    for (let u = Math.floor(Math.min(...xs) / 48); u <= Math.max(...xs) / 48; u++) for (let v = Math.floor(Math.min(...zs) / 48); v <= Math.max(...zs) / 48; v++) for (const s of at.get(`${u},${v}`) ?? []) {
+      if (pointInRing(...s, [xs[0], zs[0], xs[1], zs[1], xs[2], zs[2]])) (beside.includes(s) ? dry : covered).add(`${s}`);
+    }
+  }
+  check(spots.length > 700 && !covered.size, `beyond the height grid the ground is open over the river: ${covered.size} of ${spots.length} places covered ${[...covered].slice(0, 5).join(' ')}`);
+  check(beside.length > 100 && beside.every((s) => dry.has(`${s}`)), `and there is ground right beside it, at ${dry.size} of ${new Set(beside.map(String)).size} places ${beside.filter((s) => !dry.has(`${s}`)).slice(0, 5).join(' ')}`);
+  // The water itself: level out there and on the wide river, on the height it has in the harbour.
+  const places = far.flatMap(([r]) => Array.from({ length: r.length / 2 }, (_, k) => [r[2 * k], 0, r[2 * k + 1]])), heights = (still) => {
+    const some = places.filter(([x, , z]) => !still || !onGrid(inner, x, z)), position = some.flat();
+    lower({ position, color: some.flatMap(() => [still, 0, 1]) }, inner);
+    return position.filter((_, k) => k % 3 === 1);
+  };
+  check(places.length > 400 && [...heights(0), ...heights(0.6)].every((y) => Math.abs(y + 1.55) < 1e-6), `the river is level at the ${places.length} corners of its outline`);
+  check(banks > 500 && !folded, `banks go down from it into the water: ${banks} triangles, ${folded} that face down`);
+  check(joint > 2000, `and the joint with the ground of the city is closed all round: ${joint} triangles`);
 }
 
 // The tracks: each of the city's that ends on the edge goes on, and no hump of the ground comes through a bed near the city.
@@ -105,9 +144,11 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
 const beside = { THREE, nearestRoad: () => null }, up = (x, z, to) => { to[0] = to[2] = 0; to[1] = 1; };
 const streets = await streetGeometries(beside, data, cityEnds(segments, out), ground, up, out, () => {});
 const points = streets.filter((g) => g.name === 'streets').flatMap(({ attributes: { position: { array, count } } }) => Array.from({ length: count }, (_, i) => array.slice(3 * i, 3 * i + 3)));
-const roads = segments.filter((s) => s.t === 'road' && !s.tu && !s.br && !s.sc && (s.c === 'motorway' || s.c === 'trunk'))
-  .flatMap(({ p, w }) => [[p[0], p[1], w], [p.at(-2), p.at(-1), w]]).map(([x, y, w]) => [x / 10, -y / 10, w / 20])
-  .filter(([x, z]) => out(x, z) < 1 && Math.min(x - west, east - x, -south - z, z + north) < 1);
+// In Mölndal the city's E6 goes on to the far side of its strip, and only there the simple one begins.
+const highways = segments.filter((s) => s.t === 'road' && !s.tu && !s.br && !s.sc && (s.c === 'motorway' || s.c === 'trunk'))
+  .flatMap(({ p, w }) => [[p[0], p[1], w], [p.at(-2), p.at(-1), w]]).map(([x, y, w]) => [x / 10, -y / 10, w / 20]);
+const rim = ([x, z]) => x > E6[0] && x < E6[2] && Math.abs(z - E6[3]) < 1, edge = ([x, z]) => out(x, z) < 1 && Math.min(x - west, east - x, -south - z, z + north) < 1;
+const roads = highways.filter((a) => rim(a) || edge(a) && highways.filter((b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.3).length === 1);
 const wrong = roads.flatMap(([x, z, half]) => {
   // Its first cross-section: two points half a road to either side, a little way back under the city's asphalt.
   const near = points.filter((q) => Math.hypot(q[0] - x, q[2] - z) < half + 6), first = near.filter((q) => Math.abs(Math.hypot(q[0] - x, q[2] - z) - half) < 0.3);
@@ -115,6 +156,6 @@ const wrong = roads.flatMap(([x, z, half]) => {
   const joined = first.some((a) => first.some((b) => Math.hypot((a[0] + b[0]) / 2 - x, (a[2] + b[2]) / 2 - z) < 1));
   return joined && low > 0 && high < 0.6 ? [] : [`${x},${z}: ${joined ? `${low.toFixed(1)} to ${high.toFixed(1)} m above the ground` : 'does not go on'}`];
 });
-check(roads.length > 3 && !wrong.length, `each of the ${roads.length} ends of motorways and trunk roads on the edge goes on at its height ${wrong.join('; ')}`);
+check(roads.length > 3 && roads.filter(rim).length === 2 && !wrong.length, `each of the ${roads.length} ends of motorways and trunk roads on the edge goes on at its height ${wrong.join('; ')}`);
 await vite.close();
 process.exit(bad ? 1 : 0);
