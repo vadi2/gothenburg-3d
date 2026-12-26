@@ -51,7 +51,8 @@ const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
 // The places that have a file of their own. New ones go there, not into the lists above
 for (const [list, name] of [[YARDS, 'YARDS'], [PAVED, 'PAVED'], [COURTS, 'COURTS'], [GRAVEL, 'GRAVEL'], [PLAY, 'PLAY'], [EAST_BLOCKS, 'BLOCKS']]) list.push(...far(name));
 RINGS.push(...GAMLESTADEN_RINGS); GROUND_LINES.push(...GAMLESTADEN_LINES.map((rings) => ['#d9dbd4', ...rings])); // of Gamlestaden's courts and play yards
-export { COURTS, GRAVEL, PAVED, YARDS }; // for the test
+const STRIPS = far('STRIPS');
+export { COURTS, GRAVEL, PAVED, STRIPS, YARDS }; // for the test
 
 export default {
   name: 'far-yards',
@@ -59,7 +60,7 @@ export default {
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
     const outlines = new Grid(40);
-    for (const rings of [...YARDS, ...GRAVEL, ...FIELDS.map((ring) => [ring]), ...[...COURTS, ...PAVED, SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
+    for (const rings of [...YARDS, ...STRIPS, ...GRAVEL, ...FIELDS.map((ring) => [ring]), ...[...COURTS, ...PAVED, SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
       const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))), { minx, minz, maxx, maxz } = ringBounds(xz);
       outlines.insert({ xz, holes }, minx, minz, maxx, maxz);
     }
@@ -110,7 +111,7 @@ export default {
         jobs.push([ground, [x0, z0, x1, z1, n, (Math.atan2(z0 - z1, x1 - x0) * 180) / Math.PI, full], () => true]);
       }
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
-        const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), street = i >= lined, floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel
+        const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), street = i >= lined, floor = (loose || street ? COURT : LIFT) - PARKED; // no lines are painted on gravel
         const before = cars.length;
         const a = (turn * Math.PI) / 180, ax = Math.cos(a), az = -Math.sin(a), along = Math.hypot(x1 - x0, z1 - z0) / (n - 1), px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * az - pz * ax);
         const kerb = wide < 1, [lx, lz, reach] = kerb ? [-az, ax, 2.2] : [ax, az, 5]; // one behind the other along a street: the lines run across
@@ -139,14 +140,14 @@ function draw(ctx, boards, gravel, courts, cemeteries) {
   group.name = 'far-yards';
   const lay = (name, flats, lift, material, attribute) => {
     const pos = [], own = [], photo = [], index = [];
-    for (const [rings, value, kind = 0] of flats) {
+    for (const [rings, value, kind = 0, more = 0] of flats) {
       const known = new Map(); // triangles share their corners: 38 MB less for the asphalt
       for (const [x, , z] of cut(triangulateRings(rings, 0))) {
         const key = `${x} ${z}`;
         let i = known.get(key);
         if (i === undefined) {
           known.set(key, i = pos.length / 3);
-          pos.push(x, high(x, z) + lift, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); photo.push(kind);
+          pos.push(x, high(x, z) + lift + more, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); photo.push(kind);
         }
         index.push(i);
       }
@@ -167,7 +168,7 @@ function draw(ctx, boards, gravel, courts, cemeteries) {
   };
   const paths = (loose) => cemeteries.filter(({ gravel: g }) => g === loose).flatMap((c) => c.paths);
   const over = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }; // the streets have twice as much
-  lay('far-yards-asphalt', [...YARDS.map((rings) => rings.map(flat)), ...paths(0)].map((rings) => [rings, [0, 0, 0]]), LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
+  lay('far-yards-asphalt', [...[...YARDS.map((rings) => rings.map(flat)), ...paths(0)].map((rings) => [rings, [0, 0, 0]]), ...STRIPS.map((rings) => [rings.map(flat), [0, 0, 0], 0, COURT - LIFT])], LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
   lay('far-yards-courts', COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), COURT, courts[0], 'color');
   lay('far-yards-paving', PAVED.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color');
   const stone = new THREE.Color('#8c796d').toArray(), worn = (x, z) => stone.map((c) => c * (1 + 0.09 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) + 0.07 * Math.sin(z * 0.17 + x * 0.05))); // driven paler here and there
