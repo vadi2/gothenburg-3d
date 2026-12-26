@@ -5,12 +5,13 @@ import { settlePostwar } from '../postwar.js';
 import { houseAt } from './settle.js';
 
 const TIN = '#a35750', COPPER = '#a9cdbf', FRAME = '#e2ddd0', DARK = '#4d5557';
-const MAG = [0.96, 0.28], SQUARE = [-0.96, -0.29], KUNGS = [-0.44, -0.9], UP = [-1, -0.05]; // Magasinsgatan from its west side, Kaserntorget from its east side, Kungsgatan from its north side, Kungshöjdsgatan from its east side
+const MAG = [0.96, 0.28], SQUARE = [-0.96, -0.29], UP = [-1, -0.05]; // Magasinsgatan from its west side, Kaserntorget from its east side and Kungshöjdsgatan from its east side
 const smooth = (wall, floors, more) => ({ style: LAMELLA, walls: [wall], plain: 1, sober: 2, dormers: 0, hall: floors, noPlant: 1, grounded: 2, overlook: 1, ...more });
 const stone = (wall, floors, sheet, more) => ({ style: STONE, walls: [wall], plain: 1, seed: 101, hall: floors, roof: 'hipped', joined: [7.2, 0.45, 3], sheet, dormers: 0, sober: 2, grounded: 2, overlook: 1, ...more });
 const panes = (wall, more) => ({ kind: 'grid', wall, every: 2.6, w: 1.9, h: 1.45, bars: 3, frame: DARK, ...more });
 const lucarnes = (to, hex, every, more) => ({ kind: 'lucarnes', to, min: 10, hex, every, w: 1.4, h: 1.5, back: 0.6, y: 0.3, deep: 2.6, ...more });
 const WHITE = '#d8d5cd', RUST = '#6e554b', SALMON = '#cfa184';
+const brown = (cap, deck, more) => smooth(RUST, 7, { brick: 1, roof: 'flat', cap, deck: [deck], art: [panes(RUST, { brick: 1, every: 2.7, w: 1.6, h: 1.5, bars: 2, frame: '#cfcac0' })], ...more });
 
 // The Salvation Army's hall of 1954: three wide windows two floors high in frames of concrete, each behind a white grid.
 const hall = [1.4, 10.6, 19.8].flatMap((a) => [[a, a + 7.6, 3.7, 7.9, '#c4bfb2', 0.12], [a + 0.35, a + 7.25, 4, 7.6, '#46525a', 0.05 + 0.09, 1],
@@ -37,9 +38,9 @@ export const LOOKS = {
   army: smooth('#b9a468', 3, { brick: 1, roof: 'mansard', sheet: '#8fa79a', art: [{ ...panes('#b9a468', { brick: 1, every: 3.05, w: 1.3, h: 1.45, bars: 2, frame: '#d9d6cc', to: SQUARE }) }, { kind: 'patch', to: SQUARE, min: 20, at: hall }, lucarnes(SQUARE, '#8fa79a', 3.05)] }),
   pinkHouse: { style: LAMELLA, walls: [SALMON], plain: 1, seed: 85, hall: 2, roof: 'gabled', ridge: [-0.28, 0.96], tiles: 1, felt: '#b0603f', dormers: 0, sober: 2, grounded: 2, noPlant: 1, foot: [0.6, '#8d8982', 0, 0, 1], art: [panes(SALMON, { every: 3, w: 1.15, h: 1.4, bars: 2, frame: '#c9c8c0' })] },
   // Kungsgatan's north side: brown-red brick with square windows under a roof full of solar cells, and the brick castle of 1909 on the crest of the hill.
-  brownKungs: smooth(RUST, 7, { brick: 1, roof: 'flat', cap: '#8c5a55', deck: ['#a4605c'], art: [panes(RUST, { brick: 1, every: 2.7, w: 1.6, h: 1.5, bars: 2, frame: '#cfcac0' })],
-    solar: { at: [[-435.6, 427.4, -435.6, 437.4, 4], [-431.5, 429.5, -413, 420.6, 5.5], [-429.5, 435.7, -411, 426.8, 3.6], [-406.5, 417.6, -386, 407.8, 5.5], [-404, 422.8, -384, 413.2, 4]] } }),
-  brownKungsEast: smooth(RUST, 7, { brick: 1, roof: 'flat', cap: '#8f9a94', deck: ['#b3beb8'], art: [panes(RUST, { brick: 1, every: 2.7, w: 1.6, h: 1.5, bars: 2, frame: '#cfcac0' })] }),
+  brownKungsWest: brown('#8c5a55', '#a4605c', { solar: { at: [[-435.6, 427.4, -435.6, 437.4, 4], [-431.5, 429.5, -420, 424, 5.5], [-429.5, 435.7, -417, 429.7, 3.6]] } }),
+  brownKungs: brown('#8c5a55', '#a4605c', { solar: { at: [[-416.3, 422.2, -413, 420.6, 5.5], [-414, 428.2, -411, 426.8, 3.6], [-406.5, 417.6, -386, 407.8, 5.5], [-404, 422.8, -384, 413.2, 4]] } }),
+  brownKungsEast: brown('#8f9a94', '#b3beb8'),
   kungsCastle: stone('#8d5140', 7, TIN, { brick: 1, seed: 48, joined: [7, 0.62, 3], foot: [4, '#8d8478', 0, 0, 1], towers: [[-450.2, -444.2, 3.1, 'dome', 2.1, 0, '#94504a']], art: [
     { kind: 'course', min: 9, hex: '#c9b48f', at: [[6.9, 0.3], [18.6, 0.22], [19.2, 0.22], [19.8, 0.22]], out: 0.04 }, { kind: 'roundbay', to: [-0.22, -0.97], min: 14, laid: 1, hex: '#8d5140', frame: FRAME, stone: '#8d8478', sheet: '#94504a', m: 8.5, w: 3, out: 0.9, from: 2, upto: 5 }] }),
   // Hvitfeldtsgatan 13, a Jugend corner of 1903 in smooth plaster, and up Kungshöjdsgatan two houses of the same years in yellow brick with bands of red, the ground floor of rough concrete.
@@ -57,7 +58,7 @@ const HOUSES = [
   [-316, -276.3, 'whiteLow', 6.9, 2], [-308, -285, 'whiteMain', 11.9, 2], [-322, -296, 'whiteTall', 18.2, 2], [-317, -320, 'tileCorner', 25.5, 2], [-314, -378, 'ochreMagazine', 19.2, 2],
   [-300, -400, 'theatre', 15.2, 2], [-290, -440, 'whiteWing', 12, 2],
   [-296, -472, 'officeBands', 14.4, 2], [-288, -496, 'army', 11.1, 2], [-285, -514, 'pinkHouse', 6.8, 2],
-  [-430, -430, 'brownKungs', 23, 2], [-400, -417, 'brownKungs', 21.5, 2], [-374, -400, 'brownKungsEast', 21.4, 2], [-462, -440, 'kungsCastle', 22.6, 2],
+  [-430, -430, 'brownKungsWest', 23, 2], [-400, -417, 'brownKungs', 21.5, 2], [-374, -400, 'brownKungsEast', 21.4, 2], [-462, -440, 'kungsCastle', 22.6, 2],
   [-380, -545, 'jugendCorner', 20.8, 2], [-380, -588, 'ordnanceEast', 17.6, 2],
   [-315, -607, 'brokerVilla', 9.2, 2], [-286, -600, 'architectVilla', 10.4, 2],
 ];

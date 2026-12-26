@@ -35,7 +35,7 @@ function build(p, f, drop) {
   // South: slabs of pale stone, windows an arm's length apart. Along Ekelundsgatan the street climbs three metres, so the rows of the lower floors begin where the ground lets them.
   const four = [{ y: 15.9, h: 1.95, step: 1.39, post: 0.55, from: 0.5 }, { y: 19.75, h: 1.6, step: 1.39, post: 0.55, from: 0.5 }, { y: 22.8, h: 1.55, step: 1.39, post: 0.55, from: 0.5 }];
   const south = face(SW, SE, STONE, 27, [{ y: 11.6, h: 1.55, from: 9, to: 25.9, step: 1.7, post: 0.12, hex: FRAME, pair: 3 }, ...four], null, 3);
-  shopfront(south, 1, 25.6, 6.8, 11.2, 3.1); ledge(f, south.P, WHITE, 6, 19.5, Y(13.5), Y(13.8), 1.7);
+  shopfront(south, 13.4, 25.6, 6.8, 11.2, 3.1); ledge(f, south.P, WHITE, 6, 19.5, Y(13.5), Y(13.8), 1.7);
   face(SE, S, STONE, 27, [], null);
   const east = face(S, NE, STONE, 27, [{ y: 12.9, h: 1.75, step: 1.5, post: 0.4, from: 7 }, ...four], null, 5);
   shopfront(east, 1.2, 18, 7.6, 10.7, 3.4); shopfront(east, 22, 40, 9.6, 12.1, 3.6); ledge(f, east.P, RED, 23, 33, Y(12.2), Y(12.35), 1.3);
@@ -48,7 +48,7 @@ function build(p, f, drop) {
   const [t1, t2, t3, t4, t5] = L([-364.6, 403.96], [-343.2, 394.6], [-342.9, 391.5], [-347.6, 350], [-352.4, 350]); // the floor set back behind a terrace
   for (const [a, b, seed] of [[t1, t2, 7], [t2, t3, 8], [t3, t4, 9]]) { face(a, b, STONE, 31, [{ y: 28, h: 1.6, step: 1.39, post: 0.5, from: 0.4 }], 26.7, seed); rim(RIM, a, b, 31); }
   const rear = (n, y0, o = {}) => range(n).map((k) => ({ y: y0 + 3.1 * k, h: 1.5, step: 1.5, post: 0.35, from: 1, ...o }));
-  for (const [a, b, n, y0, seed] of [[NE, YN, 0, 0, 1], [YN, YE, 3, 22, 11], [YE, YS, 3, 22, 12], [YS, t1, 5, 16, 13]]) face(a, b, BRICK, 31, rear(n, y0), null, seed);
+  for (const [a, b, n, y0, seed] of [[NE, YN, 0, 0, 1], [YN, YE, 3, 22, 11], [YE, YS, 3, 22, 12], [YS, t1, 5, 16, 13]]) face(a, b, BRICK, a === NE ? 26.74 : 31, rear(n, y0), null, seed);
   face(t1, SW, BRICK, 27, []);
   for (const [a, b] of [[t4, t5], [t5, YN]]) { const w = out(a, b); field(f, w.P, BRICK, 0, w.len, Y(26.7), Y(31)); }
   flat(PALE, [NE, t4, t5, YN], 26.74); flat(PALE, [PS, NE, YN, PQ], 26.72);
@@ -107,4 +107,4 @@ function build(p, f, drop) {
 
 const SOUTH = wall(SW, SE), EAST = wall(S, NE);
 export default [{ name: 'Hästkvarnen, offices', at: [-352, 320], origin: O, heading: 0, sea: SEA - 0.15, gates: false, build,
-  shops: [counter(SOUTH, [], 5.5, Y(11), Y(11.6), true), counter(SOUTH, [], 13.5, Y(11), Y(11.6), true), counter(SOUTH, [], 21.5, Y(11), Y(11.6), true), counter(EAST, [], 8, Y(10.8), Y(12.6), true), counter(EAST, [], 28, Y(12.2), Y(12.85), true)] }];
+  shops: [counter(SOUTH, [], 21.5, Y(11), Y(11.6), true), counter(EAST, [], 8, Y(10.8), Y(12.6), true), counter(EAST, [], 28, Y(12.2), Y(12.85), true)] }];
