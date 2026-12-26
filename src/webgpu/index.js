@@ -13,13 +13,14 @@ import { createRays } from './rays/index.js';
 import { createSky } from './sky/index.js';
 import { createFilm } from './film/index.js';
 import { createLight } from './light/index.js';
+import { createOver } from './over/index.js';
 
 /** opened: from openDevice(). Everything that draws; it knows nothing of the page. parts: those of another renderer on the same card, to use instead of new ones (jobs of the workbench, which work on one part). */
 export async function createRenderer({ device, features }, { THREE, assembler = createAssembler(THREE), textures = createTextures(device, features), format = 'rgba8unorm', level = 'standard', parts = {} }) {
   const buffers = parts.buffers ?? createBuffers(device), raster = parts.raster ?? createRaster(device, { THREE, assembler, buffers, textures, toWGSL });
   const listOf = createList(THREE), surface = createSurface(device), main = raster.frameOf('main camera');
   const clip = new THREE.Matrix4(), clipWas = new THREE.Matrix4(), shaken = new THREE.Matrix4(), inverse = new THREE.Matrix4(), toView = new THREE.Vector3();
-  let number = 0, seconds = 0, lights = null;
+  let number = 0, seconds = 0, lights = null, over = null;
   const rays = parts.rays ?? createRays(device, { level }), casters = parts.casters ?? createCasters(THREE, rays, { most: level === 'high' ? 5e6 : 1.3e6 });
   const [sky, film] = await Promise.all([parts.sky ?? createSky(device, { level }), parts.film ?? createFilm(device, { format, level })]), light = await createLight(device, { frameLayout: raster.frameLayout, rays, sky });
 
@@ -36,8 +37,10 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
     assembler.setLights([lights.hemisphere, lights.sun].filter(Boolean));
   }
 
+  over = parts.over ?? createOver(device, { raster, rays, sky });
+
   return {
-    raster, buffers, textures, assembler, rays, casters, sky, film, light,
+    over, raster, buffers, textures, assembler, rays, casters, sky, film, light,
     /** Something that the pictures need is still being made. */
     busy: () => raster.busy() > 0 || rays.busy,
     /** Draws `scene` from straight above into three's `target`: colour and depth, no light. */
@@ -58,7 +61,7 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
         hemisphere: { direction: facing(hemisphere), skyColor: hemisphere.color.clone().multiplyScalar(hemisphere.intensity), groundColor: hemisphere.groundColor.clone().multiplyScalar(hemisphere.intensity) },
         ambient: none, exposure: 1,
       });
-      const { surface: list, over } = listOf(scene, camera), pictures = surface.size(width, height);
+      const { surface: list, over: through } = listOf(scene, camera), pictures = surface.size(width, height);
       const draw = raster.prepare(list, scene, camera, surface.target);
       const encoder = device.createCommandEncoder(), pass = surface.pass(encoder);
       pass.setBindGroup(0, main.group);
@@ -67,9 +70,10 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
       casters.update(scene, camera, dt); rays.update(encoder);
       sky.update(encoder, { sunDir: [...hour.sunDir], night: hour.night, rain: hour.rain, fog: hour.fog ?? 0, seconds, camera: [...camera.position] });
       const lit = light.draw(encoder, pictures, main.group);
+      over.draw(encoder, { list: through, scene, camera, frame: main.group, pictures, lit });
       film.draw(encoder, { light: lit, depth: pictures.textures.at(-1), way: pictures.textures[4], to, width, height, seconds, night: hour.night, shake: [x, y], inverse: inverse.elements, clipWas: clipWas.elements, white: sky.white });
       device.queue.submit([encoder.finish()]);
-      return { counts: { calls: drawn }, listed: list.length, drawn, over: over.length, lit, pictures };
+      return { counts: { calls: drawn }, listed: list.length, drawn, over: through.length, lit, pictures };
     },
     destroy() { buffers.destroy(); textures.destroy(); surface.destroy(); raster.destroy(); light.destroy(); film.destroy(); sky.destroy(); rays.destroy(); },
   };

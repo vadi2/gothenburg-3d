@@ -73,7 +73,7 @@ fn past(uv: vec2f) -> vec3f {
     if (a[i] > best) { best = a[i]; where_ = ix + off[i] - 1; }
     if (b[i] > best) { best = b[i]; where_ = ix + off[i]; }
   }
-  let way = textureLoad(wayMap, clamp(where_, vec2i(0), last), 0);
+  var way = textureLoad(wayMap, clamp(where_, vec2i(0), last), 0);
   var motion = way.xy;
   if (best <= 0.0 && F.sky > 0.5) { // the sky has no motion of its own: it turns with the camera
     let ndc = vec2f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
@@ -81,6 +81,9 @@ fn past(uv: vec2f) -> vec3f {
     let was = F.skyWas * vec4f(f.xyz / f.w - n.xyz / n.w, 0.0);
     if (was.w > 0.0) { motion = (was.xy / was.w - ndc) * vec2f(0.5, -0.5); }
   }
+  // Where something thin or seen through lies over (over/, marked by 2 or more), it is followed as it moves, not as what is behind it does.
+  let thin = textureLoad(wayMap, clamp(ix, vec2i(0), last), 0);
+  if (thin.w > 1.5) { way = thin; motion = thin.xy; }
   let from_ = uv + motion;
   let speed = length(motion * F.outSize); // screen pixels a picture
 
