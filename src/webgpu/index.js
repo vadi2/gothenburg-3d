@@ -13,6 +13,7 @@ import { createRays } from './rays/index.js';
 import { createSky } from './sky/index.js';
 import { createFilm } from './film/index.js';
 import { createLight } from './light/index.js';
+import { createOver } from './over/index.js';
 import { createTimer } from './timer.js';
 
 /** opened: from openDevice(). Everything that draws; it knows nothing of the page. parts: those of another renderer on the same card, to use instead of new ones (jobs of the workbench, which work on one part). */
@@ -21,7 +22,7 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
   const listOf = createList(THREE), surface = createSurface(device), main = raster.frameOf('main camera');
   const clip = new THREE.Matrix4(), clipWas = new THREE.Matrix4(), shaken = new THREE.Matrix4(), inverse = new THREE.Matrix4(), toView = new THREE.Vector3();
   const timer = timed ? createTimer(device) : null, size = [0, 0];
-  let number = 0, seconds = 0, lights = null;
+  let number = 0, seconds = 0, lights = null, over = null;
   const rays = parts.rays ?? createRays(device, { level }), casters = parts.casters ?? createCasters(THREE, rays, { most: { low: 5e5, standard: 1.3e6, high: 5e6 }[level] });
   const [sky, film] = await Promise.all([parts.sky ?? createSky(device, { level }), parts.film ?? createFilm(device, { format, level })]), light = await createLight(device, { frameLayout: raster.frameLayout, rays, sky });
 
@@ -38,8 +39,10 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
     assembler.setLights([lights.hemisphere, lights.sun].filter(Boolean));
   }
 
+  over = parts.over ?? createOver(device, { raster, rays, sky });
+
   return {
-    raster, buffers, textures, assembler, rays, casters, sky, film, light, timer, level,
+    over, raster, buffers, textures, assembler, rays, casters, sky, film, light, timer, level,
     /** Pixels traced in the last picture. */
     size,
     /** Something that the pictures need is still being made. */
@@ -47,7 +50,7 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
     /** Draws `scene` from straight above into three's `target`: colour and depth, no light. */
     drawInto(target, scene, camera, clear) { useLights(scene); ground(target, scene, camera, clear); },
     /** Gets ready to draw `o` with `material`, one of its own, in `scene`: see raster.warm. */
-    warm(o, material, scene) { useLights(scene); return raster.warm(o, material, surface.target); },
+    warm(o, material, scene) { useLights(scene); return raster.warm(o, material, surface.target, over.target); },
     /** Draws one picture into `to`, the view of a texture of the format given above and width x height pixels; share: pixels traced per pixel shown, along each side. dt: seconds since the last one; hour: { sunDir, night, rain, fog, lamps: 0..1, street: { heads, round, above } } (light/lamps.js). */
     draw(scene, camera, { width: wide, height: high, share = 1, dt = 1 / 60, shake = true, to, hour }) {
       const width = size[0] = Math.max(16, Math.round(wide * share)), height = size[1] = Math.max(16, Math.round(high * share));
@@ -65,7 +68,7 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
         hemisphere: { direction: facing(hemisphere), skyColor: hemisphere.color.clone().multiplyScalar(hemisphere.intensity), groundColor: hemisphere.groundColor.clone().multiplyScalar(hemisphere.intensity) },
         ambient: none, exposure: 1,
       });
-      const { surface: list, over } = listOf(scene, camera), pictures = surface.size(width, height);
+      const { surface: list, over: through } = listOf(scene, camera), pictures = surface.size(width, height);
       const draw = raster.prepare(list, scene, camera, surface.target);
       const encoder = timer ? timer.open() : device.createCommandEncoder(), pass = surface.pass(encoder);
       pass.setBindGroup(0, main.group);
@@ -74,11 +77,12 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
       casters.update(scene, camera, dt); rays.update(encoder);
       sky.update(encoder, { sunDir: [...hour.sunDir], night: hour.night, rain: hour.rain, fog: hour.fog ?? 0, seconds, camera: [...camera.position] });
       const lit = light.draw(encoder, pictures, main.group, { street: hour.street, on: hour.lamps, moving: hour.moving });
+      over.draw(encoder, { list: through, scene, camera, frame: main.group, pictures, lit });
       film.draw(encoder, { light: lit, depth: pictures.textures.at(-1), way: pictures.textures[4], to, width: wide, height: high, seconds, night: hour.night, shake: [x, y], inverse: inverse.elements, clipWas: clipWas.elements, white: sky.white });
       const read = timer?.done(encoder);
       device.queue.submit([encoder.finish()]);
       read?.();
-      return { counts: { calls: drawn }, listed: list.length, drawn, over: over.length, lit, pictures };
+      return { counts: { calls: drawn }, listed: list.length, drawn, over: through.length, lit, pictures };
     },
     destroy() { buffers.destroy(); textures.destroy(); surface.destroy(); raster.destroy(); light.destroy(); film.destroy(); sky.destroy(); rays.destroy(); },
   };
