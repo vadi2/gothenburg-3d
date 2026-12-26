@@ -90,6 +90,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [south-edge.md](south-edge.md) | Mölndal beyond the southern edge of the map: halls, offices, the hotel tower; outlines from open data, roofs and heights off the photo of 2021 |
 | [lackareback.md](lackareback.md) | Mölndal beyond the south-eastern corner: villas, terraces, the new towers and cubes on the hills; outlines from open data, roofs off the photo of 2021, heights and walls mostly guesses |
 | [kristinedal.md](kristinedal.md) | Mölndal beyond the south-eastern corner: the estate of 1964 in red brick, blue and white boards; one plan laid over 48 outlines, heights guessed |
+| [radasjon.md](radasjon.md) | Mölndal east of Kristinedal, down to the lake: 132 villas on outlines from open data, roofs off the photo of 2021 where it reaches, heights and walls guessed |
+| [radasjon-north.md](radasjon-north.md) | Mölndal north of Rådasjön: 80 villas and the boat club's hall on outlines from open data, roofs off the photo of 2021, heights and walls guessed |
 | [delsjon.md](delsjon.md) | Beyond the old eastern edge, z 200 to 1945: the camping ground, Skatås, the allotments and the houses by Delsjön; outlines and eaves from open data, roofs off the photo of 2025, walls guesses |
 | [bifrost.md](bifrost.md) | Bifrost in Mölndal, beyond the southern edge: the yellow slabs of 1968 to 1971, the school, the home for the old: what is read off and what is a guess (T62) |
 | [rya.md](rya.md) | Rya beyond the western edge: the oil harbour with its tanks, pipes and halls, the villas by the bridge, the power station, the heating plant, the sewage works, the tank farm and the refinery: surveyed, roofs off the photo of 2025, walls round the harbour basin and of the power station and heating plant off two photos, the others, also of the sewage works and the tank farm, a guess (T61) |
@@ -165,6 +167,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [banersgatan-kilsgatan.md](banersgatan-kilsgatan.md) | A landshövdingehus of 1929 with two floors of boards and blind rust-red gables; on Kilsgatan a red brick house of 1888 and a dark grey office where the game draws one white one, and a strip cleared in 2024 |
 | [vaderkvarnsgatan-kvilleskolan.md](vaderkvarnsgatan-kvilleskolan.md) | Brämaregården: grey-green boards over dark red plaster, the brick school with stepped gables, every house its own colour |
 | [backaplan.md](backaplan.md) | Kvillebäcken by the creek: dark blue, olive-green, dice-white, no two alike, and a cream tower of 16 floors that is missing; the milestone and the sign tower at Backaplan |
+| [nya-varvet-piers.md](nya-varvet-piers.md) | The harbour mouth from the air: a breakwater with a quay on its lee side, long jetties of boards before the old naval yard, the tankers' jetty with its pipes |
 | [krokangsparken-varvindsgatan.md](krokangsparken-varvindsgatan.md) | The chequered tower at the head of Eriksberg's dock, the old slipway of rubble and concrete, the oaks, white panel houses in Kyrkbyn |
 | [eriksberg-slipway.md](eriksberg-slipway.md) | Eriksberg's old slipway from the air: worn concrete in long strips, two raised beams, a red strip, the pier with ten upright panels, boulders beside it |
 | [jattesten-centre.md](jattesten-centre.md) | The boiler house with shops under a steep orange roof with cut-in dormers and a black-headed chimney; older shops and garages; slabs in dark slate with pale stairwells, not the reverse; two white preschools |
@@ -188,6 +191,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [godhemsberget.md](godhemsberget.md) | Borgen on its hill: red-brown brick outside, yellow brick in the yard, four floors over a half-cellar, stacks of white balconies, a hill of rock in the yard |
 | [harasgatan.md](harasgatan.md) | Haråsgatan 3 to 27 (1960), the brick houses with blue balconies above Karl Johansskolan |
 | [graberget.md](graberget.md) | What is left of Gråberget after its galleries, boards and wooden houses were built: details of fronts, the cemetery's path |
+| [mariaplan.md](mariaplan.md) | Slottsskogsgatan 20 to 42, Ärlegatan, the new quarter at Kabelgatan, Timmermansgatan 8, Kusttorget and Kommendörsgatan |
 | [kvillepiren.md](kvillepiren.md) | The wooden homes on the pier: six blocks and their colours, which house is which, floors and storey heights |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 | [langgatorna.md](langgatorna.md) | The four Långgatorna: landmarks built on 23 December; left is the banded brick on Tredje Långgatan |
