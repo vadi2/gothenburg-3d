@@ -385,7 +385,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const paved = paveW(p, ex, ez), near = p.hw + KERB_W / 2, mid = p.hw + paved / 2, far = p.hw + KERB_W + paved;
   if (streets.covering(qx(near), qz(near), M_CUT, INSET) || ctx.bays?.mouth(qx(near), qz(near))) return NONE; // bays: driven into from the street
   // The way down to an underpass is open to the sky: the pavement does not run on over it.
-  const pit = (d) => { const q = ctx.trenches?.at(qx(d), qz(d), false, null, 0.3); return !!q?.run.path && q.base - q.y > 0.3; };
+  const pit = (d) => { const q = ctx.trenches?.at(qx(d), qz(d), false, null, 0.3); return !!(q?.run.path || q?.run.street) && q.base - q.y > 0.3; };
   if (pit(near)) return NONE;
   if (pit(mid) || pit(far) || onOldSlope(qx(far + 0.2), qz(far + 0.2))) return KERB_ONLY; // or down Eriksberg's slipway
   // A bridge that leaves at an angle begins beside the street already: its own deck is the surface there.

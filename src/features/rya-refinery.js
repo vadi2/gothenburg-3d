@@ -67,6 +67,7 @@ export default {
   order: 13, // as rya-harbour.js
   init(ctx) {
     return worksBeyond(ctx, 'rya-refinery', {
+      tanks: [[-5054.4, 548.2, 27.3, 16.8, '#f1f1ef']], // the south-western one of the four great tanks; the one east of it stands in rya-tanks.js
       at: [-5160, 700], racks: [...HIGH, ...LOW], lying: LYING,
       stand(solid, circle) {
         for (const one of FRAMES) solid(rectOf(one), one[4]);
