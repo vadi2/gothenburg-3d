@@ -58,12 +58,16 @@ class Remote(io.RawIOBase):
         return out
 
 
-def download(raw):
+def outlines(raw):
     raw.mkdir(parents=True, exist_ok=True)
     if not (raw / "byggnad_l.shp").exists():
         with zipfile.ZipFile(Remote(f"{SITE}/downloads/baskarta/baskarta_shp_v2.zip")) as z:
             for name in ("byggnad_l.shx", "byggnad_l.dbf", "byggnad_l.shp"):
                 (raw / name).write_bytes(z.read(name))
+
+
+def download(raw):
+    outlines(raw)
     for name, a, b in (("ground-n.tif", MIDDLE, NORTH), ("ground-s.tif", SOUTH, MIDDLE)):  # in one piece the answer is cut short
         if not (raw / name).exists():
             url = (f"{SITE}/services/hojdmodell/wcs/v2?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=hojdmodell-v2__hojdgrid"
