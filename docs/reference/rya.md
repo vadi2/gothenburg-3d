@@ -76,7 +76,7 @@ Houses: `pipeline/rya-tanks.json`, looks: `src/buildings/districts/rya-tanks.js`
 
 **Read off the aerial photo of 2025**
 - The pipes: where they run and about how many lie side by side; those of the large field dive under two lanes. The lanes between the rows of tanks (the streets beyond the map have only the main one). The high racks run on beyond x -4955 and -5076: there they go down into the ground until the refinery is built. The bridges of blue steel, 7 and 5 m up by their shadows. Colours of tanks and roofs; the wall round the eight tanks.
-- The pair of hot water pipes north of the main road, with teeth that let them stretch, and their bridge over the road to the workshops by the sewage works, about 9 m up by its shadow.
+- The pair of hot water pipes north of the main road, with teeth that let them stretch, and their bridge over the road to the workshops by the sewage works, about 9 m up by its shadow; in the game it is 9 to 12 m up at its bends, so that it clears the rise between x -4457 and -4336.
 
 **Guesses**
 - The walls of the houses, the legs of the spheres and their stairs, how high the wall round the eight tanks is (1.8 m), the form of the lattices. The maze of blue pipes at (-4555, 600) is missing.

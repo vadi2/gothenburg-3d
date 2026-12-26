@@ -710,8 +710,8 @@ YARDS = {
     "Rya, a store of pipes in the tank farm": [[(-4907.5, 625.9), (-4827.8, 627.5), (-4826.2, 690.0), (-4879.4, 690.0), (-4901.2, 665.0)]],
     "Rya, between the spheres of the tank farm": [[(-4920.0, 747.8), (-4829.4, 747.8), (-4829.4, 755.6), (-4876.2, 757.2), (-4877.8, 802.5), (-4910.6, 797.8), (-4920.0, 796.2)]],
     "Rya, lane of the tank farm, west": way(4.2, (-4937.5, 492), (-4939, 521), (-4941, 580), (-4941, 612)),
-    "Rya, lane of the tank farm, middle": way(4.5, (-4810.5, 456), (-4812.5, 522), (-4815.3, 585), (-4815.6, 616)),
-    "Rya, lane of the tank farm, east": way(4.5, (-4684, 462), (-4682, 500), (-4684.5, 552), (-4685.4, 590), (-4684.7, 621)),
+    "Rya, lane of the tank farm, middle": way(4.5, (-4810.5, 456), (-4812.5, 522), (-4815.3, 585), (-4815.6, 617.2)),
+    "Rya, lane of the tank farm, east": way(4.5, (-4684, 462), (-4682, 500), (-4684.5, 552), (-4685.4, 590), (-4684.6, 622.2)),
     "Rya, lane of the tank farm, across": way(4.2, (-4936.9, 520.6), (-4838, 521.4), (-4810, 522.8), (-4746, 524.7), (-4688, 527.5), (-4668, 530), (-4627, 526), (-4604, 533), (-4579, 536), (-4557, 522), (-4522, 502)),
     "Rya, lane of the tank farm, across in the north": way(4.2, (-4808.2, 456.8), (-4765.5, 460.8), (-4686.2, 463.8)),
     # Påvelund (T69): the lanes of the estate on Relingsgatan, which the streets beyond the map do not have, the yards before its garages, and that round the halls

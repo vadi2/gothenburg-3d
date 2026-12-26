@@ -100,7 +100,7 @@ const supports = (racks) => racks.flatMap((rack) => stretches(rack).flatMap((way
 const legsOf = ({ x, z, y, w, u }) => (y > 2 ? [-1, 1].map((s) => [x - u[1] * s * (w / 2 + 0.2), z + u[0] * s * (w / 2 + 0.2)]) : [[x, z]]);
 
 function pipes(p, to, ground, racks, posts) {
-  // Heights follow the ground from support to support, so that no pipe dives into a slope.
+  // Heights follow the ground from support to support, so that no pipe dives into a slope; those of a `straight` rack do not.
   for (const rack of racks) for (const way of stretches(rack)) for (let j = 0; j < way.k; j++) for (let s = 0; s < rack.n; s++) {
     const { a, b, u, ends, k } = way, off = ((s + 0.5) / rack.n - 0.5) * wide(rack), r = rack.r ?? (s % 3 ? 0.13 : 0.2);
     const [q, e] = [j / k, (j + 1) / k].map((t) => { const [x, z] = mix(a, b, t), [sx, sz] = ends[t] ?? [-u[1], u[0]]; return to(x + sx * off, heightOn(ground, way, t) + Math.max(0.18, rack.r ?? 0), z + sz * off); });
