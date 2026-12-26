@@ -30,7 +30,6 @@ LEAST = 0.2              # m: a path that is off by less than this everywhere, a
 WHOLE = {
     (-29880, -34410, -29874, -34268),   # by (-2957, 3440)
     (-36525, -1144, -36089, -1561),   # by (-3628, 133): people walk on a path of their own, behind the verge
-    (34962, 13390, 37586, 12081),   # by (3574, -1215)
 }
 BY_WATER = (15043, -7506, 15021, -7554)   # by (1503, 753), a corner of 15 m: what lies beside the side for bikes is planting
 
