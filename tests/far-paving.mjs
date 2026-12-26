@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 globalThis.location = { search: '' };
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' });
 const { pathTo, piecesOf } = await vite.ssrLoadModule('/src/features/far-paving.js');
-const { pointInRing, ringBounds } = await import('../src/core/geo.js');
+const { pointInRing, ringBounds, triangulateRings } = await import('../src/core/geo.js');
 const { Grid } = await import('../src/core/spatial.js');
 
 let bad = 0;
@@ -20,6 +20,12 @@ const odd = pieces.filter(({ kind, rings }) => (kind !== 0 && kind !== 1) || !ri
 check(!odd.length, `${pieces.length} pieces, each with a kind and closed outlines`);
 const wide = pieces.filter(({ rings }) => { const b = ringBounds(rings[0]); return b.maxx - b.minx > 101 || b.maxz - b.minz > 101; });
 check(!wide.length, `none is longer than the grid of 100 m that they are cut along (${wide.length})`);
+
+const areaOf = (r) => { let a = 0; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) a += r[j] * r[i + 1] - r[i] * r[j + 1]; return Math.abs(a) / 2; };
+const drawn = (rings) => { const t = triangulateRings(rings.map((r) => Array.from(r, (v, i) => (i % 2 ? -v : v) * 10)), 0); let a = 0; for (let i = 0; i < t.length; i += 9) a += areaOf([t[i], t[i + 2], t[i + 3], t[i + 5], t[i + 6], t[i + 8]]); return a; };
+const torn = pieces.filter(({ rings }) => { const right = areaOf(rings[0]) - rings.slice(1).reduce((n, h) => n + areaOf(h), 0); return !(Math.abs(drawn(rings) - right) < 1 + right * 0.01); });
+check(!torn.length, `each is drawn as large as it is, its holes left open${torn.map(({ rings }) => ` ${rings[0].slice(0, 2).map(Math.round)}`)}`);
+check(new Set(data.paving.map(String)).size === data.paving.length, 'none is there twice');
 
 const FAR = 'pipeline/far/', lists = readdirSync(FAR).filter((f) => f.endsWith('-paving.json')).map((f) => json(FAR + f));
 const all = new Set(data.paving.map((p) => JSON.stringify(p)));

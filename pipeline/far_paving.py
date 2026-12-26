@@ -199,21 +199,26 @@ def drives(rows, known, houses):
     return shapely.union_all(out)
 
 
-def row(kind, p):
-    """A line of the output, or None if nothing is left of it on the grid."""
-    rings = []
-    for ring in (p.exterior, *p.interiors):
-        at = np.round(np.array(ring.coords)[:-1] * [1, -1] / UNIT).astype(int)
-        at = at[np.any(at != np.roll(at, 1, axis=0), axis=1)]
-        if len(at) >= 3:
-            rings.append(np.r_[at[:1], np.diff(at, axis=0)].ravel().tolist())
-        elif not rings:  # the outline itself
-            return None
-    return [kind, *rings]
+def rows_of(kind, p):
+    """Lines of the output for a piece, its corners on the grid. The game cuts them into triangles, which goes wrong where a hole touches another or the outline: there it is cut in two."""
+    todo, out = [g for g in shapely.get_parts(shapely.set_precision(p, UNIT)) if g.area > 0], []
+    while todo:
+        p = todo.pop()
+        rings = shapely.get_rings(p)
+        hole = next((h for h in rings[1:] if any(h is not o and h.intersects(o) for o in rings)), None)
+        if hole is None:
+            out.append([kind, *(np.r_[at[:1], np.diff(at, axis=0)].ravel().tolist() for at in (np.round(np.array(r.coords)[:-1] * [1, -1] / UNIT).astype(int) for r in rings))])
+            continue
+        west, south, east, north = p.bounds
+        x = round(hole.centroid.x / UNIT) * UNIT
+        for half in (shapely.box(west - 1, south - 1, x, north + 1), shapely.box(x, south - 1, east + 1, north + 1)):
+            todo += [g for g in shapely.get_parts(shapely.intersection(p, half, grid_size=UNIT)) if g.area > 0]
+    return out
 
 
-def read(raw, data, boxes, year, rows):
-    area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
+def read(raw, data, boxes, year, rows, others):
+    land = lambda boxes: shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
+    area = land(boxes).difference(land(others))  # where two places overlap it is the first one's
     west, south, east, north = area.buffer(AROUND).bounds
     photo = Photo(raw / "west", year)
     edges, fences = lines(raw, "kommunikation", ("Vägkant",), (west, south, east, north)), lines(raw, "markdetaljer", ("Mur", "Staket", "Häck"), (west, south, east, north))
@@ -240,7 +245,7 @@ def read(raw, data, boxes, year, rows):
         whole = shapely.union_all([p for p in shapely.get_parts(shape) if p.geom_type == "Polygon" and p.area >= LEAST / 2 and not p.buffer(-0.25).is_empty]).simplify(0.1)
         grid = [shapely.box(x, y, x + CUT, y + CUT) for x in np.arange(west // CUT * CUT, east, CUT) for y in np.arange(south // CUT * CUT, north, CUT)]
         for p in shapely.get_parts(shapely.intersection(whole, grid)).tolist() if not whole.is_empty else []:
-            out += [line for q in shapely.get_parts(p) if q.geom_type == "Polygon" and (line := row(kind, q))]
+            out += rows_of(kind, p)
     return sorted(out, key=lambda l: (l[1][0], l[1][1], l[0]))
 
 
@@ -249,14 +254,16 @@ def main(raw, data, only=None):
     everywhere = places()
     if only not in (None, "lists", *everywhere):
         raise SystemExit(f"No place {only}")
+    before = []
     for name, (boxes, _, _, year, path) in everywhere.items():
         if only in (None, name):
             houses = json.loads(path.read_text())
-            rows = read(raw, data, boxes, year, houses)
+            rows = read(raw, data, boxes, year, houses, before)
             path.write_text(f"[\n{text(houses)}\n]\n")
             PLACES.mkdir(exist_ok=True)
             (PLACES / f"{name}-paving.json").write_text(f"[\n{text(rows)}\n]\n")
             print(name, len(rows), "pieces,", sum(len(r) // 2 for l in rows for r in l[1:]), "corners", flush=True)
+        before += boxes
     rows = sorted((r for p in PLACES.glob("*-paving.json") for r in json.loads(p.read_text())), key=lambda l: (l[1][0], l[1][1], l[0]))
     (data / "far-paving.json").write_text(f'{{"unit":{UNIT},"paving":[\n{text(rows)}\n]}}\n')
     print(len(rows), "pieces in all")

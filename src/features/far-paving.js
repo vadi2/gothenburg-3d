@@ -41,15 +41,15 @@ export default {
       const { THREE } = ctx, group = new THREE.Group(), cells = new Map(), over = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 };
       group.name = 'far-paving';
       if (ctx.farHouses) {
-        await until(() => ctx.farEntrances);
+        const doors = await ctx.farEntrances;
         const mapped = pieces.length, hedges = new Grid(20);
         for (const line of await ctx.load('far-hedges').then(linesOf, () => [])) for (let i = 1; i < line.length; i++) { // no path goes through one
           const [[ax, az], [bx, bz]] = [line[i - 1], line[i]];
           hedges.insert([ax, az, bx, bz], Math.min(ax, bx) - HEDGE, Math.min(az, bz) - HEDGE, Math.max(ax, bx) + HEDGE, Math.max(az, bz) + HEDGE);
         }
         const blocked = (x, z) => ctx.blockedAt(x, z) || hedges.at(x, z).some((s) => distSqToSegment(x, z, ...s) < HEDGE ** 2);
-        for (let i = 0; i < ctx.farEntrances.length; i += 2) {
-          const ring = pathTo(ctx.farEntrances[i], ctx.farEntrances[i + 1], on, blocked);
+        for (let i = 0; i < doors.length; i += 2) {
+          const ring = pathTo(doors[i], doors[i + 1], on, blocked);
           if (ring) pieces.push({ kind: 1, rings: [ring] });
           if (i % 100 === 0) await pause();
         }
