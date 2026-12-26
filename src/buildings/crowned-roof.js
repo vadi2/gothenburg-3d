@@ -26,7 +26,8 @@ export function crownFaces(THREE, { ring, ridge, up, band, over, half }, o, y, t
   const far = (p, q) => Math.hypot(p[0] - q[0], p[2] - q[2]), from = edge.reduce((best, p, i) => (far(p, foot[0]) < far(edge[best], foot[0]) ? i : best), 0);
   const outer = (i) => edge[(from + i) % edge.length], inner = (i) => foot[i % foot.length];
   for (let i = 0, k = 0; i < edge.length || k < foot.length;) {
-    if (k === foot.length || (i < edge.length && far(outer(i + 1), inner(k)) < far(outer(i), inner(k + 1)))) face(outer(i), outer(++i), inner(k), 'sheet');
+    const ahead = area([outer(i), outer(i + 1), inner(k)]) * area(edge) > 0;   // not where the edge has a notch
+    if (k === foot.length || (i < edge.length && ahead && far(outer(i + 1), inner(k)) < far(outer(i), inner(k + 1)))) face(outer(i), outer(++i), inner(k), 'sheet');
     else face(outer(i), inner(k + 1), inner(k++), 'sheet');
   }
 

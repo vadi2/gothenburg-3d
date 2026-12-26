@@ -35,7 +35,7 @@ GARDENS = {"flatas": [(-2437, 4968, -2380, 5060), (-2372, 4976, -2304, 5038), (-
                       (-2212, 4998, -2162, 5048), (-2220, 5098, -2172, 5182), (-2200, 4903, -2152, 4953)]}
 STRIP = 5.7          # m from a long wall: the gardens; before a wall that faces north, always in the shade, the lawn or bed that all houses of these places have there
 WALL = 13            # m: a shorter one is the end of a wing, with a path along it
-# The round aprons of towers, which lean over them in the photos: x, z, radius
+# The round aprons of towers, which lean over them in the photos: x, z, radius; whole, also where one reaches past the box
 APRONS = {"fiolgatan-towers": [(-2933.5, 5322.5, 21), (-2884, 5359.5, 21), (-2958.5, 5395.5, 17.5), (-2901.5, 5426, 22), (-2942.5, 5487, 22.5), (-2981, 5548, 22), (-2990, 5293, 22), (-3003, 5460, 21)]}
 SHADED = 0.045       # (green - the mean of red and blue) / brightness in the middle photo, for what lies in the shade
 HOLE = 8             # m2: a smaller spot of green in it is a car or a lid

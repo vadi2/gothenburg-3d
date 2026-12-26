@@ -9,7 +9,7 @@ export const COURTS = [
   ...SEATS.map(([x, z]) => ['#cfc9be', disc(x, z, 4.2)]),
 ];
 
-/** Three benches round each seat, under a hedge that goes three quarters of the way. */
+/** Three benches round each seat. */
 export const BLOCKS = SEATS.flatMap(([x, z]) => [30, 150, 270].map((turn) => { const a = (turn * Math.PI) / 180; return [+(x + 2.4 * Math.sin(a)).toFixed(2), +(z + 2.4 * Math.cos(a)).toFixed(2), 1.8, 0.5, 0.45, turn, '#8a6f55', 0]; }));
 
 export const PLAY = [['swings', -2991.5, 5364.5, 0.6, 0.5, 1], ['tower', -2999, 5370.5, 0.4, 0.5, 2]];
