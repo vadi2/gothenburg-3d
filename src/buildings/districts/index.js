@@ -53,6 +53,7 @@ import * as hagenWest from './hagen-west.js';
 import * as hagenChurch from './hagen-church.js';
 import * as nyaVarvet from './nya-varvet.js';
 import * as pavelund from './pavelund.js';
+import * as hagenEdge from './hagen-edge.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
@@ -149,6 +150,8 @@ import * as gruvgatan from './gruvgatan.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
+import * as gulmarevagenNorth from './gulmarevagen-north.js';
+import * as tuveWorks from './tuve-works.js';
 import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as slattaDammNorth from './slatta-damm-north.js';
 import * as slattaDammWorks from './slatta-damm-works.js';
@@ -303,6 +306,7 @@ const DISTRICTS = [
   nyaVarvet, // likewise
   nyaVarvetEast,
   pavelund, // likewise
+  hagenEdge, // likewise
   hagenWest, // likewise
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
@@ -364,7 +368,7 @@ const DISTRICTS = [
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
   brunnsbo,
-  gulmarevagen, slattaDammNorth,
+  gulmarevagen, gulmarevagenNorth, tuveWorks, slattaDammNorth,
   sannegard,
   landala,
   landalaTown,
