@@ -1,4 +1,4 @@
-// Prints the grounds that src/features/far-yards.js lays, those drawn by hand, as [[outline, hole, ...], ...], x and z in m: tynnered_paving.py leaves them out.
+// Prints the grounds that src/features/far-yards.js lays, those drawn by hand, as [[outline, hole, ...], ...], x and z in m: southwest_paving.py leaves them out.
 // Usage: node pipeline/drawn_yards.mjs   (from the top folder)
 import { createServer } from 'vite';
 

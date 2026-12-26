@@ -1,4 +1,4 @@
-// The car parks between Grimmereds by and Tynnered, x -4900 to -4480, z 5230 to 5540, off the city's aerial photo of 2025 (T70). The streets, drives and paths round them: pipeline/tynnered_paving.py.
+// The car parks between Grimmereds by and Tynnered, x -4900 to -4480, z 5230 to 5540, off the city's aerial photo of 2025 (T70). The streets, drives and paths round them: pipeline/southwest_paving.py.
 /** The asphalt of the four that have bays: along the street of the red blocks, west of them, by the filling station, and round the shop at the roundabout. */
 export const YARDS = [
   [[[-4830, 5434.3], [-4797.6, 5414.8], [-4785.6, 5412], [-4776.3, 5411.1], [-4775.4, 5415.7], [-4830, 5453.7]]],
