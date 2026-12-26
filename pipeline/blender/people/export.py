@@ -155,17 +155,53 @@ def paste(img, spot, window=(0, 0, 1, 1), on=None, box=Image.LANCZOS):
     x, y, w, h = SPOT[spot]; a, b = img.size; u0, v0, u1, v1 = window
     (on or colour).paste(img.crop((int(u0 * a), int((1 - v1) * b), int(u1 * a), int((1 - v0) * b))).resize((w, h), box), (x, y))
 
+def texels(spot, T, V):
+    """For every triangle: its corners, which part of the picture of this spot it covers, where in there, and how much the second and third corner count at each point."""
+    x, y, w, h = SPOT[spot]
+    for t, v in zip(T, V):
+        a, b, c = v * (W, H) - (x, y); x0, y0 = np.maximum(np.floor(np.min((a, b, c), 0)) - 2, 0).astype(int); x1, y1 = np.minimum(np.ceil(np.max((a, b, c), 0)) + 3, (w, h)).astype(int); area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        if abs(area) < 1e-6 or x1 <= x0 or y1 <= y0: continue
+        X, Y = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5); m = ((X - a[0]) * (c[1] - a[1]) - (Y - a[1]) * (c[0] - a[0])) / area; n = ((b[0] - a[0]) * (Y - a[1]) - (b[1] - a[1]) * (X - a[0])) / area
+        on = (m > -.1) & (n > -.1) & (m + n < 1.1); yield t, (slice(y0, y1), slice(x0, x1)), on, m, n
+
+def folds(deep):
+    """A plain top is smooth as a balloon where the cloth fell without folds. They go into the normal map and a little into the colour, where cloth has them:
+    slanting down from the armpits, across at the waist, round the elbow and above the cuff. deep: 1 is about 4 mm."""
+    x, y, w, h = SPOT['top']; _, _, S, T, V, _ = parts[-1]; P = posed['top']; at = np.zeros((h, w, 3), np.float32); arm = np.zeros((h, w), np.float32); used = np.zeros((h, w), bool)
+    sleeve = S[:, [i for i, n in enumerate(names) if 'Arm' in n or 'Hand' in n]].sum(1)
+    for t, part, on, m, n in texels('top', T, V):
+        k = np.stack([1 - m - n, m, n], -1)[on]; at[part][on] = k @ P[t]; arm[part][on] = k @ sleeve[t]; used[part][on] = True
+    rng = np.random.default_rng(len(P)); grid = rng.random((32, 32, 32), np.float32)
+    def noise(q):
+        i = np.floor(q).astype(int); f = q - i; f = f * f * (3 - 2 * f); out = 0
+        for a in range(8): d = np.array([a & 1, a >> 1 & 1, a >> 2]); out = out + np.prod(np.where(d, f, 1 - f), -1) * grid[tuple(np.moveaxis((i + d) % 32, -1, 0))]
+        return out
+    fold = lambda q: np.clip((noise(q) - .42) / .45, 0, 1.2) ** 1.4 # long folds that begin and end, flatter cloth between them; lines of equal noise would close into rings
+    bump = lambda v, mid, wide: np.exp(-((v - mid) / wide) ** 2)
+    bone = lambda n: np.array(rig.pose.bones['mixamorig:' + n].head); X, Y, Z = np.moveaxis(at, -1, 0); low = P[sleeve < .2][:, 2].min(); pit, waist = bone('LeftArm')[2] - .1, max(low + .07, bone('Spine')[2] + .02)
+    slant = np.clip((Z - waist) / (pit - waist), 0, 1); across = Z - .8 * slant * np.sqrt(X * X + .003); warp = noise(at / .11) * .03 # the lines run along equal `across`
+    trunk = fold(np.stack([X / .16, Y / .16, (across + warp) / .03], -1)) * .7 + fold(np.stack([X / .1, Y / .1, (across - warp) / .018 + 9], -1)) * .4
+    strong = .3 + .9 * bump(Z, waist, .075) + .9 * bump(Z, pit - .03, .09) * np.clip((np.abs(X) - .05) / .08, 0, 1)
+    tall = trunk * np.clip(strong, 0, 1.2) * np.clip((Z - low) / .03, 0, 1) # the hem itself hangs straight
+    for side, sign in (('Left', 1), ('Right', -1)):
+        a, b, c = (bone(side + n) for n in ('Arm', 'ForeArm', 'Hand')); up, down = np.linalg.norm(b - a), np.linalg.norm(c - b); along = np.where(np.linalg.norm(at - a, axis=-1) < np.linalg.norm(at - c, axis=-1), (at - a) @ (b - a) / up, up + (at - b) @ (c - b) / down)
+        ring = fold(np.stack([X / .08, Y / .08, (along + warp + .25 * sign * (X - a[0])) / .026], -1)); on = np.clip((X * sign - .05) / .03, 0, 1) * np.clip((arm - .3) / .5, 0, 1)
+        tall = tall * (1 - on) + on * ring * np.clip(.4 + bump(along, up, .07) + .8 * bump(along, up + down - .07, .06) + .5 * bump(along, .1, .05), 0, 1.3)
+    tall *= .009 * deep; n = np.asarray(normal.crop((x, y, x + w, y + h))).astype(np.float32) / 127.5 - 1; tilt = []
+    for axis in (1, 0): # metres of height per metre of cloth; not across the gap between two pieces
+        step = np.linalg.norm(np.roll(at, -1, axis) - np.roll(at, 1, axis), axis=-1); fine = used & np.roll(used, 1, axis) & np.roll(used, -1, axis) & (step > 1e-5) & (step < .01)
+        tilt.append(np.where(fine, (np.roll(tall, -1, axis) - np.roll(tall, 1, axis)) / np.maximum(step, 1e-5), 0).clip(-.9, .9))
+    n[..., 0] -= tilt[0]; n[..., 1] += tilt[1]; n /= np.linalg.norm(n, axis=-1, keepdims=True); normal.paste(Image.fromarray(np.uint8(np.clip(n * .5 + .5, 0, 1) * 255)), (x, y))
+    q = np.asarray(colour.crop((x, y, x + w, y + h))).astype(np.float32).copy(); q[..., :3] *= (1 + np.where(used, np.clip(tall / .009 - .3, -.3, .3) * .3, 0) + rng.normal(0, .018, (h, w)))[..., None]; colour.paste(Image.fromarray(np.uint8(np.clip(q, 0, 255))), (x, y))
+
 def leather(nn):
     """Leather shoes whose picture is one plain colour: a sole along the lower edge, a dark line over it where it is sewn on, and seams from the normal map."""
     x, y, w, h = SPOT['shoes']; q = np.asarray(colour.crop((x, y, x + w, y + h)).convert('RGB')).astype(np.float32).copy(); _, _, _, T, V, _ = parts[-1]; P = posed['shoes']
     ground = KDTree(len(P))
     for i, p in enumerate(P): ground.insert((p[0], p[1], 0), i)
     ground.balance(); up = np.array([p[2] - min(P[i][2] for _, i, _ in ground.find_range((p[0], p[1], 0), .03)) for p in P]); high = np.full((h, w), 1., np.float32)
-    for t, v in zip(T, V): # how high over the ground every point of the picture is
-        a, b, c = v * (W, H) - (x, y); x0, y0 = np.maximum(np.floor(np.min((a, b, c), 0)) - 2, 0).astype(int); x1, y1 = np.minimum(np.ceil(np.max((a, b, c), 0)) + 3, (w, h)).astype(int); area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
-        if abs(area) < 1e-6 or x1 <= x0 or y1 <= y0: continue
-        X, Y = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5); m = ((X - a[0]) * (c[1] - a[1]) - (Y - a[1]) * (c[0] - a[0])) / area; n = ((b[0] - a[0]) * (Y - a[1]) - (b[1] - a[1]) * (X - a[0])) / area
-        on = (m > -.1) & (n > -.1) & (m + n < 1.1); part = high[y0:y1, x0:x1]; part[on] = np.minimum(part, up[t[0]] * (1 - m - n) + up[t[1]] * m + up[t[2]] * n)[on]
+    for t, where, on, m, n in texels('shoes', T, V): # how high over the ground every point of the picture is
+        part = high[where]; part[on] = np.minimum(part, up[t[0]] * (1 - m - n) + up[t[1]] * m + up[t[2]] * n)[on]
     if nn: q *= 1 - np.clip((np.abs(np.asarray(picture(nn, 'RGB').resize((w, h))).astype(np.float32)[..., :2] - 128).max(2) - 24) / 90, 0, .5)[..., None]
     line = np.clip(1 - np.abs(high - .017) / .002, 0, 1)[..., None]; low = np.clip((.017 - high) / .001, 0, 1)[..., None]
     q = (q * (1 - low) + np.array(rgb(more['sole']), np.float32) * low) * (1 - .65 * line); colour.paste(Image.fromarray(np.uint8(np.clip(q, 0, 255))).convert('RGBA'), (x, y))
@@ -185,6 +221,7 @@ for o in drapes:
     spot = 'legs' if trousers(o) else 'top'
     add(o, spot, under if spot == 'legs' and not tucked else None); c, n = cloth(o, spot); paste(c.convert('RGBA'), spot)
     if n: paste(mend(picture(n, 'RGB'), spot), spot, on=normal)
+    if spot == 'top' and 'folds' in more: folds(more['folds'])
 body = O['Human']
 def vest():
     """A T-shirt under an open collar, or the skin there: the chest of the body itself, a little larger, cut off straight round the neck."""

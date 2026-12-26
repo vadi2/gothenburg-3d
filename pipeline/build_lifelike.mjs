@@ -13,7 +13,7 @@ import { REACH } from '../src/features/people/face.js';
 
 const DIR = process.argv[2], info = JSON.parse(fs.readFileSync(`${DIR}/mesh.json`)), { name, sex } = info, OUT = 'public/cinematic/people', LIKE = sex === 'f' ? 'female_01' : 'male_08';
 await MeshoptSimplifier.ready; await MeshoptEncoder.ready; await MeshoptDecoder.ready;
-const LEVELS = [1, 0.3, 0.075], SLOPE = +(process.env.SLOPE ?? 0) * Math.PI / 180;
+const LEVELS = [1, 0.3, 0.075], SLOPE = (14 * Math.PI) / 180; // SLOPE: see the collarbones
 
 // ---------- What Blender wrote. Its z is up and people look along -y.
 const bin = fs.readFileSync(`${DIR}/mesh.bin`), raw = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length);
@@ -40,7 +40,8 @@ const frame = (a, b) => { const x = a.clone().normalize(), z = V().crossVectors(
 const to = (k, next) => { const b = at(k), n = at(next); return new THREE.Quaternion().setFromUnitVectors(n.P.clone().sub(b.P).normalize(), n.N.clone().sub(b.N).normalize()); };
 for (const b of bones) b.M = b.Q.clone();
 // The collarbones: these people slope more than the photographed ones, whose movements would lift their shoulders to the ears. So what
-// the movements call standing (the average of the idle clips) is, for them, how they were modelled.
+// the movements call standing (the average of the idle clips) is, for them, how they were modelled, but SLOPE lower: drape.py turns down
+// the arms alone, and with a collarbone still raised for an arm held out the shoulders looked padded.
 const moves = await new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }).read(`${OUT}/moves.glb`);
 const standing = (bone) => {
   const sum = new THREE.Vector4(), q = [], v = new THREE.Vector4(), idle = moves.getRoot().listAnimations().filter((a) => a.getName().startsWith(`${sex}_idle`));
