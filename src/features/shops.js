@@ -1044,7 +1044,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   t.frame(s); panes.frame(s); clear.frame(s); inside?.frame(s); stand.frame(s); letters.frame(s);
   const group = hoursOf(s.type), late = group > 3 ? 1 : -1, stays = late < 0 ? afterHours(s) : 0, night = stays && -1.01 - 0.48 * stays; // negative glow: goes out at closing time
   const lamp = 255 * (0.8 + 0.2 * h('l')), cool = COOL.includes(TYPES[s.type].front) ? 0.7 + 0.3 * h('l2') : h('l2'); // each shop lit a little brighter, dimmer, warmer (bulbs) or cooler (tubes)
-  const light = `rgb(${lamp * (1 - 0.1 * cool * cool) | 0},${lamp * (0.89 + 0.09 * cool) | 0},${lamp * (0.7 + 0.3 * cool) | 0})`;
+  const light = `rgb(${lamp * (1 - 0.1 * cool * cool) | 0},${lamp * (0.83 + 0.13 * cool) | 0},${lamp * (0.68 + 0.32 * cool) | 0})`; // much more green, and pale walls look olive
   const shuts = shutsOf(s); // when in the closing hour this one clears up
   if (s.house) {
     const own = s.house.model, top = own ? modelFront(t, s, { atlas, T, late, night, shuts, h }) : houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h, letters });
