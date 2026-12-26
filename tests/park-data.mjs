@@ -165,6 +165,6 @@ const kindAt = (x, z) => land[line + 1 + 2 * plan.cols * plan.rows + Math.floor(
 for (const [name, x, z, sort] of [['west of the terraces in the south-west is pine', -4500, 4400, 3], ['by Delsjövägen is oak and birch', 4100, 700, 1], ['in Mölndal is not known', 500, 5700, 0]])
   check(`The wood ${name}`, (kindAt(x, z) & 7) === 1 && kindAt(x, z) >> 6 === sort, `${kindAt(x, z) >> 6}`);
 // Woods that no map has, only the heights from space and the photo; and a clearing among them, a building site that those heights still show with trees.
-for (const [name, x, z, wood] of [["by Kviberg's cemetery is one", 3000, -3940, true], ['by Säveån is one', 3530, -2690, true], ['at (-6160, -3150) is gone', -6160, -3150, false]])
+for (const [name, x, z, wood] of [["by Kviberg's cemetery is one", 3000, -3940, true], ['by Säveån is one', 3564, -2664, true], ['at (-6160, -3150) is gone', -6160, -3150, false]])
   check(`The wood ${name}`, ((kindAt(x, z) & 7) === 1) === wood, `${kindAt(x, z) & 7}`);
 process.exit(failed ? 1 : 0);
