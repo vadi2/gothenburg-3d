@@ -85,7 +85,7 @@ export function overHoles(cells) {
 }
 
 /** What a piece of a deck covers, as drawDeck() in features/bridges.js draws it: the deck, and lower down (beside a path as low as next to a kerb) what fills the gap to the next one. */
-function shape({ a, b, d, gapL, gapR }) {
+function shape({ a, b, d, gapL, gapR, wedgeL, wedgeR }) {
   const l = d.hw + (gapL ?? 0), r = d.hw + (gapR ?? 0);
   const ring = [[a, l], [b, l], [b, -r], [a, -r]].map(([p, o]) => [p.x + p.nx * o, p.z + p.nz * o]), xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
   const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, filler = d.kerb > 0.1 ? 0.3 : 0.03 + d.lift / 2 + d.kerb; // 0.3: the asphalt beside a kerb
@@ -95,7 +95,8 @@ function shape({ a, b, d, gapL, gapR }) {
       if (c && sign && Math.sign(c) !== sign) return null;
       sign ||= Math.sign(c);
     }
-    const off = Math.abs((x - a.x) * dz - (z - a.z) * dx) / Math.sqrt(l2);
-    return a.y + (b.y - a.y) * Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)) - (off > d.hw ? filler : 0);
+    const across = (x - a.x) * -dz + (z - a.z) * dx, off = Math.abs(across) / Math.sqrt(l2), t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2));
+    const wedge = off > d.hw ? (across > 0 === a.nx * -dz + a.nz * dx > 0 ? wedgeL : wedgeR) : undefined; // at the height of the street: layWedges in plan.js
+    return wedge ? wedge[0] + (wedge[1] - wedge[0]) * t : a.y + (b.y - a.y) * t - (off > d.hw ? filler : 0);
   } };
 }

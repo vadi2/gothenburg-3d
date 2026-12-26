@@ -389,7 +389,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   if (pit(mid) || pit(far)) return KERB_ONLY;
   // A bridge that leaves at an angle begins beside the street already: its own deck is the surface there.
   if (bridgeOver(ctx, qx(near), qz(near))?.drawn) return NONE;
-  if ([mid, far].some((d) => bridgeOver(ctx, qx(d), qz(d))?.drawn && ctx.bridges.inWater(qx(d), qz(d)))) return KERB_ONLY;
+  if (bridgeOver(ctx, qx(mid), qz(mid))?.drawn && ctx.bridges.inWater(qx(mid), qz(mid))) return KERB_ONLY;
   // Across the mouth of a pedestrian street: no kerb, and two such streets share the paving where they cross.
   const walk = streets.walkAt(qx(near), qz(near), p);
   if (walk && p.setts) return NONE;

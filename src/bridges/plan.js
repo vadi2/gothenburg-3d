@@ -90,9 +90,9 @@ function besideStreets(decks, segments, owned, ground) {
   }
 }
 
-/** The heights at both ends of the asphalt in those gaps, as high as the street: wedgeL and wedgeR of a piece, for drawDeck and deckAt. */
+/** The heights at both ends of the asphalt in those gaps, as high as the street: wedgeL and wedgeR of a piece, for drawDeck, deckAt and findHoles. */
 export function layWedges(decks, deckAt, ground) {
-  for (const d of decks) for (const { piece: q } of d.pts) for (const [side, on, key, w] of q ? [[1, q.streetL, 'wedgeL', q.l], [-1, q.streetR, 'wedgeR', q.r]] : []) if (on) {
+  for (const d of decks) for (const { piece: q } of d.pts) for (const [side, on, key, w] of q ? [[1, q.streetL, 'wedgeL', d.hw + q.gapL], [-1, q.streetR, 'wedgeR', d.hw + q.gapR]] : []) if (on) {
     q[key] = [q.a, q.b].map((c) => {
       const at = (o) => [c.x + c.nx * side * o, c.z + c.nz * side * o], deck = deckAt(...at(w), c.y, d);
       return Math.max(...[d.hw, (d.hw + w) / 2, w].map((o) => ground(...at(o)) + 0.04), deck && deck.y - c.y < 0.1 ? deck.y - 0.01 : ground(...at(w)) + ROAD_Y - 0.01);
@@ -216,7 +216,7 @@ function plan({ segments, shore, ground }) {
   besideStreets(decks, segments, owned, ground);
   openPassages(grid, segments, owned, ground);
   chooseFeet(decks.filter((d) => d.land), land.free);
-  return { decks, cuts: [...railCuts, ...longer, ...land.cuts, ...layFlat(segments, owned)] };
+  return { decks, deckAt, cuts: [...railCuts, ...longer, ...land.cuts, ...layFlat(segments, owned)] };
 }
 
 /** finishDeck smooths each track by itself, which took those that raised.js had made level a little apart again. Where they join a bridge over water they stay. */
@@ -645,7 +645,7 @@ export const fits = (a, segments, shore) => stamp(segments, shore).every((v, i) 
 export function packPlan({ segments, shore, ground }) {
   const copy = segments.map((s) => ({ ...s })); // the streets themselves are cut by openPlan()
   const number = new Map(copy.map((s, i) => [s, i]));
-  const { decks, cuts } = plan({ segments: copy, shore, ground });
+  const { decks, deckAt, cuts } = plan({ segments: copy, shore, ground });
   copy.forEach((s, i) => number.set(s, i)); // with the parts added
   const pts = decks.flatMap((d) => d.pts), out = [...stamp(segments, shore), cuts.length, decks.length, pts.length];
   for (const { s, parts } of cuts) {
@@ -655,6 +655,7 @@ export function packPlan({ segments, shore, ground }) {
   for (const d of decks) out.push(number.get(d.s), PROFILES.indexOf(d.profile), +d.major, +d.land | !!d.raised << 1, Math.round(d.wet * UNITS), d.pts.length);
   for (const k of ['x', 'z', 'h', 'base']) { let last = 0, step = 0; for (const p of pts) { const v = Math.round(p[k] * UNITS), d = v - last; out.push(d - step); last = v; step = d; } }
   for (const { wet, up, piece: q, foot } of pts) out.push(wet | up << 1 | !!q?.shared << 2 | !!foot << 3 | (q?.gapL ?? 0) * 2 << 4 | (q?.gapR ?? 0) * 2 << 8 | !!q?.open << 12 | !!q?.streetL << 13 | !!q?.streetR << 14);
+  layWedges(decks, deckAt, ground);
   const cells = findHoles(decks.filter((d) => !isJetty(d)), shore.inWater, ground);
   out.push(cells.length);
   for (const { i, j, y } of cells) out.push(i, j, ...y.map((v) => Math.round(v * 100)));
