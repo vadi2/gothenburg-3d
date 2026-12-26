@@ -1,4 +1,4 @@
-// What stands on the depots of Ringön and Gullbergsvass: lorries, trailers, buses, vans and cars, read by eye off the city's aerial photo of 2025 (CC0).
+// What stands on the depots of Ringön and Gullbergsvass, and the buses by the golf course on Hisingen: lorries, trailers, buses, vans and cars, read by eye off the city's aerial photo of 2025 (CC0).
 // Whatever stands under the canopy of the haulier's hall there, stands in front of it here: in the game the canopy is part of the hall.
 // The containers and stacks between them are in src/yards/goods-rows.js. Placed by src/features/standing-lorries.js. In m, x and z.
 import { NORTHERN_BUSES } from './bus-depots-north.js';
@@ -22,9 +22,9 @@ export const TRAILERS = [
   [1310.4, -884.2, 1320.7, -890.2, WHITE], [1319.5, -881.3, 1336, -886.3, WHITE], [1325.7, -879, 1337, -882.5, PALE], [1320.9, -902.7, 1334.2, -897.8, PALE], [1300.2, -974.3, 1309, -984.3, WHITE],
   [930.7, -724.4, 941, -729, WHITE], [931.2, -720.5, 942, -726, GREY], [932.7, -717.3, 943, -722.5, WHITE], [1006.5, -782.7, 995.3, -775.5, PALE],
 ];
-// The same of the buses in the yard south of the hall in Gullbergsvass, which waited there for their next turn.
+// The same of the buses: those by the golf course on Hisingen, and in the yard south of the hall in Gullbergsvass, which waited there for their next turn.
 export const BUSES = [
-  ...NORTHERN_BUSES, // by the golf course on Hisingen (T65)
+  ...NORTHERN_BUSES,
   [873.2, -768.3, 879.8, -758.2, WHITE], [876.8, -770.6, 883.4, -760.6, WHITE], [880.9, -773.3, 887.4, -763.3, WHITE], [884.2, -775.5, 890.7, -765.4, WHITE], [887.0, -777.4, 893.5, -767.3, WHITE], [891.1, -780.1, 897.6, -770.0, WHITE], [896.9, -784.0, 903.4, -773.9, WHITE],
   [767.3, -694.5, 774.7, -682.2, LIGHT_BLUE], [771, -695, 777.3, -685, WHITE], [774, -697, 780.2, -687, WHITE], [776.5, -700, 784, -688.5, LIGHT_BLUE], [782, -703.5, 789.5, -692.5, WHITE],
   [824.5, -754, 832.5, -742, BLUE], [796, -734, 803.5, -722, DARK], [854.8, -697, 862.8, -687.3, WHITE], [861.5, -701.5, 869.5, -689, DARK], [867.5, -703.7, 874.7, -694, WHITE],

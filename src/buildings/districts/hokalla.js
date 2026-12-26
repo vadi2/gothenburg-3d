@@ -1,18 +1,16 @@
-// The works between the golf course on Hisingen and the main road west of it, the bus depot, the school, the hotel and the football ground, x -2000 to -1000, z -5150 to -3450 (T65).
+// The works between the golf course on Hisingen and the main road west of it, the bus depot, the school, the hotel and the football ground, x -2000 to -1000, z -4380 to -3450, and north of that to z -5150 east of x -1700 (T65).
 // The houses are in public/data/far-houses.json, made from pipeline/far/hokalla.json, built by src/features/eastern-estates.js. Outlines and eaves are the city's survey, roofs are read off its aerial photo of 2025 (CC0).
 // Every colour of a wall is a guess: no photo of them was at hand. The villas west of the road have only their roofs, from the words in the list. See docs/reference/hokalla.md.
-import { INDUSTRY, PLAIN } from '../styles.js';
+import { INDUSTRY } from '../styles.js';
 import { modern, works } from './gamlestaden-north.js';
-import { gate } from './railway-works.js';
+import { gate, tent } from './railway-works.js';
 import { all, nameLooks, settleHouses } from './settle.js';
 
-const PALE = '#ccd3d3', SLATE = '#5f6a74', DARK = '#444d55';
+const PALE = '#ccd3d3', SLATE = '#5f6a74';
 /** A hall under sheet, four low slopes. */
 const hipped = (wall, sheet, more) => ({ style: INDUSTRY, walls: [wall], roof: 'hipped', pitch: 0.2, sheet, felt: sheet, noPlant: 1, ...more });
 /** The same with two. */
 const ridged = (wall, sheet, more) => hipped(wall, sheet, { roof: 'gabled', ...more });
-/** A hall of white cloth over a frame, its gate towards `to`. */
-const tent = (to, more) => ({ style: PLAIN, plain: 1, walls: ['#e6e7e4'], roof: 'gabled', pitch: 0.35, sheet: '#eef0ef', noPlant: 1, ...gate(to), ...more });
 /** A low house with an edge round its roof, so that what is on it stands on the roof and not in it. */
 const edged = (wall, felt, more) => modern(wall, felt, { cap: '#c3c8c9', ...more });
 const piece = (skin, walls, ...at) => ({ at, skin, walls });
@@ -25,7 +23,7 @@ const TENNIS = ridged('#8f979c', '#737d86', { blind: 1, gable: '#8f979c', ...gat
 const SCHOOL = '#c9c2b2';
 const HOTEL = '#d9d5c9';
 
-// Middle of each house (x east, z south, metres) and its look; then height in decimetres where the map only guesses it, 1 to use it whatever was measured, and the colour of the roof.
+// Middle of each house (x east, z south, metres) and its look.
 export const { LOOKS, named: HOUSES } = nameLooks('hokalla', [
   // The school: the old brick house, the hall for sports, the low wing with its boxes of light, and the large new house with north lights
   [-1509.3, -4566.6, modern('#9a5a44', '#a0664e', { brick: 1, roof: 'gabled', pitch: 0.5 })],
@@ -50,10 +48,10 @@ export const { LOOKS, named: HOUSES } = nameLooks('hokalla', [
   [-1500.4, -4005.6, ridged('#a9b0b1', '#4b5661', { blind: 1, pitch: 0.12, ...gate([-1, 0], 2.6, 2.3) })],
   // The two halls for tennis with a low house between them
   [-1521.6, -3929.2, TENNIS], [-1510.9, -3880.8, TENNIS], [-1517.8, -3904.4, works('#c9cbc6', '#5a6670')],
-  // By the course for miniature golf
+  // By the course for miniature golf, and a hall by the road north of the works
   [-1734.4, -4008.2, ridged('#d9d5c8', '#57636f', { pitch: 0.12 })], [-1698.3, -4461.7, ridged('#b9b4a8', '#7a868e', { pitch: 0.15 })],
   [-1666.7, -4006.1, modern('#d8c9a4', '#c4835f', { roof: 'gabled', pitch: 0.42 })],
-  // The golf course's own house: low, pale, bent along the first tee, solar cells on every part, the restaurant with a round end
+  // The golf course's own house: low, pale, bent along the first tee, solar cells on all parts but one, the restaurant with a round end
   ...[[-1272.0, -4340.5, [cells(9, -1277, -4349, -1266, -4349, -1265.4, -4332, -1275.6, -4332)]], [-1278.1, -4302.2], [-1272.2, -4323.6, [cells(5, -1274, -4330, -1269, -4330, -1267, -4320, -1272, -4318.6)]], [-1266.8, -4319.1, [cells(6, -1268.6, -4329, -1264, -4330, -1261.4, -4315, -1266, -4312.4)]],
     [-1267.5, -4291.7, [cells(4, -1280, -4299, -1266, -4301, -1265, -4294, -1279, -4291), cells(6, -1263.6, -4311, -1259.4, -4311.6, -1255.4, -4296, -1259.4, -4295), cells(6, -1262.6, -4285, -1254.4, -4286, -1252, -4276, -1259.6, -4273.4)]],
     [-1264.5, -4270.2, [cells(4, -1274, -4280, -1268.4, -4281, -1267.4, -4272, -1272.4, -4271)]]].map(([x, z, on]) => [x, z, edged('#b98f6a', PALE, on && { works: on })]),
@@ -65,10 +63,10 @@ export const { LOOKS, named: HOUSES } = nameLooks('hokalla', [
   [-1328.9, -4065.4, edged(HOTEL, '#4d5a34', { works: [piece('lawn', 0.2, -1344.4, -4069.4, -1318, -4077, -1312.6, -4061.6, -1339.6, -4053.8)] })],
   [-1325.1, -4052.2, edged(HOTEL, '#4b545c')], [-1306.3, -4059.4, edged(HOTEL, '#d9dad5')], [-1313.6, -4013.4, edged(HOTEL, '#b0b0a8')], [-1337.4, -4028.4, edged(HOTEL, '#6b6358')],
   [-1295.1, -4038.3, edged(HOTEL, '#6b6a48', { works: [piece('moss', 0.15, -1301, -4050.6, -1296, -4052, -1289, -4027, -1294, -4025.4)] })],
-  ...[[-1231.0, -4118.0], [-1226.7, -4119.3]].map(([x, z]) => [x, z, edged('#8a7a68', '#7a6a52')]), [-1217.8, -4117.6, edged('#8a7a68', '#7d8080', { works: [piece('sedum', 0.2, -1230, -4131, -1201.6, -4117.4, -1210, -4103.6, -1238, -4118)] })],
+  ...all(edged('#8a7a68', '#7a6a52'), [[-1231.0, -4118.0], [-1226.7, -4119.3]]), [-1217.8, -4117.6, edged('#8a7a68', '#7d8080', { works: [piece('sedum', 0.2, -1230, -4131, -1201.6, -4117.4, -1210, -4103.6, -1238, -4118)] })],
   // The bus depot, and the works round it
-  ...[[-1319.2, -3876.6], [-1400.5, -3843.4], [-1399.5, -3678.8], [-1325.3, -3673.6], [-1353.9, -3674.9], [-1406.3, -3704.9], [-1321.4, -3691.8], [-1348.6, -3633.1], [-1320.8, -3622.5]].map(([x, z]) => [x, z, hipped('#c9cdc8', '#b5bcbc')]),
-  ...[[-1279.6, -3687.8], [-1268.5, -3687.8]].map(([x, z]) => [x, z, ridged('#8d8f8a', '#59646f', { blind: 1, gable: '#8d8f8a', ...gate([0, 1], 2.6, 2.3) })]),
+  ...all(hipped('#c9cdc8', '#b5bcbc'), [[-1319.2, -3876.6], [-1400.5, -3843.4], [-1399.5, -3678.8], [-1325.3, -3673.6], [-1353.9, -3674.9], [-1406.3, -3704.9], [-1321.4, -3691.8], [-1348.6, -3633.1], [-1320.8, -3622.5]]),
+  ...all(ridged('#8d8f8a', '#59646f', { blind: 1, gable: '#8d8f8a', ...gate([0, 1], 2.6, 2.3) }), [[-1279.6, -3687.8], [-1268.5, -3687.8]]),
   [-1324.8, -3774.9, ridged('#6f8496', '#61707e', { roof: 'flat', works: [{ at: [-1347, -3783, -1304.4, -3787.4, -1302, -3768, -1345.6, -3763], skin: 'zinc', walls: 0.1, rise: 1.3 }] })],
   [-1469.6, -3779.9, works('#c4c9c8', '#bdc4c4', { works: [piece('steel', 0.9, -1472, -3767, -1468.6, -3767, -1468, -3758.4, -1471.4, -3758)] })], [-1450.2, -3764.1, works('#c4c9c8', '#d5dcd6')],
   [-1473.8, -3710.6, modern('#d3d5ce', '#c3cac6', { works: [lantern('blueglass', 0.4, 1.8, 0.2, -1481, -3726.6, -1478, -3699, -1470, -3698, -1474, -3727.6), lantern('light', 0.8, 1.6, 0.4, -1473, -3728, -1466, -3730, -1462.4, -3705, -1469.4, -3703)] })],

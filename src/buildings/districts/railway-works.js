@@ -15,6 +15,8 @@ const office = (wall, brick, more = { roof: 'flat', noPlant: 1 }) => ({ style: M
 export const hut = (wall) => ({ style: PLAIN, plain: 1, walls: [wall], roof: 'flat', noPlant: 1, stack: 0 });
 /** The way into a hall with bare walls: two leaves of sheet, `w` by `h` metres, in the middle of its wall towards (x east, y north). */
 export const gate = (to, w = 4, h = 3.4) => ({ art: [{ kind: 'doorway', to, hex: '#7d8689', stone: '#9ea5a6', w, h }] });
+/** A hall of white cloth over a frame, its gate towards `to`. */
+export const tent = (to, more) => ({ style: PLAIN, plain: 1, walls: ['#e6e7e4'], roof: 'gabled', pitch: 0.35, sheet: '#eef0ef', noPlant: 1, ...gate(to), ...more });
 const NO_RIM = 0.7; // m: the PARAPET of roofs.js; where an outline has edges too short for a rim, extrude.js lays the roof this much higher than what stands on it
 const domes = (up, ...at) => at.map(([x, z]) => ({ skin: 'light', walls: 0.35 + up, at: [x - 1.3, z - 0.5, x + 1.3, z - 1.2, x + 1.6, z, x - 1, z + 0.7] }));
 const EAST = [0.86, 0.5], WEST = [-0.86, -0.5];
@@ -27,7 +29,7 @@ const { LOOKS, named: HOUSES } = nameLooks('railwayWorks', [
   [-993.1, -2909.7, works(PALE)], [-992.6, -2804.8, works(DARK)], [-993.3, -2826.6, works(GREY)], [-953.4, -2811.2, works(PALE)],
   [-923, -2821.5, office(WHITE, 0, { roof: 'gabled', pitch: 0.18, sheet: '#46525a', stack: 0 })],
   [-939.4, -2743.5, works(PALE)], [-953.6, -2734.6, works(PALE)], [-952.4, -2717.5, works(PALE)],
-  [-983.7, -2651.9, { style: PLAIN, plain: 1, walls: ['#e6e7e4'], roof: 'gabled', pitch: 0.35, sheet: '#eef0ef', noPlant: 1, ...gate([1, 0]) }], // a hall of white cloth, open towards the containers
+  [-983.7, -2651.9, tent([1, 0])], // a hall of white cloth, open towards the containers
   // Between the brook and the railway, from the south
   [-776.5, -2786.1, works(DARK)], [-786, -2789.9, works(DARK)], [-770.2, -2792.9, works(DARK)],
   [-637.8, -2763.2, works(PALE, {
