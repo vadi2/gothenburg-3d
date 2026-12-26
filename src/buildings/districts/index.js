@@ -284,8 +284,6 @@ import * as lackarebackRest from './lackareback-rest.js';
 import * as delsjon from './delsjon.js';
 import * as bosgarden from './bosgarden.js';
 import * as stensjon from './stensjon.js';
-import * as eklanda from './eklanda.js';
-import * as fassberg from './fassberg.js';
 import * as enerbacken from './enerbacken.js';
 import * as kristinedal from './kristinedal.js';
 import * as easternWoods from './eastern-woods.js';
@@ -345,6 +343,8 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 // T61
 // T62
 // T63
+import * as eklanda from './eklanda.js';
+import * as fassberg from './fassberg.js';
 // T64
 // T65
 // T66
@@ -420,6 +420,8 @@ const DISTRICTS = [
   // T61
   // T62
   // T63
+  eklanda,
+  fassberg,
   // T64
   // T65
   // T66
@@ -612,8 +614,6 @@ const DISTRICTS = [
   delsjon,
   bosgarden,
   stensjon,
-  eklanda,
-  fassberg,
   enerbacken,
   kristinedal,
   easternWoods,

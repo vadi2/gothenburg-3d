@@ -54,9 +54,9 @@ const HOMES = {
 
 /** Of the shader's 255 sorts of wall those that have aged least: paint that holds, and no streaks below the eaves (`age` in facade-shader.js). */
 const KEPT = Array.from({ length: 255 }, (_, i) => i).filter((i) => [[43.7, 0.33], [47.3, 0.5], [71.3, 0.5]].every(([by, most]) => (i / 255 * by) % 1 < most));
-const SHORT = 9.7; // m: a front that has no room for the long one
-const WAYS = 12; // the sides that `front` counts, from east over north
-const turned = (n) => [Math.cos(n * Math.PI * 2 / WAYS), Math.sin(n * Math.PI * 2 / WAYS)];
+const SHORT = 0.81; // of the length that the long front is drawn for: less has no room for it
+export const WAYS = 12; // the sides that `front` counts, from east over north
+export const turned = (n) => [Math.cos(n * Math.PI * 2 / WAYS), Math.sin(n * Math.PI * 2 / WAYS)];
 const home = ({ walls: _, single: __, short: ___, wide: ____, boards, sides: { white, unit, alike, front, garden, end }, ...roof }, wall, way) => ({
   style: boards ? WOOD : LAMELLA, walls: [wall], gable: wall, blind: boards ? 'boards' : 1, plain: 1, fresh: 1, stack: 0, lights: 0, dug: 0.5, seeds: KEPT, ...roof,
   terrace: { unit, white, alike, fronts: [{ to: turned(way), parts: front }, { to: turned(way + 6), parts: garden }, { to: turned(way + 3), parts: end, unit: 8.2 }, { to: turned(way + 9), parts: end, unit: 8.2 }] } });
@@ -104,7 +104,7 @@ export function settle(buildings) {
     if (kind) {
       const alone = !kind.single || b.c === 'detached'; // one home, not two or more side by side
       const long = Math.min(...[front, b.front === undefined ? null : frontWall(b.r[0], (b.front + WAYS / 2) % WAYS)].map((side) => side?.long ?? Infinity)); // the shorter of front and back
-      b.look += `${alone && kind.short && long < SHORT ? 'Short' : alone && kind.single ? 'Single' : kind.wide && b.c === 'semidetached_house' && long > 15.4 ? 'Wide' : ''}${Math.floor(luck * kind.walls.length)}-${b.front ?? 0}`;
+      b.look += `${alone && kind.short && long < SHORT * (kind.single ?? kind.sides).unit ? 'Short' : alone && kind.single ? 'Single' : kind.wide && b.c === 'semidetached_house' && long > 15.4 ? 'Wide' : ''}${Math.floor(luck * kind.walls.length)}-${b.front ?? 0}`;
     } else if (b.words !== undefined) {
       if (b.look === 'ekOld') b.look = luck < 0.6 ? 'ekOldRender' : 'ekOldBoards';
       if (front) b.doors = front.door;

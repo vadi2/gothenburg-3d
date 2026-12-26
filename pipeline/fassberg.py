@@ -18,18 +18,18 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 import eklanda as ek
 from western_villas import Photo, biggest, colour, words
 
-AREA = 0, 4980, 1000, 6760  # x0, z0, x1, z1, m: a house belongs here if its middle does, and is not Eklanda's
+AREA = 0, 4980, 1000, 6750  # x0, z0, x1, z1, m: a house belongs here if its middle does, and is not Eklanda's. The land of outskirts.bin ends at z 6752: the hall at (950, 6756) would hang over its edge
 PHOTO = 612  # x, m: so far east the photo reaches
 VILLAS = 640, 5385, 900, 5665  # Strågatan, Slåttervallsgatan and Axgatan
 WORKS = [  # x, z, look, eaves in dm: by the photo ...
     (78, 6508, "faDark", 78), (42, 6553, "faGrey", 60), (116, 6587, "faDark", 55), (185, 6600, "faWhite", 60), (123, 6721, "faBlue", 75),
     # ... and by the map, or a guess
     (786, 6502, "faGarden", 65), (891, 6687, "faOffice", 100), (920, 6680, "faLow", 50), (967, 6665, "faWhite", 80), (853, 6563, "faGrey", 70), (879, 6599, "faBlue", 60), (936, 6512, "faOffice", 105), (835, 6507, "faOffice", 70),
-    (961, 6439, "faBrick", 75), (889, 6453, "faGrey", 75), (969, 6563, "faOffice", 105), (950, 6756, "faWhite", 90),
+    (961, 6439, "faBrick", 75), (889, 6453, "faGrey", 75), (969, 6563, "faOffice", 105),
 ]
 TENT = [(57.2, 6707.5, 21, 14.6, 88)]  # x, z, length, width, turn: a store of white cloth beside the southern dealer's hall
 YARDS = [  # of asphalt or trodden gravel, off the photo: the dealer north of Jolengatan ...
-    [(112, 6491), (143, 6502), (195, 6514), (232, 6542), (229, 6560), (219, 6625), (211, 6649), (143, 6612), (135, 6608), (105, 6600), (92, 6575), (96, 6561), (99, 6543), (101, 6537), (107, 6508)],
+    [(112, 6491), (143, 6502), (195, 6514), (232, 6542), (229, 6560), (219, 6625), (211, 6649), (143, 6612), (135, 6608), (105, 6600), (92, 6575), (96, 6561), (99, 6543), (99.5, 6537), (105, 6508)],
     [(0, 6478), (40, 6472), (57, 6488), (55, 6512), (95, 6526), (96, 6540), (80, 6545), (79, 6575), (66, 6582), (12, 6574), (0, 6571)],  # ... the works west of it ...
     [(68, 6648), (80, 6632), (95, 6637), (118, 6643), (170, 6670), (200, 6684), (209, 6692), (205, 6750), (36, 6750), (40, 6715), (50, 6684), (62, 6662)],  # ... and the dealer south of it
     [(0, 6608), (14, 6612), (46, 6622), (48, 6655), (40, 6668), (40, 6690), (36, 6715), (25, 6740), (10, 6748), (0, 6750)],  # the timber yard and the car park of the shop at the edge
@@ -38,11 +38,11 @@ YARDS = [  # of asphalt or trodden gravel, off the photo: the dealer north of Jo
 LOTS = [[(695, 6388), (736, 6404), (757, 6462), (757, 6517), (734, 6526), (718, 6482), (720, 6474)]]  # car parks that the map has only the lanes of: the garden centre's
 LANE = [(84, 6606), (98, 6610), (125, 6618), (148, 6630), (175, 6645), (195, 6659), (215, 6673), (250, 6693)]  # the northern lane of Jolengatan, off the photo: the map has one line for both
 BLOCKS = [  # x, z of the first and the last of two rows of cars back to back, off the photo
-    (122.2, 6515, 116.2, 6538), (139.2, 6519, 132, 6543), (155, 6525, 148.3, 6547), (171.7, 6529, 164.2, 6553), (187.5, 6533, 180.3, 6558), (155.8, 6562, 150, 6584), (169.5, 6566, 164.2, 6592),
-    (87, 6640, 79, 6653), (107, 6641, 93, 6663), (122.5, 6646, 106.5, 6673), (139, 6653, 122.5, 6677), (151.5, 6663, 139.5, 6677), (165, 6669, 157, 6678),
+    (122.2, 6515, 116.2, 6538), (137.9, 6523.3, 132, 6543), (155, 6525, 148.3, 6547), (171.7, 6529, 164.2, 6553), (187.5, 6533, 180.3, 6558), (155.8, 6562, 150, 6584), (169.5, 6566, 164.2, 6592),
+    (87, 6640, 79, 6653), (107, 6641, 93, 6663), (122.5, 6646, 106.5, 6673), (137, 6656, 122.5, 6677), (151.5, 6663, 139.5, 6677), (165, 6669, 157, 6678),
 ]
 LINES = [(113, 6510, 102.5, 6533, -18, 90), (118, 6511, 145, 6518.5, 75, 95), (152, 6520, 187, 6530.5, 75, 95), (102, 6549.5, 127.5, 6555.5, 78, 85), (40.5, 6733, 62, 6735.5, 90, 80), (50, 6687, 63, 6688, 90, 75),
-         (29, 6480, 24.5, 6501, -10, 90), (34, 6479, 30.5, 6506, -8, 85), (10, 6673.7, 35, 6680, 76, 60), (9, 6690, 27, 6695, 76, 60), (3, 6705, 20, 6710, 76, 55)]  # x, z of its ends, the way the cars stand, how many of a hundred bays are taken
+         (28.3, 6483.3, 24.5, 6501, -10, 90), (33.4, 6483.3, 30.5, 6506, -8, 85), (10, 6673.7, 35, 6680, 76, 60), (9, 6690, 27, 6695, 76, 60), (3, 6705, 20, 6710, 76, 55)]  # x, z of its ends, the way the cars stand, how many of a hundred bays are taken
 BAY, HALF = 2.6, 2.7  # m: from car to car, and from the middle of two rows to one of them
 AISLE = 6.2  # m from the middle of a lane of a car park to the cars beside it
 ROOFS = ["#8d5a47", "#7a4c3f", "#57585b", "#9a6650", "#6a5548"]  # of the villas: a guess, brown and red tiles, some of concrete
@@ -75,7 +75,7 @@ def houses(raw):
         elif p.area < 50:
             out.append((p, "shed", "faShed", 24))
         else:
-            out.append((p, "farm_auxiliary", "faBarn", 48 if p.area > 200 else 40 if p.area > 90 else 30))
+            out.append((p, "shed", "faBarn", 48 if p.area > 200 else 40 if p.area > 90 else 30))
     return out + [(ek.slab(*t), "commercial", "faTent", 40) for t in TENT]
 
 
@@ -104,6 +104,14 @@ def aisles(raw, asphalt, used):
                     free = free[n:]
     return rows
 
+
+
+def gate(p, streets):
+    """The way the gate of a barn looks, twelfths of a turn from east over north: out of the long wall that is nearer to a street or yard."""
+    c = list(shapely.geometry.polygon.orient(p.minimum_rotated_rectangle, 1).exterior.coords)
+    walls = sorted(zip(c, c[1:]), key=lambda w: -math.dist(*w))[:2]
+    (x0, y0), (x1, y1) = min(walls, key=lambda w: streets.distance(Point((w[0][0] + w[1][0]) / 2, (w[0][1] + w[1][1]) / 2)))
+    return round(math.degrees(math.atan2(x0 - x1, y1 - y0)) / 30) % 12
 
 
 def traced():
@@ -149,6 +157,8 @@ def main(raw="data-raw", data="public/data"):
             b["words"] = "W" if p.area < 0.86 * p.minimum_rotated_rectangle.area else ""
         b["rs"] = "gabled" if roofed or look == "faTent" else "flat"
         said, drive, steps = ek.ways(p, r, c, look, tree, streets, walks)
+        if look == "faBarn":
+            said = {**said, "front": gate(p, streets)}
         rows.append({**b, **said})
         drives += drive
         slabs += steps
