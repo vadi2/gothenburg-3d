@@ -380,9 +380,9 @@ async function pins() {
   same('and the pins go on without the card', both.asked.filter((u) => u.startsWith(API)).length, 2);
   await both.page.context().close();
 
-  // The only pin lies behind the card: nobody can see it, so the line does not say "here", and its button leads there.
+  // The only pin lies behind the card: nobody can see it, so the line does not say "here", and its button leads there. The other one is in the next version: the button does not go there.
   for (const reducedMotion of ['no-preference', 'reduce']) {
-    const { page: hid, errors: wrong } = await visit({ saves: { ...copy, updates: [placed(17, 'Behind', 40, 0, 0), placed(16, 'Far away', 45, 4000, 0)], at: now }, closed: [], only: 'roads,live-card,change-pins', reducedMotion });
+    const { page: hid, errors: wrong } = await visit({ saves: { ...copy, updates: [placed(17, 'Behind', 40, 0, 0), placed(18, 'Far away', 10, 4000, 0)], at: now }, closed: [], only: 'roads,live-card,change-pins', reducedMotion });
     await hid.waitForSelector('#change-pins .note', { state: 'visible' });
     await hid.waitForSelector('#live-card li', { state: 'visible' });
     await hid.evaluate(() => { // seen from straight above, with the pin under the middle of the card
@@ -392,16 +392,18 @@ async function pins() {
       fly.target.set((innerWidth / 2 - r.left - r.width / 2) * metres, 0, (innerHeight / 2 - r.top - r.height / 2) * metres);
     });
     await played(hid, 1);
-    const line = () => hid.locator('#change-pins .note span').textContent(), toNearest = hid.locator('#change-pins .go'), pin = hid.locator('#change-pins .pin[title=Behind]');
-    same('a pin behind the card is not "here"', [await line(), await toNearest.isVisible()], ['2 places improved in the last hour', true]);
-    await toNearest.evaluate((b) => { b.addEventListener('click', () => { window.__game.ctx.fly.dist = 900; }, { once: true }); }); // other pins, perhaps: they are counted in the very next frame, that of a jump too
-    await toNearest.focus();
+    const line = () => hid.locator('#change-pins .note span').textContent(), onward = hid.locator('#change-pins .go'), pin = hid.locator('#change-pins .pin[title=Behind]');
+    same('a pin behind the card is not "here"', [await line(), await onward.isVisible()], ['2 places improved in the last hour, 1 of them in the next version', true]);
+    await onward.evaluate((b) => { b.addEventListener('click', () => { window.__game.ctx.fly.dist = 900; }, { once: true }); }); // other pins, perhaps: they are counted in the very next frame, that of a jump too
+    await onward.focus();
     await hid.keyboard.press('Enter');
     if (reducedMotion === 'reduce') { await played(hid, 0.1); check('without motion at once', await hid.evaluate(() => Math.hypot(window.__game.ctx.fly.target.x, window.__game.ctx.fly.target.z) < 0.01)); }
     await played(hid, 3);
     const { x, y } = await pin.boundingBox();
-    check('its button leads to the nearest one, clear of the card', Math.hypot(x + 17 - 640, y + 17 - 360) < 40, JSON.stringify([x, y]));
-    same('then it is here, the keyboard is on it, and nobody has landed', [await line(), await toNearest.isVisible(), await pin.evaluate((b) => b === document.activeElement), await mode(hid)], ['1 place here improved in the last hour', false, true, 'fly']);
+    check('its button leads there, clear of the card', Math.hypot(x + 17 - 640, y + 17 - 360) < 40, JSON.stringify([x, y]));
+    same('then it is here, the keyboard is on it, and nobody has landed', [await line(), await onward.isVisible(), await pin.evaluate((b) => b === document.activeElement), await mode(hid)], ['1 place here improved in the last hour', false, true, 'fly']);
+    same('with before and after', await hid.locator('#change-pins .panel h2').textContent(), 'Behind');
+    await hid.keyboard.press('Escape');
     await hid.evaluate(() => { window.__game.ctx.fly.dist = 650; });
     const x0 = () => hid.evaluate(() => window.__game.ctx.fly.target.x);
     if (reducedMotion !== 'reduce') {
@@ -423,7 +425,7 @@ async function pins() {
       window.__game.ctx.fly.target.set(0, 0, 0);
     });
     await played(hid, 1);
-    same('no button that would do nothing', [await line(), await toNearest.isVisible()], ['2 places improved in the last hour', false]);
+    same('no button that would do nothing', [await line(), await onward.isVisible()], ['2 places improved in the last hour, 1 of them in the next version', false]);
     await hid.evaluate(() => { document.querySelector('#live-card').removeAttribute('style'); });
     const under = await hid.evaluate(() => { // the HUD's own card lets clicks through
       Object.assign(document.querySelector('#hud-card').style, { minWidth: '200px', minHeight: '60px' }); // as with the name of a long district
@@ -432,10 +434,84 @@ async function pins() {
       return r.width;
     });
     await played(hid, 1);
-    same('nor is one behind the card of the place', [under > 50, await line(), await toNearest.isVisible()], [true, '2 places improved in the last hour', true]);
+    same('nor is one behind the card of the place', [under > 50, await line(), await onward.isVisible()], [true, '2 places improved in the last hour, 1 of them in the next version', true]);
     same('no errors (behind the card)', wrong, []);
     await hid.context().close();
   }
+  // Show, again and again: from the newest that can be seen in this version to the oldest of the last hour, and round.
+  // (Young enough to stay within the hour, however slow this machine is.)
+  const hour = [placed(30, 'Next version', 10, 60, 0), placed(29, 'Newest', 37, 0, 0), placed(28, 'Second', 38, 700, 0), placed(27, 'Third', 39, 710, 5), placed(26, 'Fourth', 40, -900, 300), placed(25, 'Too old', 90, -150, 100)];
+  hour[2].pictures.push({ src: `${RAW}28b.jpg`, place: 'Heden', detail: '', at: { x: -400, z: 0 } }); // two places of one change
+  for (const [device, width, height] of [['desktop'], ['phone', 412, 915], ['phone held sideways', 667, 360], ['wide phone held sideways', 915, 412]]) {
+    const options = width ? { viewport: { width, height }, hasTouch: true, isMobile: true } : {};
+    const { page: tour, answers: news, errors: wrong } = await visit({ saves: { ...copy, updates: hour, at: now }, closed: [], only: 'roads,live-card,change-pins,touch-controls', reducedMotion: 'reduce', ...options });
+    const button = tour.locator('#change-pins .go'), panel = tour.locator('#change-pins .panel');
+    await button.waitFor({ state: 'visible' });
+    await tour.evaluate(() => { Object.assign(window.__game.ctx.fly, { dist: 650, yaw: 0, still: true }); });
+    await played(tour, 1);
+    const press = async () => { if (device !== 'desktop') await button.tap(); else { await button.focus(); await tour.keyboard.press('Enter'); } };
+    const now1 = async () => [await panel.isVisible() && await panel.locator('h2').textContent(), await button.isVisible() && await button.textContent()];
+    const step = async () => { await press(); await played(tour, 1); return now1(); };
+    same(`${device}: at first`, await now1(), [false, 'Show']);
+    same(`${device}: the newest in this version, with before and after`, await step(), ['Newest', 'Next (1 of 5)']);
+    const box = await panel.boundingBox(), size = tour.viewportSize(), note = await tour.locator('#change-pins .note').boundingBox();
+    check(`${device}: the panel fits, beside or below the line`, box.x >= 0 && box.x + box.width <= size.width && (box.y >= note.y + note.height || box.x >= note.x + note.width) && box.y + box.height <= size.height, JSON.stringify([box, note]));
+    await tour.screenshot({ path: `${out}/change-pins-${device.replaceAll(' ', '-')}.png` });
+    const focus = () => tour.evaluate(() => [document.activeElement.className, document.activeElement.ariaLabel, window.__game.ctx.mode]);
+    if (device === 'desktop') {
+      same('the keyboard stays on the button, and nobody has landed', await focus(), ['go', 'Next (1 of 5)', 'fly']);
+      await tour.keyboard.press('Escape'); // the pin lies under the panel
+      await tour.locator('#change-pins .pin[title="Next version"]').click();
+      same('a pin that is not on the way changes nothing', await now1(), ['Next version', 'Next (1 of 5)']);
+    }
+    same(`${device}: then the next older one`, await step(), ['Second', 'Next (2 of 5)']);
+    news.closed = [{ ...pull(31, 'Came in', 36), body: `![Before and after: Haga](${RAW}31.jpg#at=300,0)` }];
+    await later(tour, 4);
+    await until(async () => await button.textContent() === 'Next (3 of 6)');
+    same(`${device}: a new one comes in at the front: what is shown stays, and has another number`, await now1(), ['Second', 'Next (3 of 6)']);
+    same(`${device}: the new one was not seen yet`, await step(), ['Came in', 'Next (1 of 6)']);
+    same(`${device}: on to the second place of what is seen`, [...await step(), await panel.locator('img').first().getAttribute('src')], ['Second', 'Next (4 of 6)', `${RAW}28b.jpg`]);
+    same(`${device}: on with one that shares a pin with what was seen`, await step(), ['Third', 'Next (5 of 6)']);
+    same(`${device}: to the last`, await step(), ['Fourth', 'Next (6 of 6)']);
+    same(`${device}: and from the beginning`, await step(), ['Came in', 'Next (1 of 6)']);
+    await press();
+    same(`${device}: pressed twice in a row, it goes on by two`, await step(), ['Second', 'Next (3 of 6)']);
+    await tour.keyboard.press('Escape');
+    await played(tour, 1);
+    same(`${device}: closed, the button stays`, await now1(), [false, 'Next (3 of 6)']);
+    if (device === 'desktop') {
+      await step();
+      await panel.locator('a').focus();
+      await tour.keyboard.press('Escape');
+      same('Escape in the panel: the keyboard is on the button again', await focus(), ['go', 'Next (4 of 6)', 'fly']);
+      await tour.locator('#change-pins .pin:visible').first().focus();
+      await tour.keyboard.press('Enter');
+      same('on from a panel that a pin opened', [...await step(), ...await focus()], ['Third', 'Next (5 of 6)', 'go', 'Next (5 of 6)', 'fly']);
+      for (const inPanel of [false, true]) {
+        await tour.keyboard.press('Escape');
+        await tour.locator('#change-pins .pin:visible').first().focus();
+        if (inPanel) await tour.keyboard.press('Enter');
+        await tour.evaluate(() => { window.__game.ctx.fly.target.x += 5000; });
+        await played(tour, 0.3);
+        same(`the pin leaves the screen ${inPanel ? 'with its panel' : ''}: the keyboard goes to the button`, (await focus())[0], 'go');
+        await tour.evaluate(() => { window.__game.ctx.fly.target.x -= 5000; });
+        await played(tour, 0.3);
+      }
+    }
+    same(`${device}: no errors (step by step)`, wrong, []);
+    await tour.context().close();
+  }
+  const { page: soon } = await visit({ saves: { ...copy, updates: [placed(30, 'A', 10, 60, 0), placed(29, 'B', 20, 900, 0), placed(28, 'Old', 90, 0, 0)], at: now }, closed: [], only: 'roads,change-pins' });
+  const ahead = async () => { await soon.locator('#change-pins .go').click(); await played(soon, 3); return [await soon.locator('#change-pins .panel h2').textContent(), await soon.locator('#change-pins .panel em').count(), await soon.locator('#change-pins .go').textContent()]; };
+  await soon.waitForSelector('#change-pins .go', { state: 'visible' });
+  await soon.evaluate(() => { window.__game.ctx.fly.target.set(3000, 0, 0); document.querySelector('#change-pins .go').click(); });
+  await played(soon, 0.2);
+  same('on the way it says where to', await soon.locator('#change-pins .go').textContent(), 'Next (1 of 2)');
+  await soon.evaluate(() => document.querySelector('canvas').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); // the start of a drag
+  await played(soon, 1);
+  same('stopped on the way: nothing was shown yet', [await soon.locator('#change-pins .panel').isVisible(), await soon.locator('#change-pins .go').getAttribute('aria-label')], [false, 'Show the newest one']);
+  same('all of the last hour in the next version: through these, and each says so', [await ahead(), await ahead()], [['A', 1, 'Next (1 of 2)'], ['B', 1, 'Next (2 of 2)']]);
+  await soon.context().close();
   // A phone held sideways: Show brings the pin to the middle, and the line at its longest must not lie there.
   const { page: low } = await visit({ saves: { ...copy, updates: [placed(18, 'Next', 10, 500, 0)], at: now }, closed: [], only: 'roads,live-card,change-pins,touch-controls', viewport: { width: 667, height: 360 }, hasTouch: true, isMobile: true });
   await low.waitForSelector('#change-pins .note', { state: 'visible' });
@@ -444,7 +520,6 @@ async function pins() {
   await low.locator('#change-pins .go').tap();
   await played(low, 3);
   same('held sideways, the line leaves the middle free', await low.locator('#change-pins .note span').textContent(), '1 place here improved in the last hour, to be seen in the next version');
-  await low.screenshot({ path: `${out}/change-pins-low.png` });
   await low.context().close();
   same('no errors (pins)', errors, []);
 }
