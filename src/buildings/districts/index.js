@@ -350,6 +350,9 @@ import * as brannas from './brannas.js';
 // T57
 // T58
 // T59
+import * as bosgardenSouth from './bosgarden-south.js';
+import * as molndalTorg from './molndal-torg.js';
+import * as abyEast from './aby-east.js';
 // T60
 import * as jarnbrottNorth from './jarnbrott-north.js';
 import * as frolundaTorgEast from './frolunda-torg-east.js';
@@ -451,6 +454,9 @@ const DISTRICTS = [
   // T57
   // T58
   // T59
+  bosgardenSouth,
+  molndalTorg,
+  abyEast,
   // T60
   jarnbrottNorth,
   frolundaTorgEast,
