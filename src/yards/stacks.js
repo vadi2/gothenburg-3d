@@ -9,3 +9,5 @@ export const stack = (x, z, long, wide, tall, turn, tones) => {
   })];
 };
 export const container = (x, z, turn, colour) => [x, z, 6.1, 2.5, 2.6, turn, colour];
+/** A trailer of a lorry, parked: the box, which floats, and what carries it, which stops a bike. */
+export const trailer = (x, z, turn, colour = '#dfe1df') => [[x, z, 13.4, 2.5, 2.8, turn, colour, 1.15], [x, z, 12, 2.1, 1.2, turn, '#3c4247']];

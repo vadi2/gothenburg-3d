@@ -13,13 +13,14 @@ const SHEET = '#434b52', CREAM = '#e6d4a4', NOWHERE = 99; // `balcony` only keep
 /** Two floors of cream plaster under dark sheet: stairs on one side, balconies on the other. */
 const flats = (to) => ({ style: LAMELLA, walls: [CREAM], brick: 0, roof: 'gabled', pitch: 0.42, sheet: SHEET, eaves: 0.35, soffit: WHITE, stack: 0, sober: 1, lights: 0,
   balcony: { cols: [WHITE], from: NOWHERE, to }, dress: { stacks: [{ every: 9 }, { u: 0.5, min: 5, max: 11.4 }].map((where) => ({ to, w: 3.4, deep: 1.4, rail: WHITE, field: '#cdbf98', ...where })) } }); // `every` needs a wall of 11.4 m, and their fronts go in steps
-const row = { style: WOOD, walls: ['#ead9b4', '#e4dccb', '#dcb98f'], brick: 0, roof: 'gabled', pitch: 0.85, eaves: 0.35, soffit: WHITE, stack: 0, sober: 1, lights: 1 };
+const ROW = ['#ead9b4', '#e4dccb', '#dcb98f'];
+const row = (wall) => ({ style: WOOD, walls: [wall], brick: 0, roof: 'gabled', pitch: 0.85, eaves: 0.35, soffit: WHITE, stack: 0, sober: 1, lights: 1 });
 const pair = BACKA.backaPairSouth;
 
 export const LOOKS = {
   ballskarFlatsE: flats(E), ballskarFlatsW: flats(W), ballskarFlatsS: flats(S),
   ballskarCommon: { style: LAMELLA, walls: [CREAM], brick: 0, roof: 'gabled', pitch: 0.42, sheet: SHEET, eaves: 0.5, soffit: WHITE, stack: 0, plain: 1, sober: 1, lights: 0 },
-  ballskarRow: row,
+  ...Object.fromEntries(ROW.map((wall, i) => [`ballskarRow${i}`, row(wall)])),
   ballskarLong: { ...pair, balcony: { ...pair.balcony, to: W }, dress: { stacks: [{ to: W, every: 8.8, w: 2.6, deep: 1.2, rail: '#6b4a36' }] } },
   ballskarYard: { style: WOOD, walls: pair.walls, brick: 0, roof: 'flat', noPlant: 1, stack: 0, dress: { stacks: [N, S].map((to) => ({ to, panels: [{ from: 0, upto: 1, col: '#c9c5b9' }] })) } },
   ballskarStore: STORE,
@@ -37,12 +38,18 @@ function runsNorth(r) {
   return north > east;
 }
 
+/** The colour of a row, by the line it stands on: the halves of a row cut in two for the slope (ballskar.json) have the same. */
+function rowLook(x, z, upright) {
+  const line = upright ? x + 0.17 * z : z - 0.17 * x;
+  return `ballskarRow${Math.abs(Math.floor(line / 4)) % ROW.length}`;
+}
+
 /** Which look a house of the list has, by its kind, its height and where it stands. */
 function lookOf(b, x, z) {
   const upright = runsNorth(b.r[0]);
   switch (b.c) {
     case 'apartments': return b.h < 40 ? 'ballskarCommon' : !upright ? 'ballskarFlatsS' : z < -4335 && x > 1090 || x + 0.17 * (z + 4270) > 1214 ? /* the five short ones in the north, and the eastern row */ 'ballskarFlatsE' : 'ballskarFlatsW';
-    case 'terrace': return b.words === 'flat' ? 'ballskarLong' : 'ballskarRow';
+    case 'terrace': return b.words === 'flat' ? 'ballskarLong' : rowLook(x, z, upright);
     case 'house': return upright ? 'backaPairWest' : 'backaPairSouth';
     case 'school': return 'ballskarSchool';
     case 'retail': return 'ballskarWorks';
