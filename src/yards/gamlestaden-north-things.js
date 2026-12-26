@@ -31,12 +31,12 @@ const goal = (x, z, turn, wide, high, back) => {
 
 /** The cage round a ball court: boards at the foot, rails over them and posts, higher behind the goals; a way in at the middle of each side in `open`. */
 const cage = (ring, ends, open) => ring.flatMap((p, k) => {
-  const q = ring[(k + 1) % ring.length], tall = ends.includes(k) ? 2.6 : 1.1, mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], long = Math.hypot(q[0] - p[0], q[1] - p[1]), gap = 0.8 / long;
+  const q = ring[(k + 1) % ring.length], [tall, before] = [k, (k + ring.length - 1) % ring.length].map((i) => (ends.includes(i) ? 2.6 : 1.1)), corner = Math.max(tall, before), mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], long = Math.hypot(q[0] - p[0], q[1] - p[1]), gap = 0.8 / long;
   const parts = open.includes(k) ? [[p, mid.map((m, i) => m - (q[i] - p[i]) * gap)], [mid.map((m, i) => m + (q[i] - p[i]) * gap), q]] : [[p, q]];
   return parts.flatMap((line) => [
     ...along(line, 0.12, 0.6, TIMBER, { piece: 4 }),
     ...Array.from({ length: Math.round((tall - 0.6) / 0.25) }, (_, i) => along(line, 0.04, 0.04, STEEL, { piece: 6, lift: 0.8 + i * 0.25 })).flat(),
-    ...between(line, (x, z, dx, dz, l) => { const n = Math.max(1, Math.round(l / 2.5)); return Array.from({ length: n + 1 }, (_, i) => [x + (dx * l * i) / n, z + (dz * l * i) / n, 0.08, 0.08, tall + 0.05, deg(dx, dz), STEEL]); }),
+    ...between(line, (x, z, dx, dz, l) => { const n = Math.max(1, Math.round(l / 2.5)); return Array.from({ length: line[1] === q ? n : n + 1 }, (_, i) => [x + (dx * l * i) / n, z + (dz * l * i) / n, 0.08, 0.08, (i || line[0] !== p ? tall : corner) + 0.05, deg(dx, dz), STEEL]); }), // the next side has the post at its end
   ]);
 });
 
