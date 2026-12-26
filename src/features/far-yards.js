@@ -80,7 +80,7 @@ export default {
     const onTop = [...GROUND_LINES.map(([, ring]) => ring[0]), ...[...RINGS, ...PLAY].map(([, x, z]) => [x, z]), ...far('ROWS')]; // what is drawn at the height of COURT, on paving too
     /** Whether paving lies on the grass, with none of that on it: at most a quarter of it on a yard, gravel, a court or a pattern, which then covers that end. Not on the height grid of the city, where terrain-grass.js would grow through it. */
     const onGrass = ({ xz, minx, minz, maxx, maxz }) => {
-      if (onGrid(ctx.terrain, xz[0], xz[1]) || onTop.some((p) => p[0] > minx && p[0] < maxx && p[1] > minz && p[1] < maxz && pointInRing(p[0], p[1], xz))) return false;
+      if (xz.some((x, i) => i % 2 === 0 && onGrid(ctx.terrain, x, xz[i + 1])) || onTop.some((p) => p[0] > minx && p[0] < maxx && p[1] > minz && p[1] < maxz && pointInRing(p[0], p[1], xz))) return false;
       let all = 0, covered = 0;
       for (let i = 0.5; i < 12; i++) for (let k = 0.5; k < 12; k++) {
         const x = minx + (maxx - minx) * i / 12, z = minz + (maxz - minz) * k / 12;
