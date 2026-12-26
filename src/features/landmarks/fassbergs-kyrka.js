@@ -1,6 +1,6 @@
 // Fässbergs kyrka in Mölndal, 1887, Adrian C. Peterson: neo-Gothic, red brick on a foot of granite, a tower of 52 m in the south-east, a cross of short arms before a choir of five sides.
 // Outline from the map; materials, windows, gables, buttresses and the height of the tower after the text of the national register of buildings (21400000266060). Every other height and the shades of the
-// colours are guesses. Beyond the city's height grid: `sea` is the ground as the game draws it there, and the steps are drawn here. docs/reference/molndal-centre.md
+// colours are guesses. Beyond the city's height grid: `sea` is the ground as the game draws it there, and the steps are drawn here. docs/reference/molndal-torg.md
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 import { buttress, corbels } from './masonry.js';

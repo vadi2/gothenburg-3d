@@ -1,5 +1,5 @@
 // The chimney beside the heating plant on the church hill in Mölndal: the map has its foot, eight-sided and 3.5 m across, and calls it a tower. Brick, height and the ladder are guesses.
-// Beyond the city's height grid: `sea` is the ground as the game draws it there. docs/reference/molndal-centre.md
+// Beyond the city's height grid: `sea` is the ground as the game draws it there. docs/reference/molndal-torg.md
 import { paint } from '../../core/landmark-kit.js';
 
 const BRICK = paint('#85503f', 'brick'), RIM = paint('#6c4034', 'brick'), CONCRETE = paint('#a5a29a', 0), IRON = paint('#3a3d3f', 0), SOOT = paint('#1d1d1d', 0);

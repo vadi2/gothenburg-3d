@@ -1,5 +1,5 @@
 // Drives, paths to the doors, car parks, small streets and hedges, Åby in Mölndal between Frölundagatan and Södra Nedanvägsgatan, the race track with its halls, and the houses round Prytzgatan: car parks, walks and streets as in OpenStreetMap, the rest made up between them and the houses.
-// Written by pipeline/mapped_places.py from pipeline/mapped/aby.json, not by hand. Which lists there are: src/yards/far.js.
+// Written by pipeline/mapped_places.py from pipeline/mapped/aby-east.json, not by hand. Which lists there are: src/yards/far.js.
 export const BUILT = [[2000, 6000, 3000, 6600], [2285, 5979, 2312, 6000]];
 export const HEDGED = BUILT;
 export const YARDS = [

@@ -1,6 +1,6 @@
 // The hotel by the interchange in Mölndal, 2000: five floors in terracotta render, a front that curves inwards towards the square under a roof that rises to both corners, glass at the corners and in the middle.
 // Outline from the map. The front is read off a photo on its owner's page (looked at only), scaled with its width; the long sides and the back are guesses. No name on the roof or over the door.
-// Beyond the city's height grid: `sea` is the ground before the door as the game draws it there. docs/reference/molndal-centre.md
+// Beyond the city's height grid: `sea` is the ground before the door as the game draws it there. docs/reference/molndal-torg.md
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, lid, rect } from './facade.js';
 

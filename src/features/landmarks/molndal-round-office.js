@@ -1,6 +1,6 @@
 // The round office by the interchange in Mölndal, 2016: 86 m across on leaning columns over the tram's turning loop, four floors behind a flared veil of upright fins, a floor of glass above, a thin roof that hangs out.
 // Outline from the map. The parts and their heights are read off a photo of the front (looked at only), scaled with its width; how the ground floor goes on behind the columns is a guess. No sign on the roof.
-// Beyond the city's height grid: `sea` is the ground as the game draws it there. docs/reference/molndal-centre.md
+// Beyond the city's height grid: `sea` is the ground as the game draws it there. docs/reference/molndal-torg.md
 import { C, paint } from '../../core/landmark-kit.js';
 import { curtain, edges, lid } from './facade.js';
 

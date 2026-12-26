@@ -9,8 +9,8 @@ All of it is built by `pipeline/mapped_places.py` from one short file for each p
 | `kikas` | 4000 to 4700, 6110 to 6750: Glasbergsskolan, Kikås | 470, of which 153 |
 | `kikas-east` | 4700 to 6360, 6110 to 6750: villas, a nursery, the cemetery's chapel, the recycling centre, farms | 127, of which 56 |
 | `bosgarden-south` | 2000 to 3000, 5020 to 5570: [bosgarden-south.md](bosgarden-south.md) | 215 |
-| `molndal-centre` | 2000 to 3000, 5570 to 6000: [molndal-centre.md](molndal-centre.md) | 232 |
-| `aby`, `aby-south` | 2000 to 3000, 6000 to 6750: [aby.md](aby.md) | 404, 88 |
+| `molndal-torg` | 2000 to 3000, 5570 to 6000: [molndal-torg.md](molndal-torg.md) | 232 |
+| `aby-east`, `aby-south` | 2000 to 3000, 6000 to 6750: [aby-east.md](aby-east.md) | 404, 88 |
 
 ## From open data
 - **Outlines**: Overture Maps (OpenStreetMap, sheds mostly from satellite pictures). Under 12 m2 left out.

@@ -1,4 +1,4 @@
-// The race track in Åby, Mölndal (T59): the edges of what the horses run on, from OpenStreetMap, x and z in m. What is built round it: features/aby-track.js. docs/reference/aby.md
+// The race track in Åby, Mölndal (T59): the edges of what the horses run on, from OpenStreetMap, x and z in m. What is built round it: features/aby-track.js. docs/reference/aby-east.md
 export const OUTER = [
   [1897.9, 6228.3], [1925.9, 6215.8], [1946.1, 6207.4], [2051.6, 6161.6], [2085.1, 6147.9], [2097.2, 6144.5], [2107.4, 6142.3], [2119.0, 6141.3], [2131.2, 6140.9],
   [2144.8, 6141.2], [2161.2, 6143.7], [2174.0, 6148.0], [2187.9, 6154.6], [2206.5, 6167.1], [2219.0, 6179.5], [2226.8, 6188.9], [2235.9, 6204.9], [2240.7, 6218.0],

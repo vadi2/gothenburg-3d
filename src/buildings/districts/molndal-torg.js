@@ -1,5 +1,5 @@
 // The centre of Mölndal, x 2000 to 3000 and z 5570 to 6000: the shopping centre and the squares of 1976 and later, flats on both sides of the church hill, Fässbergsskolan and the villas round Frölundagatan.
-// Outlines, floors, doors and which house has which look: pipeline/mapped/molndal-centre.json. What was seen in photos and what is a guess: docs/reference/molndal-centre.md. The church, the hotel and the round office: features/landmarks/.
+// Outlines, floors, doors and which house has which look: pipeline/mapped/molndal-torg.json. What was seen in photos and what is a guess: docs/reference/molndal-torg.md. The church, the hotel and the round office: features/landmarks/.
 import { INDUSTRY, LAMELLA, MODERN, PLAIN } from '../styles.js';
 
 /** The way a wall faces, [east, north], from degrees from east over north. */

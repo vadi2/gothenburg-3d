@@ -345,8 +345,8 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 // T58
 // T59
 import * as bosgardenSouth from './bosgarden-south.js';
-import * as molndalCentre from './molndal-centre.js';
-import * as aby from './aby.js';
+import * as molndalTorg from './molndal-torg.js';
+import * as abyEast from './aby-east.js';
 // T60
 // T61
 // T62
@@ -427,8 +427,8 @@ const DISTRICTS = [
   // T58
   // T59
   bosgardenSouth,
-  molndalCentre,
-  aby,
+  molndalTorg,
+  abyEast,
   // T60
   // T61
   // T62

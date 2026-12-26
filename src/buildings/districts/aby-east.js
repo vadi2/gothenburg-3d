@@ -1,5 +1,5 @@
 // Åby in Mölndal, x 2000 to 3000 and south of z 6000: the fan of row houses and linked houses of the 1960s by the race track, the yellow blocks that wind along the park, the two schools in it, the houses round Prytzgatan, the track's halls and the flats by Åby allé.
-// Outlines, floors, doors and which house has which look: pipeline/mapped/aby.json and aby-south.json. What was read off the inventory of 1999 and what is a guess: docs/reference/aby.md. Front gardens of the rows: src/yards/far/aby-rows.js.
+// Outlines, floors, doors and which house has which look: pipeline/mapped/aby-east.json and aby-south.json. What was read off the inventory of 1999 and what is a guess: docs/reference/aby-east.md. Front gardens of the rows: src/yards/far/aby-rows.js.
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 
 /** The way a wall faces, [east, north], from degrees from east over north; with `far` a point so many metres out that way. */
@@ -35,39 +35,39 @@ const slab = (wall) => flat(LAMELLA, [wall], { fresh: 1, stack: 0, grounded: 1, 
 
 export const LOOKS = {
   // The fan: Målkameran and its neighbours, Käkremmen and Måldomaren. W: the rows by Broddagatan, E: those that turn away from it.
-  ...three('abyMalW', (set) => saddle(86, set), SADDLES), ...three('abyMalE', (set) => saddle(119, set), SADDLES),
-  ...three('abyKakW', (hue) => strap(86, hue), STRAPS), ...three('abyKakE', (hue) => strap(119, hue), STRAPS),
-  ...three('abyBoro', boro, ['#6b3f33', '#d8cfb8', '#5a6b58']),
+  ...three('abyEastMalW', (set) => saddle(86, set), SADDLES), ...three('abyEastMalE', (set) => saddle(119, set), SADDLES),
+  ...three('abyEastKakW', (hue) => strap(86, hue), STRAPS), ...three('abyEastKakE', (hue) => strap(119, hue), STRAPS),
+  ...three('abyEastBoro', boro, ['#6b3f33', '#d8cfb8', '#5a6b58']),
   // Travtränaren: brown boards, white above, one slope of felt.
-  abyTrav: { style: WOOD, brick: 1, walls: ['#54402f', '#5e4736'], roof: 'skillion', pitch: 0.16, falls: way(299, FAR, ...HERE), ridge: way(29), sheet: '#55575a', eaves: 0.35, stack: 0, plain: 1 },
-  abyGarage: { style: PLAIN, walls: ['#5f4634'], roof: 'flat', cap: '#2f3031', noPlant: 1 },
+  abyEastTrav: { style: WOOD, brick: 1, walls: ['#54402f', '#5e4736'], roof: 'skillion', pitch: 0.16, falls: way(299, FAR, ...HERE), ridge: way(29), sheet: '#55575a', eaves: 0.35, stack: 0, plain: 1 },
+  abyEastGarage: { style: PLAIN, walls: ['#5f4634'], roof: 'flat', cap: '#2f3031', noPlant: 1 },
 
   // The rows of garages by the motorway, yellow on the map.
-  abyGarageYellow: { style: PLAIN, walls: ['#c2a35c'], roof: 'flat', cap: '#2f3031', noPlant: 1 },
+  abyEastGarageYellow: { style: PLAIN, walls: ['#c2a35c'], roof: 'flat', cap: '#2f3031', noPlant: 1 },
 
-  abyYellow: yellow(),
+  abyEastYellow: yellow(),
   // Later and other houses along the park: guesses.
-  abyLate: yellow({ walls: ['#c9b083'], fresh: 1, balcony: { cols: [WHITE], every: 3, from: 1 } }), abyCentre: flat(LAMELLA, ['#b99c63'], { brick: 1, stack: 0, grounded: 1, plain: 1 }),
-  abyCare: flat(LAMELLA, ['#a8644f'], { brick: 1, stack: 0, plain: 1, grounded: 1, fresh: 1 }), abyShop: flat(INDUSTRY, ['#a9adac'], { hall: 1 }),
+  abyEastLate: yellow({ walls: ['#c9b083'], fresh: 1, balcony: { cols: [WHITE], every: 3, from: 1 } }), abyEastCentre: flat(LAMELLA, ['#b99c63'], { brick: 1, stack: 0, grounded: 1, plain: 1 }),
+  abyEastCare: flat(LAMELLA, ['#a8644f'], { brick: 1, stack: 0, plain: 1, grounded: 1, fresh: 1 }), abyEastShop: flat(INDUSTRY, ['#a9adac'], { hall: 1 }),
   // The schools: red brick, blue boards over the bands of windows, roofs of felt with one slope.
-  abySchool: school({ roof: 'skillion', pitch: 0.14, falls: way(355, FAR, 2745, -6250) }), abySchoolMain: school({ roof: 'skillion', pitch: 0.12, falls: way(355, FAR, 2780, -6320) }),
-  abySchoolLow: school({ roof: 'flat' }), abyNursery: { style: WOOD, walls: ['#d3b25a'], roof: 'gabled', pitch: 0.35, eaves: 0.4, plain: 1, stack: 0, cap: '#5a4030' },
+  abyEastSchool: school({ roof: 'skillion', pitch: 0.14, falls: way(355, FAR, 2745, -6250) }), abyEastSchoolMain: school({ roof: 'skillion', pitch: 0.12, falls: way(355, FAR, 2780, -6320) }),
+  abyEastSchoolLow: school({ roof: 'flat' }), abyEastNursery: { style: WOOD, walls: ['#d3b25a'], roof: 'gabled', pitch: 0.35, eaves: 0.4, plain: 1, stack: 0, cap: '#5a4030' },
   // South of z 6600: the gym, the nursery and the homes with care between the blocks.
-  abySchoolHall: school({ roof: 'flat', blind: 1 }), abyNurseryBrick: school({ roof: 'flat', walls: ['#b48d54'] }), abyCareLow: yellow({ roof: 'gabled', pitch: 0.3, balcony: undefined }),
-  abyChapel: flat(LAMELLA, ['#c9b48e'], { brick: 1, plain: 1, stack: 0, grounded: 1 }),
+  abyEastSchoolHall: school({ roof: 'flat', blind: 1 }), abyEastNurseryBrick: school({ roof: 'flat', walls: ['#b48d54'] }), abyEastCareLow: yellow({ roof: 'gabled', pitch: 0.3, balcony: undefined }),
+  abyEastChapel: flat(LAMELLA, ['#c9b48e'], { brick: 1, plain: 1, stack: 0, grounded: 1 }),
 
   // Round Prytzgatan. Guesses, after the houses of the forties north of it.
-  abyPair: render(['#dcd2ba', '#cfc3a4', '#d9d6cb', '#d6c49a']), abyPairEast: render(['#d8c9a2', '#dad5c8']),
-  abyFlats: render(['#d9cba6', '#d5cfbf', '#cdb98d'], { pitch: 0.42, loft: 0.8, stacks: chimneys(18), balcony: [{ every: 3, from: 0, cols: [WHITE], to: way(192) }, { every: 3, from: 0, cols: [WHITE], to: way(282) }] }),
-  abySquare: render(['#d9cba6'], { roof: 'pyramidal', dormers: 0, stacks: undefined }), abyManor: { style: WOOD, walls: ['#d9c58a'], roof: 'hipped', tiles: 1, pitch: 0.6, eaves: 0.5 },
+  abyEastPair: render(['#dcd2ba', '#cfc3a4', '#d9d6cb', '#d6c49a']), abyEastPairEast: render(['#d8c9a2', '#dad5c8']),
+  abyEastFlats: render(['#d9cba6', '#d5cfbf', '#cdb98d'], { pitch: 0.42, loft: 0.8, stacks: chimneys(18), balcony: [{ every: 3, from: 0, cols: [WHITE], to: way(192) }, { every: 3, from: 0, cols: [WHITE], to: way(282) }] }),
+  abyEastSquare: render(['#d9cba6'], { roof: 'pyramidal', dormers: 0, stacks: undefined }), abyEastManor: { style: WOOD, walls: ['#d9c58a'], roof: 'hipped', tiles: 1, pitch: 0.6, eaves: 0.5 },
 
   // Åby allé, 2017 to 2019, colours from photos: point blocks with long balconies, and two slabs that step down to the north, dark and white in turn with the stairwells in ochre.
-  abyPointOchre: point('#c0a769'), abyPointCream: point('#e0dccf'), abyPointGrey: point('#c4c7c9', { balcony: { cols: ['#3f8052'], every: 2, from: 1 } }), abyPointWhite: point('#dededa'), abyPointDark: point('#5b5e63'), abyPointSedum: point('#dededa', { deck: ['#85793f'] }),
-  abySlabDark: slab('#5b5e63'), abySlabWhite: slab('#dededa'),
+  abyEastPointOchre: point('#c0a769'), abyEastPointCream: point('#e0dccf'), abyEastPointGrey: point('#c4c7c9', { balcony: { cols: ['#3f8052'], every: 2, from: 1 } }), abyEastPointWhite: point('#dededa'), abyEastPointDark: point('#5b5e63'), abyEastPointSedum: point('#dededa', { deck: ['#85793f'] }),
+  abyEastSlabDark: slab('#5b5e63'), abyEastSlabWhite: slab('#dededa'),
   // The race track and its halls, from photos: a long wall of glass to the track, a red block beside the entrance of glass, the hall in pale sheet. The hotel: features/landmarks/aby-hotel.js.
-  abyOffice: flat(MODERN, ['#a8a59b'], { homes: 0 }), abyHall: flat(INDUSTRY, ['#cbcdca'], { hall: 1 }), abyLink: flat(MODERN, ['#8d9698'], { seed: 255, homes: 0 }),
-  abyStand: { style: INDUSTRY, blind: 1, walls: ['#cfcfca'], gable: '#cfcfca', roof: 'flat', cap: '#a7aaa9', shop: { to: [way(111), way(125), way(97)], h: 11.5, min: 8, canopy: '#d6d6d1', portal: null, frame: '#9aa3a5' } },
-  abyStandRed: { style: INDUSTRY, blind: 1, walls: ['#9c5440'], gable: '#9c5440', roof: 'flat', cap: '#6e3b2e' },
+  abyEastOffice: flat(MODERN, ['#a8a59b'], { homes: 0 }), abyEastHall: flat(INDUSTRY, ['#cbcdca'], { hall: 1 }), abyEastLink: flat(MODERN, ['#8d9698'], { seed: 255, homes: 0 }),
+  abyEastStand: { style: INDUSTRY, blind: 1, walls: ['#cfcfca'], gable: '#cfcfca', roof: 'flat', cap: '#a7aaa9', shop: { to: [way(111), way(125), way(97)], h: 11.5, min: 8, canopy: '#d6d6d1', portal: null, frame: '#9aa3a5' } },
+  abyEastStandRed: { style: INDUSTRY, blind: 1, walls: ['#9c5440'], gable: '#9c5440', roof: 'flat', cap: '#6e3b2e' },
 };
 
 export const settle = () => 0;

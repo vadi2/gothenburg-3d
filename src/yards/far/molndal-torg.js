@@ -1,5 +1,5 @@
 // Drives, paths to the doors, car parks, small streets and hedges, The centre of Mölndal, Fässbergs kyrka, Fässbergsskolan and the villas round Frölundagatan: car parks, walks and streets as in OpenStreetMap, the rest made up between them and the houses.
-// Written by pipeline/mapped_places.py from pipeline/mapped/molndal-centre.json, not by hand. Which lists there are: src/yards/far.js.
+// Written by pipeline/mapped_places.py from pipeline/mapped/molndal-torg.json, not by hand. Which lists there are: src/yards/far.js.
 export const BUILT = [[2000, 5570, 2130, 6000], [2130, 5640, 2240, 6000], [2240, 5570, 2285, 6000], [2285, 5570, 2312, 5979], [2312, 5570, 3000, 6000]];
 export const HEDGED = BUILT;
 export const YARDS = [

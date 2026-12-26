@@ -1,6 +1,6 @@
 // The hotel by the race track in Åby, Mölndal, 2019: ten floors of rooms on three of offices on a tall ground floor, a white grid with ochre fields and one window in each, and low white rooms on the roof.
 // Outline from the map. The front to the square is read off a photo (looked at only), scaled with its length; the ends and the back follow it. No signs.
-// Beyond the city's height grid: `sea` is the ground before the front as the game draws it there. docs/reference/aby.md
+// Beyond the city's height grid: `sea` is the ground before the front as the game draws it there. docs/reference/aby-east.md
 import { paint } from '../../core/landmark-kit.js';
 import { edges, lid, rect } from './facade.js';
 

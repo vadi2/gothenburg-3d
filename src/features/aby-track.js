@@ -1,5 +1,5 @@
 // The fences of the race track in Åby, Mölndal (T59). Outside, as its maker describes it: panels of wire on a low wall of concrete round the whole track, with a rail of larch along the top.
-// Inside a white rail on posts, guessed. Both have openings at the two bends. The ground: src/yards/far/aby-track.js. docs/reference/aby.md
+// Inside a white rail on posts, guessed. Both have openings at the two bends. The ground: src/yards/far/aby-track.js. docs/reference/aby-east.md
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { INNER, OUTER } from '../yards/aby-track.js';
