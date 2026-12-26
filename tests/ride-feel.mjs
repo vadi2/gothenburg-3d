@@ -463,6 +463,29 @@ try {
       mesh.material.side = side; for (const o of hidden) o.layers.mask = 0;
       return res;
     });
+    // Nor out of the wall: no ceiling reaches more than 0.35 m into the open beside its house.
+    const ceilings = await street.evaluate(() => {
+      const { ctx } = window.__game, { mesh, byBuilding } = ctx.passages, { position: pos, normal } = mesh.geometry.attributes, res = { seen: 0, out: [] };
+      const houses = [...byBuilding.keys()].map(({ r }) => {
+        const rings = r.map((q) => q.map((v, i) => (i % 2 ? -v : v) / 10)), xs = rings[0].filter((_, i) => i % 2 === 0), zs = rings[0].filter((_, i) => i % 2);
+        return { rings, box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] };
+      });
+      const under = (x, z) => !!ctx.blockedAt(x, z) || houses.some(({ rings, box: [x0, x1, z0, z1] }) => {
+        if (x < x0 || x > x1 || z < z0 || z > z1) return false;
+        let odd = false;
+        for (const r of rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > z) !== (r[j + 1] > z) && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) odd = !odd;
+        return odd;
+      });
+      const near = (x, z) => { for (let a = 0; a < 6.28; a += 0.52) if (under(x + 0.35 * Math.cos(a), z + 0.35 * Math.sin(a))) return true; return under(x, z); };
+      for (let q = 0; q < pos.count; q += 4) {
+        if (normal.getY(q) > -0.99) continue;
+        const at = [0, 1, 2, 3].map((k) => [pos.getX(q + k), pos.getZ(q + k)]);
+        if (Math.hypot(at[0][0] - at[2][0], at[0][1] - at[2][1]) < 0.6) continue; // a lamp
+        res.seen++;
+        if (at.some(([x, z], k) => { const [u, v] = at[(k + 1) % 4]; return [0, 0.25, 0.5, 0.75].some((t) => !near(x + (u - x) * t, z + (v - z) * t)); })) res.out.push(at[0].map(Math.round).join());
+      }
+      return res;
+    });
     // Standing with a wall right behind: the camera finds a place from which the rider is in the picture.
     const backed = await street.evaluate(() => {
       const { ctx, player: p } = window.__game, c = ctx.camera, res = { n: 0, unseen: 0 }, head = new ctx.THREE.Vector3();
@@ -478,7 +501,7 @@ try {
       return res;
     });
     await street.close();
-    return { facing, lens, posts: result, below, shots, upright, lampsInWay, racksInWay, sides, gateways, roofs, backed };
+    return { facing, lens, posts: result, below, shots, upright, lampsInWay, racksInWay, sides, gateways, roofs, ceilings, backed };
   })();
   if (streetRides) streetRides.catch(() => {}); // reported where it is awaited
   const m = page && await page.evaluate(() => {
@@ -628,7 +651,7 @@ try {
     check('landing hands over without a jump', m.handover.metres < 0.5 && m.handover.degrees < 2, `${m.handover.metres} m, ${m.handover.degrees}°`);
   }
   if (streetRides) {
-    const { facing, lens, posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, roofs, backed } = await streetRides;
+    const { facing, lens, posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, roofs, ceilings, backed } = await streetRides;
     const sum = (key) => Object.values(posts).reduce((n, r) => n + r[key], 0);
     check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20° and more than the ground`);
     check('road bridges pass over the rails below', below.over.every((y) => y > 5.5), `${below.over.join(', ')} m up`);
@@ -656,6 +679,7 @@ try {
       `${through.runs} streets, ${through.carved} through hand-built houses; shut: ${solid.join('; ') || 'none'}; a wall across: ${through.walled.join('; ') || 'none'}`);
     check('no way through the wall of a modelled hall without an opening', through.closed);
     check('no gateway comes out through a roof', roofs.seen > 1000 && roofs.out.length === 0, `${roofs.out.length} of ${roofs.seen} places: ${roofs.out.slice(0, 5).join(', ')}`);
+    check('no ceiling of a gateway sticks out of the wall', ceilings.seen > 5000 && ceilings.out.length === 0, `${ceilings.out.length} of ${ceilings.seen} pieces: ${ceilings.out.slice(0, 5).join(', ')}`);
     check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
     check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
     check('landings face the open street', facing.wall <= facing.n * 0.01, `${facing.wall} of ${facing.n} face a wall with the way behind free`);
