@@ -7,6 +7,7 @@ const OUT = 0.9, SLANT = 0.62, FOOT = 0.3, UP = 0.35; // m: how far a bay stands
 const WINDOW = 1.45, SILL = 0.95;           // m: height of its windows, and of the panel under them
 const DEEP = 1.05, RAIL = 0.95, GAP = 0.16; // m: a balcony's depth, the height of its rail and the space from one bar to the next
 const DOOR = 0.72, HEAD = 2.36;             // m: half the width and the height of the shader's door in a post-war wall
+const LANDING = [-0.35, 0.95];              // m from the floor: the windows of a stairwell, over the door, lie between these
 const SOIL = 1.9;                           // m: a balcony hangs at least this far above the ground
 
 /** The middle and the width in metres of what covers `n` windows, from the `k`-th on, 0 the leftmost seen from the street. */
@@ -53,17 +54,18 @@ export const JAKOBSDAL = {
   },
 
   /** Iron balconies before `n` windows from the `k`-th on, one over the other on every floor above the first that is clear of the ground: a thin slab, a rail and round bars, a glazed door behind. */
-  ironstack({ t, at, nx, ny, ux, uy, paint, box, flat }, { hex, k, n }, { ax, ay, L, bays, eaves, floors, ground }) {
+  ironstack({ t, at, nx, ny, ux, uy, paint, brick, box, flat }, { hex, k, n = 1 }, { ax, ay, L, bays, eaves, floors, doors, col, ground }) {
     const [m, w] = place({ k, n }, { L, bays }, 2.7, -0.9), fh = eaves / floors, head = Math.min(1.75, fh * 0.56) + 0.74, a = m - w / 2, b = m + w / 2, soil = ground(m / L), T = 0.022;
     /** A bar or rail from both sides, along the front (`along`) or along a side, at `p`. */
     const front = (u0, u1, y0, y1) => { for (const d of [1, -1]) { t.setNormal(nx * d, 0, -ny * d); const c = d > 0 ? [u0, u1] : [u1, u0]; at(c[0], y0, DEEP); at(c[1], y0, DEEP); at(c[1], y1, DEEP); at(c[0], y1, DEEP); t.quad(); } };
     const side = (u, o0, o1, y0, y1) => { for (const d of [1, -1]) { t.setNormal(ux * d, 0, -uy * d); const c = d > 0 ? [o1, o0] : [o0, o1]; at(u, y0, c[0]); at(u, y0, c[1]); at(u, y1, c[1]); at(u, y1, c[0]); t.quad(); } };
-    const bars = Math.round(w / GAP), short = Math.round(DEEP / GAP);
+    const wall = `#${col.getHexString()}`, bars = Math.round(w / GAP), short = Math.round(DEEP / GAP);
     for (let f = 1; f < floors; f++) {
       const y = f * fh + 0.05;
       if (y - soil < SOIL) continue;
-      for (let c = 0; c < (n ?? 1); c++) { // a door of wood and glass over the right half of each window, as high as that
-        const u = (k + c + 0.5) * (L / bays) + 0.46;
+      for (let c = 0; c < n; c++) { // a door of wood and glass over the right half of each window, as high as that; in place of the windows of a stairwell
+        const mid = (k + c + 0.5) * (L / bays), stairs = doors.some((d) => Math.abs(d * L - mid) < L / bays / 2), u = mid + (stairs ? 0 : 0.46);
+        if (stairs) { brick(wall); flat(mid - 0.7, mid + 0.7, f * fh + LANDING[0], f * fh + LANDING[1], 0.025); }
         paint('#e6e2d8'); flat(u - 0.44, u + 0.44, y, f * fh + head, 0.05);
         paint('#3a4144'); t.setFac(MODERN, Math.floor(hash01((ax + ux * u) * 2.3 + (ay + uy * u) * 1.9 + f * 5.3) * 254), 2, F_RAISED | (HOME << DOOR_SHIFT));
         t.setNormal(nx, 0, -ny); for (const [p, q, i, j] of [[-0.34, 0.62, 0, 1], [0.34, 0.62, 1, 1], [0.34, head - 0.14, 1, 2], [-0.34, head - 0.14, 0, 2]]) at(u + p, y + q, 0.06, i * 1.35, j * 1.41, 2.7, 2.82);
@@ -77,12 +79,12 @@ export const JAKOBSDAL = {
   },
 
   /** A frame of `stone` round every door of the wall, with a cornice over it. */
-  stoneportal({ paint, plaster, box }, { stone }, { L, doors }) {
+  stoneportal({ paint, plaster, box }, { stone }, { L, doors, sunk }) {
     for (const m of doors) {
-      const u = m * L, a = u - DOOR, b = u + DOOR;
+      const u = m * L, a = u - DOOR, b = u + DOOR, y = -sunk(m);
       plaster(stone);
-      box(a - 0.36, a, -0.5, HEAD, 0.1); box(b, b + 0.36, -0.5, HEAD, 0.1); box(a - 0.36, b + 0.36, HEAD, HEAD + 0.42, 0.1);
-      paint(stone); box(a - 0.48, b + 0.48, HEAD + 0.42, HEAD + 0.54, 0.22);
+      box(a - 0.36, a, y - 0.5, y + HEAD, 0.1); box(b, b + 0.36, y - 0.5, y + HEAD, 0.1); box(a - 0.36, b + 0.36, y + HEAD, y + HEAD + 0.42, 0.1);
+      paint(stone); box(a - 0.48, b + 0.48, y + HEAD + 0.42, y + HEAD + 0.54, 0.22);
     }
   },
 };

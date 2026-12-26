@@ -26,12 +26,12 @@ const HOUSES = [
 
 // What stands out of the fronts, by eye from the same photo, where the walls lean into it or a lid shows beyond the eaves: [x, z, side, [what, first window seen from the street, windows wide,
 // sheet of the bay, its lid]]. Bays are clad in copper, green or still brown, or painted in the colour of the roof. Walls with neither here may have some that the photo hides.
-const N = [-0.3, 0.95], E = [0.955, 0.3], S = [0.28, -0.96], W = [-0.97, -0.24]; // the blocks stand up to 6 degrees askew from these
+const N = [-0.3, 0.95], E = [0.955, 0.3], S = [0.28, -0.96], W = [-0.97, -0.24]; // the blocks stand up to 9 degrees askew from these
 const GREEN = '#80978b', PATINA = '#a3b5ab', BROWN = '#695249', RUST = '#80574c';
 const bay = (k, n, hex = GREEN, lid = PATINA) => ({ kind: 'sheetbay', k, n, hex, lid }), iron = (k, n = 1) => ({ kind: 'ironstack', k, n, hex: IRON });
 const FRONTS = [
   [1794, 1155, W, bay(2, 1, BROWN, RUST)], [1803, 1199, W, bay(3, 1)], [1803, 1199, S, bay(0, 1), iron(5, 2)], [1821, 1146, E, bay(3, 1, BROWN, RUST)],
-  [1832, 1162, E, bay(1, 1)], [1832, 1179, E, bay(2, 1, BROWN, RUST)], [1832, 1179, S, iron(6, 2)],
+  [1832, 1162, E, bay(1, 1)], [1832, 1179, E, bay(2, 1, BROWN, RUST)], [1832, 1179, S, iron(5, 2)],
   [1837, 1206, W, bay(2, 1)], [1880, 1265, S, bay(3, 2, '#b9b6a2', '#aebcc4'), iron(5)], [1859, 1272, S, iron(0), bay(2, 1), iron(5)], [1840, 1278, S, iron(2, 2)],
   [1820, 1283, W, bay(3, 1)], [1820, 1283, S, iron(0), iron(2), bay(4, 1), iron(6)], [1808, 1236, W, bay(3, 1)],
   [1826, 1319, W, bay(3, 2, BROWN, RUST)], [1909, 1339, E, bay(2, 2, BROWN, '#a96b3f')], [1915, 1360, E, bay(2, 2, BROWN, RUST)], [1915, 1360, S, iron(0), iron(2, 2)],
@@ -42,18 +42,20 @@ const FRONTS = [
 ];
 const COURTS = [[1806, 1175], [1845, 1240], [1845, 1340], [1892, 1345], [1912, 1425]], STONE = '#a39d90';
 const courtOf = (x, z) => COURTS.reduce((p, q) => (Math.hypot(q[0] - x, q[1] - z) < Math.hypot(p[0] - x, p[1] - z) ? q : p));
+// Houses with a wall towards the yard that does not face its middle: the ways these walls face, [east, north].
+const YARD_WALLS = { '1833x1226': [S, E], '1902x1321': [[-0.94, -0.34]], '1867x1353': [[-0.95, -0.3], [0.94, 0.33]] };
 /** The way from the house at x, z to its yard, [east, north]. */
 const inwards = (x, z) => { const [cx, cz] = courtOf(x, z), d = Math.hypot(cx - x, cz - z); return [(cx - x) / d, (z - cz) / d]; };
-/** The art of the house at x, z: its fronts, and stone round the doors that look away from its yard. */
+/** The art of the house at x, z: its fronts, and stone round the doors to the street: not in short walls, which stand in a corner of a yard, nor on the side of 1833, 1226 that looks across one. */
 const artOf = (x, z) => {
   const [cx, cz] = courtOf(x, z), away = [cx, -cz];
-  return [...FRONTS.filter((f) => f[0] === x && f[1] === z).flatMap(([, , to, ...parts]) => parts.map((p) => ({ ...p, to, min: 11, away }))), { kind: 'stoneportal', stone: STONE, away }];
+  return [...FRONTS.filter((f) => f[0] === x && f[1] === z).flatMap(([, , to, ...parts]) => parts.map((p) => ({ ...p, to, min: 11, away }))), { kind: 'stoneportal', stone: STONE, away, min: 5, ...(x === 1833 && { skip: E }) }];
 };
 
 export const LOOKS = {};
 const listed = HOUSES.map(([x, z, wall, roof, tiled, court, inner, atX, atZ]) => {
   const look = `jakobsdal${x}x${z}`;
-  LOOKS[look] = { style: LAMELLA, walls: [wall], brick: wall === CREAM ? 0 : 1, foot: [1.1, '#8b857c'], roof: 'gabled', pitch: 0.55, tiles: 1, joined: [7, 0.55], rail: IRON, art: artOf(x, z), balcony: { cols: [IRON], every: 6, min: 14, from: 1, to: inwards(x, z), both: 1 }, ...(tiled ? { felt: roof } : { sheet: roof }), ...(court && { yard: court }), ...(inner && { sheetBy: { col: inner, at: [[atX, atZ]] } }) };
+  LOOKS[look] = { style: LAMELLA, walls: [wall], brick: wall === CREAM ? 0 : 1, foot: [1.1, '#8b857c'], roof: 'gabled', pitch: 0.55, tiles: 1, joined: [7, 0.55], rail: IRON, art: artOf(x, z), balcony: (YARD_WALLS[`${x}x${z}`] ?? [inwards(x, z)]).map((to) => ({ cols: [IRON], every: 6, min: 14, from: 1, to, both: 1 })), ...(tiled ? { felt: roof } : { sheet: roof }), ...(court && { yard: court }), ...(inner && { sheetBy: { col: inner, at: [[atX, atZ]] } }) };
   return [x, z, look];
 });
 
