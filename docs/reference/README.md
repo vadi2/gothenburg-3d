@@ -110,6 +110,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [bosgarden.md](bosgarden.md) | Bosgården in Mölndal, beyond the southern edge: the estates of the 1950s, Safjället, the hospital: what is read off and what is a guess (T62) |
 | [korsvagen-liseberg-orgryte.md](korsvagen-liseberg-orgryte.md) | Red-brown brick round Korsvägen, Liseberg from outside, the cottages in the park (low since #634); Eklandagatan's brick |
 | [olskroken.md](olskroken.md) | Yellow boards on Svangatan, six floors of red brick opposite, the margarine works with its four gables; what is still missing |
+| [olskroken-gardahallen.md](olskroken-gardahallen.md) | The tram hall with its gates and stepped ends, Ånässkolan's clock tower, Redbergsskolan's gables, the railway house with its round corner, Flamman's band of windows, Renen's balconies |
 | [margarine-works.md](margarine-works.md) | The margarine works window by window: four white-edged gables, a clock tower, stone stairs; carved and worn wooden houses round it |
 | [gubbero.md](gubbero.md) | Gubberoparken: one of the city's largest groups of yellow brick, six floors under tiles, and the cinema Flamman |
 | [eklandagatan.md](eklandagatan.md) | House by house: red brick blocks of six floors, pale slabs under red tiles, black student slabs with white windows |
@@ -336,6 +337,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | The moat from the air | 160,-138, 317 m up | Clear since #1112; belts of trees along Nya Allén, single trees towards the moat | museum-theatre-moat-from-above |
 | Kungsportsplatsen | 141,321 | The long house is right since #1157, the low trees since #1278; the glass-fronted hotel at Kungstorget is right since #1204 | curiosa-artilleriet-old-library, botanic-pool-ship-hotel |
 | The department store's block | 99,214; 216,150 | All six houses built since #1289, their plaster with grain and stains and their marble with veins since | kvarteret-varnamo |
+| Corner of Avenyn and Vasagatan, 1882 | 462,722 | Six floors for four, no gable, plain yellow plaster | lorensbergsgatan |
 | Avenyn 18 and 20 | 496,785 | Right since T40 rebuilt them | lorensbergsgatan |
 | Lorensbergsgatan, Södra Vägen from Vasagatan to Engelbrektsgatan | 530,745 to 701,821 | Right since T40 rebuilt it house by house | lorensbergsgatan |
 | Lorensbergsteatern and its park | 752,962; 862,1040 | The theatre is right since #1350; the car park is an open grid of dark slats since T40 rebuilt it | lorensbergsgatan |
@@ -346,6 +348,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Stureplatsen, Smålandsgatan, Västgötagatan | 742,258; 826,268; 808,270; 892,420 | Right since #1435 | smalandsgatan |
 | Bangatan, the ferry quay | -1890,1010, 230 m up; -1700,560, 60 m up | Right since #1400 and #1384; no lorries on the quay | stigbergstorget |
 | Olskroken's margarine works, Ejdergatan, Svangatan | 2112,-1455; 2328,-1480; 2331,-1472 | Fronts right since T41; the corner house of 1905 lacks its bays along the street and its bulging roof | margarine-works, olskroken |
+| Gårdahallen, the old tram hall | 1503,-283 | No gates, the rails run into a wall | olskroken-gardahallen |
+| Olskroken's schools, railway house, Renen; Flamman | 2163,-1262; 2168,-942; 1997,-1118; 2247,-990; 2042,-852 | Plain boxes; the railway house is a modern office, its look is on the house across the street | olskroken-gardahallen |
 | Kastellgatan, Skolgatan, Östra Skansgatan | -624,1360; -530,1124; -564,982 | Kastellgatan right since #1517; Skolgatan has its setts and hanging lamps since #1565, its walls partly; Östra Skansgatan mostly right | kastellgatan-haga |
 | Annedal, Brunnsgatan and Västergatan | -460,1532; -432,1491; -326,1524 | Church and shops right since #1736, the slabs since #1773 | annedal-crossing |
 | Stigbergsliden, Masthugget's hill | -1695,872; -1812,862; -1752,1150, 95 m up | Sjömanshuset a flat wall without gables or tower; brick in the wrong colour, no turrets; pale open rock for dark rock and wood | stigbergsliden |

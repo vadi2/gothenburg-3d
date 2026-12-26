@@ -12,7 +12,7 @@ Built in `src/features/landmarks/harlanda-prison.js`; the yards in `src/yards/ha
 - **House in the yard** (2961,-1077): eaves 42.8, round dormers in a steep foot of sheet, an eight-sided lantern with a dome. That lantern, not one on the cell building, is what shows from the football ground. Low links join it and the entrance building to the cells (38.0 and 41.9).
 - **Along the north wall**: one floor between two corner houses (eaves 36.8 to 37.9). South-west: a house with eaves at 35.6. By the south gate: a hut (34.2) and a house (2988,-1038) under dark blue-grey sheet, hipped at its south end, with five roof lights on each slope (the wall painting that hung on it until 25 December belongs to Kålltorpsgatan 4C and is there now).
 - **Workshops**, the culture house (2985,-1091): 84 m long, ochre, one tall floor, a row of roof lights, a lower aisle to the east. **Its south gable is painted** in turquoise, green and orange (2025).
-- A high wall of the same plaster to the west and round the half-circle of the exercise yard in the south. All yards are fine reddish gravel, with two oval lawns east of the cells.
+- A high wall of the same plaster to the west and round the half-circle of the exercise yard in the south. All yards are fine reddish gravel, with two oval lawns east of the cells. Narrow ways of pale slabs; in the half-circle a fan of beds between clipped hedges (red-brown soil, grass, pale soil), round shrubs, planting along the wall and a wide row of shrubs across (what grows there is a guess).
 
 ## The staff houses
 Built in `src/features/landmarks/harlanda-staff.js`.
@@ -38,10 +38,12 @@ Colours in `src/buildings/districts/harlanda.js`, roofs in `harlanda-roofs.js` a
   In front a block with a bronze door that looks a little south of west, on both sides a wall with an open parapet that swings out round a forecourt, six steps up from the path between round posts. Bronzes by Sigrid Blomberg on both sides of the door. Outline and eaves: the city's survey; the rest off a photo of the front in the National Heritage Board's archive (public domain, looked at only).
 - **Offices of the cemetery** (2418,-780): flat roofs in steps, overgrown brown and green.
 
-**Doors** of 72 houses are where the city's base map has a canopy or steps at the wall (`pipeline/canopy_doors.py`), and so are four of the row at 3333,-705. The other villas have a front door on their longest free wall and one to the garden: a guess.
+**Doors** of almost 70 houses are where the city's base map has a canopy or steps at the wall (`pipeline/canopy_doors.py`), and so are four of the row at 3333,-705. The other villas have a front door on their longest free wall and one to the garden: a guess.
 
 **Sheds, garages and annexes**: 36 small roofs of the base map (5 to 55 m², 1.6 m and higher) stood in no house of the game, `pipeline/harlanda-sheds.json`; eight on posts (carports, roofs over patios) are in `harlanda-canopies.json`. `pipeline/krokslatt_sheds.py` puts both into the city.
 Each was looked at on the photo of 2025, colours are read off it. One stands 3 m further from the street than in the survey (3159,-823) and one is left out (3235,-1044), as the game's streets and pavements are wider there. The orange garage between two of the yellow flats (3062,-940) lay 2 m too far south on the map. Left out: terraces and decks, what lies in deep shade or under trees, team benches by the football ground, tram stops (they are built with the trams), the roof over graves at (2479,-860).
+**What is built onto the houses**: 120 verandas, wings and rooms with a terrace on top, 15 garages and 15 sheds more, all from the city's survey (`pipeline/harlanda-annexes.json`): outline and height, annexes at least 2.3 m. Each was looked at on the photo of 2025: kind of roof and colour are read off it by eye.
+Walls are those of the house, a guess (`src/buildings/districts/harlanda-annexes.js`). Where the map's wall stands up to 2 m from the survey's, the annexe reaches it. Left out: most strips under 1.3 m wide, what is only a shifted edge of a house, and what lies in shade under trees by the cemetery.
 The garage at (3253,-1092) covers the whole side of its villa on the photo, from the front corner back; the map has it 1.3 m further back, where it hid half a window.
 
 **Yards**, off the photo of 2025: the car park beside the warders' houses (3093,-1178), two rows of nine; the street corner at (3184,-744) is one fan of asphalt with parked cars; between the slabs at (3308,-616) and (3347,-638) asphalt leads to a long carport under grey sheet.
@@ -49,8 +51,7 @@ Flat garages stand between the slabs, towards the street. Behind the westernmost
 The wing of the shop in the south (3341,-666) is one floor lower than its house and has a white flat roof.
 
 ## Still to be done
-- **The works yard**: small lorries, the wall towards the road. The trees between the yard and the car park, where the game has only lawn.
-- **Gardens**: picket fences and hedges as in the city's survey.
+- **The works yard**: small lorries and a digger that stand in it. The trees between the yard and the car park, where the game has only lawn.
 
 ## Guesses
 - What kind of thing each small roof covers, all walls and doors of the sheds and garages, and the posts of the canopies.

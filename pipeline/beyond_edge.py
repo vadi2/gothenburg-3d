@@ -22,6 +22,7 @@ import pyarrow.parquet as pq
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import beyond_edge_works as works
 import measure_heights as heights
 import pack, roof_colours
 from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, guess_height, in_city, polys, proj_geom, rings
@@ -155,6 +156,10 @@ BY_HAND = {(38872, -18722), (38903, -18693), (40275, -19429), (38972, -18647), (
            (4045, 27270)}  # the parking deck by Folkvisegatan's towers
 OPEN = {(10945, 25616)}  # a roof on posts that the map has as a house: canopies.js draws it
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
+
+STRIPS |= works.STRIPS
+GONE |= works.GONE
+LOW |= works.LOW
 
 
 def lonlat(x, y):
