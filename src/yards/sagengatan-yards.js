@@ -23,7 +23,7 @@ export const SAGEN_YARDS = [
 
 /** Rows of bays: the middle of the first and the last one, how many, which way the cars look in degrees, and how many of a hundred are taken in the photo, by eye. */
 export const SAGEN_ROWS = [
-  [704.4, -4403.6, 748.2, -4485.2, 37, 333, 35],
+  [704.4, -4403.6, 747, -4482.9, 36, 333, 35],
   [722, -4410, 758, -4476.4, 30, 333, 55],
   [570.6, -4152.6, 615.3, -4238.3, 39, 333, 25],
   [585.2, -4161, 616.6, -4221.2, 27, 333, 40],
@@ -134,6 +134,9 @@ export const SAGEN_GRAVEL = [[
   [[792, -4299], [813.6, -4287.6], [795.4, -4252.4], [774.4, -4264]],
 ]];
 
+/** Selma Lagerlöfs torg, pale slabs from front to front. */
+export const SAGEN_PAVED = [['#928c81', [[384.5, -3971], [377.5, -3969.5], [378, -3958], [389, -3948], [400, -3949], [433, -3939], [437, -3950], [441, -3966], [442.9, -3981.5], [426.1, -3976.6], [425.8, -3977.7], [425.5, -3977.6], [421, -3981], [415.9, -3981], [407.8, -3977.3], [400.9, -3974.8], [401.4, -3973.4], [392.5, -3970.9], [385.5, -3969.4], [384.9, -3971.1]]]];
+
 /** What one plays on: sort, x, z, turn, luck and paint, see play-models.js. Which sort it is was guessed from its shadow. */
 export const SAGEN_PLAY = [
   ['tower', 817, -4442, 0.4, 0.5, 1],
@@ -164,8 +167,8 @@ export const SAGEN_PLAY = [
   ['tower', 573.6, -4451.6, 0.2, 0.5, 0],
 ];
 
-/** Two parking decks: Sägengatan's, and the large one by Backa's old square, which no map has: their corners, the edge of the roof above the ground at the lowest corner, and the rows of bays on it. */
+/** Two parking decks: Sägengatan's, and the large one by Backa's old square, which no map has: their corners, how high the floor is above the sea and the edge of the roof above the floor, both as the game draws the house, and the rows of bays on it. */
 export const SAGEN_DECKS = [
-  { ring: [[664.4, -4301.3], [709.4, -4383.1], [694.1, -4391.5], [649.1, -4309.7]], high: 2.9, rows: [[663.4, -4305.9, 705, -4381.5, 36, 151, 28], [653.5, -4311.3, 695.1, -4386.9, 36, 151, 28]] },
-  { ring: [[641.2, -3920], [665.2, -3964], [634.6, -3980.6], [610.6, -3936.6]], high: 4, rows: [[640.2, -3924.6, 660.8, -3962.4, 18, 152, 35], [629.9, -3930.1, 650.5, -3968, 18, 152, 40], [625.5, -3932.5, 646.1, -3970.4, 18, 152, 50], [615, -3938.2, 635.6, -3976, 18, 152, 35]] },
+  { ring: [[664.4, -4301.3], [709.4, -4383.1], [694.1, -4391.5], [649.1, -4309.7]], floor: 21.9, high: 2.9, rows: [[663.4, -4305.9, 705, -4381.5, 36, 151, 28], [653.5, -4311.3, 695.1, -4386.9, 36, 151, 28]] },
+  { ring: [[641.2, -3920], [665.2, -3964], [634.6, -3980.6], [610.6, -3936.6]], floor: 30.1, high: 2.2, rows: [[640.2, -3924.6, 660.8, -3962.4, 18, 152, 35], [629.9, -3930.1, 650.5, -3968, 18, 152, 40], [625.5, -3932.5, 646.1, -3970.4, 18, 152, 50], [615, -3938.2, 635.6, -3976, 18, 152, 35]] },
 ];
