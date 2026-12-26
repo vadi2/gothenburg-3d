@@ -6,7 +6,7 @@ import {
   TIGHT, TIGHT_BAY, SOBER, WALL, F_RAISED, GARAGE_DOORS, SHED_DOOR, DOOR_SHIFT, ENTRANCES, ROOF_GLASS, DORMER, DORMER_FRONT,
 } from './styles.js';
 import {
-  orient, clearOf, insetRing, insetFree, wholeWalls, insetPastBays, insetPlain, withoutJogs, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
+  orient, clearOf, insetRing, insetFree, wholeWalls, longerWalls, insetPastBays, insetPlain, withoutJogs, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
   isConvex, orientedBox, longest, mainWay,
 } from './shapes.js';
 import { insetBeside } from './shapes.js';
@@ -126,7 +126,7 @@ export const extruder = {
       const avenyn = !seen && h > 9 && toSegment(x0, y0n, ...AVENYN) < AVENYN_WIDTH;
       let style = seen ? seen.style : classify(b, h, area, Math.hypot(x0, y0n));
       if (avenyn && style === STONE && !b.fc && !LOOKS[b.look] && (j * 131) % 1 < 0.3) style = LAMELLA; // a third of the avenue was rebuilt after the war
-      const low = isLow(b, style), garage = low && (b.c === 'garage' || b.c === 'garages');
+      const low = isLow(b, style), garage = low && (b.c === 'garage' || b.c === 'garages'), hut = !!b.hut || (low && b.c === 'service');
 
       const look = seen ? null : LOOKS[b.look], end = look?.gable ? longest(outer) * (look.ends ?? (look.strip ? 0.5 : 0.35)) : 0; // walls shorter than this are windowless ends
 
@@ -150,14 +150,14 @@ export const extruder = {
         const own = (style === STONE || style === LAMELLA) && QUARTERS.find((q) => inside(q.ring, x0, y0n));
         const p = own ? own.bricks : avenyn ? 0.14 : style === STONE ? 0.3 : style === LAMELLA ? 0.55 : style === INDUSTRY ? 0.3 : 0;
         brick = j2 < p;
-        const pal = own ? (brick ? own.brick : own.plaster) : brick ? BRICK : b.hut ? HUT_WALLS : low && !garage ? SHED_WALLS : avenyn && (style === STONE || style === LAMELLA) ? AVENYN_WALLS
+        const pal = own ? (brick ? own.brick : own.plaster) : brick ? BRICK : hut ? HUT_WALLS : low && !garage ? SHED_WALLS : avenyn && (style === STONE || style === LAMELLA) ? AVENYN_WALLS
           : (style === WOOD || style === LANDSHOVDING) && (inside(HAGA, x0, y0n) || toSegment(x0, y0n, ...HAGA_NYGATA) < 70) ? HAGA_WALLS : PALETTE[style];
         col.set(pal[Math.floor(j * pal.length)]);
       }
 
       const joins = look?.joined && rings.length === 1; // a whole block with its yard has no house next door
       const party = joins || look?.skirt?.[3] ? beside(bi, outer) : null; // the walls against the next house of the block: the roof runs on over them
-      const roof = steeple ? { kind: 'flat', eaves: h } : (party && joins && joinedRoof(outer, party, look.joined, h)) || planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7), look?.skirt?.[3] ? party : null);
+      const roof = steeple ? { kind: 'flat', eaves: h } : (party && joins && joinedRoof(outer, party, look.joined, h)) || planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (hut ? 0.2 : 0.7), look?.skirt?.[3] ? party : null);
       if (roof.kind !== 'flat') pitched++;
       const planted = look?.planted ? 2 : look?.paved ? 3 : 0; // see the roofs in facade-shader.js. Round a top floor that is set back lies a terrace
       const roofStyle = (roof.kind === 'flat' || planted || look?.pasted) && !steeple ? ROOF_FLAT
@@ -166,7 +166,7 @@ export const extruder = {
           || style === CHURCH
           || (style === MODERN && !look?.modernTiles)
           || style === INDUSTRY
-          || b.hut
+          || hut
           || (seen && !seen.tiles)
           || (!seen && !look?.tiled && style === STONE && ((j * 313) % 1 < 0.55 || (b.rc && !clay(b.rc))))
           ? ROOF_METAL : ROOF_TILE;
@@ -199,8 +199,8 @@ export const extruder = {
       for (const y of ground[0]) { if (y < lo) lo = y; if (y > hi) hi = y; }
       if (!isFinite(lo) || !isFinite(hi)) lo = hi = 0;
       const drop = hi - lo;
-      const up = drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5); // with the eaves under 3 m above the lowest corner a house starts there: as lift() in pipeline/measure_heights.py, which `h` comes from
-      let base = lo + (look?.street ? 0 : low ? drop * 0.6 : h + up < 2.95 ? 0 : up) + mh; // 5 cm for rounding
+      const up = drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5); // with the eaves under 3 m above the lowest corner a house starts there: as lift() in pipeline/measure_heights.py, which `h` comes from; huts have a rule of their own there, up to 60 m2
+      let base = lo + (look?.street ? 0 : low && !(area >= 60 && isMeasured(b)) ? drop * 0.6 : h + up < 2.95 ? 0 : up) + mh; // 5 cm for rounding
       if (b.floor !== undefined) base = b.exact ? b.floor : Math.max(base, b.floor); // as surveyed, where the game's ground has a hollow that is not there: pipeline/house_floors.py
       const deeper = b.under ? base - lo - mh : 0; // a floor more on the lower side in place of that stone, with the door down there and the eaves where they were
       base -= deeper;
@@ -253,7 +253,7 @@ export const extruder = {
       let small = (room || look?.villa || (style === WOOD && !ROWS.has(b.c))) && area < 400 ? pick() : null;
       if (room && small && !small.length) { room = 0; small = pick(); }
       if (sunk && small && !small.length) { sunk = 0; small = pick(); }
-      const doors = !low ? null : look?.gates ? [facing(outer, look.gates)] : look?.doors ? lookSides(outer, { to: look.doors }).sides : shedDoors(outer, { garage, row: b.c === 'garages', area, rnd: j2, lane: b.lane, clear: (i) => !wallBefore(outer, i, 0, 1) && !(garage && wallBefore(outer, i, 0, 1, 0, 2)) });
+      const doors = !low ? null : look?.gates ? [facing(outer, look.gates)] : look?.doors ? lookSides(outer, { to: look.doors }).sides : shedDoors(outer, { garage, row: b.c === 'garages', area, rnd: j2, lane: b.lane, clear: (i) => !wallBefore(outer, i, 0, 1) && !(garage && wallBefore(outer, i, 0, 1, 0, 2)), soil: garage ? undefined : (i) => soilIn(outer)(i, 1)(0) });
       const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), office = style === MODERN && !mh && (area > 150 || !!b.doors);
       const lived = style === MODERN && !mh && (look?.homes ?? (DWELLINGS.has(b.c) && floors > 2));
       // Offices: bays as the shader draws them, and an entrance as wide as `span` bays on the front and the back.
@@ -460,7 +460,7 @@ export const extruder = {
           const deep = (s) => t.setDepth(mh ? 0 : rough ? base - t.sink - ctx.heightAt(ax + dx * s, -ay - dy * s) : fall(s) - t.sink);
           const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
           t.setCorners(outsideCorner(r, i), outsideCorner(r, k));
-          if (garage && !ri && doors?.includes(i)) t.setSink(Math.max(0, Math.min(2.5, ...[-0.4, 0, 0.4].map((s) => -soilIn(r)(i, 1)(s))))); // cars drive in at the ground, not at the floor of the house uphill
+          if (low && !ri && doors?.includes(i)) { const half = garage ? 0.4 : Math.min(0.4, 0.5 / L); t.setSink(Math.max(0, Math.min(5, ...[-half, 0, half].map((s) => -soilIn(r)(i, 1)(s))))); } // in at the ground, not at the floor of the house uphill
           const carved = look?.row && !ri && pairedWall(L); // dressRow() draws this wall, with balconies let into it
           for (let q = 0; q < cuts.length - 1 && !carved; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
@@ -1330,9 +1330,9 @@ export const extruder = {
 
     /** `joined`: the roof of one house in a block round a yard, as deep as [deepest, slope, least] says: slopes from the free walls up to a ridge that goes on over the next house. */
     function joinedRoof(outer, walls, [deepest, slope, least = 3, past], h) {
-      const party = past ? wholeWalls(outer, walls) : walls;
+      const party = past === 2 ? wholeWalls(outer, longerWalls(outer, walls, 6)) : past ? wholeWalls(outer, walls) : walls;
       for (const bays of [0, 2.2]) for (let d = deepest; d > (bays ? Math.min(least, 3) : least); d -= 0.1) { // 2.2: past a bay or a stairwell in the wall, if it does not work with them; then 3 m is deep enough
-        const top = bays ? insetPastBays(outer, d, party, bays) : insetFree(outer, d, party);
+        const top = bays ? insetPastBays(outer, d, party, bays) : insetFree(outer, d, party, past === 2);
         if (!top || signedArea(top) <= 0) continue;
         // Two ridges that cross leave a ring that crosses itself; its triangles would lie over the yard.
         const tris = triangulate([top]), covered = tris.reduce((a, [p, q, r]) => a + Math.abs(signedArea([p, q, r].flatMap((i) => [top[i * 2], top[i * 2 + 1]]))), 0);
@@ -1363,7 +1363,8 @@ export const extruder = {
       if (!rs && !pitched && (!homely || h > 27 || area > 6000)) return flat;
       // A tagged total height includes the roof; heights derived from floor counts stop at the eaves.
       const fromFloors = b.g || Math.abs(((b.h - 10) / 31) % 1) < 0.02;
-      const eavesFor = (rise) => (isMeasured(b) ? h : fromFloors ? h - Math.min(rise * 0.3, 0.9) : Math.max(h - rise, h * 0.5));
+      const least = isLow(b, style) ? Math.min(h, 2.1) : h * 0.5; // room for the door of an outbuilding, though its roof then stands higher than the total says
+      const eavesFor = (rise) => (isMeasured(b) ? h : Math.max(fromFloors ? h - Math.min(rise * 0.3, 0.9) : h - rise, least));
 
       const own = LOOKS[b.look]?.pitch; // a low roof over a stepped plan too
       const square = look?.cross && rings.length === 1 && orientedBox(outer);
