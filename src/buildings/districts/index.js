@@ -355,6 +355,8 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 // T73
 import * as karrdalen from './karrdalen.js';
 import * as grinnekullen from './grinnekullen.js';
+import * as brunnehagen from './brunnehagen.js';
+import * as slattaDammen from './slatta-dammen.js';
 // T74
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
@@ -432,6 +434,8 @@ const DISTRICTS = [
   // T73
   karrdalen,
   grinnekullen,
+  brunnehagen,
+  slattaDammen,
   // T74
   grimmered,
   hagen, // after grimmered

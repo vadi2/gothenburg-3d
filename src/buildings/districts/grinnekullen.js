@@ -22,11 +22,13 @@ const SLABS = [
   [[-2767.1, -4951.3], [-2746.3, -5003.2], [-2731.3, -4997.2], RED], [[-2842.5, -4921.7], [-2821.6, -4973.5], [-2806.8, -4967.5], RED], [[-2807, -4887.4], [-2786.1, -4939.3], [-2771.3, -4933.3], RED],
   [[-2732.3, -4907.7], [-2753.2, -4856], [-2767.9, -4861.9], RED], [[-2719.5, -4858.5], [-2698.6, -4912.1], [-2683.4, -4906.1], TAN], [[-2668.6, -4855.6], [-2647.8, -4909.3], [-2632.5, -4903.4], TAN],
 ];
+/** The look of a slab whose tiled roof stands back behind a flat rim, from three corners as for `crown`. */
+export const tiledSlab = ([a, b, c, skin]) => slab([crown(a, b, c, skin)]);
 const slab = (works) => ({ style: LAMELLA, walls: ['#d8cdb4'], plain: 1, roof: 'flat', cap: '#dfe3df', rim: 0.08, board: 0.3, deck: ['#d3d9d4'], stack: 0, noPlant: 1, balcony: { cols: ['#e4e6e2'], every: 2, from: 1, min: 40 }, works });
 const point = { style: MODERN, walls: ['#e4e5e1'], roof: 'flat', cap: '#eceeec', deck: ['#5d6870'], stack: 0, noPlant: 1, fresh: 1 };
 
 export const LOOKS = {
-  ...Object.fromEntries(SLABS.map(([a, b, c, skin], i) => [`grinneSlab${i}`, slab([crown(a, b, c, skin)])])),
+  ...Object.fromEntries(SLABS.map((s, i) => [`grinneSlab${i}`, tiledSlab(s)])),
   ...Object.fromEntries(COURTS.map(([, , works], i) => [`grinneCourt${i}`, { style: LAMELLA, walls: ['#8f6a55'], brick: 1, plain: 1, hall: 1, roof: 'flat', cap: '#4f575c', rim: 0.08, board: 0.35, deck: ['#5b6970'], stack: 0, noPlant: 1, works }])),
   grinnePoint: point,
   grinneRowA: { style: WOOD, walls: ['#b9b3a4'], plain: 1, roof: 'gabled', pitch: 0.09, sheet: '#64727a', stack: 0 },
