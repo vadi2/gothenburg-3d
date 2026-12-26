@@ -7,6 +7,7 @@ import { createBike } from './bike/bike.js';
 import { createLanding } from './bike/landing.js';
 import { keys, isGameKey } from './core/keys.js';
 import { firstDraws } from './core/first-draws.js';
+import { look } from './core/look.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
 import { createPost } from './core/post.js';
 import { onePass, warmPrograms } from './core/warm-programs.js';
@@ -22,7 +23,7 @@ const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic' && !isLight(), powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, isLight() ? 1 : 2));
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !look('noshade');
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 

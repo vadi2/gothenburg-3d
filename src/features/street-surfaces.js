@@ -367,9 +367,10 @@ const COMMON = (deep) => /* glsl */`
     vec3 damp = pink ? vec3(0.4, 0.3, 0.22) : vec3(0.255, 0.235, 0.205), dry = pink ? vec3(0.56, 0.43, 0.325) : vec3(0.36, 0.335, 0.295);
     return mix(damp, dry, smoothstep(0.3, 0.65, 0.65 * far.x + 0.35 * mid.y)) * (0.42 + 0.6 * grain) * (0.92 + 0.16 * mid.z);
   }
-  // A courtyard among old houses: rolled gravel of one tone, a little darker where it stays damp, or setts with grit and moss in the joints.
+  // A courtyard among old houses: rolled gravel of one tone, a little darker where it stays damp, or setts with grit and moss in the joints. Or asphalt.
   // The dark is wide and soft, without an edge: from the air a yard is even ground, and stains with an outline look like camouflage.
   vec3 court(vec3 code) {
+    if (code.r < 0.87) return vec3(0.164, 0.156, 0.146) * asphalt(1.0, 0) + stones; // as a street
     vec4 far = textureLod(noise, vStreet * 0.011, 0.0), mid = textureLod(noise, vStreet * 0.05, 0.0), fine = texture2D(noise, vStreet * 0.31);
     float damp = smoothstep(0.25, 0.85, 0.6 * far.y + 0.3 * mid.z + 0.1 * fine.y), shade = 0.92 + 0.16 * fine.x;
     vec3 grit = mix(vec3(0.296, 0.262, 0.217), vec3(0.232, 0.204, 0.168), damp) * shade;
@@ -410,8 +411,13 @@ const COMMON = (deep) => /* glsl */`
     if (kind < 0.5 || crushed) { // gravel, trodden pale in the middle; soil and grass creep in from the sides
       vec3 grain = asphalt(0.0, 2); float rim = edge - 0.36 * blotch.y - 0.2 * fine.x - 0.22 * tufts.y + 0.14;
       if (rim < 0.0) discard;
-      vec3 c = mix(vec3(0.27, 0.225, 0.165), vec3(0.4, 0.345, 0.265), smoothstep(0.0, 0.9, edge - 0.5 * blotch.x)) * (0.3 + 0.75 * grain);
+      vec3 c;
       if (crushed) c = mix(vec3(0.17, 0.16, 0.144), vec3(0.258, 0.249, 0.236), smoothstep(0.2, 0.7, 0.5 * blotch.z + 0.5 * tufts.z)) * (0.2 + 0.95 * grain);
+      else { // a little lighter and warmer than old asphalt, greyer in one block, browner in the next: measured in docs/reference/city-parks.md
+        float worn = smoothstep(0.0, 0.9, edge - 0.5 * blotch.x) * (0.72 + 0.56 * smoothstep(0.3, 0.7, 0.6 * blotch.z + 0.4 * fine.y));
+        float brown = smoothstep(0.35, 0.65, textureLod(noise, vStreet * 0.00023, 0.0).y);
+        c = mix(vec3(0.18, 0.163, 0.138), vec3(0.272, 0.25, 0.222), worn) * mix(vec3(0.98, 1.0, 1.04), vec3(1.03, 0.985, 0.9), brown) * (0.3 + 0.75 * grain);
+      }
       return mix(vec3(0.15, 0.17, 0.065) * (0.5 + 0.6 * grain), c, smoothstep(0.0, 0.3, rim + 0.1 * tufts.x - 0.03));
     }
     if (kind > 4.5) { // Seminarieparken: pale crushed stone between flat granite edging, which is the ribbon below

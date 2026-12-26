@@ -19,8 +19,10 @@ import { bronzes as terraceBronzes } from './landmarks-city/square-details.js';
 import { POSTS, buildTheatre } from './landmarks-city/theatre.js';
 import { TOMB, TOMB_BRONZES, TOMB_HOLES, buildTomb, tombLevel, tombRing, tombShrubs } from './landmarks-city/rohss-tomb.js';
 import { addParkTower } from './landmarks-city/park-tower.js';
+import { addRoseChannel } from './landmarks-city/rose-channel.js';
 import { addWaterPlay } from './landmarks-city/water-play.js';
 import { addVasaplatsen } from './landmarks-city/vasaplatsen.js';
+import { ERICSSON_BRONZES, addJohnEricsson } from './landmarks-city/john-ericsson.js';
 import { addParkRides } from './landmarks-city/park-rides.js';
 import { addMilestone } from './landmarks-city/backaplan-milestone.js';
 import { addFogelbergTower } from './landmarks-city/fogelberg-tower.js';
@@ -110,7 +112,6 @@ export default {
     ctx.addCollider(grave, 'landmark'); (ctx.groundHoles ??= []).push(...TOMB_HOLES);
     const dark = await createSites(ctx, 'landmarks-city, tomb', { flood: 0 }); // no lamp shines on it at night
     const tomb = dark.site('Röhss family tomb', TOMB.x, TOMB.z, TOMB.rot, grave, (p, drop) => buildTomb(THREE, p, drop), () => tombLevel(ctx.heightAt));
-    dark.noGrass();
     (ctx.gardenHedges ??= []).push(...tombShrubs(tomb.position.y));
     for (const f of PARK_FOUNTAINS) {
       const basin = site(f.name, f.x, f.z, 0, solid(f.x, f.z, f.hedge ? f.hedge.r + f.hedge.wide / 2 - 0.1 : f.r, 24), (p, drop) => buildParkFountain(THREE, p, drop, f));
@@ -157,10 +158,14 @@ export default {
     try { await addCoasters(ctx, sites); } catch (err) { console.error('[landmarks-city] no roller coasters', err); }
     addLibraryLawn(ctx, sites);
     addWaterPlay(ctx, sites);
+    addRoseChannel(ctx, dark);
+    dark.noGrass();
     addVasaplatsen(ctx, sites);
+    const ericsson = addJohnEricsson(ctx, sites);
     addFogelbergTower(ctx, sites);
     addMilestone(ctx, sites);
     addLisebergBridge(ctx, site);
+    sites.noGrass();
     // They join the street lamps (halo, and real light near the rider) once sky-hung-lamps.js has made its list.
     ctx.onUpdate(() => {
       if (!lights.length || ctx.stats.hungLamps === undefined) return;
@@ -186,6 +191,7 @@ export default {
       park.add(statue(THREE, mat, figures.wrestlers, [wrestlersAt(ctx.heightAt)], '#7d9c8d'));
       for (const [name, places] of TOMB_BRONZES) tomb.add(statue(THREE, dark.mat, figures[name], places, '#66857a', UNLIT));
       karl.add(statue(THREE, mat, figures.mask, MASKS, '#82bda9'));
+      for (const [name, places] of ERICSSON_BRONZES) ericsson.add(statue(THREE, mat, figures[name], places, '#56665a', UNLIT));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
     ctx.stats.landmarksCity = group.children.length;
 

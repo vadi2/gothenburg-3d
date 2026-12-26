@@ -555,7 +555,11 @@ export function groundSurface(ctx, material, wild) {
           stone *= 1.0 - side * smoothstep(0.05, 0.12, holds);
         }
         if (stone * natural > 0.0) {
-          grass = mix(grass, rock(p, px, py, near, mid, rockTilt), stone);
+          vec3 bed = rock(p, px, py, near, mid, rockTilt);
+          // Steeper than the ice left it (from about 42 degrees, in full at 57): blasted or broken off, dark and brown, with rust where water runs down.
+          float broken = smoothstep(0.26, 0.46, slope);
+          bed = mix(bed, mix(bed * vec3(0.66, 0.61, 0.54), vec3(0.17, 0.115, 0.07), smoothstep(0.1, 0.24, mid.b + near.g * 0.3) * 0.45), broken);
+          grass = mix(grass, bed, stone);
           rockTilt *= stone * natural;
           if (stone * natural > 0.5) groundPhoto = G_ROCK;
         }
@@ -568,7 +572,7 @@ export function groundSurface(ctx, material, wild) {
         soaks = natural * (1.0 - stone);
         diffuseColor.rgb = mix(base * (1.0 + grain * 0.35), grass, natural);
         if (photoOn > 0.0 && groundPhotoOn > 0.0 && max(dot(px, px), dot(py, py)) < 0.12) { // from 0.35 m per pixel nothing is left of it
-          ${wild ? '' : 'if (natural < 0.5) { groundPhoto = G_GRAVEL; if (vColor.b > 0.25 && (vColor.r < 0.65 || vColor.r > 0.96)) groundPhotoOn = 0.0; } // street-surfaces.js paves the squares and the yards with setts'}
+          ${wild ? '' : 'if (natural < 0.5) { groundPhoto = G_GRAVEL; if (vColor.b > 0.25 && (vColor.r < 0.65 || vColor.r > 0.96 || abs(vColor.r - 0.86) < 0.01)) groundPhotoOn = 0.0; /* 0.86: asphalt in yards */ } // street-surfaces.js paves the squares and the yards with setts'}
           skin = groundPick(groundPhoto, groundPhotoAt, alongStreets(px), alongStreets(py));
           groundPhotoOn *= photoOn * groundReady(groundPhoto);
           // The rocks here are greyer than the one in the picture, and so are the fallen leaves.

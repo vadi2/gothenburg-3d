@@ -108,6 +108,7 @@ python3 -I pipeline/crowns.py data-raw public/data           # evergreens and wo
 python3 -I pipeline/beyond_edge_green.py data-raw public/data # lawns, pitches, allotments, woods and trees just beyond the edge of the map; after crowns.py
 python3 -I pipeline/pitches.py data-raw public/data          # sports pitches: the game, the surface and how they lie
 python3 -I pipeline/golf_bunkers.py data-raw public/data     # the golf course's bunkers where the aerial photo shows their sand
+python3 -I pipeline/far_pitches.py public/data               # after pitches.py: those beyond the city's streets
 python3 -I pipeline/golf_grounds.py public/data              # its greens, fairways and tees, mown round those bunkers (after pitches.py)
 python3 -I pipeline/grave_quarters.py data-raw public/data # which quarters of the cemeteries have framed graves, and gravel instead of lawn, from the aerial photo
 python3 -I pipeline/gardens.py public/data                   # the southern end of Heden, the yard of Öster om Heden, the square and beds round the mirror pool
@@ -138,8 +139,9 @@ python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and 
 python3 -I pipeline/far_streets.py data-raw public/data      # only the lines of the small streets there, without making the rest again
 python3 -I pipeline/far_lanes.py public/data                # its small streets, for the garages there
 python3 -I pipeline/outer_woods.py data-raw public/data      # adds the woods no map has (tall, close trees on the photo), and says which are pine and spruce and which oak and birch; after build_outskirts.py
-python3 -I pipeline/far_cemeteries.py data-raw public/data   # Kviberg's and Nya Varvet's cemeteries, beyond the city's streets: paths, hedges and trees from the survey, rows of graves from the aerial photo
+python3 -I pipeline/far_cemeteries.py data-raw public/data   # Kviberg's, Nya Varvet's and Backa's cemeteries, beyond the city's streets: paths, hedges, walls and trees from the survey, rows of graves from the aerial photo
 python3 -I pipeline/far_parks.py data-raw public/data        # after build_terrain.py, build_outskirts.py and basins.py: ponds and lakes beyond the city's streets, level and with their shores, and the golf course at Hökälla
+python3 -I pipeline/far_trees.py data-raw public/data        # the trees out there that stand outside woods, from the city's survey and seen from space; after every script that changes houses beyond the edge too
 ```
 The game loads small binary copies (`public/data/*.bin`); `npm run build` and `npm run dev` make those of the map layers when they start, with `pipeline/pack.py`.
 

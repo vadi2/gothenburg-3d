@@ -27,7 +27,7 @@ const LIMITS = {
   'thing inside another': 0, 'post in a guard rail': 0, 'thing on a track': 0, 'masts side by side': 2,
   'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'house above the ground': 0, 'building in the water': 0, 'buildings overlap': 7,
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
-  'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
+  'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0, 'pole over the water': 0,
   'lamp on the kerb': 30, 'mast on the kerb': 21, // or up to 0.6 m into the street. 17 and 11 on 25 December: a wall or another carriageway right behind them, or a track
   'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'tree in a cutting': 0, 'far tree where one rides': 0, 'tree crown in a house': 14, // 4 on 26 December: stems by the parking deck at (704, 2338), which is drawn 1.8 m narrower than the map has it
   'stop on a street': 0, 'mast on a street': 0,
@@ -40,6 +40,7 @@ const LIMITS = {
   'tall grass on paving': 0, 'place without its tall grass': 0, // 597 on 25 December
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 16, // narrow streets without a pavement
+  'shop in a closed yard': 0, 'shop beside a motorway': 0, // 34 and 1 on 26 December
   'plants before a shop door': 0, 'table or stand in a shop door': 0, 'house before a shop name': 0, // what a house's look draws on its walls the shops know (src/buildings/overhangs.js); if something else of yours came in between, add the shop's point to HUNG in src/features/shops/catalog.js
   'shop front that does not know its windows': 160, // 134 on 25 December, on halls and stations built elsewhere: see endFronts in shops.js
   'thing in front of a door': 6, // within 1.3 m of it
@@ -183,6 +184,10 @@ try {
         if (hit === 'building') list.push([`${kind} inside a building`, x, z]);
         else if (hit === 'water') list.push([`${kind} in the water`, x, z]);
         else if (hit === 'terrace') list.push(['thing inside a terrace', x, z, kind]);
+        if ((kind === 'signal' || kind === 'sign') && ctx.bridges.inWater(x, z)) { // blockedAt, which inside() asks, lets riders half a metre past the railing and round the end of a bridge
+          const on = ctx.bridges.deckAt(x, z, Infinity);
+          if (!on?.drawn && !on?.wedge) list.push(['pole over the water', x, z, kind]);
+        }
         if (item.kerb) { // parked along a street: both ends right at its kerb, so that there is room to pass and it blocks no other street
           for (const e of [-2, 2]) {
             const q = ctx.nearestRoad(x + Math.sin(item.rot) * e, z + Math.cos(item.rot) * e, 8, isStreet), inset = q ? q.seg.width / 2 - q.dist : 0;
@@ -222,6 +227,20 @@ try {
         if (edge.some(([x, z]) => ctx.blockedAt(x, z)?.kind === 'building')) list.push(['terrace into a wall', s.x, s.z, s.type]);
       }
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
+      if (!s.indoor) {
+        const way = (g) => g.level >= 0 && g.cls !== 'motorway' && g.cls !== 'trunk', lanes = ctx.nearestRoad(...at(2), 18, (g) => g.level >= 0);
+        if (lanes && !way(lanes.seg)) list.push(['shop beside a motorway', s.x, s.z, s.name]);
+        // Walk outwards from its door, half a metre at a time, until there is a street or path. Its own terrace is no wall.
+        const wall = (x, z) => { const c = ctx.blockedAt(x, z); return c && !(c.kind === 'terrace' && c.data === s); };
+        const cells = [[0, 0]], seen = new Set(['0,0']), [x, z] = at(2.2);
+        let out = false;
+        for (let k = 0; k < cells.length && !out; k++) {
+          const [i, j] = cells[k];
+          out = !!ctx.nearestRoad(x + i / 2, z + j / 2, 0.8, way);
+          for (const [u, v] of out ? [] : [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) if (!seen.has(`${u},${v}`) && !wall(x + u / 2, z + v / 2)) { seen.add(`${u},${v}`); cells.push([u, v]); }
+        }
+        if (!out) list.push(['shop in a closed yard', s.x, s.z, `${s.name}, ${cells.length / 4} m²`]);
+      }
       for (const d of [1, 2]) if (!s.indoor && ctx.postAt(s.x + s.nz * s.door + s.nx * d, s.z - s.nx * s.door + s.nz * d, 0.3)?.kind === 'planting') { list.push(['plants before a shop door', s.x, s.z, `${s.type}, ${d} m`]); break; }
       for (const d of [0.5, 0.8, 1.1]) if (!s.indoor && !s.terrace) {
         const what = ctx.postAt(s.x + s.nz * s.door + s.nx * d, s.z - s.nx * s.door + s.nz * d, 0.35)?.kind;

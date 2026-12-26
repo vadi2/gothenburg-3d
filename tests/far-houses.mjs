@@ -1,6 +1,6 @@
 // The houses beyond the height grid of the city (public/data/far-houses.json): without a browser, in a few seconds.
 // Usage: node tests/far-houses.mjs
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';
 
@@ -9,7 +9,7 @@ const { settleHeights } = await import('../src/buildings/classify.js');
 const { extruder } = await import('../src/buildings/extrude.js');
 const HOUSES = (await Promise.all(['eastern-estates', 'gamlestaden-north', 'kviberg-west', 'marieholm', 'kviberg', 'kortedala', 'utby', 'kviberg-tram', 'kvibergshusen'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // terrain.js, which it imports, asks for import.meta.env
-const { read: unpack, placeHouses } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { read: unpack, placeHouses, withHedges } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { inflate } = await import('../src/core/unpack.js');
 const { distSqToSegment, flatToXZArray, pointInRing, ringBounds } = await import('../src/core/geo.js');
 const { DECK, ROWS, WAYS, YARDS } = await import('../src/yards/far-yards-plan.js');
@@ -49,6 +49,20 @@ const doubled = houses.filter((b, i) => b.c !== 'annexe' && houses.some((a, j) =
 check(!doubled.length, `no house stands there twice${doubled.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < (near(boxMiddle(b.r[0]), TALLEST) ? 450 : 440)));
 check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, the boiler house up to 45${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
+
+// A place of pipeline/western_villas.py is four files: what is asked for, its houses, those in far-houses.json, and the ground here without plain boxes and hedges made up
+const PLACES = 'pipeline/far/', places = existsSync(PLACES) ? readdirSync(PLACES).filter((f) => f.endsWith('.json') && !f.endsWith('-houses.json')).map((f) => f.slice(0, -5)) : [];
+const shapes = new Set(houses.map((b) => String(b.r[0]))), unfinished = places.filter((p) => {
+  const list = `${PLACES}${p}-houses.json`, ground = `src/yards/far/${p}.js`;
+  return !existsSync(list) || !JSON.parse(readFileSync(list, 'utf8')).every((b) => shapes.has(String(b.r))) || !existsSync(ground) || !/BUILT/.test(readFileSync(ground, 'utf8')) || !/HEDGED/.test(readFileSync(ground, 'utf8'));
+});
+check(!unfinished.length, `each of the ${places.length} places in ${PLACES} has its houses in far-houses.json and its boxes and hedges in src/yards/far/${unfinished.map((p) => ` ${p}`)}`);
+const inLists = new Set(['pipeline/', PLACES].flatMap((d) => existsSync(d) ? readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(d + f, 'utf8'))) : []).filter(Array.isArray).flat().map((b) => String(b?.r)));
+const asked = places.flatMap((p) => JSON.parse(readFileSync(`${PLACES}${p}.json`, 'utf8')).boxes), stale = houses.filter((b) => { const [x, z] = boxMiddle(b.r[0]); return asked.some(([x0, z0, x1, z1]) => x > x0 + 3 && x < x1 - 3 && z > z0 + 3 && z < z1 - 3) && !inLists.has(String(b.r[0])); });
+check(!stale.length, `and no house stands there that is in none of the lists${stale.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
+const strip = { x0: 0, z0: 0, unit: 0.5, streets: 3, way: { kind: Uint8Array.of(11, 7, 11), count: Uint8Array.of(2, 3, 2), x: Uint16Array.of(20, 30, 20, 30, 40, 200, 210), z: Uint16Array.of(20, 20, 24, 24, 24, 20, 20) } };
+const hedged = withHedges(strip, [[[12, 12], [14, 12]]], [[0, 0, 50, 50]]);
+check(hedged.streets === 3 && String(hedged.way.kind) === '7,11,11' && String(hedged.way.count) === '3,2,2' && String(hedged.way.x) === '20,30,40,200,210,24,28' && strip.streets === 3, 'where the real hedges are known none is made up; streets and the hedges elsewhere stay');
 
 // A ridge that turns with a house runs over its middle: from one bend to the next both long walls stand as far from it as the look says, all but a few where the wall has a small step
 const wallAt = (ring, x, y, dx, dy) => Math.min(...ring.flatMap((px, i) => {
@@ -190,6 +204,10 @@ const inHouse = (x, z) => everyHouse.some((h) => x > h.minx && x < h.maxx && z >
 const ground = [...laid.YARDS, ...laid.GRAVEL, ...[...laid.COURTS, ...laid.PAVED].map(([, ...rings]) => rings)];
 const unread = laid.COURTS.filter(([colour]) => !/^#[0-9a-f]{6}$/.test(colour)).map(([colour]) => ` ${colour}`);
 check(!unread.length, `the colour of each of the ${laid.COURTS.length} courts can be read, as it says which photographed ground lies there (court-photos.js)${unread}`);
+const { BESIDE } = await vite.ssrLoadModule('/src/features/pitches.js'), { pitches } = JSON.parse(readFileSync('public/data/pitches.json'));
+const afar = pitches.filter((p) => p[8] === 1).map((p) => [p[0] / 10, -p[1] / 10]), drawn = [...laid.COURTS, ...BESIDE.filter(([surface, ring]) => surface !== 'roughgrass' && ring)].map(([, ring]) => ring.flat());
+const coveredTwice = afar.filter(([x, z]) => drawn.some((ring) => pointInRing(x, z, ring)));
+check(afar.length > 150 && !coveredTwice.length, `none of the ${afar.length} pitches laid 1 dm above the ground, most of them by far_pitches.py, lies on a court that is drawn already${coveredTwice.map((p) => ` ${p}`)}`);
 const own = baysOf(far('ROWS')), older = baysOf([...ROWS, ...farSouth.ROWS, ...FLATS_ROWS, ...HILL_ROWS, ...DEALER_ROWS, ...kortedala.ROWS, ...kortedala.TOWER_ROWS, ...KVIBERG_ROWS, ...WORKS_ROWS, ...VARVET_ROWS, ...SCHOOL_ROWS, ...TYNNERED_ROWS, ...BAYS, ...UTBY_ROWS]);
 const parkedTwice = own.filter((a) => older.some((b) => Math.hypot(a.x - b.x, a.z - b.z) < 2.2)).map((b) => ` twice: ${Math.round(b.x)},${Math.round(b.z)}`);
 const narrow = (rows) => rows.filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; }).map((r) => ` narrow: ${r[0]},${r[1]}`);
