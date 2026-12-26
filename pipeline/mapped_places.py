@@ -33,6 +33,7 @@ from far_houses import lists
 LEAST, HOME, FLATS = 12, 60, 260            # m2: smaller outlines are left out; from HOME a house; from FLATS one with more than one home in it
 KERB = 0.1                                  # m: how far a drive runs into the street as it is drawn
 REACH, DRIVE, PATH = 45, 3.0, 1.3           # m: the longest path or drive; how wide each is
+FAR, GATE, DOOR = 120, 5, 2.5               # m: how far off the street of a lonely house may be; what is free before a gate, and before a door
 WIDE = {"living_street": "living_street", "residential": "residential", "service": "service", "unclassified": "unclassified", "tertiary": "tertiary"}  # streets with houses on them, and how wide they are drawn
 CLAY, DARK, FELT = ["#9a5b45", "#8f5340", "#7c4a3c", "#a0624a"], ["#4d4c4d", "#5b524c", "#55565a"], ["#3f4143", "#4b4a48", "#5a5b5c"]
 SLABS, LOOSE = ["#a5a199", "#b3aea4", "#98938b"], 0.35  # colours of slabs; so many drives are of gravel
@@ -169,20 +170,20 @@ class Place:
             print("seen, but not found:", *left)
         return out
 
-    def street(self, shape, name=None, foot=False):
+    def street(self, shape, name=None, foot=False, reach=REACH):
         """The nearest street, its middle and half its width: the one of that name, if it runs past; with `foot` a path will do."""
         best = None
         for kind, called, line, half in self.streets + [("path", None, line, (WALK if paved else TRAIL) / 2) for paved, line in self.walks if foot]:
             far = line.distance(shape) - half
             count = far + (12 if kind == "tertiary" else 0) - (40 if name and called == name else 0)
-            if far < REACH and (best is None or count < best[0]):
+            if far < reach and (best is None or count < best[0]):
                 best = count, line, half
         return best and best[1:]
 
     def laid(self, start, out, line, half, wide, blocked):
         """A way from a wall, whose way out is `out`, to the street: straight on, else after a bend; or None. Its line and its outline."""
         start = np.array(start)
-        for first in (REACH, 1.5, 3, 5):
+        for first in (REACH, 1.5, 3, 5, 8, 12):
             bend = start + out * first
             if first == REACH:
                 hit = shapely.LineString([start, bend]).intersection(line.buffer(half - KERB))
@@ -238,14 +239,18 @@ def lay_out(place):
         for (x0, z0, x1, z1), more in place.asked.get("looks", []):
             if x0 <= middle.x < x1 and z0 <= -middle.y < z1:
                 said.update(more)
-        small = area < HOME and not address[0] and row["class"] not in ("detached", "house", "terrace", "apartments")
+        hut = row["class"] in ("garage", "garages", "shed", "outbuilding", "shelter", "greenhouse")
+        small = area < (FLATS if hut else HOME) and not address[0] and row["class"] not in ("detached", "house", "terrace", "apartments")
         said = {**(said.get("small", {}) if small else {k: v for k, v in said.items() if k != "small"}), **hand}
         long, wide = place.size(shape)
         row_of = row["class"] == "garages" and said.get("c", "garages") == "garages"
         works = area >= HOME and any(p.contains(middle) for p in place.works)
         school = next((t["amenity"] for t, p in place.schools if area >= HOME and p.contains(middle)), "kindergarten" if row["class"] == "kindergarten" else None)
-        flats = not small and not row_of and not works and not school and (area >= FLATS or row["class"] in ("apartments", "terrace") or said.get("c") in ("apartments", "terrace"))
-        near = place.street(shape, address[0], flats)
+        flats = not small and not row_of and not works and not school and (area >= FLATS and row["class"] not in ("detached", "house") or row["class"] in ("apartments", "terrace") or said.get("c") in ("apartments", "terrace"))
+        near = place.street(shape, address[0], flats) or place.street(shape, address[0], True, FAR)
+        targets = [t for t in (near, place.street(shape, None, True)) if t]  # where no way leads to the street, one to a footpath may
+        others = [houses[k][0] for k in solid.query(shape, predicate="dwithin", distance=GATE + 1) if k != n]
+        open_to = lambda p, out, room: not any(o.intersects(shapely.LineString([p + out * 0.1, p + out * room])) for o in others)
         ring = np.round(np.array(shapely.geometry.polygon.orient(shape).exterior.coords)[:-1] * 10).astype(int)
         corners = [place.ground(*p) for p in ring / 10]
         low, high = min(corners), max(corners)
@@ -276,51 +281,44 @@ def lay_out(place):
         if b["rs"] != "gabled":
             b.pop("gables", None), b.pop("attic", None)
         # An uphill wall would drown where the ground falls by more than the walls stand up from it: then it is higher
-        need = high + (1.9 if small else 2.5) - low - heights.lift(low, high, b["h"] / 10, area)
-        b["h"] = max(b["h"], math.ceil(need * 10))
+        plain = small or row_of  # garages and sheds: the game raises them by a rule of their own, `low` in extrude.js
+        lifted = lambda h: (high - low) * 0.6 if plain else heights.lift(low, high, h / 10, area)
+        while low + lifted(b["h"]) + b["h"] / 10 < high + (1.9 if small else 2.2 if row_of else 2.5):
+            b["h"] += 1
         if near is not None and sides:
-            facing = sorted(sides, key=lambda w: -toward(w, foot) * 6 + near[0].distance(shapely.Point(w[0])) * 0.25 - min(w[2], 8) * 0.12)
+            facing = sorted(sides, key=lambda w: -toward(w, foot) * 6 + near[0].distance(shapely.Point(w[0])) * 0.25 - min(w[2], 8) * 0.12 + (0 if open_to(w[0], w[1], GATE) else 20))
             if b["c"] == "garages":
-                gate = max(facing, key=lambda w: w[2] * (0.6 + toward(w, foot)))
+                gate = max(facing, key=lambda w: w[2] * (0.6 + toward(w, foot)) * (1 if open_to(w[0], w[1], GATE) else 0.3))
                 b["way"] = round(math.degrees(math.atan2(gate[1][1], gate[1][0]))) % 360
                 room = near[0].distance(shapely.Point(gate[0])) - near[1]
                 drives.append((shapely.Polygon([gate[3], gate[4], gate[4] + gate[1] * min(room + 1, APRON), gate[3] + gate[1] * min(room + 1, APRON)]), 1))
                 if room > APRON and (laid := place.laid(gate[0], gate[1], *near, 4, blocked)):
                     drives.append((laid[1], 1))
             elif b["c"] == "garage" and not said.get("nodrive"):
-                gate = facing[0] if area > 32 or len(facing) < 2 else min((w for w in facing if toward(w, foot) > 0.3), key=lambda w: w[2] + 4 * (1 - toward(w, foot)), default=facing[0])
-                wide = min(5.6, gate[2] - 0.4)
+                first = facing[0] if area > 32 or len(facing) < 2 else min((w for w in facing if toward(w, foot) > 0.3 and open_to(w[0], w[1], GATE)), key=lambda w: w[2] + 4 * (1 - toward(w, foot)), default=facing[0])
+                ways = [(w, laid) for w in [first, *(w for w in facing if w is not first and open_to(w[0], w[1], GATE))] for room in (max(2.4, min(5.6, w[2] - 0.4)), 2.4) for t in targets[:1] if (laid := place.laid(w[0], w[1], *t, room, blocked))]
+                gate, laid = ways[0] if ways else (first, None)
                 b["way"] = round(math.degrees(math.atan2(gate[1][1], gate[1][0]))) % 360
-                laid = place.laid(gate[0], gate[1], *near, max(2.4, wide), blocked) or place.laid(gate[0], gate[1], *near, 2.4, blocked)
                 if laid:
                     drives.append((laid[1], lot.random()))
             elif (flats or works or school) and not said.get("nodoor"):
-                front = max(sides, key=lambda w: w[2] * (0.35 + max(0, toward(w, foot))))
+                front = max(sides, key=lambda w: w[2] * (0.35 + max(0, toward(w, foot))) * (1 if open_to(w[0], w[1], DOOR) else 0.3))
                 many = max(1, round(front[2] / STAIRS))
-                b["doors"] = []
-                for i in range(many):
-                    door = front[3] + (front[4] - front[3]) * (i + 0.5) / many
-                    b["doors"] += [round(float(door[0]), 1), round(float(-door[1]), 1)]
-                    if laid := place.laid(door, front[1], *near, PATH + 0.4, blocked):
-                        paths.append((laid[1], 1 - lot.random() * (1 - LOOSE)))
+                doors = [front[3] + (front[4] - front[3]) * (i + 0.5) / many for i in range(many)]
+                led = [(d, laid) for d in doors if (laid := next(filter(None, (place.laid(d, front[1], *t, PATH + 0.4, blocked) for t in targets)), None))]
+                paths += [(laid[1], 1 - lot.random() * (1 - LOOSE)) for _, laid in led]
+                b["doors"] = [round(float(v), 1) for d in ([d for d, _ in led] or [doors[many // 2]]) for v in (d[0], -d[1])]
             elif not small and not said.get("nodoor"):
-                for w in facing[:3]:
-                    if toward(w, foot) < 0.1:
-                        break
-                    along = lot.uniform(0.3, 0.7)
-                    door = w[3] + (w[4] - w[3]) * along
-                    laid = place.laid(door, w[1], *near, PATH, blocked)
-                    if laid:
-                        paths.append((laid[1], lot.random()))
-                    if laid or w is facing[0]:
-                        front = w, door
-                    if laid:
-                        break
-                else:
-                    front = facing[0], facing[0][3] + (facing[0][4] - facing[0][3]) * 0.4
+                spots = [(w, w[3] + (w[4] - w[3]) * lot.uniform(0.3, 0.7)) for w in facing]
+                spots = [(w, door) for w, door in spots if open_to(door, w[1], DOOR)] or spots
+                ways = ((w, door, laid) for t in targets for w, door in spots if (laid := place.laid(door, w[1], *t, PATH, blocked)))
+                found = next(ways, None)
+                front = found[:2] if found else spots[0]
+                if found:
+                    paths.append((found[2][1], lot.random()))
                 b["doors"] = [round(float(v), 1) for v in (front[1][0], -front[1][1])]
-                back = min(sides, key=lambda w: float(np.dot(w[1], front[0][1])) - min(w[2], 6) * 0.02)
-                if float(np.dot(back[1], front[0][1])) < -0.7:
+                back = min(sides, key=lambda w: float(np.dot(w[1], front[0][1])) - min(w[2], 6) * 0.02 + (0 if open_to(w[0], w[1], DOOR) else 0.6))
+                if float(np.dot(back[1], front[0][1])) < -0.7 and open_to(back[0], back[1], DOOR):
                     spot = back[3] + (back[4] - back[3]) * lot.uniform(0.35, 0.65)
                     b["doors"] += [round(float(spot[0]), 1), round(float(-spot[1]), 1)]
         if b["c"] == "detached":
@@ -351,7 +349,12 @@ def hedges(place, rows, free):
         ways += [(list(STREETS).index(WIDE[kind]), False, line) for kind, _, line, _ in place.streets]
     found, _, _ = gardens(table, pd.DataFrame({"geometry": [place.area], "class": ["residential"]}), place.green(x0, -y1, x1, -y0), ways, place.area)
     free = shapely.union(free, place.green(x0, -y1, x1, -y0).boundary.buffer(1.5))  # the wood is kept in squares: no hedge follows their edges
-    return [p for h in found for p in shapely.get_parts(h.difference(free)) if p.length > 2.5]
+    kept = []
+    for line in sorted((p for h in found for p in shapely.get_parts(h.difference(free))), key=lambda p: -p.length):
+        for part in shapely.get_parts(line.difference(shapely.union_all([k.buffer(0.9) for k in kept if k.distance(line) < 1]))):  # two gardens share one hedge
+            if part.length > 2.5:
+                kept.append(part)
+    return kept
 
 
 def asphalt(place, drives, solid):
@@ -455,7 +458,7 @@ def write(place, rows, drives, paths, left=shapely.Polygon(), script="mapped_pla
     closed = solid if left.is_empty else shapely.union(solid, left)
     tar, yards, trails = asphalt(place, [shape for shape, lot in drives if lot >= LOOSE], closed)
     gravel = [shape.difference(tar) for shape, lot in drives if lot < LOOSE]
-    laid = shapely.union_all([tar, *gravel])
+    laid = shapely.union_all([tar, *gravel, *trails])
     gravel += trails
     slabs = []
     for shape, lot in paths:
@@ -475,9 +478,9 @@ def write(place, rows, drives, paths, left=shapely.Polygon(), script="mapped_pla
     place.path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
     short = lambda points: "[" + ",".join(f"[{x:.1f},{-y:.1f}]".replace(".0,", ",").replace(".0]", "]") for x, y in points) + "]"
     rings = lambda p: "[" + ",".join(short(r.coords[:-1]) for r in (p.exterior, *p.interiors)) + "]"
-    lines, cars = hedges(place, rows, shapely.union(laid.buffer(0.7), left)), bays(place, closed)
-    fallen = felled(place, shapely.union_all([tar, *gravel, *[p for _, p in slabs]]).buffer(0.4))
     courts, play = grounds(place, closed)
+    lines, cars = hedges(place, rows, shapely.union(shapely.union_all([laid, *[p for _, p in courts]]).buffer(0.7), left)), bays(place, closed)
+    fallen = felled(place, shapely.union_all([tar, *gravel, *[p for _, p in slabs]]).buffer(0.4))
     many = lambda items: "".join(f"  {item},\n" for item in items)
     (HERE.parent / f"src/yards/far/{name}.js").write_text(
         f"// Drives, paths to the doors, car parks{', small streets' if place.asked.get('streets') else ''} and hedges, {place.asked.get('about', name)}: car parks, walks and streets as in OpenStreetMap, the rest made up between them and the houses.\n"
