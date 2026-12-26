@@ -3,7 +3,7 @@
 import { MODERN, PLAIN, F_RAISED, DOOR_SHIFT, HOME } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 
-const N = 8, LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT); // flat pieces to a half circle, an even number: the door takes the two in the middle
+const BACK = 0.35, N = 8, LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT); // flat pieces to a half circle, an even number: the door takes the two in the middle
 
 /** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres, `ground(s)`: how far the ground lies over `base` at a part of it.
  * `solid` gets the outline [x, z, ...] of each tower, `entrances` the place x, z of its door. Draws those of the towers that stand on it. */
@@ -19,6 +19,9 @@ export function dressRounds(t, { at, r, wall, glass, door, lid }, { ax, ay, ux, 
     const face = (k) => { const a = ((k + 0.5) / N) * Math.PI, u = -Math.cos(a), o = Math.sin(a); t.setNormal(ux * u + nx * o, 0, -(uy * u + ny * o)); };
     const strip = (from, upto, y0, y1, q) => { for (let k = from; k < upto; k++) { face(k); rim(k, q, y0); rim(k + 1, q, y0); rim(k + 1, q, y1); rim(k, q, y1); t.quad(); } };
     const disc = (q, h, up) => { t.setNormal(0, up, 0); for (let k = 0; k < N; k += 2) { const p = [k, k + 1, k + 2]; if (up < 0) p.reverse(); for (const i of p) rim(i, q, h); rim(N / 2, 0, h); t.quad(); } };
+    // Where the wall bends away beside the tower, its edge would end in the air: both go on for BACK metres behind the wall's line.
+    const point = (u, o, h) => t.vert(ax + ux * (s + u) + nx * o, base + h, -(ay + uy * (s + u) + ny * o), 0, 0, 1, 1);
+    const sides = (q, y0, y1) => { for (const [u, o0, o1] of [[-q, -BACK, 0], [q, 0, -BACK]]) { const e = Math.sign(u); t.setNormal(ux * e, 0, -uy * e); point(u, o0, y0); point(u, o1, y0); point(u, o1, y1); point(u, o0, y1); t.quad(); } };
     const panes = (from, upto, y0, y1, luck) => {
       t.setColor(cap.set(glass)); t.setFac(MODERN, luck, 2, LAMPLIT);
       const H = y1 - y0, W = (upto - from) * 1.35;
@@ -27,8 +30,9 @@ export function dressRounds(t, { at, r, wall, glass, door, lid }, { ax, ay, ux, 
     if (!from) solid.push(Array.from({ length: N + 1 }, (_, k) => spot(k, r)).flat());
     if (!from) entrances.push(...spot(N / 2, r));
     const low = Math.min(ground(Math.max(0, s - r) / L), ground(Math.min(L, s + r) / L)), sill = ground(s / L) + 0.05;
-    paint(wall); strip(0, N, from ? low + from : low - 1, top, r);
-    paint(lid); disc(r + 0.12, top, 1); strip(0, N, top - 0.22, top, r + 0.12); disc(r + 0.12, top - 0.22, -1);
+    paint(wall); const foot = from ? low + from : low - 1; strip(0, N, foot, top, r); sides(r, foot, top);
+    paint(lid); disc(r + 0.12, top, 1); strip(0, N, top - 0.22, top, r + 0.12); disc(r + 0.12, top - 0.22, -1); sides(r + 0.12, top - 0.22, top);
+    t.setNormal(0, 1, 0); for (const [u, o] of [[-1, 0], [1, 0], [1, -BACK], [-1, -BACK]]) point(u * (r + 0.12), o, top); t.quad();
     for (let f = 1; f < floors; f++) { const y = f * fh - 0.35; if (y > sill + Math.max(2.6, from + 0.3)) panes(1, N - 1, y, y + 1.15, Math.floor(hash01(x * 1.7 + y * 3.1 + f) * 254)); }
     if (from) continue;
     paint(door); strip(N / 2 - 1, N / 2 + 1, sill, sill + 2.15, r + 0.015);
@@ -36,7 +40,7 @@ export function dressRounds(t, { at, r, wall, glass, door, lid }, { ax, ay, ux, 
     paint(lid);
     // The canopy, a plate from the tower outwards.
     const w = 1.5, y0 = sill + 2.35, y1 = y0 + 0.14, d0 = r * 0.7, d1 = r + 1.1;
-    const p = (u, o, h) => t.vert(ax + ux * (s + u) + nx * o, base + h, -(ay + uy * (s + u) + ny * o), 0, 0, 1, 1);
+    const p = point;
     t.setNormal(nx, 0, -ny); p(-w, d1, y0); p(w, d1, y0); p(w, d1, y1); p(-w, d1, y1); t.quad();
     t.setNormal(ux, 0, -uy); p(w, d1, y0); p(w, d0, y0); p(w, d0, y1); p(w, d1, y1); t.quad();
     t.setNormal(-ux, 0, uy); p(-w, d0, y0); p(-w, d1, y0); p(-w, d1, y1); p(-w, d0, y1); t.quad();

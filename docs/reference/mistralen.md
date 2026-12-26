@@ -1,7 +1,7 @@
 # Mistralen, the western edge of Biskopsgården
 
 x -4960 to -4500, z -1500 to -1000. Until 26 December the game drew plain boxes here, and cut each bent slab into short straight pieces. Now it has 70 outlines of Overture Maps
-(`pipeline/beyond_edge.py`, strip `mistralen`; `pipeline/blocks/mistralen.py` for the towers), 17 carports, two garages and a shed from the city's base map (`pipeline/missing_houses.json`), and a look for all but the small sheds (`src/buildings/districts/mistralen.js`).
+(`pipeline/beyond_edge.py`, strip `mistralen`; `pipeline/blocks/mistralen.py` for the towers), 17 carports, two garages and a shed from the city's base map (`pipeline/missing_houses.json`), and a look for all but the carports and the small sheds (`src/buildings/districts/mistralen.js`).
 
 ## Seen in the aerial photos of 2021 and 2025
 
