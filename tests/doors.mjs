@@ -11,7 +11,8 @@ const HIGH = 1.1;     // m, as far down as steps reach (stepModel in attached.js
 const HANGING = 5;    // doors above that: 1 on 25 December, 129 before entrances were sunk to the ground
 const DEEP = 0.8, SUNK = 3; // m that a threshold may lie below the ground, and doors that lie deeper: 0 on 25 December, 306 before
 const DOORS = 42000;  // that there must be at least: a door left out does not hang either
-const LOWEST = 0.4, BURIED = 230; // share of a wall under 3 m that shows above the ground at its corners, and corners that show less: 186 on 25 December and room for new ground, 421 while the rule in extrude.js was not that of measure_heights.py
+const LOWEST = 0.4, BURIED = 215; // share of a wall under 3 m that shows above the ground at its corners, and corners that show less: 181 on 26 December and room for new ground, 1148 when sheds start at their lowest corner
+const TALL = 45;      // dm, from here on a house is not low
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { extruder } = await import('../src/buildings/extrude.js');
@@ -19,6 +20,12 @@ const packed = (name) => { const b = readFileSync(`public/data/${name}`); return
 const { heightAt } = terrainField(JSON.parse(readFileSync('public/data/terrain.json')), await packed('terrain.bin'), await packed('terrain-fine.bin'));
 const { buildings } = readLayer('buildings');
 settleHeights({ stats: {} }, buildings);
+// Where low houses have their walls: the shader also draws the cellar windows of tall houses as a floor under 3 m, and those may lie in the ground.
+const metre = (x, z) => `${Math.round(x)},${Math.round(z)}`, low = new Set();
+for (const b of buildings) if (b.h < TALL) for (const r of b.r) for (let i = 0; i < r.length; i += 2) {
+  const [x, y] = [r[i], r[i + 1]], k = (i + 2) % r.length, dx = r[k] - x, dy = r[k + 1] - y, n = Math.ceil(Math.hypot(dx, dy) / 10) || 1;
+  for (let j = 0; j < n; j++) for (const e of [-1, 0, 1]) for (const f of [-1, 0, 1]) low.add(metre((x + dx * j / n) / 10 + e, -(y + dy * j / n) / 10 + f));
+}
 const { tiles } = extruder.build({ THREE, heightAt, stats: {} }, buildings, new Map(), []);
 
 const HOUSES = new Set([LANDSHOVDING, STONE, LAMELLA, WOOD]), doors = new Map(), buried = new Map();
@@ -28,7 +35,7 @@ for (const { position: P, aWall: W, aFac: F } of tiles) {
     const u = (k) => W[(i + k) * 4] / 50, v = (k) => W[(i + k) * 4 + 1] / 50;
     if (u(3) !== u(0) || u(2) !== u(1) || Math.max(v(0), v(1)) > 0.5 || Math.min(v(2), v(3)) < 2) continue;
     const H = Math.abs(W[i * 4 + 3]) / 50;
-    if (H > 0.5 && H < 3) for (const k of [i, i + 1]) { const [x, y, z] = P.slice(k * 3, k * 3 + 3), shows = (y - W[k * 4 + 1] / 50 + H - heightAt(x, z)) / H; if (shows < LOWEST) buried.set(`${x.toFixed(1)},${z.toFixed(1)}`, { x, z, shows }); }
+    if (H > 0.5 && H < 3) for (const k of [i, i + 1]) { const [x, y, z] = P.slice(k * 3, k * 3 + 3), shows = (y - W[k * 4 + 1] / 50 + H - heightAt(x, z)) / H; if (shows < LOWEST && low.has(metre(x, z))) buried.set(`${x.toFixed(1)},${z.toFixed(1)}`, { x, z, shows }); }
     const style = F[i * 4] & 15, floors = F[i * 4 + 2], flags = F[i * 4 + 3], door = (flags >> DOOR_SHIFT) - 1;
     if (door < 0 || flags & F_RAISED || !HOUSES.has(style)) continue;
     // The shader's own sums: a wall is cut into bays, and the door fills one of them.
