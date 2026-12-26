@@ -177,7 +177,9 @@ export default {
 
   'What has improved here': 'Det här har förbättrats',
   Show: 'Visa',
-  'Show the nearest one': 'Visa den närmaste',
+  'Show the newest one': 'Visa den nyaste',
+  'Next ({i} of {n})': 'Nästa ({i} av {n})',
+  'Show the next one': 'Visa nästa',
   Hide: 'Dölj',
   'Hide the pins until your next visit': 'Dölj nålarna fram till nästa besök',
   '{n} improvements here, the latest: {title}': '{n} förbättringar här, den senaste: {title}',

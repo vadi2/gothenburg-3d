@@ -1,0 +1,10 @@
+# The last gaps north of z 5020 in Mölndal, x 2000 to 3000 (T59)
+
+Of what OpenStreetMap has there and the city's base map does not, these stand in the game since 26 December (`features/landmarks/vanortsgatan-station.js`, `sodra-porten-bridges.js`). Left out: huts and shelters under 60 m².
+
+| What | From open data | Guessed |
+|---|---|---|
+| Petrol station on Vänortsgatan (2609, 4637) | Outlines: OpenStreetMap. The city's aerial photo of 2021 (CC0): white roof over the pumps with a red edge and a gutter along the middle, a lower roof to the shop, sedum on the shop and on the higher part in the south-east, machines on the roof, a place for waste bins, a high thin sign in the east, asphalt all round. Heights by the length of the shadows, 1.4 times the height: 5.3 m over the pumps, the shop lower. | Walls, windows, the gate of the wash hall (that it is one), pumps, the board of the sign. No name and no brand. |
+| Bridges of Södra Porten (2985, 4522) | Lines: OpenStreetMap ("bridge") and the photo, with one white roof from the northern house over the middle one to the southern, and on over Flöjelbergsgatan. | Their level (that of the middle roof, 27 m above the sea), walls of glass between dark posts. |
+
+In that photo roofs lean 0.6 m to the east and 0.8 m to the south for every metre of height; what lies on the ground is within half a metre of the map.
