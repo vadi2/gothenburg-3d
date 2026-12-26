@@ -15,10 +15,10 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
  * { porch: colour, y, deep } is a roof of sheet on white posts along the front, `y` its edge at the wall, 0.2 m lower at the posts.
  * Instead of `fronts` a look can have `homes`, [{ line: [x0, y0, x1, y1], parts }], for homes that have to meet something else, as the terraces on the roof: the front of
  * each in metres east and north, in the way the wall runs, the house on the left; a wall takes the parts that lie on it.
- * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. Returns where the doors are, in metres along it; `solid` gets
+ * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `shut(s)`: another building stands right in front of that part of it, 0 to 1, a porch say: no door there. Returns where the doors are, in metres along it; `solid` gets
  * the outline [x, z, ...] of every box.
  */
-export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, ground }, solid) {
+export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, shut, ground }, solid) {
   const nx = uy, nz = ux, front = d.fronts?.find((f) => nx * f.to[0] - nz * f.to[1] > 0.8), doors = [];
   const placed = d.homes?.flatMap(({ line: [x0, y0, x1, y1], parts }) => {
     const s0 = (x0 - ax) * ux + (y0 - ay) * uy, s1 = (x1 - ax) * ux + (y1 - ay) * uy, far = Math.abs(((x0 + x1) / 2 - ax) * uy - ((y0 + y1) / 2 - ay) * ux);
@@ -79,7 +79,7 @@ export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, 
         else if (p.door) { paint(p.door, F_RAISED, luck(9), GARAGE_DOORS); flat(u0 + 0.35, u1 - 0.35, low(mid), p.h - 0.3, out + 0.02); }
         if (p.roof) { paint(p.roof); slab(r0, r1, p.h, p.h + 0.16, out + 0.25, off && off - 0.25); }
         solid.push([[u0, off], [u1, off], [u1, out], [u0, out]].flatMap(([u, o]) => [ax + ux * u + nx * o, -ay - uy * u + nz * o]));
-      } else {
+      } else if (!shut(mid / L)) {
         paint(d.white); flat(u0 - 0.09, u1 + 0.09, Math.min(0, g), g + (p.over ? 2.6 : 2.2), 0.04);
         paint(p.door, F_RAISED, luck(n)); flat(u0, u1, Math.min(0, g) + 0.03, g + 2.1, 0.05);
         if (p.glass) pane(u0 + 0.2, u1 - 0.2, g + 0.6, g + 1.9, 1, luck(n), 0.06);

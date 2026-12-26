@@ -76,6 +76,7 @@ import * as grimmeredGates from './grimmered-gates.js';
 import * as grimmeredSchool from './grimmered-school.js';
 import * as nyaVarvetEast from './nya-varvet-east.js';
 import * as hisingenFloors from './hisingen-floors.js';
+import * as hisingenWestSheds from './hisingen-west-sheds.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as guldhedenSingles from './guldheden-singles.js';
@@ -338,6 +339,7 @@ const DISTRICTS = [
   tynnered,
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
   easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
+  hisingenWestSheds, // as well
   grimmeredAnnexes,
   grimmeredSolar,
   grimmeredEstates,
