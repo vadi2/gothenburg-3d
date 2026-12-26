@@ -43,8 +43,8 @@ const terraceBox = (pitch) => terrace({ falls: EAST, pitch, overlook: 1 });
 const BALCONY = { cols: ['#a3a9a8', '#8f9696'], every: 3 };
 /** Light grey brick with a darker course at every floor, slate-coloured windows, balconies with bars; `felt`: colour of the flat roof, PLANTED for a green one. */
 const greyBrick = (felt, more) => fresh('#a8a9a5', '#737b7f', { brick: 1, overlook: 1, seed: 120, bands: { col: '#7f7f7c', from: -0.05, to: 0.03 }, felt, balcony: BALCONY, ...more });
-/** The two of the housing association Synvillan, 2017: dark brick, pale frames, a thin edge of grey sheet that hangs far out. */
-const darkBrick = (more) => fresh('#5c5a58', '#7b868c', { brick: 1, overlook: 1, seed: 30, balcony: BALCONY, ...more });
+/** The two of the housing association Synvillan, 2017: dark brick, pale frames, glass round the balconies, a thin edge of grey sheet that hangs far out. */
+const darkBrick = (more) => fresh('#5c5a58', '#7b868c', { brick: 1, overlook: 1, seed: 30, glazed: 1, balcony: BALCONY, ...more });
 const NEW_BLOCKS = Object.fromEntries(Object.entries(NEW_ROOFS).map(([name, works]) => [name,
   name.startsWith('kaDark') ? darkBrick({ roof: 'gabled', pitch: 0.05, ridge: ALONG, eaves: 0.6, sheet: '#515e66', soffit: '#8d979c', lights: 0, works })
     : greyBrick(name.startsWith('kaGreen') ? PLANTED : FELT, { works })]));
