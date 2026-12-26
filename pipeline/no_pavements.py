@@ -22,7 +22,7 @@ import pack
 from cycle_paths import Lines, line_of
 from street_access import ONLY_BUSES
 from street_setts import NOT_DRIVEN, heading, nearest_way
-from street_widths import EDGE
+from street_widths import EDGE, Kerbs
 
 PAVED = {"primary", "secondary", "tertiary", "residential", "unclassified"}  # KERBED in street-index.js
 LEFT, RIGHT, BARE = 1, 2, 4
@@ -73,7 +73,7 @@ class Survey:
     """What the city has measured beside its streets."""
 
     def __init__(self, kerbs, walls):
-        self.kerbs = Lines([line_of(g) for code, _, g in kerbs if str(code).startswith(EDGE)])
+        self.kerbs = Kerbs(kerbs)
         self.paths = Lines([line_of(g) for code, _, g in kerbs if not str(code).startswith(EDGE)])
         self.walls = Lines([line_of(g[1:] if kind in ("wall", "blocks") else g, 0.1)  # these two begin with their height
                             for d in walls.values() for kind, rows in d.items() if kind not in ("area", "look") for g in rows])
@@ -89,11 +89,12 @@ class Survey:
             kerb = self.kerbs.beside(mark, side, half + BEYOND)
             if kerb is None:
                 continue
-            out = side * (kerb - ON)
-            wall, path = (lines.beside((p.x - uy * out, p.y + ux * out, -uy, ux), side, WALK[1] + ON) for lines in (self.walls, self.paths))
+            past = -ON if self.kerbs.sure.beside(mark, side, half + BEYOND) == kerb else 0.1  # a kerb without a code is among the paths too: look past it
+            ahead = lambda lines, off: lines.beside((p.x - uy * side * (kerb + off), p.y + ux * side * (kerb + off), -uy, ux), side, WALK[1] - off)
+            wall, path = ahead(self.walls, -ON), ahead(self.paths, past)
             near += wall is not None and wall < TIGHT + ON
             far += wall is not None and wall >= TIGHT + ON
-            walks[k] = path is not None and path >= WALK[0] + ON and not (wall is not None and wall < TIGHT + ON)
+            walks[k] = path is not None and path + past >= WALK[0] and not (wall is not None and wall < TIGHT + ON)
         open_ = near < 3 or near < len(places) * 0.2 or near < 3 * far
         if open_ and not narrow or sum(walks) > len(places) * 0.3:
             return []

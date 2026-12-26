@@ -59,14 +59,16 @@ export function walkingArea(segments) {
   const grid = new Grid(20), streets = segments.filter((s) => s.t === 'road' && !s.tu && walkingOnly(s) && settStreet(s)), at = new Map(); // corner -> how many streets have it
   for (const { p } of streets) for (const k of new Set(corners(p))) at.set(k, (at.get(k) ?? 0) + 1);
   for (const s of streets) {
-    const xz = flatToXZArray(s.p), r = roadWidth(s) / 2, last = xz.length - 4, ks = corners(s.p), ends = (k) => at.get(k) === 1;
-    for (let i = 0; i <= last; i += 2) {
+    const xz = flatToXZArray(s.p), r = roadWidth(s) / 2, n = xz.length, ks = corners(s.p), tips = []; // its own ends: x, z and a point the street comes from
+    if (at.get(ks[0]) === 1) tips.push(xz.subarray(0, 4));
+    if (at.get(ks.at(-1)) === 1) tips.push([xz[n - 2], xz[n - 1], xz[n - 4], xz[n - 3]]);
+    for (let i = 0; i + 3 < n; i += 2) {
       const [ax, az, bx, bz] = xz.subarray(i, i + 4);
-      grid.insert([ax, az, bx, bz, r * r, i === 0 && ends(ks[0]), i === last && ends(ks.at(-1))], Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
+      grid.insert([ax, az, bx, bz, r * r, tips], Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
     }
   }
-  const before = (x, z, ax, az, bx, bz) => (x - ax) * (bx - ax) + (z - az) * (bz - az) < 0;
-  return (x, z) => grid.at(x, z).some(([ax, az, bx, bz, r2, first, last]) => distSqToSegment(x, z, ax, az, bx, bz) < r2 && !(first && before(x, z, ax, az, bx, bz)) && !(last && before(x, z, bx, bz, ax, az)));
+  const past = (x, z, r2) => ([ex, ez, fx, fz]) => (x - ex) * (fx - ex) + (z - ez) * (fz - ez) < 0 && (x - ex) ** 2 + (z - ez) ** 2 < r2;
+  return (x, z) => grid.at(x, z).some(([ax, az, bx, bz, r2, tips]) => distSqToSegment(x, z, ax, az, bx, bz) < r2 && !tips.some(past(x, z, r2)));
 }
 const corners = (p) => Array.from({ length: p.length / 2 }, (_, i) => `${p[2 * i]},${p[2 * i + 1]}`);
 
