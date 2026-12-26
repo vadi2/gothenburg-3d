@@ -39,7 +39,7 @@ Rebuilt 2019 to 2023. The fronts to Kungsgatan and the lower roof with its dorme
 
 ### Kungsgatan (seen in 2022, under cloud)
 - **The beige house** (96,293; 24 m wide, 13.4 m high in the data): plaster `#9c907d` cut like stone, **nine window axes, two floors over the shop**. Rich frames with **masks** over the windows, a cornice on brackets.
-- On top of it a steep floor of **dark wine-red sheet metal** with large windows in four panes. Below: large shop windows, an arched door, a dark red door.
+- On top of it a steep floor of **dark wine-red sheet metal** with large windows in four panes. Below: large shop windows on a low foot of grey-pink stone, a flat arched entrance with a **white globe lamp on each side**, and a dark wine-red double door with a brass foot. All window frames are dark red-brown.
 - **The white house west of it** (74,297; 20 m wide) has the same red metal with dormers.
 - **Behind both, new floors in the same red metal rise above the roofs.** One sees them from Avenyn's end [avenyn-end]; from the air the whole depth of the block is red (air).
 
@@ -47,4 +47,7 @@ Rebuilt 2019 to 2023. The fronts to Kungsgatan and the lower roof with its dorme
 - White plaster, **five axes, three floors over four arched openings**. Flat pilasters with scrolls at the top, a **low triangular gable with a half-round window**, dark red windows.
 - Its left neighbour is yellow with red dormers. The right one is grey-cream with rich window frames; on its roof blue solar panels (air).
 
-@GAME1@
+*Game* (Standard, f48679a9):
+- **Kungsgatan** (100,268 facing yaw 205, looking up 14 degrees): the beige house is **ochre brick with dark red-brown bands**, eight axes of small windows, over a ground floor in grey stone; the white house is **red-brown** with a broad plain gable. Two floors over the shop, as real. No frames, no red metal floor, no dormers.
+- **Vallgatan 40** (116,338 facing yaw 300): the same ochre brick, four axes, a broad gable, ordinary shop fronts in grey stone; no arches, no pilasters. The right neighbour is white with arches, real grey-cream with rich frames. The left one is yellow in both; its red dormers are missing.
+- From Avenyn's end (226,412 facing yaw 315) nothing red rises over the roofs.
