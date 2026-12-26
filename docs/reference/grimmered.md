@@ -167,7 +167,7 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
   doors look onto the lanes, as the awnings are on the other side. Lanes, car park, the sand of the playground and which gardens are paved (`src/yards/black-rows.js`) are traced off the photo; the boards between the gardens show there by their shadows only.
 - **Terraces by eye** (`TERRACES` there): -3605, 4205; -3943, 4122; and the concrete yard with its shed at -3478, 3903.
 - **Also by eye, 26 December** (photo of 2025): the pale terrace at -4213, 4568 (its small round tub left out: such things come and go); the slabs and the round pool of about 4.4 m at -4474, 2794, whose southern half lies in the shade, so its slabs are drawn on past what is seen; that the pool stands on the lawn and is of steel is a guess.
-- **The drive at -3903, 3722** ends at a slanting edge above the bank: what the program had read beyond it is undergrowth. The garage there (-3908, 3717) stands where the photo has it, at the top of the bank.
+- **The drive at -3903, 3722** ends at a slanting edge above the bank: what the program had read beyond it is undergrowth. The garage there (-3908, 3717) stands where the photo has it, at the top of the bank. In the game the rock falls away a metre sooner than in the photo, so the drive ends sooner too, and the garage has some 5 m of concrete under its eastern corner: that waits for the shape of the ground.
 - **The preschool at -4602, 5516** has its solar cells in five fields on the slopes towards its yard (`PRESCHOOL` in `districts/guldringen-west.js`), corners read to about 0.3 m, the number of panels by eye.
 
 ## Compared with the city's survey, south of z 3650 and west of x -4180
@@ -266,3 +266,8 @@ Sweden's first purpose-built mosque, 1976, enlarged to its present size in 2001 
 ## Schools, preschools and allotments west of x -4300 (T70, off the aerial photo of 2025)
 Five of them have green ground and sand to play on, most of it on the side away from the street: (-4594, 6342), (-4601, 5514), (-4986, 3506), (-4960, 3938), (-4303, 4768). South of the office at (-4324, 3213)
 lie some twenty allotments between it and the tramway, about 10 by 8 m each, in rows that rise to the east; `src/yards/far/southwest-schools.js`. Not built: the solar panels on the inner roofs of (-4601, 5514).
+
+## The ground round Tynnered's flats and villas and in eastern Hagen (T70, 26 December)
+
+- **Streets, drives, paths and patios** (`src/yards/far/tynnered-homes-paving.js`, `hagen-east-paving.js`): what is grey and smooth in the photo of 2025 between the kerbs of the city's survey, read by the program of T69's branch `t69-far-paving`, then made simpler to 0.35 m and cut free of all that is drawn elsewhere. The program is not on `main`: correct these files by hand. It cannot see under trees, and takes leafless woods, worn lawns and a building site for asphalt: those were left out by hand. The colour of the slabs is a guess.
+- **The two decks of cars** at (-4786, 5459) and (-4704, 5405) lie 2.6 m high (survey), with four rows of bays each; the photo shows about a quarter of them taken. The bays and cars of the four car parks beside them: `grimmereds-south.js`.
