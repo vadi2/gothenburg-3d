@@ -6,34 +6,21 @@ Running it twice changes nothing. Under the new lines the ground map no longer c
 """
 import gzip, json, pathlib, sys
 import numpy as np
-import pyarrow.dataset as ds
-import pyarrow.fs as pafs
 import pyarrow.parquet as pq
 import shapely
 from rasterio.features import rasterize
 from rasterio.transform import Affine
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-from build_city import M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, proj_geom
+import beyond_edge
+from build_city import proj_geom
 from build_outskirts import COLUMNS, LIVED, STREETS, WIDTH, streets
-from extract_overture import RELEASE, THEMES
 from level_streets import pack
 
 THERE = 4.0  # m from a line that is there already: the same street
 LEAST = 6.0  # m: shorter rests are left out
 ON_FOOT = {"path", "walk"}
 ROOM = 0.3   # m between a street and a house
-
-
-def fetch(path):
-    k = np.array([M_PER_DEG_LON, M_PER_DEG_LAT])
-    lo, hi = (np.array(v) / k + ORIGIN for v in np.array_split(np.array(LIVED.buffer(50).bounds), 2))
-    f = lambda k: ds.field("bbox", k)
-    where = (f("xmax") >= lo[0]) & (f("xmin") <= hi[0]) & (f("ymax") >= lo[1]) & (f("ymin") <= hi[1])
-    s3 = pafs.S3FileSystem(anonymous=True, region="us-west-2")
-    rows = ds.dataset(f"overturemaps-us-west-2/release/{RELEASE}/theme={THEMES['segments']}", filesystem=s3, format="parquet").to_table(filter=where, columns=COLUMNS["segments"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    pq.write_table(rows, path, compression="zstd")
 
 
 def read(path):
@@ -64,13 +51,12 @@ def write(path, head, heights, ground, houses, pieces):
 
 def main(raw, data):
     source, path = raw / "far-streets.parquet", data / "outskirts.bin"
-    if not source.exists():
-        fetch(source)
-    roads = pq.read_table(source).to_pydict()
+    beyond_edge.fetch(source, LIVED.buffer(50).bounds, "segments")
+    roads = pq.read_table(source, columns=COLUMNS["segments"]).to_pydict()
     roads["geometry"] = proj_geom(np.array(shapely.from_wkb(roads["geometry"]), dtype=object))
     head, heights, ground, boxes, pieces = read(path)
     x0, top, unit = head["x0"], -head["z0"], head["unit"]
-    names, was = list(STREETS), path.read_bytes()
+    names, was = list(STREETS), path.stat().st_size
     place = lambda p: shapely.LineString(np.column_stack([x0 + p[:, 0] * unit, top - p[:, 1] * unit]))
     grid = lambda line: np.round((shapely.get_coordinates(line) * (1, -1) + (-x0, top)) / unit).astype(np.int64)
     # Those on foot are all made again: along the main roads they were there, but as gravel.
@@ -84,11 +70,11 @@ def main(raw, data):
     for k, bridge, line in lines:
         q = grid(line)
         pieces += [(k | bridge << 4, q[i:i + 255]) for i in range(0, max(len(q) - 1, 1), 254)]
-    under = rasterize([g.buffer(WIDTH.get(names[k], 0) / 2 + head["pixel"] / 2) for k, _, g in lines if names[k] in WIDTH] or [shapely.Point(0, 0)], ground.shape,
+    under = rasterize([g.buffer(WIDTH[names[k]] / 2 + head["pixel"] / 2) for k, _, g in lines if names[k] in WIDTH] or [shapely.Point(0, 0)], ground.shape,
                       transform=Affine(head["pixel"], 0, x0, 0, -head["pixel"], top), dtype="uint8")
     ground[under > 0] &= 0b11100111
     write(path, head, heights, ground, boxes, pieces)
-    print(f"{len(lines)} lines, {sum(g.length for *_, g in lines) / 1000:.1f} km, {(path.stat().st_size - len(was)) / 1000:.1f} kB more than before:",
+    print(f"{len(lines)} lines, {sum(g.length for *_, g in lines) / 1000:.1f} km, {(path.stat().st_size - was) / 1000:.1f} kB more than before:",
           {n: round(sum(g.length for k, _, g in lines if names[k] == n)) for n in names if any(names[k] == n for k, *_ in lines)})
 
 

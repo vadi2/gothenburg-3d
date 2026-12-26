@@ -32,8 +32,8 @@ export default {
     const { THREE } = ctx;
     const [{ segments }, { landuse }] = await Promise.all([ctx.load('roads'), ctx.load('landuse')]);
     const squares = indexSquares(landuse, new THREE.Color('#b9b0a0'));
-    const parks = await carParks(landuse).catch((e) => console.warn('car-parks.json, for the edges of the lanes:', e.message)), fields = parks ? null : indexSquares(landuse, new THREE.Color(), ['asphalt']);
-    hard = (x, z) => (parks ? parks.on(x, z) > 0 : !!fields(x, z));
+    const parks = await carParks(landuse).catch((e) => console.warn('car-parks.json, for the edges of the lanes:', e.message));
+    hard = parks ? (x, z) => parks.on(x, z) > 0 : indexSquares(landuse, new THREE.Color(), ['asphalt']); // without the file, the fields of asphalt alone
     ctx.progress('Paving the streets');
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),
@@ -95,6 +95,7 @@ export default {
               const clear = offTheStones(ctx, s, line);
               if (!clear) return;
               const runs = splitRuns(cutAtEdges(clear, onGravel), onGravel);
+              if (runs.some((run) => run.on)) seg.drawn = seg.drawn.flatMap((l) => (l === line ? runs.filter((run) => !run.on).map((run) => run.xz) : [l])); // there one stands on the gravel itself
               runs.forEach(({ xz: run, on }, i) => { // only the map's own ends are worn, not a cut
                 if (!on) roads.push({ ...footpath(ctx, run, w, DRIVE_Y - 0.005 * (roads.length % 3), null, null, null, onSquare), tips: s.e & ((i ? 0 : 1) | (i < runs.length - 1 ? 0 : 2)) });
               });

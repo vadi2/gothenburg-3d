@@ -3,7 +3,7 @@ those of gravel (T53, T64, T67) and cleared plots (T42) go to public/data/landus
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
 its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
-Without them the ground between houses and lanes there shows as lawn. Houses, lawns and wide streets are cut out, as car_park_ground.py does.
+Without them the ground between houses and lanes there shows as lawn. Houses, lawns and wide streets are cut out, as car_park_ground.py does, and from hand-laid paths what roads.json has as real ones: run it after beyond_edge_streets.py.
 """
 import itertools, json, math, pathlib, sys
 from shapely.geometry import LineString, Point, Polygon

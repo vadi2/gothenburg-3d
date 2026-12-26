@@ -97,14 +97,16 @@ export function findPassages(buildings, segments) {
       if (last !== i - 2) run = null; // the edges between were clear of the building
       last = i;
       let inside = false;
+      const at = near.length; // where this edge goes in near
       for (let q = 0; q < cuts.length - 1; q++) {
         const t0 = cuts[q], t1 = cuts[q + 1], tm = (t0 + t1) / 2;
         if (t1 - t0 < 1e-9) continue;
         if (!solidAt(ax + (bx - ax) * tm, az + (bz - az) * tm, rs)) { run = null; continue; }
         inside = true;
-        if (!run) runs.push(run = { p: [ax + (bx - ax) * t0, az + (bz - az) * t0], r, h: r < 1.6 ? 3 : 3.8, open0: t0 > 0, open1: false });
+        if (!run) runs.push(run = { p: [ax + (bx - ax) * t0, az + (bz - az) * t0], r, h: r < 1.6 ? 3 : 3.8, open0: t0 > 0, open1: false, on: [] });
         run.p.push(ax + (bx - ax) * t1, az + (bz - az) * t1);
         run.open1 = t1 < 1;
+        run.on.push([at, t0, t1]);
       }
       if (close || inside) near.push([ax, az, bx, bz]);
     }
@@ -117,11 +119,19 @@ export function findPassages(buildings, segments) {
       g.open1 ||= toWall(g.p[n - 2], g.p[n - 1], rs) < (on1 && same(n - 2, length - 2) ? MOUTH : ON_WALL);
     }
     const blind = (q) => (!q.open0 && !on0) || (!q.open1 && !on1);
-    const gates = deep.filter((q) => !(blind(q) && (GARAGES.has(buildings[bi].c) || long(q.p) < DRIVE)));
+    const gates = deep.filter((q) => !blind(q) || (!GARAGES.has(buildings[bi].c) && long(q.p) >= DRIVE));
     const rr = gates.length ? r : NEAR_R;
     let e = byBuilding.get(buildings[bi]);
     if (!e) byBuilding.set(buildings[bi], (e = { pieces: [], runs: [] }));
-    for (const q of near) e.pieces.push(q[0], q[1], q[2], q[3], rr * rr);
+    const shut = deep.filter((q) => !gates.includes(q)).flatMap((q) => q.on); // no gateway there: the bike stops at the wall
+    near.forEach(([ax, az, bx, bz], k) => {
+      const l = Math.hypot(bx - ax, bz - az), end = NEAR_R / l;
+      let from = 0;
+      const piece = (t0, t1) => { if (t1 > t0) e.pieces.push(ax + (bx - ax) * t0, az + (bz - az) * t0, ax + (bx - ax) * t1, az + (bz - az) * t1, rr * rr); };
+      for (const [, t0, t1] of shut.filter((q) => q[0] === k)) { piece(from, t0 - end); from = t1 + end; }
+      piece(from, 1);
+    });
+    for (const q of deep) delete q.on;
     e.runs.push(...gates);
   }
 }

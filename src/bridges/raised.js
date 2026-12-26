@@ -492,16 +492,18 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     if ((s.lv < 0 && !at.some((m) => m.links.some((q) => q[3]))) || top < ground(n.x, n.z) + 0.3) n.street = true; else if (rail !== null) n.ceil = top;
   }
 
+  /** Returns fn(node): is it LEAVES or more from every bridge among these paths? */
+  const clearOf = (list) => { const at = list.filter(({ s }) => s.br).flatMap((q) => q.at); return (n) => !at.some((b) => Math.hypot(b.x - n.x, b.z - n.z) < LEAVES); };
   if (on === DRIVE) {
     for (const s of viaducts) for (const n of paths.get(s)?.at ?? []) n.street = false;
-    const own = [...paths.values()].filter(({ s }) => STAYS.has(s.n)), bridges = own.filter(({ s }) => s.br).flatMap(({ at }) => at);
-    for (const { at } of own) for (const n of at) if (!bridges.some((b) => Math.hypot(b.x - n.x, b.z - n.z) < LEAVES)) for (const m of [n, ...n.links.filter((q) => q[1] < JUNCTION).map((q) => q[0])]) m.street = m.lies = true;
+    const own = [...paths.values()].filter(({ s }) => STAYS.has(s.n)), off = clearOf(own);
+    for (const { at } of own) for (const n of at) if (off(n)) for (const m of [n, ...n.links.filter((q) => q[1] < JUNCTION).map((q) => q[0])]) m.street = m.lies = true;
   }
   if (walks) { // The pavements of such a street lie on the ground with it.
-    const bridges = [...paths.values()].filter(({ s }) => s.br).flatMap(({ at }) => at);
+    const off = clearOf([...paths.values()]);
     for (const { s, at } of paths.values()) if (!s.br) for (const n of at) {
       const by = [-BY, BY].flatMap((d) => [...streets(n.x + d, n.z + d), ...streets(n.x + d, n.z - d)]).some((e) => STAYS.has(e.s.n) && (!e.s.br || e.s.ramp) && distSqToSegment(n.x, n.z, e.ax, e.az, e.bx, e.bz) < BY ** 2);
-      if (by && !bridges.some((b) => Math.hypot(b.x - n.x, b.z - n.z) < LEAVES)) n.street = n.lies = true;
+      if (by && off(n)) n.street = n.lies = true;
     }
   }
 

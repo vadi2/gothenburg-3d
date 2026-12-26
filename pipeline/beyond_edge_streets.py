@@ -7,7 +7,8 @@ fetches the ways of OpenStreetMap and the city's survey of kerbs for each strip 
 
 build_city.py cuts the streets off along a straight line, and beyond it outskirts.js draws bare ribbons, without pavements. The strips that have
 real houses get the same streets as the city, from Overture Maps. Left out: the motorway with its ramps, which
-outskirts.js draws, and the railway and the tram line (beyond_rails.py). outskirts.js draws no ribbon where these streets are: see REAL there.
+outskirts.js draws, but not in WITH_HIGHWAY; and the railway and the tram line (beyond_rails.py). outskirts.js draws no ribbon where these
+streets are: a new strip also goes into STREETS in src/core/beyond-edge.js.
 """
 import collections, json, math, pathlib, sys, zipfile
 
@@ -87,7 +88,7 @@ def strip_of(s):
 
 def streets(strip, raws, houses, left_out=NOT):
     """The streets of the strip as items of roads.json, in the order of the map, as roads() in build_city.py, for streets only; and the bridges over a highway,
-    which stay with it in outskirts.js: the game only builds a bridge over what is in roads.json, and would lay these on the ground."""
+    which stay with it in outskirts.js: the game only builds a bridge over what is in roads.json, and would lay these on the ground. With nothing left out, the highway and its bridges are real streets too."""
     out, over, future = [], [], future_roads.ids(raws)
     highways = unary_union([g for r, g in raws if r.get("class") in left_out and g.intersects(strip)])
     for r, g0 in raws:
