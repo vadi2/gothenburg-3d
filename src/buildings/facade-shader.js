@@ -551,7 +551,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       if (style == 10) {
         float tile = fHash(floor(vec2(u / 0.24, v / 0.36)) + seed * 60.0) - 0.5;
         float moss = smoothstep(0.52, 0.8, fNoise(vec2(u, v) * 0.8 + seed * 45.0)) * (1.0 - smoothstep(0.5, 6.0, v));
-        // Not on every roof: some are washed, and on grey tiles the aerial photo shows little of it (where their colour is measured there, it has the moss in it).
+        // Not on every roof: some are washed. Grey tiles get none: the aerial photo shows little on them, and a colour read off that photo already includes it.
         float most = max(base.r, max(base.g, base.b));
         moss *= smoothstep(0.25, 0.6, fract(seed * 57.3)) * smoothstep(0.15, 0.5, (most - min(base.r, min(base.g, base.b))) / max(most, 0.001));
         float shade = fLine(v, 0.36, 0.07, px.y) * 0.35 + fLine(u, 0.24, 0.05, px.x) * 0.22;
