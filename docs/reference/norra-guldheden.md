@@ -18,12 +18,13 @@ Photos 2021 and 2023, the same on all seven: on the south front of the stem (12 
 arm (8 to 9 m) one stack next to the stem, the outer half closed; two bays up the north front.
 **In the game:** plan with the bays, roofs, box on the roof, colours, balconies and windows of the south fronts. **Missing:** piers at the entrance (which side it is on is not known).
 **Guess:** how deep the balconies are (0.45 m before the wall), the door beside the window.
+To the north, seven of them have two bays bowed from the ground to the eaves: on every floor a band of glass over a pale front, a flat white half-moon on top (the photo of 2023 leans so that it shows the north fronts).
 
 ## Towers inside the bend
 At -51,1776 · -119,1784 · -197,1781 · 0,1775 · 56,1824: white in 2021, hipped orange tiles with eaves, a reddish box on the roof, balconies along the south front.
-Five floors: 15.3 to 16.2 m to the eaves, and five rows of balconies in the photo. Two kinds: those at -119,1784 and 0,1775 have a stack at each end of an 18.7 m front, two rows of
+Five floors: 15.3 to 16.2 m to the eaves, and five rows of balconies to the south in the photo of 2021, of windows to the north in that of 2023, not the seven floors of the book. Two kinds: those at -119,1784 and 0,1775 have two stacks of balconies to the north, a stack at each end of an 18.7 m front, two rows of
 windows between, and a stack each on the short south walls beside it; the other three have two narrower stacks on a front of 17 m that is otherwise closed. **Guess:** the depth, 0.9 m.
-At -48,1945: yellow brick. Written: yellow brick, a moulded band under the eaves, tall stair windows.
+At -48,1945: yellow brick. Written: yellow brick, a moulded band under the eaves, tall stair windows. No lift house on the roof but four red chimneys, no balconies, seven uneven rows of windows to the north (2023 and 2025).
 
 ## Slabs
 | Where | Floors | Wall | Roof |
