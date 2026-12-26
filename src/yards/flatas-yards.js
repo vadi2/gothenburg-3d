@@ -1,4 +1,4 @@
-// The yards of Flatås' old blocks, x -2430 to -1930, z 4900 to 5170: paths, play sand, courts of asphalt and slabs, and the hedges of the gardens before the ground floors. Traced on the city's aerial photo of 2025 (CC0).
+// The yards of Flatås' old blocks, x -2430 to -1930, z 4900 to 5170: play sand, courts of asphalt and slabs, and the hedges of the gardens before the ground floors. Traced on the city's aerial photo of 2025 (CC0).
 // The colours are the photo's. How high the hedges are is a guess, and so is which thing to play on stands where. Drawn by far-yards.js, format as far-yards-plan.js; the hedges by yards.js, see flatas-gardens.js.
 /** Drawn with the grain of gravel, all of them. */
 export const COURTS = [
@@ -40,6 +40,14 @@ export const HEDGES = [
   [[-2184.4, 5138.1], [-2178.4, 5138.6]], [[-2184.9, 5144.0], [-2179.1, 5144.5]], [[-2185.4, 5149.9], [-2179.7, 5150.4]], [[-2185.9, 5155.9], [-2180.4, 5156.4]], [[-2159.6, 4917.3], [-2153.6, 4918.0]], [[-2160.2, 4922.6], [-2154.2, 4923.3]],
   [[-2160.8, 4927.9], [-2154.8, 4928.6]], [[-2161.5, 4933.1], [-2155.3, 4933.9]], [[-2162.1, 4938.4], [-2155.9, 4939.1]],
 ];
+
+/** A patio of slabs at the wall in most gardens between two hedges, as the photo has them; the size is a guess: 3 m along the wall, 2.4 m deep. */
+COURTS.push(...HEDGES.slice(1).flatMap(([, [bx, bz]], i) => {
+  const [[px, pz], [ax, az]] = HEDGES[i], apart = Math.hypot(bx - ax, bz - az), deep = Math.hypot(ax - px, az - pz);
+  if (apart > 7 || i % 4 === 3) return [];
+  const [ux, uz, vx, vz] = [(bx - ax) / apart, (bz - az) / apart, (ax - px) / deep, (az - pz) / deep], at = (along, out) => [ax + ux * along + vx * out, az + uz * along + vz * out];
+  return [[i % 3 ? '#a39d94' : '#b3a08f', [at(apart / 2 - 1.5, 1), at(apart / 2 + 1.5, 1), at(apart / 2 + 1.5, -1.4), at(apart / 2 - 1.5, -1.4)]]];
+}));
 
 export const PLAY = [
   ['swings', -2087.2, 5153.6, 0.1, 0.5, 1], ['tower', -2087.2, 5145.3, 0.4, 0.5, 2], ['sandpit', -2095.5, 5114.7, 0.1, 0.5, 0],
