@@ -1,4 +1,4 @@
-"""The cemeteries beyond the city's own streets, Kviberg's and that of Nya Varvet: public/data/far-cemeteries.json (T46).
+"""The cemeteries beyond the city's own streets, those of Kviberg, Nya Varvet and Backa: public/data/far-cemeteries.json (T46).
 
 Usage: python3 -I pipeline/far_cemeteries.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pillow, pyproj, pyshp, scipy, shapely)
 It reads nothing that other scripts write, but for the canopy heights; nothing has to run after it.
@@ -57,6 +57,10 @@ PLACES = [
     ], "fields": [
         [(-4724, 2889), (-4713, 2866), (-4697, 2876), (-4701, 2884), (-4706, 2899)],
     ], "bare": [], "ways": []},
+    {"name": "Backa kyrkogård", "gravel": 1, "land": [
+        [(587, -4126), (711, -4057), (684, -3989), (550, -4055)],
+        [(779, -4155), (836, -4131), (881, -4121), (890, -4111), (884, -4091), (872, -4087), (828, -4083), (771, -4085), (751, -4093), (768, -4123)],
+    ], "fields": [], "bare": [(855, -4108)], "ways": []},
 ]
 LAYERS = {"kommunikation": ("Vägkant, ej kantsten", "Vägkant, med kantsten"), "markdetaljer": ("Mur", "Häck"), "markanvandning_p": ("Lövträd", "Barrträd")}
 SNAP, FAR, PAIR = 2.5, 6, 12  # m: a loose end of an edge goes on to the next line so near; if there is none, to one so far; else two loose ends meet

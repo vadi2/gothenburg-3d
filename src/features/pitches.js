@@ -6,6 +6,7 @@ import { SPORTS_GROUND } from '../yards/sports-ground.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { drape } from '../core/drape.js';
 import { flatToXZArray, pointInRing, triangulateRings } from '../core/geo.js';
+import { onGrid } from '../core/height-field.js';
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { model, box, cyl } from './street-models.js';
@@ -130,12 +131,12 @@ export default {
     const { THREE, scene } = ctx;
     const waiting = fetch(`${import.meta.env.BASE_URL}data/pitches.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))));
     let pitches = null;
-    waiting.then((d) => { pitches = d.pitches; ctx.pitchAt = finder(pitches); }, (e) => console.warn(`[pitches] ${e.message}`)); // without it the pitches stay lawns
+    ctx.pitchesKnown = waiting.then((d) => { pitches = d.pitches; ctx.pitchAt = finder(pitches); }, (e) => console.warn(`[pitches] ${e.message}`)); // without it the pitches stay lawns
     const material = groundMaterial(ctx), ground = new THREE.Group();
     ground.name = 'pitches';
     ground.renderOrder = 2.5; // after the parks, before the blades of grass: terrain-drape.js
     // Pitches are mown short or not grown at all. terrain-grass.js looks at the ground from above, and sees this grey sheet that the player never does.
-    const bare = new THREE.Mesh(likeMesh(material).geometry, new THREE.MeshBasicMaterial({ color: '#808080', depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+    const bare = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)), new THREE.MeshBasicMaterial({ color: '#808080', depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
     bare.name = 'landmark-steps'; bare.layers.set(2); bare.frustumCulled = false; bare.userData.noTile = true;
     ground.add(bare);
     scene.add(ground);
@@ -173,11 +174,28 @@ function finder(pitches) {
   });
 }
 
+/** The city's own first, which wait for nothing. Then those beyond its height grid, once the ground there stands (outskirts.js). */
 function* lay(ctx, pitches, material, group, bare) {
+  const beside = BESIDE.map(([surface, ring, oval, above = LIFT * 10]) => [(oval?.x ?? ring[0][0]) * 10, -(oval?.z ?? ring[0][1]) * 10, 1, 1, -(oval?.turn ?? 0), '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10]), above, oval]);
+  const beyond = (p) => { const r = Math.hypot(p[2], p[3]) / 10 + 3; return ![-r, r].every((d) => onGrid(ctx.terrain, p[0] / 10 + d, -p[1] / 10 + d)); };
+  yield* layAll(ctx, [...beside, ...pitches.filter((p) => !beyond(p))], ctx.terrain, material, group, bare);
+  while (ctx.outskirtsBuilding) yield true;
+  if (ctx.terrain.surfaceAt) yield* layAll(ctx, pitches.filter(beyond), groundBeyond(ctx.terrain), material, group, bare);
+}
+
+/** What drape() asks of the ground, for the land around: flat triangles, with corners 48 m apart. */
+function groundBeyond({ surfaceAt, x0, z0 }) {
+  const normalAt = (x, z, out, k = 0) => {
+    const a = surfaceAt(x - 8, z) - surfaceAt(x + 8, z), b = surfaceAt(x, z - 8) - surfaceAt(x, z + 8), l = Math.hypot(a, 16, b);
+    out[k] = a / l; out[k + 1] = 16 / l; out[k + 2] = b / l;
+  };
+  return { cols: 1, rows: 1, cell: 8, x0, z0, h: [], heightAt: surfaceAt, normalAt };
+}
+
+function* layAll(ctx, pitches, land, material, group, bare) {
   const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], beach: [], flag: [] }, c = new THREE.Color(), l = new THREE.Color();
   const kinds = {};
-  const beside = BESIDE.map(([surface, ring, oval, above = LIFT * 10]) => [(oval?.x ?? ring[0][0]) * 10, -(oval?.z ?? ring[0][1]) * 10, 1, 1, -(oval?.turn ?? 0), '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10]), above, oval]);
-  for (const [x10, y10, hl10, hw10, deg, sport, given, outline, above = LIFT * 10, oval] of [...beside, ...pitches]) {
+  for (const [x10, y10, hl10, hw10, deg, sport, given, outline, above = LIFT * 10, oval] of pitches) {
     const surface = given || USUAL[sport] || 'grass', [hex, photo, line, left] = SURFACES[surface];
     const x = x10 / 10, z = -y10 / 10, hl = hl10 / 10, hw = hw10 / 10, a = (deg * Math.PI) / 180, ux = Math.cos(a), uz = -Math.sin(a); // u along, v = (-uz, ux) across
     const courts = oval ? [{ x: 0, z: 0, hl: oval.straight, hw: oval.radius, sport: TRACK + oval.lanes }] : outline ? [{ x: 0, z: 0, hl, hw, sport: NONE }] : courtsOf(sport, hl, hw, surface);
@@ -188,7 +206,7 @@ function* lay(ctx, pitches, material, group, bare) {
       const p = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const s = i * (hl + more), t = j * (hw + more); return [x + ux * s - uz * t, z + uz * s + ux * t]; });
       for (const i of [0, 2, 1, 0, 3, 2]) flat.push(p[i][0], 0, p[i][1]);
     }
-    const made = drape({ position: flat, color: null, lift: above / 10, tol: TOL }, ctx.terrain), n = made.position.length / 3;
+    const made = drape({ position: flat, color: null, lift: above / 10, tol: TOL }, land), n = made.position.length / 3;
     const spot = new Float32Array(2 * n), court = new Float32Array(4 * n), color = new Float32Array(3 * n), paint = new Float32Array(4 * n);
     c.set(hex); l.set(line);
     // Only one court per triangle: the nearest to its middle.
@@ -214,7 +232,7 @@ function* lay(ctx, pitches, material, group, bare) {
     // rot: which way the front of a thing (+z) looks.
     const put = (kind, s, t, dx, dz) => {
       const px = x + ux * s - uz * t, pz = z + uz * s + ux * t, rot = Math.atan2(ux * dx - uz * dz, uz * dx + ux * dz);
-      if (!ctx.blockedAt(px, pz)) things[kind].push({ x: px, z: pz, y: ctx.heightAt(px, pz) + above / 10 - LIFT, rot });
+      if (!ctx.blockedAt(px, pz)) things[kind].push({ x: px, z: pz, y: (land === ctx.terrain ? ctx.heightAt : land.heightAt)(px, pz) + above / 10 - LIFT, rot });
     };
     if (sport === 'golf') put('flag', 0, 0, 1, 0);
     for (const k of courts) {
@@ -226,7 +244,7 @@ function* lay(ctx, pitches, material, group, bare) {
     }
     yield;
   }
-  const all = [];
+  const all = [bare.geometry];
   for (const list of tiles.values()) {
     const g = mergeGeometries(list);
     g.computeBoundingSphere();
@@ -236,13 +254,17 @@ function* lay(ctx, pitches, material, group, bare) {
     all.push(new THREE.BufferGeometry().setAttribute('position', g.attributes.position));
     yield;
   }
-  bare.geometry = mergeGeometries(all);
+  const merged = mergeGeometries(all);
+  bare.geometry.dispose();
+  bare.geometry = merged;
   ctx.groundLaid = (ctx.groundLaid ?? 0) + 1; // terrain-grass.js looks again
   yield;
   while (ctx.treesComing) yield true;
   yield* clear(ctx, things);
   yield* furnish(ctx, things);
-  ctx.stats.pitches = { ...kinds, things: Object.fromEntries(Object.entries(things).map(([k, v]) => [k, v.length])) };
+  const known = ctx.stats.pitches ?? { things: {} }, sum = (a, b) => Object.fromEntries(Object.keys({ ...a, ...b }).map((k) => [k, (a[k] ?? 0) + (b[k] ?? 0)]));
+  const { things: before, ...sorts } = known;
+  ctx.stats.pitches = { ...sum(sorts, kinds), things: sum(before, Object.fromEntries(Object.entries(things).map(([k, v]) => [k, v.length]))) };
 }
 
 /** Drops the goals, baskets and nets that would stand round a tree or partly in a house: the map draws some pitches a little too large. */
