@@ -1,7 +1,7 @@
 // Flatås south of Lantmilsgatan, x -2480 to -1890, z 4720 to 5200: the blocks of 1963 and 1964 round their yards, their common houses, and the new quarter between Nymilsgatan and Famngatan.
 // Outlines and heights: pipeline/beyond_edge.py ... farsouth. Roofs, solar cells and which side is the yard are read off the city's aerial photo of 2025. Towards the streets the old blocks are of yellow brick with dark windows; their yard fronts, with
 // pale sheet under long windows, red-brown boards between these and glazed loggias, are drawn after photos taken in four of the yards (looked at only). Taken to be so in all of them. docs/reference/kaveros-flatas.md
-import { INDUSTRY, LAMELLA } from '../styles.js';
+import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 import { all, floors, nameLooks, settleHouses } from './settle.js';
 
 const BRICK = ['#c2a987', '#bba17e'], RUST = '#96503a', SHEET = '#c6c8c4', FRAME = '#3b342f', BROWN = '#6c6663';
@@ -31,6 +31,7 @@ const point = (wall) => flat(wall, '#6d7a84', { set: TOP });
 const tiled = flat(WHITE, '#c05f3c', { roof: 'gabled', tiles: 1, pitch: 0.25, balcony: { cols: ['#c9cccb'], every: 2, to: [-1, 0] } });
 const teal = flat(WHITE, undefined, { roof: 'gabled', pitch: 0.15, sheet: '#7d99a3' });
 const works = (wall, felt) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: felt });
+const garages = { ...works('#a9a69d', '#5a5f63'), style: PLAIN }; // a gate for each car, where a hall has windows
 const shed = { style: INDUSTRY, walls: ['#8b7a66'], roof: 'flat', felt: '#5d6468', noPlant: 1 };
 
 const { LOOKS, named } = nameLooks('flatas', [
@@ -47,7 +48,7 @@ const { LOOKS, named } = nameLooks('flatas', [
   [-2384, 4893, flat(OCHRE, '#8d9296', { set: TOP })], [-2414, 4915, flat(RED, '#85898c', { set: TOP })], [-2360, 4905, flat(RED, '#8d9296', { set: TOP })], [-2381, 4938, flat(OCHRE, '#85898c', { set: TOP })],
   [-2327, 4906, point(RED)], [-2334, 4941, point(OCHRE)], [-2304, 4944, point(RED)], [-2291, 4866, tiled], [-2274, 4901, tiled], [-2279, 4943, tiled], [-2444, 4880, teal], [-2449, 4926, teal],
   ...all(shed, [[-2363, 4872], [-2327, 4874], [-2295, 4900], [-2384, 5031], [-2041, 5137]]),
-  [-2093, 4863, flat('#cfcbbf', '#5f6a71', { plain: 1 })], [-2484, 5067, flat('#b0835f', '#565c62', { plain: 1, fresh: undefined })], [-2503, 5151, works('#a9a69d', '#5a5f63')], [-2505, 5167, works('#a9a69d', '#5a5f63')],
+  [-2093, 4863, flat('#cfcbbf', '#5f6a71', { plain: 1 })], [-2484, 5067, flat('#b0835f', '#565c62', { plain: 1, fresh: undefined })], [-2503, 5151, garages], [-2505, 5167, garages],
 ]);
 export { LOOKS };
 

@@ -36,6 +36,7 @@ import { streetMaterial } from './outskirts.js';
 import { COURT_PHOTOS, courtPhoto } from '../yards/court-photos.js';
 import { far } from '../yards/far.js';
 import { GAMLESTADEN_LINES, GAMLESTADEN_RINGS } from '../yards/gamlestaden-north-yards.js';
+import { slim } from '../yards/slim.js';
 
 const LIFT = 0.12, COURT = 0.2;  // m above `terrain.drawnAt`, and the lawn is drawn 0.1 m below that: below the streets there, and on top of the yards
 const PATH = -0.03;              // m, likewise, for paving straight on the grass, as a path to a door
@@ -108,7 +109,7 @@ export default {
       try {
         await until(() => !ctx.outskirtsBuilding);
         if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
-        await add(draw(ctx, lowPaving(), boards, gravel, courts, await farCemeteries(ctx), await farParks(ctx)));
+        await add(slim(draw(ctx, lowPaving(), boards, gravel, courts, await farCemeteries(ctx), await farParks(ctx))));
         ctx.stats.farYards = YARDS.length;
       } finally { ctx.farContainers ??= []; }
     }, { standard: true });
@@ -136,6 +137,8 @@ export default {
       for (const row of GARDEN_ROWS) jobs.push([ground, row, on]);
       for (const row of GROUND_ROWS) jobs.push([ground, row, on]);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring))), paved = PAVED.map(([, ring]) => flatToXZArray(flat(ring)));
+      const lanes = far('YARDS').map((rings) => rings.map((ring) => flatToXZArray(flat(ring)))), onLane = (x, z) => lanes.some(([ring, ...holes]) => pointInRing(x, z, ring) && !holes.some((h) => pointInRing(x, z, h)));
+      const higher = [...STRIPS, ...GRAVEL].map(([ring]) => flatToXZArray(flat(ring))).concat(paved); // laid over that asphalt
       for (const row of [...BAYS, ...UTBY_ROWS]) jobs.push([ground, row, on]); // after all of those above
       for (const row of QUAY_ROWS) jobs.push([ground, row, () => true]); // their asphalt is in car-parks.json, not among the outlines here
       const listed = jobs.length;
@@ -147,9 +150,9 @@ export default {
         jobs.push([ground, [x0, z0, x1, z1, n, (Math.atan2(z0 - z1, x1 - x0) * 180) / Math.PI, full], () => true]);
       }
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
-        const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), street = i >= lined, floor = (loose || street || paved.some((ring) => pointInRing(x0, z0, ring)) ? COURT : LIFT) - PARKED; // no lines are painted on gravel
+        const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), street = i >= lined, low = street ? onLane(x0, z0) && !higher.some((ring) => pointInRing(x0, z0, ring)) : !loose && !paved.some((ring) => pointInRing(x0, z0, ring)), floor = (low ? LIFT : COURT) - PARKED; // no lines are painted on gravel
         const before = cars.length;
-        const a = (turn * Math.PI) / 180, ax = Math.cos(a), az = -Math.sin(a), along = Math.hypot(x1 - x0, z1 - z0) / (n - 1), px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * az - pz * ax);
+        const a = (turn * Math.PI) / 180, ax = Math.cos(a), az = -Math.sin(a), gaps = n - 1 || 1, along = Math.hypot(x1 - x0, z1 - z0) / gaps, px = (x1 - x0) / gaps, pz = (z1 - z0) / gaps, wide = Math.abs(px * az - pz * ax);
         const kerb = wide < 1, [lx, lz, reach] = kerb ? [-az, ax, 2.2] : [ax, az, 5]; // one behind the other along a street: the lines run across
         const bays = Array.from({ length: n }, (_, k) => ({ x: x0 + px * k, z: z0 + pz * k, ax, az, long: 5, wide: kerb ? reach : Math.min(wide, along), painted: true }));
         for (let k = 0; k <= n && !loose && !street; k++) { // one line between two bays, not one of each
