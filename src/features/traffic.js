@@ -1238,7 +1238,7 @@ function bendsOf(lane) {
 }
 
 const NARROW = 6; // m
-/** How far to the right somebody can move in a street, m: in a narrow one with two wheels just over the kerb at most, or, where two could not pass each other otherwise, as far as that takes. */
+/** How far to the right somebody can move in a street, m: in a narrow one with two wheels just over the kerb at most, or, where two could not pass each other otherwise, as far as that takes if both move over. */
 function roomBeside(lane, width) {
   if (lane.half * 2 >= NARROW) return Infinity;
   return Math.max(0.03, lane.half - lane.offset - width / 2 + 0.3, lane.reverse ? width / 2 + 0.1 - lane.offset : 0);
