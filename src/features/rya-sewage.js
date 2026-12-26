@@ -48,7 +48,7 @@ export default {
       draw(p, to, ground) { for (const basin of BASINS) pools(p, to, ground, basin); round(p, to, ground); fans(p, to, ground);
         if (over) { // its underside: the walls of extrude.js begin above the highest corner
           const y = to(0, Math.max(...ring.map(([x, z]) => ground(x, z))) + over.mh / 10, 0)[1];
-          p.prism(ring.map(([x, z]) => { const [a, , b] = to(x, 0, z); return [a, b]; }), y - 0.05, y + 0.25, LID);
+          p.prism(ring.map(([x, z]) => { const [a, , b] = to(x, 0, z); return [a, b]; }), y - 0.05, y + 0.25, LID, LID);
         }
       },
       fine(p, to) { for (const basin of BASINS) railings(p, to, basin); },
