@@ -16,7 +16,10 @@ const NORTH = [0.1, 1], SOUTH = [-0.49, -0.87], WEST = [-1, 0], TOWER_WEST = [-0
 const OWN = { cols: WHITE, from: 99, every: 1, min: 7, to: SOUTH };
 const SUNK = { kind: 'front', to: SOUTH, brick: 1, out: 0.45, rail: '#e4e3de', side: '#cfc9be' }, OPEN = { ...SUNK, brick: 0, side: null, out: 0.9 }, HUNG = { ...OPEN, out: 1.1, only: 1 };
 // The T-shaped ones: a stack at both corners of the stem with windows between them, and on each arm one next to the stem, the outer half closed.
-const STEM = [{ ...SUNK, min: 11, max: 14, corners: 2, stacks: [[0.03, 0.28], [0.72, 0.97]], panes: [[0.3, 0.46], [0.56, 0.72]] }, { ...SUNK, min: 7, max: 12, corners: 1, inner: 1, stacks: [[0.03, 0.46]] }];
+const STEM = [{ ...SUNK, min: 11, max: 14, corners: 2, stacks: [[0.03, 0.28], [0.72, 0.97]], panes: [[0.3, 0.46], [0.56, 0.72]] }, { ...SUNK, min: 7, max: 12, corners: 1, inner: 1, stacks: [[0.03, 0.46]] },
+  { kind: 'glassbow', to: [0.48, 0.88], min: 3, max: 3.8, hex: '#d5cfc6', lid: '#dedcd7', w: 5.2, out: 1.4, back: 0.95 }]; // the two bays to the north (2023)
+// The two broad white towers have a stack of balconies and a row of windows on both halves of the north front as well, the outer third closed (2023).
+const north = (east, from) => ({ ...OPEN, to: [0.48, 0.88], out: 0.45, near: from, ...(east ? { stacks: [[0.43, 0.62]], panes: [[0.76, 0.91]] } : { stacks: [[0.38, 0.57]], panes: [[0.09, 0.24]] }) });
 const washed = (wall, lift) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'gabled', trim: 1, sober: 2, wings: 1, pitch: 0.62, felt: ORANGE, hood: [2.6, 2.1, 1.5, '#8a5647', 1, lift], balcony: OWN, art: STEM });
 /** `stacks`: rows of chimneys, read off the city's aerial photo of 2025, see stacks.js. */
 const slab = (wall, roof, balcony, stacks) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'hipped', pitch: 0.5, felt: roof, ...(balcony ? { balcony } : { plain: 1 }), stacks });
@@ -42,8 +45,12 @@ export const LOOKS = {
   // Inside it: white towers under hipped tiles. On the broader ones balconies and windows along the whole south front and the two short walls beside it, on the others two stacks (2021).
   ngWhite: { style: LAMELLA, walls: ['#dfddd6'], roof: 'hipped', wings: 1, pitch: 0.55, felt: ORANGE, hood: [2.8, 1.8, 1.6, '#8f5a4c', 0, '#8f5a4c'], balcony: { ...OWN, min: 3 }, art: [
     { ...OPEN, min: 18, max: 20, stacks: [[0.01, 0.25], [0.75, 0.99]], panes: [[0.29, 0.48], [0.52, 0.71]] }, { ...OPEN, min: 16, max: 17.9, stacks: [[0.12, 0.3], [0.62, 0.8]] }, { ...OPEN, min: 3.2, max: 4.2, stacks: [[0.04, 0.96]] },
+    north(0, [-122.8, -1773.8]), north(1, [-110, -1780.7]), north(0, [-3.5, -1764]), north(1, [9.2, -1771.2]),
   ] },
-  ngYellowTower: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'hipped', wings: 1, pitch: 0.5, felt: RED, hood: [2.2, 1.5, 1.4, '#8f5a4c', 0, '#8f5a4c'], balcony: { ...OWN, min: 10, both: 1 } }, // none in the photos
+  // The yellow one at Reutersgatan: no lift house and no balconies; the windows of the north front in seven rows, not evenly (2023).
+  ngYellowTower: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'hipped', wings: 1, pitch: 0.5, felt: RED, balcony: { ...OWN, min: 10, both: 1 }, art: [
+    { kind: 'front', to: [0.6, 0.8], min: 20, brick: 1, panes: [0.08, 0.2, 0.34, 0.425, 0.58, 0.82, 0.92].map((m) => [m - 0.04, m + 0.04]) },
+  ] },
   // Slabs name only the colours of their balconies: their places are in the list below.
   // Dalheimers gata and the streets round it: three floors of pale yellow brick, three slabs with white balconies along the front.
   ngYellow: slab('#d8ccb4', ORANGE, { cols: ['#cdc8ba'] }, ACROSS),
@@ -52,7 +59,7 @@ export const LOOKS = {
   ngYellowBays: { ...slab('#d8ccb4', ORANGE, { cols: WHITE }, ACROSS), art: [{ kind: 'burspraak', to: [0.84, 0.54], at: [0.38, 0.87], wide: 2.6, out: 0.9, col: '#e6dcc8', lid: '#a9aca8' }] },
   ngPale: slab('#d9cdb4', ORANGE, { cols: ['#d9d7cf'] }, { every: 13, to: SOUTH, from: 9, col: '#c9c1b4' }),
   // Lövskogsgatan: four towers in pale yellow brick under green copper. Two stacks of balconies to the south, one to the west and one to the east (2021).
-  ngCopper: { style: LAMELLA, walls: ['#d5c39d'], brick: 1, roof: 'hipped', pitch: 0.5, sheet: '#86a99f', hood: [2.6, 1.8, 0.9, '#b9bdb8', 0], balcony: OWN, art: [
+  ngCopper: { style: LAMELLA, walls: ['#d5c39d'], brick: 1, roof: 'hipped', pitch: 0.5, sheet: '#7bae9b', hood: [2.6, 1.8, 0.9, '#b9bdb8', 0], balcony: OWN, art: [
     { ...HUNG, brick: 1, stacks: [[0.22, 0.4], [0.52, 0.7]] }, { ...HUNG, brick: 1, to: TOWER_WEST, stacks: [[0.16, 0.37]] }, { ...HUNG, brick: 1, to: TOWER_EAST, stacks: [[0.6, 0.81]] },
   ] },
   // Four towers clad in pale sheet, under new orange tiles (2025). Red balconies to the west and the east, none to the south.
