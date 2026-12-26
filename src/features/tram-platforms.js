@@ -95,7 +95,8 @@ function* build(ctx, photo) {
   const platformAt = (x, z, y) => {
     const top = y === undefined ? -Infinity : upstairs.at(x, z);
     if (Math.abs(top - y) < 1) return Math.max(0, top - ctx.heightAt(x, z, y));
-    return Math.max(0, pieces.at(x, z) - H(x, z));
+    const low = pieces.at(x, z);
+    return y > low + 1 ? 0 : Math.max(0, low - H(x, z)); // who is on a bridge above it stands on that
   };
   const freeUp = (x, z, y) => Math.abs(deck(x, z) - y) < 0.2 && !net.grid.near(x, z, FACE).some(([ax, az, bx, bz]) => distSqToSegment(x, z, ax, az, bx, bz) < (FACE - 0.3) ** 2);
 
@@ -203,8 +204,8 @@ function* build(ctx, photo) {
   for (let n = 0; n < PATIENCE && ctx.postsIndexed === false; n++) yield true; // signs and shelters keep off the railings
   yield* furnish(ctx, group, laid, H, clear, platformAt);
   ctx.scene.add(group);
-  /** Height of a platform on a viaduct above x,z, or null. */
-  ctx.highPlatformAt = (x, z) => { const y = upstairs.at(x, z); return y > -Infinity ? y : null; };
+  /** Height of a platform on a viaduct above x,z, or undefined. */
+  ctx.highPlatformAt = (x, z) => { const y = upstairs.at(x, z); return y > -Infinity ? y : undefined; };
   ctx.platformAt = platformAt; // others take its presence as a sign that all platforms are there
   for (let n = 0; n < PATIENCE && ctx.postsIndexed === false; n++) yield true; // or people would wait inside the new glass
   ctx.platforms = platforms;
@@ -244,7 +245,7 @@ function* furnish(ctx, group, laid, H, clear, platformAt) {
       mesh.matrixAutoUpdate = false; mesh.castShadow = true;
       mesh.userData.maxDist = SIGN_FAR;
       group.add(mesh);
-      signs.push(p);
+      signs.push({ ...p, rot: 0, y: mesh.position.y, high });
       break;
     }
     if (w < 2.5 || !ctx.streetDetails?.addShelters) continue;
@@ -261,7 +262,8 @@ function* furnish(ctx, group, laid, H, clear, platformAt) {
     }
   }
   if (shelters.length) ctx.streetDetails.addShelters(shelters);
-  ctx.posts.push({ kind: 'stop', items: signs.map((p) => ({ ...p, rot: 0 })), parts: [[0, 0, 0, 0, 0.055]] });
+  const post = { kind: 'stop', parts: [[0, 0, 0, 0, 0.055]] };
+  ctx.posts.push({ ...post, items: signs.filter((p) => !p.high) }, { ...post, items: signs.filter((p) => p.high), onDeck: true, shade: [] });
   ctx.stats.stopSigns = { signs: signs.length, shelters: shelters.length };
 }
 

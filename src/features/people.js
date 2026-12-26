@@ -307,7 +307,7 @@ export default {
     const carRoad = (s) => !WALK[s.cls] && s.cls !== 'cycleway' && s.level >= 0;
     const cyclePath = (s) => s.cls === 'cycleway' && s.level >= 0;
     /** Is this a bad spot to stand still: in a building, on tram tracks, in the carriageway or in the way of bikes? */
-    const highAt = (x, z) => ctx.highPlatformAt?.(x, z) ?? undefined; // a tram stop on a viaduct
+    const highAt = (x, z) => ctx.highPlatformAt?.(x, z); // a tram stop on a viaduct
     function badSpot(x, z) {
       if (solidAt(x, z)) return true;
       if (highAt(x, z) !== undefined) return false; // the streets pass below

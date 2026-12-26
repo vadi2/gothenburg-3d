@@ -19,9 +19,9 @@ try {
   city = await cityPage();
   for (const { name, shelter, way } of PLATFORMS) {
     const r = await city.page.evaluate(({ shelter: [x, z], way }) => {
-      const { ctx } = window.__game, top = ctx.highPlatformAt?.(x, z) ?? null, roof = ctx.roofAt(x, z), ground = ctx.groundAt(x, z);
+      const { ctx } = window.__game, top = ctx.highPlatformAt(x, z) ?? null, roof = ctx.roofAt(x, z), ground = ctx.groundAt(x, z);
       const [[ax, az], [bx, bz]] = way.slice(-2), long = Math.hypot(bx - ax, bz - az), across = (it) => Math.abs((it.x - x) * (bz - az) - (it.z - z) * (bx - ax)) / long;
-      const mine = (it) => Math.hypot(it.x - x, it.z - z) < 25 && across(it) < 3 && ctx.highPlatformAt(it.x, it.z) !== null; // not on the one across the tracks
+      const mine = (it) => Math.hypot(it.x - x, it.z - z) < 25 && across(it) < 3 && ctx.highPlatformAt(it.x, it.z) !== undefined; // not on the one across the tracks
       // Up along the way: the largest step of a wheel, and the height it ends at.
       let y = way[0][0] < -2000 ? ctx.groundAt(...way[0]) : ctx.heightAt(...way[0], Infinity), step = 0;
       for (let i = 1; i < way.length; i++) {
@@ -31,9 +31,11 @@ try {
           step = Math.max(step, Math.abs(to - y)); y = to;
         }
       }
+      const signs = ctx.posts.filter((p) => p.kind === 'stop').flatMap((p) => p.items).filter(mine), hits = (y) => signs.filter((s) => ctx.postAt(s.x, s.z, 0.3, undefined, undefined, y(s))?.kind === 'stop').length;
       return {
+        solid: [hits((s) => ctx.groundAt(s.x, s.z)), hits((s) => ctx.highPlatformAt(s.x, s.z))],
         top: top === null ? null : +(top - ground).toFixed(2), kerb: top === null ? null : +(top - ctx.heightAt(x, z, Infinity)).toFixed(2), roof: roof && +(roof.under - top).toFixed(2),
-        below: +(ctx.platformAt(x, z, ground)).toFixed(2), stops: ctx.crowd.stops.filter(mine).length, sign: ctx.posts.filter((p) => p.kind === 'stop').flatMap((p) => p.items).filter(mine).length,
+        below: +(ctx.platformAt(x, z, ground)).toFixed(2), stops: ctx.crowd.stops.filter(mine).length, sign: signs.length,
         step: +step.toFixed(2), end: +(y - top).toFixed(2),
       };
     }, { shelter, way });
@@ -41,21 +43,32 @@ try {
     check(`${name}: its shelter stands on it`, r.roof > 2 && r.roof < 3, `${r.roof} m of room below the roof`);
     check(`${name}: a sign, and a place where people wait`, r.stops === 1 && r.sign === 1, `${r.stops} places, ${r.sign} signs`);
     check(`${name}: one gets up there`, r.step < 0.36 && Math.abs(r.end) < 0.1, `highest step ${r.step} m, ends ${r.end} m from it`);
-    check(`${name}: the street below knows nothing of it`, r.below === 0, `${r.below} m`);
+    check(`${name}: the street below knows nothing of it`, r.below === 0 && r.solid[0] === 0 && r.solid[1] === 1, `${r.below} m; the sign's post stops ${r.solid[0]} wheels there and ${r.solid[1]} up here`);
   }
-  // Whoever waits there stands on the platform.
+  // Whoever waits there stands on the platform, also who comes later: the footpath below passes right under it.
   const waiting = await city.page.evaluate(async ([x, z]) => {
     const { ctx } = window.__game;
     window.__game.land(x, z + 12);
-    let seen = [];
-    for (let i = 0; i < 600 && !seen.length; i++) {
+    const seen = new Map();
+    for (let i = 0; i < 2400; i++) { // two minutes; who boards steps over the sill, a little beside the deck
       ctx._update(0.05);
-      seen = ctx.crowd.groups.filter((g) => g.waiting && ctx.highPlatformAt(g.x, g.z) !== null).map((g) => +(g.at - ctx.heightAt(g.x, g.z, Infinity)).toFixed(2));
+      for (const g of ctx.crowd.groups) if (g.it?.kind === 'platform' && ctx.highPlatformAt(g.it.x, g.it.z) !== undefined) seen.set(g, Math.max(seen.get(g) ?? 0, Math.abs(g.at - ctx.heightAt(g.x, g.z, Infinity))));
       if (i % 20 === 19) await new Promise((done) => { setTimeout(done, 0); });
     }
-    return seen;
+    return [...seen.values()].map((d) => +d.toFixed(2));
   }, PLATFORMS[3].shelter);
-  check('who waits stands up there', waiting.length > 0 && waiting.every((d) => Math.abs(d) < 0.05), `${waiting.length} groups, ${waiting.filter((d) => Math.abs(d) >= 0.05).length} elsewhere`);
+  check('who waits stands up there', waiting.length > 0 && waiting.every((d) => d < 0.5), `${waiting.length} groups, ${waiting.filter((d) => d >= 0.5).length} elsewhere`);
+
+  // Who crosses a bridge over an ordinary platform stands on the bridge.
+  const over = await city.page.evaluate(() => {
+    const { ctx } = window.__game, found = [];
+    for (const { w, kerb } of ctx.platforms) for (const k of kerb) for (let o = 0.2; o < w; o += 0.4) {
+      const x = k.x + k.rx * o, z = k.z + k.rz * o, deck = ctx.heightAt(x, z, Infinity);
+      if (deck > ctx.groundAt(x, z) + 2.5 && ctx.highPlatformAt(x, z) === undefined) found.push(ctx.platformAt(x, z, deck));
+    }
+    return found;
+  });
+  check('a bridge over a platform is not raised by it', over.length > 0 && over.every((d) => d === 0), `${over.length} places, ${over.filter(Boolean).length} raised`);
 
   const twice = await city.page.evaluate(async () => {
     const { ctx } = window.__game, { buildings } = await ctx.load('buildings'), real = buildings.filter((b) => b.c === 'shelter').map((b) => b.r[0]);

@@ -86,7 +86,7 @@ export function createBoarding(ctx, { model, trams, boarded, rand }) {
     }
     return null;
   }
-  const platformUp = (x, z) => ctx.highPlatformAt?.(x, z) ?? undefined;
+  const platformUp = (x, z) => ctx.highPlatformAt?.(x, z);
   /** Where somebody who gets off goes: { way, arrive, faces, it, place } or null. */
   function* goal(door) {
     const [x, z] = door.clear, { it } = door, high = platformUp(...door.out);
@@ -358,7 +358,8 @@ export function createBoarding(ctx, { model, trams, boarded, rand }) {
       const thin = crowd.stops.filter((it) => Math.hypot(it.x - cam.x, it.z - cam.z) < NEAR && it.taken.length < it.pop * 0.7);
       const it = thin[Math.floor(rand() * thin.length)];
       if (!it) return;
-      const g = crowd.groups.find((g) => g.mode === 'path' && !g.run && !g.pram && !g.cases && !g.e.cross && g.members.length <= (it.on.w > 1.7 ? 2 : 1) && !g.members.some((p) => p.child) && g.shown === 1
+      const high = platformUp(it.x, it.z); // on a viaduct only those who are up there: others pass on the street below
+      const g = crowd.groups.find((g) => g.mode === 'path' && !(Math.abs(g.at - high) > 1) && !g.run && !g.pram && !g.cases && !g.e.cross && g.members.length <= (it.on.w > 1.7 ? 2 : 1) && !g.members.some((p) => p.child) && g.shown === 1
         && it.on.kerb.some((k) => Math.hypot(g.x - k.x, g.z - k.z) < 12) && !(clock - (g.asked ?? -99) < 40) && (g.asked = clock));
       const place = g && crowd.platformSpot(it, g.members.length > 1), free = place && crowd.wayFree(g.x - g.px, g.z - g.pz, place.x, place.z);
       if (free) { g.pace = g.speed; Object.assign(g, { it, place }); send(g, [[place.x, place.z]], wait, place.h); }

@@ -105,13 +105,13 @@ function underRoof(ctx, { at, col }, roof) {
       for (const a of leftwards === !!down ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { at.push(q[a][0], q[a][1], q[a][2]); col.push(...WARM.map((v) => v * q[a][3])); }
     }
   };
-  const top = (x, z, s, o) => ceiling(x, z, o / (W / 2));
+  const top = (x, z, s, o) => ceiling(x, z, o / (W / 2)), floor = (x, z) => ctx.heightAt(x, z, roof.high ? Infinity : undefined);
   for (const t of tubes) sheet(t - long / 2, -0.05, t + long / 2, 0.05, 1, 1, (x, z, s) => top(x, z, s, 0) - 0.09, () => 1, true);
   const k = Math.ceil(L), a = L / 2, b = W / 2;
   sheet(-a, -b, a, b, k, 8, (x, z, s, o) => top(x, z, s, o) - 0.045, (s, o) => 0.06 + 0.22 * from(s, o, 1.3), true);
   if (roof.ceiling) sheet(-a, -b, a, b, k, 8, (x, z, s, o) => top(x, z, s, o) + 0.045, (s, o) => 0.05 + 0.1 * from(s, o, 1.3), false); // the milky sheet lets some through
   sheet(-a - SPILL, -b - SPILL, a + SPILL, b + SPILL, Math.ceil(L + 2 * SPILL), Math.ceil(W + 2 * SPILL),
-    (x, z) => (roof.high ? ctx.heightAt(x, z, Infinity) + lift(ctx, x, z, ctx.heightAt(x, z, Infinity)) : ctx.heightAt(x, z) + lift(ctx, x, z)), (s, o) => 0.16 * from(s, o, b + SPILL), false);
+    (x, z) => { const y = floor(x, z); return y + lift(ctx, x, z, roof.high ? y : undefined); }, (s, o) => 0.16 * from(s, o, b + SPILL), false);
   return tubes.map((t) => place(t, 0));
 }
 
