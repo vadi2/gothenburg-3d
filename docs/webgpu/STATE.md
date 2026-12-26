@@ -35,3 +35,7 @@ Transpiler, rays, sky; core with the first picture at Avenyn at noon.
 
 ## Waits for a measurement on the Tuxedo
 Nothing yet.
+
+## Ideas taken from the Vancouver game (`vancouver.md`; ideas only, no text)
+Light from bounces kept in the world, in cells that remember where their rays hit, so that relighting needs no ray. Lamps: an exact sum without shadows times a traced, smoothed share.
+Rays for the sun only where a cheaper answer is unsure. Reflections moved by where the mirrored thing is. Pipelines made in a queue, the first picture with simple ones. After a lost device: start again one level lower, and say so.
