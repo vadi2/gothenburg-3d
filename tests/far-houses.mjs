@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 globalThis.location = { search: '' }; // passages.js reads the address
 const { settleHeights } = await import('../src/buildings/classify.js');
 const { extruder } = await import('../src/buildings/extrude.js');
-const HOUSES = (await Promise.all(['eastern-estates', 'gamlestaden-north', 'kviberg-west', 'kviberg', 'kortedala'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
+const HOUSES = (await Promise.all(['eastern-estates', 'gamlestaden-north', 'kviberg-west', 'kviberg', 'kortedala', 'utby'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // terrain.js, which it imports, asks for import.meta.env
 const { read: unpack, placeHouses } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { inflate } = await import('../src/core/unpack.js');
@@ -23,6 +23,8 @@ const { KVIBERG_ROWS, WORKS_ROWS, ...kviberg } = await import('../src/yards/kvib
 const { GAMLESTADEN_GRAVEL, GAMLESTADEN_ROWS } = await import('../src/yards/gamlestaden-north-yards.js');
 const { KVIBERG_WEST_ROWS } = await import('../src/yards/kviberg-west-yards.js');
 const GRAVEL = [...kviberg.GRAVEL, ...GAMLESTADEN_GRAVEL];
+const { UTBY_ROWS } = await import('../src/yards/utby-yards.js');
+const { BAYS } = await import('../src/yards/hospital-ways.js');
 const kortedala = await import('../src/yards/kortedala-yards.js');
 const { turnedWings, wingsAt } = await import('../src/buildings/wings.js');
 const BRICK = (await Promise.all(['brick-estate', 'stabbetorget-south'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
@@ -44,8 +46,11 @@ check(!same, `none of them is there more than once (${same})`);
 const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800);
 const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
-const odd = houses.filter((b) => !(b.h >= 18 && b.h < 440));
-check(!odd.length, `${houses.length} houses from 1.8 to 44 m high${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
+const TALLEST = [5050.1, -2728.7]; // the boiler house of the waste plant, surveyed: 44 m
+const doubled = houses.filter((b, i) => b.c !== 'annexe' && houses.some((a, j) => j < i && a.c !== 'annexe' && near(boxMiddle(a.r[0]), boxMiddle(b.r[0])))); // on the line between two areas
+check(!doubled.length, `no house stands there twice${doubled.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
+const odd = houses.filter((b) => !(b.h >= 18 && b.h < (near(boxMiddle(b.r[0]), TALLEST) ? 450 : 440)));
+check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, the boiler house up to 45${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
 
 // A ridge that turns with a house runs over its middle: from one bend to the next both long walls stand as far from it as the look says, all but a few where the wall has a small step
 const wallAt = (ring, x, y, dx, dy) => Math.min(...ring.flatMap((px, i) => {
@@ -107,11 +112,11 @@ const sidesOf = (ring) => ring.map((p, i) => [p, ring[(i + 1) % ring.length]]);
 const leftOf = ([[ax, az], [bx, bz]], [x, z]) => (bx - ax) * (z - az) - (bz - az) * (x - ax) > 0, crosses = (p, q) => leftOf(p, q[0]) !== leftOf(p, q[1]) && leftOf(q, p[0]) !== leftOf(q, p[1]);
 const walled = WAYS.filter((way) => way.some((ring) => sidesOf(ring).some(([[x, z], [u, v]]) => { const n = Math.ceil(Math.hypot(u - x, v - z)); return Array.from({ length: n }, (_, k) => k / n).some((t) => inside(x + (u - x) * t, z + (v - z) * t)); }))); // every metre of their edges
 const twisted = WAYS.filter((way) => way.some((ring) => { const sides = sidesOf(ring); return sides.some((p, i) => sides.some((q, j) => j > i + 1 && !(i === 0 && j === sides.length - 1) && crosses(p, q))); }));
-check(WAYS.length > 40 && !walled.length, `none of the ${WAYS.length} walks, lanes and places at Spåntorget and Robertshöjd reaches into a house${walled.map(([[p]]) => ` ${p.map(Math.round)}`)}`);
+check(WAYS.length > 40 && !walled.length, `none of the ${WAYS.length} walks, lanes and places at Spåntorget, Robertshöjd, the hospital and Stabbegatan reaches into a house${walled.map(([[p]]) => ` ${p.map(Math.round)}`)}`);
 check(!twisted.length, `and none of their outlines crosses itself${twisted.map(([[p]]) => ` ${p.map(Math.round)}`)}`);
-const middle = baysOf([...ROWS, ...KVIBERG_ROWS, ...GAMLESTADEN_ROWS, ...KVIBERG_WEST_ROWS]), off = strays(middle, [...YARDS, ...GRAVEL], inside);
+const middle = baysOf([...ROWS, ...KVIBERG_ROWS, ...BAYS, ...UTBY_ROWS, ...GAMLESTADEN_ROWS, ...KVIBERG_WEST_ROWS]), off = strays(middle, [...YARDS, ...GRAVEL], inside);
 check(middle.length > 600 && !off.length, `${middle.length} bays on their car parks${off}`);
-const tight = [...ROWS, ...farSouth.ROWS, ...FLATS_ROWS, ...HILL_ROWS, ...DEALER_ROWS, ...VARVET_ROWS, ...SCHOOL_ROWS, ...TYNNERED_ROWS, ...GAMLESTADEN_ROWS, ...KVIBERG_WEST_ROWS].filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; });
+const tight = [...ROWS, ...BAYS, ...UTBY_ROWS, ...farSouth.ROWS, ...FLATS_ROWS, ...HILL_ROWS, ...DEALER_ROWS, ...VARVET_ROWS, ...SCHOOL_ROWS, ...TYNNERED_ROWS, ...GAMLESTADEN_ROWS, ...KVIBERG_WEST_ROWS].filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; });
 check(!tight.length, `room for a car in every bay${tight.map((r) => ` ${r[0]},${r[1]}`)}`);
 const decks = [DECK, ...FLATS_DECKS, ...HILL_DECKS, ...TYNNERED_DECKS], roofless = decks.filter(({ ring }) => !ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))));
 const onDecks = decks.map(({ rows }) => baysOf(rows)), offDeck = decks.flatMap(({ ring }, i) => onDecks[i].filter(({ x, z, ax, az }) => ![-2.7, 2.7].every((d) => pointInRing(x + ax * d, z + az * d, ring.flat()))));
