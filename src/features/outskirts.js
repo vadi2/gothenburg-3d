@@ -18,6 +18,7 @@ import { outerClear } from '../yards/outer-clear.js';
 import { surveyedGround } from '../yards/surveyed-edges.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 import { isClear } from '../yards/outskirts-clear.js';
+import { far } from '../yards/far.js';
 import { LEAF } from './trees/close-up.js';
 import { plantOnApproach } from './trees/out-there.js';
 import { lakeMesh, lakeWalls } from './outskirts/lakes.js';
@@ -57,10 +58,11 @@ const BUILT = [
   [-4225, 700, -3973, 1060], // bracke-villas.json
   [-5001, 4180, -4500, 5160], // pavelund.json
   [-4990, 2950, -4955, 2970], [-4985, 3040, -4960, 3060], [-4995, 3945, -4950, 4055], [-4866, 3928, -4860, 3934], // hagen-edge.json, and a garage of hagen-west.json
+  [-5005, -1000, -4500, 300], // biskopsgarden-west.json
   [-4500, -3200, -2600, 700], [-4000, 4480, -1480, 4860],
   [-1920, -2999, -1335, -2712], [-1335, -3004, -1002, -2642], [-2000, -3450, -1002, -2999], [-3250, -3565, -2000, -3200], // north of Gulmårevägen, the works by Tuvevägen, both sides of that road north of them, and the villas in Tuve
   [3700, 200, 4760, 2500]]; // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...
-const ACROSS = [[-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2], [-4489, 6280, 2]]; // ... but those that stand across an edge: x, z, m around, of the boxes of theirs in there
+const ACROSS = [[-4669.5, -989, 2], [-4639.5, -990.5, 2], [-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2], [-4489, 6280, 2]]; // ... but those that stand across an edge: x, z, m around, of the boxes of theirs in there
 BUILT.push([0, -3130, 1000, -2712], [0, -3450, 1003, -3130]); // brunnsbohills and brunnsbonorth, in its STRIPS too
 const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [along, across])); // where such a house may meet a box, in parts of its length and depth
@@ -936,3 +938,6 @@ function foldApron(terrain, { x0, z0, cols, rows, cell }) {
     if (some) { p.needsUpdate = true; geometry.computeBoundingSphere(); }
   }
 }
+
+// The places that have a file of their own, src/yards/far/<place>.js. New ones go there, not into the lists above
+for (const [list, name] of [[GONE, 'GONE'], [BUILT, 'BUILT'], [ACROSS, 'ACROSS'], [SURVEYED, 'SURVEYED'], [GARDENS, 'GARDENS']]) list.push(...far(name));
