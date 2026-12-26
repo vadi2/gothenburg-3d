@@ -192,7 +192,7 @@ export function blockEntries(list, value) {
 /**
  * The pipeline and bind groups for a translated program. values: { frame(path), object(path), own(name) }; textureOf(entry) -> { view, sampler }
  */
-export async function gpuProgram(device, r, { targets, depth, buffers, values, textureOf, cull = 'none' }) {
+export async function gpuProgram(device, r, { targets, depth, buffers, values, textureOf, cull = 'none', topology = 'triangle-list' }) {
   const module = await gpuModule(device, r.code);
   const visibility = GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT;
   const groups = [[{ binding: 0, visibility, buffer: {} }], [{ binding: 0, visibility, buffer: {} }], []];
@@ -226,8 +226,8 @@ export async function gpuProgram(device, r, { targets, depth, buffers, values, t
     layout: device.createPipelineLayout({ bindGroupLayouts: layouts }),
     vertex: { module, entryPoint: 'vs', buffers },
     fragment: { module, entryPoint: 'fs', targets: targets.map((format, i) => ({ format, writeMask: r.outputs.includes(i) ? 15 : 0 })) },
-    primitive: { cullMode: cull, frontFace: 'ccw' },
-    ...(depth ? { depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'greater' } } : {}),
+    primitive: { cullMode: cull, frontFace: 'ccw', topology },
+    ...(depth ? { depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'greater-equal' } } : {}),
   });
   const bindGroups = layouts.map((layout, i) => device.createBindGroup({ layout, entries: resources[i] }));
   return { pipeline, bindGroups };
