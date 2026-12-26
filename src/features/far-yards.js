@@ -1,4 +1,4 @@
-// Asphalt, bays and parked cars round the estates where the city's own streets have ended (REAL in ../core/beyond-edge.js) and lawn or wood was: src/yards/far-yards-plan.js in the east, far-yards-south.js in the south. Laid on the hills of outskirts.js once these are there.
+// Asphalt, bays and parked cars round the estates where the city's own streets have ended (REAL in ../core/beyond-edge.js) and lawn or wood was: src/yards/far-yards-plan.js in the east, far-yards-south.js in the south, rya-yards.js in the west. Laid on the hills of outskirts.js once these are there.
 import { flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
@@ -17,6 +17,7 @@ import { FIELDS, GARDEN_GRAVEL, GARDEN_ROWS, GARDEN_YARDS } from '../yards/korte
 import { GROUND_COURTS, GROUND_GRAVEL, GROUND_LINES, GROUND_PLAY, GROUND_ROWS, GROUND_THINGS, GROUND_YARDS } from '../yards/kviberg-grounds.js';
 import { BASIN, PATTERN, WALLS } from '../yards/kortedala-torg.js';
 import { ROW_LANES, ROW_TERRACES } from '../yards/kviberg-rows.js';
+import { RYA_YARDS } from '../yards/rya-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HILLS_COURTS, HILLS_PLAY } from '../yards/brunnsbo-hills.js';
@@ -38,6 +39,7 @@ const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...KORTEDALA_YARDS, ...ROW_LANES],
 COURTS.push(...HILLS_COURTS); PLAY.push(...HILLS_PLAY); // north of Brunnsbo
 YARDS.push(...GARDEN_YARDS); GRAVEL.push(...GARDEN_GRAVEL.map((ring) => [ring])); // the allotments of Kortedala
 YARDS.push(...GROUND_YARDS); GRAVEL.push(...GROUND_GRAVEL); COURTS.push(...GROUND_COURTS); PLAY.push(...GROUND_PLAY); // the pitches at Kviberg
+YARDS.push(...RYA_YARDS); // in the west
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
 
 export default {
