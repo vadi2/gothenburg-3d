@@ -3,12 +3,12 @@
 Usage: python3 -I pipeline/far_yards.py RAW_DIR public/data <place>        after garage_fronts.py and before far_houses.py: a garage whose gate the photo does not show gets the `way` of its drive; the houses are those of pipeline/far/<place>-houses.json
 It fetches the map once (RAW_DIR/far-<place>-osm-*.json; api.openstreetmap.org, ODbL). Take a file away to have it anew.
 
-From the map: car parks, service roads, the footpaths between the houses, playgrounds, hedges. Streets with their pavements and cycle paths are left out, and paths far from any house: they are not yards.
+From the map: car parks, service roads, the footpaths between the houses, playgrounds, hedges. The small streets are laid too, for outskirts.js has them only as a grey tint; the larger ones it draws itself. Pavements and cycle paths are left out, and paths far from any house: they are not yards.
 Made up, as no open map has it: the drive of each garage, the slabs to each front door, the bays of most car parks, which things stand on a playground, and where the map has no hedges those between two gardens (gardens() of build_outskirts.py).
 What the map has wrong or lacks is written by hand into pipeline/mapped/<place>.json: "bare": [[x, z], ...], car parks without rows of cars, "rows": [[x0, z0, x1, z1, how many, turn, full of a hundred], ...], more rows of cars.
 Where the map has the bays one by one (amenity=parking_space) the rows of cars are those. With "works" in that file, for works and offices, whatever is grey in the photo of far_without_survey.py round the houses that are no homes is asphalt as well: grey(); inside "sand": [[[x, z], ...], ...], as round a riding stable, it is sand.
 """
-import json, math, pathlib, sys, urllib.request
+import json, math, pathlib, sys, types, urllib.request
 
 import numpy as np
 import pandas as pd
@@ -19,12 +19,14 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 from build_outskirts import STREETS, gardens
 from garage_fronts import GARAGE, walls
 from far_without_survey import elsewhere, place_of
+from mapped_places import felled
 from western_villas import PER_M, Photo
 
 URL = "https://api.openstreetmap.org/api/0.6/map.json?bbox={},{},{},{}"
 LON, LAT, PER_DEGREE = 11.9668, 57.7072, 111320  # Gustaf Adolfs torg, as in build_city.py
 AROUND = 30  # m round the boxes that are fetched too
 TILE = 0.008  # degrees: the API gives no more than 50,000 points at a time
+SMALL = {"residential", "living_street"}  # the streets that are laid here: as in far_osm_ground.py
 CARS = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"}
 SERVICE, AISLE, WALK, SLAB = 3.6, 5.6, 2.4, 1.2  # m wide
 LOOSE = {"gravel", "fine_gravel", "compacted", "unpaved", "pebblestone"}
@@ -229,7 +231,7 @@ def main(raw, data, name):
     houses = [shapely.make_valid(shapely.Polygon(np.reshape(b["r"], (-1, 2)) / 10)) for b in listed]
     others = elsewhere(data, path, area)
     solid, area = shapely.union_all([*houses, others]), area.difference(others.intersection(area).buffer(DONE))
-    streets, service, aisles, walks, loose, stones, lots, play, hedges, lines, spaces = ([] for _ in range(11))
+    streets, small, service, aisles, walks, loose, stones, lots, play, hedges, lines, spaces = ([] for _ in range(12))
     mapped = ways(raw, name, area)
     beside = shapely.union_all([shapely.LineString(line).buffer(BESIDE) for tags, line in mapped if tags.get("highway") in CARS])
     among = solid.buffer(AMONG)
@@ -239,6 +241,8 @@ def main(raw, data, name):
             continue
         if kind in CARS:
             streets.append(g)
+            if kind in SMALL:
+                small.append(g)
             lines.append((list(STREETS).index(kind if kind in STREETS else "residential"), False, g))
         elif ground in WILD:
             continue
@@ -259,7 +263,7 @@ def main(raw, data, name):
             play.append(shapely.make_valid(shapely.Polygon(line)))
         elif tags.get("barrier") == "hedge":
             hedges.append(g.intersection(area))
-    road = shapely.union_all([g.buffer(2.75) for g in streets])
+    road, lanes = (shapely.union_all([g.buffer(2.75) for g in some]) for some in (streets, small))
     asphalt = shapely.union_all([*service, *lots, *(p.buffer(0.3, join_style="mitre") for p in spaces)])
     riding = shapely.Polygon()
     if "works" in plan:
@@ -328,9 +332,10 @@ def main(raw, data, name):
     path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in listed) + "\n]\n", encoding="utf-8")
     ground = lambda shape, *over: shape.intersection(area).difference(shapely.union_all([solid, *over]))
     asphalt = ground(asphalt, road.buffer(-0.5))
-    slabs = ground(shapely.union_all(slabs), asphalt)
-    gravel = ground(shapely.union_all(loose), asphalt, slabs)
-    sand = ground(shapely.union_all([*play, riding]), asphalt, slabs, gravel)
+    paved = shapely.union_all([asphalt, ground(lanes)]).buffer(0.25, join_style="mitre").buffer(-0.25, join_style="mitre").difference(solid)  # cars and hedges below keep off the streets, so they ask `asphalt`
+    slabs = ground(shapely.union_all(slabs), paved)
+    gravel = ground(shapely.union_all(loose), paved, slabs)
+    sand = ground(shapely.union_all([*play, riding]), paved, slabs, gravel)
 
     # Cars and play things
     rows, things = [], []
@@ -363,15 +368,16 @@ def main(raw, data, name):
     real = [g for h in hedges for g in shapely.get_parts(h.difference(shapely.union_all([asphalt, slabs, solid.buffer(0.4)]))) if g.length > 1.5]
     hedge = [[[round(x, 1), round(-y, 1)] for x, y in g.simplify(0.2).coords] for g in real + kept]
 
+    trees = felled(types.SimpleNamespace(data=data), shapely.union_all([paved, solid.intersection(area)]))
     dump = lambda v: json.dumps(v, separators=(",", ":")).replace(".0,", ",").replace(".0]", "]")
     block = lambda key, items: f"export const {key} = [\n" + "".join(f"  {dump(v)},\n" for v in items) + "];\n"
     text = f"// Written by pipeline/far_yards.py, not by hand: what lies between the houses of {plan.get("about", name).split(":")[0]}, x east and z south in metres. Car parks, lanes, footpaths, playgrounds, {len(seen_rows)} rows of bays and {len(real)} hedges are OpenStreetMap's (ODbL){', much of the asphalt and the sand is read off the aerial photo' if 'works' in plan else ''}; drives, slabs, the other bays, play things and the other {len(kept)} hedges are made up.\n"
-    text += f"export const BUILT = {dump(plan["boxes"])};\nexport const HEDGED = BUILT;\n"
-    text += block("YARDS", rings(asphalt)) + block("GRAVEL", rings(gravel, 1)) + block("PAVED", [[SLABS, *r] for r in rings(slabs, 0.8)]) + block("COURTS", [[SAND, *r] for r in rings(sand)])
+    text += f"export const BUILT = {dump(plan["boxes"])};\nexport const HEDGED = BUILT, FELLED = {dump(trees)};\n"
+    text += block("YARDS", rings(paved)) + block("GRAVEL", rings(gravel, 1)) + block("PAVED", [[SLABS, *r] for r in rings(slabs, 0.8)]) + block("COURTS", [[SAND, *r] for r in rings(sand)])
     text += block("ROWS", rows) + block("PLAY", things) + block("HEDGES", hedge)
     target = pathlib.Path(__file__).resolve().parent.parent / f"src/yards/far/{name}.js"
     target.write_text(text, encoding="utf-8")
-    print(f"{name}: asphalt {asphalt.area:.0f} m2, slabs {slabs.area:.0f}, gravel {gravel.area:.0f}, sand {sand.area:.0f}; {sum(r[4] for r in rows)} bays in {len(rows)} rows; {len(things)} play things; hedges {sum(g.length for g in real):.0f} m real, {sum(g.length for g in kept):.0f} m made up; {target.stat().st_size // 1000} kB")
+    print(f"{name}: asphalt {paved.area:.0f} m2, {len(trees)} trees felled, slabs {slabs.area:.0f}, gravel {gravel.area:.0f}, sand {sand.area:.0f}; {sum(r[4] for r in rows)} bays in {len(rows)} rows; {len(things)} play things; hedges {sum(g.length for g in real):.0f} m real, {sum(g.length for g in kept):.0f} m made up; {target.stat().st_size // 1000} kB")
 
 
 if __name__ == "__main__":
