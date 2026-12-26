@@ -13,7 +13,7 @@ and x -4766 to -4500 down to z 3130 (`pipeline/nya-varvet.json`, `src/buildings/
 - **A guess:** the colour of every other wall. The old wooden houses with a look of their own are yellow, red or cream, the plaster houses pale; every house in the list of villas is white or cream, also the old ones
   (hus 59, 68, 69 and 71, the two villas of 1916); also where most doors and windows are.
 - **Hus 59**, (-4734,2829), has a roof that is longer on one side than the other, says the book; in the game both sides are alike.
-- **Not there yet:** what stands by the quays north of z 2500. They are still boxes. The wall round the
+- **Not there yet:** the wall round the
   cemetery, fences, drives and the paving round the big buildings.
 - **Two boxes had no house in the photo:** a lawn at (-4588,3001), a yard with containers at (-4682,2776).
 
@@ -27,7 +27,19 @@ The rest of the western wing, the middle with the clock tower, the wing east of 
 - **Written in the museum's book,** page 328: three storeys in the middle, a clock tower, a way through between two rich portals.
 - **Seen in a photo on Wikimedia Commons,** looked at only: the southern front, cream below and yellow above, nine axes in the middle, arched windows at the ground, red frames, the broad cream band under the eaves.
 - **A guess:** the northern front, which has the same windows as the southern one; the columns of its porch; the walls and windows of the orange wing; the walls of the annex and the sheds.
-- **Not there yet:** the dials of the clock; the last hundred metres of the orange wing, north of z 2492.
+- **Not there yet:** the dials of the clock.
+
+## The quays north of z 2500
+
+The workshops, the dark brick block and the hall under red tiles by the western quay, and by the eastern one the red restaurant, the white hotel, the works' yard and the last hundred metres of Långa längan: 67 houses and sheds
+in place of the boxes, x -5008 to -4180, z 2280 to 2510 (`pipeline/nya-varvet-quays.json`, `src/buildings/districts/nya-varvet-quays.js`, the paving in `YARDS` of `pipeline/asphalt_yards.py`, T61, 26 December).
+
+- **Measured in the city's survey:** outlines and eaves.
+- **Seen in the city's photo of 2025:** ridges and hips, the colour of each roof, chimneys, dormers, the glass roof over the hotel's middle, what is paved.
+- **Seen in photos by the landlord, the hotel and the tourist office,** looked at only: the restaurant in red boards with white frames and a glazed veranda to the water; the hotel in white plaster, windows in wine red frames, black dormers
+  in orange tiles; the house at (-4372,2422), red boards over a ground floor of brick; the dark brick block; the last wing of Långa längan, one row of arched windows and doors in dark red over a foot of granite.
+- **A guess:** how many windows most walls have and where, every wall that no photo shows (the workshops in the west, the works in the east), and all doors but those named above.
+- **Not there yet:** the green firewalls that cut the orange roof into parts, the round dormer on the hotel's western gable, garden tables, fences.
 
 ## Ankarhuset, (-4461.6,2859.5)
 
