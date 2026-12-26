@@ -1,7 +1,7 @@
-# Länsmansgården, its western half and northern end
+# Länsmansgården, its western half, its northern end and the hill behind
 
-x -5000 to -4500, z -3200 to -2538, and x -5000 to -4000, z -3440 to -3200: beyond the old edge of the map. Until 26 December the game drew plain boxes there. Now it has the 137 outlines of Overture Maps
-(`pipeline/beyond_edge.py`, strips `lansmansgarden` and `lansmansgardennorth`): 130 with the eaves measured in the city's base map, the roofs in the colour of the aerial photo of 2025, and a look for each house
+x -5000 to -4500, z -3200 to -2538; x -5000 to -4000, z -3440 to -3200; and x -4500 to -4000, z -3750 to -3440: beyond the old edge of the map. Until 26 December the game drew plain boxes there. Now it has the 155 outlines of Overture Maps
+(`pipeline/beyond_edge.py`, strips `lansmansgarden`, `lansmansgardennorth` and `lansmansgardenhill`): 143 with the eaves measured in the city's base map, the roofs in the colour of the aerial photo of 2025, and a look for each house
 of any size in `src/buildings/districts/lansmansgarden-west.js`. East of it: [biskopsgarden.md](biskopsgarden.md).
 
 ## Seen in the aerial photos of 2019 to 2025
@@ -10,9 +10,10 @@ of any size in `src/buildings/districts/lansmansgarden-west.js`. East of it: [bi
 | --- | --- |
 | Fifteen long and bent houses, -4623,-3081 to -4598,-2926 and -4507,-3352 to -4511,-2994 | three floors, 11 m; yellow walls with white balconies to the south; low hipped roofs, brown-grey, dark on -4598,-2926 and -4511,-2994, grey-green on -4623,-3081, blue-grey on -4530,-3305; single small chimneys |
 | Ten in the south, -4657,-2807 to -4719,-2571 | three floors, 11 m; red-brown ends, white balconies on both long sides; low hipped roofs of green-grey sheet with chimneys in pairs |
-| Five in the north, -4301,-3429 to -4244,-3208 | as their neighbours in the south: dark grey sheet, solar panels on the west side |
+| Seven in the north, -4368,-3456 to -4244,-3208 | three floors, 11 m; dark grey sheet, solar panels on the west side; the ends orange (-4353,-3385, -4374,-3309, -4320,-3494) or peach |
 | The white quarter, 45 houses, -4722,-3162 to -4788,-2933 | villas of about 90 m2 with the ridge along the longer side, and rows of three to five homes; two floors; brown-grey sheet north of z -3040, pale green-grey south of it; white edges |
-| -4172,-3398 | six floors, 82 m; peach walls, the edges of the roof and the dormers red, the middle dark |
+| Three bent houses of six floors on the hill, -4116,-3653 · -4115,-3495 · -4172,-3398 | 21 to 22 m, up to 175 m long; peach walls, balconies on both sides, a flat dark roof with a row of lift houses and a wide edge of sheet: turquoise on the northern one, red on the others. The red ones step down twice at their ends (-4115,-3495 at both, -4172,-3398 in the north), under brown tiles |
+| Beside them | a hall for cars under orange sheet, -4034,-3557; three rows of garages under brown tiles, -4100,-3460 to -4076,-3451 |
 | Two towers in steps, -4120,-3354 and -4106,-3308 | eight floors, white, dark flat roof |
 | -4031,-3332 · -4057,-3273 · -4034,-3249 · -4039,-3212 | new in 2021; cream and white, dark roofs in steps |
 | The school at -4294,-3300 | in the shape of an S, sedum on the roof |
@@ -24,7 +25,8 @@ of any size in `src/buildings/districts/lansmansgarden-west.js`. East of it: [bi
 
 - That the yellow and the red-brown walls are brick, by the colour. No photo from the street was at hand.
 - Colours of walls that face north, the place of each balcony, doors.
-- The height of three houses that the base map has no eaves for: two decks (3 m) and the slab at -4606,-3181 (as the one beside it).
+- How high the steps of the red houses are (18 and 13.5 m): from how far their edges lean in the photo of 2025. That the hall at -4034,-3557 is for cars is the map's word; its walls show in no photo.
+- The height of the garages (2.4 m) and of three houses that the base map has no eaves for: two decks (3 m) and the slab at -4606,-3181 (as the one beside it).
 
 ## Left
 
