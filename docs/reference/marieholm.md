@@ -9,12 +9,14 @@ The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area 
 - **By the river**: a hall with seven ridges and one with three (2135, -3650), ridges at 2223, -3927 and 2197, -3849, then a chain of three halls from z -4040 to -4500, the southern one 12 m from the others: pale, dark and blue-grey roofs.
 - **At the northern edge**: solar cells at 2586, -4976 and 2767, -4982, a white hall with three low vaults (2783, -5063), a hall round three sides of its yard (2200, -5050), a tent of white cloth beside it and two more south of it (2172, -4905; 2196, -4912).
 - **The old homes** by the switchyard: four under orange tiles along the street (2587 to 2611, -4540 to -4620), houses round a yard (2572 to 2611, -4440 to -4485), a row of four (2667, -4587).
-- **The chapel** (3086, -3707): two wings, green metal on the western one.
+- **The chapel** (3086, -3707): brown roofs with green copper edges, and a green copper roof with a ridge over the western wing.
+- **The nursery** north-east of the switchyard (x 2645 to 2835, z -5020 to -4830, `src/yards/far/marieholm-nursery.js`): beds with bushes in pots, a frame for shade over tall plants, a show garden with a sheet over one bed, the lawns of the villa and of the long house, roads and parked cars between them.
 - The city's ground ends at z -5140: three halls that reach over it end there, and a third, 2686, -5148, is left out.
 
 ## Guesses
 - **Every wall**: no photo of them was at hand. Colours, brick, boards, windows and doors are made up; so are the glass fronts of the shops.
 - Height of the part between the office and the white hall (2755, -5101): that of the office. Rise of the ridges, height of the smaller building at the chapel, of the long shed 2684, -4680 and of the low house 2395, -3822, the masts of the switchyard: how many rows is roughly seen, their height is not.
+- In the nursery: how high the plants and the frame are, and which bushes stand in a row.
 - What Overture Maps or the base map has and the photo does not (lorries, containers, boats, jetties, a frame without a roof): left out, the second `GONE` list for this area.
 
 ## Left
