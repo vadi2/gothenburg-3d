@@ -45,7 +45,7 @@ for (const [name, x, z, least, way] of [['Ottfjällsgatan', 3034, -1256, 16, 132
 const lines = (list) => list.map((s) => ({ p: s.p.map((v, i) => (i & 1 ? -v : v) / 10), half: roadWidth(s) / 2, name: s.n ?? s.c }));
 // Highways are left to the check by lane: where a closed ramp leaves one, the two lie on top of each other for a while.
 const flat = roads.filter((s) => !s.tu && !s.br && !s.lv && (!s.no || (s.c !== 'motorway' && s.c !== 'trunk')));
-const shut = lines(flat.filter(closed)), open = lines(flat.filter((s) => STREETS.has(s.c) && !closed(s)));
+const shut = lines(flat.filter(closed)), open = lines(flat.filter((s) => STREETS.has(s.c) && !closed(s))), busway = lines(flat.filter((s) => s.c === 'service' && s.no === 2));
 
 // Where to land: near every closed street that cars could be on, none of them more than 250 m away from the next. In the middle of
 // the street, or, if that is within 4 m of a street for cars, as far from it as the street goes: the rider stands still for a minute, and
@@ -85,10 +85,10 @@ let city;
 try {
   city = await cityPage();
   const { page } = city;
-  const r = await page.evaluate(async ({ places, shut, open }) => {
+  const r = await page.evaluate(async ({ places, shut, open, busway }) => {
     const { ctx, land } = window.__game, breathe = () => new Promise((q) => { setTimeout(q, 0); });
     const CELL = 20, grid = new Map(), id = (i, j) => i * 100003 + j;
-    for (const [kind, list] of [['shut', shut], ['open', open]]) for (const { p, half, name } of list) for (let k = 0; k + 3 < p.length; k += 2) {
+    for (const [kind, list] of [['shut', shut], ['open', open], ['busway', busway]]) for (const { p, half, name } of list) for (let k = 0; k + 3 < p.length; k += 2) {
       const e = { kind, half, name, ax: p[k], az: p[k + 1], bx: p[k + 2], bz: p[k + 3] };
       for (let i = Math.floor((Math.min(e.ax, e.bx) - half) / CELL); i <= Math.floor((Math.max(e.ax, e.bx) + half) / CELL); i++)
         for (let j = Math.floor((Math.min(e.az, e.bz) - half) / CELL); j <= Math.floor((Math.max(e.az, e.bz) + half) / CELL); j++) {
@@ -115,13 +115,13 @@ try {
       }
       return along * (ow === 1 ? 1 : -1) < -0.5;
     };
-    /** The closed street a point is on, unless a street for cars crosses it there. */
-    const closedAt = (x, z) => {
+    /** The closed street a point is on, unless a street for cars crosses it there, or for a bus on its own street that one. */
+    const closedAt = (x, z, bus = false) => {
       let on = null;
       for (const e of grid.get(id(Math.floor(x / CELL), Math.floor(z / CELL))) ?? []) {
         const dx = e.bx - e.ax, dz = e.bz - e.az, t = Math.max(0, Math.min(1, ((x - e.ax) * dx + (z - e.az) * dz) / (dx * dx + dz * dz || 1)));
         const d = Math.hypot(x - e.ax - dx * t, z - e.az - dz * t);
-        if (e.kind === 'open' && d < e.half) return null;
+        if ((e.kind === 'open' || (bus && e.kind === 'busway')) && d < e.half) return null;
         if (e.kind === 'shut' && d < e.half - 0.4) on = e.name;
       }
       return on;
@@ -166,7 +166,7 @@ try {
           const { no, n, br, tu, lv } = v.lane.seg, at = `${Math.round(v.x)} ${Math.round(v.z)}`;
           if (no === 2 && v.type.name === 'bus') { buses++; if (v.lane.seg.c === 'service') own++; }
           else if (no) wrong.set(`${n} (${v.type.name})`, at);
-          const on = br || tu || lv ? null : closedAt(v.x, v.z);
+          const on = br || tu || lv ? null : closedAt(v.x, v.z, v.lane.seg.c === 'service' && v.type.name === 'bus');
           if (on) driving.set(on, `${at} (${v.type.name}, ${v.dodge.toFixed(1)} m aside)`);
           if (v.lane.seg.ow) oneway++;
           if (wrongWay(v)) { // where, how far along its lane, and how often in a row (every half second), to tell a wide turn from a wrong way
@@ -218,7 +218,7 @@ try {
       return +(Math.min(...hits.map((h) => h.distance)) - 1 + 0.08).toFixed(2);
     });
     return { busways, own, hairpins, islands, air, crowded, deck, roofs, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lot, passed, raised, lined, square: window.__game.ctx.stats.skanstorget?.cars ?? 0, market: window.__game.ctx.stats.kungstorget?.cars ?? 0, errors: window.__game.errors };
-  }, { places, shut, open });
+  }, { places, shut, open, busway });
   console.log(`Watched ${r.seen} vehicles for a minute each in ${places.length} of ${all.length} places, and ${r.cars} parked cars`);
   check('vehicles were about', r.seen > places.length * 10 && r.cars > 500);
   check('nobody drives on a closed street', !r.driving.length, r.driving.map((d) => d.join(' ')).join('; '));
