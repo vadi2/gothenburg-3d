@@ -5,7 +5,7 @@ import { flatToXZArray } from '../core/geo.js';
 import { settleHeights } from '../buildings/classify.js';
 import { extruder } from '../buildings/extrude.js';
 
-// Houses beyond the height grid stand on the ground as it is drawn south of z 5168, and south of z 4190 in the east (Mölndal); the others in the east were fitted to ctx.heightAt, with their yards.
+// Houses beyond the height grid stand on the ground as it is drawn south of z 5168, and south of z 4190 in the east (Mölndal); the others in the east were fitted to ctx.heightAt, with their yards, and only their walls go down to the drawn ground.
 const onDrawnGround = (x, z) => z > 5168 || (x > 4784 && z > 4190);
 
 export default {
@@ -35,7 +35,7 @@ export default {
       settleHeights({ stats: {} }, houses);
       const group = new ctx.THREE.Group();
       group.name = 'eastern-estates';
-      ctx.buildings.draw(group, extruder.build({ THREE: ctx.THREE, heightAt: ctx.farGround }, houses, new Map()));
+      ctx.buildings.draw(group, extruder.build({ THREE: ctx.THREE, heightAt: ctx.farGround, footAt: (x, z) => Math.min(ctx.farGround(x, z), ctx.terrain.surfaceAt(x, z)) }, houses, new Map()));
       ctx.addCanopies?.(houses.filter((b) => b.open), ctx.farGround);
       await add(group);
       ctx.stats.easternEstates = houses.length;
