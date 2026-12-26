@@ -169,7 +169,7 @@ check('finds the features with something on the screen', SCREEN.split(',').lengt
 
 /** Every feature that has something on the screen: look at these screenshots. */
 async function fullScreen() {
-  const { page, errors, W, H, stick: s, touch, play, state, shot, box } = await open(`?t=19.25&only=roads,terrain,${SCREEN}`);
+  const { page, errors, W, H, stick: s, touch, play, state, shot, box } = await open(`?t=19.25&only=roads,terrain,look-around,map-gestures,${SCREEN}`);
   const picture = async (name) => { await drawOnce(page); await shot(name); };
   await play(1.5); await picture('fly');
   let clash = await overlaps(page); check('nothing overlaps (fly)', !clash, clash);
