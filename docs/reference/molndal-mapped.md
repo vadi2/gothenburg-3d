@@ -6,8 +6,8 @@ All of it is built by `pipeline/mapped_places.py` from one short file for each p
 | place | x, z | houses |
 |---|---|---|
 | `glasberget` | 4000 to 5000, 5425 to 6110: Glasberget, Ryet, the works by Grevedämmet | 305, of which 118 garages and sheds |
-| `kikas` | 4000 to 4700, 6110 to 6735: Glasbergsskolan, Kikås | 463, of which 149 |
-| `kikas-east` | 4700 to 6360, 6110 to 6735: villas, a nursery, the cemetery's chapel, the recycling centre, farms | 129, of which 58 |
+| `kikas` | 4000 to 4700, 6110 to 6750: Glasbergsskolan, Kikås | 470, of which 153 |
+| `kikas-east` | 4700 to 6360, 6110 to 6750: villas, a nursery, the cemetery's chapel, the recycling centre, farms | 127, of which 56 |
 
 ## From open data
 - **Outlines**: Overture Maps (OpenStreetMap, sheds mostly from satellite pictures). Under 12 m2 left out.
@@ -23,8 +23,9 @@ All of it is built by `pipeline/mapped_places.py` from one short file for each p
 - The two halls of the nursery and the chapel: only that they are there, and their outlines, is known.
 - A narrow outline longer than 17 m, up to 7.6 m wide, is taken for a row of garages. On a slope it goes down in steps.
 - Halls on industrial land and at the recycling centre: 4.4 to 6.4 m high, with tarmac for 16 m around them.
-- At each preschool one playground, in the widest open spot of its yard.
+- At each preschool one playground, in the widest open spot of its yard; where the map has only the house, of the ground 24 m round it.
 - How many cars stand in the car parks.
 - A house whose uphill wall would drown in the slope is higher.
 
 The ground of the game ends at x 6368 and z 6752: no place goes beyond that.
+Left out though a map has them: a house in the middle of the playground on Alkegatan (seen from a satellite only), and three small ones on the road through the recycling centre.
