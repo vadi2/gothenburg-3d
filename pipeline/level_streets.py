@@ -87,7 +87,7 @@ WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary"
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from real_ground import Ground  # noqa: E402
-from underpasses import ways_down  # noqa: E402
+from underpasses import STREETS, ways_down  # noqa: E402
 
 
 def smooth(t):
@@ -378,6 +378,13 @@ def beds(data, raw, ground, segments, places, free, ends, under_streets, solid):
     return ask, y, under
 
 
+def pack_patches(at, patch, n):
+    """terrain-fine.bin, as described above, for the cells `at`, in order, with their corrections in cm."""
+    d = np.diff(np.diff(patch, axis=1, prepend=0), axis=2, prepend=0).astype(np.int32)
+    z = ((d << 1) ^ (d >> 31)).astype("<u2").ravel()
+    return pack(np.array([len(at), n], "<u4").tobytes() + np.diff(at, prepend=0).astype("<u4").tobytes() + (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes())
+
+
 def main(data, raw):
     head, ground = heights(data)
     segments = json.loads((data / "roads.json").read_text())["segments"]
@@ -480,13 +487,23 @@ def main(data, raw):
     move += rock * (off[row, col] - move)
     print(f"{(rock > 0.5).sum() * fine * fine / 1e4:.1f} ha of rock faces and yards")
 
-    # In front of an underpass the paths go down to its floor. The streets beside and above it stay where they are, with their pavements.
+    # In front of an underpass the paths, or the street if it is one's tunnel, go down to its floor. The other streets beside and above it stay where they are, with their pavements.
     far, i = cKDTree(D).query(Q, distance_upper_bound=down[1].max() + BANK[1])
     i = np.minimum(i, len(D) - 1)
     dig = old + move - down[2][i]
-    lanes = cKDTree(P[drive > 0]).query(Q, k=8, distance_upper_bound=20)
-    clear = (lanes[0] - np.append(W[drive > 0], 0)[np.minimum(lanes[1], (drive > 0).sum())]).min(axis=1) - fine / 2  # that far, or the edge sags
+
+    def room(on):  # m to the nearest of these streets and tracks
+        far, j = cKDTree(P[on]).query(Q, k=8, distance_upper_bound=20)
+        return (far - np.append(W[on], 0)[np.minimum(j, on.sum())]).min(axis=1) - fine / 2  # that far, or the edge sags
+
+    # Where a street goes down itself, it is only the others that stay
+    clear = np.where(down[4][i] < 0, room(drive > 0), room((drive > 0) & ~np.isin(K, down[4])))
     dig = np.where(np.isfinite(far), np.maximum(dig, 0) * down[3][i] * (1 - smooth(np.maximum(far - down[1][i] - VERGE - fine * 0.6, 0) / np.clip(np.maximum(dig, 0) * 2.2, *BANK))) * smooth(clear / fine), 0)
+    for s in segments:  # the hill over a street's tunnel stays: its front is a wall
+        if s.get("fl") and s["c"] in STREETS:
+            line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
+            at = shapely.line_locate_point(line, points)
+            dig = np.where(shapely.distance(line, points) < BANK[1] * 2, dig * (1 - np.clip(np.minimum(at, line.length - at) / fine, 0, 1)), dig)
     move -= dig
     move += roof * smooth(clear / fine) * (off[row, col] - move)
     print(f"{(dig > 0.3).sum() * fine * fine:.0f} m2 dug out in front of underpasses, {dig.max():.1f} m at most")
@@ -505,10 +522,7 @@ def main(data, raw):
     worth = np.abs(patch).max(axis=(1, 2)) > 3
     cells, patch = cells[worth], patch[worth]
     at = cells[:, 0] * cols + cells[:, 1]
-    d = np.diff(np.diff(patch, axis=1, prepend=0), axis=2, prepend=0).astype(np.int32)
-    z = ((d << 1) ^ (d >> 31)).astype("<u2").ravel()
-    raw = np.array([len(at), N], "<u4").tobytes() + np.diff(at, prepend=0).astype("<u4").tobytes() + (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes()
-    packed = pack(raw)
+    packed = pack_patches(at, patch, N)
     (data / "terrain-fine.bin").write_bytes(packed)
     print(f"{len(at)} patches, {len(packed)} bytes, moved {np.abs(patch).max() / 100:.1f} m at most")
 
