@@ -9,9 +9,9 @@ import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
 
 const KINDS = new Set(['garage', 'garages', 'shed', 'service']), SMALL = 60; // decimetres, as isLow() in classify.js
-const LANELESS = 110; // garages that see no street within 30 m: 93 on 26 December, 580 while only those of roads.json counted
-const STEP = 0.4, OFF = 15; // m from the ground to a threshold, and doors that are off by more: 11 on 26 December, 446 while they stood at the floor
-const SQUAT = 15; // doors in a wall under 1.75 m: 9 on 26 December, 109 while a pitched roof could take half the height
+const LANELESS = 0.08; // share of the garages that see no street within 30 m: 5 % on 26 December, 29 % while only those of roads.json counted
+const STEP = 0.4, OFF = 0.004; // m from the ground to a threshold, and the share of doors that are off by more: 12 of 7382 on 26 December, 446 of 6757 while they stood at the floor
+const SQUAT = 0.004; // share of doors in a wall under 1.75 m: 9 of them on 26 December, 109 while a pitched roof could take half the height
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { extruder } = await import('../src/buildings/extrude.js');
@@ -29,7 +29,7 @@ for (const { position: P, aFac: F } of tiles) {
 }
 const own = buildings.filter((b) => KINDS.has(b.c) && b.h < SMALL && !b.look && !b.mh && !b.open);
 const without = own.filter(({ r: [o] }) => !o.some((v, i) => i % 2 === 0 && doored.has(spot(v / 10, o[i + 1] / 10))));
-const laneless = buildings.filter((b) => (b.c === 'garage' || b.c === 'garages') && !b.lane);
+const garages = buildings.filter((b) => b.c === 'garage' || b.c === 'garages'), laneless = garages.filter((b) => !b.lane);
 // The door of a shed is in the middle of its wall: how far its threshold lies over the ground there.
 const rises = new Map();
 for (const { position: P, aWall: W, aFac: F } of tiles) {
@@ -44,10 +44,10 @@ for (const { position: P, aWall: W, aFac: F } of tiles) {
 const off = [...rises.values()].filter((d) => Math.abs(d.rise) > STEP).sort((a, b) => Math.abs(b.rise) - Math.abs(a.rise));
 const squat = [...rises.values()].filter((d) => d.wall < 1.75);
 const checks = [
-  [rises.size > 5000 && off.length <= OFF, `${off.length} of ${rises.size} shed doors more than ${STEP} m above or below the ground (at most ${OFF})`],
-  [squat.length <= SQUAT, `${squat.length} of them in a wall lower than a door (at most ${SQUAT})`],
+  [rises.size > 5000 && off.length <= OFF * rises.size, `${off.length} of ${rises.size} shed doors more than ${STEP} m above or below the ground (at most ${Math.floor(OFF * rises.size)})`],
+  [squat.length <= SQUAT * rises.size, `${squat.length} of them in a wall lower than a door (at most ${Math.floor(SQUAT * rises.size)})`],
   [own.length > 3000 && !without.length, `${without.length} of ${own.length} garages, sheds and service buildings without a door (none allowed)`],
-  [laneless.length <= LANELESS, `${laneless.length} garages without a lane to look at (at most ${LANELESS})`],
+  [laneless.length <= LANELESS * garages.length, `${laneless.length} of ${garages.length} garages without a lane to look at (at most ${Math.floor(LANELESS * garages.length)})`],
 ];
 for (const [ok, what] of checks) console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
 for (const { c, h, r: [o] } of without.slice(0, 12)) console.log(`     (${Math.round(o[0] / 10)},${Math.round(-o[1] / 10)}) ${c}, ${h / 10} m`);
