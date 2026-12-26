@@ -2,11 +2,11 @@
 
 Usage: python3 -I pipeline/garden_paving.py [RAW_DIR] [DATA_DIR] [DISTRICT ...] [--within=WEST,SOUTH,EAST,NORTH]    (defaults: data-raw public/data, all districts; needs numpy, scipy, pillow, shapely, and for the scripts it imports pyarrow, pyproj, pyshp and tifffile; two minutes)
 Source: Ortofoto 2017, 2019, 2021, 2023 and 2025 by Göteborgs Stad, CC0, all taken in spring, before the leaves came out.
-Writes garden-paving.json: {areas: [[x, y, x, y, ...]], paved: [[kind, outer ring, holes...]]} in decimetres; kind 0: asphalt, 1: slabs or concrete, 2: reddish slabs (pond_terraces.py).
+Writes garden-paving.json: {areas: [[x, y, x, y, ...]], paved: [[kind, outer ring, holes...]]} in decimetres; kind 0: asphalt, 1: slabs or concrete, 2: reddish slabs (pond_terraces.py), 3: reddish asphalt (grimmered_grounds.py).
 A pixel counts as paved if it is neither green nor brown over the years: a lawn that is worn in one spring is green in another, and a car stands on a
 drive only now and then. The photos are too coarse for the edges, so rectangles square to the house are fitted to these pixels, as large as pays:
 each has to begin at a house, a street or a cycle path, or at another one. To add a district of src/ui/map/districts.js, put its name in DISTRICTS and run this
-with that name: the others then stay as they are; with --within (m east and north) so does what lies outside that box. Always run toltorp_yards.py and pond_terraces.py afterwards: they lay what is traced by eye, which this script does not know. If two pull requests that did so conflict, keep the names of both in DISTRICTS and PART, take the .json from main and do the same again.
+with that name: the others then stay as they are; with --within (m east and north) so does what lies outside that box. Always run toltorp_yards.py, pond_terraces.py, grimmered_grounds.py and grimmereds_by.py afterwards, in this order: they lay what is traced by eye, which this script does not know. If two pull requests that did so conflict, keep the names of both in DISTRICTS and PART, take the .json from main and do the same again.
 """
 import gzip, json, math, pathlib, sys, urllib.request
 
@@ -22,7 +22,7 @@ from measure_heights import M_LAT, M_LON, ORIGIN, SITE
 from outlines import outlines
 from pack import in_lines
 
-DISTRICTS = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Skår", "West of Grimmered"]  # the last is in outlines.py
+DISTRICTS = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Skår", "West of Grimmered", "Grimmereds by and eastern Påvelund"]  # the last two are in outlines.py
 PART = {"Skår": (1700, -1700, 3900, 0)}  # only what lies in this box, m east and north: west, south, east, north
 BARE = [(-4138, 3900), (-4096, 4518), (-4230, 4220), (-4131, 3937), (-4114, 3916), (-4108, 3933)]  # x, z in m: rock, undergrowth or shade that the pixels take for paving, seen in the photo of 2025
 YEARS = [2017, 2019, 2021, 2023, 2025]
@@ -96,9 +96,9 @@ def best(gain):
     return sums[k, end], a[k], b[k], int(np.argmin(along[k, :end + 1])), end + least
 
 
-def ribbons(out):
+def ribbons(out, path=2.5):
     """The streets beyond those of roads.json, which outskirts.js draws: the lines of outskirts.bin, see build_outskirts.py, as wide as they are drawn;
-    a path wider, for some are little streets in truth."""
+    a path wider, for some are little streets in truth: `path` m to either side."""
     data = gzip.decompress((out / "outskirts.bin").read_bytes())
     text, columns = data.split(b"\n", 1)
     head = json.loads(text)
@@ -108,7 +108,7 @@ def ribbons(out):
     zigzag = rest[[0, 2]] | rest[[1, 3]] << 8
     x, z = np.cumsum((zigzag >> 1).astype(np.int64) ^ -(zigzag & 1).astype(np.int64), 1) & 65535
     xy = np.c_[head["x0"] + x * head["unit"], -head["z0"] - z * head["unit"]]
-    return [shapely.LineString(p).buffer(2.5 if k in (PATH, WALK) else head["widths"][k] / 2, cap_style="flat") for k, p in zip(kinds, np.split(xy, np.cumsum(many)[:-1])) if (k <= PATH or k == WALK) and len(p) > 1]
+    return [shapely.LineString(p).buffer(path if k in (PATH, WALK) else head["widths"][k] / 2, cap_style="flat") for k, p in zip(kinds, np.split(xy, np.cumsum(many)[:-1])) if (k <= PATH or k == WALK) and len(p) > 1]
 
 
 def main(raw="data-raw", out="public/data", *names):
@@ -179,7 +179,11 @@ def main(raw="data-raw", out="public/data", *names):
                 rows.append([k, dm(p.exterior), *(dm(r) for r in p.interiors if shapely.Polygon(r).area > 1)])
         over = over | of.buffer(0.1)
     ring = lambda r: np.reshape(r, (-1, 2))
+    marks = [dm(a.exterior) for a in land.values()]
     if names or part:
+        new, rows = sorted(rows), []
+        before = load("garden-paving", "areas")  # other scripts add theirs
+        marks = before + [mark for mark in (dm(land[n].exterior) for n in names) if mark not in before]
         for r in load("garden-paving", "paved"):
             old = shapely.Polygon(ring(r[1]) / 10, [ring(h) / 10 for h in r[2:]])
             if old.intersection(within).area < 0.5:
@@ -188,10 +192,13 @@ def main(raw="data-raw", out="public/data", *names):
             for p in polygons(shapely.set_precision(old - within, 0.1)):  # what lies on both sides keeps its outer part
                 if p.area > LEAST:
                     rows.append([r[0], dm(p.exterior), *(dm(h) for h in p.interiors)])
-    rows.sort()
+        for r in new:  # what was there keeps its place, so that two pull requests can meet
+            rows.insert(next((i for i, old in enumerate(rows) if old > r), len(rows)), r)
+    else:
+        rows.sort()
     assert all(shapely.Polygon(ring(r[1]), [ring(h) for h in r[2:]]).is_valid for r in rows)  # not shape(): that repairs them
     print(len(rows), "areas,", [round(sum(shapely.Polygon(ring(r[1]) / 10).area for r in rows if r[0] == k)) for k in range(2)], "m2")
-    (out / "garden-paving.json").write_text(in_lines({"areas": [dm(a.exterior) for a in land.values()], "paved": rows}))
+    (out / "garden-paving.json").write_text(in_lines({"areas": marks, "paved": rows}))
 
 
 if __name__ == "__main__":

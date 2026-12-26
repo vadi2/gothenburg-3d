@@ -3,6 +3,9 @@
 Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: public/data krokslatt-sheds.json; twice changes nothing)
        python3 -I pipeline/krokslatt_sheds.py public/data skar-sheds.json   (Skår and Kallebäck, docs/reference/skar.md)
        python3 -I pipeline/krokslatt_sheds.py public/data krokslatt-north-sheds.json   (by the river and Eklandagatan, docs/reference/krokslatt-north.md)
+       ... railway-works.json   (the works beyond the northern edge, after `beyond_edge.py roofs` for railwayworks and brookworks; docs/reference/railway-works.md)
+       ... railway-works-north.json   (farther north, after `beyond_edge.py roofs` for northworks; same page)
+       ... skalltorp-sheds.json, skalltorp-north-sheds.json, skalltorp-top-sheds.json   (garages and wings of the villas there, after `beyond_edge.py roofs` for skalltorp; same page)
        ... krokslatt-survey.json   (small houses in southern Krokslätt that the base map has, docs/reference/krokslatt-survey.md)
        ... krokslatt-north-canopies.json   (open roofs on posts there, same page)
        ... krokslatt-north-porch-roofs.json   (tall roofs over the doors of Olofshöjd, same page)
@@ -19,7 +22,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... pavelund.json   (Påvelund by the edge of the map, docs/reference/pavelund.md)
        ... hagen-edge.json   (the last of Hagen before the height grid ends, docs/reference/hagen.md)
        ... kalltorp-sheds.json, kalltorp-canopies.json   (docs/reference/kalltorp.md)
-       ... harlanda-sheds.json, harlanda-canopies.json   (docs/reference/harlanda.md)
+       ... harlanda-sheds.json, harlanda-canopies.json, harlanda-annexes.json   (docs/reference/harlanda.md)
        ... anggarden-canopies.json   (open roofs in Änggården, docs/reference/anggarden.md)
        ... toltorp-west.json, toltorp-east.json   (the halves of Toltorp, docs/reference/toltorp.md)
        ... toltorp-edge.json, toltorp-south-edge.json, toltorp-far-villas.json   (Toltorp beyond the southern edge, the same document)
@@ -27,6 +30,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... gruvgatan.json   (Gruvgatan in Högsbo beyond the southern edge, docs/reference/gruvgatan.md)
        ... slatta-damm-sheds.json   (docs/reference/slatta-damm.md)
        ... hisingen-west-sheds.json   (Hisingen west of x -2600, docs/reference/hisingen-west-sheds.md)
+       ... hisingen-west-canopies.json   (open roofs on posts there, after the sheds, same page)
        ... gamlestaden-lunden-sheds.json   (Stampen, Olskroken, Gamlestaden, Bagaregården and Lunden, docs/reference/bagaregarden.md)
        ... molndal-edge-sheds.json   (between Krokslätt and the motorway's far side, docs/reference/molndal-edge.md)
        ... molndal-edge-south.json   (east of the river at the southern end of the same ground, same page)
@@ -47,6 +51,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
 A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured;
 g: 1 if it is a guess; rs: form of the roof, if it is not flat; mh: height in dm of the free way under a house that bridges a street; holes: outlines of its yards, the other way round. Or gone: the first corner of an outline of the map with no house there now.
 Or moved: the first corner of an outline of the map that lies beside its house, and by: how far it has to go, east and north; c: its class, if the map has none or a wrong one.
+Or measured: the first corner of an outline of the map whose height was a guess, and h: the measured one.
 """
 import json, pathlib, sys
 
@@ -83,6 +88,10 @@ def main(data, name="krokslatt-sheds.json"):
     city, colours = (json.loads((data / f"{layer}.json").read_text()) for layer in ("buildings", "roofs"))
     shift_houses(city["buildings"], colours["roofs"], {tuple(s["moved"]): s for s in rows if "moved" in s})
     old = [b for b in city["buildings"] if tuple(b["r"][0][:2]) not in gone]
+    heights = {tuple(s["measured"]): s["h"] for s in rows if "measured" in s}
+    for b in old:
+        if h := heights.get(tuple(b["r"][0][:2])):
+            b.update(h=h, g=1, e=1)
     tree = shapely.STRtree([shape(b) for b in old])
     behind, roofs = {}, {}  # behind: number of the nearest house -> the new ones that follow it in the file
     for s in sheds:

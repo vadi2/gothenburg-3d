@@ -2,7 +2,7 @@
 // and that no English is left on the start screen, while riding and flying, in the list of keys, on the map, on updates.html and on credits.html.
 // Loads only a few features of the city. Build first (npm run build).
 // Usage: node tests/language.mjs [outDir]
-// run-all: 40 s
+// run-all: 85 s
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -134,7 +134,7 @@ try {
     if (msg === 'Laddar') await noEnglish('on it', page);
     go();
     await page.waitForSelector('#loading.failed');
-    same(`and without the script, ${languages[0]}`, await page.locator('#loading-msg').textContent(), broken);
+    same(`and without the script, ${languages[0]}`, await page.locator('#trouble-what').textContent(), broken);
     if (msg === 'Laddar') await noEnglish('there', page);
     await context.close();
   }

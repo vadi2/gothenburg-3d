@@ -56,7 +56,7 @@ export function shell(p, f, plan, y0, eave, steps, { wall, side = wall, foot, fo
 export const back = (f, E, list, sills, o) => { for (const i of list) for (const y of sills) f.row(E[i], Math.max(1, Math.round(E[i].len / 2.9)), y, 1.05, 1.65, { fw: 0.06, out: 0.02, bars: [1, 1], lit: 0.4, depth: 0, ...o }); };
 /** Street level: from `top` down to wherever the pavement leaves room. */
 export const low = (p, e, t, y = 0.5) => Math.max(y, p.ground(...at(e, t)) + 0.4);
-export const door = (p, F, t, w, top, o) => { const y = p.ground(...off(at(F.e, t), F.e.n, 0.6)) + 0.12; F.window(t, y, w, top - y, { glass: OAK, bar: OAK, door: true, panes: true, bars: [1, 2], ...o }); F.block(t, w + 0.7, y - 0.9, y, 0.9, granite('#8b8680')); };
+export const door = (p, F, t, w, top, o) => { const y = p.ground(...off(at(F.e, t), F.e.n, 0.6)) + 0.12; F.window(t, y, w, top - y, { glass: OAK, bar: OAK, door: true, panes: true, bars: [1, 2], ...o }); F.block(t, w + 0.7, y - 0.9, y - 0.005, 0.9, granite('#8b8680')); };
 /** Low walls round the front gardens, with capped posts, and bushes behind them. */
 function garden(p, f, walls, hex, cap, seed) {
   walls.forEach(({ a, b, n }, w) => {

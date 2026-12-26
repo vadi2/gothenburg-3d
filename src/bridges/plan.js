@@ -17,6 +17,7 @@ import { roadWidth } from '../core/road-width.js';
 const STEP = 3;          // m between deck samples
 export const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor
 export const STEP_DOWN = 1;     // a floor further than this below you is one to fall down to, not to ride on to
+const BEND = 0.6;        // m: how far the round end of a piece fills the wedge to the next one at its full width
 const EDGE = 0.5;        // forgiveness beyond the railing, so tight corners on narrow footbridges don't trap a bike
 export const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 /** Decks with a crossfall where they are low (tilt.js): ramps for cars. */
@@ -185,7 +186,7 @@ function plan({ segments, shore, ground }) {
   for (const d of decks) if (d.land && d.rail) comeDown(d.pts);
   meetAgain(decks);
 
-  const { grid, deckAt } = indexDecks(decks);
+  const { grid, deckAt, trackAt } = indexDecks(decks);
   levelPaths(decks, deckAt);
   // Tracks in a raised street lie on top of whichever deck is the highest there.
   for (const d of decks) if (d.land && d.rail) for (const p of d.pts) {
@@ -219,9 +220,10 @@ function plan({ segments, shore, ground }) {
     }
   }
   besideStreets(decks, segments, owned, ground);
+  const flat = layFlat(segments, owned, (x, z) => trackAt('tram', x, z, widthOf({ t: 'rail' })));
   openPassages(grid, segments, owned, ground);
   chooseFeet(decks.filter((d) => d.land), land.free);
-  return { decks, deckAt, cuts: [...railCuts, ...longer, ...land.cuts, ...layFlat(segments, owned)] };
+  return { decks, deckAt, cuts: [...railCuts, ...longer, ...land.cuts, ...flat] };
 }
 
 /** finishDeck smooths each track by itself, which took those that raised.js had made level a little apart again. Where they join a bridge over water they stay. */
@@ -248,6 +250,13 @@ const LANDED = 0.12; // m above the ground up to which a deck is over at its end
 function landed({ a, b, d, i }, start) {
   const p = start ? a : b;
   return !d.rail && !p.wet && p.h < LANDED && !d.pts[start ? i - 1 : i + 1]?.piece;
+}
+
+/** How wide the deck still is beside a piece's end, `along` of its length l, on one side: the asphalt over to a neighbour stops there with the piece, if the next one has none. */
+function pastPiece(q, along, l, left) {
+  if (Math.max(-along, along - 1) * l < BEND) return Infinity;
+  const next = q.d.pts[q.i + (along < 0 ? -1 : 1)]?.piece, usual = q.d.hw + 0.4;
+  return next ? Math.max(usual, left ? next.l : next.r) : usual;
 }
 
 /** Is x, z past the end of a deck that comes down to land there? q: the piece nearest to it; past its start, or its end. */
@@ -288,7 +297,7 @@ function indexDecks(decks) {
       // Where ramps, stairs or streets on land overlap or part, you are on the one whose middle is nearest, of those at your height.
       const cap = along !== t;
       const ox = x - a.x - t * dx, oz = z - a.z - t * dz;
-      const left = ox * -dz + oz * dx > 0, off = ox * ox + oz * oz, drawn = left ? q.l - (q.inL ?? 0) : q.r - (q.inR ?? 0);
+      const left = ox * -dz + oz * dx > 0, off = ox * ox + oz * oz, drawn = Math.min(left ? q.l - (q.inL ?? 0) : q.r - (q.inR ?? 0), cap ? pastPiece(q, along, Math.sqrt(l2), left) : Infinity);
       const wedge = off > q.d.hw * q.d.hw ? (left ? q.wedgeL : q.wedgeR) : undefined, w = drawn + (skip || wedge ? 0 : EDGE);
       if (off > w * w) continue;
       const h = wedge ? wedge[0] + t * (wedge[1] - wedge[0]) : a.y + t * (b.y - a.y) + (a.tilt || b.tilt ? lean(a, b, t, left ? Math.sqrt(off) : -Math.sqrt(off)) : 0);
@@ -300,12 +309,12 @@ function indexDecks(decks) {
     return best;
   }
 
-  /** Height of street s itself at (x, z), whatever else lies above or below; undefined where it isn't raised.
+  /** Height of street s itself (or of the tracks that carry it) at (x, z), whatever else lies above or below; undefined where it isn't raised.
    *  within: m past the end of the raised part that still count as on it. */
   const heightOn = (s, x, z, within = Infinity) => {
     let best = Infinity, y;
     for (const { a, b, d } of grid.at(x, z)) {
-      if (d.s !== s) continue;
+      if (d.s !== s && !(s.onTracks && d.land && d.rail)) continue;
       const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, along = ((x - a.x) * dx + (z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, along));
       if (Math.abs(along - t) * Math.sqrt(l2) > within) continue;
       const off = Math.hypot(x - a.x - t * dx, z - a.z - t * dz);
@@ -671,7 +680,7 @@ export function packPlan({ segments, shore, ground }) {
   for (const { wet, up, piece: q, foot } of pts) out.push(wet | up << 1 | !!q?.shared << 2 | !!foot << 3 | (q?.gapL ?? 0) * 2 << 4 | (q?.gapR ?? 0) * 2 << 8 | !!q?.open << 12 | !!q?.streetL << 13 | !!q?.streetR << 14);
   tiltDecks(decks, ground, leans);
   layWedges(decks, deckAt, ground);
-  const raised = new Set(decks.map((d) => d.s)), onLand = copy.filter((s) => s.t === 'road' && !s.tu && !(s.lv < 0) && !raised.has(s) && STREETS.test(s.c));
+  const raised = new Set(decks.map((d) => d.s)), onLand = copy.filter((s) => s.t === 'road' && !s.tu && !(s.lv < 0) && !raised.has(s) && !s.onTracks && STREETS.test(s.c));
   const cells = findHoles(decks.filter((d) => !isJetty(d)), onLand.map((s) => ({ xz: flatToXZArray(s.p), half: roadWidth(s) / 2 })), shore.inWater, ground);
   out.push(cells.length);
   for (const { i, j, y, land } of cells) out.push(i, j, land, ...y.map((v) => Math.round(v * 100)));
