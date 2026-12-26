@@ -15,25 +15,25 @@ const wooden = (wall, more) => ({ style: WOOD, walls: [wall], gable: wall, sober
 
 /**
  * One storey of upright boards on a cellar that stands a metre out of the ground, windows of two lights without bars; the door is in a wall under the eaves, half a floor down, under a flat canopy; one low window up in each gable.
- * `to`: where the door looks, [east, north]; `long`: of the walls under the eaves, m; `at`: where in its wall the door is; End: in the gable to its left instead, for a house that is built on to under both eaves.
+ * `to`: where the door looks, [east, north]; `long`, `back`: the wall with the door and the one to the garden, m; `at`: where in its wall the door is; End: in the gable to its left instead, for a house that is built on to under both eaves.
  */
-const HALL = [1.75, 3], CELLAR = [0.4, 0.8], SHORT = 8.2, WALLS = { Long: 10.6, Short: 8 }, DOORS = ['Mid', 'Left', 'Right', 'End']; // m: the windows of the storey and of the cellar, and what the walls of these houses measure most often
+const HALL = [1.75, 3], CELLAR = [0.4, 0.8], SHORT = 8.2, WALLS = { Long: [10.6, 10.6], Short: [8, 8], Uneven: [10.6, 8] }, DOORS = ['Mid', 'Left', 'Right', 'End']; // m: the windows of the storey and of the cellar, and what the walls of these houses measure most often, that with the door and the one to the garden
 const doorAt = (at, long) => ({ Mid: long / 2 - 0.3, Left: 0.5, Right: long - 1.8, End: 3.4 })[at]; // m from the left end of the wall
 // Light colours, as the guide says and an aerial view of the valley shows: two in three white or cream. Which house has which is a guess
 const PAINTS = ['#eae7de', '#e6e0cc', '#e9e2c9', '#e3e2dd', '#eae7de', '#e2cf95', '#ebe6d8', '#cfd6cf', '#eae7de', '#a9bccb', '#e9e2c9', '#b9bcb8'], WAYS = 8;
-function cottageFronts(to, long, at) {
+function cottageFronts(to, [long, back], at) {
   const foot = (w) => ({ board: PLINTH, u: 0, w, y: [-1, 1.05] }), cellar = (...us) => us.map((u) => pane(1, u, 0.8, CELLAR)), door = doorAt(at, long);
   const entry = [{ door: '#7a5238', u: door, w: 0.95, glass: 1 }, { box: TRIM, roof: '#a9aeb0', u: door + 1.15, w: 0.1, h: 2.45, deep: 0.8, canopy: 1.4 }];
-  const garden = [foot(long), ...(long > 9 ? [1.6, 4.6, 7.6] : [1.2, 5.2]).map((u) => pane(2, u, 1.4, HALL)), ...cellar(1.6, long - 2.7)];
+  const garden = (wide) => [foot(wide), ...(wide > 9 ? [1.6, 4.6, 7.6] : [1.2, 5.2]).map((u) => pane(2, u, 1.4, HALL)), ...cellar(1.6, wide - 2.7)];
   const end = [foot(SHORT), pane(2, 1.4, 1.3, HALL), pane(2, 5.4, 1.3, HALL), pane(1, 3.75, 0.7, [4.2, 4.65]), ...cellar(1.7)];
   const two = { Mid: [long / 2 - 3.8, long - 2.6], Left: [long / 2 - 1.2, long - 2.6], Right: [1.2, long / 2 - 0.4] }[at];
-  const front = two ? [foot(long), ...entry, ...two.map((u) => pane(2, u, 1.3, HALL)), ...cellar(...two.map((u) => u + 0.2))] : garden;
+  const front = two ? [foot(long), ...entry, ...two.map((u) => pane(2, u, 1.3, HALL)), ...cellar(...two.map((u) => u + 0.2))] : garden(long);
   const side = (by, unit, parts) => ({ to: turned(to, by), unit, parts });
-  return { unit: long, white: TRIM, alike: 1, fronts: [side(0, long, front), side(Math.PI, long, garden), side(-Math.PI / 2, SHORT, end), side(Math.PI / 2, SHORT, two ? end : [...end, ...entry])] };
+  return { unit: long, white: TRIM, alike: 1, fronts: [side(0, long, front), side(Math.PI, back, garden(back)), side(-Math.PI / 2, SHORT, end), side(Math.PI / 2, SHORT, two ? end : [...end, ...entry])] };
 }
 const LOOKS = {}, CHIMNEY = [{ at: [0.42], off: 0.15, size: [0.45, 0.4], up: 0.8, col: '#7d5a4d' }];
-for (let way = 0; way < WAYS; way++) for (const [size, long] of Object.entries(WALLS)) for (const at of DOORS) {
-  const terrace = cottageFronts(turned([1, 0], (way * 2 * Math.PI) / WAYS), long, at);
+for (let way = 0; way < WAYS; way++) for (const [size, walls] of Object.entries(WALLS)) for (const at of DOORS) {
+  const terrace = cottageFronts(turned([1, 0], (way * 2 * Math.PI) / WAYS), walls, at);
   PAINTS.forEach((wall, i) => { LOOKS[`utbyHillCottage${way}${size}${at}${i}`] = wooden(wall, { blind: 1, pitch: 0.55, chimneys: CHIMNEY, terrace }); });
 }
 
@@ -83,15 +83,17 @@ function cottageLook(b, x, z, near) {
     const [p, q] = turn > 0 ? [i, (i + 1) % n] : [(i + 1) % n, i], [ax, ay] = [ring[p * 2], ring[p * 2 + 1]], dx = ring[q * 2] - ax, dy = ring[q * 2 + 1] - ay, L = Math.hypot(dx, dy), out = [dy / L, -dx / L], on = out[0] * eaves[0] + out[1] * eaves[1];
     (Math.abs(on) > 0.9 ? walls : gables).push({ ax, ay, dx: dx / L, dy: dy / L, L: L / 10, out, side: Math.sign(on) });
   }
-  const best = (side) => Math.max(0, ...walls.filter((w) => w.side === side).map((w) => w.L)), size = Math.min(best(1), best(-1)) >= WALLS.Long * LEAST_PART || Math.max(best(1), best(-1)) > WALLS.Short * 1.45 ? 'Long' : 'Short';
-  const free = (w, at, unit = WALLS[size]) => [0, 0.95].every((more) => FREE.every((far) => {
+  const best = (side) => Math.max(0, ...walls.filter((w) => w.side === side).map((w) => w.L)), shorter = Math.min(best(1), best(-1)), longer = Math.max(best(1), best(-1));
+  if (longer > WALLS.Long[0] * 1.45) return null; // two homes to the eye
+  const size = shorter >= WALLS.Long[1] * LEAST_PART ? 'Long' : longer > WALLS.Short[0] * 1.45 ? 'Uneven' : 'Short';
+  const free = (w, at, unit = WALLS[size][0]) => [0, 0.95].every((more) => FREE.every((far) => {
     const u = (w.L * 10 * (doorAt(at, unit) + more)) / unit, px = w.ax + w.dx * u + w.out[0] * far * 10, py = w.ay + w.dy * u + w.out[1] * far * 10;
     return !near.some((o) => o !== b && pointInRing(px, py, o.r[0]));
   }));
   walls.sort((v, w) => (Math.abs(v.L - w.L) > 1 ? w.L - v.L : (w.side - v.side) * lot));
   let [wall] = walls, at = 'Mid';
   for (const place of DOORS) {
-    const w = place === 'End' ? gables.find((o) => o.L >= SHORT * LEAST_PART && free(o, place, SHORT)) : walls.find((o) => o.L >= WALLS[size] * LEAST_PART && free(o, place));
+    const w = place === 'End' ? gables.find((o) => o.L >= SHORT * LEAST_PART && free(o, place, SHORT)) : walls.find((o) => o.L >= WALLS[size][0] * LEAST_PART && free(o, place));
     if (w) { wall = place === 'End' ? { ...w, out: turned(w.out, -Math.PI / 2) } : w; at = place; break; }
   }
   const way = (Math.round((Math.atan2(wall.out[1], wall.out[0]) / (2 * Math.PI)) * WAYS) + WAYS) % WAYS;
@@ -108,7 +110,9 @@ export function settle(buildings) {
     if (b.n && (b.d === LANES.West || b.d === LANES.East)) { b.look = `utbyHillRow${b.d === LANES.West ? 'West' : 'East'}${b.n}x${pick % FRANTORP.length}`; b.h = Math.max(b.h, LEAST); }
     else if (b.n) b.look = `utbyHillLow${b.d}`;
     else if (b.c === 'detached' && b.words !== 'flat' && !b.words.includes('W') && area > VILLA[0] && area < VILLA[1] && b.h >= EAVES[0] && b.h <= EAVES[1]) {
-      b.look = cottageLook(b, x, z, near(x, z));
+      const look = cottageLook(b, x, z, near(x, z));
+      if (!look) continue;
+      b.look = look;
       Object.assign(b, { rs: 'gabled', gables: b.words, attic: 0 });
     } else continue;
     found++;
