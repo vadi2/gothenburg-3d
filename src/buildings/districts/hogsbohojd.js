@@ -75,5 +75,6 @@ export function settle(buildings) {
     b.look = ROW_LOOKS[b.c]; b.rc = LOOKS.hojdStore.felt; found++;
     if (b.c === 'shed') b.rs = 'flat';
   }
+  for (const b of buildings) if (b.look === 'hojdStore') b.hut = 1; // its door: isLow() needs this for an outbuilding with a look
   return found;
 }
