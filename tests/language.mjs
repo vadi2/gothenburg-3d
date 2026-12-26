@@ -134,7 +134,7 @@ try {
     if (msg === 'Laddar') await noEnglish('on it', page);
     go();
     await page.waitForSelector('#loading.failed');
-    same(`and without the script, ${languages[0]}`, await page.locator('#loading-msg').textContent(), broken);
+    same(`and without the script, ${languages[0]}`, await page.locator('#trouble-what').textContent(), broken);
     if (msg === 'Laddar') await noEnglish('there', page);
     await context.close();
   }

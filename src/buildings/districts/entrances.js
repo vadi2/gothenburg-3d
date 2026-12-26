@@ -70,7 +70,9 @@ const BY_HAND = [
 const TOO_LOW = [[1212.7, 2180.1]], CORNER = [[1012.1, 2755], [432.9, 1752.4], [-340.1, 2482.3]];
 // Mapped doors on a wall that a model stands before: landmarks/linsen.js has this one, 2 m further out.
 const MODELLED = [[705.2, 2114.7]];
-const DROPPED = [...TOO_LOW, ...CORNER, ...MODELLED];
+// Canopies in Härlanda where the wall stands behind what is built onto the house (harlanda-annexes.js).
+const BUILT_OVER = [[3371.4, -983.1], [3218.9, -654.7]];
+const DROPPED = [...TOO_LOW, ...CORNER, ...MODELLED, ...BUILT_OVER];
 
 export const LOOKS = {};
 export function settle(buildings) {
