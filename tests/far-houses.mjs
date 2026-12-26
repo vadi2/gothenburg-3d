@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 globalThis.location = { search: '' }; // passages.js reads the address
 const { settleHeights } = await import('../src/buildings/classify.js');
 const { extruder } = await import('../src/buildings/extrude.js');
-const HOUSES = (await Promise.all(['eastern-estates', 'gamlestaden-north', 'kviberg-west', 'marieholm', 'kviberg', 'kortedala', 'utby', 'utby-hills', 'utbynas', 'utby-north', 'kviberg-tram', 'kvibergshusen'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
+const HOUSES = (await Promise.all(['eastern-estates', 'gamlestaden-north', 'kviberg-west', 'marieholm', 'kviberg', 'kortedala', 'utby', 'utby-hills', 'utbynas', 'utby-north', 'bergsjon-east', 'kviberg-tram', 'kvibergshusen'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // terrain.js, which it imports, asks for import.meta.env
 const { read: unpack, placeHouses, withHedges } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { inflate } = await import('../src/core/unpack.js');
@@ -124,9 +124,9 @@ const { tiles, stacks, entrances } = extruder.build({ THREE, heightAt: () => 0 }
 check(tiles.length > 5 && tiles.every((t) => t.position.every(Number.isFinite)), `${tiles.length} pieces of walls and roofs, every corner somewhere`);
 check(stacks.length > 1000, 'balconies on the long houses');
 // Homes whose look says where the door goes: a wall that is too short for the drawing, or a shed before it, leaves the house without one. Of a home in a row that to its garden counts too, as some have a porch built before the other, and one has neither; one villa has extensions before the middle of both long walls
-const doorsAt = Array.from({ length: entrances.length / 2 }, (_, i) => [entrances[i * 2], entrances[i * 2 + 1]]), homes = houses.filter((b) => /^utby(Hill(Cottage|Row|Low)|nas(Park|Yard|Old|Box)|North)/.test(b.look)), rows = houses.filter((b) => b.n);
+const doorsAt = Array.from({ length: entrances.length / 2 }, (_, i) => [entrances[i * 2], entrances[i * 2 + 1]]), homes = houses.filter((b) => /^bergsjon(Lane|Yard|Row)|^utby(Hill(Cottage|Row|Low)|nas(Park|Yard|Old|Box)|North)/.test(b.look)), rows = houses.filter((b) => b.n);
 const PORCHES = [[5515.65, -3478.95], [5755.65, -3428.75]], shutIn = homes.filter((b) => { if (PORCHES.some((at) => near(boxMiddle(b.r[0]), at))) return false; const ring = flatToXZArray(b.r[0]), n = ring.length; return !doorsAt.some(([x, z]) => ring.some((_, i) => !(i % 2) && distSqToSegment(x, z, ring[i], ring[i + 1], ring[(i + 2) % n], ring[(i + 3) % n]) < 0.01)); });
-check(homes.length > 390 && !shutIn.length && rows.every((b) => homes.includes(b)), `${homes.length} cottages and homes in rows in Utby have a door${shutIn.map((b) => ` ${boxMiddle(b.r[0])} ${b.look}`)}`);
+check(homes.length > 390 && !shutIn.length && rows.every((b) => homes.includes(b)), `${homes.length} cottages and homes in rows in Utby and Bergsjön have a door${shutIn.map((b) => ` ${boxMiddle(b.r[0])} ${b.look}`)}`);
 // The car parks between them, far-yards-plan.js: bays on their asphalt, none reaching into a house or over another one
 const baysOf = (rows) => rows.flatMap(([x0, z0, x1, z1, n, turn], row) => Array.from({ length: n }, (_, k) => ({ row, x: x0 + ((x1 - x0) * k) / (n - 1), z: z0 + ((z1 - z0) * k) / (n - 1), ax: Math.cos((turn * Math.PI) / 180), az: -Math.sin((turn * Math.PI) / 180) })));
 const ENDS = [-2.3, 2.3]; // m from the middle of a bay

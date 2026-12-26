@@ -46,6 +46,7 @@ AREAS = {  # of the west, from before PLACES; boxes x0, z0, x1, z1, m, the same 
 }
 # What an eye saw better on the photo than the rules below, in western-villas-seen.json, by area: x and z of the middle, m; class; words, "flat" for a flat roof; for the class "row", a straight row under one roof, which way its doors look and how many homes it has (straight()); for "homes", a row in steps, which way the walls between them go (homes() cuts it there);
 # and for a row whose outline is wrong in the survey its first home, x, z, ..., and how far from there the others stand
+# "pieces": such a row whose homes stand back from each other or have wings, each home cut out of the outline as it is. "none": no house at all, such as a garage under a yard
 SEEN = json.loads(pathlib.Path(__file__).with_name("western-villas-seen.json").read_text())
 CUT = {  # by the middles of outlines that are one house: its courts, the lines along which its roofs meet, x, z in m, and of each part, by a spot in it, how high its roof lies above the sea; None: as it is. Read off the photo
     "hagen-shops": [
@@ -297,6 +298,11 @@ def main(raw, data, only=None):
             if hand and hand[0] == "row":
                 _, w, turn, n = hand
                 queue += [(q, points, ("terrace", w, turn, n)) for q in straight(p, n)]
+            elif hand and hand[0] == "pieces":
+                _, w, turn, n = hand
+                queue += [(biggest(q.intersection(p)), points, ("terrace", w, turn, n)) for q in straight(p, n)]
+            elif hand and hand[0] == "none":
+                continue
             elif hand and hand[0] == "homes":
                 _, w, turn, *row = hand
                 hand = "terrace", w
