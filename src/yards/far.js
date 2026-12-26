@@ -12,9 +12,13 @@
 //   YARDS, PAVED, COURTS, GRAVEL   ground: asphalt, slabs, any colour, gravel
 //   LINES                          what is painted on the courts: any colour
 //   ROWS, DECKS, BLOCKS, PLAY      rows of bays with cars, decks with such rows on them, blocks, and what one plays on
-const NAMES = new Set(['GONE', 'BUILT', 'ACROSS', 'GARDENS', 'HEDGED', 'SURVEYED', 'YARDS', 'PAVED', 'COURTS', 'LINES', 'GRAVEL', 'ROWS', 'DECKS', 'BLOCKS', 'PLAY']);
+// for features/gardens.js:
+//   PLOTS    [[x, z], [x, z]]   a row of allotments 8 m deep, from the middle of its one end to that of the other (as PLOT_ROWS in kortedala-allotments.js)
+const NAMES = new Set(['GONE', 'BUILT', 'ACROSS', 'GARDENS', 'HEDGED', 'SURVEYED', 'YARDS', 'PAVED', 'COURTS', 'LINES', 'GRAVEL', 'ROWS', 'DECKS', 'BLOCKS', 'PLAY', 'PLOTS']);
 const FILES = Object.entries(import.meta.glob('./far/*.js', { eager: true }));
 for (const [file, lists] of FILES) for (const name of Object.keys(lists)) if (!NAMES.has(name)) throw new Error(`${file}: nobody reads ${name}, see src/yards/far.js`);
 
 /** What all places have in the list of that name. */
 export const far = (name) => FILES.flatMap(([, lists]) => lists[name] ?? []);
+/** The same, but a list for each place that has one: for what is drawn place by place. */
+export const farByPlace = (name) => FILES.flatMap(([, lists]) => (lists[name] ? [lists[name]] : []));
