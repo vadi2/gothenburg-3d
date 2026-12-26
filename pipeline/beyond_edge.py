@@ -53,7 +53,7 @@ STRIPS = {
     # both sides of Tuvevägen farther north: villas on the hill in the west, works along the road and in the east (T73)
     "tuvevagen": ((-2000, 3004, -1000, 3450), {"WEST": 144700, "EAST": 147100, "SOUTH": 6401200, "MIDDLE": 6401700, "NORTH": 6402400}),
     # the villas on the hill in Tuve, west of that (T73); see from_survey(). No farther than the height grid of the city, z -3568: beyond it houses belong in far-houses.json
-    "tuvevillas": ((-3250, 3200, -2000, 3560), {"WEST": 144000, "EAST": 146200, "SOUTH": 6401400, "MIDDLE": 6401700, "NORTH": 6402400}),
+    "tuvevillas": ((-3250, 3200, -2000, 3565), {"WEST": 144000, "EAST": 146200, "SOUTH": 6401400, "MIDDLE": 6401700, "NORTH": 6402400}),
 }
 AROUND = 90       # m: the biggest house reaches so far out of this
 LEAST = 12        # m2: smaller ones are left out
