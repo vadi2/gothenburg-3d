@@ -120,8 +120,9 @@ ${Object.entries(STANDS).map(([n, [cell, many, every, back, next]]) => `  if (ro
   if (many < 1.0) return vec4(0.0);
   float each = side / many, n = floor((at.x - from) / each), x = (at.x - from - (n + 0.5) * each) / SIZE.x * s.y;
   if (abs(x) > 0.49) return vec4(0.0);
+  float table = past ? n + floor(door.x / s.z + 0.12) : n; // counted on across the doorway
   if (past) n += 2.0;
-  float who = mod(n + floor(fract(sin(w * 91.7 + door.x * 47.3) * 43758.5453) * 3.0), 3.0); // 0: nobody; never the same at two tables side by side
+  float who = mod(table + floor(fract(sin(w * 91.7 + door.x * 47.3) * 43758.5453) * 3.0), 3.0); // 0: nobody; never the same at two tables side by side
   if (open && s.x == ${f(names.length + TABLES)} && who > 0.5) s.x = ${f(names.length + GUESTS - 1)} + who;
   vec2 q = vec2((mod(n * skip + floor(w * 7.0), s.y) + 0.5 + x) / s.y, clamp((at.y - 0.4375) / SIZE.y, 0.004, 0.99)), k = 1.0 / (SIZE * vec2(${f(COLUMNS)}, ${f(ROWS)}));
   return textureGrad(shopPhotos, (vec2(mod(s.x, ${f(COLUMNS)}), ${f(ROWS - 1)} - floor(s.x / ${f(COLUMNS)})) + q) / vec2(${f(COLUMNS)}, ${f(ROWS)}), gx * k, gy * k);
