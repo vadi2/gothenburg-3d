@@ -58,8 +58,8 @@ const WALKS = [
 ];
 
 export const COURTS = [
-  // The pitch and the playground of the school, the bowling lane in the park, and sand by the flats
-  ['#a98f7c', [[-981.2, -4785.4], [-944.2, -4800.6], [-942.1, -4765], [-969.5, -4758]]], ['#b39c82', [[-984.8, -4824.5], [-947.5, -4825.9], [-945.4, -4803.4], [-978.9, -4790.8]]],
+  // The playground of the school (its pitch: pitches.json), the bowling lane in the park, and sand by the flats
+  ['#b39c82', [[-984.8, -4824.5], [-947.5, -4825.9], [-945.4, -4803.4], [-978.9, -4790.8]]],
   ['#8d8982', [[-874.6, -4781.9], [-862.9, -4782.3], [-858.9, -4738.5], [-873.4, -4736.2]]], ['#b39c82', [[-665.3, -4711.1], [-648.4, -4715.8], [-645.2, -4708.8], [-662.5, -4704.5]]], ['#b39c82', disc(-660.2, -4833.4, 5.5)],
 ];
 export const LINES = WALKS.map(([wide, line]) => ['#8f897f', way(wide, line)]);
