@@ -144,8 +144,9 @@ def pieces(lines, free):
 
 
 class Place:
-    def __init__(self, raw, data, name):
-        self.name, self.asked = name, json.loads((HERE / f"mapped/{name}.json").read_text())
+    def __init__(self, raw, data, name, asked=None):
+        """asked: what else pipeline/mapped/<name>.json says."""
+        self.name, self.asked = name, asked or json.loads((HERE / f"mapped/{name}.json").read_text())
         if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "gravel", "fine", "hedges", "fronts"}:
             raise SystemExit(f"{name}.json: nobody reads {', '.join(sorted(unknown))}")
         for *_, more in self.asked.get("looks", []) + self.asked.get("seen", []):
@@ -570,10 +571,17 @@ def main(raw, data, name):
     place = Place(raw, data, name)
     rows, drives, paths = lay_out(place)
     drives = [(shape, lot) for shape, lot in drives if shape.area > 1.5]  # not where the gate stands in the street
+    write(place, rows, drives, paths)
+
+
+def write(place, rows, drives, paths, left=shapely.Polygon(), script="mapped_places.py", source=None):
+    """The list of houses and the file of the yards. left: the ground where nothing is laid."""
+    name = place.name
     outline = lambda b: shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10)
     solid = shapely.union_all([outline(b) for b in rows] + place.beyond)
+    closed = solid if left.is_empty else shapely.union(solid, left)
     behind = between_gardens(rows, solid.buffer(0.3))
-    tar, yards, trails = asphalt(place, [shape for shape, lot in drives if lot >= LOOSE], solid)
+    tar, yards, trails = asphalt(place, [shape for shape, lot in drives if lot >= LOOSE], closed)
     gravel = [shape.difference(tar) for shape, lot in drives if lot < LOOSE]
     laid = shapely.union_all([tar, *gravel, *trails])
     gravel += trails
@@ -586,15 +594,17 @@ def main(raw, data, name):
                 gravel.append(piece)
             else:
                 slabs.append((SLABS[int(lot * 97) % len(SLABS)], piece))
+    if not left.is_empty:
+        gravel, slabs = [p.difference(left) for p in gravel], [(c, q) for c, p in slabs for q in shapely.get_parts(p.difference(left)) if q.geom_type == "Polygon"]
     gravel = [p for shape in gravel for p in shapely.get_parts(shape) if p.geom_type == "Polygon" and p.area > 0.8]
     rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
     place.path.parent.mkdir(exist_ok=True)
     place.path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
     short = lambda points: "[" + ",".join(f"[{x:.1f},{-y:.1f}]".replace(".0,", ",").replace(".0]", "]") for x, y in points) + "]"
     rings = lambda p: "[" + ",".join(short(r.coords[:-1]) for r in (p.exterior, *p.interiors)) + "]"
-    courts, play = grounds(place, solid, laid, [p for p in (outline(b) for b in rows if b["c"] == "kindergarten") if not any(yard.contains(p.centroid) for _, yard in place.schools)])
-    clear = shapely.union_all([laid, beside, *[p for _, p in courts], *place.pitched]).buffer(0.7)
-    lines, parked = pieces(behind, clear), bays(place, solid)
+    courts, play = grounds(place, closed, laid, [p for p in (outline(b) for b in rows if b["c"] == "kindergarten") if not any(yard.contains(p.centroid) for _, yard in place.schools)])
+    clear = shapely.union_all([laid, beside, *[p for _, p in courts], *place.pitched]).buffer(0.7) | left
+    lines, parked = pieces(behind, clear), bays(place, closed)
     if place.asked.get("hedges", 1):
         lines = hedges(place, rows, clear) + lines
     if share := place.asked.get("fronts"):
@@ -604,7 +614,7 @@ def main(raw, data, name):
     coloured = lambda items: many(f'["{c}",{short(p.exterior.coords[:-1])}]' for c, p in items)
     (HERE.parent / f"src/yards/far/{name}.js").write_text(
         f"// Drives, paths to the doors, car parks{', small streets' if place.asked.get('streets') else ''} and hedges, {place.asked.get('about', name)}: car parks, walks and streets as in OpenStreetMap, the rest made up between them and the houses.\n"
-        f"// Written by pipeline/mapped_places.py from pipeline/mapped/{name}.json, not by hand. Which lists there are: src/yards/far.js.\n"
+        f"// Written by pipeline/{script} from pipeline/{source or f'mapped/{name}.json'}, not by hand. Which lists there are: src/yards/far.js.\n"
         f"export const BUILT = {json.dumps(place.asked['boxes'])};\nexport const HEDGED = BUILT;\n"
         f"export const YARDS = [\n{many(map(rings, yards))}];\nexport const GRAVEL = [\n{many(map(rings, gravel))}];\n"
         f"export const PAVED = [\n{coloured(slabs)}];\nexport const COURTS = [\n{coloured(courts)}];\nexport const PLAY = [\n{many(map(json.dumps, play))}];\n"
