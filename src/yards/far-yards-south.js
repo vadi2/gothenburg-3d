@@ -1,4 +1,4 @@
-// Car parks and yards of asphalt at and south of Högsbo hospital, where roads.json ends (z 4480, REAL in ../core/beyond-edge.js): the hospital, the school and its neighbours, the works by the railway, the slabs on the hill and the sports ground in the wood; and the works and the flats south-west of Grimmered (T70), where the height grid ends (z 5168).
+// Car parks and yards of asphalt at and south of Högsbo hospital, where roads.json ends (z 4480, REAL in ../core/beyond-edge.js): the hospital, the school and its neighbours, the works by the railway, the slabs on the hill and the sports ground in the wood; and the works and the flats south-west of Grimmered (T70), where the height grid ends (z 5168). And the ground by Långa längan at Nya Varvet, far-yards-nya-varvet.js, and round the Freja school, far-yards-school.js.
 // Traced on the city's aerial photo of 2025 (CC0); format and drawing as far-yards-plan.js. North of z 4480: pipeline/asphalt_yards.py (T57).
 
 import { DEALER_BLOCKS } from './far-yards-dealer.js';
@@ -6,10 +6,17 @@ import { FLATS_BLOCKS, FLATS_COURTS } from './far-yards-flats.js';
 import { FLATS_YARDS } from './far-yards-flats-ground.js';
 import { HILL_BLOCKS, HILL_COURTS } from './far-yards-hill.js';
 import { WORKS_YARDS } from './far-yards-grimmered.js';
-import { KAVEROS_COURTS, KAVEROS_ROWS, KAVEROS_YARDS } from './far-yards-kaveros.js';
+import { VARVET_BLOCKS, VARVET_COURTS, VARVET_YARDS } from './far-yards-nya-varvet.js';
+import { SCHOOL_BLOCKS, SCHOOL_COURTS, SCHOOL_YARDS } from './far-yards-school.js';
+import { TYNNERED_BLOCKS, TYNNERED_COURTS } from './far-yards-tynnered.js';
+import { TYNNERED_YARDS } from './far-yards-tynnered-ground.js';
 import { SCHOOL_TURF, SPORTS_ROW, SPORTS_YARD } from './sports-ground.js';
+import { KAVEROS_COURTS, KAVEROS_ROWS, KAVEROS_YARDS } from './far-yards-kaveros.js';
 
 export const YARDS = [
+  ...SCHOOL_YARDS,
+  ...TYNNERED_YARDS,
+  ...VARVET_YARDS,
   // The hospital: between the long house and the kitchen, by the kitchen, the car park with the bays south of it, and the spur to the western house
   [[[-2231, 4480], [-2218.5, 4480], [-2219.5, 4490], [-2216, 4500], [-2221, 4503], [-2231, 4500]]],
   [[[-2163, 4480], [-2151, 4480], [-2151, 4483], [-2163, 4483]]],
@@ -81,6 +88,9 @@ const TURF = '#3a5e36', RUBBER = '#3f6248', SLABS = '#77736b', SAND = '#a98a66';
 export const COURTS = [
   ...FLATS_COURTS,
   ...HILL_COURTS,
+  ...SCHOOL_COURTS,
+  ...TYNNERED_COURTS,
+  ...VARVET_COURTS,
   // The school yard: the small pitch, two fields of green rubber, and the sand between them
   [TURF, [[-2360, 4763], [-2341, 4762], [-2343, 4788], [-2363, 4786]]],
   [RUBBER, [[-2333, 4755], [-2330, 4746], [-2326, 4743.5], [-2313, 4744], [-2306, 4748], [-2303, 4752], [-2314, 4763], [-2322, 4770], [-2328, 4773], [-2333, 4769]]],
@@ -146,6 +156,9 @@ export const ROWS = [
 export const BLOCKS = [
   ...FLATS_BLOCKS,
   ...HILL_BLOCKS,
+  ...SCHOOL_BLOCKS,
+  ...TYNNERED_BLOCKS,
+  ...VARVET_BLOCKS,
   ...DEALER_BLOCKS,
   [-4271.5, 5205.5, 6, 2.5, 2.6, 110, '#cfc9ba'], [-4268.3, 5204.3, 6, 2.5, 2.6, 110, '#9db4c0'], [-4304, 5251.7, 4.5, 2.2, 1.5, -65, '#8a7f74'], [-4188, 5263.5, 6, 2.5, 1.6, 20, '#7a6a58'], [-4196, 5268, 4, 3, 2.4, 20, '#2d6f94'],
   [-4214.5, 5290, 6, 2.4, 2, 15, '#5c6470'], [-4222.5, 5316, 6, 2.4, 1.5, -70, '#c0903c'], [-4214, 5311, 6, 2.4, 1.5, -70, '#6b5648'], [-4209, 5310, 6, 2.4, 2, -70, '#3f5a48'], [-4228.5, 5323.5, 7, 2.4, 1.6, -65, '#8e959a'],
