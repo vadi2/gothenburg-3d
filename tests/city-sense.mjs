@@ -20,7 +20,7 @@ const HOLES = {}; // the start of a tram track -> from where to where it runs th
 for (const s of readLayer('roads').segments) if (s.c === 'tram') { const hole = tunnelIn(flatToXZArray(s.p)); if (hole) HOLES[s.p.slice(0, 2)] = hole; }
 const LIMITS = {
   'kerb on a carriageway': 0,
-  'landing under or above the street': 0,
+  'landing under or above the street': 0, 'up on the bridge above': 0,
   // Of 525 on 24 December, most were graves and trees in cemetery hedges and letterboxes in garden hedges.
   'garden thing inside another': 4, 'planting inside a building': 4,
   'shelter on a street': 0, // or on a track; fix the data with pipeline/clear_streets.mjs
@@ -649,6 +649,15 @@ try {
         if (Math.hypot(Math.max(w0 - x, x - e0, 0), Math.max(-n0 - z, z + s0, 0)) < 180) list.push(['far tree where one rides', x, z]);
       }
     });
+    // Under a bridge out there one stays on the street below, also when one starts over (R); without a height one gets the deck.
+    for (const [x, z] of [[-4203, 984], [3877, -2739], [-4507, -31], [-4574, 191], [4161, -2145], [3034, 5794], [4006, 5584]]) {
+      const ground = ctx.terrain.drawnAt(x, z), below = ctx.heightAt(x, z, ground) - ground, top = ctx.heightAt(x, z) - ground;
+      ctx.player.spawn(x, z, 0, ground + below);
+      ctx.player.spawnOnRoad(x, z, 0);
+      const { x: px, y, z: pz } = ctx.player.position, again = y - ctx.terrain.drawnAt(px, pz);
+      if (top < 2) errors.push(`no bridge at ${x}, ${z} any more (${top.toFixed(1)} m): take another one`);
+      else if (below > 1.5 || again > 1.5) list.push(['up on the bridge above', x, z, `${below.toFixed(1)} m, starting over ${again.toFixed(1)} m, deck ${top.toFixed(1)} m`]);
+    }
     if (onGrass < 10) errors.push(`only ${onGrass} people sat on the lawns beyond the edge, too few to check`);
     if (lumps < 50000) errors.push(`only ${lumps} trees beyond the map were found, too few to check`);
     if (!ctx.stats.outskirts) errors.push('no houses beyond the map, so no tree was checked against them');

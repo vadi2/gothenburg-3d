@@ -234,7 +234,7 @@ async function build(ctx, { add, pause: rest }) {
   for (const { geometry } of terrain.children) if (foldApron(geometry.attributes.position.array, inner)) { geometry.attributes.position.needsUpdate = true; geometry.computeBoundingSphere(); }
   // On a street one rides on the street: it lies up to 0.8 m above the ground, or it would flicker from the air.
   inner.outside = [west, -north, east, -south];
-  inner.beyond = (x, z) => Math.max(heightAt(x, z), ribbonHeight(ribbons, x, z));
+  inner.beyond = (x, z, y) => Math.max(heightAt(x, z), ribbonHeight(ribbons, x, z, y));
   inner.drawnAt = drawnAt;
   inner.surfaceAt = surfaceAt;
   const { beyondMap, beyondArea } = beyondUniforms(THREE);
@@ -508,16 +508,18 @@ function hedgeTile(x, z) {
   return HEDGED.some((area) => inside(area, x, z)) ? 16 + HEDGE_TILES + field(x) * FIELDS + field(z) : 0;
 }
 
-/** How high a street lies here, of the `ribbons` of streetGeometries(); -Infinity beside them. */
-function ribbonHeight(ribbons, x, z) {
+/** How high a street lies here, of the `ribbons` of streetGeometries(); -Infinity beside them. For something at height y the bridges above it don't count. */
+function ribbonHeight(ribbons, x, z, y = Infinity) {
   const d = ribbons.data;
   let top = -Infinity;
   for (const o of ribbons.near(x, z, PIECE)) {
     const ax = d[o + 2], az = d[o + 3], dx = d[o + 4] - ax, dz = d[o + 5] - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-    if (Math.hypot(ax + dx * t - x, az + dz * t - z) < d[o + 8]) top = Math.max(top, d[o + 6] + (d[o + 7] - d[o + 6]) * t);
+    const high = d[o + 6] + (d[o + 7] - d[o + 6]) * t;
+    if (high < y + STEP_UP && Math.hypot(ax + dx * t - x, az + dz * t - z) < d[o + 8]) top = Math.max(top, high);
   }
   return top;
 }
+const STEP_UP = 1.5; // m
 const PIECE = STREET_STEP / 2 + 9; // m from the middle of a piece of street to its farthest corner, and some to spare
 
 /** Streets as ribbons on the ground and hedges as strips with two sides and a top, one geometry of each per eighth of the land around.

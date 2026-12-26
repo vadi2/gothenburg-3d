@@ -26,7 +26,7 @@ export default {
     const t0 = performance.now();
     const T = terrainField(head, buf, fine);
     // T.beyond: the heights outside the city, T.outside (x0, z0, x1, z1, m), once outskirts.js has brought them. This grid goes on for a kilometre there, but its streets lie higher
-    ctx.setHeightFn((x, z) => (T.beyond && !inside(T.outside, x, z) ? T.beyond : T.heightAt)(x, z));
+    ctx.setHeightFn((x, z, y) => (T.beyond && !inside(T.outside, x, z) ? T.beyond(x, z, y) : T.heightAt(x, z)));
     ctx.terrain = T;
     T.water = lowRings(water, buildings); // where the ground is cut open
 

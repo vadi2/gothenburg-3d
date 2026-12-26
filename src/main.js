@@ -93,7 +93,8 @@ function land(x, z, still = false, along = null) {
 async function goTo(x, z, still, along) {
   const swoop = !still && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   // From the air: ride off the way you were looking, so that the view need not swing round.
-  player.spawnOnRoad(x, z, along ?? (swoop ? Math.atan2(x - camera.position.x, z - camera.position.z) : null), swoop, along !== null);
+  const view = swoop ? Math.atan2(x - camera.position.x, z - camera.position.z) : null, back = view !== null && along !== null && Math.cos(along - view) < 0;
+  player.spawnOnRoad(x, z, along === null ? view : along + (back ? Math.PI : 0), swoop, along !== null);
   const from = camera.position.clone(), facing = camera.quaternion.clone();
   const at = player.position.clone(), { heading } = player;
   cover.wait(true);
