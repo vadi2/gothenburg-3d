@@ -374,6 +374,7 @@ import * as brudaremossen from './brudaremossen.js';
 import * as eastEdge from './east-edge.js';
 // T69
 import * as karingberget from './karingberget.js';
+import * as fiskeback from './fiskeback.js';
 // T70
 // T71
 // T72
@@ -469,6 +470,7 @@ const DISTRICTS = [
   eastEdge, // before grimmeredAnnexes, for the roofs of its annexes
   // T69
   karingberget, // before westernVillas
+  fiskeback, // before westernVillas
   // T70
   // T71
   // T72

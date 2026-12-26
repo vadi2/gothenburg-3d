@@ -94,7 +94,7 @@ const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'tr
 const CLEAR = 1.2;                     // m between a trunk and a house
 const ROUND = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [CLEAR * Math.cos(i * Math.PI / 4), CLEAR * Math.sin(i * Math.PI / 4)])]; // a trunk and round it
 const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
-const HEDGES_NEAR = 150;                // m beyond the map, and all of REAL_STREETS and GARDENS: here a rider comes close, so yards.js plants the hedges
+const HEDGES_NEAR = 150;                // m beyond the map, and all of REAL_STREETS, GARDENS and where the real hedges are known: here a rider comes close, so yards.js plants the hedges
 const HEDGE_PIECE = 3, STUB = 3;       // m: a hedge of yards.js, and what is too short to be left of one at a street or a house
 const HEDGES_LOW = 70;                 // m above the ground, MAX_ABOVE of yards.js
 const HEDGE_FADE = { standard: [112, 128], cinematic: [241, 276] }; // m from the eye: there the strips take over from the hedges of yards.js, which sink away over the last 14% of their reach
@@ -490,8 +490,11 @@ const isHighway = (ctx, mapped, line) => (mapped & 15) < HIGHWAYS || (((mapped &
 async function plantHedges(ctx, data, near, unhedged, clear, pause) {
   const wide = data.widths[HEDGE], rows = [], left = new Map();
   for (const [s, kind, mapped] of mappedLines(data)) {
-    if (kind !== HEDGE || !mapped.some(([x, z]) => near(x, z))) continue;
-    const gone = (x, z) => unhedged(x, z) || byRoad(ctx, x, z) || clear.onWay(x, z, 0.5) || clear.paved(x, z) || !!ctx.blockedAt(x, z) || clear.taken(x, z, ...along(mapped, x, z));
+    if (kind !== HEDGE) continue;
+    const beside = mapped.some(([x, z]) => near(x, z));
+    if (!beside && !mapped.some((p) => hedgeTile(...p))) continue;
+    // The real hedges farther out stop at streets and houses already: pipeline/far_hedges.py.
+    const gone = !beside ? unhedged : (x, z) => unhedged(x, z) || byRoad(ctx, x, z) || clear.onWay(x, z, 0.5) || clear.paved(x, z) || !!ctx.blockedAt(x, z) || clear.taken(x, z, ...along(mapped, x, z));
     const fine = dense(mapped, 1), parts = fine.some((p) => gone(...p)) ? shown(fine, gone).filter((part) => lengthOf(part) > STUB).map(corners) : [mapped];
     left.set(s, parts);
     for (const part of parts) for (let i = 1; i < part.length; i++) {
@@ -637,7 +640,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
       joined[end] = e;
     }
     const eighth = Math.floor((Math.atan2(line[0][1], line[0][0]) / Math.PI + 1) * 4) % 8, last = line.length - 1;
-    const { pos, nor, lane, idx } = parts[near ? 16 + eighth : kind === HEDGE ? hedgeTile(...line[0]) || 8 + eighth : eighth];
+    const { pos, nor, lane, idx } = parts[kind === HEDGE ? hedgeTile(...line[0]) || (near ? 16 : 8) + eighth : eighth];
     const from = level(line[0]), to = level(line[last]);
     let along = 0, before = 0;
     const length = lengthOf(line);
@@ -675,7 +678,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
   }
   return parts.map(({ pos, nor, lane, idx }, i) => {
     const g = new THREE.BufferGeometry();
-    g.name = ['streets', 'hedges', 'near-hedges'][i >> 3] ?? 'hedges';
+    g.name = ['streets', 'hedges'][i >> 3] ?? 'near-hedges';
     for (const [name, a] of Object.entries({ position: pos, normal: nor, lane })) if (a.length) g.setAttribute(name, new THREE.Float32BufferAttribute(a, 3));
     g.setIndex(idx);
     g.computeBoundingSphere();
