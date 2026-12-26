@@ -1,7 +1,11 @@
 // Asphalt, car parks and what lies on the ground among the shops, works and wharves behind Brunnsbo and in Marieholm, beyond the northern edge of the map: z -3200 to -2538, x 1100 to 2000.
-// Traced on the city's aerial photo of 2025 (CC0); format as far-yards-plan.js. features/far-yards.js draws them (T57). docs/reference/backa-works.md.
+// Traced on the city's aerial photo of 2025 (CC0); format as far-yards-plan.js. features/far-yards.js draws them, outskirts.js puts no boxes there (T57). docs/reference/backa-works.md.
 
-export const BACKA_YARDS = [
+import { container, stack } from '../stacks.js';
+
+export const BUILT = [[1000, -3130, 2000, -2712], [1700, -2712, 2000, -2480]];
+
+export const YARDS = [
   // Beside the motorway: the car parks in the north, round the shop under solar cells and the two houses south of it
   [[[1186, -3203], [1228, -3193], [1217, -3143], [1210, -3134], [1213, -3121], [1208, -3100], [1201, -3062], [1193, -3008], [1184, -2960], [1180, -2914], [1180, -2783], [1160, -2783], [1104, -2794], [1094, -2806], [1102, -2862], [1112, -2916], [1115, -2943], [1128, -2998], [1132, -3012],
     [1147, -3034], [1154, -3062], [1162, -3122], [1178, -3170]]],
@@ -18,13 +22,13 @@ export const BACKA_YARDS = [
 ];
 
 /** Loose ground: the building site on the old quay, where piles were being driven in 2025, and the builders' yard between the brick works and the timber halls. */
-export const BACKA_GRAVEL = [
+export const GRAVEL = [
   [[[1462, -2938], [1520, -2924], [1540, -2911], [1600, -2892], [1649, -2877], [1640, -2840], [1625, -2800], [1612, -2768], [1590, -2765], [1500, -2790], [1460, -2803], [1427, -2806], [1433, -2830], [1441, -2862], [1440, -2890], [1448, -2915]]],
   [[[1822, -2808], [1843, -2833], [1905, -2854], [1945, -2876], [1953, -2872], [1944, -2850], [1905, -2824], [1862, -2803], [1842, -2791], [1826, -2796]]],
 ];
 
 /** As ROWS in far-yards-plan.js: middle of the first and of the last bay, how many, which way the cars stand, how many of a hundred bays are taken. */
-export const BACKA_ROWS = [
+export const ROWS = [
   // the car parks in the north
   [1188, -3193, 1225, -3185.5, 15, 79, 10], [1184, -3176, 1218, -3169, 14, 79, 35], [1183, -3160, 1217, -3152, 14, 79, 35], [1177, -3148, 1209, -3140, 13, 77, 15], [1180, -3142, 1208, -3135.5, 11, 77, 65], [1180, -3132, 1209, -3124.5, 12, 77, 20], [1178, -3126, 1205, -3119, 11, 77, 40],
   [1169.5, -3115.5, 1206, -3107, 15, 77, 45], [1167, -3105, 1206, -3097, 16, 78, 45], [1164, -3092, 1202.5, -3083.5, 15, 78, 0], [1163, -3083, 1202, -3074, 16, 78, 40], [1161, -3074, 1200, -3065, 16, 78, 0], [1160, -3064, 1197, -3056, 15, 78, 55],
@@ -48,17 +52,8 @@ export const BACKA_ROWS = [
 ];
 
 const WOOD = ['#94836e', '#7f705d', '#a2937f'], CONCRETE = ['#bdbcb4', '#aeada5', '#c6c5bd'], BOX = '#4c555b', BLUE = '#2f6f96', GREEN = '#2f7a58', RUST = '#8c4a34', WHITE = '#dcdedd';
-/** A stack of piles: a core that stops a bike, and the piles round it, each of its own length and height. */
-export const stack = (x, z, long, wide, tall, turn, tones) => {
-  const n = Math.round(wide / 0.55), a = (turn * Math.PI) / 180;
-  return [[x, z, long - 1.5, wide - 0.5, tall - 0.15, turn, tones[1]], ...Array.from({ length: n }, (_, k) => {
-    const aside = (k + 0.5) * (wide / n) - wide / 2, on = Math.sin(k * 2.4 + x) * 0.5; // m: along the stack
-    return [x + Math.sin(a) * aside + Math.cos(a) * on, z + Math.cos(a) * aside - Math.sin(a) * on, long - 0.6 * (k % 3), 0.42, tall - 0.12 * ((k * 2) % 3), turn, tones[(k + (k >> 2)) % 3], 0];
-  })];
-};
-export const container = (x, z, turn, colour) => [x, z, 6.1, 2.5, 2.6, turn, colour];
 /** As BLOCKS there: x, z, length, width, height, turn, colour, and what it floats at, which stops no bike. */
-export const BACKA_BLOCKS = [
+export const BLOCKS = [
   // Stacks of piles for the new houses on the quay, of timber and of concrete
   ...[
     [1489, -2891, 17, 5, 1.1, 82, WOOD], [1523, -2883, 15, 5, 1.2, 84, WOOD], [1530, -2881, 18, 5, 1.2, 78, WOOD], [1537, -2880, 17, 4, 1, 70, WOOD], [1564, -2885, 15, 6, 1.2, -9, WOOD], [1518, -2851, 16, 3.6, 1.3, 84, WOOD], [1523.5, -2851, 15, 3.6, 1.3, 88, WOOD],

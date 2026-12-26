@@ -1,8 +1,10 @@
-// Asphalt, car parks and what stands on the ground between the motorway and the river behind backa-yards.js, by the terraces west of the motorway and on the quay across the river: z -3540 to -3130, x 1000 to 2000.
-// Traced on the city's aerial photo of 2025 (CC0); format as far-yards-plan.js. features/far-yards.js draws them (T57). docs/reference/backa-works.md.
-import { container, stack } from './backa-yards.js';
+// Asphalt, car parks and what stands on the ground between the motorway and the river behind backa-works.js, by the terraces west of the motorway and on the quay across the river: z -3540 to -3130, x 1000 to 2000.
+// Traced on the city's aerial photo of 2025 (CC0); format as far-yards-plan.js. features/far-yards.js draws them, outskirts.js puts no boxes there (T57). docs/reference/backa-works.md.
+import { container, stack } from '../stacks.js';
 
-export const RIVER_YARDS = [
+export const BUILT = [[1000, -3530, 2000, -3130]];
+
+export const YARDS = [
   // From the street by the railway to the next one, round the hauliers' halls and the great hall; green: the lawn before the brick offices
   [[[1228, -3130], [1236, -3180], [1246, -3205], [1259, -3262], [1262, -3300], [1270, -3322], [1278, -3360], [1281, -3400], [1284, -3416], [1300, -3420], [1365, -3410], [1400, -3405], [1412, -3398], [1422, -3408], [1440, -3410], [1520, -3396],
     [1533, -3385], [1534, -3362], [1529, -3310], [1525, -3285], [1518, -3245], [1512, -3190], [1505, -3150], [1500, -3130]],
@@ -23,13 +25,13 @@ export const RIVER_YARDS = [
 ];
 
 /** The builders' plot by the road to the quay, and the one along the bank, where timber and pipes lie. */
-export const RIVER_GRAVEL = [
+export const GRAVEL = [
   [[[1700, -3422], [1708, -3434], [1748, -3400], [1755, -3378], [1700, -3382], [1685, -3388]]],
   [[[1790, -3446], [1808, -3450], [1810, -3470], [1840, -3470], [1838, -3440], [1820, -3400], [1800, -3385], [1784, -3376]]],
 ];
 
 /** As ROWS in far-yards-plan.js. */
-export const RIVER_ROWS = [
+export const ROWS = [
   [1312.5, -3296, 1304.5, -3253, 16, -11, 90], [1330, -3291, 1392, -3280, 23, 80, 20], [1286.5, -3352, 1284, -3337, 6, -10, 50], [1491, -3356, 1518, -3350, 11, 77, 10],
   [1577, -3452, 1569.5, -3410, 16, -10, 80], [1580, -3460, 1592, -3458, 5, 80, 70], [1563, -3345, 1554, -3297, 18, -11, 60], [1548, -3259, 1546, -3235, 9, -5, 30], [1543, -3228, 1541, -3205, 9, -5, 45],
   [1604, -3213, 1620, -3208.5, 6, 74, 90], [1583, -3224, 1598, -3220, 6, 75, 60], [1579.5, -3214, 1576, -3202, 5, -16, 60], [1632, -3218, 1626, -3196, 9, -15, 60], [1600, -3192, 1622, -3186, 8, 75, 90], [1582, -3180, 1655, -3160, 28, 75, 8],
@@ -44,7 +46,7 @@ const trailer = (x, z, turn, colour = WHITE) => [[x, z, 13.4, 2.5, 2.8, turn, co
 /** `n` packages in white foil in a row from [x, z], `dx`, `dz` from one to the next. */
 const parcels = (x, z, dx, dz, n, turn) => Array.from({ length: n }, (_, k) => [x + k * dx, z + k * dz, 2.2, 2.6, 1.3 + 0.35 * (k % 3), turn, WHITE]);
 
-export const RIVER_BLOCKS = [
+export const BLOCKS = [
   // Steel on trestles, north, east and south of the long hall
   ...[
     [1334, -3534, 12, 5, 1.6, -9], [1350, -3530, 12, 6, 1.4, -9], [1375, -3529, 10, 6, 1.7, -9], [1388, -3526, 9, 8, 1.8, -9], [1408, -3521, 11, 5, 1.5, -9], [1422, -3518, 12, 4, 1.2, -9], [1435, -3517, 9, 5, 1.3, -9], [1461, -3514, 11, 6, 1.1, -9],

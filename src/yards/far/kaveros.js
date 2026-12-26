@@ -1,7 +1,15 @@
-// Car parks, yards of asphalt and play places of Kaverös, Flatås and Ruddalen, z 4840 to 5000, where the aerial photo ends. Part of far-yards-south.js.
+// Car parks, yards of asphalt and play places of Kaverös, Flatås and Ruddalen, z 4840 to 5000, where the aerial photo ends.
 // Traced on the city's aerial photo of 2025 (CC0); format and drawing as far-yards-plan.js (T57).
 
-export const KAVEROS_YARDS = [
+export const BUILT = [[-4000, 4860, -1480, 5000]];
+// The boxes of houses across z 5000 (ALSO in beyond_edge.py), and across the older edge at z 4860
+export const GONE = [
+  [-2820, 5000.5, 2], [-2984.5, 5003, 2], [-2932.5, 5013.5, 2], [-2672, 5011.5, 2], [-2790.5, 5033, 2], [-2678.5, 5048.5, 2], [-2421, 5093, 2], [-2416.5, 5042.5, 2], [-2427.5, 5143, 2], [-2272.5, 5006, 2],
+  [-2335, 5028, 2], [-2247.5, 5060.5, 2], [-2194.5, 5150.5, 2], [-2002, 5011, 2], [-2098, 5020.5, 2], [-2063, 5036.5, 2], [-2186.5, 5066.5, 2], [-1949, 5005, 2], [-1607.5, 5000, 2], [-1537.5, 5004.5, 2],
+  [-1504, 5011, 2], [-1504.5, 5061, 2], [-1984.5, 4850.5, 2],
+];
+
+export const YARDS = [
   // Ruddalen: between the two halls and round the low house, its court, the turning place, and the big car park
   [[[-3456, 4888], [-3396, 4873.5], [-3341, 4860.5], [-3335, 4852], [-3331, 4840], [-3322, 4840], [-3320, 4860], [-3321, 4880], [-3319, 4904], [-3325, 4904], [-3327, 4893], [-3334, 4884], [-3335, 4870], [-3338, 4869.5], [-3398, 4883.5], [-3399.5, 4920], [-3383, 4920.5], [-3380, 4924], [-3401, 4926], [-3409, 4905], [-3430, 4889]]],
   [[[-3387, 4893], [-3380, 4893], [-3376, 4897], [-3372, 4917], [-3375, 4919], [-3383, 4919.5], [-3383, 4902], [-3387, 4902]]],
@@ -43,14 +51,14 @@ export const KAVEROS_YARDS = [
 
 const SLABS = '#77736b', SAND = '#a98a66', RED = '#8a4a3a';
 
-export const KAVEROS_COURTS = [
+export const COURTS = [
   // South of the brick house on the hill, in the eastern estate, and in the park between the new blocks and Flatås
   [RED, [[-2816, 4864], [-2809, 4862.5], [-2806, 4876], [-2814, 4878]]],
   [SAND, [[-1953, 4863], [-1928, 4864], [-1928, 4870], [-1932, 4893], [-1954, 4893]]],
   [SLABS, [[-2245, 4850], [-2240, 4843], [-2217, 4843], [-2217, 4887], [-2232, 4887], [-2232, 4879], [-2242, 4866]]],
 ];
 
-export const KAVEROS_ROWS = [
+export const ROWS = [
   // The gaps at z 4879 to 4886 are not in the photo: 400 m from the last street of the city, where city-sense.mjs mistakes a landing on that street for one that missed its deck.
   // Ruddalen
   [-3309.5, 4932, -3283, 4967, 17, 36, 65], [-3317, 4940, -3275.4, 4997, 27, 36, 14], [-3320, 4944, -3281.5, 4997, 25, 36, 12], [-3316, 4968, -3295.6, 4997, 14, 36, 0], [-3323, 4952, -3321, 4975, 9, 5, 60],
@@ -69,3 +77,6 @@ export const KAVEROS_ROWS = [
   [-1669, 4888, -1664.3, 4883.3, 3, 145, 100], [-1658, 4877.8, -1652, 4875.8, 3, 110, 100], [-1657, 4893.4, -1648, 4891.6, 4, 100, 100], [-1678.5, 4909, -1675.6, 4925, 5, 10, 60], [-1634, 4911.8, -1607, 4906.8, 9, 100, 45], [-1634, 4920.8, -1599, 4914.2, 13, 100, 40],
   [-1534.5, 4878, -1534, 4891, 5, 170, 90], [-1516, 4884, -1513.5, 4896, 5, 10, 40], [-1569.5, 4979, -1565.5, 4997, 7, 10, 90], [-1660, 4996.6, -1652, 4995.6, 3, 100, 60],
 ];
+
+// Containers behind the new building of the hospital
+export const BLOCKS = [[-2057.6, 4412.7, 5.6, 2.5, 1.6, 0, '#2b5f9e'], [-2057.6, 4416.4, 5.6, 2.5, 1.6, 0, '#2b5f9e']];

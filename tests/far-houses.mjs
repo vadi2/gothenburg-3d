@@ -170,4 +170,18 @@ const upside = [...far('BUILT'), ...far('GARDENS')].filter(([x0, z0, x1, z1]) =>
 check(!upside.length && !nameless.length, `their areas run from north-west to south-east, their hedges are in plot-edges.json${upside.map((a) => ` ${a}`)}${nameless}`);
 const empty = far('BUILT').filter(([x0, z0, x1, z1]) => !everyHouse.some((h) => h.minx < x1 && h.maxx > x0 && h.minz < z1 && h.maxz > z0));
 check(!empty.length, `and there are real houses in each of the ${far('BUILT').length} areas without boxes${empty.map((a) => ` ${a}`)}`);
+// What T57's looks and yards need beyond that: a house for each look, green inside its asphalt, and nothing in a wall
+for (const file of ['backa-works', 'backa-river']) {
+  const { settle, HOUSES, ROOFS = new Map() } = await import(`../src/buildings/districts/${file}.js`);
+  const want = HOUSES.length + ROOFS.size, found = settle(read('buildings'));
+  check(found === want, `each of the ${want} looks of ${file} has its house, ${found} do`);
+}
+for (const [file, least] of [['kaveros', 200], ['backa-works', 800], ['backa-river', 200]]) {
+  const { ROWS: rows, YARDS: yards, BLOCKS: blocks } = await import(`../src/yards/far/${file}.js`), bays = baysOf(rows).length;
+  check(bays > least, `${bays} bays in ${file}`);
+  const across = yards.filter(([ring, ...holes]) => holes.some((h) => h.some((p) => !pointInRing(...p, ring.flat())) || sidesOf(h).some((p) => sidesOf(ring).some((q) => crosses(p, q)))));
+  check(!across.length, `every green spot lies inside its asphalt${across.map(([[p]]) => ` ${p}`)}`);
+  const inWall = blocks.filter(([x, z, long, wide, , turned]) => { const a = (turned * Math.PI) / 180, [u, v] = [Math.cos(a), -Math.sin(a)]; return [-0.48, 0, 0.48].some((k) => [-0.45, 0.45].some((q) => inHouse(x + u * long * k - v * wide * q, z + v * long * k + u * wide * q))); });
+  check(!inWall.length, `nothing on the ground stands in a wall${inWall.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
+}
 process.exit(bad ? 1 : 0);
