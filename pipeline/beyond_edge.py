@@ -87,6 +87,8 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         (-17103, 27251),
         # the works by Tuvevägen: heaps, containers, parked goods, an empty yard
         (-11109, 27519), (-11467, 28888), (-10774, 28757), (-12535, 28691), (-12526, 28466), (-12350, 28457), (-10192, 28400), (-12358, 26524), (-12802, 26499), (-12721, 26469), (-12958, 26476),
+        # in Tuve: a white terrace
+        (-29730, 33487),
         # along Tuvevägen farther north: containers, heaps, lorries, parked goods
         (-15576, 32321), (-15353, 32160), (-15714, 32237), (-15613, 31753), (-15429, 31696), (-13766, 31063), (-13985, 30812), (-15433, 32843), (-10063, 31782), (-12076, 30959), (-11006, 30731), (-12257, 30748), (-10209, 30630), (-11850, 30339), (-10609, 30267), (-12261, 33529), (-12191, 33214), (-10494, 32798), (-11862, 32334)}
 # Heights in dm, judged by the shadows in that photo, for low houses that got too much from their size: a parking deck, a sports hall, two of one storey, a garden on a deck.
