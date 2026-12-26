@@ -125,6 +125,7 @@ import * as godhemsBacke from './godhems-backe.js';
 import * as borgen from './borgen.js';
 import * as masthuggetHeights from './masthugget-heights.js';
 import * as majnabbe from './majnabbe.js';
+import * as hangmattanWest from './hangmattan-west.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
 import * as harasgatan from './harasgatan.js';
 import * as majornaForties from './majorna-forties.js';
@@ -374,7 +375,7 @@ const DISTRICTS = [
   garda,
   graberget,
   mariaplan,
-  morsBacke, godhemsBacke, borgen, masthuggetHeights, majnabbe,
+  morsBacke, godhemsBacke, borgen, masthuggetHeights, majnabbe, hangmattanWest,
   grimmered,
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
