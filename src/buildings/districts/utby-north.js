@@ -8,7 +8,7 @@ const AREA = [5000, -4600, 5300, -4010]; // x0, z0, x1, z1, m
 const WHITE = '#e9e7df', LOOKS = {};
 
 /**
- * Nine rows of four homes under orange and red tiles: one storey and a storey in the roof, with a broad dormer to the lane over every home and roof windows to the garden, and a small gabled porch before each door.
+ * Nine rows of four homes under orange and red tiles, one of them grey: one storey and a storey in the roof, with a broad dormer to the lane over every home and roof windows to the garden, and a small gabled porch before each door.
  * `to`: where the doors look, degrees from east over north. The colours of the walls are a guess.
  */
 const DORMERS = { 97: '#e8e3d3', 78: '#e3d9ae', 70: '#e6e4dc', 5: '#e2d3b4' }, LOW = 40; // dm, the most of their eaves: where the ground falls more was measured
@@ -37,7 +37,7 @@ function linked(to) {
 // Middle of each house (x east, z south, metres) and its look
 const { LOOKS: OWN, named: HOUSES } = nameLooks('utbyNorthBrick', [
   ...[[5218.1, -4249], [5227.4, -4245], [5236.1, -4240.1], [5244.3, -4234.4]].map((at) => [...at, linked(59)]), ...[[5252, -4227.9], [5259.4, -4220.9], [5266.5, -4214.1], [5275.2, -4205.9]].map((at) => [...at, linked(50)]),
-  ...[[5238.7, -4270.9], [5251.6, -4264.1]].map((at) => [...at, linked(-119)]), ...[[5267.9, -4252.5], [5281, -4240.4], [5295.6, -4229.8]].map((at) => [...at, linked(-133)]),
+  ...[[5238.7, -4270.9], [5251.6, -4264.1]].map((at) => [...at, linked(-119)]), ...[[5267.9, -4252.5], [5281, -4240.4], [5291.4, -4230.4]].map((at) => [...at, linked(-133)]),
 ]);
 Object.assign(LOOKS, OWN);
 export { HOUSES, LOOKS };

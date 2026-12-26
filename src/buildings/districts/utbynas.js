@@ -22,7 +22,7 @@ for (const to of [0, 8, 90, 117]) LOOKS[`utbynasPark${to}`] = rowHome(to, 8.7, W
   [{ door: '#8f3a2e', u: 1.2, w: 1, glass: 1 }, { porch: '#8f9496', u: 0.7, w: 2.2, y: 2.75, deep: 1.7 }, pane(2, 3.6, 1.4, LOW), pane(1, 6.4, 0.8, LOW), pane(2, 1, 1.4, HIGH), pane(2, 3.6, 1.4, HIGH), pane(2, 6.2, 1.4, HIGH)],
   [{ door: WHITE, u: 1, w: 0.95, glass: 1 }, pane(3, 2.1, 2.2, [0.7, 2.2]), pane(2, 5.9, 1.6, LOW), pane(2, 1.1, 1.4, HIGH), pane(2, 3.7, 1.4, HIGH), pane(2, 6.1, 1.4, HIGH)], { pitch: 0.32 });
 
-/** The rows round a yard south of the school: two low storeys and a chimney to each home, gardens towards the yard. */
+/** The rows round a yard south of the school: two low storeys and a chimney to each home, gardens towards the yard, but those of the southern row towards the street. */
 const BRICKS = ['#cdb98f', '#b98f72', '#d3c9b2', '#cdb98f'], YARD = [90, -164, 105, 0];
 YARD.forEach((to, i) => { LOOKS[`utbynasYard${to}`] = rowHome(to, 5.75, BRICKS[i],
   [{ door: '#5b4a3c', u: 0.6, w: 0.95 }, { box: WHITE, roof: '#a9aeb0', u: 1.75, w: 0.1, h: 2.3, deep: 0.7, canopy: 1.4 }, pane(2, 3, 1.5, [0.95, 2.1]), pane(2, 0.7, 1.2, [3.05, 4.15]), pane(2, 3.2, 1.3, [3.05, 4.15])],
@@ -34,7 +34,7 @@ for (const [to, more] of Object.entries(OLD)) FRANTORP.forEach((wall, i) => { LO
 
 /**
  * "Sockerlådan", the sugar box, type A of the city's guide: two storeys of upright boards on a cellar, a small footprint and a high wall. The door is in the middle of a long wall under a flat canopy with a window over it, a balcony on the gable to the garden.
- * `to`: where the door looks, degrees; the street lies in the south-south-east.
+ * `to`: where the door looks, degrees; the street lies in the south.
  */
 const STREET = -82, UP = [4.35, 5.55], DOWN = [1.75, 2.95], CELLAR = [0.35, 0.75], LONG = 8.5, SHORT = 6.3, ENTRANCES = [STREET + 90, STREET - 90];
 const BOXES = ['#eae7de', '#e6e0cc', '#e2cf95', '#e3e2dd', '#cfd6cf', '#eae7de'];
@@ -101,7 +101,9 @@ export function settle(buildings) {
     } else if (b.n && z < SCHOOL) { b.look = `utbynasPark${b.d}`; b.h = Math.max(b.h, 54); }
     else if (b.n) b.look = `utbynasYard${b.d}`;
     else if (b.c === 'detached' && z > SOUTH && area > BOX[0] && area < BOX[1] && b.h >= TALL) {
-      b.look = `utbynasBox${open(b, x, z, ENTRANCES[0], near) ? 0 : 1}x${pick % BOXES.length}`;
+      const door = ENTRANCES.findIndex((to) => open(b, x, z, to, near));
+      if (door < 0) continue; // built round on both sides: an ordinary villa
+      b.look = `utbynasBox${door}x${pick % BOXES.length}`;
       Object.assign(b, { rs: 'gabled', gables: b.words, attic: 0 });
     } else continue;
     found++;

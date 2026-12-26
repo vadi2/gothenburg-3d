@@ -125,7 +125,7 @@ check(tiles.length > 5 && tiles.every((t) => t.position.every(Number.isFinite)),
 check(stacks.length > 1000, 'balconies on the long houses');
 // Homes whose look says where the door goes: a wall that is too short for the drawing, or a shed before it, leaves the house without one. Of a home in a row that to its garden counts too, as some have a porch built before the other, and one has neither; one villa has extensions before the middle of both long walls
 const doorsAt = Array.from({ length: entrances.length / 2 }, (_, i) => [entrances[i * 2], entrances[i * 2 + 1]]), homes = houses.filter((b) => /^utby(Hill(Cottage|Row|Low)|nas(Park|Yard|Old|Box)|North)/.test(b.look)), rows = houses.filter((b) => b.n);
-const PORCHES = [[5515.65, -3478.95], [5755.65, -3428.75]], shutIn = homes.filter((b) => { if (PORCHES.some((at) => near(boxMiddle(b.r[0]), at))) return false; const ring = flatToXZArray(b.r[0]), n = ring.length; return !doorsAt.some(([x, z]) => ring.some((_, i) => !(i % 2) && distSqToSegment(x, z, ring[i], ring[i + 1], ring[(i + 2) % n], ring[(i + 3) % n]) < 0.01)); });
+const PORCHES = [[5515.65, -3478.95]], shutIn = homes.filter((b) => { if (PORCHES.some((at) => near(boxMiddle(b.r[0]), at))) return false; const ring = flatToXZArray(b.r[0]), n = ring.length; return !doorsAt.some(([x, z]) => ring.some((_, i) => !(i % 2) && distSqToSegment(x, z, ring[i], ring[i + 1], ring[(i + 2) % n], ring[(i + 3) % n]) < 0.01)); });
 check(homes.length > 390 && !shutIn.length && rows.every((b) => homes.includes(b)), `${homes.length} cottages and homes in rows in Utby have a door${shutIn.map((b) => ` ${boxMiddle(b.r[0])} ${b.look}`)}`);
 // The car parks between them, far-yards-plan.js: bays on their asphalt, none reaching into a house or over another one
 const baysOf = (rows) => rows.flatMap(([x0, z0, x1, z1, n, turn], row) => Array.from({ length: n }, (_, k) => ({ row, x: x0 + ((x1 - x0) * k) / (n - 1), z: z0 + ((z1 - z0) * k) / (n - 1), ax: Math.cos((turn * Math.PI) / 180), az: -Math.sin((turn * Math.PI) / 180) })));
@@ -194,12 +194,12 @@ check(works.length > 90 && !amiss.length, `${works.length} bays in the works' ya
 // Of Backa's two places: what the check of every place at the end does not look at
 const northern = [...read('buildings').filter((b) => b.r[0][1] > 34000), ...houses].map((b) => flatToXZArray(b.r[0])), covered = (x, z) => northern.some((ring) => pointInRing(x, z, ring));
 const touches = (ring, hit) => ring.some(([x, z], i) => { const [u, v] = ring[(i + 1) % ring.length], n = Math.ceil(Math.hypot(u - x, v - z)); return Array.from({ length: n }, (_, k) => k / n).some((t) => hit(x + (u - x) * t, z + (v - z) * t)); }); // every metre of its edge
-for (const place of ['backa', 'sagengatan']) {
-  const { COURTS, PLAY } = await import(`../src/yards/far/${place}.js`);
+for (const [place, toys, plots] of [['backa', 10, 20], ['sagengatan', 10, 20], ['utbynas', 11, 11], ['utby-north', 2, 3]]) { // with more than so many
+  const { COURTS: courts, LINES = [], PLAY } = await import(`../src/yards/far/${place}.js`), COURTS = [...courts, ...LINES];
   const loose = PLAY.filter(([, x, z]) => covered(x, z) || !COURTS.some(([, ring]) => pointInRing(x, z, ring.flat())));
-  check(PLAY.length > 10 && !loose.length, `the ${PLAY.length} swings and climbing frames of ${place} stand on their sand${loose.map((p) => ` ${p.slice(0, 3)}`)}`);
+  check(PLAY.length > toys && !loose.length, `the ${PLAY.length} swings and climbing frames of ${place} stand on their sand${loose.map((p) => ` ${p.slice(0, 3)}`)}`);
   const indoors = COURTS.filter(([, ring]) => touches(ring, covered));
-  check(COURTS.length > 20 && !indoors.length, `none of its ${COURTS.length} walks, playgrounds and pitches runs into a house${indoors.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
+  check(COURTS.length > plots && !indoors.length, `none of its ${COURTS.length} walks, playgrounds and pitches runs into a house${indoors.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
 }
 // Those of the places that have a file of their own, src/yards/far/<place>.js
 const { far } = await vite.ssrLoadModule('/src/yards/far.js'), laid = await vite.ssrLoadModule('/src/features/far-yards.js');
