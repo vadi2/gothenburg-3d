@@ -7,14 +7,16 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
   streets of the map). Yards the map knows (gardens, playgrounds, squares) stay as mapped.
 - Lawn, gravel or paved: the city's aerial photo of 2025, taken before the leaves came out. Green is lawn. Grey in the sun stays paved. The rest is gravel, but where the game already draws grass that grass stays unless the photo clearly shows gravel.
 
-- Outside the yards the game knows paved ground only every 32 m. Where the photo shows grass on ground that would be drawn as paving, a strip of grass
-  lies there (about 430 strips, 6.2 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
+- Outside the yards the game knows paved ground only every 32 m. Between a paved point and one of grass it draws ragged blots of grass on the slabs; `pipeline/inner_paving.py`
+  therefore paves the points in between where the photo shows hardly any green or brown (1195, in the script's box `SOUTH`, which takes in Lindholmen, without Team B's districts); the rest stay ragged. Where the photo shows grass on ground that would be drawn as paving, a strip of grass
+  lies there (439 strips, 6.2 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
   drawn as grass, or as gravel with weeds (what the game invents on paved land far from houses), asphalt does (169 pieces, 62 ha: Frihamnen's piers, the bus yard at Gullbergsvass,
   the field and the car parks on Heden, Ullevi's forecourt). It closes over the rows of cars and up to the kerb, the wall and the water, but not over
   anything green of more than 120 m². In the shade of a house asphalt is told from grass by its blue: only the sky lights it (`COLD`); where it is darker still, nothing is laid. Not over the cuttings where highways and railways go underground, and not in Team B's districts. The strips add no trees of their own: those stand
   where the photo shows crowns. The hedges, shrubs and sheds the game invents round houses everywhere may stand on them (60 rows of plants do).
 
-- Walls, fences and hedges stand where the city has surveyed them (`INNER` in `pipeline/plot_edges.py`; Baskarta), walls as high as the scanned ground says.
+- Walls, fences and hedges stand where the city has surveyed them (`INNER` in `pipeline/plot_edges.py`; Baskarta), walls as high as the scanned ground says. A "wall" that stands up less than 0.1 m, between
+  sides whose ground differs less than 0.5 m, is an edge in the paving and is left out; those of 0.1 to 0.3 m keep their height. Where the game's path lies over a wall that runs along it, the wall stands beside the path.
   The survey does not tell what a fence is made of or how high it is: that is invented. By a villa
   (15 m) and in allotments each garden has its own kind, away from homes (works, offices, schools) it is steel mesh, everywhere else a black iron railing. Loose pieces under 5 m (steel: 10 m) are left out. Hedges and shrubs the game
   invents along paths and bays still stand beside them where there is room.

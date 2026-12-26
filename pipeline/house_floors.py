@@ -29,6 +29,8 @@ AREAS = {
     "hisingen-west": (["Svartedalen", "Kärrdalen", "Jättesten", "Eriksberg", "Kyrkbyn", "Kvillebäcken", None], (-5000, -5000, -2600, 1200)),
     # T66
     "karralund": (["Kärralund"], (2700, -300, 3760, 1200)),  # east of it: T54's camping ground
+    # T54: from Skatås to Delsjön
+    "delsjon": (["Kärralund", None], (3790, 200, 4700, 2500)),
     # T52
     "guldheden": (["Guldheden"], None),
     "norra-guldheden": (["Norra Guldheden"], None),
