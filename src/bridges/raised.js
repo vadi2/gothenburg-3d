@@ -425,6 +425,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   const mouths = [];
   for (let i = 0; i < segments.length; i++) {
     const s = segments[i], p = s.p;
+    if (walks && s.tu && WALK.has(s.c) && near(i)) for (const k of [0, p.length - 2]) { const n = node(p, k); n.street = n.lies = true; } // a path comes down to the mouth of an underpass
     if ((s.tu && s.t !== 'rail') || (s.t !== 'road' && s.t !== 'rail') || s.c === 'unknown' || !near(i)) continue;
     if (s.t === 'rail' && s.lv < 0 && s.c !== 'tram') { // a tunnel, deep below: only its mouths matter
       if (rails) mouths.push(node(p, 0), node(p, p.length - 2));

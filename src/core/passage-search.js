@@ -13,6 +13,7 @@ const MIN_DEPTH = 0.6;   // shallower overlaps are sloppy outlines, not gateways
 const DRIVE = 2.5;       // m: a street that ends no deeper than this in a house ends at its door
 const GARAGES = new Set(['garage', 'garages']); // in these at any depth
 const ON_WALL = 0.15;    // m: the map gives streets and walls to a decimetre, so a point on a wall may lie this far from it
+const MOUTH = 0.6;       // m: ... and where another street goes on from its end, that one leads out
 const CELL = 25;
 
 /**
@@ -109,11 +110,13 @@ export function findPassages(buildings, segments) {
     }
     if (!near.length) return;
     const deep = runs.filter((q) => depth(q.p, rs) >= MIN_DEPTH);
+    const { length } = p, on0 = goesOn.has(dot(p, 0)), on1 = goesOn.has(dot(p, length - 2)); // does another street go on from its ends?
     for (const g of deep) { // a street with a point right on the wall has no crossing to find there
-      g.open0 ||= toWall(g.p[0], g.p[1], rs) < ON_WALL;
-      g.open1 ||= toWall(g.p[g.p.length - 2], g.p[g.p.length - 1], rs) < ON_WALL;
+      const same = (i, k) => Math.abs(g.p[i] * 10 - p[k]) < 0.6 && Math.abs(g.p[i + 1] * 10 + p[k + 1]) < 0.6, n = g.p.length;
+      g.open0 ||= toWall(g.p[0], g.p[1], rs) < (on0 && same(0, 0) ? MOUTH : ON_WALL);
+      g.open1 ||= toWall(g.p[n - 2], g.p[n - 1], rs) < (on1 && same(n - 2, length - 2) ? MOUTH : ON_WALL);
     }
-    const { length } = p, blind = (q) => (!q.open0 && !goesOn.has(dot(p, 0))) || (!q.open1 && !goesOn.has(dot(p, length - 2)));
+    const blind = (q) => (!q.open0 && !on0) || (!q.open1 && !on1);
     const gates = deep.filter((q) => !(blind(q) && (GARAGES.has(buildings[bi].c) || long(q.p) < DRIVE)));
     const rr = gates.length ? r : NEAR_R;
     let e = byBuilding.get(buildings[bi]);
