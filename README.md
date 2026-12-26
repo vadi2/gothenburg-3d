@@ -55,6 +55,7 @@ python3 -I pipeline/park_fences.py data-raw public/data      # the fences round 
 python3 -I pipeline/theatre_square.py public/data             # the setts in front of Stora Teatern
 python3 -I pipeline/baltespannar_square.py public/data       # the setts round the fountain of Bältespännarparken
 python3 -I pipeline/market_square.py public/data             # Kungstorget: setts from the market hall to the quay
+python3 -I pipeline/varvaderstorget.py public/data          # Vårväderstorget in Biskopsgården: slabs between the shops
 python3 -I pipeline/gronsakstorget_square.py public/data      # Grönsakstorget: asphalt instead of slabs
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
 python3 -I pipeline/arsenal_yard.py public/data              # the yard of Kronhuset: for walking only, lanterns, benches
@@ -85,7 +86,8 @@ python3 -I pipeline/beyond_edge.py roofs data-raw public/data northwest
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data north
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data hagen
 python3 -I pipeline/roof_colours_molndal.py data-raw public/data  # those beyond the city's border, from the photo of 2021; after all lines of beyond_edge.py
-python3 -I pipeline/beyond_edge_streets.py data-raw public/data  # the streets and paths between those houses, with pavements; for south, west and southcorner first extend REAL in outskirts.js
+python3 -I pipeline/beyond_edge_streets.py data-raw public/data  # the streets and paths between those houses, with pavements
+python3 -I pipeline/beyond_edge_streets.py data-raw public/data northwest west southcorner north slattadamm lackareback southwest south allotments hagen  # and once more for these, as they were made: a change to one strip needs only its name; again after new bays there, for the lay-bys
 python3 -I pipeline/beyond_rails.py data-raw public/data      # the railways and tramways beyond the edge of the map
 python3 -I pipeline/munkeback_courts.py public/data          # the gravel walk and the planted courts of Nya Munkebäck
 python3 -I pipeline/krokslatt_sheds.py public/data          # garages, sheds and halls of Krokslätt that the map misses, with their roof colours
