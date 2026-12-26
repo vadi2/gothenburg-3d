@@ -18,6 +18,12 @@ Houses: `pipeline/stensjon-far.json` (287, of which 88 garages and sheds), put i
 - The flats of 1949 at (4189, 5156): like their neighbour. The block of 94 m at (3661, 5419): like the slab of 1964, but nothing read about it. The long house at (3673, 5288): one high floor, render.
 - The rows of garages open towards the lane beside them.
 
+- **Hedges between the gardens**: no map has them. `python3 -I pipeline/far_gardens.py` makes them up as `build_outskirts.py` does closer to the city, and writes `src/yards/far-hedges.js`. On some slopes they stand up to 1 m lower than the street beside them.
+
+## Car parks
+Seven outlines from OpenStreetMap, with the lane between those of Kvarnbyvallen: `src/yards/far/stensjon.js`. How many cars stand there is a guess.
+Streets and yards are laid higher than the ground as it is drawn: here by up to 1 m, at (3465, 5333). Left out are (3960, 5370), (4318, 5382) and (3700, 5412), where it is more, up to 2.8 m, and (4285, 5245) and (4175, 5190), not measured at their edges. They can be added once the two agree.
+
 ## The ground
 Out here it is one height every 48 m, from a satellite. It is drawn as flat triangles, under these houses up to 1.7 m lower and up to 1.1 m higher than `ctx.heightAt` says. These houses stand on what is drawn (`ctx.terrain.surfaceAt`).
 Where the slope would cover an uphill wall, the house is higher: 42 of them, by up to 1.7 m.
