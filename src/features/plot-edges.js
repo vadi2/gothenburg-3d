@@ -54,6 +54,7 @@ export default {
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const k in meshes) meshes[k].visible = false; atX = Infinity; return; }
       if (Math.hypot(x - atX, z - atZ) < STEP) return;
+      if (!ctx.turn()) return;
       atX = x; atZ = z;
       const near = Object.fromEntries(Object.keys(meshes).map((k) => [k, []]));
       for (const r of grid.near(x, z, reach + 5)) {

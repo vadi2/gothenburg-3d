@@ -113,6 +113,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
         return finished;
       } finally { ctx.placing = false; }
     },
+    /** For what a feature does in one go every few metres: `if (!ctx.turn()) return;`, and ask again in the next frame. Not all do it in the same one. Call it only from onUpdate. */
+    turn: () => time.turn(busy),
     /** True inside spare(): blockedAt leaves out trams and cars then, or a lamp would step aside for a tram that passes. */
     placing: false,
 

@@ -123,7 +123,7 @@ export default {
         for (const t of placed[kind].near(x, z, far)) { const d = Math.hypot(t.x - x, t.z - z); if (d < far) close.push([d, t]); }
         return show(meshes[kind], close, ROOM, kind === 'stump' ? 0.3 : 1);
       }
-      if (Math.hypot(x - at.x, z - at.y) < STEP) return;
+      if (Math.hypot(x - at.x, z - at.y) < STEP || !ctx.turn()) return;
 
       // New ground first: a few blocks per frame.
       const to = level.fernReach + STEP, near = [], end = performance.now() + (ctx.loading.active ? 50 : Math.max(1, dt * 60));

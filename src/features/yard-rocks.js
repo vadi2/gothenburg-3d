@@ -42,6 +42,7 @@ export default {
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) return hide();
       if (Math.hypot(x - at.x, z - at.y) < STEP) return;
+      if (!ctx.turn()) return;
       at.set(x, z);
       const near = SORTS.map(() => []);
       for (const r of grid.near(x, z, level.reach + STEP)) if ((r.d = Math.hypot(r.x - x, r.z - z)) < level.reach + STEP) near[r.sort].push(r);

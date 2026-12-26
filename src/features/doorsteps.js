@@ -115,6 +115,7 @@ export default {
       if (above) { if (!high) for (const g of groups) for (const m of [g.near, g.far]) if (m) m.visible = false; high = true; at.x = Infinity; return; }
       high = false;
       if (Math.hypot(x - at.x, z - at.z) < STEP) return;
+      if (!ctx.turn()) return;
       at.x = x; at.z = z;
       for (const g of groups) {
         const near = [], far = [];

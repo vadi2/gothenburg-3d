@@ -6,6 +6,7 @@
 //   ctx.onUpdate(() => { if (!done) done = ctx.spare(() => steps.next().done); });
 const LEAST = 8, MOST = 100, RUSH = 200; // ms per frame
 const QUICK = 0.2, BATCH = 16; // behind the loading screen reading the clock would cost more than small steps do: while they take less than QUICK ms together, twice as many go before the next look, up to BATCH
+const TURN = 3, PATIENT = 10; // ms, frames; see turn()
 const SHARE = 0.5;           // of what the rest of a frame takes, on machines whose frames are slow anyway: they must not wait forever
 
 let waits = false;
@@ -24,7 +25,8 @@ export function* layersOf(ctx, names, extras = {}) {
 
 /** hurried(): is the city hidden behind the loading screen? */
 export function createSpareTime(hurried = () => false) {
-  let left = 0, asked = 0, expected = 1, start = Infinity, spent = 0;
+  let left = 0, asked = 0, expected = 1, start = Infinity, spent = 0, looked = 0;
+  const refused = new Map(); // who -> frames in a row
   const rest = [0, 0, 0]; // ms the last frames took without the work done here, or that work would earn itself more time
 
   /** What the feature that asks now may use: its part of what is left, so what others leave over is passed on. */
@@ -40,10 +42,21 @@ export function createSpareTime(hurried = () => false) {
       rest.push(Math.max(0, now - start - spent));
       start = now;
       spent = 0;
+      looked = 0;
       // The shortest of three: a hiccup, or the slow frames in which the city starts, are no reason for another.
       left = hurried() ? RUSH : Math.min(MOST, Math.max(LEAST, Math.min(...rest) * SHARE));
       expected = asked;
       asked = 0;
+    },
+    /**
+     * May this feature look anew at what is near in this frame? The first always, others only shortly after it: all of them do that every few
+     * metres, and together when the camera comes down. Nobody waits longer than PATIENT frames.
+     */
+    turn(who) {
+      const now = performance.now(), waited = refused.get(who) ?? 0, yes = hurried() || !looked || now - looked < TURN || waited >= PATIENT;
+      looked ||= now;
+      refused.set(who, yes ? 0 : waited + 1);
+      return yes;
     },
     /** ms of work done here since frame(). */
     spent: () => spent,

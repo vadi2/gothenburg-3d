@@ -131,6 +131,7 @@ export default {
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const k in meshes) meshes[k].visible = false; at.x = Infinity; due = []; return; }
       if (due.length) { for (const kind of due.splice(0, 2)) show(kind, x, z); return; } // a few kinds per frame
       if (Math.hypot(x - at.x, z - at.y) < STEP) return;
+      if (!ctx.turn()) return;
       at.set(x, z);
       due = Object.keys(KINDS);
     });

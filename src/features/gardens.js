@@ -128,6 +128,7 @@ export default {
       for (const a of areas) a.visible = Math.hypot(a.position.x - x, a.position.z - z) < SEEN;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const g of groups) g.mesh.visible = false; atX = Infinity; return; }
       if (Math.hypot(x - atX, z - atZ) < STEP) return;
+      if (!ctx.turn()) return;
       atX = x; atZ = z;
       for (const { mesh, grid, reach, from, tilt, paints } of groups) {
         const near = grid.near(x, z, reach).filter((it) => (it.d = Math.hypot(it.x - x, it.z - z)) < reach && it.d >= from), room = mesh.instanceMatrix.count;

@@ -106,6 +106,7 @@ export default {
         if (ctx.spare(() => (step = job.work.next()).done)) { known.set(job.id, step.value); if (step.value.length) at.x = Infinity; job = null; }
       }
       if (Math.hypot(x - at.x, z - at.z) < STEP) return;
+      if (!ctx.turn()) return;
       at.x = x; at.z = z;
       const near = [], wanted = [];
       for (let j = Math.floor((z - reach) / CELL); j <= (z + reach) / CELL; j++) for (let i = Math.floor((x - reach) / CELL); i <= (x + reach) / CELL; i++) {

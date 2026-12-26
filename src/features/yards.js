@@ -190,6 +190,7 @@ export default {
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const o of all()) o.visible = false; at.x = Infinity; return; }
       if (Math.hypot(x - at.x, z - at.y) < STEP) return;
+      if (!ctx.turn()) return;
       at.set(x, z);
       const near = Object.fromEntries(Object.keys(meshes).map((k) => [k, { fine: [], far: [], loose: [] }])), soils = [], open = [];
       for (const [g, to] of [[grid, level.reach + STEP], [talls, level.reach * TALL + STEP]]) for (const r of g.near(x, z, to + 6)) {

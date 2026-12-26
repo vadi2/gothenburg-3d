@@ -8,6 +8,7 @@ import { STONES, writing, frame, frameAfar, bed, flowers, lantern } from '../yar
 // m: to where stones are boxes, are drawn at all (as one flat face), have their own shape, have small things on them; stones at once
 const LEVELS = { standard: { reach: 150, afar: 330, fine: 38, small: 26, room: 6000 }, cinematic: { reach: 260, afar: 600, fine: 80, small: 50, room: 16000 } };
 const STEP = 6, LEAP = 30, MAX_ABOVE = 160; // m
+const MANY = 64; // graves per step
 // Grey, dark and black granite, the red of Bohuslän, a pale grey. Linear.
 const GRANITE = [[0.33, 0.325, 0.315], [0.27, 0.268, 0.265], [0.4, 0.39, 0.37], [0.085, 0.087, 0.092], [0.028, 0.029, 0.031], [0.2, 0.115, 0.095], [0.27, 0.195, 0.165], [0.47, 0.46, 0.44]];
 // The gravel in a frame: reddish, grey, dark slate, nearly white, and green plants instead. Linear.
@@ -106,16 +107,23 @@ export default {
         return;
       }
       const { x, y, z } = camera.position;
-      if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const k in meshes) meshes[k].visible = false; atX = farX = Infinity; return; }
-      if (Math.hypot(x - atX, z - atZ) < STEP) return;
-      atX = x; atZ = z;
+      if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const k in meshes) meshes[k].visible = false; atX = farX = Infinity; job = null; return; }
+      if (!job && Math.hypot(x - atX, z - atZ) < STEP) return;
+      job ??= lookAround(x, z);
+      if (ctx.spare(() => job.next().done)) job = null;
+    });
+
+    /** Chooses what is drawn round x, z, a few graves at a time: near a large cemetery there are thousands. The last choice stays until all is done. */
+    function* lookAround(x, z) {
       const count = {}, add = (name, place, tint) => {
         const mesh = meshes[name], i = count[name] ?? 0;
         if (i >= mesh.instanceMatrix.count) return;
         mesh.instanceMatrix.array.set(place, 16 * i); mesh.instanceColor.array.set(tint, 3 * i);
         count[name] = i + 1;
       };
+      let n = 0;
       for (const it of grid.near(x, z, level.reach)) {
+        if (!(++n % MANY)) yield;
         const d = Math.hypot(it.x - x, it.z - z);
         if (d > level.reach) continue;
         if (!it.place) look(it);
@@ -127,14 +135,15 @@ export default {
       }
       const leap = Math.hypot(x - farX, z - farZ) > LEAP;
       if (leap) {
-        farX = x; farZ = z;
         for (const it of grid.near(x, z, level.afar)) {
+          if (!(++n % MANY)) yield;
           const d = Math.hypot(it.x - x, it.z - z);
           if (it.hedge || d < level.reach - LEAP || d > level.afar) continue;
           if (!it.place) look(it);
           add('afar', it.box, it.tint);
           if (it.frame) add('frame-afar', it.framePlace, it.frameTint);
         }
+        farX = x; farZ = z;
       }
       for (const k in meshes) {
         if (k.endsWith('afar') && !leap) continue;
@@ -143,6 +152,7 @@ export default {
         mesh.visible = mesh.count > 0;
         if (mesh.visible) mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
       }
-    });
+      atX = x; atZ = z;
+    }
   },
 };

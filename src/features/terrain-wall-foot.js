@@ -61,7 +61,7 @@ export default {
       }
       const { x, y, z } = camera.position;
       mesh.visible = y - ctx.heightAt(x, z) < MAX_ABOVE;
-      if (!mesh.visible || Math.hypot(x - at.x, z - at.y) < STEP) return;
+      if (!mesh.visible || Math.hypot(x - at.x, z - at.y) < STEP || !ctx.turn()) return;
       at.set(x, z);
       list = [];
       const to = reach + STEP;
