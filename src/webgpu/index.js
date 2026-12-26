@@ -14,6 +14,7 @@ import { createSky } from './sky/index.js';
 import { createFilm } from './film/index.js';
 import { createLight } from './light/index.js';
 import { createTimer } from './timer.js';
+import { createWeather } from './weather/index.js';
 
 /** opened: from openDevice(). Everything that draws; it knows nothing of the page. parts: those of another renderer on the same card, to use instead of new ones (jobs of the workbench, which work on one part). */
 export async function createRenderer({ device, features }, { THREE, assembler = createAssembler(THREE), textures = createTextures(device, features), format = 'rgba8unorm', level = 'standard', parts = {}, timed = false }) {
@@ -24,6 +25,7 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
   let number = 0, seconds = 0, lights = null;
   const rays = parts.rays ?? createRays(device, { level }), casters = parts.casters ?? createCasters(THREE, rays, { most: { low: 5e5, standard: 1.3e6, high: 5e6 }[level] });
   const [sky, film] = await Promise.all([parts.sky ?? createSky(device, { level }), parts.film ?? createFilm(device, { format, level })]), light = await createLight(device, { frameLayout: raster.frameLayout, rays, sky });
+  const weather = await createWeather(device, { frameLayout: raster.frameLayout, rays, sky, light, level });
 
   /** The game's own sun and hemisphere: their colours and directions are what the features' shaders ask for. */
   function lightsOf(scene) {
@@ -39,7 +41,7 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
   }
 
   return {
-    raster, buffers, textures, assembler, rays, casters, sky, film, light, timer, level,
+    raster, buffers, textures, assembler, rays, casters, sky, film, light, weather, timer, level,
     /** Pixels traced in the last picture. */
     size,
     /** Something that the pictures need is still being made. */
@@ -70,15 +72,18 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
       const drawn = draw(pass);
       pass.end();
       casters.update(scene, camera, dt); rays.update(encoder);
-      sky.update(encoder, { sunDir: [...hour.sunDir], night: hour.night, rain: hour.rain, fog: hour.fog ?? 0, seconds, camera: [...camera.position] });
-      const lit = light.draw(encoder, pictures, main.group, { street: hour.street, on: hour.lamps });
-      film.draw(encoder, { light: lit, depth: pictures.textures.at(-1), way: pictures.textures[4], to, width: wide, height: high, seconds, night: hour.night, shake: [x, y], inverse: inverse.elements, clipWas: clipWas.elements, white: sky.white });
+      const air = weather.ease(hour, dt);
+      sky.update(encoder, { sunDir: [...hour.sunDir], night: hour.night, rain: air.skyRain, fog: air.skyFog, snow: air.lies, seconds, camera: [...camera.position] });
+      const lit = light.draw(encoder, weather.lie(encoder, pictures, main.group, camera), main.group, { street: hour.street, on: hour.lamps });
+      weather.mist(encoder, { pictures, frame: main.group, lit, lamps: hour.lamps });
+      weather.fall(encoder, { pictures, frame: main.group, lit, camera, dt, seconds });
+      film.draw(encoder, { light: lit, depth: pictures.textures.at(-1), way: pictures.textures[4], to, width: wide, height: high, seconds, night: hour.night, shake: [x, y], inverse: inverse.elements, clipWas: clipWas.elements, white: sky.white, bias: air.bias });
       const read = timer?.done(encoder);
       device.queue.submit([encoder.finish()]);
       read?.();
       return { counts: { calls: drawn }, listed: list.length, drawn, over: over.length, lit, pictures };
     },
-    destroy() { buffers.destroy(); textures.destroy(); surface.destroy(); raster.destroy(); light.destroy(); film.destroy(); sky.destroy(); rays.destroy(); },
+    destroy() { buffers.destroy(); textures.destroy(); surface.destroy(); raster.destroy(); light.destroy(); weather.destroy(); film.destroy(); sky.destroy(); rays.destroy(); },
   };
 }
 export { openDevice } from './device.js';

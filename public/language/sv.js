@@ -252,4 +252,5 @@ export default {
   'The city is drawn in the usual way.': 'Staden ritas på det vanliga sättet.',
   'The graphics card stopped answering. Load the page again to go on.': 'Grafikkortet slutade svara. Ladda om sidan för att fortsätta.',
   'Measuring: please keep this window in front': 'Mäter: låt fönstret ligga överst', Copy: 'Kopiera',
+  Clear: 'Klart', Fog: 'Dimma', Snow: 'Snö',
 };

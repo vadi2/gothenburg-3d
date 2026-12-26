@@ -86,6 +86,8 @@ export async function createLight(device, { frameLayout, rays, sky }) {
       run('finish', finish, g.finish, sky.bindGroup);
       return r.lit;
     },
+    /** The lamps' grid and list, for weather/. */
+    lamps,
     /** To look at while building: the views of all steps. */
     get views() { return made?.views; },
     destroy() { lamps.destroy(); made?.textures.forEach((t) => t.destroy()); rounds.forEach(({ buffer }) => buffer.destroy()); made = null; },

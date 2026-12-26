@@ -4,6 +4,7 @@ import { createRenderer, openDevice } from './index.js';
 import { createAssembler } from './glsl/assemble.js';
 import { createTextures } from './scene/textures.js';
 import { createPace, levelFor } from './pace.js';
+import { fromAddress, weatherOf } from './weather/state.js';
 import { readQuality, remember } from '../core/quality.js';
 import { t } from '../core/i18n.js';
 
@@ -39,6 +40,8 @@ export async function createStandIn(THREE, canvas, game) {
   const setRatio = renderer.setPixelRatio;
   Object.assign(renderer, {
     ours, opened, pace,
+    /** This renderer shows fog and snow: the time panel offers them (features/sky-controls.js). */
+    weathers: true,
     /** The canvas has the screen's pixels, never more: smooth edges come from the film. How many of them are traced is pace.js'. */
     setPixelRatio: () => setRatio(Math.min(devicePixelRatio, 2)),
     /** Resolves when everything that the last picture asked for (programs, trees for the rays) is there; after a minute without, anyway. */
@@ -59,6 +62,7 @@ export async function createStandIn(THREE, canvas, game) {
       renderer.took = performance.now() - now;
     },
     compile(what) {
+      fromAddress(game()); // early, so that the city is built in its weather
       const materials = new Set();
       what.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine) && o.material) for (const m of list(o.material)) { assembler.program(o, m); if (!materials.has(m)) { materials.add(m); send(m); } } });
       return materials;
@@ -79,9 +83,9 @@ const attempt = (fn) => { try { return fn(); } catch { return null; } }; // stor
 /** What the light needs to know of this moment. */
 let street = null;
 export function hourOf(ctx) {
-  const { sunDir, night, rain, fog, lamps } = ctx.sky;
+  const { sunDir, night, rain, fog, lamps } = ctx.sky, weather = weatherOf(ctx);
   if (ctx.lampHeads && street?.heads !== ctx.lampHeads) street = { heads: ctx.lampHeads, round: ctx.lampsRound, above: (x, y, z) => y - ctx.heightAt(x, z) };
-  return { sunDir, night, rain, fog, lamps, street };
+  return { sunDir, night, rain, fog, lamps, street, weather };
 }
 
 function tell(words) {

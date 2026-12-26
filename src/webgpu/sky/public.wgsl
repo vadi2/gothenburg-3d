@@ -54,7 +54,7 @@ fn skyLight(direction: vec3f) -> vec3f {
   L = sky_fogged(L, dir);
   if (dir.y < 0.0) {
     // Ground with what falls on it: a fifth of the light, grey-brown; near the horizon the haze takes over.
-    let ground = sky_groundLit() * vec3f(0.14, 0.125, 0.11) / sky_PI;
+    let ground = sky_groundLit() * mix(vec3f(0.14, 0.125, 0.11), vec3f(0.55, 0.57, 0.6), sky_u.snow) / sky_PI;
     L = mix(L, ground, smoothstep(0.0, 0.12, -dir.y));
   }
   return L;
@@ -89,7 +89,7 @@ fn skySeen(direction: vec3f) -> vec3f {
   let dir = normalize(direction);
   if (dir.y <= 0.0) { // the land beyond the map, woods and fields, through all the air down to it
     let metres = min(max(sky_u.camera.y, 2.0) / max(-dir.y, 1e-4), 8.0e4); let air = airBetween(sky_u.camera, dir, metres);
-    return sky_groundLit() * vec3f(0.045, 0.055, 0.04) / sky_PI * air.a + air.rgb;
+    return sky_groundLit() * mix(vec3f(0.045, 0.055, 0.04), vec3f(0.3, 0.32, 0.35), sky_u.snow) / sky_PI * air.a + air.rgb;
   }
   var L = skyLight(dir);
   var open = textureSampleLevel(sky_domeMap, sky_sampler, sky_domeUv(dir), 0.0).a * (1.0 - sky_u.fog);

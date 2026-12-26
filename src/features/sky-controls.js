@@ -1,6 +1,6 @@
 // The clock is the sun itself: it stands where the sun is in the picture. A click stops it and lets it run again, dragging it changes the time.
 // When the sun is behind you or down, the clock waits at the top right. From the air there is no sky to see: the top edge is the light of the whole day.
-// The word Weather in the menu, or key T, opens the rest: the time as a slider, rain.
+// The word Weather in the menu, or key T, opens the rest: the time as a slider, rain (and fog and snow, where the renderer can show them).
 import { t } from '../core/i18n.js';
 import { clearWay, onScreen } from '../ui/sight.js';
 import { formatTime, sunAt } from './sky-model.js';
@@ -11,15 +11,17 @@ const SIGHT = 400;           // m: houses further away hide nothing of the sky
 const HOME = [128, 46];      // px from the right and from the top: where the clock waits
 const PER_HOUR = 70;         // px, for a clock that is dragged at home
 const EDGE = 26;             // px, the height of the day along the top
+const WEATHERS = [['clear', 'Clear'], ['rain', 'Rain'], ['fog', 'Fog'], ['snow', 'Snow']];
 
 export function addControls(ctx, onOpen) {
   const { sky } = ctx;
   const ui = Object.assign(document.createElement('div'), { id: 'sky-ui', className: 'closed' });
+  const names = { Clear: t('Clear'), Rain: t('Rain'), Fog: t('Fog'), Snow: t('Snow') }, any = !!ctx.renderer.weathers;
   ui.innerHTML = `<button type="button" class="sun"><i></i><b></b></button>
     <div class="more"><button type="button" class="run"></button><input type="range" min="0" max="23.75" step="0.25" aria-label="${t('Time of day')}">
-    <label><input type="checkbox"> ${t('Rain')}</label></div>`;
-  const [button, more] = ui.children, clock = button.lastElementChild, [run, range, label] = more.children;
-  const check = label.firstElementChild;
+    ${any ? `<select aria-label="${t('Weather')}">${WEATHERS.map(([kind, name]) => `<option value="${kind}">${names[name]}</option>`).join('')}</select>` : `<label><input type="checkbox"> ${names.Rain}</label>`}</div>`;
+  const [button, more] = ui.children, clock = button.lastElementChild, [run, range, last] = more.children;
+  const check = any ? null : last.firstElementChild, choice = any ? last : null;
   const opener = Object.assign(document.createElement('button'), { type: 'button', id: 'weather-open', textContent: t('Weather'), title: t('Time and weather (T)') });
   const menu = document.getElementById('hud-menu');
   opener.setAttribute('aria-expanded', 'false');
@@ -44,7 +46,8 @@ export function addControls(ctx, onOpen) {
   range.addEventListener('pointerdown', hold);
   for (const e of ['pointerup', 'pointercancel']) addEventListener(e, letGo);
   range.addEventListener('input', () => turnTo(range.valueAsNumber));
-  check.addEventListener('change', () => sky.setRain(check.checked));
+  check?.addEventListener('change', () => sky.setRain(check.checked));
+  choice?.addEventListener('change', () => { sky.setWeather(choice.value); choice.blur(); }); // blur so arrows steer the bike again
   // Keys pressed inside the panel must not steer the bike...
   ui.addEventListener('keydown', (e) => e.stopPropagation());
   // ...and after a mouse/touch interaction the keyboard goes straight back to it.
@@ -104,7 +107,7 @@ export function addControls(ctx, onOpen) {
       const look = (wait -= dt) <= 0;
       if (look) { wait = 0.25; words = menu.getBoundingClientRect(); }
       if (words.top < 60 && words.right > x - 26) y = words.bottom + 30; // below the words, not on them
-      if (sky.sunDir.y > 0 && !sky.rain) {
+      if (sky.sunDir.y > 0 && !dull()) {
         const s = place(sky.sunDir, spot);
         // Below the edge of the screen, above the street, clear of the thumbs and of the menu.
         if (s.on && s.x > 30 && s.x < width - 30 && s.y > 30 && s.y < innerHeight * 0.72 && !underThumb(s, width) && !onMenu(s, width)) { ({ x, y } = s); inSky = true; }
@@ -122,6 +125,9 @@ export function addControls(ctx, onOpen) {
     ui.classList.toggle('behind', inSky && !seen);
   }
   const touch = document.documentElement.classList;
+  /** No sun to see: a grey sky. */
+  const dull = () => !!(sky.rain || sky.fog || sky.snow);
+  const kindNow = () => (sky.snow || sky.snowLies ? 'snow' : sky.fog ? 'fog' : sky.rain ? 'rain' : 'clear');
   /** Where the stick and the buttons are on a phone (src/features/touch-controls.js), with room for the time beside the sun. */
   const underThumb = ({ x, y }, width) => touch.contains('touch') && y > innerHeight - 350 && (x < 200 || x > width - 260);
   /** The menu stands at the top left in narrow windows and on phones, there with the changes of today below it. */
@@ -130,14 +136,14 @@ export function addControls(ctx, onOpen) {
 
   let shown = '';
   sky.onChange(() => {
-    const now = formatTime(sky.time) + sky.running + sky.rain + (sky.night > 0.5);
+    const now = formatTime(sky.time) + sky.running + kindNow() + (sky.night > 0.5);
     if (now === shown) return; // it is called in every frame
     shown = now;
     clock.textContent = formatTime(sky.time);
     ui.classList.toggle('night', sky.night > 0.5);
-    ui.classList.toggle('rain', !!sky.rain);
+    ui.classList.toggle('rain', dull());
     const e = sunAt(sky.time).elevation;
-    document.documentElement.style.setProperty('--sky-ink', sky.night > 0.5 ? '#cfe0ff' : e < 17 && !sky.rain ? '#fff0c9' : '#fff');
+    document.documentElement.style.setProperty('--sky-ink', sky.night > 0.5 ? '#cfe0ff' : e < 17 && !dull() ? '#fff0c9' : '#fff');
     const goes = held ?? sky.running;
     ui.classList.toggle('stopped', !goes);
     button.title = goes ? t('Click to stop the clock, drag to change the time') : t('Click to let the clock run, drag to change the time');
@@ -145,7 +151,7 @@ export function addControls(ctx, onOpen) {
     run.title = goes ? t('Stop the clock') : t('Let the clock run');
     run.setAttribute('aria-label', run.title);
     if (held === null && document.activeElement !== range) range.value = sky.time;
-    check.checked = !!sky.rain;
+    if (check) check.checked = !!sky.rain; else choice.value = kindNow();
   });
 }
 

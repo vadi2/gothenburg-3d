@@ -4,6 +4,8 @@
 //   ctx.sky.time            local clock time 0..24       ctx.sky.setTime(h): and there the clock stands still
 //   ctx.sky.running         does the clock run?          ctx.sky.run(on). It does by default, a whole day in DAY minutes
 //   ctx.sky.rain            0 or 1                        ctx.sky.setRain(on)
+//   ctx.sky.fog, .snow      0..1: fog, falling snow       ctx.sky.setWeather('clear' | 'rain' | 'fog' | 'snow'). Only the WebGPU renderer
+//   ctx.sky.snowLies        0..1: snow on the ground      shows fog and snow (src/webgpu/weather/)
 //   ctx.sky.night           0 (day) .. 1 (dark)           ctx.sky.uniforms.night (share it with shaders)
 //   ctx.sky.lamps           0 .. 1: street lamps and windows, lit a little before it gets dark; ctx.sky.uniforms.lamps
 //   ctx.sky.aloft           0 .. 1: how far the view is that of a camera high above the city at night
@@ -67,10 +69,11 @@ export default {
     const toVec = (c, v) => { c.getRGB(tmp, srgb); v.set(tmp.r, tmp.g, tmp.b); };
     const sky = ctx.sky = {
       time: DEFAULT_TIME, rain: 0, night: 0, lamps: 0, aloft: 0, uniforms, sunDir: uniforms.sunDir.value,
-      running: true,
+      running: true, fog: 0, snow: 0, snowLies: 0,
       setTime(h) { if (Number.isFinite(h)) { sky.time = ((h % 24) + 24) % 24; sky.running = false; apply(); } },
       run(on) { sky.running = !!on; apply(); },
       setRain(on) { sky.rain = on ? 1 : 0; apply(); },
+      setWeather(kind) { sky.fog = kind === 'fog' ? 1 : 0; sky.snow = sky.snowLies = kind === 'snow' ? 1 : 0; sky.setRain(kind === 'rain'); },
       onChange(fn) { listeners.push(fn); fn(sky); },
     };
 

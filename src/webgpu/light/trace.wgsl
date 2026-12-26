@@ -29,7 +29,8 @@ fn hitLight(from_: vec3f, way: vec3f, hit: Hit) -> vec3f {
     let l = lampsAt(at, hit.normal, true);
     if (l.which > 0u && !lampHidden(at + hit.normal * 0.03, l.which)) { light += l.sum; }
   }
-  return hit.colour * light + hit.glow;
+  // snow lies on what the rays see as on what the eye sees (weather/snow.wgsl)
+  return mix(hit.colour, vec3f(0.75), sky_u.snow * smoothstep(0.55, 0.85, hit.normal.y)) * light + hit.glow;
 }
 /** Is something between a place and a lamp (its number + 1)? A lamp is no point: soft shadows. Its own housing does not count. */
 fn lampHidden(from_: vec3f, which: u32) -> bool {
@@ -37,6 +38,11 @@ fn lampHidden(from_: vec3f, which: u32) -> bool {
   return traceAny(from_, to / d, max(0.0, d - 0.45), chance());
 }
 fn sunWay() -> vec3f { return sky_u.sunDir; }
+/** Fog lies between a surface and what it sees, too. */
+fn thick(from_: vec3f, way: vec3f, metres: f32, light: vec3f) -> vec3f {
+  if (sky_u.fog <= 0.0) { return light; }
+  let air = airBetween(from_, way, metres); return light * air.a + air.rgb;
+}
 
 @compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
   let p = vec2i(id.xy);
@@ -66,7 +72,7 @@ fn sunWay() -> vec3f { return sky_u.sunDir; }
   if (dot(way, flat_) <= 0.0) { way = reflect(way, flat_); }
   let hit = traceNearest(start, way, FAR, chance());
   var light: vec3f; var far = FAR;
-  if (hit.t < 0.0) { light = skyLight(way); } else { light = hitLight(start, way, hit); far = hit.t; }
+  if (hit.t < 0.0) { light = skyLight(way); } else { light = thick(start, way, hit.t, hitLight(start, way, hit)); far = hit.t; }
   light = min(light, vec3f(40.0 * max(bright(skyAround(vec3f(0.0, 1.0, 0.0))), 1e-6))); // one bright spark would stay for many pictures
   textureStore(around, p, vec4f(light, far));
 
@@ -84,7 +90,7 @@ fn sunWay() -> vec3f { return sky_u.sunDir; }
     var way2 = reflect(to, m);
     let under = dot(way2, flat_); if (under < 0.01) { way2 = normalize(way2 + flat_ * (0.02 - under)); }
     let seen = traceNearest(start, way2, 2.0 * FAR, chance());
-    if (seen.t < 0.0) { image = vec4f(skyLight(way2), 2.0 * FAR); } else { image = vec4f(hitLight(start, way2, seen), seen.t); }
+    if (seen.t < 0.0) { image = vec4f(skyLight(way2), 2.0 * FAR); } else { image = vec4f(thick(start, way2, seen.t, hitLight(start, way2, seen)), seen.t); }
   }
   textureStore(mirrored, p, image);
 }

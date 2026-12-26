@@ -143,7 +143,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
     white: [1, 1, 1],
 
     /** Once a picture, before whatever reads the sky. See docs/webgpu/sky-and-film.md. */
-    update(encoder, { sunDir: toSun, rain = 0, night = 0, fog = 0, seconds = 0, camera: eye = [0, 2, 0], moonDir = [-0.35, 0.55, 0.75], drift, end = 0, cover = 1 }) {
+    update(encoder, { sunDir: toSun, rain = 0, night = 0, fog = 0, snow = 0, seconds = 0, camera: eye = [0, 2, 0], moonDir = [-0.35, 0.55, 0.75], drift, end = 0, cover = 1 }) {
       const sunDir = list(toSun), camera = list(eye);
       moonDir = list(moonDir);
       const len = Math.hypot(...sunDir), s = sunDir.map((v) => v / len);
@@ -165,7 +165,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
       const low = 1 - smooth(4, 30, el), grey = (tint[0] + tint[1] + tint[2]) / 3;
       sky.white = tint.map((t, i) => mix(clamp((grey / Math.max(t, 1e-3)) ** (0.3 * low * (1 - rain) * (1 - fog)), 0.8, 1.35), [0.87, 0.99, 1.18][i], night));
       const lid = (clearLux * 0.22 * 9) / (7 * 1e5);
-      const lamps = mix(0.3, 1, night);
+      const lamps = mix(0.3, 1, night), glow = lamps * (1 + 1.6 * snow); // a snowy city throws much more of its light back up
       const away = drift ?? [5.5 * seconds, -2.5 * seconds]; // the wind of sky-cloud-shade.js
       const shade = rain ? 0 : 0.88 * smooth(9, 22, el) * (1 - fog) * cover;
       numbers.set([
@@ -174,16 +174,16 @@ export async function createSky(device, { level = 'standard' } = {}) {
         ...camera, seconds,
         ...sky.sunColour, fog,
         ...aloft, unit,
-        8.0e-6 * lamps, 1.0e-5 * lamps, 1.6e-5 * lamps, shade,
-        5.0e-5 * lamps, 3.8e-5 * lamps, 3.0e-5 * lamps, viewR,
+        8.0e-6 * glow, 1.0e-5 * glow, 1.6e-5 * glow, shade,
+        5.0e-5 * glow, 3.8e-5 * glow, 3.0e-5 * glow, viewR,
         0.95 * lid, 0.99 * lid, 1.06 * lid, haze,
         ...away, hazeBeta, hazeHeight,
-        end, frame % 64, cover, 0,
+        end, frame % 64, cover, snow,
         ...SOLAR, 0,
       ]);
       device.queue.writeBuffer(uniform, 0, numbers);
 
-      const jumped = !last || Math.hypot(s[0] - last.s[0], s[1] - last.s[1], s[2] - last.s[2]) > 0.01 || Math.abs(rain - last.rain) > 0.1 || Math.abs(fog - last.fog) > 0.1
+      const jumped = !last || Math.hypot(s[0] - last.s[0], s[1] - last.s[1], s[2] - last.s[2]) > 0.01 || Math.abs(rain - last.rain) > 0.1 || Math.abs(fog - last.fog) > 0.1 || Math.abs(snow - last.snow) > 0.1
         || Math.hypot(camera[0] - last.camera[0], camera[1] - last.camera[1], camera[2] - last.camera[2]) > 60 || Math.abs(cover - last.cover) > 0.1;
       if (!built) run(encoder, noiseP, [noiseG], 16, 16, 16);
       const hazeChanged = !built || Math.abs(haze - last.haze) > 0.02;
@@ -202,7 +202,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
       built = true;
       frame++;
       // The view table holds what it was made with: remember that, not what has drifted since.
-      last = { s, rain, fog, camera: [...camera], cover, haze: hazeChanged ? haze : last.haze, el: viewChanged ? el : last.el, viewR: viewChanged ? viewR : last.viewR, unit: viewChanged ? unit : last.unit };
+      last = { s, rain, fog, snow, camera: [...camera], cover, haze: hazeChanged ? haze : last.haze, el: viewChanged ? el : last.el, viewR: viewChanged ? viewR : last.viewR, unit: viewChanged ? unit : last.unit };
     },
 
     destroy() {

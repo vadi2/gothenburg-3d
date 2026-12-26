@@ -11,7 +11,7 @@ struct SkyNumbers {
   nightGlow: vec3f, viewR: f32,       // the city's light in the low sky; distance of the eye from the middle of the earth, km
   overcast: vec3f, haze: f32,         // radiance overhead under a closed lid; how much haze the air has (1: a clear day)
   drift: vec2f, hazeBeta: f32, hazeHeight: f32, // how far the wind has carried the clouds, m; the haze near the ground: 1/m, m
-  end: f32, frame: f32, cover: f32, spare: f32, // where the drawn world ends, m (0: nowhere)
+  end: f32, frame: f32, cover: f32, snow: f32,  // where the drawn world ends, m (0: nowhere); how white the ground is
   solar: vec3f, spare2: f32,          // irradiance of the sun above the air
   sh: array<vec4f, 9>,                // the sky's light as spherical harmonics, irradiance / pi
 }
