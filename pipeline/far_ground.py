@@ -40,6 +40,7 @@ COURTYARD = 12  # m round garages: there the photo says what is paved
 HOME = 8.8  # m of a long house that one home has; a pair of houses has two homes, one with a yard of its own one
 FLOORS = ("#8a6e52", "#77746f", "#96918a", "#6f5b48")  # what terraces are made of: boards, dark slabs, pale ones, old boards
 FENCE = {"long": 3.0, "thick": 0.1, "tall": 1.6, "colour": "#8a4334"}  # m, one piece of it
+LOW = 3.5  # m: what is lower in a closed quarter and has no name is a shed
 KINDS = ("lawn", "asphalt", "sand", "slabs")
 
 
@@ -155,7 +156,7 @@ def block(h, kind, sheds, homes):
         if DEEP[0] < s.distance(h) < DEEP[1]:
             at = np.array(s.minimum_rotated_rectangle.exterior.coords) - mid
             along, across = at @ way, at @ [-way[1], way[0]]
-            if abs(along.mean()) < math.dist(a, b) / 2 and np.ptp(across) < 1.5 * np.ptp(along):  # else a neighbour's, which stands the other way or beyond the end
+            if abs(along.mean()) < math.dist(a, b) / 3 and np.ptp(across) < 1.5 * np.ptp(along):  # else a neighbour's, which stands the other way or beyond the end
                 sides[bool(across.mean() > 0)].append(s)
     return shapely.union_all([h, *max(sides.values(), key=lambda ss: sum(s.area for s in ss))]).minimum_rotated_rectangle
 
@@ -223,7 +224,7 @@ def main(raw, data, place):
     outlines = lambda kind: [shapely.Polygon(p) for p in said.get(kind, []) if isinstance(p[0], list)]
     within = shapely.Polygon(said["within"])
     land = within.buffer(40)
-    kinds, houses = [], []
+    kinds, houses, tall = [], [], []
     far_layers.main(data)
     for name in ("far-houses", "buildings"):
         for b in json.loads((data / f"{name}.json").read_text())["buildings"]:
@@ -231,6 +232,11 @@ def main(raw, data, place):
             if land.intersects(shapely.box(*r.min(0), *r.max(0))):
                 houses.append(shapely.make_valid(shapely.Polygon(r)))
                 kinds.append(b["c"])
+                tall.append(b["h"] / 10)
+    quarters = shapely.union_all(outlines("closed"))
+    for i, (h, c) in enumerate(zip(houses, kinds)):
+        if c in ("shed", None) and quarters.contains(h.centroid):  # backa-houses.json calls them otherwise than western_villas.py
+            kinds[i] = "annexe" if c == "shed" or tall[i] < LOW else ("house" if h.area > 0.9 * h.minimum_rotated_rectangle.area else "detached")  # one with an angle is a home of its own
     built = shapely.union_all(houses)
     green = shapely.union_all([*outlines("without"), *outlines("lawn")])
     lines, walls = lines_of(raw, land), [h.boundary for h in houses]
@@ -262,7 +268,7 @@ def main(raw, data, place):
     out["asphalt"] += [drive(h, street).difference(built) for h, c in zip(houses, kinds) if c == "annexe" and h.area > 18 and h.intersects(villas)]
     sand = shapely.union_all(out["sand"])
     asphalt = shapely.union_all(out["asphalt"]).buffer(0.05) - sand - green
-    closed, floors, fences = shapely.union_all(outlines("closed")), [], []
+    closed, floors, fences = quarters, [], []
     pairs = [(h, shapely.union_all([h, *(s for s, k in zip(houses, kinds) if k == "annexe" and DEEP[0] < s.distance(h) < DEEP[1])]).convex_hull) for h, c in zip(houses, kinds) if c == "house" and not closed.contains(h.centroid)]
     gardens = shapely.union_all([hull - built for h, hull in pairs])
     slabs = (shapely.union_all(out["slabs"]) | shapely.union_all([asphalt & hull & h.buffer(TERRACE) for h, hull in pairs])) - sand - green
@@ -277,7 +283,7 @@ def main(raw, data, place):
         rows = shapely.union_all([b for _, c, b in blocks if c != "detached"])
         asphalt = asphalt - (closed - garages) | (rows.buffer(LANE).buffer(-LANE) & closed) - taken - green - sand | shapely.union_all(outlines("asphalt")) - built
         floors = [t for h, c, b in blocks for t in terraces(h, c, (h.minimum_rotated_rectangle if c == "detached" else b) - built)]
-        fences = boards(lines_of(raw, closed, {"markdetaljer": ("Staket",)}), built)
+        fences = boards(lines_of(raw, closed & within, {"markdetaljer": ("Staket",)}), built)
     asphalt = asphalt - gardens - slabs | shapely.union_all(bays(place)) - built
     yards = [rings(p) for p in tidy(asphalt & within, 12)]
     courts = [[COLOURS[k], *rings(p)] for k, g in (("slabs", slabs), ("sand", sand)) for p in tidy(g & within, PATIO)]

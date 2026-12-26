@@ -17,6 +17,8 @@ x 1000 to 1262, z -4440 to -3530, between the quarters on Litteraturgatan and th
 ## Lanes, gardens and fences on Legendgatan
 East of x 1000. `closed` in `pipeline/far_ground/ballskar.json` outlines both quarters, and `far_ground.py` makes the lanes out of the gaps between the blocks: they lie in shadow on the photo, so its colours don't tell. The paths round the lawns and the curved one in the south are traced by hand. Fences stand where the city's base map has them.
 
+West of x 1000 the same quarter goes on to the wood, with houses of Backa's (`pipeline/far/`, T72). Its lanes, terraces, fences and the path along the wood are in `ballskar-west-ground.js`, from `pipeline/far_ground/ballskar-west.json` (T65); the paths are traced by hand there too.
+
 ## Three rows in two halves
 The rows at (1042, -4031), (1038, -4006) and (1072, -4188) stand on a level shelf in the hillside. The game's ground slopes 3 to 3.5 m under them, so `cut` in `pipeline/far/ballskar.json` halves them: each half stands on its own ground, a step of about 1.5 m between them that the real ones don't have.
 
