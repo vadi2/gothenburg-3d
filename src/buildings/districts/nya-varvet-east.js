@@ -1,8 +1,8 @@
-// The middle of Långa längan at Nya Varvet with its clock tower, and the wing that goes on under orange tiles, x -4500 to -4327 and z 2492 to 2604 (pipeline/nya-varvet-east.json, T70), and Ankarhuset on the hill. The western wing is in nya-varvet.js.
+// The middle of Långa längan at Nya Varvet with its clock tower, and the wing that goes on under orange tiles, x -4500 to -4327 and z 2492 to 2604 (pipeline/nya-varvet-east.json, T70), Ankarhuset on the hill, and the two homes north of it. The western wing is in nya-varvet.js.
 // Outlines and eaves are the city's survey, the roofs its aerial photo of 2025. Storeys, tower and the two portals: the city museum's book on its old houses. The front to the south, its colours and windows: a photo on
 // Wikimedia Commons, looked at only. The front to the north has the same rows of windows, which is a guess but for its porch, and so are the walls of the orange wing. docs/reference/nya-varvet.md
-import { LAMELLA } from '../styles.js';
-import { nameLooks, settleHouses } from './settle.js';
+import { LAMELLA, PLAIN, WOOD } from '../styles.js';
+import { houseAt, nameLooks, settleHouses } from './settle.js';
 
 const YELLOW = '#dfc17a', CREAM = '#e7e0cd', RED = '#7c3029', BLACK = '#2f3133', SHEET = '#3a3f44', STONE = '#9a978f';
 const SOUTH = [0.35, -0.94], NORTH = [-0.35, 0.94];
@@ -62,14 +62,28 @@ const ankar = { ...plaster, walls: [PALE], pitch: 0.28, sheet: '#b4bab6', shut: 
   dress: { fronts: [{ to: DRIVE, min: 20, parts: [{ from: 0, upto: 1, plates: [...anchor(-1.5), ...anchor(1.5), ...[-0.9, 0, 0.9].map((u) => flat(u, 4.27, 0.6, 0.3))] }] }] },
   chimneys: [{ at: [0.18, 0.39, 0.61, 0.82], size: [0.6, 0.4], up: 1.5, col: '#8f948e' }] };
 
+// Two homes with what belongs to them, at the edge of the wood and beside the tennis court north of Ankarhuset. Their roofs are off the photos of 2017 to 2025; the walls are a guess.
+const WHITE = '#e6e4dc', FALU = '#84392e';
+const wood = (wall, more) => ({ style: WOOD, walls: [wall], lights: 0, ...more }), plainWalls = (more) => ({ style: LAMELLA, walls: [WHITE], plain: 1, lights: 0, ...more });
+const tiled = (felt, pitch = 0.5) => ({ roof: 'gabled', pitch, tiles: 1, felt }), flatRoof = (felt) => ({ roof: 'flat', noPlant: 1, deck: [felt] });
+/** Two of their roofs in the words of gables.js. */
+const WORDS = [[-4390.2, 2705.6, 'UD@-0.1:5.6'], [-4407.9, 2694.9, 'P']];
+
 /** Middle of each, x east and z south in metres, and its look. */
 const { LOOKS, named } = nameLooks('nvEast', [
   [-4478.2, 2592.4, wing(1)], [-4416.5, 2569, wing(0, { chimneys: stacks([0.52, 0.72]) })],
   [-4447.3, 2580.7, { ...plaster, art: [...middle(SOUTH), ...middle(NORTH)], dress: { fronts: [dress(SOUTH), dress(NORTH, 1)] }, tower, chimneys: stacks([0.1, 0.26, 0.35]) }],
   [-4365.9, 2529.6, { style: LAMELLA, walls: [YELLOW], plain: 1, shut: 1, lights: 0, roof: 'gabled', pitch: 0.55, felt: '#c07a56', art: [low([-0.71, 0.71]), low([0.71, -0.71])] }],
   [-4461.6, 2859.5, ankar],
+  [-4390.2, 2705.6, wood(WHITE, { pitch: 0.55, sheet: '#aab5b8' })], [-4407.9, 2694.9, wood(FALU, { felt: '#55504d', tiles: 1 })], [-4402.2, 2717.7, { style: PLAIN, walls: [FALU], roof: 'gabled', pitch: 0.4, sheet: '#775548', gates: [-0.33, 0.94] }], [-4388, 2727.7, wood(FALU, tiled('#6a4a3f'))],
+  [-4469.9, 2809, plainWalls(tiled('#b08c82', 0.3))], [-4469.2, 2802.2, plainWalls(flatRoof('#59615f'))],
+  [-4490.4, 2810.3, { style: PLAIN, walls: [WHITE], roof: 'gabled', pitch: 0.3, sheet: '#566064', gates: [0.37, -0.93] }], [-4451.4, 2826.1, wood(FALU, flatRoof('#7f8a8d'))], [-4443.5, 2837.3, wood(FALU, tiled('#b5694a'))],
   [-4497, 2527, { style: LAMELLA, walls: ['#c9ccca'], plain: 1, roof: 'flat', noPlant: 1, deck: ['#454d54'] }],
 ]);
 export { LOOKS };
 
-export const settle = (buildings) => settleHouses(buildings, named, LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, named, LOOKS);
+  for (const b of buildings) if (LOOKS[b.look]) b.gables = houseAt(WORDS, b.r[0])?.[2];
+  return found;
+}
