@@ -51,7 +51,7 @@ export default {
 };
 
 /** The four corners of a strip `half` metres to either side of the line from a to b. */
-function strip(a, b, half) {
+export function strip(a, b, half) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = (-(b[1] - a[1]) / l) * half, v = ((b[0] - a[0]) / l) * half;
   return [[a[0] + u, a[1] + v], [b[0] + u, b[1] + v], [b[0] - u, b[1] - v], [a[0] - u, a[1] - v]];
 }
