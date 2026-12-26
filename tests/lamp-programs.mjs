@@ -31,8 +31,7 @@ try {
   await page.waitForFunction(() => { const n = window.__game.ctx.stats.lampPrograms; window.__most = Math.max(window.__most ?? 0, n ?? 0); return window.__most > 20 && n === 0; }, null, { timeout: 240_000, polling: 'raf' });
   const found = await page.evaluate(async (places) => {
     const { ctx } = window.__game, { programs } = ctx.renderer.info, sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
-    const known = new Set(programs.map((p) => p.cacheKey)), before = known.size, again = [], other = [];
-    const lamps = [];
+    const known = new Set(programs.map((p) => p.cacheKey)), before = known.size, again = [], other = [], lamps = [];
     ctx.scene.traverse((o) => { if (o.isPointLight) lamps.push(o); });
     ctx.sky.setTime(21);
     for (const [place, [x, z]] of Object.entries(places)) {

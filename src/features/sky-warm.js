@@ -11,8 +11,7 @@ const LOOK = 4; // s between two looks at what is new
 export function addWarmUp(ctx, lamps, wet) {
   const { scene, camera, renderer } = ctx;
   let steps = null, wait = LOOK;
-  const queue = [], known = new Set(); // { o, night, programs }: for the clock
-  let taken = 0; // how many of ctx._warmed.lit are in the queue
+  const queue = [], known = new Set(); // { o or like, night, programs }: for the clock
   ctx.onUpdate((dt) => {
     // The lamps are placed in the background after the start; without them there is nothing to prepare yet.
     if (!ctx.lampHeads) return;
@@ -39,7 +38,7 @@ export function addWarmUp(ctx, lamps, wet) {
       if (!known.has(key)) { known.add(key); queue.push({ o, night, programs: null }); }
     });
     // What is only built near the rider has a stand-in, and shadows have materials of their own.
-    while (taken < ctx._warmed.lit.length) queue.push({ like: ctx._warmed.lit[taken++], night, programs: null });
+    for (const like of ctx._warmed.lit.splice(0)) queue.push({ like, night, programs: null });
   }
   /** Starts building the program and does not wait for it. */
   function build({ o, like, night }) {

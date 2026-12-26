@@ -77,7 +77,8 @@ above.matrixWorldAutoUpdate = false;
 /** The same mesh, seen from above into the texture. Its material is a ShaderMaterial with all this in it. */
 export function lightFromAbove(mesh) {
   const { uniforms, vertexShader, fragmentShader, name } = mesh.material;
-  const known = mesh.material.userData.fromAbove, material = mesh.material.userData.fromAbove ??= new THREE.ShaderMaterial({
+  const { userData } = mesh.material, known = userData.fromAbove;
+  const material = userData.fromAbove ??= new THREE.ShaderMaterial({
     name: `${name}-from-above`, uniforms, vertexShader, fragmentShader, defines: { ...mesh.material.defines, FROM_ABOVE: '' }, side: THREE.DoubleSide,
     depthTest: false, depthWrite: false, toneMapped: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
   });

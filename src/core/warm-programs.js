@@ -38,7 +38,7 @@ export function warmPrograms(ctx) {
   const compileAll = renderer.compile;
   renderer.compile = function (...what) {
     const materials = compileAll.apply(this, what);
-    for (const m of materials) { const known = renderer.properties.get(m); if (!known.needsLights) known.__version = m.version; }
+    for (const m of materials) { const kept = renderer.properties.get(m); if (!kept.needsLights) kept.__version = m.version; }
     return materials;
   };
 
