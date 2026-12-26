@@ -20,7 +20,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import beyond_edge, canopy, crowns
+import beyond_edge, canopy, crowns, far_layers
 from build_city import CLIP
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote
 
@@ -152,6 +152,7 @@ def aside(p, walls, lines, wanted):
 
 def main(raw="data-raw", out="public/data"):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
+    far_layers.main(out)
     tree, needle = crowns.surveyed(raw)
     head, kind, boxes, lines = ground(out / "outskirts.bin")
     at = lambda p: kind[((-p[:, 1] - head["z0"]) // head["pixel"]).astype(int).clip(0, head["height"] - 1), ((p[:, 0] - head["x0"]) // head["pixel"]).astype(int).clip(0, head["width"] - 1)]
