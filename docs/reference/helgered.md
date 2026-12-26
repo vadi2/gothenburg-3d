@@ -11,4 +11,4 @@ Read off the city's aerial photo of 2025 and its survey; no photo from the stree
 - **Walls of the villas** come by chance, as in all villas beyond the old edge; heights are the survey's.
 - **Drives and patios** come from five photos (2017 to 2025). Along Björlandavägen the road works of 2025 looked like paving: those pieces are taken out by hand (`"bare"`).
 - **Missing:** the small streets (Klaralidsvägen, Asplyckevägen, Skogsvägen, Skalbacksvägen, Nykomsvägen, Forsbäcksvägen and others) are not drawn in the game yet. Pieces of drives lie where they will run.
-- **Left out:** the industrial estate Östergärde, x -5500 to -5000, z -5152 to -4560, is still plain boxes.
+- **The works west of it,** Östergärde: `ostergarde.md`.

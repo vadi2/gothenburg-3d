@@ -12,7 +12,7 @@ const hall = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], brick: 0, 
 const blind = (wall, felt) => hall(wall, felt, { blind: 1, gable: wall, cap: undefined });
 const office = (wall, felt, more) => hall(wall, felt, { style: MODERN, ...more });
 const ridged = (wall, sheet, pitch, more) => ({ style: INDUSTRY, walls: [wall], brick: 0, roof: 'gabled', pitch, sheet, noPlant: 1, stack: 0, ...more });
-const shed = (wall, felt) => ({ style: PLAIN, plain: 1, walls: [wall], roof: 'flat', felt, cap: felt, gates: EAST });
+const shed = (wall, felt) => ({ style: PLAIN, plain: 1, walls: [wall], roof: 'flat', felt, cap: felt, board: 0.18, rim: 0.06, gates: EAST });
 
 /** One row of workshops, 15.5 by 9.5 m each: the middles of the first and the last, the way their gates look, the wall, and the roof of each from north to south. */
 const row = ([x0, z0], [x1, z1], gates, wall, roofs) => roofs.map((sheet, i) => {
@@ -62,4 +62,8 @@ const { LOOKS, named } = nameLooks('ostergarde', [
 export { LOOKS };
 
 /** Returns how many of the listed houses there are. */
-export const settle = (buildings) => settleHouses(buildings, named, LOOKS);
+export function settle(buildings) {
+  const settled = settleHouses(buildings, named, LOOKS);
+  for (const b of buildings) if (b.look?.startsWith('ostergarde') && LOOKS[b.look].gates) Object.assign(b, { c: 'garage', g: 1 }); // only garages get gates, see isLow() in ../classify.js
+  return settled;
+}
