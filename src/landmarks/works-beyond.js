@@ -23,9 +23,9 @@ export function beam(p, a, b, w, h, hex) {
  * `tanks`: x east and z south of the middle, radius, height of the wall, m, colour; 1: under a dome of triangles.
  * `racks`: { n: pipes side by side, `apart` m from one to the next, at: the bends, [x, z, height above the ground of the beam they lie on]; r: all as thick as that, in tin; `span`: m between two supports, if not about 9; `straight`: from bend to bend as a bridge, not up and down with the ground }.
  * `lying`: rows of tanks that lie on the ground: the middle of the first and of the last, how many, half their length, radius, the way they point.
- * `at`: about the middle, if there is no tank. `stand(solid, circle)`: what else nobody rides through, solid(ring, height); `draw(p, to, ground)`: what else stands there, to(x, y, z) from metres in the world; `fine`: the same for what nobody sees from far away.
+ * `at`: about the middle, if there is no tank. `stand(solid, circle)`: what else nobody rides through, solid(ring, height); `draw(p, to, ground)`: what else stands there, to(x, y, z) from metres in the world; `fine`: the same for what nobody sees from far away; `lights(ground)`: points of light to add.
  */
-export async function worksBeyond(ctx, name, { tanks = [], racks = [], lying = [], at = tanks[0], stand, draw, fine }) {
+export async function worksBeyond(ctx, name, { tanks = [], racks = [], lying = [], at = tanks[0], stand, draw, fine, lights }) {
   if (!ctx.outskirtsComing) return; // without the rest of what lies out here
   const { kit, mat, circle } = await createSites(ctx, name, { closed: true });
   let stands = true;
@@ -61,6 +61,7 @@ export async function worksBeyond(ctx, name, { tanks = [], racks = [], lying = [
     };
     await put('pipes', (p, to, ground) => { pipes(p, to, ground, racks, posts); for (const row of lying) drumsLying(p, to, ground, row); draw(p, to, ground); domes(p, to, tanks, feet); }, { castShadow: true });
     if (tanks.length || fine) await put('rails', (p, to, ground) => { rails(p, to, tanks, feet); fine?.(p, to, ground); }, { userData: { maxDist: DETAIL } });
+    for (const points of lights?.(ctx.heightAt) ?? []) await add(points);
   }, { standard: true });
 }
 

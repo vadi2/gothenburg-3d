@@ -1,9 +1,10 @@
 // The refinery of Rya beyond the western edge of the map, x -5400 to -4910: steel frames full of vessels and pipes, long decks of air coolers on legs, columns with platforms round them, chimneys, and the bridges and fields of pipes between them.
 // Places are traced on the city's aerial photo of 2025 (CC0), heights come from the shadows there; what stands inside a frame is made up. docs/reference/rya.md. The houses are in src/buildings/districts/rya-refinery.js.
 import { paint } from '../core/landmark-kit.js';
+import { redLamps } from '../core/red-lamps.js';
 import { beam, lattice, worksBeyond } from '../landmarks/works-beyond.js';
 
-const BLUE = paint('#6d9bb8', 'smooth'), STEEL = paint('#7b8386', 'smooth'), RUST = paint('#7a5a48', 'smooth'), SILVER = paint('#a3aaac', 'smooth'), PALE = paint('#dfe0da', 'smooth'), DARK = paint('#4a5054', 'smooth'), GRATE = paint('#63696b', 'smooth'), STACK = paint('#69747a', 'smooth'), SOOT = paint('#1b1c1d', 'smooth');
+const BLUE = paint('#6d9bb8', 'smooth'), STEEL = paint('#7b8386', 'smooth'), RUST = paint('#7a5a48', 'smooth'), SILVER = paint('#a3aaac', 'smooth'), PALE = paint('#dfe0da', 'smooth'), DARK = paint('#4a5054', 'smooth'), GRATE = paint('#63696b', 'smooth'), STACK = paint('#69747a', 'smooth'), SOOT = paint('#1b1c1d', 'smooth'), CONCRETE = paint('#b3ada0', 0);
 
 /** Steel frames, some 4.5 m from floor to floor: x0, z0, x1, z1, height, m, colour. */
 const FRAMES = [
@@ -94,6 +95,17 @@ export default {
           for (const [x, z, y] of at) if (y < 10) p.limb(to(x, ground(x, z) - 0.4, z), to(x, ground(x, z) + y, z), 0.2, 0.2, DARK, 4);
         }
       },
+      lights(ground) {
+        const white = FRAMES.flatMap(([x0, z0, x1, z1, h]) => {
+          const y = ground(x0, z0), floors = Math.max(1, Math.round(h / 4.5)), n = Math.max(1, Math.round((z1 - z0) / 12));
+          return Array.from({ length: floors * (n + 1) }, (_, i) => { const k = i % floors, j = Math.floor(i / floors); return [(j + k) % 2 ? x0 : x1, y + (h * k) / floors + 3, z0 + ((z1 - z0) * j) / n]; });
+        });
+        for (const [x, z, r, h] of COLUMNS) for (let up = 6, k = 0; up < h; up += 6, k++) white.push([x + Math.cos(k * 2.4) * (r + 1.1), ground(x, z) + up + 1.6, z + Math.sin(k * 2.4) * (r + 1.1)]);
+        const red = CHIMNEYS.filter(([, , , , h]) => h > 40).flatMap(([x, z, r, , h]) => [h + 0.8, ...(h > 100 ? [h / 2] : [])].flatMap((up) => [-1, 1].map((s) => [x + s * (r + 0.3), ground(x, z) + up, z])));
+        const lamps = redLamps(ctx, white, 'rya-refinery-lamps'); // the same round glow, but of a white lamp
+        lamps.material.color.set('#fff1cf'); lamps.material.size = 6;
+        return [lamps, redLamps(ctx, red, 'rya-refinery-warning')];
+      },
       fine(p, to, ground) {
         FRAMES.forEach((one, i) => frame(NOTHING, p, to, ground, one, dice(i * 7919 + 17)));
         COLUMNS.forEach((one, i) => column(NOTHING, p, to, ground, one, i));
@@ -102,9 +114,10 @@ export default {
   },
 };
 
-/** Floors on posts, and on them drums, coolers, upright vessels; `fine` gets the pipes from one to the other, the railings and stairs, which nobody sees from far away. */
+/** Floors on posts on a slab of concrete, and on them drums, coolers, upright vessels; `fine` gets the pipes from one to the other, the railings and stairs, which nobody sees from far away. */
 function frame(p, fine, to, ground, [x0, z0, x1, z1, h, hex], roll) {
-  const [w, l] = [x1 - x0, z1 - z0], nx = Math.max(1, Math.round(w / 6)), nz = Math.max(1, Math.round(l / 6)), floors = Math.max(1, Math.round(h / 4.5)), y = Math.min(ground(x0, z0), ground(x1, z0), ground(x1, z1), ground(x0, z1));
+  const [w, l] = [x1 - x0, z1 - z0], nx = Math.max(1, Math.round(w / 6)), nz = Math.max(1, Math.round(l / 6)), floors = Math.max(1, Math.round(h / 4.5)), under = [0, 1, 2, 3, 4].flatMap((i) => [0, 1, 2, 3, 4].map((j) => ground(x0 + (w * i) / 4, z0 + (l * j) / 4))), y = Math.max(...under) + 0.12;
+  { const [a, low, c] = to(x0 - 1, Math.min(...under) - 0.5, z0 - 1), [b, up, d] = to(x1 + 1, y, z1 + 1); p.block(a, b, low, up, c, d, CONCRETE); }
   const X = (i) => x0 + (w * i) / nx, Z = (j) => z0 + (l * j) / nz, Y = (k) => y + (h * k) / floors, rod = (a, b, r, c = hex, n = 4) => p.limb(to(...a), to(...b), r, r, c, n), pipe = (a, b, r, c = hex, n = 5) => fine.limb(to(...a), to(...b), r, r, c, n);
   for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) rod([X(i), y - 0.5, Z(j)], [X(i), Y(floors), Z(j)], 0.17);
   for (let k = 1; k <= floors; k++) {
@@ -116,18 +129,20 @@ function frame(p, fine, to, ground, [x0, z0, x1, z1, h, hex], roll) {
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
     const [ax, az, bx, bz] = [X(i), Z(j), X(i + 1), Z(j + 1)], [mx, mz] = [(ax + bx) / 2, (az + bz) / 2];
     for (let k = 0; k <= floors; k++) {
-      if (k && roll() < 0.62) { const [a, , c] = to(ax, 0, az), [b, up, d] = to(bx, Y(k), bz); p.block(a, b, up, up + 0.12, c, d, GRATE); }
+      if (k && roll() > 0.72) continue; // no floor here, so nothing stands on it
+      if (k) { const [a, , c] = to(ax, 0, az), [b, up, d] = to(bx, Y(k), bz); p.block(a, b, up, up + 0.12, c, d, GRATE); }
       const what = roll(), floor = Y(k) + (k ? 0.12 : 0), free = h / floors - 0.6, [c1, c2] = roll() < 0.6 ? [SILVER, PALE] : hex === RUST ? [RUST, SILVER] : [STEEL, SILVER];
       if (what < 0.3) { // a drum or a pair of coolers along the frame
         const pair = what < 0.15, r = pair ? 0.45 : 0.6 + roll() * 0.5, half = Math.min(bz - az, 6) * 0.42;
         for (const s of pair ? [-0.75, 0.75] : [0]) { rod([mx + s, floor + r + 0.35, mz - half], [mx + s, floor + r + 0.35, mz + half], r, c1, 8); for (const e of [-0.6, 0.6]) { const [a, b, c] = to(mx + s, floor + 0.2 + r / 2, mz + e * half); fine.box(r * 1.4, 0.4 + r, 0.3, DARK, a, b, c); } }
       } else if (what < 0.46) { const r = 0.5 + roll() * 0.6, tall = k === floors ? 2 + roll() * 3 : free; rod([mx, floor, mz], [mx, floor + tall, mz], r, c2, 8); p.limb(to(mx, floor + tall, mz), to(mx, floor + tall + r * 0.5, mz), r, r * 0.45, c2, 8); }
       else if (what < 0.56) { const [a, b, c] = to(mx, floor + 0.7, mz); p.box((bx - ax) * 0.5, 1.4, (bz - az) * 0.4, c1, a, b, c); }
-      const run = roll(), up = floor + 0.5 + roll() * 2.4, r = 0.09 + roll() * 0.13; // a pipe across the bay, and one to the floor above
-      if (run < 0.6) pipe([ax, up, az + 0.7 + run * 5], [bx, up, az + 0.7 + run * 5], r, c1);
-      if (run > 0.35) pipe([ax + 0.6 + run * 3.5, up, az], [ax + 0.6 + run * 3.5, up, bz], r, c2);
-      if (k < floors && roll() < 0.7) { const [vx, vz] = [ax + roll() * (bx - ax), az + roll() * (bz - az)]; pipe([vx, floor, vz], [vx, Y(k + 1) + 0.6, vz], r, c1); }
+      if (k < floors && roll() < 0.6) { const [vx, vz] = [ax + roll() * (bx - ax), az + roll() * (bz - az)]; pipe([vx, floor, vz], [vx, Y(k + 1), vz], 0.09 + roll() * 0.13, c1); } // from floor to floor
     }
+  }
+  for (let k = 1; k <= floors; k++) { // pipes that hang under every floor, all along and across
+    for (let i = 0; i < nx * 2; i++) if (roll() < 0.7) { const x = x0 + (w * (i + 0.2 + roll() * 0.6)) / nx / 2; pipe([x, Y(k) - 0.35, z0 - 0.4], [x, Y(k) - 0.35, z1 + 0.4], 0.09 + roll() * 0.13, roll() < 0.5 ? SILVER : PALE); }
+    for (let j = 0; j < nz; j++) if (roll() < 0.5) { const z = z0 + (l * (j + 0.2 + roll() * 0.6)) / nz; pipe([x0 - 0.4, Y(k) - 0.65, z], [x1 + 0.4, Y(k) - 0.65, z], 0.09 + roll() * 0.1, STEEL); }
   }
   const turn = roll() < 0.5 ? x0 - 0.7 : x1 + 0.7; // a ladder stair outside, from floor to floor
   for (let k = 0; k < floors; k++) { const [a, b] = k % 2 ? [z0 + 5.5, z0 + 0.5] : [z0 + 0.5, z0 + 5.5]; beam(fine, to(turn, Y(k), a), to(turn, Y(k + 1), b), 0.8, 0.15, GRATE); }
