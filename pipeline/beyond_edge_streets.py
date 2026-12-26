@@ -26,7 +26,8 @@ from extract_overture import RELEASE, THEMES
 from measure_heights import SITE, Remote
 
 MORE = [("lackareback", (3380, -4782, 4640, -4141)), ("allotments", (4640, 1500, 4800, 1808)),
-        ("gruvgatan", (-1480, -5110, -950, -4480)), ("molndal", (500, -5110, 3380, -4141))]  # houses from other scripts: lackareback.json, far-houses.json
+        ("gruvgatan", (-1480, -5110, -950, -4480)), ("molndal", (500, -5110, 3380, -4141)),
+        ("grimmeredsby", (-5000, -5150, -4330, -4350)), ("kavas", (-4330, -5150, -4000, -4700))]  # houses from other scripts: lackareback.json, far-houses.json
 STRIPS = {name: box(*area).difference(CLIP) for name, area in [*((n, a) for n, (a, _) in beyond_edge.STRIPS.items()), *MORE]}
 GONE = Polygon([(4118, -4612), (4170, -4612), (4205, -4665), (4205, -4705), (4180, -4705), (4118, -4660)])  # Larssons Berg: lanes of six demolished houses, a field on the photo of 2021
 REBUILT = box(-730, 2538, -450, 2713)   # Lillhagsvägen and its paths by the railway: a building site, which future_roads.py sees only with the city's half of it
