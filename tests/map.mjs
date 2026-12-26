@@ -69,7 +69,14 @@ async function riding() {
     return [...c.getContext('2d').getImageData((innerWidth / 2 + (x - v.x) * v.px) * d, (innerHeight / 2 + (z - v.z) * v.px) * d, 1, 1).data].slice(0, 3);
   }, [x, z]);
   const is = { paper: ([r, g, b]) => r === 201 && g === 197 && b === 188, water: ([r, , b]) => b > r + 40, wood: ([r, g, b]) => g > r + 8 && g > b + 25, land: ([r, g, b]) => r > g && g > b && r > 225 };
-  for (const [name, x, z, what] of [['nothing real stands', -5600, -4800, 'paper'], ['the river meets the sea', -4600, 2100, 'water'], ['there is a wood in the city', -300, 3500, 'wood'], ['there is one beyond it', -500, 4500, 'wood'], ['there are homes far out', -5300, 5400, 'land']]) {
+  // Real houses come to one empty place after another, so the map says where there is still none: the square nearest to its middle that is 800 m or more from all of them, so that those beside it are paper too (GONE in full-map.js: 7).
+  const bare = await page.evaluate(() => {
+    const { x0, z0, cell, cols, rows, far } = window.__game.ctx.minimap.engine.reach, off = (i) => Math.hypot(i % cols - cols / 2, Math.floor(i / cols) - rows / 2);
+    let best = -1;
+    far.forEach((d, i) => { if (d >= 8 && (best < 0 || off(i) < off(best))) best = i; });
+    return [x0 + (best % cols + 0.5) * cell, z0 + (Math.floor(best / cols) + 0.5) * cell];
+  });
+  for (const [name, x, z, what] of [[`nothing real stands, ${bare},`, ...bare, 'paper'], ['the river meets the sea', -4600, 2100, 'water'], ['there is a wood in the city', -300, 3500, 'wood'], ['there is one beyond it', -500, 4500, 'wood'], ['there are homes far out', -5300, 5400, 'land']]) {
     let c;
     for (let i = 0; i < 60 && !is[what](c = await colour(x, z)); i++) await wait(500);
     check(`where ${name} the map shows ${what}`, is[what](c), c.join());
