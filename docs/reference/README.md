@@ -148,6 +148,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [gotaverken-halls.md](gotaverken-halls.md) | The shipyard's halls are dark red brick up to 28 m, with orange plaster and red sheet; measured elevations of M1, its south side piece by piece; Gothia, Citadellet, Tornen from every side, the yard between them |
 | [uni3.md](uni3.md) | Five houses of glass on feet of pale stone by Lindholmsallén: green, blue, black, brass and red, with heights and window rows |
 | [ramberg-foot.md](ramberg-foot.md) | Two houses at the foot of Ramberget: black stepped flats of 2020 and the pointed offices Tillgängligheten |
+| [goteborgs-moske.md](goteborgs-moske.md) | The mosque below Ramberget: cream plaster, not granite; a dull grey dome, brown lattices, black slate, a steel fence with half stars |
 | [building-sites-2026.md](building-sites-2026.md) | The new Central Station is open (in the game since #612); the new peninsula is a building site (so in the game since #652) |
 | [forsta-langgatan-2026.md](forsta-langgatan-2026.md) | Första Långgatan as rebuilt in 2026: tram tracks in grass, wide pavements, young trees; Brf Sydney, a finished block the map data lacks, and what else stands or is being built there |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
@@ -189,6 +190,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [viktoriagatan.md](viktoriagatan.md) | West of Viktoriagatan, house by house after the national register of buildings: yellow and red brick or plaster, stepped gables, corner towers, the church house, and the brick castle at Parkgatan 9-11 |
 | [vasaplatsen.md](vasaplatsen.md) | Vasaplatsen, both sides, and the blocks west of it: the banded brick palace no. 2, no. 4 with its onion dome, dark grey no. 6, yellow brick with bays opposite, light plaster behind |
 | [otterhallan.md](otterhallan.md) | Otterhällan, Kaserntorget, Magasinsgatan's west side and the English church: the telegraph house, the oval block, Hästkvarnen, Sidenvävaren, and what is still a guess |
+| [schillerska.md](schillerska.md) | Vasagatan at the old school: Schillerska, Betlehemskyrkan and the blocks on both sides of the square, and what is still a guess |
 | [kungshojd.md](kungshojd.md) | Kungshöjd, three blocks: Hvitfeldtsgatan, Arsenalsgatan, Kungshöjdsgatan and Kungsgatan 5 to 9C |
 | [heden.md](heden.md) | Heden's southern end from the air: the brick front on Engelbrektsgatan, a playground with a blue ball court, groves, the low pink hotel, the brick and glass court on Sten Sturegatan, the pale hotel tower at Opalen |
 | [smalandsgatan.md](smalandsgatan.md) | The curved block at Stureplatsen: striped red and yellow brick on one side, white plaster on the other, built since #1435; Elyseum, a small brick castle with a tower |
@@ -375,8 +377,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Stureplatsen, Smålandsgatan, Västgötagatan | 742,258; 826,268; 808,270; 892,420 | Right since #1435 | smalandsgatan |
 | Bangatan, the ferry quay | -1890,1010, 230 m up; -1700,560, 60 m up | Right since #1400 and #1384; no lorries on the quay | stigbergstorget |
 | Olskroken's margarine works, Ejdergatan, Svangatan | 2112,-1455; 2328,-1480; 2331,-1472 | Fronts right since T41, the corner house of 1905 with its bays and bulging roof too | margarine-works, olskroken |
-| Gårdahallen, the old tram hall | 1503,-283 | No gates, the rails run into a wall | olskroken-gardahallen |
-| Olskroken's schools, railway house, Renen; Flamman | 2163,-1262; 2168,-942; 1997,-1118; 2247,-990; 2042,-852 | Plain boxes; the railway house is a modern office, its look is on the house across the street | olskroken-gardahallen |
+| Gårdahallen, the old tram hall | 1503,-283 | Right since T41 built its gates, stepped ends and roof; the yard is asphalt, not setts | olskroken-gardahallen |
+| Olskroken's schools, railway house; Flamman | 2163,-1262; 2168,-942; 1997,-1118; 2042,-852 | Right since T41 built towers, gables, patterned brick and the band of windows; heights partly guessed | olskroken-gardahallen |
 | Kastellgatan, Skolgatan, Östra Skansgatan | -624,1360; -530,1124; -564,982 | Kastellgatan right since #1517; Skolgatan has its setts and hanging lamps since #1565, its walls partly; Östra Skansgatan mostly right | kastellgatan-haga |
 | Annedal, Brunnsgatan and Västergatan | -460,1532; -432,1491; -326,1524 | Church and shops right since #1736, the slabs since #1773 | annedal-crossing |
 | Stigbergsliden, Masthugget's hill | -1695,872; -1812,862; -1752,1150, 95 m up | Sjömanshuset a flat wall without gables or tower; brick in the wrong colour, no turrets; pale open rock for dark rock and wood | stigbergsliden |

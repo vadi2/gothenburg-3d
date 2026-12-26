@@ -31,7 +31,9 @@ import { BANERS } from './banersgatan-art.js';
 import { JAKOBSDAL } from './jakobsdal-art.js';
 import { JATTESTEN } from './jattesten-art.js';
 import { GARDA } from './garda-art.js';
+import { OLSKROKEN } from './olskroken-art.js';
 import { SVANGATAN } from './svangatan-art.js';
+import { RENEN } from './renen-art.js';
 import { GULDHEDEN } from './guldheden-art.js';
 import { BIFROST } from './bifrost-art.js';
 import { WORKS } from './grimmered-works-art.js';
@@ -118,7 +120,7 @@ const KINDS = {
       paint(c); const r = R * 0.2; quad([[u - r, y], [u, y - r], [u + r, y], [u, y + r]], out + 0.0012);
     }
   },
-  ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...SVANGATAN, ...BANERS, ...GARDA, ...GODHEM, ...BORGEN, ...MAJNABBE, ...JAKOBSDAL,
+  ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...SVANGATAN, ...RENEN, ...BANERS, ...GARDA, ...OLSKROKEN, ...GODHEM, ...BORGEN, ...MAJNABBE, ...JAKOBSDAL,
   /** Straight flight of steel up along the wall to a door on the first floor. */
   stair({ paint, flat, quad, box }, { hex }, { L, eaves, floors }) {
     const top = eaves / floors, n = Math.round(top / 0.18), run = Math.min(L - 1.7, n * 0.25), a = 0.2, b = a + run, W = 1.05;
