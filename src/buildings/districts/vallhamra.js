@@ -5,7 +5,7 @@ import { all, settleHouses } from './settle.js';
 
 const WEST = [-0.97, -0.23], SOUTH = [0.23, -0.97]; // [east, north]
 const slab = (to) => ({ style: LAMELLA, walls: ['#d9c5b1'], plain: 1, roof: 'gabled', sheet: '#505455', pitch: 0.24, eaves: 0.4, stack: 0, balcony: { cols: ['#8b9190'], every: 2, from: 1, to } });
-const care = { style: LAMELLA, walls: ['#d8b48c'], brick: 1, plain: 1, tiles: 1, roof: 'gabled', pitch: 0.22, eaves: 0.4, stack: 0, sober: 1 };
+const care = { style: LAMELLA, walls: ['#d8b48c'], brick: 1, plain: 1, roof: 'gabled', sheet: '#b88a66', pitch: 0.22, eaves: 0.4, stack: 0, sober: 1 };
 
 export const LOOKS = {
   vallhamraSlabWest: slab(WEST), vallhamraSlabSouth: slab(SOUTH),
