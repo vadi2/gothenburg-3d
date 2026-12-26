@@ -14,6 +14,15 @@ const render = (wall, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof:
 const homes = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', ...more }); // like render(), but the shared code may add balconies
 const bands = (wall, more) => ({ style: MODERN, walls: [wall], brick: 1, seed: 60, roof: 'flat', ...more }); // upright windows between piers of brick
 const boards = (wall, more) => ({ style: WOOD, walls: [wall], roof: 'gabled', ...more });
+const HALL = '#a2604c'; // the tram hall's brick
+/** A corner on its roof for `works`, `u` metres from the river's side and `v` from the south end. */
+const onHall = (u, v) => [1500 + 0.8606 * u + 0.5024 * v, -329.3 + 0.5102 * u - 0.8647 * v];
+// Off the aerial photo of 2025: eight long skylights with glass to the north, nine chimneys between them, [u, v, brick?], and seven skylights along the houses' side, [v, half its length].
+const HALL_ROOF = [
+  ...Array.from({ length: 8 }, (_, i) => { const v = 6.4 + 11.7 * i; return { at: [onHall(4, v + 1.35), onHall(31.1, v + 1.35), onHall(31.1, v - 1.35), onHall(4, v - 1.35)].flat(), skin: ['glass', 'estrid'], walls: 0.45, rise: 0.9 }; }),
+  ...[[19.4, 2.3, 1], [15.5, 9.4], [19.4, 21.2, 1], [15.3, 33.2], [19.1, 44.8, 1], [15.1, 56.6], [19, 68.3, 1], [14.9, 80.2, 1], [18.6, 91.7, 1]].map(([u, v, red]) => ({ at: [onHall(u - 0.6, v + 1.1), onHall(u + 0.6, v + 1.1), onHall(u + 0.6, v - 1.1), onHall(u - 0.6, v - 1.1)].flat(), skin: red ? 'orange' : 'concrete', walls: 1.3 })),
+  ...[[9.5, 2.5], [19.2, 3], [27.4, 3.5], [47.5, 4], [60.1, 5.5], [70.8, 2], [86, 3]].map(([v, half]) => ({ at: [onHall(37, v - half), onHall(37, v + half), onHall(39.6, v + half), onHall(39.6, v - half)].flat(), skin: 'glass', walls: 0.3, rise: 0.6 })),
+];
 const LONG_HOUSE = brick([OLD[0]], { roof: 'gabled', pitch: 0.2, sheet: '#5f6b71', hall: 3, sober: 1, shut: 1, art: [LONG] });
 
 export const LOOKS = {
@@ -74,7 +83,9 @@ export const LOOKS = {
   riverOffice: render('#d3d0c6', { roof: 'hipped', sheet: '#a2aaad' }), // pale sheet, sloping on all sides
   riverOfficeBlue: render('#d3d0c6', { roof: 'hipped', sheet: '#94a1ab' }), // pale sheet, sloping on all sides
   ullevigatan: { style: MODERN, walls: ['#d3d4ce'], seed: 60, roof: 'flat', deck: ['#565c60'] }, // white bands
-  tramHall: brick(['#93503d'], { roof: 'gabled', sheet: '#55595d', hall: 1 }), // Gårdahallen, 1930
+  // Gårdahallen, the tram hall of 1930: gates at both ends, narrow windows along the sides. The eastern side is guessed to be like the one at the river.
+  tramHall: brick([HALL], { hall: 1, deck: ['#667079'], cap: '#4d4f50', noPlant: 1, shut: 1, works: HALL_ROOF,
+    art: [{ kind: 'tramGates', to: [-0.5, -0.86], wall: HALL }, { kind: 'tramGates', to: [0.5, 0.86], wall: HALL, end: 1 }, { kind: 'tramSide', to: [-0.86, 0.5], wall: HALL, every: 4.3 }, { kind: 'tramSide', to: [0.86, -0.5], wall: HALL, every: 4.3 }] }),
   gardaDepot: bands('#6f5a50'),
 };
 
