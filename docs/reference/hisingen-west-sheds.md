@@ -9,7 +9,7 @@ Jättesten, Kyrkbyn, Kärrdalen, Eriksberg and the edges of their neighbours. Sl
 | Place | As surveyed. What is built onto a house is moved with it: the map's houses lie 1 to 3 m beside the survey in many places |
 | Height | Roof edge in the base map above the ground, as the game counts it on a slope (`lift()` in `pipeline/measure_heights.py`). Those on level ground that this makes lower than a door are 2.1 m high |
 | That it still stands | Each looked at in the city's aerial photo of 2025. Left out: terraces, decks, yards, building sites, strips along a wall, and what would stand on a street or path |
-| Garage | A driveway of the map ends at it; its doors are in the free wall that faces that way best |
+| Garage | A driveway of the map ends at it; its doors are in the free wall that faces that way best. Eight in Bräcke, in pairs before three rows of homes, are read off the photo |
 | Colour of the roof | The same photo, for 760 of them; the others lie in shade or under trees |
 | Shape of the roof | A guess: roofs in the colour of tiles have a ridge (on an extension: one slope), all others are flat with a thin edge |
 | Walls | A guess: extensions have the colour of their house as the game paints it, sheds the game's usual shed colours, one colour for a row of equal ones |
