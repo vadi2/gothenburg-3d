@@ -9,13 +9,13 @@ x 5447, z 5483 (T64). A summer house of 1784 to 1796 by Carl Wilhelm Carlberg, a
 - Windows with small panes, frames grey.
 
 ## The orangery
-Built anew after Carlberg's drawings: the same paint, one high storey with large round-topped windows to the south, steps in front.
+Built anew after Carlberg's drawings: the same paint, two pavilions with three open arches between them to the west, tall windows with small panes to the south, steps before the doors.
 
 ## Wings and farm
-- Two wings flank the forecourt to the north: one storey with an attic under a steep hipped roof of red tiles, the same ochre, white windows.
-- The farm to the east: long red barns with tiled roofs, white corners.
+- Two wings stand one behind the other by the forecourt: one storey, upright boards painted white with a shade of pink, an attic with a round-topped window in each gable, a plain gabled roof of red tiles, white chimneys, doors and gates grey, a foot of rubble. The court between them is reddish gravel.
+- The farm to the east: no photo seen. Red barns under tiled roofs are a guess.
 
 ## The garden
-South of the house a parterre on the axis, paths of **gravel**, clipped lime hedges and linden walks; the forecourt is gravel too. On the maps only the paths are given.
+South of the house a parterre on the axis, paths of **gravel**, clipped lime hedges and linden walks; the forecourt is gravel too. Urns and white benches along the lawns (not built). The maps give the paths and the hedges.
 
 Everything not named here is made up by `pipeline/mapped_places.py`, see [molndal-mapped.md](molndal-mapped.md).
