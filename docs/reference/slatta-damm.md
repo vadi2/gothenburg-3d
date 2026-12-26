@@ -137,7 +137,7 @@ x -3250 to -2000, z -3605 to -3200: 212 houses in place of boxes (`pipeline/beyo
 
 - **Outlines:** Overture Maps has the villas as plain rectangles that lie 1 to 6 m beside the real ones. They stand on the roof edges of the city's survey now, bays and steps included; 50 garages, sheds and lower parts that Overture lacks come from there too (`from_survey()`).
   Outlines of garages that fit stayed Overture's.
-- **Heights:** measured for 162. The others are sheds and lower parts with less than 1.8 m from the foot of the slope to the edge of the roof, or without a survey: they get 2.5 m. The edge of the garage at -3000,-3268 lies 3.6 m above the lowest corner of its ground, by the survey; the game sets it on a foot 2 m up the slope.
+- **Heights:** measured for 162. The others are sheds and lower parts with less than 1.8 m from the foot of the slope to the edge of the roof, or without a survey: they get 2.5 m. The garage at -3000,-3268 was 7.5 m high in the map; it gets the 2.7 m of the game's other garages, which puts its edge some 3 to 4 m above the lowest corner of its ground, where the survey has 3.6 m.
 - **Roofs:** shapes and colours off the aerial photo of 2025. Hip or gable is plain to see where one slope lies in the shade; for some 15 dark felt roofs it is a guess, and how steep they are is a guess for all.
 - **Left out, though the maps have them:** a lawn on a high wall at -3207,-3429, terraces and glass over them at -3239,-3319, -3074,-3274, -2941,-3299 and -2976,-3348.
 - **Guessed:** all walls, doors and windows.

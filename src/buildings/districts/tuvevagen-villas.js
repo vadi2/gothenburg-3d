@@ -1,5 +1,5 @@
 // Villas on the hill in Tuve, on the rock west of Tuvevägen and one on the wooded hill east of it, beyond the old edge of the map: the shape of their roofs, read off the city's aerial photo of 2025, where the map
-// tells none and the game chose another. Three garages also stood too high, for want of a measured height. x east and z south, m; decimetres up to the eaves.
+// tells none and the game chose another. Two garages also stood too high, for want of a measured height. x east and z south, m; decimetres up to the eaves.
 import { houseAt } from './settle.js';
 
 export const LOOKS = {};
@@ -24,9 +24,10 @@ const ROOFS = {
   corner: [[-3216.1, -3203.2]], // a second ridge across its south-western end
   flat: [[-1902.0, -3326.2], [-1610.8, -3020.4, 30],
     // Tuve
-    [-3141.3, -3592.3], [-2079.4, -3520.3], [-2874.3, -3461.1], [-3087.1, -3371.6], [-3126.4, -3314.0], [-3000.3, -3268.3, 16], [-3026.9, -3255.8], [-3241.1, -3235.4], [-3194.5, -3234.2],
+    [-3141.3, -3592.3], [-2079.4, -3520.3], [-2874.3, -3461.1], [-3087.1, -3371.6], [-3126.4, -3314.0], [-3026.9, -3255.8], [-3241.1, -3235.4], [-3194.5, -3234.2],
     [-3180.2, -3228.0], [-3074.2, -3226.7]
   ],
+  garage: [[-3000.3, -3268.3, 27]], // flat; the map does not say that it is one, and has it 7.5 m high
 };
 const GABLES = { winged: 'W', across: 'V', corner: 'UD@-3.6:5' }; // in the words of gables.js
 const HOUSES = Object.entries(ROOFS).flatMap(([shape, places]) => places.map(([x, z, high]) => [x, z, shape, high]));
@@ -39,8 +40,9 @@ export function settle(buildings) {
     const house = houseAt(HOUSES, b.r[0]);
     if (!house) continue;
     const gables = GABLES[house[2]];
-    b.rs = gables ? 'gabled' : house[2];
-    if (gables) b.gables = gables;
+    if (gables) { b.rs = 'gabled'; b.gables = gables; }
+    else if (house[2] === 'garage') { b.rs = 'flat'; b.c = 'garage'; }
+    else b.rs = house[2];
     b.h = house[3] ?? b.h;
     found++;
   }
