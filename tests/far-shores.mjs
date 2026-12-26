@@ -1,0 +1,26 @@
+// The river's shores at Rya and Nya Varvet (src/bridges/far-shores.js): every piece of them has a kind, and what is drawn there hangs together.
+// No browser or build needed: node tests/far-shores.mjs
+import { farShore, drawFarShore } from '../src/bridges/far-shores.js';
+import { buildShore } from '../src/bridges/shore.js';
+import { readLayer } from './lib/sense.mjs';
+
+let failed = 0;
+const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
+const shore = buildShore(readLayer('water').water, readLayer('meta').extent_m, () => 0), long = {};
+const far = shore.beyond.filter((e) => e.p.harbour && e.mx < -3973 && e.mx > -5002 && e.mz > 1300 && e.mz < 2600), bare = far.filter((e) => !farShore(e.mx, e.mz));
+for (const e of far) { const k = farShore(e.mx, e.mz); long[k] = (long[k] ?? 0) + Math.hypot(e.bx - e.ax, e.bz - e.az); }
+check('every piece of the shore has its kind', far.length > 250 && !bare.length, `${far.length} pieces, ${bare.map((e) => [e.mx, e.mz].map(Math.round)).join('; ') || 'none without'}`);
+check('quays, stones, rock and beaches', long.quay > 600 && long.stones > 900 && long.rock > 250 && long.sand > 100, Object.entries(long).map(([k, l]) => `${k} ${Math.round(l)} m`).join(', '));
+check('the town, the river and Klippan are none of its business', [[0, 0], [-3900, 1640], [-4500, 2100], [-3000, 1500]].every(([x, z]) => farShore(x, z) === null), 'four places');
+
+// Two pieces of rock in a row, round a bend: the second begins where the first ends, nothing under the water's foot, and it is closed at both ends.
+for (const kind of ['rock', 'sand']) {
+  const FOOT = -1.5, at = (a, b, p, q, ends) => { const quads = []; drawFarShore({ quad: (...v) => quads.push(v), slope() {} }, kind, a, b, p, q, () => 0, FOOT, ends, [0.3, 0.5, 0.2]); return quads; };
+  const bend = [0.1, -1], one = at([0, 0], [11, 0], [0, -1], bend, [null, 'same']), two = at([11, 0], [20, 3], bend, [0.3, -0.95], ['same', 'wall']);
+  const corners = (list) => new Set(list.flatMap((v) => [0, 3, 6, 9].map((i) => v.slice(i, i + 3).map((n) => n.toFixed(3)).join()))), shared = [...corners(one)].filter((c) => corners(two).has(c)).length;
+  const rows = kind === 'rock' ? 6 : 5, ys = [...one, ...two].flatMap((v) => [v[1], v[4], v[7], v[10]]);
+  check(`${kind}: the next piece begins where the last one ended`, shared === rows, `${shared} corners of ${rows}`);
+  check(`${kind}: from the bottom to the land`, ys.every((y) => y >= FOOT && y < 0.6) && Math.max(...ys) > 0, `${Math.min(...ys).toFixed(2)} to ${Math.max(...ys).toFixed(2)} m`);
+  check(`${kind}: a wall beside it shows its end`, two.filter((v) => v[12] === 'pier').length === 1 && !one.some((v) => v[12] === 'pier'), 'one face');
+}
+process.exit(failed ? 1 : 0);

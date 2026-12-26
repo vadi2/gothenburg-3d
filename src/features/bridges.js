@@ -44,7 +44,8 @@ import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
 import { footEdge, footLegs, isFootbridge } from '../bridges/footbridge.js';
 import { floorAt, inPool, poolStreet, shutAt } from '../bridges/own-floors.js';
 import { drawPiers, planPiers } from '../bridges/piers.js';
-import { HUT_RING, drawTankerJetty } from '../bridges/harbour-mouth.js';
+import { JETTIES, drawJettyPipes } from '../bridges/harbour-mouth.js';
+import { drawFarShore, farShore } from '../bridges/far-shores.js';
 import { drawPontoons, planPontoons } from '../bridges/pontoons.js';
 import { drawPlankDecks, drawPlankEdge, planksAt } from '../bridges/plank-shore.js';
 import { BEAM_RING, KERB_ITEMS, bar, boulders, drawSlipway, drawStones, stonesAt } from '../bridges/slipway.js';
@@ -177,8 +178,10 @@ export default {
     points.catenary_mast?.push(...masts.flatMap((p) => [Math.round(p.x * 10), Math.round(-p.z * 10)])); // catenary.js hangs the tram wires from them
     drawPlatforms(platforms, structure, posts, (x, z) => inWater(x, z) && !deckAt(x, z));
     drawPiers(piers, structure, piles, inWater, (x, z, self) => platforms.at(x, z, self) ?? deckAt(x, z)?.y ?? null);
-    const tankers = platforms.at(HUT_RING[0], HUT_RING[1]);
-    if (tankers !== null) { drawTankerJetty(structure, tankers, pileFoot(ground(HUT_RING[0], HUT_RING[1]))); ctx.addCollider(HUT_RING, 'building'); }
+    for (const j of JETTIES) {
+      const [x, z] = j.at, y = platforms.at(x, z);
+      if (y !== null) { drawJettyPipes(j, structure, y, pileFoot(ground(x, z))); for (const h of j.huts) ctx.addCollider(h.flat(), 'building'); }
+    }
     const pontoons = planPontoons(outlines, shore, ground);
     drawPontoons(pontoons, structure, piles, ground);
     for (const g of list) {
@@ -201,7 +204,11 @@ export default {
       e.side = stonesAt(e.mx, e.mz) ? 'stones' : eriksbergShore(e.mx, e.mz) ?? frihamnenShore(e.mx, e.mz) ?? e.side;
       if (e.side === 'slope') e.edge = null;
     }
-    const stony = shore.edges.filter((e) => e.side && e.side !== 'wild');
+    for (const e of [...shore.edges, ...shore.beyond]) {
+      const kind = farShore(e.mx, e.mz);
+      if (kind) { e.edge = kind === 'quay' ? 'quay' : null; e.side = kind === 'quay' ? undefined : kind; e.far = true; }
+    }
+    const stony = [...shore.edges, ...shore.beyond].filter((e) => e.side && e.side !== 'wild');
     ctx.materials.near('rubble', (x, z) => stony.some((e) => Math.abs(e.mx - x) < 100 && Math.abs(e.mz - z) < 100));
     const quaysFrom = structure.n; // from this quad on it is quays, no bridges
     drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts, stones);
@@ -380,12 +387,12 @@ const C = {
   ...RAIL_COLOURS, asphalt: '#4b4e53', paving: '#a8a194', cycle: '#5b5e63', red: '#6f4540', plaza: '#968b81', setts: '#968b81', steel: '#3a3530', gap: '#0d0d0d', wood: '#7d7568', plank: '#c1ad8e',
   concrete: '#b4b3ac', pier: '#8b8a83', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', sage: '#717b72', moss: '#5b7353', line: '#d9d9d2', earth: '#566a35',
   pylon: '#a39b91', truss: '#88bbb6', cable: '#d3e4ea', hull: '#efe9da', // the two great bridges (../bridges/great.js)
-  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', rust: '#7a4f3f', shade: '#1b231e', chain: '#26282a', alu: '#a3a5a3', buoy: '#d06e4c', faded: '#d8a48c', rubble: '#6b6258', riprap: '#736e66', shingle: '#7a7772', turf: '#6d7f43', // along the water (../bridges/edges.js)
+  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', rust: '#7a4f3f', shade: '#1b231e', chain: '#26282a', alu: '#a3a5a3', buoy: '#d06e4c', faded: '#d8a48c', rubble: '#6b6258', riprap: '#736e66', shingle: '#7a7772', turf: '#6d7f43', gneiss: '#858580', sand: '#c0b193', 'pipe-blue': '#6d9bb8', // along the water (../bridges/edges.js)
 };
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9, TOWER = 10;
-const MADE_OF = { asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, rust: PAINT, chain: PAINT, alu: PAINT };
+const MADE_OF = { asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, sand: EARTH, gneiss: COLUMN, 'pipe-blue': PAINT, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, rust: PAINT, chain: PAINT, alu: PAINT };
 
 // Photographed walls, coping stones, concrete, what the streets are paved with, and the banks (core/materials.js); "sort" in the shader is the place in this list.
 const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts', 'lawn', 'soil', 'rubble'];
@@ -525,6 +532,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
           diffuseColor.rgb = mix(diffuseColor.rgb * (0.8 + 0.4 * soft), vec3(0.115, 0.092, 0.064), bare) * mix(0.6 + 0.8 * grit, 1.0, 0.6 * photoOn);
           diffuseColor.rgb *= 1.0 - 0.5 * smoothstep(0.62, 0.8, vWay.x);
           sort = bare > 0.5 ? 7 : 6;
+          if (vColor.r > 0.35) { diffuseColor.rgb = vColor.rgb * (0.7 + 0.25 * soft + 0.2 * grit) * (1.0 - 0.45 * smoothstep(0.3, 0.6, vWay.x)); sort = -1; } // a beach, darker where it is wet
           if (level) upward = 0.65; // the brink is rounded: no hard line where the lawn begins to fall
           rough = mix(0.95, 0.75, smoothstep(0.6, 0.8, vWay.x));
         } else if (kind == ${STEEL}) {
@@ -1361,13 +1369,13 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
     const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0;
     return k > 0.35 ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
   };
-  const walled = (e) => !['slope', 'bank', 'stones', 'wild'].includes(e.side) && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
+  const walled = (e) => !['slope', 'bank', 'stones', 'wild', 'rock', 'sand'].includes(e.side) && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
   let run = 0;
   for (const [i, e] of all.entries()) {
     if (!e.p.low) continue;
     const first = mitre(e, ends.get(key(e.ax, e.az))), last = mitre(e, starts.get(key(e.bx, e.bz)));
     const l = Math.hypot(e.bx - e.ax, e.bz - e.az), n = Math.max(1, Math.round(l / (e.edge === 'deck' ? 4.5 : 8)));
-    const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, edgeTop = e.g + (e.edge === 'parapet' ? PARAPET : COPING), foot = lowWater(e.g) - 0.45, stone = walled(e) && i < near;
+    const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, edgeTop = e.g + (e.edge === 'parapet' ? PARAPET : COPING), foot = lowWater(e.g) - 0.45, stone = walled(e) && (i < near || e.far), face = e.far ? 'pier' : 'granite';
     const wall = (o) => !!o && walled(o), beside = [wall(ends.get(key(e.ax, e.az))), wall(starts.get(key(e.bx, e.bz)))]; // does a wall go on at a, at b?
     if (e.side === 'slope') continue;
     if (e.side === 'bank') {
@@ -1376,6 +1384,11 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
     }
     if (e.side === 'stones') {
       drawStones(structure, stones, [e.ax, e.az], [e.bx, e.bz], first, last, ground, foot, beside, [IN, OUT, edgeTop]);
+      continue;
+    }
+    if (e.side === 'rock' || e.side === 'sand') {
+      const end = (o) => (!o ? null : o.side === e.side ? 'same' : wall(o) ? 'wall' : null);
+      drawFarShore(structure, e.side, [e.ax, e.az], [e.bx, e.bz], first, last, ground, foot, [end(ends.get(key(e.ax, e.az))), end(starts.get(key(e.bx, e.bz)))], [IN, OUT, edgeTop]);
       continue;
     }
     for (let k = 0; k < n; k++) {
@@ -1435,14 +1448,14 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
       const steps = atSteps((ax + bx) / 2, (az + bz) / 2), flush = onNewEdge((ax + bx) / 2, (az + bz) / 2);
       const y = steps ? e.g + 0.03 : flush ? e.g + PROUD : edgeTop; // no raised stone at the head of steps
       if (steps) drawSteps(structure, [ax, az], [bx, bz], [e.nx, e.nz], { g: e.g, top: edgeTop, out: IN, foot }, posts);
-      structure.quad(aix, foot, aiz, bix, foot, biz, bix, y, biz, aix, y, aiz, 'granite');
+      structure.quad(aix, foot, aiz, bix, foot, biz, bix, y, biz, aix, y, aiz, face);
       if (flush) {
         const beyond = [!k && ends.get(key(ax, az)), k === n - 1 && starts.get(key(bx, bz))];
         drawFlushEdge(structure, { ai: [aix, aiz], bi: [bix, biz], ao: [aox, aoz], bo: [box, boz], street: e.g, kerb: edgeTop, raised: beyond.map((o) => o && !onNewEdge(o.mx, o.mz)) }, ground);
       } else {
         const ga = Math.min(e.g, ground(aox, aoz)) - 0.1, gb = Math.min(e.g, ground(box, boz)) - 0.1;
-        structure.quad(aix, y, aiz, bix, y, biz, box, y, boz, aox, y, aoz, 'granite');
-        structure.quad(aox, ga, aoz, box, gb, boz, box, y, boz, aox, y, aoz, 'granite');
+        structure.quad(aix, y, aiz, bix, y, biz, box, y, boz, aox, y, aoz, face);
+        structure.quad(aox, ga, aoz, box, gb, boz, box, y, boz, aox, y, aoz, face);
       }
       run += l / n;
       if (e.p.harbour && run > 20 && !atFence(ax, az)) { run = 0; bollards.push(ax + e.nx * 0.2, flush ? y - 0.02 : y, az + e.nz * 0.2, 1); }
