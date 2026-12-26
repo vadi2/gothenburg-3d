@@ -7,6 +7,8 @@
 //   ACROSS   [x, z, m around]   ... but this one, which stands across the edge of such an area
 //   GARDENS  [x0, z0, x1, z1]   real homes with gardens stand here
 //   HEDGED   [x0, z0, x1, z1]   far-hedges.json has the real hedges here: none are made up (pipeline/far_hedges.py)
+//   HEDGES   [[x, z], ...]      hedges along these lines (pipeline/mapped_places.py)
+//   FELLED   [x, z]             a tree of far-trees.bin that would stand in a street or a drive
 //   SURVEYED 'name'             a district of plot-edges.json with the real hedges: none are made up there
 // for features/far-yards.js, as in far-yards-plan.js:
 //   YARDS, PAVED, COURTS, GRAVEL   ground: asphalt, slabs, any colour, gravel
@@ -16,7 +18,7 @@
 //   KERBS [x0, z0, x1, z1, n, full]  cars one behind the other at the kerb of a street of outskirts.js: middle of the first and last place (m), places, of a hundred taken. No lines
 // for features/gardens.js:
 //   PLOTS    [[x, z], [x, z]]   a row of allotments 8 m deep, from the middle of its one end to that of the other (as PLOT_ROWS in kortedala-allotments.js)
-const NAMES = new Set(['GONE', 'BUILT', 'ACROSS', 'GARDENS', 'HEDGED', 'SURVEYED', 'YARDS', 'STRIPS', 'PAVED', 'COURTS', 'LINES', 'GRAVEL', 'ROWS', 'KERBS', 'DECKS', 'BLOCKS', 'PLAY', 'PLOTS']);
+const NAMES = new Set(['GONE', 'BUILT', 'ACROSS', 'GARDENS', 'HEDGED', 'HEDGES', 'FELLED', 'SURVEYED', 'YARDS', 'STRIPS', 'PAVED', 'COURTS', 'LINES', 'GRAVEL', 'ROWS', 'KERBS', 'DECKS', 'BLOCKS', 'PLAY', 'PLOTS']);
 const FILES = Object.entries(import.meta.glob('./far/*.js', { eager: true }));
 for (const [file, lists] of FILES) for (const name of Object.keys(lists)) if (!NAMES.has(name)) throw new Error(`${file}: nobody reads ${name}, see src/yards/far.js`);
 

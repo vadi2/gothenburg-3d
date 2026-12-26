@@ -50,15 +50,16 @@ check(!doubled.length, `no house stands there twice${doubled.map((b) => ` ${boxM
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < (near(boxMiddle(b.r[0]), TALLEST) ? 450 : 440)));
 check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, the boiler house up to 45${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
 
-// A place of pipeline/western_villas.py is four files: what is asked for, its houses, those in far-houses.json, and the ground here without plain boxes and hedges made up
-const PLACES = 'pipeline/far/', places = existsSync(PLACES) ? readdirSync(PLACES).filter((f) => f.endsWith('.json') && !f.endsWith('-houses.json')).map((f) => f.slice(0, -5)) : [];
+// A place is what is asked for (in pipeline/far/ for western_villas.py, in pipeline/mapped/ for mapped_places.py), its houses, its real hedges if it was surveyed, and the ground here without plain boxes and hedges made up
+const PIPELINE = process.env.PIPELINE ?? 'pipeline', PLACES = `${PIPELINE}/far/`, ASKED = [PLACES, `${PIPELINE}/mapped/`];
+const asks = (dir) => existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json') && !f.endsWith('-houses.json')).map((f) => f.slice(0, -5)) : [], surveyed = asks(PLACES), places = ASKED.flatMap(asks);
 const shapes = new Set(houses.map((b) => String(b.r[0]))), unfinished = places.filter((p) => {
   const list = `${PLACES}${p}-houses.json`, ground = `src/yards/far/${p}.js`;
-  return !existsSync(list) || !JSON.parse(readFileSync(list, 'utf8')).every((b) => shapes.has(String(b.r))) || !existsSync(ground) || !/BUILT/.test(readFileSync(ground, 'utf8')) || !/HEDGED/.test(readFileSync(ground, 'utf8'));
+  return !existsSync(list) || (surveyed.includes(p) && !existsSync(`${PIPELINE}/far-hedges/${p}.json`)) || !JSON.parse(readFileSync(list, 'utf8')).every((b) => shapes.has(String(b.r))) || !existsSync(ground) || !/BUILT/.test(readFileSync(ground, 'utf8')) || !/HEDGED/.test(readFileSync(ground, 'utf8'));
 });
-check(!unfinished.length, `each of the ${places.length} places in ${PLACES} has its houses in far-houses.json and its boxes and hedges in src/yards/far/${unfinished.map((p) => ` ${p}`)}`);
-const inLists = new Set(['pipeline/', PLACES].flatMap((d) => existsSync(d) ? readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(d + f, 'utf8'))) : []).filter(Array.isArray).flat().map((b) => String(b?.r)));
-const asked = places.flatMap((p) => JSON.parse(readFileSync(`${PLACES}${p}.json`, 'utf8')).boxes), stale = houses.filter((b) => { const [x, z] = boxMiddle(b.r[0]); return asked.some(([x0, z0, x1, z1]) => x > x0 + 3 && x < x1 - 3 && z > z0 + 3 && z < z1 - 3) && !inLists.has(String(b.r[0])); });
+check(!unfinished.length, `each of the ${places.length} places in ${ASKED.join(' and ')} has its houses in far-houses.json, its real hedges, if surveyed, in pipeline/far-hedges/ and its boxes in src/yards/far/${unfinished.map((p) => ` ${p}`)}`);
+const inLists = new Set([`${PIPELINE}/`, PLACES].flatMap((d) => existsSync(d) ? readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(d + f, 'utf8'))) : []).filter(Array.isArray).flat().map((b) => String(b?.r)));
+const asked = places.flatMap((p) => JSON.parse(readFileSync(ASKED.map((d) => `${d}${p}.json`).find(existsSync), 'utf8')).boxes), stale = houses.filter((b) => { const [x, z] = boxMiddle(b.r[0]); return asked.some(([x0, z0, x1, z1]) => x > x0 + 3 && x < x1 - 3 && z > z0 + 3 && z < z1 - 3) && !inLists.has(String(b.r[0])); });
 check(!stale.length, `and no house stands there that is in none of the lists${stale.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
 const strip = { x0: 0, z0: 0, unit: 0.5, streets: 3, way: { kind: Uint8Array.of(11, 7, 11), count: Uint8Array.of(2, 3, 2), x: Uint16Array.of(20, 30, 20, 30, 40, 200, 210), z: Uint16Array.of(20, 20, 24, 24, 24, 20, 20) } };
 const hedged = withHedges(strip, [[[12, 12], [14, 12]]], [[0, 0, 50, 50]]);
