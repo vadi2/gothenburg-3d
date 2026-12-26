@@ -1,5 +1,5 @@
-// Two small places between Härlanda's villas (T74), after the city's aerial photos of 2017, 2021 and 2025, to about half a metre: the play yard at Spelmansplatsen (3228, -932) and the place to sit
-// between Ribbingsgatan and Balsamingatan (3331, -769). Where each thing stands is seen; which sort it is, and how high the plants are, is a guess. docs/reference/harlanda.md
+// Small places between Härlanda's houses (T74), after the city's aerial photos of 2017, 2021 and 2025, to about half a metre: the play yard at Spelmansplatsen (3228, -932), the place to sit
+// between Ribbingsgatan and Balsamingatan (3331, -769), and the yards behind two slabs (3270, -595 and 3308, -616), the first of them a nursery school's. Where each thing stands is seen; which sort it is, and how high the plants are, is a guess. docs/reference/harlanda.md
 import { onGround } from './skar-play.js';
 
 const circle = (x, z, r) => Array.from({ length: 16 }, (_, i) => { const a = (Math.PI * i) / 8; return [x + r * Math.cos(a), z + r * Math.sin(a)]; });
@@ -35,12 +35,22 @@ export const PLACE_GROUND = [
   ['slab', [[3328.1, -769.8], [3331.3, -772.1], [3333, -767.6], [3331.4, -765.8]]],
   ['clay', [[3331.3, -772.1], [3334.9, -774.4], [3334.8, -769.9], [3333, -767.6]]],
   ['court', [[3334.9, -774.4], [3334.9, -776.6], [3336.7, -775.9], [3336.6, -774.3], [3335.7, -772], [3334.8, -769.9]]],
+  // the nursery school: pale gravel with green rubber at both ends, the nook beside the next slab; that slab's own yard
+  ['pale', [[3251.7, -585.8], [3255.4, -588.3], [3260.8, -582.3], [3262.5, -580.7], [3284.2, -592.5], [3286, -594.6], [3287.1, -591.7], [3286.7, -585], [3272.5, -577.5], [3263.5, -571.2], [3250, -581.5]]],
+  ['mint', [[3250, -581.5], [3254.2, -583.8], [3259.2, -579], [3272.5, -579.8], [3272.3, -577.3], [3263.5, -571.2]]],
+  ['mint', [[3280.2, -589], [3286, -591.9], [3286.9, -591.4], [3286.7, -585.2], [3281, -582.7]]],
+  ['pale', [[3283.5, -602.9], [3289.6, -605.8], [3294.2, -606.2], [3299.2, -602.1], [3301.7, -600], [3298.8, -595.8], [3295, -597.9], [3288.8, -595.4]]],
+  ['mint', [[3290.4, -603.3], [3294.6, -605.8], [3297.5, -601.5], [3293, -597.9]]],
+  ['court', [[3307.1, -604.6], [3322.9, -614.2], [3325, -615.2], [3328.6, -609.8], [3312.3, -600.7], [3309, -604.6]]],
 ];
 
-/** For KEPT there: the two places as far as the pavements. Nothing is planted or laid there by chance, no drive either. */
+/** For KEPT there: these places as far as the pavements. Nothing is planted or laid there by chance, no drive either. */
 export const PLACES = [
   [[3207.5, -943.5], [3222.5, -948.5], [3237.7, -950], [3239.1, -948], [3239.4, -907.8], [3225.3, -904.6], [3206.4, -940.3]],
   [...BACK, ...STREET],
+  [[3251.7, -585.8], [3255.4, -588.3], [3260.8, -582.3], [3262.5, -580.7], [3284.2, -592.5], [3286, -594.6], [3287.1, -591.7], [3286.7, -585], [3272.5, -577.5], [3263.5, -571.2], [3250, -581.5]],
+  [[3283.5, -602.9], [3289.6, -605.8], [3294.2, -606.2], [3299.2, -602.1], [3301.7, -600], [3298.8, -595.8], [3295, -597.9], [3288.8, -595.4]],
+  [[3307.1, -604.6], [3322.9, -614.2], [3325, -615.2], [3328.6, -609.8], [3312.3, -600.7], [3309, -604.6]],
 ];
 
 /** For place.js: middle, direction and length, height, and what grows there. The clipped hedges of the play yard, the one behind the place to sit and its two benches are in the map's own data. */
@@ -64,6 +74,10 @@ const YARD = [
   ['rocker', 3233, -937.2, 0.8, 0.4, 2], ['greenTable', 3235.6, -938.2, 0.3, 0.5, 0], ['greenBench', 3234.6, -931.5, Math.PI, 0.5, 0],
   ['swings', 3218.8, -926.8, 0.4, 0.3, 3], ['swings', 3222.6, -925.6, 0.4, 0.7, 3], ['pyramid', 3225.4, -921.4, 0.3, 0.3, 1],
 ];
+/** The nursery school's yard and nook, and the yard of the slab beside them. */
+const NURSERY = [['sandpit', 3277.2, -587, 0.5, 0.4, 1], ['tower', 3264.2, -577.6, 2.6, 0.6, 2], ['rocker', 3284, -587.8, 0.4, 0.3, 0], ['rocker', 3281.8, -586.2, 1.3, 0.7, 2], ['logs', 3257.6, -580.6, 0.7, 0.5, 3]];
+const NOOK = [['sandpit', 3287.8, -601.6, 0.5, 0.7, 3]];
+const SLAB_YARD = [['tower', 3315.6, -605.4, 0.5, 0.2, 0], ['pyramid', 3323, -610.9, 0.5, 0.3, 1]];
 /** Low, of rough granite, in front of the place to sit. */
 const WALL = FRONT.slice(1).map(([x, z], i) => { const [ax, az] = FRONT[i]; return ['kerb', (ax + x) / 2, (az + z) / 2, Math.atan2(az - z, x - ax), (i * 0.37) % 1, 0]; });
 const place = (ctx, things, edge = []) => {
@@ -76,4 +90,5 @@ export const harlandaPlay = (ctx) => [
   // Boards where the sand meets grass, none where it meets a path.
   place(ctx, YARD, [[3216.2, -926.7, 3218.4, -923], [3218.4, -923, 3222.5, -916.1], [3222.5, -916.1, 3225.9, -917.7], [3225.9, -917.7, 3228.6, -919]]),
   place(ctx, WALL),
+  place(ctx, NURSERY), place(ctx, NOOK), place(ctx, SLAB_YARD),
 ];

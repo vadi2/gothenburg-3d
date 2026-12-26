@@ -5,14 +5,19 @@ import * as anggardenRows from './anggarden-rows.js';
 import * as anggarden from './anggarden.js';
 import * as anggardenWest from './anggarden-west.js';
 import * as anggardenVillas from './anggarden-villas.js';
+import * as anggardenGarages from './anggarden-garages.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
 import * as stampen from './stampen.js';
 import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
+import * as brackeVillas from './bracke-villas.js';
 import * as bramaregarden from './bramaregarden.js';
+import * as bramaregardenBlocks from './bramaregarden-blocks.js';
 import * as bruksgatan from './bruksgatan.js';
 import * as brunnsbo from './brunnsbo.js';
+import * as brunnsboHills from './brunnsbo-hills.js';
+import * as brunnsboNorth from './brunnsbo-north.js';
 import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
@@ -25,9 +30,11 @@ import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as entrances from './entrances.js';
 import * as entrancesSouthEast from './entrances-south-east.js';
+import * as pathDoors from './path-doors.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
 import * as danaplatsen from './danaplatsen.js';
+import * as kortedala from './kortedala.js';
 import * as kviberg from './kviberg.js';
 import * as kubhusen from './kubhusen.js';
 import * as oddHouses from './odd-houses.js';
@@ -48,6 +55,9 @@ import * as grimmered from './grimmered.js';
 import * as hagen from './hagen.js';
 import * as hagenWest from './hagen-west.js';
 import * as hagenChurch from './hagen-church.js';
+import * as nyaVarvet from './nya-varvet.js';
+import * as pavelund from './pavelund.js';
+import * as hagenEdge from './hagen-edge.js';
 import * as lokattsbacken from './lokattsbacken.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
@@ -56,11 +66,17 @@ import * as grimmeredTops from './grimmered-tops.js';
 import * as grimmeredFloors from './grimmered-floors.js';
 import * as grimmeredEstates from './grimmered-estates.js';
 import * as grimmeredWorks from './grimmered-works.js';
+import * as grimmeredSouthWorks from './grimmered-south-works.js';
+import * as stensjonFar from './stensjon-far.js';
+import * as grimmeredFlats from './grimmered-flats.js';
+import * as grimmeredHill from './grimmered-hill.js';
+import * as grimmeredDealer from './grimmered-dealer.js';
 import * as hisingenFloors from './hisingen-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as guldhedenSingles from './guldheden-singles.js';
 import * as haga from './haga.js';
+import * as hagaSheds from './haga-sheds.js';
 import * as handelshogskolan from './handelshogskolan.js';
 import * as kommendantsangen from './kommendantsangen.js';
 import * as idegranen from './idegranen.js';
@@ -81,6 +97,8 @@ import * as majornaForties from './majorna-forties.js';
 import * as majornaSlopes from './majorna-slopes.js';
 import * as stigbergstorget from './stigbergstorget.js';
 import * as kyrkbyn from './kyrkbyn.js';
+import * as quayCourts from './quay-courts.js';
+import * as varvindsgatan from './varvindsgatan.js';
 import * as landala from './landala.js';
 import * as landalaTown from './landala-town.js';
 import * as jattesten from './jattesten.js';
@@ -118,6 +136,7 @@ import * as korsvagenWest from './korsvagen-west.js';
 import * as hedasgatan from './hedasgatan.js';
 import * as arkivgatan from './arkivgatan.js';
 import * as aschebergsgatan from './aschebergsgatan.js';
+import * as viktoriagatan from './viktoriagatan.js';
 import * as fairHall from './fair-hall.js';
 import * as nackrosen from './nackrosen.js';
 import * as langgatorna from './langgatorna.js';
@@ -126,9 +145,19 @@ import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
+import * as rya from './rya.js';
+import * as ryaSewage from './rya-sewage.js';
+import * as ryaTanks from './rya-tanks.js';
+import * as ryaWorks from './rya-works.js';
+import * as bifrost from './bifrost.js';
+import * as gruvgatan from './gruvgatan.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
+import * as gulmarevagenNorth from './gulmarevagen-north.js';
+import * as tuveWorks from './tuve-works.js';
+import * as tuvevagenVillas from './tuvevagen-villas.js';
+import * as tuvevagenWorks from './tuvevagen-works.js';
 import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as slattaDammNorth from './slatta-damm-north.js';
 import * as slattaDammWorks from './slatta-damm-works.js';
@@ -148,6 +177,7 @@ import * as kallebackHill from './kalleback-hill.js';
 import * as krokslattSlope from './krokslattSlope.js';
 import * as krokslattGround from './krokslatt-ground.js';
 import * as krokslattRoofs from './krokslatt-roofs.js';
+import * as krokslattTiles from './krokslatt-tiles.js';
 import * as molndalsvagen from './molndalsvagen.js';
 import * as flojelbergsgatan from './flojelbergsgatan.js';
 import * as molndalTops from './molndal-tops.js';
@@ -191,6 +221,7 @@ import * as molndalFloors from './molndal-floors.js';
 import * as lackareback from './lackareback.js';
 import * as delsjon from './delsjon.js';
 import * as bosgarden from './bosgarden.js';
+import * as kristinedal from './kristinedal.js';
 import * as easternWoods from './eastern-woods.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
@@ -199,6 +230,7 @@ import * as skarPairs from './skar-pairs.js';
 import * as skarNorth from './skar-north.js';
 import * as skarRoofs from './skar-roofs.js';
 import * as skarTins from './skar-tins.js';
+import * as skarRows from './skar-rows.js';
 import * as skarVillas from './skar-villas.js';
 import * as skarClay from './skar-clay.js';
 import * as skarDoors from './skar-doors.js';
@@ -235,6 +267,7 @@ const DISTRICTS = [
   anggardenNew, // before the two lists for all of its ground
   anggardenRows, // before a list for all of Änggården
   anggardenVillas, // and this one
+  anggardenGarages, // and this one
   anggardenWest,
   anggarden,
   avenyn,
@@ -242,6 +275,7 @@ const DISTRICTS = [
   stampen,
   strommensberg,
   slattaDammWorks, backaplan,
+  brackeVillas,
   bramaregarden,
   bruksgatan,
   buras,
@@ -276,16 +310,20 @@ const DISTRICTS = [
   grimmered,
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
+  nyaVarvet, // likewise
+  pavelund, // likewise
+  hagenEdge, // likewise
   hagenWest, // likewise
   lokattsbacken, // likewise, and before grimmeredAnnexes
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
+  kortedala,
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
   grimmeredAnnexes,
   grimmeredSolar,
   grimmeredEstates,
-  grimmeredWorks,
+  grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer,
   grimmeredTops,
   grimmeredFloors,
   gubbero,
@@ -296,11 +334,15 @@ const DISTRICTS = [
   beyondHogsbo,
   southOfTheHospital,
   biskopsgarden,
+  rya, ryaSewage, ryaTanks, ryaWorks,
+  bifrost,
+  gruvgatan,
   hogsbohojd,
   torpaHospital,
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   bjorkekarrVillasEast,
+  stensjonFar, // before easternEstates, as kviberg
   easternEstates, // beyond the map, in a list of their own
   harlanda,
   kalltorp,
@@ -320,18 +362,21 @@ const DISTRICTS = [
   krokslattSlope,
   molndalsvagen,
   krokslatt,
-  krokslattRoofs, // only roofs, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
+  krokslattRoofs, // only roofs, and the walls of a preschool, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
+  krokslattTiles, // only the colour of tiles, after all tables with houses of Krokslätt
   kungSverre,
   kyrkbyn,
+  quayCourts,
+  varvindsgatan,
   kiosks,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, fairHall,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, fairHall,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
-  brunnsbo,
-  gulmarevagen, slattaDammNorth,
+  brunnsbo, brunnsboHills, brunnsboNorth,
+  gulmarevagen, gulmarevagenNorth, tuveWorks, tuvevagenVillas, tuvevagenWorks, slattaDammNorth,
   sannegard,
   landala,
   landalaTown,
@@ -384,6 +429,7 @@ const DISTRICTS = [
   lackareback,
   delsjon,
   bosgarden,
+  kristinedal,
   easternWoods,
   skarFlats,
   skarSouth,
@@ -393,6 +439,8 @@ const DISTRICTS = [
   skarFelt, // after them too: which of their grey roofs are smooth, and how dark
   skarDormers, // no looks, only what stands on roofs
   skarTins, // no looks, only dormers and their colours
+  bramaregardenBlocks, // after skarDormers, which clears the dormers of every house
+  skarRows, // no looks, only colours of roofs
   skarDoors, // no looks, only where doors are
   skarPanels, // only solar panels
   slakthuset,
@@ -423,9 +471,11 @@ const DISTRICTS = [
   wieselgren,
   entrances, // only doors, for houses of any table
   entrancesSouthEast, // the same
+  pathDoors, // the same, only on walls where a path ends
   gropegardsgatan, // before the guess for industrial land
   works,
   annedalSlabs,
+  hagaSheds,
   konstepidemin,
   kommendantsangen,
   handelshogskolan,

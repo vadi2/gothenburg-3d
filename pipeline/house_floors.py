@@ -22,13 +22,15 @@ AREAS = {
     # T70
     "grimmered-south": (["Grimmered"], (-5000, 3650, 0, 5000)),
     "skar": (["Skår"], (-9999, 1700, 9999, 9999)), "kalleback": (["Kallebäck"], None),  # T55
-    "grimmered-west": ([None], (-5300, 2500, -4000, 5000)),
+    "grimmered-west": ([None], (-5010, 2500, -4000, 5170)),
     # T53
     "krokslatt": (["Krokslätt"], (0, 2300, 3000, 4000)),
     # T48: north of the river. The outlines run on past the box and over the water.
     "hisingen-west": (["Svartedalen", "Kärrdalen", "Jättesten", "Eriksberg", "Kyrkbyn", "Kvillebäcken", None], (-5000, -5000, -2600, 1200)),
     # T66
-    "karralund": (["Kärralund"], None),
+    "karralund": (["Kärralund"], (2700, -300, 3760, 1200)),  # east of it: T54's camping ground
+    # T54: from Skatås to Delsjön
+    "delsjon": (["Kärralund", None], (3790, 200, 4700, 2500)),
     # T52
     "guldheden": (["Guldheden"], None),
     "norra-guldheden": (["Norra Guldheden"], None),
@@ -39,10 +41,8 @@ LEAST = 0.5  # m that a house has to stand too low
 
 def begins(h, lo, hi):
     """Where the walls begin without a floor of their own, for all but small sheds: as `base` in src/buildings/extrude.js."""
-    if h < 3:  # `lift` has 0 here, extrude.js does not
-        drop = hi - lo
-        return lo + max(0, min(drop * 0.6, drop - 1.5))
-    return lo + measure_heights.lift(lo, hi, h, measure_heights.HUT)
+    up = measure_heights.lift(lo, hi, 3, measure_heights.HUT)
+    return lo + (up if h + up >= 2.95 else 0)
 
 
 def main(raw, data):

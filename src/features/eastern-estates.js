@@ -1,9 +1,11 @@
-// The estates east of the map, with their real outlines, heights and roofs instead of the boxes of outskirts.js: Stabbegatan, Robertshöjd, Spåntorget and the houses between them.
+// The estates east of the map, with their real outlines, heights and roofs instead of the boxes of outskirts.js: Stabbegatan, Robertshöjd, Spåntorget and the houses between them; and the works south-west of Grimmered.
 // The houses are in public/data/far-houses.json (pipeline/far_houses.py), how they look in src/buildings/districts/eastern-estates.js. They stand beyond the height grid of the city, so they
 // are not in buildings.json: their ground is only there once outskirts.js has brought it.
 import { flatToXZArray } from '../core/geo.js';
 import { settleHeights } from '../buildings/classify.js';
 import { extruder } from '../buildings/extrude.js';
+
+const SOUTH = 5168, WEST = -5008; // z and x, m: the houses south and west of the height grid stand on the ground as it is drawn; those in the east were fitted to ctx.heightAt, with their yards
 
 export default {
   name: 'eastern-estates',
@@ -12,7 +14,11 @@ export default {
     if (!ctx.outskirtsComing || !ctx.buildings) return; // no ground there
     /** Outskirts waits for this before it sets down its boxes: none where one of these houses stands. */
     ctx.farHouses = ctx.load('far-houses').then(({ buildings }) => {
-      for (const b of buildings) { b.rc = b.k; ctx.addCollider(flatToXZArray(b.r[0]), 'building', b); }
+      for (const b of buildings) {
+        b.rc = b.k;
+        b.open = b.c === 'carport' && !!ctx.addCanopies; // a roof on posts, see canopies.js; without that feature a box
+        ctx.addCollider(flatToXZArray(b.r[0]), b.open ? 'canopy' : 'building', b);
+      }
       return buildings;
     });
     ctx.farHouses.catch(() => {}); // the job below says so
@@ -24,9 +30,11 @@ export default {
       if (!ctx.terrain?.beyond) failed = new Set(houses);
       if (failed) throw new Error('no ground beyond the map');
       settleHeights({ stats: {} }, houses);
+      const ground = (x, z) => (z > SOUTH || x < WEST ? ctx.terrain.surfaceAt : ctx.heightAt)(x, z);
       const group = new ctx.THREE.Group();
       group.name = 'eastern-estates';
-      ctx.buildings.draw(group, extruder.build({ THREE: ctx.THREE, heightAt: ctx.heightAt }, houses, new Map()));
+      ctx.buildings.draw(group, extruder.build({ THREE: ctx.THREE, heightAt: ground }, houses, new Map()));
+      ctx.addCanopies?.(houses.filter((b) => b.open));
       await add(group);
       ctx.stats.easternEstates = houses.length;
     }, { standard: true });

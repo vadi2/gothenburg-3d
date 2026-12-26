@@ -1,18 +1,21 @@
 // Kallebäck's building site: hoarding, heaps of gravel, containers and cabins, the raised beds on the paving east of it and the growing boxes in the courtyard behind them.
 // What grows in all those beds: yards/court-rows.js.
-// Places off the aerial photo of 2025, heights and colours of the walls guessed. Its ground is in yards/kalleback-site.js, drawn by pitches.js. The last containers and heaps stand in the works yard in Skår, 2170, 1800.
+// Places off the aerial photo of 2025, heights and colours of the walls guessed. Its ground is in yards/kalleback-site.js, drawn by pitches.js. The last containers and heaps stand in the works yard in Skår, 2170, 1800,
+// and a table and a parasol in the yard of the home in Överås, 2442, 790: yards/overas-home.js.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { FREE_STAIR } from '../buildings/districts/kalleback-hill.js';
 import { corners } from '../yards/kalleback-court.js';
 import { GROWING } from '../yards/court-rows.js';
-import { BEDS, CABINS, CONTAINERS, HEAPS, SITE } from '../yards/kalleback-site.js';
-import { goods, models } from './terrain-yards.js';
+import { BEDS, CABINS, CONTAINERS, GOODS, HEAPS, SITE } from '../yards/kalleback-site.js';
+import { PARASOL, SEAT, TABLE } from '../yards/overas-home.js';
+import { goods, KINDS, models } from './terrain-yards.js';
 
-const { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, InstancedMesh, Mesh, MeshLambertMaterial, Object3D } = THREE;
+const { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, InstancedMesh, Mesh, MeshLambertMaterial, Object3D, Quaternion, Vector3 } = THREE;
 
-const BOARDS = '#b3a88f', GRAVEL = ['#7c776b', '#756c5d'], CABIN = '#bdbeb8', STEEL = '#777b7d', BLOCKS = '#6f675c', RUST = '#8b5a3c', SOIL = '#5f5143', PLANKS = '#a08a68';
+const BOARDS = '#b3a88f', GRAVEL = ['#7c776b', '#756c5d'], CABIN = '#bdbeb8', STEEL = '#777b7d', BLOCKS = '#6f675c', RUST = '#8b5a3c', SOIL = '#5f5143', PLANKS = '#a08a68', LINEN = '#e9e7e0', WICKER = '#4d443c';
 const PIECE = 2.4, HIGH = 2; // m, of the hoarding
-const PLACES = [['kalleback-site', (z) => z > 2400], ['skar-works-yard', (z) => z <= 2400]]; // far apart, each drawn only when it is in sight
+const PLACES = [['kalleback-site', (z) => z > 2400], ['skar-works-yard', (z) => z <= 2400 && z > 1200], ['overas-home', (z) => z <= 1200]]; // far apart, each drawn only when it is in sight
 
 export default {
   name: 'kalleback-site',
@@ -31,11 +34,16 @@ export default {
       ctx.addCollider(Float64Array.from(ring.flat()), 'landmark');
       return [Math.min(...ground), Math.max(...ground)];
     };
-    /** Whole ones off terrain-yards.js, in its worn paint: [x, y, z, turn, colour]. */
+    ctx.addCollider(Float64Array.from(FREE_STAIR.ring, (v, i) => (i % 2 ? -v : v)), 'building');
+    /** Whole ones off terrain-yards.js, in its worn paint: [x, y, z, turn, colour, the way up: [x, y, z]]. */
     const model = models(THREE), paint = goods(THREE, 1200);
     const put = (name, shape, places) => {
-      const mesh = new InstancedMesh(shape, paint, places.length), at = new Object3D();
-      for (const [i, [x, y, z, turn, colour]] of places.entries()) { at.position.set(x, y, z); at.rotation.y = turn; at.updateMatrix(); mesh.setMatrixAt(i, at.matrix); mesh.setColorAt(i, new Color(colour)); }
+      const mesh = new InstancedMesh(shape, paint, places.length), at = new Object3D(), UP = new Vector3(0, 1, 0), lean = new Quaternion();
+      for (const [i, [x, y, z, turn, colour, up]] of places.entries()) {
+        at.position.set(x, y, z); at.rotation.set(0, turn, 0);
+        if (up) at.quaternion.premultiply(lean.setFromUnitVectors(UP, new Vector3(...up).normalize()));
+        at.updateMatrix(); mesh.setMatrixAt(i, at.matrix); mesh.setColorAt(i, new Color(colour));
+      }
       mesh.name = name;
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.computeBoundingSphere();
@@ -64,12 +72,19 @@ export default {
       add(g, GRAVEL[i % 2], x, y + high / 2 - 0.4, z, i);
       ctx.addCollider(Float64Array.from({ length: 16 }, (_, k) => (k % 2 ? z - 0.6 * reach * Math.sin((k >> 1) * Math.PI / 4) : x + 0.6 * reach * Math.cos((k >> 1) * Math.PI / 4))), 'landmark');
     }
+    for (const [kind, places] of Object.entries(GOODS)) put('skar-works-yard-' + kind, model[kind], places.map(([x, z, rot, colour = '#ffffff']) => {
+      const { hx, hz } = KINDS[kind], c = Math.cos(rot), s = Math.sin(rot);
+      stand(x, z, rot, 2 * hx, 2 * hz);
+      const [g0, g1, g2, g3] = corners([0, 0, hx, hz]).map(([u, v]) => ctx.heightAt(x + u * c + v * s, z - u * s + v * c)); // it lies on these four
+      const du = (g1 + g2 - g0 - g3) / (4 * hx), dv = (g2 + g3 - g0 - g1) / (4 * hz);
+      return [x, (g0 + g1 + g2 + g3) / 4 - 0.03, z, rot, colour, [-du * c - dv * s, 1, du * s - dv * c]];
+    }));
     const boxes = CONTAINERS.map(([x, z, rot, colour]) => { // on a slope partly dug in, partly on blocks
       const [low, high] = stand(x, z, rot, 6.06, 2.44), foot = Math.max(low + 0.35 * (high - low), high - 0.7);
       if (foot - low > 0.05) add(new BoxGeometry(5.7, foot - low + 0.3, 2.1), BLOCKS, x, (foot + low - 0.3) / 2 + 0.03, z, rot);
       return [x, foot, z, rot + Math.PI / 2, colour];
     });
-    for (const [name, here] of PLACES) put(name + '-containers', model.container, boxes.filter(([, , z]) => here(z)));
+    for (const [name, here] of PLACES) { const some = boxes.filter(([, , z]) => here(z)); if (some.length) put(name + '-containers', model.container, some); }
     { // two floors of nine cabins, a gallery with stairs before the upper doors
       const [x, z, rot] = CABINS, [low, foot] = stand(x, z, rot, 23, 8), c = Math.cos(rot), s = Math.sin(rot), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
       const beam = (u, y, v, long, high, deep) => { const [a, b] = at(u, v); add(new BoxGeometry(long, high, deep), STEEL, a, foot + y, b, rot); };
@@ -106,6 +121,29 @@ export default {
       const y = ctx.heightAt(x, z);
       add(new BoxGeometry(0.8, 0.7, 1.2), PLANKS, x, y + 0.1, z, rot);
       add(new BoxGeometry(0.7, 0.1, 1.1), SOIL, x, y + 0.42, z, rot);
+    }
+
+    { // the home's yard in Överås: a long table with chairs, a small one and a parasol
+      const [x, z, long, wide, tables] = TABLE, [px, pz, reach] = PARASOL, [sx, sz] = SEAT, py = ctx.heightAt(px, pz), sy = ctx.heightAt(sx, sz), each = long / tables;
+      stand(x, z, Math.PI / 2, long, wide + 1.6);
+      for (let i = 0; i < tables; i++) { // on a slope: every table and every chair on its own ground
+        const tz = z + (i - (tables - 1) / 2) * each, y = ctx.heightAt(x, tz);
+        add(new BoxGeometry(wide, 0.05, each), LINEN, x, y + 0.74, tz, 0);
+        add(new BoxGeometry(wide * 0.7, 0.85, 0.07), STEEL, x, y + 0.3, tz, 0);
+        for (const side of [-1, 1]) for (const v of [-0.25, 0.25]) {
+          const cz = tz + v * each, cx = x + side * (wide / 2 + 0.28), foot = ctx.heightAt(cx, cz);
+          add(new BoxGeometry(0.44, 0.05, 0.44), WICKER, cx, foot + 0.45, cz, 0);
+          add(new BoxGeometry(0.05, 0.42, 0.44), WICKER, cx + side * 0.21, foot + 0.68, cz, 0);
+          for (const [a, b] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) add(new BoxGeometry(0.04, 0.5, 0.04), WICKER, cx + a * 0.19, foot + 0.2, cz + b * 0.19, 0);
+        }
+      }
+      stand(sx, sz, 0, 1.1, 0.7);
+      add(new BoxGeometry(1.2, 0.05, 0.8), WICKER, sx, sy + 0.72, sz, 0);
+      for (const u of [-0.45, 0.45]) add(new BoxGeometry(0.07, 0.7, 0.6), WICKER, sx + u, sy + 0.35, sz, 0);
+      stand(px, pz, 0, 0.4, 0.4);
+      add(new BoxGeometry(0.6, 0.08, 0.6), STEEL, px, py + 0.04, pz, 0);
+      add(new BoxGeometry(0.05, 2.5, 0.05), STEEL, px, py + 1.25, pz, 0);
+      add(new ConeGeometry(reach, 0.45, 8), LINEN, px, py + 2.4, pz, 0);
     }
 
     for (const [name, here] of PLACES) {

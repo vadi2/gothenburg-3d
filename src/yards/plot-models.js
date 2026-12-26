@@ -29,6 +29,13 @@ export function railing(THREE) {
   return pieces(THREE, model(THREE, parts), parts, () => 0);
 }
 
+/** railing() for far away: the two rails, and two faces of each upright. */
+export function farRailing(THREE) {
+  const iron = '#1c1e1f', parts = [0.14, 0.94].map((y) => [without(box(THREE, 0.03, 0.035, 1, 0, y, 0), ['-y', 'z']), iron]);
+  for (let i = 0; i < 8; i++) parts.push([without(box(THREE, 0.014, 0.8, i ? 0.014 : 0.05, 0, 0.54, -0.475 + i / 8), ['y', 'z']), iron]);
+  return pieces(THREE, model(THREE, parts), parts, () => 0);
+}
+
 /** A low wall of smooth grey blocks, one a metre, under flat slabs that stand out a little. */
 export function smoothWall(THREE) {
   const parts = [[without(box(THREE, 0.28, 0.58, 0.99, 0, 0.17, 0), ['y']), '#a3a19b'], [box(THREE, 0.36, 0.08, 0.994, 0, 0.5, 0), '#b4b2ac']];

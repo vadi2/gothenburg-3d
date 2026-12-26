@@ -4,9 +4,11 @@ import { Grid } from '../core/spatial.js';
 import { bedRows } from './bed-rows.js';
 import { RING_BEDS, RING_BOXES, RING_PLAY } from './kalleback-ring.js';
 import { BEDS } from './kalleback-site.js';
+import { HOME_SHRUBS } from './overas-home.js';
 import { STEP_BEDS } from './kalleback-steps.js';
 import { TERRACE_BEDS } from './skar-terraces.js';
 import { WORKS_BEDS } from './works-courts.js';
+import { GARDEN_BEDS } from './krokslatt-courts.js';
 
 const LONGEST = 4, STEP = 0.25; // m. Short pieces: where a path crosses a row, only the longest part of it is kept
 
@@ -58,7 +60,7 @@ const edged = (bed) => {
   return rows;
 };
 
-const COURT_ROWS = [...bedRows([...RING_BEDS, ...STEP_BEDS, ...WORKS_BEDS]).flatMap(cut), ...TERRACE_BEDS.flatMap(edged), ...raised];
+const COURT_ROWS = [...bedRows([...RING_BEDS, ...STEP_BEDS, ...WORKS_BEDS, ...GARDEN_BEDS]).flatMap(cut), ...[...TERRACE_BEDS, HOME_SHRUBS].flatMap(edged), ...raised];
 
 const DOOR = 2; // m round a door, as in place.js
 const luck = (x, z) => { const v = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return v - Math.floor(v); };

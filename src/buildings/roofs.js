@@ -305,10 +305,10 @@ export function rowOfLights(uv, share) {
 /**
  * Dormer with a window on a slope that rises `slope` metres per metre inwards. (x, y) is the middle of its front, `z` the height
  * of the sill; (dx, dy) runs along the eaves with the house on the left. `arch`: its roof is a barrel that rises this much;
- * `wide`: so many windows beside each other in one box.
+ * `wide`: so many windows beside each other in one box. `lid`: its flat roof rises this much per metre inwards, less than `slope`, and so reaches further up.
  */
-export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed, arch = 0, wide = 1) {
-  const [W, H] = DORMER, w = W * wide / 2, deep = H / slope, over = 0.12, fall = 0.1;
+export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed, arch = 0, wide = 1, lid = 0) {
+  const [W, H] = DORMER, w = W * wide / 2, deep = H / (slope - lid), top = H + lid * deep, over = 0.12, fall = 0.1;
   const at = (u, d) => [x + dx * u - dy * d, y + dy * u + dx * d]; // d metres into the roof
   const put = (u, d, h, s, v, L = 0, e = 0) => { const [px, py] = at(u, d); t.vert(px, z + h, -py, s, v, L, e); };
   t.setColor(color); t.setFac(DORMER_FRONT, seed, 0, 0); t.setNormal(dy, 0, dx);
@@ -322,7 +322,7 @@ export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed, arch = 0, w
   for (const e of [-1, 1]) {
     t.setNormal(dx * e, 0, -dy * e);
     const i = t.nv;
-    put(w * e, 0, 0, 0.1, 0); put(w * e, deep, H, 0.1 + deep, H); put(w * e, 0, H, 0.1, H);
+    put(w * e, 0, 0, 0.1, 0); put(w * e, deep, top, 0.1 + deep, top); put(w * e, 0, H, 0.1, H);
     if (e > 0) t.tri(i, i + 1, i + 2); else t.tri(i, i + 2, i + 1);
   }
   if (arch) {
@@ -340,9 +340,9 @@ export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed, arch = 0, w
     }
     return;
   }
-  t.setColor(lead); t.setNormal(0, 1, 0);
-  const back = deep + fall / slope;
-  put(-w - over, -over, H + 0.02, 0, 0); put(w + over, -over, H + 0.02, W, 0); put(w + over, back, H + fall, W, deep); put(-w - over, back, H + fall, 0, deep);
+  const back = deep + fall / (slope - lid), low = H + 0.02 - lid * over, high = H + fall + lid * back, up = 1 / Math.hypot(1, lid);
+  t.setColor(lead); t.setNormal(dy * lid * up, up, dx * lid * up);
+  put(-w - over, -over, low, 0, 0); put(w + over, -over, low, W, 0); put(w + over, back, high, W, deep); put(-w - over, back, high, 0, deep);
   t.quad();
 }
 
@@ -369,7 +369,8 @@ export function wallNear(ring, cx, cy, w) {
  * metres from its top floor to the tip,
  * floors left out at the foot,
  * metres it ends above the eaves,
- * metres it stands out; with this and no floor left out it has the plinth of the walls beside it].
+ * metres it stands out; with this and no floor left out it has the plinth of the walls beside it,
+ * its own colour instead of that of the walls].
  * It stands half a metre out and ends one floor above the eaves if nothing else is said, so its windows
  * line up with those beside it.
  */

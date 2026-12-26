@@ -3,13 +3,14 @@
 // { kind, at: [x, z, x, z ...], w, d, col }: their middles in metres (x east, z south), width along the eaves, length up the slope.
 //   'box'      dormer under sheet in the colour `col`: a front with windows towards the eaves, its roof runs back into the slope
 //   'gable'    dormer under a pointed roof in the colour `col`, its ridge runs level back into the slope; the wall under the point in the colour `wall`, or white
-//   'terrace'  cut into the roof: a floor, a glazed wall behind it; `over`: length of the dormer that begins at that wall, under sheet in the colour `col`
+//   'terrace'  cut into the roof: a floor, a glazed wall behind it; `over`: length of the dormer that begins at that wall, under sheet in the colour `col`; `cheek`: colour of its low sides and front, without `over` also round the glass, or white
 //   'pane'     roof window, or in the colour `col` a sheet or gangway that lies on the roof
 //   'slope'    sheet in the colour `col` over the whole slope, up to its hips and valleys; without `w` and `d`
 //   'solar'    field of solar panels, each about 1 by 1.7 m
+//   'tiles'    the tiles have the colour `col` inside `at`, there the corners of one convex outline, which may reach past the roof; the colour is drawn as it is, so darker than on a sunlit photo
 //   'stack'    chimney of brick, or rendered in the colour `col`; `up`: metres above the roof, 1 without it; `round`: 1 for a round one, like the top of a stairwell
 // `way`: [east, north], for any of them on a roof that is flat all over: which way is up
-import { DORMER, DORMER_FRONT, F_BRICK, F_RAISED, LAMELLA, PLAIN, ROOF_FLAT, ROOF_METAL } from './styles.js';
+import { DORMER, DORMER_FRONT, F_BRICK, F_RAISED, LAMELLA, PLAIN, ROOF_FLAT, ROOF_METAL, ROOF_TILE } from './styles.js';
 
 const GLASS = '#26323c', DECK = '#6d675f', RENDER = '#dcd8cf', BRICK = '#8d5a49', CELLS = '#27313d';
 const [PANE_W, PANE_H] = DORMER;
@@ -19,8 +20,9 @@ const isDormer = (kind) => kind === 'box' || kind === 'gable';
 
 /** Draws `tops` on the roof whose triangles begin at `from` in the buffer `t`; `col`: a colour to work with. */
 export function slopeWorks(t, from, tops, col, seed) {
+  for (const o of tops) if (o.kind === 'tiles') retile(t, from, o.at, col.set(o.col));
   // All places are looked up on the whole roof, before the first terrace is cut out of it.
-  const found = tops.flatMap((o) => o.at.flatMap((x, i) => i % 2 ? [] : { ...o, x, z: o.at[i + 1], s: slopeAt(t, from, x, o.at[i + 1], o.way) }));
+  const found = tops.filter((o) => o.kind !== 'tiles').flatMap((o) => o.at.flatMap((x, i) => i % 2 ? [] : { ...o, x, z: o.at[i + 1], s: slopeAt(t, from, x, o.at[i + 1], o.way) }));
   for (const o of found) if (!o.s) console.warn(`no roof under the ${o.kind} at ${o.x}, ${o.z}`);
   const works = found.filter((o) => o.s);
   for (const o of works) for (let k = 0; (o.kind === 'terrace' || isDormer(o.kind)) && k < 6; k++) { // past the eaves, or a terrace's floor would show under them: a little up the slope
@@ -35,12 +37,12 @@ export function slopeWorks(t, from, tops, col, seed) {
   }
   for (const { kind, s, w, d } of works) if (kind === 'terrace') cut(t, from, s, w, d);
   const until = t.ni;
-  for (const { kind, s, w, d, col: paint, up, over, deep, wall, round } of works) {
+  for (const { kind, s, w, d, col: paint, up, over, deep, wall, round, cheek } of works) {
     if (kind === 'stack') stack(t, s, w, d, up ?? 1, col.set(paint ?? BRICK), !paint, seed, round);
     else if (kind === 'pane') { t.setColor(col.set(paint ?? GLASS)); t.setFac(ROOF_METAL, seed, 0, 0); lying(t, s, w, d, 0.07); }
     else if (kind === 'slope') { t.setColor(col.set(paint)); t.setFac(ROOF_METAL, seed, 0, 0); clad(t, from, until, s, 0.05); }
     else if (kind === 'solar') solar(t, s, w, d, col, seed);
-    else if (kind === 'terrace') terrace(t, s, w, d, over ?? 0, deep, col, paint, seed);
+    else if (kind === 'terrace') terrace(t, s, w, d, over ?? 0, deep, col, paint, seed, cheek ?? RENDER);
     else if (kind === 'gable') gable(t, s, w, d, deep, col, paint, wall, seed);
     else {
       glazed(t, s, w, -d / 2, s.y - s.g * d / 2, rise(s, d), col.set(paint), seed);
@@ -204,11 +206,11 @@ function gable(t, s, w, d, deep, col, paint, wall = RENDER, seed) {
   face(t, s, [[-a - lip, end, up], [-a - lip, f, h(f, low) + up], [0, f, h(f, top) + up], [0, -v, up]], [-pitch / l, 1 / l, 0], [run[1], run[0], run[3], run[2]]);
 }
 
-function terrace(t, s, w, d, over, deep, col, paint, seed) {
+function terrace(t, s, w, d, over, deep, col, paint, seed, cheek) {
   const a = w / 2, b = d / 2, sunk = 0.35, floor = s.y - s.g * b - sunk, high = s.g * d + sunk, h = (v) => floor - s.y - s.g * v; // from the roof down to its floor
   t.setColor(col.set(DECK)); t.setFac(ROOF_FLAT, seed, 0, 0);
   face(t, s, [[-a, -b, h(-b)], [a, -b, h(-b)], [a, b, h(b)], [-a, b, h(b)]], [0, 1, 0], [[0, 0], [w, 0], [w, d], [0, d]]);
-  t.setColor(col.set(RENDER)); t.setFac(SMOOTH, seed, 1, F_RAISED);
+  t.setColor(col.set(cheek)); t.setFac(SMOOTH, seed, 1, F_RAISED);
   face(t, s, [[-a, -b, h(-b)], [-a, b, h(b)], [-a, b, 0], [-a, -b, 0]], [1, 0, 0], [[0, 0], [d, 0], [d, high], [0, sunk]], d, high);
   face(t, s, [[a, b, h(b)], [a, -b, h(-b)], [a, -b, 0], [a, b, 0]], [-1, 0, 0], [[0, 0], [d, 0], [d, sunk], [0, high]], d, high);
   face(t, s, [[a, -b, h(-b)], [-a, -b, h(-b)], [-a, -b, 0], [a, -b, 0]], [0, 0, 1], [[0, 0], [w, 0], [w, sunk], [0, sunk]], w, sunk);
@@ -230,24 +232,45 @@ function stack(t, s, w, d, up, col, brick, seed, round) {
   face(t, s, c.map(([u, v]) => [u, v, top(v)]), [0, 1, 0], c.map(([u, v]) => [u / w + 0.5, v / d + 0.5]), 1, 1);
 }
 
-/** Takes the rectangle w by d round the middle of `s` out of the roof's triangles: each one that it touches is replaced by what is left of it. */
+/** Takes the rectangle w by d round the middle of `s` out of the roof's triangles. */
 function cut(t, from, s, w, d) {
-  const until = t.ni;
   const inside = (i, side) => { // metres that corner i lies within one of the four sides
     const x = t.pos[i * 3] - s.x, z = t.pos[i * 3 + 2] - s.z, u = x * s.along[0] + z * s.along[1], v = x * s.up[0] + z * s.up[1];
     return [w / 2 - u, w / 2 + u, d / 2 - v, d / 2 + v][side];
   };
+  carve(t, from, 4, inside);
+}
+
+/** Gives the tiles inside the convex outline `at` the colour `paint`. */
+function retile(t, from, at, paint) {
+  const corners = at.length / 2, turn = Math.sign(at.reduce((sum, v, i) => sum + (i % 2 ? -v * at[(i + 1) % at.length] : v * at[(i + 3) % at.length]), 0));
+  const inside = (i, side) => {
+    const [ax, az, bx, bz] = [0, 1, 2, 3].map((k) => at[(side * 2 + k) % at.length]);
+    return turn * ((bx - ax) * (t.pos[i * 3 + 2] - az) - (bz - az) * (t.pos[i * 3] - ax));
+  };
+  t.setColor(paint);
+  carve(t, from, corners, inside, (i) => (t.fac[i] & 255) === ROOF_TILE, (left) => {
+    const own = left.map((i) => { const m = between(t, i, i, 0); t.col[m] = t.c; return m; });
+    for (let k = 2; k < own.length; k++) t.tri(own[0], own[k - 1], own[k]);
+  });
+}
+
+/** Cuts an area with `sides` sides out of the roof's triangles: each one that it touches is replaced by what is left of it, and `take` gets the corners of the piece inside. `inside(i, side)`: is corner i within that side, then above 0. */
+function carve(t, from, sides, inside, wanted = () => true, take = () => {}) {
+  const until = t.ni;
   for (let i = from; i < until; i += 3) {
+    if (!wanted(t.idx[i])) continue;
     let left = [t.idx[i], t.idx[i + 1], t.idx[i + 2]];
     const pieces = [];
-    for (let side = 0; side < 4 && left.length > 2; side++) {
+    for (let side = 0; side < sides && left.length > 2; side++) {
       const parts = split(t, left, (k) => inside(k, side));
       if (parts.out.length > 2) pieces.push(parts.out);
       left = parts.in;
     }
-    if (left.length < 3) continue; // it does not reach into the rectangle
+    if (left.length < 3) continue; // it does not reach into the area
     t.idx[i + 1] = t.idx[i + 2] = t.idx[i]; // nothing to see any more
     for (const p of pieces) for (let k = 2; k < p.length; k++) t.tri(p[0], p[k - 1], p[k]);
+    take(left);
   }
 }
 

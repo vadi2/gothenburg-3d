@@ -14,7 +14,7 @@ const RED = { skin: paint('#7b3a40', 'enamel'), joint: paint('#4b1a22', 0), glas
 const BLACK = { skin: paint('#25292d', 'enamel'), joint: paint('#3a3f43', 0), glass: panes('#343d44', 0.4) };
 const BRICK = paint('#aaaaa3', 'brick'), CONCRETE = paint('#b3afa6', 'step'), FOOT = { glass: panes('#3f5458', 0.7) };
 const FELT = paint('#6d7275', 'roofing'), SEDUM = paint('#635d48', 'roofing'), DECK = paint('#85796d', 'wood'), DARK = paint('#2a2d30', 0), SHEET = paint('#6f6c62', 'copper');
-const RIBBED = paint('#2c2d30', 37), HOTRED = paint('#a03341', 'copper'), GILT = paint('#a28749', 'copper'), ROOFGLASS = paint('#2f6280', 'pane'), BAR = paint('#6fa9b3', 0), SOLAR = paint('#1f2a3a', 'enamel'), STEEL = paint('#474b4e', 0);
+const RIBBED = paint('#2c2d30', 37), HOTRED = paint('#a03341', 'copper'), GILT = paint('#a28749', 'copper'), ROOFGLASS = paint('#2f6280', 'pane'), BAR = paint('#6fa9b3', 0), SOLAR = paint('#1f2a3a', 'enamel'), STEEL = paint('#474b4e', 0), GOLD = paint('#b98a35', 'copper'), MESH = paint('#c39a48', 0), HOTEL_TOP = 37.5, HOTEL_DOOR = [-1065, 397];
 
 // Corners as the survey has them, metres east and north.
 const WING = [[-1306.4, 476.1], [-1235.3, 551.8], [-1219.5, 536.9], [-1290.5, 461.1]], TOWER = [[-1217.8, 517.4], [-1183.4, 459.1], [-1199.8, 449.4], [-1234.2, 507.7]];
@@ -36,7 +36,7 @@ export default [
   house('Uni3, the black design centre', [-1190, 418], [-1160, 418], [-1129, 437], studio),
   house('Uni3, the small black house', [-1217, 408], [-1217, 408], [-1229, 422], cube),
   house('Uni3, the brass house', [-1142, 348], [-1141, 347], [-1149, 374], beacon),
-  house('Uni3, the red hotel', [-1087, 378], [-1087, 382], [-1065, 397], hotel, (here) => ({ open: true, solids: [here(HOTEL)], tall: 37.5 })), // the map's outline lies 5 m too far south,
+  house('Uni3, the red hotel', [-1087, 378], [-1087, 382], HOTEL_DOOR, hotel, (here) => ({ open: true, solids: [here(HOTEL)], tall: 37.5 })), // the map's outline lies 5 m too far south,
 ];
 
 const pick = ([dark, lit, share], ...seed) => (hash01(seed.reduce((sum, v, i) => sum + v * [17.3, 7.9, 3.1][i], 0)) < share ? lit : dark);
@@ -185,10 +185,30 @@ function beacon(p, f, foot, here) {
     box(f, attic, H - 0.5, y, GILT, FELT);
     for (const u of k ? [0.3, 0.7] : [0.2, 0.5, 0.8]) for (const v of [0.3, 0.7]) box(f, within(attic, [u - 0.11, u + 0.11], [v - 0.14, v + 0.14]), y, y + 0.35, DARK, SOLAR);
   }
+  const red = HOTEL_TOP + p.ground(...here([HOTEL_DOOR])[0]); // the red house's heights start at its own door
+  bridge(f, here([[-1112.8, 350.1], [-1108.4, 352.5], [-1097, 358.8], [-1092.2, 361.4]]), [H + 0.14, H + 0.14, red + 0.14, red + 0.14]);
+}
+
+/** The golden footbridge from the brass house's terrace down to the red one's roof: a beam, steps, and a balustrade of mesh between tall posts, along the points `way` at the heights `ys`. */
+function bridge(f, way, ys, half = 1.1) {
+  for (const i of range(way.length - 1)) {
+    const [a, b] = [way[i], way[i + 1]], len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / len, (b[0] - a[0]) / len], N = [n[0], 0, n[1]];
+    const P = (k, d, h) => [a[0] + (b[0] - a[0]) * k + n[0] * d, ys[i] + (ys[i + 1] - ys[i]) * k + h, a[1] + (b[1] - a[1]) * k + n[1] * d];
+    const treads = Math.max(1, Math.round(Math.abs(ys[i + 1] - ys[i]) / 0.18)), rise = (ys[i + 1] - ys[i]) / treads, up = [(b[0] - a[0]) / len, 0, (b[1] - a[1]) / len].map((v) => -v * Math.sign(rise));
+    for (const k of range(treads)) { // each lies as high as its upper end, with a riser at the lower one
+      const lift = (d) => P(k / treads, d, rise < 0 ? 0 : rise), far = (d) => P((k + 1) / treads, d, rise < 0 ? -rise : 0), low = (q) => [q[0], q[1] - Math.abs(rise), q[2]], foot = rise < 0 ? far : lift;
+      f.quad(DECK, lift(-half), far(-half), far(half), lift(half), UP); if (treads > 1) f.quad(STEEL, low(foot(-half)), low(foot(half)), foot(half), foot(-half), up);
+    }
+    f.quad(STEEL, P(0, -half, -0.5), P(1, -half, -0.5), P(1, half, -0.5), P(0, half, -0.5), DOWN);
+    for (const s of [-1, 1]) for (const k of [1, -1]) f.quad(k > 0 ? GOLD : MESH, P(0, s * (half + k * 0.03), -0.5), P(1, s * (half + k * 0.03), -0.5), P(1, s * (half + k * 0.03), 1.05), P(0, s * (half + k * 0.03), 1.05), N.map((v) => v * s * k));
+    for (const [k, s] of [[0, -1], [1, 1]]) if (k ? i === way.length - 2 : !i) f.quad(STEEL, P(k, -half, -0.7), P(k, half, -0.7), P(k, half, 0), P(k, -half, 0), [((b[0] - a[0]) / len) * s, 0, ((b[1] - a[1]) / len) * s]); // the two ends, down to the roofs
+    const posts = Math.max(1, Math.round(len / 1.6));
+    for (const k of range(posts + 1).slice(i ? 1 : 0)) for (const s of [-1, 1]) { const [x, y, z] = P(k / posts, s * (half + 0.08), 0); f.block(x, z, ...n, 0.12, y - 0.55, y + 1.75, 0.16, GOLD); }
+  }
 }
 
 function hotel(p, f, foot, here) {
-  const ring = here(HOTEL), H = 37.5;
+  const ring = here(HOTEL), H = HOTEL_TOP;
   block(f, ring, foot, [4.6, H], 9, 4.6, RED, [[4.5, [1.6, 2]], [2.7, [1.5, 2.1]]], { rim: HOTRED, door: { 0: 5 } });
   const attic = within(ring, [0.22, 0.95], [0.05, 0.76]);
   for (const e of edges(attic)) { wall(f, e, H - 0.5, H + 3.3, HOTRED); for (const i of range(Math.floor(e.len / 2.7))) field(f, along(e), pick(RED.glass, i, e.len), 0.5 + i * 2.7, 2.7 + i * 2.7, H + 0.3, H + 2.2, 0.04); }

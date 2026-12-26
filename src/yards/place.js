@@ -1,7 +1,7 @@
 // Where hedges and beds of shrubs stand between the houses of the suburbs: along the walls between the entrances, along
 // the paths of the estate, and in beds on its lawns. The map knows none of them; they are invented, always in the same places.
 import { isClear } from './outskirts-clear.js';
-import { Grid } from '../core/spatial.js';
+import { Grid, Table } from '../core/spatial.js';
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
 import { KUGGEN_MIDDLE } from '../core/kuggen-paving.js';
 import { KERBED, roadWidth } from '../core/road-width.js';
@@ -130,12 +130,23 @@ export function* placeRows(ctx) {
     if (ctx.blockedAt(x, z) || !(stone || wild || terrain.pavedAt(x, z) < 0.45 || onGreen(x, z)) || ctx.pitchAt?.(x, z) || (!cling && terrain.rockAt?.(x, z))) return false;
     return !byStreet(x, z, room, byWall) && !post(x, z, Math.max(0.75, room - 0.6));
   };
-  const taken = new Grid(6);
-  const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => (q[0] - x) ** 2 + (q[1] - z) ** 2 < r * r);
-  const hedged = (x, z, r, any) => taken.near(x, z, r).some((q) => (any ? q[2] : q[2] === 'hedge' || q[2] === 'shrubs') && Math.hypot(q[0] - x, q[1] - z) < r);
+  const taken = new Table(6, 3); // x, z and what stands there: its place in `kinds`, 0 where only nothing may grow
+  taken.kinds = ['', 'hedge', 'shrubs'];
+  const spot = (x, z, kind) => {
+    if (!taken.kinds.includes(kind)) taken.kinds.push(kind);
+    taken.add(x, z, taken.kinds.indexOf(kind));
+  };
+  const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => (taken.data[q] - x) ** 2 + (taken.data[q + 1] - z) ** 2 < r * r);
+  const hedged = (x, z, r, any) => {
+    const { data: spots, kinds } = taken;
+    return taken.near(x, z, r).some((q) => {
+      const kind = kinds[spots[q + 2]];
+      return (any ? kind : kind === 'hedge' || kind === 'shrubs') && Math.hypot(spots[q] - x, spots[q + 1] - z) < r;
+    });
+  };
   const add = (x, z, dx, dz, len, kind, sort, luck, h) => {
     const many = Math.max(1, Math.ceil(len / 0.8)); // from end to end
-    for (let i = 0; i <= many; i++) { const a = (i / many - 0.5) * len, p = [x + dx * a, z + dz * a, kind]; taken.insert(p, p[0], p[1], p[0], p[1]); }
+    for (let i = 0; i <= many; i++) { const a = (i / many - 0.5) * len; spot(x + dx * a, z + dz * a, kind); }
     const row = { x, z, rot: Math.atan2(dx, dz), len, kind, luck, h };
     rows.push(row);
     count[sort]++;
@@ -167,7 +178,7 @@ export function* placeRows(ctx) {
   const open = new Grid(8);
   for (const w of ways) open.insert(w, ...w, ...w);
   const surveyed = yield* placeSurveyed(ctx, { ...data['plot-edges'], ...TRACED }, { add, doors: { near: (x, z, r) => [...doors.near(x, z, r), ...open.near(x, z, r)] }, post, onTrack, byShop });
-  const occupy = (x, z) => taken.insert([x, z], x, z, x, z);
+  const occupy = (x, z) => taken.add(x, z, 0);
   const steps = yield* placeSteps(ctx, data['garden-steps'], { doors, onTrack, post, edges: rows, occupy });
   count.stairs = steps.count;
   for (const [x, z] of ways) doors.insert([x, z], x - DOOR, z - DOOR, x + DOOR, z + DOOR); // only now: a stair may lead to a shop
@@ -213,7 +224,7 @@ export function* placeRows(ctx) {
     crowded, surveyed, add, skip: (x, z) => others(x, z) && !drives.read(x, z) && !(z < OTHERS[0][3] && surveyed(x, z)),
     far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
   });
-  yield* openGates(plots.villas, rows, taken, doors);
+  yield* openGates(plots.villas, rows, taken, doors, spot);
   const trunk = (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r);
   const gardens = yield* placeGardens(ctx, plots, { along, add, crowded, hedged, free, rows, lawn, trunk, occupy });
   gardens.path.push(...shopSlabs);
@@ -331,8 +342,8 @@ export function* placeRows(ctx) {
     }
   }
 
-  // Beds with a rim where a yard is paved.
-  const sites = data.landuse.landuse.filter((l) => l.c === 'construction' || l.c === 'brownfield').map((l) => { const ring = flatToXZArray(l.r[0]); return { ring, b: ringBounds(ring) }; });
+  // Beds with a rim where a yard is paved, but none on a building site or in a railway yard (pipeline/rail_yards.py).
+  const sites = data.landuse.landuse.filter((l) => l.c === 'construction' || l.c === 'brownfield' || l.yard === 24).map((l) => { const ring = flatToXZArray(l.r[0]); return { ring, b: ringBounds(ring) }; });
   const onSite = (x, z) => sites.some(({ ring, b }) => x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, ring));
   const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z) && !onSite(x, z), crowded, add, skip: (x, z) => ctx.indoors?.(x, z) || x > MARKET[0] && x < MARKET[2] && z > MARKET[1] && z < MARKET[3] || Math.hypot(x - KUGGEN_MIDDLE[0], z - KUGGEN_MIDDLE[1]) < 55 }); // photos show none round Kuggen
   return { rows, count, gardens, planters, rocks, steps: steps.rows };

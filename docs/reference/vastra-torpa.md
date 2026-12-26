@@ -30,7 +30,7 @@ For `torpa-hospital.js`, `torpa-school.js` and `pipeline/blocks/torpa_hospital_o
 - **The hospital for lung diseases, 3986,-695 to 4066,-729.** Most of it built 1911 to 1913 to drawings by E. Torulf, partly paid from Sven Renström's fund: the main building of stone, the smaller houses
   of wood, in a large park ([Göteborgs stadsmuseum](https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_2_del_1.pdf), part II, page 79). From the base map: outlines and the height of the eaves of
   its nine parts. From [A]: orange tiles, a gabled head in the west and hipped ones, a long gabled wing, dormers, terraces on the ground floor, low houses under red sheet. The gables across the roofs are where [A] shows them; their widths are read off to about a metre.
-- **The office with the glass roof, 3972,-1919 to 4027,-1905.** From the base map: six parts and their eaves. From [A]: dark grey hipped sheet roofs (the wide middle is flat inside its slopes in the game), a square pyramid of glass and a small pointed one between the wings; how high they are is guessed.
+- **The office with the glass roof, 3972,-1919 to 4027,-1905.** From the base map: five parts and their eaves; the head in the east and the wings by the court are one roof with valleys between them, as on [A]. From [A]: dark grey hipped sheet roofs (the wide middle is flat inside its slopes in the game), a square pyramid of glass and a small pointed one between the wings; how high they are is guessed. Ten roof windows towards the railway and six on the eastern head, places from [A] to about half a metre.
 - **The curved school, 4156,-1019 to 4186,-1055.** From [A]: the entrances are in the yard, in two blocks that step forward. The terrain is 1.5 m above the first floor there and 2 m below it at the road.
 - The colour of the render of all three is a reading of thin pale edges in [A].
 - The dark hall at 3925,-1626 is the back of the works in front of it, on the edge of a wood: no door and no path shows from above, so it has none.
@@ -52,7 +52,8 @@ For `torpa_north_works.py`, `torpa_crescent.py`, `bjorkekarr_villas.py`, `missin
 - **North of it:** the pale store 3734,-2471 and three small houses, outlines and eaves from the base map, colours from [A].
 - **The curved house, 2979,-2088.** Base map: outline, eaves 6.4 m. [A]: three parts, the middle one higher (2.6 m by its shadow).
 - **Six villas, 4437 to 4503, -935 to -855.** Base map: house and annex, every corner and eaves. [A]: tiles in orange, one yellow-brown; dark felt on the annexes.
-- **Two tall blocks, 4142,-784 and 4171,-754.** [A]: three and four fields of solar cells and balconies along the south-eastern side.
+- **Two tall blocks, 4142,-784 and 4171,-754.** [A]: three and four fields of solar panels of about 6 by 4 m on the south-eastern slopes, and along those eaves a strip of dark, gridded pieces between pale ones over the top balconies. A red double chimney behind the ridge at each north-eastern end; its height is a guess.
+  Between the houses cars turn on asphalt round a round shed, 8 m across under dark felt, at 4149,-760. The shed's height (3.2 m) and its brown boards are guesses, and so is what the strip along the eaves is made of.
 
 ## Yards, fences and the ball court
 All from [A] of 2025, read off to about a metre, unless it says something else.
@@ -109,8 +110,23 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 ## Two roofs that were flat
 Both seen from above in the city's photo of 2025: the bent home at 4316,-1246 has a ridge under pale green sheet, and so has the old stable at 3935,-471, which is grey there and darker in the game. How steep they are is guessed.
 
+## Garage, panels and a canopy
+- The villa at 4454,-1253 has a low garage at its north-eastern corner, both by the survey (eaves 3.4 and 2.4 m). The garage door towards the drive is a guess.
+- Solar panels on that villa, on 4236,-1399 and on the long house 4409,-1198: from the photo of 2025, to about half a metre.
+- The red offices at 2498,-1930 have a red roof on the yard side at 2504,-1944, 15 m long. The survey has it as a canopy, 4.6 m up; that it stands on plain posts is a guess.
+- The felt of the pair of flats at 4300,-985 is lighter now, by the photo.
+
+## Asphalt between the white rows (3846 to 4070, -1107 to -970) and the small car park at 4066,-885
+Photo of 2025: asphalt from wall to wall between three pairs of rows, with 116 bays along the eastern walls, some of them between beds. The low walls and hedges of those beds are the survey's. At the northern end of Qvidingsgatan (4064,-1090) the game's street is 6.5 m wide,
+so the bays there are 4.4 m deep and stand at the wall. Two rows of six bays below the bend at 4066,-885. How many cars stand there is by chance.
+Left out: cars along the kerb on the other side between the trees (3995,-1090 to 3955,-1028), and the lines of the crossed-out bays at 3855,-980.
+
+## Panels on five houses, five yards and a car park
+Photo of 2025, places to about half a metre: solar panels along the bent home at 3973,-1522 and the straight one at 4000,-1515, on four wings of the home at 4349,-1199, and on both slopes of the villas at 4092,-1412 and 4081,-1377; what sheet or felt lies between them is not seen. The heights of the two villas' chimneys are guesses.
+Asphalt: the drive along the bent block at 4215,-920, the ground by the street at 4085,-930 (a building site in the photo), the ramp at 4105,-914, the courts of two groups of homes at 3985,-1500 and 4395,-1215, and a car park with rows of six and five bays at 3884,-1423 (eight and five in the photo: the game's lane into it lies where the last two are). The pale deck behind the row at 4113,-930 is not in the game.
+A white awning, about 6 by 3 m, on the terrace of the home at 4119,-1242; its height (2.7 m) is a guess. No house stands on the lawns at 4485,-925 and 4120,-1238, where a box of the distance did.
+
 ## Not done
-- The solar panels on the bent home, 3972,-1520: the game lays them only on a straight roof.
 - Yellow-brown chimneys instead of red ones, the course of slanted bricks under the eaves, the stone round the shops and the arcade on the square.
 
 ## Asphalt round the works and the flats by the railway (4000 to 4250, -1995 to -1850)

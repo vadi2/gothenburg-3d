@@ -58,7 +58,7 @@ export default {
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
     surface('paths', 'if (vColor.r > 0.44) diffuseColor.rgb *= laid(diffuseColor.rgb); else diffuseColor.rgb = footpath(diffuseColor.rgb);');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
-    surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (abs(vColor.r - 0.95) < 0.02) diffuseColor.rgb = crushedYard(); else if (abs(vColor.r - 0.913) < 0.012) diffuseColor.rgb = clearedLand(vColor.b); else if (vColor.r > 0.84) diffuseColor.rgb = court(diffuseColor.rgb); else if (vColor.r > 0.75) diffuseColor.rgb = yard(); else if (vColor.b > 0.25 && vColor.r < 0.65) diffuseColor.rgb *= laid(diffuseColor.rgb);');
+    surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (abs(vColor.r - 0.95) < 0.02) diffuseColor.rgb = crushedYard(); else if (abs(vColor.r - 0.913) < 0.012) diffuseColor.rgb = clearedLand(vColor.b); else if (vColor.r > 0.84) diffuseColor.rgb = court(diffuseColor.rgb); else if (vColor.r > 0.75) diffuseColor.rgb = yard(vColor.b); else if (vColor.b > 0.25 && vColor.r < 0.65) diffuseColor.rgb *= laid(diffuseColor.rgb);');
     // Rail heads are polished by the wheels; the colours come from roads.js.
     // Near the camera street-wear.js lays tram rails with a head and a groove, bent through the curves: the plain ones of roads.js make way.
     const laid = (ctx.railsLaid = { value: 0 }); // metres around the camera; street-details.js knows
@@ -279,6 +279,9 @@ const COMMON = (deep) => /* glsl */`
       // Here and there a rusty stone or one that is nearly black.
       colour *= mix(vec3(1.0), mix(vec3(1.0), vec3(1.1, 0.96, 0.88), smoothstep(0.62, 0.7, mixed.y)) * (1.0 - 0.24 * smoothstep(0.66, 0.78, mixed.z)), 1.0 - smoothstep(0.02, 0.08, fwidth(vStreet.x) + fwidth(vStreet.y)));
       slabs = vec3(0.36, 0.35, 0.335);
+    } else { // all other squares: grey granite with some pink, in the sun #aaa095 (docs/reference/browser-finds.md), hardly paler than old asphalt
+      colour = mix(vec3(0.216, 0.202, 0.186), vec3(0.28, 0.246, 0.217), texture2D(noise, at * 1.1).x);
+      slabs = vec3(0.34, 0.33, 0.315);
     }
     // Rows laid by hand wander: up to 9 cm to either side within some metres. The slabs between them lie straight.
     vec2 rows = dark ? at : at + vec2(0.0, 0.024 * sin(at.x * 1.7 + 2.0 * sin(at.y * 0.23)) + 0.013 * sin(at.x * 3.1 + at.y * 0.4));
@@ -348,11 +351,13 @@ const COMMON = (deep) => /* glsl */`
     vec3 sand = mix(vec3(0.2, 0.16, 0.108), vec3(0.3, 0.25, 0.172), smoothstep(0.3, 0.7, 0.6 * mid.x + 0.4 * fine.y)) * (0.85 + 0.3 * far.z);
     return mix(sand, vec3(0.15, 0.22, 0.07), green);
   }
-  // Pink-beige gravel of a yard, raked and trodden, a little darker where it stays damp.
-  vec3 yard() {
+  // Gravel of a yard, raked and trodden, a little darker where it stays damp: pink-beige, or grey.
+  vec3 yard(float reddish) {
     vec3 grain = asphalt(0.0, 2);
     vec4 far = textureLod(noise, vStreet * 0.013, 0.0), mid = textureLod(noise, vStreet * 0.06, 0.0);
-    return mix(vec3(0.4, 0.3, 0.22), vec3(0.56, 0.43, 0.325), smoothstep(0.3, 0.65, 0.65 * far.x + 0.35 * mid.y)) * (0.42 + 0.6 * grain) * (0.92 + 0.16 * mid.z);
+    bool pink = reddish > 0.3;
+    vec3 damp = pink ? vec3(0.4, 0.3, 0.22) : vec3(0.255, 0.235, 0.205), dry = pink ? vec3(0.56, 0.43, 0.325) : vec3(0.36, 0.335, 0.295);
+    return mix(damp, dry, smoothstep(0.3, 0.65, 0.65 * far.x + 0.35 * mid.y)) * (0.42 + 0.6 * grain) * (0.92 + 0.16 * mid.z);
   }
   // A courtyard among old houses: trodden gravel, grey-brown, damp and mossy in places, or setts with grit over them.
   vec3 court(vec3 code) {
@@ -377,6 +382,7 @@ const COMMON = (deep) => /* glsl */`
     float wet = smoothstep(0.52, 0.76, 0.6 * far.y + 0.3 * mid.z + 0.1 * fine.y), driven = smoothstep(0.32, 0.7, 0.55 * mid.x + 0.45 * far.x);
     vec3 c = reddish > 0.3 ? mix(vec3(0.262, 0.207, 0.176), vec3(0.318, 0.258, 0.225), driven) : mix(vec3(0.215, 0.205, 0.188), vec3(0.262, 0.253, 0.236), driven);
     c *= (0.4 + 0.62 * asphalt(0.0, 2)) * (0.84 + 0.3 * fine.x) * (1.0 - 0.3 * wet);
+    if (reddish < 0.15) c *= 0.72; // between railway tracks: two thirds as bright as a street in the sun, on the aerial photo
     float weeds = smoothstep(0.6, 0.7, 0.5 * far.w + 0.3 * mid.w + 0.2 * fine.z) * smoothstep(0.4, 0.6, fine.w);
     return mix(c, vec3(0.16, 0.165, 0.075) * (0.7 + 0.6 * fine.z), 0.6 * weeds * (1.0 - driven));
   }

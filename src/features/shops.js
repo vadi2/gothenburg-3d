@@ -4,9 +4,10 @@ import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { isMeasured } from '../buildings/classify.js';
 import { LOOKS } from '../buildings/suburbs.js';
+import { canopyOver, shopWall } from '../buildings/districts/shopfront.js';
 import { WALL } from '../buildings/styles.js';
 import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
-import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, KNOWN } from './shops/catalog.js';
+import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, HUNG, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
@@ -39,6 +40,9 @@ const VISIBLE = 500;       // metres; tiles further than this from the camera ar
 const REACH = 32;          // how far a place may be from its facade
 const CENTRE = [80, 420];   // the shopping streets inside the moat; Haga and Avenyn are within a kilometre
 const FRONTAGE = 20;       // how far from its centre line a shopping street gets extra shops
+// Trades that keep each other company. Two of any other in one row, such as two pharmacies, look like a mistake, and the map sometimes has one shop under two names.
+const SIDE_BY_SIDE = new Set(['restaurang', 'bar', 'kafe', 'mode', 'frisor', 'second', 'galleri', 'kontor', 'livs']);
+const GLAZED = { torgRow: '#d3c8b0', torgRowAcross: '#d3c8b0' }; // looks of houses with glass from end to end on the ground floor, and the colour of the band over it: Guldhedstorget
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
   'hut', 'church', 'cathedral', 'chapel', 'mosque', 'synagogue', 'school', 'kindergarten', 'hospital', 'greenhouse', 'roof', 'parking', 'stadium', 'bridge', 'religious', 'university', 'college', 'library']);
@@ -246,6 +250,9 @@ export default {
     let gateways = null, atlas = null, mapped = null; // mapped: where trees will stand
     const seating = (ctx.seating = { done: false }); // street-details.js waits for this: bins and racks go round the tables
     let matching = (function* () {
+      let built = !ctx.buildings?.ready;
+      ctx.buildings?.ready?.then(() => { built = true; }, () => { built = true; });
+      while (!built) yield true; // the extruder's worker knows what hangs before its walls, and where their windows are
       while (ctx.outskirtsComing) yield true; // no shopfront against a house just beyond the map
       const shops = yield* placeShops(ctx, places, buildings, segments, (b) => gateways.get(b)?.runs);
       yield* planTerraces(ctx, shops, mapped);
@@ -262,8 +269,8 @@ export default {
       yield* furnishYards(ctx, yardWood);
       yield;
       hangFlags(ctx, segments);
-      yield* endFronts(ctx, shops);
-      ctx.buildings?.ready?.then(() => hangLights(ctx)); // the houses are built by then, or soon will be
+      endFronts(ctx, shops);
+      ctx.buildings?.ready?.then(() => hangLights(ctx)); // not if they could not be built
       return shops;
     })();
     // Cinematic: gloss paint and metal reflect the real sky. Standard keeps a cheap hint of it.
@@ -592,8 +599,9 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     }
     return false;
   };
-  const sameNextDoor = (s, type) => {
-    for (const o of opened.near(s.x, s.z, 14)) if (o.type === type && Math.hypot(o.x - s.x, o.z - s.z) < 14) return true;
+  /** Is there a shop of this trade within 14 m? inRow: only one that faces the same way counts, none across the street or inside the house. */
+  const sameNextDoor = (s, type, inRow = false) => {
+    for (const o of opened.near(s.x, s.z, 14)) if (o.type === type && Math.hypot(o.x - s.x, o.z - s.z) < 14 && (!inRow || (!o.indoor && s.nx * o.nx + s.nz * o.nz > 0.7))) return true;
     return false;
   };
   // Which window drawing: a stable pick, but not one that a shop next door already shows.
@@ -621,7 +629,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       if (dmin > far) { far = dmin; pickIdx = idx; }
       if (dmin > 400) break;
     }
-    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, flush: best.flush ?? null, b: best.b, room: best.street.room, calm: best.street.calm, indoor: best.indoor, dry: !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
+    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, flush: best.flush ?? null, glazed: best.glazed, hall: best.hall ?? null, b: best.b, room: best.street.room, calm: best.street.calm, indoor: best.indoor, dry: !!best.hall || !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
       type, nameIdx: pickIdx, name: names[pickIdx], seed, look: lookFor(best, TYPES[type].front, seed), paint };
     mine.push(shop); shops.push(shop);
     opened.insert(shop, best.x, best.z, best.x, best.z);
@@ -649,7 +657,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       const cost = d + s.street.penalty;
       if (cost < bc) { bc = cost; best = s; }
     }
-    if (!best) continue;
+    if (!best || (!SIDE_BY_SIDE.has(p.type) && sameNextDoor(best, p.type, true))) continue;
     open(best, p.type, p.i, p.paint);
   }
 
@@ -684,10 +692,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
 }
 
 /** Fills in `top`, how high each front of its own goes: up to the bare wall between two rows of windows of the house, which the extruder's worker knows. */
-function* endFronts(ctx, shops) {
-  let built = !ctx.buildings?.ready;
-  ctx.buildings?.ready?.then(() => { built = true; }, () => { built = true; });
-  while (!built) yield true;
+function endFronts(ctx, shops) {
   const { data, walls } = ctx.buildings ?? {};
   const at = new Map(walls ? data.map((b, i) => [b, i * WALL]) : []); // without the list all fronts are of one height
   for (const s of shops) {
@@ -695,6 +700,7 @@ function* endFronts(ctx, shops) {
     delete s.b; // nobody else needs the house, and tests copy the list
     if (s.house || i === undefined) continue;
     const drawn = walls.subarray(i, i + WALL), most = Math.max(FRONT, s.head - 0.15);
+    if (s.hall) { s.top = Math.max(LOWEST, drawn[0] + canopyOver(s.hall, drawn[1]) - s.y - 0.03); continue; } // the name under the canopy
     if (!drawn[4]) continue;
     s.top = s.clad ? clearTop(drawn, s.y, crownOf(s), FRONT, most) : clearTop(drawn, s.y, FRONT, s.terrace ? 3.3 : LOWEST, s.dry ? FRONT : Math.min(HIGHEST, most)); // the roof of a terrace begins at 2.72 m; under a canopy a higher board would be out of sight
   }
@@ -717,9 +723,9 @@ function clearSteps(buildings, shops) {
 
 const NARROWEST = 3.7, WIDEST = 7; // m, a front
 /** Fronts side by side from `from` to `to` metres along a wall, as [middle, width]. */
-function evenly(from, to) {
-  const l = to - from - 0.6, cnt = Math.max(1, Math.round(l / SLOT)), pitch = l / cnt, w = Math.min(WIDEST, pitch - 0.3);
-  return w < NARROWEST ? [] : Array.from({ length: cnt }, (_, j) => [from + 0.3 + pitch * (j + 0.5), w]);
+function evenly(from, to, gap = 0.3) {
+  const l = to - from - 2 * gap, cnt = Math.max(1, Math.round(l / SLOT)), pitch = l / cnt, w = Math.min(WIDEST, pitch - gap);
+  return w < NARROWEST ? [] : Array.from({ length: cnt }, (_, j) => [from + gap + pitch * (j + 0.5), w]);
 }
 /** The same, each in front of whole bays of windows, `gap` metres apart, so that none cuts a window in two. Null where that leaves no room for one. */
 function wholeBays(from, to, len, bay, gap) {
@@ -741,9 +747,10 @@ function facadeSlots(ctx, { b }, runs) {
   const f = b.r[0], n = f.length / 2, out = [];
   const ring = new Float64Array(f.length);
   for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
-  const hung = balconiesOf(b);
-  for (let q = 0; q < (b.doors?.length ?? 0); q += 2) hung.push([b.doors[q], b.doors[q + 1], DOOR]);
-  const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b);
+  const hung = [...balconiesOf(b), ...ctx.buildings?.hung?.get(b) ?? []];
+  const doors = b.doors ?? b.pathDoors ?? []; // as in extrude.js
+  for (let q = 0; q < doors.length; q += 2) hung.push([doors[q], doors[q + 1], DOOR]);
+  const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b), glazed = GLAZED[b.look], { shop: hall, front: glass } = LOOKS[b.look] ?? {};
   for (let i = 0; i < n; i++) {
     const k = (i + 1) % n;
     const ax = ring[2 * i], az = ring[2 * i + 1], dx = ring[2 * k] - ax, dz = ring[2 * k + 1] - az;
@@ -752,6 +759,7 @@ function facadeSlots(ctx, { b }, runs) {
     const tx = dx / len, tz = dz / len;
     let nx = tz, nz = -tx;
     if (pointInRing(ax + dx / 2 + nx * 0.2, az + dz / 2 + nz * 0.2, ring)) { nx = -nx; nz = -nz; }
+    if (glass && len >= 7 && nx * glass.to[0] - nz * glass.to[1] >= 0.85) continue; // a front of glass stands before this wall, see extrude.js
     // Balconies hang at sign height, streets run through gateways and people live behind the doors, so shops go in the stretches of wall between them.
     const taken = [];
     for (const [px, pz, half] of hung) {
@@ -759,6 +767,8 @@ function facadeSlots(ctx, { b }, runs) {
       if (Math.abs((px - ax) * nx + (pz - az) * nz) < 1 && at > -half && at < len + half) taken.push([at - half, at + half]);
     }
     if (runs?.length) for (const [s0, s1] of wallOpenings(runs, ax, az, ax + dx, az + dz)) taken.push([s0 * len - 0.2, s1 * len + 0.2]);
+    const canopy = hall && shopWall(hall, len, nx, nz); // over the whole wall, with portals that stand out from it
+    if (canopy) taken.push([0, canopy.from - 0.3], ...canopy.portals.map((m) => [m - canopy.wide / 2 - 0.2, m + canopy.wide / 2 + 0.2]), [canopy.to + 0.3, len]);
     const wall = house?.wall(ax, az, ax + dx, az + dz);
     if (wall) { // two or three windows of the house each
       const { bays, bw, door } = wall, side = tx * nz - tz * nx > 0 ? 1 : -1, free = (k) => k < bays && !taken.some((g) => g[0] < (k + 1) * bw && g[1] > k * bw);
@@ -777,11 +787,11 @@ function facadeSlots(ctx, { b }, runs) {
     }
     let from = 0;
     for (const [b0, b1] of [...taken.sort((p, q) => p[0] - q[0]), [len, len]]) {
-      const fronts = wholeBays(from, b0, len, bay, clad ? 0.3 : 0.5) ?? evenly(from, b0), cnt = fronts.length;
+      const fronts = glazed ? evenly(from, b0, 0.1) : wholeBays(from, b0, len, bay, clad ? 0.3 : 0.5) ?? evenly(from, b0), cnt = fronts.length;
       const plain = clad && clad.kind !== 'metal' && cnt > 2 ? Math.floor(hash01('p' + (ax + from)) * 4) : 9; // every fourth stretch stays the house's own wall
       fronts.forEach(([s, w], j) => {
         if (j % 4 === plain || (cnt === 3 && plain === 3 && j === 1)) return;
-        out.push({ x: ax + tx * s, z: az + tz * s, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null, b, clad, flush });
+        out.push({ x: ax + tx * s, z: az + tz * s, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null, b, clad, flush, glazed, hall: canopy ? hall : null });
       });
       from = Math.max(from, b1);
     }
@@ -828,7 +838,8 @@ function streetSide(ctx, s, e) {
   const mid = s.y - ctx.heightAt(s.x + s.nx * 0.6, s.z + s.nz * 0.6); // the ground may dip or rise between the two corners
   if (s.drop > 1.2 || mid > 0.95 || mid < -0.55 || s.head < 3.7) return { ok: false }; // too steep, or the sign would stick up past the eaves
   const ox = s.nz * s.w * 0.45, oz = -s.nx * s.w * 0.45;
-  for (const [k, d] of [[0, 2.2], [0, 0.7], [1, 0.7], [-1, 0.7]]) // the second: a ramp to the house door
+  if (HUNG.some(([x, z]) => Math.hypot(x - s.x, z - s.z) < 3)) return { ok: false };
+  for (const [k, d] of [[0, 2.2], [0, 0.3], [0, 0.7], [1, 0.7], [-1, 0.7]]) // the second: another house right against the wall; the third: a ramp to the house door
     if (ctx.blockedAt(s.x + s.nx * d + ox * k, s.z + s.nz * d + oz * k)) return { ok: false };
   const r = ctx.nearestRoad(s.x + s.nx * 2, s.z + s.nz * 2, 18, (g) => g.level >= 0 && g.cls !== 'motorway' && g.cls !== 'trunk');
   if (!r) return { ok: false };
@@ -1008,10 +1019,10 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
     return;
   }
   const scheme = s.clad, clad = scheme?.color, metal = scheme?.kind === 'metal', SKIN = metal ? METAL : scheme?.kind === 'timber' ? BOARD : STONE;
-  const style = metal || s.indoor || s.flush !== null ? SLIM : clad ? PIERS : frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
+  const style = metal || s.indoor || s.hall || s.flush !== null ? SLIM : clad ? PIERS : frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
   t.fit = panes.fit = letters.fit = clad ? null : fitTo(s.top ?? FRONT);
   const crown = clad ? s.top ?? Math.max(FRONT, crownOf(s)) : FRONT, tall = crown > 4.5, lift = tall ? 0 : Math.min(0.5, (crown - 3.46) / 2);
-  const frame = metal ? (clad === '#2c2f32' ? '#7f8587' : '#26292c') : SKIN === BOARD ? clad : slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = clad ? 0.22 : slim ? 0.13 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out
+  const frame = metal ? (clad === '#2c2f32' ? '#7f8587' : '#26292c') : SKIN === BOARD ? clad : s.glazed ? '#4c4238' : slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = clad ? 0.22 : slim ? 0.13 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out
 
   // Window and door, mirrored half of the time. On a slope the door is at the upper end, where you can walk in.
   const f = atlas.fronts[s.look], plain = isPlain(s), room = (plain ? 1 : -1) * (s.w + 100 * group + (s.indoor ? 1000 : 0)); // the pane's vertex shader takes it apart
@@ -1086,9 +1097,9 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
     if (scheme.canopy && !s.dry) { t.k = METAL; t.box(-hw - 0.15, hw + 0.15, crown, crown + 0.16, 0, 1.35, '#8f9290'); }
     else t.box(-hw - 0.15, hw + 0.15, crown, crown + 0.1, 0, metal ? 0.22 : 0.28, clad);
     t.k = BOARD; t.box(-signW - 0.03, signW + 0.03, 3.11 + lift - signH, 3.15 + lift + signH, 0.2, face + 0.015, T.bg, false, late);
-  } else if (s.flush !== null && Math.abs(s.flush - s.y) < 0.35 && h('sb') < 0.55) { // a shallow box on the wall, no longer than the name; it hides nothing, so only where no window of the house comes up behind it
+  } else if (!s.glazed && s.flush !== null && Math.abs(s.flush - s.y) < 0.35 && h('sb') < 0.55) { // a shallow box on the wall, no longer than the name; it hides nothing, so only where no window of the house comes up behind it
     t.box(-signW - 0.03, signW + 0.03, 3.11 - signH, 3.15 + signH, 0, face, T.bg, false, late);
-  } else if (slim) t.box(-hw - 0.05, hw + 0.05, 2.8, 3.44, 0, face, T.bg, false, late);
+  } else if (slim) t.box(-hw - 0.05, hw + 0.05, 2.8, 3.44, 0, face, s.glazed ?? T.bg, false, late);
   else {
     t.box(-hw - 0.15, hw + 0.15, 2.8, 3.46, 0, face, T.bg, false, late);
     if (style === PIERS) t.k = STONE;
@@ -1121,7 +1132,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
     t.t = 0;
   }
 
-  if (h('b') < (scheme?.canopy ? 0 : clad ? 0.4 : 0.5)) hangingSign(t, s, atlas, T, late, night, h, 3.55);
+  if (h('b') < (scheme?.canopy || s.hall ? 0 : clad ? 0.4 : 0.5)) hangingSign(t, s, atlas, T, late, night, h, 3.55);
   t.fit = null;
   if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
   else pavement(stand, s, atlas, T, shuts, h);
@@ -1142,7 +1153,10 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
   const box = !s.house && h('lb') < 0.6, e = box ? 0.06 : 0.03, glow = night || 0.8 * late;
   t.k = METAL; t.box(u - 0.02, u + 0.02, y1 + 0.03, y1 + 0.08, 0, d1 + 0.08, '#232323');
   if (box) t.box(u - 0.055, u + 0.055, y0 - 0.02, y1 + 0.02, d0 - 0.02, d1 + 0.02, '#2b2c2d', true);
-  else for (const a of [-1, 1]) t.box(u + a * 0.1 - 0.018, u + a * 0.1 + 0.018, y1 + 0.03, y1 + 0.07, d0 + 0.08, d1 - 0.08, '#232323');
+  else for (const a of [-1, 1]) {
+    t.box(u + a * 0.1 - 0.018, u + a * 0.1 + 0.018, y1 + 0.03, y1 + 0.07, d0 + 0.08, d1 - 0.08, '#232323');
+    const d = a < 0 ? d0 + 0.17 : d1 - 0.17; t.box(u - 0.1, u + 0.1, y1 + 0.045, y1 + 0.065, d - 0.01, d + 0.01, '#232323'); // what holds both to the arm
+  }
   for (const a of [1, -1]) {
     const first = t.kind.length, d = a > 0 ? [d1, d0] : [d0, d1];
     t.k = 0; t.quad([[u + a * e, y0, d[0]], [u + a * e, y0, d[1]], [u + a * e, y1, d[1]], [u + a * e, y1, d[0]]], '#ffffff', ic, glow);
@@ -1178,16 +1192,18 @@ function tablesOf(s, atlas) {
     const long = longTablesOf(s, doorOf(s));
     if (long.length) return long;
   }
-  const door = s.house && (s.house.door - (s.house.n - 1) / 2) * s.house.bw, board = atlas.boards[s.type] && h('p') < 0.55; // the A-board stands in the middle
-  const n = Math.max(2, Math.floor((s.w - 2.2) / 2.15) + 1), out = [];
-  for (const d of s.room > 5.8 ? [1.55, 3.55] : [1.55]) for (let i = 0; i < n; i++) {
-    const u = -hw + 1 + ((s.w - 2.2) * i) / (n - 1);
-    if (d < 2 && ((s.house?.rise > 0.1 && Math.abs(u - door) <= 1.85) || (board && Math.abs(u + 0.1) < 1.25))) continue;
-    out.push({ u, d, third: s.room > d + 2.4 && h('t' + i + d) < 0.5 });
+  // On either side of the door, whose steps reach further, with room beside it for the A-board.
+  const door = doorOf(s), clear = s.house?.rise > 0.1 ? 0.97 : WAY + 0.1, board = hasBoard(s, atlas) ? 0.95 : 0, left = door > 0, us = [];
+  for (const [a, b] of [[-hw, door - clear - (left ? board : 0)], [door + clear + (left ? 0 : board), hw]]) {
+    const n = Math.floor((b - a - WIDE) / 2) + 1; // 2 m from one to the next, or more
+    for (let i = 0; i < n; i++) us.push(n > 1 ? a + WIDE / 2 + ((b - a - WIDE) * i) / (n - 1) : (a + b) / 2);
   }
-  return out;
+  return (s.room > 5.8 ? [1.55, 3.55] : [1.55]).flatMap((d) => us.map((u, i) => ({ u, d, third: s.room > d + 2.4 && h('t' + i + d) < 0.5 })));
 }
 const SLOPE = 0.45; // m the ground may fall along a front that has things outside; each table looks for a level spot of its own
+const WAY = 0.45, WIDE = 1.76; // m: half the way to a door that stays free, and a table with its two chairs
+/** Does the shop set out an A-board, if there is room? */
+const hasBoard = (s, atlas) => !!atlas.boards[s.type] && hash01('p' + s.seed) < 0.55;
 const CHAIR = 0.66; // m from the middle of the table to that of a chair
 
 /** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts; long tables also long, top (height of the table top) and seats; those on a terrace seats and roofed }], closing(item) 0..1, away(item) }, for the guests. */
@@ -1205,6 +1221,11 @@ function* publishTables(ctx, shops, atlas, asphalt) {
   // What things outside stand on, from the threshold: the ground often falls away from the wall, and kerbs, slabs and streets for walking lie on top of it.
   const paved = (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity, asphalt?.on(x, z) || -Infinity); // below 0 in yards, where the ground is drawn a little lower
   for (const s of shops) s.level = (u, d) => { const x = s.x + s.nz * u + s.nx * d, z = s.z - s.nx * u + s.nz * d, y = ctx.heightAt(x, z); return y + paved(x, z, y) - s.y; };
+  // The way out of every shop, also the one next door: [x, z, nx, nz] of each door.
+  const doors = new Grid(4);
+  for (const s of shops) { const u = doorOf(s), x = s.x + s.nz * u, z = s.z - s.nx * u; doors.insert([x, z, s.nx, s.nz], Math.min(x, x + s.nx * 2.4) - 1, Math.min(z, z + s.nz * 2.4) - 1, Math.max(x, x + s.nx * 2.4) + 1, Math.max(z, z + s.nz * 2.4) + 1); }
+  /** Is this spot, so many metres wide to either side, in the way of a door? */
+  const inWay = (x, z, half) => doors.at(x, z).some(([a, b, nx, nz]) => { const d = (x - a) * nx + (z - b) * nz; return d > 0 && d < 2.4 && Math.abs((x - a) * nz - (z - b) * nx) < WAY + half; });
   let turn = 0;
   for (const s of shops) {
     if (++turn % 200 === 0) yield; // 6000 shops, 50 ms
@@ -1215,7 +1236,7 @@ function* publishTables(ctx, shops, atlas, asphalt) {
       table.y = low + 0.35 * slope;
       const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
       const t = { x, y: s.y + table.y, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s), ...(long && { long, top: TOP, seats: SIX }) };
-      if (spots.some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || onAsphalt(ctx, ...at(i, j)) || ctx.bays?.on(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
+      if (spots.some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || inWay(...at(i, j), 0.22) || onAsphalt(ctx, ...at(i, j)) || ctx.bays?.on(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
       room?.add(t, parts);
       return items.push(t);
     });
@@ -1224,7 +1245,7 @@ function* publishTables(ctx, shops, atlas, asphalt) {
   const boards = [];
   for (const [i, s] of shops.entries()) {
     if (i % 500 === 499) yield;
-    placeBoard(s, atlas, room, boards, (x, z) => ctx.blockedAt(x, z) || inTree(x, z) || onAsphalt(ctx, x, z) || (streets && onTrack(streets, x, z, 0.6)));
+    placeBoard(s, atlas, room, boards, (x, z) => ctx.blockedAt(x, z) || inTree(x, z) || inWay(x, z, 0.4) || onAsphalt(ctx, x, z) || (streets && onTrack(streets, x, z, 0.6)));
   }
   yield;
   const goods = [];
@@ -1233,7 +1254,7 @@ function* publishTables(ctx, shops, atlas, asphalt) {
     s.goods = s.drop > SLOPE || s.tables.length ? [] : goodsOf(s, doorOf(s)).filter((g) => {
       const at = (i, j) => [s.x + s.nz * (g.u + i) + s.nx * (g.d + j), s.z - s.nx * (g.u + i) + s.nz * (g.d + j)], corners = [[-0.75, 0.27], [0.75, 0.27], [0, 0.27]], under = corners.map(([i, j]) => s.level(g.u + i, g.d + j));
       g.y = Math.min(...under);
-      if (Math.max(...under) - g.y > 0.12 || corners.some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.6)))) return false;
+      if (Math.max(...under) - g.y > 0.12 || corners.some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || inWay(...at(i, j), 0) || (streets && onTrack(streets, ...at(i, j), 0.6)))) return false;
       const [x, z] = at(0, 0), it = { x, z, y: s.y + g.y, rot: Math.atan2(s.nx, s.nz), group: hoursOf(s.type), shuts: shutsOf(s) };
       if (room?.fits(it, FOOT) === false) return false;
       room?.add(it, FOOT);
@@ -1257,9 +1278,9 @@ const STAND = [[-0.17, 0, 0.17, 0, 0.28]]; // the foot of an A-board
 /** Where the A-board stands, facing riders in both directions: `s.board`, if there is a spot clear of lamps, bins and tables. Joins `boards` as a thing on the ground, for ctx.posts. */
 function placeBoard(s, atlas, room, boards, taken) {
   const h = (k) => hash01(k + s.seed);
-  if (s.terrace || s.drop > SLOPE || s.room <= 1.9 || !atlas.boards[s.type] || h('p') >= 0.55) return;
-  const u0 = s.tables.length ? -0.1 : (h('pu') - 0.5) * (s.w - 1.5), d = s.house?.rise > 0.3 ? 1.75 : 1.45;
-  for (const u of [u0, u0 + 0.8, u0 - 0.8]) {
+  if (s.terrace || s.drop > SLOPE || s.room <= 1.9 || !hasBoard(s, atlas)) return;
+  const door = doorOf(s), beside = door > 0 ? door - 0.9 : door + 0.9, u0 = s.tables.length ? beside : (h('pu') - 0.5) * (s.w - 1.5), d = s.house?.rise > 0.3 ? 1.75 : 1.45;
+  for (const u of [u0, u0 + 0.8, u0 - 0.8, beside]) {
     const it = { x: s.x + s.nz * u + s.nx * d, z: s.z - s.nx * u + s.nz * d, rot: Math.atan2(s.nx, s.nz), group: hoursOf(s.type), shuts: shutsOf(s) };
     if (Math.abs(u) > s.w / 2 || taken(it.x, it.z) || room?.fits(it, STAND) === false) continue;
     // What it says: not what a board in sight says already.
@@ -1288,12 +1309,11 @@ function pavement(t, s, atlas, T, shuts, h) {
     t.quad([[u - 0.3, y, d - 0.3], [u - 0.3, y, d + 0.3], [u - 0.04, y + 0.95, d + 0.3], [u - 0.04, y + 0.95, d - 0.3]], '#ffffff', uv, 0.3);
   }
   for (const g of s.goods) drawGoods(t, g, KINDS, drum);
-  // In front of an old house the steps to the door stay clear.
-  const door = s.house && (s.house.door - (s.house.n - 1) / 2) * s.house.bw, clear = (u, r) => !s.house || Math.abs(u - door) > 1.05 + r;
   if (T.buckets && s.room > 1.2) {
-    const from = !s.house ? 0.5 - hw : door < 0 ? hw - 2.2 : -hw + 0.2;
+    // At the other end than the door; the steps up to that of an old house need more room.
+    const door = doorOf(s), clear = s.house ? 1.2 : WAY + 0.15, from = door < 0 ? hw - 2.3 : -hw + 0.3;
     for (let i = 0; i < 5; i++) {
-      if (clear(from + i * 0.5, 0.15)) bouquet(t, from + i * 0.5, s.level(from + i * 0.5, 0.45), 0.45, FLOWERS[(i + s.seed) % FLOWERS.length], s.seed + i);
+      if (Math.abs(from + i * 0.5 - door) > clear) bouquet(t, from + i * 0.5, s.level(from + i * 0.5, 0.45), 0.45, FLOWERS[(i + s.seed) % FLOWERS.length], s.seed + i);
     }
   } else if (seating) {
     const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch'), mixed = h('mx') < (s.house ? 0.5 : 0.15); // mixed: each piece has a paint and shape of its own choice

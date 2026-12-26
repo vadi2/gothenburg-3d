@@ -10,7 +10,7 @@ import { at } from './school-jarntorget.js';
 // Enamel glows a little at night: the white glass of a floor where the lamps are on. By day both sets look the same.
 const glassSet = (kind, k) => ['#e6e8e9', '#cdd1d3', '#9aa0a4', '#6b7378'].map((c) => paint(c.slice(0, 6) + k, kind)), OFF = glassSet(0, '8'), ON = glassSet('enamel', '9');
 const CLEAR = paint('#7f979c', 'pane'), INSIDE = paint('#7f979d', 'paneRoom'), SLABS = paint('#a8a49c', 'paving');
-const LINE = paint('#33383b', 0), BLACK = paint('#1b1d1f', 0), SOFFIT = paint('#a3a5a4', 0), FELT = paint('#75777a', 'roofing'), PLANT = paint('#a9acae', 0), POST = paint('#d9dad8', 0);
+const LINE = paint('#33383b', 0), BLACK = paint('#1b1d1f', 0), SOFFIT = paint('#a3a5a4', 0), FELT = paint('#75777a', 'roofing'), PLANT = paint('#a9acae', 'smooth'), POST = paint('#d9dad8', 0);
 
 export default [
   { name: 'Gamlestads torg, tower', at: [2262, -2320], origin: [2270, -2306], heading: 0, door: [2, 4], hall: true, build: tower },

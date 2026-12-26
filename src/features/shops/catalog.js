@@ -92,6 +92,9 @@ const MAP = {
   professional_service: ['kontor', 0.2],
 };
 
+/** Where something hangs before the wall at the height of a name that src/buildings/overhangs.js does not see: no shop within 3 m. [x, z] */
+export const HUNG = [[1469, -398]];
+
 // Seen on photos (docs/reference), by the place's position in places.json: what it is, and the paint of the long tables outside.
 export const KNOWN = {
   '-29838,-25224': { type: 'kafe', paint: '#2c5c8e' }, // the café at Mariagatan's corner

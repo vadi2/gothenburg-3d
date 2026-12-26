@@ -27,7 +27,7 @@ x -4990 to -4640, z 3560 to 3930, 127 wings of theirs, and 90 villas: x -4775 to
   shows. The walls of the others are a guess: eight in ten white and the rest cream, as among the 36 that show (28 white, 6 cream, 2 yellow). The panels on the homes are one rectangle each, though several go round a dormer.
 - **A guess:** where doors and windows are. The way into a home in a row is on its north-west side.
 - **Two boxes of the outskirts had no house:** a gravel yard at -4965,3597 and a playground at -4921,3918.
-- **Not there yet:** the school at -4950,3950, fences, hedges, drives and the paving between the rows.
+- **Not there yet:** fences, hedges, drives and the paving between the rows.
 
 ## The hill, the church and the school (T69)
 
@@ -44,20 +44,17 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
   The same photo shows the school in the background: yellow plaster with a foot of granite under an orange hipped roof.
 - **Seen in the photo of 2025:** the roofs of the villas, one by one; a dormer on both sides of every home in the rows and half-hipped ends, on orange tiles in one of the four; the brown shallow roofs of the flats, cream walls and white balconies on two of them.
 - **A guess:** the windows and doors of the church, its walls inside the tower's foot, on which side three of the blocks have their balconies, the walls of the rows, the preschool, the new school wings and the villas.
-- **Not there yet:** the school yard, paths, walls and fences.
+- **Not there yet:** the houses with dark flat roofs at x -5110 to -4980, z 3300 to 3400, and the grey blocks west of the flats, beyond the end of the height grid; the school yard, paths, walls and fences.
 
-## Lokattsbacken and Tigerstigen, west of the school (T69)
+## The last houses before the edge of the height grid (T69)
 
-**Waits for the ground:** the game's height grid (`terrain.bin`) ends at x -5008, and most of these houses stand west of it, where they would hang up to 3 m over the coarse land of `outskirts.bin`. The grid has to reach x -5250 first.
+16 houses in place of boxes at x -5018 to -4919, z 2948 to 4063 (`pipeline/hagen-edge.json`, `src/buildings/districts/hagen-edge.js`).
 
-148 houses, garages and sheds in place of the boxes at x -5203 to -4960, z 3240 to 3558, and x -5110 to -4960, z 2950 to 3180 (`pipeline/lokattsbacken.json`, `src/buildings/districts/lokattsbacken.js`): four towers in two pairs, four long blocks of flats,
-36 two-storey houses like boxes with their sheds and links, three rows of homes, and four villas; on Tigerstigen, north of them, five long blocks round a green, with their rows of garages. The street names are OpenStreetMap's.
-
-- **Measured in the city's base map and height model:** outlines and eaves. The towers have their eaves at 49, 52, 48 and 45 m above the sea, five or six storeys. Two of the long blocks go down the hill in three steps, 1.1 and 1.7 m each.
-  The rows have eaves 2.3 m higher on the side of the way in than on that of the garden, so their ridge stands off the middle.
-- **Seen in the photo of 2025:** white walls on towers, blocks and boxes; dark grey flat roofs with a white edge on the boxes; brown-grey roofs on the flats, a white one on the northernmost tower; solar panels on four blocks' slopes, on that tower and
-  on two of the boxes; balconies on the south or the west side of the long blocks; brown tiles on the rows and two of the garages, a white roof on one garage.
-- **Tigerstigen's blocks, seen in the photos of 2019, 2021, 2023 and 2025:** cream walls, flat roofs of grey-brown felt with white edges, a top storey that stands back 4 to 6 m on the western side (of the northernmost block on the southern).
-  The survey has eaves of one height all round, 45.5 to 48.1 m above the sea on the highest one, in three steps; the top storey throws a shadow of about 4 m on the lower roof, by which it is one storey higher.
-- **A guess:** the height of the lower part between the two towers of each pair, which the survey leaves out: four storeys, as high as the balconies beside it, which it has. Where doors and windows are, and the walls of the rows and the villas.
-- **Not there yet:** the beech hedges round the gardens of the boxes, the terraces on the towers' tops, the notches in the edge of Tigerstigen's top storeys, the yards between the blocks.
+- **The school at -4945,3950,** in seven parts. Measured: outlines, and eaves at 11 m in the north, 12.8 m in the middle and 14 m in the south, with lower parts of 4 to 5 m along the yard. Seen in the photos of 2021 and 2025: orange tiles on the hipped north
+  part and on the western half of the middle, dark flat roofs on the rest, a strip of red sheet to the east, black solar panels on nearly all of it since 2021. The western half falls to the west; how steep is a guess. The storey set back on the north part is left out.
+- **The long house at -4990,4007:** orange hipped roof, balconies to the north, gardens to the south, white walls where the photo of 2021 shows a strip. Its western end stands 10 m past the grid, where the ground is coarse.
+- **The yards round them:** car parks, lanes, the schoolyard and the sand yard, traced off the photo of 2025 as far as x -5007 (`pipeline/asphalt_yards.py`). Not there yet: the green rubber and the play things east of the school.
+- **The preschool at -4978,4047:** a shallow brown gable; the fenced sand yard south of it says what it is. **The flats at -4976,3056:** flat grey roof, white balconies to the east, a low wing with a pale sheet roof. **The villa at -4961,2963:** dark, with a gable on both sides.
+- **A guess:** all other walls, doors and windows, and how the ridges stand on the villa.
+- **Left as they are:** the villas at -4603,3335 and -4537,3306, whose uphill wall is two metres in the ground. The survey has their eaves no higher than the game: they are built into the hill.
+- **Waiting for a grid that reaches further west:** the blocks at -5011,3016, -5054,3058 and -5010,4064. The coarse ground out there is 1.6 m off the survey under half of the houses, and more under the rest.

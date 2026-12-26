@@ -12,6 +12,13 @@ const strip = (skin, at, more) => ({ at, skin, ...more });
 const SEAMS = [[2163.9, 3327.4, 2172.5, 3361.5], [2170.6, 3325.9, 2179.6, 3359.9], [2177.7, 3324.1, 2186.9, 3357.8], [2187.5, 3321.5, 2196.5, 3355.3], [2197.9, 3318.8, 2206.7, 3352.3], [2205, 3317, 2214.2, 3350.4], [2211.2, 3315.4, 2219.6, 3349.2]];
 const TEETH = SEAMS.slice(1).map((b, i) => strip(['dark', 'pale'], [...SEAMS[i], b[2], b[3], b[0], b[1]], { rise: 1.5, ridge: 0.9 }));
 const TEETH_END = strip('dark', [2211.2, 3315.4, 2219.6, 3349.2, 2226.7, 3347.4, 2217.8, 3313.9], { walls: 0.3, rise: 1.2 });
+// South of them, the shops: pale roofs of six heights, step by step.
+const SHOPS = [
+  strip('steel', [2225.3, 3323, 2257.6, 3314, 2271.6, 3335, 2229.3, 3347.5], { walls: 0.8 }), strip('steel', [2141.5, 3372.5, 2244, 3344.6, 2248, 3358.5, 2155.3, 3383.4], { walls: 0.4 }),
+  strip('steel', [2155.7, 3383.7, 2248.2, 3358.8, 2251.5, 3372.2, 2159.3, 3396.9], { walls: 1.3 }), strip('steel', [2159.6, 3397.2, 2187, 3389.7, 2197.2, 3433.5, 2168, 3441], { walls: 1.1 }),
+  strip('zinc', [2205.5, 3387.2, 2269.5, 3369.2, 2271, 3376, 2206, 3391.8], { walls: 0.2, rise: 0.8, ridge: 0 }), strip('steel', [2269, 3361.7, 2278, 3359.4, 2279.6, 3373.6, 2271.6, 3375.6], { walls: 1.9 }),
+  strip('zinc', [2182, 3395, 2187, 3393.8, 2188.5, 3399.5, 2183, 3401], { walls: 2.1 }),
+];
 
 // 2350, 3250: four long pale ridges with dark valleys between them, a dark house across their end, and south of them roofs of four kinds.
 const RIDGES = [[2315.1, 3243.5, 2379.7, 3226.6, 2380.7, 3230.9, 2316.7, 3247.6], [2317.2, 3249.4, 2381.2, 3232.7, 2382.3, 3236.8, 2318.2, 3253.5], [2319.3, 3255, 2382.8, 3238.3, 2383.9, 3242, 2320.3, 3259.2], [2321.4, 3260, 2384.6, 3243.9, 2385.4, 3247, 2322.4, 3263.7]];
@@ -39,6 +46,16 @@ const LONG_RIDGES = [
   strip('dark', [2360.9, 3290.9, 2399.1, 3279, 2403.8, 3297.5, 2366.6, 3308.2], { walls: 0.6, rise: 1.2 }),
 ];
 
+// 2800, 4018: two roofs behind a wide one, with a slot between them. 2856, 4005: two wide ridges side by side, a lower house along the street.
+const HALL_WEST = [
+  strip('tarred', [2783.5, 4015.2, 2795.8, 4065.4, 2827.2, 4057.6, 2815, 4008], { walls: 0.8, rise: 0.9 }), strip('tarred', [2774.3, 3977.7, 2783.2, 4014.6, 2798.6, 4010.7, 2790, 3973.9], { walls: 0.3, rise: 0.5 }),
+  strip('tarred', [2790.2, 3973.8, 2805.8, 3970.1, 2809.3, 3984, 2793.6, 3987.6], { walls: 0.35 }), strip('tarred', [2795.8, 3987.2, 2809.3, 3984, 2814.6, 4007.6, 2800.6, 4010.4], { walls: 0.35 }),
+];
+const HALL_EAST = [
+  strip('tarred', [2829.1, 3967.8, 2849, 4049.1, 2865.3, 4045.1, 2843.8, 3964.2], { walls: 0.5, rise: 0.9 }), strip('tarred', [2843.8, 3964.2, 2865.3, 4045.1, 2878.2, 4041.9, 2857.9, 3960.8], { walls: 0.5, rise: 0.9 }),
+  strip('pale', [2850.7, 4002.2, 2852.7, 4001.7, 2853.4, 4004.8, 2851.4, 4005.3], { walls: 2 }), strip('sheet', [2858, 4001.2, 2866.6, 3999.2, 2867, 4000.6, 2858.4, 4002.6], { walls: 2 }), strip('drab', [2860.7, 3985.2, 2862.9, 3984.7, 2864.6, 3991.4, 2862.4, 3991.9], { walls: 1.8 }),
+];
+
 // 2432, 3974: a deck for cars, its bays in four rows: where a row begins and ends at the wall, then at the lane; how many.
 const BAYS = [[2378.1, 3977.9, 2433.3, 3963.1, 23], [2434.5, 3966.6, 2485.4, 3953.6, 21], [2389.2, 3991.6, 2431.2, 3980.4, 17], [2432.2, 3984.6, 2473.6, 3973.4, 17]];
 const LINES = BAYS.flatMap(([ax, az, bx, bz, n], row) => {
@@ -53,14 +70,14 @@ export const DECK_CARS = [{ on: [2432, -3972], way: [0.25, -0.97], cars: [
   [2437.3, 3980.8], [2445.6, 3978.8], [2455.9, 3976], [2458, 3975.5], [2460.1, 3974.9], [2462.5, 3974.1], [2469, 3972], [2473.3, 3971], [2485.4, 3967.9],
 ].map(([x, z]) => [x, -z]) }];
 
-const hall = (sheet) => ({ style: INDUSTRY, walls: ['#d5d7d6'], roof: 'gabled', pitch: 0.09, span: 24, sheet });
+const hall = (works, felt) => ({ style: INDUSTRY, walls: ['#d5d7d6'], roof: 'flat', felt, cap: '#8f9495', noPlant: 1, works });
 
 export const LOOKS = {
-  worksTeeth: { style: INDUSTRY, hall: 1, walls: ['#5a5552'], roof: 'flat', felt: '#a9b2b8', cap: '#43454a', board: 0.9, works: [...TEETH, TEETH_END] },
+  worksTeeth: { style: INDUSTRY, hall: 1, walls: ['#5a5552'], roof: 'flat', felt: '#98a3ab', cap: '#43454a', board: 0.9, works: [...TEETH, TEETH_END, ...SHOPS] },
   worksRidges: { style: MODERN, hall: 1, walls: ['#4a5054'], roof: 'flat', felt: '#d3d5d6', cap: '#d6d7d6', board: 0.7, works: LONG_RIDGES },
   worksDeck: { style: LAMELLA, blind: 1, street: 1, paved: 1, noPlant: 1, walls: ['#a5633f'], gable: '#a5633f', roof: 'flat', deck: ['#8f8f8d'], cap: '#b07a55', board: 0.9, works: LINES },
-  worksHallGrey: hall('#62696b'),
-  worksHallDark: hall('#555c5b'),
+  worksHallGrey: hall(HALL_WEST, '#5b6062'),
+  worksHallDark: hall(HALL_EAST, '#737a7c'),
 };
 
 // The homes at 2085 to 2158, 3335 to 3480: five wings to the west, whose top floor is three or four separate pieces along the north side, with walled terraces between and before them.
