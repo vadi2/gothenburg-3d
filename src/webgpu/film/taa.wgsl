@@ -118,5 +118,6 @@ fn past(uv: vec2f) -> vec3f {
     share = max(share, 1.0 / (F.count + 1.0));
     out = mix(old, now, share);
   }
+  if (!(dot(out, out) < 4.0)) { out = vec3f(0.0); } // one broken number must not live on in the history
   textureStore(outHistory, id.xy, vec4f(min(unsqueeze(out), vec3f(6.0e4)), select(max(best, 0.0), -max(best, 0.0) - 1e-6, moved)));
 }

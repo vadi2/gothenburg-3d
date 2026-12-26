@@ -35,7 +35,7 @@ const GRID = vec2u(160u, 96u);
   }
   let average = sum / max(weight, 1.0);
   // What the average becomes on the picture: middle grey by day, far less in the dark.
-  let key = mix(0.052, 0.16, smoothstep(-14.5, -3.0, average));
+  let key = mix(0.052, 0.175, smoothstep(-14.5, -3.0, average));
   let goal = clamp(log2(key) - average, -2.5, 11.2) + F.bias;
   var e = goal;
   if (F.count > 0.5 && meter.now > 0.0) {

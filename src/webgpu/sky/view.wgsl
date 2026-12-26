@@ -53,7 +53,7 @@ fn lightAt(pr: f32, mu: f32) -> vec3f {
     let mu = dot(normalize(vec3f(0.0, r, 0.0) + dir * len), sun);
     L += T * ALBEDO / sky_PI * lightAt(sky_RG, mu) * max(mu, 0.0);
   }
-  // Rain and fog are under a lid: the clear sky behind them is greyer.
-  let out = L * sky_u.solar / sky_u.unit;
+  // Half as much again: measured clear skies give the shade more light than this air alone does (about a sixth of the sun's).
+  let out = L * 1.5 * sky_u.solar / sky_u.unit;
   textureStore(outView, id.xy, vec4f(out, 1.0));
 }

@@ -26,7 +26,7 @@ fn agx(colour: vec3f, punch: f32) -> vec3f {
   // AgX alone looks flat: a photograph's print has a little more contrast and colour.
   c = pow(max(c, vec3f(0.0)), vec3f(punch));
   let luma = dot(c, vec3f(0.2126, 0.7152, 0.0722));
-  c = luma + (c - luma) * 1.18;
+  c = luma + (c - luma) * 1.1;
   c = pow(max(outset * c, vec3f(0.0)), vec3f(2.2));
   return clamp(from2020 * c, vec3f(0.0), vec3f(1.0));
 }

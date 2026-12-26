@@ -98,6 +98,9 @@ fn skySeen(direction: vec3f) -> vec3f {
     let shaded = sky_u.shade * smoothstep(0.2, 0.55, sky_cloudPattern(sky_u.camera.xz - sky_u.drift));
     L += min(disc, vec3f(3.0e4)) * smoothstep(1.15, 0.85, toSun) * open * (1.0 - shaded);
   }
+  // The bright ring close round it, which the small table of the sky is too coarse for.
+  let c = max(0.0, dot(dir, sky_u.sunDir));
+  if (c > 0.9 && sky_u.sunDir.y > -0.01) { L += sky_u.sunColour * (0.5 * pow(c, 2500.0) + 0.05 * pow(c, 160.0)) * open * (1.0 - sky_u.rain); }
   if (sky_u.night > 0.0) {
     // The moon, full as the game has it, a little larger than life as a lens draws it.
     let off = dir - sky_u.moonDir;
