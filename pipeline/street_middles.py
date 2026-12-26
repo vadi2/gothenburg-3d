@@ -17,7 +17,7 @@ from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon
 
 from cycle_paths import Lines, line_of, marks, read
-from street_widths import FREE, USUAL, WIDEST, Edges, kerb, lanes, plain, rings
+from street_widths import FREE, ONE_WAY_WIDEST, USUAL, WIDEST, Edges, kerb, lanes, plain, rings
 
 LEAST = 0.7       # m: less than this is left alone
 MOST = 4.0
@@ -69,31 +69,38 @@ def offsets(segs, kerbs, solid, bays):
         off = room_for_trams(here[len(here) // 2], half, at, rails)
         return 0.0 if walled(off, half, at) else off
 
-    def winding(found, half, line):
+    def winding(found, half, line, at):
         """[(m along the street, how far the middle lies to the left there)], from the places within WINDOW and as far as the walls let it, or None if that is not known well enough."""
-        steps = sorted((line.project(Point(f[2][:2])), f[0], f[2]) for f in found if abs(f[1] - half * 2) <= ALIKE)
-        out = []
-        for d, _, _ in steps:
-            here = [s for s in steps if abs(s[0] - d) <= WINDOW]
-            offs = sorted(s[1] for s in here)
-            if len(here) < 5 or offs[int(len(offs) * 0.8)] - offs[int(len(offs) * 0.2)] > STEADY or abs(offs[len(offs) // 2]) > MOST:
-                continue
-            at = [s[2] for s in here]
-            off = room_for_trams(offs[len(offs) // 2], half, at, rails)
-            out.append((d, next(off * f for f in (1, 0.75, 0.5, 0.25, 0) if not walled(off * f, half, at))))
-        if not out or any(e - d > GAP and abs(x - y) > STEADY for (d, x), (e, y) in zip(out, out[1:])):
+        steps = sorted((line.project(Point(f[2][:2])), f[0]) for f in found if abs(f[1] - half * 2) <= ALIKE)
+        known = []  # (m along the street, how far to the left), None where the places near it do not agree
+        for d, _ in steps:
+            offs = sorted(o for e, o in steps if abs(e - d) <= WINDOW)
+            sure = len(offs) >= 5 and offs[int(len(offs) * 0.8)] - offs[int(len(offs) * 0.2)] <= STEADY and abs(offs[len(offs) // 2]) <= MOST
+            known.append((d, offs[len(offs) // 2] if sure else None))
+        sure = [i for i, (_, off) in enumerate(known) if off is not None]
+        if not sure or any(known[j][0] - known[i][0] > GAP and abs(known[i][1] - known[j][1]) > STEADY for i, j in zip(sure, sure[1:])):
             return None
-        out = [(out[0][0] - GAP, 0.0)] * (out[0][0] > GAP) + out + [(out[-1][0] + GAP, 0.0)] * (line.length - out[-1][0] > GAP)  # nothing is known there
+        first, last = sure[0], sure[-1]
+        # before the first and after the last it goes on as there, but not past a place that says something else, nor for ever
+        start = known[first - 1][0] if first else known[first][0] - GAP
+        stop = known[last + 1][0] if last + 1 < len(known) else known[last][0] + GAP
+        along, out = [(line.project(Point(m[:2])), m) for m in at], []
+        for i in sure:
+            d, off = known[i]
+            near_it = [m for e, m in along if (start if i == first else d - WINDOW) <= e <= (stop if i == last else d + WINDOW)]
+            off = room_for_trams(off, half, near_it, rails)
+            out.append((d, next(off * f for f in (1, 0.75, 0.5, 0.25, 0) if not walled(off * f, half, near_it))))
+        out = [(start, 0.0)] * (start > 0) + out + [(stop, 0.0)] * (stop < line.length)
         return out if any(abs(off) >= LEAST for _, off in out) else 0.0
 
     for k, s in enumerate(segs):
         if not on_ground(s):
             continue
-        line, found = line_of(s["p"], 0.1), []
+        line, found, widest = line_of(s["p"], 0.1), [], min(WIDEST[s["c"]], ONE_WAY_WIDEST) if s.get("ow") else WIDEST[s["c"]]
         at = marks(line)
         for m in at:
             d = [kerb(edges, streets, m, side) for side in (1, -1)]
-            if all(d) and sum(d) <= WIDEST[s["c"]] * 1.15:
+            if all(d) and sum(d) <= widest * 1.15:
                 found.append(((d[0] - d[1]) / 2, sum(d), m))
         by = ends[k] = [by_corner(found, at, Point(c)) for c in (line.coords[0], line.coords[-1])]
         if not found or len(found) < SHARE * len(at):
@@ -101,14 +108,14 @@ def offsets(segs, kerbs, solid, bays):
         found.sort(key=lambda f: f[0])
         off, half = found[len(found) // 2][0], half_of(found)
         if found[int(len(found) * 0.8)][0] - found[int(len(found) * 0.2)][0] > STEADY or abs(off) > MOST or any(e is not None and abs(e - off) > STEADY for e in by):
-            along = winding(found, half, line)
+            along = winding(found, half, line, at)
             if along is not None:
                 out[k] = along
                 del ends[k]
             continue
         off = room_for_trams(off, half, at, rails)
         if walled(off, half, at):
-            along = winding(found, half, line)
+            along = winding(found, half, line, at)
             if along is None:
                 ends[k] = [0.0, 0.0]
                 continue

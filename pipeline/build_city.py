@@ -379,6 +379,7 @@ def main(raw, out):
     if layout:
         for name in street_middles.ON_STREETS:
             along(pts.get(name, []))
+            seen_streets.take_along(pts.get(name, []))
         path_edges.take_along(pts, slid)
     write(out / "furniture.json", {"points": pts, "lines": lin})
 
