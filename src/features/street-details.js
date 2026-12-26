@@ -4,6 +4,7 @@
 // Nothing here is visible from high up, so nothing is built at load time:
 //  - kerbs, pavements and painted markings are merged per TILE and built lazily around the camera;
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
+import { onOldSlope } from '../bridges/eriksberg-slipway.js';
 import { beforeWall } from '../landmarks/flood-wall.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
@@ -386,7 +387,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   // The way down to an underpass is open to the sky: the pavement does not run on over it.
   const pit = (d) => { const q = ctx.trenches?.at(qx(d), qz(d), false, null, 0.3); return !!q?.run.path && q.base - q.y > 0.3; };
   if (pit(near)) return NONE;
-  if (pit(mid) || pit(far)) return KERB_ONLY;
+  if (pit(mid) || pit(far) || onOldSlope(qx(far + 0.2), qz(far + 0.2))) return KERB_ONLY; // or down Eriksberg's slipway
   // A bridge that leaves at an angle begins beside the street already: its own deck is the surface there.
   if (bridgeOver(ctx, qx(near), qz(near))?.drawn) return NONE;
   if (bridgeOver(ctx, qx(mid), qz(mid))?.drawn && ctx.bridges.inWater(qx(mid), qz(mid))) return KERB_ONLY;

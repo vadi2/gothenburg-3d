@@ -32,12 +32,25 @@ AREAS = [
     ("garden", [(-1044, -1257), (-1024, -1257), (-1022, -1250), (-1037, -1224), (-1041, -1226), (-1044.5, -1237), (-1042.8, -1246)]),
     # Stora Nygatan's little square
     ("plaza", [(303, 308), (311, 312.5), (322, 312.5), (331, 309), (337, 312), (336, 318), (329, 326), (318, 337), (308.5, 337), (307.5, 322)]),
+    # between the houses and the pavement on Stampgatan, where the grid has the grass of the river bank
+    ("plaza", [(837.5, -60), (884, -60), (884, -51.5), (837.5, -51)]),
+    # before the café at the park, where the terrain's grid has half the grass of the park
+    ("plaza", [(22, 796), (34, 793.6), (36.7, 798.8), (42.3, 820.5), (41.8, 823.7), (38.1, 826.1), (30, 828.6)]),
     # Mölndal, before the yellow house at (2415, 3745), between the paved ways to its doors, off the photo of 2021 (T59)
     ("garden", [(2390.5, 3759.2), (2395.4, 3757.7), (2396.6, 3761.2), (2393.2, 3762.6), (2391, 3761.5)]),
     ("garden", [(2397.5, 3757), (2405, 3754.7), (2406.7, 3758.6), (2398.5, 3761)]),
     ("garden", [(2408, 3753.8), (2424.5, 3748.7), (2425.8, 3752.6), (2409.3, 3757.7)]),
     ("garden", [(2427.2, 3747.9), (2434.8, 3745.5), (2436.2, 3749.3), (2428.3, 3751.8)]),
     ("garden", [(2437.8, 3744.6), (2443, 3743), (2445, 3745.4), (2438.6, 3748.4)]),
+    # Along the street east of the motorway, off the same photo (T59): round the gatehouse at (2958, 4097), the corners of the halls' yards, the bank with a hedge, and the garden of the old house among the halls. Grass, as people.js would make parks of gardens this large
+    ("grass", [(2925, 4078.2), (2928.2, 4078), (2929, 4083.2), (2949.5, 4080.8), (2953.6, 4083), (2931.8, 4088.6), (2934, 4103), (2939, 4106), (2932.7, 4108.6)]),
+    ("grass", [(2947.7, 4098.2), (2950.5, 4097.7), (2951.8, 4101), (2958.2, 4101), (2949.5, 4104.3)]),
+    ("grass", [(2908.5, 4123), (2920, 4122), (2922.5, 4125.5), (2920.5, 4128.5), (2908.5, 4132.3), (2907.5, 4127)]),
+    ("grass", [(2950, 4166), (2955.5, 4164.5), (2956.8, 4167), (2950.5, 4174)]),
+    ("grass", [(2892, 4046), (2897, 4046), (2903.5, 4056), (2901, 4060), (2893, 4060.5)]),
+    ("grass", [(2827.7, 4198.9), (2849.9, 4196.4), (2850, 4197.2), (2834.6, 4199.2), (2833, 4205), (2829, 4203.6)]),
+    ("grass", [(2903, 4203), (2935.5, 4199), (2937.8, 4202), (2904.4, 4207.8)]),
+    ("grass", [(2921, 4234.5), (2942, 4236.7), (2953, 4265.5), (2954.4, 4294.4), (2942, 4300), (2926.7, 4296.7), (2919, 4279), (2912, 4263), (2912, 4248)]),
 ]
 WALL, PATH, STREET = 0.5, 1.2, 3.2  # m kept clear of a wall, and from the middle of a path and of a street
 LEAST = 5  # m2
@@ -68,7 +81,7 @@ def main(data):
         new += [{"r": [dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors)], "c": kind, "new": 1} for p in parts]
 
     def stays(item):
-        if item.get("yard") not in (1, 2, 3) and not (item.get("new") and item["c"] in ("garden", "plaza", "court")):
+        if item.get("yard") not in (1, 2, 3) and not (item.get("new") and item["c"] in ("garden", "grass", "plaza", "court")):
             return True
         g = shape(item["r"])
         return g.intersection(all_of_it).area < 0.4 * g.area

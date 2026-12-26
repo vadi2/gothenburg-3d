@@ -11,7 +11,8 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
  * { win: panes, y: [from, to] }, { board: colour, y } a field of boards (`raised`: one that starts above the ground, without splashes along its foot), { door: colour, over: 1 with a light above it, glass: 1 with a pane in it },
  * { balcony: colour of the front, y: its floor, deep } or { box: colour, roof, h, deep, door: colour of the garage door, canopy: how much further its roof runs }.
  * A box with `win` and `y` has a window instead of the garage door. `off`: how far out from the wall a box stands (a shed in the garden), or how
- * far behind it a window lies (below 0, in the wall behind a terrace). Without `door` and `roof` a box is a fence. `alike` homes are not mirrored; a part with `once` is only on the first one of a wall.
+ * far behind it a window lies (below 0, in the wall behind a terrace). Without `door` and `roof` a box is a fence. `alike` homes are not mirrored; a part with `once` is only on the first one of a wall. A front can have a `unit` of its own.
+ * { porch: colour, y, deep } is a roof of sheet on white posts along the front, `y` its edge at the wall, 0.2 m lower at the posts.
  * Instead of `fronts` a look can have `homes`, [{ line: [x0, y0, x1, y1], parts }], for homes that have to meet something else, as the terraces on the roof: the front of
  * each in metres east and north, in the way the wall runs, the house on the left; a wall takes the parts that lie on it.
  * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. Returns where the doors are, in metres along it; `solid` gets
@@ -24,7 +25,8 @@ export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, 
     const on = parts.filter((p) => s0 + p.u > -0.05 && s0 + p.u + p.w < L + 0.05);
     return s1 - s0 > 0.8 * Math.hypot(x1 - x0, y1 - y0) && far < 1.5 && on.length ? [{ s0, parts: on }] : [];
   });
-  if (placed ? !placed.length : !front || L < d.unit * 0.8) return doors;
+  const unit = front?.unit ?? d.unit;
+  if (placed ? !placed.length : !front || L < unit * 0.8) return doors;
   const P = (u, y, out, a = 1, b = 1, l = 2, e = 9) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, a, b, l, e);
   const flat = (u0, u1, y0, y1, out, s = 1) => { const w = u1 - u0, h = y1 - y0, [a, b] = s > 0 ? [u0, u1] : [u1, u0]; t.setNormal(nx * s, 0, nz * s); P(a, y0, out, 0, 0, w, h); P(b, y0, out, w, 0, w, h); P(b, y1, out, w, h, w, h); P(a, y1, out, 0, h, w, h); t.quad(); };
   const side = (u, y0, y1, o0, o1, s) => { t.setNormal(ux * s, 0, -uy * s); const [a, b] = s > 0 ? [o1, o0] : [o0, o1]; const w = Math.abs(o1 - o0), h = y1 - y0; P(u, y0, a, 0, 0, w, h); P(u, y0, b, w, 0, w, h); P(u, y1, b, w, h, w, h); P(u, y1, a, 0, h, w, h); t.quad(); };
@@ -42,7 +44,7 @@ export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, 
   };
   t.setDepth(0);
 
-  const homes = placed?.length ?? Math.max(1, Math.round(L / d.unit)), w = L / homes, k = w / d.unit;
+  const homes = placed?.length ?? Math.max(1, Math.round(L / unit)), w = L / homes, k = w / unit;
   for (let i = 0; i < homes; i++) {
     const at = placed ? (p) => [placed[i].s0 + p.u, placed[i].s0 + p.u + p.w] : (p) => { const a = p.u * k, b = (p.u + p.w) * k; return i % 2 || d.alike ? [i * w + a, i * w + b] : [(i + 1) * w - b, (i + 1) * w - a]; };
     const luck = (n) => Math.floor(hash01((ax + ux * i * w) * 1.7 + (ay + uy * i * w) * 3.1 + n * 7.9) * 254);
@@ -56,6 +58,18 @@ export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, 
         paint(p.balcony); flat(u0, u1, p.y - 0.05, p.y + 0.95, p.deep + 0.03); side(u0, p.y, p.y + 0.95, 0, p.deep, -1); side(u1, p.y, p.y + 0.95, 0, p.deep, 1);
         t.setNormal(-nx, 0, -nz); P(u1, p.y, p.deep + 0.01); P(u0, p.y, p.deep + 0.01); P(u0, p.y + 0.95, p.deep + 0.01); P(u1, p.y + 0.95, p.deep + 0.01); t.quad();
         side(u0 + 0.02, p.y, p.y + 0.95, 0, p.deep, 1); side(u1 - 0.02, p.y, p.y + 0.95, 0, p.deep, -1);
+      } else if (p.porch) {
+        const fall = 0.2, out = p.deep - 0.15, posts = Math.max(1, Math.round((u1 - u0) / 3.5)), slope = Math.hypot(fall, p.deep);
+        paint(p.porch);
+        for (const [y, s] of [[p.y, 1], [p.y - 0.12, -1]]) {
+          t.setNormal((nx * fall * s) / slope, (p.deep * s) / slope, (nz * fall * s) / slope);
+          const [a, b] = s > 0 ? [u0, u1] : [u1, u0]; P(a, y - fall, p.deep); P(b, y - fall, p.deep); P(b, y, 0); P(a, y, 0); t.quad();
+        }
+        paint(d.white); slab(u0, u1, p.y - 0.34, p.y - fall, p.deep, p.deep - 0.06);
+        for (let j = 0; j <= posts; j++) {
+          const u = u0 + 0.06 + ((u1 - u0 - 0.12) * j) / posts, foot = low(u), top = p.y - 0.3;
+          for (const s of [1, -1]) { flat(u - 0.06, u + 0.06, foot, top, out + 0.06 * s, s); side(u + 0.06 * s, foot, top, out - 0.06, out + 0.06, s); }
+        }
       } else if (p.box) {
         const foot = bottom - base, off = p.off ?? 0, out = off + p.deep, reach = p.canopy ?? 0, [r0, r1] = i % 2 ? [u0, u1 + reach] : [u0 - reach, u1];
         paint(p.box, 0); flat(u0, u1, foot, p.h, out); side(u0, foot, p.h, off, out, -1); side(u1, foot, p.h, off, out, 1);

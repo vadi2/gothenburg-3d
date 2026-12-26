@@ -54,7 +54,7 @@ export function createPavements(ctx, key) {
   }
 
   return {
-    /** Look at a path of the map (all of them, before the first line()). */
+    /** Look at a path of the map (all that lie on the ground, before the first line()). */
     add(p) {
       let run = [];
       for (let i = 0; i < p.length; i += 2) {
@@ -62,6 +62,18 @@ export function createPavements(ctx, key) {
         if (q) run.push([q, key(p, i)]); else if (run.length) { settle(run); run = []; }
       }
       if (run.length) settle(run);
+    },
+    /** The ends of a bridge, after every add(): a metre or two to the side is on or over its parapet. They go back to where the bridge is, but for
+     *  those that would lie well inside a carriageway and have a free way from the pavement. */
+    keep(p) {
+      const n = p.length - 2, raw = (i) => [p[i] / 10, -p[i + 1] / 10], at = (i) => moved.get(key(p, i)) ?? raw(i);
+      for (const [i, next] of [[0, 2], [n, n - 2]]) {
+        if (!moved.has(key(p, i))) continue;
+        const r = ctx.nearestRoad(...raw(i), REACH, street), [x, z] = at(i), [ex, ez] = at(next), steps = Math.ceil(Math.hypot(ex - x, ez - z));
+        let free = r && r.dist < r.seg.width / 2 - 1;
+        for (let k = 0; free && k <= steps; k++) free = !ctx.blockedAt(x + (ex - x) * k / steps, z + (ez - z) * k / steps);
+        if (!free) moved.delete(key(p, i));
+      }
     },
     /** The line to walk from point `from` to point `to` of a path, as x, z, x, z… Whoever has to change
      *  sides crosses at the end. straight: over a crossing or a bridge. */

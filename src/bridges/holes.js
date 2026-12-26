@@ -1,25 +1,41 @@
 // Where two bridges part, or a street and its cycle path bend away from each other at the bank, their straight edges leave
 // a small corner open between them, with the water below. Here those corners are found: spots of water shut in by decks and
 // quays. The build does it, with the rest of the plan (plan.js). No three.js or ctx here.
+// Between ramps on land, and a ramp and the street that it comes down to, lies a traffic island: left open it would be a pit with railings.
+
+import { distSqToSegment } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
 
 export const CELL = 0.25; // m
-const AROUND = 3;         // m beyond the decks that are looked at
-const LARGEST = 8;        // m²: anything larger is a piece of the canal
+/** under: m below the decks, it reaches a little under them. around: m beyond the decks that are looked at. largest: m², anything larger is a piece of the canal, or has grass and slopes of its own. floor: m, decks further apart in height leave no hole in a floor. least, most: m above the ground, of the highest deck beside it. */
+const WATER = { under: 0.03, around: 3, largest: 8, floor: 1, least: 0, most: Infinity }, ISLAND = { under: 0.1, around: 12, largest: 60, floor: 2, least: 0.4, most: 3 };
+const PAVED = 5;          // m²: a smaller one between ramps is a crack in the asphalt, no island
 const SMALLEST = 4;       // cells: less is a slit along a quay, but not between decks
-const FLOOR = 1;          // m: decks further apart in height leave no hole in a floor
-const UNDER = 0.03;       // m below the decks: it reaches a little under them
+export const STREETS = /^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service)$/;
+const ASPHALT = 0.14;     // m that the asphalt of a street lies above the ground: ROAD_Y in features/roads.js
 
-/** The cells that close the holes between these decks, which are no jetties (there the water is meant to show): [{ i, j, y }], x = i * CELL, z = j * CELL, y at (i, j), (i + 1, j), (i, j + 1) and (i + 1, j + 1). */
-export function findHoles(decks, inWater, ground) {
-  const low = decks.filter((d) => !d.land && !d.major && (!d.rail || d.s.c === 'tram'));
-  const pieces = low.flatMap((d) => d.pts.filter((p) => p.piece).map((p) => shape(p.piece))), done = new Set(), corners = new Map(), out = [];
-  for (const d of low) {
-    const own = pieces.filter((q) => q.d === d);
-    if (!d.wet || d.rail || !own.length) continue;
-    const i0 = Math.floor((Math.min(...own.map((q) => q.x0)) - AROUND) / CELL), j0 = Math.floor((Math.min(...own.map((q) => q.z0)) - AROUND) / CELL);
-    const w = Math.ceil((Math.max(...own.map((q) => q.x1)) + AROUND) / CELL) - i0, h = Math.ceil((Math.max(...own.map((q) => q.z1)) + AROUND) / CELL) - j0;
+/**
+ * The cells that close the holes between these decks, which are no jetties (there the water is meant to show):
+ * [{ i, j, y, land: 0 over water, 1 on land, 2 a traffic island there }], x = i * CELL, z = j * CELL, y at (i, j), (i + 1, j), (i, j + 1) and (i + 1, j + 1).
+ * decks with their crossfall (tilt.js). streets: those on the ground, [{ xz, half }], in metres.
+ */
+export function findHoles(decks, streets, inWater, ground) {
+  const corners = new Map(), done = new Set(), shapes = (of) => of.flatMap((d) => d.pts.filter((p) => p.piece).map((p) => shape(p.piece)));
+  const low = decks.filter((d) => !d.land && !d.major && (!d.rail || d.s.c === 'tram')), ramps = decks.filter((d) => d.land && !d.rail);
+  const water = close(low.filter((d) => d.wet && !d.rail), shapes(low), inWater, ground, WATER, corners, done);
+  const islands = close(ramps.filter((d) => STREETS.test(d.s.c)), [...shapes(ramps), ...streets.flatMap((s) => onGround(s, ground))], () => true, ground, ISLAND, corners, done);
+  return [...water.map((c) => ({ ...c, land: 0 })), ...islands.map((c) => ({ ...c, land: c.area < PAVED ? 1 : 2 }))];
+}
+
+function close(looked, pieces, inside, ground, { under: below, around: beyond, largest, floor, least, most }, corners, done) {
+  const out = [], beside = new Grid(20), ofDeck = new Map(looked.map((d) => [d, []]));
+  for (const q of pieces) { beside.insert(q, q.x0, q.z0, q.x1, q.z1); ofDeck.get(q.d)?.push(q); }
+  for (const own of [...ofDeck.values()].flatMap((all) => stretches(all, most))) {
+    const i0 = Math.floor((Math.min(...own.map((q) => q.x0)) - beyond) / CELL), j0 = Math.floor((Math.min(...own.map((q) => q.z0)) - beyond) / CELL);
+    const w = Math.ceil((Math.max(...own.map((q) => q.x1)) + beyond) / CELL) - i0, h = Math.ceil((Math.max(...own.map((q) => q.z1)) + beyond) / CELL) - j0;
     const cover = new Float32Array(w * h).fill(NaN); // height of the deck there
-    for (const q of pieces) {
+    const middle = [(i0 + w / 2) * CELL, (j0 + h / 2) * CELL];
+    for (const q of new Set(beside.near(...middle, Math.max(w, h) / 2 * CELL))) {
       for (let j = Math.max(0, Math.floor(q.z0 / CELL) - j0); j < Math.min(h, Math.ceil(q.z1 / CELL) - j0); j++) {
         for (let i = Math.max(0, Math.floor(q.x0 / CELL) - i0); i < Math.min(w, Math.ceil(q.x1 / CELL) - i0); i++) {
           const y = q.at((i + i0 + 0.5) * CELL, (j + j0 + 0.5) * CELL);
@@ -27,24 +43,28 @@ export function findHoles(decks, inWater, ground) {
         }
       }
     }
-    const open = (k) => Number.isNaN(cover[k]) && inWater((k % w + i0 + 0.5) * CELL, (Math.floor(k / w) + j0 + 0.5) * CELL);
+    const covered = (k) => k >= 0 && k < w * h && !Number.isNaN(cover[k]);
+    const open = (k) => Number.isNaN(cover[k]) && inside((k % w + i0 + 0.5) * CELL, (Math.floor(k / w) + j0 + 0.5) * CELL);
     const around = (k) => [k % w ? k - 1 : -1, k % w < w - 1 ? k + 1 : -1, k - w, k + w].filter((o) => o >= 0 && o < w * h);
-    const seen = new Uint8Array(w * h);
+    const seen = new Uint8Array(w * h); // 1: looked at, 2: and part of something that is no hole
     for (let start = 0; start < w * h; start++) {
-      if (seen[start] || !open(start)) continue;
+      if (seen[start] || !(covered(start - 1) || covered(start + 1) || covered(start - w) || covered(start + w)) || !open(start)) continue;
       const cells = [start];
       let shut = true;
       seen[start] = 1;
-      for (let n = 0; n < cells.length; n++) {
+      for (let n = 0; n < cells.length && shut; n++) {
         const k = cells[n], i = k % w;
-        if (i === 0 || i === w - 1 || k < w || k >= w * (h - 1)) shut = false; // and on: all of the open water is one
-        for (const o of around(k)) if (!seen[o] && open(o)) { seen[o] = 1; cells.push(o); }
+        if (i === 0 || i === w - 1 || k < w || k >= w * (h - 1)) shut = false;
+        for (const o of around(k)) if (seen[o] === 2) shut = false; else if (!seen[o] && open(o)) { seen[o] = 1; cells.push(o); }
+        if (cells.length * CELL * CELL > largest) shut = false;
       }
-      if (!shut || cells.length * CELL * CELL > LARGEST) continue;
+      if (!shut) { for (const k of cells) seen[k] = 2; continue; }
       const hole = new Set(cells), rim = new Set(cells.flatMap((k) => [k - 1, k + 1, k - w, k + w, k - w - 1, k - w + 1, k + w - 1, k + w + 1]).filter((k) => !hole.has(k)));
       const held = [...rim].filter((k) => !Number.isNaN(cover[k])).map((k) => ({ i: k % w + i0 + 0.5, j: Math.floor(k / w) + j0 + 0.5, y: cover[k] }));
-      if (held.length < (cells.length < SMALLEST ? rim.size * 0.75 : 2) || Math.max(...held.map((c) => c.y)) - Math.min(...held.map((c) => c.y)) > FLOOR) continue;
-      for (const k of rim) if (Number.isNaN(cover[k])) { const i = k % w + i0 + 0.5, j = Math.floor(k / w) + j0 + 0.5; held.push({ i, j, y: ground(i * CELL, j * CELL) + UNDER }); } // the quay, just below its coping
+      if (held.length < (cells.length < SMALLEST ? rim.size * 0.75 : 2) || Math.max(...held.map((c) => c.y)) - Math.min(...held.map((c) => c.y)) > floor) continue;
+      const up = Math.max(...held.map((c) => c.y - ground(c.i * CELL, c.j * CELL)));
+      if (up < least || up > most) continue;
+      for (const k of rim) if (Number.isNaN(cover[k])) { const i = k % w + i0 + 0.5, j = Math.floor(k / w) + j0 + 0.5; held.push({ i, j, y: ground(i * CELL, j * CELL) + below }); } // the quay, just below its coping
       const quay = (i, j) => { const k = (j - j0) * w + i - i0; return rim.has(k) && Number.isNaN(cover[k]); }, deckY = (i, j) => cover[(j - j0) * w + i - i0] ?? NaN;
       /** Between the decks and the quay around it; on the quay itself on the ground. Holes next to each other share their corners. */
       const height = (i, j) => {
@@ -52,7 +72,7 @@ export function findHoles(decks, inWater, ground) {
         if (corners.has(key)) return corners.get(key);
         let sum = 0, y = 0;
         for (const c of held) { const f = 1 / ((c.i - i) ** 2 + (c.j - j) ** 2); sum += f; y += f * c.y; }
-        y = Math.min(y / sum, ...four.map(([a, b]) => deckY(a, b)).filter((v) => !Number.isNaN(v))) - UNDER; // under each deck that it touches
+        y = Math.min(y / sum, ...four.map(([a, b]) => deckY(a, b)).filter((v) => !Number.isNaN(v))) - below; // under each deck that it touches
         if (four.some(([a, b]) => quay(a, b))) { const g = ground(i * CELL, j * CELL); y = four.every(([a, b]) => Number.isNaN(deckY(a, b))) ? g : Math.max(g, y); }
         corners.set(key, y);
         return y;
@@ -65,7 +85,7 @@ export function findHoles(decks, inWater, ground) {
         const i = k % w + i0, j = Math.floor(k / w) + j0;
         if (done.has(`${i},${j}`)) continue; // two decks have the same hole
         done.add(`${i},${j}`);
-        out.push({ i, j, y: [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => height(i + a, j + b)) });
+        out.push({ i, j, area: cells.length * CELL * CELL, y: [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => height(i + a, j + b)) });
       }
     }
   }
@@ -84,19 +104,44 @@ export function overHoles(cells) {
   };
 }
 
+/** A deck's pieces, without those that are too high up for a hole beside them: one row for each stretch in between. */
+function stretches(all, most) {
+  const out = [];
+  let last = -2;
+  all.forEach((q, i) => {
+    if (q.low > most + 1) return; // 1: a deck comes down beside a hole
+    if (last === i - 1) out.at(-1).push(q); else out.push([q]);
+    last = i;
+  });
+  return out;
+}
+
+/** What a street on the ground covers, piece by piece. */
+function onGround({ xz, half }, ground) {
+  const out = [];
+  for (let i = 0; i + 3 < xz.length; i += 2) {
+    const [ax, az, bx, bz] = xz.slice(i, i + 4);
+    out.push({ d: null, x0: Math.min(ax, bx) - half, x1: Math.max(ax, bx) + half, z0: Math.min(az, bz) - half, z1: Math.max(az, bz) + half,
+      at: (x, z) => (distSqToSegment(x, z, ax, az, bx, bz) < half * half ? ground(x, z) + ASPHALT : null) });
+  }
+  return out;
+}
+
 /** What a piece of a deck covers, as drawDeck() in features/bridges.js draws it: the deck, and lower down (beside a path as low as next to a kerb) what fills the gap to the next one. */
 function shape({ a, b, d, gapL, gapR, wedgeL, wedgeR }) {
   const l = d.hw + (gapL ?? 0), r = d.hw + (gapR ?? 0);
   const ring = [[a, l], [b, l], [b, -r], [a, -r]].map(([p, o]) => [p.x + p.nx * o, p.z + p.nz * o]), xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
   const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, filler = d.kerb > 0.1 ? 0.3 : 0.03 + d.lift / 2 + d.kerb; // 0.3: the asphalt beside a kerb
-  return { d, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), at(x, z) {
+  const [s, t] = [a, b].map((p) => p.tilt || 0);
+  return { d, low: Math.min(a.h, b.h), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), at(x, z) {
     for (let i = 0, sign = 0; i < 4; i++) {
       const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % 4], c = (bx - ax) * (z - az) - (bz - az) * (x - ax);
       if (c && sign && Math.sign(c) !== sign) return null;
       sign ||= Math.sign(c);
     }
-    const across = (x - a.x) * -dz + (z - a.z) * dx, off = Math.abs(across) / Math.sqrt(l2), t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2));
-    const wedge = off > d.hw ? (across > 0 === a.nx * -dz + a.nz * dx > 0 ? wedgeL : wedgeR) : undefined; // at the height of the street: layWedges in plan.js
-    return wedge ? wedge[0] + (wedge[1] - wedge[0]) * t : a.y + (b.y - a.y) * t - (off > d.hw ? filler : 0);
+    const along = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)), side = Math.sign((x - a.x) * a.nx + (z - a.z) * a.nz);
+    const off = Math.abs((x - a.x) * dz - (z - a.z) * dx) / Math.sqrt(l2), wedge = off > d.hw && (side > 0 ? wedgeL : wedgeR);
+    if (wedge) return wedge[0] + (wedge[1] - wedge[0]) * along; // at the height of the street: layWedges in plan.js
+    return a.y + (b.y - a.y) * along + side * Math.min(off, d.hw) * (s + (t - s) * along) - (off > d.hw ? filler : 0);
   } };
 }
