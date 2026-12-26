@@ -73,6 +73,23 @@ def head_of(whole):
     return json.loads(whole[:first]), first
 
 
+def meet(city, head, around, seam, ends, lake):
+    """Beside a lake the city's grid is as high on the seam as the land around, and rises gently from there."""
+    _, _, own, _, q, _, at, _ = city
+    line = shapely.dwithin(seam, at, 1) & shapely.dwithin(ends, at, head["cell"] - 1) & ~shapely.dwithin(lake, at, 0.4 * own["cell"])
+    if not line.any():
+        return
+    x, y = shapely.get_coordinates(at[line]).T
+    u, v = (x - head["x0"]) / head["cell"], (-y - head["z0"]) / head["cell"]
+    c, r = np.floor(u + 1e-6).astype(int), np.floor(v + 1e-6).astype(int)
+    along = np.maximum(u - c, v - r)  # one of the two is 0: the points lie on the lines of the other grid
+    level = (around[r, c] * (1 - along) + around[r + (v - r > 0.01), c + (u - c > 0.01)] * along) * head["scale"]
+    near = shapely.dwithin(shapely.MultiPoint(at[line]), at, 4 * own["cell"]) & ~line & ~shapely.dwithin(lake, at, 0.4 * own["cell"]) & ~shapely.dwithin(seam, at, 1)
+    far = BESIDE * np.hypot(*(shapely.get_coordinates(at[near])[:, None] - np.c_[x, y]).transpose(2, 0, 1))
+    q[near] = np.round(np.clip(q[near], (level - far).max(1) / own["scale"], (level + far).min(1) / own["scale"]))
+    q[line] = np.round(level / own["scale"])
+
+
 def level(data, lakes):
     """One height for each lake, in the city's grid and in that of the land around: that of the middle point of the finer grid."""
     grids = []
@@ -89,8 +106,9 @@ def level(data, lakes):
         height = None
         for name, _, head, _, q, before, at, free in grids:
             under = free & shapely.dwithin(lake, at, 0.4 * head["cell"])
+            ends = np.zeros(at.shape, bool)
             if name == "outskirts" and height is not None:  # on both sides of it as high, or a wall of grass stands there in the water
-                under |= free & shapely.dwithin(seam, at, 1) & shapely.dwithin(lake.intersection(seam), at, head["cell"])
+                under |= (ends := free & shapely.dwithin(seam, at, 1) & shapely.dwithin(lake.intersection(seam), at, head["cell"]))
             free &= ~under
             here = before[under] * head["scale"]
             if len(here) < 3:
@@ -102,6 +120,8 @@ def level(data, lakes):
                 rise = BESIDE * shapely.distance(lake, at[bank])
                 q[bank] = np.round(np.clip(q[bank], (height - rise) / head["scale"], (height + rise) / head["scale"]))
                 q[under] = round(height / head["scale"])
+                if name == "outskirts" and ends.any():
+                    meet(grids[0], head, q, seam, shapely.MultiPoint(at[ends]), lake)
                 c = lake.representative_point()
                 print(f"{name}: lake at ({c.x:.0f}, {-c.y:.0f}): {len(here)} points from {here.min():.1f} to {here.max():.1f} m, now {height:.1f}")
     for name, whole, _, first, q, before, *_ in grids:
