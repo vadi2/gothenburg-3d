@@ -5,10 +5,10 @@ import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 import { all, floors, nameLooks, settleHouses } from './settle.js';
 
 const CREAM = '#e4d8b4', WHITE = '#e6e3da', YELLOW = '#e3cd92', PALE = '#dcdad2', BROWN = '#8b6254', PINK = '#9a6c60', ORANGE = '#bb6a45';
-const rails = (col, more) => ({ cols: [col], every: 3, from: 1, min: 14, ...more });
-const home = (walls, felt, more) => ({ style: LAMELLA, walls: [].concat(walls), grounded: 1, sober: 1, roof: 'gabled', tiles: 1, pitch: 0.4, felt, ...more });
+export const rails = (col, more) => ({ cols: [col], every: 3, from: 1, min: 14, ...more });
+export const home = (walls, felt, more) => ({ style: LAMELLA, walls: [].concat(walls), grounded: 1, sober: 1, roof: 'gabled', tiles: 1, pitch: 0.4, felt, ...more });
 const bent = (walls, felt, more) => home(walls, felt, { roof: 'hipped', bend: 1, ...more });
-const flat = (walls, felt, more) => ({ style: LAMELLA, walls: [].concat(walls), grounded: 1, sober: 1, roof: 'flat', felt, cap: '#d9dad6', stack: 0, ...more });
+export const flat = (walls, felt, more) => ({ style: LAMELLA, walls: [].concat(walls), grounded: 1, sober: 1, roof: 'flat', felt, cap: '#d9dad6', stack: 0, ...more });
 const SOUTH = [0, 1], WEST = [-1, 0], EAST = [1, 0];
 /** Seven floors in sheet since 1982, white and yellow; the balconies stand in a bay on the south. */
 const tower = (walls, felt) => flat(walls, felt, { noPlant: 1, foot: [3, '#a9a59a'], balcony: rails('#e8e6de', { every: 2, min: 9, to: [0, -1] }) });
@@ -25,9 +25,9 @@ const black = home(['#e0cf9f', '#dccb9c'], '#3b3f45', { tiles: 0, pasted: 1, pit
 const pale = (stripe, more) => ({ style: LAMELLA, walls: [WHITE], grounded: 1, sober: 1, roof: 'hipped', pitch: 0.24, sheet: '#c3cbd0', stack: 0, balcony: rails('#d5d8d8', { every: 4 }), ...(stripe && { fields: { col: stripe, at: [[0.08, 0.16], [0.28, 0.36], [0.48, 0.56], [0.68, 0.76]] } }), ...more });
 const pastel = (wall) => home(wall, '#a8705f', { pitch: 0.36, balcony: undefined, plain: 1 });
 /** Link houses of 1951: one floor and an attic under a steep roof, with a strong chimney of yellow brick. */
-const link = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, grounded: 1, sober: 1, roof: 'gabled', tiles: 1, pitch: 0.75, steep: 1, stack: 0, chimneys: [{ at: 0.3, off: 0.15, size: [0.45, 0.4], up: 1, col: '#c5a467', brick: 1 }], dormers: 'gables', ...more });
+export const link = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, grounded: 1, sober: 1, roof: 'gabled', tiles: 1, pitch: 0.75, steep: 1, stack: 0, chimneys: [{ at: 0.3, off: 0.15, size: [0.45, 0.4], up: 1, col: '#c5a467', brick: 1 }], dormers: 'gables', ...more });
 const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: felt, noPlant: 1, ...more });
-const garages = (wall, felt) => works(wall, felt, { board: 0.25 });
+export const garages = (wall, felt) => works(wall, felt, { board: 0.25 });
 const shops = (wall, felt, more) => flat(wall, felt, { plain: 1, foot: [3.2, '#5b6266'], ...more });
 /** Shop windows under a canopy towards the square, [east, north]. */
 const toSquare = (...to) => ({ shop: { to, h: 2.8, canopy: '#8b8f8c', portal: WHITE, every: 11, min: 9 } });

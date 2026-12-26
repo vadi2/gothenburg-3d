@@ -8,7 +8,7 @@ A NEW PLACE, from start to end (RAW_DIR: the same folder every time, it keeps wh
  5. src/yards/far/<place>.js: export const BUILT = [the same boxes], HEDGED = BUILT; without it the plain boxes of the horizon stay, and the hedges that were made up. What stands across the edge and is still a box: ACROSS there; a second box for a real house: GONE. tests/far-houses.mjs names them.
     Then pipeline/far_hedges.py RAW_DIR public/data: the real hedges, from the city's survey, of all places together. Again after 4, for they stop at houses.
  6. LOOK, in the game from the air and against the photo (RAW_DIR/west), roof by roof. About one villa in four has the wrong roof: most often hips and wings taken for a plain ridge, and flat ones for gables. Put what you see into "seen":
-    [x, z of the middle, class, words], words as in src/buildings/gables.js or "flat"; classes as in classify.js (detached, terrace, apartments, garage, annexe, school, retail, ...). Then 2 to 4 again. Rows of homes: "homes", see SEEN; courts: "cut", see CUT.
+    [x, z of the middle, class, words], words as in src/buildings/gables.js or "flat"; classes as in classify.js (detached, terrace, apartments, garage, annexe, school, retail, ...). Then 2 to 4 again. Rows of homes: "homes", see SEEN; courts: "cut", see CUT. Low roofs between two houses are missing, or half of them: "links": true, see links().
     Look too for houses that float or sink (their ground: farGround in src/features/eastern-estates.js), for a school or a block taken for a villa, and for new houses that the survey does not have yet.
  7. What no source here knows: walls, windows, doors. The walls come by chance as in classify.js. A look for a block or a row: a file of your own in src/buildings/districts/ with one line in index.js. A row gets a door in all unless its look says more: homeDoors() in home-doors.js.
  8. Do not leave the houses on bare lawn: drives, paths to the doors and car parks from YARDS, PAVED, GRAVEL and ROWS in src/yards/far/<place>.js, see src/yards/far.js. Small streets are Team A's. Look at the memory as well: merged or instanced pieces, and the megabytes in the pull request. Where OpenStreetMap has the bays one by one, far_ground.py draws car parks, drives and paths by itself.
@@ -67,7 +67,7 @@ STRIP = 2000  # m: the ground comes in squares of this size, EPSG:3007, whatever
 DRAWN = -6592, -5152, 6368, 6750  # x0, z0, x1, z1, m: as far as the game has ground, public/data/outskirts.bin
 AROUND = 150  # m round a place that is read as well
 YEAR, TILE, PER_M = 2025, 250, 8  # of the photo: m to a tile, pixels to a metre
-LEAST, HOME, LOW = 10, 45, 1.9  # m2: smaller outlines are left out, and smaller ones than HOME are sheds and garages; m: what has lower eaves is one too
+LEAST, HOME, LOW, LINK = 10, 45, 1.9, 250  # m2: smaller outlines are left out, and smaller ones than HOME are sheds and garages; m: what has lower eaves is one too; m2: the largest roof between houses, for links()
 PHOTOS = "https://opengeodata.goteborg.se/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&styles=&crs=CRS:84&format=image/jpeg"
 
 
@@ -140,6 +140,29 @@ def parts(whole, courts, cuts):
     for c in cuts:
         pieces = [q for p in pieces for q in shapely.ops.split(p, shapely.LineString(to_east(c))).geoms]
     return [p for p in pieces if p.area > LEAST]
+
+
+def links(raw):
+    """The low roofs between houses that stand higher: outlines and their corners. The base map draws no line where such a roof meets a house, so its own lines are open there and end by the walls."""
+    lines = list(heights.contours(raw))
+    is_open = [math.dist(c[0, :2], c[-1, :2]) > 0.05 for c in lines]
+    houses = [shapely.make_valid(shapely.Polygon(c[:, :2])) for c, o in zip(lines, is_open) if not o and len(c) > 3]
+    walls, own = shapely.STRtree([h.boundary for h in houses]), [c for c, o in zip(lines, is_open) if o]
+    to_wall = []
+    for c in own:
+        for end in map(shapely.Point, (c[0, :2], c[-1, :2])):
+            k = walls.query_nearest(end, max_distance=1)
+            if len(k):
+                a, b = shapely.shortest_line(end, walls.geometries[k[0]]).coords
+                to_wall.append(shapely.LineString([a, (b[0] + (b[0] - a[0]) * 0.01, b[1] + (b[1] - a[1]) * 0.01)]))  # a little further, or rounding leaves a gap
+    drawn = shapely.union_all([shapely.LineString(c[:, :2]) for c in own])
+    whole, standing = shapely.union_all([drawn, *to_wall, *(h.boundary for h in houses)]), shapely.union_all(houses)
+    out = []
+    for p in shapely.polygonize([shapely.node(whole)]).geoms:
+        if LEAST * 0.8 < p.area < LINK and not standing.contains(p.representative_point()) and p.boundary.intersection(drawn.buffer(0.02)).length > 1:
+            near = [q for c in own for q in c if p.distance(shapely.Point(q[:2])) < 0.3]
+            out.append((p, np.array([*near, near[0]])))
+    return out
 
 
 def as_seen(p, h, photo):
@@ -231,17 +254,17 @@ class Ground:
 
 
 def places():
-    """{name: (boxes, seen, cut, year of the photo, file for the houses)}: those of the west, and every pipeline/far/<place>.json."""
-    out = {name: (boxes, SEEN.get(name, []), CUT.get(name, []), YEAR, HERE / f"{name}.json") for name, boxes in AREAS.items()}
+    """{name: (boxes, seen, cut, whether to look for links(), year of the photo, file for the houses)}: those of the west, and every pipeline/far/<place>.json."""
+    out = {name: (boxes, SEEN.get(name, []), CUT.get(name, []), False, YEAR, HERE / f"{name}.json") for name, boxes in AREAS.items()}
     for path in sorted(PLACES.glob("*.json")):
         if not path.stem.endswith("-houses"):
             place = json.loads(path.read_text())
-            if unknown := place.keys() - {"boxes", "seen", "cut", "year", "about"}:
+            if unknown := place.keys() - {"boxes", "seen", "cut", "year", "about", "links"}:
                 raise SystemExit(f"{path.name}: nobody reads {', '.join(sorted(unknown))}")
             for x0, z0, x1, z1 in place["boxes"]:
                 if not (DRAWN[0] <= x0 < x1 <= DRAWN[2] and DRAWN[1] <= z0 < z1 <= DRAWN[3]):
                     raise SystemExit(f"{path.name}: box {x0}, {z0}, {x1}, {z1} is not from north-west to south-east, or reaches past the ground of the game, {DRAWN}")
-            out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json"
+            out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("links", False), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json"
     return out
 
 
@@ -252,13 +275,18 @@ def main(raw, data, only=None):
     areas = [b["r"][0] for b in json.loads((data / "far-houses.json").read_text())["buildings"] if of_areas(b)]  # they are in no list
     if only and only not in everywhere:
         raise SystemExit(f"No place {only}: write pipeline/far/{only}.json first")
-    for name, (boxes, seen_here, cut_here, year, path) in everywhere.items():
+    for name, (boxes, seen_here, cut_here, linked, year, path) in everywhere.items():
         if only and name != only:
             continue
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
         west, south, east, north = area.buffer(AROUND).bounds
         heights.REACH = (west, south), (east, north)
         shapes, corners = heights.roofs(city)
+        if linked:
+            low = links(city)
+            closed = [math.dist(c[0], c[-1]) < 0.05 for c in corners]
+            keep = [k for k, p in enumerate(shapes) if closed[k] or not any(p.intersection(q).area > 0.3 * min(p.area, q.area) for q, _ in low)]
+            shapes, corners = np.array([*(shapes[k] for k in keep), *(q for q, _ in low)]), [*(corners[k] for k in keep), *(c for _, c in low)]
         if not any(area.contains(p.centroid) for p in shapes):
             raise SystemExit(f"{name}: No survey, the city's base map has no roof in these boxes. See MÖLNDAL at the top of western_villas.py")
         photo, ground = Photo(raw / "west", year), OldGround(raw / "ground") if name in AREAS else squares
