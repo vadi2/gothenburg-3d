@@ -4,7 +4,7 @@
 // the terraces and the dormers over the stairs were then set to that outline.
 import { inside } from '../shapes.js';
 
-const SHEET = '#7f94a3';
+const SHEET = '#66757f';
 
 export const ROUNDABOUT = [
   // Over the stairs: five on the outside. Towards the yard one on each side of the three wings.
