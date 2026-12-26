@@ -56,8 +56,7 @@ export const LOOKS = {
   // The hotel: slabs of pale red marble over an arcade, upright strips of glass, copper on the slope of the roof; lower towards Drottninggatan.
   joHotel: hotel(5, 15.9, 2.8, [[N, 6, [0, 5.3], [0, 0.5]], [W, 2, [5.3, 0], [0.5, 0]]], [[322.6, -61.5], [405, -37.7], [395.6, -4.9], [313.3, -29.8]]),
   joHotelSouth: hotel(4, 13.1, 5.6, [[S, 6, [3.1, 0], [0.23, 0]], [W, 1, [0, 2.7], [0, 0.18]], [SW, 1, [1.4, 2], [0.18, 0.23]]], [[326.3, -73.7], [409, -51], [405, -37.7], [322.6, -61.5]]),
-  // Göta Källare: grey-beige, red-brown casements. The yellow house at the moat stands on a foot in wine red.
-  joGota: { style: STONE, walls: ['#b9b1a0'], seed: 110, dormers: 0, sheet: '#a5c4b3', foot: [3.6, '#a69d8c'] },
+  // The yellow house at the moat stands on a foot in wine red.
   joYellow: { style: STONE, walls: ['#cdb388'], seed: 85, dormers: 0, hall: 3, sheet: '#3f474f', foot: [1.1, '#6b3432'], art: [{ kind: 'balcony', to: N, hex: '#33302e', k: 1, w: 3.4 }, { kind: 'turrets', to: E, hex: '#d5cdbd', sheet: '#3f474f', at: [-0.35, -5.05], w: 0.7, top: 15.6 }] },
   // The house of about 1803, dark shops below, pale plaster above.
   joOld: { style: STONE, walls: ['#cdc6b4'], seed: 85, dormers: 0, sheet: '#4d5254', skirt: [2.4, 1.6, '#4d5254'], foot: [3.9, '#3a3b38'] },
@@ -72,7 +71,7 @@ const HOUSES = [
   [...at(10, 10), 'joArches', 18.3, 2], [...at(30, 3), 'joOld', 12.6, 2], [...at(60, 11), 'joCore', 25.6, 2], [...at(60, 3), 'joDrottninggatan', 14.8, 2],
   [...at(6, 35), 'jo1887', 16.8, 2], [...at(25, 30), 'joCore', 21.8, 2], [...at(30, 50), 'joPlotWhite', 30.3, 2],
   [...at(98, 8), 'joGreen', 18.3, 2], [...at(83, 54), 'joStoneWhite', 26.2, 2], [...at(97, 55), 'joCorner', 23, 2], [...at(106, 47), 'joCornerLow', 19.4, 2], [...at(106, 28), 'joLarmgatan', 19.4, 2],
-  [340, -30, 'joHotel', 15.9, 2], [350, -65, 'joHotelSouth', 13.1, 2], [316, -3, 'joGota', 15.4, 2], [410, 3, 'joYellow', 13, 2],
+  [340, -30, 'joHotel', 15.9, 2], [350, -65, 'joHotelSouth', 13.1, 2], [410, 3, 'joYellow', 13, 2],
   [...at(65, 30), 'joCore', 30.3, 2], [...at(55, 54), 'joHamngatan', 22.1, 2],
 ];
 
