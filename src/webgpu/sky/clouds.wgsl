@@ -105,8 +105,8 @@ fn cirrus(dir: vec3f) -> vec4f {
   let p = (dir.xz * t + sky_u.camera.xz - sky_u.drift * 3.0);
   let q = vec2f(p.x * 0.82 + p.y * 0.57, p.y * 0.82 - p.x * 0.57);
   let warp = noise(vec3f(q / 26000.0, 0.71)).a - 0.5;
-  let s = noise(vec3f(q.x / 41000.0, q.y / 13000.0 + warp * 0.6, 0.13)).a;
-  let f = noise(vec3f(q.x / 12000.0, q.y / 4100.0 + warp * 1.7, 0.53));
+  let s = noise(vec3f(q.x / 41000.0, q.y / 13000.0 + warp * 0.25, 0.13)).a;
+  let f = noise(vec3f(q.x / 12000.0, q.y / 4100.0 + warp * 0.6, 0.53));
   let where_ = smoothstep(0.42, 0.68, noise(vec3f(q / 90000.0, 0.91)).a);
   let cov = smoothstep(0.44, 0.74, s * 0.65 + f.a * 0.35) * (0.65 + 0.35 * f.g) * where_;
   let a = cov * 0.26 * exp(-t * 6.0e-6);

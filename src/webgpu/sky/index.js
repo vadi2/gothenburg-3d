@@ -43,6 +43,7 @@ export function sunTransmittance(h, mu, haze = 1) {
   return tau.map((v) => Math.exp(-v) * seen);
 }
 
+const list = (v) => (Array.isArray(v) || ArrayBuffer.isView(v) ? v : [v.x, v.y, v.z]); // three's vectors will do
 const module = (device, label, code) => device.createShaderModule({ label, code });
 
 export async function createSky(device, { level = 'standard' } = {}) {
@@ -142,11 +143,13 @@ export async function createSky(device, { level = 'standard' } = {}) {
     white: [1, 1, 1],
 
     /** Once a picture, before whatever reads the sky. See docs/webgpu/sky-and-film.md. */
-    update(encoder, { sunDir, rain = 0, night = 0, fog = 0, seconds = 0, camera = [0, 2, 0], moonDir = [-0.35, 0.55, 0.75], drift, end = 0, cover = 1 }) {
+    update(encoder, { sunDir: toSun, rain = 0, night = 0, fog = 0, seconds = 0, camera: eye = [0, 2, 0], moonDir = [-0.35, 0.55, 0.75], drift, end = 0, cover = 1 }) {
+      const sunDir = list(toSun), camera = list(eye);
+      moonDir = list(moonDir);
       const len = Math.hypot(...sunDir), s = sunDir.map((v) => v / len);
       const moonLen = Math.hypot(...moonDir), moon = moonDir.map((v) => v / moonLen);
       const el = Math.asin(clamp(s[1], -1, 1)) * 180 / Math.PI;
-      const haze = mix(mix(1.6, 3, rain), 4, fog);
+      const haze = mix(mix(2.4, 3, rain), 4, fog);
       const hazeBeta = Math.exp(mix(mix(Math.log(1.1e-4), Math.log(1.3e-3), rain), Math.log(0.012), fog));
       const hazeHeight = mix(mix(700, 1500, rain), 90, fog);
       const viewR = RG + clamp(camera[1], 2, 2000) / 1000;
@@ -181,7 +184,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
       device.queue.writeBuffer(uniform, 0, numbers);
 
       const jumped = !last || Math.hypot(s[0] - last.s[0], s[1] - last.s[1], s[2] - last.s[2]) > 0.01 || Math.abs(rain - last.rain) > 0.1 || Math.abs(fog - last.fog) > 0.1
-        || Math.hypot(camera[0] - last.camera[0], camera[2] - last.camera[2]) > 600 || Math.abs(cover - last.cover) > 0.1;
+        || Math.hypot(camera[0] - last.camera[0], camera[1] - last.camera[1], camera[2] - last.camera[2]) > 60 || Math.abs(cover - last.cover) > 0.1;
       if (!built) run(encoder, noiseP, [noiseG], 16, 16, 16);
       const hazeChanged = !built || Math.abs(haze - last.haze) > 0.02;
       if (hazeChanged) {
