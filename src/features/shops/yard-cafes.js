@@ -43,8 +43,8 @@ const YARDS = [
   },
   ...POND_TERRACES,
   ...DELSJON_CAFE,
-  ...LINNEGATAN_CAFES,
   CAFE_SQUARE,
+  ...LINNEGATAN_CAFES,
 ];
 /** Is this in one of the yards? */
 export const inYard = (x, z) => YARDS.some(({ at, along, size }) => {
