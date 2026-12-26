@@ -83,4 +83,14 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
 - **Five rows of homes at x -5490 to -5395, z 3230 to 3400,** one storey high, each home a step behind the next and with a roof of its own colour. The survey has one outline for each row: the program cuts it at the walls between the homes. Of the last six homes of the western row
   it has only corners: they are copies of the one north of them, set where their garages stand.
 - **A guess:** all walls. As many are white, cream, yellow, red and grey as among the villas of Grimmered that show theirs. Doors, windows and which way the garages open are guesses as well.
-- **Not there yet:** solar panels, dormers, hedges and fences, the lawns' beds; and the shops, halls and offices south-east of the tram line.
+- **Not there yet:** solar panels, dormers, hedges and fences, the lawns' beds.
+
+## The shops south of the tram line (T69)
+
+140 houses in place of the boxes at x -5525 to -4940, z 3640 to 4205 (`pipeline/western_villas.py`, `pipeline/hagen-shops.json`, `src/buildings/districts/hagen-shops.js`): 21 shops and halls, six pieces of an office, a parking deck, three blocks of flats, two preschools, 42 villas, the rest garages and wings.
+
+- **The green office by the crossroads,** (-5050,3820): seven roofs of pale green sheet round a court with a bare rock in it, low towards the streets and high towards the court, with a hall of glass at the bend. **Measured in the city's survey:** the outlines, in pieces that the program
+  joins, and the higher eaves. **A guess:** how high the lower sides are, all walls and windows.
+- **Measured:** outlines and eaves of the others. **Seen in the photo of 2025:** flat, ridged or hipped, and the colours of the roofs. Two halls whose outline holds two roofs are cut where these meet.
+- **A guess:** walls, windows, doors, and what is a shop and what a workshop.
+- **Not there yet:** signs, car parks, loading bays.
