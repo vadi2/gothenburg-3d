@@ -11,9 +11,9 @@ import { linesOf, roadWidth } from '../core/road-width.js';
  */
 export function taperDecks(segments, decks) {
   const deckOf = new Map(decks.map((d) => [d.s, d]));
-  for (const { wide, slim, branch } of widthChanges(segments)) {
+  for (const { wide, slim, branch, close } of widthChanges(segments)) {
     const d = deckOf.get(wide.s), o = deckOf.get(slim.s), { pts } = d ?? {};
-    if (!d || !o || d.sides || d.group || branch === slim) continue; // a deck can only become narrower
+    if (!d || !o || d.sides || d.group || (branch === slim && !close)) continue; // a deck can only become narrower: before a fork only where its arms begin on top of each other
     const { p } = wide.s, x = p[wide.end ? p.length - 2 : 0] / 10, z = -p[wide.end ? p.length - 1 : 1] / 10;
     const last = pts[pts.length - 1], far = Math.hypot(last.x - x, last.z - z) < Math.hypot(pts[0].x - x, pts[0].z - z);
     if (Math.hypot((far ? last : pts[0]).x - x, (far ? last : pts[0]).z - z) > 1) continue;
