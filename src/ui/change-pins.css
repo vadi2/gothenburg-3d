@@ -19,7 +19,7 @@
 #change-pins .note button, #change-pins header button { flex: none; height: 28px; line-height: 1; }
 #change-pins header button { width: 28px; font-size: 19px; }
 #change-pins .note button { padding: 0 10px; background: #0e1c2866; font-size: 15px; }
-#change-pins .note .go { background: var(--hud-accent); color: #0e1c28; text-shadow: none; }
+#change-pins .note .go { white-space: nowrap; font-variant-numeric: tabular-nums; background: var(--hud-accent); color: #0e1c28; text-shadow: none; }
 #change-pins .note .go:hover { background: #fff; }
 #change-pins header button:hover { background: #ffffff1f; }
 #change-pins .note button:not(.go):hover { background: #ffffff33; }
@@ -42,6 +42,6 @@
 @media (max-width: 1000px) { #change-pins .note { font-size: 15px; } }
 @media (max-width: 760px) { html:has(#sky-ui:not(.closed)) #change-pins .note { visibility: hidden; } } /* the panel of the clock lies there */
 html.touch #change-pins .note { left: 12px; padding: 4px 4px 4px 10px; background: var(--hud-bg); font-size: 15px; } /* a phone has no room beside it: pins lie under the words */
-/* Held sideways: left of the middle, where Show brings a pin. */
-@media (max-width: 860px) and (max-height: 520px) { #change-pins .note { max-width: calc(50vw - 40px); } }
+/* Held sideways: the line left of the middle, where Show brings a pin, and what it opens right of it. */
+@media (max-height: 520px) { #change-pins .note { max-width: calc(50vw - 40px); } #change-pins .panel { max-width: calc(50vw - 37px); } #change-pins footer { flex-wrap: wrap; gap: 6px 14px; } }
 html.touch #change-pins header button { width: 40px; height: 40px; }
