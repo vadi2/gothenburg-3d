@@ -3,7 +3,6 @@
 // always the same, as in allotments.js, whose beds, greenhouses and tool sheds these are. gardens.js draws them, far-yards.js the asphalt and the gravel.
 import { pointInRing } from '../core/geo.js';
 import { PLOT_ROWS as JARNBROTT_ROWS } from './jarnbrott-allotments.js';
-import { PLOT_ROWS as TOFTA_ROWS } from './tofta-allotments.js';
 import { band } from './kortedala-torg.js';
 import { openPoints } from './plot-ground.js';
 
@@ -42,8 +41,8 @@ const EXTRAS = [['greenhouse', 0.28], ['shed', 0.2], ['collars', 0.25], ['table'
 const SHIFT = 1.1; // m the collars, 3.3 m long, may stand from the middle: beside the compost and the barrel
 const gravel = GARDEN_GRAVEL.map((ring) => Float64Array.from(ring.flat()));
 
-/** The allotments of Kortedala, Järnbrott and Tofta, or other `rows`: puts the beds and what stands beside them into the lists of gardens.js. `far` tells it that they stand beyond the city's own terrain. Returns the ground of the plots, for plotGround. */
-export function placeFarAllotments(things, rows = [...PLOT_ROWS, ...JARNBROTT_ROWS, ...TOFTA_ROWS]) {
+/** The allotments of Kortedala and of Järnbrott, or other `rows`: puts the beds and what stands beside them into the lists of gardens.js. `far` tells it that they stand beyond the city's own terrain. Returns the ground of the plots, for plotGround. */
+export function placeFarAllotments(things, rows = [...PLOT_ROWS, ...JARNBROTT_ROWS]) {
   const plots = [];
   for (const [[x0, z0], [x1, z1]] of rows) {
     const long = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(long / WIDTH)), dx = (x1 - x0) / long, dz = (z1 - z0) / long, rot = Math.atan2(-dz, dx), each = long / n;

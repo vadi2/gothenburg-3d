@@ -172,11 +172,11 @@ const outside = overEdge(upNorth, kortedala.YARDS);
 check(!outside.length, `none of those more than 0.3 m over the edge of its asphalt${outside}`);
 const crossing = inStreet(upNorth);
 check(!crossing.length, `none of those more than half a metre in a street${crossing}`);
-// The allotment garden in the wood east of it, kortedala-allotments.js, and with it those of Järnbrott and Tofta, jarnbrott-allotments.js and tofta-allotments.js
-const { FIELDS: jarnbrottFields } = await import('../src/yards/jarnbrott-allotments.js'), { FIELDS: toftaFields } = await import('../src/yards/tofta-allotments.js'), garden = await import('../src/yards/kortedala-allotments.js'), { CROPS } = await import('../src/yards/allotments.js'), grown = Object.fromEntries([...CROPS, 'greenhouse', 'shed', 'collars', 'table', 'compost', 'barrel'].map((k) => [k, []])), dug = garden.placeFarAllotments(grown);
+// The allotment garden in the wood east of it, kortedala-allotments.js, and with it Järnbrott's, jarnbrott-allotments.js
+const { FIELDS: jarnbrottFields } = await import('../src/yards/jarnbrott-allotments.js'), garden = await import('../src/yards/kortedala-allotments.js'), { CROPS } = await import('../src/yards/allotments.js'), grown = Object.fromEntries([...CROPS, 'greenhouse', 'shed', 'collars', 'table', 'compost', 'barrel'].map((k) => [k, []])), dug = garden.placeFarAllotments(grown);
 const planted = Object.entries(grown).flatMap(([kind, list]) => list.map((o) => ({ kind, ...o }))), ways = [...garden.GARDEN_GRAVEL.map((r) => r.flat()), ...garden.GARDEN_YARDS.map(([r]) => r.flat())];
-const misplaced = planted.filter(({ x, z }) => inside(x, z) || ways.some((r) => pointInRing(x, z, r)) || ![...garden.FIELDS, ...jarnbrottFields, ...toftaFields].some((r) => pointInRing(x, z, r.flat()))), stands = baysOf(garden.GARDEN_ROWS);
-check(dug.length > 60 && planted.length > 400 && !misplaced.length, `${dug.length} plots with ${planted.length} beds, greenhouses and so on in the allotments of Kortedala, Järnbrott and Tofta, none in a hut or on a path${misplaced.map((o) => ` ${o.kind} ${Math.round(o.x)},${Math.round(o.z)}`)}`);
+const misplaced = planted.filter(({ x, z }) => inside(x, z) || ways.some((r) => pointInRing(x, z, r)) || ![...garden.FIELDS, ...jarnbrottFields].some((r) => pointInRing(x, z, r.flat()))), stands = baysOf(garden.GARDEN_ROWS);
+check(dug.length > 60 && planted.length > 400 && !misplaced.length, `${dug.length} plots with ${planted.length} beds, greenhouses and so on in the allotments of Kortedala and Järnbrott, none in a hut or on a path${misplaced.map((o) => ` ${o.kind} ${Math.round(o.x)},${Math.round(o.z)}`)}`);
 check(![...strays(stands, garden.GARDEN_YARDS, inside), ...overEdge(stands, garden.GARDEN_YARDS)].length, 'and the four cars there stand on their asphalt');
 // The pitches, car parks and school yards at Kviberg, kviberg-grounds.js
 const grounds = await import('../src/yards/kviberg-grounds.js'), byPitch = baysOf(grounds.GROUND_ROWS), unpaved = [...strays(byPitch, grounds.GROUND_YARDS, inside), ...overEdge(byPitch, grounds.GROUND_YARDS), ...inStreet(byPitch)];

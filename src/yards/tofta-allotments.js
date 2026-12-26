@@ -1,4 +1,4 @@
-// The two allotment gardens of Tofta: under the nursing home, x -2815 to -2770, z 6550 to 6620, and east of Toftaåsen, x -2600 to -2520, z 6640 to 6710: rows of plots traced on the city's aerial photo of 2025 (CC0), to about a metre. Format: kortedala-allotments.js, which plants them.
+// The two allotment gardens of Tofta: under the nursing home, x -2815 to -2770, z 6550 to 6620, and east of Toftaåsen, x -2600 to -2520, z 6640 to 6710: rows of plots traced on the city's aerial photo of 2025 (CC0), to about a metre. They are PLOTS of far/tofta.js.
 /** Rows of plots: the middle of the western and of the eastern end. */
 export const PLOT_ROWS = [
   [[-2812.4, 6554.2], [-2803.4, 6552.4]],

@@ -1,4 +1,5 @@
 // Tofta between Radiovägen and the motorway: outlines from the survey (pipeline/far/tofta.json); car parks, drives and paths in tofta-ground.js.
+export { PLOT_ROWS as PLOTS } from '../tofta-allotments.js';
 export const BUILT = [[-3000, 6400, -2000, 6750]], HEDGED = BUILT;
 
 /** Asphalt that OpenStreetMap does not have. */
