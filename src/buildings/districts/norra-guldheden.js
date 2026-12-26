@@ -26,12 +26,12 @@ const TORG_ROW = { style: LAMELLA, walls: ['#e0d5bd'], roof: 'hipped', pitch: 0.
 
 const NURSERY = { style: LAMELLA, walls: ['#e4ddcb'], tiles: 1, pitch: 0.6, felt: ORANGE, plain: 1 };
 
-/** A house in steps down the slope: `stacks`: its balconies in the west and `panes`: the windows between them, parts of that wall from north to south, each stack under a wide dormer; `flues`: parts of the ridge from the south. */
-const slopeRow = (stacks, panes, flues) => ({
-  style: LAMELLA, walls: ['#b5745a'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#8d9ca8', stack: 0, balcony: { cols: WHITE, every: 1, at: [], from: 99, to: WEST }, // the balconies are in `art`; `to` keeps the entrances in the east
+/** A house in steps down the slope: `stacks`: its balconies in the west and `panes`: the windows between them, parts of that wall from north to south, each stack under a wide dormer; `flues`: parts of the ridge from the north; `street`: the dormers in the east, from the south, and how many windows wide they are; `west`: the way the balconies face. Also for landala-town.js. */
+export const slopeRow = (stacks, panes, flues, street = { at: [0.09, 0.3, 0.59, 0.8], wide: 1 }, west = WEST) => ({
+  style: LAMELLA, walls: ['#b5745a'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#8d9ca8', stack: 0, balcony: { cols: WHITE, every: 1, at: [], from: 99, to: west }, // the balconies are in `art`; `to` keeps the entrances in the east
   // The dormers' places run from the south.
-  boxes: [{ col: '#97a5b0', sill: 0.5, at: [0.09, 0.3, 0.59, 0.8], wide: 1, to: EAST }, { col: '#97a5b0', sill: 0.15, at: stacks.map(([a, b]) => 1 - (a + b) / 2), wide: 3, to: WEST }],
-  art: [{ kind: 'front', to: WEST, brick: 1, stacks, panes, out: 1.8, rail: '#e4e5e1' }], chimneys: [{ at: flues, off: -0.3, size: [0.35, 0.35], up: 1.5, col: '#dfe0db' }],
+  boxes: [{ col: '#97a5b0', sill: 0.5, ...street, to: west.map((v) => -v) }, { col: '#97a5b0', sill: 0.15, at: stacks.map(([a, b]) => 1 - (a + b) / 2), wide: 3, to: west }],
+  art: [{ kind: 'front', to: west, brick: 1, stacks, panes, out: 1.8, rail: '#e4e5e1' }], chimneys: [{ at: flues, off: -0.3, size: [0.35, 0.35], up: 1.5, col: '#dfe0db' }],
 });
 
 export const LOOKS = {
