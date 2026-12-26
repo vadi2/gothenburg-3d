@@ -58,12 +58,12 @@ function capital(T, parts, x, wide, high) {
   for (const [out, t, y, c] of [[0.12, 0.09, 0.045, STONE[7]], [0.26, 0.11, 0.145, CORNICE]]) parts.push([new T.BoxGeometry(wide + out, t, THICK + out, parted(wide), 1, parted(THICK)).translate(x, high + y, 0), c]);
 }
 
-/** The gable and the beam over the opening are one smooth face, front and back. */
+/** The gable and the beam over the opening are one smooth face, front and back. `half` and `rise` are those of the sloping mouldings, whose middle it ends in. */
 function gable(T, parts, open, foot, half, rise) {
   const deep = THICK - 2 * BACK, w = open / 2 + INNER + 0.02;
-  for (const back of [0, 1]) for (const [from, to, low, top] of [[-half, half, () => foot, (x) => foot + rise * (1 - Math.abs(x) / half)], [-w, w, () => HIGH, () => foot]]) {
+  for (const back of [0, 1]) for (const [from, to, low, top] of [[0.2 - half, half - 0.2, foot, (x) => foot + 0.02 + rise * (1 - Math.abs(x) / half)], [-w, w, HIGH, () => foot]]) {
     const g = new T.PlaneGeometry(1, 1, 2 * parted((to - from) / 2), parted(0.6)), P = g.attributes.position;
-    for (let i = 0; i < P.count; i++) { const x = mix(from, to, P.getX(i) + 0.5); P.setXY(i, x, mix(low(x), top(x), P.getY(i) + 0.5)); }
+    for (let i = 0; i < P.count; i++) { const x = mix(from, to, P.getX(i) + 0.5); P.setXY(i, x, mix(low, top(x), P.getY(i) + 0.5)); }
     parts.push([g.translate(0, 0, deep / 2).rotateY(back * Math.PI), FIELD]);
   }
   parts.push([box(T, 2 * w, 0.1, deep - 0.01, 0, HIGH + 0.05, 0), FIELD]);
@@ -79,14 +79,14 @@ export function portal(T, { x: seed, main, lamps, open, courses }) {
     capital(T, stone, at, wide, top);
   }
   if (main) {
-    const half = x + PILLAR / 2 + 0.32, foot = top + 0.2, rise = 1.0;
-    gable(T, stone, open, foot, half - 0.2, rise - 0.08);
+    const half = x + PILLAR / 2 + 0.25, foot = top + 0.2, rise = 1.0;
+    gable(T, stone, open, foot, half, rise);
     const long = Math.hypot(half, rise), a = Math.atan2(rise, half);
     for (const s of [-1, 1]) for (const [t, d, c, up] of [[0.13, 0.2, STONE[7], 0], [0.1, 0.34, CORNICE, 0.115], [0.02, 0.4, '#4c5450', 0.175]]) { // mouldings, and a sheet of metal against the rain
       const more = (up + t / 2) * Math.tan(a); // so that both sides meet at the top
       stone.push([new T.BoxGeometry(long + more, t, THICK + d, parted(long), 1, 1).translate((-s * more) / 2, up, 0).rotateZ(-s * a).translate((s * half) / 2, foot + rise / 2 + 0.02, 0), c]);
     }
-    for (const [w, h, y] of [[0.13, 0.62, 0.3], [0.42, 0.13, 0.42]]) stone.push([new T.BoxGeometry(w, h, 0.13, parted(w), parted(h), 1).translate(0, foot + rise + 0.12 + y, 0), '#67645a']); // the cross
+    for (const [w, h, y, d] of [[0.13, 0.62, 0.3, 0.13], [0.42, 0.13, 0.42, 0.12]]) stone.push([new T.BoxGeometry(w, h, d, parted(w), parted(h), 1).translate(0, foot + rise + 0.12 + y, 0), '#67645a']); // the cross
   }
   if (lamps) for (const s of [-1, 1]) {
     const y = top + 0.2;
@@ -127,7 +127,7 @@ export function lettering(T) {
   g.fillStyle = '#23211f'; for (const x of [28, 484]) { g.beginPath(); g.arc(x, 122, 11, 0, 7); g.fill(); }
   const map = new T.CanvasTexture(c);
   map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
-  const mesh = new T.Mesh(new T.PlaneGeometry(1.3, 0.6).translate(0, HIGH + 0.44, THICK / 2 - BACK + 0.015), new T.MeshLambertMaterial({ map }));
+  const mesh = new T.Mesh(new T.PlaneGeometry(1.3, 0.6).translate(0, HIGH + 0.44, THICK / 2 - BACK + 0.025), new T.MeshLambertMaterial({ map }));
   mesh.name = 'think-of-death';
   return mesh;
 }
