@@ -8,7 +8,7 @@ import { withPanels } from './flat-roof-panels.js';
 import { nameLooks, settleHouses } from './settle.js';
 
 const EAST = [1, 0], WEST = [-1, 0], SOUTH = [0, -1];
-const CREAM = ['#e6d5a6', '#e0cd9b'], PEACH = ['#e2c3a0', '#dfc7a6'], WHITE = ['#e4e2da', '#dedbd1'], BRICK = ['#b98f7c', '#b38873'], PINK = ['#d2b49e'], BROWN = ['#84553f'], OCHRE = '#d8bd86', YELLOW = ['#b8a17a', '#b09972'], WINE = ['#79503f', '#724838'], BLUSH = ['#e6d3c5'], PANEL = '#d9dad5', PALE = '#e9e2cd';
+const CREAM = ['#e6d5a6', '#e0cd9b'], PEACH = ['#e2c3a0', '#dfc7a6'], WHITE = ['#e4e2da', '#dedbd1'], PINK = ['#d2b49e'], BROWN = ['#84553f'], OCHRE = '#d8bd86', YELLOW = ['#b8a17a', '#b09972'], WINE = ['#79503f', '#724838'], BLUSH = ['#e6d3c5'], PANEL = '#d9dad5', PALE = '#e9e2cd';
 const DARK = '#5a6167', RUST = '#9a6158', SAGE = '#7f8a82', COPPER = '#8fb0a0';
 const rails = ({ to, court, min = 14 }) => ({ cols: ['#e6e6e2'], every: 4, from: 1, min, to, court }); // nameLooks drops what is undefined
 const home = (walls, { to, court, min, ...more }) => ({ style: LAMELLA, walls, balcony: rails({ to, court, min }), ...more });
@@ -73,8 +73,6 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   ...of(tiled(WHITE, '#9d6450', { roof: 'gabled', to: SOUTH }), [[-4196.6, -2395.9], [-4267.6, -2183.8], [-4252.8, -2269.1], [-4276.6, -2106.9]]),
   ...of(hipped(WHITE, '#625c5b'), [[-4499, -2876.7], [-4477.2, -2949.7], [-4480.8, -3049.4]]),
   ...of(hipped(WHITE, '#555d63'), [[-3991.1, -1940.4], [-3982, -1891.2], [-3980, -1841.3]]),
-  ...of(hipped(BRICK, '#a57e76', { brick: 1, to: SOUTH }), [[-2639.7, -2812.2], [-2606.2, -2789.7]]),
-  ...of(hipped(BRICK, '#a57e76', { brick: 1, to: SOUTH, min: 9 }), [[-2636.1, -2753.3], [-2600.2, -2744.8]]),
   ...of(point, [[-4451, -391.4], [-4420.3, -479.7]]),
   // Long houses round their yards
   [-4485.1, -3158.9, ring(CREAM, '#666160')],
