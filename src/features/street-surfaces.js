@@ -412,7 +412,7 @@ const COMMON = (deep) => /* glsl */`
       if (rim < 0.0) discard;
       vec3 c;
       if (crushed) c = mix(vec3(0.17, 0.16, 0.144), vec3(0.258, 0.249, 0.236), smoothstep(0.2, 0.7, 0.5 * blotch.z + 0.5 * tufts.z)) * (0.2 + 0.95 * grain);
-      else { // a little lighter and warmer than old asphalt, greyer in one part of the city, browner in the next: measured in docs/reference/city-parks.md
+      else { // a little lighter and warmer than old asphalt, greyer in one block, browner in the next: measured in docs/reference/city-parks.md
         float worn = smoothstep(0.0, 0.9, edge - 0.5 * blotch.x) * (0.72 + 0.56 * smoothstep(0.3, 0.7, 0.6 * blotch.z + 0.4 * fine.y));
         float brown = smoothstep(0.35, 0.65, textureLod(noise, vStreet * 0.00023, 0.0).y);
         c = mix(vec3(0.18, 0.163, 0.138), vec3(0.272, 0.25, 0.222), worn) * mix(vec3(0.98, 1.0, 1.04), vec3(1.03, 0.985, 0.9), brown) * (0.3 + 0.75 * grain);
