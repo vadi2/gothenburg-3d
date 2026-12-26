@@ -3,11 +3,11 @@
 import { LAMELLA, STONE } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const RED = '#8a4f47', YELLOW_BRICK = '#b99a5e', PALE_BRICK = '#b8aa8c', ORANGE = '#a9674f', GREY_BROWN = '#6f605a';
+const RED = '#8a4f47', PALE_BRICK = '#b8aa8c', ORANGE = '#a9674f', GREY_BROWN = '#6f605a';
 /** Town houses of brick. The seed decides how richly the windows are set: 91 and 100 plain, 104 with arches in two colours. */
 const town = (walls, more) => ({ style: STONE, walls, brick: 1, seed: 91, ...more });
 /** Red brick in two floors, bands of yellow brick between them. */
-const workers = (felt, band, more) => ({ style: LAMELLA, plain: 1, walls: ['#99624e', '#94604d', '#9f6a55'], brick: 1, hall: 2, roof: 'gabled', felt, ...(band && { bands: { col: YELLOW_BRICK, from: -band / 2, to: band / 2 } }), ...more });
+const workers = (felt) => ({ style: LAMELLA, plain: 1, walls: ['#99624e', '#94604d', '#9f6a55'], brick: 1, hall: 2, roof: 'gabled', felt });
 
 /** Sveagatan's blocks of the 1970s; `to` is the way their balconies face, [east, north]; `both` keeps the doors on that side too. */
 const seventies = (to, both) => ({ style: LAMELLA, walls: ['#a8967a'], brick: 1, sheet: '#6f605a', roof: 'gabled', pitch: 0.4, balcony: { cols: ['#cfcabd'], every: 3, min: 4, to, both } });
@@ -46,7 +46,6 @@ export const LOOKS = {
   koTower: town(['#a98a5f'], { sheet: '#a9cbb8' }),
   koBakery: { style: STONE, walls: ['#cdc4b0'], sheet: '#c9cccb' },
   koRed36: batteriet('#a5603f'), koRed36Red: batteriet(RED),
-  anStriped: workers('#a5604e', 0.08),
   anWorkers: workers('#a5604e'),
 };
 
@@ -72,11 +71,7 @@ const HOUSES = [
   // Block 7, Batteriet: red brick on a stone ground floor, 1936. The west, and the corset factory across the street, are in src/features/landmarks/kastellgatan.js.
   [-546, 1342, 'koRed36'], [-548, 1366, 'koRed36Red'],
   [-556, 1391, 'koRed36'],
-  // The houses of Göteborgs Arbetarebostads AB, 1880 to 1886, along Carl Grimbergsgatan and behind it.
-  [-277, 1517, 'anStriped'], [-283, 1525, 'anStriped'], [-291, 1541, 'anStriped'], [-296, 1549, 'anStriped'], [-305, 1564, 'anStriped'], [-311, 1572, 'anStriped'],
-  [-319, 1588, 'anStriped'], [-324, 1596, 'anStriped'], [-260, 1534, 'anWorkers'], [-274, 1557, 'anWorkers'], [-287, 1581, 'anWorkers'], [-301, 1604, 'anWorkers'],
-  [-260, 1487, 'anWorkers'], [-241, 1507, 'anWorkers'], [-232, 1482, 'anWorkers'], [-224, 1449, 'anWorkers'], [-247, 1439, 'anWorkers'], [-225, 1422, 'anWorkers'],
-  // The pair of 1876 at Brunnsgatan 14. The school and Dickson's ten houses beside it have models: landmarks/annedal-school.js, annedal-dickson.js.
+  // The pair of 1876 at Brunnsgatan 14. The school, Dickson's ten houses and the workers' houses of 1880 to 1886 beside it have models: landmarks/annedal-school.js, annedal-dickson.js, annedal-workers.js.
   [-355, 1545, 'anWorkers'],
 ];
 
