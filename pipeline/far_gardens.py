@@ -46,6 +46,13 @@ def outskirts(path):
     return lines, green
 
 
+def longer(line, by=2.0):
+    """A street with m more at either end, so that no hedge closes it."""
+    p = np.array(line.coords)
+    a, b = p[0] - p[1], p[-1] - p[-2]
+    return shapely.LineString([p[0] + a / np.hypot(*a) * by, *p[1:-1], p[-1] + b / np.hypot(*b) * by])
+
+
 def main(data):
     lines, green = outskirts(data / "outskirts.bin")
     rows = []
@@ -53,7 +60,7 @@ def main(data):
         listed = json.loads((HERE / houses).read_text())
         table = pd.DataFrame({"geometry": [shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10) for b in listed], "class": [b["c"] for b in listed]})
         area = shapely.box(x0, -z1, x1, -z0)
-        ways = [w for w in lines if w[0] < list(STREETS).index("hedge") and w[2].intersects(area)]
+        ways = [(k, bridge, longer(line)) for k, bridge, line in lines if k < list(STREETS).index("hedge") and line.intersects(area)]
         hedges, _, _ = gardens(table, pd.DataFrame({"geometry": [area], "class": ["residential"]}), green(x0, z0, x1, z1), ways, area)
         hedges = [h for h in hedges if h.length > 3]
         rows.append(f"  // {name}\n" + "\n".join("  " + json.dumps([[round(x, 1), round(-y, 1)] for x, y in h.coords], separators=(",", ":")).replace(".0", "") + "," for h in hedges))
