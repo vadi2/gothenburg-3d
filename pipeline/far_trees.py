@@ -1,4 +1,4 @@
-"""The trees beyond the edge of the map where they really stand: pipeline/far-trees.txt (T02), which far_layers.py and the build make into public/data/far-trees.bin.
+"""The trees beyond the edge of the map where they really stand: public/data/far-trees.txt (T02), which far_layers.py and the build make into public/data/far-trees.bin.
 
 Usage: python3 -I pipeline/far_trees.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs what crowns.py needs)
 Run after build_outskirts.py, far_gardens.py, far_hedges.py, far_cemeteries.py and far_parks.py. build_trees.py and crowns.py do the same for the city itself and for the strips of beyond_edge.py.
@@ -166,7 +166,7 @@ def main(raw="data-raw", out="public/data"):
     x, z = np.rint(tree[:, 0] * 2).astype(int), np.rint(-tree[:, 1] * 2).astype(int)
     order = np.lexsort((x, z // (BAND * 2)))
     x, z, high, sort = x[order], z[order], high[order], sort[order]
-    far_layers.write_trees(np.c_[x, z, high, sort].tolist())
+    far_layers.write_trees(out, np.c_[x, z, high, sort].tolist())
     far_layers.main(out)
     print(f"{len(x)} trees, {(sort == 1).sum()} conifers, {(high == 0).sum()} not seen from space, middle height {np.median(high[high > 0]):.0f} m")
 

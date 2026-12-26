@@ -4,8 +4,6 @@ import { spawnSync } from 'node:child_process';
 const HOURS = 3; // after that main has changed too much for an old pass to say something
 // A conflict here is two entries in one list, or two houses in one file. Anywhere else it is code that works together, and all tests run again.
 const LISTS = /^(public\/data|docs|credits|pipeline|tests|src\/buildings\/districts)\/|^[^/]+\.md$|^public\/credits\.html$|^src\/buildings\/suburbs\.js$/;
-// Data that a script writes: in a merge it may be made again. The parts in pipeline/ are what far_layers.py makes far-houses.json, far-hedges.json and far-trees.bin of.
-const LAYERS = ['public/data', 'pipeline/far-hedges', 'pipeline/far-houses-areas.json', 'pipeline/far-trees.txt'];
 // What shows a city that a merge broke. With them go the tests that took no more than SECONDS, and those that the branch itself changes.
 const ALWAYS = ['smoke', 'city', 'city-sense', 'houses-drawn'], SECONDS = 20;
 
@@ -36,7 +34,7 @@ export function onlyMainSince(git, commit, head, main) {
     const other = git('diff', '--name-only', '--no-renames', auto.tree, merge);
     if (!other.ok) return `git can't compare the merge ${merge.slice(0, 9)}`;
     // A layer that one side had changed may differ without a conflict: its script was run again.
-    const [a, b] = parents, layers = [`${a}...${b}`, `${b}...${a}`].flatMap((range) => git('diff', '--name-only', '--no-renames', range, '--', ...LAYERS).lines);
+    const [a, b] = parents, layers = [`${a}...${b}`, `${b}...${a}`].flatMap((range) => git('diff', '--name-only', '--no-renames', range, '--', 'public/data').lines);
     const own = other.lines.find((f) => !auto.conflicts.includes(f) && !layers.includes(f));
     if (own) return `the merge ${merge.slice(0, 9)} also changes ${own}`;
   }

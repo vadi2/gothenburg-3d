@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/far_layers.py [DATA_DIR]   (default: public/data; the
 
 Houses: pipeline/far-houses-areas.json, what far_houses.py reads in its AREAS; then the files of LISTS; then pipeline/far/<place>-houses.json, of western_villas.py.
 Hedges: pipeline/far-hedges/<place>.json, of far_hedges.py; west.json has those from Hagen to Önnered.
-Trees: pipeline/far-trees.txt, of far_trees.py: one a line, so that git merges those of two places by itself.
+Trees: public/data/far-trees.txt, of far_trees.py: one a line, so that git merges those of two places by itself.
 """
 import gzip, json, pathlib, sys
 
@@ -34,7 +34,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "onnered-north.json",
     "onnered-south.json",
 ]
-AREAS, HEDGES, TREES = HERE / "far-houses-areas.json", HERE / "far-hedges", HERE / "far-trees.txt"
+AREAS, HEDGES, TREES = HERE / "far-houses-areas.json", HERE / "far-hedges", "far-trees.txt"
 
 
 def lists():
@@ -61,9 +61,9 @@ def write_hedges(place, unit, hedges):
     (HEDGES / f"{place}.json").write_text(f'{{"unit":{unit},"hedges":[\n{rows(hedges, " ")}\n]}}\n', encoding="utf-8")
 
 
-def write_trees(rows):
+def write_trees(data, rows):
     """[x, z, height, sort], as the head of far_trees.py says."""
-    TREES.write_text("".join(f"{x} {z} {high} {sort}\n" for x, z, high, sort in rows), encoding="utf-8")
+    (data / TREES).write_text("".join(f"{x} {z} {high} {sort}\n" for x, z, high, sort in rows), encoding="utf-8")
 
 
 def varints(values):
@@ -99,9 +99,9 @@ def main(data="public/data", trees=True):
         raise SystemExit(f"pipeline/far-hedges/: one unit for all, not {sorted(units)}")
     put(data / "far-hedges.json", f'{{"unit":{units.pop()},"hedges":[\n{rows(h for p in parts for h in p["hedges"])}\n]}}\n')
     if trees:
-        text = TREES.read_text(encoding="utf-8")
+        text = (data / TREES).read_text(encoding="utf-8")
         if "<<<<<<<" in text:
-            raise SystemExit("pipeline/far-trees.txt has a conflict: git checkout --theirs pipeline/far-trees.txt, then run far_trees.py again")
+            raise SystemExit("far-trees.txt has a conflict: git checkout --theirs public/data/far-trees.txt, then run far_trees.py again")
         packed, out = packed_trees([[int(v) for v in line.split()] for line in text.splitlines()]), data / "far-trees.bin"
         if not out.exists() or out.read_bytes() != packed:
             out.write_bytes(packed)
