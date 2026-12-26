@@ -27,7 +27,8 @@ x -4990 to -4640, z 3560 to 3930, 127 wings of theirs, and 90 villas: x -4775 to
   shows. The walls of the others are a guess: eight in ten white and the rest cream, as among the 36 that show (28 white, 6 cream, 2 yellow). The panels on the homes are one rectangle each, though several go round a dormer.
 - **A guess:** where doors and windows are. The way into a home in a row is on its north-west side.
 - **Two boxes of the outskirts had no house:** a gravel yard at -4965,3597 and a playground at -4921,3918.
-- **Not there yet:** fences, hedges, drives and the paving between the rows.
+- **Fences, walls and hedges** are the city's survey (`pipeline/plot_edges.py`), here and in the rest of western Hagen; how high the hedges are is a guess.
+- **Not there yet:** drives and the paving between the rows.
 
 ## The hill, the church and the school (T69)
 
@@ -44,7 +45,7 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
   The same photo shows the school in the background: yellow plaster with a foot of granite under an orange hipped roof.
 - **Seen in the photo of 2025:** the roofs of the villas, one by one; a dormer on both sides of every home in the rows and half-hipped ends, on orange tiles in one of the four; the brown shallow roofs of the flats, cream walls and white balconies on two of them.
 - **A guess:** the windows and doors of the church, its walls inside the tower's foot, on which side three of the blocks have their balconies, the walls of the rows, the preschool, the new school wings and the villas.
-- **Not there yet:** the houses with dark flat roofs at x -5110 to -4980, z 3300 to 3400, and the grey blocks west of the flats, beyond the end of the height grid; the school yard, paths, walls and fences.
+- **Not there yet:** the houses with dark flat roofs at x -5110 to -4980, z 3300 to 3400, and the grey blocks west of the flats, beyond the end of the height grid; paths.
 
 ## The last houses before the edge of the height grid (T69)
 
