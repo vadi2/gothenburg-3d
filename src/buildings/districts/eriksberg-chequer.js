@@ -41,7 +41,8 @@ export const chequered = (h) => { const floors = Math.floor((h - 3) / STOREY); r
 export function chequeredStep([x0, z0, x1, z1], h, long, top) {
   const wide = Math.hypot(x1 - x0, z1 - z0), floors = Math.floor((h - 3) / STOREY), pattern = more(SLAB, 22, wide), up = Math.round((top - h) / STOREY), rise = (top - h) / up;
   const upper = Array.from({ length: up }, (_, i) => storey(pattern[(floors + i) % pattern.length], h + i * rise, h + (i + 1) * rise, wide - long, wide));
-  return { white: FRAME, alike: 1, homes: [{ line: [x0, -z0, x1, -z1], parts: [...chequer(pattern, wide, h - floors * STOREY, floors).parts, ...upper.flat()] }] };
+  const cover = storey(pattern[(floors - 1) % pattern.length], h - STOREY, h, wide - long, wide).map((p) => ({ ...p, off: 0.03 })); // before the edge of the lower roof, which runs along the whole wall
+  return { white: FRAME, alike: 1, homes: [{ line: [x0, -z0, x1, -z1], parts: [...chequer(pattern, wide, h - floors * STOREY, floors).parts, ...cover, ...upper.flat()] }] };
 }
 export const headSlab = facing(29.3, chequer(more(SLAB, 22, 29.3), 29.3, FOOT, 6));
 
