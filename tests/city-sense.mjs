@@ -29,7 +29,7 @@ const LIMITS = {
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on the kerb': 30, 'mast on the kerb': 21, // or up to 0.6 m into the street. 17 and 11 on 25 December: a wall or another carriageway right behind them, or a track
-  'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'tree in a cutting': 0, 'far tree where one rides': 0, 'tree crown in a house': 18, // 10 on 25 December, 8 of them along the parking deck at (704, 2338)
+  'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'tree in a cutting': 0, 'far tree where one rides': 0, 'tree crown in a house': 14, // 4 on 26 December: stems by the parking deck at (704, 2338), which is drawn 1.8 m narrower than the map has it
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'parked car across a path': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
@@ -37,6 +37,7 @@ const LIMITS = {
   'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0, 'landing off the deck': 0, 'landing against a wall': 0, 'landing across the street': 0,
   'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'person sits on a street': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
+  'tall grass on paving': 0, 'place without its tall grass': 0, // 597 on 25 December
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 16, // narrow streets without a pavement
   'plants before a shop door': 0, 'table or stand in a shop door': 0, 'house before a shop name': 0, // what a house's look draws on its walls the shops know (src/buildings/overhangs.js); if something else of yours came in between, add the shop's point to HUNG in src/features/shops/catalog.js
@@ -538,6 +539,17 @@ try {
         }
       });
     }
+    // Grass that nobody mows grows on natural banks and slopes beside highways. It is only drawn round the bike: look at three highways where it
+    // once grew out of the paving too, at the bank by (1427, 486), and at Stampgatan, a paved street by the canal that need not have any.
+    for (const [x, z, any] of [[740, -916], [-2362, 1043], [1739, -1605], [1427, 486], [880, -50, true]]) {
+      const grass = ctx.scene.getObjectByName('tall-grass'), a = grass.instanceMatrix.array;
+      grass.count = 0; // what was drawn at the place before
+      window.__game.land(x, z);
+      for (let k = 0; k < 80; k++) { ctx._update(0.05); if (k % 8 === 0) await new Promise((q) => { setTimeout(q, 0); }); } // a few blocks of it per frame
+      const count = grass.visible ? grass.count : 0;
+      if (!count && !any) list.push(['place without its tall grass', x, z]);
+      for (let k = 0; k < count * 16; k += 16) if (ctx.terrain.pavedAt(a[k + 12], a[k + 14]) >= 0.35) list.push(['tall grass on paving', a[k + 12], a[k + 14]]);
+    }
     // The lines people walk along: 8 m or more lengthways inside a carriageway, more than 1 m in from its edge. Crossings are fine.
     const KERBED = ['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby'], walkways = ctx.walkways ?? [];
     let walked = 0; // km
@@ -636,7 +648,7 @@ try {
     if (!ctx.stats.outskirts) errors.push('no houses beyond the map, so no tree was checked against them');
     const crowns = ctx.trees.list.flatMap(({ x, z, sp, s, wide, deep, flat, a }) => [x, z, sp, s * wide, deep ?? flat ?? 1, a].map((v) => Math.round(v * 100) / 100));
     const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
-    const walls = ctx.treeWalls.filter((b) => b.h >= 30).map((b) => b.r[0]); // of landmarks that stand where the map has another house or none
+    const walls = ctx.treeWalls.map((b) => b.r[0]); // of landmarks that stand where the map has another house or none. Also low ones: trees.js keeps clear of those too
     return JSON.stringify({ list, kinds, crowns, huts, walls, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, kerbside, looked: lookAt.length, doors: [...ctx.buildings.entrances] });
   }, [[...STREETS, 'layby'], HOLES]));
   for (const { type, text } of await game.said()) {
@@ -665,6 +677,8 @@ try {
     const b = mapped(point).find((o) => !modelled.has(o) && !pulled.has(o)); // one a point, as in the game
     if (b) pulled.add(b);
   }
+  // Of an `open` landmark only the walls it tells itself are real (ctx.treeWalls, below), not the outline on the map: a crown may reach over that, but no tree stands in it.
+  const redrawn = new Set(sites.filter((site) => site.solids?.length && site.open && !site.unplanted).flatMap((site) => mapped(site.at)));
   const walls = new Grid(20), span = (ring, k) => ring.filter((_, i) => i % 2 === k);
   for (const flat of r.walls) { const ring = flatToXZArray(flat), xs = span(ring, 0), zs = span(ring, 1); walls.insert(ring, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); }
   // Outside the map and its strips trees.js plants what outskirts.js sows, and must wait for it.
@@ -673,14 +687,24 @@ try {
   if (beyond < 4000) errors.push(`only ${beyond} trees just outside the map: trees.js did not get those of outskirts.js`);
   if (r.walls.length < 10) errors.push(`only ${r.walls.length} walls of landmarks, too few to check crowns against`);
   if (pulled.size < 10) errors.push(`only ${pulled.size} houses found that were pulled down, too few to be all of them`);
+  if (redrawn.size < 20) errors.push(`only ${redrawn.size} houses found whose landmark tells its own walls, too few to be all of them`);
   const huts = new Set(r.huts), tall = (b) => !pulled.has(b) && !huts.has(b.r[0].slice(0, 4).join()) && !isOpen(b); // over a shed a crown has room
+  const crosses = (ax, az, bx, bz, ring) => { // a crown goes through a thin wall and ends behind it
+    for (let i = 0, k = ring.length - 2; i < ring.length; k = i, i += 2) {
+      const [cx, cz, dx, dz] = [ring[k], ring[k + 1], ring[i], ring[i + 1]], side = (px, pz, qx, qz, x, z) => (qx - px) * (z - pz) - (qz - pz) * (x - px);
+      if (side(ax, az, bx, bz, cx, cz) * side(ax, az, bx, bz, dx, dz) < 0 && side(cx, cz, dx, dz, ax, az) * side(cx, cz, dx, dz, bx, bz) < 0) return true;
+    }
+    return false;
+  };
   for (let i = 0; i < r.crowns.length; i += 6) {
     const [x, z, sp, size, flat, a] = r.crowns.slice(i, i + 6), reach = [3.7, 2.4, 2.4][sp] * size - 1, s = Math.sin(a), c = Math.cos(a);
+    if (city.buildingsAt(x, z).some(({ b }) => redrawn.has(b) && tall(b))) { found('tree crown in a house', x, z, 'its stem'); continue; }
     if (reach <= 0) continue;
+    const near = walls.near(x, z, reach);
     for (let k = 0; k < 16; k++) {
       const u = reach * Math.cos(k * Math.PI / 8), v = Math.max(0, (reach + 1) * flat - 1) * Math.sin(k * Math.PI / 8);
       const px = x + c * u + s * v, pz = z - s * u + c * v;
-      if (city.buildingsAt(px, pz).some(({ b }) => tall(b)) || walls.at(px, pz).some((ring) => pointInRing(px, pz, ring))) { found('tree crown in a house', x, z, `${(2 * reach + 2).toFixed(1)} m wide`); break; }
+      if (city.buildingsAt(px, pz).some(({ b }) => tall(b) && !redrawn.has(b)) || near.some((ring) => pointInRing(px, pz, ring) || crosses(x, z, px, pz, ring))) { found('tree crown in a house', x, z, `${(2 * reach + 2).toFixed(1)} m wide`); break; }
     }
   }
   // Benches in lamps, bike racks in hire bikes. Rails, fences and hedges are chains whose links do touch.
