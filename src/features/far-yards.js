@@ -36,6 +36,7 @@ import { far } from '../yards/far.js';
 import { GAMLESTADEN_LINES, GAMLESTADEN_RINGS } from '../yards/gamlestaden-north-yards.js';
 
 const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
+const SLAB = 0.15;             // m: paths and patios on the grass, above the ground itself. ctx.terrain.drawnAt() lies up to a metre over it on some slopes, and a path floated in front of its door
 const SIDE = 5;                  // m: no triangle has a longer side, so that they follow the ground
 const PARKED = 0.08;             // m: what parked.js adds to the height of every car
 const SUNK = 0.5;                // m: how deep the blocks go into the ground, which slopes
@@ -137,16 +138,16 @@ export default {
 function draw(ctx, boards, gravel, courts, cemeteries, park) {
   const { THREE } = ctx, group = new THREE.Group(), high = ctx.terrain.drawnAt;
   group.name = 'far-yards';
-  const lay = (name, flats, lift, material, attribute) => {
+  const lay = (name, flats, lift, material, attribute, low = () => false) => {
     const pos = [], own = [], photo = [], index = [];
     for (const [rings, value, kind = 0] of flats) {
-      const known = new Map(); // triangles share their corners: 38 MB less for the asphalt
+      const known = new Map(), at = low(rings) ? (x, z) => ctx.terrain.surfaceAt(x, z) + SLAB : (x, z) => high(x, z) + lift; // triangles share their corners: 38 MB less for the asphalt
       for (const [x, , z] of cut(triangulateRings(rings, 0))) {
         const key = `${x} ${z}`;
         let i = known.get(key);
         if (i === undefined) {
           known.set(key, i = pos.length / 3);
-          pos.push(x, high(x, z) + lift, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); photo.push(kind);
+          pos.push(x, at(x, z), z); own.push(...(typeof value === 'function' ? value(x, z) : value)); photo.push(kind);
         }
         index.push(i);
       }
@@ -170,7 +171,14 @@ function draw(ctx, boards, gravel, courts, cemeteries, park) {
   lay('far-yards-asphalt', [...YARDS.map((rings) => rings.map(flat)), ...paths(0)].map((rings) => [rings, [0, 0, 0]]), LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
   const mown = (sand) => park.ground.filter(([surface]) => (surface === 'bunker') === sand).map(([surface, ...rings]) => [rings, new THREE.Color(MOWN[surface]).toArray(), courtPhoto(MOWN[surface])]);
   lay('far-yards-courts', [...COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), ...mown(true)], COURT, courts[0], 'color');
-  lay('far-yards-paving', PAVED.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color');
+  const asphalt = new Grid(40);
+  for (const [ring] of YARDS) { const xz = flatToXZArray(flat(ring)), { minx, minz, maxx, maxz } = ringBounds(xz); asphalt.insert(xz, minx, minz, maxx, maxz); }
+  const onGrass = ([ring]) => { // as its middle: a path that only begins at the asphalt lies on the grass
+    let x = 0, z = 0;
+    for (let i = 0; i < ring.length; i += 2) { x += ring[i] * 0.2 / ring.length; z -= ring[i + 1] * 0.2 / ring.length; }
+    return !asphalt.at(x, z).some((xz) => pointInRing(x, z, xz));
+  };
+  lay('far-yards-paving', PAVED.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color', onGrass);
   const stone = new THREE.Color('#8c796d').toArray(), worn = (x, z) => stone.map((c) => c * (1 + 0.09 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) + 0.07 * Math.sin(z * 0.17 + x * 0.05))); // driven paler here and there
   lay('far-yards-gravel', [...[...GRAVEL.map((rings) => rings.map(flat)), ...paths(1), ...park.paths].map((rings) => [rings, worn]), [[flat(SITE[1])], new THREE.Color(SITE[0]).toArray()]], COURT, gravel, 'color');
   lay('far-yards-lawns', mown(false), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'lawn'), 'color');

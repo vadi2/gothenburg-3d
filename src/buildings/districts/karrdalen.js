@@ -25,7 +25,10 @@ const HOUSES = [
   [-3526.2, -3688.3, 'karrdalRow'], [-3551.5, -3647, 'karrdalRow'], [-3977.3, -3517.6, 'karrdalSolstrale'], [-3970.4, -3541.7, 'karrdalSolstrale'],
   [-2863.9, -4122.6, 'karrdalSchool'], [-2859.3, -4150.2, 'karrdalSchool'], [-3969, -3608.6, 'karrdalPreschool'],
 ];
+const PARTS = [[-3548.5, -3726.9], [-3591.5, -3672]]; // of the stepped row that belong to the home beside them: no door of their own
 const LANE = [-3998, -3790, -3900, -3645]; // the houses of Lilla Björlandavägen and Solstrålegatan that stand side by side under flat roofs, most of them two storeys high
+
+const size = ({ r: [ring] }) => Math.abs(ring.reduce((sum, v, i) => sum + (i % 2 ? 0 : v * ring[(i + 3) % ring.length] - ring[(i + 2) % ring.length] * ring[i + 1]), 0)) / 200; // m2
 
 /** Comes before westernVillas, which gives all the others the shape of their roofs. */
 export function settle(buildings) {
@@ -34,6 +37,7 @@ export function settle(buildings) {
   for (const b of buildings) {
     const x = b.r[0][0] / 10, z = -b.r[0][1] / 10;
     if (x < x0 || x > x1 || z < z0 || z > z1 || b.words === undefined || b.mh) continue;
+    if (b.look === 'karrdalStep' && PARTS.some(([a, c]) => Math.hypot(a - x, c - z) < 12) && size(b) < 65) b.doors = [];
     if (!b.look && b.words === 'flat' && b.h > 38 && x > LANE[0] && x < LANE[2] && z > LANE[1] && z < LANE[3]) { b.look = `karrdalChain${next++ % 3}`; b.rs = 'flat'; found++; }
     else if (!b.look && b.c === 'terrace') { b.look = !b.words.includes('D') && b.h > 45 ? 'karrdalTwin' : `karrdalPair${next++ % 4}`; b.rs = 'gabled'; b.gables = b.words; found++; }
     else if (b.look?.startsWith('karrdal')) b.rs = 'gabled';
