@@ -9,15 +9,16 @@ fn lampLight(l: Lamp, at: vec3f, n: vec3f) -> vec3f { // what it gives a white s
   let beam = mix(1.0, smoothstep(0.02, 0.45, way.y), l.narrow);
   return l.light * (max(0.0, dot(n, way)) * beam * end * end / d2);
 }
+fn lampsNear(at: vec3f) -> vec2u { // first and end of the list of lamps that reach this place
+  let c = floor(vec2f(at.x - lamps_u.x, at.z - lamps_u.z) / lamps_u.size);
+  if (lamps_u.on <= 0.0 || any(c < vec2f(0.0)) || c.x >= f32(lamps_u.wide) || c.y >= f32(lamps_u.high)) { return vec2u(0u); }
+  let cell = lamps_u.cells[u32(c.y) * lamps_u.wide + u32(c.x)]; return vec2u(cell >> 6u, (cell >> 6u) + (cell & 63u));
+}
 struct Lit { sum: vec3f, which: u32 } // which: the lamp to send the ray to, + 1; 0: none
 fn lampsAt(at: vec3f, n: vec3f, pick: bool) -> Lit {
-  var out = Lit(vec3f(0.0), 0u);
-  if (lamps_u.on <= 0.0) { return out; }
-  let c = floor(vec2f(at.x - lamps_u.x, at.z - lamps_u.z) / lamps_u.size);
-  if (any(c < vec2f(0.0)) || c.x >= f32(lamps_u.wide) || c.y >= f32(lamps_u.high)) { return out; }
-  let cell = lamps_u.cells[u32(c.y) * lamps_u.wide + u32(c.x)]; let first = cell >> 6u;
+  var out = Lit(vec3f(0.0), 0u); let list = lampsNear(at);
   var all = 0.0;
-  for (var i = first; i < first + (cell & 63u); i++) {
+  for (var i = list.x; i < list.y; i++) {
     let k = lamps_u.cells[i]; let light = lampLight(lamps_list[k], at, n); let b = bright(light);
     out.sum += light; all += b;
     if (pick && b > 0.0 && chance() * all < b) { out.which = k + 1u; }
