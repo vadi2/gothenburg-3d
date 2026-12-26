@@ -31,11 +31,16 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... lackareback.json   (beyond the map's corner in Mölndal, docs/reference/lackareback.md)
        ... biskopsgarden-west.json   (Biskopsgården west of x -4500, docs/reference/biskopsgarden.md)
        ... rya.json, rya-works.json, rya-sewage.json, rya-tanks.json   (Rya beyond the western edge, docs/reference/rya.md)
+       ... lackareback-rest.json   (the court, the waterworks and the newest terraces there, same page)
        ... brunnsbo-hills.json   (behind Brunnsbo, after beyond_edge.py ... brunnsbohills, docs/reference/brunnsbo.md)
        ... brunnsbo-north.json   (north of these, after beyond_edge.py ... brunnsbonorth)
+       ... backa-sheds.json   (north of these, after beyond_edge.py ... selma; then backa_far.py)
        ... delsjon.json   (Skatås, after beyond_edge.py ... southeast, docs/reference/delsjon.md)
        ... bosgarden.json   (beyond the map's southern edge in Mölndal, docs/reference/bosgarden.md)
+       ... stensjon.json   (the villas and the church east of there, docs/reference/stensjon.md)
+       ... enerbacken.json   (the bent slabs south of Bosgården, docs/reference/enerbacken.md)
        ... kristinedal.json   (beyond the map's corner in Mölndal, docs/reference/kristinedal.md)
+       ... svarte-mosse-sheds.json   (the sheds by the wooden rows of Solvädersbyn, and houses there that stood beside their place; after beyond_edge.py ... farwest, docs/reference/svarte-mosse.md)
 
 A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured;
 g: 1 if it is a guess; rs: form of the roof, if it is not flat; mh: height in dm of the free way under a house that bridges a street; holes: outlines of its yards, the other way round. Or gone: the first corner of an outline of the map with no house there now.

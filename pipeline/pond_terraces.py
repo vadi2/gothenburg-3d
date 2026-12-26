@@ -1,5 +1,5 @@
 """Paves the terraces of the restaurant by the big pond in Slottsskogen (T60), where the map has nothing but the park: round the house in the west and south as far as the shore, and by the path in the north.
-The Botanical Garden's work yard too: the map has one lawn there, and asphalt_yards.py leaves lawns alone.
+The Botanical Garden's work yard too: the map has one lawn there, and asphalt_yards.py leaves lawns alone. And places of slabs before villas in the west of Tuve.
 
 Usage: python3 -I pipeline/pond_terraces.py public/data          after garden_paving.py; twice changes nothing
 Traced on the city's aerial photo of 2025 (CC0). The tables that stand there: src/yards/pond-terraces.js.
@@ -27,6 +27,12 @@ TERRACES = [
       (-1200, 2712), (-1191, 2712.3), (-1185, 2710.8), (-1183.3, 2707.3), (-1179.3, 2702.6), (-1175.5, 2694.5), (-1176.8, 2692.8), (-1186.5, 2686.3), (-1183.5, 2679.7), (-1189.8, 2672), (-1190, 2665), (-1183.5, 2651), (-1188, 2649.8), (-1183, 2643), (-1175, 2645), (-1172.5, 2641), (-1180, 2637.8), (-1181, 2634)],
      [(-1197.4, 2641.6), (-1195.3, 2641.4), (-1194.7, 2645), (-1196, 2649.6), (-1197.6, 2649.6)]],
     [[(-1155, 2603), (-1151.2, 2603.4), (-1145.5, 2607.5), (-1143.2, 2610.5), (-1143.8, 2612.3), (-1147.2, 2615.8), (-1154, 2622), (-1168, 2629), (-1176.5, 2632.5), (-1176, 2624), (-1167, 2619), (-1160, 2614), (-1156, 2608)]],
+]
+# Reddish slabs before and behind villas in the west of Tuve, beyond the old edge of the map
+TERRACES += [
+    [[(-3290, -3421), (-3283, -3426), (-3279, -3422), (-3274, -3405), (-3281, -3403), (-3288, -3414)]], [[(-3309, -3383), (-3301, -3399), (-3293, -3393), (-3290, -3390), (-3290, -3381), (-3300, -3381)]],
+    [[(-3339, -3275), (-3329, -3283), (-3320, -3275), (-3331, -3266)]], [[(-3331, -3264), (-3323, -3273), (-3316, -3266), (-3325, -3258)]],
+    [[(-3478, -3283), (-3476, -3274), (-3463, -3279), (-3470, -3283)]], [[(-3677, -3406), (-3670, -3409), (-3669, -3405), (-3673, -3402.5)]], [[(-3774, -3292), (-3765, -3292), (-3765, -3290), (-3774, -3290)]],
 ]
 
 

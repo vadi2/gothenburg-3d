@@ -1,5 +1,6 @@
 // Direction signs over the highways: a gantry ahead of every fork, with a green panel per branch. What they say comes
 // from the map (pipeline/highway_signs.py). Planned once the city runs, and built when somebody comes near.
+import { likeMesh } from '../core/warm-programs.js';
 import { isRamp, roadWidth } from '../core/road-width.js';
 import { flatToXZArray } from '../core/geo.js';
 
@@ -93,7 +94,11 @@ function maker(ctx) {
   const { THREE } = ctx, fine = ctx.quality === 'cinematic', PX = fine ? 110 : 64; // pixels per metre
   const Material = fine ? THREE.MeshStandardMaterial : THREE.MeshLambertMaterial;
   const steel = new Material({ color: '#a4a9a8', name: 'gantry-steel', ...(fine && { roughness: 0.5, metalness: 0.4 }) });
+  // Signs throw light back at whoever shines on them: never quite dark.
+  const painted = (map) => new Material({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.11, name: 'gantry-panels', ...(fine && { roughness: 0.85 }) });
+  ctx.prepare(likeMesh(painted(new THREE.Texture()))); // each gantry has its own: this one keeps their program
   const box = new THREE.BoxGeometry(1, 1, 1), pen = document.createElement('canvas').getContext('2d');
+  ctx.prepare(Object.assign(new THREE.InstancedMesh(box, steel, 0), { castShadow: true }));
   const wide = (text, size) => { pen.font = `600 100px ${FONT}`; return pen.measureText(text).width / 100 * size; };
 
   /** Rows of a panel and how large it is, in metres. */
@@ -161,8 +166,7 @@ function maker(ctx) {
     const plates = new THREE.BufferGeometry(), map = new THREE.CanvasTexture(canvas);
     plates.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); plates.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); plates.setIndex(index); plates.computeVertexNormals();
     map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-    // Signs throw light back at whoever shines on them: never quite dark.
-    const face = new Material({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.11, name: 'gantry-panels', ...(fine && { roughness: 0.85 }) });
+    const face = painted(map);
 
     // ---------- Poles and a truss of four tubes with slanting bars between them.
     const a = feet.length === 2 ? feet[0] : Math.min(feet[0], start), b = feet.length === 2 ? feet[1] : Math.max(feet[0], stop);

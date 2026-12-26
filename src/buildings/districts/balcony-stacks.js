@@ -11,6 +11,7 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT), RAIL = 0.95, WHITE = '#e6e4de';
  * look away from this point [east, north] in the yard:
  * `every`: about so many metres from one group of balconies to the next, on whole bays and beside the doors, or `at`: points [east, north] within 3 m of the wall, for
  * single ones, each before the window it is nearest to, or `u`: where the middle of the only group is, as a part of the wall's length.
+ * `min`, `max`: only on walls of so many metres.
  * `n`, `w`, `gap`: balconies in a group, width of one, wall between them. `deep`: how far they stand out. `rail`: their colour.
  * `field`: colour of the wall behind them, with a glazed door and a window to each balcony. `between`: colour of the strip between two. `screen`: colour of the uprights at their sides. `tooth`: three-cornered, deepest at the right-hand end, or with -1 at
  * the left-hand one. `top`: a small roof over the uppermost one, in this colour.
@@ -42,7 +43,7 @@ export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
   if (door) for (let b = (door - 1) % ENTRANCES; b < bays; b += ENTRANCES) doors.add(b);
 
   for (const r of rows) {
-    if (nx * r.to[0] + ny * r.to[1] < 0.8) continue;
+    if (nx * r.to[0] + ny * r.to[1] < 0.8 || L < (r.min ?? 0) || L > (r.max ?? Infinity)) continue;
     if (r.away && nx * (ax + (ux * L) / 2 - r.away[0]) + ny * (ay + (uy * L) / 2 - r.away[1]) < 0) continue;
     for (const p of r.panels ?? []) {
       const a = p.from * L, b = p.upto * L, m = (a + b) / 2;

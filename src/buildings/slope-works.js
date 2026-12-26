@@ -10,11 +10,10 @@
 //   'tiles'    the tiles have the colour `col` inside `at`, there the corners of one convex outline, which may reach past the roof; the colour is drawn as it is, so darker than on a sunlit photo
 //   'stack'    chimney of brick, or rendered in the colour `col`; `up`: metres above the roof, 1 without it; `round`: 1 for a round one, like the top of a stairwell
 // `way`: [east, north], for any of them on a roof that is flat all over: which way is up
-import { DORMER, DORMER_FRONT, F_BRICK, F_RAISED, LAMELLA, PLAIN, ROOF_FLAT, ROOF_METAL, ROOF_TILE } from './styles.js';
+import { DORMER, DORMER_FRONT, F_BRICK, F_RAISED, PLAIN, ROOF_FLAT, ROOF_METAL, ROOF_TILE, SMOOTH } from './styles.js';
 
 const GLASS = '#26323c', DECK = '#6d675f', RENDER = '#dcd8cf', BRICK = '#8d5a49', CELLS = '#27313d';
 const [PANE_W, PANE_H] = DORMER;
-const SMOOTH = LAMELLA | (15 << 4); // a closed piece of rendered wall; PLAIN would draw boards
 
 const isDormer = (kind) => kind === 'box' || kind === 'gable';
 
