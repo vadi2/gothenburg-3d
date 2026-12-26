@@ -71,7 +71,10 @@ export default {
               else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s, climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6 && !openWalk(s)) paths.push(bed(p)); });
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
-            for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
+            for (const run of splitRuns(line, onWalk)) if (!run.on) {
+              roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
+              if (climbs) for (const strip of rise.strips(run.xz, w)) roads.push({ ...strip, y: top - 0.004, color });
+            }
           } else if (setts) paths.push({ xz: line, width: w, y: isPath ? top : top - 0.004, colors: laid(line, squares, plaza, STONE_RED[setts]) }); // where it meets asphalt, that lies on top
           else if (rows && !DRIVEWAYS.has(s.c)) paths.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top - 0.004, colors: laid(taper?.xz ?? line, nowhere, plaza, rows), tips: s.e });
           else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });

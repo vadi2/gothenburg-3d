@@ -14,6 +14,8 @@ const PAVED = 2.3, LEVEL = 4.5;        // m from the street's edge: as far as th
 const BED = { tram: 1.5, standard_gauge: 2.1 }, FLAT = 0.4, FOOT = 2.8, ACROSS = 0.4; // m from the middle of a track to the edge of its bed; m from there: as far as a path lies as high as the bed, and on the ground again; sine of the angle from which it crosses
 const LANE = 0.6, OFF = 2;             // m beside a carriageway where tracks still lie in its asphalt, without a bed (track-beds.js), and m from there until a path is as high as the bed
 const EVERY = 0.35, ALONG = 1.5, FINE = 0.008; // m between two looks along the path, where it crosses a street and where it follows one, and how far from the real height a straight piece may be
+const NARROW = 0.8, TOUCH = 0.03, UNDERLAP = 0.06; // m between a path and a kerb: more can be grass, less is no gap; m that the filling reaches under both
+const LOOK = 2.5, SHORTEST = 5, BESIDE = 0.2; // m between two looks along the path, m of the shortest filling; sine of the angle up to which a street runs beside it
 
 /** m that a path lies higher, `over` m from the street's edge. level: beside a lane without a kerb, which it meets as high as the asphalt. */
 function riseAt(over, level) {
@@ -115,5 +117,44 @@ export function pathRise(segments, owns = () => false, onGround = () => []) {
     }
     return any ? { xz: Float64Array.from(out), lifts } : null;
   }
-  return { at, shape };
+  /**
+   * Where a kerb runs close beside line xz of a path of this width, no grass grows between them: the paving goes up to the kerb.
+   * Ribbons [{ xz, width, halves, lifts }] that fill those gaps, from just under the path to just under the kerb.
+   */
+  function strips(xz, width) {
+    const out = [], h = width / 2;
+    for (const side of [-1, 1]) {
+      let line = [], halves = [], lifts = [], from = 0, to = 0, empty = 0; // from, to: m along the path; empty: looks without a kerb since `to`
+      const end = () => {
+        if (to - from >= SHORTEST) out.push({ xz: Float64Array.from(line), width: 2 * Math.max(...halves), halves, lifts });
+        line = []; halves = []; lifts = []; from = to; empty = 0;
+      };
+      for (let i = 0, gone = 0; i + 3 < xz.length; i += 2) {
+        const ax = xz[i], az = xz[i + 1], dx = xz[i + 2] - ax, dz = xz[i + 3] - az, len = Math.hypot(dx, dz);
+        if (len < 0.01) continue;
+        const ux = dx / len, uz = dz / len, n = Math.ceil(len / LOOK);
+        for (let k = i ? 1 : 0; k <= n; k++) {
+          const t = (len * k) / n, ox = -uz * side, oz = ux * side, ex = ax + ux * t + ox * h, ez = az + uz * t + oz * h;
+          let gap = NARROW + 0.01, level = false;
+          for (const q of grid.at(ex, ez)) {
+            if (q.bed || q.lane || Math.abs(ux * q.uz - uz * q.ux) > BESIDE) continue;
+            const rx = ex - q.ax, rz = ez - q.az, s = rx * q.ux + rz * q.uz;
+            if (s < -0.5 || s > q.len + 0.5) continue; // past its end
+            const off = rx * -q.uz + rz * q.ux, far = Math.abs(off) - q.hw;
+            if (far < gap && off * (ox * -q.uz + oz * q.ux) < 0) { gap = far; level = noPavement(q.np, q.from + Math.max(0, Math.min(q.len, s))) > 3; } // on this side of the path
+          }
+          if (gap > NARROW || gap < TOUCH) { if (line.length && ++empty > 1) end(); continue; }
+          if (!line.length) from = gone + t;
+          to = gone + t; empty = 0;
+          line.push(ex + (ox * gap) / 2, ez + (oz * gap) / 2); halves.push(gap / 2 + UNDERLAP);
+          const up = riseAt(gap / 2 + OUT, level);
+          lifts.push(up, up);
+        }
+        gone += len;
+      }
+      end();
+    }
+    return out;
+  }
+  return { at, shape, strips };
 }

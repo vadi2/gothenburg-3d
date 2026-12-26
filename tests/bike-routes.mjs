@@ -5,6 +5,7 @@
 // Usage: node tests/bike-routes.mjs [outDir] [--list]     Every place found goes to <outDir>/bike-routes.json.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
+import { pathRise } from '../src/core/path-rise.js';
 import { KERBED } from '../src/core/road-width.js';
 import { near } from './lib/near.mjs';
 
@@ -189,4 +190,15 @@ PAINT.forEach(([x, z, want], i) => {
   if (painted[i] !== want) bad++;
   console.log(`${painted[i] === want ? 'ok  ' : 'FAIL'} the crossing at ${x},${z} is painted ${painted[i]}, in reality ${want}`);
 });
+// Between a kerb and the path close beside it no grass is left: a path 2 m wide north of a street 6 m wide, `gap` m from it.
+const beside6 = (gap, c = 'residential') => pathRise([{ t: 'road', c, w: 60, p: [0, 0, 1000, 0] }]).strips(Float64Array.of(10, -4 - gap, 90, -4 - gap), 2)
+  .map(({ xz, halves }) => [xz[0], xz.at(-2), -xz[1] - halves[0], -xz[1] + halves[0]].map((v) => +v.toFixed(2)).join());
+for (const [what, got, want] of [
+  ['0.5 m from a kerb is paved up to it, on that side only', beside6(0.5), '10,90,2.94,3.56'], // m along the street, and from its middle
+  ['1.2 m from a kerb keeps its grass', beside6(1.2), ''], ['against the kerb needs nothing', beside6(0), ''], ['beside a lane without a kerb stays as it is', beside6(0.5, 'service'), ''],
+]) {
+  const ok = got.join(' ') === want;
+  if (!ok) bad++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} a cycle path ${what}${ok ? '' : `: ${got.join(' ') || 'nothing'}, expected ${want || 'nothing'}`}`);
+}
 process.exit(bad ? 1 : 0);
