@@ -138,6 +138,9 @@ class Place:
         self.water = shapely.union_all([p for _, p in outlines(("natural", ("water",)))] + [shapely.LineString(p).buffer(4) for t, p in self.ways if t.get("waterway") in ("river", "stream") and len(p) > 1])
         self.woods = shapely.union_all([p for _, p in outlines(("landuse", ("forest",)), ("natural", ("wood", "scrub")))])
         self.play, self.pitches = [p for _, p in outlines(("leisure", ("playground",)))], outlines(("leisure", ("pitch",)))
+        there = shapely.MultiPoint([(p[0] / 10, p[1] / 10) for p in json.loads((data / "pitches.json").read_text())["pitches"]])  # drawn by features/pitches.js, with lines and goals
+        self.pitched = [p for _, p in self.pitches if p.intersects(there)]
+        self.pitches = [(t, p) for t, p in self.pitches if not p.intersects(there)]
         self.addresses = [(t["addr:street"], shapely.Polygon(p).centroid, t.get("building:levels"), t.get("roof:levels")) for t, p in self.ways if "addr:street" in t and len(p) > 3]
 
     @staticmethod
@@ -487,7 +490,7 @@ def main(raw, data, name):
     short = lambda points: "[" + ",".join(f"[{x:.1f},{-y:.1f}]".replace(".0,", ",").replace(".0]", "]") for x, y in points) + "]"
     rings = lambda p: "[" + ",".join(short(r.coords[:-1]) for r in (p.exterior, *p.interiors)) + "]"
     courts, play = grounds(place, solid, [p for p in (outline(b) for b in rows if b["c"] == "kindergarten") if not any(yard.contains(p.centroid) for _, yard in place.schools)])
-    lines, cars = hedges(place, rows, shapely.union_all([laid, neighbours(place), *[p for _, p in courts]]).buffer(0.7)), bays(place, solid)
+    lines, cars = hedges(place, rows, shapely.union_all([laid, neighbours(place), *[p for _, p in courts], *place.pitched]).buffer(0.7)), bays(place, solid)
     fallen = felled(place, shapely.union_all([tar, *gravel, *[p for _, p in slabs]]).buffer(0.4))
     many = lambda items: "".join(f"  {item},\n" for item in items)
     (HERE.parent / f"src/yards/far/{name}.js").write_text(
