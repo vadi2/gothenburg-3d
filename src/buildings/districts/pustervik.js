@@ -17,7 +17,7 @@ export const LOOKS = {
   // Block 2, Regeringen: the cinema's corner of 1921, the glass front of 1963, the offices and the church of 1966.
   puCinema: { style: STONE, walls: ['#d2c8b2'], hall: 6, seed: 91, sheet: RED },
   puHall: { style: LAMELLA, plain: 1, walls: ['#cfc6b4'], hall: 2, roof: 'hipped', sheet: '#74463d' },
-  puGlass: { style: MODERN, walls: ['#8a979b'], seed: 80, roof: 'flat', felt: '#5b5f63', cap: '#6f777b', set: [9, 4.5, '#8f979a', 1] },
+  puGlass: { style: MODERN, homes: 0, walls: ['#8a979b'], seed: 80, roof: 'flat', felt: '#5b5f63', cap: '#6f777b', set: [9, 4.5, '#8f979a', 1] },
   // The church shares its outline on Norra Allégatan with the offices beside it: its end stands over theirs as a block, with the glass on the corner.
   puOffice: { ...office, roof: 'hipped', eaves: 0, tower: [
     { ring: [-648.9, -773.3, -646.6, -771.9, -643.9, -760, -671, -753.9, -676.2, -753.1, -678.6, -768.8], h: 20.6, ground: 1, style: MODERN, seed: 140, wall: CONCRETE, cap: CONCRETE },
@@ -25,7 +25,7 @@ export const LOOKS = {
   ] },
   puOfficeNorth: office,
   puYard: { style: LAMELLA, plain: 1, walls: ['#b9b4a8'], roof: 'flat', felt: '#8fa79b' },
-  puChurch: { style: MODERN, walls: [CONCRETE], seed: 140, roof: 'gabled', sheet: COPPER, pitch: 0.3, dress: { panel: WHITE, sill: 0.8, awning: '#a9aaa8', min: 5 } },
+  puChurch: { style: MODERN, homes: 0, walls: [CONCRETE], seed: 140, roof: 'gabled', sheet: COPPER, pitch: 0.3, dress: { panel: WHITE, sill: 0.8, awning: '#a9aaa8', min: 5 } },
   // Block 3, Röda Bryggan.
   puRow: { style: LAMELLA, plain: 1, walls: ['#d9d5ca'], hall: 4, foot: [1.4, '#8d857a'], sheet: LEAD },
   puBrick: { style: LAMELLA, plain: 1, walls: ['#a59b80'], brick: 1, hall: 3, foot: [1.6, '#8d857a'], roof: 'gabled', sheet: COPPER },
