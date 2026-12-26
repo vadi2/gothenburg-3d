@@ -25,7 +25,8 @@ function awning(f, w, t0, t1, y) {
   const m = 5, out = 0.85, high = 1, at = (i) => { const a = (Math.PI / 2) * (i / m); return [y + Math.cos(a) * high, 0.04 + Math.sin(a) * out]; };
   for (let i = 0; i < m; i++) {
     const [y0, d0] = at(i), [y1, d1] = at(i + 1), dir = [w.N[0], 0.9, w.N[2]];
-    f.quad(NAVY, w.P(t0, y0, d0), w.P(t1, y0, d0), w.P(t1, y1, d1), w.P(t0, y1, d1), dir);
+    const cloth = [w.P(t0, y0, d0), w.P(t1, y0, d0), w.P(t1, y1, d1), w.P(t0, y1, d1)];
+    f.quad(NAVY, ...cloth, dir); f.quad(NAVY, ...cloth, dir.map((v) => -v)); // seen from below too
     for (const [t, s] of [[t0, -1], [t1, 1]]) f.tri(NAVY, w.P(t, y, 0.04), w.P(t, y0, d0), w.P(t, y1, d1), w.A.map((v) => v * s));
   }
   w.quad(NAVY, t0, t1, y - 0.16, y, 0.04 + out);
@@ -58,15 +59,19 @@ function build(p, f) {
   w.box(ARCH, 0, L, 4.75, 5.1, 0, 0.1); w.box(ARCH, 0, L, 11.55, 11.7, 0, 0.08); w.box(ARCH, 0, L, 11.98, 12.2, 0, 0.16); w.box(ARCH, 0, L, 12.2, EAVES, 0, 0.26);
   for (let t = 0.2; t < L; t += 0.42) w.box(ARCH, t, t + 0.2, 11.7, 11.98, 0, 0.12); // teeth under the cornice
   ROWS.forEach(([, y1], r) => cols.forEach(([t0, t1], c) => { if ((r || c !== 3) && hash01(r * 31 + c * 7 + 3) > 0.22) awning(f, w, t0 - 0.12, t1 + 0.12, y1 - 0.62); }));
-  // Its roof, with a fire wall in the south; the office covers the north side
+  w.box(FOOT, gate - 1.15, gate + 1.15, -0.6, 0.05, -0.35, 0.05); // the threshold
+  // The house stands 0.7 m before the office in the north
+  const jut = wall([X0, Z0], [-73.4, Z0], [0, -1], 1010); jut.quad(FOOT, 0, jut.len, -1.5, 1.05); jut.quad(BRICK, 0, jut.len, 1.05, EAVES);
+  // Its roof, with a fire wall in the south
   const pitch = (RIDGE - EAVES) / (MID - X0), out = 0.3;
   f.quad(GREEN, [X0 - out, EAVES - out * pitch * 0.3, Z0], [X0 - out, EAVES - out * pitch * 0.3, Z1], [MID, RIDGE, Z1], [MID, RIDGE, Z0], [-pitch, 1, 0]);
   f.quad(GREEN, [X1 + 0.25, EAVES, Z0], [X1 + 0.25, EAVES, Z1], [MID, RIDGE, Z1], [MID, RIDGE, Z0], [pitch, 1, 0]);
-  w.box(EDGE, 0, L, EAVES - 0.12, EAVES + 0.05, 0.1, out + 0.1); rod(f, [MID, RIDGE + 0.04, Z0], [MID, RIDGE + 0.04, Z1], 0.09, EDGE);
+  w.box(EDGE, 0, L, EAVES - 0.12, EAVES + 0.05, 0.1, out + 0.1); 
+  f.tri(BRICK, [X0 - out, EAVES - 0.1, Z0], [MID, EAVES - 0.1, Z0], [MID, RIDGE, Z0], [0, 0, -1]); rod(f, [MID, RIDGE + 0.04, Z0], [MID, RIDGE + 0.04, Z1], 0.09, EDGE);
   for (const k of [0.1, 0.33, 0.445, 0.565, 0.68, 0.9]) dormer(f, w, L * k, pitch);
   const fire = wall([X0, Z1], [X2, Z1], [0, 1], 1002);
   fire.quad(FOOT, 0, fire.len, -1.5, 0.35, 0.03); fire.quad(RENDER, 0, fire.len, 0.35, EAVES);
-  f.tri(RENDER, [X0, EAVES, Z1], [X1, EAVES, Z1], [MID, RIDGE, Z1], [0, 0, 1]); f.quad(RENDER, [X1, EAVES, Z1], [X2, EAVES, Z1], [X2, TOP - 0.3, Z1], [MID + (RIDGE - TOP + 0.3) / pitch, TOP - 0.3, Z1], [0, 0, 1]);
+  f.tri(RENDER, [X0, EAVES, Z1], [X1, EAVES, Z1], [MID, RIDGE, Z1], [0, 0, 1]); f.quad(RENDER, [X1, EAVES, Z1], [X2, EAVES, Z1], [X2, TOP - 0.3, Z1], [MID + (RIDGE - TOP + 0.3) / pitch, TOP - 0.3, Z1], [0, 0, 1]); f.quad(RENDER, [X1, EAVES, Z1 - 0.25], [X2, EAVES, Z1 - 0.25], [X2, TOP - 0.3, Z1 - 0.25], [MID + (RIDGE - TOP + 0.3) / pitch, TOP - 0.3, Z1 - 0.25], [0, 0, -1]); // its upper part stands free above the slope
   for (const [a, b] of [[[X0 - 0.2, EAVES], [MID, RIDGE]], [[MID, RIDGE], [X1, EAVES]]]) f.quad(EDGE, [a[0], a[1] + 0.08, Z1 - 0.3], [b[0], b[1] + 0.08, Z1 - 0.3], [b[0], b[1] + 0.08, Z1 + 0.06], [a[0], a[1] + 0.08, Z1 + 0.06], UP);
   // The yard: brick, and over the wings a floor of glass under roofs that reach out
   const back = wall([X1, YARD[0]], [X1, YARD[1]], [1, 0], 1003);
@@ -82,6 +87,7 @@ function build(p, f) {
       v.box(EDGE, 0, e.len, EAVES, EAVES + 0.2, 0, 0.12);
       v.pane(0, e.len, EAVES + 0.2, TOP - 0.25, { d: -0.05, depth: 0.03, n: Math.round(e.len / 1.1), rails: [EAVES + 1.3], frame: GLASS, bar: 0.09, lit: 0.6, blinds: 0.1 });
     });
+    wall([X1 - 0.3, z0], [X1 - 0.3, z1], [-1, 0], 1011).quad(roof, 0, z1 - z0, EAVES - 0.1, TOP - 0.2); // towards the street roof
     const over = rect(X1 - 0.6, X2 + 0.7, z0 === Z0 ? z0 : z0 - 0.7, z0 === Z0 ? z1 + 0.7 : z1);
     p.prism(over, TOP - 0.25, TOP, EDGE, roof); f.band(over, TOP - 0.02, TOP + 0.06, 0.05, EDGE);
   }

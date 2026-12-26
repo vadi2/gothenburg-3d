@@ -49,7 +49,7 @@ function east(f, wall) {
   rod(f, w.P(A[0], 0.4, 0.14), w.P(A[0], TOP, 0.14), 0.06, FRAME);
   for (const y of [4.1, 6.9, 9.7, 12.5]) dome(f, w, 23.7, y);
   w.box(GATE, 26, 29, 0.25, 4.1, 0, 0.1); for (const y of [1.2, 2.15, 3.1]) w.quad(TRIM, 26, 29, y, y + 0.04, 0.12);
-  w.pane(23, 24.6, 0.3, 1.7, { d: 0.05, depth: 0.02, n: 3, frame: FRAME });
+  w.pane(23, 24.6, 0.3, 1.7, { d: 0.08, depth: 0.02, n: 3, frame: FRAME });
   for (let i = 0; i < 6; i++) { pane(w, 30.9 + i * 4, 32.9 + i * 4, 2.25, 3.95); if (i) w.box(WHITE, 30.8 + i * 4, 33 + i * 4, 0.05, 0.75, 0, 0.08); }
   for (let i = 0; i < 4; i++) pane(w, 30.9 + i * 4, 32.7 + i * 4, 6.35, 8.15);
   pane(w, 41.4, 45.6, 11, 13.1, { n: 2, d: 0.2 }); for (const t of [51.6, 58.6]) pane(w, t, t + 4.4, 7.1, 9.3, { n: 2, d: 0.2 }); pane(w, 58.6, 63, 11, 13.1, { n: 2, d: 0.2 });
@@ -61,7 +61,7 @@ function east(f, wall) {
 function west(f, wall) {
   const w = wall([0, 0], [0, 72.4], [-1, 0], 1302), A = 30.35, B = 54.2, C = C62, up = 9.3;
   w.quad(BRICK, 0, B, 0.9, 13.2); w.quad(BRICK, B, 72.4, 0.9, LOW); w.quad(FOOT, 0, 72.4, -1.5, 0.9, 0.03);
-  f.tri(BRICK, w.P(B, LOW, 0), w.P(C, LOW, 0), w.P(B, H(16.5), 0), w.N); w.quad(SHEET, B, B + 0.02, LOW, HIGH);
+  f.tri(BRICK, w.P(B, LOW, 0), w.P(C, LOW, 0), w.P(B, H(16.5), 0), w.N);
   sheet(f, w, [0, up, TOP], [13, up, TOP]); sheet(f, w, [13, 13.2, TOP], [18, 13.2, TOP]); sheet(f, w, [18, 13.2, TOP], [A, 9.1, TOP]); sheet(f, w, [A, 9.1, HIGH], [45, 4.3, HIGH]); sheet(f, w, [45, 4.3, HIGH], [B, 4.3, HIGH]);
   pane(w, 0.35, 1.9, 7.9, 10.1, { n: 2, box: 0, frame: POST, d: 0.2 }); pane(w, 0.35, 1.9, 1.7, 3.6, { n: 2, box: 0, frame: POST });
   for (const t of [4.4, 8.8]) pane(w, t, t + 2.9, 11.6, 13.4, { n: 2, d: 0.2 });
@@ -137,13 +137,16 @@ function canteen(p, f) {
   }
   p.box(0.9, 0.9, 0.9, DARK, 21, 7.3, -8); p.box(0.7, 0.7, 0.7, DARK, 20.4, 6.9, -14.5);
   p.prism(rect(11.5, 14.3, -19.8, -12.1), 2.9, 3.1, GREY, GREY); for (const z of [-19.6, -16, -12.3]) p.box(0.12, 2.9, 0.12, POST, 11.65, 1.45, z);
-  f.quad(GRAVEL, ...[[xE, zS], [X[0], zS], [X[0], 0], [xE, 0]].map(([x, z]) => [x, p.ground(x, z) + 0.05, z]), UP);
+  const at = (i, k) => { const x = xE + ((X[0] - xE) * i) / 10, z = (zS * k) / 4; return [x, p.ground(x, z) + 0.06, z]; }; // the court follows the ground
+  for (let i = 0; i < 10; i++) for (let k = 0; k < 4; k++) f.quad(GRAVEL, at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1), UP);
 }
 
 /** The loading side in the south: sheet roofs in red, one of them full of solar panels, and two sheds. */
 function yard(p, f, wall) {
   const s = wall([STEP, Z1], [W, Z1], [0, 1], 1340);
   sheet(f, s, [18.5, H(11.1), TOP], [W - STEP, H(11.1), TOP]); sheet(f, s, [0, LOW, TOP], [18.5, LOW, TOP]);
+  wall([STEP, 54.2], [STEP, Z1], [-1, 0], 1351).quad(SHEET, 0, Z1 - 54.2, LOW - 0.4, TOP);
+  wall([13.6, 72.4], [43.4, 72.4], [0, 1], 1352).quad(TRIM, 0, 29.8, 9, LOW); wall([43.4, Z1], [43.4, 72.4], [1, 0], 1353).quad(BRICK, 0, 72.4 - Z1, 3, LOW); // above the two lean-to roofs
   const lean = (x0, x1, z0, z1, a, b, hex) => {
     f.quad(hex, [x0, a, z0], [x1, a, z0], [x1, b, z1], [x0, b, z1], [0, 1, 0.5]); const w = wall([x0, z1], [x1, z1], [0, 1], 1341 + x0);
     w.quad(BRICK, 0, x1 - x0, -1.5, b); w.box(TRIM, 0, x1 - x0, b - 0.2, b + 0.02, 0, 0.15);
@@ -164,7 +167,7 @@ function roofs(p, f) {
   const opt = { up: 0.35, coping: TRIM, busy: 0, deck: FELT }, box = (x0, x1, z0, z1, y, h, hex, top = FELT) => { p.prism(rect(x0, x1, z0, z1), y, y + h, hex, top); f.band(rect(x0, x1, z0, z1), y + h - 0.12, y + h + 0.06, 0.1, TRIM); };
   flatRoof(p, f, rect(0, STEP, 0, 30.35), TOP, opt); flatRoof(p, f, rect(STEP, W, 0, Z1), TOP, opt); flatRoof(p, f, rect(0, STEP, 30.35, 54.2), HIGH, opt);
   for (const e of edges(rect(0, STEP, 30.35, 54.2)).slice(0, 3)) onWall(f, e, 0, 1350).quad(SHEET, 0, e.len, LOW, HIGH);
-  f.quad(RED, [0, H(16.5), 54.2], [27, H(16.5), 54.2], [27, LOW, C62], [0, LOW, C62], [0, 1, 0.5]); f.tri(SHEET, [27, LOW, 54.2], [27, LOW, C62], [27, H(16.5), 54.2], [1, 0, 0]);
+  f.quad(RED, [0, H(16.5), 54.2], [STEP, H(16.5), 54.2], [STEP, LOW, C62], [0, LOW, C62], [0, 1, 0.5]);
   for (let i = 0; i < 6; i++) p.box(2, 0.12, 1.1, flat('#c98a86'), 3 + i * 3.7, (H(16.5) + LOW) / 2 + 0.12, 58.2);
   flatRoof(p, f, rect(0, 43.4, C62, 72.4), LOW, opt); p.prism(rect(STEP, 43.4, 54.2, C62), LOW - 0.4, LOW - 0.3, FELT, FELT);
   for (let i = 0; i < 3; i++) for (let k = 0; k < 6; k++) { p.box(1.5, 1.5, 1.7, PIPE, 4.2 + k * 1.9, LOW + 0.5, 63.8 + i * 2.7); p.cyl(0.55, 0.55, 0.12, 10, DARK, 4.2 + k * 1.9, LOW + 1.3, 63.8 + i * 2.7); }
@@ -185,5 +188,5 @@ function build(p, f) {
 }
 
 export default [
-  { name: 'Snuff factory on Trollhättegatan', at: [527, -956], origin: [477.4, -955.3], heading: 34.5, fine: true, build },
+  { name: 'Snuff factory on Trollhättegatan', at: [527, -956], origin: [477.4, -955.3], heading: 34.5, fine: true, solids: [-19.6, -16, -12.3].map((z) => rect(11.55, 11.75, z - 0.1, z + 0.1)), build },
 ];

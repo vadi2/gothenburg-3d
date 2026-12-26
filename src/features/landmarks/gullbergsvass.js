@@ -154,8 +154,8 @@ function kilsgatan(p, f) {
   const dark = (e) => {
     const w = onWall(f, e, 0, seed++), l = e.len, low = 3.75, high = (T - low) / 4;
     w.quad(STONE, 0, l, -1.5, 0.3, 0.02);
-    w.grid(PALE, 0.3, low, [[1.2, 5.4], [6.6, 9.4], [10.2, 13], [13.8, 16.6], [17.6, 20]], [[0.35, 3]], (t0, t1, y0, y1, c) => (c ? w.pane(t0, t1, y0, y1, { ...slab, n: 2, lit: 0.8, blinds: 0 }) : w.quad(GATE, t0, t1, y0, y1, -0.2)));
-    for (let y = 0.8; y < 3; y += 0.45) w.quad(JOINT, 1.2, 5.4, y, y + 0.02, -0.19);
+    w.grid(PALE, 0.3, low, [[1.2, 5.4], [6.6, 9.4], [10.2, 13], [13.8, 16.6], [17.6, 20]], [[0.35, 3]], (t0, t1, y0, y1, c) => (c ? w.pane(t0, t1, y0, y1, { ...slab, n: 2, lit: 0.8, blinds: 0 }) : w.quad(GATE, t0, t1, y0, y1, 0.02)));
+    for (let y = 0.8; y < 3; y += 0.45) w.quad(JOINT, 1.2, 5.4, y, y + 0.02, 0.035);
     w.grid(DARK, low, T, [[0.5, l - 0.5]], [0, 1, 2, 3].map((k) => [low + k * high + 1, low + k * high + 2.65]), (t0, t1, y0, y1) => { w.pane(t0, t1, y0, y1, { ...slab, n: 12 }); w.box(PIPE, t0, t1, y0 - 0.06, y0, 0, 0.1); });
   };
   /** The south wall, bare since the house before it was pulled down: white slabs, and some windows in the middle. `out` = as far as nothing hides it. */
