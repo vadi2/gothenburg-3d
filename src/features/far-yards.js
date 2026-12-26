@@ -142,11 +142,25 @@ export default {
   },
 };
 
+/** The sides of what lies as high above the ground as paving does, so that one does not look under it: `side(corners, nx, nz)` for every 2 m round the ring [x, z, ...], `heights(x, z)`: of its top and its foot. */
+function edge(ring, heights, side) {
+  const n = ring.length / 2;
+  let area = 0;
+  for (let i = 0, j = n - 1; i < n; j = i++) area += ring[2 * j] * ring[2 * i + 1] - ring[2 * i] * ring[2 * j + 1];
+  for (let i = 0; i < n; i++) {
+    const [a, b] = area > 0 ? [i, (i + 1) % n] : [(i + 1) % n, i], x0 = ring[2 * a], z0 = ring[2 * a + 1], dx = ring[2 * b] - x0, dz = ring[2 * b + 1] - z0, long = Math.hypot(dx, dz), parts = Math.ceil(long / 2);
+    for (let k = 0; k < parts; k++) {
+      const [x, z, u, w] = [x0 + dx * k / parts, z0 + dz * k / parts, x0 + dx * (k + 1) / parts, z0 + dz * (k + 1) / parts], [top, foot] = heights(x, z), [next, under] = heights(u, w);
+      side([[x, foot, z], [x, top, z], [u, next, w], [u, under, w]], dz / long, -dx / long);
+    }
+  }
+}
+
 /** The yards in the asphalt of the streets there, and the courts in their colours. */
 function draw(ctx, boards, gravel, courts, cemeteries, park) {
   const { THREE } = ctx, group = new THREE.Group(), high = ctx.terrain.drawnAt;
   group.name = 'far-yards';
-  const lay = (name, flats, lift, material, attribute) => {
+  const lay = (name, flats, lift, material, attribute, edged = false) => {
     const pos = [], own = [], photo = [], index = [];
     for (const [rings, value, kind = 0, more = 0] of flats) {
       const known = new Map(); // triangles share their corners: 38 MB less for the asphalt
@@ -160,8 +174,15 @@ function draw(ctx, boards, gravel, courts, cemeteries, park) {
         index.push(i);
       }
     }
+    const level = pos.length, outward = [];
+    if (edged) for (const [[ring], value] of flats) edge(flatToXZArray(ring), (x, z) => [high(x, z) + lift, high(x, z) - 0.03], (corners, nx, nz) => {
+      const i = pos.length / 3;
+      for (const corner of corners) { pos.push(...corner); own.push(...value); photo.push(0); outward.push(nx, 0, nz); }
+      index.push(i, i + 1, i + 2, i, i + 2, i + 3);
+    });
     const g = new THREE.BufferGeometry(), nor = new Float32Array(pos.length);
-    for (let i = 1; i < nor.length; i += 3) nor[i] = 1;
+    for (let i = 1; i < level; i += 3) nor[i] = 1;
+    nor.set(outward, level);
     g.setIndex(index);
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
@@ -179,7 +200,7 @@ function draw(ctx, boards, gravel, courts, cemeteries, park) {
   lay('far-yards-asphalt', [...[...YARDS.map((rings) => rings.map(flat)), ...paths(0)].map((rings) => [rings, [0, 0, 0]]), ...STRIPS.map((rings) => [rings.map(flat), [0, 0, 0], 0, COURT - LIFT])], LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
   const mown = (sand) => park.ground.filter(([surface]) => (surface === 'bunker') === sand).map(([surface, ...rings]) => [rings, new THREE.Color(MOWN[surface]).toArray(), courtPhoto(MOWN[surface])]);
   lay('far-yards-courts', [...COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), ...mown(true)], COURT, courts[0], 'color');
-  lay('far-yards-paving', PAVED.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color');
+  lay('far-yards-paving', PAVED.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color', true);
   const stone = new THREE.Color('#8c796d').toArray(), worn = (x, z) => stone.map((c) => c * (1 + 0.09 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) + 0.07 * Math.sin(z * 0.17 + x * 0.05))); // driven paler here and there
   lay('far-yards-gravel', [...[...GRAVEL.map((rings) => rings.map(flat)), ...paths(1), ...park.paths].map((rings) => [rings, worn]), [[flat(SITE[1])], new THREE.Color(SITE[0]).toArray()]], COURT, gravel, 'color');
   lay('far-yards-lawns', mown(false), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'lawn'), 'color');
