@@ -10,7 +10,7 @@ const ROOM = 4.7;      // m that a deck keeps under the next one above
 const TOUCH = 0.5;     // m: up to this gap between them two roadways are one
 const SAME = 0.05;     // m: a smaller step is none
 const BESIDE = 4.5;    // m: up to this gap the asphalt goes over from one deck to the next (gapL and gapR in plan.js)
-const EVEN = 0.3;      // m: such neighbours, if they were as level as this, stay so
+const EVEN = 0.3;      // m: such neighbours, and paths, if they were as level as this, stay so
 const ROUNDS = 12;     // a deck that came up may take the next one with it
 
 const nodeOf = (p) => Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10);
@@ -44,13 +44,13 @@ export function levelAsphalt(decks, isCar, held) {
     }
     most.set(p, held(p) ? 0 : up);
   }
-  spread(most, links, (p, q, long) => most.get(p) + Math.max(0, Math.min(SLOPE * long, p.y + STEEPEST * long - q.y)), (v, w) => v < w);
+  spread(most, links, (p, q, long) => most.get(p) + steeper(p, q, long), (v, w) => v < w);
 
-  // Which lie on which.
+  // Which lie on which, or beside them; a foot or cycle path comes up with the roadway that it was level with.
   const pairs = [];
-  for (const d of cars) if (d.land) for (const p of d.pts) for (const q of grid.at(p.x, p.z)) if (q.d !== d) {
+  for (const d of moving) for (const p of d.pts) for (const q of grid.at(p.x, p.z)) if (q.d !== d) {
     if (!cars.has(q.d)) continue;
-    const one = over(p, d, q), o = one ?? over(p, d, q, BESIDE);
+    const one = cars.has(d) ? over(p, d, q) : null, o = one ?? over(p, d, q, BESIDE);
     if (o && Math.abs(o.y - p.y) < (one ? APART : EVEN)) pairs.push({ p, q, t: o.t });
   }
   const up = new Map([...most.keys()].map((p) => [p, 0])), high = (p) => p.y + (up.get(p) ?? 0);
@@ -62,10 +62,13 @@ export function levelAsphalt(decks, isCar, held) {
     }
     if (!more) break;
     // The next sample comes up as well, by a little less, unless it is high enough for a gentle way down from here.
-    spread(up, links, (p, q, long) => Math.min(up.get(p) - SLOPE * long, high(p) - GENTLE * long - q.y, most.get(q)), (v, w) => v > w);
+    spread(up, links, (p, q, long) => Math.min(up.get(p) - steeper(q, p, long), high(p) - GENTLE * long - q.y, most.get(q)), (v, w) => v > w);
   }
   for (const [p, v] of up) if (v > 0) { p.h += v; p.y += v; p.up = p.h > 0.05; }
 }
+
+/** By how much q, `long` m from p, may come up more than p does. */
+const steeper = (p, q, long) => Math.max(0, Math.min(SLOPE * long, p.y + STEEPEST * long - q.y));
 
 /** Where on the piece q sample p of deck d lies, and how high that is, if their edges are no more than `gap` apart there. */
 function over(p, d, { d: e, a, b }, gap = TOUCH) {
