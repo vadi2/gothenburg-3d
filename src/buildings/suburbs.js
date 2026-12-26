@@ -97,6 +97,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `stacks`: rows of chimneys along the ridge, { every, rows, to, from, size, high, col }, see districts/stacks.js, and no windows in the roof.
  * `stairLine`: a dark line of windows up the middle, see clad.js.
  * `stairwell`: small windows above the stairwells, stone round the doors, teeth of brick under the eaves, a bay window, see districts/stairwells.js.
+ * `steeper`: with a gabled roof and `falls`, how many times as steep the slope towards that point is as the other one.
  * `street`: its ground floor stands at the lowest corner, by the street, with the slope behind it, instead of on a high foot.
  * `streetFoot`: 1 for a `foot` only on the outside, not round the yard; 2: nor on the walls that are `clad`.
  * `stretch`: [{ to, from, upto, col }], another colour, smooth, on the walls over 12 m that face `to`, between parts of their length seen from the street left to right; not with `foot`.
