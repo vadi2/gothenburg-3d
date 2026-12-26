@@ -16,6 +16,7 @@ from car_park_ground import GREEN, LEAST, STREETS, THIN, line, polygons, shape
 
 
 LAP = 0.3  # m that the ground of a junction goes on below the edge of a carriageway
+PATHS = {"footway": 24, "path": 18, "cycleway": 26, "pedestrian": 50, "steps": 20, "living_street": 50}  # dm, as in src/core/road-width.js
 
 
 def disc(x, z, r):
@@ -947,6 +948,7 @@ def main(out):
     houses = [h for h in houses if not any(h.contains(Point(x, -z)) for x, z in MOVED)]
     streets = [s for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4]
     hard = near(houses + [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in streets])
+    paths = near([line(s).buffer(s.get("w", PATHS[s["c"]]) / 20 - LAP, cap_style="flat") for s in read("roads", "segments") if s["c"] in PATHS and not s.get("tu") and not s.get("br")])
     lanes = near(houses + [line(s).buffer(s.get("w", 60) / 20 - LAP, cap_style="flat") for s in streets])
 
     layer = json.loads((out / "landuse.json").read_text(encoding="utf-8"))
@@ -961,7 +963,7 @@ def main(out):
     kept = [a for a in read("car-parks", "areas") if shape(a).difference(ours).area > 2]  # not contains(): the outlines written here have small spikes
     lawns = near([shape(a["r"]) for a in layer["landuse"] if a["c"] in GREEN])
     added = pieces(asphalt, unary_union([hard, lawns])) + pieces(junctions, unary_union([lanes, lawns]))
-    added += pieces(walks, unary_union([hard, *asphalt.values()]), 0.5, 4)
+    added += pieces(walks, unary_union([hard, paths, *asphalt.values()]), 0.5, 2)  # what roads.json has not: the last metres to the doors
     areas = [a for a, _ in itertools.groupby(sorted(kept + added))]  # what one of its spikes keeps comes twice
     (out / "car-parks.json").write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n", encoding="utf-8")
     print(f"{len(added)} areas of asphalt added, {len(areas)} in all; {len(beds)} of gravel")
