@@ -7,9 +7,10 @@ through a gateway. Only loose ends ("e", see road_ends.py) are cut.
 """
 import json, math, pathlib, sys
 
+import numpy as np
 from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon
-from shapely.ops import substring
+from shapely.ops import substring, unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
@@ -22,7 +23,7 @@ OPEN = {"roof", "carport", "shelter", "houseboat"}  # one drives under these, as
 def fix(segs, buildings):
     """Cuts them in place. Returns how many."""
     houses = [b for b in buildings if b.get("c") not in OPEN and b.get("mh", 0) <= 25]
-    shapes = [Polygon(*(r[:1] + [r[1:]] if len(r) > 1 else r)).buffer(0) for r in ([list(zip(q[::2], q[1::2])) for q in b["r"]] for b in houses)]
+    shapes = np.array([Polygon(*(r[:1] + [r[1:]] if len(r) > 1 else r)).buffer(0) for r in ([list(zip(q[::2], q[1::2])) for q in b["r"]] for b in houses)])
     tree, cut = STRtree(shapes), 0
     for s in segs:
         if s["t"] != "road" or not s.get("e") or s.get("tu") or s.get("br"):
@@ -31,7 +32,7 @@ def fix(segs, buildings):
             p = list(zip(s["p"][::2], s["p"][1::2]))[::1 if end == 1 else -1]  # from the loose end
             line = LineString(p)
             for k in tree.query(Point(p[0]), predicate="within") if s["e"] & end else ():
-                rest = line.difference(shapes[k])
+                rest = line.difference(unary_union(shapes[tree.query(shapes[k], predicate="intersects")]))  # with the wings that touch it
                 if rest.is_empty:
                     continue
                 inside = min(line.project(Point(q)) for g in getattr(rest, "geoms", [rest]) for q in (g.coords[0], g.coords[-1]))

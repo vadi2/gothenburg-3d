@@ -52,7 +52,7 @@ for (const [k, [a, b, more]] of ends) {
 check('square steps of more than 2 m in the kerb', steps.length <= STEPS, `${steps.length}, at most ${STEPS}: ${steps.join('; ')}`);
 
 const city = openCity({ buildings: readLayer('buildings').buildings, segments, water: readLayer('water').water }), hits = new Map();
-{ // Gateways (src/core/passage-search.js): 1,279 streets through houses on 26 December.
+{ // Gateways (src/core/passage-search.js): 1,291 streets through houses on 26 December.
   const runs = [...city.passages.values()].flatMap((e) => e.runs), stilla = runs.filter(({ p }) => Math.hypot(p[0] + 2870, p[1] - 2535) < 15);
   check('streets through houses have gateways', runs.length >= 1200 && stilla.length > 0 && stilla.every((r) => r.open0 && r.open1), `${runs.length}, at least 1200; ${stilla.length} by Stilla gatan, open at both ends`);
 }
