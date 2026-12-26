@@ -120,7 +120,9 @@ export default {
         let list = blocks.get(key);
         if (!list) {
           if (performance.now() > end) { ctx.loading.more(); return; }
-          blocks.set(key, list = tuftsIn(bx, bz));
+          const was = ctx.placing;
+          ctx.placing = true; // walls only: a car that passes would leave a gap, or hide the pavement beside it from streetDetails
+          try { blocks.set(key, list = tuftsIn(bx, bz)); } finally { ctx.placing = was; }
         }
         for (const t of list) { const d = Math.hypot(t.x - x, t.z - z); if (d < to) found.push([d, t]); }
       }
