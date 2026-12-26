@@ -73,6 +73,7 @@ export function createOver(device, { raster, rays, sky }) {
   };
 
   return {
+    target, // for raster.warm: pipelines made ahead
     /** Draws `list` (listOf().over, sorted far to near) over `lit`, with the depth and the motion of `pictures`. Returns how many draws. */
     draw(encoder, { list, scene, camera, frame, pictures, lit }) {
       if (!list.length) return 0;

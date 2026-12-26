@@ -48,7 +48,9 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
     /** Something that the pictures need is still being made. */
     busy: () => raster.busy() > 0 || rays.busy,
     /** Draws `scene` from straight above into three's `target`: colour and depth, no light. */
-    drawInto: ground,
+    drawInto(target, scene, camera, clear) { useLights(scene); ground(target, scene, camera, clear); },
+    /** Gets ready to draw `o` with `material`, one of its own, in `scene`: see raster.warm. */
+    warm(o, material, scene) { useLights(scene); return raster.warm(o, material, surface.target, over.target); },
     /** Draws one picture into `to`, the view of a texture of the format given above and width x height pixels; share: pixels traced per pixel shown, along each side. dt: seconds since the last one; hour: { sunDir, night, rain, fog, lamps: 0..1, street: { heads, round, above } } (light/lamps.js). */
     draw(scene, camera, { width: wide, height: high, share = 1, dt = 1 / 60, shake = true, to, hour }) {
       const width = size[0] = Math.max(16, Math.round(wide * share)), height = size[1] = Math.max(16, Math.round(high * share));

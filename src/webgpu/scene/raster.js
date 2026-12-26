@@ -2,7 +2,7 @@
 import { DEPTH, FRAME, OBJECT, OBJECT_TEXTURES, SURFACE, offsets } from '../layout.js';
 import { packer, refresh } from './materials.js';
 import { createMorphs } from './morphs.js';
-import { shines } from './roles.js';
+import { roleOf, shines } from './roles.js';
 
 const STEP = 512, F = offsets(FRAME), O = offsets(OBJECT); // bytes; STEP: objects lie at multiples of 256
 if (O.size > STEP) throw new Error('scene/raster.js: an object needs more than STEP');
@@ -19,6 +19,8 @@ export function blendOf(m) {
   return mix(m.premultipliedAlpha ? 'one' : 'src-alpha', 'one-minus-src-alpha');
 }
 const COMPARE = ['never', 'always', 'greater', 'greater-equal', 'equal', 'less-equal', 'less', 'not-equal']; // three's depthFunc, turned round as near is 1 here
+
+const SURFACED = new Set(['solid', 'laid', 'depth']);
 
 export function createRaster(device, { THREE, assembler, buffers, textures, toWGSL }) {
   const S = GPUShaderStage, programs = new Map(), records = new WeakMap(), states = new WeakMap(), ways = new WeakMap(), failed = new Map();
@@ -74,7 +76,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     const key = [target, variant, role, plan.key, topology(o), squares, strip, cull, turned, m.blending, m.transparent, m.premultipliedAlpha, m.blending === 5 ? [m.blendSrc, m.blendDst, m.blendSrcAlpha, m.blendDstAlpha] : '', m.depthTest, m.depthWrite, m.depthFunc, m.colorWrite, offset].join();
     let made = p.pipelines.get(key);
     if (made) return made;
-    p.pipelines.set(key, made = { ready: null, id: `${p.id}/${p.pipelines.size}` });
+    p.pipelines.set(key, made = { ready: null, done: null });
     const blend = blendOf(m), all = GPUColorWrite.ALL, laid = role === 'laid';
     const targets = formats.map((format, k) => {
       if (role === 'depth') return { format, writeMask: 0 };
@@ -92,7 +94,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
       primitive: { topology: kind, cullMode: lines || squares ? 'none' : cull, frontFace: turned ? 'cw' : 'ccw', ...(kind === 'line-strip' ? { stripIndexFormat: strip } : {}) },
       depthStencil: { format: DEPTH, depthCompare: m.depthTest ? COMPARE[m.depthFunc] : 'always', depthWriteEnabled: m.depthWrite && m.depthTest, ...(lines ? {} : { depthBias: offset[0], depthBiasSlopeScale: offset[1] }) },
     };
-    device.createRenderPipelineAsync(to.describe?.(wanted, p, o, m) ?? wanted).then((pipeline) => { made.ready = pipeline; }, (err) => { failed.set(p.name, String(err.message ?? err)); }).finally(() => { waiting--; });
+    made.done = device.createRenderPipelineAsync(to.describe?.(wanted, p, o, m) ?? wanted).then((pipeline) => { made.ready = pipeline; }, (err) => { failed.set(p.name, String(err.message ?? err)); }).finally(() => { waiting--; });
     return made;
   }
 
@@ -154,6 +156,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     own.set(m, r);
     return r;
   }
+  const stripOf = ({ index }) => (index ? (index.array.BYTES_PER_ELEMENT === 4 ? 'uint32' : 'uint16') : undefined);
   const moves = (o) => o.isSkinnedMesh || (o.isInstancedMesh && o.instanceMatrix.usage !== 35044);
 
   function writeObject(k, item, camera) {
@@ -216,8 +219,8 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
         if (!p.ok) continue;
         const instances = o.isInstancedMesh ? o.count : geometry.isInstancedBufferGeometry ? geometry.instanceCount : 1;
         if (!instances) continue;
-        const k = first + draws.length, way = writeObject(k, item, camera), index = geometry.index;
-        const pipeline = pipelineOf(p, r.plan, o, m, role, to, way.turned !== !!to.mirrored, index ? (index.array.BYTES_PER_ELEMENT === 4 ? 'uint32' : 'uint16') : undefined);
+        const k = first + draws.length, way = writeObject(k, item, camera), { index } = geometry;
+        const pipeline = pipelineOf(p, r.plan, o, m, role, to, way.turned !== !!to.mirrored, stripOf(geometry));
         const state = stateOf(p, m, scene, o);
         if (!pipeline.ready) continue;
         const range = geometry.drawRange, squares = o.isPoints && p.w.pointSize, most = index && !squares ? index.count : geometry.attributes.position?.count ?? 0;
@@ -241,6 +244,13 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
         });
         return draws.length;
       };
+    },
+    /** Has the pipeline for something made that will be drawn later on: into the surface pictures (to), or over the finished light (through). Returns a promise, or nothing if there is nothing to wait for. */
+    warm(o, m, to, through) {
+      const role = roleOf(m, o), target = SURFACED.has(role) ? to : role && through;
+      if (!target) { assembler.program(o, m); return; }
+      const { program: p, plan } = recordOf(o, o.geometry, m);
+      if (p.ok) return pipelineOf(p, plan, o, m, role, target, o.matrixWorld?.determinant() < 0, stripOf(o.geometry)).done;
     },
     busy: () => waiting,
     /** name -> what is wrong, of the shaders that could not be made. */
