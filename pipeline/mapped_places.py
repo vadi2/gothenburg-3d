@@ -1,7 +1,7 @@
 """Whole places beyond the city's survey (Mölndal), built from the map alone: houses, garages and sheds, the doors to the street, the path to each, drives and hedges (T64).
 
 A NEW PLACE:
- 1. pipeline/mapped/<place>.json: {"boxes": [[x0, z0, x1, z1], ...], "looks": {...}, "seen": [...]}, m, x east and z south. Boxes of two places may touch, not overlap. South of z 5300 or so only: north of it the ground is drawn from the city's own grid as well.
+ 1. pipeline/mapped/<place>.json: {"boxes": [[x0, z0, x1, z1], ...], "looks": {...}, "seen": [...]}, m, x east and z south. Boxes of two places may touch, not overlap. South of z 5300 or so only: north of it the ground is drawn from the city's own grid as well. The ground ends at x 6368 and z 6752.
  2. python3 -I pipeline/mapped_places.py RAW_DIR public/data <place>    writes pipeline/far/<place>-houses.json and src/yards/far/<place>.js. RAW_DIR keeps what is downloaded.
  3. python3 -I pipeline/far_houses.py RAW_DIR public/data lists         puts the houses into public/data/far-houses.json.
  4. Look at all of it, and write what is wrong into "seen": [x, z of the middle of a house, {what it is instead}], keys as in a row of the list below; {"gone": 1} for one that is not there.
