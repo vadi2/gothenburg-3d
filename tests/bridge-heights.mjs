@@ -7,6 +7,8 @@ import { isJetty, leans, openPlan, packPlan } from '../src/bridges/plan.js';
 import { crossesStreet, streetsBeside } from '../src/bridges/streets-beside.js';
 import { endWalls, isSolid, onGround, roomFor } from '../src/bridges/passages.js';
 import { CELL, overHoles } from '../src/bridges/holes.js';
+import { levelAsphalt } from '../src/bridges/level-asphalt.js';
+import { taperDecks } from '../src/bridges/tapers.js';
 import { tiltDecks } from '../src/bridges/tilt.js';
 import { isLattice } from '../src/bridges/lattice-place.js';
 import { buildShore } from '../src/bridges/shore.js';
@@ -23,6 +25,8 @@ import { streetY, thingY } from '../src/core/street-height.js';
 const distSqToLine = (x, z, p) => { let d = Infinity; for (let i = 2; i < p.length; i += 2) d = Math.min(d, distSqToSegment(x, z, p[i - 2] / 10, -p[i - 1] / 10, p[i] / 10, -p[i + 1] / 10)); return d; };
 
 const STEPS = 15; // 5 now, of 21 to 59 cm
+const ROADWAY_STEPS = 180; // 148 now, 379 before
+const WALKS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 
@@ -60,6 +64,29 @@ for (const uppers of [[2, 2], [1, 2]]) {
     (x) => (x <= 0 || x >= 30 ? 6 : 0));
   const at = (id) => decks.filter((d) => d.s.id === id).flatMap((d) => d.pts).reduce((a, p) => (Math.hypot(p.x - 15, p.z) < Math.hypot((a?.x ?? 99) - 15, a?.z ?? 99) ? p : a), null)?.y;
   check(`no upper bridge without room over the lower one, pieces on levels ${uppers.join(' and ')}`, at('lower') > 4 && (at('upper') === undefined || at('upper') - at('lower') > 4.4), `lower ${at('lower')?.toFixed(1)} m, upper ${at('upper')?.toFixed(1) ?? 'none'}`);
+}
+
+{ // Two carriageways that run into each other, one 6.5 m high, the other 5 m, which begins on the ground 60 m before.
+  const deck = (z, y, c = 'primary') => ({ s: { c }, hw: 4, land: true, rail: false, pts: Array.from({ length: 41 }, (_, i) => ({ x: i * 5, z: z(i * 5), y: y(i * 5), h: y(i * 5), base: 0, s: i * 5, keep: i === 0 || i === 40 })) });
+  const high = deck(() => 0, () => 6.5), low = deck((x) => Math.max(6, 26 - x / 3), (x) => Math.min(5, x / 12)), over = deck(() => 6, () => 10.9), all = (decks) => { levelAsphalt(decks, () => true, (p) => p.x === 0); return low.pts.map((p) => p.y); };
+  const under = all([high, low, { ...over, hw: 1, rail: true, pts: over.pts.filter((p) => p.x > 150) }]);
+  check('a roadway is as high as the one that it runs into', Math.abs(under[24] - 6.5) < 0.1 && under[0] === 0, `${under[24].toFixed(2)} m beside one of 6.5 m, ${under[0].toFixed(2)} m at its start`);
+  check('it comes up gently, and leaves room under a railway', under.every((y, i) => !i || y - under[i - 1] < 1) && under.slice(31).every((y) => y < 6.25), `at most ${Math.max(...under.map((y, i) => (i ? y - under[i - 1] : 0))).toFixed(2)} m on 5 m, ${Math.max(...under.slice(31)).toFixed(2)} m under one of 10.9 m`);
+  for (const [what, isCar, right] of [['tram tracks in a roadway come up with it', () => true, 6.5], ['a roadway stays with a railway that crosses it', (d) => !d.rail, 5]]) {
+    const lane = deck((x) => Math.max(6, 26 - x / 3), () => 5), track = { ...deck((x) => Math.max(6, 26 - x / 3), () => 5), rail: true, hw: 1.6 };
+    levelAsphalt([high, lane, track], isCar, () => false);
+    check(what, [lane, track].every((d) => Math.abs(d.pts[30].y - right) < 0.1), `${lane.pts[30].y.toFixed(2)} m, the tracks ${track.pts[30].y.toFixed(2)} m`);
+  }
+  const lane = deck((x) => Math.max(6, 26 - x / 3), () => 5), track = { ...deck((x) => Math.max(6, 26 - x / 3), () => 5), rail: true, hw: 1.6 };
+  levelAsphalt([high, lane, track], () => true, (p) => p.x === 100);
+  check('tracks come up more gently than a roadway without them, and theirs with them', [lane, track].every((d) => d.pts[24].y > 5.2 && d.pts[24].y < 5.5), `${lane.pts[24].y.toFixed(2)} m and the tracks ${track.pts[24].y.toFixed(2)} m, 20 m from where they stay at 5 m`);
+  const first = deck(() => 0, () => 5), next = deck(() => 0, () => 4.6);
+  for (const p of next.pts) p.x += 200;
+  levelAsphalt([first, next], () => true, (p) => first.pts.includes(p));
+  check('two that meet end to end are as high as each other there', Math.abs(next.pts[0].y - 5) < 0.06, `${next.pts[0].y.toFixed(2)} m, the other 5 m`);
+  const fixed = deck((x) => Math.max(6, 26 - x / 3), () => 5);
+  levelAsphalt([high, fixed], () => true, (p) => p.x === 100);
+  check('and where a street goes on from it', fixed.pts[20].y === 5 && fixed.pts[40].y > 6.4, `${fixed.pts[20].y.toFixed(2)} m there, ${fixed.pts[40].y.toFixed(2)} m further on`);
 }
 
 // ---------- The city.
@@ -244,6 +271,22 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   const room = LEGS.flatMap(([x, r]) => [-1, 1].map((side) => Math.min(...[[-r, -r], [r, -r], [r, r], [-r, r]].map(([u, v]) => free(...world(x + u, side * out(r) + v)))))); // from their corners
   check('the legs of the bridge to Liseberg stand clear of every street and track', Math.min(...room) > 0, `${room.map((v) => v.toFixed(2)).join(', ')} m`);
 }
+{ // Where the roadways of two decks run into each other they are as high as each other (src/bridges/level-asphalt.js), unless a street on the ground begins too near.
+  const cars = decks.filter((d) => d.land && !d.rail && !WALKS.has(d.s.c)), steps = [];
+  for (const d of cars) for (const p of d.pts) for (const side of [-1, 0, 1]) {
+    const x = p.x + p.nx * d.hw * side, z = p.z + p.nz * d.hw * side, o = surfaceAt(x, z, p.y, d), e = o && !o.cap && !o.piece.d.rail && !WALKS.has(o.piece.d.s.c) ? Math.abs(o.y - p.y) : 0;
+    if (e > 0.3 && e < 1.8) steps.push([x, z, e]);
+  }
+  // Nor do the tracks in a roadway stand out of it: 0 now, 11 before the two came up together.
+  const tracks = decks.filter((d) => d.land && d.rail && d.s.c === 'tram').flatMap((d) => d.pts.slice(1).map((b, i) => ({ d, a: d.pts[i], b }))), out = [];
+  for (const d of cars) for (const p of d.pts) for (const { a, b } of tracks) {
+    const dx = b.x - a.x, dz = b.z - a.z, t = ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1), above = a.y + (b.y - a.y) * t - p.y;
+    if (t >= 0 && t <= 1 && above > 0.3 && above < 1.8 && Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t) < d.hw) { out.push(p); break; }
+  }
+  check('no tram tracks high above the roadway that they lie in', out.length < 10, `${out.length} places of more than 30 cm: ${out.slice(0, 3).map((p) => `${p.x.toFixed(0)}, ${p.z.toFixed(0)}`).join('; ') || 'none'}`);
+  steps.sort((a, b) => b[2] - a[2]);
+  check('hardly any steps where two roadways run into each other', steps.length < ROADWAY_STEPS, `${steps.length} places of more than 30 cm, the highest: ${steps.slice(0, 3).map((s) => `${s[2].toFixed(2)} m at ${s[0].toFixed(0)}, ${s[1].toFixed(0)}`).join('; ')}`);
+}
 { // Corners that decks leave open between them are closed, about as high as those; the water beside bridges and jetties is not.
   const cover = overHoles(holes), at = (x, z) => cover(x, z, Infinity), corners = [[1673.4, 1677.3], [1502.2, 769.2], [1530, 1085], [671, -36.5], [885, -1052], [893, -1046.75], [2224, 2475.75]], open = corners.filter(([x, z]) => at(x, z) === null);
   check('small corners between decks are closed', !open.length, `open: ${open.map((p) => p.join(', ')).join('; ') || 'none'}`);
@@ -261,6 +304,9 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   check('what closes them stays just below the decks around', n > 100 && most < 0.05 && least > -0.5, `from ${least.toFixed(2)} to ${most.toFixed(2)} m${where && ` at ${where}`}, ${n} places`);
   // The same for traffic islands, beside ramps as they are drawn, with their crossfall. Where two of them overlap there is more than one height.
   tiltDecks(decks, heightAt, leans);
+  taperDecks(segments, decks);
+  const slim = decks.flatMap((d) => (roadWidth(d.s) > 7 ? d.pts.filter((p) => Math.hypot(p.x - 1598.9, p.z + 767.8) < 1).map((p) => p.slim ?? 0) : []));
+  check('a wide ramp narrows where two that lie on each other go on from it', slim.length === 1 && slim[0] > 1, `at Redbergsvägen by ${slim.map((v) => v.toFixed(2)).join(', ')} m`);
   let ramps = 0;
   const above = [];
   for (const { i, j, land } of holes) if (land) {

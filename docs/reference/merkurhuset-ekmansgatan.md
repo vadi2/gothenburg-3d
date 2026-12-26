@@ -1,0 +1,37 @@
+# Two new houses that won prizes: Merkurhuset's new part and Ekmansgatan 5
+
+**Seen** = in a photo, (w) = written by the architect or the city, (a) = assumed, (air) = in the city's aerial photo of 2025, (d) = measured on the architect's drawing with the front in the map's data (55.1 m) as the scale.
+Photo names: [photos.md](photos.md). Colours are the middle pixel of a patch, edited by the photographers. Compared in Standard on 720b25240 at 13:00, not in Cinematic.
+
+## Merkurhuset, new part (-682,406), Stora Badhusgatan by Rosenlund (seen, d)
+
+Olsson Lyckefors, 2022 (w), Kasper Salin prize. A sober grid of brick; the first large house beside the trams on the way from Järntorget to the river.
+**In the game it is a cream plaster palace** with 21 or so small upright windows a row in white frames, a stone ground floor and green doors.
+
+- **Brick**: long, thin and rough, grey-beige: `#aaa395` under cloud, `#86827b` in shade, `#c3b7a2` in evening sun. No plaster, no frames, no cornice.
+- **The front to the street**: ten piers with nine equal bays between them, every 5.4 m, and a narrower bay at each end, whose glass goes **round the corner**. Piers 1.2 to 1.5 m wide, each window about 4 m wide and 2 m high in two or three panes, thin black frames. Bands of brick between the rows stand out a little from the piers.
+- **Rows** (d): glass ground floor 3.4 m, **six office rows** every 3.2 m, then the top floor: **slanting glass between ten brick piers** that rise about 3 m over the edge like short fins, with a round hole (a pipe's end) near the top of each. Edge at 24 m, piers 27 m.
+- **Ground floor**: large panes in **orange-brown oak frames**, dark grey panels between them, doors all of glass between posts of the same wood; no shop signs, only the number.
+- **South-western end, on Surbrunnsgatan: tall round cylinders of the same brick** side by side without a window, from the ground to the height of the piers. One more at the northern corner (air).
+- Roof of green and yellow stonecrop behind the slanting glass (air).
+- In front pale slabs, a row of eight slender young street trees in squares of red-brown setts (a), lamps on slim poles.
+
+The old Merkurhuset behind it is pink-beige plaster with a dark roof here (seen at the edge of [merkur-corner]).
+
+## Ekmansgatan 5 (721,1264) (seen, air)
+
+A new house in old clothes: neoclassical, 17 small flats, 2022, architects Inobi with Albert Svensson (w). Found in the aerial photo by its new orange cross-shaped roof with pale verges and the houses behind it in the photo.
+
+**The front, facing north to the street, about 14.7 m wide, five floors, about 18 m to the tip of the gable (a)**
+- **Red-brown brick**, `#82605b` in shade, thick pale mortar. In the two lower floors every few rows a course is set back, so that the wall is grooved.
+- In the middle **four flat pilasters of pale grey concrete or stone** with scrolls (Ionic capitals), three floors high. Between them three windows a row, the lowest row tall with black railings, over it three white discs.
+- Over the pilasters a pale band all across; above it a pale floor with three windows under a **low triangular gable**.
+- **On each side of that floor a brick shoulder in a concave curve** with a pale edge, ending in a **pale ball** at the corner.
+- Outside the pilasters one window a floor, small on the two upper brick floors, of normal size on the one below; at the bottom **a round-arched window** 2 to 2.5 m wide with a fan of bricks (a: one on each side).
+- Middle of the ground floor pale stone, door of **yellow-brown oak** with twelve small panes in three rows, the outer ones narrow. Foot of grey granite in large smooth blocks `#aea8a7`.
+- **Windows of yellow-brown wood** in small panes, thin **brick-red** outer frame and sill.
+
+**Roof**: bright orange pantiles, four gables with pale verges over a cross, brick-red gutters and drainpipes; lower roofs on the sides behind the shoulders.
+**Beside it**: brick houses on a hill, a wood across the street, large street trees that hide half the front in summer.
+
+**In the game**: an old house with a white plaster floor, two floors of **green wooden boards** with six windows a row and a low roof, about 10 m high. The two houses up the hill behind it (702,1298; 732,1289) are red-brown brick in the photo; the first is red boards in the game (a: seen from the street only).
