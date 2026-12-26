@@ -44,11 +44,11 @@ check(!same, `none of them is there more than once (${same})`);
 const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800 || z < -3400);
 const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
-const TALLEST = [5050.1, -2728.7]; // the boiler house of the waste plant, surveyed: 44 m
+const TALLEST = [[5050.1, -2728.7, 45], [3762.75, 5459.05, 50]]; // m: the boiler house of the waste plant, surveyed: 44 m; the tower in Kvarnbyn, sixteen floors (docs/reference/molndal-centre.md)
 const doubled = houses.filter((b, i) => b.c !== 'annexe' && houses.some((a, j) => j < i && a.c !== 'annexe' && near(boxMiddle(a.r[0]), boxMiddle(b.r[0])))); // on the line between two areas
 check(!doubled.length, `no house stands there twice${doubled.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
-const odd = houses.filter((b) => !(b.h >= 18 && b.h < (near(boxMiddle(b.r[0]), TALLEST) ? 450 : 440)));
-check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, the boiler house up to 45${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
+const odd = houses.filter((b) => !(b.h >= 18 && b.h < 10 * (TALLEST.find((t) => near(boxMiddle(b.r[0]), t))?.[2] ?? 44)));
+check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, the boiler house up to 45, the tower in Kvarnbyn up to 50${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
 
 // A place is what is asked for (in pipeline/far/ for western_villas.py, in pipeline/mapped/ for mapped_places.py), its houses, its real hedges if it was surveyed, and the ground here without plain boxes and hedges made up
 const PIPELINE = process.env.PIPELINE ?? 'pipeline', PLACES = `${PIPELINE}/far/`, ASKED = [PLACES, `${PIPELINE}/mapped/`];
@@ -188,15 +188,15 @@ check(level.length > 40 && level.every(({ x, z, ax, az }) => ENDS.every((d) => p
 // Those in the works' yards by the river, kviberg-yards.js
 const works = baysOf(WORKS_ROWS), amiss = [...strays(works, YARDS, inside), ...overEdge(works, YARDS), ...inStreet(works)];
 check(works.length > 90 && !amiss.length, `${works.length} bays in the works' yards by the river, on their asphalt, in no house and no street${amiss}`);
-// Of Backa's two places: what the check of every place at the end does not look at
+// Of Backa's two places and Eklanda: what the check of every place at the end does not look at
 const northern = [...read('buildings').filter((b) => b.r[0][1] > 34000), ...houses].map((b) => flatToXZArray(b.r[0])), covered = (x, z) => northern.some((ring) => pointInRing(x, z, ring));
 const touches = (ring, hit) => ring.some(([x, z], i) => { const [u, v] = ring[(i + 1) % ring.length], n = Math.ceil(Math.hypot(u - x, v - z)); return Array.from({ length: n }, (_, k) => k / n).some((t) => hit(x + (u - x) * t, z + (v - z) * t)); }); // every metre of its edge
-for (const place of ['backa', 'sagengatan']) {
+for (const [place, courts] of [['backa', 20], ['sagengatan', 20], ['eklanda', 9]]) { // and more courts than that
   const { COURTS, PLAY } = await import(`../src/yards/far/${place}.js`);
   const loose = PLAY.filter(([, x, z]) => covered(x, z) || !COURTS.some(([, ring]) => pointInRing(x, z, ring.flat())));
   check(PLAY.length > 10 && !loose.length, `the ${PLAY.length} swings and climbing frames of ${place} stand on their sand${loose.map((p) => ` ${p.slice(0, 3)}`)}`);
   const indoors = COURTS.filter(([, ring]) => touches(ring, covered));
-  check(COURTS.length > 20 && !indoors.length, `none of its ${COURTS.length} walks, playgrounds and pitches runs into a house${indoors.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
+  check(COURTS.length > courts && !indoors.length, `none of its ${COURTS.length} walks, playgrounds and pitches runs into a house${indoors.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
 }
 // Those of the places that have a file of their own, src/yards/far/<place>.js
 const { far } = await vite.ssrLoadModule('/src/yards/far.js'), laid = await vite.ssrLoadModule('/src/features/far-yards.js');
@@ -216,6 +216,13 @@ const parkedTwice = own.filter((a) => older.some((b) => Math.hypot(a.x - b.x, a.
 const narrow = (rows) => rows.filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; }).map((r) => ` narrow: ${r[0]},${r[1]}`);
 const badly = [...strays(own, ground, inHouse), ...overEdge(own, ground), ...inStreet(own), ...inStreet(sides, 0.4), ...parkedTwice, ...narrow([...far('ROWS'), ...kerbs])];
 check(kerbs.length > 30 && !badly.length, `${own.length} bays and places at the kerb of the places with a file of their own, with room for a car, on their asphalt, slabs or gravel, in no house and no street${badly}`);
+// The allotments in those files: PLOTS, planted by placeFarAllotments as Kortedala's are
+const beds = Object.fromEntries(Object.keys(grown).map((k) => [k, []])), plots = garden.placeFarAllotments(beds, far('PLOTS')), asphalt = [...laid.YARDS.map(([r]) => r.flat()), ...laid.GRAVEL.map(([r]) => r.flat())];
+const holds = (p, x, z) => { const c = Math.cos(p.rot), s = Math.sin(p.rot), dx = x - p.x, dz = z - p.z; return Math.abs(c * dx - s * dz) < p.a && Math.abs(s * dx + c * dz) < p.b; };
+const inPlots = Object.values(beds).flat(), walks = JSON.parse(readFileSync('public/data/roads.json', 'utf8')).segments.flatMap(({ p, w = 20 }) => p.slice(3).flatMap((_, i) => (i % 2 ? [] : [[p[i] / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10, w / 20]])));
+const walksAt = byPlace(walks, ([x0, z0, x1, z1, half]) => [Math.min(x0, x1) - half, Math.min(z0, z1) - half, Math.max(x0, x1) + half, Math.max(z0, z1) + half]), onWay = (x, z) => walksAt(x, z).some(([x0, z0, x1, z1, half]) => distSqToSegment(x, z, x0, z0, x1, z1) < half ** 2);
+const misplanted = inPlots.filter(({ x, z }) => inHouse(x, z) || onWay(x, z) || asphalt.some((r) => pointInRing(x, z, r)) || plots.filter((p) => holds(p, x, z)).length > 1);
+check(plots.length > 15 && inPlots.length > 100 && !misplanted.length, `${plots.length} plots of allotments with ${inPlots.length} beds, huts and barrels: in no house, on no path or asphalt and not in each other${misplanted.map(({ x, z }) => ` ${Math.round(x)},${Math.round(z)}`)}`);
 // What T57's looks and yards need beyond that: a house for each look, green inside its asphalt, and nothing in a wall
 for (const file of ['backa-works', 'backa-river']) {
   const { settle, HOUSES, ROOFS = new Map() } = await import(`../src/buildings/districts/${file}.js`);
