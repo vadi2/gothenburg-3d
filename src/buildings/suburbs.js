@@ -16,6 +16,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `balcony` as a list: a row for each entry; the first says where the entrances are. `outer`: only on walls that look away from the middle, see lookSides().
  * `balcony` as a list, an entry after the first with { hole: 1 }: on the walls round the yard of a block that is closed on all sides, its second outline.
  * `bands`: a level band in another colour on every floor above the first, { col, from, to, fronts, smooth, ground, side, between }, parts of a floor's height, `fronts`: not on closed ends, `smooth`: concrete on a wall of brick, `ground`: on the ground floor too, `side`: only on walls that face this way, [east, north], `between`: render in this colour between the bands. Not in the stairwells of `wells`.
+ * `bands` with { over: 1 }: the ground floor is drawn too, in the colour of `foot` and in brick, as the bands are.
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js.
  * `bleached`: 1 for a flat roof of red sheet that the sun has turned pink: duller and a little paler than other red sheet.
  * `bend`: 1 for a house round a corner, whose ridge turns with its walls: a hip on the outside, no gable towards the street.
@@ -42,6 +43,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `dormers`, on a roof with slopes all round: one over every bay or every other one; if that roof stands in from the walls, only on houses above 8 m or with a `skirt`; 0 for none, where a STONE house would get them by chance.
  * `dormers` above 1: so many to a side of a ridged roof, or one over every so many bays on a roof with slopes all round.
  * `dress`: what a front carries on top of its wall, see districts/dressing.js.
+ * `dug`: this part of the rise of the ground along the house is dug into the slope, 0 to 1: its ground floor stands so much lower than by the uphill corner, on a lower foot; see also `street`.
  * `eaves`: how far a pitched roof hangs out, in metres.
  * `ends`: which walls are ends, as a part of the longest.
  * `felt`: any roof but one of `sheet` in this colour, instead of the map's.
