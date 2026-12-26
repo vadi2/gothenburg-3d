@@ -179,7 +179,7 @@ export const extruder = {
         if (hsl.h > 0.9) hsl.h = 0.4 * (hsl.h - 1) + 1.01; // the sky's blue in the photo turns red paint to crimson
         const flat = roofStyle === ROOF_FLAT, pale = hsl.l > 0.7 && depthOf(hsl) < 0.1, blue = !copper && hsl.h > 0.5 && hsl.h < 0.75;
         const faint = !copper && hsl.h > 0.24 && hsl.h < 0.505; // a breath of green or cyan on grey sheet or felt comes from the photo
-        const violet = hsl.h > 0.62 && hsl.h <= 0.9; // nor is a roof lilac: that is the sky on grey tiles or sheet
+        const violet = hsl.h > 0.65 && hsl.h <= 0.9; // nor is a roof lilac: that is the sky on grey tiles or sheet
         const grey = hsl.s < 0.13 || faint || blue || pale; // sheet, not clay
         const kept = b.clay ?? look?.clay; // how much of the photo's lightness and colour tiles keep: `clay` in suburbs.js, or set by a district for a house
         const ochre = hsl.h > 0.09 && hsl.h < 0.2; // nobody paints a roof yellow: weathered felt or sheet

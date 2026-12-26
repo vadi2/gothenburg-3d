@@ -1441,8 +1441,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (style >= 1 && style <= 4 && !piece && u < 0.8 && L > 9.0 && near > 0.0 && v > 0.15 - below && v < H - 0.1) {
     float a = (u - 0.24) / 0.055, r0 = 0.055;
     float body = fCov(abs(u - 0.24) - r0, px.x) * near;
-    // Dust and damp have left the wall beside it a little darker, splashes the foot of it. Where a joint leaks, a stain runs down from it and fades.
-    float under_ = (1.0 - fract(v / 2.0)) * 2.0, leaks = step(fHash(vec2(ceil(v / 2.0), seed * 90.0)), 0.16);
+    // Dust and damp have darkened the wall beside it a little, and splashes its foot. Where a joint leaks, a stain runs down from it and fades.
+    float under_ = (1.0 - fract(v / 2.0)) * 2.0, leaks = step(fHash(vec2(ceil(v / 2.0), seed * 90.0)), 0.16) * step(ceil(v / 2.0) * 2.0, H);
     float run = leaks * smoothstep(0.0, 0.12, under_) * (1.0 - smoothstep(0.3, 1.9, under_)) * (0.6 + 0.4 * fNoise(vec2(u * 22.0, v * 0.9 + seed * 50.0)));
     float damp = 0.28 * fNoise(vec2(u * 9.0, v * 0.35 + seed * 30.0)) * (1.0 - smoothstep(0.08, 0.42, abs(u - 0.27)));
     c *= 1.0 - near * (damp + 0.4 * run * (1.0 - smoothstep(0.04, 0.13 + 0.08 * under_, abs(u - 0.26))) + 0.2 * (1.0 - smoothstep(0.2, 1.1, length(vec2(u - 0.3, v + below)))));
