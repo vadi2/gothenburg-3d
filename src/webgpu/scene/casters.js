@@ -5,7 +5,7 @@ import { roleOf } from './roles.js';
 import { createSoups } from './casters/soup.js';
 import { createTrees } from './casters/trees.js';
 import { createBodies } from './casters/bodies.js';
-import { createPlaces } from './casters/places.js';
+import { createPlaces, versionOf } from './casters/places.js';
 import { describe, uniformsOf } from './casters/kinds.js';
 
 const EVERY = 0.5, STEP = 8, JUMP = 80; // s, m: gone through again after both; a jump starts over
@@ -34,9 +34,9 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
   /** Which corners of a mesh are drawn, of one of its groups. */
   const rangeOf = ({ geometry: g }, group) => [Math.max(g.drawRange.start, group?.start ?? 0), Math.min((g.index ?? g.attributes.position).count, g.drawRange.start + g.drawRange.count, group ? group.start + group.count : Infinity)];
 
-  // The protos of one candidate: [part, proto][]; null: no room. list: its triangles, see soup.js.
+  // The protos of one candidate: [part, proto][]; none: no room. list: its triangles, see soup.js; name: of these triangles of the geometry, and of no others.
   function piecesOf({ o, m, info, list, name, tris, distance }, budget) {
-    const g = o.geometry, p = g.attributes.position, shared = `${g.id}.${p.version ?? p.data.version}.${m.id}.${name}`;
+    const g = o.geometry, shared = `${g.id}.${m.id}.${name}`;
     const level = o.isInstancedMesh ? 0 : distance < LEVELS[0] ? 0 : distance < LEVELS[1] ? 1 : 2;
     let real = 0; for (const { tag } of info.parts) real += protos.get(`${shared}.${level}.${tag}`)?.real ?? NaN; // what came of it, once it has been made
     if (!budget(shared, real >= 0 ? real : Math.ceil(tris / (1 + level)))) return [];
@@ -230,12 +230,12 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
         const ground = !moves && !o.isInstancedMesh && info.parts?.length === 1 && level(o, r);
         const [from, till] = rangeOf(o, group), whole = { o, m, info, ground, record: r, moves };
         if (till - from < 3) continue;
-        if (moves || o.isInstancedMesh) { candidates.push({ ...whole, list: [from, till], name: from, tris: Math.floor((till - from) / 3), distance: d, score: d < 60 ? d - 1000 : -r.radius / d }); continue; }
-        const pieces = yield* places.get(g, from, till), scale = o.matrixWorld.getMaxScaleOnAxis();
+        if (moves || o.isInstancedMesh) { candidates.push({ ...whole, list: [from, till], name: `${versionOf(g)}.${from}.${till}`, tris: Math.floor((till - from) / 3), distance: d, score: d < 60 ? d - 1000 : -r.radius / d }); continue; }
+        const { pieces, version } = yield* places.get(g, from, till), scale = o.matrixWorld.getMaxScaleOnAxis();
         for (let i = 0; i < pieces.length; i++) {
           const { list, centre, radius } = pieces[i], size = radius * scale, near = Math.max(0, corner.fromArray(centre).applyMatrix4(o.matrixWorld).distanceTo(eye) - size);
           if (near > REACH || size < SMALL * near) continue;
-          candidates.push({ ...whole, list, name: `${from}.${i}`, tris: list.length, distance: near, score: near < 60 ? near - 1000 : -size / near });
+          candidates.push({ ...whole, list, name: `${version}.${from}.${till}.${i}`, tris: list.length, distance: near, score: near < 60 ? near - 1000 : -size / near });
         }
       }
     }

@@ -2,7 +2,9 @@
 // it would lie over one another, so that a ray had to look into dozens. (Measured at Avenyn: a third of all steps.) Each piece also has a distance and a detail of its own.
 const MOST = 4000, WIDE = 56, FEW = 24, SPELL = 4096; // triangles in a piece; m, and how few triangles may stay together though they reach further; triangles between two pauses
 
-/** { get(geometry, from, till): a generator (it takes its time) that returns [{ list: first corner of each triangle in the index or the positions, centre [x, y, z], radius }] } */
+export const versionOf = ({ attributes: { position: p } }) => p.version ?? p.data.version;
+
+/** { get(geometry, from, till): a generator (it takes its time) that returns { version: of the positions that were cut, pieces: [{ list: first corner of each triangle in the index or the positions, centre [x, y, z], radius }] } } */
 export function createPlaces() {
   const known = new WeakMap(); // geometry -> Map(from.till -> { version, pieces })
 
@@ -55,10 +57,10 @@ export function createPlaces() {
   return {
     * get(g, from, till) {
       let own = known.get(g); if (!own) known.set(g, own = new Map());
-      const key = `${from}.${till}`, p = g.attributes.position, version = p.version ?? p.data.version;
+      const key = `${from}.${till}`, version = versionOf(g);
       let got = own.get(key);
       if (got?.version !== version) own.set(key, got = { version, pieces: yield* cut(g, from, till) });
-      return got.pieces;
+      return got;
     },
   };
 }

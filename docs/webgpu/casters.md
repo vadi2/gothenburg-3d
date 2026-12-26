@@ -10,7 +10,7 @@ Changed outside my files, each small:
 (`triangles, dropped, meshes, still, moving, busy, walkMs, worstMs`). The interface is the lead's; `most` comes from the level.
 
 - The scene is gone through every 0.5 s or 8 m, a slice each picture (0.8 ms; 4 ms at the start and after a jump of 80 m), nearest
-  first until `most` triangles are named. Meshes go in pieces of 4000 triangles; standing ones further than 220 and 420 m are
+  first until `most` triangles are named. Large standing meshes go in pieces, cut by place (at most 4000 triangles and about 56 m wide, `casters/places.js`), each with a distance of its own; standing ones further than 220 and 420 m are
   coarsened by joining corners. What is no longer named stays only while there is room.
 - Trees (`trees.js`): per shape a solid trunk and a crown of loose triangles, 120 clumps within 120 m, 30 beyond, to 600 m (every
   second beyond 350). A clump lets 15 % through; the gaps between them dapple the shade. A ray starting at a leaf is not shut in.
