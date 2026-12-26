@@ -38,7 +38,7 @@ const lost = HOUSES.filter((h) => !middles.some((m) => near(m, h)));
 check(!lost.length, `each of the ${HOUSES.length} houses with a look of its own is there${lost.map((h) => ` ${h[0]},${h[1]}`)}`);
 const same = houses.length - new Set(houses.map((b) => String(b.r[0]))).size;
 check(!same, `none of them is there more than once (${same})`);
-const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800);
+const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800 || z < -3500);
 const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < 440));

@@ -51,6 +51,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "stensjon-far.json",
     "rya-refinery.json",  # beyond the western edge of the grid, x -5008 (T61)
 ]
+LEAST_WALL = heights.LEAST  # m: how low eaves may be elsewhere
 LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map in "far"
 COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along the edge of the map; all but a few have a ridge, whatever the colour of their roofs
 WIDE, PART, STEP = 1500, 200, 3  # m2: houses that may be cut, and the smallest part; m between the roofs of two parts
@@ -94,7 +95,9 @@ ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärr
          [[38996, 34169, 39144, 34173, 39165, 33431, 39015, 33427]], [[38968, 34147, 38997, 34148, 39015, 33446, 38988, 33446]],
          [[39144, 34149, 39174, 34150, 39194, 33452, 39165, 33451]],  # the three stables north of the barracks: a high middle between two low sides, and what is built against them
          [[43186, 37777, 43302, 37717, 43228, 37573, 43112, 37633]],
-         [[43546, 38265, 43481, 38121, 43380, 38167, 43445, 38311]]]  # two houses in the wood, which the map has as two halves, one for each side of the roof
+         [[43546, 38265, 43481, 38121, 43380, 38167, 43445, 38311]],  # two houses in the wood, which the map has as two halves, one for each side of the roof
+         [[-28944, 39170, -28919, 39247, -28985, 39269, -29011, 39192]], [[-31535, 38975, -31512, 39051, -31556, 39064, -31578, 38988]],
+         [[-28169, 38510, -28151, 38568, -28186, 38579, -28204, 38521]], [[-26629, 38216, -26631, 38265, -26669, 38264, -26667, 38215]]]  # Tuve: two garages and two sheds in the photo and on the map, for which the survey has no roof or one too low to be measured
 
 EXACT = (5465, 952, 5562, 1092)  # m east and north, a box: white houses in steps, each with a roof of one slope. The map has one outline for each group, the base map one for every roof, with the height of each corner
 ROWS = {7: [(5573.4, -955.4), (5599.7, -939.1), (5555.7, -899), (5585.9, -881), (5529.2, -814.6), (5577.1, -786.1), (5512.3, -758), (5626.6, -756), (5560.1, -729.5), (5609.9, -699.5), (5485.1, -672), (5542.5, -639.2), (5590.4, -610.4)],
@@ -110,6 +113,7 @@ GARAGE, DRIVE, LOW = (11, 70), 9, 45  # m2, m from the middle line of a street t
 DRIVEN = {"residential", "living_street", "service", "unclassified", "tertiary", "unknown"}
 ARCADES = {(5316.6, -960.2): (0.44, -0.9, 4.6), (5331.5, -927.7): (-0.43, 0.9, 4)}  # x, z: (east, north) and m, how far the wall of the shops at Spåntorget stands behind the edge of their roofs, on that side
 KINDS = {(-4483.8, 6612.1): {"c": "carport"},  # the roof over the pumps at Grevegårdsvägen, on posts
+         **dict.fromkeys([(-2896.5, -3922), (-3154.5, -3902)], {"c": "garage", "g": 1, "d": 6}), **dict.fromkeys([(-2817.8, -3854.5), (-2664.8, -3824)], {"c": "shed", "g": 1}),  # the four in Tuve, see ADDED
          **dict.fromkeys([(-4396.6, 6256.6), (-4394.1, 6234.9), (-4403.1, 6253.9), (-4362.8, 6620.1), (-4330.9, 6706.8), (-4356.5, 6636.7), (-4326.3, 6722.1), (-4367.4, 6651.3)], {"c": "shed"}), (-4107.4, 6280.8): {"c": "kiosk"},  # bicycles, bins and a kiosk in Tynnered
          (4827.4, -877.9): {"c": "garages", "g": 1}, (5099.3, -844.45): {"c": "apartments"},
          **dict.fromkeys([(4736.4, -834.4), (4738.6, -836.65), (4703, -840.5), (4705.55, -835.7)], {"c": "apartments"})}  # x, z: what a house is, where the map has no word for it: the row behind the shops at Stabbetorget, the long house at Trätorget, the two south of Stabbetorget
@@ -332,7 +336,7 @@ def read(raw, survey, name, area):
     """The houses of one area, with the colours of their roofs."""
     source, tile = raw / f"beyond-{name}.parquet", roof_colours.TILE
     edge.fetch(source, area)
-    vars(heights).update(GROUNDS.get(name, GROUND), REACH=((area[0] - edge.AROUND, area[1] - edge.AROUND), (area[2] + edge.AROUND, area[3] + edge.AROUND)))
+    vars(heights).update(GROUNDS.get(name, GROUND), LEAST=edge.LEAST_SHED if name in SURVEYED else LEAST_WALL, REACH=((area[0] - edge.AROUND, area[1] - edge.AROUND), (area[2] + edge.AROUND, area[3] + edge.AROUND)))
     for x, y in ((area[i], area[j]) for i in (0, 2) for j in (1, 3)):  # measure() would give a house outside the ground that of its edge
         e, n = heights.TO_CITY.transform(ORIGIN[0] + x / heights.M_LON, ORIGIN[1] + y / heights.M_LAT)
         assert heights.WEST < e < heights.EAST and heights.SOUTH < n < heights.NORTH, f"{name}: no ground at {x}, {y}"
@@ -343,7 +347,6 @@ def read(raw, survey, name, area):
     drawn = [{"r": r, "h": 28, "c": None, "g": 1} for r in ADDED if ours.contains(edge.outline({"r": r}))]
     mapped = edge.houses(source, area)
     if name in SURVEYED:
-        heights.LEAST = edge.LEAST_SHED
         joined, others = chain(mapped, shapes, survey, lanes(raw / f"streets-{name}.parquet", area))
         drawn += joined
         mapped = edge.from_survey(others, area, survey, False, joined)
@@ -389,6 +392,8 @@ def read(raw, survey, name, area):
     if name in SURVEYED:
         for b in found:
             b["h"] = max(b["h"], LOWEST)
+            if b["c"] == "garage":
+                b["g"] = 1  # else it gets no gate: isLow() in classify.js
     box = (*edge.lonlat(area[0] // tile * tile, area[1]), *edge.lonlat(area[2] + edge.AROUND, area[3]))
     photo = roof_colours.Photo(roof_colours.fetch(raw / "orto", {"origin": ORIGIN, "bbox": box}))
     roof_colours.XS = np.arange(area[0], area[2] + 1, 25)  # else no house here has a say in where the strips of the photo meet

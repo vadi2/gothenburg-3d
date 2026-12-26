@@ -1,12 +1,15 @@
 // The villas on the hill in Tuve north of z -3565, and the low houses joined by their garages east of them, on the far side of the height grid of the city: public/data/far-houses.json, the area "tuve" of
 // pipeline/far_houses.py, built by src/features/eastern-estates.js. The shape of their roofs, read off the city's aerial photo of 2025, where the map tells none. x east and z south, m.
-import { WOOD } from '../styles.js';
+import { PLAIN, WOOD } from '../styles.js';
 import { WHITE } from './grimmered.js';
 import { houseAt } from './settle.js';
 
 /** One low slope from the wall by the garage down to the garden in the east-south-east: about 0.9 m over 8 m in the city's survey. That their walls are white is a guess. */
 const slope = (wall) => ({ style: WOOD, walls: [wall], roof: 'skillion', pitch: 0.24, falls: [2000, 2300], plain: 1 });
-export const LOOKS = Object.fromEntries(WHITE.map((wall, i) => [`tuveSlope${i}`, slope(wall)]));
+/** A garage between the low houses, with a gate the way `d` of far-houses.json, in eighths of a turn from east over north. Its pale boards are a guess. */
+const garage = (d) => ({ style: PLAIN, walls: ['#dcd9cf', '#cfccc2', '#b9b8b1'], roof: 'flat', gates: [Math.cos((d * Math.PI) / 4), Math.sin((d * Math.PI) / 4)] });
+const LOW_HOUSES = [-29200, 38800]; // dm: east and north of here
+export const LOOKS = Object.fromEntries([...WHITE.map((wall, i) => [`tuveSlope${i}`, slope(wall)]), ...Array.from({ length: 8 }, (_, d) => [`tuveGarage${d}`, garage(d)])]);
 
 const ROOFS = {
   gabled: [
@@ -14,7 +17,8 @@ const ROOFS = {
     [-2986.8, -3983.1], [-3141.9, -3957.7], [-2975.1, -3936.0], [-3055.9, -3931.2], [-3009.4, -3905.1], [-2828.6, -3899.8], [-2829.1, -3863.9], [-2706.9, -3861.6],
     [-2933.6, -3855.1], [-2683.2, -3853.4], [-3214.3, -3851.4], [-2660.9, -3846.4], [-3036.1, -3843.1], [-3089.4, -3840.0], [-3227.3, -3821.3], [-3058.9, -3817.7],
     [-2873.7, -3816.1], [-3035.0, -3809.8], [-2963.4, -3800.3], [-2885.2, -3780.6], [-2996.6, -3761.6], [-2895.9, -3738.9], [-3206.1, -3733.6], [-2961.7, -3723.4],
-    [-3044.1, -3700.8], [-3053.9, -3602.2], [-2997.3, -3596.8], [-3045.3, -3585.9]
+    [-3044.1, -3700.8], [-3053.9, -3602.2], [-2997.3, -3596.8], [-3045.3, -3585.9],
+    [-2896.5, -3922.0] // a garage
   ],
   winged: [ // each wing with a ridge of its own
     [-3052.1, -3977.6], [-2984.2, -3958.3], [-3123.7, -3944.3], [-2941.1, -3939.6], [-3225.8, -3933.8], [-2994.3, -3926.1], [-3074.8, -3896.7], [-2797.1, -3891.6],
@@ -51,6 +55,7 @@ export function settle(buildings) {
     if (b.mh || b.look || x < -32700 || x > -25000 || y < 35500 || y > 40300) continue; // dm
     if (b.c === 'annexe') { b.rs = 'flat'; continue; } // without a raised edge; walls from the house beside it: grimmered-annexes.js
     const shape = houseAt(HOUSES, b.r[0])?.[2];
+    if (shape !== 'gabled' && b.c === 'garage' && b.d !== undefined && x > LOW_HOUSES[0] && y > LOW_HOUSES[1]) { b.look = `tuveGarage${b.d}`; found++; continue; }
     if (!shape) continue;
     if (GABLES[shape]) { b.rs = 'gabled'; b.gables = GABLES[shape]; }
     else if (shape === 'slope') b.look = `tuveSlope${found % WHITE.length}`;
