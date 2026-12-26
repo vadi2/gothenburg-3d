@@ -1,25 +1,28 @@
 """Drives, patios, front doors and the paths to them for the homes of one place of western_villas.py (T73).
 
-Usage: python3 -I pipeline/far_ground.py RAW_DIR DATA_DIR PLACE   (after far_houses.py; again when its houses change; four minutes the first time)
+Usage: python3 -I pipeline/far_ground.py RAW_DIR DATA_DIR PLACE   (after far_houses.py and far_hedges.py; again when its houses change; four minutes the first time)
 Drives and patios are read off five of the city's aerial photos by garden_paving.py, which is asked here about pipeline/far/<PLACE>.json instead of a district.
 No source tells where a front door is. Here it stands in the wall that lies nearest to paved ground and to the street, with a path to whichever of them is nearer: a guess. A home too low for a door over its foot gets none here, and keeps what the game gives it.
 Writes src/yards/far/<PLACE>-ground.js (YARDS, PAVED: see src/yards/far.js) and src/buildings/districts/<PLACE>-doors.js, for giveDoors() in entrances.js with LOWEST and WALL.
 """
 import json, math, pathlib, sys, tempfile
 
+import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import garden_paving
 from car_park_ground import polygons, shape
-from western_villas import places
+from measure_heights import M_LAT, M_LON, ORIGIN, TO_CITY
+from western_villas import Ground, places
 
 HOMES = {"detached", "terrace"}
 LEAST, LOWEST, WALL = 45, 26, 3  # m2 of a home; dm of its eaves; m of a wall with a door
 HOME = 9                     # m of front for each home of a row
-ROW = 150                    # m2: a smaller piece of a row is one home
+ROW, PART = 150, 65         # m2: a smaller piece of a row is one home; and a still smaller one a part of the home beside it
 CLEAR, LONGEST = 2, 22       # m free before a door, and the longest path
 DEEP = 8                     # m from the box around a row to its wall, at most
+ROOM = 2.6                   # m between the ground at a door and the eaves, as doorsOnWall() in the game asks for
 WIDE, STREET = 1.2, 0.5      # m; how much a metre to the street counts, against one to paved ground
 PLACES_ON_WALL = (0.4, 0.6, 0.25, 0.75)  # where on a wall a door is tried
 LARGE = 120                  # m2: a larger piece is part of a lane or a yard that the maps do not have, of asphalt
@@ -41,8 +44,8 @@ def paved(raw, data, place, area):
         return [(r[0], shape(r[1:])) for r in json.loads((out / "garden-paving.json").read_text())["paved"]], [(b, shape(b["r"])) for b in houses]
 
 
-def fronts(home, n, ways, ground, others):
-    """The doors of `n` homes side by side in the best wall, [(point, which way is out)]. For a row, whose walls stand forward and back, a side of the box around it."""
+def fronts(home, n, ways, ground, others, fits):
+    """The doors of `n` homes side by side in the best wall, [(point, which way is out)]. For a row, whose walls stand forward and back, a side of the box around it. `fits(x, y)`: is there room for a door between the ground and the eaves?"""
     ring = list(shapely.geometry.polygon.orient(home if n == 1 else home.minimum_rotated_rectangle).exterior.coords)
     walls = []
     for (ax, ay), (bx, by) in zip(ring, ring[1:]):
@@ -57,7 +60,7 @@ def fronts(home, n, ways, ground, others):
                 if n > 1:  # from the box in to the wall
                     x, y = shapely.shortest_line(shapely.Point(x, y), shapely.LineString([(x, y), (x - DEEP * out[0], y - DEEP * out[1])]).intersection(home)).coords[1]
                 before = shapely.LineString([(x + 0.2 * out[0], y + 0.2 * out[1]), (x + CLEAR * out[0], y + CLEAR * out[1])]).buffer(0.6, cap_style="flat")
-                if not any(o.intersects(before) for o in others) and not home.intersects(before):
+                if not any(o.intersects(before) for o in others) and not home.intersects(before) and fits(x, y):
                     doors.append((x, y))
                     break
         if doors:
@@ -70,17 +73,20 @@ def fronts(home, n, ways, ground, others):
 
 
 def way_to(door, out, home, ways, ground, others):
-    """The path from a door to the street or to paved ground, or None where it stands on it, or none leads there."""
+    """The path from a door to the street or to paved ground, whichever is nearer and free of `others`: houses and hedges. None where the door stands on it, or no path leads there."""
     step = shapely.Point(door[0] + 0.7 * out[0], door[1] + 0.7 * out[1])
-    to = ways if ways.distance(step) < ground.distance(step) + 1 else ground
-    if not 0.3 < to.distance(step) < LONGEST:
+    if min(ways.distance(step), ground.distance(step)) < 0.3:
         return None
-    straight = shapely.LineString([step, (step.x + LONGEST * out[0], step.y + LONGEST * out[1])]).intersection(to)
-    end = shapely.shortest_line(step, straight if not straight.is_empty and straight.distance(step) < 1.5 * to.distance(step) else to).coords[1]
-    line = shapely.LineString([door, step, end])
-    if any(o.intersects(line) for o in others) or home.buffer(-0.2).intersects(line):
-        return None
-    return max(polygons(line.buffer(WIDE / 2, cap_style="flat", join_style="mitre") - ways - ground), key=shapely.area)
+    for to in sorted((ways, ground), key=lambda g: g.distance(step) - (g is ways)):
+        if to.distance(step) > LONGEST:
+            continue
+        straight = shapely.LineString([step, (step.x + LONGEST * out[0], step.y + LONGEST * out[1])]).intersection(to)
+        for target in [straight, to] if not straight.is_empty and straight.distance(step) < 1.5 * to.distance(step) else [to]:
+            line = shapely.LineString([door, step, shapely.shortest_line(step, target).coords[1]])
+            path = line.buffer(WIDE / 2, cap_style="flat", join_style="mitre") - ways - ground
+            if not any(o.intersects(path) for o in others) and not home.buffer(-0.7).intersects(path):
+                return max(polygons(path), key=shapely.area)
+    return None
 
 
 def main(raw, data, place):
@@ -88,16 +94,24 @@ def main(raw, data, place):
     found, houses = paved(raw, data, place, area)
     ways = shapely.union_all([g for g in garden_paving.ribbons(data) if g.intersects(area)])
     ground, walls = shapely.union_all([p for _, p in found]), shapely.STRtree([g for _, g in houses])
+    heights, hedges = Ground(raw / "ground"), json.loads((data / "far-hedges.json").read_text())
+    at = lambda x, y: heights.at(*TO_CITY.transform(ORIGIN[0] + np.asarray(x) / M_LON, ORIGIN[1] + np.asarray(y) / M_LAT))
+    hedges = shapely.STRtree([shapely.LineString(np.cumsum(np.reshape(h, (-1, 2)), axis=0) * hedges["unit"] * [1, -1]).buffer(0.4) for h in hedges["hedges"]])
     doors, paths = [], []
     for k, (b, home) in enumerate(houses):
         if b.get("c") not in HOMES or b["h"] <= LOWEST or home.area < LEAST or home.geom_type != "Polygon" or not area.contains(home.centroid):
             continue
+        if b["c"] == "terrace" and home.area < PART:
+            continue
         sides = home.minimum_rotated_rectangle.exterior.coords
         n = max(1, round(max(math.dist(p, q) for p, q in zip(sides, sides[1:])) / HOME)) if b["c"] == "terrace" and home.area > ROW else 1
         others = [houses[i][1] for i in walls.query(home, "dwithin", LONGEST) if i != k]
-        for door, out in fronts(home, n, ways, ground, others):
+        foot = float(np.min(at(*np.array(home.exterior.coords).T)))
+        fits = lambda x, y: b["h"] / 10 - (float(at([x], [y])[0]) - foot) > ROOM
+        planted = [hedges.geometries[i] for i in hedges.query(home, "dwithin", LONGEST)]
+        for door, out in fronts(home, n, ways, ground, others, fits):
             doors.append(door)
-            if path := way_to(door, out, home, ways, ground, others):
+            if path := way_to(door, out, home, ways, ground, others + planted):
                 paths.append(path)
     ring = lambda p: "[" + ", ".join(f"[{x:.1f}, {-y:.1f}]" for x, y in p.exterior.coords[:-1]) + "]"
     asphalt = lambda kind, p: kind == 0 or p.area > LARGE

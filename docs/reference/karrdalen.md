@@ -4,7 +4,7 @@ The villas north-west of Tolered, x -4000 to -2110, z -4250 to -3450, beyond the
 Sources: the city's survey (outlines, eaves, hedges) and its aerial photos of 2017 to 2025, all CC0. Names of streets and schools: OpenStreetMap. No photo from the street was found.
 
 ## What the photo shows
-- **Villas**, about 230, one or one and a half storeys, most under plain ridges, in dark concrete tiles or red ones. All 307 larger roofs were compared with the photo by eye, and 113 places corrected: wings, hips, ridges across, flat ones, garages taken for homes.
+- **Villas**, about 230, one or one and a half storeys, most under plain ridges, in dark concrete tiles or red ones. All 307 larger roofs were compared with the photo by eye, and 112 places corrected: wings, hips, ridges across, flat ones, garages taken for homes.
 - **Lilla Björlandavägen and Lilla Solstrålegatan**, x -3998 to -3900, z -3790 to -3645: some twenty narrow houses side by side under flat dark roofs, 4.1 to 6.1 m to the eaves, joined by low parts, each with a forecourt.
 - **Lilla Solstrålegatan 10**, (-3969, -3609): a preschool, 6.8 m to the eaves, its roof full of solar panels, with a play yard to the east and a car park to the south.
 - **Lilla Björlandavägen 3**, (-3860, -3631): a home of the social services, two low wings and a flat part between them, panels on both.
