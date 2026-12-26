@@ -68,6 +68,7 @@ const HOUSES_END = 4500;               // m
 const TANK = 3;                         // the kind of a storage tank
 const LOW = 45;                        // m above the ground: from there most trees hide behind others
 const WOOD = 1;                        // as in KINDS of the pipeline
+const EVERGREENS = [null, 0.1, 0.35, 0.75]; // share of them in a wood, by bits 6-7 of the ground: see MIX in pipeline/outer_woods.py. The first: not known
 // Colour of the ground, and how much of the terrain's own grass it hides
 const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
@@ -259,10 +260,10 @@ async function groundMap({ THREE, renderer }, { ground, width, height }, pause) 
 /** Trees where the map has them, and woods filled up. In each cell in random order, so that any first part of them is a fair sample. */
 async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, out, beside, groundAt, kept, pause) {
   const chance = rng(4711), more = rng(1864), { spacing } = TREES[ctx.quality], [[, closest]] = spacing;
-  const put = (x, z, wide, wood, random = chance) => {
-    // Woods here are oak and birch with spruce and pine between them, in groups.
+  const put = (x, z, wide, wood, evergreens, random = chance) => {
+    // Where nobody has looked, a wood is oak and birch with spruce and pine between them, in groups.
     const grove = Math.sin(x * 0.011 + 2 * Math.sin(z * 0.007)) * Math.sin(z * 0.013 + 2 * Math.sin(x * 0.009));
-    const spruce = wood && random() < 0.38 + grove * 0.5, tall = (spruce ? 11 : 9) * (0.7 + 0.6 * random());
+    const spruce = wood && random() < (evergreens ?? 0.38 + grove * 0.5), tall = (spruce ? 11 : 9) * (0.7 + 0.6 * random());
     if (inReal(x, z) || onStreet(ctx, x, z)) return; // trees.js plants the real ones there
     const tree = [x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28];
     if (amongCars(ctx, x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building')) return; // houses of the city stand out here too
@@ -282,9 +283,9 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
       if (!wood) { if (away < 1500 || chance() < 0.4) put(x + (chance() - 0.5) * pixel, z + (chance() - 0.5) * pixel, 6, false); continue; }
       if (v & 24) continue; // a road
       const step = spacing.find(([m]) => away < m)[1];
-      if (chance() < (pixel / step) ** 2) put(x + (chance() - 0.5) * pixel, z + (chance() - 0.5) * pixel, step * 0.95, true);
+      if (chance() < (pixel / step) ** 2) put(x + (chance() - 0.5) * pixel, z + (chance() - 0.5) * pixel, step * 0.95, true, EVERGREENS[v >> 6]);
       // The crowns of trees.js don't reach across the wide gaps farther out: near houses the wood is as dense there as by the map. Lots of their own.
-      if (step > closest && beside(x, z) && more() < (pixel / closest) ** 2 - (pixel / step) ** 2) put(x + (more() - 0.5) * pixel, z + (more() - 0.5) * pixel, closest * 0.95, true, more);
+      if (step > closest && beside(x, z) && more() < (pixel / closest) ** 2 - (pixel / step) ** 2) put(x + (more() - 0.5) * pixel, z + (more() - 0.5) * pixel, closest * 0.95, true, EVERGREENS[v >> 6], more);
     }
     if (r % 60 === 59) await pause();
   }
