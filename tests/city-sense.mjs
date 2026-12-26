@@ -29,7 +29,7 @@ const LIMITS = {
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on the kerb': 30, 'mast on the kerb': 21, // or up to 0.6 m into the street. 17 and 11 on 25 December: a wall or another carriageway right behind them, or a track
-  'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'far tree where one rides': 0, 'tree crown in a house': 14, // 4 on 26 December: stems by the parking deck at (704, 2338), which is drawn 1.8 m narrower than the map has it
+  'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'tree in a cutting': 0, 'far tree where one rides': 0, 'tree crown in a house': 14, // 4 on 26 December: stems by the parking deck at (704, 2338), which is drawn 1.8 m narrower than the map has it
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'parked car across a path': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
@@ -51,6 +51,7 @@ const AFLOAT = [
   [-3440, 1092, 'Eriksberg crane, astride the quay'], [-2828, 728, 'pier shed'], [-2845, 689, 'pier shed'], [-3044, 839, 'on its pier'], [-3007, 690, 'fish shop on the pier'], [-1616, 364, 'Örnen, on its pier'],
   [-612, 202, 'Eira, a ship'], [1710, 1363, 'Lisen, a boat'], [357, -997, 'Astoria, a ship that has left and is not drawn'], [-579, -1080, 'the sauna on stilts'], [-588, -1019, 'on the bathing jetty'],
   [1128, 3118, 'a shed on grass, where the map has a pool that is not drawn'],
+  [1762, -3276, 'a boathouse on a foot of stone in the river'],
 ];
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
 for (const kind of Object.keys(LIMITS)) finds[kind] = [];
@@ -540,15 +541,15 @@ try {
       });
     }
     // Grass that nobody mows grows on natural banks and slopes beside highways. It is only drawn round the bike: look at three highways where it
-    // once grew out of the paving too, at the bank by (1427, 486), and at Stampgatan, a paved street by the canal that need not have any.
-    for (const [x, z, any] of [[740, -916], [-2362, 1043], [1739, -1605], [1427, 486], [880, -50, true]]) {
+    // once grew out of the paving too, at the pavements of Klippan beside Oscarsleden, at the bank by (1427, 486), and at Stampgatan, a paved street by the canal that need not have any.
+    for (const [x, z, any] of [[740, -916], [-2362, 1043], [1739, -1605], [-3278, 1812], [1427, 486], [880, -50, true]]) {
       const grass = ctx.scene.getObjectByName('tall-grass'), a = grass.instanceMatrix.array;
       grass.count = 0; // what was drawn at the place before
       window.__game.land(x, z);
       for (let k = 0; k < 80; k++) { ctx._update(0.05); if (k % 8 === 0) await new Promise((q) => { setTimeout(q, 0); }); } // a few blocks of it per frame
       const count = grass.visible ? grass.count : 0;
       if (!count && !any) list.push(['place without its tall grass', x, z]);
-      for (let k = 0; k < count * 16; k += 16) if (ctx.terrain.pavedAt(a[k + 12], a[k + 14]) >= 0.35) list.push(['tall grass on paving', a[k + 12], a[k + 14]]);
+      for (let k = 0; k < count * 16; k += 16) if (ctx.terrain.pavedAt(a[k + 12], a[k + 14]) >= 0.35 || ctx.streetDetails.pavedAt(a[k + 12], a[k + 14]) > 0) list.push(['tall grass on paving', a[k + 12], a[k + 14]]);
     }
     // The lines people walk along: 8 m or more lengthways inside a carriageway, more than 1 m in from its edge. Crossings are fine.
     const KERBED = ['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby'], walkways = ctx.walkways ?? [];
@@ -632,6 +633,7 @@ try {
     if (measured.size < 500) errors.push(`only ${measured.size} things on the ground were measured, too few to check`);
     if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
     for (const { x, z } of ctx.trees.list) if (ctx.blockedAt(x, z)?.kind === 'outskirts') list.push(['tree in a house beyond the map', x, z]);
+    for (const { x, z } of ctx.trees.list) if (ctx.trenches.at(x, z)) list.push(['tree in a cutting', x, z]);
     // The trees of outskirts.js are smooth lumps, to be seen from afar. One rides beyond the old edge too: there trees.js draws them.
     const { extent_m: [w0, s0, e0, n0] } = await ctx.load('meta');
     let lumps = 0;

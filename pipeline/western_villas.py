@@ -1,6 +1,7 @@
 """The villas west of the height grid, x below -5000, hundreds of them: outlines, eaves, colours and the shape of every roof, read by machine (T69). Writes one list a neighbourhood for far_houses.py (LISTS).
 
 Usage: python3 -I pipeline/western_villas.py RAW_DIR DATA_DIR [NAME]   (all AREAS, or one; needs pyproj, pyshp, tifffile, shapely, pillow, numpy)
+Then:  python3 -I pipeline/garage_fronts.py RAW_DIR DATA_DIR   (which way the garages open: the lists come out without it)
 Then:  python3 -I pipeline/far_houses.py RAW_DIR DATA_DIR lists
 
 Outlines and eaves: the city's base map and its height model, as in measure_heights.py. Colours: its aerial photo of 2025, as in roof_colours.py. All CC0. The photo goes to RAW_DIR/west, one tile of 250 m at a time.
