@@ -1,4 +1,4 @@
-"""Small green places that the map has wrong or not at all (T46): the entrance park of Slottsskogsvallen, Fjärdingsparken, two woods, a gravel pitch and a nursery.
+"""Small green places that the map has wrong or not at all (T46): the entrance park of Slottsskogsvallen, Fjärdingsparken, two woods, a gravel pitch and a nursery, and some places in the west of Slottsskogen.
 
 Usage: python3 -I pipeline/small_parks.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pillow, pyproj, pyshp, scipy, shapely, tifffile)
 Run it after all other scripts that change landuse, roads, trees, cemetery-walls, park-hedges, park-fences or canopy. Running it again changes nothing.
@@ -66,6 +66,8 @@ PATHS = {
     (-14553, 18648, -13360, 18467): [(-1455.3, -1864.8), (-1443, -1868.7), (-1429, -1870.4), (-1413, -1870.6), (-1398, -1870), (-1386, -1867.6), (-1368, -1863), (-1353, -1858), (-1336, -1846.7)],  # in Fjärdingsparken
     (-16222, -31769, -15669, -30425): None,  # a drive
     (-15439, -30508, -15670, -31037): None,  # across the pads and walls of the yard
+    (-1320, -3071, -218, -3072): [(-132, 307.1), (-117.7, 314.7), (-102.7, 314), (-97.9, 316.3), (-93.2, 318.1), (-86.9, 318.4), (-78.5, 316.7), (-72.6, 312.6), (-57.4, 305.8), (-52.5, 297.6), (-37.3, 302.6), (-33.9, 303.7)],  # by the cathedral: up to the paving
+    (-18557, -27418, -18364, -27482): None,  # in the orchard, see ROUNDS
     (-15598, -30601, -15470, -30750): [(-1559.8, 3060.1), (-1554.8, 3052.3)],
 }
 CUT, LANES_END = (-15783, -30979, -16946, -32186), (-1560.4, 3137)
@@ -73,7 +75,7 @@ PLOTS = (-1158, 3468)  # the kitchen gardens in Änggården: the shade of the wo
 PAVED = [[(-1571.9, 3046.1), (-1577, 3052.5)], [(-1624.3, 3176.9), (-1624.2, 3189.3)]]  # both ends of the walk, across the pavement and the lane: asphalt
 BIRCHES = [(-1655, 3090), (-1640, 3070), (-1613, 3066), (-1600, 3086), (-1613, 3114), (-1636, 3118)]  # weeping birches round the basin, older than the park
 MORE = [(-1649.8, 3090.2)]
-FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4)]  # on the lane and beside it: nothing stands there
+FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8)]  # on the lane and beside it, and in the pens: nothing stands there
 
 # Woods up to the street and the plots, where the map's wood ends too early. The second one's western side is the edge of the map.
 WOODS = {
@@ -98,6 +100,16 @@ FJARDING = [
     ("flowerbed", [(-1366, -1903.3), (-1350.3, -1903), (-1346.4, -1903), (-1346.4, -1888), (-1352.7, -1892), (-1356.7, -1897), (-1362, -1900.7)]),
     ("flowerbed", [(-1387, -1880.7), (-1383.7, -1880.7), (-1381.3, -1878), (-1376.7, -1874), (-1371.3, -1871.3), (-1365.3, -1869.9), (-1362.8, -1869.3), (-1361.7, -1862.5), (-1367.3, -1864.3), (-1377.3, -1867.7), (-1390, -1870.1), (-1387.7, -1876)]),
 ]
+# The west of Slottsskogen: two yards of the animal park, and in the orchard two rounds of grey gravel, one with a path of its own that nobody can see on the photo.
+YARDS = [
+    ("gravel", [(-1588, 2131), (-1580, 2129.5), (-1571, 2130.5), (-1563, 2133), (-1561.6, 2138), (-1565, 2146), (-1569, 2150), (-1569.4, 2143.6), (-1569.8, 2138.6), (-1585, 2138.4), (-1588, 2139.6)]),
+    ("gravel", [(-1549.5, 2162.5), (-1543, 2164), (-1531, 2166), (-1526, 2168.5), (-1521.6, 2173), (-1519.6, 2184), (-1534, 2185.6), (-1543.5, 2185.8), (-1545.6, 2177), (-1548, 2169)]),
+]
+ROUNDS = [((-1855.8, 2741.8), 4.2), ((-1883.2, 2756.8), 3.1)]
+KINDS = {  # trees that are something else than the photo made of them: a Lombardy poplar some 20 m high, by its shadow, and in Azaleadalen low evergreen bushes, by the heights of canopy.py
+    "poplar": [(-1901.2, 2289.2)],
+    "scrub": [(-1786.4, 2342.4), (-1781.6, 2331.6), (-1781.2, 2338.8), (-1778.8, 2339.2), (-1772.8, 2341.6)],
+}
 CRUSHED = [("bare", [(1628, -2341), (1650, -2331), (1723, -2305), (1722, -2300), (1776, -2280), (1778, -2275), (1768, -2252), (1675, -2252), (1684, -2280), (1621, -2303), (1616, -2312)])]  # cleared land south of the bridges at Marieholm
 RINGS = (-1450, -1895, -1400, -1838)
 
@@ -122,13 +134,15 @@ def main(raw="data-raw", data="public/data"):
     layer = load("landuse")
     first = lambda c, x, z: next(o for o in layer["landuse"] if o["c"] == c and outline(o["r"]).contains(shapely.Point(x, -z)))
     basin = first("grass", -1650, 3091)["r"][0]  # what is new lies on top of everything (pack.py): the gravel leaves out the lawn round the basin
-    new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, *FJARDING, *CRUSHED]
+    new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, *FJARDING, *CRUSHED, *YARDS]
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
     in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
+    ours += [{"r": [flat(shapely.Point(at).buffer(r, 6).exterior.coords[:-1])], "c": "gravel", "yard": 9, "new": 1} for at, r in ROUNDS]
     rings = [f["p"] for f in load("park-fences")["fences"] if f["p"][:2] == f["p"][-2:] and in_rings(f["p"])]
     ours += [{"r": [p[:-2]], "c": "flowerbed", "new": 1} for p in rings]
     earlier = lambda o: o.get("new") and o["c"] == "flowerbed" and in_rings(o["r"][0])  # as the survey had them before
-    items = [o for o in layer["landuse"] if o not in ours and not earlier(o)]
+    mine = [o["r"] for o in ours]  # by their outlines, as gravel_tone.py may have marked them since
+    items = [o for o in layer["landuse"] if not (o.get("new") and o["r"] in mine) and not earlier(o)]
     old = 1 + items.index(first("park", -1560, 3080))  # not at the end, where every pull request meets
     layer["landuse"] = items[:old] + ours + items[old:]
     plots = outline(first("allotments", *PLOTS)["r"])
@@ -159,6 +173,9 @@ def main(raw="data-raw", data="public/data"):
     birches = [q for kind, here in stands.items() if kind != "birch" for q in here if round_basin.contains(shapely.Point(q[0] / 10, q[1] / 10))]
     stands = {kind: here if kind == "birch" else [q for q in here if q not in birches] for kind, here in stands.items()}
     stands["scotspine"] = [q for q in stands["scotspine"] if not plots.contains(shapely.Point(q[0] / 10, q[1] / 10))]
+    for kind, points in KINDS.items():
+        here = [tuple(flat([p])) for p in points]
+        stands = {k: [q for q in s if q not in here] if k != kind else s + [q for q in here if q not in s] for k, s in stands.items()}
     known = set(stands["birch"])
     stands["birch"] += [q for q in birches + more if q not in known]
     layer["trees"] = {kind: [v for q in here for v in q] for kind, here in stands.items()}

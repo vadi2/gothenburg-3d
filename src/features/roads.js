@@ -70,8 +70,8 @@ export default {
             for (const run of runs) {
               if (run.on?.r === STONE_RED.pier || inYard(run)) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
-              else if (s.sc === 'sidewalk' && onWalk((run.xz[0] + run.xz[2]) / 2, (run.xz[1] + run.xz[3]) / 2)) continue; // a street for walking is of one stone from wall to wall
-              else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s, climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6 && !openWalk(s)) paths.push(bed(p)); });
+              else for (const { xz } of splitRuns(cutAtEdges(run.xz, onWalk, 1), onWalk).filter((r) => !r.on)) // a street for walking is of one stone from wall to wall
+                later.push(() => { const p = footpath(ctx, xz, w, top, null, s, climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6 && !openWalk(s)) paths.push(bed(p)); });
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
@@ -389,17 +389,17 @@ function indexSquares(landuse, color, classes = ['plaza', 'pedestrian', 'gravel'
   return (x, z) => grid.at(x, z).find(({ rings }) => pointInRing(x, z, rings[0]) && !rings.slice(1).some((hole) => pointInRing(x, z, hole)))?.color ?? null;
 }
 
-/** Extra points in the long stretches of a line on which test(x, z) changes, so that splitRuns() cuts them within 1.5 m of the edge. */
-function cutAtEdges(xz, test) {
+/** Extra points in the long stretches of a line on which test(x, z) changes, so that splitRuns() cuts them within half a step (m) of the edge. */
+function cutAtEdges(xz, test, step = 3) {
   let out = null, on; // on: the answer at this corner, where the last stretch has asked for it
   for (let i = 0; i + 3 < xz.length; i += 2) {
     const ax = xz[i], az = xz[i + 1], dx = xz[i + 2] - ax, dz = xz[i + 3] - az, len = Math.hypot(dx, dz);
-    if (len <= 6) { out?.push(ax, az); on = undefined; continue; }
+    if (len <= 2 * step) { out?.push(ax, az); on = undefined; continue; }
     if (on === undefined) on = test(ax, az);
     const next = test(ax + dx, az + dz);
     if (next !== on || test(ax + dx / 2, az + dz / 2) !== on) {
       out ??= [...xz.subarray(0, i)];
-      const n = Math.ceil(len / 3);
+      const n = Math.ceil(len / step);
       for (let k = 0; k < n; k++) out.push(ax + (dx * k) / n, az + (dz * k) / n);
     } else out?.push(ax, az);
     on = next;
