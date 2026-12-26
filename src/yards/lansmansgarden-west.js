@@ -1,7 +1,7 @@
 // What people play on between the houses of Länsmansgården's western half (T52), and the cars on top of its four parking decks. Traced on the city's aerial photo of 2025 (CC0) to about half a metre.
 // Where each thing stands is seen; which sort it is was guessed from its shadow. Drawn by features/far-yards.js, the pitches with lines by features/pitches.js (ADDED in pipeline/pitches.py), the car parks
 // by pipeline/lansmansgarden_bays.py and asphalt_yards.py. x east, z south, in metres. See docs/reference/lansmansgarden-west.md.
-const SAND = '#b59a86', BEIGE = '#b3a797', SLABS = '#8d8790', GREY = '#7b7d7f', GREEN = '#4f7f42', BLUE = '#3f7fae', PALE = '#8fb6bd', RUBBER = '#6f9a80', TRACK = '#a8605a', PINK = '#c39a92';
+const SAND = '#9c8069', BEIGE = '#978a78', SLABS = '#8d8790', GREY = '#7b7d7f', GREEN = '#4f7f42', BLUE = '#3f7fae', PALE = '#8fb6bd', RUBBER = '#6f9a80', TRACK = '#a8605a', PINK = '#ab8078';
 
 /** An oval round x, z: half as wide as a, half as long as b, its long way turned from north to east. */
 const oval = (x, z, a, b = a, turn = 0) => {
@@ -57,8 +57,9 @@ export const NORTH_WEST_COURTS = [
   [TRACK, [[-4811, -2582.4], [-4796.5, -2580.5], [-4793.2, -2577.5], [-4804.7, -2495.5], [-4807.6, -2492], [-4821.5, -2493.5], [-4825.3, -2497], [-4812.8, -2579.5]], [[-4809.5, -2580.5], [-4796.5, -2578.9], [-4794.8, -2577], [-4806.3, -2496], [-4808.3, -2493.8], [-4821.3, -2495.2], [-4823.6, -2497.5], [-4811.2, -2579]]],
   [PINK, [[-4809.5, -2580.5], [-4796.5, -2578.9], [-4794.8, -2577], [-4806.3, -2496], [-4808.3, -2493.8], [-4821.3, -2495.2], [-4823.6, -2497.5], [-4811.2, -2579]], [[-4809.2, -2579.8], [-4796.1, -2577.6], [-4807.6, -2496.3], [-4822, -2497.3], [-4815, -2545]]],
   [BLUE, [[-4809.2, -2579.8], [-4803, -2578.8], [-4808.2, -2544.4], [-4815, -2545]]],
-  [GREY, [[-4803, -2578.8], [-4796.1, -2577.6], [-4801.8, -2537], [-4806.8, -2536.6], [-4804.6, -2551.8], [-4804.5, -2568]]],
-  [RUBBER, [[-4815, -2545], [-4808.2, -2544.4], [-4804.5, -2568], [-4804.6, -2551.8], [-4806.8, -2536.6], [-4801.8, -2537], [-4807.6, -2496.3], [-4822, -2497.3]]],
+  [GREY, [[-4803, -2578.8], [-4796.1, -2577.6], [-4801.8, -2537], [-4806.7, -2536.6], [-4803.4, -2557.8], [-4806.2, -2557.8]]],
+  [TRACK, [[-4805.3, -2557.8], [-4803.4, -2557.8], [-4811.1, -2508.8], [-4813, -2508.8]]],
+  [RUBBER, [[-4815, -2545], [-4808.2, -2544.4], [-4806.2, -2557.8], [-4805.3, -2557.8], [-4813, -2508.8], [-4811.1, -2508.8], [-4806.7, -2536.6], [-4801.8, -2537], [-4807.6, -2496.3], [-4822, -2497.3]]],
 ];
 
 /** What one plays on: sort, x, z, turn, luck and paint, see play-models.js. */
