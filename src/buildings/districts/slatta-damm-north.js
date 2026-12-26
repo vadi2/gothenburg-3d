@@ -21,9 +21,13 @@ export const LOOKS = {
   northStepAcross: slab('#e0dbcb', '#dd8450', { balcony: sides(EAST, 4) }),
   northZigzag: house(BRICK, 'hipped', { brick: 1, foot: PLINTH, tiles: 1, pitch: 0.42, felt: '#e8b49e', balcony: { ...sides(SUNNY, 4), min: 14 } }), // three wings in a zigzag; none on their ends
   northBrick: house(BRICK, 'gabled', { brick: 1, foot: PLINTH, tiles: 1, pitch: 0.42, felt: '#f2b790', balcony: sides(SOUTH, 4) }),
+  northHipsOrange: house('#d8cda9', 'hipped', { tiles: 1, pitch: 0.5, felt: '#cf9a7c', foot: PLINTH, balcony: sides(WEST) }),
   northHips: house('#d8cda9', 'hipped', { tiles: 1, pitch: 0.5, felt: '#a98a78', foot: PLINTH, balcony: sides(WEST) }),
   northSquare: house('#dfdacb', 'hipped', { tiles: 1, pitch: 0.5, felt: '#dd9066', foot: PLINTH, balcony: sides(SOUTH, 2) }),
-  northPyramid: house('#dfdacb', 'hipped', { tiles: 1, pitch: 0.45, felt: '#c09a8c', foot: PLINTH, balcony: sides(SOUTH, 2) }),
+  // Below the wood in Tuve, all under the same brown-pink tiles. Brick as on the western ones, in biskopsgarden.js: a guess there too.
+  woodSquare: house(BRICK, 'hipped', { brick: 1, tiles: 1, pitch: 0.4, felt: '#b09088', foot: PLINTH, balcony: sides(SOUTH, 2) }),
+  woodSlab: house(BRICK, 'hipped', { brick: 1, tiles: 1, pitch: 0.36, felt: '#b09088', foot: PLINTH, balcony: { ...sides(SOUTH), min: 14 } }),
+  woodHall: house('#d9d6cc', 'gabled', { hall: 1, pitch: 0.16, sheet: ['#626d75'] }), // the low house against the wood
   northPension: house('#8f4f40', 'hipped', { brick: 1, tiles: 1, pitch: 0.55, felt: '#d9824f' }),
   estate: modern('#55626b', { balcony: sides([-0.3, -0.95], 2) }),
   estateSide: modern('#55626b', { balcony: sides([0.99, 0.05], 2) }),
@@ -50,7 +54,9 @@ const HOUSES = [
   ...all('northBrick', [[-2723.8, -2598.2], [-2681.6, -2560.9]]),
   ...all('northHips', [[-2275.1, -2674.8], [-2283.7, -2614]]),
   ...all('northSquare', [[-1932.5, -2649.6], [-1954.8, -2611.2], [-1977, -2572.8]]),
-  ...all('northPyramid', [[-2488.7, -2706.4], [-2452.8, -2697.6]]),
+  ...all('woodSquare', [[-2564.1, -2736.9], [-2524.2, -2715.6], [-2488.7, -2706.4], [-2452.8, -2697.6]]),
+  ...all('woodSlab', [[-2541.6, -2803.3], [-2487, -2788.9], [-2456.8, -2763.3], [-2425.8, -2737.4], [-2350.5, -2744.1]]),
+  ...all('woodHall', [[-2378.9, -2788.9]]), ...all('northHipsOrange', [[-2266.7, -2735.3]]),
   ...all('northPension', [[-1908.5, -2687.7]]),
   ...all('estate', [[-1853.6, -2620.4], [-1836.3, -2587.2], [-1835.8, -2549.3]]),
   ...all('estateSide', [[-1826.2, -2676.9]]),

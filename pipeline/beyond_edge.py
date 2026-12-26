@@ -46,6 +46,8 @@ STRIPS = {
     "slattadamm": ((-2600, 2480, -1330, 2712), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
     # the two long houses and their stores right behind that strip (T43)
     "scholandersgatan": ((-2010, 2712, -1920, 2770), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
+    # the slabs and square houses below the wood in Tuve, behind "slattadamm" and beside "northwest" (T73)
+    "tuveslabs": ((-2600, 2712, -2230, 2850), {"WEST": 144300, "EAST": 145500, "SOUTH": 6401000, "MIDDLE": 6401250, "NORTH": 6401700}),
     # Gulmårevägen's northern half, the villas west of it and the long house by the wood (T73)
     "gulmarevagen": ((-1920, 2712, -1335, 3004), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401900}),
     # the works between Tuvevägen and x -1000, behind the building market of tuve_edge.py (T73)
@@ -72,6 +74,8 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         (-16845, -46436), (-21929, -46962), (-23050, -48560), (-33858, -46947), (-40017, -46404),
         # north: lorries and yards at a depot, a drive, a field, a football pitch, a lorry and stacks of containers among the works by the river
         (12446, 26706), (12539, 26532), (13668, 26652), (-4097, 25948), (10567, 25645), (14864, 25417), (15059, 25523), (10099, 25483),
+        # below the wood in Tuve: worn ground
+        (-23083, 28119),
         # behind these: a car park, a building site, a van
         (2724, 29960), (3954, 29241), (5544, 27695), (6710, 27368),
         # and north of these: paving, bare rock, brushwood, a pool, two pergolas
