@@ -138,14 +138,18 @@ export const LOOKS = {
   kaRiding: { style: WOOD, walls: ['#7a3529'], roof: 'gabled', pitch: 0.2, sheet: '#d3d5d4' },
   // Stora Torp, 1873: a house of stone in smooth pale plaster under slate, each part with a roof of its own: the middle with its round tower, a pavilion under a
   // cut-off roof, one like a tent, the front in the south, a square tower; a white house of 1987 beside it.
-  kaTorpCastle: torp({ roof: 'hipped', pitch: 1, dormers: 1, shut: undefined, towers: [[3099.9, -899.9, 3.5, 'cone', 4.6, 0]] }),
+  kaTorpCastle: torp({ roof: 'hipped', pitch: 1, dormers: 1, shut: undefined, towers: [[3099.8, -899.7, 3.3, 'cone', 4.8, 0, '#4f5c65']] }),
   kaTorpPavilion: torp({ skirt: [2.9, 4, '#434f55'], dormers: 0 }),
   kaTorpTent: torp({ roof: 'pyramidal', pitch: 1.35, steep: 1, dormers: 1 }),
   kaTorpFront: torp({ skirt: [2.2, 3.8, '#434f55'], dormers: 1 }),
   kaTorpDeck: torp({ roof: 'flat', deck: ['#a9aca4'], sheet: undefined }),
   kaTorpTower: torp({ hall: 3, roof: 'pyramidal', pitch: 2.4, steep: 1 }),
   kaTorpLow: { style: STONE, hall: 1, walls: [TORP], roof: 'flat', cap: '#e9e4d6' },
+  kaTorpBay: { style: STONE, hall: 1, walls: [TORP], roof: 'flat', cap: '#e9e4d6', shut: 1 }, // half round, on the pavilion's eastern wall
   kaTorpNew: fresh('#e3e1d8', '#f0eee6', { felt: '#74797c' }),
+  kaTorpSpine: fresh('#e3e1d8', '#f0eee6', { felt: '#e4e1d6', blind: 1, gable: '#e3e1d8', shut: 1, noPlant: 1 }), // the white wall between the roofs of 1987
+  kaTorpTurret: fresh('#e3e1d8', '#f0eee6', { felt: '#8a8781', blind: 1, gable: '#e3e1d8', shut: 1, noPlant: 1 }),
+  kaTorpCourt: fresh('#e3e1d8', '#f0eee6', { felt: '#74797c', blind: 1, gable: '#e3e1d8', shut: 1, noPlant: 1 }), // a low roof between a turret and the wing
   // The tennis halls: sheet all over, the large one with two ridges.
   // The two halls under one gable each, dark, with solar cells on both southern slopes; those and the darker roofs around: seen.
   kaTennisHall: tennis([[3507.3, 776.4], [3553.9, 762.2], [3551, 749.9], [3503, 764.4]], 9),
@@ -465,22 +469,34 @@ const HOUSES = {
     [3120, 899],
   ],
   kaTorpTent: [
-    [3104, 911],
+    [3104, 910],
   ],
   kaTorpFront: [
-    [3113, 910],
+    [3113, 911],
   ],
   kaTorpDeck: [
     [3122, 909],
   ],
+  kaTorpLow: [
+    [3111, 896], [3114, 916],
+  ],
   kaTorpTower: [
     [3125, 911],
   ],
-  kaTorpLow: [
-    [3111, 896], [3113, 915],
+  kaTorpBay: [
+    [3125, 898],
   ],
   kaTorpNew: [
-    [3129, 905], [3135, 889], [3139, 903], [3138, 919],
+    [3130, 903], [3134, 889], [3139, 903], [3139, 918], [3132, 926],
+  ],
+  kaTorpSpine: [
+    [3129, 889], [3135, 916],
+  ],
+  kaTorpTurret: [
+    [3130, 919], [3127, 885],
+  ],
+  kaTorpCourt: [
+    [3134, 920],
   ],
   kaTennisHall: [
     [3527, 753],
@@ -577,8 +593,14 @@ const HOUSES = {
 
 // Entrances where the aerial photo shows the way to them: [middle of the house, doors on its walls]. x, z, metres.
 const DOORS = [
+  [3114, 916, [3113.7, 917]], // Stora Torp, towards the lawn: steps on the photo
   [3312, 638, [3323.8, 629.1, 3314.4, 648.6]], // from the street in the east; in the west the garden lies two metres lower at one end
   [3221, 700, [3226.9, 687, 3226.6, 706.3]], [3242, 742, [3248.2, 729.3, 3247.9, 748.6]], [3264, 784, [3270, 771.2, 3269.6, 791]], // one plan: 10 and 29 m from the northern end
+];
+
+// Where the walls of Stora Torp begin, metres above the sea in the game, whose ground lies 2.2 m lower here than in the survey: its roofs lie level, though the ground falls four metres to the east.
+const TORP_FLOORS = [
+  [3108, 902, 34.7], [3120, 899, 34.7], [3104, 910, 34.7], [3113, 911, 34.7], [3122, 909, 34.7], [3111, 896, 34.7], [3125, 911, 34.7], [3114, 916, 34.7], [3125, 898, 33.2], [3130, 903, 32.7], [3134, 889, 31.4], [3139, 903, 30.8], [3139, 918, 31], [3132, 926, 32.6], [3129, 889, 32.2], [3135, 916, 32.2], [3130, 919, 32.7], [3127, 885, 32.7], [3134, 920, 32.7],
 ];
 
 /** Sets the look of the houses above; their heights are the map's. Returns how many were found. */
@@ -589,6 +611,8 @@ export function settle(buildings) {
     if (floor) b.floor = floor[2]; // or it would sink into the slope
     if (!b.look?.startsWith('ka')) continue;
     if (/^kaTorp./.test(b.look)) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
+    const torp = houseAt(TORP_FLOORS, b.r[0]);
+    if (torp) { b.floor = torp[2]; b.exact = true; }
     const tops = topsAt(b.r[0]), doors = houseAt(DOORS, b.r[0]);
     if (tops) { b.tops = tops; b.panes = ''; } // no other roof windows than those
     if (doors) b.doors = doors[2];
