@@ -18,6 +18,7 @@ import { surveyedGround } from '../yards/surveyed-edges.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 import { isClear } from '../yards/outskirts-clear.js';
 import { far } from '../yards/far.js';
+import { farCemeteries } from '../yards/far-cemeteries.js';
 import { LEAF } from './trees/close-up.js';
 import { plantOnApproach } from './trees/out-there.js';
 
@@ -110,7 +111,7 @@ async function build(ctx, { add, pause: rest }) {
   const pause = async () => { if (performance.now() - since > STINT) { await rest(); since = performance.now(); } };
   const res = await fetch(`${import.meta.env.BASE_URL}data/outskirts.bin`, { priority: 'low' });
   if (!res.ok) throw new Error(`data/outskirts.bin: ${res.status}`);
-  const data = read(await inflate(await res.arrayBuffer()));
+  const cemeteries = farCemeteries(ctx), data = read(await inflate(await res.arrayBuffer()));
   const { extent_m: [west, south, east, north] } = await ctx.load('meta');
   await pause();
   const { THREE, scene } = ctx, ring = heightField(data), inner = ctx.terrain;
@@ -134,11 +135,14 @@ async function build(ctx, { add, pause: rest }) {
   // Not on a car park or school yard: of 27 trees sown there, next to the photo of 2025, hardly one stood where a real one does.
   const parks = await carParks([]).catch((e) => { console.warn('car-parks.json, for the trees outside the city:', e.message); return null; });
   const gardens = await ctx.load('garden-paving').then(pavedGardens, () => null); // lanes, drives and car parks beside houses
-  const kept = (x, z) => onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z);
+  const burial = await cemeteries, yards = burial.flatMap(({ land }) => land);
+  const kept = (x, z) => onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z) || yards.some(({ has }) => has(x, z));
   const beside = (x, z) => byHomes(x, z) || inGrid(x, z) && (out(x, z) < BY_MAP || byGardens(x, z) || REAL.some(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)) < BY_MAP));
   const groundAt = (x, z) => (inGrid(x, z) ? undefined : drawnAt(x, z)); // where the city's terrain does not reach
   ctx.edgeTrees = [];
   await sowTrees(ctx, data, cellAt, out, beside, groundAt, kept, pause);
+  const lot = rng(1864);
+  for (const [x, z, tall, evergreen] of burial.flatMap(({ trees }) => trees)) ctx.edgeTrees.push([x, z, tall * 0.7, tall, evergreen, lot(), lot() * 6.28, groundAt(x, z)]);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   [ctx.farLineAt, ctx.farLane] = await farLines(data, out, byHomes, pause);
