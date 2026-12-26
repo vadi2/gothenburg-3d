@@ -14,14 +14,14 @@ import { createSky } from './sky/index.js';
 import { createFilm } from './film/index.js';
 import { createLight } from './light/index.js';
 
-/** opened: from openDevice(). Everything that draws; it knows nothing of the page. */
-export async function createRenderer({ device, features }, { THREE, assembler = createAssembler(THREE), textures = createTextures(device, features), format = 'rgba8unorm', level = 'standard' }) {
-  const buffers = createBuffers(device), raster = createRaster(device, { THREE, assembler, buffers, textures, toWGSL });
+/** opened: from openDevice(). Everything that draws; it knows nothing of the page. parts: those of another renderer on the same card, to use instead of new ones (jobs of the workbench, which work on one part). */
+export async function createRenderer({ device, features }, { THREE, assembler = createAssembler(THREE), textures = createTextures(device, features), format = 'rgba8unorm', level = 'standard', parts = {} }) {
+  const buffers = parts.buffers ?? createBuffers(device), raster = parts.raster ?? createRaster(device, { THREE, assembler, buffers, textures, toWGSL });
   const listOf = createList(THREE), surface = createSurface(device), main = raster.frameOf('main camera');
   const clip = new THREE.Matrix4(), clipWas = new THREE.Matrix4(), shaken = new THREE.Matrix4(), inverse = new THREE.Matrix4(), toView = new THREE.Vector3();
   let number = 0, seconds = 0, lights = null;
-  const rays = createRays(device, { level }), casters = createCasters(THREE, rays, { most: level === 'high' ? 5e6 : 1.3e6 });
-  const [sky, film] = await Promise.all([createSky(device, { level }), createFilm(device, { format, level })]), light = await createLight(device, { frameLayout: raster.frameLayout, rays, sky });
+  const rays = parts.rays ?? createRays(device, { level }), casters = parts.casters ?? createCasters(THREE, rays, { most: level === 'high' ? 5e6 : 1.3e6 });
+  const [sky, film] = await Promise.all([parts.sky ?? createSky(device, { level }), parts.film ?? createFilm(device, { format, level })]), light = await createLight(device, { frameLayout: raster.frameLayout, rays, sky });
 
   /** The game's own sun and hemisphere: their colours and directions are what the features' shaders ask for. */
   function lightsOf(scene) {
