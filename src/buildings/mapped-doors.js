@@ -3,6 +3,8 @@
 import { DOOR_SHIFT, F_BRICK, LANDSHOVDING, STONE, WOOD } from './styles.js';
 
 const NEAR = 1; // m from the wall
+export const PATH_NEAR = 0.3; // the same for the ends of footpaths, which lie on their wall: near a corner they belong to one wall only
+const PATH_EVERY = 45; // m: no house has its stairwells further apart
 const LEAST = 2.6; // m of wall that a door needs above its threshold
 const SILL = 0.6; // m over the floor: where the ground is higher, the windows of that floor would stand in it
 const LAST = 61; // the last bay that the shader can give a door
@@ -28,12 +30,28 @@ function moves(doors, bays, reach) {
   return by.fill(0);
 }
 
-/** The doors of the wall from (ax, ay) along (dx, dy), `L` metres in `bays`: [{ s0, s1: the stretch as parts of L, still in the bays of the shader, bay, m: its middle as it is, rise: how far its threshold lies over `base`, floors: those above it, storey: the height of one }]. Of two closer than a door is wide only the first counts. `exact`: at its place on the map, for which the windows beside it move too (bayWarp), not in the middle of a bay. `reach`: bays that a door takes on each side of its own; `clear(bay)`: nothing stands before it. */
-export function doorsOnWall(points, { ax, ay, dx, dy, L, bays, reach, base, eaves, floors, heightAt, clear, exact }) {
+/** Where along the wall from (ax, ay), a part of (dx, dy), the door at x, z stands; null if it is not on this wall. */
+function onWall(x, z, ax, ay, dx, dy, L, near = NEAR) {
+  const px = x - ax, py = -z - ay, m = (px * dx + py * dy) / (L * L);
+  return m < 0 || m > 1 || Math.abs(px * dy - py * dx) / L > near ? null : m;
+}
+
+/** Does this wall have the doors at the ends of footpaths? Not where the path goes on through one of its `gates`, and not if so long a wall has so few that some must be missing on the map, unless it is `bare`: the game gives it no door either. `bay`: the part of the wall that a door takes. */
+export function pathEndsAt(points, ax, ay, dx, dy, L, gates, bay, bare) {
+  let n = 0;
+  for (let i = 0; i < points.length; i += 2) {
+    const m = onWall(points[i], points[i + 1], ax, ay, dx, dy, L, PATH_NEAR);
+    if (m !== null && !gates.some((q) => m > q[0] - bay && m < q[1] + bay)) n++;
+  }
+  return n > 0 && (bare || L / n < PATH_EVERY);
+}
+
+/** The doors of the wall from (ax, ay) along (dx, dy), `L` metres in `bays`: [{ s0, s1: the stretch as parts of L, still in the bays of the shader, bay, m: its middle as it is, rise: how far its threshold lies over `base`, floors: those above it, storey: the height of one }]. Of two closer than a door is wide only the first counts. `exact`: at its place on the map, for which the windows beside it move too (bayWarp), not in the middle of a bay. `reach`: bays that a door takes on each side of its own; `clear(bay)`: nothing stands before it; `near`: how far from the wall a point may lie. */
+export function doorsOnWall(points, { ax, ay, dx, dy, L, bays, reach, base, eaves, floors, heightAt, clear, exact, near }) {
   const at = new Map();
   for (let i = 0; i < points.length; i += 2) {
-    const px = points[i] - ax, py = -points[i + 1] - ay, m = (px * dx + py * dy) / (L * L);
-    if (m < 0 || m > 1 || Math.abs(px * dy - py * dx) / L > NEAR) continue;
+    const m = onWall(points[i], points[i + 1], ax, ay, dx, dy, L, near);
+    if (m === null) continue;
     const fit = (b) => Math.min(Math.max(b, reach), bays - 1 - reach, LAST), own = Math.floor(m * bays);
     if (own > LAST) continue; // or it would stand far from its place
     const bay = [own, own - 1, own + 1].map(fit).find((b) => b >= reach && clear(b)) ?? fit(own);

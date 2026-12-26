@@ -27,6 +27,7 @@ import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as entrances from './entrances.js';
 import * as entrancesSouthEast from './entrances-south-east.js';
+import * as pathDoors from './path-doors.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
 import * as danaplatsen from './danaplatsen.js';
@@ -62,6 +63,7 @@ import * as grimmeredFloors from './grimmered-floors.js';
 import * as grimmeredEstates from './grimmered-estates.js';
 import * as grimmeredWorks from './grimmered-works.js';
 import * as grimmeredSouthWorks from './grimmered-south-works.js';
+import * as stensjonFar from './stensjon-far.js';
 import * as grimmeredFlats from './grimmered-flats.js';
 import * as grimmeredHill from './grimmered-hill.js';
 import * as grimmeredDealer from './grimmered-dealer.js';
@@ -331,6 +333,7 @@ const DISTRICTS = [
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   bjorkekarrVillasEast,
+  stensjonFar, // before easternEstates, as kviberg
   easternEstates, // beyond the map, in a list of their own
   harlanda,
   kalltorp,
@@ -459,6 +462,7 @@ const DISTRICTS = [
   wieselgren,
   entrances, // only doors, for houses of any table
   entrancesSouthEast, // the same
+  pathDoors, // the same, only on walls where a path ends
   gropegardsgatan, // before the guess for industrial land
   works,
   annedalSlabs,

@@ -751,7 +751,8 @@ function facadeSlots(ctx, { b }, runs) {
   const ring = new Float64Array(f.length);
   for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
   const hung = [...balconiesOf(b), ...ctx.buildings?.hung?.get(b) ?? []];
-  for (let q = 0; q < (b.doors?.length ?? 0); q += 2) hung.push([b.doors[q], b.doors[q + 1], DOOR]);
+  const doors = b.doors ?? b.pathDoors ?? []; // as in extrude.js
+  for (let q = 0; q < doors.length; q += 2) hung.push([doors[q], doors[q + 1], DOOR]);
   const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b), windows = windowsOf(ctx, b), glazed = GLAZED[b.look], { shop: hall, front: glass } = LOOKS[b.look] ?? {};
   for (let i = 0; i < n; i++) {
     const k = (i + 1) % n;

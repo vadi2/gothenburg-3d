@@ -13,7 +13,16 @@ const LEVEL = 0.5;                // m ahead or behind: two on bikes are side by
 const DRIFT = 1.1;                // m/s to the side, to pass somebody
 const SIDES = [0, 0.35, 0.7, 1.05, 1.4, 1.8, 2.3, -0.3, -0.6]; // m to the left of the usual line, the best first
 const CLOSE = 3;                  // m ahead that have to be clear for whoever walks the bike round something
-const YIELD = 2.4;                // s: a car that will be here sooner is waited for
+const YIELD = 2.4;                // s: a car that will be here sooner is waited for,
+const ACROSS = 1;                 // s: and one that comes less than this after r has got there. Whoever sets off from standstill needs longer
+const CREEP = 1; // m/s: drivers who wait for somebody move up at 0.7
+const JAM = 30;                   // times that somebody looks ahead: so long they wait for a car that stands in their way, then they walk the bike round it. Its driver may be waiting for them
+const ROUND = [0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5, 3, -3]; // m to the left of the usual line, for that: also off the path, as far as BESIDE
+const BESIDE = 2;                 // m
+const ON_FOOT = 1.2;               // m/s
+const GAIN = 0.9;                  // m/s²: how fast they get faster
+const AIR = 0.2;                   // m closer to a car that stands than to one that drives
+const TOUCH = 0.45;                // m: so much of a car's room is air
 const at = [0, 0, 0, 0];
 
 /** Where the route of r is, `d` metres on: [x, z, dx, dz], and in at.e the edge it is on. */
@@ -59,7 +68,7 @@ function lead(r, other) {
 
 /** open(edge): can that edge be ridden? r.on: the edge where r is, r.route and r.s begin a little behind. */
 export function newRider(edge, s, random, open = () => true) {
-  const r = { route: [edge], on: edge, open, s: Math.max(0, s - MID), x: 0, z: 0, h: 0, v: 0, shift: 0, to: 0, limit: 99, sharp: 99, wait: 0, past: 0, over: 0, phase: 0, held: 0, stand: 0, crank: random() * 6.28, wheel: 0, roll: 0, push: true, height: null };
+  const r = { route: [edge], on: edge, open, s: Math.max(0, s - MID), x: 0, z: 0, h: 0, v: 0, shift: 0, to: 0, limit: 99, sharp: 99, wait: 0, past: 0, over: 0, jam: 0, phase: 0, held: 0, stand: 0, crank: random() * 6.28, wheel: 0, roll: 0, push: true, height: null };
   extend(r, random);
   middle(r, ends);
   r.x = ends[0]; r.z = ends[1];
@@ -75,7 +84,7 @@ function extend(r, random) {
 
 /**
  * Looks ahead and sets r.to (metres to the left of the usual line) and r.limit (m/s).
- * movers: [{ x, z, vx, vz, room, who }] near r, everybody but r; cars: [{ x, z, dx, dz, half, room, speed }]; post(x, z, dx, dz, y): does something stand there? Only what is at r's height, not on a bridge above it.
+ * movers: [{ x, z, vx, vz, room, who }] near r, everybody but r; cars: [{ x, z, dx, dz, half, room, speed, rail }], rail: a tram; post(x, z, dx, dz, y): does something stand there? Only what is at r's height, not on a bridge above it.
  * light(x, z, dx, dz, later): { green, phase } of the light there in so many seconds, for who crosses towards (dx, dz). null: no crossing with lights.
  */
 export function think(r, movers, cars, post, light = () => null) {
@@ -159,8 +168,26 @@ export function think(r, movers, cars, post, light = () => null) {
   };
   const inside = (shift) => shift <= left && shift >= e.base - e.mid - e.half + 0.35;
   r.held = 0; // by a light or by traffic, or behind somebody who is
+  // Cars, as far as they matter for the line that r takes; the speed comes further down.
+  const spot = (d, shift) => { onRoute(r, MID + d); at.x = at[0] - at[3] * (at.e.base - shift); at.z = at[1] + at[2] * (at.e.base - shift); };
+  /** Seconds until r is d metres on, if nothing stops it. */
+  const there = (d) => (r.jam < JAM ? (Math.sqrt(r.v * r.v + 2 * GAIN * Math.max(0, d)) - r.v) / GAIN : d / ON_FOOT);
+  /** Does c cover at.x, at.z now, or will it soon? spare: m of air that are left out. */
+  const coveredBy = (c, d, spare) => {
+    const f = (at.x - c.x) * c.dx + (at.z - c.z) * c.dz, b = Math.abs((at.x - c.x) * c.dz - (at.z - c.z) * c.dx);
+    return b < c.room - spare && f > -c.half - 0.4 && f < c.half + 0.5 - spare + c.speed * Math.max(YIELD, there(d) + ACROSS);
+  };
+  const parked = (c) => !c.rail && c.speed < (r.jam ? CREEP : 0.3); // once r waits for it: a driver who rolls on a little and stops again still stands in the way
+  const blocked = (shift, from, to, air = AIR, by = () => true) => { // by a car, between so many metres on
+    for (let d = from; d < to; d += 0.4) { spot(d, shift); if (cars.some((c) => by(c) && coveredBy(c, d, air))) return true; }
+    return false;
+  };
+  // Nobody moves over into a car that stands beside the way, whether to pass somebody or to go back to the usual line.
+  let boxed; // one stands in front of r as well
+  const roomy = (shift) => Math.abs(shift - r.shift) < 0.05 || !blocked(shift, -1.2, 7, AIR, parked) || (boxed ??= blocked(r.shift, -1.2, 7, AIR, parked));
+  const walks = r.to; // where r walks the bike to, if there is a car to get round: that may be off the path, which `way` never is
   const way = !met.length && !passed.length && Math.abs(r.shift) < 0.05 ? 0
-    : [0, r.to, ...SIDES].find((w) => (!w || inside(w)) && free(w) && ((!w && Math.abs(r.shift) < 0.05) || clear(w)));
+    : [0, r.to, ...SIDES].find((w) => (!w || inside(w)) && free(w) && roomy(w) && ((!w && Math.abs(r.shift) < 0.05) || clear(w)));
   const lights = () => { // is there a crossing with lights soon?
     for (let d = 2; d < 28; d += 3) { onRoute(r, MID + d); if (light(at[0], at[1], at[2], at[3], 0)) return true; }
     return false;
@@ -193,30 +220,56 @@ export function think(r, movers, cars, post, light = () => null) {
   // Whoever is on a crossing already gets off it, and over the tracks or the other half of the street behind it.
   const on = light(r.x, r.z, at[2], at[3], 0);
   if (on) { r.over = OVER; r.phase = on.phase; } else if (r.over) r.over--;
+  const covers = (d, spare = 0) => cars.find((c) => coveredBy(c, d, spare));
+  spot(0, r.shift);
+  const flee = covers(0, TOUCH); // it would hit r where r is now, or touches r already: off its way, whatever the speed
+  const stopsAt = (d) => { // is the light at at.x, at.z red when r gets there?
+    const lamp = on ? null : light(at.x, at.z, at[2], at[3], d / Math.max(r.v, 1));
+    return !!lamp && !lamp.green && !(r.over && r.phase === lamp.phase);
+  };
+  let jam = false;
   for (let d = 0.8; d < 4 + r.v * 2.2; d += 1.2) {
-    onRoute(r, MID + d);
-    const x = at[0] - at[3] * (at.e.base - r.shift), z = at[1] + at[2] * (at.e.base - r.shift);
-    const lamp = on ? null : light(x, z, at[2], at[3], d / Math.max(r.v, 1)), red = !!lamp && !lamp.green && !(r.over && r.phase === lamp.phase);
-    let hit = red;
-    for (const c of cars) {
-      const f = (x - c.x) * c.dx + (z - c.z) * c.dz, b = Math.abs((x - c.x) * c.dz - (z - c.z) * c.dx);
-      if (b < c.room && f > -c.half - 0.4 && f < c.half + 0.5 + c.speed * YIELD) { hit = true; break; }
-    }
-    if (!hit) continue;
-    if (d < 1.5 && (red ? (r.v * r.v) / 7 > d : r.v > 1)) break; // too late to stop, or better out of the way of a car
+    spot(d, r.shift);
+    const red = stopsAt(d), car = red ? null : covers(d);
+    if (!red && (!car || car === flee)) continue;
+    if (d < 1.5 && (red ? (r.v * r.v) / 7 > d : r.v > 1 && !blocked(r.shift, d, d + 1.3, 0.4, parked))) break; // too late to stop, or better out of the way of a car, unless it stands right there
+    jam = !!car && parked(car);
     r.held = HELD;
     r.limit = Math.min(r.limit, d < 2.2 ? 0 : Math.sqrt(3.4 * (d - 2)));
     break;
   }
+  const through = (shift, spare) => { // would r walk sideways through a car, from this line to that one?
+    const steps = flee ? 0 : Math.ceil(Math.abs(shift - r.shift) / 0.15);
+    for (let i = 1; i <= steps; i++) { spot(0, r.shift + ((shift - r.shift) * i) / steps); if (covers(0, spare)) return true; }
+    return false;
+  };
+  const walking = r.jam >= JAM && [0, r.shift].some((w) => blocked(w, -1.2, 7, 0, parked));
+  if (!walking && Math.abs(r.to - r.shift) > 0.05 && through(r.to, AIR)) r.to = r.shift; // the car that r walked round sets off: not back before it has gone
+  // A car stands in the way for good: round it, on foot, where nothing else is and no light is red. Until r is past it, not only until it is no longer in front.
+  if (!walking) { r.jam = r.jam < JAM && jam && r.v < 0.3 ? r.jam + 1 : 0; return; }
+  let red = false;
+  for (let d = 0.8; d < 7 && !red; d += 1.2) { spot(d, r.shift); red = stopsAt(d); }
+  const edge = (shift) => shift <= left + BESIDE && shift >= e.base - e.mid - e.half + 0.35 - BESIDE;
+  const between = (shift) => { // on the way from this line to that one: a rail, a car, or somebody beside r
+    if (Math.abs(shift - r.shift) < 0.05) return false;
+    for (let w = r.shift; Math.abs(shift - w) > 0.15; w += 0.15 * Math.sign(shift - w)) if (stands(0, w)) return true;
+    return through(shift, TOUCH) || passed.some(hits(shift)) || [...met, ...passed].some((m) => m.a < 1.2 && (m.off + shift) * (m.off + r.shift) < 0);
+  };
+  const good = (shift) => edge(shift) && !between(shift) && !blocked(shift, 0, 7) && !met.some(hits(shift)) && clear(shift, shift, 7);
+  const round = red ? undefined : [walks, 0, ...ROUND].find(good);
+  if (round === undefined) { r.to = r.shift; r.limit = Math.min(r.limit, !flee && blocked(r.shift, 0, 2) ? 0 : ON_FOOT); return; } // not back into the car
+  r.to = round; r.held = 0;
+  r.limit = Math.abs(round - r.shift) < 0.05 || flee || !blocked(r.shift, 0, 1.6) ? ON_FOOT : 0; // first aside, then on
 }
 
 /** One step of dt seconds; pace: the speed r likes, m/s. */
 export function move(r, dt, pace, random) {
   const want = Math.min(pace, r.limit, r.sharp);
   r.push = want > r.v - 0.25 && want > 0.4;
-  r.v += Math.max(-3 * dt, Math.min(0.9 * dt, want - r.v));
+  r.v += Math.max(-3 * dt, Math.min(GAIN * dt, want - r.v));
   if (r.v < 0.05 && want <= 0) r.v = 0;
-  r.shift += Math.max(-DRIFT * dt, Math.min(DRIFT * dt, r.to - r.shift)) * Math.max(r.held ? 0 : 0.35, Math.min(1, r.v / 1.5)); // face to face with somebody: the bike is walked aside
+  const aside = Math.max(-DRIFT * dt, Math.min(DRIFT * dt, r.to - r.shift)) * Math.max(r.held ? 0 : 0.35, Math.min(1, r.v / 1.5)); // face to face with somebody: the bike is walked aside
+  r.shift += aside;
   // The line that is ridden is the mean of BEND metres of the path: that rounds every corner, and never leads far from it.
   const go = r.v * dt, a = side(r, 0, ends), ax = a[0], az = a[1], b = side(r, BEND, ends), dx = b[0] - ax, dz = b[1] - az, per = Math.hypot(dx, dz) / BEND;
   const apart = Math.atan2(dx, dz) - r.h, turn = per > 0.05 ? Math.atan2(Math.sin(apart), Math.cos(apart)) : 0, yaw = Math.max(-TURN, Math.min(TURN, turn * 10)) * Math.min(1, r.v);
@@ -224,7 +277,7 @@ export function move(r, dt, pace, random) {
   r.h += yaw * dt;
   r.s += go / Math.max(0.35, per); // so many metres on the path are `go` metres on that line
   middle(r, ends);
-  const far = Math.hypot(ends[0] - r.x, ends[1] - r.z), step = far > 1.4 * go ? (1.4 * go) / far : 1; // where the path gets wider the line is moved over: not in one go
+  const far = Math.hypot(ends[0] - r.x, ends[1] - r.z), most = 1.4 * go + Math.abs(aside), step = far > most ? most / far : 1; // where the path gets wider the line is moved over: not in one go
   r.x += (ends[0] - r.x) * step; r.z += (ends[1] - r.z) * step;
   extend(r, random);
   while (r.s > r.route[0].len) r.s -= r.route.shift().len;
