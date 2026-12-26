@@ -38,7 +38,7 @@ const hotel = plaster(WHITE, { ...WHITE_WALL, pitch: 0.55, tiles: 1, felt: '#a96
 
 // Långa längan's last wing: one row of arched windows and doors in dark red over a foot of granite.
 const ARCHES = every(26, 2.4, 3.4), DOORS = ARCHES.filter((_, i) => i % 8 === 4);
-const arched = (to, doors) => ({ kind: 'rows', to, min: 60, wall: YELLOW, foot: -2, frame: '#642a24', ledges: [[-2, 3.3, 0.06, STONE]], rows: [
+const arched = (to, doors) => ({ kind: 'rows', to, min: 60, wall: YELLOW, foot: -2, frame: '#642a24', ledges: [[-2, 3.3, 0.045, STONE]], rows: [
   { y: 2.6, w: 1.2, h: 1.1, arch: 1, sill: STONE, at: ARCHES.filter((u) => !doors.includes(u)) }, { y: 1.6, w: 1.5, h: 2.9, arch: 1, at: doors, cross: 1 }] });
 
 // The dark brick block, three boxes on its roof over the side to the water.
