@@ -17,6 +17,7 @@ import { roadWidth } from '../core/road-width.js';
 const STEP = 3;          // m between deck samples
 export const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor
 export const STEP_DOWN = 1;     // a floor further than this below you is one to fall down to, not to ride on to
+const BEND = 0.6;        // m: how far the round end of a piece fills the wedge to the next one at its full width
 const EDGE = 0.5;        // forgiveness beyond the railing, so tight corners on narrow footbridges don't trap a bike
 export const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 /** Decks with a crossfall where they are low (tilt.js): ramps for cars. */
@@ -250,6 +251,13 @@ function landed({ a, b, d, i }, start) {
   return !d.rail && !p.wet && p.h < LANDED && !d.pts[start ? i - 1 : i + 1]?.piece;
 }
 
+/** How wide the deck still is beside a piece's end, `along` of its length l, on one side: the asphalt over to a neighbour stops there with the piece, if the next one has none. */
+function pastPiece(q, along, l, left) {
+  if (Math.max(-along, along - 1) * l < BEND) return Infinity;
+  const next = q.d.pts[q.i + (along < 0 ? -1 : 1)]?.piece, usual = q.d.hw + 0.4;
+  return next ? Math.max(usual, left ? next.l : next.r) : usual;
+}
+
 /** Is x, z past the end of a deck that comes down to land there? q: the piece nearest to it; past its start, or its end. */
 function pastEnd(q, start, x, z) {
   for (; q; q = q.d.pts[start ? q.i - 1 : q.i + 1]?.piece) {
@@ -288,7 +296,7 @@ function indexDecks(decks) {
       // Where ramps, stairs or streets on land overlap or part, you are on the one whose middle is nearest, of those at your height.
       const cap = along !== t;
       const ox = x - a.x - t * dx, oz = z - a.z - t * dz;
-      const left = ox * -dz + oz * dx > 0, off = ox * ox + oz * oz, drawn = left ? q.l - (q.inL ?? 0) : q.r - (q.inR ?? 0);
+      const left = ox * -dz + oz * dx > 0, off = ox * ox + oz * oz, drawn = Math.min(left ? q.l - (q.inL ?? 0) : q.r - (q.inR ?? 0), cap ? pastPiece(q, along, Math.sqrt(l2), left) : Infinity);
       const wedge = off > q.d.hw * q.d.hw ? (left ? q.wedgeL : q.wedgeR) : undefined, w = drawn + (skip || wedge ? 0 : EDGE);
       if (off > w * w) continue;
       const h = wedge ? wedge[0] + t * (wedge[1] - wedge[0]) : a.y + t * (b.y - a.y) + (a.tilt || b.tilt ? lean(a, b, t, left ? Math.sqrt(off) : -Math.sqrt(off)) : 0);
