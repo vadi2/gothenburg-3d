@@ -16,11 +16,14 @@ export function farCemeteries(ctx) {
   return reads.get(ctx);
 }
 
+/** The trees of such a layer: [[x, z, height, evergreen]], m. */
+export const unpackTrees = (flat) => Array.from({ length: flat.length / 4 }, (_, i) => [flat[4 * i] / 10, -flat[4 * i + 1] / 10, flat[4 * i + 2] / 10, flat[4 * i + 3]]);
+
 function unpack({ gravel, land, paths, rows, hedges, trees }) {
   const rings = paths.map((path) => path.map(flatToXZArray));
   return {
     gravel, paths, paved: rings.map(area), land: land.map((ring) => area([flatToXZArray(ring)])),
     rows: rows.map((row) => ({ line: flatToXZArray(row.slice(0, 4)), share: row[4] / 10 })), hedges: hedges.map(flatToXZArray),
-    trees: Array.from({ length: trees.length / 4 }, (_, i) => [trees[4 * i] / 10, -trees[4 * i + 1] / 10, trees[4 * i + 2] / 10, trees[4 * i + 3]]),
+    trees: unpackTrees(trees),
   };
 }

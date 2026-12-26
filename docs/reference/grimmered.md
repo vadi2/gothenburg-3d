@@ -136,6 +136,8 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
 - **Left out**, because the photo of 2025 shows no house there: lorries on the motorway, a row of motorhomes, a yard, a plot, a sandpit.
 - **Gardens** as far as x -4340 and z 4710 (`West of Grimmered` in `pipeline/outlines.py`): the surveyed walls, fences and hedges, and drives and patios off the photos, as in the district. There and in the district `outskirts.js` leaves out the hedges it makes up.
   Six places where the photo shows rock or undergrowth are not paved (`BARE` in `pipeline/garden_paving.py`). There are no single trees and no streets with pavement, only the woods and plain streets of `outskirts.js`.
+- **Walls, fences and hedges** west of there to x -4500, from z 2500 to 5168, and north of z 3030: the city's survey too (`Nya Varvet, eastern part` and `Påvelund, eastern part`). The streets the game draws there lie up to 1.6 m beside the real ones,
+  so the game moves what would stand in them to their edge (`src/yards/surveyed-edges.js`). Which fences are of pickets, and all colours, are a guess.
 - **The estate round -4215, 4620** (between Grimmeredsvägen and the wood, down to the edge at z 4710): neither map has its inner lanes. `LANES`, `CAR_PARKS`, `SQUARES` and `GROUNDS` in `pipeline/grimmered_grounds.py`
   are traced from the photo of 2025: asphalt lanes 2 to 3.2 m wide, car parks between the garages, four squares and a playground. Slabs on the squares are a guess: the photo shows pale, pinkish ground. The lanes run between
   the surveyed hedges and are cut there.
@@ -149,7 +151,7 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
   forecourt of the house at -4465, 2860 are traced off the photo.
 - **The works and the homes beside them** (row 70-12; `pipeline/grimmered-works.json`, `districts/grimmered-works.js` and `districts/grimmered-corner.js`), x -4480 to -4000, z 4690 to 5080: 100 roofs, made in the same way. Two of the
   works are cut into their wings along the seams in the photo. How steep the low roofs of the halls are, their walls, windows and gates are a guess. The yards, the lanes between the homes and the preschool's yard are traced off the photo.
-- **Their cars, and those between the garages at x -4370 to -4330, z 3995 to 4050** (`src/features/grimmered-yard-cars.js`, T70, 26 December): rows, places and how full they are off the photo of 2025. The bays have no lines. Left: the inner yard of the grey works, full of cars at odd angles.
+- **Their cars, and those between the garages at x -4370 to -4330, z 3995 to 4050** (`src/features/grimmered-yard-cars.js`, T70, 26 December): rows, places and how full they are off the photo of 2025. The bays have no lines. In the inner yard of the grey works they stand in rows of about the right angle, in the photo a little less tidily.
 - **The works south of those, to the roundabout** (T70, 25 December; `pipeline/grimmered-south-works.json` and `grimmered-far-south.json`, `districts/grimmered-south-works.js`), x -4330 to -4000, z 5030 to 5480: 56 roofs. Outlines are the
   survey's, and eaves too but for three sheds; four more roofs are traced off the photo of 2025. The heights of those seven are a guess. The photo leans to the north, so it shows the northern walls: dark red, pale blue, white with bands of windows, dark grey. The other walls and all gates are a guess.
   **The height grid of the city ends at z 5168.** South of it a house goes into `far-houses.json` (`python3 -I pipeline/far_houses.py data-raw public/data lists`) and asphalt into `far-yards-grimmered.js`, which `grimmered_grounds.py` writes; bays,
@@ -243,3 +245,9 @@ Sweden's first purpose-built mosque, 1976, enlarged to its present size in 2001 
 | Porch | -3126.6,3419: brick piers, white front, round-headed window over the doors, small metal dome | Photo |
 | Large dome | About 6 m across on a square base, on the ridge of the slanting east wing, -3110,3420 | Size from Air, height from Photo |
 | Minaret | Eight sides, white, two galleries, metal dome, -3098,3415; about 11 m, a metre or two either way | Photo and the lean in Air |
+
+## Grimmereds by, x -4500 to -4312, z 4650 to 4840 (T70, 26 December)
+
+- **Seen in five photos, 2017 to 2025,** which lean different ways: the gables and the walls between the homes of the tiled rows are white, and so is the villa at (-4379, 4692). The villas and the long house otherwise show no wall.
+- The lanes round both greens are reddish brown, the drives to the garages grey. Between the sheds and the homes south of the western green the ground is paved, and so is their sunny side.
+- **A guess:** what the walls are made of, and the colours of the sheds. No written source was found for who built it and when; the city museum's volume on the modern city was not read for it.

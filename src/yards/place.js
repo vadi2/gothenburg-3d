@@ -331,9 +331,10 @@ export function* placeRows(ctx) {
       const x = (i + 0.2 + 0.6 * hash(i, j, 8)) * PLOT, z = (j + 0.2 + 0.6 * hash(i, j, 9)) * PLOT, a = 3.1416 * hash(i, j, 10), dx = Math.sin(a), dz = Math.cos(a);
       const len = 3 + 4 * hash(i, j, 11), lines = hash(i, j, 12) < 0.6 ? [-0.5, 0.5] : [-1, 0, 1];
       let open = true;
+      // The spots are up to 2.1 m apart: a trunk is looked for as far as the middle between four of them.
       for (let m = -len / 2 - 0.6; open && m <= len / 2 + 0.6; m += 1.2) for (const o of [lines[0] - 1, 0, 1 - lines[0]]) {
         const px = x + dx * m - dz * o * 1.05, pz = z + dz * m + dx * o * 1.05;
-        if (!free(px, pz, 1.8) || crowded(px, pz, 2.5) || [0, 1, 2, 3, 4, 5].some((k) => ctx.blockedAt(px + 3 * Math.cos(k * 1.047), pz + 3 * Math.sin(k * 1.047)))) { open = false; break; }
+        if (!free(px, pz, 1.8) || trunk(px, pz, 1.3) || crowded(px, pz, 2.5) || [0, 1, 2, 3, 4, 5].some((k) => ctx.blockedAt(px + 3 * Math.cos(k * 1.047), pz + 3 * Math.sin(k * 1.047)))) { open = false; break; }
       }
       if (open && hash(i, j, 15) < 0.32) { // two to four large bushes instead
         const many = Math.max(2, Math.round(len / 1.8)), luck = hash(i, j, 13);

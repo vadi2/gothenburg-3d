@@ -4,10 +4,11 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';
 import { E6 } from '../src/core/beyond-edge.js';
-import { flatToXZArray, pointInRing } from '../src/core/geo.js';
-import { heightField, onGrid } from '../src/core/height-field.js';
+import { foldApron, landAround, ringTriangles, surfaceHeight } from '../src/core/edge-seam.js';
 import { Cutter, lowRings } from '../src/core/low-water.js';
-import { terrainField } from '../src/core/terrain-mesh.js';
+import { flatToXZArray, pointInRing } from '../src/core/geo.js';
+import { onGrid } from '../src/core/height-field.js';
+import { terrainField, terrainTiles } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
 
@@ -22,10 +23,81 @@ let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 const file = (name) => readFileSync(new URL(`../public/data/${name}`, import.meta.url)), json = (name) => JSON.parse(file(name));
 const packed = (name) => inflate(Uint8Array.from(file(name)).buffer);
-const inner = terrainField(json('terrain.json'), await packed('terrain.bin'), await packed('terrain-fine.bin')), data = read(await packed('outskirts.bin')), ring = heightField(data);
+const inner = terrainField(json('terrain.json'), await packed('terrain.bin'), await packed('terrain-fine.bin')), data = read(await packed('outskirts.bin')), low = lowRings(readLayer('water').water, readLayer('buildings').buildings), far = waterBeyond({ ...inner, water: low }), ring = landAround(data, inner, far);
 const [west, south, east, north] = json('meta.json').extent_m, { segments } = readLayer('roads');
 const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
-const { drawnAt: ground } = groundDrawn(inner, ring); // as the game asks for it
+const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game asks for it
+
+// The land around meets the ground of the city along the whole edge of its height grid, and does not lie over the river.
+{
+  const x1 = inner.x0 + (inner.cols - 1) * inner.cell, z1 = inner.z0 + (inner.rows - 1) * inner.cell, step = 1e-6;
+  let worst = 0;
+  const meets = (x, z, dx, dz) => { worst = Math.max(worst, Math.abs(ground(x + dx * step, z + dz * step) - inner.heightAt(x, z))); };
+  for (let x = inner.x0; x < x1; x += 2) { meets(x, inner.z0, 0, -1); meets(x, z1, 0, 1); }
+  for (let z = inner.z0; z < z1; z += 2) { meets(inner.x0, z, -1, 0); meets(x1, z, 1, 0); }
+  check(worst < 0.05, `at the edge of the city's height grid the ground goes on at the same height (${worst.toFixed(2)} m apart at most)`);
+  // The city's ground as it is drawn along that edge, from corner to corner of its grid.
+  const tiles = terrainTiles(inner, [0, 0, 0], [1, 1, 1], low), rimAt = new Map(), key = (x, z) => `${x},${z}`;
+  for (const { position: p } of tiles) for (let i = 0; i < p.length; i += 3) if (inGrid(p[i], p[i + 2]) && !((p[i] - inner.x0) % inner.cell) && !((p[i + 2] - inner.z0) % inner.cell)) rimAt.set(key(p[i], p[i + 2]), p[i + 1]);
+  const drawn = (x, z) => {
+    const u = (x - inner.x0) / inner.cell, v = (z - inner.z0) / inner.cell, t = u % 1 || v % 1, on = (f) => rimAt.get(key(inner.x0 + f(u) * inner.cell, inner.z0 + f(v) * inner.cell));
+    return t ? on(Math.floor) * (1 - t) + on(Math.ceil) * t : on(Math.floor);
+  };
+  const water = new Cutter(low), at = [], rows = ringTriangles(ring, inner, (x, z, y) => at.push([x, y, z]) - 1);
+  let row = rows.next(), flooded = 0, area = 0, dry = 0, closed = 0, ajar = 0, sides = 0, bent = 0, bend = '';
+  while (!row.done) row = rows.next();
+  for (let i = 0; i < row.value.length; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => at[row.value[i + k]]), up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), m2 = up / 2;
+    if (water.wet((a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3)) flooded += m2;
+    area += m2;
+    if (m2 > 1e-6) {
+      // Between two corners on the edge the ground follows the city's too, and everywhere things stand on what is drawn.
+      for (const [p, q] of [[a, b], [b, c], [c, a]]) if (inGrid(p[0], p[2]) && inGrid(q[0], q[2]) && (p[0] === q[0] || p[2] === q[2])) {
+        for (let t = 0.125; t < 1; t += 0.125) {
+          const [x, y, z] = p.map((v, k) => v + (q[k] - v) * t), d = Math.abs(drawn(x, z) - y);
+          if (d >= 0) { ajar = Math.max(ajar, d); sides += Math.hypot(q[0] - p[0], q[2] - p[2]) / 7; } // else: at a shore, where a corner is missing
+        }
+      }
+      const [x, y, z] = [0, 1, 2].map((k) => (a[k] + b[k] + c[k]) / 3), d = Math.abs(surfaceHeight(ring, x, z) - y);
+      if (d > bent) { bent = d; bend = ` at ${x.toFixed(1)}, ${z.toFixed(1)}`; }
+    }
+    if (Math.abs(m2) > 1e-6) continue;
+    // A piece of the wall under the joint: which way does it face?
+    const nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), l = Math.hypot(nx, nz);
+    if (l && inGrid(a[0] + nx / l, a[2] + nz / l)) closed += l / 2;
+  }
+  const rim = at.filter(([x, , z]) => inGrid(x, z)), off = rim.filter(([x, y, z]) => { const d = drawn(x, z) - y; return !(Math.abs(d) <= 0.01 || Math.abs(d - 6) <= 0.01); });
+  check(rim.length > 1000 && !off.length, `every corner of that mesh on the edge lies on the city's ground as it is drawn or at the foot of the wall there (${off.length} of ${rim.length} do not)`);
+  check(sides > 36000 && ajar < 0.1, `between them too (${ajar.toFixed(2)} m off at most, along ${(sides / 1000).toFixed(1)} km)`);
+  check(at.flat().every(Number.isFinite) && bent < 0.1, `all that asks for the height of the ground out there gets it as it is drawn (${bent.toFixed(2)} m off at most${bend})`);
+  const beyond = (x, z) => x > ring.x0 && z > ring.z0 && x < ring.x0 + (ring.cols - 1) * ring.cell && z < ring.z0 + (ring.rows - 1) * ring.cell && !inGrid(x, z);
+  for (const z of [inner.z0, z1]) for (let x = inner.x0 + 0.5; x < x1; x++) if (!water.wet(x, z)) dry += 1;
+  for (const x of [inner.x0, x1]) for (let z = inner.z0 + 0.5; z < z1; z++) if (!water.wet(x, z)) dry += 1;
+  check(Math.abs(closed / 6 - dry) < 60, `and a wall of 6 m closes the joint, seen from the city (${(closed / 6 / dry * 100).toFixed(1)} % of it, but for the water)`);
+  const all = (ring.cols - 1) * (ring.rows - 1) * ring.cell ** 2 - (x1 - inner.x0) * (z1 - inner.z0);
+  let river = 0; // m2 of it out there, by points 8 m apart
+  for (let z = ring.z0 + 4; z < ring.z0 + (ring.rows - 1) * ring.cell; z += 8) for (let x = ring.x0 + 4; x < ring.x0 + (ring.cols - 1) * ring.cell; x += 8) if (beyond(x, z) && water.wet(x, z)) river += 64;
+  // The rim of the city's own ground is folded down into the joint, and nothing else of it: at the shores there were pits, down to the sky.
+  let pits = 0, pit = '', flat = 0;
+  const skirt = new Set();
+  for (const { position: p, index } of tiles) {
+    foldApron(p, inner);
+    for (let i = 0; i < p.length; i += 3) if (!inGrid(p[i], p[i + 2])) flat++; else if (p[i + 1] < inner.heightAt(p[i], p[i + 2]) - 5) skirt.add(`${Math.round(p[i])},${Math.round(p[i + 2])}`);
+    for (let i = 0; i < index.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => index[i + k] * 3), x = (p[a] + p[b] + p[c]) / 3, z = (p[a + 2] + p[b + 2] + p[c + 2]) / 3;
+      if (x < inner.x0 + 0.03 || x > x1 - 0.03 || z < inner.z0 + 0.03 || z > z1 - 0.03) continue; // the skirt begins 2 cm inside
+      if ([a, b, c].some((k) => p[k + 1] < inner.heightAt(p[k], p[k + 2]) - 3)) { pits++; pit = ` at ${x.toFixed(1)}, ${z.toFixed(1)}`; }
+    }
+  }
+  let hems = 0, open = 0;
+  const hem = (x, z) => { hems++; if (!skirt.has(`${x},${z}`) && !water.wet(x, z)) open++; };
+  for (let x = inner.x0; x <= x1; x += inner.cell) { hem(x, inner.z0); hem(x, z1); }
+  for (let z = inner.z0; z <= z1; z += inner.cell) { hem(inner.x0, z); hem(x1, z); }
+  check(!flat && open < hems * 0.01, `the rim is folded down all round (${flat} corners still lie outside, and ${open} of ${hems} places on the edge have no skirt)`);
+  check(!pits, `no pit in the ground of the city along its edge (${pits} triangles${pit})`);
+  check(river > 1e6 && flooded < 200, `the ground is cut open for the river beyond the city's grid (${Math.round(flooded)} m2 of ${Math.round(river / 1e4)} ha under it)`);
+  check(Math.abs(area + river - all) < all * 0.001, `and for nothing else (${((area + river) / all * 100).toFixed(2)} % of the land around is ground or river)`);
+}
 
 // The river is one kind of water all along, though the edges of the map cut it up: the piece north of the city was drawn as a canal, with stripes from house walls.
 {
@@ -38,7 +110,7 @@ const { drawnAt: ground } = groundDrawn(inner, ring); // as the game asks for it
 
 // The ground beyond the height grid of the city is cut open for the river: it lay over the water, which is lower. And no gap at the shore: a bank goes down from it.
 {
-  const water = lowRings(json('water.json').water, readLayer('buildings').buildings), far = waterBeyond({ ...inner, water }), cut = new Cutter(far), g = ringGeometry(THREE, ring, inner, far);
+  const cut = new Cutter(far), g = await ringGeometry(THREE, ring, inner, far);
   const p = g.attributes.position.array, i = g.index.array, spots = [];
   for (let z = -5100; z < 7000; z += 37) for (let x = -6500; x < 6300; x += 37) if (!onGrid(inner, x, z) && cut.wet(x, z) && [[9, 0], [-9, 0], [0, 9], [0, -9]].every(([a, b]) => cut.wet(x + a, z + b))) spots.push([x, z]);
   const at = new Map();
@@ -112,7 +184,9 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
   for (let i = 0; i < N; i++) { const [x, z] = at(i); lumps.setMatrixAt(i, new THREE.Matrix4().makeScale(12, 10, 12).setPosition(x, 0, z)); }
   lumps.boundingSphere = new THREE.Sphere(new THREE.Vector3(300, 0, 300), 430);
   const t0 = performance.now(), taken = await takenAt(data, new Map([[0, { pitched: [[9000, 0, 12, 4, 0, 0, 0, 8], [3800, 0, 12, 4, 0, 0, 0, 8]], flat: [], tanks: [] }]]), out, async () => {}), spent = performance.now() - t0;
-  check(taken(9000, 3) && !taken(9000, 40), 'a house that is too far out to be a wall is known as one');
+  check(taken(9000, 3) && taken(9006.5, 0) && !taken(9000, 6) && !taken(9000, 40), 'a house that is too far out to be a wall is known as one, in its own shape');
+  const turned = await takenAt({ ...data, streets: 0 }, new Map([[0, { pitched: [[9000, 0, 60, 4, 0, 0, Math.PI / 6, 10]], flat: [], tanks: [] }]]), out, async () => {});
+  check(turned(9000 + 28 * Math.cos(Math.PI / 6), -28 * Math.sin(Math.PI / 6)) && !turned(9000 + 28 * Math.cos(Math.PI / 6), 28 * Math.sin(Math.PI / 6)), 'and turned as it is drawn');
   let onLine = 0, middles = 0; // of the mapped streets, wherever they are
   for (let s = 0, first = 0; s < data.streets; first += data.way.count[s++]) for (let i = 1; i < data.way.count[s]; i++) {
     const [x, z] = [[data.way.x, data.x0], [data.way.z, data.z0]].map(([v, from]) => from + (v[first + i - 1] + v[first + i]) / 2 * data.unit);

@@ -6,7 +6,7 @@ import { settleHeights } from '../buildings/classify.js';
 import { extruder } from '../buildings/extrude.js';
 
 // Houses beyond the height grid stand on the ground as it is drawn south of z 5168, south of z 4190 in the east (Mölndal), and north of z -3565 in Tuve; the others in the east were fitted to ctx.heightAt, with their yards, and only their walls go down to the drawn ground.
-const onDrawnGround = (x, z) => z > 5168 || (x > 4784 && z > 4190) || (x < -2000 && z < -3565);
+const onDrawnGround = (x, z) => z > 5168 || (x > 4784 && z > 4190) || (x < -1880 && z < -3565);
 
 export default {
   name: 'eastern-estates',
@@ -19,6 +19,7 @@ export default {
     ctx.farHouses = ctx.load('far-houses').then(({ buildings }) => {
       for (const b of buildings) {
         b.rc = b.k;
+        if (b.way !== undefined) b.lane = [Math.cos(b.way * Math.PI / 180), Math.sin(b.way * Math.PI / 180)]; // to its drive, see pipeline/garage_fronts.py
         b.open = b.c === 'carport' && !!ctx.addCanopies; // a roof on posts, see canopies.js; without that feature a box
         ctx.addCollider(flatToXZArray(b.r[0]), b.open ? 'canopy' : 'building', b);
       }
