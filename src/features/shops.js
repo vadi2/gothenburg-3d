@@ -571,7 +571,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
   yield;
   for (let i = wanted.length; i--;) if (bare.at(wanted[i].x, wanted[i].z).some((ring) => pointInRing(wanted[i].x, wanted[i].z, ring))) wanted.splice(i, 1);
   // Real storefronts choose first, offices and clinics take what is left.
-  const late = (t) => (t !== 'tryck' && ['office', 'gym', 'waiting'].includes(TYPES[t].front) ? 1 : 0); // a print shop has an office behind the glass, but is a shop
+  const late = (t) => (!['tryck', 'resa'].includes(t) && ['office', 'gym', 'waiting'].includes(TYPES[t].front) ? 1 : 0); // print shops and travel agencies have an office behind the glass, but are shops
   wanted.sort((a, b) => late(a.type) - late(b.type) || a.i - b.i);
   yield;
 
