@@ -9,6 +9,7 @@ export const HEADROOM = 2.4;  // m from the floor to the ceiling
 export const STREET_HEADROOM = 3.6; // m, the same for cars and vans
 const ROOF = 0.45; // m from the ceiling up to the road above: the sheet of the ground lies up to 0.37 below a street, and must not show inside
 const SLOPES = [0.06, 0.08, 0.1, 0.12, 0.15]; // of the way up: the first that comes up before the next street, and within REACH
+const SOIL = 0.6; // m more on the roof where a street goes into a hillside: between its corners the ground dips a little
 const REACH = 60, STEP = 0.5; // m
 const BED = 2; // m: half a track's bed
 const MORE = 14; // m that a tunnel may be longer than drawn, to come out from under a street
@@ -20,10 +21,10 @@ const WALL = 0.5; // m beside a sunk path: the wall and a little air
 const LEVEL = 8; // m: two paths that far from a mouth, give or take, are about as deep there
 const DRIVEN = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service']);
 const ON_FOOT = new Set(['cycleway', 'path', 'footway', 'pedestrian']);
-/** What is dug. on: the streets or paths that lead there. edge: m between the edge of a street above and the front of the tunnel, whose beam is a metre thick. slopes: for a street a short way up between walls is better than a gentle one. joins: they end beside each other too, not only at a common point. hill: also where no road lies above. as: what their runs are called. */
+/** What is dug: streets first, so that a cycle path in the same underpass finds the street beside it out of its way. on: the streets or paths that lead there. edge: m between the edge of a street above and the front of the tunnel, whose beam is a metre thick. slopes: for a street a short way up between walls is better than a gentle one. joins: they end beside each other too, not only at a common point. hill: also where no road lies above. as: what their runs are called. */
 const KINDS = [
+  { on: new Set(['secondary', 'tertiary', 'unclassified', 'residential', 'living_street']), head: STREET_HEADROOM, edge: 0.5, slopes: SLOPES.slice(2), joins: false, hill: true, as: { street: true } }, // on: as in pipeline/underpasses.py
   { on: ON_FOOT, head: HEADROOM, edge: 1.2, slopes: SLOPES, joins: true, hill: false, as: { path: true } },
-  { on: new Set(['secondary', 'tertiary', 'unclassified', 'residential', 'living_street']), head: STREET_HEADROOM, edge: 0.5, slopes: SLOPES.slice(2), joins: false, hill: true, as: { street: true } }, // as in pipeline/underpasses.py
 ];
 const turned = (p) => { const q = []; for (let i = p.length - 2; i >= 0; i -= 2) q.push(p[i], p[i + 1]); return q; };
 const steps = (len) => Array.from({ length: Math.ceil(len / STEP) + 1 }, (_, i) => Math.min(len, i * STEP));
@@ -173,12 +174,12 @@ function dig(segments, { ground, owns = () => false, length, cut, sample }, kind
   for (const { s, drawn, decks, more } of long) {
     const len = length(s), [a, b] = s.fl, reach = [0, s.p.length - 2].map((i) => ways(key(s.p, i), 0));
     const at = (m) => Math.min(...across(s.p, roadWidth(s) / 2 + PIT, m, len).map(([x, z]) => ground(x, z))); // the lowest ground across the path there
-    const measured = (m) => (a + (b - a) * Math.max(0, Math.min(1, (m - more[0]) / drawn))) / 10, hill = (m) => kind.hill && at(m) >= measured(m) + room;
+    const measured = (m) => (a + (b - a) * Math.max(0, Math.min(1, (m - more[0]) / drawn))) / 10, hill = (m) => kind.hill && at(m) >= measured(m) + room + SOIL;
     if (more.includes(null) || !steps(len).some((m) => below(s, m, len, 0, decks) || hill(m))) { giveUp(s, more); continue; }
     const covering = steps(len).filter((m) => hill(m) || below(s, m, len, kind.edge, decks) || blocked(across(s.p, roadWidth(s) / 2 + PIT, m, len), 0, reach[m < len / 2 ? 0 : 1], s));
     let from = covering[0], to = covering.at(-1);
     const lower = Math.max(0, ...covering.map((m) => measured(m) + room - at(m))); // our ground is not everywhere as high as the road is
-    const floor = (m) => measured(m) - lower, covered = (m) => at(m) >= floor(m) + room - 0.01;
+    const floor = (m) => measured(m) - lower, covered = (m) => at(m) >= floor(m) + room + (kind.hill ? SOIL : -0.01);
     while (from > 0 && covered(from - STEP)) from = Math.max(0, from - STEP);
     while (to < len && covered(to + STEP)) to = Math.min(len, to + STEP);
     plans.push({ s, more, len, from, to, floor, lower, ups: [[0, from], [s.p.length - 2, len - to]].map(([i, gone], e) => ({ ways: ways(key(s.p, i), gone), gone, y: floor(e ? to : from) })) });
@@ -206,7 +207,7 @@ function dig(segments, { ground, owns = () => false, length, cut, sample }, kind
       let m = 0;
       for (; m < w.len; m += STEP) {
         const k = w.first ? m : w.len - m;
-        if (ground(...along(w.s.p, k)) <= y + slope * (w.d + m) + 0.02) break;
+        if (Math.max(...across(w.s.p, kind.hill ? roadWidth(w.s) / 2 : 0, k, w.len).map(([x, z]) => ground(x, z))) <= y + slope * (w.d + m) + (kind.hill ? 0.08 : 0.02)) break; // a street up to both edges
         if (below(w.s, k, w.len, PIT - KERB, false) || blocked(across(w.s.p, roadWidth(w.s) / 2 + PIT, k, w.len), w.d + m, list, w.s)) return null;
       }
       if (w.d + m > REACH) return null;
