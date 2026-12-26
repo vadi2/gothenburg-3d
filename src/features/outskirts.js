@@ -2,8 +2,8 @@
 // The city is cut out along a straight line; this ring (pipeline/build_outskirts.py) is only ever seen from some way off, so a
 // house is a box with a roof and windows drawn by its shader, a tree is a trunk and a crown, and streets are plain ribbons
 // (the smallest only pixels in a map of the ground, but for those close to the edge). Hedges are kept as streets are.
-// The trees up to BY_MAP, in GARDENS and near real houses are only sown here: trees.js plants them with its own models. All others
-// get those too as soon as the player comes near: trees/out-there.js.
+// Woods are sown; the trees outside them stand where they really do (trees/singles.js). Up to BY_MAP, in GARDENS and near real houses
+// trees.js plants them with its own models. All others get those too as soon as the player comes near: trees/out-there.js.
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
 import { inReal, REAL, STREETS } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
@@ -102,6 +102,7 @@ async function build(ctx, { add, pause: rest }) {
   // Steps are small; only rest once a few of them have taken as long as a frame may lose.
   let since = performance.now();
   const pause = async () => { if (performance.now() - since > STINT) { await rest(); since = performance.now(); } };
+  const listed = singleTrees().catch((e) => { console.warn('far-trees.bin, for the trees outside the city:', e.message); return []; });
   const res = await fetch(`${import.meta.env.BASE_URL}data/outskirts.bin`, { priority: 'low' });
   if (!res.ok) throw new Error(`data/outskirts.bin: ${res.status}`);
   const data = read(await inflate(await res.arrayBuffer()));
@@ -132,7 +133,7 @@ async function build(ctx, { add, pause: rest }) {
   const beside = (x, z) => byHomes(x, z) || inGrid(x, z) && (out(x, z) < BY_MAP || byGardens(x, z) || REAL.some(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)) < BY_MAP));
   const groundAt = (x, z) => (inGrid(x, z) ? undefined : drawnAt(x, z)); // where the city's terrain does not reach
   ctx.edgeTrees = [];
-  const singles = await singleTrees().catch((e) => { console.warn(e.message); return []; });
+  const singles = await listed;
   await plantSingles(ctx, singles, cellAt, beside, groundAt, onTrack, pause);
   await sowTrees(ctx, data, cellAt, out, beside, groundAt, kept, gapsBetween(singles), pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
@@ -196,7 +197,7 @@ async function build(ctx, { add, pause: rest }) {
   };
   choose();
   await add(group);
-  // Near the player the woods get the trees of the city.
+  // Near the player the trees of the city take their place.
   const taken = await takenAt(data, cells, out, pause), { x0, z0, pixel, width, height } = data, kindAt = (x, z) => { const c = Math.floor((x - x0) / pixel), r = Math.floor((z - z0) / pixel); return c < 0 || r < 0 || c >= width || r >= height ? 0 : data.ground[r * width + c]; };
   ctx.onUpdate(plantOnApproach(ctx, drawn.filter((d) => d.leafy).map(({ mesh, near }) => ({ mesh, spruce: near === shapes.spruce })), {
     step: (x, z) => ((kindAt(x, z) & 7) === WOOD ? limits.spacing.find(([m]) => out(x, z) < m)[1] : 0), close: limits.spacing[0][1], groundAt,
@@ -268,8 +269,9 @@ async function plantSingles(ctx, list, cellAt, beside, groundAt, onTrack, pause)
     if (i % 1000 === 999) await pause();
     const { x, z, needle } = t, tall = heightOf(t, chance()), luck = chance(), turn = chance() * 6.28;
     if (onTrack?.(x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building')) continue; // felled since for that house
+    if (!t.surveyed && isClear(x, z)) continue;
     const real = beside(x, z), tree = [x, z, Math.max(3, tall * 0.7) * (needle ? 0.62 : 1), tall, needle ? 1 : 0, luck, turn];
-    if (real) ctx.edgeTrees.push([...tree, groundAt(x, z), true]); else if (!onStreet(ctx, x, z)) cellAt(x, z)[needle ? 'spruce' : 'broad'].push(tree);
+    if (real) ctx.edgeTrees.push([...tree, groundAt(x, z), t.surveyed]); else if (!onStreet(ctx, x, z)) cellAt(x, z)[needle ? 'spruce' : 'broad'].push(tree);
   }
 }
 
@@ -285,7 +287,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     if (amongCars(ctx, x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building')) return; // houses of the city stand out here too
     const real = beside(x, z); // one can ride into it: not on the last metres of the city's roads, nor in its water
     if (real && (byRoad(ctx, x, z) || ctx.blockedAt(x, z)?.kind === 'water')) return;
-    if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)) { if (real) ctx.edgeTrees.push([...tree, groundAt(x, z)]); else cellAt(x, z)[spruce ? 'spruce' : 'broad'].push(tree); } // far-yards.js, the tracks, car parks and what outskirts-clear.js lists. After the last random(): all other trees stay where they are
+    if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)) { if (real) ctx.edgeTrees.push([...tree, groundAt(x, z)]); else cellAt(x, z)[spruce ? 'spruce' : 'broad'].push(tree); } // far-yards.js, the tracks, car parks and what outskirts-clear.js lists.
   };
   for (let r = 0; r < height; r++) {
     const z = z0 + (r + 0.5) * pixel;
@@ -313,7 +315,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
 
 /** Gives a function: does any street, path, hedge or bed out there cover this spot or come within 0.8 m, or a house that is too far out to be a wall? */
 export async function takenAt(data, cells, out, pause) {
-  const lines = new Grid(40), houses = new Grid(40), ends = [], rounds = []; // the grids hold places in these two long lists: see Table
+  const lines = new Grid(40), houses = new Grid(40), ends = [], boxes = []; // the grids hold places in these two long lists: see Table
   for (const [s, kind, points] of mappedLines(data)) {
     if (s % 200 === 199) await pause();
     const r = data.widths[kind] / 2 + 0.8;
@@ -328,10 +330,17 @@ export async function takenAt(data, cells, out, pause) {
   }
   for (const { pitched, flat, tanks } of cells.values()) {
     await pause();
-    for (const [x, z, long, , , , , short] of [pitched, flat, tanks].flat()) if (out(x, z) >= SOLID) { const r = Math.hypot(long, short) / 2 + CLEAR; houses.insert(rounds.length, x - r, z - r, x + r, z + r); rounds.push(x, z, r); }
+    for (const [x, z, long, , , , turn, short] of [pitched, flat, tanks].flat()) if (out(x, z) >= SOLID) {
+      const r = Math.hypot(long, short) / 2 + CLEAR;
+      houses.insert(boxes.length, x - r, z - r, x + r, z + r);
+      boxes.push(x, z, Math.cos(turn), Math.sin(turn), long / 2 + CLEAR, short / 2 + CLEAR);
+    }
   }
-  const l = Float32Array.from(ends), h = Float32Array.from(rounds);
-  return (x, z) => lines.at(x, z).some((i) => distSqToSegment(x, z, l[i], l[i + 1], l[i + 2], l[i + 3]) < l[i + 4] ** 2) || houses.at(x, z).some((i) => Math.hypot(h[i] - x, h[i + 1] - z) < h[i + 2]);
+  const l = Float32Array.from(ends), h = Float32Array.from(boxes);
+  return (x, z) => lines.at(x, z).some((i) => distSqToSegment(x, z, l[i], l[i + 1], l[i + 2], l[i + 3]) < l[i + 4] ** 2) || houses.at(x, z).some((i) => {
+    const u = x - h[i], v = z - h[i + 1], c = h[i + 2], s = h[i + 3];
+    return Math.abs(u * c - v * s) < h[i + 4] && Math.abs(u * s + v * c) < h[i + 5];
+  });
 }
 
 /** Is a place on the height grid of the city, and how high is the ground drawn there or on the land around? The city's grid has finer relief than its `h`. */

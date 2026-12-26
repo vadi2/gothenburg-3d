@@ -7,11 +7,12 @@ Sources: the survey of Göteborgs Stad (Baskarta, CC0) for where they stand and 
 Partille are not in it, nor are most trees in gardens. The canopy height maps of canopy.py (CC BY 4.0) for those, one under the top of each
 crown that belongs to no surveyed tree, and for how tall all of them are.
 Trees on the ground that outskirts.bin calls a wood are left out: outskirts.js fills those up itself.
+The game draws streets, paths and hedges out there up to 3 m from where they are, and houses as boxes. A tree in one of them is put beside it, or left out.
 
 Output: gzip of u32le count, then four arrays of varints: x and z in half metres, as zigzag steps from the tree before, south to north in bands of
 BAND m; the height in m (0: too low to be seen from space); 0 for a surveyed tree with leaves, 1 for a surveyed conifer, 2 for one only seen from space.
 """
-import gzip, json, pathlib, sys
+import gzip, json, pathlib, re, sys
 
 import numpy as np
 import shapely
@@ -30,7 +31,10 @@ CROWN = 2                               # m round a trunk, where its height is l
 STRIPS = ("east", "southwest")          # of beyond_edge.py: beyond_edge_green.py plants these
 WOOD, WATER = 1, 4                      # as in KINDS of build_outskirts.py
 WALL = 1                                # m round a house: a crown seen there is the house, or hangs over it
+ALWAYS = (0, 1, 11, 12)                 # of STREETS in build_outskirts.py: motorways, trunk roads, hedges and beds, which are drawn everywhere
 VERGE = 7                               # m: a top over a street, this near to a surveyed tree, is the edge of its crown, as in crowns.py
+KERB, TRUNK = 0.9, 1.3                  # m that a trunk stands clear of streets and of walls: 0.1 m more than outskirts.js asks for, as places are rounded
+ASIDE = 3                               # m that a tree may be moved
 
 
 def varints(values):
@@ -48,7 +52,7 @@ def zigzag(values):
 
 
 def ground(path):
-    """Of outskirts.bin: its header, the kinds of ground, and the outlines of the houses, m, y north up."""
+    """Of outskirts.bin: its header, the kinds of ground, the outlines of the houses, and those of streets, paths and hedges with KERB, m, y north up."""
     raw = gzip.decompress(path.read_bytes())
     at = raw.index(b"\n") + 1
     head = json.loads(raw[:at])
@@ -60,25 +64,74 @@ def ground(path):
     a = turn / 256 * np.pi
     along, across = np.c_[np.cos(a), np.sin(a)] * (long * unit / 2)[:, None], np.c_[-np.sin(a), np.cos(a)] * (short * unit / 2)[:, None]
     corners = np.c_[x, -z][:, None] + np.stack([along + across, along - across, -along - across, across - along], 1)
-    return head, kind, shapely.polygons(corners)
+    m, s = head["points"], head["streets"]
+    at += kind.size + 9 * n
+    sort, count = np.frombuffer(raw, np.uint8, 2 * s, at).reshape(2, s) & np.array([[15], [255]], np.uint8)
+    low = np.frombuffer(raw, np.uint8, 4 * m, at + 2 * s).reshape(4, m).astype(int)
+    step = low[[0, 2]] + low[[1, 3]] * 256
+    way = np.cumsum(step >> 1 ^ -(step & 1), 1) & 65535
+    lines = np.split(np.c_[head["x0"] + way[0] * unit, -(head["z0"] + way[1] * unit)], np.cumsum(count.astype(int))[:-1])
+    real = real_strips()
+    lines = [(shapely.LineString(p) if k in ALWAYS else shapely.LineString(p).difference(real)).buffer(head["widths"][k] / 2 + KERB) for p, k in zip(lines, sort) if len(p) > 1]
+    return head, kind, shapely.polygons(corners), lines
+
+
+def of_game(name, pattern):
+    """What the first group of a pattern is in a file of src/core."""
+    return re.search(pattern, (pathlib.Path(__file__).resolve().parents[1] / "src/core" / name).read_text(), re.S)[1]
+
+
+def real_strips():
+    """The strips where the game draws the streets of roads.json, not those of outskirts.bin."""
+    listed = of_game("beyond-edge.js", r"STREETS = (\[.*?\]);")
+    return shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in json.loads(listed)])
+
+
+def real_streets(out):
+    """Those streets, as wide as outskirts.js keeps them clear of trees: with a pavement."""
+    ways = [s for s in json.loads((out / "roads.json").read_text())["segments"] if s["t"] == "road" and not s.get("tu") and len(s["p"]) > 3]
+    lines = np.array([shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in ways])
+    usual = {k: float(w) for k, w in re.findall(r"(\w+): ([\d.]+)", of_game("road-width.js", r"ROAD_WIDTH = {(.*?)}"))}
+    wide = np.array([s["w"] / 10 if s.get("w") else usual.get(s["c"], 4) for s in ways])
+    near = shapely.intersects(real_strips(), lines)
+    return list(shapely.buffer(lines[near], (wide / 2 + np.where(wide < 4.5, 0.6, 2.3))[near]))
 
 
 def houses(out, boxes):
-    """Those boxes, and the real houses beyond the edge."""
+    """The real houses, and the boxes where there is none: the others are not drawn."""
     listed = [b["r"][0] for f in ("buildings", "far-houses") for b in json.loads((out / f"{f}.json").read_text())["buildings"]]
-    return shapely.STRtree([*boxes, *(shapely.make_valid(shapely.Polygon(np.reshape(r, (-1, 2)) / 10)) for r in listed if len(r) > 6)])
+    real = [shapely.make_valid(shapely.Polygon(np.reshape(r, (-1, 2)) / 10)) for r in listed if len(r) > 6]
+    return [*real, *np.delete(boxes, np.unique(shapely.STRtree(boxes).query(real, predicate="intersects")[1]))]
+
+
+def aside(p, walls, lines):
+    """Each place, or the nearest one beside it that is clear of walls and streets; and whether there is one."""
+    walls, lines = shapely.STRtree(walls), shapely.STRtree(lines)
+    p, left = np.rint(p * 2) / 2, np.arange(len(p))
+    turns = np.arange(8) * np.pi / 4
+    for dx, dy in [(0, 0)] + [(r * np.cos(a), r * np.sin(a)) for r in range(1, ASIDE + 1) for a in turns]:
+        q = np.rint((p[left] + (dx, dy)) * 2) / 2
+        at = shapely.points(q)
+        shut = np.zeros(len(q), bool)
+        shut[walls.query(at, "dwithin", TRUNK)[0]] = shut[lines.query(at, "intersects")[0]] = True
+        p[left[~shut]] = q[~shut]
+        left = left[shut]
+    good = np.ones(len(p), bool)
+    good[left] = False
+    return p, good
 
 
 def main(raw="data-raw", out="public/data"):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
     tree, needle = crowns.surveyed(raw)
-    head, kind, boxes = ground(out / "outskirts.bin")
+    head, kind, boxes, lines = ground(out / "outskirts.bin")
     at = lambda p: kind[((-p[:, 1] - head["z0"]) // head["pixel"]).astype(int).clip(0, head["height"] - 1), ((p[:, 0] - head["x0"]) // head["pixel"]).astype(int).clip(0, head["width"] - 1)]
     planted = shapely.union_all([CLIP, *(shapely.box(*beyond_edge.STRIPS[s][0]) for s in STRIPS)]).buffer(1.5, join_style="mitre")  # what is rounded over its edge
     field = shapely.box(head["x0"], -head["z0"] - head["height"] * head["pixel"], head["x0"] + head["width"] * head["pixel"], -head["z0"])
     wanted = lambda p: shapely.contains_xy(field, p) & ~shapely.contains_xy(planted, p) & (at(p) & 7 != WOOD)
     walls = houses(out, boxes)
-    built = lambda p, room: np.isin(np.arange(len(p)), walls.query(shapely.points(p), "dwithin", room)[0])
+    known = shapely.STRtree(walls)
+    built = lambda p, room: np.isin(np.arange(len(p)), known.query(shapely.points(p), "dwithin", room)[0])
 
     tall = canopy.heights(raw, WEST, NORTH, SIZE, ORIGIN, M_LON, M_LAT, Remote, "heights-around")
     here = shapely.contains_xy(field, tree)
@@ -90,6 +143,11 @@ def main(raw="data-raw", out="public/data"):
     print(f"{len(tree)} surveyed trees, {len(tops)} more seen from space")
     tree, sort = np.r_[tree, tops], np.r_[sort, np.full(len(tops), 2)]
     high = ndimage.maximum_filter(tall, 2 * CROWN + 1)[(NORTH - tree[:, 1]).astype(int), (tree[:, 0] - WEST).astype(int)]
+    spot, good = aside(tree, walls, lines + real_streets(out))
+    good &= wanted(spot)
+    good[good] = np.isin(np.arange(good.sum()), np.unique(spot[good], axis=0, return_index=True)[1])  # a few are listed twice
+    print(f"{(np.hypot(*(spot - tree).T) > 0.5)[good].sum()} put beside a street or wall, {(~good).sum()} left out")
+    tree, sort, high = spot[good], sort[good], high[good]
     x, z = np.rint(tree[:, 0] * 2).astype(int), np.rint(-tree[:, 1] * 2).astype(int)
     order = np.lexsort((x, z // (BAND * 2)))
     x, z, high, sort = x[order], z[order], high[order], sort[order]

@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';
-import { inReal } from '../src/core/beyond-edge.js';
+import { inReal, STREETS } from '../src/core/beyond-edge.js';
 import { flatToXZArray, pointInRing } from '../src/core/geo.js';
 import { heightField } from '../src/core/height-field.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
@@ -65,7 +65,9 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
   for (let i = 0; i < N; i++) { const [x, z] = at(i); lumps.setMatrixAt(i, new THREE.Matrix4().makeScale(12, 10, 12).setPosition(x, 0, z)); }
   lumps.boundingSphere = new THREE.Sphere(new THREE.Vector3(300, 0, 300), 430);
   const t0 = performance.now(), taken = await takenAt(data, new Map([[0, { pitched: [[9000, 0, 12, 4, 0, 0, 0, 8], [3800, 0, 12, 4, 0, 0, 0, 8]], flat: [], tanks: [] }]]), out, async () => {}), spent = performance.now() - t0;
-  check(taken(9000, 3) && !taken(9000, 40), 'a house that is too far out to be a wall is known as one');
+  check(taken(9000, 3) && taken(9006.5, 0) && !taken(9000, 6) && !taken(9000, 40), 'a house that is too far out to be a wall is known as one, in its own shape');
+  const turned = await takenAt({ ...data, streets: 0 }, new Map([[0, { pitched: [[9000, 0, 60, 4, 0, 0, Math.PI / 6, 10]], flat: [], tanks: [] }]]), out, async () => {});
+  check(turned(9000 + 28 * Math.cos(Math.PI / 6), -28 * Math.sin(Math.PI / 6)) && !turned(9000 + 28 * Math.cos(Math.PI / 6), 28 * Math.sin(Math.PI / 6)), 'and turned as it is drawn');
   let onLine = 0, middles = 0; // of the mapped streets, wherever they are
   for (let s = 0, first = 0; s < data.streets; first += data.way.count[s++]) for (let i = 1; i < data.way.count[s]; i++) {
     const [x, z] = [[data.way.x, data.x0], [data.way.z, data.z0]].map(([v, from]) => from + (v[first + i - 1] + v[first + i]) / 2 * data.unit);
@@ -100,6 +102,11 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
   check(within(-4390, 5590, -4310, 5650).length >= 40, `the square by the ball court south-west of Grimmered has its trees (${within(-4390, 5590, -4310, 5650).length})`);
   const wood = list.filter((t) => { const c = Math.floor((t.x - data.x0) / data.pixel), r = Math.floor((t.z - data.z0) / data.pixel); return (data.ground[r * data.width + c] & 7) === 1; });
   check(wood.length < list.length * 0.001, `none in a wood, which is filled up anyway (${wood.length})`); // rounding to half a metre
+  const streets = await takenAt(data, new Map(), out, async () => {}), shut = list.filter((t) => streets(t.x, t.z) && !STREETS.some(([x0, z0, x1, z1]) => t.x >= x0 && t.x <= x1 && t.z >= z0 && t.z <= z1));
+  check(!shut.length, `none in a street, path or hedge as they are drawn there${shut.slice(0, 5).map((t) => ` ${t.x},${t.z}`)} (if some: run pipeline/far_trees.py again)`);
+  let told = '';
+  try { readTrees(new TextEncoder().encode('<!DOCTYPE html><title>Not here</title>').buffer); } catch (e) { told = e.message; }
+  check(told, 'a server that answers with its start page is found out');
   const houses = [...readLayer('buildings').buildings, ...json('far-houses.json').buildings].map((b) => b.r[0].map((v, i) => (i % 2 ? -v : v) / 10)).filter((r) => out(r[0], r[1]) > 0), at = new Map();
   for (const t of list) { const k = `${Math.floor(t.x / 50)} ${Math.floor(t.z / 50)}`; if (!at.has(k)) at.set(k, []); at.get(k).push(t); }
   const inside = houses.reduce((n, r) => {

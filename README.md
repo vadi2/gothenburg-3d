@@ -127,6 +127,7 @@ python3 -I pipeline/entrances.py data-raw                    # doors that OpenSt
 python3 -I pipeline/yards_east.py public/data               # gardens and school yards in Överås and Kärralund; after build_terrain.py and car_park_ground.py
 python3 -I pipeline/gravel_tone.py data-raw public/data      # which gravel yards are grey, from the city's aerial photo of 2025; after every script that lays gravel
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
+python3 -I pipeline/far_trees.py data-raw public/data        # the trees out there that stand outside woods, from the city's survey and seen from space; after every script that changes houses beyond the edge too
 ```
 The game loads small binary copies (`public/data/*.bin`); `npm run build` and `npm run dev` make those of the map layers when they start, with `pipeline/pack.py`.
 

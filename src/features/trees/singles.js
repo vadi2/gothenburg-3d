@@ -9,6 +9,7 @@ const PARK = [45, 4];   // m, trees: where so many surveyed ones stand so near, 
 /** The file, inflated -> [{ x, z, high (m, 0 if not known), needle, surveyed }]. */
 export function readTrees(buffer) {
   const bytes = new Uint8Array(buffer), n = new DataView(buffer).getUint32(0, true);
+  if (n > bytes.length / 4) throw new Error('not a list of trees'); // four bytes each at least
   let at = 4;
   const next = () => { let v = 0, shift = 0, b; do { b = bytes[at++]; v |= (b & 127) << shift; shift += 7; } while (b > 127); return v; };
   const steps = () => { let v = 0; return Array.from({ length: n }, () => { const s = next(); return (v += s >>> 1 ^ -(s & 1)) / 2; }); };
@@ -17,8 +18,8 @@ export function readTrees(buffer) {
 }
 
 export async function singleTrees() {
-  const res = await fetch(`${import.meta.env.BASE_URL}data/far-trees.bin`, { priority: 'low' });
-  if (!res.ok) throw new Error(`data/far-trees.bin: ${res.status}`);
+  const res = await fetch(`${import.meta.env.BASE_URL}data/far-trees.bin`, { priority: 'low', signal: AbortSignal.timeout(60000) });
+  if (!res.ok) throw new Error(res.status);
   return readTrees(await inflate(await res.arrayBuffer()));
 }
 
