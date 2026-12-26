@@ -56,14 +56,16 @@ function heading(p, i, step) {
   return Math.atan2(p[j + 1] - p[i + 1], p[j] - p[i]);
 }
 const oneWay = (s) => !!s.ow || s.c === 'motorway' || s.c === 'trunk' || isRamp(s);
-/** Can a bus coming in one of these directions drive on in one of those? */
-const goesOn = (from, to) => from.some((a) => to.some((b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < SHARPEST));
+/** The ways a bus takes: small streets (no `good`) only where there is nothing else, as chooseNext in features/traffic.js has it. */
+const taken = (ways) => (ways.some((w) => w.good) ? ways.filter((w) => w.good) : ways);
+/** Can a bus going in direction `way` come from one of these, or go on by one of them? */
+const goesOn = (way, ways) => taken(ways).some((w) => Math.abs(Math.atan2(Math.sin(way - w.way), Math.cos(way - w.way))) < SHARPEST);
 
 /**
- * segments: the roads layer; drives(s): do cars or buses drive on this street anyway?
+ * segments: the roads layer; drives(s): do cars or buses drive on this street anyway? goodFor(s): do buses drive on it by choice?
  * Returns a function: the lines of street s for the lane network, or null for one that isn't in it.
  */
-export function* busways(segments, drives) {
+export function* busways(segments, drives, goodFor) {
   const own = segments.filter(forBuses), points = new Map(); // how many of them have this point
   for (const { p } of own) for (let i = 0; i < p.length; i += 2) { const k = key(p, i); points.set(k, (points.get(k) ?? 0) + 1); }
   const joints = new Set(), others = new Map(); // others: which ways one comes from and goes on by the streets that are driven on anyway
@@ -77,9 +79,9 @@ export function* busways(segments, drives) {
       joints.add(k);
       if (s.no && s.no !== ONLY_BUSES) continue;
       if (!others.has(k)) others.set(k, { come: [], go: [] });
-      const { come, go } = others.get(k), before = i > 0, after = i < p.length - 2;
-      if (!oneWay(s) || s.ow !== 2) { if (before) come.push(heading(p, i, -2) + Math.PI); if (after) go.push(heading(p, i, 2)); }
-      if (!oneWay(s) || s.ow === 2) { if (after) come.push(heading(p, i, 2) + Math.PI); if (before) go.push(heading(p, i, -2)); }
+      const { come, go } = others.get(k), good = goodFor(s), at = (list, way) => list.push({ way, good }), before = i > 0, after = i < p.length - 2;
+      if (!oneWay(s) || s.ow !== 2) { if (before) at(come, heading(p, i, -2) + Math.PI); if (after) at(go, heading(p, i, 2)); }
+      if (!oneWay(s) || s.ow === 2) { if (after) at(come, heading(p, i, 2) + Math.PI); if (before) at(go, heading(p, i, -2)); }
     }
   }
   for (const [k, many] of points) if (many > 1) joints.add(k);
@@ -95,9 +97,9 @@ export function* busways(segments, drives) {
   for (let before = -1; before !== pieces.length;) {
     before = pieces.length;
     const at = new Map();
-    for (const q of pieces) for (const w of q.ways) for (const [k, what] of [[w.from, 'go'], [w.to, 'come']]) { if (!at.has(k)) at.set(k, { come: [], go: [] }); at.get(k)[what].push({ q, way: w[what] }); }
-    const ways = (k, what, q) => [...(others.get(k) ?? none)[what], ...at.get(k)[what].filter((o) => o.q !== q).map((o) => o.way)];
-    pieces = pieces.filter((q) => q.ways.every((w) => goesOn([w.come], ways(w.to, 'go', q)) && goesOn(ways(w.from, 'come', q), [w.go])));
+    for (const q of pieces) for (const w of q.ways) for (const [k, what] of [[w.from, 'go'], [w.to, 'come']]) { if (!at.has(k)) at.set(k, { come: [], go: [] }); at.get(k)[what].push({ q, way: w[what], good: true }); }
+    const ways = (k, what, q) => [...(others.get(k) ?? none)[what], ...at.get(k)[what].filter((o) => o.q !== q)];
+    pieces = pieces.filter((q) => q.ways.every((w) => goesOn(w.come, ways(w.to, 'go', q)) && goesOn(w.go, ways(w.from, 'come', q))));
     const reached = new Set(others.keys());
     for (let size = -1; size !== reached.size;) { size = reached.size; for (const { ways: [{ from, to }] } of pieces) if (reached.has(from) || reached.has(to)) reached.add(from).add(to); }
     pieces = pieces.filter(({ ways: [w] }) => reached.has(w.from));

@@ -186,7 +186,8 @@ try {
     const spot = (l) => `${Math.round(l.to.x)} ${Math.round(l.to.z)}`, at = (l, s) => ctx.traffic.pointOnLane(l, Math.max(0, Math.min(l.length, s)), 0);
     const course = (l, s, t) => { const a = at(l, s), b = at(l, t); return Math.atan2(b.x - a.x, b.z - a.z); }; // over 12 m: the last points of a line may lie anyhow
     const turn = (l, o) => { const d = course(o, 0, 12) - course(l, l.length - 12, l.length); return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); };
-    const hairpins = ownLanes.filter((l) => !l.to.out.some((o) => o !== l.reverse && !o.busClosed && turn(l, o) < 2.7)).map(spot);
+    const onward = (l) => { const all = l.to.out.filter((o) => o !== l.reverse && !o.busClosed), good = all.filter((o) => o.cls.bus); return good.length ? good : all; }; // small streets only where there is nothing else
+    const hairpins = ownLanes.filter((l) => !onward(l).some((o) => turn(l, o) < 2.7)).map(spot);
     const joined = new Set(ownLanes.flatMap((l) => [l.from, l.to]).filter((n) => [...n.in, ...n.out].some((l) => l.seg.c !== 'service')));
     for (let size = -1; size !== joined.size;) { size = joined.size; for (const l of ownLanes) if (joined.has(l.from) || joined.has(l.to)) joined.add(l.from).add(l.to); }
     const islands = ownLanes.filter((l) => !joined.has(l.from)).map(spot);

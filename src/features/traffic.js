@@ -985,7 +985,8 @@ function* buildNetwork(segments, points, free, cyclePathAlong) {
     return n;
   };
   let count = 0;
-  const linesOf = yield* busways(segments, (s) => s.t === 'road' && (!s.tu || s.tube) && !!CLASS[s.c]); // tube: the first stretch of a tunnel (tunnel-mouths.js)
+  const linesOf = yield* busways(segments, (s) => s.t === 'road' && (!s.tu || s.tube) && !!CLASS[s.c],
+    (s) => s.no === ONLY_BUSES || !!CLASS[s.c].bus); // tube: the first stretch of a tunnel (tunnel-mouths.js)
   for (const s of segments) for (const p of linesOf(s) ?? []) {
     if (++count % 1000 === 0) yield;
     let xz = flatToXZArray(p);
@@ -1093,7 +1094,7 @@ function* buildNetwork(segments, points, free, cyclePathAlong) {
   yield;
   for (const n of nodes.values()) if (n.degree > 2) findSplits(n);
   yield;
-  for (const l of lanes) if (l.wide && !l.highway) { keepApart(l, laneGrid); if (++count % 20 === 0) yield; }
+  for (const l of lanes) if ((l.wide || l.cls === BUSWAY) && !l.highway) { keepApart(l, laneGrid); if (++count % 20 === 0) yield; }
   return { nodes, lanes, laneGrid };
 }
 
@@ -1474,20 +1475,29 @@ function splitAt(lane, s) {
 
 /**
  * The two halves of a street often lie closer together than their left lanes need. There the left lane moves over to its own
- * side of the middle between them. lane.apart: every APART metres, how far right of its middle vehicles must keep at least.
+ * side of the middle between them. So does a lane that lies half on the buses' own street, or that street half on it. lane.apart: every APART metres, how far right of its middle vehicles must keep at least.
  */
 const JOINT = 30;                       // m from the end of a busway
 const APART = 4, HALF_WIDE = 1.45; // half a bus and a hand's breadth
 function keepApart(lane, laneGrid) {
-  const n = Math.ceil(lane.length / APART) + 1, least = new Float32Array(n).fill(-Infinity), p = {};
+  const n = Math.ceil(lane.length / APART) + 1, least = new Float32Array(n).fill(-Infinity), p = {}, q = {};
   let any = false;
   for (let i = 0; i < n; i++) {
     pointOnLane(lane, i * APART, 0, p);
     const dir = Math.atan2(p.dx, p.dz);
     for (const o of laneGrid.near(p.x, p.z, 8)) {
-      if (o === lane || o.reverse || o.highway) continue;
+      const beside = (o.cls === BUSWAY) !== (lane.cls === BUSWAY); // buses on their own street, cars on the one next to it
+      if (o === lane || o.highway || (o.reverse && !beside)) continue;
       const h = projectOnLane(o, p.x, p.z);
       if (o.cls === BUSWAY && Math.min(h.s, o.length - h.s) < JOINT) continue; // it joins the street there or leaves it: that is a crossing, not its other half
+      if (beside && Math.abs(wrap(h.dir - dir)) < 0.5) { // the same way: the one on the right moves over
+        if (h.dist > 8 || (lane.cls === BUSWAY && Math.min(i * APART, lane.length - i * APART) < JOINT)) continue;
+        const across = (right) => { pointOnLane(o, h.s, right, q); return (q.z - p.z) * p.dx - (q.x - p.x) * p.dz; }; // m that o's vehicles are to our right
+        const need = Math.min(across(o.laneGap) + 2 * HALF_WIDE - 0.3, lane.half - 1.28); // no further than a bus fits onto the asphalt
+        if (across(0) < 0 && need > -lane.laneGap && need > least[i]) { least[i] = need; any = true; }
+        continue;
+      }
+      if (o.reverse) continue;
       if (h.right > 0.3 || h.dist > 8 || Math.abs(wrap(h.dir - dir)) < 2.6) continue; // not oncoming, or on our right
       const need = o.wide ? HALF_WIDE - h.dist / 2 : 2 * HALF_WIDE - h.dist; // a narrow half has its cars in the middle
       if (need > -lane.laneGap && need > least[i]) { least[i] = need; any = true; }
