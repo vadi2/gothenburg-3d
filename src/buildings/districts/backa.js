@@ -112,13 +112,13 @@ export function pinDecks(buildings, floors) {
   }
 }
 
-/** Bällskär's pairs of houses, their stores and what is built on to them, told by their size: the name of the look, or undefined. */
+/** Bällskär's pairs of houses and their stores, told by their size: the name of the look, or undefined. */
 function ballskarLook(b) {
   const r = b.r[0], [x, z] = boxMiddle(r);
-  if (x < 860 || x > 1003 || z < -3920 || z > -3560) return undefined;
+  if (x < 860 || x > 1003 || z < -3920 || z > -3560 || r.length !== 8) return undefined;
   const u = [r[2] - r[0], r[3] - r[1]], v = [r[4] - r[2], r[5] - r[3]], a = Math.hypot(...u) / 10, c = Math.hypot(...v) / 10, area = a * c, long = a > c ? u : v;
-  if (r.length === 8 && b.h > 50 && b.h < 62 && area > 120 && area < 170) return Math.abs(long[0]) > Math.abs(long[1]) ? 'backaPairSouth' : 'backaPairWest';
-  if (b.h < 32 && (b.c === 'garages' || ((!b.c || b.c === 'shed' || b.c === 'annexe') && area < 52))) return 'backaStore';
+  if (b.h > 50 && b.h < 62 && area > 120 && area < 170) return Math.abs(long[0]) > Math.abs(long[1]) ? 'backaPairSouth' : 'backaPairWest';
+  if (b.h < 32 && (b.c === 'garages' || ((!b.c || b.c === 'shed') && area < 52))) return 'backaStore';
   return undefined;
 }
 
