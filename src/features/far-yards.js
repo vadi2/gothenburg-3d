@@ -15,6 +15,7 @@ import { HILL_DECKS, HILL_PLAY, HILL_ROWS } from '../yards/far-yards-hill.js';
 import { GRAVEL as BARRACKS_GRAVEL, KVIBERG_ROWS, WORKS_ROWS, WORKS_THINGS } from '../yards/kviberg-yards.js';
 import { PAVED as KORTEDALA_PAVED, SITE, GRAVEL as KORTEDALA_GRAVEL, ROWS as KORTEDALA_ROWS, SQUARE_DECK, TOWER_ROWS, YARDS as KORTEDALA_YARDS } from '../yards/kortedala-yards.js';
 import { FIELDS as JARNBROTT_FIELDS } from '../yards/jarnbrott-allotments.js';
+import { FIELDS as TOFTA_FIELDS } from '../yards/tofta-allotments.js';
 import { FIELDS, GARDEN_GRAVEL, GARDEN_ROWS, GARDEN_YARDS } from '../yards/kortedala-allotments.js';
 import { GROUND_COURTS, GROUND_GRAVEL, GROUND_LINES, GROUND_PLAY, GROUND_ROWS, GROUND_THINGS, GROUND_YARDS } from '../yards/kviberg-grounds.js';
 import { BASIN, PATTERN, WALLS } from '../yards/kortedala-torg.js';
@@ -63,7 +64,7 @@ export default {
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
     const outlines = new Grid(40);
-    for (const rings of [...YARDS, ...STRIPS, ...GRAVEL, ...[...FIELDS, ...JARNBROTT_FIELDS].map((ring) => [ring]), ...[...COURTS, ...PAVED, SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
+    for (const rings of [...YARDS, ...STRIPS, ...GRAVEL, ...[...FIELDS, ...JARNBROTT_FIELDS, ...TOFTA_FIELDS].map((ring) => [ring]), ...[...COURTS, ...PAVED, SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
       const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))), { minx, minz, maxx, maxz } = ringBounds(xz);
       outlines.insert({ xz, holes }, minx, minz, maxx, maxz);
     }

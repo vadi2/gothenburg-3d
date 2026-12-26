@@ -21,6 +21,9 @@ export const STEEPLES = {
     tower: [-293.7, -907.7, 3.6, 28, 49], naves: [[-274.5, -909.4, 176, 17.5, 7.5], [-270.5, -910.5, 86, 14, 4.5]] },
   'Örgryte nya kyrka': { eaves: 12, wall: '#85604f', brick: 1, roof: '#6fa18f', cap: '#7f9f92', top: 'spire', turrets: 5,
     tower: [2291.3, -493.7, 4.4, 36, 59], naves: [[2296.8, -482, 67, 17, 8], [2299.5, -476.5, 155, 14, 5]] },
+  // Its tower's top: the length of its shadow in the aerial photos of 2023 and 2025
+  'Västra Frölunda kyrka': { eaves: 6, wall: '#b7b2a6', roof: '#666e6d', cap: '#74a898', top: 'spire', turrets: 0,
+    tower: [-2708.3, -6499.6, 3.4, 20, 40], naves: [[-2686.5, -6494.5, 12.4, 19.2, 8.85], [-2680.6, -6492.2, 102.4, 7.7, 2.8]] },
   'Sankt Pauli kyrka': { eaves: 12, roof: '#4b5056', cap: '#5c6064', top: 'spire', turrets: 0,
     tower: [2168, 793.9, 3.9, 30, 46], naves: [[2183.5, 797, 8, 16.5, 11.5]] },
   'Tyska kyrkan': { eaves: 11, roof: '#4b5056', cap: '#7f9f92', top: 'lantern', turrets: 0,
@@ -54,6 +57,21 @@ export function roofPlanes(shape, { cx, cy, ax, ay, hl, hw }, rise) {
 export function hipEnd({ cx, cy, ax, ay, hl, hw }, rise, at) {
   const s = rise / hw, e = (at[0] - cx) * ax + (at[1] - cy) * ay < 0 ? -s : s;
   return [-e * ax, -e * ay, s * hl + e * (ax * cx + ay * cy)];
+}
+
+/** Two slopes that meet in a ridge between two points, [x, y, height above the eaves] from the middle of the box round `outer`, and come down to the eaves at the corner farthest from it on each side. */
+export function foldedRoof(outer, [p, q]) {
+  const middle = (o) => { const list = outer.filter((_, i) => i % 2 === o); return (Math.min(...list) + Math.max(...list)) / 2; };
+  const x0 = p[0] + middle(0), y0 = p[1] + middle(1), ux = q[0] - p[0], uy = q[1] - p[1], len = ux * ux + uy * uy, rise = (q[2] - p[2]) / len;
+  return [1, -1].map((side) => {
+    let far = 0, fall = 0; // both across the ridge, in lengths of it
+    for (let i = 0; i < outer.length; i += 2) {
+      const dx = outer[i] - x0, dy = outer[i + 1] - y0, d = (side * (ux * dy - uy * dx)) / len;
+      if (d > far) { far = d; fall = (p[2] + rise * (ux * dx + uy * dy)) / d; }
+    }
+    const s = (side * fall) / len, a = rise * ux + s * uy, b = rise * uy - s * ux;
+    return [a, b, p[2] - a * x0 - b * y0];
+  });
 }
 
 export function roofAt(planes, x, y) {
