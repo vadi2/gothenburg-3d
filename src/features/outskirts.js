@@ -17,6 +17,7 @@ import { pavedGardens } from '../yards/paving.js';
 import { surveyedGround } from '../yards/surveyed-edges.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 import { isClear } from '../yards/outskirts-clear.js';
+import { far } from '../yards/far.js';
 import { LEAF } from './trees/close-up.js';
 import { plantOnApproach } from './trees/out-there.js';
 
@@ -845,3 +846,6 @@ function foldApron(terrain, { x0, z0, cols, rows, cell }) {
     if (some) { p.needsUpdate = true; geometry.computeBoundingSphere(); }
   }
 }
+
+// The places that have a file of their own, src/yards/far/<place>.js. New ones go there, not into the lists above
+for (const [list, name] of [[GONE, 'GONE'], [BUILT, 'BUILT'], [ACROSS, 'ACROSS'], [SURVEYED, 'SURVEYED'], [GARDENS, 'GARDENS']]) list.push(...far(name));
