@@ -11,9 +11,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9db8cf; fon
 #loading .bar { width: min(320px, 80vw); height: 4px; background: #33475a; border-radius: 2px; overflow: hidden; }
 #loading-bar { height: 100%; background: #ffd23e; transform: scaleX(0); transform-origin: 0 0; transition: transform .4s ease-out; }
 #loading-fact { margin: 18px 0 0; min-height: 3em; max-width: 34em; line-height: 1.5; color: #dfe4e8; }
-#loading-again { font: inherit; font-weight: 600; padding: 10px 22px; border: 0; background: #ffd23e; color: #0e1c28; cursor: pointer; }
+#trouble { max-width: 34em; }
+#trouble h1 { margin: 0 0 10px; font-size: 24px; line-height: 1.25; }
+#trouble p { margin: 0 0 22px; line-height: 1.5; color: #dfe4e8; }
+#trouble button { margin: 0 5px 10px; font: inherit; font-weight: 600; padding: 10px 22px; border: 0; background: #ffd23e; color: #0e1c28; cursor: pointer; }
 #loading-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#loading.failed .bar { display: none; }
+#trouble #trouble-lighter { background: #33475a; color: #fff; }
+#loading.failed > :not(.title, #trouble) { display: none; }
 #landing-note { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; padding: 10px 20px; background: var(--hud-bg); color: #fff; font-weight: 600; pointer-events: none; visibility: hidden; }
 #landing-note.shown { visibility: visible; transition: visibility 0s .4s; }
 @media (prefers-reduced-motion: reduce) { #loading, #loading-bar { transition: none; } }

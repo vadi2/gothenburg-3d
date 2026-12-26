@@ -61,6 +61,7 @@ import * as gamlaMasthugget from './gamla-masthugget.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as gamlestadenNorth from './gamlestaden-north.js';
 import * as kvibergWest from './kviberg-west.js';
+import * as marieholm from './marieholm.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as grimmered from './grimmered.js';
@@ -170,6 +171,7 @@ import * as arkivgatan from './arkivgatan.js';
 import * as aschebergsgatan from './aschebergsgatan.js';
 import * as viktoriagatan from './viktoriagatan.js';
 import * as vasaplatsen from './vasaplatsen.js';
+import * as kungshojd from './kungshojd.js';
 import * as foreningsgatan from './foreningsgatan.js';
 import * as fairHall from './fair-hall.js';
 import * as nackrosen from './nackrosen.js';
@@ -182,6 +184,7 @@ import * as biskopsgarden from './biskopsgarden.js';
 import * as mistralen from './mistralen.js';
 import * as lansmansgardenWest from './lansmansgarden-west.js';
 import * as biskopsgardenWest from './biskopsgarden-west.js';
+import * as worksWest from './works-west.js';
 import * as svarteMosse from './svarte-mosse.js';
 import * as banersgatan from './banersgatan.js';
 import * as koljan from './koljan.js';
@@ -254,12 +257,15 @@ import * as karralund from './karralund.js';
 import * as parkgatan from './parkgatan.js';
 import * as parkingWest from './parking-west.js';
 import * as parks from './parks.js';
+import * as railwayWorks from './railway-works.js';
+import * as railwayWorksNorth from './railway-works-north.js';
 import * as ringon from './ringon.js';
 import * as rosendal from './rosendal.js';
 import * as sahlgrenskaRoofs from './sahlgrenska-roofs.js';
 import * as sahlgrenskaSouth from './sahlgrenska-south.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
+import * as skalltorp from './skalltorp.js';
 import * as skar from './skar.js';
 import * as skarFloors from './skar-floors.js';
 import * as skarLate from './skar-late.js';
@@ -386,6 +392,7 @@ const DISTRICTS = [
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
   kvibergWest,
+  marieholm,
   gamlestadenNorth, // before grimmeredAnnexes and easternEstates too, for the same reasons
   utby, // before easternEstates, as kviberg
   kvibergTram, kvibergshusen, // before the next, for its sheds
@@ -413,6 +420,7 @@ const DISTRICTS = [
   biskopsgarden,
   mistralen,
   biskopsgardenWest, lansmansgardenWest,
+  worksWest,
   svarteMosse,
   rya, ryaNorth, ryaRefinery, ryaSewage, ryaTanks, ryaWest, ryaWorks,
   bifrost,
@@ -453,11 +461,12 @@ const DISTRICTS = [
   kiosks, cityHuts,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, foreningsgatan, fairHall,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, foreningsgatan, fairHall,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
   backa, sagengatan, backaTop, brunnsbo, brunnsboHills, brunnsboNorth,
+  railwayWorks, railwayWorksNorth, skalltorp,
   gulmarevagen, gulmarevagenNorth, tuveWorks, tuvevagenVillas, tuvevagenWorks, slattaDammNorth,
   tuveWest,
   sannegard,
