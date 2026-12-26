@@ -8,6 +8,7 @@ What: Ortofoto 2025 by Göteborgs Stad, CC0. Reddish and grey crushed stone diff
 metres wide are evened out: they are machines, huts, cars and heaps. Asphalt that is left on a site looks like grey stone in the photo and becomes that.
 Asphalt is told only where it is new, dark and wide.
 Goes into landuse.json as "bare", marked "yard": 4 for reddish and 5 for grey stone, and as "grass" and "asphalt", marked 4; by these marks the next run finds and replaces it, on the sites only.
+Blasted rock (ROCK, outlined by eye on that photo) is left out of the stone and goes into rocks.json, marked "site", where terrain.js draws it. Run this after build_rocks.py and crowns.py.
 Hillsides keep the rock and grass that terrain.js draws. Not in the districts of Team B (CLAUDE.md, "Two teams").
 """
 import json, pathlib, re, sys
@@ -33,6 +34,9 @@ TAR = -0.12, 0.28  # (red - blue) / brightness of new asphalt is below the first
 WARM = 0.045     # (red - blue) / brightness: reddish stone has 0.06 to 0.13, grey -0.04 to 0.03
 STRAW = 0.17     # and scrub before the leaves come out 0.2
 FINE, COARSE = 5, 14  # m over which the colour is averaged, to find grass and to tell stone from stone
+# m east and south: the knoll between Johannebergsgatan and the new house, and the one west of the site's road
+ROCK = [[888, 1125, 892, 1117, 906, 1103, 917, 1101, 926, 1103, 942, 1119, 947, 1130, 952, 1147, 951, 1159, 942, 1162, 933, 1157, 917, 1138, 906, 1127, 897, 1121],
+        [856, 1113, 869, 1102, 883, 1104, 881, 1122, 880, 1135, 882, 1143, 872, 1151, 861, 1144, 856, 1127]]
 DARK = 0.13      # shade, which tells nothing: the ground round it decides
 
 
@@ -135,6 +139,8 @@ def main(raw, data):
         if not walk and near(g := shapely.LineString(ring(s["p"])).buffer(half(s) + PAVEMENT if s["t"] == "road" else 2)):
             cut.append(g)
     free = free.difference(shapely.union_all(cut)).buffer(-0.5).buffer(0.5)
+    rock = shapely.union_all([shapely.Polygon(np.reshape(o, (-1, 2)) * (1, -1)) for o in ROCK]).intersection(free)
+    free = free.difference(rock)
     new, area = [], {}
     dm = lambda c: [int(v) for v in np.round(np.asarray(c.coords)[:-1] * 10).ravel()]
     for whole in shapely.get_parts(free):
@@ -147,6 +153,9 @@ def main(raw, data):
                 p = shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > 4])
                 new.append({"r": [dm(p.exterior), *(dm(h) for h in p.interiors)], "c": c if c in ("grass", "asphalt") else "bare", "yard": 5 if c == "grey" else 4})
                 area[c] = area.get(c, 0) + p.area / 1e4
+    rocks = load("rocks")
+    rocks["rocks"] = [o for o in rocks["rocks"] if not o.get("site")] + [{"r": [dm(p.simplify(0.3).exterior)], "site": 1} for p in shapely.get_parts(rock) if p.geom_type == "Polygon" and p.area > LEAST]
+    (data / "rocks.json").write_text(json.dumps(rocks, separators=(",", ":")))
     print(f"{sum(near(g) for g in sites)} sites, {len(new)} pieces: " + ", ".join(f"{c} {v:.1f} ha" for c, v in area.items()))
     land["landuse"] = in_place(land["landuse"], kept + new)
     pack.write_layer(data / "landuse.json", land)

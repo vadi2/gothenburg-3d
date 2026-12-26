@@ -129,8 +129,8 @@ export const BACKA_PLAY = [
   ['swings', 265.4, -3781.6, 0.2, 0.5, 2],
 ];
 
-/** The two parking decks on Litteraturgatan: their corners, how high above the sea the floor and the edge of the roof are in the base map, and the rows of bays on it. The northern one was empty when the photo was taken. */
+/** The two parking decks on Litteraturgatan: their corners, how high the floor is above the sea and the edge of the roof above the floor, as in the base map, and the rows of bays on it. The northern one was empty when the photo was taken. */
 export const BACKA_DECKS = [
-  { ring: [[364, -3877.2], [333.7, -3818], [349.8, -3809.8], [380.1, -3869]], floor: 26.3, top: 28.5, rows: [[365.2, -3872.7, 338.1, -3819.7, 25, 333, 0], [375.7, -3867.3, 348.6, -3814.3, 25, 333, 0]] },
-  { ring: [[472.3, -3452.9], [546.1, -3441.9], [548.8, -3459.3], [474.9, -3470.3]], floor: 33.9, top: 36.7, rows: [[476.2, -3455.4, 543.1, -3445.5, 28, 82, 45], [477.9, -3466.7, 544.8, -3456.8, 28, 82, 14]] },
+  { ring: [[364, -3877.2], [333.7, -3818], [349.8, -3809.8], [380.1, -3869]], floor: 26.3, high: 2.2, rows: [[365.2, -3872.7, 338.1, -3819.7, 25, 333, 0], [375.7, -3867.3, 348.6, -3814.3, 25, 333, 0]] },
+  { ring: [[472.3, -3452.9], [546.1, -3441.9], [548.8, -3459.3], [474.9, -3470.3]], floor: 33.9, high: 2.8, rows: [[476.2, -3455.4, 543.1, -3445.5, 28, 82, 45], [477.9, -3466.7, 544.8, -3456.8, 28, 82, 14]] },
 ];
