@@ -77,6 +77,8 @@ import * as hagenShops from './hagen-shops.js';
 import * as hagenCoast from './hagen-coast.js';
 import * as pavelundWest from './pavelund-west.js';
 import * as onnered from './onnered.js';
+import * as grimmeredAllotments from './grimmered-allotments.js';
+import * as grimmeredsBySheds from './grimmereds-by-sheds.js';
 import * as westernVillas from './western-villas.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
@@ -392,7 +394,8 @@ const DISTRICTS = [
   pavelundWest,
   onnered,
   savedalen, vallhamra, // before westernVillas
-  westernVillas, // likewise, and before grimmeredAnnexes
+  grimmeredAllotments, // before westernVillas
+  westernVillas, // after grimmered, and before grimmeredAnnexes
   lokattsbacken, // likewise, and before grimmeredAnnexes
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
@@ -408,6 +411,7 @@ const DISTRICTS = [
   tuveNorth, // before grimmeredAnnexes, for the shape of its annexes, and before easternEstates
   easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
   hisingenWestSheds, // as well
+  grimmeredsBySheds, // before it
   grimmeredAnnexes,
   grimmeredSolar,
   grimmeredEstates,
