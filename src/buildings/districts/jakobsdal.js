@@ -27,7 +27,7 @@ const HOUSES = [
 // What stands out of the fronts, by eye from the same photo, where the walls lean into it or a lid shows beyond the eaves: [x, z, side, [what, first window seen from the street, windows wide,
 // sheet of the bay, its lid]]. Bays are clad in copper, green or still brown, or painted in the colour of the roof. Walls with neither here may have some that the photo hides.
 const N = [-0.3, 0.95], E = [0.955, 0.3], S = [0.28, -0.96], W = [-0.97, -0.24]; // the blocks stand up to 6 degrees askew from these
-const GREEN = '#8fae9c', PATINA = '#a7bdb0', BROWN = '#6f5347', RUST = '#99503f';
+const GREEN = '#80978b', PATINA = '#a3b5ab', BROWN = '#695249', RUST = '#80574c';
 const bay = (k, n, hex = GREEN, lid = PATINA) => ({ kind: 'sheetbay', k, n, hex, lid }), iron = (k, n = 1) => ({ kind: 'ironstack', k, n, hex: IRON });
 const FRONTS = [
   [1794, 1155, W, bay(2, 1, BROWN, RUST)], [1803, 1199, W, bay(3, 1)], [1803, 1199, S, bay(0, 1), iron(5, 2)], [1821, 1146, E, bay(3, 1, BROWN, RUST)],
