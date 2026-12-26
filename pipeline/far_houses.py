@@ -36,7 +36,13 @@ AREAS["savenaswest"] = (4500, 1910, 4640, 2560)
 AREAS["utby"] = (4500, 2560, 5800, 3330)
 GROUNDS["utby"] = {"WEST": 152300, "EAST": 154100, "SOUTH": 6401000, "MIDDLE": 6401600, "NORTH": 6402200}
 LIKE = {"savenas", "utby"}  # where a villa that nobody measured gets the height of a measured one of the same area, by its place: the usual guess is 7 to 8 m, theirs are 2.9 to 6.8
-LISTS = ["grimmered-far-south.json", "kristinedal-east.json"]  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the edges of the height grid, z 5168 and x 4784
+LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the edges of the height grid, z 5168 and x 4784
+    "grimmered-far-south.json",
+    "grimmered-flats.json",
+    "grimmered-hill.json",
+    "grimmered-dealer.json",
+    "kristinedal-east.json",
+]
 VILLAS, VILLA = {"savenas", "savenaswest", "utby"}, (36, 160)  # and where a measured house that the map has no word for is one of the villas round it, if it has this many m2: nearly all have a ridge in the photo
 HOUSE = 28  # dm: a villa with lower eaves is a garage or an annexe the map calls a house
 LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map in "far"
