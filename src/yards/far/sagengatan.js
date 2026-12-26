@@ -1,8 +1,11 @@
 // The ground between the houses of Sägengatan, Backa Röd's north and Selma Lagerlöfs torg, z -4500 to -3950 (T72): car parks, walks, playgrounds and pitches, traced off the city's aerial photo of 2025 (CC0) to about a metre.
-// Drawn by features/far-yards.js, as backa-yards.js is, whose lists these are like. See docs/reference/brunnsbo.md.
+// Drawn by features/far-yards.js, as backa.js is, whose lists these are like. See docs/reference/brunnsbo.md.
+
+/** Real houses, no boxes: sagengatan in the AREAS of pipeline/far_houses.py. But a nursery school across the eastern edge keeps its own. */
+export const BUILT = [[0, -4500, 1003, -3950]], ACROSS = [[1000, -4359, 2], [997, -4338, 2]];
 
 /** Asphalt: outlines and holes. */
-export const SAGEN_YARDS = [
+export const YARDS = [
   // The car parks between Litteraturgatan and Sägengatan, from the north
   [[[701.5, -4405.5], [748.6, -4492.6], [757, -4500], [770, -4500], [764, -4489], [757, -4482], [761, -4475.8], [724.6, -4408.3], [717, -4405], [716, -4398], [704.5, -4396]]],
   [[[613.8, -4243.8], [628.5, -4236], [628, -4230], [634, -4227], [629, -4218], [622, -4222], [589, -4157], [584, -4152], [596, -4149], [595, -4145], [577, -4149], [570, -4149], [567, -4154.5], [585, -4189]]],
@@ -22,7 +25,7 @@ export const SAGEN_YARDS = [
 ];
 
 /** Rows of bays: the middle of the first and the last one, how many, which way the cars look in degrees, and how many of a hundred are taken in the photo, by eye. */
-export const SAGEN_ROWS = [
+export const ROWS = [
   [704.4, -4403.6, 747, -4482.9, 36, 333, 35],
   [722, -4410, 758, -4476.4, 30, 333, 55],
   [570.6, -4152.6, 615.3, -4238.3, 39, 333, 25],
@@ -55,7 +58,7 @@ export const SAGEN_ROWS = [
 ];
 
 /** What is neither asphalt nor lawn: its colour, and its outline and holes. The walks come first; where they meet they are one piece. */
-export const SAGEN_COURTS = [
+export const COURTS = [
   ['#8b827b', [[556.5, -4459.8], [543.9, -4465.2], [542.9, -4462.8], [555.5, -4457.4], [565.7, -4454.1], [571.9, -4460.1], [570.1, -4461.9], [565.1, -4457.1]]],
   ['#8b827b', [[558.1, -4455.4], [555.9, -4456.6], [550.9, -4447.6], [553.1, -4446.4]]],
   ['#8b827b', [[596, -4436.8], [601.8, -4424.8], [604.2, -4426], [598, -4438.4], [585.8, -4448], [584.2, -4446]]],
@@ -130,15 +133,15 @@ export const SAGEN_COURTS = [
 ];
 
 /** The pitch of gravel in the south-east of Sägengatan. */
-export const SAGEN_GRAVEL = [[
+export const GRAVEL = [[
   [[792, -4299], [813.6, -4287.6], [795.4, -4252.4], [774.4, -4264]],
 ]];
 
 /** Selma Lagerlöfs torg, pale slabs from front to front. */
-export const SAGEN_PAVED = [['#928c81', [[384.5, -3971], [377.5, -3969.5], [378, -3958], [389, -3948], [400, -3949], [433, -3939], [437, -3950], [441, -3966], [442.9, -3981.5], [426.1, -3976.6], [425.8, -3977.7], [425.5, -3977.6], [421, -3981], [415.9, -3981], [407.8, -3977.3], [400.9, -3974.8], [401.4, -3973.4], [392.5, -3970.9], [385.5, -3969.4], [384.9, -3971.1]]]];
+export const PAVED = [['#928c81', [[384.5, -3971], [377.5, -3969.5], [378, -3958], [389, -3948], [400, -3949], [433, -3939], [437, -3950], [441, -3966], [442.9, -3981.5], [426.1, -3976.6], [425.8, -3977.7], [425.5, -3977.6], [421, -3981], [415.9, -3981], [407.8, -3977.3], [400.9, -3974.8], [401.4, -3973.4], [392.5, -3970.9], [385.5, -3969.4], [384.9, -3971.1]]]];
 
 /** What one plays on: sort, x, z, turn, luck and paint, see play-models.js. Which sort it is was guessed from its shadow. */
-export const SAGEN_PLAY = [
+export const PLAY = [
   ['tower', 817, -4442, 0.4, 0.5, 1],
   ['sandpit', 843.4, -4425.8, 0, 0.5, 0],
   ['swings', 840.6, -4415.6, 0.6, 0.5, 2],
@@ -168,7 +171,7 @@ export const SAGEN_PLAY = [
 ];
 
 /** Two parking decks: Sägengatan's, and the large one by Backa's old square, which no map has: their corners, how high the floor is above the sea and the edge of the roof above the floor, both as the game draws the house, and the rows of bays on it. */
-export const SAGEN_DECKS = [
+export const DECKS = [
   { ring: [[664.4, -4301.3], [709.4, -4383.1], [694.1, -4391.5], [649.1, -4309.7]], floor: 21.9, high: 2.9, rows: [[663.4, -4305.9, 705, -4381.5, 36, 151, 28], [653.5, -4311.3, 695.1, -4386.9, 36, 151, 28]] },
   { ring: [[641.2, -3920], [665.2, -3964], [634.6, -3980.6], [610.6, -3936.6]], floor: 30.1, high: 2.2, rows: [[640.2, -3924.6, 660.8, -3962.4, 18, 152, 35], [629.9, -3930.1, 650.5, -3968, 18, 152, 40], [625.5, -3932.5, 646.1, -3970.4, 18, 152, 50], [615, -3938.2, 635.6, -3976, 18, 152, 35]] },
 ];

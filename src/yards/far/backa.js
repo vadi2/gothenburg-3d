@@ -1,9 +1,12 @@
 // The ground between the houses of Backa, z -3950 to -3440 (T72): car parks, paths, playgrounds and play surfaces, traced off the city's aerial photo of 2025 (CC0) to about half a metre.
 // Drawn by features/far-yards.js, as the height grid of the city ends at z -3568. x east, z south, in metres; the lists have the forms of those in far-yards-plan.js. See docs/reference/brunnsbo.md.
-import { way } from './far-yards-plan.js';
+import { way } from '../far-yards-plan.js';
+
+/** Real houses with gardens from here to Brunnsbo's hills, no boxes: selma in the STRIPS of pipeline/beyond_edge.py. */
+export const BUILT = [[0, -3950, 1003, -3450]], GARDENS = BUILT;
 
 /** Asphalt: outlines. */
-export const BACKA_YARDS = [
+export const YARDS = [
   // The car parks between Litteraturgatan and Sagogången, from the north
   [[[445.7, -3772.2], [446.4, -3781], [447.3, -3780.9], [453.9, -3830.1], [453.6, -3830.1], [453.4, -3843.8], [459.3, -3844.9], [465.8, -3879.5], [488.4, -3949.1], [465.3, -3949.1], [445, -3883.3], [435.4, -3838.9], [433.8, -3830.6], [432.9, -3830.7], [429.7, -3808.4], [428.6, -3802.6], [428.1, -3797.7], [425, -3776.2], [426.1, -3776.1], [425.8, -3773.1]]],
   [[[423.7, -3760.9], [443.3, -3758.8], [440.5, -3705.4], [427.3, -3706], [421.7, -3718.2]]],
@@ -48,7 +51,7 @@ const PATHS = [
 ];
 
 /** Rows of bays: the middle of the first and the last one, how many, which way the cars look in degrees, and how many of a hundred are taken in the photo, by eye. */
-export const BACKA_ROWS = [
+export const ROWS = [
   [469.2, -3945.3, 451.4, -3890.2, 24, 342, 42],
   [483.9, -3946.8, 462.3, -3883.8, 27, 341, 45],
   [445.9, -3876.3, 439.7, -3843.2, 13, 349, 30],
@@ -77,7 +80,7 @@ export const BACKA_ROWS = [
 ];
 
 /** What is neither asphalt nor lawn: its colour, and its outline and holes. */
-export const BACKA_COURTS = [
+export const COURTS = [
   ...PATHS.map(([wide, line]) => ['#8f8a84', way(wide, line)]),
   ['#b9b096', [[695.6, -3765.2], [713.8, -3773.1], [732, -3760.9], [724.5, -3751.3], [702, -3759.9]]],
   ['#a98f7a', [[702, -3785.5], [706.3, -3789.8], [710.2, -3785.5], [708.5, -3772.7], [699.9, -3772.2]]],
@@ -109,12 +112,12 @@ export const BACKA_COURTS = [
 ];
 
 /** The pitch of gravel behind the school. */
-export const BACKA_GRAVEL = [[
+export const GRAVEL = [[
   [[799.9, -3816.5], [859.7, -3815.8], [863.4, -3757.7], [862.3, -3727.8], [817.4, -3725.7], [803.5, -3727.8], [798.2, -3779.1]],
 ]];
 
 /** What one plays on: sort, x, z, turn, luck and paint, see play-models.js. Which sort it is was guessed from its shadow. */
-export const BACKA_PLAY = [
+export const PLAY = [
   ['nest', 571.7, -3860.3, 0.3, 0.5, 1],
   ['rocker', 557.2, -3768, 0.5, 0.4, 0],
   ['tower', 576.4, -3661.1, 0.2, 0.5, 1],
@@ -133,7 +136,7 @@ export const BACKA_PLAY = [
 ];
 
 /** The two parking decks on Litteraturgatan: their corners, how high the floor is above the sea and the edge of the roof above the floor, as in the base map, and the rows of bays on it. The northern one was empty when the photo was taken. */
-export const BACKA_DECKS = [
+export const DECKS = [
   { ring: [[364, -3877.2], [333.7, -3818], [349.8, -3809.8], [380.1, -3869]], floor: 26.3, high: 2.2, rows: [[365.2, -3872.7, 338.1, -3819.7, 25, 333, 0], [375.7, -3867.3, 348.6, -3814.3, 25, 333, 0]] },
   { ring: [[472.3, -3452.9], [546.1, -3441.9], [548.8, -3459.3], [474.9, -3470.3]], floor: 33.9, high: 2.8, rows: [[476.2, -3455.4, 543.1, -3445.5, 28, 82, 45], [477.9, -3466.7, 544.8, -3456.8, 28, 82, 14]] },
 ];

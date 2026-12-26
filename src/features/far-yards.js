@@ -19,14 +19,14 @@ import { RYA_YARDS } from '../yards/rya-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HILLS_COURTS, HILLS_PLAY } from '../yards/brunnsbo-hills.js';
-import { BACKA_COURTS, BACKA_DECKS, BACKA_GRAVEL, BACKA_PLAY, BACKA_ROWS, BACKA_YARDS } from '../yards/backa-yards.js';
-import { SAGEN_COURTS, SAGEN_DECKS, SAGEN_GRAVEL, SAGEN_PAVED, SAGEN_PLAY, SAGEN_ROWS, SAGEN_YARDS } from '../yards/sagengatan-yards.js';
-import { TOWER } from '../buildings/districts/sagengatan.js';
 import { ROW_WALLS } from '../yards/brunnsbo-rows.js';
 import { boardLook, grain } from '../core/board-look.js';
 import { model } from './street-models.js';
+import { BAYS } from '../yards/hospital-ways.js';
+import { UTBY_ROWS } from '../yards/utby-yards.js';
 import { SORTS, build } from '../yards/play-models.js';
 import { streetMaterial } from './outskirts.js';
+import { far } from '../yards/far.js';
 
 const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
 const SIDE = 5;                  // m: no triangle has a longer side, so that they follow the ground
@@ -40,16 +40,15 @@ const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...KORTEDALA_YARDS, ...ROW_LANES],
 COURTS.push(...HILLS_COURTS); PLAY.push(...HILLS_PLAY); // north of Brunnsbo
 YARDS.push(...RYA_YARDS); // in the west
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
-// Backa, north of Brunnsbo's hills
-YARDS.push(...BACKA_YARDS); GRAVEL.push(...BACKA_GRAVEL); COURTS.push(...BACKA_COURTS); PLAY.push(...BACKA_PLAY);
-YARDS.push(...SAGEN_YARDS); GRAVEL.push(...SAGEN_GRAVEL); COURTS.push(...SAGEN_COURTS); PLAY.push(...SAGEN_PLAY); PAVED.push(...SAGEN_PAVED);
+// The places that have a file of their own. New ones go there, not into the lists above
+for (const [list, name] of [[YARDS, 'YARDS'], [PAVED, 'PAVED'], [COURTS, 'COURTS'], [GRAVEL, 'GRAVEL'], [PLAY, 'PLAY'], [EAST_BLOCKS, 'BLOCKS']]) list.push(...far(name));
+export { COURTS, GRAVEL, PAVED, YARDS }; // for the test
 
 export default {
   name: 'far-yards',
   order: 61, // after the traffic
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
-    ctx.addCollider(Float64Array.from(TOWER, (v, i) => (i % 2 ? -v : v)), 'building'); // buildings are only solid inside the outline on the map
     const outlines = new Grid(40);
     for (const rings of [...YARDS, ...GRAVEL, ...[...COURTS, ...PAVED, SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
       const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))), { minx, minz, maxx, maxz } = ringBounds(xz);
@@ -88,10 +87,10 @@ export default {
       TYNNERED_DECKS.forEach(cover);
       for (const row of TYNNERED_ROWS) jobs.push([ground, row, on]);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
-      for (const row of BACKA_ROWS) jobs.push([ground, row, on]);
-      BACKA_DECKS.forEach(cover);
-      for (const row of SAGEN_ROWS) jobs.push([ground, row, on]);
-      SAGEN_DECKS.forEach(cover);
+      for (const row of [...BAYS, ...UTBY_ROWS]) jobs.push([ground, row, on]); // after all of those above
+      const listed = jobs.length;
+      for (const row of far('ROWS')) jobs.push([ground, row, on]);
+      far('DECKS').forEach(cover);
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel
         const before = cars.length;
@@ -106,7 +105,7 @@ export default {
             paintLine(there, found, x + lx * from, z + lz * from, x + lx * to, z + lz * to, floor);
           }
         }
-        const made = fillBays(there, { bays, full: full / 100, on, floor }, cars, pick, found, rng(5600 + i));
+        const made = fillBays(there, { bays, full: full / 100, on, floor }, cars, pick, found, rng(i < listed ? 5600 + i : Math.round(x0 * 7919 + z0 * 104729))); // by its place, so that a new file changes no other's cars
         if (there !== ground) for (let c = before; c < cars.length; c++) cars[c].onRoof = true; // at a height of their own, not on the ground
         stats.bays += made.bays; stats.cars += made.cars;
         yield;

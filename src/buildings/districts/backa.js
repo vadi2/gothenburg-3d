@@ -2,7 +2,7 @@
 // steps between the blocks of Sagogången pipeline/blocks/sagogangen.py. What the houses are made of: the city museum's Moderna Göteborg, volume 3, and the city's papers on Backa Röd. Roofs: its aerial
 // photo of 2025. docs/reference/brunnsbo.md says what is measured and what is a guess.
 import { LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
-import { BACKA_DECKS } from '../../yards/backa-yards.js';
+import { DECKS } from '../../yards/far/backa.js';
 import { settleVillas } from './brunnsbo-hills.js';
 import { boxMiddle, houseAt, nameLooks, settleHouses } from './settle.js';
 
@@ -103,7 +103,7 @@ export const PANELS = ROOFS.filter((r) => r[3]).map(([x, z, , solar]) => [x, z, 
 
 /** The parking decks: x, z and the height of the floor, m, as in the base map, for their cars stand on them; also for tests/solar-panels.mjs. */
 export const floorsOf = (decks) => decks.map(({ ring, floor }) => [...boxMiddle(ring.flatMap(([x, z]) => [x * 10, -z * 10])), floor]);
-export const FLOORS = floorsOf(BACKA_DECKS);
+export const FLOORS = floorsOf(DECKS);
 /** Each deck stands with its floor at that height, whatever the ground does: so its roof is where its cars are. */
 export function pinDecks(buildings, floors) {
   for (const place of floors) {
