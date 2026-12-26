@@ -23,7 +23,11 @@ SHORTEST = 2  # m
 
 def main(raw="data-raw", out="public/data", *only):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
-    asked = {p.stem: [shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in place["boxes"] or place["drives"]] for p in sorted((far_layers.HERE / "far").glob("*.json")) if not p.stem.endswith("-houses") for place in [json.loads(p.read_text())]}
+    asked = {}
+    for path in sorted((far_layers.HERE / "far").glob("*.json")):
+        if not path.stem.endswith("-houses"):
+            place = json.loads(path.read_text())
+            asked[path.stem] = [shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in place["boxes"] or place["drives"]]
     lands = {place: shapely.union_all(boxes) for place, boxes in asked.items()}
     west = shapely.union_all([shapely.box(*b) for b in BOXES])  # what a place takes of it, "west" leaves out
     lands["west"] = west - shapely.union_all(list(lands.values()))

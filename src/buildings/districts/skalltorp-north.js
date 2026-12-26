@@ -65,8 +65,8 @@ export const PANELS = [
   [-192, -3564, '-6.6:-4.6,-4.4:-0.8 3.6:6.6,-4.4:-0.8'],
 ];
 
-/** Rows on a ledge that the game's ground does not have, or they sink into the slope: x, z of the middle, the ground floor in m above the sea. Surveyed: ground from 41 to 41.9, eaves at 44.5; the game's falls from 41.4 to 36.2. */
-const LEDGES = [[-90, -3810.6, 41.3]];
+/** A row and what stands before its doors, on a ledge that the game's ground does not have, or they sink into the slope or stand below the door: x, z of the middle, the ground floor in m above the sea. Surveyed: ground from 41 to 41.9, eaves at 44.5; the game's falls from 41.4 to 36.2. */
+const LEDGES = [[-90, -3810.6, 41.3], [-92.6, -3819.3, 41.3], [-84, -3819.7, 41.3]];
 const AREA = [-1000, -4000, 0, -3562], NEAR = 14; // m: x0, z0, x1, z1; from a garage or a room built on to the middle of the new house it goes with
 /** Walls of the older villas, by luck: as many of each as among the villas that show theirs (grimmered.js). */
 const paintOf = (luck) => (luck < 0.72 ? WHITE : luck < 0.83 ? PAINT.cream : luck < 0.88 ? PAINT.yellow : luck < 0.94 ? PAINT.red : PAINT.grey);

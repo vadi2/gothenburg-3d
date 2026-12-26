@@ -4,9 +4,9 @@ Seen from above only, on the city's aerial photos of 2017 to 2025 (CC0). T72.
 - **Patios:** one at most houses, on the sunny side, 10 to 40 m2 of pale slabs or boards; wider ones run round a corner of the house.
 - **Drives:** short, from the street to the garage or beside the house, asphalt or slabs about equally often. Most houses at a slope have none, the car stands along the street.
 - **The terraces at (45 to 120, -4925):** one strip of slabs from the street to the doors, along the whole row.
-- **Hedges:** between plots and along the street, straight, cut; the city's survey has 376 pieces here.
+- **Hedges:** between plots and along the street, straight, cut; the city's survey has 386 pieces here.
 - Rock comes through the lawns behind the houses in the north-west (30 to 50, -5070), bare or with moss.
 
-**In the game:** hedges from the survey (`pipeline/far_hedges.py`), drives and patios off the photos (`pipeline/far_paving.py`), both by the boxes in `pipeline/far/backa-gardens.json` and `backa-north-gardens.json`. The houses are those of `far_houses.py`.
+**In the game:** hedges from the survey (`pipeline/far_hedges.py`), drives and patios off the photos (`pipeline/far_paving.py`), both by the boxes in `pipeline/far/backa-gardens.json` and `backa-north-gardens.json`. The houses are those of `far_houses.py`, and south of z -3557 of `beyond_edge.py`.
 **A guess:** asphalt or slabs, from the tone and the size; the one colour of all slabs. Boards are slabs too.
 **Not in the game:** walls and steps, sheds the survey lacks, pools, what stands on the patios.
