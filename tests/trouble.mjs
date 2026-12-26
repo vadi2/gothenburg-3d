@@ -1,7 +1,7 @@
 // What the page says when the game cannot go on (index.html): the graphics card gives up, memory runs out, the tab died last time,
 // no network, no WebGL 2. Each with a way on that works, and nothing of it for who simply left. Build first (npm run build).
 // Usage: node tests/trouble.mjs [outDir]
-// run-all: 60 s, 3 GB
+// run-all: 75 s, 3 GB
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -22,14 +22,14 @@ await new Promise((r, j) => {
 const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
-const FEW = 't=13&only=environment,terrain,roads,quality-control,audio';
+const SKY = 't=13&only=environment', STREETS = `${SKY},terrain,roads,audio`; // as little as a check needs: it is the loading that takes long
 
-async function open(query, before, options = {}) {
+async function open(query, before, { few = SKY, ...options } = {}) {
   const page = await (await browser.newContext({ viewport: { width: 900, height: 600 }, ...options })).newPage();
   await paceFrames(page);
   await startUndrawn(page);
   await before?.(page);
-  await page.goto(`http://localhost:${PORT}/?${FEW}${query}`, { waitUntil: 'commit' });
+  await page.goto(`http://localhost:${PORT}/?${few}${query}`, { waitUntil: 'commit' });
   return page;
 }
 const close = (page) => page.context().close();
@@ -47,24 +47,24 @@ const reopen = async (page, query = '') => { // playwright cannot use a tab agai
   const next = await page.context().newPage(); // it has an empty storage of its own
   await paceFrames(next);
   await startUndrawn(next);
-  return { next, go: () => next.goto(`http://localhost:${PORT}/?${FEW}${query}`, { waitUntil: 'commit' }) };
+  return { next, go: () => next.goto(`http://localhost:${PORT}/?${SKY}${query}`, { waitUntil: 'commit' }) };
 };
 const MARK = 'gothenburg3d.running', marked = (page) => page.evaluate((k) => sessionStorage.getItem(k), MARK);
 
 // ---------- The graphics card gives up during a ride: the message, and then on from the same place.
 {
-  const page = await open('&ride&x=545&z=800');
+  const page = await open('&ride&x=545&z=800', null, { few: STREETS });
   await gameReady(page);
   const at = await page.evaluate(() => { const p = window.__game.player.position; return [p.x, p.z]; });
   await page.mouse.click(450, 200); // sound begins with the first click
   await page.waitForFunction(() => window.__game.ctx.audio?.on, null, { timeout: 20_000 }).catch(() => {});
   const heard = await page.evaluate(() => window.__game.ctx.audio?.context?.state);
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('loading')).visibility === 'hidden'); // the loading screen has faded away
   await lose(page);
   const words = await told(page);
   check('the graphics card gives up during a ride: it says so', /graphics card/.test(words), words.replaceAll('\n', ' '));
-  await page.waitForTimeout(1200);
-  await page.screenshot({ path: `${out}/trouble-graphics.png` });
   check('nothing behind it can be reached, and "Try again" has the focus', await page.evaluate(() => document.activeElement.id === 'trouble-again' && document.getElementById('credits-link').inert));
+  await page.screenshot({ path: `${out}/trouble-graphics.png` });
   const frame = () => page.evaluate(() => window.__game.ctx.renderer.info.render.frame), was = await frame();
   await page.waitForTimeout(500);
   check('the game stands still', await frame() === was);
@@ -231,7 +231,7 @@ for (const ready of [false, true]) {
   await close(page);
 }
 {
-  const page = await open('', (p) => p.route('**/data/roads.*', (r) => r.abort()), { viewport: { width: 360, height: 640 } });
+  const page = await open('', (p) => p.route('**/data/roads.*', (r) => r.abort()), { few: STREETS, viewport: { width: 360, height: 640 } });
   const words = await told(page);
   check('without the streets it asks to look at the connection', /Check your connection/.test(words) && !(await lighter(page).isVisible()), words.replaceAll('\n', ' '));
   await page.screenshot({ path: `${out}/trouble-network.png` });

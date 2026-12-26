@@ -17,6 +17,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9db8cf; fon
 #trouble button { margin: 0 5px 10px; font: inherit; font-weight: 600; padding: 10px 22px; border: 0; background: #ffd23e; color: #0e1c28; cursor: pointer; }
 #loading-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #trouble #trouble-lighter { background: #33475a; color: #fff; }
+/* Back at once: while it fades in, the browser takes it for hidden and does not give its button the focus. */
+#loading.failed { transition: none; }
 #loading.failed > :not(.title, #trouble) { display: none; }
 #landing-note { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; padding: 10px 20px; background: var(--hud-bg); color: #fff; font-weight: 600; pointer-events: none; visibility: hidden; }
 #landing-note.shown { visibility: visible; transition: visibility 0s .4s; }
