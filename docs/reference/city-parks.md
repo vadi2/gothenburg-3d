@@ -23,7 +23,9 @@ From the colour photos in [parks-report] (taken in autumn, by the leaves; report
 - **A few big old trees far apart on mown grass.** Trunks 50–80 cm at chest height, some over 1 m (w); the thickest spread at the foot like a skirt. The first limbs at 2–4 m in the lawns, higher in the avenues.
 - **Mixed kinds**: each neighbour has its own green, and in October its own yellow, orange or rust. Only the avenues are of one kind.
 - **Paths are smooth asphalt or fine grey gravel, 2.5–3 m wide (a), nearly always without kerbs**, the grass right up to them, leaves collected along both edges. They wind, and fork in soft triangles.
-- **How light the gravel is:** on the city's aerial photo of 2025 the sunlit middle of 113 gravel paths in the inner city is `#949187` (median; every tenth is lighter than 171 of 255), of 1113 streets `#a5a3a1` (176). Red less blue: 14 and 4. So it is warmer than asphalt, but not paler. The game's paths were a third paler than its streets until T26 darkened them.
+- **How light the gravel is:** on the city's aerial photo of 2025, along the middle of each path at least 2.3 m wide, the lighter half of what is not green: `#949187` for 113 gravel paths of the inner city (median), `#a5a3a1` for 1113 streets.
+  So from the air the paths are a little darker than the streets, and warmer: red less blue 14 against 4. From the ground, in the shade at Haga Kyrkoplan ([parks-report], p. 17), the gravel is a clear pale grey, `#8c8a90` to `#9f9ea6`.
+  The game's paths were cream and about 40% lighter than its streets; since round 51 of T26 they are grey to brown and about 20% lighter, between the two sources.
 - **Lamps**: a black or grey post, about 4 m (a), with one white globe; in Kungsparken a black post with a lantern that widens upwards.
 - Ivy or shoots clothe the foot of many limes: a green pillar up to 2–4 m instead of a trunk.
 - Birches are few: of the parks in the table the text names them only by Vasakyrkan, in Fogelbergsparken and, late in the list, in Renströmsparken.
