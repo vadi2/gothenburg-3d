@@ -31,7 +31,7 @@ export const LOOKS = {
   krokRoofThreeStacks: { ...BURAS.burasPaleHipped, walls: ['#e4dac4'], balcony: balconies('#8f7d6a', [0.11, 0.35, 0.55]) },
   krokRoofSixStacks: { ...BURAS.burasPaleGabled, walls: ['#e2d8c4'], balcony: balconies('#8f7d6a', [0.095, 0.25, 0.41, 0.585, 0.745, 0.91]) },
   krokRoofDuskyStacks: { ...BURAS.burasPaleGabled, walls: ['#e3d6b2'], balcony: balconies('#8a5f5e', [0.095, 0.305, 0.435, 0.585, 0.735, 0.9]) },
-  krokRoofWing: { ...BURAS.burasPaleGabled, walls: ['#e6e3da'], balcony: balconies('#e2e0d8', [0.13, 0.54, 0.93], { to: [0.7, -0.7], min: 20 }) },
+  krokRoofWing: { ...BURAS.burasPaleGabled, walls: ['#e6e3da'], balcony: balconies('#e2e0d8', [0.13, 0.54, 0.93], { to: [0.7, -0.7], min: 20, max: 30 }) },
   krokRoofThreeWings: { ...BURAS.burasPaleGabled, walls: ['#e2e4da'], balcony: [ // the length tells the walls apart, from the west: 36.9, 37.5 and 37.1 m
     balconies('#e2e0d8', [0.445, 0.635, 0.885], { min: 30, max: 37 }), balconies('#e2e0d8', [0.075, 0.21, 0.405, 0.535, 0.73, 0.87], { min: 37.3 }), balconies('#e2e0d8', [0.095, 0.225, 0.43, 0.56, 0.76, 0.885], { min: 37, max: 37.3 }),
   ] },
@@ -282,7 +282,7 @@ const ROOFS = [
 /** For tests/solar-panels.mjs: the houses with panels on a pitched roof. */
 export const PANELS = ROOFS.flatMap(([x, z, { solar }]) => (solar ? [[x, z, solar]] : []));
 
-/** Runs after the tables of Burås, Krokslätt, its slope and Mölndalsvägen: their walls stay, but for the preschool's. Returns how many houses it found. */
+/** Runs after the tables of Burås, Krokslätt, its slope and Mölndalsvägen: their walls stay, but for the looks named krokRoof… above. Returns how many houses it found. */
 export function settle(buildings) {
   let found = 0;
   for (const b of buildings) {

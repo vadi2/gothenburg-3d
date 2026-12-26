@@ -362,7 +362,7 @@ const DISTRICTS = [
   krokslattSlope,
   molndalsvagen,
   krokslatt,
-  krokslattRoofs, // only roofs, and the walls of a preschool, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
+  krokslattRoofs, // only roofs, and the walls of a preschool, a school and some flats, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
   krokslattStacks, // only the walls of flats with their balconies, after the tables they are made from
   krokslattTiles, // only the colour of tiles, after all tables with houses of Krokslätt
   kungSverre,
