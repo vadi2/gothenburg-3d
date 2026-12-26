@@ -22,7 +22,7 @@ Houses: `pipeline/stensjon-far.json` (287, of which 88 garages and sheds), put i
 
 ## Car parks
 Seven outlines from OpenStreetMap, with the lane between those of Kvarnbyvallen: `src/yards/far-yards-stensjon.js`. How many cars stand there is a guess.
-Streets and yards are laid higher than the ground as it is drawn: here by up to 1 m, at (3465, 5333). Left out are those with up to 2.8 m, and two that were not measured at their edges, (4285, 5245) and (4175, 5190): (3960, 5370), (4318, 5382), (3700, 5412). They can be added once the two agree.
+Streets and yards are laid higher than the ground as it is drawn: here by up to 1 m, at (3465, 5333). Left out are (3960, 5370), (4318, 5382) and (3700, 5412), where it is more, up to 2.8 m, and (4285, 5245) and (4175, 5190), not measured at their edges. They can be added once the two agree.
 
 ## The ground
 Out here it is one height every 48 m, from a satellite. It is drawn as flat triangles, under these houses up to 1.7 m lower and up to 1.1 m higher than `ctx.heightAt` says. These houses stand on what is drawn (`ctx.terrain.surfaceAt`).
