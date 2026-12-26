@@ -1281,7 +1281,7 @@ function* publishTables(ctx, shops, atlas, asphalt) {
   const boards = [];
   for (const [i, s] of shops.entries()) {
     if (i % 500 === 499) yield;
-    placeBoard(s, atlas, room, boards, (x, z) => ctx.blockedAt(x, z) || inTree(x, z) || inWay(x, z, 0.4) || onAsphalt(ctx, x, z) || (streets && onTrack(streets, x, z, 0.6)));
+    placeBoard(s, atlas, room, boards, (x, z) => ctx.blockedAt(x, z) || inTree(x, z) || inWay(x, z, 0.4) || onAsphalt(ctx, x, z) || ctx.bays?.on(x, z) || (streets && onTrack(streets, x, z, 0.6)));
   }
   yield;
   const goods = [];
