@@ -22,7 +22,7 @@ await new Promise((r, j) => {
 const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
-const FEW = 't=13&only=environment,terrain,roads,quality-control';
+const FEW = 't=13&only=environment,terrain,roads,quality-control,audio';
 
 async function open(query, before, options = {}) {
   const page = await (await browser.newContext({ viewport: { width: 900, height: 600 }, ...options })).newPage();
@@ -44,7 +44,7 @@ async function die(page) {
   await gone;
 }
 const reopen = async (page, query = '') => { // playwright cannot use a tab again that has crashed, so a new one gets what the browser would have kept
-  const next = await page.context().newPage();
+  const next = await page.context().newPage(); // it has an empty storage of its own
   await paceFrames(next);
   await startUndrawn(next);
   return { next, go: () => next.goto(`http://localhost:${PORT}/?${FEW}${query}`, { waitUntil: 'commit' }) };
@@ -56,6 +56,9 @@ const MARK = 'gothenburg3d.running', marked = (page) => page.evaluate((k) => ses
   const page = await open('&ride&x=545&z=800');
   await gameReady(page);
   const at = await page.evaluate(() => { const p = window.__game.player.position; return [p.x, p.z]; });
+  await page.mouse.click(450, 200); // sound begins with the first click
+  await page.waitForFunction(() => window.__game.ctx.audio?.on, null, { timeout: 20_000 }).catch(() => {});
+  const heard = await page.evaluate(() => window.__game.ctx.audio?.context?.state);
   await lose(page);
   const words = await told(page);
   check('the graphics card gives up during a ride: it says so', /graphics card/.test(words), words.replaceAll('\n', ' '));
@@ -65,6 +68,15 @@ const MARK = 'gothenburg3d.running', marked = (page) => page.evaluate((k) => ses
   const frame = () => page.evaluate(() => window.__game.ctx.renderer.info.render.frame), was = await frame();
   await page.waitForTimeout(500);
   check('the game stands still', await frame() === was);
+  await page.mouse.click(20, 20);
+  await page.keyboard.press('KeyV');
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await page.waitForTimeout(300);
+  check('and is silent, whatever one presses', heard === 'running' && await page.evaluate(() => window.__game.ctx.audio.context.state) === 'closed', heard);
+  await again(page).click();
+  await page.waitForFunction(() => window.__game?.ctx.timings.built, null, { timeout: 120_000 });
+  await lose(page); // and once more, before the city is there
+  await told(page);
   await again(page).click();
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 });
   const now = await page.evaluate(() => { const { ctx, player: { position: p } } = window.__game; return [p.x, p.z, ctx.mode]; });
@@ -88,6 +100,12 @@ const MARK = 'gothenburg3d.running', marked = (page) => page.evaluate((k) => ses
   check('it does not offer itself again', !(await lighter(page).isVisible()) && await again(page).isVisible());
   await close(page);
 }
+{
+  const page = await open('&light=1', (p) => p.addInitScript(() => localStorage.setItem('gothenburg3d.quality', 'cinematic')));
+  await page.waitForFunction(() => window.__game, null, { timeout: 60_000 });
+  check('and is never Cinematic', await page.evaluate(() => window.__game.ctx.quality) === 'standard');
+  await close(page);
+}
 { // From Cinematic the lighter one is Standard.
   const page = await open('&quality=cinematic');
   await page.waitForFunction(() => window.__game?.ctx.sun, null, { timeout: 60_000 });
@@ -96,6 +114,21 @@ const MARK = 'gothenburg3d.running', marked = (page) => page.evaluate((k) => ses
   await lighter(page).click();
   await page.waitForURL(/quality=standard/);
   check('from Cinematic the lighter version is Standard', !/light=/.test(page.url()) && await page.evaluate(() => localStorage.getItem('gothenburg3d.quality')) === 'standard');
+  await close(page);
+}
+
+{ // In the very last frames of loading, with a breath under way.
+  const page = await open('', (p) => p.addInitScript(() => {
+    let game;
+    Object.defineProperty(window, '__game', { get: () => game, set(g) {
+      game = g;
+      const { breath } = g.ctx.loading;
+      g.ctx.loading.breath = () => { const b = breath(); if (g.ctx.timings.tidy !== undefined) { const slow = performance.now() + 60; while (performance.now() < slow); const next = breath(); window.__trouble('graphics'); return next; } return b; };
+    } });
+  }));
+  await told(page);
+  await page.waitForTimeout(1000);
+  check('a message in the last moment of loading stays', await page.locator('#trouble').isVisible() && !(await page.evaluate(() => window.__game.ready)));
   await close(page);
 }
 
@@ -146,17 +179,47 @@ for (const ready of [false, true]) {
   check('and no mark is left when one goes elsewhere', !(await marked(page)));
   await page.goBack({ waitUntil: 'commit' });
   await page.waitForFunction(() => window.__game, null, { timeout: 60_000 });
-  check('nor when one comes back', !(await page.locator('#trouble').isVisible()) && await marked(page) === '1');
+  check('nor when one comes back', !(await page.locator('#trouble').isVisible()) && !!(await marked(page)));
   const { next, go } = await reopen(page);
   await go();
   await next.waitForFunction(() => window.__game, null, { timeout: 60_000 });
   check('a second tab beside it hears nothing of the first', !(await next.locator('#trouble').isVisible()));
   await gameReady(next);
   const looks = (hidden) => next.evaluate((h) => { Object.defineProperty(document, 'hidden', { get: () => h, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, hidden);
+  await next.evaluate(() => { const s = document.createElement('script'); s.src = '/not-ours.js'; document.body.append(s); s.src = 'http://localhost:1/x.js'; });
+  await next.waitForTimeout(500);
+  check('a script of somebody else that does not arrive ends nothing', !(await next.locator('#trouble').isVisible()));
   await looks(true);
   const away = await marked(next);
   await looks(false);
-  check('a tab nobody looks at may be put away by the browser', !away && await marked(next) === '1');
+  check('a tab nobody looks at may be put away by the browser', !away && !!(await marked(next)));
+  // A duplicated tab begins with a copy of the storage.
+  const copy = await reopen(next), copied = await marked(next);
+  await copy.next.addInitScript(([k, v]) => sessionStorage.setItem(k, v), [MARK, copied]);
+  await copy.go();
+  await copy.next.waitForFunction(() => window.__game?.ctx.timings.bootStart, null, { timeout: 60_000 }).catch(() => {});
+  check('a duplicated tab does not take the living one for dead', !(await copy.next.locator('#trouble').isVisible()) && await marked(copy.next) !== copied);
+  await close(page);
+}
+{ // What an extension of the browser puts into the page fails before the game's own script is there.
+  const page = await open('', (p) => p.addInitScript(() => addEventListener('DOMContentLoaded', () => { const s = document.createElement('script'); s.src = 'http://localhost:1/x.js'; document.head.append(s); })));
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 }).catch(() => {});
+  check('nor does one that fails before the game begins', !(await page.locator('#trouble').isVisible()) && !(await page.evaluate(() => document.getElementById('c').inert)));
+  await close(page);
+}
+{ // A message before the game begins: no city comes up behind it.
+  const page = await open('', (p) => p.addInitScript(() => addEventListener('DOMContentLoaded', () => window.__trouble('network'))));
+  await page.waitForFunction(() => window.__booting, null, { timeout: 60_000 });
+  await page.waitForTimeout(3000);
+  check('a message from before the game begins keeps it from beginning', await page.locator('#trouble').isVisible() && !(await page.evaluate(() => window.__game.ctx.timings.bootStart)));
+  await close(page);
+}
+{ // The city becomes ready while one looks elsewhere.
+  const page = await open('', (p) => p.addInitScript(() => Object.defineProperty(document, 'hidden', { get: () => true, configurable: true })));
+  await page.waitForFunction(() => sessionStorage.length, null, { timeout: 60_000 });
+  const before = await marked(page);
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 });
+  check('nor is there a mark once the city is ready in a tab nobody looks at', before && !(await marked(page)));
   await close(page);
 }
 

@@ -66,7 +66,7 @@ function createLoading() {
   /** The same at once. */
   function pass() {
     if (state.stopped) return new Promise(() => {});
-    return new Promise((r) => { turns.push(() => { turn = performance.now(); r(); }); channel.port2.postMessage(0); });
+    return new Promise((r) => { turns.push(() => { if (state.stopped) return; turn = performance.now(); r(); }); channel.port2.postMessage(0); });
   }
   function wait(name, promise) {
     const id = ++ids, over = () => { pending.delete(id); stir(); };

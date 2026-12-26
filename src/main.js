@@ -154,8 +154,8 @@ function updateFly(dt) {
 function stop() {
   loading.stopped = true;
   renderer.setAnimationLoop(null);
-  if (window.__game.ready) remember(ctx);
-  ctx.audio?.context?.suspend().catch(() => {});
+  remember(ctx, window.__game.ready);
+  ctx.audio?.context?.close().catch(() => {});
 }
 
 // ---------- Boot
@@ -253,6 +253,7 @@ async function boot() {
   clock.getDelta();
   ctx.mark('ready');
   window.__game.ready = true;
+  window.__mark?.();
   document.getElementById('hud').hidden = false;
   cover.lift();
   console.info('[timings]', JSON.stringify(ctx.timings), '[stats]', JSON.stringify(ctx.stats));

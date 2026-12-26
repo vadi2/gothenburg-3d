@@ -17,7 +17,7 @@ export default {
   'The city needs more memory than there is.': 'Staden behöver mer minne än det finns.',
   'It helps to close other tabs and programs.': 'Det hjälper att stänga andra flikar och program.',
   'The city stopped unexpectedly last time.': 'Staden stannade oväntat förra gången.',
-  'The computer probably ran out of memory. It helps to close other tabs and programs.': 'Datorns minne tog troligen slut. Det hjälper att stänga andra flikar och program.',
+  'This is often because the computer runs out of memory. It helps to close other tabs and programs.': 'Det beror ofta på att datorns minne tar slut. Det hjälper att stänga andra flikar och program.',
   'The lighter version needs less.': 'Den lättare versionen behöver mindre.',
   'Lighter version': 'Lättare version',
   'How it\'s built': 'Så byggs staden',

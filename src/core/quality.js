@@ -12,6 +12,7 @@ const KEY = 'gothenburg3d.quality', RESUME = 'gothenburg3d.resume';
 const attempt = (fn) => { try { return fn(); } catch { return null; } };
 
 export function readQuality() {
+  if (isLight()) return 'standard';
   const wanted = [new URLSearchParams(location.search).get('quality'), attempt(() => localStorage.getItem(KEY))];
   return wanted.find((q) => LEVELS.includes(q)) ?? 'standard';
 }
@@ -27,8 +28,10 @@ export function cinematicPixelRatio(width, height, screen) {
 /** Asked for with `?light`, after the page ran out of memory (index.html): Standard with no more pixels than the screen has points, and edges not smoothed. */
 export const isLight = () => new URLSearchParams(location.search).has('light');
 
-/** Keeps the player's place, time and weather for when the city is loaded again. */
-export function remember(ctx) {
+let kept = null; // what the last page left here
+/** Keeps the player's place, time and weather for when the city is loaded again. Is it not ready yet, then what the last page kept. */
+export function remember(ctx, ready = true) {
+  if (!ready) { if (kept) attempt(() => sessionStorage.setItem(RESUME, kept)); return; }
   const p = ctx.player, { position: { x, z }, heading } = p, { fly, sky } = ctx;
   attempt(() => sessionStorage.setItem(RESUME, JSON.stringify({
     ride: ctx.mode === 'ride' && { x, z, heading },
@@ -51,7 +54,7 @@ export function switchQuality(ctx, level) {
 /** After a switch: put the player back. Call once, when the city stands. Returns whether there was a switch. */
 export function resume(ctx) {
   const saved = attempt(() => {
-    const s = JSON.parse(sessionStorage.getItem(RESUME));
+    const s = JSON.parse(kept = sessionStorage.getItem(RESUME));
     sessionStorage.removeItem(RESUME);
     return s;
   });
