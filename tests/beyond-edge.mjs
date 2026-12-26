@@ -47,11 +47,12 @@ const { drawnAt: ground } = groundDrawn(inner, ring); // as the game asks for it
   for (const [x, z] of spots) for (const [a, b] of [[60.3, 0], [-60.3, 0], [0, 60.3], [0, -60.3]]) if (!onGrid(inner, x + a, z + b) && !cut.wet(x + a, z + b)) beside.push([x + a, z + b]);
   for (const s of beside) { const k = `${Math.floor(s[0] / 48)},${Math.floor(s[1] / 48)}`; if (!at.has(k)) at.set(k, []); at.get(k).push(s); }
   const covered = new Set();
-  let banks = 0, folded = 0;
+  let banks = 0, folded = 0, joint = 0;
   for (let t = 0; t < i.length; t += 3) {
     const [a, b, c] = [i[t] * 3, i[t + 1] * 3, i[t + 2] * 3], up = (p[b + 2] - p[a + 2]) * (p[c] - p[a]) - (p[b] - p[a]) * (p[c + 2] - p[a + 2]); // twice the area, seen from above
-    if (Math.min(p[a + 1], p[b + 1], p[c + 1]) < -1.2) banks++;
     if (up < -0.01) folded++;
+    else if (up < 0.01) joint++; // upright: the edge between this ground and the city's
+    else if (Math.min(p[a + 1], p[b + 1], p[c + 1]) < -1.2) banks++;
     const xs = [p[a], p[b], p[c]], zs = [p[a + 2], p[b + 2], p[c + 2]];
     for (let u = Math.floor(Math.min(...xs) / 48); u <= Math.max(...xs) / 48; u++) for (let v = Math.floor(Math.min(...zs) / 48); v <= Math.max(...zs) / 48; v++) for (const s of at.get(`${u},${v}`) ?? []) {
       if (pointInRing(...s, [xs[0], zs[0], xs[1], zs[1], xs[2], zs[2]])) (beside.includes(s) ? dry : covered).add(`${s}`);
@@ -67,6 +68,7 @@ const { drawnAt: ground } = groundDrawn(inner, ring); // as the game asks for it
   };
   check(places.length > 400 && [...heights(0), ...heights(0.6)].every((y) => Math.abs(y + 1.55) < 1e-6), `the river is level at the ${places.length} corners of its outline`);
   check(banks > 500 && !folded, `banks go down from it into the water: ${banks} triangles, ${folded} that face down`);
+  check(joint > 2000, `and the joint with the ground of the city is closed all round: ${joint} triangles`);
 }
 
 // The tracks: each of the city's that ends on the edge goes on, and no hump of the ground comes through a bed near the city.

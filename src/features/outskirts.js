@@ -258,7 +258,10 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
   const cut = new Cutter(river), wet = (i) => { const x = x0 + (i % width + 0.5) * pixel, z = z0 + (Math.floor(i / width) + 0.5) * pixel; return [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]].some(([a, b]) => cut.wet(x + a, z + b)); };
   const blue = (i) => (ground[i] & 7) === WATER, sides = [-1, 1, -width, width], done = new Set();
   let shore = [];
-  for (let r = 1; r < height - 1; r++) for (let i = r * width + 1, end = i + width - 2; i < end; i++) if (blue(i) && sides.some((d) => !blue(i + d)) && wet(i)) shore.push(i);
+  for (let r = 1; r < height - 1; r++) {
+    for (let i = r * width + 1, end = i + width - 2; i < end; i++) if (blue(i) && sides.some((d) => !blue(i + d)) && wet(i)) shore.push(i);
+    if (r % 100 === 99) await pause();
+  }
   for (let pass = 0; pass < 3; pass++) {
     const from = shore.map((i) => out[i + sides.find((d) => !blue(i + d) || done.has(i + d))]);
     shore.forEach((i, k) => { out[i] = from[k]; });

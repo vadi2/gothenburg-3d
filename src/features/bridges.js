@@ -1395,7 +1395,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
   const roof = (x, z) => Math.min(...[[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].map(([a, b]) => (platforms.at(x + a, z + b) ?? Infinity) - 0.12));
   let run = 0;
   for (const [i, e] of all.entries()) {
-    if (!e.p.low || e.off) continue; // off the height grid: shoreGeometry() in outskirts.js
+    if (!e.p.low || e.off) continue; // off the height grid: farBanks() in outskirts.js
     const first = mitre(e, ends.get(key(e.ax, e.az))), last = mitre(e, starts.get(key(e.bx, e.bz)));
     const l = Math.hypot(e.bx - e.ax, e.bz - e.az), n = piecesOf(e);
     const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, edgeTop = e.g + (e.edge === 'parapet' ? PARAPET : COPING), foot = lowWater(e.g) - 0.45, stone = walled(e) && (i < near || e.far), face = e.far ? 'pier' : 'granite';
