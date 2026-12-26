@@ -7,7 +7,8 @@
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
 import { inReal, REAL, STREETS } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
-import { heightField } from '../core/height-field.js';
+import { heightField, onGrid } from '../core/height-field.js';
+import { Cutter, lowWater } from '../core/low-water.js';
 import { distSqToSegment, rng } from '../core/geo.js';
 import { Grid, Table } from '../core/spatial.js';
 import { roadWidth } from '../core/road-width.js';
@@ -150,11 +151,12 @@ async function build(ctx, { add, pause: rest }) {
   const group = new THREE.Group();
   group.name = 'outskirts';
   const terrain = await terrainReady(ctx);
-  const ground = new THREE.Mesh(ringGeometry(THREE, ring, inner), terrain.children[0].material);
+  const ground = new THREE.Mesh(ringGeometry(THREE, ring, inner, waterBeyond(inner)), terrain.children[0].material);
   ground.userData.noTile = true;
   ground.receiveShadow = false;
   ground.renderOrder = terrain.renderOrder;
   group.add(ground);
+  levelRivers(ctx, ring, inner);
   const tar = streetMaterial(THREE), leaves = hedgeMaterial(THREE);
   for (const geometry of streets) {
     const mesh = new THREE.Mesh(geometry, geometry.name === 'hedges' ? leaves : tar);
@@ -323,7 +325,7 @@ export async function takenAt(data, cells, out, pause) {
 
 /** Is a place on the height grid of the city, and how high is the ground drawn there or on the land around? The city's grid has finer relief than its `h`. */
 export function groundDrawn(inner, ring) {
-  const inGrid = (x, z) => x >= inner.x0 && z >= inner.z0 && x <= inner.x0 + (inner.cols - 1) * inner.cell && z <= inner.z0 + (inner.rows - 1) * inner.cell;
+  const inGrid = (x, z) => onGrid(inner, x, z);
   return { inGrid, drawnAt: (x, z) => (inGrid(x, z) ? inner.heightAt(x, z) : drawnHeight(ring, x, z)) };
 }
 
@@ -798,18 +800,88 @@ function houseMaterial(ctx) {
   return mat;
 }
 
-/** The hills beyond the height grid of the city, meeting it edge to edge. */
-function ringGeometry(THREE, ring, inner) {
-  const { cols, rows, cell, x0, z0, h } = ring, n = cols * rows, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), idx = [];
+/** The low water that goes on beyond the height grid of the city: outlines, as low-water.js has them. */
+export const waterBeyond = (inner) => (inner.water ?? []).filter(([r]) => { for (let i = 0; i < r.length; i += 2) if (!onGrid(inner, r[i], r[i + 1])) return true; return false; });
+
+/** The small rivers out there rise with the ground, which terrain-drape.js did not know yet. */
+function levelRivers(ctx, ring, inner) {
+  if (ctx.water) ctx.scene.traverse((m) => {
+    if (m.material !== ctx.water.material) return;
+    const { position: p, color: c } = m.geometry.attributes;
+    let some = false;
+    for (let i = 0; i < p.count; i++) if (c.getX(i) && c.getZ(i) > 0.5 && !onGrid(inner, p.getX(i), p.getZ(i))) { p.setY(i, lowWater(ring.heightAt(p.getX(i), p.getZ(i)))); some = true; }
+    if (some) { p.needsUpdate = true; m.geometry.computeBoundingSphere(); }
+  });
+}
+
+const BANK = 1.9; // m a bank reaches out into the water, as in bridges.js
+/** The banks out there, as triangles [x, y, z, ...]: from the edge of the ground down into the water. Pieces as in shore.js, so that they begin where those of bridges.js end. */
+export function farBanks(ring, inner, water, cut) {
+  const tri = [], x1 = ring.x0 + (ring.cols - 1) * ring.cell, z1 = ring.z0 + (ring.rows - 1) * ring.cell;
+  for (const r of water.flat()) {
+    const n = r.length / 2, at = (i) => { const k = 2 * ((i + n) % n); return [r[k], r[k + 1]]; };
+    const normal = (i) => { const [ax, az] = at(i), [bx, bz] = at(i + 1), l = Math.hypot(bx - ax, bz - az) || 1; return [-(bz - az) / l, (bx - ax) / l]; }; // of side i to i + 1
+    const corner = (i) => { const [ax, az] = normal(i - 1), [bx, bz] = normal(i), k = Math.max(1 + ax * bx + az * bz, 0.5); return [(ax + bx) / k, (az + bz) / k]; };
+    for (let i = 0; i < n; i++) {
+      const [ax, az] = at(i), [bx, bz] = at(i + 1), l = Math.hypot(bx - ax, bz - az), parts = Math.ceil(l / 12), [nx, nz] = normal(i), p = corner(i), q = corner(i + 1);
+      if (l < 0.05) continue;
+      for (let k = 0; k < parts; k++) {
+        const t = (k + 0.5) / parts, mx = ax + (bx - ax) * t, mz = az + (bz - az) * t;
+        if (onGrid(inner, mx, mz) || mx < ring.x0 || mz < ring.z0 || mx > x1 || mz > z1) continue;
+        const wet = cut.wet(mx + nx * 0.4, mz + nz * 0.4);
+        if (wet === cut.wet(mx - nx * 0.4, mz - nz * 0.4)) continue; // where two waters meet
+        const s = wet ? BANK : -BANK, [a, b, c, d] = [k / parts, (k + 1) / parts].flatMap((e) => {
+          const x = ax + (bx - ax) * e, z = az + (bz - az) * e, y = surfaceHeight(ring, x, z);
+          const [ox, oz] = e === 0 ? p : e === 1 ? q : [nx, nz];
+          return [[x, y + 0.02, z], [x + ox * s, lowWater(ring.heightAt(x, z)) - 0.25, z + oz * s]];
+        });
+        for (const v of wet ? [a, b, c, c, b, d] : [a, c, b, c, d, b]) tri.push(...v);
+      }
+    }
+  }
+  return tri;
+}
+
+/** The hills beyond the height grid of the city, meeting it edge to edge, cut open along the shores of the water. */
+export function ringGeometry(THREE, ring, inner, water = []) {
+  const { cols, rows, cell, x0, z0, h } = ring, idx = [], shores = [], edge = [], cut = new Cutter(water);
+  let n = cols * rows, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
   const low = new THREE.Color('#6a7744').toArray(), left = Math.round((inner.x0 - x0) / cell), top = Math.round((inner.z0 - z0) / cell);
   const right = left + Math.round((inner.cols - 1) * inner.cell / cell), bottom = top + Math.round((inner.rows - 1) * inner.cell / cell);
   for (let r = 0, i = 0; r < rows; r++) for (let c = 0; c < cols; c++, i++) {
     pos[i * 3] = x0 + c * cell; pos[i * 3 + 1] = h[i] - 0.1; pos[i * 3 + 2] = z0 + r * cell;
     ring.normalAt(x0 + c * cell, z0 + r * cell, nor, i * 3);
-    for (let j = 0; j < 3; j++) col[i * 3 + j] = low[j];
-    if (r === rows - 1 || c === cols - 1 || (c >= left && c < right && r >= top && r < bottom)) continue;
-    idx.push(i, i + cols, i + 1, i + 1, i + cols, i + cols + 1);
+    col.set(low, i * 3);
   }
+  for (let r = 0, i = 0; r < rows; r++) for (let c = 0; c < cols; c++, i++) {
+    if (r === rows - 1 || c === cols - 1 || (c >= left && c < right && r >= top && r < bottom)) continue;
+    const corners = [i, i + cols, i + 1, i + 1, i + cols, i + cols + 1];
+    if (cut.look(x0 + c * cell, z0 + r * cell, x0 + (c + 1) * cell, z0 + (r + 1) * cell)) for (const k of corners) shores.push(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]);
+    else idx.push(...corners);
+  }
+  // Where it is higher than the ground of the city beside it, one saw the sky through the joint: an edge goes down there, but not across the river.
+  const x1 = inner.x0 + (inner.cols - 1) * inner.cell, z1 = inner.z0 + (inner.rows - 1) * inner.cell, joint = [[inner.x0, inner.z0], [x1, inner.z0], [x1, z1], [inner.x0, z1]];
+  for (const [k, [ax, az]] of joint.entries()) {
+    const [bx, bz] = joint[(k + 1) % 4], parts = Math.round(Math.hypot(bx - ax, bz - az) / 16), at = (t) => [ax + (bx - ax) * t / parts, az + (bz - az) * t / parts];
+    for (let t = 0; t < parts; t++) {
+      const [px, pz] = at(t), [qx, qz] = at(t + 1), y = surfaceHeight(ring, px, pz), w = surfaceHeight(ring, qx, qz);
+      if (!cut.look(Math.min(px, qx), Math.min(pz, qz), Math.max(px, qx), Math.max(pz, qz))) edge.push(px, y, pz, px, y - 6, pz, qx, w, qz, qx, w, qz, px, y - 6, pz, qx, w - 6, qz);
+    }
+  }
+  const land = [...cut.trim(Float32Array.from(shores)).position, ...edge], banks = farBanks(ring, inner, water, cut), more = land.length + banks.length;
+  const grown = (a) => { const b = new Float32Array(a.length + more); b.set(a); return b; }, first = pos.length;
+  pos = grown(pos); nor = grown(nor); col = grown(col);
+  pos.set(land, first); pos.set(banks, first + land.length);
+  for (let k = first; k < pos.length; k += 9) {
+    if (k < first + land.length) for (let v = k; v < k + 9; v += 3) ring.normalAt(pos[v], pos[v + 2], nor, v);
+    else {
+      const [ax, ay, az, bx, by, bz, dx, dy, dz] = pos.subarray(k, k + 9), ux = bx - ax, uy = by - ay, uz = bz - az, vx = dx - ax, vy = dy - ay, vz = dz - az;
+      const face = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], l = Math.hypot(...face) || 1;
+      for (let v = k; v < k + 9; v++) nor[v] = face[(v - k) % 3] / l;
+    }
+    for (let v = k; v < k + 9; v += 3) { col.set(low, v); idx.push(v / 3); }
+  }
+  n = pos.length / 3;
   const g = new THREE.BufferGeometry();
   for (const [k, a] of Object.entries({ position: pos, normal: nor, color: col })) g.setAttribute(k, new THREE.BufferAttribute(a, 3));
   g.setAttribute('paved', new THREE.BufferAttribute(new Float32Array(n * 2), 2));

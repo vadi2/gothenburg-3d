@@ -73,9 +73,10 @@ export default {
 
 const street = (mesh) => !!(STREETS[mesh.name] || STREETS[mesh.parent?.name]);
 
-/** The river, the canals and the moat lie lower than the ground that the rest is laid on. */
+/** The river, the canals and the moat lie lower than the ground that the rest is laid on. The wide river is level: beyond the height grid its shore would get the height of the grid's edge, hills of 40 m.
+ * Small rivers out there get theirs in outskirts.js, which knows the ground. */
 function lower({ position: p, color: c }, terrain) {
-  for (let i = 0; i < p.length; i += 3) if (c[i + 2] > 0.5) p[i + 1] = lowWater(terrain.heightAt(p[i], p[i + 2])) + (c[i + 1] > 0.5 ? BASIN_UP : 0); // a painted pool on the river: harbour-pool.js
+  for (let i = 0; i < p.length; i += 3) if (c[i + 2] > 0.5) p[i + 1] = lowWater(c[i] ? terrain.heightAt(p[i], p[i + 2]) : 0) + (c[i + 1] > 0.5 ? BASIN_UP : 0); // a painted pool on the river: harbour-pool.js
 }
 
 /** Streams are drawn along their middle, on into the river they join: leave out the triangles over it. */
