@@ -112,11 +112,12 @@ def taken(photo, c, turn):
 
 def pieces(shape):
     """In squares, each as [outline, hole, ...] in m, x east and z south."""
+    shape = shapely.union_all([p for p in getattr(shape, "geoms", [shape]) if p.area > LEAST])
     x0, y0, x1, y1 = shape.bounds
     for i in range(math.floor(x0 / SQUARE), math.ceil(x1 / SQUARE)):
         for j in range(math.floor(y0 / SQUARE), math.ceil(y1 / SQUARE)):
             for p in getattr(q := shape.intersection(shapely.box(i * SQUARE, j * SQUARE, (i + 1) * SQUARE, (j + 1) * SQUARE)), "geoms", [q]):
-                if p.geom_type == "Polygon" and p.area > LEAST:
+                if p.geom_type == "Polygon" and p.area > 0.5:
                     p = p.simplify(0.15)
                     yield [[[round(x, 1), round(-y, 1)] for x, y in r.coords[:-1]] for r in [p.exterior, *(h for h in p.interiors if shapely.Polygon(h).area > HOLE)]]
 
