@@ -5,7 +5,7 @@ All of it is built by `pipeline/mapped_places.py` from one short file for each p
 
 | place | x, z | houses |
 |---|---|---|
-| `glasberget` | 4000 to 5000, 5425 to 6110: Glasberget, Ryet, the works by Grevedämmet | 305, of which 117 garages and sheds |
+| `glasberget` | 4000 to 5000, 5425 to 6110: Glasberget, Ryet, the works by Grevedämmet | 305, of which 118 garages and sheds |
 
 ## From open data
 - **Outlines**: Overture Maps (OpenStreetMap, sheds mostly from satellite pictures). Under 12 m2 left out.
