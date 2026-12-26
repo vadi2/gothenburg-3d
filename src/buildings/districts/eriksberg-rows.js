@@ -29,6 +29,13 @@ const ROWS = [
   ['E', 'S', [-3633, -959.7, -3629.5, -1000.3], [-3623.4, -958.8, -3619.9, -999.5]],
 ];
 
+// Solar panels, row by row from the aerial photo of 2025, which has these roofs 1 m too far west and 3.4 m too far south: [x, z, x, z, width] as in eriksberg-panels.js.
+const PANELS = {
+  13: [[-3659.9, 921.6, -3659.4, 927.1, 1.8], [-3657.3, 921.1, -3656.8, 926.6, 1.4]],
+  14: [[-3631.7, 917.1, -3631.1, 923.9, 4.7], [-3630.7, 925.2, -3630.1, 932.2, 4.7], [-3629, 941.8, -3628.4, 947.9, 3.6]],
+  16: [[-3624.9, 982.8, -3624.3, 988.4, 4], [-3623, 988.4, -3622.8, 991.2, 2.1]],
+};
+
 const upper = (y, u = 0.8) => [{ u, w: 2.2, win: 2, y: [y + 0.8, y + 2.3] }, { u: u + 3.6, w: 1.4, win: 1, y: [y + 0.8, y + 2.3] }].map((p) => (y > 5 ? { ...p, off: 0.03 } : p)); // before the edge of the roof below
 const STREET = [{ u: 5, w: 1, door: '#5c6367', over: 1 }, { u: 0.4, w: 3.9, box: WHITE, roof: LID, h: 2.6, deep: 1.4, win: 2, y: [1.3, 2.1] }, ...upper(2.9), ...upper(5.6)];
 const GARDEN = [{ u: 0.4, w: 3.8, box: WHITE, roof: LID, h: 2.6, deep: 2, win: 3, y: [0.15, 2.25] }, { u: 4.9, w: 1.8, win: 2, y: [0.15, 2.25] }, ...upper(2.9),
@@ -111,9 +118,10 @@ function build([street, head, west, east, wing]) {
   return { tower, terrace: { white: FRAME, homes: fronts } };
 }
 
-const rowLook = (row) => ({ style: LAMELLA, fresh: 1, plain: 1, blind: 1, gable: WHITE, walls: [WHITE], roof: 'flat', cap: EDGE, deck: PALE, ...build(row) });
+const rowLook = (row, i) => ({ style: LAMELLA, fresh: 1, plain: 1, blind: 1, gable: WHITE, walls: [WHITE], roof: 'flat', cap: EDGE, deck: PALE, ...build(row),
+  solar: PANELS[i + 1] && { at: PANELS[i + 1].map((field) => [...field, TOP - LOW]) } });
 
-export const LOOKS = Object.fromEntries(ROWS.map((row, i) => [`plateauRow${i + 1}`, rowLook(row)]));
+export const LOOKS = Object.fromEntries(ROWS.map((row, i) => [`plateauRow${i + 1}`, rowLook(row, i)]));
 
 /** For settlePostwar(): the middle of each row, its look, and the height of its terraces' parapet instead of the map's, which is that of the top floor in some rows and of the terrace in others. */
 export const HOUSES = ROWS.map(([, , w, e], i) => [(w[0] + w[2] + e[0] + e[2]) / 4, (w[1] + w[3] + e[1] + e[3]) / 4, `plateauRow${i + 1}`, LOW, 1]);
