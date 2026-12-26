@@ -16,9 +16,9 @@ const PATHS = new Set(['footway', 'path', 'steps', 'bridleway', 'track']);
 
 /** Returns { xz, ringAt, shapeAt, kind, width, names, nameOf }: names[nameOf[i]] is shape i's street name (0 = none),
  * shape i owns rings shapeAt[i]..shapeAt[i+1], ring r owns xz[ringAt[r]..ringAt[r+1]].
- * Of what lies beyond the old edge, each may be missing: farHouses, tracks and ponds as in far-houses.json, beyond-rails.json and far-parks.json; land: see core/land-beyond.js.
+ * woods: as in trees.json. Of what lies beyond the old edge, each may be missing: farHouses, tracks and ponds as in far-houses.json, beyond-rails.json and far-parks.json; land: see core/land-beyond.js.
  * reach: how far the map goes, see reachOf(). */
-export async function packCity({ segments, water, landuse, buildings, farHouses = [], tracks = [], ponds = [], land = null }) {
+export async function packCity({ segments, water, landuse, buildings, woods = [], farHouses = [], tracks = [], ponds = [], land = null }) {
   let xz = new Float32Array(1 << 19), n = 0;
   const ringAt = [0], shapeAt = [0], kind = [], width = [], names = [''], nameOf = [];
   const nameIds = new Map();
@@ -51,6 +51,7 @@ export async function packCity({ segments, water, landuse, buildings, farHouses 
     }
   }
 
+  await each(woods, (w) => shape(K.green, w.r));
   await each(landuse, (l) => {
     if (GREEN.has(l.c)) shape(K.green, l.r); else if (PLAZA.has(l.c) || l.yard === 8) shape(K.plaza, l.r);
   });
@@ -79,7 +80,7 @@ export async function packCity({ segments, water, landuse, buildings, farHouses 
     xz: xz.slice(0, n), ringAt: Uint32Array.from(ringAt), shapeAt: Uint32Array.from(shapeAt),
     kind: Uint8Array.from(kind), width: Float32Array.from(width), names, nameOf: Uint16Array.from(nameOf),
     ground: land && { x0: land.x0, z0: land.z0, pixel: land.pixel, width: land.width, height: land.height, ground: land.ground },
-    reach: reachOf([...buildings, ...farHouses].map((b) => b.r[0]), segments.filter((s) => s.t === 'road').map((s) => s.p)),
+    reach: reachOf([...buildings, ...farHouses].map((b) => b.r[0]), segments.filter((s) => s.t === 'road').map((s) => s.p), land),
   };
 }
 
@@ -92,10 +93,10 @@ const dense = (line) => line.flatMap(([x, z], i) => {
 
 const CELL = 100, RIM = 8; // m; cells kept round the last house, which is also the largest distance noted
 /** Where real houses and streets stand: { x0, z0, cell, cols, rows, far: for every square of `cell` m how many squares it is to the nearest one with a house or street, up to RIM }. */
-function reachOf(...lines) {
+function reachOf(houses, streets, land) {
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   const squares = new Set(), at = (v) => Math.floor(v / 10 / CELL);
-  for (const flat of lines.flat()) for (let i = 0; i < flat.length; i += 2) {
+  for (const flat of [...houses, ...streets]) for (let i = 0; i < flat.length; i += 2) {
     const c = at(flat[i]), r = at(-flat[i + 1]);
     squares.add((c + 4096) * 8192 + r + 4096);
     if (c < x0) x0 = c; if (c > x1) x1 = c;
@@ -114,6 +115,11 @@ function reachOf(...lines) {
   for (let r = rows - 2; r >= 0; r--) for (let c = cols - 2; c > 0; c--) {
     const i = r * cols + c;
     from(i, i + 1, 1); from(i, i + cols, 1); from(i, i + cols + 1, Math.SQRT2); from(i, i + cols - 1, Math.SQRT2);
+  }
+  // Nor does it go on where the picture of the ground ends.
+  if (land) for (let r = 0, i = 0; r < rows; r++) for (let c = 0; c < cols; c++, i++) {
+    const x = (x0 + c + 0.5) * CELL, z = (z0 + r + 0.5) * CELL, inside = Math.min(x - land.x0, z - land.z0, land.x0 + land.width * land.pixel - x, land.z0 + land.height * land.pixel - z) / CELL;
+    far[i] = Math.max(far[i], RIM - 1 - 1.5 * inside);
   }
   return { x0: x0 * CELL, z0: z0 * CELL, cell: CELL, cols, rows, far };
 }

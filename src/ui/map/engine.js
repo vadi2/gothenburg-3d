@@ -52,9 +52,9 @@ export function createMapEngine(ctx) {
 
   async function start() {
     const beyond = (promise, name) => promise.catch((err) => { console.warn(`[map] without ${name}:`, err.message); return null; });
-    const [roads, water, landuse, far, rails, parks, land] = await Promise.all([...['roads', 'water', 'landuse'].map((n) => ctx.load(n)),
-      ...['far-houses', 'beyond-rails', 'far-parks'].map((n) => beyond(ctx.load(n), n)), beyond(landBeyond(), 'outskirts')]);
-    const { reach: known, ...city } = await packCity({ ...roads, ...water, ...landuse, buildings: await buildings, farHouses: far?.buildings, tracks: rails?.tracks, ponds: parks?.water, land });
+    const [roads, water, landuse, trees, far, rails, parks, land] = await Promise.all([...['roads', 'water', 'landuse'].map((n) => ctx.load(n)),
+      ...['trees', 'far-houses', 'beyond-rails', 'far-parks'].map((n) => beyond(ctx.load(n), n)), beyond(landBeyond(), 'outskirts')]);
+    const { reach: known, ...city } = await packCity({ ...roads, ...water, ...landuse, buildings: await buildings, woods: trees?.woods, farHouses: far?.buildings, tracks: rails?.tracks, ponds: parks?.water, land });
     reach = known;
     for (const fn of listeners) fn();
     if (typeof Worker === 'function' && typeof OffscreenCanvas === 'function') {
