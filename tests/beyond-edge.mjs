@@ -16,6 +16,7 @@ const vite = await createServer({ server: { middlewareMode: true, ws: false }, o
 const { read, takenAt, cityEnds, groundDrawn, streetGeometries } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
 const { gapsBetween, readTrees } = await vite.ssrLoadModule('/src/features/trees/singles.js');
+const { narrow } = await vite.ssrLoadModule('/src/features/water.js');
 const { sections, level, RAILS } = await vite.ssrLoadModule('/src/features/beyond-rails.js');
 
 let bad = 0;
@@ -26,6 +27,15 @@ const inner = terrainField(json('terrain.json'), await packed('terrain.bin'), aw
 const [west, south, east, north] = json('meta.json').extent_m, { segments } = readLayer('roads');
 const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
 const { drawnAt: ground } = groundDrawn(inner, ring); // as the game asks for it
+
+// The river is one kind of water all along, though the edges of the map cut it up: the piece north of the city was drawn as a canal, with stripes from house walls.
+{
+  const { water } = json('water.json'), pieceAt = (x, z) => water.find((w) => w.r && pointInRing(x, z, flatToXZArray(w.r[0])));
+  const along = { 'Götaverken': [-1500, 300], 'Marieholm': [1640, -2500], 'Backa': [1660, -2900], 'Bäckebol': [1860, -3300], 'the harbour mouth': [-5000, 2300] }, small = { 'the small river': [1660, -1150] };
+  const wrong = [...Object.entries(along).filter(([, at]) => { const w = pieceAt(...at); return !w || narrow(w); }), ...Object.entries(small).filter(([, at]) => { const w = pieceAt(...at); return !w || !narrow(w); })];
+  const canals = water.filter((w) => w.r && w.c === 'canal');
+  check(!wrong.length && canals.length > 3 && canals.every(narrow), `the river is wide water from the harbour mouth to the north, and the canals are not ${wrong.map(([name, at]) => `${name} ${at}`).join('; ')}`);
+}
 
 // The tracks: each of the city's that ends on the edge goes on, and no hump of the ground comes through a bed near the city.
 const { tracks } = json('beyond-rails.json');

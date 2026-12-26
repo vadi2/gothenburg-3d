@@ -35,6 +35,7 @@ ALWAYS = (0, 1, 11, 12)                 # of STREETS in build_outskirts.py: moto
 VERGE = 7                               # m: a top over a street, this near to a surveyed tree, is the edge of its crown, as in crowns.py
 KERB, TRUNK = 0.9, 1.3                  # m that a trunk stands clear of streets and of walls: 0.1 m more than outskirts.js asks for, as places are rounded
 EDGE = 0.6                              # m that it stands clear of a street of roads.json: 0.1 m more than trees.js asks for
+PLOTS = {"hedge": 0.9, "wall": 0.5, "blocks": 0.5, "fence": 0.4, "steel": 0.4, "railing": 0.4}  # m that it stands clear of the middle of those of plot-edges.json
 ASIDE = 3                               # m that a tree may be moved
 
 
@@ -98,6 +99,14 @@ def real_streets(out):
     return list(shapely.buffer(lines[beyond], (wide / 2 + EDGE)[beyond]))
 
 
+def plot_edges(out):
+    """The surveyed hedges, walls and fences beyond the map."""
+    rows = [(row[len(row) % 2:], room) for place in json.loads((out / "plot-edges.json").read_text()).values() for name, room in PLOTS.items() for row in place.get(name, [])]  # a wall begins with its height
+    lines = np.array([shapely.LineString(np.reshape(row, (-1, 2)) / 10) for row, _ in rows])
+    beyond = ~shapely.covers(CLIP, lines)
+    return list(shapely.buffer(lines[beyond], np.array([room for _, room in rows])[beyond]))
+
+
 def houses(out, boxes):
     """The real houses, and the boxes where there is none: the others are not drawn."""
     listed = [b["r"][0] for f in ("buildings", "far-houses") for b in json.loads((out / f"{f}.json").read_text())["buildings"]]
@@ -144,9 +153,9 @@ def main(raw="data-raw", out="public/data"):
     print(f"{len(tree)} surveyed trees, {len(tops)} more seen from space")
     tree, sort = np.r_[tree, tops], np.r_[sort, np.full(len(tops), 2)]
     high = ndimage.maximum_filter(tall, 2 * CROWN + 1)[(NORTH - tree[:, 1]).astype(int), (tree[:, 0] - WEST).astype(int)]
-    spot, good = aside(tree, walls, lines + real_streets(out), wanted)
+    spot, good = aside(tree, walls, lines + real_streets(out) + plot_edges(out), wanted)
     good[good] = np.isin(np.arange(good.sum()), np.unique(spot[good], axis=0, return_index=True)[1])  # some 470 are listed twice
-    print(f"{(np.hypot(*(spot - tree).T) > 0.5)[good].sum()} put beside a street or wall, {(~good).sum()} left out")
+    print(f"{(np.hypot(*(spot - tree).T) > 0.5)[good].sum()} put beside a street, wall or hedge, {(~good).sum()} left out")
     tree, sort, high = spot[good], sort[good], high[good]
     x, z = np.rint(tree[:, 0] * 2).astype(int), np.rint(-tree[:, 1] * 2).astype(int)
     order = np.lexsort((x, z // (BAND * 2)))
