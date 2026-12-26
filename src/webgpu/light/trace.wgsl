@@ -25,7 +25,16 @@ fn hitLight(from_: vec3f, way: vec3f, hit: Hit) -> vec3f {
   let up = dot(hit.normal, sunWay());
   var light = skyAround(hit.normal) * 0.55; // it stands among houses, too
   if (up > 0.0 && !traceAny(at + hit.normal * 0.03, sunWay(), FAR, chance())) { light += sunLight(at) * up / PI; }
+  if (sunWay().y < 0.05) { // at night the lamps, one of them asked whether it is in sight
+    let l = lampsAt(at, hit.normal, true);
+    if (l.which > 0u && !lampHidden(at + hit.normal * 0.03, l.which)) { light += l.sum; }
+  }
   return hit.colour * light + hit.glow;
+}
+/** Is something between a place and a lamp (its number + 1)? A lamp is no point: soft shadows. Its own housing does not count. */
+fn lampHidden(from_: vec3f, which: u32) -> bool {
+  let to = lamps_list[which - 1u].at + (vec3f(chance(), chance(), chance()) - 0.5) * 0.3 - from_; let d = length(to);
+  return traceAny(from_, to / d, max(0.0, d - 0.45), chance());
 }
 fn sunWay() -> vec3f { return sky_u.sunDir; }
 
@@ -40,12 +49,15 @@ fn sunWay() -> vec3f { return sky_u.sunDir; }
   let view = at - frame.cameraPosition; let metres = length(view); let to = view / metres;
   let start = at + flat_ * (0.012 + 0.0012 * metres); // off the surface: the further away, the coarser its place is known
 
-  // The sun
+  // The sun. After it has set the same ray asks for the lamps.
   var reach = 0.0; var gap = 0.0;
-  if (dot(n, sunWay()) > 0.0 && dot(flat_, sunWay()) > 0.0 && sky_u.sunDir.y > -0.02) {
+  if (dot(n, sunWay()) > 0.0 && dot(flat_, sunWay()) > 0.0 && sunWay().y >= 0.0) {
     let r = sqrt(chance()) * SUN_WIDE; let a = 2.0 * PI * chance();
     let way = normalize(across(sunWay()) * vec3f(r * cos(a), r * sin(a), 1.0));
     reach = select(1.0, 0.0, traceAny(start, way, FAR, chance()));
+  } else if (sunWay().y < 0.0) {
+    let l = lampsAt(at, n, true);
+    reach = 1.0; if (l.which > 0u) { reach = select(1.0, 0.0, lampHidden(start, l.which)); }
   }
   textureStore(sunny, p, vec4f(reach, gap, 0.0, 0.0));
 

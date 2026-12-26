@@ -20,7 +20,7 @@ const cover = createLoadingScreen();
 const canvas = document.getElementById('c');
 // Cinematic smooths edges in its own texture (post.js); the canvas would only waste memory on it.
 // ?renderer=webgpu: a renderer of our own, with traced light (src/webgpu/); three.js if this browser cannot do it.
-const ours = new URLSearchParams(location.search).get('renderer') === 'webgpu' ? await (await import('./webgpu/stand-in.js')).createStandIn(THREE, canvas, () => ctx.sky) : null;
+const ours = new URLSearchParams(location.search).get('renderer') === 'webgpu' ? await (await import('./webgpu/stand-in.js')).createStandIn(THREE, canvas, () => ctx) : null;
 const renderer = ours ?? new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic', powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);

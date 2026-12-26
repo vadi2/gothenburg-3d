@@ -10,7 +10,7 @@ Branch `webgpu-renderer`, made from aef00d6d8. Nothing goes to `main`. The three
 3. **Rays see a simpler city:** triangles near the rider with one colour each, in a hierarchy of two levels, built in workers, coming and going as one rides.
 4. From T27 carry over: the hierarchy's form (eight children, 80 bytes, `src/bvh.cpp`) and `trace.wgsl`, ideas of `live.wgsl` (history, filter), lamps in a grid, haze. Not: C++ and Emscripten
    (a second build for everybody, and the scene is in JavaScript), the export, `material.wgsl`.
-5. The features keep a small WebGL renderer for pictures they make for themselves (the height of the ground for grass); it never draws the city.
+5. The features keep `ctx.renderer`: three's own class on that context without a card (`stand-in.js`). Pictures they make for themselves (the ground from above, for grass) are drawn by `ground.js`.
 
 ## Parts and their interfaces
 | Part | Files | Gives |
@@ -23,18 +23,29 @@ Branch `webgpu-renderer`, made from aef00d6d8. Nothing goes to `main`. The three
 
 Rules for `src/webgpu/`: **never `import 'three'`**, take `THREE` from `ctx.THREE` (a second copy would miss the features' changes). WGSL in files of its own, `import text from './x.wgsl?raw'`. Imports relative.
 
+**Unit of light:** sunlit white is about 1, lamplit pavement about 0.0002, a material's glow of 1.0 is `sky.glowUnit`. `FRAME.gShake` is y up, `film.shake()` y down.
+
 ## How to look at a change
-`npm run build`, then `node scripts/webgpu/workbench.mjs` once (one browser for all; 75 s), then `node scripts/webgpu/job.mjs job.js --root <worktree> --out <folder>`: seconds.
-No graphics card here: pictures can be checked, speed never.
+`npm run build`, then `node scripts/webgpu/workbench.mjs` once (one browser for all, with OUR renderer; `--renderer three` for the old one; 75 s), then a copy of `scripts/webgpu/jobs/look.js` (one place) or
+`jobs/ride.js` (riding) with `node scripts/webgpu/job.mjs job.js --root <worktree> --out <folder>`: it draws with the worktree's code and takes the parts that have not changed from the running game (`parts`).
+No graphics card here: pictures can be checked, speed never. Chromium needs `--enable-features=Vulkan` beside the flags for SwiftShader, or asking a canvas for WebGPU ends its graphics process.
 
 ## Done
-- The workbench; the assembling of shader texts.
+- `?renderer=webgpu` shows and loads the whole game: all 202 programs translated, textures, skinned and blended shapes, near and far copies as `perf.js` picks them.
+- Traced sun shadows, light from all round with bounces, mirrors in the light pipeline; gathered over time and smoothed. Sky, clouds, exposure, smoothing, glare.
+- `&bench` (`bench.js`): the same 900 m every time, Avenyn to Brunnsparken at noon, then figures with a Copy button; `&share=0.67` fixes the traced pixels. Route checked: 67 s, no bumps.
+- Fewer pixels traced while the frame rate is poor (`pace.js`, moved by `core/perf.js`): 0.75 of the screen's per side in Standard, 1 in Cinematic, 0.42 at the least.
+- Texts through `t()`, with their Swedish.
+
+## In work
+Agents: what the rays see (`scene/casters/`), glass, wires and glow (`over/`), mirrors, roughness and water (`glsl/kinds.js`). Lead: light, pace, memory, the page while riding.
 
 ## Next
-Transpiler, rays, sky; core with the first picture at Avenyn at noon.
+Night with lamps and lit windows; rain, snow, fog; streaming over the whole city; places side by side with the three.js game and with photos.
+Memory: here the page holds 3.7 GB of JavaScript, 760 MB of shapes and 410 MB of textures on the card after a ride. Too much for a 16 GB computer that does other things too.
 
 ## Waits for a measurement on the Tuxedo
-Nothing yet.
+`?renderer=webgpu&bench`, also with `&quality=cinematic` and `&share=1`. The times of the card's passes (`timer.js`) could not even be tried here: SwiftShader has no clock.
 
 ## Ideas taken from the Vancouver game (`vancouver.md`; ideas only, no text)
 Light from bounces kept in the world, in cells that remember where their rays hit, so that relighting needs no ray. Lamps: an exact sum without shadows times a traced, smoothed share.
