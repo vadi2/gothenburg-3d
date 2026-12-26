@@ -29,7 +29,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `casements`: the windows and doors of the shipyards' wooden houses, drawn piece by piece on bare boards, see districts/casements.js.
  * `cells`: fields of solar cells on part of a slope, each given by its four corners, see districts/solar.js; `solar` is simpler for a whole side or a flat roof.
  * `chimneys`: [{ at, off, size, up, col, brick }, …] on a ridged roof, `at` these parts of its length from west to east, `off` the ridge as a part of the slope, north is above 0, `size` half along and half across the ridge, `up` metres over the tiles; with `stack: 0` in place of the ones by lot.
- * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }.
+ * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }, with `gables: 1` also on closed end walls that `faces` picks.
  * `clay`: [lightness, saturation] to keep of the measured colour of a tiled roof, for one that is paler than the city's usual.
  * `cross`: 1 for two gabled roofs that cross, one from side to side and one from front to back, both as high, the narrower one as steep as `pitch`.
  * `corners`: colour of an upright board at each end of every wall.
@@ -60,6 +60,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `highest`: with `steep`, how many metres the ridge may rise over the eaves.
  * `higher`: with a gabled roof and `falls`, how many metres higher the eaves are on the side away from that point: the ridge moves that way.
  * `hipAt`: [east, north], the end of the ridge towards this point is hipped; with `wings`: of the main one.
+ * `hips`: 1 for hips instead of gables at the ends of a roof with `turn`, [1, 0] or [0, 1] for one only at its first or its last end.
  * `hood`: a low box with a ridged roof in the middle of the ridge, [half its length, half its width, height, wall, 1 for brick, roof in another colour, colour of a row of windows round it].
  * `hues`: { cols, every }, a long front painted as several houses side by side, a new colour about every so many metres.
  * `iron`: 1 for stacks of iron balconies on a STONE house.
