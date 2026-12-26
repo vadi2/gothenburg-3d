@@ -487,6 +487,16 @@ async function pins() {
       await tour.locator('#change-pins .pin:visible').first().focus();
       await tour.keyboard.press('Enter');
       same('on from a panel that a pin opened', [...await step(), ...await focus()], ['Third', 'Next (5 of 6)', 'go', 'Next (5 of 6)', 'fly']);
+      for (const inPanel of [false, true]) {
+        await tour.keyboard.press('Escape');
+        await tour.locator('#change-pins .pin:visible').first().focus();
+        if (inPanel) await tour.keyboard.press('Enter');
+        await tour.evaluate(() => { window.__game.ctx.fly.target.x += 5000; });
+        await played(tour, 0.3);
+        same(`the pin leaves the screen ${inPanel ? 'with its panel' : ''}: the keyboard goes to the button`, (await focus())[0], 'go');
+        await tour.evaluate(() => { window.__game.ctx.fly.target.x -= 5000; });
+        await played(tour, 0.3);
+      }
     }
     same(`${device}: no errors (step by step)`, wrong, []);
     await tour.context().close();

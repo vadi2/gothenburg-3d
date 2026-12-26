@@ -70,7 +70,7 @@ export function createPins(ctx) {
       if (pin && place(pin)) open(pin, hasKeys(), i, shown.back); else close();
     }
     const focused = [...old.values()].find((p) => p.node && p.node === document.activeElement), { pin } = focused ? find(focused.items[0]) : {};
-    if (pin && place(pin)) { draw(pin, true); pin.node.focus(); } // or the next Enter would land
+    if (pin && place(pin)) { draw(pin, true); pin.node.focus(); } else if (focused) keepKeys();
     for (const p of old.values()) p.node?.remove();
     wait = 0; // follow() counts them, once the new ones have their place
   }
@@ -83,6 +83,9 @@ export function createPins(ctx) {
     }
     return {};
   }
+
+  /** Puts the keyboard on the first of these that can be seen, or else on the line: with none, the next Enter would land. */
+  const keepKeys = (...first) => [...first, onward, note.lastChild].find((e) => e?.isConnected && !e.hidden).focus();
 
   /** Where a pin is on the screen; whether it can be seen. */
   function place(pin) {
@@ -99,7 +102,11 @@ export function createPins(ctx) {
       root.insertBefore(pin.node, note);
     }
     if (!pin.node) return;
-    if (pin.node.hidden === on) pin.node.hidden = !on;
+    if (pin.node.hidden === on) {
+      const keys = !on && pin.node.matches(':focus-visible');
+      pin.node.hidden = !on;
+      if (keys) keepKeys();
+    }
     if (on) pin.node.style.transform = `translate(${pin.left.toFixed(1)}px, ${pin.top.toFixed(1)}px)`;
   }
 
@@ -173,7 +180,7 @@ export function createPins(ctx) {
       if (list.length > 1 && idOf(list[0]) === last) seen.add(last); // the newest came in last, and is on the screen
     }
     close();
-    goal = { ...list.find(isNew), before: last };
+    goal = { ...list.find(isNew), before: goal ? goal.before : last };
     ctx.fly.still = true;
     passed(goal);
   }
@@ -253,7 +260,7 @@ export function createPins(ctx) {
     pin.node.classList.remove('open');
     removeEventListener('keydown', escape);
     removeEventListener('resize', measure);
-    if (keys && !on) (back && !back.hidden ? back : pin.node).focus(); // or the next Enter would land
+    if (keys && !on) keepKeys(back, pin.node);
   }
   function escape(e) { if (e.key === 'Escape') close(); }
 
