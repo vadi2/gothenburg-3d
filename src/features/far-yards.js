@@ -78,7 +78,7 @@ export default {
     const toys = new Grid(8); // what one plays on, with room for a trunk
     for (const [sort, x, z] of PLAY) { const r = SORTS[sort].body + 0.4; toys.insert([x, z, r], x - r, z - r, x + r, z + r); }
     ctx.farPlayAt = (x, z) => toys.at(x, z).some(([a, b, r]) => Math.hypot(a - x, b - z) < r);
-    const onTop = [...GROUND_LINES.map(([, ring]) => ring[0]), ...[...RINGS, ...PLAY].map(([, x, z]) => [x, z]), ...far('ROWS'), ...EAST_BLOCKS]; // what is drawn at the height of COURT, on paving too, and containers
+    const onTop = [...GROUND_LINES.map(([, ring]) => ring[0]), ...[...RINGS, ...PLAY].map(([, x, z]) => [x, z]), ...far('ROWS'), ...EAST_BLOCKS.filter(([, , long, wide, tall, , colour, lift]) => lift === undefined && isContainer(long, wide, tall, colour))]; // what is drawn at the height of COURT, on paving too, and containers
     /** Whether paving lies on the grass, with none of that on it: at most a quarter of it on a yard, gravel, a court or a pattern, which then covers that end. Not on the height grid of the city, where terrain-grass.js would grow through it. */
     const onGrass = ({ xz, minx, minz, maxx, maxz }) => {
       if (xz.some((x, i) => i % 2 === 0 && onGrid(ctx.terrain, x, xz[i + 1])) || onTop.some((p) => p[0] > minx && p[0] < maxx && p[1] > minz && p[1] < maxz && pointInRing(p[0], p[1], xz))) return false;
