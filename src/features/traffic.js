@@ -668,6 +668,8 @@ export default {
         if (o === v || Math.abs(o.y - v.y) > 2 || (o.lane === v.lane && (!v.lane.wide || o.side === v.side))) return;
         const dx = o.x - v.x, dz = o.z - v.z, f = dx * sh + dz * ch;
         if (f > 0.5 && Math.hypot(dx, dz) < reach + o.type.length / 2 + 3) around.push(o);
+        // Beside us and coming the other way: we stay where we are until it has gone by.
+        if (v.dodge > 0 && f < 1 && f > -(v.type.length + o.type.length) / 2 - 0.5 && sh * Math.sin(o.heading) + ch * Math.cos(o.heading) < -0.85 && Math.abs(dx * ch - dz * sh) < (v.type.width + o.type.width) / 2 + 0.6) v.aside = Math.max(v.aside, v.dodge);
       };
       for (let i = Math.floor((cx - half) / CELL); i <= Math.floor((cx + half) / CELL); i++)
         for (let j = Math.floor((cz - half) / CELL); j <= Math.floor((cz + half) / CELL); j++) for (const o of cells.get(i * 65537 + j) || []) consider(o);
@@ -1236,9 +1238,10 @@ function bendsOf(lane) {
 }
 
 const NARROW = 6; // m
-/** How far to the right somebody can move in a street, m: in a narrow one with two wheels just over the kerb at most. */
+/** How far to the right somebody can move in a street, m: in a narrow one with two wheels just over the kerb at most, or, where two could not pass each other otherwise, as far as that takes. */
 function roomBeside(lane, width) {
-  return lane.half * 2 < NARROW ? Math.max(0.03, lane.half - lane.offset - width / 2 + 0.3) : Infinity;
+  if (lane.half * 2 >= NARROW) return Infinity;
+  return Math.max(0.03, lane.half - lane.offset - width / 2 + 0.3, lane.reverse ? width / 2 + 0.1 - lane.offset : 0);
 }
 /** How far from the corner between two lanes a vehicle begins to turn, m. In a bend of a narrow street later, so that it does not cut over the pavement: with a radius of 6 m. */
 function roundFrom(a, b) {
