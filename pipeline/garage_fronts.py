@@ -13,6 +13,7 @@ import shapely
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import far_layers
 from western_villas import HERE, PER_M, YEAR, Photo, places
 
 OLDER = ["lokattsbacken", "guldringen-west"]  # lists of the west that western_villas.py did not write
@@ -50,9 +51,10 @@ def paved(a, b, out, photo, others):
 
 def main(raw, data, only=None):
     outline = lambda b: shapely.Polygon(np.array(b["r"][0] if isinstance(b["r"][0], list) else b["r"]).reshape(-1, 2) / 10).buffer(0)
-    asked_for = {**{name: (HERE / f"{name}.json", YEAR) for name in OLDER}, **{name: (path, year) for name, (_, _, _, year, path, *_) in places().items()}}
+    asked_for = {**{name: (HERE / f"{name}.json", YEAR) for name in OLDER}, **{name: (path, year) for name, (*_, year, path, _) in places().items()}}
     if only and only not in asked_for:
         raise SystemExit(f"No place {only}")
+    far_layers.main(data)
     everything = [outline(b) for name in ("far-houses", "buildings") for b in json.loads((data / f"{name}.json").read_text())["buildings"]]
     for name, (path, year) in asked_for.items():
         if only and name != only or not path.exists():
