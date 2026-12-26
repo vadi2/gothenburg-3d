@@ -128,3 +128,6 @@ export const PLAY = [
   ['swings', -3130, 6186.7, 0.8, 0.5, 2],
   ['sandpit', -3173.3, 6164.2, 0.1, 0.5, 0],
 ];
+
+/** Trees of far-trees.bin that would stand in a house or a hedge here. */
+export const FELLED = [[-3296, 6309], [-3089.5, 5932.5]];
