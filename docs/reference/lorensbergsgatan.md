@@ -49,8 +49,8 @@ T40, `src/buildings/districts/lorensbergsgatan.js`; the *Game* notes on this pag
 
 ## The corner of Vasagatan and Avenyn, 497,729 (1882)
 Seen on orup-corner, a photo from the north-west across the crossing, grey winter light. *Game* (from 462,722 facing yaw 88, 13:00, aef00d6d): six rows of windows one above the other, smooth yellow plaster with stains, a dark roof with dormers.
-- **Four floors, not six**: a tall ground floor that is nearly all shop window in dark frames, and three tall floors above. Plaster cream-white, going grey, cut in grooves like stone; a ledge between ground floor and first floor, ledges and flat gables at the windows, a heavy cornice with a closed strip above it.
-- Window frames **dark brown**, narrow windows in pairs on Vasagatan.
+- **Four floors, not six**: a tall ground floor that is nearly all shop window in dark frames, and three tall floors above. Plaster cream-white, going grey, cut in grooves like stone; a ledge between ground floor and first floor, ledges and frames at the windows, an ornamented closed strip under a heavy cornice; the roof begins straight above it.
+- Window frames **dark brown**, narrow windows evenly spaced on Vasagatan.
 - Towards Avenyn a **middle part that stands forward a little under a flat triangular gable**; low dark mansard behind the cornice, no row of white dormers on Vasagatan.
 - **The cut corner carries a square dome of blue-grey sheet** with a flat top and a small dormer with a round top on each side.
 - The crossing is asphalt with tram tracks in it, a traffic island with a kerb of stone; the pavements are setts.
