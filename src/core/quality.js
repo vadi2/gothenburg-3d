@@ -24,15 +24,20 @@ export function cinematicPixelRatio(width, height, screen) {
   return Math.max(Math.min(screen, 2), Math.min(2, Math.sqrt((3840 * 2160) / (width * height))));
 }
 
-/** Save the level and load the city again. */
-export function switchQuality(ctx, level) {
+/** Notes where the player is, the hour and the weather, for resume() after the city has loaded again. */
+export function remember(ctx) {
   const p = ctx.player, { position: { x, z }, heading } = p, { fly, sky } = ctx;
-  attempt(() => localStorage.setItem(KEY, level));
   attempt(() => sessionStorage.setItem(RESUME, JSON.stringify({
     ride: ctx.mode === 'ride' && { x, z, heading },
     fly: fly && { x: fly.target.x, y: fly.target.y, z: fly.target.z, dist: fly.dist, yaw: fly.yaw, pitch: fly.pitch },
     sky: sky && { time: sky.time, rain: sky.rain, running: sky.running },
   })));
+}
+
+/** Save the level and load the city again. */
+export function switchQuality(ctx, level) {
+  remember(ctx);
+  attempt(() => localStorage.setItem(KEY, level));
   // In the address too, or an older ?quality= there would win; and it still works without storage.
   const url = new URL(location.href);
   url.searchParams.set('quality', level);

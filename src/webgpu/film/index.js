@@ -69,7 +69,7 @@ export async function createFilm(device, { format, level = 'standard' } = {}) {
 
   const bind = (pipeline, entries) => device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: entries.map(([binding, resource]) => ({ binding, resource })) });
   const run = (encoder, pipeline, group, x, y = 1) => {
-    const pass = encoder.beginComputePass();
+    const pass = encoder.beginComputePass({ label: pipeline.label });
     pass.setPipeline(pipeline);
     pass.setBindGroup(0, group);
     pass.dispatchWorkgroups(x, y);
@@ -112,7 +112,7 @@ export async function createFilm(device, { format, level = 'standard' } = {}) {
         over(encoder, upP, bind(upP, [[0, coarse.createView()], [1, smooth], [2, up[i].createView()], [3, down[i].createView()]]), up[i]);
       }
 
-      const pass = encoder.beginRenderPass({ colorAttachments: [{ view: to, loadOp: 'clear', storeOp: 'store' }] });
+      const pass = encoder.beginRenderPass({ label: 'film show', colorAttachments: [{ view: to, loadOp: 'clear', storeOp: 'store' }] });
       pass.setPipeline(showP);
       pass.setBindGroup(0, bind(showP, [[0, { buffer: uniform }], [1, next.createView()], [2, up[0].createView()], [3, smooth]]));
       pass.draw(3);

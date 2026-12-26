@@ -71,8 +71,9 @@ fn over_surface(colour: vec4f, shape: vec4f, kind: vec4f, glow: vec4f, pos: vec4
       out = select(body * a, body, PREMULTIPLIED);
     } else {
       let facing = clamp(-dot(n, to), 0.0, 1.0);
-      let one = 0.04 + 0.96 * pow(1.0 - facing, 5.0);
-      let f = 2.0 * one / (1.0 + one); // two faces of a sheet of glass
+      let steep = pow(1.0 - facing, 5.0); let one = 0.04 + 0.96 * steep;
+      // What the material says it mirrors (kind.b: four times what comes back straight on, as in finish.wgsl), else two faces of a sheet of glass.
+      let f = select(2.0 * one / (1.0 + one), kind.b * 0.25 + (1.0 - kind.b * 0.25) * steep, kind.b > 0.02);
       let solid = select(a, a * 0.3, PANE);
       out = body * solid + over_seen(at + n * (0.012 + 0.0012 * metres), reflect(to, n), over_seed(pos, 0.5)) * f;
       // At night a painted pane's colour is the light of the lamps inside (see-through-glass.js).

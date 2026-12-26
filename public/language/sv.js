@@ -247,4 +247,9 @@ export default {
   'comparing the southern districts with photos': 'södra stadsdelarna jämförda med foton', Coordinator: 'Samordnaren', 'Another agent': 'En annan agent',
   Stutters: 'Ryck', 'frames per second': 'bilder i sekunden', 'Copy report': 'Kopiera rapporten', Copied: 'Kopierat', 'new shader': 'ny shader',
   'to the graphics card': 'till grafikkortet', drawing: 'ritandet', 'clearing up memory': 'minnet städas', 'outside the game': 'utanför spelet',
+  // ---------- ?renderer=webgpu
+  'This browser has no WebGPU.': 'Webbläsaren har inte WebGPU.', 'The browser gives no graphics card for WebGPU.': 'Webbläsaren ger inget grafikkort till WebGPU.',
+  'The city is drawn in the usual way.': 'Staden ritas på det vanliga sättet.',
+  'The graphics card stopped answering. Load the page again to go on.': 'Grafikkortet slutade svara. Ladda om sidan för att fortsätta.',
+  'Measuring: please keep this window in front': 'Mäter: låt fönstret ligga överst', Copy: 'Kopiera',
 };
