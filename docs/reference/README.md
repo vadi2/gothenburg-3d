@@ -95,6 +95,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [sahlgrenska.md](sahlgrenska.md) | The slab is 141 m long and 12 deep: yellow brick to the north, red to the south; copper on the wings |
 | [medicinareberget.md](medicinareberget.md) | Five open car parks measured, one half under solar cells; the halls by Slottsskogsvallen are vaults; Guldhedsskolan is red brick under orange tiles |
 | [kaveros-flatas.md](kaveros-flatas.md) | Beyond the southern edge: "pagodas" of red brick, orange sheet round white galleries, yellow brick outside and pale sheet inside the blocks of Flatås |
+| [frolunda.md](frolunda.md) | Southern Rud and Frölunda, south of z 5168: who built what, and which walls are a guess |
 | [anggarden.md](anggarden.md) | Painted boards in pale colours under tiles, not barn red; every roof of three districts compared with the base map |
 | [skar.md](skar.md) | Skår is light render throughout, not one red wooden house: Skårsgatan's white villas with almost flat tent roofs, terraces, a school of red brick; what the church looks like |
 | [landala.md](landala.md) | Landala: two old blocks are two dozen houses in brick, boards and render; what each is built of |
@@ -103,6 +104,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [overas.md](overas.md) | Överås and Bö: light walls and not one red wooden villa; Överåsgatan's very steep roofs, Smaragdödlan's yellow brick, Brödragatan's terraces under one low slope |
 | [brunnsbo.md](brunnsbo.md) | Brick blocks round yards with white balconies in pairs, slabs with half their south end in dark red sheet, dark brown row houses; the hall and the church at the square |
 | [hokalla-east.md](hokalla-east.md) | The hills east of the golf course at Hökälla: link houses of two leaning halves, villas, slabs of flats, and a sports ground with a field for American football |
+| [hokalla-hills.md](hokalla-hills.md) | S:t Jörgen's park: the old hospital's houses, the half-moon and the towers of flats, and the villas on the hills up to the edge of the map |
 | [railway-works.md](railway-works.md) | The works on both sides of the brook and along the railway north of Brunnsbo and Slätta Damm: long low stores under one slope, a yard of containers, a depot, red halls; the villas of Skälltorp east of them |
 | [karralund.md](karralund.md) | Brick slabs on Anders Zornsgatan and Iskällareliden, light render on Birkagatan, a new quarter of cream brick terraces and grey brick blocks; garden walls, fences and hedges are the surveyed ones |
 | [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | Yellow brick with black glazed bays under dark red sheet; Malmgården dark red-brown with one square tower; the museum's onion tower; the orange and blue station |

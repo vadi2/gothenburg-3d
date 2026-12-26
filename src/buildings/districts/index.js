@@ -285,6 +285,7 @@ import * as southEdge from './south-edge.js';
 import * as molndalFloors from './molndal-floors.js';
 import * as lackareback from './lackareback.js';
 import * as lackarebackRest from './lackareback-rest.js';
+import * as kikasHill from './kikas-hill.js';
 import * as delsjon from './delsjon.js';
 import * as bosgarden from './bosgarden.js';
 import * as stensjon from './stensjon.js';
@@ -336,6 +337,7 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 // New places beyond the old edge: the line goes under your own number, here and in the two lists of numbers in DISTRICTS. Under one name two pull requests would meet, and each stop the other.
 // T51
 import * as hokallaEast from './hokalla-east.js';
+import * as hokallaHills from './hokalla-hills.js';
 // T52
 import * as carWorks from './car-works.js';
 import * as helgered from './helgered.js';
@@ -351,7 +353,19 @@ import * as openPlaces from './open-places.js';
 import * as molndalCentre from './molndal-centre.js';
 import * as brannas from './brannas.js';
 // T56
+import * as ostraBergsjon from './ostra-bergsjon.js';
+import * as utbyHills from './utby-hills.js';
+import * as utbyNorth from './utby-north.js';
+import * as utbynas from './utbynas.js';
 // T57
+import * as altfiolgatan from './altfiolgatan.js';
+import * as frolundaHuts from './frolunda-huts.js';
+import * as kornettgatan from './kornettgatan.js';
+import * as positivgatan from './positivgatan.js';
+import * as mandolingatan from './mandolingatan.js';
+import * as valthornsgatan from './valthornsgatan.js';
+import * as frolundatorg from './frolundatorg.js';
+import * as topasgatan from './topasgatan.js';
 // T58
 // T59
 import * as bosgardenSouth from './bosgarden-south.js';
@@ -363,6 +377,7 @@ import * as frolundaTorgEast from './frolunda-torg-east.js';
 import * as jarnbrottVillas from './jarnbrott-villas.js';
 // T61
 import * as hogsboWorks from './hogsbo-works.js';
+import * as ryaDepots from './rya-depots.js';
 // T62
 import * as eklandaWest from './eklanda-west.js';
 import * as langeberg from './langeberg.js';
@@ -388,6 +403,10 @@ import * as eastEdge from './east-edge.js';
 // T71
 // T72
 // T73
+import * as karrdalen from './karrdalen.js';
+import * as grinnekullen from './grinnekullen.js';
+import * as brunnehagen from './brunnehagen.js';
+import * as slattaDammen from './slatta-dammen.js';
 // T74
 import * as ballskar from './ballskar.js';
 import * as exportgatan from './exportgatan.js';
@@ -446,6 +465,7 @@ const DISTRICTS = [
   // Places beyond the old edge, before westernVillas, which gives every house there that is left its walls and roof, and before easternEstates:
   // T51
   hokallaEast,
+  hokallaHills,
   // T52
   carWorks, helgered, ostergarde, sorred,
   // T53
@@ -456,7 +476,12 @@ const DISTRICTS = [
   // T55
   openPlaces, molndalCentre, brannas,
   // T56
+  ostraBergsjon, // before westernVillas, which gives every row a flat roof
+  utbyNorth, // before utbyHills too
+  utbynas, // before the next, which gives its cottages to the villas that are left
+  utbyHills, // before the next, which gives every row a flat roof
   // T57
+  altfiolgatan, kornettgatan, positivgatan, mandolingatan, valthornsgatan, frolundatorg, topasgatan, frolundaHuts, // the huts after the houses
   // T58
   // T59
   bosgardenSouth,
@@ -468,6 +493,7 @@ const DISTRICTS = [
   jarnbrottVillas,
   // T61
   hogsboWorks,
+  ryaDepots,
   // T62
   eklandaWest, // before onnered, which takes every row beyond the map
   langeberg,
@@ -476,6 +502,7 @@ const DISTRICTS = [
   eklanda,
   fassberg,
   // T64
+  kikasHill,
   mappedFar, // only looks
   // T65
   hokalla,
@@ -490,6 +517,10 @@ const DISTRICTS = [
   // T71
   // T72
   // T73
+  karrdalen,
+  grinnekullen,
+  brunnehagen,
+  slattaDammen,
   // T74
   ballskar, selma,
   exportgatanNorth, exportgatan, // the first before the second, which gives the rest there a look
