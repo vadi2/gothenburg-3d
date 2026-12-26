@@ -1,4 +1,4 @@
-// Front doors of karrdalen, x and z in m. A guess: in the wall nearest to the street and to paved ground. Written by pipeline/far_ground.py (T73).
+// Front doors of karrdalen, x and z in m. A guess: in the wall nearest to the street and to paved ground. Written by pipeline/far_doors.py (T73).
 export default [
   -2433.1, -4225.8,
   -2435.1, -4193.2,

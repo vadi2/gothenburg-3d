@@ -42,6 +42,6 @@ export function settle(buildings) {
     else if (!b.look && b.c === 'terrace') { b.look = !b.words.includes('D') && b.h > 45 ? 'karrdalTwin' : `karrdalPair${next++ % 4}`; b.rs = 'gabled'; b.gables = b.words; found++; }
     else if (b.look?.startsWith('karrdal')) b.rs = 'gabled';
   }
-  giveDoors(buildings, DOORS, 'pathDoors', { low: 26, short: 3 }); // as pipeline/far_ground.py chose them
+  giveDoors(buildings, DOORS, 'pathDoors', { low: 26, short: 3 }); // as pipeline/far_doors.py chose them
   return found;
 }

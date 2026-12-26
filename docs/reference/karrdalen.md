@@ -14,7 +14,7 @@ Sources: the city's survey (outlines, eaves, hedges) and its aerial photos of 20
 
 ## Measured, read, guessed
 - Measured: outlines, eaves (538 of 627 houses), hedges. Read off the photos of 2017 to 2025: roofs, their colours, drives, patios, the schools' yards.
-- Guessed: all walls and windows, and where the front doors are: `pipeline/far_ground.py` puts them in the wall nearest to the street and to paved ground, with a path.
+- Guessed: all walls and windows, and where the front doors are: `pipeline/far_doors.py` puts them in the wall nearest to the street and to paved ground, with a path.
 
 ## Not there yet
 - The panels on the roofs, the white halves of the school's roofs, cars on the drives and car parks, climbing frames.

@@ -1,6 +1,6 @@
 """Drives, patios, front doors and the paths to them for the homes of one place of western_villas.py (T73).
 
-Usage: python3 -I pipeline/far_ground.py RAW_DIR DATA_DIR PLACE   (after far_houses.py and far_hedges.py; again when its houses change; four minutes the first time)
+Usage: python3 -I pipeline/far_doors.py RAW_DIR DATA_DIR PLACE   (after far_houses.py and far_hedges.py; again when its houses change; four minutes the first time)
 The yards that src/yards/far/<PLACE>.js draws by hand count as street here. Drives and patios are read off five of the city's aerial photos by garden_paving.py, which is asked here about pipeline/far/<PLACE>.json instead of a district.
 No source tells where a front door is. Here it stands in the wall that lies nearest to paved ground and to the street, with a path to whichever of them is nearer: a guess. A home too low for a door over its foot gets none here, and keeps what the game gives it.
 Writes src/yards/far/<PLACE>-ground.js (YARDS, PAVED: see src/yards/far.js) and src/buildings/districts/<PLACE>-doors.js, for giveDoors() in entrances.js with LOWEST and WALL.
@@ -125,7 +125,7 @@ def main(raw, data, place):
     ring = lambda p: "[" + ", ".join(f"[{x:.1f}, {-y:.1f}]" for x, y in p.exterior.coords[:-1]) + "]"
     asphalt = lambda kind, p: kind == 0 or p.area > LARGE
     lanes, slabs = ([p for kind, p in found if asphalt(kind, p) == large] for large in (True, False))
-    by = "Written by pipeline/far_ground.py (T73)."
+    by = "Written by pipeline/far_doors.py (T73)."
     (ROOT / f"src/yards/far/{place}-ground.js").write_text(
         f"// Drives, patios and the paths to the front doors of {place}. {by}\nexport const YARDS = [\n" + "".join(f"  [{ring(p)}],\n" for p in lanes)
         + "];\nexport const PAVED = [\n" + "".join(f"  ['{SLABS[i % len(SLABS)]}', {ring(p)}],\n" for i, p in enumerate(slabs + paths)) + "];\n")

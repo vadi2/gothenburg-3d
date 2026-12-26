@@ -1,4 +1,4 @@
-// Front doors of grinnekullen, x and z in m. A guess: in the wall nearest to the street and to paved ground. Written by pipeline/far_ground.py (T73).
+// Front doors of grinnekullen, x and z in m. A guess: in the wall nearest to the street and to paved ground. Written by pipeline/far_doors.py (T73).
 export default [
   -3123.2, -5076.0,
   -3653.5, -5030.9,

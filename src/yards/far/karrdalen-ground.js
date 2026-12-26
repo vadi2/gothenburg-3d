@@ -1,4 +1,4 @@
-// Drives, patios and the paths to the front doors of karrdalen. Written by pipeline/far_ground.py (T73).
+// Drives, patios and the paths to the front doors of karrdalen. Written by pipeline/far_doors.py (T73).
 export const YARDS = [
   [[[-4000.0, -3749.2], [-3989.9, -3739.9], [-3993.5, -3735.7], [-4000.0, -3741.7]]],
   [[[-3996.5, -3720.5], [-4000.0, -3725.9], [-4000.0, -3727.8], [-3997.5, -3729.4], [-3993.2, -3722.7]]],

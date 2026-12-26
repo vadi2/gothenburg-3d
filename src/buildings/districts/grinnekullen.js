@@ -56,6 +56,6 @@ export function settle(buildings) {
     if (b.c === 'terrace') { b.look = Math.round(z / 90) % 2 ? 'grinneRowA' : 'grinneRowB'; b.rs = 'gabled'; b.gables = b.words; found++; }
     else if (b.c === 'annexe' && b.words === 'flat') { b.look = 'grinneShed'; b.rs = 'flat'; found++; }
   }
-  giveDoors(buildings, DOORS, 'pathDoors', { low: 26, short: 3 }); // as pipeline/far_ground.py chose them
+  giveDoors(buildings, DOORS, 'pathDoors', { low: 26, short: 3 }); // as pipeline/far_doors.py chose them
   return found;
 }
