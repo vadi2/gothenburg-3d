@@ -9,7 +9,8 @@ import { gameReady } from './lib/frames.mjs';
 
 let failed = 0;
 const check = (what, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what} ${more}`); if (!ok) failed++; };
-const ONLY = 'environment,terrain,buildings,roads,furniture,shops,trams,tram-platforms,highway-signs,highway-rails,ramp-islands,nordstan-inside,bridges';
+// The platforms wait for trees, masts and shelters (street-details): without those they come much later than in the game.
+const ONLY = 'environment,terrain,buildings,roads,furniture,street-details,posts,trees,catenary,shops,trams,tram-platforms,highway-signs,highway-rails,ramp-islands,nordstan-inside,bridges';
 const PLACES = { Avenyn: [545, 800], Haga: [-620, 966], Lindholmen: [-1500, -700], Nordstan: [150, -330] };
 
 let pw;
