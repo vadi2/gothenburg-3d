@@ -38,7 +38,7 @@ const NO_DOOR = [[2443, 1110, 2442, 1105], [2068, 1433, 2065, 1431], [2233, 1245
 export function settle(buildings) {
   for (const b of buildings) {
     if (b.mh) continue;
-    if (houseAt([GARAGE], b.r[0])) b.look = 'skarCornerGarage';
+    if (houseAt([GARAGE], b.r[0])) { b.look = 'skarCornerGarage'; b.g = 1; } // its height is a guess; without g no low building gets doors, see isLow() in ../classify.js
     if (houseAt(LOW_STREET, b.r[0])) b.under = houseAt(DEEP, b.r[0]) ? 3 : true;
     const floor = houseAt(FLOORS, b.r[0]); // the ground floor as surveyed: they stood too low in the slope
     if (floor) b.floor = floor[2];
