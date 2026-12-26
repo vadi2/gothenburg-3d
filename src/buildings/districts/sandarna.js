@@ -15,8 +15,8 @@ export const LOOKS = {
   // The map has its roof in the green of old copper.
   lundgren: { style: LAMELLA, walls: ['#b59c70'], brick: 1, roof: 'hipped', sheet: '#8ea699', plain: 1 },
   lindstrom: { style: LAMELLA, walls: ['#b8a077'], brick: 1, roof: 'hipped', tiles: 1, plain: 1 },
-  // The common house of the allotments south of Slottsskogsgatan: place, height and the flat roof of dark grey sheet as measured and on the aerial photo of 2025; walls, door and windows are assumed.
-  allotmentHall: { style: LAMELLA, walls: ['#cfc8b6'], roof: 'flat', sheet: '#69757a', cap: '#e4e4de', hall: 1, plain: 1, noPlant: 1 },
+  // The common house of the allotments south of Slottsskogsgatan: place, height and the flat roof of dark grey sheet as measured and on the aerial photo of 2025; walls, doors and windows are assumed.
+  allotmentHall: { style: LAMELLA, walls: ['#cfc8b6'], roof: 'flat', deck: ['#69757a'], cap: '#e4e4de', hall: 1, plain: 1, noPlant: 1 },
 };
 
 const THREE = 103; // dm
