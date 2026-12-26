@@ -14,7 +14,6 @@ import { readLayer } from './lib/sense.mjs';
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
 const { read, takenAt, cityEnds, groundDrawn, streetGeometries, ringGeometry, waterBeyond } = await vite.ssrLoadModule('/src/features/outskirts.js');
-const { lakeWalls, lakeMesh } = await vite.ssrLoadModule('/src/features/outskirts/lakes.js');
 const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
 const { narrow } = await vite.ssrLoadModule('/src/features/water.js');
 const { lower } = await vite.ssrLoadModule('/src/features/terrain-drape.js');
@@ -98,31 +97,6 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
   check(!pits, `no pit in the ground of the city along its edge (${pits} triangles${pit})`);
   check(river > 1e6 && flooded < 200, `the ground is cut open for the river beyond the city's grid (${Math.round(flooded)} m2 of ${Math.round(river / 1e4)} ha under it)`);
   check(Math.abs(area + river - all) < all * 0.001, `and for nothing else (${((area + river) / all * 100).toFixed(2)} % of the land around is ground or river)`);
-}
-
-// The lakes: the ground map has water in squares of 8 m, and on nearly all of it lies water with a real shore.
-{
-  const { lakes } = json('far-lakes.json'), walls = [], still = readLayer('water').water.filter((w) => w.r);
-  const within = (x, z) => walls.find(({ ring, x0, x1, z0, z1 }) => x >= x0 && x <= x1 && z >= z0 && z <= z1 && pointInRing(x, z, ring));
-  const wall = (ring, kind, data) => { const of = (k) => ring.filter((_, i) => i % 2 === k); walls.push({ ring, kind, data, x0: Math.min(...of(0)), x1: Math.max(...of(0)), z0: Math.min(...of(1)), z1: Math.max(...of(1)) }); };
-  const rules = [], ctx = { THREE, addCollider: wall, addPassRule: (fn) => rules.push(fn), blockedAt: (x, z) => { const c = within(x, z); return c && !rules.some((fn) => fn(x, z, c)) ? c : null; }, water: { material: new THREE.MeshPhongMaterial() } };
-  const inWater = lakeWalls(ctx, lakes), islands = lakes.flatMap((w) => w.r.slice(1)).map((r) => flatToXZArray(r));
-  const middle = (r) => [0, 1].map((k) => r.filter((_, i) => i % 2 === k).reduce((a, b) => a + b) / (r.length / 2));
-  const dry = islands.map(middle).filter(([x, z]) => islands.some((r) => pointInRing(x, z, r)));
-  check(dry.length > 20 && dry.every(([x, z]) => !inWater(x, z) && within(x, z)), `${dry.length} islands in ${lakes.length} lakes are land`);
-  for (const w of still) wall(flatToXZArray(w.r[0]), 'water', w);
-  let squares = 0, wet = 0;
-  data.ground.forEach((v, i) => {
-    if ((v & 7) !== 4) return;
-    const x = data.x0 + (i % data.width + 0.5) * data.pixel, z = data.z0 + (Math.floor(i / data.width) + 0.5) * data.pixel;
-    if (!out(x, z)) return;
-    squares++;
-    if (within(x, z)) wet++;
-  });
-  check(wet > squares * 0.95, `real water lies on ${(wet / squares * 100).toFixed(1)} % of the ${squares} squares of water in the ground map`);
-  const { geometry: g } = await lakeMesh(ctx, lakes, (x, z) => (x > inner.x0 && z > inner.z0 && x < inner.x0 + (inner.cols - 1) * inner.cell && z < inner.z0 + (inner.rows - 1) * inner.cell ? inner : ring), async () => {});
-  const p = g.attributes.position;
-  check(p.count > 3000 && p.count < 400000 && p.array.every(Number.isFinite), `they are ${p.count / 3} triangles`);
 }
 
 // The river is one kind of water all along, though the edges of the map cut it up: the piece north of the city was drawn as a canal, with stripes from house walls.

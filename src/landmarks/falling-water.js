@@ -46,8 +46,9 @@ export class Drops {
   }
 }
 
-/** The mesh for `drops`, in the same place as `site`. `sky.uniforms`: time, night, horizon. */
-export function waterMesh(ctx, drops, site) {
+/** The mesh for `drops`, in the same place as `site`. `sky.uniforms`: time, night, horizon. `colour`: GLSL for the lamps
+ * under it at night, for each drop, perhaps from where it starts (`aFrom`); `colours`: the functions that needs. */
+export function waterMesh(ctx, drops, site, { colour = 'vec3(0.45, 0.6, 0.52)', colours = '' } = {}) {
   const { THREE, sky } = ctx, data = new THREE.InstancedInterleavedBuffer(new Float32Array(drops.list), 10);
   const g = new THREE.InstancedBufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); // across, along
@@ -56,13 +57,16 @@ export function waterMesh(ctx, drops, site) {
   g.setAttribute('aGo', new THREE.InterleavedBufferAttribute(data, 4, 4));
   g.setAttribute('aLook', new THREE.InterleavedBufferAttribute(data, 2, 8));
   g.instanceCount = data.count;
-  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 4, 0), 10);
+  let reach = 0; // how far from the middle the drops start and land
+  for (let i = 0; i < drops.list.length; i += 10) for (const t of [0, drops.list[i + 7]]) reach = Math.max(reach, Math.hypot(drops.list[i] + drops.list[i + 4] * t, drops.list[i + 2] + drops.list[i + 6] * t));
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 4, 0), Math.max(10, Math.hypot(reach, 4) + 1));
   const { time, night, horizon } = sky.uniforms;
   const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
     uniforms: { time, night, horizon, high: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     vertexShader: /* glsl */`
       attribute vec4 aFrom, aGo; attribute vec2 aLook;
-      uniform float time, high; varying vec4 vC;
+      uniform float time, high; varying vec4 vC; varying vec3 vLit;
+      ${colours}
       void main() {
         float t = fract(time / aGo.w + aFrom.w) * aGo.w, back = max(t - ${SHUTTER}, 0.0);
         vec4 head = modelViewMatrix * vec4(aFrom.xyz + aGo.xyz * t - vec3(0.0, ${G / 2} * t * t, 0.0), 1.0);
@@ -73,14 +77,15 @@ export function waterMesh(ctx, drops, site) {
         float pixel = -2.0 * p.z / (projectionMatrix[1][1] * high), wide = max(aLook.x, pixel); // never thinner than a pixel, fainter instead
         p.xy += 0.5 * wide * (vec2(-along.y, along.x) * position.x + along * (position.y * 2.0 - 1.0));
         vC = vec4(position.x, aLook.x / wide * smoothstep(${FAR}.0, ${FAR / 2}.0, -p.z), aLook.y, position.y * 2.0 - 1.0);
+        vLit = ${colour};
         gl_Position = projectionMatrix * p;
       }`,
     fragmentShader: /* glsl */`
-      uniform float night; uniform vec3 horizon; varying vec4 vC;
+      uniform float night; uniform vec3 horizon; varying vec4 vC; varying vec3 vLit;
       void main() {
         float end = vC.w * vC.w, round = 1.0 - vC.x * vC.x - end * end, glint = 0.55 + 0.75 * vC.z * vC.z;
         vec3 day = 0.4 + 0.6 * horizon;
-        gl_FragColor = vec4(mix(day, vec3(0.45, 0.6, 0.52), night) * glint, vC.y * sqrt(max(round, 0.0)) * 0.85);
+        gl_FragColor = vec4(mix(day, vLit, night) * glint, vC.y * sqrt(max(round, 0.0)) * 0.85);
       }`,
   }));
   mesh.name = `${site.name}, water`;

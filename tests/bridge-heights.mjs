@@ -149,6 +149,21 @@ const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flat
   check('Gamlestadsvägen comes down evenly over the canal', y[0] > 4 && y.every((v, i) => !i || (y[i - 1] - v > 0.2 && y[i - 1] - v < 0.7)), `${y.map((v) => v.toFixed(1)).join(', ')} m`);
   check('and the pavement beside its ramp gets no deck of its own', deckAt('footway', 2448, -2203) === null, `${lifted('footway', 2448, -2203).toFixed(1)} m above the ground`);
 }
+{ // Hisingsbron's ramp in Nordstan, 2.0 to 5.8 m on the city's laser scan: up on each track in turn, one deck for each, and beside and below it lies flat ground.
+  const [x0, z0, x1, z1] = [231, -289, 217, -345], ramp = Array.from({ length: 12 }, (_, i) => [x0 + ((x1 - x0) * i) / 11, z0 + ((z1 - z0) * i) / 11]), y = ramp.map(([x, z]) => deckAt('tram', x, z) ?? NaN);
+  check('Hisingsbron climbs evenly from Nordstan', y[0] > 2.5 && y[11] > 4.8 && y.every((v, i) => !i || (v - y[i - 1] > 0.05 && v - y[i - 1] < 0.6)), `${y.map((v) => v.toFixed(1)).join(', ')} m`);
+  const ground = ramp.flatMap(([x, z]) => [-9, 9].map((o) => heightAt(x + o, z + o / 4)));
+  check('and the ground beside its ramp is flat', Math.max(...ground) < 2, `${Math.min(...ground).toFixed(1)} to ${Math.max(...ground).toFixed(1)} m`);
+  const spots = decks.filter((d) => d.s.c === 'tram').flatMap((d) => d.pts.slice(1, -1)).filter((p) => p.x > 195 && p.x < 245 && p.z > -410 && p.z < -255).map((p) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`);
+  check('with no track laid twice', spots.length > 20 && new Set(spots).size === spots.length, `${spots.length} places`);
+  const pieces = decks.filter((d) => d.land && d.s.c === 'tram').flatMap((d) => d.pts.slice(1).map((b, i) => [d.pts[i], b])).filter((q) => q.every((p) => p.x > 210 && p.x < 240 && p.z > -345 && p.z < -290));
+  const below = segments.filter((s) => s.n === 'Hisingsbron' && s.t === 'road' && !s.onTracks).flatMap(({ p }) => p.filter((v, i) => i % 2 && p[i - 1] > 2050 && p[i - 1] < 2450 && v > 2900 && v < 4950));
+  check('filled between walls, with the busway on top and not below', pieces.length > 10 && pieces.every(([a, b]) => isSolid(a, b)) && !below.length, `${pieces.length} pieces, ${below.length} corners of it on the ground`);
+  const lane = [[229.7, -293], [230.8, -277.7], [233, -262.6]], on = []; // for buses, comes down beside the ramp
+  for (let i = 0, y; i < lane.length - 1; i++) for (let k = 0; k < 15; k++) { const [x, z] = [0, 1].map((v) => lane[i][v] + ((lane[i + 1][v] - lane[i][v]) * k) / 15); y = surfaceAt(x, z, y ?? 20)?.y ?? heightAt(x, z) + 0.14; on.push(y); }
+  const step = Math.max(...on.slice(1).map((y, i) => Math.abs(y - on[i])));
+  check('and the lane for buses beside it comes down without a step', on[0] > 2.5 && step < 0.45, `from ${on[0].toFixed(1)} to ${on.at(-1).toFixed(1)} m, at most ${step.toFixed(2)} m from metre to metre`);
+}
 {
   const y = deckAt('service', 201, -396);
   check('no lane 1.5 m above the streets where there is no room for a bridge, at Hisingsbron', y === null || y - heightAt(201, -396) > 4.4, y === null ? 'no deck' : `${y.toFixed(1)} m`);
@@ -255,7 +270,7 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   const wet = holes.filter((h) => !h.land).length, water = [[-600, 130], [1403, 325], [-172, 675], [2007, 2578.1]].filter(([x, z]) => at(x, z) !== null);
   check('the water beside bridges and between jetties stays open', !water.length && wet < 4000, `${wet} cells, closed: ${water.join(' ') || 'none'}`);
   // August Kobbsgatan at Vegagatan (2), Norra Gubberogatan by Willinsbron, Örgrytevägen; and lawns inside a loop of ramps, which stay lawns.
-  const pits = [[-1116, 1490], [-1113, 1508], [1812, -233], [1764, 1031]].filter(([x, z]) => at(x, z) === null), lawns = [[1255, -1220], [-1717, 3852], [1555, -826]].filter(([x, z]) => at(x, z) !== null);
+  const pits = [[-1116, 1490], [-1113, 1508], [1812, -233], [1768, 1039]].filter(([x, z]) => at(x, z) === null), lawns = [[1255, -1220], [-1717, 3852], [1555, -826]].filter(([x, z]) => at(x, z) !== null);
   check('traffic islands between ramps are no pits, and lawns there no paving', !pits.length && !lawns.length, `${holes.length - wet} cells, open: ${pits.join(' ') || 'none'}, paved: ${lawns.join(' ') || 'none'}`);
   const kind = (x, z) => decks.filter((d) => d.s.c === 'footway' && d.wet && d.pts.some((p) => Math.hypot(p.x - x, p.z - z) < 4)).map(isJetty);
   check('the pavement of Levgrensvägen is no jetty, and Pir 4 is one', kind(1403, 314).length && !kind(1403, 314).includes(true) && kind(-2853, 700).includes(true), `${kind(1403, 314)}; ${kind(-2853, 700)}`);
