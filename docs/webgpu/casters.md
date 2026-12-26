@@ -1,0 +1,49 @@
+# What the rays see (scene/casters.js, scene/casters/)
+
+Changed outside my files, each small:
+- `features/trees.js`: one line, `near.mesh.userData.tiles = tiles`. Without it the rays see no trees.
+- `rays/index.js`: `setGlow(id, glow)`. `rays/rays.wgsl`, `rays/pick.js`: instance flag bit 2 (ground), see below.
+- `light/trace.wgsl`, `light/index.js`: `hit.glow * GLOW` with `GLOW: sky.glowUnit` (the raw value was about 2000 times too bright).
+
+## What there is
+`createCasters(THREE, rays, { most })`: `update(scene, camera, dt)` once a picture before `rays.update()`, `again()`, `stats`
+(`triangles, dropped, meshes, still, moving, busy, walkMs, worstMs`). The interface is the lead's; `most` comes from the level.
+
+- The scene is gone through every 0.5 s or 8 m, a slice each picture (0.8 ms; 4 ms at the start and after a jump of 80 m), nearest
+  first until `most` triangles are named. Meshes go in pieces of 4000 triangles; standing ones further than 220 and 420 m are
+  coarsened by joining corners. What is no longer named stays only while there is room.
+- Trees (`trees.js`): per shape a solid trunk and a crown of loose triangles, 120 clumps within 120 m, 30 beyond, to 600 m (every
+  second beyond 350). A clump lets 15 % through; the gaps between them dapple the shade. A ray starting at a leaf is not shut in.
+- People (`bodies.js`): 144-triangle figures in eight poses (stand, four of a stride, chair, ground, on a bike), the nearest to
+  what is drawn, within 250 m. The player's rider and bike: a box per bone, shaped anew each picture.
+- Vehicles, trams, outskirts' lifted roofs, shop panes, lamps (`kinds.js`): split into parts as their shaders treat them. Originals
+  are used where `perf.js` draws copies. Sky, painted light and everything not `solid` (glass, wires) is left out.
+- Ground: the city lays it in layers, some hidden a few cm above the one seen, so rays started underneath (black strips at
+  Avenyn). Mostly level meshes are flagged; a ray going up passes a near-level triangle of theirs from below within 0.5 m of height.
+
+## Glow and the hour
+`glow` is the material's own emissive; values that follow the hour come from the materials' uniforms (`uNight`, `shopGlow`, read
+once by a dummy `onBeforeCompile`) and are set again with `setGlow` after each going-through, so within a second of a change.
+House walls glow evenly at night (the windows' average, not their pattern); shops, lamps, tram lamps, head and tail lamps have
+their own parts. `light/lamps.js` lights the street from the vehicles itself; the glowing parts add a little to that.
+
+## Measured (this machine, no graphics card, shared and loaded)
+Camera rays against the drawn depth, 320x180, pixels within 300 m:
+
+| place | rays stop earlier | go further | mostly |
+|---|---|---|---|
+| Avenyn (640, 950) | 1.5 % | 3.1 % | shop fronts, walls, tree crowns, people |
+| Park (450, 380) | 9.6 % | 25.5 % | tree crowns |
+| River (-520, -60) | 0.0 % | 0.0 % | |
+
+No tram stop view was usable (the one tried stood against a wall).
+Page time of `casters.update`, riding 140 m at 50 km/h: median 3.2 ms, p95 5.0, max 6.9; `rays.update` 0.1 ms. The aim of 2 ms
+is missed: going through (p95 1.5), sending one mesh (median 1.0) and `setInstances` of what moves (1.3) each cost about that.
+After a jump all is there in 74 pictures, at the start in about 200.
+
+## Left out, weak
+- Prams, suitcases, dissolving people (skipped when more than half gone), the rider's morphs, boats' rocking, flags' waving.
+- One tint a vehicle; a house's colour is one a triangle. Figures are coarser than the drawn people and step through four poses.
+- Ray crowns let more light through than the drawn ones look (the park's 25 %); more clumps would darken the shade under trees.
+- At Avenyn the room is full: about 200 000 triangles of far landmarks and terrain are dropped.
+- Never tried on a graphics card. The park and river figures are from before the last merge of `webgpu-renderer`.
