@@ -19,7 +19,7 @@ export const YARDS = [
 
 /** Slabs: Komettorget, up to the trams' loop and with the way round the shop; the platforms between the tracks and beside them. */
 export const PAVED = [
-  ['#867b6f', [[6228.4, -4841.8], [6236.2, -4838], [6250, -4827], [6259.5, -4822.5], [6262, -4829.5], [6287.5, -4829.5], [6287.5, -4841.5], [6258.2, -4841.5], [6256.5, -4883.3], [6231, -4883.6], [6230.4, -4885.7], [6224.6, -4885.7], [6230, -4877.9], [6234.2, -4870], [6235, -4863.3], [6234.6, -4855.8], [6232.1, -4846.7]]],
+  ['#867b6f', [[6228.4, -4841.8], [6236.2, -4838], [6250, -4827], [6259.5, -4822.5], [6262, -4829.5], [6287.5, -4829.5], [6287.5, -4841.5], [6258.2, -4841.5], [6256.5, -4883.8], [6239.6, -4886.4], [6239, -4888.4], [6228.8, -4892.4], [6226.4, -4891.6], [6224.4, -4886], [6230, -4877.9], [6234.2, -4870], [6235, -4863.3], [6234.6, -4855.8], [6232.1, -4846.7]]],
   ['#9a938a', [[6175.5, -4946], [6171.6, -4946], [6194.9, -4913.2], [6217.4, -4880.6], [6220.2, -4877], [6224.2, -4877], [6220, -4882.5], [6202.8, -4907.5]]],
   ['#9a938a', [[6174, -4934.2], [6174.6, -4932.2], [6190.4, -4910], [6212.8, -4877.4], [6218.9, -4869.4], [6219.7, -4868], [6222.3, -4868], [6220.2, -4872.1], [6213.4, -4881.5], [6202.6, -4894.8], [6181, -4926.8], [6177, -4933], [6175.8, -4933.9]]],
 ];
@@ -75,18 +75,21 @@ export const PLAY = [
 const STEEL = '#7d8486', BOARD = '#8b7c68', turnOf = (dx, dz) => (Math.atan2(-dz, dx) * 180) / Math.PI;
 /** The boards round the small pitch west of the trams, their corners cut off: x and z, on the long side towards the playground with a way in. */
 const RING = [[6057.1, -4859.3], [6054.6, -4858.4], [6048.9, -4851.8], [6049, -4849.6], [6065, -4835.7], [6067.6, -4836.6], [6073.8, -4843.2], [6073.4, -4845.8]];
-const SHELTER = [6231.7, -4884.6, 15, 3], [LX, LZ] = [0.49, 0.872];
-/** The shelter by the square, a long roof on six posts, and the boards round the pitch with a rail on posts over them behind the goals. The heights are a guess. */
+const [SX, SZ] = [6230.9, -4884.1], [LX, LZ] = [0.53, 0.848], ALONG = turnOf(LX, LZ);
+/** The shelter by the square, a long level roof on six posts, longer towards the south where the ground falls, and the boards round the pitch, with two rails on high posts over them behind the goals. The heights are a guess. */
 export const BLOCKS = [
-  [...SHELTER, 0.16, turnOf(LX, LZ), '#4f5558', 2.5],
-  ...[-6.8, 0, 6.8].flatMap((u) => [-1.2, 1.2].map((v) => [SHELTER[0] + u * LX - v * LZ, SHELTER[1] + u * LZ + v * LX, 0.12, 0.12, 2.5, turnOf(LX, LZ), STEEL])),
+  [SX, SZ, 14.6, 2.8, 0.16, ALONG, '#4f5558', 2.5],
+  ...[-6.6, 0, 6.6].flatMap((u) => [-1.1, 1.1].map((v) => [SX + u * LX - v * LZ, SZ + u * LZ + v * LX, 0.12, 0.12, 2.5 + 0.03 * u, ALONG, STEEL])),
   ...RING.flatMap(([ax, az], i) => {
-    const [bx, bz] = RING[(i + 1) % RING.length], long = Math.hypot(bx - ax, bz - az), turn = turnOf(bx - ax, bz - az), at = (k) => [ax + (bx - ax) * k, az + (bz - az) * k];
-    const n = Math.max(1, Math.round(long / 2.6)), gate = i === 7 ? Math.floor(n / 2) : -1, behindGoal = i === 1 || i === 5;
-    return Array.from({ length: n }, (_, j) => [
-      [...at(j / n), 0.1, 0.1, behindGoal ? 3 : 1.25, turn, STEEL],
-      ...(j === gate ? [] : [[...at((j + 0.5) / n), long / n - 0.1, 0.06, 1.1, turn, BOARD]]),
-      ...(behindGoal ? [2, 2.9].map((y) => [...at((j + 0.5) / n), long / n, 0.05, 0.06, turn, STEEL, y]) : []),
-    ]).flat();
+    const [bx, bz] = RING[(i + 1) % RING.length], dx = bx - ax, dz = bz - az, long = Math.hypot(dx, dz), turn = turnOf(dx, dz), n = Math.round(long / 2.6);
+    const at = (k) => [ax + dx * k, az + dz * k], goal = i === 1 || i === 5, high = goal || i === 2 || i === 6; // the short sides 2 and 6 begin with the last post of a goal's
+    return Array.from({ length: n }, (_, j) => {
+      const mid = at((j + 0.5) / n);
+      return [
+        [...at(j / n), 0.1, 0.1, high ? 3 : 1.25, turn, STEEL],
+        ...(i === 7 && j === 4 ? [] : [[...mid, long / n - 0.1, 0.06, 1.1, turn, BOARD]]),
+        ...(goal ? [2, 2.9].map((y) => [...mid, long / n, 0.05, 0.06, turn, STEEL, y]) : []),
+      ];
+    }).flat();
   }),
 ];

@@ -20,10 +20,10 @@ The city museum's programme for modern buildings (volume 3) and Schulz and other
 Every wall's exact colour, windows and doors on the ground floor, the shop's front, which sort of play thing stands where. Komettorget's slab: walls after its neighbours.
 
 ## The allotments, x 6248 to 6310, z -4932 to -4889
-Two blocks of beds with a way between them, `src/yards/far/bergsjon-allotments.js`. **Seen on the photo of 2025**: each covered bed, 0.9 to 3.3 m wide and up to 15 m long, some under white film and some under grey net; 16 sheds and their roofs, nearly all along the northern edges; that a fence runs round each block. **Guesses**: the arches, 0.6 m high; the sheds' walls and doors, and 2.1 m for their height, from their shadows; the posts and rail of the fence.
+Two blocks of beds with a way between them, `src/yards/far/bergsjon-allotments.js`. **Seen on the photo of 2025**: each covered bed, 0.9 to 3.3 m wide and up to 15 m long, some under white film and some under grey net; 16 sheds and their roofs, nearly all along the northern edges, 2.1 m high by their shadows; that a fence runs round each block. **Guesses**: the arches, 0.6 m high; the sheds' walls and doors; the posts and rail of the fence.
 
 ## The trams' loop, x 6134 to 6235, z -4992 to -4831
 **Seen on the photo of 2025**: asphalt from edge to edge with a wood in the middle, two platforms of slabs with white edges, a dark shelter of 15 by 3 m by the square, the paths round the southern end, boards round the small pitch at (6061,-4847). The platforms lie where the map's tracks leave room. **Guesses**: the shelter's and the boards' height, the way in to the pitch, the high rails behind the goals.
 
 ## Left
-The bed of ballast and sleepers under the trams in their loop (the rails lie in asphalt there; T10's), the lines of the bays at the slabs, which slant in the photo by an angle that was judged by eye and the lamps.
+In the south-east of the trams' loop, z -4885 to -4850, the game's bed for the tracks lies up to 1.6 m above the ground and so above the asphalt and the ends of the platforms: beyond-rails.js evens a track's height out over 60 m each way (T10's). The game draws a bed of ballast and sleepers for the trams in their loop, where the photo has rails in asphalt (T10's), the lines of the bays at the slabs, which slant in the photo by an angle that was judged by eye, and the lamps.
