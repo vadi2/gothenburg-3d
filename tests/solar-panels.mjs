@@ -10,6 +10,11 @@ import FLOORS_SOUTH from '../src/buildings/districts/floors-grimmered-south.js';
 import FLOORS_WEST from '../src/buildings/districts/floors-grimmered-west.js';
 import { FLOORS as FLOORS_HISINGEN, HEIGHTS } from '../src/buildings/districts/hisingen-floors.js';
 import { FLOORS as FLOORS_HARASGATAN } from '../src/buildings/districts/harasgatan.js';
+import { FLOORS as FLOORS_KUNGSHOJD } from '../src/buildings/districts/kungshojd.js';
+import { FLOORS as FLOORS_MORS_BACKE } from '../src/buildings/districts/mors-backe.js';
+import { FLOORS as FLOORS_GODHEMS_BACKE } from '../src/buildings/districts/godhems-backe.js';
+import { FLOORS as FLOORS_BORGEN } from '../src/buildings/districts/borgen.js';
+import { FLOORS as FLOORS_MASTHUGGET } from '../src/buildings/districts/masthugget-heights.js';
 import FLOORS_MOLNDAL from '../src/buildings/districts/floors-molndal.js';
 import FLOORS_GULDHEDEN from '../src/buildings/districts/floors-guldheden.js';
 import FLOORS_NORRA from '../src/buildings/districts/floors-norra-guldheden.js';
@@ -27,9 +32,12 @@ import { TileBuffer } from '../src/buildings/tile-buffer.js';
 import FLOORS_SKAR_NORTH from '../src/buildings/districts/floors-skar-north.js';
 import { FLOORS as FLOORS_KRISTINEDAL } from '../src/buildings/districts/kristinedal.js';
 import FLOORS_KARRALUND from '../src/buildings/districts/floors-karralund.js';
+import FLOORS_KAVEROS from '../src/buildings/districts/floors-kaveros.js';
+import { TORP_FLOORS } from '../src/buildings/districts/karralund.js';
 import FLOORS_DELSJON from '../src/buildings/districts/floors-delsjon.js';
 import { FLOORS as FLOORS_LANSMANSGARDEN } from '../src/buildings/districts/lansmansgarden-west.js';
 import FLOORS_GARAGES from '../src/buildings/districts/floors-garages.js';
+import { FLOORS as FLOORS_LACKAREBACK } from '../src/buildings/districts/lackareback-rest.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
@@ -47,6 +55,9 @@ import { PANELS as HAGEN } from '../src/buildings/districts/hagen-west.js';
 import { PANELS as HAGEN_CHURCH } from '../src/buildings/districts/hagen-church.js';
 import { DECK, PANELS as BRUNNSBO_HILLS } from '../src/buildings/districts/brunnsbo-hills.js';
 import { PANELS as BRUNNSBO_NORTH } from '../src/buildings/districts/brunnsbo-north.js';
+import { PANELS as TUVE_WEST } from '../src/buildings/districts/tuve-west.js';
+import { FLOORS as FLOORS_BACKA, PANELS as BACKA } from '../src/buildings/districts/backa.js';
+import { FLOORS as FLOORS_SAGEN, PANELS as SAGEN } from '../src/buildings/districts/sagengatan.js';
 import { PANELS as NYA_VARVET } from '../src/buildings/districts/nya-varvet.js';
 import { PANELS as HAGEN_EDGE } from '../src/buildings/districts/hagen-edge.js';
 import { PANELS as PAVELUND } from '../src/buildings/districts/pavelund.js';
@@ -58,16 +69,18 @@ const FLOORS = [...FLOORS_HOSPITAL,
 
 PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE); // west and south of Grimmered
 
+PANELS.push(...TUVE_WEST); // the west of Tuve (T60)
+
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { LOOKS } = await import('../src/buildings/suburbs.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
 
-PANELS.push(...BRUNNSBO_HILLS, ...BRUNNSBO_NORTH); FLOORS.push(DECK); // north of Brunnsbo (T72)
+PANELS.push(...BRUNNSBO_HILLS, ...BRUNNSBO_NORTH, ...BACKA, ...SAGEN); FLOORS.push(DECK, ...FLOORS_BACKA, ...FLOORS_SAGEN); // north of Brunnsbo, and Backa (T72)
 PANELS.push(...LONG_HOUSE); FLOORS.push(...FLOORS_SKAR); // Skår (T55)
 const EAVES = 0.6; // m
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 const near = (a, b) => Math.abs(a - b) < 0.01;
-FLOORS.push(...FLOORS_KROKSLATT); PANELS.push(...KROKSLATT);
+FLOORS.push(...FLOORS_LACKAREBACK, ...FLOORS_KROKSLATT); PANELS.push(...KROKSLATT);
 
 const HOUSE = [0, 0, 10, 0, 10, 8, 0, 8], box = houseFrame(HOUSE); // its long side runs east, so R is east and U north
 const areas = (text, roof) => solarFields(HOUSE, text, roof).map((f) => signedArea(f.ring));
@@ -94,12 +107,19 @@ check(n[1] > 0 && n[2] > 0 && n[0] === 0, 'and turned up and to the south, as it
 check(solarFields(HOUSE, '-3:3,-3:-1', { kind: 'flat' }).length === 0, 'none on a flat roof');
 
 PANELS.push(...BRUNNSBO, ...BRACKE);
-FLOORS.push(...FLOORS_KARRALUND);
+FLOORS.push(...FLOORS_KARRALUND, ...TORP_FLOORS);
+FLOORS.push(...FLOORS_MORS_BACKE); // Mors Backe (T39)
+FLOORS.push(...FLOORS_BORGEN); // Borgen (T39)
+FLOORS.push(...FLOORS_MASTHUGGET); // houses too high or too low, by the survey (T39)
+FLOORS.push(...FLOORS_GODHEMS_BACKE); // Godhems Backe (T39)
 FLOORS.push(...FLOORS_SKAR_NORTH, ...FLOORS_KRISTINEDAL); // Skår north of z 1700, Kristinedal (T64)
 FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
+FLOORS.push(...FLOORS_KAVEROS);
 FLOORS.push(...FLOORS_LANSMANSGARDEN); // Länsmansgården's western half (T52)
 FLOORS.push(...FLOORS_GARAGES);
+FLOORS.push(...FLOORS_KUNGSHOJD); // Kungshöjd (T40)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
+buildings.push(...JSON.parse(readFileSync('public/data/far-houses.json', 'utf8')).buildings.filter((b) => b.r[0][1] > 34000)); // Backa's lie beyond the height grid
 settleHeights({ stats: {} }, buildings); // with all that the districts set
 const found = buildings.filter((b) => b.solar), at = (b) => boxMiddle(b.r[0]).map(Math.round).join();
 const lost = PANELS.filter(([x, z]) => !found.some((b) => at(b) === `${x},${z}`));

@@ -16,6 +16,7 @@ const EGNAHEM = [190, 2150, 570, 2480]; // Landala Egnahem, [x0, z0, x1, z1]: al
 const INNER = new Set(['Haga', 'Linnéstaden', 'Annedal', 'Vasastaden', 'Masthugget', 'Stigberget', 'Majorna', 'Olskroken', 'Redbergslid']); // as in plot_edges.py: here a wall or fence that a path runs along steps aside for it, and a wall for what stands in its way, as fences do everywhere, instead of ending
 const PATH_SIDE = 0.35; // m from the edge of that path to the middle of the wall or fence
 const OUT = 1.4; // m from a door to where one stands before it, at the foot of the steps if there are any
+const FORENING = [[-47, 1345, -14, 1352], [-17, 1370, -14, 1378]]; // Föreningsgatan 23: the wall to the street is of rough stones (docs/reference/foreningsgatan-karl-gustavsgatan.md), and so, assumed, is the one it turns into
 const NORDHEM = [-1058, 1370, -960, 1502]; // round Nordhemsskolan: high walls are of blasted rock
 const STAIR = 5; // m: shorter railings belong to stairs
 const ALONE = 2.4; // m: a fence of which a part is missing goes if what stands is shorter than this,
@@ -112,7 +113,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
       let long = 0;
       for (let i = 2; i < at.length; i += 2) long += Math.hypot(at[i] - at[i - 2], at[i + 1] - at[i - 1]);
       const line = look === 'fence' || look === 'steel' || (look === 'railing' && long > STAIR) ? { cut: 0 } : null; // m of it that are not there, for dropStubs(); the short railings are of stairs
-      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill ? 'stretched' : inBox(NORDHEM, at[0], at[1]) ? 'terrace' : null; // what a high wall is made of, instead of render
+      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill || FORENING.some((b) => inBox(b, at[0], at[1])) ? 'stretched' : inBox(NORDHEM, at[0], at[1]) ? 'terrace' : null; // what a high wall is made of, instead of render
       if (kind === 'fence' && hill) luck = 0.86 + 0.13 * luck;
       const high = kind === 'hedge' ? 0.95 + 0.7 * hash(luck, 1, 42) : 1;
       for (let i = 0; i + 3 < p.length; i += 2) {

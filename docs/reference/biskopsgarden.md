@@ -24,6 +24,8 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 | Terraces (-3012,-2891 to -2883,-2752) | two floors, cream walls, flat dark roofs, each a step from the next, green caps on the chimneys (not drawn) |
 | Rows of about 2020 (-4020,-1771 to -3988,-1637) | two floors, white, pale grey sheet |
 
+West of x -4500 the houses go on in [svarte-mosse.md](svarte-mosse.md).
+
 ## Streets and the square (T16, 25 December)
 
 - 1,952 streets and paths with the widths, pavements and crossings of Overture Maps, OpenStreetMap and the city's survey of kerbs (`pipeline/beyond_edge_streets.py`), instead of the bare ribbons of `outskirts.js`.
@@ -37,10 +39,19 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 
 ## Not known
 
-- One big house stands across the western border, (-4519,-2343); it is still six boxes (`ACROSS` in `src/features/outskirts.js`).
 - Walls that show in no photo from above have the colour of those that do; that some are brick is judged by the colour alone. No photo from the street was at hand: Wikimedia Commons answered 429.
 - 162 heights are guesses by size (sheds 2.5 m).
 - The balconies' colour and the storeys of the ground floors.
+
+## The west of Tuve (x -4000 to -3250, z -3450 to -3200)
+
+Read off the city's aerial photo of 2025; outlines from Overture Maps, heights from the city's survey (22 of 186 not measured and one measured wrongly: 15 judged by their shadow, to about 0.3 m, the rest by their size).
+
+- Villas on both sides of the through road, which has a slower street along each side. The tiled roofs, red and orange, are the minority: most are dark grey sheet or felt. Thirteen have solar panels.
+- At (-3307, -3256), between the road and a side street: a shop with a restaurant, a dark wing with a ridge and a lower grey one with a flat roof, seven places for cars before it.
+- (-3619, -3448): only the foundation of a house in 2025. No house in the game.
+- By (-3630, -3235): a playground with sand, a round red surface and a green court beside it. Not in the game yet.
+- Not known: the colours of the walls, doors and windows. No photo from the street was found.
 
 ## The western end, x -5005 to -4500, z -1000 to 300
 
@@ -73,4 +84,5 @@ the balconies' side on the horseshoe, and every wall of the works in the south.
 - Asphalt: 28 yards traced off that photo, and two of gravel, the substation's and that of the machines on the lane west of the wood (`pipeline/biskopsgarden-yards.json`, read by `pipeline/asphalt_yards.py`).
   The works are one area up to their fences; their pale, dusty yards at (-4840,-160) and (-4800,-130) are drawn as asphalt too.
 - Walls, fences and hedges: the city's survey, as "Biskopsgården, west of the outlines" in `pipeline/plot_edges.py`. Two long fences beside gardens are of wire there, which is a guess: the survey only says "fence".
-- The football pitch of green artificial turf at (-4701,-104) is not in the map; it was measured on the photo (`ADDED` in `pipeline/pitches.py`). The play court west of it, blue in a red border, has only its fence.
+- The football pitch of green artificial turf at (-4701,-104) is not in the map; it was measured on the photo (`ADDED` in `pipeline/pitches.py`). The activity court west of it (`src/yards/biskopsgarden-west-play.js`), seen: a running track in red and pink, inside it a blue field with bars, a grey one and a green strip with obstacles, and north of it a round pale plate in artificial grass. **Guessed:** which sort each thing on it is. Not built: a white thing with three lobes at (-4750,-85), about 3 m high, and the arcs painted on the grey.
+- **Solar cells** on three of the works, seen: two large fields on (-4808,10), three on (-4894,-31), two narrow ones on (-4978,-114).
