@@ -30,6 +30,8 @@ MORE = [("lackareback", (3380, -4782, 4640, -4141)), ("allotments", (4640, 1500,
         ("grimmeredsby", (-5000, -5150, -4330, -4350)), ("kavas", (-4330, -5150, -4000, -4700))]  # houses from other scripts: lackareback.json, far-houses.json
 STRIPS = {name: box(*area).difference(CLIP) for name, area in [*((n, a) for n, (a, _) in beyond_edge.STRIPS.items()), *MORE]}
 GONE = Polygon([(4118, -4612), (4170, -4612), (4205, -4665), (4205, -4705), (4180, -4705), (4118, -4660)])  # Larssons Berg: lanes of six demolished houses, a field on the photo of 2021
+INDOORS = unary_union([Point(p).buffer(3) for p in ((-4109, -5141), (-4054, -4748), (-4233, -4963))])  # the middles of two lanes and a footway of the map that run through halls and a garage by Kavåsvägen
+LEFT_OUT = GONE.union(INDOORS)
 REBUILT = box(-730, 2538, -450, 2713)   # Lillhagsvägen and its paths by the railway: a building site, which future_roads.py sees only with the city's half of it
 AROUND = 100                           # m
 NOT = {"motorway", "trunk"}
@@ -99,7 +101,7 @@ def streets(strip, raws, houses, left_out=NOT):
             continue
         for g, tunnel, flags, level, (no, ow) in stretches(r, g0, houses):
             for ln in lines(g.intersection(strip)):
-                if ln.length < 0.5 or GONE.contains(ln.interpolate(0.5, normalized=True)):
+                if ln.length < 0.5 or LEFT_OUT.contains(ln.interpolate(0.5, normalized=True)):
                     continue
                 s = {"t": "road", "c": r.get("class") or "unknown", "p": dm(ln.coords)}
                 if r.get("subclass"): s["sc"] = r["subclass"]
