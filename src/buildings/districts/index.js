@@ -389,8 +389,8 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   onnered,
-  grimmeredAllotments, // before it
-  westernVillas, // likewise, and before grimmeredAnnexes
+  grimmeredAllotments, // before westernVillas
+  westernVillas, // after grimmered, and before grimmeredAnnexes
   lokattsbacken, // likewise, and before grimmeredAnnexes
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
