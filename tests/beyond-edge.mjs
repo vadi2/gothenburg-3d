@@ -63,10 +63,10 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
     const nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), l = Math.hypot(nx, nz);
     if (l && inGrid(a[0] + nx / l, a[2] + nz / l)) closed += l / 2;
   }
-  const rim = at.filter(([x, , z]) => inGrid(x, z)), off = rim.filter(([x, y, z]) => { const d = drawn(x, z) - y; return Math.abs(d) > 0.01 && Math.abs(d - 6) > 0.01; });
+  const rim = at.filter(([x, , z]) => inGrid(x, z)), off = rim.filter(([x, y, z]) => { const d = drawn(x, z) - y; return !(Math.abs(d) <= 0.01 || Math.abs(d - 6) <= 0.01); });
   check(rim.length > 1000 && !off.length, `every corner of that mesh on the edge lies on the city's ground as it is drawn or at the foot of the wall there (${off.length} of ${rim.length} do not)`);
-  check(sides > 18000 && ajar < 0.1, `between them too (${ajar.toFixed(2)} m off at most, along ${(sides / 1000).toFixed(1)} km)`);
-  check(bent < 0.25, `what stands in the first ${ring.cell} m beyond that edge stands on the ground as it is drawn (${bent.toFixed(2)} m off at most${bend})`);
+  check(sides > 36000 && ajar < 0.1, `between them too (${ajar.toFixed(2)} m off at most, along ${(sides / 1000).toFixed(1)} km)`);
+  check(at.flat().every(Number.isFinite) && bent < 0.25, `what stands in the first ${ring.cell} m beyond that edge stands on the ground as it is drawn (${bent.toFixed(2)} m off at most${bend})`);
   const beyond = (x, z) => x > ring.x0 && z > ring.z0 && x < ring.x0 + (ring.cols - 1) * ring.cell && z < ring.z0 + (ring.rows - 1) * ring.cell && !inGrid(x, z);
   for (const z of [inner.z0, z1]) for (let x = inner.x0 + 0.5; x < x1; x++) if (!water.wet(x, z)) dry += 1;
   for (const x of [inner.x0, x1]) for (let z = inner.z0 + 0.5; z < z1; z++) if (!water.wet(x, z)) dry += 1;
