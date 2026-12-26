@@ -15,7 +15,10 @@
 //   STRIPS                         asphalt like YARDS, but over the paths of outskirts.js: under KERBS
 //   LINES                          what is painted on the courts: any colour
 //   ROWS, DECKS, BLOCKS, PLAY      rows of bays with cars, decks with such rows on them, blocks, and what one plays on
+//   TRAILERS [x0, z0, x1, z1, colour]  for features/standing-lorries.js: trailers without a lorry, their rear end and their front (m)
 //   KERBS [x0, z0, x1, z1, n, full]  cars one behind the other at the kerb of a street of outskirts.js: middle of the first and last place (m), places, of a hundred taken. No lines
+// for features/gardens.js:
+//   PLOTS    [[x, z], [x, z]]   a row of allotments 8 m deep, from the middle of its one end to that of the other (as PLOT_ROWS in kortedala-allotments.js)
 // One a line and by the alphabet: two branches that each add one do not meet.
 const NAMES = new Set([
   'ACROSS',
@@ -33,13 +36,17 @@ const NAMES = new Set([
   'LINES',
   'PAVED',
   'PLAY',
+  'PLOTS',
   'ROWS',
   'STRIPS',
   'SURVEYED',
+  'TRAILERS',
   'YARDS',
 ]);
 const FILES = Object.entries(import.meta.glob('./far/*.js', { eager: true }));
 for (const [file, lists] of FILES) for (const name of Object.keys(lists)) if (!NAMES.has(name)) throw new Error(`${file}: nobody reads ${name}, see src/yards/far.js`);
 
+/** The lists of that name, one for each place that has one: for what is drawn place by place. */
+export const farByPlace = (name) => FILES.flatMap(([, lists]) => (lists[name] ? [lists[name]] : []));
 /** What all places have in the list of that name. */
-export const far = (name) => FILES.flatMap(([, lists]) => lists[name] ?? []);
+export const far = (name) => farByPlace(name).flat();
