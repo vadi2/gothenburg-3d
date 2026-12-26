@@ -1,5 +1,6 @@
 // For districts listed house by house: [x east, z south, look, height in decimetres where the map only guesses it, 1 to use that height even so, colour of the roof, floors counted on a photo],
 // x and z the middle of the box around the house, in metres.
+import { LAMELLA, PLAIN } from '../styles.js';
 
 /** The middle of the box around the ring `r`, x east and z south in metres. */
 export function boxMiddle(r) {
@@ -28,6 +29,16 @@ export const all = (look, places) => places.map((p) => [...p, look]);
 
 /** Lines [x, z, look] of houses with `n` floors, counted on a photo. */
 export const floors = (n, houses) => houses.map((h) => [...h, undefined, undefined, undefined, n]);
+
+export const FELT = '#5b6a75';
+/** A look with a flat roof of felt and plain rendered walls. */
+export const flat = (wall, felt = FELT, more = {}) => ({ style: LAMELLA, walls: [].concat(wall), plain: 1, stack: 0, lights: 0, sober: 1, roof: 'flat', felt, cap: '#d5d6d2', board: 0.3, noPlant: 1, grounded: 1, ...more });
+/** The look of a shed or garage; markStores() gives it its doors. */
+export const store = (wall, felt = FELT) => ({ style: PLAIN, walls: [wall], roof: 'flat', felt, cap: felt, rim: 0.08, board: 0.15, noPlant: 1 });
+/** Sheds of a measured height count as outbuildings only with `hut`, else they get no doors: isLow() in ../classify.js. */
+export function markStores(buildings, looks) {
+  for (const b of buildings) if (looks[b.look]?.rim) b.hut = 1;
+}
 
 /** Sets look, height and colour of the roof of the listed `houses`. `looks`: the district's table. Returns how many were found. */
 export function settleHouses(buildings, houses, looks) {

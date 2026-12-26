@@ -7,7 +7,7 @@ import { bays } from '../frolunda-shapes.js';
 /** Real houses and real hedges, see pipeline/far/mandolingatan.json. */
 export const BUILT = [[-3900, 5770, -3525, 5925], [-3850, 5925, -3525, 6045], [-3650, 5720, -3525, 5770], [-3535, 6045, -3525, 6055]], HEDGED = BUILT;
 
-const SLABS = '#a8a097', PALE = '#c9c1b0', SAND = '#bfa57d', RED = '#b28d79';
+const SLABS = '#a8a097', PALE = '#c9c1b0', SAND = '#bfa57d';
 
 /** Asphalt: car parks, then walks. */
 export const YARDS = [
@@ -51,8 +51,7 @@ export const COURTS = [
   [SLABS, disc(-3533.3, 5998.3, 4.8)],
   [SLABS, disc(-3595.3, 5809.7, 7)],
   [SAND, disc(-3595.3, 5809.7, 3.4)],
-  [SLABS, disc(-3570.9, 5941.6, 6)],
-  [SAND, disc(-3533.6, 5998, 5)],
+  [SAND, disc(-3533.6, 5998, 3.4)],
   [PALE, [[-3733.3, 5863], [-3718.9, 5868.6], [-3712.2, 5885.3], [-3709.7, 5898.6], [-3717.2, 5904.1], [-3712.8, 5895.3], [-3726.7, 5877.5]]],
 ];
 
@@ -90,8 +89,7 @@ export const PLAY = [
   ['tower', -3594.6, 5959.3, 0.3, 0.5, 3],
   ['swings', -3591.4, 5963.1, 1.2, 0.5, 1],
   ['rocker', -3572.9, 5972.9, 0.3, 0.5, 2],
-  ['pyramid', -3572.6, 5975.4, 0.1, 0.5, 0],
+  ['pyramid', -3572.6, 5977.3, 0.1, 0.5, 0],
   ['swings', -3595.3, 5809.7, 0.6, 0.5, 2],
-  ['tower', -3570.9, 5941.6, 0.2, 0.5, 0],
   ['rocker', -3533.6, 5998, 0.5, 0.5, 1],
 ];
