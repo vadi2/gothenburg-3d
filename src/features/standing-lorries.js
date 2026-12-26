@@ -5,6 +5,7 @@ import { rng } from '../core/geo.js';
 import { fillBays } from '../traffic/car-park.js';
 import { NORTHERN_BUSES } from '../traffic/bus-depots-north.js';
 import * as DEPOTS from '../traffic/depots.js';
+import { LORRIES as CRANE_LORRIES, VANS as CRANE_VANS } from '../yards/brunnsbo-crane-yard.js';
 import { far } from '../yards/far.js';
 import { COUPLED } from './cars/trailer.js';
 
@@ -22,6 +23,7 @@ const TRAILERS = [[-1586, 685, -1575.5, 679, '#2b6fae'], [-1541.5, 678, -1530, 6
 const LIFT = 0.08, ASPHALT = 0.055, YARD = 0.12; // m: what parked.js adds to y; how far the quay between the lanes lies above ctx.heightAt, and the yards of far-yards.js above the ground beyond the map
 
 const TRAIN = { lorry: 7, trailer: -5.15 }; // m: how far their middles lie before that of a lorry with a trailer
+const NO_NAME = 0.0135; // as `looks`: a van without a firm's name on its sides (cars/liveries.js)
 const CAR = [4.9, 2.6], VAN = [6.2, 2.7]; // m: how much room they have
 
 export default {
@@ -40,6 +42,7 @@ export default {
       const groups = [
         ...LORRIES.map((at) => lorry(at, ASPHALT)), ...TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4], { asphalt: ASPHALT })]),
         ...DEPOTS.LORRIES.map((at) => lorry(at)), ...DEPOTS.TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4])]), ...DEPOTS.BUSES.map((at) => [stand('bus', at, 0, at[4])]),
+        ...CRANE_LORRIES.map((at) => lorry(at)), ...CRANE_VANS.map((at) => [{ ...stand('van', at, 0, at[4]), looks: NO_NAME }]),
         ...far('TRAILERS').map((at) => [stand('trailerAlone', at, 0, at[4], { asphalt: YARD })]),
         ...NORTHERN_BUSES.map((at) => [stand('bus', at, 0, at[4], { asphalt: YARD })]),
         ...DEPOTS.ROAD_TRAINS.map((at) => [stand('lorry', at, TRAIN.lorry, at[4], { farPaint: box }), stand('trailerAlone', at, TRAIN.trailer, at[5])]),

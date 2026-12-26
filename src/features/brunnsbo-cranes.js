@@ -2,6 +2,7 @@
 // how wide they are is read off the city's aerial photo of 2025, to about half a metre; how high they are, off their shadows. One bay of a lattice, repeated along each piece.
 import { BoxGeometry, Color, InstancedMesh, Matrix4, MeshLambertMaterial, Quaternion, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { FRAMES } from '../yards/brunnsbo-crane-yard.js';
 
 const YELLOW = ['#d9a514', '#cf9a1a', '#e0b02c'], BLUE = ['#2f6ea8'], RUST = ['#8a5a3c'];
 /** From, to (metres, east and south, the middle line), width, height of one piece, how many on top of each other, colours. */
@@ -18,6 +19,7 @@ export const PIECES = [
   [[1409, -2599.2], [1427, -2604.5], 1, 1.1, 1, YELLOW], [[1417, -2600.2], [1431.5, -2604], 0.9, 1, 1, YELLOW],
   // short frames: by the masts, and one after the other along the lane in the west
   [[1436.3, -2588.8], [1437, -2584.6], 2, 1.6, 1, YELLOW], [[1435.9, -2578.8], [1436.9, -2575.4], 1.6, 2, 1, YELLOW], [[1452.4, -2573.7], [1456.6, -2570.4], 1.8, 1.2, 1, YELLOW],
+  ...FRAMES,
   [[1382.7, -2564.8], [1389, -2564.8], 2.3, 2.4, 1, YELLOW], [[1383.8, -2553.9], [1390.3, -2553.9], 2.4, 2.4, 1, YELLOW], [[1384.3, -2550.6], [1390.7, -2550.6], 2.9, 2.4, 1, YELLOW],
   [[1382.2, -2583], [1383, -2579], 1.8, 1.8, 1, YELLOW], [[1384.4, -2582.5], [1391.5, -2580.3], 2.2, 1.6, 1, YELLOW], [[1382.2, -2571.5], [1388.6, -2570.8], 2, 1.4, 1, RUST], [[1383, -2561.3], [1389, -2561.3], 1.6, 1.3, 1, RUST],
 ];

@@ -3,6 +3,7 @@
 import { SQUARE_GROUND } from './brunnsbo-square.js';
 import { disc, TOWER_GROUND } from './brunnsbo-towers.js';
 import { placesOf, thingsIn } from './skar-play.js';
+import { GROUND as CRANE_YARD_GROUND } from './brunnsbo-crane-yard.js';
 
 const LINE = 0.05, SQUARE = 0.54; // m: half as wide as a painted line, and a square of the chess board
 function line(x0, z0, x1, z1) {
@@ -17,6 +18,7 @@ function chess(x, z, turn) {
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. What comes later lies on top. */
 export const BRUNNSBO_GROUND = [
+  ...CRANE_YARD_GROUND,
   ['asphalt', [[430.3, -2369.9], [388.1, -2320.5], [391, -2318], [412.5, -2342.4], [434.6, -2366.2]]], // before the garages by Romangatan, to the kerb
   ['asphalt', [[385, -2316.7], [341, -2264.3], [343.5, -2262.1], [387.5, -2314.4]]],
   ['mud', disc(50.2, -2507.4, 11.8)], // Brunnsboskolan: the round pit, bushes round it
