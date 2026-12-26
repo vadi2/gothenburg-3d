@@ -66,6 +66,9 @@ SEEN = {
     "basketball tartan": [
         (-4616, -2165)],
 }
+# Read off the photo with their size: one that pitches.py cuts off where its map ends, and one that is on no map. [x, z, half its length, half its width, degrees, sport, surface]
+HAND = [(-887, -2687, 53, 32.5, 89.4, "football", "grass"), (-4411.5, -3086.6, 11.8, 6.8, 83, "", "gravel")]
+SAME = 30    # m: what else lies so near to one of those is the same pitch
 
 
 def main(data="public/data"):
@@ -86,8 +89,10 @@ def main(data="public/data"):
             found.append([round(c.x * 10), round(c.y * 10), round(long * 5), round(box.area / long * 5), round(math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 180, 2), sport.strip("-"), surface, shape, UP])
     if wanted:
         sys.exit(f"not on the map: {wanted}")
+    hand = [[round(x * 10), round(-z * 10), round(l * 10), round(w * 10), turn, sport, surface, None, UP] for x, z, l, w, turn, sport, surface in HAND]
+    found += hand
     here = [i[:2] for i in found]
-    rest = [i for i in json.loads(path.read_text())["pitches"] if not any(math.dist(i[:2], q) < 20 for q in here)]
+    rest = [i for i in json.loads(path.read_text())["pitches"] if not any(math.dist(i[:2], q) < 20 for q in here) and not any(math.dist(i[:2], h[:2]) < SAME * 10 for h in hand)]
     lines = ",\n".join(json.dumps(i, separators=(",", ":")) for i in rest + sorted(found, key=lambda i: (i[5], -i[2], i[0])))
     path.write_text(f'{{"pitches":[\n{lines}\n]}}\n')
     print(f"{len(rest)} pitches, and {len(found)} beyond the city's streets")

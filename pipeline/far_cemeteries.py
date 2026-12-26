@@ -73,8 +73,8 @@ PLACES = [
               (2.5, [(561.5, -4061), (578, -4050), (621, -4025.5), (633, -4019.5), (678, -3997)]),
               (2, [(704, -4047), (679.5, -3997)])],
      "backs": [(583.5, -4096, 564, -4058.5), (587.5, -4092, 570, -4055.5), (594, -4087.5, 577.5, -4052.5), (601.5, -4083.5, 585.5, -4049), (609, -4079.5, 593.5, -4046), (616, -4075, 605, -4050), (623.5, -4073, 610.5, -4044), (631.2, -4067.5, 619, -4041), (640, -4063.5, 630, -4042), (647, -4060.5, 636.5, -4035), (654.5, -4056, 646, -4036), (661.5, -4046, 655.5, -4032), (671.5, -4045.5, 662, -4023), (681, -4040.5, 670.5, -4020), (689.5, -4036, 682, -4020)],
-     "single": [(599, -4113.5, 616.5, -4103.5), (628, -4097, 643, -4090), (653, -4085, 672, -4075), (677, -4072, 709, -4055.5), (597.5, -4108.5, 619, -4097.5), (647, -4082, 671, -4070), (685, -4061, 700, -4048), (586, -4098, 619, -4081), (640, -4068, 657, -4061), (670, -4051, 680, -4047)],
-     "walls": [([(752, -4157), (781, -4157), (781, -4150), (767, -4124), (757, -4092), (748, -4090)], "red", None), ([(825, -4132), (842, -4132), (842, -4090), (825, -4090)], "rubble", "railing")],
+     "single": [(599, -4113.5, 616.5, -4103.5), (628, -4097, 643, -4090), (653, -4085, 672, -4075), (677, -4072, 709, -4055.5), (597.5, -4108.5, 619, -4097.5), (647, -4082, 671, -4070), (682, -4060, 699, -4050), (586, -4098, 619, -4081), (640, -4068, 657, -4061), (670, -4051, 680, -4047)],
+     "walls": [([(745, -4160), (781, -4160), (780, -4153), (770, -4122), (753, -4093), (745, -4092)], "red", None), ([(825, -4132), (842, -4132), (842, -4090), (825, -4090)], "rubble", "railing")],
      "fences": [[(580.3, -4110.8), (551.3, -4055.7)], [(556, -4053.3), (681, -3991.2)], [(686.5, -3995), (706, -4046)]]},
 ]
 LAYERS = {"kommunikation": ("Vägkant, ej kantsten", "Vägkant, med kantsten"), "markdetaljer": ("Mur", "Häck"), "markanvandning_p": ("Lövträd", "Barrträd")}
@@ -249,16 +249,20 @@ def ground_of(raw, name, box):
 def walls_of(raw, place, land, box, surveyed):
     """The walls and fences of a cemetery, as cemetery_walls.py writes them."""
     area, sides, built, along = shapely.transform(land.buffer(walls.EDGE), lambda c: c * NORTHWARDS), walls.beside(*ground_of(raw, place["name"], box)), [], []
+    x0, y0, x1, y1 = area.bounds
+    near = {kind: [p for p in lines if (p[:, :2].max(0) > (x0, y0)).all() and (p[:, :2].min(0) < (x1, y1)).all()] for kind, lines in surveyed.items()}
     edge = shapely.transform(land.boundary, lambda c: c * NORTHWARDS).buffer(walls.EDGE)
     kinds = [(shapely.Polygon(np.array(ring) * NORTHWARDS), made, fence) for ring, made, fence in place.get("walls", [])]
-    for p, thick in walls.single(walls.opened([q for p in surveyed["Mur"] if shapely.LineString(p).intersects(area) for q in walls.cut(p, area)])):
-        g = walls.flat(p)
-        wall = walls.packed(p, thick, *next(((made, sides, edge, fence) for ring, made, fence in kinds if ring.contains(g.interpolate(0.5, normalized=True))), ("blocks", sides, edge)))
-        if wall:
-            built.append(wall)
-            along.append(g)
+    kinds.append((area.difference(shapely.union_all([ring for ring, *_ in kinds])), "blocks", None))
+    for p, thick in walls.single(walls.opened([q for p in near["Mur"] for q in walls.cut(p, area)])):
+        for q, made, fence in [(q, made, fence) for ring, made, fence in kinds for q in walls.cut(p, ring) if walls.flat(q).length >= walls.SHORTEST]:
+            wall = walls.packed(q, thick, made, sides, edge, fence)
+            if wall:
+                built.append(wall)
+                along.append(walls.flat(q))
     fences = [np.array(line) * NORTHWARDS for line in place.get("fences", [])]
-    fences += [q[:, :2] for p in surveyed["Staket"] for q in walls.cut(p, edge.difference(shapely.union_all(along).buffer(1.2))) if walls.flat(q).length > FENCE]
+    free = edge.difference(shapely.union_all(along).buffer(1.2))
+    fences += [q[:, :2] for p in near["Staket"] for q in walls.cut(p, free) if walls.flat(q).length > FENCE]
     return built, [{"s": "mesh", "p": flat(shapely.LineString(p * NORTHWARDS).simplify(0.1))} for p in fences]
 
 
