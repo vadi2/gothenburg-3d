@@ -30,7 +30,7 @@ const TERRACE = [H(HALL, FRONT), H(END, FRONT), [GX, GZ], [X1, GZ], [X1, Z1], [R
 /** The fence, as pieces from post to post where it turns. */
 const FENCE = [[[-1327.6, 868], [-1330.1, 831.5]], [[-1332.9, 827.1], [-1340.2, 818.6], [-1365.2, 791.6]]].flatMap((run) => pairs(run.map((v) => W(...v))));
 const strip = ([a, b]) => { const [x, z] = course(a, b).out.map((v) => v * 0.08); return [[a[0] + x, a[1] + z], [b[0] + x, b[1] + z], [b[0] - x, b[1] - z], [a[0] - x, a[1] - z]]; };
-const POT = [25.1, -6.3], BOWL = 0.85, CAN = [29.95, -18.65], BOLLARDS = [[26.1, -8.3], [26.3, -4.2], [30.3, -16.9]];
+const POT = [25.1, -6.3], BOWL = 0.85, BLOCK = [23.9, -19.6], CYPRESSES = [H(16.75, 0.65), H(16.75, -2.45)], CAN = [29.95, -18.65], BOLLARDS = [[26.1, -8.3], [26.3, -4.2], [30.3, -16.9]];
 
 /** A square bar from a to b, `w` thick, without ends. */
 export function rod(f, a, b, w, hex) {
@@ -45,9 +45,10 @@ const behind = (f, P, hex, t0, t1, y0, y1, d) => f.quad(hex, P(t0, y0, d), P(t1,
 export const flank = (f, P, hex, t, y0, y1, d, deep, s) => f.quad(hex, P(t, y0, d), P(t, y1, d), P(t, y1, d - deep), P(t, y0, d - deep), P.u.map((v) => v * s));
 
 /** What of all this the bike meets: the terrace it can ride on, with the steps in front and the ramp beside them, and what stops it. */
-export const GROUND = { ring: TERRACE, y: 0, flight: { from: H(19.4, 3.7), to: H(19.4, 5.6), half: [[1.9, 6]], line: [[0, 0], [1.9, YARD]] },
-  ramps: [{ from: [RAMP[0], (Z1 + SOUTH) / 2], to: [RAMP[1], (Z1 + SOUTH) / 2], half: [[RAMP[1] - RAMP[0], (SOUTH - Z1) / 2]], line: [[0, 0], [RAMP[1] - RAMP[0], YARD]] }] };
-export const SOLIDS = [...LEGS.map((v) => square(v, LEG / 2)), square(POT, 0.7), square(CAN, 0.35)];
+export const GROUND = { ring: TERRACE, y: 0, flight: { from: H(20.6, 3.7), to: H(20.6, 5.6), half: [[1.9, 7.2]], line: [[0, 0], [1.9, YARD]] },
+  // beside the steps in front: their splayed corner, then the ramp
+  ramps: [{ from: [23.35, -13.7], to: [25.7, -13.7], half: [[2.35, 1.25]], line: [[0, 0], [2.35, YARD]] }, { from: [RAMP[0], (Z1 + SOUTH) / 2], to: [RAMP[1], (Z1 + SOUTH) / 2], half: [[RAMP[1] - RAMP[0], (SOUTH - Z1) / 2]], line: [[0, 0], [RAMP[1] - RAMP[0], YARD]] }] };
+export const SOLIDS = [...LEGS.map((v) => square(v, LEG / 2)), square(POT, 0.7), rect(BLOCK[0] - 0.45, BLOCK[0] + 0.45, BLOCK[1] - 0.25, BLOCK[1] + 0.25), ...CYPRESSES.map((v) => square(v, 0.2)), square(CAN, 0.35)];
 export const FENCES = [...FENCE.map(strip), rect(X1 - 0.2, X1, GZ, Z1), rect(X0, X1, Z1 - 0.2, Z1), ...BOLLARDS.map((v) => square(v, 0.1))];
 
 export function outside(p, f, foot) {
@@ -120,17 +121,19 @@ function terrace(p, f, foot) {
   });
   for (const i of range(6)) {
     const [x, q] = [i, i + 1].map((k) => RAMP[0] + ((RAMP[1] - RAMP[0]) * k) / 6);
-    f.quad(SLABS, [x, slope(x), Z1], [q, slope(q), Z1], [q, slope(q), SOUTH], [x, slope(x), SOUTH], UP); p.bare([x, Z1], [q, Z1], [q, SOUTH], [x, SOUTH]);
+    f.quad(SLABS, [x, slope(x), Z1], [q, slope(q), Z1], [q, slope(q), SOUTH], [x, slope(x), SOUTH], UP);
+    if (x < X0) { const e = Math.min(q, X0); f.quad(RISER, [x, slope(x) - 0.05, Z1], [e, slope(e) - 0.05, Z1], [e, 0, Z1], [x, 0, Z1], [0, 0, 1]); } // the side of the terrace above it
+    p.bare([x, Z1], [q, Z1], [q, SOUTH], [x, SOUTH]);
   }
-  p.block(X1 - 0.3, X1 + 0.02, foot, 0.12, GZ, Z0, KERB); p.block(X0, X1 + 0.04, foot, 0.1, Z0, Z1 + 0.04, KERB); p.block(X1 + 0.02, X1 + 0.2, foot, -0.42, GZ, Z1, KERB);
+  p.block(X1 - 0.3, X1 + 0.02, foot, 0.12, GZ, Z0, KERB); p.block(X0 - 0.02, X1 + 0.04, foot, 0.1, Z0 - 0.02, Z1 + 0.04, KERB); p.block(X1 + 0.02, X1 + 0.2, foot, -0.42, GZ, Z1, KERB);
   railing(n, [X1 - 0.12, GZ + 0.2], [X1 - 0.12, Z0 - 0.05]); railing(n, [X1 - 0.1, Z0 + LEG], [X1 - 0.1, Z1 - LEG]);
   // A block of concrete between the posts, the bin, the white bollards, the bowl with its plants, and two cypresses in pots at the door.
-  p.box(0.9, 0.62, 0.5, STONE, 23.9, 0.31, -19.6);
+  p.box(0.9, 0.62, 0.5, STONE, BLOCK[0], 0.31, BLOCK[1]);
   const g = p.ground(...CAN); p.box(0.52, 1.25, 0.6, BIN, CAN[0], g + 0.6, CAN[1]); p.box(0.6, 0.09, 0.7, POST, CAN[0], g + 1.27, CAN[1]); n.block(CAN[0] + 0.26, CAN[1], 1, 0, 0.42, g + 0.78, g + 1.08, 0.012, DARK);
   for (const [x, z] of BOLLARDS) { const y = p.ground(x, z); p.cyl(0.085, 0.085, 1, 12, WHITE, x, y + 0.45, z); }
   const y = p.ground(...POT); p.lathe([[0.45, 0], [0.62, 0.12], [BOWL, 0.42], [BOWL + 0.03, 0.5], [BOWL - 0.05, 0.5], [0, 0.44]], 16, STONE, POT[0], y - 0.02, POT[1]); p.cyl(BOWL - 0.08, 0.5, 0.05, 16, SOIL, POT[0], y + 0.45, POT[1]);
   for (const i of range(9)) { const a = i * 2.4, r = 0.2 + 0.055 * i; p.ball(0.17, LEAF, POT[0] + Math.cos(a) * r, y + 0.5, POT[1] + Math.sin(a) * r); }
-  for (const v of [0.65, -2.45]) { const [x, z] = H(16.75, v); p.cyl(0.2, 0.15, 0.36, 10, DARK, x, 0.18, z); p.cyl(0.04, 0.2, 0.95, 8, LEAF, x, 0.83, z); }
+  for (const [x, z] of CYPRESSES) { p.cyl(0.2, 0.15, 0.36, 10, DARK, x, 0.18, z); p.cyl(0.04, 0.2, 0.95, 8, LEAF, x, 0.83, z); }
 }
 
 /** Galvanised bars between two rails. */

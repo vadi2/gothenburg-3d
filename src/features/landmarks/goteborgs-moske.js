@@ -33,7 +33,7 @@ const NORTH_PORCH = [H(-2.9, -HALF), H(2.9, -HALF), H(2.9, -HALF - 2.5), H(-2.9,
 const box = (u0, u1, v0, v1) => [H(u0, v0), H(u1, v0), H(u1, v1), H(u0, v1)];
 
 export default [
-  { name: 'Göteborgs moské', at: [-1364, -817], also: [[-1351, -844], [-1349, -862]], gone: [[-1373, -828]], origin: [C[0], -C[1]], heading: 0, door: H(PORCH.out + 0.8, -0.5), fine: true, build, tall: 26,
+  { name: 'Göteborgs moské', at: [-1364, -817], also: [[-1351, -844], [-1349, -862]], gone: [[-1373, -828]], lampsGone: [{ x: -1347.3, z: -824.9 }], origin: [C[0], -C[1]], heading: 0, door: H(PORCH.out + 0.8, -0.5), fine: true, build, tall: 26,
     // The floor lies 2.5 m above the sea and a metre above the pavement; the game's land is no lower than 2 m, so here it is a little higher.
     sea: 2.7, deck: GROUND,
     solids: [...SOLIDS, WEST, EAST, NORTH, LOW, box(-MIDDLE, MIDDLE, HALF, HALF + BAY), box(HALF, PORCH.out, PORCH.from - 0.2, PORCH.from), ...PORCH.parts.map(([a, b]) => box(PORCH.out - 0.4, PORCH.out, b, a))],

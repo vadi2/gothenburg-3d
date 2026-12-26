@@ -45,10 +45,12 @@ export const waysDown = ({ flight, ramps = [] }) => (flight ? [flight, ...ramps]
 export function deckHeight(deck, x, z, h) {
   if (h >= deck.y) return h;
   if (pointInRing(x, z, deck.ring)) return deck.y;
+  let top = -Infinity; // of the ways that lead over this place: the highest carries the bike
   for (const way of waysDown(deck)) {
     const d = onFlight(way, x, z);
-    if (d >= 0) return Math.max(h, deck.y + along(way.line, d));
+    if (d >= 0) top = Math.max(top, deck.y + along(way.line, d));
   }
+  if (top > -Infinity) return Math.max(h, top);
   return deck.bank ? Math.max(h, turfAt(deck, x, z)) : h;
 }
 

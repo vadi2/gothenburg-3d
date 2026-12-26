@@ -22,6 +22,7 @@ import { heightField } from '../core/height-field.js';
 import { gateBlocks, gatesOf } from '../landmarks/gateways.js';
 import { bankMesh, deckHeight, onFlight, waysDown } from '../landmarks/bank.js';
 import { turfMaterial } from '../landmarks/turf.js';
+import { clearLamps } from '../bridges/stone.js';
 import { loadPassages, passageHeight, resample } from './passages.js';
 
 const SEA = 2; // m above the sea where the game's height is 0
@@ -54,6 +55,7 @@ export default {
         for (const run of open.runs) gates.push({ ...run, h: passageHeight(run.h, data.h / 10), outline });
       }
       for (const [x, z] of b.gone ?? []) replace(x, z, { solid: false }); // pulled down since the map was drawn
+      if (b.lampsGone) ctx.load('furniture').then(({ points }) => clearLamps(points.street_lamp, b.lampsGone), () => {}); // reported by the furniture feature
       const [x, z] = b.origin, rot = (b.heading * Math.PI) / 180, [lx, lz] = b.door ?? [0, 0];
       const world = (a, c) => [x + a * Math.cos(rot) + c * Math.sin(rot), z - a * Math.sin(rot) + c * Math.cos(rot)];
       const level = b.sea === undefined ? bare(...world(lx, lz)) : b.sea - SEA;
