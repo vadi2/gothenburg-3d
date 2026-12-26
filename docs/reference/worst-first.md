@@ -69,7 +69,6 @@ Compared from the same positions in Standard. In Cinematic only rows 98 and 102 
 - Canals: since #1092 houses, quay and bridge are mirrored, but only within a few metres of the wall. The middle stays plain grey-green; in the photo it mirrors the houses down to the windows (T17, row 6 before; -330,112 facing east, 91b5184e): [water](water-and-quays.md).
 - Wall paintings still missing (T09): Norrviksgatan 1, Skanstorget 7, Bangatan 6 (no photo found), and the long wall of the culture house in Kålltorp (Team B's house): [Painted walls](wall-paintings.md).
 - Frihamnen's shore is a wall and lawn, real loose stones and thickets (T08, T02): in [Haga café, Frihamnen, Björngårdsvillan](haga-cafe-frihamnen-bjorngardsvillan.md).
-- Everything is freshly painted. Real wooden walls peel to grey wood in large flakes, plaster falls off at the foot, brown streaks run from gutters; seen at Gårda 1638,893 (T07, row 16 before; the streaks have come since): [walls](walls-and-windows.md).
 - The park side of the moat: old trees and willows over the path are missing (T02); the stone wall there became a low rough slope with #1063, not compared yet: [The two sides of the moat](moat-sides.md).
 - Linnégatan: the pale green copper roof on the hill is a round dome, real a steep pointed hood with a spike: [Linnégatan](linnegatan.md).
 - Kronhuset's roof is a darker green since #1725 (`#99bca8` at 13:00), not set beside the photo again yet (T23): [Places compared](landmarks-compared.md).

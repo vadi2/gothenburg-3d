@@ -9,7 +9,7 @@ import { LOOKS, landshovdingTown, settleSuburbs } from './suburbs.js';
 const HOUSES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'allotment_house', 'cabin', 'bungalow', 'farm']);
 export const ROWS = new Set(['terrace', 'semidetached_house', 'house']);
 const SHEDS = new Set(['garage', 'garages', 'shed', 'shelter', 'carport', 'hut', 'roof', 'kiosk', 'service', 'toilets', 'boathouse', 'greenhouse']);
-// Outbuildings whose height nobody measured: the data guesses 4 to 5 m, real ones are little taller than a door.
+// Outbuildings. Where nobody measured their height the data guesses 4 to 5 m; real ones are little taller than a door.
 const LOW = new Set(['garage', 'garages', 'shed', 'hut', 'allotment_house', undefined, null]);
 // Cottages: under 60 m2 the data's guess of two full storeys makes a tower. Row houses are narrow and really that tall.
 const COTTAGES = new Set(['detached', 'house', 'allotment_house', 'cabin', undefined, null]);
@@ -28,7 +28,8 @@ const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportatio
 export const ARENAS = new Set(['sports_centre', 'sports_hall', 'stadium', 'grandstand']); // one tall room, whatever the height
 const CHURCHES = new Set(['church', 'cathedral', 'chapel']);
 const OFFICES = new Set(['office', 'commercial', 'hospital', 'hotel', 'retail', 'supermarket']);
-const FLATS = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
+export const DWELLINGS = new Set(['apartments', 'residential', 'dormitory']);
+const FLATS = new Set([undefined, null, ...DWELLINGS]);
 
 export function classify(b, h, area, dist) {
   const c = b.c;
@@ -142,4 +143,5 @@ export function storeys(b, eaves, style, drawn, above = 0) {
   return Math.max(1, known ? Math.abs(b.f) - Math.round(above / FLOOR) : Math.round((eaves - 0.5) / FLOOR));
 }
 
-export function isLow(b, style) { return !!b.hut || style === PLAIN && !!b.g && !b.mh && b.h < 60 && LOW.has(b.c); }
+/** An outbuilding, with one door or doors for cars, whether its height was measured or not. A look may be made for one that is none: only those with `g` count then. */
+export function isLow(b, style) { return !!b.hut || style === PLAIN && !b.mh && b.h < 60 && (LOW.has(b.c) ? !!b.g || !b.look : b.c === 'service' && !b.look); }

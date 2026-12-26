@@ -22,12 +22,13 @@ export default {
   order: 10,
   async init(ctx) {
     const { THREE } = ctx;
+    const farLanes = ctx.load('far-lanes').then(({ lanes }) => lanes, (err) => { console.warn('[buildings] no lanes for the garages farthest out:', err.message); return []; }); // asked for now, so that it does not hold up the houses
     const { buildings } = await ctx.load('buildings');
     await ctx.load('roofs').then((roofs) => colourRoofs(buildings, roofs), (err) => console.warn('[buildings] no roof colours:', err.message)); // houses without them are still houses
     const passages = await loadPassages(ctx);
     ctx.progress('Building the houses');
     settleHeights(ctx, buildings);
-    await ctx.load('roads').then(({ segments }) => findLanes(buildings, segments), (err) => console.warn('[buildings] no streets for the garages:', err.message)); // they open at either end then
+    await Promise.all([ctx.load('roads'), farLanes]).then(([{ segments }, far]) => findLanes(buildings, segments, far), (err) => console.warn('[buildings] no streets for the garages:', err.message)); // they open at either end then
     // Colliders (outer ring only; passages.js opens the courtyards and gateways).
     for (const b of buildings) if (!b.open) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
 
