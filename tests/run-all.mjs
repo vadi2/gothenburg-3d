@@ -86,8 +86,9 @@ const needs = new Map(readdirSync('tests').filter((f) => f.endsWith('.mjs') && f
 }));
 const seconds = (t) => needs.get(t).s;
 const memory = (t) => needs.get(t).gb ?? (says(/playwright|-page\.mjs/)(t) ? LITTLE : WITHOUT_BROWSER);
-// So that both halves take about as long: the tests on a shared city are in the first, except the longest, and to fill it up some of the others.
-const inFirst = (t) => (SHARE.includes(t) ? t !== 'bike-share-docks' : ['smoke', 'map', 'cinematic', 'houses-drawn'].includes(t));
+// So that both halves take about as long. What counts are the tests of 6 GB and more, for they run one after another: those on a shared city are in the first
+// half, except the three longest, and of the others smoke. The second has loading and cinematic, and a shared city for its three.
+const inFirst = (t) => (SHARE.includes(t) ? !['bike-share-docks', 'histories-city', 'city-sense'].includes(t) : ['smoke', 'map', 'houses-drawn'].includes(t));
 let tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
   .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!half || (half === '1') === inFirst(t)) && (!slow || only || (!SHARE.includes(t) && says(/\.launch\(|quality-page\.mjs/)(t))));
 if (changed) {
@@ -199,7 +200,7 @@ async function runAll(names, pages) {
   pages = Math.min(pages, jobs, room >= LOADED + Math.max(LOADING, DRAWING) ? 2 : 1);
   const drawer = pages - 1;
   await Promise.all(Array.from({ length: jobs }, async (_, job) => {
-    let city = null, held = 0; // held: GB, by the city
+    let city = null, held = 0, failed = 0; // held: GB, by the city; failed: cities that did not load
     const hold = (gb) => { taken += gb - held; held = gb; };
     const close = () => { city?.close(); city = null; hold(0); };
     const left = () => (job < pages ? [...(job === drawer ? drawing : []), ...plain] : []);
@@ -213,7 +214,7 @@ async function runAll(names, pages) {
         wanted -= LOADING;
         if (!left().length) break; // the other city had time for the last ones
         hold(LOADING);
-        if (left().length > 1) { busy++; city = await openCity(); busy--; } // else the test loads one itself
+        if (left().length > 1) { busy++; city = await openCity(); busy--; if (!city.page) failed++; } // else the test loads one itself
       }
       const draws = job === drawer && drawing.length > 0, next = (draws ? drawing : plain).shift();
       if (!next) break;
@@ -225,7 +226,7 @@ async function runAll(names, pages) {
         hold(need);
       }
       const result = await go(next, city);
-      if (!result.ok || !city) close(); // whatever went wrong may still be in the page
+      if (!result.ok || !city || (!city.page && failed < 3)) close(); // whatever went wrong may still be in the page; a city that did not load is tried again, twice
     }
     close();
     for (let next = await take(); next; next = await take()) await runOther(next);
@@ -242,7 +243,7 @@ if (changed) {
     process.exit(bad.length ? 1 : 0);
   }, STOP * 1000);
 }
-// One shared page is enough for the second half: only bike-share-docks uses it there.
+// One shared page is enough for the second half: only three tests use it there.
 await runAll(tests, half === '2' ? 1 : 2);
 // If Linux killed a program for lack of memory while a test ran, its failure says nothing certain about the game: once more, with the machine to itself, and that counts.
 for (const next of again) results.push({ ...await run(next), again: 'alone after the memory ran out' });
