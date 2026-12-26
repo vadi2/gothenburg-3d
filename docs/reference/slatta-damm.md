@@ -203,3 +203,12 @@ Read off the city's aerial photo of 2025 for each house in its own frame, in `sr
 - **Moved with the house:** most outlines here lie 0.5 to 1.5 m beside the survey's, in every direction. A roof is moved as far as its house, or it would stand free of the wall.
 - **Colours:** read off the photo from 15 m² up, and for smaller ones that are plainly white. Those in the shade of the rows get the grey of `src/features/canopies.js`. The awnings of the pre-school and one of the supermarket look like glass; they are sheet here.
 - **Solar panels** on seven more pieces of the chains (`PANELS` in `slatta-damm.js`), place and size off the same photo, and there the chimneys too; how high these are is a guess.
+
+## The rows at Håkansdal
+
+x -2110 to -1890, z -4412 to -4070, beyond the height grid: 54 homes with steep gables in ten rows, each joined to the next by a flat garage (`pipeline/far_houses.py`, area `tuverows`; looks in `tuve-north.js`; drives by `pipeline/tuve_drives.py`).
+
+- **Measured:** outlines (the map's lie on the roofs in the photo) and the heights of the homes and of 11 garages. The survey has no roof for the other 43 garages: they get 2.6 m, the middle height of those that both it and the map have.
+- **Seen** (city's photo of 2025): colours of the roofs, one red, a few brown, the rest nearly black; rows of roof windows; a drive of asphalt from each garage to its lane. The shadows of the gables give a slope of about 45 degrees.
+- **Guessed:** walls of pale boards, windows and doors. No photo from the street was found.
+- **Missing:** the lanes (Team A's). Four garages at the ends of lanes have no drive, because the map's lane stops before them.
