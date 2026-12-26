@@ -30,6 +30,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... gruvgatan.json   (Gruvgatan in Högsbo beyond the southern edge, docs/reference/gruvgatan.md)
        ... slatta-damm-sheds.json   (docs/reference/slatta-damm.md)
        ... hisingen-west-sheds.json   (Hisingen west of x -2600, docs/reference/hisingen-west-sheds.md)
+       ... hisingen-west-canopies.json   (open roofs on posts there, after the sheds, same page)
        ... gamlestaden-lunden-sheds.json   (Stampen, Olskroken, Gamlestaden, Bagaregården and Lunden, docs/reference/bagaregarden.md)
        ... molndal-edge-sheds.json   (between Krokslätt and the motorway's far side, docs/reference/molndal-edge.md)
        ... molndal-edge-south.json   (east of the river at the southern end of the same ground, same page)
