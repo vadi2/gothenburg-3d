@@ -569,16 +569,18 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       // each strip, hardly show, and all sheets have the same paint: with a shade each they look like a laid floor.
       float strip = floor(u / 0.6), own = fHash(vec2(strip, seed * 20.0)), lap = v + own * 2.2;
       float sheet = fHash(vec2(strip, floor(lap / 2.2)) + seed * 60.0) - 0.5;
-      float streak = fNoise(vec2(u * 1.5 + seed * 40.0, v * 0.2));
+      // Rain draws its streaks down a slope. On a flat top it stands, and leaves wide soft patches.
+      bool lying = abs(dot(viewMatrix[1].xyz, nrm)) >= 0.999;
+      float streak = fNoise(!lying ? vec2(u * 1.5 + seed * 40.0, v * 0.2) : vec2(u, v) * 0.22 + seed * 40.0);
       vec3 c = base * (1.0 + n * 0.12 + sheet * 0.035 * grain + (streak - 0.5) * 0.24);
-      if (base.g > base.r * 1.12 && base.g > base.b) c = mix(c, vec3(0.17, 0.15, 0.11), 0.45 * smoothstep(0.6, 0.85, streak)); // copper not yet green
+      if (base.g > base.r * 1.12 && base.g > base.b) c = mix(c, vec3(0.17, 0.15, 0.11), (lying ? 0.14 : 0.45) * smoothstep(lying ? 0.4 : 0.6, 0.85, streak)); // copper not yet green
       float seam = fLine(u, 0.6, 0.05, px.x);
       if (close > 0.0) {
         float across = fract(u / 0.6 + 0.5) - 0.5; // from the nearest seam, in strips
         if (photoOn > 0.0) c *= mix(vec3(1.0), fSheet(vec2(across + 0.5, v), fract(own * 13.0), 0.3, dx, dy).tint, photoOn * close);
         // Thin sheet is never quite flat: it buckles between its seams, and is folded up at them.
         float buckle = (streak - 0.5) * sin(v * 2.6 + own * 40.0);
-        if (abs(dot(viewMatrix[1].xyz, nrm)) < 0.999) fTilt = close * vec2(0.2 * buckle + 0.5 * sign(across) * seam, 0.12 * buckle);
+        if (!lying) fTilt = close * vec2(0.2 * buckle + 0.5 * sign(across) * seam, 0.12 * buckle);
       }
       fSun *= (1.0 + 0.45 * seam * abs(s.x)) * (1.0 - 0.65 * close * step(0.05, abs(s.x)) * fLine(u + s.x * 0.05, 0.6, 0.04, px.x) * (1.0 - seam));
       #if defined(CINEMATIC) && defined(SKY_IN_GLASS)
