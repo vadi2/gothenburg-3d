@@ -96,6 +96,8 @@ for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
     if (up > most) { most = up; where = `${d.s.n ?? d.s.c} by ${Math.round(d.pts[0].x)}, ${Math.round(d.pts[0].z)}`; }
   }
   check('no piece of a city street is more than 1 m up on a ramp for longer than 150 m', n > 50 && most <= 150, `${most.toFixed(0)} m, ${where}; ${n} ramps`);
+  const hung = decks.filter((d) => ['Vegagatan', 'Kustgatan'].includes(d.s.n)).flatMap((d) => d.pts.filter((p) => p.h > 0.5));
+  check('Vegagatan and Kustgatan lie on the ground beside their bridges', !hung.length, hung.length ? `${hung.length} places, up to ${Math.max(...hung.map((p) => p.h)).toFixed(1)} m, by ${Math.round(hung[0].x)}, ${Math.round(hung[0].z)}` : 'none higher');
 }
 { // Traffic goes from one street to the next where both have an end.
   // A bridge that is cut into parts hands an end on to the last of them; a joint may move, if both streets go with it.
@@ -202,7 +204,7 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   check('the legs of the bridge to Liseberg stand clear of every street and track', Math.min(...room) > 0, `${room.map((v) => v.toFixed(2)).join(', ')} m`);
 }
 { // Corners that decks leave open between them are closed, about as high as those; the water beside bridges and jetties is not.
-  const at = overHoles(holes), corners = [[1673.4, 1677.3], [1502.2, 769.2], [1530, 1085], [671, -36.5]], open = corners.filter(([x, z]) => at(x, z) === null);
+  const at = overHoles(holes), corners = [[1673.4, 1677.3], [1502.2, 769.2], [1530, 1085], [671, -36.5], [885, -1052], [893, -1046.75], [2224, 2475.75]], open = corners.filter(([x, z]) => at(x, z) === null);
   check('small corners between decks are closed', !open.length, `open: ${open.map((p) => p.join(', ')).join('; ') || 'none'}`);
   let most = 0, least = 0, where = '', n = 0;
   for (const { i, j } of holes) {
