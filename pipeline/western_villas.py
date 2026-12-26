@@ -10,12 +10,13 @@ A NEW PLACE, from start to end (RAW_DIR: the same folder every time, it keeps wh
  6. LOOK, in the game from the air and against the photo (RAW_DIR/west), roof by roof. About one villa in four has the wrong roof: most often hips and wings taken for a plain ridge, and flat ones for gables. Put what you see into "seen":
     [x, z of the middle, class, words], words as in src/buildings/gables.js or "flat"; classes as in classify.js (detached, terrace, apartments, garage, annexe, school, retail, ...). Then 2 to 4 again. Rows of homes: "homes", see SEEN; courts: "cut", see CUT. Low roofs between two houses are missing, or half of them: "links": true, see links().
     Look too for houses that float or sink (their ground: farGround in src/features/eastern-estates.js), for a school or a block taken for a villa, and for new houses that the survey does not have yet:
-    "more": [[[x, z], ... the corners], height of the eaves above the ground, class, words]. One that has been pulled down: the class "gone" in "seen".
+    "more": [[[x, z], ... the corners], height of the eaves above the ground, class, words]. One that has been pulled down: the class "gone" in "seen", with its middle to within 2 m: a new roof is often close by.
+    "sheds": true, and what is an annexe but touches no house becomes a shed, with a ridge if its roof has the colour of tiles.
  7. What no source here knows: walls, windows, doors. The walls come by chance as in classify.js. A look for a block or a row: a file of your own in src/buildings/districts/ with one line in index.js. A row gets a door in all unless its look says more: homeDoors() in home-doors.js.
  8. Do not leave the houses on bare lawn: drives, paths to the doors and car parks from YARDS, PAVED, GRAVEL and ROWS in src/yards/far/<place>.js, see src/yards/far.js. Small streets are Team A's. Look at the memory as well: merged or instanced pieces, and the megabytes in the pull request. Where OpenStreetMap has the bays one by one, far_osm_ground.py draws car parks, drives and paths by itself.
 Two sessions with two places meet in no file: public/data/far-houses.json and far-hedges.json are not in git, far_layers.py (and the build) puts them together. A file of looks for your place: its line in districts/index.js goes under your own number.
 
-MÖLNDAL and all else outside the city has no survey: then this stops and says so; open_places.py makes such a place, doors, drives and hedges too (T55). Outlines come from OpenStreetMap or Overture Maps there, heights are guesses by the kind of house, and the photo is orto_2021 ("year": 2021): lists as pipeline/stensjon-far.json and enerbacken.json (T64, #1970), added to LISTS.
+MÖLNDAL and all else outside the city has no survey: then this stops and says so; open_places.py makes such a place, doors, drives and hedges too (T55). Outlines come from OpenStreetMap or Overture Maps there, heights are guesses by the kind of house, and the photo is orto_2021 ("year": 2021). "unsurveyed": 1 in <place>.json does that, with villas as high as their shadows say near Sävenäs: see unsurveyed.py (T67). Lists made otherwise: pipeline/stensjon-far.json and enerbacken.json (T64, #1970), added to LISTS.
 
 Outlines and eaves: the city's base map and its height model, as in measure_heights.py. Colours: its aerial photo of 2025, as in roof_colours.py. All CC0. The photo goes to RAW_DIR/west, one tile of 250 m at a time.
 The survey has no ridges, so they come off the photo: the sun stands in the south-west, and two slopes of one roof differ in brightness where they meet. See words(). Of 301 villas of Nya Varvet, Hagen, Påvelund and Guldringen
@@ -35,8 +36,10 @@ import far_layers
 import measure_heights as heights
 from far_houses import lists, of_areas
 import roof_colours
+from unsurveyed import LOW as SHEDS, Unsurveyed
 
 HERE = pathlib.Path(__file__).resolve().parent
+OF_UNSURVEYED = "unsurveyed", "drawn", "streets", "nodrive", "leave", "courts", "fronts", "yards"  # what else a place without a survey may say, for unsurveyed.py and ways_to_houses.py
 PLACES = HERE / "far"  # <place>.json: what is asked for; <place>-houses.json: the houses
 AREAS = {  # of the west, from before PLACES; boxes x0, z0, x1, z1, m, the same as in BUILT of src/yards/far/hagen-to-the-sea.js
     "hagen-far-west": [(-5525, 2900, -5195, 3860), (-5525, 3860, -5300, 3960), (-5525, 3960, -5390, 4040), (-5525, 4040, -5455, 4095), (-5195, 2900, -5110, 3240), (-5195, 3558, -5000, 3640), (-5195, 3640, -5045, 3660), (-5195, 3660, -5100, 3734), (-5195, 3734, -5150, 3800)],
@@ -69,6 +72,7 @@ STRIP = 2000  # m: the ground comes in squares of this size, EPSG:3007, whatever
 DRAWN = -6592, -5152, 6368, 6750  # x0, z0, x1, z1, m: as far as the game has ground, public/data/outskirts.bin
 AROUND = 150  # m round a place that is read as well
 YEAR, TILE, PER_M = 2025, 250, 8  # of the photo: m to a tile, pixels to a metre
+NEXT, TILES = 0.5, 38  # m: what stands nearer to a house is built onto it; and how much redder than blue a roof of tiles is, of 255
 LEAST, HOME, LOW, LINK = 10, 45, 1.9, 250  # m2: smaller outlines are left out, and smaller ones than HOME are sheds and garages; m: what has lower eaves is one too; m2: the largest roof between houses, for links()
 PHOTOS = "https://opengeodata.goteborg.se/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&styles=&crs=CRS:84&format=image/jpeg"
 
@@ -167,13 +171,16 @@ def links(raw):
     return out
 
 
-def as_seen(p, h, photo):
-    """The picture round a roof, how far it lies from there north in it, as the house leans, and the corner of the picture."""
+def as_seen(p, h, photo, beside=None):
+    """The picture round a roof, how far it lies from there north in it, as the house leans, and the corner of the picture. beside: or how far east and south of it that is, m."""
     x0, y0, x1, y1 = p.bounds
     m = 2 + h * 0.6
     box = math.floor(x0 - m), math.floor(y0 - m), math.ceil(x1 + m), math.ceil(y1 + m)
     px = photo.crop(*box)
     ring = lambda lean: [((x - box[0]) * PER_M, (box[3] - y - lean * h) * PER_M) for x, y in p.exterior.coords[:-1]]
+    if beside:
+        right, down = beside
+        return px, [(a + right * PER_M, b + down * PER_M) for a, b in ring(0)], lambda x, y: (((x - box[0] + right) * PER_M).astype(int), ((box[3] - y + down) * PER_M).astype(int))
     lean = max(roof_colours.leans(p.centroid.y), key=lambda q: roof_colours.edges(px, ring(q)))
     return px, ring(lean), lambda x, y: (((x - box[0]) * PER_M).astype(int), ((box[3] - y - lean * h) * PER_M).astype(int))
 
@@ -256,17 +263,17 @@ class Ground:
 
 
 def places():
-    """{name: (boxes, seen, cut, more, whether to look for links(), year of the photo, file for the houses)}: those of the west, and every pipeline/far/<place>.json."""
-    out = {name: (boxes, SEEN.get(name, []), CUT.get(name, []), [], False, YEAR, HERE / f"{name}.json") for name, boxes in AREAS.items()}
+    """{name: (boxes, seen, cut, more, whether to look for links(), year of the photo, file for the houses, whether small ones apart are sheds)}: those of the west, and every pipeline/far/<place>.json."""
+    out = {name: (boxes, SEEN.get(name, []), CUT.get(name, []), [], False, YEAR, HERE / f"{name}.json", False) for name, boxes in AREAS.items()}
     for path in sorted(PLACES.glob("*.json")):
         if not path.stem.endswith("-houses"):
             place = json.loads(path.read_text())
-            if unknown := place.keys() - {"boxes", "seen", "cut", "more", "year", "about", "links", "drives", "asphalt", "bare", "street", "slabs"}:  # the last five: far_paving.py
+            if unknown := place.keys() - {"boxes", "seen", "cut", "more", "year", "about", "links", "sheds", "drives", "asphalt", "bare", "street", "slabs", *OF_UNSURVEYED}:  # drives to slabs: far_paving.py
                 raise SystemExit(f"{path.name}: nobody reads {', '.join(sorted(unknown))}")
             for x0, z0, x1, z1 in place["boxes"]:
                 if not (DRAWN[0] <= x0 < x1 <= DRAWN[2] and DRAWN[1] <= z0 < z1 <= DRAWN[3]):
                     raise SystemExit(f"{path.name}: box {x0}, {z0}, {x1}, {z1} is not from north-west to south-east, or reaches past the ground of the game, {DRAWN}")
-            out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("more", []), place.get("links", False), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json"
+            out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("more", []), place.get("links", False), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json", place.get("sheds", False)
     return out
 
 
@@ -278,13 +285,15 @@ def main(raw, data, only=None):
     areas = [b["r"][0] for b in json.loads((data / "far-houses.json").read_text())["buildings"] if of_areas(b)]  # they are in no list
     if only and only not in everywhere:
         raise SystemExit(f"No place {only}: write pipeline/far/{only}.json first")
-    for name, (boxes, seen_here, cut_here, more_here, linked, year, path) in everywhere.items():
+    for name, (boxes, seen_here, cut_here, more_here, linked, year, path, sheds) in everywhere.items():
         if only and name != only:
             continue
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
         west, south, east, north = area.buffer(AROUND).bounds
+        photo, asked = Photo(raw / "west", year), json.loads((PLACES / f"{name}.json").read_text()) if name not in AREAS else {}
         heights.REACH = (west, south), (east, north)
-        shapes, corners = heights.roofs(city)
+        mapped = Unsurveyed(raw, data, name, area, photo, PER_M, asked.get("drawn", [])) if asked.get("unsurveyed") else None
+        shapes, corners = (mapped.shapes, [()] * len(mapped.shapes)) if mapped else heights.roofs(city)
         if linked:
             low = links(city)
             closed = [math.dist(c[0], c[-1]) < 0.05 for c in corners]
@@ -292,12 +301,13 @@ def main(raw, data, only=None):
             shapes, corners = np.array([*(shapes[k] for k in keep), *(q for q, _ in low)]), [*(corners[k] for k in keep), *(c for _, c in low)]
         if not any(area.contains(p.centroid) for p in shapes):
             raise SystemExit(f"{name}: No survey, the city's base map has no roof in these boxes. See MÖLNDAL at the top of western_villas.py")
-        photo, ground = Photo(raw / "west", year), OldGround(raw / "ground") if name in AREAS else squares
+        ground = OldGround(raw / "ground") if name in AREAS else squares
         rings = [b["r"][0] for b in json.loads((data / "buildings.json").read_text())["buildings"]] + [b["r"][0] if isinstance(b["r"][0], list) else b["r"] for f in lists() if f != path and f.exists() for b in json.loads(f.read_text())]
         there = {str(r) for r in rings} | ({str(b["r"]) for b in json.loads(path.read_text())} if path.exists() else set())  # its own from the last run are not in its way
         rings += [r for r in areas if str(r) not in there]
         others = [np.array(r).reshape(-1, 2) / 10 for r in rings]
         taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.Point(o[0])) < 60]
+        homes_here = [t for t in taken if t.area >= HOME]
         used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], {(x, z): hand for x, z, *hand in seen_here}
         queue, whole = [], set()  # a roof, its corners with their heights (of `more` only how high the eaves are above the ground, m), and what is said of it by hand; the outlines that CUT has
         middle = lambda p: ((p.bounds[0] + p.bounds[2]) / 2, -(p.bounds[1] + p.bounds[3]) / 2)
@@ -313,22 +323,22 @@ def main(raw, data, only=None):
             if not p.is_valid or not area.contains(p.centroid):
                 raise SystemExit(f"{name}.json: the house in \"more\" that begins at {ring[0]} crosses itself or lies outside the boxes")
             queue.append((p, height, hand))
-        for k in np.argsort(-shapely.area(shapes)):
+        for k in mapped.by_turn() if mapped else np.argsort(-shapely.area(shapes)):
             if k in whole:
                 continue
-            p, points = shapes[k], corners[k][:-1]
+            p, points = shapes[k], k if mapped else corners[k][:-1]
             if p.area < LEAST or not area.contains(p.centroid):
                 continue
-            hand = next((left.pop(m) for m in list(left) if min(math.dist(m, middle(p)), math.dist(m, (p.centroid.x, -p.centroid.y))) < 6), None)
+            hand = mapped and mapped.drawn.get(k) or next((left.pop(m) for m in list(left) if min(math.dist(m, middle(p)), math.dist(m, (p.centroid.x, -p.centroid.y))) < (2 if left[m][0] == "gone" else 6)), None)
             if hand and hand[0] == "gone":
                 print("gone:", [round(v, 1) for v in middle(p)], round(p.area), "m2")
                 continue
             if hand and hand[0] == "homes":
                 _, w, turn, *row = hand
-                hand = "terrace", w
+                hand = "semidetached_house" if mapped else "terrace", w
                 for q in [shapely.Polygon([(x + i, -z - j) for x, z in row[0]]) for i, j in row[1]] if row else homes(p, turn):
-                    near = shapely.distance(q, shapely.points(points[:, :2]))
-                    queue.append((q, points[near < 0.5] if (near < 0.5).sum() > 1 else points, hand))
+                    near = [] if mapped else points[shapely.distance(q, shapely.points(points[:, :2])) < 0.5]
+                    queue.append((q, near if len(near) > 1 else points, hand))
             else:
                 queue.append((p, points, hand))
         for p, points, hand in queue:
@@ -340,6 +350,16 @@ def main(raw, data, only=None):
             r = ring_of(free)
             q = shapely.Polygon(r / 10)
             if len(r) < 4 or not q.is_valid or q.area < LEAST * 0.8:
+                continue
+            if mapped:
+                c, w, *told = hand or mapped.told(points)
+                h = told[0] if told else mapped.height(points, c, mapped.shapes[points])  # of the whole house, also for one that `homes` cut
+                px, seen, place = as_seen(q, max(h, 8), photo, mapped.beside[points])
+                if w is None and not hand and c not in SHEDS and q.area >= HOME:
+                    w = words(q, px, place)
+                b = {"r": r.reshape(-1).tolist(), "h": round(h * 10), "e" if told and c not in {*SHEDS, "annexe"} or c in ("detached", "semidetached_house") else "g": 1, "c": c}
+                rows.append({**b, **({"k": tone} if (tone := colour(px, seen)) and tone != "#ffffff" else {}), **({} if w is None else {"words": w})})
+                used = shapely.union(used, q)
                 continue
             x, y = heights.TO_CITY.transform(heights.ORIGIN[0] + r[:, 0] / 10 / heights.M_LON, heights.ORIGIN[1] + r[:, 1] / 10 / heights.M_LAT)
             g = ground.at(x, y)
@@ -359,10 +379,15 @@ def main(raw, data, only=None):
             tone = colour(px, seen)
             if tone:
                 b["k"] = tone
+            if sheds and c == "annexe":
+                b["c"] = "annexe" if any(q.distance(t) < NEXT for t in homes_here) else "shed"
+                b["ro"] = "pitched" if b["c"] == "shed" and tone and int(tone[1:3], 16) - int(tone[5:7], 16) > TILES else "flat"
             if w is not None:
                 b["words"] = w
             rows.append(b)
             used = shapely.union(used, q)
+            if b["c"] not in ("annexe", "shed", "garage"):
+                homes_here.append(q)
         if left:
             print("by hand, but not found:", *left)
         rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
