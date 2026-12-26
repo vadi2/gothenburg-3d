@@ -50,7 +50,7 @@ check(!doubled.length, `no house stands there twice${doubled.map((b) => ` ${boxM
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < (near(boxMiddle(b.r[0]), TALLEST) ? 450 : 440)));
 check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, the boiler house up to 45${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
 
-// run-all.mjs starts a test in a copy without the folder pipeline, and says where it is.
+// In a full run a test stands in a copy without the folder pipeline, and PIPELINE says where that is.
 // A place of pipeline/western_villas.py is four files: what is asked for, its houses, those in far-houses.json, and the ground here without plain boxes and hedges made up
 const PIPELINE = `${process.env.PIPELINE ?? 'pipeline'}/`, PLACES = `${PIPELINE}far/`, places = existsSync(PLACES) ? readdirSync(PLACES).filter((f) => f.endsWith('.json') && !f.endsWith('-houses.json')).map((f) => f.slice(0, -5)) : [];
 const shapes = new Set(houses.map((b) => String(b.r[0]))), unfinished = places.filter((p) => {
