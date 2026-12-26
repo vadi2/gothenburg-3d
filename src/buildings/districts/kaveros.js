@@ -45,8 +45,10 @@ const { LOOKS, named } = nameLooks('kaveros', [
   [-2930, 4954, basun([field(-3018.5, 4886.6, -2964.9, 4916, 6), field(-2963.7, 4915, -2921.5, 4952), field(-2920.3, 4950.9, -2860.3, 5016.8, 2, 3),
     field(-2840.7, 5021, -2912.7, 4942.8, 7), field(-2913.9, 4943.7, -2957.3, 4905.7), field(-2958.4, 4906.8, -3013.3, 4876.8, 2, 6)])],
   [-2807, 5018, basun([field(-2839.6, 4989.3, -2799.3, 5028.4, 6), field(-2799.3, 5028.4, -2783.9, 5055, 3, 6), field(-2774, 5048.9, -2790.5, 5020.7, 6, 3), field(-2790.5, 5020.7, -2831.9, 4980.5, 2, 6)])],
-  // Flöjtgatan, 1953: three floors, blue balconies
-  ...all(brick('#8a5547', { balcony: rails('#5f7f9c') }), [[-2720, 4957], [-2669, 4994], [-2720, 5029], [-2700, 5155]]),
+  // Flöjtgatan, 1953: three floors, blue balconies; the pieces of pipeline/blocks/kaveros.py, with the low link between the two in the east
+  ...floors(3, [...all(brick('#94705c', { balcony: rails('#5f7f9c') }), [[-2719.5, 4931.8], [-2664.9, 4957.3], [-2679.1, 5029.5], [-2720, 5029], [-2700, 5155]]),
+    [-2741.4, 4967.5, brick('#94705c', { balcony: rails('#5f7f9c'), roof: 'gabled', hipAt: [-2742, -4994] })]]),
+  [-2668.1, 4994, brick(undefined, { roof: 'flat', tiles: 0, felt: '#7f8487', cap: '#6f7578', noPlant: 1, stack: 0 })],
   [-2876, 5137, brick('#96604b', { balcony: rails('#c9c4b4') })],
   // The care home, the youth clinic, the preschool by the church
   [-2950, 4984, home('#d9c6a0', '#a8453a', { pitch: 0.35, plain: 1 })], [-2930, 5054, home('#a9694f', '#b8593c', { brick: 1, pitch: 0.35, plain: 1 })],
