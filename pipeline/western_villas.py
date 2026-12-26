@@ -10,6 +10,7 @@ A NEW PLACE, from start to end (RAW_DIR: the same folder every time, it keeps wh
  6. LOOK, in the game from the air and against the photo (RAW_DIR/west), roof by roof. About one villa in four has the wrong roof: most often hips and wings taken for a plain ridge, and flat ones for gables. Put what you see into "seen":
     [x, z of the middle, class, words], words as in src/buildings/gables.js or "flat"; classes as in classify.js (detached, terrace, apartments, garage, annexe, school, retail, ...). Then 2 to 4 again. Rows of homes: "homes", see SEEN; courts: "cut", see CUT.
     A place of works and shops: "rest": ["industrial", "flat"] is what every house of 45 m2 and more is there that "seen" does not name.
+    A place full of tanks: "tanks": true leaves out all round roofs, and pipeline/far_tanks.py makes a list of them.
     Look too for houses that float or sink (their ground: farGround in src/features/eastern-estates.js), for a school or a block taken for a villa, and for new houses that the survey does not have yet:
     "more": [[[x, z], ... the corners], height of the eaves above the ground, class, words]. One that has been pulled down: the class "gone" in "seen".
  7. What no source here knows: walls, windows, doors. The walls come by chance as in classify.js. A look for a block or a row: a file of your own in src/buildings/districts/ with one line in index.js. A row gets a door in all unless its look says more: homeDoors() in home-doors.js.
@@ -36,6 +37,7 @@ import far_layers
 import measure_heights as heights
 from far_houses import lists, of_areas
 import roof_colours
+from far_tanks import round_ones
 
 HERE = pathlib.Path(__file__).resolve().parent
 PLACES = HERE / "far"  # <place>.json: what is asked for; <place>-houses.json: the houses
@@ -239,7 +241,7 @@ def places():
     for path in sorted(PLACES.glob("*.json")):
         if not path.stem.endswith("-houses"):
             place = json.loads(path.read_text())
-            if unknown := place.keys() - {"boxes", "seen", "cut", "more", "year", "about", "rest", "ground", "links", "drives", "asphalt", "bare", "street", "slabs"}:  # "ground": works_ground.py; the last six: far_paving.py
+            if unknown := place.keys() - {"boxes", "seen", "cut", "more", "year", "about", "rest", "tanks", "ground", "links", "drives", "asphalt", "bare", "street", "slabs"}:  # "tanks": far_tanks.py; "ground": works_ground.py; the last six: far_paving.py
                 raise SystemExit(f"{path.name}: nobody reads {', '.join(sorted(unknown))}")
             for x0, z0, x1, z1 in place["boxes"]:
                 if not (DRAWN[0] <= x0 < x1 <= DRAWN[2] and DRAWN[1] <= z0 < z1 <= DRAWN[3]):
@@ -265,7 +267,8 @@ def main(raw, data, only=None):
         shapes, corners = heights.roofs(city)
         if not any(area.contains(p.centroid) for p in shapes):
             raise SystemExit(f"{name}: No survey, the city's base map has no roof in these boxes. See MÖLNDAL at the top of western_villas.py")
-        rest = json.loads((PLACES / f"{name}.json").read_text()).get("rest") if name not in AREAS else None
+        said = json.loads((PLACES / f"{name}.json").read_text()) if name not in AREAS else {}
+        rest = said.get("rest")
         photo, ground = Photo(raw / "west", year), OldGround(raw / "ground") if name in AREAS else squares
         rings = [b["r"][0] for b in json.loads((data / "buildings.json").read_text())["buildings"]] + [b["r"][0] if isinstance(b["r"][0], list) else b["r"] for f in lists() if f != path and f.exists() for b in json.loads(f.read_text())]
         there = {str(r) for r in rings} | ({str(b["r"]) for b in json.loads(path.read_text())} if path.exists() else set())  # its own from the last run are not in its way
@@ -274,6 +277,8 @@ def main(raw, data, only=None):
         taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.LineString(o)) < 60]
         used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], {(x, z): hand for x, z, *hand in seen_here}
         queue, whole = [], set()  # a roof, its corners with their heights (of `more` only how high the eaves are above the ground, m), and what is said of it by hand; the outlines that CUT has
+        if said.get("tanks"):
+            whole.update(k for ks, *_ in round_ones(shapes) for k in ks)
         middle = lambda p: ((p.bounds[0] + p.bounds[2]) / 2, -(p.bounds[1] + p.bounds[3]) / 2)
         for middles, courts, cuts, tops, hand in cut_here:
             mine_too = [k for k, p in enumerate(shapes) if p.area > 60 and any(math.dist((p.centroid.x, -p.centroid.y), m) < 4 for m in middles)]

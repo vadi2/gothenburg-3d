@@ -8,7 +8,7 @@ Asphalt is what is neither green nor brown when the photo is blurred to the size
 The rows are cut where a bay would reach into a house, a street or a bed; those that lose much are named: look why.
 With look.jpg it draws what it found over the photo: look at that before you believe it.
 """
-import gzip, json, math, pathlib, sys
+import gzip, json, math, pathlib, re, sys
 
 import numpy as np
 import shapely
@@ -90,6 +90,8 @@ def main(raw, data, name, look=None):
     said = place.get("ground", {})
     photo = Photo(raw / "west", place.get("year", YEAR))
     houses = [shapely.make_valid(shapely.Polygon(np.array(b["r"][0]).reshape(-1, 2) / 10)) for f in ("far-houses", "buildings") for b in json.loads((data / f"{f}.json").read_text())["buildings"]]
+    if place.get("tanks"):  # as far_tanks.py wrote them
+        houses += [shapely.Point(float(x), -float(z)).buffer(float(r)) for x, z, r in re.findall(r"^  \[([-\d.]+), ([-\d.]+), ([\d.]+)", (ROOT.parent / "src" / "landmarks" / "tanks" / f"{name}.js").read_text(), re.M)]
     tree, streets = shapely.STRtree(houses), lanes(data)
     yards, rows, seen = [], [], []
     for x0, z0, x1, z1 in said.get("in", place["boxes"]):

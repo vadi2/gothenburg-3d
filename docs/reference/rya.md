@@ -114,3 +114,20 @@ Houses: `pipeline/rya-north.json`, by `far_houses.py`, looks: `src/buildings/dis
 
 **Guesses**
 - All walls, windows and gates, storeys, which bays are empty, the pipes between the tanks. The machines and heaps in the west are not there.
+
+## The oil depots (x -5712 to -5012, z 905 to 1802)
+Houses: `pipeline/far/rya-depots.json`, looks: `src/buildings/districts/rya-depots.js`. Tanks, pipes, filling places: `src/features/rya-depots.js`; asphalt: `pipeline/works_ground.py`; containers and lorries: `src/yards/far/rya-depots.js`.
+
+**Measured** (the same survey, read by machine)
+- Place, radius and height of 205 tanks (`pipeline/far_tanks.py`: every roof that is a circle), radius 1.3 to 20 m, 3 to 22 m high. Outlines and heights of 215 of the 228 houses; 13 more are only drawn as walls or open roofs there: their outlines are the survey's, some of their heights a guess (3 to 6 m).
+
+**Read off the aerial photo of 2025**
+- Colours of tanks and roofs. Two tanks by the slope in the north are rust red on top.
+- The pipes: along both streets to the river, along the quay, east to west at z 1200, and from the middle of the depots to the railway. How many lie side by side is by eye. Bridges at (-5280, 1193), (-5148, 1199) and (-5130, 1398).
+- Twelve tanks stand in a round wall of steel of their own; low walls run round the depot at (-5430, 1060) and round three tanks at (-5140, 1515).
+- Fourteen platforms where lorries are filled, at (-5165, 1660) and (-5067, 1190), lorries and containers, 21 rows of parked cars.
+
+**Guesses**
+- How high the pipes lie (5 to 7 m), the height of the round walls (a good half of their tanks), of the low walls (1.6 and 2 m), the shape of the platforms and what stands in the two steel frames.
+- All walls of the houses, their windows and gates. No name, sign or number is on anything.
+- The jetties and the ships south of the quay are not there.

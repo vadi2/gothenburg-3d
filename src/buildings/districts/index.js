@@ -344,6 +344,7 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 // T60
 // T61
 import * as hogsboWorks from './hogsbo-works.js';
+import * as ryaDepots from './rya-depots.js';
 // T62
 // T63
 // T64
@@ -421,6 +422,7 @@ const DISTRICTS = [
   // T60
   // T61
   hogsboWorks,
+  ryaDepots,
   // T62
   // T63
   // T64
