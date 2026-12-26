@@ -1,4 +1,4 @@
-// The buses that stood in the depots by the golf course on Hisingen on the city's aerial photo of 2025 (CC0), read by eye (T65). In m, x and z of the rear end and of the front, and the colour, as in depots.js, which has them in its list.
+// The buses that stood in the depots by the golf course on Hisingen on the city's aerial photo of 2025 (CC0), read by eye (T65). In m, x and z of the rear end and of the front, and the colour, as in depots.js. Placed by src/features/standing-lorries.js.
 const BLUE = '#2f8fbb', LIGHT = '#3b8dc0', RED = '#a8433f', DARK = '#3a4148';
 
 export const NORTHERN_BUSES = [

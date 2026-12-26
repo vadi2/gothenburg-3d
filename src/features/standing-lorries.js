@@ -3,6 +3,7 @@
 import { surface } from '../bike/ground.js';
 import { rng } from '../core/geo.js';
 import { fillBays } from '../traffic/car-park.js';
+import { NORTHERN_BUSES } from '../traffic/bus-depots-north.js';
 import * as DEPOTS from '../traffic/depots.js';
 import { COUPLED } from './cars/trailer.js';
 
@@ -17,7 +18,7 @@ const LORRIES = [
 ];
 // The same of the trailers in slanting bays at the edge of the quay.
 const TRAILERS = [[-1586, 685, -1575.5, 679, '#2b6fae'], [-1541.5, 678, -1530, 671, WHITE], [-1682.5, 697, -1676, 688, GREY]];
-const LIFT = 0.08, ASPHALT = 0.055; // m: what parked.js adds to y; how far the quay between the lanes lies above ctx.heightAt
+const LIFT = 0.08, ASPHALT = 0.055, YARD = 0.12; // m: what parked.js adds to y; how far the quay between the lanes lies above ctx.heightAt, and the yards of far-yards.js above the ground beyond the map
 
 const TRAIN = { lorry: 7, trailer: -5.15 }; // m: how far their middles lie before that of a lorry with a trailer
 const CAR = [4.9, 2.6], VAN = [6.2, 2.7]; // m: how much room they have
@@ -38,6 +39,7 @@ export default {
       const groups = [
         ...LORRIES.map((at) => lorry(at, ASPHALT)), ...TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4], { asphalt: ASPHALT })]),
         ...DEPOTS.LORRIES.map((at) => lorry(at)), ...DEPOTS.TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4])]), ...DEPOTS.BUSES.map((at) => [stand('bus', at, 0, at[4])]),
+        ...NORTHERN_BUSES.map((at) => [stand('bus', at, 0, at[4], { asphalt: YARD })]),
         ...DEPOTS.ROAD_TRAINS.map((at) => [stand('lorry', at, TRAIN.lorry, at[4], { farPaint: box }), stand('trailerAlone', at, TRAIN.trailer, at[5])]),
       ];
       const bays = (list, [long, wide]) => list.flatMap(([[ax, az], at]) => at.map(([x, z]) => ({ x, z, ax, az, long, wide, painted: true }))), random = rng(1746);
@@ -54,9 +56,9 @@ export default {
   },
 };
 
-/** How high the ground is drawn there, at least `asphalt` m above ctx.heightAt. */
+/** How high the ground is drawn there, what lies on it at least `asphalt` m thick. */
 function ground(ctx, x, z, asphalt) {
-  const y = ctx.heightAt(x, z);
+  const y = (ctx.terrain?.drawnAt ?? ctx.heightAt)(x, z);
   return y + Math.max(asphalt, surface(ctx, x, y, z));
 }
 
