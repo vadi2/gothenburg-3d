@@ -5,6 +5,7 @@ import { pointInRing, ringBounds } from '../core/geo.js';
 import { BESIDE, LIFT } from '../features/pitches.js';
 
 const FLOORS = new Set(['concrete', 'slab', 'stone', 'asphalt', 'pale', 'greygravel', 'redgravel']); // not sand: paths run along it
+const GROWS = new Set(['grass', 'roughgrass', 'mud']); // lawns and beds: a hedge may stand there
 const LEAST = 40;                 // m2: smaller ones are spots on a floor, or pieces of a path themselves
 const STEP = 0.5, INTO = 0.3;     // m: how close the edge is looked for, and how far a path reaches over it
 const SHORT = 1;                  // m: no piece of a path is shorter
@@ -16,7 +17,7 @@ function floors(x, z) {
     grid = new Grid(32);
     for (const [surface, ring, , above = LIFT * 10] of BESIDE) {
       const flat = ring.flat(), b = ringBounds(flat);
-      grid.insert({ flat, top: above / 10, ends: FLOORS.has(surface) && area(ring) >= LEAST }, b.minx, b.minz, b.maxx, b.maxz);
+      grid.insert({ flat, top: above / 10, ends: FLOORS.has(surface) && area(ring) >= LEAST, bare: !GROWS.has(surface) }, b.minx, b.minz, b.maxx, b.maxz);
     }
   }
   return grid.at(x, z).filter(({ flat }) => pointInRing(x, z, flat));
@@ -24,6 +25,8 @@ function floors(x, z) {
 const onFloor = (x, z) => floors(x, z).some((f) => f.ends);
 /** How far ground laid by hand lies above ctx.heightAt at x, z in m; 0 where there is none. */
 export const laidAt = (x, z) => floors(x, z).reduce((top, f) => Math.max(top, f.top), 0);
+/** Has a floor been laid there on which nothing grows: sand, a court, paving? */
+export const bareAt = (x, z) => floors(x, z).some((f) => f.bare);
 
 /** The pieces of footpath s along xz (x, z pairs in m) that are drawn: [xz] itself where it meets no floor. */
 export function offFloors(s, xz) {

@@ -7,6 +7,7 @@ import { createBike } from './bike/bike.js';
 import { createLanding } from './bike/landing.js';
 import { keys, isGameKey } from './core/keys.js';
 import { firstDraws } from './core/first-draws.js';
+import { look } from './core/look.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
 import { createPost } from './core/post.js';
 import { onePass, warmPrograms } from './core/warm-programs.js';
@@ -22,7 +23,7 @@ const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic' && !isLight(), powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, isLight() ? 1 : 2));
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !look('noshade');
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
@@ -86,14 +87,15 @@ let landing = null;
 /** On the bike at once, for `?ride` and the tests. */
 function landNow(x, z) { player.spawnOnRoad(x, z); ctx.mode = 'ride'; }
 
-/** Down from the air, or (still) away to another place on the map without a flight: first builds what stands around there, while the picture stays as it is. */
-function land(x, z, still = false) {
-  landing ??= goTo(x, z, still).catch((err) => { console.error('[landing]', err); landNow(x, z); }).finally(() => { landing = null; });
+/** Down from the air, or (still) away to another place on the map without a flight. along: a street that ctx.nearestRoad() doesn't know runs right here, this way. First builds what stands around there, while the picture stays as it is. */
+function land(x, z, still = false, along = null) {
+  landing ??= goTo(x, z, still, along).catch((err) => { console.error('[landing]', err); landNow(x, z); }).finally(() => { landing = null; });
 }
-async function goTo(x, z, still) {
+async function goTo(x, z, still, along) {
   const swoop = !still && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   // From the air: ride off the way you were looking, so that the view need not swing round.
-  player.spawnOnRoad(x, z, swoop ? Math.atan2(x - camera.position.x, z - camera.position.z) : null, swoop);
+  const view = swoop ? Math.atan2(x - camera.position.x, z - camera.position.z) : null, back = view !== null && along !== null && Math.cos(along - view) < 0;
+  player.spawnOnRoad(x, z, along === null ? view : along + (back ? Math.PI : 0), swoop, along !== null);
   const from = camera.position.clone(), facing = camera.quaternion.clone();
   const at = player.position.clone(), { heading } = player;
   cover.wait(true);
