@@ -91,7 +91,7 @@ export const LOOKS = {
   bsuOffice: flat(MODERN, ['#a9785f', '#c1beb4'], { homes: 0 }),
   bsuKiosk: flat(MODERN, ['#d9d6cb'], { homes: 0, noPlant: 1 }),
   bsuHall: flat(INDUSTRY, ['#c4c7c6', '#8f9695']),
-  bsuDeck: flat(MODERN, ['#b3b2ac'], { paved: 1, cap: '#a5a49e', seed: 150 }),
+  bsuDeck: { style: INDUSTRY, plain: 1, blind: 1, walls: ['#46484a'], gable: '#46484a', roof: 'flat', cap: '#a9a79f', deck: ['#8d8a86'], noPlant: 1, paved: 1, hall: 4, bands: { col: '#9c9a93', from: 0, to: 0.4 } }, // open floors: dark between pale edges
   bsuGarages: { style: PLAIN, walls: ['#cfc9ba', '#a98a72'], roof: 'flat', cap: '#4b4a48', noPlant: 1 },
   bsuGaragesRed: { style: PLAIN, walls: ['#8c3f34'], roof: 'flat', cap: '#4b4a48', noPlant: 1 },
 };
