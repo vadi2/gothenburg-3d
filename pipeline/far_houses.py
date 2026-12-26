@@ -230,6 +230,11 @@ def within(b, area):
     return edge.within(area, x, y)
 
 
+def of_areas(b):
+    """Is it a house of AREAS, or one that reaches a little over their edges? What is in no list and not here either was in one once, and is gone."""
+    return any(shapely.box(*area).distance(edge.outline(b).centroid) < 2 for area in AREAS.values())
+
+
 def there(b):
     return named(b, GONE) is None  # the garages round the water tower have nearly the same middle
 
@@ -536,8 +541,8 @@ def main(raw, data, only=None):
     if only:
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
     if only == "lists":
-        mine = {str(b["r"]) for b in listed}
-        kept = [b for b in old if str(b["r"]) in mine or (edge.outline(b).centroid.y > 0 or any(within(b, area) for area in AREAS.values()))]  # those lie far south of all AREAS but Frölunda's, and houses reach a little over their edges
+        listed_ones = {str(b["r"]) for b in listed}
+        kept = [b for b in old if str(b["r"]) in listed_ones or of_areas(b)]
         rows, here = {None: [], **{str(b["r"]): [b] for b in kept}}, None
         for b in listed:  # each where it stood, a new one behind the one before it in its list: the file changes only where a list did
             if str(b["r"]) in rows:

@@ -1,10 +1,10 @@
 """Villas and rows beyond the old edge by the hundred: outlines, eaves, colours, the shape of every roof and which way the garages open, read by machine (T69). Any place within the city's survey; one list of houses a place, which far_houses.py finds.
 
 A NEW PLACE, from start to end (RAW_DIR: the same folder every time, it keeps what was downloaded, some 250 MB; run all of it with python3 -I):
- 1. pipeline/far/<place>.json: {"boxes": [[x0, z0, x1, z1], ...], "seen": []}, in m, x east and z south. Boxes of two places may touch, not overlap. Take the name of the place, small letters and hyphens.
+ 1. pipeline/far/<place>.json: {"boxes": [[x0, z0, x1, z1], ...], "seen": []}, in m, x east and z south. Boxes of two places may touch, not overlap. Take the name of the place, small letters and hyphens. The ground of the game ends at x -6592 and 6416, z -5152 and 6750.
  2. pipeline/western_villas.py RAW_DIR public/data <place>        writes pipeline/far/<place>-houses.json. "No survey": see MÖLNDAL below.
  3. pipeline/garage_fronts.py RAW_DIR public/data <place>         the wall of each garage that has the gate, `way`: off the paved ground in the photo. Again after every run of 2, whose list comes without it.
- 4. pipeline/far_houses.py RAW_DIR public/data lists              puts the lists into public/data/far-houses.json. After a conflict with main in that file: take main's, run 4 again.
+ 4. pipeline/far_houses.py RAW_DIR public/data lists              puts the lists into public/data/far-houses.json. What is no longer in a list goes.
  5. src/yards/far/<place>.js: export const BUILT = [the same boxes], HEDGED = BUILT; without it the plain boxes of the horizon stay, and the hedges that were made up. What stands across the edge and is still a box: ACROSS there; a second box for a real house: GONE. tests/far-houses.mjs names them.
     Then pipeline/far_hedges.py RAW_DIR public/data: the real hedges, from the city's survey, of all places together. Again after 4, for they stop at houses.
  6. LOOK, in the game from the air and against the photo (RAW_DIR/west), roof by roof. About one villa in four has the wrong roof: most often hips and wings taken for a plain ridge, and flat ones for gables. Put what you see into "seen":
@@ -12,7 +12,7 @@ A NEW PLACE, from start to end (RAW_DIR: the same folder every time, it keeps wh
     Look too for houses that float or sink (their ground: farGround in src/features/eastern-estates.js), for a school or a block taken for a villa, and for new houses that the survey does not have yet.
  7. What no source here knows: walls, windows, doors. The walls come by chance as in classify.js. A look for a block or a row: a file of your own in src/buildings/districts/ with one line in index.js. A row gets a door in all unless its look says more: homeDoors() in home-doors.js.
  8. Do not leave the houses on bare lawn: drives, paths to the doors and car parks from YARDS, PAVED, GRAVEL and ROWS in src/yards/far/<place>.js, see src/yards/far.js. Small streets are Team A's. Look at the memory as well: merged or instanced pieces, and the megabytes in the pull request.
-Files of all places that two sessions both change: public/data/far-houses.json and far-hedges.json. In a conflict: git merge origin/main, pipeline/merge_layers.py, then 4 and far_hedges.py again.
+Files of all places that two sessions both change: public/data/far-houses.json and far-hedges.json. In a conflict after git merge origin/main: git checkout --theirs public/data/far-houses.json public/data/far-hedges.json, then 4 and far_hedges.py again (merge_layers.py doesn't know them).
 
 MÖLNDAL and all else outside the city has no survey: then this stops and says so. Outlines come from OpenStreetMap or Overture Maps there, heights are guesses by the kind of house, and the photo is orto_2021 ("year": 2021): lists as pipeline/stensjon-far.json and enerbacken.json (T64, #1970), added to LISTS.
 
@@ -31,7 +31,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import measure_heights as heights
-from far_houses import lists
+from far_houses import lists, of_areas
 import roof_colours
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -64,6 +64,7 @@ CUT = {  # by the middles of outlines that are one house: its courts, the lines 
 }
 WEST, EAST, FAR, SOUTH, MIDDLE, NORTH = 141400, 144000, 6391400, 6392600, 6395600, 6398600  # EPSG:3007, of the ground under AREAS: three sheets, one north of the other
 STRIP = 2000  # m: the ground comes in squares of this size, EPSG:3007, whatever place asks for them
+DRAWN = -6592, -5152, 6416, 6750  # x0, z0, x1, z1, m: as far as the game has ground, public/data/outskirts.bin
 AROUND = 150  # m round a place that is read as well
 YEAR, TILE, PER_M = 2025, 250, 8  # of the photo: m to a tile, pixels to a metre
 LEAST, HOME, LOW = 10, 45, 1.9  # m2: smaller outlines are left out, and smaller ones than HOME are sheds and garages; m: what has lower eaves is one too
@@ -237,6 +238,9 @@ def places():
             place = json.loads(path.read_text())
             if unknown := place.keys() - {"boxes", "seen", "cut", "year", "about"}:
                 raise SystemExit(f"{path.name}: nobody reads {', '.join(sorted(unknown))}")
+            for x0, z0, x1, z1 in place["boxes"]:
+                if not (DRAWN[0] <= x0 < x1 <= DRAWN[2] and DRAWN[1] <= z0 < z1 <= DRAWN[3]):
+                    raise SystemExit(f"{path.name}: box {x0}, {z0}, {x1}, {z1} is not from north-west to south-east, or reaches past the ground of the game, {DRAWN}")
             out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json"
     return out
 
@@ -245,6 +249,7 @@ def main(raw, data, only=None):
     city = raw / "city"
     heights.outlines(city)
     squares, everywhere = Ground(raw / "ground"), places()
+    areas = [b["r"][0] for b in json.loads((data / "far-houses.json").read_text())["buildings"] if of_areas(b)]  # they are in no list
     if only and only not in everywhere:
         raise SystemExit(f"No place {only}: write pipeline/far/{only}.json first")
     for name, (boxes, seen_here, cut_here, year, path) in everywhere.items():
@@ -258,6 +263,8 @@ def main(raw, data, only=None):
             raise SystemExit(f"{name}: No survey, the city's base map has no roof in these boxes. See MÖLNDAL at the top of western_villas.py")
         photo, ground = Photo(raw / "west", year), OldGround(raw / "ground") if name in AREAS else squares
         rings = [b["r"][0] for b in json.loads((data / "buildings.json").read_text())["buildings"]] + [b["r"][0] if isinstance(b["r"][0], list) else b["r"] for f in lists() if f != path and f.exists() for b in json.loads(f.read_text())]
+        there = {str(r) for r in rings} | ({str(b["r"]) for b in json.loads(path.read_text())} if path.exists() else set())  # its own from the last run are not in its way
+        rings += [r for r in areas if str(r) not in there]
         others = [np.array(r).reshape(-1, 2) / 10 for r in rings]
         taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.Point(o[0])) < 60]
         used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], {(x, z): hand for x, z, *hand in seen_here}
