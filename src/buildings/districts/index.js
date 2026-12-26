@@ -14,6 +14,7 @@ import * as stampen from './stampen.js';
 import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
 import * as bifrostSouth from './bifrost-south.js';
+import * as solangen from './solangen.js';
 import * as brackeVillas from './bracke-villas.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bramaregardenBlocks from './bramaregarden-blocks.js';
@@ -427,6 +428,7 @@ const DISTRICTS = [
   rya, ryaNorth, ryaRefinery, ryaSewage, ryaTanks, ryaWest, ryaWorks,
   bifrost,
   bifrostSouth,
+  solangen,
   gruvgatan,
   hogsbohojd,
   torpaHospital,
