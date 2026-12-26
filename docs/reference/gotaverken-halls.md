@@ -21,7 +21,7 @@ Compared in Standard on d2d38ca, the first also in Cinematic on 7dd0c56 (same fa
 Scale: the north front is 124 m long in the data; the heights come from that and agree with the west front's width within a metre (a: ±1 m).
 Order along the **west front**, from north to south, 69.5 m in all:
 1. **Head**, 9.5 m wide before the tower begins, **24 m** to the eaves (the house behind it is as deep as head and tower together, **22 m**, from end to end: south elevation p. 54, aerial photo of 2025; its south side has the same close row of small windows, above the roof of the middle hall): three upright windows side by side on each floor, a brick band above the second floor, gates at the ground.
-2. **Tower**, 12 m wide, **27 m** to the eaves (base map, with the ground at 2.1 m), some 3.5 m in front of the wall and 10.6 m deep: narrow brick ribs from bottom to top, two narrow glass strips with a brick pier between them up the middle and one strip at the south edge, a row of small windows under the flat roof. The same tower stands at the east end.
+2. **Tower**, 12 m wide, **27 m** to the eaves (base map, with the ground at 2.1 m), 10.6 m deep, some 3.5 m in front of the wall (the eastern one is nearly flush with it: aerial photo of 2025): narrow brick ribs from bottom to top, two narrow glass strips with a brick pier between them up the middle and one strip at the south edge, a row of small windows under the flat roof. The same tower stands at the east end.
 3. **Middle hall**, 22.5 m wide, **16 m** to the eaves: three windows from 2 to 14.5 m above the ground, each three strips of small panes in dark steel; the middle one ends above a red gate. Very low roof with a glazed ridge.
 4. **Hall of 1906**, 24.5 m wide, eaves 14 m, **stepped gable 18.5 m**: a half-round window in three parts, 8 m wide, above it brick laid in steps along the slope, flat pilasters. New glass doors at the ground.
 
@@ -66,7 +66,7 @@ App. 353 to 357. Game pictures -1322,-388 facing yaw 345; -1330,-440 from 40 m u
 - **Colours to remember**: gates, downpipes, window frames and sheet are all the **same red** `#6f3743` to `#b74f25`; steel stairs and entrance frames yellow. That red and the brick hold the area together, more than any single house.
 - Many large house names in plain letters on the walls. Invented names in the game.
 
-**Order by effect:** the boiler shop's orange gable and the red sheet are done. M1 comes first now: height and brick are right, every wall is still a plain pattern (row 136 in [worst-first](worst-first.md)). The hostel Gothia is built since #1317. M2 (row 44 in [worst-first](worst-first.md)) and Härderiet too.
+**Order by effect:** the boiler shop's orange gable and the red sheet are done, and so are the hostel Gothia (#1317), M2, Härderiet and M1. What is left: Citadellet's north-east end and Gothia's side towards the park, below.
 
 ## M2 (section and elevation of 1958 in the study, p. 88; photos p. 89 and 90)
 - Three halls side by side, 23.65, 24.3 and 23.65 m between the posts, 122 m long. Eaves at 15.2 m, rising to 16.8 m at the middle hall; that one 20.1 m at its eaves, 20.9 m on the ridge. Lanterns across every hall, 1.6 m high, one in each bay of 15.2 m.
