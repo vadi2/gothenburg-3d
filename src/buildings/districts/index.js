@@ -155,6 +155,7 @@ import * as biskopsgarden from './biskopsgarden.js';
 import * as svarteMosse from './svarte-mosse.js';
 import * as banersgatan from './banersgatan.js';
 import * as rya from './rya.js';
+import * as ryaRefinery from './rya-refinery.js';
 import * as ryaSewage from './rya-sewage.js';
 import * as ryaTanks from './rya-tanks.js';
 import * as ryaWorks from './rya-works.js';
@@ -265,6 +266,7 @@ import * as toltorpEdge from './toltorp-edge.js';
 import * as toltorpSouthEdge from './toltorp-south-edge.js';
 import * as toltorpFarVillas from './toltorp-far-villas.js';
 import * as toltorpWestDoors from './toltorp-west-doors.js';
+import * as garageFloors from './garage-floors.js';
 import * as toltorpEastRoofs from './toltorp-east-roofs.js';
 import * as toltorpReservoir from './toltorp-reservoir.js';
 import * as torpa from './torpa.js';
@@ -352,7 +354,7 @@ const DISTRICTS = [
   southOfTheHospital,
   biskopsgarden,
   svarteMosse,
-  rya, ryaSewage, ryaTanks, ryaWorks,
+  rya, ryaRefinery, ryaSewage, ryaTanks, ryaWorks,
   bifrost,
   gruvgatan,
   hogsbohojd,
@@ -485,6 +487,7 @@ const DISTRICTS = [
   toltorpSouthEdge,
   toltorpFarVillas, // after those two: every house there that has no look yet
   toltorpWestDoors, // only doors
+  garageFloors, // only garages: floors and gates
   toltorpReservoir,
   toltorpEastRoofs,
   valhalla,
