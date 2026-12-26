@@ -1,6 +1,7 @@
 // Hills. Loads the height grid (pipeline/build_terrain.py: the city's laser-scanned ground), makes ctx.heightAt follow it
 // and draws the ground. Flat layers are laid onto the hills later by terrain-drape.js.
 // The river, canals and quays are y = 0.
+import { inside } from '../core/beyond-edge.js';
 import { withStrips } from '../core/beyond-edge.js';
 import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
 import { inflate } from '../core/unpack.js';
@@ -24,9 +25,8 @@ export default {
     const [head, [buf, fine], { water }, { buildings }] = await Promise.all([ctx.load('terrain'), bin, ctx.load('water'), ctx.load('buildings')]);
     const t0 = performance.now();
     const T = terrainField(head, buf, fine);
-    // T.beyond: the heights outside this grid, once outskirts.js has brought them
-    const x1 = T.x0 + (T.cols - 1) * T.cell, z1 = T.z0 + (T.rows - 1) * T.cell;
-    ctx.setHeightFn((x, z) => (T.beyond && (x < T.x0 || z < T.z0 || x > x1 || z > z1) ? T.beyond : T.heightAt)(x, z));
+    // T.beyond: the heights outside the city, T.outside (x0, z0, x1, z1, m), once outskirts.js has brought them. This grid goes on for a kilometre there, but its streets lie higher
+    ctx.setHeightFn((x, z, y) => (T.beyond && !inside(T.outside, x, z) ? T.beyond(x, z, y) : T.heightAt(x, z)));
     ctx.terrain = T;
     T.water = lowRings(water, buildings); // where the ground is cut open
 
@@ -572,7 +572,7 @@ export function groundSurface(ctx, material, wild) {
         soaks = natural * (1.0 - stone);
         diffuseColor.rgb = mix(base * (1.0 + grain * 0.35), grass, natural);
         if (photoOn > 0.0 && groundPhotoOn > 0.0 && max(dot(px, px), dot(py, py)) < 0.12) { // from 0.35 m per pixel nothing is left of it
-          ${wild ? '' : 'if (natural < 0.5) { groundPhoto = G_GRAVEL; if (vColor.b > 0.25 && (vColor.r < 0.65 || vColor.r > 0.96)) groundPhotoOn = 0.0; } // street-surfaces.js paves the squares and the yards with setts'}
+          ${wild ? '' : 'if (natural < 0.5) { groundPhoto = G_GRAVEL; if (vColor.b > 0.25 && (vColor.r < 0.65 || vColor.r > 0.96 || abs(vColor.r - 0.86) < 0.01)) groundPhotoOn = 0.0; /* 0.86: asphalt in yards */ } // street-surfaces.js paves the squares and the yards with setts'}
           skin = groundPick(groundPhoto, groundPhotoAt, alongStreets(px), alongStreets(py));
           groundPhotoOn *= photoOn * groundReady(groundPhoto);
           // The rocks here are greyer than the one in the picture, and so are the fallen leaves.

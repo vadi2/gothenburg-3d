@@ -20,7 +20,7 @@ const HOLES = {}; // the start of a tram track -> from where to where it runs th
 for (const s of readLayer('roads').segments) if (s.c === 'tram') { const hole = tunnelIn(flatToXZArray(s.p)); if (hole) HOLES[s.p.slice(0, 2)] = hole; }
 const LIMITS = {
   'kerb on a carriageway': 0,
-  'landing under or above the street': 0,
+  'landing under or above the street': 0, 'up on the bridge above': 0,
   // Of 525 on 24 December, most were graves and trees in cemetery hedges and letterboxes in garden hedges.
   'garden thing inside another': 4, 'planting inside a building': 4,
   'shelter on a street': 0, // or on a track; fix the data with pipeline/clear_streets.mjs
@@ -40,6 +40,7 @@ const LIMITS = {
   'tall grass on paving': 0, 'place without its tall grass': 0, // 597 on 25 December
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 16, // narrow streets without a pavement
+  'shop in a closed yard': 0, 'shop beside a motorway': 0, // 34 and 1 on 26 December
   'plants before a shop door': 0, 'table or stand in a shop door': 0, 'house before a shop name': 0, // what a house's look draws on its walls the shops know (src/buildings/overhangs.js); if something else of yours came in between, add the shop's point to HUNG in src/features/shops/catalog.js
   'shop front that does not know its windows': 160, // 134 on 25 December, on halls and stations built elsewhere: see endFronts in shops.js
   'thing in front of a door': 6, // within 1.3 m of it
@@ -226,6 +227,20 @@ try {
         if (edge.some(([x, z]) => ctx.blockedAt(x, z)?.kind === 'building')) list.push(['terrace into a wall', s.x, s.z, s.type]);
       }
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
+      if (!s.indoor) {
+        const way = (g) => g.level >= 0 && g.cls !== 'motorway' && g.cls !== 'trunk', lanes = ctx.nearestRoad(...at(2), 18, (g) => g.level >= 0);
+        if (lanes && !way(lanes.seg)) list.push(['shop beside a motorway', s.x, s.z, s.name]);
+        // Walk outwards from its door, half a metre at a time, until there is a street or path. Its own terrace is no wall.
+        const wall = (x, z) => { const c = ctx.blockedAt(x, z); return c && !(c.kind === 'terrace' && c.data === s); };
+        const cells = [[0, 0]], seen = new Set(['0,0']), [x, z] = at(2.2);
+        let out = false;
+        for (let k = 0; k < cells.length && !out; k++) {
+          const [i, j] = cells[k];
+          out = !!ctx.nearestRoad(x + i / 2, z + j / 2, 0.8, way);
+          for (const [u, v] of out ? [] : [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) if (!seen.has(`${u},${v}`) && !wall(x + u / 2, z + v / 2)) { seen.add(`${u},${v}`); cells.push([u, v]); }
+        }
+        if (!out) list.push(['shop in a closed yard', s.x, s.z, `${s.name}, ${cells.length / 4} m²`]);
+      }
       for (const d of [1, 2]) if (!s.indoor && ctx.postAt(s.x + s.nz * s.door + s.nx * d, s.z - s.nx * s.door + s.nz * d, 0.3)?.kind === 'planting') { list.push(['plants before a shop door', s.x, s.z, `${s.type}, ${d} m`]); break; }
       for (const d of [0.5, 0.8, 1.1]) if (!s.indoor && !s.terrace) {
         const what = ctx.postAt(s.x + s.nz * s.door + s.nx * d, s.z - s.nx * s.door + s.nz * d, 0.35)?.kind;
@@ -649,6 +664,15 @@ try {
         if (Math.hypot(Math.max(w0 - x, x - e0, 0), Math.max(-n0 - z, z + s0, 0)) < 180) list.push(['far tree where one rides', x, z]);
       }
     });
+    // Under a bridge out there one stays on the street below, also when one starts over (R); without a height one gets the deck.
+    for (const [x, z] of [[-4203, 984], [3877, -2739], [-4507, -31], [-4574, 191], [4161, -2145], [3034, 5794], [4006, 5584]]) {
+      const ground = ctx.terrain.drawnAt(x, z), below = ctx.heightAt(x, z, ground) - ground, top = ctx.heightAt(x, z) - ground;
+      ctx.player.spawn(x, z, 0, ground + below);
+      ctx.player.spawnOnRoad(x, z, 0);
+      const { x: px, y, z: pz } = ctx.player.position, again = y - ctx.terrain.drawnAt(px, pz);
+      if (top < 2) errors.push(`no bridge at ${x}, ${z} any more (${top.toFixed(1)} m): take another one`);
+      else if (below > 1.5 || again > 1.5) list.push(['up on the bridge above', x, z, `${below.toFixed(1)} m, starting over ${again.toFixed(1)} m, deck ${top.toFixed(1)} m`]);
+    }
     if (onGrass < 10) errors.push(`only ${onGrass} people sat on the lawns beyond the edge, too few to check`);
     if (lumps < 50000) errors.push(`only ${lumps} trees beyond the map were found, too few to check`);
     if (!ctx.stats.outskirts) errors.push('no houses beyond the map, so no tree was checked against them');
