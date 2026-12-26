@@ -1,0 +1,34 @@
+// Ljungkullen, south of Vallhamra torg in Partille: flats of three floors from 1968, some stepped down to terraces, service houses, a hall and a parking deck; and the white villas of Fröjas backe (T67).
+// Shapes, roofs and floors: the city's aerial photo of 2021. The pale yellow gables show in it; the other walls, and what the hall is, are guesses. docs/reference/savedalen.md
+import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
+import { all, settleHouses } from './settle.js';
+
+const WEST = [-0.97, -0.24], SOUTH = [0.24, -0.97]; // [east, north]
+const slab = (to) => ({ style: LAMELLA, walls: ['#ded2a8'], plain: 1, roof: 'gabled', sheet: '#4c5053', pitch: 0.16, eaves: 0.4, stack: 0, balcony: { cols: ['#8f8d80'], every: 2, from: 1, to } });
+const flat = { style: LAMELLA, walls: ['#ded2a8'], plain: 1, roof: 'flat', felt: '#6d7174', cap: '#54585a', noPlant: 1 };
+
+export const LOOKS = {
+  ljungWest: slab(WEST), ljungSouth: slab(SOUTH),
+  ljungTop: flat, ljungStep: { ...flat, paved: 1, deck: ['#a39c90'], board: 0.9, cap: '#8f8d80' }, // the lower floors come forward, with terraces on them
+  ljungLow: { ...flat, walls: ['#8f6d55'], brick: 1, felt: '#7c8082' },
+  ljungHall: { style: MODERN, walls: ['#c9c3b2'], plain: 1, roof: 'flat', felt: '#c3cfc8', cap: '#a9b4ae', noPlant: 1 },
+  ljungDeck: { style: INDUSTRY, plain: 1, blind: 1, walls: ['#3b3c3c'], gable: '#3b3c3c', roof: 'flat', cap: '#a9a79f', board: 1.0, deck: ['#8a8784'], noPlant: 1, paved: 1, street: 1 },
+  frojasBacke: { style: MODERN, walls: ['#e9e8e3'], fresh: 1, plain: 1, roof: 'gabled', sheet: '#4a4d50', pitch: 0.2, eaves: 0.4, stack: 0 },
+};
+
+const HOUSES = [ // x, z, look
+  ...all('ljungWest', [[6191.2, -1311.5], [6250.6, -1326.7], [6307.9, -1341.7], [6131.9, -1296.5], [6325.0, -1228.5], [6194.8, -1199.0], [6240.7, -1202.5], [6284.1, -1213.2]]),
+  ...all('ljungSouth', [[6227.3, -1292.0], [6285.2, -1307.1], [6344.7, -1321.8], [6168.3, -1277.0]]),
+  ...all('ljungTop', [[6327.8, -1388.5], [6151.65, -1343.4], [6211.0, -1358.05], [6269.45, -1372.95], [6099.6, -1342.9], [6102.9, -1281.5]]),
+  ...all('ljungStep', [[6329.05, -1383.55], [6329.95, -1380.05], [6152.85, -1338.45], [6153.7, -1334.95], [6212.25, -1353.1], [6213.1, -1349.85], [6270.7, -1368.0], [6271.6, -1364.6]]),
+  ...all('ljungLow', [[6257.8, -1294.8], [6316.1, -1309.5], [6139.7, -1264.8], [6198.9, -1279.8]]),
+  ...all('ljungHall', [[6293.6, -1269.2]]),
+  ...all('ljungDeck', [[6203.0, -1246.6]]),
+  ...all('frojasBacke', [[6125.5, -1134.0], [6137.0, -1142.8], [6091.1, -1097.4], [6100.9, -1115.0], [6114.4, -1125.3], [6066.1, -1051.3], [6119.6, -1083.5], [6126.3, -1071.5], [6133.4, -1056.4], [6171.1, -1063.1], [6177.6, -1052.3], [6052.9, -1036.8], [6054.7, -1019.2], [6086.0, -1046.3], [6092.5, -1030.8], [6093.1, -1015.6], [6142.3, -1022.9], [6143.4, -1008.8], [6182.6, -1038.2], [6186.2, -1023.7], [6187.1, -1008.8]]),
+];
+
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if ((b.look?.startsWith('ljung') || b.look === 'frojasBacke') && b.words && b.words !== 'flat') b.gables = b.words; // which way the ridge runs
+  return found;
+}

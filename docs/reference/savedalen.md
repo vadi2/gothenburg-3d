@@ -25,6 +25,14 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 - Vallhamra torg 8 (6279, -1520): built in 2017, six floors, Brf Gulsippan (an advert of a flat, hemnet.se). White walls and balconies in the photo. The square grew from 2013 to 2019, its second stage has 150 flats in six houses by Krook & Tjäder and won Partille's building prize of 2019 (mynewsdesk.com/se/partillekommun). Whether no. 8 is one of these six is not known.
 - Three older slabs with steep tiled roofs at (5822 to 5935, -1531 to -1518), and a row of homes at (5815, -1591): roofs off the photo, walls guessed.
 
+## The square, Ljungkullen and Fröjas backe (z -1500 to -1000)
+- Vallhamra torg: the high house at (6257, -1471) has 13 floors. Partille writes of "det nya tretton våningar höga bostadshuset mitt på Vallhamra torg" (mynewsdesk.com/se/partillekommun, "Bostäder och handel med bästa torgläge i Vallhamra") without its address; it is the one that leans farthest in the photo of 2021, by 13 to 14 floors. That it is 39 m high is 13 times 3 m. The slab west of it with a supermarket below has about five floors over the shop, the houses round the square five and six: counted by how far they lean, to within a floor. White walls, brown-red plants on the roofs and pinkish balconies on the high house: photo.
+- The older centre (6124 to 6257, -1460 to -1399): one outline on the map. In the photo a long house under a low pinkish roof, flat roofs on both sides of it, and a wing of one floor under brown tiles round a court, with a clinic and a pharmacy (map). Drawn as six pieces; two floors for the long house are a guess.
+- Ljungkullen (6085 to 6365, -1395 to -1190): built in 1968, three floors (energy declarations and adverts of nos. 1, 3 and 5). Twelve slabs under low dark roofs with pale yellow gables; four that step down to the south, three floors, then two, then one, with a terrace on each step, and two under flat roofs. Service houses of one floor between them, a parking deck at (6203, -1247). The big house beside it (6294, -1269), pale green sheet with two courts in the roof, is not named on the map: drawn as a plain hall.
+- Fröjas backe (6050 to 6180, -1145 to -1035): white villas of two floors under shallow dark roofs. The carport along each is not on the map: a strip of 8 by 3.3 m on the side where the photo shows it, its size a guess.
+- Utmarksvägen, Harvägen, Illervägen: the map says flats, the photo shows houses of one or two homes; drawn as such.
+- Oxledsskolan (6371, -1134) lies beyond the end of the ground and is left out.
+
 ## Others
 - Sports hall (6039, -2361), nursery (6055, -2327), two houses of flats with balconies to the north (6122, -2497 and 6141, -2520): roofs off the photo, walls guessed.
 - Five houses of two homes at (5965, -2200), each home with its ridge across and a shed before it, round a car park.
