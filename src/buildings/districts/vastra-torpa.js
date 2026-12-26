@@ -25,8 +25,8 @@ const flat = (wall, felt, more) => ({ style: LAMELLA, plain: 1, walls: [wall], r
 const STEP = flat('#e2d3ab', '#c8643a', { cap: '#b9582f', street: 1 });
 /** Flats under a roof of tiles without windows in it; with `balcony`, or plain. */
 const tiled = (wall, felt, balcony, more) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', tiles: 1, felt, lights: 0, ...(balcony ? { balcony } : { plain: 1 }), ...more });
-/** Flats of five floors and more under red tiles; panels and balconies on the side that faces `to`. */
-const tall = (to) => ({ ...tiled('#e2d3ab', '#b9584a', { cols: ['#d9b98a'], every: 2, from: 1, min: 20, to }), solar: { to } });
+/** Flats of five floors and more under red tiles; balconies on the side that faces `to`. */
+const tall = (to) => ({ ...tiled('#e2d3ab', '#b9584a', { cols: ['#d9b98a'], every: 2, from: 1, min: 20, to }) });
 const garages = (felt, to) => ({ style: PLAIN, plain: 1, walls: ['#d9d3c2'], roof: 'gabled', pitch: 0.4, felt, gates: to });
 
 /** A box on a flat roof: its middle x, z, and how wide, deep and high it is, in metres. */
@@ -54,8 +54,8 @@ const HOUSES = [
   [4016, -1740, slab(4016.5, -1743, [-0.87, -0.5])], [4028, -1721, slab(4027.6, -1724.1, [-0.87, -0.5])], [4037, -1702, slab(4037.4, -1705.2, [-0.93, -0.36])], [4046, -1682, slab(4047.1, -1685.1, [-0.96, -0.28])],
   [4031, -1736, flat('#cfcabd', '#5c6166')], [4051, -1696, flat('#cfcabd', '#5c6166')],
   [4186, -1869, low('#dcc27a', '#d98a5f', { style: WOOD, pitch: 0.5, lights: 1 })], [4183, -1627, low('#e4e0d4', '#8d8768', { pitch: 0.42 })], [4375, -1605, flat('#9a5f4c', '#6a7780', { brick: 1 })],
-  // Björkekärr: homes of one floor round a yard, one with solar panels.
-  [3972, -1520, metal('#e2d6b4', '#8e8f8b', { pitch: 0.2, bend: 1 })], [4000, -1515, metal('#e2d6b4', '#6b7176', { pitch: 0.2, solar: { to: [0.87, -0.5] } })], [3993, -1535, metal('#e2d6b4', '#8b8f92', { pitch: 0.12 })],
+  // Björkekärr: homes of one floor round a yard; the panels on two of them are in bjorkekarr-tops.js.
+  [3972, -1520, metal('#e2d6b4', '#8e8f8b', { pitch: 0.2, bend: 1 })], [4000, -1515, metal('#e2d6b4', '#6b7176', { pitch: 0.2 })], [3993, -1535, metal('#e2d6b4', '#8b8f92', { pitch: 0.12 })],
   // School, nurseries and homes in the woods: a ridge for every wing.
   [4198, -1236, metal('#8f5b48', '#74857d', { brick: 1, pitch: 0.3 })],
   [4134, -1291, metal('#8f5b48', '#6b6865', { brick: 1, wings: 1 })], [4130, -1247, metal('#8f5b48', '#6b6865', { brick: 1, wings: 1 })],
@@ -82,8 +82,8 @@ const HOUSES = [
   [4175.9, -797.7, STEP], [4180, -803, STEP], [4186.5, -805.6, metal('#e2d3ab', '#c8643a', { street: 1, overlook: 1, art: [{ kind: 'entrance', near: [4188, 807.8], y: 3, hood: 1.4 }] })], [4169.6, -825.8, metal('#e2d3ab', '#c8643a')],
   // Two parts that are entered through the house beside them: the dark wooden one at the end of a row, and the wing of a villa in Björkekärr, with that villa.
   [4363.9, -1801, { style: WOOD, brick: 1, walls: ['#5d4637'], roof: 'flat', felt: '#7a5c48', shut: 1 }], [4442.3, -312, { ...VILLA, shut: 1 }], [4432.3, -314.3, VILLA],
-  // Two tall blocks over the stepped house: solar panels on their sunny slopes, balconies all along below them.
-  [4142, -784.1, tall([0.69, -0.72])], [4171.1, -753.9, tall([0.81, -0.59])],
+  // Two tall blocks over the stepped house: balconies all along their sunny sides (what lies on their roofs: bjorkekarr-tops.js), and the round shed in the circle where cars turn between them.
+  [4142, -784.1, tall([0.69, -0.72])], [4171.1, -753.9, tall([0.81, -0.59])], [4148.9, -760.3, { style: WOOD, brick: 1, walls: ['#6f675c'], roof: 'flat', felt: '#454b50', noPlant: 1 }],
   // The bent slab on the slope: a low ridge over the high part, along its back a strip a floor lower and a porch in the notch.
   [4186.6, -893.7, tiled('#e4d3a3', '#4b5660', { cols: ['#d8d6cd'], every: 3, from: 1, min: 14, to: [0.8, -0.6] }, { bend: 1, pitch: 0.15, tiles: 0, stack: 0, sheet: '#4b5660' })],
   ...[[4158.6, -876.9], [4200.8, -920.9], [4179.7, -900.8]].map((at) => [...at, flat('#e4d3a3', '#5d6a74', { overlook: 1 })]),
