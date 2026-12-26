@@ -11,6 +11,7 @@ import pathlib
 import sys
 
 import numpy as np
+import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from western_villas import DRAWN, PER_M, Photo  # noqa: E402
@@ -69,10 +70,10 @@ ROWS = [
     # Fiskebäck, the yard before the red halls
     [(-6457, 6620, 5, 5.5), (-6451.5, 6615.5, 5, 5.5), (-6440, 6605.5, 5, 7)],
     [(-6439, 6615, -6.5, 8), (-6435.5, 6617.5, -7, 5)], [(-6446.5, 6623.5, 5, -5), (-6443.5, 6626, 6, -5)],
-    [(-6430, 6624, -7, -9)], [(-6442, 6636.5, -6.5, -8.5), (-6436, 6631, -7, -9)], [(-6426, 6635.5, 6, 7), (-6423, 6633, -5, -6.5)],
+    [(-6430, 6624, -7, -9)], [(-6442, 6636.5, -6.5, -8.5), (-6436, 6631, -7, -9)], [(-6426, 6635.5, 6, 7)], [(-6423, 6633, -5, -6.5)],
     [(-6463, 6643, -5, -5), (-6460.5, 6640, -5, -5)], [(-6464, 6646, -6.5, -6.5), (-6471, 6655, -7, -5), (-6474, 6660.5, -7, -5.5)],
     [(-6465, 6656.5, -5.5, 8), (-6459, 6656.5, -6.5, 8)], [(-6459.5, 6651.5, 2.5, -5)], [(-6463, 6664, 8, 7), (-6466, 6668, 8, 6.5)],
-    [(-6444, 6654.5, -6.5, 7), (-6441, 6657, 6.5, -6.5)], [(-6451, 6659, 4, -5), (-6446.5, 6663, 4.5, -4.5)], [(-6429.5, 6651, 7, -6)],
+    [(-6444, 6654.5, -6.5, 7)], [(-6441, 6657, 6.5, -6.5)], [(-6451, 6659, 4, -5), (-6446.5, 6663, 4.5, -4.5)], [(-6429.5, 6651, 7, -6)],
     [(-6462, 6673, -7, 0)], [(-6462, 6676, -7, 0)], [(-6456, 6678.5, 7, -7), (-6453, 6682, 7, -7), (-6450.5, 6684.5, 7, -7.5)],
     [(-6445, 6685, -2, -7.5)], [(-6438.5, 6685, 4, 7.5)], [(-6432, 6690.5, 3, 7), (-6437, 6692.5, 3, 5.5)], [(-6431, 6697, -3, -6)],
     [(-6446.5, 6698, -5, 4.5), (-6445, 6699.5, -7, 5.5), (-6443.5, 6702, -6, 4)], [(-6442.5, 6704.5, -5.5, 3.5), (-6440.5, 6706, -6, 4)],
@@ -91,6 +92,8 @@ def sampled(photo, xs, zs):
 def along(row, step=0.1):
     """Points every `step` metres on the line through the middles of a row, with the bow's direction there."""
     p = np.array(row, float)
+    if (p[1:, 2:] * p[:-1, 2:]).sum(1).min() <= 0:
+        raise SystemExit(f"Bows that turn round between {row}: write two rows")
     far = np.r_[0, np.cumsum(np.hypot(*np.diff(p[:, :2], axis=0).T))]
     d = np.arange(-1.2, far[-1] + 1.2, step)
     out = np.stack([np.interp(d, far, p[:, k]) for k in range(4)], 1)
@@ -147,12 +150,20 @@ def described(photo, x, z, hx, hz):
     return [round(x, 1), round(z, 1), round(float(np.arctan2(hx, hz)), 2), round(size, 1), kind, "#%02x%02x%02x" % tuple(tone)]
 
 
+def hull(x, z, heading, size):
+    """The line from stern to bow with the beam round it, y north."""
+    dx, dz = np.sin(heading) * size * 0.36, np.cos(heading) * size * 0.36
+    return shapely.LineString([(x - dx, -z + dz), (x + dx, -z - dz)]).buffer(size * 0.14)
+
+
 def main():
     photo = Photo(pathlib.Path(sys.argv[1]), 2025)
     found = [described(photo, *b) for row in ROWS for b in boats(photo, row)]
+    listed = json.loads((OUT.parents[2] / "public/data/far-houses.json").read_text())["buildings"]
+    houses = shapely.STRtree([shapely.Polygon(np.reshape(b["r"][0] if isinstance(b["r"][0], list) else b["r"], (-1, 2)) / 10).buffer(0.1) for b in listed])
     kept = []
     for b in found:
-        if b[0] > DRAWN[0] + 4 and all(np.hypot(b[0] - o[0], b[1] - o[1]) > 1.7 for o in kept):
+        if not len(houses.query(hull(*b[:4]), "intersects")) and b[0] > DRAWN[0] + 4 and all(np.hypot(b[0] - o[0], b[1] - o[1]) > 1.7 for o in kept):
             kept.append(b)
     OUT.write_text("[\n" + ",\n".join(json.dumps(b) for b in kept) + "\n]\n")
     print(len(kept), "boats:", [sum(b[4] == k for b in kept) for k in range(3)], "open, covered, sailing")
