@@ -90,6 +90,7 @@ export default {
     const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
     const lean = new THREE.Quaternion(), spin = new THREE.Quaternion(), pos = new THREE.Vector3(), size = new THREE.Vector3(), n = [0, 1, 0];
     function placeOf(t, h) { // worked out once, when first seen
+      if (t.y !== undefined) return new Float32Array(m.compose(pos.set(t.x, t.y, t.z), spin.setFromAxisAngle(Y, t.rot), size.set(t.wide, t.tall, t.long)).elements);
       terrain.normalAt(t.x, t.z, n, 0);
       lean.setFromUnitVectors(Y, up.set(...n)).multiply(spin.setFromAxisAngle(Y, t.rot));
       pos.set(t.x, ctx.heightAt(t.x, t.z) - 0.02, t.z).addScaledVector(up, t.level * h * t.tall);
@@ -110,8 +111,8 @@ export default {
     ctx.onUpdate((dt) => {
       if (!ctx.trees) return; // planted during the first seconds
       if (!placed) {
-        // After the parked cars, or a barrier and a car end up on one spot, depending on who was faster (not for ever: ?only=... may leave the cars out).
-        const there = ctx.stats.parked || !ctx.traffic || ++waited > 900;
+        // After the parked cars, or a barrier and a car end up on one spot, depending on who was faster (not for ever: ?only=... may leave the cars out). And after far-yards.js, which always ends the wait: with [] if it fails.
+        const there = (ctx.stats.parked || !ctx.traffic || ++waited > 900) && ctx.farContainers !== null;
         if (!job && (!there || ctx.postsIndexed === false || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees the cars one frame later
         job ??= place(ctx);
         let step;
@@ -218,6 +219,11 @@ function* place(ctx) {
       const paint = paints ? PAINTS[paints[(i + level) % paints.length]] : [1, 1, 1], worn = 0.8 + 0.4 * h(40 + level);
       out[kind].push({ x, z, rot: rot + (h(30 + level) - 0.5) * 0.02 + (h(50) < 0.5 ? Math.PI : 0), level, wide, tall, long, tint: paint.map((v) => v * worn) });
     }
+  }
+  // Those of far-yards.js: upright, at the height given there. They are solid already, so level 1: only level 0 gets a collider and a shade on the ground
+  for (const { x, z, y, rot, wide, tall, long, colour } of ctx.farContainers ?? []) {
+    const model = KINDS.container, turned = hash(x * 10, z * 10, 1) < 0.5 ? Math.PI : 0;
+    out.container.push({ x, z, y, rot: rot + turned, level: 1, wide: wide / (2 * model.hx), tall: tall / model.h, long: long / (2 * model.hz), tint: new ctx.THREE.Color(colour).toArray() });
   }
   yield;
 
