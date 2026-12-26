@@ -22,18 +22,22 @@ from shapely.ops import nearest_points, polygonize
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import measure_heights as heights
 import shapefile
+from garage_fronts import GARAGE, walls
 from western_villas import HERE, PLACES, Photo, places
 
 UNIT = 0.2  # m
 K, TILE, AROUND = 4, 200, 20  # pixels to a metre; m: the photo is read in squares of TILE with AROUND m more on each side
 GREY, BROWN, DARK, SMOOTH = 0.05, 0.09, 150, 0.05  # of the light of a pixel: greener or browner than so is not paved; of 765: darker is shade; rougher over 1.75 m is no seed
 GROW = 2.5  # m from a seed
+PLAIN, SURE = 0.022, 0.35  # what is larger than PATIO is at least by SURE smoother than PLAIN: the bare ground of a wood is not
 SEEDS = 0.25  # so much of a piece must be seeds, and twice that where no house is within NEAR
 NEAR = 10  # m
 GAP = 2.5  # m between two ends of an edge that belong together
-PALE = 495  # of 765: slabs rather than asphalt
 LEAST = 5  # m2
-PATIO = 90  # m2: smaller paving that leads to no lane is slabs
+PATIO = 90  # m2: smaller paving may be as rough as furniture makes it
+PLOT = 250  # m2: smaller paving that leads to no lane is slabs, and lies against a house
+SOIL = 0.034  # of the light more red than blue, over 1.75 m: asphalt and concrete have 0 to 0.03; away from houses more is sand, a field worn bare or the floor of a wood
+LANE = 8  # m: a face of the survey no wider is a street or a path however rough
 CUT = 100  # m: pieces are cut along this grid, for a street with all of its drives is one piece of a kilometre with a hundred holes
 DRIVE = 18  # m: no drive is longer that nobody sees
 
@@ -123,34 +127,55 @@ def paved(photo, area, edges, fences, houses):
     may = grey & ~roof & ~bars
     seed = ndimage.binary_opening(may & (rough < SMOOTH), disk(2))
     grown = ndimage.binary_dilation(seed, iterations=round(GROW * K), mask=may)
-    label, n = ndimage.label(grown)
-    share = ndimage.sum(seed, label, range(n + 1)) / np.maximum(1, ndimage.sum(grown, label, range(n + 1)))
-    home = np.zeros(n + 1, bool)
-    home[np.unique(label[r.fill(houses.buffer(NEAR))])] = True
-    grown &= (share > np.where(home, SEEDS, 2 * SEEDS))[label]
     pieces = []
     for face in polygonize(shapely.union_all([*edges, box.exterior, houses.boundary])):
         inside = r.fill(face) & ~roof & ~bars
-        if inside.sum() > 20 and grown[inside].mean() > 0.5 and not houses.contains(face.representative_point()):
+        if inside.sum() > 20 and grown[inside].mean() > 0.5 and (2 * face.area < LANE * face.length or (rough < PLAIN)[inside].mean() > SURE) and not houses.contains(face.representative_point()):
             pieces.append(face)
     streets = shapely.union_all(pieces)
+    street = r.fill(streets)
+    grown &= r.fill(houses.buffer(NEAR)) | (ndimage.uniform_filter((red - blue) / np.maximum(level, 1), 2 * K - 1) < SOIL)
+    label, n = ndimage.label(grown)
+    size = np.maximum(1, ndimage.sum(grown, label, range(n + 1)))
+    home = np.zeros(n + 1, bool)
+    home[np.unique(label[r.fill(houses.buffer(NEAR))])] = True
+    good = ndimage.sum(seed, label, range(n + 1)) / size > np.where(home, SEEDS, 2 * SEEDS)
+    good &= (size < PATIO * K * K) | (ndimage.sum(grown & (rough < PLAIN), label, range(n + 1)) > SURE * size)
+    grown &= good[label]
     mask = grown | bars & ndimage.binary_dilation(grown, disk(1))
-    mask = ndimage.binary_opening(ndimage.binary_closing(mask, disk(3)) & ~roof, disk(2)) & ~r.fill(streets)
+    mask = ndimage.binary_opening(ndimage.binary_closing(mask, disk(3)) & ~roof, disk(2)) & ~street
     mask = ~large(~large(mask, LEAST), LEAST)
-    pale = ndimage.median_filter(level[::2, ::2], 9).repeat(2, 0).repeat(2, 1)[:level.shape[0], :level.shape[1]] > PALE
-    label, n = ndimage.label(ndimage.binary_dilation(mask | r.fill(streets), disk(1)))
-    patio = (ndimage.sum(mask, label, range(n + 1)) < PATIO * K * K)[label] & (label > 0)
-    patio &= ~np.isin(label, np.unique(label[r.fill(streets)]))
-    beside = np.isin(label, np.unique(label[r.fill(houses.buffer(2))]))
-    mask, patio = mask & ~(patio & ~beside), patio & beside  # soil in a garden
-    pale = mask & patio | large(ndimage.binary_opening(mask & pale, disk(4)), 2.5 * LEAST)
-    slabs = r.shape(pale).simplify(0.4).buffer(0)
-    asphalt = shapely.union_all([r.shape(mask & ~pale).simplify(0.4).buffer(0.1), streets.simplify(0.05).buffer(0)]).difference(slabs)
+    label, n = ndimage.label(ndimage.binary_dilation(mask | street, disk(1)))
+    patio = (ndimage.sum(mask, label, range(n + 1)) < PLOT * K * K)[label] & (label > 0) & ~np.isin(label, np.unique(label[street]))
+    beside = np.isin(label, np.unique(label[r.fill(houses.buffer(2))]))  # else soil in a garden
+    slabs = r.shape(mask & patio & beside).simplify(0.4).buffer(0)
+    asphalt = shapely.union_all([r.shape(mask & ~patio).simplify(0.4).buffer(0.1), streets.simplify(0.05).buffer(0)]).difference(slabs)
     return asphalt.difference(houses), slabs.difference(houses)
 
 
+def gates(rows, known, houses):
+    """A way for each garage that garage_fronts.py was not sure of, and so gave none: to where more is paved and free, or else closer to paving."""
+    ground, built = (shapely.STRtree(shapely.get_parts(g)) for g in (known, houses))
+    told = 0
+    for b in rows:
+        if b.get("c") not in GARAGE or "way" in b and not b.get("guess"):
+            continue
+        p, best = shapely.Polygon(np.reshape(b["r"][0] if isinstance(b["r"][0], list) else b["r"], (-1, 2)) / 10).buffer(0), None
+        for start, end, out in walls(p):
+            strip = shapely.Polygon([start + out * 0.3, end + out * 0.3, end + out * 6, start + out * 6])
+            covered = lambda tree: shapely.area(shapely.intersection(tree.geometries[tree.query(strip)], strip)).sum() / strip.area
+            far = ground.query_nearest(strip.centroid, max_distance=40, return_distance=True)[1]
+            score = covered(ground) - 2 * covered(built) - (far[0] if len(far) else 40) / 1000
+            if best is None or score > best[0]:
+                best = score, out
+        if best:
+            b["way"], b["guess"] = round(math.degrees(math.atan2(best[1][1], best[1][0]))) % 360, 1
+            told += 1
+    return told
+
+
 def drives(rows, known, houses):
-    """From each gate that is known to the next paving, or as long as a car."""
+    """From each gate to the next paving, or as long as a car; from one that is a guess only a few steps, for some of those garages are sheds in a garden."""
     out = []
     tree, ground = shapely.STRtree(shapely.get_parts(houses)), shapely.STRtree(shapely.get_parts(known))
     for b in rows:
@@ -162,12 +187,15 @@ def drives(rows, known, houses):
         front, across = (ring @ n).max(), ring @ side
         lo, hi = across.min() + 0.2, across.max() - 0.2
         strip = lambda far: shapely.Polygon([n * front + side * lo, n * front + side * hi, n * (front + far) + side * hi, n * (front + far) + side * lo])
+        most, least = (6, 2.5) if b.get("guess") else (DRIVE, 5.5)
         near = shapely.union_all(ground.geometries[ground.query(strip(DRIVE))]).intersection(strip(DRIVE + 1))
-        long = next((d for d in np.arange(1, DRIVE, 0.5) if strip(d + 0.5).difference(strip(d)).intersection(near).area > 0.5 * 0.5 * (hi - lo)), 5.5)
-        way = strip(long)
-        if any(tree.geometries[i].intersection(way).area > 0.5 for i in tree.query(way)):
+        long = next((d for d in np.arange(1, most, 0.5) if strip(d + 0.5).difference(strip(d)).intersection(near).area > 0.5 * 0.5 * (hi - lo)), least)
+        way = strip(long).difference(shapely.union_all(tree.geometries[tree.query(strip(long))]))
+        if way.is_empty:
             continue
-        out.append(way)
+        way = max(shapely.get_parts(way), key=lambda p: p.intersection(strip(0.5)).area)  # not what lies behind another house
+        if way.intersection(strip(2)).area > 0.6 * strip(2).area:
+            out.append(way)
     return shapely.union_all(out)
 
 
@@ -205,6 +233,7 @@ def read(raw, data, boxes, year, rows):
                 out.append(shape.intersection(square))
     asphalt, slabs = (shapely.union_all(k, grid_size=0.01) for k in kinds)
     built = shapely.union_all([g for g in houses if g.intersects(area)])
+    gates(rows, asphalt.union(slabs), built)
     asphalt = asphalt.union(drives(rows, asphalt.union(slabs), built).intersection(area)).difference(slabs).difference(built)
     out = []
     for kind, shape in enumerate((asphalt, slabs)):
@@ -222,7 +251,9 @@ def main(raw, data, only=None):
         raise SystemExit(f"No place {only}")
     for name, (boxes, _, _, year, path) in everywhere.items():
         if only in (None, name):
-            rows = read(raw, data, boxes, year, json.loads(path.read_text()))
+            houses = json.loads(path.read_text())
+            rows = read(raw, data, boxes, year, houses)
+            path.write_text(f"[\n{text(houses)}\n]\n")
             PLACES.mkdir(exist_ok=True)
             (PLACES / f"{name}-paving.json").write_text(f"[\n{text(rows)}\n]\n")
             print(name, len(rows), "pieces,", sum(len(r) // 2 for l in rows for r in l[1:]), "corners", flush=True)

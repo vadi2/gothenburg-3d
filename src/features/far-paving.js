@@ -8,6 +8,7 @@ import { streetMaterial } from './outskirts.js';
 const CELL = 400, SEEN = 2200; // m
 const SLABS = ['#a19d94', '#aaa396', '#99948c']; // their colours, by lot
 const CLEAR = 1.5; // m beside it without a tree
+const PATH = 1.2, AHEAD = 14, ASIDE = 9, OUT = 1.4, STEP = 0.5; // m: how wide a path to a door is, how long at most straight on and after a bend, how far before the door that bend is, and how fine it looks for its way
 
 /** The pieces of far-paving.json: { kind: 0 asphalt or 1 slabs, rings: [x, z, ...] in m, the first the outline and the others holes }. */
 export const piecesOf = ({ unit, paving }) => paving.map(([kind, ...rings]) => ({ kind, rings: rings.map((ring) => {
@@ -23,6 +24,7 @@ export default {
     if (!ctx.outskirtsBuilding) return; // no ground there
     const grid = new Grid(40), listed = ctx.farPaved;
     const on = (x, z) => grid.at(x, z).some(([xz, ...holes]) => pointInRing(x, z, xz) && !holes.some((h) => pointInRing(x, z, h)));
+    ctx.onFarPaving = on;
     ctx.farPaved = (x, z) => !!listed?.(x, z) || on(x, z) || on(x + CLEAR, z) || on(x - CLEAR, z) || on(x, z + CLEAR) || on(x, z - CLEAR);
     /** Outskirts waits for this before it plants its trees. */
     ctx.farPaving = ctx.load('far-paving').then((data) => {
@@ -34,8 +36,19 @@ export default {
       const pieces = await ctx.farPaving;
       await until(() => !ctx.outskirtsBuilding);
       if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
+      let paths = 0;
       const { THREE } = ctx, group = new THREE.Group(), cells = new Map(), over = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 };
       group.name = 'far-paving';
+      if (ctx.farHouses) {
+        await until(() => ctx.farEntrances);
+        const mapped = pieces.length;
+        for (let i = 0; i < ctx.farEntrances.length; i += 2) {
+          const ring = pathTo(ctx.farEntrances[i], ctx.farEntrances[i + 1], on, (x, z) => ctx.blockedAt(x, z));
+          if (ring) pieces.push({ kind: 1, rings: [ring] });
+          if (i % 100 === 0) await pause();
+        }
+        paths = pieces.length - mapped;
+      }
       const materials = [Object.assign(streetMaterial(THREE), over), ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs')];
       for (const { kind, rings } of pieces) {
         const key = `${kind},${Math.floor(rings[0][0] / CELL)},${Math.floor(rings[0][1] / CELL)}`;
@@ -54,9 +67,41 @@ export default {
       await add(group);
       ctx.onUpdate(() => { for (const m of group.children) m.visible = m.geometry.boundingSphere.distanceToPoint(ctx.camera.position) < SEEN; }, 'far-paving');
       ctx.stats.farPaving = pieces.length;
+      ctx.stats.farPaths = paths;
     }, { standard: true });
   },
 };
+
+/** The outline of the path from a door to the nearest paving that nothing stands before, or null: `on` and `blocked` tell what is paved and what is built. */
+export function pathTo(x, z, on, blocked) {
+  let nx = 0, nz = 0;
+  for (let a = 0; a < 6.28; a += Math.PI / 12) if (!blocked(x + 0.5 * Math.cos(a), z + 0.5 * Math.sin(a))) { nx += Math.cos(a); nz += Math.sin(a); }
+  const len = Math.hypot(nx, nz);
+  if (len < 1) return null; // no way out is known
+  nx /= len; nz /= len;
+  if (on(x + nx * 0.8, z + nz * 0.8)) return null;
+  const reach = (px, pz, dx, dz, most) => {
+    for (let d = STEP; d <= most; d += STEP) {
+      const qx = px + dx * d, qz = pz + dz * d;
+      if ([-0.7, 0.7].some((s) => blocked(qx - dz * s, qz + dx * s))) return 0;
+      if (on(qx, qz)) return d + STEP;
+    }
+    return 0;
+  };
+  const straight = reach(x, z, nx, nz, AHEAD), half = PATH / 2;
+  const side = (px, pz, dx, dz, s) => [px - dz * s, pz + dx * s];
+  if (straight) return [...side(x, z, nx, nz, half), ...side(x + nx * straight, z + nz * straight, nx, nz, half), ...side(x + nx * straight, z + nz * straight, nx, nz, -half), ...side(x, z, nx, nz, -half)];
+  const px = x + nx * OUT, pz = z + nz * OUT;
+  let best = null;
+  for (let turn = -7; turn <= 7; turn++) { // up to 105 degrees to either side
+    const a = Math.atan2(nz, nx) + turn * Math.PI / 12, d = reach(px, pz, Math.cos(a), Math.sin(a), best ? best.d - STEP : ASIDE);
+    if (d) best = { d, dx: Math.cos(a), dz: Math.sin(a) };
+  }
+  if (!best) return null;
+  const { d, dx, dz } = best, mx = nx + dx, mz = nz + dz, fit = 2 / (mx * mx + mz * mz); // the corner points of a bend lie on its bisector
+  const bend = (s) => side(px, pz, mx * fit, mz * fit, s);
+  return [...side(x, z, nx, nz, half), ...bend(half), ...side(px + dx * d, pz + dz * d, dx, dz, half), ...side(px + dx * d, pz + dz * d, dx, dz, -half), ...bend(-half), ...side(x, z, nx, nz, -half)];
+}
 
 /** One geometry of all these pieces, on the ground as it is drawn. */
 function geometryOf(THREE, list, kind, high) {

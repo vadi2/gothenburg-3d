@@ -32,11 +32,13 @@ export default {
       const houses = await ctx.farHouses;
       await until(() => !ctx.outskirtsBuilding);
       if (!ctx.terrain?.beyond) failed = new Set(houses);
-      if (failed) throw new Error('no ground beyond the map');
+      if (failed) { ctx.farEntrances = []; throw new Error('no ground beyond the map'); }
       settleHeights({ stats: {} }, houses);
       const group = new ctx.THREE.Group();
       group.name = 'eastern-estates';
-      ctx.buildings.draw(group, extruder.build({ THREE: ctx.THREE, heightAt: ctx.farGround, footAt: (x, z) => Math.min(ctx.farGround(x, z), ctx.terrain.surfaceAt(x, z)) }, houses, new Map()));
+      const built = extruder.build({ THREE: ctx.THREE, heightAt: ctx.farGround, footAt: (x, z) => Math.min(ctx.farGround(x, z), ctx.terrain.surfaceAt(x, z)) }, houses, new Map());
+      ctx.buildings.draw(group, built);
+      ctx.farEntrances = built.entrances; // x, z of every door: far-paving.js leads paths to them
       ctx.addCanopies?.(houses.filter((b) => b.open), ctx.farGround);
       await add(group);
       ctx.stats.easternEstates = houses.length;
