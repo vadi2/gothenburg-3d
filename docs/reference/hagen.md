@@ -54,7 +54,7 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
   part and on the western half of the middle, dark flat roofs on the rest, a strip of red sheet to the east, black solar panels on nearly all of it since 2021. The western half falls to the west; how steep is a guess. The storey set back on the north part is left out.
 - **The long house at -4990,4007:** orange hipped roof, balconies to the north, gardens to the south, white walls where the photo of 2021 shows a strip. Its western end stands 10 m past the grid, where the ground is coarse.
 - **The yards round them:** car parks, lanes, the schoolyard and the sand yard, traced off the photo of 2025 as far as x -5007 (`pipeline/asphalt_yards.py`). Not there yet: the green rubber and the play things east of the school.
-- **The preschool at -4978,4047:** a shallow brown gable; the fenced sand yard south of it says what it is. **The flats at -4976,3056:** flat grey roof, white balconies to the east, a low wing with a pale sheet roof. **The villa at -4961,2963:** dark, with a gable on both sides.
+- **The preschool at -4978,4047:** a shallow brown gable; the fenced sand yard south of it says what it is. **The flats at -4976,3056** are one of Tigerstigen's blocks, below. **The villa at -4961,2963:** dark, with a gable on both sides.
 - **A guess:** all other walls, doors and windows, and how the ridges stand on the villa.
 - **Left as they are:** the villas at -4603,3335 and -4537,3306, whose uphill wall is two metres in the ground. The survey has their eaves no higher than the game: they are built into the hill.
 - **Not there yet:** the block at -5010,4064. The two at -5011,3016 and -5054,3058 are with Tigerstigen, below.
