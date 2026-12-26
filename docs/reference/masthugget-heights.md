@@ -12,9 +12,9 @@ the city's aerial photo of 2025 (CC0), storeys from OpenStreetMap where it has t
 | Garden deck at Nordostpassagen (-1158, 1700) | 34.5, level with the ground to the west | a house of four floors | base map, aerial photo; the entrances 61A to 71 are on the storey below (OpenStreetMap, level 0) |
 | Works at Knipplagatan (-3510, 2838) | 36.0, 36.7 and 33.3 | a house of four floors | base map |
 | Low part of Dalheimers hus (-2886, 1949) | 27 | ground and height from elsewhere than the survey | base map |
-| Oljekvarnsgatan 8 to 14 and Djurgårdsgatan 47 (-1941, 1457) | 30.1 in the middle, 31 to 31.8 at the east end, 32.9 at the west end | one house, whose street side was a bare base 3 m high | base map. Its six stair sections step along the slope; the cuts lie half-way between the entrances, which are OpenStreetMap's address points (they lie in the middle of the house; that the doors are on the street is assumed), and the eaves of each are read off between the corners that the map has |
+| Oljekvarnsgatan 8 to 14 and Djurgårdsgatan 47 (-1941, 1457) | 30.1 in the middle, 31 to 31.8 at the east end, 32.9 at the west end | one house, whose street side was a bare base 3 m high | base map. Its six stair sections step along the slope; the cuts lie half-way between the entrances, which are OpenStreetMap's address points (they lie in the middle of the house; that the doors are on the street is assumed), and the eaves of each are read off between the corners that the map has. OpenStreetMap has five storeys for all of it; drawn at 14 A and B, where the eaves are 2.8 m higher, and four elsewhere, where there is room for no more. Balconies along the yard: aerial photo, their form is assumed |
 
-The slope up from the street is real at Dalheimers hus and Oljekvarnsgatan (the survey's ground, 17 to 23 m over the sea at the latter): their upper sides stand 4 to 6 m in the hill.
+The slope up from the street is real at Dalheimers hus and Oljekvarnsgatan (the survey's ground, 17 to 23 m over the sea at the latter): the upper side of the first stands 4 to 6 m in the hill, that of the second up to 4 m.
 
 **Measured:** outlines, roof edges, ground. **Assumed:** the colour and material of every wall, the windows, that the high part of the hall has none, and what the hall is used for.
 
