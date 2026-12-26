@@ -86,6 +86,7 @@ import * as grimmeredFloors from './grimmered-floors.js';
 import * as grimmeredEstates from './grimmered-estates.js';
 import * as grimmeredWorks from './grimmered-works.js';
 import * as grimmeredSouthWorks from './grimmered-south-works.js';
+import * as savedalen from './savedalen.js';
 import * as stensjonFar from './stensjon-far.js';
 import * as grimmeredFlats from './grimmered-flats.js';
 import * as grimmeredHill from './grimmered-hill.js';
@@ -387,6 +388,7 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   onnered,
+  savedalen, // before westernVillas
   westernVillas, // likewise, and before grimmeredAnnexes
   lokattsbacken, // likewise, and before grimmeredAnnexes
   klippanNew,

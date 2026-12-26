@@ -109,8 +109,9 @@ def strip(line, wide):
 
 
 class Place:
-    def __init__(self, raw, data, name):
-        self.name, self.asked = name, json.loads((HERE / f"mapped/{name}.json").read_text())
+    def __init__(self, raw, data, name, asked=None):
+        """asked: what else pipeline/mapped/<name>.json says."""
+        self.name, self.asked = name, asked or json.loads((HERE / f"mapped/{name}.json").read_text())
         if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets"}:
             raise SystemExit(f"{name}.json: nobody reads {', '.join(sorted(unknown))}")
         self.area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.asked["boxes"]])
@@ -294,6 +295,8 @@ def hedges(place, rows, free):
     table = pd.DataFrame({"geometry": [shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10) for b in rows], "class": [b["c"] for b in rows]})
     x0, y0, x1, y1 = place.area.bounds
     ways = [(k, bridge, longer(line)) for k, bridge, line in place.lines if k < list(STREETS).index("hedge") and line.intersects(place.area)]
+    if place.asked.get("streets"):  # those that asphalt() lays
+        ways += [(list(STREETS).index(WIDE[kind]), False, line) for kind, _, line, _ in place.streets]
     found, _, _ = gardens(table, pd.DataFrame({"geometry": [place.area], "class": ["residential"]}), place.green(x0, -y1, x1, -y0), ways, place.area)
     free = shapely.union(free, place.green(x0, -y1, x1, -y0).boundary.buffer(1.5))  # the wood is kept in squares: no hedge follows their edges
     return [p for h in found for p in shapely.get_parts(h.difference(free)) if p.length > 2.5]
@@ -351,8 +354,14 @@ def main(raw, data, name):
     place = Place(raw, data, name)
     rows, drives, paths = lay_out(place)
     drives = [(shape, lot) for shape, lot in drives if shape.area > 1.5]  # not where the gate stands in the street
+    write(place, rows, drives, paths)
+
+
+def write(place, rows, drives, paths, left=shapely.Polygon(), script="mapped_places.py", source=None):
+    """The list of houses and the file of the yards. left: the ground where nothing is laid."""
+    name = place.name
     solid = shapely.union_all([shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10) for b in rows])
-    tar, yards, trails = asphalt(place, [shape for shape, lot in drives if lot >= LOOSE], solid)
+    tar, yards, trails = asphalt(place, [shape for shape, lot in drives if lot >= LOOSE], shapely.union(solid, left))
     gravel = [shape.difference(tar) for shape, lot in drives if lot < LOOSE]
     laid = shapely.union_all([tar, *gravel])
     gravel += trails
@@ -372,11 +381,11 @@ def main(raw, data, name):
     place.path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
     short = lambda points: "[" + ",".join(f"[{x:.1f},{-y:.1f}]".replace(".0,", ",").replace(".0]", "]") for x, y in points) + "]"
     rings = lambda p: "[" + ",".join(short(r.coords[:-1]) for r in (p.exterior, *p.interiors)) + "]"
-    lines, cars = hedges(place, rows, laid.buffer(0.7)), bays(place, solid)
+    lines, cars = hedges(place, rows, shapely.union(laid.buffer(0.7), left)), bays(place, shapely.union(solid, left))
     many = lambda items: "".join(f"  {item},\n" for item in items)
     (HERE.parent / f"src/yards/far/{name}.js").write_text(
         f"// Drives, paths to the doors, car parks{', small streets' if place.asked.get('streets') else ''} and hedges, {place.asked.get('about', name)}: car parks, walks and streets as in OpenStreetMap, the rest made up between them and the houses.\n"
-        f"// Written by pipeline/mapped_places.py from pipeline/mapped/{name}.json, not by hand. Which lists there are: src/yards/far.js.\n"
+        f"// Written by pipeline/{script} from pipeline/{source or f'mapped/{name}.json'}, not by hand. Which lists there are: src/yards/far.js.\n"
         f"export const BUILT = {json.dumps(place.asked['boxes'])};\nexport const HEDGED = BUILT;\n"
         f"export const YARDS = [\n{many(map(rings, yards))}];\nexport const GRAVEL = [\n{many(map(rings, gravel))}];\n"
         f"export const PAVED = [\n{many(f'["{c}",{short(p.exterior.coords[:-1])}]' for c, p in slabs)}];\n"

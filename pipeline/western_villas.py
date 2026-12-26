@@ -240,7 +240,7 @@ def places():
     for path in sorted(PLACES.glob("*.json")):
         if not path.stem.endswith("-houses"):
             place = json.loads(path.read_text())
-            if unknown := place.keys() - {"boxes", "seen", "cut", "year", "about", "unsurveyed", "drawn"}:
+            if unknown := place.keys() - {"boxes", "seen", "cut", "year", "about", "unsurveyed", "drawn", "streets", "nodrive", "leave", "yards"}:
                 raise SystemExit(f"{path.name}: nobody reads {', '.join(sorted(unknown))}")
             for x0, z0, x1, z1 in place["boxes"]:
                 if not (DRAWN[0] <= x0 < x1 <= DRAWN[2] and DRAWN[1] <= z0 < z1 <= DRAWN[3]):
@@ -289,7 +289,7 @@ def main(raw, data, only=None):
             p, points = shapes[k], k if mapped else corners[k][:-1]
             if p.area < LEAST or not area.contains(p.centroid):
                 continue
-            hand = next((left.pop(m) for m in list(left) if min(math.dist(m, middle(p)), math.dist(m, (p.centroid.x, -p.centroid.y))) < 6), None)
+            hand = mapped and mapped.drawn.get(k) or next((left.pop(m) for m in list(left) if min(math.dist(m, middle(p)), math.dist(m, (p.centroid.x, -p.centroid.y))) < 6), None)
             if hand and hand[0] == "gone":
                 continue
             if hand and hand[0] == "homes":
