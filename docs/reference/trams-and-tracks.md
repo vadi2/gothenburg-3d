@@ -40,6 +40,16 @@ Until T10 round 56 all of them had asphalt. The lists are `STREETLIKE` and `LOOS
 the track lies in ballast on sleepers. **Which stops are paved** [the city's aerial photo, 2025, CC0, 76 stops on their own ground looked at]: 27 have flat paving between the platforms, as light as the street and only a little redder (red over green 1.10 to 1.12 in linear light, the street 1.01 to 1.06), the
 others lie in ballast or grass like the track around them (the list is in `src/features/track-beds.js`; left as they were: two in Mölndal, outside the photo, and a few in deep shadow or under trees). Squares
 are flat too: the same pinkish paving goes on between the rails, no setts. All three curves of the triangle at (3440,-1190) are grass. Drawn since T10 round 45; before, every stop had two rounded banks of setts.
+**Tracks in the street** [the same photo; every stretch of up to 70 m that the game had in ballast looked at, and the longer ones between x -2000 and 2000, z -900 and 2100]: the map often has no carriageway
+under tram lanes, junctions, roundabouts and yards, so the game laid ballast there, also in Nya Allén, on Stigbergsliden, Guldhedsgatan, the street past Svingeln, Burggrevegatan and in both depots. All of
+that is asphalt: 9 km of single track. The list is `src/features/trams/street-tracks.js`; only what is plain to see is in it. Not clear in the photo, and left in ballast: (-1360,863), (1893,996),
+(73,1995), (-3448,2729), (-2638,1290) and Lindholmen's new tracks, which were being built when it was taken. Longer stretches outside that rectangle are not looked at yet.
+**Between the tracks** at Mariaplan and at the junction (-3262, 1990) the photo shows asphalt, not lawn: `JUNCTIONS` in `pipeline/asphalt_yards.py`, which unlike `YARDS` reaches up to the carriageways.
+South-west of both the tracks do lie in gravel.
+
+**A missing track** (25 December). Overture has a way that is both tramway and bus lane only as a road. `MISSING` in `pipeline/planned_tracks.py` adds the one where that broke a track: Järntorget towards
+Stenpiren. Första Långgatan west of x -925 keeps its gravel: on the photo the ground beside the rails is browner there than the asphalt further east.
+
 **Crossings** [the same, "Övergångar över spår", 2023-10-24]: the surface between the tracks is black or grey asphalt; across the path a **yellow line** (slabs or thick paint); bollards 90 cm high,
 NCS 8502-Y (nearly black), at its middle and as far out as possible at both ends, with a yellow reflector that shows a tram. Drawn since round 45 (`src/features/tram-crossings.js`) where a
 footpath crosses track on its own ground. The sheet does not say how far from the rails the line lies: 2.3 m from the middle of the track is assumed. That every such crossing has one is assumed too.
