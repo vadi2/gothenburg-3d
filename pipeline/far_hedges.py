@@ -1,7 +1,7 @@
 """The real hedges round the homes beyond the height grid of the city, from Hagen to the sea, in Önnered and in every place of pipeline/far/, off its survey: pipeline/far-hedges/<place>.json, which far_layers.py puts together as public/data/far-hedges.json, for src/features/outskirts.js (T69).
 
 Usage: python3 -I pipeline/far_hedges.py [RAW_DIR] [DATA_DIR] [PLACE ...]   (defaults: data-raw public/data, all places; "west" is BOXES; needs numpy, pyproj, pyshp, shapely, tifffile)
-Source: Baskarta SHP by Göteborgs Stad, CC0, the lines of the type "Häck". plot_edges.py does the same as far as the grid reaches; beyond it the walls, fences and hedges of plot-edges.json would stand on other ground than the one that is drawn.
+Source: Baskarta SHP by Göteborgs Stad, CC0, the lines of the type "Häck". plot_edges.py does the same for its districts as far as the grid reaches, and what lies in one of those is left to it; beyond it the walls, fences and hedges of plot-edges.json would stand on other ground than the one that is drawn.
 
 Another place: its name, once pipeline/far/<place>.json has its boxes. Add HEDGED = BUILT to src/yards/far/<place>.js, or the hedges that outskirts.bin makes up stand there as well.
 A place without a survey: its hedges by hand, as seen on an aerial photo, in pipeline/far/hedges/<place>.json, a line each: [x, z, x, z, ...] in m, x east and z south.
@@ -32,6 +32,8 @@ def main(raw="data-raw", out="public/data", *only):
     lands["west"] = west - shapely.union_all([lands[p] for p in asked])
     if unknown := set(only) - set(lands):
         raise SystemExit(f"No place {', '.join(sorted(unknown))}: write pipeline/far/<place>.json first")
+    known = shapely.union_all([shapely.Polygon(np.reshape(b["area"], (-1, 2)) / 10) for b in json.loads((out / "plot-edges.json").read_text()).values() if b.get("area")])
+    lands = {place: land if place == "west" else land - known for place, land in lands.items()}  # plot_edges.py has the hedges there
     far_layers.main(out)  # hedges stop at houses: at those of today
     everything = list(surveyed(raw))
     houses = [shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for name in ("buildings", "far-houses") for b in json.loads((out / f"{name}.json").read_text())["buildings"]]
