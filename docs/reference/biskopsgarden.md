@@ -91,7 +91,7 @@ the balconies' side on the horseshoe, and every wall of the works in the south.
 Houses: `pipeline/works-west.json`, by `far_houses.py` in `public/data/far-houses.json`, looks: `src/buildings/districts/works-west.js`. Asphalt and parked cars: `src/yards/far/works-west.js`. The city's survey does not reach here.
 
 **Read off the aerial photo of 2025**
-- Place and size of 52 houses and parts of houses. The great hall east of the street has seven roofs side by side, a higher part in the north and a front of brick in the south; the one west of it is 84 by 91 m; solar cells on the hall at (-5135, 114).
+- Place and size of 53 houses and parts of houses. The great hall east of the street has seven roofs side by side, a higher part in the north and a front of brick in the south; the one west of it is 84 by 91 m; solar cells on the hall at (-5135, 114).
 - Heights by shadows, which are about 1.3 times as long as a thing is high; brick and yellow walls where a strip of them shows. About a hundred parked cars and in which rows.
 
 **Guesses**
