@@ -21,7 +21,7 @@ Houses: `pipeline/kristinedal.json` (put in by `pipeline/krokslatt_sheds.py`) an
 - Where in the walls the windows are. The slanting brackets are left out.
 
 - Where the ground floors lie (`FLOORS` in `kristinedal.js`): west of x 4784 the two slopes of each low house are lifted until their ridges meet, before they stood up to 1.4 m apart; the five in the far west also until 1.3 m of the upper wall shows. Seven of them have their street door down at the ground, where the game had it before.
+  East of x 4784 the same (`FLOORS_EAST`, 25 halves, up to 1.3 m), reckoned from the ground as the game draws it there; where the raised floor is too high for a few steps, the street door is down at the ground, at the place with the least drop.
 
 ## Left as they were
-The low houses east of x 4784: their two ridges can still lie at different heights.
 The older villas west of x 4784, the drives before the garages, and the streets, which are still the plain ones of `outskirts.js`.

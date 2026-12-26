@@ -11,6 +11,7 @@ import { readLayer } from './lib/sense.mjs';
 const HIGH = 1.1;     // m, as far down as steps reach (stepModel in attached.js)
 const HANGING = 5;    // doors above that: 1 on 25 December, 129 before entrances were sunk to the ground
 const DEEP = 0.8, SUNK = 3; // m that a threshold may lie below the ground, and doors that lie deeper: 0 on 25 December, 306 before
+const EARTH = 0.25, UPHILL = 280; // the same for a door that only stands in the earth: 246 on 26 December, 1293 before those came up to the ground
 const DOORS = 42000;  // that there must be at least: a door left out does not hang either
 const LOWEST = 0.4, BURIED = 215; // share of a wall under 3 m that shows above the ground at its corners, and corners that show less: 181 on 26 December and room for new ground, 1148 when sheds start at their lowest corner
 const TALL = 45;      // dm, from here on a house is not low
@@ -55,6 +56,7 @@ for (const { position: P, aWall: W, aFac: F, color: C } of tiles) {
 }
 const hanging = [...doors.values()].filter((d) => d.rise > HIGH).sort((a, b) => b.rise - a.rise);
 const deep = [...doors.values()].filter((d) => d.rise < -DEEP).sort((a, b) => a.rise - b.rise);
+const uphill = [...doors.values()].filter((d) => d.rise < -EARTH).length;
 // The shader counts the bays of a wall with 32-bit floats: for no length and width may it come to another number than the builder.
 const f = Math.fround, inShader = (n, bay) => Math.floor(f(f(f(n * f(0.02)) / f(bay)) + f(BAY_BIAS)));
 const differ = [1.35, 1.6, TIGHT_BAY, 2.7, ...Object.values(BAY)].flatMap((bay) => Array.from({ length: 20000 }, (_, n) => n + 1).filter((n) => inShader(n, bay) !== baysOf(n / 50, bay)).map((n) => `${n / 50}/${bay}`));
@@ -64,6 +66,7 @@ const checks = [
   [doors.size >= DOORS, `${doors.size} street doors (at least ${DOORS})`],
   [hanging.length <= HANGING, `${hanging.length} of them more than ${HIGH} m above the ground (at most ${HANGING})`],
   [deep.length <= SUNK, `${deep.length} of them more than ${DEEP} m below it (at most ${SUNK})`],
+  [uphill <= UPHILL, `${uphill} of them more than ${EARTH} m below it (at most ${UPHILL})`],
   [buried.size <= BURIED, `${buried.size} corners of low houses with less than ${LOWEST * 100} % of the wall above the ground (at most ${BURIED})`],
   [speckled <= SPECKLED, `${speckled} stretches of wall where the ground lies right on a limit of the shader, so that cellar windows would speckle (at most ${SPECKLED})`],
 ];

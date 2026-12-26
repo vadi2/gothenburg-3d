@@ -40,6 +40,9 @@ export function heightField({ cols, rows, cell, x0, z0, h, pavedMap, fine }) {
   return { cols, rows, cell, x0, z0, h, pavedMap, fine, heightAt, normalAt, filledAt };
 }
 
+/** Does the grid reach this place? */
+export const onGrid = ({ cols, rows, cell, x0, z0 }, x, z) => x >= x0 && z >= z0 && x <= x0 + (cols - 1) * cell && z <= z0 + (rows - 1) * cell;
+
 /** The value at fu, fv (0..1) in patch p of `d`, which has (N + 1)^2 values per patch. */
 function between({ N }, d, p, fu, fv) {
   const u = fu * N, v = fv * N, c = Math.min(u | 0, N - 1), r = Math.min(v | 0, N - 1), k = (p * (N + 1) + r) * (N + 1) + c;

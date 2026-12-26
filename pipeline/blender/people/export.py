@@ -143,6 +143,10 @@ def cloth(o, spot):
     if off.mean() > .05: off = np.asarray(Image.fromarray(np.uint8(off * 255)).filter(ImageFilter.MaxFilter(5))) > 0; a[off] = 0; a[~off, 3] = 255; p = spread(Image.fromarray(np.uint8(a)), True)
     p = dye(p.convert('RGB'), spot)
     if spot == 'top' and 'knobs' in more: a = np.asarray(p).copy(); a[a.max(2) < 14] = rgb(more['knobs']); p = Image.fromarray(a) # black squares of buttons
+    if spot == 'top' and 'dots' in more: # white buttons, and their thread as black and white noise, glitter like metal
+        a = np.asarray(p).copy(); a[a.min(2) > 225] = rgb(more['dots']); p = Image.fromarray(a); w, h = p.size; f = np.float32
+        q = np.asarray(p.resize((w // 8, h // 8), Image.BOX).resize((w, h), Image.BICUBIC)).astype(f); rough = np.asarray(Image.fromarray(np.uint8(np.clip(np.abs(a.astype(f) - q).max(2), 0, 255))).resize((w // 16, h // 16), Image.BOX).resize((w, h), Image.BICUBIC)) > 25
+        a[rough] = np.median(a[~rough], 0) * .85; p = Image.fromarray(a); print('thread', round(float(rough.mean()), 4))
     return p, n
 def curls(img):
     """Tight curls: small bright rings on dark, whatever the picture was."""
