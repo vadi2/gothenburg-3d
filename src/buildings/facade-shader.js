@@ -1441,9 +1441,11 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (style >= 1 && style <= 4 && !piece && u < 0.8 && L > 9.0 && near > 0.0 && v > 0.15 - below && v < H - 0.1) {
     float a = (u - 0.24) / 0.055, r0 = 0.055;
     float body = fCov(abs(u - 0.24) - r0, px.x) * near;
-    // Leaking joints and splashes at the foot have left the wall beside it dark.
-    float leak = fNoise(vec2(u * 9.0, v * 0.35 + seed * 30.0)) * (1.0 - fract(v / 2.0) * 0.6);
-    c *= 1.0 - near * (0.85 * leak * (1.0 - smoothstep(0.08, 0.42, abs(u - 0.27))) + 0.2 * (1.0 - smoothstep(0.2, 1.1, length(vec2(u - 0.3, v + below)))));
+    // Dust and damp have left the wall beside it a little darker, splashes the foot of it. Where a joint leaks, a stain runs down from it and fades.
+    float under_ = (1.0 - fract(v / 2.0)) * 2.0, leaks = step(fHash(vec2(ceil(v / 2.0), seed * 90.0)), 0.16);
+    float run = leaks * smoothstep(0.0, 0.12, under_) * (1.0 - smoothstep(0.3, 1.9, under_)) * (0.6 + 0.4 * fNoise(vec2(u * 22.0, v * 0.9 + seed * 50.0)));
+    float damp = 0.28 * fNoise(vec2(u * 9.0, v * 0.35 + seed * 30.0)) * (1.0 - smoothstep(0.08, 0.42, abs(u - 0.27)));
+    c *= 1.0 - near * (damp + 0.4 * run * (1.0 - smoothstep(0.04, 0.13 + 0.08 * under_, abs(u - 0.26))) + 0.2 * (1.0 - smoothstep(0.2, 1.1, length(vec2(u - 0.3, v + below)))));
     float shade = fCov(abs(u + toSun.x * 0.1 - 0.24) - r0, px.x + 0.01) * near * (1.0 - body);
     if (sunny) fSun *= 1.0 - 0.85 * shade; else c *= 1.0 - 0.2 * shade;
     vec3 tin = mix(vec3(0.3, 0.31, 0.31), base * 0.85, step(0.5, fract(seed * 17.0))) * (1.0 - 0.35 * fLine(v, 2.0, 0.05, px.y));
