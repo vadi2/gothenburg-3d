@@ -703,7 +703,7 @@ function endFronts(ctx, shops) {
     const drawn = walls.subarray(i, i + WALL), most = Math.max(FRONT, s.head - 0.15);
     if (s.hall) { s.top = Math.max(LOWEST, drawn[0] + canopyOver(s.hall, drawn[1]) - s.y - 0.03); continue; } // the name under the canopy
     if (!drawn[4]) continue;
-    s.top = s.clad ? clearTop(drawn, s.y, crownOf(s), FRONT, most) : clearTop(drawn, s.y, FRONT, s.terrace ? 3.3 : LOWEST, s.dry ? FRONT : Math.min(HIGHEST, most)); // the roof of a terrace begins at 2.72 m; under a canopy a higher board would be out of sight
+    s.top = s.clad ? clearTop(drawn, s.y, s.drop, crownOf(s), FRONT, most) : clearTop(drawn, s.y, s.drop, FRONT, s.terrace ? 3.3 : LOWEST, s.dry ? FRONT : Math.min(HIGHEST, most)); // the roof of a terrace begins at 2.72 m; under a canopy a higher board would be out of sight
   }
 }
 
