@@ -4,7 +4,7 @@
 // the terraces and the dormers over the stairs were then set to that outline.
 import { inside } from '../shapes.js';
 
-const SHEET = '#7f94a3';
+const SHEET = '#66757f';
 
 export const ROUNDABOUT = [
   // Over the stairs: five on the outside. Towards the yard one on each side of the three wings.
@@ -25,6 +25,24 @@ export const SALEN_YARD = [
 export const STUDIOS = [
   { kind: 'pane', at: [158.8, 2397.3, 159.3, 2398.6, 159.8, 2399.8, 160.3, 2401.1, 160.8, 2402.3, 161.3, 2403.6, 161.8, 2404.8, 162.3, 2406.1, 164.9, 2409.3, 165.4, 2410.5, 165.9, 2411.7, 166.4, 2412.9, 166.9, 2414.1], w: 0.95, d: 1, way: [-0.93, -0.37] },
 ];
+
+// The point houses, on the photos of 2019 to 2025: metres east and south from the middle of the house, the same on every house of a kind; how high things are is a guess by their shadows.
+const RED = '#a9695d', ZINC = '#d6dadb', FAN = '#b4b9bb';
+const POINT_HOUSES = {
+  salen: [{ kind: 'stack', at: [1.8, -4], w: 1.5, d: 1.7, up: 1.7, col: RED }, { kind: 'pane', at: [3.4, -2.2], w: 0.6, d: 1.1 }],
+  heyman: [{ kind: 'stack', at: [-3.5, -2.5, 4.8, 5.3], w: 1.3, d: 1.3, up: 1.4, col: ZINC }],
+  // Two long parts from east to west, or from north to south.
+  liborius: [{ kind: 'stack', at: [7.1, -0.8], w: 1.6, d: 1.6, up: 1.7, col: FAN, round: 1 }, { kind: 'stack', at: [3, -9.9, 7.2, -9.9, 2.9, 1.2, -6.3, 3.9], w: 1, d: 0.8, up: 0.6, col: FAN }],
+  liboriusNorth: [{ kind: 'stack', at: [3.9, -7.8, -0.5, 3.8], w: 1.3, d: 1.4, up: 1.6, col: FAN }, { kind: 'stack', at: [3.4, 0.5], w: 0.7, d: 0.5, up: 0.4, col: FAN }],
+};
+
+/** `b.tops` of the point house `b`, or undefined for another house. */
+export function pointHouseTops(b) {
+  const x = b.r[0].filter((_, i) => i % 2 === 0), y = b.r[0].filter((_, i) => i % 2);
+  const mid = (v) => (Math.min(...v) + Math.max(...v)) / 20, size = (v) => Math.max(...v) - Math.min(...v);
+  const kind = b.look === 'liborius' && size(y) > size(x) ? 'liboriusNorth' : b.look === 'heymanGreen' ? 'heyman' : b.look;
+  return POINT_HOUSES[kind]?.map((t) => ({ ...t, at: t.at.map((v, i) => (i % 2 ? v - mid(y) : v + mid(x))) }));
+}
 
 /** Those of `tops` that stand on one part of a house: `ring` as in the city's data, decimetres and y north. */
 export function topsOn(tops, ring) {

@@ -2,6 +2,7 @@
 import { BoxGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { FENCES, JUMPS } from '../yards/karralund-paddocks.js';
+import { RIDING_FENCES } from '../yards/riding-ground.js';
 
 const PIECE = 2.4, HIGH = 1.3, RAILS = [0.45, 0.85, 1.24]; // m: from post to post, a post, the middles of the rails
 const WOOD = '#8b8377', TOP = '#d8d5ca', STRIPES = ['#e8e6df', '#a5433a'];
@@ -52,6 +53,7 @@ export default {
       }
     });
     place('paddocks', () => FENCES.paddocks.forEach(fence));
+    place('skatas', () => RIDING_FENCES.forEach(fence)); // the riding ground in the wood by Skatås
     ctx.posts.push({ kind: 'fence', items: solid, parts: ({ len }) => { const a = Math.max(0, len / 2 - 0.1); return [[0, -a, 0, a, 0.05]]; } });
   },
 };
