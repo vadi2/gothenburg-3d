@@ -1,5 +1,5 @@
 // Park49, Parkgatan 49 (731,236), an office house of 2016: a low body of dark green glass behind white wavy sun screens, and out of it a tall
-// one of pale glass whose pointed end hangs out over the low roof towards the north. In the data it was one box of the tall part's height.
+// one of pale glass whose pointed end hangs out over the low roof towards the north. Before (in gamla-ullevi.js) the whole house had the tall part's height.
 // Outlines, heights and what lies on the roofs: the city's base map (CC0) and its aerial photo of 2025; the walls: the builder's photographs
 // (looked at only, see docs/reference/park49.md). Guesses: the screens' waves metre by metre, the sides towards the north, the east stairs' steps.
 // Local frame: x east, z south, y = 0 at the ground floor; the origin is the world's (730, 236).
