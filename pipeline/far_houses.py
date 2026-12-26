@@ -1,7 +1,7 @@
-"""The estates east of x 4640, on the hills behind Kålltorp: Stabbegatan, Robertshöjd, Spåntorget; and what stands north of Björkekärr, up to the motorway; and from LISTS the works south-west of Grimmered, and in Mölndal the eastern part of Kristinedal, the villas south of Stensjön and those by Rådasjön and north of it, and the refinery of Rya. Writes public/data/far-houses.json, for src/features/eastern-estates.js.
-Also from LISTS: Backa north of Brunnsbo, z -3950 to -3560 (T72).
+"""The estates east of x 4640, on the hills behind Kålltorp: Stabbegatan, Robertshöjd, Spåntorget; and what stands north of Björkekärr, up to the motorway; and from LISTS the works south-west of Grimmered, and in Mölndal the eastern part of Kristinedal, the villas south of Stensjön and those by Rådasjön and north of it, and the refinery of Rya. Writes pipeline/far-houses-areas.json, and with it public/data/far-houses.json (far_layers.py), for src/features/eastern-estates.js.
+LISTS is in far_layers.py. Also from there: Backa north of Brunnsbo, z -3950 to -3560 (T72).
 
-Usage: python3 -I pipeline/far_houses.py [RAW_DIR] [DATA_DIR] [AREA]   (defaults: data-raw public/data, all AREAS; with one of them the lines of the others stay as they are; "lists": only the houses of LISTS; needs pyarrow, shapely, pyproj, pyshp, tifffile, pillow, numpy)
+Usage: python3 -I pipeline/far_houses.py [RAW_DIR] [DATA_DIR] [AREA]   (defaults: data-raw public/data, all AREAS; with one of them the lines of the others stay as they are; "lists": only puts far-houses.json together, as far_layers.py does; needs pyarrow, shapely, pyproj, pyshp, tifffile, pillow, numpy)
 
 beyond_edge.py stops at x 4640 and z -1910, and the height grid of the city ends at x 4784: houses farther out cannot stand in buildings.json, so these are built once outskirts.js has brought its hills.
 Everything else is as for the houses west of there, see beyond_edge.py: outlines from Overture Maps, eaves off the city's base map, colours off its photo of 2025.
@@ -21,9 +21,11 @@ import shapely.ops
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import beyond_edge as edge
+import far_layers
 import measure_heights as heights
 import roof_colours
 from build_city import ORIGIN
+from far_layers import lists  # for western_villas.py
 
 AREAS = {"far": (4640, 300, 5800, 1910), "north": (3760, 1910, 4500, 2360)}  # m east and north: west, south, east, north. The second joins the "east" of beyond_edge.py
 GROUND = {"WEST": 151600, "EAST": 154400}  # EPSG:3007
@@ -62,40 +64,6 @@ GROUNDS["kvibergwest"] = {"WEST": 151000, "EAST": 152100, "SOUTH": 6401000, "MID
 # North of them: Kvibergshusen, the two long slabs, the white estate round Alivallsgatan and the south of Kortedala (T54)
 AREAS["kvibergshusen"] = (3200, 3330, 3753, 5090)  # the two houses whose middles lie on the line to x 3759 are in "kortedala"
 GROUNDS["kvibergshusen"] = GROUNDS["kvibergwest"]
-LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the edges of the height grid, z 5168, x 4784, x -5008 and z -3568
-    "grimmered-far-south.json",
-    "grimmered-flats.json",
-    "backa-far.json",  # see backa_far.py
-    "grimmered-hill.json",
-    "grimmered-dealer.json",
-    "grimmered-school.json",
-    "kristinedal-east.json",
-    "hogsbo-quarter.json",  # a new block of flats in the works south of Högsbo: the survey has its four houses as one (T61)
-    "rya-west.json",  # beyond x -5008, as rya-refinery.json (T61)
-    "radasjon.json",
-    "radasjon-north.json",
-    "stensjon-far.json",
-    "lansmansgarden-far.json",  # north of the grid, z -3568; cut out of what beyond_edge.py finds in "lansmansgardenhill"
-    "works-west.json",  # the works west of Biskopsgården's (T66)
-    "rya-refinery.json",  # beyond the western edge of the grid, x -5008 (T61)
-    "rya-north.json",  # the yard north of it (T66)
-    "lokattsbacken.json",
-    "guldringen-west.json",
-    "hagen-far-west.json",
-    "hagen-shops.json",
-    "hagen-coast.json",
-    "pavelund-west.json",
-    "onnered-north.json",
-    "onnered-south.json",
-]
-
-
-def lists():
-    """The files of LISTS, and those that western_villas.py writes, one a place: a new place is a new file there, and no line here."""
-    here = pathlib.Path(__file__).resolve().parent
-    return [here / name for name in LISTS] + sorted((here / "far").glob("*-houses.json"))
-
-
 LEAST_WALL = heights.LEAST  # m: how low eaves may be elsewhere
 VILLAS, VILLA = {"savenas", "savenaswest", "utby"}, (36, 160)  # and where a measured house that the map has no word for is one of the villas round it, if it has this many m2: nearly all have a ridge in the photo
 HOUSE = 28  # dm: a villa with lower eaves is a garage or an annexe the map calls a house
@@ -548,31 +516,20 @@ def main(raw, data, only=None):
     def survey(name):
         return raw / (f"city-{name}" if name in GROUNDS else "city-far")
 
-    listed = [{**{k: v for k, v in b.items() if k != "holes"}, "r": b["r"] if isinstance(b["r"][0], list) else [b["r"], *b.get("holes", [])]} for path in lists() for b in json.loads(path.read_text())]
-    if only:
-        old = json.loads((data / "far-houses.json").read_text())["buildings"]
-    if only == "lists":
-        listed_ones = {str(b["r"]) for b in listed}
-        kept = [b for b in old if str(b["r"]) in listed_ones or of_areas(b)]
-        rows, here = {None: [], **{str(b["r"]): [b] for b in kept}}, None
-        for b in listed:  # each where it stood, a new one behind the one before it in its list: the file changes only where a list did
-            if str(b["r"]) in rows:
-                here = str(b["r"])
-                rows[here][0] = b
-            else:
-                rows[here].append(b)
-        found = [b for row in rows.values() for b in row]
-    elif only:
-        mine = [within(b, AREAS[only]) for b in old]
-        at = mine.index(True) if True in mine else len(old)
-        new = read(raw, survey(only), only, AREAS[only])
-        again = {str(b["r"]) for b in new}  # a part of a house on the edge may have its own middle outside
-        first, last = ([b for b, m in part if not m and str(b["r"]) not in again] for part in (list(zip(old, mine))[:at], list(zip(old, mine))[at:]))
-        found = first + new + last
-    else:
-        found = [b for name, area in AREAS.items() for b in read(raw, survey(name), name, area)] + listed
-    lines = ",\n".join(json.dumps(b, separators=(",", ":"), ensure_ascii=False) for b in found)
-    (data / "far-houses.json").write_text(f'{{"buildings":[\n{lines}\n]}}\n', encoding="utf-8")
+    if only != "lists":
+        if only:
+            old = json.loads(far_layers.AREAS.read_text(encoding="utf-8"))["buildings"]
+            mine = [within(b, AREAS[only]) for b in old]
+            at = mine.index(True) if True in mine else len(old)
+            new = read(raw, survey(only), only, AREAS[only])
+            again = {str(b["r"]) for b in new}  # a part of a house on the edge may have its own middle outside
+            first, last = ([b for b, m in part if not m and str(b["r"]) not in again] for part in (list(zip(old, mine))[:at], list(zip(old, mine))[at:]))
+            found = first + new + last
+        else:
+            found = [b for name, area in AREAS.items() for b in read(raw, survey(name), name, area)]
+        lists_have = {str(b["r"]) for b in far_layers.listed()}
+        far_layers.write_areas([b for b in found if str(b["r"]) not in lists_have])
+    found = far_layers.main(data)
     print(f"{len(found)} houses, {sum('e' in b for b in found)} measured, {sum('k' in b for b in found)} roofs")
 
 
