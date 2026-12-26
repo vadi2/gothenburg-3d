@@ -32,7 +32,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... delsjon.json   (Skatås, after beyond_edge.py ... southeast, docs/reference/delsjon.md)
        ... bosgarden.json   (beyond the map's southern edge in Mölndal, docs/reference/bosgarden.md)
        ... kristinedal.json   (beyond the map's corner in Mölndal, docs/reference/kristinedal.md)
-       ... svarte-mosse-sheds.json   (the sheds by the wooden rows of Solvädersbyn, after beyond_edge.py ... farwest, docs/reference/svarte-mosse.md)
+       ... svarte-mosse-sheds.json   (the sheds by the wooden rows of Solvädersbyn, and houses there that stood beside their place; after beyond_edge.py ... farwest, docs/reference/svarte-mosse.md)
 
 A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured;
 g: 1 if it is a guess; rs: form of the roof, if it is not flat; mh: height in dm of the free way under a house that bridges a street; holes: outlines of its yards, the other way round. Or gone: the first corner of an outline of the map with no house there now.
