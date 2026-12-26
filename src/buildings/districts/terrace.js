@@ -79,7 +79,7 @@ export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, 
         else if (p.door) { paint(p.door, F_RAISED, luck(9), GARAGE_DOORS); flat(u0 + 0.35, u1 - 0.35, low(mid), p.h - 0.3, out + 0.02); }
         if (p.roof) { paint(p.roof); slab(r0, r1, p.h, p.h + 0.16, out + 0.25, off && off - 0.25); }
         solid.push([[u0, off], [u1, off], [u1, out], [u0, out]].flatMap(([u, o]) => [ax + ux * u + nx * o, -ay - uy * u + nz * o]));
-      } else if (!shut(mid / L)) {
+      } else if (![u0, mid, u1].some((u) => shut(u / L))) {
         paint(d.white); flat(u0 - 0.09, u1 + 0.09, Math.min(0, g), g + (p.over ? 2.6 : 2.2), 0.04);
         paint(p.door, F_RAISED, luck(n)); flat(u0, u1, Math.min(0, g) + 0.03, g + 2.1, 0.05);
         if (p.glass) pane(u0 + 0.2, u1 - 0.2, g + 0.6, g + 1.9, 1, luck(n), 0.06);
