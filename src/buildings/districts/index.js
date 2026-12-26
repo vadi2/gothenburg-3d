@@ -375,6 +375,8 @@ import * as abyEast from './aby-east.js';
 import * as jarnbrottNorth from './jarnbrott-north.js';
 import * as frolundaTorgEast from './frolunda-torg-east.js';
 import * as jarnbrottVillas from './jarnbrott-villas.js';
+import * as dragspelsgatan from './dragspelsgatan.js';
+import * as tofta from './tofta.js';
 // T61
 import * as hogsboWorks from './hogsbo-works.js';
 import * as ryaDepots from './rya-depots.js';
@@ -491,6 +493,8 @@ const DISTRICTS = [
   jarnbrottNorth,
   frolundaTorgEast,
   jarnbrottVillas,
+  dragspelsgatan,
+  tofta,
   // T61
   hogsboWorks,
   ryaDepots,
