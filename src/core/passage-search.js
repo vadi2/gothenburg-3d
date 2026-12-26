@@ -10,6 +10,7 @@ const NOT_RIDEABLE = new Set(['steps', 'motorway', 'trunk']);
 const NEAR = 1.1;        // a wall closer than this to a centreline would stop the bike on the street
 const NEAR_R = 1;        // ... so the bike may use this much on both sides of the centreline
 const MIN_DEPTH = 0.6;   // shallower overlaps are sloppy outlines, not gateways
+const ON_WALL = 0.15;    // m: the map gives streets and walls to a decimetre, so a point on a wall may lie this far from it
 const CELL = 25;
 
 /**
@@ -104,8 +105,8 @@ export function findPassages(buildings, segments) {
     if (!near.length) return;
     const gates = runs.filter((q) => depth(q.p, rs) >= MIN_DEPTH);
     for (const g of gates) { // a street with a point right on the wall has no crossing to find there
-      g.open0 ||= toWall(g.p[0], g.p[1], rs) < 0.05;
-      g.open1 ||= toWall(g.p[g.p.length - 2], g.p[g.p.length - 1], rs) < 0.05;
+      g.open0 ||= toWall(g.p[0], g.p[1], rs) < ON_WALL;
+      g.open1 ||= toWall(g.p[g.p.length - 2], g.p[g.p.length - 1], rs) < ON_WALL;
     }
     const rr = gates.length ? r : NEAR_R;
     let e = byBuilding.get(buildings[bi]);

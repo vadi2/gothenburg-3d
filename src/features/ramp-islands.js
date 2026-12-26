@@ -1,6 +1,6 @@
 // The kerbed island between the two halves of a street that leads to the ramps of a highway, where only a metre or so is left between them:
 // for example on the bridge at Leråkersmotet and under the railway at Cassiopejagatan. pipeline/road_widths.py (beside_ramps) leaves the room for it.
-import { flatToXZArray } from '../core/geo.js';
+import { distSqToSegment, flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { isRamp, roadWidth } from '../core/road-width.js';
 import { streetY } from '../core/street-height.js';
@@ -12,6 +12,7 @@ const STEP = 1, SHORTEST = 8; // m
 const NARROW = 0.4, WIDE = 2.2; // m between the two halves: with less there is no room, with more it is a verge
 const UNEVEN = 0.15;     // m that the asphalt of the two halves may differ in height, or that it may step
 const TOP = 0.09;        // m above the asphalt: a little lower than the kerbs that street-details.js lays along both halves on the ground
+const INTO = 0.6;        // m that its tips may reach into a road, as in tests/ramp-islands.mjs
 const NOSE = 1.5;        // m over which it narrows at its ends
 const EASE = 5;          // STEPs
 const REACH = 450;       // m
@@ -101,13 +102,21 @@ export function plan(segments, fits = () => true) {
     for (const o of near.at(q.x, q.z)) if (o.s !== p.s && o.s !== other.s && level(o.s) === level(p.s) && Math.abs(off(o, q.x, q.z)) < o.hw + (Math.abs(o.ux * p.ux + o.uz * p.uz) > 0.9 ? -0.5 : 0.5)) return null;
     return q;
   };
+  /** Does it reach into another piece of road there, such as a wider one that begins where its two halves end? */
+  const reachesIn = (q) => near.at(q.x, q.z).some((o) => level(o.s) === level(q.s) && o.hw + q.w / 2 - Math.sqrt(distSqToSegment(q.x, q.z, o.ax, o.az, o.ax + o.ux * o.len, o.az + o.uz * o.len)) > INTO);
+  /** The island of a run, with tips that keep out of the road. */
+  const finished = (run) => {
+    let of = run, done = smooth(of);
+    while (of.length > 3 && (reachesIn(done[0]) || reachesIn(done.at(-1)))) { of = reachesIn(done[0]) ? of.slice(1) : of.slice(0, -1); done = smooth(of); }
+    return done;
+  };
   const lines = joined([...chosen]);
   const seen = new Set();
   for (const line of lines) {
     let run = [], from = 0;
     const end = () => {
       if ((run.length - 1) * STEP >= SHORTEST) {
-        runs.push(smooth(run));
+        runs.push(finished(run));
         for (const q of run) seen.add(`${Math.round(q.x / 2)},${Math.round(q.z / 2)}`); // the other half of the street would lay it again
       }
       run = [];
