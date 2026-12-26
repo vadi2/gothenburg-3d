@@ -24,8 +24,8 @@ Read on 26 December for T60. Sources: the city's survey of the district's herita
 | the church (-2566,5913) | 1964 | red brick | flat |
 | the home for treatment (-2564,6002) | 1967, up a steep slope | dark brown brick | low, tiles of concrete |
 | the villa Fridelund (-2465,6252) | a preschool since 1956 | wood | red, a gable to every side |
-| "Kommandobryggorna", Dragspelsgatan (sixteen, x -2990 to -2720, z 5762 to 6350) | 1961-62, wedges of twelve floors in an arc round car parks | silver, corrugated aluminium; balconies along the south-east and west, only windows to the north | two slopes of grey sheet from a ridge on the skew |
-| Käppen, Pianogatan (-2960 to -2870, z 5840 to 6300) | 1961-62, one bent slab of four floors, 600 m of it | pale | flat, dark felt, a hood over each stair |
+| "Kommandobryggorna", Dragspelsgatan (sixteen, x -2920 to -2710, z 5747 to 6345) | 1961-62, wedges of twelve floors in an arc round car parks | silver, corrugated aluminium; balconies along the south-east and west, only windows to the north | two slopes of grey sheet from a ridge on the skew |
+| Käppen, Pianogatan (x -3021 to -2831, z 5841 to 6349) | 1961-62, one bent slab of four floors, some 800 m of it | pale | flat, dark felt, a hood over each stair |
 | three point blocks, Norra Dragspelsgatan (-2840,6000) | about 2008, eight floors | white | flat, white |
 | Västra Frölunda church (-2690,6495) | 1866, neo-Gothic, the tower to the west, about 40 m to the tip of its spire | granite | slate; the spire copper |
 | the parish hall (-2649,6454) | 1965, longer since the 1980s | dark red brick | flat, edged with copper |

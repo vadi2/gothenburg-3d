@@ -42,7 +42,7 @@ const EXTRAS = [['greenhouse', 0.28], ['shed', 0.2], ['collars', 0.25], ['table'
 const SHIFT = 1.1; // m the collars, 3.3 m long, may stand from the middle: beside the compost and the barrel
 const gravel = GARDEN_GRAVEL.map((ring) => Float64Array.from(ring.flat()));
 
-/** The allotments of Kortedala and of Järnbrott: puts the beds and what stands beside them into the lists of gardens.js. `far` tells it that they stand beyond the city's own terrain. Returns the ground of the plots, for plotGround. */
+/** The allotments of Kortedala, Järnbrott and Tofta: puts the beds and what stands beside them into the lists of gardens.js. `far` tells it that they stand beyond the city's own terrain. Returns the ground of the plots, for plotGround. */
 export function placeFarAllotments(things) {
   const plots = [];
   for (const [[x0, z0], [x1, z1]] of [...PLOT_ROWS, ...JARNBROTT_ROWS, ...TOFTA_ROWS]) {

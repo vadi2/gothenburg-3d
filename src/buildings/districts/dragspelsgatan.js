@@ -1,4 +1,4 @@
-// The sixteen towers of Dragspelsgatan, "Kommandobryggorna", the long bent slab of Pianogatan west of them, "Käppen", and what stands between: x -3000 to -2720, z 5765 to 6400. Outlines, heights and the fold of the roofs: the city's survey
+// The sixteen towers of Dragspelsgatan, "Kommandobryggorna", the long bent slab of Pianogatan west of them, "Käppen", and what stands between: x -3021 to -2710, z 5765 to 6400. Outlines, heights and the fold of the roofs: the city's survey
 // (pipeline/far/dragspelsgatan.json). Walls: the city's survey of the district's heritage (Kulturmiljöunderlag Frölunda), Bebyggelseregistret, and the walls that show in the aerial photos of 2019 to 2025. Guesses: the walls of "Käppen", of the
 // offices and preschools. The first of the towers is in frolunda-torg-east.js. docs/reference/jarnbrott.md
 import { LAMELLA } from '../styles.js';
