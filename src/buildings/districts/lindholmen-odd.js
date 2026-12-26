@@ -25,7 +25,7 @@ export const LOOKS = {
   bendOldest: { style: WOOD, walls: ['#6d2f2a'], roof: 'half_hipped', pitch: 0.8, sheet: '#3a3d40', eaves: 0.4, casements: { frame: '#d9c891', trim: '#d9c891', door: '#5a2b26', leaves: 1, every: 3.4, w: 1.7, h: 1.1, sill: 0.95 } },
   // Up the hill in steps: two floors of white boards over one of pale brown plaster, tall windows with blue-green frames, red sheet on even slopes.
   bendWhite: stair(),
-  bendWhiteTop: stair({ joined: [8, 0.42, 3] }),
+  bendWhiteTop: stair({ joined: undefined, pitch: 0.42 }),
   bendWhiteWing: stair({ hall: 1, foot: 0, roof: 'gabled', joined: undefined, pitch: 0.3 }),
   cuttingOchre: { style: LAMELLA, plain: 1, walls: ['#a08a62'], roof: 'flat', cap: '#6b4f38', deck: ['#565a5c'] },
 };
