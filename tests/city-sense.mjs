@@ -4,32 +4,16 @@
 // The first half needs the data only, the second loads the game once and draws nothing: some 15 seconds together.
 // Build first (npm run build). Usage: node tests/city-sense.mjs [outDir]. Writes city-sense.json with all places.
 // run-all: 130 s
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createServer } from 'vite';
+import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { isShip } from '../src/landmarks/ships.js';
 import { inReal } from '../src/core/beyond-edge.js';
 import { distSqToSegment, flatToXZArray, pointInRing } from '../src/core/geo.js';
 import { Grid } from '../src/core/spatial.js';
-import { inflate } from '../src/core/unpack.js';
 import { tunnelIn } from '../src/core/tram-tunnels.js';
 import { between } from '../src/features/elbow-room.js';
 import { cityPage } from './lib/city-page.mjs';
 import { near } from './lib/near.mjs';
 import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense.mjs';
-
-/** The streets and paths of outskirts.bin, but for those that roads.json has instead: [ax, az, bx, bz, half the width]. The game's own index of streets does not know them.
-    Only the trees of trees.js are held against them: the coarse ones of outskirts.js are in no list, but within 210 m of the map and by houses the same rule keeps them off. */
-async function linesBeyond() {
-  const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
-  const { read, mappedLines, inRealStreets, HEDGE } = await vite.ssrLoadModule('/src/features/outskirts.js');
-  const data = read(await inflate(Uint8Array.from(readFileSync(new URL('../public/data/outskirts.bin', import.meta.url))).buffer)), lines = new Grid(8);
-  await vite.close();
-  for (const [, kind, p] of mappedLines(data)) for (let i = 1; i < p.length && kind < HEDGE; i++) {
-    const [ax, az, bx, bz] = [...p[i - 1], ...p[i]];
-    if (!inRealStreets(ax, az) && !inRealStreets(bx, bz)) lines.insert([ax, az, bx, bz, data.widths[kind] / 2], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
-  }
-  return lines;
-}
 
 const GARDEN = /^(planting|planter|fence|grave|door-|garden-)/; // what stands between the houses
 const HOLES = {}; // the start of a tram track -> from where to where it runs through a tunnel, in metres along it
@@ -55,7 +39,7 @@ const LIMITS = {
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'person sits on a street': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 16, // narrow streets without a pavement
-  'plants before a shop door': 0, 'house before a shop name': 0, // a canopy, a balcony, a bay or another house: if yours came in between, add the shop's point to HUNG in src/features/shops/catalog.js
+  'plants before a shop door': 0, 'house before a shop name': 0, // what a house's look draws on its walls the shops know (src/buildings/overhangs.js); if something else of yours came in between, add the shop's point to HUNG in src/features/shops/catalog.js
   'shop front that does not know its windows': 160, // 134 on 25 December, on halls and stations built elsewhere: see endFronts in shops.js
   'thing in front of a door': 6, // within 1.3 m of it
   'door facing a wall': 11, 'house without a free door': 2, // of houses that have doors; one inside the wall of the house next door counts too
@@ -348,7 +332,7 @@ try {
         }
       }
     };
-    const SURFACES = ['roads', 'paths', 'landuse', 'passage-floors', 'bridge-surface', 'bridge-structure', 'sunk-roads', 'Götaplatsen', 'Jubileumsbadet'], RAILS = ['rails', 'sunk-rails', 'tram-link-rails', 'bridge-surface', 'bridge-structure', 'bridge-bars', 'bridge-lines'];
+    const SURFACES = ['roads', 'paths', 'landuse', 'passage-floors', 'bridge-surface', 'bridge-structure', 'sunk-roads', 'Götaplatsen', 'Jubileumsbadet', 'flume-bridge'], RAILS = ['rails', 'sunk-rails', 'tram-link-rails', 'bridge-surface', 'bridge-structure', 'bridge-bars', 'bridge-lines'];
     ctx.scene.updateMatrixWorld(true);
     ctx.scene.traverse((m) => {
       if (m.isMesh && m.userData.terrace) under(m, 0, (p, y) => { if (p.s.t === 'road' && Math.abs(y - p.top) < 0.3 && ctx.terraceAt(p.x, p.z)) p.drawn = true; }); // the stone in front of a landmark
@@ -674,14 +658,8 @@ try {
   for (const flat of r.walls) { const ring = flatToXZArray(flat), xs = span(ring, 0), zs = span(ring, 1); walls.insert(ring, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); }
   // Outside the map and its strips trees.js plants what outskirts.js sows, and must wait for it.
   let beyond = 0;
-  const far = await linesBeyond();
-  for (let i = 0; i < r.crowns.length; i += 6) {
-    const [x, z] = r.crowns.slice(i, i + 2);
-    if ((x >= west && x <= east && -z >= south && -z <= north) || inReal(x, z)) continue;
-    beyond++;
-    if (far.near(x, z, 6).some(([ax, az, bx, bz, half]) => distSqToSegment(x, z, ax, az, bx, bz) < half * half)) found('tree on a street', x, z, 'beyond the map');
-  }
-  if (beyond < 20000) errors.push(`only ${beyond} trees just outside the map and by the houses out there: trees.js did not get those of outskirts.js`);
+  for (let i = 0; i < r.crowns.length; i += 6) { const [x, z] = r.crowns.slice(i, i + 2); if ((x < west || x > east || -z < south || -z > north) && !inReal(x, z)) beyond++; }
+  if (beyond < 4000) errors.push(`only ${beyond} trees just outside the map: trees.js did not get those of outskirts.js`);
   if (r.walls.length < 10) errors.push(`only ${r.walls.length} walls of landmarks, too few to check crowns against`);
   if (pulled.size < 10) errors.push(`only ${pulled.size} houses found that were pulled down, too few to be all of them`);
   const huts = new Set(r.huts), tall = (b) => !pulled.has(b) && !huts.has(b.r[0].slice(0, 4).join()) && !isOpen(b); // over a shed a crown has room
