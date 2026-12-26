@@ -60,7 +60,7 @@ export async function worksBeyond(ctx, name, { tanks = [], racks = [], lying = [
       await add(Object.assign(mesh, more));
     };
     await put('pipes', (p, to, ground) => { pipes(p, to, ground, racks, posts); for (const row of lying) drumsLying(p, to, ground, row); draw(p, to, ground); domes(p, to, tanks, feet); }, { castShadow: true });
-    await put('rails', (p, to, ground) => { rails(p, to, tanks, feet); fine?.(p, to, ground); }, { userData: { maxDist: DETAIL } });
+    if (tanks.length || fine) await put('rails', (p, to, ground) => { rails(p, to, tanks, feet); fine?.(p, to, ground); }, { userData: { maxDist: DETAIL } });
   }, { standard: true });
 }
 

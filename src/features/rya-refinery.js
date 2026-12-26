@@ -15,7 +15,7 @@ const FRAMES = [
   [-5119, 700, -5107, 754, 14, STEEL], [-5147, 766, -5113, 786, 10, BLUE], [-5218, 754, -5205, 778.5, 12, STEEL], [-5199, 754, -5181.5, 777, 10, STEEL], [-5180, 753, -5161.5, 777, 16, BLUE], [-5247, 762, -5238, 778.5, 8, STEEL],
   // The western part
   [-5349, 620, -5336, 660, 12, STEEL], [-5355, 661, -5333, 675, 8, STEEL], [-5305, 618.5, -5291.5, 660, 14, STEEL], [-5328, 656, -5317, 677, 10, STEEL], [-5303, 676, -5267, 689, 18, STEEL], [-5270.5, 632, -5256, 668.5, 16, BLUE], [-5335.7, 700, -5319, 733, 14, STEEL], [-5335.7, 740, -5319, 768.5, 14, STEEL], [-5278.5, 700, -5251, 728.5, 14, RUST], [-5280, 743, -5262.5, 766, 12, BLUE],
-  [-5298, 802, -5281, 813, 6, STEEL], [-5229, 540, -5219, 580, 14, STEEL], [-5262, 573, -5231, 580, 8, BLUE],
+  [-5397, 503, -5385, 546, 9, STEEL], [-5298, 802, -5281, 813, 6, STEEL], [-5229, 540, -5219, 580, 14, STEEL], [-5262, 573, -5231, 580, 8, BLUE],
 ];
 /** Long decks of air coolers on legs: x0, z0, x1, z1, height of the top, m, the colour above. */
 const DECKS = [
@@ -28,6 +28,7 @@ const COLUMNS = [
   [-5059, 647, 2.5, 28], [-5059, 656, 2, 22], [-5048.5, 713, 1.8, 30], [-5070, 734, 1.8, 22], [-5035.7, 698.5, 1.2, 16], [-5067.5, 717, 2.2, 26],
   [-5190.5, 744.8, 1.3, 14], [-5202.5, 772, 2.4, 16], [-5150, 731, 1.8, 24], [-5150, 744, 2, 26], [-5150.5, 708, 1.8, 22], [-5213.5, 703, 1.5, 20], [-5220, 708, 1, 14], [-5242.2, 661, 1.8, 26],
   [-5339, 678.5, 2.2, 18], [-5338.5, 715, 2, 22], [-5313.8, 737, 1.6, 26], [-5338.5, 756.5, 2.4, 26], [-5325, 789.3, 1.8, 12], [-5322, 784.5, 1.1, 10], [-5253, 733.5, 1.6, 20], [-5284, 751, 1.3, 30],
+  [-5382, 534.5, 2, 9], [-5382.5, 526, 1.8, 9], [-5381, 505.5, 1.8, 7],
 ];
 /** Chimneys: x, z, radius at the foot, at the top, height, m. */
 const CHIMNEYS = [[-5243, 740, 3.6, 2.8, 120], [-5285.7, 725, 1.3, 1.1, 45], [-5287, 767.5, 1.3, 1.1, 45], [-5132, 612, 0.9, 0.8, 38], [-5144.5, 637.8, 0.8, 0.7, 38], [-5103, 633, 0.8, 0.7, 38], [-5020, 651, 0.9, 0.8, 45]];
@@ -40,6 +41,7 @@ const HIGH = [
   { n: 6, apart: 0.7, span: 22, straight: true, at: [[-5311, 661, 7], [-5314.5, 799, 7]] },
   { n: 5, apart: 0.7, span: 22, straight: true, at: [[-5395, 714.7, 6], [-5351.5, 715.5, 6], [-5351, 684, 6], [-5316, 685, 6]] },
   { n: 5, apart: 0.7, span: 22, straight: true, at: [[-5237, 748, 6], [-5161, 749.5, 6]] },
+  { n: 4, apart: 0.7, span: 22, straight: true, at: [[-5388.5, 577, 5], [-5389, 547, 5]] }, { n: 3, apart: 0.7, span: 22, straight: true, at: [[-5384, 521.5, 5], [-5342.5, 522.6, 5]] },
   { n: 4, apart: 0.7, span: 22, straight: true, at: [[-5343, 796.8, 5], [-5262, 799, 5]] },
 ];
 const LOW = [ // the great field goes under the streets, the one beside the fence runs on to the bridge over the track
@@ -61,6 +63,9 @@ const rectOf = ([x0, z0, x1, z1]) => [x0, z0, x1, z0, x1, z1, x0, z1];
 /** Numbers that look random and are the same every time. */
 const dice = (seed) => () => { seed = (Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) + 0x9e3779b9) | 0; return ((seed ^ (seed >>> 13)) >>> 0) / 4294967296; };
 
+/** Stands in for the part of the model that is not being built. */
+const NOTHING = Object.fromEntries(['limb', 'box', 'block', 'cyl', 'lathe', 'add'].map((name) => [name, () => {}]));
+
 export default {
   name: 'rya-refinery',
   order: 13, // as rya-harbour.js
@@ -73,9 +78,9 @@ export default {
         for (const [x, z, r, , h] of CHIMNEYS) solid([...circle(x, z, r, 12)], h);
       },
       draw(p, to, ground) {
-        FRAMES.forEach((one, i) => frame(p, to, ground, one, dice(i * 7919 + 17)));
+        FRAMES.forEach((one, i) => frame(p, NOTHING, to, ground, one, dice(i * 7919 + 17)));
         for (const one of DECKS) deck(p, to, ground, one);
-        COLUMNS.forEach((one, i) => column(p, to, ground, one, i));
+        COLUMNS.forEach((one, i) => column(p, NOTHING, to, ground, one, i));
         for (const [x, z, r0, r1, h] of CHIMNEYS) {
           const y = ground(x, z);
           p.cyl(r1, r0, h + 1, 20, STACK, ...to(x, y + h / 2 - 0.5, z));
@@ -89,21 +94,25 @@ export default {
           for (const [x, z, y] of at) if (y < 10) p.limb(to(x, ground(x, z) - 0.4, z), to(x, ground(x, z) + y, z), 0.2, 0.2, DARK, 4);
         }
       },
+      fine(p, to, ground) {
+        FRAMES.forEach((one, i) => frame(NOTHING, p, to, ground, one, dice(i * 7919 + 17)));
+        COLUMNS.forEach((one, i) => column(NOTHING, p, to, ground, one, i));
+      },
     });
   },
 };
 
-/** Floors on posts, and on them drums, coolers, upright vessels and the pipes from one to the other. */
-function frame(p, to, ground, [x0, z0, x1, z1, h, hex], roll) {
+/** Floors on posts, and on them drums, coolers, upright vessels; `fine` gets the pipes from one to the other, the railings and stairs, which nobody sees from far away. */
+function frame(p, fine, to, ground, [x0, z0, x1, z1, h, hex], roll) {
   const [w, l] = [x1 - x0, z1 - z0], nx = Math.max(1, Math.round(w / 6)), nz = Math.max(1, Math.round(l / 6)), floors = Math.max(1, Math.round(h / 4.5)), y = Math.min(ground(x0, z0), ground(x1, z0), ground(x1, z1), ground(x0, z1));
-  const X = (i) => x0 + (w * i) / nx, Z = (j) => z0 + (l * j) / nz, Y = (k) => y + (h * k) / floors, rod = (a, b, r, c = hex, n = 4) => p.limb(to(...a), to(...b), r, r, c, n);
+  const X = (i) => x0 + (w * i) / nx, Z = (j) => z0 + (l * j) / nz, Y = (k) => y + (h * k) / floors, rod = (a, b, r, c = hex, n = 4) => p.limb(to(...a), to(...b), r, r, c, n), pipe = (a, b, r, c = hex, n = 5) => fine.limb(to(...a), to(...b), r, r, c, n);
   for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) rod([X(i), y - 0.5, Z(j)], [X(i), Y(floors), Z(j)], 0.17);
   for (let k = 1; k <= floors; k++) {
     for (let j = 0; j <= nz; j++) rod([x0, Y(k), Z(j)], [x1, Y(k), Z(j)], 0.15);
     for (let i = 0; i <= nx; i++) rod([X(i), Y(k), z0], [X(i), Y(k), z1], 0.15);
-    for (const [a, b] of [[[x0, z0], [x1, z0]], [[x1, z0], [x1, z1]], [[x1, z1], [x0, z1]], [[x0, z1], [x0, z0]]]) rod([a[0], Y(k) + 1.1, a[1]], [b[0], Y(k) + 1.1, b[1]], 0.05, hex, 3);
+    for (const [a, b] of [[[x0, z0], [x1, z0]], [[x1, z0], [x1, z1]], [[x1, z1], [x0, z1]], [[x0, z1], [x0, z0]]]) pipe([a[0], Y(k) + 1.1, a[1]], [b[0], Y(k) + 1.1, b[1]], 0.05, hex, 3);
   }
-  for (let j = 0; j < nz; j += 2) for (const x of [x0, x1]) rod([x, y, Z(j)], [x, Y(1), Z(j + 1)], 0.1);
+  for (let j = 0; j < nz; j += 2) for (const x of [x0, x1]) pipe([x, y, Z(j)], [x, Y(1), Z(j + 1)], 0.1, hex, 4);
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
     const [ax, az, bx, bz] = [X(i), Z(j), X(i + 1), Z(j + 1)], [mx, mz] = [(ax + bx) / 2, (az + bz) / 2];
     for (let k = 0; k <= floors; k++) {
@@ -111,17 +120,17 @@ function frame(p, to, ground, [x0, z0, x1, z1, h, hex], roll) {
       const what = roll(), floor = Y(k) + (k ? 0.12 : 0), free = h / floors - 0.6, [c1, c2] = roll() < 0.6 ? [SILVER, PALE] : hex === RUST ? [RUST, SILVER] : [STEEL, SILVER];
       if (what < 0.3) { // a drum or a pair of coolers along the frame
         const pair = what < 0.15, r = pair ? 0.45 : 0.6 + roll() * 0.5, half = Math.min(bz - az, 6) * 0.42;
-        for (const s of pair ? [-0.75, 0.75] : [0]) { rod([mx + s, floor + r + 0.35, mz - half], [mx + s, floor + r + 0.35, mz + half], r, c1, 10); for (const e of [-0.6, 0.6]) { const [a, b, c] = to(mx + s, floor + 0.2 + r / 2, mz + e * half); p.box(r * 1.4, 0.4 + r, 0.3, DARK, a, b, c); } }
-      } else if (what < 0.46) { const r = 0.5 + roll() * 0.6, tall = k === floors ? 2 + roll() * 3 : free; rod([mx, floor, mz], [mx, floor + tall, mz], r, c2, 10); p.ball(r, c2, ...to(mx, floor + tall, mz)); }
+        for (const s of pair ? [-0.75, 0.75] : [0]) { rod([mx + s, floor + r + 0.35, mz - half], [mx + s, floor + r + 0.35, mz + half], r, c1, 8); for (const e of [-0.6, 0.6]) { const [a, b, c] = to(mx + s, floor + 0.2 + r / 2, mz + e * half); fine.box(r * 1.4, 0.4 + r, 0.3, DARK, a, b, c); } }
+      } else if (what < 0.46) { const r = 0.5 + roll() * 0.6, tall = k === floors ? 2 + roll() * 3 : free; rod([mx, floor, mz], [mx, floor + tall, mz], r, c2, 8); p.limb(to(mx, floor + tall, mz), to(mx, floor + tall + r * 0.5, mz), r, r * 0.45, c2, 8); }
       else if (what < 0.56) { const [a, b, c] = to(mx, floor + 0.7, mz); p.box((bx - ax) * 0.5, 1.4, (bz - az) * 0.4, c1, a, b, c); }
       const run = roll(), up = floor + 0.5 + roll() * 2.4, r = 0.09 + roll() * 0.13; // a pipe across the bay, and one to the floor above
-      if (run < 0.6) rod([ax, up, az + 0.7 + run * 5], [bx, up, az + 0.7 + run * 5], r, c1, 6);
-      if (run > 0.35) rod([ax + 0.6 + run * 3.5, up, az], [ax + 0.6 + run * 3.5, up, bz], r, c2, 6);
-      if (k < floors && roll() < 0.7) { const [vx, vz] = [ax + roll() * (bx - ax), az + roll() * (bz - az)]; rod([vx, floor, vz], [vx, Y(k + 1) + 0.6, vz], r, c1, 6); }
+      if (run < 0.6) pipe([ax, up, az + 0.7 + run * 5], [bx, up, az + 0.7 + run * 5], r, c1);
+      if (run > 0.35) pipe([ax + 0.6 + run * 3.5, up, az], [ax + 0.6 + run * 3.5, up, bz], r, c2);
+      if (k < floors && roll() < 0.7) { const [vx, vz] = [ax + roll() * (bx - ax), az + roll() * (bz - az)]; pipe([vx, floor, vz], [vx, Y(k + 1) + 0.6, vz], r, c1); }
     }
   }
   const turn = roll() < 0.5 ? x0 - 0.7 : x1 + 0.7; // a ladder stair outside, from floor to floor
-  for (let k = 0; k < floors; k++) { const [a, b] = k % 2 ? [z0 + 5.5, z0 + 0.5] : [z0 + 0.5, z0 + 5.5]; beam(p, to(turn, Y(k), a), to(turn, Y(k + 1), b), 0.8, 0.15, GRATE); }
+  for (let k = 0; k < floors; k++) { const [a, b] = k % 2 ? [z0 + 5.5, z0 + 0.5] : [z0 + 0.5, z0 + 5.5]; beam(fine, to(turn, Y(k), a), to(turn, Y(k + 1), b), 0.8, 0.15, GRATE); }
 }
 
 /** A deck of coolers with fans under it. */
@@ -139,15 +148,15 @@ function deck(p, to, ground, [x0, z0, x1, z1, h, top]) {
 }
 
 /** A column with a round head, platforms up its side and a pipe down from the top. */
-function column(p, to, ground, [x, z, r, h], i) {
+function column(p, fine, to, ground, [x, z, r, h], i) {
   const y = ground(x, z), skin = i % 3 ? SILVER : PALE, turn = i * 2.1, out = (a, q, up) => to(x + Math.cos(a) * q, y + up, z + Math.sin(a) * q);
   p.cyl(r, r, h - r * 0.6 + 0.5, 20, skin, ...to(x, y + (h - r * 0.6 - 0.5) / 2, z));
   p.lathe(Array.from({ length: 6 }, (_, k) => { const a = (k / 5) * (Math.PI / 2); return [Math.max(0, Math.cos(a) * r), Math.sin(a) * r * 0.6]; }), 20, skin, ...to(x, y + h - r * 0.6, z));
   for (let up = 6, k = 0; up < h; up += 6, k++) {
     p.cyl(r + 1.1, r + 1.1, 0.12, 16, GRATE, ...to(x, y + up, z));
-    for (let j = 0; j < 12; j++) p.limb(out((j * Math.PI) / 6, r + 1.05, up + 1.1), out(((j + 1) * Math.PI) / 6, r + 1.05, up + 1.1), 0.04, 0.04, STEEL, 3);
-    for (let j = 0; j < 12; j += 2) p.limb(out((j * Math.PI) / 6, r + 1.05, up), out((j * Math.PI) / 6, r + 1.05, up + 1.1), 0.04, 0.04, STEEL, 3);
+    for (let j = 0; j < 12; j++) fine.limb(out((j * Math.PI) / 6, r + 1.05, up + 1.1), out(((j + 1) * Math.PI) / 6, r + 1.05, up + 1.1), 0.04, 0.04, STEEL, 3);
+    for (let j = 0; j < 12; j += 2) fine.limb(out((j * Math.PI) / 6, r + 1.05, up), out((j * Math.PI) / 6, r + 1.05, up + 1.1), 0.04, 0.04, STEEL, 3);
   }
   p.limb(out(turn, r + 0.5, 0), out(turn, r + 0.5, h - 0.6), 0.28, 0.28, SILVER, 8); p.limb(out(turn, r + 0.5, h - 0.6), out(turn, 0, h - 0.3), 0.28, 0.28, SILVER, 8);
-  for (const s of [-0.2, 0.2]) p.limb(out(turn + 2 + s / r, r + 0.35, 0), out(turn + 2 + s / r, r + 0.35, h), 0.05, 0.05, DARK, 3);
+  for (const s of [-0.2, 0.2]) fine.limb(out(turn + 2 + s / r, r + 0.35, 0), out(turn + 2 + s / r, r + 0.35, h), 0.05, 0.05, DARK, 3);
 }
