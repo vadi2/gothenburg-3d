@@ -32,12 +32,15 @@ AREAS["kortedala"] = (3759, 3330, 4500, 5090)  # the stables and sports halls no
 AREAS["frolunda"] = (-4500, -6750, -4000, -6112)  # the flats, villas and row houses south of the Freja school, and the slabs north-east of them (T70). The ground of outskirts.bin ends at z 6752
 AREAS["frolunda-north"] = (-4280, -6112, -4000, -5995)
 AREAS["tuve"] = (-3250, 3565, -2500, 4004)  # the villas on the hill in Tuve north of the strip "tuvevillas" of beyond_edge.py (T73): the height grid of the city ends at z -3568
+AREAS["tuverows"] = (-2110, 4070, -1890, 4412)  # the rows of steep gables in the wood north-east of that hill (T73)
 SOUTH = {"WEST": 143200, "EAST": 144300, "SOUTH": 6391000, "MIDDLE": 6391900, "NORTH": 6392900}
 GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE": 6401500, "NORTH": 6402400},
            "kortedala": {"WEST": 151600, "EAST": 153600, "SOUTH": 6401800, "MIDDLE": 6403000, "NORTH": 6404400},
            "frolunda": SOUTH, "frolunda-north": SOUTH,
-           "tuve": {"WEST": 144500, "EAST": 145800, "SOUTH": 6402000, "MIDDLE": 6402400, "NORTH": 6403000}}
-SURVEYED = {"tuve"}  # villas whose outlines the map has metres beside their roofs: from_survey() of beyond_edge.py draws them anew
+           "tuve": {"WEST": 144500, "EAST": 145800, "SOUTH": 6402000, "MIDDLE": 6402400, "NORTH": 6403000},
+           "tuverows": {"WEST": 145700, "EAST": 146400, "SOUTH": 6402500, "MIDDLE": 6402800, "NORTH": 6403300}}
+LINKED = {"tuverows"}  # homes joined by flat garages, which the map has and the survey has no roof for: they stay, though smaller than LEAST
+SURVEYED = {"tuve", "tuverows"}  # villas whose outlines the map has metres beside their roofs: from_survey() of beyond_edge.py draws them anew
 CHAIN, ONE_FLOOR = (-2920, 3880, -2640, 4000), 3.4  # m: the houses of one storey east on that hill, joined by their garages, for which the survey has one roof; and how high their eaves are at most. See chain()
 LOWEST = 18  # dm: a garage or shed on the slope there, whose eaves are lower than that above the middle of its ground, is drawn that high
 # Backa north of what backa_far.py lists: Sägengatan, Selma Lagerlöfs torg, the church and the north of Backa Röd (T72), all of it off the height grid
@@ -409,14 +412,24 @@ def read(raw, survey, name, area):
     ours = shapely.box(area[0], area[1], area[2], area[3])
     drawn = [{"r": r, "h": 28, "c": None, "g": 1} for r in ADDED if ours.contains(edge.outline({"r": r}).centroid)]
     mapped = edge.houses(source, area)
+    links = [b for b in mapped if name in LINKED and b.get("c") == "garage"]
+    if links:
+        mapped = [b for b in mapped if b not in links]
+        streets = shapely.union_all(lanes(raw / f"streets-{name}.parquet", area))
+        for b in links:
+            b["d"] = turn(edge.outline(b).centroid, shapely.ops.nearest_points(edge.outline(b).centroid, streets)[1])
     if name in SURVEYED:
-        joined, others = chain(mapped, shapes, survey, lanes(raw / f"streets-{name}.parquet", area))
+        joined, others = chain(mapped, shapes, survey, lanes(raw / f"streets-{name}.parquet", area)) if name == "tuve" else ([], mapped)
         drawn += joined
         mapped = edge.from_survey(others, area, survey, False, joined)
-    found = drawn + [p for b in mapped if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in lean(b, shapes, corners, tree) or across(b, shapes, corners, tree) or parts(b, shapes, corners, tree) for p in homes(p)]
+    found = drawn + [p for b in mapped if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in lean(b, shapes, corners, tree) or across(b, shapes, corners, tree) or parts(b, shapes, corners, tree) for p in homes(p)] + links
     for i, h in heights.measure(found, survey).items():
         found[i].update(h=round(h * 10), e=1)
         found[i].pop("g", None)
+    if links:  # those nobody measured are as high as the others
+        high = round(float(np.median([b["h"] for b in links if "e" in b])))
+        for b in links:
+            b["h"] = b["h"] if "e" in b else high
     low = [b for b in found if "low" in b]
     sea = heights.measure(low, survey, above_sea=True) if low else {}
     for i, b in enumerate(low):
