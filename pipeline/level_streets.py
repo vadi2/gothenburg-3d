@@ -81,6 +81,8 @@ LAWN = 200.0      # m2 off by that much, or it stays
 PLOT = 0.8        # m that the big grid is off at a corner of a house, at least, for the house to get its measured height, however small its yard
 ROUND_IT = (3.0, 6.0)  # m round such a house that get it too, and m beyond that along which it ends
 FOOT = (0.6, 1.5)  # m that the ground may vary outside a wall to be level, and m that a cliff below the house rises above it, at least
+SHED = (3.0, 0.5)  # m of wall up to which a house is a low one, and how much of it the ground may cover: garages are dug into slopes, and the scan, which sees nothing below roofs, draws the hill on to their walls
+DUG = 1.5         # m that the ground there may lie below the scan for that
 LEVEL = (10.0, 0.8)  # m around a place, and m that the scan may vary there: a square or a pitch, and a bump of the grid shows
 BUMP = (0.8, 1.4)  # m that the grid is off on such ground where a street starts to get its measured height, and where it gets it in full; the ground from the first. For a cycle path anywhere
 CAR_PARK = (4.0, 0.6)  # m around a place in a car park, and m that the scan may vary there, or it is no level one
@@ -323,12 +325,19 @@ def crags(head, ground, data, raw, right):
     court = courts(X, Y)
     much = np.maximum(much, court * known)
     grid, houses, tilted, plots = z - off, *(Image.new("1", X.shape[::-1]) for _ in range(3))
+    sheds = []
     for b in json.loads((data / "buildings.json").read_text())["buildings"]:
         q = np.reshape(b["r"][0], (-1, 2)) / 10
         q = np.stack([(q[:, 0] - X[0, 0]) / fine, (Y[0, 0] - q[:, 1]) / fine], axis=1)
         real, was, wrong = (ndi.map_coordinates(a, q.T[::-1], order=1, mode="nearest") for a in (z, grid, off))
         for image, drawn in ((houses, True), (tilted, np.ptp(real) > np.ptp(was) + 1), (plots, np.abs(wrong).max() > PLOT)):
             if drawn: ImageDraw.Draw(image).polygon([tuple(a) for a in q], fill=1, outline=1)
+        if b["h"] / 10 < SHED[0]: sheds.append((real.min() + SHED[1] * b["h"] / 10, [tuple(a) for a in q]))
+    top = Image.new("F", X.shape[::-1], 1e4)  # how high the ground may lie at low houses; where two meet, the lower counts
+    for up, q in sorted(sheds, reverse=True): ImageDraw.Draw(top).polygon(q, fill=up, outline=up)
+    top = np.maximum(ndi.minimum_filter(np.array(top), 3), z - DUG)
+    covers = known & (np.maximum(z, grid) > top + 0.1)
+    off = np.where(covers, np.minimum(z, top) - grid, off)
     far = ndi.gaussian_filter(np.abs(off), 0.8)
     flat = 2 * round(LEVEL[0] / fine) + 1
     level = known & (z > 0.1) & (ndi.maximum_filter(z, flat) - ndi.minimum_filter(z, flat) < LEVEL[1])
@@ -350,7 +359,7 @@ def crags(head, ground, data, raw, right):
         for part in shapely.get_parts(shape):
             q = np.array(part.exterior.coords)
             ImageDraw.Draw(bays).polygon([tuple(a) for a in np.stack([(q[:, 0] - X[0, 0]) / fine, (Y[0, 0] - q[:, 1]) / fine], axis=1)], fill=1)
-    plots = np.array(plots) | large(np.array(bays) & known & (ndi.maximum_filter(z, 3) - ndi.minimum_filter(z, 3) < CAR_PARK[1]) & (np.abs(off) > BAYS[0]), SQUARE)
+    plots = np.array(plots) | covers | large(np.array(bays) & known & (ndi.maximum_filter(z, 3) - ndi.minimum_filter(z, 3) < CAR_PARK[1]) & (np.abs(off) > BAYS[0]), SQUARE)
     yard = np.maximum(yard, smooth(1 - (ndi.distance_transform_edt(~plots) * fine - ROUND_IT[0]) / ROUND_IT[1])) * inner
     most = np.where(np.array(tilted), GENTLY, CLIMB)
     return c0, r0, np.where(much > 0.02, much, 0), np.where(yard > 0.02, yard, 0), np.clip(off, -most, most), np.where((court > 0) | ndi.binary_dilation(level, iterations=2), FINE, COARSE), np.array(houses)
