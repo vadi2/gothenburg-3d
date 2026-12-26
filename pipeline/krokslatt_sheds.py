@@ -19,7 +19,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... pavelund.json   (Påvelund by the edge of the map, docs/reference/pavelund.md)
        ... hagen-edge.json   (the last of Hagen before the height grid ends, docs/reference/hagen.md)
        ... kalltorp-sheds.json, kalltorp-canopies.json   (docs/reference/kalltorp.md)
-       ... harlanda-sheds.json, harlanda-canopies.json   (docs/reference/harlanda.md)
+       ... harlanda-sheds.json, harlanda-canopies.json, harlanda-annexes.json   (docs/reference/harlanda.md)
        ... anggarden-canopies.json   (open roofs in Änggården, docs/reference/anggarden.md)
        ... toltorp-west.json, toltorp-east.json   (the halves of Toltorp, docs/reference/toltorp.md)
        ... toltorp-edge.json, toltorp-south-edge.json, toltorp-far-villas.json   (Toltorp beyond the southern edge, the same document)
