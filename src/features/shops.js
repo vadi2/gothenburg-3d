@@ -32,6 +32,7 @@ import { likeMesh } from '../core/warm-programs.js';
 import { CAST_LIGHT, HANDED_OVER, HANDOVER, lightFromAbove } from '../core/ground-light.js';
 
 const BANK = 1, ROCK = 1.2;  // metres; the ground before a shop rises no more than this over its threshold, and falls no deeper within 5 m
+const YARD = 6000;           // square metres looked through for a way out; the largest closed yard with a front on it has about 4400
 const DOOR = 2.6;          // metres; a shop keeps this far from a door that is on the map: some walls draw it in the middle of the nearest bay
 const TILE = 200;          // metres; one mesh per tile
 const DETAIL = 240;        // metres; beyond this only windows, signs and awnings are drawn, without shadows
@@ -51,7 +52,7 @@ const VILLAS = new Set(['detached', 'semidetached_house', 'terrace', 'house', 'b
 // What the list of places has inside these gets no shop, here or next door: firms run from home (`house` also stands for old town houses with shops), cafés and copy rooms of a faculty.
 const WITHIN = new Set(['detached', 'semidetached_house', 'terrace', 'religious', 'university', 'college', 'library']);
 const SIGHTS = new Set(['historic_site', 'christian_place_of_worship']);
-const OWN_FRONT = new Set(['shops', 'arches', 'stonearches', 'arcade', 'portal', 'banded', 'panelled', 'twotone']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
+const OWN_FRONT = new Set(['shops', 'arches', 'stonearches', 'arcade', 'portal', 'banded', 'panelled', 'twotone', 'railway', 'flamman']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
 const BARE = new Set(['oceanen', 'yardEnd', 'lorensLow', 'margarineYard', 'bangatanPainted', 'stureFlats', 'stureFlatsWest', 'stureFlatsMiddle', 'stureFlatsEast', 'kronFlats', 'fairHall', 'pinkHouse', ...Object.keys(TOWN_HOUSES)]); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
 // Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
 const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
@@ -63,6 +64,7 @@ const shutAt = ([closes, opens], hour) => {
   return Math.max(0, Math.min(1, h - open, 24 - h));
 };
 const BACK_STREETS = new Set(['service', 'footway', 'path', 'cycleway', 'track', 'steps']);
+const WALKED = (g) => g.level >= 0 && g.cls !== 'motorway' && g.cls !== 'trunk'; // where a customer can come from
 const DRIVEN = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']);
 
 // A window fragment follows the eye ray into a room 3.2 m deep. Units are metres, x runs along the drawing, z inwards.
@@ -554,7 +556,7 @@ function* lonelySights(places, buildings, wanted) {
 
 /** Match every shop-like place to a free, street-facing stretch of the nearest facade. Yields between places; returns the shops. */
 function* placeShops(ctx, places, buildings, segments, runsOf) {
-  const wanted = [];
+  const wanted = [], yards = new Map();
   for (let i = 0; i < places.length; i++) {
     const [px, py, cat] = places[i];
     const known = KNOWN[px + ',' + py], type = known?.type ?? typeFor(cat, hash01('t' + i));
@@ -651,7 +653,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     let best = null, bc = Infinity, looked = 0;
     for (const [d, s, e] of near) {
       if (d >= bc || looked >= 6) break;
-      s.street ??= streetSide(ctx, s, e);
+      s.street ??= streetSide(ctx, s, e, yards);
       if (!s.street.ok || corner(s)) { s.taken = true; continue; }
       looked++;
       const cost = d + s.street.penalty;
@@ -679,7 +681,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
           s.asked = true; // one roll of the dice per facade, however many street points see it
           const key = Math.round(s.x * 10) + ',' + Math.round(s.z * 10);
           if (hash01(key) > share) continue;
-          s.street ??= streetSide(ctx, s, e);
+          s.street ??= streetSide(ctx, s, e, yards);
           if (!s.street.ok || s.street.tight || corner(s)) continue;
           let m = Math.floor(hash01('m' + key) * mix.length);
           for (let t = 0; t < mix.length && sameNextDoor(s, mix[m]); t++) m = (m + 1) % mix.length;
@@ -852,8 +854,27 @@ function eavesOf(ctx, b) {
   return base + Math.max(h - Math.min(1.44 * area / perim, 5), h / 2);
 }
 
+/** Can customers walk from here to a street or path? Not out of a yard with houses all around it. `known`: every half metre looked at before, so the next front on the same yard is quick. */
+function reaches(ctx, x, z, r, known) {
+  const n = Math.ceil(Math.hypot(r.x - x, r.z - z) * 2);
+  let clear = true;
+  for (let i = 1; i < n && clear; i++) clear = !ctx.blockedAt(x + (r.x - x) * i / n, z + (r.z - z) * i / n);
+  if (clear) return true;
+  const cells = [], seen = new Set(), key = (i, j) => i * 32768 + j;
+  const add = (i, j) => { if (!seen.has(key(i, j)) && !ctx.blockedAt(i / 2, j / 2)) { seen.add(key(i, j)); cells.push([i, j]); } };
+  for (const i of [Math.floor(x * 2), Math.ceil(x * 2)]) for (const j of [Math.floor(z * 2), Math.ceil(z * 2)]) add(i, j);
+  let out;
+  for (let k = 0; k < cells.length && out === undefined; k++) {
+    const [i, j] = cells[k];
+    out = known.get(key(i, j)) ?? (cells.length > YARD * 4 || ctx.nearestRoad(i / 2, j / 2, 0.8, WALKED) ? true : undefined);
+    add(i + 1, j); add(i - 1, j); add(i, j + 1); add(i, j - 1);
+  }
+  for (const c of seen) known.set(c, !!out);
+  return !!out;
+}
+
 /** Is there fairly level open space and a street in front of this slot? Also fills in its height. */
-function streetSide(ctx, s, e) {
+function streetSide(ctx, s, e, yards) {
   const hx = s.nz * s.w / 2, hz = -s.nx * s.w / 2;
   const ha = ctx.heightAt(s.x - hx + s.nx, s.z - hz + s.nz), hb = ctx.heightAt(s.x + hx + s.nx, s.z + hz + s.nz);
   s.y = Math.max(ha, hb); s.drop = Math.abs(ha - hb); s.lean = hb - ha;
@@ -871,8 +892,8 @@ function streetSide(ctx, s, e) {
   const deep = s.back ?? 0;
   for (const [k, d] of [[0, 2.2], [0, deep + 0.3], [0, deep + 0.7], [1, deep + 0.7], [-1, deep + 0.7]]) // the second: another house right against the wall; the third: a ramp to the house door
     if (ctx.blockedAt(s.x + s.nx * d + ox * k, s.z + s.nz * d + oz * k)) return { ok: false };
-  const r = ctx.nearestRoad(s.x + s.nx * 2, s.z + s.nz * 2, 18, (g) => g.level >= 0 && g.cls !== 'motorway' && g.cls !== 'trunk');
-  if (!r) return { ok: false };
+  const r = ctx.nearestRoad(s.x + s.nx * 2, s.z + s.nz * 2, 18, (g) => g.level >= 0);
+  if (!r || r.seg.cls === 'motorway' || r.seg.cls === 'trunk') return { ok: false }; // nor beside its lanes, where Älvsborgsbron's tower stands
   const depth = (r.x - s.x) * s.nx + (r.z - s.z) * s.nz;
   if (depth < 0) return { ok: false };
   const back = BACK_STREETS.has(r.seg.cls) && !r.seg.name;
@@ -882,6 +903,7 @@ function streetSide(ctx, s, e) {
     const up = ctx.heightAt(s.x + s.nx * d, s.z + s.nz * d, s.y) - s.y; // not that of a bridge overhead
     if (up > BANK || (up < -ROCK && d <= 5)) return { ok: false };
   }
+  if (!reaches(ctx, s.x + s.nx * 2.2, s.z + s.nz * 2.2, r, yards)) return { ok: false };
   const cars = ctx.nearestRoad(s.x + s.nx * 0.3, s.z + s.nz * 0.3, 8, (g) => DRIVEN.has(g.cls) && !g.bridge);
   const tight = !!cars && cars.dist < cars.seg.width / 2 - 0.3; // no pavement: whoever leaves the shop stands in the traffic
   return { ok: true, calm, tight, penalty: r.dist * 0.4 + (back ? 9 : 0) + (tight ? 40 : 0), room: r.dist + 2 - lane };

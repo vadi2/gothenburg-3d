@@ -2,6 +2,7 @@ import { sculpt } from './sculpt.mjs';
 export { karl, mask } from './karl.mjs';
 export { wrestlers } from './wrestlers.mjs';
 export { rohssHope, rohssWatch, rohssMourn } from './rohss.mjs';
+export { engineer, eagle } from './ericsson.mjs';
 
 // The city's bronzes. The two figures are 1.8 units tall, feet at y = 0, facing +z (their right hand is at -x).
 // Heads and hands need finer detail than bodies, so each figure is a few overlapping skins.

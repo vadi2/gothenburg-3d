@@ -1,0 +1,59 @@
+"""Drives, forecourts and patios round the homes of a place beyond the height grid (pipeline/far/<place>.json), read off five of the city's aerial photos by garden_paving.py: src/yards/far/<place>-paving.js, which far-yards.js lays on the ground there (T56).
+
+Usage: python3 -I pipeline/far_paving.py RAW_DIR DATA_DIR PLACE [PLACE ...]    (after far_houses.py; needs what garden_paving.py needs; the photos go to RAW_DIR/orto-<year>, some 25 MB for a square kilometre; a minute or two)
+Source: Ortofoto 2017 to 2025 by Göteborgs Stad, CC0: nothing beyond the city's limits.
+garden-paving.json is not for this: garden-paving.js lays it on the height grid, which ends there. Asphalt becomes YARDS, slabs PAVED; which of the two is a guess from the tone and the size. Look at the result over the photo: worn lawn, rock and bare earth can be in it. A spot in pipeline/far/<place>.json, "bare": [[x, z], ...], takes a piece out.
+Four more keys there, all optional: "drives": [[x0, z0, x1, z1], ...], where to look, if not in all "boxes" (works have yards traced by hand); "asphalt": [[x, z], ...], a spot in a piece that is asphalt, though its tone says slabs; "street" and "slabs": other values for STREET and SLABS.
+"""
+import json, pathlib, sys, tempfile
+
+import numpy as np
+import shapely
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
+import far_layers
+import garden_paving
+
+
+SLABS, STREET = "#8b867e", 250  # their colour; m2: a piece larger than this is a lane or a yard for all, of asphalt
+
+
+def whole(p):
+    """The polygon in pieces without holes, for a layer that knows none: cut through the middle of each hole."""
+    if not p.interiors:
+        return [p]
+    x, (x0, y0, x1, y1) = p.interiors[0].centroid.x, p.bounds
+    halves = [q for box in (shapely.box(x0, y0, x, y1), shapely.box(x, y0, x1, y1)) for q in getattr(p.intersection(box), "geoms", [p.intersection(box)])]
+    return [r for q in halves if q.area > 1 for r in whole(q)]
+
+
+def main(raw, data, *places):
+    raw, data = pathlib.Path(raw).resolve(), pathlib.Path(data).resolve()
+    far_layers.main(data)
+    for place in places:
+        asked = json.loads((HERE / "far" / f"{place}.json").read_text())
+        area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in asked.get("drives", asked["boxes"])])
+        garden_paving.outlines = lambda: {place: area}
+        garden_paving.DISTRICTS, garden_paving.PART, garden_paving.BARE = [place], {}, asked.get("bare") or [(0, 0)]
+        with tempfile.TemporaryDirectory() as folder:  # the same layers, but with the houses out there
+            there = pathlib.Path(folder)
+            for name in ("roads.json", "car-parks.json", "landuse.json", "rocks.json", "trees.json", "outskirts.bin"):
+                (there / name).symlink_to(data / name)
+            (there / "buildings.json").symlink_to(data / "far-houses.json")
+            garden_paving.main(raw, there)
+            paved = json.loads((there / "garden-paving.json").read_text())["paved"]
+        ring = lambda c: [[round(x, 1), round(-y, 1)] for x, y in list(c.coords)[:-1]]
+        points = lambda r: np.array(r).reshape(-1, 2) / 10
+        pieces = [(kind, shapely.Polygon(points(outer), [points(h) for h in holes])) for kind, outer, *holes in paved]
+        street, colour, spots = asked.get("street", STREET), asked.get("slabs", SLABS), shapely.MultiPoint([(x, -z) for x, z in asked.get("asphalt", [])])
+        black = [kind == 0 or p.area > street or p.intersects(spots) for kind, p in pieces]
+        asphalt, slabs = [p for (_, p), b in zip(pieces, black) if b], [p for (_, p), b in zip(pieces, black) if not b]
+        lists = {"YARDS": [[ring(c) for c in (p.exterior, *p.interiors)] for p in asphalt], "PAVED": [[colour, ring(q.exterior)] for p in slabs for q in whole(p)]}
+        lists = [f"export const {name} = [\n" + "".join(f"  {json.dumps(row, separators=(',', ':')).replace('.0,', ',').replace('.0]', ']')},\n" for row in rows) + "];\n" for name, rows in lists.items()]
+        head = f"// Drives and patios of {place}, read off the city's aerial photos of 2017 to 2025 (CC0) by pipeline/far_paving.py, which writes this file: asphalt, then slabs. m, x east and z south.\n"
+        (HERE.parent / "src/yards/far" / f"{place}-paving.js").write_text(head + "".join(lists))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])
