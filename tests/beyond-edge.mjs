@@ -14,6 +14,7 @@ const vite = await createServer({ server: { middlewareMode: true, ws: false }, o
 const { read, takenAt, cityEnds, groundDrawn, streetGeometries, ringGeometry, waterBeyond } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
 const { narrow } = await vite.ssrLoadModule('/src/features/water.js');
+const { lower } = await vite.ssrLoadModule('/src/features/terrain-drape.js');
 const { sections, level, RAILS } = await vite.ssrLoadModule('/src/features/beyond-rails.js');
 
 let bad = 0;
@@ -58,6 +59,13 @@ const { drawnAt: ground } = groundDrawn(inner, ring); // as the game asks for it
   }
   check(spots.length > 700 && !covered.size, `beyond the height grid the ground is open over the river: ${covered.size} of ${spots.length} places covered ${[...covered].slice(0, 5).join(' ')}`);
   check(beside.length > 100 && beside.every((s) => dry.has(`${s}`)), `and there is ground right beside it, at ${dry.size} of ${new Set(beside.map(String)).size} places ${beside.filter((s) => !dry.has(`${s}`)).slice(0, 5).join(' ')}`);
+  // The water itself: level out there and on the wide river, on the height it has in the harbour.
+  const places = far.flatMap(([r]) => Array.from({ length: r.length / 2 }, (_, k) => [r[2 * k], 0, r[2 * k + 1]])), heights = (still) => {
+    const some = places.filter(([x, , z]) => !still || !onGrid(inner, x, z)), position = some.flat();
+    lower({ position, color: some.flatMap(() => [still, 0, 1]) }, inner);
+    return position.filter((_, k) => k % 3 === 1);
+  };
+  check(places.length > 400 && [...heights(0), ...heights(0.6)].every((y) => Math.abs(y + 1.55) < 1e-6), `the river is level at the ${places.length} corners of its outline`);
   check(banks > 500 && !folded, `banks go down from it into the water: ${banks} triangles, ${folded} that face down`);
 }
 
