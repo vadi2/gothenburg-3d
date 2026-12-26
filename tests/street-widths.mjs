@@ -2,6 +2,7 @@
 // street changes its width in a square step where nothing joins it, none that is wider than usual runs into a house, and the lines
 // and the traffic agree about the lanes. No browser, a second. Usage: node tests/street-widths.mjs
 import { driveAt, laneCount, linesOf, ROAD_WIDTH, roadWidth, wornLanes } from '../src/core/road-width.js';
+import { E6, STREETS } from '../src/core/beyond-edge.js';
 import { OPEN_CLASSES } from '../src/core/passage-search.js';
 import { paverStreet, stoneStreet } from '../src/core/street-stone.js';
 import { EXTENT } from '../src/ui/map/kinds.js';
@@ -31,6 +32,10 @@ for (const [key, least] of [['w', 300], ['ln', 75]]) { const l = km(streets.filt
 { // Where the houses go on beyond the old edge of the map, the streets do too (pipeline/beyond_edge_streets.py). 12.9 and 9.6 km on 25 December
   const beyond = (s, x = s.p[0] / 10, z = -s.p[1] / 10) => (x > EXTENT.maxx + 1 ? 'east' : x < EXTENT.minx - 1 || z > EXTENT.maxz + 1 ? 'south-west' : '');
   for (const [where, least] of [['east', 10], ['south-west', 7]]) { const l = km(streets.filter((s) => beyond(s) === where)); check(`streets beyond the edge in the ${where}`, l >= least, `${l.toFixed(1)} km, at least ${least}`); }
+  // outskirts.js leaves these strips to the real streets: without them the ground is bare there. 1.1 km in the smallest, 68 round the E6 on 26 December
+  const within = ([x0, z0, x1, z1]) => km(segments.filter((s) => { const x = s.p[0] / 10, z = -s.p[1] / 10; return s.t === 'road' && x >= x0 && x <= x1 && z >= z0 && z <= z1; }));
+  const bare = STREETS.filter((area) => within(area) < (area === E6 ? 55 : 0.9));
+  check('every strip that has real streets only has them', !bare.length, bare.map((area) => `${area}: ${within(area).toFixed(1)} km`).join('; '));
 }
 
 const bays = segments.filter((s) => s.c === 'layby'), LAY_BYS = 220; // 276 on 25 December
@@ -47,6 +52,10 @@ for (const [k, [a, b, more]] of ends) {
 check('square steps of more than 2 m in the kerb', steps.length <= STEPS, `${steps.length}, at most ${STEPS}: ${steps.join('; ')}`);
 
 const city = openCity({ buildings: readLayer('buildings').buildings, segments, water: readLayer('water').water }), hits = new Map();
+{ // Gateways (src/core/passage-search.js): 1,291 streets through houses on 26 December.
+  const runs = [...city.passages.values()].flatMap((e) => e.runs), stilla = runs.filter(({ p }) => Math.hypot(p[0] + 2870, p[1] - 2535) < 15);
+  check('streets through houses have gateways', runs.length >= 1200 && stilla.length > 0 && stilla.every((r) => r.open0 && r.open1), `${runs.length}, at least 1200; ${stilla.length} by Stilla gatan, open at both ends`);
+}
 for (const s of [...streets, ...bays]) {
   if (s.br || s.lv || !(s.w / 10 > (ROAD_WIDTH[s.c] ?? 0))) continue;
   for (let i = 0; i + 3 < s.p.length; i += 2) {

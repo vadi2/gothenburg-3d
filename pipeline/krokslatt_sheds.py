@@ -14,6 +14,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... hagen-church.json   (Hagen's hill, church and school, docs/reference/hagen.md)
        ... nya-varvet.json   (the old naval station and the villas round it, docs/reference/nya-varvet.md)
        ... nya-varvet-east.json   (the middle of Långa längan and its eastern wing, same page)
+       ... nya-varvet-quays.json   (what stands by its quays, north of those, same page)
        ... bracke-villas.json   (Bräcke beyond the old western edge of the map, docs/reference/bracke-villas.md)
        ... pavelund.json   (Påvelund by the edge of the map, docs/reference/pavelund.md)
        ... hagen-edge.json   (the last of Hagen before the height grid ends, docs/reference/hagen.md)
