@@ -537,7 +537,15 @@ def main(raw, data, only=None):
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
     if only == "lists":
         mine = {str(b["r"]) for b in listed}
-        found = [b for b in old if str(b["r"]) not in mine and (edge.outline(b).centroid.y > 0 or any(within(b, area) for area in AREAS.values()))] + listed  # those lie far south of all AREAS but Frölunda's, and houses reach a little over their edges
+        kept = [b for b in old if str(b["r"]) in mine or (edge.outline(b).centroid.y > 0 or any(within(b, area) for area in AREAS.values()))]  # those lie far south of all AREAS but Frölunda's, and houses reach a little over their edges
+        rows, here = {None: [], **{str(b["r"]): [b] for b in kept}}, None
+        for b in listed:  # each where it stood, a new one behind the one before it in its list: the file changes only where a list did
+            if str(b["r"]) in rows:
+                here = str(b["r"])
+                rows[here][0] = b
+            else:
+                rows[here].append(b)
+        found = [b for row in rows.values() for b in row]
     elif only:
         mine = [within(b, AREAS[only]) for b in old]
         at = mine.index(True) if True in mine else len(old)
