@@ -90,7 +90,7 @@ export function createFloor(ctx, isWalk) {
     },
     /** How far the surface at x,z lies above ctx.heightAt(x, z) = h. */
     above(x, z, h) {
-      if (ctx.groundAt && h > ctx.groundAt(x, z) + 0.01) return 0; // on the deck of a bridge
+      if (ctx.groundAt && h > ctx.groundAt(x, z) + 0.01) return ctx.platformAt?.(x, z, h) || 0; // on the deck of a bridge
       if ((ctx.bridges?.poolAt(x, z) ?? null) !== null) return 0; // on a pontoon of the harbour pool
       const platform = ctx.platformAt?.(x, z); // tram-platforms.js
       if (platform) return platform;
