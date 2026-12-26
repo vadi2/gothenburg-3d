@@ -28,7 +28,7 @@ jobs:
       github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
       && contains(github.event.pull_request.body, format(' passed on {0},', github.event.pull_request.head.sha))
     runs-on: ubuntu-latest
-    timeout-minutes: 25 # usually 3: more only if smoke fails and runs once more
+    timeout-minutes: 32 # usually 3: more only if smoke fails and runs once more, or for changed tests
     steps:
       - uses: actions/checkout@v6
         with:
@@ -44,6 +44,9 @@ jobs:
           npm install -g "playwright@$PLAYWRIGHT_VERSION"
           playwright install --only-shell chromium
       - run: node tests/run-all.mjs --only=smoke,types
+      # Trial since 26 December, to be taken out again unless it helps: issue 2014
+      - name: Tests that this pull request adds or changes, if they are short
+        run: node tests/run-all.mjs --changed
       - name: Upload screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
