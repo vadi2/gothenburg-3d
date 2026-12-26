@@ -366,7 +366,7 @@ export const extruder = {
           if (door && office) {
             door = Math.min(Math.max(door, 2), bays - 1, 62);
             const m = (door - 0.5) / bays, w = (L / bays) * span * 0.5, ch = Math.min(2.72, (eaves / floors) * 0.92 + 0.09);
-            canopies.push(ax + dx * m, base + ch - sink, -ay - dy * m, dx / L, dy / L, w + 0.25, 0, 1, 0.055, 0.06, 0.065);
+            if (!blind) canopies.push(ax + dx * m, base + ch - sink, -ay - dy * m, dx / L, dy / L, w + 0.25, 0, 1, 0.055, 0.06, 0.065);
           }
           if ((door || lowDoors.length) && !ri && !wells) sunny.doors[i] = door || lowDoors[0] + 1;
           if (door && ri === 1) (sunny.within ??= {})[i] = door; // round a yard
@@ -387,7 +387,7 @@ export const extruder = {
           const levelDoor = (m, rise) => !!look?.level && !ri && !mh && ramp(t, ctx, ax + dx * m, -ay - dy * m, base + 0.02, rise, dx / L, -dy / L, m * L, (1 - m) * L, ramps);
           if (door && style !== INDUSTRY) {
             const m = (door - 0.5) / bays, rise = -soil(door - 1) - sink;
-            if (!levelDoor(m, rise) && rise > 0.12 && !look?.casements?.canopy) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
+            if (!blind && !levelDoor(m, rise) && rise > 0.12 && !look?.casements?.canopy) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
           const gable = (style === LAMELLA || fire || blind) && !mh && [0.25, 0.5, 0.75].some((m) => upAt(ax + dx * m, ay + dy * m, 0) > 0.3); // goes on above the eaves: a moulding there would run right across it
           const storeysHere = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : Math.min(floors, SOBER - 1) + (look?.tight || lived ? TIGHT : 0) + (style !== PLAIN && (gable || look?.pairs || look?.sober || look?.terrace || look?.tip) ? SOBER : 0), inward = ri ? !!look?.well : court?.includes(i),

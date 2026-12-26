@@ -540,15 +540,15 @@ try {
       });
     }
     // Grass that nobody mows grows on natural banks and slopes beside highways. It is only drawn round the bike: look at three highways where it
-    // once grew out of the paving too, at the bank by (1427, 486), and at Stampgatan, a paved street by the canal that need not have any.
-    for (const [x, z, any] of [[740, -916], [-2362, 1043], [1739, -1605], [1427, 486], [880, -50, true]]) {
+    // once grew out of the paving too, at the pavements of Klippan beside Oscarsleden, at the bank by (1427, 486), and at Stampgatan, a paved street by the canal that need not have any.
+    for (const [x, z, any] of [[740, -916], [-2362, 1043], [1739, -1605], [-3278, 1812], [1427, 486], [880, -50, true]]) {
       const grass = ctx.scene.getObjectByName('tall-grass'), a = grass.instanceMatrix.array;
       grass.count = 0; // what was drawn at the place before
       window.__game.land(x, z);
       for (let k = 0; k < 80; k++) { ctx._update(0.05); if (k % 8 === 0) await new Promise((q) => { setTimeout(q, 0); }); } // a few blocks of it per frame
       const count = grass.visible ? grass.count : 0;
       if (!count && !any) list.push(['place without its tall grass', x, z]);
-      for (let k = 0; k < count * 16; k += 16) if (ctx.terrain.pavedAt(a[k + 12], a[k + 14]) >= 0.35) list.push(['tall grass on paving', a[k + 12], a[k + 14]]);
+      for (let k = 0; k < count * 16; k += 16) if (ctx.terrain.pavedAt(a[k + 12], a[k + 14]) >= 0.35 || ctx.streetDetails.pavedAt(a[k + 12], a[k + 14]) > 0) list.push(['tall grass on paving', a[k + 12], a[k + 14]]);
     }
     // The lines people walk along: 8 m or more lengthways inside a carriageway, more than 1 m in from its edge. Crossings are fine.
     const KERBED = ['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby'], walkways = ctx.walkways ?? [];
