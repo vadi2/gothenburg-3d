@@ -17,26 +17,32 @@ const SLAB = [
 /** The tower's own slab is longer than what the photo shows of it: behind the tree the pattern begins again. */
 const more = (pattern, from, to) => pattern.map(([win, grey]) => [[...win, ...win.map(([u, w]) => [u + from, w])].filter(([u, w]) => u + w < to), [...grey, ...grey.map(([a, b]) => [a + from, Math.min(b + from, to)]).filter(([a, b]) => a < b)]]);
 
+/** One floor of panels between the heights y0 and y1, `from` to `to` metres along the wall. */
+function storey([windows, greys], y0, y1, from, to) {
+  const parts = [], panel = (board, a, b) => { if (b > Math.max(a, from)) parts.push({ board, raised: 1, u: Math.max(a, from), w: b - Math.max(a, from), y: [y0, y1] }); };
+  let u = 0;
+  for (const [a, b] of [...greys, [to, to]]) { panel(RED, u, a); panel(GREY, a, b); u = b; }
+  for (const [at, w] of windows) if (at >= from) parts.push({ win: w > 1.3 ? 2 : 1, u: at, w, y: [y0 + 0.5, y0 + 2.4] });
+  return parts;
+}
+
 /** One wall of `floors` storeys over a ground floor `foot` metres high, `wide` metres of it. */
 function chequer(pattern, wide, foot, floors) {
-  const parts = [{ board: GROUND, u: 0, w: wide, y: [-9, foot] }, { door: DOOR, u: 5, w: 1.1, over: 1 }];
+  const parts = [{ board: GROUND, u: 0, w: wide, y: [-9, foot] }, ...[5, 28.5].filter((u) => u < wide - 5).map((u) => ({ door: DOOR, u, w: 1.1, over: 1 }))];
   for (let u = 8; u < wide - 2; u += 4.5) parts.push({ win: 2, u, w: 1.6, y: [0.9, 2.3] });
-  for (let f = 0; f < floors; f++) {
-    const [windows, greys] = pattern[f % pattern.length], y0 = foot + f * STOREY, y1 = y0 + STOREY;
-    let u = 0;
-    for (const [from, to] of [...greys, [wide, wide]]) {
-      if (from > u) parts.push({ board: RED, raised: 1, u, w: from - u, y: [y0, y1] });
-      if (to > from) parts.push({ board: GREY, raised: 1, u: from, w: to - from, y: [y0, y1] });
-      u = to;
-    }
-    for (const [at, w] of windows) parts.push({ win: w > 1.3 ? 2 : 1, u: at, w, y: [y0 + 0.5, y0 + 2.4] });
-  }
+  for (let f = 0; f < floors; f++) parts.push(...storey(pattern[f % pattern.length], foot + f * STOREY, foot + (f + 1) * STOREY, 0, wide));
   return { to: N, parts };
 }
 
 const facing = (unit, ...fronts) => ({ unit, white: FRAME, alike: 1, fronts });
 /** The north wall of a slab `h` metres high. */
 export const chequered = (h) => { const floors = Math.floor((h - 3) / STOREY); return facing(22, chequer(SLAB, 22, h - floors * STOREY, floors)); };
+/** The same on a slab whose end towards the dock, `long` metres of it, goes on to the height `top`. `line`: the wall from its left end to its right one, [x, z, x, z]. */
+export function chequeredStep([x0, z0, x1, z1], h, long, top) {
+  const wide = Math.hypot(x1 - x0, z1 - z0), floors = Math.floor((h - 3) / STOREY), pattern = more(SLAB, 22, wide), up = Math.round((top - h) / STOREY), rise = (top - h) / up;
+  const upper = Array.from({ length: up }, (_, i) => storey(pattern[(floors + i) % pattern.length], h + i * rise, h + (i + 1) * rise, wide - long, wide));
+  return { white: FRAME, alike: 1, homes: [{ line: [x0, -z0, x1, -z1], parts: [...chequer(pattern, wide, h - floors * STOREY, floors).parts, ...upper.flat()] }] };
+}
 export const headSlab = facing(29.3, chequer(more(SLAB, 22, 29.3), 29.3, FOOT, 6));
 
 /** The tower's pale sides: white, with a grey field beside every other window. `stack`: where its balconies are, [from, width]. */
