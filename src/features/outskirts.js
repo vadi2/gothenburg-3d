@@ -90,7 +90,7 @@ const GROUND = [['#6a7744', 0], ['#434a2b', 0.95], ['#868350', 0.75], ['#7f7c74'
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables; 13 is a path of asphalt, drawn as a street without lines
 const REAL_STREETS = [...REAL, [-4180, 2785, -3970, 3034]]; // x0, z0, x1, z1, m: here roads.json has the real streets, see pipeline/beyond_edge_streets.py ... The last has no real trees and lawns yet
-const SURVEYED = ['Grimmered', 'West of Grimmered', 'Nya Varvet, western Hagen and Påvelund', 'Toltorp west', 'Toltorp under the rock', 'Toltorp far villas', 'Kyrkbyn', 'Bräcke, west of the outlines', 'North of Gulmårevägen']; // districts of plot-edges.json with the real hedges: here none are made up
+const SURVEYED = ['Grimmered', 'West of Grimmered', 'Nya Varvet, western Hagen and Påvelund', 'Toltorp west', 'Toltorp under the rock', 'Toltorp far villas', 'Kyrkbyn', 'Bräcke, west of the outlines', 'North of Gulmårevägen', 'Biskopsgården and Tuve, beyond the outlines']; // districts of plot-edges.json with the real hedges: here none are made up
 const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
 const CLEAR = 1.2;                     // m between a trunk and a house
@@ -422,13 +422,8 @@ export function groundDrawn(inner, ring) {
   return { inGrid, drawnAt: (x, z) => (inGrid(x, z) ? inner.heightAt(x, z) : drawnHeight(ring, x, z)) };
 }
 
-/** Height of the ground as it is drawn: in triangles, cut along whichever diagonal lies higher. */
-function drawnHeight({ cols, rows, cell, x0, z0, h, beside }, x, z) {
-  const u = (x - x0) / cell, v = (z - z0) / cell, c = Math.min(Math.max(u | 0, 0), cols - 2), r = Math.min(Math.max(v | 0, 0), rows - 2);
-  const fu = u - c, fv = v - r, i = r * cols + c, a = h[i], b = h[i + 1], d = h[i + cols], e = h[i + cols + 1];
-  return beside(x, z) ?? Math.max(fu + fv < 1 ? a + (b - a) * fu + (d - a) * fv : e + (d - e) * (1 - fu) + (b - e) * (1 - fv),
-    fu > fv ? a + (b - a) * fu + (e - b) * fv : a + (e - d) * fu + (d - a) * fv);
-}
+/** Height of the ground on the triangles it is drawn in, before it is sunk: what lies on it keeps that distance. */
+const drawnHeight = (ring, x, z) => surfaceHeight(ring, x, z) + ring.down(x, z);
 
 /** Every street, path, hedge and bed: [its number, its kind, its points]. */
 function* mappedLines({ way, streets, unit, x0, z0 }) {
