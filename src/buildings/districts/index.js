@@ -359,6 +359,7 @@ import * as hogsboWorks from './hogsbo-works.js';
 import * as ryaDepots from './rya-depots.js';
 // T62
 // T63
+import * as fredrikskulle from './fredrikskulle.js';
 import * as eklanda from './eklanda.js';
 import * as fassberg from './fassberg.js';
 // T64
@@ -458,6 +459,7 @@ const DISTRICTS = [
   ryaDepots,
   // T62
   // T63
+  fredrikskulle,
   eklanda,
   fassberg,
   // T64

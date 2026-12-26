@@ -3,6 +3,12 @@
 For the sessions T51 to T74. `CLAUDE.md` comes first; its item "Two teams" says what belongs to which team; who of us has which ground stands below. This adds what each of them needs besides.
 Then read in this folder's `reference/`: `README.md`, `open-geodata.md`, `houses-by-address.md`, `worst-first-team-b.md` and the files about your own ground.
 
+## Team A pauses until Tuesday 29 December
+The owner said so on 26 December. Until then nobody of Team A repairs `main`, answers an issue or lands anything. So, instead of what `CLAUDE.md` says about T22:
+- A test that also fails on `main`: T99 repairs it or names one of us in an issue "For Team B: ...". Look there first; whose own merged pull request broke it repairs it at once, as always.
+- Team A's branches and pull requests stay as they are, also those that wait. What you find for Team A still goes under "For Team A" in your pull request.
+- Streets, ground, trees, trams, water, people and shared code stay Team A's. T99 gives out what cannot wait.
+
 ## Goal: correctness
 A Gothenburger should recognise every house: place, height, storeys, roof, material, colour, doors, ground floor, and what stands around it. The bar is a real photo of the same street.
 
