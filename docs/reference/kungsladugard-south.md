@@ -3,10 +3,11 @@
 For T39. Source: the city museum's report of April 2020 ([kungsladugard-report] in [photos.md](photos.md)), with today's photos from the street; the number after "p" is the page.
 (p) = seen on a photo, (o) = seen on the aerial photo of 2025, (w) = written there, (a) = assumed. Colours are read off the photos, in the shade where nothing else is said.
 The looks are in `src/buildings/districts/egnahem.js` and `sandarna.js`; what those files call "not known" is answered here as far as the photos go.
+In Standard on 713d4f77 the street, the trees, Sundhagsgatan's brown and yellow villas and Svaleboplatsen's cream-yellow blocks are right; the largest differences are rows 108 to 111 of [worst-first.md](worst-first.md).
 
 ## Kungsladugårdsgatan's row houses (ten rows, -2384,2668 to -2216,2873)
 
-- **Every home has its own colour, not every row** (p14, p30). Along one row: light blue, white with dark red windows, blue, grey-beige with an orange door, light blue, yellow, turquoise, pinkish white, black.
+- **Every home has its own colour, not every row** (p14, p30). Along one row: light blue, white with dark red windows, blue, grey-beige with an orange door, light blue, yellow, turquoise, pinkish white, black. In the sun the light blue is `#7da5c9`; in the shade blue-green `#5b707d` and pinkish `#7f8191`, both bluish from the sky.
 - Most homes are clad in wide, level slabs, some in upright boards, side by side in the same row (p).
 - Two floors under red tiles. **Between homes a strip of red-painted sheet runs up the roof, and a red chimney stands on each home**; small red dormers and roof windows, not on all (p).
 - Two windows for each home and floor (p). Steps with iron railings, front gardens behind low black iron fences, hedges (p).
@@ -17,7 +18,7 @@ The looks are in `src/buildings/districts/egnahem.js` and `sandarna.js`; what th
 
 | House, x,z | What it is |
 |---|---|
-| **Wilhelm Lundgrens minne**, -2231,3017 (p34) | 1931. Yellow-brown brick, three floors, **bands of grey stone between the floors, a hipped roof of bright green copper** with large chimney blocks clad in copper. Rounded balconies with green fronts and black iron. A frame of grey stone round a varnished wooden door. A fountain in the yard |
+| **Wilhelm Lundgrens minne**, -2231,3017 (p34) | 1931. Yellow-brown brick (`#c09951`, low sun), three floors, **bands of grey stone between the floors, a hipped roof of bright green copper** (`#abc491`) with large chimney blocks clad in copper. Rounded balconies with green fronts and black iron. A frame of grey stone round a varnished wooden door. A fountain in the yard |
 | **Julius Lindströms**, -2178,3097 (p34) | 1940 (w). Plain yellow brick, a hipped roof of red-brown tiles, an L in plan, lawns up to the wall |
 
 ## Along the street further south
