@@ -84,9 +84,10 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `crossSheet`: colour of the sheet on the gables across the ridge (`b.gables`) and over `bays`, where the main roof has tiles.
  * `sheetBy`: { col, at: [[x, z], …] }, the slopes that fall towards the nearest of these points, in the yards, are sheet in this colour; with a `skirt` the flat middle is sheet as well.
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js.
- * `shut`: no doors, for a part of a house that is entered through another.
+ * `shut`: no doors, for a part of a house that is entered through another; or [east, north]: only in walls that face this way, for a hut.
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle, 1 to run on level where another house stands against it] (on an outline too crooked for it: the ordinary roof).
  * `sober`: 1 for no moulding under the eaves and no windows in the roof (2, in some districts, says the same).
+ * `homes`: 0 for an office house on a plot of flats, 1 for flats on another plot (style MODERN, see TIGHT in styles.js).
  * `soffit`: colour of the edge and the underside of a roof that stands out over the walls.
  * `solar`: { to }, panels on the side of a ridged roof that faces this way, [east, north], or { at }, fields on a flat roof, [x, z, x, z, width] from the middle of one end to that of the other, and a sixth number for metres above the roof; or { parts }, fields on a ridged roof where the photo has them, [east, north, from, to, high, low]: the side, parts of the ridge from its northern (or western) end, parts of the way from the ridge down to the eaves.
  * `span`: half the width in metres that one ridged roof may cover, instead of 13.

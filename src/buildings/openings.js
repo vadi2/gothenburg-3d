@@ -1,5 +1,5 @@
 // Doors, gateways and the window bays they take.
-import { STONE, MODERN, ENTRANCES, PLAIN, DRESSED } from './styles.js';
+import { STONE, MODERN, ENTRANCES, PLAIN, DRESSED, baysOf } from './styles.js';
 
 const SURROUND = 0.26; // width of the stone around a gateway
 
@@ -94,7 +94,7 @@ export function houseDoors(r, soil, bay, rnd, clear) {
     for (let i = 0; i < n; i += 2) {
       const k = (i + 2) % n, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
       if (L <= best || (round && (dx * fx + dy * fy) / L > -0.7)) continue;
-      const bays = Math.floor(L / bay + 0.25);
+      const bays = baysOf(L, bay);
       if (!bays) continue;
       const along = soil(i, bays), roll = (rnd * 131 + L * 0.37) % 1, b = deep ? Math.floor(roll * bays) : doorBay(bays, along, roll);
       if (b >= 0 && ((!deep && clear(i, b, bays)) || freeBay(b, [], bays, 0, along, (o) => clear(i, o, bays), deep ? farBelow : undefined) >= 0)) { best = L; at = i; }
