@@ -22,7 +22,7 @@ const { LOOKS: OWN, named: HOUSES } = nameLooks('exportgatan', [
   // Yellow walls on two halls in the north-east; white ones on the great one between them
   hall(1977, -4215, '#d8b84a', { noPlant: 1 }, '#3a4147'), hall(1902, -4149, '#dfe0dc', {}, '#657582'), hall(1821, -4158, '#d8b84a', {}, '#7b8482'),
   // Solar cells from end to end on two, a field of them on the third; a white edge round the fourth
-  hall(1380, -3662, DARK, { noPlant: 1, solar: { at: [[1373, -3727, 1360, -3608, 13], [1393, -3725, 1382, -3606, 13]] } }, '#5a4c49'), hall(1487, -3848, GREY, { noPlant: 1, solar: { at: [[1478, -3859, 1509, -3851, 11], [1475, -3847, 1505, -3839, 11]] } }, '#4a565f'),
+  hall(1380, -3662, DARK, { noPlant: 1, solar: { at: [[1375.4, -3727, 1362.4, -3608, 13], [1393, -3725, 1382, -3606, 13]] } }, '#5a4c49'), hall(1487, -3848, GREY, { noPlant: 1, solar: { at: [[1478, -3859, 1509, -3851, 11], [1475, -3847, 1505, -3839, 11]] } }, '#4a565f'),
   hall(1487, -3596, PALE, { solar: { at: [[1474, -3569, 1513, -3565, 28]] } }, '#8d9090'), hall(1386, -3818, '#d5d2c8', { cap: WHITE }, '#4c5156'),
   [1599, -3853, { style: PLAIN, plain: 1, walls: ['#7d9aa3'], roof: 'flat', noPlant: 1 }], // a round tower of 12 m at the corner of the office
 ]);
