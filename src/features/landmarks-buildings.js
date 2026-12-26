@@ -10,6 +10,7 @@
 //     trees: [[x, z, size]], hedges: rows as in ctx.hedges (yards.js), both local: the plants of its garden,
 //     shops: where the game may open shops, see counter() in landmarks/haga-dragonen.js: the model draws windows and doors, shops.js the signs, awnings and wares,
 //     deck: { ring, y } = a terrace at local height y that bikes and people use, where the ground is lower; with a bank of turf and steps down it: landmarks/bank.js,
+//     lampsGone: [{ x, z }] = street lamps of the map that stand where the model has something else,
 //     sea: how high its y = 0 lies above the sea, in m, for a model of measured heights: it then stays where it is when the ground at its door changes,
 //     keep: height in dm = the outline stays in the list of buildings, for its shops and passages, and only is not extruded }
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
@@ -20,8 +21,9 @@ import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { heightField } from '../core/height-field.js';
 import { gateBlocks, gatesOf } from '../landmarks/gateways.js';
-import { bankMesh, deckHeight, onFlight } from '../landmarks/bank.js';
+import { bankMesh, deckHeight, onFlight, waysDown } from '../landmarks/bank.js';
 import { turfMaterial } from '../landmarks/turf.js';
+import { clearLamps } from '../bridges/stone.js';
 import { loadPassages, passageHeight, resample } from './passages.js';
 
 const SEA = 2; // m above the sea where the game's height is 0
@@ -54,6 +56,7 @@ export default {
         for (const run of open.runs) gates.push({ ...run, h: passageHeight(run.h, data.h / 10), outline });
       }
       for (const [x, z] of b.gone ?? []) replace(x, z, { solid: false }); // pulled down since the map was drawn
+      if (b.lampsGone) ctx.load('furniture').then(({ points }) => clearLamps(points.street_lamp, b.lampsGone), () => {}); // reported by the furniture feature
       const [x, z] = b.origin, rot = (b.heading * Math.PI) / 180, [lx, lz] = b.door ?? [0, 0];
       const world = (a, c) => [x + a * Math.cos(rot) + c * Math.sin(rot), z - a * Math.sin(rot) + c * Math.cos(rot)];
       const level = b.sea === undefined ? bare(...world(lx, lz)) : b.sea - SEA;
@@ -71,7 +74,7 @@ export default {
         const [sx, sz] = world(...at), [ex, ez] = world(at[0] + out[0], at[1] + out[1]);
         (ctx.modelShops ??= []).push({ ...s, x: sx, z: sz, nx: ex - sx, nz: ez - sz, eave: level + eave, head: level + head });
       }
-      if (b.deck) { const { ring: edge, y, bank, flight, walks = [] } = b.deck, laid = (w) => ({ ...w, from: world(...w.from), to: world(...w.to) }); decks.push({ ring: edge.flatMap((v) => world(...v)), y: level + y, bank, flight: flight && laid(flight), walks: walks.map(laid) }); }
+      if (b.deck) { const { ring: edge, y, bank, flight, ramps = [], walks = [] } = b.deck, laid = (w) => ({ ...w, from: world(...w.from), to: world(...w.to) }); decks.push({ ring: edge.flatMap((v) => world(...v)), y: level + y, bank, flight: flight && laid(flight), ramps: ramps.map(laid), walks: walks.map(laid) }); }
       const cos = Math.cos(rot), sin = Math.sin(rot), local = (wx, wz) => [(wx - x) * cos - (wz - z) * sin, (wx - x) * sin + (wz - z) * cos];
       const blocks = gates.flatMap((g) => gateBlocks(resample(g.p, 2), g.r, g.h, g.outline, (wx, wz) => bare(wx, wz) - level, local));
       jobs.push({ i, x, z, rot, ring, level, blocks });
@@ -80,23 +83,20 @@ export default {
     const deckGrid = new Grid(40);
     for (const d of decks) { const b = d.box = ringBounds(d.ring); deckGrid.insert(d, b.minx, b.minz, b.maxx, b.maxz); }
     const banks = decks.filter((d) => d.bank);
-    const laidGrid = new Grid(40); // the steps and paths over the banks: asked for every spot where a fence or a plant might go
-    for (const w of banks.flatMap((d) => [d.flight, ...d.walks]).filter(Boolean)) {
+    const laidGrid = new Grid(40); // the steps, ramps and paths beside the terraces: asked for every spot where a fence or a plant might go
+    for (const w of decks.flatMap((d) => [...waysDown(d), ...d.walks])) {
       const { from: [ax, az], to: [bx, bz] } = w, m = Math.max(...w.half.map(([, half]) => half)) + 0.01;
       laidGrid.insert(w, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
     }
-    const deckOn = (x, z) => {
-      for (const d of deckGrid.at(x, z)) { const b = d.box; if (x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, d.ring)) return d; }
-      return null;
-    };
-    ctx.terraceAt = (x, z) => !!deckOn(x, z) || laidGrid.at(x, z).some((w) => onFlight(w, x, z) >= 0); // stone: nothing grows here
+    const onDeck = (x, z) => deckGrid.at(x, z).some(({ box: b, ring }) => x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, ring));
+    ctx.terraceAt = (x, z) => onDeck(x, z) || laidGrid.at(x, z).some((w) => onFlight(w, x, z) >= 0); // stone: nothing grows here
     // From the first frame on: streets and lawns are laid on the hill by then, and stay under the stone.
     ctx.onUpdate(function raise() {
       if (raise.done) return;
       raise.done = true;
       for (const d of decks) {
-        const m = d.bank?.reach ?? 0, { minx, minz, maxx, maxz } = d.box, box = { minx: minx - m, minz: minz - m, maxx: maxx + m, maxz: maxz + m };
-        ctx.raiseGround(d.bank ? (x, z, h) => deckHeight(d, x, z, h) : (x, z, h) => (deckOn(x, z) === d ? Math.max(h, d.y) : h), box);
+        const { minx, minz, maxx, maxz } = d.box, m = d.bank?.reach ?? Math.max(0, ...waysDown(d).map(({ from, to }) => Math.hypot(to[0] - from[0], to[1] - from[1])));
+        ctx.raiseGround((x, z, h) => deckHeight(d, x, z, h), { minx: minx - m, minz: minz - m, maxx: maxx + m, maxz: maxz + m });
       }
     });
     if (ctx.terrain && banks.length) addBanks(ctx, banks);
