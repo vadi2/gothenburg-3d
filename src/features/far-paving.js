@@ -1,4 +1,4 @@
-// What is paved round the homes beyond the old edge: drives, lanes between rows, car parks, patios and paths, read off the city's survey and its photo from the air (pipeline/far_paving.py, public/data/far-paving.json).
+// What is paved round the homes beyond the old edge: drives, lanes between rows, car parks, patios and paths, read off the city's survey and its photo from the air (pipeline/far_drives.py, public/data/far-paving.json).
 // In squares of CELL m, one mesh of asphalt and one of slabs each, which are drawn only from nearby. The streets of outskirts.js lie on top of it.
 import { distSqToSegment, pointInRing, ringBounds, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';

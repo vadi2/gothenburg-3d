@@ -117,7 +117,7 @@ not drawn yet, as those of `plot-edges.json` stand on the height grid, which end
 
 ## Paving from Hagen to the sea and in Önnered
 
-4,500 pieces, `public/data/far-paving.json`, by `pipeline/far_paving.py` from the photo of 2025 and the edges of streets in the city's survey. What tells ground apart in that photo, measured in ten places: of all its light, asphalt and concrete have 0 to 3% more red than blue, the floor of a leafless
+4,500 pieces, `public/data/far-paving.json`, by `pipeline/far_drives.py` from the photo of 2025 and the edges of streets in the city's survey. What tells ground apart in that photo, measured in ten places: of all its light, asphalt and concrete have 0 to 3% more red than blue, the floor of a leafless
 wood 4 to 5%, a worn field up to 6%, sand 6%, a meadow 10%. Over 1.75 m the light of asphalt varies by less than 2.2%, that of a wood by 4% and more. Rows of homes: a lane of 4 to 5 m on the side of the doors, patios of pale slabs of 15 to 40 m² on the other, a car park with garages at the end of the lanes.
 Surveyed trees that no crown was seen of from space and that stand on asphalt here are gone in the photo; those in beds between the bays are not.
 

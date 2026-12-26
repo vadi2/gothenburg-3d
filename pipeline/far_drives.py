@@ -1,7 +1,7 @@
 """What is paved round the homes beyond the old edge: drives, lanes between rows, car parks, patios and paths, for src/features/far-paving.js (T69).
 
-Usage: python3 -I pipeline/far_paving.py RAW_DIR DATA_DIR [PLACE]   (a place of western_villas.py, or all of them; after far_houses.py ... lists, for no paving lies under a house, and after garage_fronts.py)
-       python3 -I pipeline/far_paving.py RAW_DIR DATA_DIR lists     (only puts the files of all places together: after a conflict in far-paving.json)
+Usage: python3 -I pipeline/far_drives.py RAW_DIR DATA_DIR [PLACE]   (a place of western_villas.py, or all of them; after far_houses.py ... lists, for no paving lies under a house, and after garage_fronts.py)
+       python3 -I pipeline/far_drives.py RAW_DIR DATA_DIR lists     (only puts the files of all places together: after a conflict in far-paving.json)
 Writes pipeline/far/<place>-paving.json, and all of those together into public/data/far-paving.json. Needs numpy, scipy, pillow, pyproj, pyshp, shapely.
 
 Sources, CC0, Göteborgs Stad: the edges of roads and paths, walls, fences and hedges of Baskarta SHP, and the aerial photo of 2025 that western_villas.py keeps in RAW_DIR/west.

@@ -31,7 +31,7 @@ const FAR = 'pipeline/far/'; // run-all.mjs copies no pipeline/ to where it runs
 if (existsSync(FAR)) {
   const lists = readdirSync(FAR).filter((f) => f.endsWith('-paving.json')).map((f) => json(FAR + f));
   const all = new Set(data.paving.map((p) => JSON.stringify(p)));
-  check(lists.flat().length === data.paving.length && lists.flat().every((p) => all.has(JSON.stringify(p))), `far-paving.json has the pieces of all ${lists.length} places and no others: else far_paving.py ... lists`);
+  check(lists.flat().length === data.paving.length && lists.flat().every((p) => all.has(JSON.stringify(p))), `far-paving.json has the pieces of all ${lists.length} places and no others: else far_drives.py ... lists`);
 } else console.log('skip far-paving.json against the lists of its places: no pipeline/ here');
 
 const { buildings } = json('public/data/far-houses.json'), middle = (r) => { let x = 0, y = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; } return [x / r.length / 5, -y / r.length / 5]; };
