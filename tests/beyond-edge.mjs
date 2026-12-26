@@ -52,6 +52,8 @@ const { drawnAt: ground } = groundDrawn(inner, ring); // as the game asks for it
   check(uneven < 0.01, `along its shores that ground lies level (${uneven.toFixed(2)} m at most)`);
   check(river > 1e6 && flooded < 200, `the ground is cut open for the river beyond the city's grid (${Math.round(flooded)} m2 of ${Math.round(river / 1e4)} ha under it)`);
   check(Math.abs(area + river - all) < all * 0.001, `and for nothing else (${((area + river) / all * 100).toFixed(2)} % of the land around is ground or river)`);
+}
+
 // The river is one kind of water all along, though the edges of the map cut it up: the piece north of the city was drawn as a canal, with stripes from house walls.
 {
   const { water } = json('water.json'), pieceAt = (x, z) => water.find((w) => w.r && pointInRing(x, z, flatToXZArray(w.r[0])));
