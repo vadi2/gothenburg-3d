@@ -3,13 +3,14 @@
 Usage: python3 -I pipeline/beyond_edge_streets.py [RAW_DIR] [DATA_DIR] [STRIP ...]   (defaults: data-raw public/data, and every strip)
 Run after build_city.py and beyond_edge.py; again after new rows in bays.json there, for those are no lay-bys. Running it again for the same strips changes nothing: it replaces what it added before (where two strips meet, the later one joins the earlier). beyond_edge_parking.py must follow, which marks the aisles of car parks there. With names of STRIPS in beyond_edge.py
 it does only those, marks their streets "new" (see pack.py), and leaves those of the others as they are. Needs what extract_layout.py needs, and
-fetches the ways of OpenStreetMap and the city's survey of kerbs for each strip into RAW_DIR/streets-<strip>.
+fetches the ways of OpenStreetMap and the city's survey of kerbs, walls, fences and hedges for each strip into RAW_DIR/streets-<strip>
+(for the last three it reads the whole city once: two minutes and 2 GB of memory).
 
 build_city.py cuts the streets off along a straight line, and beyond it outskirts.js draws bare ribbons, without pavements. The strips that have
 real houses get the same streets as the city, from Overture Maps. Left out: the motorway with its ramps, which
 outskirts.js draws, and the railway and the tram line (beyond_rails.py). outskirts.js draws no ribbon where these streets are: see REAL there.
 """
-import collections, json, math, pathlib, sys, zipfile
+import collections, functools, json, math, pathlib, sys, zipfile
 
 import pyarrow.dataset as ds
 import pyarrow.fs as pafs
@@ -19,8 +20,9 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import substring, unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, beyond_edge, busways, car_parks, cycle_paths, extract_layout, future_roads, lay_bys, no_pavements, pack, path_room, path_surfaces, pavement_widths, road_ends, road_widths, round_bends, seen_streets, street_access, street_middles, street_room, street_setts, street_widths
+import around_houses, beyond_edge, busways, car_parks, cycle_paths, extract_layout, future_roads, lay_bys, no_pavements, pack, path_room, path_surfaces, pavement_widths, plot_edges, road_ends, road_widths, round_bends, seen_streets, street_access, street_middles, street_room, street_setts, street_widths
 from build_city import CLIP, Houses, dm, lines, proj_geom, stretches
+from cemetery_hedges import surveyed
 from extract_overture import RELEASE, THEMES
 from measure_heights import SITE, Remote
 
@@ -62,6 +64,22 @@ def fetch(raw, name):
         for part, rows in made.items():
             (folder / f"{part}.json").write_text(json.dumps(rows, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     return folder
+
+
+@functools.cache
+def edges(raw):
+    """Every wall, fence and hedge of the survey: two minutes."""
+    return STRtree([g for kind in plot_edges.KINDS.values() for g in surveyed(raw, kind)])
+
+
+def gardens(raw, folder, strip):
+    """The walls, fences and hedges that the survey has here, as in plot-edges.json, which has them only in the districts of plot_edges.py."""
+    file = folder / "gardens.json"
+    if not file.exists():
+        tree = edges(raw)
+        rows = [[round(v * 10) for p in tree.geometries[i].coords for v in p] for i in sorted(tree.query(strip.buffer(AROUND), predicate="intersects"))]
+        file.write_text(json.dumps(rows, separators=(",", ":")), encoding="utf-8")
+    return {"surveyed": {"fence": json.loads(file.read_text(encoding="utf-8"))}}
 
 
 def line_of(s):
@@ -164,7 +182,7 @@ def join(new, city, strip, before):
     """Brings the new streets to where those of the city, and of the strips before, end on the edge. Returns the ends for cars, on both sides, that have none there."""
     edge = CLIP.exterior.union(strip.boundary.intersection(unary_union(before)))  # not the outer rim: nothing joins there
     ends = lambda segs, near: [(s, i) for s in segs if s["t"] == "road" for i in (0, len(s["p"]) - 2) if edge.distance(Point(s["p"][i] / 10, s["p"][i + 1] / 10)) < near]
-    there, mine, alone = ends(city, 1), ends(new, 0.2), []
+    there, mine, alone = ends(city, MOVED), ends(new, 0.2), []
     mine += [(s, i) for s, i in ends(new, MOVED) if (s, i) not in mine and "n" in s and any(o.get("n") == s["n"] for o, _ in ends_near(there, s, i))]
     for s, i in mine:
         near = [(math.dist(o["p"][j:j + 2], s["p"][i:i + 2]) + 20 * (o["c"] != s["c"]), k) for k, (o, j) in enumerate(there)]
@@ -223,8 +241,9 @@ def main(raw, data, only):
         as_wide_as_the_rest(new, city + added)
         mark_ends(new, city + added + over, strip)
         stop_short(new, STRtree([Polygon(zip(r[::2], r[1::2])) for r in solid]))
-        no_pavements.fix(new, *layout, no_pavements.plots(data))
-        pavement_widths.fix(new, layout[1], no_pavements.plots(data))
+        walls = no_pavements.plots(data) | gardens(raw, folder, strip)
+        no_pavements.fix(new, *layout, walls)
+        pavement_widths.fix(new, layout[1], walls)
         print(f"{name}: {len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, "
               f"{sum('w' in s for s in new)} with a width of their own. Without a street to join on the edge: {alone or 'none'}")
         marked = lambda items: [{**s, "new": 1} for s in items] if only else items
