@@ -20,8 +20,8 @@ const NW = L(-822.2, 1633.7), SW = L(-828.9, 1693), S = edge(SW, L(-729.4, 1694.
 const WN = edge(NW, L(-822.4, 1642.8)), W = edge(L(-820.2, 1642.8), L(-824.4, 1683.2)), WS = edge(L(-827, 1682.8), SW);
 const HALL = [L(-824.6, 1657.2), L(-825.9, 1666.8), L(-808.2, 1668.7), L(-807.2, 1659.6)]; // the part across the western wing, one floor higher
 // Yard walls, each with the eaves of the wing it carries; the piece inside the western part (0) is not built.
-const YARD = [[-807, 1648.5, TALL], [-796.2, 1648.7, EAST], [-794.8, 1648.7, EAST], [-794.9, 1651.6, EAST], [-785.8, 1651.8, EAST], [-785.8, 1648.9, EAST], [-750.6, 1649.7, EAST], [-748.8, 1651.1, EAST], [-747.3, 1659.4, EAST], [-749.5, 1659.9, EAST], [-747.8, 1669.3, EAST], [-745, 1669, EAST], [-742.5, 1680, EAST], [-742.2, 1682.1, EAST],
-  [-744.1, 1682.04, SHORT], [-751.5, 1681.8, SHORT], [-751.5, 1679.6, SHORT], [-755, 1679.6, SHORT], [-755, 1681.8, SHORT], [-760, 1681.7, SHORT], [-810.5, 1681.2, TALL], [-809.1, 1668.6, 0], [-808.1, 1659.5, TALL]].map(([x, z, y]) => [...L(x, z), y]);
+const YARD = [[-807, 1648.5, TALL], [-796.5, 1648.7, EAST], [-794.8, 1648.7, EAST], [-794.9, 1651.6, EAST], [-785.8, 1651.8, EAST], [-785.8, 1648.9, EAST], [-750.6, 1649.7, EAST], [-748.8, 1651.1, EAST], [-747.3, 1659.4, EAST], [-749.5, 1659.9, EAST], [-747.8, 1669.3, EAST], [-745, 1669, EAST], [-742.5, 1680, EAST], [-742.2, 1682.1, EAST],
+  [-743.71, 1682.04, SHORT], [-751.5, 1681.8, SHORT], [-751.5, 1679.6, SHORT], [-755, 1679.6, SHORT], [-755, 1681.8, SHORT], [-760, 1681.7, SHORT], [-810.5, 1681.2, TALL], [-809.1, 1668.6, 0], [-808.1, 1659.5, TALL]].map(([x, z, y]) => [...L(x, z), y]);
 // Along Olivedalsgatan the eaves step down behind the first balconies; the last part belongs to the corner of Sveagatan. The northern front rises by a step as well (from the base map).
 const STEP = 17.3, LAST = 91, NORTH = 57;
 
@@ -48,8 +48,8 @@ function wing(f, e, y, A, B) {
   f.quad(RIM, V(A[0], y - 0.3), V(B[0], y - 0.3), V(B[0], y), V(A[0], y), n); f.quad(RIM, V(A[0], y - 0.3), V(B[0], y - 0.3), V(back(B[0], -0.3), y - 0.3), V(back(A[0], -0.3), y - 0.3), down);
   f.quad(RIM, V(A[3], h - 0.25), V(B[3], h - 0.25), V(B[3], h), V(A[3], h), m); f.quad(RIM, V(A[3], h - 0.25), V(B[3], h - 0.25), V(back(B[3], 1.6), h - 0.25), V(back(A[3], 1.6), h - 0.25), down);
 }
-/** End of a wing that stands free above its neighbour. */
-const cap = (f, n, y, A) => { const w = A[0].map((v, i) => v + (A[1][i] - v) * 0.135); upright(f, BRICK, n, V(A[0], y), V(w, y), V(A[1], y + RISE[1])); upright(f, BRICK, n, V(w, y - 3), V(w, y), V(A[1], y + RISE[1]), V(A[2], y + RISE[2]), ...(A[3] ? [V(A[3], y + RISE[3]), V(A[3], y - 3)] : [V(A[2], y - 3)])); };
+/** End of a wing that stands free above its neighbour: below the eaves it stops at the walls. */
+const cap = (f, n, y, A) => { const inward = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), w = inward(A[0], A[1], 0.135), z = A[3] && inward(A[3], A[2], 0.07); upright(f, BRICK, n, V(A[0], y), V(w, y), V(A[1], y + RISE[1])); upright(f, BRICK, n, V(w, y - 3), V(w, y), V(A[1], y + RISE[1]), V(A[2], y + RISE[2]), ...(z ? [V(A[3], y + RISE[3]), V(z, y + 2.6), V(z, y - 3)] : [V(A[2], y - 3)])); };
 
 /** Brick above the eaves, `prof` = [distance, height above the eaves] along the wall from its highest side, with an edge of red sheet; the roof behind runs to `to`, given for every point.
  * `first` and `last` are the walls round the corner at its two ends, where the edges meet. */
@@ -119,8 +119,9 @@ function build(p, f, drop) {
   const s1 = cut(S, STEP, DS), s2 = cut(S, LAST, DS), n1 = cut(N, NORTH, DN);
   wing(f, S, TALL, sw, s1); cap(f, [1, 0], TALL, s1); wing(f, S, SHORT, s1, s2);
   // The high corner begins over the street at LAST, but over the yard not before the eastern wing: its roof ends there in a point.
-  { const k = blunt(S, DS, SE, E, DE), a = s2.slice(0, 3), [q, m] = [a[2], k[3]]; cap(f, [-1, 0], EAST, a); wing(f, S, EAST, [...a, m], k); upright(f, BRICK, [m[1] - q[1], q[0] - m[0]], V(q, EAST - 3), V(q, EAST + RISE[2]), V(m, EAST + RISE[3]), V(m, EAST - 3)); }
- 
+  { const k = blunt(S, DS, SE, E, DE), a = s2.slice(0, 3), [q, m] = [a[2], k[3]], c = L(-743.71, 1682.04); // c: on the wall under the point
+    cap(f, [-1, 0], EAST, a); wing(f, S, EAST, [...a, m], k); upright(f, BRICK, [m[1] - q[1], q[0] - m[0]], V(q, EAST - 3), V(q, EAST + RISE[2]), V(m, EAST + RISE[3]), V(c, EAST + 2.6), V(c, EAST - 3)); }
+
   wing(f, E, EAST, blunt(E, DE, SE, S, DS), blunt(E, DE, NE, N, DN)); wing(f, N, EAST, blunt(N, DN, NE, E, DE), n1); cap(f, [-1, 0], EAST, n1); wing(f, N, TALL, n1, nw);
   for (const [c, a, b, K] of [[SE, blunt(S, DS, SE, E, DE), blunt(E, DE, SE, S, DS)], [NE, blunt(E, DE, NE, N, DN), blunt(N, DN, NE, E, DE)]]) {
     slab(f, RED, V(a[0], EAST), V(b[0], EAST), V(b[1], EAST + RISE[1]), V(a[1], EAST + RISE[1])); slab(f, RED, V(a[1], EAST + RISE[1]), V(b[1], EAST + RISE[1]), V(a[2], EAST + RISE[2]));
@@ -153,7 +154,8 @@ function build(p, f, drop) {
     const ground = Math.max(p.ground(...at(e, 0, 0.5)), p.ground(...at(e, e.len, 0.5))) + 0.7;
     if (e.len > 2.6) for (const t of spread(0.2, e.len - 0.2, Math.max(1, Math.round(e.len / 2.9)))) for (let k = -2; k < 8; k++) { const s = level(y, k) + 0.85; if (s > ground && s + 1.6 < h) f.window(...at(e, t), ...e.n, s, 1.05, 1.45, { ...o, bars: [1, 0], depth: 0 }); }
   });
-  for (const [a, b, c, d] of [[3, 4, 5, 2], [9, 10, 11, 8], [16, 17, 18, 15]]) { const h = YARD[a][2] + RISE[3] - 0.2, q = [a, b, c, d].map((i) => YARD[i]), m = edge(q[0], q[1]).n; slab(f, RED, V(off(q[0], m, 0.2), h), V(off(q[1], m, 0.2), h), V(off(q[2], m, -2.5), h + 0.5), V(off(q[3], m, -2.5), h + 0.5)); }
+  for (const [a, b, c, d] of [[3, 4, 5, 2], [9, 10, 11, 8], [16, 17, 18, 15]]) { const h = YARD[a][2] + RISE[3] - 0.2, q = [a, b, c, d].map((i) => YARD[i]), m = edge(q[0], q[1]).n; slab(f, RED, V(off(q[0], m, 0.2), h), V(off(q[1], m, 0.2), h), V(off(q[2], m, -2.5), h + 0.5), V(off(q[3], m, -2.5), h + 0.5));
+    for (const [g, k, away] of [[q[0], q[3], q[1]], [q[1], q[2], q[0]]]) { const D = (g[0] - k[0]) * m[0] + (g[1] - k[1]) * m[1]; upright(f, BRICK, [g[0] - away[0], g[1] - away[1]], V(g, h), V(g, h + 0.1 / (D + 2.7)), V(k, h + (0.5 * (D + 0.2)) / (D + 2.7)), V(k, h)); } }
 
   // ---- the fronts ----
   const six = upTo(6), seven = upTo(7), F = { WN: front(f, WN), W: front(f, W), WS: front(f, WS), S: front(f, S), H: front(f, H[0]), E: front(f, E), N: front(f, N), SE: front(f, SE) };

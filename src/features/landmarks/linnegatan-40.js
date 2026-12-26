@@ -46,7 +46,7 @@ function build(p, f, drop) {
   const T = 6.85, sill = g(M, T) + 0.1; door(p, FM, T, 2.1, 12.05, { frame: DOOR, bar: DOOR, glass: DOOR, arch: 0.3 });
   for (const s of [-1, 1]) { FM.block(T + s * 1.42, 0.42, sill, 12.9, 0.14, TRIM); FM.block(T + s * 1.42, 0.52, 12.9, 13.05, 0.22, TRIM); plate(f, onto(...at(M, T), M.n), [M.n[0], 0, M.n[1]], s * 1.42, 11.95, 0.17, 0.22, 0.17, CREAM, 10); }
   FM.block(T, 2.42, 12.1, 12.6, 0.1, TRIM); FM.block(T, 0.44, 12, 13.1, 0.24, CREAM); plate(f, onto(...at(M, T), M.n), [M.n[0], 0, M.n[1]], 0, 13.05, 0.3, 0.38, 0.27, TRIM, 12);
-  for (const t of [4.4, 6.1]) column(FW, t); balconies(FW, 8.35, 1); dress(FW, [4.4, 6.1, 8.35]); shop(FW, 5.2, 2.6, true); entrance(FW, 8.4);
+  for (const t of [4.4, 6.1]) column(FW, t); balconies(FW, 8.35, 1.08); dress(FW, [4.4, 6.1, 8.35]); shop(FW, 5.2, 2.6, true); entrance(FW, 8.4);
   balconies(FR, 1.6, 1.3); for (const t of [4.3, 6.4]) column(FR, t); dress(FR, [1.6, 4.3, 6.4]); entrance(FR, 1.5); shop(FR, 4.9, 2.8, true);
   for (const e of [E[2], E[4]]) { ledge(f, e, BASE - 0.12, BASE + 0.12, 0.16, TRIM); ledge(f, e, EAVE - 0.35, EAVE - 0.05, 0.28, TRIM); }
   // Djupedalsgatan.
