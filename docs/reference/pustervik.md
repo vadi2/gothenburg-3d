@@ -10,7 +10,7 @@ white), and volume 3, "Moderna Göteborg", page 304, with a colour photo of the 
 | Järntorgsgatan 10, -732,711 | 1963, five to eight floors, front partly of toughened glass | text |
 | Adventskyrkan, -652,739 and the east end of -685,759 | 1966. Six floors on Norra Allégatan, four and more on Pusterviksgatan: piers of raw grey-brown concrete, white fields above and below every window, awnings, a bay of brown glass on the corner from the first floor up, copper roof | text, colour photo |
 | The offices beside it, the rest of -685,759 | Six floors, yellow brick, windows in even rows, green copper roof, shops | the same photo |
-| Block 3, Röda Bryggan: Järntorgsgatan 2 to 6, -712,657 | About 1860, plain plaster, three floors | text, photo |
+| Block 3, Röda Bryggan: Järntorgsgatan 2 to 6, -712,657 | **Pulled down.** Was: about 1860, plain plaster, three floors. Since 2022 three new houses of 5 to 7 floors and a set-back one stand there: [roda-bryggan.md](roda-bryggan.md) (T29) | text, photo |
 | Brogatan 2, -694,656 | About 1860, two floors over a high cellar, yellow brick, tiled roof then; the aerial shows green sheet with dormers | text, photo, aerial |
 
 **Assumed.** The walls of the offices on Pusterviksgatan (-688,717; same roof as their neighbour) and of -690,681, built after Brogatan 4 was pulled down in
