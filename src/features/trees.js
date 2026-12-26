@@ -117,7 +117,7 @@ export default {
       ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.edgeHouses ?? [])], [...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
       const tiles = yield* buildTiles(ctx, trees, meta.extent_m);
       const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
-      const again = createMeshes(ctx, tiles, trees.length, photo, shapes), tileOf = tileMaker(ctx, meta.extent_m);
+      const tileOf = tileMaker(ctx, meta.extent_m), again = createMeshes(ctx, tiles, trees.length, photo, shapes, tileOf);
       ctx.plantTile = (list) => { tiles.push(tileOf(list)); again(); }; // later, for trees/out-there.js
       yield;
       ctx.stats.trees = trees.length;
@@ -632,7 +632,7 @@ function* buildShapes(THREE, withClose) {
   return { near, far, close, card: cardGeometry(THREE), above: aboveGeometry(THREE) };
 }
 
-function createMeshes(ctx, tiles, total, photo, shapes) {
+function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   const { THREE, scene, camera } = ctx;
   const { close: CLOSE, shadows, photo: [leafFile, leafWidth, anisotropy], cards: CARDS, near: NEAR, room, leaves, thin } = DETAIL[ctx.quality];
   const time = { value: 0 };
@@ -870,8 +870,8 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   const lastPos = new THREE.Vector3(Infinity, 0, 0), lastDir = new THREE.Vector3(), dir = new THREE.Vector3();
 
   /** Trees far away, with those pictures and nothing else: one mesh that stays as it is. A tree without a size is not drawn. */
-  const lay = tileMaker(ctx), farTrees = (list) => {
-    const { n, mat, kind } = lay(list), geometry = new THREE.BufferGeometry(), mesh = new THREE.InstancedMesh(geometry, awayMaterial, 0);
+  const farTrees = (list) => {
+    const { n, mat, kind } = tileOf(list), geometry = new THREE.BufferGeometry(), mesh = new THREE.InstancedMesh(geometry, awayMaterial, 0);
     for (const [name, a] of Object.entries(shapes.above.attributes)) if (name !== 'iKind') geometry.setAttribute(name, a);
     geometry.setIndex(shapes.above.index).setAttribute('iKind', new THREE.InstancedBufferAttribute(kind, 2));
     geometry.boundingSphere = shapes.above.boundingSphere;
