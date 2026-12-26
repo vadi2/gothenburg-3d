@@ -1,7 +1,8 @@
 // The green of Vasaplatsen: the fountain of 1897 in its round basin, and at the northern end the monument to Torgny Segerstedt (Ivar Johnsson, 1955), a three-sided
 // granite pillar of 10 m. The rim of the basin is the city's survey's; the bowl and the pillar are drawn after two photographs by the city's news site, their sizes
 // from their shadows on the aerial photos of 2021 to 2025 (docs/reference/vasaplatsen.md). The paving and the beds round the basin are in the map (pipeline/vasaplatsen.py).
-// Guesses: the water that wells up in the bowl, how deep the basin is, the height of the pillar's foot, on which of its sides the words stand and how they are set.
+// Guesses: the water that wells up in the bowl, how deep the basin is, the height of the pillar's foot, on which of its sides the words stand and how they are set, and
+// where the lamps lie that light both stones at night.
 import { KIND, paint } from '../../core/landmark-kit.js';
 import { Drops, around, hash, thrown, waterMesh } from '../../landmarks/falling-water.js';
 import { facade } from '../landmarks/facade.js';
@@ -79,16 +80,35 @@ export function buildPillar(p, drop) {
 /** Its outline on the ground, [x, z, …] in the world. */
 export const pillarFoot = () => Float64Array.from(sides(2.5, 0.3).flatMap(([x, z]) => [PILLAR.x + x, PILLAR.z + z]));
 
+/** Lets lamps near the ground light a material of materials.cover() after dark. A lamp: [x, y, z, its colour as a vec3, how fast it fades]. */
+function litBy(material, night, lamps) {
+  const before = material.onBeforeCompile, key = material.customProgramCacheKey.call(material), list = lamps.map(([x, y, z, colour, fade]) => `lampLight(vec3(${[x, y, z].map((v) => v.toFixed(2))}), ${fade.toFixed(2)}, normal) * ${colour}`).join(' + ');
+  material.onBeforeCompile = function (s, renderer) {
+    before.call(this, s, renderer);
+    s.uniforms.uNight = night;
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float uNight;
+      float lampLight(vec3 lamp, float fade, vec3 n) {
+        vec3 to = lamp - vPhotoAt;
+        return max(dot(n, mat3(viewMatrix) * normalize(to)), 0.0) / (1.0 + fade * dot(to, to));
+      }
+      void main() {`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      if (uNight > 0.0) totalEmissiveRadiance += uNight * diffuseColor.rgb * (${list});`);
+  };
+  material.customProgramCacheKey = () => `${key}|${list}`;
+  return material;
+}
+
 /** `sites`: what createSites() returned. */
 export function addVasaplatsen(ctx, { group, site, solid }) {
-  const { THREE, materials } = ctx, highest = (mean, max) => max;
-  const granite = materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true }), 'plaster-rough', { relief: 0.5 }); // that photo has its grain
-  const rim = site('Vasaplatsen, basin', BASIN.x, BASIN.z, BASIN.rot, solid(BASIN.x, BASIN.z, BASIN.r + 0.05, 24), buildRim, highest);
+  const { THREE, materials } = ctx, { x, z, rot } = BASIN, highest = (mean, max) => max, night = ctx.sky?.uniforms?.lamps ?? { value: 0 };
+  const under = ctx.heightAt(x, z) + LEVEL + 0.05, grass = ctx.heightAt(PILLAR.x, PILLAR.z) + 0.1, COLD = 'vec3(2.2, 2.7, 2.3)', WARM = 'vec3(2.4, 1.7, 1.0)';
+  const lamps = [[x - 0.6, under, z - 0.95, COLD, 1.5], [x + 0.65, under, z + 0.9, COLD, 1.5], [PILLAR.x + 1.4, grass, PILLAR.z - 2.4, WARM, 0.03], [PILLAR.x - 2.8, grass, PILLAR.z, WARM, 0.03]];
+  const stone = (look, relief) => litBy(materials.cover(look, 'plaster-rough', { relief }), night, lamps), granite = stone(new THREE.MeshLambertMaterial({ vertexColors: true }), 0.5); // that photo has its grain
+  const rim = site('Vasaplatsen, basin', x, z, rot, solid(x, z, BASIN.r + 0.05, 24), buildRim, highest);
   rim.material = granite;
-  const inside = (name, build) => site(name, BASIN.x, BASIN.z, BASIN.rot, Float64Array.of(BASIN.x, BASIN.z), build, () => rim.position.y);
+  const inside = (name, build) => site(name, x, z, rot, Float64Array.of(x, z), build, () => rim.position.y);
   group.add(waterMesh(ctx, bowlWater(), inside('Vasaplatsen, pools', buildPools)));
-  const polished = ctx.quality === 'cinematic' ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35 }) : new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 50, specular: '#3a3a3a' });
-  inside('Vasaplatsen, bowl', buildBowl).material = materials.cover(polished, 'plaster-rough', { relief: 0 });
+  inside('Vasaplatsen, bowl', buildBowl).material = stone(ctx.quality === 'cinematic' ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35 }) : new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 50, specular: '#3a3a3a' }), 0); // polished
   const foot = pillarFoot();
   ctx.addCollider(foot, 'landmark');
   site('Vasaplatsen, Segerstedt monument', PILLAR.x, PILLAR.z, PILLAR.rot, foot, buildPillar, highest).material = granite;
