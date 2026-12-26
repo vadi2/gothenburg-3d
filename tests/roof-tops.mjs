@@ -1,13 +1,16 @@
 // Long roofs have chimneys all along, and landshövdingehus their walls against fire. Without a browser, in a few seconds.
 // Usage: node tests/roof-tops.mjs
 // run-all: 8 s
-import { settleHeights } from '../src/buildings/classify.js';
+import { classify, settleHeights } from '../src/buildings/classify.js';
 import { hipBelow, hipRoof, ridgesOf } from '../src/buildings/hip-roof.js';
+import { orient, signedArea } from '../src/buildings/shapes.js';
+import { LANDSHOVDING } from '../src/buildings/styles.js';
 import { LOOKS } from '../src/buildings/suburbs.js';
 import { readLayer } from './lib/sense.mjs';
 
-// That there must be at least: 27,068 and 602 on 25 December, and other houses change them a little (626 walls some hours before). With at most four or seven to a house, however long, there were 20,657 chimneys.
-const CHIMNEYS = 25000, FIRE_WALLS = 550;
+// That there must be at least: 27,398 on 26 December, and other houses change them a little. With at most four or seven to a house, however long, there were 20,657.
+const CHIMNEYS = 25000;
+const FIRE_WALLS = 0.3; // to a landshövdingehus whose roof nobody drew by hand: 0.44 on 26 December. Not how many in all: fewer and fewer houses are left to the rule
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { extruder } = await import('../src/buildings/extrude.js');
@@ -34,7 +37,12 @@ settleHeights({ stats: {} }, buildings);
 const build = (list) => extruder.build({ THREE, heightAt: () => 0, stats: {} }, list, new Map(), []).stats;
 const all = build(buildings);
 check(all.chimneys >= CHIMNEYS, `${all.chimneys} chimneys (at least ${CHIMNEYS})`);
-check(all.fireWalls >= FIRE_WALLS, `${all.fireWalls} walls against fire (at least ${FIRE_WALLS})`);
+const byRule = buildings.filter((b) => {
+  const rings = b.r.map((o, i) => orient(o, i === 0)), area = rings.reduce((a, o) => a + signedArea(o), 0);
+  return !b.mh && !b.tops && LOOKS[b.look]?.stack !== 0 && classify(b, b.h / 10, area, Math.hypot(rings[0][0], rings[0][1])) === LANDSHOVDING;
+});
+const each = build(byRule).fireWalls / byRule.length;
+check(byRule.length > 100 && each >= FIRE_WALLS, `${each.toFixed(2)} walls against fire to each of ${byRule.length} landshövdingehus (at least ${FIRE_WALLS})`);
 const fresh = buildings.filter((b) => LOOKS[b.look]?.fresh), few = build(fresh).chimneys;
 check(fresh.length > 100 && !few, `${few} chimneys on ${fresh.length} houses of after 2000 (none)`);
 process.exit(bad ? 1 : 0);
