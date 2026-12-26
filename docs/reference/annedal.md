@@ -10,7 +10,7 @@ Brunnsgatan; the city's report on culture round Linnéplatsen, pages 30 and 31, 
 | Brunnsgatan -406,1606 | Mostly yellow brick, top floor set back behind terraces, white balconies | photo, aerial |
 | Shops -453,1578 | Two floors, the upper one all of glass under pale vaults ([more](annedal-crossing.md)) | photo, aerial |
 | Slottsskogsledet's corner, -759,1729, and Övre Husargatan 27, -774,1753 | 1904, J Andersson. Five floors and an attic: pale yellow brick, the two lowest floors granite-like, pinkish on the corner house, with round arches over the shops, stacks of iron balconies, red sheet; on the round corner a low, bell-shaped hood with a slim lantern. Window frames green on the corner house, dark red on no. 27; a bay over the corner's southern gate; round gables over the balconies. Built as a model since 26 December (T47), `src/features/landmarks/slottsskogsledet.js` | text and photos |
-| The rest of Slottsskogsledet, -816,1759 | 1985, the two above are all that is left of the old block. Warm brown brick, white balconies, steep red sheet | text, a photo from the side |
+| The rest of Slottsskogsledet, -816,1759 | 1985, the two above are all that is left of the old block. Yellow brick, steep red sheet, glazed balconies: `src/features/landmarks/linnegatan-68.js` | text, a photo from the side |
 | The block north of it, -794,1664, -776,1643, -743,1665 | Orange-brown brick, bays, glass at the corner, steep red sheet with terraces cut in | edge of a photo, aerial |
 
 **Assumed.** Which of the other slabs, behind Övre Husargatan and round the playground, have the bands, the walls of the nursery school, the height of the
