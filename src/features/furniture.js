@@ -138,14 +138,14 @@ function* placeLamps(ctx, flat, streets, room) {
     if (kind === LANTERN && Math.hypot(x + 818, z - 828) < 34) kind = items.some((it) => it.kind === FOUR && Math.hypot(it.x - x, it.z - z) < 8) ? GLOBE : FOUR;
     const verge = offPath(ctx, streets, x, z);
     if (verge) ({ x, z } = verge);
-    if (misplaced(ctx, x, z) || onTrack(streets, x, z) || inGuardRail(streets, x, z)) { // houses, streets and tracks are not always drawn exactly where the lamp was surveyed
+    if (misplaced(ctx, x, z) || onTrack(streets, x, z)) { // houses, streets and tracks are not always drawn exactly where the lamp was surveyed
       const spot = freeSpot(ctx, streets, x, z);
       if (!spot) continue;
       ({ x, z } = spot);
       const q = p && beside(p, x, z);
       if (q) rot = Math.atan2(-q.nx, -q.nz);
     }
-    const open = (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL) && !onBikeWay(ctx, px, pz) && !inGuardRail(streets, px, pz);
+    const open = (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL) && !onBikeWay(ctx, px, pz);
     const it = { x, z, rot, ...behindKerb(ctx, x, z, (px, pz) => open(px, pz) && !onTrack(streets, px, pz, 0.35), BEYOND) };
     room.settle(it, kind === FOUR ? FOOT : POLE, open, 6); // without room it stays: light matters more
     ({ x, z } = it);
@@ -202,12 +202,6 @@ function highwayLamp(ctx, x, z) {
 export const onTrack = (streets, x, z, r = 0.1) => !!streets.covering(x, z, 1 << RAIL, -r);
 const CARRIAGEWAYS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']);
 const isCarriageway = (s) => CARRIAGEWAYS.has(s.cls) && !s.bridge; // not by width: a one-way street may have 3.5 m, a cycle path 6
-/** Where a highway or a ramp has its guard rail, or would have it? */
-const inGuardRail = (streets, x, z) => streets.around(x, z).some((p) => {
-  if (!p.lanes && !p.ramp) return false;
-  const { cx, cz } = beside(p, x, z);
-  return Math.abs(Math.hypot(x - cx, z - cz) - p.hw - RAIL_OUT) < 0.25;
-});
 /** Inside a wall, or on the asphalt of a street? */
 const misplaced = (ctx, x, z) => ctx.blockedAt(x, z)?.kind === 'building' || onAsphalt(ctx, x, z, 0.4);
 /** More than `inset` m inside the edge of a street with cars? */
@@ -221,7 +215,7 @@ export function freeSpot(ctx, streets, x, z, gap = 0.35) { // the same gap to a 
   for (let r = 0.5; r <= 6; r += 0.5) for (let a = 0, n = Math.ceil(r * 6); a < n; a++) {
     const px = x + Math.cos(a * 2 * Math.PI / n) * r, pz = z + Math.sin(a * 2 * Math.PI / n) * r;
     if (!open(px, pz) || !open(px + gap, pz) || !open(px - gap, pz) || !open(px, pz + gap) || !open(px, pz - gap)) continue;
-    if (streets.covering(px, pz, M_ALL) || onTrack(streets, px, pz, gap + 0.1) || misplaced(ctx, px, pz) || inGuardRail(streets, px, pz)) continue;
+    if (streets.covering(px, pz, M_ALL) || onTrack(streets, px, pz, gap + 0.1) || misplaced(ctx, px, pz)) continue;
     const path = ctx.nearestRoad(px, pz, 3, onFoot);
     if (!path || path.dist > path.seg.width / 2 + 0.15) return { x: px, z: pz };
   }
