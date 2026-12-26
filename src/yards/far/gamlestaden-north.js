@@ -11,4 +11,4 @@ export const YARDS = [...GAMLESTADEN, ...GAMLESTADEN_STADIUM], COURTS = [...GAML
 export { GAMLESTADEN_GRAVEL as GRAVEL, GAMLESTADEN_ROWS as ROWS } from '../gamlestaden-north-yards.js';
 export { GAMLESTADEN_THINGS as BLOCKS } from '../gamlestaden-north-things.js';
 /** On the roof of the shops, over the parking house below (T74): read off the aerial photo of 2025. */
-export const DECKS = [{ ring: [[2796.5, -2624.8], [2749.9, -2606.2], [2771.5, -2551.9], [2818.2, -2570.4]], floor: 4.7, high: 9.3, rows: [[2768.2, -2608.3, 2786.8, -2561.7, 20, 21.7, 60], [2780.9, -2610.5, 2785.6, -2598.7, 6, 21.7, 60], [2790.5, -2586, 2793.4, -2578.6, 4, 21.7, 50], [2795.5, -2588, 2797.4, -2583.2, 3, 21.7, 70], [2794.6, -2618.7, 2813, -2572.5, 20, 21.7, 45]] }];
+export const DECKS = [{ ring: [[2796.5, -2624.8], [2749.9, -2606.2], [2771.5, -2551.9], [2818.2, -2570.4]], floor: 4.85, high: 9.3, rows: [[2768.2, -2608.3, 2786.8, -2561.7, 20, 21.7, 60], [2780.9, -2610.5, 2785.6, -2598.7, 6, 21.7, 60], [2790.5, -2586, 2793.4, -2578.6, 4, 21.7, 50], [2795.5, -2588, 2797.4, -2583.2, 3, 21.7, 70], [2794.6, -2618.7, 2813, -2572.5, 20, 21.7, 45]] }];

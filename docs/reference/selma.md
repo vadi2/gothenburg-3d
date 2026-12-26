@@ -14,3 +14,4 @@ x 1000 to 1440, z -5152 to -4440, between the square (T72's) and the motorway. B
 
 ## Guesses
 All walls: no photo of them was at hand that could be used. Doors, windows and the balconies' colours. What stands on the playgrounds. How high the walls of the decks are; the level of their roofs is the survey's, but for the one below the wood (1343, -5022) and the great one (1272, -4722): they stand 3.6 m and 1.6 m higher here, as the game's ground, a point to 48 m, would bury them. The low glazed wing (1348, -4763) stands in two halves with a step of 1.6 m between their roofs, which the real one doesn't have: the game's ground rises 4 m under it.
+- On the terrace round the court two low walls cross where its two halves meet (1052, -4636; 1095, -4618): the game's, not the photo's.
