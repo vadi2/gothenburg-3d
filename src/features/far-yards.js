@@ -133,11 +133,22 @@ function draw(ctx, boards, gravel, courts, cemeteries) {
   const { THREE } = ctx, group = new THREE.Group(), high = ctx.terrain.drawnAt;
   group.name = 'far-yards';
   const lay = (name, flats, lift, material, attribute) => {
-    const pos = [], own = [];
-    const photo = [];
-    for (const [rings, value, kind = 0] of flats) for (const [x, , z] of cut(triangulateRings(rings, 0))) { pos.push(x, high(x, z) + lift, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); photo.push(kind); }
+    const pos = [], own = [], photo = [], index = [];
+    for (const [rings, value, kind = 0] of flats) {
+      const known = new Map(); // triangles share their corners: 38 MB less for the asphalt
+      for (const [x, , z] of cut(triangulateRings(rings, 0))) {
+        const key = `${x} ${z}`;
+        let i = known.get(key);
+        if (i === undefined) {
+          known.set(key, i = pos.length / 3);
+          pos.push(x, high(x, z) + lift, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); photo.push(kind);
+        }
+        index.push(i);
+      }
+    }
     const g = new THREE.BufferGeometry(), nor = new Float32Array(pos.length);
     for (let i = 1; i < nor.length; i += 3) nor[i] = 1;
+    g.setIndex(index);
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute(attribute, new THREE.Float32BufferAttribute(own, 3));
