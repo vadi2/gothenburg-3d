@@ -1,5 +1,5 @@
 // A hipped roof over any outline: all slopes equally steep, ridges along the middle of every wing, valleys in the corners of a yard.
-import { signedArea } from './shapes.js';
+import { inside, signedArea } from './shapes.js';
 
 const NEAR = 1e-4, FLAT = 2e-7; // metres; two walls whose directions add up to less than this (0.04 degrees off) face each other
 
@@ -103,4 +103,28 @@ export function hipRoof(rings, widest = 200) {
     }
   }
   return Math.abs(got - area) < 0.02 * area && faces.length ? { faces, u, depth: now } : null;
+}
+
+/** The ridges of such a roof, level or nearly so, as [x, y, x, y, how far each end lies below the highest one]. A block of one depth has them all the way round its yard. */
+export function ridgesOf({ faces, u: walls, slope, depth }) {
+  const out = [];
+  for (const f of faces) for (let i = 0, n = f.length; i < n; i += 3) {
+    const k = (i + 3) % n, [x, y, d, u, v, e] = [f[i], f[i + 1], f[i + 2], f[k], f[k + 1], f[k + 2]], L = Math.hypot(u - x, v - y);
+    if (Math.min(d, e) < 0.8 || L < 2 || Math.abs(d - e) > L * 0.1) continue; // the foot, too short, or a hip or a valley
+    if (!out.some((r) => Math.hypot(r[0] + r[2] - x - u, r[1] + r[3] - y - v) < 0.5)) out.push([x, y, u, v, slope * (depth - d), slope * (depth - e)]); // both slopes have it
+  }
+  if (out.length) return out;
+  // Four slopes that meet in a point: half a metre to both sides of it.
+  let top = [0, 0, -1], along = walls[0];
+  for (const [i, f] of faces.entries()) for (let k = 0; k < f.length; k += 3) if (f[k + 2] > top[2]) { top = [f[k], f[k + 1], f[k + 2]]; along = walls[i]; }
+  const down = slope * (depth - top[2]);
+  return [[top[0] - along[0] / 2, top[1] - along[1] / 2, top[0] + along[0] / 2, top[1] + along[1] / 2, down, down]];
+}
+
+/** How far such a roof lies below its highest ridge at x, y; null beside it. */
+export function hipBelow({ faces, u: walls, slope, depth }, x, y) {
+  const i = faces.findIndex((f) => inside(f.filter((_, q) => q % 3 < 2), x, y));
+  if (i < 0) return null;
+  const [px, py, d] = faces[i], [dx, dy] = walls[i];
+  return slope * (depth - d - (y - py) * dx + (x - px) * dy);
 }
