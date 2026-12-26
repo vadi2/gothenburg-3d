@@ -21,7 +21,6 @@ import { boardLook, grain } from '../core/board-look.js';
 import { model } from './street-models.js';
 import { SORTS, build } from '../yards/play-models.js';
 import { streetMaterial } from './outskirts.js';
-import { footing } from './eastern-estates.js';
 
 const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
 const SIDE = 5;                  // m: no triangle has a longer side, so that they follow the ground
@@ -65,7 +64,7 @@ export default {
       const jobs = ROWS.map((row) => [ground, row, on]);
       const cover = (deck) => { // a house of cars, with more of them on its roof
         if (!housed) return;
-        const ring = flatToXZArray(flat(deck.ring)), level = (deck.floor ?? Math.min(...deck.ring.map(([x, z]) => footing(ctx, x, z)))) + deck.high - PARAPET;
+        const ring = flatToXZArray(flat(deck.ring)), level = (deck.floor ?? Math.min(...deck.ring.map(([x, z]) => ctx.farGround(x, z)))) + deck.high - PARAPET;
         const roof = Object.create(ctx, { groundAt: { value: () => level - LIFT + 0.02 }, blockedAt: { value: () => false }, postAt: { value: null }, trees: { value: null } }); // the house under it is no obstacle
         for (const row of deck.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, ring)]);
       };

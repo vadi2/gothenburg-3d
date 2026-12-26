@@ -1,4 +1,15 @@
 // The fronts of SKF's old factory on Artillerigatan, drawn with the pens of wall-art.js: docs/reference/gamlestaden.md.
+
+/** A clock with twelve strokes that shows ten past four, `r` in radius round `m` along the wall and `y` up. */
+export function clockFace({ paint, quad }, m, y, r) {
+  const disc = (q, out) => { for (let i = 0; i < 8; i++) { const p = (k) => [m + Math.cos((k * Math.PI) / 8) * q, y + Math.sin((k * Math.PI) / 8) * q]; quad([p(i), p(i + 1), p(15 - i), p(16 - i)], out); } };
+  paint('#cdbfa2'); disc(r + 0.25, 0.12); paint('#ece8da'); disc(r, 0.14); paint('#2c2a28');
+  /** A bar that points away from the middle at angle `a`, from `q0` to `q1` as shares of the radius, `d` metres to each side. */
+  const bar = (a, q0, q1, d, out) => { const c = Math.cos(a), s = Math.sin(a), p = (q, e) => [m + c * r * q + s * e, y + s * r * q - c * e]; quad([p(q0, d), p(q1, d), p(q1, -d), p(q0, -d)], out); };
+  for (let i = 0; i < 12; i++) bar((i * Math.PI) / 6, 0.78, 0.94, 0.05, 0.155);
+  bar(2.62, 0, 0.5, 0.07 * r, 0.165); bar(1.05, 0, 0.74, 0.05 * r, 0.165); // the hands
+}
+
 export const SKF = {
   /** Brick with windows in pairs between piers, about 3.1 m a pair: a tall ground floor of small panes under a cornice, then `rows` floors with a pattern of pale brick below the windows of all but the first.
    * `up`: raised pieces of the edge of the roof, [from, to, height] in metres from the wall's left end, seen from the street; `clock`: [middle, height, radius, half the width of the strip of wall under it]; `sash`: colour of the closed upper part of the windows. */
@@ -38,12 +49,7 @@ export const SKF = {
     if (clock) { // the front of the tower goes on down the wall
       const [m, y, r, half] = clock;
       brick(wall); for (const s of [-1, 1]) box(m + s * (half - 0.35) - 0.35, m + s * (half - 0.35) + 0.35, band, y + r + 1.6, 0.34);
-      const disc = (q, out) => { for (let i = 0; i < 8; i++) { const p = (k) => [m + Math.cos((k * Math.PI) / 8) * q, y + Math.sin((k * Math.PI) / 8) * q]; quad([p(i), p(i + 1), p(15 - i), p(16 - i)], out); } };
-      paint(pale); disc(r + 0.25, 0.12); paint('#ece8da'); disc(r, 0.14); paint('#2c2a28');
-      /** A bar that points away from the middle at angle `a`, from `q0` to `q1` as shares of the radius, `d` metres to each side. */
-      const bar = (a, q0, q1, d, out) => { const c = Math.cos(a), s = Math.sin(a), p = (q, e) => [m + c * r * q + s * e, y + s * r * q - c * e]; quad([p(q0, d), p(q1, d), p(q1, -d), p(q0, -d)], out); };
-      for (let i = 0; i < 12; i++) bar((i * Math.PI) / 6, 0.78, 0.94, 0.05, 0.155);
-      bar(2.62, 0, 0.5, 0.07 * r, 0.165); bar(1.05, 0, 0.74, 0.05 * r, 0.165); // the hands
+      clockFace({ paint, quad }, m, y, r);
     }
   },
   /** Upright stripes over the whole height, `w` wide, one every `every` metres. */
