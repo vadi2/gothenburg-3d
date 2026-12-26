@@ -4,6 +4,7 @@ Usage: python3 -I pipeline/ways_to_houses.py RAW_DIR public/data <place>   after
 Reads pipeline/far/<place>.json and <place>-houses.json; writes `doors` (x, z, ... m) into the houses, and src/yards/far/<place>.js. What is added by hand goes into a file beside it, src/yards/far/<place>-....js.
 "about" in <place>.json names the place in the head of that file. "streets": 1 lays the small streets too, where the game has none (outskirts.bin ends with them at x 5830: LIVED in build_outskirts.py). "nodrive": [[x, z], ...] there: houses that get no drive of their own.
 "yards": [[[x, z], ...], ...]: more ground of asphalt, traced off the photo; it need not keep clear of the houses.
+"courts": [[x0, z0, x1, z1], ...]: the pitches and playgrounds there are drawn by hand, not from the map.
 "leave": [[x0, z0, x1, z1], ...]: grounds that are drawn by hand, where nothing is laid and no door is given.
 
 Streets, walks and car parks are OpenStreetMap's; which wall of a garage has the gate is read off the photo (`way`). The rest is made up from where the street is: a house has its door to the street and one at the back, a path from it, and a drive to its garage or beside the house.
@@ -31,6 +32,9 @@ class Known(mapped.Place):
         super().__init__(raw, data, name, {"boxes": self.own["boxes"], "about": self.own.get("about", name), "streets": self.own.get("streets")})
         self.rows = json.loads(self.path.read_text())
         self.shapes = [shapely.make_valid(shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10)) for b in self.rows]
+        by_hand = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.own.get("courts", [])])
+        self.play = [p for p in self.play if not by_hand.contains(p.centroid)]
+        self.pitches = [(tags, p) for tags, p in self.pitches if not by_hand.contains(p.centroid)]
         self.left = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.own.get("leave", [])])
 
 
