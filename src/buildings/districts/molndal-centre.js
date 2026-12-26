@@ -21,7 +21,7 @@ export const LOOKS = {
   mcStation: { style: MODERN, walls: ['#b9c4bd'], seed: 210, roof: 'flat', cap: '#7b8082', board: 0.8, noPlant: 1, fields: { col: '#d98b45', at: [[0.1, 0.2], [0.62, 0.7]] } },
   mcBrickHall: mill(RED, SMALL, { hall: 1, roof: 'gabled', pitch: 0.2, sheet: GREY_SHEET, cap: undefined }),
   // Kvarnbyskolan of 1925, the brick wings beside it, the hotel and the offices by the bridge
-  mcSchool: tiled(RED, { brick: 1, art: [{ kind: 'grid', wall: RED, brick: 1, every: 2.9, w: 1.5, h: 1.9, frame: '#e4e2da', bars: 2 }], pitch: 0.95, loft: 1, wings: 1 }),
+  mcSchool: tiled(RED, { brick: 1, art: [{ kind: 'grid', wall: RED, brick: 1, every: 2.9, w: 1.5, h: 1.9, frame: '#e4e2da', bars: 2 }], pitch: 0.95, loft: 1 }),
   mcSchoolNew: flat('#84503f', { brick: 1, bands: { col: '#d8d5ca', from: 0.02, to: 0.1 } }),
   mcHotel: tiled('#e0d3ae', { pitch: 0.8, sheet: '#5e3a32', tiles: undefined, dormers: { col: '#5e3a32', every: 5 } }),
   mcOffice: office('#c49a78', { style: LAMELLA, brick: 1 }), mcOfficePink: flat('#cdb09c', { cap: WHITE }),
