@@ -1,5 +1,5 @@
 // Which agent has which subject, in plain words, for updates.html. From TASKS.md and "Who builds which house" in CLAUDE.md.
-// A number that is missing here is shown as "T59" alone.
+// A number that is missing here is shown as "T75" alone.
 import { t } from '../language/i18n.js';
 
 export const AGENTS = {
@@ -13,8 +13,11 @@ export const AGENTS = {
   T36: 'Nordstan and Kvillebäcken', T37: 'trying out Blender', T38: 'close-ups', T39: 'Majorna and Masthugget', T40: 'the old town, Vasastaden and Avenyn',
   T41: 'Gårda, Olskroken and Gamlestaden', T42: 'Johanneberg, Krokslätt and Örgryte', T43: 'Lindholmen, Lundby and Ringön', T44: 'heights and roofs', T45: 'street layout',
   T46: 'parks and woods', T47: 'Haga, Linnéstaden and Annedal', T48: 'Eriksberg and western Hisingen', T49: 'bike paths', T50: 'showing what improved',
-  T51: 'Johanneberg and Landala', T52: 'Guldheden and Änggården', T53: 'Krokslätt', T54: 'Skår and Kallebäck', T55: 'Överås and Kärralund',
-  T56: 'Kålltorp, Torpa and Björkekärr', T57: 'Högsbo and Grimmered', T58: 'comparing the southern districts with photos',
+  T51: 'Johanneberg', T52: 'Guldheden', T53: 'southern Krokslätt', T54: 'Skår, Kallebäck and the eastern edge', T55: 'Överås, Skår and Kallebäck',
+  T56: 'east of Torpa', T57: 'Högsbo', T58: 'comparing the southern districts with photos', T59: 'Landala and east Mölndal', T60: 'Sahlgrenska and Annedalskyrkan',
+  T61: 'Änggården', T62: 'Toltorp', T63: 'Toltorp and Mölndal', T64: 'northern Skår', T65: 'northern Krokslätt',
+  T66: 'Kärralund', T67: 'Torpa and Björkekärr', T68: 'Kålltorp', T69: 'northern Grimmered', T70: 'southern Grimmered',
+  T71: 'checking houses from the street', T72: 'Brunnsbo', T73: 'Slätta Damm', T74: 'Härlanda',
   T120: 'histories of buildings',
   coordinator: 'Coordinator', other: 'Another agent',
 };
