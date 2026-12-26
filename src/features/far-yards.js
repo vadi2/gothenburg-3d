@@ -18,6 +18,7 @@ import { FIELDS, GARDEN_GRAVEL, GARDEN_ROWS, GARDEN_YARDS } from '../yards/korte
 import { GROUND_COURTS, GROUND_GRAVEL, GROUND_LINES, GROUND_PLAY, GROUND_ROWS, GROUND_THINGS, GROUND_YARDS } from '../yards/kviberg-grounds.js';
 import { BASIN, PATTERN, WALLS } from '../yards/kortedala-torg.js';
 import { farCemeteries } from '../yards/far-cemeteries.js';
+import { farParks } from '../yards/far-parks.js';
 import { ROW_LANES, ROW_TERRACES } from '../yards/kviberg-rows.js';
 import { RYA_YARDS } from '../yards/rya-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
@@ -47,9 +48,10 @@ COURTS.push(...HILLS_COURTS); PLAY.push(...HILLS_PLAY); // north of Brunnsbo
 YARDS.push(...GARDEN_YARDS); GRAVEL.push(...GARDEN_GRAVEL.map((ring) => [ring])); // the allotments of Kortedala
 YARDS.push(...GROUND_YARDS); GRAVEL.push(...GROUND_GRAVEL); COURTS.push(...GROUND_COURTS); PLAY.push(...GROUND_PLAY); // the pitches at Kviberg
 YARDS.push(...RYA_YARDS); // in the west
+const MOWN = { putting: '#7d8f50', teeing: '#6c8043', fairway: '#647a3e', roughgrass: '#968c5c', bunker: '#d6ccb4' }; // the golf course: as in pitches.js, with its long grass and its sand
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
 // The places that have a file of their own. New ones go there, not into the lists above
-for (const [list, name] of [[YARDS, 'YARDS'], [PAVED, 'PAVED'], [COURTS, 'COURTS'], [GRAVEL, 'GRAVEL'], [PLAY, 'PLAY'], [EAST_BLOCKS, 'BLOCKS']]) list.push(...far(name));
+for (const [list, name] of [[YARDS, 'YARDS'], [PAVED, 'PAVED'], [COURTS, 'COURTS'], [GROUND_LINES, 'LINES'], [GRAVEL, 'GRAVEL'], [PLAY, 'PLAY'], [EAST_BLOCKS, 'BLOCKS']]) list.push(...far(name));
 RINGS.push(...GAMLESTADEN_RINGS); GROUND_LINES.push(...GAMLESTADEN_LINES.map((rings) => ['#d9dbd4', ...rings])); // of Gamlestaden's courts and play yards
 export { COURTS, GRAVEL, PAVED, YARDS }; // for the test
 
@@ -72,7 +74,7 @@ export default {
     ctx.later('far-yards', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
       if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
-      await add(draw(ctx, boards, gravel, courts, await farCemeteries(ctx)));
+      await add(draw(ctx, boards, gravel, courts, await farCemeteries(ctx), await farParks(ctx)));
       ctx.stats.farYards = YARDS.length;
     }, { standard: true });
     let housed = false; // the houses under the decks have come
@@ -129,15 +131,26 @@ export default {
 };
 
 /** The yards in the asphalt of the streets there, and the courts in their colours. */
-function draw(ctx, boards, gravel, courts, cemeteries) {
+function draw(ctx, boards, gravel, courts, cemeteries, park) {
   const { THREE } = ctx, group = new THREE.Group(), high = ctx.terrain.drawnAt;
   group.name = 'far-yards';
   const lay = (name, flats, lift, material, attribute) => {
-    const pos = [], own = [];
-    const photo = [];
-    for (const [rings, value, kind = 0] of flats) for (const [x, , z] of cut(triangulateRings(rings, 0))) { pos.push(x, high(x, z) + lift, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); photo.push(kind); }
+    const pos = [], own = [], photo = [], index = [];
+    for (const [rings, value, kind = 0] of flats) {
+      const known = new Map(); // triangles share their corners: 38 MB less for the asphalt
+      for (const [x, , z] of cut(triangulateRings(rings, 0))) {
+        const key = `${x} ${z}`;
+        let i = known.get(key);
+        if (i === undefined) {
+          known.set(key, i = pos.length / 3);
+          pos.push(x, high(x, z) + lift, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); photo.push(kind);
+        }
+        index.push(i);
+      }
+    }
     const g = new THREE.BufferGeometry(), nor = new Float32Array(pos.length);
     for (let i = 1; i < nor.length; i += 3) nor[i] = 1;
+    g.setIndex(index);
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute(attribute, new THREE.Float32BufferAttribute(own, 3));
@@ -152,10 +165,12 @@ function draw(ctx, boards, gravel, courts, cemeteries) {
   const paths = (loose) => cemeteries.filter(({ gravel: g }) => g === loose).flatMap((c) => c.paths);
   const over = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }; // the streets have twice as much
   lay('far-yards-asphalt', [...YARDS.map((rings) => rings.map(flat)), ...paths(0)].map((rings) => [rings, [0, 0, 0]]), LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
-  lay('far-yards-courts', COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), COURT, courts[0], 'color');
+  const mown = (sand) => park.ground.filter(([surface]) => (surface === 'bunker') === sand).map(([surface, ...rings]) => [rings, new THREE.Color(MOWN[surface]).toArray(), courtPhoto(MOWN[surface])]);
+  lay('far-yards-courts', [...COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), ...mown(true)], COURT, courts[0], 'color');
   lay('far-yards-paving', PAVED.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color');
   const stone = new THREE.Color('#8c796d').toArray(), worn = (x, z) => stone.map((c) => c * (1 + 0.09 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) + 0.07 * Math.sin(z * 0.17 + x * 0.05))); // driven paler here and there
-  lay('far-yards-gravel', [...[...GRAVEL.map((rings) => rings.map(flat)), ...paths(1)].map((rings) => [rings, worn]), [[flat(SITE[1])], new THREE.Color(SITE[0]).toArray()]], COURT, gravel, 'color');
+  lay('far-yards-gravel', [...[...GRAVEL.map((rings) => rings.map(flat)), ...paths(1), ...park.paths].map((rings) => [rings, worn]), [[flat(SITE[1])], new THREE.Color(SITE[0]).toArray()]], COURT, gravel, 'color');
+  lay('far-yards-lawns', mown(false), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'lawn'), 'color');
   lay('far-yards-rings', [...RINGS.flatMap(([colour, ...band]) => sectors(...band).map((ring) => [colour, ring])), ...GROUND_LINES].map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), COURT + 0.02, courts[1], 'color');
   for (const [i, layer] of PATTERN.entries()) {
     const plain = new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2 - i, polygonOffsetUnits: -4 - 2 * i });
