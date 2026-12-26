@@ -7,7 +7,7 @@
 import { onOldSlope } from '../bridges/eriksberg-slipway.js';
 import { beforeWall } from '../landmarks/flood-wall.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { hash01, distSqToSegment } from '../core/geo.js';
+import { hash01, flatToXZ, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { streetIndex, along, bareSide, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { streetY, thingY } from '../core/street-height.js';
@@ -944,7 +944,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone, buil
   // Many stops have their shelter on the map (canopies.js builds it): those get no second one, and a stop whose point lies on the street itself belongs to the side of its shelter.
   const roofs = new Grid(20);
   for (const { c, r: [ring] } of buildings) if (c === 'shelter') {
-    const x = ring.reduce((sum, v, i) => sum + (i % 2 ? 0 : v), 0) / ring.length / 5, z = ring.reduce((sum, v, i) => sum - (i % 2 ? v : 0), 0) / ring.length / 5;
+    const corners = flatToXZ(ring), [x, z] = [0, 1].map((k) => corners.reduce((sum, v) => sum + v[k], 0) / corners.length);
     roofs.insert([x, z], x, z, x, z);
   }
   const bus = points.bus_stop || [];
@@ -954,9 +954,9 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone, buil
     const p = streets.nearest(x, z, 15, M_MAJOR | M_RAIL) || streets.nearest(x, z, 15, CARS);
     if (!p) { if (!ctx.blockedAt(x, z)) stops.push({ x, z, rot: 0 }); continue; }
     const t = along(p, x, z), cx = p.ax + p.ux * t, cz = p.az + p.uz * t;
-    const lateral = (x - cx) * -p.uz + (z - cz) * p.ux, sideOf = (a, b) => ((a - cx) * -p.uz + (b - cz) * p.ux >= 0 ? 1 : -1);
+    const across = (a, b) => (a - cx) * -p.uz + (b - cz) * p.ux, sideOf = (a, b) => (across(a, b) >= 0 ? 1 : -1), lateral = across(x, z), own = sideOf(x, z);
     const roofed = roofs.near(x, z, ROOFED).filter((q) => Math.hypot(q[0] - x, q[1] - z) < ROOFED).map((q) => sideOf(...q));
-    const side = Math.abs(lateral) < p.hw && roofed.length && !roofed.includes(sideOf(x, z)) ? roofed[0] : sideOf(x, z);
+    const side = Math.abs(lateral) < p.hw && roofed.length && !roofed.includes(own) ? roofed[0] : own;
     const nx = -p.uz * side, nz = p.ux * side, rot = facing(-nx, -nz);
     const at = (a, o) => [cx + p.ux * a + nx * o, cz + p.uz * a + nz * o];
     const pole = [0.6, 1.2, Math.abs(lateral) - p.hw].flatMap((o) => [at(0, p.hw + o), at(0.6, p.hw + o)]).find((q) => free(...q) && room.fits({ x: q[0], z: q[1] }, post(0.05)));

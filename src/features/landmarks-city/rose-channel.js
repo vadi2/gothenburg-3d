@@ -17,18 +17,20 @@ export function buildChannel(p) {
   const n = Math.round(CHANNEL.long / PIECE), d = CHANNEL.long / n, w = CHANNEL.wide / 2;
   for (let i = 0; i < n; i++) {
     const a = i * d - CHANNEL.long / 2, y = p.ground(a + d / 2, 0);
-    for (const side of [-1, 1]) {
-      const [z0, z1] = [side * w, side * (w - EDGE)].sort((q, r) => q - r);
+    for (const z0 of [-w, w - EDGE]) {
+      const z1 = z0 + EDGE;
       p.block(a, a + d - 0.012, y - 0.4, y + OVER, z0, z1, STONE);
       p.block(a + d - 0.012, a + d, y - 0.4, y + OVER - 0.01, z0, z1, JOINT);
     }
   }
-  for (const end of [-1, 1]) { const x = (end * CHANNEL.long) / 2, y = p.ground(x, 0); p.block(Math.min(x, x + end * EDGE), Math.max(x, x + end * EDGE), y - 0.4, y + OVER, -w, w, STONE); }
+  for (const end of [-1, 1]) { const x = (end * CHANNEL.long) / 2, x0 = end < 0 ? x - EDGE : x, y = p.ground(x, 0); p.block(x0, x0 + EDGE, y - 0.4, y + OVER, -w, w, STONE); }
+  const u = CHANNEL.long / 2 + EDGE;
+  p.bare([-u, -w], [u, -w], [u, w], [-u, w]);
 }
 
 export function buildChannelWater(p) {
   const w = CHANNEL.wide / 2 - EDGE + 0.01, n = 8, d = CHANNEL.long / n;
-  for (let i = 0; i < n; i++) { const a = i * d - CHANNEL.long / 2; p.block(a, a + d, p.ground(a + d / 2, 0) - 0.1, p.ground(a + d / 2, 0) + WATER, -w, w, POOL); }
+  for (let i = 0; i < n; i++) { const a = i * d - CHANNEL.long / 2, y = p.ground(a + d / 2, 0); p.block(a, a + d, y - 0.1, y + WATER, -w, w, POOL); }
 }
 
 function channelJets(heightAt, level) {

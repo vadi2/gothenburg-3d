@@ -57,7 +57,9 @@ export function waterMesh(ctx, drops, site, { colour = 'vec3(0.45, 0.6, 0.52)', 
   g.setAttribute('aGo', new THREE.InterleavedBufferAttribute(data, 4, 4));
   g.setAttribute('aLook', new THREE.InterleavedBufferAttribute(data, 2, 8));
   g.instanceCount = data.count;
-  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 4, 0), 10);
+  let reach = 0; // how far from the middle the drops start and land
+  for (let i = 0; i < drops.list.length; i += 10) for (const t of [0, drops.list[i + 7]]) reach = Math.max(reach, Math.hypot(drops.list[i] + drops.list[i + 4] * t, drops.list[i + 2] + drops.list[i + 6] * t));
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 4, 0), Math.max(10, Math.hypot(reach, 4) + 1));
   const { time, night, horizon } = sky.uniforms;
   const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
     uniforms: { time, night, horizon, high: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
