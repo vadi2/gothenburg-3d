@@ -181,18 +181,19 @@ try {
       const { ctx, player: p } = window.__game, res = {};
       ctx.renderer.setAnimationLoop(null);
       ctx.mode = 'ride';
-      const touching = (x, z, r) => ctx.postAt(x, z, r, 1, 0) || ctx.postAt(x, z, r, -1, 0) || ctx.postAt(x, z, r, 0, 1) || ctx.postAt(x, z, r, 0, -1);
+      // At the height of the wheels, as the bike asks: a mast on a viaduct is not in the way of who rides below.
+      const touching = (x, z, r, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => ctx.postAt(x, z, r, dx, dz, y));
       for (const kind of kinds) {
         const { items } = ctx.posts.find((l) => l.kind === kind), r = (res[kind] = { rides: 0, stopped: 0, through: 0, met: 0 });
         for (let i = 0; i < items.length && r.rides < 24; i += Math.ceil(items.length / 60)) {
           const { x, z } = items[i], off = r.rides % 2 ? 0.25 : 0.05;
-          if ([-5, -3, -1, 1].some((d) => ctx.blockedAt(x + off, z + d)) || touching(x + off, z - 5, 0.5)) continue;
+          if ([-5, -3, -1, 1].some((d) => ctx.blockedAt(x + off, z + d)) || touching(x + off, z - 5, 0.5, ctx.heightAt(x + off, z - 5))) continue;
           p.spawn(x + off, z - 5, 0); p.speed = 6; p.autopilot = { throttle: 0.7, steer: 0 };
           let met = 0, through = 0;
           for (let n = 0; n < 150; n++) {
             ctx._update(1 / 60);
-            if (touching(p.position.x, p.position.z, 0.35)) met = 1;
-            if (touching(p.position.x, p.position.z, 0.2)) through = 1;
+            if (touching(p.position.x, p.position.z, 0.35, p.position.y)) met = 1;
+            if (touching(p.position.x, p.position.z, 0.2, p.position.y)) through = 1;
           }
           r.rides++; r.met += met; r.through += through; if (p.speed < 1) r.stopped++;
         }
