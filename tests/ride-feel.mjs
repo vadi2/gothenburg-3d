@@ -447,6 +447,8 @@ try {
       const res = { seen: 0, out: [] }, { mesh, byBuilding } = ctx.passages, side = mesh.material.side;
       const top = (o) => ray.intersectObject(o, true)[0]?.point.y;
       mesh.material.side = THREE.DoubleSide; // its ceilings are drawn from below only
+      const hidden = []; // what is out of sight of the last ride is on no layer, and no ray would meet it
+      for (const part of [ctx.buildings.group, mesh]) part.traverse((o) => { if (!o.layers.mask) { hidden.push(o); o.layers.set(0); } });
       for (const [b, { runs }] of byBuilding) {
         if (b.h > 100) continue;
         for (const { p } of runs) for (let i = 0; i + 3 < p.length; i += 2) for (const s of [0.1, 0.5, 0.9]) {
@@ -458,7 +460,7 @@ try {
           if (gate > Math.max(roof, ctx.heightAt(x, z) + 0.3) + 0.05) res.out.push(`${Math.round(x)},${Math.round(z)}: ${(gate - roof).toFixed(1)} m`);
         }
       }
-      mesh.material.side = side;
+      mesh.material.side = side; for (const o of hidden) o.layers.mask = 0;
       return res;
     });
     // Standing with a wall right behind: the camera finds a place from which the rider is in the picture.
@@ -653,7 +655,7 @@ try {
     check('streets go through houses, hand-built ones too', through.runs > 500 && through.carved >= 10 && !solid.length && !through.walled.length,
       `${through.runs} streets, ${through.carved} through hand-built houses; shut: ${solid.join('; ') || 'none'}; a wall across: ${through.walled.join('; ') || 'none'}`);
     check('no way through the wall of a modelled hall without an opening', through.closed);
-    check('no gateway comes out through a roof', roofs.seen > 100 && roofs.out.length === 0, `${roofs.out.length} of ${roofs.seen} places: ${roofs.out.slice(0, 5).join(', ')}`);
+    check('no gateway comes out through a roof', roofs.seen > 1000 && roofs.out.length === 0, `${roofs.out.length} of ${roofs.seen} places: ${roofs.out.slice(0, 5).join(', ')}`);
     check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
     check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
     check('landings face the open street', facing.wall <= facing.n * 0.01, `${facing.wall} of ${facing.n} face a wall with the way behind free`);
