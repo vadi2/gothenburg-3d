@@ -10,6 +10,7 @@ const RED = '#8e443a', DUSKY = '#965854', TILE = '#b07048', WHITE = '#cfccc4', P
 const ORANGE = '#d98a5c', CLAY = '#c8916f'; // tiles, before the game darkens them
 const BLUE = '#66757f', GREY = '#737c80', PLANTED = '#94803f', BROWN = '#5e4336'; // sheet and felt in the sun
 const HAZE = '#a9bac4', DUST = '#9c7468', INK = '#7d8790'; // more sheet: pale blue, pinkish brown, the grey of dark felt in the sun
+const FROST = '#c3cbd0', LIFT = '#a9b0b4', WORN = '#b57f73'; // a whole roof of pale sheet; tops of lifts; chimneys of worn brick
 
 export const LOOKS = {
   // The dormers of these stand in the table below, not by lot, and so does the colour of every roof here (`felt`).
@@ -176,28 +177,28 @@ const ROOFS = [
   // Sheds for bicycles and refuse at Emilsborg, under plants that were yellow-brown in the spring of the photo.
   ...[[1091, 2941], [1091, 2951], [1093, 2946], [1104, 2954], [1105, 2949], [1108, 2945], [1097, 2924], [1096, 2916], [1096, 2907], [1061, 2862], [1056, 2864], [1060, 2855]].map(([x, z]) => [x, z, { felt: PLANTED }]),
   // Two new houses by the park: hipped roofs of pale sheet, solar cells to the south and on both sides of the long wing.
-  [1005, 2497, { hipped: 1, felt: '#c3cbd0', tops: [
-    ...cells([-10, 9, -4.8, -1.2], [13, 18.7, -4.8, -1.2], [-16.3, 5.3, -10.9, -7.6], [11.6, 19.8, -10.9, -9.3], [16.6, 18.8, -9.2, -7.8]), { kind: 'solar', w: 13.2, d: 3.2, at: [-19.6, -0.6] },
+  [1005, 2497, { hipped: 1, felt: FROST, tops: [
+    ...cells([-10, 9, -4.8, -1.2], [13, 16.6, -4.8, -1.2], [-16.3, 5.3, -10.9, -7.6], [11.6, 18.7, -10.9, -9.3], [15.6, 17.7, -9.2, -7.8], [-26.2, -13, -2.2, 1]),
     stack(0.5, 0.5, 0.6, [-13, -5.4, -10, -5.4, -7, -5.4, -4, -5.4, -1, -5.4, 2, -5.4, 5, -5.4, 11, -5.4, 17, -5.4], GREY),
   ] }],
-  [967, 2486, { hipped: 1, felt: '#c3cbd0', tops: [...cells([-8, -3.7, -3.9, -0.5], [-3.4, 1.3, -3.9, -0.5], [2.7, 7.2, -3.9, -0.5]), stack(0.5, 0.5, 0.6, [-6.6, 1.5, -4.2, 1.5, -1, 1.5, 2, 1.5, 4.5, 1.5, 6.8, 1.5], GREY)] }],
+  [967, 2486, { hipped: 1, felt: FROST, tops: [...cells([-8, -3.7, -3.9, -0.5], [-3.4, 1.3, -3.9, -0.5], [2.7, 7.2, -3.9, -0.5]), stack(0.5, 0.5, 0.6, [-6.6, 1.5, -4.2, 1.5, -1, 1.5, 2, 1.5, 4.5, 1.5, 6.8, 1.5], GREY)] }],
   // The pool hall of the villa beside them, newer than the survey: white felt, a light of pale glass.
-  [917.2, 2500.1, { flat: 1, tops: [{ ...pane(7.6, 4.2, [1.6, 0.9], '#a9cfd0'), way: [0, 1] }] }],
+  [917.2, 2500.1, { flat: 1, tops: [pane(7.6, 4.2, [1.6, 0.9], '#a9cfd0')] }],
   // Brown tiles to the street, solar cells from end to end to the court.
   [1549, 2763, { tops: [
     ...cells([-28.2, -14.4, -5.5, -0.8], [-13.8, -0.4, -5.5, -0.8], [0.2, 13.8, -5.5, -0.8], [14.4, 28, -5.5, -0.8]), stack(0.8, 1, 1.2, [-17.6, 0.2, -3.1, 0.4, -2, 0.2, 18, 0.2], WHITE), stack(0.7, 0.7, 0.8, [-20, 4.1, -8.3, 4.1, 7.9, 4.1, 19.6, 4.1], WHITE),
   ] }],
   [1479, 2795, { tops: [
-    ...cells([-24.8, -11.9, -5.4, -0.7], [-11.3, 0, -5.4, -0.7], [0.6, 11.9, -5.4, -0.7], [12.5, 24.8, -5.4, -0.7]), stack(1, 1.4, 1.2, [-20.7, -0.9, 21, -0.9], WHITE), stack(1, 1.4, 1.2, [-18.4, -0.9, 18.7, -0.9], '#c79a8e'),
+    ...cells([-24.8, -11.9, -5.4, -0.7], [-11.3, 0, -5.4, -0.7], [0.6, 11.9, -5.4, -0.7], [12.5, 24.8, -5.4, -0.7]), stack(1, 1.4, 1.2, [-20.7, 0, 21, 0], WHITE), stack(1, 1.4, 1.2, [-18.4, 0, 18.7, 0], '#c79a8e'),
     stack(0.8, 0.8, 1.1, [-17, 0.4, -3.8, 0.4, -2.6, 0.4, 6.6, 0, 17.4, 0.4], WHITE), stack(0.7, 0.7, 0.8, [-16.8, 4.2, 1.3, 4.2, 17, 4.2], WHITE),
   ] }],
   // The three with dormers at Kullegatan: broad red ones, narrow ones under the tiles of the roof, narrow pale blue ones.
   [1329, 2729, { look: 'krokRoofDormers', tops: [
     box(1.7, 3, RED, [-14.5, 3.4, -10.4, 3.4, 10.7, 3.4, 14.7, 3.4]), box(3.4, 3, RED, [-2, 3.4, 2.5, 3.4]), box(6, 3.2, RED, [-16.7, -3.9, -8.3, -3.9, 8.6, -3.9, 16.7, -3.9]), box(1.9, 3.2, RED, [-3.2, -3.9, 3.5, -3.9]),
-    stack(0.9, 1.3, 1.2, [-12.3, 0.8, 0, 0.8, 12.2, 0.8], '#b57f73'), pane(1.1, 1.4, [-18.5, 2.6, -7.8, 2.6, 6.7, 2.6, 17.3, 2.6]),
+    stack(0.9, 1.3, 1.2, [-12.3, 0.8, 0, 0.8, 12.2, 0.8], WORN), pane(1.1, 1.4, [-18.5, 2.6, -7.8, 2.6, 6.7, 2.6, 17.3, 2.6]),
   ] }],
   [1369, 2758, { look: 'krokRoofDormers', tops: [
-    gable(2.4, 3.4, '#a8663f', [-19.4, -3.3, -11.4, -3.3, -5, -3.3, 3.3, -3.3, 10.1, -3.3, 17.6, -3.3, -11.1, 3.3, -4.5, 3.3, 3.7, 3.3, 10.5, 3.3], '#b98a70'), stack(1.3, 1.3, 1.5, [-18.6, 0, -7.4, 0, 5.5, 0, 17.4, 0], '#b57f73'),
+    gable(2.4, 3.4, '#a8663f', [-19.4, -3.3, -11.4, -3.3, -5, -3.3, 3.3, -3.3, 10.1, -3.3, 17.6, -3.3, -11.1, 3.3, -4.5, 3.3, 3.7, 3.3, 10.5, 3.3], '#b98a70'), stack(1.3, 1.3, 1.5, [-18.6, 0, -7.4, 0, 5.5, 0, 17.4, 0], WORN),
     pane(1, 1.2, [-9.7, -2, -2.6, -2, 1.2, -2, 8.4, -2, 15.9, -2]),
   ] }],
   [1400, 2738, { look: 'krokRoofDormers', tops: [
@@ -206,10 +207,10 @@ const ROOFS = [
     stack(0.9, 0.9, 1.2, [-19.5, -17.6, -13, -17.6, -7.2, -17.8, -0.6, -17.8, 5.8, -17.8, 26.4, 18, 26.2, 10, 25.9, 3, 26.4, -4.4], WHITE),
   ] }],
   // Fridkullagatan's bent rows: a broad flat top under white sheet on most of the houses, where the lift or the attic comes up.
-  ...[[1202, 2660], [1219, 2682], [1237, 2704]].map(([x, z]) => [x, z, { tops: [box(8.3, 4.8, SNOW, [3.9, 2.8]), stack(1.1, 1.1, 1.4, [-1.2, 0.3], '#a9b0b4'), stack(0.7, 0.7, 1, [-8.4, 0.2, 7, -1.3, 12.6, 0.4], WHITE)] }]),
+  ...[[1202, 2660], [1219, 2682], [1237, 2704]].map(([x, z]) => [x, z, { tops: [box(8.3, 4.8, SNOW, [3.9, 2.8]), stack(1.1, 1.1, 1.4, [-1.2, 0.3], LIFT), stack(0.7, 0.7, 1, [-8.4, 0.2, 7, -1.3, 12.6, 0.4], WHITE)] }]),
   [1154, 2702, { tops: [
     box(8.2, 4.6, SNOW, [27.3, 11.4]), box(7.2, 4.6, '#bfa79d', [54.6, 2.6]), box(7.1, 4.6, SNOW, [-54.1, -13.8]),
-    stack(1.1, 1.1, 1.4, [-21, 27.4, -7.9, 23, 3.7, 19.3, 19.2, 16.2, 44.9, 8.6, -57, -9.2, -57, -23.8], '#a9b0b4'), stack(0.7, 0.7, 1, [52.4, 6.6, 55.2, 6.3, 58.6, 5.4], WHITE),
+    stack(1.1, 1.1, 1.4, [-21, 27.4, -7.9, 23, 3.7, 19.3, 19.2, 16.2, 44.9, 8.6, -57, -9.2, -57, -23.8], LIFT), stack(0.7, 0.7, 1, [52.4, 6.6, 55.2, 6.3, 58.6, 5.4], WHITE),
   ] }],
   // Their neighbours: chimneys, no roof windows.
   [1186, 2771, { tops: [stack(1, 1.4, 1.3, [-13.9, 0.2, -7.3, -0.2, -1.1, 0, 5.3, 0.1, 11.7, 0.3])] }],
@@ -229,7 +230,7 @@ const ROOFS = [
   [1379, 2540, { flat: 1, felt: '#7d6a40', tops: [
     { ...stack(5.4, 5.4, 0.7, [-1.2, -0.2], SNOW), round: 1 }, stack(4, 4, 0.7, [-3.4, -0.8], SNOW), pane(3.4, 7, [-7, -0.4], '#84898c'), pane(3.6, 3.4, [-10.6, 1.6], SNOW), pane(5, 2.6, [9.8, 3.9], SNOW), pane(2.2, 4.6, [5.8, -1.8], '#c9a894'),
   ] }],
-  // The shops: brown felt, the eastern half with a strip of grey one level down, machines for the air along the middle.
+  // The shops: brown felt, the northern half with a strip of grey one level down along its east side, machines for the air along the middle.
   [1280, 2874, { flat: 1, felt: '#94887a', tops: [
     pane(30.6, 7, [15.8, -5.8], '#7a8287'), stack(4, 1.5, 2, [-3.6, 0.5], '#cfc7ae'), stack(2.4, 3.6, 1.8, [-3.2, -4.6], '#9aa1a5'), stack(3.8, 1.2, 1.3, [-18, 0.5], WHITE), stack(1.8, 1.6, 1.3, [-30, -3.6, -7.2, -2.2, 11.8, -3, 27, -6.2], WHITE), vents(-13.4, 3.4, -22, -1, 21.4, 1),
   ] }],

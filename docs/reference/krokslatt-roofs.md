@@ -35,8 +35,8 @@ What the walls look like was not checked here, but for the preschool below. The 
 | 1202,2660; 1219,2682; 1237,2704; 1154,2702 | Reddish brown tiles; on each of the first three, on the side to the north-east, a white flat top about 8 by 5 m that throws a shadow; on the long one three such, one of them pinkish | Broad flat dormers in these colours: what is under them is a guess |
 | 1383,3010 | Red-brown tiles, broad dormers under dusty pink sheet, six to each side | The same |
 | 1379,2540 | A villa with a planted flat roof, a round white room on it, white slats over the terraces | The same |
-| 1280,2874, the shops | Brown felt; in the east a grey strip along the south side, machines along the middle | One height |
-| 1865,2844; 1759,2879; 1734,2941; 1787,2940; 1832,2928; 1878,2915; 1699,2963; 1843,3110; 1667,3048; 1186,2771; 1217,2774 | Chimneys along the ridge, four to eleven to a house, and no roof windows | The same |
+| 1280,2874, the shops | Brown felt; in the northern half a grey strip along the east side, machines along the middle | One height |
+| 1865,2844; 1759,2879; 1734,2941; 1787,2940; 1832,2928; 1878,2915; 1699,2963; 1843,3110; 1667,3048; 1186,2771; 1217,2774 | Chimneys along the ridge, four to ten to a house, and no roof windows | The same |
 
 ## Doors of the black offices
 
