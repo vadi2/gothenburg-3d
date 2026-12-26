@@ -3,11 +3,13 @@
 
 import { SKAR_NORTH_GROUND, skarNorthThings } from './skar-north-play.js';
 import { WORKS_COURTS } from './works-courts.js';
+import { GARDEN_COURTS } from './krokslatt-courts.js';
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south; with the playground north of here and the courts of Mölndal's stepped homes, so that the list there stays short. */
 export const SKAR_GROUND = [
   ...SKAR_NORTH_GROUND,
   ...WORKS_COURTS,
+  ...GARDEN_COURTS,
   ['rubber', [[2353.9, 1874.3], [2370.3, 1860.3], [2375.3, 1860.8], [2382.7, 1870.9], [2366.4, 1883.6], [2362.1, 1883.9]]], // by the crossing
   ['rubber', [[2406.4, 1841], [2417.5, 1835.8], [2418.9, 1840.1], [2418.1, 1841.6], [2410.5, 1845.4]]], // under the trees
   ['rubber', [[2395.9, 1870.2], [2396.5, 1868.8], [2400, 1866.7], [2402.9, 1867.3], [2405.6, 1872.5], [2405, 1874.4], [2400.9, 1877.2], [2399.8, 1876.8]]], // two in the middle of the asphalt
