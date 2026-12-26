@@ -535,18 +535,18 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
 
   for (const [x, z] of GIVEN.flatMap((b) => b.trees)) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: 0.5 + lot() * 0.16, sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in beds that are known
   for (const [x, z, s] of ctx.gardenTrees ?? []) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: s * (0.92 + lot() * 0.16), sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in the garden of a landmark
-  // Sown by outskirts.js right beyond the map, where one rides so close that its simple models would show. They come late on a slow line.
+  // Sown by outskirts.js right beyond the map and by the houses there, where one rides so close that its simple models would show. They come late on a slow line.
   while (ctx.outskirtsComing) yield true;
   const SHORE = [[0, 0], [1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4]];
   const within = (x, z) => x > mask.minx && x < mask.maxx && z > mask.minz && z < mask.maxz; // the raster ends before the last of them
   const open = (x, z) => (within(x, z) ? free : clear)(x, z, streetsAt(x, z)) && !ctx.farLineAt?.(x, z, true); // the last: streets and paths out there
-  for (const [x, z, across, tall, spruce, luck, a, ground, surveyed] of ctx.edgeTrees ?? []) {
+  for (const [x, z, across, tall, evergreen, luck, a, ground, surveyed] of ctx.edgeTrees ?? []) {
     if (++n % 200 === 0) yield;
-    const sp = spruce ? SPRUCE : (surveyed ? noise(x / 90 + 500, z / 90) > 0.68 : luck < BIRCHES) ? BIRCH : LINDEN; // those of a row or a square are of one kind
+    const sp = !evergreen && (surveyed ? noise(x / 90 + 500, z / 90) > 0.68 : luck < BIRCHES) ? BIRCH : LINDEN; // those of a row or a square are of one kind; the evergreens are pines, as those of crowns.py in the woods within
     if (!within(x, z) && SHORE.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'water')) continue; // ponds and streams out there
     if (!open(x, z) || crowded(x, z, 2.2)) continue;
-    const s = tall / TOP[sp], wide = spruce ? 1 : Math.max(0.9, Math.min(1.4, across / (2 * REACH[sp] * s))); // no broader or slimmer than such a crown can be
-    const k = bucket(x, z), t = { x, z, sp, s, sunk: 0, a, tint: (luck * 7) % 1, wide, next: taken.get(k), ground }; // ground: its height, where the exact terrain does not reach and the coarse one may come later
+    const s = tall / TOP[sp], wide = evergreen ? 0.62 + luck * 0.2 : Math.max(0.9, Math.min(1.4, across / (2 * REACH[sp] * s))); // no broader or slimmer than such a crown can be
+    const k = bucket(x, z), t = { x, z, sp, s, sunk: 0, a, tint: (luck * 7) % 1, wide, pine: !!evergreen, next: taken.get(k), ground }; // ground: its height, where the exact terrain does not reach and the coarse one may come later
     trees.push(t);
     taken.set(k, t);
   }

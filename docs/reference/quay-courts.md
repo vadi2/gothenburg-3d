@@ -19,4 +19,4 @@ Not made: the strip of orange and red terrace on the south-eastern corner house 
 ## Panels on flat roofs
 Seven houses: three slabs in Länsmansgården (-4152,-2514; -4130,-2608; -4140,-2434), the school and its hall (-2730,-2738; -2772,-2706), the houses of pink and of cream brick by Långströmsgatan (-3870,-2125; -3874,-2052).
 The nursery at (-3511,113) has them on its ridged roof. All were read off the photo of 2025 and moved from the lean of the photo onto the outline.
-Not made: the panels of the northern house of pink brick (-3862,-2162), whose roofs have ridges on the photo and are flat in the game.
+The northern house of pink brick (-3862,-2162) has its four fields since 26 December. Its roofs have low ridges on the photo and are still flat in the game; the terrace at its southern end is missing.
