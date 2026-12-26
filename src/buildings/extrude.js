@@ -7,7 +7,7 @@ import {
 } from './styles.js';
 import {
   orient, clearOf, insetRing, insetFree, wholeWalls, insetPastBays, insetPlain, withoutJogs, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
-  isConvex, orientedBox, longest,
+  isConvex, orientedBox, longest, mainWay,
 } from './shapes.js';
 import { insetBeside } from './shapes.js';
 import { PATH_NEAR, doorsOnWall, pathEndsAt, sunkBays, drawDoorway } from './mapped-doors.js';
@@ -521,7 +521,7 @@ export const extruder = {
             if (foot && !blind) {
               const shut = kind | (blanks.length ? (blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4 : 0);
               // The lowest floors in another material, [metres, colour, 1 for brick]: the same wall, cut in two, level with the top of a gateway.
-              const mark = base + foot[0], low = look && gates.length && Math.abs(gates[0][3] - mark) < 1.2 ? gates[0][3] : mark, f = low - base;
+              const mark = base + foot[0], low = look && !foot[5] && gates.length && Math.abs(gates[0][3] - mark) < 1.2 ? gates[0][3] : mark, f = low - base;
               if (y0 < low && foot[3] && well < 0) {
                 // A cellar floor: only a thin row of windows under its ceiling, drawn as the upper one of two very low floors.
                 const row = Math.max(y0, low - LOW_ROW);
@@ -616,7 +616,7 @@ export const extruder = {
             const at = dressStair(t, one, { r, k, ux: dx / L, uy: dy / L, base, eaves, floors, seed, col, cap, heightAt: ctx.heightAt });
             if (at) entrances.push(...at);
           }
-          if (look?.dress && (!ri || look.dress.ribbon) && !blind && !(fire && look.dress.ribbon)) dress(t, look.dress, { mapped, ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, doors: door ? [(door - 0.5) / bays, ...more] : [], seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base, closed: () => { t.setColor(col); t.setFac(kind | (15 << 4), seed, count, bits); } });
+          if (look?.dress && (!ri || look.dress.ribbon) && !blind && !(fire && look.dress.ribbon)) dress(t, look.dress, { mapped, gates, ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, doors: door ? [(door - 0.5) / bays, ...more] : [], seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base, closed: () => { t.setColor(col); t.setFac(kind | (15 << 4), seed, count, bits); } });
           if (look?.art && !ri && !fire) wallArt(t, look.art, { ax, ay, ux: dx / L, uy: dy / L, L, base, foot: bottom - base, eaves, floors, bays, door, doors: door ? [(door - 0.5) / bays, ...more] : [], gates, col, cap, seed, deep, sober: look.sober ? SOBER : 0, turns: [outsideCorner(r, i), outsideCorner(r, k)], ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (look && !ri && !look.dress?.domes) overhangs(t, drawn, { house: bi, ax, ay, ux: dx / L, uy: dy / L, heightAt: ctx.heightAt }, hung);
           if (look?.shop && !ri && !fire) dressShop(t, look.shop, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
@@ -736,6 +736,15 @@ export const extruder = {
         t.setColor(sheet ? col.set(yardSide.col) : roofCol); t.setFac(sheet ? ROOF_METAL : roofStyle, seed, 0, 0);
       };
       const middle = (flat, k) => { let sum = 0; for (let v = k; v < flat.length; v += 2) sum += flat[v]; return sum / (flat.length / 2); };
+      let way = null;
+      /** Corners of a flat roof: felt and sheet lie square to the walls, whichever way the house stands. */
+      const layFlat = (r, y) => {
+        const [lx, ly] = way ??= mainWay(outer);
+        for (let v = 0; v < r.length; v += 2) {
+          const rx = r[v] - x0, ry = r[v + 1] - y0n;
+          t.vert(r[v], y, -r[v + 1], rx * lx + ry * ly, ry * lx - rx * ly, 0, 0);
+        }
+      };
       /** One slope: a flat outline, its texture coordinates and the height of its corners; `share` as in rowOfLights, 0 for no windows; `side` where it faces, for houses whose windows were seen in a photo: b.panes, such as 'SW'. */
       const slopeFace = (i, flat, uv, yAt, share, side) => {
         const start = t.nv, row = share && (b.panes?.includes(side) ?? chance2(i) < lights) ? rowOfLights(uv, share) : null, u0 = row ? row[0] : 0;
@@ -750,7 +759,7 @@ export const extruder = {
       if (roof.wings && !roof.wings[0].whole) { // the lid under them, seen on bays that stand out from the roof
         t.setNormal(0, 1, 0);
         const start = t.nv;
-        for (let v = 0; v < outer.length; v += 2) t.vert(outer[v], yE, -outer[v + 1], outer[v] - x0, outer[v + 1] - y0n, 0, 0);
+        layFlat(outer, yE);
         t.faces(start, triangulate([outer]));
       }
       if (slopes) {
@@ -827,7 +836,7 @@ export const extruder = {
               yE,
               roof.bays ? (i, k) => (fromRidge(outer, roof.top[0], i, k) > 2 ? roof.rise / fromRidge(outer, roof.top[0], i, k) : 0) : () => roof.rise / roof.inset,
               seed,
-              rounded ? Math.max(0, Math.min(0.45, roof.rise - 2.03)) : 0,
+              look?.arch ?? (rounded ? Math.max(0, Math.min(0.45, roof.rise - 2.03)) : 0),
               look?.dormers,
               look?.frontons,
             );
@@ -872,7 +881,7 @@ export const extruder = {
           if (roof.kind === 'inset' && !roof.joined && !look?.set && !look?.planted && !look?.skirt) decks++;
           t.setNormal(0, 1, 0);
           const start = t.nv;
-          for (const r of top) for (let v = 0; v < r.length; v += 2) t.vert(r[v], yT, -r[v + 1], r[v] - x0, r[v + 1] - y0n, 0, 0);
+          for (const r of top) layFlat(r, yT);
           t.faces(start, roof.tris || triangulate(top));
         }
       }
@@ -1084,7 +1093,7 @@ export const extruder = {
         if (last && !noPlant) plant += addPlant([lined], y1 - PARAPET, signedArea(lined), seed, j, undefined, true);
         t.setColor(top || deck ? cap.set(top ?? deck) : roofCol); t.setFac(top ? ROOF_METAL : roofStyle, seed, top ? 0 : planted, 0); t.setNormal(0, 1, 0);
         const start = t.nv;
-        for (let v = 0; v < lined.length; v += 2) t.vert(lined[v], y1 - PARAPET, -lined[v + 1], lined[v] - x0, lined[v + 1] - y0n, 0, 0);
+        layFlat(lined, y1 - PARAPET);
         t.faces(start, triangulate([lined]));
         return true;
       }
