@@ -1,5 +1,6 @@
 // The school and the rows of homes in western Påvelund, x -6000 to -5000, z 4205 to 5168 (pipeline/pavelund-west.json, by western_villas.py; in public/data/far-houses.json).
 // Outlines and eaves are the city's survey; roofs were seen in its aerial photo of 2025, where the school's new hall was still a pit. Walls, windows and doors are a guess, but for the white walls that show there. The villas round them: western-villas.js. docs/reference/hagen.md
+import { homeDoors } from './home-doors.js';
 import { all, settleHouses } from './settle.js';
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 
@@ -23,4 +24,8 @@ const HOUSES = [ // x, z, look
 ];
 
 /** Sets their looks. Comes before western-villas.js, which has the villas and the rows in steps. Returns how many houses it found. */
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (b.c === 'terrace' && b.look in LOOKS) b.doors = homeDoors(b.r[0]);
+  return found;
+}

@@ -1,5 +1,6 @@
 // The large houses between Hagen and the sea, x -6000 to -5000, z 2500 to 4205 (pipeline/hagen-coast.json, by western_villas.py; in public/data/far-houses.json): homes on the shore under pale blue sheet, rows round a green under sheet and felt, the depot of the trams, workshops, shops round a square.
 // Outlines and eaves are the city's survey; roofs were seen in the aerial photo of 2025. Walls, windows and doors are a guess, but for what shows of them there: white ends, pale walls by the square. The villas round them: western-villas.js. docs/reference/hagen.md
+import { homeDoors } from './home-doors.js';
 import { all, settleHouses } from './settle.js';
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 
@@ -25,4 +26,8 @@ const HOUSES = [ // x, z, look
 ];
 
 /** Sets their looks. Comes before western-villas.js, which has the villas. Returns how many houses it found. */
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (b.look === 'coastRow' || b.look === 'coastCourts') b.doors = homeDoors(b.r[0]);
+  return found;
+}

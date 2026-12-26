@@ -97,7 +97,7 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
 
 ## Between Hagen and the sea, and western Påvelund (T69)
 
-1,955 houses in place of the boxes at x -6000 to -5525, z 2500 to 4205, x -5525 to -5000, z 2500 to 2900, and x -6000 to -5000, z 4205 to 5168 (`pipeline/western_villas.py`, `pipeline/hagen-coast.json`, `pipeline/pavelund-west.json`; looks in `src/buildings/districts/hagen-coast.js` and
+2,051 houses in place of the boxes at x -6000 to -5525, z 2500 to 4205, x -5525 to -5000, z 2500 to 2900, and x -6000 to -5000, z 4205 to 5168 (`pipeline/western_villas.py`, `pipeline/hagen-coast.json`, `pipeline/pavelund-west.json`; looks in `src/buildings/districts/hagen-coast.js` and
 `pavelund-west.js`, the villas in `western-villas.js`).
 
 - **Measured in the city's survey:** outlines and eaves. A row in steps is cut where one home stands back from the next.

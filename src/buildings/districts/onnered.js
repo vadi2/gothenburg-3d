@@ -1,5 +1,6 @@
 // Önnered, x -6000 to -4500, z 5168 to 6760 (pipeline/onnered-north.json and onnered-south.json, by western_villas.py; in public/data/far-houses.json): 190 rows of homes, their schools, a few blocks of flats and the heating plant.
 // Outlines and eaves are the city's survey; roofs and their dormers were seen in its aerial photo of 2025. Walls, windows and doors are a guess, but for the white gables that show there. The villas between them: western-villas.js. docs/reference/onnered.md
+import { homeDoors, longest } from './home-doors.js';
 import { all, boxMiddle, settleHouses } from './settle.js';
 import { INDUSTRY, LAMELLA } from '../styles.js';
 
@@ -10,7 +11,7 @@ const ridge = (pitch, more) => home({ roof: 'gabled', pitch, ...more });
 
 export const LOOKS = {
   // The rows. Flat: one long roof of sheet or felt. Dormers: one storey under a steep roof of tiles, two boxes for every home. Courts: homes round small gardens, wing by wing. High: two storeys under a low ridge.
-  onneredFlat: flat(), onneredDormers: ridge(0.85, { tiles: 1, steep: 1, boxes: { every: 8 } }), onneredCourts: ridge(0.35), onneredHigh: ridge(0.3),
+  onneredFlat: flat(), onneredDormers: ridge(0.85, { tiles: 1, steep: 1, boxes: { every: 8, sill: 0.7 } }), onneredCourts: ridge(0.35), onneredHigh: ridge(0.3),
   onneredBlock: flat({ plain: 0 }), onneredBlockRidge: ridge(0.4, { plain: 0, tiles: 1 }), onneredTiles: ridge(0.35, { tiles: 1 }), onneredManor: home({ roof: 'hipped', pitch: 0.5 }),
   onneredSchool: ridge(0.3), onneredSchoolFlat: flat({ walls: ['#d5cfc2'] }), onneredHall: flat({ style: INDUSTRY, walls: ['#c4c5c2'] }), onneredHeat: flat({ style: INDUSTRY, walls: ['#a2452f'] }),
 };
@@ -34,13 +35,9 @@ function row(b) {
 
 /** The part of the smallest box round the ring `r`, along its longest wall, that it fills. */
 function fills(r) {
-  const n = r.length;
-  let area = 0, long = 0, dx = 1, dy = 0;
-  for (let i = 0; i < n; i += 2) {
-    const ex = r[(i + 2) % n] - r[i], ey = r[(i + 3) % n] - r[i + 1], l = Math.hypot(ex, ey);
-    area += (r[i] * r[(i + 3) % n] - r[(i + 2) % n] * r[i + 1]) / 2;
-    if (l > long) { long = l; dx = ex / l; dy = ey / l; }
-  }
+  const n = r.length, [dx, dy] = longest(r);
+  let area = 0;
+  for (let i = 0; i < n; i += 2) area += (r[i] * r[(i + 3) % n] - r[(i + 2) % n] * r[i + 1]) / 2;
   let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
   for (let i = 0; i < n; i += 2) { const u = r[i] * dx + r[i + 1] * dy, v = r[i + 1] * dx - r[i] * dy; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
   return Math.abs(area) / ((u1 - u0) * (v1 - v0));
@@ -53,6 +50,7 @@ export function settle(buildings) {
     if (b.c !== 'terrace' || b.words === undefined || b.look || boxMiddle(b.r[0])[1] < 5168) continue;
     b.look = row(b);
     b.gables = b.words;
+    b.doors = homeDoors(b.r[0]);
     found++;
   }
   return found;

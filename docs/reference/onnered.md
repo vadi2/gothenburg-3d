@@ -7,5 +7,5 @@
 - **Seen in the photo of 2025,** row by row: long flat roofs of dark sheet, many with panels, in the north-west; steep red and orange tiles with two broad dormers a home in the west; homes round small gardens, wing by wing, in the middle; two storeys under a low ridge beside them; pink and pale flat
   roofs over rows of garages. The heating plant at (-4554,6464) has red walls, a brick chimney and a round tank.
 - **Roofs of the villas:** read by the program (see [hagen.md](hagen.md)), and some 300 of them set by eye where it was unsure.
-- **A guess:** all walls but for the white gables that show; windows, doors, and how many windows a home has. The slope of the steep roofs, 0.85, is a guess too.
+- **A guess:** all walls but for the white gables that show; windows; a door for every 8 m of a row on both its long sides; and how many windows a home has. The slope of the steep roofs, 0.85, is a guess too.
 - **Not there yet:** the plant's chimney; solar panels; gates of garages towards their lanes; hedges, fences, car parks, playgrounds.
