@@ -164,6 +164,14 @@ const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flat
   const step = Math.max(...on.slice(1).map((y, i) => Math.abs(y - on[i])));
   check('and the lane for buses beside it comes down without a step', on[0] > 2.5 && step < 0.45, `from ${on[0].toFixed(1)} to ${on.at(-1).toFixed(1)} m, at most ${step.toFixed(2)} m from metre to metre`);
 }
+{ // Södra Sälöfjordsgatan at 18.5 m in an open cutting; the road, two cycle paths and the trams cross it at 22 to 23 m, and come to it on the ground (laser scan).
+  const street = [-760, -750, -740, -730, -720, -710].map((z) => heightAt(-3839.5, z)), span = Math.max(...street) - Math.min(...street);
+  check('Södra Sälöfjordsgatan runs level below its bridges', Math.max(...street) < 19.3 && span < 1, `${street.map((y) => y.toFixed(1)).join(', ')} m`);
+  const over = [['cycleway', -753], ['secondary', -744.5], ['secondary', -734.5], ['cycleway', -727], ['tram', -710.7], ['tram', -706.6]].map(([c, z]) => deckAt(c, -3839.5, z) ?? NaN);
+  check('and all six of them lie little above the ground beside it, at 22.7 m', over.every((y) => y > 22.5 && y < 24.2), `${over.map((y) => y.toFixed(1)).join(', ')} m`);
+  const beside = [[-3885, -732.7], [-3790, -747], [-3790, -720]].map(([x, z]) => up(x, z));
+  check('with no ramp up to them', Math.max(...beside) < 0.6, `${beside.map((h) => h.toFixed(1)).join(', ')} m above the ground`);
+}
 {
   const y = deckAt('service', 201, -396);
   check('no lane 1.5 m above the streets where there is no room for a bridge, at Hisingsbron', y === null || y - heightAt(201, -396) > 4.4, y === null ? 'no deck' : `${y.toFixed(1)} m`);
