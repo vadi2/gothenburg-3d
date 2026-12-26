@@ -71,6 +71,15 @@ Read off the aerial photo of 2025, the base map and the height data; the estates
 
 **In the game:** `pipeline/beyond_edge.py` (`selma`), `pipeline/blocks/sagogangen.py`, `pipeline/backa-sheds.json`, `src/buildings/districts/backa.js`, `src/yards/backa-yards.js` (drawn by `src/features/far-yards.js`). The game's height grid ends at z -3568: what stands north of z -3560 is in `pipeline/backa-far.json`, by way of `pipeline/backa_far.py` and `pipeline/far_houses.py`. **Guesses:** what the walls of Sagogången are made of, every wall and window of the villas, the school and the nursery schools; how high the decks' edges are; which toy stands where. Two building sites on Litteraturgatan (416,-3928; 388,-3907) are left out.
 
+## Sägengatan, Backa kyrka and Selma Lagerlöfs torg (x 0 to 1003, z -4500 to -3950)
+Read off the aerial photo of 2025, the base map and photos of the church; Sägengatan also from "Moderna Göteborg" (Göteborgs stadsmuseum, vol. 3, part 7).
+- **Sägengatan 1 to 67 (HSB, 1968 to 1971, architect Lars Sjölander):** houses of three floors round yards raised above the car parks. Red brick, a ground floor of pale sprayed plaster, balcony bays with fronts of blue corrugated sheet, dark roofs. Rows of parking bays and low garages outside, tarmac courts, playgrounds and lawns inside.
+- **Backa Röd's north:** point blocks in orange-red like those farther south, and long houses under dark hipped roofs.
+- **Backa kyrka (808,-4070 is the lawn before it; the church stands at 850,-4108):** a white nave under a tiled roof, a tower with open arches for the bells and a low pyramid with a cross. No spire since 1927.
+- **By the square:** a large parking deck (638,-3950), a second one farther north (672,-4330), a paved square between low shops, the school Skälltorpsskolan with a gravel pitch.
+
+**In the game:** area `sagengatan` in `pipeline/far_houses.py`, `src/buildings/districts/sagengatan.js`, `src/yards/sagengatan-yards.js` (drawn by `src/features/far-yards.js`), and which way the garages look, `src/buildings/districts/north-lanes.js`. **Measured on the photo:** outlines, roofs, bays, courts, walks. **Guesses:** the heights of the raised yards, the houses by the square and both decks (from their shadows), the walls of the school and of the houses that no source describes, which toy stands where. Two blocks by the square (410,-3930; 385,-3915) were still being built in the photo and are left out.
+
 ## The works in the west (x -800 to -500) and by the river (x 1240 to 1560), z -2720 to -2560
 Halls with flat or nearly flat grey roofs, three with a ridge (1480,-2668; 1551,-2652; the largest, 1245,-2588). Yards of asphalt.
 
