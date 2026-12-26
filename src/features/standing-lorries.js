@@ -5,7 +5,7 @@ import { rng } from '../core/geo.js';
 import { fillBays } from '../traffic/car-park.js';
 import { NORTHERN_BUSES } from '../traffic/bus-depots-north.js';
 import * as DEPOTS from '../traffic/depots.js';
-import { far } from '../yards/far.js';
+import { far, YARD } from '../yards/far.js';
 import { COUPLED } from './cars/trailer.js';
 
 const WHITE = '#e2e3e1', GREY = '#8f9598', YELLOW = '#d3a62c', SAND = '#cfc6b2', RED = '#8e1b1f', BLUE = '#1f3f6e', GREEN = '#24443f';
@@ -19,7 +19,7 @@ const LORRIES = [
 ];
 // The same of the trailers in slanting bays at the edge of the quay.
 const TRAILERS = [[-1586, 685, -1575.5, 679, '#2b6fae'], [-1541.5, 678, -1530, 671, WHITE], [-1682.5, 697, -1676, 688, GREY]];
-const LIFT = 0.08, ASPHALT = 0.055, YARD = 0.12; // m: what parked.js adds to y; how far the quay between the lanes lies above ctx.heightAt, and the yards of far-yards.js above the ground beyond the map
+const LIFT = 0.08, ASPHALT = 0.055; // m: what parked.js adds to y; how far the quay between the lanes lies above ctx.heightAt
 
 const TRAIN = { lorry: 7, trailer: -5.15 }; // m: how far their middles lie before that of a lorry with a trailer
 const CAR = [4.9, 2.6], VAN = [6.2, 2.7]; // m: how much room they have

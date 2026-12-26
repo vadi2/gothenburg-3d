@@ -16,7 +16,7 @@
 //   LINES                          what is painted on the courts: any colour
 //   ROWS, DECKS, BLOCKS, PLAY      rows of bays with cars, decks with such rows on them, blocks, and what one plays on
 //   TRAILERS [x0, z0, x1, z1, colour]  for features/standing-lorries.js: trailers without a lorry, their rear end and their front (m)
-//   LORRIES [x0, z0, x1, z1, colour of the cab]  the same of lorries in one piece, 10 m long
+//   LORRIES [x0, z0, x1, z1, cab, trailer]  the same of lorries in one piece, 10 m long; with the colour of a trailer behind it, 16.5 m
 // for features/terrain-yards.js:
 //   GOODS ['kind', x, z, turn, colour, long, wide]  one of its models (KINDS there), turned like a block; its size in m, or none for that of the model
 // for features/far-yards.js again:
@@ -29,5 +29,8 @@ for (const [file, lists] of FILES) for (const name of Object.keys(lists)) if (!N
 
 /** The lists of that name, one for each place that has one: for what is drawn place by place. */
 export const farByPlace = (name) => FILES.flatMap(([, lists]) => (lists[name] ? [lists[name]] : []));
+/** m: how high the yards of far-yards.js lie above the ground as it is drawn. */
+export const YARD = 0.12;
+
 /** What all places have in the list of that name. */
 export const far = (name) => farByPlace(name).flat();
