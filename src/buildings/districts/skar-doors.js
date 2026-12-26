@@ -2,6 +2,7 @@
 // Villas on a slope with their street on the lower side: there the lowest floor is a real one, with a door at the foot of the slope,
 // instead of a high foot of stone (`under` in ../extrude.js); towards the garden the slope covers it. Listed are the houses whose ground falls by about 2 m or more
 // from corner to corner, with the nearest street in the lower part of that: docs/reference/skar-north.md.
+import FLOORS from './floors-skar-north.js';
 import { houseAt } from './settle.js';
 
 export const LOOKS = {}; // each keeps the look that its district gave it
@@ -22,6 +23,9 @@ const LOW_STREET = [
   [2656, 1606], [2662, 1430], [2665, 1539], [2665, 1693], [2673, 1447], [2681, 1465], [2682, 1563], [2687, 1585],
 ];
 
+// Of these: the game's ground lies 1 to 3 m lower at the street than the city's height model has it. One floor of 3 m stands on stone here, or they would get two floors that the houses don't have.
+const DEEP = [[2586, 1621], [2357, 1432], [2342, 1371], [2340, 1352], [2141, 1004], [2632, 1315], [2627, 1295], [2367, 1454], [2616, 1257]];
+
 // Doors that would open onto the house next door, a garage, a surveyed garden wall, a bed or a fence: x, z of the house's middle, x, z of the door that it does not get (`noDoor` in
 // ../extrude.js). It has or gets one elsewhere.
 const NO_DOOR = [[2443, 1110, 2442, 1105], [2068, 1433, 2065, 1431], [2233, 1245, 2239, 1243], [2480, 1369, 2476, 1364], [2416, 1108, 2421, 1106], [2574, 1207, 2578, 1212],
@@ -31,7 +35,9 @@ const NO_DOOR = [[2443, 1110, 2442, 1105], [2068, 1433, 2065, 1431], [2233, 1245
 export function settle(buildings) {
   for (const b of buildings) {
     if (b.mh) continue;
-    if (houseAt(LOW_STREET, b.r[0])) b.under = b.dips = 1; // `dips`: steps down to the real ground
+    if (houseAt(LOW_STREET, b.r[0])) { b.under = houseAt(DEEP, b.r[0]) ? 3 : true; b.dips = 1; } // `dips`: steps down to the real ground
+    const floor = houseAt(FLOORS, b.r[0]); // the ground floor as surveyed: they stood too low in the slope
+    if (floor) { b.floor = floor[2]; b.dips = 1; }
     const spot = houseAt(NO_DOOR, b.r[0]);
     if (spot) b.noDoor = spot.slice(2);
   }

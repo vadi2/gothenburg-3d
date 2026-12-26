@@ -24,6 +24,7 @@ import { clearOf, inside, orient, signedArea, toSegment } from '../src/buildings
 import { PANELS as KROKSLATT } from '../src/buildings/districts/krokslatt-roofs.js';
 import { HOUSES as FLOORS_KROKSLATT } from '../src/buildings/districts/krokslatt-ground.js';
 import { TileBuffer } from '../src/buildings/tile-buffer.js';
+import FLOORS_SKAR_NORTH from '../src/buildings/districts/floors-skar-north.js';
 import FLOORS_KARRALUND from '../src/buildings/districts/floors-karralund.js';
 import FLOORS_DELSJON from '../src/buildings/districts/floors-delsjon.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
@@ -91,6 +92,7 @@ check(solarFields(HOUSE, '-3:3,-3:-1', { kind: 'flat' }).length === 0, 'none on 
 
 PANELS.push(...BRUNNSBO, ...BRACKE);
 FLOORS.push(...FLOORS_KARRALUND);
+FLOORS.push(...FLOORS_SKAR_NORTH); // Skår north of z 1700 (T64)
 FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
 settleHeights({ stats: {} }, buildings); // with all that the districts set
