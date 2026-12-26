@@ -1,5 +1,5 @@
-// The buses that stood in the depots by the golf course on Hisingen on the city's aerial photo of 2025 (CC0), read by eye (T65). In m, x and z of the rear end and of the front, and the colour, as in depots.js. Placed by src/features/standing-lorries.js.
-const BLUE = '#2f8fbb', LIGHT = '#3b8dc0', RED = '#a8433f', DARK = '#3a4148';
+// The buses that stood in the depots by the golf course, and the coaches in the yard at -1535,-4330, on Hisingen on the city's aerial photo of 2025 (CC0), read by eye (T65). In m, x and z of the rear end and of the front, and the colour, as in depots.js. Placed by src/features/standing-lorries.js.
+const BLUE = '#2f8fbb', LIGHT = '#3b8dc0', RED = '#a8433f', DARK = '#3a4148', GREY = '#7f8a94', WHITE = '#e4e5e1';
 
 export const NORTHERN_BUSES = [
   [-1418.8, -3800, -1412.5, -3782.5, BLUE], [-1412.5, -3802, -1405.5, -3784.5, BLUE], [-1409.5, -3803, -1403, -3786.2, BLUE], [-1402, -3805.5, -1396.2, -3788.8, BLUE], [-1398.8, -3807, -1393, -3790, BLUE],
@@ -32,4 +32,7 @@ export const NORTHERN_BUSES = [
   [-985, -3788.3, -996.7, -3780, BLUE], [-983, -3781.3, -994.3, -3772.7, BLUE], [-981, -3774, -992.7, -3764.7, BLUE], [-978.3, -3748.7, -990, -3738.7, BLUE], [-977, -3740, -989, -3730, BLUE],
   [-974.3, -3718.7, -986.7, -3709.3, BLUE], [-974.7, -3706, -984, -3694.7, BLUE], [-970, -3662.7, -977.7, -3650, BLUE], [-966.3, -3635.7, -973.3, -3622.7, BLUE], [-963.3, -3617.7, -971, -3605.3, BLUE],
   [-961.3, -3605.3, -969, -3592.7, BLUE], [-958, -3579.3, -966, -3566.7, BLUE], [-957, -3573.3, -964.3, -3560.7, BLUE],
+  // The coach yard: along its western edge, and two in the east; which end is the front is a guess
+  [-1557.5, -4320.1, -1544.6, -4320.5, BLUE], [-1555.6, -4313.6, -1543, -4314, GREY], [-1555.2, -4310.4, -1542.3, -4310.9, GREY], [-1555.6, -4302.8, -1542.8, -4303.1, WHITE], [-1555.4, -4296.7, -1544.2, -4297, WHITE],
+  [-1555.4, -4293, -1542.2, -4293.4, WHITE], [-1554.9, -4289.7, -1542.2, -4290.1, WHITE], [-1553.8, -4285.8, -1541, -4286.2, WHITE], [-1523.2, -4316, -1510.2, -4316.9, BLUE], [-1519.6, -4292.5, -1506.2, -4292.9, WHITE],
 ];
