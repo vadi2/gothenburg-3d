@@ -1,4 +1,4 @@
-// The parked cars of the whole city as seen from the air and from far away: one of two plain shapes of some 20 triangles each, in tiles that never change.
+// The parked cars of the whole city as seen from the air and from far away: one of three plain shapes of 18 to 34 triangles, in tiles that never change.
 // Up to HAND_OVER metres from the camera parked.js draws them properly, and these fold up in the vertex shader.
 import { PART } from './models.js';
 
@@ -47,9 +47,22 @@ export function crate() {
   return made;
 }
 
+/** A bus: the same with dark windows all around. */
+export function coach() {
+  const made = boxes();
+  made.box([0.8, -2.2, 2.2, 0.06], [0.8, -2.2, 2.2, 0.2], 0.012, PART.FIXED, false);
+  made.box([0.9, -2.3, 2.3, 0.2], [0.9, -2.3, 2.3, 0.62], 1, PART.PAINTED, false);
+  made.box([0.89, -2.29, 2.29, 0.62], [0.87, -2.28, 2.27, 1.3], 0.02, PART.FIXED, false);
+  made.box([0.87, -2.28, 2.27, 1.3], [0.84, -2.25, 2.2, 1.5], 1, PART.PAINTED);
+  return made;
+}
+
+/** Which of these plain shapes a vehicle has: 0 a car, 1 a crate, 2 a bus. */
+export const plainShape = ({ tall, bus }) => (bus ? 2 : tall ? 1 : 0);
+
 /** Generator: cars: [{ x, z, at, type, paint, farPaint }], matrices: 16 numbers from `at` on for each, sizeOf(type): how much larger than the shape. Returns the meshes, one a tile; parked.js shows those within farReach. */
 export function* createParkedFar(ctx, cars, matrices, sizeOf) {
-  const { THREE } = ctx, geos = [shape(THREE, car()), shape(THREE, crate())], tiles = new Map();
+  const { THREE } = ctx, geos = [shape(THREE, car()), shape(THREE, crate()), shape(THREE, coach())], tiles = new Map();
   const mat = new THREE.MeshLambertMaterial({ name: 'parked-far', vertexColors: true });
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `if (distance((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz, cameraPosition) < ${HAND_OVER.toFixed(1)}) transformed = vec3(0.0);
@@ -57,13 +70,13 @@ export function* createParkedFar(ctx, cars, matrices, sizeOf) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.34, 0.39), 0.2);'); // the sky in the paint and the windows
   };
   for (const c of cars) {
-    const key = `${Math.floor(c.x / TILE)},${Math.floor(c.z / TILE)},${c.type.spec.tall ? 1 : 0}`;
+    const key = `${Math.floor(c.x / TILE)},${Math.floor(c.z / TILE)},${plainShape(c.type.spec)}`;
     if (!tiles.has(key)) tiles.set(key, []);
     tiles.get(key).push(c);
   }
   const meshes = [];
   for (const list of tiles.values()) {
-    const m = new THREE.InstancedMesh(geos[list[0].type.spec.tall ? 1 : 0], mat, list.length), to = m.instanceMatrix.array;
+    const m = new THREE.InstancedMesh(geos[plainShape(list[0].type.spec)], mat, list.length), to = m.instanceMatrix.array;
     list.forEach((c, i) => {
       const size = sizeOf(c.type);
       for (let k = 0; k < 16; k++) to[i * 16 + k] = matrices[c.at + k] * (k < 12 ? size[k >> 2] : 1);
