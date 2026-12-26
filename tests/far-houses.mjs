@@ -44,11 +44,11 @@ check(!same, `none of them is there more than once (${same})`);
 const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800 || z < -3400);
 const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
-const TALLEST = [[5050.1, -2728.7, 450], [-3553.8, 5876.4, 465], [-3251, 6312.9, 560]]; // surveyed: the boiler house of the waste plant, 44 m, the red tower on Mandolingatan, 46.3 m, and the hospital at Frölunda Torg, 55.9 m
+const TALLEST = [[5050.1, -2728.7, 45], [3762.75, 5459.05, 50], [-3553.8, 5876.4, 46.5], [-3251, 6312.9, 56]]; // m: the boiler house of the waste plant, surveyed: 44 m; the tower in Kvarnbyn, sixteen floors (docs/reference/molndal-centre.md); surveyed: the red tower on Mandolingatan, 46.3 m, and the hospital at Frölunda Torg, 55.9 m
 const doubled = houses.filter((b, i) => b.c !== 'annexe' && houses.some((a, j) => j < i && a.c !== 'annexe' && near(boxMiddle(a.r[0]), boxMiddle(b.r[0])))); // on the line between two areas
 check(!doubled.length, `no house stands there twice${doubled.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
-const odd = houses.filter((b) => !(b.h >= 18 && b.h < (TALLEST.find((t) => near(boxMiddle(b.r[0]), t))?.[2] ?? 440)));
-check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, but for three surveyed ones${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
+const odd = houses.filter((b) => !(b.h >= 18 && b.h < 10 * (TALLEST.find((t) => near(boxMiddle(b.r[0]), t))?.[2] ?? 44)));
+check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, but for ${TALLEST.length} known ones${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
 
 // A place is what is asked for (in pipeline/far/ for western_villas.py, in pipeline/mapped/ for mapped_places.py), its houses, its real hedges if it was surveyed, and the ground here without plain boxes and hedges made up
 const PIPELINE = process.env.PIPELINE ?? 'pipeline', PLACES = `${PIPELINE}/far/`, ASKED = [PLACES, `${PIPELINE}/mapped/`];
@@ -188,15 +188,15 @@ check(level.length > 40 && level.every(({ x, z, ax, az }) => ENDS.every((d) => p
 // Those in the works' yards by the river, kviberg-yards.js
 const works = baysOf(WORKS_ROWS), amiss = [...strays(works, YARDS, inside), ...overEdge(works, YARDS), ...inStreet(works)];
 check(works.length > 90 && !amiss.length, `${works.length} bays in the works' yards by the river, on their asphalt, in no house and no street${amiss}`);
-// Of Backa's two places: what the check of every place at the end does not look at
+// Of Backa's two places and Eklanda: what the check of every place at the end does not look at
 const northern = [...read('buildings').filter((b) => b.r[0][1] > 34000), ...houses].map((b) => flatToXZArray(b.r[0])), covered = (x, z) => northern.some((ring) => pointInRing(x, z, ring));
 const touches = (ring, hit) => ring.some(([x, z], i) => { const [u, v] = ring[(i + 1) % ring.length], n = Math.ceil(Math.hypot(u - x, v - z)); return Array.from({ length: n }, (_, k) => k / n).some((t) => hit(x + (u - x) * t, z + (v - z) * t)); }); // every metre of its edge
-for (const place of ['backa', 'sagengatan']) {
+for (const [place, courts] of [['backa', 20], ['sagengatan', 20], ['eklanda', 9]]) { // and more courts than that
   const { COURTS, PLAY } = await import(`../src/yards/far/${place}.js`);
   const loose = PLAY.filter(([, x, z]) => covered(x, z) || !COURTS.some(([, ring]) => pointInRing(x, z, ring.flat())));
   check(PLAY.length > 10 && !loose.length, `the ${PLAY.length} swings and climbing frames of ${place} stand on their sand${loose.map((p) => ` ${p.slice(0, 3)}`)}`);
   const indoors = COURTS.filter(([, ring]) => touches(ring, covered));
-  check(COURTS.length > 20 && !indoors.length, `none of its ${COURTS.length} walks, playgrounds and pitches runs into a house${indoors.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
+  check(COURTS.length > courts && !indoors.length, `none of its ${COURTS.length} walks, playgrounds and pitches runs into a house${indoors.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
 }
 // Those of the places that have a file of their own, src/yards/far/<place>.js
 const { far } = await vite.ssrLoadModule('/src/yards/far.js'), laid = await vite.ssrLoadModule('/src/features/far-yards.js');
