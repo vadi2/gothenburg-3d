@@ -26,9 +26,9 @@ From 178,32 facing yaw 103 and 207,50 facing yaw 75. *Game*: a yellow and a pale
 - **Then a block planned in 1972 (w), built about 1980 (a), 280,50**, that looks like five or six houses: the **bricklaying, the kind of brick, the rhythm of the windows and the height of the eaves change** (w) about every 15 m (a): red-brown, yellow-brown, dark red,
   ochre. Rows of small windows, set-back glass top floors (w), **canopies clad in green copper** (w), one glazed bay in dark red. Five floors.
 - At Hotellplatsen its corner stands on **square brick piers** `#756b5f`, open below. The same on Drottninggatan: rough yellow brick with large square openings to an arcade.
-- **Göta Källare, 320,-2**: pale grey plaster `#8b8f8e` in shade, **grooved ground floor and corners, dark red windows**, small roofs over the middle windows, a **statue in a niche**, a flat **green copper roof**. *Game*: white
+- **Göta Källare, 320,-2**: pale grey plaster `#8b8f8e` in shade, **grooved ground floor and corners, dark red windows**, small roofs over the middle windows, a **statue in a niche** (four of them), a flat **green copper roof**. Measured off straight photos: [Brunnsparken's two old hotels](brunnsparken-fronts.md). *Game*: white
   plaster with a pale green hipped roof; no grooves, no niche.
-- **Palacehuset, 228,10**: a light, richly decorated Neo-Renaissance front (w) that closes the view through Brunnsparken. *Game*: a plain white house with a red roof and dormers.
+- **Palacehuset, 228,10**: a light, richly decorated Neo-Renaissance front (w) that closes the view through Brunnsparken; floor by floor in [Brunnsparken's two old hotels](brunnsparken-fronts.md). *Game*: a plain white house with a red roof and dormers.
 - The street here: tram tracks in asphalt, between them a strip of setts; black iron posts along the pavement. Brunnsparken's ground is **setts laid in fans** `#75757f`.
 
 ## Östra Larmgatan, from north to south

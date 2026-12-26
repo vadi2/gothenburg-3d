@@ -154,6 +154,7 @@ import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
+import * as lansmansgardenWest from './lansmansgarden-west.js';
 import * as biskopsgardenWest from './biskopsgarden-west.js';
 import * as banersgatan from './banersgatan.js';
 import * as rya from './rya.js';
@@ -273,6 +274,7 @@ import * as toltorpEdge from './toltorp-edge.js';
 import * as toltorpSouthEdge from './toltorp-south-edge.js';
 import * as toltorpFarVillas from './toltorp-far-villas.js';
 import * as toltorpWestDoors from './toltorp-west-doors.js';
+import * as toltorpGarages from './toltorp-garages.js';
 import * as garageFloors from './garage-floors.js';
 import * as toltorpEastRoofs from './toltorp-east-roofs.js';
 import * as toltorpReservoir from './toltorp-reservoir.js';
@@ -362,7 +364,7 @@ const DISTRICTS = [
   beyondHogsbo,
   southOfTheHospital,
   biskopsgarden,
-  biskopsgardenWest,
+  biskopsgardenWest, lansmansgardenWest,
   rya, ryaRefinery, ryaSewage, ryaTanks, ryaWorks,
   bifrost,
   gruvgatan,
@@ -498,6 +500,7 @@ const DISTRICTS = [
   toltorpWestSlopes, // only heights, for villas on slopes
   toltorpEdge,
   toltorpSouthEdge,
+  toltorpGarages, // before the next, which gives every house a look
   toltorpFarVillas, // after those two: every house there that has no look yet
   toltorpWestDoors, // only doors
   garageFloors, // only garages: floors and gates
