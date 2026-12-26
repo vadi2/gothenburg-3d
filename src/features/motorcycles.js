@@ -11,6 +11,7 @@ import { ROWS } from '../traffic/motorcycle-rows.js';
 import { barsOf, doorways } from './elbow-room.js';
 
 const LEVELS = { standard: { fine: 30, reach: 260 }, cinematic: { fine: 80, reach: 500 } }; // m with all details, m to the furthest
+const PATIENCE = 900; // frames to wait for the parked cars and the street furniture, which may have been left out
 const STEP = 4;       // m the camera may move before the nearest are chosen again
 const APART = 1.05;   // m from bike to bike
 const TAKEN = 0.75;   // of the places
@@ -45,11 +46,11 @@ export default {
   order: 98, // after all that stands in the street
   init(ctx) {
     const { THREE, scene, camera } = ctx;
-    const level = LEVELS[ctx.quality] ?? LEVELS.standard, simple = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true, name: 'motorcycle' }));
+    const level = LEVELS[ctx.quality] ?? LEVELS.standard, simple = new THREE.MeshLambertMaterial({ vertexColors: true, name: 'motorcycle' });
     ctx.prepare(likeMesh(simple));
     const o = new THREE.Object3D();
     o.rotation.order = 'YXZ';
-    let bikes = [], groups = null, job = null, quiet = 0;
+    let shown = [], bikes = [], groups = null, job = null, quiet = 0, waited = 0, wait = 0;
     const at = new THREE.Vector3(Infinity, 0, 0);
     ctx.waitFor('motorcycles', () => !groups);
 
@@ -58,7 +59,6 @@ export default {
       if (tinted) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room), 3).setUsage(THREE.DynamicDrawUsage);
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       Object.assign(m, { name: 'motorcycles', count: 0, visible: false, frustumCulled: false, castShadow: true, receiveShadow: true });
-      m.userData.noTile = true;
       return m;
     }
 
@@ -75,6 +75,7 @@ export default {
       });
       yield;
       const color = new THREE.Color(), materials = bikeMaterials(ctx.quality, ctx.materials), made = [];
+      for (const m of new Set(Object.values(materials))) clearLens(m); // the chase camera goes through what is in ctx.posts
       ctx.sky?.reflect?.(Object.values(materials));
       for (const kind of KINDS) {
         const own = bikes.filter((b) => b.kind === kind);
@@ -116,20 +117,25 @@ export default {
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
 
-    ctx.onUpdate(() => {
+    ctx.onUpdate((dt) => {
       if (!groups) {
         if (!job) { // after the parked cars and the street furniture; posts.js sees new things a frame later
-          const there = (ctx.stats.parked || !ctx.traffic) && (ctx.stats.streetProps || !ctx.streetDetails) && ctx.postsIndexed !== false;
-          quiet = there ? quiet + 1 : 0;
+          const there = ((ctx.stats.parked || !ctx.traffic) && (ctx.stats.streetProps || !ctx.streetDetails)) || ++waited > PATIENCE;
+          quiet = there && ctx.postsIndexed !== false ? quiet + 1 : 0;
           if (quiet < 3) return;
           job = build();
         }
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
-        groups = step.value;
+        groups = step.value ?? []; // nothing, if it failed
       }
       const p = camera.position;
-      if (p.distanceToSquared(at) < STEP * STEP) return;
+      if (p.distanceToSquared(at) < STEP * STEP) {
+        if ((wait -= dt) > 0) return;
+        wait = 0.25;
+        if (!shown.some((b) => !b.firm && ctx.floor?.knows(b.x, b.z))) return; // the pavement under one of them has been laid
+      }
+      shown = [];
       at.copy(p);
       for (const { own, near, far } of groups) {
         const close = [], away = [];
@@ -137,6 +143,7 @@ export default {
           const d = Math.hypot(b.x - p.x, p.y - ctx.heightAt(b.x, b.z), b.z - p.z);
           if (d > level.reach) continue;
           place(b);
+          shown.push(b);
           (d < level.fine ? close : away).push(b);
         }
         for (const m of near) fill(m, close);

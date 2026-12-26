@@ -1,6 +1,6 @@
 // Parked two-wheelers with an engine, of no maker: a roadster with a round lamp, a tourer with fairing and cases, a scooter, and a
 // motorcycle under its cover. Front towards +z, ground at y = 0, upright: whoever places them leans them on their stand.
-// Each comes as two kits, the painted parts (white, times the colour of the bike) and all the rest. fine = false: a few hundred triangles for further away.
+// Each comes as two kits, the painted parts (white, times the colour of the bike) and all the rest. fine = false: about a seventh of the triangles, for further away.
 import * as THREE from 'three';
 import { Kit, ball, hull, loft, pillow, pipe, slab } from '../bike/shapes.js';
 
@@ -75,7 +75,7 @@ function machine(k, fine, engine) {
     for (const s of [1, -1]) k.add('rubber', pipe([[s * 0.15, 0.36, -0.2], [s * 0.27, 0.36, -0.2]], 0.014, 7), BLACK);            // foot pegs
     k.add('anodised', pipe([[0.12, 0.27, -0.12], [0.27, 0.02, -0.06]], 0.013, 6), DARK).add('anodised', slab(0.06, 0.012, 0.09, [0.28, 0.012, -0.06]), DARK); // side stand, on the left
   }
-  for (const s of fine ? [0.07, -0.07] : [0]) k.add('chrome', pipe([[s, 0.6, 0.24], [s, 0.42, 0.36], [s - 0.03, 0.24, 0.22], [-0.13, 0.2, -0.12], [-0.17, 0.25, -0.36]], 0.021, fine ? 8 : 4, fine ? 16 : 4), CHROME);
+  for (const s of fine ? [0.07, -0.07] : [0]) k.add('chrome', pipe([[-0.17, 0.25, -0.36], [-0.13, 0.2, -0.12], [s - 0.03, 0.24, 0.22], [s, 0.42, 0.36], [s, 0.6, 0.24]], 0.021, fine ? 8 : 4, fine ? 16 : 4), CHROME);
   k.add('chrome', pipe([[-0.17, 0.25, -0.34], [-0.18, 0.29, -0.5], [-0.2, 0.39, -0.96]], (t) => 0.034 + 0.02 * Math.min(1, t * 4), fine ? 14 : 6, fine ? 8 : 2), CHROME);
 }
 
