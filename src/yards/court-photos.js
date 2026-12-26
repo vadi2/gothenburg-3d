@@ -4,7 +4,7 @@ const HARD = 0, GRIT = 1, SOIL = 2, GRASS = 3, SLABS = 4, RUBBER = 5; // HARD: a
 
 // Colours that the rule below gets wrong, by what the lists call them.
 const KNOWN = {
-  '#7d7972': GRIT, '#8f7568': GRIT, '#9b8d80': GRIT, '#d6ccb4': GRIT, // the last: the golf course's sand
+  '#76746d': GRIT, '#7d7972': GRIT, '#8f7568': GRIT, '#9b8d80': GRIT, '#d6ccb4': GRIT, // the last: the golf course's sand
   '#a08a63': SOIL, '#8a705a': SOIL, '#5c4a3b': SOIL, '#5f5a3c': SOIL, // wood chips, trodden earth, beds
   '#41664a': GRASS, '#445a3c': GRASS, '#5a5644': GRASS, // the artificial turf of the padel cages and of the pitch in Backa, weeds
   '#7f7066': GRIT, '#726a65': GRIT, '#6c5e50': SOIL, '#8b8058': GRASS, // eastern Bergsjön and Utby: pitches of grit, rubble, trodden ground, the dry grass of the solar park
