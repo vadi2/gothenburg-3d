@@ -86,7 +86,7 @@ python3 -I pipeline/beyond_edge.py roofs data-raw public/data north
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data hagen
 python3 -I pipeline/roof_colours_molndal.py data-raw public/data  # those beyond the city's border, from the photo of 2021; after all lines of beyond_edge.py
 python3 -I pipeline/beyond_edge_streets.py data-raw public/data  # the streets and paths between those houses, with pavements
-python3 -I pipeline/beyond_edge_streets.py data-raw public/data northwest west southcorner north slattadamm lackareback southwest south allotments hagen  # and once more for these, as they were made: a change to one strip needs only its name; again after new bays there, for the lay-bys
+python3 -I pipeline/beyond_edge_streets.py data-raw public/data northwest west southcorner north slattadamm lackareback southwest south allotments hagen gruvgatan molndal  # and once more for these, as they were made: a change to one strip needs only its name; again after new bays there, for the lay-bys
 python3 -I pipeline/beyond_rails.py data-raw public/data      # the railways and tramways beyond the edge of the map
 python3 -I pipeline/munkeback_courts.py public/data          # the gravel walk and the planted courts of Nya Munkebäck
 python3 -I pipeline/krokslatt_sheds.py public/data          # garages, sheds and halls of Krokslätt that the map misses, with their roof colours
@@ -127,6 +127,7 @@ python3 -I pipeline/entrances.py data-raw                    # doors that OpenSt
 python3 -I pipeline/yards_east.py public/data               # gardens and school yards in Överås and Kärralund; after build_terrain.py and car_park_ground.py
 python3 -I pipeline/gravel_tone.py data-raw public/data      # which gravel yards are grey, from the city's aerial photo of 2025; after every script that lays gravel
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
+python3 -I pipeline/far_streets.py data-raw public/data      # only the lines of the small streets there, without making the rest again
 ```
 The game loads small binary copies (`public/data/*.bin`); `npm run build` and `npm run dev` make those of the map layers when they start, with `pipeline/pack.py`.
 
