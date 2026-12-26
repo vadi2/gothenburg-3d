@@ -10,8 +10,8 @@ const RAILS = { cols: ['#e9e9e5'], every: 3, from: 1, min: 14 };
 /** Four floors of dark red brick round a yard, white balconies only towards it, one low roof of dark sheet all the way round. */
 const yard = { style: LAMELLA, walls: BRICK, brick: 1, roof: 'hipped', sheet: SLATE, tiles: 1, pitch: 0.3, balcony: [{ ...RAILS, min: 999 }, { ...RAILS, hole: 1 }] };
 /** Homes of upright boards under steep brown tiles, two windows up in each gable. */
-const row = (wall) => ({ style: WOOD, walls: [wall], roof: 'gabled', tiles: 1, felt: TILES, pitch: 0.85, steep: 1, dormers: 'gables', corners: '#f0efe9', plain: 1 });
-const HOME = 9.6; // m of a row for each home, about
+const row = (wall) => ({ style: WOOD, walls: [wall], roof: 'gabled', tiles: 1, felt: TILES, pitch: 0.85, steep: 1, dormers: 'gables', corners: '#f0efe9', plain: 1, stack: 0, lights: 0 });
+const HOME = 9.6, BESIDE = 2.1; // m of a row for each home, about; from the middle of a shed to that of a door
 const low = (walls, felt, roof = 'flat', more = {}) => ({ style: LAMELLA, walls, roof, plain: 1, ...(roof === 'flat' || more.tiles ? { felt } : { sheet: felt, pitch: 0.3 }), ...more });
 const garages = (sheet, gates) => ({ style: INDUSTRY, walls: ['#b9b4a6'], roof: 'gabled', sheet, pitch: 0.12, gates });
 const of = (look, places) => places.map(([x, z]) => [x, z, look]);
@@ -47,19 +47,31 @@ export const { LOOKS, named: HOUSES } = nameLooks('mosse', [
 const GARDEN = Object.fromEntries(['#8a5a48', '#e4e2da', '#a89a86', '#e4e2da', '#dfd6b0'].map((wall, i) => [`mosseShed${i}`, shed(wall)]));
 Object.assign(LOOKS, GARDEN);
 
+/** A small gable for each home of the row on both sides of the ridge, and a door on the side with the sheds, clear of them. `sheds`: their middles, x east and z south. */
+function giveHomes(b, sheds) {
+  const f = houseFrame(b.r[0]), long = f.hl / 5, homes = Math.round(long / HOME);
+  const own = sheds.map(([x, z]) => [((x * 10 - f.cx) * f.ax + (-z * 10 - f.cy) * f.ay) / 10, ((-z * 10 - f.cy) * f.ax - (x * 10 - f.cx) * f.ay) / 10]) // along the row and to the left of it
+    .filter(([u, v]) => Math.abs(u) < long / 2 && Math.abs(v) < f.hw / 10 + 7);
+  const lefts = own.filter(([, v]) => v > 0).length, side = own.length ? (lefts * 2 >= own.length ? 1 : -1) : f.ax > 0 ? 1 : -1;
+  const middles = Array.from({ length: homes }, (_, i) => ((i + 0.5) / homes - 0.5) * long);
+  b.gables = middles.map((u) => `UD@${u.toFixed(1)}:3.4`).join(' ');
+  b.doors = middles.flatMap((u) => {
+    const near = own.find(([s, v]) => v * side > 0 && Math.abs(s - u) < BESIDE), at = near ? near[0] + (near[0] > u ? -BESIDE : BESIDE) : u;
+    const [x, y] = f.at(at * 10, side * f.hw);
+    return [x / 10, -y / 10];
+  });
+}
+
 export function settle(buildings) {
-  let sheds = 0;
+  const sheds = [];
   for (const b of buildings) {
     const [x, z] = b.c === 'shed' ? boxMiddle(b.r[0]) : [0, 0];
-    if (x > -4760 && x < -4500 && z > -1860 && z < -1580) { b.look = `mosseShed${(sheds++ * 3) % 5}`; b.rc = TILES; }
+    if (x > -4760 && x < -4500 && z > -1860 && z < -1580) { b.look = `mosseShed${(sheds.length * 3) % 5}`; b.rc = TILES; sheds.push([x, z]); }
   }
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
     if (LOOKS[b.look]) b.rs = LOOKS[b.look].roof; // read off the photo
-    if (LOOKS[b.look]?.dormers) { // a row: a small gable for each home, on both sides of the ridge
-      const long = houseFrame(b.r[0]).hl / 5, homes = Math.round(long / HOME);
-      b.gables = Array.from({ length: homes }, (_, i) => `UD@${(((i + 0.5) / homes - 0.5) * long).toFixed(1)}:3.4`).join(' ');
-    }
+    if (LOOKS[b.look]?.dormers) giveHomes(b, sheds);
   }
-  return found + sheds;
+  return found + sheds.length;
 }
