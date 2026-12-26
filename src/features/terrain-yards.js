@@ -111,7 +111,7 @@ export default {
     ctx.onUpdate((dt) => {
       if (!ctx.trees) return; // planted during the first seconds
       if (!placed) {
-        // After the parked cars, or a barrier and a car end up on one spot, depending on who was faster (not for ever: ?only=... may leave the cars out).
+        // After the parked cars, or a barrier and a car end up on one spot, depending on who was faster (not for ever: ?only=... may leave the cars out). And after far-yards.js, which always ends the wait: with [] if it fails.
         const there = (ctx.stats.parked || !ctx.traffic || ++waited > 900) && ctx.farContainers !== null;
         if (!job && (!there || ctx.postsIndexed === false || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees the cars one frame later
         job ??= place(ctx);
@@ -220,11 +220,10 @@ function* place(ctx) {
       out[kind].push({ x, z, rot: rot + (h(30 + level) - 0.5) * 0.02 + (h(50) < 0.5 ? Math.PI : 0), level, wide, tall, long, tint: paint.map((v) => v * worn) });
     }
   }
-  // Those of far-yards.js, solid already: at the height given there, upright. Level 1, as what stands under them is not looked for
-  const { hx, hz, h: tall } = KINDS.container;
-  for (const c of ctx.farContainers ?? []) {
-    const luck = hash(c.x * 10, c.z * 10, 1);
-    out.container.push({ x: c.x, z: c.z, y: c.y, rot: c.rot + (luck < 0.5 ? Math.PI : 0), level: 1, wide: c.wide / (2 * hx), tall: c.tall / tall, long: c.long / (2 * hz), tint: new ctx.THREE.Color(c.colour).toArray() });
+  // Those of far-yards.js: upright, at the height given there. They are solid already, so level 1: only level 0 gets a collider and a shade on the ground
+  for (const { x, z, y, rot, wide, tall, long, colour } of ctx.farContainers ?? []) {
+    const model = KINDS.container, turned = hash(x * 10, z * 10, 1) < 0.5 ? Math.PI : 0;
+    out.container.push({ x, z, y, rot: rot + turned, level: 1, wide: wide / (2 * model.hx), tall: tall / model.h, long: long / (2 * model.hz), tint: new ctx.THREE.Color(colour).toArray() });
   }
   yield;
 
