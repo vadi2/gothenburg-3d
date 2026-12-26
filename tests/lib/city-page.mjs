@@ -22,7 +22,7 @@ try { pw = await import('playwright'); } catch {
   pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 }
 const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
-/** Clears away what the page no longer needs, 1 to 2 s. By itself the browser leaves up to 1.5 GB lying about, and a full run has room for two cities only without that. */
+/** Clears away what the page no longer needs, 1 to 2 s. By itself the browser leaves up to 1.5 GB lying about, and a full run has no room for that. */
 export async function tidy(page) {
   await page.evaluate(() => 0); // fails at once if the page has crashed. The calls below would wait for ever then, hence the race too
   let crashed;

@@ -1,5 +1,6 @@
-// The houses beyond the height grid of the city (public/data/far-houses.json): without a browser, in a few seconds.
+// The houses beyond the height grid of the city (public/data/far-houses.json): without a browser, in a few minutes.
 // Usage: node tests/far-houses.mjs
+// run-all: 250 s, 1 GB
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';

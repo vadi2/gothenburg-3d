@@ -1,7 +1,7 @@
 // ctx.later (src/core/later.js): heavy Cinematic extras load behind the loading screen, and cost Standard nothing.
 // Build first (npm run build).
 // Usage: node tests/later.mjs [outDir]
-// run-all: 70 s, 1.4 GB
+// run-all: 70 s, 2.1 GB
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
