@@ -80,7 +80,7 @@ function corner(p, f, drop) {
       const q = bay(f, S, T(12.9), T(8.7), 0.95, 0.85), G = front(f, q.face), y0 = 19, y1 = ROWS[2] + 2.35;
       f.walls(q.ring, y0, y1, WALL); f.band(q.ring, y0 - 0.2, y0, 0.12, PINK); f.band(q.ring, y1 - 0.2, y1, 0.14, WALL); f.walls(q.ring, y0 - 0.2, y0, PINK); p.prism(q.ring, y0 - 0.22, y0 - 0.18, PINK, PINK);
       const M = T(10.8), foot = bay(f, S, M - 1.5, M + 1.5, 0.12, 0.6), wall = [at(S, T(12.9), -0.02), at(S, T(8.7), -0.02)];
-      f.slope(foot.ring, q.ring, 18.2, y0 - 0.2, PINK);
+      for (let i = 0; i < 5; i++) { const n = edge(foot.ring[i], foot.ring[i + 1]).n; f.quad(PINK, V(foot.ring[i], 18.5), V(foot.ring[i + 1], 18.5), V(q.ring[i + 1], y0 - 0.2), V(q.ring[i], y0 - 0.2), [n[0], -1, n[1]]); } // widens upwards, so it looks down
       const E = [q.left, q.face, q.right]; E.forEach((e, i) => f.quad(SHEET, V(off(e.a, e.n, 0.14), y1), V(off(e.b, e.n, 0.14), y1), V(i > 1 ? wall[1] : at(S, M + 0.7, 0), y1 + 0.85), V(i ? at(S, M - 0.7, 0) : wall[0], y1 + 0.85), [e.n[0], 1, e.n[1]]));
       for (const y of ROWS) { G.window(q.face.len / 2, y, 1.35, 2.05, PANE); for (const e of [q.left, q.right]) front(f, e).window(e.len / 2, y, 0.7, 2.05, { ...PANE, bars: [0, 1] }); }
     }
