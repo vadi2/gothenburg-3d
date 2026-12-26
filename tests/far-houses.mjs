@@ -49,18 +49,20 @@ const outlined = (ring) => ({ ring, ...ringBounds(ring) });
 /** Which of these outlines, as outlined() gives them, (x, z) is in: the first, or null. */
 const finder = (list) => {
   const at = byPlace(list, (c) => [c.minx, c.minz, c.maxx, c.maxz]);
-  return (x, z) => at(x, z).find((c) => x > c.minx && x < c.maxx && z > c.minz && z < c.maxz && pointInRing(x, z, c.ring)) ?? null;
+  return (x, z) => at(x, z).find((c) => pointInRing(x, z, c.ring)) ?? null;
 };
-const middles = houses.map((b) => boxMiddle(b.r[0])), middlesAt = byPlace(middles.keys(), (i) => [middles[i][0] - 2, middles[i][1] - 2, middles[i][0] + 2, middles[i][1] + 2]); // the places in `houses` of those within 2 m
-const lost = HOUSES.filter((h) => !middlesAt(h[0], h[1]).some((i) => near(middles[i], h)));
+const middles = houses.map((b) => boxMiddle(b.r[0])), middlesAt = byPlace(middles.keys(), (i) => [middles[i][0] - 2, middles[i][1] - 2, middles[i][0] + 2, middles[i][1] + 2]);
+/** The places in `houses` of those that near() finds. */
+const housesNear = ([x, z]) => middlesAt(x, z).filter((i) => near(middles[i], [x, z]));
+const lost = HOUSES.filter((h) => !housesNear(h).length);
 check(!lost.length, `each of the ${HOUSES.length} houses with a look of its own is there${lost.map((h) => ` ${h[0]},${h[1]}`)}`);
 const same = houses.length - new Set(houses.map((b) => String(b.r[0]))).size;
 check(!same, `none of them is there more than once (${same})`);
 const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800 || z < -3400);
-const twice = city.filter((c) => middlesAt(...c).some((i) => near(middles[i], c)));
+const twice = city.filter((c) => housesNear(c).length);
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
 const TALLEST = [5050.1, -2728.7]; // the boiler house of the waste plant, surveyed: 44 m
-const doubled = houses.filter((b, i) => b.c !== 'annexe' && middlesAt(...middles[i]).some((j) => j < i && houses[j].c !== 'annexe' && near(middles[j], middles[i]))); // on the line between two areas
+const doubled = houses.filter((b, i) => b.c !== 'annexe' && housesNear(middles[i]).some((j) => j < i && houses[j].c !== 'annexe')); // on the line between two areas
 check(!doubled.length, `no house stands there twice${doubled.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < (near(boxMiddle(b.r[0]), TALLEST) ? 450 : 440)));
 check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, the boiler house up to 45${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
@@ -90,7 +92,7 @@ const bare = brick.filter(({ ring, look }) => !insetRing(ring, -0.45) || [look.b
 check(!bare.length, `the ${brick.length} brick houses have eaves, and balconies on each side that should have them${bare.map((h) => ` ${h.x},${h.z}`)}`);
 
 settleHeights({ stats: {} }, houses);
-const wrong = HOUSES.filter((h) => h[4] && houses[middlesAt(h[0], h[1]).find((i) => near(middles[i], h))]?.h !== h[3]);
+const wrong = HOUSES.filter((h) => h[4] && houses[housesNear(h)[0]]?.h !== h[3]);
 check(!wrong.length && HOUSES.some((h) => h[4]), `heights set by hand are kept${wrong.map((h) => ` ${h[0]},${h[1]}`)}`);
 
 // The boxes that outskirts.js still sets down: none may stand in one of these houses
