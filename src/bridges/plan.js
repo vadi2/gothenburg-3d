@@ -20,6 +20,7 @@ export const HEADROOM = 1.2;    // a deck further than this above you is a ceili
 export const STEP_DOWN = 1;     // a floor further than this below you is one to fall down to, not to ride on to
 const BEND = 0.6;        // m: how far the round end of a piece fills the wedge to the next one at its full width
 const EDGE = 0.5;        // forgiveness beyond the railing, so tight corners on narrow footbridges don't trap a bike
+const STILL_STREET = 0.3; // m: a deck lower than this is still the street that it comes from
 export const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 /** Decks with a crossfall where they are low (tilt.js): ramps for cars. */
 export const leans = (d) => d.land && !d.rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway';
@@ -184,9 +185,7 @@ function plan({ segments, shore, ground }) {
     decks.push(d); owned.add(s);
   }
   levelAgain(decks, fixed);
-  const node = (x, y) => x * 1e6 + y, stay = new Set(fixed.keys()); // ends of streets on the ground and of bridges over water
-  for (const s of segments) if (s.t === 'road' && !owned.has(s)) stay.add(node(s.p[0], s.p[1])).add(node(...s.p.slice(-2)));
-  levelAsphalt(decks, (d) => !PATHS.has(d.s.c) && d.s.c !== 'cycleway', (p) => stay.has(node(Math.round(p.x * 10), Math.round(-p.z * 10))));
+  levelAsphalt(decks, (d) => (d.rail ? d.s.c === 'tram' : isCar(d.s)), stays(segments, owned, fixed));
   for (const d of decks) if (d.land && d.rail) comeDown(d.pts);
   meetAgain(decks);
 
@@ -227,6 +226,26 @@ function plan({ segments, shore, ground }) {
   openPassages(grid, segments, owned, ground);
   chooseFeet(decks.filter((d) => d.land), land.free);
   return { decks, deckAt, cuts: [...railCuts, ...longer, ...land.cuts, ...layFlat(segments, owned)] };
+}
+
+const isCar = (s) => !PATHS.has(s.c) && s.c !== 'cycleway';
+
+/** Which samples keep their height in levelAsphalt: at a bridge over water (fixed), and low ones where a street on the ground goes on from them or crosses them. */
+function stays(segments, owned, fixed) {
+  const node = (x, y) => x * 1e6 + y, ends = new Set(), streets = new Grid(20);
+  for (const s of segments) if ((s.t === 'road' || s.c === 'tram') && !s.tu && !(s.lv < 0) && !owned.has(s)) {
+    ends.add(node(s.p[0], s.p[1])).add(node(...s.p.slice(-2)));
+    const xz = flatToXZArray(s.p), r = widthOf(s) / 2;
+    if (s.t === 'road' && isCar(s)) for (let i = 0; i + 3 < xz.length; i += 2) {
+      const [ax, az, bx, bz] = xz.subarray(i, i + 4);
+      streets.insert({ ax, az, bx, bz, r }, Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
+    }
+  }
+  return (p) => {
+    const k = node(Math.round(p.x * 10), Math.round(-p.z * 10));
+    if (p.keep && fixed.has(k)) return true;
+    return p.h < STILL_STREET && ((p.keep && ends.has(k)) || streets.at(p.x, p.z).some((q) => distSqToSegment(p.x, p.z, q.ax, q.az, q.bx, q.bz) < q.r * q.r));
+  };
 }
 
 /** finishDeck smooths each track by itself, which took those that raised.js had made level a little apart again. Where they join a bridge over water they stay. */
