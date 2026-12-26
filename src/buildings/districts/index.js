@@ -60,6 +60,7 @@ import * as pavelund from './pavelund.js';
 import * as hagenEdge from './hagen-edge.js';
 import * as lokattsbacken from './lokattsbacken.js';
 import * as guldringenWest from './guldringen-west.js';
+import * as hagenShops from './hagen-shops.js';
 import * as westernVillas from './western-villas.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
@@ -317,6 +318,7 @@ const DISTRICTS = [
   hagenEdge, // likewise
   hagenWest, // likewise
   guldringenWest,
+  hagenShops,
   westernVillas, // likewise, and before grimmeredAnnexes
   lokattsbacken, // likewise, and before grimmeredAnnexes
   klippanNew,

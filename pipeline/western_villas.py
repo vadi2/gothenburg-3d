@@ -12,6 +12,7 @@ import io, json, math, pathlib, sys, time, urllib.request
 
 import numpy as np
 import shapely
+import shapely.ops
 import tifffile
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -31,6 +32,23 @@ AREAS = {  # boxes x0, z0, x1, z1, m, the same as in BUILT of src/features/outsk
         **dict.fromkeys([(-5497, 3651), (-5367, 3546)], ("detached", "W")),
         (-5202, 3090): ("terrace", ""), (-5168, 3047): ("garage", "flat"), (-5276, 3433): ("office", "flat"), (-5299, 3712): ("detached", "flat"), (-5115, 3661): ("retail", ""),
     }),
+    "hagen-shops": ([(-5525, 3640, -4940, 4205)], {
+        **dict.fromkeys([(-5157, 3921), (-5062, 3923), (-5171, 4139), (-5180, 4066), (-5219, 4092), (-5106, 4057), (-5081, 4013), (-5119, 4145), (-5260, 4111), (-5157, 4093), (-5088, 4094), (-5094, 4075)], ("retail", "flat")),
+        (-5010, 4064): ("apartments", ""), (-5449, 4140): ("apartments", ""), (-5472, 4152): ("apartments", ""), (-5057, 3852): ("parking", "flat"), (-5271, 4156): ("office", "W"), (-5199, 4185): ("kindergarten", ""), (-5232, 4182): ("kindergarten", ""),
+        **dict.fromkeys([(-5168, 3908), (-5097.5, 3854), (-4992, 3860), (-5239, 4005), (-5276, 4119), (-5208, 4128), (-5109, 4128), (-5094, 4174), (-5462, 4144)], ("annexe", "flat")), **dict.fromkeys([(-5137, 4014), (-5403, 4104)], ("garage", "")),
+    }),
+}
+CUT = {  # by the middles of outlines that are one house: its courts, the lines along which its roofs meet, x, z in m, and of each part, by a spot in it, how high its roof lies above the sea; None: as it is. Read off the photo
+    "hagen-shops": [
+        ([(-5099, 3839), (-5092, 3801), (-5025, 3791), (-5007, 3835)],  # the office with roofs of green sheet round a rock: low sides outwards, high ones inwards, and glass over its hall
+         [[(-5099.5, 3819.7), (-5080.3, 3795.4), (-5077, 3798.4), (-5093.6, 3827.5)], [(-5079.6, 3787.7), (-5065, 3776.7), (-5065, 3783), (-5071.3, 3790.4)], [(-5035, 3780), (-5026.3, 3789.2), (-5029.1, 3791.7), (-5034.6, 3788)],
+          [(-5025, 3795.4), (-5000, 3817), (-5004.1, 3821.4), (-5028, 3799.2)], [(-4994.1, 3841.7), (-4988.6, 3839.7), (-4986.6, 3845.9), (-4990.3, 3848)]],
+         [[(-5135, 3867.7), (-5048.3, 3758)], [(-5050, 3758.7), (-4975, 3862.7)], [(-5053.6, 3753.4), (-5053.6, 3806.7)], [(-5045, 3753.4), (-5045, 3806.7)]],
+         [(-5049, 3785, 41.5), (-5062, 3790, 40.3), (-5035, 3795, 40.3), (-5110, 3830, 35.5), (-5000, 3805, 35.5)], ("office", "flat")),
+        ([(-5244, 4042), (-5272, 4044), (-5239, 4005)], [], [[(-5287.3, 4031.3), (-5250, 4076)], [(-5279.6, 4028.4), (-5242.4, 4073.1)], [(-5267.3, 4013.1), (-5230, 4057.8)], [(-5259.6, 4010.4), (-5222.4, 4055.1)]], [], ("retail", "flat")),  # the hall with red roofs, two strips of glass between them
+        ([(-5107, 4100)], [], [[(-5104, 4070), (-5101, 4130)]], [], ("retail", "flat")),  # one with a white roof and a dark one
+        ([(-5090, 3947)], [], [[(-5099.5, 3925), (-5101, 3965)]], [], ("retail", "flat")),  # half tiles, half glass and pale sheet
+    ],
 }
 GROUND = {"WEST": 141400, "EAST": 144000, "SOUTH": 6392600, "MIDDLE": 6395600, "NORTH": 6398600}  # EPSG:3007
 heights.REACH = (-6150, -5100), (-4300, -2400)
@@ -92,6 +110,22 @@ def homes(p):
     far = lambda o, a: o * out + a * q
     parts = [p.intersection(shapely.Polygon([far(a, -9999), far(b, -9999), far(b, 9999), far(a, 9999)])) for a, b in zip(cuts, cuts[1:])]
     return [k for k in map(biggest, (k for k in parts if k.area > 0)) if k.area > HOME]
+
+
+def joined(lines):
+    """One house of the survey whose outline comes in pieces that are not closed: where the end of one is near another, they are taken to meet."""
+    ends = [q for c in lines for q in (c[0], c[-1])]
+    links = [shapely.LineString([a, min((b for b in ends if 0 < math.dist(a, b) < 12), key=lambda b: math.dist(a, b), default=a)]) for a in ends]
+    return biggest(shapely.unary_union(list(shapely.polygonize(list(shapely.node(shapely.union_all([*map(shapely.LineString, lines), *links])).geoms)).geoms)))
+
+
+def parts(whole, courts, cuts):
+    """A house without its courts, in the parts between its cuts."""
+    to_east = lambda line: [(x, -z) for x, z in line]
+    pieces = [shapely.difference(whole, shapely.union_all([shapely.Polygon(to_east(c)) for c in courts]))] if courts else [whole]
+    for c in cuts:
+        pieces = [q for p in pieces for q in shapely.ops.split(p, shapely.LineString(to_east(c))).geoms]
+    return [p for p in pieces if p.area > LEAST]
 
 
 def as_seen(p, h, photo):
@@ -159,13 +193,22 @@ def main(raw, data, only=None):
         others = [np.array(b["r"][0]).reshape(-1, 2) / 10 for f in ("buildings", "far-houses") for b in json.loads((data / f"{f}.json").read_text())["buildings"] if tuple(b["r"][0]) not in mine]
         taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.Point(o[0])) < 60]
         used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], dict(by_hand)
-        queue = []  # a roof, its corners with their heights, and what is said of it by hand
+        queue, whole = [], set()  # a roof, its corners with their heights, and what is said of it by hand; the outlines that CUT has
+        middle = lambda p: ((p.bounds[0] + p.bounds[2]) / 2, -(p.bounds[1] + p.bounds[3]) / 2)
+        for places, courts, cuts, tops, hand in CUT.get(name, []):
+            mine_too = [k for k, p in enumerate(shapes) if p.area > 60 and any(math.dist((p.centroid.x, -p.centroid.y), m) < 4 for m in places)]
+            whole.update(mine_too)
+            points = np.vstack([corners[k][:-1] for k in mine_too])
+            for q in parts(joined([corners[k][:, :2] for k in mine_too]), courts, cuts):
+                top = next((t for x, z, t in tops if q.contains(shapely.Point(x, -z))), None)
+                queue.append((q, np.array([[0, 0, top]]) if top else points, hand))
         for k in np.argsort(-shapely.area(shapes)):
+            if k in whole:
+                continue
             p, points = shapes[k], corners[k][:-1]
             if p.area < LEAST or not area.contains(p.centroid):
                 continue
-            x0, y0, x1, y1 = p.bounds
-            hand = next((left.pop(m) for m in list(left) if math.hypot(m[0] - (x0 + x1) / 2, m[1] + (y0 + y1) / 2) < 6), None)
+            hand = next((left.pop(m) for m in list(left) if min(math.dist(m, middle(p)), math.dist(m, (p.centroid.x, -p.centroid.y))) < 6), None)
             if hand and hand[0] == "homes":
                 _, w, *row = hand
                 hand = "terrace", w
