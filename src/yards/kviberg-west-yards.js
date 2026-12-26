@@ -1,5 +1,5 @@
 // Car parks either side of northern Gamlestaden: at the flats below the cemetery of Kviberg, and at the depots and works between the river and the railway. Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south: outline first, then holes.
-// far-yards-plan.js takes in the yards; src/features/far-yards.js draws them and takes the cars from here (T74).
+// far/kviberg-west.js hands them on to src/features/far-yards.js, which draws them (T74).
 export const KVIBERG_WEST = [
   // Kviberg: along the street below the yards, between the slabs, by the wood
   [[[3004, -2960], [3010, -2960], [3010, -2952], [3021, -2951], [3058, -2945], [3058, -2937.4], [3003, -2946]]], [[[3078, -2945], [3088, -2943.6], [3092, -2939], [3118, -2935], [3118, -2928.6], [3077, -2934.6]]],

@@ -1,5 +1,5 @@
 // What stands in the yards of Gamlestaden north of the old edge of the map: the stadium's wall and terraces, the cages of the ball courts, tables, goals, sheds and allotments; and the ground under some of it.
-// Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Heights are guesses, from shadows where there are any. far-yards-plan.js takes all of it in; fences, hedges and other walls are the survey's (pipeline/plot_edges.py, T74).
+// Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Heights are guesses, from shadows where there are any. far/gamlestaden-north.js hands all of it on; fences, hedges and other walls are the survey's (pipeline/plot_edges.py, T74).
 
 import { CAGED } from './gamlestaden-north-yards.js';
 
