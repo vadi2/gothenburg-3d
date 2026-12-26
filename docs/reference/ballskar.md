@@ -9,7 +9,7 @@ x 1000 to 1262, z -4440 to -3530, between the quarters on Litteraturgatan and th
 ## What the photos show
 - **Legendgatan, south of the middle of Sonettgatan's garages (z above -3911), 1973.** Pairs of houses under flat roofs, two homes to a house, in short rows round small gardens: upright boards, light red, end walls of grey sand-lime brick, a wooden balcony over the garden, stores and fences in red. South of them 14 low houses with flat roofs, each round a garden of its own, and by the car park one long row (1145, -3826), 4.6 m high. The facts are those of the older part in `src/buildings/districts/backa.js`.
 - **Sonettgatan and Poetgatan, about 1980.** Rows of one and a half storeys, tiles in orange, red or dark grey, one roof window or small dormer to a home, a store of its own in each garden. Villas with a garage at the side. Garages stand in three to five rows by the street, the wide ones back to back.
-- **The flats by the motorway, 1980.** Two storeys under low roofs of dark sheet, in lengths that step sideways. The stairs are on the lane between the two rows, the balconies on the outer sides. End walls of cream plaster can be seen on the photo.
+- **The flats by the motorway, 1980.** Two storeys under low roofs of dark sheet, in lengths that step sideways. The stairs are on the lane between the two rows, the balconies on the outer sides; the house at (1180, -4080) has its glazed balconies towards the lane. End walls of cream plaster can be seen on the photo.
 - **The nursery school** (1010, -4345): three wings under brown roofs round a glazed middle.
 - **Rimmaregatan:** three low works with flat grey roofs, the western one L-shaped.
 

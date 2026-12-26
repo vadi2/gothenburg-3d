@@ -281,7 +281,7 @@ def main(raw, data, only=None):
         for ring, height, *hand in more_here:
             p = shapely.Polygon([(x, -z) for x, z in ring])
             if not p.is_valid or not area.contains(p.centroid):
-                raise SystemExit(f"{path.name}: the house in \"more\" that begins at {ring[0]} crosses itself or lies outside the boxes")
+                raise SystemExit(f"{name}.json: the house in \"more\" that begins at {ring[0]} crosses itself or lies outside the boxes")
             queue.append((p, height, hand))
         for k in np.argsort(-shapely.area(shapes)):
             if k in whole:
