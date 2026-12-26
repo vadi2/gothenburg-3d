@@ -27,6 +27,7 @@ import { SODRA } from './sodra-vagen-art.js';
 import { TORPA_SCHOOL } from './torpa-school.js';
 import { ANAS } from './anas-art.js';
 import { BANERS } from './banersgatan-art.js';
+import { JAKOBSDAL } from './jakobsdal-art.js';
 import { GARDA } from './garda-art.js';
 import { SVANGATAN } from './svangatan-art.js';
 import { GULDHEDEN } from './guldheden-art.js';
@@ -41,7 +42,7 @@ import { gallery } from './eriksberg-fronts.js';
 import { DOOR_SHIFT } from '../styles.js';
 
 /** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `gates`: openings in it, [from, to, half width, top].
- * `ground(s)`: how high it lies at the part `s` of the wall, `deep(s)`: tells the shader; `sober`: added to the floors where the house has no moulding (SOBER in styles.js); `turns`: does the house turn away at the start and at the end, or meet another part of itself. */
+ * `ground(s)`: how high it lies at the part `s` of the wall, `sunk(s)`: how far below the ground floor the door there stands, `deep(s)`: tells the shader; `sober`: added to the floors where the house has no moulding (SOBER in styles.js); `turns`: does the house turn away at the start and at the end, or meet another part of itself. */
 export function wallArt(t, list, w) {
   const { ax, ay, ux, uy, L, col } = w, nx = uy, ny = -ux;
   for (const a of list) {
@@ -112,7 +113,7 @@ const KINDS = {
       paint(c); const r = R * 0.2; quad([[u - r, y], [u, y - r], [u + r, y], [u, y + r]], out + 0.0012);
     }
   },
-  ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...SVANGATAN, ...BANERS, ...GARDA, ...GODHEM, ...BORGEN,
+  ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...SVANGATAN, ...BANERS, ...GARDA, ...GODHEM, ...BORGEN, ...JAKOBSDAL,
   /** Straight flight of steel up along the wall to a door on the first floor. */
   stair({ paint, flat, quad, box }, { hex }, { L, eaves, floors }) {
     const top = eaves / floors, n = Math.round(top / 0.18), run = Math.min(L - 1.7, n * 0.25), a = 0.2, b = a + run, W = 1.05;
