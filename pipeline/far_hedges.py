@@ -25,13 +25,14 @@ def main(raw="data-raw", out="public/data", *only):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
     asked = {p.stem: [shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in json.loads(p.read_text())["boxes"]] for p in sorted((far_layers.HERE / "far").glob("*.json")) if not p.stem.endswith("-houses")}
     lands = {place: shapely.union_all(boxes) for place, boxes in asked.items()}
-    lands["west"] = shapely.union_all([shapely.box(*b) for b in BOXES]) - shapely.union_all(list(lands.values()))
+    west = shapely.union_all([shapely.box(*b) for b in BOXES])  # what a place takes of it, "west" leaves out
+    lands["west"] = west - shapely.union_all(list(lands.values()))
     if unknown := set(only) - set(lands):
         raise SystemExit(f"No place {', '.join(sorted(unknown))}: write pipeline/far/<place>.json first")
     far_layers.main(out)  # hedges stop at houses: at those of today
     everything = surveyed(raw)
     houses = [shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for name in ("buildings", "far-houses") for b in json.loads((out / f"{name}.json").read_text())["buildings"]]
-    for place in only or lands:
+    for place in dict.fromkeys([*only, *(["west"] if any(lands[p].intersects(west) for p in only) else [])]) or lands:
         land, rows = lands[place], []
         lines = [g.simplify(0.2) for g in everything if g.intersects(land)]
         in_the_way = shapely.union_all([g for g in houses if g.intersects(land)]).buffer(0.4) | outskirts(out, land)

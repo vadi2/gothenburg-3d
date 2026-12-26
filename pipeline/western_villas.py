@@ -30,6 +30,7 @@ import tifffile
 from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import far_layers
 import measure_heights as heights
 from far_houses import lists, of_areas
 import roof_colours
@@ -249,6 +250,7 @@ def main(raw, data, only=None):
     city = raw / "city"
     heights.outlines(city)
     squares, everywhere = Ground(raw / "ground"), places()
+    far_layers.main(data)
     areas = [b["r"][0] for b in json.loads((data / "far-houses.json").read_text())["buildings"] if of_areas(b)]  # they are in no list
     if only and only not in everywhere:
         raise SystemExit(f"No place {only}: write pipeline/far/{only}.json first")

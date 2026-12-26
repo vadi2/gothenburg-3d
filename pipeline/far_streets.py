@@ -12,7 +12,7 @@ from rasterio.features import rasterize
 from rasterio.transform import Affine
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import beyond_edge
+import beyond_edge, far_layers
 from build_city import proj_geom
 from build_outskirts import COLUMNS, LIVED, STREETS, WIDTH, streets
 from level_streets import pack
@@ -64,6 +64,7 @@ def main(raw, data):
     pieces = [(k, q) for k, p in pieces for q in (outside(p) if names[k & 15] in ON_FOOT and place(p).intersects(LIVED) else [p])]
     there = {on: shapely.union_all([place(p) for k, p in pieces
                                     if (names[k & 15] in ON_FOOT) == on and names[k & 15] not in ("hedge", "bed")]).intersection(LIVED.buffer(9)).buffer(THERE) for on in (True, False)}
+    far_layers.main(data)
     walls = shapely.union_all([shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10).buffer(0) for b in json.loads((data / "far-houses.json").read_text())["buildings"]])
     lines = [(k, bridge, part) for k, bridge, line in streets(roads, shapely.Polygon(), LIVED)[0] if names[k] not in ("motorway", "trunk")
              for part in shapely.get_parts(line.difference(there[names[k] in ON_FOOT]).difference(walls.buffer(STREETS[names[k]] / 2 + ROOM))) if part.length >= LEAST]
