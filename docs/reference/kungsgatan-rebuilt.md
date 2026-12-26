@@ -64,7 +64,7 @@ In the data 11.6 m high, 24 m on Korsgatan and 28 m on Kyrkogatan. The place fol
 - **A heavy pale grey cornice on small blocks between the brick and the top floor**; a thin one with a dark red metal edge over the shops.
 - Top floor `#dddfde`; over it a **broad edge of green copper in three steps** `#5e8189`. From the street no roof shows; from the air it is a low pale green one (air).
 - Dark red drainpipes, pale grey metal at the foot.
-- **Shop floor**: large windows in oiled brown wood with green copper posts between them, grey-cream panels above, a low foot of pale stone; the door in the cut corner between piers of polished grey stone; on Korsgatan an arched doorway with two black lanterns. Olive trees and shrubs in wooden boxes.
+- **Shop floor**: large windows in oiled brown wood `#ac6f4c` with green copper posts between them, grey-cream panels above, a low foot of pale stone; the door in the cut corner between piers of polished grey stone; on Korsgatan an arched doorway with two black lanterns. Olive trees and shrubs in wooden boxes.
 - **Korsgatan is laid in pale pinkish slabs** `#c3b8bc` with a darker strip `#b8b1b8`; setts begin in Kyrkogatan.
 - The neighbour on Korsgatan is yellow brick, two rows of windows and a small red dormer. (The pink house across the street is only cut by the picture's edge.)
 
