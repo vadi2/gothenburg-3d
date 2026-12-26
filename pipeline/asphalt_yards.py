@@ -15,6 +15,9 @@ import pack
 from car_park_ground import GREEN, LEAST, STREETS, THIN, line, polygons, shape
 
 
+LAP = 0.3  # m that the ground of a junction goes on below the edge of a carriageway
+
+
 def disc(x, z, r):
     """A painted circle, as `round` in src/yards/hogsbo-play.js."""
     return [(x + r * math.cos(k * math.pi / 10), z + r * math.sin(k * math.pi / 10)) for k in range(20)]
@@ -26,6 +29,11 @@ def way(wide, *points):
 
 
 # x east, z south, in metres; the second ring and on are holes
+# Junctions of tram tracks, where the photo shows no lawn between the lanes (T10): these reach up to the carriageways themselves, without room for pavements
+JUNCTIONS = {
+    "Mariaplan, the junction": [[(-2851, 2350), (-2842, 2357), (-2829, 2360.5), (-2818, 2354), (-2806, 2347), (-2798, 2352), (-2797, 2358), (-2806, 2368), (-2818, 2378), (-2829, 2388), (-2832, 2392), (-2845, 2405), (-2860, 2413), (-2865, 2410), (-2853, 2396), (-2847, 2384), (-2845, 2373), (-2846, 2366), (-2850, 2360)]],
+    "the triangle of tracks at (-3262, 1990)": [[(-3264, 1974), (-3256.5, 1984), (-3252, 1994), (-3244, 1999.5), (-3236, 2007), (-3247, 2010), (-3256, 2003), (-3263, 1999), (-3274, 1996), (-3281, 1997), (-3285, 1995), (-3276, 1987), (-3270, 1981)]],
+}
 YARDS = {
     "electricity station in Bräcke": [[(-4115.8, 1023.9), (-4111, 1019), (-4103.4, 1015.8), (-4095, 1008), (-4083.3, 1024.2), (-4083.1, 1039.7), (-4092.5, 1047), (-4106.7, 1029), (-4110.3, 1028)]],  # T51
     "in front of the psychology institute, Linnéplatsen": [[(-783, 1901), (-769.5, 1902), (-764, 1918), (-765, 1927.5), (-775, 1926), (-777.5, 1939.5), (-787, 1937.5), (-785.5, 1915)]],
@@ -887,17 +895,19 @@ def pieces(yards, cut, thin=THIN, least=LEAST):
 def main(out):
     out = pathlib.Path(out)
     read = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
-    asphalt, gravel = ({name: outline(rings) for name, rings in yards.items()} for yards in (YARDS, GRAVEL))
+    asphalt, gravel, junctions = ({name: outline(rings) for name, rings in yards.items()} for yards in (YARDS, GRAVEL, JUNCTIONS))
     cleared = {mark: {name: outline([frayed(ring) for ring in rings]) for name, (m, rings) in CLEARED.items() if m == mark} for mark in (4, 5)}
     mine = [name for name in asphalt if name.startswith(("Bosgården, ", "Bifrost, "))]  # car parks and pavements that overlap: laid once
     asphalt["Bosgården and Bifrost"] = unary_union([asphalt.pop(name) for name in mine])
     walks = {"Bosgården and Bifrost, paths": unary_union([LineString([(x, -z) for x, z in points]).buffer(wide / 2, cap_style="flat", join_style="mitre", mitre_limit=2) for wide, points in WALKS])}
-    ours, loose = (unary_union(list(yards.values())).buffer(0.5) for yards in ({**asphalt, **walks}, gravel))
+    ours, loose = (unary_union(list(yards.values())).buffer(0.5) for yards in ({**asphalt, **walks, **junctions}, gravel))
     plots = unary_union([g for of in cleared.values() for g in of.values()]).buffer(0.5)
     near = lambda shapes: unary_union([g for g in shapes if any(g.intersects(a) for a in (ours, loose, plots))])
     houses = [shape(b["r"]) for b in read("buildings", "buildings") if b.get("c") != "roof"]
     houses = [h for h in houses if not any(h.contains(Point(x, -z)) for x, z in MOVED)]
-    hard = near(houses + [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4])
+    streets = [s for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4]
+    hard = near(houses + [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in streets])
+    lanes = near(houses + [line(s).buffer(s.get("w", 60) / 20 - LAP, cap_style="flat") for s in streets])
 
     layer = json.loads((out / "landuse.json").read_text(encoding="utf-8"))
     beds = pieces(gravel, hard)
@@ -909,7 +919,8 @@ def main(out):
     pack.write_layer(out / "landuse.json", layer)
 
     kept = [a for a in read("car-parks", "areas") if shape(a).difference(ours).area > 2]  # not contains(): the outlines written here have small spikes
-    added = pieces(asphalt, unary_union([hard, near([shape(a["r"]) for a in layer["landuse"] if a["c"] in GREEN])]))
+    lawns = near([shape(a["r"]) for a in layer["landuse"] if a["c"] in GREEN])
+    added = pieces(asphalt, unary_union([hard, lawns])) + pieces(junctions, unary_union([lanes, lawns]))
     added += pieces(walks, unary_union([hard, *asphalt.values()]), 0.5, 4)
     areas = [a for a, _ in itertools.groupby(sorted(kept + added))]  # what one of its spikes keeps comes twice
     (out / "car-parks.json").write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n", encoding="utf-8")
