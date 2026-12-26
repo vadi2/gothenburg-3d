@@ -1,7 +1,8 @@
-// Terraces of landmarks that stand above the hill: `deck: { ring, y, bank, flight, walks }` of an entry in features/landmarks/*.js.
+// Terraces of landmarks that stand above the hill: `deck: { ring, y, bank, flight, ramps, walks }` of an entry in features/landmarks/*.js.
 //   bank: { shelf, slope, reach } = round the ring a level strip of `shelf` metres, then turf that falls `slope` metres a metre until it meets the hill; it ends
 //     `reach` metres from the ring in any case, so choose that large enough,
 //   flight: { from: [x, z] on the edge, to: [x, z] at the foot, half: [[as far as so many metres from the edge, width / 2], ...], line: [[metres from the edge, height], ...] } = steps down through it,
+//   ramps: [{ from, to, half, line }] = more ways down of the same kind; a flight or a ramp may also lead down from a terrace without a bank,
 //   walks: [{ from, to, half }] = paths over the turf, in the same way: the model lays them, and nothing grows there.
 import { pointInRing } from '../core/geo.js';
 
@@ -37,14 +38,20 @@ export function onFlight(flight, x, z) {
 /** Height of the turf outside the ring: level on the shelf, then falling. */
 const turfAt = ({ ring, y, bank }, x, z) => y - bank.slope * Math.max(0, reach(x, z, ring) - bank.shelf);
 
+/** All ways down from a deck: its flight, then its ramps. */
+export const waysDown = ({ flight, ramps = [] }) => (flight ? [flight, ...ramps] : ramps);
+
 /** Height of the ground (x, z) with the deck on it, where the hill alone has the height h. The deck is in world coordinates, flight.line in metres above deck.y. */
 export function deckHeight(deck, x, z, h) {
   if (h >= deck.y) return h;
   if (pointInRing(x, z, deck.ring)) return deck.y;
-  if (!deck.bank) return h;
-  const d = onFlight(deck.flight, x, z);
-  if (d >= 0) return Math.max(h, deck.y + along(deck.flight.line, d));
-  return Math.max(h, turfAt(deck, x, z));
+  let top = -Infinity; // of the ways that lead over this place: the highest carries the bike
+  for (const way of waysDown(deck)) {
+    const d = onFlight(way, x, z);
+    if (d >= 0) top = Math.max(top, deck.y + along(way.line, d));
+  }
+  if (top > -Infinity) return Math.max(h, top);
+  return deck.bank ? Math.max(h, turfAt(deck, x, z)) : h;
 }
 
 /** The turf of the bank as plain lists: rows of points round the ring, further and further out. `hill(x, z)` = the ground without it. */
