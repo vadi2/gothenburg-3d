@@ -42,6 +42,7 @@
 // Things made of single boards, posts and bars, lying or leaning any way: board-look.js cuts each from the photo `timber`, along its own grain.
 //
 // All pictures of a level share two texture arrays, so a material costs two samplers however many photos it uses.
+import { look, report } from './look.js';
 import { LEVELS, MATERIALS, MEAN, OPEN } from './material-table.js';
 
 const LATE = Object.keys(MATERIALS).filter((name) => MATERIALS[name].near); // their place here is that in photoLate
@@ -76,8 +77,10 @@ const common = ({ lod = '', level, far, none, tint, read }) => /* glsl */`
   ${lod}
   Photo photoRead(float layer, vec2 at, vec2 px, vec2 py) {
     ${level}
-    vec4 r = ${far}${read('photoRelief')};
-    vec3 c = ${read('photoColour')}.rgb * ${float(1 / MEAN)};
+    vec4 stored = ${read('photoColour')};
+    if (stored.a < 0.5) return PHOTO_NONE; // every photo is opaque: this one never reached the graphics card, and black would be worse than none
+    vec4 r = ${look('norelief') ? 'true ? vec4(0.5, 0.5, ' + float(OPEN) + ', 0.85) : ' : far}${read('photoRelief')};
+    vec3 c = stored.rgb * ${float(1 / MEAN)};
     return Photo(${tint}, r.xy * 2.0 - 1.0, r.z * ${float(1 / OPEN)}, r.w);
   }
   Photo photoMix(Photo a, Photo b, float t) {
@@ -106,7 +109,7 @@ const common = ({ lod = '', level, far, none, tint, read }) => /* glsl */`
   vec3 photoBend(vec3 normal, vec3 seen, vec2 px, vec2 py, vec2 tilt) {
     vec3 a = cross(dFdy(seen), normal), b = cross(normal, dFdx(seen)), right = a * px.x + b * py.x, up = a * px.y + b * py.y;
     float most = max(dot(right, right), dot(up, up));
-    return most == 0.0 ? normal : normalize(normal + (right * tilt.x + up * tilt.y) * inversesqrt(most) * (gl_FrontFacing ? 1.0 : -1.0));
+    return most < 1e-30 ? normal : normalize(normal + (right * tilt.x + up * tilt.y) * inversesqrt(most) * (gl_FrontFacing ? 1.0 : -1.0));
   }
 `;
 
@@ -167,7 +170,35 @@ export function createMaterials(ctx) {
     return y - ctx.heightAt(x, z) < SEEN_FROM && places.get(name).some((fn) => fn(x, z));
   }
 
-  async function fill(names, colour, relief, { pause, frame }) {
+  // Some phones lose layers on their way to the graphics card (Firefox on a Samsung S26: the first ones, and lawns and streets were black).
+  // So look at the smallest copy of each, one texel: in the colour alpha is 255 all over, in the relief the occlusion is OPEN on average.
+  function lost(names, colour, relief) {
+    const gl = renderer.getContext(), { state, properties } = renderer, buffer = gl.createFramebuffer(), texel = new Uint8Array(4);
+    const least = (texture, layer, channel) => {
+      gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, properties.get(texture).__webglTexture, Math.log2(level.px), layer);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, texel);
+      return texel[channel] / 255;
+    };
+    state.bindFramebuffer(gl.READ_FRAMEBUFFER, buffer);
+    const gone = names.filter((name) => least(colour, layers.get(name), 3) < 0.95 || least(relief, layers.get(name), 2) < 0.9 * OPEN);
+    state.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    gl.deleteFramebuffer(buffer);
+    return gone;
+  }
+
+  /** Brings the photos to the graphics card, those that get lost up to three times. Returns the ones that are there. */
+  async function fill(names, colour, relief, tools) {
+    let gone = names;
+    for (let turn = 1; turn <= 3 && gone.length; turn++) {
+      await upload(gone, colour, relief, tools);
+      gone = lost(names, colour, relief);
+      if (turn === 1 || gone.length) report({ [`photos lost, ${names.length > 1 ? 'all' : names[0]}, turn ${turn}`]: gone.join(' ') || 'none' });
+    }
+    if (gone.length) console.warn(`photos that did not reach the graphics card: ${gone.join(', ')}`);
+    return names.filter((name) => !gone.includes(name));
+  }
+
+  async function upload(names, colour, relief, { pause, frame }) {
     const { unpack, end } = unpacker();
     const at = new THREE.Vector3(), base = new URL(import.meta.env.BASE_URL, location.href);
     try {
@@ -187,14 +218,18 @@ export function createMaterials(ctx) {
 
   async function load(tools) {
     started = true;
+    if (look('report')) {
+      const gl = renderer.getContext(), known = gl.getExtension('WEBGL_debug_renderer_info'), half = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.MEDIUM_FLOAT);
+      report({ browser: navigator.userAgent, card: gl.getParameter(known ? known.UNMASKED_RENDERER_WEBGL : gl.RENDERER), 'bits of a mediump float': half.precision, 'textures in one shader': renderer.capabilities.maxTextures, photos: `${layers.size} of ${level.px} px, in this order: ${[...layers.keys()].join(' ')}` });
+    }
+    if (look('nophoto')) return;
     const colour = arrayTexture(true), relief = arrayTexture(false), waiting = new Set([...layers.keys()].filter((name) => !needed(name)));
     const ready = new Set(), arrived = (names) => { for (const name of names) if (LATE.includes(name)) ready.add(LATE.indexOf(name)); };
     const first = [...layers.keys()].filter((name) => !waiting.has(name));
-    try { await fill(first, colour, relief, tools); } catch (err) {
+    try { arrived(await fill(first, colour, relief, tools)); } catch (err) {
       colour.dispose(); relief.dispose(); // the drawn surfaces stay
       throw err;
     }
-    arrived(first);
     uniforms.photoColour.value = colour; uniforms.photoRelief.value = relief;
     ctx.stats.materials = layers.size;
     ctx.mark('materials');
@@ -211,7 +246,7 @@ export function createMaterials(ctx) {
       for (const name of waiting) {
         if (!needed(name)) continue;
         waiting.delete(name);
-        ctx.later(`material ${name}`, async (tools) => { await fill([name], colour, relief, tools); arrived([name]); }, { standard: true, first: true });
+        ctx.later(`material ${name}`, async (tools) => arrived(await fill([name], colour, relief, tools)), { standard: true, first: true });
       }
     }, 'materials');
   }

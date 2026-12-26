@@ -31,12 +31,21 @@ check('every source is named', !unnamed.length, unnamed.join(' '));
 const requests = [];
 page.on('request', (r) => { if (/materials\/.*webp/.test(r.url())) requests.push(new URL(r.url()).pathname); });
 await startUndrawn(page);
-await page.addInitScript(() => { // a wall of our own, half of it without a photo, asked for like any feature does
+await page.addInitScript(() => {
+  // A graphics card that loses the first photo on its way, and the second one every time, as a phone did: only zeros arrive.
+  const { texSubImage3D } = WebGL2RenderingContext.prototype, brought = (window.__brought = [0, 0]);
+  WebGL2RenderingContext.prototype.texSubImage3D = function (...a) {
+    const layer = a[4], photo = a[5] === 512 && a[6] === 512 && a[7] === 1;
+    if (photo && layer < 2 && (++brought[layer] <= 2 || layer === 1)) a[10] = new Uint8Array(a[10].length);
+    return texSubImage3D.apply(this, a);
+  };
+  // Three walls of our own, asked for like any feature does: with those two photos, and without one.
   const { get, set } = Object.getOwnPropertyDescriptor(window, '__game'); // of startUndrawn
   Object.defineProperty(window, '__game', { get, set(g) {
     set(g);
     const { ctx } = g, { THREE } = ctx, wall = (m) => new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m);
-    window.__walls = [wall(ctx.materials.cover(new THREE.MeshLambertMaterial({ color: '#808080' }), 'brick-red', { loose: false })), wall(new THREE.MeshLambertMaterial({ color: '#808080' }))];
+    window.__walls = [wall(ctx.materials.cover(new THREE.MeshLambertMaterial({ color: '#808080' }), 'brick-red', { loose: false })), wall(new THREE.MeshLambertMaterial({ color: '#808080' })),
+      wall(ctx.materials.cover(new THREE.MeshLambertMaterial({ color: '#808080' }), 'paint-peeling'))];
   } });
 });
 await page.goto(`${page.base}/?ride&x=0&z=0&t=13&quality=standard&only=environment,terrain,buildings,landmarks-buildings,landmarks-city,landmarks-river,sky-ridges`, { waitUntil: 'commit' });
@@ -58,12 +67,14 @@ if (part !== 2) {
       const mean = sum / N / N;
       return { mean, spread: Math.sqrt(sq / N / N - mean * mean) };
     };
-    return { photo: look(window.__walls[0]), plain: look(window.__walls[1]), ready: timings.ready, materials: timings.materials, stats: ctx.stats.later };
+    return { photo: look(window.__walls[0]), plain: look(window.__walls[1]), never: look(window.__walls[2]), brought: window.__brought, ready: timings.ready, materials: timings.materials, stats: ctx.stats.later };
   });
   check('the photos are there when the game is ready', r.materials < r.ready && r.stats.failed === 0, JSON.stringify([r.ready, r.materials, r.stats]));
   check('Standard fetches the small pictures only', requests.length > 2 && requests.every((p) => p.includes(`/${LEVELS.standard.dir}/`) && !p.includes('cinematic')), `${requests.length} files`);
   check('a covered wall shows bricks', r.photo.spread > 8 && r.plain.spread < 1, JSON.stringify([r.photo, r.plain]));
   check('and is on average as bright as before', Math.abs(r.photo.mean / r.plain.mean - 1) < 0.15);
+  check('a photo that got lost on its way to the graphics card is brought again', r.brought[0] === 4, `${r.brought[0] / 2} times`);
+  check('and where none arrives the wall keeps its own colour', r.brought[1] === 6 && r.never.spread < 1 && Math.abs(r.never.mean / r.plain.mean - 1) < 0.02, JSON.stringify([r.brought[1] / 2, r.never]));
   // The forest floor is only fetched near a wood.
   const fetched = () => requests.filter((p) => p.includes('forest-floor')).length, before = fetched();
   await page.evaluate(() => window.__game.land(-1500, 2300)); // Slottsskogen
