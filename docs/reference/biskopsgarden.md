@@ -36,7 +36,7 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 
 ## The west of Tuve (x -4000 to -3250, z -3450 to -3200)
 
-Read off the city's aerial photo of 2025; outlines from Overture Maps, heights from the city's survey (25 of 189 not measured: judged by their size, three of them by their shadow).
+Read off the city's aerial photo of 2025; outlines from Overture Maps, heights from the city's survey (25 of 189 not measured: judged by their size, four of them by their shadow).
 
 - Villas on both sides of the through road, which has a slower street along each side. The tiled roofs, red and orange, are the minority: most are dark grey sheet or felt. Thirteen have solar panels.
 - At (-3307, -3256), between the road and a side street: a shop with a restaurant, a dark wing with a ridge and a lower grey one with a flat roof, seven places for cars before it.
