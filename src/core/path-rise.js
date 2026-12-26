@@ -131,8 +131,8 @@ export function pathRise(segments, owns = () => false, onGround = () => []) {
       for (const q of near) {
         if (q.bed || q.lane || Math.abs(ux * q.uz - uz * q.ux) > BESIDE) continue;
         const rx = ex - q.ax, rz = ez - q.az, s = rx * q.ux + rz * q.uz, off = rz * q.ux - rx * q.uz, far = Math.abs(off) - q.hw;
-        if (s < 0 || s > q.len || far >= gap || off * (oz * q.ux - ox * q.uz) > 0) continue; // past its end, or on the other side of the path
-        gap = far; level = noPavement(q.np, q.from + s) > 3;
+        if (s < -0.5 || s > q.len + 0.5 || far >= gap || off * (oz * q.ux - ox * q.uz) > 0) continue; // well past its end (in a bend its pieces leave a wedge), or on the other side of the path
+        gap = far; level = noPavement(q.np, q.from + Math.max(0, Math.min(q.len, s))) > 3;
       }
       if (gap > NARROW || gap < STONE) return null;
       const x = ex + (ox * gap) / 2, z = ez + (oz * gap) / 2;
@@ -163,7 +163,8 @@ export function pathRise(segments, owns = () => false, onGround = () => []) {
             if (last && on !== t) row.push(last);
             if (!p) end(gone + on);
           }
-          if (p) row.push(p);
+          const o = row.at(-1);
+          if (p && (!o || (p.x - o.x) * ux + (p.z - o.z) * uz > 0.1)) row.push(p); // inside a corner of the path the next one can lie behind the last
           before = t;
         }
         gone += len;
