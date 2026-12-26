@@ -12,7 +12,7 @@ import { FAR_HEDGES } from '../src/yards/far-hedges.js';
 import { readLayer } from './lib/sense.mjs';
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
-const { read, takenAt } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { takenAt } = await vite.ssrLoadModule('/src/features/outskirts.js'), { read } = await vite.ssrLoadModule('/src/core/land-beyond.js');
 const { far } = await vite.ssrLoadModule('/src/yards/far.js');
 const { gapsBetween, readTrees } = await vite.ssrLoadModule('/src/features/trees/singles.js');
 
