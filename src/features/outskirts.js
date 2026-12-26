@@ -169,7 +169,7 @@ async function build(ctx, { add, pause: rest }) {
     mesh.matrixAutoUpdate = false;
     mesh.receiveShadow = true;
     group.add(mesh);
-    for (const [shore] of ponds) ctx.addCollider(shore, 'water');
+    for (const rings of ponds) ctx.addCollider(rings[0], 'water', area(rings));
   }
   const tar = streetMaterial(THREE), leaves = hedgeMaterial(THREE);
   for (const geometry of streets) {

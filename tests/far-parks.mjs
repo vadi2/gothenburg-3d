@@ -3,10 +3,11 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';
-import { flatToXZArray, pointInRing, ringBounds } from '../src/core/geo.js';
+import { flatToXZArray, ringBounds } from '../src/core/geo.js';
 import { heightField, onGrid } from '../src/core/height-field.js';
 import { groundSink, terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
+import { area as outline } from '../src/yards/far-cemeteries.js';
 import { farParks, waterGeometry } from '../src/yards/far-parks.js';
 import { area, middle, readLayer } from './lib/sense.mjs';
 
@@ -37,22 +38,37 @@ for (const { kind, flats, rings } of waters) {
 check('Every pond and lake is covered with water from shore to shore', waters.length > 100 && !holed.length, `${waters.length} waters, not ${at(holed) || 'one'} left open`);
 check('No ground comes through the water', !buried.length, at(buried) || 'none');
 
-const uneven = waters.filter(({ kind, rings: [shore, ...islands] }) => {
-  const { minx, minz, maxx, maxz } = ringBounds(shore), heights = [];
+const uneven = waters.filter(({ kind, rings }) => {
+  const { minx, minz, maxx, maxz } = ringBounds(rings[0]), { has } = outline(rings), heights = [];
   for (const { x0, z0, cell, cols, h } of [inner, ring]) for (let c = Math.ceil((minx - x0) / cell); x0 + c * cell < maxx; c++) for (let r = Math.ceil((minz - z0) / cell); z0 + r * cell < maxz; r++) {
     const x = x0 + c * cell, z = z0 + r * cell;
-    if (onGrid(inner, x, z) === (cell === inner.cell) && pointInRing(x, z, shore) && !islands.some((r2) => pointInRing(x, z, r2))) heights.push(h[r * cols + c]);
+    if (onGrid(inner, x, z) === (cell === inner.cell) && has(x, z)) heights.push(h[r * cols + c]);
   }
   return kind === 'lake' && Math.max(...heights) - Math.min(...heights) > 1.1;
 }).map(({ rings: [shore] }) => middle(shore));
 check('Lakes are level', !uneven.length, at(uneven) || 'all');
 
-const lakes = waters.map(({ rings }) => ({ rings, b: ringBounds(rings[0]) }));
-const wet = (x, z) => lakes.some(({ rings: [shore, ...islands], b }) => x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, shore) && !islands.some((r) => pointInRing(x, z, r)));
+const lakes = waters.map(({ rings }) => outline(rings)), wet = (x, z) => lakes.some(({ has }) => has(x, z));
+const walls = [], x1 = inner.x0 + (inner.cols - 1) * inner.cell, z1 = inner.z0 + (inner.rows - 1) * inner.cell, IN = 0.001;
+let across = 0;
+const seam = (x, z, dx, dz) => { if (!wet(x, z)) return; across++; if (surfaceHeight(ring, x, z) > inner.heightAt(x + dx, z + dz) + 0.2) walls.push([x, z]); };
+for (let x = inner.x0; x < x1; x += 2) { seam(x, inner.z0, 0, IN); seam(x, z1, 0, -IN); }
+for (let z = inner.z0; z < z1; z += 2) { seam(inner.x0, z, IN, 0); seam(x1, z, -IN, 0); }
+check("Where the city's height grid ends, no edge of the ground beyond stands in them", across > 500 && !walls.length, `${across} places, ${at(walls) || 'none'}`);
 const houses = [...readLayer('far-houses').buildings, ...readLayer('buildings').buildings].map((b) => middle(flatToXZArray(b.r[0]))).filter((p) => wet(...p));
 check('No house stands in them', !houses.length, at(houses) || 'none');
 const drowned = trees.filter(([x, z]) => wet(x, z));
 check('No tree stands in them', !drowned.length, at(drowned) || 'none');
+
+const fords = [];
+for (const s of readLayer('roads').segments) if (s.t === 'road' && !s.br && !s.tu) {
+  const p = flatToXZArray(s.p);
+  for (let i = 0; i + 3 < p.length; i += 2) for (let n = Math.ceil(Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 2), k = 0; k <= n; k++) {
+    const at = [p[i] + (p[i + 2] - p[i]) * k / n, p[i + 1] + (p[i + 3] - p[i + 1]) * k / n];
+    if (wet(...at)) fords.push(at);
+  }
+}
+check('No street or path goes through them', !fords.length, at(fords) || 'none');
 
 const count = (kind) => ground.filter(([surface]) => surface === kind).length;
 // Most corners of each piece: the middle of a bent one may lie outside.
