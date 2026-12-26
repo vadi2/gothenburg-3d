@@ -83,6 +83,7 @@ export default {
     const use = ctx.stats.bridgesBaked = !!(ctx.terrain && baked && fits(baked, segments, shore));
     const { decks, owned, deckAt, heightOn, trackAt, holes } = openPlan(use ? baked : packPlan({ segments, shore, ground }), segments);
     const overHole = overHoles(holes), holeAt = (x, z, y) => overHole(x, z, y) ?? slopeAt(ground, x, z);
+    const holeBeside = (x, z, y) => { const h = overHole(x, z, y); return h !== null && h < y - STEP_DOWN ? null : holeAt(x, z, y); }; // one that goes on from an edge at height y, not one far below it
     joinJetties(decks);
     tiltDecks(decks, ground, leans);
     const poolStreets = new Set(segments.filter(poolStreet)); // the harbour pool has floors of its own
@@ -152,7 +153,7 @@ export default {
     const ends = trackEnds(segments);
     for (const d of decks) if (d.rail && d.s.c === 'tram') d.rails = onTop(bendRails(d.pts, d.s, ends), d, deckAt);
     markCrossings(decks, deckAt);
-    for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts, holeAt);
+    for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts, holeBeside);
     for (const { i, j, y, land } of holes) {
       const x = i * CELL, z = j * CELL;
       surface.quad(x, y[0], z, x, y[2], z + CELL, x + CELL, y[3], z + CELL, x + CELL, y[1], z, land === 2 ? 'paving' : 'asphalt');
@@ -990,7 +991,7 @@ function overTram(surface, structure, d, a, b, colour, deckAt) {
   }
 }
 
-function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts, holeAt) {
+function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts, holeBeside) {
   const { hw, s, major, rail } = d, pts = d.drawn ?? d.pts; // drawn: see bridges/tapers.js
   const pier = isJetty(d);
   const colour = pier ? 'wood' : s.c === 'cycleway' ? (d.group?.lift ? 'asphalt' : 'cycle') : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt';
@@ -1125,7 +1126,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     const under = (gap, w) => (d.land && gap !== null ? hw : w);
     if (d.land ? hangs(a, b) : a.h > 1 || b.h > 1) structure.strip(a, b, under(q.gapL, q.l), -under(q.gapR, q.r), -thick, body);
     // Where a hole beside it is closed (holes.js), one goes straight on there.
-    const outer = [[1, q.gapL, q.l], [-1, q.gapR, q.r]].flatMap((e) => (d.sides ? [[a, b]] : besideHoles(a, b, e[0] * (hw + 0.25), (x, z) => holeAt(x, z, a.y), inWater, (x, z) => !!deckAt(x, z, a.y + 1, d))).map((part) => [...e, ...part]));
+    const outer = [[1, q.gapL, q.l], [-1, q.gapR, q.r]].flatMap((e) => (d.sides ? [[a, b]] : besideHoles(a, b, e[0] * (hw + 0.25), (x, z) => holeBeside(x, z, a.y), inWater, (x, z) => !!deckAt(x, z, a.y + 1, d))).map((part) => [...e, ...part]));
     for (const [side, gap, w, a, b, dry] of outer) {
       if (gap !== null || (cut && !edgeFree(cut, side, w))) continue;
       const o = side * w, h = Math.min(a.h, b.h);
