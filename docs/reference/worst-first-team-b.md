@@ -9,7 +9,7 @@ The open rows of Landala, Johanneberg, Överås and Kärralund again in `12a0ba5
 **Heights** are Team B's since #1126. The eaves in the game now come from the city's base map; the rows name the ones that are plainly wrong. Floors follow from the eaves.
 Every block with more than a dozen houses has been compared with the photo from above. Walls, doors and ground floors are compared only where the museum's books describe them.
 
-**Places** are x,z in metres of the game. **From** is a camera: x,z, height over the ground, direction (yaw 0 north, 90 east); "above" is straight down. Until `11b9c150` those pictures were taken from 1500 m, where the game no longer draws drives, patios and yards of the layer `garden-paving` (900 m). The open rows about ground were looked at again without that fault in `46d08708`.
+**Places** are x,z in metres of the game. **From** is a camera: x,z, height over the ground, direction (yaw 0 north, 90 east); "above" is straight down. Until `11b9c150` those pictures were taken from 1500 m, where the game no longer draws drives, patios and yards of the layer `garden-paving` (900 m). The open rows about ground were checked again without that fault in `46d08708`.
 Numbers such as 53-2 stay with their row.
 
 **How we know**
@@ -38,8 +38,8 @@ Numbers such as 53-2 stay with their row.
 
 ## Everywhere in Team B's districts
 
-- **Gardens are too empty.** Inside the plots: a lawn with a tree and a bush or two. Real: shrubs and fruit trees close together, beds, a terrace, sheds, a path; often hardly any lawn. Hedges, walls, drives and patios stand in most of the old districts by now.
-  **From Hagen to Önnered (#1969) also the drives, patios and paths are missing,** and most of the fences: one lawn from door to door, -5480,4030; -5600,4700 (T69; the same in [found/t69.md](../found/t69.md)).
+- **Gardens are too empty.** Inside the plots: a lawn with a tree and a bush or two. Real: shrubs and fruit trees close together, beds, a terrace, sheds, a path; often hardly any lawn. Hedges, fences and some drives stand in most of the old districts by now. Patios and forecourts are there in Skår, Toltorp, Högsbo and Grimmered (layer `garden-paving`); in Kålltorp, Härlanda and Kärralund they are still missing, 3525,-525; 3375,-975; 2925,375.
+  **From Hagen to Önnered (#1969) also the drives, patios and paths are missing,** and most of the fences, except x -5000 to -4710, z 4800 to 5170: one lawn from door to door, -5480,4030; -5600,4700 (T69; the same in [found/t69.md](../found/t69.md)).
 - **School yards are bare.** Lawn or one sheet of asphalt. Real: asphalt with painted games, some trees, a sand pit.
 - **Long blocks have one roof.** Where a block consists of several houses, the real roof changes colour at every house wall. Right in Övre Johanneberg since #1366 (51-1).
 - **Dormers and roof terraces are missing** on many flats and terraces; the roofs are plain slopes.
@@ -117,9 +117,9 @@ Compared in `12a0ba5d`, tile by tile. Outlines and the colour of the tiles are r
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
 | 60-7 | The villas along Tuve's old road, x -3950 to -3250, z -3600 to -3450 (T73) | Boxes, one colour each by chance, with rows of small square windows. Right south of them the real villas stand. | Villas under orange, brown and dark tiles, many hipped or with gables across, in gardens with hedges, sheds and drives. | A seen | from above |
-| 60-8 | The southern end of the shops by the motorway, x -4000 to -3860, z 5590 to 5880 (T57) | Flat pale boxes on worn grass, right beside the real halls. | Halls under grey and blue-grey flat roofs, some of them joined; asphalt with full car parks. | A seen; the walls are not known | from above |
+| 60-8 | The southern end of the shops by the motorway, x -4000 to -3860, z 5590 to 5880 (T57) | Plain boxes, most flat and grey, on patchy asphalt and worn ground, right beside the real halls. | Halls under grey and blue-grey flat roofs, some of them joined; asphalt with full car parks. | A seen; the walls are not known | from above |
 | 60-9 | The long houses on the hill in Kaverös, x -2760 to -2660, z 4920 to 5070 (T60) | Dark wine-red roofs; the low link at -2680,4998 has one too. The yard is lawn, the lane ends in it. | Brown-orange tiles, hipped; the link flat and grey. In the yard a loop of paths round rocks and trees, a lawn with a seat, -2683,4950, and a car park at -2693,4980. | A seen | from above |
-| 61-24 | The works east of the motorway, x -1760 to -1510, z 4900 to 5150 (T61) | The halls stand right, but on lawn and worn grass; the football pitch at -1620,5080 is bare grass that nothing marks off. | Asphalt with rows of cars round every hall, a building site at -1660,4960, lorries east of the pitch, which is dark green with a fence. | A seen | from above |
+| 61-24 | The works east of the motorway, x -1760 to -1510, z 4900 to 5150 (T61) | The halls stand right, but on lawn and worn grass; the football pitch at -1620,5080 has lines and goals, but no fence. | Asphalt with rows of cars round every hall, a building site at -1660,4960, lorries east of the pitch, a fence round it. | A seen | from above |
 
 ## T62: Toltorp west of x 1000, and T63: Toltorp and Mölndal east of it
 
