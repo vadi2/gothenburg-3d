@@ -4,6 +4,11 @@ The block between Plantagegatan, Nordhemsgatan and Prinsgatan (middle -1040,1150
 black and white photo, id `linne-hus`), a master's thesis with a table of fronts counted on the street on 2 February 2019 (`olivedal-thesis`) and the city's aerial photo of 2025. Used as reference only.
 (m) = measured on our map or the aerial photo, (w) = written, (a) = assumed; the rest was seen.
 
+Compared in Standard on ad83a26b at 13:00 from -966,1214 facing yaw 305, -990,1106 facing yaw 176, -1080,1121 facing yaw 80 and from 45 m up at -900,1140 facing yaw 268. Not compared in Cinematic.
+
+**In the game**: the roofs have the colours of the aerial photo, except no. 35's: **red-brown there, really pale green**. The walls are dark red (29), ochre (31), white plaster (33) and red-brown with a tower under a **red hood** (35), and **all are six floors to one level**, so nos. 31 and 33 stand
+about 5 m too high (a). No balcony on any of them, no gable on Prinsgatan. The car park has its cars, hut and trees.
+
 ## The block
 - **East half, 1907 and 1908: four to six floors of brick with patterns (w); Nordhemsgatan 31 to 35 and Prinsgatan 3 to 7 in light yellow brick** (w), `#e3d4b8` in full sun (aerial). **West half, 1984: brick again** (a), red roofs, white fronts with rows of balconies to the yard.
 - The five fronts along Nordhemsgatan, west side, from north to south. Their widths add up to the 97 m of the block:

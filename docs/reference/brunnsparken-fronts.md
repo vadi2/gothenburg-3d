@@ -3,7 +3,7 @@
 From photos on Wikimedia Commons (ids in brackets, see [photos.md](photos.md)) and the city's aerial photo of 2025. Used as reference only. (m) = measured on our map, (w) = written in the
 source, (a) = estimated or assumed; everything else was seen on a photo. Metres on the fronts are read off the straight photos, with the length of the front on our map as the scale: good to about 0.3 m.
 
-The street here: [Södra Hamngatan, Östra Larmgatan](sodra-hamngatan-ostra-larmgatan.md).
+Compared in Standard on ad83a26b at 13:00 from 183,41 facing yaw 62, 292,4 facing yaw 262 300,-36 facing yaw 150 and 277,12 facing yaw 76. Not compared in Cinematic. The street here: [Södra Hamngatan, Östra Larmgatan](sodra-hamngatan-ostra-larmgatan.md).
 
 ## Palacehuset, 232,15
 Outline 63 x 28 m (m), all four fronts free. Built 1749 to 1751 as a sugar refinery, rebuilt for the Fürstenbergs in the 1880s (w).
@@ -18,7 +18,7 @@ Outline 63 x 28 m (m), all four fronts free. Built 1749 to 1751 as a sugar refin
 **West end, towards the park (28 m), [palace-2, palace-111]**
 - Ground floor hidden by the veranda (below); over it a row of nine windows; over that, in the middle, a **loggia about 16 m wide**: five flat arches on pairs of blocky half-columns, a balustrade of turned posts in front, dark doors behind.
   It stands out about 1 m on six carved brackets with a pale green underside, and ends in a flat top with six small round ornaments. On each side of it one mansard with one dormer.
-- **The veranda**: a glass house along nearly the whole front, about 9 m deep and 4.5 m high (a). Posts, sills and panels in **grey-green** `#3f6b58` (a), panes in two rows with slanting bars in the upper one, a **pale green copper roof**
+- **The veranda**: a glass house along nearly the whole front, about 9 m deep and 4.5 m high (a). Posts, sills and panels in **dark green** `#2e4337` in shade, about `#3f6b58` in light (a), panes in two rows with slanting bars in the upper one, a **pale green copper roof**
   that curves up to the wall, an arched porch over double doors. In summer a terrace in front under beige awnings, with rattan chairs. By the aerial photo it still stood in 2025.
 
 **South side, Södra Hamngatan (63 m), [palace-1]**
@@ -32,6 +32,10 @@ Outline 63 x 28 m (m), all four fronts free. Built 1749 to 1751 as a sugar refin
   small urns between; at both ends one mansard with one dormer. Two dark rain pipes divide the front.
 - In front of it a wide pavement of asphalt with a **row of about 25 wavy bicycle stands** (2012) and one tree at the north corner.
 
+*Game*: a plain house of **five even floors of white plaster under a hipped red roof** with small dormers and brick chimneys, arched windows and shops on the ground. No loggia, no slate, no gables, no veranda, no difference between the three parts of the long side; windows black or white, not red-brown.
+
+**Not seen**: the north side towards the canal; the yard; whether awnings, terrace and shop signs are the same today (photos of 2009 to 2012).
+
 ## Göta Källare, 316,3
 Outline 36 x 20 m (m). Opened in 1812, a fourth floor added in 1860, a set-back top floor in 1986; the four statues are by J A Wetterlund, 1920s (all written on its plaque, [gota-plaque]).
 
@@ -42,5 +46,6 @@ Outline 36 x 20 m (m). Opened in 1812, a fourth floor added in 1860, a set-back 
   On the ground from left to right: niche, shop window 3.7 x 2.7 m, niche, **the door between pale stone pillars**, niche, shop window, niche. **In each of the four niches (0.9 x 2.4 m, round top) a pale stone statue of a woman**, about 1.7 m, on a low foot.
 - **The cornice stands out about 0.8 m** on a dense row of small brackets, with a line of teeth below it; above it only a strip of **green copper** `#81b4a1`, 0.6 m, so from the street the roof looks flat. The aerial photo shows a flat-topped copper roof with a set-back floor.
 - Long side to the north: two rows of windows like the west end's over a ground floor with **round-arched openings** [gota-2013].
+- *Game*: brown-grey plaster, a foot of blocks, red-brown frames, the hotel in red granite beside it, tree and bicycles are there. **Five rows of windows instead of four, at the west end eight a row instead of seven**; no niches and no statues, shops with coloured fronts and awnings, the door on the right instead of in the middle; square windows where the north side has arches; white frames round every window, a thin cornice, on the north side a sloping roof in pale green.
 - On the square: black iron railing with two bars along the kerb, a grey switch box, one thin tree in a wooden guard, setts.
 - Across Södra Hamngatan's end the hotel in **polished red-brown granite** with bays of dark glass (right edge of [gota-2024]).
