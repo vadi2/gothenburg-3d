@@ -15,6 +15,7 @@ import { carParks } from '../traffic/car-park-ground.js';
 import { onKungstorget } from '../traffic/kungstorget.js';
 import { onSkanstorget } from '../traffic/skanstorget.js';
 import { laidAt, offFloors } from '../yards/laid-ground.js';
+import { waterPlayFloor } from './landmarks-city/water-play.js';
 import { slipwayFloor } from '../bridges/slipway.js';
 import { shoreFloor } from '../bridges/frihamnen-shore.js';
 
@@ -42,7 +43,7 @@ export default {
     const bridges = [], ends = [], cycleEnds = [], later = []; // footpaths, once all streets are known
 
     const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns, ctx.bridges?.onGround);
-    ctx.laidAt = (x, z) => laidAt(x, z) || slipwayFloor(x, z) || shoreFloor(x, z); // or bike and people sink in as deep as bare ground is drawn
+    ctx.laidAt = (x, z) => laidAt(x, z) || slipwayFloor(x, z) || shoreFloor(x, z) || waterPlayFloor(x, z); // or bike and people sink in as deep as bare ground is drawn
     ctx.pathRise = rise.at; // how much higher a cycle path lies by a kerb
 
     const onGravel = (x, z) => squares(x, z)?.r > 0.75; // a yard of gravel: a lane through it is of the same
