@@ -56,12 +56,13 @@ export const LOOKS = {
   margarineYard: { ...works, hall: 2, walls: ['#a8603c'], roof: 'gabled', sheet: '#3f4041', lights: 1 }, // workshops of 1.5 floors in brighter brick
   // Ejdergatan and Ånäsvägen north of the works.
   ejderBlue: boards('#a9bcc4', 205), ejderRed: boards('#8f3f36', 76),
-  // 1905: ochre boards and dark windows over an ochre ground floor, black sheet. The corner house also has its carved fronts of level boards and the bay with a blunt grey spire.
+  // 1905: ochre boards and dark windows over an ochre ground floor, black sheet. The corner house also has its carved fronts of level boards, a bay on each street, and on the corner a bay with a blunt grey spire, under a steep roof that swells out over them.
   anas1905: anas,
   anasCorner: { ...anas, art: [
     { kind: 'carvedFront', near: [2286.8, 1501.9], end: 1, at: [5.8, 7.25, ...every(9.4, 2.3, 16)] }, { kind: 'carvedFront', near: [2316, 1512.8], at: every(7.05, 2.36, 8) },
-    { kind: 'bulgingRoof', near: [2311.7, 1498.9], ring: [[2264, 1506.2], [2309.6, 1497.5], [2313.7, 1500.3], [2318.3, 1525.3]], corner: [1.75, 1.2, 0.9], out: 0.8, spire: [2, 0.7, 2.7],
-      bays: [[0, 0.9, 5.1, [2.1, 3.95]], [2, 0.8, 5.7, [2.2, 4.4]]], strips: [[0, 7.9], [0, 24.9], [2, 8.6]] }] },
+    { kind: 'bulgingRoof', near: [2311.7, 1498.9], ring: [[2264, 1506.2], [2309.6, 1497.5], [2313.7, 1500.3], [2318.3, 1525.3]], corner: [1.75, 1.2, 0.9], spire: [2, 0.7, 2.7],
+      strips: [[0, 7.9], [0, 24.9], [2, 8.6]] },
+    { kind: 'streetBay', near: [2286.8, 1501.9], end: 1, from: 0.9, to: 5.1, at: [2.1, 3.95], out: 0.8 }, { kind: 'streetBay', near: [2316, 1512.8], from: 0.8, to: 5.7, at: [2.2, 4.4], out: 0.8 }] },
 };
 
 // The middle of the box round each house (metres east and south) and its look.
@@ -84,17 +85,19 @@ const HOUSES = [
   [2231, -1543, 'ejderBlue'], [2249, -1531, 'ejderRed'], [2291, -1516, 'anasCorner'], [2297, -1545, 'anas1905'],
 ];
 
-/** The ridges on Svangatan, as in `b.gables`: the wide gable, and two houses deeper than they are wide whose ridge still follows the street. */
 /** Chimneys under black sheet on the house of 1905, off the city's aerial photo of 2025; the tall one stands behind the spire. */
 const STACKS = [[2302.4, -1505.2, 2, 1.6, 1.4], [2293.6, -1506.7, 1.7, 1.6, 1.1], [2285, -1508.4, 1.7, 1.6, 1.1], [2311.5, -1511.3, 1.3, 1.2, 1.1], [2312.6, -1519.7, 1.3, 1.2, 1.1], [2308.4, -1501.2, 1.3, 1.3, 1.9]]
   .map(([x, z, w, d, up]) => ({ kind: 'stack', col: '#2f3031', at: [x, z], w, d, up }));
 
+/** The ridges on Svangatan, as in `b.gables`: the wide gable, and two houses deeper than they are wide whose ridge still follows the street. */
 const RIDGES = { svanGable: 'W U@-4.8:7', drom1981: 'V', svanNarrow: 'V' };
 
 /** Sets the look of the houses above and their ridges on Svangatan, placed by the city's aerial photo of 2025. Returns how many were found. */
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (RIDGES[b.look]) b.gables = RIDGES[b.look];
-  for (const b of buildings) if (b.look === 'anasCorner') { b.tops = STACKS; b.panes = ''; }
+  for (const b of buildings) {
+    if (RIDGES[b.look]) b.gables = RIDGES[b.look];
+    if (b.look === 'anasCorner') { b.tops = STACKS; b.panes = ''; } // its chimneys; no roof windows by lot
+  }
   return found;
 }
