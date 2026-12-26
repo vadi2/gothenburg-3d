@@ -5,6 +5,7 @@
 //                                                              // draws: true if the test draws a picture itself
 //   await city.page.evaluate(...);                              // no frames are drawn: step the game with ctx._update(dt)
 //   errors.push(...await city.errors());                        // what the page complained about, loading included
+//   await city.tidy();                                         // after much work in the page, or in a loop: what is no longer needed may be 1 GB
 //   await city.close();
 //
 // Leave the page as you found it: put back functions you replace, and switch hurry() off again.
@@ -21,6 +22,12 @@ try { pw = await import('playwright'); } catch {
   pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 }
 const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
+/** Clears away what the page no longer needs, 1 to 2 s. By itself the browser leaves up to 1.5 GB lying about, and a full run has room for two cities only without that. */
+async function tidy(page) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('HeapProfiler.collectGarbage');
+  await cdp.detach();
+}
 
 /** Loads the city. debug: a port through which others can use the page too. */
 async function load(debug) {
@@ -61,10 +68,7 @@ async function load(debug) {
     if (missing.length) throw new Error(`the city was not finished behind the loading screen: no ${missing.join(', ')}`);
     // What is built from now on would wait here to be drawn, and nothing ever is: 1.5 GB after a few hundred landings.
     await page.evaluate(() => { const { ctx } = window.__game; ctx._prepare.length = 0; ctx.prepare = () => {}; });
-    // What loading left behind, 0.5 GB, the browser would only clear away some time later.
-    const cdp = await context.newCDPSession(page);
-    await cdp.send('HeapProfiler.collectGarbage');
-    await cdp.detach();
+    await tidy(page); // of what loading left behind, 0.5 GB
     say('ready', '');
     return { page, browser: context.browser(), context, log, close };
   } catch (e) {
@@ -81,6 +85,7 @@ export async function cityPage({ x = 0, z = 0, t = null, draws = false } = {}) {
     [context] = browser.contexts();
     [page] = context.pages();
     ({ log } = given);
+    await tidy(page); // of what the test before left behind
     close = async () => {}; // the next test needs it
   } else ({ page, context, log, close } = await load());
   const lines = () => readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
@@ -109,7 +114,7 @@ export async function cityPage({ x = 0, z = 0, t = null, draws = false } = {}) {
     const all = lines(), ready = all.findIndex((l) => l.type === 'ready');
     return [...all.slice(0, ready), ...all.slice(Math.max(from, ready + 1))];
   };
-  return { page, context, said, close, errors: async () => (await said()).filter((l) => l.type === 'error').map((l) => l.text) };
+  return { page, context, said, close, tidy: () => tidy(page), errors: async () => (await said()).filter((l) => l.type === 'error').map((l) => l.text) };
 }
 
 // Run by run-all.mjs: loads the city, says where it is, and keeps it until it is stopped.
