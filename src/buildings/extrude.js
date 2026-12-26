@@ -319,7 +319,8 @@ export const extruder = {
           const able = bays && !fire && !over && !yard && !(fronts && (ri || !fronts.includes(i))) && !(office && bays < span + 2)
             && !(!ri && sunny.backs && sunny.sides.includes(i))   // the entrances are on the other side
             && !look?.slab && !look?.terrace                      // dressSlab() and dressTerrace() set their own, on the ground
-            && !look?.wells && !look?.shut && !(look?.stairwell && L <= STAIRS_FROM);
+            && !look?.wells && !(look?.stairwell && L <= STAIRS_FROM)
+            && (!look?.shut || (look.shut.length && dy * look.shut[0] - dx * look.shut[1] > 0.7 * L)); // `shut: [x, z]`: the only door is on that side
           let given = b.doors ?? (b.pathDoors && pathEndsAt(b.pathDoors, ax, ay, dx, dy, L, gates, 1 / bays, !able) ? b.pathDoors : null); // see districts/path-doors.js
           const wanted = able && !given;
           const soil = soilIn(r)(i, bays), line = (b) => g[i / 2] + ((g[k / 2] - g[i / 2]) * (b + 0.5)) / bays - base; // the ground as it is, and as a straight line between the corners
