@@ -2,6 +2,7 @@
 // Roofs, floors and the walls that face south were read by eye off the city's aerial photo of 2025; the other walls are taken to be like them. docs/reference/suburbs.md
 import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 import { LOOKS as BEYOND } from './beyond-hogsbo.js';
+import { block } from './flatas.js';
 import SURVEYED from './floors-south-of-the-hospital.js';
 import { houseAt, keepDecks, settleHouses } from './settle.js';
 
@@ -14,14 +15,19 @@ const RED = '#8c4635', TILES = '#b0623e'; // the old hospital: its brick stands 
 const ward = (more) => ({ style: LAMELLA, walls: [RED], brick: 1, soffit: '#7a4233', roof: 'gabled', plain: 1, ...more });
 /** The sheds where the tenants sort their waste, with rounded ends under a planted roof; `to`: the side of the door, [east, north], where the paving is in the photo. Walls of boards are a guess. */
 const wasteShed = (to) => ({ style: PLAIN, walls: ['#6f5a47'], roof: 'flat', cap: '#4a4f50', board: 0.25, planted: 1, noPlant: 1, doors: [to] });
+/** A block of Flatås under a roof of sheet; `yards`: see there. */
+const yellow = (sheet, yards) => ({ ...block(undefined, yards), tiles: undefined, sheet });
 /** A block of sheet on a roof, m: from its north-western corner to its south-eastern one. */
 const box = (x0, z0, x1, z1) => ({ at: [x0, z0, x1, z0, x1, z1, x0, z1], skin: 'orange', walls: 2 });
 
 export const LOOKS = {
-  // Three floors under low roofs of sheet, blue-grey or brown. Those round the yards by Konsertgatan and Barytongatan are in kaveros.js, two of the yellow blocks at Distansgatan in flatas.js.
+  // Three floors under low roofs of blue-grey sheet. Those round the yards by Konsertgatan and Barytongatan are in kaveros.js, two of the yellow blocks at Distansgatan in flatas.js.
   daleSlopeSlab: { ...southDark, sheet: '#525f61' },
   daleSlopeBlue: { ...southDark, sheet: '#56646e' },
-  daleSlopeBrown: { ...southDark, sheet: '#6d6966' },
+  // The three by Lantmilsgatan, as their neighbours of the same years in Flatås; the gardens of the single one lie in the south
+  daleYardNorth: yellow('#56646e', [[-1984, 4532, -1914, 4574]]),
+  daleYardSouth: yellow('#6d6966', [[-1988, 4642, -1924, 4684]]),
+  daleYardWest: yellow('#6d6966', [[-2058, 4702, -1970, 4722]]),
   daleOldHospital: ward({ pitch: 0.42, felt: TILES, tiles: 1, eaves: 0.3 }),
   daleOldHospitalLong: ward({ pitch: 0.3, sheet: '#96553d', eaves: 0.2 }),
   daleOldHospitalLow: ward({ pitch: 0.3, felt: '#8a6a58', tiles: 1, eaves: 0.3 }),
@@ -57,7 +63,7 @@ const HOUSES = [
   // Lamellas along Lantmilsgatan, and the yards on both sides of the tram line
   [-2836.6, 4526.8, 'daleSlopeSlab'], [-2624.3, 4539.8, 'daleSlopeSlab'], [-2707.3, 4564.5, 'daleSlopeSlab'], [-2792.4, 4580, 'daleSlopeSlab'], [-2579.6, 4589.1, 'daleSlopeSlab'], [-2661.8, 4595.7, 'daleSlopeSlab'], [-2752.7, 4603.9, 'daleSlopeSlab'],
   [-2869.6, 4580.9, 'daleSlopeSlab'], [-2423.9, 4501.9, 'daleSlopeBlue'], [-2366.3, 4551.8, 'daleSlopeSlab'], [-2432.6, 4657.1, 'daleSlopeBlue'], [-2447.4, 4721.6, 'daleSlopeBlue'],
-  [-1938.9, 4557.3, 'daleSlopeBlue'], [-1947, 4660.8, 'daleSlopeBrown'], [-2013.5, 4686.2, 'daleSlopeBrown'],
+  [-1938.9, 4557.3, 'daleYardNorth'], [-1947, 4660.8, 'daleYardSouth'], [-2013.5, 4686.2, 'daleYardWest'],
   [-2249.4, 4494.9, 'daleOldHospital'], [-2223.8, 4547.6, 'daleOldHospital'], [-2223.7, 4612.1, 'daleOldHospital'], [-2177.3, 4580.9, 'daleOldHospital'], [-2177.7, 4644.6, 'daleOldHospital'], [-2111.2, 4589.6, 'daleOldHospitalLong'], [-2011.7, 4543.2, 'daleOldHospitalLow'],
   [-2127.4, 4463, 'daleOldMain'], [-2194.6, 4476.2, 'daleOldKitchen'], [-2148.5, 4423.4, 'daleOldHall'],
   [-2172.8, 4744.3, 'daleNewWhite'], [-2176.8, 4780.4, 'daleNewWhite'], [-2181.9, 4817.9, 'daleNewWhite'], [-1928, 4754.4, 'daleNewGrey'], [-1917.2, 4796.6, 'daleNewGrey'], [-2350.9, 4850.2, 'daleNewGrey'], [-2402.1, 4853.8, 'daleNewGrey'],

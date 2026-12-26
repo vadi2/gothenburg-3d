@@ -49,7 +49,7 @@ const { LOOKS, named } = nameLooks('topas', [
     [-3925.65, 6559, white(EAST, RUST, { tower: [lift(-3921, 6520, ALONG, 12), lift(-3936, 6602, ALONG, 12)], cells: [...cells(-3928, 6558, ALONG, 24), ...cells(-3915, 6503, ALONG, 9)] })]]),
   // Yellow brick under tiles, and the northernmost slab on Turkosgatan
   ...floors(4, [[-3992.05, 6010.85, honey(DOWN)], [-3948.25, 6003.15, honey(WEST, { cells: cells(-3966, 5973, SLOPE, 16, [3.2]) })], [-3998.25, 6172.55, honey(WEST)]]),
-  ...floors(3, [[-3955.3, 6049.2, honey(WEST, { cells: cells(-3955.3, 6049.2, SLOPE, 23, [3.2]) })], [-3881.3, 6070.65, honey(WEST)], ...all(honey(DOWN), [[-3932.1, 6120.85], [-3914.85, 6144.55], [-3965.8, 6202.55]]),
+  ...floors(3, [[-3955.3, 6049.2, honey(WEST, { cells: cells(-3955.3, 6049.2, SLOPE, 23, [3.2]) })], [-3881.3, 6070.65, honey(WEST)], ...all(honey(DOWN), [[-3932.1, 6120.85], [-3914.85, 6144.55]]),
     [-3998.45, 6441.9, hipped('#c2a06a', '#707f88', { brick: 1, foot: [0.9, STONE], wells: { col: WHITE, every: 21, bare: 1 }, balcony: { cols: [WHITE], every: 2, from: 1, min: 14, to: [-0.88, -0.48] } })]]),
   // A hall under facets of grey sheet round a higher eight-sided middle with solar cells
   [-3683.2, 6204.2, hipped('#d3cdc0', '#76828b', { style: MODERN, tower: [{ ring: [-3691.2, -6185.6, -3683.1, -6185.6, -3676, -6191.2, -3676, -6205.3, -3683, -6212, -3691, -6212, -3697.9, -6205.3, -3697.9, -6191.2], h: 8.7, wall: '#d3cdc0', noPlant: 1, deck: '#3b4657', cap: '#8a959c' }] })],
@@ -68,6 +68,8 @@ const { LOOKS, named } = nameLooks('topas', [
   ...floors(1, all(hipped(WHITE, undefined, { felt: '#c4764c', tiles: 1, pitch: 0.34 }), [[-3882.6, 6398.3], [-3900.9, 6605.65]])),
   ...all(store('#4a4b4a', '#6c7880'), [[-3579.35, 6468.55], [-3359.5, 6589.05], [-3553.15, 6671.75], [-3516.05, 6749.3]]), ...all(store('#4a4b4a', SEDUM), [[-3363.6, 6517.55], [-3324.75, 6556.1]]), [-3255.5, 6536.2, store('#985a45', '#5f6469')],
   ...all(store('#985a45', '#5f6469'), [[-3245, 6540.65], [-3681.35, 6591.1], [-3680.45, 6657.7]]), ...all(store('#8a7a68', '#5d6870'), [[-3944.5, 5803.75], [-3995.15, 5938.95], [-3930.05, 5999.45], [-3971.05, 6189.15], [-3926.1, 6168.9], [-3948.5, 6341.75], [-3946.45, 6395.6], [-3975.2, 6421.6], [-3756.3, 6337.15], [-3514.95, 6331.8], [-3775, 6522.75], [-3174.8, 6735.15], [-3025.05, 6666.55], [-3010.75, 6657.6]]),
+  // The car wash by the petrol station, a gate to each of its bays and a round roof of sheet. That it washes cars, its walls and which side opens are a guess
+  [-3777.05, 6208.15, { style: PLAIN, plain: 1, walls: ['#cfd3d3'], roof: 'round', pitch: 0.3, ridge: [0.8, 0.6], sheet: '#aebcc0', noPlant: 1, gates: [0.6, -0.8] }],
   // Glazed stairs before the long slab in the north
   ...all(flat('#c9cdc9', TILES, { shut: 1 }), [[-3969.8, 5949.35], [-3961.9, 5963.2], [-3954.05, 5977.05], [-3947.6, 5988.55]]),
   ...all(DECK, [[-3604.7, 6304.35], [-3579.5, 6271.6], [-3569.7, 6303.8], [-3705.3, 6630.9], [-3246.3, 6602.9], [-3244.8, 6701.65], [-3354.75, 6438.9], [-3337.3, 6446.1]]),

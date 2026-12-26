@@ -86,6 +86,8 @@ export const LOOKS = {
     [-1923.9, 4042.9, -1929.6, 4057.7, 7.4], [-1930.2, 4059.3, -1935.2, 4072.4, 7.4], [-1935.8, 4074, -1939.6, 4083.8, 7.4], [-1920.3, 4036.5, -1907.9, 4041.2, 5.2]] } },
   // By the tram stop at Marklandsgatan: its roof off the aerial photo of 2025, the brown boards a guess.
   marklandsHut: { style: WOOD, walls: ['#7d4f40'], roof: 'gabled', pitch: 0.55, sheet: '#4c5358', plain: 1 },
+  // The newsagent's beside it: a guess, no photo found. Glass and a way in towards the square.
+  marklandsKiosk: { style: LAMELLA, plain: 1, hall: 1, walls: ['#d8d4ca'], roof: 'flat', cap: '#3c4247', deck: ['#4d555c'], stack: 0, shop: { to: [[0.85, 0.53]], h: 2.3, min: 8, every: 9, canopy: '#3c4247', portal: '#4d555c' } },
 };
 // Doors on the real ground in front of them, also on slopes and across hollows: every LAMELLA look, the school and the hall too. Pennygången has doors of its own.
 for (const look of Object.values(LOOKS)) if (look.style === LAMELLA && !look.penny) look.grounded = 1;
@@ -122,7 +124,7 @@ const HOUSES = [
   [-2396, 3751, 'torpShop'], [-2414, 3667, 'torpGarage'], [-2408, 3678, 'torpGarage'], [-2403, 3688, 'torpGarage'], [-2397, 3698, 'torpGarage'], [-2320, 3666, 'torpGarageGreen'],
   [-2220, 4028, 'torpTerrace'], [-2194, 4058, 'torpTerrace'], [-2192, 4084, 'torpTerrace'], [-2190, 4111, 'torpTerrace'], [-2189, 4137, 'torpTerrace'], [-2188, 4158, 'torpTerrace'],
   [-2419, 3929, 'bankRed'], [-2447, 3970, 'bankYellow'], [-2470, 4014, 'bankRed'], [-2489, 4059, 'bankYellow'], [-2506, 4105, 'bankRed'],
-  [-1792, 3722, 'marklandsHut'],
+  [-1792, 3722, 'marklandsHut'], [-1862, 3667, 'marklandsKiosk'],
   [-1843, 3810, 'marklandsLow'], [-2190, 3496, 'torpHall'], [-2183, 3514, 'torpHall'], [-2138, 3521, 'torpGarageBlue'], [-2369, 3582, 'torpGarageGreen'],
   [-3138, 3717, 'pennygangen'], [-3058, 3732, 'pennygangen'], [-2977, 3746, 'pennygangen'], [-2897, 3760, 'pennygangen'],
   // The long bent block, in the parts that pipeline/split_blocks.py cuts it into.
