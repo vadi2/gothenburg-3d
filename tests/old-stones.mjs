@@ -1,0 +1,79 @@
+// The lookout tower in Fogelbergsparken and the milestone at Backaplan, without a browser: both stand clear of every path and street of the map, in the ground on all sides,
+// and every face of what they are made of looks outward.
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { createKit, modelSite } from '../src/core/landmark-kit.js';
+import { distSqToSegment, pointInRing } from '../src/core/geo.js';
+import { terrainField } from '../src/core/terrain-mesh.js';
+import { inflate } from '../src/core/unpack.js';
+import { TOWER, buildFogelbergTower, oldWall, rockOutline, shrubs, slabOutline } from '../src/features/landmarks-city/fogelberg-tower.js';
+import { POST, buildMilestone } from '../src/features/landmarks-city/backaplan-milestone.js';
+
+const file = (name) => readFileSync(new URL(`../public/data/${name}`, import.meta.url)), bytes = (name) => { const b = file(name); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const { heightAt } = terrainField(JSON.parse(file('terrain.json')), await bytes('terrain.bin'), await bytes('terrain-fine.bin'));
+const { segments } = JSON.parse(file('roads.json'));
+
+/** Room between a point and the edge of the nearest street or path. */
+const room = (x, z) => {
+  let best = Infinity;
+  for (const s of segments) if (s.t === 'road') for (let i = 0; i + 3 < s.p.length; i += 2) {
+    const [ax, az, bx, bz] = [s.p[i] / 10, -s.p[i + 1] / 10, s.p[i + 2] / 10, -s.p[i + 3] / 10];
+    if (Math.min(Math.abs(ax - x), Math.abs(bx - x)) < 300) best = Math.min(best, Math.sqrt(distSqToSegment(x, z, ax, az, bx, bz)) - (s.w ?? 40) / 20); // no width given: a path or a drive, at most 4 m
+  }
+  return best;
+};
+const outline = rockOutline(), corners = Array.from({ length: outline.length / 2 }, (_, i) => [outline[2 * i], outline[2 * i + 1]]);
+const low = oldWall(), slab = slabOutline(), free = Math.min(...corners.map(([x, z]) => room(x, z)), ...[low, slab].flatMap((o) => [0, 2, 4, 6].map((i) => room(o[i], o[i + 1]))));
+assert(free > 0.1, `the rock under the tower or the old wall beside it reaches to ${free.toFixed(2)} m from a path`);
+assert(room(POST.x, POST.z) > 0.9, 'the milestone stands in the way of a bike');
+
+const kit = createKit();
+const shape = ({ x, z, rot }, ring, build, level) => { const m = modelSite(kit, heightAt, x, z, rot, ring, build, level); return { ground: m.ground, pos: m.geometry.attributes.position.array, nor: m.geometry.attributes.normal.array }; };
+/** [middle, normal] of each triangle, local. */
+const faces = ({ pos, nor }) => Array.from({ length: pos.length / 9 }, (_, i) => [[0, 1, 2].map((k) => (pos[9 * i + k] + pos[9 * i + 3 + k] + pos[9 * i + 6 + k]) / 3), [nor[9 * i], nor[9 * i + 1], nor[9 * i + 2]]]);
+
+const path = heightAt(-120, 1254), tower = shape(TOWER, outline, buildFogelbergTower, () => path);
+for (const v of tower.pos) assert(Number.isFinite(v));
+const c = Math.cos(TOWER.rot), s = Math.sin(TOWER.rot);
+let checked = 0;
+const mid = [(low[0] + low[4]) / 2, (low[1] + low[5]) / 2], wider = low.map((v, i) => mid[i % 2] + (v - mid[i % 2]) * 1.6); // the old wall may rise there
+for (let i = 0; i < tower.pos.length; i += 3) { // the outermost ring of the rock ends below the ground
+  const [x, y, z] = tower.pos.subarray(i, i + 3), wx = TOWER.x + x * c + z * s, wz = TOWER.z - x * s + z * c;
+  if (pointInRing(wx, wz, wider) || !corners.some(([a, b]) => Math.hypot(a - wx, b - wz) < 0.3)) continue;
+  assert(path + y < heightAt(wx, wz) + 0.75, `rock hangs ${(path + y - heightAt(wx, wz)).toFixed(2)} m above the ground at ${wx.toFixed(1)}, ${wz.toFixed(1)}`); checked++;
+}
+assert(checked > 100);
+const lies = corners.map(([x, z]) => { // straight above each corner of the outline nothing but buried rock
+  let y0 = Infinity;
+  for (let i = 0; i < tower.pos.length; i += 3) { const [a, y, b] = tower.pos.subarray(i, i + 3); if (Math.hypot(TOWER.x + a * c + b * s - x, TOWER.z - a * s + b * c - z) < 0.12) y0 = Math.min(y0, path + y - heightAt(x, z)); }
+  return y0;
+});
+assert(lies.every((v) => v < -0.2), 'the edge of the rock shows above the ground');
+const all = faces(tower), solids = [outline, low, slab];
+const stops = (x, z) => solids.some((o) => pointInRing(x, z, o) || o.some((_, i) => i % 2 === 0 && distSqToSegment(x, z, o[i], o[i + 1], o[(i + 2) % o.length], o[(i + 3) % o.length]) < 0.15 ** 2));
+for (let i = 0; i < tower.pos.length; i += 3) { // a bike meets a wall wherever there is something to ride into
+  const [x, y, z] = tower.pos.subarray(i, i + 3), wx = TOWER.x + x * c + z * s, wz = TOWER.z - x * s + z * c;
+  assert(path + y < heightAt(wx, wz) + 0.1 || stops(wx, wz), `nothing stops a bike at ${wx.toFixed(1)}, ${wz.toFixed(1)}`);
+}
+const points = (from, to) => Array.from({ length: (to - from) * 3 }, (_, i) => tower.pos.subarray(9 * from + 3 * i, 9 * from + 3 * i + 3));
+const rock = all.slice(0, 1040), leaning = all.slice(1040, 1043); // the pieces come in the order they are built
+assert(rock.every(([, n]) => n[1] > 0), 'the rock is inside out');
+const plate = all.slice(1040, 1053), heart = [0, 1, 2].map((k) => plate.reduce((sum, [m]) => sum + m[k], 0) / plate.length);
+assert(plate.every(([m, n]) => m.reduce((sum, v, k) => sum + (v - heart[k]) * n[k], 0) > 0), 'a side of the slab is inside out');
+const slabCorners = points(1040, 1053), foot = slabCorners.filter(([x]) => x < -2.7);
+assert(Math.min(...foot.map(([, y]) => y)) < -0.1, 'the slab ends above the ground');
+assert(leaning.every(([, n]) => n[1] > 0.4 && n[0] < -0.4), 'the slab does not look up to the path');
+for (const h of shrubs()) assert(room(h.x, h.z) > h.wide / 2, `a shrub hangs over a path at ${h.x.toFixed(1)}, ${h.z.toFixed(1)}: ${room(h.x, h.z).toFixed(2)} m`);
+for (const h of shrubs()) for (const t of [-0.25, 0.25]) assert(!pointInRing(h.x + Math.sin(h.rot) * h.len * t, h.z + Math.cos(h.rot) * h.len * t, outline), `a shrub stands inside the rock at ${h.x.toFixed(1)}, ${h.z.toFixed(1)}`);
+const wall = all.filter(([m]) => m[1] > TOWER.foot + 0.6 && m[1] < TOWER.top - 0.1 && Math.max(Math.abs(m[0]) - TOWER.a, Math.abs(m[2]) - TOWER.b) > 0.02);
+assert(wall.length > 1500);
+const inward = wall.filter(([m, n]) => { const side = Math.abs(m[0]) - TOWER.a > Math.abs(m[2]) - TOWER.b; return (side ? n[0] * Math.sign(m[0]) : n[2] * Math.sign(m[2])) < -0.05; });
+assert.equal(inward.length, 0, 'stones or paint that face into the wall');
+const stone = shape(POST, Float64Array.of(POST.x, POST.z), buildMilestone), body = faces(stone).filter(([m]) => m[1] > 0.25 && m[1] < POST.high - 0.06);
+assert(body.every(([m, n]) => m[0] * n[0] + m[2] * n[2] > 0), 'faces of the milestone look inward');
+const heights = stone.pos.filter((_, i) => i % 3 === 1).map((y) => stone.ground + y - heightAt(POST.x, POST.z));
+assert(Math.min(...heights) < -0.1 && Math.abs(Math.max(...heights) - POST.high - 0.11) < 0.05, 'the milestone does not stand on the slabs');
+// The letters look south-east and north-east.
+const turned = (nx, nz) => [nx * Math.cos(POST.rot) + nz * Math.sin(POST.rot), -nx * Math.sin(POST.rot) + nz * Math.cos(POST.rot)];
+assert(turned(0, 1).every((v) => v > 0.5) && turned(1, 0)[0] > 0.5 && turned(1, 0)[1] < -0.5);
+console.log(`ok   lookout tower ${tower.pos.length / 9} triangles, ${free.toFixed(1)} m from the path; milestone ${stone.pos.length / 9}, ${room(POST.x, POST.z).toFixed(1)} m`);
