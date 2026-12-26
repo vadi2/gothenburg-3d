@@ -11,7 +11,7 @@ import { door, low, shell } from './linne-east.js';
 import { curve, gable, ledge, off, plate, rail } from './linne-row.js';
 
 const flat = (h) => paint(h, 0), plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper');
-const BRICK = brick('#cdae8e'), STRIPE = brick('#b4633f'), CREAM = plaster('#e6d9b9'), TRIM = plaster('#dccfad'), ROOF = sheet('#4a5057'), BLACK = sheet('#2a2c30'), SASH = flat('#3d2a27'), DOOR = flat('#8c1f22'), CLOTH = flat('#27282c'), IRON = flat('#262829'), CHIMNEY = brick('#a9805f');
+const BRICK = brick('#cdae8e'), STRIPE = brick('#b4633f'), CREAM = plaster('#e6d9b9'), TRIM = plaster('#dccfad'), ROOF = sheet('#4a5057'), BLACK = sheet('#2a2c31'), SASH = flat('#3d2a27'), DOOR = flat('#8c1f22'), CLOTH = flat('#27282c'), IRON = flat('#262829'), CHIMNEY = brick('#a9805f');
 const O = [-847, 1372], PLAN = [[-837.1, 1357.6], [-859.2, 1362.6], [-857.3, 1372.2], [-859.7, 1372.6], [-857.9, 1382], [-854.9, 1381.3], [-853.1, 1389.3], [-840.4, 1386.3], [-843.6, 1371.8], [-834.6, 1369.8]].map(([x, z]) => [x - O[0], z - O[1]]);
 const BASE = 16.1, EAVE = 31, FIRST = 13.35, S = [16.8, 20.1, 23.4, 26.7];
 
@@ -46,7 +46,7 @@ function build(p, f, drop) {
   const T = 6.85, sill = g(M, T) + 0.1; door(p, FM, T, 2.1, 12.05, { frame: DOOR, bar: DOOR, glass: DOOR, arch: 0.3 });
   for (const s of [-1, 1]) { FM.block(T + s * 1.42, 0.42, sill, 12.9, 0.14, TRIM); FM.block(T + s * 1.42, 0.52, 12.9, 13.05, 0.22, TRIM); plate(f, onto(...at(M, T), M.n), [M.n[0], 0, M.n[1]], s * 1.42, 11.95, 0.17, 0.22, 0.17, CREAM, 10); }
   FM.block(T, 2.42, 12.1, 12.6, 0.1, TRIM); FM.block(T, 0.44, 12, 13.1, 0.24, CREAM); plate(f, onto(...at(M, T), M.n), [M.n[0], 0, M.n[1]], 0, 13.05, 0.3, 0.38, 0.27, TRIM, 12);
-  for (const t of [4.4, 6.1]) column(FW, t); balconies(FW, 8.35, 1.25); dress(FW, [4.4, 6.1, 8.35]); shop(FW, 5.2, 2.6, true); entrance(FW, 8.4);
+  for (const t of [4.4, 6.1]) column(FW, t); balconies(FW, 8.35, 1); dress(FW, [4.4, 6.1, 8.35]); shop(FW, 5.2, 2.6, true); entrance(FW, 8.4);
   balconies(FR, 1.6, 1.3); for (const t of [4.3, 6.4]) column(FR, t); dress(FR, [1.6, 4.3, 6.4]); entrance(FR, 1.5); shop(FR, 4.9, 2.8, true);
   for (const e of [E[2], E[4]]) { ledge(f, e, BASE - 0.12, BASE + 0.12, 0.16, TRIM); ledge(f, e, EAVE - 0.35, EAVE - 0.05, 0.28, TRIM); }
   // Djupedalsgatan.
@@ -62,7 +62,7 @@ function build(p, f, drop) {
 
   // The corner: an eight-sided bay from the second floor up, the turret on it.
   const u = [N.n[0] + W.n[0], N.n[1] + W.n[1]], l = Math.hypot(...u), c = off(PLAN[1], u.map((v) => v / l), -1.75), A = around(p, { x: c[0], z: c[1], n: u.map((v) => v / l) }, 8), r = 2.7, top = EAVE + 0.7, drum = top + 2.9;
-  A.stack([[1.5, 14.6], [2.1, 15.2], [r, BASE - 0.1]], TRIM); f.walls(A.ring(r), BASE - 0.1, top, BRICK); f.walls(A.ring(r), top, drum, CREAM);
+  A.stack([[1.6, 15.4], [2.2, 15.7], [r, BASE - 0.1]], TRIM); f.walls(A.ring(r), BASE - 0.1, top, BRICK); f.walls(A.ring(r), top, drum, CREAM);
   for (const [a, b, d, hex] of [[BASE - 0.12, BASE + 0.12, 0.14, TRIM], [EAVE - 0.75, EAVE - 0.6, 0.09, TRIM], [top - 0.3, top, 0.22, TRIM], [drum - 0.28, drum, 0.26, TRIM]]) f.band(A.ring(r), a, b, d, hex);
   A.faces(r, 0.3, (q) => { const F = front(f, q); S.forEach((y, k) => upper(F, q.len / 2, y, 0.85, k === 3 ? 1.75 : 2.05)); });
   A.faces(r, -2, (q) => { const P = onto(...at(q, q.len / 2), q.n), n = [q.n[0], 0, q.n[1]]; plate(f, P, n, 0, top + 1.4, 0.66, 0.66, 0.05, TRIM); plate(f, P, n, 0, top + 1.4, 0.46, 0.46, 0.09, SASH); });

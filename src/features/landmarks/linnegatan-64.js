@@ -19,7 +19,9 @@ const FLOOR = 2.72, TALL = 33.5, SHORT = 31.9, EAST = 35.1, BASE = { [TALL]: TAL
 const NW = L(-822.2, 1633.7), SW = L(-828.9, 1693), S = edge(SW, L(-729.4, 1694.8)), SE = edge(S.b, L(-726.2, 1690.9)), E = edge(SE.b, L(-736.7, 1637.6)), NE = edge(E.b, L(-739.2, 1635.5)), N = edge(NE.b, NW);
 const WN = edge(NW, L(-822.4, 1642.8)), W = edge(L(-820.2, 1642.8), L(-824.4, 1683.2)), WS = edge(L(-827, 1682.8), SW);
 const HALL = [L(-824.6, 1657.2), L(-825.9, 1666.8), L(-808.2, 1668.7), L(-807.2, 1659.6)]; // the part across the western wing, one floor higher
-const YARD = [[-807, 1648.5], [-794.8, 1648.7], [-794.9, 1651.6], [-785.8, 1651.8], [-785.8, 1648.9], [-750.6, 1649.7], [-748.8, 1651.1], [-747.3, 1659.4], [-749.5, 1659.9], [-747.8, 1669.3], [-745, 1669], [-742.5, 1680], [-742.2, 1682.1], [-751.5, 1681.8], [-751.5, 1679.6], [-755, 1679.6], [-755, 1681.8], [-760, 1681.7], [-810.5, 1681.2], [-809.1, 1668.6], [-808.1, 1659.5]].map((q) => L(...q));
+// Yard walls, each with the eaves of the wing it carries; the piece inside the western part (0) is not built.
+const YARD = [[-807, 1648.5, TALL], [-796.2, 1648.7, EAST], [-794.8, 1648.7, EAST], [-794.9, 1651.6, EAST], [-785.8, 1651.8, EAST], [-785.8, 1648.9, EAST], [-750.6, 1649.7, EAST], [-748.8, 1651.1, EAST], [-747.3, 1659.4, EAST], [-749.5, 1659.9, EAST], [-747.8, 1669.3, EAST], [-745, 1669, EAST], [-742.5, 1680, EAST], [-742.2, 1682.1, EAST],
+  [-744.1, 1682.04, SHORT], [-751.5, 1681.8, SHORT], [-751.5, 1679.6, SHORT], [-755, 1679.6, SHORT], [-755, 1681.8, SHORT], [-760, 1681.7, SHORT], [-810.5, 1681.2, TALL], [-809.1, 1668.6, 0], [-808.1, 1659.5, TALL]].map(([x, z, y]) => [...L(x, z), y]);
 // Along Olivedalsgatan the eaves step down behind the first balconies; the last part belongs to the corner of Sveagatan. The northern front rises by a step as well (from the base map).
 const STEP = 17.3, LAST = 91, NORTH = 57;
 
@@ -47,11 +49,12 @@ function wing(f, e, y, A, B) {
   f.quad(RIM, V(A[3], h - 0.25), V(B[3], h - 0.25), V(B[3], h), V(A[3], h), m); f.quad(RIM, V(A[3], h - 0.25), V(B[3], h - 0.25), V(back(B[3], 1.6), h - 0.25), V(back(A[3], 1.6), h - 0.25), down);
 }
 /** End of a wing that stands free above its neighbour. */
-const cap = (f, n, y, A) => { upright(f, BRICK, n, V(A[0], y - 3), V(A[0], y), V(A[1], y + RISE[1]), V(A[2], y + RISE[2]), V(A[3], y + RISE[3]), V(A[3], y - 3)); };
+const cap = (f, n, y, A) => { const w = A[0].map((v, i) => v + (A[1][i] - v) * 0.135); upright(f, BRICK, n, V(A[0], y), V(w, y), V(A[1], y + RISE[1])); upright(f, BRICK, n, V(w, y - 3), V(w, y), V(A[1], y + RISE[1]), V(A[2], y + RISE[2]), ...(A[3] ? [V(A[3], y + RISE[3]), V(A[3], y - 3)] : [V(A[2], y - 3)])); };
 
-/** Brick above the eaves, `prof` = [distance, height above the eaves] along the wall from its highest side, with an edge of red sheet; the roof behind runs to `to`, given for every point. */
-function raised(f, e, t0, dir, y, prof, to) {
-  const n = e.n, q = (i, d = 0) => off(at(e, t0 + dir * prof[i][0]), n, d), end = prof.length - 1;
+/** Brick above the eaves, `prof` = [distance, height above the eaves] along the wall from its highest side, with an edge of red sheet; the roof behind runs to `to`, given for every point.
+ * `first` and `last` are the walls round the corner at its two ends, where the edges meet. */
+function raised(f, e, t0, dir, y, prof, to, first, last) {
+  const n = e.n, end = prof.length - 1, q = (i, d = 0) => { const g = i === 0 ? first : i === end && last; return d && g ? cross(e, -d, g, -d) : off(at(e, t0 + dir * prof[i][0]), n, d); };
   upright(f, BRICK, n, V(q(0), y - 0.35), ...prof.map(([, h], i) => V(q(i), y + h)), V(q(end), y - 0.35));
   for (let i = 0; i < end; i++) {
     const a = y + prof[i][1], b = y + prof[i + 1][1];
@@ -75,6 +78,7 @@ function stack(f, e, y, t, w, d, ks, glass) {
   const B = bay(f, e, t - w / 2, t + w / 2, d), F = front(f, e), sides = [[B.left, 1], [B.face, 2], [B.right, 1]];
   for (const k of ks) {
     const s = level(y, k); F.block(t, w, s - 0.12, s + 0.16, d, PINK); F.window(t, s + 0.18, Math.min(2, w - 0.6), 2.15, { ...o, bars: [1, 0], frame: DARK, bar: DARK });
+    if (glass.includes(k) && !ks.includes(k + 1)) F.block(t, w, s + 2.54, s + 2.66, d, PINK);
     for (const [b, n] of sides) {
       const P = (u, v, q) => V(off(at(b, u), b.n, q), v), N = [b.n[0], 0, b.n[1]], lo = s + 0.24, hi = s + 1.12, bar = (u0, v0, u1, v1, h) => f.quad(PINK, P(u0, v0, 0.02), P(u1, v1, 0.02), P(u1, v1 + h, 0.02), P(u0, v0 + h, 0.02), N);
       f.quad(PANEL, P(0, lo, 0), P(b.len, lo, 0), P(b.len, hi, 0), P(0, hi, 0), N); f.quad(PANEL, P(0, lo, -0.03), P(b.len, lo, -0.03), P(b.len, hi, -0.03), P(0, hi, -0.03), N.map((v) => -v));
@@ -97,7 +101,7 @@ function skylight(f, e, y, t) { const P = (u, v) => V(off(at(e, t + u), e.n, 0.2
 /** Canted bay of brick with brown windows over pale panels, as at the corner of Sveagatan. */
 function canted(p, f, e, y, t, floors) {
   const B = bay(f, e, t - 2.3, t + 2.3, 1, 1), b = BASE[y], top = b + floors * FLOOR + 0.2;
-  f.walls(B.ring, b - 0.1, top, BRICK); p.prism(B.ring, b - 0.14, b - 0.08, BAND, BAND); f.band(B.ring, b - 0.1, b + 0.25, 0.08, BAND); f.band(B.ring, top - 0.2, top + 0.1, 0.15, RIM); p.prism(p.grow(B.ring, 0.15), top + 0.05, top + 0.2, RED, RED);
+  f.walls(B.ring, b - 0.1, top, BRICK); p.prism(B.ring, b - 0.14, b - 0.08, BAND, BAND); f.band(B.ring, b - 0.1, b + 0.25, 0.08, BAND); f.band(B.ring, top - 0.2, top + 0.1, 0.15, RIM); p.prism(p.grow(B.ring, 0.15), top + 0.1, top + 0.2, RED, RED);
   for (const q of [B.left, B.face, B.right]) { const F = front(f, q); for (let k = 0; k < floors; k++) { F.window(q.len / 2, b + k * FLOOR + 0.95, q.len - 0.5, 1.45, { ...o, frame: BROWN, bar: BROWN, bars: [q === B.face ? 2 : 0, 0] }); F.block(q.len / 2, q.len - 0.4, b + k * FLOOR + 0.3, b + k * FLOOR + 0.85, 0.03, PALE); } }
 }
 
@@ -113,7 +117,10 @@ function build(p, f, drop) {
   wing(f, WN, TALL, nw, cut(WN, WN.len, DWN)); wing(f, W, TALL, cut(W, -1, DW), cut(W, W.len + 1, DW)); wing(f, WS, TALL, cut(WS, 0, DWS), sw);
   cap(f, [0, 1], TALL, cut(WN, WN.len, DWN)); cap(f, [0, -1], TALL, cut(WS, 0, DWS));
   const s1 = cut(S, STEP, DS), s2 = cut(S, LAST, DS), n1 = cut(N, NORTH, DN);
-  wing(f, S, TALL, sw, s1); cap(f, [1, 0], TALL, s1); wing(f, S, SHORT, s1, s2); cap(f, [-1, 0], EAST, s2); wing(f, S, EAST, s2, blunt(S, DS, SE, E, DE));
+  wing(f, S, TALL, sw, s1); cap(f, [1, 0], TALL, s1); wing(f, S, SHORT, s1, s2);
+  // The high corner begins over the street at LAST, but over the yard not before the eastern wing: its roof ends there in a point.
+  { const k = blunt(S, DS, SE, E, DE), a = s2.slice(0, 3), [q, m] = [a[2], k[3]]; cap(f, [-1, 0], EAST, a); wing(f, S, EAST, [...a, m], k); upright(f, BRICK, [m[1] - q[1], q[0] - m[0]], V(q, EAST - 3), V(q, EAST + RISE[2]), V(m, EAST + RISE[3]), V(m, EAST - 3)); }
+ 
   wing(f, E, EAST, blunt(E, DE, SE, S, DS), blunt(E, DE, NE, N, DN)); wing(f, N, EAST, blunt(N, DN, NE, E, DE), n1); cap(f, [-1, 0], EAST, n1); wing(f, N, TALL, n1, nw);
   for (const [c, a, b, K] of [[SE, blunt(S, DS, SE, E, DE), blunt(E, DE, SE, S, DS)], [NE, blunt(E, DE, NE, N, DN), blunt(N, DN, NE, E, DE)]]) {
     slab(f, RED, V(a[0], EAST), V(b[0], EAST), V(b[1], EAST + RISE[1]), V(a[1], EAST + RISE[1])); slab(f, RED, V(a[1], EAST + RISE[1]), V(b[1], EAST + RISE[1]), V(a[2], EAST + RISE[2]));
@@ -121,8 +128,8 @@ function build(p, f, drop) {
   }
   // Tall gables at three corners, falling to both sides.
   const HIGH = [[0, 5.1], [2.3, 4.1], [4.6, 0.75], [5.6, 0]], K = (q, y) => () => V(q[2], y + RISE[2]);
-  raised(f, WS, WS.len, -1, TALL, HIGH, K(sw, TALL)); raised(f, S, 0, 1, TALL, HIGH, K(sw, TALL)); raised(f, N, N.len, -1, TALL, HIGH, K(nw, TALL)); raised(f, WN, 0, 1, TALL, HIGH, K(nw, TALL));
-  { const k = K(blunt(S, DS, SE, E, DE), EAST), P = [[0, 5.4], [2.4, 4.5], [4.6, 0.75], [5.6, 0]]; raised(f, S, S.len, -1, EAST, P, k); raised(f, SE, 0, 1, EAST, [[0, 5.4], [SE.len, 5.4]], k); raised(f, E, 0, 1, EAST, P, k); }
+  raised(f, WS, WS.len, -1, TALL, HIGH, K(sw, TALL), S); raised(f, S, 0, 1, TALL, HIGH, K(sw, TALL), WS); raised(f, N, N.len, -1, TALL, HIGH, K(nw, TALL), WN); raised(f, WN, 0, 1, TALL, HIGH, K(nw, TALL), N);
+  { const k = K(blunt(S, DS, SE, E, DE), EAST), P = [[0, 5.4], [2.4, 4.5], [4.6, 0.75], [5.6, 0]]; raised(f, S, S.len, -1, EAST, P, k, SE); raised(f, SE, 0, 1, EAST, [[0, 5.4], [SE.len, 5.4]], k, S, E); raised(f, E, 0, 1, EAST, P, k, SE); }
 
   // The part across the western wing, under a hipped roof of its own.
   const HY = TALL + FLOOR, H = HALL.map((a, i) => edge(a, HALL[(i + 1) % 4])), ringAt = (d) => H.map((e, i) => cross(H[(i + 3) % 4], d, e, d)), r0 = ringAt(-0.25), r1 = ringAt(1.5), r2 = ringAt(4);
@@ -141,13 +148,12 @@ function build(p, f, drop) {
   });
 
   // Yard: plain walls a floor higher than to the street, and what stands out from them under the roof.
-  const tops = [...Array(5).fill(EAST), ...Array(13).fill(EAST), SHORT, TALL, TALL, TALL], Y = YARD.map((a, i) => edge(a, YARD[(i + 1) % YARD.length]));
-  Y.forEach((e, i) => {
-    const y = i === 17 ? SHORT : tops[i], h = y + RISE[3] - 0.2; wall(e, h);
+  YARD.forEach((a, i) => {
+    const e = edge(a, YARD[(i + 1) % YARD.length]), y = a[2], h = y + RISE[3] - 0.2; if (!y) return; wall(e, h);
     const ground = Math.max(p.ground(...at(e, 0, 0.5)), p.ground(...at(e, e.len, 0.5))) + 0.7;
     if (e.len > 2.6) for (const t of spread(0.2, e.len - 0.2, Math.max(1, Math.round(e.len / 2.9)))) for (let k = -2; k < 8; k++) { const s = level(y, k) + 0.85; if (s > ground && s + 1.6 < h) f.window(...at(e, t), ...e.n, s, 1.05, 1.45, { ...o, bars: [1, 0], depth: 0 }); }
   });
-  for (const [a, b, c, d, y] of [[2, 3, 4, 1, EAST], [8, 9, 10, 7, EAST], [14, 15, 16, 13, SHORT]]) { const h = y + RISE[3] - 0.2, q = [a, b, c, d].map((i) => YARD[i]), m = edge(q[0], q[1]).n; slab(f, RED, V(off(q[0], m, 0.2), h), V(off(q[1], m, 0.2), h), V(off(q[2], m, -2.5), h + 0.5), V(off(q[3], m, -2.5), h + 0.5)); }
+  for (const [a, b, c, d] of [[3, 4, 5, 2], [9, 10, 11, 8], [16, 17, 18, 15]]) { const h = YARD[a][2] + RISE[3] - 0.2, q = [a, b, c, d].map((i) => YARD[i]), m = edge(q[0], q[1]).n; slab(f, RED, V(off(q[0], m, 0.2), h), V(off(q[1], m, 0.2), h), V(off(q[2], m, -2.5), h + 0.5), V(off(q[3], m, -2.5), h + 0.5)); }
 
   // ---- the fronts ----
   const six = upTo(6), seven = upTo(7), F = { WN: front(f, WN), W: front(f, W), WS: front(f, WS), S: front(f, S), H: front(f, H[0]), E: front(f, E), N: front(f, N), SE: front(f, SE) };
@@ -161,7 +167,7 @@ function build(p, f, drop) {
   column(F.S, TALL, 1.5, seven); for (const t of [4.9, 6, 9.2]) column(F.S, TALL, t, six); pipe(S, 8.2, TALL); stack(f, S, TALL, 14.9, 3.4, 1.5, upTo(6, 1), [1, 2, 3, 4]); F.S.window(12.3, level(TALL, 0) + 0.95, 0.85, 1.45, o); F.S.window(14.9, level(TALL, 0) + 0.95, 1.5, 1.45, { ...o, bars: [1, 0] });
   for (const t of [18.4, 19.5, 21.6, 37.2, 39.6, 40.7, 44.4, 46.5, 47.6, 62.6, 65.2, 66.3]) column(F.S, SHORT, t, six);
   for (const B of bays) { const G = front(f, B.face); for (const t of [1.5, 2.8]) column(G, SHORT, t, six); G.window(1.7, level(SHORT, 6) + 0.6, 0.85, 1.5, o); }
-  stack(f, S, SHORT, 31.4, 4.4, 1.5, six, [1, 2, 4]); stack(f, S, SHORT, 57.2, 4.4, 1.5, six, [0, 2, 3, 4]); pipe(S, 42.5, SHORT); pipe(S, 68.8, SHORT);
+  stack(f, S, SHORT, 31.4, 4.4, 1.5, six, [1, 2, 4]); stack(f, S, SHORT, 57.2, 4.4, 1.5, six, [0, 2, 3, 4]); pipe(S, 42.85, SHORT); pipe(S, 69.4, SHORT);
   for (const t of [76, 86]) canted(p, f, S, SHORT, t, 6); for (const t of [71.6, 80.2, 81.6]) column(F.S, SHORT, t, six); for (const t of [94, 96.6]) column(F.S, EAST, t, seven);
   column(F.SE, EAST, SE.len / 2, seven, 1.5);
   F.SE.window(SE.len / 2, EAST + 1.3, 1.5, 1.5, { ...o, bars: [2, 0] }); F.S.window(S.len - 1.4, EAST + 1.3, 0.85, 1.5, o); F.E.window(1.4, EAST + 1.3, 0.85, 1.5, o);
