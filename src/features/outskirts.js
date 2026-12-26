@@ -11,7 +11,7 @@ import { foldApron, landAround, ringTriangles, surfaceHeight } from '../core/edg
 import { Cutter } from '../core/low-water.js';
 import { onGrid } from '../core/height-field.js';
 import { lowWater } from '../core/low-water.js';
-import { distSqToSegment, rng } from '../core/geo.js';
+import { distSqToSegment, ringBounds, ringTester, rng } from '../core/geo.js';
 import { Grid, Table } from '../core/spatial.js';
 import { roadWidth } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
@@ -622,6 +622,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
       const gone = (x, z) => surveyed(x, z) || isClear(x, z);
       if (line.some((p) => gone(...p))) kept = shown(dense(mapped, 1), gone);
     } else if (kind === BED) { if (dense(mapped, 1).some((q) => isClear(...q))) kept = []; } else kept = shown(line, isHighway(ctx, way.kind[s], line) ? inE6 : inRealStreets);
+    if (way.kind[s] === PATH && dense(mapped, 1).some((q) => pathless(...q))) kept = kept.flatMap((part) => shown(dense(part, 1), pathless));
     for (const part of kept) if (part.length > 1) runs.push([s, part, hedges.has(s)]);
   }
   const level = ([x, z]) => drawnAt(x, z); // but hedges on surfaceAt, or they would float
@@ -1005,4 +1006,11 @@ async function terrainReady(ctx) {
 
 // The places that have a file of their own, src/yards/far/<place>.js. New ones go there, not into the lists above
 for (const [list, name] of [[GONE, 'GONE'], [BUILT, 'BUILT'], [ACROSS, 'ACROSS'], [SURVEYED, 'SURVEYED'], [GARDENS, 'GARDENS'], [HEDGED, 'HEDGED']]) list.push(...far(name));
+const PATHLESS = new Grid(40);
+for (const ring of far('PATHLESS')) {
+  const xz = ring.flat(), { minx, minz, maxx, maxz } = ringBounds(xz);
+  PATHLESS.insert(ringTester(xz), minx, minz, maxx, maxz);
+}
+/** Is no gravel path drawn here? */
+const pathless = (x, z) => PATHLESS.at(x, z).some((inside) => inside(x, z));
 const PLACED_HEDGES = far('HEDGES'), FELLED = new Set(far('FELLED').map(String));
