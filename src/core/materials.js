@@ -80,6 +80,7 @@ const common = ({ lod = '', level, far, none, tint, read }) => /* glsl */`
     vec4 stored = ${read('photoColour')};
     if (stored.a < 0.5) return PHOTO_NONE; // every photo is opaque: this one never reached the graphics card, and black would be worse than none
     vec4 r = ${look('norelief') ? 'true ? vec4(0.5, 0.5, ' + float(OPEN) + ', 0.85) : ' : far}${read('photoRelief')};
+    if (r.x + r.y + r.z + r.w < 0.1) r = vec4(0.5, 0.5, ${float(OPEN)}, 0.85); // the same for the relief: flat, not without light
     vec3 c = stored.rgb * ${float(1 / MEAN)};
     return Photo(${tint}, r.xy * 2.0 - 1.0, r.z * ${float(1 / OPEN)}, r.w);
   }
@@ -170,17 +171,18 @@ export function createMaterials(ctx) {
     return y - ctx.heightAt(x, z) < SEEN_FROM && places.get(name).some((fn) => fn(x, z));
   }
 
-  // Some phones lose layers on their way to the graphics card (Firefox on a Samsung S26: the first ones, and lawns and streets were black).
-  // So look at the smallest copy of each, one texel: in the colour alpha is 255 all over, in the relief the occlusion is OPEN on average.
+  // On a Samsung S26 with Firefox lawns and streets were black: what is laid with the photos that go first to the graphics card. Suspected, not proven:
+  // their layers stayed empty there (?look=report tells). So look at one texel of the picture itself and of its smallest copy: in the colour
+  // alpha is 255 all over, in the relief the occlusion is OPEN on average.
   function lost(names, colour, relief) {
     const gl = renderer.getContext(), { state, properties } = renderer, buffer = gl.createFramebuffer(), texel = new Uint8Array(4);
-    const least = (texture, layer, channel) => {
-      gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, properties.get(texture).__webglTexture, Math.log2(level.px), layer);
+    const small = Math.log2(level.px), read = (texture, name, mip, channel) => {
+      gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, properties.get(texture).__webglTexture, mip, layers.get(name));
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, texel);
       return texel[channel] / 255;
     };
     state.bindFramebuffer(gl.READ_FRAMEBUFFER, buffer);
-    const gone = names.filter((name) => least(colour, layers.get(name), 3) < 0.95 || least(relief, layers.get(name), 2) < 0.9 * OPEN);
+    const gone = names.filter((name) => read(colour, name, 0, 3) < 0.95 || read(colour, name, small, 3) < 0.95 || read(relief, name, 0, 3) === 0 || read(relief, name, small, 2) < 0.9 * OPEN);
     state.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
     gl.deleteFramebuffer(buffer);
     return gone;
@@ -190,7 +192,12 @@ export function createMaterials(ctx) {
   async function fill(names, colour, relief, tools) {
     let gone = names;
     for (let turn = 1; turn <= 3 && gone.length; turn++) {
-      await upload(gone, colour, relief, tools);
+      try { await upload(gone, colour, relief, tools); } catch (err) {
+        if (turn === 1) throw err;
+        console.warn(err); // what came the first time stays
+        break;
+      }
+      await tools.frame();
       gone = lost(names, colour, relief);
       if (turn === 1 || gone.length) report({ [`photos lost, ${names.length > 1 ? 'all' : names[0]}, turn ${turn}`]: gone.join(' ') || 'none' });
     }
