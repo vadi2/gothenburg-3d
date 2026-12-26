@@ -34,6 +34,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "grimmered-flats.json",
     "grimmered-hill.json",
     "grimmered-dealer.json",
+    "grimmered-school.json",
     "kristinedal-east.json",
     "radasjon.json",
     "radasjon-north.json",
@@ -337,7 +338,7 @@ def main(raw, data, only=None):
     def survey(name):
         return raw / (f"city-{name}" if name in GROUNDS else "city-far")
 
-    listed = [{**b, "r": [b["r"]]} for name in LISTS for b in json.loads(pathlib.Path(__file__).with_name(name).read_text())]
+    listed = [{**b, "r": b["r"] if isinstance(b["r"][0], list) else [b["r"]]} for name in LISTS for b in json.loads(pathlib.Path(__file__).with_name(name).read_text())]
     if only:
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
     if only == "lists":
