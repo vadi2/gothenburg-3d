@@ -54,8 +54,7 @@ AREAS = [
     # Smaragden on Sten Sturegatan, between the house and the fences of the survey; the gap is the way in from the gate (T42)
     ("grass", [(793, 408.6), (796.9, 413.7), (791.6, 417.6), (786.8, 411.7)]),
     ("grass", [(798, 415.1), (809.4, 430), (805, 433), (803.4, 432.6), (800.9, 429.7), (800, 428.7), (792.7, 419)]),
-    # Föreningsgatan: the villa's lawn towards the street and its strip along the eastern fence, and round number 23, off the photo of 2025 (T42)
-    ("grass", [(-138.8, 1323), (-113.9, 1314.5), (-108.2, 1330.9), (-121.5, 1334.9), (-129.8, 1337.7), (-131, 1345)]),
+    # Föreningsgatan: the strip along the eastern fence of the villa with the football pitch, and round number 23, off the photo of 2025 (T42)
     ("grass", [(-107.7, 1330.9), (-102.9, 1329.4), (-95.4, 1350.2), (-96.3, 1353), (-99.8, 1351.8)]),
     ("grass", [(-45.4, 1349.8), (-38.6, 1348.9), (-38.6, 1356), (-45, 1359.8)]),
     ("grass", [(-30.3, 1347.3), (-18.7, 1346.2), (-16.4, 1348.4), (-16.4, 1354), (-30.3, 1356)]),
