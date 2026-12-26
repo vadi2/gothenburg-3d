@@ -15,7 +15,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 from cemetery_hedges import surveyed
 from plot_edges import cut, once, outskirts
 
-BOXES = [(-6050, -6800, -5008, -2400), (-5008, -6800, -4450, -5168)]  # m east and north: west, south, east, north
+BOXES = [(-6050, -6750, -5008, -2400), (-5008, -6750, -4450, -5168)]  # m east and north: west, south, east, north; the ground is drawn as far as z 6752
 UNIT = 0.5  # m
 SHORTEST = 2  # m
 

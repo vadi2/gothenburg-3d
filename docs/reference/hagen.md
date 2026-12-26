@@ -112,5 +112,5 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
 
 ## Hedges from Hagen to the sea and in Önnered
 
-54 km of hedges in 2,945 pieces, where the city's survey has them (`pipeline/far_hedges.py`, `public/data/far-hedges.json`, to half a metre). How high each is, 0.8 to 1.7 m, is a guess. The survey has some 100 km of fences and 40 km of walls there too:
+54 km of hedges in 2,906 pieces, where the city's survey has them (`pipeline/far_hedges.py`, `public/data/far-hedges.json`, to half a metre). How high each is, 0.8 to 1.7 m, is a guess. The survey has some 100 km of fences and 40 km of walls there too:
 not drawn yet, as those of `plot-edges.json` stand on the height grid, which ends at x -5008 and z 5168.
