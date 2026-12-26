@@ -37,6 +37,10 @@ West of x -4500 the houses go on in [svarte-mosse.md](svarte-mosse.md).
 
 24 outlines have no house in the photo of 2025: lawns, playgrounds, a school's pitches, car parks (`GONE`). Three parking decks would have come out 13 m high from their size (`LOW`).
 
+## Hedges, fences and walls
+
+Since T28's round 39 those between the districts' outlines (x -4500 to -2600, z -3200 to 450) are from the city's survey, as inside them: `BEYOND` in `pipeline/outlines.py`. Laid over the aerial photo of 2025 the hedges fit at (-3465,-2885).
+
 ## Not known
 
 - Walls that show in no photo from above have the colour of those that do; that some are brick is judged by the colour alone. No photo from the street was at hand: Wikimedia Commons answered 429.

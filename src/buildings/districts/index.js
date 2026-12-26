@@ -272,6 +272,7 @@ import * as sahlgrenskaSouth from './sahlgrenska-south.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skalltorp from './skalltorp.js';
+import * as skalltorpNorth from './skalltorp-north.js';
 import * as skar from './skar.js';
 import * as skarFloors from './skar-floors.js';
 import * as skarLate from './skar-late.js';
@@ -392,6 +393,7 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   onnered,
+  skalltorpNorth, // before westernVillas: rows with roofs of their own
   grimmeredAllotments, // before westernVillas
   westernVillas, // after grimmered, and before grimmeredAnnexes
   utbyWest, // after westernVillas, which reads the roofs
