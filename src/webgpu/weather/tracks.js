@@ -3,7 +3,7 @@
 import { roadWidth } from '../../core/road-width.js';
 
 const SPAN = 512, CELL = 8, WIDE = SPAN / CELL, AGAIN = 64, BUCKET = 128; // m; cells each way; m the eye moves before it is made anew; m, for finding what is near
-const PIECES = 12000, ENTRIES = 90000, MOST = 20, LONGEST = 10, BESIDE = 4; // m of pavement beside a street that are trodden
+const PIECES = 12000, ENTRIES = 90000, MOST = 63 /* the most that snow.wgsl can read, `cell & 63` */, LONGEST = 10, BESIDE = 4; // m of pavement beside a street that are trodden
 const HEAD = 4;
 /** 1: wheels, 2: feet, 3: bikes, 4: tram rails. 0: nothing of its own. */
 const kindOf = (s) => (s.t === 'rail' ? (s.c === 'tram' ? 4 : 0) : s.c === 'footway' || s.c === 'path' || s.c === 'pedestrian' || s.c === 'steps' ? 2 : s.c === 'cycleway' ? 3 : 1);

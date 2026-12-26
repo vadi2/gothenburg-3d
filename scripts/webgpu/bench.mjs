@@ -30,8 +30,21 @@ async function ride(n, more) {
   const chrome = spawn(arg.chrome ?? '/usr/bin/google-chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, `--window-size=${size}`, '--no-first-run', '--no-default-browser-check',
     '--mute-audio', '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--force_high_performance_gpu', '--enable-dawn-features=allow_unsafe_apis,disable_timestamp_query_conversion', '--disable-gpu-vsync', '--disable-frame-rate-limit', '--enable-precise-memory-info',
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...(arg.flags?.split(' ') ?? []), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], detached: true });
-  let socket;
+  // Interrupted, it still takes its Chrome and the profile along: nothing else would stop them.
+  const stop = () => { try { process.kill(-chrome.pid); } catch { /* ended by itself */ } }; // the group: Chrome and what it started, nothing else
+  const clear = () => rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  const cut = () => { stop(); setTimeout(() => { clear(); process.exit(130); }, 1000); }, CUTS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
+  for (const s of CUTS) process.on(s, cut);
+  let socket, late;
+  const tooLate = new Promise((_, failed) => { late = setTimeout(() => failed(new Error(`no answer within ${LIMIT / 60000 + 1} minutes`)), LIMIT + 60000); });
   try {
+    await Promise.race([tooLate, run()]);
+  } finally {
+    clearTimeout(late); socket?.close(); stop();
+    await wait(1500); clear();
+    for (const s of CUTS) process.off(s, cut);
+  }
+  async function run() {
     const browser = await new Promise((found, failed) => {
       let text = ''; chrome.on('error', failed); chrome.on('exit', (code) => failed(new Error(`Chrome ended (${code}): ${text.slice(-800)}`)));
       chrome.stderr.on('data', (d) => { text += d; const m = text.match(/DevTools listening on ws:\/\/([^/]+)/); if (m) found(m[1]); });
@@ -45,13 +58,15 @@ async function ride(n, more) {
       if (m.method === 'Runtime.exceptionThrown') said.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
       if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) said.push(m.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 500));
     };
-    const ask = (method, params = {}) => new Promise((done) => { asked.set(++id, done); socket.send(JSON.stringify({ id, method, params })); });
+    let gone = false; // Chrome has ended or crashed: every question gets an answer all the same
+    socket.onclose = () => { gone = true; for (const done of asked.values()) done({}); };
+    const ask = (method, params = {}) => new Promise((done) => { if (gone) { done({}); return; } asked.set(++id, done); socket.send(JSON.stringify({ id, method, params })); });
     const value = async (expression) => (await ask('Runtime.evaluate', { expression, returnByValue: true })).result?.value;
     await ask('Runtime.enable'); await ask('Page.enable');
     await ask('Emulation.setDeviceMetricsOverride', { width: +size[0], height: +size[1], deviceScaleFactor: 1, mobile: false });
     const begun = Date.now(); let ready = 0, report = null;
     await ask('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/?renderer=webgpu&bench${more && `&${more}`}` });
-    while (!report && Date.now() - begun < LIMIT && chrome.exitCode === null) {
+    while (!report && Date.now() - begun < LIMIT && !gone) {
       await wait(1000);
       if (!ready && await value('!!window.__game?.ready')) ready = Date.now() - begun;
       report = await value('window.__game?.bench');
@@ -60,10 +75,7 @@ async function ride(n, more) {
     if (shot) writeFileSync(join(out, `${n}.png`), Buffer.from(shot, 'base64'));
     const result = { ride: more || 'as it is', 'seconds until the city was ready': Math.round(ready / 1000), ...(report ?? { failed: 'no figures', page: await value('JSON.stringify({ mode: window.__game?.ctx?.mode, errors: window.__game?.errors, gpu: !!navigator.gpu })') }), said: [...new Set(said)].slice(0, 20) };
     writeFileSync(join(out, `${n}.json`), JSON.stringify(result, null, 1)); console.log(JSON.stringify(result));
-  } finally {
-    socket?.close();
-    try { process.kill(-chrome.pid); } catch { /* ended by itself */ } // the group: Chrome and what it started, nothing else
-    await wait(1500); rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+    if (!report) process.exitCode = 1;
   }
 }
 

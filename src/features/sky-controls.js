@@ -47,11 +47,15 @@ export function addControls(ctx, onOpen) {
   for (const e of ['pointerup', 'pointercancel']) addEventListener(e, letGo);
   range.addEventListener('input', () => turnTo(range.valueAsNumber));
   check?.addEventListener('change', () => sky.setRain(check.checked));
-  choice?.addEventListener('change', () => { sky.setWeather(choice.value); choice.blur(); }); // blur so arrows steer the bike again
+  // Chosen with the mouse, the arrows steer the bike again; with the arrows themselves, one goes on choosing.
+  let byMouse = false;
+  choice?.addEventListener('pointerdown', () => { byMouse = true; });
+  choice?.addEventListener('keydown', () => { byMouse = false; });
+  choice?.addEventListener('change', () => { sky.setWeather(choice.value); if (byMouse) choice.blur(); });
   // Keys pressed inside the panel must not steer the bike...
   ui.addEventListener('keydown', (e) => e.stopPropagation());
   // ...and after a mouse/touch interaction the keyboard goes straight back to it.
-  ui.addEventListener('pointerup', () => setTimeout(() => document.activeElement?.blur(), 0));
+  ui.addEventListener('pointerup', () => setTimeout(() => { if (document.activeElement !== choice || !choice) document.activeElement?.blur(); }, 0)); // (the list of the choice would close)
   addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey) toggle(); });
 
   // ---------- Dragging the sun

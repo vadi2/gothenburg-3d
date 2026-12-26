@@ -45,15 +45,20 @@ export async function createLight(device, { frameLayout, rays, sky }) {
     return { buffer, group: device.createBindGroup({ layout: roundLayout, entries: [{ binding: 0, resource: { buffer } }] }) };
   });
 
-  let made = null, turn = 0;
-  function room(surface) {
-    if (made?.surface === surface && made.lamps === lamps.version) return made;
-    made?.textures.forEach((t) => t.destroy());
-    const { width, height, views: s } = surface, textures = [];
+  let made = null, kept = null, turn = 0;
+  /** The light's own pictures and what they are called. */
+  function pictures(surface) {
+    const { width, height } = surface, textures = [];
     const picture = (label) => { const t = device.createTexture({ label, size: [width, height], format: LIGHT, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.RENDER_ATTACHMENT }); textures.push(t); return t.createView(); };
     const pair = (label) => [picture(`${label} 0`), picture(`${label} 1`)];
     const v = { around: picture('around'), sunny: picture('sunny'), mirrored: picture('mirrored'), lit: picture('lit'), kept: pair('lit without air'), aroundKept: pair('around kept'), sunnyKept: pair('sunny kept'), surfaceKept: pair('surface kept'), smoothed: pair('smoothed'), mirrorKept: pair('mirror kept'), mirrorSmoothed: pair('mirror smoothed') };
-    const lit = textures[3], bind = (name, views) => device.createBindGroup({ label: name, layout: layouts[name], entries: views.map((resource, binding) => ({ binding, resource })) }), list = lamps.buffers.map((buffer) => ({ buffer }));
+    return { of: surface.textures, textures, views: v, lit: textures[3] };
+  }
+  /** The groups for these surface pictures. When snow begins to lie only the views change: what has been gathered stays. */
+  function room(surface) {
+    if (made?.surface === surface && made.lamps === lamps.version) return made;
+    if (kept?.of !== surface.textures) { kept?.textures.forEach((t) => t.destroy()); kept = pictures(surface); }
+    const { width, height, views: s } = surface, { textures, views: v, lit } = kept, bind = (name, views) => device.createBindGroup({ label: name, layout: layouts[name], entries: views.map((resource, binding) => ({ binding, resource })) }), list = lamps.buffers.map((buffer) => ({ buffer }));
     const groups = [0, 1].map((now) => {
       const was = 1 - now;
       return {

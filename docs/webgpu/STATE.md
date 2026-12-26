@@ -47,9 +47,10 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **The built game is not the source:** the build takes the indentation out of some shader texts. The workbench loads `src/webgpu/` as it is, so what `kinds.js` changes must also be looked for in a run of `bench.mjs` (its `said`).
 
 ## In work
-Lead: the first measurements on the Tuxedo (fetched there: a4e994e93; the owner is asked before it is unpacked), then pace and memory.
+Lead: the first measurements on the Tuxedo (a session of its own there tests 83c031a96 and sends the figures; it waits for mains power, on battery the card gets 35 W), then pace and memory.
 
 ## Next
+Weather, left open: trees stay in summer leaf with hardly any snow on them; nothing leaves tracks in the snow.
 Streaming over the whole city; memory; the laptop's level; places side by side with the three.js game and with photos (`scripts/webgpu/jobs/tour.js` draws several places in one job).
 Memory: here the page holds 3.7 GB of JavaScript, 760 MB of shapes and 410 MB of textures on the card after a ride. Too much for a 16 GB computer that does other things too.
 
