@@ -1,4 +1,4 @@
-// Works, offices, car dealers, a riding stable and a prison on both sides of Söderleden, west and south of Eklanda in Mölndal, x -1000 to 0, z 4000 to 6750 (pipeline/far/langeberg.json; in public/data/far-houses.json).
+// Works, offices, car dealers, a riding stable and a prison on both sides of Söderleden, west and south of Eklanda in Mölndal, x -1000 to 0, z 4000 to 6750 (pipeline/mapped/langeberg.json; in public/data/far-houses.json).
 // Shapes, colours and heights of the roofs are read off the city's aerial photo of 2021 and its shadows; no open source shows the walls: what they are made of is a guess in the manner of such places. docs/reference/langeberg.md
 import { INDUSTRY, LAMELLA, MODERN, PLAIN } from '../styles.js';
 import { all, boxMiddle, nameLooks, settleHouses } from './settle.js';

@@ -1,6 +1,6 @@
 """Houses beyond the old edge where the city has no survey, as in all of Mölndal: outlines from OpenStreetMap by way of Overture Maps, roofs and their colours off the city's aerial photo of 2021, which reaches further than its survey (T62).
 
-A NEW PLACE: as in western_villas.py, with two differences. pipeline/far/<place>.json says {"boxes": [...], "seen": [...], "source": "overture", "year": 2021}, and step 2 is this script:
+A NEW PLACE: as in western_villas.py, with two differences. Its settings stand in pipeline/mapped/<place>.json, {"boxes": [...], "seen": [...], "source": "overture", "year": 2021}, and step 2 is this script:
   python3 -I pipeline/far_without_survey.py RAW_DIR public/data <place>        writes pipeline/far/<place>-houses.json
 Then garage_fronts.py as there, far_yards.py for the ground between the houses, and far_houses.py last. far_yards.py writes src/yards/far/<place>.js anew each time. "seen" may have a fifth entry, metres from the ground to the eaves, and a line [x, z] alone leaves that house out.
 Which look each house gets is for a file of your own in src/buildings/districts/, before onnered in index.js, which takes every row: eklanda.js does it by streets.
@@ -15,13 +15,14 @@ import gzip, json, math, pathlib, sys
 import numpy as np
 import shapely
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
 import beyond_edge
-import far_layers
 import roof_colours
 from far_parks import head_of, heights
-from western_villas import AROUND, LEAST, PER_M, Photo, colour, places, ring_of, words
+from western_villas import AROUND, LEAST, PER_M, Photo, colour, ring_of, words
 
+KEYS = {"about", "boxes", "seen", "source", "year", "shadows", "drawn", "works", "bare", "sand", "rows"}  # of the settings; the last three: far_yards.py
 HOMES = {"detached", "semidetached_house", "house", "terrace", "apartments", "residential", "bungalow"}
 ROWS = {"terrace", "house", "semidetached_house"}  # what the map cuts home by home
 EAVES = {"garage": 2.5, "garages": 2.5, "carport": 2.6, "roof": 3, "annexe": 2.3, "shed": 2.3, "retail": 4.5, "commercial": 6.5, "office": 9.5, "industrial": 7, "warehouse": 7, "kindergarten": 3.6, "school": 5}  # m
@@ -109,17 +110,29 @@ def shadow(p, others, photo):
     return float(np.percentile(ends, 60)) / LENGTH if len(ends) >= RAYS else None  # more than half: cars and lamps in it end some too soon
 
 
+def places():
+    """{name: settings} of the places without a survey. Those of mapped_places.py stand in the same folder and have no "source"."""
+    return {path.stem: plan for path in sorted((HERE / "mapped").glob("*.json")) if "source" in (plan := json.loads(path.read_text(encoding="utf-8")))}
+
+
+def place_of(name):
+    """The settings of a place, the file of its houses, and its ground."""
+    if name not in (every := places()):
+        raise SystemExit(f"No place {name}: write pipeline/mapped/{name}.json first, with a \"source\"")
+    if unknown := every[name].keys() - KEYS:
+        raise SystemExit(f"{name}.json: nobody reads {', '.join(sorted(unknown))}")
+    return every[name], HERE / f"far/{name}-houses.json", shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in every[name]["boxes"]])
+
+
 def main(raw, data, name):
-    boxes, seen, _, _, year, path = places()[name]
-    plan = json.loads((path.parent / f"{name}.json").read_text())
-    area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
+    plan, path, area = place_of(name)
     around, source = area.buffer(AROUND).bounds, raw / f"far-{name}.parquet"
     beyond_edge.fetch(source, around)
-    photo, ground = Photo(raw / "west", year), Drawn(data / "outskirts.bin")
+    photo, ground = Photo(raw / "west", plan["year"]), Drawn(data / "outskirts.bin")
     found = [(shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)), b["c"]) for b in beyond_edge.houses(source, around)]
     by_hand = [(shapely.Polygon([(x, -z) for x, z in line]), c, eaves) for c, eaves, line in plan.get("drawn", [])]
     every = shapely.STRtree([p for p, *_ in found + by_hand])
-    rows, used, left = [], shapely.Polygon(), {(x, z): hand for x, z, *hand in seen}
+    rows, used, left = [], shapely.Polygon(), {(x, z): hand for x, z, *hand in plan["seen"]}
     for p, c, *drawn in by_hand + sorted(in_rows([h for h in found if h[0].geom_type == "Polygon"]), key=lambda h: -h[0].area):
         if p.area < LEAST or not area.contains(p.centroid):
             continue
@@ -158,8 +171,6 @@ def main(raw, data, name):
         print("by hand, but not found:", *left)
     rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
     path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
-    if not (far_layers.HEDGES / f"{name}.json").exists():
-        far_layers.write_hedges(name, 0.5, [])  # no survey, no surveyed hedges; those of far_yards.py are in src/yards/far/<place>.js
     print(name, len(rows), {c: sum(b["c"] == c for b in rows) for c in {b["c"] for b in rows}}, {w: sum(b.get("words") == w for b in rows) for w in {b.get("words") for b in rows}})
 
 

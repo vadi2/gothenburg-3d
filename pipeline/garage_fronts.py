@@ -1,7 +1,7 @@
 """Which way the garages of the places of western_villas.py open: `way` in the lists that far_houses.py puts together, degrees from east over north (T69).
 
 Usage: python3 -I pipeline/garage_fronts.py RAW_DIR DATA_DIR [PLACE]   (all places, or one; after western_villas.py, whose photo in RAW_DIR/west it reads)
-Then:  python3 -I pipeline/far_yards.py RAW_DIR DATA_DIR PLACE   for places with "source": "overture": it gives the garages without a `way` that of their drive (T62)
+Then:  python3 -I pipeline/far_yards.py RAW_DIR DATA_DIR PLACE   for those of far_without_survey.py: it gives the garages without a `way` that of their drive (T62)
        python3 -I pipeline/far_houses.py RAW_DIR DATA_DIR lists
 
 No open map has the drives out there. The city's aerial photo of 2025 has: a garage opens where the ground before a wall is paved, not where a lawn, a hedge or another house begins.
@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import far_layers
+import far_without_survey
 from western_villas import HERE, PER_M, YEAR, Photo, places
 
 OLDER = ["lokattsbacken", "guldringen-west"]  # lists of the west that western_villas.py did not write
@@ -52,7 +53,7 @@ def paved(a, b, out, photo, others):
 
 def main(raw, data, only=None):
     outline = lambda b: shapely.Polygon(np.array(b["r"][0] if isinstance(b["r"][0], list) else b["r"]).reshape(-1, 2) / 10).buffer(0)
-    asked_for = {**{name: (HERE / f"{name}.json", YEAR) for name in OLDER}, **{name: (path, year) for name, (*_, year, path) in places().items()}}
+    asked_for = {**{name: (HERE / f"{name}.json", YEAR) for name in OLDER}, **{name: (path, year) for name, (*_, year, path) in places().items()}, **{name: (HERE / f"far/{name}-houses.json", plan["year"]) for name, plan in far_without_survey.places().items()}}
     if only and only not in asked_for:
         raise SystemExit(f"No place {only}")
     far_layers.main(data)

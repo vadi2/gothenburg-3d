@@ -5,7 +5,7 @@ It fetches the map once (RAW_DIR/far-<place>-osm-*.json; api.openstreetmap.org, 
 
 From the map: car parks, service roads, the footpaths between the houses, playgrounds, hedges. Streets with their pavements and cycle paths are left out, and paths far from any house: they are not yards.
 Made up, as no open map has it: the drive of each garage, the slabs to each front door, the bays of most car parks, which things stand on a playground, and where the map has no hedges those between two gardens (gardens() of build_outskirts.py).
-What the map has wrong or lacks is written by hand into pipeline/far/<place>.json: "bare": [[x, z], ...], car parks without rows of cars, "rows": [[x0, z0, x1, z1, how many, turn, full of a hundred], ...], more rows of cars.
+What the map has wrong or lacks is written by hand into pipeline/mapped/<place>.json: "bare": [[x, z], ...], car parks without rows of cars, "rows": [[x0, z0, x1, z1, how many, turn, full of a hundred], ...], more rows of cars.
 Where the map has the bays one by one (amenity=parking_space) the rows of cars are those. With "works" in that file, for works and offices, whatever is grey in the photo of far_without_survey.py round the houses that are no homes is asphalt as well: grey(); inside "sand": [[[x, z], ...], ...], as round a riding stable, it is sand.
 """
 import json, math, pathlib, sys, urllib.request
@@ -18,7 +18,8 @@ from scipy import ndimage
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from build_outskirts import STREETS, gardens
 from garage_fronts import GARAGE, walls
-from western_villas import PER_M, Photo, places
+from far_without_survey import place_of
+from western_villas import PER_M, Photo
 
 URL = "https://api.openstreetmap.org/api/0.6/map.json?bbox={},{},{},{}"
 LON, LAT, PER_DEGREE = 11.9668, 57.7072, 111320  # Gustaf Adolfs torg, as in build_city.py
@@ -222,9 +223,7 @@ def strip(a, b, wide):
 
 
 def main(raw, data, name):
-    boxes, *_, path = places()[name]
-    plan = json.loads((path.parent / f"{name}.json").read_text(encoding="utf-8"))
-    area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
+    plan, path, area = place_of(name)
     listed = json.loads(path.read_text(encoding="utf-8"))
     houses = [shapely.make_valid(shapely.Polygon(np.reshape(b["r"], (-1, 2)) / 10)) for b in listed]
     solid = shapely.union_all(houses)
@@ -362,10 +361,10 @@ def main(raw, data, name):
     real = [g for h in hedges for g in shapely.get_parts(h.difference(shapely.union_all([asphalt, slabs, solid.buffer(0.4)]))) if g.length > 1.5]
     hedge = [[[round(x, 1), round(-y, 1)] for x, y in g.simplify(0.2).coords] for g in real + kept]
 
-    dump = lambda v: json.dumps(v, separators=(",", ":")).replace(".0,", ",").replace(".0]", "]").replace('"', "'")
+    dump = lambda v: json.dumps(v, separators=(",", ":")).replace(".0,", ",").replace(".0]", "]")
     block = lambda key, items: f"export const {key} = [\n" + "".join(f"  {dump(v)},\n" for v in items) + "];\n"
     text = f"// Written by pipeline/far_yards.py, not by hand: what lies between the houses of {name.capitalize()}, x east and z south in metres. Car parks, lanes, footpaths, playgrounds, {len(seen_rows)} rows of bays and {len(real)} hedges are OpenStreetMap's (ODbL){', much of the asphalt and the sand is read off the aerial photo' if 'works' in plan else ''}; drives, slabs, the other bays, play things and the other {len(kept)} hedges are made up.\n"
-    text += f"export const BUILT = {dump(boxes)};\nexport const HEDGED = BUILT;\n"
+    text += f"export const BUILT = {dump(plan["boxes"])};\nexport const HEDGED = BUILT;\n"
     text += block("YARDS", rings(asphalt)) + block("GRAVEL", rings(gravel, 1)) + block("PAVED", [[SLABS, *r] for r in rings(slabs, 0.8)]) + block("COURTS", [[SAND, *r] for r in rings(sand)])
     text += block("ROWS", rows) + block("PLAY", things) + block("HEDGES", hedge)
     target = pathlib.Path(__file__).resolve().parent.parent / f"src/yards/far/{name}.js"

@@ -1,7 +1,7 @@
 # Works on both sides of Söderleden, west and south of Eklanda in Mölndal
 
 x -1000 to 0, z 4000 to 6750, without [Eklanda](eklanda.md); the ground of the game ends at z 6750. Until 26 December the game drew plain boxes here. Mölndal has no open survey: outlines are Overture's
-(`pipeline/far_without_survey.py`), roofs and yards are read off the city's aerial photo of 2021. `pipeline/far/langeberg.json` has what was put right by hand, `src/buildings/districts/langeberg.js` the looks.
+(`pipeline/far_without_survey.py`), roofs and yards are read off the city's aerial photo of 2021. `pipeline/mapped/langeberg.json` has what was put right by hand, `src/buildings/districts/langeberg.js` the looks.
 
 ## Seen on the photo
 

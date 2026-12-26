@@ -1,7 +1,7 @@
 # Eklanda in Mölndal
 
-x -445 to 0, z 5450 to 6390, 1.3 to 2.2 km south of the edge of the map. Until 26 December the game drew plain boxes here, some of them five floors tall. Now it has 468 houses: 144 villas, 41 pairs,
-66 rows, 34 blocks of flats, a school, two nurseries, a shop, and their garages, carports and sheds. Built by Mölndal from 1991 on as a garden suburb of small streets, each with colours of its own.
+x -445 to 0, z 5450 to 6366, 1.3 to 2.2 km south of the edge of the map. Until 26 December the game drew plain boxes here, some of them five floors tall. Now it has 468 houses: 143 villas, 41 pairs,
+66 rows, 35 blocks of flats, a school, two nurseries, a shop, and their garages, carports and sheds. Built by Mölndal from 1991 on as a garden suburb of small streets, each with colours of its own.
 
 Mölndal has no open survey, so the outlines are Overture's (`pipeline/far_without_survey.py`). They were laid on the aerial photo of 2021, and from that photo come the shape and the colour of each roof.
 Yards, car parks, paths, playgrounds and some hedges are OpenStreetMap's (`pipeline/far_yards.py`). The drives are made up: from the side where the photo shows the gate (`pipeline/garage_fronts.py`) to the nearest lane.
@@ -20,7 +20,7 @@ Hage, Skog and Gård are described with pictures by their landlord, molndalsbost
 
 ## Guessed
 
-- Every height: an ordinary home of two storeys has its eaves at 5.7 m. The shadows in the photo agree (6 m on average over 93 houses; they run 27 degrees west of north and are 1.17 times as long as the house is high). Houses that throw a clearly longer or shorter one have a height of their own (`seen` in `pipeline/far/eklanda.json`).
+- Every height: an ordinary home of two storeys has its eaves at 5.7 m. The shadows in the photo agree (6 m on average over 93 houses; they run 27 degrees west of north and are 1.17 times as long as the house is high). Houses that throw a clearly longer or shorter one have a height of their own (`seen` in `pipeline/mapped/eklanda.json`).
 - The wall colours of all other streets, Eklanda Lund too: the same manner as the landlord's. No photo from the street was at hand.
 - Where doors are, and most hedges between the gardens: OpenStreetMap has hedges mostly between (-305,6150) and (-110,6273).
 

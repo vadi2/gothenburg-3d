@@ -1,4 +1,4 @@
-// Eklanda in Mölndal, x -445 to 0, z 5450 to 6390 (pipeline/far/eklanda.json; in public/data/far-houses.json): a garden suburb of 1991 to about 2010, of small streets with a colour of their own each.
+// Eklanda in Mölndal, x -445 to 0, z 5450 to 6366 (pipeline/mapped/eklanda.json; in public/data/far-houses.json): a garden suburb of 1991 to about 2010, of small streets with a colour of their own each.
 // Roofs, their colours and shapes are the city's aerial photo of 2021. What a street's walls are painted in comes from the landlord's pictures of Eklanda Hage, Gård and Skog; elsewhere it is a guess in the same manner. docs/reference/eklanda.md
 import { LAMELLA, PLAIN } from '../styles.js';
 import { homeDoors } from './home-doors.js';
