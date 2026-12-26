@@ -11,8 +11,8 @@ The looks are in `src/buildings/districts/gubbero.js`. The inner rows and the fi
 **Flamman** (2075,-826), 1935: smooth plaster, a nearly flat roof, a round corner with tall windows over the curved stairs and a thin canopy that swings upwards. A church since the 1980s.
 
 **Read, not seen:** that the row west of Kobbarnas Väg and the houses above the terraces in the east are yellow too. The programme draws its border round them and calls the whole area yellow brick. The programme gives all of them saddle roofs; OpenStreetMap calls the seven in the east hipped, and so they are drawn: not settled.
-**Guessed:** the walls of the shops, and the shade of Flamman, which is just "yellow" in the map.
+**Guessed:** the walls of the shops, and the shade of Flamman, "yellow" in the map and very pale in a black and white photo ([more](olskroken-gardahallen.md)).
 
 1911,-564 is white in the aerial photo because a builders' tent stood over it; it has tiles here.
 
-**Still missing:** Flamman's window band and canopy, the upright glass of the stairwells, stone slabs round the shop windows on Redbergsvägen, railings on the terraces.
+**Still missing:** the upright glass of the stairwells, stone slabs round the shop windows on Redbergsvägen, railings on the terraces.
