@@ -92,11 +92,10 @@ def main(raw, data, *places):
         there_too = shapely.union_all(drawn(data)).buffer(3)
         undrawn = shapely.union_all([g for g in mapped if g.intersection(there_too).area < g.area / 2])
         garden_paving.ribbons = lambda out: drawn(out) + mapped
-        with tempfile.TemporaryDirectory() as folder:  # the same layers, but with the houses out there
+        with tempfile.TemporaryDirectory() as folder:  # the same layers, for a file of its own
             there = pathlib.Path(folder)
-            for name in ("roads.json", "car-parks.json", "landuse.json", "rocks.json", "trees.json", "outskirts.bin"):
+            for name in ("roads.json", "car-parks.json", "landuse.json", "rocks.json", "trees.json", "outskirts.bin", "buildings.json"):
                 (there / name).symlink_to(data / name)
-            (there / "buildings.json").symlink_to(data / "far-houses.json")
             garden_paving.main(raw, there)
             paved = json.loads((there / "garden-paving.json").read_text())["paved"]
         ring = lambda c: [[round(x, 1), round(-y, 1)] for x, y in list(c.coords)[:-1]]

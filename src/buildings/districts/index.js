@@ -369,6 +369,7 @@ import * as tuveTop from './tuve-top.js';
 // T66
 // T67
 // T68
+import * as eastEdge from './east-edge.js';
 // T69
 // T70
 // T71
@@ -461,6 +462,7 @@ const DISTRICTS = [
   // T66
   // T67
   // T68
+  eastEdge, // before grimmeredAnnexes, for the roofs of its annexes
   // T69
   // T70
   // T71
