@@ -178,7 +178,8 @@ function fence(p, f, a, b) {
       for (const k of range(9)) {
         const x = (k - 4) / 5, t = c + x * hw, y = stop(x) * hh;
         if (y) for (const s of [1, -1]) line(t, mid + s * y, t, mid + s * hh, 0.009); else line(t, LOW, t, HIGH, 0.009);
-        for (const s of [1, -1]) { n.quad(STEEL, P(t, HIGH + 0.05), P(t + 0.03, HIGH + 0.08), P(t, HIGH + 0.2), P(t - 0.03, HIGH + 0.08), B.n.map((v) => v * s)); line(t, HIGH + 0.04, t, HIGH + 0.08, 0.009); }
+        for (const s of [1, -1]) n.quad(STEEL, P(t, HIGH + 0.05), P(t + 0.03, HIGH + 0.08), P(t, HIGH + 0.2), P(t - 0.03, HIGH + 0.08), B.n.map((v) => v * s));
+        line(t, HIGH + 0.04, t, HIGH + 0.08, 0.009);
       }
     }
   }

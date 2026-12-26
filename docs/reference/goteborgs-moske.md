@@ -9,7 +9,7 @@ Measures come from the same photos: some 10 cm on the house, up to 30 cm on the 
 - **Entrance** on the yard: a low porch of concrete, a wooden lattice on the lawn side, doors of the same lattice, a dark plaque on the wall to the right.
 - **House in the north**: a grid of concrete in two storeys with large panes and oblong yellow ceiling lamps behind.
 - **Minaret**: 26 m, four posts of 48 cm, 2.96 m from side to side, pale grey-beige. Beams at 3 to 3.5 and 5.9 to 6.4 m; from there to 22.1 m a lattice of dark brown steel, bars every 33 cm on each side. The close pairs one sees from below are the one side seen through the other.
-- **Wall towards the road**: nearly black slate in courses with fine joints and pale streaks under a pale coping, 24 m long; GÖTEBORGS MOSKÉ in brushed steel, 52 cm high, 12 cm off the wall, its middle 6 m from the end at the minaret. That end is a gable of greenish glass with a pointed top. A small pitched roof of glass leads from there to the minaret.
+- **Wall towards the road**: nearly black slate in courses with fine joints and pale streaks of lime under a coping of grey sheet, 24 m long; GÖTEBORGS MOSKÉ in brushed steel, 52 cm high, 12 cm off the wall, its middle 6 m from the end at the minaret. That end is a gable of greenish glass with a pointed top. A small pitched roof of glass leads from there to the minaret.
 - **Yard**: brown-grey slabs, three broad steps with a splayed corner, a ramp beside the minaret, a low wall with a railing.
 - **Fence**: galvanised, posts every 4 m with pointed caps, 1.5 m; frames in two halves with bent lines that make half stars, spearheads on the top rail.
 - **A guess still**: the west and the north side, the annex, the rooms, the plants in the yard.

@@ -13,7 +13,7 @@ import { capitals } from './stroke-letters.js';
 import { C, DARK, END, FENCES, FRONT, GROUND, GX, GZ, H, PALE, SOLIDS, W, ZINC, course, finial, flank, outside, rod, square, up } from './goteborgs-moske-yard.js';
 
 const PLASTER = paint('#dcddd0', 0), CONCRETE = paint('#858886', 0), SILL = paint('#8e9294', 0), SLATE = paint('#4b4e53', 'granite'), ROOF = paint('#c0c0bb', 0), FASCIA = paint('#4d5357', 0), CORNICE = paint('#a0a39f', 0), GAP = paint('#4a4c4b', 0), PLINTH = paint('#8f8b82', 0);
-const SLATS = paint('#4a3524', 0), DOOR = paint('#8a5a30', 'wood'), SHEET = paint('#7a848c', 0), SEAM = paint('#59636b', 0), PANEL = paint('#bfc3c4', 0), JOINT = paint('#8d9294', 0), STEEL = paint('#a9adaf', 0), SHADE = paint('#1f2123', 0), GLASS = paint('#4f7f96', 'pane'), GREEN = paint('#6c9186', 'pane'), GLOW = paint('#e6a23c', 'paneLit'), LAMP = paint('#ffe08a', 'smooth'), INSIDE = paint('#8f7742', 'paneLit');
+const SLATS = paint('#4a3524', 0), DOOR = paint('#8a5a30', 'wood'), SHEET = paint('#7a848c', 0), SEAM = paint('#59636b', 0), PANEL = paint('#bfc3c4', 0), JOINT = paint('#8d9294', 0), STEEL = paint('#93979a', 0), COPING = paint('#6d7174', 0), LIME = paint('#83868a', 0), SHADE = paint('#1f2123', 0), GLASS = paint('#4f7f96', 'pane'), GREEN = paint('#6c9186', 'pane'), GLOW = paint('#e6a23c', 'paneLit'), LAMP = paint('#ffe08a', 'smooth'), INSIDE = paint('#8f7742', 'paneLit');
 const HALF = 13.28, TOP = 7.85, NORTH_ROOF = 6.7, WALLS = 6.1, ANNEX = 3.4;
 const SQUARE = [H(-HALF, -HALF), H(HALF, -HALF), H(HALF, HALF), H(-HALF, HALF)];
 /** The four sides, each as a board seen from outside, 0 in its middle: [normal along u, v, does a framed corner stand at its left, its right]. Only the north corner, inside the second house, has none. */
@@ -25,6 +25,7 @@ const PROUD = 0.05, FRAME = 3.6, POSTS = 0.52, WIDE = 3.07, [SLAB0, SLAB1, HEAD,
 const MIDDLE = 3.45, ACROSS = [[-2.95, -2.03], [-1.45, 1.45], [2.03, 2.95]], STOREYS = [[0.05, 3], [3.45, 5.95]], BAY = 1.7;
 /** The porch at the entrance: how far it stands out, and along the side from the lawn's end to the link: pillar, way in, pillar, window, wall. */
 const PORCH = { out: 16.35, from: 1.75, soffit: 3.05, top: 3.5, parts: [[1.75, 0.9], [-1.85, -2.5], [-3.3, FRONT]] };
+const STREAKS = [[2.1, 2.3, 0.4, 0.012], [2.9, 2.35, 0.25, 0.01], [3.4, 1.7, 0.5, 0.012], [4.2, 1.72, 0.35, 0.01], [5, 1.75, 0.45, 0.014], [6.3, 1.1, 0.3, 0.01], [7.2, 3.1, 0.75, 0.06], [8.1, 2.4, 0.3, 0.012], [9.6, 1.75, 0.5, 0.014], [11.4, 2.3, 0.4, 0.012], [12.2, 5.9, 0.6, 0.03], [13.9, 1.1, 0.35, 0.012], [15.7, 2.35, 0.5, 0.016], [17.5, 1.7, 0.3, 0.01], [19.8, 3, 0.5, 0.03], [21.6, 1.75, 0.4, 0.012]];
 const WEST = [W(-1363.6, 833.4), W(-1363.2, 833.4), W(-1363.2, 865.2), W(-1363.6, 865.2)], BACK = W(0, 859.3)[1], NORTH_END = -48.5, EAST = rect(GX - 0.4, GX, NORTH_END, GZ + 0.05);
 const NORTH = [H(HALF, FRONT), H(END, FRONT), [GX - 0.2, GZ], [GX - 0.2, BACK], [0.9, BACK], [0.9, -17.4]];
 const LOW = [W(-1358, 859.3), W(-1340, 859.3), W(-1340, 864.3), W(-1358, 864.3)];
@@ -255,9 +256,11 @@ function gable(p, f, foot) {
 /** The two long walls of slate, and GÖTEBORGS MOSKÉ in steel on the one towards the road. */
 function slate(p, f, foot) {
   f.walls(WEST, foot, WALLS + 0.7, SLATE); p.prism(p.grow(WEST, 0.08), WALLS + 0.7, WALLS + 0.98, SILL, SILL);
-  f.walls(EAST, foot, 6.3, SLATE); p.prism(p.grow(EAST, 0.1), 6.3, 6.72, SILL, SILL); p.prism(p.grow(EAST, 0.16), 6.68, 6.82, ZINC, SILL);
+  f.walls(EAST, foot, 6.3, SLATE); p.prism(p.grow(EAST, 0.1), 6.3, 6.72, COPING, COPING); p.prism(p.grow(EAST, 0.16), 6.68, 6.82, SILL, SILL);
   f.band(EAST, foot, -0.12, 0.04, PLINTH);
   const n = f.fine, side = { a: [GX, GZ], b: [GX, NORTH_END], n: [1, 0], len: GZ - NORTH_END }, P = along(side);
   n.drains(side, 0.12, -0.35, 6.42, { out: 0.02, hex: SILL });
-  for (const [d, hex, o] of [[0.03, SHADE, 0.05], [0.12, ZINC, 0.012], [0.14, STEEL, 0]]) capitals(n, (u, v, q) => P(6.2 + (u + o) * 1.2, 4.66 - o + v, q), 'GÖTEBORGS MOSKÉ', 0.0875, d, hex);
+  for (const [d, hex, o] of [[0.03, SHADE, 0.05], [0.12, ZINC, 0.012], [0.14, STEEL, 0]]) capitals(n, (u, v, q) => P(6.2 + (u + o) * 1.04, 4.66 - o + v, q), 'GÖTEBORGS MOSKÉ', 0.0875, d, hex);
+  // Lime that ran out of the joints: thin pale streaks, most of them in the lower half. [along the wall, top, length, half the width].
+  for (const [t, y, l, w] of STREAKS) n.quad(LIME, P(t - w * 0.4, y - l, 0.012), P(t + w * 0.4, y - l, 0.012), P(t + w, y, 0.012), P(t - w, y, 0.012), P.n);
 }
