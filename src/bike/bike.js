@@ -66,6 +66,8 @@ export function createBike(ctx) {
         const free = (px, pz) => {
           player.spawn(px, pz, px === x && pz === z ? facing ?? 0 : Math.atan2(x - px, z - pz)); chase.view(eye, aim);
           const { y } = player.position;
+          const h = player.heading, car = (d) => ctx.parkedAt?.(px + Math.sin(h) * d, pz + Math.cos(h) * d, y, 0.6); // not in an empty bay, a car before you and one behind
+          if ([2, 4].some(car) && [-2, -4].some(car)) return false;
           return !(Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 1) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3)
             || ctx.penAt?.(px, pz) || ctx.roofAt(px, pz) || ctx.postAt?.(px, pz, RADIUS)
             || [1, -1].every((way) => [2, 3.7].some((d) => ctx.parkedAt?.(px + Math.sin(player.heading) * d * way, pz + Math.cos(player.heading) * d * way, y, 0.3))) // an empty bay with a car before it and one behind
