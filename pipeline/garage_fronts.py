@@ -65,7 +65,7 @@ def main(raw, data, only=None):
         for b, p in zip(rows, shapes):
             if b.get("c") not in GARAGE:
                 continue
-            b.pop("way", None)
+            b.pop("way", None), b.pop("guess", None)
             asked += 1
             near = tree.geometries[tree.query(p, "dwithin", 9)]
             others = shapely.STRtree([q for q in near if q.intersection(p).area < p.area / 2])

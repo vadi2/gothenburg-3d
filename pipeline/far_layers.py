@@ -1,9 +1,10 @@
-"""Puts public/data/far-houses.json and far-hedges.json together, from one file for each place. Neither is in git: two places that met in them stopped each other's pull requests.
+"""Puts public/data/far-houses.json, far-hedges.json and far-paving.json together, from one file for each place. None is in git: two places that met in them stopped each other's pull requests.
 
 Usage: python3 -I pipeline/far_layers.py [DATA_DIR]   (default: public/data; the standard library is enough. `npm run build` and `npm run dev` do it as well, through pack.py)
 
 Houses: pipeline/far-houses-areas.json, what far_houses.py reads in its AREAS; then the files of LISTS; then pipeline/far/<place>-houses.json, of western_villas.py.
 Hedges: pipeline/far-hedges/<place>.json, of far_hedges.py; west.json has those from Hagen to Önnered.
+Paving: pipeline/far-paving/<place>.json, of far_drives.py.
 """
 import json, pathlib, sys
 
@@ -33,7 +34,8 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "onnered-north.json",
     "onnered-south.json",
 ]
-AREAS, HEDGES = HERE / "far-houses-areas.json", HERE / "far-hedges"
+AREAS, HEDGES, PAVING = HERE / "far-houses-areas.json", HERE / "far-hedges", HERE / "far-paving"
+PAVING_UNIT = 0.2  # m, UNIT of far_drives.py
 
 
 def lists():
@@ -43,7 +45,7 @@ def lists():
 
 def listed():
     """The houses of all lists, their courtyards among the rings as in far-houses.json."""
-    return [{**{k: v for k, v in b.items() if k != "holes"}, "r": b["r"] if isinstance(b["r"][0], list) else [b["r"], *b.get("holes", [])]} for path in lists() for b in json.loads(path.read_text(encoding="utf-8"))]
+    return [{**{k: v for k, v in b.items() if k not in ("holes", "guess")}, "r": b["r"] if isinstance(b["r"][0], list) else [b["r"], *b.get("holes", [])]} for path in lists() for b in json.loads(path.read_text(encoding="utf-8"))]
 
 
 def rows(items, indent=""):
@@ -75,6 +77,8 @@ def main(data="public/data"):
     if len(units) != 1:
         raise SystemExit(f"pipeline/far-hedges/: one unit for all, not {sorted(units)}")
     put(data / "far-hedges.json", f'{{"unit":{units.pop()},"hedges":[\n{rows(h for p in parts for h in p["hedges"])}\n]}}\n')
+    pieces = sorted((r for p in PAVING.glob("*.json") for r in json.loads(p.read_text(encoding="utf-8"))), key=lambda r: (r[1][0], r[1][1], r[0]))
+    put(data / "far-paving.json", f'{{"unit":{PAVING_UNIT},"paving":[\n{rows(pieces)}\n]}}\n')
     return houses
 
 

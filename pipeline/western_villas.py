@@ -7,13 +7,14 @@ A NEW PLACE, from start to end (RAW_DIR: the same folder every time, it keeps wh
  4. pipeline/far_houses.py RAW_DIR public/data lists              puts all lists together as public/data/far-houses.json. What is no longer in a list goes.
  5. src/yards/far/<place>.js: export const BUILT = [the same boxes], HEDGED = BUILT; without it the plain boxes of the horizon stay, and the hedges that were made up. What stands across the edge and is still a box: ACROSS there; a second box for a real house: GONE. tests/far-houses.mjs names them.
     Then pipeline/far_hedges.py RAW_DIR public/data <place>: the real hedges, from the city's survey, into pipeline/far-hedges/<place>.json. Again after 4, for they stop at houses.
- 6. LOOK, in the game from the air and against the photo (RAW_DIR/west), roof by roof. About one villa in four has the wrong roof: most often hips and wings taken for a plain ridge, and flat ones for gables. Put what you see into "seen":
-    [x, z of the middle, class, words], words as in src/buildings/gables.js or "flat"; classes as in classify.js (detached, terrace, apartments, garage, annexe, school, retail, ...). Then 2 to 4 again. Rows of homes: "homes", see SEEN; courts: "cut", see CUT. Low roofs between two houses are missing, or half of them: "links": true, see links().
+ 6. pipeline/far_drives.py RAW_DIR public/data <place>           writes pipeline/far-paving/<place>.json: drives, lanes, car parks and patios, from the survey and the photo, and a `way` for the garages that 3 was not sure of; so run 4 again after it. The game leads paths to the doors itself (src/features/far-paving.js).
+ 7. LOOK, in the game from the air and against the photo (RAW_DIR/west), roof by roof. About one villa in four has the wrong roof: most often hips and wings taken for a plain ridge, and flat ones for gables. Put what you see into "seen":
+    [x, z of the middle, class, words], words as in src/buildings/gables.js or "flat"; classes as in classify.js (detached, terrace, apartments, garage, annexe, school, retail, ...). Then 2 to 4 and 6 again. Rows of homes: "homes", see SEEN; courts: "cut", see CUT. Low roofs between two houses are missing, or half of them: "links": true, see links().
     Look too for houses that float or sink (their ground: farGround in src/features/eastern-estates.js), for a school or a block taken for a villa, and for new houses that the survey does not have yet:
     "more": [[[x, z], ... the corners], height of the eaves above the ground, class, words]. One that has been pulled down: the class "gone" in "seen".
- 7. What no source here knows: walls, windows, doors. The walls come by chance as in classify.js. A look for a block or a row: a file of your own in src/buildings/districts/ with one line in index.js. A row gets a door in all unless its look says more: homeDoors() in home-doors.js.
- 8. Do not leave the houses on bare lawn: drives, paths to the doors and car parks from YARDS, PAVED, GRAVEL and ROWS in src/yards/far/<place>.js, see src/yards/far.js. Small streets are Team A's. Look at the memory as well: merged or instanced pieces, and the megabytes in the pull request. Where OpenStreetMap has the bays one by one, far_osm_ground.py draws car parks, drives and paths by itself.
-Two sessions with two places meet in no file: public/data/far-houses.json and far-hedges.json are not in git, far_layers.py (and the build) puts them together. A file of looks for your place: its line in districts/index.js goes under your own number.
+ 8. What no source here knows: walls, windows, doors. The walls come by chance as in classify.js. A look for a block or a row: a file of your own in src/buildings/districts/ with one line in index.js. A row gets a door in all unless its look says more: homeDoors() in home-doors.js.
+ 9. What 6 doesn't see, under trees and in deep shade: YARDS, PAVED, GRAVEL and ROWS in src/yards/far/<place>.js, see src/yards/far.js; not where 6 has it already. Streets are Team A's. Look at the memory as well: merged or instanced pieces, and the megabytes in the pull request. Where OpenStreetMap has the bays one by one, far_osm_ground.py draws car parks, drives and paths by itself.
+Two sessions with two places meet in no file: public/data/far-houses.json, far-hedges.json and far-paving.json are not in git, far_layers.py (and the build) puts them together. A file of looks for your place: its line in districts/index.js goes under your own number.
 
 MÖLNDAL and all else outside the city has no survey: then this stops and says so; open_places.py makes such a place, doors, drives and hedges too (T55). Outlines come from OpenStreetMap or Overture Maps there, heights are guesses by the kind of house, and the photo is orto_2021 ("year": 2021): lists as pipeline/stensjon-far.json and enerbacken.json (T64, #1970), added to LISTS.
 
@@ -356,6 +357,8 @@ def main(raw, data, only=None):
             else:
                 c, w = "garage" if q.area >= 14 and q.distance(used) > 0.3 else "annexe", None
             b = {"r": r.reshape(-1).tolist(), "h": round(max(h, 2.4 if w is not None else 2.2) * 10), "g" if h < LOW else "e": 1, "c": c}
+            if courts := [ring_of(shapely.Polygon(i)).reshape(-1).tolist() for i in p.interiors]:  # a house in one piece round its yard
+                b["holes"] = courts
             tone = colour(px, seen)
             if tone:
                 b["k"] = tone
