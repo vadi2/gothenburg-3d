@@ -141,7 +141,8 @@ def main(raw="data-raw", data="public/data"):
     rings = [f["p"] for f in load("park-fences")["fences"] if f["p"][:2] == f["p"][-2:] and in_rings(f["p"])]
     ours += [{"r": [p[:-2]], "c": "flowerbed", "new": 1} for p in rings]
     earlier = lambda o: o.get("new") and o["c"] == "flowerbed" and in_rings(o["r"][0])  # as the survey had them before
-    items = [o for o in layer["landuse"] if o not in ours and not earlier(o)]
+    mine = [o["r"] for o in ours]  # by their outlines, as gravel_tone.py may have marked them since
+    items = [o for o in layer["landuse"] if not (o.get("new") and o["r"] in mine) and not earlier(o)]
     old = 1 + items.index(first("park", -1560, 3080))  # not at the end, where every pull request meets
     layer["landuse"] = items[:old] + ours + items[old:]
     plots = outline(first("allotments", *PLOTS)["r"])
