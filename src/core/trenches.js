@@ -17,6 +17,7 @@ const STEP = 4;           // m between samples
 const SHOULDER = 0.6;     // m between the asphalt and the wall
 const TOUCH = 0.2;        // m that two roads overlap where they count as one: from there no wall stands between them
 const SLOPE = 30;         // m along the road for every metre that half its width changes
+const EVEN = 0.25;        // m that one of two roads which run together may lie deeper than the other
 const EASY = 0.08, HARD = 0.12; // slope of a ramp below a stretch that it shares with another road: if there is room, at most
 
 const HIGHWAY = new Set(['motorway', 'trunk']);
@@ -257,9 +258,11 @@ function beside(ax, az, bx, bz, x, z) {
 
 /** The narrower road grows wide towards the end q where it goes on as a wider one, along a slope and not in one step. */
 function widen({ pts, hw }, q) {
-  const more = q.hw - hw, length = more * SLOPE, list = pts[0] === q ? pts : [...pts].reverse();
+  const more = q.hw - hw, list = pts[0] === q ? pts : [...pts].reverse();
   if (more <= 0) return;
-  let m = 0;
+  let m = 0, all = 0;
+  for (let i = 1; i < list.length; i++) all += Math.hypot(list[i].x - list[i - 1].x, list[i].z - list[i - 1].z);
+  const length = Math.min(more * SLOPE, all); // a short one has its own width again at its other end
   for (let i = 1; i < list.length - 1; i++) {
     m += Math.hypot(list[i].x - list[i - 1].x, list[i].z - list[i - 1].z);
     if (m >= length) return;
@@ -280,7 +283,8 @@ function shareDepth(runs, joints, flat) {
     grid.insert({ a, b, run, first: i === 0, last: i + 2 === run.pts.length }, Math.min(a.x, b.x) - m, Math.min(a.z, b.z) - m, Math.max(a.x, b.x) + m, Math.max(a.z, b.z) + m);
   }
   for (const l of joints.values()) for (const a of l) for (const b of l) if (a !== b && !a.r.rail && !a.r.tube && !b.r.tube) link(a.q, b.q, 0);
-  const deep = new Map(), held = new Set(); // held: on a street on the ground
+  const deep = new Map(), least = new Map(), held = new Set(); // deep: how deep they were; least: how deep the shallowest road was that they touch; held: on a street on the ground
+  const was = (q) => deep.get(q) ?? q.depth;
   const lift = (q, depth) => { // but the way down to its mouth must not get too steep
     depth = Math.max(depth, Math.min(q.depth, DEPTH - HARD * q.d));
     if (depth < q.depth - 0.01) { if (!deep.has(q)) deep.set(q, q.depth); q.depth = depth; todo.push(q); }
@@ -291,14 +295,16 @@ function shareDepth(runs, joints, flat) {
     if (off > run.hw + o.hw - TOUCH || (first && t <= 0) || (last && t >= 1)) continue;
     link(p, a, t * l); link(p, b, (1 - t) * l);
     const y = a.depth + (b.depth - a.depth) * t;
+    least.set(p, Math.min(least.get(p) ?? Infinity, was(a) + (was(b) - was(a)) * t));
     lift(p, y);
     if (p.depth < y) for (const [q, m] of [[a, t * l], [b, (1 - t) * l]]) lift(q, p.depth + EASY * m);
   }
   for (const run of open) for (const p of run.pts) if (p.depth > 0 && flat(p.x, p.z, run.hw - 2 * SHOULDER)) { lift(p, 0); held.add(p); }
   while (todo.length) { const p = todo.pop(); for (const [q, l] of links.get(p) ?? []) lift(q, p.depth + EASY * l); }
+  for (const l of joints.values()) { const most = Math.max(...l.map(({ q }) => least.get(q) ?? Infinity)); for (const { q } of l) least.set(q, most); } // pieces of one road stay as deep as each other
   // Close to a mouth the deeper one may not come up far enough: then the other one stays down with it.
   const sink = (q, depth) => {
-    depth = Math.min(depth, deep.get(q) ?? q.depth);
+    depth = Math.min(depth, was(q), Math.max((least.get(q) ?? Infinity) + EVEN, DEPTH - HARD * q.d));
     if (depth > q.depth + 0.01 && !held.has(q)) { q.depth = depth; todo.push(q); }
   };
   const spread = () => { while (todo.length) { const p = todo.pop(); for (const [q, l] of links.get(p) ?? []) sink(q, p.depth - HARD * l); } };
