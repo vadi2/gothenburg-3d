@@ -89,7 +89,7 @@ const HOUSES = [
   [1984, 2679, 'mileTiles'], [2002, 2730, 'mileCopper'], [2012, 2781, 'mileDark'],
   [1995, 2822, 'mileBlack'], [2002, 2853, 'mileBlack'], [2018, 2882, 'mileBlack'],
   [2079, 2962, 'mileLattice'], [2018, 2950, 'mileCream'],
-  [2021, 3015, 'mileWhite'], [2042, 2990, 'mileWhite'], [2071, 2995, 'mileWhite'], [2057, 3034, 'mileWhiteSouth'],
+  [2020, 3014, 'mileWhite'], [2038, 2992, 'mileWhite'], [2066, 2996, 'mileWhite'], [2054, 3032, 'mileWhiteSouth'],
   [2117, 3071, 'mileBrick'], [2146, 3120, 'mileBrickOrange'], [2142, 3121, 'mileBrickStair'], [2110, 3095, 'mileBrick'], [2066, 3114, 'mileBrickTan'],
   [2170, 3181, 'mileGreen'], [2162, 3193, 'mileGreenBack'],
   [2091, 2678, 'mileRiver'], [2093, 2724, 'mileRiver'], [2136, 2695, 'mileRiver'], [2132, 2726, 'mileRiverSouth'],
