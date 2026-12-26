@@ -1,5 +1,5 @@
-// The works between Göta älv and the railway north of Gamlestaden, on both banks, x 2000 to 2850, z -3450 to -5150, the shops at the foot of the hill, the old homes by the switchyard, and the burial chapel in the wood (T74).
-// The houses are in public/data/far-houses.json, area "marieholm" of pipeline/far_houses.py, built by src/features/eastern-estates.js. Roofs are read off the city's aerial photo of 2025 (CC0), eaves are surveyed.
+// The works on both banks of Göta älv and along the railway north of Gamlestaden, x 2000 to 3200, z -3450 to -5150, the shops at the foot of the hill, the old homes by the switchyard, and the burial chapel in the wood (T74).
+// The houses are in public/data/far-houses.json, area "marieholm" of pipeline/far_houses.py, built by src/features/eastern-estates.js. Roofs are read off the city's aerial photo of 2025 (CC0), eaves are surveyed, but for three the map only guesses.
 // Every colour of a wall is a guess: no photo of them was at hand. See docs/reference/marieholm.md.
 import { CHURCH, INDUSTRY, LAMELLA, WOOD } from '../styles.js';
 import { modern, works } from './gamlestaden-north.js';
@@ -58,8 +58,10 @@ export const { LOOKS, named: HOUSES } = nameLooks('marieholm', [
   [2766.7, -4982.2, works('#9ba1a4', '#66717b', { works: [{ at: [2757, -5008, 2777, -5008, 2777, -4955, 2757, -4954], skin: 'panel', walls: 0.3, rows: 12, fill: 0.8 }] })],
   [2139.7, -5041.9, tent],
   [2782.7, -5062.4, works('#c3c8ca', '#cfd6d6', { works: [{ at: [2746.6, -5093, 2747.4, -5034, 2818, -5034.6, 2817, -5093], skin: 'white', walls: 0.1, rise: 1.2, rows: 3 }] })],
+  [2754.6, -5100.5, works('#c3c8ca', '#7f8d9b'), 67],
   [2603.8, -5130.0, works('#9aa0a2', '#5c6a71')],
   [2471.8, -5128.8, works('#c2c4bf', '#ccd4d4')],
+  ...all(works('#9aa0a2', '#5c6a78'), [[2202.6, -5118.1], [2604.9, -5049.4]]),
   [3132.5, -5126.9, works('#a9aeb0', '#465463')],
   [3167.1, -5121.9, works('#cfcfc8', '#4d5c5c')],
   [3156.0, -5090.8, works('#8d979e', '#6a7178')],
@@ -68,7 +70,6 @@ export const { LOOKS, named: HOUSES } = nameLooks('marieholm', [
   [3119.3, -5080.1, works('#c2c4bf', '#3f4646')],
   [2197.0, -5053.9, works('#a9aeb0', '#63717f')],
   [2481.8, -5052.9, works('#cfcfc8', '#9ba9a9')],
-  [2604.9, -5049.4, works('#9aa0a2', '#5c6a78')],
   [2233.9, -5003.6, works('#a9aeb0', '#5c6a78')],
   [2474.9, -4991.9, works('#8d979e', '#46545c')],
   ...all(works('#cfcfc8', '#dce3dc'), [[2191.1, -4973.2], [2475.3, -4032.0]]),
