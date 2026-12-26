@@ -22,6 +22,7 @@ import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
 import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, shapeOf, SPECIES } from './trees/close-up.js';
+import { singleTrees } from './trees/singles.js';
 import { plantVerges } from './trees/verges.js';
 import { onPaddock } from '../yards/karralund-paddocks.js';
 import { byPlanks } from '../bridges/plank-shore.js';
@@ -99,6 +100,7 @@ export default {
     const photo = ctx.materials.use(['bark']);
     let data = null, asked = false;
     const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees', 'canopy'].map((n) => ctx.load(n)).concat(ctx.load('beyond-rails').catch(() => ({ tracks: [] })))).then((d) => { data = d; }, (e) => { ctx.treesComing = false; throw e; });
+    singleTrees(); // those beyond the map: outskirts.js hands them over
     ctx.treesComing = true; // until they stand, or it is certain that they won't: shops.js sets its tables out round them
     const job = (function* () {
       const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped, canopy, { tracks }] = data;

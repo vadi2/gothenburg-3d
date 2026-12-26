@@ -63,7 +63,8 @@ const city = openCity({ buildings, segments, water: readLayer('water').water });
 const street = (e) => e.s.t === 'road' && STREETS.has(e.s.c) && !e.s.br;
 const track = (e) => e.s.t === 'rail' && !e.s.br && !(e.s.lv < 0);
 for (const h of city.all) {
-  if (h.b.c === 'shelter' && h.area < 60 && share(city.pointsIn(h), (x, z) => city.linesAt(x, z).some((e) => street(e) && !(e.s.lv < 0) || track(e))) > 0.1) found('shelter on a street', ...middle(h.rings[0]), `${Math.round(h.area)} m2`);
+  const above = city.onViaduct(h);
+  if (h.b.c === 'shelter' && h.area < 60 && share(city.pointsIn(h), (x, z) => city.linesAt(x, z).some((e) => street(e) && !(e.s.lv < 0) && !above || track(e))) > 0.1) found('shelter on a street', ...middle(h.rings[0]), `${Math.round(h.area)} m2`);
   if (isOpen(h.b)) continue;
   const points = city.pointsIn(h), at = middle(h.rings[0]), what = `${h.b.n ?? h.b.c ?? 'building'} ${Math.round(h.area)} m2`;
   const gate = city.passages.get(h.b)?.runs.length; // a street through a house, with a gateway

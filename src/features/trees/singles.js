@@ -20,11 +20,14 @@ export function readTrees(buffer) {
   return x.map((v, i) => { const sort = next(); return { x: v, z: z[i], high: high[i], needle: sort === 1, surveyed: sort < 2 }; });
 }
 
-export async function singleTrees() {
+async function fetched() {
   const res = await fetch(`${import.meta.env.BASE_URL}data/far-trees.bin`, { priority: 'low', signal: AbortSignal.timeout(60000) });
   if (!res.ok) throw new Error(res.status);
   return readTrees(await inflate(await res.arrayBuffer()));
 }
+let coming = null;
+/** Promises the trees; none if they don't come. trees.js asks early, so that outskirts.js need not wait. */
+export const singleTrees = () => (coming ??= fetched().catch((e) => { console.warn('far-trees.bin, for the trees outside the city:', e.message); return []; }));
 
 /** Its height, m. lot: 0..1 */
 export const heightOf = ({ high }, lot) => (high ? high * (0.92 + lot * 0.16) : LOW[0] + lot * LOW[1]);

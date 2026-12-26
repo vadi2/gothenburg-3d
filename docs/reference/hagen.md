@@ -109,3 +109,8 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
 - **Heights:** the tall house at (-5708,4096) has its eaves 17.2 m up, the school's new wing 7.9 m.
 - **A guess:** all walls but for the white ends that show, windows, doors, and which rows are of brick.
 - **Not there yet:** the school's new hall, balconies, solar panels, hedges and fences.
+
+## Hedges from Hagen to the sea and in Önnered
+
+54 km of hedges in 2,906 pieces, where the city's survey has them (`pipeline/far_hedges.py`, `public/data/far-hedges.json`, to half a metre). How high each is, 0.8 to 1.7 m, is a guess. The survey has some 100 km of fences and 40 km of walls there too:
+not drawn yet, as those of `plot-edges.json` stand on the height grid, which ends at x -5008 and z 5168.

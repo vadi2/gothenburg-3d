@@ -1,7 +1,7 @@
 """The trees beyond the edge of the map where they really stand: public/data/far-trees.bin (T02).
 
 Usage: python3 -I pipeline/far_trees.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs what crowns.py needs)
-Run after build_outskirts.py, far_gardens.py and far_cemeteries.py. build_trees.py and crowns.py do the same for the city itself and for the strips of beyond_edge.py.
+Run after build_outskirts.py, far_gardens.py, far_hedges.py and far_cemeteries.py. build_trees.py and crowns.py do the same for the city itself and for the strips of beyond_edge.py.
 
 Sources: the survey of Göteborgs Stad (Baskarta, CC0) for where they stand and which are conifers. It ends with the municipality: Mölndal and
 Partille are not in it, nor are most trees in gardens. The canopy height maps of canopy.py (CC BY 4.0) for those, one under the top of each
@@ -105,7 +105,13 @@ def plot_edges(out):
     lines = np.array([shapely.LineString(np.reshape(row, (-1, 2)) / 10) for row, _ in rows])
     beyond = ~shapely.covers(CLIP, lines)
     grown = re.findall(r"^  (\[\[.*\]\]),$", (pathlib.Path(__file__).resolve().parents[1] / "src/yards/far-hedges.js").read_text(), re.M)  # made up by far_gardens.py
-    return [*shapely.buffer(lines[beyond], np.array([room for _, room in rows])[beyond]), *(shapely.LineString(np.array(json.loads(l)) * (1, -1)).buffer(PLOTS["hedge"]) for l in grown)]
+    return [*shapely.buffer(lines[beyond], np.array([room for _, room in rows])[beyond]), *(shapely.LineString(np.array(json.loads(l)) * (1, -1)).buffer(PLOTS["hedge"]) for l in grown), *surveyed_hedges(out)]
+
+
+def surveyed_hedges(out):
+    """Those of far_hedges.py."""
+    layer = json.loads((out / "far-hedges.json").read_text())
+    return [shapely.LineString(np.cumsum(np.reshape(h, (-1, 2)), 0) * layer["unit"] * (1, -1)).buffer(PLOTS["hedge"]) for h in layer["hedges"]]
 
 
 def cemeteries(out):

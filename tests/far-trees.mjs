@@ -8,6 +8,7 @@ import { distSqToSegment, pointInRing } from '../src/core/geo.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { Grid } from '../src/core/spatial.js';
 import { inflate } from '../src/core/unpack.js';
+import { FAR_HEDGES } from '../src/yards/far-hedges.js';
 import { readLayer } from './lib/sense.mjs';
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
@@ -36,8 +37,13 @@ for (const s of ways) for (let i = 2, r = roadWidth(s) / 2 + 0.25, { p } = s; i 
   const [a, b, c, d] = [p[i - 2] / 10, -p[i - 1] / 10, p[i] / 10, -p[i + 1] / 10];
   if (out(a, b) || out(c, d)) real.insert([a, b, c, d, r], Math.min(a, c) - r, Math.min(b, d) - r, Math.max(a, c) + r, Math.max(b, d) + r);
 }
+const { unit, hedges } = json('far-hedges.json');
+for (const line of [...FAR_HEDGES, ...hedges.map((h) => { let x = 0, z = 0; return Array.from({ length: h.length / 2 }, (_, i) => [(x += h[2 * i]) * unit, (z += h[2 * i + 1]) * unit]); })]) for (let i = 1, r = 0.6; i < line.length; i++) {
+  const [[a, b], [c, d]] = [line[i - 1], line[i]];
+  real.insert([a, b, c, d, r], Math.min(a, c) - r, Math.min(b, d) - r, Math.max(a, c) + r, Math.max(b, d) + r);
+}
 const run = list.filter((t) => real.at(t.x, t.z).some(([a, b, c, d, r]) => distSqToSegment(t.x, t.z, a, b, c, d) < r * r));
-check(real.at(-4403, -2644.5).length && run.length <= ROOM, `nor, but for ${run.length}, in one of the real streets out there${run.slice(0, 5).map((t) => ` ${t.x},${t.z}`)}`);
+check(real.at(-4403, -2644.5).length && run.length <= ROOM, `nor, but for ${run.length}, in one of the real streets or garden hedges out there${run.slice(0, 5).map((t) => ` ${t.x},${t.z}`)}`);
 let told = '';
 try { readTrees(new TextEncoder().encode('<!DOCTYPE html><title>Not here</title>').buffer); } catch (e) { told = e.message; }
 check(told, 'a server that answers with its start page is found out');
