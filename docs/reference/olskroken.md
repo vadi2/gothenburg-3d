@@ -24,7 +24,7 @@ Close up, window by window, with what is still missing: [margarine-works.md](mar
 
 **Guessed:** the colours of Renen, of Dromedaren away from Svangatan and of the caretaker's house; the flat roof of Falken; where long rows without a step in the roof are cut.
 
-**Still missing:** the clock tower on Ånässkolan, the round corner tower on Olskroksgatan 28, the patterned brick, the name in tiles on the works' gable (a brand, left out on purpose), dormers on the wooden houses, and their bays but for Svangatan's white one and the one at the corner of Ånäsvägen 48.
+**Still missing:** the clock tower on Ånässkolan, the round corner tower on Olskroksgatan 28, the patterned brick, the name in tiles on the works' gable (a brand, left out on purpose), dormers on the wooden houses, and their bays but for Svangatan's white one and the three of Ånäsvägen 48 to 50 (one on the corner, one on each street).
 
 ## Olskrokstorget and the blocks north of Redbergsvägen
 In `src/buildings/districts/olskrokstorget.js`. Thirteen houses. Before, eleven were the same yellow-brown brick, 2004,-896 was red brick, 2109,-921 plain white, and only three had balconies.

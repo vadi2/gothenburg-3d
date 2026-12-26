@@ -27,7 +27,7 @@ const LIMIT = 20 * 60_000; // per test, for one that hangs, not for a slow one: 
 // start last, the machine would wait for it alone. GB: the most memory it takes at any moment, measured in a full run: a test starts only if there is
 // room for it beside what runs. The whole city takes most while it loads. Tests on a shared city take next to nothing themselves. Without: LITTLE.
 const GUESS = 80, LITTLE = 1, WITHOUT_BROWSER = 0.2;
-const LOADING = 6.4, DRAWING = 6.2, LOADED = 5.4; // a shared city; DRAWING: for the tests that draw on it, see lib/city-page.mjs
+const LOADING = 6.8, DRAWING = 6.2, LOADED = 5.4; // a shared city, with a test on it that says no number of its own; DRAWING: for the tests that draw on it, see lib/city-page.mjs
 // Tests that draw many large pictures, on all processors at once: only one of these at a time. Beside both parts of houses-drawn, cinematic was
 // not even loaded after 400 s on GitHub (25 December), and alone with smoke it had passed in 140.
 const PAINTERS = ['cinematic', 'houses-drawn', 'smoke'];
@@ -70,7 +70,7 @@ if (full) {
   process.chdir(dir);
   execFileSync('npm', ['run', 'build'], { stdio: 'inherit' });
 }
-// Tests that use lib/city-page.mjs: one after another on the same loaded page. Two pages at most: one takes up to 4 GB, and with three the
+// Tests that use lib/city-page.mjs: one after another on the same loaded page. Two pages at most: one takes 5 to 7 GB, and with three the
 // machine ran out of memory. Read after the change of folder above, so that a full run looks at the tests of the commit.
 const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
 const says = (words) => (t) => words.test(readFileSync(join('tests', `${t}.mjs`), 'utf8'));
@@ -162,7 +162,7 @@ async function runAll(names, pages) {
   queue.sort((a, b) => seconds(b.test) - seconds(a.test));
   const drawing = queue.filter(({ test }) => DRAW.includes(test)), plain = queue.filter(({ test }) => SHARE.includes(test) && !DRAW.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
   const done = (result) => (full && result.memory ? again : results).push(result); // CI stays strict: there the memory is part of the test
-  let painting = false, taken = 0, wanted = 0; // GB: by what runs, and by a city that waits for its turn, before which nothing else starts
+  let painting = false, busy = 0, taken = 0, wanted = 0; // busy: tests that run and cities that load. GB: by what runs, and by a city that waits for its turn, before which nothing else starts
   const fits = (gb) => taken < 0.01 || taken + gb <= room; // 0.01: adding and subtracting leaves a trace
   const pause = () => new Promise((r) => { setTimeout(r, 500); });
   /** The next test that fits beside what is running, or null when none is left. Its memory counts from here on, or two jobs would take the same room. */
@@ -173,8 +173,9 @@ async function runAll(names, pages) {
     }
     return null;
   };
+  const go = async (...what) => { busy++; const result = await run(...what); busy--; done(result); return result; };
   const runOther = async (next) => {
-    done(await run(next));
+    await go(next);
     taken -= memory(next.test);
     if (PAINTERS.includes(next.test)) painting = false;
   };
@@ -197,13 +198,18 @@ async function runAll(names, pages) {
         wanted -= LOADING;
         if (!left().length) break; // the other city had time for the last ones
         hold(LOADING);
-        if (left().length > 1) city = await openCity(); // else the test loads one itself
+        if (left().length > 1) { busy++; city = await openCity(); busy--; } // else the test loads one itself
       }
       const draws = job === drawer && drawing.length > 0, next = (draws ? drawing : plain).shift();
       if (!next) break;
-      if (city) hold(draws ? DRAWING : LOADED);
-      const result = await run(next, city);
-      done(result);
+      if (city?.page) { // without one the test loads a city itself, for which LOADING is held
+        const need = Math.max(draws ? DRAWING : LOADED, needs.get(next.test).gb ?? 0), more = Math.max(0, need - held);
+        wanted += more;
+        while (more && busy && !fits(more)) await pause(); // busy: two cities must not wait for each other
+        wanted -= more;
+        hold(need);
+      }
+      const result = await go(next, city);
       if (!result.ok || !city) close(); // whatever went wrong may still be in the page
     }
     close();

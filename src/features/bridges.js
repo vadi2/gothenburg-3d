@@ -1036,6 +1036,25 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     surface.strip(at(r[i]), at(r[i + 1]), o + 0.045, o - 0.045, 0.13, 'steel');
   }
   const body = pier ? 'wood' : major || d.land ? 'concrete' : 'granite';
+  /** Where two roadways part, the asphalt between them stops short, at p, coming from q: a railing across it, up there. w: how far it reaches from the middle. */
+  const closeEnd = (p, q, side, w) => {
+    if (p.h < 0.6) return;
+    const l = Math.hypot(p.x - q.x, p.z - q.z) || 1, nx = (p.x - q.x) / l, nz = (p.z - q.z) / l, n = Math.ceil((w - hw) / 0.5);
+    const at = (k) => { const o = side * (hw + (w - hw) * k / n); return { x: p.x + p.nx * o, y: p.y + o * p.tilt, z: p.z + p.nz * o, nx, nz }; };
+    const open = (k) => { const m = at(k + 0.5), x = m.x + nx * 0.8, z = m.z + nz * 0.8; return !deckAt(x, z, p.y + 1) && holeBeside(x, z, p.y) === null; };
+    for (let k = 0, from = 0; k <= n; k++) if (k === n || !open(k)) {
+      if (k - from > 1) {
+        const a = at(from), b = at(k);
+        structure.wall(a, b, 0, -thick, 0.12, body);
+        structure.strip(a, b, 0, -0.3, 0.12, body);
+        for (const y of [0.24, 1.05]) structure.wall(a, b, -0.15, y - 0.05, y, 'iron');
+        bars.wall(a, b, -0.15, 0.24, 1, 'iron');
+        structure.strip(a, b, -0.1, -0.2, 1.05, 'iron');
+        for (const m of [a, b]) posts.push(m.x - nx * 0.15, m.y, m.z - nz * 0.15, 1);
+      }
+      from = k + 1;
+    }
+  };
   if (d.land && !d.sides && !slim) for (const { i, l, r } of endWalls(d, deckAt)) endWall(structure, pts[i], l, r, thick, body);
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], q = a.piece;
@@ -1129,6 +1148,9 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
           }
         }
       }
+    }
+    if (cars && d.land) for (const [side, gap, w] of [[1, q.gapL, q.l], [-1, q.gapR, q.r]]) if (gap !== null) {
+      closeEnd(b, a, side, w); closeEnd(a, b, side, w);
     }
     // Seen from below. Not below the filler beside another ramp: where that one is lower, it would lie on its asphalt.
     const under = (gap, w) => (d.land && gap !== null ? hw : w);
