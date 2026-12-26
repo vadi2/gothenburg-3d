@@ -10,10 +10,11 @@ const NOWHERE = 99; // as in backa.js
 // The ways the streets run here, turned by 30 degrees
 const SOUTH_EAST = [0.87, -0.5], SOUTH_WEST = [-0.5, -0.87];
 
-const BLACK = '#3c444a', CREAM = '#dcd8c6', LOUVRES = '#8d9499';
+const WEST = [-0.98, 0.2], DARK = '#3f4443'; // the front of the church, and its openings
+const BLACK = '#3c444a', CREAM = '#dbd3b4', LOUVRES = '#8d9499';
 /** Sägengatan, 1968 to 1971: red brick on a ground floor of pale plaster, bays of balconies with fronts of blue sheet on the sides `to`, a low hipped roof. */
-const brick = (x, z, ...to) => [x, z, { style: LAMELLA, walls: ['#a2583f'], brick: 1, foot: [2.7, '#d9d0bc'], roof: 'hipped', wings: 1, pitch: 0.2, sheet: BLACK, eaves: 0.35, soffit: WHITE, stack: 0, sober: 1, lights: 0,
-  balcony: { cols: [WHITE], from: NOWHERE, to: to[0] }, dress: { stacks: to.map((t) => ({ to: t, every: 8, w: 3.8, deep: 1.1, rail: WHITE, field: '#6f8ca3' })) } }, 0, 0, BLACK];
+const brick = (x, z, ...to) => [x, z, { style: LAMELLA, walls: ['#b56a4a'], brick: 1, foot: [2.7, '#d9d0bc'], roof: 'hipped', wings: 1, pitch: 0.2, sheet: BLACK, eaves: 0.35, soffit: WHITE, stack: 0, sober: 1, lights: 0,
+  balcony: { cols: [WHITE], from: NOWHERE, to: to[0] }, dress: { stacks: to.map((t) => ({ to: t, every: 8, w: 3.8, deep: 1.1, rail: WHITE, field: '#8598a5' })) } }, 0, 0, BLACK];
 const low = (x, z, to) => slab(x, z, CREAM, to);
 /** The slabs of eight floors: cream panels, and up them stacks of balconies behind grey louvres. */
 const high = (x, z, to) => [x, z, { ...slab(0, 0, CREAM, to)[2], pitch: 0.2, dress: { stacks: [{ to, every: 14.5, w: 4.2, deep: 0.5, rail: LOUVRES, field: LOUVRES }] } }, 0, 0, '#465059'];
@@ -61,11 +62,12 @@ export const { LOOKS, named: HOUSES } = nameLooks('sagengatan', [
   [679.2, -4346.4, DECK], [615.4, -4331, { ...STORE, walls: ['#d5d7d5'], noPlant: 1 }, 0, 0, '#e3e6e6'], [510.2, -4375.1, STORE, 0, 0, '#7b858b'],
 
   // Backa kyrka, 1864, white plaster and green copper; the tower's pyramid of slate is of 1927
-  [861.05, -4107.4, { style: CHURCH, walls: ['#ebe8e0'], brick: 0, roof: 'gabled', pitch: 0.75, sheet: '#8dbfae', hipAt: [1, -0.2], eaves: 0.35, soffit: '#a98f6a',
-    tower: { ring: [834.4, 4107.7, 842.9, 4106, 844.6, 4114.4, 836.2, 4116.2], h: 15.5, wall: '#ebe8e0', gable: '#ebe8e0', style: PLAIN, blind: 1, noPlant: 1, cap: '#59635f', ground: 1, tent: { rise: 9, sheet: '#4f5a61' } } }, 0, 0, '#8dbfae'],
+  [861.05, -4107.4, { style: CHURCH, walls: ['#ebe8e0'], brick: 0, roof: 'gabled', pitch: 0.75, sheet: '#8fb0a0', hipAt: [1, -0.2], eaves: 0.35, soffit: '#a98f6a',
+    tower: { ring: [834.4, 4107.7, 842.9, 4106, 844.6, 4114.4, 836.2, 4116.2], h: 15.5, wall: '#ebe8e0', gable: '#ebe8e0', style: PLAIN, blind: 1, noPlant: 1, cap: '#59635f', ground: 1, tent: { rise: 9, sheet: '#5b6163', over: 0.75, cross: '#d0a640' },
+      arches: [[-1.1, 11.2, 0.95, 1.9, DARK], [1.1, 11.2, 0.95, 1.9, DARK], [0, 0.5, 1.7, 2.3, '#55483b', WEST], [0, 6, 1, 0.5, DARK, WEST], [0, 6, 0.6, 1.1, DARK, [0.2, 1]], [0, 6, 0.6, 1.1, DARK, [-0.2, -1]]] } }, 0, 0, '#8fb0a0'],
   [739.6, -4007, flat('#8b5a45', '#6d6a66', { brick: 1 })], [868.3, -4025.2, { ...PLASTER, roof: 'gabled', pitch: 0.6 }, 0, 0, '#8d6757'],
   // what is left of the farm below it: the long barn, the red house, a store
-  [854.2, -4311.2, { style: WOOD, walls: ['#8b3f30'], brick: 0, plain: 1, stack: 0, roof: 'gabled', pitch: 0.7, eaves: 0.4 }, 0, 0, '#b4654b'], [888.8, -4323.8, { style: WOOD, walls: ['#8b3f30'], brick: 0, roof: 'gabled', pitch: 0.65, eaves: 0.4, corners: WHITE }, 0, 0, '#96685a'],
+  [854.2, -4311.2, { style: PLAIN, plain: 1, walls: ['#8b3f30'], brick: 0, stack: 0, gates: [0.87, -0.5], noPlant: 1, roof: 'gabled', pitch: 0.7, eaves: 0.4 }, 0, 0, '#b4654b'], [888.8, -4323.8, { style: WOOD, walls: ['#8b3f30'], brick: 0, roof: 'gabled', pitch: 0.65, eaves: 0.4, corners: WHITE }, 0, 0, '#96685a'],
   [905.2, -4340.1, { ...STORE, walls: ['#8b3f30'], roof: 'gabled', pitch: 0.2, sheet: '#dc9a68' }, 0, 0, '#dc9a68'],
   // the rows of homes that go on from backa.js
   ...[[29.1, -3992], [26.4, -3986.3], [23.6, -3980.6], [20.8, -3975], [30.1, -3961.1], [33.9, -3955.6], [37.8, -3950.2]].map(([x, z]) => [x, z, ROW]),

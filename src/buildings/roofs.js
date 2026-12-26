@@ -117,11 +117,40 @@ export function pyramid(t, cx, cy, ax, ay, half, y, rise) {
   }
 }
 
-/** A tent of sheet on a square tower: `ring` its walls in metres, `y` their top. */
-export function tent(t, ring, y, { rise, sheet }, seed, col) {
-  const cx = (ring[0] + ring[4]) / 2, cy = (ring[1] + ring[5]) / 2, dx = ring[2] - ring[0], dy = ring[3] - ring[1], L = Math.hypot(dx, dy);
+/** A tent of sheet on a square tower: `ring` its walls in metres, `y` their top; `over`: how far it stands out over them, `cross`: the colour of a cross on its tip. */
+export function tent(t, ring, y, { rise, sheet, over = 0.15, cross }, seed, col) {
+  const cx = (ring[0] + ring[4]) / 2, cy = (ring[1] + ring[5]) / 2, dx = ring[2] - ring[0], dy = ring[3] - ring[1], L = Math.hypot(dx, dy), ax = dx / L, ay = dy / L, half = L / 2 + over;
   t.setColor(col.set(sheet)); t.setFac(ROOF_METAL, seed, 0, 0);
-  pyramid(t, cx, cy, dx / L, dy / L, L / 2 + 0.15, y, rise);
+  pyramid(t, cx, cy, ax, ay, half, y, rise);
+  if (over > 0.15) { // from below one would look through it
+    t.setNormal(0, -1, 0);
+    for (const [u, v] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) t.vert(cx + (ax * u - ay * v) * half, y, -(cy + (ay * u + ax * v) * half), 0, 0, 0, 0);
+    t.quad();
+  }
+  if (!cross) return;
+  t.setColor(col.set(cross));
+  const bar = (u0, u1, y0, y1) => { // along the tower's first wall, seen from both sides
+    for (const e of [1, -1]) {
+      const at = (u, h) => t.vert(cx + ax * u * e + ay * 0.05 * e, h, -(cy + ay * u * e - ax * 0.05 * e), 0, 0, 0, 0);
+      t.setNormal(ay * e, 0, ax * e); at(u0, y0); at(u1, y0); at(u1, y1); at(u0, y1); t.quad();
+    }
+  };
+  const top = y + rise; bar(-0.09, 0.09, top - 0.4, top + 2); bar(-0.55, 0.55, top + 1.15, top + 1.33);
+}
+
+/** Openings with a round arch, painted on the walls `ring` of a tower: [metres from the middle of the wall, foot above `y0`, width, height up to the arch, colour, and the one way its wall faces, or none for all four]. */
+export function archedOpenings(t, ring, y0, list, seed, col) {
+  t.setFac(PLAIN, seed, 1, F_RAISED);
+  for (let i = 0; i < ring.length; i += 2) {
+    const k = (i + 2) % ring.length, dx = ring[k] - ring[i], dy = ring[k + 1] - ring[i + 1], L = Math.hypot(dx, dy), ax = dx / L, ay = dy / L;
+    for (const [along, foot, w, h, colour, to] of list) {
+      if (to && ay * to[0] - ax * to[1] < 0.7) continue;
+      const at = (u, v) => t.vert(ring[i] + ax * (L / 2 + along + u) + ay * 0.04, y0 + foot + v, -(ring[i + 1] + ay * (L / 2 + along + u) - ax * 0.04), 0, 4, 0, 5), r = w / 2;
+      t.setColor(col.set(colour)); t.setNormal(ay, 0, ax);
+      at(-r, 0); at(r, 0); at(r, h); at(-r, h); t.quad();
+      for (let q = 0; q < 6; q++) { at(0, h); for (const a of [q, q + 1]) at(Math.cos(a * Math.PI / 6) * r, h + Math.sin(a * Math.PI / 6) * r); t.tri(t.nv - 3, t.nv - 2, t.nv - 1); }
+    }
+  }
 }
 
 /** Coping on top of the walls and the inner face down to the sunken roof. */

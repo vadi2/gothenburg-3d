@@ -22,7 +22,7 @@ export const slab = (x, z, wall, to) => [x, z, { style: LAMELLA, walls: [wall], 
 // S, E, W: south, east and west as the streets of Backa Röd run, turned by 25 degrees
 export const S = [-0.42, -0.91], E = [0.91, -0.42], W = [-0.91, 0.42], PALE = '#d5d6cf', GREY = '#a9a59b';
 /** Six floors of orange-red plaster under a grey roof, balconies at the corners. */
-export const POINT = { style: LAMELLA, walls: ['#b4573a'], brick: 0, roof: 'flat', felt: '#8f9495', cap: '#c9ccca', sober: 1, balcony: { cols: [WHITE], min: 6, every: 8, from: 1 } };
+export const POINT = { style: LAMELLA, walls: ['#cf7d4c'], brick: 0, roof: 'flat', felt: '#8f9495', cap: '#c9ccca', sober: 1, balcony: { cols: [WHITE], min: 6, every: 8, from: 1 } };
 /** Three floors, white, two gables wide. */
 export const WHITES = { style: LAMELLA, walls: ['#e3e3de'], brick: 0, roof: 'gabled', wings: 1, pitch: 0.36, sheet: SHEET, eaves: 0.35, soffit: WHITE, stack: 0, sober: 1, balcony: { cols: [WHITE], min: 9, every: 9, from: 1 } };
 /** Twelve homes in two rows, the ridge along the row, pale sheet. */
