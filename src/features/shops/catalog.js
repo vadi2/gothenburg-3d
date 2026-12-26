@@ -58,7 +58,7 @@ export const TYPES = {
     names: 'Advokatbyrå Paragraftecknet|Arkitektkontor Vinkelhaken|Mäklarhuset Nyckelknippan|Redovisning Kolumnen|Reklambyrån Pennvässaren|Ingenjörsfirman Räknestickan|Bokföring Kvittot' },
   klinik: { front: 'waiting', awning: 0, board: [], tables: 0,
     names: 'Tandläkare Molaren|Tandvård Gaddarna|Mottagningen Plåstret|Klinik Stetoskopet' },
-  resa: { front: 'lobby', awning: 0.2, board: ['Sista|minuten'], tables: 0,
+  resa: { front: 'office', awning: 0.2, board: ['Sista|minuten'], tables: 0,
     names: 'Resebyrå Kompassnålen|Resebyrå Badbyxan' },
   tvatt: { front: 'clothes', awning: 0.2, board: ['Skjortor|5 för 4'], tables: 0,
     names: 'Kemtvätt Såpbubblan|Skrädderi Nålsögat|Kvarterstvätten Löddret' },
@@ -99,6 +99,9 @@ export const HUNG = [[1469, -398], [82.4, 13], [136.9, -248]];
 export const KNOWN = {
   '-29838,-25224': { type: 'kafe', paint: '#2c5c8e' }, // the café at Mariagatan's corner
 };
+
+/** Offices, surgeries and gyms, which have no goods to show. Print shops and travel agencies have an office behind the glass too, but are shops. */
+export const officeLike = (type) => !['tryck', 'resa'].includes(type) && ['office', 'gym', 'waiting'].includes(TYPES[type].front);
 
 /** Shop type for a place, or null. `roll` is a stable 0..1 number for that place. */
 export function typeFor(category, roll) {

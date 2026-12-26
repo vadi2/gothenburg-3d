@@ -1,6 +1,6 @@
 // Roofs and what stands on them: planes, parapets, skylights, chimneys, church towers.
 import { insetRing } from './shapes.js';
-import { DORMER, DORMER_FRONT, ROOF_METAL, LANDSHOVDING, STONE, LAMELLA, WOOD, CHURCH, PLAIN, F_BRICK, F_RAISED } from './styles.js';
+import { DORMER, DORMER_FRONT, ROOF_METAL, LANDSHOVDING, STONE, LAMELLA, WOOD, CHURCH, PLAIN, F_RAISED, SMOOTH } from './styles.js';
 
 // How far the roof reaches out over the walls, in metres.
 export const EAVES = { [LANDSHOVDING]: 0.5, [STONE]: 0.35, [LAMELLA]: 0.45, [WOOD]: 0.4, [CHURCH]: 0.35 };
@@ -222,6 +222,7 @@ const CAPS = {
  * It takes windows from the same shader as the walls, so its storeys line up with them.
  */
 export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, floors, style, flags, seed, wall, trim, sheet) {
+  const above = () => { t.setColor(trim); t.setFac(SMOOTH, seed, 1, F_RAISED | (trim.equals(wall) ? flags : 0)); }; // in the walls' own colour it is brick where they are, otherwise render
   const n = Math.max(6, Math.min(10, Math.floor((2 * Math.PI * r) / 2.1))), H = yE - y0, foot = y0 + (H / floors) * skip, turn = 0.3, top = yE + up;
   t.setColor(wall); t.setFac(style, seed, floors, flags | F_RAISED);
   if (foot < yE - 1) {
@@ -236,13 +237,13 @@ export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, flo
       t.vert(cx + Math.cos(a) * r, yE, -cy - Math.sin(a) * r, 0, H, L, H);
       t.quad();
     }
-    if (skip) { t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK); drum(t, cx, cy, n, turn, r * 0.35, foot - 0.9, r + 0.08, foot, foot); }
+    if (skip) { above(); drum(t, cx, cy, n, turn, r * 0.35, foot - 0.9, r + 0.08, foot, y0); }
   }
-  t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK);
-  drum(t, cx, cy, n, turn, r + 0.02, yE - 0.1, r + 0.02, top, yE);
+  above();
+  drum(t, cx, cy, n, turn, r + 0.02, yE - 0.1, r + 0.02, top, y0); // heights from the ground, as for the walls: render is damp and dark at its foot
   // The cornice is as round as the cap and flares out from inside the flat sides, so neither shows an open underside.
-  drum(t, cx, cy, 16, turn, r * 0.86, top - 0.5, r + 0.26, top - 0.12, top);
-  drum(t, cx, cy, 16, turn, r + 0.26, top - 0.12, r + 0.26, top, top);
+  drum(t, cx, cy, 16, turn, r * 0.86, top - 0.5, r + 0.26, top - 0.12, y0);
+  drum(t, cx, cy, 16, turn, r + 0.26, top - 0.12, r + 0.26, top, y0);
   t.setColor(sheet); t.setFac(ROOF_METAL, seed, 0, 0);
   outline(t, CAPS[shape], cx, cy, 16, turn, r + 0.26, top, r);
 }
@@ -393,8 +394,8 @@ export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise, out], ring, y0, yE
   face(0, 0, -1); v(h, -DEEP, yE, 0, H - up, w, G); v(-h, -DEEP, yE, w, H - up, w, G); v(-h, -DEEP, yS, w, H, w, G); v(h, -DEEP, yS, 0, H, w, G); t.quad();
   const b = t.nv; v(h, -DEEP, yS, 0, H, w, G); v(-h, -DEEP, yS, w, H, w, G); v(0, -DEEP, yT, h, H + tip, w, G); t.tri(b, b + 1, b + 2);
   // Underside, and a coping along both slopes that stands a little proud.
-  t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK);
-  face(0, -1, 0); v(-h, 0, foot, 0, 0, w, 9); v(h, 0, foot, w, 0, w, 9); v(h, OUT, foot, w, 0.5, w, 9); v(-h, OUT, foot, 0, 0.5, w, 9); t.quad();
+  t.setColor(trim); t.setFac(SMOOTH, seed, 1, F_RAISED);
+  face(0, -1, 0); v(-h, 0, foot, 0, foot - y0, w, G); v(h, 0, foot, w, foot - y0, w, G); v(h, OUT, foot, w, foot - y0 + OUT, w, G); v(-h, OUT, foot, 0, foot - y0 + OUT, w, G); t.quad();
   const C = 0.32, P = OUT + 0.1, top = (C * sl) / h; // as wide as this, and as far out
   for (const e of [-1, 1]) {
     const x0 = e * h, up = [[x0, yS - 0.25], [x0, yS + top - 0.12], [0, yT + top - 0.12], [0, yT - 0.12]];
