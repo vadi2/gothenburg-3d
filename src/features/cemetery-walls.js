@@ -1,11 +1,13 @@
 // The walls round the cemeteries and the terraces in them (T46), with the fences and railings on top, posts at the ways in, and the four
 // portals of Stampens kyrkogård. Where and how high: pipeline/cemetery_walls.py. What of: docs/reference/cemetery-walls.md.
+// Those of the cemeteries beyond the city's streets come later, when outskirts.js has made the ground there: pipeline/far_cemeteries.py.
 // Also the walls in parks: pipeline/park_walls.py; the fences round sports pitches and in parks: pipeline/park_fences.py; two low walls at Stigbergstorget: pipeline/stigberg_square.py.
 import { likeMesh, onePass } from '../core/warm-programs.js';
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { net, netPicture, TALL } from '../animals/pens.js';
 import { model, box, cyl } from './street-models.js';
+import { farCemeteries } from '../yards/far-cemeteries.js';
 import { PORTALS, portal, lettering } from '../yards/portals.js';
 import { GARDEN_GATE, gardenGate } from '../yards/garden-gate.js';
 
@@ -17,6 +19,7 @@ const CLEAR = 0.1, BEND = 0.09, GROUP = 14; // m from a trunk or a lamp, which t
 const SCRAP = 1.8;                       // m: what is left of a wall between two ways and shorter than this is not drawn
 const MESH = 1.2, RAILING = 1.3, PANEL = 2; // m. Neither is in the survey: usual heights
 const WIDTH = 2.2;                       // m, the widest net made in one piece
+const asFence = (line) => ({ ...line, f: line.f ?? 'mesh', s: null });
 const PATIENCE = 3000;                   // frames
 const DOOR = 1.5;                        // m around a door without a fence
 const WAY = [1.2, 11];                   // m between two ends of wall with a way in between
@@ -27,13 +30,16 @@ const MADE = {
   blocks: { out: [BLOCKS, [0.235, 0.228, 0.215]], cap: [RENDER, [0.36, 0.355, 0.335]], jut: 0.015, slab: 0.09, post: 'granite' },
   rubble: { out: [BLOCKS, [0.2, 0.19, 0.172]], cap: [RENDER, [0.3, 0.295, 0.275]], jut: 0, slab: 0.05, post: 'granite' },
   ashlar: { out: [BLOCKS, [0.3, 0.295, 0.285]], cap: [RENDER, [0.36, 0.355, 0.34]], jut: 0, slab: 0.05, post: 'tall' },
+  red: { out: [BLOCKS, [0.3, 0.2, 0.17]], cap: [RENDER, [0.13, 0.13, 0.135]], jut: 0.05, slab: 0.05, post: 'granite' }, // the old wall of Backa: red granite with slate on top
   brick: { out: [BRICK, [0.41, 0.315, 0.195]], in: [RENDER, [0.32, 0.31, 0.29]], cap: [RENDER, [0.2, 0.195, 0.18]], jut: 0.06, slab: 0.07 },
   plinth: { out: [RENDER, [0.32, 0.315, 0.3]], cap: [RENDER, [0.3, 0.29, 0.27]], jut: 0.04, slab: 0.06 },
   concrete: { out: [RENDER, [0.4, 0.385, 0.35]], cap: [RENDER, [0.5, 0.48, 0.435]], jut: 0, slab: 0.05 }, // the entrance park of Slottsskogsvallen: pipeline/small_parks.py
   curb: { out: [RENDER, [0.29, 0.28, 0.265]], cap: [RENDER, [0.33, 0.32, 0.305]], jut: 0, slab: 0.05 },
 };
-// Örgryte gamla: posts of sandstone with a round cap; Mariebergs: heavy ones of granite. [x, z, m around, kind]
-const POSTS = [[1823, 966, 120, 'sandstone'], [-2551, 1616, 120, 'tall']];
+// Örgryte gamla: posts of sandstone with a round cap; Mariebergs: heavy ones of granite; Backa: the same with a ball on top. [x, z, m around, kind]
+const POSTS = [[1823, 966, 120, 'sandstone'], [-2551, 1616, 120, 'tall'], [768.3, -4125, 3, 'ball']];
+const POST_SIZE = { sandstone: [0.33, 2.2], ball: [0.3, 2.2], tall: [0.25, 2], granite: [0.2] }; // half the width and the height, m; without a height as high as the wall
+const postsKnown = (x, z) => POSTS.find(([px, pz, r]) => Math.hypot(x - px, z - pz) < r); // beyond the streets, posts stand only there
 const INSIDE_OF_STAMPEN = [1300, -210];  // the render is on this side of its brick wall
 
 export default {
@@ -50,20 +56,28 @@ export default {
     ctx.prepare(like); ctx.prepare(likeMesh(iron));
     const cells = new Map(), cellAt = (x, z) => {
       const i = Math.floor(x / CELL), k = Math.floor(z / CELL), key = `${i},${k}`;
-      if (!cells.has(key)) cells.set(key, { x: (i + 0.5) * CELL, z: (k + 0.5) * CELL, faces: new Faces(), panels: [], slats: [], nets: [], meshes: [], fine: [] });
-      return cells.get(key);
+      if (!cells.has(key)) cells.set(key, { x: (i + 0.5) * CELL, z: (k + 0.5) * CELL, meshes: [], fine: [] });
+      const c = cells.get(key);
+      return c.faces ? c : Object.assign(c, { faces: new Faces(), panels: [], slats: [], nets: [] }); // the second build may come back to a cell of the first
     };
-    let job = null, waited = 0, listed = 0;
+    let job = null, waited = 0, listed = 0, far = null;
+    farCemeteries(ctx).then((places) => { far = places; });
+    ctx.farWallsComing = true;
     ctx.wallsComing = true; // only now: without the files the graves and yards.js must not wait
     ctx.onUpdate(() => {
       if (ctx.wallsComing) {
         // The trunks, lamps, bikes, benches and doors were there first. Not for ever: ?only=... may leave some of them out.
         const there = ctx.lampHeads && ctx.stats.postsMs?.tree !== undefined && ctx.buildings?.entrances && ctx.stats.streetProps;
         if (!job && ++waited < PATIENCE && (!there || !ctx.postsIndexed || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees new things one frame later
-        job ??= build();
+        job ??= build([...data.walls, ...green.walls, ...[...data.fences, ...parks.fences].map(asFence)], [...PORTALS, GARDEN_GATE], roadThrough);
         ctx.spare(() => !(ctx.wallsComing = !job.next().done));
         if (!ctx.wallsComing) job = null;
         return;
+      }
+      if (ctx.farWallsComing && far && !ctx.outskirtsBuilding && ctx.postsIndexed !== false) {
+        if (!ctx.terrain?.drawnAt) far = []; // there is no ground out there
+        job ??= build(far.flatMap((place) => [...place.walls, ...place.fences.map(asFence)]), [], postsKnown, Object.create(ctx, { heightAt: { value: ctx.terrain?.surfaceAt } })); // the ground there as it is drawn
+        ctx.spare(() => !(ctx.farWallsComing = !job.next().done));
       }
       const { x, y, z } = camera.position;
       for (const c of cells.values()) {
@@ -73,17 +87,23 @@ export default {
       }
     });
 
-    function* build() {
-      const solid = [], ends = [], all = [...data.walls, ...green.walls, ...[...data.fences, ...parks.fences].map((f) => ({ ...f, f: f.f ?? 'mesh', s: null }))];
+    /** Is there a road that does not run along the gap? */
+    function roadThrough(x, z, reach, dir) {
+      const road = ctx.nearestRoad(x, z, reach);
+      return road && Math.abs(Math.cos(road.dir - dir)) <= 0.8;
+    }
+
+    function* build(all, gates, wayAt, land = ctx) {
+      const solid = [], ends = [], fresh = [];
       const doors = new Grid(8), e = ctx.buildings?.entrances ?? [];
       for (let i = 0; i < e.length; i += 2) { if (!(i % 4000)) yield; doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR); }
-      const portals = [...PORTALS, GARDEN_GATE].map((p) => ({ ...p, y: Math.max(ctx.heightAt(p.x, p.z), ctx.heightAt(p.x + 1, p.z + 1)) }));
+      const portals = gates.map((p) => ({ ...p, y: Math.max(ctx.heightAt(p.x, p.z), ctx.heightAt(p.x + 1, p.z + 1)) }));
       for (const wall of all) {
         yield;
-        for (const run of runsOf(ctx, wall, portals, doors)) { raise(run, wall, solid); if (wall.s && wall.e) for (const [a, b] of [[0, 1], [run.length - 1, run.length - 2]]) ends.push({ ...run[a], from: run[b], made: wall.s, run }); }
+        for (const run of runsOf(land, wall, portals, doors)) { raise(run, wall, solid); if (wall.s && wall.e) for (const [a, b] of [[0, 1], [run.length - 1, run.length - 2]]) ends.push({ ...run[a], from: run[b], made: wall.s, run }); }
       }
       yield;
-      for (const [a, b] of waysIn(ctx, ends)) for (const e of [a, b]) gatepost(e, solid);
+      for (const [a, b] of waysIn(ends, wayAt)) for (const e of [a, b]) gatepost(e, solid, land);
       for (const p of portals) {
         yield;
         const c = cellAt(p.x, p.z), s = Math.sin(p.rot), k = Math.cos(p.rot);
@@ -98,7 +118,8 @@ export default {
       }
       ctx.posts.push({ kind: 'barrier', items: solid, shade: [], parts: ({ len, r }) => { const a = Math.max(0, len / 2 - r); return [[0, -a, 0, a, r]]; } });
       const bars = railing(THREE), boards = slats(THREE), sheet = net(THREE, PANEL), post = model(THREE, [[cyl(THREE, 0.024, 0.024, 1, 6, 0, 0.5, 0), '#8f9691']]), rail = model(THREE, [[cyl(THREE, 0.018, 0.018, 1, 6, 0, 0, 0).rotateX(Math.PI / 2), '#8f9691']]);
-      for (const c of cells.values()) {
+      for (const c of cells.values()) if (c.faces) fresh.push(c);
+      for (const c of fresh) {
         yield;
         if (c.faces.count) { const mesh = new THREE.Mesh(c.faces.geometry(THREE), stone); mesh.name = 'cemetery-wall'; mesh.castShadow = mesh.receiveShadow = true; c.meshes.push(mesh); }
         const add = (g, material, items, high, name) => {
@@ -133,7 +154,8 @@ export default {
         c.faces = c.panels = c.slats = c.nets = null;
       }
       const long = (kind) => Math.round(solid.reduce((s, r) => s + (r.kind === kind ? r.len : 0), 0));
-      ctx.stats.cemeteryWalls = { wall: long('wall'), fence: long('fence'), pieces: solid.length };
+      const { wall = 0, fence = 0, pieces = 0 } = ctx.stats.cemeteryWalls ?? {};
+      ctx.stats.cemeteryWalls = { wall: wall + long('wall'), fence: fence + long('fence'), pieces: pieces + solid.length };
     }
 
     /** One unbroken stretch: its faces, what stands on it, and what the bike bumps into. */
@@ -152,14 +174,15 @@ export default {
         }
       }
     }
-    function gatepost(e, solid) {
-      const dx = e.x - e.from.x, dz = e.z - e.from.z, l = Math.hypot(dx, dz), kind = POSTS.find(([x, z, r]) => Math.hypot(e.x - x, e.z - z) < r)?.[3] ?? MADE[e.made].post;
+    function gatepost(e, solid, land) {
+      const dx = e.x - e.from.x, dz = e.z - e.from.z, l = Math.hypot(dx, dz), kind = postsKnown(e.x, e.z)?.[3] ?? MADE[e.made].post;
       if (!kind) return;
-      const half = kind === 'sandstone' ? 0.33 : kind === 'tall' ? 0.25 : 0.2, x = e.x + (dx / l) * half * 0.6, z = e.z + (dz / l) * half * 0.6;
-      const y = Math.min(ctx.heightAt(x + 0.3, z), ctx.heightAt(x - 0.3, z), ctx.heightAt(x, z + 0.3), ctx.heightAt(x, z - 0.3)), high = kind === 'sandstone' ? 2.2 : kind === 'tall' ? 2 : Math.max(1.2, Math.min(2.6, e.top - y + 0.25));
+      const half = POST_SIZE[kind][0], x = e.x + (dx / l) * half * 0.6, z = e.z + (dz / l) * half * 0.6;
+      const y = Math.min(land.heightAt(x + 0.3, z), land.heightAt(x - 0.3, z), land.heightAt(x, z + 0.3), land.heightAt(x, z - 0.3)), high = POST_SIZE[kind][1] ?? Math.max(1.2, Math.min(2.6, e.top - y + 0.25));
       const parts = [[box(THREE, 2 * half, high + DEEP, 2 * half, 0, (high - DEEP) / 2, 0), kind === 'sandstone' ? '#a39480' : '#8b8983']];
       if (kind === 'sandstone') parts.push([box(THREE, 2.3 * half, 0.12, 2.3 * half, 0, high, 0), '#998a77'], [new THREE.SphereGeometry(half * 0.98, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, high + 0.05, 0), '#938371']);
-      if (kind === 'tall') parts.push([box(THREE, 2.5 * half, 0.14, 2.5 * half, 0, high + 0.07, 0), '#8b8983']);
+      if (kind === 'ball') parts.push([new THREE.SphereGeometry(half * 0.9, 12, 8).translate(0, high + 0.14 + half * 0.8, 0), '#8b8983']);
+      if (kind === 'tall' || kind === 'ball') parts.push([box(THREE, 2.5 * half, 0.14, 2.5 * half, 0, high + 0.07, 0), '#8b8983']);
       cellAt(x, z).faces.place(model(THREE, parts), { x, y, z, rot: Math.atan2(-dz, dx) }, RENDER);
       solid.push({ x, z, rot: 0, len: 0, r: half, kind: 'post' });
     }
@@ -292,8 +315,8 @@ function finish(ctx, run, wall, half) {
   return out;
 }
 
-/** Pairs of ends with a way in between. */
-function waysIn(ctx, ends) {
+/** Pairs of ends with a way in between. wayAt(x, z, reach, direction from one end to the other): does one lead through there? */
+function waysIn(ends, wayAt) {
   const pairs = [], used = new Set(), list = [];
   for (let i = 0; i < ends.length; i++) for (let k = i + 1; k < ends.length; k++) {
     const a = ends[i], b = ends[k], d = Math.hypot(a.x - b.x, a.z - b.z);
@@ -301,8 +324,7 @@ function waysIn(ctx, ends) {
   }
   for (const [d, a, b] of list.sort((p, q) => p[0] - q[0])) {
     if (used.has(a) || used.has(b)) continue;
-    const road = ctx.nearestRoad((a.x + b.x) / 2, (a.z + b.z) / 2, d / 2);
-    if (!road || Math.abs(Math.cos(road.dir - Math.atan2(b.x - a.x, b.z - a.z))) > 0.8) continue;
+    if (!wayAt((a.x + b.x) / 2, (a.z + b.z) / 2, d / 2, Math.atan2(b.x - a.x, b.z - a.z))) continue;
     used.add(a); used.add(b);
     pairs.push([a, b]);
   }

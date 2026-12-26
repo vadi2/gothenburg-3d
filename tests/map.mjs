@@ -58,8 +58,22 @@ async function riding() {
   check('a drag does not travel', (await state()).open);
   for (let i = 0; i < 12; i++) await page.keyboard.press('-');
   await wait();
-  const edges = [await spot(-3973, -2538), await spot(3759, 4141)];
-  check('zoomed right out, the whole city is centred', Math.abs(edges[0][0] + edges[1][0] - 1000) < 2 && Math.abs(edges[0][1] + edges[1][1] - 700) < 2 && edges[0][1] >= -1, JSON.stringify(edges.map((e) => e.map(Math.round))));
+  // The map goes as far as the real houses do, also those beyond the old edge of the city: x -3973 to 3759, z -2538 to 4141.
+  const reach = await page.evaluate(() => { const { x0, z0, cell, cols, rows } = window.__game.ctx.minimap.engine.reach; return [x0, z0, x0 + cols * cell, z0 + rows * cell]; });
+  const edges = [await spot(reach[0], reach[1]), await spot(reach[2], reach[3])], far = await Promise.all([[-5800, 6500], [-2400, -3800], [5600, -1200], [3900, 5200]].map((p) => spot(...p)));
+  check('zoomed right out, the whole city is centred', Math.abs(edges[0][0] + edges[1][0] - 1000) < 2 && Math.abs(edges[0][1] + edges[1][1] - 700) < 2, JSON.stringify(edges.map((e) => e.map(Math.round))));
+  check('and what was built beyond its old edge is on it', far.every(([x, y]) => x > 0 && x < 1000 && y > 0 && y < 700), JSON.stringify(far.map((p) => p.map(Math.round))));
+  // By their colours, once the tiles are there: plain paper, the river's mouth, the woods of Änggårdsbergen in the city and those east of Delsjön.
+  const colour = (x, z) => page.evaluate(([x, z]) => {
+    const v = window.__game.ctx.minimap.full.view, c = document.querySelector('#map-view canvas'), d = c.width / innerWidth;
+    return [...c.getContext('2d').getImageData((innerWidth / 2 + (x - v.x) * v.px) * d, (innerHeight / 2 + (z - v.z) * v.px) * d, 1, 1).data].slice(0, 3);
+  }, [x, z]);
+  const is = { paper: ([r, g, b]) => r === 201 && g === 197 && b === 188, water: ([r, , b]) => b > r + 40, wood: ([r, g, b]) => g > r + 8 && g > b + 25, land: ([r, g, b]) => r > g && g > b && r > 225 };
+  for (const [name, x, z, what] of [['nothing real stands', -5600, -4800, 'paper'], ['the river meets the sea', -4600, 2100, 'water'], ['there is a wood in the city', -300, 3500, 'wood'], ['there is one beyond it', -500, 4500, 'wood'], ['there are homes far out', -5300, 5400, 'land']]) {
+    let c;
+    for (let i = 0; i < 60 && !is[what](c = await colour(x, z)); i++) await wait(500);
+    check(`where ${name} the map shows ${what}`, is[what](c), c.join());
+  }
   await page.keyboard.press('Escape'); await wait();
   check('Escape closes it', !(await state()).open);
 
@@ -72,6 +86,35 @@ async function riding() {
   await page.mouse.click(...p); await wait();
   b = await state();
   check('a click rides there', !b.open && b.mode === 'ride' && Math.hypot(b.x - AVENYN[0], b.z - AVENYN[1]) < 30, `${b.x.toFixed()},${b.z.toFixed()}`);
+
+  // Streets beyond the old edge that only the picture of the land around knows (T50): one with no real street near, and one with a real one 65 to 140 m away, to which the bike went at first.
+  const outer = await page.evaluate(() => {
+    const { minimap: { engine }, nearestRoad } = window.__game.ctx, found = [null, null], { x0, z0, cell, cols, far } = engine.reach;
+    for (let x = -5800; x < 5800; x += 50) for (let z = -5000; z < 6300; z += 50) {
+      const hit = engine.nearestFar(x, z, 20), d = hit && (nearestRoad(hit.x, hit.z, 420)?.dist ?? 999);
+      if (!hit || far[Math.floor((hit.z - z0) / cell) * cols + Math.floor((hit.x - x0) / cell)] > 2) continue; // not where the map fades out
+      if (d > 420) found[0] ??= [hit.x, hit.z];
+      if (d > 65 && d < 140) found[1] ??= [hit.x, hit.z];
+    }
+    return found;
+  });
+  check('there are streets beyond the old edge to ride to', outer.every(Boolean), JSON.stringify(outer));
+  for (const to of outer.filter(Boolean)) {
+    await page.waitForFunction(() => !window.__game.ctx.covered && window.__game.ctx.mode === 'ride');
+    await page.keyboard.press('m');
+    await page.evaluate(([x, z]) => { const { view } = window.__game.ctx.minimap.full; view.x = x; view.z = z; view.px = 0.6; }, to);
+    await page.mouse.move(501, 351); await wait();
+    check('there the map says that one can ride too', /^Ride/.test((await state()).tip), (await state()).tip);
+    // A click while an earlier landing is still being prepared is lost: click until the bike is there.
+    const there = () => page.evaluate(([x, z]) => { const { x: a, z: b } = window.__game.player.position; return Math.hypot(a - x, b - z) < 40; }, to);
+    for (let i = 0; i < 20 && !await there(); i++) {
+      if (!(await state()).open) await page.keyboard.press('m');
+      await page.evaluate(([x, z]) => { const { view } = window.__game.ctx.minimap.full; view.x = x; view.z = z; view.px = 0.6; }, to);
+      await wait(); await page.mouse.click(500, 350); await wait(1000);
+    }
+    b = await state();
+    check('and a click rides there', !b.open && await there(), `${b.x.toFixed()},${b.z.toFixed()} for ${to.map(Math.round)}`);
+  }
 
   // After dark the map turns dark, so it does not outshine the street.
   const light = () => page.evaluate(() => {
