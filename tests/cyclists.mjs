@@ -521,7 +521,7 @@ try {
     }
     return { all, out };
   });
-  check('drivers know where cycle paths cross their street', known.all > 2000 && known.out.length <= 12, `${known.out.length} of ${known.all} they do not, at most 12: ${JSON.stringify(known.out.slice(0, 12))}`); // 2: at the very end of a street. 291 places before
+  check('drivers know where cycle paths cross their street', known.all > 2000 && known.out.length <= 12, `${known.out.length} of ${known.all} they do not, at most 12: ${JSON.stringify(known.out.slice(0, 12))}`); // counts every lane and piece. 0 of 5000; 1062 before the drivers looked for cycle paths
   check('no errors', !errors.length, errors.join('\n'));
 } catch (e) { console.error(e); failed++; }
 await city?.close();
