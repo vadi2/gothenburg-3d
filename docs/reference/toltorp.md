@@ -67,6 +67,9 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
   painted there lie about where the game puts its own along the map's aisles. A shed of the map at (1844,4037) stands in neither photo, and is gone. What the court is for is not known: no net or goal is seen.
 - **The water reservoir** (1093,3676), off the photos of 2017 and 2021: round, 24 m across, a low cone of grey sheet, no windows. The colour of its wall is a guess: from above
   only a strip of it shows. Its height (5.6 m) is one too. Look: `src/buildings/districts/toltorp-reservoir.js`.
+- **The gardens in the north of the eastern half** (x 1000 to 1420, z 3256 to 3700, less the slabs), traced by eye off the photo of 2021 (`pipeline/toltorp-east-yards.json`): 65 drives and forecourts, 54 patios,
+  terraces and garden paths, 4 pools, 44 hedges, 31 walls and 4 fences, among them the long wall and the terraces of the houses round the pool towards the road, and the white walls of three houses in a row at
+  (1300,3510) to (1375,3525). Under trees and in the houses' shadows more is missing. All walls are 0.8 m high, a guess.
 - **The gardens of the western half** (x 0 to 1000, less Guldheden and Änggården), and those beyond the southern edge down to z 4570, traced by eye off the photo of 2021 (`pipeline/toltorp-yards.json`, laid by `pipeline/toltorp_yards.py`): 160 walls, 269 fences,
   244 hedges, 342 pieces of asphalt (drives and yards), 335 of slabs, 15 pools. Between the stores of the southern rows ten yards are slabs all over in the photo; in the other bays the path along the store is a guess, they lie in the shade. Good to about a metre. Under trees and in the shade of houses there may be more. Toltorpsskolan's
   schoolyard and the sand of its playground are in `pipeline/asphalt_yards.py`, its caged ball court of green turf (912,4131) in `pipeline/pitches.py`.
