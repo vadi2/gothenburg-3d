@@ -1,0 +1,25 @@
+# Mölndal beyond every survey and photo
+
+x from 4000 east, z from 5400 south (T64). The free aerial photos end at z 4745, the city's height survey well before that. What is known here comes from maps alone, so a house here is right in place, outline and mostly in kind, and made up in its looks.
+All of it is built by `pipeline/mapped_places.py` from one short file for each place, `pipeline/mapped/<place>.json`: how to add one is written at the top of the script. Other sessions can use it for their part of Mölndal.
+
+| place | x, z | houses |
+|---|---|---|
+| `glasberget` | 4000 to 5000, 5425 to 6110: Glasberget, Ryet, the works by Grevedämmet | 305, of which 117 garages and sheds |
+
+## From open data
+- **Outlines**: Overture Maps (OpenStreetMap, sheds mostly from satellite pictures). Under 12 m2 left out.
+- **Storeys**: `building:levels` in OpenStreetMap where it is there; **the street of a house** from its address.
+- **Streets, footpaths, car parks, playgrounds, pitches, the land of works, schools and preschools**: OpenStreetMap.
+- **Trees outside the woods**: canopy heights from space by Meta and the World Resources Institute, as in the rest of the city. They miss trees below about 4 m, so gardens have fewer trees than in reality.
+- The ground: one height every 48 m, from a satellite, as `outskirts.js` draws it.
+
+## Made up, by lot from the place of each house
+- **All colours, materials and roofs**, and the height of a storey (2.75 m). Where the map has no number of storeys: one or two for a villa, two for flats. The flats of one street are alike.
+- Doors: on the wall towards the street of the address, a second one to the garden. Paths and drives go from there to the street the shortest way clear of all houses; a third of them are of gravel.
+- Hedges, as `build_outskirts.py` makes them up closer to the city.
+- A narrow outline longer than 17 m is taken for a row of garages. On a slope it goes down in steps.
+- Halls on industrial land: 4.4 to 6.4 m high, with tarmac for 16 m around them.
+- At each preschool one playground, in the widest open spot of its yard.
+- How many cars stand in the car parks.
+- A house whose uphill wall would drown in the slope is higher.
