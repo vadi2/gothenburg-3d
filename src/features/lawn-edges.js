@@ -48,7 +48,7 @@ export default {
     const indexing = (function* () {
       let n = 0;
       for (const a of landuse) {
-        if (!LAWNS.has(a.c) || a.yard === 4) continue; // 4: scrub on a building site, pipeline/building_sites.py
+        if (!LAWNS.has(a.c) || a.yard === 4 || a.yard === 24) continue; // scrub on a building site or in a railway yard, pipeline/building_sites.py and rail_yards.py
         for (const flat of a.r) {
           const p = flatToXZArray(flat);
           if (Math.hypot(p[0], p[1]) < TOWN - 200) continue;

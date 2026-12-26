@@ -10,7 +10,7 @@ boxes (`src/features/outskirts.js`). They are 108 houses of their own now: `pipe
   shadow falls on level asphalt, less so on the slope and where it falls on another house.
 - The hotel tower: 21 storeys, by what is published about it; that makes 71 m. Its walls: tall narrow strips of glass and of sheet, from dark copper to bare metal.
 - The long office by the street (K21): green roof, white plant rooms, solar panels along the eastern edge.
-- What the ground is: asphalt everywhere between the halls (`YARDS` in `pipeline/asphalt_yards.py`), except the garden round the villa at (2938, 4264).
+- What the ground is: asphalt everywhere between the halls (`YARDS` in `pipeline/asphalt_yards.py`), except the garden round the villa at (2938, 4264) and the lawns in `pipeline/front_lawns.py`.
 
 **No house there** on the photo, so the boxes are gone (`GONE` in `outskirts.js`): (2987, 4175), (2644, 4192), (3137, 4378), (2585, 4381), (3000, 4396), (3053, 4401). From (2965, 4522) to (3008, 4520) there is a
 footbridge over the street, not a house.
