@@ -13,4 +13,4 @@ x 1000 to 1440, z -5152 to -4440, between the square (T72's) and the motorway. B
 - **By the motorway:** a tall office, a deck for cars of 79 by 34 m, a second one further south, garages in long rows.
 
 ## Guesses
-All walls: no photo of them was at hand that could be used. Doors, windows and the balconies' colours. What stands on the playgrounds. How high the walls of the decks are; the level of their roofs is the survey's.
+All walls: no photo of them was at hand that could be used. Doors, windows and the balconies' colours. What stands on the playgrounds. How high the walls of the decks are; the level of their roofs is the survey's, but for the one below the wood (1343, -5022) and the great one (1272, -4722): they stand 3 m and 0.8 m higher here, as the game's ground, a point to 48 m, would bury them.
