@@ -161,6 +161,7 @@ COTTAGE = 14  # m2, as in src/yards/allotments.js: smaller ones are sheds
 PRESCHOOL = 2.5  # m from the outline of its yard: there the game puts a fence of its own
 TERMINAL = shapely.box(-2300, -775, -1250, -600)  # m east and north: the ferries' quays at Masthuggskajen, whose fences are of steel though the huts beside them look like homes on the map
 LEFT_OUT = shapely.union_all([
+    shapely.LineString([(977.8, -3196), (982.5, -3192.2), (994.2, -3189.7), (998.8, -3212.4)]).union(shapely.LineString([(977.8, -3196), (978.6, -3199.9)])).buffer(0.3),  # the railing of a parking deck: src/features/landmarks/forselius-deck.js
     # Gamlestaden: gates to the nursery's yard and to its small pen, where the survey has none; a long table; and rows of bays that the game has a little nearer to a fence
     shapely.MultiPoint([(2457.5, 2982.5), (2454, 2992.5)]).buffer(1.6), shapely.LineString([(2753.4, 2761), (2753.4, 2780)]).buffer(1),
     shapely.union_all([shapely.LineString(p) for p in ([(2733, 2709.4), (2751.8, 2711.2)], [(2561.2, 2747.3), (2558.2, 2733)], [(2134.4, 2741.4), (2137.6, 2741.4)], [(2793.8, 2849), (2791.8, 2836)], [(2854, 2875.6), (2864.4, 2873.4)], [(2880, 2839), (2882.4, 2839)], [(2601, 2992), (2603.8, 2992)], [(2668, 2920.4), (2681, 2916.2)])]).buffer(2.7),
