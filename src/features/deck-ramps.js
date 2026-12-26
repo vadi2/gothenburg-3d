@@ -1,7 +1,8 @@
-// The ramps up to the parking decks of Högsbohöjd, on Riksdalersgatan and Marklandsgatan and by the hospital in Högsbotorp, in Krokslätt and on Fredrikskulle: src/features/landmarks/ draws the decks, here the ground rises at the way in, so that bikes and people get up too.
+// The ramps up to the parking decks of Högsbohöjd, on Riksdalersgatan and Marklandsgatan and by the hospital in Högsbotorp, in Krokslätt, on Fredrikskulle and by Doktor Forselius backe: src/features/landmarks/ draws the decks, here the ground rises at the way in, so that bikes and people get up too.
 import * as hospital from './landmarks/hospital-deck.js';
 import { RAILS } from './landmarks/krokslatt-deck.js';
 import { OUT as FREDRIKS_OUT, WAY_IN as FREDRIKS_IN } from './landmarks/fredrikskulle-deck.js';
+import { OUT as FORSELIUS_OUT, WAY_IN as FORSELIUS_IN } from './landmarks/forselius-deck.js';
 import { OUT, WAY_IN } from './landmarks/marklands-deck.js';
 import { LONG, RAMP } from './landmarks/riksdaler-deck.js';
 
@@ -13,6 +14,7 @@ const RAMPS = [
   { a: WAY_IN[0], b: WAY_IN[1], long: OUT },
   { a: hospital.WAY_IN[0], b: hospital.WAY_IN[1], long: hospital.OUT },
   { a: FREDRIKS_IN[0], b: FREDRIKS_IN[1], long: FREDRIKS_OUT },
+  { a: FORSELIUS_IN[0], b: FORSELIUS_IN[1], long: FORSELIUS_OUT },
 ];
 
 export default {

@@ -19,7 +19,7 @@ GONE = [
     (-12056, -27034),  # a café's tables
     (-13758, -26207), (385, -19131),  # stand about 5 m from there: in MISSING
     (853, -18064), (-2498, -23604),  # a small square with bicycle stands at Raketgatan; bushes behind a shed at Medicinaregatan
-    (9912, -32012),  # an open yard behind a wall at Doktor Forselius backe
+    (9912, -32012),  # the parking deck by Doktor Forselius backe: in MISSING with the outline of its railing
     (202, -21638),  # where Guldhedsskolan's new hall stands
     (6585, -32195),  # three open bays by the garages, Doktor Forselius Backe
 ]
@@ -34,7 +34,7 @@ MISSING = [
     (61, "service", [-9948,-27165,-9806,-27267,-9855,-27335,-9997,-27233]),  # in the walled yard of the Botanical Garden
     (21, "garages", [1694,-18001,1696,-18005,1799,-17949,1867,-18072,1803,-18079,1802,-18088,1792,-18089,1810,-18274,1747,-18281,1741,-18211,1643,-18029]),  # garage under a planted roof, Raketgatan
     (44, "hospital", [-4171,-26754,-4298,-26658,-4251,-26595,-4184,-26646,-4088,-26519,-3910,-26654,-4009,-26785,-4047,-26756,-4082,-26802,-4162,-26742]),  # behind the hospital, under a pale roof
-    (52, "service", [-4301,-21811,-4533,-21988,-4584,-21921,-4352,-21743]),  # by Zoologen, dark roof with skylights
+    (32, "parking", [9778,-31960,9825,-31922,9942,-31897,9988,-32124,9840,-32127,9806,-32121,9800,-32075,9786,-31999]),  # parking deck by Doktor Forselius backe, src/features/landmarks/forselius-deck.js
     (32, "parking", [5552,-31108,5519,-31075,5501,-31094,5362,-30957,5484,-30833,5656,-31003]),  # parking deck at Dr Weltzins gata
     (68, "school", [1455,-21813,1503,-21837,1529,-21783,1616,-21827,1523,-22013,1439,-21971,1491,-21866,1441,-21841]),  # pavilion with white roof strips
     (65, "school", [1474,-21776,1431,-21862,1143,-21720,1186,-21633]),  # pavilion by the football pitch
@@ -48,7 +48,6 @@ MISSING = [
     (26, "garage", [-12161,-32738,-12175,-32828,-12219,-32821,-12209,-32759,-12215,-32758,-12211,-32731]),
     (34, "garages", [1352,-22844,1334,-22941,1145,-22905,1164,-22808]),  # garage south of the pitch
     (40, "service", [-17227,-34998,-17271,-34852,-17155,-34817,-17112,-34963]),  # hall under white canvas
-    (26, "service", [-9411,-28920,-9403,-28870,-9398,-28871,-9373,-28714,-9313,-28724,-9358,-28998,-9417,-28988,-9406,-28921]),  # long shed in the wood
     (39, "service", [-17225,-35000,-17110,-34966,-17067,-35110,-17182,-35145]),  # the other hall under white canvas
     (24, "parking", [1974,-29370,1846,-29205,2026,-29193,2020,-29092,2221,-29353]),  # terrace at Syster Estrids gata
     (26, "parking", [2052,-29472,2231,-29460,2226,-29358,2288,-29439,2125,-29566]),  # terrace at Syster Estrids gata
