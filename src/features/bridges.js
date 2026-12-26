@@ -44,6 +44,7 @@ import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
 import { footEdge, footLegs, isFootbridge } from '../bridges/footbridge.js';
 import { floorAt, inPool, poolStreet, shutAt } from '../bridges/own-floors.js';
 import { drawPiers, planPiers } from '../bridges/piers.js';
+import { HUT_RING, drawTankerJetty } from '../bridges/harbour-mouth.js';
 import { drawPontoons, planPontoons } from '../bridges/pontoons.js';
 import { drawPlankDecks, drawPlankEdge, planksAt } from '../bridges/plank-shore.js';
 import { BEAM_RING, KERB_ITEMS, bar, boulders, drawSlipway, drawStones, stonesAt } from '../bridges/slipway.js';
@@ -176,6 +177,8 @@ export default {
     points.catenary_mast?.push(...masts.flatMap((p) => [Math.round(p.x * 10), Math.round(-p.z * 10)])); // catenary.js hangs the tram wires from them
     drawPlatforms(platforms, structure, posts, (x, z) => inWater(x, z) && !deckAt(x, z));
     drawPiers(piers, structure, piles, inWater, (x, z, self) => platforms.at(x, z, self) ?? deckAt(x, z)?.y ?? null);
+    const tankers = platforms.at(HUT_RING[0], HUT_RING[1]);
+    if (tankers !== null) { drawTankerJetty(structure, tankers, pileFoot(ground(HUT_RING[0], HUT_RING[1]))); ctx.addCollider(HUT_RING, 'building'); }
     const pontoons = planPontoons(outlines, shore, ground);
     drawPontoons(pontoons, structure, piles, ground);
     for (const g of list) {
