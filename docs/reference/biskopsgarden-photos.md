@@ -1,6 +1,6 @@
 # Biskopsgården and Länsmansgården from the street
 
-For T48. [biskopsgarden.md](biskopsgarden.md) reads the district from the air and has no photo from the street. Here are twelve, from the city's and the city museum's report of 2020, photographed in March and April 2019
+For T48. [biskopsgarden.md](biskopsgarden.md) reads the district from the air and has no photo from the street. Here are twelve, from the city's and the city museum's report of 2020, for which the work was done in March and April 2019, so probably the photos too (a)
 ([biskopsgarden-pm] in [photos.md](photos.md), pages 10 to 12). (p) = seen on a photo, (o) = on the aerial photo of 2025, (w) = written, (a) = assumed.
 **The main thing: much of what the game draws as white or cream plaster is brick or yellow** (looked at in Standard on 713d4f77; rows 112 to 116 of [worst-first.md](worst-first.md)). Rimfrostgatan's houses are brick there, but far too pale.
 

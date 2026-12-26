@@ -5,12 +5,13 @@ For T39. Source: the city museum's report of April 2020 ([kungsladugard-report] 
 The looks are in `src/buildings/districts/egnahem.js` and `sandarna.js`; what those files call "not known" is answered here as far as the photos go.
 In Standard on 713d4f77 the street, the trees, Sundhagsgatan's brown and yellow villas and Svaleboplatsen's cream-yellow blocks are right; the largest differences are rows 108 to 111 of [worst-first.md](worst-first.md).
 
-## Kungsladugårdsgatan's row houses (ten rows, -2384,2668 to -2216,2873)
+## Kungsladugårdsgatan's row houses (13 rows)
+West side -2384,2668 to -2243,2936, east side -2269,2774 to -2216,2873: ten rows, one box each in the game. Three more in the north-east, -2344,2634 to -2291,2732, are separate homes there, each with its colour.
 
-- **Every home has its own colour, not every row** (p14, p30). Along one row: light blue, white with dark red windows, blue, grey-beige with an orange door, light blue, yellow, turquoise, pinkish white, black. In the sun the light blue is `#7da5c9`; in the shade blue-green `#5b707d` and pinkish `#7f8191`, both bluish from the sky.
+- **Every home has its own colour, not every row** (p14, p30). In one photo from the street: light blue, grey-beige with an orange door, blue, white with dark red windows. In another, from the gardens: pale blue-grey, yellow, turquoise, pinkish white, black. In the sun the light blue is `#7da5c9`; in the shade blue-green `#5b707d` and pinkish `#7f8191`, both bluish from the sky.
 - Most homes are clad in wide, level slabs, some in upright boards, side by side in the same row (p).
 - Two floors under red tiles. **Between homes a strip of red-painted sheet runs up the roof, and a red chimney stands on each home**; small red dormers and roof windows, not on all (p).
-- Two windows for each home and floor (p). Steps with iron railings, front gardens behind low black iron fences, hedges (p).
+- Towards the street two windows upstairs, one window and the door below; towards the gardens two upstairs (p14, p30). Steps with iron railings, front gardens behind low black iron fences, hedges (p).
 - From the houses outwards: front garden, pavement of asphalt with a row of young trees in it, a cycle track, the roadway (p30, w).
 - The big gardens lie at the back (w).
 
@@ -26,7 +27,7 @@ In Standard on 713d4f77 the street, the trees, Sundhagsgatan's brown and yellow 
 | House, x,z | What it is |
 |---|---|
 | The shop house, -2087,3058 (p20, p36) | 1940s (w). Two floors, yellow boards above, a low roof that looks flat, white balconies, shop windows below |
-| The house that closes the street, -2123,3111 (p) | After a new plan of 2008; four floors over a raised foot (w). Pale yellow plaster, the foot of grey stone, a low gable; tall pines in front (p) |
+| The house that closes the street, -2123,3111 (p20, p40) | After a new plan of 2008; four floors over a raised foot (w). Pale yellow plaster, the foot of grey stone, a low gable; tall pines in front (p) |
 
 ## Skytteskogen (twelve houses round a lawn, middle -2014,2900)
 
@@ -36,7 +37,7 @@ In Standard on 713d4f77 the street, the trees, Sundhagsgatan's brown and yellow 
 
 ## The villas
 
-- **Sundhagsgatan, twelve houses of 1962 (-2108,2669 to -2146,2861)** (p20): end walls of yellow brick, red on some; long balconies with lying boards, **white on some, brown on others**; one roof edge of green copper; low garden walls of brick along the pavement. The green copper roofs of Lundgrens close the street to the south.
+- **Sundhagsgatan, twelve houses of 1962 (-2108,2669 to -2146,2861)** (p20, p40): end walls of yellow brick, red on some; long balconies with lying boards, **white on some, brown on others**; one roof edge of green copper; low garden walls of brick along the pavement. The green copper roofs of Lundgrens close the street to the south.
 - **West of the rows** (p32): upright boards in red, brown, ochre, white, and dark brown with red corner boards; steep roofs of orange-red tiles, half-round windows in the gables, rough stone walls, white fences.
 - **Klintens trappor (-2455,2832)** (p32): a stair of rough stone between low curved walls, with a lamp.
 

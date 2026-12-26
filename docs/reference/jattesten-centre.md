@@ -24,7 +24,7 @@ Built in 1954 with boilers, shops and a hall for meetings under one roof; a draf
   a ramp, and three white flagpoles. A big dark yew hides the middle. At the south end a small flat-roofed porch: a white frame round a panel of the same brick and a glazed steel door (brick, plaster, steel and glass, w). The brick of the gable stands on a pale plastered foot, near a man's height (a), as the ground falls.
 - Yard side: a long low part under **pale red ribbed sheet**, open under the roof edge at the south, like a loading dock (air, and seen from the side).
 
-*Game* until 26 December (built since by #1851, as are the shops, the garages and the slabs below; missing: the pointed windows, the terrace with its stair, the flagpoles): a low hipped roof in dark red over the whole outline, yard side included; dark wine-red brick with white-framed windows all alike, on two sides doors with steps of their own; no dormer, gable, terrace, stair or flagpole. The chimney looks thinner (a), its head a low cap.
+*Game* until 26 December (built since by #1851, as are the shops, the garages and the slabs below; missing: the pointed windows, the terrace with its stair, the white porch, the flagpoles; the garages' doors are grey and brown by lot): a low hipped roof in dark red over the whole outline, yard side included; dark wine-red brick with white-framed windows all alike, on two sides doors with steps of their own; no dormer, gable, terrace, stair or flagpole. The chimney looks thinner (a), its head a low cap.
 A small green shed stands in front of the northern shop. Cinematic (same place and hour) is the same house; only the roof tiles are a little more orange in the sun, and daisies stand in the grass.
 
 ## The older shops (-3693,-1251) and the garages
