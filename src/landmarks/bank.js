@@ -2,6 +2,7 @@
 //   bank: { shelf, slope, reach } = round the ring a level strip of `shelf` metres, then turf that falls `slope` metres a metre until it meets the hill; it ends
 //     `reach` metres from the ring in any case, so choose that large enough,
 //   flight: { from: [x, z] on the edge, to: [x, z] at the foot, half: [[as far as so many metres from the edge, width / 2], ...], line: [[metres from the edge, height], ...] } = steps down through it,
+//   ramps: [{ from, to, half, line }] = more ways down of the same kind; a flight or a ramp may also lead down from a terrace without a bank,
 //   walks: [{ from, to, half }] = paths over the turf, in the same way: the model lays them, and nothing grows there.
 import { pointInRing } from '../core/geo.js';
 
@@ -41,9 +42,11 @@ const turfAt = ({ ring, y, bank }, x, z) => y - bank.slope * Math.max(0, reach(x
 export function deckHeight(deck, x, z, h) {
   if (h >= deck.y) return h;
   if (pointInRing(x, z, deck.ring)) return deck.y;
+  for (const way of [deck.flight, ...(deck.ramps ?? [])]) {
+    const d = onFlight(way, x, z);
+    if (d >= 0) return Math.max(h, deck.y + along(way.line, d));
+  }
   if (!deck.bank) return h;
-  const d = onFlight(deck.flight, x, z);
-  if (d >= 0) return Math.max(h, deck.y + along(deck.flight.line, d));
   return Math.max(h, turfAt(deck, x, z));
 }
 

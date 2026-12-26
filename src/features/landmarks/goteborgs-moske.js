@@ -1,175 +1,254 @@
-// Göteborgs moské below Ramberget, Björn Sahlqvist, 2011: a square prayer hall with cut corners and windows in them under a round dome, a second house
-// north of it between two long walls of grey stone, joined by glass, and a square minaret of white concrete, 26 m high.
-// Plan, roofs and dome: the city's aerial photos of 2021 and 2025. The east wall with its letters, the minaret and the fence: a photo from the
-// road (2023). Two square volumes, the cut corners, the slats before the windows and the gilt crescent: GP's review (2011). The windows of the
-// hall: photos of its inside. Heights: shadows, measured against the minaret's.
-// Guesses: the stone of the hall (no photo shows it: the same as in the east), the rise of the dome, the posts under the hall's four roof
-// corners, the front to the yard behind its posts, and everything on the north side.
+// Göteborgs moské below Ramberget, Björn Sahlqvist, 2011: a square prayer hall of pale plaster under a flat dome on an eight-sided drum, a second house
+// north of it between two long walls of slate, joined by a front of concrete and glass, and a square minaret of concrete, 26 m high.
+// Known from four photos of 26 December 2026, taken by the project's owner from the road, the lawn and the pavement: the hall's sides towards the lawn and the
+// yard with their windows, cornice, corner frames and porch; drum, dome and finials; the front to the yard, its glass end and the slate wall with its letters;
+// the minaret, the terrace, steps, railings and the fence. Their measures come from the same photos: where each was taken was worked out from what stands in
+// both them and the city's aerial photos of 2019 to 2025 (plan, roofs), which leaves some 10 cm on the house, up to 30 on the ground.
+// The floor's height above the pavement: the city's height model. The windows of the hall from inside: photos.
+// Still guesses: everything on the west and the north side (the west like the east, the north side's porch, the annex), the rooms, and the plants.
 import { paint } from '../../core/landmark-kit.js';
-import { ROOM, UNLIT, at, beam, curtain, edges, posts, rect, wall } from './facade.js';
-import { DOWN, UP, along, range } from './boards.js';
+import { UNLIT, at, edges, rect, wall } from './facade.js';
+import { DOWN, UP, along, board, field, ledge, moved, range } from './boards.js';
 import { capitals } from './stroke-letters.js';
+import { C, CONCRETE, DARK, FENCES, FRONT, GLOW, GREEN, GROUND, GX, GZ, H, PALE, SILL, SOLIDS, W, ZINC, finial, outside, rod, square } from './goteborgs-moske-yard.js';
 
-const STONE = paint('#b4b7b6', 'granite'), WHITE = paint('#dcdcd6', 0), ROOF = paint('#c9c8c2', 0), SHEET = paint('#8596a1', 'copper'), RIM = paint('#9aa8b1', 0), LATTICE = paint('#3a3735', 0), SLATS = paint('#8a6a48', 'wood');
-const STEEL = paint('#eceeee', 0), SHADE = paint('#4d5153', 0), ZINC = paint('#9ba1a3', 0), GLASS = paint('#4f7f96', 'pane'), GOLD = paint('#d9a93e', 'gold'), SLABS = paint('#a5a29d', 'paving');
-/** World metres (east, north) as metres from the middle of the hall. */
-const C = [-1364.1, 816.65], W = (x, y) => [x - C[0], C[1] - y];
-/** The hall's own axes: `u` runs east-north-east, `v` south-south-east. */
-const H = (u, v) => [0.794 * u + 0.608 * v, 0.794 * v - 0.608 * u];
-const HALF = 13.65, CUT = 8, EAVES = 9, WALLS = 7.3, BOX = 6.8, ANNEX = 3.4;
+const PLASTER = paint('#dcddd0', 0), SLATE = paint('#4b4e53', 'granite'), ROOF = paint('#c0c0bb', 0), FASCIA = paint('#4d5357', 0), CORNICE = paint('#a0a39f', 0), GAP = paint('#4a4c4b', 0), PLINTH = paint('#8f8b82', 0);
+const SLATS = paint('#4a3524', 0), DOOR = paint('#8a5a30', 'wood'), SHEET = paint('#7a848c', 0), SEAM = paint('#59636b', 0), PANEL = paint('#bfc3c4', 0), JOINT = paint('#8d9294', 0), STEEL = paint('#a9adaf', 0), SHADE = paint('#1f2123', 0), GLASS = paint('#4f7f96', 'pane'), LAMP = paint('#ffe08a', 'smooth'), INSIDE = paint('#8f7742', 'paneLit');
+const HALF = 13.28, TOP = 7.85, NORTH_ROOF = 6.7, WALLS = 6.1, ANNEX = 3.4;
 const SQUARE = [H(-HALF, -HALF), H(HALF, -HALF), H(HALF, HALF), H(-HALF, HALF)];
-const K = HALF - CUT, HALL = [[-K, -HALF], [K, -HALF], [HALF, -K], [HALF, K], [K, HALF], [-K, HALF], [-HALF, K], [-HALF, -K]].map((c) => H(...c));
-const WEST = [W(-1363.6, 833.4), W(-1363.2, 833.4), W(-1363.2, 865.2), W(-1363.6, 865.2)], EAST = [W(-1336, 841), W(-1335.6, 841), W(-1335.6, 865.2), W(-1336, 865.2)];
-const NORTH = [W(-1363.2, 833.6), W(-1361.3, 835.6), W(-1354.7, 829.4), W(-1339.6, 841), W(-1336, 841), W(-1336, 859.3), W(-1363.2, 859.3)];
+/** The four sides, each as a board seen from outside, 0 in its middle: [normal along u, v, does a framed corner stand at its left, its right]. Only the north corner, inside the second house, has none. */
+const SIDES = [[1, 0, true, false], [0, 1, true, true], [-1, 0, true, true], [0, -1, false, true]].map(([u, v, left, right]) => ({ u, v, left, right, P: board(H(u * HALF, v * HALF), H(v, -u), H(u, v)) }));
+const [EAST_SIDE, LAWN_SIDE] = SIDES;
+/** Frames of concrete stand PROUD of the plaster. A corner: as wide as FRAME, its opening from the post to WIDE; two storeys with a slab between. */
+const PROUD = 0.05, FRAME = 3.6, POSTS = 0.52, WIDE = 3.07, [SLAB0, SLAB1, HEAD, CROWN] = [2.92, 3.43, 6.05, 6.56];
+/** The middle of a side: windows as [from, to] across, in each storey [from, to] up. */
+const MIDDLE = 3.45, ACROSS = [[-2.95, -2.03], [-1.45, 1.45], [2.03, 2.95]], STOREYS = [[0.05, 3], [3.45, 5.95]], BAY = 1.7;
+/** The porch at the entrance: how far it stands out, and along the side from the lawn's end to the link: pillar, way in, pillar, window, wall. */
+const PORCH = { out: 16.35, from: 1.75, soffit: 3.05, top: 3.5, parts: [[1.75, 0.9], [-1.85, -2.5], [-3.3, FRONT]] };
+const WEST = [W(-1363.6, 833.4), W(-1363.2, 833.4), W(-1363.2, 865.2), W(-1363.6, 865.2)], BACK = W(0, 859.3)[1], EAST = rect(GX - 0.4, GX, -48.5, GZ + 0.05);
+const NORTH = [H(HALF, FRONT), H(33.4, FRONT), [GX - 0.2, GZ], [GX - 0.2, BACK], [0.9, BACK], [0.9, -17.4]];
 const LOW = [W(-1358, 859.3), W(-1340, 859.3), W(-1340, 864.3), W(-1358, 864.3)];
-const STRIPS = [[-1363.2, -1359.7, 839.4], [-1339.2, -1336, 841]].map(([x0, x1, y0]) => { const [a, z1] = W(x0, y0), [b, z0] = W(x1, 864.6); return rect(a, b, z0, z1); });
-/** Flat canopies on two posts: [wall of the hall, metres out]. */
-const CANOPIES = [[0, 2.5], [2, 2.5], [4, 1.3]].map(([i, d]) => { const P = along(edges(HALL)[i]), t = edges(HALL)[i].len / 2, on = (u, q) => { const v = P(t + u, 0, q); return [v[0], v[2]]; }; return { ring: [on(-2.9, 0), on(2.9, 0), on(2.9, d), on(-2.9, d)], posts: [on(-2.75, d - 0.15), on(2.75, d - 0.15)] }; });
-const M = W(-1339.2, 834.2), SIDE = 3.1, TOP = 26;
-const LEGS = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [M[0] + a * (SIDE / 2 - 0.27), M[1] + b * (SIDE / 2 - 0.27)]);
-const FENCE = [[[-1327.6, 868], [-1330.1, 831.5]], [[-1332.9, 827.1], [-1340.2, 818.6], [-1365.2, 791.6]]].map((run) => run.map((v) => W(...v)));
-const strip = ([a, b], w = 0.08) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(-(b[1] - a[1]) / l) * w, ((b[0] - a[0]) / l) * w]; return [[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]]; };
-const square = ([x, z], h) => rect(x - h, x + h, z - h, z + h);
-const pairs = (run) => run.slice(1).map((b, i) => [run[i], b]);
+const NORTH_PORCH = [H(-2.9, -HALF), H(2.9, -HALF), H(2.9, -HALF - 2.5), H(-2.9, -HALF - 2.5)], NORTH_POSTS = [H(-2.75, -HALF - 2.35), H(2.75, -HALF - 2.35)];
+const box = (u0, u1, v0, v1) => [H(u0, v0), H(u1, v0), H(u1, v1), H(u0, v1)];
 
 export default [
-  { name: 'Göteborgs moské', at: [-1364, -817], also: [[-1351, -844], [-1349, -862]], gone: [[-1373, -828]], origin: [C[0], -C[1]], heading: 0, door: H(HALF + 3, 0), fine: true, build, tall: TOP,
-    solids: [...LEGS.map((v) => square(v, 0.27)), WEST, EAST, NORTH, LOW, ...STRIPS], fences: [...FENCE.flatMap(pairs).map((s) => strip(s)), ...CANOPIES.flatMap((c) => c.posts).map((v) => square(v, 0.08))] },
+  { name: 'Göteborgs moské', at: [-1364, -817], also: [[-1351, -844], [-1349, -862]], gone: [[-1373, -828]], origin: [C[0], -C[1]], heading: 0, door: H(PORCH.out + 0.8, -0.5), fine: true, build, tall: 26,
+    // The floor lies 2.5 m above the sea and a metre above the pavement; the game's land is no lower than 2 m, so here it is a little higher.
+    sea: 2.7, deck: GROUND,
+    solids: [...SOLIDS, WEST, EAST, NORTH, LOW, box(-MIDDLE, MIDDLE, HALF, HALF + BAY), box(HALF, PORCH.out, PORCH.from - 0.2, PORCH.from), ...PORCH.parts.map(([a, b]) => box(PORCH.out - 0.4, PORCH.out, b, a))],
+    fences: [...FENCES, ...NORTH_POSTS.map((v) => square(v, 0.08))] },
 ];
 
-const up = ([x, z], y) => [x, y, z];
-
 function build(p, f, drop) {
-  const foot = -drop - 0.5;
+  const foot = Math.min(-1.2, -drop - 0.5);
   hall(p, f, foot);
+  porch(p, f);
+  drum(p, f);
   north(p, f, foot);
-  minaret(p, f);
-  yard(p, f);
+  slate(p, f, foot);
+  outside(p, f, foot);
 }
 
-/** Windows behind a grid of slats, in two storeys: a wide one between two narrow ones. */
-function group(p, f, e, g, door) {
-  for (const [t, w] of [[-2.55, 1], [0, 3.4], [2.55, 1]]) for (const [y, h] of [[0.25, 2.65], [3.5, 2.4]]) {
-    const low = y < 1, opens = door && low && w > 2, sill = low ? Math.max(opens ? 0.05 : y, g + (opens ? 0.05 : 0.15)) : y;
-    f.window(...at(e, e.len / 2 + t), ...e.n, sill, w, y + h - sill, { frame: SLATS, bar: SLATS, fw: 0.09, out: 0.04, depth: 0.22, bars: [Math.round(w / 0.5) - 1, opens ? 1 : 4], thick: 0.05, lit: 0.6 });
+/** The rectangle t0..t1, y0..y1 on a board, without the holes [t0, t1, y0, y1] in it. */
+function sheet(f, P, hex, t0, t1, y0, y1, holes, d = 0) {
+  const ys = [...new Set([y0, y1, ...holes.flatMap((h) => [h[2], h[3]])])].filter((y) => y >= y0 && y <= y1).sort((a, b) => a - b);
+  for (let i = 1; i < ys.length; i++) {
+    const [a, b] = [ys[i - 1], ys[i]];
+    let t = t0;
+    for (const [h0, h1] of holes.filter((h) => h[2] <= a && h[3] >= b).sort((g, h) => g[0] - h[0])) { if (h0 > t) field(f, P, hex, t, h0, a, b, d); t = Math.max(t, h1); }
+    if (t < t1) field(f, P, hex, t, t1, a, b, d);
   }
+}
+/** The four faces of an opening, from the front `d` to `deep` behind it. */
+function reveal(f, P, hex, [t0, t1, y0, y1], d, deep) {
+  for (const [t, s] of [[t0, 1], [t1, -1]]) f.quad(hex, P(t, y0, d), P(t, y1, d), P(t, y1, d - deep), P(t, y0, d - deep), P.u.map((v) => v * s));
+  for (const [y, n] of [[y0, UP], [y1, DOWN]]) f.quad(hex, P(t0, y, d), P(t1, y, d), P(t1, y, d - deep), P(t0, y, d - deep), n);
+}
+/** The outer edges of a frame that stands out from the wall. */
+function rim(f, P, hex, t0, t1, y1, d) {
+  for (const [t, s] of [[t0, -1], [t1, 1]]) f.quad(hex, P(t, 0, 0), P(t, 0, d), P(t, y1, d), P(t, y1, 0), P.u.map((v) => v * s));
+  f.quad(hex, P(t0, y1, 0), P(t1, y1, 0), P(t1, y1, d), P(t0, y1, d), UP);
+}
+/** Warm glass behind a wooden lattice of small squares. */
+function lattice(f, P, [t0, t1, y0, y1], d, { cell = 0.23, middle = false, glass = GLOW } = {}) {
+  const n = f.fine, m = Math.max(2, Math.round((t1 - t0) / cell)), k = Math.max(2, Math.round((y1 - y0) / (cell * 1.08))), w = 0.026;
+  field(f, P, glass, t0, t1, y0, y1, d - 0.12);
+  for (const i of range(m + 1)) { const t = t0 + ((t1 - t0) * i) / m, a = Math.max(t0, t - w), b = Math.min(t1, t + w); field(n, P, SLATS, a, b, y0, y1, d); for (const [q, s] of [[a, -1], [b, 1]]) if (q > t0 && q < t1) n.quad(SLATS, P(q, y0, d), P(q, y1, d), P(q, y1, d - 0.07), P(q, y0, d - 0.07), P.u.map((v) => v * s)); }
+  for (const i of range(k + 1)) { const y = y0 + ((y1 - y0) * i) / k; field(n, P, SLATS, t0, t1, Math.max(y0, y - w), Math.min(y1, y + w), d + 0.004); }
+  if (middle) ledge(n, P, DARK, (t0 + t1) / 2 - 0.05, (t0 + t1) / 2 + 0.05, y0, y1, d + 0.03, d - 0.1);
 }
 
 function hall(p, f, foot) {
-  edges(HALL).forEach((e, i) => {
-    wall(f, e, foot, EAVES, STONE);
-    const m = at(e, e.len / 2, 1), g = p.ground(...m);
-    if (i % 2) { // a cut corner: a window on each floor
-      if (i === 1) return; // the north house begins here
-      for (const [y, h] of [[Math.max(0.2, g + 0.15), 2.8], [3.5, 2.8]]) f.window(...at(e, e.len / 2), ...e.n, y, 2.9, h, { frame: SLATS, bar: SLATS, fw: 0.09, out: 0.04, depth: 0.22, bars: [5, 4], thick: 0.05, lit: 0.6 });
-      return;
+  const n = f.fine, frames = (s) => [...(s.left ? [[-HALF, FRAME - HALF, 0, CROWN]] : []), ...(s.right ? [[HALF - FRAME, HALF, 0, CROWN]] : [])];
+  for (const s of SIDES) {
+    const { P } = s, bay = s === LAWN_SIDE;
+    sheet(f, P, PLASTER, -HALF, HALF, 0, TOP, [...frames(s), [-MIDDLE, MIDDLE, 0, bay ? CROWN + 0.05 : CROWN - 0.05]]);
+    for (const [t0, t1] of frames(s)) {
+      const left = t0 < 0, hole = left ? [t0 + POSTS, t0 + WIDE] : [t1 - WIDE, t1 - POSTS];
+      const [a, b] = left ? [t0 - PROUD, t1] : [t0, t1 + PROUD];
+      sheet(f, P, CONCRETE, a, b, 0, CROWN, [[...hole, 0, SLAB0], [...hole, SLAB1, HEAD]], PROUD); rim(f, P, CONCRETE, a, b, CROWN, PROUD);
     }
-    group(p, f, e, g, i === 2);
-  });
-  for (const { ring, posts: two } of CANOPIES) {
-    p.prism(ring, 3.1, 3.32, WHITE, ROOF);
-    for (const [x, z] of two) { const b = p.ground(x, z) - 0.3; p.box(0.16, 3.1 - b, 0.16, WHITE, x, (3.1 + b) / 2, z); }
+    middle(f, s, bay ? BAY : PROUD, bay);
   }
-  f.band(HALL, foot, 0.35, 0.05, ZINC);
-  // The roof stays square: three of its corners stand on posts in front of the cut ones, the fourth reaches over the north house.
-  p.prism(p.grow(SQUARE, 0.12), EAVES, EAVES + 0.45, WHITE, ROOF);
-  for (const [i, [a, b]] of [[-1, -1], [1, -1], [1, 1], [-1, 1]].entries()) {
-    const [x, z] = H(a * (HALF - 0.25), b * (HALF - 0.25)), g = p.ground(x, z) - 0.4;
-    if (i !== 1) p.cyl(0.24, 0.24, EAVES - g, 12, WHITE, x, (EAVES + g) / 2, z);
-  }
-  const top = EAVES + 0.45, R = 9.85, drum = range(8).map((i) => { const a = ((i + 0.5) * Math.PI) / 4, q = R / Math.cos(Math.PI / 8); return H(Math.cos(a) * q, Math.sin(a) * q); });
-  f.walls(drum, top, top + 1.7, WHITE);
-  for (const e of edges(drum)) for (const t of [-2.4, 0, 2.4]) f.window(...at(e, e.len / 2 + t), ...e.n, top + 0.65, 0.7, 0.7, { frame: WHITE, fw: 0.05, out: 0.02, depth: 0.15, bars: [0, 0], lit: 0.7 });
-  p.prism(p.grow(drum, 0.2), top + 1.7, top + 1.9, RIM, RIM);
-  const y = top + 1.9, r = 7.5, rise = 5.5, arc = range(13).map((i) => { const a = (i / 12) * (Math.PI / 2); return [r * Math.cos(a), rise * Math.sin(a)]; });
-  p.lathe(arc, 32, SHEET, 0, y, 0);
-  for (const i of range(32)) { const a = (i * Math.PI) / 16, q = ([d, h]) => [Math.cos(a) * d, y + h + 0.03, Math.sin(a) * d]; for (const j of range(5)) beam(p, q(arc[j * 2]), q(arc[j * 2 + 2]), 0.07, RIM); }
-  p.cyl(0.05, 0.09, 1.5, 8, GOLD, 0, y + rise + 0.6, 0); p.ball(0.2, GOLD, 0, y + rise + 0.75, 0);
-  const cy = y + rise + 1.85, horn = (a) => [Math.cos(a) * 0.52, cy + Math.sin(a) * 0.52, 0]; // the crescent, open to the top
-  for (const i of range(12)) { const w = (k) => 0.02 + 0.09 * Math.sin((k / 12) * Math.PI), a = (k) => Math.PI * 0.7 + (k / 12) * Math.PI * 1.6; p.limb(horn(a(i)), horn(a(i + 1)), w(i), w(i + 1), GOLD, 6); }
+  f.band(SQUARE, foot, 0, 0.09, PLINTH);
+  for (const [u, v] of [[1, 1], [-1, 1], [-1, -1]]) corner(f, u, v);
+  // Three pale bands, each further out than the one below, with a dark gap between, and a thin roof edge.
+  p.prism(SQUARE, TOP, 8.35, GAP, GAP);
+  f.band(SQUARE, 7.85, 8.03, 0.09, CORNICE); f.band(SQUARE, 8.09, 8.27, 0.2, CORNICE);
+  p.prism(p.grow(SQUARE, 0.32), 8.33, 8.54, FASCIA, ROOF); f.band(p.grow(SQUARE, 0.32), 8.5, 8.57, 0.03, SILL);
+  const P = LAWN_SIDE.P; // a pipe along the wall and down, and the flat canopy of the side nobody has a photo of
+  rod(n, P(MIDDLE, 3.2, 0.03), P(HALF - FRAME - 0.35, 3.2, 0.03), 0.022, CONCRETE); rod(n, P(HALF - FRAME - 0.35, -0.3, 0.05), P(HALF - FRAME - 0.35, 3.2, 0.05), 0.05, CONCRETE);
+  p.prism(NORTH_PORCH, 3.05, 3.4, CONCRETE, ROOF);
+  for (const v of NORTH_POSTS) { const b = p.ground(...v) - 0.3; p.box(0.16, 3.05 - b, 0.16, CONCRETE, v[0], (3.05 + b) / 2, v[1]); }
 }
 
+/** Three windows in two storeys in a frame of concrete, `d` out from the wall; as a bay it has sides and a flat roof of its own. */
+function middle(f, s, d, bay) {
+  const { P } = s, entrance = s === EAST_SIDE, wide = bay ? MIDDLE + 0.08 : MIDDLE, holes = ACROSS.flatMap(([a, b]) => STOREYS.map(([y0, y1]) => [a, b, y0, y1]));
+  sheet(f, P, CONCRETE, -wide, wide, 0, CROWN, holes, d);
+  for (const h of holes) {
+    reveal(f, P, CONCRETE, h, d, 0.34);
+    if (entrance && h[2] < 1 && h[1] - h[0] > 2) doors(f, moved(P, d - 0.3), h); else lattice(f, moved(P, d - 0.3), h, 0);
+    if (h[2] > 1) ledge(f.fine, P, SILL, h[0] - 0.03, h[1] + 0.03, h[2] - 0.05, h[2], d + 0.05, d - 0.3);
+  }
+  if (!bay) { rim(f, P, CONCRETE, -wide, wide, CROWN, d); return; }
+  for (const k of [-1, 1]) { // the bay's sides: a post in front, plaster behind it, the beam between the storeys and the roof
+    const side = board([P(k * wide, 0, 0)[0], P(k * wide, 0, 0)[2]], [P.n[0], P.n[2]], [P.u[0] * k, P.u[2] * k]);
+    field(f, side, CONCRETE, d - 0.38, d, 0, CROWN); field(f, side, PLASTER, 0, d - 0.38, 0, CROWN); ledge(f, side, CONCRETE, 0, d - 0.38, 2.95, 3.45, 0.03);
+  }
+  const q = (t, o, y) => P(t, y, o), w = wide + 0.1; // its flat roof
+  ledge(f, P, FASCIA, -w, w, CROWN, CROWN + 0.16, d + 0.1); f.quad(ROOF, q(-w, 0, CROWN + 0.165), q(w, 0, CROWN + 0.165), q(w, d + 0.1, CROWN + 0.165), q(-w, d + 0.1, CROWN + 0.165), UP);
+  const from = P(0, 0, 0), to = P(0, 0, d); // down to the ground, as deep as the hall's own plinth
+  f.block(from[0], from[2], P.n[0], P.n[2], 2 * wide + 0.12, -1.2, 0, Math.hypot(to[0] - from[0], to[2] - from[2]) + 0.05, PLINTH);
+}
+
+/** The way in: doors and side lights of the same lattice, the right-hand leaf open. */
+function doors(f, P, [t0, t1, y0, y1]) {
+  const head = 2.45, n = f.fine;
+  lattice(f, P, [t0, t1, head, y1], 0); lattice(f, P, [t0, -0.75, y0, head], 0); lattice(f, P, [1.05, t1, y0, head], 0);
+  lattice(f, P, [-0.62, 0.18, y0, head], 0.03, { cell: 0.2 });
+  field(f, P, UNLIT, 0.2, 1.05, y0, head, -0.1);
+  for (const [a, b] of [[-0.75, -0.62], [0.16, 0.24], [0.98, 1.05]]) ledge(n, P, DOOR, a, b, y0, head, 0.06, -0.1);
+  ledge(n, P, DOOR, t0, t1, head - 0.06, head + 0.06, 0.07, -0.1);
+}
+
+/** A cut corner behind its frame: the free post, the slab between the storeys, and the lattice across it, `IN` behind the front. */
+function corner(f, su, sv) {
+  const e = HALF + PROUD, IN = 0.4, Q = (a, b, y) => { const [x, z] = H(su * (e - a), sv * (e - b)); return [x, y, z]; }, a = WIDE + PROUD;
+  const plate = (y, way) => { const r = [Q(0, 0, y), Q(a, 0, y), Q(a, IN, y), Q(IN, a, y), Q(0, a, y)]; f.quad(CONCRETE, r[0], r[1], r[2], r[3], way); f.tri(CONCRETE, r[0], r[3], r[4], way); };
+  plate(0, UP); plate(SLAB0, DOWN); plate(SLAB1, UP); plate(HEAD, DOWN);
+  const face = (hex, g, h, y0, y1, dir) => f.quad(hex, Q(...g, y0), Q(...h, y0), Q(...h, y1), Q(...g, y1), dir), [ux, uz] = H(su, 0), [vx, vz] = H(0, sv), post = POSTS + PROUD;
+  for (const [y0, y1] of [[0, SLAB0], [SLAB1, HEAD]]) {
+    face(CONCRETE, [post, 0], [post, post], y0, y1, [-ux, 0, -uz]); face(CONCRETE, [0, post], [post, post], y0, y1, [-vx, 0, -vz]); // the back of the post
+    face(PALE, [a, 0], [a, IN], y0, y1, [ux, 0, uz]); face(PALE, [0, a], [IN, a], y0, y1, [vx, 0, vz]);
+  }
+  // Seen from outside the lattice runs from left to right: which end is left depends on the corner.
+  const [l, r] = su * sv > 0 ? [Q(IN, a, 0), Q(a, IN, 0)] : [Q(a, IN, 0), Q(IN, a, 0)], len = Math.hypot(r[0] - l[0], r[2] - l[2]), [nx, nz] = H(su * Math.SQRT1_2, sv * Math.SQRT1_2);
+  const P = board([l[0], l[2]], [(r[0] - l[0]) / len, (r[2] - l[2]) / len], [nx, nz]);
+  lattice(f, P, [0, len, 0.02, SLAB0], 0, { cell: 0.25, middle: true }); lattice(f, P, [0, len, SLAB1 + 0.02, HEAD], 0, { cell: 0.25, middle: true });
+}
+
+/** The porch: a flat roof on two pillars and a piece of wall, closed towards the lawn by a lattice. */
+function porch(p, f) {
+  const { out, from, soffit, top, parts } = PORCH, front = board(H(out, 0), H(0, -1), H(1, 0)), south = board(H(HALF, from), H(1, 0), H(0, 1)), n = f.fine;
+  p.prism(box(HALF, out, FRONT, from), soffit, top - 0.06, CONCRETE, ROOF); f.band(box(HALF, out, FRONT, from), top - 0.09, top, 0.05, SILL);
+  for (const [a, b] of parts) p.prism(box(out - 0.4, out, b, a), -0.02, soffit, b === FRONT ? PLASTER : CONCRETE, ROOF);
+  lattice(f, moved(south, -0.12), [0.05, out - HALF - 0.4, 0.05, soffit], 0); lattice(f, board(H(HALF, from - 0.3), H(-1, 0), H(0, -1)), [-(out - HALF - 0.4), -0.05, 0.05, soffit], 0);
+  ledge(n, front, SHADE, 4 - 0.33, 4 + 0.33, 1.52, 2.15, 0.03); // the plaque
+  for (const [t, y] of [[-0.2, 1.05], [2.3, 1.05]]) ledge(n, front, SHADE, t, t + 0.09, y, y + 0.36, 0.05);
+  for (const t of [-0.1, 0.6, 1.4, 2.85]) { const a = front(t, soffit - 0.01, -1.1); n.quad(LAMP, [a[0] - 0.09, a[1], a[2] - 0.09], [a[0] + 0.09, a[1], a[2] - 0.09], [a[0] + 0.09, a[1], a[2] + 0.09], [a[0] - 0.09, a[1], a[2] + 0.09], DOWN); }
+  n.drain({ a: H(out, from), b: H(out, FRONT), n: H(1, 0), len: from - FRONT }, from - FRONT - 0.15, 0, top - 0.05, { out: 0.02, hex: ZINC });
+}
+
+function drum(p, f) {
+  const n = f.fine, y0 = 9.6, eave = 10.85, R = 9.75, ring = range(8).map((i) => { const a = ((i + 0.5) * Math.PI) / 4, q = R / Math.cos(Math.PI / 8); return H(Math.cos(a) * q, Math.sin(a) * q); });
+  f.walls(ring, y0, eave, PANEL);
+  // The hall's own roof rises a little from the cornice to the foot of the drum.
+  range(8).forEach((i) => {
+    const a = ring[i], b = ring[(i + 1) % 8], q = ((i + 1) * Math.PI) / 4, lip = HALF + 0.3, P = ([x, z], y) => [x, y, z], part = (g) => H(...[Math.cos(g), Math.sin(g)].map((v) => (Math.abs(v) > 0.8 ? Math.sign(v) * lip : v * 1.02 * lip)));
+    const [c, d] = [part(q - Math.PI / 8), part(q + Math.PI / 8)];
+    f.quad(ROOF, P(a, y0), P(b, y0), P(d, 8.54), P(c, 8.54), UP);
+    if (i % 2 === 0) f.tri(ROOF, P(c, 8.54), P(d, 8.54), P(H(Math.sign(Math.cos(q)) * lip, Math.sign(Math.sin(q)) * lip), 8.54), UP);
+  });
+  edges(ring).forEach((e) => {
+    const P = along(e), axis = Math.max(Math.abs(e.n[0] * 0.794 - e.n[1] * 0.608), Math.abs(e.n[0] * 0.608 + e.n[1] * 0.794)) > 0.9, many = axis ? 5 : 4, pitch = axis ? 1.54 : 1.68; // five windows towards the hall's sides, four between
+    for (const i of range(many)) f.window(...at(e, e.len / 2 + (i - (many - 1) / 2) * pitch), ...e.n, 10.08, 0.45, 0.45, { frame: SEAM, fw: 0.04, out: 0.015, depth: 0.12, bars: [0, 0], glass: INSIDE });
+    for (const i of range(15)) { const t = (e.len * (i + 1)) / 16; field(n, P, JOINT, t - 0.012, t + 0.012, y0, eave, 0.012); }
+  });
+  p.prism(p.grow(ring, 0.16), eave, eave + 0.3, FASCIA, SHEET);
+  const spring = 11.45, r = 7.55, rise = 4.25, skirt = range(8).map((i) => { const a = ((i + 0.5) * Math.PI) / 4; return H(Math.cos(a) * r * 1.02, Math.sin(a) * r * 1.02); });
+  f.slope(p.grow(ring, 0.16), skirt, eave + 0.3, spring, SHEET);
+  // The dome: part of a ball, rather flat, of sheet metal in courses, with sixteen ribs from the rim to the top.
+  const N = 14, BALL = (r * r + rise * rise) / (2 * rise), SIDES32 = 32, arc = range(N + 1).map((i) => { const a = (1 - i / N) * Math.asin(r / BALL); return [BALL * Math.sin(a), BALL * Math.cos(a) - BALL + rise]; }), on = (a, [d, h], o = 0) => { const [x, z] = H(Math.cos(a) * (d + o), Math.sin(a) * (d + o)); return [x, spring + h + o, z]; };
+  p.lathe(arc, SIDES32, SHEET, 0, spring, 0);
+  for (const i of range(16)) for (const j of range(N - 1)) { const a = (i * Math.PI) / 8; rod(n, on(a, arc[j], 0.01), on(a, arc[j + 1], 0.01), 0.05, SEAM); }
+  for (const j of range(N - 2)) for (const i of range(SIDES32)) { // the joints of the courses, and staggered ones across them
+    const a = (i * Math.PI * 2) / SIDES32, b = ((i + 1) * Math.PI * 2) / SIDES32, q = arc[j + 1], lift = [q[0] * 0.995, q[1] + 0.028];
+    n.quad(SEAM, on(a, q, 0.012), on(b, q, 0.012), on(b, lift, 0.012), on(a, lift, 0.012), [0, 1, 0]);
+    if (j < N - 5) for (const h of j % 2 ? [0.5] : [0.02]) { const c = a + (b - a) * h, w = 0.012 / q[0]; n.quad(SEAM, on(c - w, q, 0.014), on(c + w, q, 0.014), on(c + w, arc[j + 2], 0.014), on(c - w, arc[j + 2], 0.014), [0, 1, 0]); }
+  }
+  finial(p, [0, 0], spring + rise - 0.03, H(0, 1), DARK);
+}
+
+/** The second house: its front of concrete posts and beams with large panes, the glass end beside the slate wall, and what nobody sees from the road. */
 function north(p, f, foot) {
-  for (const r of [WEST, EAST]) {
-    f.walls(r, foot, WALLS, STONE);
-    p.prism(p.grow(r, 0.08), WALLS, WALLS + 0.28, WHITE, WHITE);
+  const n = f.fine, E = edges(NORTH), front = board(H(HALF, FRONT), H(1, 0), H(0, 1)), end = 33.4 - HALF, top = NORTH_ROOF - 0.35;
+  p.prism(NORTH, top, NORTH_ROOF, CONCRETE, ROOF); f.band(NORTH, NORTH_ROOF - 0.06, NORTH_ROOF + 0.03, 0.06, SILL);
+  const bays = [[0.62, 3.99], [4.51, 8.03], [8.47, 11.82], [12.42, 15.67], [16.27, 19.5]], holes = bays.flatMap(([a, b]) => [[a, b, 0.02, 2.97], [a, b, 3.52, 5.95]]);
+  sheet(f, front, CONCRETE, 0, end, foot, top, holes);
+  for (const h of holes) {
+    const [a, b, y0, y1] = h, P = moved(front, -0.3), way = h[2] < 1 && a > 8 && a < 9;
+    reveal(f, front, CONCRETE, h, 0, 0.42);
+    field(f, P, INSIDE, a, b, y0, y1, -0.05);
+    if (!way) { ledge(n, P, DARK, (a + b) / 2 - 0.03, (a + b) / 2 + 0.03, y0, y1, 0.02, -0.05); ledge(n, front, SILL, a, b, y0, y0 + 0.05, 0.05, -0.3); }
+    for (const [t0, t1, v0, v1] of [[a, b, y1 - 0.06, y1], [a, b, y0, y0 + 0.07], [a, a + 0.05, y0, y1], [b - 0.05, b, y0, y1]]) field(n, P, DARK, t0, t1, v0, v1, -0.02);
+    for (const i of range(3)) lamp(n, P, a + ((b - a) * (i + 0.6)) / 3.2, y1 - 0.42 - (i % 2) * 0.16);
+    if (way) { // the glass doors, with a flat canopy of glass on brackets
+      field(n, P, DARK, a, b, 2.3, 2.42, 0); for (const t of [0.9, 1.72, 2.54]) field(n, P, DARK, a + t - 0.05, a + t + 0.05, y0, 2.3, 0.01); field(n, P, DARK, a + 0.9, a + 2.54, y0, 0.25, 0.005);
+      for (const wayUp of [UP, DOWN]) n.quad(GLASS, front(a - 0.1, 2.95, 0), front(b + 0.1, 2.95, 0), front(b + 0.1, 2.75, 1.5), front(a - 0.1, 2.75, 1.5), wayUp);
+      for (const t of [a + 0.1, (a + b) / 2, b - 0.1]) rod(n, front(t, 2.9, 0), front(t, 2.7, 1.5), 0.06, DARK); rod(n, front(a - 0.1, 2.73, 1.5), front(b + 0.1, 2.73, 1.5), 0.07, DARK);
+    }
   }
-  f.band(EAST, foot, p.ground(...EAST[1]) + 0.35, 0.05, WHITE);
-  const E = edges(NORTH);
-  p.prism(NORTH, BOX - 0.35, BOX, WHITE, ROOF);
-  // Towards the yard: glass in two storeys, with white posts in front.
-  for (const i of [2, 3]) { wall(f, E[i], foot, 0.15, ZINC); curtain(f, E[i], 0.15, BOX - 0.35, 3.15, 1.4, [UNLIT, ROOM], WHITE, { solid: 0.12, seed: 5 + i }); posts(f, E[i], 0.15, BOX - 0.35, 2.8, 0.16, 0.14, WHITE); }
-  // The passage between the houses: glass at both ends, a flat roof as high as the north house's.
-  p.prism([HALL[1], HALL[2], NORTH[2], NORTH[1], NORTH[0]], BOX - 0.35, BOX, WHITE, ROOF);
-  for (const [a, b, n] of [[HALL[2], NORTH[2], [0, 1]], [NORTH[0], HALL[1], [-0.49, -0.87]]]) {
-    const e = { a, b, n, len: Math.hypot(b[0] - a[0], b[1] - a[1]) };
-    wall(f, e, foot, 0.15, ZINC); curtain(f, e, 0.15, BOX - 0.35, 3.15, 1.4, [UNLIT, ROOM], WHITE, { solid: 0.12, seed: 9 });
-  }
-  const back = E[5]; // between the two walls, over the annex
-  wall(f, back, foot, BOX - 0.35, WHITE);
-  for (const t of range(6)) f.window(...at(back, 5.6 + t * 3.2), ...back.n, 4, 1.8, 1.3, { frame: ZINC, fw: 0.06, out: 0.03, depth: 0.15, bars: [1, 0], lit: 0.5 });
-  // Strips of glass roof just inside the long walls, as far as the walls go.
-  for (const [i, ring] of STRIPS.entries()) {
-    const [[a, z0], , [b, z1]] = ring, y = BOX + 0.2;
-    f.walls(ring, BOX - 0.35, y, WHITE);
-    f.quad(GLASS, [a, y + 0.02, z0], [b, y + 0.02, z0], [b, y + 0.02, z1], [a, y + 0.02, z1], UP);
-    for (const k of range(16)) p.box(b - a, 0.07, 0.07, WHITE, (a + b) / 2, y + 0.04, z0 + ((z1 - z0) * k) / 15);
-    const [, zn] = W(0, 859.3), end = { a: [a, z0], b: [b, z0], len: b - a, n: [0, -1] }, inner = i === 0 ? { a: [b, z0], b: [b, zn], n: [1, 0] } : { a: [a, z0], b: [a, zn], n: [-1, 0] };
-    wall(f, end, foot, BOX - 0.35, WHITE); wall(f, inner, foot, BOX - 0.35, WHITE);
-    f.window(...at(end, end.len / 2), ...end.n, Math.max(0.05, p.ground(...at(end, end.len / 2, 0.5)) + 0.05), 1.8, 2.3, { frame: ZINC, fw: 0.07, out: 0.03, depth: 0.15, bars: [1, 0], lit: 0.7 });
+  gable(p, f, foot);
+  for (const e of [E[3]]) { // to the north, over the annex
+    wall(f, e, foot, top, CONCRETE);
+    for (const t of range(6)) f.window(...at(e, 5.6 + t * 3.2), ...e.n, 4, 1.8, 1.3, { frame: ZINC, fw: 0.06, out: 0.03, depth: 0.15, bars: [1, 0], lit: 0.5 });
   }
   const low = edges(LOW);
-  for (const e of low) wall(f, e, foot, ANNEX, WHITE);
-  p.prism(p.grow(LOW, 0.1), ANNEX, ANNEX + 0.2, WHITE, ROOF);
-  const front = low.find((e) => e.n[1] < -0.5);
-  for (const t of range(5)) f.window(...at(front, 2.6 + t * 3.2), ...front.n, 1, 1.8, 1.4, { frame: ZINC, fw: 0.06, out: 0.03, depth: 0.15, bars: [1, 0], lit: 0.5 });
-  // GÖTEBORGS MOSKÉ in steel on the east wall, read from the road.
-  const side = edges(EAST).find((e) => e.n[0] > 0.5), P = along(side), s = Math.sign(side.a[1] - side.b[1]), mid = s > 0 ? 5.65 : side.len - 5.65;
-  for (const [d, hex, o] of [[0.03, SHADE, 0.05], [0.12, STEEL, 0]]) capitals(f.fine, (u, v, q) => P(mid + s * (u + o), 5.2 - o + v, q), 'GÖTEBORGS MOSKÉ', 0.095, d, hex);
+  for (const e of low) wall(f, e, foot, ANNEX, CONCRETE);
+  p.prism(p.grow(LOW, 0.1), ANNEX, ANNEX + 0.2, CONCRETE, ROOF);
+  const back = low.find((e) => e.n[1] < -0.5);
+  for (const t of range(5)) f.window(...at(back, 2.6 + t * 3.2), ...back.n, 1, 1.8, 1.4, { frame: ZINC, fw: 0.06, out: 0.03, depth: 0.15, bars: [1, 0], lit: 0.5 });
+}
+/** An oblong ceiling lamp behind a pane, seen from below. */
+const lamp = (n, P, t, y) => n.quad(LAMP, P(t - 0.36, y, -0.045), P(t + 0.26, y, -0.045), P(t + 0.42, y + 0.12, -0.045), P(t - 0.14, y + 0.12, -0.045), P.n);
+
+/** The end of the passage behind the slate wall: greenish glass with a pointed top between two posts, and the glass roof that runs north from it. */
+function gable(p, f, foot) {
+  const n = f.fine, P = board([0, GZ], [1, 0], [0, 1]), [a, b, c] = [24.17, 26.25, 26.9], ridge = [25.5, 7.74], left = [a, 6.5], right = [GX - 0.02, 6.82], y0 = -48.2;
+  p.block(23.6, a, foot, 6.3, GZ - 0.5, GZ + 0.18, CONCRETE); p.block(b, c, foot, 6.45, GZ - 0.5, GZ + 0.18, CONCRETE);
+  field(f, P, GREEN, a, b, 0, 6.4); f.quad(GREEN, P(a, 6.4), P(right[0], 6.4), P(...right), P(...ridge), P.n); f.tri(GREEN, P(a, 6.4), P(...ridge), P(...left), P.n);
+  for (const y of [6.32, 5.58, 4.66, 2.24]) field(n, P, DARK, a, b, y - 0.035, y + 0.035, 0.02);
+  for (const [q, r] of [[left, ridge], [ridge, right]]) rod(n, P(...q, 0.02), P(...r, 0.02), 0.08, DARK);
+  for (const t of [a + 0.03, 24.62, 25.97, b - 0.03]) field(n, P, DARK, t - 0.045, t + 0.045, 0, t > a + 0.1 && t < b - 0.1 ? 2.24 : 6.4, 0.025); field(n, P, DARK, 24.62, 25.97, 0, 0.3, 0.02);
+  for (const [t, y] of [[25.1, 4.9], [25.4, 3]]) lamp(n, P, t, y);
+  const far = BACK - 5; // the glass roof, with its bars
+  for (const [[x0, h0], [x1, h1]] of [[left, ridge], [ridge, right]]) {
+    f.quad(GLASS, [x0, h0, GZ], [x1, h1, GZ], [x1, h1, far], [x0, h0, far], UP);
+    for (const k of range(17)) { const z = GZ + ((far - GZ) * k) / 16; rod(n, [x0, h0 + 0.02, z], [x1, h1 + 0.02, z], 0.05, DARK); }
+  }
+  p.block(a - 0.15, a + 0.02, 6.3, 6.5, far, GZ, CONCRETE); p.block(a, GX - 0.3, foot, 6.4, far, BACK, CONCRETE); f.tri(CONCRETE, [a, 6.4, far], [GX, 6.4, far], [ridge[0], ridge[1], far], [0, 0, -1]);
+  // The strip along the west wall, as far as the aerial photos tell.
+  const [s0, s1] = [0.9, 4.4], g0 = -22.8; p.block(s0, s1, NORTH_ROOF, NORTH_ROOF + 0.35, y0, g0, CONCRETE); p.block(s0, s1, foot, NORTH_ROOF, y0, BACK, CONCRETE);
+  f.quad(GLASS, [s0 + 0.1, NORTH_ROOF + 0.37, g0 - 0.1], [s1 - 0.1, NORTH_ROOF + 0.37, g0 - 0.1], [s1 - 0.1, NORTH_ROOF + 0.37, y0 + 0.1], [s0 + 0.1, NORTH_ROOF + 0.37, y0 + 0.1], UP);
 }
 
-/** Four white posts tied by beams, open below and at the top, with a dark lattice in between. */
-function minaret(p, f) {
-  const [x, z] = M, h = SIDE / 2, sides = edges(rect(x - h, x + h, z - h, z + h)), g = p.ground(x, z) - 0.4;
-  for (const [a, b] of LEGS) p.box(0.54, TOP - g, 0.54, WHITE, a, (TOP + g) / 2, b);
-  const tie = (y0, y1) => { for (const s of [-1, 1]) { p.box(SIDE - 1.08, y1 - y0, 0.44, WHITE, x, (y0 + y1) / 2, z + s * (h - 0.27)); p.box(0.44, y1 - y0, SIDE - 1.08, WHITE, x + s * (h - 0.27), (y0 + y1) / 2, z); } };
-  tie(3.3, 3.8); tie(6.3, 7); tie(22.6, 23.1); tie(TOP - 0.55, TOP);
-  p.box(SIDE - 0.2, 0.12, SIDE - 0.2, WHITE, x, TOP - 0.5, z);
-  for (const e of sides) {
-    const P = along(e), t0 = 0.54, t1 = SIDE - 0.54, n = f.fine;
-    for (const i of range(6)) { const t = t0 + ((t1 - t0) * (i + 0.5)) / 6; for (const d of [-0.2, -0.27]) n.quad(LATTICE, P(t - 0.03, 7, d), P(t + 0.03, 7, d), P(t + 0.03, 22.6, d), P(t - 0.03, 22.6, d), d < -0.25 ? P.n.map((v) => -v) : P.n); }
-    for (const i of range(39)) { const y = 7.2 + i * 0.4; for (const d of [-0.18, -0.25]) n.quad(LATTICE, P(t0, y - 0.03, d), P(t1, y - 0.03, d), P(t1, y + 0.03, d), P(t0, y + 0.03, d), d < -0.22 ? P.n.map((v) => -v) : P.n); }
-  }
-  // Two beams tie it to the house, with a light roof between them.
-  const [, z1] = W(0, 841);
-  for (const [a] of LEGS.slice(0, 2)) p.box(0.4, 0.5, z - h - z1 + 0.2, WHITE, a, 5.6, (z - h + z1) / 2);
-  for (const way of [UP, DOWN]) f.quad(GLASS, [x - h, 5.9, z1], [x + h, 5.9, z1], [x + h, 5.9, z - h], [x - h, 5.9, z - h], way);
-}
-
-/** Grey slabs between the two houses and the road, and the steel fence along the pavement. */
-function yard(p, f) {
-  const V = ([x, z]) => [x, p.ground(x, z) + 0.05, z];
-  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], N = 6;
-  // Each piece between two sides, given from south to north: hall and minaret, minaret and road.
-  for (const [inner, outer] of [[[W(-1345.2, 815), W(-1354.7, 829.4)], [W(-1333.4, 827.2), W(-1339.6, 841)]], [[W(-1333.4, 827.2), W(-1339.6, 841)], [W(-1330.6, 830.8), W(-1335.6, 841)]]]) {
-    const Q = (i, j) => mix(mix(...inner, j / N), mix(...outer, j / N), i / N);
-    for (const i of range(N)) for (const j of range(N)) { const r = [Q(i, j), Q(i + 1, j), Q(i + 1, j + 1), Q(i, j + 1)]; f.quad(SLABS, ...r.map(V), UP); p.bare(...r); }
-  }
-  const n = f.fine;
-  for (const [a, b] of FENCE.flatMap(pairs)) {
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]), bays = Math.round(len / 2.6), on = (t) => mix(a, b, t), y = (t) => p.ground(...on(t));
-    for (const i of range(bays + 1)) { const [x, z] = on(i / bays), g = y(i / bays); p.box(0.14, 1.5, 0.14, ZINC, x, g + 0.6, z); p.cyl(0.01, 0.1, 0.12, 4, ZINC, x, g + 1.41, z); }
-    for (const i of range(bays)) {
-      const t0 = i / bays, t1 = (i + 1) / bays;
-      for (const h of [0.15, 1.12]) beam(p, up(on(t0), y(t0) + h), up(on(t1), y(t1) + h), 0.07, ZINC);
-      for (const k of range(9)) {
-        const t = t0 + ((t1 - t0) * (k + 1)) / 10, [x, z] = on(t), g = y(t), dx = ((b[0] - a[0]) / len) * 0.011, dz = ((b[1] - a[1]) / len) * 0.011;
-        for (const s of [1, -1]) {
-          const N2 = [dz * s, 0, -dx * s];
-          n.quad(ZINC, [x - dx, g + 0.15, z - dz], [x + dx, g + 0.15, z + dz], [x + dx, g + 1.12, z + dz], [x - dx, g + 1.12, z - dz], N2);
-          n.tri(ZINC, [x - dx * 3, g + 1.2, z - dz * 3], [x + dx * 3, g + 1.2, z + dz * 3], [x, g + 1.38, z], N2);
-        }
-      }
-    }
-  }
+/** The two long walls of slate, and GÖTEBORGS MOSKÉ in steel on the one towards the road. */
+function slate(p, f, foot) {
+  f.walls(WEST, foot, WALLS + 0.7, SLATE); p.prism(p.grow(WEST, 0.08), WALLS + 0.7, WALLS + 0.98, SILL, SILL);
+  f.walls(EAST, foot, 6.3, SLATE); p.prism(p.grow(EAST, 0.1), 6.3, 6.72, SILL, SILL); p.prism(p.grow(EAST, 0.16), 6.68, 6.82, ZINC, SILL);
+  f.band(EAST, foot, -0.12, 0.04, PLINTH);
+  const n = f.fine, side = { a: [GX, GZ], b: [GX, -48.5], n: [1, 0], len: 48.5 + GZ }, P = along(side);
+  for (const t of [0.12, side.len - 0.12]) n.drain(side, t, -0.35, 6.42, { out: 0.02, hex: SILL });
+  for (const [d, hex, o] of [[0.03, SHADE, 0.05], [0.12, ZINC, 0.012], [0.14, STEEL, 0]]) capitals(n, (u, v, q) => P(6.2 + (u + o) * 1.2, 4.66 - o + v, q), 'GÖTEBORGS MOSKÉ', 0.0875, d, hex);
 }

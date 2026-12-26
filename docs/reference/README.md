@@ -144,6 +144,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [gotaverken-halls.md](gotaverken-halls.md) | The shipyard's halls are dark red brick up to 28 m, with orange plaster and red sheet; measured elevations of M1, its south side piece by piece; Gothia, Citadellet, Tornen from every side, the yard between them |
 | [uni3.md](uni3.md) | Five houses of glass on feet of pale stone by Lindholmsallén: green, blue, black, brass and red, with heights and window rows |
 | [ramberg-foot.md](ramberg-foot.md) | Two houses at the foot of Ramberget: black stepped flats of 2020 and the pointed offices Tillgängligheten |
+| [goteborgs-moske.md](goteborgs-moske.md) | The mosque below Ramberget: cream plaster, not granite; a dull grey dome, brown lattices, black slate, a steel fence with half stars |
 | [building-sites-2026.md](building-sites-2026.md) | The new Central Station is open (in the game since #612); the new peninsula is a building site (so in the game since #652) |
 | [forsta-langgatan-2026.md](forsta-langgatan-2026.md) | Första Långgatan as rebuilt in 2026: tram tracks in grass, wide pavements, young trees; Brf Sydney, a finished block the map data lacks, and what else stands or is being built there |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |

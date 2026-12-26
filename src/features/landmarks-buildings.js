@@ -71,7 +71,7 @@ export default {
         const [sx, sz] = world(...at), [ex, ez] = world(at[0] + out[0], at[1] + out[1]);
         (ctx.modelShops ??= []).push({ ...s, x: sx, z: sz, nx: ex - sx, nz: ez - sz, eave: level + eave, head: level + head });
       }
-      if (b.deck) { const { ring: edge, y, bank, flight, walks = [] } = b.deck, laid = (w) => ({ ...w, from: world(...w.from), to: world(...w.to) }); decks.push({ ring: edge.flatMap((v) => world(...v)), y: level + y, bank, flight: flight && laid(flight), walks: walks.map(laid) }); }
+      if (b.deck) { const { ring: edge, y, bank, flight, ramps = [], walks = [] } = b.deck, laid = (w) => ({ ...w, from: world(...w.from), to: world(...w.to) }); decks.push({ ring: edge.flatMap((v) => world(...v)), y: level + y, bank, flight: flight && laid(flight), ramps: ramps.map(laid), walks: walks.map(laid) }); }
       const cos = Math.cos(rot), sin = Math.sin(rot), local = (wx, wz) => [(wx - x) * cos - (wz - z) * sin, (wx - x) * sin + (wz - z) * cos];
       const blocks = gates.flatMap((g) => gateBlocks(resample(g.p, 2), g.r, g.h, g.outline, (wx, wz) => bare(wx, wz) - level, local));
       jobs.push({ i, x, z, rot, ring, level, blocks });
@@ -81,7 +81,7 @@ export default {
     for (const d of decks) { const b = d.box = ringBounds(d.ring); deckGrid.insert(d, b.minx, b.minz, b.maxx, b.maxz); }
     const banks = decks.filter((d) => d.bank);
     const laidGrid = new Grid(40); // the steps and paths over the banks: asked for every spot where a fence or a plant might go
-    for (const w of banks.flatMap((d) => [d.flight, ...d.walks]).filter(Boolean)) {
+    for (const w of decks.flatMap((d) => [d.flight, ...d.ramps, ...d.walks]).filter(Boolean)) {
       const { from: [ax, az], to: [bx, bz] } = w, m = Math.max(...w.half.map(([, half]) => half)) + 0.01;
       laidGrid.insert(w, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
     }
@@ -95,8 +95,8 @@ export default {
       if (raise.done) return;
       raise.done = true;
       for (const d of decks) {
-        const m = d.bank?.reach ?? 0, { minx, minz, maxx, maxz } = d.box, box = { minx: minx - m, minz: minz - m, maxx: maxx + m, maxz: maxz + m };
-        ctx.raiseGround(d.bank ? (x, z, h) => deckHeight(d, x, z, h) : (x, z, h) => (deckOn(x, z) === d ? Math.max(h, d.y) : h), box);
+        const ways = [d.flight, ...d.ramps].filter(Boolean), m = d.bank?.reach ?? Math.max(0, ...ways.map((w) => Math.hypot(w.to[0] - w.from[0], w.to[1] - w.from[1]))), { minx, minz, maxx, maxz } = d.box, box = { minx: minx - m, minz: minz - m, maxx: maxx + m, maxz: maxz + m };
+        ctx.raiseGround(d.bank || ways.length ? (x, z, h) => deckHeight(d, x, z, h) : (x, z, h) => (deckOn(x, z) === d ? Math.max(h, d.y) : h), box);
       }
     });
     if (ctx.terrain && banks.length) addBanks(ctx, banks);
