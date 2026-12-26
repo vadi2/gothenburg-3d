@@ -66,7 +66,6 @@ const WALKS = [
 ];
 
 export const COURTS = [
-  ...WALKS.map(([wide, line]) => [WALK, way(wide, line)]),
   ['#4a7a48', [[-91.7, -4234.2], [-32.8, -4205.8], [-32.5, -4200], [-79.7, -4107.5], [-86.7, -4106.7], [-140, -4134.2], [-142.8, -4140]]],
   [TURF, [[-78.3, -4413.6], [-20, -4383.7], [-17.9, -4380], [-17.9, -4375.7], [-35.7, -4343.6], [-37.4, -4343.6], [-98.3, -4374.6]]],
   [OLD_TURF, [[-24, -4442.9], [8.6, -4426.4], [-7.1, -4395], [-39.3, -4411.1]]], [OLD_TURF, [[-14.2, -4327.4], [84.2, -4277.8], [52.4, -4214.1], [-46.1, -4265]]],
@@ -76,7 +75,8 @@ export const COURTS = [
   ['#b09b74', [[1.7, -4138.9], [9.4, -4134.4], [5, -4127.2], [-2.2, -4131.1]]], ['#8f7466', disc(-5.3, -4111.7, 4.9)],
 ];
 
-export const LINES = [...lines(FIELD).map(([, ...rings]) => [YELLOWISH, ...rings]), ...gridiron(GRIDIRON), ...PITCHES.flatMap(lines), ...COURTS_FOR_TENNIS.flatMap(tennis)];
+// The walks too: they lie over the lawn
+export const LINES = [...WALKS.map(([wide, line]) => [WALK, way(wide, line)]), ...lines(FIELD).map(([, ...rings]) => [YELLOWISH, ...rings]), ...gridiron(GRIDIRON), ...PITCHES.flatMap(lines), ...COURTS_FOR_TENNIS.flatMap(tennis)];
 
 export const PLAY = [['swings', 3.6, -4133.7, -0.5, 0.5, 1]];
 
