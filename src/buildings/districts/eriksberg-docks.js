@@ -47,7 +47,7 @@ export const LOOKS = {
   // Panels in red and grey towards the street in the north; the number is the height.
   dockWestRed: { ...redSlab(northWest, chequered(24.9)), noPlant: 1, tower: dockEnd([-3527, 856, -3484, 851.2], 24, 8, 28.7) }, // its higher end stands back from the panels
   // Those whose end towards the dock is one or two floors higher than the rest: length, depth and height of that end.
-  dockEastRedNorth: steppedSlab([-3370.8, 771.1, -3412.2, 775.3], 24.1, 22, 8, 27.8), dockEastRed: steppedSlab([-3373.7, 806.5, -3410.4, 810.4], 24.1, 24.2, 7.5, 27.8),
+  dockEastRedNorth: steppedSlab([-3370.8, 771.1, -3412.2, 775.3], 24.1, 22, 8, 27.8), dockEastRed: steppedSlab([-3373.7, 806.5, -3410.4, 810.4], 24.2, 24.2, 7.5, 27.8),
   dockEastRedLow: steppedSlab([-3368.8, 836.6, -3406.9, 840.7], 20.8, 23, 6.8, 27.1), dockEastRedHigh: steppedSlab([-3364.7, 901.4, -3400.5, 905.2], 24.8, 24.7, 8.4, 29),
   dockLowEnd: slab(northEast, { walls: [WHITE], set: undefined }), // the end of a slab without its top floor
   dockCream: slab(west), // the one in the photo from the hill
