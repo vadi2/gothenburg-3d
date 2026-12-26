@@ -126,6 +126,14 @@ const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flat
   check('Gamlestadsvägen comes down evenly over the canal', y[0] > 4 && y.every((v, i) => !i || (y[i - 1] - v > 0.2 && y[i - 1] - v < 0.7)), `${y.map((v) => v.toFixed(1)).join(', ')} m`);
   check('and the pavement beside its ramp gets no deck of its own', deckAt('footway', 2448, -2203) === null, `${lifted('footway', 2448, -2203).toFixed(1)} m above the ground`);
 }
+{ // Hisingsbron's ramp in Nordstan, 2.0 to 5.8 m on the city's laser scan: up on each track in turn, one deck for each, and beside and below it lies flat ground.
+  const [x0, z0, x1, z1] = [231, -289, 217, -345], ramp = Array.from({ length: 12 }, (_, i) => [x0 + ((x1 - x0) * i) / 11, z0 + ((z1 - z0) * i) / 11]), y = ramp.map(([x, z]) => deckAt('tram', x, z) ?? NaN);
+  check('Hisingsbron climbs evenly from Nordstan', y[0] > 2.5 && y[11] > 4.8 && y.every((v, i) => !i || (v - y[i - 1] > 0.05 && v - y[i - 1] < 0.6)), `${y.map((v) => v.toFixed(1)).join(', ')} m`);
+  const ground = ramp.flatMap(([x, z]) => [-9, 0, 9].map((o) => heightAt(x + o, z + o / 4)));
+  check('and the ground beside its ramp is flat', Math.max(...ground) < 2, `${Math.min(...ground).toFixed(1)} to ${Math.max(...ground).toFixed(1)} m`);
+  const spots = decks.filter((d) => d.s.c === 'tram').flatMap((d) => d.pts.slice(1, -1)).filter((p) => p.x > 195 && p.x < 245 && p.z > -410 && p.z < -255).map((p) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`);
+  check('with no track laid twice', spots.length > 20 && new Set(spots).size === spots.length, `${spots.length} places`);
+}
 {
   const y = deckAt('service', 201, -396);
   check('no lane 1.5 m above the streets where there is no room for a bridge, at Hisingsbron', y === null || y - heightAt(201, -396) > 4.4, y === null ? 'no deck' : `${y.toFixed(1)} m`);
