@@ -21,7 +21,7 @@ STREET, SEAM = 7, 3  # m: how wide a street with a name is, about, and how wide 
 WOOD, TRAIL = 30, 1.4  # m from every house: from there on a path is a trail of gravel, and so wide
 
 # Where OpenStreetMap's line lies on the wrong side of a fence or a wall: from (x, z) to (x, z), as far as (x, z) to its real place, read off the photo of 2025
-ASIDE = [((-4707, -2119), (-4636, -2105.5), (0.5, -2.7)), ((-4501, -2158), (-4504.5, -2138), (-3, 0)), ((-4584, -1646), (-4588, -1629), (-2, 0)), ((-4623, -1660), (-4612, -1656.5), (0.3, -1.2)), ((-4655, -1863.5), (-4613, -1855), (0.2, -1.2)), ((-4512, -2085), (-4521, -2040), (-4, 0))]
+ASIDE = [((-4707, -2119), (-4636, -2105.5), (0.5, -2.7)), ((-4501, -2158), (-4521, -2040), (-3.7, 0)), ((-4584, -1646), (-4588, -1629), (-2, 0)), ((-4623, -1660), (-4612, -1656.5), (0.3, -1.2)), ((-4655, -1863.5), (-4613, -1855), (0.2, -1.2))]
 FULL, NONE = 2.5, 8  # m from such a stretch: up to there a line moves all the way, from there on not at all
 FOOT, SCRAP = 0.15, 12  # m from a wall, fence or hedge without asphalt; m2 of a piece that is laid though no walk runs over it
 GAP, STEP, TOGETHER, ROUNDS = 0.2, 2, 2.5, 12  # m a walk keeps from walls, fences and hedges; m between the points of a line; m over which neighbouring points move alike; how often
@@ -31,8 +31,9 @@ def beside(ways, kerbs):
     """The same (line, width) moved off what stands on them, all points of one place alike, so that crossings stay crossings."""
     at = np.concatenate([shapely.get_coordinates(line) for line, _ in ways])
     half = np.concatenate([np.full(shapely.get_num_coordinates(line), wide / 2) for line, wide in ways])
+    start = shapely.points(at)
     for (x0, z0), (x1, z1), (dx, dz) in ASIDE:
-        far = shapely.distance(shapely.points(at), shapely.LineString([(x0, -z0), (x1, -z1)]))
+        far = shapely.distance(start, shapely.LineString([(x0, -z0), (x1, -z1)]))
         at = at + np.clip((NONE - far) / (NONE - FULL), 0, 1)[:, None] * (dx, -dz)
     alike = np.exp(-((at[:, None] - at[None]) ** 2).sum(-1) / 2 / TOGETHER**2)
     alike[alike < 0.01] = 0

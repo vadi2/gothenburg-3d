@@ -22,14 +22,14 @@ What is written about the area: the city's "PM Kulturmiljö Biskopsgården" of 8
 
 ## Between the houses
 
-- **Walks and lanes** (`pipeline/svarte_mosse_ground.py` writes `src/yards/far/svarte-mosse-ground.js`): the lines are OpenStreetMap's, 126 paths, 47 footways and 48 service ways among them, the widths the photo's: 3.4 m for the walk that runs round a yard, 2 to 2.2 m for the others, 4.6 m for a lane with cars. Where a strip of less than 3 m stayed green between a car park and a lane, it is asphalt too, as in the photo. OpenStreetMap's lines lay up to 4 m beside the photo, on fences and walls: each point is moved clear of the survey's lines, and at six places first to the right side of them (`ASIDE`).
-- **What one plays on** (`src/yards/far/svarte-mosse-play.js`): pits of sand, slabs, rubber and pink gravel in all eight yards, by three nurseries and at three places in Solvädersbyn, traced to half a metre. Asphalt round the red court for basketball and the green pitch in the middle of the estate (-4617,-2137), and the green keys of the court; the courts themselves are in `pipeline/far_pitches.py`.
+- **Walks and lanes** (`pipeline/svarte_mosse_ground.py` writes `src/yards/far/svarte-mosse-ground.js`): the lines are OpenStreetMap's, 126 paths, 47 footways and 48 service ways among them, the widths the photo's: 3.4 m for the walk that runs round a yard, 2 to 2.2 m for the others, 4.6 m for a lane with cars. Where a strip of less than 3 m stayed green between a car park and a lane, it is asphalt too, as in the photo. OpenStreetMap's lines lay up to 4 m beside the photo, on fences and walls: they are moved off the lines they run along, and at five places first to the right side of them (`ASIDE`).
+- **What one plays on** (`src/yards/far/svarte-mosse-play.js`): pits of sand, slabs, rubber and pink gravel in all eight yards, by three nurseries and at three places in Solvädersbyn, traced to half a metre. Asphalt round the red court for basketball and the green pitch in the middle of the estate (-4617,-2137); the courts themselves are in `pipeline/far_pitches.py`.
 - **Walls, fences and hedges** are the city's survey (`pipeline/plot_edges.py`, "Norra Biskopsgården, by Svarte mosse"): round nearly every garden of Solvädersbyn, along the ground floors outside the yards, round the nurseries. The survey says only "fence": here steel mesh by the flats and round the ball courts, boards round the gardens and where one touches a house.
 
 ## Not known
 
 - Which row has which colour: the photo in the report shows the mix, not every house. The colours of the sheds are a guess.
 - The walls of the seven flat rows, the nurseries and the slab: no photo from the street.
-- Not drawn: solar cells on most southern slopes of the yards, the small hatch houses on the corners of four of their roofs, the fenced patios before the ground floors.
+- Not drawn: the green keys of the court for basketball, solar cells on most southern slopes of the yards, the small hatch houses on the corners of four of their roofs, the fenced patios before the ground floors.
 - Which sort each thing on the playgrounds is: read off its shadow. What the walks are made of: grey and pinkish in the photo, asphalt here.
 - `beyond_edge_streets.py` and `beyond_edge_green.py` have not run here: the streets with a name and the woods are still those of the coarse map.
