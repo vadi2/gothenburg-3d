@@ -21,9 +21,11 @@ Photo names: [photos.md](photos.md). Colours are the middle pixel of a patch, ed
 | Flat-roofed tower | beside it, -3415,2286 | 11, 35 m, terrace with a railing on top | Red-brown brick strewn with **pale triangles**, pointing up and down in turn; a column of eight-sided windows; yellowish frames |
 | **Second tower** | eastern corner, -3374,2290 | **11** with the one in the roof; 33 m to the eaves, 40 m to the ridge | Gables to north-west and south-east with **pale diamonds** and hardly a window; long fronts plain with framed windows |
 | Lower tower | south of it, -3373,2304 (a) | 9 on a low basement, 31 m to the ridge | Its gable has the diamonds too |
-| Row to the north-east | -3393,2284 | 4, the lowest nearly twice as high as the others | Five windows a row, shops or studios (a) below |
-| Row to the south-west | -3402,2316 | 5, the uppermost set back behind terraces | Six equal pieces divided by brick walls; walled front gardens on the street |
+| Row on Bruksgatan | -3393,2284 | 4, the lowest nearly twice as high as the others | Five windows a row, shops or studios (a) below |
+| Row on Walter Bengtssons gata | -3402,2316 | 5, the uppermost set back behind terraces | Six equal pieces divided by brick walls; walled front gardens on the street |
 | Old office | -3408,2272 | **2** on a low basement, 9.7 m | Yellow brick |
+
+The streets round it: Lantvärnsgatan to the north-west, Bruksgatan north-east, Spanjolettgatan south-east, Walter Bengtssons gata south-west.
 
 In the game the block is three houses: one flat tower (37.6 m), a row of six floors, 18.4 m high, for everything to the east and south, and the office with three rows of windows. **The second tower and both gables are missing.** From afar the two steep gables are what one knows it by.
 
@@ -33,7 +35,7 @@ In the game the block is three houses: one flat tower (37.6 m), a row of six flo
 - Patterns (d): triangles 0.36 m wide, 1 m from one to the next, a new row every 0.43 m; diamonds 0.36 m wide, 1.5 m apart, a new row every 0.7 m, each shifted by half; the low gables have small crosses.
 - **Balconies**: slab, edge and thin upright bars all in one **dull gold-beige** `#afa186`, about 3.5 m long (a), two side by side with a window between them.
 - Roofs of brown standing-seam sheet, no overhang. A few roof windows and one wide brick dormer in the middle of each long side.
-- **Garden walls** along the south-western street: 1.2 to 1.5 m of the same brick with a gate of gold-beige bars every 5.8 m (d); behind them a small yard for each flat.
+- **Garden walls** along Walter Bengtssons gata: 1.2 to 1.5 m of the same brick with a gate of gold-beige bars every 5.8 m (d); behind them a small yard for each flat.
 - Doors: light oak and glass, one under a scalloped awning.
 
 **The old office** (seen): yellow brick `#aea694` under cloud, `#a1825d` in evening sun; a thin brown metal edge at the roof. On the long north-western front 14 windows above, 10 below and a brown wooden double door; on the short north-eastern side three plain windows, **three small eight-sided ones** below them and four grey doors at the bottom. In the game a shop front stands there instead.
