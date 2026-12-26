@@ -8,7 +8,7 @@ A NEW PLACE, from start to end (RAW_DIR: the same folder every time, it keeps wh
  5. src/yards/far/<place>.js: export const BUILT = [the same boxes], HEDGED = BUILT; without it the plain boxes of the horizon stay, and the hedges that were made up. What stands across the edge and is still a box: ACROSS there; a second box for a real house: GONE. tests/far-houses.mjs names them.
     Then pipeline/far_hedges.py RAW_DIR public/data: the real hedges, from the city's survey, of all places together. Again after 4, for they stop at houses.
  6. LOOK, in the game from the air and against the photo (RAW_DIR/west), roof by roof. About one villa in four has the wrong roof: most often hips and wings taken for a plain ridge, and flat ones for gables. Put what you see into "seen":
-    [x, z of the middle, class, words], words as in src/buildings/gables.js or "flat"; classes as in classify.js (detached, terrace, apartments, garage, annexe, school, retail, ...). Then 2 to 4 again. Rows of homes: "homes", see SEEN; courts: "cut", see CUT.
+    [x, z of the middle, class, words], words as in src/buildings/gables.js or "flat"; classes as in classify.js (detached, terrace, apartments, garage, annexe, school, retail, ...). Then 2 to 4 again. Rows of homes: "row" and "homes", see SEEN; courts: "cut", see CUT.
     Look too for houses that float or sink (their ground: farGround in src/features/eastern-estates.js), for a school or a block taken for a villa, and for new houses that the survey does not have yet.
  7. What no source here knows: walls, windows, doors. The walls come by chance as in classify.js. A look for a block or a row: a file of your own in src/buildings/districts/ with one line in index.js. A row gets a door in all unless its look says more: homeDoors() in home-doors.js.
  8. Do not leave the houses on bare lawn: drives, paths to the doors and car parks from YARDS, PAVED, GRAVEL and ROWS in src/yards/far/<place>.js, see src/yards/far.js. Small streets are Team A's. Look at the memory as well: merged or instanced pieces, and the megabytes in the pull request.
@@ -44,7 +44,7 @@ AREAS = {  # of the west, from before PLACES; boxes x0, z0, x1, z1, m, the same 
     "onnered-north": [(-6000, 5168, -4962, 5950), (-4962, 5725, -4500, 5950)],
     "onnered-south": [(-6000, 5950, -4500, 6760)],
 }
-# What an eye saw better on the photo than the rules below, in western-villas-seen.json, by area: x and z of the middle, m; class; words, "flat" for a flat roof; for the class "homes", a row in steps, which way the walls between them go (homes() cuts it there);
+# What an eye saw better on the photo than the rules below, in western-villas-seen.json, by area: x and z of the middle, m; class; words, "flat" for a flat roof; for the class "row", a straight row under one roof, which way its doors look and how many homes it has (straight()); for "homes", a row in steps, which way the walls between them go (homes() cuts it there);
 # and for a row whose outline is wrong in the survey its first home, x, z, ..., and how far from there the others stand
 SEEN = json.loads(pathlib.Path(__file__).with_name("western-villas-seen.json").read_text())
 CUT = {  # by the middles of outlines that are one house: its courts, the lines along which its roofs meet, x, z in m, and of each part, by a spot in it, how high its roof lies above the sea; None: as it is. Read off the photo
@@ -124,6 +124,15 @@ def homes(p, turn):
     far = lambda o, a: o * out + a * q
     parts = [p.intersection(shapely.Polygon([far(a, -9999), far(b, -9999), far(b, 9999), far(a, 9999)])) for a, b in zip(cuts, cuts[1:])]
     return [k for k in map(biggest, (k for k in parts if k.area > 0)) if k.area > HOME]
+
+
+def straight(p, n):
+    """A straight row of n homes under one roof, cut across its long side."""
+    a, b, c, d = np.array(p.minimum_rotated_rectangle.exterior.coords[:4])
+    if math.dist(a, b) < math.dist(b, c):
+        a, b, c, d = b, c, d, a
+    at = lambda s, e, i: s + (e - s) * i / n
+    return [shapely.Polygon([at(a, b, i), at(a, b, i + 1), at(d, c, i + 1), at(d, c, i)]) for i in range(n)]
 
 
 def joined(lines):
@@ -284,7 +293,10 @@ def main(raw, data, only=None):
             if p.area < LEAST or not area.contains(p.centroid):
                 continue
             hand = next((left.pop(m) for m in list(left) if min(math.dist(m, middle(p)), math.dist(m, (p.centroid.x, -p.centroid.y))) < 6), None)
-            if hand and hand[0] == "homes":
+            if hand and hand[0] == "row":
+                _, w, turn, n = hand
+                queue += [(q, points, ("terrace", w, turn, n)) for q in straight(p, n)]
+            elif hand and hand[0] == "homes":
                 _, w, turn, *row = hand
                 hand = "terrace", w
                 for q in [shapely.Polygon([(x + i, -z - j) for x, z in row[0]]) for i, j in row[1]] if row else homes(p, turn):
@@ -306,7 +318,7 @@ def main(raw, data, only=None):
             h = z - lo - heights.lift(lo, hi, z - lo, q.area)
             px, seen, place = as_seen(q, max(h, 2), photo)
             if hand:
-                c, w = hand
+                c, w, *front = hand
             elif q.area >= HOME and h >= LOW:
                 c, w = "detached", words(q, px, place)
             else:
@@ -317,6 +329,8 @@ def main(raw, data, only=None):
                 b["k"] = tone
             if w is not None:
                 b["words"] = w
+            if hand and front:
+                b["d"], b["n"] = front  # which way the door looks, degrees from east over north, and how many homes the row has: for the looks
             rows.append(b)
             used = shapely.union(used, q)
         if left:

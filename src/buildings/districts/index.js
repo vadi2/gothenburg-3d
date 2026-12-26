@@ -44,6 +44,7 @@ import * as tynnered from './tynnered.js';
 import * as kortedala from './kortedala.js';
 import * as kviberg from './kviberg.js';
 import * as utby from './utby.js';
+import * as utbyHills from './utby-hills.js';
 import * as kvibergTram from './kviberg-tram.js';
 import * as kvibergshusen from './kvibergshusen.js';
 import * as kubhusen from './kubhusen.js';
@@ -387,6 +388,7 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   onnered,
+  utbyHills, // before the next, which gives every row a flat roof
   westernVillas, // likewise, and before grimmeredAnnexes
   lokattsbacken, // likewise, and before grimmeredAnnexes
   klippanNew,

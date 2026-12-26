@@ -211,13 +211,13 @@ function boardHome(d, t) {
  * The rows of Fräntorp (1936), one of the three estates of small houses that the city built then from the same drawings. The city museum's programme describes and shows the one in Utby: two storeys of wood, upright boards, low tiled roofs, windows
  * of two lights without bars, glazed doors with a canopy. Off the photo from above: a large chimney for each home just east of the ridge, and roofs 3 to 5 m long before the doors. Colours, and where each window is, are a guess.
  */
-const FRANTORP = ['#e8e0c4', '#e9e7df', '#dcc78f', '#cfd6cf', '#e4d3b4'], NORTH_OF = -1910, EAVES = 5.75; // m: the rows are north of this z; just under the lowest eaves of one
-function frantorpHome(wall, more) { // `more`: how much wider the home is at its southern end, m
+export const FRANTORP = ['#e8e0c4', '#e9e7df', '#dcc78f', '#cfd6cf', '#e4d3b4'], NORTH_OF = -1910, EAVES = 5.75; // m: the rows are north of this z; just under the lowest eaves of one
+export function frantorpHome(wall, more, to = [0.94, 0.35]) { // `more`: how much wider the home is at its southern end, m; `to`: where its door looks
   const boards = { board: wall, raised: 1, u: 0, w: 7 + more, y: [0.6, EAVES] }, low = [1.55, 2.75], up = [4.3, 5.5];
   const front = [boards, { door: '#7a5238', u: 2.5, w: 0.95, glass: 1, over: 1 }, { box: wall, roof: '#a9aeb0', u: 4.3, w: 0.12, h: 2.85, deep: 1.1, canopy: 3.2 }, pane(2, 4.6, 1.5, low), pane(2, 0.8, 1.3, up), pane(2, 4.7, 1.3, up)].map((p) => (p === boards ? p : { ...p, u: p.u + more }));
   const back = [boards, pane(3, 0.8, 2.3, low), { door: TRIM, u: 4, w: 0.9, glass: 1 }, pane(1, 5.5, 0.8, low), pane(2, 0.9, 1.5, up), pane(2, 4.4, 1.5, up)];
-  if (more) { front.push(pane(2, 0.9, 1.4, low), pane(2, 0.9, 1.4, up)); back.push(pane(2, 7.7, 1.4, low), pane(2, 7.7, 1.4, up)); }
-  return wooden(wall, { blind: 1, pitch: 0.36, ridge: [-0.35, 0.94], chimneys: [{ at: [4.2 / (7 + more)], off: 0.22, size: [0.5, 0.35], up: 0.95, col: '#7d5a4d' }], terrace: { unit: 7 + more, white: TRIM, alike: 1, fronts: [{ to: [0.94, 0.35], parts: front }, { to: [-0.94, -0.35], parts: back }] } });
+  if (more > 2) { front.push(pane(2, 0.9, 1.4, low), pane(2, 0.9, 1.4, up)); back.push(pane(2, 7.7, 1.4, low), pane(2, 7.7, 1.4, up)); }
+  return wooden(wall, { blind: 1, pitch: 0.36, ridge: [-to[1], to[0]], chimneys: [{ at: [4.2 / (7 + more)], off: 0.22, size: [0.5, 0.35], up: 0.95, col: '#7d5a4d' }], terrace: { unit: 7 + more, white: TRIM, alike: 1, fronts: [{ to, parts: front }, { to: [-to[0], -to[1]], parts: back }] } });
 }
 for (const [more, name] of [[0, ''], [3, 'Wide']]) FRANTORP.forEach((wall, i) => { LOOKS[`eastEstateFrantorp${name}${i}`] = frantorpHome(wall, more); });
 const rowName = (d, t) => `eastEstateRow${d}x${t}`, HOMES = { 1: 16, 2: 15, 5: 14 }; // how many homes the rows at Sörensens gata have, by the way they look
