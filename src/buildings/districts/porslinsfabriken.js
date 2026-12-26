@@ -20,10 +20,11 @@ export const LOOKS = {
   porslinPoint7: { ...panels, hall: 7 },
   porslinLong: { ...panels, hall: 5, balcony: { cols: [TEAL], every: 3, min: 14 } },
   // The tower is three houses in one outline: pale panels to the north, beige plaster to the south-east, and between them a taller one of dark sheet.
+  // Their heights are those of the roofs in the city's base map.
   // The two blocks stand 0.1 to 0.2 m outside the outline, or its walls would show through them. Where its door is, is not known (`shut`).
-  porslinTower: { ...panels, walls: ['#c9ccd0'], plain: 1, balcony: undefined, hall: 13, noPlant: 1, shut: 1, tower: [
-    { ring: [-850.7, 1356.33, -844.8, 1349.57, -836.7, 1356.9, -842.9, 1363.7], h: 39.5, ground: 1, style: FRESH, wall: '#c6bda9', cap: '#6b6558' },
-    { ring: [-852, 1354.6, -842.55, 1363.43, -850.45, 1372.12, -859.7, 1363], h: 44.4, ground: 1, style: FRESH, wall: '#3a3c3f', cap: '#4d4f55' },
+  porslinTower: { ...panels, walls: ['#c9ccd0'], plain: 1, balcony: undefined, hall: 16, noPlant: 1, shut: 1, tower: [
+    { ring: [-850.7, 1356.33, -844.8, 1349.57, -836.7, 1356.9, -842.9, 1363.7], h: 45.8, ground: 1, style: FRESH, wall: '#c6bda9', cap: '#6b6558' },
+    { ring: [-852, 1354.6, -842.55, 1363.43, -850.45, 1372.12, -859.7, 1363], h: 53.3, ground: 1, style: FRESH, wall: '#3a3c3f', cap: '#4d4f55' },
   ] },
 };
 
@@ -31,7 +32,7 @@ export const LOOKS = {
 const HOUSES = [
   [-810, 1356, 'porslin6'], [-831, 1368, 'porslin6'], [-824, 1335, 'porslin4'], [-805, 1311, 'porslin7'],
   [-839, 1318, 'porslinRedEnds'],
-  [-850, 1364, 'porslinTower', 37, 1],
+  [-850, 1364, 'porslinTower', 45.1, 1],
   [-861, 1252, 'porslinPoint7'], [-841, 1269, 'porslinPoint7'], [-864, 1292, 'porslinPoint7'], [-894, 1299, 'porslinPoint7'],
   [-923, 1295, 'porslinPoint7'], [-879, 1232, 'porslinPoint7'], [-898, 1216, 'porslinPoint6'],
   [-935, 1255, 'porslinLong'],
