@@ -13,6 +13,7 @@ const cam = camera.clone(); cam.aspect = W / H;
 // cam.position.set(X, Y, Z); cam.lookAt(X, Y, Z);
 // ctx.sky.setTime(12); ctx.sky.setRain(false);
 cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+scene.updateMatrixWorld(); scene.onBeforeRender(renderer, scene, cam, null); // as renderer.render does: the game picks what is near enough to draw
 const r = await createRenderer(opened, { THREE, assembler: ours.assembler, textures: ours.textures, parts });
 const out = device.createTexture({ size: [W, H], format: 'rgba8unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
 let last; const t0 = performance.now(), wrong = new Set(), heard = device.onuncapturederror;

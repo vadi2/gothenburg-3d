@@ -5,7 +5,7 @@
 @group(1) @binding(3) var around: texture_2d<f32>;
 @group(1) @binding(4) var sunny: texture_2d<f32>;
 @group(1) @binding(5) var aroundWas: texture_2d<f32>;   // a: how many pictures are in it
-@group(1) @binding(6) var sunnyWas: texture_2d<f32>;    // r: mean, g: mean of the squares, b: how many pictures
+@group(1) @binding(6) var sunnyWas: texture_2d<f32>;    // r: mean, g: mean of the squares, b: how many pictures; a: root of the mean square of the brightness of `around`
 @group(1) @binding(7) var surfaceWas: texture_2d<f32>;  // xy: normal, z: metres ahead
 @group(1) @binding(8) var aroundNow: texture_storage_2d<rgba16float, write>;
 @group(1) @binding(9) var sunnyNow: texture_storage_2d<rgba16float, write>;
@@ -38,6 +38,7 @@ const LONG_SHADOW = 12.0;
   if (sum > 0.05) { a /= sum; b /= sum; count = min(a.a, LONG); countSun = min(b.b, LONG_SHADOW); }
   if (w.z > 0.5) { count = min(count, 8.0); countSun = min(countSun, 3.0); }
   textureStore(aroundNow, p, vec4f(mix(a.rgb, ray, 1.0 / (count + 1.0)), count + 1.0));
-  textureStore(sunnyNow, p, vec4f(mix(b.r, sun, 1.0 / (countSun + 1.0)), mix(b.g, sun * sun, 1.0 / (countSun + 1.0)), countSun + 1.0, 0.0));
+  let power = sqrt(mix(b.a * b.a, bright(ray) * bright(ray), 1.0 / (count + 1.0)));
+  textureStore(sunnyNow, p, vec4f(mix(b.r, sun, 1.0 / (countSun + 1.0)), mix(b.g, sun * sun, 1.0 / (countSun + 1.0)), countSun + 1.0, power));
   textureStore(surfaceNow, p, vec4f(s.xy, metres, 1.0));
 }
