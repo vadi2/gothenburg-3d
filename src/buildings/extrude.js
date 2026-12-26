@@ -25,7 +25,7 @@ import { wingsOf, turnedWings, wingsAt, coversAt, wingCuts, wingRing, sticksOut,
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight, pyramid, archedOpenings, tent,
   sideOf, rowOfLights, dormer, stackTop, cornerTower, pointedRoof, gabledBay,
-  roofPlanes, hipEnd,
+  roofPlanes, hipEnd, foldedRoof,
 } from './roofs.js';
 import { fireWall, roofWorks } from './roof-works.js';
 import { dress } from './districts/dressing.js';
@@ -1375,6 +1375,7 @@ export const extruder = {
         if (top.every(Boolean)) return { kind: 'inset', eaves: h, rise: skirt[1], top, tris: triangulate(top), inset: skirt[0], party };
       }
       if (rs === 'flat' || h < 2) return flat;
+      if (look?.fold) return { kind: 'planes', planes: foldedRoof(outer, look.fold), eaves: h, box: orientedBox(outer) };
       const homely = style === LANDSHOVDING || style === STONE || style === LAMELLA || style === WOOD || style === CHURCH || hut;
       if (!rs && !pitched && (!homely || h > 27 || area > 6000)) return flat;
       // A tagged total height includes the roof; heights derived from floor counts stop at the eaves.

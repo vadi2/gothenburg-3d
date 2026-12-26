@@ -2,6 +2,7 @@
 // the roofs of sedum by the tram, the first of the towers on Dragspelsgatan. Outlines and heights: the city's survey (pipeline/far/frolunda-torg-east.json). Walls: the city's survey of the district's heritage (Kulturmiljöunderlag Frölunda), building
 // colours in OpenStreetMap and the south walls in the city's aerial photo of 2025; roofs: that photo. Guesses: the walls of the block with sedum and of the shops. The boiler house "Tratten" is in ../../landmarks/tratten.js. docs/reference/jarnbrott.md
 import { LAMELLA, PLAIN } from '../styles.js';
+import { bridge } from './dragspelsgatan.js';
 import { garages, rails, works } from './jarnbrott-north.js';
 import { all, floors, nameLooks, settleHouses } from './settle.js';
 
@@ -22,7 +23,7 @@ const { LOOKS, named } = nameLooks('frolundaTorgEast', [
   // The block by the tram: a hall and flats round a yard, all under sedum
   ...floors(5, [[-2977.2, 5627.3, sedum('#7d7a3c')], [-3009.2, 5678.4, sedum('#745238')], [-2993.8, 5656.4, sedum('#745238')]]),
   // The first "Kommandobrygga" of 1961: silver sheet, wedge-shaped, twelve floors
-  ...floors(12, all({ style: LAMELLA, walls: ['#b9bec0'], grounded: 1, sober: 1, roof: 'flat', felt: '#8b9294', cap: '#c9cdce', stack: 0, foot: [3, '#77756f'], balcony: rails('#aeb6ba', { every: 2, to: [-0.7, -0.7] }) }, [[-2908.7, 5762]])),
+  ...floors(12, all(bridge, [[-2908.7, 5762]])),
   // Ice hall, shop, kitchen by the road, garages
   ...all(works('#cfd2d0', '#aab6bb'), [[-2746.1, 5460.4]]), ...all(works('#d5d3cb', '#dadad4'), [[-2755.4, 5296.8]]), ...all(works('#c7c2b6', '#6f7c84'), [[-2798, 5341.6], [-2760.7, 5444.9]]),
   ...all(garages('#9d4b3d', '#a8564a'), [[-2960.2, 5253.4], [-2868.8, 5321.1], [-2816.8, 5372.4], [-2844.2, 5413.6], [-2866.6, 5447.8], [-2948.7, 5572.8], [-2913.4, 5572.8]]), ...all(garages('#7b7f80', '#4f5c67'), [[-2918.2, 5245.9], [-2875.3, 5276.9], [-2852.8, 5293.9], [-2787.7, 5384.1], [-2844.4, 5469.7], [-2915.7, 5286.2]]),

@@ -46,6 +46,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `ends`: which walls are ends, as a part of the longest.
  * `felt`: any roof but one of `sheet` in this colour, instead of the map's.
  * `fields`: upright stretches in another colour on every wall over 14 m, { col, at: [[from, to], …] }, parts of its length; or `pairs`: at the bays where `balcony.pairs` puts its balconies; or with `span`: [from, to] only on walls that long, with `to`: [east, north] only on those that face this way.
+ * `fold`: [[x, y, up], [x, y, up]], two slopes from a ridge between these points, m from the middle of the box round the house and above its eaves, see foldedRoof() in roofs.js.
  * `foot`: [height, colour, 1 for brick, 1 for a cellar floor with only a thin row of windows, 1 for one storey in exactly this colour on a STONE house too, 1 to keep its height on a wall with a gateway] of the floors at the bottom.
  * `footing`: doors only where the ground before them is within 0.4 m above and 1 m below their sill.
  * `fresh`: windows of after 2000, and no chimneys.
