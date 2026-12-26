@@ -87,6 +87,7 @@ def main(raw, data):
         soil += outlines(~theirs, 1000, 2)
     dm = lambda c: [int(v) for v in np.round(np.asarray(c.coords)[:-1] * 10).ravel()]
     items = lambda shapes: [{"r": [dm(g.exterior), *(dm(h) for h in g.interiors)]} for g in shapes]
+    brush = list(shapely.get_parts(shapely.union_all(brush)))  # the two boxes overlap
     (data / "soil.json").write_text(json.dumps({"soil": items(soil), "stone": items(stone), "brush": items(brush)}, separators=(",", ":")))
     print(f"{len(stone)} places with bare rock, or too dark to tell, {sum(g.area for g in stone) / 1e4:.1f} ha; {len(brush)} with brush, {sum(g.area for g in brush) / 1e4:.1f} ha")
 
