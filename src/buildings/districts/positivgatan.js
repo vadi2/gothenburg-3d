@@ -1,14 +1,13 @@
 // Positivgatan, Fiolgatan and Altplatsen, x -3345 to -3000, z 5147 to 5595 (T57): three of the twelve-storey houses under pagoda roofs of 1961 and 1962 (Lars Sjölander), two of the ten Lösgommarna of 1960 (GAKO), Frölundaskolan
-// of 1962 to 1964 (John Snis), Nya Altplatsen of 2024, the care home and the terraces of coloured houses west of the road. Outlines and heights: the city's survey (pipeline/far/positivgatan.json); Nya Altplatsen, younger than that, was traced off the
-// aerial photo of 2025 and its heights off its shadow. What the walls are like: the city museum's survey of Frölunda and a picture by the builder (looked at only); the terraces, the care home and the nursery schools: as far as walls show from above, else a guess. docs/reference/frolunda.md
+// of 1962 to 1964 (John Snis), Nya Altplatsen of 2024, the care home and the terraces of coloured houses west of the road. Outlines and heights: the city's survey (pipeline/far/positivgatan.json), but the gabled homes of two floors all get 6.3 m; Nya Altplatsen, younger than that, was traced off the
+// aerial photo of 2025 and its heights off its shadow. What the walls are like: the city museum's survey of Frölunda and a picture by the builder (looked at only); which of its houses holds what is a guess; the terraces, the care home and the nursery schools: as far as walls show from above, else a guess. docs/reference/frolunda.md
 import { LAMELLA, PLAIN } from '../styles.js';
+import { tower } from './kaveros.js';
 import { all, floors, nameLooks, settleHouses } from './settle.js';
 
 const RED = ['#8f4f3e', '#894a3a'], SLATE = '#5b6a75', ORANGE = '#cf7a3c';
 const rails = (col, more) => ({ cols: [col], every: 3, from: 1, min: 14, ...more });
 const base = (wall, more) => ({ style: LAMELLA, walls: [].concat(wall), plain: 1, stack: 0, lights: 0, sober: 1, ...more });
-/** As Kaverös has them, see kaveros.js. */
-const tower = (sheet) => ({ style: LAMELLA, walls: RED, brick: 1, grounded: 1, skirt: [2.6, 3.4, '#4c4a4b'], sheet, stack: 0, noPlant: 1, balcony: rails('#cfd6da', { every: 2, min: 21 }) });
 /** Two long sides bent inwards, all in orange sheet, with white windows floor by floor. */
 const gomma = { style: LAMELLA, walls: [ORANGE], grounded: 1, roof: 'flat', felt: '#56605f', cap: '#d8d5cc', board: 0.5, stack: 0, bands: { col: '#c56f34', from: 0, to: 0.3 }, balcony: rails('#ecebe6', { every: 2, min: 16 }) };
 /** Homes side by side, each under a gable of its own to the street and the garden. */
@@ -24,17 +23,17 @@ const altplatsen = (more) => ({ style: LAMELLA, walls: ['#94503d'], brick: 1, gr
 const { LOOKS, named } = nameLooks('positiv', [
   ...floors(12, [[-3251.3, 5220.6, tower('#a3c4ae')], [-3223.2, 5276.4, tower('#a3c4ae')], [-3071.5, 5188.8, tower('#7c878a')]]),
   ...floors(13, all(gomma, [[-3020, 5351], [-3029.6, 5520.7]])),
-  // Nya Altplatsen: homes for the old in the bent house, flats in the tower, the shop under both
+  // Nya Altplatsen: the bent house and its wing, the tower, and the shop round its foot with a garden on the roof
   ...floors(11, [[-3020.5, 5229.8, altplatsen({ roof: 'gabled', pitch: 0.16, sheet: '#6e4a3e', gable: '#b9b0a2', balcony: rails('#7a4a3c', { every: 2, to: [1, 0], both: 1 }) })]]),
   ...floors(8, [[-3007.5, 5180.2, altplatsen({ roof: 'gabled', turn: [[-3040, -5154.2], [-3019, -5175.5], [-2973.5, -5207.5], 8.6], pitch: 0.42, tiles: 1, felt: '#c4693f', balcony: rails('#e3ddce', { every: 4, court: 1 }) })], [-3018.2, 5195.1, altplatsen({ walls: ['#e3ddce'], brick: 0, plain: 1, shut: 1, roof: 'gabled', pitch: 0.36, tiles: 1, felt: '#c4693f' })]]),
-  ...floors(1, [[-3009.4, 5195, flat('#b9946a', '#7f8a5c', { fresh: 1, cap: '#a4503c' })]]),
+  ...floors(1, [[-3018.5, 5224.5, flat('#b9946a', '#74845a', { fresh: 1, cap: '#a4503c' })]]),
   // The nursery school in the park, the terraces' gardens in the west
   ...floors(2, [[-3115.6, 5219.3, flat('#cfd3d2', '#d5dadb', { fresh: 1, solar: { at: [[-3137, 5212.5, -3106, 5212.5, 9], [-3107, 5222, -3107, 5236, 9.5]] } })]]), [-3139.1, 5238.2, store('#8a6a55', '#786058')],
   [-3295.8, 5354.4, ridge('#c9b48c', undefined, { tiles: 1, felt: '#cf8750', wings: 1 })],
   // The care home, the link between its houses, and what belongs to it
   ...floors(3, all(care, [[-3132.9, 5297.8], [-3133.8, 5353]])), ...floors(1, [...all(flat('#e3d3a4', '#c08050'), [[-3130.2, 5325.5], [-3120.9, 5325.4], [-3116.6, 5313.4], [-3116.9, 5337.2]]), [-3087.6, 5340.4, store('#8d7060', '#8a6a62')]]),
   ...floors(2, [[-3181, 5288.4, ridge('#d8c79c', undefined, { felt: '#a58a6c', tiles: 1 })]]), [-3181.4, 5350.8, ridge(RED, undefined, { brick: 1, tiles: 1, felt: '#ab6448', solar: { parts: [[-1, 0, 0.05, 0.9, 0.1, 0.9], [1, 0, 0.2, 0.65, 0.1, 0.9]] } })],
-  // The terraces: gables to the street in green, red, grey and slate, and long ones between them
+  // The terraces: homes with a gable each to the street, under green, red and grey sheet, slate or tiles, and long ones between them
   ...floors(2, [...all(gabled(WHITE, '#7f9a88'), [[-3265.8, 5334.2], [-3256.4, 5334.2]]), ...all(gabled('#d9b98a', TILED), [[-3244, 5343.6], [-3234.4, 5343.6], [-3224.8, 5343.6], [-3215.2, 5343.6]]),
     ...all(gabled(WHITE, '#a8493c'), [[-3266.6, 5365.2], [-3258.6, 5365.2], [-3250.4, 5365.2], [-3242.4, 5365.2]]), [-3231, 5365.2, gabled(GREY, '#3f4550')], ...[[-3222.8, 5365.2], [-3214.8, 5365.2]].map(([x, z]) => [x, z, gabled(GREY, '#7f7a78')])]).map((line) => line.with(3, 63).with(4, 1)),
   ...floors(3, [...all(gabled(RED, SLATE, { brick: 1, pitch: 0.2 }), [[-3267.1, 5501.6], [-3260.3, 5501.6], [-3246.7, 5501.6], [-3231.1, 5501.8], [-3217.4, 5501.8]]), ...all(gabled('#8fa3ad', SLATE, { pitch: 0.2 }), [[-3253.5, 5501.6], [-3239.9, 5501.6], [-3224.3, 5501.8]])]),
@@ -51,4 +50,8 @@ const { LOOKS, named } = nameLooks('positiv', [
 export { LOOKS };
 
 /** Looks for the houses round Positivgatan and Altplatsen. Returns how many were found. */
-export const settle = (buildings) => settleHouses(buildings, named, LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, named, LOOKS);
+  for (const b of buildings) if (LOOKS[b.look]?.style === PLAIN) b.hut = 1; // else no doors: isLow() in ../classify.js
+  return found;
+}

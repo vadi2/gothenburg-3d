@@ -1,4 +1,4 @@
-// Kornettgatan and Lilla Kornettgatan, two roads into the wood west of Frölundagymnasiet, x -3560 to -3310, z 5540 to 5850 (T57): square houses of two to four floors under flat dark roofs, mostly two and two with a low link between them.
+// Kornettgatan and Lilla Kornettgatan, two roads into the wood west of Frölundagymnasiet, x -3560 to -3310, z 5540 to 5850 (T57): square houses of two to four floors, and one low one, under flat dark roofs, mostly two and two with a low link between them.
 // Outlines and heights: the city's survey (pipeline/far/kornettgatan.json); roofs, solar cells and links: the aerial photo of 2025. No picture from the street was found: pale walls, as far as they show from above. docs/reference/frolunda.md
 import { LAMELLA } from '../styles.js';
 import { all, floors, nameLooks, settleHouses } from './settle.js';
@@ -17,13 +17,14 @@ const { LOOKS, named } = nameLooks('kornett', [
     [-3467.2, 5575], [-3462.9, 5590.6], [-3439.8, 5568.6], [-3435.9, 5582.9], [-3366.4, 5584.3], [-3358.9, 5560.4], [-3344.1, 5560.1], [-3320.2, 5566.4], [-3319.9, 5586.6], [-3457.2, 5604.7],
     [-3447.4, 5618.9], [-3438.7, 5629.8], [-3424.9, 5601.4], [-3415.4, 5612.1], [-3402.4, 5622.6], [-3391.3, 5630.5], [-3359.6, 5596.9], [-3353.2, 5610.8], [-3353.2, 5624.4], [-3320.4, 5626.4],
     [-3319.3, 5606.8], [-3425.7, 5641.6], [-3418.9, 5658.6], [-3408.2, 5666.8], [-3360.8, 5666.5], [-3356.8, 5652.6], [-3354.2, 5639.2], [-3327.5, 5665.6], [-3323.2, 5646.7], [-3422.2, 5686.8],
-    [-3366.4, 5677.1], [-3346.8, 5700.4], [-3336.7, 5682.4], [-3355.3, 5736.6],
+    [-3366.4, 5677.1], [-3346.8, 5700.4], [-3336.7, 5682.4],
   ])),
   ...floors(2, [
     [-3500.6, 5591.1, cells(-3501.9, 5586.6, -3499.2, 5595.9)], [-3483.6, 5628.1, cells(-3481.9, 5632.4, -3486.4, 5623.9)], [-3516.1, 5647.5, cells(-3512.5, 5644.4, -3519.7, 5650.6)],
     [-3474.4, 5641.7, cells(-3476.6, 5637.8, -3472.1, 5646.3)], [-3462.1, 5672.1, cells(-3462.5, 5667.4, -3461.7, 5677)], [-3498.8, 5673.8, cells(-3503.1, 5676, -3494.6, 5671.6)],
     [-3462.3, 5703.2, cells(-3457.7, 5703.4, -3467.2, 5702.9)],
   ]),
+  [-3355.3, 5736.6, block(GREY, { balcony: undefined })],
   ...floors(3, all(block(DARK), [
     [-3537, 5576.9], [-3535.1, 5607],
   ])),
