@@ -129,7 +129,7 @@ const net = (a, b, n, high, gap) => Array.from({ length: n + 1 }, (_, k) => { co
 const middle = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 const NETS = [
   ...[[[4198.3, -3513.3], [4241.7, -3504.2], 4], [[4187, -3482], [4207, -3480], 2], [[4185, -3459], [4205.6, -3457], 2], [[4162, -3430], [4195, -3428], 3]].flatMap(([a, b, n]) => net(a, b, n, 2.4, 1.4)),
-  ...GROUND_COURTS.filter(([colour]) => colour === PADEL).flatMap(([, [a, b, c, d]]) => net(middle(a, b), middle(c, d), 1, 0.9, 0.05)),
+  ...GROUND_COURTS.filter(([colour]) => colour === PADEL).flatMap(([, [a, b, c, d]]) => { const p = middle(a, b), q = middle(c, d), at = (k) => p.map((v, i) => v + (q[i] - v) * k); return net(at(0.06), at(0.94), 1, 0.9, 0.05); }), // clear of the posts of the fence
 ];
 const MASTS = [
   [[4068, -3343], [4042, -3358], [4048.4, -3319], [4092.4, -3364.8], [4098.4, -3328]], [[4165, -3354], [4128.6, -3311], [4158.4, -3314.6], [4187.4, -3318.8], [4217, -3323], [4117.6, -3383.4], [4147.6, -3385], [4177.2, -3389.6], [4207.2, -3393.6]],
