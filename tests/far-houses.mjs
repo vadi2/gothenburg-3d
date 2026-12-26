@@ -37,16 +37,17 @@ const edges = JSON.parse(readFileSync('public/data/plot-edges.json', 'utf8'));
 const read = (name) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8')).buildings;
 const houses = read('far-houses'), near = ([x, z], [u, v]) => Math.hypot(x - u, z - v) < 2;
 
-const middles = houses.map((b) => boxMiddle(b.r[0]));
-const lost = HOUSES.filter((h) => !middles.some((m) => near(m, h)));
+const middles = houses.map((b) => boxMiddle(b.r[0])), by = new Grid(40); // by: which of them are near a place
+middles.forEach(([x, z], i) => by.insert(i, x, z, x, z));
+const lost = HOUSES.filter((h) => !by.near(h[0], h[1], 2).some((i) => near(middles[i], h)));
 check(!lost.length, `each of the ${HOUSES.length} houses with a look of its own is there${lost.map((h) => ` ${h[0]},${h[1]}`)}`);
 const same = houses.length - new Set(houses.map((b) => String(b.r[0]))).size;
 check(!same, `none of them is there more than once (${same})`);
 const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800 || z < -3400);
-const twice = middles.filter((m) => city.some((c) => near(m, c)));
+const twice = city.filter((c) => by.near(...c, 2).some((i) => near(middles[i], c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
 const TALLEST = [5050.1, -2728.7]; // the boiler house of the waste plant, surveyed: 44 m
-const doubled = houses.filter((b, i) => b.c !== 'annexe' && houses.some((a, j) => j < i && a.c !== 'annexe' && near(middles[j], middles[i]))); // on the line between two areas
+const doubled = houses.filter((b, i) => b.c !== 'annexe' && by.near(...middles[i], 2).some((j) => j < i && houses[j].c !== 'annexe' && near(middles[j], middles[i]))); // on the line between two areas
 check(!doubled.length, `no house stands there twice${doubled.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < (near(boxMiddle(b.r[0]), TALLEST) ? 450 : 440)));
 check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, the boiler house up to 45${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
@@ -76,7 +77,7 @@ const bare = brick.filter(({ ring, look }) => !insetRing(ring, -0.45) || [look.b
 check(!bare.length, `the ${brick.length} brick houses have eaves, and balconies on each side that should have them${bare.map((h) => ` ${h.x},${h.z}`)}`);
 
 settleHeights({ stats: {} }, houses);
-const wrong = HOUSES.filter((h) => h[4] && houses.find((b) => near(boxMiddle(b.r[0]), h))?.h !== h[3]);
+const wrong = HOUSES.filter((h) => h[4] && houses[by.near(h[0], h[1], 2).filter((i) => near(middles[i], h)).sort((i, j) => i - j)[0]]?.h !== h[3]);
 check(!wrong.length && HOUSES.some((h) => h[4]), `heights set by hand are kept${wrong.map((h) => ` ${h[0]},${h[1]}`)}`);
 
 // The boxes that outskirts.js still sets down: none may stand in one of these houses
@@ -145,7 +146,9 @@ const overEdge = (list, yards) => {
 };
 const over = overEdge(bays, farSouth.YARDS);
 check(!over.length, `none of them more than 0.3 m over the edge of its asphalt${over}`);
-const inStreet = (list) => list.filter(({ x, z, ax, az }) => ENDS.some((d) => lanes.some(([x0, z0, x1, z1, half]) => distSqToSegment(x + ax * d, z + az * d, x0, z0, x1, z1) < (half - 0.5) ** 2))).map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`);
+const laneGrid = new Grid(40);
+for (const lane of lanes) { const [x0, z0, x1, z1, half] = lane; laneGrid.insert(lane, Math.min(x0, x1) - half, Math.min(z0, z1) - half, Math.max(x0, x1) + half, Math.max(z0, z1) + half); }
+const inStreet = (list) => list.filter(({ x, z, ax, az }) => ENDS.some((d) => laneGrid.at(x + ax * d, z + az * d).some(([x0, z0, x1, z1, half]) => distSqToSegment(x + ax * d, z + az * d, x0, z0, x1, z1) < (half - 0.5) ** 2))).map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`);
 const inLane = inStreet(bays);
 check(lanes.length > 1000 && !inLane.length, `none of them more than half a metre in a street${inLane}`);
 // Those at Kortedala and north of the barracks, kortedala-yards.js
