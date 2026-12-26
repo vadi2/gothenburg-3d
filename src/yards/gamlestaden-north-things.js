@@ -57,7 +57,7 @@ const bed = ([[x0, z0], [x1, z1]], wide, i) => [...along([[x0, z0], [x1, z1]], w
 /** A plot of an allotment: a frame of boards, and ridges with furrows between them. Some lie fallow. */
 const plot = ([x, z, long, wide], i) => {
   const a = (PLOTS_TURN * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + u * c + v * s, z - u * s + v * c], n = Math.max(2, Math.round(long / 1.25));
-  return [[x, z, long, wide, 0.12, PLOTS_TURN, i % 5 === 3 ? '#6e7a48' : '#85745c'], ...(i % 5 === 3 ? [] : Array.from({ length: n }, (_, k) => [...at(((k + 0.5) / n - 0.5) * long, 0), 0.8, wide - 0.4, 0.22, PLOTS_TURN, SOIL[(i + k) % 4]]))];
+  return [[x, z, long, wide, 0.12, PLOTS_TURN, i % 5 === 3 ? '#5f4f3b' : '#85745c'], ...(i % 5 === 3 ? [] : Array.from({ length: n }, (_, k) => [...at(((k + 0.5) / n - 0.5) * long, 0), 0.8, wide - 0.4, 0.22, PLOTS_TURN, SOIL[(i + k) % 4]]))];
 };
 const PLOTS_TURN = -21;
 const PLOTS = [
