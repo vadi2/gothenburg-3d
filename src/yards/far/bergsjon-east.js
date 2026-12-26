@@ -1,10 +1,10 @@
-// Eastern Bergsjön, east of x 6000 (T66): the houses of pipeline/far/bergsjon-east.json, and between them the car parks with their cars, the square, ball courts and playgrounds. Traced on the city's aerial
+// Eastern Bergsjön, east of x 6000 (T66): the houses of pipeline/far/bergsjon-east.json, and between them the car parks with their cars, the square, small courts and playgrounds. Traced on the city's aerial
 // photo of 2025 (CC0) to about half a metre; which sort a play thing is was guessed from its shadow. Small lanes and drives are not here: pipeline/far_paving.py reads those. Format: ../far.js. See docs/reference/bergsjon.md.
 import { oval } from '../oval.js';
 
 export const BUILT = [[6000, -5152, 6368, -4180]], HEDGED = BUILT;
 
-const SAND = '#8c7663', GRIT = '#7f7066', GREEN = '#4f7f42', TURF = '#5f7d35', BLUE = '#355f98', WHITE = '#dcdcd4';
+const SAND = '#8c7663', GRIT = '#7f7066', GREEN = '#4f7f42', TURF = '#5f7d35', BLUE = '#355f98';
 
 /** Asphalt. */
 export const YARDS = [
@@ -22,13 +22,11 @@ export const PAVED = [
   ['#867b6f', [[6238.2, -4880.5], [6256.5, -4880.5], [6258.2, -4841.5], [6287.5, -4841.5], [6287.5, -4829.5], [6262, -4829.5], [6259.5, -4822.5], [6250, -4827], [6238.2, -4839.5]]],
 ];
 
-/** Grit, sand, rubber and turf: colour, outline. None lies over another one. */
+/** Grit, sand, rubber and turf: colour, outline. None lies over another one. The three football pitches are in pitches.json, see pipeline/far_pitches.py. */
 export const COURTS = [
-  [GRIT, [[6087.5, -5105.8], [6121.2, -5129], [6157, -5071.5], [6124.5, -5050.8]]],
   [GRIT, [[6125, -5049.5], [6158, -5070], [6165, -5055.8], [6133, -5034.5]]],
   [SAND, [[6140, -5033.2], [6150, -5038.2], [6168, -5045.8], [6169, -5037], [6166.5, -5022], [6160, -5014], [6150, -5015.8], [6143, -5023.2]]],
   ['#6f6f6d', [[6103.6, -5123.6], [6101.0, -5127.5], [6097.1, -5130.1], [6092.5, -5131.0], [6087.9, -5130.1], [6084.0, -5127.5], [6081.4, -5123.6], [6080.5, -5119.0], [6081.4, -5114.4], [6084.0, -5110.5], [6087.9, -5107.9], [6089.2, -5107.7], [6104.3, -5118.1], [6104.5, -5119.0]]],
-  [GREEN, [[6056.2, -4859], [6073.8, -4846.5], [6065.8, -4835.8], [6049.5, -4850.2]]],
   [SAND, oval(6061.0, -4862.5, 4)],
   [SAND, [[6070.5, -4873], [6086.2, -4872.5], [6086, -4865], [6070.5, -4865.8]]],
   [SAND, [[6027.5, -4905.8], [6034.5, -4905.8], [6033.5, -4893.2], [6027, -4894.5]]],
@@ -36,7 +34,6 @@ export const COURTS = [
   [BLUE, oval(6329.8, -4918.2, 3, 4.5)],
   [BLUE, oval(6331.0, -4910.0, 4, 3.6)],
   [SAND, [[6335.5, -4928.2], [6343, -4927.5], [6342.5, -4919], [6333.8, -4919]]],
-  [TURF, [[6184.4, -4634.4], [6202.4, -4634.4], [6203.4, -4600.4], [6184.8, -4600.4]]],
   [BLUE, [[6205, -4630.4], [6213.6, -4630.8], [6214.8, -4623.2], [6210, -4620], [6205.2, -4621.6]]],
   [BLUE, [[6221.4, -4612.4], [6231.4, -4613], [6231.4, -4605], [6221.8, -4604.4]]],
   [SAND, [[6214, -4617], [6221, -4617], [6221.2, -4605], [6214, -4605]]],
@@ -48,13 +45,6 @@ export const COURTS = [
   [SAND, [[6296.8, -4299], [6303, -4299], [6303, -4286.2], [6297.2, -4286.2]]],
   [SAND, [[6306.5, -4296.5], [6315.2, -4296.5], [6315.2, -4288.5], [6306.5, -4288.5]]],
 ];
-
-/** A white line of 12 cm round a pitch between these corners, half way across it, and round its middle. */
-const pitch = (x0, z0, x1, z1) => {
-  const box = (w, a, b, c, d) => [WHITE, [[a, b], [c, b], [c, d], [a, d]], [[a + w, b + w], [c - w, b + w], [c - w, d - w], [a + w, d - w]]], m = (z0 + z1) / 2;
-  return [box(0.12, x0, z0, x1, m + 0.06), box(0.12, x0, m - 0.06, x1, z1), [WHITE, oval((x0 + x1) / 2, m, 2.6), oval((x0 + x1) / 2, m, 2.4)]];
-};
-export const LINES = pitch(6185.4, -4633.6, 6202.2, -4601.2);
 
 /** Rows of bays and how many of a hundred had a car. */
 export const ROWS = [

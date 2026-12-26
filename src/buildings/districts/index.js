@@ -80,6 +80,8 @@ import * as onnered from './onnered.js';
 import * as bergsjonEast from './bergsjon-east.js';
 import * as utbyEast from './utby-east.js';
 import * as partilleWest from './partille-west.js';
+import * as grimmeredAllotments from './grimmered-allotments.js';
+import * as grimmeredsBySheds from './grimmereds-by-sheds.js';
 import * as westernVillas from './western-villas.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
@@ -127,6 +129,7 @@ import * as godhemsBacke from './godhems-backe.js';
 import * as borgen from './borgen.js';
 import * as masthuggetHeights from './masthugget-heights.js';
 import * as majnabbe from './majnabbe.js';
+import * as hangmattanWest from './hangmattan-west.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
 import * as harasgatan from './harasgatan.js';
 import * as majornaForties from './majorna-forties.js';
@@ -176,6 +179,7 @@ import * as aschebergsgatan from './aschebergsgatan.js';
 import * as viktoriagatan from './viktoriagatan.js';
 import * as vasaplatsen from './vasaplatsen.js';
 import * as kungshojd from './kungshojd.js';
+import * as otterhallan from './otterhallan.js';
 import * as foreningsgatan from './foreningsgatan.js';
 import * as fairHall from './fair-hall.js';
 import * as nackrosen from './nackrosen.js';
@@ -270,6 +274,7 @@ import * as sahlgrenskaSouth from './sahlgrenska-south.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skalltorp from './skalltorp.js';
+import * as skalltorpNorth from './skalltorp-north.js';
 import * as skar from './skar.js';
 import * as skarFloors from './skar-floors.js';
 import * as skarLate from './skar-late.js';
@@ -375,7 +380,7 @@ const DISTRICTS = [
   garda,
   graberget,
   mariaplan,
-  morsBacke, godhemsBacke, borgen, masthuggetHeights, majnabbe,
+  morsBacke, godhemsBacke, borgen, masthuggetHeights, majnabbe, hangmattanWest,
   grimmered,
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
@@ -391,7 +396,9 @@ const DISTRICTS = [
   pavelundWest,
   onnered,
   bergsjonEast, utbyEast, partilleWest, // before westernVillas, which takes every roof that has no look yet
-  westernVillas, // likewise, and before grimmeredAnnexes
+  skalltorpNorth, // before westernVillas: rows with roofs of their own
+  grimmeredAllotments, // before westernVillas
+  westernVillas, // after grimmered, and before grimmeredAnnexes
   lokattsbacken, // likewise, and before grimmeredAnnexes
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
@@ -407,6 +414,7 @@ const DISTRICTS = [
   tuveNorth, // before grimmeredAnnexes, for the shape of its annexes, and before easternEstates
   easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
   hisingenWestSheds, // as well
+  grimmeredsBySheds, // before it
   grimmeredAnnexes,
   grimmeredSolar,
   grimmeredEstates,
@@ -466,7 +474,7 @@ const DISTRICTS = [
   kiosks, cityHuts,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, foreningsgatan, fairHall,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, foreningsgatan, fairHall,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,

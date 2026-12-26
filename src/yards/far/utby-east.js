@@ -1,8 +1,6 @@
 // Eastern Utby and the yards by the railway, east of x 6000 (T66): the houses of pipeline/far/utby-east.json and utby-yards-houses.json, and what lies between them: the yards of the school, the kindergarten and the
-// workshops, playgrounds, a ball court in the wood, and the containers and walls of the two scrap yards. Traced on the city's aerial photo of 2025 (CC0) to about half a metre. Of the containers the rows
+// workshops, playgrounds, and the containers and walls of the two scrap yards. Traced on the city's aerial photo of 2025 (CC0) to about half a metre. Of the containers the rows
 // are seen, not each one, and the height of the walls is a guess from their shadows. Small lanes and drives are not here: pipeline/far_paving.py reads those. Format: ../far.js. See docs/reference/savenas-utby.md.
-import { oval } from '../oval.js';
-
 export const BUILT = [[6000, -4180, 6368, -3080]], HEDGED = BUILT;
 
 const SAND = '#8c7663', GRIT = '#7f7066', TRODDEN = '#6c5e50', RUBBLE = '#726a65', WHITE = '#dcdcd4', RUST = '#7c4630', BROWN = '#6a4a36', BLUE = '#2a4f7c', GREY = '#8f9498', CONCRETE = '#b4aea2';
@@ -11,7 +9,6 @@ const SAND = '#8c7663', GRIT = '#7f7066', TRODDEN = '#6c5e50', RUBBLE = '#726a65
 export const YARDS = [
   [[[6117.5, -3953.8], [6127.5, -3966.2], [6156.2, -3964.5], [6157.5, -3970.5], [6178.8, -3970.5], [6186.2, -3955], [6190, -3947.5], [6195, -3933.8], [6185, -3932], [6156.2, -3933.8], [6157.5, -3946.2], [6183.8, -3947.5], [6181.2, -3951.2], [6156.2, -3952.5], [6156.2, -3958], [6135.5, -3958], [6135, -3938.8], [6130.8, -3938.8]]], // the car park between the school and the kindergarten
   [[[6222, -3992], [6231.2, -3992], [6235, -3967.5], [6231.2, -3930], [6221.2, -3933.8], [6210, -3946.2], [6210, -3965.5], [6221.2, -3971.2]]], // the schoolyard
-  [[[6332.5, -4138.2], [6351.2, -4138.2], [6350.8, -4100.8], [6331.2, -4101]]], // the ball court in the wood
   [[[6027.5, -3617], [6030, -3617.5], [6043.8, -3608.8], [6052, -3581.2], [6056.2, -3579.5], [6034.5, -3573.5]]], // the yard by the hall
   [[[6131.2, -3648.8], [6145, -3654.5], [6167.5, -3659.5], [6206.2, -3663.8], [6206.2, -3649.5], [6198.8, -3648], [6198.8, -3624.5], [6171.2, -3620], [6158.8, -3613], [6143.8, -3608.8], [6135.5, -3612.5], [6141.2, -3620], [6136.2, -3635]]], // the workshops
   [[[6226, -3673], [6243, -3673.8], [6249.5, -3641.2], [6231, -3641]]], // caravans
@@ -32,12 +29,6 @@ export const COURTS = [
   [RUBBLE, [[6035, -3542.5], [6065, -3550], [6130, -3568.8], [6158.8, -3578], [6167, -3552.5], [6135, -3523], [6115, -3507.5], [6090, -3490.5], [6052.5, -3490.5], [6040, -3507.5]]],
   [TRODDEN, [[6005, -3363.8], [6245, -3366], [6295, -3363.5], [6367.5, -3363.5], [6367.5, -3323], [6303.8, -3300.5], [6257.5, -3295.5], [6110.5, -3299.2], [6040, -3330], [6005, -3346.2]]],
   [RUBBLE, [[6110.5, -3293.5], [6257.5, -3291], [6305, -3295.5], [6367.5, -3318], [6367.5, -3227.5], [6260, -3228.8], [6180, -3228.8], [6142.5, -3250], [6131.2, -3253.8], [6108.8, -3270.5], [6077.5, -3299.5], [6032.5, -3315.5], [6007, -3332], [6004.5, -3342.5], [6040, -3327.5], [6105, -3297]]],
-];
-
-/** The white lines of the ball court. */
-export const LINES = [
-  [WHITE, [[6334, -4137.6], [6350.6, -4137.6], [6350.2, -4101.6], [6333, -4101.6]], [[6334.1, -4137.5], [6350.5, -4137.5], [6350.1, -4101.7], [6333.1, -4101.7]]],
-  [WHITE, oval(6337.5, -4126.5, 3.1), oval(6337.5, -4126.5, 2.9)],
 ];
 
 /** Rows of bays and how many of a hundred had a car. */
