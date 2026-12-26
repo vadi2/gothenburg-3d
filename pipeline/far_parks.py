@@ -1,8 +1,8 @@
 """Ponds, lakes and brooks beyond the city's own streets, and the golf course at Hökälla: public/data/far-parks.json (T46).
 
 Usage: python3 -I pipeline/far_parks.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
-Run after build_outskirts.py and basins.py. Running it again changes nothing. Sources: Overture Maps (OpenStreetMap, ODbL) for the shores and the mown ground;
-the city's survey (Baskarta, CC0) for paths and trees; heights of the trees from space (Meta and World Resources Institute, CC BY 4.0).
+Run after build_terrain.py, build_outskirts.py and basins.py. Running it again changes nothing. Sources: Overture Maps (OpenStreetMap, ODbL) for the shores and the mown ground;
+the city's survey (Baskarta, CC0) for paths and trees, its aerial photo of 2025 (Ortofoto, CC0) for the long grass; heights of the trees from space (Meta and World Resources Institute, CC BY 4.0).
 
 1. The ground map of outskirts.bin has water in pixels of 8 m, which the game showed as blue grass. Here is each shore as a line.
 2. A lake is level: where the height models leave one uneven, their points under it go to the height of the middle one, in terrain.bin and outskirts.bin.
@@ -12,19 +12,21 @@ import gzip, json, pathlib, sys
 import numpy as np
 import pyarrow.dataset as ds
 import pyarrow.fs as pafs
-import pyarrow.parquet as pq
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import canopy
-from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, polys, proj_geom
+from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, dm, polys, proj_geom
 from extract_overture import RELEASE, THEMES
 from far_cemeteries import LAYERS, flat, packed_trees, paths_between, survey
+from level_streets import WIDTH
 from measure_heights import M_LAT, M_LON, Remote
 
 STILL, RUNNING = {"lake", "pond", "water", "reservoir"}, {"stream", "river"}
 LEAST = 150    # m2 of water
 UNEVEN = 0.5   # m from that height
+BESIDE = 0.3  # the steepest slope beside a lake that was levelled, for four cells: a path along the shore would lie askew
+VERGE = 0.6    # m of ground on each side of a way across a water
 ISLAND = 600   # m2: a smaller one is left out, for the ground map has water there
 KNOWN = 0.3    # of a water that is in water.json: then the game has it
 # The mown ground, the first on top, as in golf_grounds.py: its surface in features/pitches.js.
@@ -46,7 +48,7 @@ LONG = [
 
 
 def overture(name, box):
-    """[(class, shape in m, y north)] of one theme in the box, y north."""
+    """[(class, shape in m, y north)] of one theme in the box."""
     k = np.array([M_PER_DEG_LON, M_PER_DEG_LAT])
     lo, hi = np.array(box[:2]) / k + ORIGIN, np.array(box[2:]) / k + ORIGIN
     f = lambda side: ds.field("bbox", side)
@@ -88,8 +90,12 @@ def level(data, lakes):
             here = before[under] * head["scale"]
             if len(here) < 3:
                 continue
-            height = height or float(np.median(here))
+            if height is None:
+                height = float(np.median(here))
             if np.abs(here - height).max() > UNEVEN:
+                bank = free & shapely.dwithin(lake, at, 4 * head["cell"])
+                rise = BESIDE * shapely.distance(lake, at[bank])
+                q[bank] = np.round(np.clip(q[bank], (height - rise) / head["scale"], (height + rise) / head["scale"]))
                 q[under] = round(height / head["scale"])
                 c = lake.representative_point()
                 print(f"{name}: lake at ({c.x:.0f}, {-c.y:.0f}): {len(here)} points from {here.min():.1f} to {here.max():.1f} m, now {height:.1f}")
@@ -102,8 +108,24 @@ def level(data, lakes):
         (data / f"{name}.bin").write_bytes(gzip.compress(bytes(whole), 9, mtime=0))
 
 
+def ways(data):
+    """Every street and path of roads.json and of outskirts.bin, as wide as it is and VERGE more."""
+    segments = json.loads((data / "roads.json").read_text())["segments"]
+    out = [shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10).buffer(WIDTH.get(s["c"], 3) / 2 + VERGE) for s in segments if s["t"] == "road" and not s.get("br") and not s.get("tu")]
+    text, columns = gzip.decompress((data / "outskirts.bin").read_bytes()).split(b"\n", 1)
+    head = json.loads(text)
+    streets, points = head["streets"], head["points"]
+    last = np.frombuffer(columns, np.uint8)[-2 * streets - 4 * points:]  # as far_lanes.py reads them
+    rest = last[2 * streets:].reshape(4, points).astype(np.uint16)
+    zigzag = rest[[0, 2]] | rest[[1, 3]] << 8
+    x, z = np.cumsum((zigzag >> 1).astype(np.int64) ^ -(zigzag & 1).astype(np.int64), 1) & 65535
+    xy = np.c_[head["x0"] + x * head["unit"], -head["z0"] - z * head["unit"]]
+    kinds, wide, green = last[:streets] & 15, head["widths"], (11, 12)  # hedges and beds, by their places in STREETS of build_outskirts.py
+    return out + [shapely.LineString(p).buffer(wide[k] / 2 + VERGE) for k, p in zip(kinds, np.split(xy, np.cumsum(last[streets:2 * streets])[:-1])) if k not in green and len(p) > 1]
+
+
 def rings(p):
-    return [flat(shapely.transform(r, lambda v: v * [1, -1]))[:-2] for r in (p.exterior, *p.interiors)]
+    return [dm(r.coords[:-1]) for r in (p.exterior, *p.interiors)]
 
 
 def smooth(g, bend):
@@ -162,6 +184,15 @@ def main(raw="data-raw", data="public/data"):
     wet = water(data, frame)
     level(data, [p for c, p in wet if c == "lake"])
     golf = course(raw)
+    # A way goes across on a dam, with the water in a pipe below it: no bridge out there is on the map.
+    lines = shapely.STRtree(across := ways(data) + [shapely.Polygon(np.reshape(p[0], (-1, 2)) / 10).buffer(VERGE) for p in golf["paths"]])
+    dry = []
+    for kind, p in wet:
+        over = [across[i] for i in lines.query(p, "intersects")]
+        dry += [(kind, q) for q in polys(p.difference(shapely.union_all(over)) if over else p) if q.area >= (LEAST / 5 if over else LEAST)]
+        if over:
+            print(f"ways across the {kind} at ({p.representative_point().x:.0f}, {-p.representative_point().y:.0f}): {len(over)}")
+    wet = dry
     text = lambda v: json.dumps(v, separators=(",", ":"))
     listed = lambda items: "[\n" + ",\n".join(map(text, items)) + "\n]"
     path = data / "far-parks.json"
