@@ -9,7 +9,7 @@ and there are picket fences before many of the houses, while the game has none.*
 
 **Built since** (T43; what is called *Game* below is from before): Slottsberget's houses in their own colours, roofs and window frames, the glazed porch of the pink house (set back 1.4 m: the game's lane is wider), the fences along the lane; on Förmansgatan and round it
 windows in pairs with the low row under the eaves, porches to the yard, the small gable, red sheds, the pale green fence; Aftonstjärnan with its tower, the red fences on Gjutaregatan, the house with the mansard gable on Bonnabacken.
-Still open: the strip of garden behind the pale green fence, the wall of big stones on the lane down to the river (the dark red shed there is built, but cannot be seen from the view below), Lindholmstorget as a playground, the triangle of grass on Bonnabacken, the long stair at Plejadgatan (its bank has its brush and evergreen now, T02).
+Still open: the strip of garden behind the pale green fence, Lindholmstorget as a playground, the triangle of grass on Bonnabacken, the long stair at Plejadgatan (its bank has its brush and evergreen now, T02).
 
 ## Slottsberget, the lane on top (z about 312, x -2230 to -2155)
 Two views along it: from -2154,312 facing yaw 271 and from -2232,311 facing yaw 90 (each within some metres).
@@ -32,9 +32,9 @@ Two views along it: from -2154,312 facing yaw 271 and from -2232,311 facing yaw 
 - Common to them: eaves 40 to 60 cm out (a), white barge boards, a foot of rough dark stone, 0.3 to 1 m high (a), highest where the ground falls, there with a cellar window; brick chimneys, black or red. *Game*: feet of smooth grey concrete or big blocks, up to 1.5 m.
 - **No blank sheds on the lane**: the outbuildings have boards, a door and small windows like the houses. The game's windowless grey boxes are what one sees first.
 
-## Slottsberget, the lane down to the river (-2237,375 facing yaw 15)
+## Slottsberget, the lane down to the river (-2242.5,398 facing yaw 20; until 26 December this said -2237,375, which is 20 m too far up)
 Wet, grey day.
-- The lane bends between a dark red shed on the left, white eaves boards, and on the right a **retaining wall of big dark rough stones** `#252728`, about 1 m high, moss in the joints, with a white fence on top and a thick leafless hedge `#3b2f26` hanging over it.
+- The lane bends between a dark red shed on the left, white eaves boards, and on the right a **retaining wall of big dark rough stones** `#252728`, about 1 m high, moss in the joints, with a white fence on top and a thick leafless hedge `#3b2f26` hanging over it. *Game*: built (T43): the wall where the city's survey has it, from (-2240.6,396.4) to (-2239.4,385.1), the fence on its southern half, the hedge green because it is summer. The shed ahead (-2222,353) is two houses, cream boards with one window in the west, dark red in the east.
 - Above it (-2222,353, a) a low **dark red** house, `#4f271f`, with a nearly flat black roof, white corners and windows. *Game*: a long windowless dark grey box.
 - Farther up a low white shed with one small window, white houses with red tiles, a white two-storey house on the top with two chimneys. Seven or eight wires cross the sky.
 - *Game*: pavement of slabs on both sides, lawn with bare rock on the right.
