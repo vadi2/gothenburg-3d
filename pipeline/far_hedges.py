@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/far_hedges.py [RAW_DIR] [DATA_DIR] [PLACE ...]   (defaults: data-raw public/data, all places; "west" is BOXES; needs numpy, pyproj, pyshp, shapely, tifffile)
 Source: Baskarta SHP by Göteborgs Stad, CC0, the lines of the type "Häck". plot_edges.py does the same for its districts as far as the grid reaches, and what lies in one of those is left to it; beyond it the walls, fences and hedges of plot-edges.json would stand on other ground than the one that is drawn.
 
-Another place: its name, once pipeline/far/<place>.json has its boxes. Add HEDGED = BUILT to src/yards/far/<place>.js, or the hedges that outskirts.bin makes up stand there as well.
+Another place: its name, once pipeline/far/<place>.json has its boxes, or its "drives" if its houses come from elsewhere ("boxes": []). Add HEDGED = BUILT to src/yards/far/<place>.js, or the hedges that outskirts.bin makes up stand there as well.
 A place without a survey: its hedges by hand, as seen on an aerial photo, in pipeline/far/hedges/<place>.json, a line each: [x, z, x, z, ...] in m, x east and z south.
 Output, both: {"unit": 0.5, "hedges": [[x, z, dx, dz, ...], ...]} in half metres, x east and z south, each point as its difference from the one before. Half a metre is what outskirts.js knows of any line.
 """
@@ -24,7 +24,11 @@ SHORTEST = 2  # m
 
 def main(raw="data-raw", out="public/data", *only):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
-    asked = {p.stem: [shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in json.loads(p.read_text())["boxes"]] for p in sorted((far_layers.HERE / "far").glob("*.json")) if not p.stem.endswith("-houses")}
+    asked = {}
+    for path in sorted((far_layers.HERE / "far").glob("*.json")):
+        if not path.stem.endswith("-houses"):
+            place = json.loads(path.read_text())
+            asked[path.stem] = [shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in place["boxes"] or place["drives"]]
     lands = {place: shapely.union_all(boxes) for place, boxes in asked.items()}
     traced = {p.stem: [shapely.LineString(np.reshape(h, (-1, 2)) * [1, -1]) for h in json.loads(p.read_text())] for p in sorted((far_layers.HERE / "far" / "hedges").glob("*.json"))}
     lands |= {place: shapely.union_all(lines).buffer(1) for place, lines in traced.items()}  # so that the houses and streets by them count

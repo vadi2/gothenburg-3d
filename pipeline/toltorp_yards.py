@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 import pack
 from plot_edges import text
 
-LISTS = {"Toltorp west": "toltorp-yards.json", "Toltorp terraces": "toltorp-terraces-yards.json", "Toltorp under the rock": "toltorp-rock-yards.json", "Toltorp far villas": "toltorp-far-yards.json", "Toltorp east": "toltorp-east-yards.json", "Toltorp south-east": "toltorp-south-east-yards.json", "Toltorp north-east": "toltorp-north-east-yards.json"}  # their names also stand in TRACED in plot_edges.py
+LISTS = {"Toltorp west": "toltorp-yards.json", "Toltorp terraces": "toltorp-terraces-yards.json", "Toltorp under the rock": "toltorp-rock-yards.json", "Toltorp far villas": "toltorp-far-yards.json", "Toltorp east": "toltorp-east-yards.json", "Toltorp south-east": "toltorp-south-east-yards.json", "Toltorp north-east": "toltorp-north-east-yards.json", "Toltorp, Fredrikskulle": "toltorp-estate-yards.json"}  # their names also stand in TRACED in plot_edges.py
 WALL = 6  # dm: how high a wall stands over the ground, a guess
 LEAST = 400  # dm2 of paving
 HOUSE, POOL = 1, 3  # dm between paving and what stands in it

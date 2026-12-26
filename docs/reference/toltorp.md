@@ -29,6 +29,7 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
   Four that would have stood in a street of the map lie 1 to 2 m further from it, or are cut there. Left out: the covered ramp to the garage under the slab at (1563,3621), which lies in the street of the map, and two sheds on footpaths, (1539,3529) and (1596,3552).
 - **The parking deck on Fredrikskulle** (1584,3266), off the photo of 2021 (`src/features/landmarks/fredrikskulle-deck.js`): one open floor with 31 bays in four rows, level with the street in the west, walls and
   railings about 1 m high (their shadows), a lower way in and a low flat roof in the notch to the north. The game's ground lies only 1.8 m under the deck there, so its door is lower than a real one.
+- **The playground on Fredrikskulle** (1440,3317) ends at x 1451: its outline on the map also covered the fenced court of asphalt beside it, and was cut by hand in `landuse.json`.
 - **The school's yard** (1660 to 1775, 3485 to 3545), off the photos of 2015, 2017, 2019 and 2021 (`src/yards/toltorp-school-yard.js`). Two houses of the map, (1688,3500) and (1707,3510), were
   the huts of a building site: gravel in 2015 and 2017, huts in 2019, and since 2021 a ball court of pale asphalt without lines, 38 x 20 m. High fences stand behind its short sides, low ones along the
   long ones; 3.5 and 1.1 m are guesses from their shadows. South-east of it, before the long house, a play yard: gravel, two lawns of soft green, round them a path; swings and more play things
