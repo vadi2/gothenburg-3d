@@ -154,7 +154,7 @@ function tower(p, f, drop, { level, o, k, ON, base, shop, top }) {
   p.lathe([[1.05, 0], [1.3, 0.05], [1.3, 0.2], [0.85, 0.24], [0, 0.24]], 12, GREEN, x, foot + 4.7, z);
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; p.cyl(0.08, 0.08, 1.15, 6, GREEN, x + Math.cos(a) * 0.72, foot + 5.5, z + Math.sin(a) * 0.72); }
   p.lathe([[0, 0], [1.12, 0], [1.12, 0.12], [0.6, 0.55], [0.25, 1.3], [0.09, 2.2], [0.02, 3.2]], 12, GREEN, x, foot + 6.05, z);
-  for (const a of [-1.5, -0.5, 0.5, 1.5]) spike(f, c, Math.atan2(n[1], n[0]) + (a * Math.PI) / 4, foot + 0.75, o);
+  for (const a of [-1.5, -0.5, 0.5, 1.5]) spike(f, c, Math.atan2(n[1], n[0]) + (a * Math.PI) / 4, foot + 0.83, o);
 }
 /** Dormer in the tower's cap, narrow and with a pointed gable. */
 function spike(f, c, a, y, o) {
@@ -183,14 +183,14 @@ function half(p, f, drop, H, { eave, wall, trim, roof, sash, rows, round: arched
     if (i === 1 || i === 2) for (const t of ENDS) for (const s of [-0.3, 0.3]) F.block(t + s, 0.46, y - 0.68, y - 0.3, 0.05, trim); // panels under the sills
   });
   // A wide arch over the pairs of the third floor.
-  if (arched) for (const t of [2.24, 15.79]) { arch(f, e, t, rows[2] + 2.3, 3, 0.42, 0.34, trim, 0.09); F.block(t, 0.28, rows[2] + 2.62, rows[2] + 3.1, 0.14, LIME); }
+  if (arched) for (const t of [2.24, 15.79]) { arch(f, e, t, rows[2] + 2.3, 3, 0.16, 0.2, trim, 0.09); F.block(t, 0.28, rows[2] + 2.42, rows[2] + 2.68, 0.14, LIME); }
   ledge(f, e, rows[2] + 1.35, rows[2] + 1.5, 0.03, trim);
   const line = rows[0] - 0.35, wide = arched ? 1.6 : 1.25; for (const [a, b] of [[0, DOOR - wide], [DOOR + wide, e.len]]) { F.block((a + b) / 2, b - a, line, line + 0.3, 0.14, GRANITE); field(f, e, GRANITE, a, b, -drop, line - 0.95, 0.05); }
   for (const t of [...ENDS.filter((v) => v < 11), BAL[0] - 0.82, BAL[0] + 0.82]) { const y = Math.max(line - 1.05, g(t) + 0.12); F.window(t, y, 0.78, line - 0.25 - y, { ...o, bars: [1, 0] }); }
   if (arched) portal(p, f, F, DOOR, trim); else F.window(DOOR, g(DOOR) + 0.1, 2.1, rows[0] + 1.65 - g(DOOR), { arch: 0.24, frame: trim, fw: 0.16, out: 0.08, glass: flat('#54402f'), bar: flat('#54402f'), door: true, panes: true, bars: [1, 2] });
   // The shop in the half-cellar, where the street is lowest.
   { const y = g(14.6) + 0.55; if (arched) F.window(14.6, y, 1.9, line - 0.25 - y, { ...o, bars: [1, 0], lit: 0.9 }); const d = g(16.75) + 0.05; F.window(16.75, d, 0.95, line - 0.2 - d, { ...o, glass: flat('#54402f'), door: true, panes: true }); }
-  ledge(f, e, eave - 0.24, eave - 0.1, 0.22, trim); corbels(f.fine ?? f, e, eave - 0.24, trim, { pitch: 0.4, w: 0.18, h: 0.16, d: 0.14 });
+  ledge(f, e, eave - 0.33, eave - 0.24, 0.22, trim); corbels(f.fine ?? f, e, eave - 0.33, trim, { pitch: 0.4, w: 0.18, h: 0.1, d: 0.14 });
   for (const t of arched ? [4.45, 13.45] : [0.25, 11.85]) f.drain(e, t, g(t), eave - 0.4, { out: 0.12, hex: PIPE });
   if (arched) for (const t of [2.14, 9.05, 15.74]) halfRound(f, e, t, eave, 1.1, 1.3, pitch, roof, sash);
   else for (const t of [2.2, 6.1, 10, 14.1]) { const [x, z] = at(e, t, -1); f.dormer(x, z, ...e.n, eave + 0.8, 1.35, 1.35, 1.8, roof, roof, { ...o, rise: 0.25, sill: 0.2, trim: 0.4 }); }
