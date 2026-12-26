@@ -5,7 +5,7 @@
 import { INDUSTRY, LAMELLA, WOOD } from '../styles.js';
 import { houseAt, nameLooks, settleHouses } from './settle.js';
 
-const PANELS = ['#e4e4df'], WHITE = ['#e9e8e3'], RAIL = '#eeeeea', BLUE = '#7fa6bd', GREY = '#5c666c', DARK = '#4e585c', PALE = '#aeb5b8', BLACK = '#3a3a38', BROWN = '#86807a';
+const PANELS = ['#e4e4df'], WHITE = ['#e9e8e3'], RAIL = '#eeeeea', BLUE = '#7fa6bd', GREY = '#5c666c', DARK = '#4e585c', BLACK = '#3a3a38', BROWN = '#86807a';
 const round1 = (v) => Math.round(v * 100) / 100, way = (deg) => [Math.cos, Math.sin].map((f) => round1(f(deg * Math.PI / 180)));
 /**
  * A bent slab under a low roof. `stairs`: the middles of its stair towers on the wall, [east, north, metres over the ground where it begins if it stands on a roof]; `hung`: its stacks of balconies, [east, north, the way they face in degrees from east to
@@ -21,7 +21,10 @@ const tower = (deg, sheet, lift) => ({ style: LAMELLA, walls: PANELS, roof: 'gab
 const low = (walls, more) => ({ style: LAMELLA, walls, plain: 1, ...more });
 const boards = (wall, felt, more) => ({ style: WOOD, brick: 1, walls: [wall], roof: 'gabled', tiles: 1, pitch: 0.4, felt, stack: 0, ...more });
 const shed = (wall, felt) => low([wall], { roof: 'gabled', tiles: 1, pitch: 0.4, felt, stack: 0, shut: 1, blind: 1, gable: wall });
-const villa = low(WHITE, { roof: 'gabled', sheet: PALE, pitch: 0.12, fresh: 1 });
+// The villas of the eastern court, the ridge across each from one long side to the other: `ridge` is the way it runs, [east, north].
+const SLATE = '#8f989a', NORTH = [0.24, 0.97], EAST = [0.97, -0.24], WEST = EAST.map((v) => -v);
+const villa = (ridge, more) => low(WHITE, { roof: 'gabled', sheet: SLATE, pitch: 0.12, fresh: 1, ridge, ...more });
+const PANELLED = { solar: { parts: [EAST, WEST].map((to) => [...to, 0.08, 0.92, 0.2, 0.85]) } }; // solar panels on both slopes since 2021
 const flat = (walls, felt, more) => ({ style: INDUSTRY, walls, roof: 'flat', felt, ...more });
 /** Houses with so many storeys. */
 const storeys = (n, houses) => houses.map(([x, z, look]) => [x, z, look, undefined, undefined, undefined, n]);
@@ -33,7 +36,11 @@ const ROW = [[-4719.2, -1415.8], [-4706.8, -1412.2], [-4694, -1409], [-4681.5, -
     [-4643.4, -1395.8], [-4630.8, -1392.6], [-4618.3, -1389.1], [-4599.6, -1384.4], [-4587.4, -1380.7], [-4575.7, -1375.4], [-4564.4, -1367.5], [-4553.8, -1355.2], [-4543.7, -1343.1], [-4534.1, -1327.7], [-4523.2, -1321.3]];
 const BLACKS = [[-4669.6, -1468.5], [-4636.1, -1465.5], [-4606.1, -1456.3], [-4678.4, -1440.9]];
 const BROWNS = [[-4582.8, -1443.5], [-4621.2, -1435.7], [-4590.1, -1415.5]];
-const VILLAS = [[-4563.1, -1498.8], [-4556.6, -1443.7], [-4518.2, -1441.5], [-4536.8, -1437.7], [-4561.2, -1427.2], [-4516.1, -1415.4], [-4564.9, -1399.6], [-4520.6, -1399.3], [-4508.4, -1351]];
+const VILLAS = [
+  [-4563.1, -1498.8, low(WHITE, { roof: 'flat', felt: SLATE, fresh: 1 })], [-4508.4, -1351, low(WHITE, { roof: 'gabled', sheet: '#454c51', pitch: 0.1, fresh: 1 })],
+  ...of(villa(NORTH), [[-4556.6, -1443.7], [-4561.2, -1427.2]]), ...of(villa(EAST), [[-4518.2, -1441.5], [-4536.8, -1437.7]]),
+  ...of(villa(NORTH, PANELLED), [[-4561.4, -1415.8], [-4516.1, -1415.4], [-4564.9, -1399.6], [-4520.6, -1399.3]]),
+];
 
 // Middle of each house (x east, z south, metres) and its look.
 export const { LOOKS, named: HOUSES } = nameLooks('mistral', [
@@ -76,11 +83,10 @@ export const { LOOKS, named: HOUSES } = nameLooks('mistral', [
   ...of(shed(BROWN, '#a7725e'), [[-4643.1, -1437.3], [-4655.1, -1433.8], [-4612.8, -1413]]),
   [-4637.6, -1444.8, shed(BROWN, '#c8703c')],
   // Numbers 16 to 34, from about 2015: white villas under pale sheet, garages between them, and a home for several at the corner
-  ...of(villa, VILLAS),
-  ...of(low(WHITE, { roof: 'flat', felt: PALE, fresh: 1 }), [[-4561.4, -1415.8]]),
-  ...of(flat(WHITE, PALE), [[-4555.7, -1435.2], [-4518.6, -1407.5]]),
-  [-4564.6, -1407.7, flat(WHITE, '#565c62', { gates: [1, 0] })], [-4530, -1434.3, flat(WHITE, '#d9d9d4', { gates: [0, -1] })],
-  [-4526.3, -1384.2, low(WHITE, { roof: 'gabled', sheet: '#7f8587', pitch: 0.12, fresh: 1 })],
+  ...VILLAS,
+  [-4555.7, -1435.2, flat(WHITE, SLATE)], [-4518.6, -1407.5, flat(WHITE, '#d9d9d4')],
+  [-4564.6, -1407.7, flat(WHITE, '#565c62', { gates: [1, 0] })], [-4530, -1434.3, flat(WHITE, SLATE, { gates: [0, -1] })],
+  [-4526.3, -1384.2, low(WHITE, { roof: 'gabled', sheet: SLATE, pitch: 0.12, fresh: 1, solar: { parts: [[0.25, 0.97, 0.05, 0.42, 0.15, 0.85], [0.25, 0.97, 0.52, 0.95, 0.15, 0.8], [-0.25, -0.97, 0.04, 0.95, 0.2, 0.8]] } })],
 ]);
 
 const HOMES = [...ROW, ...BLACKS, ...BROWNS, ...VILLAS];
