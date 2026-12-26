@@ -30,17 +30,17 @@ function stripes(f, e, ys, h = 0.16) {
 }
 const LOWER = range(5).map((i) => Y(19.1 + i * 1.05)), UPPER = range(3).map((i) => Y(25.4 + i * 1.05));
 
-/** Three floors of windows at the points `ts` of a wall, over a foot of grey stone and under a cornice on brackets. */
-function floors(f, e, ts, foot, { third = true, upper = true } = {}) {
+/** Three floors of windows at the points `ts` of a wall, on the third also at `high`, over a foot of grey stone and under a cornice on brackets. */
+function floors(p, f, e, ts, foot, high = []) {
   const P = along(e);
   ledge(f, P, FOOT, 0, e.len, foot, PLINTH, 0.12);
   for (const t of ts) {
-    f.window(...at(e, t, 0.12), ...e.n, Y(16.5), 0.8, 0.8, { ...sash, fw: 0.05, bars: [1, 0] });
+    if (p.ground(...at(e, t, 1)) < 0.5) f.window(...at(e, t, 0.12), ...e.n, Y(16.5), 0.8, 0.8, { ...sash, fw: 0.05, bars: [1, 0] }); // where the street climbs there is no cellar to be seen
     f.window(...at(e, t), ...e.n, Y(19.9), 1.15, 2.95, { ...round, arch: true });
     f.window(...at(e, t), ...e.n, Y(25.1), 1.15, 2.95, round);
-    if (third) f.window(...at(e, t), ...e.n, Y(30.5), 1.15, 2.6, sash);
   }
-  stripes(f, e, upper ? [...LOWER, ...UPPER] : LOWER);
+  for (const t of [...ts, ...high]) f.window(...at(e, t), ...e.n, Y(30.5), 1.15, 2.6, sash);
+  stripes(f, e, [...LOWER, ...UPPER]);
   ledge(f, P, CLAY, 0, e.len, Y(24.5), Y(24.75), 0.14); ledge(f, P, CLAY, 0, e.len, Y(29.2), Y(29.4), 0.1); ledge(f, P, CLAY, 0, e.len, Y(30), Y(30.2), 0.14);
   ledge(f, P, CLAY, 0, e.len, TOP - 0.2, TOP + 0.05, 0.42); corbels(f, e, TOP - 0.2, BRICK, { pitch: 0.75, w: 0.36, h: 0.75, d: 0.3 }); ledge(f, P, CLAY, 0, e.len, Y(33.9), Y(34.1), 0.08);
 }
@@ -55,12 +55,12 @@ function build(p, f, drop) {
   // The long house between its two tall wings.
   f.walls(MAIN, foot, TOP, BRICK); f.slope(MAIN, inset(MAIN, 0.6), TOP, HIGH, HUNG);
   f.hip(-25, 25, 1.4, 14.4, HIGH, RIDGE, TILE, { over: 0.55, end: 0 });
-  const front = side(edges(MAIN), 0, -1), rear = side(edges(MAIN), 0, 1), bays = [10.3, 12.4, 14.5, 17.9, 20, 22];
+  const front = side(edges(MAIN), 0, -1), rear = side(edges(MAIN), 0, 1), bays = [10.3, 12.4, 14.5, 17.9]; // further out stand the front wings, with one more window above their eaves
   for (const s of [-1, 1]) {
     const part = { ...front, a: s < 0 ? [-22.8, 1.2] : [8.75, 1.2], b: s < 0 ? [-8.75, 1.2] : [22.8, 1.2], len: 14.05 };
-    floors(f, part, X(part, bays.map((x) => x * s)), foot); box(f, part, X(part, [10.5, 14.3, 18, 21.6].map((x) => x * s)), 2.4);
+    floors(p, f, part, X(part, bays.map((x) => x * s)), foot, X(part, [20 * s])); box(f, part, X(part, [10.5, 14.3, 18, 21.6].map((x) => x * s)), 2.4);
     const back = s < 0 ? { ...rear, a: [-18.2, 14.6], b: [-12.4, 14.6], len: 5.8 } : { ...rear, a: [12.9, 14.6], b: [18.7, 14.6], len: 5.8 };
-    floors(f, back, [1.9, 3.9], foot); box(f, back, [2.9], 2.4);
+    floors(p, f, back, [1.9, 3.9], foot); box(f, back, [2.9], 2.4);
   }
   // The middle: three doors under round windows, a floor of tall arches for the hall's foyer, small windows in pairs under the eaves and a steep roof with two chimneys.
   const mid = side(edges(MID), 0, -1), M = along(mid), xs = [-6.6, -3, 0, 3, 6.6], roof = Y(40), t = X(mid, xs);
@@ -93,11 +93,11 @@ function build(p, f, drop) {
     const E = edges(NOTCH[k]), s = k ? 1 : -1, out = side(E, s, 0), inn = side(E, -s, 0), end = side(E, 0, 1), head = side(E, 0, -1), [[x0, z0], , [x1, z1]] = ring;
     f.walls(NOTCH[k], foot, TOP, BRICK); f.slope(NOTCH[k], p.grow(NOTCH[k], -0.6), TOP, HIGH, HUNG); f.hip(x0 + 0.2, x1 - 0.2, 1.4, z1 - 0.2, HIGH, RIDGE, TILE, { over: 0.55 });
     const south = [2.3, 4, 7.2, 8.9, 10.6, 12.3, 15.6, 17.3, 20.4, 22.1, 23.8, 25.5]; // metres from the south corner
-    floors(f, out, south.map((m) => along1(out, z1 - m)), foot); box(f, out, [3.2, 9.8, 16.5, 23].map((m) => along1(out, z1 - m)), 2.2, PALE, 2);
-    floors(f, end, [2.7, 4.4, end.len - 4.4, end.len - 2.7], foot);
+    floors(p, f, out, south.map((m) => along1(out, z1 - m)), foot); box(f, out, [3.2, 9.8, 16.5, 23].map((m) => along1(out, z1 - m)), 2.2, PALE, 2);
+    floors(p, f, end, [2.7, 4.4, end.len - 4.4, end.len - 2.7], foot);
     const yard = { ...inn, a: [k ? x0 : x1, 14.6], b: [k ? x0 : x1, z1], len: z1 - 14.6 };
     if (!k) [yard.a, yard.b] = [yard.b, yard.a];
-    floors(f, yard, [2.6, 4.3, 7.4, 9.1, 11.9], foot); box(f, yard, [3.4, 8.2, 11.9], 1.8, PALE, 2);
+    floors(p, f, yard, [2.6, 4.3, 7.4, 9.1, 11.9], foot); box(f, yard, [3.4, 8.2, 11.9], 1.8, PALE, 2);
     // Seen over the roofs of the front wings.
     ledge(f, along(head), CLAY, 0, head.len, TOP - 0.2, TOP + 0.05, 0.42); corbels(f, head, TOP - 0.2, BRICK, { pitch: 0.75, w: 0.36, h: 0.75, d: 0.3 });
     const P = along(end), w = 7.6, a = (end.len - w) / 2; // the pale piece with four windows
@@ -119,7 +119,7 @@ function build(p, f, drop) {
       stripes(f, e, [...LOWER, ...range(4).map((i) => Y(24.35 + i * 1.05))]);
       ledge(f, P, CLAY, 0, e.len, Y(24), Y(24.2), 0.1); ledge(f, P, CLAY, 0, e.len, eave - 0.3, eave, 0.3); ledge(f, P, CLAY, 0, e.len, Y(28), Y(28.15), 0.06);
     }
-    f.hip(x0, x1, z0, z1 + 5, eave, Y(33.7), TILE, { over: 0.5 });
+    f.hip(x0 + (k ? 0 : 0.24), x1, z0, z1 + 5, eave, Y(33.7), TILE, { over: 0.5 });
     f.chimney((x0 + x1) / 2, -9, Y(33), Y(35.2), 1.1, 1.1, RED);
   });
 
@@ -154,4 +154,4 @@ function build(p, f, drop) {
 const YARDS = [[[-31.1, 29.1], [-31.1, 48.6], [-8.8, 48.6]], [[31.4, 28.9], [31.4, 44.3], [28.6, 47.9], [9.7, 47.9]]];
 const fence = YARDS.flatMap((run) => run.slice(1).map((b, i) => { const a = run[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(0.2 * (b[1] - a[1])) / l, (-0.2 * (b[0] - a[0])) / l]; return [[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]]; }));
 
-export default [{ name: 'Schillerska', at: [95, 1106], also: [[62, 1090]], origin: [88.9, 1089.5], heading: 16.2, sea: SEA - 0.15, door: [0, -2], hall: true, fences: fence, build }];
+export default [{ name: 'Schillerska', at: [95, 1106], gone: [[62, 1090]], open: true, unplanted: true, tall: 19, solids: [MAIN, MID, BACK, HALL, ...TALL, ...LOW], origin: [88.9, 1089.5], heading: 16.2, sea: SEA - 0.15, door: [0, -2], hall: true, fences: fence, build }];

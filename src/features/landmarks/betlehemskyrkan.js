@@ -1,20 +1,21 @@
 // Nya Betlehemskyrkan on Vasagatan (Johannes Olivegren, 1963-66): a church, flats, offices and shops in one block of dark red brick round a yard, under copper. A round window of concrete, 5.8 m wide,
 // over five panes of coloured glass and an entrance of oak; the other windows sit in groups, drawn back to different depths, a row of small ones runs below the eaves.
-// The front and the south-east corner: photographs in the city museum's "Moderna Göteborg: Centrum" (p. 226) and in the city's study of the square (2012). Outline and eaves: the city's base map. Roof: aerial photo of 2025.
+// The front and the south-east corner: photographs in the city museum's "Moderna Göteborg: Centrum" (p. 226) and in the city's study of the square (2012). Outline: the game's own map. Eaves: the city's base map. Roof: aerial photo of 2025.
 // Guesses: how the windows go on along the side streets, everything towards the yard. See docs/reference/schillerska.md.
 // Local frame: x along Vasagatan to the east, z south (the street front looks that way). Heights are metres above the sea; Y() takes them to the model's own.
 import { paint } from '../../core/landmark-kit.js';
-import { along, field, ledge, range, UP, DOWN } from './boards.js';
-import { at, edges, lid } from './facade.js';
+import { along, field, ledge, UP } from './boards.js';
+import { at, edges } from './facade.js';
 import { counter } from './haga-dragonen.js';
 import { capitals } from './stroke-letters.js';
 
-const BRICK = paint('#725248', 'brick'), COPPER = paint('#8cc3ab', 'copper'), RIM = paint('#6fa58f', 0), METAL = paint('#4a4642', 0), CONCRETE = paint('#a9a8a3', 'smooth'), BLACK = paint('#26272a', 0), OAK = paint('#8a5a32', 'wood'), LETTER = paint('#eceae2', 0);
-const GLASS = paint('#53646e', 'pane'), STAINED = paint('#3f4f77', 'pane'), SHOP = paint('#3a464c', 'paneLit'), PALE = paint('#cfd4d3', 0), DECK = paint('#77756f', 'roofing'), STONE = paint('#8d8a84', 'step');
+const BRICK = paint('#725248', 'brick'), COPPER = paint('#8cc3ab', 'copper'), RIM = paint('#6fa58f', 0), METAL = paint('#4a4642', 0), SLAT = paint('#5d5954', 0), CONCRETE = paint('#a9a8a3', 'smooth'), BLACK = paint('#26272a', 0), OAK = paint('#8a5a32', 'wood'), LETTER = paint('#eceae2', 0);
+const GLASS = paint('#53646e', 'pane'), STAINED = paint('#3f4f77', 'pane'), SHOP = paint('#3a464c', 'paneLit'), PALE = paint('#cfd4d3', 0), DECK = paint('#77756f', 'roofing');
 const SEA = 12.6, Y = (s) => s - SEA, EAVE = Y(30.1), TOP = Y(33.1), IN = Y(30.9);
 const RING = [[-15.2, -42.9], [-15.2, -15.3], [-7.4, -15.3], [-3.5, -19], [7.4, -19.2], [11.4, -15.3], [18.9, -15.4], [18.9, -43.2], [33.2, -43.2], [33.2, -0.4], [31.6, 1.4], [-28.2, 1.4], [-29.9, -0.3], [-29.9, -42.6]];
 const E = edges(RING), wallTo = (x, z) => E.filter((e) => e.n[0] * x + e.n[1] * z > 0.98).sort((a, b) => b.len - a.len)[0];
 const SOUTH = wallTo(0, 1), EAST = wallTo(1, 0), WEST = wallTo(-1, 0), MID = 1.7; // the middle of the front, where the round window sits
+const SHOPS = [9.5, 15.5, 21, 26.6, -11.5], AWNING = paint('#4f6f86', 0); // the shops' windows; a door stands west of each
 const s = (x) => Math.abs(x - SOUTH.a[0]); // metres along the front of the point x
 const win = { frame: METAL, bar: METAL, glass: GLASS, fw: 0.07, out: 0.02, depth: 0.3, bars: [0, 1], lit: 0.3 };
 const ROWS = [[17.2, 1.5, 0], [19.6, 2.4, 1], [23.6, 1.5, 0], [26, 2.1, 1]]; // sill, height, bars across: tall and low windows take turns
@@ -41,22 +42,24 @@ function build(p, f, drop) {
   ledge(f, P, BLACK, a - 0.15, b + 0.15, head, head + 0.95, 0.5); field(f, P, BLACK, a, b, head, head + 0.95, 0.51);
   capitals(f, (u, v, d) => P(s(MID) + (SOUTH.a[0] < SOUTH.b[0] ? u : -u), head + 0.26 + v, 0.52 + d), 'BETLEHEMSKYRKAN', 0.07, 0.04, LETTER);
 
-  // Shops on both sides and round the corner in the east; the western ones under an awning of their own.
+  // Shops on both sides and round the corner in the east; the western ones under one awning. North of z = -36 a lower house stands against the yard's walls.
   const shop = (e, t, w, y0, y1) => f.window(...at(e, t), ...e.n, y0, w, y1 - y0, { ...win, glass: SHOP, fw: 0.1, depth: 0.2, bars: [Math.round(w / 1.6), 0], lit: 1 });
   for (const x of [-26, -21.5, -17, -11.5, 9.5, 15.5, 21, 26.6]) shop(SOUTH, s(x), 3.4, Y(12.7), Y(15.6));
+  for (const x of SHOPS) { const m = at(SOUTH, s(x - 2.4)), g = p.ground(m[0], m[1] + 0.5); f.window(...m, ...SOUTH.n, g, 1.05, Y(15.6) - g, { ...win, glass: METAL, door: true, panes: true, bars: [0, 0], depth: 0.2 }); }
+  for (const n of [1, -1]) f.quad(AWNING, [-15.8, 2.55, 1.42], [-3.8, 2.55, 1.42], [-3.8, 1.9, 3.3], [-15.8, 1.9, 3.3], [0, n, n * 0.3]);
 
   // The side streets: windows in threes and fours, some of them drawn back as loggias, a gate to the garage.
   for (const e of [EAST, WEST]) {
     const z = (m) => (e === EAST ? e.len - m : m), n = [3.2, 5.4, 7.6, 11.6, 13.8, 17.8, 20, 22.2, 26.2, 28.4, 30.6, 34.6, 36.8, 40];
     for (const m of n) column(e, z(m), 1.2, 0.35);
     small(e, 2, e.len - 2);
-    for (const m of [6.5, 13, 19.5, 26]) shop(e, z(m), 3, Y(13.3), Y(15.4));
-    f.window(...at(e, z(34)), ...e.n, foot, 3.4, Y(15.3) - foot, { ...win, glass: METAL, door: true, handle: false, bars: [0, 6], depth: 0.4 });
+    for (const m of [6.5, 13, 19.5, 26]) { const [x, y] = at(e, z(m), 0.5), g = p.ground(x, y) + 0.6; shop(e, z(m), 3, g, Math.min(Y(15.4), g + 2.4)); }
+    { const [x, y] = at(e, z(34), 0.5), g = p.ground(x, y); f.window(...at(e, z(34)), ...e.n, g, 3.4, 2.9, { ...win, glass: METAL, bar: SLAT, bars: [0, 9], depth: 0.4, lit: 0 }); }
   }
   for (const e of E.filter((q) => q.len > 1.5 && q.len < 3)) { column(e, e.len / 2, 1.3, 0.12); f.window(...at(e, e.len / 2), ...e.n, Y(28.55), 0.95, 0.95, { ...win, depth: 0.12, bars: [0, 0] }); }
   // The yard.
   const yard = E.filter((e) => Math.abs(e.n[0]) > 0.98 && e.len > 20 && e !== EAST && e !== WEST);
-  for (const e of [...yard, ...E.filter((q) => q.n[1] < -0.9 && q.len > 7 && q.len < 12 && q.a[1] > -20)]) for (let t = 2.4; t < e.len - 1.2; t += 2.9) column(e, t, 1.4, 0.15, [...ROWS, [28.6, 1.1, 0]]);
+  for (const e of [...yard, ...E.filter((q) => q.n[1] < -0.9 && q.len > 7 && q.len < 12 && q.a[1] > -20)]) for (let t = 2.4; t < e.len - 1.2; t += 2.9) if (at(e, t)[1] > -36) column(e, t, 1.4, 0.15, [...ROWS, [28.6, 1.1, 0]]);
 
   // Copper all round, steep towards the streets, with a strip of windows let into it above Vasagatan; low towards the yard.
   const v = ([x, z], y) => [x, y, z], o = [[-30.05, -43], [-30.05, -0.3], [-28.2, 1.55], [31.6, 1.55], [33.35, -0.4], [33.35, -43.3]], r = [[-25, -43], [-25, -3.4], [-25, -3.4], [28.3, -3.4], [28.3, -3.4], [28.3, -43.3]];
@@ -93,4 +96,4 @@ function rose(f, x, z, y, r) {
 }
 
 export default [{ name: 'Betlehemskyrkan', at: [27, 960], origin: [50.6, 964.5], heading: 16.2, sea: SEA - 0.15, door: [MID, 1.4], gates: false, build,
-  shops: [9.5, 15.5, 21, 26.6, -11.5].map((x) => counter(SOUTH, [], s(x), Y(15.6), Y(17), true)) }];
+  shops: SHOPS.map((x) => counter(SOUTH, [s(x - 0.8), s(x + 0.8)], s(x - 2.4), Y(15.6), Y(17), true)) }];

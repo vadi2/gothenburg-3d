@@ -3,7 +3,7 @@
 Points are x east and z south in metres. Letters say where a fact comes from: (s) the city's study of the block, TU 2012 61 appendix 3, pp. 11, 18, 22, 23 and 29,
 https://www5.goteborg.se/prod/intraservice/namndhandlingar/namndhandlingararkiv/samrumportalarkiv.nsf/93ec9160f537fa30c12572aa004b6c1a/2bf85ae69862df83c1257a610052f678/$FILE/TU_2012_61_bilaga_3.pdf;
 (b) the city museum's "Moderna Göteborg: Centrum", p. 226, https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_3_del_4.pdf; (o) the city's aerial photo of 2025; (h) its base map,
-for outlines and eaves; (g) guess. No photo is in the game or the repository.
+for the school's outline and all eaves; (g) guess. No photo is in the game or the repository.
 
 ## Models in `src/features/landmarks/`
 | House | What is seen | Guessed |
@@ -18,5 +18,6 @@ Walls round the square from a panorama of all fronts and seven street views (s);
 |---|---|---|
 | East side of the square, from Vasagatan (122,996) to Engelbrektsgatan (157,1108) | White palace under a pale mansard with round dormers; cream, white and white under red and brown sheet; then yellow | Which of the two last is the paler yellow |
 | West side, from Vasagatan (7,1031) to (19,1100) | Stone below and red brick in upright fields above at the corner; white; yellow; ochre | The corner's front towards Vasagatan is as the one towards the square |
-| (-12,970), north of Vasagatan | Yellow stone with heavy hoods over a grey cellar, beside it pink, then white (s) | |
+| West side of Viktoriagatan, north from Vasagatan: (-12,970), (-12,949), (-26,930) | Yellow stone with heavy hoods over a grey cellar; pale pink; white (s) | |
+| Corner of Vasagatan east of the church (106,942), in `vasaplatsen.js` | Pale stone below, red brick between pale courses above (s) | How far up the stone goes |
 | All other houses: Viktoriagatan, Aschebergsgatan, south of Engelbrektsgatan | Roofs (o) | **Colour of the street fronts**: cream, white or pale yellow in turn, as most of the street has it. Their eaves are measured (h) |
