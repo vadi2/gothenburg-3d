@@ -5,7 +5,7 @@
 // The trees up to BY_MAP, in GARDENS and near real houses are only sown here: trees.js plants them with its own models. All others
 // get those too as soon as the player comes near: trees/out-there.js.
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
-import { inReal, REAL, STREETS } from '../core/beyond-edge.js';
+import { E6, inReal, REAL, STREETS } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
 import { distSqToSegment, rng } from '../core/geo.js';
@@ -350,7 +350,7 @@ async function farLines(data, out, byHomes, pause) {
     if (s % 200 === 199) await pause();
     if (!mapped.some(([x, z]) => out(x, z) < 3 * NEARBY || byGardens(x, z)) && !dense(mapped, HOMES).some(([x, z]) => byHomes(x, z))) continue; // points of a straight road can be far apart
     const always = kind === HEDGE || kind === BED || kind < HIGHWAYS; // of the others none is drawn between the real streets, but for a few ramps and bridges
-    for (const p of dense(mapped, 1)) if (near(p, true) && (always || !inRealStreets(...p))) spots.add(...p, data.widths[kind] / 2 + 0.8);
+    for (const p of dense(mapped, 1)) if (near(p, true) && (always ? kind >= HIGHWAYS || !inside(E6, ...p) : !inRealStreets(...p))) spots.add(...p, data.widths[kind] / 2 + 0.8);
   }
   const { data: d } = spots;
   return (x, z, homes = false) => near([x, z], homes) && spots.near(x, z, 7).some((o) => Math.hypot(d[o] - x, d[o + 1] - z) < d[o + 2]);
@@ -464,7 +464,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
       // Not across a real street, nor in gardens whose hedges are surveyed.
       const gone = (x, z) => surveyed(x, z) || isClear(x, z) || onStreet(ctx, x, z), fine = inRealStreets(...line[0]) || line.some((p) => surveyed(...p) || isClear(...p)) ? dense(mapped, 1) : [];
       if (fine.some((p) => gone(...p))) kept = shown(fine, gone);
-    } else if (kind === BED) { if (dense(mapped, 1).some((q) => isClear(...q))) kept = []; } else if (!highway) kept = shown(line, inRealStreets);
+    } else if (kind === BED) { if (dense(mapped, 1).some((q) => isClear(...q))) kept = []; } else kept = shown(line, highway ? (x, z) => inside(E6, x, z) : inRealStreets);
     for (const part of kept) if (part.length > 1) runs.push([s, part]);
   }
   const level = ([x, z]) => drawnAt(x, z);
