@@ -21,6 +21,8 @@ const nursery = (sheet) => ({ style: LAMELLA, walls: ['#b9835f'], plain: 1, roof
 /** Stores, garages and bin houses: boards without a window. */
 export const store = (wall, felt, gates) => ({ style: PLAIN, plain: 1, walls: [wall], roof: 'flat', felt, cap: felt, noPlant: 1, stack: 0, gates });
 const garage = store('#a39d92', '#5f6b75');
+/** Garages with asphalt on top. */
+const deck = (asphalt, more) => ({ ...store('#a8a49a', asphalt), cap: '#a8a49a', deck: [asphalt], paved: 1, ...more });
 
 const win = (u, w, n, y0, y1) => ({ win: n, u, w, y: [y0, y1] });
 /** A row of homes in two floors, `unit` metres each: the doors towards `street`, a wide window and a glass door to the garden. `up`: the colour of a balcony there. */
@@ -46,7 +48,7 @@ const { LOOKS: NAMED, named } = nameLooks('bergEast', [
   tall(6014.2, -4820.9, '#d9d4c6', '#7d5f5e', '#a65f58', 0.043), tall(6049, -4745.6, '#d9d4c6', '#6f757c', '#8d8f8e', 0.043),
   tall(6110.3, -4682.2, '#cfc6b6', '#686e78', '#b4685f', 0.043), tall(6145.2, -4607, '#cfc6b6', '#686e78', '#b4685f', 0.043),
   // the garages before them, parking on top or grass
-  ...all(store('#a8a49a', '#77725f'), [[6003.9, -4820.1], [6045.8, -4734.7]]), ...all(store('#a8a49a', '#8b877d'), [[6112.3, -4637.1]]), ...all(store('#a8a49a', '#8d8d8b'), [[6251.5, -4563.2]]),
+  ...all(store('#a8a49a', '#77725f'), [[6003.9, -4820.1], [6045.8, -4734.7]]), [6112.3, -4637.1, deck('#8b877d')], [6251.5, -4563.2, deck('#8d8d8b', { street: 1 })], // `street`: its roof is as high above the lowest corner as far-yards.js puts the cars
   ...all(low('#9a6a58', '#7a5a4e'), [[6137.7, -4561.4], [6012.1, -4780.6]]),
   komet(6327.1, -5004.1, 5, 21.5),
   [6271.1, -4861.1, low('#a9a49a', '#5b656c', { shop: { to: [WEST], h: 2.8, canopy: '#8f9694', portal: null, min: 9 } })], [6284.9, -4861.6, store('#a9a49a', '#68737a')],
