@@ -4,7 +4,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
-const HAND = paint('#ae8979', 129), HAND_RED = paint('#a37764', 129), HAND_DARK = paint('#7f5f4d', 129); // every brick its own shade
+const HAND = paint('#b27f6b', 129), HAND_RED = paint('#a37764', 129), HAND_DARK = paint('#7f5f4d', 129); // every brick its own shade
 const GRANITE = paint('#85807a', 'granite'), GRANITE_PALE = paint('#a29d94', 'step'), ROUGH = paint('#5d5751', 'step'), LEDGE = paint('#665b52', 'step');
 const TILE = paint('#8a5242', 'tile'), COPPER = paint('#6d9c8b', 'copper'), LION = paint('#c9c4b8', 0), FRAME = paint('#3b2b26', 0), IRON = paint('#24262a', 0);
 const OAK = paint('#3f2b1f', 'wood'), OAK_BAR = paint('#5a4030', 'wood'), OAK_PALE = paint('#a8793f', 'wood'), LAMP = paint('#d3be8e', 'paneLit'), SHINGLE = paint('#8f4f3b', 'tile');
