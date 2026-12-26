@@ -49,7 +49,8 @@ the south-western way into the depot on Ringön (-460,-1540), the yard at (2263,
 **Between the tracks** at Mariaplan, at the junction (-3262, 1990), in the depot in Majorna and up to Hisingsbron at (-225, -1222) the photo shows asphalt, not lawn: `JUNCTIONS` in `pipeline/asphalt_yards.py`, which unlike `YARDS` reaches up to the carriageways.
 South-west of the first two the tracks do lie in gravel.
 
-**A missing track** (25 December). Overture has a way that is both tramway and bus lane only as a road. `MISSING` in `pipeline/planned_tracks.py` adds the one where that broke a track: Järntorget towards
+**Missing tracks** (25 and 26 December). Overture has a way that is both tramway and bus lane only as a road. OpenStreetMap has eight of them, 900 m in all, and `MISSING` in `pipeline/planned_tracks.py` adds
+them: both tracks of Norra Hamngatan from Brunnsparken to Drottningtorget, the track to the west in Stampgatan from (588, -44) by the station to there, and Järntorget towards
 Stenpiren. Första Långgatan west of x -925 keeps its gravel: on the photo the ground beside the rails is browner there than the asphalt further east.
 
 **Crossings** [the same, "Övergångar över spår", 2023-10-24]: the surface between the tracks is black or grey asphalt; across the path a **yellow line** (slabs or thick paint); bollards 90 cm high,
