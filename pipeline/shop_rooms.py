@@ -27,11 +27,11 @@ ROOMS = [
     ('cafe', 'comfy_cafe', 0.12), ('counter', 'comfy_cafe', 0.66), ('dining', 'warm_restaurant_night', 0.10), ('booths', 'cowboy_town_saloon', 0.36),
     ('kitchen', 'studio_country_hall', 0.56), ('taps', 'warm_bar', 0.70), ('bottles', 'colorful_studio', 0.99), ('home', 'decor_shop', 0.42),
     ('gallery', 'sculpture_exhibition', 0.58), ('office', 'st_fagans_interior', 0.385),
-    ('waiting', 'hospital_room', 0.20), ('lobby', 'lythwood_lounge', 0.07), ('gym', 'crossfit_gym', 0.15),
+    ('waiting', 'small_empty_room_3', 0.09), ('lobby', 'lythwood_lounge', 0.07), ('gym', 'crossfit_gym', 0.15),
     ('bikes', 'workshop', 0.30), ('clothes', 'photo_studio_01', 0.17), ('shoes', 'brown_photostudio_02', 0.21), ('salon', 'yoga_room', 0.13),
 ]
 SPACES = room_depth.spaces()
-STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses', 'tools', 'music', 'pets', 'tables', 'desks']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
+STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses', 'tools', 'music', 'pets', 'tables', 'desks', 'waiting']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
 
 
 # How much of the colour cast to take out: tungsten light is far more orange in a photo than to the eye.
@@ -39,7 +39,8 @@ CAST = {'office': 0.25, 'dining': 0.45, 'taps': 0.5, 'lobby': 0.55, 'bikes': 0.8
 # Then colour and brightness (1: as it is), a curve that darkens the shadows, and how much of WARM to add (1 if left out). For rooms with a
 # cast that differs from lamp to lamp, which get one warm light instead, and for pale studios that need a warmer tone.
 TONE = {'bottles': (0.6, 1.0, 1.05), 'dining': (0.42, 0.92, 1), 'taps': (0.22, 0.85, 1.6), 'lobby': (0.5, 0.95, 1),
-        'clothes': (1, 1.0, 1.5, 0.7), 'office': (0.85, 1.0, 1.05, 0.2), 'shoes': (0.95, 1.1, 1.15, 0.4), 'salon': (0.75, 1.15, 1, 0.4)}
+        'clothes': (1, 1.0, 1.5, 0.7), 'office': (0.85, 1.0, 1.05, 0.2), 'shoes': (0.95, 1.1, 1.15, 0.4), 'salon': (0.75, 1.15, 1, 0.4),
+        'waiting': (0.95, 1.45, 1.05, 0.6)}
 WARM = (1.07, 1.0, 0.84)
 # Rooms with walls in a blue that shouts through the window: painted over in this, as bright as they are.
 REPAINT = {'bottles': (1.02, 1.12, 0.92)}

@@ -9,7 +9,7 @@ import { WALL, baysOf } from '../buildings/styles.js';
 import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, HUNG, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
-import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
+import { buildAtlas, COOL, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { frontAwning } from './shops/awnings.js';
@@ -1044,7 +1044,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   const T = signOf(s), h = (k) => hash01(k + s.seed), hw = s.w / 2;
   t.frame(s); panes.frame(s); clear.frame(s); inside?.frame(s); stand.frame(s); letters.frame(s);
   const group = hoursOf(s.type), late = group > 3 ? 1 : -1, stays = late < 0 ? afterHours(s) : 0, night = stays && -1.01 - 0.48 * stays; // negative glow: goes out at closing time
-  const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer (bulbs) or cooler (tubes)
+  const lamp = 255 * (0.8 + 0.2 * h('l')), cool = COOL.includes(TYPES[s.type].front) ? 0.7 + 0.3 * h('l2') : h('l2'); // each shop lit a little brighter, dimmer, warmer (bulbs) or cooler (tubes)
   const light = `rgb(${lamp * (1 - 0.1 * cool * cool) | 0},${lamp * (0.89 + 0.09 * cool) | 0},${lamp * (0.7 + 0.3 * cool) | 0})`;
   const shuts = shutsOf(s); // when in the closing hour this one clears up
   if (s.house) {

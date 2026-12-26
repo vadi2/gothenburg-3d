@@ -7,7 +7,8 @@ export const MODELS = ['croissant', 'hamburger_buns', 'carrot_cake', 'strawberry
   'gaming_console', 'boombox', 'television_02', 'classic_laptop', 'Camera_01', 'cassette_player', 'portable_cassette_player', 'round_spectacles', 'medical_tape',
   'Drill_01', 'cross_pein_hammer', 'wooden_hammer_01', 'handsaw_wood', 'pipe_wrench', 'adjustable_wrench', 'combination_wrench', 'pliers', 'tongue_groove_pliers', 'metal_toolbox', 'watering_can_metal_01',
   'wooden_bucket_01', 'hatchet', 'garden_gnome', 'vintage_oil_lamp', 'hand_plane_no4', 'pastic_torch_6v', 'bolt_cutters_01',
-  'dining_chair_02', 'painted_wooden_chair_01', 'round_wooden_table_01', 'brass_candleholders', 'desk_lamp_arm_01', 'steel_frame_shelves_01'];
+  'dining_chair_02', 'painted_wooden_chair_01', 'round_wooden_table_01', 'brass_candleholders', 'desk_lamp_arm_01', 'steel_frame_shelves_01',
+  'modern_arm_chair_01', 'modern_coffee_table_01', 'pachira_aquatica_01'];
 const PLACE = 1.3, WIDTH = 1.18;
 
 export function createGoods(THREE, models, timber) {
@@ -459,6 +460,32 @@ export function createGoods(THREE, models, timber) {
         return group(g, at(thing('potted_plant_02', '', 1), 0.56, 0, 0.05));
       };
       return [desk, files].map((make, i) => at(make(), (i - 0.5) * 1.95, 0, 0));
+    },
+    /** Surgeries, dentists and wellness, two places of 1.95 m: the desk where one says who one is, and two armchairs with magazines and a plant. */
+    waiting() {
+      const white = paint('#e6e4de', 0.35), green = paint('#7d9a8c', 0.6), black = paint('#17181a', 0.45), steel = paint('#c2c5c7', 0.3, 0.8), paper = paint('#efeee9', 0.9);
+      const orchid = () => group(lathe([[0, 0], [0.05, 0], [0.065, 0.11], [0.058, 0.11], [0.05, 0.09]], 40, white), ...[-1, 1].flatMap((s) => {
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 12).scale(1, 0.14, 0.42), paint('#3f6236', 0.5)); leaf.rotation.z = s * 0.35;
+        const stalk = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0.1, 0), new THREE.Vector3(s * 0.02, 0.44, 0), new THREE.Vector3(s * 0.17, 0.47, 0.03));
+        return [at(leaf, s * 0.06, 0.13, 0.01), new THREE.Mesh(new THREE.TubeGeometry(stalk, 24, 0.0035, 8), paint('#55703c', 0.6)), ...[0.55, 0.68, 0.8, 0.9, 1].flatMap((k) => {
+          const c = stalk.getPoint(k), petals = Array.from({ length: 5 }, (_, i) => { const p = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 8).scale(1, 0.75, 0.2), paint('#efe6ea', 0.6)), a = i * 1.2566 + k; p.rotation.z = a; return at(p, c.x + Math.cos(a) * 0.017, c.y + Math.sin(a) * 0.017, c.z + 0.012); });
+          return [...petals, at(new THREE.Mesh(new THREE.SphereGeometry(0.007, 10, 8), paint('#a8447a', 0.5)), c.x, c.y, c.z + 0.02)];
+        })];
+      }));
+      const desk = () => {
+        const W = 1.55, D = 0.62, top = 1.08, slats = Array.from({ length: 26 }, (_, k) => board(0.034, top - 0.16, 0.022, pale, (k - 12.5) * 0.0585, 0.08 + (top - 0.16) / 2, D / 2));
+        const screen = group(at(solid(0.2, 0.012, 0.16, black), 0, 0, 0), at(solid(0.05, 0.2, 0.02, steel), 0, 0.01, 0.03), at(solid(0.54, 0.33, 0.025, black), 0, 0.09, 0)), soap = group(lathe([[0, 0], [0.032, 0], [0.032, 0.12], [0.012, 0.14], [0.012, 0.165]], 36, new THREE.MeshStandardMaterial({ color: '#cfe0e4', roughness: 0.1 })), at(solid(0.018, 0.012, 0.055, white), 0, 0.165, 0.015));
+        screen.rotation.y = 0.25;
+        return group(at(solid(W - 0.02, top - 0.1, D - 0.03, green), 0, 0.06, 0), at(solid(W - 0.12, 0.06, D - 0.12, black), 0, 0, 0), ...slats, at(solid(W + 0.06, 0.04, D + 0.06, white), 0, top - 0.04, 0),
+          at(group(at(screen, -0.32, 0, -0.08), at(soap, 0.1, 0, 0.14), at(orchid(), 0.52, 0, -0.04), ...[0, 1, 2].map((k) => at(solid(0.1, 0.004 + k * 0.001, 0.21, paint(['#d9e4e0', '#e8d9c4', '#c9d6e2'][k], 0.7)), 0.24 + k * 0.004, k * 0.005, 0.12))), 0, top, 0));
+      };
+      const seats = () => {
+        const chair = (x, turn) => { const c = thing('modern_arm_chair_01', '', 1); c.rotation.y = turn; return at(c, x, 0, -0.1); }, table = thing('modern_coffee_table_01', '', 0.7), top = table.userData.size.y;
+        const issue = (color, turn, k) => { const m = group(solid(0.21, 0.006, 0.28, paint(color, 0.35)), at(solid(0.17, 0.0005, 0.05, paper), 0, 0.006, -0.09)); m.rotation.y = turn; return at(m, 0.01 * k, k * 0.007, 0); };
+        const pot = lathe([[0, 0], [0.15, 0], [0.19, 0.34], [0.175, 0.34], [0.165, 0.29], [0, 0.29]], 48, white), plant = thing('pachira_aquatica_01', '_d', 1);
+        return group(chair(-0.57, 0.22), chair(0.55, -0.22), at(group(table, at(group(issue('#4e7280', 0.2, 0), issue('#b8694a', -0.15, 1), issue('#d8c9a4', 0.45, 2)), 0, top, 0)), 0, 0, 0.3), at(group(pot, at(plant, 0, 0.27, 0)), 0, 0, -0.42));
+      };
+      return [desk, seats].map((make, i) => at(make(), (i - 0.5) * 1.95, 0, 0));
     },
   };
 }
