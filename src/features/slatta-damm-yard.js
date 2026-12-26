@@ -17,9 +17,9 @@ export default {
   init(ctx) {
     ctx.parking?.push(function* (cars, pick, found) {
       const stats = { bays: 0, cars: 0 };
-      for (const [yard, floor = -PARKED] of [[CARS], [TUVE_CARS], [TUVEVAGEN_CARS], [RAILWAY_CARS], [NORTH_RAILWAY_CARS], [SLAB_CARS, 0]]) { // each with a draw of its own: a car more or less in one changes no other
+      for (const yard of [CARS, TUVE_CARS, TUVEVAGEN_CARS, RAILWAY_CARS, NORTH_RAILWAY_CARS, SLAB_CARS]) { // each with a draw of its own: a car more or less in one changes no other
         const bays = yard.map(([x, z, turn, long, wide]) => ({ x, z, ax: Math.cos((turn * Math.PI) / 180), az: -Math.sin((turn * Math.PI) / 180), long, wide, painted: true }));
-        const made = fillBays(ctx, { bays, full: 1, on: () => false, floor }, cars, pick, found, rng(73));
+        const made = fillBays(ctx, { bays, full: 1, on: () => false, floor: yard === SLAB_CARS ? 0 : -PARKED }, cars, pick, found, rng(73));
         stats.bays += made.bays;
         stats.cars += made.cars;
       }
