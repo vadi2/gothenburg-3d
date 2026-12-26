@@ -11,10 +11,13 @@ import * as bagaregarden from './bagaregarden.js';
 import * as stampen from './stampen.js';
 import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
+import * as brackeVillas from './bracke-villas.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bramaregardenBlocks from './bramaregarden-blocks.js';
 import * as bruksgatan from './bruksgatan.js';
 import * as brunnsbo from './brunnsbo.js';
+import * as brunnsboHills from './brunnsbo-hills.js';
+import * as brunnsboNorth from './brunnsbo-north.js';
 import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
@@ -143,6 +146,7 @@ import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
 import * as rya from './rya.js';
 import * as ryaSewage from './rya-sewage.js';
+import * as ryaTanks from './rya-tanks.js';
 import * as ryaWorks from './rya-works.js';
 import * as bifrost from './bifrost.js';
 import * as gruvgatan from './gruvgatan.js';
@@ -151,6 +155,8 @@ import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
 import * as gulmarevagenNorth from './gulmarevagen-north.js';
 import * as tuveWorks from './tuve-works.js';
+import * as tuvevagenVillas from './tuvevagen-villas.js';
+import * as tuvevagenWorks from './tuvevagen-works.js';
 import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as slattaDammNorth from './slatta-damm-north.js';
 import * as slattaDammWorks from './slatta-damm-works.js';
@@ -268,6 +274,7 @@ const DISTRICTS = [
   stampen,
   strommensberg,
   slattaDammWorks, backaplan,
+  brackeVillas,
   bramaregarden,
   bruksgatan,
   buras,
@@ -325,7 +332,7 @@ const DISTRICTS = [
   beyondHogsbo,
   southOfTheHospital,
   biskopsgarden,
-  rya, ryaSewage, ryaWorks,
+  rya, ryaSewage, ryaTanks, ryaWorks,
   bifrost,
   gruvgatan,
   hogsbohojd,
@@ -366,8 +373,8 @@ const DISTRICTS = [
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
-  brunnsbo,
-  gulmarevagen, gulmarevagenNorth, tuveWorks, slattaDammNorth,
+  brunnsbo, brunnsboHills, brunnsboNorth,
+  gulmarevagen, gulmarevagenNorth, tuveWorks, tuvevagenVillas, tuvevagenWorks, slattaDammNorth,
   sannegard,
   landala,
   landalaTown,
