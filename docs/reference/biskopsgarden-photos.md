@@ -2,7 +2,7 @@
 
 For T48. [biskopsgarden.md](biskopsgarden.md) reads the district from the air and has no photo from the street. Here are twelve, from the city's and the city museum's report of 2020, photographed in March and April 2019
 ([biskopsgarden-pm] in [photos.md](photos.md), pages 10 to 12). (p) = seen on a photo, (o) = on the aerial photo of 2025, (w) = written, (a) = assumed.
-**The main thing: much of what the game draws as white or cream plaster is brick or yellow** (looked at in Standard on 713d4f77; rows 112 to 115 of [worst-first.md](worst-first.md)). Rimfrostgatan's houses are brick there, but far too pale.
+**The main thing: much of what the game draws as white or cream plaster is brick or yellow** (looked at in Standard on 713d4f77; rows 112 to 116 of [worst-first.md](worst-first.md)). Rimfrostgatan's houses are brick there, but far too pale.
 
 | Where (x, z) | What the photo shows |
 |---|---|
@@ -16,7 +16,7 @@ For T48. [biskopsgarden.md](biskopsgarden.md) reads the district from the air an
 | **South, the horseshoe of slabs**; the exact houses are not known | One clad in blue sheet; one white with a strip of light blue and black pattern at the stairs and a wooden door; a red brick house behind (p) |
 | South of Ryaskolan | Three floors of red brick over brown-red plaster, black balconies; flat bare rock with moss in the yard (p) |
 | The top of Regnvädersgatan, looking east | A tower half in ochre sheet, half white with glazed corner balconies; a cream tower; a slab of yellow brick (p). The towers on Blåsvädersgatan have panels in pale grey and yellow (w) |
-| **Vårväderstorget**, seen from about -4450,-545 to the south-west | Fields of **brown-grey slabs framed by bands of small pale setts, with a square where bands cross**; black planters like bowls, globe lamps hung on wires; the church (-4495,-499) with its two pale fins and three bells in a frame between them (p) |
+| **Vårväderstorget**, seen from about -4450,-545 to the south-west | Fields of **brown-grey slabs framed by bands of small pale setts, with a square where bands cross**; black planters like bowls, globe lamps hung on wires; the church (-4495,-499) with its two pale fins and three bells in a frame between them (p). The game has it the other way round: setts between bands of slabs (row 116) |
 
 - Written about Länsmansgården: built 1963 to 1966; its fronts are red or yellow brick or concrete panels; the slabs of eight floors were rebuilt in the 1980s and 1990s.
 - The closed yards were built in 1957 and 1958 (w).
