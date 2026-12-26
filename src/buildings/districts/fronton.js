@@ -5,7 +5,7 @@
 //   pilasters: { at: [bay, …] counted from the edge, foot: metres above the ground floor's floor, wide, col }, sheet: colour of its roof, or tiles: the same for one of tiles,
 //   lights: windows in the gable, [metres from the middle, foot above its foot, width, height], or half-round ones, [metres from the middle, foot, radius],
 //   lantern: { sides, r, h, back, col, cap }, its corner posts `h` high, `back` metres behind the front.
-import { BAY, MODERN, PLAIN, ROOF_METAL, ROOF_TILE, F_RAISED } from '../styles.js';
+import { BAY, baysOf, MODERN, PLAIN, ROOF_METAL, ROOF_TILE, F_RAISED } from '../styles.js';
 import { drum, lid, wallNear } from '../roofs.js';
 
 const OUT = 0.06, PROUD = 0.16, OVER = 0.3, SHEET = 0.12; // m: the front before the wall, pilasters before that, the roof over the gable, and how far it lies above the outline
@@ -13,7 +13,7 @@ const OUT = 0.06, PROUD = 0.16, OVER = 0.3, SHEET = 0.12; // m: the front before
 export function fronton(t, o, { ring, base, eaves, floors, style, flags, seed, wall, trim, paint }) {
   const first = wallNear(ring, ...o.at, 0.1);
   if (Math.hypot(first.mx - o.at[0], first.my - o.at[1]) > 3) return;
-  const grid = Math.floor(first.L / BAY[style] + 0.25), bw = first.L / grid; // the shader's windows
+  const grid = baysOf(first.L, BAY[style]), bw = first.L / grid; // the shader's windows
   const from = Math.max(0, Math.min(grid - o.bays, Math.round(first.s / bw - o.bays / 2))), w = o.bays * bw, h = w / 2, mid = from * bw + h;
   const { ux, uy, L } = first, mx = first.mx + ux * (mid - first.s), my = first.my + uy * (mid - first.s), nx = uy, ny = -ux;
   const up = o.storey ? eaves / floors : 0, rows = floors + (o.storey ? 1 : 0), H = eaves + up, deep = o.deep ?? 5, gable = o.gable, tip = gable.at(-1)[1];
