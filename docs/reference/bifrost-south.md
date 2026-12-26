@@ -5,7 +5,7 @@ Two places of `pipeline/mapped_places.py`: `bifrost-south` (the yellow blocks an
 No free aerial photo and no survey reaches here: the photo of 2021 ends at z 4750.
 
 ## Read off sources
-- **Outlines, stairs, walks, car parks, bays, playgrounds, courts**: OpenStreetMap (ODbL). Every stair and every terraced home has its address as a point there: the doors stand at these points.
+- **Outlines, stairs, walks, car parks, playgrounds, courts**: OpenStreetMap (ODbL). Every stair and every terraced home has its address as a point there: the doors stand at these points.
 - **Bifrost's southern blocks**: four floors, yellow brick, hipped roofs of dark sheet or felt, balconies in pairs between white screens to the south-west and north-west, short bands of windows on the other sides, 1968 to 1971. [National register, Drivbänken and others](http://kulturarvsdata.se/raa/bbr/html/21310000000271). The house of eleven floors by Västerberget: number of floors as on the map.
 - **The red brick blocks**: three floors over a cellar with windows, red brick, gabled roofs, 1958 to 1961. [National register, Bågskytten and others](http://kulturarvsdata.se/raa/bbr/html/21310000000263), with photos from 1999, used for reference only:
   Bågskytten (Bågskyttegatan) has deep balconies in white frames and black tiles; Vattumannen (Oxdragargatan) large pale green balconies of a later date; Oxen (Stenbrogatan 1 and 3) upright fields of yellow render at the stairs;
@@ -15,6 +15,7 @@ No free aerial photo and no survey reaches here: the photo of 2021 ends at z 475
 ## Guesses
 - Which block name belongs to which street: from the names of the streets and the order in the register's text.
 - **Lindhaga's walls and roofs**: pale or yellowish brick with stained boards, gabled roofs, two floors in the terraces and one in the lane houses. The hedges between the gardens; no map has them.
+- The bays in the car parks: laid out in their outlines.
 - The colour of the balcony fronts in Bifrost (white or brown, says the register); the small houses in the yards; the curved low houses in Bågskytten's yards; the care home at (1342, 5327).
 - All heights: from the number of floors.
 
