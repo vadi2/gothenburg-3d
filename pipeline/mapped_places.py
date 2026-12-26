@@ -121,6 +121,16 @@ def strip(line, wide):
     return shapely.LineString(line).buffer(wide / 2, cap_style="flat", join_style="mitre")
 
 
+def cars(first, last, many, deep):
+    """A row of bays as bays() gives it, from the middle of the first to that of the last; `deep` is the way they stand."""
+    return [round(float(v), 1) for v in (first[0], -first[1], last[0], -last[1])] + [many, round(math.degrees(math.atan2(deep[1], deep[0])), 1), random.Random(f"{first[0]:.0f}").choice((45, 55, 65))]
+
+
+def pieces(lines, free):
+    """What is left of hedges outside `free`, without the stumps."""
+    return [p for line in lines for p in shapely.get_parts(line.difference(free)) if p.length > 2.5]
+
+
 class Place:
     def __init__(self, raw, data, name):
         self.name, self.asked = name, json.loads((HERE / f"mapped/{name}.json").read_text())
@@ -141,7 +151,7 @@ class Place:
         self.addresses = [(t["addr:street"], shapely.Polygon(p).centroid, t.get("building:levels"), t.get("roof:levels")) for t, p in self.ways if "addr:street" in t and len(p) > 3]
         self.entrances, self.spaces, self.grounds = [], [], []
         if self.asked.get("fine"):
-            self.entrances = [(t.get("addr:street"), p) for t, p in tagged_points(raw / f"mapped/{name}.osm") if "addr:housenumber" in t]
+            self.entrances = [p for t, p in tagged_points(raw / f"mapped/{name}.osm") if "addr:housenumber" in t]
             self.spaces = [shapely.Polygon(p) for t, p in self.ways if t.get("amenity") == "parking_space" and len(p) > 3]
             self.grounds = [(t.get("sport") if t["leisure"] == "pitch" else "playground", shapely.make_valid(shapely.Polygon(p))) for t, p in self.ways if t.get("leisure") in ("pitch", "playground") and len(p) > 3]
 
@@ -209,10 +219,10 @@ def lay_out(place):
     solid = shapely.STRtree([shape for shape, _, _ in houses])
     entrances = [[] for _ in houses]
     large = [n for n, (shape, row, _) in enumerate(houses) if shape.area >= HOME and row["class"] not in ("garage", "garages", "shed")]
-    for street, p in place.entrances:
+    for p in place.entrances:
         n = min(large, key=lambda n: houses[n][0].distance(p), default=None)
         if n is not None and houses[n][0].distance(p) < NEAR:
-            entrances[n].append((street, p))
+            entrances[n].append(p)
     blocked = shapely.union_all([shape for shape, _, _ in houses])
     shapely.prepare(blocked)
     for n, (shape, row, hand) in enumerate(houses):
@@ -267,9 +277,9 @@ def lay_out(place):
                 laid = place.laid(gate[0], gate[1], *near, max(2.4, wide), blocked) or place.laid(gate[0], gate[1], *near, 2.4, blocked)
                 if laid:
                     drives.append((laid[1], lot.random()))
-            elif entrances[n] and not small and not said.get("nodoor"):
+            elif entrances[n] and not said.get("nodoor"):
                 b["doors"], front = [], None
-                for _, p in sorted(entrances[n], key=lambda e: (e[1].x, e[1].y)):
+                for p in sorted(entrances[n], key=lambda p: (p.x, p.y)):
                     w = min(sides, key=lambda w: shapely.LineString(w[3:]).distance(p))
                     along = min(max(float(np.dot(p.coords[0] - w[3], w[4] - w[3])) / w[2] ** 2, 0.9 / w[2]), 1 - 0.9 / w[2])
                     door = w[3] + (w[4] - w[3]) * along
@@ -329,7 +339,7 @@ def lay_out(place):
     return rows, drives, paths
 
 
-def between_gardens(place, rows, free):
+def between_gardens(rows, free):
     """Hedges between the gardens of terraced homes, straight out from the wall behind, halfway between their doors."""
     out = []
     for b in rows:
@@ -347,7 +357,7 @@ def between_gardens(place, rows, free):
             start = np.array(min(line.coords, key=lambda q: math.dist(q, foot)))
             if random.Random(f"{foot[0]:.0f} {foot[1]:.0f}").random() < FENCED:
                 out.append(shapely.LineString([start + back * 0.5, start + back * GARDEN]).difference(free))
-    return [p for h in out for p in shapely.get_parts(h) if p.geom_type == "LineString" and p.length > 2.5]
+    return out
 
 
 def hedges(place, rows, free):
@@ -357,7 +367,7 @@ def hedges(place, rows, free):
     found, _, _ = gardens(table, pd.DataFrame({"geometry": [place.area], "class": ["residential"]}), place.green(x0, -y1, x1, -y0), ways, place.area)
     if green := place.green(x0, -y1, x1, -y0):
         free = shapely.union(free, green.boundary.buffer(1.5))  # the wood is kept in squares: no hedge follows their edges
-    return [p for h in found for p in shapely.get_parts(h.difference(free)) if p.length > 2.5]
+    return pieces(found, free)
 
 
 def asphalt(place, drives, solid):
@@ -405,8 +415,7 @@ def bays(place, solid):
                     start = i
                 elif not fine and start is not None:
                     if i - start > 1:
-                        p, q = spots[start], spots[i - 1]
-                        out.append([round(float(v), 1) for v in (p[0], -p[1], q[0], -q[1])] + [i - start, round(math.degrees(math.atan2(b[1], b[0])), 1), random.Random(f"{p[0]:.0f}").choice((45, 55, 65))])
+                        out.append(cars(spots[start], spots[i - 1], i - start, b))
                     start = None
     return out + mapped_bays(place)
 
@@ -429,9 +438,8 @@ def mapped_bays(place):
                     break
                 left = [q for q in left if q is not beside]
                 row.insert(0, beside) if end == 0 else row.append(beside)
-        (p, deep), (q, _) = row[0], row[-1]
         if len(row) > 1:
-            out.append([round(float(v), 1) for v in (p[0], -p[1], q[0], -q[1])] + [len(row), round(math.degrees(math.atan2(deep[1], deep[0])), 1), random.Random(f"{p[0]:.0f}").choice((45, 55, 65))])
+            out.append(cars(row[0][0], row[-1][0], len(row), row[0][1]))
     return out
 
 
@@ -461,7 +469,7 @@ def main(raw, data, name):
     rows, drives, paths = lay_out(place)
     drives = [(shape, lot) for shape, lot in drives if shape.area > 1.5]  # not where the gate stands in the street
     solid = shapely.union_all([shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10) for b in rows])
-    behind = between_gardens(place, rows, solid.buffer(0.3))
+    behind = between_gardens(rows, solid.buffer(0.3))
     tar, yards, trails = asphalt(place, [shape for shape, lot in drives if lot >= LOOSE], solid)
     gravel = [shape.difference(tar) for shape, lot in drives if lot < LOOSE]
     laid = shapely.union_all([tar, *gravel])
@@ -483,21 +491,22 @@ def main(raw, data, name):
     short = lambda points: "[" + ",".join(f"[{x:.1f},{-y:.1f}]".replace(".0,", ",").replace(".0]", "]") for x, y in points) + "]"
     rings = lambda p: "[" + ",".join(short(r.coords[:-1]) for r in (p.exterior, *p.interiors)) + "]"
     clear = laid.buffer(0.7)
-    lines, cars = [p for h in behind for p in shapely.get_parts(h.difference(clear)) if p.length > 2.5], bays(place, solid)
+    lines, parked = pieces(behind, clear), bays(place, solid)
     if place.asked.get("hedges", 1):
         lines = hedges(place, rows, clear) + lines
     courts, play = playgrounds(place, solid)
     many = lambda items: "".join(f"  {item},\n" for item in items)
+    coloured = lambda items: many(f'["{c}",{short(p.exterior.coords[:-1])}]' for c, p in items)
     (HERE.parent / f"src/yards/far/{name}.js").write_text(
         f"// Drives, paths to the doors, car parks{', small streets' if place.asked.get('streets') else ''} and hedges, {place.asked.get('about', name)}: car parks, walks and streets as in OpenStreetMap, the rest made up between them and the houses.\n"
         f"// Written by pipeline/mapped_places.py from pipeline/mapped/{name}.json, not by hand. Which lists there are: src/yards/far.js.\n"
         f"export const BUILT = {json.dumps(place.asked['boxes'])};\nexport const HEDGED = BUILT;\n"
         f"export const YARDS = [\n{many(map(rings, yards))}];\nexport const GRAVEL = [\n{many(map(rings, gravel))}];\n"
-        f"export const PAVED = [\n{many(f'["{c}",{short(p.exterior.coords[:-1])}]' for c, p in slabs)}];\n"
-        f"export const ROWS = [\n{many(json.dumps(row) for row in cars)}];\nexport const HEDGES = [\n{many(short(h.coords) for h in lines)}];\n"
-        + (f"export const COURTS = [\n{many(f'["{c}",{short(p.exterior.coords[:-1])}]' for c, p in courts)}];\nexport const PLAY = [\n{many(map(json.dumps, play))}];\n" if courts else ""), encoding="utf-8")
+        f"export const PAVED = [\n{coloured(slabs)}];\n"
+        f"export const ROWS = [\n{many(json.dumps(row) for row in parked)}];\nexport const HEDGES = [\n{many(short(h.coords) for h in lines)}];\n"
+        + (f"export const COURTS = [\n{coloured(courts)}];\nexport const PLAY = [\n{many(map(json.dumps, play))}];\n" if courts else ""), encoding="utf-8")
     count = {c: sum(b["c"] == c for b in rows) for c in sorted({b["c"] for b in rows})}
-    print(f"{name}: {len(rows)} houses {count}, {len(drives)} drives, {len(slabs)} paths of slabs for {sum('doors' in b for b in rows)} doors, {len(lines)} hedges, {sum(row[4] for row in cars)} bays")
+    print(f"{name}: {len(rows)} houses {count}, {len(drives)} drives, {len(slabs)} paths of slabs for {sum('doors' in b for b in rows)} doors, {len(lines)} hedges, {sum(row[4] for row in parked)} bays")
 
 
 if __name__ == "__main__":
