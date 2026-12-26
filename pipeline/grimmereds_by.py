@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/grimmereds_by.py [DATA_DIR]    (default public/data; 
 What that program saw in the two estates gives way: it takes their lanes for yards and most patios for lawn. src/features/garden-paving.js lays the result.
 Changes garden-paving.json only, and nothing if it is run again.
 """
-import json, math, pathlib, sys
+import json, pathlib, sys
 
 import shapely
 from shapely.affinity import rotate, translate

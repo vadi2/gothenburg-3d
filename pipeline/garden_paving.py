@@ -182,7 +182,8 @@ def main(raw="data-raw", out="public/data", *names):
     marks = [dm(a.exterior) for a in land.values()]
     if names or part:
         new, rows = sorted(rows), []
-        marks = load("garden-paving", "areas") + [dm(land[n].exterior) for n in names if dm(land[n].exterior) not in load("garden-paving", "areas")]  # other scripts add theirs
+        before = load("garden-paving", "areas")  # other scripts add theirs
+        marks = before + [mark for mark in (dm(land[n].exterior) for n in names) if mark not in before]
         for r in load("garden-paving", "paved"):
             old = shapely.Polygon(ring(r[1]) / 10, [ring(h) / 10 for h in r[2:]])
             if old.intersection(within).area < 0.5:

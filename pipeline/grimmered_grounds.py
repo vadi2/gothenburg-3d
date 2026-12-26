@@ -298,8 +298,10 @@ def main(data):
         new += rows(1, slab.difference(laid))
         laid = laid.union(slab)
     streets = shapely.union_all([g for g in ribbons(data) if g.intersects(asphalt)])  # they are drawn already, a little narrower
+    red = north(RED)
     for p in polygons(shapely.set_precision(without_strips(asphalt.difference(laid | streets.buffer(-0.5)), THIN), 0.1)):  # valid in decimetres as well
-        for kind, part in ((0, p - north(RED)), (3, p & north(RED))) if p.intersects(north(RED)) else ((0, p),):
+        parts = [(0, p - red), (3, p & red)] if p.intersects(red) else [(0, p)]
+        for kind, part in parts:
             new += rows(kind, shapely.set_precision(part, 0.1))
     new += rows(0, fronts.difference(laid))
     # What the program saw in the playground is its sand; there, here and under the asphalt of asphalt_yards.py what it saw gives way, and so does paving from before the houses there were added.
