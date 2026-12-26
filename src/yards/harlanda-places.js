@@ -1,5 +1,5 @@
 // Small places between Härlanda's houses (T74), after the city's aerial photos of 2017, 2021 and 2025, to about half a metre: the play yard at Spelmansplatsen (3228, -932), the place to sit
-// between Ribbingsgatan and Balsamingatan (3331, -769), and the yards behind two slabs (3270, -595 and 3308, -616), the first of them a nursery school's. Where each thing stands is seen; which sort it is, and how high the plants are, is a guess. docs/reference/harlanda.md
+// between Ribbingsgatan and Balsamingatan (3331, -769), and the yards behind two slabs (3270, -595 and 3308, -616), the first of them a nursery school's; and the shrubs in the round garden of the old prison (2962, -1012). Where each thing stands is seen; which sort it is, and how high the plants are, is a guess. docs/reference/harlanda.md
 import { onGround } from './skar-play.js';
 
 const circle = (x, z, r) => Array.from({ length: 16 }, (_, i) => { const a = (Math.PI * i) / 8; return [x + r * Math.cos(a), z + r * Math.sin(a)]; });
@@ -70,6 +70,7 @@ row([[3322.6, -760.3], [3329, -761.1], [3333.4, -763.8], [3336, -767], [3337.4, 
 // the prison's round garden: shrubs across it, lower in front, and five round ones on the gravel
 row([[2952.8, -1015.8], [2956.6, -1017.7], [2961.2, -1020.2], [2966.6, -1022.8], [2972.2, -1024.2]], 1.8);
 row([[2958.1, -1017.5], [2963.8, -1019.2], [2969.7, -1021.3]], 0.8);
+row([[2949.0, -1007.9], [2953.0, -1004.4], [2957.6, -1002.6], [2962.3, -1002.0], [2967.0, -1002.7], [2971.9, -1005.2], [2975.9, -1009.2], [2978.1, -1013.4]], 0.5); // low, along the wall
 for (const [x, z] of [[2954.8, -1012.2], [2957.5, -1012.1], [2969.8, -1014.6], [2973.1, -1013.6], [2970.6, -1012.5]]) row([[x - 0.45, z], [x + 0.45, z]], 0.7);
 
 /** Things as [sort, x, z, rot, luck, paint], see play-models.js. */
