@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { createSites, paint } from '../core/landmark-kit.js';
 import { redLamps } from '../core/red-lamps.js';
+import { slim } from '../yards/slim.js';
 
 const MAST = [5475.5, 1433.8], TOWER = [5465.7, 1467.6];
 const STEEL = paint('#4d5254', 0), INSIDE = paint('#3a3e40', 0), CABIN = paint('#8b9193', 0), DISH = paint('#c3c7c6', 0), WIRE = paint('#5b6062', 0), AERIAL = paint('#a5a8a6', 0), CONCRETE = paint('#6e6a61', 'ochre'), RIM = paint('#5d5a53', 'ochre');
@@ -38,7 +39,7 @@ export default {
         mesh.name = name;
         mesh.position.set(x, ground, z);
         mesh.castShadow = mesh.receiveShadow = true;
-        await add(mesh);
+        await add(slim(mesh));
         return mesh;
       };
       const mast = await show(great, MAST, 'brudaremossen-mast'), tower = await show(old, TOWER, 'brudaremossen-tower');
