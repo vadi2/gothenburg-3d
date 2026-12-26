@@ -4,13 +4,14 @@
 // No three.js here: tests run this too.
 import { heightField } from './height-field.js';
 import { Cutter } from './low-water.js';
+import { groundSink } from './terrain-mesh.js';
 
 const EASE = 3;      // cells of the coarse grid over which the difference fades out
 const STEEP = 4;     // how fast the ground beside the edge leaves the city's height where a river runs by, so that it is down at the shore: a power, else 1
 const STEPS = 3;     // pieces each way in the cells beside the edge: 16 m, as the city's grid
 const SKIRT = 6;     // m that a wall under the joint reaches down: the city's ground is drawn a little lower than it is, more so where it is rough
 const OVER = 0.1;    // m by which a piece of the city's ground may reach over the edge, as those at a shore do
-const DOWN = 0.1;    // m, as the coarse ground is drawn below its heights
+const DOWN = 0.1;    // m by which the ground is drawn below its heights; at the edge by as much as the city's is there
 
 const bounds = ({ x0, z0, cols, rows, cell }) => [x0, z0, x0 + (cols - 1) * cell, z0 + (rows - 1) * cell];
 
@@ -57,7 +58,12 @@ export function landAround(data, inner, water) {
     const e = curve(ax + step, az + step);
     return e + (d - e) * (1 - fu) + (b - e) * (1 - fv);
   };
-  return { ...ring, beside, rivers, heightAt: (x, z) => beside(x, z) ?? ring.heightAt(x, z) };
+  const sink = groundSink(inner);
+  const down = (x, z) => {
+    const u = Math.min(Math.max(x, west), east), v = Math.min(Math.max(z, north), south), far = Math.max(Math.abs(x - u), Math.abs(z - v)) / cell;
+    return far < 1 ? sink(u, v) * (1 - far) + DOWN * far : DOWN;
+  };
+  return { ...ring, beside, down, rivers, heightAt: (x, z) => beside(x, z) ?? ring.heightAt(x, z) };
 }
 
 /** Height of the ground at a shore, for all that is built before the land around has arrived: level beyond the city's grid. */
@@ -81,7 +87,7 @@ export function surfaceHeight({ cols, rows, cell, x0, z0, h, beside }, x, z) {
  */
 export function* ringTriangles(ring, inner, add) {
   const { cols, rows, cell, x0, z0, rivers } = ring, [west, north, east, south] = bounds(inner), idx = [];
-  const at = (x, z) => add(x, z, surfaceHeight(ring, x, z)), shared = new Map();
+  const at = (x, z) => add(x, z, surfaceHeight(ring, x, z) + DOWN - ring.down(x, z)), shared = new Map();
   const corner = (x, z) => { const key = (z - z0) * 1e5 + x - x0; let i = shared.get(key); if (i === undefined) shared.set(key, i = at(x, z)); return i; };
   const piece = (...p) => {
     const [k, l, m, n] = [0, 2, 4, 6].map((j) => at(p[j], p[j + 1]));
@@ -100,7 +106,7 @@ export function* ringTriangles(ring, inner, add) {
   }
   // The wall under the joint, seen from the city.
   const wall = (ax, az, bx, bz) => {
-    const y = (x, z) => inner.heightAt(x, z) - DOWN, on = (t) => [ax + (bx - ax) * t, az + (bz - az) * t], n = STEPS * 2;
+    const y = (x, z) => inner.heightAt(x, z) - ring.down(x, z), on = (t) => [ax + (bx - ax) * t, az + (bz - az) * t], n = STEPS * 2;
     for (let k = 0; k < n; k++) {
       const p = on(k / n), q = on((k + 1) / n);
       if ([p, on((k + 0.5) / n), q].some(([x, z]) => rivers.wet(x, z))) continue;

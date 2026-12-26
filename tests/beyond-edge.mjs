@@ -33,6 +33,13 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
   for (let x = inner.x0; x < x1; x += 2) { meets(x, inner.z0, 0, -1); meets(x, z1, 0, 1); }
   for (let z = inner.z0; z < z1; z += 2) { meets(inner.x0, z, -1, 0); meets(x1, z, 1, 0); }
   check(worst < 0.05, `at the edge of the city's height grid the ground goes on at the same height (${worst.toFixed(2)} m apart at most)`);
+  // The city's ground as it is drawn along that edge, from corner to corner of its grid.
+  const tiles = terrainTiles(inner, [0, 0, 0], [1, 1, 1], low), rimAt = new Map(), key = (x, z) => `${x},${z}`;
+  for (const { position: p } of tiles) for (let i = 0; i < p.length; i += 3) if (inGrid(p[i], p[i + 2]) && !((p[i] - inner.x0) % inner.cell) && !((p[i + 2] - inner.z0) % inner.cell)) rimAt.set(key(p[i], p[i + 2]), p[i + 1]);
+  const drawn = (x, z) => {
+    const u = (x - inner.x0) / inner.cell, v = (z - inner.z0) / inner.cell, t = u % 1 || v % 1, on = (f) => rimAt.get(key(inner.x0 + f(u) * inner.cell, inner.z0 + f(v) * inner.cell));
+    return t ? on(Math.floor) * (1 - t) + on(Math.ceil) * t : on(Math.floor);
+  };
   const water = new Cutter(low), at = [], rows = ringTriangles(ring, inner, (x, z, y) => at.push([x, y, z]) - 1);
   let row = rows.next(), flooded = 0, area = 0, dry = 0, closed = 0, ajar = 0, sides = 0, bent = 0, bend = '';
   while (!row.done) row = rows.next();
@@ -43,8 +50,10 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
     if (m2 > 1e-6) {
       // Between two corners on the edge the ground follows the city's too, and everywhere in the row beside it things stand on what is drawn.
       for (const [p, q] of [[a, b], [b, c], [c, a]]) if (inGrid(p[0], p[2]) && inGrid(q[0], q[2]) && (p[0] === q[0] || p[2] === q[2])) {
-        sides += Math.hypot(q[0] - p[0], q[2] - p[2]);
-        for (let t = 0.125; t < 1; t += 0.125) { const [x, y, z] = p.map((v, k) => v + (q[k] - v) * t); ajar = Math.max(ajar, Math.abs(inner.heightAt(x, z) - 0.1 - y)); }
+        for (let t = 0.125; t < 1; t += 0.125) {
+          const [x, y, z] = p.map((v, k) => v + (q[k] - v) * t), d = Math.abs(drawn(x, z) - y);
+          if (d >= 0) { ajar = Math.max(ajar, d); sides += Math.hypot(q[0] - p[0], q[2] - p[2]) / 7; } // else: at a shore, where a corner is missing
+        }
       }
       const [x, y, z] = [0, 1, 2].map((k) => (a[k] + b[k] + c[k]) / 3), d = Math.abs(ground(x, z) - 0.1 - y);
       if (x > inner.x0 - ring.cell && x < x1 + ring.cell && z > inner.z0 - ring.cell && z < z1 + ring.cell && d > bent) { bent = d; bend = ` at ${x.toFixed(1)}, ${z.toFixed(1)}`; }
@@ -54,8 +63,8 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
     const nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), l = Math.hypot(nx, nz);
     if (l && inGrid(a[0] + nx / l, a[2] + nz / l)) closed += l / 2;
   }
-  const rim = at.filter(([x, , z]) => inGrid(x, z)), off = rim.filter(([x, y, z]) => { const d = inner.heightAt(x, z) - 0.1 - y; return Math.abs(d) > 0.01 && Math.abs(d - 6) > 0.01; });
-  check(rim.length > 1000 && !off.length, `every corner of that mesh on the edge lies at the city's height or at the foot of the wall there (${off.length} of ${rim.length} do not)`);
+  const rim = at.filter(([x, , z]) => inGrid(x, z)), off = rim.filter(([x, y, z]) => { const d = drawn(x, z) - y; return Math.abs(d) > 0.01 && Math.abs(d - 6) > 0.01; });
+  check(rim.length > 1000 && !off.length, `every corner of that mesh on the edge lies on the city's ground as it is drawn or at the foot of the wall there (${off.length} of ${rim.length} do not)`);
   check(sides > 18000 && ajar < 0.1, `between them too (${ajar.toFixed(2)} m off at most, along ${(sides / 1000).toFixed(1)} km)`);
   check(bent < 0.25, `what stands in the first ${ring.cell} m beyond that edge stands on the ground as it is drawn (${bent.toFixed(2)} m off at most${bend})`);
   const beyond = (x, z) => x > ring.x0 && z > ring.z0 && x < ring.x0 + (ring.cols - 1) * ring.cell && z < ring.z0 + (ring.rows - 1) * ring.cell && !inGrid(x, z);
@@ -78,7 +87,7 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
   // The rim of the city's own ground is folded down into the joint, and nothing else of it: at the shores there were pits, down to the sky.
   let pits = 0, pit = '', flat = 0;
   const skirt = new Set();
-  for (const { position: p, index } of terrainTiles(inner, [0, 0, 0], [1, 1, 1], low)) {
+  for (const { position: p, index } of tiles) {
     foldApron(p, inner);
     for (let i = 0; i < p.length; i += 3) if (!inGrid(p[i], p[i + 2])) flat++; else if (p[i + 1] < inner.heightAt(p[i], p[i + 2]) - 5) skirt.add(`${Math.round(p[i])},${Math.round(p[i + 2])}`);
     for (let i = 0; i < index.length; i += 3) {
