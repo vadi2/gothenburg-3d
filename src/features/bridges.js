@@ -199,7 +199,7 @@ export default {
       supports(g, structure, g.high ? tall : columns, ground, segments, owned);
     }
     landSupports(decks.filter((d) => d.land), structure, columns);
-    const stones = [], bollards = [], granitePosts = [], tubePosts = [], chains = new Soup(THREE);
+    const rocks = new Soup(THREE), stones = [], bollards = [], granitePosts = [], tubePosts = [], chains = new Soup(THREE);
     planEdges(shore, segments); planMoat(shore, landuse);
     for (const e of shore.edges) {
       e.side = stonesAt(e.mx, e.mz) ? 'stones' : eriksbergShore(e.mx, e.mz) ?? frihamnenShore(e.mx, e.mz) ?? e.side;
@@ -212,7 +212,7 @@ export default {
     const stony = [...shore.edges, ...shore.beyond].filter((e) => e.side && e.side !== 'wild');
     ctx.materials.near('rubble', (x, z) => stony.some((e) => Math.abs(e.mx - x) < 100 && Math.abs(e.mz - z) < 100));
     const quaysFrom = structure.n; // from this quad on it is quays, no bridges
-    drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts, stones, platforms);
+    drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts, stones, platforms, rocks);
     for (let i = stones.length - 1; i >= 0; i--) { const [x, y, z, size] = stones[i], deck = platforms.at(x, z); if (deck !== null && y + 0.8 * size > deck) stones.splice(i, 1); } // none comes up through a pier
     drawShoreDeck(structure, ground); drawFields(structure, stones, ground, toPaths(segments));
     ctx.posts.push({ kind: 'shore-stones', items: HEAPS.map((pieces) => ({ x: pieces[0][0], z: pieces[0][1], rot: 0, pieces })), shade: [], parts: ({ x, z, pieces }) => pieces.map(([ax, az, bx, bz, r]) => [ax - x, az - z, bx - x, bz - z, r]) });
@@ -278,6 +278,12 @@ export default {
       addVasa(ctx, group, vasa.places);
     }
     if (lit) group.add(nightLines(ctx, lit.lit), redLamps(ctx, lit.red, 'Tower lamps'));
+    const rock = ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, name: 'shore-rock' }), 'rock', { relief: 1.3 }), rocky = new THREE.Mesh(rocks.geometry(), rock);
+    rocky.name = 'shore-rock'; rocky.receiveShadow = true;
+    group.add(rocky);
+    ctx.sky?.onChange?.((sky) => rock.color.setScalar(sky.rain ? 0.7 : 1)); // as the crags
+    const bare = shore.beyond.filter((e) => e.side === 'rock');
+    ctx.materials.near('rock', (x, z) => bare.some((e) => Math.abs(e.mx - x) < 130 && Math.abs(e.mz - z) < 130));
     group.add(booms(THREE, boom.geometry(), stone, ground));
     group.add(...boulders(THREE, stones, stone, (COLUMN * 25) / 255));
     instances(ctx, group, 'quay-posts', new THREE.LatheGeometry([[0.17, 0], [0.155, 0.5], [0.15, 0.58], [0.11, 0.64], [0, 0.665]].map(([x, y]) => new THREE.Vector2(x, y)), 10), C.post, granitePosts, stone);
@@ -389,12 +395,12 @@ const C = {
   ...RAIL_COLOURS, asphalt: '#4b4e53', paving: '#a8a194', cycle: '#5b5e63', red: '#6f4540', plaza: '#968b81', setts: '#968b81', steel: '#3a3530', gap: '#0d0d0d', wood: '#7d7568', plank: '#c1ad8e',
   concrete: '#b4b3ac', pier: '#8b8a83', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', sage: '#717b72', moss: '#5b7353', line: '#d9d9d2', earth: '#566a35',
   pylon: '#a39b91', truss: '#88bbb6', cable: '#d3e4ea', hull: '#efe9da', // the two great bridges (../bridges/great.js)
-  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', rust: '#7a4f3f', shade: '#1b231e', chain: '#26282a', alu: '#a3a5a3', buoy: '#d06e4c', faded: '#d8a48c', rubble: '#6b6258', riprap: '#736e66', shingle: '#7a7772', turf: '#6d7f43', gneiss: '#858580', sand: '#c0b193', 'pipe-blue': '#6d9bb8', // along the water (../bridges/edges.js)
+  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', rust: '#7a4f3f', shade: '#1b231e', chain: '#26282a', alu: '#a3a5a3', buoy: '#d06e4c', faded: '#d8a48c', rubble: '#6b6258', riprap: '#736e66', shingle: '#7a7772', turf: '#6d7f43', gneiss: '#888680', 'damp-gneiss': '#74736c', 'wet-gneiss': '#55564d', sand: '#c0b193', 'pipe-blue': '#6d9bb8', // along the water (../bridges/edges.js)
 };
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9, TOWER = 10;
-const MADE_OF = { asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, sand: EARTH, gneiss: COLUMN, 'pipe-blue': PAINT, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, rust: PAINT, chain: PAINT, alu: PAINT };
+const MADE_OF = { asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, sand: EARTH, gneiss: COLUMN, 'damp-gneiss': COLUMN, 'wet-gneiss': COLUMN, 'pipe-blue': PAINT, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, rust: PAINT, chain: PAINT, alu: PAINT };
 
 // Photographed walls, coping stones, concrete, what the streets are paved with, and the banks (core/materials.js); "sort" in the shader is the place in this list.
 const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts', 'lawn', 'soil', 'rubble'];
@@ -1361,7 +1367,7 @@ function hideTowerBlocks(ctx, g) {
 /** Granite coping along the harbour, the moat and the canal, with mooring bollards in the harbour. */
 const COPING = 0.35; // m, top of a quay wall above the street
 
-function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, stones, platforms) {
+function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, stones, platforms, rocks) {
   const IN = FRONT, OUT = 0.5, BANK = 1.9; // BANK: m a natural bank reaches out into the water
   // Where two walls meet they share a mitre, or a slit would gape at the corner: per metre off the wall, x and z.
   const key = (x, z) => `${Math.round(x * 20)},${Math.round(z * 20)}`, starts = new Map(), ends = new Map();
@@ -1390,7 +1396,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
     }
     if (e.side === 'rock' || e.side === 'sand') {
       const end = (o) => (!o ? null : goesOn(e, o) ? 'same' : wall(o) ? 'wall' : null);
-      drawFarShore(structure, e.side, [e.ax, e.az], [e.bx, e.bz], first, last, ground, foot, [end(ends.get(key(e.ax, e.az))), end(starts.get(key(e.bx, e.bz)))], [IN, OUT, edgeTop]);
+      drawFarShore(structure, rocks, e.side, [e.ax, e.az], [e.bx, e.bz], first, last, ground, foot, [end(ends.get(key(e.ax, e.az))), end(starts.get(key(e.bx, e.bz)))], [IN, OUT, edgeTop]);
       continue;
     }
     for (let k = 0; k < n; k++) {

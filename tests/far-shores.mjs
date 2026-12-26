@@ -18,7 +18,7 @@ check('the town, the river and Klippan are none of its business', [[0, 0], [-390
   const key = (x, z) => `${Math.round(x * 20)},${Math.round(z * 20)}`, starts = new Map(far.map((e) => [key(e.ax, e.az), e])), ends = new Map(far.map((e) => [key(e.bx, e.bz), e]));
   const soft = far.filter((e) => ['rock', 'sand'].includes(e.side = farShore(e.mx, e.mz)));
   const mitre = (e, o) => { const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0; return k > 0.35 ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz]; }; // as drawQuays
-  const draw = (e) => { const out = new Set(); drawFarShore({ quad: (...v) => [0, 3, 6, 9].forEach((i) => out.add(v.slice(i, i + 3).map((n) => n.toFixed(2)).join())), slope() {} }, e.side, [e.ax, e.az], [e.bx, e.bz], mitre(e, ends.get(key(e.ax, e.az))), mitre(e, starts.get(key(e.bx, e.bz))), () => 0, -1.5, ['same', 'same'], []); return out; };
+  const draw = (e) => { const out = new Set(); const pen = { quad: (...v) => [0, 3, 6, 9].forEach((i) => out.add(v.slice(i, i + 3).map((n) => n.toFixed(2)).join())), slope() {} }; drawFarShore(pen, pen, e.side, [e.ax, e.az], [e.bx, e.bz], mitre(e, ends.get(key(e.ax, e.az))), mitre(e, starts.get(key(e.bx, e.bz))), () => 0, -1.5, ['same', 'same'], []); return out; };
   let on = 0, cut = 0; const torn = [];
   for (const e of soft) { const o = starts.get(key(e.bx, e.bz)); if (!o || o.side !== e.side) continue; const a = draw(e), shared = [...draw(o)].filter((c) => a.has(c)).length >= 5; if (!goesOn(e, o)) cut++; else if (shared) on++; else torn.push([e.bx, e.bz].map(Math.round)); }
   check('rock and sand go on from piece to piece without a gap', on > 40 && !torn.length, `${on} joints, ${cut} closed at a sharp corner, torn: ${torn.join('; ') || 'none'}`);
@@ -26,12 +26,12 @@ check('the town, the river and Klippan are none of its business', [[0, 0], [-390
 
 // Two pieces of rock in a row, round a bend: the second begins where the first ends, nothing under the water's foot, and it is closed at both ends.
 for (const kind of ['rock', 'sand']) {
-  const FOOT = -1.5, at = (a, b, p, q, ends) => { const quads = []; drawFarShore({ quad: (...v) => quads.push(v), slope() {} }, kind, a, b, p, q, () => 0, FOOT, ends, [0.3, 0.5, 0.2]); return quads; };
+  const FOOT = -1.5, at = (a, b, p, q, ends) => { const quads = []; const pen = { quad: (...v) => quads.push(v), slope() {} }; drawFarShore(pen, pen, kind, a, b, p, q, () => 0, FOOT, ends, [0.3, 0.5, 0.2]); return quads; };
   const bend = [0.1, -1], one = at([0, 0], [11, 0], [0, -1], bend, [null, 'same']), two = at([11, 0], [20, 3], bend, [0.3, -0.95], ['same', 'wall']);
   const corners = (list) => new Set(list.flatMap((v) => [0, 3, 6, 9].map((i) => v.slice(i, i + 3).map((n) => n.toFixed(3)).join()))), shared = [...corners(one)].filter((c) => corners(two).has(c)).length;
-  const rows = kind === 'rock' ? 6 : 5, ys = [...one, ...two].flatMap((v) => [v[1], v[4], v[7], v[10]]);
+  const rows = 6, ys = [...one, ...two].flatMap((v) => [v[1], v[4], v[7], v[10]]);
   check(`${kind}: the next piece begins where the last one ended`, shared === rows, `${shared} corners of ${rows}`);
-  check(`${kind}: from the bottom to the land`, ys.every((y) => y >= FOOT && y < 0.6) && Math.max(...ys) > 0, `${Math.min(...ys).toFixed(2)} to ${Math.max(...ys).toFixed(2)} m`);
+  check(`${kind}: from the bottom to the land`, ys.every((y) => y >= FOOT && y < 1.25) && Math.max(...ys) > 0, `${Math.min(...ys).toFixed(2)} to ${Math.max(...ys).toFixed(2)} m`);
   check(`${kind}: a wall beside it shows its end`, two.filter((v) => v[12] === 'pier').length === 1 && !one.some((v) => v[12] === 'pier'), 'one face');
 }
 process.exit(failed ? 1 : 0);

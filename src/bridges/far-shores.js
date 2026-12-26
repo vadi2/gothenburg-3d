@@ -53,24 +53,31 @@ export const MITRE = 0.35;
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-/** How a shore runs: m out from the edge (below 0: over the land), and there how high, 1 on land and 0 under the water. up: how much higher the rock may stand, m. */
+/** Soft humps some 5 m apart, 0 to 1. */
+const humps = (x, z) => {
+  const u = x / 5, v = z / 5, i = Math.floor(u), k = Math.floor(v), s = (t) => t * t * (3 - 2 * t), a = s(u - i), b = s(v - k);
+  return (hash(i, k, 3) * (1 - a) + hash(i + 1, k, 3) * a) * (1 - b) + (hash(i, k + 1, 3) * (1 - a) + hash(i + 1, k + 1, 3) * a) * b;
+};
+/** How a shore runs: m out from the edge (below 0: over the land), and there how high, 1 on land and 0 under the water. up: how much higher the rock may stand, m. loose: how far a line of it strays, m. */
 const SHAPES = {
-  rock: { piece: 1.7, colour: 'gneiss', outs: [-1.3, -0.5, 0.3, 1.1, 2, 3], down: [1, 1, 0.94, 0.72, 0.4, 0], up: [0, 0.3, 0.45, 0.4, 0.3, 0], loose: 0.55 },
-  sand: { piece: 4, colour: 'sand', outs: [-3.5, 0, 2, 4, 6.5], down: [1, 0.97, 0.7, 0.34, 0], up: [0, 0, 0, 0, 0], loose: 0 },
+  rock: { piece: 1.4, colour: 'gneiss', outs: [-3.6, -2, -0.6, 0.7, 2, 3.4], down: [1, 1, 0.97, 0.78, 0.42, 0], up: [0, 0.8, 1.2, 1.15, 0.9, 0], loose: 1.5 },
+  sand: { piece: 4, colour: 'sand', outs: [-6.5, -3, 0, 2, 4, 6.5], down: [1, 1, 0.97, 0.7, 0.34, 0], up: [0, 0, 0, 0, 0, 0], loose: 3 },
 };
 
-/** Rock or a beach from a to b instead of a wall. p, q: towards land there. last: how the wall beside it ends, [towards the water, towards land, top], where ends says that there is one. */
-export function drawFarShore(structure, kind, a, b, p, q, ground, foot, ends, last) {
-  const { piece, colour, outs, down, up, loose } = SHAPES[kind], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / piece)), low = foot + 0.05;
+/** Rock or a beach from a to b instead of a wall. rocks: where the rock goes, which has a material of its own. p, q: towards land there. last: how the wall beside it ends, [towards the water, towards land, top], where ends says that there is one. */
+export function drawFarShore(structure, rocks, kind, a, b, p, q, ground, foot, ends, last) {
+  const { piece, colour, outs, down, up, loose } = SHAPES[kind], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / piece)), low = foot + 0.05, pen = kind === 'rock' ? rocks : structure;
+  const shade = (k) => (kind !== 'rock' || down[k] > 0.5 ? colour : down[k] ? 'damp-gneiss' : 'wet-gneiss'); // where the water reaches
   const row = (t) => {
-    const [x, z] = mix(a, b, t), [u, v] = mix(p, q, t), g = ground(x + u * 0.4, z + v * 0.4) + 0.03, X = Math.round(x * 10), Z = Math.round(z * 10); // the next piece begins at the same corner
+    const [x, z] = mix(a, b, t), [u, v] = mix(p, q, t), X = Math.round(x * 10), Z = Math.round(z * 10); // the next piece begins at the same corner
     return outs.map((o, k) => {
-      const inner = k && k < outs.length - 1, far = o + (inner ? loose * (hash(X, Z, k) - 0.5) : 0);
-      return [x - u * far, low + (g - low) * down[k] + up[k] * hash(X, Z, k + 9), z - v * far];
+      const strays = kind === 'sand' ? k === 0 : k > 0, far = o + (strays ? loose * (humps(x + 31 * k, z) - 0.5) + (kind === 'rock' ? hash(X, Z, k) - 0.5 : 0) : 0);
+      const px = x - u * far, pz = z - v * far, g = ground(far > -0.4 ? x + u * 0.4 : px, far > -0.4 ? z + v * 0.4 : pz) + 0.03;
+      return [px, low + (g - low) * down[k] + up[k] * (0.55 * humps(px, pz) + 0.45 * hash(X, Z, k + 9)), pz];
     });
   };
   const close = (line, c, v, wall) => { // the end, seen from the side
-    for (let k = 1; k < line.length; k++) { const [e, f] = [line[k], line[k - 1]]; structure.quad(e[0], foot, e[2], f[0], foot, f[2], ...f, ...e, colour); }
+    for (let k = 1; k < line.length; k++) { const [e, f] = [line[k], line[k - 1]]; pen.quad(e[0], foot, e[2], f[0], foot, f[2], ...f, ...e, shade(k)); }
     if (!wall) return;
     const [o, i, y] = last, P = (d, h) => [c[0] - v[0] * d, h, c[1] - v[1] * d];
     structure.quad(...P(o, foot), ...P(-i, foot), ...P(-i, y), ...P(o, y), 'pier');
@@ -80,7 +87,7 @@ export function drawFarShore(structure, kind, a, b, p, q, ground, foot, ends, la
   for (let i = 1; i <= n; i++) {
     const next = row(i / n);
     for (let k = 1; k < outs.length; k++) {
-      structure.quad(...before[k], ...next[k], ...next[k - 1], ...before[k - 1], colour);
+      pen.quad(...before[k], ...next[k], ...next[k - 1], ...before[k - 1], shade(k));
       if (kind === 'sand') structure.slope(1 - down[k], 1 - down[k - 1]);
     }
     before = next;
