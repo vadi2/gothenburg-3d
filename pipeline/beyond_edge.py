@@ -2,7 +2,7 @@
 in the south-west Högsbotorp, Högsbohöjd and Grimmered, and south of these the old hospital and the works by the motorway (T57), north of them the rest of Hagen (T39);
 in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48), and west of them the yards by Svarte mosse and Solvädersbyn (T59); in the north the ends of Brunnsbo and the hills behind (T72) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|lansmansgarden|lansmansgardennorth|lansmansgardenhill|hagen|north|brunnsbohills|brunnsbonorth|slattadamm|scholandersgatan|gulmarevagen|tuveworks|tuvevagen|tuvevillas|farwest|tuvewest]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|lansmansgarden|lansmansgardennorth|lansmansgardenhill|hagen|north|brunnsbohills|brunnsbonorth|slattadamm|scholandersgatan|gulmarevagen|tuveworks|tuvevagen|tuvevillas|farwest|tuvewest|mistralen]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
@@ -11,7 +11,7 @@ One more strip, "farsouth": Kaverös and Flatås (T60), 320 m farther in the sou
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
 kilometre, so the first 900 m east of the line and the first 200 to 720 m in the south-west, 500 to 700 m in the north-west and 170 to 900 m in the north get the same houses as the city: outlines from Overture Maps, eaves measured as in
 measure_heights.py, roofs in the colour of the city's aerial photo of 2025. A house across the line is the city's or one of these: see in_city().
-Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, lansmansgarden-west.js, svarte-mosse.js, brunnsbo.js, brunnsbo-hills.js, slatta-damm-north.js, gulmarevagen-north.js, tuve-works.js, tuvevagen-works.js, tuvevagen-villas.js and tuve-west.js. outskirts.js leaves out a box where such a house stands.
+Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, lansmansgarden-west.js, svarte-mosse.js, brunnsbo.js, brunnsbo-hills.js, slatta-damm-north.js, gulmarevagen-north.js, tuve-works.js, tuvevagen-works.js, tuvevagen-villas.js, tuve-west.js and mistralen.js. outskirts.js leaves out a box where such a house stands.
 """
 import json, pathlib, sys, time
 
@@ -22,6 +22,7 @@ import pyarrow.parquet as pq
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import beyond_edge_works as works
 import measure_heights as heights
 import pack, roof_colours
 from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, guess_height, in_city, polys, proj_geom, rings
@@ -44,6 +45,8 @@ STRIPS = {
     "farsouth": ((-4000, -5180, -1500, -4860), {"WEST": 143800, "EAST": 146700, "SOUTH": 6393400, "MIDDLE": 6393700, "NORTH": 6394100}),
     "hagen": ((-4180, -3034, -3900, -2785), {"WEST": 143700, "EAST": 144400, "SOUTH": 6395400, "MIDDLE": 6395700, "NORTH": 6396100}),
     "northwest": ((-4500, -700, -2600, 3200), {"WEST": 143300, "EAST": 145700, "SOUTH": 6397700, "MIDDLE": 6399800, "NORTH": 6402100}),
+    # Mistralen and Byvädersgatan, west of that strip (T62)
+    "mistralen": ((-4960, 1000, -4500, 1500), {"WEST": 142700, "EAST": 143700, "SOUTH": 6399600, "MIDDLE": 6400000, "NORTH": 6400600}),
     # behind that one: the villas in the west of Tuve (T60)
     "tuvewest": ((-4000, 3200, -3250, 3450), {"WEST": 143800, "EAST": 145200, "SOUTH": 6401200, "MIDDLE": 6401700, "NORTH": 6402400}),
     # west of that strip, up to the end of the height grid (T59)
@@ -59,6 +62,8 @@ STRIPS = {
     "slattadamm": ((-2600, 2480, -1330, 2712), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
     # the two long houses and their stores right behind that strip (T43)
     "scholandersgatan": ((-2010, 2712, -1920, 2770), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
+    # the slabs and square houses below the wood in Tuve, behind "slattadamm" and beside "northwest" (T73)
+    "tuveslabs": ((-2600, 2712, -2230, 2850), {"WEST": 144300, "EAST": 145500, "SOUTH": 6401000, "MIDDLE": 6401250, "NORTH": 6401700}),
     # Gulmårevägen's northern half, the villas west of it and the long house by the wood (T73)
     "gulmarevagen": ((-1920, 2712, -1335, 3004), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401900}),
     # the works between Tuvevägen and x -1000, behind the building market of tuve_edge.py (T73)
@@ -88,8 +93,12 @@ GONE = {(-40068, 37410), (-40083, 37249), (-40070, 37073), (-40039, 36899), (-40
         (-17512, -48834), (-15752, -48998), (-15473, -49038), (-23644, -49486), (-19774, -49782), (-15102, -49935), (-28467, -49751), (-31771, -51610), (-15571, -52150),
         # north: lorries and yards at a depot, a drive, a field, a football pitch, a lorry and stacks of containers among the works by the river
         (12446, 26706), (12539, 26532), (13668, 26652), (-4097, 25948), (10567, 25645), (14864, 25417), (15059, 25523), (10099, 25483),
+        # below the wood in Tuve: worn ground
+        (-23083, 28119),
         # behind these: a car park, a building site, a van
         (2724, 29960), (3954, 29241), (5544, 27695), (6710, 27368),
+        # Mistralen: a piece of a carport, whole in missing_houses.json
+        (-45799, 13793),
         # and north of these: paving, bare rock, brushwood, a pool, two pergolas
         (5606, 34446), (5858, 34298), (1986, 31371), (8234, 31585), (3849, 31782), (8424, 31569),
         # the west of Tuve: a plot with only the foundation of a house, a bush, two bare spots and a paved court
@@ -147,6 +156,10 @@ BY_HAND = {(38872, -18722), (38903, -18693), (40275, -19429), (38972, -18647), (
            (4045, 27270)}  # the parking deck by Folkvisegatan's towers
 OPEN = {(10945, 25616)}  # a roof on posts that the map has as a house: canopies.js draws it
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
+
+STRIPS |= works.STRIPS
+GONE |= works.GONE
+LOW |= works.LOW
 
 
 def lonlat(x, y):

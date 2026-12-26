@@ -105,6 +105,7 @@ export default {
       const mask = yield* paintMask(withStrips(meta.extent_m), { landuse, woods: [...mapped.woods, ...mapped.groves], buildings: [...buildings, ...(ctx.modelled ?? [])], water, segments, points, farTracks: tracks });
       const planted = yield* plant(mask, mapped.trees, ctx, segments, heights(canopy), meta.extent_m);
       // Lamps, benches, tram masts and hire bikes stand where they are drawn by now, not quite where the raster has them: no trunk inside one.
+      // Nor on the road in a cutting, which is dug wider than the road on the map.
       // Nor inside a house or a lake just beyond the map: those came while the trees were being planted, which waited for them.
       while (ctx.furniture && !ctx.furniture.done) yield true; // ends the turn
       const { room, placed } = ctx.furniture ?? {}, trees = [];
@@ -112,7 +113,7 @@ export default {
         if (i % 500 === 499) yield;
         if (ctx.besideHedges && !ctx.besideHedges(t)) continue; // those just beyond the map: outskirts.js
         const on = ctx.blockedAt(t.x, t.z);
-        if (on?.kind !== 'outskirts' && !ctx.farWater?.has(on?.data) && !byPlanks(t.x, t.z) && !onSlipway(t.x, t.z) && (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed))) trees.push(t);
+        if (on?.kind !== 'outskirts' && !ctx.farWater?.has(on?.data) && !byPlanks(t.x, t.z) && !onSlipway(t.x, t.z) && !ctx.trenches?.at(t.x, t.z, false, null, 0.3) && (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed))) trees.push(t);
       }
       ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.edgeHouses ?? [])], [...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
       const tiles = yield* buildTiles(ctx, trees, meta.extent_m);

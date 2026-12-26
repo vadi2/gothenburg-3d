@@ -1,11 +1,11 @@
 // What lies beyond the edge of the map: real hills, woods, lakes, streets and houses, for as far as the haze lets one see.
 // The city is cut out along a straight line; this ring (pipeline/build_outskirts.py) is only ever seen from some way off, so a
 // house is a box with a roof and windows drawn by its shader, a tree is a trunk and a crown, and streets are plain ribbons
-// (the smallest only pixels in a map of the ground, but for those close to the edge). Hedges are kept as streets are.
+// (the smallest only pixels in a map of the ground, but for those close to the edge and among the houses east of x 4640). Hedges are kept as streets are.
 // The trees up to BY_MAP, in GARDENS and near real houses are only sown here: trees.js plants them with its own models. All others
 // get those too as soon as the player comes near: trees/out-there.js.
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
-import { inReal, REAL, STREETS } from '../core/beyond-edge.js';
+import { E6, inReal, REAL, STREETS } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
 import { heightField, onGrid } from '../core/height-field.js';
 import { Cutter, lowWater } from '../core/low-water.js';
@@ -84,7 +84,7 @@ const EVERGREENS = [null, 0.1, 0.35, 0.75]; // share of them in a wood, by bits 
 // Colour of the ground, and how much of the terrain's own grass it hides
 const GROUND = [['#6a7744', 0], ['#434a2b', 0.95], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#424a30', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
-const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables
+const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables; 13 is a path of asphalt, drawn as a street without lines
 const REAL_STREETS = [...REAL, [-4180, 2785, -3970, 3034]]; // x0, z0, x1, z1, m: here roads.json has the real streets, see pipeline/beyond_edge_streets.py ... The last has no real trees and lawns yet
 const SURVEYED = ['Grimmered', 'West of Grimmered', 'Nya Varvet, western Hagen and Påvelund', 'Toltorp west', 'Toltorp under the rock', 'Toltorp far villas', 'Kyrkbyn', 'Bräcke, west of the outlines', 'North of Gulmårevägen']; // districts of plot-edges.json with the real hedges: here none are made up
 const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
@@ -408,10 +408,10 @@ async function farLines(data, out, byHomes, pause) {
   for (const [s, kind, mapped] of mappedLines(data)) {
     if (s % 200 === 199) await pause();
     if (!mapped.some(([x, z]) => out(x, z) < 3 * NEARBY || byGardens(x, z)) && !dense(mapped, HOMES).some(([x, z]) => byHomes(x, z))) continue; // points of a straight road can be far apart
-    const always = kind === HEDGE || kind === BED || kind < HIGHWAYS; // of the others none is drawn between the real streets, but for a few ramps and bridges
+    const always = kind === HEDGE || kind === BED, real = kind < HIGHWAYS ? inE6 : inRealStreets; // of the others none is drawn between the real streets, but for a few ramps and bridges
     const half = data.widths[kind] / 2, points = dense(mapped, 1);
     for (const [i, p] of points.entries()) {
-      if (!near(p, true) || (!always && inRealStreets(...p))) continue;
+      if (!near(p, true) || (!always && real(...p))) continue;
       if (kind >= HEDGE) { green.add(...p, half); continue; }
       const [ax, az] = points[Math.max(i - 1, 0)], [bx, bz] = points[Math.min(i + 1, points.length - 1)], l = Math.hypot(bx - ax, bz - az) || 1;
       lanes.add(...p, half, (bx - ax) / l, (bz - az) / l);
@@ -444,6 +444,7 @@ async function nearHomes(houses, out, pause) {
   return (x, z) => squares.has(key(at(x), at(z)));
 }
 
+const inE6 = (x, z) => inside(E6, x, z);
 const inRealStreets = (x, z) => REAL_STREETS.some((area) => inside(area, x, z)) || STREETS.some((area) => inside(area, x, z));
 /** Is a line none of the real streets, for half its way between them or more? */
 function noStreet(ctx, line) {
@@ -465,13 +466,13 @@ function byRoad(ctx, x, z) {
 const hedgeHeight = (s) => 0.8 + 0.9 * ((s * 0.61803) % 1);
 const lengthOf = (line) => line.reduce((sum, [x, z], i) => sum + (i && Math.hypot(x - line[i - 1][0], z - line[i - 1][1])), 0);
 
-/** Lines of data.way in the kinds that are streets or paths, where they are drawn: not in REAL_STREETS, but for the highways. */
+/** Lines of data.way in the kinds that are streets or paths, where they are drawn: not in REAL_STREETS, nor the highways where the real one is. */
 function drawnWays(ctx, data) {
   const ways = [];
   for (const [s, kind, mapped] of mappedLines(data)) {
-    if (kind > PATH) continue;
+    if (kind === HEDGE || kind === BED) continue;
     const half = data.widths[kind] / 2, line = dense(mapped, STREET_STEP);
-    for (const part of isHighway(ctx, data.way.kind[s], line) ? [line] : shown(line, inRealStreets)) ways.push({ line: part, half });
+    for (const part of shown(line, isHighway(ctx, data.way.kind[s], line) ? inE6 : inRealStreets)) ways.push({ line: part, half });
   }
   return ways;
 }
@@ -615,7 +616,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
     else if (kind === HEDGE) {
       const gone = (x, z) => surveyed(x, z) || isClear(x, z);
       if (line.some((p) => gone(...p))) kept = shown(dense(mapped, 1), gone);
-    } else if (kind === BED) { if (dense(mapped, 1).some((q) => isClear(...q))) kept = []; } else if (!isHighway(ctx, way.kind[s], line)) kept = shown(line, inRealStreets);
+    } else if (kind === BED) { if (dense(mapped, 1).some((q) => isClear(...q))) kept = []; } else kept = shown(line, isHighway(ctx, way.kind[s], line) ? inE6 : inRealStreets);
     for (const part of kept) if (part.length > 1) runs.push([s, part, hedges.has(s)]);
   }
   const level = ([x, z]) => drawnAt(x, z); // but hedges on surfaceAt, or they would float

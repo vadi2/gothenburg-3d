@@ -3,7 +3,7 @@ those of gravel (T53, T64, T67) and cleared plots (T42) go to public/data/landus
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
 its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
-Without them the ground between houses and lanes there shows as lawn. Houses, lawns and wide streets are cut out, as car_park_ground.py does.
+Without them the ground between houses and lanes there shows as lawn. Houses, lawns and wide streets are cut out, as car_park_ground.py does, and from hand-laid paths what roads.json has as real ones: run it after beyond_edge_streets.py.
 """
 import itertools, json, math, pathlib, sys
 from shapely.geometry import LineString, Point, Polygon
@@ -16,6 +16,7 @@ from car_park_ground import GREEN, LEAST, STREETS, THIN, line, polygons, shape
 
 
 LAP = 0.3  # m that the ground of a junction goes on below the edge of a carriageway
+PATHS = {"footway": 24, "path": 18, "cycleway": 26, "pedestrian": 50, "steps": 20, "living_street": 50}  # dm, as in src/core/road-width.js
 
 
 def disc(x, z, r):
@@ -76,9 +77,7 @@ YARDS = {
     "Länsmansgården, street and bays behind the houses of 2021": [[(-4036, -3290), (-4030, -3283), (-4029.1, -3284.6), (-4027.9, -3284.1), (-4024.4, -3293.3), (-4018, -3305), (-4002, -3345), (-4003, -3365), (-4018, -3372), (-4009, -3362), (-4015, -3340)]],
     "Länsmansgården, yard of the garages": [[(-4097, -3501), (-4110, -3455), (-4124, -3427), (-4118, -3418), (-4092, -3413), (-4068, -3492)]],
     "Länsmansgården, car park east of the garages": [[(-4063.3, -3419.5), (-4041.1, -3413.7), (-4040.7, -3415.2), (-4039.5, -3415), (-4037.3, -3426.4), (-4035.9, -3430.9), (-4036.3, -3431), (-4033.4, -3441.2), (-4032.8, -3441), (-4031.2, -3446.5), (-4029.6, -3451.8), (-4030.3, -3452), (-4026.9, -3462.8), (-4027.4, -3462.9), (-4023.3, -3478.3), (-4023.9, -3478.5), (-4023.4, -3480.3), (-4041.5, -3485.5), (-4041.8, -3484.5), (-4043.3, -3485), (-4047, -3473), (-4052, -3459.5)]],
-    "Länsmansgården, the car hall's yard in the north": [[(-4038, -3620), (-4040, -3602), (-4020, -3599), (-4016, -3606), (-4021, -3624), (-4031, -3626)]],
     "Länsmansgården, bays by the car hall": [[(-4029, -3512.4), (-4014, -3508), (-4013.3, -3511.1), (-4012.7, -3511), (-4009, -3524.6), (-4010.2, -3524.9), (-4009, -3530), (-4025, -3533)]],
-    "Länsmansgården, turning place between the bent houses": [[(-4107, -3590), (-4106, -3567), (-4094, -3569), (-4087, -3568), (-4083, -3574), (-4090, -3590)]],
     "Länsmansgården, school yard": [[(-4829.3, -2842), (-4836.4, -2837.9), (-4836.4, -2833.6), (-4832.1, -2826.4), (-4831.4, -2809.3), (-4842.1, -2807.9), (-4845, -2800.7), (-4836.7, -2793.6), (-4836.7, -2780.7), (-4842, -2745), (-4823, -2742), (-4818, -2765), (-4814.3, -2790), (-4814.3, -2812), (-4801.6, -2813.6), (-4802, -2826.4), (-4812.9, -2826.4), (-4814, -2836.5), (-4810, -2840.7)]],
     "Länsmansgården, school yard, by the street": [[(-4813.6, -2807), (-4812.5, -2788.6), (-4804.3, -2788.6), (-4804.3, -2777), (-4800, -2777), (-4800, -2807)]],
     "Länsmansgården, yard of the clubhouse in the wood": [[(-4913.6, -2920), (-4914.3, -2913.6), (-4908.6, -2900.7), (-4901.4, -2899.3), (-4890, -2902), (-4887, -2917.9)]],
@@ -585,6 +584,7 @@ YARDS = {
     "bays inside the heating plant's wall": [[(-1758, 3856), (-1752.5, 3862), (-1758, 3881), (-1758.8, 3889), (-1769, 3884)]],
     # Högsbo hospital down to z 4480; what lies south of that: src/yards/far-yards-south.js (T57)
     "Högsbo hospital, between the long house and the deck": [[(-2234, 4386), (-2216, 4386), (-2216, 4435.5), (-2177, 4435.5), (-2171, 4432), (-2171, 4462), (-2218, 4462), (-2218, 4480), (-2229, 4480), (-2229, 4455), (-2233, 4455), (-2234, 4425)]],
+    "Högsbo hospital, where goods come in, north of the new building": [[(-2096, 4389), (-2080, 4381), (-2071, 4380), (-2069, 4398), (-2066, 4407), (-2060, 4411), (-2060, 4420), (-2062, 4440), (-2075, 4441), (-2075, 4424), (-2096, 4421)]],
     "Högsbo hospital, round the hall by the main house": [[(-2172, 4440), (-2168, 4434), (-2163, 4418), (-2161, 4405), (-2157, 4398), (-2150, 4394), (-2141, 4393), (-2137, 4397), (-2136, 4467), (-2151, 4467), (-2151, 4480), (-2163, 4480), (-2163, 4467), (-2171, 4467)]],
     "yard of the school in the wood south of Högsbohöjd": [[(-2967, 4363), (-2962, 4369), (-2943, 4369), (-2943, 4376), (-2942, 4387), (-2936, 4390), (-2931, 4391), (-2932, 4404), (-2936, 4406), (-2946, 4399), (-2952, 4404), (-2954, 4413), (-2961, 4424), (-2963, 4434),
         (-2967.5, 4438)]],
@@ -1083,6 +1083,7 @@ def main(out):
     houses = [h for h in houses if not any(h.contains(Point(x, -z)) for x, z in MOVED)]
     streets = [s for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4]
     hard = near(houses + [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in streets])
+    paths = near([line(s).buffer(s.get("w", PATHS[s["c"]]) / 20 - LAP, cap_style="flat") for s in read("roads", "segments") if s["c"] in PATHS and not s.get("tu") and not s.get("br")])
     lanes = near(houses + [line(s).buffer(s.get("w", 60) / 20 - LAP, cap_style="flat") for s in streets])
 
     layer = json.loads((out / "landuse.json").read_text(encoding="utf-8"))
@@ -1097,7 +1098,7 @@ def main(out):
     kept = [a for a in read("car-parks", "areas") if shape(a).difference(ours).area > 2]  # not contains(): the outlines written here have small spikes
     lawns = near([shape(a["r"]) for a in layer["landuse"] if a["c"] in GREEN])
     added = pieces(asphalt, unary_union([hard, lawns])) + pieces(junctions, unary_union([lanes, lawns]))
-    added += pieces(walks, unary_union([hard, *asphalt.values()]), 0.5, 4)
+    added += pieces(walks, unary_union([hard, paths, *asphalt.values()]), 0.5, 2)  # what roads.json has not: the last metres to the doors
     areas = [a for a, _ in itertools.groupby(sorted(kept + added))]  # what one of its spikes keeps comes twice
     (out / "car-parks.json").write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n", encoding="utf-8")
     print(f"{len(added)} areas of asphalt added, {len(areas)} in all; {len(beds)} of gravel")
