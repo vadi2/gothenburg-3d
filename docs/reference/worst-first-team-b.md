@@ -21,8 +21,8 @@ Numbers such as 53-2 stay with their row.
 
 **Whose row it is.** A row belongs to the session whose ground it lies on; plain boxes beyond the old edge go by the rectangles of 26 December in [team-b.md](../team-b.md). Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
 - **T51:** 65-20 to 65-24, 65-26 · **T54:** 68-20 · **T55:** 55-22 · **T56:** 56-30, 56-31 · **T57:** 57-5, 57-21, 60-8 · **T59:** 59-10
-- **T60:** 60-9, 60-10 · **T61:** 61-24 · **T64:** 64-17 · **T65:** 73-31 · **T66:** 66-15, 66-16 · **T69:** 69-10, 69-14, 69-15
-- **T72:** 72-13, 72-35 · **T73:** 60-7 · **T74:** 74-17 · all others: none
+- **T60:** 60-9, 60-10 · **T61:** 61-24 · **T64:** 64-17 · **T65:** 73-31, 73-32 · **T66:** 66-15, 66-16 · **T69:** 69-10, 69-14, 69-15
+- **T72:** 72-13, 72-35 · **T73:** 60-7 · **T74:** 74-17, 74-18 · all others: none
 
 ## The eight to start with
 
@@ -33,7 +33,7 @@ Numbers such as 53-2 stay with their row.
 5. **72-35** Drives and patios all in one grey, now in four places. Repair it in the script (T72)
 6. **60-8** The southern end of the shops by the motorway, plain boxes beside real halls, -3930,5730 (T57)
 7. **60-7** The villas along Tuve's old road, plain boxes beside real ones, -3600,-3520 (T73)
-8. **64-17** The homes on the hill in Kikås, cubes on a lawn, 4350,4500 (T64)
+8. **74-18** The dark square house at Selma Lagerlöfs torg has no court, 1080,-4640 (T74)
 
 ## Everywhere in Team B's districts
 
@@ -95,7 +95,7 @@ None left.
 |---|---|---|---|---|---|
 | 56-30 | Utby's villas east of x 5300, z -2650 to -1910 (T56) | Real houses, but most roofs are bright or dark red. | Mixed: orange, brown and grey side by side in the north; south of z -2250 mostly dark grey, for example round 5520,-2050. | A21 seen | from above |
 | 56-31 | The sports ground and the boat yard by the river, 5110,-3050 and 5100,-2970 (T56) | One flat pink sheet without lines; a few small pale boxes on lawn by the river. | Two pale gravel pitches side by side; allotments round a green west of them, 5010,-3030; along the river a gravel yard packed with boats under covers. | A21 seen | from above |
-| 66-15 | The garages by the tram's loop in Bergsjön, x 6246 to 6306, z -4936 to -4892 (T66) | Open lawn, though the houses round it are real since #2103. | Two long double rows of garages or stores under ribbed pale roofs, with asphalt round and between them. | A21 seen | 6270,-4850, 20 m up, yaw 0; and from above |
+| 66-15 | The allotments by the tram's loop in Bergsjön, x 6246 to 6308, z -4934 to -4890 (T66) | Open lawn, though the houses round it are real since #2103. | Two double rows of narrow beds side by side, most under long plastic covers, with white sheds at their ends; a gravel lane between and round them. (Named as left in [bergsjon.md](bergsjon.md).) | A21 seen | 6270,-4850, 20 m up, yaw 0; and from above |
 | 66-16 | The villas of Partille, x 6130 to 6360, z -2800 to -2530 (T66) | Real houses since #2103, on one lawn: hedges, but no drives and no patios. Single roofs are wrong: a plain ridge at 6170,-2684; the ridge turned at 6353,-2715. | Asphalt or slabs before nearly every house. The first roof is hipped; the second has its ridge from west to east, dark in the north, pale in the south. (The same north of the river: 6306,-3745 is grey, should be brown and orange tiles.) | A21 seen | from above, 90 m wide, 6230,-2600; 6200,-2560, 20 m up, yaw 0 |
 
 ## T57: Högsbotorp, Högsbohöjd, Grimmered
@@ -105,6 +105,7 @@ None left.
 | 57-21 | The curved block, -2290,4165 | One brown roof on both sides of the ridge. | A strip of grey sheet along the street, on the eastern slope. (The round play place at -2925,4135 is there since #1694; that the white houses there have their ridge off the middle can't be proved, because they lean in A.) | A seen | from above |
 | 57-5 | The point houses at Bankogatan, -2440,3950 and north | Red and yellow brick, hipped roofs, and since #1322 a pale strip up the stairwell with eight-sided windows. The balconies stick out as boxes, the entrances are small. | Sunk balconies lined with boards, wide glazed entrances, a moulding of brick under the roof. | B1 p. 218 (written) | -2380,3960, 12 m up, yaw 270 |
 | 74-17 | The gardens in the southern part of Bällskär, x 1000 to 1140, z -3910 to -3640 (T74) | Pale slabs run in wide sheets with rounded corners round and behind the houses, 1015,-3745; 1035,-3700; 1050,-3835. The gardens are open lawn. | Narrow grey paths between the homes. The garden of each is closed in between its house and its sheds, with a wooden deck or dark slabs and a little lawn. | A seen | from above, 150 m wide; 1050,-3780, 30 m, yaw 0 |
+| 74-18 | The dark square house at Selma Lagerlöfs torg, 1080,-4640 (T74) | One closed brown roof of about 80 by 60 m. | Four wings round a large court, about 40 by 25 m, with a glazed walk round it; brown roofs with solar cells. | A seen | from above, 110 m wide; 1110,-4540, 30 m up, yaw 0 |
 
 ## T61: Änggården south of z 2900
 
@@ -115,7 +116,7 @@ Compared in `12a0ba5d`, tile by tile. Outlines and the colour of the tiles are r
 | 60-7 | The villas along Tuve's old road, x -3950 to -3250, z -3600 to -3450 (T73) | Boxes, one colour each by chance, with rows of small square windows. Right south of them the real villas stand. | Villas under orange, brown and dark tiles, many hipped or with gables across, in gardens with hedges, sheds and drives. | A seen | from above |
 | 60-8 | The southern end of the shops by the motorway, x -4000 to -3860, z 5590 to 5880 (T57) | Plain boxes, most flat and grey, on patchy asphalt and worn ground, right beside the real halls. | Halls under grey and blue-grey flat roofs, some of them joined; asphalt with full car parks. | A seen; the walls are not known | from above |
 | 60-9 | The long houses on the hill in Kaverös, x -2760 to -2660, z 4920 to 5070 (T60) | Dark wine-red roofs; the low link at -2680,4998 has one too. The yard is lawn, the lane ends in it. | Brown-orange tiles, hipped; the link flat and grey. In the yard a loop of paths round rocks and trees, a lawn with a seat, -2683,4950, and a car park at -2693,4980. | A seen | from above |
-| 60-10 | The towers southeast of Frölunda torg, x -2930 to -2740, z 5740 to 6340, and the round house beside them, -2920,5880 (T60) | Each tower is two or three plain boxes pushed together, one colour each by chance, red beside white and yellow, on open lawn. The round house is a pale block about 80 m wide. | About fifteen towers of one shape, a wedge with a stepped side, under one grey roof each. Between them car parks for hundreds of cars. The house beside them a ring under a dark roof round a green yard. | A seen; the walls are not known | -2700,5850, 50 m up, yaw 270; and from above |
+| 60-10 | The towers southeast of Frölunda torg, x -2930 to -2710, z 5740 to 6340, and the ring beside them, -2920,5880 (T60) | Fifteen towers are two or three plain boxes each, pushed together, one colour each by chance, red beside white and yellow, on open lawn; only the one at -2910,5760 is real. The ring is missing; in its middle a pale block 80 m wide, -2916,5906. Three square towers are grey boxes, -2832,6018; -2850,6057; -2868,6095. | Sixteen towers of one shape, a wedge with a stepped side, under one grey roof each. Between them car parks for hundreds of cars. A ring under a dark roof round a green yard; in it a low house under red tiles round a court. The three square ones under white roofs. | A seen; the walls are not known | -2700,5850, 50 m up, yaw 270; and from above |
 | 61-24 | The works east of the motorway, x -1760 to -1510, z 4900 to 5150 (T61) | The halls stand right, but on lawn and worn grass; the football pitch at -1620,5080 has lines and goals, but no fence. | Asphalt with rows of cars round every hall, a building site at -1660,4960, lorries east of the pitch, a fence round it. | A seen | from above |
 
 ## T62: Toltorp west of x 1000, and T63: Toltorp and Mölndal east of it
@@ -154,13 +155,13 @@ None left.
 
 Compared in `7c796217`, tile by tile from above. The villas, the terraces, the slabs by the square and the red blocks stand right, and their roofs have about the right colours.
 
-Down to about z -2740 real houses stand since #1541; north of that the boxes of `outskirts.js` begin.
+Beyond the old edge real houses stand here to z -4500; boxes are left only west of x 0 north of that (T51).
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
 | 72-13 | The east of the crane yard, 1490 to 1545, -2560 to -2490 | Since #1785 cars in rows and a white mobile crane with its boom up, beside the masts and jibs of #1710. East of the large hall mostly empty, worn grass with some red and white containers and three heaps of rust. | Gravel. Red lorries and vans, containers, rusty frames and machines close together, down to the quay. (Most of the cars before the hall are red in A.) | A seen | 1500,-2480, 25 m up, yaw 0; and from above |
 | 72-35 | Drives and patios beyond the old edge, laid by `pipeline/far_paving.py`: north of Skälltorp, x -740 to 0, z -4000 to -3562 (T72), and since then in Hökälla (T51), Järnbrott (T60) and east of x 6000 (T66) | One grey for all slabs of a place: 160 pieces in Skälltorp, and with one shared grey 155 in Hökälla, 305 in Järnbrott, 71 in Bergsjön and Utby. In Skälltorp in large sheets with sharp corners. A few lie where nothing is paved, -580,-3763. (The drives of asphalt are dark, as they should be.) | Many are pale grey here too, but about a quarter are clearly darker, and some are red-brown setts, -605,-3609 and -406,-3648, or wooden decks. At -580,-3763 rock and a narrow terrace below the house. The script reads these photos anyway, and `PAVED` takes a colour for every piece. | A seen; the tone under the 160 pieces measured; the colours of the others counted in `src/yards/far/` | from above, 90 m wide; -600,-3570, 25 m, yaw 0 |
-| 65-26 | The villas just west of x 0, x -200 to 0, z -5120 to -4930 (T51) | About 26 boxes, one colour each by chance, beside T72's real villas. | Villas in gardens, as east of x 0; nearly all of them under orange tiles south of the street. | Counted in the game's data; A seen | from above |
+| 65-26 | The villas just west of x 0, x -200 to 0, z -5120 to -4930 (T51) | About 30 boxes, one colour each by chance, beside T72's real villas. | Villas in gardens, as east of x 0; nearly all of them under orange tiles south of the street. | Counted in the game's data; A seen | from above |
 
 ## T73: Slätta Damm
 
@@ -170,12 +171,13 @@ North of z -2545 real houses stand since #1551, 208 of them, in the right places
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 65-20 | The northern half of the linked homes in the wood, x -640 to -290, z -4570 to -4500 (T51) | About thirty boxes, one colour each by chance, orange, black and grey by turns. Since #2109 the homes south of z -4500 are real, and share their lanes with the boxes: one side of the lane real, the other not. | The same narrow homes as across the lane, all under blue-grey roofs. | A seen; the walls are not known | from above |
+| 65-20 | The northern part of the linked homes in the wood, x -700 to -290, z -4570 to -4500 (T51) | About twenty boxes, one colour each by chance, orange, black and grey by turns. Since #2109 the homes south of z -4500 are real, and share their lanes with the boxes: one side of the lane real, the other not. | The same narrow homes as across the lane, all under blue-grey roofs. (An older dark-roofed house alone in the wood, -680,-4550.) | A seen; the walls are not known | from above |
 | 65-21 | The bent house and the slabs below it, x -950 to -640, z -5080 to -4560 (T51) | The bend is five straight pieces, orange and black; the slabs grey, white and orange boxes; on open lawn without paths, yards or car parks. | One smooth half circle under a dark roof, -890,-4910; slabs under grey roofs, a centre of three long halls under blue-grey roofs, -830,-4720; car parks. In the north a ring of homes all under orange tiles, -710,-5020. | A seen; the walls are not known | from above |
-| 65-22 | The square house in the wood, -230,-4630, and the northernmost homes below it, x -180 to -90, z -4560 to -4500 (T51) | One flat grey box without a court or car park; six boxes, red, black and grey. (The homes south of z -4500 are real since #2109.) | A dark house closed round a court, a car park with cars east of it; the homes under brown and orange tiles, close together. | A seen | from above |
+| 65-22 | The square house in the wood, -230,-4630, and the northernmost homes below it, x -180 to -90, z -4560 to -4500 (T51) | One flat grey box without a court or car park; seven boxes, red, black and grey. (The homes south of z -4500 are real since #2109.) | A dark house closed round a court, a car park with cars east of it; the homes under brown and orange tiles, close together. | A seen | from above |
 | 65-23 | The homes on the northern slope, x -640 to -200, z -5150 to -4880 (T51) | Boxes, one colour each by chance, with rows of small square windows, orange, grey and black by turns; on open lawn without paths, yards or car parks. | Rings and bent rows of homes, nearly all under orange tiles, -590,-5040; -430,-5120; -330,-5000; villas between them. | A seen; the walls are not known | from above |
 | 65-24 | The homes along the loop, x -660 to -340, z -4900 to -4750 (T51) | Boxes, one colour each by chance, with rows of small square windows, on open lawn without paths, yards or car parks. (The villas in the south are real since #2109.) | About fifty small homes, all under dark roofs, with gardens, along a paved loop. | A seen | from above |
-| 73-31 | The gardens of the villas in Tuve's top, x -2000 to -1780, z -5150 to -4430 (T65) | Real houses since #2102, but nearly all stand on one lawn: no drives, hardly a patio, few hedges. | A paved drive or forecourt at nearly every house, terraces, hedges round every plot. | A seen | from above, 150 m wide, -1870,-4540 and -1880,-5060; -1870,-4540, 25 m up, yaw 0 |
+| 73-31 | The gardens of the villas in Tuve's top, x -2000 to -1780, z -5150 to -4430 (T65) | Real houses since #2102, but nearly all stand on one lawn: no drives, hardly a patio, few hedges. | A paved drive or forecourt at nearly every house, terraces, hedges round every plot. | A seen | from above, 150 m wide, -1870,-4540 and -1880,-5060; -1870,-4440, 25 m up, yaw 0 |
+| 73-32 | The coach yard among the works, -1535,-4330 (T65) | One empty sheet of asphalt. | About ten coaches side by side along the western and southern edge, bays north of them, and a row of lorries, machines and stores along the east. | A seen | from above, 110 m wide |
 
 ## T74: Härlanda
 
@@ -189,13 +191,13 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 
 | # | Place | Fixed by | Seen in the new build |
 |---|---|---|---|
-| 57-29 | The centre east of x 1000, to x 1370, z -4850 to -4450 (T74) | #2106 | Each house as in A: the dark square one round its court, the angled white ones, the hall with the round roof, slabs under grey roofs; paths, car parks, a pitch. |
+| 57-29 | The centre east of x 1000, to x 1370, z -4850 to -4450 (T74) | #2106 | Houses in the places and colours of A: the angled white ones, the hall with the round roof, slabs under grey roofs; paths, car parks, a pitch. Left: the court of the dark square house, 74-18. |
 | 57-30 | The works between motorway and river, x 1350 to 2080, z -4850 to -3480 (T74) | #2106 | Asphalt from wall to wall, halls with roof lights and solar cells, the eight pale halls in a row, lorries, containers and cars in the places of A. |
 | 57-31 | The lorry terminal and the works beside it, x 1480 to 2060, z -5150 to -4850 (T74) | #2106 | The white building in an L with lorries at its gates, the hall south of it, the offices west of the street. It is cut off where the ground ends. |
 | 57-32 | The long slabs x 1000 to 1350, z -5150 to -4850 (T74) | #2106 | Slabs in one piece under grey roofs, round green courts with paths and playgrounds. |
 | 57-33 | The offices and works x 1000 to 1280, z -4560 to -4390 (T74) | #2106 | Halls and offices under roofs in the colours of A, on asphalt with cars. |
 | 73-24 | The bus depot and the halls round it, x -1570 to -1260, z -3970 to -3560 (T65) | #2102 | White halls round one asphalt yard with rows of blue buses, the sports hall in two parts, cars along the road. |
-| 73-25 | The works north of it, x -1650 to -1380, z -4550 to -4060 (T65) | #2102 | White halls, the dark one, solar cells, a paved yard with cars. |
+| 73-25 | The works north of it, x -1650 to -1380, z -4550 to -4060 (T65) | #2102 | White halls, the dark one, solar cells, asphalt, cars in the bays. Left: the coach yard, 73-32. |
 | 73-27 | The courts x -1920 to -1770, z -4840 to -4650, and the slabs west of them, x -2000 to -1930 (T65) | #2102 | Seven groups of low homes in two rows with sheds between, paths, playgrounds, the bent row of garages; slabs under grey roofs. |
 | 73-28 | The large house with the pool, -1330,-4080, and the long one by the golf course, -1270,-4310 (T65) | #2102 | Wings under dark roofs with the pool, the long house with its solar cells, the brown roof, the car park with cars. |
 | 73-29 | The club house at the football ground, -1115,-3650, and the bus parks round it (T65, T72) | #2102 | The low white club house, buses in rows in the east and the south, the yard of goods in the west. |
@@ -207,13 +209,13 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 65-18 | The works along the railway, x -910 to -770, z -3990 to -3580 | #2074 | Halls, white tents and containers stand on asphalt with cars, as in A. Two yards, -880,-3640 and -880,-3600, are pale sand; in A grey, like the rest. The walls were not checked. |
 | 69-4 | Dark roofs, for example -4180,4580; -3920,4272 | #2029 | Clean dark grey, no olive green left. The rows at -4180,4580 are still a touch greener than in A. |
 | 72-26 | The courts by the avenue, x 460 to 690, z -3950 to -3500 (T72) | #1948 | Courts under blue-grey roofs, paths, ball courts, the school in red, rows of parked cars. |
-| 72-27 | The courts below the hill, x 90 to 440, z -4150 to -3750, and the slabs west of them, x -100 to 60, z -4200 to -4050 (T72; west of x 0 T65) | #1948 | The angles, square towers and high slabs east of x 0, car parks. Left: 65-25 west of it; the building ground by the square, 390,-3920, is sand and grass without machines or the new houses. |
+| 72-27 | The courts below the hill, x 90 to 440, z -4150 to -3750, and the slabs west of them, x -100 to 60, z -4200 to -4050 (T72; west of x 0 T65) | #1948 | The angles, square towers and high slabs east of x 0, car parks. Left: the building ground by the square, 390,-3920, is sand and grass without machines or the new houses. |
 | 72-28 | Both sides of the avenue, x 320 to 880, z -4620 to -4080 (T72) | #1948, #1986 | The angles and slabs on both sides, the pink house, car decks and car parks. |
 | 72-29 | The church by the wood, 855,-4110 (T72) | #1948 | A church under a green roof with a round end. |
 | 72-30 | The centre west of x 1000, z -4900 to -4560, and the slabs north of it, x 640 to 1000, z -5150 to -4850 (T72; east of x 1000 T57) | #1986 | The square, the shops, the long pale blue slabs, the school. Left: the red gravel pitch, 640,-5030, is lawn. |
 | 72-31 | The villas x -200 to 540, z -5150 to -4750, and x 400 to 800, z -4900 to -4600 (T72; west of x 0 T65) | #1986 | Villas under roofs of their own, east of x 0. West of it: 65-26. Left: the streets are faint or missing (Team A). |
 | 72-32 | The villas x -50 to 440, z -3780 to -3430 (T72; west of x 0 T65) | #1948 | Villas under roofs of their own. West of x 0 since #2074. |
-| 72-33 | The school by the wood, 110,-4350, and its pitches, x -60 to 200, z -4420 to -4150 (T72; west of x 0 T65) | #1948 | The long house in steps with its solar cells, the brown one in an angle, a car park. The pitches have lines since #2071; what lies round them is in 65-25. |
+| 72-33 | The school by the wood, 110,-4350, and its pitches, x -60 to 200, z -4420 to -4150 (T72; west of x 0 T65) | #1948 | The long house in steps with its solar cells, the brown one in an angle, a car park. The pitches have lines since #2071; what lies round them came with #2109. |
 | 72-34 | The villas x 800 to 1000, z -3560 to -3430 (T72; they go on east of it, T57) | #1948 | Villas under roofs of their own, streets, hedges. |
 | 57-27 | The eastern end of the row houses, x 1003 to 1100, z -3450 to -3230 (T57) | #2004 | Rows with dormers, garages between them, a car park along the motorway, villas round them. |
 | 57-25 | The large halls x 1270 to 1400, z -2990 to -2690 (T57) | #2004 | Halls under blue-grey roofs, asphalt with rows of cars. |
