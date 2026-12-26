@@ -11,6 +11,7 @@ import { LAWN_GRILL } from './johanneberg-lawns.js';
 import { KERBED, roadWidth } from '../core/road-width.js';
 import { layersOf } from '../core/spare-time.js';
 import { DEEPEST, nearerEdge } from '../core/near-kerb.js';
+import { doorSpot } from './shop-paths.js';
 
 const PAVED_WAYS = new Set([...KERBED, 'living_street']); // may have a pavement beside them,
 const PAVED = 2.3;        // m wide
@@ -67,10 +68,12 @@ export function* placeDoorThings(ctx) {
     if (rails.at(x, z).some(([ax, az, bx, bz]) => distSqToSegment(x, z, ax, az, bx, bz) < 9)) return false;
     return !ctx.postAt?.(x, z, 0.4);
   };
+  const walkIns = new Grid(8); // shop doors: nothing stands before them, and nothing belongs to them
+  for (const s of ctx.shops ?? []) if (!s.indoor) { const [x, z] = doorSpot(s, 0); walkIns.insert({ x, z }, x, z, x, z); }
   /** Room for something w wide and from z0 to z1 deep in its own metres, on ground that differs by at most `uneven` m. trunk: m to the next tree, door: m to the next entrance. */
   const fits = (x, z, rot, w, z0, z1, uneven, trunk = 0.5, door = DOOR) => {
     const s = Math.sin(rot), c = Math.cos(rot), a = Math.max(1, Math.ceil(w / 0.6)), b = Math.max(1, Math.ceil((z1 - z0) / 0.6)), r = Math.hypot(w / 2, Math.max(-z0, z1));
-    if (doors.near(x, z, r + door).some((d) => { const dx = d.x - x, dz = d.z - z; return Math.abs(dx * c - dz * s) < w / 2 + door && dx * s + dz * c > z0 - door && dx * s + dz * c < z1 + door; })) return false;
+    if ([...doors.near(x, z, r + door), ...walkIns.near(x, z, r + door)].some((d) => { const dx = d.x - x, dz = d.z - z; return Math.abs(dx * c - dz * s) < w / 2 + door && dx * s + dz * c > z0 - door && dx * s + dz * c < z1 + door; })) return false;
     if (taken.near(x, z, r + 4).some((o) => Math.hypot(o.x - x, o.z - z) < 0.85 * r + o.r)) return false;
     if (trees.near(x, z, r + trunk).some((t) => { const dx = t.x - x, dz = t.z - z, u = Math.abs(dx * c - dz * s) - w / 2, v = dx * s + dz * c; return u < trunk && v > z0 - trunk && v < z1 + trunk; })) return false;
     let low = Infinity, high = -Infinity;
