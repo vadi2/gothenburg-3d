@@ -1,5 +1,5 @@
-// Sörred, the north-western corner of the city's ground: ten warehouses between Hisingsleden and Sörredsvägen with their water tanks, a riding school, farms and allotments, x -6592 to -5500, z -5152 to -2440 (T52).
-// Outlines and heights: the city's survey (pipeline/far/sorred.json); four halls that it lacks or measured wrongly are traced on the city's aerial photo of 2025 (sorred-by-hand-houses.json), from which all roofs are read.
+// Sörred, the north-western corner of the city's ground: eleven warehouses between Hisingsleden and Sörredsvägen with their water tanks, a riding school, farms and allotments, x -6592 to -5500, z -5152 to -2440 (T52).
+// Outlines and heights: the city's survey (pipeline/far/sorred.json); three buildings that it lacks or measured wrongly are traced on the city's aerial photo of 2025 (sorred-by-hand-houses.json), from which all roofs are read.
 // Walls and doors are a guess. The houses are in public/data/far-houses.json; the ground: src/yards/far/sorred.js. docs/reference/sorred.md
 import { INDUSTRY, MODERN, PLAIN, WOOD } from '../styles.js';
 import { settlePlots } from './grimmered-allotments.js';
@@ -15,7 +15,7 @@ const barn = (sheet, pitch = 0.35, more) => ({ style: WOOD, walls: [RED], plain:
 const lean = (sheet) => ({ style: PLAIN, plain: 1, walls: [RED], roof: 'flat', felt: sheet, cap: sheet, noPlant: 1 });
 
 /** Panels as `solar` in suburbs.js has them: [x, z, x, z, width]. */
-const SOUTH_SLOPE = [[-6084.3, -3736.7, -5983.3, -3671.7, 23.7], [-6105, -3704.3, -5967.7, -3617.3, 46.7], [-5923, -3635, -5803, -3560, 22], [-5961, -3611.7, -5822.3, -3526.7, 48.7]];
+const SOUTH_SLOPE = [[-6084.3, -3736.7, -5983.3, -3671.7, 23.7], [-6105, -3704.3, -5967.7, -3617.3, 46.7], [-5923, -3635, -5803, -3560, 22], [-5958.5, -3610.2, -5822.3, -3526.7, 45]];
 const THREE_STRIPS = [[-5678.7, -2997, -5638, -2982.7, 10.3], [-5686, -2975, -5645, -2961.3, 10.3], [-5693.7, -2953.3, -5654.3, -2940, 10.3]];
 const FOUR_FIELDS = [[-5804.7, -2589.7, -5773.3, -2572, 16.7], [-5818.7, -2571, -5784, -2552.3, 17], [-5841, -2530.7, -5805.7, -2512.3, 17], [-5851.3, -2511, -5817, -2492.3, 17]];
 
@@ -28,7 +28,7 @@ const { LOOKS, named } = nameLooks('sorred', [
   [-5698.5, -2863.8, hall(STEEL, '#8a98a3', { solar: { at: THREE_STRIPS } })], [-5798.4, -2572.9, hall(STEEL, '#72868f', { solar: { at: FOUR_FIELDS } })],
   ...all(hall(DARK, '#3a4147'), [[-5874.7, -2909.7], [-5744.3, -3260.3]]),
   // Their tanks for water against fire, and the pumps beside them
-  ...all(tank, [[-5718.1, -3718.3], [-5721.6, -3419.2], [-6268.2, -3403.7], [-5544.5, -3286.9], [-6007, -3006.9], [-5978.6, -2996.2], [-5836.1, -2824.8], [-5807.8, -2815.2], [-5753.4, -2716.7], [-5738.6, -2712.6]]),
+  ...all(tank, [[-5718.1, -3718.3], [-5721.6, -3419.2], [-6268.2, -3403.7], [-5544.5, -3286.9], [-6007, -3006.9], [-5978.6, -2996.2], [-5836.1, -2824.8], [-5807.8, -2815.2], [-5753.4, -2716.7], [-5738.6, -2712.6], [-5858.6, -2492], [-5832.1, -2477.5]]),
   ...all(hall(GREY, '#98a3a9', { cap: undefined }), [[-5724.5, -3711.8], [-6260.4, -3414.1], [-5724.3, -3399], [-5552.2, -3278.1], [-5990.9, -3006.3], [-5820.2, -2824.9], [-5726.4, -2712.8], [-5708.8, -2708.8], [-5978.3, -3593.2]]),
   [-5860.1, -3078.2, office(GREY, '#8793a0')], [-5852.9, -2730.3, hall(GREY, '#587890')],
   [-6005.7, -2666.8, ridged(WHITE, '#dfe5e0', 0.06)], [-6004.5, -2639.3, ridged(WHITE, '#d8e0d8', 0.12)],

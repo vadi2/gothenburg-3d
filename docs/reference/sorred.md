@@ -1,9 +1,9 @@
 # Sörred, the north-western corner (T52)
 
-x -6592 to -5500, z -5152 to -3090, and x -6050 to -5500 down to z -2538. Read off the city's aerial photo of 2025 and its survey; no photo from the street was found, so walls and doors are a guess.
+x -6592 to -5500, z -5152 to -3090, and x -6050 to -5500 down to z -2538 (two tanks to -2470). Read off the city's aerial photo of 2025 and its survey; no photo from the street was found, so walls and doors are a guess.
 
-- **Eleven warehouses** between Hisingsleden and Sörredsvägen, 8.6 to 14.4 m high by the survey, 10,000 to 35,000 m² each, flat roofs: three white, one pale green, one grey, the others blue-grey. Panels on three. Against ten of their walls stand the hoods of the gates; the photo shows them as a row of dark squares.
-- **Ten round tanks** for water against fire, 8 to 10 m high, white lids, each pair with its pump house.
+- **Eleven warehouses** between Hisingsleden and Sörredsvägen, 8.6 to 14.4 m high by the survey, 10,000 to 35,000 m² each, flat roofs: two white, one pale green, one grey, the other seven blue-grey. Panels on three. Against their walls stand fifteen rows of hoods over the gates; the photo shows each hood as a dark square.
+- **Twelve round tanks** for water against fire, 8 to 10.5 m high, white lids; some in pairs with a pump house, some alone.
 - **Yards:** asphalt, with a strip of paler concrete before the gates. Trailers, stacks of timber and skips stand where they stood when the photo was taken; the cars too, as many as there were.
 - **Riding school** at (-6200, -4050): a hall of 63 by 28 m under a pale green vault, a stable with a dark roof built against it, stables with red, green and grey roofs round a ring of sand.
 - **Farms:** (-6400, -4950) with byres, a round-roofed barn, a riding ground and bales in white film; (-6290, -3750); (-6185, -3910).
