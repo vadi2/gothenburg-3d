@@ -1,9 +1,10 @@
 // Touch controls test: emulates a phone, uses real multi-touch events. Build first (npm run build).
 // Usage: node tests/touch-controls.mjs [outDir]
-// run-all: 121 s, 5.9 GB
+// run-all: 40 s, 3 GB
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { featuresFor } from './lib/features.mjs';
 import { drawOnce, gameReady, paceFrames, screenshot, startUndrawn } from './lib/frames.mjs';
 
 let pw;
@@ -50,7 +51,7 @@ async function open(query) {
   };
 }
 // Input logic needs neither 24k buildings nor pixels, and drawing in software is what makes this test slow.
-// Everything else in the game loop runs as usual. fullCity() below does draw its pictures.
+// Everything else in the game loop runs as usual. fullScreen() below does draw its pictures.
 const LIGHT = 't=19.25&only=roads,touch-controls,map-gestures';
 
 async function flyChecks() {
@@ -162,17 +163,20 @@ const overlaps = (page) => page.evaluate(() => {
   return mine.flatMap((a, i) => [...others, ...mine.slice(i + 1)].filter((b) => hit(a, b)).map((b) => `${a.className} x ${b.id || b.className || b.tagName}`)).join(', ');
 });
 
-/** The whole city with every feature: look at these screenshots. It is drawn for them only: a frame takes seconds on a
- *  busy machine, and touches and questions to the page have to wait for it. */
-async function fullCity() {
-  const { page, errors, W, H, stick: s, touch, play, state, shot, box } = await open('?t=19.25');
+// What puts something on the screen beside the city itself, by its own file. Without houses, trees and people the screen is the same, and there ten times as soon.
+const SCREEN = featuresFor((name, code) => /from '\.\.\/ui\/|document\.(body|head|getElementById|querySelector)\b/.test(code));
+check('finds the features with something on the screen', SCREEN.split(',').length > 6 && SCREEN.includes('live-card'), SCREEN);
+
+/** Every feature that has something on the screen: look at these screenshots. */
+async function fullScreen() {
+  const { page, errors, W, H, stick: s, touch, play, state, shot, box } = await open(`?t=19.25&only=roads,terrain,${SCREEN}`);
   const picture = async (name) => { await drawOnce(page); await shot(name); };
   await play(1.5); await picture('fly');
   let clash = await overlaps(page); check('nothing overlaps (fly)', !clash, clash);
   await page.evaluate(() => window.__game.land(0, 0)); await play(0.5);
   const sprint = await box('#touch .sprint');
   await touch('touchStart', s, sprint); await touch('touchMove', [s[0] + 15, s[1] - 50], sprint); await play(1);
-  check('rides in the full city', (await state()).speed > 1);
+  check('rides with everything on the screen', (await state()).speed > 1);
   await picture('ride');
   await touch('touchEnd'); await play(0.2);
   clash = await overlaps(page); check('nothing overlaps (ride)', !clash, clash);
@@ -186,10 +190,10 @@ async function fullCity() {
     return document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)?.closest('#sky-ui');
   }).join(' '));
   clash = await overlaps(page); check('nothing overlaps (landscape, towards the sun)', !clash && !under, `${clash} ${under}`);
-  check('no page errors (full city)', !errors.length, errors.join('; '));
+  check('no page errors (everything on the screen)', !errors.length, errors.join('; '));
 }
 
-for (const r of await Promise.allSettled([flyChecks(), rideChecks(), fullCity()])) {
+for (const r of await Promise.allSettled([flyChecks(), rideChecks(), fullScreen()])) {
   if (r.status === 'rejected') { console.error(r.reason); failed++; }
 }
 await browser.close();
