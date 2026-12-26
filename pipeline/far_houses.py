@@ -71,6 +71,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "radasjon-north.json",
     "stensjon-far.json",
     "lansmansgarden-far.json",  # north of the grid, z -3568; cut out of what beyond_edge.py finds in "lansmansgardenhill"
+    "works-west.json",  # the works west of Biskopsgården's (T66)
     "rya-refinery.json",  # beyond the western edge of the grid, x -5008 (T61)
     "lokattsbacken.json",
     "guldringen-west.json",
