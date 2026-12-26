@@ -1,4 +1,4 @@
-// A job for the workbench: the city as the game stands, drawn with the code of your worktree. Copy it and change what is in capitals.
+// (The inside of a function, see workbench.mjs: so not for tests/types.mjs.) A job for the workbench: the city as the game stands, drawn with the code of your worktree. Copy it and change what is in capitals.
 //   node scripts/webgpu/job.mjs look.js --root <worktree> --out <folder>
 // NEW: the parts to take from your worktree; the others are those of the running game, already filled: that saves half a minute. 'raster' (with buffers) for whatever
 // changes shaders or draws, 'casters' (with rays) for what the rays see, 'sky', 'film'. The light is always yours.

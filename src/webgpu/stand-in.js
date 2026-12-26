@@ -3,19 +3,23 @@
 import { createRenderer, openDevice } from './index.js';
 import { createAssembler } from './glsl/assemble.js';
 import { createTextures } from './scene/textures.js';
+import { createPace } from './pace.js';
+import { readQuality } from '../core/quality.js';
+import { t } from '../core/i18n.js';
 
 /** hourOf(): { sunDir, night, rain, fog } of this moment, for the sky. Resolves with the renderer, or null if this browser cannot do it: then three.js draws, and the visitor is told once. */
 export async function createStandIn(THREE, canvas, hourOf) {
   let opened;
-  try { opened = await openDevice(); } catch (err) { tell(`${err.message} The city is drawn in the usual way.`); return null; }
+  try { opened = await openDevice(); } catch (err) { tell(`${err.message} ${t('The city is drawn in the usual way.')}`); return null; }
   const { device } = opened, assembler = createAssembler(THREE, canvas), { renderer } = assembler;
   const context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
   context.configure({ device, format, alphaMode: 'opaque' });
-  const textures = createTextures(device, opened.features), ours = await createRenderer(opened, { THREE, assembler, textures, format });
+  const textures = createTextures(device, opened.features), measure = new URLSearchParams(location.search).has('bench');
+  const level = readQuality() === 'cinematic' ? 'high' : 'standard', ours = await createRenderer(opened, { THREE, assembler, textures, format, level, timed: measure }), pace = createPace(level);
   device.lost.then((why) => {
     if (why.reason === 'destroyed') return;
     console.error('[webgpu] the graphics card was lost:', why.message);
-    tell('The graphics card stopped answering. Load the page again to go on.');
+    tell(t('The graphics card stopped answering. Load the page again to go on.'));
   });
   const told = new Set();
   device.onuncapturederror = ({ error }) => { const text = error.message.split('\n')[0]; if (!told.has(text) && told.size < 20) { told.add(text); console.error('[webgpu]', error.message); } };
@@ -29,8 +33,11 @@ export async function createStandIn(THREE, canvas, hourOf) {
 
   let target = null, last = performance.now(); const size = new THREE.Vector2();
   const list = (m) => (Array.isArray(m) ? m : [m]);
+  const setRatio = renderer.setPixelRatio;
   Object.assign(renderer, {
-    ours, opened,
+    ours, opened, pace,
+    /** The canvas has the screen's pixels, never more: smooth edges come from the film. How many of them are traced is pace.js'. */
+    setPixelRatio: () => setRatio(Math.min(devicePixelRatio, 2)),
     /** Resolves when everything that the last picture asked for (programs, trees for the rays) is there; after a minute without, anyway. */
     async settled() {
       for (const till = performance.now() + 60000; ours.busy() && performance.now() < till;) { ours.rays.update(); await new Promise((next) => { setTimeout(next, 30); }); }
@@ -44,8 +51,9 @@ export async function createStandIn(THREE, canvas, hourOf) {
       if (!camera.parent && camera.matrixWorldAutoUpdate) camera.updateMatrixWorld();
       scene.onBeforeRender(renderer, scene, camera, null);
       renderer.getDrawingBufferSize(size);
-      Object.assign(renderer.info.render, ours.draw(scene, camera, { width: size.x, height: size.y, dt, hour: hourOf(), to: context.getCurrentTexture().createView() }).counts);
+      Object.assign(renderer.info.render, ours.draw(scene, camera, { width: size.x, height: size.y, share: pace.share, dt, hour: hourOf(), to: context.getCurrentTexture().createView() }).counts);
       scene.onAfterRender(renderer, scene, camera);
+      renderer.took = performance.now() - now;
     },
     compile(what) {
       const materials = new Set();
@@ -59,6 +67,7 @@ export async function createStandIn(THREE, canvas, hourOf) {
     readRenderTargetPixels() {}, clear() {},
   });
   renderer.capabilities.getMaxAnisotropy = () => 16;
+  if (measure) import('./bench.js').then((m) => m.bench(renderer)).catch((err) => console.error('[bench]', err));
   return renderer;
 }
 

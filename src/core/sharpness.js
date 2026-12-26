@@ -12,8 +12,8 @@ const PATIENCE = 20_000, LONGEST = 320_000; // ms until something that failed is
 /** The lowest pixel ratio for a window: 1, or on larger screens what gives them the pixels of a 1080p screen. */
 export const lowestRatio = (width, height) => Math.max(LEAST, Math.min(1, Math.sqrt(FULL_HD / (width * height))));
 
-/** `ratio`: the pixel ratio to start with, which is also the highest. */
-export function createSharpness(ratio) {
+/** `ratio`: the pixel ratio to start with, which is also the highest. lowestOf(width, height): how far down it may go. */
+export function createSharpness(ratio, lowestOf = lowestRatio) {
   const top = ratio;
   let from = -Infinity, frames = 0, code = 0, good = 0;
   let trial = null; // the change being judged: { was: the ratio before, fps: the frame rate before }
@@ -36,7 +36,7 @@ export function createSharpness(ratio) {
     frames++; code += work;
     const time = now - from;
     if (time < WINDOW) return null;
-    const fps = (frames * 1000) / time, busy = code / time, lowest = Math.min(top, lowestRatio(width, height));
+    const fps = (frames * 1000) / time, busy = code / time, lowest = Math.min(top, lowestOf(width, height));
     from = now; frames = code = 0;
     if (time > 2 * WINDOW) { trial = null; good = 0; return null; } // the tab was in the background
 

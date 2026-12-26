@@ -228,7 +228,7 @@ export function optimiseScene(ctx, warm) {
     hidden.refresh(); // its group may have left it out, with all of its tiles hidden
   };
 
-  const adapt = ctx.quality === 'cinematic' ? null : adaptivePixelRatio(ctx); // Cinematic asks the player instead: quality-control.js
+  const adapt = ctx.quality === 'cinematic' && !ctx.renderer.pace ? null : adaptivePixelRatio(ctx); // Cinematic asks the player instead: quality-control.js
   let turn = 0; // the scene is looked through a little per frame, all of it about once a second
   ctx.onUpdate(() => {
     for (let i = tiled.length - 1; i >= 0; i--) {
@@ -394,12 +394,13 @@ function tileInstances(mesh, minPixels) {
 
 /** Fewer pixels while the graphics card cannot keep up: sharpness.js decides, from the frame rate and the time our own code takes. */
 function adaptivePixelRatio(ctx) {
-  const { renderer, _update: update } = ctx, sharpness = createSharpness(renderer.getPixelRatio());
+  const { renderer, _update: update } = ctx, { pace } = renderer; // pace: the WebGPU renderer's own (src/webgpu/pace.js)
+  const sharpness = createSharpness(pace?.top ?? renderer.getPixelRatio(), pace?.lowest);
   let work = 0;
   ctx._update = (dt) => { const t = performance.now(); update(dt); work = performance.now() - t; };
   return () => {
     if (ctx.covered || ctx.loading.active) return; // nothing is drawn behind the full map or the loading screen
     const ratio = sharpness(performance.now(), work, innerWidth, innerHeight);
-    if (ratio !== null) { renderer.setPixelRatio(ratio); ctx.stats.perf.pixelRatio = ratio; }
+    if (ratio !== null) { if (pace) pace.share = ratio; else renderer.setPixelRatio(ratio); ctx.stats.perf.pixelRatio = ratio; }
   };
 }
