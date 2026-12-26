@@ -83,10 +83,10 @@ Houses: `pipeline/rya-tanks.json`, looks: `src/buildings/districts/rya-tanks.js`
 - No name, sign or number is on anything.
 
 ## The refinery (x -5394 to -4910, z 442 to 845)
-Houses: `pipeline/rya-refinery.json`, looks: `src/buildings/districts/rya-refinery.js`. Everything else: `src/features/rya-refinery.js`. The city's survey does not reach here.
+Houses: `pipeline/rya-refinery.json`, looks: `src/buildings/districts/rya-refinery.js`. Everything else: `src/features/rya-refinery.js`. The city's survey does not reach here. The asphalt: `src/yards/rya-yards.js`, laid by `far-yards.js`, as the city's height grid ends at x -5008.
 
 **Read off the aerial photo of 2025**
-- Place and size of 39 steel frames, 14 decks of air coolers, 25 columns, 7 chimneys and 58 houses; where the pipes and their bridges run; the colours seen from above.
+- Place and size of 39 steel frames, 14 decks of air coolers, 24 columns, a low tank, 7 chimneys and 64 houses; where the pipes and their bridges run; the colours seen from above.
 - Heights by shadows, which are about 1.3 times as long as a thing is high (the mast of 30 m in the tank farm throws one of 38 m): the great chimney about 120 m, the slim ones about 38 and 45 m.
 
 **Guesses**
