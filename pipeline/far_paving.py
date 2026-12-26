@@ -3,20 +3,44 @@
 Usage: python3 -I pipeline/far_paving.py RAW_DIR DATA_DIR PLACE [PLACE ...]    (after far_houses.py; needs what garden_paving.py needs; the photos go to RAW_DIR/orto-<year>, some 25 MB for a square kilometre; a minute or two)
 Source: Ortofoto 2017 to 2025 by Göteborgs Stad, CC0: nothing beyond the city's limits.
 garden-paving.json is not for this: garden-paving.js lays it on the height grid, which ends there. Asphalt becomes YARDS, slabs PAVED; which of the two is a guess from the tone and the size. Look at the result over the photo: worn lawn, rock and bare earth can be in it. A spot in pipeline/far/<place>.json, "bare": [[x, z], ...], takes a piece out.
-Four more keys there, all optional: "drives": [[x0, z0, x1, z1], ...], where to look, if not in all "boxes" (works have yards traced by hand); "asphalt": [[x, z], ...], a spot in a piece that is asphalt, though its tone says slabs; "street" and "slabs": other values for STREET and SLABS.
+Four more keys there, all optional: "drives": [[x0, z0, x1, z1], ...], where to look, if not in all "boxes" (works have yards traced by hand); "asphalt": [[x, z], ...], a spot in a piece that is asphalt, though its tone says slabs; "street" and "slabs": other values for STREET and SLABS; "slabs": "photo": each piece in a tone of its own, tones().
 """
-import json, pathlib, subprocess, sys, tempfile
+import json, math, pathlib, subprocess, sys, tempfile
 
 import numpy as np
 import shapely
+from PIL import Image, ImageDraw
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
 import far_layers
 import garden_paving
+from western_villas import PER_M, YEAR, Photo
 
 
+SHADE = 95  # of 255: what the photo shows darker lies in the shade
 SLABS, STREET = "#8b867e", 250  # their colour; m2: a piece larger than this is a lane or a yard for all, of asphalt
+
+
+def tones(slabs, photo):
+    """The colour of each piece: SLABS, as much lighter, darker and redder as the photo shows it beside the others of the place. Its darker part is left out, for that is mostly shade; a piece wholly in the shade stays SLABS."""
+    seen = []
+    for p in slabs:
+        inner = max(getattr(p.buffer(-0.5), "geoms", [p.buffer(-0.5)]), key=lambda q: q.area)
+        inner = inner if inner.area > 2 else p
+        x0, y0, x1, y1 = (math.floor(inner.bounds[0]), math.floor(inner.bounds[1]), math.ceil(inner.bounds[2]), math.ceil(inner.bounds[3]))
+        px = photo.crop(x0, y0, x1, y1)
+        mask = Image.new("L", px.shape[1::-1])
+        for ring, fill in ((inner.exterior, 1), *((hole, 0) for hole in inner.interiors)):  # not what stands in its holes
+            ImageDraw.Draw(mask).polygon([((x - x0) * PER_M, (y1 - y) * PER_M) for x, y in ring.coords], fill=fill)
+        px = px[np.asarray(mask) > 0]
+        light = px.mean(axis=1)
+        seen.append(np.median(px[light >= np.percentile(light, 40)], axis=0))
+    seen = np.array(seen)
+    clear = seen.mean(axis=1) > SHADE
+    base = np.array([int(SLABS[i:i + 2], 16) for i in (1, 3, 5)])
+    share = np.where(clear[:, None], np.clip(seen / np.median(seen[clear], axis=0), 0.72, 1.2), 1) if clear.any() else np.ones_like(seen)
+    return ["#" + "".join(f"{round(v / 6) * 6:02x}" for v in base * k) for k in share]
 
 
 def whole(p):
@@ -67,7 +91,8 @@ def main(raw, data, *places):
         asphalt, slabs = [p for (_, p), b in zip(pieces, black) if b], [p for (_, p), b in zip(pieces, black) if not b]
         lanes = shapely.transform(laid(place, ["-lanes"]), lambda q: q * [1, -1])  # of far_small_streets.py: asphalt runs into asphalt, but slabs would lie on top of it
         slabs = slabs if lanes.is_empty else [q for p in slabs for q in beside(p, lanes, 0)]
-        lists = {"YARDS": [[ring(c) for c in (p.exterior, *p.interiors)] for p in asphalt], "PAVED": [[colour, ring(q.exterior)] for p in slabs for q in whole(p)]}
+        colours = tones(slabs, Photo(raw / "west", asked.get("year", YEAR))) if colour == "photo" and slabs else [colour] * len(slabs)
+        lists = {"YARDS": [[ring(c) for c in (p.exterior, *p.interiors)] for p in asphalt], "PAVED": [[k, ring(q.exterior)] for p, k in zip(slabs, colours) for q in whole(p)]}
         lists = [f"export const {name} = [\n" + "".join(f"  {json.dumps(row, separators=(',', ':')).replace('.0,', ',').replace('.0]', ']')},\n" for row in rows) + "];\n" for name, rows in lists.items()]
         head = f"// Drives and patios of {place}, read off the city's aerial photos of 2017 to 2025 (CC0) by pipeline/far_paving.py, which writes this file: asphalt, then slabs. m, x east and z south.\n"
         (HERE.parent / "src/yards/far" / f"{place}-paving.js").write_text(head + "".join(lists))
