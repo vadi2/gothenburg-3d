@@ -43,11 +43,7 @@ import * as danaplatsen from './danaplatsen.js';
 import * as tynnered from './tynnered.js';
 import * as kortedala from './kortedala.js';
 import * as kviberg from './kviberg.js';
-import * as ostraBergsjon from './ostra-bergsjon.js';
 import * as utby from './utby.js';
-import * as utbyHills from './utby-hills.js';
-import * as utbyNorth from './utby-north.js';
-import * as utbynas from './utbynas.js';
 import * as kvibergTram from './kviberg-tram.js';
 import * as kvibergshusen from './kvibergshusen.js';
 import * as kubhusen from './kubhusen.js';
@@ -340,6 +336,10 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 // T54
 // T55
 // T56
+import * as ostraBergsjon from './ostra-bergsjon.js';
+import * as utbyHills from './utby-hills.js';
+import * as utbyNorth from './utby-north.js';
+import * as utbynas from './utbynas.js';
 // T57
 // T58
 // T59
@@ -415,6 +415,10 @@ const DISTRICTS = [
   // T54
   // T55
   // T56
+  ostraBergsjon, // before westernVillas, which gives every row a flat roof
+  utbyNorth, // before utbyHills too
+  utbynas, // before the next, which gives its cottages to the villas that are left
+  utbyHills, // before the next, which gives every row a flat roof
   // T57
   // T58
   // T59
@@ -447,10 +451,6 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   onnered,
-  ostraBergsjon, // before westernVillas, which gives every row a flat roof
-  utbyNorth, // before utbyHills too
-  utbynas, // before the next, which gives its cottages to the villas that are left
-  utbyHills, // before the next, which gives every row a flat roof
   skalltorpNorth, // before westernVillas: rows with roofs of their own
   grimmeredAllotments, // before westernVillas
   westernVillas, // after grimmered, and before grimmeredAnnexes
