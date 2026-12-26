@@ -74,8 +74,7 @@ for (const s of roads) if (STREETS.has(s.c) ? s.no : s.c === 'pedestrian' && Mat
   const i = s.p.length >> 2 << 1, x = s.p[i] / 10, z = -s.p[i + 1] / 10;
   if (!all.some(([a, b]) => Math.hypot(a - x, b - z) < 250)) all.push(clearPoint(s.p, x, z));
 }
-all.push([-2825, 111]); // Östra Eriksbergsgatan, whose buses have a street of their own
-const places = all.filter((_, i) => i % parts === part - 1);
+const places = [...all.filter((_, i) => i % parts === part - 1), [-2825, 111]]; // and Östra Eriksbergsgatan, whose buses have a street of their own
 
 // Where traffic may leave the city: tunnel mouths and the edge of the map.
 const mouths = roads.filter((s) => s.tu && STREETS.has(s.c)).flatMap((s) => { const p = s.p.map((v, i) => (i & 1 ? -v : v) / 10), q = []; for (let i = 0; i < p.length; i += 2) q.push([p[i], p[i + 1]]); return q; });
@@ -182,7 +181,15 @@ try {
       const still = ctx.traffic.vehicles.filter((v) => v.stuck > 25).length;
       if (still) stuck.set(`${Math.round(x)} ${Math.round(z)}`, `${still} of ${ctx.traffic.vehicles.length}`);
     }
-    const busways = ctx.traffic.network.lanes.filter((l) => l.seg.c === 'service' && !l.busClosed).reduce((sum, l) => sum + l.length, 0);
+    // The buses' own streets: how long, from which one could only go on by turning on the spot, and which are joined to no other street.
+    const ownLanes = ctx.traffic.network.lanes.filter((l) => l.seg.c === 'service' && !l.busClosed), busways = ownLanes.reduce((sum, l) => sum + l.length, 0);
+    const spot = (l) => `${Math.round(l.to.x)} ${Math.round(l.to.z)}`, at = (l, s) => ctx.traffic.pointOnLane(l, Math.max(0, Math.min(l.length, s)), 0);
+    const course = (l, s, t) => { const a = at(l, s), b = at(l, t); return Math.atan2(b.x - a.x, b.z - a.z); }; // over 12 m: the last points of a line may lie anyhow
+    const turn = (l, o) => { const d = course(o, 0, 12) - course(l, l.length - 12, l.length); return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); };
+    const hairpins = ownLanes.filter((l) => !l.to.out.some((o) => o !== l.reverse && !o.busClosed && turn(l, o) < 2.7)).map(spot);
+    const joined = new Set(ownLanes.flatMap((l) => [l.from, l.to]).filter((n) => [...n.in, ...n.out].some((l) => l.seg.c !== 'service')));
+    for (let size = -1; size !== joined.size;) { size = joined.size; for (const l of ownLanes) if (joined.has(l.from) || joined.has(l.to)) joined.add(l.from).add(l.to); }
+    const islands = ownLanes.filter((l) => !joined.has(l.from)).map(spot);
     // Lanes side by side: none on a street with a single lane (roundabouts too), and beside parked cars, where they move over by half a car, not over the far kerb.
     const crowded = ctx.traffic.network.lanes.filter((l) => l.laneGap && !l.highway && (l.seg.ln === 1 || (l.beside && l.laneGap + 1 + 0.9 > l.half))).map((l) => `${l.name} ${Math.round(l.xz[0])} ${Math.round(l.xz[1])}`);
     // Seen from the air: every parked car within 1.5 km is in a tile that is drawn (perf.js hides things by their layers, some in tiles of its own).
@@ -210,7 +217,7 @@ try {
       for (const m of [...ctx.buildings.group.children, ...ctx.scene.getObjectByName('eastern-estates')?.children ?? []]) if (m.geometry?.attributes.aFac && !m.isInstancedMesh) m.raycast(ray, hits); // not intersectObject(): far houses are on no layer
       return +(Math.min(...hits.map((h) => h.distance)) - 1 + 0.08).toFixed(2);
     });
-    return { busways, own, air, crowded, deck, roofs, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lot, passed, raised, lined, square: window.__game.ctx.stats.skanstorget?.cars ?? 0, market: window.__game.ctx.stats.kungstorget?.cars ?? 0, errors: window.__game.errors };
+    return { busways, own, hairpins, islands, air, crowded, deck, roofs, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lot, passed, raised, lined, square: window.__game.ctx.stats.skanstorget?.cars ?? 0, market: window.__game.ctx.stats.kungstorget?.cars ?? 0, errors: window.__game.errors };
   }, { places, shut, open });
   console.log(`Watched ${r.seen} vehicles for a minute each in ${places.length} of ${all.length} places, and ${r.cars} parked cars`);
   check('vehicles were about', r.seen > places.length * 10 && r.cars > 500);
@@ -219,7 +226,8 @@ try {
   check('no car is parked on a closed street', !r.parked.length, r.parked.slice(0, 30).join('; '));
   check('nobody drives the wrong way in a one-way street', !r.against.length && r.oneway > 10_000, `${r.oneway} sightings ${r.against.map((d) => d.join(' ')).join('; ')}`);
   check('nobody drives into a parked car', !r.hits.length && r.atKerb > 1000 && r.lot > 200 && r.passed > 0, `${r.atKerb} cars, ${r.lot} of them on squares; ${r.passed} sightings among those on Kungstorget; ${r.hits.map((d) => d.join(' ')).join('; ')}`);
-  check('buses drive on streets of their own', r.busways > 10_000 && r.own > 0, `${Math.round(r.busways)} m of lanes, ${r.own} sightings`);
+  check('buses drive on streets of their own', r.busways > 9500 && r.own > 0, `${Math.round(r.busways)} m of lanes, ${r.own} sightings`);
+  check('and get on from every one of them', !r.hairpins.length && !r.islands.length, `turning on the spot: ${r.hairpins.join('; ')}; joined to nothing: ${r.islands.join('; ')}`);
   check('nobody drives side by side where there is one lane, or no room beside parked cars', !r.crowded.length, r.crowded.join('; '));
   check('Skanstorget is a nearly full car park', r.square >= 110, `${r.square} cars, at least 110`); // skanstorget.js, from the city's plan
   check('Kungstorget is full of cars', r.market >= 120, `${r.market} cars, at least 120`); // kungstorget.js, as on the aerial photo

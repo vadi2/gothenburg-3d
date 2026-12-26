@@ -1476,6 +1476,7 @@ function splitAt(lane, s) {
  * The two halves of a street often lie closer together than their left lanes need. There the left lane moves over to its own
  * side of the middle between them. lane.apart: every APART metres, how far right of its middle vehicles must keep at least.
  */
+const JOINT = 30;                       // m from the end of a busway
 const APART = 4, HALF_WIDE = 1.45; // half a bus and a hand's breadth
 function keepApart(lane, laneGrid) {
   const n = Math.ceil(lane.length / APART) + 1, least = new Float32Array(n).fill(-Infinity), p = {};
@@ -1486,6 +1487,7 @@ function keepApart(lane, laneGrid) {
     for (const o of laneGrid.near(p.x, p.z, 8)) {
       if (o === lane || o.reverse || o.highway) continue;
       const h = projectOnLane(o, p.x, p.z);
+      if (o.cls === BUSWAY && Math.min(h.s, o.length - h.s) < JOINT) continue; // it joins the street there or leaves it: that is a crossing, not its other half
       if (h.right > 0.3 || h.dist > 8 || Math.abs(wrap(h.dir - dir)) < 2.6) continue; // not oncoming, or on our right
       const need = o.wide ? HALF_WIDE - h.dist / 2 : 2 * HALF_WIDE - h.dist; // a narrow half has its cars in the middle
       if (need > -lane.laneGap && need > least[i]) { least[i] = need; any = true; }

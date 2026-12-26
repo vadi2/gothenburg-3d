@@ -1,14 +1,16 @@
 // The streets of their own that buses have (class "service" with "no": 2, see pipeline/busways.py), as pieces of the lane network: which of them buses can use, and
 // where a car street has to be cut because one begins in the middle of it. No three.js or ctx.
-import { roadWidth } from '../core/road-width.js';
+import { isRamp, roadWidth } from '../core/road-width.js';
 
 const BESIDE = 2.5, ALONG = 0.9, SHARE = 0.35; // m from a track, the cosine of the angle to it, and the share of the piece that runs so: the trams have it, and buses don't look out for those behind them
-const ROOM = 3, MEET = 5.5;                    // m of width that a bus needs, and that two need to meet
+const ROOM = 3, MEET = 5.5, LINK = 80;         // m of width that a bus needs, and that two need to meet; a shorter link in both directions than LINK may be narrower: most have no width in the data
 const STEP = 4, CELL = 40;                     // m
+const SHARPEST = 2.6, LOOK = 12;               // radians that a bus can turn from one street into the next, and over how many metres its direction is measured
 const ONLY_BUSES = 2;
 
+const lengthOf = (p) => { let sum = 0; for (let i = 0; i + 3 < p.length; i += 2) sum += Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 10; return sum; };
 /** Is s a street for buses alone, and wide enough? */
-const forBuses = (s) => s.t === 'road' && s.c === 'service' && s.no === ONLY_BUSES && !s.sc && !s.tu && roadWidth(s) >= (s.ow ? ROOM : MEET);
+const forBuses = (s) => s.t === 'road' && s.c === 'service' && s.no === ONLY_BUSES && !s.sc && !s.tu && roadWidth(s) >= (s.ow || lengthOf(s.p) < LINK ? ROOM : MEET);
 const key = (p, i) => p[i] * 1e6 + p[i + 1];
 
 /** The pieces of line p (x, y, x, y, ...) between the points in `at`. */
@@ -47,35 +49,60 @@ function alongTracks(segments) {
   };
 }
 
+/** Which way line p runs from its point i on, over the next LOOK metres. step: 2 forwards, -2 backwards. */
+function heading(p, i, step) {
+  let j = i, d = 0;
+  while (d < LOOK * 10 && j + step >= 0 && j + step < p.length) { d += Math.hypot(p[j + step] - p[j], p[j + step + 1] - p[j + 1]); j += step; }
+  return Math.atan2(p[j + 1] - p[i + 1], p[j] - p[i]);
+}
+const oneWay = (s) => !!s.ow || s.c === 'motorway' || s.c === 'trunk' || isRamp(s);
+/** Can a bus coming in one of these directions drive on in one of those? */
+const goesOn = (from, to) => from.some((a) => to.some((b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < SHARPEST));
+
 /**
  * segments: the roads layer; drives(s): do cars or buses drive on this street anyway?
  * Returns a function: the lines of street s for the lane network, or null for one that isn't in it.
  */
 export function* busways(segments, drives) {
-  const own = segments.filter(forBuses), points = new Map(); // how many streets have this point
-  const count = (s) => { for (let i = 0; i < s.p.length; i += 2) { const k = key(s.p, i); points.set(k, (points.get(k) ?? 0) + 1); } };
-  own.forEach(count);
-  const starts = new Set(points.keys()), joints = new Set(), ends = new Map(); // ends: how many pieces end at this point
+  const own = segments.filter(forBuses), points = new Map(); // how many of them have this point
+  for (const { p } of own) for (let i = 0; i < p.length; i += 2) { const k = key(p, i); points.set(k, (points.get(k) ?? 0) + 1); }
+  const joints = new Set(), others = new Map(); // others: which ways one comes from and goes on by the streets that are driven on anyway
   let n = 0;
   for (const s of segments) {
     if (++n % 1000 === 0) yield;
-    if (drives(s)) for (let i = 0; i < s.p.length; i += 2) { const k = key(s.p, i); if (starts.has(k)) { joints.add(k); ends.set(k, Infinity); } }
+    if (!drives(s)) continue;
+    for (let { p } = s, i = 0; i < p.length; i += 2) {
+      const k = key(p, i);
+      if (!points.has(k)) continue;
+      joints.add(k);
+      if (s.no && s.no !== ONLY_BUSES) continue;
+      if (!others.has(k)) others.set(k, { come: [], go: [] });
+      const { come, go } = others.get(k), before = i > 0, after = i < p.length - 2;
+      if (!oneWay(s) || s.ow !== 2) { if (before) come.push(heading(p, i, -2) + Math.PI); if (after) go.push(heading(p, i, 2)); }
+      if (!oneWay(s) || s.ow === 2) { if (after) come.push(heading(p, i, 2) + Math.PI); if (before) go.push(heading(p, i, -2)); }
+    }
   }
   for (const [k, many] of points) if (many > 1) joints.add(k);
   const onTracks = alongTracks(segments);
   yield;
-  let pieces = own.flatMap((s) => cut(s.p, joints).filter((p) => !onTracks(p)).map((p) => ({ s, p, a: key(p, 0), b: key(p, p.length - 2) })));
-  for (const { a, b } of pieces) for (const k of [a, b]) ends.set(k, (ends.get(k) ?? 0) + 1);
-  for (let before = -1; before !== pieces.length;) { // from the loose ends on: what leads nowhere is left out
+  let pieces = own.flatMap((s) => cut(s.p, joints).filter((p) => !onTracks(p)).map((p) => {
+    const last = p.length - 2, there = { from: key(p, 0), to: key(p, last), go: heading(p, 0, 2), come: heading(p, last, -2) + Math.PI };
+    const back = { from: there.to, to: there.from, go: heading(p, last, -2), come: heading(p, 0, 2) + Math.PI };
+    return { s, p, ways: s.ow === 2 ? [back] : s.ow ? [there] : [there, back] };
+  }));
+  // What leads nowhere is left out, or only back round a corner that no bus gets round; and so is what is left then without a joint with another street.
+  const none = { come: [], go: [] };
+  for (let before = -1; before !== pieces.length;) {
     before = pieces.length;
-    pieces = pieces.filter(({ a, b }) => {
-      if (ends.get(a) > 1 && ends.get(b) > 1) return true;
-      for (const k of [a, b]) ends.set(k, ends.get(k) - 1);
-      return false;
-    });
+    const at = new Map();
+    for (const q of pieces) for (const w of q.ways) for (const [k, what] of [[w.from, 'go'], [w.to, 'come']]) { if (!at.has(k)) at.set(k, { come: [], go: [] }); at.get(k)[what].push({ q, way: w[what] }); }
+    const ways = (k, what, q) => [...(others.get(k) ?? none)[what], ...at.get(k)[what].filter((o) => o.q !== q).map((o) => o.way)];
+    pieces = pieces.filter((q) => q.ways.every((w) => goesOn([w.come], ways(w.to, 'go', q)) && goesOn(ways(w.from, 'come', q), [w.go])));
+    const reached = new Set(others.keys());
+    for (let size = -1; size !== reached.size;) { size = reached.size; for (const { ways: [{ from, to }] } of pieces) if (reached.has(from) || reached.has(to)) reached.add(from).add(to); }
+    pieces = pieces.filter(({ ways: [w] }) => reached.has(w.from));
   }
-  const lines = new Map();
-  for (const { s, p } of pieces) { if (!lines.has(s)) lines.set(s, []); lines.get(s).push(p); }
-  const used = new Set(pieces.flatMap(({ a, b }) => [a, b]));
+  const lines = new Map(), used = new Set();
+  for (const { s, p, ways: [{ from, to }] } of pieces) { if (!lines.has(s)) lines.set(s, []); lines.get(s).push(p); used.add(from).add(to); }
   return (s) => lines.get(s) ?? (drives(s) ? cut(s.p, used) : null);
 }
