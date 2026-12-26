@@ -12,12 +12,15 @@ The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area 
 - **The chapel** (3086, -3707): brown roofs with green copper edges, and a green copper roof with a ridge over the western wing.
 - **The nursery** north-east of the switchyard (x 2645 to 2835, z -5020 to -4830, `src/yards/far/marieholm-nursery.js`): beds with bushes in pots, a frame for shade over tall plants, a show garden with a sheet over one bed, the lawns of the villa and of the long house, roads and parked cars between them.
 - The city's ground ends at z -5140: three halls that reach over it end there, and a third, 2686, -5148, is left out.
+- **The yard where waste is sorted** (2270, -4700, `src/yards/far/marieholm-recycling.js`): asphalt between the river and the main road, a wall of concrete blocks along the road and the northern end, bays along it, heaps of wood, chips, soil and mixed waste, open containers in rows along the shore, machines, a digger or two. It lies as on the day of the photo of 2025.
+- **The garden shop** by the railway (2409, -3903): no house on the city's survey or our map, so its outline is read off the photo; pale roofs with a ridge, a fence along the road, beds of bushes for sale before it.
 
 ## Guesses
 - **Every wall**: no photo of them was at hand. Colours, brick, boards, windows and doors are made up; so are the glass fronts of the shops.
 - Height of the part between the office and the white hall (2755, -5101): that of the office. Rise of the ridges, height of the smaller building at the chapel, of the long shed 2684, -4680 and of the low house 2395, -3822, the masts of the switchyard: how many rows is roughly seen, their height is not.
+- In the yard for waste and at the garden shop: how high the walls, the heaps, the shop and the plants are (off their shadows), and the shop's walls and gates.
 - In the nursery: how high the plants and the frame are, and which bushes stand in a row.
 - What Overture Maps or the base map has and the photo does not (lorries, containers, boats, jetties, a frame without a roof): left out, the second `GONE` list for this area.
 
 ## Left
-- Heaps and containers in the scrap yard (2270, -4700), stacks of steel by the quay, the garden shop's plants (2400, -3890).
+- Stacks of steel by the quay.
