@@ -45,6 +45,7 @@ import * as kortedala from './kortedala.js';
 import * as kviberg from './kviberg.js';
 import * as utby from './utby.js';
 import * as utbyHills from './utby-hills.js';
+import * as utbyNorth from './utby-north.js';
 import * as utbynas from './utbynas.js';
 import * as kvibergTram from './kviberg-tram.js';
 import * as kvibergshusen from './kvibergshusen.js';
@@ -389,6 +390,7 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   onnered,
+  utbyNorth, // before utbyHills too
   utbynas, // before the next, which gives its cottages to the villas that are left
   utbyHills, // before the next, which gives every row a flat roof
   westernVillas, // likewise, and before grimmeredAnnexes

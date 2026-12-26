@@ -9,12 +9,12 @@ import { GREEN, YELLOW, fjallboHome } from './utby-hills.js';
 
 const AREA = [5560, -4010, 6000, -3330], SOUTH = -3435, SCHOOL = -3560; // x0, z0, x1, z1, m; z: the houses of 1936 lie south of Utbyvägen, the later rows south of the school
 const WHITE = '#e9e7df', PLINTH = '#b3aea4';
-const pane = (win, u, w, y) => ({ win, u, w, y }), turned = ([x, y], by) => [x * Math.cos(by) - y * Math.sin(by), x * Math.sin(by) + y * Math.cos(by)].map((v) => +v.toFixed(3));
-const east = (degrees) => turned([1, 0], (degrees * Math.PI) / 180); // [east, north] of a direction, degrees from east over north
+export const pane = (win, u, w, y) => ({ win, u, w, y }), turned = ([x, y], by) => [x * Math.cos(by) - y * Math.sin(by), x * Math.sin(by) + y * Math.cos(by)].map((v) => +v.toFixed(3));
+export const east = (degrees) => turned([1, 0], (degrees * Math.PI) / 180); // [east, north] of a direction, degrees from east over north
 const LOOKS = {};
 
 /** Homes in a row, each like the next: `front` and `back` are what is on their walls, `to` where the doors look, degrees. */
-const rowHome = (to, unit, wall, front, back, more) => ({ style: LAMELLA, walls: [wall], gable: wall, blind: 1, roof: 'gabled', stack: 0, ridge: east(to + 90), terrace: { unit, white: WHITE, alike: 1, fronts: [{ to: east(to), parts: front }, { to: east(to + 180), parts: back }] }, ...more });
+export const rowHome = (to, unit, wall, front, back, more) => ({ style: LAMELLA, walls: [wall], gable: wall, blind: 1, roof: 'gabled', stack: 0, ridge: east(to + 90), terrace: { unit, white: WHITE, alike: 1, fronts: [{ to: east(to), parts: front }, { to: east(to + 180), parts: back }] }, ...more });
 
 /** The rows of 2004 in Fjällbo Park: two storeys, white, a porch of posts and boards before each door and a fenced garden behind. */
 const LOW = [1, 2.2], HIGH = [3.7, 4.9];

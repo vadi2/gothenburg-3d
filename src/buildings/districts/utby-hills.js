@@ -8,7 +8,7 @@ import { FRANTORP, frantorpHome } from './eastern-estates.js';
 import { longest } from './home-doors.js';
 import { boxMiddle, nameLooks, settleHouses } from './settle.js';
 
-const AREA = [5000, -4010, 6000, -3330]; // x0, z0, x1, z1, m: Utbynäs too, what utbynas.js leaves
+const AREA = [5000, -4600, 6000, -3330]; // x0, z0, x1, z1, m: Utbynäs and the northern edge too, what utbynas.js and utby-north.js leave
 const TRIM = '#eceae3', PLINTH = '#b3aea4';
 const pane = (win, u, w, y) => ({ win, u, w, y }), turned = ([x, y], by) => [x * Math.cos(by) - y * Math.sin(by), x * Math.sin(by) + y * Math.cos(by)].map((v) => +v.toFixed(3));
 const wooden = (wall, more) => ({ style: WOOD, walls: [wall], gable: wall, sober: 1, stack: 0, ...more });
