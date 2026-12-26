@@ -2,6 +2,7 @@
 // The outlines are those of pipeline/asphalt_yards.py, pipeline/lackareback_yards.py and delsjon-ground.js. x east, z south, in metres.
 import { pointInRing, ringBounds } from '../core/geo.js';
 import { DELSJON_GROUND } from './delsjon-ground.js';
+import { STENSJON_YARDS } from './far-yards-stensjon.js';
 
 const YARDS = [
   [[3289.8, 4413.3], [3301.5, 4406.3], [3326.0, 4416.8], [3338.9, 4436.7], [3350.5, 4439.0], [3358.7, 4442.5], [3364.5, 4451.9], [3376.8, 4460.0], [3355.8, 4461.8], [3353.4, 4455.9], [3356.4, 4448.4], [3351.7, 4444.6], [3347.6, 4449.8], [3320.8, 4462.1], [3312.0, 4460.0], [3308.5, 4450.7], [3289.3, 4416.8]], // the gravel car park, north
@@ -13,6 +14,7 @@ const YARDS = [
   [[4153.5, 1718.7], [4165.8, 1713.3], [4182.6, 1708.7], [4187.2, 1712.6], [4192.1, 1736.3], [4178, 1714.9], [4170.7, 1720.5], [4175.3, 1727.9], [4165.5, 1734.8]], // the boat house, north
   [[4171.9, 1748.6], [4183.4, 1740.9], [4192.1, 1736.8], [4193.7, 1750.9], [4188, 1763.2], [4182.6, 1765]], // the boat house, south
   ...DELSJON_GROUND.map(([, ring]) => ring),
+  ...STENSJON_YARDS,
   // the playgrounds of Bosgården, pipeline/bosgarden-yards.json (T62)
   [[1900.8, 4940.5], [1892.6, 4946.2], [1898.0, 4953.9], [1906.1, 4948.2]],
   [[2120.5, 5076.2], [2134.2, 5068.0], [2139.4, 5076.8], [2132.2, 5081.1], [2125.8, 5085.0]],
