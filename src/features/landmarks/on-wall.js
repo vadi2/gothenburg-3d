@@ -58,12 +58,14 @@ export function onWall(f, e, g, seed, far = false) {
     },
     /** `n` holes `width` wide, evenly between a and b. */
     cols(n, width, a = 0, b = e.len) { const s = (b - a) / n; return Array.from({ length: n }, (_, i) => [a + s * (i + 0.5) - width / 2, a + s * (i + 0.5) + width / 2]); },
-    /** Shop windows from the pavement up, between piers `pier` wide; a sill, a rail for the door height and a blank sign band. */
-    shops(hex, top, n, pier, { a = 0, b = e.len, sign = 0.7, frame = STEEL, depth = 0.35, foot = -1.5, panes = 3, signHex = DARK } = {}) {
+    /** Shop windows from the pavement up, where shops.js may open shops (f.bays), between piers `pier` wide; a sill, a rail for the door height and a blank sign band. */
+    shops(hex, top, n, pier, { a = 0, b = e.len, sign = 0.7, frame = STEEL, depth = 0.35, foot = -1.5, panes = 3, signHex = DARK, posts = [] } = {}) {
       const s = (b - a) / n;
       for (let i = 0; i < n; i++) {
         const l = a + s * i + pier / 2, r = a + s * (i + 1) - pier / 2;
         w.quad(hex, a + s * i, l, foot, top); w.quad(hex, r, a + s * (i + 1), foot, top);
+        const free = [l - 0.3, ...posts.filter((t) => t > l && t < r), r + 0.3]; // posts: what else comes down to the pavement, 0.3 m to each side
+        for (let k = 1; k < free.length; k++) { const [x, , z] = P((free[k - 1] + free[k]) / 2, 0, 0); f.bays?.push({ x, z, nx: N[0], nz: N[2], w: free[k] - free[k - 1] - 0.6 }); }
         w.quad(hex, l, r, foot, 0.3); w.quad(signHex, l, r, top - sign, top, -0.06);
         w.pane(l, r, 0.3, top - sign, { shop: true, n: Math.max(1, Math.round((r - l) / (panes === 3 ? 1.7 : panes))), rails: [2.5], frame, reveal: hex, depth });
       }
