@@ -1383,7 +1383,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (kind < 0.8 && L > 4.0 && !banded) {
       float k = max(0.0, floor((up + 0.6) / fh)), y = up - k * fh;
       bool gable = k < 0.5 && kind < 0.4 && floors > 3.5;
-      if (up > -1.0 && k < floors - 2.5 && (k < 0.5 || kind < 0.55)) {
+      bool shut = lift > 0.0 && g0 + k * fh + head - 0.16 - lift < 0.96; // the ground is so high that the window below is walled up, as above
+      if (!shut && up > -1.0 && k < floors - 2.5 && (k < 0.5 || kind < 0.55)) {
         d = fHood(vec2(x, y), w, gable); dSun = fHood(vec2(x, y) + sunAt, w, gable);
         if (gable) field = fCov(max(abs(x) * 0.42 + y - 0.46, 0.1 - y), px1);
       }
