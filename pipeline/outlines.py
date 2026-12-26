@@ -8,7 +8,10 @@ import shapely
 BEYOND = {
     "Torpa and Björkekärr, east of the outlines": (3901, 270, 4499, 1740),  # T67
     "North of Gulmårevägen": (-1725, 2690, -1470, 2990),  # T73
+    "Gamlestaden, north of the outlines": (2000, 2500, 3200, 3450),  # T74
     "West of Grimmered": (-4340, -4710, -4000, -3030),  # T70
+    "Nya Varvet, eastern part": (-4340, -3030, -4000, -2500),  # T70
+    "Påvelund, eastern part": (-4500, -5168, -4340, -2500),  # T70
     "Nya Varvet, western Hagen and Påvelund": (-5008, -5168, -4500, -2500),  # T69: as far as the height grid reaches
     "Bräcke, west of the outlines": (-4225, -800, -3973, -500),  # T51
     "Biskopsgården, west of the outlines": (-5005, -300, -4500, 1000),  # T66

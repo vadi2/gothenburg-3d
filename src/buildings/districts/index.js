@@ -17,6 +17,7 @@ import * as bramaregardenBlocks from './bramaregarden-blocks.js';
 import * as bruksgatan from './bruksgatan.js';
 import * as backa from './backa.js';
 import * as sagengatan from './sagengatan.js';
+import * as backaTop from './backa-top.js';
 import * as brunnsbo from './brunnsbo.js';
 import * as brunnsboHills from './brunnsbo-hills.js';
 import * as brunnsboNorth from './brunnsbo-north.js';
@@ -41,6 +42,8 @@ import * as tynnered from './tynnered.js';
 import * as kortedala from './kortedala.js';
 import * as kviberg from './kviberg.js';
 import * as utby from './utby.js';
+import * as kvibergTram from './kviberg-tram.js';
+import * as kvibergshusen from './kvibergshusen.js';
 import * as kubhusen from './kubhusen.js';
 import * as oddHouses from './odd-houses.js';
 import * as ovreEriksberg from './ovre-eriksberg.js';
@@ -54,6 +57,8 @@ import * as solarWest from './solar-west.js';
 import * as tolered from './tolered.js';
 import * as gamlaMasthugget from './gamla-masthugget.js';
 import * as gamlestaden from './gamlestaden.js';
+import * as gamlestadenNorth from './gamlestaden-north.js';
+import * as kvibergWest from './kviberg-west.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as grimmered from './grimmered.js';
@@ -85,7 +90,9 @@ import * as grimmeredDealer from './grimmered-dealer.js';
 import * as grimmeredGates from './grimmered-gates.js';
 import * as grimmeredSchool from './grimmered-school.js';
 import * as nyaVarvetEast from './nya-varvet-east.js';
+import * as nyaVarvetQuays from './nya-varvet-quays.js';
 import * as hisingenFloors from './hisingen-floors.js';
+import * as hisingenWestSheds from './hisingen-west-sheds.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as guldhedenSingles from './guldheden-singles.js';
@@ -105,6 +112,7 @@ import * as kaveros from './kaveros.js';
 import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as harlanda from './harlanda.js';
+import * as harlandaAnnexes from './harlanda-annexes.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as mariaplan from './mariaplan.js';
@@ -169,15 +177,18 @@ import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
+import * as mistralen from './mistralen.js';
 import * as lansmansgardenWest from './lansmansgarden-west.js';
 import * as biskopsgardenWest from './biskopsgarden-west.js';
 import * as svarteMosse from './svarte-mosse.js';
 import * as banersgatan from './banersgatan.js';
 import * as koljan from './koljan.js';
 import * as rya from './rya.js';
+import * as ryaNorth from './rya-north.js';
 import * as ryaRefinery from './rya-refinery.js';
 import * as ryaSewage from './rya-sewage.js';
 import * as ryaTanks from './rya-tanks.js';
+import * as ryaWest from './rya-west.js';
 import * as ryaWorks from './rya-works.js';
 import * as bifrost from './bifrost.js';
 import * as gruvgatan from './gruvgatan.js';
@@ -358,6 +369,7 @@ const DISTRICTS = [
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
   nyaVarvet, // likewise
   nyaVarvetEast,
+  nyaVarvetQuays,
   pavelund, // likewise
   hagenEdge, // likewise
   hagenWest, // likewise
@@ -371,12 +383,16 @@ const DISTRICTS = [
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
+  kvibergWest,
+  gamlestadenNorth, // before grimmeredAnnexes and easternEstates too, for the same reasons
   utby, // before easternEstates, as kviberg
+  kvibergTram, kvibergshusen, // before the next, for its sheds
   kortedala,
   tynnered,
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
   tuveNorth, // before grimmeredAnnexes, for the shape of its annexes, and before easternEstates
   easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
+  hisingenWestSheds, // as well
   grimmeredAnnexes,
   grimmeredSolar,
   grimmeredEstates,
@@ -393,9 +409,10 @@ const DISTRICTS = [
   kaveros,
   southOfTheHospital,
   biskopsgarden,
+  mistralen,
   biskopsgardenWest, lansmansgardenWest,
   svarteMosse,
-  rya, ryaRefinery, ryaSewage, ryaTanks, ryaWorks,
+  rya, ryaNorth, ryaRefinery, ryaSewage, ryaTanks, ryaWest, ryaWorks,
   bifrost,
   gruvgatan,
   hogsbohojd,
@@ -405,7 +422,7 @@ const DISTRICTS = [
   bjorkekarrVillasEast,
   stensjonFar, // before easternEstates, as kviberg
   easternEstates, // beyond the map, in a list of their own
-  harlanda,
+  harlanda, harlandaAnnexes,
   kalltorp,
   bjorkekarrTops, // after Kålltorp, which sets what stands on its own roofs
   karlJohanstorget,
@@ -438,7 +455,7 @@ const DISTRICTS = [
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
-  backa, sagengatan, brunnsbo, brunnsboHills, brunnsboNorth,
+  backa, sagengatan, backaTop, brunnsbo, brunnsboHills, brunnsboNorth,
   gulmarevagen, gulmarevagenNorth, tuveWorks, tuvevagenVillas, tuvevagenWorks, slattaDammNorth,
   tuveWest,
   sannegard,
