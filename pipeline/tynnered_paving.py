@@ -1,7 +1,7 @@
-"""What is paved between the homes of Tynnered and north of it, south of the height grid (z 5168) and east of the places of western_villas.py: streets, drives, paths, car parks and patios (T70).
+"""What is paved between the homes of Tynnered and north of it, south of the height grid (z 5168) between and east of the places of western_villas.py that have paving of their own: streets, drives, paths, car parks and patios (T70).
 
 Usage: python3 -I pipeline/tynnered_paving.py RAW_DIR DATA_DIR   (from the top folder; then far_paving.py RAW_DIR DATA_DIR lists)
-Writes pipeline/far/tynnered-paving.json, which far_paving.py puts into public/data/far-paving.json, and into far-houses.json which way the gate of each garage looks that did not have one yet (again after far_houses.py frolunda or frolunda-north).
+Writes pipeline/far/tynnered-paving.json, which far_paving.py puts into public/data/far-paving.json, and into far-houses.json which way the gate of each garage looks that did not have one yet (again after far_houses.py frolunda, frolunda-north or without an area, and after garage_fronts.py guldringen-west or without a place: they take those away).
 
 It is far_paving.py, its sources and its limits, for houses that are in no place of western_villas.py. What is left out here:
  - the yards drawn by hand in src/yards (drawn_yards.mjs), which lie at the same height;
@@ -42,36 +42,46 @@ def whole(rings):
 
 
 def main(raw, data):
+    drawn = json.loads(subprocess.run(["node", "pipeline/drawn_yards.mjs"], check=True, capture_output=True, text=True).stdout)
+    north = lambda ring: np.array(ring) * [1, -1]
+    bare = shapely.union_all([shapely.make_valid(shapely.Polygon(north(r[0]), [north(h) for h in r[1:]])) for r in drawn] + [shapely.Polygon(north(p)) for p in BARE])
     file = data / "far-houses.json"
     buildings = json.loads(file.read_text())["buildings"]
     outline = lambda b: shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))
+    key = lambda b: str(b["r"][0] if isinstance(b["r"][0], list) else b["r"])
     area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in BOXES])
     here = [b for b in buildings if area.contains(outline(b).representative_point())]
-    pieces = read(raw, data, BOXES, YEAR, here, [b for boxes, *_ in places().values() for b in boxes])
-    x0, z0, x1, z1 = min(b[0] for b in BOXES), min(b[1] for b in BOXES), max(b[2] for b in BOXES), max(b[3] for b in BOXES)
-    drawn = json.loads(subprocess.run(["node", "pipeline/drawn_yards.mjs", *map(str, (x0, z0, x1, z1))], check=True, capture_output=True, text=True).stdout)
-    yards = shapely.union_all([shapely.make_valid(shapely.Polygon(np.array(r[0]) * [1, -1], [np.array(h) * [1, -1] for h in r[1:]])) for r in drawn] + [shapely.Polygon(np.array(p) * [1, -1]) for p in BARE])
+    listed = {path: json.loads(path.read_text()) for path in lists()}
+    certain = {key(b) for rows in listed.values() for b in rows if "way" in b and "guess" not in b}
+    for b in here:
+        if "way" in b and key(b) not in certain:
+            b["guess"] = 1  # from an earlier run
+    others = [b for name, (boxes, *_) in places().items() if (PLACES / f"{name}-paving.json").exists() for b in boxes]
+    pieces = read(raw, data, BOXES, YEAR, here, others)
     walls = shapely.union_all([outline(b).buffer(LEAN) for b in here if (b.get("h") or 0) >= TALL])
     out = []
     for kind, *rings in pieces:
-        p = whole(rings).difference(yards)
-        p = p.difference(walls if kind else p.intersection(walls).difference(p.buffer(-THIN / 2).buffer(THIN / 2 + 0.05)))
+        p = whole(rings).difference(bare)
+        if kind:
+            p = p.difference(walls)
+        else:
+            strips = p.difference(p.buffer(-THIN / 2).buffer(THIN / 2 + 0.05))
+            p = p.difference(strips.intersection(walls))
         for part in shapely.get_parts(p.buffer(-0.2).buffer(0.2, join_style="mitre")):
             if part.geom_type == "Polygon" and part.area > LEAST:
                 out += rows_of(kind, part.simplify(0.1))
     out.sort(key=lambda l: (l[1][0], l[1][1], l[0]))
     dump = lambda rows: ",\n".join(json.dumps(r, separators=(",", ":"), ensure_ascii=False) for r in rows)
     (PLACES / "tynnered-paving.json").write_text(f"[\n{dump(out)}\n]\n")
-    ways = {str(b["r"][0]): b["way"] for b in here if b.pop("guess", None)}
+    ways = {key(b): b["way"] for b in here if b.pop("guess", None)}
     file.write_text(f'{{"buildings":[\n{dump(buildings)}\n]}}\n', encoding="utf-8")
-    for path in lists():  # else far_houses.py ... lists takes them away again
-        rows = json.loads(path.read_text())
-        new = [b for b in rows if str(b["r"][0] if isinstance(b["r"][0], list) else b["r"]) in ways]
+    for path, rows in listed.items():  # else far_houses.py ... lists takes them away again
+        new = [b for b in rows if key(b) in ways]
         for b in new:
-            b["way"] = ways[str(b["r"][0] if isinstance(b["r"][0], list) else b["r"])]
+            b.update(way=ways[key(b)], guess=1)
         if new:
             path.write_text(f"[\n{dump(rows)}\n]\n")
-    print(len(out), "pieces,", sum(len(r) // 2 for l in out for r in l[1:]), "corners;", sum("way" in b for b in here), "garages with a gate")
+    print(len(out), "pieces,", sum(len(r) // 2 for l in out for r in l[1:]), "corners;", len(ways), "gates guessed")
 
 
 if __name__ == "__main__":
