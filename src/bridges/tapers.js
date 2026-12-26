@@ -1,7 +1,7 @@
 // Where two raised carriageways of different width meet, the outer edge of the wider one runs over to the edge of the
 // other along a slope, with its railing and edge line, as streets on the ground do (core/road-taper.js). No three.js.
-import { edgeTowards, slopeLength, widthChanges } from '../core/road-taper.js';
-import { highwayLanes, linesOf, roadWidth } from '../core/road-width.js';
+import { edgeTowards, sameDashes, slopeLength, widthChanges } from '../core/road-taper.js';
+import { linesOf, roadWidth } from '../core/road-width.js';
 
 /**
  * Gives such decks `drawn`: their samples, moved sideways and narrowed, for everything that is drawn at an offset from
@@ -11,9 +11,9 @@ import { highwayLanes, linesOf, roadWidth } from '../core/road-width.js';
  */
 export function taperDecks(segments, decks) {
   const deckOf = new Map(decks.map((d) => [d.s, d]));
-  for (const { wide, slim } of widthChanges(segments)) {
+  for (const { wide, slim, branch } of widthChanges(segments)) {
     const d = deckOf.get(wide.s), o = deckOf.get(slim.s), { pts } = d ?? {};
-    if (!d || !o || d.sides || d.group) continue;
+    if (!d || !o || d.sides || d.group || branch === slim) continue; // a deck can only become narrower
     const { p } = wide.s, x = p[wide.end ? p.length - 2 : 0] / 10, z = -p[wide.end ? p.length - 1 : 1] / 10;
     const last = pts[pts.length - 1], far = Math.hypot(last.x - x, last.z - z) < Math.hypot(pts[0].x - x, pts[0].z - z);
     if (Math.hypot((far ? last : pts[0]).x - x, (far ? last : pts[0]).z - z) > 1) continue;
@@ -21,7 +21,7 @@ export function taperDecks(segments, decks) {
     const from = (q) => (far ? last.s - q.s : q.s - pts[0].s), zone = pts.slice(0, -1).filter((q, i) => Math.min(from(q), from(pts[i + 1])) < long);
     if (!zone.length || zone.some((q) => !q.piece)) continue;
     const near = pts.map((q) => Math.max(0, 1 - from(q) / long)), own = linesOf(wide.s), next = linesOf(slim.s), at = (l, k) => edgeTowards(l, wide.s, slim.s, k);
-    const same = highwayLanes(wide.s).lanes === highwayLanes(slim.s).lanes;
+    const same = sameDashes(wide.s, slim.s);
     d.painted ??= pts.map(() => own);
     for (const [i, k] of near.entries()) {
       if (k) pts[i].slim = k * by;
