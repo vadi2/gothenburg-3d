@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/eklanda.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw
 Then:  python3 -I pipeline/far_houses.py RAW_DIR DATA_DIR lists
 
 Sources: outlines, streets and paths from Overture Maps (OpenStreetMap), into RAW_DIR/eklanda; the City of Gothenburg's aerial photo of 2021 (CC0), into RAW_DIR/west.
-Read off the photo: the colours and shapes of the roofs, 84 garages and sheds that the map lacks (ADDED), eight houses that it has metres beside their roofs (MOVED), what it has twice or for nothing (GONE), and the hedges.
+Read off the photo: the colours and shapes of the roofs, 84 garages and sheds that the map lacks (GARAGES and SHEDS), eight houses that it has metres beside their roofs (MOVED), what it has twice or for nothing (GONE), and the hedges.
 Guessed: every height (from the shadows: two storeys nearly everywhere), and on which side a house has its door: towards the nearest street that no other house hides.
 Writes pipeline/far/eklanda-houses.json (one house a line, as in far_houses.py; `look` and `front`, twelfths of a turn from east over north, are for src/buildings/districts/eklanda.js)
 and src/yards/eklanda-ground.js. Running it twice changes nothing.
@@ -29,7 +29,7 @@ YEAR = 2021  # of the photo: later ones end at the border of the city
 LINE, FLIGHT = 6060, 900  # m: the plane flew over about this z, and the houses lean away from it, north of it to the north: so many metres high for one of lean
 LEAST, HOME = 8, 45  # m2: smaller outlines are left out; from HOME on it is a house
 
-# Outlines that are no house on the photo, or stand for some that ADDED has one by one: x, z, m
+# Outlines that are no house on the photo, or stand for some that GARAGES has one by one: x, z, m
 GONE = [(132.9, 5791.6), (194.8, 5808.8), (17.3, 6071.8), (12, 6036), (74, 6069), (-5, 6038), (40.6, 6174.5), (43.7, 6187.7), (30.1, 6204), (32.7, 6212), (45.2, 6203), (45.6, 6213), (48.2, 6224.5), (118.9, 6358.4),
         (138.4, 6409.4), (164, 6356.2), (172, 6356.2), (200, 6344.5), (190.5, 6414.5), (319.5, 6320.3), (428, 6050.5), (339.8, 6055), (495, 5874), (376, 5988.8), (128, 6165), (128, 6162), (173.5, 6165.5)]
 MOVED = {(145.5, 5806.8): (3.6, 1.8), (152.7, 5822.8): (4.6, 1.4), (159.3, 5838.4): (4.4, 1.4), (165.4, 5854.8): (4.2, 2.2), (171.3, 5869.2): (3, 1), (176.6, 5886.6): (3.4, 2.6), (181, 5901.4): (3.4, 0.6), (197.9, 5853): (4.6, 0.4)}  # x, z of the outline, and how far its roof lies from there: east, north
@@ -86,7 +86,7 @@ HEDGES = [  # x, z along each, m
     [(320.8, 6331), (325, 6348), (338, 6365), (360, 6368), (388, 6365), (416.7, 6350), (425.8, 6336.7), (425.8, 6318), (406.5, 6314), (404, 6321.7)],
     [(394, 6138), (445, 6141.7), (441.7, 6171.7)], [(397.5, 6173), (393, 6200), (380, 6240)], [(439.7, 6173), (434.7, 6253)], [(366.7, 6266.7), (391.7, 6284), (428, 6291.7)], [(268, 6285), (311.7, 6280), (353, 6253), (366.7, 6230)],
 ]
-WIDE = {"residential": 5.4, "living_street": 5, "service": 4, "unclassified": 6, "tertiary": 7, "secondary": 7.5}  # m of asphalt; the residential streets that carry the estate's traffic are 7, see MAIN
+WIDE = {"residential": 5.4, "living_street": 5, "service": 4, "unclassified": 6, "tertiary": 7, "secondary": 7.5}  # m of asphalt; the residential streets that carry the estate's traffic are wider, see MAIN
 MAIN = {"Frölundagatan": 7.5, "Eklanda Allé": 6.5}
 ON_FOOT = {"footway": 2, "cycleway": 2.8, "path": 2.4, "pedestrian": 3}  # and those that the map calls gravel, or a path in the wood, are none here
 PLACES = [[(13, 6141), (33, 6139), (35, 6161), (15, 6163)], [(86, 6158), (98, 6157), (99, 6176), (87, 6177)], [(145.6, 6124), (160, 6122), (162, 6147), (147, 6148)], [(103, 6322), (126, 6323), (126, 6339), (103, 6338)], [(170, 6328), (194, 6329), (194, 6343), (170, 6342)],
@@ -96,7 +96,8 @@ PLACES = [[(13, 6141), (33, 6139), (35, 6161), (15, 6163)], [(86, 6158), (98, 61
           [(539.5, 6022), (545, 6024), (550.5, 6040), (551.5, 6057), (545, 6058), (543.5, 6040)]]  # courts at the ends of lanes, and car parks
 ISLANDS = [(22.5, 6150.2, 2.6), (93.6, 6166.5, 2.6), (156.3, 6137.6, 1.8), (257, 5906.5, 3)]  # x, z, radius: planted, in the middle of these
 DOORSTEP, FAR = 1.4, 24  # m: the width of a path to a door; so far a drive or a path goes to its street
-SLABS = 0.5  # m: smaller rests of paths are left out
+LANDING = 1.6  # m: the slabs before a door from which no path leads straight to a street
+UNIT = {"ekHigh": 6.4, "ekTerrace": 6.4}  # m from home to home, as in src/buildings/districts/eklanda.js; 6.2 elsewhere
 
 
 def fetch(folder):
@@ -234,7 +235,7 @@ def greyer(tone):
 
 
 def rings(g):
-    """An area as [[outline, hole, ...], ...], x and z in decimetres of a metre."""
+    """An area as [[outline, hole, ...], ...], x and z in metres with one decimal."""
     out = []
     for p in getattr(g, "geoms", [g]):
         if p.geom_type == "Polygon" and p.area > 1:
@@ -297,12 +298,17 @@ def main(raw="data-raw", data="public/data"):
                 m, out, wide = walls[way[1]]
                 b["front"] = round(math.degrees(math.atan2(out[1], out[0])) / 30) % 12
                 along = np.array([-out[1], out[0]])
-                homes = 1 if c == "detached" else max(1, round(wide / 6.3)) if c in ("terrace", "apartments") else 2
-                doors = [0] if homes < 2 else [(2 * k + 1) * wide / homes - wide / 2 for k in range(homes // 2)]
-                for d in doors:
-                    end = LineString([m + along * d, m + along * d + out * FAR]).intersection(streets | walks)
-                    reach = Point(m + along * d).distance(end) if not end.is_empty else way[0]
-                    slabs.append(LineString([m + along * d, m + along * d + out * (reach + 0.3)]).buffer(DOORSTEP / 2 * (1 if homes < 2 else 1.7), cap_style="flat"))
+                homes = 0 if c == "detached" or look in ("ekOld", "ekDark", "ekOffice") else max(1, round(wide / UNIT.get(look, 6.2)))
+                each = wide / max(homes, 1)  # doors stand in pairs by the wall between two homes, that of a last one by itself at its far end, as terrace.js has them
+                doors = [((2 * k + 1) * each - wide / 2, 1.7) for k in range(homes // 2)] + ([(wide / 2 - each * 0.19, 1)] if homes % 2 else []) if homes else [(0, 1)]
+                for d, broad in doors:
+                    start = m + along * d
+                    end = LineString([start, start + out * FAR]).intersection(streets | walks)
+                    reach = Point(start).distance(end) + 0.3 if not end.is_empty else LANDING
+                    path = LineString([start, start + out * reach]).buffer(DOORSTEP / 2 * broad, cap_style="flat")
+                    if any(others.geometries[j].intersects(path) for j in others.query(path)):  # behind a garage: only the slabs before the door
+                        path = LineString([start, start + out * LANDING]).buffer(DOORSTEP / 2 * broad, cap_style="flat")
+                    slabs.append(path)
         rows.append(b)
     rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
     (HERE / "far" / "eklanda-houses.json").parent.mkdir(exist_ok=True)

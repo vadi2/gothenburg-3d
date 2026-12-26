@@ -187,15 +187,15 @@ check(level.length > 40 && level.every(({ x, z, ax, az }) => ENDS.every((d) => p
 // Those in the works' yards by the river, kviberg-yards.js
 const works = baysOf(WORKS_ROWS), amiss = [...strays(works, YARDS, inside), ...overEdge(works, YARDS), ...inStreet(works)];
 check(works.length > 90 && !amiss.length, `${works.length} bays in the works' yards by the river, on their asphalt, in no house and no street${amiss}`);
-// Of Backa's two places: what the check of every place at the end does not look at
+// Of Backa's two places and Eklanda: what the check of every place at the end does not look at
 const northern = [...read('buildings').filter((b) => b.r[0][1] > 34000), ...houses].map((b) => flatToXZArray(b.r[0])), covered = (x, z) => northern.some((ring) => pointInRing(x, z, ring));
 const touches = (ring, hit) => ring.some(([x, z], i) => { const [u, v] = ring[(i + 1) % ring.length], n = Math.ceil(Math.hypot(u - x, v - z)); return Array.from({ length: n }, (_, k) => k / n).some((t) => hit(x + (u - x) * t, z + (v - z) * t)); }); // every metre of its edge
-for (const place of ['backa', 'sagengatan']) {
+for (const [place, courts] of [['backa', 20], ['sagengatan', 20], ['eklanda', 9]]) { // and more courts than that
   const { COURTS, PLAY } = await import(`../src/yards/far/${place}.js`);
   const loose = PLAY.filter(([, x, z]) => covered(x, z) || !COURTS.some(([, ring]) => pointInRing(x, z, ring.flat())));
   check(PLAY.length > 10 && !loose.length, `the ${PLAY.length} swings and climbing frames of ${place} stand on their sand${loose.map((p) => ` ${p.slice(0, 3)}`)}`);
   const indoors = COURTS.filter(([, ring]) => touches(ring, covered));
-  check(COURTS.length > 20 && !indoors.length, `none of its ${COURTS.length} walks, playgrounds and pitches runs into a house${indoors.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
+  check(COURTS.length > courts && !indoors.length, `none of its ${COURTS.length} walks, playgrounds and pitches runs into a house${indoors.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
 }
 // Those of the places that have a file of their own, src/yards/far/<place>.js
 const { far } = await vite.ssrLoadModule('/src/yards/far.js'), laid = await vite.ssrLoadModule('/src/features/far-yards.js');

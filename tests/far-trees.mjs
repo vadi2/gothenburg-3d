@@ -13,6 +13,7 @@ import { readLayer } from './lib/sense.mjs';
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
 const { read, takenAt } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { far } = await vite.ssrLoadModule('/src/yards/far.js');
 const { gapsBetween, readTrees } = await vite.ssrLoadModule('/src/features/trees/singles.js');
 
 let bad = 0;
@@ -38,7 +39,7 @@ for (const s of ways) for (let i = 2, r = roadWidth(s) / 2 + 0.25, { p } = s; i 
   if (out(a, b) || out(c, d)) real.insert([a, b, c, d, r], Math.min(a, c) - r, Math.min(b, d) - r, Math.max(a, c) + r, Math.max(b, d) + r);
 }
 const { unit, hedges } = json('far-hedges.json');
-for (const line of [...FAR_HEDGES, ...hedges.map((h) => { let x = 0, z = 0; return Array.from({ length: h.length / 2 }, (_, i) => [(x += h[2 * i]) * unit, (z += h[2 * i + 1]) * unit]); })]) for (let i = 1, r = 0.6; i < line.length; i++) {
+for (const line of [...FAR_HEDGES, ...far('HEDGES'), ...hedges.map((h) => { let x = 0, z = 0; return Array.from({ length: h.length / 2 }, (_, i) => [(x += h[2 * i]) * unit, (z += h[2 * i + 1]) * unit]); })]) for (let i = 1, r = 0.6; i < line.length; i++) {
   const [[a, b], [c, d]] = [line[i - 1], line[i]];
   real.insert([a, b, c, d, r], Math.min(a, c) - r, Math.min(b, d) - r, Math.max(a, c) + r, Math.max(b, d) + r);
 }

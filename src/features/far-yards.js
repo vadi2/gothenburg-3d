@@ -166,7 +166,7 @@ function draw(ctx, boards, gravel, courts, cemeteries, park) {
       }
     }
     const level = pos.length, outward = [];
-    if (edged) for (const [[ring], value] of flats) edge(ring, (x, z) => [high(x, z) + lift, high(x, z) - 0.03], (corners, nx, nz) => {
+    if (edged) for (const [[ring], value] of flats) edge(flatToXZArray(ring), (x, z) => [high(x, z) + lift, high(x, z) - 0.03], (corners, nx, nz) => {
       const i = pos.length / 3;
       for (const corner of corners) { pos.push(...corner); own.push(...value); photo.push(0); outward.push(nx, 0, nz); }
       index.push(i, i + 1, i + 2, i, i + 2, i + 3);
