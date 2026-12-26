@@ -135,6 +135,9 @@ import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
+import * as rya from './rya.js';
+import * as ryaSewage from './rya-sewage.js';
+import * as ryaWorks from './rya-works.js';
 import * as bifrost from './bifrost.js';
 import * as gruvgatan from './gruvgatan.js';
 import * as bjurslatt from './bjurslatt.js';
@@ -159,6 +162,7 @@ import * as kallebackHill from './kalleback-hill.js';
 import * as krokslattSlope from './krokslattSlope.js';
 import * as krokslattGround from './krokslatt-ground.js';
 import * as krokslattRoofs from './krokslatt-roofs.js';
+import * as krokslattTiles from './krokslatt-tiles.js';
 import * as molndalsvagen from './molndalsvagen.js';
 import * as flojelbergsgatan from './flojelbergsgatan.js';
 import * as molndalTops from './molndal-tops.js';
@@ -312,6 +316,7 @@ const DISTRICTS = [
   beyondHogsbo,
   southOfTheHospital,
   biskopsgarden,
+  rya, ryaSewage, ryaWorks,
   bifrost,
   gruvgatan,
   hogsbohojd,
@@ -338,7 +343,8 @@ const DISTRICTS = [
   krokslattSlope,
   molndalsvagen,
   krokslatt,
-  krokslattRoofs, // only roofs, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
+  krokslattRoofs, // only roofs, and the walls of a preschool, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
+  krokslattTiles, // only the colour of tiles, after all tables with houses of Krokslätt
   kungSverre,
   kyrkbyn,
   quayCourts,
