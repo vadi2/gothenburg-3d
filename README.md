@@ -67,6 +67,7 @@ python3 -I pipeline/beyond_edge.py houses data-raw public/data southcorner
 python3 -I pipeline/beyond_edge.py houses data-raw public/data northwest  # Biskopsgården and Länsmansgården
 python3 -I pipeline/beyond_edge.py houses data-raw public/data north  # and in the north
 python3 -I pipeline/beyond_edge.py houses data-raw public/data hagen  # and in Hagen, in the west
+python3 -I pipeline/beyond_edge.py houses data-raw public/data tuvewest  # and in the west of Tuve
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
 python3 -I pipeline/school_pavilions.py public/data           # three houses the map lacks, by the sports hall in Lunden
 python3 -I pipeline/ghosts.py public/data                   # takes away houses only a machine has seen (pipeline/ghosts.json)
@@ -85,6 +86,7 @@ python3 -I pipeline/beyond_edge.py roofs data-raw public/data southcorner
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data northwest
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data north
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data hagen
+python3 -I pipeline/beyond_edge.py roofs data-raw public/data tuvewest  # after split_blocks.py
 python3 -I pipeline/roof_colours_molndal.py data-raw public/data  # those beyond the city's border, from the photo of 2021; after all lines of beyond_edge.py
 python3 -I pipeline/beyond_edge_streets.py data-raw public/data  # the streets and paths between those houses, with pavements
 python3 -I pipeline/beyond_edge_streets.py data-raw public/data northwest west southcorner north slattadamm lackareback southwest south allotments hagen  # and once more for these, as they were made: a change to one strip needs only its name; again after new bays there, for the lay-bys
@@ -134,6 +136,7 @@ python3 -I pipeline/wood_edges.py data-raw public/data       # trees no map has 
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 python3 -I pipeline/far_lanes.py public/data                # its small streets, for the garages there
 python3 -I pipeline/outer_woods.py data-raw public/data      # adds the woods no map has (tall, close trees on the photo), and says which are pine and spruce and which oak and birch; after build_outskirts.py
+python3 -I pipeline/far_cemeteries.py data-raw public/data   # Kviberg's and Nya Varvet's cemeteries, beyond the city's streets: paths, hedges and trees from the survey, rows of graves from the aerial photo
 python3 -I pipeline/far_trees.py data-raw public/data        # the trees out there that stand outside woods, from the city's survey and seen from space; after every script that changes houses beyond the edge too
 ```
 The game loads small binary copies (`public/data/*.bin`); `npm run build` and `npm run dev` make those of the map layers when they start, with `pipeline/pack.py`.

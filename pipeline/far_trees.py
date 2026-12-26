@@ -1,7 +1,7 @@
 """The trees beyond the edge of the map where they really stand: public/data/far-trees.bin (T02).
 
 Usage: python3 -I pipeline/far_trees.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs what crowns.py needs)
-Run after build_outskirts.py. build_trees.py and crowns.py do the same for the city itself and for the strips of beyond_edge.py.
+Run after build_outskirts.py, far_gardens.py and far_cemeteries.py. build_trees.py and crowns.py do the same for the city itself and for the strips of beyond_edge.py.
 
 Sources: the survey of Göteborgs Stad (Baskarta, CC0) for where they stand and which are conifers. It ends with the municipality: Mölndal and
 Partille are not in it, nor are most trees in gardens. The canopy height maps of canopy.py (CC BY 4.0) for those, one under the top of each
@@ -100,11 +100,17 @@ def real_streets(out):
 
 
 def plot_edges(out):
-    """The surveyed hedges, walls and fences beyond the map."""
+    """The hedges, walls and fences between the gardens beyond the map."""
     rows = [(row[len(row) % 2:], room) for place in json.loads((out / "plot-edges.json").read_text()).values() for name, room in PLOTS.items() for row in place.get(name, [])]  # a wall begins with its height
     lines = np.array([shapely.LineString(np.reshape(row, (-1, 2)) / 10) for row, _ in rows])
     beyond = ~shapely.covers(CLIP, lines)
-    return list(shapely.buffer(lines[beyond], np.array([room for _, room in rows])[beyond]))
+    grown = re.findall(r"^  (\[\[.*\]\]),$", (pathlib.Path(__file__).resolve().parents[1] / "src/yards/far-hedges.js").read_text(), re.M)  # made up by far_gardens.py
+    return [*shapely.buffer(lines[beyond], np.array([room for _, room in rows])[beyond]), *(shapely.LineString(np.array(json.loads(l)) * (1, -1)).buffer(PLOTS["hedge"]) for l in grown)]
+
+
+def cemeteries(out):
+    """Those whose surveyed trees far_cemeteries.py lists itself: up to 6 m outside them."""
+    return [shapely.Polygon(np.reshape(r, (-1, 2)) / 10).buffer(6) for place in json.loads((out / "far-cemeteries.json").read_text())["places"] for r in place["land"]]
 
 
 def houses(out, boxes):
@@ -136,7 +142,7 @@ def main(raw="data-raw", out="public/data"):
     tree, needle = crowns.surveyed(raw)
     head, kind, boxes, lines = ground(out / "outskirts.bin")
     at = lambda p: kind[((-p[:, 1] - head["z0"]) // head["pixel"]).astype(int).clip(0, head["height"] - 1), ((p[:, 0] - head["x0"]) // head["pixel"]).astype(int).clip(0, head["width"] - 1)]
-    planted = shapely.union_all([CLIP, *(shapely.box(*beyond_edge.STRIPS[s][0]) for s in STRIPS)]).buffer(1.5, join_style="mitre")  # what is rounded over its edge
+    planted = shapely.union_all([CLIP, *(shapely.box(*beyond_edge.STRIPS[s][0]) for s in STRIPS)]).buffer(1.5, join_style="mitre").union(shapely.union_all(cemeteries(out)))  # what is rounded over its edge
     field = shapely.box(head["x0"], -head["z0"] - head["height"] * head["pixel"], head["x0"] + head["width"] * head["pixel"], -head["z0"])
     wanted = lambda p: shapely.contains_xy(field, p) & ~shapely.contains_xy(planted, p) & (at(p) & 7 != WOOD)
     walls = houses(out, boxes)
