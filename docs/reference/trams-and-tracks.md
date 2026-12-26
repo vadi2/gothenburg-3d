@@ -83,14 +83,15 @@ such curves in the data (T10 round 39), and `street-wear.js` bends the rails bet
 
 **Stops at night** (T10 round 52, no photo by night looked at): white strip lights under the roofs, the boards lit from within, and a lamp on the nearest tram pole where a platform had none within 13 m. All three are a guess after what such stops have.
 **The ground at stops** (T10 round 53): the map has the roofs but not what they stand on, so 52 of 190 stood in the grass. `pipeline/stop_ground.py` lays asphalt under them and up to the platform (`stop-ground.json`); squares and setts stay. That it is asphalt is a guess.
-**Stops on a viaduct** (T10 round 61; the city's aerial photo of 2025): only two of the 215 places where trams stop lie high up, Eketrägatan and the one by the footbridge at (-1290,-1486). At both, a pale platform runs
+**Stops on a viaduct** (T10 round 61; the city's aerial photo of 2025): only two of the 222 places where trams stop lie high up, Eketrägatan and the one by the footbridge at (-1290,-1486). At both, a pale platform runs
 along either side of the tracks, its railing about 3.6 to 4.1 m from the middle of the track, with one roof of about 10.5 m by 1.6 m against the railing. Eketrägatan's are reached by stairs in the west and a path in the east, the other's from
 the footbridge, which crosses the tracks on the level. `pipeline/tram_stop_decks.py` adds them as footways on the first level, so the viaduct gets wider there; the stairs and paths of the map ran into the tracks and end on the platforms now.
 Whoever is up there asks with their height: `ctx.platformAt(x, z, y)`; without one it means the ground below. Test: `tests/viaduct-stops.mjs`. **A guess:** the height, 0.3 m above the deck as at other stops, and the look of the shelters. The masts of the wires go by their own height too: solid on the deck, and not in the street below.
 
 **Trams beyond the map** (T10 round 64): they used to vanish at the edge of the detailed map. Now they run on over the tracks of `beyond-rails.js` for the 500 m that have rails
-(`src/features/trams/beyond.js`), and come back on the track beside. Not at (-3973, -677): there a tunnel follows after 180 m that the data leaves out. The line to Frölunda by Axel Dahlströms torg
-and a track near Linnéplatsen were closed to trams since the first version ("a car park", "a house"); nothing stands on them now, so trams run there too. Still without trams: the track
+(`src/features/trams/beyond.js`), and come back on the track beside. Not at (-3973, -677): there a tunnel follows after 180 m that the data leaves out. On the line to Frölunda they end after 195 m, before the bridge of Tunnlandsgatan: as the land lies out there it is only
+2.8 m above the track (`LOW_BRIDGES`). The line to Frölunda by Axel Dahlströms torg
+and a track near Linnéplatsen were closed to trams since the first version ("a car park", "a house"); nothing stands on them now, so trams run there too. Hardly any trams: the track
 northwards over Slakthusgatan (2272, -2538), a single track in the map that is drawn in one direction only. No wires out there yet. Test: `tests/trams-beyond.mjs`.
 
 **Shelters**: a stop within 10 m of a shelter of the map, on the same side of the street, gets none of the game's own (`street-details.js`); 81 stood within 5 m of one before.
