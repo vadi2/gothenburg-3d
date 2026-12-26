@@ -13,6 +13,8 @@ Marks: (a) assumed, (w) read in the county's care programme for the park, *Träd
 | Trädgårdsföreningen along Slussgatan | 560,0 | wrought iron, 1876 (w) | 2 m (a) |
 | Trädgårdsföreningen along Nya Allén and Södra Vägen | 415,427; 636,70 | upright wooden slats between posts of cast iron, 1904 (w); dark green (a) | 2 m (a) |
 
+Not parks, so not in `MADE`: Smaragden's front garden (797,418) and the rail on the wall of Föreningsgatan 23 (-25,1347) are in `src/yards/traced-fences.js`, Vasakyrkan's stone posts with a rail (377,1111) in `src/features/vasakyrkan-terrace.js`.
+
 The hedge's distance from the iron, 0.95 m, is assumed. *Not in the game*: the granite edge of Kronhusparken.
 
 ## The gate of Trädgårdsföreningen at Södra Vägen (354,438)
