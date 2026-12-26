@@ -89,12 +89,11 @@ ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärr
 # ... and what is corrected there: outlines that the photo of 2025 does not have, and houses the map draws as one
 GONE += [(3271.6, -2956.8), (3200.8, -2976.6), (3626.9, -2989.8), (3733.8, -3278.6), (3281.5, -2853.4),  # half a yard, half of a house whose middle lies west of here, a stack of balconies, parking places, a lorry
          (3423.6, -3208.2),  # the filling station's roof, on posts in src/yards/kviberg-tram-yards.js
-         (3276.5, -2942.4), (3268.3, -2548.6)]  # two that ADDED has: the block at Konstapelsgatan with its yard, a hall of which a quarter is left
+         (3276.5, -2942.4), (3268.3, -2548.6), (3244.4, -2536.4)]  # the block at Konstapelsgatan with its yard, which ADDED has roof by roof; a hall of which a quarter is left, and that quarter, which buildings.json has
 GONE += [(3650.6, -4288.4)]  # beside the ball court of the estate under tiles
 ADDED += [[[32305, 29812, 32758, 29734, 32775, 29833, 32322, 29911]], [[32758, 29734, 33106, 29675, 33067, 29448, 33185, 29428, 33230, 29680, 33146, 29694, 33159, 29767, 32775, 29833]],  # that block, roof by roof: pink tiles, orange tiles round the corner,
           [[33067, 29448, 33041, 29294, 33160, 29272, 33185, 29428]], [[32998, 29301, 32938, 28953, 33030, 28937, 33090, 29285]], [[32683, 29348, 32625, 29007, 32711, 28992, 32769, 29334]], [[32350, 29355, 32300, 29062, 32386, 29047, 32436, 29341]],  # brown ones, three of them across the street
-          [[32405, 29163, 32386, 29047, 32625, 29007, 32644, 29122]], [[32729, 29104, 32711, 28992, 32938, 28953, 32958, 29065]],  # and the low shops between those
-          [[32333, 25358, 32394, 25250, 32570, 25346, 32509, 25454]]]  # the hall
+          [[32405, 29163, 32386, 29047, 32625, 29007, 32644, 29122]], [[32729, 29104, 32711, 28992, 32938, 28953, 32958, 29065]]]  # and the low shops between those
 
 EXACT = (5465, 952, 5562, 1092)  # m east and north, a box: white houses in steps, each with a roof of one slope. The map has one outline for each group, the base map one for every roof, with the height of each corner
 ROWS = {7: [(5573.4, -955.4), (5599.7, -939.1), (5555.7, -899), (5585.9, -881), (5529.2, -814.6), (5577.1, -786.1), (5512.3, -758), (5626.6, -756), (5560.1, -729.5), (5609.9, -699.5), (5485.1, -672), (5542.5, -639.2), (5590.4, -610.4)],
