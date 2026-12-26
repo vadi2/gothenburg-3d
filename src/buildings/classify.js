@@ -28,7 +28,8 @@ const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportatio
 export const ARENAS = new Set(['sports_centre', 'sports_hall', 'stadium', 'grandstand']); // one tall room, whatever the height
 const CHURCHES = new Set(['church', 'cathedral', 'chapel']);
 const OFFICES = new Set(['office', 'commercial', 'hospital', 'hotel', 'retail', 'supermarket']);
-const FLATS = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
+export const DWELLINGS = new Set(['apartments', 'residential', 'dormitory']);
+const FLATS = new Set([undefined, null, ...DWELLINGS]);
 
 export function classify(b, h, area, dist) {
   const c = b.c;

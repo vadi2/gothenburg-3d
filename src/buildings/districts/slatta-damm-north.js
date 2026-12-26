@@ -107,9 +107,12 @@ const TOPS = [
   [-1908.5, -2687.7, [stack('#a9bcc2', 3.8, 3.8, 0.9, [-1908.4, -2687.8]), stack('#7fae9b', 1, 1, 1.1, [-1912.7, -2688.4, -1907.7, -2692.2, -1904, -2687, -1908.8, -2683.4])]], // the lantern and chimneys clad in copper
 ];
 
+const GARAGES = [[-2285, -2542], [-2269, -2539]]; // two long rows under sheet that is nearly flat; the wide one has doors on both sides
+
 export function settle(buildings) {
   const placed = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
+    if (b.c === 'garages' && houseAt(GARAGES, b.r[0])) { b.g = 1; b.rs = 'flat'; } // without g no doors: isLow() in ../classify.js
     if (!LOOKS[b.look]) continue;
     b.rs = LOOKS[b.look].roof; // the map calls many of the gabled ones hipped, and the other way round
     b.tops = houseAt(TOPS, b.r[0])?.[2];
