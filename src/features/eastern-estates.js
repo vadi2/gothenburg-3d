@@ -40,8 +40,8 @@ export default {
       await until(() => !ctx.outskirtsBuilding);
       if (!ctx.terrain?.beyond) failed = new Set(all);
       if (failed) throw new Error('no ground beyond the map');
-      const known = all.filter((b) => !b.look || LOOKS[b.look]); // the others are named below
-      settleHeights({ stats: {} }, known);
+      settleHeights({ stats: {} }, all);
+      const known = all.filter((b) => !b.look || LOOKS[b.look]); // the others are named below. Asked now: some districts name only a kind in the data, and settle() makes a look of it
       openStores(known);
       await Promise.all([ctx.load('roads'), landBeyond()]).then(([{ segments }, land]) => {
         const drives = Array.from(mappedLines(land)).filter(([, kind]) => DRIVES.has(kind)).map(([, , line]) => line);
