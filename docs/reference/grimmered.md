@@ -245,3 +245,9 @@ Sweden's first purpose-built mosque, 1976, enlarged to its present size in 2001 
 | Porch | -3126.6,3419: brick piers, white front, round-headed window over the doors, small metal dome | Photo |
 | Large dome | About 6 m across on a square base, on the ridge of the slanting east wing, -3110,3420 | Size from Air, height from Photo |
 | Minaret | Eight sides, white, two galleries, metal dome, -3098,3415; about 11 m, a metre or two either way | Photo and the lean in Air |
+
+## Grimmereds by, x -4500 to -4312, z 4650 to 4840 (T70, 26 December)
+
+- **Seen in five photos, 2017 to 2025,** which lean different ways: the gables and the walls between the homes of the tiled rows are white, and so is the villa at (-4379, 4692). The villas and the long house otherwise show no wall.
+- The lanes round both greens are reddish brown, the drives to the garages grey. Between the sheds and the homes south of the western green the ground is paved, and so is their sunny side.
+- **A guess:** what the walls are made of, and the colours of the sheds. No written source was found for who built it and when; the city museum's volume on the modern city was not read for it.
