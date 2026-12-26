@@ -9,7 +9,7 @@ import { at, edges, lid } from './facade.js';
 import { counter } from './haga-dragonen.js';
 import { capitals } from './stroke-letters.js';
 
-const BRICK = paint('#7d4a3f', 'brick'), COPPER = paint('#8cc3ab', 'copper'), RIM = paint('#6fa58f', 0), METAL = paint('#4a4642', 0), CONCRETE = paint('#a9a8a3', 'smooth'), BLACK = paint('#26272a', 0), OAK = paint('#8a5a32', 'wood'), LETTER = paint('#eceae2', 0);
+const BRICK = paint('#725248', 'brick'), COPPER = paint('#8cc3ab', 'copper'), RIM = paint('#6fa58f', 0), METAL = paint('#4a4642', 0), CONCRETE = paint('#a9a8a3', 'smooth'), BLACK = paint('#26272a', 0), OAK = paint('#8a5a32', 'wood'), LETTER = paint('#eceae2', 0);
 const GLASS = paint('#53646e', 'pane'), STAINED = paint('#3f4f77', 'pane'), SHOP = paint('#3a464c', 'paneLit'), PALE = paint('#cfd4d3', 0), DECK = paint('#77756f', 'roofing'), STONE = paint('#8d8a84', 'step');
 const SEA = 12.6, Y = (s) => s - SEA, EAVE = Y(30.1), TOP = Y(33.1), IN = Y(30.9);
 const RING = [[-15.2, -42.9], [-15.2, -15.3], [-7.4, -15.3], [-3.5, -19], [7.4, -19.2], [11.4, -15.3], [18.9, -15.4], [18.9, -43.2], [33.2, -43.2], [33.2, -0.4], [31.6, 1.4], [-28.2, 1.4], [-29.9, -0.3], [-29.9, -42.6]];
@@ -36,14 +36,14 @@ function build(p, f, drop) {
 
   // The entrance: a wide opening under a dark board, doors of oak with small square panes.
   const P = along(SOUTH), a = s(MID) - 4.45, b = s(MID) + 4.45, head = Y(15.7);
-  f.window(MID, 1.4, 0, 1, foot, 8.9, head - foot, { frame: BRICK, fw: 0.02, out: 0.01, depth: 1.5, glass: OAK, door: true, bars: [0, 0], handle: false });
-  for (const u of [-3.6, -2.5, 2.5, 3.6]) for (const c of [-0.17, 0.17]) for (const y of [13.6, 13.95, 14.6, 14.95]) field(f, P, paint('#e3c47a', 0), s(MID + u + c) - 0.09, s(MID + u + c) + 0.09, Y(y), Y(y) + 0.2, -1.42);
+  f.window(MID, 1.4, 0, 1, Y(12.05), 8.9, head - Y(12.05), { frame: BRICK, fw: 0.02, out: 0.01, depth: 1.5, glass: OAK, door: true, bars: [0, 0], handle: false });
+  for (const u of [-3.6, -2.5, 2.5, 3.6]) for (const c of [-0.17, 0.17]) for (const y of [13.15, 13.5, 13.85, 14.75]) field(f, P, paint('#e3c47a', 0), s(MID + u + c) - 0.09, s(MID + u + c) + 0.09, Y(y), Y(y) + 0.2, -1.42);
   ledge(f, P, BLACK, a - 0.15, b + 0.15, head, head + 0.95, 0.5); field(f, P, BLACK, a, b, head, head + 0.95, 0.51);
   capitals(f, (u, v, d) => P(s(MID) + (SOUTH.a[0] < SOUTH.b[0] ? u : -u), head + 0.26 + v, 0.52 + d), 'BETLEHEMSKYRKAN', 0.07, 0.04, LETTER);
 
   // Shops on both sides and round the corner in the east; the western ones under an awning of their own.
   const shop = (e, t, w, y0, y1) => f.window(...at(e, t), ...e.n, y0, w, y1 - y0, { ...win, glass: SHOP, fw: 0.1, depth: 0.2, bars: [Math.round(w / 1.6), 0], lit: 1 });
-  for (const x of [-26, -21.5, -17, -11.5, 9.5, 15.5, 21, 26.6]) shop(SOUTH, s(x), 3.4, Y(13.1), Y(15.6));
+  for (const x of [-26, -21.5, -17, -11.5, 9.5, 15.5, 21, 26.6]) shop(SOUTH, s(x), 3.4, Y(12.7), Y(15.6));
 
   // The side streets: windows in threes and fours, some of them drawn back as loggias, a gate to the garage.
   for (const e of [EAST, WEST]) {

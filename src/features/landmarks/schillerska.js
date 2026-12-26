@@ -7,7 +7,7 @@ import { along, field, ledge, range } from './boards.js';
 import { at, edges, rect } from './facade.js';
 import { corbels } from './masonry.js';
 
-const BRICK = paint('#c2904f', 'brick'), STRIPE = paint('#5d646e', 'step'), FOOT = paint('#5f646c', 'granite'), CLAY = paint('#97553c', 'step'), TILE = paint('#a4583f', 'tile'), SHEET = paint('#a9625c', 'copper'), HUNG = paint('#8a4436', 'step');
+const BRICK = paint('#b5906a', 'brick'), STRIPE = paint('#5d646e', 'step'), FOOT = paint('#5f646c', 'granite'), CLAY = paint('#97553c', 'step'), TILE = paint('#a4583f', 'tile'), SHEET = paint('#a9625c', 'copper'), HUNG = paint('#8a4436', 'step');
 const FRAME = paint('#a9774a', 'step'), WOOD = paint('#8f8e88', 0), LEAF = paint('#6a2b26', 'wood'), RED = paint('#a5533c', 'brick'), PALE = paint('#cdbb95', 'smooth'), WHITE = paint('#d6d4cc', 0), PANE = paint('#7f949c', 'pane');
 const SEA = 15.75, Y = (s) => s - SEA, TOP = Y(35.5), HIGH = Y(38.1), RIDGE = Y(43.4), PLINTH = Y(18.1);
 const MAIN = rect(-22.8, 22.8, 1.2, 14.6), MID = rect(-8.75, 8.75, 0, 11.8), BACK = rect(-12.4, 12.9, 11, 20), HALL = rect(-8.8, 9.7, 18, 49);

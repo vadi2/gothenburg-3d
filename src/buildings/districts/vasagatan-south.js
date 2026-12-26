@@ -19,10 +19,10 @@ export const LOOKS = {
   schYellowPink: light(YELLOW, 5, BROWN, { yard: '#cfc09a' }),
   // The same block towards Aschebergsgatan and Vasaplatsen.
   schCorner: light(CREAM, 5, GREEN, { ...foot('#b5b0a4'), ...mansard(GREEN, GREEN, 2.6), yard: '#d3c493', towers: [[160.6, -963.4, 2.2, 'swept', 0.8, 0, GREEN]] }),
-  schPeach: light(CREAM, 5, '#b98a72'),
-  schRedLofts: light(CREAM, 5, RED, { art: [dormers(E, RED, 3.4)] }),
+  schPeach: light('#c9b79c', 5, '#b98a72'),
+  schRedLofts: light(WHITE, 5, RED, { art: [dormers(E, RED, 3.4)] }),
   schBrownEast: light(CREAM, 5, BROWN, { yard: '#d8c98e' }),
-  schDarkEast: light(CREAM, 5, SLATE),
+  schDarkEast: light('#d0c49c', 5, SLATE),
   schPaleEast: light(CREAM, 5, PALE, { towers: [[201, -1100, 2, 'cone', 0.8, 0, PALE]] }),
   // The west side: stone below, red brick in upright fields above at the corner of Vasagatan; then white, then yellow. Behind them the houses towards Viktoriagatan.
   schStripes: brick('#a0543c', 5, RED, { seed: 101, ...foot(STONEY, 0, 7.6), yard: YARD, cap: '#a99f8a' }),
@@ -53,6 +53,16 @@ export const LOOKS = {
 
 // A point inside each house (metres east and north), its look, its height to the eaves in metres; 2: sure.
 const HOUSES = [
+  // East of the square, from Vasagatan south; then the same block towards Aschebergsgatan.
+  [122, -996, 'schWhitePalace', 19.4, 2], [127, -1018, 'schCreamRed', 18.5, 2], [125, -1032, 'schWhiteRed', 17.7, 2], [132, -1053, 'schWhiteBrown', 17.1, 2], [138, -1073, 'schYellowDark', 17.2, 2], [151, -1087, 'schYellowViolet', 16.6, 2], [157, -1108, 'schYellowPink', 16.6, 2],
+  [155, -985, 'schCorner', 20.9, 2], [158, -1005, 'schPeach', 19.1, 2], [170, -1019, 'schRedLofts', 18.7, 2], [166, -1034, 'schBrownEast', 18.4, 2], [179, -1047, 'schBrownEast', 18.4, 2], [175, -1063, 'schDarkEast', 18.2, 2], [187, -1076, 'schDarkEast', 18, 2], [187, -1098, 'schPaleEast', 18, 2],
+  // West of it, from Vasagatan south; two wings in the yard; then Viktoriagatan.
+  [7, -1031, 'schStripes', 19.7, 2], [13, -1060, 'schWhiteTile', 20.6, 2], [27, -1079, 'schYellowTile', 20.9, 2], [19, -1100, 'schOchreGrey', 21.2, 2], [-5, -1064, 'schWhiteTile', 16.1, 2], [-13, -1067, 'schPaleFlat', 16, 2], [-20, -1033, 'schRedNorth', 16.9, 2],
+  [-41, -1046, 'schPaleWest', 18.1, 2], [-34, -1071, 'schPaleFlat', 17.7, 2], [-34, -1095, 'schRedWest', 16.6, 2], [-28, -1110, 'schRedWest', 16.5, 2], [-15, -1127, 'schGreyWest', 17.3, 2], [-15, -1144, 'schBrownWest', 19, 2], [-7, -1161, 'schRedCorner', 21.3, 2],
+  // North of Vasagatan.
+  [-12, -970, 'schYellowStone', 15.3, 2], [-26, -930, 'schPinkRed', 14.8, 2], [-12, -949, 'schRedMiddle', 16.3, 2], [-23, -975, 'schRedMiddle', 15.6, 2], [-46, -979, 'schGreyMiddle', 15.8, 2], [-60, -986, 'schPinkRoof', 15.8, 2],
+  // South of Engelbrektsgatan.
+  [83, -1173, 'schRedSouth', 17.4, 2], [99, -1173, 'schBlueSouth', 16, 2], [109, -1175, 'schGreenSouth', 15.7, 2], [129, -1161, 'schRedSouth', 17.6, 2], [132, -1189, 'schBlueEdge', 15.1, 2], [172, -1160, 'schOrangeLong', 16.3, 2], [198, -1141, 'schRoofMix', 21.4, 2], [213, -1159, 'schRedSouth', 19.6, 2], [212, -1179, 'schRedSouth', 18.8, 2],
 ];
 
 export const settle = (buildings) => settlePostwar(buildings, HOUSES);

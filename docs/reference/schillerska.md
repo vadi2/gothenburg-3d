@@ -19,4 +19,4 @@ Walls round the square from a panorama of all fronts and seven street views (s);
 | East side of the square, from Vasagatan (122,996) to Engelbrektsgatan (157,1108) | White palace under a pale mansard with round dormers; cream, white and white under red and brown sheet; then yellow | Which of the two last is the paler yellow |
 | West side, from Vasagatan (7,1031) to (19,1100) | Stone below and red brick in upright fields above at the corner; white; yellow; ochre | The corner's front towards Vasagatan is as the one towards the square |
 | (-12,970), north of Vasagatan | Yellow stone with heavy hoods over a grey cellar, beside it pink, then white (s) | |
-| All other houses: Viktoriagatan, Aschebergsgatan, south of Engelbrektsgatan | Roofs (o) | **Colour of the street fronts**: cream or white, as most of the street has it |
+| All other houses: Viktoriagatan, Aschebergsgatan, south of Engelbrektsgatan | Roofs (o) | **Colour of the street fronts**: cream, white or pale yellow in turn, as most of the street has it. Their eaves are measured (h) |
