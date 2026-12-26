@@ -30,7 +30,13 @@ const EYARD = M([-827.1, 1268.1], [-814.4, 1330.1]), ESOUTH = M([-812.7, 1333.9]
 // Stairs of the two long wings (distance along STREET and EYARD), and the shops between those of the western one: [middle, half the way between its two windows].
 const STAIRS = [3.8, 20.5, 37.4, 54.3], EAST_STAIRS = [2.6, 17, 33.9, 50.6], SHOPS = [8.3, 16, 25, 32.9, 41.9, 49.8, 58.8], GLASS = 2.35, HEAD = 10.9;
 
-export default [{ name: 'Linnégatan, the house of 1968', at: [-820, 1285], origin: O, heading: 0, sea: 2, door: at(STREET, STAIRS[1], 0.6), fine: true, build, open: true, unplanted: true, solids: [A, B], shops: SHOPS.map((t) => counter(STREET, [t - GLASS, t + GLASS], t, HEAD, LOW)) }];
+// Before the house: a planted bed (solid, so that no bicycles are parked in it), and the hedges of the cafés' two places towards the street and between them (their tables: src/yards/linnegatan-cafes.js).
+const hedge = (a, b, h, wide, kind = 'hedge') => { const [x0, z0] = L(...a), [x1, z1] = L(...b); return { x: (x0 + x1) / 2, z: (z0 + z1) / 2, rot: Math.atan2(x1 - x0, z1 - z0), len: Math.hypot(x1 - x0, z1 - z0), kind, luck: 0.3, h, wide }; };
+const BED = [[-880.5, 1294], [-875.9, 1293.1], [-875.4, 1300.8], [-879.2, 1301.6]].map((q) => L(...q));
+const HEDGES = [hedge([-874.6, 1323], [-872.3, 1334.2], 1.1, 0.9), hedge([-874.4, 1321.9], [-869.8, 1321], 1.4, 0.9), hedge([-870.3, 1339.2], [-868.8, 1346], 1, 0.9), hedge([-870, 1337.9], [-866.6, 1337.2], 1.4, 0.8),
+  hedge([-879.8, 1294.2], [-878.4, 1301], 0.5, 1.8, 'shrubs'), hedge([-877.5, 1294], [-876.4, 1300.6], 0.8, 1.6, 'shrubs')];
+
+export default [{ name: 'Linnégatan, the house of 1968', at: [-820, 1285], origin: O, heading: 0, sea: 2, door: at(STREET, STAIRS[1], 0.6), fine: true, build, open: true, unplanted: true, solids: [A, B, BED], hedges: HEDGES, shops: SHOPS.map((t) => counter(STREET, [t - GLASS, t + GLASS], t, HEAD, LOW)) }];
 
 function build(p, f, drop) {
   const o = { frame: SASH, bar: SASH, bars: [1, 0], fw: 0.045, out: 0.015, depth: 0.12, lit: 0.42 }, ground = (e, t, d = 0.5) => p.ground(...at(e, t, d));
@@ -58,11 +64,11 @@ function build(p, f, drop) {
   }
   // Linnégatan: a canopy of copper over shops and doors, granite between the panes.
   const F = front(f, STREET), top = CANOPY - 0.45;
-  for (const e of [LOWS[0], STREET, SOUTH]) ledge(f, e, CANOPY - 0.22, CANOPY, e === SOUTH ? 0.25 : 1.1, COPPER);
+  for (const e of [LOWS[0], STREET, SOUTH]) ledge(f, e, ...(e === SOUTH ? [14.25, 14.47, 2] : [CANOPY - 0.22, CANOPY, 1.1]), COPPER); // the southern one lies a storey higher in the base map
   for (const t of SHOPS) { for (const s of [-GLASS, GLASS]) { const y = ground(STREET, t + s) + 0.4; F.window(t + s, y, 3, HEAD - y, { frame: SHOP, bar: SHOP, bars: [1, 0], fw: 0.09, out: 0.02, depth: 0.12, lit: 0.9 }); } door(p, F, t, 1.1, HEAD, { frame: SHOP, glass: SHOP, bar: SHOP, fw: 0.08 }); }
-  for (const t of STAIRS) door(p, F, t, 1.5, Math.min(top, ground(STREET, t) + 3), { frame: SHOP, fw: 0.12 });
+  for (const t of STAIRS) door(p, F, t, 1.5, Math.min(top, ground(STREET, t) + 3), { frame: SHOP, glass: SHOP, bar: SHOP, fw: 0.12 });
   // The doors of the eastern wing, each under a small roof of its own.
-  for (const [e, u] of doors) { const g = ground(e, u); door(p, front(f, e), u, 1.5, g + 2.3, { frame: SHOP, fw: 0.1 }); f.block(...at(e, u), ...e.n, 2.6, g + 2.55, g + 2.75, 1.1, BEIGE); }
+  for (const [e, u] of doors) { const g = ground(e, u); door(p, front(f, e), u, 1.5, g + 2.3, { frame: SHOP, glass: SHOP, bar: SHOP, fw: 0.1 }); f.block(...at(e, u), ...e.n, 2.6, g + 2.55, g + 2.75, 1.1, BEIGE); }
 }
 const along = (e, q) => ((q[0] - e.a[0]) * (e.b[0] - e.a[0]) + (q[1] - e.a[1]) * (e.b[1] - e.a[1])) / e.len;
 
@@ -92,7 +98,7 @@ function roof(f, { eave, up, ridge, band, top, sides }) {
         f.quad(SCREEN, V(back.a, eave), V(back.b, eave), V(back.b, y1), V(back.a, y1), N); ledge(f, back, y1 - 0.02, y1 + 0.14, 0.35, band);
         for (const m of spread(0, back.len, Math.max(1, Math.round(back.len / 3)))) f.window(...at(back, m), ...back.n, eave + 0.1, 1.9, 2.1, { frame: SASH, bar: SASH, bars: [1, 0], fw: 0.07, out: 0.02, depth: 0, lit: 0.42 });
         const rim = (q0, q1) => { const r = edge(q0, q1); f.block(...at(r, r.len / 2), ...r.n, r.len, eave, eave + 0.95, 0.1, band); f.block(...at(r, r.len / 2), -r.n[0], -r.n[1], r.len, eave, eave + 0.95, 0.02, band); }; rim(P, Q);
-        const half = at(e, (c + d) / 2), g = foot(half), scr = edge(half, g); for (const z of [1, -1]) f.quad(SCREEN, V(half, eave), V(g, eave), V(g, eave + 1.9), V(half, eave + 1.9), [scr.n[0] * z, 0, scr.n[1] * z]);
+        const half = at(e, (c + d) / 2), g = foot(half), scr = edge(half, g); for (const z of [1, -1]) f.quad(SCREEN, V(half, eave), V(g, eave), V(g, eave + 1.9), V(half, eave + 0.95), [scr.n[0] * z, 0, scr.n[1] * z]);
         t = d; if (e.len - d > 0.05) cheek(at(e, d), -1);
       }
       if (e.len - t > 0.05) slope(e, t, e.len);
