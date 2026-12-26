@@ -48,6 +48,7 @@ const BUILT = [
   [-5005, 2500, -4500, 2950], [-4766, 2930, -4500, 3130], // nya-varvet.json
   [-5001, 4180, -4500, 5160], // pavelund.json
   [-4990, 2950, -4955, 2970], [-4985, 3040, -4960, 3060], [-4995, 3945, -4950, 4055], [-4866, 3928, -4860, 3934], // hagen-edge.json, and a garage of hagen-west.json
+  [-5005, -1000, -4500, 300], // biskopsgarden-west.json
   [-4500, -3200, -2600, 700], [-4000, 4480, -1480, 4860],
   [-1920, -2999, -1335, -2712], [-1335, -3004, -1002, -2642], // north of Gulmårevägen, and the works by Tuvevägen
   [3700, 200, 4760, 2500]]; // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...

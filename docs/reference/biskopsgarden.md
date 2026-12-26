@@ -33,3 +33,26 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 - Walls that show in no photo from above have the colour of those that do; that some are brick is judged by the colour alone. No photo from the street was at hand: Wikimedia Commons answered 429.
 - 162 heights are guesses by size (sheds 2.5 m).
 - The balconies' colour and the storeys of the ground floors.
+
+## The western end, x -5005 to -4500, z -1000 to 300
+
+404 houses since 26 December (`pipeline/biskopsgarden-west.json`, `src/buildings/districts/biskopsgarden-west.js`): outlines of the city's survey, heights measured in its base map, roofs in the colour
+of the aerial photo of 2025. West of x -5008 the ground of the game ends; there the plain boxes are still drawn.
+
+Walls and balconies were read off the photos and texts of two reports, used only to look at: "PM Kulturmiljö Biskopsgården" (Göteborgs Stad, 2020) and "Kulturkonsekvensanalys Biskopsgården"
+(Göteborgs stadsmuseum, 2019).
+
+| Where (x, z) | Seen |
+| --- | --- |
+| Erik Väderhatts gata (-4926,-450 to -4741,-766) | rows of homes 5.5 m wide, two floors, brick with fields of boards, by now each in its owner's colours; tiles from orange to brown; pairs of garages on the northern side |
+| Five towers on Blåsvädersgatan (-4584,-880 to -4548,-707) | about eight floors, by Lund & Valentin: half the plates pale, half ochre, glazed balconies; two have a white roof |
+| Two (-4686,-921; -4637,-910) | cream, by Klang |
+| Eleven towers (-4514,-591 to -4642,-388) | white, eight to eleven floors, dark blue balconies in stacks, almost flat roofs of green sheet (drawn flat) |
+| Three slabs by the school (-4632,-664; -4694,-877; -4607,-783) | red brick with black balconies; yellow brick under red-orange tiles; the third has brown tiles |
+| Helge Zimdahls gata (-4789,-408 to -4507,-310) | point blocks of four floors in blue plaster under hipped grey roofs, slabs of three floors under low roofs between them |
+| East of the towers (-4600..-4505, -460..-325) | houses of two homes under pink-brown tiles, a flat-roofed garage at the end of each |
+| (-4718,-567) | one storey under black felt, by the roundabout |
+| (-4875,60) and round it | works, shops and halls with flat roofs |
+
+Guessed: which slabs of the horseshoe are red brick and which are white (inner and outer row here), the yellow brick of the bent slab at (-4607,-783) and of the houses of two homes, the colours of each single home on Erik Väderhatts gata,
+the balconies' side on the horseshoe, and every wall of the works in the south.
