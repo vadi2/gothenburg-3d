@@ -382,8 +382,9 @@ vec3 drawn(vec3 c) {
     vec2 d = (abs(fract(vec2(x, p.y / FACING.y)) - 0.5) * FACING - 0.5 * FACING + 0.0045) / max(px, vec2(0.002)); // into the joint
     vec2 line = min(clamp(0.5 + d, 0.0, 1.0), 0.009 / max(px, vec2(0.002))); // never more than its share of the pixel
     float joint = mix(0.18, max(line.x, line.y), near);
-    vec3 pale = min(vec3(1.0), c / 0.15), mortar = c * 0.6 + pale * vec3(0.21, 0.24, 0.22); // dark where the wall is dark or dirty
-    c = c * vec3(1.05, 1.02, 1.01) - pale * vec3(0.045, 0.052, 0.047); // so that the joints do not make the whole wall paler
+    float pale = clamp(dot(c, vec3(0.3, 0.59, 0.11)) / 0.15, 0.0, 1.0);
+    vec3 mortar = max(c, 0.0) * 0.6 + pale * vec3(0.21, 0.24, 0.22); // dark where the wall is dark or dirty
+    c = max(c * vec3(1.05, 1.02, 1.01) - pale * vec3(0.045, 0.052, 0.047), 0.0); // so that the joints do not make the whole wall paler
     c *= mix(four * (1.0 + batch * vec3(0.34, 0.42, 0.42) * (1.0 - smoothstep(0.1, 0.35, px.y))), one * (1.0 + 0.3 * batch) * (1.0 + 0.24 * (sNoise(p * 34.0) - 0.5)), near);
     return mix(c, mortar, joint);
   }
