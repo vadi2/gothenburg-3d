@@ -102,7 +102,15 @@ const LEVEL = [[328, -3484]]; // flat roofs
 export const PANELS = ROOFS.filter((r) => r[3]).map(([x, z, , solar]) => [x, z, solar]);
 
 /** The parking decks: x, z and the height of the floor, m, as in the base map, for their cars stand on them; also for tests/solar-panels.mjs. */
-export const FLOORS = BACKA_DECKS.map(({ ring, floor }) => [...boxMiddle(ring.flatMap(([x, z]) => [x * 10, -z * 10])), floor]);
+export const floorsOf = (decks) => decks.map(({ ring, floor }) => [...boxMiddle(ring.flatMap(([x, z]) => [x * 10, -z * 10])), floor]);
+export const FLOORS = floorsOf(BACKA_DECKS);
+/** Each deck stands with its floor at that height, whatever the ground does: so its roof is where its cars are. */
+export function pinDecks(buildings, floors) {
+  for (const place of floors) {
+    const deck = buildings.find((b) => b.c === 'parking' && houseAt([place], b.r[0]));
+    if (deck) Object.assign(deck, { floor: place[2], exact: 1 });
+  }
+}
 
 /** Bällskär's pairs of houses and their stores, told by their size: the name of the look, or undefined. */
 function ballskarLook(b) {
@@ -116,10 +124,7 @@ function ballskarLook(b) {
 
 export function settle(buildings) {
   let placed = settleHouses(buildings, HOUSES, LOOKS);
-  for (const place of FLOORS) {
-    const deck = buildings.find((b) => b.c === 'parking' && houseAt([place], b.r[0]));
-    if (deck) Object.assign(deck, { floor: place[2], exact: 1 });
-  }
+  pinDecks(buildings, FLOORS);
   for (const b of buildings) {
     if (b.look) continue;
     const [x, z] = boxMiddle(b.r[0]);

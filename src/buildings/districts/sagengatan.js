@@ -2,7 +2,8 @@
 // Outlines and heights: pipeline/far_houses.py, area "sagengatan". Roofs, solar cells and, as the city's aerial photo of 2025 looks at them from the south-east, the walls on that side are read off it;
 // what Sägengatan is made of is from the city museum's Moderna Göteborg, volume 3, the church after photos of it. docs/reference/brunnsbo.md says what is measured and what is a guess.
 import { CHURCH, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
-import { DECK, E, NURSERY, PLASTER, POINT, ROW, S, SHEET, STORE, W, WHITE, WHITES, slab } from './backa.js';
+import { DECK, E, NURSERY, PLASTER, POINT, ROW, S, SHEET, STORE, W, WHITE, WHITES, floorsOf, pinDecks, slab } from './backa.js';
+import { SAGEN_DECKS } from '../../yards/sagengatan-yards.js';
 import { settleVillas } from './brunnsbo-hills.js';
 import { nameLooks, settleHouses } from './settle.js';
 
@@ -93,8 +94,12 @@ const ROOFS = [
 /** The panels alone, for tests/solar-panels.mjs. */
 export const PANELS = ROOFS.filter((r) => r[3]).map(([x, z, , solar]) => [x, z, solar]);
 
+/** The parking decks, as in backa.js. */
+export const FLOORS = floorsOf(SAGEN_DECKS);
+
 export function settle(buildings) {
   const placed = settleHouses(buildings, HOUSES, LOOKS);
+  pinDecks(buildings, FLOORS);
   settleVillas(buildings, [0, -4500, 1003, -3950], ROOFS);
   return placed;
 }
