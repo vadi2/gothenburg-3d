@@ -1,4 +1,4 @@
-// Grinnekullen in the north of Tuve, beyond the city's own streets, from pipeline/far/grinnekullen.json (T73): twelve slabs at Arvesgärde (1964), four newer point blocks at Glöstorps Röseväg, homes of one storey
+// Grinnekullen in the north of Tuve, beyond the city's own streets, from pipeline/far/grinnekullen.json (T73): twelve slabs at Arvesgärde (1964), five newer point blocks at Glöstorps Röseväg, homes of one storey
 // round small courts at Hinnebäcksgatan, long terraces of two storeys at Grinnekullegatan (1972), and Tuve Ishall. Outlines and eaves are the city's survey, roofs and what stands on them its aerial photo of 2025.
 // No photo from the street was found: walls, doors and windows are guesses by the kind of house. docs/reference/grinnekullen.md. x east and z south, m.
 import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
@@ -23,14 +23,12 @@ const SLABS = [
   [[-2732.3, -4907.7], [-2753.2, -4856], [-2767.9, -4861.9], RED], [[-2719.5, -4858.5], [-2698.6, -4912.1], [-2683.4, -4906.1], TAN], [[-2668.6, -4855.6], [-2647.8, -4909.3], [-2632.5, -4903.4], TAN],
 ];
 /** The look of a slab whose tiled roof stands back behind a flat rim, from three corners as for `crown`. */
-export const tiledSlab = ([a, b, c, skin]) => slab([crown(a, b, c, skin)]);
-const slab = (works) => ({ style: LAMELLA, walls: ['#d8cdb4'], plain: 1, roof: 'flat', cap: '#dfe3df', rim: 0.08, board: 0.3, deck: ['#d3d9d4'], stack: 0, noPlant: 1, balcony: { cols: ['#e4e6e2'], every: 2, from: 1, min: 40 }, works });
-const point = { style: MODERN, walls: ['#e4e5e1'], roof: 'flat', cap: '#eceeec', deck: ['#5d6870'], stack: 0, noPlant: 1, fresh: 1 };
+export const tiledSlab = ([a, b, c, skin]) => ({ style: LAMELLA, walls: ['#d8cdb4'], plain: 1, roof: 'flat', cap: '#dfe3df', rim: 0.08, board: 0.3, deck: ['#d3d9d4'], stack: 0, noPlant: 1, balcony: { cols: ['#e4e6e2'], every: 2, from: 1, min: 40 }, works: [crown(a, b, c, skin)] });
 
 export const LOOKS = {
   ...Object.fromEntries(SLABS.map((s, i) => [`grinneSlab${i}`, tiledSlab(s)])),
   ...Object.fromEntries(COURTS.map(([, , works], i) => [`grinneCourt${i}`, { style: LAMELLA, walls: ['#8f6a55'], brick: 1, plain: 1, hall: 1, roof: 'flat', cap: '#4f575c', rim: 0.08, board: 0.35, deck: ['#5b6970'], stack: 0, noPlant: 1, works }])),
-  grinnePoint: point,
+  grinnePoint: { style: MODERN, walls: ['#e4e5e1'], roof: 'flat', cap: '#eceeec', deck: ['#5d6870'], stack: 0, noPlant: 1, fresh: 1 },
   grinneRowA: { style: WOOD, walls: ['#b9b3a4'], plain: 1, roof: 'gabled', pitch: 0.09, sheet: '#64727a', stack: 0 },
   grinneRowB: { style: WOOD, walls: ['#a3563f'], plain: 1, roof: 'gabled', pitch: 0.09, sheet: '#5e6c74', stack: 0 },
   grinneShed: { style: WOOD, walls: ['#8b7a66'], blind: 1, roof: 'flat', cap: '#566067', board: 0.2, deck: ['#69747a'], stack: 0, noPlant: 1 },

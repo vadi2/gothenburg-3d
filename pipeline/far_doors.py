@@ -112,9 +112,9 @@ def main(raw, data, place):
     hedges = shapely.STRtree([shapely.LineString(np.cumsum(np.reshape(h, (-1, 2)), axis=0) * hedges["unit"] * [1, -1]).buffer(0.4) for h in hedges["hedges"]])
     doors, paths = [], []
     for k, (b, home) in enumerate(houses):
-        if b.get("c") not in HOMES or b["h"] <= LOWEST or home.area < LEAST or home.geom_type != "Polygon" or not area.contains(home.centroid):
+        if b.get("c") not in HOMES or b["h"] <= LOWEST or home.geom_type != "Polygon" or not area.contains(home.centroid):
             continue
-        if b["c"] == "terrace" and home.area < PART:
+        if home.area < (PART if b["c"] == "terrace" else LEAST):
             continue
         sides = home.minimum_rotated_rectangle.exterior.coords
         n = max(1, round(max(math.dist(p, q) for p, q in zip(sides, sides[1:])) / HOME)) if b["c"] == "terrace" and home.area > ROW else 1
