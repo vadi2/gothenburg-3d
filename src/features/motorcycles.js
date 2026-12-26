@@ -75,7 +75,7 @@ export default {
       });
       yield;
       const color = new THREE.Color(), materials = bikeMaterials(ctx.quality, ctx.materials), made = [];
-      for (const m of new Set(Object.values(materials))) clearLens(m); // the chase camera goes through what is in ctx.posts
+      for (const m of new Set(Object.values(materials))) clearLens(m, { gone: 0.8, half: [HALF.wide, HALF.long] }); // the chase camera goes through what is in ctx.posts
       ctx.sky?.reflect?.(Object.values(materials));
       for (const kind of KINDS) {
         const own = bikes.filter((b) => b.kind === kind);
