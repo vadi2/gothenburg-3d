@@ -10,6 +10,7 @@ import json, pathlib, subprocess, sys, tempfile
 import numpy as np
 import pyarrow.parquet as pq
 import shapely
+import shapely.ops
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
@@ -46,10 +47,20 @@ def streets(source, area):
     return [g.buffer(garden_paving.WIDTH[c], cap_style="flat") for c, g in found if c in garden_paving.WIDTH]
 
 
-def off_kerbs(piece, beside):
-    """A piece of paving without what lies along a street that the game does not draw: the real street is wider than WIDTH, and its edge alone would lie there as a strip in the grass. A drive only crosses that ground, so it stays."""
-    strips = [g for g in shapely.get_parts(piece.intersection(beside)) if g.length / 2 > KERB[1]]
-    return shapely.get_parts(piece.difference(shapely.union_all(strips)).buffer(-0.4, join_style=2).buffer(0.4, join_style=2)) if strips else [piece]
+def off_kerbs(piece, street):
+    """A piece of paving without what lies along a street that the game does not draw: the real street is wider than WIDTH, and its edge alone would lie there as a strip in the grass. Where paving goes on behind, up to KERB[1] wide, its way to the street stays, at its own width."""
+    tidy = lambda g: g.buffer(-0.4, join_style=2).buffer(0.4, join_style=2)
+    beside = street.buffer(KERB[0])
+    strips = shapely.union_all([g for g in shapely.get_parts(piece.intersection(beside)) if g.length / 2 > KERB[1]])
+    if strips.is_empty:
+        return [piece]
+    behind, ways = [g for g in shapely.get_parts(tidy(piece.difference(strips))) if g.area > 3], []
+    for g in behind:
+        for edge in shapely.get_parts(shapely.line_merge(g.boundary.intersection(beside.buffer(0.05)))):
+            if 1.5 < edge.length < KERB[1]:
+                ends = [shapely.Point(c) for c in (edge.coords[0], edge.coords[-1])]
+                ways.append(shapely.MultiPoint([*ends, *(shapely.ops.nearest_points(street, p)[0] for p in ends)]).convex_hull.buffer(0.05).intersection(piece))
+    return shapely.get_parts(shapely.union_all([*behind, *ways]))
 
 
 def rest(piece, taken):
@@ -78,7 +89,7 @@ def main(raw, data, *places):
         garden_paving.DISTRICTS, garden_paving.PART, garden_paving.BARE = [place], {}, asked.get("bare") or [(0, 0)]
         mapped = streets(raw / f"streets-{place}.parquet", area)
         there_too = shapely.union_all(drawn(data)).buffer(3)
-        beside = shapely.union_all([g for g in mapped if g.intersection(there_too).area < g.area / 2]).buffer(KERB[0])
+        undrawn = shapely.union_all([g for g in mapped if g.intersection(there_too).area < g.area / 2])
         garden_paving.ribbons = lambda out: drawn(out) + mapped
         with tempfile.TemporaryDirectory() as folder:  # the same layers, but with the houses out there
             there = pathlib.Path(folder)
@@ -90,7 +101,7 @@ def main(raw, data, *places):
         ring = lambda c: [[round(x, 1), round(-y, 1)] for x, y in list(c.coords)[:-1]]
         points = lambda r: np.array(r).reshape(-1, 2) / 10
         there_already = laid(place)
-        pieces = [(kind, p) for kind, outer, *holes in paved for q in off_kerbs(shapely.Polygon(points(outer), [points(h) for h in holes]), beside) for p in rest(q, there_already)]
+        pieces = [(kind, p) for kind, outer, *holes in paved for q in off_kerbs(shapely.Polygon(points(outer), [points(h) for h in holes]), undrawn) for p in rest(q, there_already)]
         street, colour, spots = asked.get("street", STREET), asked.get("slabs", SLABS), shapely.MultiPoint([(x, -z) for x, z in asked.get("asphalt", [])])
         black = [kind == 0 or p.area > street or p.intersects(spots) for kind, p in pieces]
         asphalt, slabs = [p for (_, p), b in zip(pieces, black) if b], [p for (_, p), b in zip(pieces, black) if not b]
