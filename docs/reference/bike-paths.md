@@ -158,3 +158,6 @@ the deck kept its full thickness of 14 to 19 cm above the ground up to its last 
 bridge rested on a smoothed ground, up to 13 cm off the real one; and the deck went on as a level floor for 2 to 3 m past its end, over
 ground that falls away.
 - **Rondo, Liseberg's northern entrance (1520, 1107)**, aerial photos of 2023 and 2025 (CC0) and the base map: bikes pass on the pavement of Örgrytevägen, before the hedge. Along the hall lies planting 2 to 4 m deep, with a stair at (1516, 1110) as the only way through; OpenStreetMap draws the cycle path there.
+- **Streets over the path beside them** (26 December). `pipeline/street_widths.py` gives a street the same width to both sides of its middle, and only knows kerbs with the code of a carriageway's edge. So 162 pieces of street,
+  16 km, lay 0.3 to 3 m over the cycle path beside them. `pipeline/kerbs_by_paths.py` puts the kerb on that side where the city measured it, islands, yards and lines without a code counted too; in Mölndal, which the city did not
+  measure, where the path begins. 85 pieces, 10 km, are repaired, among them Linnégatan, Munkedalsgatan, Guldhedsgatan, Aschebergsgatan and Krokslätts Parkgata; compared with the city's aerial photo of 2025 for the 40 largest inside its area.
