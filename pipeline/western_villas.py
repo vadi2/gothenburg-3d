@@ -7,6 +7,7 @@ A NEW PLACE, from start to end (RAW_DIR: the same folder every time, it keeps wh
  4. pipeline/far_houses.py RAW_DIR public/data lists              puts the lists into public/data/far-houses.json. What is no longer in a list goes.
  5. src/yards/far/<place>.js: export const BUILT = [the same boxes], HEDGED = BUILT; without it the plain boxes of the horizon stay, and the hedges that were made up. What stands across the edge and is still a box: ACROSS there; a second box for a real house: GONE. tests/far-houses.mjs names them.
     Then pipeline/far_hedges.py RAW_DIR public/data: the real hedges, from the city's survey, of all places together. Again after 4, for they stop at houses.
+    Then pipeline/far_trees.py RAW_DIR public/data: it puts trees that now stand in a hedge or a house beside it (tests/far-trees.mjs).
  6. LOOK, in the game from the air and against the photo (RAW_DIR/west), roof by roof. About one villa in four has the wrong roof: most often hips and wings taken for a plain ridge, and flat ones for gables. Put what you see into "seen":
     [x, z of the middle, class, words], words as in src/buildings/gables.js or "flat"; classes as in classify.js (detached, terrace, apartments, garage, annexe, school, retail, ...). Then 2 to 4 again. Rows of homes: "homes", see SEEN; courts: "cut", see CUT.
     Look too for houses that float or sink (their ground: farGround in src/features/eastern-estates.js), for a school or a block taken for a villa, and for new houses that the survey does not have yet.
