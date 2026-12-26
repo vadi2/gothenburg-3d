@@ -40,6 +40,15 @@ SOIL = 0.034  # of the light more red than blue, over 1.75 m: asphalt and concre
 CLOSE, DRAWN = 3.5, 0.4  # m: a gap between houses twice as wide is no way for a street; so much of the outline of one must be edges in the survey, not walls
 LANE = 8  # m: a face of the survey no wider is a street or a path however rough
 CUT = 100  # m: pieces are cut along this grid, for a street with all of its drives is one piece of a kilometre with a hundred holes
+# Asphalt in any case, x and z: under the boats laid up on it (boat_yards.py) the photo shows their shade, and between them what looks like grass.
+YARDS = [
+    # Hinsholmskilen: the yard, and the road along the water with the rows on both of its sides
+    [(-6430, 4622), (-6400, 4619), (-6385, 4615), (-6320, 4613), (-6298, 4611), (-6290, 4629), (-6268, 4629), (-6262, 4640), (-6249, 4642), (-6247, 4700), (-6246, 4760), (-6243, 4800),
+     (-6240, 4850), (-6246, 4858), (-6300, 4869), (-6350, 4883), (-6352, 4902), (-6402, 4920), (-6397, 4950), (-6430, 4966), (-6470, 4966), (-6490, 4966), (-6510, 4977), (-6543, 4985), (-6550, 4991),
+     (-6566, 4998), (-6580, 5008), (-6600, 5024), (-6615, 5040), (-6646, 5060), (-6652, 5074), (-6674, 5091), (-6690, 5105), (-6701, 5125), (-6714, 5143), (-6730, 5168), (-6737, 5190), (-6751, 5210),
+     (-6768, 5206), (-6758, 5183), (-6744, 5158), (-6713, 5116), (-6688, 5086), (-6638, 5040), (-6598, 5006), (-6568, 4980), (-6545, 4966), (-6518, 4952), (-6498, 4942), (-6473, 4925), (-6445, 4907),
+     (-6432, 4893), (-6420, 4882), (-6406, 4870), (-6395, 4850), (-6388, 4836), (-6381, 4820), (-6378, 4790), (-6375, 4750), (-6374, 4720), (-6379, 4700), (-6384, 4690), (-6391, 4675), (-6401, 4655), (-6411, 4640), (-6418, 4630)],
+]
 DRIVE = 18  # m: no drive is longer that nobody sees
 
 
@@ -249,6 +258,7 @@ def read(raw, data, boxes, year, rows, others):
             for out, shape in zip(kinds, paved(photo, tuple(map(round, wide.bounds)), e, f, shapely.union_all(h))):
                 out.append(shape.intersection(square))
     asphalt, slabs = (shapely.union_all(k, grid_size=0.01) for k in kinds)
+    asphalt = shapely.union_all([asphalt, *(shapely.Polygon([(x, -z) for x, z in yard]).intersection(area) for yard in YARDS)], grid_size=0.01)
     built = shapely.union_all([g for g in houses if g.intersects(area)])
     gates(rows, asphalt.union(slabs), built)
     asphalt = asphalt.union(drives(rows, asphalt.union(slabs), built).intersection(area)).difference(slabs).difference(built)
@@ -268,7 +278,7 @@ def main(raw, data, only=None):
         raise SystemExit(f"No place {only}")
     far_layers.main(data)  # no paving lies under a house of today
     before = []
-    for name, (boxes, *_, year, path) in everywhere.items():
+    for name, (boxes, *_, year, path, _) in everywhere.items():
         if only in (None, name):
             houses = json.loads(path.read_text())
             rows = read(raw, data, boxes, year, houses, before)
