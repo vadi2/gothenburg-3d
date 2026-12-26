@@ -94,6 +94,7 @@ import * as hogsbohojd from './hogsbohojd.js';
 import * as harlanda from './harlanda.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
+import * as mariaplan from './mariaplan.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
 import * as harasgatan from './harasgatan.js';
 import * as majornaForties from './majorna-forties.js';
@@ -259,6 +260,7 @@ import * as toltorpSouthEdge from './toltorp-south-edge.js';
 import * as toltorpFarVillas from './toltorp-far-villas.js';
 import * as toltorpWestDoors from './toltorp-west-doors.js';
 import * as toltorpEastRoofs from './toltorp-east-roofs.js';
+import * as toltorpReservoir from './toltorp-reservoir.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
@@ -313,6 +315,7 @@ const DISTRICTS = [
   gamlestaden,
   garda,
   graberget,
+  mariaplan,
   grimmered,
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
@@ -473,6 +476,7 @@ const DISTRICTS = [
   toltorpSouthEdge,
   toltorpFarVillas, // after those two: every house there that has no look yet
   toltorpWestDoors, // only doors
+  toltorpReservoir,
   toltorpEastRoofs,
   valhalla,
   parks,
