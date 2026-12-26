@@ -1,4 +1,4 @@
-"""Where a slope in the inner city is earth with grass and scrub, and where bare rock shows (T42). Writes soil.json: {soil, stone}, both [{r: rings}] in decimetres.
+"""Where a slope in the inner city is earth with grass and scrub, and where bare rock shows, or may (T42). Writes soil.json: {soil, stone}, both [{r: rings}] in decimetres.
 
 Usage: python3 -I pipeline/slope_soil.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs what inner_yards.py needs, and two minutes)
 Run after build_terrain.py, level_streets.py and inner_yards.py, whose photo and masks it uses. Running it twice changes nothing.
@@ -32,6 +32,8 @@ AT_WALL = 12          # m: nearer to a house its shade is the likelier reason
 STREET = 6            # m wide, where roads.json says nothing
 
 ROCKY = [shapely.Point(-1736, -1130).buffer(85),  # the hill under Masthuggskyrkan: rock with scrub over half of it (docs/reference/stigbergstorget.md)
+         shapely.Point(-1812, -862).buffer(70),   # the hill above Stigbergsliden (docs/reference/README.md: dark rock and wood)
+         shapely.Point(-241, 200).buffer(60),     # Kvarnberget: the house stands on bare rock (docs/reference/houses-by-address.md)
          shapely.box(-2022, -405, -1996, -285)]    # the cutting west of Kunskapsgatan, read off photos from the street: rock wherever it is not green
 
 
@@ -70,7 +72,7 @@ def main(raw, data):
     dm = lambda c: [int(v) for v in np.round(np.asarray(c.coords)[:-1] * 10).ravel()]
     items = lambda shapes: [{"r": [dm(g.exterior), *(dm(h) for h in g.interiors)]} for g in shapes]
     (data / "soil.json").write_text(json.dumps({"soil": items(soil), "stone": items(stone)}, separators=(",", ":")))
-    print(f"{len(stone)} places with bare rock, {sum(g.area for g in stone) / 1e4:.1f} ha")
+    print(f"{len(stone)} places with bare rock, or too dark to tell, {sum(g.area for g in stone) / 1e4:.1f} ha")
 
 
 if __name__ == "__main__":
