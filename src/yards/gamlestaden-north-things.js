@@ -1,5 +1,5 @@
 // What stands in the yards of Gamlestaden north of the old edge of the map: the stadium's wall and terraces, the cages of the ball courts, tables, goals, sheds and allotments; and the ground under some of it.
-// Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Heights are guesses, from shadows where there are any. far-yards-plan.js takes all of it in; the fences of steel mesh are in traced-fences.js (T74).
+// Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Heights are guesses, from shadows where there are any. far-yards-plan.js takes all of it in; fences, hedges and other walls are the survey's (pipeline/plot_edges.py, T74).
 
 import { CAGED } from './gamlestaden-north-yards.js';
 
@@ -124,12 +124,3 @@ export const GAMLESTADEN_MORE_PLAY = [
   ['tower', 2452.6, -2980.2, 0.2, 0.4, 1], ['nest', 2451, -2992.6, 0.3, 0.3, 1], ['swings', 2446.6, -2996.6, 1.5, 0.5, 3], ['tower', 2457.6, -2965.6, 0.1, 0.6, 0], ['sandpit', 2456, -2949.4, 0.1, 0.5, 1],
   ['swings', 2544.6, -2778.6, 0.3, 0.4, 3], ['tower', 2553.8, -2773, 0.4, 0.5, 1], ['bar', 2800.4, -3050.6, 0.1, 0.5, 1],
 ];
-
-/** Fences of steel mesh, decimetres, x east and y north: along the eastern edge of the schoolyard, west of the stadium, round the nursery's yard. */
-export const GAMLESTADEN_FENCES = {
-  wall: [], blocks: [], fence: [], railing: [], hedge: [], area: [22900, 25000, 29900, 25000, 29900, 32600, 22900, 32600], look: { tall: 0.6, luck: 0.2 },
-  steel: [
-    [27700, 28680, 27680, 28500, 27664, 28340, 27638, 28240, 27583, 28000, 27560, 27630, 27548, 27300, 27536, 27130], [27604, 30110, 27633, 29908, 27750, 29650, 27872, 29400],
-    [24508, 30030, 24550, 29910, 24572, 29838], [24579, 29808, 24586, 29775, 24630, 29735, 24652, 29680, 24650, 29616, 24610, 29540, 24624, 29448, 24520, 29406],
-  ],
-};

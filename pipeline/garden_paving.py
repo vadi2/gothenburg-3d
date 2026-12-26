@@ -96,9 +96,9 @@ def best(gain):
     return sums[k, end], a[k], b[k], int(np.argmin(along[k, :end + 1])), end + least
 
 
-def ribbons(out):
+def ribbons(out, path=2.5):
     """The streets beyond those of roads.json, which outskirts.js draws: the lines of outskirts.bin, see build_outskirts.py, as wide as they are drawn;
-    a path wider, for some are little streets in truth."""
+    a path wider, for some are little streets in truth: `path` m to either side."""
     data = gzip.decompress((out / "outskirts.bin").read_bytes())
     text, columns = data.split(b"\n", 1)
     head = json.loads(text)
@@ -108,7 +108,7 @@ def ribbons(out):
     zigzag = rest[[0, 2]] | rest[[1, 3]] << 8
     x, z = np.cumsum((zigzag >> 1).astype(np.int64) ^ -(zigzag & 1).astype(np.int64), 1) & 65535
     xy = np.c_[head["x0"] + x * head["unit"], -head["z0"] - z * head["unit"]]
-    return [shapely.LineString(p).buffer(2.5 if k == PATH else head["widths"][k] / 2, cap_style="flat") for k, p in zip(kinds, np.split(xy, np.cumsum(many)[:-1])) if k <= PATH and len(p) > 1]
+    return [shapely.LineString(p).buffer(path if k == PATH else head["widths"][k] / 2, cap_style="flat") for k, p in zip(kinds, np.split(xy, np.cumsum(many)[:-1])) if k <= PATH and len(p) > 1]
 
 
 def main(raw="data-raw", out="public/data", *names):

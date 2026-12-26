@@ -8,6 +8,7 @@ import shapely
 BEYOND = {
     "Torpa and Björkekärr, east of the outlines": (3901, 270, 4499, 1740),  # T67
     "North of Gulmårevägen": (-1725, 2690, -1470, 2990),  # T73
+    "Gamlestaden, north of the outlines": (2000, 2500, 3200, 3450),  # T74
     "West of Grimmered": (-4340, -4710, -4000, -3030),  # T70
 }
 
