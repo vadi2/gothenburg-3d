@@ -156,6 +156,28 @@ def hull(x, z, heading, size):
     return shapely.LineString([(x - dx, -z + dz), (x + dx, -z - dz)]).buffer(size * 0.14)
 
 
+def apart(found):
+    """Boats that would stand in each other, stern to stern in a double row, a little shorter both; None for one that finds no room."""
+    found, whole = [list(b) for b in found], [b[3] for b in found]
+    for _ in range(40):
+        hulls = [hull(*b[:4]) if b else shapely.Point() for b in found]
+        a, b = shapely.STRtree(hulls).query(hulls, "intersects")
+        pairs = [(i, j) for i, j in zip(a, b) if i < j]
+        if not pairs:
+            break
+        for i, j in pairs:
+            if not found[i] or not found[j]:
+                continue
+            if found[i][3] < 0.8 * whole[i] and found[j][3] < 0.8 * whole[j]:
+                found[min(i, j, key=lambda k: whole[k])] = None
+                continue
+            for k in (i, j):
+                found[k][3] = round(found[k][3] - 0.1, 1)
+    else:
+        raise SystemExit("Boats still stand in each other")
+    return [b for b in found if b]
+
+
 def main():
     photo = Photo(pathlib.Path(sys.argv[1]), 2025)
     found = [described(photo, *b) for row in ROWS for b in boats(photo, row)]
@@ -165,6 +187,7 @@ def main():
     for b in found:
         if not len(houses.query(hull(*b[:4]), "intersects")) and b[0] > DRAWN[0] + 4 and all(np.hypot(b[0] - o[0], b[1] - o[1]) > 1.7 for o in kept):
             kept.append(b)
+    kept = apart(kept)
     OUT.write_text("[\n" + ",\n".join(json.dumps(b) for b in kept) + "\n]\n")
     print(len(kept), "boats:", [sum(b[4] == k for b in kept) for k in range(3)], "open, covered, sailing")
     if len(sys.argv) > 2:

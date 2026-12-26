@@ -29,7 +29,7 @@ export default {
           const s = size / length;
           at.position.set(x, high(x, z), z);
           at.rotation.y = heading;
-          at.scale.set(s, 0.4 + 0.6 * s, s); // a longer boat is not as much higher
+          at.scale.set(m < 2 ? 0.9 * s : s, 0.4 + 0.6 * s, s); // small ones as slim as their rows are tight; a longer boat is not as much higher
           at.updateMatrix();
           mesh.setMatrixAt(i, at.matrix);
           mesh.setColorAt(i, tint.set(colour));
@@ -38,7 +38,7 @@ export default {
         mesh.castShadow = mesh.receiveShadow = true;
         group.add(mesh);
       });
-      ctx.posts.push({ kind: 'boat-yard', items: boats.map(([x, z, rot, size]) => ({ x, z, rot, size })), parts: ({ size }) => [[0, -0.42 * size, 0, 0.36 * size, 0.14 * size]] });
+      ctx.posts.push({ kind: 'boat-yard', items: boats.map(([x, z, rot, size]) => ({ x, z, rot, size })), parts: ({ size }) => [[0, -0.36 * size, 0, 0.36 * size, 0.14 * size]] });
       await add(group);
       ctx.stats.boatsOnLand = boats.length;
     }, { standard: true });

@@ -164,7 +164,8 @@ async function build(ctx, { add, pause: rest }) {
   const edges = await ctx.load('plot-edges').catch(() => ({})); // without it the hedges stay as they are made up
   const surveyed = surveyedGround(SURVEYED.map((name) => edges[name] ?? {})), unhedged = (x, z) => surveyed(x, z) || isClear(x, z);
   const nearby = (x, z) => inRealStreets(x, z) || out(x, z) < HEDGES_NEAR || byGardens(x, z);
-  const hedges = await plantHedges(ctx, data, nearby, unhedged, await outerClear(ctx, { ways: drawnWays(ctx, data), near: nearby, edges, gardens, parks }, pause), pause);
+  const planted = (x, z) => nearby(x, z) || hedgeTile(x, z) > 0;
+  const hedges = await plantHedges(ctx, data, planted, unhedged, await outerClear(ctx, { ways: drawnWays(ctx, data), near: planted, edges, gardens, parks }, pause), pause);
   const rows = hedgeRows(ctx.gardenHedges ?? []);
   ctx.besideHedges = (t) => stepAside(t, rows);
   [ctx.farLineAt, ctx.farLane] = await farLines(data, out, byHomes, pause, surveyed);
@@ -490,11 +491,8 @@ const isHighway = (ctx, mapped, line) => (mapped & 15) < HIGHWAYS || (((mapped &
 async function plantHedges(ctx, data, near, unhedged, clear, pause) {
   const wide = data.widths[HEDGE], rows = [], left = new Map();
   for (const [s, kind, mapped] of mappedLines(data)) {
-    if (kind !== HEDGE) continue;
-    const beside = mapped.some(([x, z]) => near(x, z));
-    if (!beside && !mapped.some((p) => hedgeTile(...p))) continue;
-    // The real hedges farther out stop at streets and houses already: pipeline/far_hedges.py.
-    const gone = !beside ? unhedged : (x, z) => unhedged(x, z) || byRoad(ctx, x, z) || clear.onWay(x, z, 0.5) || clear.paved(x, z) || !!ctx.blockedAt(x, z) || clear.taken(x, z, ...along(mapped, x, z));
+    if (kind !== HEDGE || !mapped.some(([x, z]) => near(x, z))) continue;
+    const gone = (x, z) => unhedged(x, z) || byRoad(ctx, x, z) || clear.onWay(x, z, 0.5) || clear.paved(x, z) || !!ctx.blockedAt(x, z) || clear.taken(x, z, ...along(mapped, x, z));
     const fine = dense(mapped, 1), parts = fine.some((p) => gone(...p)) ? shown(fine, gone).filter((part) => lengthOf(part) > STUB).map(corners) : [mapped];
     left.set(s, parts);
     for (const part of parts) for (let i = 1; i < part.length; i++) {
