@@ -27,6 +27,11 @@ export const TRACED = {
     wall: [[5, 3288, -3154, 3170, -3168], [5, 3151, -3194, 3165, -3312]],
     hedge: [[3162, -3196, 3174, -3300]],
   },
+  // Grimmereds by (T70), docs/reference/grimmered.md: white walls from the sheds of the terraces to the homes, so in the city's aerial photo of 2025. The survey has most of them as fences, which pipeline/plot_edges.py leaves out (WHITE_WALLS). How high they are is a guess.
+  'Grimmereds by': {
+    ...none, look: { luck: 0 }, area: [-44800, -46600, -43200, -46600, -43200, -48200, -44800, -48200],
+    wall: [[18, -44453, -47566, -44399, -47542], [18, -44395, -47664, -44373, -47654], [18, -44701, -48060, -44679, -48140, -44667, -48146, -44640, -48140], [18, -43548, -47130, -43522, -47176], [18, -43611, -46818, -43601, -46848], [18, -43518, -46742, -43504, -46782], [18, -44614, -47965, -44620, -47945], [18, -44499, -47956, -44507, -47925], [18, -44352, -47771, -44326, -47758], [18, -43335, -47043, -43319, -47073], [18, -43255, -47010, -43240, -47038], [18, -43301, -46835, -43278, -46828]],
+  },
   // Low hedges round the lawns on Arkivgatan's west side, towards the street
   'Arkivgatan': {
     ...none, look: { h: 0.7 }, // m, a guess
