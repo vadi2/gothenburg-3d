@@ -35,10 +35,10 @@ STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 't
 
 
 # How much of the colour cast to take out: tungsten light is far more orange in a photo than to the eye.
-CAST = {'office': 0.25, 'dining': 0.45, 'taps': 0.5, 'lobby': 0.55, 'bikes': 0.8}
+CAST = {'office': 0.25, 'dining': 0.45, 'taps': 0.5, 'lobby': 1, 'bikes': 0.8}
 # Then colour and brightness (1: as it is), a curve that darkens the shadows, and how much of WARM to add (1 if left out). For rooms with a
 # cast that differs from lamp to lamp, which get one warm light instead, and for pale studios that need a warmer tone.
-TONE = {'bottles': (0.6, 1.0, 1.05), 'dining': (0.42, 0.92, 1), 'taps': (0.22, 0.85, 1.6), 'lobby': (0.5, 0.95, 1),
+TONE = {'bottles': (0.6, 1.0, 1.05), 'dining': (0.42, 0.92, 1), 'taps': (0.22, 0.85, 1.6), 'lobby': (0.2, 1.45, 1, 0),
         'clothes': (1, 1.0, 1.5, 0.7), 'office': (0.85, 1.0, 1.05, 0.2), 'shoes': (0.95, 1.1, 1.15, 0.4), 'salon': (0.75, 1.15, 1, 0.4),
         'waiting': (0.95, 1.45, 1.05, 0.6)}
 WARM = (1.07, 1.0, 0.84)
@@ -62,6 +62,7 @@ HIDE = {
     'booths': [((0.066, 0.322, 0.152, 0.469), (0.155, 0.340, 0.185, 0.460)), ((0.187, 0.322, 0.250, 0.469), (0.155, 0.340, 0.185, 0.460))],
     'salon': [((0.372, 0.374, 0.648, 0.430), (0.385, 0.435, 0.445, 0.500)), ((0.445, 0.420, 0.585, 0.527), (0.385, 0.435, 0.445, 0.500))],
     'clothes': [((0.208, 0.510, 0.376, 0.625), (0.215, 0.465, 0.365, 0.495))],
+    'lobby': [((0.303, 0.442, 0.337, 0.463), (0.300, 0.468, 0.340, 0.478))],  # the name of the house over the fire
     # Lettering on the walls and the counter, a notice on a door, bins and signs before a wall.
     'office': [((0.285, 0.332, 0.436, 0.373), (0.440, 0.335, 0.470, 0.370)), ((0.521, 0.334, 0.596, 0.361), (0.480, 0.336, 0.515, 0.361)), ((0.260, 0.471, 0.346, 0.490), (0.225, 0.472, 0.255, 0.490)),
                ((0.692, 0.306, 0.741, 0.344), (0.745, 0.310, 0.775, 0.345)), ((0.702, 0.394, 0.718, 0.427), (0.720, 0.394, 0.735, 0.427)), ((0.736, 0.468, 0.801, 0.546), (0.785, 0.430, 0.810, 0.465)), ((0.736, 0.546, 0.801, 0.570), (0.700, 0.572, 0.800, 0.590)),
