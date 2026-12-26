@@ -32,11 +32,11 @@ Low wings round it: a planted roof (-1141,-1797) and a house along the street in
 
 West of the blue house along the street, from the car park: ochre-beige with a grey west half, then beige, dark red, black, white with black windows, dark grey (which outlines: not settled).
 
-## The milestone (-718,-1604): missing
+## The milestone (-719,-1601)
 A signpost of stone, registered as L1960:1936 and protected by law (w). *Real*: a square post of rough granite, `#97846f`, about 1.4 m high and 0.4 m wide (a, from the horizon in the photo), with a rough head over a smoother band with the letters: "Göteborg" and an arrow on the south-east side, "Backa" and an arrow on the north-east (w). It stands on a strip of
 concrete slabs between the kerb and the cycle path, at the crossing west of the roundabout.
 Round it, all wet: the path is **dark asphalt with reddish pebbles**, `#57504f`, with a grey patch; the slabs `#6e6b63` lie in a running bond. The crossing has white stripes, an island with blue and white posts and blue and yellow hoops. Dry, from the air, the asphalt looks pinkish.
-*Game*: no stone, a pale beige path `#a3998d`, square pale slabs, no stripes in this view, a lawn with round green trees; real birches and shrubs on rough grass. The nine small pale gables of the hall behind are there.
+*Game*: the stone stands since 26 December (which way its arrows point is a guess); a pale beige path `#a3998d`, square pale slabs, no stripes in this view, a lawn with round green trees; real birches and shrubs on rough grass. The nine small pale gables of the hall behind are there.
 
 ## The sign tower (-734,-1750) and the car park
 - *Real*: an open frame of dark boards about 13.5 m a side (air), standing over grey ribbed sheet, **about 20 m high** (19 to 21.6 m by its shadow against the hall's). *Game*: 15 m.
