@@ -3,6 +3,7 @@
 // `gabled`, with a ridge straight out from the house, and which `flat`, without a raised edge; grimmered-wings.js has the others.
 // Outline, height and roof are measured or seen in the city's aerial photo of 2025; that the walls are those of the house is a guess (docs/reference/grimmered.md).
 import { Color, SRGBColorSpace } from 'three';
+import { Grid } from '../../core/spatial.js';
 import { toSegment } from '../shapes.js';
 import { boxMiddle, houseAt } from './settle.js';
 import { LOOKS as VILLAS, PAINT, WHITE } from './grimmered.js';
@@ -55,10 +56,14 @@ const REACH = 60, NEXT = 2; // m, at most: from the first corner of a house to t
 
 /** Gives every annexe the walls of the house it stands against. Runs after grimmered.js, which paints the houses. Returns how many it found. */
 export function settle(buildings, chance) {
-  const annexes = buildings.filter((b) => !b.look && b.c === 'annexe');
+  const annexes = buildings.filter((b) => !b.look && b.c === 'annexe'), painted = new Grid(REACH);
+  for (const b of buildings) {
+    const paints = VILLAS[b.look]?.walls, paint = paints ? paints[Math.floor(chance(b) * paints.length)] : b.fc, x = b.r[0][0] / 10, z = -b.r[0][1] / 10;
+    if (paint && LOOKS[`annexe${paint}`]) painted.insert({ x, z, paint, r: b.r[0] }, x - REACH, z - REACH, x + REACH, z + REACH);
+  }
   for (const b of annexes) {
     const [x, z] = boxMiddle(b.r[0]), under = houseAt(UNDER_SLOPES, b.r[0]);
-    const { wall = WHITE[0], way } = wallBeside(b, x, z, buildings, chance);
+    const { wall = WHITE[0], way } = wallBeside(b, x, z, painted);
     b.look = (under ? slopedName(under) : b.rs ? `annexe-${b.rs}` : 'annexe') + wall;
     if (b.rs === 'gabled') b.way = houseAt(ALONG, b.r[0])?.[2] ?? way;
     b.rs = under ? under[2].roof : b.rs ?? 'flat';
@@ -69,11 +74,10 @@ export function settle(buildings, chance) {
 }
 
 /** The colour of the walls of the nearest house that has one of the paints above, and the way straight out from its wall, east and north. */
-function wallBeside(annexe, x, z, buildings, chance) {
+function wallBeside(annexe, x, z, painted) {
   let best = NEXT, wall, beside;
-  for (const b of buildings) {
-    const paints = VILLAS[b.look]?.walls, paint = paints ? paints[Math.floor(chance(b) * paints.length)] : b.fc, r = b.r[0];
-    if (!paint || !LOOKS[`annexe${paint}`] || Math.hypot(r[0] / 10 - x, -r[1] / 10 - z) > REACH) continue;
+  for (const { x: hx, z: hz, paint, r } of painted.at(x, z)) {
+    if (Math.hypot(hx - x, hz - z) > REACH) continue;
     for (let i = 0; i < annexe.r[0].length; i += 2) for (let v = 0; v < r.length; v += 2) {
       const w = (v + 2) % r.length, d = toSegment(annexe.r[0][i] / 10, annexe.r[0][i + 1] / 10, r[v] / 10, r[v + 1] / 10, r[w] / 10, r[w + 1] / 10);
       if (d < best) { best = d; wall = paint; beside = r; }

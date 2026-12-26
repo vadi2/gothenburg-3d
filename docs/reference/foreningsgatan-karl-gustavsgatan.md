@@ -21,7 +21,7 @@ side and Karl Gustavsgatan with Viktoriaskolan. **Guessed there**, because no ph
 which of Södra Viktoriagatan's houses has which pale colour, the shapes in number 12's gable, and the walls of Viktoriaskolan towards its yard.
 The streets slope up to four metres along one house. Heights are from the base map, which measures from the lowest corner; where a front would have sunk into the slope, the ground floor stands at the highest corner and the wall is that much lower.
 So the white corner house at 118,1296 has four floors below its red roof, and the roof's own is the fifth (a). The two cream houses north of it have three, like the doors and floors the slope leaves room for (a).
-Still missing: the willow and the rhododendrons, the stone walls with iron rails, number 23's bay (its balcony is there), the arched windows and chimneys of number 19.
+Still missing: the willow and the rhododendrons, the stone walls with iron rails (number 23 has its wall, rail and hedge since T42's round 16; heights are guesses), number 23's bay (its balcony is there), the arched windows and chimneys of number 19.
 Two houses behind the east side of Karl Gustavsgatan (72,1213 and 75,1199) have no look of their own: neither the photos nor the register show them.
 
 ## Föreningsgatan, south side, from the west

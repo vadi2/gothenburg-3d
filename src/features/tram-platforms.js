@@ -5,6 +5,7 @@ import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { Strips } from '../core/strips.js';
 import { alsoWalked, roadWidth } from '../core/road-width.js';
+import { likeMesh } from '../core/warm-programs.js';
 import { keepRight, LINE_SIGNS, SHIFT_STEP } from './trams.js';
 import { BOARDS, SIGN_REACH, stopSigns } from './trams/stop-signs.js';
 
@@ -142,6 +143,7 @@ function* build(ctx, photo) {
   const laid = [], platforms = []; // for those who wait there (people.js): points along the kerb, rx, rz = away from the track
   let count = 0, tris = 0, railed = 0;
   const tube = new THREE.MeshLambertMaterial({ color: '#2c4a3d' }), mesh_ = wire(THREE), fences = [];
+  for (const m of [material, tube, mesh_]) ctx.prepare(likeMesh(m));
   tube.name = 'platform-railing';
   // Railings leave gaps for these, so they come first (posts.js has them once it has timed them). Not for ever: ?only=... may leave them out.
   for (let n = 0; n < PATIENCE && AROUND.some((kind) => ctx.stats.postsMs?.[kind] === undefined); n++) yield true;
@@ -224,6 +226,7 @@ function* furnish(ctx, group, laid, H, clear, platformAt) {
   yield;
   const { models, material } = stopSigns(THREE, LINE_SIGNS);
   ctx.sky?.onChange(({ night }) => material.emissive.setScalar(SIGN_GLOW * night));
+  ctx.prepare(likeMesh(material));
   for (const { rows, w, high } of laid) {
     yield;
     const floor = (x, z) => (high ? ctx.heightAt(x, z, Infinity) : H(x, z));
