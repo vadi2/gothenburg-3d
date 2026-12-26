@@ -2,7 +2,7 @@
 // file when that worker cannot start. So nothing here may use the document or ctx, and nothing in the main bundle should import it.
 import { BufferAttribute } from 'three'; // by name: `import *` handed on would bring all of three.js into the worker
 import { createKit, modelSite } from '../core/landmark-kit.js';
-import { packed, shared } from '../core/pack-geometry.js';
+import { fromAttribute, packed, shared } from '../core/pack-geometry.js';
 import { facade, LIT, ROOM } from '../features/landmarks/facade.js';
 import { carve } from './gateways.js';
 
@@ -45,6 +45,6 @@ export function modelHouse({ i, x, z, rot, ring, level, blocks }, heightAt, qual
 /** Geometry as bare arrays (pack-geometry.js), which can be handed from one thread to the other without copying. */
 function plain({ geometry, ...rest }) {
   const { center: c, radius } = geometry.boundingSphere, attributes = {};
-  for (const [name, a] of Object.entries(geometry.attributes)) attributes[name] = packed(name, a) ?? { array: a.array, itemSize: a.itemSize };
+  for (const [name, a] of Object.entries(geometry.attributes)) attributes[name] = packed(name, a) ?? fromAttribute(a);
   return { ...rest, ...(shared(attributes) ?? { attributes }), sphere: [c.x, c.y, c.z, radius] };
 }

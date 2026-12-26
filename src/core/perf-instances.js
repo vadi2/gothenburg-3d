@@ -24,13 +24,15 @@ export function apparentSize(geometry) {
 /** Names of the attributes that hold one value per instance. */
 const instanced = (g) => Object.keys(g.attributes).filter((k) => g.attributes[k].isInstancedBufferAttribute);
 
+/** An empty attribute like `a`, with room for `n` instances, to be refilled all the time. */
+const roomFor = (a, n) => new THREE.InstancedBufferAttribute(new a.array.constructor(n * a.itemSize), a.itemSize, a.normalized).setUsage(THREE.DynamicDrawUsage);
+
 /** Same vertices, but room for its own per-instance values. */
 function ownInstances(g, names, capacity) {
   const own = new THREE.BufferGeometry();
   for (const k in g.attributes) {
     const a = g.attributes[k];
-    own.setAttribute(k, !names.includes(k) ? a
-      : new THREE.InstancedBufferAttribute(new a.array.constructor(capacity * a.itemSize), a.itemSize, a.normalized).setUsage(THREE.DynamicDrawUsage));
+    own.setAttribute(k, names.includes(k) ? roomFor(a, capacity) : a);
   }
   own.setIndex(g.index);
   own.groups = g.groups;
@@ -60,6 +62,7 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
   // A shader that reads per-instance values may swing parts (legs, wheels) a little outside the resting shape.
   const reach = (g.boundingSphere.center.length() + g.boundingSphere.radius) * (names.length ? 1.15 : 1), size = apparentSize(g);
 
+  const first = Math.min(ROOM, capacity);
   const copy = (shadow) => {
     const m = new THREE.InstancedMesh(names.length ? ownInstances(g, names, first) : g, mesh.material, first);
     mirror(m, mesh);
@@ -71,17 +74,14 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
     mesh.add(m);
     return m;
   };
-  const first = Math.min(ROOM, capacity), inView = copy(false), casters = [copy(true), copy(true)];
+  const inView = copy(false), casters = [copy(true), copy(true)];
   casters.forEach((m, i) => { m.userData.cascade = i; });
   mesh.layers.mask = 0; // hides only the original; children are still visited
 
   const copied = new Map(); // copy -> [from, to] of each value per instance that goes with its matrix
   function pairsOf(out) {
     const col = mesh.instanceColor;
-    if (col && !out.instanceColor) {
-      out.instanceColor = new THREE.InstancedBufferAttribute(new col.array.constructor(out.instanceMatrix.count * col.itemSize), col.itemSize, col.normalized);
-      out.instanceColor.setUsage(THREE.DynamicDrawUsage);
-    }
+    if (col && !out.instanceColor) out.instanceColor = roomFor(col, out.instanceMatrix.count);
     const pairs = names.map((k, j) => [attributes[j], out.geometry.attributes[k]]);
     if (col) pairs.push([col, out.instanceColor]);
     copied.set(out, { col, pairs });
@@ -89,12 +89,8 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
   }
   /** Room for twice as many, with what is in it already. */
   function grow(out) {
-    const room = Math.min(capacity, 2 * out.instanceMatrix.count), larger = (a) => {
-      const b = new THREE.InstancedBufferAttribute(new a.array.constructor(room * a.itemSize), a.itemSize, a.normalized).setUsage(THREE.DynamicDrawUsage);
-      b.array.set(a.array);
-      return b;
-    };
-    out.dispose(); // what the graphics card has of the old ones
+    const room = Math.min(capacity, 2 * out.instanceMatrix.count), larger = (a) => { const b = roomFor(a, room); b.array.set(a.array); return b; };
+    out.dispose(); // the old matrices and colours on the graphics card; the browser clears away the few others
     out.instanceMatrix = larger(out.instanceMatrix);
     if (out.instanceColor) out.instanceColor = larger(out.instanceColor);
     for (const k of names) out.geometry.setAttribute(k, larger(out.geometry.attributes[k]));

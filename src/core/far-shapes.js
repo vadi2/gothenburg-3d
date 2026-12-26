@@ -1,9 +1,10 @@
 // The work behind far-models.js, without three.js: a worker does it (worker-far.js).
+import { FULL } from './pack-geometry.js';
+
 const CELL = 1;            // m
 const WORTH = 300;         // triangles saved: fewer are not worth a mesh of their own
 
 const plain = new WeakMap(); // position -> its numbers; tiles of one mesh share their corners
-const FULL = new Map([[Int8Array, 127], [Uint8Array, 255], [Int16Array, 32767], [Uint16Array, 65535]]); // what stands for 1 when normalized
 /** The corners of a mesh as plain numbers x, y, z, in metres of its own: read one by one through getX() they cost several times as much. */
 export function numbers(p) {
   const { array, itemSize } = p, normalized = p.normalized && !(array instanceof Float32Array); // three.js leaves those as they are
