@@ -102,7 +102,7 @@ function litBy(material, night, lamps) {
 export function addVasaplatsen(ctx, { group, site, solid }) {
   const { THREE, materials } = ctx, { x, z, rot } = BASIN, highest = (mean, max) => max, night = ctx.sky?.uniforms?.lamps ?? { value: 0 };
   const under = ctx.heightAt(x, z) + LEVEL + 0.05, grass = ctx.heightAt(PILLAR.x, PILLAR.z) + 0.1, COLD = 'vec3(2.2, 2.7, 2.3)', WARM = 'vec3(2.4, 1.7, 1.0)';
-  const lamps = [[x - 0.6, under, z - 0.95, COLD, 1.5], [x + 0.65, under, z + 0.9, COLD, 1.5], [PILLAR.x + 1.4, grass, PILLAR.z - 2.4, WARM, 0.03], [PILLAR.x - 2.8, grass, PILLAR.z, WARM, 0.03]];
+  const lamps = [[x - 0.6, under, z - 0.95, COLD, 0.8], [x + 0.65, under, z + 0.9, COLD, 0.8], [PILLAR.x + 1.4, grass, PILLAR.z - 2.4, WARM, 0.03], [PILLAR.x - 2.8, grass, PILLAR.z, WARM, 0.03]];
   const stone = (look, relief) => litBy(materials.cover(look, 'plaster-rough', { relief }), night, lamps), granite = stone(new THREE.MeshLambertMaterial({ vertexColors: true }), 0.5); // that photo has its grain
   const rim = site('Vasaplatsen, basin', x, z, rot, solid(x, z, BASIN.r + 0.05, 24), buildRim, highest);
   rim.material = granite;

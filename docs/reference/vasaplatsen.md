@@ -12,3 +12,4 @@ Read on 26 December 2026 off the city's aerial photos of 2017 to 2025, its surve
 - **Monument to Torgny Segerstedt**, Ivar Johnsson, unveiled on 31 March 1955 (Swedish Wikipedia, "Torgny Segerstedtmonumentet"). Middle (151.05,828.3). **Seen:** a three-sided pillar of pale, pinkish-grey
   granite from Hunnebostrand, 10 m high, its edges cut off, getting narrower upwards from about 1.9 to 0.9 m, with a small pyramid of three sides on top; a three-cornered foot of 3 m a side, one corner to the
   east. It carries words from his leader of 8 October 1940. **Assumed:** the height of the foot, and on which side the words stand.
+- **At night.** **Seen:** cold, greenish white light from a lamp under the water on the bowl's underside and stem; the pillar lit in warm light from its foot, two of its sides brighter than the third. **Assumed:** where the lamps lie.
