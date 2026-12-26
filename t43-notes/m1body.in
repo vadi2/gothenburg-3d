@@ -1,0 +1,30 @@
+**The great engine works of the Götaverken shipyard (M1, x -1278, z -201) is now built by hand, all sides.** It was a flat box of 14.5 m with two rows of slits, and a head and towers that repeated one square window (row 136 of worst-first, solved: T29, please strike it).
+
+What someone who works there will recognise:
+- **Towards the park:** the tower with its brick ribs and strips of glass, the hall with windows nearly 12 m high, and the gable of 1906 with its steps, half-round window and pale stones.
+- **North front:** 20 pairs of tall windows a floor, the close row of small ones under the eaves, a ground floor of glass, the glazed ridge with the small brick house on the roof.
+- **South side:** the bays of 1906 under the floor of 1941, the stair house with its shaft of ribbed sheet, the low house, the block of 1938, the long wing, the plastered block with the open spiral stair, the chimney's foot and the stair houses by Regnbågsgatan.
+- **From the air:** three long roofs with their lanterns, as in the aerial photo.
+
+**Sources:** plan and heights from the city's base map, roofs from its aerial photo of 2025, walls from the elevations and photos in the city's heritage study (reference only, nothing of it is in the repository). Our own notes were wrong in one place: the 24 m high house is 22 m deep, not 9.5 m. Corrected in `gotaverken-halls.md`.
+
+**Guesses, also named in the file:** the east side of the block of 1938 above the wing, how high the red plaster on the east end goes and the doors in it, the backs of the stair houses. The real gable carries the name of a business; the game only writes "Lindholmen". The tables and the steel railing before the south side are not there yet. The restaurant the game had opened in the old box is gone.
+
+The card "About this building" opens on all the larger parts (points added in `histories.json`; its text is unchanged).
+
+**Looked at** in Standard at 14:00 from the park, the north, the south, the east end, close up and from the air. Not looked at in Cinematic. About 18,500 triangles, shaped in the landmark worker.
+
+**Review:** two rounds. The first found 14 things, all repaired: the east tower stood in the street (the aerial photo shows it nearly flush with the wall), open triangles under the roof, a downpipe across windows, faces that flickered. The second found one new flicker and two small holes, closed.
+
+@@TESTS@@
+
+**Before | After** M1 from the park, Standard, 14:00
+![Before and after: M1 from the park, Standard, 14:00](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t43-gotaverken-m1/20261226104225-19763.jpg#at=-1351,-160)
+**Before | After** M1's south side, Standard, 14:00
+![Before and after: M1's south side, Standard, 14:00](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t43-gotaverken-m1/20261226104227-19827.jpg#at=-1290,-150)
+**Before | After** M1 from the air, Standard, 14:00
+![Before and after: M1 from the air, Standard, 14:00](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t43-gotaverken-m1/20261226104230-19918.jpg)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_013FrhV7GsdQdLYGYhmQf5H4

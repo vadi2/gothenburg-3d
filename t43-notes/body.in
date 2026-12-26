@@ -1,0 +1,34 @@
+Two places in Brämaregården's industrial east (T43): the working streets of Ringön round the quay park, and the sign tower at Backaplan. **For T29**, who strikes rows in `worst-first.md`: 117 and 120 are done, and the sign tower of 104. What is left of 118 is the birches and the willow (T02) and the floating boathouses (T08); of 119 the painted low hall east of the green house (490,-1607).
+
+**Ringön**
+- **The quay park** at the end of the basin: a wooden deck with a railing on the quay's edge, an old siding in the lawn, two gravel paths, seats and boulders. Beside it the boat club's blue hall with its painted street wall, and the green house with its painted ground floor. The paintings are motifs of our own.
+- **Streets**: 16 pieces of street are asphalt from wall to wall, without pavement or kerb. Ringögatan keeps its pavements.
+- **Fences**: about 7 km from the city's survey, 2 m mesh, through the shared `plot_edges.py`.
+- **Yards**: the stone yard, the container store, the building firms' yards, a row of skips and the growing beds, placed from the city's aerial photo of 2025.
+- **One long red hall is three houses** with stair towers and covered bridges between them.
+- **The siding along Järnmalmsgatan** ends at the corner of Manufakturgatan: west of it the photo shows growing beds. A mapped way that ran through the containers goes round them.
+
+**Backaplan**: the sign tower was a dark box of 15 m. It is now four screens on plain sheet, up to 20 m, with colour fields and no logos.
+
+**Guesses**: the height of the bridges between the red houses, the walls of the low house by the basin, the exact line of the gravel paths, how many containers lie on each other, what lies in the stacks. The western row of boulders stands 2 m further in than on the plan, because the game's street is wider there.
+
+**Pictures** (Standard, 14:00; Cinematic was not looked at): from the air the container store stands in its coloured rows and the red hall is three houses; from the street the park has its deck, path and boulders behind the mesh fence; the sign tower shows its screens above the shopping centre's roof.
+
+**Before | After** Ringön, the quay park, Standard, 14:00
+![Before and after: Ringön, the quay park, Standard, 14:00](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t43-ringon-quay-park/20261226070416-15587.jpg#at=505,-1562)
+**Before | After** Ringön, the container store and the red houses, Standard, 14:00
+![Before and after: Ringön, the container store and the red houses, Standard, 14:00](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t43-ringon-quay-park/20261226070419-15681.jpg#at=700,-1560)
+**Before | After** Backaplan, the sign tower, Standard, 14:00
+![Before and after: Backaplan, the sign tower, Standard, 14:00](https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/claude-t43-ringon-quay-park/20261226070422-15746.jpg#at=-734,-1750)
+
+**Load time**: 139 to 149 s until ready in the software renderer here, against 141 s before, when nothing else ran.
+
+**Review**: two rounds. The first found boulders, timber and pallets in the carriageway, beds on the old rails, container rows across surveyed fences and the low house hanging over the water; all repaired against the photo. The new `tests/ringon-yards.mjs` (no browser) fails on the old positions and passes now. The second round found nothing that holds.
+
+**For Team B**: two surveyed walls near (817, -2010), listed under Brunnsbo until now, lie inside Ringön's box in `plot_edges.py` and are no longer drawn. The rest of Brunnsbo's edges are unchanged.
+
+@@TESTS@@
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_013FrhV7GsdQdLYGYhmQf5H4
