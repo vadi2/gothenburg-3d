@@ -46,7 +46,7 @@ const low = (wall, felt, more) => ({ style: MODERN, walls: [wall], roof: 'flat',
 const { LOOKS, named } = nameLooks('tynnered', [
   ...all(honey(WEST), [[-4147.2, 6131.3], [-4097.6, 6159.5]]),
   ...all(honey(SOUTH), [[-4136.6, 6048.6], [-4114.6, 6087.0], [-4123.4, 6216.1]]),
-  ...all(honey(SOUTH, tiled), [[-4035.6, 6208.4]]),
+  ...all(honey(SOUTH, tiled), [[-4035.6, 6208.4], [-3997.4, 6220.6]]),
   [-4060.2, 6042.6, low('#cfa564', '#dfe4de', { brick: 1 })], // the round house
   [-4105.6, 6247.0, low('#c9a26a', '#68737a', { brick: 1, noPlant: 0, shop: { to: [WEST, SOUTH], h: 2.8, canopy: '#dfe1dd', portal: null, min: 20 } })], // the shops at Smycketorget
 
