@@ -22,8 +22,7 @@ const river = (wall) => torg(wall, { roof: 'gabled', ridge: [-0.3, 0.95], pitch:
 const bricks = (yard) => torg('#8f5245', { hall: 8, brick: 1, roof: 'flat', cap: DARK, deck: [DARK], clad: { col: '#cfc8bb', faces: [{ to: yard }] } });
 
 export const LOOKS = {
-  // Three-storey blocks of 1915 to 1930 under tiles, most in new cladding since the 1980s. gamWhite has none of the brick ground floor left.
-  gamWhite: { ...slab('#dcdad2'), felt: '#b8593c' }, // orange-red tiles
+  // Three-storey blocks of 1915 to 1930 under tiles, most in new cladding since the 1980s.
   gamIvory: IVORY, // boards still on the oldest corner
   gamIvoryOrange: { ...IVORY, felt: '#b8653f' }, // the same under orange tiles
   gamCream: slab('#d3c49b'), gamYellow: slab('#ccb06c'),
@@ -73,7 +72,7 @@ const HOUSES = [
   [2307, -2247, 'torgLink'], [2339, -2258, 'torgLink'], [2371, -2269, 'torgLink'],
   [2322, -2338, 'torgCorner'], [2331, -2361, 'torgNorth'], [2332, -2326, 'torgEast'], [2347, -2346, 'torgShed', 28], [2351, -2331, 'torgShed', 28], [2348, -2356, 'torgShed', 28],
   [2302, -2388, 'torgOffice', 250], [2367, -2355, 'torgHotel', 240],
-  [2684, -2512, 'gamWhite'], [2603, -2465, 'gamIvory'], [2502, -2552, 'gamIvoryOrange'], [2507, -2484, 'gamIvoryOrange'], // the blocks round their yards
+  [2603, -2465, 'gamIvory'], [2502, -2552, 'gamIvoryOrange'], [2507, -2484, 'gamIvoryOrange'], // the blocks round their yards
   [2606, -2520, 'gamYellow'], [2778, -2502, 'gamCream'], [2648, -2517, 'gamNew'], [2898, -2549, 'gamHigh'], [2816, -2518, 'gamShop'],
   [2496, -2291, 'masen'],
   [2732, -2377, 'skfCorner'], [2783, -2428, 'skfMiddle'], [2840, -2450, 'skfEast'], [2911, -2478, 'skfTall'], [3034, -2526, 'skfWorks'], [3093, -2471, 'skfTwo'], // along Artillerigatan
