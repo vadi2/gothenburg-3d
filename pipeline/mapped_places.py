@@ -15,7 +15,7 @@ A NEW PLACE:
     One outline for two houses: "cut": [[x, z, x, z], ...], lines along which the outlines that they cross from side to side are cut; each part is then a house of its own.
     "squares": [[x, z], ...], houses of a town centre: slabs instead of grass round them, from wall to wall and out to the streets. A third number: it stands on a drum of that radius round the point, and the slabs go on under it.
     "numbers": 1, doors where the map has the numbers of the stairs, just inside the wall. "played": [[x, z], ...], playgrounds that another list has already, a point in each.
-    "homes": ["<list>.json", ...], lists in pipeline/mapped/ of houses known better than from the map, rows as in the list below: these are the houses then, and keep their height, roof and colour. Only a wall that the slope would bury gets higher. One of them may stand outside the boxes.
+    "homes": ["<list>.json", ...], lists in pipeline/mapped/homes/ of houses known better than from the map, rows as in the list below: these are the houses then, and keep their height, roof and colour. Only a wall that the slope would bury gets higher. One of them may stand outside the boxes.
     Where the door on the upper side of a slope would lie in the ground, the house gets a "floor" (m above the sea, see extrude.js) at that door. One in "seen" goes before it.
 
 Outlines, streets, paths, levels and house numbers: Overture Maps and OpenStreetMap (ODbL). Nothing else is read: no free photo and no survey reaches here. So heights, roofs, colours, doors, paths, drives and hedges are guesses,
@@ -168,7 +168,7 @@ class Place:
         self.area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.asked["boxes"]])
         around = [round(v) for v in self.area.buffer(150).bounds]
         self.ways, self.numbers = fetch_map(raw / f"mapped/{name}.osm", *around)
-        known = [b for file in self.asked.get("homes", []) for b in json.loads((HERE / "mapped" / file).read_text())]
+        known = [b for file in self.asked.get("homes", []) for b in json.loads((HERE / "mapped/homes" / file).read_text())]
         self.found = [{"shape": shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10), "class": b["c"], "num_floors": None,
                        "known": {"look": None, "gables": None, "attic": None, **{k: v for k, v in b.items() if k != "r"}}} for b in known] or fetch_houses(raw / f"mapped/{name}.parquet", *around)
         for x0, z0, x1, z1 in self.asked.get("cut", []):
