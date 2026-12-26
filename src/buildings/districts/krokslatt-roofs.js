@@ -12,6 +12,9 @@ const BLUE = '#66757f', GREY = '#737c80', PLANTED = '#94803f', BROWN = '#5e4336'
 const HAZE = '#a9bac4', DUST = '#9c7468', INK = '#7d8790', CREAM = '#cdc7b7', BRIGHT = '#a84f38'; // more sheet: pale blue, pinkish brown, the grey of dark felt in the sun, cream, brick red
 const FROST = '#c3cbd0', LIFT = '#a9b0b4', WORN = '#b57f73'; // a whole roof of pale sheet; tops of lifts; chimneys of worn brick
 
+/** Balconies one above the other at these parts of a wall to the south, from left to right. */
+const balconies = (col, at, more) => ({ cols: [col], to: [0, -1], at, every: 1, from: 0, ...more });
+
 export const LOOKS = {
   // The dormers of these stand in the table below, not by lot, and so does the colour of every roof here (`felt`).
   krokRoofOchre: { ...KROK.krokOchre, dormers: undefined },
@@ -23,8 +26,16 @@ export const LOOKS = {
   // The preschool: mint green walls, the photo shows them because it leans; two storeys. The windows are a guess, posts of pale wood along its yard are left out.
   krokRoofPreschool: { style: LAMELLA, walls: ['#b1c6bc'], hall: 2, roof: 'flat', fresh: 1, noPlant: 1, plain: 1 },
   krokRoofSteps: { ...BURAS.burasLong, walls: ['#dedad0'], ridge: [0.155, 0.988] }, // Fridkullagatan's stepped house: white gables in the photo; its fronts are guesses
-  // The two by the school: white fronts with four stacks of balconies, seen because the photo leans; the colour of the balconies is a guess.
-  krokRoofFourStacks: { ...BURAS.burasPaleHipped, walls: ['#e4e0d4'], balcony: { cols: ['#b7b3a6'], to: [0, -1], at: [0.14, 0.37, 0.61, 0.86], every: 1, from: 0 } },
+  // Southern fronts that the photo shows because it leans: the colour of the walls, and where each stack of balconies hangs, to about half a metre.
+  krokRoofFourStacks: { ...BURAS.burasPaleHipped, walls: ['#e6e4da'], balcony: balconies('#b7b3a6', [0.145, 0.385, 0.625, 0.86]) },
+  krokRoofThreeStacks: { ...BURAS.burasPaleHipped, walls: ['#e4dac4'], balcony: balconies('#8f7d6a', [0.11, 0.35, 0.55]) },
+  krokRoofSixStacks: { ...BURAS.burasPaleGabled, walls: ['#e2d8c4'], balcony: balconies('#8f7d6a', [0.095, 0.25, 0.41, 0.585, 0.745, 0.91]) },
+  krokRoofDuskyStacks: { ...BURAS.burasPaleGabled, walls: ['#e3d6b2'], balcony: balconies('#8a5f5e', [0.095, 0.305, 0.435, 0.585, 0.735, 0.9]) },
+  krokRoofWing: { ...BURAS.burasPaleGabled, walls: ['#e6e3da'], balcony: balconies('#e2e0d8', [0.13, 0.54, 0.93], { to: [0.7, -0.7], min: 20 }) },
+  krokRoofThreeWings: { ...BURAS.burasPaleGabled, walls: ['#e2e4da'], balcony: [ // the length tells the walls apart, from the west: 36.9, 37.5 and 37.1 m
+    balconies('#e2e0d8', [0.445, 0.635, 0.885], { min: 30, max: 37 }), balconies('#e2e0d8', [0.075, 0.21, 0.405, 0.535, 0.73, 0.87], { min: 37.3 }), balconies('#e2e0d8', [0.095, 0.225, 0.43, 0.56, 0.76, 0.885], { min: 37, max: 37.3 }),
+  ] },
+  krokRoofRusken: { ...BURAS.burasRusken, walls: ['#cdbf90'], balcony: { cols: ['#e2e0d8'], every: 3, to: [1, 0] } }, // paler brick than the row in the north, the balconies on the eastern side
   krokRoofDormers: { ...BURAS.burasDormers, dormers: undefined },
   krokSawRoof: { style: LAMELLA, walls: ['#d8d2c2'], roof: 'gabled', pitch: 0.5, grounded: 1, balcony: { cols: ['#b9c4c8'], to: [-0.95, 0.3], at: [0.5], wide: 1, every: 1, from: 0 } }, // walls and balconies: guesses
   krokSawAnnex: { style: PLAIN, walls: ['#c9c3b4'], roof: 'flat' },
@@ -225,23 +236,25 @@ const ROOFS = [
   [1561, 3017, { look: 'krokRoofFourStacks', tops: [
     box(3.2, 3.4, BRIGHT, [0, 2.8]), box(1.5, 1.6, BRIGHT, [-14.2, 0.8, 14.2, 0.8]), pane(6.2, 0.8, [-7.2, 1.3]), pane(4.4, 0.8, [8.2, 1.3]), stack(0.7, 0.7, 1, [-4, 1.6, 4.4, 1.6], WORN),
   ] }],
-  [1525, 2993, { tops: [stack(1, 1, 1.8, [-8.6, 2.1]), box(1.3, 1.4, SNOW, [-13.4, 1.2])] }],
+  [1525, 2993, { look: 'krokRoofThreeStacks', tops: [stack(1, 1, 1.8, [-8.6, 2.1]), box(1.3, 1.4, SNOW, [-13.4, 1.2])] }],
   [1804, 2986, { tops: [stack(0.9, 0.9, 1.2, [-1.3, 10, 12.2, -1.8, 10.7, -5.8])] }],
+  [1479, 2969, { look: 'krokRoofSixStacks' }],
+  [1321, 2974, { look: 'krokRoofThreeWings' }],
   [1425, 3001, { tops: [stack(1.2, 1, 1.3, [-16.5, 1.6, -9, 1.7, 4.3, 1.4, 18.5, 1.4], WHITE), stack(1.9, 1.7, 1.5, [-3.2, 0.5, 11, 0.4], GREY), stack(0.6, 0.6, 0.7, [-12.8, -3.7, 1.5, -3.9, 15.2, -4])] }],
   // Their neighbours: chimneys, no roof windows.
   [1186, 2771, { tops: [stack(1, 1.4, 1.3, [-13.9, 0.2, -7.3, -0.2, -1.1, 0, 5.3, 0.1, 11.7, 0.3])] }],
   [1217, 2774, { tops: [stack(1, 1.4, 1.3, [-12.7, 0, -5.7, 0, 0.9, 0.6, 7.2, 0])] }],
   [1865, 2844, { tops: [stack(1.2, 1.4, 1.3, [-29, 0.4, -20.2, -1.3, -13.8, -0.9, -6.3, -1.3, 1.2, -1, 7.3, 0.9, 14.1, -1.1, 21.7, -1.6, 28.6, -0.6])] }],
   [1759, 2879, { tops: [stack(1.1, 1.4, 1.3, [-10.5, -0.6, -4.3, -1.2, 2.3, -0.5, 8, -1.2, 14.8, -0.5])] }],
-  [1734, 2941, { tops: [stack(1.1, 1.2, 1.3, [-25.8, 2.4, -25.8, -1.4, -1.7, 0.3, 4.5, 0.1, 12, 0.5, 19.2, 0]), stack(2.4, 2.4, 1.6, [-15.5, 0.8]), stack(1.1, 1.2, 1.3, [-8.8, 0, 26, 0.2], WHITE)] }],
-  [1787, 2940, { tops: [stack(1.1, 1.3, 1.3, [-12.3, 1, -12.3, -2.4, -2.7, -1.2, 4.3, -1.6, 11.3, -1.4, 15.8, 0])] }],
-  [1832, 2928, { tops: [stack(1.1, 1.3, 1.3, [-11.3, 1.2, -11.5, -2.7, -1.8, -1.6, 4.5, -1.6, 12.2, -1.4, 16.2, 0])] }],
-  [1878, 2915, { tops: [stack(1.1, 1.3, 1.3, [-12, 1.2, -11.5, -2.8, -2, -1.6, 5, -1.8, 11.8, -1.4, 16, 0])] }],
+  [1734, 2941, { look: 'krokRoofRusken', tops: [stack(1.1, 1.2, 1.3, [-25.8, 2.4, -25.8, -1.4, -1.7, 0.3, 4.5, 0.1, 12, 0.5, 19.2, 0]), stack(2.4, 2.4, 1.6, [-15.5, 0.8]), stack(1.1, 1.2, 1.3, [-8.8, 0, 26, 0.2], WHITE)] }],
+  [1787, 2940, { look: 'krokRoofRusken', tops: [stack(1.1, 1.3, 1.3, [-12.3, 1, -12.3, -2.4, -2.7, -1.2, 4.3, -1.6, 11.3, -1.4, 15.8, 0])] }],
+  [1832, 2928, { look: 'krokRoofRusken', tops: [stack(1.1, 1.3, 1.3, [-11.3, 1.2, -11.5, -2.7, -1.8, -1.6, 4.5, -1.6, 12.2, -1.4, 16.2, 0])] }],
+  [1878, 2915, { look: 'krokRoofRusken', tops: [stack(1.1, 1.3, 1.3, [-12, 1.2, -11.5, -2.8, -2, -1.6, 5, -1.8, 11.8, -1.4, 16, 0])] }],
   [1699, 2963, { tops: [stack(1.1, 1.2, 1.3, [-26, 0.6, -20, 1.6, -14, 0.5, -8, 1.5, -3, 0.5, 8.7, -2, 15, -0.7, 20, -1.7, 26.2, -0.7]), stack(1.1, 1.2, 1.3, [5, -0.7], WHITE)] }],
   [1843, 3110, { tops: [stack(1.1, 1.3, 1.3, [-19.5, 1.4, -2, 1.3, 6.2, 2.4, 14.8, 1.2, 22, 2.4])] }],
-  [1667, 3048, { tops: [stack(1.1, 1.3, 1.3, [-12, 0, -7.5, 0.4, 0, 0.4, 7, 0.6, 14.5, 0], WHITE)] }],
+  [1667, 3048, { look: 'krokRoofDuskyStacks', tops: [stack(1.1, 1.3, 1.3, [-12, 0, -7.5, 0.4, 0, 0.4, 7, 0.6, 14.5, 0], WHITE)] }],
   // Broad dormers under dusty pink sheet, eight on the long part, four on the wing that bends away.
-  [1383, 3010, { tops: [box(5.2, 3.8, DUST, [-2.7, -2.2, 4.1, -2.2, 15.1, -2.2, 21.3, -2.2, -16.4, 1.4, -11.6, -1.2]), box(4.4, 3.8, DUST, [-1.3, -9.4, 4.1, -9.4, 15.7, -9.4, 21.7, -9.4, -20, -5, -13.8, -8])] }],
+  [1383, 3010, { look: 'krokRoofWing', tops: [box(5.2, 3.8, DUST, [-2.7, -2.2, 4.1, -2.2, 15.1, -2.2, 21.3, -2.2, -16.4, 1.4, -11.6, -1.2]), box(4.4, 3.8, DUST, [-1.3, -9.4, 4.1, -9.4, 15.7, -9.4, 21.7, -9.4, -20, -5, -13.8, -8])] }],
   // A villa of its own kind: plants on the roof, a round white room, white slats over the terraces.
   [1379, 2540, { flat: 1, felt: '#7d6a40', tops: [
     { ...stack(5.4, 5.4, 0.7, [-1.2, -0.2], SNOW), round: 1 }, stack(4, 4, 0.7, [-3.4, -0.8], SNOW), pane(3.4, 7, [-7, -0.4], '#84898c'), pane(3.6, 3.4, [-10.6, 1.6], SNOW), pane(5, 2.6, [9.8, 3.9], SNOW), pane(2.2, 4.6, [5.8, -1.8], '#c9a894'),

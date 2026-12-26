@@ -37,9 +37,27 @@ What the walls look like was not checked here, but for the preschool below. The 
 | 1379,2540 | A villa with a planted flat roof, a round white room on it, white slats over the terraces | The same |
 | 1280,2874, the shops | Brown felt; in the northern half a grey strip along the east side, machines along the middle | One height |
 | 1716,3062, four parts: 1719,3037; 1719,3045; 1716,3055; 1712,3074 | The map draws one block. The photo has gable walls between four roofs of brownish red tiles, the ridge along the street; seven broad dormers under cream-coloured sheet; white walls in the south. Eaves at 42.2, 43.8, 43.8 (44.9 in the east) and 44.6 m above the sea (survey) | The same; the ridges stand in the middle of each part, in the photo nearer the street. Windows and doors by lot |
-| 1599,3037; 1561,3017 | Hipped, pale tiles. On the north side one broad red dormer, a small one on each hip; at the western house two strips of glass. The photo leans, so it shows the southern fronts: white, four stacks of balconies each | The same; the colour of the balconies is a guess |
-| 1525,2993; 1804,2986; 1425,3001 | Chimneys, no roof windows; on the first a small dormer on the western hip | The same. The southern front of the first, with brown openings, is not drawn |
+| 1599,3037; 1561,3017 | Hipped, pale tiles. On the north side one broad red dormer, a small one on each hip; at the western house two strips of glass. | The same |
+| 1525,2993; 1804,2986; 1425,3001 | Chimneys, no roof windows; on the first a small dormer on the western hip | The same. |
 | 1865,2844; 1759,2879; 1734,2941; 1787,2940; 1832,2928; 1878,2915; 1699,2963; 1843,3110; 1667,3048; 1186,2771; 1217,2774 | Chimneys along the ridge, four to ten to a house, and no roof windows | The same |
+
+## Southern fronts on the aerial photo
+
+Between z 2900 and 3130 the photo of 2025 leans by about half a metre for each metre of height, so it shows southern walls. Pulled upright they give the colour of the wall and the place of every stack of
+balconies, to about half a metre; not the shape of doors and windows. In parts of the length of the wall, from left to right:
+
+| House | Wall | Balconies |
+|---|---|---|
+| 1479,2969 | Cream | Brown, 0.095 0.25 0.41 0.585 0.745 0.91 |
+| 1525,2993 | Cream | Brown, 0.11 0.35 0.55; two rows of single windows further east |
+| 1667,3048 | Pale yellow | Dusky red, 0.095 0.305 0.435 0.585 0.735 0.9 |
+| 1561,3017; 1599,3037 | White | Grey, 0.145 0.385 0.625 0.86 |
+| 1383,3010, the wing to the south-east | White | White, 0.13 0.54 0.93 |
+| 1321,2974, three wings from the west | White, faintly green | White: 0.445 0.635 0.885; 0.075 0.21 0.405 0.535 0.73 0.87; 0.095 0.225 0.43 0.56 0.76 0.885 |
+| 1777,3057, the garden side from the west | White | Grey: 0.2; 0.245 0.475 0.68 0.9; 0.13 0.37 0.575 0.805 |
+| 1734,2941; 1787,2940; 1832,2928; 1878,2915, the southern ends | Pale yellow | White, on the eastern side |
+
+What is on the northern sides is not known; the game puts the entrances there.
 
 ## Doors of the black offices
 
