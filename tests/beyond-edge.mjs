@@ -143,20 +143,29 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
 // coarse part was asked, the motorway at Kungssten lay 2.3 m above the ground, and with it above the city's end of it.
 const beside = { THREE, nearestRoad: () => null }, up = (x, z, to) => { to[0] = to[2] = 0; to[1] = 1; };
 const inUtby = (x, z) => x > 5200 && x < 5400 && z > -3180 && z < -2980, onYard = (x, z) => x > 5280 && x < 5320 && z > -3140 && z < -3040;
-const streets = await streetGeometries(beside, data, cityEnds(segments, out), ground, up, out, () => {}, undefined, undefined, { byHomes: inUtby, crosses: onYard, kerbAt: inUtby });
+const { laneAt: farLane, onLane } = await farLines(data, out, inUtby, () => {}), kerbAt = (x, z, s) => inUtby(x, z) && !onLane(x, z, s); // as the game asks for them, but for the streets of the city
+const streets = await streetGeometries(beside, data, cityEnds(segments, out), ground, up, out, () => {}, undefined, undefined, { byHomes: inUtby, crosses: onYard, kerbAt });
 {
-  // The residential streets between the real houses out there have kerbs, only where they are asked for, whose tops can be seen from above.
-  const tops = streets.filter((g) => g.name === 'kerbs').flatMap(({ attributes: { position: p, normal: n }, index: { array: a } }) => {
-    const at = (i) => new THREE.Vector3().fromBufferAttribute(p, i), list = [];
-    for (let i = 0; i < a.length; i += 3) if (n.getY(a[i]) === 1) { const [q, r, t] = [at(a[i]), at(a[i + 1]), at(a[i + 2])]; list.push({ q, up: r.sub(q).cross(t.sub(q)).y }); }
-    return list;
+  // The residential streets between the real houses out there have kerbs, on both sides and only there: not across a drive or another street, and none of the three faces turned inward.
+  const tops = [];
+  let inward = 0;
+  for (const { attributes: { position: p, normal: n }, index: { array: a } } of streets.filter((g) => g.name === 'kerbs')) for (let i = 0; i < a.length; i += 3) {
+    const [q, r, t] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(p, a[i + k])), middle = q.clone().add(r).add(t).divideScalar(3);
+    if (r.sub(q).cross(t.sub(q)).dot(new THREE.Vector3().fromBufferAttribute(n, a[i])) <= 0) inward++;
+    if (n.getY(a[i]) === 1) tops.push(middle);
+  }
+  const lanes = tops.map(({ x, z }) => farLane(x, z));
+  const wrong = tops.filter(({ x, y, z }, i) => {
+    const lane = lanes[i], beyond = lane && lane.dist - lane.seg.width / 2, over = y - ground(x, z);
+    return !lane || lane.seg.width < 5 || lane.seg.width > 6 || beyond < -0.05 || beyond > 0.3 || over < 0.05 || over > (onYard(x, z) ? 0.8 : 0.6);
   });
-  check(tops.length > 100 && tops.every(({ q }) => inUtby(q.x - 1, q.z - 1) || inUtby(q.x + 1, q.z + 1) || inUtby(q.x - 1, q.z + 1) || inUtby(q.x + 1, q.z - 1)) && tops.every((t) => t.up > 0), `kerbs along the streets of Utby (${tops.length} pieces), and nowhere else`);
+  const left = tops.filter(({ x, z }, i) => lanes[i] && (x - lanes[i].x) * Math.cos(lanes[i].dir) - (z - lanes[i].z) * Math.sin(lanes[i].dir) > 0).length;
+  check(tops.length > 100 && !inward && wrong.length < tops.length / 20 && Math.min(left, tops.length - left) > tops.length / 3, `kerbs along both sides of the streets of Utby (${tops.length} pieces, ${left} on the left), ${wrong.length} where none belongs, ${inward} faces turned inward`);
 }
 const points = streets.filter((g) => g.name === 'streets').flatMap(({ attributes: { position: { array, count } } }) => Array.from({ length: count }, (_, i) => array.slice(3 * i, 3 * i + 3)));
 {
   // The bike stands on the streets between those houses, not half a metre in them.
-  const boxes = [], [, , onLane] = await farLines(data, out, inUtby, () => {}), high = [];
+  const boxes = [], high = [];
   await rideOnLanes({ raiseGround: (fn, box) => boxes.push({ fn, box }) }, data, inUtby, onLane, onYard, ground, () => {});
   const stand = (x, z) => boxes.reduce((h, { fn, box: b }) => (x >= b.minx && x <= b.maxx && z >= b.minz && z <= b.maxz ? fn(x, z, h) : h), -99);
   const off = [], beds = streets.filter((g) => g.name === 'streets').flatMap(({ attributes: { lane } }) => Array.from({ length: lane.count }, (_, i) => lane.getZ(i) === -2));
@@ -166,8 +175,11 @@ const points = streets.filter((g) => g.name === 'streets').flatMap(({ attributes
     if (onYard(x, z) && !beds[i]) high.push(y - ground(x, z));
   }
   check(high.length > 5 && Math.min(...high) >= 0.26, `where they cross a yard or track they lie above it (${high.length} places, from ${Math.min(...high).toFixed(2)} m)`); // far-yards.js and beyond-rails.js: up to 0.26 m
+  let beside = 0, lifted = 0;
+  for (let x = 5202; x < 5400; x += 3) for (let z = -3178; z < -2980; z += 3) if (!farLane(x, z)) { beside++; if (stand(x, z) !== -99) lifted++; }
+  check(beside > 500 && !lifted, `beside the streets of Utby it stands on the land (${lifted} of ${beside} places not)`);
   off.sort((a, b) => a - b);
-  check(off.length > 50 && off[0] > -0.6 && off.at(-1) < 0.15 && Math.abs(off[off.length >> 1]) < 0.06, `the bike stands on the streets of Utby (${off[0].toFixed(2)} to ${off.at(-1).toFixed(2)} m from their middle, mostly ${off[off.length >> 1].toFixed(2)})`);
+  check(off.length > 50 && off[0] > -0.15 && off.at(-1) < 0.15 && Math.abs(off[off.length >> 1]) < 0.06, `the bike stands on the streets of Utby (${off[0].toFixed(2)} to ${off.at(-1).toFixed(2)} m from their middle, mostly ${off[off.length >> 1].toFixed(2)})`);
 }
 // In Mölndal the city's E6 goes on to the far side of its strip, and only there the simple one begins.
 const highways = segments.filter((s) => s.t === 'road' && !s.tu && !s.br && !s.sc && (s.c === 'motorway' || s.c === 'trunk'))
