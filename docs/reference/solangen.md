@@ -4,7 +4,7 @@ x 1480 to 2000, z 5525 to 6080 (T53, 26 December). Until then every house here w
 Request: `pipeline/mapped/solangen.json`; houses: `pipeline/far/solangen-houses.json`; ground: `src/yards/far/solangen.js`; looks: `src/buildings/districts/solangen.js`.
 
 ## Read off sources
-- **Outlines, streets, walks, car parks, the playground, the homes of each terrace**: OpenStreetMap (ODbL), and one floor in the terraces along Lammevallsgatan.
+- **Outlines, streets, walks, car parks, the playground, the homes of each terrace**: OpenStreetMap (ODbL), and the floors of the terraces, one to three, and that two of them are blue.
 - **The villas**: [a thesis on Solängen, Chalmers 2022](https://odr.chalmers.se/items/7cc94943-100d-443e-addb-a1cf302bd76d), with photos, used for reference only. The first plots were sold in the thirties: large houses with several flats remain from then, one of them
   of yellow brick under a broken brown roof, with a balcony over the door. Most houses came after the plan of 1951, two floors at most, 4.5 m or more from the street; later ones stand where an older one was torn down.
   On the photos: one floor and a half under steep roofs of brown tiles, yellow boards or white render, white frames, a brick chimney on the ridge, and along nearly every street a clipped hedge as high as a chest.

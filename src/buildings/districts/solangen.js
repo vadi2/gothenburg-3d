@@ -21,6 +21,7 @@ export const LOOKS = {
   // Put up in the place of an older house
   solNew: boards([WHITE, '#b4b9b6', '#5f6467'], { fresh: 1, pitch: 0.4 }),
   solRow: flat(['#c0a679', '#8a5b4b'], { board: 0.5 }),
+  solBlueRow: flat(['#6f8a9c'], { brick: 0 }), // the map calls two of them blue
   solSchool: flat(['#8a5b4b'], { board: 0.6 }),
 };
 
