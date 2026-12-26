@@ -11,7 +11,7 @@ const HOUSES = (await Promise.all(['eastern-estates', 'kviberg', 'kortedala'].ma
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // terrain.js, which it imports, asks for import.meta.env
 const { read: unpack, placeHouses } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { inflate } = await import('../src/core/unpack.js');
-const { distSqToSegment, flatToXZArray, pointInRing } = await import('../src/core/geo.js');
+const { distSqToSegment, flatToXZArray, pointInRing, ringBounds } = await import('../src/core/geo.js');
 const { DECK, ROWS, WAYS, YARDS } = await import('../src/yards/far-yards-plan.js');
 const { FLATS_DECKS, FLATS_ROWS } = await import('../src/yards/far-yards-flats.js');
 const { DEALER_ROWS } = await import('../src/yards/far-yards-dealer.js');
@@ -27,6 +27,7 @@ const { boxMiddle } = await import('../src/buildings/districts/settle.js');
 
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
+const edges = JSON.parse(readFileSync('public/data/plot-edges.json', 'utf8'));
 const read = (name) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8')).buildings;
 const houses = read('far-houses'), near = ([x, z], [u, v]) => Math.hypot(x - u, z - v) < 2;
 
@@ -142,4 +143,16 @@ check(level.length > 40 && level.every(({ x, z, ax, az }) => ENDS.every((d) => p
 // Those in the works' yards by the river, kviberg-yards.js
 const works = baysOf(WORKS_ROWS), amiss = [...strays(works, YARDS, inside), ...overEdge(works, YARDS), ...inStreet(works)];
 check(works.length > 90 && !amiss.length, `${works.length} bays in the works' yards by the river, on their asphalt, in no house and no street${amiss}`);
+// Those of the places that have a file of their own, src/yards/far/<place>.js
+const { far } = await vite.ssrLoadModule('/src/yards/far.js');
+const everyHouse = [...read('buildings'), ...houses].map((b) => b.r[0]).map((r) => ({ xz: flatToXZArray(r), ...ringBounds(flatToXZArray(r)) }));
+const own = baysOf(far('ROWS')), ground = [...YARDS, ...far('YARDS'), ...far('GRAVEL')];
+const badly = [...strays(own, ground, (x, z) => everyHouse.some((h) => x > h.minx && x < h.maxx && z > h.minz && z < h.maxz && pointInRing(x, z, h.xz))), ...overEdge(own, ground), ...inStreet(own)];
+check(!badly.length, `${own.length} bays of the places with a file of their own, on their asphalt or gravel, in no house and no street${badly}`);
+const noRoof = far('DECKS').filter(({ ring, rows }) => !ring.every(([x, z]) => everyHouse.some(({ xz }) => xz.some((v, i) => i % 2 === 0 && Math.hypot(v - x, xz[i + 1] - z) < 0.2))) || baysOf(rows).some(({ x, z, ax, az }) => ENDS.some((d) => !pointInRing(x + ax * d, z + az * d, ring.flat()))));
+check(!noRoof.length, `${far('DECKS').length} parking decks of theirs, each with the outline of its house and its bays inside${noRoof.map(({ ring }) => ` ${ring[0]}`)}`);
+const upside = [...far('BUILT'), ...far('GARDENS')].filter(([x0, z0, x1, z1]) => !(x0 < x1 && z0 < z1)), nameless = far('SURVEYED').filter((name) => !edges[name]);
+check(!upside.length && !nameless.length, `their areas run from north-west to south-east, their hedges are in plot-edges.json${upside.map((a) => ` ${a}`)}${nameless}`);
+const empty = far('BUILT').filter(([x0, z0, x1, z1]) => !everyHouse.some((h) => h.minx < x1 && h.maxx > x0 && h.minz < z1 && h.maxz > z0));
+check(!empty.length, `and there are real houses in each of the ${far('BUILT').length} areas without boxes${empty.map((a) => ` ${a}`)}`);
 process.exit(bad ? 1 : 0);
