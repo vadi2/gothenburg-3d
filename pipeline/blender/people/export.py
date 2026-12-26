@@ -297,6 +297,20 @@ def wipe():
         if on.any(): q[~on] = (*np.median(q[on][:, :3], 0), 3 if spot in ('hair', 'lashes', 'brows') else 255)
     colour = Image.fromarray(a)
 
+def fade(far):
+    """Short hair thins out over the skin along its edge, or it sits on the head like a cap: stubble in the colour of the hair, down to `far` metres from it."""
+    global colour
+    x, y, w, h = SPOT['hair']; q = np.asarray(colour)[y:y + h, x:x + w]; tint = np.median(q[q[..., 3] > 200][:, :3], 0); K = next(p[3] for p in parts if p[0] == 'hair'); hair = BVHTree.FromPolygons(posed['hair'].tolist(), K.tolist())
+    rng = np.random.default_rng(6); a = np.asarray(colour).astype(np.float32).copy(); brow = posed['brows'][:, 2].max() + .012; middle = np.median(posed['brows'][:, 0])
+    for spot in ('face', 'neck'):
+        x, y, w, h = SPOT[spot]; _, _, _, T, V, _ = next(p for p in parts if p[0] == spot); P = posed[spot]; near = np.array([hair.find_nearest(Vector(p))[3] or 1 for p in P]); part = a[y:y + h, x:x + w]; much = np.zeros((h, w), np.float32)
+        near[(P[:, 2] < brow) & (np.abs(P[:, 0] - middle) < .05)] = 1 # not on brows and lids
+        for t, where, on, m, n in texels(spot, T, V):
+            if near[t].min() < far: d = near[t[0]] * (1 - m - n) + near[t[1]] * m + near[t[2]] * n; part_ = much[where]; part_[on] = np.clip(1 - d / far, 0, 1)[on]
+        grain = np.asarray(Image.fromarray(np.uint8(rng.random((h // 2, w // 6)) * 255)).resize((w, h), Image.BICUBIC)).astype(np.float32) / 255 # short hairs; up on the face is left in its picture
+        k = np.clip(much * 1.5 - grain * .75, 0, 1)[..., None] * .85; part[..., :3] = part[..., :3] * (1 - k) + tint * k
+    colour = Image.fromarray(np.uint8(np.clip(a, 0, 255)), 'RGBA')
+
 # ---------- Hair ends in locks, not along a line cut with scissors: narrow pointed strips along every edge of the hair, and a few loose ones over it.
 def strands(combed, count=1500, loose=110, seed=4):
     """combed: long hair whose picture runs from root (top) to end; its strands follow it, and are this many times as long as usual (.3: cut sharp). Short hair just goes on over its edge."""
@@ -366,6 +380,7 @@ if 'curls' not in more: # the scalp takes the colour of the hair over it: no dar
                 if posed[spot][t, 2].min() > brow: d.polygon([(x * W, y * H) for x, y in v], fill=255)
     on = np.asarray(on.filter(ImageFilter.GaussianBlur(6))).astype(np.float32)[..., None] / 255 * np.clip((.5 - a) / .3, 0, 1); c[..., :3] = c[..., :3] * (1 - on) + tint * on
 colour = Image.fromarray(np.uint8(np.clip(c, 0, 255)), 'RGBA')
+if 'fade' in more: fade(more['fade'])
 wipe()
 if 'curls' not in more: strands(more.get('combed', 0))
 colour.save(out + '/colour.png'); normal.save(out + '/normal.png')

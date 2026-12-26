@@ -1,7 +1,7 @@
 # The people built in Blender: body and face (targets of MakeHuman), skin, clothes, what is draped as cloth (None: its folds are modelled already),
 # and the colours for export.py. swing: how much a loose hem goes with the thigh under it rather than with both (0 to 1); combed: long hair whose picture runs from root to end, and how long its loose ends are (1: usual, .3: cut sharp); sole: leather shoes, and the colour of the sole that is painted on them; plain: shoes without coloured signs,
 # and what lies in these parts of their picture (u0, v0 from the top, u1, v1) is painted over; even: how far
-# the light and dark of a picture are evened out; vest: a T-shirt under an open collar; bare: skin there, where the collar shows more than the neck; bib: how far down either goes (m); calm: how much of spots and freckles stays; knobs: colour of buttons that are black squares; dots: colour of white buttons, plain thread, and no dark spots under them; curls: hair of tight curls, without loose locks; hem: how firmly a hem that would roll up is held in its place, and 1: it is tucked into the trousers;
+# the light and dark of a picture are evened out; vest: a T-shirt under an open collar; bare: skin there, where the collar shows more than the neck; bib: how far down either goes (m); calm: how much of spots and freckles stays; knobs: colour of buttons that are black squares; dots: colour of white buttons, plain thread, and no dark spots under them; curls: hair of tight curls, without loose locks; fade: how far short hair thins out over the skin along its edge (m); hem: how firmly a hem that would roll up is held in its place, and 1: it is tucked into the trousers;
 # short: sleeves that end above the elbow, so the arm is seen; long: metres of cloth added to a shirt that is too short; wide: how much wider it gets towards the hem (.16: 16%); iron: rounds of smoothing for the whole garment after it fell (3 take all folds away);
 # band: metres from the top that stay as modelled, so that a collar keeps its shape;
 # buttons: the small pieces on a garment go along with the cloth;
@@ -53,7 +53,7 @@ CAST = {
   face={'expression/units/caucasian/eyebrows-left-inner-up':.25,'expression/units/caucasian/eyebrows-right-inner-up':.3,'torso/torso-scale-horiz-decr':.35,'torso/torso-vshape-decr':.5,'arms/l-upperarm-shoulder-muscle-decr':1,'arms/r-upperarm-shoulder-muscle-decr':1,'torso/measure-shoulder-dist-decr':.35,'head/head-oval':.4,'mouth/mouth-angles-up':.4,'cheek/l-cheek-bones-incr':.3,'cheek/r-cheek-bones-incr':.35,'chin/chin-prominent-incr':.15},
   skin='mindfront_skin_male_african_middleage',parts=[('high-poly','Eyes'),('eyelashes01','Eyelashes'),('eyebrow001','Eyebrows'),('teeth_base','Teeth'),('short01','Hair'),('mindfront_knitted_sweater_02','Clothes'),('mindfront_male_trousers_1','Clothes'),('punkduck_tennis_shoes','Clothes')],
   drape={'mindfront_knitted_sweater_02':dict(shrink=-.06,bend=4,tension=15,off=.007,mass=.35),'mindfront_male_trousers_1':None},
-  export=dict(eyes='brown',skin='#6b4632',hair='#2a2320',brows='#2b201a',curls=1,top='#6d2f2c',legs='#2c3340',plain=TENNIS)),
+  export=dict(fade=.018,eyes='brown',skin='#6b4632',hair='#2a2320',brows='#2b201a',curls=1,top='#6d2f2c',legs='#2c3340',plain=TENNIS)),
  # About thirty-five: blond bob, T-shirt, slim blue jeans, canvas shoes.
  'woman4':dict(name='woman_04', sex='f', short=1,
   macro=dict(gender=0.0,age=.57,muscle=.5,weight=.5,height=.62,proportions=.7,cupsize=.45,firmness=.55,race=dict(asian=.02,caucasian=.96,african=.02)),
@@ -95,5 +95,5 @@ CAST = {
   face={'expression/units/caucasian/eyebrows-left-inner-up':.15,'expression/units/caucasian/eyebrows-right-inner-up':.2,'torso/torso-scale-horiz-decr':.4,'torso/torso-vshape-decr':.5,'arms/l-upperarm-shoulder-muscle-decr':1,'arms/r-upperarm-shoulder-muscle-decr':1,'torso/measure-shoulder-dist-decr':.35,'head/head-rectangular':.3,'nose/nose-hump-incr':.45,'nose/nose-point-down':.2,'nose/nose-scale-vert-incr':.15,'mouth/mouth-lowerlip-volume-incr':.2,'mouth/mouth-angles-up':.45,'cheek/l-cheek-bones-incr':.3,'cheek/r-cheek-bones-incr':.25,'chin/chin-prominent-incr':.2,'eyes/l-eye-bag-incr':.25,'eyes/r-eye-bag-incr':.3},
   skin='toigo_light_skin_male_bronze',parts=[('high-poly','Eyes'),('eyelashes02','Eyelashes'),('eyebrow001','Eyebrows'),('teeth_base','Teeth'),('short01','Hair'),('elvs_male_shirt_untucked_bd1','Clothes'),('mindfront_male_trousers_2','Clothes'),('punkduck_tennis_shoes','Clothes')],
   drape={'elvs_male_shirt_untucked_bd1':dict(shrink=-.01,bend=2.5,tension=14,off=.007,mass=.22,buttons=1,once=1),'mindfront_male_trousers_2':None},
-  export=dict(folds=1,dots='#b9bec0',eyes='brown',skin='#a8765a',hair='#1f1b1a',brows='#241d1a',vest='#e2dfd8',top='#93a5b8',legs='#8c7c62',plain=TENNIS)),
+  export=dict(fade=.018,folds=1,dots='#b9bec0',eyes='brown',skin='#a8765a',hair='#1f1b1a',brows='#241d1a',vest='#e2dfd8',top='#93a5b8',legs='#8c7c62',plain=TENNIS)),
 }
