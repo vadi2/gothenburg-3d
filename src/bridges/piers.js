@@ -4,6 +4,7 @@ import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { pileFoot } from '../core/low-water.js';
 import { inDock } from './pontoons.js';
 import { inPool } from './harbour-pool.js';
+import { HARBOUR_MOUTH } from './harbour-mouth.js';
 
 const ABOVE = 0.2;    // m over the quay, below the platforms round houses and the jetties with a footpath
 const HALF = 1.2;     // half the width of a pier that is only a line
@@ -36,7 +37,7 @@ function* spread(r, step) {
 /** Every pier that stands in water and is not drawn as a jetty with a path on it already. */
 export function planPiers(lines, shore, deckAt, ground) {
   const list = [];
-  for (const { c, p } of lines ?? []) {
+  for (const { c, p, colour, solid } of [...(lines ?? []), ...(lines ? HARBOUR_MOUTH : [])]) {
     if (c !== 'pier' || p.length < 4) continue;
     const xz = [...flatToXZArray(p)], n = xz.length, closed = n > 6 && Math.hypot(xz[0] - xz[n - 2], xz[1] - xz[n - 1]) < 0.2;
     if (inDock((xz[0] + xz[n - 2]) / 2, (xz[1] + xz[n - 1]) / 2)) continue; // afloat: pontoons.js
@@ -52,7 +53,7 @@ export function planPiers(lines, shore, deckAt, ground) {
     if (areaOf(edge) < 0) edge = turned(edge);
     // Where two piers overlap, the later one lies a hair lower
     const y = level + ABOVE - (list.length % 7) * 0.006;
-    list.push({ pier: true, edge, y, foot: pileFoot(level), gangway: null, box: null, wide, colour: wide > BROAD ? 'pier' : 'wood' });
+    list.push({ pier: true, edge, y, foot: pileFoot(level), gangway: null, box: null, wide, colour: colour ?? (wide > BROAD ? 'pier' : 'wood'), solid });
   }
   return list;
 }
@@ -76,7 +77,7 @@ export function pieces(edge) {
 /** Deck, fascia with a low kerb, and piles. `other` tells the height of another deck at a point. */
 export function drawPiers(list, structure, piles, inWater, other) {
   for (const p of list) {
-    const { edge, y, foot, colour, wide } = p, deep = wide > BROAD ? 0.7 : 0.4;
+    const { edge, y, foot, colour, wide, solid } = p, deep = solid ? y - foot : wide > BROAD ? 0.7 : 0.4;
     for (const [a, b, c, d] of pieces(edge)) structure.quad(d[0], y, d[1], c[0], y, c[1], b[0], y, b[1], a[0], y, a[1], colour);
     for (const [ax, az, bx, bz] of sides(edge)) {
       const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, nx = uz, nz = -ux; // outwards: the ring turns that way
@@ -94,7 +95,7 @@ export function drawPiers(list, structure, piles, inWater, other) {
         structure.quad(X(s, 0), y + 0.12, Z(s, 0), X(s, -0.2), y + 0.12, Z(s, -0.2), X(t, -0.2), y + 0.12, Z(t, -0.2), X(t, 0), y + 0.12, Z(t, 0), colour);
         structure.quad(X(s, -0.2), y, Z(s, -0.2), X(t, -0.2), y, Z(t, -0.2), X(t, -0.2), y + 0.12, Z(t, -0.2), X(s, -0.2), y + 0.12, Z(s, -0.2), colour);
         const px = X(s, -0.3), pz = Z(s, -0.3);
-        if (inWater(px, pz)) piles.push(px, foot, pz, y - 0.05 - foot);
+        if (!solid && inWater(px, pz)) piles.push(px, foot, pz, y - 0.05 - foot);
       }
     }
   }
