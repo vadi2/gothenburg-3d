@@ -162,7 +162,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
 | [rosenlund-canal.md](rosenlund-canal.md) | Feskekörka is brick; the canal has a floating restaurant, steps, boats and rows of parked cars; Draken is a slab, twice as deep as in the game |
 | [hisingen-compared.md](hisingen-compared.md) | Lindholmen's dock in blue-green glass, a shipyard hall painted in all colours, a tin sauna on legs, a brick market hall, World of Volvo |
-| [lundby-works.md](lundby-works.md) | The factory ground at Lundby: a wide brick shaft beside a low eight-sided house; two protected works of 1915 and 1918 still to build |
+| [lundby-works.md](lundby-works.md) | The factory ground at Lundby: a wide brick shaft beside a low eight-sided house; the ball-bearing works of about 1915; the works of 1918 with its tower, shaft and office wing |
+| [vasakyrkan.md](vasakyrkan.md) | The granite church of 1909: heights, tower from bottom to top, north side, roofs |
 | [parks-and-liseberg.md](parks-and-liseberg.md) | The pond in Slottsskogen is a dark mirror beside an apricot house; paths without edges; the Botanical garden's beds; Liseberg's gate, round hall and harbour close up; a crooked tower in Lundby |
 | [slottsskogen-parts.md](slottsskogen-parts.md) | Slottsskogen's hills, zoo and west: woods of oak and maple where the game has birches, pines that are limes, a lone poplar, an orchard with single seats on posts, a brook between edges of rusty steel, an old ski jump |
 | [playgrounds-and-small-places.md](playgrounds-and-small-places.md) | Plikta's blue plank whale; the paddling pool Plaskis; the seminary and its cherries; Röhsska's brick; a yard among landshövdingehus |
@@ -189,6 +190,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [smalandsgatan.md](smalandsgatan.md) | The curved block at Stureplatsen: striped red and yellow brick on one side, white plaster on the other, built since #1435; Elyseum, a small brick castle with a tower |
 | [stigbergsliden.md](stigbergsliden.md) | Sjömanshuset with its three roofs and tower, the brick office house with turrets, the wooded hill, St Johannes church in red brick, tower and east end in green copper |
 | [vasaplatsen.md](vasaplatsen.md) | The fountain of 1897, a stone bowl on a stem in a basin 9.4 m across, with its paving and beds; the three-sided Segerstedt pillar of 10 m |
+| [john-ericsson.md](john-ericsson.md) | The monument to John Ericsson at the northern end of Avenyn: 9.4 m, wall, pedestal and steps from the survey, their shape from a photograph of 1899 |
 | [city-parks.md](city-parks.md) | The inner city's parks after photos of about 2015: kinds of trees for nine of them, trunk widths where the source has them; a white wooden manor at the end of a lime avenue, a stone lookout tower on bare rock in Fogelbergsparken |
 | [banersgatan-kilsgatan.md](banersgatan-kilsgatan.md) | A landshövdingehus of 1929 with two floors of boards and blind rust-red gables; on Kilsgatan a red brick house of 1888 and a dark grey office where the game drew one white one until 25 December, and a strip cleared in 2024 |
 | [vaderkvarnsgatan-kvilleskolan.md](vaderkvarnsgatan-kvilleskolan.md) | Brämaregården: grey-green boards over dark red plaster, the brick school with stepped gables, every house its own colour |
