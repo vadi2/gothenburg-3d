@@ -64,8 +64,8 @@ const SHAPES = {
   sand: { piece: 4, colour: 'sand', outs: [-6.5, -3, 0, 2, 4, 6.5], down: [1, 1, 0.97, 0.7, 0.34, 0], up: [0, 0, 0, 0, 0, 0], loose: 3 },
 };
 
-/** Rock or a beach from a to b instead of a wall. rocks: where the rock goes, which has a material of its own. p, q: towards land there. last: how the wall beside it ends, [towards the water, towards land, top], where ends says that there is one. */
-export function drawFarShore(structure, rocks, kind, a, b, p, q, ground, foot, ends, last) {
+/** Rock or a beach from a to b instead of a wall. rocks: where the rock goes, which has a material of its own. p, q: towards land there. last: how the wall beside it ends, [towards the water, towards land, top], where ends says that there is one. roof: how high it may stand at x, z, for the decks above it. */
+export function drawFarShore(structure, rocks, kind, a, b, p, q, ground, foot, ends, last, roof = () => Infinity) {
   const { piece, colour, outs, down, up, loose } = SHAPES[kind], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / piece)), low = foot + 0.05, pen = kind === 'rock' ? rocks : structure;
   const shade = (k) => (kind !== 'rock' || down[k] > 0.5 ? colour : down[k] ? 'damp-gneiss' : 'wet-gneiss'); // where the water reaches
   const row = (t) => {
@@ -73,7 +73,7 @@ export function drawFarShore(structure, rocks, kind, a, b, p, q, ground, foot, e
     return outs.map((o, k) => {
       const strays = kind === 'sand' ? k === 0 : k > 0, far = o + (strays ? loose * (humps(x + 31 * k, z) - 0.5) + (kind === 'rock' ? hash(X, Z, k) - 0.5 : 0) : 0);
       const px = x - u * far, pz = z - v * far, g = ground(far > -0.4 ? x + u * 0.4 : px, far > -0.4 ? z + v * 0.4 : pz) + 0.03;
-      return [px, low + (g - low) * down[k] + up[k] * (0.55 * humps(px, pz) + 0.45 * hash(X, Z, k + 9)), pz];
+      return [px, Math.min(roof(px, pz), low + (g - low) * down[k] + up[k] * (0.55 * humps(px, pz) + 0.45 * hash(X, Z, k + 9))), pz];
     });
   };
   const close = (line, c, v, wall) => { // the end, seen from the side

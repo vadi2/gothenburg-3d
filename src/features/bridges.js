@@ -1378,11 +1378,20 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
     return k > MITRE ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
   };
   const walled = (e) => !['slope', 'bank', 'stones', 'wild', 'rock', 'sand'].includes(e.side) && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
+  const piecesOf = (e) => Math.max(1, Math.round(Math.hypot(e.bx - e.ax, e.bz - e.az) / (e.edge === 'deck' ? 4.5 : e.far && e.edge === 'quay' ? 2 : 8)));
+  /** Does a pier begin at piece k of this edge, -1: the last one? The quay has no raised edge there. */
+  const rootAt = (e, k) => {
+    if (!e?.far || e.edge !== 'quay') return false;
+    const n = piecesOf(e), at = (k + n) % n;
+    return [0, 0.25, 0.5, 0.75, 1].some((t) => { const s = (at + t) / n; return platforms.at(e.ax + (e.bx - e.ax) * s - e.nx * 0.25, e.az + (e.bz - e.az) * s - e.nz * 0.25) !== null; });
+  };
+  /** How high rock may stand at a place: below a deck, also one it only reaches. */
+  const roof = (x, z) => Math.min(...[[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].map(([a, b]) => (platforms.at(x + a, z + b) ?? Infinity) - 0.12));
   let run = 0;
   for (const [i, e] of all.entries()) {
     if (!e.p.low) continue;
     const first = mitre(e, ends.get(key(e.ax, e.az))), last = mitre(e, starts.get(key(e.bx, e.bz)));
-    const l = Math.hypot(e.bx - e.ax, e.bz - e.az), n = Math.max(1, Math.round(l / (e.edge === 'deck' ? 4.5 : e.far && e.edge === 'quay' ? 2 : 8)));
+    const l = Math.hypot(e.bx - e.ax, e.bz - e.az), n = piecesOf(e);
     const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, edgeTop = e.g + (e.edge === 'parapet' ? PARAPET : COPING), foot = lowWater(e.g) - 0.45, stone = walled(e) && (i < near || e.far), face = e.far ? 'pier' : 'granite';
     const wall = (o) => !!o && walled(o), beside = [wall(ends.get(key(e.ax, e.az))), wall(starts.get(key(e.bx, e.bz)))]; // does a wall go on at a, at b?
     if (e.side === 'slope') continue;
@@ -1396,7 +1405,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
     }
     if (e.side === 'rock' || e.side === 'sand') {
       const end = (o) => (!o ? null : goesOn(e, o) ? 'same' : wall(o) ? 'wall' : null);
-      drawFarShore(structure, rocks, e.side, [e.ax, e.az], [e.bx, e.bz], first, last, ground, foot, [end(ends.get(key(e.ax, e.az))), end(starts.get(key(e.bx, e.bz)))], [IN, OUT, edgeTop]);
+      drawFarShore(structure, rocks, e.side, [e.ax, e.az], [e.bx, e.bz], first, last, ground, foot, [end(ends.get(key(e.ax, e.az))), end(starts.get(key(e.bx, e.bz)))], [IN, OUT, edgeTop], roof);
       continue;
     }
     for (let k = 0; k < n; k++) {
@@ -1454,8 +1463,10 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
       const planks = planksAt((ax + bx) / 2, (az + bz) / 2);
       if (planks !== null) { drawPlankEdge(structure, [ax, az], [bx, bz], [pa, qa], [pb, qb], ground, foot, planks, [IN, OUT, edgeTop]); continue; }
       const steps = atSteps((ax + bx) / 2, (az + bz) / 2), flush = onNewEdge((ax + bx) / 2, (az + bz) / 2);
-      const root = e.far && [0, 0.25, 0.5, 0.75, 1].some((t) => platforms.at(ax + dx * t - e.nx * 0.25, az + dz * t - e.nz * 0.25) !== null); // a pier begins here
-      if (root) for (const [ix, iz, ox, oz] of [[aix, aiz, aox, aoz], [bix, biz, box, boz]]) structure.quad(ix, e.g, iz, ox, e.g, oz, ox, edgeTop, oz, ix, edgeTop, iz, face);
+      const root = rootAt(e, k);
+      if (root) for (const [next, ix, iz, ox, oz] of [[k ? rootAt(e, k - 1) : rootAt(ends.get(key(ax, az)), -1), aix, aiz, aox, aoz], [k < n - 1 ? rootAt(e, k + 1) : rootAt(starts.get(key(bx, bz)), 0), bix, biz, box, boz]]) {
+        if (!next) structure.quad(ix, e.g, iz, ox, e.g, oz, ox, edgeTop, oz, ix, edgeTop, iz, face); // the end of the raised edge beside it
+      }
       const y = steps || root ? e.g + 0.03 : flush ? e.g + PROUD : edgeTop; // no raised stone at the head of steps
       if (steps) drawSteps(structure, [ax, az], [bx, bz], [e.nx, e.nz], { g: e.g, top: edgeTop, out: IN, foot }, posts);
       structure.quad(aix, foot, aiz, bix, foot, biz, bix, y, biz, aix, y, aiz, face);
@@ -1468,7 +1479,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
         structure.quad(aox, ga, aoz, box, gb, boz, box, y, boz, aox, y, aoz, face);
       }
       run += l / n;
-      if (e.p.harbour && run > 20 && !atFence(ax, az)) { run = 0; bollards.push(ax + e.nx * 0.2, flush ? y - 0.02 : y, az + e.nz * 0.2, 1); }
+      if (e.p.harbour && run > 20 && !root && !atFence(ax, az)) { run = 0; bollards.push(ax + e.nx * 0.2, flush ? y - 0.02 : y, az + e.nz * 0.2, 1); }
     }
   }
 }
