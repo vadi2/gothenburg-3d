@@ -39,13 +39,16 @@ Drottningtorget). `pipeline/bike_lanes.py` takes them from OpenStreetMap, `src/c
 OpenStreetMap's line of a path is up to 2.5 m beside its middle, and then half of the path lies on the carriageway: 25.5 of 221 km did on 24 December, by more than 0.3 m. Göteborgs Stad has the edges of its paths
 and the kerbs of its streets in the base map (Baskarta, CC0, the same lines that the widths come from), to 0.3 m. `pipeline/path_edges.py` puts a path in the middle between its two edges where they are as far apart as the path is wide
 (96 km), and behind the kerb where only that is known. 50% of those 96 km were within 0.3 m of the middle before, 93% are now. The place where a path crosses a street slides along the street with it, and so do the zebra,
-the squares for bikes and the signal there. `tests/bike-routes.mjs` holds the paths to 100 of these places.
+the squares for bikes and the signal there. `tests/bike-routes.mjs` holds the paths to 110 such places.
 - Not used: two edges of carriageways as a pair (there is a lane between them), kerbs that only round a corner, and stretches under 8 m. A path drawn on the carriageway side of the kerb stays: two of three such places looked at in the photo are lanes on the street.
 - 21 km still overlap, after the streets themselves were moved to the middle between their kerbs (T45). In the places that were looked at the path is right and the street is not: it has one width for all of its length, or its line is still beside the middle.
 - For example, the path of Kungsladugårdsgatan (-2129, 3039) runs behind a strip of grass, and that of Örgrytevägen (1407, 1100) begins at the kerb.
 - A cycle path of slabs (5 km, among them Linnégatan's) or gravel (7 km) is a "path" with a width in `roads.json`. By a kerb it rises like one of asphalt (`src/core/path-rise.js`).
 - What lies between the kerb and the path: at 12 places in the city's aerial photo of 2025, a gap of less than about 0.8 m is kerb or paving, never grass. From about 1.2 m on it can be a real strip of grass, as on Tröskaregatan (-1901, -1981).
   So beside a path of asphalt the game paves a gap of 0.2 to 0.8 m, with the path's asphalt (`strips` in `path-rise.js`): 23 km on one side or the other. The kerbstone itself covers a smaller one. Which stones lie there is in no open data that we know.
+- Where a line divides the path, the city's two edges often lie round the side for bikes alone: 2.4 m apart as a rule, with half a metre of paving between it and the kerb, and people on foot on the other side. `pipeline/path_edges.py` looked for edges
+  as far apart as the whole path, found none, and guessed 4.6 m from the kerb, about 1 m beside the real line. `pipeline/ride_side.py` puts the side for bikes between those edges: 29 paths, 5.0 km, on Övre Husargatan, Stigbergsliden,
+  Polhemsplatsen, Södra Vägen and elsewhere. Two of them have grass on both sides of the edges in the photo (-2957, 3440), (-3628, 133): there everybody shares 2.3 and 2.6 m.
 
 ### On a hillside
 A path is cut level into the hill. In the game it lay on the hill as it was: until 25 December 18.8 of 233 km tilted more than 12% from edge to edge, 8 km more than 20%, and at Klippan (-2656, 1163) one edge was 4 m above the other.
