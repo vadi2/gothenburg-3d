@@ -11,12 +11,12 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 | Seven towers (-4400,-1299 to -4464,-1050) | 26 by 26 m with notched corners, 26 to 31 m high, dark flat roof with one long lift house; ochre fronts with upright bands of narrow windows |
 | Six more (-4349,-925 to -4246,-854) | the same plan, 22 to 32 m, white to pale cream; solar cells on three; the one at (-4290,-826) stood in scaffolding |
 | Slabs of three floors (-4302,-1175 and round it; -4459,-879) | about 11 m, low gabled roof of red-brown sheet, peach end walls, white balconies, up to 144 m long |
-| The same in Länsmansgården (-4400,-3147 to -4342,-3002) | dark grey sheet, cream end walls; one field of blue solar cells on the west side, 13 to 25 m long, on (-4421,-3015) three in a row; four small pale vents by the ridge and eight pairs of dark hatches on the east side, at the same places on all six; wide balconies on the west side only, eight on four houses, on the other two three broad ones and one at each end; low walls round patios along the east side, which the game does not have |
-| (-4450,-2679), (-4406,-2708), (-4366,-2744) | grey-green sheet, walls of a pale red-brown, white balconies |
+| The same in Länsmansgården (-4400,-3147 to -4342,-3002) | dark grey sheet, yellow brick end walls; one field of blue solar cells on the west side, 13 to 25 m long, on (-4421,-3015) three in a row; four small pale vents by the ridge and eight pairs of dark hatches on the east side, at the same places on all six; wide balconies on the west side only, eight on four houses, on the other two three broad ones and one at each end; low walls round patios along the east side, which the game does not have |
+| (-4450,-2679), (-4406,-2708), (-4366,-2744) | grey-green sheet, walls of dark red-brown brick, white balconies |
 | Three high slabs (-4218,-2146), (-4198,-2240), (-4176,-2331) | sand-yellow sheet, browner on the slope away from the sun, a red-brown rail along the ridge and four small dark boxes west of it; balconies on the west side. Roofs of the stair towers stand out 2 m on the east side (not in the game) |
 | Four slabs of 22 m (-4066,-3074; -4062,-2985; -4058,-2897; -4086,-2806) | two under pink sheet, two under red-brown, cream walls |
 | (-4301,-1932), (-4248,-1489), (-4306,-1623) | long bent houses under orange tiles, about 11 m |
-| Slabs of 20 to 27 m (-4230,-1794; -4196,-1642; -4183,-1542; -4169,-1465) | flat, dark or grey-green, a row of lift houses, white walls |
+| Slabs of 20 to 27 m (-4230,-1794; -4196,-1642; -4183,-1542; -4169,-1465) | flat, dark or grey-green, a row of lift houses, white walls; the first is yellow, see [the photos](biskopsgarden-photos.md) |
 | Four round a green (-4354,-532; -4296,-566; -4260,-509; -4307,-439) | seven floors, stepped fronts, white; balconies to the east or south |
 | The square at (-4440,-570) | one and two floors, flat grey roofs with edges of green copper |
 | (-3984,-3150) and round it | angled houses under orange tiles, pale red walls |
