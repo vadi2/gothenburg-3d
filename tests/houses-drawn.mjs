@@ -8,7 +8,7 @@
 // run-all: 132 s, 2.2 GB
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { LEVELS, MATERIALS } from '../src/core/material-table.js';
-import { drawing, drawOnce, screenshot, startUndrawn } from './lib/frames.mjs';
+import { drawing, drawOnce, gameReady, screenshot, startUndrawn } from './lib/frames.mjs';
 import { check, finish, out, page } from './lib/quality-page.mjs';
 
 const [part, parts] = process.argv.find((a) => a.startsWith('--part='))?.slice(7).split('/').map(Number) ?? [0, 2]; // 0: everything
@@ -39,8 +39,8 @@ await page.addInitScript(() => { // a wall of our own, half of it without a phot
     window.__walls = [wall(ctx.materials.cover(new THREE.MeshLambertMaterial({ color: '#808080' }), 'brick-red', { loose: false })), wall(new THREE.MeshLambertMaterial({ color: '#808080' }))];
   } });
 });
-await page.goto(`${page.base}/?ride&x=0&z=0&t=13&quality=standard&only=environment,terrain,buildings,landmarks-buildings,landmarks-city,landmarks-river,sky-ridges`);
-await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+await page.goto(`${page.base}/?ride&x=0&z=0&t=13&quality=standard&only=environment,terrain,buildings,landmarks-buildings,landmarks-city,landmarks-river,sky-ridges`, { waitUntil: 'commit' });
+await gameReady(page);
 await page.waitForFunction(() => { const n = (window.__n = (window.__n ?? 0) + 1); return n > 40; }); // faded in
 if (part !== 2) {
   const r = await page.evaluate(() => {

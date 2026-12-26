@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { today } from '../public/updates/feed.js';
-import { paceFrames, startUndrawn } from './lib/frames.mjs';
+import { gameReady, paceFrames, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -84,7 +84,7 @@ async function visit({ published = true, closed = [pull(5, EVIL, 30)], status = 
     let real = window.fetch;
     Object.defineProperty(window, 'fetch', { get: () => { const now = real; return (...a) => { if (/github|updates\.json/.test(a[0]?.url ?? a[0])) window.__counted++; return now(...a); }; }, set: (f) => { real = f; } });
   });
-  const load = async () => { await page.goto(`http://localhost:${PORT}/?t=19.25&only=${only}`); await page.waitForFunction(() => window.__game?.ready, null, { timeout: 200_000 }); };
+  const load = async () => { await page.goto(`http://localhost:${PORT}/?t=19.25&only=${only}`, { waitUntil: 'commit' }); await gameReady(page); };
   await load();
   return { page, asked, errors, answers, load };
 }
@@ -96,6 +96,8 @@ const later = (page, minutes) => page.evaluate((ms) => { const { now: real } = D
 
 /** Seconds of the game, however slow this machine is. */
 const played = (page, s) => page.evaluate((end) => new Promise((r) => { let t = 0; window.__game.ctx.onUpdate((dt) => { t += dt; if (t > end) r(); }); }), s);
+/** Until it is so, or 20 s have gone: the check that follows says what is there instead. */
+const until = async (so) => { for (const t = Date.now(); !(await so()) && Date.now() - t < 20_000;) await new Promise((r) => { setTimeout(r, 50); }); };
 
 async function desktop() {
   const { page, asked, errors, answers, load } = await visit();
@@ -125,7 +127,7 @@ async function desktop() {
   answers.closed = [pull(7, 'Second new', 1), { ...pull(6, 'First new', 2), body: '' }, pull(5, EVIL, 30)];
   await later(page, 4);
   await page.waitForFunction(() => ![...document.querySelectorAll('#live-card li b')].some((b) => b.textContent === 'First new'), null, { timeout: 10_000 });
-  await page.waitForTimeout(1500);
+  await until(async () => (await rows(page))[2] === 'Trees');
   same('one that lost its pictures goes, and the next takes its place', await rows(page), ['Second new', EVIL, 'Trees']);
   const settled = asked.length;
   await page.waitForTimeout(1500);
@@ -343,14 +345,13 @@ async function pins() {
   await both.page.evaluate(() => { Object.assign(window.__game.ctx.fly, { dist: 800, pitch: 1.4, yaw: 0, still: true }); });
   await played(both.page, 1);
   same('a dozen at most', await both.page.locator('#change-pins .pin:visible').count(), 12);
-  await both.page.waitForTimeout(700); // which have room for their words is looked at twice a second
   const words = await both.page.evaluate(() => { const all = window.__game.ctx.pinWords.map((b) => b.slice(0, 4)), wide = all.filter(([l, , r]) => r - l > 30);
     return { named: document.querySelectorAll('#change-pins .pin.named:not([hidden])').length, wide: wide.length, clash: wide.flatMap((a, i) => wide.slice(i + 1).filter((b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1])).length }; });
   check('some have room for their words, and no words lie on others', words.named >= 2 && words.wide === words.named && !words.clash, JSON.stringify(words));
   same('card and pins ask once', [both.asked.filter((u) => u === 'updates.json').length, both.asked.filter((u) => u.startsWith(API)).length], [1, 1]);
   await both.page.locator('#live-card header button').last().click();
   await later(both.page, 4);
-  await both.page.waitForTimeout(300);
+  await until(() => both.asked.filter((u) => u.startsWith(API)).length > 1);
   same('and the pins go on without the card', both.asked.filter((u) => u.startsWith(API)).length, 2);
   await both.page.context().close();
 

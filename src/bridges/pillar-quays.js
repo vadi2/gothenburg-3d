@@ -1,4 +1,4 @@
-// The two quays at the mouth of Lindholmen's old dock: beams of concrete on short pillars, with dark water running in under them.
+// The two quays at the mouth of Lindholmen's old dock, and the pier at Eriksberg's slipway: beams of concrete on short pillars, with dark water running in under them.
 // After photos from the south shore and the aerial photo of 2025: docs/reference/lindholmen-dock-slipway.md. No three.js.
 import { distSqToSegment } from '../core/geo.js';
 
@@ -10,6 +10,7 @@ export const KERB = 0.12;               // m, top of both above the street
 export const QUAYS = [
   { name: 'west', line: [[-2253, 493.5], [-2153.4, 492.3]], first: 2.6, gap: 13.9, wide: 3.4, open: 0.4, colour: 'concrete' },
   { name: 'east', line: [[-2117, 488], [-2103.7, 502.2], [-1976.8, 487.2]], first: 4, gap: 11.6, wide: 1.1, open: 0.5, colour: 'worn', cap: true },
+  { name: 'eriksberg', line: [[-3302.6, 1016.7], [-3301.1, 1030.3], [-3289.2, 1029], [-3294.1, 982.8]], first: 3, gap: 5.5, wide: 0.5, open: 1.05, colour: 'concrete' }, // the pier beside the old slipway: how thick its deck is and where the pillars stand are guesses
 ];
 /** The quay on pillars whose edge runs within r m of x,z, if any. */
 export const pillarQuay = (x, z, r = 0.5) => QUAYS.find((q) => q.line.some((a, i) => i && distSqToSegment(x, z, ...q.line[i - 1], ...a) < r * r));
