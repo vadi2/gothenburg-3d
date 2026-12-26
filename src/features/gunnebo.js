@@ -7,6 +7,7 @@ import { pointInRing } from '../core/geo.js';
 import { createSites, paint } from '../core/landmark-kit.js';
 import { farParks } from '../yards/far-parks.js';
 import { at, edges, facade, rect } from './landmarks/facade.js';
+import { slim } from '../yards/slim.js';
 
 const BOARDS = paint('#c8b186', 'lap'), TRIM = paint('#d2bf96', 0), RED = paint('#b0573f', 'ochre'), COPPER = paint('#7f9f8e', 'copper'), TIN = paint('#4b5052', 'copper');
 const WHITE = paint('#e8e6de', 0), FRAME = paint('#8d9496', 0), DOOR = paint('#8b9294', 'wood'), STONE = paint('#a29c90', 0), RUBBLE = paint('#87827a', 'rubble'), INSIDE = paint('#6b4a34', 'wood');
@@ -52,7 +53,7 @@ export default {
         mesh.rotation.y = angle;
         mesh.castShadow = mesh.receiveShadow = true;
         mesh.userData.farVersion = true;
-        await add(mesh);
+        await add(slim(mesh));
         for (const [ring, h] of standing) {
           const points = ring.map(world);
           ctx.addCollider(Float64Array.from(points.flat()), 'building', { r: [points.flatMap(([x, z]) => [Math.round(x * 10), Math.round(z * -10)])], h: Math.round(h * 10) });
