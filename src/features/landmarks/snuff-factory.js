@@ -5,12 +5,12 @@
 // Local frame: x along the quay to the north-east, z away from the river, zero at the corner towards Pagoden.
 import { paint } from '../../core/landmark-kit.js';
 import { UNLIT, edges, rect } from './facade.js';
-import { FELT, flatRoof, onWall, rod } from './on-wall.js';
+import { flatRoof, onWall, rod } from './on-wall.js';
 
-const flat = (hex) => paint(hex, 0), UP = [0, 1, 0];
-const BRICK = paint('#74594b', 'brick'), FOOT = flat('#9b8468'), SHEET = paint('#b9bfc0', 'copper'), TRIM = flat('#8d9496'), RIB = flat('#a3aaac'), FRAME = flat('#d3d8da'), WHITE = flat('#e6e8e8');
-const TILE = paint('#a4543a', 'tile'), RED = paint('#b0563a', 'copper'), WOOD = paint('#3a302b', 'lap'), POST = flat('#2c2624'), GUTTER = flat('#b4b5b1'), PIPE = flat('#b7bbbb'), GATE = flat('#8b929b');
-const DOME = paint('#8b979d', 'pane'), DARK = flat('#34383a'), GREY = paint('#7f8688', 'copper'), SOLAR = paint('#1f3047', 'pane'), GRAVEL = paint('#8d8a82', 'roofing');
+const flat = (hex) => paint(hex, 'smooth'), UP = [0, 1, 0];
+const BRICK = paint('#75665b', 'brick'), FOOT = paint('#9b8468', 0), SHEET = paint('#b9bfc0', 'copper'), TRIM = flat('#8d9496'), RIB = flat('#a3aaac'), FRAME = flat('#d3d8da'), WHITE = flat('#e6e8e8');
+const TILE = paint('#86503f', 'tile'), RED = paint('#9c5c47', 'copper'), FELT = paint('#4b5155', 'roofing'), WOOD = paint('#3a302b', 'lap'), POST = flat('#2c2624'), GUTTER = flat('#b4b5b1'), PIPE = flat('#b7bbbb'), GATE = flat('#8b929b');
+const SOFFIT = flat('#51443c'), DOME = flat('#b4bdc1'), DARK = flat('#34383a'), GREY = paint('#7f8688', 'copper'), SOLAR = paint('#1f3047', 'pane'), GRAVEL = paint('#8d8a82', 'roofing');
 const H = (sea) => sea - 2.3; // the base map counts from the sea, the model from the street
 const W = 85.4, Z1 = 66.6, STEP = 24.8, TOP = H(19.2), HIGH = H(20.9), LOW = H(11.8), C62 = 62.2; // C62: where the red roof between the two meets the low one
 const TOWER = [[4.9, 0], [4.9, -4.65], [9.6, -4.65], [10.2, -4.4], [10.7, -3.9], [11.1, -3.3], [12, -1.25], [12.4, -0.65], [13.2, -0.1], [14.2, 0]];
@@ -123,7 +123,7 @@ function canteen(p, f) {
   const low = [[xW, 0], [xW, zN], [x1, zN], [x1, zS], [xE, zS], [xE, 0]], tall = [[X[0], 0], [X[0], zE], [X[1], zE], [X[1], 0]];
   const inLow = [[15.9, 0], [15.9, -29.6], [73.8, -29.6], [73.8, -15.2], [32.4, -15.2], [32.4, 0]], inTall = [[75, 0], [75, -21.8], [85.6, -21.8], [85.6, 0]];
   for (const [roof, house, y] of [[low, inLow, e], [tall, inTall, E]]) {
-    p.prism(roof, y - 0.14, y - 0.02, POST, POST); f.band(roof, y - 0.22, y + 0.06, 0.05, GUTTER);
+    p.prism(roof, y - 0.14, y - 0.02, SOFFIT, SOFFIT); f.band(roof, y - 0.22, y + 0.06, 0.05, GUTTER);
     edges(house).slice(0, -1).forEach((v, i) => {
       const w = onWall(f, v, 0, 1330 + i + Math.round(y)), n = Math.max(1, Math.round(v.len / 3.6)), s = v.len / n, sill = i === 1 && y === e ? 1.1 : 0.7;
       w.quad(BRICK, 0, v.len, -1.5, sill); w.quad(WOOD, 0, v.len, 3, y);
@@ -161,7 +161,7 @@ function yard(p, f, wall) {
 
 /** Flat roofs of felt on three levels, with the plant that stands on them. */
 function roofs(p, f) {
-  const opt = { up: 0.35, coping: TRIM, busy: 0 }, box = (x0, x1, z0, z1, y, h, hex, top = FELT) => { p.prism(rect(x0, x1, z0, z1), y, y + h, hex, top); f.band(rect(x0, x1, z0, z1), y + h - 0.12, y + h + 0.06, 0.1, TRIM); };
+  const opt = { up: 0.35, coping: TRIM, busy: 0, deck: FELT }, box = (x0, x1, z0, z1, y, h, hex, top = FELT) => { p.prism(rect(x0, x1, z0, z1), y, y + h, hex, top); f.band(rect(x0, x1, z0, z1), y + h - 0.12, y + h + 0.06, 0.1, TRIM); };
   flatRoof(p, f, rect(0, STEP, 0, 30.35), TOP, opt); flatRoof(p, f, rect(STEP, W, 0, Z1), TOP, opt); flatRoof(p, f, rect(0, STEP, 30.35, 54.2), HIGH, opt);
   for (const e of edges(rect(0, STEP, 30.35, 54.2)).slice(0, 3)) onWall(f, e, 0, 1350).quad(SHEET, 0, e.len, LOW, HIGH);
   f.quad(RED, [0, H(16.5), 54.2], [27, H(16.5), 54.2], [27, LOW, C62], [0, LOW, C62], [0, 1, 0.5]); f.tri(SHEET, [27, LOW, 54.2], [27, LOW, C62], [27, H(16.5), 54.2], [1, 0, 0]);
