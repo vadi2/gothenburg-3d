@@ -1,6 +1,8 @@
 // What stands in the yards of Gamlestaden north of the old edge of the map: the stadium's wall and terraces, the cages of the ball courts, tables, goals, sheds and allotments; and the ground under some of it.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Heights are guesses, from shadows where there are any. far-yards-plan.js takes all of it in; the fences of steel mesh are in traced-fences.js (T74).
 
+import { CAGED } from './gamlestaden-north-yards.js';
+
 const deg = (dx, dz) => (Math.atan2(-dz, dx) * 180) / Math.PI;
 const between = (line, use) => line.slice(1).flatMap(([x1, z1], i) => { const [x0, z0] = line[i], long = Math.hypot(x1 - x0, z1 - z0); return use(x0, z0, (x1 - x0) / long, (z1 - z0) / long, long); });
 /** Boxes along a line, none longer than `piece`, so that they follow the ground; `out` metres to its left as one walks along it with north up. */
@@ -16,7 +18,7 @@ const SOUTH = [[2891, -2962.6], [2876.7, -2961.3], [2853.3, -2956.3], [2826.7, -
 const NORTH = [[2921.4, -2982.4], [2924.2, -2996.7], [2925, -3016.7], [2922.5, -3035], [2917.5, -3045], [2910.8, -3052.5], [2901.7, -3057.8], [2891.7, -3060.7], [2876.7, -3058.8], [2843.3, -3051.7], [2810, -3044.2], [2790, -3040], [2778.3, -3035.8], [2770, -3030.3], [2764.2, -3024.2], [2761.3, -3018.3], [2760.4, -3011.7]];
 
 /** Steps for those who watch: the line of the lowest, each behind it higher. */
-const terrace = (line, steps, sign) => Array.from({ length: steps }, (_, i) => along(line, 0.72, 0.16 + 0.17 * i, i % 2 ? CONCRETE : '#98958d', { out: sign * 0.7 * i })).flat();
+const terrace = (line) => Array.from({ length: 5 }, (_, i) => along(line, 0.72, 0.16 + 0.17 * i, i % 2 ? CONCRETE : '#98958d', { out: 0.7 * i })).flat();
 
 /** A goal whose posts stand `wide` apart round (x, z); its net hangs from bars behind them, `back` metres to the side `turn` points to (degrees, 0 east, 90 north). */
 const goal = (x, z, turn, wide, high, back) => {
@@ -43,7 +45,7 @@ const table = (x, z, turn, long = 1.8) => {
   const a = (turn * Math.PI) / 180, nx = Math.sin(a), nz = Math.cos(a);
   return [[x, z, long, 0.75, 0.06, turn, '#b9b4a8', 0.7], ...[-1, 1].map((s) => [x + nx * 0.75 * s, z + nz * 0.75 * s, long, 0.3, 0.05, turn, '#b9b4a8', 0.42]), [x, z, long * 0.7, 0.5, 0.7, turn, '#6f7375']];
 };
-/** A roof on four posts: over a bench by the pitch, over sand. */
+/** A roof on four posts: over a bench by the pitch. */
 const shelter = (x, z, long, wide, high, turn, colour) => {
   const a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
   return [[x, z, long, wide, 0.12, turn, colour, high], ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i * (long - 0.4)) / 2, v = (j * (wide - 0.4)) / 2; return [x + u * c + v * s, z - u * s + v * c, 0.1, 0.1, high, turn, STEEL]; })];
@@ -53,11 +55,18 @@ const basket = (x, z, turn) => { const a = (turn * Math.PI) / 180, c = Math.cos(
 
 const SOIL = ['#4b3b2c', '#54432f', '#5d4c36', '#443628'];
 /** A raised bed in its frame. */
-const bed = ([[x0, z0], [x1, z1]], wide, i) => [...along([[x0, z0], [x1, z1]], wide + 0.12, 0.2, TIMBER), ...along([[x0, z0], [x1, z1]], wide - 0.06, 0.24, SOIL[i % 4])];
+const bed = (line, i) => {
+  const [[x0, z0], [x1, z1]] = line, e = 0.06 / Math.hypot(x1 - x0, z1 - z0), at = (t) => [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t];
+  return [...along(line, 1.32, 0.2, TIMBER), ...along([at(e), at(1 - e)], 1.14, 0.24, SOIL[i % 4])];
+};
 /** A plot of an allotment: a frame of boards, and ridges with furrows between them. Some lie fallow. */
 const plot = ([x, z, long, wide], i) => {
   const a = (PLOTS_TURN * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + u * c + v * s, z - u * s + v * c], n = Math.max(2, Math.round(long / 1.25));
-  return [[x, z, long, wide, 0.12, PLOTS_TURN, i % 5 === 3 ? '#5f4f3b' : '#85745c'], ...(i % 5 === 3 ? [] : Array.from({ length: n }, (_, k) => [...at(((k + 0.5) / n - 0.5) * long, 0), 0.8, wide - 0.4, 0.22, PLOTS_TURN, SOIL[(i + k) % 4]]))];
+  const fallow = i % 5 === 3, piece = 2.2; // short pieces, which follow the slope
+  return Array.from({ length: n }, (_, k) => {
+    const u = ((k + 0.5) / n - 0.5) * long, strip = (half) => [at(u, -half), at(u, half)];
+    return [...along(strip(wide / 2), long / n + 0.02, 0.12, fallow ? '#5f4f3b' : '#85745c', { piece }), ...(fallow ? [] : along(strip(wide / 2 - 0.2), 0.8, 0.22, SOIL[(i + k) % 4], { piece }))];
+  }).flat();
 };
 const PLOTS_TURN = -21;
 const PLOTS = [
@@ -69,30 +78,28 @@ const BEDS = [
 ];
 const SHORT = [[2506.5, -2790.6], [2509.8, -2790], [2512.3, -2788.8], [2514.7, -2788.4], [2517.3, -2787.5], [2520, -2786.7], [2522.5, -2785.9], [2508.2, -2786.4], [2516, -2783.4]];
 
-const YARD = { small: [[2739, -2783.6], [2751, -2784], [2749, -2758.6], [2736.4, -2760.6]], south: [[2730.6, -2739.6], [2750.6, -2739.6], [2750.4, -2729], [2730.4, -2729]] };
 const TENNIS = [[2759.3, -3062.1], [2774.3, -3064.3], [2776, -3055], [2761.1, -3052.1]];
-const GREEN = [[2778, -3065.6], [2781, -3068], [2797, -3069.6], [2800.6, -3067.6], [2800.8, -3060], [2798, -3057.2], [2781, -3055.2], [2778.4, -3057.6]]; // the court of artificial grass beside it
 const eight = Array.from({ length: 9 }, (_, i) => [2754.3 + 3.2 * Math.cos((i * Math.PI) / 4 + 0.35), -3055.1 + 3.2 * Math.sin((i * Math.PI) / 4 + 0.35)]);
-const STAND_NORTH = [[[2782.4, -3031.4], [2821.6, -3040.2]], [[2843.6, -3047.4], [2890, -3057.4]]], STAND_SOUTH = [[2887.4, -2974.8], [2808.6, -2954.8]];
+const STAND_NORTH = [[[2782.4, -3031.4], [2821.6, -3040.2]], [[2844.9, -3047.7], [2884, -3056.1]]], STAND_SOUTH = [[2887.4, -2974.8], [2808.6, -2954.8]];
 
 /** As BLOCKS in far-yards-plan.js. */
 export const GAMLESTADEN_THINGS = [
   // The stadium
-  ...along(SOUTH, 0.2, 1.5, WALL), ...along(NORTH, 0.2, 1.7, WALL), ...STAND_NORTH.flatMap((line) => terrace(line, 5, 1)), ...terrace(STAND_SOUTH, 5, 1),
+  ...along(SOUTH, 0.2, 1.5, WALL), ...along(NORTH, 0.2, 1.7, WALL), ...STAND_NORTH.flatMap(terrace), ...terrace(STAND_SOUTH),
   ...shelter(2824.2, -3041.6, 6.4, 1.8, 2.1, 13, '#6f7577'), ...shelter(2849.2, -3047, 6.4, 1.8, 2.1, 13, '#6f7577'), [2854.8, -2964.6, 3.4, 2.6, 2.4, 14, '#575c5e'],
   ...goal(2789, -2996.6, 192, 7.32, 2.44, 1.6), ...goal(2901, -3003.6, 12, 7.32, 2.44, 1.6),
   // The large pitch of artificial grass
-  ...goal(2559.3, -3049.6, 192.5, 7.32, 2.44, 1.6), ...goal(2657.7, -3072.6, 12.5, 7.32, 2.44, 1.6),
+  ...goal(2559.3, -3050.9, 192.5, 7.32, 2.44, 1.6), ...goal(2657.7, -3071.3, 12.5, 7.32, 2.44, 1.6),
   // Gamlestadsskolan: two cages, long tables beside the northern one, seats round a tree and round a bed
-  ...cage(YARD.small, [0, 2], [1, 3]), ...cage(YARD.south, [1, 3], [0, 2]), ...[-2777.6, -2770.6, -2763.6].flatMap((z) => table(2753.4, z, 86, 4.4)),
+  ...cage(CAGED[0], [0, 2], [1, 3]), ...cage(CAGED[1], [1, 3], [0, 2]), ...[-2777.6, -2770.6, -2763.6].flatMap((z) => table(2753.4, z, 86, 4.4)),
   ...[20, 70, 140, 190, 250, 300].map((a) => [2710.3 + 3.9 * Math.cos((a * Math.PI) / 180), -2823.2 + 3.9 * Math.sin((a * Math.PI) / 180), 2.9, 0.6, 0.45, 90 - a, '#a39c90']),
   ...[0, 45, 90, 135, 180, 225, 270, 315].map((a) => [2687.4 + 2.3 * Math.cos((a * Math.PI) / 180), -2782.2 + 2.3 * Math.sin((a * Math.PI) / 180), 1.8, 0.5, 0.45, 90 - a, '#a39c90']),
   // Nylöseskolan: a court between low nets, a cage, a ring of boards for a ball game, baskets, a table
-  ...cage(TENNIS, [], [0, 2]), ...cage(GREEN, [3, 7], [1, 5]), ...along(eight, 0.12, 0.8, '#5b5f61'), ...basket(2782, -3073.2, 262), ...basket(2791.8, -3076, 262), ...table(2760, -3046.8, 5),
-  // The nursery by the park: a roof over the sand
+  ...cage(TENNIS, [], [0, 2]), ...cage(CAGED[2], [3, 7], [1, 5]), ...along(eight, 0.12, 0.8, '#5b5f61'), ...basket(2782.3, -3071.6, 262), ...basket(2792.3, -3073.4, 262), ...table(2760, -3046.8, 5),
+  // The nursery by the park: a shed
   [2447.6, -2986.6, 3.8, 3.8, 2.4, 8, '#8e9190'],
   // The allotments by the wood and those between the slabs
-  ...PLOTS.flatMap(plot), ...BEDS.flatMap((line, i) => bed(line, 1.2, i)), ...SHORT.flatMap(([x, z], i) => bed([[x + 0.35, z - 1.3], [x - 0.35, z + 1.3]], 1.2, i + 2)),
+  ...PLOTS.flatMap(plot), ...BEDS.flatMap(bed), ...SHORT.flatMap(([x, z], i) => bed([[x + 0.35, z - 1.3], [x - 0.35, z + 1.3]], i + 2)),
 ];
 
 /** As YARDS there: the way round the stadium inside its wall, and the place at its clubhouse. */
@@ -122,7 +129,7 @@ export const GAMLESTADEN_MORE_PLAY = [
 export const GAMLESTADEN_FENCES = {
   wall: [], blocks: [], fence: [], railing: [], hedge: [], area: [22900, 25000, 29900, 25000, 29900, 32600, 22900, 32600], look: { tall: 0.6, luck: 0.2 },
   steel: [
-    [27690, 28680, 27632, 28300, 27583, 28000, 27560, 27630, 27548, 27300, 27536, 27130], [27604, 30110, 27633, 29908, 27750, 29650, 27872, 29400],
-    [24508, 30030, 24550, 29910, 24572, 29840, 24586, 29775, 24630, 29735, 24652, 29680, 24650, 29616, 24610, 29540, 24624, 29448, 24520, 29406],
+    [27700, 28680, 27680, 28500, 27664, 28340, 27638, 28240, 27583, 28000, 27560, 27630, 27548, 27300, 27536, 27130], [27604, 30110, 27633, 29908, 27750, 29650, 27872, 29400],
+    [24508, 30030, 24550, 29910, 24572, 29838], [24579, 29808, 24586, 29775, 24630, 29735, 24652, 29680, 24650, 29616, 24610, 29540, 24624, 29448, 24520, 29406],
   ],
 };
