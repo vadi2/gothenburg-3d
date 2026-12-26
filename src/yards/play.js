@@ -13,6 +13,7 @@ import { kalltorpNursery, kalltorpPlay } from './kalltorp-play.js';
 import { karralundPlay } from './karralund-play.js';
 import { harlandaPlay } from './harlanda-places.js';
 import { hedenPlay, hedenYard, isHeden } from './heden-play.js';
+import { entrancePlay } from './entrance-ground.js';
 import { toltorpYard } from './toltorp-school-yard.js';
 import { johannebergYard } from './johannebergsskolan-yard.js';
 import { toltorpWestPlay } from './toltorp-west-play.js';
@@ -50,6 +51,9 @@ export function* placePlay(ctx, landuse) {
     fences.set(a, fence);
     for (const p of fenceBars(fence)) lines.insert(p, p.x, p.z, p.x, p.z);
   }
+  const swings = entrancePlay(ctx); // in Slottsskogen's entrance park
+  places.push(swings);
+  known.push(...swings.things);
   const ways = ctx.roadsNearby((s) => s.level === 0);
   const byFence = (x, z, r) => lines.near(x, z, r + 1.3).some((p) => { const dx = Math.sin(p.rot), dz = Math.cos(p.rot), t = Math.max(-p.len / 2, Math.min(p.len / 2, (x - p.x) * dx + (z - p.z) * dz)); return Math.hypot(x - p.x - dx * t, z - p.z - dz * t) < r; });
   for (const a of areas) {

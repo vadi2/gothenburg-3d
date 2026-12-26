@@ -12,6 +12,7 @@ BEYOND = {
     "Skälltorp": (-505, 2540, -235, 3120),  # T65
     "Skälltorp north": (-645, 3120, -235, 3290),  # T65
     "Skälltorp top": (-645, 3290, -85, 3566),  # T65
+    "Nya Varvet, western Hagen and Påvelund": (-5008, -5168, -4500, -2500),  # T69: as far as the height grid reaches
     "Bräcke, west of the outlines": (-4225, -800, -3973, -500),  # T51
 }
 
