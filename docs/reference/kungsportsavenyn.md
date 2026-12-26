@@ -4,7 +4,9 @@ From fourteen photos on Wikimedia Commons, all taken on 12 June 2011 under sun a
 (m) = measured on our map, (w) = written in the source, (a) = estimated or assumed; everything else was seen on a photo. Colours are photo pixels; most fronts are in shade, so take them lighter for the wall itself.
 Numbers 18 and 20 are in [Lorensbergsgatan](lorensbergsgatan.md), the hotel in [Places compared](landmarks-compared.md), paving and lamps in [Streets and paving](streets-and-paving.md).
 
-The game has not been compared yet; the positions in photos.md are meant for that.
+**Compared** at 13:00 in Standard on 1aadece8e, from the positions in photos.md (not nos 5, 20, 22 and 29; not in Cinematic). Only nos 16 to 22 and the park hotel are built after the real houses.
+Every other front is one of the game's general looks: a flat plaster or brick wall, even rows of upright windows with dark red frames, a straight eave. No corner towers, bays, gables or bands anywhere, balconies only on nos 10 to 12.
+**Order by effect**: nos 1 and 2 (the first thing one sees from the bridge and the park), 27, Valandhuset, 17 with 3 to 15, 31 to 35, 4, 23 and 21, 14, 25, 6 to 12.
 
 **What makes the avenue look like itself**: tall old palaces only at a few corners, and between them white and grey houses of 1939 to 1970 with six or seven low floors. Windows of the old ones stand upright, of the new ones lie down.
 Nearly every ground floor is glass behind a glazed veranda or awning. The west side stands in shade until noon.
@@ -16,32 +18,42 @@ Nearly every ground floor is glass behind a glazed veranda or awning. The west s
 - The four corners stand out a little (a: only three are in the photo) and carry a **room of their own above the cornice: a tall window under a small gable on each side, and rounded domes of green copper** `#567c7a` between. The roof between is hidden behind a railing with small windows.
 - On the corners, twin arched windows under half-round or pointed gables, two balconies on heavy brackets each. Ground floor with round arches.
 - Roof from above: dark violet-grey, a yard with machines in the middle. In front towards the avenue the old garden strip: iron railing, small trees, a glazed cafe with a curved glass roof and red ends.
+- *Game*: **six floors of plain cream plaster under a dark red mansard with dormers**, shops in the ground floor. The height of 19 m fits four tall floors (a).
 
 **No. 3, 353,663** [av-3]. 1872, rebuilt in 1943 (w). **Three floors, smooth cream-white plaster** (`#c7b7a8` in half shade), low pointed gables with a small round window at the corner, on both sides of it a corner of flat blocks.
 At the corner a round-cornered bay one floor high with a little balcony on top. **Red sheet roof** with big dark red chimney boxes. Along the avenue one long glazed veranda with rolled-back cloth roof.
 On Storgatan the ground floor is grey stone with dark green awnings; behind it a yellow house `#c8b8a3` of the same height with a stone portal.
+*Game*: **five floors** and dormers in 13 m, cream plaster, red roof (that is right), no gable, no corner bay.
 
 **Nos 5 to 15, 392,694** [av-5, av-17]. 1872, a row of narrow houses after the English fashion, eight addresses in the block (w); **three floors, all three windows wide or so, each in its own pale tone**: grey-beige, pale yellow (no. 5, pointed gables over the middle windows, blocks on the ground floor), white.
 One red sheet roof with red chimney boxes runs over all of them.
+*Game* (seen from both ends only): one long cream house.
 
 **No. 17, 403,730** [av-17]. The corner on Vasagatan. **Pink plaster** (`#e7dad2` in sun, `#827570` in shade) **with white corner strips and white frames, pale green copper roof**, a broad pointed gable to each street with a round window. Three floors, the ground floor all shop windows under a black band. An arched window with a crown at the corner.
+*Game*: white, four floors, no gables. **The pale green roof is right.**
 
 **No. 19, Valandhuset, 443,772** [av-21, at its right edge]. 1884 to 1886, architect Georg Krüger, brickwork of Frankfurt tile; a third floor since 1926, R. O. Swensson (w).
 **Pale stone and plaster with fields of orange-red brick between the windows**, columns, half-round crowns over the tall windows, a deep cornice, above it a plain white-grey storey with small square windows. Orange tiles from above.
+*Game*: **a cream house of flats** with six rows of windows and dark red shop fronts; no brick, no columns, no crowns.
 
 **No. 21, 472,789** [av-21]. An office: **thin white-grey concrete ribs from the first floor to the roof, about 1 m apart (a), between them narrow windows and blue-grey panels**. Flat, a red funnel on the roof.
+*Game*: white plaster with single windows, no ribs.
 
 **No. 23, northern part of the pair at 491,837 and 489,828** [av-21]. **Pale concrete frame in steps**: four bays that stand forward, between them bays set back with thin concrete fins and balconies of raw concrete. In the forward bays each floor has a panel of **red-brown exposed stone** `#746c6a` and a wide window. Six floors over the shops (a). Green copper edge.
+*Game*: white-grey plaster, flat, square windows. No steps, no red-brown panels.
 
 **No. 25, southern part of the same, corner of Kristinelundsgatan, about 505,850** [av-25]. **Smooth white plaster** `#d0d0d2` under clouds. Five floors over a low one in grey-brown stone and the shops. At the corner wide windows that go round it, stacked; beside them **white balconies with rounded ends and ribbed sheet fronts**; at the avenue another stack. On the roof edge a railing with a row of clipped green bushes.
+*Game*: white plaster too, but no balconies, no corner windows, no terrace.
 
 **No. 27, 522,876** [av-27]. The finest house of the row, corner of Kristinelundsgatan 9. **Yellow brick with bands of red brick at every floor, the ground floors red** (`#6f4e4d` in shade) with dark stone round the arched windows, dark granite at the pavement.
 Bays at the corners on carved stone feet, half-round and pointed crowns in grey stone, **deep niches with stacks of black iron balconies**, a stepped cornice in red brick, above it curved gables and small round-topped dormers. **All of the roof is raspberry-red sheet.** Six floors with the one in the roof (a).
+*Game*: **white-grey plaster**, six floors, a red roof (right in colour, plain in shape), pale stone shop fronts.
 
 **No. 29, 547,880** [av-29]. **Cream-pink plaster** `#d2c8c5`, five even rows of nine square windows in **green frames**, the lowest row of doors behind a green railing. Below two floors of grey-green veined marble with green awnings. Green copper edge, a roof terrace. 17 m wide (m).
 
 **Nos 31 to 35, 568,907** [av-31]. An arcade with offices and flats, 50 m long (m), six floors over the shops. **Coarse pale grey concrete with visible stones** `#a5a6a7`, narrow upright windows between wide ones in **dark brown frames**. The southern half has three stacks of wide bays that stand forward, the northern half is flat with a row of small balconies cut into the roof.
 **Steep roof edge of pale green copper** `#b1cec8` along all of it. Over the shops one dark blue-green band `#36687c` with the shops' names.
+*Game*: **pale grey plaster with small upright windows, some under pointed crowns**, seven rows over the shops; no bays, no copper.
 
 ## East side, even numbers
 
@@ -49,14 +61,18 @@ Bays at the corners on carved stone feet, half-round and pointed crowns in grey 
 - **Light grey plaster, a tone darker than its ornaments** (field about `#9c9896`, trim up to `#d3d0cb`). A foot and a ground floor in blocks, two tall floors, a deep cornice on brackets, no gable: the roof is not seen from the street. From above pale grey sheet.
 - **Three-sided bays two floors high on heavy carved brackets at each corner**, with arched windows between small columns, a railing below. In the middle of the front a **loggia of four columns** over a porch of pillars, a balcony on top, a flagpole.
 - Black round awnings along Parkgatan. In front a row of glazed pavilions with **dark grey-brown tent roofs**, one peak each.
+- *Game*: **five floors of flat grey-white plaster** with a ground floor of rough stone and shops; the glazed verandas in front are right. No bays, no loggia, no blocks.
 
 **No. 4, 413,616** [av-4]. 1939, A. M. Stark (w). **White plaster** `#b6b7b9`, six floors, the lowest two in grey-brown stone. Windows wide and flat to the wall. **Balconies with fronts of ribbed green copper, pale teal** `#5f7371` in shade: two long stacks on the avenue, three on Storgatan. A thin green roof edge and railing. White awnings over the corner cafe.
+*Game*: white plaster and six floors are right; **no balconies**, upright windows with crowns, a ground floor of rough stone. The wing on Storgatan is red-brown brick, real white like the corner.
 
 **Nos 6 to 8, 429,637** [av-4]. A hotel of 1970 by Johan Tuvert (w). **Pale grey concrete slabs with upright joints and narrow dark windows**; at its northern end one stack of bays in **dark glass and black-brown frames**. A terrace with flags on the roof.
 
 **Nos 10 to 12, 448,661** [av-4, av-14]. Offices of 1969 (w). The same grey, windows a little squarer, one stack of bays in the middle under a pale green edge, **wine-red awnings** on the two lowest rows in the south.
+*Game*: nos 6 to 8 pale yellow plaster, 10 to 12 **yellow-brown brick with pale blue balconies**; nothing on Avenyn's east side here is brick or yellow but the foot of no. 14.
 
 **No. 14, 472,678** [av-14]. The corner on Vasagatan, 1940, Nils Olsson (w). **Cream-white plaster**, four floors over **one of red-brown brick with a band of windows**, shops below. **Balconies in cream plaster with rounded ends** stacked round the corner, more along both streets. Edge, chimneys and boxes on the roof in green copper; on the terrace small conifers in tubs behind a railing.
+*Game*: cream-white and six floors are right; no balconies, a dark shop front for the red-brown brick floor, no terrace.
 
 **Nos 16 to 22** [av-20, av-22]: built by T40, see [Lorensbergsgatan](lorensbergsgatan.md). No. 22 closes the row at Kristinelundsgatan: off-white `#e5e0db` in sun, a cut corner under a curved gable with a dark many-sided cap.
 
@@ -64,5 +80,6 @@ Bays at the corners on carved stone feet, half-round and pointed crowns in grey 
 - Limes with tall stems and small round crowns, 5 to 6 m tall (a), about 12 m apart, each in a ring of small setts; black iron lamp posts with **five clear globes**, white dome lamps on wires over the middle.
 - Verandas to about 5 m from the wall: glass sides, a cloth roof, a wooden foot, a rail. Colours in 2011: white, black, wine red, dark green, blue. (Shop names in the photos are real: none of them in the game.)
 - Bollards of pale granite at the crossings, dark benches in pairs, black posts with bicycles between, tall advertising pillars.
+- *Game*: verandas, benches, bicycles and shop life are there and good. The trees are of several kinds with low, wide crowns (a birch at 455,680, a); **lamps are plain grey poles with one arm, no five-globe posts seen**.
 
 **Not seen**: nos 7 to 15 one by one; the east side south of Kristinelundsgatan and no. 37 (Commons stopped answering); how much has changed since 2011: awnings, shops and terraces surely, the walls (a) little.
