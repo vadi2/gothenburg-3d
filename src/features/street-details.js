@@ -50,7 +50,7 @@ export default {
   name: 'street-details',
   order: 50,
   async init(ctx) {
-    const [{ segments }, { points }, { places }, { walls }] = await Promise.all([ctx.load('roads'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls')]);
+    const [{ segments }, { points }, { places }, { walls }, { buildings }] = await Promise.all([ctx.load('roads'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls'), ctx.load('buildings')]);
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
@@ -95,7 +95,7 @@ export default {
       yield;
       while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
       while (ctx.seating && !ctx.seating.done) yield true; // then the tables outside cafés
-      props = yield* createProps(ctx, group, streets, crossings, points, walls, stone);
+      props = yield* createProps(ctx, group, streets, crossings, points, walls, buildings, stone);
       state.lightAt = props.lightAt; // for cyclists.js
       state.done = true;
     }
@@ -768,7 +768,7 @@ function quad(out, a, b, c, d, nrm, col, uv) {
 }
 
 // ---------- Instanced furniture.
-function* createProps(ctx, group, streets, crossings, points, walls, stone) {
+function* createProps(ctx, group, streets, crossings, points, walls, buildings, stone) {
   const { THREE } = ctx;
   const lambert = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const SHELTER = { gone: 1.6, half: [2, 0.8] }; // a shelter is in the way when the camera is nearly under its roof
@@ -874,7 +874,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
       if (first && b > from + 3) break;
       const qx = x - uz * off - ux * b, qz = z + ux * off - uz * b; // right-hand side
       const q = { x: qx, z: qz, rot: facing(-ux, -uz), ux, uz };
-      if (!free(qx, qz) || streets.walkAt(qx, qz) || !room.fits(q, post(0.08))) continue;
+      if (!free(qx, qz) || ctx.bridges?.inWater(qx, qz) || streets.walkAt(qx, qz) || !room.fits(q, post(0.08))) continue; // on the bank, not on a bridge: free() takes the air beside its railing for deck
       if (!ctx.nearestRoad(qx, qz, 0.6, onFoot) && !onBikeWay(ctx, qx, qz)) return q;
       first ??= q;
     }
@@ -940,6 +940,8 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
     wallLines.insert(l, Math.min(l[0], l[2]), Math.min(l[1], l[3]), Math.max(l[0], l[2]), Math.max(l[1], l[3]));
   }
   const atWall = (x, z) => wallLines.near(x, z, WALL_ROOM).some((l) => distSqToSegment(x, z, ...l) < WALL_ROOM ** 2);
+  const mapped = new Grid(20), MAPPED = 10; // m from the point of the stop to a corner
+  for (const b of buildings) if (b.c === 'shelter') for (let i = 0, [r] = b.r; i < r.length; i += 2) mapped.insert([r[i] / 10, -r[i + 1] / 10], r[i] / 10, -r[i + 1] / 10, r[i] / 10, -r[i + 1] / 10);
   const bus = points.bus_stop || [];
   for (let i = 0; i < bus.length; i += 2) {
     if (i % 100 === 0) yield;
@@ -962,7 +964,9 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
       open = [...corners, [sx, sz]].every((q) => !ctx.nearestRoad(...q, 0.75, WALKED));
       if (open || !spot) spot = { x: sx, z: sz, rot };
     }
-    if (spot) { shelters.push(spot); room.add(spot, GLASS); }
+    // The map has the real one of many stops, on this side of the street: canopies.js builds that.
+    const own = mapped.near(x, z, MAPPED).some(([px, pz]) => Math.hypot(px - x, pz - z) < MAPPED && ((px - cx) * nx + (pz - cz) * nz) > 0);
+    if (spot && !own) { shelters.push(spot); room.add(spot, GLASS); }
   }
   kind(stopPoleGeo(THREE), lambert, stops, { near: fine.stopPoleFine });
   yield;

@@ -23,6 +23,9 @@ From the colour photos in [parks-report] (taken in autumn, by the leaves; report
 - **A few big old trees far apart on mown grass.** Trunks 50–80 cm at chest height, some over 1 m (w); the thickest spread at the foot like a skirt. The first limbs at 2–4 m in the lawns, higher in the avenues.
 - **Mixed kinds**: each neighbour has its own green, and in October its own yellow, orange or rust. Only the avenues are of one kind.
 - **Paths are smooth asphalt or fine grey gravel, 2.5–3 m wide (a), nearly always without kerbs**, the grass right up to them, leaves collected along both edges. They wind, and fork in soft triangles.
+- **How light the gravel is:** on the city's aerial photo of 2025, along the middle of each path at least 2.3 m wide, the lighter half of what is not green: `#949187` for 113 gravel paths of the inner city (median), `#a5a3a1` for 1113 streets.
+  So from the air the paths are a little darker than the streets, and warmer: red less blue 14 against 4. From the ground, in the shade at Haga Kyrkoplan ([parks-report], p. 17), the gravel is a clear pale grey, `#8c8a90` to `#9f9ea6`.
+  The game's paths were cream and about 40% lighter than its streets; since round 51 of T26 they are grey to brown and about 20% lighter (sRGB values), between the two sources.
 - **Lamps**: a black or grey post, about 4 m (a), with one white globe; in Kungsparken a black post with a lantern that widens upwards.
 - Ivy or shoots clothe the foot of many limes: a green pillar up to 2–4 m instead of a trunk.
 - Birches are few: of the parks in the table the text names them only by Vasakyrkan, in Fogelbergsparken and, late in the list, in Renströmsparken.
@@ -45,7 +48,7 @@ From the colour photos in [parks-report] (taken in autumn, by the leaves; report
 - The path in the eastern avenue is **brown gravel** `#534846`, no edging, the leaves lying up to the trunks. The western one is asphalt. A round flower bed between them; at the street iron gates between big stone gateposts (w).
 - South of the house a yard of gravel with a round bed (w), an old stone stair up to a small garden behind a lilac hedge (w). Then the English park on **a steep little hill**: mounds of rough grass, trodden earth paths, short stairs of six or so slabs of natural stone, a stone table on the top (w).
 
-*Game*: the avenues, the round bed's ring of path and the small houses beside the yard are there, but the manor is **a slab of yellow-ochre brick with even modern windows and a low grey roof**. The limes fork low, at 2 to 3 m, into wide crowns; the path is pale grey and narrower; the yard to the south is lawn. The hill is an even slope with ferns and grass, no mounds or stairs.
+*Game*: the avenues, the round bed's ring of path and the small houses beside the yard are there, and since T40 built them the white manor, its wings, granary and cistern and the gravel yard ([Stora Katrinelund](stora-katrinelund.md)). The limes fork low, at 2 to 3 m, into wide crowns; the path is pale grey and narrower. The hill is an even slope with ferns and grass, no mounds or stairs.
 
 ## Fogelbergsparken (-170 to -60, 1170 to 1290)
 Hidden on a hill between tall houses; neglected and wild (w). *Real*:

@@ -13,7 +13,7 @@
 // --part=1/3 visits every third station, 2/3 and 3/3 the others; run-all.mjs runs all three.
 // Writes bike-share-report.json, and bike-share-grid.png with pictures of up to 9 stations that fail, or with --pictures of 9 all over
 // the city (they take 20 s, nearly all of it for building shaders). Exits 1 if any station fails.
-// run-all: 115 s
+// run-all: 115 s, 6.6 GB
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { ROAD_WIDTH } from '../src/core/road-width.js';
 import { cityPage } from './lib/city-page.mjs';
@@ -32,6 +32,7 @@ try {
   const results = [], shots = [], every = Math.floor(all / 9);
   for (let i = part - 1; i < all; i += parts) {
     results.push(await page.evaluate((id) => window.__dockTest.check(id), i));
+    if (results.length % 15 === 0) await city.tidy();
     if (shots.length < 9 && (pictures ? part === 1 && i % every === 0 : results.at(-1).fails.length)) shots.push({ i, url: await page.evaluate((id) => window.__dockTest.shot(id), i) });
   }
   const errors = [...new Set([...await page.evaluate(() => window.__game.errors.filter((e) => e.startsWith('bike-share'))), ...await city.errors()])];
