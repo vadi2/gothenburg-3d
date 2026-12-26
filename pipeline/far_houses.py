@@ -514,7 +514,7 @@ def read(raw, survey, name, area):
 
 
 # The villas of Partille west of x 5800, which western_villas.py makes off the photo of 2021. Another place that takes ground from AREAS must be added here, or its houses stand there twice.
-HANDED_OVER = [(x0, -z1, x1, -z0) for x0, z0, x1, z1 in json.loads((far_layers.HERE / "far" / "savedalen-west.json").read_text(encoding="utf-8"))["boxes"]]
+HANDED_OVER = [(x0, -z1, x1, -z0) for x0, z0, x1, z1 in json.loads((far_layers.HERE / "far" / "savedalen-west.json").read_text(encoding="utf-8"))["boxes"] + [[5285, -2990, 5800, -2672]]]  # the last: its works, far/partille-works-houses.json
 
 
 def main(raw, data, only=None):

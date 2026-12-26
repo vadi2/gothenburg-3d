@@ -355,6 +355,7 @@ import * as brannas from './brannas.js';
 // T56
 import * as ostraBergsjon from './ostra-bergsjon.js';
 import * as savedalenWest from './savedalen-west.js';
+import * as partilleWorks from './partille-works.js';
 import * as utbyHills from './utby-hills.js';
 import * as utbyNorth from './utby-north.js';
 import * as utbynas from './utbynas.js';
@@ -482,6 +483,7 @@ const DISTRICTS = [
   ostraBergsjon, // before westernVillas, which gives every row a flat roof
   utbyNorth, // before utbyHills too
   savedalenWest,
+  partilleWorks,
   utbynas, // before the next, which gives its cottages to the villas that are left
   utbyHills, // before the next, which gives every row a flat roof
   // T57
