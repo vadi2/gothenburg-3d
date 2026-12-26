@@ -4,7 +4,8 @@ What `pipeline/blocks/mariaplan.py` and `src/buildings/districts/mariaplan.js` a
 ground: the city's base map (both CC0). Photos were only looked at.
 
 **Slottsskogsgatan 20 to 34 (-2810, 2049).** Aerial: seven equal houses with fire walls above the brown tiles and one grey dormer to the street each; open galleries at the back.
-Undated aerial photo in the city's plan description for lower Ärlegatan (2017): pale fronts. Assumed: four floors, plain plaster, about 1940. Not known: windows, doors.
+Undated aerial photo in the city's plan description for lower Ärlegatan (2017): pale fronts. Assumed: four floors, plain plaster, about 1940. Not known: windows, doors. The game sets
+dormers evenly along a wall: here one to the street, one to the yard, and a third on the north end of number 20, which has none.
 
 **Slottsskogsgatan 38 to 42, Ärlegatan 2 to 12 (-2745, 2110).** The same plan description: landshövdingehus and plain stone houses of the mid 1930s, three to four floors, stepped with
 the slope, doors straight on the pavement, no balconies, bays or dormers to the street. Its two street photos give the colours, uphill: brown, pale grey, ochre, ochre
@@ -17,8 +18,8 @@ behind the southern house as part of it.
 rock. Aerial: solar panels on the street side, not drawn.
 
 **Stortoppsgatan 6 to 12, Kabelgatan 19 to 25 (-2547, 1900).** Trollängen, 2019 and 2020 (trollangen.se, eirhem.se with a photo from the air): white, pale sheet; Stortoppsgatan five floors over a ground
-floor of glass, balconies before grey-green recesses, tall stair windows; Kabelgatan a floor or two lower, with grey bays and green strips; two flat houses behind. Not drawn: the recesses' depth, the lift
-houses on the roofs, the pale yellow front in the yard.
+floor of glass, balconies before grey-green recesses, tall stair windows; Kabelgatan a floor or two lower, with grey bays and green strips; two flat houses behind. Not drawn: the glass of
+Stortoppsgatan's ground floor, the recesses' depth, the lift houses on the roofs, the pale yellow front in the yard.
 
 **Timmermansgatan 8 (-2878, 1486).** G Karman, 1903 to 1905 (stadshem.se, with a photo): cream brick, yellow brick round the windows, dark red frames, stone ground floor with shops, green mansard, a
 cut corner with four iron balconies under a small tower. The arches over the windows are drawn straight.

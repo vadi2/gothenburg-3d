@@ -57,4 +57,8 @@ BLOCKS = [
         (13.8, [-27192,-20724,-27306,-20796,-27435,-20589,-27322,-20518], {"e": 1}),  # 5B: 327 m2, eaves 42.3 over the sea, ground 25.6 to 30.5, middle -2731.3,2065.7
         (11.5, [-27063,-20931,-27177,-21002,-27306,-20796,-27192,-20724], {"e": 1}),  # 5A: 328 m2, eaves 39.3 over the sea, ground 23.8 to 30.5, middle -2718.4,2086.3
     ]),
+    # Gråberget's old reservoir: the map takes the whole mound of grass for a house; only the gate at the head of its stair is one
+    ((-25876, -18524), 4, [
+        (2.3, [-25981,-18371,-26021,-18384,-26007,-18426,-25967,-18413]),  # 18 m2, middle -2599.4,1839.9
+    ]),
 ]

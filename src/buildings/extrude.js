@@ -827,7 +827,7 @@ export const extruder = {
               yE,
               roof.bays ? (i, k) => (fromRidge(outer, roof.top[0], i, k) > 2 ? roof.rise / fromRidge(outer, roof.top[0], i, k) : 0) : () => roof.rise / roof.inset,
               seed,
-              rounded ? Math.max(0, Math.min(0.45, roof.rise - 2.03)) : 0,
+              look?.arch ?? (rounded ? Math.max(0, Math.min(0.45, roof.rise - 2.03)) : 0),
               look?.dormers,
               look?.frontons,
             );

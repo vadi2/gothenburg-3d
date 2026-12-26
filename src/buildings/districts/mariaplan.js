@@ -11,12 +11,13 @@ const ARLE = { ...ROW, streetFoot: 1, foot: [0.9, '#8f8d88'] };
 // The 2010s and 20s.
 const FRESH = { style: LAMELLA, plain: 1, fresh: 1, sober: 1 };
 const GREEN = '#89938a', LOW = '#aeb0ae', BOARDS = '#a59c90', BARS = '#6b6863';
-const ARLAN = { ...FRESH, walls: [GREEN], roof: 'gabled', tiles: 1, felt: '#cf7747', foot: [2.7, LOW], art: [{ kind: 'front', only: 1, min: 9, max: 14, stacks: [[0.5, 1]], out: 1.5, rail: BARS }] };
+const ARLAN = { ...FRESH, walls: [GREEN], roof: 'gabled', tiles: 1, felt: '#cf7747', foot: [2.7, LOW], art: [{ kind: 'front', only: 1, min: 9, max: 16, stacks: [[0.5, 1]], out: 1.5, rail: BARS }] };
 const NEW = { ...FRESH, walls: [WHITE], sheet: '#d3d8d6', cap: '#d3d8d6' }, FIELD = '#80877f', GREY = '#8d9291';
 /** Balconies between these parts of a wall, seen from the street left to right, before a wall in the colour of `back`. */
 const hung = (to, stacks, more) => ({ kind: 'front', to, only: 1, stacks, out: 1.5, rail: WHITE, back: FIELD, ...more });
-/** Upright strips from the ground to the eaves: [from, upto, colour, width of the window on every floor]. */
-const strips = (to, list) => ({ to, panels: list.map(([from, upto, col, win]) => ({ from, upto, col, win })) });
+/** Upright strips from the ground to the eaves of a wall `n` windows long, each before one window: [which, colour, width of its own window on every floor]. */
+const strips = (to, n, list) => ({ to, panels: list.map(([k, col, win]) => ({ from: k / n, upto: (k + 1) / n, col, win, low: 2 })) });
+const kabel = (n) => ({ ...NEW, roof: 'gabled', pitch: 0.4, dress: { stacks: [strips([0.95, 0.32], n, [[1, GREY, 1.6], [2, FIELD], [7, GREY, 1.6], [8, FIELD]])] } });
 const boards = (to, stacks, more) => ({ kind: 'front', to, only: 1, stacks, out: 1.7, rail: BARS, side: BOARDS, ...more });
 // The blocks of flats at Kusttorget, 1946, and at Kommendörsgatan.
 const ROAD = [0.84, -0.54], BRICK = '#8d5746', YELLOW = '#bfa574';
@@ -40,9 +41,10 @@ export const LOOKS = {
   arlanBoards: { ...FRESH, style: WOOD, walls: [BOARDS], roof: 'gabled', pitch: 0.25, sheet: '#5b6267', cap: '#4b5054', corners: BOARDS, art: [
     boards([-0.84, -0.55], [[0, 0.3], [0.35, 0.65], [0.7, 1]], { min: 20 }), boards([0.56, -0.83], [[0.12, 0.75]], { min: 9 }), boards([-0.65, 0.76], [[0.08, 0.4], [0.6, 0.92]], { min: 12 })],
     dress: { fronts: [{ to: [0.81, 0.59], min: 15, parts: [{ from: 0, upto: 1, gallery: BARS }] }] } },
-  stortopp: { ...NEW, roof: 'gabled', pitch: 0.4, art: [hung([0.31, -0.95], [[0.02, 0.09], [0.28, 0.4], [0.6, 0.72], [0.93, 1]])], dress: { stacks: [strips([0.31, -0.95], [[0.15, 0.19, '#a5aaa8', 1], [0.45, 0.49, '#a5aaa8', 1], [0.78, 0.82, '#a5aaa8', 1]])] } },
+  stortopp: { ...NEW, roof: 'gabled', pitch: 0.4, art: [hung([0.31, -0.95], [[0.02, 0.09], [0.28, 0.4], [0.6, 0.72], [0.93, 1]])], dress: { stacks: [strips([0.31, -0.95], 18, [3, 8, 14].map((k) => [k, '#a5aaa8', 1]))] } },
   stortoppWing: { ...NEW, roof: 'gabled', pitch: 0.4 },
-  kabelStreet: { ...NEW, roof: 'gabled', pitch: 0.4, dress: { stacks: [strips([0.95, 0.32], [[0.08, 0.17, GREY, 1.6], [0.17, 0.23, FIELD], [0.56, 0.65, GREY, 1.6], [0.65, 0.71, FIELD]])] } },
+  kabelNorth: kabel(13),
+  kabelSouth: kabel(12),
   kabelFlat: { ...NEW, roof: 'flat', felt: DARK, cap: WHITE },
   kust: { style: LAMELLA, brick: 1, plain: 1, walls: [BRICK], foot: [3, '#5d5a57'], tiles: 1, felt: '#96694f', joined: [7, 0.7, 4], dormers: 0, art: [
     concrete(ROAD, [[0.1, 0.24], [0.42, 0.56], [0.76, 0.9]]), concrete([0.73, 0.68], [[0.16, 0.25], [0.41, 0.5], [0.62, 0.71]]), concrete([-0.79, 0.61], [[0.08, 0.2], [0.44, 0.56], [0.78, 0.9]])] },
@@ -61,7 +63,7 @@ const HOUSES = [
   [-2790.5, 2077.4, 'slottRow', 4], [-2780.8, 2091.8, 'slottRow', 4], [-2770.6, 2108.2, 'slottPlain', 4], [-2756.3, 2130.1, 'slottPlain', 4], [-2731.1, 2152.2, 'mariaCorner', 4],
   [-2717.7, 2137.4, 'arleBrown', 3], [-2720.8, 2126.3, 'arleBrown', 3], [-2727.9, 2115.9, 'arlePale', 3], [-2737.3, 2100.9, 'arleOchre', 3], [-2747, 2085.8, 'arleOchre', 4], [-2758.3, 2068.9, 'arleMint', 4],
   [-2731.3, 2065.7, 'arlan', 5], [-2718.4, 2086.3, 'arlan', 4], [-2754.7, 2011.1, 'arlan', 5], [-2636.7, 2034.8, 'arlanBoards', 5],
-  [-2544.2, 1932.4, 'stortopp', 6], [-2569.4, 1920.5, 'stortoppWing', 5], [-2530.6, 1891.1, 'kabelStreet', 4], [-2548.2, 1881.5, 'kabelFlat', 4], [-2546.5, 1845.1, 'kabelStreet', 4], [-2563.9, 1836.7, 'kabelFlat', 4],
+  [-2544.2, 1932.4, 'stortopp', 6], [-2569.4, 1920.5, 'stortoppWing', 5], [-2530.6, 1891.1, 'kabelSouth', 4], [-2548.2, 1881.5, 'kabelFlat', 4], [-2546.5, 1845.1, 'kabelNorth', 4], [-2563.9, 1836.7, 'kabelFlat', 4],
   [-2896.5, 1454.1, 'kust', 6], [-2875.2, 1453.6, 'kust', 6], [-2878, 1485.5, 'timmer', 6],
   [-2213.7, 995.2, 'offices', 7], [-2195, 1016.5, 'officesWhite', 7], [-2162.4, 1000.4, 'officesSheet', 7], [-2170.3, 974.5, 'officesEnd', 7],
 ];

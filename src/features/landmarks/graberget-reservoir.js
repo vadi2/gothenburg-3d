@@ -1,23 +1,24 @@
 // Gråberget's first water reservoir, 1901: a tank behind a rubble wall under a mound of grass, no house. What shows is the entrance at its eastern
 // foot: a low front of smooth red-grey granite with the year on it and three stone balls, at the top of a steep stair of the same stone between lilacs.
 // After the city's study of Gråberget (2010, photo 2 on its page 19) and the city's aerial photo of 2025, which has the stair on the east side;
-// the ground of the map has the mound and the cut for the stair. Heights over the landing are read off the photo: good to about 0.3 m.
+// the ground of the map has the mound and a shallow cut there, and the stair lies on it, so that no grass covers its treads: its slope is that of the ground, and the
+// number of steps follows from it. Heights over the landing are read off the photo: good to about 0.3 m. The outline is the gate's own (pipeline/blocks/mariaplan.py).
 import { paint } from '../../core/landmark-kit.js';
 
 const STONE = paint('#9c8a80', 'step'), SMOOTH = paint('#a99a90', 'step'), TREAD = paint('#8f837b', 'step'), YEAR = paint('#857469', 'step');
 const DOOR = paint('#b9c6cf', 0), RAIL = paint('#8c7f73', 0), DARK = paint('#4c4643', 0);
 const HALF = 2.2, DEEP = 4.2, WALL = 1.6; // m: half the front, how far it goes into the mound, height of the front over the landing
-const STEPS = 21, RISE = 0.17, TREAD_DEEP = 0.32, LANDING = 1.1, STAIR = 1.4; // STAIR: half its width, m
+const STEPS = 24, RISE = 0.178, TREAD_DEEP = 0.31, LANDING = 1.1, STAIR = 1.4; // STAIR: half its width, m
 const END = LANDING + STEPS * TREAD_DEEP;
 
 export default [{
-  name: 'Gråberget, the old reservoir', at: [-2601, 1845], origin: [-2597.4, 1839.2], heading: 108, door: [0, 0.4], open: true, build,
-  solids: [[[-HALF, 0], [HALF, 0], [HALF, -DEEP], [-HALF, -DEEP]], [[-STAIR, 0], [STAIR, 0], [STAIR, END], [-STAIR, END]]], // nobody rides up here
+  name: 'Gråberget, the old reservoir', at: [-2599.4, 1839.9], origin: [-2597.4, 1839.2], heading: 108, sea: 55.15, tall: 3, build,
+  solids: [[[-STAIR, 0], [STAIR, 0], [STAIR, END], [-STAIR, END]]], // nobody rides up here
   trees: [[-3.2, 2.5, 0.35], [3.1, 2.2, 0.35], [-3.4, 5, 0.35], [3.3, 5.2, 0.35]],
 }];
 
 function build(p, f) {
-  const foot = -1.2;
+  const foot = -1.7;
   f.block(0, -DEEP, 0, 1, HALF * 2, foot, WALL, DEEP, STONE);
   f.block(0, 0, 0, 1, HALF * 2, WALL * 0.45, WALL * 0.62, 0.08, SMOOTH); // a band, and the coping
   f.block(0, 0, 0, 1, HALF * 2 + 0.2, WALL, WALL + 0.16, 0.12, SMOOTH);
