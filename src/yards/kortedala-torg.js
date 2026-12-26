@@ -12,6 +12,9 @@ function band(line, wide) {
 }
 const disc = (x, z, r) => Array.from({ length: 24 }, (_, i) => [x + r * Math.sin((i * Math.PI) / 12), z + r * Math.cos((i * Math.PI) / 12)]);
 
+/** The middle of the bed between the two rows of cars west of the shops. */
+const HEDGE = [[3814, -4967], [3811.3, -4954], [3806.2, -4925.5]];
+
 /** Four layers, each over the one before: [colour, outline]. */
 export const PATTERN = [[
   [RED, [[3863.9, -5013.0], [3868.5, -5008.7], [3877.5, -5007.6], [3886.6, -5009.4], [3893.4, -5005.6], [3899.6, -5005.6], [3901.3, -5011.9], [3895.7, -5016.4], [3884.3, -5023.2], [3873.0, -5027.2], [3871.9, -5023.2], [3871.3, -5015.3], [3868.5, -5015.3]]],
@@ -24,12 +27,19 @@ export const PATTERN = [[
 ], [
   [GREY, disc(3877.5, -5015.5, 5.6)], [GREY, disc(3896.8, -5009.4, 3.4)], [GREY, disc(3867.6, -5022.1, 3.4)], ['#b9b2a2', disc(3842.4, -4904.4, 3)],
 ], [ // what grows, without slabs
+  [BED, band(HEDGE, 0.7)], // between the two rows of cars west of the shops
   ['#5c7a3e', [[3872.4, -4991.3], [3885.1, -4989.1], [3882.9, -4977.4], [3870.9, -4979.6]]],
 ]];
 /** x, z, radius, height and what is in it, as BEDS in far-yards-plan.js: the fountain. */
 export const BASIN = [3882.5, -4994.8, 3.1, 0.45, '#7b8f92'];
 /** The low walls round the seats between the beds, as BLOCKS there. */
-export const WALLS = [];
+export const WALLS = [ // first the shelter for bicycles at the car park: a wall down the middle, and a roof to each side
+  [3816.7, -4958.5, 12, 0.12, 2.2, 80, '#7d8587'], [3815.5, -4958.7, 12.4, 2.1, 0.08, 80, '#8b9699', 2.2], [3817.9, -4958.3, 12.4, 2.1, 0.08, 80, '#8b9699', 2.2],
+];
+for (const [i, [x1, z1]] of HEDGE.slice(1).entries()) { // its kerb, in short pieces that follow the ground
+  const [x0, z0] = HEDGE[i], long = Math.hypot(x1 - x0, z1 - z0), n = Math.round(long / 1.5), turn = (Math.atan2(z0 - z1, x1 - x0) * 180) / Math.PI;
+  for (let k = 0; k < n; k++) WALLS.push([x0 + ((x1 - x0) * (k + 0.5)) / n, z0 + ((z1 - z0) * (k + 0.5)) / n, long / n, 0.95, 0.12, turn, '#96938c']);
+}
 
 // Where the bands cross, from the square to the south; and how far along each bed its round seat lies.
 const CROSSINGS = [[3870.9, -4974.2], [3866.3, -4951.3], [3861.5, -4929.5], [3856.6, -4907.0]], SEATS = [0.5, 0.5, 0.6];
