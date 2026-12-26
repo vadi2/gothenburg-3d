@@ -328,7 +328,7 @@ def main(raw, data, only=None):
                 b["words"] = w
             rows.append(b)
             used = shapely.union(used, q)
-            if q.area >= HOME:
+            if b["c"] not in ("annexe", "shed", "garage"):
                 homes_here.append(q)
         if left:
             print("by hand, but not found:", *left)
