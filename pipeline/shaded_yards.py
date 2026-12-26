@@ -1,7 +1,7 @@
 """What lies in the courtyards of the inner city where the shade of the houses is so deep that inner_yards.py sees nothing there and lays gravel: hard grey ground, or lawn (T42).
 
 Usage: python3 -I pipeline/shaded_yards.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, pyproj, pyshp, shapely)
-Run it after inner_yards.py, which takes out what this lays. Running it twice changes nothing: a yard next to a piece of its own is left alone.
+Run it after inner_yards.py, which takes out what this lays, and after front_lawns.py. Running it twice changes nothing: a yard next to a piece of its own is left alone.
 
 Source: Ortofoto 2025 by Göteborgs Stad, CC0, as PNG: JPEG keeps no colour in the shade.
 Only the sky lights the shade, and the walls round it, so grey ground turns blue there and gravel does not. What counts is (green - blue) / brightness, more so the
@@ -32,6 +32,7 @@ LAWN = 0.1, -0.1           # the same for a lawn, more than this; and its (green
 DIM = 0.13                 # brightness up to which lawns are looked for: above it inner_yards.py has seen them
 OF = {"hard": 10, "garden": 11}  # "yard" in landuse.json
 LEAST = {"hard": 60, "garden": 25, "court": 40}  # m2
+ROUND = 0.25               # m: what rounding a corner may cost, or it has a point every few centimetres
 THIN = 1.2                 # m: gravel less than twice as wide that is left beside hard ground belongs to that
 
 
@@ -108,9 +109,9 @@ def main(raw, data):
         if hard:
             wide = [p for p in shapely.get_parts(rest.buffer(-THIN).buffer(THIN + 0.1) & rest) if p.area >= LEAST["court"]]
             beside = (rest - shapely.union_all(wide)) & shapely.union_all(hard).buffer(2 * THIN)
-            whole = (shapely.union_all([*hard, beside]).buffer(0.1).buffer(-0.4).buffer(0.3) & g) - shapely.union_all(lawn)
+            whole = (shapely.union_all([*hard, beside]).buffer(0.1).buffer(-0.4).buffer(0.3).simplify(ROUND) & g) - shapely.union_all(lawn)
             hard = [p for p in shapely.get_parts(shapely.set_precision(whole, 0.1)) if p.area >= LEAST["hard"] / 2]
-            rest -= shapely.union_all(hard)
+            rest = g - shapely.union_all(hard + lawn)
         rest = shapely.set_precision(rest, 0.1)
         kind = layer["landuse"][n]["yard"]
         laid += [{"r": rings(p), "c": "court", "yard": OF["hard"], "new": 1} for p in hard]

@@ -48,6 +48,8 @@ export const TRACED = {
   },
   // The clipped hedge on the lawn at the planted end of the courtyard at (499, 946), off the photo; its height is a guess
   'Vasastaden, courtyard': { ...none, look: { h: 0.7 }, area: [4860, -9240, 4930, -9240, 4930, -9330, 4860, -9330], hedge: [[4881, -9262, 4912, -9303]] },
+  // The clipped hedge along the south side of the lawn at (-770, 1660) in Linnéstaden, off the photo; its height is a guess
+  'Linnéstaden, courtyard': { ...none, look: { h: 0.7 }, area: [-7830, -16640, -7600, -16640, -7600, -16720, -7830, -16720], hedge: [[-7815, -16667, -7773, -16703, -7737, -16668, -7708, -16690, -7667, -16676, -7620, -16677]] },
   // The long wall through the yard at (889, 893) off Avenyn, 1.1 m above the gardens in the city's height model; that it stands as high above the asphalt is a guess
   'The yard off Avenyn': { ...none, area: [8650, -8790, 8740, -8750, 9155, -9200, 9080, -9240], wall: [[11, 8732, -8802, 8837, -8912, 8940, -9015, 9010, -9090, 9130, -9210]] },
   // Smaragden's front garden on Sten Sturegatan, docs/reference/smalandsgatan.md: the fences are the survey's; that the clipped shrubs stand along them is assumed. The gate is where the survey leaves a gap.
