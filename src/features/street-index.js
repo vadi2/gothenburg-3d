@@ -79,6 +79,7 @@ function* indexStreets(segments, bridges) {
         }
         grid.insert(p, Math.min(ax, bx) - half, Math.min(az, bz) - half, Math.max(ax, bx) + half, Math.max(az, bz) + half);
         if (s.c === 'layby') bays.push(p);
+        p.deck = k >= ground && !!bridges.deckUnder((ax + bx) / 2, (az + bz) / 2); // the low runs hold those on the ground once more
         if (s.sunk || k >= ground) continue;
         if (hasKerb) { kerbed.push(p); p.kerb = true; }
         if (kind === MAJOR) worn.push(p);
