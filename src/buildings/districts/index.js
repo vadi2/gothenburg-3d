@@ -53,6 +53,7 @@ import * as hagenWest from './hagen-west.js';
 import * as hagenChurch from './hagen-church.js';
 import * as nyaVarvet from './nya-varvet.js';
 import * as pavelund from './pavelund.js';
+import * as hagenEdge from './hagen-edge.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
@@ -61,6 +62,9 @@ import * as grimmeredFloors from './grimmered-floors.js';
 import * as grimmeredEstates from './grimmered-estates.js';
 import * as grimmeredWorks from './grimmered-works.js';
 import * as grimmeredSouthWorks from './grimmered-south-works.js';
+import * as grimmeredFlats from './grimmered-flats.js';
+import * as grimmeredHill from './grimmered-hill.js';
+import * as grimmeredDealer from './grimmered-dealer.js';
 import * as hisingenFloors from './hisingen-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
@@ -137,11 +141,16 @@ import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
+import * as rya from './rya.js';
+import * as ryaSewage from './rya-sewage.js';
+import * as ryaWorks from './rya-works.js';
 import * as bifrost from './bifrost.js';
 import * as gruvgatan from './gruvgatan.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
+import * as gulmarevagenNorth from './gulmarevagen-north.js';
+import * as tuveWorks from './tuve-works.js';
 import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as slattaDammNorth from './slatta-damm-north.js';
 import * as slattaDammWorks from './slatta-damm-works.js';
@@ -161,6 +170,7 @@ import * as kallebackHill from './kalleback-hill.js';
 import * as krokslattSlope from './krokslattSlope.js';
 import * as krokslattGround from './krokslatt-ground.js';
 import * as krokslattRoofs from './krokslatt-roofs.js';
+import * as krokslattTiles from './krokslatt-tiles.js';
 import * as molndalsvagen from './molndalsvagen.js';
 import * as flojelbergsgatan from './flojelbergsgatan.js';
 import * as molndalTops from './molndal-tops.js';
@@ -294,6 +304,7 @@ const DISTRICTS = [
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
   nyaVarvet, // likewise
   pavelund, // likewise
+  hagenEdge, // likewise
   hagenWest, // likewise
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
@@ -303,7 +314,7 @@ const DISTRICTS = [
   grimmeredAnnexes,
   grimmeredSolar,
   grimmeredEstates,
-  grimmeredWorks, grimmeredSouthWorks,
+  grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer,
   grimmeredTops,
   grimmeredFloors,
   gubbero,
@@ -316,6 +327,7 @@ const DISTRICTS = [
   kaveros,
   southOfTheHospital,
   biskopsgarden,
+  rya, ryaSewage, ryaWorks,
   bifrost,
   gruvgatan,
   hogsbohojd,
@@ -342,7 +354,8 @@ const DISTRICTS = [
   krokslattSlope,
   molndalsvagen,
   krokslatt,
-  krokslattRoofs, // only roofs, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
+  krokslattRoofs, // only roofs, and the walls of a preschool, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
+  krokslattTiles, // only the colour of tiles, after all tables with houses of Krokslätt
   kungSverre,
   kyrkbyn,
   quayCourts,
@@ -355,7 +368,7 @@ const DISTRICTS = [
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
   brunnsbo,
-  gulmarevagen, slattaDammNorth,
+  gulmarevagen, gulmarevagenNorth, tuveWorks, slattaDammNorth,
   sannegard,
   landala,
   landalaTown,
