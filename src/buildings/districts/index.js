@@ -15,6 +15,8 @@ import * as brackeVillas from './bracke-villas.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bramaregardenBlocks from './bramaregarden-blocks.js';
 import * as bruksgatan from './bruksgatan.js';
+import * as backa from './backa.js';
+import * as sagengatan from './sagengatan.js';
 import * as brunnsbo from './brunnsbo.js';
 import * as brunnsboHills from './brunnsbo-hills.js';
 import * as brunnsboNorth from './brunnsbo-north.js';
@@ -156,7 +158,9 @@ import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
 import * as lansmansgardenWest from './lansmansgarden-west.js';
 import * as biskopsgardenWest from './biskopsgarden-west.js';
+import * as svarteMosse from './svarte-mosse.js';
 import * as banersgatan from './banersgatan.js';
+import * as koljan from './koljan.js';
 import * as rya from './rya.js';
 import * as ryaRefinery from './rya-refinery.js';
 import * as ryaSewage from './rya-sewage.js';
@@ -326,6 +330,7 @@ const DISTRICTS = [
   tolered,
   gamlaMasthugget,
   banersgatan,
+  koljan,
   gamlestaden,
   garda,
   graberget,
@@ -362,6 +367,7 @@ const DISTRICTS = [
   southOfTheHospital,
   biskopsgarden,
   biskopsgardenWest, lansmansgardenWest,
+  svarteMosse,
   rya, ryaRefinery, ryaSewage, ryaTanks, ryaWorks,
   bifrost,
   gruvgatan,
@@ -405,7 +411,7 @@ const DISTRICTS = [
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
-  brunnsbo, brunnsboHills, brunnsboNorth,
+  backa, sagengatan, brunnsbo, brunnsboHills, brunnsboNorth,
   gulmarevagen, gulmarevagenNorth, tuveWorks, tuvevagenVillas, tuvevagenWorks, slattaDammNorth,
   sannegard,
   landala,

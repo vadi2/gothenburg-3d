@@ -18,6 +18,7 @@ import { outerClear } from '../yards/outer-clear.js';
 import { surveyedGround } from '../yards/surveyed-edges.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 import { isClear } from '../yards/outskirts-clear.js';
+import { FAR_HEDGES } from '../yards/far-hedges.js';
 import { far } from '../yards/far.js';
 import { LEAF } from './trees/close-up.js';
 import { plantOnApproach } from './trees/out-there.js';
@@ -62,7 +63,7 @@ const BUILT = [
   [-4500, -3200, -2600, 700], [-4000, 4480, -1480, 4860],
   [-1920, -2999, -1335, -2712], [-1335, -3004, -1002, -2642], [-2000, -3450, -1002, -2999], [-3250, -3565, -2000, -3200], // north of Gulmårevägen, the works by Tuvevägen, both sides of that road north of them, and the villas in Tuve
   [3700, 200, 4760, 2500]]; // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...
-const ACROSS = [[-4669.5, -989, 2], [-4639.5, -990.5, 2], [-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2], [-4489, 6280, 2]]; // ... but those that stand across an edge: x, z, m around, of the boxes of theirs in there
+const ACROSS = [[-4669.5, -989, 2], [-4639.5, -990.5, 2], [-1984.5, 4850.5, 2], [-4489, 6280, 2]]; // ... but those that stand across an edge: x, z, m around, of the boxes of theirs in there
 BUILT.push([0, -3130, 1000, -2712], [0, -3450, 1003, -3130]); // brunnsbohills and brunnsbonorth, in its STRIPS too
 const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [along, across])); // where such a house may meet a box, in parts of its length and depth
@@ -117,13 +118,13 @@ async function build(ctx, { add, pause: rest }) {
   const pause = async () => { if (performance.now() - since > STINT) { await rest(); since = performance.now(); } };
   const res = await fetch(`${import.meta.env.BASE_URL}data/outskirts.bin`, { priority: 'low' });
   if (!res.ok) throw new Error(`data/outskirts.bin: ${res.status}`);
-  const data = read(await inflate(await res.arrayBuffer()));
+  const data = withHedges(read(await inflate(await res.arrayBuffer())), FAR_HEDGES);
   const { extent_m: [west, south, east, north] } = await ctx.load('meta');
   await pause();
   const { THREE, scene } = ctx, ring = heightField(data), inner = ctx.terrain;
   /** How far beyond the play area, m. */
   const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
-  const { inGrid, drawnAt } = groundDrawn(inner, ring), heightAt = (x, z) => (inGrid(x, z) ? inner : ring).heightAt(x, z);
+  const { inGrid, drawnAt } = groundDrawn(inner, ring), surfaceAt = (x, z) => (inGrid(x, z) ? inner.heightAt(x, z) : surfaceHeight(ring, x, z)), heightAt = (x, z) => (inGrid(x, z) ? inner : ring).heightAt(x, z);
 
   const cells = new Map(); // key -> { x, z, broad: [], spruce: [], pitched: [], flat: [], tanks: [] }
   const cellAt = (x, z) => {
@@ -159,7 +160,7 @@ async function build(ctx, { add, pause: rest }) {
   [ctx.farLineAt, ctx.farLane] = await farLines(data, out, byHomes, pause);
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
-  const streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause, surveyed, hedges);
+  const streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause, surveyed, hedges, surfaceAt);
 
   const group = new THREE.Group();
   group.name = 'outskirts';
@@ -227,7 +228,7 @@ async function build(ctx, { add, pause: rest }) {
   foldApron(terrain, inner);
   inner.beyond = ring.heightAt;
   inner.drawnAt = drawnAt;
-  inner.surfaceAt = (x, z) => (inGrid(x, z) ? inner.heightAt(x, z) : surfaceHeight(ring, x, z));
+  inner.surfaceAt = surfaceAt;
   const { beyondMap, beyondArea } = beyondUniforms(THREE);
   beyondMap.value = map;
   beyondArea.value.set(data.x0, data.z0, 1 / (data.width * data.pixel), 1 / (data.height * data.pixel));
@@ -262,6 +263,13 @@ export function read(buf) {
   return { ...head, h, ground, x, z, ...boxes, way };
 }
 
+/** The same with more hedges: `lines` of [x, z]. */
+function withHedges({ way, ...data }, lines) {
+  const { x0, z0, unit } = data, join = (a, more) => { const all = new a.constructor(a.length + more.length); all.set(a); all.set(more, a.length); return all; };
+  const points = lines.flat(), extra = { kind: lines.map(() => HEDGE), count: lines.map((l) => l.length), x: points.map(([x]) => Math.round((x - x0) / unit)), z: points.map(([, z]) => Math.round((z - z0) / unit)) };
+  return { ...data, streets: data.streets + lines.length, way: Object.fromEntries(Object.entries(way).map(([k, a]) => [k, join(a, extra[k])])) };
+}
+
 /** The ground from above as a texture: colour, and in alpha how much of the grass it hides. */
 async function groundMap({ THREE, renderer }, { ground, width, height }, pause) {
   const pixels = new Uint8Array(width * height * 4), rgb = (c) => { const v = parseInt(c.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; };
@@ -289,12 +297,12 @@ async function groundMap({ THREE, renderer }, { ground, width, height }, pause) 
 /** Trees where the map has them, and woods filled up. In each cell in random order, so that any first part of them is a fair sample. */
 async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, out, beside, groundAt, kept, inWater, pause) {
   const chance = rng(4711), more = rng(1864), { spacing } = TREES[ctx.quality], [[, closest]] = spacing;
-  const put = (x, z, wide, wood, evergreens, random = chance) => {
+  const put = (x, z, wide, wood, evergreens, random = chance, wanted = true) => {
     // Where nobody has looked, a wood is oak and birch with spruce and pine between them, in groups.
     const grove = Math.sin(x * 0.011 + 2 * Math.sin(z * 0.007)) * Math.sin(z * 0.013 + 2 * Math.sin(x * 0.009));
     const spruce = wood && random() < (evergreens ?? 0.38 + grove * 0.5), tall = (!wood ? 9 : spruce ? 15 : 12.5) * (0.7 + 0.6 * random());
-    if (inReal(x, z) || onStreet(ctx, x, z)) return; // trees.js plants the real ones there
     const tree = [x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28];
+    if (!wanted || inReal(x, z) || onStreet(ctx, x, z)) return; // trees.js plants the real ones there. After the last random(), as below: new houses or streets move no tree elsewhere
     if (amongCars(ctx, x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building')) return; // houses of the city stand out here too
     const real = beside(x, z); // one can ride into it: not on the last metres of the city's roads
     if (inWater(x, z) || (real && byRoad(ctx, x, z))) return;
@@ -314,7 +322,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
       const step = spacing.find(([m]) => away < m)[1];
       if (chance() < (pixel / step) ** 2) put(x + (chance() - 0.5) * pixel, z + (chance() - 0.5) * pixel, step * 0.95, true, EVERGREENS[v >> 6]);
       // The crowns of trees.js don't reach across the wide gaps farther out: near houses the wood is as dense there as by the map. Lots of their own.
-      if (step > closest && beside(x, z) && more() < (pixel / closest) ** 2 - (pixel / step) ** 2) put(x + (more() - 0.5) * pixel, z + (more() - 0.5) * pixel, closest * 0.95, true, EVERGREENS[v >> 6], more);
+      if (step > closest && more() < (pixel / closest) ** 2 - (pixel / step) ** 2) put(x + (more() - 0.5) * pixel, z + (more() - 0.5) * pixel, closest * 0.95, true, EVERGREENS[v >> 6], more, beside(x, z));
     }
     if (r % 60 === 59) await pause();
   }
@@ -578,7 +586,7 @@ export function cityEnds(segments, out) {
 /** Streets as ribbons on the ground and hedges as strips with two sides and a top, one geometry of each per eighth of the land around; the hedges that yards.js plants, too, on their own.
  * surveyed(x, z): are the real hedges known there? hedges: of those that yards.js plants, by number, what is left of them.
  * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
-export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, out, pause, surveyed = () => false, hedges = new Map()) {
+export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, out, pause, surveyed = () => false, hedges = new Map(), surfaceAt = drawnAt) {
   const { THREE } = ctx, { way, widths } = data, parts = Array.from({ length: 24 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
   for (const [s, kind, mapped] of mappedLines(data)) {
     const line = dense(mapped, STREET_STEP);
@@ -590,7 +598,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
     } else if (kind === BED) { if (dense(mapped, 1).some((q) => isClear(...q))) kept = []; } else if (!isHighway(ctx, way.kind[s], line)) kept = shown(line, inRealStreets);
     for (const part of kept) if (part.length > 1) runs.push([s, part, hedges.has(s)]);
   }
-  const level = ([x, z]) => drawnAt(x, z);
+  const level = ([x, z]) => drawnAt(x, z); // but hedges on surfaceAt, or they would float
   for (const [n, [s, run, near]] of runs.entries()) {
     const kind = way.kind[s] & 15, half = widths[kind] / 2, bridge = way.kind[s] & 16, line = bridge || kind === HEDGE ? run : onGround(run, level, half);
     const joined = [null, null]; // the end of the city's road that it goes on from, at either end
@@ -612,7 +620,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
       if (i) along += Math.hypot(x - ax, z - az);
       const wide = kind === HEDGE ? half : meets?.half ?? widthAt(along), l = Math.hypot(bx - ax, bz - az) || 1, [ux, uz] = meets ? [meets.ux * turn, meets.uz * turn] : [(bx - ax) / l, (bz - az) / l], nx = -uz * wide, nz = ux * wide;
       if (kind === HEDGE) {
-        const y = level([x, z]), tall = hedgeHeight(s), k = pos.length / 3;
+        const y = surfaceAt(x, z), tall = hedgeHeight(s), k = pos.length / 3;
         for (const [side, high] of [[-1, -0.3], [-0.8, tall], [0.8, tall], [1, -0.3]]) {
           pos.push(x + nx * side, y + high, z + nz * side);
           nor.push(nx * side / half, high > 0 ? 0.8 : 0.1, nz * side / half);
