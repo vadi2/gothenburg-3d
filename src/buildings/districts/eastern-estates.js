@@ -211,7 +211,7 @@ function boardHome(d, t) {
  * The rows of Fräntorp (1936), one of the three estates of small houses that the city built then from the same drawings. The city museum's programme describes and shows the one in Utby: two storeys of wood, upright boards, low tiled roofs, windows
  * of two lights without bars, glazed doors with a canopy. Off the photo from above: a large chimney for each home just east of the ridge, and roofs 3 to 5 m long before the doors. Colours, and where each window is, are a guess.
  */
-const FRANTORP = ['#e8e0c4', '#e9e7df', '#dcc78f', '#cfd6cf', '#e4d3b4'], NORTH_OF = -1910, EAVES = 5.75; // m: the rows are north of this z; just under the lowest eaves of one
+const FRANTORP = ['#e8e0c4', '#e9e7df', '#dcc78f', '#cfd6cf', '#e4d3b4'], NORTH_OF = -1910, EAVES = 5.55; // m: the rows are north of this z; just under the lowest eaves of one
 function frantorpHome(wall, more) { // `more`: how much wider the home is at its southern end, m
   const boards = { board: wall, raised: 1, u: 0, w: 7 + more, y: [0.6, EAVES] }, low = [1.55, 2.75], up = [4.3, 5.5];
   const front = [boards, { door: '#7a5238', u: 2.5, w: 0.95, glass: 1, over: 1 }, { box: wall, roof: '#a9aeb0', u: 4.3, w: 0.12, h: 2.85, deep: 1.1, canopy: 3.2 }, pane(2, 4.6, 1.5, low), pane(2, 0.8, 1.3, up), pane(2, 4.7, 1.3, up)].map((p) => (p === boards ? p : { ...p, u: p.u + more }));

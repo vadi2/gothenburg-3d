@@ -91,6 +91,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [johanneberg.md](johanneberg.md) | Övre Johanneberg is pale render of six to eight floors under flat red-brown roofs in two steps, not brick; row by row, with the colour of each roof. Nedre Johanneberg is dark red-brown brick |
 | [overas.md](overas.md) | Överås and Bö: light walls and not one red wooden villa; Överåsgatan's very steep roofs, Smaragdödlan's yellow brick, Brödragatan's terraces under one low slope |
 | [brunnsbo.md](brunnsbo.md) | Brick blocks round yards with white balconies in pairs, slabs with half their south end in dark red sheet, dark brown row houses; the hall and the church at the square |
+| [hokalla-east.md](hokalla-east.md) | The hills east of the golf course at Hökälla: link houses of two leaning halves, villas, slabs of flats, and a sports ground with a field for American football |
 | [railway-works.md](railway-works.md) | The works on both sides of the brook and along the railway north of Brunnsbo and Slätta Damm: long low stores under one slope, a yard of containers, a depot, red halls; the villas of Skälltorp east of them |
 | [karralund.md](karralund.md) | Brick slabs on Anders Zornsgatan and Iskällareliden, light render on Birkagatan, a new quarter of cream brick terraces and grey brick blocks; garden walls, fences and hedges are the surveyed ones |
 | [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | Yellow brick with black glazed bays under dark red sheet; Malmgården dark red-brown with one square tower; the museum's onion tower; the orange and blue station |
@@ -100,14 +101,22 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [enerbacken.md](enerbacken.md) | Mölndal beyond the southern edge: five bent slabs of 1964 in yellow brick; history from the national register, doors from OpenStreetMap, heights guessed |
 | [lackareback.md](lackareback.md) | Mölndal beyond the south-eastern corner: villas, terraces, the new towers and cubes on the hills; outlines from open data, roofs off the photo of 2021, heights and walls mostly guesses |
 | [stensjon.md](stensjon.md) | Mölndal south of Lackarebäck: Stensjökyrkan from drawings and photos of the national register; 257 villas and blocks on outlines from open data, their looks guessed |
+| [molndal-centre.md](molndal-centre.md) | The middle of Mölndal, Kvarnbyn and Forsåker, z 5168 to 5960: mills, school, fire station, slabs and towers off oblique air photos and the owners' pages; outlines from open data, small houses by lot |
+| [brannas.md](brannas.md) | Mölndal south of the paper mill, z 5960 to 6750: works by the railway, the terraces of Kronogårdsgatan and Flintegatan off an oblique air photo; villas of Brännås by lot |
 | [kristinedal.md](kristinedal.md) | Mölndal beyond the south-eastern corner: the estate of 1964 in red brick, blue and white boards; one plan laid over 48 outlines, heights guessed |
 | [radasjon.md](radasjon.md) | Mölndal east of Kristinedal, down to the lake: 132 villas on outlines from open data, roofs off the photo of 2021 where it reaches, heights and walls guessed |
 | [radasjon-north.md](radasjon-north.md) | Mölndal north of Rådasjön: 80 villas and the boat club's hall on outlines from open data, roofs off the photo of 2021, heights and walls guessed |
 | [delsjon.md](delsjon.md) | Beyond the old eastern edge, z 200 to 1945: the camping ground, Skatås, the allotments and the houses by Delsjön; outlines and eaves from open data, roofs off the photo of 2025, walls guesses |
 | [bifrost.md](bifrost.md) | Bifrost in Mölndal, beyond the southern edge: the yellow slabs of 1968 to 1971, the school, the home for the old: what is read off and what is a guess (T62) |
+| [bifrost-south.md](bifrost-south.md) | The south of Bifrost, the red brick blocks by Jungfruplatsen and Lindhaga in Mölndal: what the national register and the map say, and what is a guess (T53) |
+| [solangen.md](solangen.md) | Solängen in Mölndal: the kinds of villas and hedges on the photos of a thesis, and what is a guess (T53) |
+| [aby.md](aby.md) | Åby in Mölndal: what is known of Stallbacken, Pedagogen Park, the villas and the offices, and what is a guess (T53) |
 | [rya.md](rya.md) | Rya beyond the western edge: the oil harbour with its tanks, pipes and halls, the villas by the bridge, the power station, the heating plant, the sewage works, the tank farm and the refinery: surveyed, roofs off the photo of 2025, walls round the harbour basin and of the power station and heating plant off two photos, the others, also of the sewage works and the tank farm, a guess (T61) |
 | [molndal-mapped.md](molndal-mapped.md) | Mölndal from x 4000, z 5400 on, where neither survey nor free photo reaches: what the map says, and how the rest is made up (T64) |
+| [gunnebo.md](gunnebo.md) | Gunnebo slott and its orangery: cream boards on a red basement, green copper, loggia, terrace and garden (T64) |
 | [stensjon-south.md](stensjon-south.md) | South of Stensjön in Mölndal, beyond the height grid: villas of the forties, the villas and terraces of about 1980, Kvarnbyvallen: what is known and what is a guess (T55) |
+| [eklanda.md](eklanda.md) | Eklanda in Mölndal, south of the city: 226 houses with homes, two schools, a nursery and their streets off the aerial photo of 2021; the walls are a guess (T63) |
+| [fassberg.md](fassberg.md) | Fässbergs by in Mölndal with its red barns, the villas at Strågatan, car dealers and works round it: outlines from the map, west of x 620 the aerial photo of 2021; walls and most heights are a guess (T63) |
 | [gruvgatan.md](gruvgatan.md) | Gruvgatan in Högsbo and the houses by Lille-Jons damm, beyond the southern edge: what is read off and what is a guess (T62) |
 | [bosgarden.md](bosgarden.md) | Bosgården in Mölndal, beyond the southern edge: the estates of the 1950s, Safjället, the hospital: what is read off and what is a guess (T62) |
 | [korsvagen-liseberg-orgryte.md](korsvagen-liseberg-orgryte.md) | Red-brown brick round Korsvägen, Liseberg from outside, the cottages in the park (low since #634); Eklandagatan's brick |
