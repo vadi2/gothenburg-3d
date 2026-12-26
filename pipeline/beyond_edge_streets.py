@@ -1,7 +1,7 @@
 """Real streets and paths just beyond the edge of the map, between the houses of beyond_edge.py (T16).
 
 Usage: python3 -I pipeline/beyond_edge_streets.py [RAW_DIR] [DATA_DIR] [STRIP ...]   (defaults: data-raw public/data, and every strip)
-Run after build_city.py and beyond_edge.py; again after new rows in bays.json there, for those are no lay-bys. Running it again for the same strips changes nothing: it replaces what it added before (where two strips meet, the later one joins the earlier). With names of STRIPS in beyond_edge.py
+Run after build_city.py and beyond_edge.py; again after new rows in bays.json there, for those are no lay-bys. Running it again for the same strips changes nothing: it replaces what it added before (where two strips meet, the later one joins the earlier). beyond_edge_parking.py must follow, which marks the aisles of car parks there. With names of STRIPS in beyond_edge.py
 it does only those, marks their streets "new" (see pack.py), and leaves those of the others as they are. Needs what extract_layout.py needs, and
 fetches the ways of OpenStreetMap and the city's survey of kerbs for each strip into RAW_DIR/streets-<strip>.
 
@@ -185,7 +185,9 @@ def join(new, city, strip, before):
 
 def main(raw, data, only):
     path, blds = data / "roads.json", json.loads((data / "buildings.json").read_text())["buildings"]
+    from beyond_edge_parking import SAME, middles  # not at the top: it needs STRIPS from here
     segs, rows = json.loads(path.read_text())["segments"], json.loads((data / "bays.json").read_text())["rows"]
+    bays = STRtree([p for r in rows for p in middles(r)])
     city, old = apart([s for s in segs if s["c"] != "layby"])
     added = [s for s in old if only and strip_of(s) not in only]  # streets that are done, and in `before` their strips
     before = [strip for name, strip in STRIPS.items() if only and name not in only]
@@ -199,7 +201,8 @@ def main(raw, data, only):
         layout, solid = cycle_paths.read(folder), street_widths.rings(near, [])
         # As in roads() and main() of build_city.py, without the steps for single places and for rails
         new, over = streets(strip, raws, Houses(near))
-        car_parks.fix(new, [(r, proj_geom(wkb.loads(r["geometry"]))) for r in pq.read_table(folder / "infrastructure.parquet", columns=["class", "geometry"]).to_pylist()])
+        marks = [(r, proj_geom(wkb.loads(r["geometry"]))) for r in pq.read_table(folder / "infrastructure.parquet", columns=["class", "geometry"]).to_pylist()]
+        car_parks.fix(new, [(r, g) for r, g in marks if not len(bays.query(g.centroid, predicate="dwithin", distance=SAME))])  # the game fills an aisle itself: not where bays.json has the bays
         if any(s.get("sc") == "link" for s in new):
             round_bends.fix(new)
             round_bends.flow(new, round_bends.solid(near))
