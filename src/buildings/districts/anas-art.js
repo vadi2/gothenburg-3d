@@ -61,6 +61,7 @@ function joinery({ t, paint }, { base, cap, eaves }) {
   const bay = (plan, at, w, see) => {
     for (let i = 0; i < 3; i++) {
       const [a, b] = [plan[i], plan[i + 1]], { L, u } = way(a, b), face = tools(t, { ax: a[0], ay: a[1], ux: u[0], uy: u[1], base, cap, L, eaves });
+      face.paint(BOARDS); face.flat(0, L, g, eaves, 0); // no wall of the house stands behind it
       upperFloors(face, L, eaves, at(L, i), w[i]);
       face.paint(TRIM); for (const x of [0, L - 0.1]) face.flat(x, x + 0.1, g + BELT, eaves, 0.05);
     }
