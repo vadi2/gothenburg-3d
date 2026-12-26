@@ -8,17 +8,17 @@ import json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
 
-PATHS = [  # before, after: points in decimetres; after None: there is no such path
+PATHS = [  # before, after, width if it is known: in decimetres; after None: there is no such path
     # Brunnsbo: round the pavilion in the yard, not through it. The paving on its west side is in the photo; the north side lies in shadow.
     ([-1105, 23800, -1073, 23801, -1028, 23811, -961, 23840, -912, 23870, -897, 23881, -896, 23902, -896, 23967], [-1105, 23800, -1073, 23801, -1028, 23808, -1026, 23896, -896, 23902, -896, 23967]),
     ([-897, 23881, -878, 23862, -851, 23861, -799, 23870, -742, 23882, -712, 23918, -706, 23964], [-896, 23902, -845, 23896, -799, 23878, -742, 23882, -712, 23918, -706, 23964]),
     # Landala: a loop over the sand of a playground, among its tables.
     ([2087, -17389, 2177, -17389, 2192, -17384, 2229, -17272, 2188, -17231, 2148, -17213, 2123, -17207], None),
-    # Lindholmen: the path in the yard behind Förmansgatan, 1 m further from the houses' back walls and out of their porches, with the ends of the two ways it joins.
-    ([-21431, -1373, -21208, -1487, -20884, -1644, -20349, -1901], [-21427, -1364, -21204, -1478, -20880, -1635, -20344, -1892]),
+    # Lindholmen: the path in the yard behind Förmansgatan, narrow and midway between the porches of the houses and the sheds, not against the houses' walls; with the two ways it joins.
+    ([-21431, -1373, -21208, -1487, -20884, -1644, -20349, -1901], [-21428, -1366, -21205, -1480, -20882, -1639, -20791, -1683, -20345, -1893], 15),
     ([-21508, -1493, -21472, -1458, -21431, -1373, -21386, -1276, -21380, -1264, -21371, -1227, -21365, -1178, -21354, -1134, -21334, -1085],
-     [-21508, -1493, -21472, -1458, -21427, -1364, -21386, -1276, -21380, -1264, -21371, -1227, -21365, -1178, -21354, -1134, -21334, -1085]),
-    ([-20436, -2076, -20349, -1901, -20213, -1640], [-20436, -2076, -20344, -1892, -20213, -1640]),
+     [-21508, -1493, -21472, -1458, -21428, -1366, -21386, -1276, -21380, -1264, -21371, -1227, -21365, -1178, -21354, -1134, -21334, -1085]),
+    ([-20436, -2076, -20349, -1901, -20213, -1640], [-20436, -2076, -20345, -1893, -20213, -1640]),
     # Östra kyrkogården: west round the forecourt of a tomb, not over its corner. Where the path bends back east, trees hide it in the photo.
     ([24264, 8542, 24298, 8628, 24338, 8696, 24362, 8748, 24407, 8893, 24425, 8952, 24452, 9087, 24455, 9102, 24528, 9396, 24530, 9472, 24526, 9513, 24492, 9602, 24484, 9635, 24483, 9669, 24483, 9703, 24487, 9728, 24492, 9754, 24503, 9776, 24512, 9790],
      [24264, 8542, 24298, 8628, 24338, 8696, 24346, 8748, 24370, 8805, 24407, 8893, 24425, 8952, 24452, 9087, 24455, 9102, 24528, 9396, 24530, 9472, 24526, 9513, 24492, 9602, 24484, 9635, 24483, 9669, 24483, 9703, 24487, 9728, 24492, 9754, 24503, 9776, 24512, 9790]),
@@ -29,10 +29,13 @@ def main(data):
     file = data / "roads.json"
     roads, done, kept = json.loads(file.read_text(encoding="utf-8")), 0, []
     for s in roads["segments"]:
-        new = next((new for old, new in PATHS if s["p"] == old), s["p"])
-        done += new != s["p"]
-        if new:
-            kept.append({**s, "p": new})
+        for before, after, *width in PATHS:
+            if s["p"] == before:
+                done += 1
+                s = after and {**s, "p": after, **({"w": width[0]} if width else {})}
+                break
+        if s:
+            kept.append(s)
     if done:
         roads["segments"] = kept
         pack.write_layer(file, roads)
