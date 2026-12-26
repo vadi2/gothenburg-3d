@@ -1,12 +1,12 @@
 # Olskroken's and Gårda's landmarks: tram hall, schools, railway house, cinema
 
-Six houses on T41's ground that the game has as plain blocks. Looked at in Standard at 13:00 on aef00d6d; not compared in Cinematic.
+Six houses on T41's ground that the game had as plain blocks. Looked at in Standard at 13:00 on aef00d6d; not compared in Cinematic.
 
 Sources in [photos.md](photos.md): [bevarande-east], the city museum's conservation programme, black and white, not dated (1998 at the latest, w); [garda], the study of 2017, in colour; the city's aerial photo of 2025 (o).
 (w) = written there, **m** = measured in the aerial photo or on the map, (a) = estimated or assumed; the rest is seen in the photos. Colours are what the pixel shows. Points given for a whole house lie inside its outline.
 
 ## Gårdahallen, the old tram hall, 1542,-360 (1930, w)
-Photos: [garda] printed p. 40 (three) and p. 41. *Game* (from 1503,-283 facing yaw 22): a red wall with a row of twelve small house windows, no gate, a sloping roof with chimneys. **The rails run straight into the wall.**
+Photos: [garda] printed p. 40 (three) and p. 41. *Game*: since 26 December all of this but the setts (`tramGates`, `tramSide` in `src/buildings/districts/garda-art.js`, the roof in `garda.js`). Guessed: that the side towards the houses is like the one at the river, that the gable's steps are even, the gates' first metres from the corner. The lower strip along the east side lies as high as the rest.
 - **Both short ends are a row of eight gates**, one for each track (o), from the corner at the river on; the last 7 m or so towards the houses in the east are blank brick. A gate is about 3.9 m wide and 4.6 m high (a, from the map's 6.6 m to the edge of the roof):
   two leaves of upright boards, **pale grey-beige** `#c9c6bd` in sun, `#828479` in shade, with black hinges; small number plates above. In the first one a door for people. Between them brick piers painted dull pink `#d2c2b3`, `#935b5a` in shade, thin and wide by turns. In front of each pier a short post.
 - **Above the gates a brick wall that rises in steps** to the middle, four or five on each side, from about 7 m at the corners to 9 m (a), each step with a pale capping; under it two thin courses of brick.

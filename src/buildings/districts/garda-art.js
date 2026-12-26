@@ -37,8 +37,8 @@ export const GARDA = {
     paint('#9c6250'); box(0, L, H + 0.95, H + 1.1, 0.09); box(0, L, H + 1.2, H + 1.3, 0.13);
     for (let i = 0, s = 1.6; i < 8; i++) {
       const [a, b] = span(s, W), m = (a + b) / 2, pier = i % 2 ? 0.8 : 0.4;
-      paint('#b9b6aa'); flat(a, b, foot, H, 0.03);
-      paint('#a19e92'); for (let k = 1; k < 10; k++) if (k !== 5) flat(a + (k * W) / 10 - 0.012, a + (k * W) / 10 + 0.012, foot, H, 0.035);
+      paint('#adaca1'); flat(a, b, foot, H, 0.03);
+      paint('#959489'); for (let k = 1; k < 10; k++) if (k !== 5) flat(a + (k * W) / 10 - 0.012, a + (k * W) / 10 + 0.012, foot, H, 0.035);
       paint('#4c4a45'); flat(m - 0.025, m + 0.025, foot, H, 0.04); flat(a, b, H - 0.05, H, 0.04);
       paint('#2b2a29'); for (const y of [0.7, 2.3, 3.9]) for (const [u, v] of [[a, a + 0.22], [b - 0.22, b]]) flat(u, v, y, y + 0.09, 0.045);
       paint('#dcdad2'); box(m - 0.18, m + 0.18, H + 0.4, H + 0.76, 0.06); // its number, left blank
@@ -53,13 +53,13 @@ export const GARDA = {
     }
   },
   /** The tram hall's long sides: a tall narrow window between every two flat piers, courses that step out under the roof, a foot of pale stone. `every`: metres from pier to pier. */
-  tramSide({ paint, brick, flat, pane, box }, { wall, every }, { L, foot, eaves }) {
-    const n = Math.round(L / every), bw = L / n, y0 = 1.9, y1 = 5.35;
+  tramSide({ paint, brick, flat, pane, box }, { wall, every }, { L, foot, eaves, ground }) {
+    const n = Math.round(L / every), bw = L / n, stone = ground(0.5) + 0.6, y0 = stone + 1.4, y1 = 5.4; // the ground is lower at the river than at the houses
     brick(wall); flat(0, L, foot, eaves, 0.02);
-    for (let i = 0; i <= n; i++) { brick(wall); box(Math.max(0, i * bw - 0.36), Math.min(L, i * bw + 0.36), 1, eaves - 0.5, 0.16); }
+    for (let i = 0; i <= n; i++) { brick(wall); box(Math.max(0, i * bw - 0.36), Math.min(L, i * bw + 0.36), stone, eaves - 0.5, 0.16); }
     for (const [a, b, out] of [[0.5, 0.36, 0.17], [0.36, 0.22, 0.25], [0.22, 0.08, 0.33]]) { brick(wall); box(0, L, eaves - a, eaves - b, out); }
     paint('#3b3e41'); box(0, L, eaves - 0.08, eaves + 0.06, 0.42);
-    paint('#aaa493'); box(0, L, foot, 1, 0.2);
+    paint('#aaa493'); box(0, L, foot, stone, 0.2);
     for (let i = 0; i < n; i++) {
       const m = (i + 0.5) * bw, a = m - 0.5, b = m + 0.5;
       paint('#c9bea3'); flat(a - 0.07, b + 0.07, y0 - 0.07, y1 + 0.07, 0.03); pane(a, b, y0, y1, 0.04);
