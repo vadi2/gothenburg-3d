@@ -36,10 +36,10 @@ export const GARDEN_ROWS = [[4203.4, -4592.2, 4203.4, -4589.2, 2, 0, 100], [4182
 
 const BED = [1.5, 0.65]; // m, half its length and width: crop-models.js
 const luckOf = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
-const EXTRAS = [['greenhouse', 0.34], ['shed', 0.2], ['collars', 0.25], ['table', 0.15]]; // one of them, or none, at the end of a plot
+const EXTRAS = [['greenhouse', 0.28], ['shed', 0.2], ['collars', 0.25], ['table', 0.15]]; // one of them, or none, at the end of a plot
 const gravel = GARDEN_GRAVEL.map((ring) => Float64Array.from(ring.flat()));
 
-/** Puts the beds and what stands beside them into the lists of gardens.js. Returns the ground of the plots, for plotGround. */
+/** Puts the beds and what stands beside them into the lists of gardens.js. `far` tells it that they stand beyond the city's own terrain. Returns the ground of the plots, for plotGround. */
 export function placeFarAllotments(things) {
   const plots = [];
   for (const [[x0, z0], [x1, z1]] of PLOT_ROWS) {
@@ -47,7 +47,7 @@ export function placeFarAllotments(things) {
     for (let i = 0; i < n; i++) {
       const mid = (i + 0.5) * each, x = x0 + dx * mid, z = z0 + dz * mid, half = (each - AISLE) / 2, taste = luckOf(x, z, 1), dug = taste < 0.35, sort = luckOf(x, z, 2);
       const at = (u, w) => [x + dx * u - dz * w, z + dz * u + dx * w];
-      const put = (kind, u, w, turn = 0) => { const [px, pz] = at(u, w); things[kind].push({ x: px, z: pz, rot: rot + turn, luck: luckOf(px, pz, 3), up: 0 }); };
+      const put = (kind, u, w, turn = 0) => { const [px, pz] = at(u, w); things[kind].push({ x: px, z: pz, rot: rot + turn, luck: luckOf(px, pz, 3), up: 0, far: true }); };
       let pick = luckOf(x, z, 4), from = -half; // what stands at the western end takes its 3 m, and the beds begin beside it
       const extra = half > 3.4 && EXTRAS.find(([, share]) => (pick -= share) < 0)?.[0];
       if (extra) {
