@@ -59,7 +59,7 @@ def main(raw, data, only=None):
             continue
         photo, rows, asked, told = Photo(raw / "west", year), json.loads(path.read_text()), 0, 0
         shapes = [outline(b) for b in rows]
-        tree = shapely.STRtree(everything + shapes)  # far-houses.json does not have these yet when a place is new
+        tree = shapely.STRtree([*dict.fromkeys(everything + shapes)])  # each house once; far-houses.json does not have these yet when a place is new
         for b, p in zip(rows, shapes):
             if b.get("c") not in GARAGE:
                 continue

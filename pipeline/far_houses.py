@@ -87,6 +87,8 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "onnered-north.json",
     "onnered-south.json",
 ]
+
+
 def lists():
     """The files of LISTS, and those that western_villas.py writes, one a place: a new place is a new file there, and no line here."""
     here = pathlib.Path(__file__).resolve().parent

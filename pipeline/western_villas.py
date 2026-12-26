@@ -60,6 +60,7 @@ CUT = {  # by the middles of outlines that are one house: its courts, the lines 
         ([(-5499.6, 4720.6)], [[(-5540, 4724.2), (-5460, 4726.3), (-5460, 4740), (-5540, 4740)]], [], [], ("terrace", "")),  # without the terraces along its south side
     ],
 }
+WEST, EAST, FAR, SOUTH, MIDDLE, NORTH = 141400, 144000, 6391400, 6392600, 6395600, 6398600  # EPSG:3007, of the ground under AREAS: three sheets, one north of the other
 STRIP = 2000  # m: the ground comes in squares of this size, EPSG:3007, whatever place asks for them
 AROUND = 150  # m round a place that is read as well
 YEAR, TILE, PER_M = 2025, 250, 8  # of the photo: m to a tile, pixels to a metre
@@ -185,22 +186,36 @@ def words(p, px, place):
     return "V" if across > max(0.1, along + 0.05) and L < 1.5 * W else ""
 
 
+def coverage(path, west, south, east, north):
+    """The laser-scanned ground there, from the city's height model: m above the sea, a value to CELL m, kept in `path`."""
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = urllib.request.urlopen(f"{heights.SITE}/services/hojdmodell/wcs/v2?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=hojdmodell-v2__hojdgrid&FORMAT=image/tiff"
+                                      f"&SCALEFACTOR={0.5 / heights.CELL}&SUBSET=E({west},{east})&SUBSET=N({south},{north})", timeout=180).read()
+        if tifffile.imread(io.BytesIO(data)).shape != ((north - south) // heights.CELL, (east - west) // heights.CELL):
+            raise SystemExit(f"{path.name} came incomplete: run this again")
+        path.write_bytes(data)
+    return tifffile.imread(path)
+
+
+class OldGround:
+    """That under AREAS, in the three sheets their houses were measured with. The server rounds each request a little differently, up to 1 m: with other sheets half of the eaves would move by a decimetre or two."""
+    def __init__(self, folder):
+        rows = [NORTH, MIDDLE, SOUTH, FAR]
+        self.ground = np.vstack([coverage(folder / f"west-{low}.tif", WEST, low, EAST, high) for high, low in zip(rows, rows[1:])])
+
+    def at(self, x, y):
+        return self.ground[((NORTH - y) / heights.CELL).astype(int), ((x - WEST) / heights.CELL).astype(int)]
+
+
 class Ground:
-    """The laser-scanned ground, m above the sea, in squares of STRIP m."""
+    """That anywhere else, in squares of STRIP m."""
     def __init__(self, folder):
         self.folder, self.open = folder, {}
-        folder.mkdir(parents=True, exist_ok=True)
 
     def square(self, i, j):
-        path, size = self.folder / f"ground-{i}-{j}.tif", STRIP // heights.CELL
-        if not path.exists():
-            data = urllib.request.urlopen(f"{heights.SITE}/services/hojdmodell/wcs/v2?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=hojdmodell-v2__hojdgrid&FORMAT=image/tiff"
-                                          f"&SCALEFACTOR={0.5 / heights.CELL}&SUBSET=E({i * STRIP},{(i + 1) * STRIP})&SUBSET=N({j * STRIP},{(j + 1) * STRIP})", timeout=180).read()
-            if tifffile.imread(io.BytesIO(data)).shape != (size, size):
-                raise SystemExit(f"The ground of square {i},{j} came incomplete: run this again")
-            path.write_bytes(data)
         if (i, j) not in self.open:
-            self.open[i, j] = tifffile.imread(path)
+            self.open[i, j] = coverage(self.folder / f"ground-{i}-{j}.tif", i * STRIP, j * STRIP, (i + 1) * STRIP, (j + 1) * STRIP)
         return self.open[i, j]
 
     def at(self, x, y):
@@ -226,9 +241,8 @@ def places():
 
 def main(raw, data, only=None):
     city = raw / "city"
-    if not (city / "byggnad_l.shp").exists():
-        heights.download(city)
-    ground, everywhere = Ground(raw / "ground"), places()
+    heights.outlines(city)
+    squares, everywhere = Ground(raw / "ground"), places()
     if only and only not in everywhere:
         raise SystemExit(f"No place {only}: write pipeline/far/{only}.json first")
     for name, (boxes, seen_here, cut_here, year, path) in everywhere.items():
@@ -240,7 +254,7 @@ def main(raw, data, only=None):
         shapes, corners = heights.roofs(city)
         if not any(area.contains(p.centroid) for p in shapes):
             raise SystemExit(f"{name}: No survey, the city's base map has no roof in these boxes. See MÖLNDAL at the top of western_villas.py")
-        photo = Photo(raw / "west", year)
+        photo, ground = Photo(raw / "west", year), OldGround(raw / "ground") if name in AREAS else squares
         rings = [b["r"][0] for b in json.loads((data / "buildings.json").read_text())["buildings"]] + [b["r"][0] if isinstance(b["r"][0], list) else b["r"] for f in lists() if f != path and f.exists() for b in json.loads(f.read_text())]
         others = [np.array(r).reshape(-1, 2) / 10 for r in rings]
         taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.Point(o[0])) < 60]
