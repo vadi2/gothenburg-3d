@@ -133,13 +133,13 @@ x -2000 to -1000, z -3450 to -3000: 165 houses in place of boxes (`pipeline/beyo
 - **Guessed:** walls other than the southern ones, doors, gates and windows.
 
 ## The villas on the hill in Tuve
-x -3250 to -2000, z -3605 to -3200: 212 houses in place of boxes (`pipeline/beyond_edge.py`, strip `tuvevillas`): villas, one house of flats at -3125,-3581, and their garages, sheds and porches.
+x -3250 to -2000, z -3560 to -3200: 187 houses in place of boxes (`pipeline/beyond_edge.py`, strip `tuvevillas`): villas and their garages, sheds and porches. The height grid of the city ends at z -3568: a house beyond that stands on the wrong ground if it is in `buildings.json`, so what comes farther north belongs in `far-houses.json`.
 
-- **Outlines:** Overture Maps has the villas as plain rectangles that lie 1 to 6 m beside the real ones. They stand on the roof edges of the city's survey now, bays and steps included; 50 garages, sheds and lower parts that Overture lacks come from there too (`from_survey()`).
+- **Outlines:** Overture Maps has the villas as plain rectangles that lie 1 to 6 m beside the real ones. They stand on the roof edges of the city's survey now, bays and steps included; some 45 garages, sheds and lower parts that Overture lacks come from there too (`from_survey()`).
   Outlines of garages that fit stayed Overture's.
-- **Heights:** measured for 162. The others are sheds and lower parts with less than 1.8 m from the foot of the slope to the edge of the roof, or without a survey: they get 2.5 m. The garage at -3000,-3268 was 7.5 m high in the map; it gets the 2.7 m of the game's other garages, which puts its edge some 3 to 4 m above the lowest corner of its ground, where the survey has 3.6 m.
+- **Heights:** measured for 176. Sheds and garages count from 1 m up (1.8 m in the rest of the city): many here are dug into the slope. The other 11 are lower still or have no survey: they get 2.5 m. The garage at -3000,-3268 was 7.5 m high in the map; it gets the 2.7 m of the game's other garages, which puts its edge some 3 to 4 m above the lowest corner of its ground, where the survey has 3.6 m.
 - **Roofs:** shapes and colours off the aerial photo of 2025. Hip or gable is plain to see where one slope lies in the shade; for some 15 dark felt roofs it is a guess, and how steep they are is a guess for all.
-- **Left out, though the maps have them:** a lawn on a high wall at -3207,-3429, terraces and glass over them at -3239,-3319, -3074,-3274, -2941,-3299 and -2976,-3348.
+- **Left out, though the maps have them:** a lawn on a high wall at -3207,-3429, terraces and glass over them at -3239,-3319, -3074,-3274, -2941,-3299 and -2976,-3348, a covered pool at -3030,-3530 and a stack of wood at -3192,-3202.
 - **Guessed:** all walls, doors and windows.
 
 ## The works in the east, two slabs, the pre-school and the filling station
