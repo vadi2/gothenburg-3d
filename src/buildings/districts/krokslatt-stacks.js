@@ -48,13 +48,13 @@ const HOUSES = [
 const PLAY = 0.6; // m: how far the length of a wall may be from the one in the table
 /** The `balcony` of a look, see ../suburbs.js, for one wall of the table. */
 function stacksOn([east, north, long, ...at], colour) {
-  const more = typeof at.at(-1) === 'object' ? at.pop() : null, [min, max] = [long - PLAY, long + PLAY];
-  return { cols: [colour].flat(), to: [east, north], min, max, at, every: 1, from: 0, ...more };
+  const more = typeof at.at(-1) === 'object' ? at.pop() : null; // options of this wall alone, after its stacks
+  return { cols: [colour].flat(), to: [east, north], min: long - PLAY, max: long + PLAY, at, every: 1, from: 0, ...more };
 }
 
 const name = (i) => `krokStacks${i}`;
 export const LOOKS = Object.fromEntries(HOUSES.map(([, , look, colour, walls], i) => [name(i), { ...look, balcony: walls.map((w) => stacksOn(w, colour)) }]));
-const NAMED = HOUSES.map(([x, z, look, , , doors], i) => [x, z, { look: name(i), felt: look.felt, doors }]);
+const NAMED = HOUSES.map(([x, z, , , , doors], i) => [x, z, { look: name(i), doors }]);
 
 /** Runs after krokslatt-roofs.js, whose colours of roofs stay. Returns how many houses it found. */
 export function settle(buildings) {
@@ -65,9 +65,10 @@ export function settle(buildings) {
     const house = houseAt(NAMED, b.r[0])?.[2];
     if (!house || b.h < 80) continue; // a car park has the same middle as a block of flats around it
     found++;
+    const look = LOOKS[house.look];
     b.look = house.look;
-    b.rc ??= house.felt;
-    if (LOOKS[house.look].roof === 'flat') b.rs = 'flat';
+    b.rc ??= look.felt;
+    if (look.roof === 'flat') b.rs = 'flat';
     if (house.doors) b.doors = house.doors;
   }
   return found;

@@ -88,7 +88,8 @@ const DOORS = [
 export const LOOKS = {};
 export function settle(buildings) {
   for (const b of buildings) {
-    const house = !b.doors && b.c !== 'shed' && b.c !== 'garage' && b.c !== 'roof' && houseAt(DOORS, b.r[0]);
+    if (b.doors || b.c === 'shed' || b.c === 'garage' || b.c === 'roof') continue;
+    const house = houseAt(DOORS, b.r[0]);
     if (house) b.doors = house.slice(2);
   }
   return 0; // it sets no looks

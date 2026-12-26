@@ -66,8 +66,8 @@ export const LOOKS = {
   // The bent row under the wood: white walls, orange tiles; its dormers stand in krokslatt-roofs.js.
   // Its garden side as the aerial photo shows it: white, nine stacks of balconies; the length tells the walls apart, 16.9, 29 and 27.7 m.
   mileBent: { style: LAMELLA, walls: ['#e6e4de'], plain: 1, roof: 'hipped', tiles: 1, felt: '#cf7a50', balcony: [
-    [0.2, { min: 14, max: 20 }], [0.245, 0.475, 0.68, 0.9, { min: 28.5 }], [0.13, 0.37, 0.575, 0.805, { min: 20, max: 28.5 }],
-  ].map((a) => ({ cols: ['#a9a79c'], to: [0, -1], every: 1, from: 0, at: a.slice(0, -1), ...a.at(-1) })) },
+    [[0.2], { min: 14, max: 20 }], [[0.245, 0.475, 0.68, 0.9], { min: 28.5 }], [[0.13, 0.37, 0.575, 0.805], { min: 20, max: 28.5 }],
+  ].map(([at, length]) => ({ cols: ['#a9a79c'], to: [0, -1], every: 1, from: 0, at, ...length })) },
   // On the hill west of the tramway: four floors under brown tiles, and low wings of one floor under slate grey sheet. The colour of the walls is a guess.
   mileHillHigh: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'gabled', tiles: 1, felt: '#a5694c' },
   mileHillLow: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'gabled', pitch: 0.2, sheet: '#56636d' },
