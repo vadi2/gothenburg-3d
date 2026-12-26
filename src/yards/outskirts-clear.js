@@ -2,6 +2,7 @@
 // The outlines are those of pipeline/asphalt_yards.py, pipeline/lackareback_yards.py and delsjon-ground.js. x east, z south, in metres.
 import { pointInRing, ringBounds } from '../core/geo.js';
 import { DELSJON_GROUND } from './delsjon-ground.js';
+import { YARDS as STENSJON_YARDS } from './far/stensjon.js';
 import { RIDING_GROUND } from './riding-ground.js';
 
 const YARDS = [
@@ -14,6 +15,7 @@ const YARDS = [
   [[4153.5, 1718.7], [4165.8, 1713.3], [4182.6, 1708.7], [4187.2, 1712.6], [4192.1, 1736.3], [4178, 1714.9], [4170.7, 1720.5], [4175.3, 1727.9], [4165.5, 1734.8]], // the boat house, north
   [[4171.9, 1748.6], [4183.4, 1740.9], [4192.1, 1736.8], [4193.7, 1750.9], [4188, 1763.2], [4182.6, 1765]], // the boat house, south
   ...DELSJON_GROUND.map(([, ring]) => ring),
+  ...STENSJON_YARDS.map(([ring]) => ring),
   ...RIDING_GROUND.map(([, ring]) => ring),
   // the playgrounds of Bosgården, pipeline/bosgarden-yards.json (T62)
   [[1900.8, 4940.5], [1892.6, 4946.2], [1898.0, 4953.9], [1906.1, 4948.2]],
