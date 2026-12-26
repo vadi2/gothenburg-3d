@@ -49,9 +49,14 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [solar-west.md](solar-west.md) | Solar panels on 104 villas on western Hisingen, field by field off the aerial photo of 2025, and which ones were left out |
 | [biskopsgarden.md](biskopsgarden.md) | The 1531 houses of Biskopsgården, Länsmansgården and Svartedalen beyond the map's north-western edge: towers, slabs, angled blocks, what the aerial photo shows of them and what it cannot |
 | [mistralen.md](mistralen.md) | The edge west of Biskopsgården: the ten bent slabs of Mistralen with their half-round stair towers, six towers, Byvädersgatan's 17 white houses and villas |
+| [eklanda-west.md](eklanda-west.md) | Western Eklanda in Mölndal, x below 0: the colours of Eklanda Hage, Skog, Gård and Lund, storeys, and what is a guess there |
+| [langeberg.md](langeberg.md) | Works, offices, car dealers, a riding stable and a prison on both sides of Söderleden, west and south of Eklanda: roofs, heights by shadows, what is a guess |
 | [ringon-park.md](ringon-park.md) | Ringön from the street: the quay park on Järnmalmsgatan with every tree, the wooden deck, old sidings, the green house, painted halls, floating boathouses, fences and heaps |
 | [biskopsgarden-photos.md](biskopsgarden-photos.md) | Twelve photos from the street of Biskopsgården and Länsmansgården: which slabs and yards are yellow or dark red-brown brick, Väderbodarna's yellow strips, Friskväderstorget's blue foot, Vårväderstorget's paving |
 | [svarte-mosse.md](svarte-mosse.md) | West of Biskopsgården, x -5008 to -4500: the eight closed brick yards of 1957 and 1958, the water tower “Blå spindeln”, the wooden rows of Solvädersbyn |
+| [bosgarden-south.md](bosgarden-south.md) | Mölndal west of the river, z 5020 to 5570: the brick estates of 1950 to 1965 and their school from the texts of the national register, and what is only a guess there |
+| [molndal-torg.md](molndal-torg.md) | The centre of Mölndal, z 5570 to 6000: Fässbergs kyrka, the round office, the hotel, the shopping centre of 2018, the squares of 1976: what is known, and what is a guess |
+| [aby-east.md](aby-east.md) | Åby in Mölndal, z 6000 to 6750: the rows of the 1960s, the yellow blocks, two schools, the race track's hotel and grandstand, the new flats: what is known, and what is a guess |
 | [hisingen-churches.md](hisingen-churches.md) | Biskopsgården's white concrete tent with its two fins, Länsmansgården's black tent, Tolered's white render with a slate spire: what is measured, what is guessed |
 | [langstromsgatan.md](langstromsgatan.md) | Grey slabs with a red, green or pale end each since 2023; white point houses; the red brick hotel |
 | [post-war-buildings.md](post-war-buildings.md) | Material and floors of the big houses after 1940; the worst ones are fixed since #600 |
