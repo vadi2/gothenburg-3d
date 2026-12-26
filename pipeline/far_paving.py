@@ -37,6 +37,7 @@ LEAST = 5  # m2
 PATIO = 90  # m2: smaller paving may be as rough as furniture makes it
 PLOT = 250  # m2: smaller paving that leads to no lane is slabs, and lies against a house
 SOIL = 0.034  # of the light more red than blue, over 1.75 m: asphalt and concrete have 0 to 0.03; away from houses more is sand, a field worn bare or the floor of a wood
+CLOSE, DRAWN = 3.5, 0.4  # m: a gap between houses twice as wide is no way for a street; so much of the outline of one must be edges in the survey, not walls
 LANE = 8  # m: a face of the survey no wider is a street or a path however rough
 CUT = 100  # m: pieces are cut along this grid, for a street with all of its drives is one piece of a kilometre with a hundred holes
 DRIVE = 18  # m: no drive is longer that nobody sees
@@ -128,11 +129,17 @@ def paved(photo, area, edges, fences, houses):
     seed = ndimage.binary_opening(may & (rough < SMOOTH), disk(2))
     grown = ndimage.binary_dilation(seed, iterations=round(GROW * K), mask=may)
     pieces = []
-    for face in polygonize(shapely.union_all([*edges, box.exterior, houses.boundary])):
+    rows = houses.buffer(CLOSE, join_style="mitre").buffer(-CLOSE, join_style="mitre").union(houses)  # a court with gardens is no part of the lane outside
+    drawn = shapely.union_all([*edges, box.exterior]).buffer(0.3)
+    for face in polygonize(shapely.union_all([*edges, box.exterior, rows.boundary])):
+        if face.exterior.intersection(drawn).length < DRAWN * face.exterior.length:
+            continue
         inside = r.fill(face) & ~roof & ~bars
         if inside.sum() > 20 and grown[inside].mean() > 0.5 and (2 * face.area < LANE * face.length or (rough < PLAIN)[inside].mean() > SURE) and not houses.contains(face.representative_point()):
             pieces.append(face)
     streets = shapely.union_all(pieces)
+    lawns = large(ndimage.binary_opening(r.fill(streets) & r.fill(houses.buffer(NEAR)) & ~roof & (2 * green - red - blue > GREY * level), disk(3)), LEAST)
+    streets = streets.difference(r.shape(lawns).simplify(0.4))  # a garden that no edge parts from the lane
     street = r.fill(streets)
     grown &= r.fill(houses.buffer(NEAR)) | (ndimage.uniform_filter((red - blue) / np.maximum(level, 1), 2 * K - 1) < SOIL)
     label, n = ndimage.label(grown)
