@@ -78,6 +78,7 @@ const HOUSES_END = 4500;               // m
 const TANK = 3;                         // the kind of a storage tank
 const LOW = 45;                        // m above the ground: from there most trees hide behind others
 const WOOD = 1, WATER = 4;                        // as in KINDS of the pipeline
+const FULL = 1.3; // the crowns of a wood reach into each other: seen from above, 83 to 92 % of it is crown, half of it 13 m high or more (heights from space, as in pipeline/outer_woods.py)
 const EVERGREENS = [null, 0.1, 0.35, 0.75]; // share of them in a wood, by bits 6-7 of the ground: see MIX in pipeline/outer_woods.py. The first: not known
 // Colour of the ground, and how much of the terrain's own grass it hides
 const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
@@ -306,8 +307,8 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
   const put = (x, z, wide, wood, evergreens, random = chance, wanted = true) => {
     // Where nobody has looked, a wood is oak and birch with spruce and pine between them, in groups.
     const grove = Math.sin(x * 0.011 + 2 * Math.sin(z * 0.007)) * Math.sin(z * 0.013 + 2 * Math.sin(x * 0.009));
-    const spruce = wood && random() < (evergreens ?? 0.38 + grove * 0.5), tall = (spruce ? 11 : 9) * (0.7 + 0.6 * random());
-    const tree = [x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28];
+    const spruce = wood && random() < (evergreens ?? 0.38 + grove * 0.5), tall = (wood ? (spruce ? 15 : 13) : 9) * (0.7 + 0.6 * random());
+    const tree = [x, z, wide * (wood ? FULL : 1) * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28];
     if (!wanted || inReal(x, z) || onStreet(ctx, x, z)) return; // trees.js plants the real ones there. After the last random(), as below: new houses or streets move no tree elsewhere
     if (amongCars(ctx, x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building')) return; // houses of the city stand out here too
     const real = beside(x, z); // one can ride into it: not on the last metres of the city's roads, nor in its water
