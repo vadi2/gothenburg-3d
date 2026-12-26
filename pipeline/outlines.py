@@ -7,9 +7,11 @@ import shapely
 # Name: west, south, east, north in metres. What lies in a district belongs to that district.
 BEYOND = {
     "Torpa and Björkekärr, east of the outlines": (3901, 270, 4499, 1740),  # T67
+    "North of Gulmårevägen": (-1725, 2690, -1470, 2990),  # T73
     "West of Grimmered": (-4340, -4710, -4000, -3030),  # T70
-    "Skälltorp": (-505, 2540, -235, 3130),  # T65
-    "Skälltorp north": (-645, 3130, -235, 3290),  # T65
+    "Skälltorp": (-505, 2540, -235, 3120),  # T65
+    "Skälltorp north": (-645, 3120, -235, 3290),  # T65
+    "Bräcke, west of the outlines": (-4225, -800, -3973, -500),  # T51
 }
 
 

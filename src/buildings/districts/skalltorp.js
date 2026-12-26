@@ -41,16 +41,19 @@ const { LOOKS, named: HOUSES } = nameLooks('skalltorp', [
   ...[[-509, -3155.2], [-518.6, -3192.5], [-504.3, -3136.6], [-513.8, -3173.8], [-522.5, -3208.9]].map((p) => wing(...p, '#485860')),
   ...[[-558, -3175], [-552, -3151], [-546, -3127], [-563, -3194]].map((p) => garages(...p)),
   garages(-552, -3226, [-0.24, 0.97]), garages(-522, -3231, [-0.24, 0.97]), garages(-561, -3259, [0.24, -0.97]), garages(-528, -3268, [0.24, -0.97]), // round the square between the houses
+  ...[[-297.2, -3283.7], [-314.6, -3281.8], [-338.6, -3278.8]].map((p) => garages(...p, [-0.17, -0.98])), // by the terraces: these to the street, the others to the lane
+  garages(-293.6, -3264.7, [-0.25, 0.97]), garages(-273.1, -3257.1, [-0.25, 0.97]), garages(-252.9, -3249.2, [-0.97, -0.25]),
+  wing(-307.7, -3262.1, '#6c7479'), wing(-343.6, -3247.4, '#6c7479'),
   terrace(-324, -3271, ORANGE), terrace(-288, -3239, ORANGE), terrace(-348, -3267), terrace(-308, -3246), terrace(-268, -3231),
   ...[[-494, -3236], [-476, -3236], [-458, -3237], [-440, -3237], [-422, -3237], [-404, -3238]].map((p) => yardHouse(...p)),
-  ...[[-496, -3275], [-495, -3259]].map((p) => yardHouse(...p, '#5a656e')), ...[[-471, -3200], [-491, -3194]].map((p) => yardHouse(...p, '#525c65')),
+  yardHouse(-496, -3275, '#5a656e'), yardHouse(-495, -3259, '#5a656e'), yardHouse(-471, -3200, '#525c65'), yardHouse(-491, -3194, '#525c65'),
   [-478, -3144, { ...low, pitch: 0.35, sheet: '#7b8794' }, 0, 0, '#7b8794', 2],
   ...[[-304.7, -3181.6, '#a0a0a0'], [-600.2, -3168.1, '#384050'], [-533, -3175, '#e8f0f0'], [-471.7, -3132.8, '#708090'], [-309.6, -3159.3, '#e0e0da']].map((p) => wing(...p)),
   wing(-275.8, -3274.2, '#b8663a', LOW_GABLE),
 ]);
 export { LOOKS };
 
-// [x, z of the middle of the house in metres, east and south, roof in the words of gables.js, panels in those of panels.js]. '' is a plain ridge along the house, where the map had none or a flat roof.
+// [x, z of the middle of the house in metres, east and south, roof in the words of gables.js, panels in those of panels.js, colour of the tiles where panels leave too little of them to measure]. '' is a plain ridge along the house, where the map had none or a flat roof.
 const ROOFS = [
   // the red houses west of the railway street, and the sheds between them
   [-586, -3097, ''], [-599, -3095, ''], [-590, -3088, 'Hip'],
@@ -71,9 +74,9 @@ const ROOFS = [
   [-309, -2766, ''], [-435, -2763, ''], [-331, -2760, ''], [-352, -2756, ''], [-446, -2756, 'D@-1.6:3 D@2.4:3'], [-373, -2754, 'W'], [-395, -2751, 'D@0:5'], [-417, -2747, 'UD@-1:4'], [-330, -2728, ''], [-463, -2827, ''],
   [-351, -2727, 'Hip U@0.5:3.6 D@2.5:3.6'], [-372, -2725, ''], [-392, -2722, 'd@-1:2'], [-413, -2720, 'u@-0.2:3'],
   // north of z -3120
-  [-626, -3287, 'u@-1.5:7.5'], [-269, -3277, '', '-5:4.8,0.5:3.7 -5:-0.4,-3.7:-0.6 0.3:5,-3.7:-0.6'], [-463, -3273, 'U@-1.5:3.5'], [-245, -3272, ''], [-442, -3270, ''], [-431, -3267, ''], [-411, -3267, 'U@0:3.2', '-5.2:6.6,-4.2:-1'],
+  [-626, -3287, 'u@-1.5:7.5'], [-269, -3277, '', '-5:4.8,0.5:3.7 -5:-0.4,-3.7:-0.6 0.3:5,-3.7:-0.6', '#b8663a'], [-463, -3273, 'U@-1.5:3.5'], [-245, -3272, ''], [-442, -3270, ''], [-431, -3267, ''], [-411, -3267, 'U@0:3.2', '-5.2:6.6,-4.2:-1'],
   [-376, -3265, ''], [-317, -3218, ''], [-292, -3209, ''], [-367, -3205, ''], [-332, -3197, ''], [-298, -3187, ''], [-306, -3165, ''], [-381, -3158, ''], [-426, -3145, ''], [-349, -3139, ''], [-604, -3138, ''],
-  [-592, -3168, ''], [-366, -3237, ''], [-598, -3178, '', '-3:5,0.6:5 -3:5,-5.2:-0.8'], [-356, -3176, 'V'], [-474, -3170, 'UD@1:5'], [-461, -3167, 'V'], [-592, -3157, '', '-2.5:5,0.8:4.4 -2.5:5,-4.8:-1'],
+  [-592, -3168, ''], [-366, -3237, ''], [-598, -3178, '', '-3:5,0.6:5 -3:5,-5.2:-0.8', '#b5744e'], [-356, -3176, 'V'], [-474, -3170, 'UD@1:5'], [-461, -3167, 'V'], [-592, -3157, '', '-2.5:5,0.8:4.4 -2.5:5,-4.8:-1', '#b5744e'],
   [-457, -3147, '', '-2.6:6.3,0.8:4.2 -3.8:5.6,-4.4:-0.6'], [-314, -3145, '', '-6:5.5,-3.9:-0.4'], [-375, -3138, 'V'], [-586, -3135, '', '-1.8:5,-4.6:-2'],
 ];
 
@@ -81,6 +84,12 @@ const ROOFS = [
 export const PANELS = ROOFS.filter((r) => r[3]).map(([x, z, , solar]) => [x, z, solar]);
 
 const AREA = [-645, -3290, 0, -2712], HOME = 45, WEST = [-505, -3040]; // m: x0, z0, x1, z1; m2; west of this and south of it are the works of railway-works.js
+const N = [0, 1], E = [1, 0], S = [0, -1], W = [-1, 0]; // east, north
+/** Buildings of 28 to 60 m2 without a kind in the map: these are garages, each with the way to its street or drive. The others are sheds. */
+const GARAGES = {
+  '-423,-3269': N, '-592,-3168': E, '-459,-3159': E,
+  '-452,-3130': E, '-455,-3055': W, '-375,-2992': W, '-280,-2987': S, '-381,-2982': W, '-378,-2973': W, '-372,-2954': W, '-312,-2934': N, '-376,-2925': N, '-321,-2900': N, '-344,-2846': N, '-465,-2812': N,
+};
 const CREAM = ['#e6d9b8', '#e3d4b4'];
 
 /** Sets the looks of the listed houses, and roofs, panels and walls of the villas. Nearly every wall that the photo shows is white or cream. */
@@ -94,8 +103,11 @@ export function settle(buildings) {
     const roof = roofs.get(`${x},${z}`);
     if (roof?.[3]) b.solar = roof[3];
     if (roof?.[2]) b.gables = roof[2];
+    if (roof?.[4]) b.rc = roof[4];
     b.rs = !roof ? 'flat' : /Hip/.test(roof[2]) ? 'hipped' : 'gabled';
-    if (Math.abs(signedArea(b.r[0])) / 100 > HOME) {
+    const area = Math.abs(signedArea(b.r[0])) / 100;
+    if (!b.c && area > 28 && area < 60) { b.lane = GARAGES[`${x},${z}`]; b.c = b.lane ? 'garage' : 'shed'; }
+    if (area > HOME) {
       const paint = (x + z) % 5 ? WHITE : CREAM;
       b.fc = paint[Math.abs(x * 3 + z) % paint.length];
     }

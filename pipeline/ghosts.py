@@ -46,6 +46,7 @@ GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
         (-7170, -18875),  # by Slottsskogsledet: bare earth and two bushes
         (-11599, -26236),  # a small round house by the big pond in Slottsskogen: a path in 2021, tables in 2025
         (-19279, -27521), (-19133, -27484), (-19254, -27396), (-19199, -27508),  # four sheds in the park's work yard, gone in 2025: src/features/landmarks/park-yard.js has what stands there
+        (19302, -22555), (12091, -22980),  # Krokslätt: the shadow of a mast on the paving in front of a hall, and that of a house in its yard
         }
 # Outlines of something open that people walk through: a white frame of timber in front of Chalmers.
 OPEN = {(4929, -19969)}
