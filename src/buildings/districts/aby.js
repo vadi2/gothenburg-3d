@@ -30,6 +30,9 @@ const boro = (tip) => ({ style: LAMELLA, walls: ['#7a4335'], brick: 1, roof: 'ga
 const yellow = (more) => ({ style: LAMELLA, walls: ['#c3a565'], brick: 1, roof: 'hipped', tiles: 1, pitch: 0.36, eaves: 0.45, grounded: 1, dormers: 0, stack: 0, cap: '#3f4041', balcony: { cols: ['#e3e3de', '#e3e3de', '#8fa892', '#7f97ab'], every: 3, from: 1, both: 1 }, ...more });
 const school = (more) => ({ style: LAMELLA, walls: ['#8c4f3e'], brick: 1, plain: 1, stack: 0, grounded: 1, eaves: 0.5, sheet: FELT, soffit: WHITE, cap: '#4f6b86', noPlant: 1, ...more });
 
+const point = (wall, more) => flat(LAMELLA, [wall], { fresh: 1, stack: 0, grounded: 1, cap: '#3b3d3f', foot: [1.1, '#4a4644'], balcony: { cols: ['#8b8f90'], every: 2, from: 0 }, ...more });
+const slab = (wall) => flat(LAMELLA, [wall], { fresh: 1, stack: 0, grounded: 1, plain: 1, cap: '#2f3133', deck: ['#3a3c3e'], fields: { col: '#c0994a', at: [[0.44, 0.56]], to: [1, 0] } });
+
 export const LOOKS = {
   // The fan: Målkameran and its neighbours, Käkremmen and Måldomaren. W: the rows by Broddagatan, E: those that turn away from it.
   ...three('abyMalW', (set) => saddle(86, set), SADDLES), ...three('abyMalE', (set) => saddle(119, set), SADDLES),
@@ -51,11 +54,15 @@ export const LOOKS = {
   // Round Prytzgatan. Guesses, after the houses of the forties north of it.
   abyPair: render(['#dcd2ba', '#cfc3a4', '#d9d6cb', '#d6c49a']), abyPairEast: render(['#d8c9a2', '#dad5c8']),
   abyFlats: render(['#d9cba6', '#d5cfbf', '#cdb98d'], { pitch: 0.42, loft: 0.8, stacks: chimneys(18), balcony: [{ every: 3, from: 0, cols: [WHITE], to: way(192) }, { every: 3, from: 0, cols: [WHITE], to: way(282) }] }),
-  abyPoint: render(['#d9cba6'], { roof: 'pyramidal', dormers: 0, stacks: undefined }), abyManor: { style: WOOD, walls: ['#d9c58a'], roof: 'hipped', tiles: 1, pitch: 0.6, eaves: 0.5 },
+  abySquare: render(['#d9cba6'], { roof: 'pyramidal', dormers: 0, stacks: undefined }), abyManor: { style: WOOD, walls: ['#d9c58a'], roof: 'hipped', tiles: 1, pitch: 0.6, eaves: 0.5 },
 
-  // Åby allé and the race track.
-  abyTower: flat(LAMELLA, ['#d6d4cb', '#8a7a6a', '#c9c2b2'], { fresh: 1, stack: 0, grounded: 1, balcony: { cols: ['#8f9a9c'], every: 2, from: 1 } }), abySlab: flat(LAMELLA, ['#cfcac0'], { fresh: 1, stack: 0, grounded: 1, balcony: { cols: ['#8f9a9c'], every: 2, from: 1 } }),
-  abyOffice: flat(MODERN, ['#a8a59b'], { homes: 0 }), abyHall: flat(INDUSTRY, ['#8f9496'], { hall: 1 }), abyStand: flat(INDUSTRY, ['#b9bbb8'], { hall: 2 }), abyLink: flat(MODERN, ['#5a5f62'], { seed: 255, homes: 0 }), abyHotel: flat(MODERN, ['#5a5450'], { homes: 0 }),
+  // Åby allé, 2017 to 2019, colours from photos: point blocks with long balconies, and two slabs that step down to the north, dark and white in turn with the stairwells in ochre.
+  abyPointOchre: point('#c0a769'), abyPointCream: point('#e0dccf'), abyPointGrey: point('#c4c7c9', { balcony: { cols: ['#3f8052'], every: 2, from: 1 } }), abyPointWhite: point('#dededa'), abyPointDark: point('#5b5e63'), abyPointSedum: point('#dededa', { deck: ['#85793f'] }),
+  abySlabDark: slab('#5b5e63'), abySlabWhite: slab('#dededa'),
+  // The race track and its halls, from photos: a long wall of glass to the track, a red block beside the entrance of glass, the hall in pale sheet. The hotel: features/landmarks/aby-hotel.js.
+  abyOffice: flat(MODERN, ['#a8a59b'], { homes: 0 }), abyHall: flat(INDUSTRY, ['#cbcdca'], { hall: 1 }), abyLink: flat(MODERN, ['#8d9698'], { seed: 255, homes: 0 }),
+  abyStand: { style: INDUSTRY, blind: 1, walls: ['#cfcfca'], gable: '#cfcfca', roof: 'flat', cap: '#a7aaa9', shop: { to: [way(111), way(125), way(97)], h: 11.5, min: 8, canopy: '#d6d6d1', portal: null, frame: '#9aa3a5' } },
+  abyStandRed: { style: INDUSTRY, blind: 1, walls: ['#9c5440'], gable: '#9c5440', roof: 'flat', cap: '#6e3b2e' },
 };
 
 export const settle = () => 0;
