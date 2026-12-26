@@ -121,7 +121,7 @@ const GRAVEL_YARDS = [
 ];
 const DRY = 118; // of 255 on the map of the rocks, at a hump in a lawn: from 128 on it would count as rock
 const SOIL_HOLDS = 0.6; // roots hold the soil on a slope in the woods: how much steeper it has to be there before rock shows, as `bare` below
-const SOIL = 40; // of 255, blue on the map of the woods: slopes that hold their earth though no wood is mapped there (pipeline/slope_soil.py); gravel yards have 255
+const SOIL = 40; // of 255, blue on the map of the woods: slopes that hold their earth, in woods and outside them (pipeline/slope_soil.py); gravel yards have 255, and hold it too
 const EARTH_HOLDS = 2.4; // the same as SOIL_HOLDS on those: rock from some 44 degrees on
 export const INDUSTRIAL_ALPHA = 217; // of 255: marks industrial land on the map of what lies outside the play area
 let woods = null;
@@ -216,7 +216,7 @@ function mapWoods(ctx) {
         const c = Math.floor((x - x0) / (x1 - x0) * w), r = Math.floor((z - z0) / (z1 - z0) * h);
         if (c >= 0 && r >= 0 && c < w && r < h && data[(r * w + c) * 4 + 1] > 127) return true;
         ctx.terrain.normalAt(x, z, n, 0);
-        const holds = c >= 0 && r >= 0 && c < w && r < h && data[(r * w + c) * 4 + 2] > SOIL / 2 ? EARTH_HOLDS : ctx.terrain.woodAt(x, z) > 0.5 ? SOIL_HOLDS : 0;
+        const holds = c >= 0 && r >= 0 && c < w && r < h && data[(r * w + c) * 4 + 2] > SOIL * 0.7 ? EARTH_HOLDS : ctx.terrain.woodAt(x, z) > 0.5 ? SOIL_HOLDS : 0;
         return (1 - n[1]) * 11 - holds > 0.76;
       };
     });
@@ -533,7 +533,7 @@ export function groundSurface(ctx, material, wild) {
         // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
         // The noise only counts on a slope (from about 5 degrees), or flat lawns would get grey smudges.
         float slope = 1.0 - vGround.y;
-        float earth = min(1.0, mapped.b * ${(255 / SOIL).toFixed(2)}), bank = earth * smoothstep(0.02, 0.07, slope + 0.03 * mid.g) * (1.0 - wood);
+        float earth = smoothstep(0.55, 0.85, mapped.b * ${(255 / SOIL).toFixed(2)}), bank = earth * smoothstep(0.02, 0.07, slope + 0.03 * mid.g) * (1.0 - wood);
         if (bank > 0.0) grass = mix(grass, mix(vec3(0.13, 0.185, 0.058), vec3(0.2, 0.195, 0.09), smoothstep(-0.2, 0.25, mid.r + near.b * 0.6)) * (1.0 + near.r * 1.1), 0.7 * bank); // nobody mows it: long grass and scrub
         float bare = slope * 11.0 + (mid.g * 0.9 + wide * 1.4 + near.g * 0.25) * smoothstep(0.003, 0.02, slope) - max(wood * ${SOIL_HOLDS}, earth * ${EARTH_HOLDS})${wild ? ' - clamp(-vGround.w, 0.0, 1.0) * 0.8' : ''};
         float stone = max(smoothstep(0.7, 0.82, bare), outcrop);

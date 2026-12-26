@@ -5,7 +5,8 @@ Run after build_terrain.py, level_streets.py and inner_yards.py, whose photo and
 
 terrain.js draws rock wherever the ground is steeper than some 22 degrees. On the City of Gothenburg's aerial photo of 2025 (CC0) most of those slopes are gardens and
 scrub under leafless trees. So inside "soil" (the inner city without the districts of Team B) a slope holds its earth, except on "stone": what the photo shows as pale, grey
-ground on a slope, away from houses and streets. Rock that the map knows (rocks.json) is drawn as before. What lies in the deep shade of a house counts as earth: the photo does not show it.
+ground on a slope, away from houses and streets. Rock that the map knows (rocks.json) is drawn as before. A slope that faces away from the sun is dark in the photo, whether rock or earth:
+where it is not green either, nothing is known, so it stays as terrain.js draws it. In the shade of a house in a yard it counts as earth.
 """
 import json, pathlib, sys
 
@@ -14,15 +15,29 @@ import shapely
 from scipy import ndimage
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import inner_yards as yards
 from inner_yards import CELL, NORTH, SOUTH, TEAM_B, drawn, look_at, outlines, picture, ring, shape, slopes, within
+from level_streets import heights
 
 SLOPE = 0.2           # m of rise per m: on less terrain.js draws no rock
 PALE = 0.46           # brightness of bare rock in the sun, 0 to 1: rock cuts along the motorway have 0.5 to 0.6, scrub 0.3 to 0.45
 WARM, GREEN = 0.14, 0.03  # rock is less yellow (red less blue, by brightness) and less green than this
 FROM_WALL, FROM_STREET = 3, 1.5  # m
+DIM = 0.3             # darker than this the photo does not tell rock from earth (mapped rock that faces north: 0.19 to 0.3)
 SPREAD = 8            # cells: the cracks and tufts between two pale faces belong to the rock
+NORTHWARD = 0.4       # of the slope falls towards the north: it faces between WNW and ENE
+STEP = int(4 / CELL)  # cells
 LEAST = 30            # m2
+AT_WALL = 12          # m: nearer to a house its shade is the likelier reason
 STREET = 6            # m wide, where roads.json says nothing
+
+
+def ground(data):
+    """Heights in m, one for every 4 m of the box, north up."""
+    x0, y0, x1, y1 = yards.BOX
+    x, y = np.meshgrid(np.arange(x0, x1, 4) + 2, np.arange(y1, y0, -4) - 2)
+    p = np.c_[x.ravel(), y.ravel()]
+    return (heights(data)[1](p) + yards.fine_beds(data)(p)).reshape(x.shape)
 
 
 def main(raw, data):
@@ -36,10 +51,15 @@ def main(raw, data):
         light = a.mean(2)
         pale = (light > PALE) & (a[..., 0] - a[..., 2] < WARM * light) & (a[..., 1] - (a[..., 0] + a[..., 2]) / 2 < GREEN * light)
         slope, _ = slopes(data)
+        north = np.gradient(ndimage.gaussian_filter(ground(data), 1), 4)[0]
+        north = np.repeat(np.repeat(north, STEP, 0), STEP, 1)[:light.shape[0], :light.shape[1]] > NORTHWARD * slope
         theirs = within(TEAM_B)
         rock = pale & (slope > SLOPE) & ~theirs & ~drawn([g for g in houses + streets if g.intersects(shapely.box(*box))])
         rock = ndimage.binary_opening(ndimage.binary_closing(rock, iterations=2), iterations=3)
         rock = ndimage.binary_dilation(ndimage.binary_closing(rock, iterations=SPREAD), iterations=3)
+        shady = (light < DIM) & (a[..., 1] - (a[..., 0] + a[..., 2]) / 2 < yards.GREEN * light) & north & (slope > SLOPE) & ~theirs
+        shady &= ~drawn([g.buffer(AT_WALL - FROM_WALL) for g in houses if g.intersects(shapely.box(*box))])
+        rock |= ndimage.binary_opening(ndimage.binary_closing(shady, iterations=4), iterations=4)
         stone += outlines(rock, LEAST, 1)
         soil += outlines(~theirs, 1000, 2)
     dm = lambda c: [int(v) for v in np.round(np.asarray(c.coords)[:-1] * 10).ravel()]
