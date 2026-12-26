@@ -110,7 +110,11 @@ const middle = baysOf([...ROWS, ...KVIBERG_ROWS]), off = strays(middle, [...YARD
 check(middle.length > 600 && !off.length, `${middle.length} bays on their car parks${off}`);
 const tight = [...ROWS, ...farSouth.ROWS, ...FLATS_ROWS, ...HILL_ROWS, ...DEALER_ROWS].filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; });
 check(!tight.length, `room for a car in every bay${tight.map((r) => ` ${r[0]},${r[1]}`)}`);
-const decks = [DECK, ...FLATS_DECKS, ...HILL_DECKS], roofless = decks.filter(({ ring }) => !ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))));
+/** Whether every corner of the outline `ring` of a deck is one of a parking house. */
+const onHouse = (ring) => ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2)));
+/** Whether every car on a deck is within its edge. */
+const holdsCars = ({ ring, rows }) => baysOf(rows).every(({ x, z, ax, az }) => ENDS.every((d) => pointInRing(x + ax * d, z + az * d, ring.flat())));
+const decks = [DECK, ...FLATS_DECKS, ...HILL_DECKS], roofless = decks.filter(({ ring }) => !onHouse(ring));
 const onDecks = decks.map(({ rows }) => baysOf(rows)), offDeck = decks.flatMap(({ ring }, i) => onDecks[i].filter(({ x, z, ax, az }) => ![-2.7, 2.7].every((d) => pointInRing(x + ax * d, z + az * d, ring.flat()))));
 check(decks.length > 3 && onDecks[0].length > 100 && onDecks.every((bays, i) => bays.length > (HILL_DECKS.includes(decks[i]) ? 30 : 40)) && !offDeck.length && !roofless.length, `${onDecks.flat().length} bays on ${decks.length} parking decks from end to end, each with the outline of its house${offDeck.map((b) => ` ${Math.round(b.x)},${Math.round(b.z)}`)}${roofless.map(({ ring }) => ` ${ring[0]}`)}`);
 // Those at Högsbo hospital and south of it, far-yards-south.js, among the houses of buildings.json and far-houses.json and the streets of outskirts.bin
@@ -141,7 +145,7 @@ check(!outside.length, `none of those more than 0.3 m over the edge of its aspha
 const crossing = inStreet(upNorth);
 check(!crossing.length, `none of those more than half a metre in a street${crossing}`);
 const square = kortedala.SQUARE_DECK, level = baysOf(square.rows), rim = square.ring.flat();
-check(level.length > 40 && level.every(({ x, z, ax, az }) => ENDS.every((d) => pointInRing(x + ax * d, z + az * d, rim))) && square.ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))), `${level.length} bays on the deck beside the square from end to end, which has the outline of its house`);
+check(level.length > 40 && level.every(({ x, z, ax, az }) => ENDS.every((d) => pointInRing(x + ax * d, z + az * d, rim))) && onHouse(square.ring), `${level.length} bays on the deck beside the square from end to end, which has the outline of its house`);
 // Those in the works' yards by the river, kviberg-yards.js
 const works = baysOf(WORKS_ROWS), amiss = [...strays(works, YARDS, inside), ...overEdge(works, YARDS), ...inStreet(works)];
 check(works.length > 90 && !amiss.length, `${works.length} bays in the works' yards by the river, on their asphalt, in no house and no street${amiss}`);
@@ -155,7 +159,7 @@ const loose = backa.BACKA_PLAY.filter(([, x, z]) => covered(x, z) || !backa.BACK
 check(backa.BACKA_PLAY.length > 10 && !loose.length, `its ${backa.BACKA_PLAY.length} swings and climbing frames stand on their sand${loose.map((p) => ` ${p.slice(0, 3)}`)}`);
 const under = backa.BACKA_COURTS.filter(([, ring]) => touches(ring, covered));
 check(!under.length, `no path or playground of the ${backa.BACKA_COURTS.length} runs into a house${under.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
-const kept = backa.BACKA_DECKS.filter(({ ring, rows }) => baysOf(rows).every(({ x, z, ax, az }) => ENDS.every((d) => pointInRing(x + ax * d, z + az * d, ring.flat()))));
+const kept = backa.BACKA_DECKS.filter(holdsCars);
 check(kept.length === 2, 'and every car on the two decks is within their edge');
 // Those round Sägengatan and Selma Lagerlöfs torg, north of these: sagengatan-yards.js
 const sagenBays = baysOf(sagen.SAGEN_ROWS), lostBays = [...strays(sagenBays, sagen.SAGEN_YARDS, covered), ...overEdge(sagenBays, sagen.SAGEN_YARDS), ...inStreet(sagenBays)];
@@ -164,6 +168,6 @@ const offSand = sagen.SAGEN_PLAY.filter(([, x, z]) => covered(x, z) || !sagen.SA
 check(sagen.SAGEN_PLAY.length > 20 && !offSand.length, `the ${sagen.SAGEN_PLAY.length} swings and climbing frames there stand on their sand${offSand.map((p) => ` ${p.slice(0, 3)}`)}`);
 const indoors = sagen.SAGEN_COURTS.filter(([, ring]) => touches(ring, covered));
 check(!indoors.length, `none of the ${sagen.SAGEN_COURTS.length} walks and pitches there runs into a house${indoors.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
-const held = sagen.SAGEN_DECKS.filter(({ ring, rows }) => ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))) && baysOf(rows).every(({ x, z, ax, az }) => ENDS.every((d) => pointInRing(x + ax * d, z + az * d, ring.flat()))));
+const held = sagen.SAGEN_DECKS.filter((deck) => onHouse(deck.ring) && holdsCars(deck));
 check(held.length === 2, 'and its two decks lie on their houses, with every car within the edge');
 process.exit(bad ? 1 : 0);

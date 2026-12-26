@@ -58,8 +58,11 @@ export function settle(buildings) {
   if (flats) flats.c = 'detached';
   settleVillas(buildings, [0, -3450, 1003, -3130], ROOFS);
   for (const b of buildings) {
-    const lane = b.c === 'garage' || b.c === 'garages' ? houseAt(NORTH_LANES, b.r[0]) : null, turn = lane ? lane[2] * Math.PI / 180 : 0;
-    if (lane) b.lane = [Math.sin(turn), Math.cos(turn)];
+    if (b.c !== 'garage' && b.c !== 'garages') continue;
+    const lane = houseAt(NORTH_LANES, b.r[0]);
+    if (!lane) continue;
+    const turn = lane[2] * Math.PI / 180;
+    b.lane = [Math.sin(turn), Math.cos(turn)];
   }
   return placed + homes;
 }
