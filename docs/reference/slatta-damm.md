@@ -143,7 +143,7 @@ x -3250 to -2000, z -3565 to -3200: 191 houses in place of boxes (`pipeline/beyo
 - **Guessed:** all walls, doors and windows.
 
 ## The villas in Tuve north of the height grid
-x -3250 to -2500, z -4004 to -3565: 356 houses in place of boxes, in `public/data/far-houses.json` (`python3 -I pipeline/far_houses.py data-raw public/data tuve`), looks in `src/buildings/districts/tuve-north.js`.
+x -3250 to -2500, z -4004 to -3565: 356 houses in place of boxes, in `public/data/far-houses.json` (`python3 -I pipeline/far_houses.py data-raw public/data tuve`), looks in `src/buildings/districts/tuve-north.js`, and that no box stands there in `src/yards/far/tuve-north.js`.
 
 - **Outlines** as for the villas south of there. **The low houses in the east** (x -2920 to -2640, z -4000 to -3880) are joined by garages, and the city's survey has one roof for two or three of them. There each house is the rectangle of
   Overture Maps, which has the true size, moved by up to 2.6 m to where it fits the survey (`chain()`), or the survey's own rectangle where it has one; what is left of the survey's roof is garages and covered places.
