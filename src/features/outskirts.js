@@ -129,7 +129,7 @@ async function build(ctx, { add, pause: rest }) {
   await sowTrees(ctx, data, cellAt, out, beside, groundAt, kept, pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
-  ctx.farLineAt = await farLines(data, out, byHomes, pause);
+  [ctx.farLineAt, ctx.farLaneAt] = await farLines(data, out, byHomes, pause);
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
   const edges = await ctx.load('plot-edges').catch(() => ({})); // without it the hedges stay as they are made up
@@ -331,16 +331,17 @@ const NEARBY = 210; // m beyond the map: as far as the trees of BY_MAP reach, an
 const GARDENS = [[-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
 const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
 /** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them.
- * homes: also near the real houses farther out, for the trees there. */
+ * homes: also near the real houses farther out, for the trees there. A second function: does a street or path, there too, come within `room` m of this spot? For hedges and walls beside it. */
 async function farLines(data, out, byHomes, pause) {
   const spots = new Table(8, 3), near = ([x, z], homes) => { const d = out(x, z); return d > 0 && (d < NEARBY || byGardens(x, z) || (homes && byHomes(x, z))) && !inRealStreets(x, z); };
   for (const [s, kind, mapped] of mappedLines(data)) {
     if (s % 200 === 199) await pause();
     if (!mapped.some(([x, z]) => out(x, z) < 3 * NEARBY || byGardens(x, z)) && !dense(mapped, HOMES).some(([x, z]) => byHomes(x, z))) continue; // points of a straight road can be far apart
-    for (const p of dense(mapped, 1)) if (near(p, true)) spots.add(...p, data.widths[kind] / 2 + 0.8);
+    for (const p of dense(mapped, 1)) if (near(p, true)) spots.add(...p, kind < HEDGE ? data.widths[kind] / 2 + 0.8 : -data.widths[kind] / 2 - 0.8); // less than 0: a hedge or bed
   }
   const { data: d } = spots;
-  return (x, z, homes = false) => near([x, z], homes) && spots.near(x, z, 7).some((o) => Math.hypot(d[o] - x, d[o + 1] - z) < d[o + 2]);
+  return [(x, z, homes = false) => near([x, z], homes) && spots.near(x, z, 7).some((o) => Math.hypot(d[o] - x, d[o + 1] - z) < Math.abs(d[o + 2])),
+    (x, z, room = 0) => near([x, z], true) && spots.near(x, z, 7).some((o) => Math.hypot(d[o] - x, d[o + 1] - z) < d[o + 2] - 0.8 + room)];
 }
 
 const HOMES = 32; // m, the side of the squares below
