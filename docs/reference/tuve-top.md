@@ -6,7 +6,7 @@ yards, playgrounds and cars in `src/yards/far/tuve-top.js`.
 
 ## Measured or read off
 - **Outlines and eaves**: the city's base map and its height model. **Roofs, party walls, yards, bays, courts**: the city's aerial photo of 2025 (CC0), to about half a metre.
-- **Fourteen rows of four homes** (-1905 to -1790, -4822 to -4648): two floors, 9.4 by 8.2 m each, eaves at 5.2 to 5.5 m, a ridge so low that the roof looks flat, grey sheet. They stand in pairs, their gardens with sheds between them, short paths to the doors on the outer sides.
+- **Fourteen rows of four homes** (-1905 to -1790, -4822 to -4648): two floors, 9.4 by 8.2 m each, eaves at 5.2 to 5.5 m, a ridge so low that the roof looks flat, grey sheet. They stand in pairs, their gardens with sheds between them, a path of slabs, 1.3 m wide, from the footpath on the outer side to the middle of each home, so there is its door.
 - **Three rows of five** in the north-west (-1970 to -1942, -5107 to -5043): 5.5 m wide, pale blue-grey sheet, a garden with a shed on the south side of each.
 - **Fourteen homes round a green** (-1850 to -1774, -5051 to -5004) with a rock and a round playground: one floor and a steeper dark roof, white party walls that stand out of it, garages or roofs for cars on the side of the drive.
 - **Three flats** (-1989, -4956; -1996, -4768; -1958, -4734): 53 by 12.4 m, eaves at 9.2 to 9.9 m, which are three floors above a cellar; paths on the west side, fenced gardens against the wall on the east.

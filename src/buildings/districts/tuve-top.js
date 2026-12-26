@@ -12,12 +12,12 @@ const home = (wall, unit, path, garden, front, back, more) => ({ style: LAMELLA,
 
 /** Two floors, 9.4 m wide, round the gardens between two rows; a field of dark boards between the windows. */
 const wide = (path, garden) => home('#c9bda2', 9.4, path, garden,
-  [{ door: '#5d4636', u: 1, w: 1, over: 1 }, window(1, 2.4, 0.6, 1, 2.1), { board: '#6b5a4a', u: 4.4, w: 3.8, y: [2.35, 3.45], raised: 1 }, window(3, 4.6, 3.4, 0.95, 2.2), window(1, 1.1, 0.8, 3.6, 4.7), window(3, 4.6, 3.4, 3.6, 4.7)],
-  [window(3, 0.8, 3.2, 0.3, 2.2), { door: '#8b8f8c', u: 4.4, w: 0.95, glass: 1 }, window(2, 6.2, 2, 0.95, 2.2), { board: '#6b5a4a', u: 0.8, w: 7.4, y: [2.35, 3.45], raised: 1 }, window(2, 0.9, 2, 3.6, 4.7), window(2, 3.8, 2, 3.6, 4.7), window(2, 6.2, 2, 3.6, 4.7)], { brick: 1 });
+  [{ door: '#5d4636', u: 4.2, w: 1, over: 1 }, window(1, 5.6, 0.6, 1, 2.1), { board: '#6b5a4a', u: 0.6, w: 3.2, y: [2.35, 3.45], raised: 1 }, window(3, 0.6, 3.2, 0.95, 2.2), window(2, 6.8, 1.8, 0.95, 2.2), window(3, 0.6, 3.2, 3.6, 4.7), window(1, 4.3, 0.8, 3.6, 4.7), window(2, 6.8, 1.8, 3.6, 4.7)],
+  [window(3, 0.8, 3.2, 0.3, 2.2), { door: '#8b8f8c', u: 4.4, w: 0.95, glass: 1 }, window(2, 6.2, 2, 0.95, 2.2), { board: '#6b5a4a', u: 0.8, w: 7.4, y: [2.35, 3.45], raised: 1 }, window(2, 0.9, 2, 3.6, 4.7), window(2, 3.8, 2, 3.6, 4.7), window(2, 6.2, 2, 3.6, 4.7)], { brick: 1, sheet: '#5d6b76' });
 /** Two floors, 5.6 m wide. */
 const narrow = home('#d9d4c6', 5.5, NORTH, SOUTH,
   [{ door: '#5b6b72', u: 0.6, w: 1, over: 1 }, window(2, 2.6, 1.9, 0.95, 2.1), window(1, 0.7, 0.8, 3.5, 4.6), window(2, 2.6, 1.9, 3.5, 4.6)],
-  [{ door: '#8b8f8c', u: 0.5, w: 0.95, glass: 1 }, window(3, 1.8, 2.9, 0.3, 2.1), window(2, 0.5, 1.6, 3.5, 4.6), window(2, 3, 1.7, 3.5, 4.6)]);
+  [{ door: '#8b8f8c', u: 0.5, w: 0.95, glass: 1 }, window(3, 1.8, 2.9, 0.3, 2.1), window(2, 0.5, 1.6, 3.5, 4.6), window(2, 3, 1.7, 3.5, 4.6)], { sheet: '#8499a6' });
 /** One floor and rooms under the roof, each home a step above the next. */
 const green = (unit, path, garden) => home('#e0dbce', unit, path, garden,
   [{ door: '#6d4a35', u: 0.7, w: 1, over: 1 }, window(2, 2.6, 1.6, 0.95, 2.1), window(1, 5, 0.9, 1.1, 2.1)],
