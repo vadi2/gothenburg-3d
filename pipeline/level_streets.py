@@ -40,6 +40,7 @@ TOGETHER = 60.0   # how firmly: between them the ground is too coarse for a step
 SMOOTH_PATH = 300.0  # the same for a cycle path as SMOOTH, below: it follows the ground more closely
 SMOOTH = 1500.0   # how even the street is along its length: larger = longer waves are ironed out
 SIDEWAYS = 11.0   # m between streets, or their two halves, that lie at the same height
+TERRACE = (0.25, 0.5)  # slope between two streets or tracks, by their measured heights, from which that holds less, and not at all: Masthuggsterrassen, 8 m higher, pulled Andra Långgatan up by 0.9 m
 MOST = 4.0        # m that a bed may rise or sink, about, from the ground down its middle or from its measured height
 EVEN = (12.0, 0.5)  # m along which it may lie as high and as low as that in a car park, and m beyond: ironed out, the slope of a lane that comes down to it went on to its end, 2 m into the ground
 BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for a cut, which is rock
@@ -101,6 +102,7 @@ BY_STAIR = (4.0, 10.0)  # m from such a stair to where that ends, and to where C
 FORECOURT = 14.0  # m round the mouths of TUNNELS likewise: src/core/tram-courts.js has the ground there at one height, at Korsvägen 1.4 m above the scan's floor between the tracks
 STEPS = 0.9       # slope of a stair, over 2 m, that is too steep
 EDGE = 100.0      # m round the play area that is done too
+TIP = 15.0        # m of a street before a dead end whose bed ends there: it went on by half its width, out over the brink of a rock, or into the hill
 WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4}  # as src/core/road-width.js
 
 
@@ -367,6 +369,22 @@ def crags(head, ground, data, raw, right):
     return c0, r0, np.where(much > 0.02, much, 0), np.where(yard > 0.02, yard, 0), np.clip(off, -most, most), np.where((court > 0) | ndi.binary_dilation(level, iterations=2), FINE, COARSE), np.array(houses)
 
 
+def dead_ends(segments, places):
+    """For each place near the end of a street where no other bed, bridge or tunnel goes on: where that end is, and which way out it points; no way elsewhere. Twice: a short street has two."""
+    P, D, _, _, K, _, _ = places
+    on = set(K.tolist()) | {k for k, s in enumerate(segments) if s.get("br") or s.get("tu")}
+    met = Counter(q for k in on for q in {tuple(q) for q in np.reshape(segments[k]["p"], (-1, 2))})
+    tip, out = np.stack([P, P]), np.zeros((2, *P.shape))
+    first = np.flatnonzero(np.r_[True, K[1:] != K[:-1]])
+    for a, b in zip(first, np.r_[first[1:], len(K)]):
+        line = np.reshape(segments[K[a]]["p"], (-1, 2))
+        for e, end, at, way in ((0, line[0], a, -1), (1, line[-1], b - 1, 1)):
+            if segments[K[a]]["t"] == "road" and met[tuple(end)] == 1 and np.hypot(*(P[at] - end / 10)) < 0.1:
+                near = np.arange(a, b)[np.abs(np.arange(a, b) - at) * STEP < TIP]
+                tip[e, near], out[e, near] = P[at], way * D[at]
+    return tip, out
+
+
 def beds(data, raw, ground, segments, places, free, ends, under_streets, solid):
     """How much each place asks to be levelled, how high its bed lies, and how much it needs its measured height.
     solid: these three for the first of the places, which stay as they are. ends, under_streets: as for below."""
@@ -414,7 +432,10 @@ def beds(data, raw, ground, segments, places, free, ends, under_streets, solid):
     across = np.abs((d * D[beside[:, 0]]).sum(axis=1)) < STEP * 0.6  # abreast, not one after the other
     beside = beside[across]
     firm = np.where(bike[beside].sum(axis=1) == 1, TOGETHER, 2)
-    weight = np.concatenate([np.full(len(same) + len(touch), SMOOTH), firm * np.clip(1.5 - np.hypot(*d[across].T) / SIDEWAYS, 0, 1), np.full(shared.sum(), 60.0)])
+    wide = np.hypot(*d[across].T)
+    steep = np.abs(np.diff(y0[beside], axis=1)[:, 0]) / np.maximum(wide, 1)
+    firm = firm * (1 - ~bike[beside].any(axis=1) * under[beside].min(axis=1) * smooth((steep - TERRACE[0]) / (TERRACE[1] - TERRACE[0])))
+    weight = np.concatenate([np.full(len(same) + len(touch), SMOOTH), firm * np.clip(1.5 - wide / SIDEWAYS, 0, 1), np.full(shared.sum(), 60.0)])
     tie = np.concatenate([same, touch, beside, np.stack([i, j], axis=1)[shared]])
     rows = np.arange(len(tie))
     link = sparse.csr_matrix((np.r_[np.ones(len(tie)), -np.ones(len(tie))], (np.tile(rows, 2), tie.T.ravel())), (len(tie), n))
@@ -493,6 +514,7 @@ def main(data, raw):
         solid = ask, y, under = beds(data, raw, ground, segments, places, free, keep["bridge"] + keep["tunnel"] + keep["pool"], keep["underpass"], solid)
     P, _, W, drive, K = places[:5]
     bike = of_bikes[K]
+    tip, out = dead_ends(segments, places)
 
     # The ground on the fine grid
     cell, cols, fine = head["cell"], head["cols"], head["cell"] / N
@@ -527,7 +549,7 @@ def main(data, raw):
     for part in np.array_split(np.arange(len(Q)), max(1, len(Q) // 20000)):
         m = cKDTree(Q[part]).sparse_distance_matrix(streets_, reach, output_type="coo_matrix")
         q, j, far = part[m.row], m.col, m.data
-        edge = np.maximum(far - W[j] - fine * 0.6, 0)  # the bed's own corners are level too
+        edge = np.maximum(np.maximum(far - W[j], ((Q[q] - tip[:, j]) * out[:, j]).sum(axis=2).max(axis=0)) - fine * 0.6, 0)  # the bed's own corners are level too
         w = 1 / (edge + 0.7) ** 3 / (far + 1.5) ** 3
         lanes = np.zeros(len(Q), bool)
         lanes[q[far < drive[j]]] = True
