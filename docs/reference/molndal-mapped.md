@@ -1,6 +1,6 @@
 # Mölndal beyond every survey and photo
 
-x from 4000 east, z from 5400 south (T64). The free aerial photos end at z 4745, the city's height survey well before that. What is known here comes from maps alone, so a house here is right in place, outline and mostly in kind, and made up in its looks.
+x from 4000 east, z from 5400 south, and what the survey left out north of that (T64). The free aerial photos end at z 4745, the city's height survey well before that. What is known here comes from maps alone, so a house here is right in place, outline and mostly in kind, and made up in its looks.
 All of it is built by `pipeline/mapped_places.py` from one short file for each place, `pipeline/mapped/<place>.json`: how to add one is written at the top of the script. Other sessions can use it for their part of Mölndal.
 
 | place | x, z | houses |
@@ -8,6 +8,8 @@ All of it is built by `pipeline/mapped_places.py` from one short file for each p
 | `glasberget` | 4000 to 5000, 5425 to 6110: Glasberget, Ryet, the works by Grevedämmet | 305, of which 118 garages and sheds |
 | `kikas` | 4000 to 4700, 6110 to 6750: Glasbergsskolan, Kikås | 470, of which 153 |
 | `kikas-east` | 4700 to 6360, 6110 to 6750: villas, a nursery, the cemetery's chapel, the recycling centre, farms | 127, of which 56 |
+| `gunnebo` | 5000 to 6360, 5380 to 6110: Gunnebo with its park and farm, Herkulesgården, Hedegatan; the manor and the orangery by hand ([gunnebo.md](gunnebo.md)) | 81 |
+| `radasjon-north` | small pieces from z 4000 on: Sjöstigen and the houses west of it, Slottsviken, the last ones by Stensjön, and the row north of Glasberget | 61, of which 16 |
 
 ## From open data
 - **Outlines**: Overture Maps (OpenStreetMap, sheds mostly from satellite pictures). Under 12 m2 left out.
@@ -29,3 +31,4 @@ All of it is built by `pipeline/mapped_places.py` from one short file for each p
 
 The ground of the game ends at x 6368 and z 6752: no place goes beyond that.
 Left out though a map has them: a house in the middle of the playground on Alkegatan (seen from a satellite only), and three small ones on the road through the recycling centre.
+Slottsviken by Rådasjön (6293,5224): of wood, 1890s, by Louis Enders, in a "German castle style"; its Blockhuset (6313,5158): notched logs, 1930s (sv.wikipedia.org/wiki/Slottsviken). Colours, storeys and roofs of both are guesses, and the castle has no tower here because no source we may use shows one.

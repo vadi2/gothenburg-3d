@@ -1,7 +1,7 @@
 """The tanks of a place beyond the old edge, read off the city's survey: where each stands, how thick and how high it is, and the colour of its roof (T61).
 
 Usage: python3 -I pipeline/far_tanks.py RAW_DIR PLACE     (needs what western_villas.py needs)
-For a place of pipeline/far/ whose .json says "tanks": true: then western_villas.py leaves out every round roof, and this writes them to src/landmarks/tanks/<place>.js, for worksBeyond() of works-beyond.js: x east and z south of the middle, radius,
+For a place of pipeline/far/ whose pipeline/works/<place>.json says "tanks": true: then western_villas.py leaves out every round roof, and this writes them to src/landmarks/tanks/<place>.js, for worksBeyond() of works-beyond.js: x east and z south of the middle, radius,
 height of the wall above the lowest ground round it, m, colour. Never edit that file by hand. Sources: base map, height model and aerial photo of 2025 by Göteborgs Stad, CC0.
 """
 import json, math, pathlib, sys
