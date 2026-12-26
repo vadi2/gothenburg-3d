@@ -1417,6 +1417,7 @@ export const extruder = {
         const planes = roofPlanes(shape, box, rise), hip = b.hipAt ?? LOOKS[b.look]?.hipAt; // the end of a row towards this point is hipped
         if (hip) planes.push(hipEnd(box, rise, hip));
         if (falls && shape === 'gabled') planes[0][2] += LOOKS[b.look].higher ?? 0; // the slope away from that point
+        if (falls && LOOKS[b.look].steeper) planes[1] = planes[1].map((v) => v * LOOKS[b.look].steeper); // the slope towards it
         return { kind: 'planes', planes, eaves: eavesFor(rise), box };
       }
       if (hut || style === INDUSTRY) return flat;
