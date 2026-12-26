@@ -22,8 +22,8 @@ BLOCKS = [
     ]),
     # The corner at Wieselgrensgatan: homes above the shops in the east, a car park with cars on its roof in the west
     ((-19269, 22412), 4, [
-        (20.8, [-19369,22420,-19335,22688,-19245,22675,-19269,22412]),  # -1930,2255
-        (16.0, [-19369,22420,-19717,22448,-19671,22735,-19335,22688]),  # -1952,2257
+        (20.8, [-19454,22427,-19432,22702,-19335,22688,-19245,22675,-19269,22412,-19369,22420]),  # -1930,2255, twenty metres wide on the aerial photo
+        (16.0, [-19454,22427,-19717,22448,-19671,22735,-19432,22702]),  # -1952,2257
     ]),
     # Round a yard: the part to the north stands four metres over the others
     ((-23734, 23092), 19, [
