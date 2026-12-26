@@ -31,7 +31,7 @@ CAST = {
   face={'expression/units/caucasian/eyebrows-left-inner-up':.3,'expression/units/caucasian/eyebrows-right-inner-up':.35,'arms/l-upperarm-shoulder-muscle-decr':.6,'arms/r-upperarm-shoulder-muscle-decr':.6,'head/head-round':.35,'nose/nose-hump-incr':.15,'nose/nose-width3-incr':.25,'mouth/mouth-scale-horiz-incr':.3,'mouth/mouth-upperlip-volume-decr':.3,'mouth/mouth-laugh-lines-in':.4,'mouth/mouth-angles-up':.4,'cheek/l-cheek-volume-incr':.2,'cheek/r-cheek-volume-incr':.25,'chin/chin-width-incr':.2,'eyes/l-eye-bag-incr':.4,'eyes/r-eye-bag-incr':.45,'eyes/l-eye-eyefold-down':.35,'eyes/r-eye-eyefold-down':.3},
   skin='onlytheghosts_middle_aged_eurasian_female',parts=[('high-poly','Eyes'),('eyelashes02','Eyelashes'),('eyebrow010','Eyebrows'),('teeth_base','Teeth'),('short01','Hair'),('mindfront_lusekofta','Clothes'),('toigo_wool_pants','Clothes'),('toigo_ankle_boots_male','Clothes')],
   drape={'mindfront_lusekofta':None,'toigo_wool_pants':None},
-  export=dict(shoes='#5a4230',sole='#241f1c',eyes='bluegreen',skin='#c8937b',hair='#a08a6c',even=dict(hair=.45),vest='#1c1c1f',brows='#6b5743',legs='#2c2c30')),
+  export=dict(shoes='#5a4230',sole='#241f1c',eyes='bluegreen',skin='#c8937b',hair='#a08a6c',even=dict(hair=.45,shoes=.8),vest='#1c1c1f',brows='#6b5743',legs='#2c2c30')),
  # In her twenties: dark ponytail, hooded jacket, straight jeans, white trainers.
  'woman3':dict(name='woman_03', sex='f',
   macro=dict(gender=0.0,age=0.48,muscle=.5,weight=.48,height=.5,proportions=.75,cupsize=.4,firmness=.6,race=dict(asian=.3,caucasian=.45,african=.25)),
@@ -45,7 +45,7 @@ CAST = {
   face={'expression/units/caucasian/eyebrows-left-inner-up':.3,'expression/units/caucasian/eyebrows-right-inner-up':.2,'torso/torso-vshape-decr':.6,'arms/l-upperarm-shoulder-muscle-decr':1,'arms/r-upperarm-shoulder-muscle-decr':1,'torso/measure-shoulder-dist-decr':.35,'head/head-square':.25,'nose/nose-volume-incr':.35,'nose/nose-hump-incr':.2,'nose/nose-point-width-incr':.3,'mouth/mouth-upperlip-volume-decr':.4,'mouth/mouth-laugh-lines-in':.4,'mouth/mouth-angles-up':.45,'ears/l-ear-scale-incr':.35,'ears/r-ear-scale-incr':.35,'neck/neck-double-incr':.3,'eyes/l-eye-bag-incr':.6,'eyes/r-eye-bag-incr':.55,'eyes/l-eye-eyefold-down':.4,'eyes/r-eye-eyefold-down':.5},
   skin='onlytheghosts_old_eurasian_male',parts=[('high-poly','Eyes'),('eyelashes01','Eyelashes'),('eyebrow001','Eyebrows'),('teeth_base','Teeth'),('short04','Hair'),('toigo_fisherman_sweater','Clothes'),('mindfront_male_trousers_2','Clothes'),('toigo_ankle_boots_male','Clothes')],
   drape={'toigo_fisherman_sweater':dict(shrink=-.06,bend=4,tension=15,off=.010,mass=.35,hem=.7),'mindfront_male_trousers_2':None},
-  export=dict(shoes='#5c3f2a',sole='#8c7658',eyes='lightblue',skin='#c18e78',hair='#a9a59d',brows='#6f675c',top='#8d8370',even=dict(top=.6,hair=.3),legs='#33363c')),
+  export=dict(shoes='#5c3f2a',sole='#8c7658',eyes='lightblue',skin='#c18e78',hair='#a9a59d',brows='#6f675c',top='#8d8370',even=dict(top=.6,hair=.3,shoes=.8),legs='#33363c')),
  # About thirty: short black curls, wine red sweater, dark blue trousers, trainers.
  'man3':dict(name='man_03', sex='m',
   macro=dict(gender=1.0,age=.53,muscle=.52,weight=.45,height=.56,proportions=.8,cupsize=.5,firmness=.5,race=dict(asian=.02,caucasian=.13,african=.85)),
