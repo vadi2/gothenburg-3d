@@ -2,7 +2,8 @@
 
 x -2000 to -1700, z -5150 to -4380. Until 26 December plain boxes of `outskirts.js` on bare ground.
 The houses are made by `pipeline/western_villas.py` from `pipeline/far/tuve-top.json` and are in `pipeline/far/tuve-top-houses.json`; the looks of the terraces, the flats and one row of garages in `src/buildings/districts/tuve-top.js`;
-yards, playgrounds and cars in `src/yards/far/tuve-top.js`.
+playgrounds and what the map lacks of yards and paths in `src/yards/far/tuve-top.js`; streets, paths, car parks and rows of bays in `tuve-top-ground.js` (`pipeline/far_osm_ground.py`);
+drives and patios in `tuve-top-paving.js` (`pipeline/far_paving.py`, with the keys `drives`, `asphalt` and `bare` of `tuve-top.json`).
 
 ## Measured or read off
 - **Outlines and eaves**: the city's base map and its height model. **Roofs, party walls, yards, bays, courts**: the city's aerial photo of 2025 (CC0), to about half a metre.
@@ -12,6 +13,8 @@ yards, playgrounds and cars in `src/yards/far/tuve-top.js`.
 - **Three flats** (-1989, -4956; -1996, -4768; -1958, -4734): 53 by 12.4 m, eaves at 9.2 to 9.9 m, which are three floors above a cellar; paths on the west side, fenced gardens against the wall on the east.
 - **Seven rows of garages** with their gates to the bays before them.
 - **The villas**: roofs read one by one.
+
+- **Streets, footpaths, car parks**: OpenStreetMap. **Drives and patios of the villas**: what is grey and flat in the aerial photos of 2017 to 2025; the tone does not say asphalt or slabs, so where a drive clearly is asphalt it is named by hand.
 
 ## Guesses
 - **Every wall**, window, door and balcony: no photo from the street was at hand. That the balconies of the flats are on the east follows from the gardens there.
