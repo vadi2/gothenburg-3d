@@ -5,7 +5,7 @@ It fetches the map once (RAW_DIR/far-<place>-osm-*.json; api.openstreetmap.org, 
 
 From the map: car parks, service roads, the footpaths between the houses, playgrounds, hedges. Streets with their pavements and cycle paths are left out, and paths far from any house: they are not yards.
 Made up, as no open map has it: the drive of each garage, the slabs to each front door, the lines of the bays, which things stand on a playground, and where the map has no hedges those between two gardens (gardens() of build_outskirts.py).
-What the map has wrong or lacks is written by hand into pipeline/far/<place>.json: "bare": [[x, z], ...], car parks without rows of cars.
+What the map has wrong or lacks is written by hand into pipeline/far/<place>.json: "bare": [[x, z], ...], car parks without rows of cars, "rows": [[x0, z0, x1, z1, how many, turn, full of a hundred], ...], more rows of cars.
 Where every bay is in the map (amenity=parking_space) the rows of cars are those. With "works" in that file, for works and offices, whatever is grey in the photo of far_without_survey.py round the houses that are no homes is asphalt as well: grey(); inside "sand": [[[x, z], ...], ...], as round a riding stable, it is sand.
 """
 import json, math, pathlib, sys, urllib.request
@@ -326,6 +326,7 @@ def main(raw, data, name):
     # Cars and play things
     rows, things = [], []
     bare = [shapely.Point(x, -z) for x, z in plan.get("bare", [])]
+    rows += plan.get("rows", [])
     rows += [written(r) for r in mapped_rows([p for p in spaces if area.contains(p) and asphalt.buffer(0.1).contains(p) and not solid.buffer(0.2).intersects(p)])]
     parked = shapely.union_all(spaces)
     for lot in lots:
