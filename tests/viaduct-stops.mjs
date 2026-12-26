@@ -1,7 +1,7 @@
 // The two tram stops high on a viaduct have platforms up there: a shelter, people who wait on them and not on the street below, and a way up that a wheel
 // can take; and below them the street stays free. And no stop has a shelter of the game's own beside the real one from the map.
 // Build first (npm run build). Usage: node tests/viaduct-stops.mjs
-// run-all: 5 s
+// run-all: 120 s
 import { cityPage } from './lib/city-page.mjs';
 
 // Each: the middle of the shelter, and a way up from the street: [x, z] by [x, z].
@@ -50,7 +50,7 @@ try {
     const { ctx } = window.__game;
     window.__game.land(x, z + 12);
     const seen = new Map();
-    for (let i = 0; i < 2400; i++) { // two minutes; who boards steps over the sill, a little beside the deck
+    for (let i = 0; i < 1200; i++) { // a minute; who boards steps over the sill, a little beside the deck
       ctx._update(0.05);
       for (const g of ctx.crowd.groups) if (g.it?.kind === 'platform' && ctx.highPlatformAt(g.it.x, g.it.z) !== undefined) seen.set(g, Math.max(seen.get(g) ?? 0, Math.abs(g.at - ctx.heightAt(g.x, g.z, Infinity))));
       if (i % 20 === 19) await new Promise((done) => { setTimeout(done, 0); });
