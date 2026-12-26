@@ -16,12 +16,12 @@ const boiler = (x, z, falls) => [x, z, { style: INDUSTRY, walls: ['#96543f'], br
 const STAFF = { style: LAMELLA, walls: ['#e3c47f'], brick: 0, pitch: 0.75, eaves: 0.4, soffit: WHITE, sober: 1, lights: 0 };
 
 export const { LOOKS, named: HOUSES } = nameLooks('hokallaHills', [
-  white(-875, -4902, 6, balconies([0.1, -1])), // the half-moon of 2010, where Kristiansborg stood
+  white(-878, -4896, 6, { balcony: { cols: [WHITE], min: 8, every: 8, from: 1, court: 1 } }), // the half-moon of 2010, where Kristiansborg stood
   white(-825, -4810, 5, balconies([-0.92, -0.38])), white(-835, -4805, 5), white(-813, -4792, 1),
   white(-750, -4818, 4, balconies([-0.92, -0.38])), white(-683, -4816, 4, balconies([-0.92, -0.38])),
-  tall(-692, -4730, 6, balconies([0.95, -0.3])), tall(-639, -4746, 5, balconies([0.95, -0.3])), tall(-875, -4641, 6, balconies([-1, -0.07])), tall(-843, -4623, 6, balconies([-1, -0.07])),
+  tall(-692, -4730, 6, balconies([0.95, -0.3])), tall(-641, -4745, 5, balconies([0.95, -0.3])), tall(-875, -4641, 6, balconies([-1, -0.07])), tall(-843, -4623, 6, balconies([-1, -0.07])),
   // The three wards of the 1960s that are a school now, and the glass passage before them
-  white(-826, -4706, 2), white(-798, -4704, 3), white(-772, -4707, 3), white(-805, -4735, 1, { felt: '#b8c0c0' }),
+  white(-826, -4706, 2), white(-798, -4704, 3), white(-772, -4707, 3), white(-808, -4735, 1, { felt: '#b8c0c0' }),
   white(-794, -4610, 2), // the ward that stands alone, along the road
   box(-738, -4712, '#d8d5cb', '#78827f', { style: INDUSTRY }),
   boiler(-638, -4669, [40000, -100000]), boiler(-644, -4679, [-40000, 100000]),
