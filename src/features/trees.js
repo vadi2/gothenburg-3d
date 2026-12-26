@@ -113,10 +113,10 @@ export default {
         if (ctx.blockedAt(t.x, t.z)?.kind !== 'outskirts' && !byPlanks(t.x, t.z) && !onSlipway(t.x, t.z) && (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed))) trees.push(t);
       }
       ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.edgeHouses ?? [])], [...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
-      const tiles = yield* buildTiles(ctx, trees);
+      const tiles = yield* buildTiles(ctx, trees, meta.extent_m);
       const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
-      const again = createMeshes(ctx, tiles, trees.length, photo, shapes), tileOf = tileMaker(ctx);
-      ctx.plantTile = (list) => { tiles.push({ ...tileOf(list), beyond: true }); again(); }; // later, for trees/out-there.js
+      const again = createMeshes(ctx, tiles, trees.length, photo, shapes), tileOf = tileMaker(ctx, meta.extent_m);
+      ctx.plantTile = (list) => { tiles.push(tileOf(list)); again(); }; // later, for trees/out-there.js
       yield;
       ctx.stats.trees = trees.length;
       ctx.trees = { list: trees };
@@ -546,7 +546,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     if (!known && SHORE.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'water')) continue; // ponds and streams out there
     if (!(known ? free : clear)(x, z, streetsAt(x, z)) || crowded(x, z, 2.2) || ctx.farLineAt?.(x, z, true)) continue; // the last: streets and paths out there
     const s = tall / TOP[sp], wide = evergreen ? 0.62 + luck * 0.2 : Math.max(0.9, Math.min(1.4, across / (2 * REACH[sp] * s))); // no broader or slimmer than such a crown can be
-    const k = bucket(x, z), t = { x, z, sp, s, sunk: 0, a, tint: (luck * 7) % 1, wide, pine: !!evergreen, beyond: true, next: taken.get(k), ground }; // ground: its height, where the exact terrain does not reach and the coarse one may come later
+    const k = bucket(x, z), t = { x, z, sp, s, sunk: 0, a, tint: (luck * 7) % 1, wide, pine: !!evergreen, next: taken.get(k), ground }; // ground: its height, where the exact terrain does not reach and the coarse one may come later
     trees.push(t);
     taken.set(k, t);
   }
@@ -582,7 +582,7 @@ function valueNoise(rand) {
 // ---------- Drawing ----------
 
 /** Group trees into tiles, with their instance data packed contiguously per tile. */
-function* buildTiles(ctx, trees) {
+function* buildTiles(ctx, trees, extent) {
   const groups = new Map();
   for (let i = 0; i < trees.length; i++) {
     const t = trees[i], k = Math.floor(t.x / TILE) * 100003 + Math.floor(t.z / TILE);
@@ -591,13 +591,13 @@ function* buildTiles(ctx, trees) {
     g.push(t);
     if (i % 4000 === 3999) yield; // there are 170,000
   }
-  const tiles = [], tileOf = tileMaker(ctx);
+  const tiles = [], tileOf = tileMaker(ctx, extent);
   for (const list of groups.values()) { tiles.push(tileOf(list)); yield; }
   return tiles;
 }
 
 /** Gives a function that turns trees standing close together into one tile. */
-function tileMaker(ctx) {
+function tileMaker(ctx, [west, south, east, north]) { // the city, m
   const { THREE, terrain } = ctx;
   const sink = terrain ? groundSink(terrain) : () => 0; // the bare ground is drawn lower; in a lawn the foot is just a little deeper
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), corner = new THREE.Vector3();
@@ -617,7 +617,7 @@ function tileMaker(ctx) {
       const out = REACH[t.sp] * wide * FORK_REACH;
       box.expandByPoint(corner.set(p.x - out, p.y, p.z - out)); box.expandByPoint(corner.set(p.x + out, p.y + TOP[t.sp] * tall, p.z + out));
     });
-    return { n: list.length, mat, kind, box, beyond: list.some((t) => t.beyond) };
+    return { n: list.length, mat, kind, box, beyond: list.some(({ x, z }) => x < west || x > east || z < -north || z > -south) };
   };
 }
 
