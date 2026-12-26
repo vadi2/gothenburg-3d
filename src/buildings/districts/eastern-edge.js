@@ -7,8 +7,10 @@ import { atRoad, inYard } from './torpa-school.js';
 const PLASTER = { style: LAMELLA, fresh: 1 }, HALL = { style: INDUSTRY, roof: 'flat' };
 /** A part of the curved school: its gable faces the street, so the ridge runs across the row. `ridge`: [east, north]. */
 const curved = (ridge, ...art) => ({ ...PLASTER, walls: ['#dcd9d0'], roof: 'gabled', sheet: '#4d555d', ridge, plain: 1, art });
-/** One of the six parts of the row with brick at its southern end: the ridge runs along the row, wide boxes of sheet to the street in the west, gables to the lane in the east. The parts longer from east to west have two boxes and a small gable over the half that juts out, the others one box and a gable as wide as they are. */
-const across = (two, wall, brick) => ({ ...PLASTER, walls: [wall], brick, roof: 'gabled', sheet: '#46515b', pitch: 0.7, gables: two ? 'V R@3:6' : 'D@0:13', boxes: { sill: 0.5, at: two ? [0.18, 0.82] : [0.5], wide: 4, to: [-0.973, 0.232] }, balcony: { cols: ['#4d5358'], every: 3, from: 1, min: 9, to: [0.973, -0.232] } });
+/** One of the six houses of the row with brick at its southern end: the ridge runs along the row, wide boxes of sheet to the street in the west. Every second one has a gable as wide as itself to the lane in the east, and one box; the others have two. */
+const across = (gable, wall, more) => ({ ...PLASTER, plain: 1, walls: [wall], roof: 'gabled', sheet: '#46515b', pitch: 0.7, boxes: { sill: 0.5, at: gable ? [0.5] : [0.18, 0.82], wide: 4, to: [-0.973, 0.232] }, ...(gable ? { gables: 'D@0:12.4' } : { overlook: 1 }), ...more });
+/** What stands out 2 m from them to the lane: a storey lower, a paved terrace on it, a row of balconies in front. `every`: 2 where the wall is one window wide, or a second one hangs beside it. */
+const bay = (wall, more, every = 1) => ({ ...PLASTER, plain: 1, walls: [wall], roof: 'flat', deck: ['#c9b9a6'], paved: 1, cap: wall, noPlant: 1, balcony: { cols: ['#4d5358'], every, from: 0, wide: 1, min: 5, to: [0.973, -0.232] }, ...more });
 /** Pale sheet from gable to gable, box dormers on both slopes. */
 const pale = { ...PLASTER, walls: ['#b28f7c'], brick: 1, roof: 'gabled', sheet: '#98b0c0', pitch: 0.75, boxes: { col: '#98b0c0', every: 6, sill: 0.6 }, balcony: { cols: ['#c9cdcf'], every: 3, from: 1, min: 14 } };
 const slope = (...to) => ({ ...PLASTER, walls: ['#d5d6d3', '#cfd0cd'], roof: 'gabled', sheet: '#879ba6', pitch: 0.36, solar: { to }, fields: { col: '#9aa1a4', at: [0.05, 0.21, 0.37, 0.53, 0.69, 0.85].map((u) => [u, u + 0.09]) }, balcony: { cols: ['#e2e1db'], every: 3, from: 1, min: 12 } });
@@ -44,8 +46,9 @@ const { LOOKS, named } = nameLooks('eastEdge', [
   [4155.7, -1019.1, curved([0.85, -0.54])], [4163.2, -1029.6, curved([0.82, -0.57], atRoad(4157.6, 1032.3), inYard(4170.5, 1027))],
   [4167.3, -1036.9, curved([0.82, -0.57], atRoad(4163.3, 1040.8))], [4176.7, -1047.4, curved([0.78, -0.62], atRoad(4173.9, 1052.9), inYard(4185.2, 1044.5))],
   [4185.9, -1054.8, curved([0.69, -0.72], atRoad(4181.3, 1059.8))],
-  [4103.8, -923.4, across(1, '#a4583f', 1)], [4106.4, -935.9, across(0, '#d6cfc0')],
-  [4110.5, -948.7, across(1, '#d6cfc0')], [4113.9, -961.3, across(0, '#d6cfc0')], [4118, -974, across(1, '#cbc6bb')], [4120.9, -986.7, across(0, '#cbc6bb')],
+  [4103.2, -925.3, across(0, '#a4583f', { brick: 1, gables: 'V', boxes: { sill: 0.5, at: [0.5], wide: 5, to: [-0.973, 0.232] } })], [4101.8, -919, { ...PLASTER, plain: 1, brick: 1, walls: ['#a4583f'], roof: 'flat', felt: '#c98573', noPlant: 1 }],
+  [4105.9, -936.1, across(1, '#d6cfc0')], [4110, -948.7, across(0, '#d6cfc0')], [4113.1, -961.5, across(1, '#d6cfc0')], [4117.9, -974, across(0, '#cbc6bb')], [4120.9, -987, across(1, '#cbc6bb')],
+  [4109.9, -924.9, bay('#a4583f', { brick: 1 })], [4111.2, -930.7, bay('#d6cfc0', {}, 2)], [4117.6, -952.9, bay('#d6cfc0')], [4125.4, -977.9, bay('#cbc6bb')],
   // Pale sheet, box dormers; the narrow one across the street, the low hall
   [4099.6, -881.2, pale], [4096.5, -857.7, pale], [4096.7, -824.1, pale], [4099.4, -799.8, pale], [4071.4, -800.1, pale],
   [4064, -848.5, { style: MODERN, walls: ['#b28f7c'], brick: 1, roof: 'flat', felt: '#7e8885' }],
