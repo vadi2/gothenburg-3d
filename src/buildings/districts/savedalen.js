@@ -14,8 +14,8 @@ const low = (to) => ({ to, parts: [slit(0.8, 1.6, 0.9, 2.3, 2)] });
 export const LOOKS = {
   savedalenNave: church(4.6, [{ to: BACK, parts: [slit(1.8, 0.9, 2.6, 6.8)] }, { to: ALONG, parts: [slit(1.8, 0.9, 2.6, 6.8)] },
     { to: ENTRY, parts: [{ u: 5, w: 2, door: OAK, over: 1 }, slit(5.5, 1, 4.2, 7.6)], unit: 11 }], slate(0.92)),
-  savedalenTower: church(6, [{ to: ALONG, parts: [slit(2.4, 0.7, 11.6, 14.1), slit(3.5, 0.7, 11.6, 14.1), slit(2.9, 0.8, 1.6, 3.4)] }, { to: ENTRY, parts: [slit(2.3, 0.7, 11.6, 14.1), slit(3.4, 0.7, 11.6, 14.1)] },
-    { to: CHOIR, parts: [slit(2.3, 0.7, 11.6, 14.1), slit(3.4, 0.7, 11.6, 14.1)] }], slate(0.95)),
+  savedalenTower: church(6, [{ to: ALONG, parts: [slit(2.4, 0.7, 9.6, 12.1), slit(3.5, 0.7, 9.6, 12.1), slit(2.9, 0.8, 1.6, 3.4)] }, { to: ENTRY, parts: [slit(2.3, 0.7, 9.6, 12.1), slit(3.4, 0.7, 9.6, 12.1)] },
+    { to: CHOIR, parts: [slit(2.3, 0.7, 9.6, 12.1), slit(3.4, 0.7, 9.6, 12.1)] }], slate(0.95)),
   savedalenChoir: church(3, [], flat),
   savedalenVestry: church(3.4, [low(BACK)], { ...flat, shut: 1 }),
   savedalenOffice: church(3.6, [ENTRY, CHOIR, BACK].map(low), { ...slate(0.55), roof: 'hipped' }),

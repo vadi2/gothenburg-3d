@@ -5,8 +5,8 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 | What | Source | How sure |
 |---|---|---|
 | Outlines, streets, walks, car parks | OpenStreetMap, partly through Overture Maps | they lie 1.3 m too far south beside 133 surveyed houses of Sävenäs; left so, as all of them do |
-| Shape and colour of roofs, which wall of a garage has the gate | city's aerial photo of 2021 (CC0), by program; every roof north of z -2000 then looked at by eye, about 95 put right | good; dormers to half a metre |
-| Eaves of villas | off their shadows in the photos of 2015, 2017 and 2021, `pipeline/shadow_heights.py` | with villas it had not seen, by lot, 48 % within 1 m |
+| Shape and colour of roofs, which wall of a garage has the gate | city's aerial photo of 2021 (CC0), by program; every roof north of z -2000 then looked at by eye, about 95 put right | good; dormers to half a metre; 47 of 65 gates, the others look to the street |
+| Eaves of villas | off their shadows in the photos of 2015, 2017 and 2021, `pipeline/shadow_heights.py` | with villas it had not seen, 76 % within 1 m, half within 0.52 m (heights dealt out by lot: 48 % within 1 m) |
 | Walls of villas, their windows and doors, paths, drives without a garage, hedges | made up: doors and paths go to the street of the house's number | guesses |
 
 ## Sävedalens kyrka (6229, -2358)

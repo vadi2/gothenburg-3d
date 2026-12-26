@@ -21,11 +21,13 @@ import mapped_places as mapped
 VILLA = {"detached", "semidetached_house"}
 FULL, LEAN = 5.6, 2.4  # m: the widest and the narrowest drive before a gate
 OWN_GARAGE = 14  # m: a garage as near as that is the house's
+BEFORE = 5  # m: as much is free before a gate
 SPOT = 6  # m: "nodrive" means the house within that
 
 
 class Known(mapped.Place):
     """A place of mapped_places.py with houses from elsewhere."""
+    own_streets = True
 
     def __init__(self, raw, data, name):
         self.own = json.loads((HERE / f"far/{name}.json").read_text())
@@ -63,8 +65,11 @@ def lay_out(place):
         if not sides:
             continue
         if b["c"] == "garage":
-            gate = gate_of(shape, b["way"]) if "way" in b else sides[0]
-            b.setdefault("way", round(math.degrees(math.atan2(gate[1][1], gate[1][0]))) % 360)
+            clear = lambda w: not solid.intersects(mapped.strip([w[0] + w[1] * 0.3, w[0] + w[1] * BEFORE], LEAN))
+            gate = gate_of(shape, b["way"]) if "way" in b else None
+            if gate is None or not clear(gate):  # not read off the photo, or it must have been misread
+                gate = next(filter(clear, sides), gate or sides[0])
+                b["way"] = round(math.degrees(math.atan2(gate[1][1], gate[1][0]))) % 360
             wide = max(LEAN, min(FULL, gate[2] - 0.4))
             if laid := place.laid(gate[0], gate[1], *near, wide, solid) or place.laid(gate[0], gate[1], *near, LEAN, solid):
                 drives.append((laid[1], lot.random()))

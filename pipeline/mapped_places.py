@@ -116,6 +116,7 @@ def strip(line, wide):
 
 
 class Place:
+    own_streets = False  # are gardens to end, and hedges to stand, at the streets that asphalt() lays too?
     def __init__(self, raw, data, name, asked=None):
         """asked: what else pipeline/mapped/<name>.json says."""
         self.name, self.asked = name, asked or json.loads((HERE / f"mapped/{name}.json").read_text())
@@ -346,7 +347,7 @@ def hedges(place, rows, free):
     table = pd.DataFrame({"geometry": [shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10) for b in rows], "class": [b["c"] for b in rows]})
     x0, y0, x1, y1 = place.area.bounds
     ways = [(k, bridge, longer(line)) for k, bridge, line in place.lines if k < list(STREETS).index("hedge") and line.intersects(place.area)]
-    if place.asked.get("streets"):  # those that asphalt() lays
+    if place.own_streets:  # those that asphalt() lays
         ways += [(list(STREETS).index(WIDE[kind]), False, line) for kind, _, line, _ in place.streets]
     found, _, _ = gardens(table, pd.DataFrame({"geometry": [place.area], "class": ["residential"]}), place.green(x0, -y1, x1, -y0), ways, place.area)
     free = shapely.union(free, place.green(x0, -y1, x1, -y0).boundary.buffer(1.5))  # the wood is kept in squares: no hedge follows their edges
@@ -451,7 +452,8 @@ def write(place, rows, drives, paths, left=shapely.Polygon(), script="mapped_pla
     """The list of houses and the file of the yards. left: the ground where nothing is laid."""
     name = place.name
     solid = shapely.union_all([shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10) for b in rows])
-    tar, yards, trails = asphalt(place, [shape for shape, lot in drives if lot >= LOOSE], shapely.union(solid, left))
+    closed = solid if left.is_empty else shapely.union(solid, left)
+    tar, yards, trails = asphalt(place, [shape for shape, lot in drives if lot >= LOOSE], closed)
     gravel = [shape.difference(tar) for shape, lot in drives if lot < LOOSE]
     laid = shapely.union_all([tar, *gravel])
     gravel += trails
@@ -465,15 +467,17 @@ def write(place, rows, drives, paths, left=shapely.Polygon(), script="mapped_pla
             gravel.append(rest)
         else:
             slabs.append((SLABS[int(lot * 97) % len(SLABS)], rest))
+    if not left.is_empty:
+        gravel, slabs = [p.difference(left) for p in gravel], [(c, q) for c, p in slabs for q in shapely.get_parts(p.difference(left)) if q.geom_type == "Polygon"]
     gravel = [p for shape in gravel for p in shapely.get_parts(shape) if p.geom_type == "Polygon" and p.area > 0.8]
     rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
     place.path.parent.mkdir(exist_ok=True)
     place.path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
     short = lambda points: "[" + ",".join(f"[{x:.1f},{-y:.1f}]".replace(".0,", ",").replace(".0]", "]") for x, y in points) + "]"
     rings = lambda p: "[" + ",".join(short(r.coords[:-1]) for r in (p.exterior, *p.interiors)) + "]"
-    lines, cars = hedges(place, rows, shapely.union(laid.buffer(0.7), left)), bays(place, shapely.union(solid, left))
+    lines, cars = hedges(place, rows, shapely.union(laid.buffer(0.7), left)), bays(place, closed)
     fallen = felled(place, shapely.union_all([tar, *gravel, *[p for _, p in slabs]]).buffer(0.4))
-    courts, play = grounds(place, shapely.union(solid, left))
+    courts, play = grounds(place, closed)
     many = lambda items: "".join(f"  {item},\n" for item in items)
     (HERE.parent / f"src/yards/far/{name}.js").write_text(
         f"// Drives, paths to the doors, car parks{', small streets' if place.asked.get('streets') else ''} and hedges, {place.asked.get('about', name)}: car parks, walks and streets as in OpenStreetMap, the rest made up between them and the houses.\n"

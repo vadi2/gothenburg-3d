@@ -310,11 +310,11 @@ def main(raw, data, only=None):
                 continue
             if mapped:
                 c, w, *told = hand or mapped.told(points)
-                h = told[0] if told else mapped.height(points, c, q)
+                h = told[0] if told else mapped.height(points, c, mapped.shapes[points])  # of the whole house, also for one that `homes` cut
                 px, seen, place = as_seen(q, max(h, 8), photo, mapped.beside[points])
                 if w is None and not hand and c not in SHEDS and q.area >= HOME:
                     w = words(q, px, place)
-                b = {"r": r.reshape(-1).tolist(), "h": round(h * 10), "g": 1, "c": c}
+                b = {"r": r.reshape(-1).tolist(), "h": round(h * 10), "e" if told and c not in {*SHEDS, "annexe"} or c in ("detached", "semidetached_house") else "g": 1, "c": c}
                 rows.append({**b, **({"k": tone} if (tone := colour(px, seen)) else {}), **({} if w is None else {"words": w})})
                 used = shapely.union(used, q)
                 continue
