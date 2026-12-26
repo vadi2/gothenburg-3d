@@ -12,7 +12,6 @@ import { groundNoise } from './terrain.js';
 import { indexGreen } from './terrain-tree-beds.js';
 import { layersOf } from '../core/spare-time.js';
 import { DEPOTS } from '../yards/goods-rows.js';
-import { far, YARD } from '../yards/far.js';
 import { GOODS as BRUNNSBO_GOODS, PAINTS, WORKS as BRUNNSBO_WORKS } from '../yards/brunnsbo-works.js';
 import { GOODS as RAILWAY_GOODS, WORKS as RAILWAY_WORKS } from '../yards/railway-works.js';
 import { GOODS as NORTH_RAILWAY_GOODS, WORKS as NORTH_RAILWAY_WORKS } from '../yards/railway-works-north.js';
@@ -220,10 +219,6 @@ function* place(ctx) {
       const paint = paints ? PAINTS[paints[(i + level) % paints.length]] : [1, 1, 1], worn = 0.8 + 0.4 * h(40 + level);
       out[kind].push({ x, z, rot: rot + (h(30 + level) - 0.5) * 0.02 + (h(50) < 0.5 ? Math.PI : 0), level, wide, tall, long, tint: paint.map((v) => v * worn) });
     }
-  }
-  if (terrain.drawnAt) for (const [kind, x, z, turn, colour, long, wide] of far('GOODS')) { // none beyond the map without its ground
-    const { hx, hz } = KINDS[kind];
-    out[kind].push({ x, z, y: terrain.drawnAt(x, z) + YARD, rot: (turn * Math.PI) / 180 + Math.PI / 2, level: 0, wide: wide ? wide / (2 * hx) : 1, tall: 1, long: long ? long / (2 * hz) : 1, tint: new ctx.THREE.Color(colour).toArray() });
   }
   // Those of far-yards.js: upright, at the height given there. They are solid already, so level 1: only level 0 gets a collider and a shade on the ground
   for (const { x, z, y, rot, wide, tall, long, colour } of ctx.farContainers ?? []) {
