@@ -27,7 +27,7 @@ The plan would allow two more storeys on it; nothing of that shows on the roof i
 - Balconies only on the northern half of the south-west side, small and single.
 - Roof paler and bluer. Passage and parking bays are there; the hill in the yard is a smooth lawn with a few small spots of rock, no flagpole.
 - **A dark red slab, 2 x 4 m and 12 m high, stands in the play yard (-2039,1641)**: a shed that got the height of a house (`h` 121 in the data). In 2025 only low sheds stand there (air).
-- The hill south of the ring is smooth brown-green grass with single trees; no belt of trees along the wall, hardly any rock on top.
+- The hill south of the ring is smooth brown-green grass with single trees and hardly any rock on top; the trees along the south-east end are there, but looser than the real belt.
 
 Right already: the three angled blocks to the north on Harisgatan and Oljekvarnsgatan, ochre brick with blue balconies under dark roofs.
 Changed since the photos: the two garage buildings on Stenklevsgatan and Kolumbusgatan are gone, and new houses stand there, (-1995,1510), (-1983,1560) and (-1965,1575), under green and pale roofs (air); no photo of their fronts found.

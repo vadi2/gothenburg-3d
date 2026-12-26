@@ -327,7 +327,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Jättesten's centre | -3657,-1203; -3676,-1291; -3650,-1204; -3617,-1221 | Boiler house and shops hipped and plain, garages missing; slabs with wall and stairwell colours exchanged | jattesten-centre |
 | Preschools on Almquistgatan | -3712,-1478 | Shape right; hedge and wood missing | jattesten-centre |
 | Kvillebäcken and Backaplan | -735,-1230, 170 m up; -715,-1597; -800,-1870 | Halls right; tower of 16 floors missing, the creek front all pale; no milestone, sign tower 5 m too low | backaplan |
-| Borgen on Godhemsberget | -2060,1880, 175 m up; -2085,1552 | A floor too few, red brick in the yard for yellow, half the balconies missing, a tall red slab in the play yard | godhemsberget |
+| Borgen on Godhemsberget | -2060,1880, 175 m up; -2085,1552 | A floor too few, red brick in the yard for yellow, most of the balconies missing, a tall red slab in the play yard | godhemsberget |
 | Linnégatan 64 to 66 | -856,1714 | A pale brown brick slab with a flat roof for orange brick with tall red gables | linnegatan |
 | Linnégatan 40 | -893,1338 | Green onion and brown brick for a black spire and pale brick | linnegatan |
 | Bäckebron from the square | -868,1824 | Corner front with piers and raised wall, balconies missing | linnegatan |
