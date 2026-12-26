@@ -33,8 +33,6 @@ const WHITE = '#dcdedd', PALE = '#cfccc2', SKY = '#4a8fb0', GREEN = '#3f7f5e', R
 const trailer = (x, z, turn, colour, long) => [[x, z, long * 0.72, 2, 1.15, turn, '#2f3133', 0], [x, z, long, 2.55, 2.75, turn, colour, 1.15]];
 const container = (x, z, turn, colour, long) => [x, z, long, 2.45, 2.6, turn, colour, 0];
 const stack = (x, z, turn, colour, long, wide, tall) => [x, z, long, wide, tall, turn, colour, 0];
-/** A lift or a small digger of the machine hire, folded up: a chassis and a cage. */
-const machine = (x, z, turn, colour) => [[x, z, 2.6, 1.6, 1, turn, '#3a3c3e', 0], [x, z, 2.2, 1.3, 1.1, turn, colour, 1]];
 /** As BLOCKS in backa-works.js: x, z, length, width, height, turn, colour, and what it floats at, which stops no bike. All read off the photo; heights are guesses. */
 export const BLOCKS = [
   ...[
@@ -70,6 +68,4 @@ export const BLOCKS = [
     [1545, -4753.7, -8, WOOD, 9, 3, 1.4], [1523.3, -4731.3, 82, WOOD, 12, 4, 1.6], [1576.7, -5086.3, -3, WOOD, 20, 3, 1.6], [1621.7, -4643.7, 80, STEEL, 12, 5, 1.6], [1780, -5124.7, 50, DARK, 11, 2.4, 1.2], [1783.7, -5125.7, 50, DARK, 11, 2.4, 1.2],
     [1787.3, -5126.7, 50, DARK, 11, 2.4, 1.2], [1791, -5127.7, 50, DARK, 11, 2.4, 1.2], [1992.7, -4633.7, 80, WOOD, 14, 9, 1.8],
   ].map((s) => stack(...s)),
-  ...[
-  ].flatMap((m) => machine(...m)),
 ];

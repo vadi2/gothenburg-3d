@@ -392,7 +392,7 @@ const DISTRICTS = [
   pavelundWest,
   onnered,
   exportgatanNorth, // before exportgatan, which gives the rest there a look
-  exportgatan, // likewise
+  exportgatan, // before westernVillas
   selma, // likewise
   ballskar, // before the next, which gives every row a look
   westernVillas, // likewise, and before grimmeredAnnexes

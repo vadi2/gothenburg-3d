@@ -1,7 +1,5 @@
 export const BUILT = [[1000, -5152, 1440, -4440]], HEDGED = BUILT;
 
-/** The parking decks, as in backa-top.js. */
-
 /** As ROWS in backa-works.js: middle of the first and of the last bay, how many, which way the cars stand, how many of a hundred bays are taken. */
 export const ROWS = [
   // Backadalen: by the deck in the west, and along the garages in the east

@@ -3,14 +3,14 @@
 x 1000 to 1440, z -5152 to -4440, between the square (T72's) and the motorway. Built by T74 in place of the plain boxes of the horizon.
 
 ## Measured
-- Outlines, eaves and roofs: the city's base map and height model, by `pipeline/western_villas.py`. Three pieces were read off the photo (`more` in `pipeline/far/selma.json`): the end of a slab (1136, -4928), the house with the green roofs (1129, -4500) and a white canopy (1316, -4614).
+- Outlines and eaves: the city's base map and height model, by `pipeline/western_villas.py`. Three pieces were read off the photo (`more` in `pipeline/far/selma.json`): a slab (1136, -4928), whose outline in the survey was crossed, the house with the green roofs (1129, -4500) and a white canopy (1316, -4614).
 - Colours of the roofs, solar cells, car parks and how full they are, the cars on the decks: the city's aerial photo of 2025.
 
 ## What the photo shows
-- **North:** long slabs in pairs with balconies towards the west and south-west, low houses with flat roofs round playgrounds with sand, laundries between them, some slabs under scaffolding that spring. A pitch and a tennis court; a deck for cars in the north-west, another one, half dug in, below the wooded hill.
-- **The middle:** four slabs side by side, the home for the old under pale green sheet, the school with its long hall, and the white tent for sport, 50 by 30 m, with a pitch before it.
-- **By the main street:** the culture hall under brown roofs with solar cells, round a high yard; two white houses round gardens, their roofs pale blue sheet; brown offices, and a house with green roofs on a wooded hill.
-- **By the motorway:** a tall office, a deck for cars of 77 by 34 m, a second one further south, garages in long rows.
+- **North:** long slabs in pairs with balconies or gardens on the side of the park, the meadow or the lane, low houses with flat roofs round playgrounds with sand, laundries between them, some slabs under scaffolding that spring. A pitch and a tennis court; a deck for cars in the north-west, another one, half dug in, below the wooded hill.
+- **The middle:** three slabs side by side, the home for the old under pale green sheet, the school with its long hall, and the white tent for sport, 50 by 30 m, with a pitch before it.
+- **By the main street:** a block under brown roofs with solar cells, round a high yard; two white houses round gardens, their roofs pale blue sheet; brown offices, and a house with green roofs on a wooded hill.
+- **By the motorway:** a tall office, a deck for cars of 79 by 34 m, a second one further south, garages in long rows.
 
 ## Guesses
-All walls: no photo of them was at hand that could be used. Doors, windows and the balconies' colours. What stands on the playgrounds. Heights of the decks' floors above the ground are the eaves of the height model.
+All walls: no photo of them was at hand that could be used. Doors, windows and the balconies' colours. What stands on the playgrounds. Heights of the decks' floors above the ground are the eaves of the height model, but for the one in the north-west, which it has too low to tell: 2.4 m.
