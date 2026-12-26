@@ -58,7 +58,7 @@ export const YELLOW = '#e3d9ae', GREEN = '#b3bcae';
 
 // Middle of each house (x east, z south, metres) and its look
 /** A porch before two homes of a row on Lemmingsgatan's lanes: a door for each, and windows between. That it is shared is seen from above, what its front looks like is a guess. */
-const PORCH = wooden(FRANTORP[0], { terrace: { unit: 12, white: TRIM, fronts: [{ to: turned([1, 0], (LANES.East * Math.PI) / 180), parts: [{ door: '#7a5238', u: 1.6, w: 0.95, glass: 1 }, pane(2, 3.6, 1.6, [1.2, 2.3]), pane(2, 6.8, 1.6, [1.2, 2.3]), { door: '#7a5238', u: 9.6, w: 0.95, glass: 1 }] }] } });
+const PORCH = wooden(FRANTORP[0], { blind: 1, terrace: { unit: 12, white: TRIM, fronts: [{ to: turned([1, 0], (LANES.East * Math.PI) / 180), parts: [{ door: '#7a5238', u: 1.6, w: 0.95, glass: 1 }, pane(2, 3.6, 1.6, [1.2, 2.3]), pane(2, 6.8, 1.6, [1.2, 2.3]), { door: '#7a5238', u: 9.6, w: 0.95, glass: 1 }] }] } });
 
 const { LOOKS: OWN, named: HOUSES } = nameLooks('utbyHill', [
   [5520.85, -3479.25, PORCH],
