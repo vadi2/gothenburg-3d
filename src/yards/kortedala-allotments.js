@@ -37,6 +37,7 @@ export const GARDEN_ROWS = [[4203.4, -4592.2, 4203.4, -4589.2, 2, 0, 100], [4182
 const BED = [1.5, 0.65]; // m, half its length and width: crop-models.js
 const luckOf = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 const EXTRAS = [['greenhouse', 0.28], ['shed', 0.2], ['collars', 0.25], ['table', 0.15]]; // one of them, or none, at the end of a plot
+const SHIFT = 1.1; // m the collars, 3.3 m long, may stand from the middle: beside the compost and the barrel
 const gravel = GARDEN_GRAVEL.map((ring) => Float64Array.from(ring.flat()));
 
 /** Puts the beds and what stands beside them into the lists of gardens.js. `far` tells it that they stand beyond the city's own terrain. Returns the ground of the plots, for plotGround. */
@@ -51,7 +52,8 @@ export function placeFarAllotments(things) {
       let pick = luckOf(x, z, 4), from = -half; // what stands at the western end takes its 3 m, and the beds begin beside it
       const extra = half > 3.4 && EXTRAS.find(([, share]) => (pick -= share) < 0)?.[0];
       if (extra) {
-        put(extra, from + 1.3, luckOf(x, z, 5) * 3 - 1.5, extra === 'shed' ? -Math.PI / 2 : extra === 'collars' ? Math.PI / 2 : 0);
+        const aside = luckOf(x, z, 5) * 3 - 1.5;
+        put(extra, from + 1.3, extra === 'collars' ? Math.max(-SHIFT, Math.min(SHIFT, aside)) : aside, extra === 'shed' ? -Math.PI / 2 : extra === 'collars' ? Math.PI / 2 : 0);
         if (luckOf(x, z, 6) < 0.6) put('compost', from + 0.8, DEEP / 2 - 0.8);
         if (luckOf(x, z, 7) < 0.6) put('barrel', from + 0.6, 0.6 - DEEP / 2);
         from += 2.9;
