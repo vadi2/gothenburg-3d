@@ -2,6 +2,7 @@
 
 Usage: python3 -I pipeline/far_streets.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
 build_outskirts.py also adds them when it makes the whole file again, but without clear() below: some then run through houses and parked cars. That run takes the radar heights and moves hedges and trees everywhere; this leaves all else as it is.
+Afterwards run far_hedges.py, for no real hedge stands in a street, and then far_lanes.py and far_trees.py.
 Running it twice changes nothing. Under the new lines the ground map no longer counts road, or a grey blur would lie beside them.
 """
 import gzip, json, pathlib, subprocess, sys
@@ -22,6 +23,8 @@ LEAST = 6.0  # m: shorter rests are left out
 ON_FOOT = {"path", "walk"}
 NARROW = {*ON_FOOT, "service"}  # these keep their whole width clear of a house; a street that has one close by goes on
 ROOM = 0.3   # m between a street and a house
+BESIDE = 4.0     # m from a walk traced off the photo: the same one
+CROSSING = 15.0  # m: what lies on such a walk for less only crosses it
 YARDS = {"service", "residential", "living_street"}  # that is what the map calls the lanes of car parks
 
 
@@ -74,20 +77,25 @@ def main(raw, data):
     walls = shapely.STRtree([shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10).buffer(0) for name in ("far-houses", "buildings")
                              for b in json.loads((data / f"{name}.json").read_text())["buildings"]])
 
-    bays = shapely.STRtree(shapely.linestrings(np.reshape(json.loads(subprocess.run(["node", "pipeline/far_bays.mjs"], capture_output=True, text=True, check=True).stdout), (-1, 2, 2))))
+    traced = json.loads(subprocess.run(["node", "pipeline/far_bays.mjs"], capture_output=True, text=True, check=True).stdout)
+    bays = shapely.STRtree(shapely.linestrings(np.reshape(traced["bays"], (-1, 2, 2))))
+    ways = shapely.union_all([shapely.Polygon(np.reshape(ring, (-1, 2))).buffer(0) for ring in traced["ways"]])
+    beside = {on: ways.buffer(BESIDE if on else 0) for on in (True, False)}
 
     # far-yards.js lays these paths, as surveyed
     graves = shapely.union_all([shapely.Polygon(np.reshape(ring, (-1, 2)) / 10).buffer(0) for place in json.loads((data / "far-cemeteries.json").read_text())["places"] for ring in place["land"]])
 
     def clear(line, name):
-        """The line without what lies in a cemetery or a house, and one of YARDS without what lies across the bays that someone traced off the photo: there the map's aisles are metres off."""
+        """The line without what lies in a cemetery or a house or runs along a walk or lane traced off the photo, and one of YARDS without what lies across the bays that someone traced off the photo: there the map's aisles are metres off."""
         half, line = STREETS[name] / 2, line.difference(graves)
+        along = [g for g in shapely.get_parts(line.intersection(beside[name in ON_FOOT])) if g.length > CROSSING]
+        line = line.difference(shapely.union_all(along).buffer(0.1))
         for things, room in ((walls, half + ROOM if name in NARROW else 0), *([(bays, half)] if name in YARDS else [])):
             line = line.difference(shapely.union_all(things.geometries[things.query(line, "dwithin", room)]).buffer(room))
         return line
 
     lines = [(k, bridge, part) for k, bridge, line in streets(roads, shapely.Polygon(), LIVED)[0] if names[k] not in ("motorway", "trunk")
-             for part in shapely.get_parts(clear(line.difference(there[names[k] in ON_FOOT]), names[k])) if part.length >= LEAST]
+             for part in shapely.get_parts(clear(line, names[k]).difference(there[names[k] in ON_FOOT])) if part.length >= LEAST]
     for k, bridge, line in lines:
         q = grid(line)
         pieces += [(k | bridge << 4, q[i:i + 255]) for i in range(0, max(len(q) - 1, 1), 254)]

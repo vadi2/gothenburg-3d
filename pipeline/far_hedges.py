@@ -18,6 +18,7 @@ from plot_edges import cut, once, outskirts
 BOXES = [(-6050, -6750, -5008, -2400), (-5008, -6750, -4450, -5168)]  # m east and north: west, south, east, north; the ground is drawn as far as z 6752
 UNIT = 0.5  # m
 SHORTEST = 2  # m
+WALK = 1.2  # m from the middle of a path to its edge, as drawn: many a hedge stands right beside one
 
 
 def main(raw="data-raw", out="public/data"):
@@ -26,7 +27,7 @@ def main(raw="data-raw", out="public/data"):
     land = shapely.union_all([shapely.box(*b) for b in BOXES] + [shapely.box(x0, -z1, x1, -z0) for p in places for x0, z0, x1, z1 in p["boxes"]])
     lines = [g.simplify(0.2) for g in surveyed(raw) if g.intersects(land)]
     houses = [shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for name in ("buildings", "far-houses") for b in json.loads((out / f"{name}.json").read_text())["buildings"]]
-    in_the_way = shapely.union_all([g for g in houses if g.intersects(land)]).buffer(0.4) | outskirts(out, land)
+    in_the_way = shapely.union_all([g for g in houses if g.intersects(land)]).buffer(0.4) | outskirts(out, land, WALK)
     rows = []
     for g in sorted(once(cut(cut(lines, land, True), in_the_way, False), 0.8), key=lambda g: g.coords[0]):
         at = np.round(np.array(g.coords)[:, :2] * [1, -1] / UNIT).astype(int)

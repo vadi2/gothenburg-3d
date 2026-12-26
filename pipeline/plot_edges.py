@@ -293,12 +293,12 @@ def lived_in(out, land, kinds):
     return [g for g in grounds if g.intersects(land)]
 
 
-def outskirts(out, land):
-    """Streets that outskirts.js draws, which lie a metre or two beside the real ones here and there, and the middle of the parking bays beside them."""
+def outskirts(out, land, path=2.5):
+    """Streets that outskirts.js draws, which lie a metre or two beside the real ones here and there, and the middle of the parking bays beside them. path: m to either side of a path's middle."""
     from garden_paving import ribbons  # here, for it needs more than the rest of this script
     rows = json.loads((out / "bays.json").read_text())["rows"]
     bays = [shapely.LineString(np.reshape(r[:4], (-1, 2)) / 10).buffer(BAY) for r in rows]
-    return shapely.union_all([g for g in ribbons(out) + bays if g.intersects(land)])
+    return shapely.union_all([g for g in ribbons(out, path) + bays if g.intersects(land)])
 
 
 def drawn_inner(out, land):
