@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/pitches.py data-raw public/data
 Needs what beyond_edge_green.py needs, and reads the same file, which reaches a little beyond the edge of the map. The landuse layer has the same outlines, but only says "pitch".
 
 Each is [x, y, half length, half width (dm, x east and y north), angle of the long side (degrees from east to north), sport, surface],
-and for one that is not a rectangle its outline as an eighth item. A ninth is its height above the ground in dm, where it lies on a yard of asphalt.
+and for one that is not a rectangle its outline as an eighth item. A ninth is its height above the ground in dm, where it lies on a yard of asphalt or, from far_pitches.py, beyond the city's streets.
 """
 import json, math, pathlib, sys
 from shapely import make_valid, union_all, wkb
