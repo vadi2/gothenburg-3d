@@ -29,7 +29,7 @@ const place = (x, z) => [x - O[0], z - O[1]];
 export default [
   { name: 'Haga Nygata/Sprängkullsgatan, south corner', at: [-376, 1006], origin: O, heading: 0, door: place(-369.4, 996), build: corner, fine: true },
   { name: 'Haga Nygata, south side by Husargatan', at: [-404, 997], origin: O, heading: 0, door: place(-393, 991.8), build: (p, f, drop) => { middle(p, f, drop); west(p, f, drop); },
-    shops: [counter(round(MIDDLE)[8], [13.6], 10.5, 3.45, 11.9), counter(round(WEST)[9], [17.5, 20], 14.9, 2.65, 9.1)] },
+    shops: [counter(round(MIDDLE)[8], [13.6], 10.5, 3.45, 11.9), counter(round(WEST)[9], [17.5, 20], 14.9, 2.65, 9.1, false, onLedge(3.15))] },
 ];
 
 /** Walls: stone foot, brick with pale joints up to `band`, level boards above; plain boards on the yard walls. */
@@ -72,11 +72,17 @@ const chimneys = (f, list) => { for (const [x, z, y0, y1, w, d] of list) f.chimn
 /** Shop door with its steps. */
 export const way = (p, F, t, w, top) => { (F.gaps ??= []).push([t, w + 0.3]); F.keep(t - w / 2 - 0.35, t + w / 2 + 0.35, -9, top + 0.1); door(p, F, t, w, top, { frame: F.trim, fw: 0.14, out: 0.05, glass: OAK, bar: SASH }); };
 
-/** One shop for `shops` in the list of houses: wall `e`, the distances `ts` of its windows, `door` = that of its door, top of the windows, eaves. `bare` = the model has awnings of its own. */
-export function counter(e, ts, door, head, eave, bare = false) {
+/**
+ * One shop for `shops` in the list of houses: wall `e`, the distances `ts` of its windows, `door` = that of its door, top of the windows, eaves. `bare` = the model has awnings of its own.
+ * `name` = where the name board hangs if there is no room between the door and what stands out above it: { y: its middle, out: how far from the wall, t: along the wall, else over the door }.
+ */
+export function counter(e, ts, door, head, eave, bare = false, name = null) {
   const all = [...ts, door], m = (Math.min(...all) + Math.max(...all)) / 2;
-  return { at: at(e, m), out: e.n, w: Math.max(...all) - Math.min(...all) + 1.5, door: door - m, head, eave, axes: bare ? [] : ts.map((t) => t - m) };
+  return { at: at(e, m), out: e.n, w: Math.max(...all) - Math.min(...all) + 1.5, door: door - m, head, eave, axes: bare ? [] : ts.map((t) => t - m), name: name && { up: name.y - head, out: name.out, u: (name.t ?? door) - m } };
 }
+
+/** A name board before the ledge that `walls` puts round a house at the height `band`. */
+export function onLedge(band) { return { y: band + 0.085, out: 0.18 }; }
 
 /** The map's footway into the yard: `passages.js` cuts a gateway here, so the ground floor has no window, joint or foot at it. */
 export const gateway = (F, t) => { (F.gaps ??= []).push([t, 2.5]); F.keep(t - 1.25, t + 1.25, -9, 3.05); };

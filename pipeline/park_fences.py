@@ -1,10 +1,11 @@
 """The fences round sports pitches and in parks, from the City of Gothenburg's survey (T46). src/features/cemetery-walls.js draws them.
 
 Usage: python3 -I pipeline/park_fences.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely, tifffile)
+       python3 -I pipeline/park_fences.py --made [DATA_DIR]        only what the fences are made of (MADE), in the file as it is
 Source: Baskarta SHP (lines "Staket"), Göteborgs Stad, CC0, no account needed. It says where a fence stands, not how high it is, what it is
-made of or where its gates are. All are drawn as mesh; how high goes by what they stand beside (CAGE, FIELD, LOW: usual heights), and a pitch
+made of or where its gates are. All are drawn as mesh but those in MADE; how high goes by what they stand beside (CAGE, FIELD, LOW: usual heights), and a pitch
 or dog park that is fenced all the way round gets a gate on the side of the nearest street or path. Not in it: what other scripts fence already (NOT_HERE),
-and the fences that plot_edges.py has. Run it after cemetery_walls.py, plot_edges.py, pitches.py and painted_court.py. Writes park-fences.json: fences [{h: height, p: [x, y, ...]}], all in decimetres.
+and the fences that plot_edges.py has. Run it after cemetery_walls.py, plot_edges.py, pitches.py and painted_court.py, and park_walls.py after it. Writes park-fences.json: fences [{h: height, p: [x, y, ...], f: 'railing' or 'slats'}], all in decimetres.
 """
 import json, pathlib, sys
 
@@ -28,6 +29,13 @@ TWICE = 0.8                         # m: the survey has some fences twice
 TRAM = 2.2                          # m from the middle of a track
 INSIDE = 1.0                        # m inside the lines of a pitch: the game has one court where there may be two with a fence between
 GATE, NEAR = 2.0, 60                # m: how wide, and how far round a pitch is looked at
+# What photos or a description show, T42: the kind, m high, and [x, y] of one corner of each fence. docs/reference/iron-fences.md
+MADE = [
+    ("railing", 1.0, [(-124, -1195.7), (-113.9, -1272.6), (-130.5, -1189.5), (-109.1, -1277.9)]),  # along the path through Fogelbergsparken
+    ("railing", 1.5, [(-276.8, 47), (-267.3, 42), (-248.8, 16.2), (-224, 24)]),                     # round Kronhusparken
+    ("railing", 2.0, [(476.5, -12.6), (499, -4.5), (591.5, 0.5), (611, 0.2), (621, -2.6), (634, -12.9)]),  # Trädgårdsföreningen, towards Slussgatan
+    ("slats", 2.0, [(635, -13.8), (377.6, -458.7), (452.8, -396), (589.7, -273), (338.8, -423.1), (340, -424.3)]),  # and towards the avenues
+]
 BIKE = 0.5                          # m from a net to the middle of a bike that gets past with ease; the game needs 0.33
 
 
@@ -94,7 +102,22 @@ def gates(courts, fences, houses, ways):
     return found
 
 
+def made(rows):
+    """Says of the fences in MADE what they are made of and how high they are."""
+    for f in rows:
+        corners = np.reshape(f["p"], (-1, 2)) / 10
+        for kind, high, places in MADE:
+            if any(np.hypot(*(corners - p).T).min() < 1.2 for p in places):
+                f["h"], f["f"] = round(high * 10), kind
+    return rows
+
+
 def main(raw="data-raw", out="public/data"):
+    if raw == "--made":
+        path = pathlib.Path(out) / "park-fences.json"
+        rows = made(json.loads(path.read_text())["fences"])
+        path.write_text(json.dumps({"fences": rows}, separators=(",", ":")))
+        return print([(f["f"], f["h"], [v // 10 for v in f["p"][:2] + f["p"][-2:]]) for f in rows if "f" in f])
     raw, out = pathlib.Path(raw), pathlib.Path(out)
     layer = lambda name: json.loads((out / f"{name}.json").read_text())
     land = [(l["c"], outline(l["r"])) for l in layer("landuse")["landuse"]]
@@ -130,7 +153,7 @@ def main(raw="data-raw", out="public/data"):
         fences = [(h, q) for h, g in fences for q in shapely.get_parts(g.difference(gap)) if q.length > 0.3]
     rows = [{"h": round(h * 10), "p": dm(thin(level(g))[:, :2])} for h, g in fences]
     path = out / "park-fences.json"
-    path.write_text(json.dumps({"fences": sorted(rows, key=lambda f: f["p"])}, separators=(",", ":")))
+    path.write_text(json.dumps({"fences": sorted(made(rows), key=lambda f: f["p"])}, separators=(",", ":")))
     for h in (CAGE, FIELD, LOW):
         print(f"{h} m high: {sum(g.length for k, g in fences if k == h) / 1e3:.1f} km")
     print(f"{len(rows)} fences, {len(openings)} gates, {path.stat().st_size / 1e3:.0f} kB")

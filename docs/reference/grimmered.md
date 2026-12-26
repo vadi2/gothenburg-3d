@@ -119,11 +119,11 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
   no garages or sheds are read off the photo of 2025, one by one. It shows too little of their walls: the colours are by chance, in the shares of the table above. Seven rows are cut where their outline steps (`pipeline/blocks/grimmered_west.py`),
   each piece with eaves of its own; how many homes a piece has, and with that its dormers, is a guess by its length.
 - **Terraces**, x -4119 to -3999, z 3640 to 3780: 48 homes, each a rectangle of its own a step from the next (`pipeline/blocks/grimmered_terraces.py`), after the party walls in the photo of 2025, with eaves measured for 26; the survey lacks the three rows from -4117,3733, -4052,3694 and -3983,3755, whose 22 homes have the height of the others, 3.9 to 4.1 m: a guess. Each has a flue and a
-  roof light, two have panels (`grimmered-terraces.js`). The low buildings before the south-eastern row are garages with a terrace on the roof: cars stand before them. Between the two long garages it is asphalt, and in the court north of them lies a playground on sand
+  roof light, two have panels (`grimmered-terraces.js`). The low buildings before the south-eastern row are garages with a terrace on the roof, behind a parapet with a dark rim that throws its shadow on the floor: cars stand before them (`grimmered-gates.js`; the parapet's height of 1 m, brick walls and the gates are a guess). Between the two long garages it is asphalt, and in the court north of them lies a playground on sand
   (`pipeline/asphalt_yards.py`, `grimmered_grounds.py`). The walls are a guess.
   Behind the homes lie patios inside the city's surveyed walls and screens (`TERRACES` in `grimmered_grounds.py`), traced off the photo of 2025; what they are made of is a guess. Two sheds of the map, at -4018,3669 and -4029,3728,
   are not in the photo and are gone. **Left:** some 15 parked cars, where the game has three.
-- **Atrium houses**, x -3860 to -3764, z 3826 to 3885: three groups, each of two garages by the street and three homes in the shape of a T behind each other (`pipeline/blocks/grimmered_yards.py`), eaves measured. In each yard a terrace, traced off the photo; what it is made of is a guess.
+- **Atrium houses**, x -3860 to -3764, z 3826 to 3885: three groups, each of two garages by the street and three homes in the shape of a T behind each other (`pipeline/blocks/grimmered_yards.py`), eaves measured. In each yard a terrace, traced off the photo; what it is made of is a guess. The gates of the garages face the paved yard between the two, for nothing else is paved beside them; that they are of brick is a guess (`grimmered-gates.js`).
 - **Fourth brick row**, -3493,3677: on the west slope a wide dormer for each of its seven homes and a white balcony before it, as on the three rows by the wood, and one field of solar panels on the east slope, all placed after the photo of 2025; eight low stores along its east side; their height, 2.4 m, is a guess.
 - **Villas made of parts** (`pipeline/blocks/grimmered_parts.py`): -4080,4432 with tiles over the middle only; -4074,4137, -3596,4202 and -4020,3813 with low flat parts that the map lacks. How high the low parts are is a guess.
 - **Outlines that were wrong** (`pipeline/blocks/grimmered_edge.py`), now from the city's survey: two villas in one at -4049,3922; a flat part at -3709,4305 and -3898,4169; a west wing that was missing at -4157,3569 and
@@ -147,6 +147,7 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
   forecourt of the house at -4465, 2860 are traced off the photo.
 - **The works and the homes beside them** (row 70-12; `pipeline/grimmered-works.json`, `districts/grimmered-works.js` and `districts/grimmered-corner.js`), x -4480 to -4000, z 4690 to 5080: 100 roofs, made in the same way. Two of the
   works are cut into their wings along the seams in the photo. How steep the low roofs of the halls are, their walls, windows and gates are a guess. The yards, the lanes between the homes and the preschool's yard are traced off the photo.
+- **Their cars, and those between the garages at x -4370 to -4330, z 3995 to 4050** (`src/features/grimmered-yard-cars.js`, T70, 26 December): rows, places and how full they are off the photo of 2025. The bays have no lines. Left: the inner yard of the grey works, full of cars at odd angles.
 - **The works south of those, to the roundabout** (T70, 25 December; `pipeline/grimmered-south-works.json` and `grimmered-far-south.json`, `districts/grimmered-south-works.js`), x -4330 to -4000, z 5030 to 5480: 56 roofs. Outlines are the
   survey's, and eaves too but for three sheds; four more roofs are traced off the photo of 2025. The heights of those seven are a guess. The photo leans to the north, so it shows the northern walls: dark red, pale blue, white with bands of windows, dark grey. The other walls and all gates are a guess.
   **The height grid of the city ends at z 5168.** South of it a house goes into `far-houses.json` (`python3 -I pipeline/far_houses.py data-raw public/data lists`) and asphalt into `far-yards-grimmered.js`, which `grimmered_grounds.py` writes; bays,
@@ -177,7 +178,7 @@ List `pipeline/grimmered-flats.json`, looks `src/buildings/districts/grimmered-f
 - **Measured:** outlines and eaves of the seven blocks and the heights of the decks (the city's height data); the ridges run where the photo of 2025 shows them. The outline of the winding house was in five pieces in the survey: they are put together, everywhere 12.9 m deep.
 - **Guldringen, known** (city museum, Moderna Göteborg, page 368): three storeys, open galleries towards the yards with winding stairs outside, a balcony along the whole other side, felt on the roofs, walls of aluminium and wooden panel. The stairs stand where the photo shows them.
   Yellow panels, white fronts and mauve screens at the ground floor are read off the museum's two photos; that every house has the same colours is a guess.
-- **The winding house and its neighbour, a guess:** cream walls, three storeys (from the 8.8 m to the eaves), where the balconies and doors are. No text about them was found.
+- **The winding house and its neighbour, seen** in a photo of the Freja school from the air: three storeys of yellow brick on a pale foot, hipped roofs of brown tiles, balconies with red fronts in pairs, stairs with a dark strip of glass over the door. **A guess:** where each balcony and door is. No text about them was found.
 - **The ground of the game** is 2 to 4 m too high under the southern ends of these two and of the eastern deck (-4277,5692: 25 m; -4381,5777: 25 m; -4192,5665: 24 m), where the height data has 21 to 22 m. So their floors are set by hand in the list: the two houses' on the level part, the deck's so high that its cars clear the hill. Once the ground is right, take `floor` and `exact` out, and `floor` in `far-yards-flats.js`.
 - **Yards:** asphalt, sand, the ball court, the bays and the motorhomes are traced. How many bays had a car is counted, which ones is a guess, and so are most of the play things. Missing: about 40 trees on the square north of the ball court, its fence, and the hedges.
 
@@ -198,6 +199,17 @@ List `pipeline/grimmered-dealer.json`, looks `src/buildings/districts/grimmered-
 - **Seen in the aerial photo of 2025:** colours of the roofs, the two pyramids of glass, asphalt, bays, how full each row is, skips, containers and the hedge between the car parks.
 - **A guess:** all walls, windows and gates, how steep the roofs are, that the dealer has no large panes. No name of a firm is used.
 - **Left out:** the skylights across the ridge of the black hall, the ramp in the south-east, flagpoles, fences.
+
+## The Freja school, S:t Gabriel's church and the houses round them, x -4522 to -4300, z 5700 to 6115 (T70, 25 December)
+26 houses. List `pipeline/grimmered-school.json`, looks `src/buildings/districts/grimmered-school.js`, ground `src/yards/far-yards-school.js`.
+
+- **Measured:** outlines and eaves (the city's height data).
+- **The school, known** ([Tengbom](https://en.tengbom.se/?p=33078)): a competition the city held in 2014; three hexagons round a glazed entrance. **Seen** in photos from the air: the largest has a foot of brick, boards in orange and a top floor of yellow boards set back behind a strip of sedum;
+  the two others are of brown brick under sedum, one with the sports hall's white box, one with a box for the plant; solar panels as on the aerial photo of 2025. The roofs of the two boxes are flat here, though that of the sports hall falls 3 m to one side.
+- **The church, seen** in the same photos and the aerial photo: white, stepped gables at both ends, in the western one an orange-brown door, an arched window, two round ones (square here) and a small one, blank sides with three tall panes each, a square tower with a lantern and a dome, a second dome over the altar, a round end, a grey sheet roof with three boxes a side. The door is one floor up, at the top of a stair: the ground falls there. The heights of tower and domes are a guess, and so are the walls of its hall.
+- **Seen in the aerial photo of 2025:** asphalt, slabs, pitches, ball court, bays and how full they are.
+- **A guess:** the walls of the long house (-4474,5898), of Johannesgården (-4396,6081) and its neighbour, of the villas and sheds; the height of the fence.
+- **Not there yet:** the street past the school and the church, which is missing among the streets.
 
 ## Three villas that were wrong
 -3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a dark roof with a lower, flat part at the back; -3633,3209: orange and pink-red slopes in stepped parts.

@@ -3,6 +3,7 @@
 Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: public/data krokslatt-sheds.json; twice changes nothing)
        python3 -I pipeline/krokslatt_sheds.py public/data skar-sheds.json   (Skår and Kallebäck, docs/reference/skar.md)
        python3 -I pipeline/krokslatt_sheds.py public/data krokslatt-north-sheds.json   (by the river and Eklandagatan, docs/reference/krokslatt-north.md)
+       ... krokslatt-survey.json   (small houses in southern Krokslätt that the base map has, docs/reference/krokslatt-survey.md)
        ... krokslatt-north-canopies.json   (open roofs on posts there, same page)
        ... krokslatt-north-porch-roofs.json   (tall roofs over the doors of Olofshöjd, same page)
        python3 -I pipeline/krokslatt_sheds.py public/data south-edge.json   (beyond the map's edge in Mölndal, docs/reference/south-edge.md)
@@ -12,6 +13,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... hagen-west.json   (Hagen west of that, after grimmered-villas.json, whose five rows of terraces it replaces; docs/reference/hagen.md)
        ... hagen-church.json   (Hagen's hill, church and school, docs/reference/hagen.md)
        ... nya-varvet.json   (the old naval station and the villas round it, docs/reference/nya-varvet.md)
+       ... nya-varvet-east.json   (the middle of Långa längan and its eastern wing, same page)
        ... bracke-villas.json   (Bräcke beyond the old western edge of the map, docs/reference/bracke-villas.md)
        ... pavelund.json   (Påvelund by the edge of the map, docs/reference/pavelund.md)
        ... hagen-edge.json   (the last of Hagen before the height grid ends, docs/reference/hagen.md)
@@ -23,9 +25,11 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... bifrost.json   (Bifrost in Mölndal beyond the southern edge, docs/reference/bifrost.md)
        ... gruvgatan.json   (Gruvgatan in Högsbo beyond the southern edge, docs/reference/gruvgatan.md)
        ... slatta-damm-sheds.json   (docs/reference/slatta-damm.md)
-       ... molndal-edge-south.json   (east of the river at the southern end of the same ground, same page)
+       ... gamlestaden-lunden-sheds.json   (Stampen, Olskroken, Gamlestaden, Bagaregården and Lunden, docs/reference/bagaregarden.md)
        ... molndal-edge-sheds.json   (between Krokslätt and the motorway's far side, docs/reference/molndal-edge.md)
+       ... molndal-edge-south.json   (east of the river at the southern end of the same ground, same page)
        ... lackareback.json   (beyond the map's corner in Mölndal, docs/reference/lackareback.md)
+       ... biskopsgarden-west.json   (Biskopsgården west of x -4500, docs/reference/biskopsgarden.md)
        ... rya.json, rya-works.json, rya-sewage.json, rya-tanks.json   (Rya beyond the western edge, docs/reference/rya.md)
        ... brunnsbo-hills.json   (behind Brunnsbo, after beyond_edge.py ... brunnsbohills, docs/reference/brunnsbo.md)
        ... brunnsbo-north.json   (north of these, after beyond_edge.py ... brunnsbonorth)
@@ -48,7 +52,8 @@ from roof_colours import middle_m
 
 
 def shape(b):
-    return shapely.make_valid(shapely.Polygon(np.array(b["r"][0]).reshape(-1, 2)))
+    walls, *yards = (np.array(ring).reshape(-1, 2) for ring in b["r"])
+    return shapely.make_valid(shapely.Polygon(walls, yards))  # a shed in a yard is not inside the house
 
 
 def shift_houses(houses, roofs, moved):

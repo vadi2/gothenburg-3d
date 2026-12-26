@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 
 const WORTH = 16; // children left out that make lists of its own worthwhile
+const STEP = 3000; // children sorted anew in one frame by renew(), about 2 ms
 
 const standsStill = (o) => o.layers.mask === 0 && o.children.length === 0 && !o.matrixAutoUpdate;
 // This hides the children as well. Its matrix has to be right again only when it is shown. Not for groups, nor for people:
@@ -23,12 +24,17 @@ export function isIn(scene, o) {
 export function skipHidden(scene) {
   // parent -> {
   //   move, seen, cast: children to visit for their matrix, for the picture, for the shadows; null: all of them
+  //   casts: does anything in it cast a shadow
   //   off: those in none of these that may be shown at any time, dirty: to be sorted again, whole: every matrix has to be looked at
   //   full: `children`, while a frame is drawn, world: the matrix that the children know }
   const groups = new Map();
   const inside = (o) => groups.get(o)?.full ?? o.children;
   const empty = (o) => o.isMesh && o.layers.mask === 0 && inside(o).every(empty);
-  const casts = (o) => (o.castShadow && o.layers.mask !== 0) || inside(o).some(casts);
+  const casts = (o) => {
+    if (o.castShadow && o.layers.mask !== 0) return true;
+    const g = groups.get(o);
+    return g && !g.dirty ? g.casts : inside(o).some(casts);
+  };
   let all = false; // somebody asks for every matrix: scene.updateMatrixWorld(true)
 
   /** Has one of those left out been shown? Nobody tells. */
@@ -44,12 +50,30 @@ export function skipHidden(scene) {
     g.move = children.filter((o) => !off(o) && !standsStill(o));
     g.seen = g.move.filter((o) => !empty(o));
     g.cast = g.move.filter(casts);
+    const any = g.cast.length > 0 || g.off.some(casts);
+    if (any !== g.casts) { g.casts = any; touch(parent.parent); }
     if (children.length - g.cast.length < WORTH) { g.move = g.seen = g.cast = null; g.off = []; }
   }
 
+  /** Something has changed at `o`: only the groups above it are sorted again. */
+  function touch(o) {
+    for (; o; o = o.parent) { const g = groups.get(o); if (g) g.dirty = true; }
+  }
+  /** Sort this one again; it is let go of if it has left the scene, or all that was ever built around the rider would stay in memory. */
+  function again(parent, g) {
+    g.dirty = true;
+    if (isIn(scene, parent)) return;
+    groups.delete(parent);
+    if (g.full) parent.children = g.full;
+    delete parent.updateMatrixWorld;
+    parent.removeEventListener('childadded', g.added);
+    parent.removeEventListener('childremoved', g.removed);
+  }
+  let queue = [], asked = false; // groups still to be sorted again after renew(); asked: once more after these, as those before them may have changed since
+
   function watch(parent) {
     if (!parent || groups.has(parent) || parent.updateMatrixWorld !== THREE.Object3D.prototype.updateMatrixWorld) return;
-    const g = { move: null, seen: null, cast: null, off: [], dirty: true, whole: false, full: null, world: new THREE.Matrix4() };
+    const g = { move: null, seen: null, cast: null, off: [], casts: true, dirty: true, whole: false, full: null, world: new THREE.Matrix4() };
     g.world.elements.fill(NaN); // none yet: like nothing, so the first walk goes everywhere
     g.added = ({ child }) => { g.dirty = g.whole = true; child.matrixWorldNeedsUpdate = true; };
     g.removed = () => { g.dirty = true; };
@@ -79,16 +103,18 @@ export function skipHidden(scene) {
 
   return {
     watch,
-    /** Call every few metres, as features change `castShadow` by distance, and after hiding or showing meshes with `layers`. */
-    refresh() {
-      for (const [parent, g] of groups) {
-        g.dirty = true;
-        if (isIn(scene, parent)) continue;
-        groups.delete(parent); // or all that was ever built around the rider would stay in memory
-        if (g.full) parent.children = g.full;
-        delete parent.updateMatrixWorld;
-        parent.removeEventListener('childadded', g.added);
-        parent.removeEventListener('childremoved', g.removed);
+    /** Call after hiding or showing a mesh with `layers`, and for one that has just arrived. */
+    touch,
+    /** The same for all at once. */
+    refresh() { for (const [parent, g] of groups) again(parent, g); },
+    /** Call every few metres, as features change `castShadow` by distance and tell nobody. All are sorted again, a little in every step(). */
+    renew() { asked = true; },
+    /** Once per frame. */
+    step() {
+      if (asked && !queue.length) { queue = [...groups.keys()]; asked = false; }
+      for (let n = 0; n < STEP && queue.length;) {
+        const parent = queue.pop(), g = groups.get(parent);
+        if (g) { n += inside(parent).length; again(parent, g); }
       }
     },
     /** Just before three.js collects what to draw. A camera with layers of its own may be after a hidden mesh: sky-warm.js. */

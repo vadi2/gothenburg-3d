@@ -39,6 +39,9 @@ const STRIP_MOST = 5;                    // m: no wider than this, what lies bet
 const OPEN = [[[1334, 720], [1352, 716], [1353, 700], [1378, 703], [1440, 694.5], [1453, 693], [1456, 711], [1477, 708], [1479, 742], [1457, 745], [1455, 757], [1354, 772], [1320, 768], [1320, 760], [1334, 748]]]; // Valhallagatan, south of Valhalla IP
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']), PATH_HALF = 1.3;
 
+/** What chance starts from in the street or aisle xz: its place and which way it sets off, not its number, or one more anywhere would change the cars in all that come after it. */
+const placeSeed = (h, xz) => (Math.imul(h, 31) + Math.round(xz[0]) * 8191 + Math.round(xz[1]) + Math.round(xz[2]) * 131 + Math.round(xz[3]) * 524287) >>> 0;
+
 /** Generator: finds the bays. filled(key): the share of them with a car, see car-park-fill.js. Returns { cars: [{ x, y, z, rot, pitch, type, paint, looks }], lines: [{ x, y, z, rot, pitch }], rows: [four corners, with key and bays], strips: [four corners, no cars] }. */
 function* plan(ctx, segments, landuse, pick, filled) {
   const streets = yield* streetIndex(ctx, segments);
@@ -95,7 +98,7 @@ function* plan(ctx, segments, landuse, pick, filled) {
       if (Math.abs(dx * nx + dz * nz) < reach[0] && Math.abs(dx * nz - dz * nx) < reach[1]
         && Math.abs(dx * o.nx + dz * o.nz) < reach[0] && Math.abs(dx * o.nz - dz * o.nx) < reach[1]) return false;
     }
-    if (inYard(cx, cz) || onSkanstorget(cx, cz) || onKungstorget(cx, cz) || !clearOfDocks(x, z, nx, nz)) return false; // people sit there
+    if (inYard(cx, cz) || onSkanstorget(cx, cz) || onKungstorget(cx, cz) || !clearOfDocks(x, z, nx, nz) || ctx.farPaved?.(cx, cz)) return false; // people sit there; far-yards.js brings the bays of its own yards, traced by hand
     const beside = new Set([-6, 6].flatMap((e) => [-6, 6].flatMap((f) => streets.around(cx + e, cz + f))));
     for (const u of [0.05, DEEP / 2, DEEP - 0.1]) for (const w of [-1, 0, 1]) {
       const px = x + nx * u - nz * w * BAY / 2, pz = z + nz * u + nx * w * BAY / 2;
@@ -115,7 +118,7 @@ function* plan(ctx, segments, landuse, pick, filled) {
 
   const cars = [], lines = [], rows = [];
   for (let k = 0; k < aisles.length; k++) {
-    const xz = aisles[k], random = rng(9001 + k * 77), key = fillKey(mapped[k].p);
+    const xz = aisles[k], random = rng(placeSeed(9001, xz)), key = fillKey(mapped[k].p);
     const busy = filled(key) ?? 0.35 + 0.5 * random(); // some car parks are nearly full
     for (let i = 0; i + 3 < xz.length; i += 2) {
       const len = Math.hypot(xz[i + 2] - xz[i], xz[i + 3] - xz[i + 1]), bays = Math.floor(len / BAY);
@@ -261,7 +264,8 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
       if (!hasLayBy(streets, lane)) continue;
       bare = true;
     }
-    const random = rng(bare ? (h + Math.round(xz[0])) >>> 0 : 4001 + n++ * 31), mood = 0.75 + 0.35 * random(), from = 12, to = length - 13; // the lanes need the ends to move over, see offsetAt in traffic.js
+    if (!bare) n++;
+    const random = rng(placeSeed(h, xz)), mood = 0.75 + 0.35 * random(), from = 12, to = length - 13; // the lanes need the ends to move over, see offsetAt in traffic.js
     const way = (i) => Math.atan2(xz[2 * i + 2] - xz[2 * i], xz[2 * i + 3] - xz[2 * i + 1]);
     const apart = homes ? LANE : Math.max(LANE, (2 * half - STRIP) / 4); // m from the middle of what is left of the street to that of a lane
     const rows = [];                               // from, to: where they stand along this lane

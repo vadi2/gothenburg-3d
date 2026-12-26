@@ -92,18 +92,13 @@ export const SEEN = [
   { at: [-216, -1004], style: 2, wall: '#d2cbc2', roof: '#6a3436' },
   { at: [-216, -1033], style: 2, wall: '#9c614f', brick: 1, roof: '#8d9496', towers: [[-228.5, -1046.2, 3.1, 'dome', 1.2, 0]] },
   { at: [-218, -1101], style: 2, wall: '#b8b5ae', roof: '#4a4d50' },
-  // Vasaplatsen, towards the green: which house has the bay is made up, that some do is seen
-  { at: [126, -861], style: 2, wall: '#a08c74', brick: 1, iron: 1, seed: 201, roof: '#8a4a40', round: 1, bays: [[130.8, -856, 5.2, 3.4]] },
-  { at: [139, -901], style: 2, wall: '#8c7b70', brick: 1, iron: 1, seed: 163, roof: '#8a4a40', round: 1, bays: [[143.5, -899.5, 7.8, 4.8]] },
-  { at: [182, -826], style: 2, wall: '#a89478', brick: 1, iron: 1, seed: 216, roof: '#8a4a40', round: 1, bays: [[179, -833, 7.8, 4.6]] },
   // The hill behind Linnégatan's bend: a pale green copper turret and a pointed red hood are seen from Järntorget, on which corners is a guess
   { at: [-988, -1230], style: 2, wall: '#85604f', brick: 1, roof: '#855c50', cap: '#8ca89f', towers: [[-978.5, -1229.5, 2.6, 'dome', 1.8]] },
   { at: [-988, -1198], style: 2, wall: '#966c58', brick: 1, roof: '#855c50', cap: '#8a4a40', towers: [[-986.5, -1202, 2.6, 'hood', 2.2]] },
   // Linnéplatsen, docs/reference/linneplatsen-and-slottsskogen.md
-  // Linnégatan south of the church and at no. 40, docs/reference/linnegatan.md: the brick is what most of the street has, its shade is by eye
+  // Linnégatan south of the church, docs/reference/linnegatan.md: the brick is what most of the street has, its shade is by eye
   { at: [-906, -1408], style: 2, wall: '#8c6250', brick: 1, roof: '#8a4a40', bays: [[-896.6, -1405.6, 7.8, 5.4]] },
   { at: [-899, -1425], style: 2, wall: '#b39a74', brick: 1, roof: '#8a4a40', cap: '#717d76', towers: [[-893.2, -1432.3, 2.3, 'hood', 1.4]] },
-  { at: [-848, -1370], style: 2, wall: '#a08c70', brick: 1, roof: '#8f9b92', cap: '#7f9a8e', towers: [[-857.4, -1364.2, 2.7, 'dome', 1.8]], bays: [[-854, -1385.5, 5.2, 3.6]] },
   { at: [-954, -1636], style: 2, wall: '#cfc8b6', roof: '#8a5548', tiles: 1, bays: [[-967, -1629, 7.8, 5.6, 0]] }, // Nordenskiöldsgatan 20
   // The canal and the harbour
   // Järntorget
@@ -125,5 +120,5 @@ export const PLANT = ['#a9adad', '#8f9596', '#bcbab2', '#7d8486'];
 export const GLASS = '#9fb4ba';
 export const SEAT = ['#667f94', '#7c8894', '#8f6054'];
 export const SHED_WALLS = ['#7f3f34', '#8a4437', '#8d8375', '#6f7468', '#d9d5c8'];
-// Small unclassified buildings with no house nearby (b.hut): substations, bin sheds, bike sheds, technical huts and kiosks.
+// Service buildings, and small unclassified ones with no house nearby (b.hut): substations, bin sheds, bike sheds, technical huts and kiosks.
 export const HUT_WALLS = ['#565b56', '#6d716c', '#8b8a83', '#5c574f', '#6b5747', '#a7a59c', '#55625b', '#7a6a58']; // sheet metal, concrete, stained boards

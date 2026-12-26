@@ -29,6 +29,7 @@ TRAM = 1.6        # m from the middle of a track to the kerb: closer, and the ga
 BEND = 0.08        # how much further one place may move than the next, for each metre between them
 PINNED = {"motorway", "trunk"}
 RIGHT = {"Basargatan"}   # runs over Kungstorget without kerbs, in the middle between the cars that src/traffic/kungstorget.js has from the aerial photo
+CLOSE = 1.5       # m from a path's middle to a wall: it moves no nearer than this
 INSIDE = 1.0      # m of a path that may come to lie in a house as its street moves
 ON_STREETS = ("crossing", "bike_crossing", "red_crossing", "plain_crossing", "traffic_signals", "bus_stop")   # the points of furniture.json that lie on the middle of a street
 
@@ -138,7 +139,11 @@ def split(p, most):
 
 def fix(segs, kerbs, solid=(), bays=()):
     """Moves the streets. Returns the km moved, by class, and a function that takes along points [x, y, x, y ...] that lie on them, such as crossings."""
-    off, by_corners = offsets(segs, kerbs, solid, bays)
+    return move(segs, *offsets(segs, kerbs, solid, bays), solid)
+
+
+def move(segs, off, by_corners, solid=(), stay=()):
+    """Moves the streets as far as offsets() says, and what is joined to them, but not the places `stay`: see fix() for what it returns."""
     roads = [k for k, s in enumerate(segs) if s["t"] == "road"]
     users = collections.defaultdict(set)
     for k in roads:
@@ -146,6 +151,7 @@ def fix(segs, kerbs, solid=(), bays=()):
             users[p].add(k)
     pinned = {p for p, ks in users.items() if any(segs[k]["c"] in PINNED or segs[k].get("n") in RIGHT or segs[k].get("sc") == "link" or segs[k].get("tu") or segs[k].get("br")
                                               or segs[k]["c"] in USUAL and "w" in segs[k] for k in ks)}
+    pinned.update(stay)
     tracks = [line_of(s["p"], 0.1) for s in segs if s["t"] == "rail"]
     rails = STRtree(tracks)
     for k in roads:  # a road that a tram drives on goes on as a track
@@ -157,8 +163,10 @@ def fix(segs, kerbs, solid=(), bays=()):
     inside = STRtree(houses)
 
     def driven_in(k, p):
-        """Does a path get into a house, or out of a courtyard into one, on its new line p?"""
+        """Does a path get into a house, or out of a courtyard into one, or up to a wall, on its new line p?"""
         was, now = line_of(segs[k]["p"]), line_of(p)
+        if any(houses[i].distance(now) < min(CLOSE * 10, houses[i].distance(was) - 1) for i in inside.query(now, predicate="dwithin", distance=CLOSE * 10)):
+            return True
         return any(abs(houses[i].intersection(now).length - houses[i].intersection(was).length) > INSIDE * 10 for i in inside.query(now, predicate="intersects"))
 
     for whole in (False, False, True, True, True):  # what would run into a house holds its place: first between its corners with streets, then those too

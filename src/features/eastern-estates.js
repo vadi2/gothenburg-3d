@@ -5,13 +5,16 @@ import { flatToXZArray } from '../core/geo.js';
 import { settleHeights } from '../buildings/classify.js';
 import { extruder } from '../buildings/extrude.js';
 
-const SOUTH = 5168; // z, m: the houses south of the height grid stand on the ground as it is drawn; those in the east were fitted to ctx.heightAt, with their yards
+// Houses beyond the height grid stand on the ground as it is drawn south of z 5168, south of z 4190 in the east (Mölndal), and north of z -3565 in Tuve; the others in the east were fitted to ctx.heightAt, with their yards, and only their walls go down to the drawn ground.
+const onDrawnGround = (x, z) => z > 5168 || (x > 4784 && z > 4190) || (x < -2000 && z < -3565);
 
 export default {
   name: 'eastern-estates',
   order: 12, // after the buildings, whose walls and roofs these share
   init(ctx) {
     if (!ctx.outskirtsComing || !ctx.buildings) return; // no ground there
+    /** The ground that these houses stand on, once the land beyond the map is there: whoever puts something on their roofs asks the same (far-yards.js). */
+    ctx.farGround = (x, z) => (onDrawnGround(x, z) ? ctx.terrain.surfaceAt : ctx.heightAt)(x, z);
     /** Outskirts waits for this before it sets down its boxes: none where one of these houses stands. */
     ctx.farHouses = ctx.load('far-houses').then(({ buildings }) => {
       for (const b of buildings) {
@@ -30,11 +33,10 @@ export default {
       if (!ctx.terrain?.beyond) failed = new Set(houses);
       if (failed) throw new Error('no ground beyond the map');
       settleHeights({ stats: {} }, houses);
-      const ground = (x, z) => (z > SOUTH ? ctx.terrain.surfaceAt : ctx.heightAt)(x, z);
       const group = new ctx.THREE.Group();
       group.name = 'eastern-estates';
-      ctx.buildings.draw(group, extruder.build({ THREE: ctx.THREE, heightAt: ground }, houses, new Map()));
-      ctx.addCanopies?.(houses.filter((b) => b.open));
+      ctx.buildings.draw(group, extruder.build({ THREE: ctx.THREE, heightAt: ctx.farGround, footAt: (x, z) => Math.min(ctx.farGround(x, z), ctx.terrain.surfaceAt(x, z)) }, houses, new Map()));
+      ctx.addCanopies?.(houses.filter((b) => b.open), ctx.farGround);
       await add(group);
       ctx.stats.easternEstates = houses.length;
     }, { standard: true });

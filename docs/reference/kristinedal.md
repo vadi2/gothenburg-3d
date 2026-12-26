@@ -2,7 +2,7 @@
 
 x 4640 to 5040, z 4440 to 4770. Until 25 December every house here was one of the plain boxes of `outskirts.js`.
 Houses: `pipeline/kristinedal.json` (put in by `pipeline/krokslatt_sheds.py`) and, where the height grid of the city has ended (x 4784), `pipeline/kristinedal-east.json` (put into
-`far-houses.json` by `pipeline/far_houses.py`, `LISTS`). Looks: `src/buildings/districts/kristinedal.js`.
+`far-houses.json` by `pipeline/far_houses.py`, `LISTS`). Looks: `src/buildings/districts/kristinedal.js`. These stand, carports too, on the ground as it is drawn out here, not on `ctx.heightAt`: see [stensjon-south.md](stensjon-south.md), "The ground".
 
 ## Read off
 - **Outlines**: Overture Maps, laid over the City of Gothenburg's aerial photo of 2021 (CC0). The long terrace is cut into its 12 homes, at the steps in its outline.
@@ -20,5 +20,8 @@ Houses: `pipeline/kristinedal.json` (put in by `pipeline/krokslatt_sheds.py`) an
 - **The eight cubes** in the north-west, (4670 to 4750, 4450 to 4510): that they are of the same brick and boards. None of the guide's photos shows them for sure.
 - Where in the walls the windows are. The slanting brackets are left out.
 
+- Where the ground floors lie (`FLOORS` in `kristinedal.js`): west of x 4784 the two slopes of each low house are lifted until their ridges meet, before they stood up to 1.4 m apart; the five in the far west also until 1.3 m of the upper wall shows. Seven of them have their street door down at the ground, where the game had it before.
+
 ## Left as they were
-The older villas round the estate, the drives before the garages, and the streets, which are still the plain ones of `outskirts.js`.
+The low houses east of x 4784: their two ridges can still lie at different heights.
+The older villas west of x 4784, the drives before the garages, and the streets, which are still the plain ones of `outskirts.js`.

@@ -57,6 +57,7 @@ const LILACS = [
   [-105, 317.5, -96, 320, -90, 322, -116, 329, -116, 319], // under the south wall
   [-85, 269, -74, 275, -66, 274, -58, 269, -62, 262], // by the choir
 ];
+const BY_HAND = [...WOODS, ...HOLLOWS, ...BANKS, ...EVERGREEN]; // the outlines read off the photo by eye go before those of pipeline/slope_soil.py
 const CLINGING = WOODS[0]; // Skansberget: here every other bush may stand on rock as well, mapped or steep, and on BANKS and EVERGREEN all may. Elsewhere none does
 const LILAC = 2.7; // m between them
 const STEP = 3.4, LEN = 2.6; // m between places, and along a row of two bushes
@@ -71,8 +72,8 @@ const SUNNY = SORTS.map((s) => ({ ...s, tint: s.tint.map((v) => v * 1.4), h: s.h
 const LOW = [{ ...SORTS[1], h: 0.9 }, { ...SORTS[3], h: 0.6 }];
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
-/** Generator. Adds the bushes. */
-export function* placeThickets({ free, crowded, add }) {
+/** Generator. Adds the bushes. brush: overgrown slopes in the inner city, soil.json. */
+export function* placeThickets({ brush, free, crowded, add }) {
   for (const ring of LILACS) {
     const xs = ring.filter((_, i) => !(i % 2)), zs = ring.filter((_, i) => i % 2);
     for (let z = Math.min(...zs); z < Math.max(...zs); z += LILAC) {
@@ -97,8 +98,10 @@ export function* placeThickets({ free, crowded, add }) {
     }
     yield;
   }
-  for (const ring of [...WOODS, ...HOLLOWS, ...BANKS]) {
-    const sorts = HOLLOWS.includes(ring) ? LOW : BANKS.includes(ring) ? SUNNY : SORTS, closed = CLOSED.has(ring), steep = BANKS.includes(ring), step = closed ? TIGHT : STEP;
+  const found = new Map(brush.map(({ r }) => { const [ring, ...holes] = r.map((flat) => flat.map((v, i) => (i % 2 ? -v : v) / 10)); return [ring, holes]; }));
+  for (const ring of [...WOODS, ...HOLLOWS, ...BANKS, ...found.keys()]) {
+    const holes = found.get(ring);
+    const sorts = HOLLOWS.includes(ring) ? LOW : holes || BANKS.includes(ring) ? SUNNY : SORTS, closed = CLOSED.has(ring), steep = BANKS.includes(ring), step = closed ? TIGHT : STEP;
     const xs = ring.filter((_, i) => !(i % 2)), zs = ring.filter((_, i) => i % 2);
     for (let z = Math.min(...zs); z < Math.max(...zs); z += step) {
       for (let x = Math.min(...xs); x < Math.max(...xs); x += step) {
@@ -106,6 +109,7 @@ export function* placeThickets({ free, crowded, add }) {
         // Clumps of one sort some 8 m wide; a third of a wood stays open to look and walk through, but where it is CLOSED.
         const cx = Math.floor(px / 8), cz = Math.floor(pz / 8);
         if (!inside(ring, px, pz) || (!closed && hash(cx, cz, 73) < 0.3)) continue;
+        if (holes && [...holes, ...BY_HAND].some((r) => inside(r, px, pz))) continue;
         const sort = sorts[Math.floor(hash(cx, cz, 74) * 0.999 * sorts.length)], a = hash(x, z, 75) * Math.PI, dx = Math.sin(a), dz = Math.cos(a);
         const cling = steep || (ring === CLINGING && hash(px, pz, 78) < 0.5);
         if ([-1, 0, 1].some((q) => !free(px + dx * q, pz + dz * q, (steep ? 0.2 : 0.6) + sort.wide * 0.5, cling) || crowded(px + dx * q, pz + dz * q, steep ? 0.9 : closed ? 1.1 : 1.5))) continue;
