@@ -54,19 +54,21 @@ export function settStreet(s) {
   return kind && (inInnerCity(s.p[0] / 10, -s.p[1] / 10) || inInnerCity(s.p[n - 2] / 10, -s.p[n - 1] / 10)) ? kind : null;
 }
 
-/** Returns fn(x, z): is this on the paving of a street for walking only? segments: the roads layer. */
+/** Returns fn(x, z): is this on the paving of a street for walking only? It ends square, as the paving is drawn, but where another such street goes on. segments: the roads layer. */
 export function walkingArea(segments) {
-  const grid = new Grid(20);
-  for (const s of segments) {
-    if (s.t !== 'road' || s.tu || !walkingOnly(s) || !settStreet(s)) continue;
-    const xz = flatToXZArray(s.p), r = roadWidth(s) / 2;
-    for (let i = 0; i + 3 < xz.length; i += 2) {
+  const grid = new Grid(20), streets = segments.filter((s) => s.t === 'road' && !s.tu && walkingOnly(s) && settStreet(s)), at = new Map(); // corner -> how many streets have it
+  for (const { p } of streets) for (const k of new Set(corners(p))) at.set(k, (at.get(k) ?? 0) + 1);
+  for (const s of streets) {
+    const xz = flatToXZArray(s.p), r = roadWidth(s) / 2, last = xz.length - 4, ks = corners(s.p), ends = (k) => at.get(k) === 1;
+    for (let i = 0; i <= last; i += 2) {
       const [ax, az, bx, bz] = xz.subarray(i, i + 4);
-      grid.insert([ax, az, bx, bz, r * r], Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
+      grid.insert([ax, az, bx, bz, r * r, i === 0 && ends(ks[0]), i === last && ends(ks.at(-1))], Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
     }
   }
-  return (x, z) => grid.at(x, z).some(([ax, az, bx, bz, r2]) => distSqToSegment(x, z, ax, az, bx, bz) < r2);
+  const before = (x, z, ax, az, bx, bz) => (x - ax) * (bx - ax) + (z - az) * (bz - az) < 0;
+  return (x, z) => grid.at(x, z).some(([ax, az, bx, bz, r2, first, last]) => distSqToSegment(x, z, ax, az, bx, bz) < r2 && !(first && before(x, z, ax, az, bx, bz)) && !(last && before(x, z, bx, bz, ax, az)));
 }
+const corners = (p) => Array.from({ length: p.length / 2 }, (_, i) => `${p[2 * i]},${p[2 * i + 1]}`);
 
 const INNER = [-1650, 700, -900, 600, -450, 60, 200, -150, 480, 50, 520, 400, 1000, 1000, 700, 1350, 0, 1350, -300, 1250, -600, 1700, -950, 1750, -1250, 1200, -1650, 1050];
 /** Inside Vallgraven, Haga, Vasastaden, Lorensberg, Linné and Långgatorna: footways with lines of granite slabs between setts. */
