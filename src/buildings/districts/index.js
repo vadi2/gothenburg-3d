@@ -335,14 +335,21 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 
 // New places beyond the old edge: the line goes under your own number, here and in the two lists of numbers in DISTRICTS. Under one name two pull requests would meet, and each stop the other.
 // T51
+import * as hokallaEast from './hokalla-east.js';
 // T52
 import * as carWorks from './car-works.js';
 import * as helgered from './helgered.js';
 import * as ostergarde from './ostergarde.js';
 import * as sorred from './sorred.js';
 // T53
+import * as bifrostSouth from './bifrost-south.js';
+import * as solangen from './solangen.js';
+import * as aby from './aby.js';
 // T54
 // T55
+import * as openPlaces from './open-places.js';
+import * as molndalCentre from './molndal-centre.js';
+import * as brannas from './brannas.js';
 // T56
 // T57
 // T58
@@ -354,6 +361,8 @@ import * as jarnbrottVillas from './jarnbrott-villas.js';
 // T61
 // T62
 // T63
+import * as eklanda from './eklanda.js';
+import * as fassberg from './fassberg.js';
 // T64
 import * as mappedFar from './mapped-far.js';
 // T65
@@ -424,11 +433,16 @@ const DISTRICTS = [
   morsBacke, godhemsBacke, borgen, masthuggetHeights, majnabbe, hangmattanWest,
   // Places beyond the old edge, before westernVillas, which gives every house there that is left its walls and roof, and before easternEstates:
   // T51
+  hokallaEast,
   // T52
   carWorks, helgered, ostergarde, sorred,
   // T53
+  bifrostSouth,
+  solangen,
+  aby,
   // T54
   // T55
+  openPlaces, molndalCentre, brannas,
   // T56
   // T57
   // T58
@@ -440,6 +454,8 @@ const DISTRICTS = [
   // T61
   // T62
   // T63
+  eklanda,
+  fassberg,
   // T64
   mappedFar, // only looks
   // T65
