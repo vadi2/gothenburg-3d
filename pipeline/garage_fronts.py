@@ -53,7 +53,7 @@ def paved(a, b, out, photo, others):
 
 def main(raw, data, only=None):
     outline = lambda b: shapely.Polygon(np.array(b["r"][0] if isinstance(b["r"][0], list) else b["r"]).reshape(-1, 2) / 10).buffer(0)
-    asked_for = {**{name: (HERE / f"{name}.json", YEAR) for name in OLDER}, **{name: (path, year) for name, (*_, year, path) in places().items()}, **{name: (HERE / f"far/{name}-houses.json", plan["year"]) for name, plan in far_without_survey.places().items()}}
+    asked_for = {**{name: (HERE / f"{name}.json", YEAR) for name in OLDER}, **{name: (path, year) for name, (*_, year, path, _) in places().items()}, **{name: (HERE / f"far/{name}-houses.json", plan["year"]) for name, plan in far_without_survey.places().items()}}
     if only and only not in asked_for:
         raise SystemExit(f"No place {only}")
     far_layers.main(data)
