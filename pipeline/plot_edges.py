@@ -137,6 +137,7 @@ LEFT_OUT = shapely.union_all([
     shapely.box(2594, -2534, 2633, -2490),  # a parking deck whose wall stands in src/features/kalleback-decks.js
     shapely.Polygon([(-4700, -300), (-4700, -240), (-4625, -130), (-4590, -90), (-4590, 60), (-4500, 110), (-4500, -300)]),  # the motorway south of Biskopsgården: the game has its guard rails
     shapely.box(-3330, -1010, -3312, -957),  # the solid beams of the old slipway at Eriksberg
+    shapely.Polygon([(-1684, -3056), (-1526.5, -3055), (-1516, -3062), (-1516, -3160), (-1562, -3160), (-1562, -3140), (-1600, -3140), (-1634, -3125), (-1684, -3070)]),  # the entrance park of Slottsskogsvallen: concrete walls and hedges by pipeline/small_parks.py
 ])
 # Works, tracks and Gullbergsmotet between the homes of Olskroken and Gamlestaden, with the edges of Brunnsbo and Torpa: no walls there, hedges only
 WORKS = shapely.Polygon([(1500, 1700), (1500, 2520), (2262, 2520), (2262, 2225), (2420, 2232), (2800, 2225), (2800, 1885), (2680, 1860), (2480, 1820), (2300, 1800)])
