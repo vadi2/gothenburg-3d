@@ -1030,9 +1030,9 @@ function* buildNetwork(segments, points, free, cyclePathAlong) {
   for (const l of lanes) l.closed = l.seg.no === ONLY_BUSES;
   closeTraps(lanes, 'closed');
   closeTraps(lanes, 'busClosed');
-  for (const l of lanes) if (l.closed) l.weight *= l.busClosed ? 0 : 0.12;
+  for (const l of lanes) if (l.closed) l.weight *= l.busClosed ? 0 : l.cls === BUSWAY ? 0.25 : 0.12;
   // Lanes that lead nowhere get less traffic.
-  for (const l of lanes) l.deadEnd = !l.to.out.some((o) => o !== l.reverse && !o.closed);
+  for (const l of lanes) l.deadEnd = !l.to.out.some((o) => o !== l.reverse && !(l.closed ? o.busClosed : o.closed));
 
   // Crossings: junction nodes, merged when only a short link apart (e.g. two divided streets
   // meeting in four nodes). A vehicle reserves its way over the whole crossing, so nobody gets stuck inside one.
