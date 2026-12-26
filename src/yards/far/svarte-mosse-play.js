@@ -1,10 +1,10 @@
 // What people play on in the eight yards by Svarte mosse and between the rows of Solvädersbyn (T59), traced on the city's aerial photo of 2025 (CC0) to about half a metre.
-// Where each thing stands is seen; which sort it is was guessed from its shadow. The walks between them: svarte-mosse-ground.js. The two green pitches with their lines: ADDED in pipeline/pitches.py.
+// Where each thing stands is seen; which sort it is was guessed from its shadow. The walks between them: svarte-mosse-ground.js. The three ball courts with their lines: SEEN in pipeline/far_pitches.py.
 // Drawn by features/far-yards.js. x east, z south, in metres. See docs/reference/svarte-mosse.md.
 import { way } from '../far-yards-plan.js';
 import { oval } from '../oval.js';
 
-const SAND = '#a78a6e', PINK = '#94827a', SLABS = '#8d8790', EARTH = '#85776a', GREEN = '#3f8f5b', PALE = '#7f9c69', RED = '#a94f60', TEAL = '#5fa48d';
+const SAND = '#a78a6e', PINK = '#94827a', SLABS = '#8d8790', EARTH = '#85776a', GREEN = '#3f8f5b', PALE = '#7f9c69', TEAL = '#5fa48d';
 
 export const SURVEYED = ['Norra Biskopsgården, by Svarte mosse'];
 
@@ -51,27 +51,30 @@ export const COURTS = [
   // the nursery under the orange roof: two pits in its yard, earth under the trees behind it, and sand
   [SAND, [[-4668.3, -2215], [-4663.3, -2214.2], [-4664.2, -2206.7], [-4668.4, -2207]]],
   [SAND, [[-4669.6, -2202.5], [-4664.6, -2202], [-4666.7, -2193], [-4670.4, -2193.4]]],
-  [PINK, [[-4670, -2187], [-4652.6, -2184.5], [-4654, -2172], [-4651.6, -2164], [-4646.5, -2158], [-4649, -2154], [-4656, -2160], [-4660, -2170], [-4668, -2178]]],
+  [PINK, [[-4670, -2187], [-4652.6, -2184.5], [-4654.3, -2172], [-4653.6, -2165], [-4649.5, -2161], [-4654.8, -2162.2], [-4660, -2170], [-4668, -2178]]],
   [EARTH, [[-4671.4, -2160], [-4664, -2165], [-4659, -2161], [-4656, -2150], [-4658, -2144.5], [-4668, -2143], [-4671.8, -2150]]],
-  [SAND, [[-4665.8, -2141.5], [-4654.6, -2139.6], [-4655.8, -2128.8], [-4666.2, -2130]]],
-  // east of it a round place, a small playground, and the court for basketball
+  [SAND, [[-4665.8, -2141.5], [-4656.8, -2140], [-4656.6, -2128.8], [-4666.2, -2130]]],
+  // east of it a round place, a small playground
   [PINK, oval(-4609, -2208.5, 7.6, 8.2)],
   [SAND, [[-4626.7, -2197.8], [-4621.7, -2197.6], [-4621.7, -2190], [-4625, -2188.5], [-4627.7, -2189.6]]],
-  [RED, [[-4625.8, -2172], [-4606.3, -2169.2], [-4608, -2158.3], [-4627, -2160.8]]],
   // the nursery in the north, and the yards of the two in the west
   [PINK, [[-4741, -2367], [-4730, -2367.5], [-4730, -2354], [-4741, -2353]]],
   [SAND, oval(-4744, -2328, 3.6, 5)], [GREEN, oval(-4731, -2333.5, 3.5)],
   [EARTH, [[-4794, -1964], [-4772, -1962], [-4772, -1948], [-4792, -1948]]],
-  [SAND, way(4, [[-4766.2, -1885], [-4769, -1879], [-4770, -1872.5], [-4767.5, -1865], [-4770, -1857.5]])],
+  [PINK, way(2, [[-4767.5, -1883], [-4765.8, -1878], [-4766.2, -1874], [-4768, -1870.4]])], // by the fence, down to a pit of sand
+  [SAND, [[-4769.7, -1870], [-4767.2, -1869.2], [-4765.4, -1865], [-4765.4, -1861.5], [-4768, -1858], [-4771.5, -1857.8], [-4773, -1861], [-4771.8, -1864.5]]],
   // Solvädersbyn
   [SAND, [[-4659.6, -1745.6], [-4660.6, -1736], [-4645.1, -1736.7], [-4643, -1739.5], [-4643.4, -1745.8]]],
   [SAND, [[-4666.1, -1669.2], [-4667.3, -1662.9], [-4664.7, -1662.4], [-4665.9, -1655.6], [-4656.8, -1653.6], [-4655.4, -1666.8]]],
   [SAND, [[-4547.7, -1801.1], [-4549.6, -1791.5], [-4544.1, -1790.8], [-4541.7, -1793.7], [-4541.4, -1800.4]]],
 ];
 
+/** Two of public/data/pitches.json, left open in the asphalt round them. */
+const FOOTBALL = [[-4629.1, -2157.3], [-4599.8, -2152.9], [-4605.3, -2115.9], [-4634.6, -2120.3]],
+  BASKETBALL = [[-4627.1, -2161.1], [-4625.4, -2171.8], [-4605.9, -2168.7], [-4607.6, -2158.0]];
 /** The asphalt round the ball courts, and that of the nursery's yard. */
 export const YARDS = [
-  [[[-4628.6, -2174.4], [-4599, -2169.4], [-4605.2, -2115.4], [-4635.4, -2120], [-4629.8, -2157.5]]],
+  [[[-4628.6, -2174.4], [-4599, -2169.4], [-4605.2, -2115.4], [-4635.4, -2120], [-4629.8, -2157.5]], FOOTBALL, BASKETBALL],
   [[[-4668.8, -2219], [-4645.5, -2216], [-4647.4, -2212], [-4651.4, -2189.4], [-4670.8, -2191.8]]],
 ];
 /** The two keys of the basketball court. */
