@@ -202,13 +202,13 @@ for (const ready of [false, true]) {
   await close(page);
 }
 { // What an extension of the browser puts into the page fails before the game's own script is there.
-  const page = await open('', (p) => p.addInitScript(() => addEventListener('DOMContentLoaded', () => { const s = document.createElement('script'); s.src = 'http://localhost:1/x.js'; document.head.append(s); })));
+  const page = await open('', (p) => p.addInitScript(() => document.addEventListener('readystatechange', () => { if (window.__booting) return; const s = document.createElement('script'); s.src = 'http://localhost:1/x.js'; document.head.append(s); })));
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 }).catch(() => {});
   check('nor does one that fails before the game begins', !(await page.locator('#trouble').isVisible()) && !(await page.evaluate(() => document.getElementById('c').inert)));
   await close(page);
 }
 { // A message before the game begins: no city comes up behind it.
-  const page = await open('', (p) => p.addInitScript(() => addEventListener('DOMContentLoaded', () => window.__trouble('network'))));
+  const page = await open('', (p) => p.addInitScript(() => document.addEventListener('readystatechange', () => window.__trouble('network')))); // 'interactive' comes before the game's own script runs
   await page.waitForFunction(() => window.__booting, null, { timeout: 60_000 });
   await page.waitForTimeout(3000);
   check('a message from before the game begins keeps it from beginning', await page.locator('#trouble').isVisible() && !(await page.evaluate(() => window.__game.ctx.timings.bootStart)));
