@@ -26,6 +26,11 @@ AREA = -7000, -7000, 7000, 6000     # m, west, south, east, north: whole km roun
 WOOD, WATER, ROAD = 1, 4, 24         # the first two: their places in KINDS of build_outskirts.py; the bits of a road
 SIDE = 14000                        # m, of the square of canopy heights that begins in the north-west of AREA
 TALL, CLOSE = 5, 0.6                # m: crowns that high cover at least this share of the ground around, 24 m wide
+# Woods read off the photo by eye, because their trees were too low when the heights were measured: x, z of the outline in m, z south.
+SEEN = [
+    [(-4644, -573), (-4607, -586), (-4570, -591), (-4549, -567), (-4545, -545), (-4570, -542), (-4572, -509), (-4594, -488), (-4597, -467), (-4624, -470),
+     (-4628, -436), (-4657, -428), (-4678, -436), (-4681, -473), (-4672, -515), (-4663, -552)],  # between the towers in Länsmansgården's south
+]
 VERGE = 3                           # m from the edge of a street, a path or a house
 LEAST = 0.3                         # ha: smaller groups of trees are no wood
 PATCH = 4                           # pixels: of all in such a square, 32 m wide, the bits are the same
@@ -94,6 +99,8 @@ def main(raw="data-raw", out="public/data"):
     kind = ground & 7
     trees = (around(share) >= CLOSE) & (around(crowned(raw, share)) > 0.5) & (kind != WATER) & (ground & ROAD == 0) & (kind != WOOD) & ~real
     trees = ndimage.binary_opening(trees, np.ones((3, 3)))  # a wood, not the edge of one
+    seen = shapely.contains_xy(shapely.MultiPolygon([[[(a, -b) for a, b in ring]] for ring in SEEN]), x, y) & (kind != WATER) & (ground & ROAD == 0) & (kind != WOOD)
+    trees |= seen
     trees[trees] = ~beside(whole, head, np.c_[x[trees], y[trees]])
     parts, _ = ndimage.label(trees | (kind == WOOD))
     big = np.bincount(parts.ravel()) * step ** 2 / 1e4 >= LEAST
