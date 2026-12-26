@@ -150,6 +150,10 @@ export function pathRise(segments, owns = () => false, onGround = () => []) {
         if (row.length > 1 && to - from >= SHORTEST) out.push({ xz: Float64Array.from(row.flatMap((p) => [p.x, p.z])), width: 2 * Math.max(...row.map((p) => p.half)), halves: row.map((p) => p.half), lifts: row.flatMap((p) => [p.up, p.up]) });
         row = [];
       };
+      const add = (p) => { // inside a corner of the path the next point can lie behind the last
+        const o = row.at(-1);
+        if (!o || (p.x - o.x) * ux + (p.z - o.z) * uz > 0.1) row.push(p);
+      };
       for (let i = 0; i + 3 < xz.length; i += 2) {
         ax = xz[i]; az = xz[i + 1]; ux = xz[i + 2] - ax; uz = xz[i + 3] - az; len = Math.hypot(ux, uz);
         if (len < 0.01) continue;
@@ -160,11 +164,10 @@ export function pathRise(segments, owns = () => false, onGround = () => []) {
             let on = p ? t : before, off = p ? before : t, last = p;
             for (let m = 0; m < 4; m++) { const half = (on + off) / 2, q = look(half); if (q) { on = half; last = q; } else off = half; }
             if (p) from = gone + on;
-            if (last && on !== t) row.push(last);
+            if (last && on !== t) add(last);
             if (!p) end(gone + on);
           }
-          const o = row.at(-1);
-          if (p && (!o || (p.x - o.x) * ux + (p.z - o.z) * uz > 0.1)) row.push(p); // inside a corner of the path the next one can lie behind the last
+          if (p) add(p);
           before = t;
         }
         gone += len;
