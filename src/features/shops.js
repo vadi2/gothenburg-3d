@@ -7,7 +7,7 @@ import { LOOKS } from '../buildings/suburbs.js';
 import { canopyOver, shopWall } from '../buildings/districts/shopfront.js';
 import { WALL, baysOf } from '../buildings/styles.js';
 import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
-import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, HUNG, KNOWN } from './shops/catalog.js';
+import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, officeLike, HUNG, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, COOL, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
@@ -571,8 +571,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
   yield;
   for (let i = wanted.length; i--;) if (bare.at(wanted[i].x, wanted[i].z).some((ring) => pointInRing(wanted[i].x, wanted[i].z, ring))) wanted.splice(i, 1);
   // Real storefronts choose first, offices and clinics take what is left.
-  const late = (t) => (t !== 'tryck' && ['office', 'gym', 'waiting'].includes(TYPES[t].front) ? 1 : 0); // a print shop has an office behind the glass, but is a shop
-  wanted.sort((a, b) => late(a.type) - late(b.type) || a.i - b.i);
+  wanted.sort((a, b) => officeLike(a.type) - officeLike(b.type) || a.i - b.i);
   yield;
 
   const index = new Grid(40);
@@ -1281,7 +1280,7 @@ function* publishTables(ctx, shops, atlas, asphalt) {
   const boards = [];
   for (const [i, s] of shops.entries()) {
     if (i % 500 === 499) yield;
-    placeBoard(s, atlas, room, boards, (x, z) => ctx.blockedAt(x, z) || inTree(x, z) || inWay(x, z, 0.4) || onAsphalt(ctx, x, z) || (streets && onTrack(streets, x, z, 0.6)));
+    placeBoard(s, atlas, room, boards, (x, z) => ctx.blockedAt(x, z) || inTree(x, z) || inWay(x, z, 0.4) || onAsphalt(ctx, x, z) || ctx.bays?.on(x, z) || (streets && onTrack(streets, x, z, 0.6)));
   }
   yield;
   const goods = [];
