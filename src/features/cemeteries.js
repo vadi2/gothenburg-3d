@@ -67,7 +67,7 @@ export default {
     const m = new THREE.Matrix4(), q = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
     /** Worked out when first seen: the places of the stone, near and far, and its colour. */
     function look(it) {
-      const s = Math.sin(it.rot), c = Math.cos(it.rot), ground = (x, z) => ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), h = (a) => ground(it.x + c * a, it.z - s * a);
+      const s = Math.sin(it.rot), c = Math.cos(it.rot), ground = (x, z) => (terrain.surfaceAt ?? ctx.heightAt)(x, z) - (ctx.sunkAt?.(x, z) ?? 0), h = (a) => ground(it.x + c * a, it.z - s * a);
       if (it.hedge) {
         const y0 = ground(it.x - (s * it.len) / 2, it.z - (c * it.len) / 2), y1 = ground(it.x + (s * it.len) / 2, it.z + (c * it.len) / 2);
         it.place = Float32Array.from(m.makeBasis(X.set(c * 0.42, 0, -s * 0.42), Y.set(0, 0.62, 0), Z.set(s * it.len, y1 - y0, c * it.len)).setPosition(it.x, (y0 + y1) / 2 - 0.03, it.z).elements);
@@ -99,7 +99,7 @@ export default {
 
     ctx.onUpdate(() => {
       if (!grid) { // after the trees, the lamps and the benches
-        if (!ctx.trees || !ctx.lampHeads || !ctx.stats.yards || ctx.wallsComing || (!job && !ctx.postsIndexed)) return;
+        if (!ctx.trees || !ctx.lampHeads || !ctx.stats.yards || ctx.wallsComing || ctx.outskirtsBuilding || (!job && !ctx.postsIndexed)) return;
         job ??= placeGraves(ctx);
         let step;
         if (ctx.spare(() => (step = job.next()).done)) { build(step.value); job = null; }
