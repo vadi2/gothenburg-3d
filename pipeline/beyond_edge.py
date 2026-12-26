@@ -39,6 +39,7 @@ STRIPS = {
     "skalltorp": ((-505, 2712, 0, 3120), {"WEST": 147000, "EAST": 148200, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
     # the streets north of these, up to the next one that crosses (T65)
     "skalltorpnorth": ((-645, 3120, 0, 3288), {"WEST": 147000, "EAST": 148200, "SOUTH": 6401400, "MIDDLE": 6401700, "NORTH": 6402100}),
+    "skalltorptop": ((-645, 3288, 0, 3562), {"WEST": 147000, "EAST": 148200, "SOUTH": 6401600, "MIDDLE": 6402000, "NORTH": 6402400}),
     # behind "north": the villas and the towers in the hills north of Brunnsbo (T72)
     "brunnsbohills": ((0, 2712, 1000, 3130), {"WEST": 147700, "EAST": 149000, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
     "brunnsbonorth": ((0, 3130, 1003, 3450), {"WEST": 147700, "EAST": 149200, "SOUTH": 6401600, "MIDDLE": 6401900, "NORTH": 6402250}),
@@ -73,6 +74,7 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         # Skälltorp: woods, a greenhouse, a paved corner, a plot without its house, gardens, a parking bay, a path, terraces, a yard full of goods, hedges, a drive
         (-2630, 29985), (-4020, 29416), (-4329, 27695), (-4739, 27588), (-3138, 27330), (-6021, 31516),
         (-6092, 26731), (-3411, 28745), (-3338, 28816), (-3628, 27306), (-3371, 26182), (-4071, 26299), (-4237, 28835), (-3316, 32743), (-5354, 32671), (-4509, 32421), (-4665, 31823),
+        (-5346, 33679), (-5467, 33636), (-4748, 33500), (-4881, 35523), (-4406, 33782), (-1838, 33121), (-2787, 33083),
         # behind these: a car park, a building site, a van
         (2724, 29960), (3954, 29241), (5544, 27695), (6710, 27368),
         # and north of these: paving, bare rock, brushwood, a pool, two pergolas
