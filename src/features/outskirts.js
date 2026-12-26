@@ -42,6 +42,9 @@ const BUILT = [
   [-4560, 3880, -4340, 4210], [-4480, 4240, -4330, 4640], [-4500, 4640, -4330, 4850], [-4335, 5030, -4000, 5490], [-4480, 2850, -4176, 3130], [-4540, 3080, -4480, 3125], // west of Grimmered
   [-4766, 3130, -4500, 3683], [-4990, 3560, -4640, 3930], [-4640, 3683, -4500, 3830], [-4830, 3830, -4540, 4130], // pipeline/grimmered-villas.json and hagen-west.json
   [-4960, 2930, -4766, 3560], [-5000, 3400, -4960, 3560], [-5005, 3178, -4960, 3214], // hagen-church.json
+  [-4322, 1175, -3970, 1720], [-4250, 1060, -3970, 1175], // Rya, pipeline/rya.json and rya-harbour.js
+  [-4745, 985, -4322, 1270], [-4322, 985, -4225, 1175], // its sewage works and the workshops beside them, rya-sewage.json and .js
+  [-4800, 1270, -4322, 1860], // its power station, rya-works.json and .js
   [-5005, 2500, -4500, 2950], [-4766, 2930, -4500, 3130], // nya-varvet.json
   [-5001, 4180, -4500, 5160], // pavelund.json
   [-4500, -3200, -2600, 700], [-4000, 4480, -1480, 4860],
@@ -657,7 +660,7 @@ function house(THREE, pitched) {
 }
 
 /** A storage tank, 1 m wide and 1 m high: a drum with a rim and a roof that rises a little towards the middle. */
-function tank(THREE) {
+export function tank(THREE) {
   const g = new THREE.LatheGeometry([[0.5, -0.05], [0.5, 1], [0.49, 1.005], [0.49, 0.99], [0.25, 1.03], [0, 1.045]].map(([x, y]) => new THREE.Vector2(x, y)), 28);
   // Lathe smooths over the edge between wall and roof: here each face goes up, or out.
   const flat = g.toNonIndexed(), p = flat.attributes.position, n = flat.attributes.normal;
@@ -670,7 +673,7 @@ function tank(THREE) {
 }
 
 /** Painted steel plates: a seam every 2.4 m, streaks of rust and dirt below the rim, and a stair winding up the side. */
-function tankMaterial(ctx) {
+export function tankMaterial(ctx) {
   const mat = new ctx.THREE.MeshLambertMaterial();
   mat.onBeforeCompile = (s) => {
     s.uniforms.groundNoise = { value: groundNoise(ctx.THREE) };

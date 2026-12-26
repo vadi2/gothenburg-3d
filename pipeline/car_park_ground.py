@@ -40,7 +40,8 @@ def polygons(g):
     return [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon"]
 
 
-def main(raw, out):
+def find(raw, out, wanted):
+    """The areas of raw/infrastructure.parquet that wanted() says yes to."""
     out = pathlib.Path(out)
     read = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
     blocks = [shape(b["r"]) for b in read("buildings", "buildings")]
@@ -52,13 +53,13 @@ def main(raw, out):
         half = RAIL if s["t"] == "rail" else STREETS.get(s["c"])
         if half:
             blocks.append(line(s).buffer(half, cap_style="flat"))
-    tree, areas, total = STRtree(blocks), [], 0
+    tree, areas = STRtree(blocks), []
     for r in pq.read_table(pathlib.Path(raw) / "infrastructure.parquet", columns=["class", "geometry", "level", "surface", "source_tags"]).to_pylist():
         tags = dict(r["source_tags"] or [])
         if r["class"] != "parking" or r["level"] or tags.get("parking") not in KINDS or r["surface"] not in MADE or tags.get("location") == "underground" or tags.get("covered", "no") != "no":
             continue
         g = proj_geom(wkb.loads(r["geometry"]))
-        if g.geom_type not in ("Polygon", "MultiPolygon") or not CLIP.contains(g) or in_court(g):
+        if g.geom_type not in ("Polygon", "MultiPolygon") or not wanted(g) or in_court(g):
             continue
         g = g.buffer(0)
         left = g.difference(unary_union([blocks[k] for k in tree.query(g)])).buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre").simplify(0.15)
@@ -66,11 +67,17 @@ def main(raw, out):
             if p.area >= LEAST:
                 p = p.normalize()
                 areas.append([dm(list(ring.coords)[:-1]) for ring in (p.exterior, *p.interiors)])
-                total += p.area
-    areas.sort()
-    text = '{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n"
-    (out / "car-parks.json").write_text(text, encoding="utf-8")
-    print(f"{len(areas)} areas, {total / 1e4:.1f} ha, {len(text) / 1e3:.0f} kB")
+    return areas
+
+
+def write(out, areas):
+    text = '{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in sorted(areas)) + "\n]}\n"
+    (pathlib.Path(out) / "car-parks.json").write_text(text, encoding="utf-8")
+    print(f"{len(areas)} areas, {sum(shape(a).area for a in areas) / 1e4:.1f} ha, {len(text) / 1e3:.0f} kB")
+
+
+def main(raw, out):
+    write(out, find(raw, out, CLIP.contains))
 
 
 if __name__ == "__main__":
