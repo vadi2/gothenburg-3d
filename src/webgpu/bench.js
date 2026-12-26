@@ -1,5 +1,5 @@
 // ?renderer=webgpu&bench: a ride that is the same every time, down Avenyn to Brunnsparken at noon, and then one block of figures with a button that copies it.
-// &flying=99: pictures that may be under way to the card (else 2).
+// &flying=2: only so many pictures may be under way to the card (else any number).
 // &share=0.67 (0.3 to 1): pixels traced per pixel shown, along each side; without it that of the level. It does not change on the way, or two rides could not be compared.
 import { t } from '../core/i18n.js';
 

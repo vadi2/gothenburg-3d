@@ -46,25 +46,27 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Speed test in a hidden Chrome:** `node scripts/webgpu/bench.mjs` after `npm run build`, no Playwright needed; tried here with the software renderer (it works; its times mean nothing).
 - **The built game is not the source:** the build takes the indentation out of some shader texts. The workbench loads `src/webgpu/` as it is, so what `kinds.js` changes must also be looked for in a run of `bench.mjs` (its `said`).
 
-## Measured on the Tuxedo (RTX 5090 laptop, mains, 1920 x 1080, commit 83c031a96)
-| | pictures/s | card | of it rays | slowest 1 % |
-|---|---|---|---|---|
-| Standard (0.75) | 66 | 14.6 ms | 12.6 ms | 18 |
-| Standard, share=1 | 40 | 24.6 ms | 22 ms | |
-| Cinematic | 36 to 43 | 23 to 27 ms | 20 to 24 ms | |
+## Measured on the Tuxedo (RTX 5090 laptop, mains, 1920 x 1080; all figures: issue #2100)
+| | before (83c031a96): pictures/s, slowest 1 %, card, of it rays | now (877ca6a16) |
+|---|---|---|
+| Standard (0.75) | 66, 18, 14.6 ms, 12.6 ms | **82, 30, 10.7 ms, 8.8 ms** (without the limit below) |
+| Standard, share=1 | 40, 10, 24.6 ms, 22.0 ms | 39, 19, 18.1 ms, 15.6 ms (with the limit) |
+| Cinematic | 36 to 43, 7 to 11, 23 to 27 ms, 20 to 24 ms | 40, 23, 15.1 ms, 12.4 ms (with the limit) |
 
 - **Rays:** the pieces of houses and shop fronts lay over one another (cut in the order of their list, up to 7 km wide): the sun's ray looked into 16 meshes, the one all round into 28. Now they are cut by place
   (`scene/casters/places.js`). Counted here at 480 x 270, steps in the tree per pixel, before and after: Avenyn sun 31 / 14, all round 61 / 27; Brunnsparken 28 / 16 and 54 / 29. Nothing is left out for lack of room
-  any more (before: 205,000 and 618,000 triangles), on the card 33 and 50 MB instead of 60 and 66. Same picture. **What that gives in milliseconds is not measured yet.**
-- **Stutter:** with the card behind, Chrome made the page wait in `writeBuffer` and `writeTexture` (7.4 and 3.4 s in one ride). Now at most two pictures are under way and the page leaves out the turn
-  (`behind()` in `stand-in.js`, one line in `main.js`); `&bench&flying=99` measures without that. Not measured yet either.
+  any more (before: 205,000 and 618,000 triangles), on the card 33 and 50 MB instead of 60 and 66. Same picture. Measured: 30 % less time for the rays.
+- **Stutter:** with the card behind, Chrome makes the page wait in `writeBuffer` and `writeTexture` (7.4 and 3.4 s in one ride). At most two pictures under way took that away (page drawing, 99 %: 12 ms instead of 49)
+  but cost far more: 50 pictures/s, 68 with three, 82 without a limit, as Chrome waited 16 ms for its next turn after each one left out. So there is no limit now. To be measured: `&bench&flying=2` and `3`, where a turn
+  left out is made up for as soon as a picture is finished (`landed()` in `stand-in.js`).
+- About one picture in ten takes over 9 ms longer on the card, at random; a test page without the game did that too. Perhaps Chrome or the driver; not proven.
 - **Nothing arrives late:** `renderer.settled(most)` also fills the rays' city, unseen, before the loading screen lifts and (2 s at most) before a landing or a jump. Cutting the houses at a new place costs
   about 0.5 s once; here a jump of 700 m was complete after 1.4 s. After a flight down from the air the walk starts anew, with the cuts already there.
 - Tried in the built game (software card, 256 x 144, two minutes): no error, nothing that cannot be drawn, all patches found.
 - The page's own work for a picture, 7.8 ms: preparing the draws 30 %, the game 22 %, matrices 10 %, the list 8 %. JavaScript 6.2 GB in Standard: far too much.
 
 ## In work
-Lead: waits for the same ride with the new commit; then rays again (fewer all round per pixel, a pass for each kind of ray so that each has a time), preparing the draws, memory.
+Lead: rays again for share=1 and Cinematic (fewer all round per pixel, a pass for each kind of ray so that each has a time), preparing the draws, memory.
 
 ## Next
 Weather, left open: trees stay in summer leaf with hardly any snow on them; nothing leaves tracks in the snow.
@@ -72,7 +74,7 @@ Streaming over the whole city; memory; the laptop's level; places side by side w
 Memory: here the page holds 3.7 GB of JavaScript, 760 MB of shapes and 410 MB of textures on the card after a ride. Too much for a 16 GB computer that does other things too.
 
 ## Waits for a measurement on the Tuxedo
-The ride again (Standard, `share=1`, Cinematic, and Standard with `flying=99`), to compare with the table above. `scripts/webgpu/bench.mjs` says at its top what that laptop needs.
+Standard, `share=1`, Cinematic as they are (no limit), and Standard with `flying=2` and `flying=3`.
 
 ## Ideas taken from the Vancouver game (`vancouver.md`; ideas only, no text)
 Light from bounces kept in the world, in cells that remember where their rays hit, so that relighting needs no ray. Lamps: an exact sum without shadows times a traced, smoothed share.

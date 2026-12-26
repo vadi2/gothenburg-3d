@@ -40,9 +40,16 @@ export async function createStandIn(THREE, canvas, game) {
     for (const own of [m, assembler.uniforms(m)]) for (const k in own) { const v = own[k]?.isTexture ? own[k] : own[k]?.value; if (Array.isArray(v)) v.forEach(once); else once(v); }
   }
 
-  // Pictures that the card has not finished. With more than two of them the browser makes the page wait in the middle of its work, for tens of milliseconds.
-  const MOST = (measure && +asked.get('flying')) || 2; let flying = 0;
-  const landed = () => { flying--; };
+  // Pictures that the card has not finished. &bench&flying=2 allows only so many: a turn of the page that comes too early is left out, and made up for as soon as one is finished, not
+  // at the next turn (that cost more than it gave, docs/webgpu/STATE.md). No limit without it, until it has been measured to be better.
+  const MOST = (measure && +asked.get('flying')) || Infinity; let flying = 0, turn = null, owed = false, early = false, making = false;
+  const landed = () => {
+    flying--;
+    if (!owed || !turn) return;
+    owed = false; making = true;
+    try { turn(); } finally { making = false; early = true; }
+  };
+  const loop = renderer.setAnimationLoop;
 
   let target = null, last = performance.now(); const size = new THREE.Vector2();
   const list = (m) => (Array.isArray(m) ? m : [m]);
@@ -52,7 +59,14 @@ export async function createStandIn(THREE, canvas, game) {
     /** This renderer shows fog and snow: the time panel offers them (features/sky-controls.js). */
     weathers: true,
     /** The card has enough to do: this turn of the page is better left out as a whole (main.js). */
-    behind: () => flying >= MOST,
+    behind() {
+      if (making) return false;
+      const shown = early; early = false; // the one made in between reaches the screen in this turn: another would be drawn over it, unseen
+      if (!shown && flying < MOST) { owed = false; return false; }
+      owed = flying > 0;
+      return true;
+    },
+    setAnimationLoop(fn) { turn = fn; loop(fn); },
     /** The canvas has the screen's pixels, never more: smooth edges come from the film. How many of them are traced is pace.js'. */
     setPixelRatio: () => setRatio(Math.min(devicePixelRatio, 2)),
     /** Resolves when all that a picture from here needs is there: programs, and the city that the rays see. After `most` ms, anyway. For when nobody is looking: behind the loading screen, before a jump. */
