@@ -9,7 +9,7 @@ street_widths.py gives a street the width that it has along most of its length, 
 known, where the edge has another code in the city's base map, or where there was no survey at all, the street then lay over the cycle path beside
 it. Here the edge on the side of the path goes to where it was measured, or, where the city has not measured at all (Mölndal), to where the path begins.
 The other edge stays, or comes nearer if it was measured there too. So the middle moves, and what is joined to it. Only a street that would then be
-too narrow to drive on goes further out on the other side, up to the kerb there, and gets no wider than it was.
+too narrow to drive on goes further out on the other side, as far as it has to and at most up to the kerb there.
 A path well inside the kerbs is a lane of the street, or drawn in the wrong place: there the kerb counts, and the path stays. Roundabouts are left alone.
 """
 import json, math, pathlib, sys
@@ -34,6 +34,8 @@ ALONG = 0.3         # how much a path may turn away from the street and still go
 NEAR_SIDE = 2.2     # m: the side without a path comes no nearer to the middle than this
 SURVEYED = 25       # m: with a measured line so near a place, the city has been there
 SHORT = 12          # m
+LOOSE = 2.5         # m: a lay-by so near the new edge of a street hangs on it
+UNDER = 0.15        # m that it must reach under that edge, or a kerb is drawn between
 BENT = 60           # degrees that a street turns in all, if it is a part of a ring
 SAME = 0.2          # m: less is left alone
 
@@ -114,7 +116,7 @@ def edges_of(segs, kerbs):
                 far = new.index(max(new))
                 out_there = [d for m in at if (d := kerb(m, 1 - 2 * far, lines=sure)) is not None]
                 if len(out_there) >= SHARE * len(at):
-                    new[far] = max(new[far], min(median(out_there), 2 * half - min(new)))
+                    new[far] = max(new[far], min(median(out_there), least - min(new)))
                 new[1 - far] = max(new[1 - far], least - new[far])  # it still lies over the path, but less
             if over and (2 * half - sum(new) >= SAME or abs(new[0] - new[1]) >= 2 * SAME):
                 out[k] = new
@@ -140,15 +142,23 @@ def fix(segs, kerbs, solid=()):
 
 
 def bays_along(segs, new, kerbs, solid, rows):
-    """The lay-bys of these streets hang on the edges that have moved: puts new ones in place of them. Those of all other streets stay as they are."""
-    lines = [(segs[k].get("n"), line_of(segs[k]["p"], 0.1).buffer(segs[k]["w"] / 20 + 4, cap_style="flat")) for k in new]
+    """The lay-bys of these streets hang on the edges that have moved: puts new ones in place of them, or keeps an old one that still reaches
+    under the edge. Those of all other streets stay as they are."""
+    lines = [(segs[k].get("n"), line_of(segs[k]["p"], 0.1), segs[k]["w"] / 20) for k in new]
 
-    def ours(s):
-        middle = line_of(s["p"], 0.1).interpolate(0.5, normalized=True)
-        return s["c"] == "layby" and any(s.get("n") == n and room.contains(middle) for n, room in lines)
-    fresh = [s for s in lay_bys.fix(list(segs), kerbs, solid, rows) if ours(s)]
-    print(f"{sum(map(ours, segs))} lay-bys along them, now {len(fresh)}")
-    segs[:] = [s for s in segs if not ours(s)] + fresh
+    def middle(s):
+        return line_of(s["p"], 0.1).interpolate(0.5, normalized=True)
+
+    def gap(s):
+        """m between a lay-by and the edge of its street, if that is one of these: less than 0 if it reaches under it."""
+        return min((line.distance(middle(s)) - half - s["w"] / 20 for n, line, half in lines if s.get("n") == n), default=math.inf)
+
+    old = [s for s in segs if s["c"] == "layby" and gap(s) < LOOSE]
+    fresh = [s for s in lay_bys.fix(list(segs), kerbs, solid, rows) if gap(s) < LOOSE]
+    kept = [s for s in old if gap(s) < -UNDER and all(middle(s).distance(line_of(f["p"], 0.1)) > s["w"] / 10 for f in fresh)]
+    print(f"{len(old)} lay-bys along them, now {len(fresh) + len(kept)}, {len(kept)} of them as before")
+    gone = {id(s) for s in old if s not in kept}
+    segs[:] = [s for s in segs if id(s) not in gone] + fresh
 
 
 def main(raw, folder, only_list=False):
