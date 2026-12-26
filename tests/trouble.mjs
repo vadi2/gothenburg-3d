@@ -35,6 +35,8 @@ async function open(query, before, { few = SKY, ...options } = {}) {
 const close = (page) => page.context().close();
 const told = (page, ms = 60_000) => page.locator('#trouble:visible').waitFor({ timeout: ms }).then(() => page.locator('#trouble').innerText(), () => '');
 const lose = (page) => page.evaluate(() => document.getElementById('c').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+/** The screen goes off (`hidden`) or on again. */
+const looks = (page, hidden) => page.evaluate((h) => { Object.defineProperty(document, 'hidden', { get: () => h, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, hidden);
 const again = (page) => page.getByRole('button', { name: /Try again|Försök igen/ });
 const lighter = (page) => page.getByRole('button', { name: /Lighter version|Lättare version/ });
 /** What a tab that died leaves behind: this tab's storage as it was, and no goodbye. */
@@ -81,6 +83,44 @@ const MARK = 'gothenburg3d.running', marked = (page) => page.evaluate((k) => ses
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 });
   const now = await page.evaluate(() => { const { ctx, player: { position: p } } = window.__game; return [p.x, p.z, ctx.mode]; });
   check('another try goes on in the same place', now[2] === 'ride' && Math.hypot(now[0] - at[0], now[1] - at[1]) < 30 && !(await page.locator('#trouble').isVisible()), JSON.stringify([at, now]));
+  await close(page);
+}
+{ // It gives up while the screen of a phone is off: the page loads again by itself, but only once in a short time, and not while somebody looks.
+  const page = await open('&ride&x=545&z=800', null, { few: STREETS });
+  const old = () => page.evaluate(() => { window.__old = true; }), loadedAgain = () => page.waitForFunction(() => !window.__old && window.__game?.ctx.sun, null, { timeout: 60_000 }).then(() => true, () => false);
+  const later = (s) => page.evaluate((ms) => { const now = Date.now; Date.now = () => now() + ms; }, s * 1000);
+  const silent = async () => !(await page.locator('#trouble').isVisible());
+  await gameReady(page);
+  await page.evaluate(() => window.__game.ctx.sky.setTime(15.5));
+  const state = () => page.evaluate(() => { const { ctx, player: { position: p } } = window.__game; return [p.x, p.z, ctx.sky.time, ctx.mode]; }), at = await state();
+  await old();
+  await looks(page, true);
+  await lose(page);
+  await page.waitForFunction(() => window.__game.ctx.loading.stopped);
+  check('the graphics card gives up while the screen is off: nothing is said, and nothing loads in the dark', await silent() && await page.evaluate(() => window.__old));
+  await looks(page, false).catch(() => {}); // the page goes away under it
+  check('once somebody looks it loads again by itself', await loadedAgain() && await silent());
+  await gameReady(page);
+  const now = await state();
+  check('at the same place and time', now[3] === 'ride' && Math.hypot(now[0] - at[0], now[1] - at[1]) < 30 && Math.abs(now[2] - at[2]) < 0.05, JSON.stringify([at, now]));
+  await looks(page, true);
+  await lose(page);
+  check('again soon after that: it says so', /graphics card/.test(await told(page)));
+  await again(page).click();
+  await page.waitForFunction(() => window.__game?.ctx.sun, null, { timeout: 60_000 });
+  await later(121);
+  await old();
+  await looks(page, true);
+  await looks(page, false);
+  await later(4);
+  await lose(page).catch(() => {});
+  check('some minutes later, just after the screen is on again: it loads again by itself', await loadedAgain() && await silent());
+  await later(121);
+  await looks(page, true);
+  await looks(page, false);
+  await later(6);
+  await lose(page);
+  check('while somebody has been looking for a while: it says so', /graphics card/.test(await told(page)));
   await close(page);
 }
 { // While loading, in Swedish.
@@ -185,13 +225,12 @@ for (const ready of [false, true]) {
   await next.waitForFunction(() => window.__game, null, { timeout: 60_000 });
   check('a second tab beside it hears nothing of the first', !(await next.locator('#trouble').isVisible()));
   await gameReady(next);
-  const looks = (hidden) => next.evaluate((h) => { Object.defineProperty(document, 'hidden', { get: () => h, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, hidden);
   await next.evaluate(() => { const s = document.createElement('script'); s.src = '/not-ours.js'; document.body.append(s); s.src = 'http://localhost:1/x.js'; });
   await next.waitForTimeout(500);
   check('a script of somebody else that does not arrive ends nothing', !(await next.locator('#trouble').isVisible()));
-  await looks(true);
+  await looks(next, true);
   const away = await marked(next);
-  await looks(false);
+  await looks(next, false);
   check('a tab nobody looks at may be put away by the browser', !away && !!(await marked(next)));
   // A duplicated tab begins with a copy of the storage.
   const copy = await reopen(next), copied = await marked(next);

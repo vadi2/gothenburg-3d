@@ -114,6 +114,18 @@
         return new Promise(function (go) { show('stopped', function () { asking = false; mark(); hide(); go(); }); });
       });
 
+      // A phone takes the graphics card's memory away while its screen is off. Nobody was looking then, so the page loads again by itself, once it is
+      // seen, where it was (main.js, stop). Not twice in a short time, and not without storage, which has to say when the last time was.
+      var AGAIN = 'gothenburg3d.again', JUST = 5000, SOON = 120000, shown = 0; // ms: how long after one looks again a loss still counts as one in the dark, and how long after such a load the next one is told
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) shown = Date.now(); });
+      function lostInTheDark() {
+        return (document.hidden || Date.now() - shown < JUST) && attempt(function () { return Date.now() - sessionStorage.getItem(AGAIN) > SOON; });
+      }
+      function loadAgain() {
+        attempt(function () { sessionStorage.setItem(AGAIN, Date.now()); });
+        location.reload();
+      }
+
       /** kind: one of SAY, or an error. The first one counts: what follows is mostly its consequence. */
       window.__trouble = function (kind) {
         if (over || left) return;
@@ -122,7 +134,9 @@
         if (!SAY[kind]) kind = noMemory(kind) ? 'memory' : /webgl|SyntaxError/i.test(kind && kind.message || kind) ? 'webgl' : 'other'; // SyntaxError: a browser too old to read the game
         window.__held = new Promise(function () {}); // the city does not begin behind the message
         if (window.__game && window.__game.stop) window.__game.stop();
-        show(kind, function () { location.reload(); });
+        if (kind === 'graphics' && lostInTheDark()) {
+          if (document.hidden) document.addEventListener('visibilitychange', loadAgain, { once: true }); else loadAgain();
+        } else show(kind, function () { location.reload(); });
       };
       window.__noMemory = noMemory;
       function ours(e) { return !e.filename || e.filename.indexOf(location.origin) === 0; }
