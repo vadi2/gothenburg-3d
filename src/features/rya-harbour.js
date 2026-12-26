@@ -3,7 +3,6 @@
 // The houses are in src/buildings/districts/rya.js.
 import { paint } from '../core/landmark-kit.js';
 import { mix, worksBeyond } from '../landmarks/works-beyond.js';
-import { strip } from './savenas-heat.js';
 
 /** See works-beyond.js. */
 const TANKS = [
@@ -21,7 +20,7 @@ const TANKS = [
   [-4033.4, 1494.8, 1.6, 8.2, '#acacaa'], [-4182.8, 1580.7, 1.5, 10.5, '#dfe2e3'], [-4191.9, 1561.6, 1.3, 9.5, '#d1d2d2'], [-4195.7, 1554.3, 1.3, 9.4, '#c9cac9'],
   [-4184.5, 1576.3, 1.3, 9.5, '#cccdcd'], [-4188.2, 1569, 1.3, 9.5, '#dddddb'],
 ];
-/** Tanks that lie on the ground, in rows: middle of the first and of the last, how many, half their length, radius, the way they point. */
+/** Tanks that lie on the ground, in rows; see works-beyond.js. */
 const LYING = [
   { from: [-4173.3, 1480.3], to: [-4171.6, 1504.2], n: 9, half: 5, r: 1.25, way: [1, 0.07] },
   { from: [-4165.6, 1508], to: [-4165, 1511.6], n: 2, half: 4.3, r: 1.25, way: [1, -0.05] },
@@ -41,35 +40,24 @@ const PIPES = [
 const FRAMES = [[[-4167.8, 1665.6], [-4181.7, 1673.1], [-4193.1, 1651.8], [-4179.2, 1644.3]], [[-4162.2, 1676.1], [-4176.1, 1683.6], [-4165.5, 1703.5], [-4151.6, 1696]]], HIGH = 7.6;
 /** The tower of the house where firemen train: its middle, half its width, height, m; the way of its walls is that of the house. */
 const TOWER = { at: [-4064.3, 1525.2], half: 2, high: 17.5, way: [0.855, -0.52] };
-const STEEL = paint('#7b8386', 'smooth'), DARK = paint('#4a5054', 'smooth'), PALE = paint('#dfe0da', 'smooth'), CONCRETE = paint('#a19d94', 0), BOARDS = paint('#a9a8a1', 0);
+const STEEL = paint('#7b8386', 'smooth'), DARK = paint('#4a5054', 'smooth'), BOARDS = paint('#a9a8a1', 0);
 
 export default {
   name: 'rya-harbour',
   order: 13, // before the outskirts sow their trees, which keep clear of what stands here; their boxes and tanks are left out by BUILT there
   init(ctx) {
     return worksBeyond(ctx, 'rya-harbour', {
-      tanks: TANKS, racks: PIPES,
+      tanks: TANKS, racks: PIPES, lying: LYING,
       stand(solid, circle) {
-        for (const row of LYING) for (const [x, z] of placesOf(row)) solid(strip([x - row.way[0] * row.half, z - row.way[1] * row.half], [x + row.way[0] * row.half, z + row.way[1] * row.half], row.r).flat(), row.r * 2);
         for (const ring of FRAMES) for (const [x, z] of feetOf(ring)) solid([...circle(x, z, 0.3, 6)], HIGH);
       },
-      draw(p, to, ground) { lying(p, to, ground); frames(p, to, ground); tower(p, to, ground); },
+      draw(p, to, ground) { frames(p, to, ground); tower(p, to, ground); },
     });
   },
 };
 
-const placesOf = ({ from, to, n }) => Array.from({ length: n }, (_, i) => mix(from, to, i / (n - 1)));
 /** The ground under the legs of a steel frame: five on each long side. */
 const feetOf = ([a, b, c, d]) => Array.from({ length: 5 }, (_, i) => [mix(a, d, i / 4), mix(b, c, i / 4)]).flat();
-
-function lying(p, to, ground) {
-  for (const row of LYING) for (const [x, z] of placesOf(row)) {
-    const [u, v] = row.way, y = ground(x, z) + row.r + 0.35, end = (s) => to(x + u * s, y, z + v * s);
-    p.limb(end(-row.half), end(row.half), row.r, row.r, PALE, 14);
-    for (const s of [-row.half - 0.18, row.half + 0.18]) p.limb(end(Math.sign(s) * row.half), end(s), row.r, row.r * 0.75, PALE, 14);
-    for (const s of [-0.6, 0.6]) p.box(0.4, row.r, row.r * 1.7, CONCRETE, ...to(x + u * s * row.half, y - row.r * 0.85, z + v * s * row.half));
-  }
-}
 
 function frames(p, to, ground) {
   for (const ring of FRAMES) {
