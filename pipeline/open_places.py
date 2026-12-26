@@ -321,7 +321,7 @@ def main(raw, data, names):
                     if k not in hand:
                         b.pop(k, None)
             fall = ground.fall(p)
-buried = fall if hand.get("street") else fall * 0.4 if fall > 2 else 0  # m of the wall uphill: extrude.js lifts the base of a house by the rest, unless its look has `street`
+            buried = fall if hand.get("street") else fall * 0.4 if fall > 2 else 0  # m of the wall uphill: extrude.js lifts the base of a house by the rest, unless its look has `street`
             b["h"] = max(b["h"], round(fall * 4 + 17) if b["h"] < 30 else round(buried * 10 + 25))
             others_here = houses.difference(p.buffer(0.3))
             if not hand.get("free"):

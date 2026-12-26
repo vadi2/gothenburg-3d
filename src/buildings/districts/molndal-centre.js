@@ -2,7 +2,7 @@
 // them, and what is left of the paper mill in Forsåker. Which house has which look: pipeline/open/molndal-centre.json. What is read off photos and what is a guess: docs/reference/molndal-centre.md.
 import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
 
-const RED = '#8f4a3a', WHITE = '#e2e0d8', FELT = '#5b5d5c', PALE = '#c9cbc8', TILE = '#a8573c', GREY_SHEET = '#8b9194';
+const RED = '#8f4a3a', WHITE = '#e2e0d8', FELT = '#5b5d5c', PALE = '#c9cbc8', GREY_SHEET = '#8b9194';
 const flat = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', cap: FELT, stack: 0, ...more });
 const office = (wall, more) => ({ style: MODERN, walls: [wall], seed: 60, roof: 'flat', cap: WHITE, stack: 0, ...more });
 const tiled = (wall, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof: 'gabled', tiles: 1, pitch: 0.6, eaves: 0.4, ...more });

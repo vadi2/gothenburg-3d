@@ -63,11 +63,11 @@ def heights(raw, west, north, size, origin, m_lon, m_lat, remote, name="heights"
     return out
 
 
-def tops(tall, known, forbidden, west, north):
+def tops(tall, known, forbidden, west, north, least=LEAST):
     """Where crowns have their top that belong to none of the known trees: m east and north. forbidden: a mask on the same grid."""
     square = lambda p: ((north - p[:, 1]).astype(int).clip(0, len(tall) - 1), (p[:, 0] - west).astype(int).clip(0, len(tall) - 1))
     smooth = ndimage.gaussian_filter(tall.astype(np.float32), 1)
-    r, c = np.nonzero((smooth == ndimage.maximum_filter(smooth, 5)) & (smooth >= LEAST) & ~forbidden)
+    r, c = np.nonzero((smooth == ndimage.maximum_filter(smooth, 5)) & (smooth >= least) & ~forbidden)
     spot, h = np.c_[west + c + 0.5, north - r - 0.5], smooth[r, c]
     order = np.argsort(-h, kind="stable")
     spot, h = spot[order], h[order]
