@@ -6,6 +6,7 @@ const RISER = 0.16, TREAD = 0.26; // m, of a step: about how high, at least how 
 const PROUD = 0.45;  // m that a stair may end over the game's ground, which is smoother than the real one: half of what is missing, as with the walls beside it
 const OVER = 0.05;   // m that a step stands over the ground at least
 const FALLS = 0.15;  // m: where the game's ground falls more than that the way a stair climbs, it is left out
+const CLIMBS = 0.35, ANYWAY = new Set(['Överås', 'Änggården']); // where the game's ground climbs less than this part of a stair it would lie as slabs in a lawn, and is left out, but not in these districts
 const TILT = 0.6;    // m: where the game's ground rises more than that across a stair, it is left out
 const INSIDE = 0.25, CROSSES = 0.6; // m: a wall that far inside a stair for more than that does not go with it; one that ends at its side does
 const LEAVES = 0.4;  // m: none this close to the middle of a hedge
@@ -22,7 +23,7 @@ export function* placeSteps(ctx, districts, { doors, occupy, onTrack, post, edge
     const way = anyRoad(x, z, 8);
     return ctx.blockedAt(x, z) || (way && way.dist < (way.seg.halfAt?.(x, z) ?? way.seg.width / 2)) || ctx.terraceAt?.(x, z) || ctx.baysAt?.(x, z) || onTrack(x, z) || post(x, z, 0.1) || doors.near(x, z, AT_DOOR).some((d) => Math.hypot(d[0] - x, d[1] - z) < AT_DOOR);
   };
-  const stairs = Object.values(districts).flat(), at = (k) => stairs.map((s) => s[k] / 10), box = [Math.min(...at(0)) - 20, Math.max(...at(0)) + 20, -Math.max(...at(1)) - 20, 20 - Math.min(...at(1))];
+  const stairs = Object.values(districts).flat(), anyway = new Set(Object.entries(districts).flatMap(([name, list]) => (ANYWAY.has(name) ? list : []))), at = (k) => stairs.map((s) => s[k] / 10), box = [Math.min(...at(0)) - 20, Math.max(...at(0)) + 20, -Math.max(...at(1)) - 20, 20 - Math.min(...at(1))];
   const walls = new Grid(8);
   for (const e of edges) if (e.x > box[0] && e.x < box[1] && e.z > box[2] && e.z < box[3]) { const a = e.len / 2; walls.insert(e, e.x - a, e.z - a, e.x + a, e.z + a); }
   let n = 0;
@@ -50,7 +51,7 @@ export function* placeSteps(ctx, districts, { doors, occupy, onTrack, post, edge
       }
       return m > (green ? 0 : CROSSES);
     });
-    if (slope < -FALLS || spots.some(([x, z]) => taken(x, z)) || flights.some((f) => tilted(f) || walled(f) || stoodOn(f))) { count.left++; continue; }
+    if (slope < (anyway.has(stair) ? -FALLS : CLIMBS * upper.to) || spots.some(([x, z]) => taken(x, z)) || flights.some((f) => tilted(f) || walled(f) || stoodOn(f))) { count.left++; continue; }
     const real = upper.to, hill = Math.max(0, slope), climb = hill + Math.min(PROUD, Math.max(0, real - hill) / 2);
     for (const f of flights) {
       const { dx, dz, L, width } = f, rise = ((f.to - f.from) / real) * climb, many = Math.max(1, Math.min(Math.floor(L / TREAD), Math.round(rise / RISER))), deep = L / many;

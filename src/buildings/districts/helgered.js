@@ -22,6 +22,9 @@ const LINKED = [
 // Roofs whose colour the program read off a shadow, the sun on the felt, or panels: [x, z, colour]
 const TINTS = [[-4614, -4160, '#3a4248'], [-4505, -3847, '#4a545c'], [-4358, -3810, '#5a86b0'], [-4666, -4036, '#6a3a32']];
 
+/** The panels alone, for tests/solar-panels.mjs. */
+export const PANELS = LINKED.filter((h) => h[2]);
+
 /** Sets looks, walls, panels and colours; returns how many of the listed houses there are. */
 export function settle(buildings) {
   let found = settleHouses(buildings, HOUSES, LOOKS);
