@@ -10,15 +10,15 @@ const towards = (degrees) => [Math.cos, Math.sin].map((f) => Math.round(FAR * f(
 const half = (degrees, pitch, more) => ({ style: LAMELLA, walls: ['#e4e2db', '#dddad2'], brick: 0, plain: 1, fresh: 1, roof: 'lean_to', pitch, falls: towards(degrees), eaves: 0.12, sober: 1, lights: 0, stack: 0, ...more });
 
 const CREAM = '#e4e1d8', BROWN = '#77564b', BLACK = '#454d53';
-/** Homes of three floors in white plaster, brown sheet, balconies on the sunny side. */
-const small = (x, z, roof) => [x, z, { style: LAMELLA, walls: [CREAM], brick: 0, roof, pitch: 0.42, sheet: BROWN, felt: BROWN, eaves: 0.4, soffit: WHITE, stack: 0, sober: 1, lights: 0, balcony: { cols: [WHITE], min: 8, every: 7, from: 1, to: roof === 'flat' ? [-1, 0.05] : [-0.1, -1] } }, 0, 0, BROWN];
+/** Two or three floors in white plaster, brown sheet, balconies on the sunny side. */
+const small = (x, z, roof, floors) => [x, z, { style: LAMELLA, walls: [CREAM], brick: 0, roof, pitch: 0.42, sheet: BROWN, felt: BROWN, eaves: 0.4, soffit: WHITE, stack: 0, sober: 1, lights: 0, balcony: { cols: [WHITE], min: 8, every: 7, from: 1, to: roof === 'flat' ? [-1, 0.05] : [-0.1, -1] } }, 0, 0, BROWN, floors];
 const flat = (x, z, wall, felt, more) => [x, z, { style: MODERN, walls: [wall], brick: 0, plain: 1, roof: 'flat', felt, cap: '#c9ccca', noPlant: 1, stack: 0, ...more }];
 const shed = (x, z, wall, felt, more) => [x, z, { style: PLAIN, walls: [wall], brick: 0, plain: 1, roof: 'flat', felt, cap: '#8f9596', noPlant: 1, stack: 0, ...more }];
 const lean = (x, z, degrees, pitch) => [x, z, half(degrees, pitch)];
 
 const { LOOKS: LISTED, named: HOUSES } = nameLooks('hokallaEast', [
   slab(-27.9, -4136.1, CREAM, E), slab(-26.9, -4090.7, CREAM, S), slab(-7.3, -4058.2, CREAM, S),
-  small(-495.2, -4481.6, 'flat'), small(-464.6, -4457.1, 'gabled'), small(-432.4, -4434.1, 'gabled'),
+  small(-495.2, -4481.6, 'flat', 3), small(-464.6, -4457.1, 'gabled'), small(-432.4, -4434.1, 'gabled'),
   flat(-869.9, -4489.2, '#ebe9e3', '#e3e5e0', { cap: '#f0efeb', solar: { at: [[-872.5, -4493.4, -868, -4482.6, 7]] } }), // the office, white all over
   // Link houses with one roof only, and two more houses under one slope
   lean(-771.5, -4469.9, 120, 0.23), lean(-427.8, -4485.1, 135, 0.2), lean(-418.1, -4479.7, 135, 0.22), lean(-409.1, -4473.5, 135, 0.24), lean(-834.9, -4285.9, 195, 0.29), lean(-811.9, -4289.1, 15, 0.17),

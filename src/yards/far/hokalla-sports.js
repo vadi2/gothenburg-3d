@@ -4,7 +4,7 @@ import { disc } from '../brunnsbo-towers.js';
 import { fence, goals, lines, mast } from '../kviberg-grounds.js';
 import { way } from '../far-yards-plan.js';
 
-const TURF = '#446d3a', OLD_TURF = '#41664a', WALK = '#8f857c', WHITE = '#dfe2da', YELLOWISH = '#a9b27a';
+const TURF = '#446d3a', OLD_TURF = '#41664a', WALK = '#8f857c', WHITE = '#dfe2da', YELLOWISH = '#a9b27a', LAWN = '#6b7f42';
 /** From one corner of a pitch to the other end of its long side, and to the one across. */
 const FIELD = [, , [[-92.8, -4231.7], [-140, -4138.7], [-34.7, -4202.2]], 'full'], PITCHES = [[, , [[-77.4, -4408.1], [-28.9, -4383.3], [-93.3, -4377.1]]], [, , [[-13.3, -4323.9], [78.9, -4276.7], [-41.7, -4265.6]], 'full'], [, , [[-21.1, -4440.6], [6.9, -4426], [-36.4, -4411.9]]]];
 /** A strip `w` m wide between two spots of a court, given as metres along and across it from its corner `o`. */
@@ -70,6 +70,8 @@ export const COURTS = [
   ['#4a7a48', [[-91.7, -4234.2], [-32.8, -4205.8], [-32.5, -4200], [-79.7, -4107.5], [-86.7, -4106.7], [-140, -4134.2], [-142.8, -4140]]],
   [TURF, [[-78.3, -4413.6], [-20, -4383.7], [-17.9, -4380], [-17.9, -4375.7], [-35.7, -4343.6], [-37.4, -4343.6], [-98.3, -4374.6]]],
   [OLD_TURF, [[-24, -4442.9], [8.6, -4426.4], [-7.1, -4395], [-39.3, -4411.1]]], [OLD_TURF, [[-14.2, -4327.4], [84.2, -4277.8], [52.4, -4214.1], [-46.1, -4265]]],
+  // Lawn round the changing rooms, where the map of the ground has bare earth
+  [LAWN, [[-150, -4284.2], [-126.7, -4305], [-111.7, -4363.3], [-102.9, -4362.1], [-84.3, -4354], [-60, -4341.7], [-38.6, -4329.6], [-26.4, -4322.9], [-40.7, -4290], [-63, -4243.7], [-83.3, -4252.7], [-106.7, -4263.3], [-126.7, -4274]]],
   // Between the flats: sand, and a round place to sit
   ['#b09b74', [[1.7, -4138.9], [9.4, -4134.4], [5, -4127.2], [-2.2, -4131.1]]], ['#8f7466', disc(-5.3, -4111.7, 4.9)],
 ];
