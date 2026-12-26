@@ -138,7 +138,7 @@ def aside(p, walls, lines, wanted):
 
 def main(raw="data-raw", out="public/data"):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
-    far_layers.main(out)
+    far_layers.main(out, trees=False)
     tree, needle = crowns.surveyed(raw)
     head, kind, boxes, lines = ground(out / "outskirts.bin")
     at = lambda p: kind[((-p[:, 1] - head["z0"]) // head["pixel"]).astype(int).clip(0, head["height"] - 1), ((p[:, 0] - head["x0"]) // head["pixel"]).astype(int).clip(0, head["width"] - 1)]

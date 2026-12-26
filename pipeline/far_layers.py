@@ -88,7 +88,8 @@ def put(path, text):
         print(f"{path.name}: {len(text) / 1e6:.2f} MB")
 
 
-def main(data="public/data"):
+def main(data="public/data", trees=True):
+    """trees=False: for far_trees.py, which is about to write them again."""
     data = pathlib.Path(data)
     houses = json.loads(AREAS.read_text(encoding="utf-8"))["buildings"] + listed()
     put(data / "far-houses.json", f'{{"buildings":[\n{rows(houses)}\n]}}\n')
@@ -97,10 +98,14 @@ def main(data="public/data"):
     if len(units) != 1:
         raise SystemExit(f"pipeline/far-hedges/: one unit for all, not {sorted(units)}")
     put(data / "far-hedges.json", f'{{"unit":{units.pop()},"hedges":[\n{rows(h for p in parts for h in p["hedges"])}\n]}}\n')
-    trees = packed_trees([[int(v) for v in line.split()] for line in TREES.read_text(encoding="utf-8").splitlines()])
-    if not (data / "far-trees.bin").exists() or (data / "far-trees.bin").read_bytes() != trees:
-        (data / "far-trees.bin").write_bytes(trees)
-        print(f"far-trees.bin: {len(trees) / 1e6:.2f} MB")
+    if trees:
+        text = TREES.read_text(encoding="utf-8")
+        if "<<<<<<<" in text:
+            raise SystemExit("pipeline/far-trees.txt has a conflict: git checkout --theirs pipeline/far-trees.txt, then run far_trees.py again")
+        packed, out = packed_trees([[int(v) for v in line.split()] for line in text.splitlines()]), data / "far-trees.bin"
+        if not out.exists() or out.read_bytes() != packed:
+            out.write_bytes(packed)
+            print(f"far-trees.bin: {len(packed) / 1e6:.2f} MB")
     return houses
 
 
