@@ -58,7 +58,7 @@ const shapes = new Set(houses.map((b) => String(b.r[0]))), unfinished = places.f
   return !existsSync(list) || (surveyed.includes(p) && !existsSync(`${PIPELINE}/far-hedges/${p}.json`)) || !JSON.parse(readFileSync(list, 'utf8')).every((b) => shapes.has(String(b.r))) || !existsSync(ground) || !/BUILT/.test(readFileSync(ground, 'utf8')) || !/HEDGED/.test(readFileSync(ground, 'utf8'));
 });
 check(!unfinished.length, `each of the ${places.length} places in ${ASKED.join(' and ')} has its houses in far-houses.json, its real hedges, if surveyed, in pipeline/far-hedges/ and its boxes in src/yards/far/${unfinished.map((p) => ` ${p}`)}`);
-const inLists = new Set([`${PIPELINE}/`, PLACES].flatMap((d) => existsSync(d) ? readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(d + f, 'utf8'))) : []).filter(Array.isArray).flat().map((b) => String(b?.r)));
+const inLists = new Set([`${PIPELINE}/`, PLACES].flatMap((d) => existsSync(d) ? readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(d + f, 'utf8'))).map((list) => list.buildings ?? list) : []).filter(Array.isArray).flat().map((b) => String(b?.r)));
 const asked = places.flatMap((p) => JSON.parse(readFileSync(ASKED.map((d) => `${d}${p}.json`).find(existsSync), 'utf8')).boxes), stale = houses.filter((b) => { const [x, z] = boxMiddle(b.r[0]); return asked.some(([x0, z0, x1, z1]) => x > x0 + 3 && x < x1 - 3 && z > z0 + 3 && z < z1 - 3) && !inLists.has(String(b.r[0])); });
 check(!stale.length, `and no house stands there that is in none of the lists${stale.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
 const strip = { x0: 0, z0: 0, unit: 0.5, streets: 3, way: { kind: Uint8Array.of(11, 7, 11), count: Uint8Array.of(2, 3, 2), x: Uint16Array.of(20, 30, 20, 30, 40, 200, 210), z: Uint16Array.of(20, 20, 24, 24, 24, 20, 20) } };
@@ -192,10 +192,10 @@ check(level.length > 40 && level.every(({ x, z, ax, az }) => ENDS.every((d) => p
 // Those in the works' yards by the river, kviberg-yards.js
 const works = baysOf(WORKS_ROWS), amiss = [...strays(works, YARDS, inside), ...overEdge(works, YARDS), ...inStreet(works)];
 check(works.length > 90 && !amiss.length, `${works.length} bays in the works' yards by the river, on their asphalt, in no house and no street${amiss}`);
-// Of Backa's two places: what the check of every place at the end does not look at
+// Of Backa's two places and Eklanda: what the check of every place at the end does not look at
 const northern = [...read('buildings').filter((b) => b.r[0][1] > 34000), ...houses].map((b) => flatToXZArray(b.r[0])), covered = (x, z) => northern.some((ring) => pointInRing(x, z, ring));
 const touches = (ring, hit) => ring.some(([x, z], i) => { const [u, v] = ring[(i + 1) % ring.length], n = Math.ceil(Math.hypot(u - x, v - z)); return Array.from({ length: n }, (_, k) => k / n).some((t) => hit(x + (u - x) * t, z + (v - z) * t)); }); // every metre of its edge
-for (const [place, toys, plots] of [['backa', 10, 20], ['sagengatan', 10, 20], ['utbynas', 11, 11], ['utby-north', 2, 3], ['ostra-bergsjon', 4, 6]]) { // with more than so many
+for (const [place, toys, plots] of [['backa', 10, 20], ['sagengatan', 10, 20], ['utbynas', 11, 11], ['utby-north', 2, 3], ['ostra-bergsjon', 4, 6], ['eklanda', 10, 9]]) { // with more than so many
   const { COURTS: courts, LINES = [], PLAY } = await import(`../src/yards/far/${place}.js`), COURTS = [...courts, ...LINES];
   const loose = PLAY.filter(([, x, z]) => covered(x, z) || !COURTS.some(([, ring]) => pointInRing(x, z, ring.flat())));
   check(PLAY.length > toys && !loose.length, `the ${PLAY.length} swings and climbing frames of ${place} stand on their sand${loose.map((p) => ` ${p.slice(0, 3)}`)}`);
@@ -220,6 +220,13 @@ const parkedTwice = own.filter((a) => older.some((b) => Math.hypot(a.x - b.x, a.
 const narrow = (rows) => rows.filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; }).map((r) => ` narrow: ${r[0]},${r[1]}`);
 const badly = [...strays(own, ground, inHouse), ...overEdge(own, ground), ...inStreet(own), ...inStreet(sides, 0.4), ...parkedTwice, ...narrow([...far('ROWS'), ...kerbs])];
 check(kerbs.length > 30 && !badly.length, `${own.length} bays and places at the kerb of the places with a file of their own, with room for a car, on their asphalt, slabs or gravel, in no house and no street${badly}`);
+// The allotments in those files: PLOTS, planted by placeFarAllotments as Kortedala's are
+const beds = Object.fromEntries(Object.keys(grown).map((k) => [k, []])), plots = garden.placeFarAllotments(beds, far('PLOTS')), asphalt = [...laid.YARDS.map(([r]) => r.flat()), ...laid.GRAVEL.map(([r]) => r.flat())];
+const holds = (p, x, z) => { const c = Math.cos(p.rot), s = Math.sin(p.rot), dx = x - p.x, dz = z - p.z; return Math.abs(c * dx - s * dz) < p.a && Math.abs(s * dx + c * dz) < p.b; };
+const inPlots = Object.values(beds).flat(), walks = JSON.parse(readFileSync('public/data/roads.json', 'utf8')).segments.flatMap(({ p, w = 20 }) => p.slice(3).flatMap((_, i) => (i % 2 ? [] : [[p[i] / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10, w / 20]])));
+const walksAt = byPlace(walks, ([x0, z0, x1, z1, half]) => [Math.min(x0, x1) - half, Math.min(z0, z1) - half, Math.max(x0, x1) + half, Math.max(z0, z1) + half]), onWay = (x, z) => walksAt(x, z).some(([x0, z0, x1, z1, half]) => distSqToSegment(x, z, x0, z0, x1, z1) < half ** 2);
+const misplanted = inPlots.filter(({ x, z }) => inHouse(x, z) || onWay(x, z) || asphalt.some((r) => pointInRing(x, z, r)) || plots.filter((p) => holds(p, x, z)).length > 1);
+check(plots.length > 15 && inPlots.length > 100 && !misplanted.length, `${plots.length} plots of allotments with ${inPlots.length} beds, huts and barrels: in no house, on no path or asphalt and not in each other${misplanted.map(({ x, z }) => ` ${Math.round(x)},${Math.round(z)}`)}`);
 // What T57's looks and yards need beyond that: a house for each look, green inside its asphalt, and nothing in a wall
 for (const file of ['backa-works', 'backa-river']) {
   const { settle, HOUSES, ROOFS = new Map() } = await import(`../src/buildings/districts/${file}.js`);
