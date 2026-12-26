@@ -45,5 +45,13 @@ Sixteen rows (x -3826 to -3620, z 901 to 1006), in pairs with a garden lane betw
 - The northern rows have a low wing with a roof terrace along the street to the north.
 - The five small "houses" the map had in the gardens are pairs of these sheds, read as one house by a machine. They are taken away (`GONE` in `pipeline/ghosts.py`).
 
+- Solar panels lie on the thirteenth, fourteenth and sixteenth row (photo of 2025). Not made: a dark field on the eighth row (-3734,964) that may be a deck, and the glass over five of the pits.
+
 Assumed: every window and door, what the low parts are (drawn as a glazed room to the garden, a store with a window to the street), 8.8 m to the top edge for all rows (three rows have 8.5 to 8.8 m in the
 map's data; the others less, some measured on the terraces). The eastern third of the roofs in the western rows seems to slope a little; it is flat in the game. The gardens' ground is still partly paved.
+
+## The terrace by the dock's mouth (-3355,1052)
+
+Photo of 2025: no house but a raised garden. Pale paving, a lawn of about 10 by 10 m in a pale rim with a dark bed along its north side, bushes in the west, a dark hedge in the south, a reddish-brown strip along the east side.
+The city's survey has no roof edge here. Assumed: the height (3.4 m), that the walls are closed, and their brick. Not made: the stairs and the small roofs along the east side.
+The slabs at (-3391,814), (-3385,845) and (-3378,910) have parts one to three floors higher than the rest by the survey (32 to 33 m above the sea in the west, 26 to 29 m in the east); in the game each has one roof. No photo here shows their shape well enough.
