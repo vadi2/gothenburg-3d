@@ -23,7 +23,7 @@ the works west of them. Until 25 December plain boxes of `outskirts.js` stood he
 - Lyktan, the kiosk of 1956 on a concrete bridge at the entrance of Gregorianska gatan: its place is not found yet.
 - The stepped eastern side of the northern slab; the cross gables in the middle of the three flats under orange tiles (3593, -3380; 3626, -3430; 3657, -3479).
 - The grey dormers on the old stable (3726, -3520): the shared roof code draws none on a roof with wings.
-- Cars on the two parking decks (3515, -4410; 3617, -4431).
+- The ramp of the smaller parking deck (3617, -4431).
 - The gardens north of (3435, -4440), beds with little fences.
 - Two houses on the line to the east, (3757, -4838) and (3755, -5065), come with the area `kortedala` (T68, #1800).
 

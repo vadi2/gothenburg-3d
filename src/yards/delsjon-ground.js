@@ -19,3 +19,9 @@ export const DELSJON_GROUND = [
   [[3874.5, 1855.1], [3877.9, 1856.3], [3883.6, 1858.5], [3883.4, 1868.7], [3879.6, 1865.7], [3878.5, 1863.8], [3871.9, 1858.5]], // between the houses
   [[3853.6, 1863.8], [3858.7, 1861.9], [3862.1, 1858.5], [3870.2, 1857.6], [3871.9, 1858.5], [3869.3, 1861.9], [3869.3, 1868.3], [3865.7, 1869.6], [3864, 1876.3], [3850.8, 1871]], // and in the west
 ].map((ring) => ['redgravel', ring]);
+
+/** The car park of the allotments on Delsjövägen, for far-yards.js: its ground, 0.3 m wider than the map's outline so that the asphalt which car-park-ground.js lays there stays below it; rows of cars, as in far-yards-plan.js. */
+export const ALLOTMENT_PARK = [[[4097.4, 958.2], [4160.1, 955.6], [4166.4, 949.9], [4234.8, 949.6], [4235.1, 954], [4245.3, 961.5], [4248.2, 982.4], [4112.4, 985.4], [4111.4, 970.9], [4097.4, 970.6]]];
+export const ALLOTMENT_ROWS = [[4117.5, 980, 4156, 980, 14, 90, 50], [4171.5, 978.5, 4185, 978.5, 5, 90, 100], [4121.5, 960.5, 4144, 959.8, 8, 90, 25], [4172.5, 953.5, 4196.5, 953, 9, 90, 25]];
+/** The low rail of logs across its eastern half, 10 m a piece, so that it follows the ground. */
+export const ALLOTMENT_RAIL = Array.from({ length: 6 }, (_, i) => [4173 + i * 10, 965.4, 10, 0.25, 0.4, 0, '#6b5a48']);
