@@ -3,23 +3,26 @@
 import { createRenderer, openDevice } from './index.js';
 import { createAssembler } from './glsl/assemble.js';
 import { createTextures } from './scene/textures.js';
-import { createPace } from './pace.js';
-import { readQuality } from '../core/quality.js';
+import { createPace, levelFor } from './pace.js';
+import { readQuality, remember } from '../core/quality.js';
 import { t } from '../core/i18n.js';
 
 /** game(): the features' ctx, for the hour, the weather and the street lamps. Resolves with the renderer, or null if this browser cannot do it: then three.js draws, and the visitor is told once. */
 export async function createStandIn(THREE, canvas, game) {
+  // How often the card has given up while this tab was open: each time the city comes back drawn more simply.
+  const LOST = 'gothenburg3d.lost', lost = Number(attempt(() => sessionStorage.getItem(LOST))), asked = new URLSearchParams(location.search), level = levelFor(readQuality(), lost, asked.get('level'));
+  if (!level) { tell(t('The city is drawn in the usual way.')); return null; }
   let opened;
   try { opened = await openDevice(); } catch (err) { tell(`${err.message} ${t('The city is drawn in the usual way.')}`); return null; }
   const { device } = opened, assembler = createAssembler(THREE, canvas), { renderer } = assembler;
   const context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
   context.configure({ device, format, alphaMode: 'opaque' });
-  const textures = createTextures(device, opened.features), measure = new URLSearchParams(location.search).has('bench');
-  const level = readQuality() === 'cinematic' ? 'high' : 'standard', ours = await createRenderer(opened, { THREE, assembler, textures, format, level, timed: measure }), pace = createPace(level);
+  const textures = createTextures(device, opened.features), measure = asked.has('bench');
+  const ours = await createRenderer(opened, { THREE, assembler, textures, format, level, timed: measure }), pace = createPace(level);
   device.lost.then((why) => {
     if (why.reason === 'destroyed') return;
     console.error('[webgpu] the graphics card was lost:', why.message);
-    tell(t('The graphics card stopped answering. Load the page again to go on.'));
+    if (attempt(() => sessionStorage.setItem(LOST, lost + 1) ?? true)) { attempt(() => remember(game())); location.reload(); } else tell(t('The graphics card stopped answering. Load the page again to go on.'));
   });
   const told = new Set();
   device.onuncapturederror = ({ error }) => { const text = error.message.split('\n')[0]; if (!told.has(text) && told.size < 20) { told.add(text); console.error('[webgpu]', error.message); } };
@@ -70,6 +73,8 @@ export async function createStandIn(THREE, canvas, game) {
   if (measure) import('./bench.js').then((m) => m.bench(renderer)).catch((err) => console.error('[bench]', err));
   return renderer;
 }
+
+const attempt = (fn) => { try { return fn(); } catch { return null; } }; // storage can be switched off in the browser
 
 /** What the light needs to know of this moment. */
 let street = null;

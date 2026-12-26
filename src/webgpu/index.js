@@ -22,7 +22,7 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
   const clip = new THREE.Matrix4(), clipWas = new THREE.Matrix4(), shaken = new THREE.Matrix4(), inverse = new THREE.Matrix4(), toView = new THREE.Vector3();
   const timer = timed ? createTimer(device) : null, size = [0, 0];
   let number = 0, seconds = 0, lights = null;
-  const rays = parts.rays ?? createRays(device, { level }), casters = parts.casters ?? createCasters(THREE, rays, { most: level === 'high' ? 5e6 : 1.3e6 });
+  const rays = parts.rays ?? createRays(device, { level }), casters = parts.casters ?? createCasters(THREE, rays, { most: { low: 5e5, standard: 1.3e6, high: 5e6 }[level] });
   const [sky, film] = await Promise.all([parts.sky ?? createSky(device, { level }), parts.film ?? createFilm(device, { format, level })]), light = await createLight(device, { frameLayout: raster.frameLayout, rays, sky });
 
   /** The game's own sun and hemisphere: their colours and directions are what the features' shaders ask for. */
