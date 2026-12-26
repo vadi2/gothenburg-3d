@@ -25,6 +25,7 @@ from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_CITY, TO_MAP
 
 # m, x east and z south. land: by eye, off the aerial photo, just outside the outer paths. fields: lawns with graves whose edge has a gap in the survey, off the photo.
 # bare: a point in each field that has no graves. ways: (x, z, degrees), the direction of the rows, read off the photo where shade hides it from rows_of.
+# backs, single: only where low hedges stand between the graves that the survey leaves out: those hedges (graves.js sets a row on each side), and rows without one. No other rows are looked for within 8 m of them.
 PLACES = [
     {"name": "Kvibergs kyrkogård", "gravel": 0, "land": [
         [(2876, -3651), (2864, -3684), (2896, -3769), (2957, -3789), (3004, -3824), (3044, -3759), (3044, -3731), (3071, -3697), (3114, -3685), (3221, -3580), (3271, -3584), (3325, -3626), (3321, -3666), (3299, -3716), (3334, -3837), (3386, -3946), (3482, -3921), (3511, -4039), (3537, -4044), (3583, -3987), (3533, -3899), (3483, -3827), (3453, -3743), (3429, -3644), (3389, -3486), (3360, -3371), (3320, -3250), (3143, -3321), (3137, -3330), (3121, -3279), (2970, -3219), (2929, -3271), (2931, -3330), (2921, -3394), (2893, -3501), (2881, -3634)],
@@ -60,7 +61,9 @@ PLACES = [
     {"name": "Backa kyrkogård", "gravel": 1, "land": [
         [(587, -4126), (711, -4057), (684, -3989), (550, -4055)],
         [(779, -4155), (836, -4131), (881, -4121), (890, -4111), (884, -4091), (872, -4087), (828, -4083), (771, -4085), (751, -4093), (768, -4123)],
-    ], "fields": [], "bare": [(855, -4108)], "ways": []},
+    ], "fields": [], "bare": [(855, -4108)], "ways": [],
+     "backs": [(583.5, -4096, 564, -4058.5), (587.5, -4092, 570, -4055.5), (594, -4087.5, 577.5, -4052.5), (601.5, -4083.5, 585.5, -4049), (609, -4079.5, 593.5, -4046), (616, -4075, 605, -4050), (623.5, -4073, 610.5, -4044), (631.2, -4067.5, 619, -4041), (640, -4063.5, 630, -4042), (647, -4060.5, 636.5, -4035), (654.5, -4056, 646, -4036), (661.5, -4046, 655.5, -4032), (671.5, -4045.5, 662, -4023), (681, -4040.5, 670.5, -4020), (689.5, -4036, 682, -4020)],
+     "single": [(599, -4113.5, 616.5, -4103.5), (628, -4097, 643, -4090), (653, -4085, 672, -4075), (677, -4072, 709, -4055.5), (597.5, -4108.5, 619, -4097.5), (647, -4082, 671, -4070), (685, -4061, 700, -4048), (586, -4098, 619, -4081), (640, -4068, 657, -4061), (670, -4051, 680, -4047)]},
 ]
 LAYERS = {"kommunikation": ("Vägkant, ej kantsten", "Vägkant, med kantsten"), "markdetaljer": ("Mur", "Häck"), "markanvandning_p": ("Lövträd", "Barrträd")}
 SNAP, FAR, PAIR = 2.5, 6, 12  # m: a loose end of an edge goes on to the next line so near; if there is none, to one so far; else two loose ends meet
@@ -238,11 +241,14 @@ def main(raw="data-raw", out="public/data"):
         for g in sorted(hedges, key=lambda g: -g.length):  # drawn twice, once for each side
             rest = g.difference(shapely.union_all([k for k in kept if k.dwithin(g, 1)]).buffer(1)) if kept else g
             kept += [p.simplify(0.2) for p in shapely.get_parts(rest) if p.geom_type == "LineString" and p.length > 1.5]
+        backs, single = ([shapely.LineString([(a, b), (c, d)]) for a, b, c, d in place.get(k, ())] for k in ("backs", "single"))
+        kept += backs
+        known = shapely.union_all([*backs, *single]).buffer(8)
         photo, rows, fields, squares = picture(raw, box), [], [], []
         thick = shapely.union_all(kept).buffer(0.8)
         for f in faces:
             field = f.difference(paths.buffer(0.7)).buffer(-0.5)
-            if field.area < LEAST or 2 * field.area / field.length < 1.2 or any(f.contains(shapely.Point(p)) for p in place["bare"]) or field.intersection(shapely.union_all(fields)).area > 0.3 * field.area:
+            if known.intersects(field) or field.area < LEAST or 2 * field.area / field.length < 1.2 or any(f.contains(shapely.Point(p)) for p in place["bare"]) or field.intersection(shapely.union_all(fields)).area > 0.3 * field.area:
                 continue
             found_rows = rows_of(field, [h for h in kept if h.intersects(field)], photo, box, next((w for x, z, w in place["ways"] if f.contains(shapely.Point(x, z))), None))
             if not found_rows:
@@ -254,6 +260,7 @@ def main(raw="data-raw", out="public/data"):
             rows += [(p, frames) for p in lines]
             c = field.representative_point()
             print(f"({c.x:.0f}, {c.y:.0f}) {field.area:.0f} m2: {len(lines)} rows, {turn:.0f} degrees, {period:.1f} m, {strength:.2f}, frames {frames}")
+        rows += [(p, 0) for p in single]
         paths = shapely.union_all([paths, *(f.buffer(0.8) for f in squares)]).buffer(0.01).simplify(0.12)
         trees = packed_trees(found, land, paths, tall)
         places.append({"name": place["name"], "gravel": place["gravel"], "land": [flat(shapely.Polygon(r).exterior)[:-2] for r in place["land"]],

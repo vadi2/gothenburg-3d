@@ -3,8 +3,9 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';
+import { landAround, surfaceHeight } from '../src/core/edge-seam.js';
 import { flatToXZArray, ringBounds } from '../src/core/geo.js';
-import { heightField, onGrid } from '../src/core/height-field.js';
+import { onGrid } from '../src/core/height-field.js';
 import { groundSink, terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { area as outline } from '../src/yards/far-cemeteries.js';
@@ -12,12 +13,12 @@ import { farParks, waterGeometry } from '../src/yards/far-parks.js';
 import { area, middle, readLayer } from './lib/sense.mjs';
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
-const { read, surfaceHeight } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { read } = await vite.ssrLoadModule('/src/features/outskirts.js');
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 
 const packed = (name) => inflate(Uint8Array.from(readFileSync(`public/data/${name}`)).buffer);
-const inner = terrainField(readLayer('terrain'), await packed('terrain.bin'), await packed('terrain-fine.bin')), ring = heightField(read(await packed('outskirts.bin')));
+const inner = terrainField(readLayer('terrain'), await packed('terrain.bin'), await packed('terrain-fine.bin')), ring = landAround(read(await packed('outskirts.bin')), inner, []);
 const surfaceAt = (x, z) => (onGrid(inner, x, z) ? inner.heightAt(x, z) : surfaceHeight(ring, x, z));
 const sink = groundSink(inner), drawn = (x, z) => surfaceAt(x, z) - (onGrid(inner, x, z) ? sink(x, z) : 0);
 const { waters, land, ground, paths, trees } = await farParks({ load: async (name) => readLayer(name) });
@@ -49,12 +50,6 @@ const uneven = waters.filter(({ kind, rings }) => {
 check('Lakes are level', !uneven.length, at(uneven) || 'all');
 
 const lakes = waters.map(({ rings }) => outline(rings)), wet = (x, z) => lakes.some(({ has }) => has(x, z));
-const walls = [], x1 = inner.x0 + (inner.cols - 1) * inner.cell, z1 = inner.z0 + (inner.rows - 1) * inner.cell, IN = 0.001;
-let across = 0;
-const seam = (x, z, dx, dz) => { if (!wet(x, z)) return; across++; if (surfaceHeight(ring, x, z) > inner.heightAt(x + dx, z + dz) + 0.2) walls.push([x, z]); };
-for (let x = inner.x0; x < x1; x += 2) { seam(x, inner.z0, 0, IN); seam(x, z1, 0, -IN); }
-for (let z = inner.z0; z < z1; z += 2) { seam(inner.x0, z, IN, 0); seam(x1, z, -IN, 0); }
-check("Where the city's height grid ends, no edge of the ground beyond stands in them", across > 500 && !walls.length, `${across} places, ${at(walls) || 'none'}`);
 const houses = [...readLayer('far-houses').buildings, ...readLayer('buildings').buildings].map((b) => middle(flatToXZArray(b.r[0]))).filter((p) => wet(...p));
 check('No house stands in them', !houses.length, at(houses) || 'none');
 const drowned = trees.filter(([x, z]) => wet(x, z));

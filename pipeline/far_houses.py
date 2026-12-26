@@ -9,6 +9,7 @@ A wide house whose roofs lie more than 3 m apart, as at the hospital, is cut alo
 Garages, sheds, annexes and what else Overture Maps lacks come off the base map as well, in the area "far", see small().
 One house a line: r, h, c, e, g, ro as in buildings.json, k the colour of the roof, d the way the doors of a garage face, towards its street, and that of a shed against a house, away from it (0 to 7, eighths of a turn from east over north).
 A home in a row of Robertshöjd or Sörensens gata has t, its place in the row from left to right seen from its front, and d for the way that front looks, see homes().
+A garage west of x -4500 has `way` instead of d: degrees from east over north, without a look of its own, see garage_fronts.py.
 """
 import json, pathlib, sys
 
@@ -32,12 +33,15 @@ AREAS["kortedala"] = (3759, 3330, 4500, 5090)  # the stables and sports halls no
 AREAS["frolunda"] = (-4500, -6750, -4000, -6112)  # the flats, villas and row houses south of the Freja school, and the slabs north-east of them (T70). The ground of outskirts.bin ends at z 6752
 AREAS["frolunda-north"] = (-4280, -6112, -4000, -5995)
 AREAS["tuve"] = (-3250, 3565, -2500, 4004)  # the villas on the hill in Tuve north of the strip "tuvevillas" of beyond_edge.py (T73): the height grid of the city ends at z -3568
+AREAS["tuverows"] = (-2110, 4070, -1890, 4412)  # the rows of steep gables in the wood north-east of that hill (T73)
 SOUTH = {"WEST": 143200, "EAST": 144300, "SOUTH": 6391000, "MIDDLE": 6391900, "NORTH": 6392900}
 GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE": 6401500, "NORTH": 6402400},
            "kortedala": {"WEST": 151600, "EAST": 153600, "SOUTH": 6401800, "MIDDLE": 6403000, "NORTH": 6404400},
            "frolunda": SOUTH, "frolunda-north": SOUTH,
-           "tuve": {"WEST": 144500, "EAST": 145800, "SOUTH": 6402000, "MIDDLE": 6402400, "NORTH": 6403000}}
-SURVEYED = {"tuve"}  # villas whose outlines the map has metres beside their roofs: from_survey() of beyond_edge.py draws them anew
+           "tuve": {"WEST": 144500, "EAST": 145800, "SOUTH": 6402000, "MIDDLE": 6402400, "NORTH": 6403000},
+           "tuverows": {"WEST": 145700, "EAST": 146400, "SOUTH": 6402500, "MIDDLE": 6402800, "NORTH": 6403300}}
+LINKED = {"tuverows"}  # homes joined by flat garages, which the map has and the survey has no roof for: they stay, though smaller than LEAST
+SURVEYED = {"tuve", "tuverows"}  # villas whose outlines the map has metres beside their roofs: from_survey() of beyond_edge.py draws them anew
 CHAIN, ONE_FLOOR = (-2920, 3880, -2640, 4000), 3.4  # m: the houses of one storey east on that hill, joined by their garages, for which the survey has one roof; and how high their eaves are at most. See chain()
 LOWEST = 18  # dm: a garage or shed on the slope there, whose eaves are lower than that above the middle of its ground, is drawn that high
 # Backa north of what backa_far.py lists: Sägengatan, Litteraturtorget, the church and the north of Backa Röd (T72), all of it off the height grid
@@ -71,6 +75,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "radasjon-north.json",
     "stensjon-far.json",
     "lansmansgarden-far.json",  # north of the grid, z -3568; cut out of what beyond_edge.py finds in "lansmansgardenhill"
+    "works-west.json",  # the works west of Biskopsgården's (T66)
     "rya-refinery.json",  # beyond the western edge of the grid, x -5008 (T61)
     "rya-north.json",  # the yard north of it (T66)
     "lokattsbacken.json",
@@ -93,6 +98,10 @@ SHED = 400  # m2: a smaller house that nobody measured and the map has no word f
 GONE = [(-3206.5, -3566.7), (-3186.7, -3915.35), (-2938.2, -3892),  # Tuve: a wing of a villa in buildings.json, a deck and a patio
         (4132.4, -2658.7), (4417.7, -2829.6), (4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (4860.4, -1519), (5538.4, -1453.9), (5350.8, -876.5),  # x, z: not there in the photo: an old wing of the hospital, a patch of ground by the school, sheds that made way for lawn, bays and a building site
         (5066.2, -542.9), (5066, -544.6),  # the water tower: src/features/bjorkekarr-tower.js
+        (2315.7, -2830.2), (2751.3, -2818.8), (2746.4, -2792.6), (2737.8, -2775.8), (2742.8, -2723.1), (2693.6, -3015.1), (2590.9, -3010.9), (2957.8, -2625.2), (2405.4, -3187.0),  # Gamlestaden: where a house stood and cars park now, play grounds at Gamlestadsskolan, a pitch, bays, a sandpit; and the church, in two parts in ADDED
+        (3001.2, -2615.2), (2981.9, -2913.9), (3188.4, -2589.6),  # west of Kviberg: a playground, a corner of the nursery, and the front of the great hall by Artillerigatan, which outskirts.js has whole
+        (2011.8, -3243.6), (2049.6, -3222.2), (2072.3, -3216.9), (2053.4, -3203.7), (2204.5, -2876.3), (2182.8, -2857.6), (2171.8, -2608.6), (2157.8, -2583.8), (2205.9, -2965.2), (2063.9, -3335.6),  # by the river: containers, heaps of stone and goods, a slab, railway wagons
+        (2135.1, -2725.8), (2138.0, -2730.8), (2140.9, -2735.8), (2147.8, -2757.6), (2017.3, -2747.8), (2102.2, -2797.3), (2106.3, -2797.8), (2069.2, -3157.4), (2036.5, -3168.5), (2142.8, -2717.2), (2172.6, -2696.8),  # ... vans, containers, tanks and small things in the yards
         (3774.5, -2269.6),  # a shed by the railway where cars are parked
         (4764.7, -757.2),  # Björkekärrs kyrka, one outline for five roofs: in ADDED
         (5100.5, -847.9),  # a long house at Trätorget and the shops before it, one outline: in ADDED
@@ -109,6 +118,15 @@ GONE = [(-3206.5, -3566.7), (-3186.7, -3915.35), (-2938.2, -3892),  # Tuve: a wi
         (-4117.0, 6268.6), (-4407.3, 6365.9), (-4438.1, 6391.2), (-4462.4, 6449.4), (-4150.9, 6717.6), (-4200.4, 6736.9), (-4079.6, 6747.4), (-4079.15, 6746.25), (-4448.6, 6751.3), (-4030.35, 6239.25),  # Tynnered: a ramp, a lorry, spots under trees, an open car park, two houses pulled down, and two that reach past the end of the ground (the first as each of the two sources has it), and the western end of a slab whose middle is east of -4000: the box of outskirts.js stands for it
         (3759.3, -4578.9)]  # two houses pulled down, a lorry, a playground, a row of patios, a house in two parts that ADDED has, the foot of the conveyor, a beach for volleyball, a playground, houses that ADDED has in parts or as one, and one that a box across the edge of this area has already
 
+# Gamlestaden north of the city's edge: the quarters round Lars Kaggsgatan, the rendered slabs below the hill, works along the railway (T74)
+AREAS["gamlestaden"] = (2290, 2500, 2990, 3260)
+GROUNDS["gamlestaden"] = {"WEST": 150000, "EAST": 151300, "SOUTH": 6401000, "MIDDLE": 6401600, "NORTH": 6402200}
+# On either side of it: the flats below the cemetery of Kviberg, and the works between the river and the railway (T74)
+AREAS["kviberg-west"] = (2990, 2500, 3200, 3450)
+GROUNDS["kviberg-west"] = {"WEST": 150600, "EAST": 151500, "SOUTH": 6401000, "MIDDLE": 6401600, "NORTH": 6402500}
+AREAS["riverside"] = (2000, 2500, 2290, 3450)
+GROUNDS["riverside"] = {"WEST": 149600, "EAST": 150500, "SOUTH": 6401000, "MIDDLE": 6401600, "NORTH": 6402500}
+
 ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärrs kyrka, roof by roof off the base map: the bell tower, the church, its higher northern end, the parish hall, and the low part by the door
          [[47543, 7486, 47779, 7564, 47745, 7653, 47602, 7606, 47583, 7665, 47491, 7634]], [[47491, 7634, 47592, 7668, 47566, 7756, 47539, 7747, 47528, 7783, 47463, 7763]],
          [[47760, 7401, 47830, 7429, 47778, 7564, 47705, 7540]], [[47602, 7606, 47648, 7621, 47631, 7705, 47639, 7726, 47615, 7737, 47603, 7714, 47579, 7711, 47583, 7665]],
@@ -124,6 +142,7 @@ ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärr
          [[44155, 27300, 44224, 27325, 44251, 27242, 44175, 27220]], [[44472, 27360, 44536, 27374, 44564, 27232, 44480, 27212]], [[44405, 27060, 44600, 27140, 44618, 27060, 44420, 27005]],  # a shed, a hall under solar cells and an office round the blue hall there
          [[39801, 25070, 39947, 24974, 39899, 24913, 39755, 24995]],  # a new hall by the siding west of the heating plant
          [[39819, 31152, 39940, 31164, 39969, 30891, 39850, 30878]], [[39664, 30950, 39839, 30969, 39851, 30856, 39676, 30838]],  # a house at the barracks, one part under tiles and one under felt
+         [[23954, 31833, 23976, 31702, 24202, 31747, 24174, 31917, 24050, 31897]], [[24120, 32012, 23916, 32038, 23906, 31926, 23978, 31918, 23981, 31946, 24035, 31943, 24050, 31897, 24126, 31908]],  # the church by Gamlestadsvägen, and its hall
          [[37691, 34129, 37837, 34133, 37856, 33394, 37709, 33390]], [[37667, 34105, 37692, 34105, 37709, 33408, 37685, 33407]],
          [[37838, 34112, 37873, 34112, 37890, 33411, 37856, 33410]], [[37880, 33823, 37952, 33824, 37961, 33457, 37889, 33456]],
          [[38349, 34129, 38496, 34133, 38512, 33433, 38369, 33429]], [[38316, 34128, 38349, 34129, 38369, 33429, 38335, 33428]],
@@ -414,14 +433,25 @@ def read(raw, survey, name, area):
     ours = shapely.box(area[0], area[1], area[2], area[3])
     drawn = [{"r": r, "h": 28, "c": None, "g": 1} for r in ADDED if ours.contains(edge.outline({"r": r}).centroid)]
     mapped = edge.houses(source, area)
+    links = [b for b in mapped if name in LINKED and b.get("c") == "garage"]
+    if links:
+        mapped = [b for b in mapped if b not in links]
+        streets = shapely.union_all(lanes(raw / f"streets-{name}.parquet", area))
+        to_lane = lambda b: turn(edge.outline(b).centroid, shapely.ops.nearest_points(edge.outline(b).centroid, streets)[1])
+        for b in links:
+            b["d"] = to_lane(b)
     if name in SURVEYED:
-        joined, others = chain(mapped, shapes, survey, lanes(raw / f"streets-{name}.parquet", area))
+        joined, others = chain(mapped, shapes, survey, lanes(raw / f"streets-{name}.parquet", area)) if name == "tuve" else ([], mapped)
         drawn += joined
         mapped = edge.from_survey(others, area, survey, False, joined)
-    found = drawn + [p for b in mapped if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in lean(b, shapes, corners, tree) or across(b, shapes, corners, tree) or parts(b, shapes, corners, tree) for p in homes(p)]
+    found = drawn + [p for b in mapped if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in lean(b, shapes, corners, tree) or across(b, shapes, corners, tree) or parts(b, shapes, corners, tree) for p in homes(p)] + links
     for i, h in heights.measure(found, survey).items():
         found[i].update(h=round(h * 10), e=1)
         found[i].pop("g", None)
+    if links:  # those nobody measured are as high as the others
+        high = round(float(np.median([b["h"] for b in links if "e" in b])))
+        for b in links:
+            b["h"] = b["h"] if "e" in b else high
     low = [b for b in found if "low" in b]
     sea = heights.measure(low, survey, above_sea=True) if low else {}
     for i, b in enumerate(low):
@@ -456,6 +486,11 @@ def read(raw, survey, name, area):
             if huts[i]["h"] > LOW and huts[i]["c"] in ("garage", "shed"):
                 huts[i]["c"] = None
                 huts[i].pop("d", None)
+        for b in huts if links else ():  # the garages at the ends of the rows, which only the survey has; and a hut across the street is none
+            if b["c"] == "annexe":
+                b.update(c="garage", d=to_lane(b))
+            elif b["c"] == "garage":
+                b["c"] = "shed"
         found += [huts[i] for i in sorted(high)]  # the rest is lower than a house
     if name in SURVEYED:
         for b in found:

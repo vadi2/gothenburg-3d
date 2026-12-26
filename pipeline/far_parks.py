@@ -82,15 +82,17 @@ def level(data, lakes):
         q = heights(whole, first, head)
         at = shapely.points(*np.meshgrid(head["x0"] + np.arange(head["cols"]) * head["cell"], -head["z0"] - np.arange(head["rows"]) * head["cell"]))
         grids.append((name, whole, head, first, q, q.copy(), at, np.ones(q.shape, bool)))
-    inner = grids[0][2]
-    seam = shapely.box(inner["x0"], -inner["z0"] - (inner["rows"] - 1) * inner["cell"], inner["x0"] + (inner["cols"] - 1) * inner["cell"], -inner["z0"]).exterior  # where the two meet
+    # Where the two grids meet, the land around takes the city's height near a lake: edge-seam.js would carry the difference into the water.
+    (_, _, city, _, own, *_), (_, _, head, _, q, _, at, free) = grids
+    x, z = shapely.get_x(at) - city["x0"], -shapely.get_y(at) - city["z0"]
+    wide, deep = (city["cols"] - 1) * city["cell"], (city["rows"] - 1) * city["cell"]
+    seam = (x >= 0) & (x <= wide) & (z >= 0) & (z <= deep) & ((x == 0) | (x == wide) | (z == 0) | (z == deep))
+    free &= ~seam
     for lake in sorted(lakes, key=lambda p: -p.area):  # a point between two lakes belongs to the larger one
         shapely.prepare(lake)
         height = None
         for name, _, head, _, q, before, at, free in grids:
             under = free & shapely.dwithin(lake, at, 0.4 * head["cell"])
-            if name == "outskirts" and height is not None:  # on both sides of it as high, or a wall of grass stands there in the water
-                under |= free & shapely.dwithin(seam, at, 1) & shapely.dwithin(lake.intersection(seam), at, head["cell"])
             free &= ~under
             here = before[under] * head["scale"]
             if len(here) < 3:
@@ -104,6 +106,9 @@ def level(data, lakes):
                 q[under] = round(height / head["scale"])
                 c = lake.representative_point()
                 print(f"{name}: lake at ({c.x:.0f}, {-c.y:.0f}): {len(here)} points from {here.min():.1f} to {here.max():.1f} m, now {height:.1f}")
+    _, _, head, _, q, _, at, _ = grids[1]
+    seam &= shapely.dwithin(shapely.union_all(lakes), at, 4 * head["cell"])
+    q[seam] = np.round(own[(z[seam] / city["cell"]).astype(int), (x[seam] / city["cell"]).astype(int)] * city["scale"] / head["scale"])
     for name, whole, _, first, q, before, *_ in grids:
         if (q == before).all():
             continue

@@ -36,12 +36,12 @@ export async function waterGeometry(THREE, waters, ring, inner, surfaceAt, pause
       if (i % 90 === 0) await pause();
       const corners = [0, 3, 6].map((k) => flat.slice(i + k, i + k + 3));
       for (const [piece, x, z] of squares(corners, ring)) {
-        const city = onGrid(inner, x + ring.cell / 2, z + ring.cell / 2);
-        for (const [part, px, pz] of city ? squares(piece, inner) : [[piece, x, z]]) {
+        const mid = [x + ring.cell / 2, z + ring.cell / 2], city = onGrid(inner, ...mid), small = city || ring.beside(...mid) !== null; // the land around has the city's small squares along the joint
+        for (const [part, px, pz] of small ? squares(piece, inner) : [[piece, x, z]]) {
           // A cell of the city's grid is a twisted face: cut finer where it is far from two flat triangles.
-          const fine = city && twist(inner, px, pz) > TWIST ? { x0: px, z0: pz, cell: inner.cell / 4 } : null, { cell } = fine ?? (city ? inner : ring);
+          const fine = city && twist(inner, px, pz) > TWIST ? { x0: px, z0: pz, cell: inner.cell / 4 } : null, { cell } = fine ?? (small ? inner : ring);
           for (const [bit, bx, bz] of fine ? squares(part, fine) : [[part, px, pz]]) for (const half of split(bit, bx + cell, bz, bx, bz + cell)) if (half.length > 2) {
-            // On the line between the two grids each has a height of its own: ask a hair inside this piece.
+            // On the line between the two grids the ground is drawn at two heights, some centimetres apart: ask a hair inside this piece.
             const mx = half.reduce((sum, p) => sum + p[0], 0) / half.length, mz = half.reduce((sum, p) => sum + p[2], 0) / half.length;
             const y = half.map(([a, , b]) => surfaceAt(a + (mx - a) * 1e-4, b + (mz - b) * 1e-4) + LIFT);
             for (let k = 2; k < half.length; k++) for (const j of [0, k - 1, k]) pos.push(half[j][0], y[j], half[j][2]);
