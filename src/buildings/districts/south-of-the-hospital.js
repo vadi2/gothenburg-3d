@@ -14,17 +14,14 @@ const RED = '#8c4635', TILES = '#b0623e'; // the old hospital: its brick stands 
 const ward = (more) => ({ style: LAMELLA, walls: [RED], brick: 1, soffit: '#7a4233', roof: 'gabled', plain: 1, ...more });
 /** The sheds where the tenants sort their waste, with rounded ends under a planted roof; `to`: the side of the door, [east, north], where the paving is in the photo. Walls of boards are a guess. */
 const wasteShed = (to) => ({ style: PLAIN, walls: ['#6f5a47'], roof: 'flat', cap: '#4a4f50', board: 0.25, planted: 1, noPlant: 1, doors: [to] });
-const DALE = { ...southDark, sheet: '#606e79', pitch: 0.22, roof: 'gabled' };
 /** A block of sheet on a roof, m: from its north-western corner to its south-eastern one. */
 const box = (x0, z0, x1, z1) => ({ at: [x0, z0, x1, z0, x1, z1, x0, z1], skin: 'orange', walls: 2 });
 
 export const LOOKS = {
-  // Three floors under low roofs of sheet, blue-grey or brown. `daleSlopeDale`: the long house in fourteen parts, set off against each other; those with `Sun` have solar cells to the south.
+  // Three floors under low roofs of sheet, blue-grey or brown. Those round the yards by Konsertgatan and Barytongatan are in kaveros.js, two of the yellow blocks at Distansgatan in flatas.js.
   daleSlopeSlab: { ...southDark, sheet: '#525f61' },
   daleSlopeBlue: { ...southDark, sheet: '#56646e' },
   daleSlopeBrown: { ...southDark, sheet: '#6d6966' },
-  daleSlopeDale: DALE,
-  daleSlopeDaleSun: { ...DALE, solar: { to: [0, -1] } },
   daleOldHospital: ward({ pitch: 0.42, felt: TILES, tiles: 1, eaves: 0.3 }),
   daleOldHospitalLong: ward({ pitch: 0.3, sheet: '#96553d', eaves: 0.2 }),
   daleOldHospitalLow: ward({ pitch: 0.3, felt: '#8a6a58', tiles: 1, eaves: 0.3 }),
@@ -59,10 +56,8 @@ for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.ground
 const HOUSES = [
   // Lamellas along Lantmilsgatan, and the yards on both sides of the tram line
   [-2836.6, 4526.8, 'daleSlopeSlab'], [-2624.3, 4539.8, 'daleSlopeSlab'], [-2707.3, 4564.5, 'daleSlopeSlab'], [-2792.4, 4580, 'daleSlopeSlab'], [-2579.6, 4589.1, 'daleSlopeSlab'], [-2661.8, 4595.7, 'daleSlopeSlab'], [-2752.7, 4603.9, 'daleSlopeSlab'],
-  [-2869.6, 4580.9, 'daleSlopeSlab'], [-2864.1, 4809.1, 'daleSlopeBlue'], [-2788.7, 4831.8, 'daleSlopeBlue'], [-2423.9, 4501.9, 'daleSlopeBlue'], [-2366.3, 4551.8, 'daleSlopeSlab'], [-2432.6, 4657.1, 'daleSlopeBlue'], [-2447.4, 4721.6, 'daleSlopeBlue'],
-  [-1938.9, 4557.3, 'daleSlopeBlue'], [-1947, 4660.8, 'daleSlopeBrown'], [-2013.5, 4686.2, 'daleSlopeBrown'], [-2033.2, 4763.1, 'daleSlopeBrown'], [-2121, 4808.6, 'daleSlopeBlue'],
-  [-2696.1, 4682.4, 'daleSlopeDaleSun'], [-2646.3, 4679.9, 'daleSlopeDale'], [-2617.1, 4701.4, 'daleSlopeDale'], [-2614.3, 4745.8, 'daleSlopeDale'], [-2611.7, 4792, 'daleSlopeDale'], [-2584.4, 4817.1, 'daleSlopeDaleSun'], [-2557.3, 4838.3, 'daleSlopeDale'],
-  [-2559.5, 4890.9, 'daleSlopeDale'], [-2593.6, 4917, 'daleSlopeDaleSun'], [-2627.7, 4886.5, 'daleSlopeDale'], [-2655.8, 4857.6, 'daleSlopeDaleSun'], [-2690.2, 4831.1, 'daleSlopeDale'], [-2717.2, 4716.9, 'daleSlopeDale'], [-2696.3, 4751.4, 'daleSlopeDaleSun'],
+  [-2869.6, 4580.9, 'daleSlopeSlab'], [-2423.9, 4501.9, 'daleSlopeBlue'], [-2366.3, 4551.8, 'daleSlopeSlab'], [-2432.6, 4657.1, 'daleSlopeBlue'], [-2447.4, 4721.6, 'daleSlopeBlue'],
+  [-1938.9, 4557.3, 'daleSlopeBlue'], [-1947, 4660.8, 'daleSlopeBrown'], [-2013.5, 4686.2, 'daleSlopeBrown'],
   [-2249.4, 4494.9, 'daleOldHospital'], [-2223.8, 4547.6, 'daleOldHospital'], [-2223.7, 4612.1, 'daleOldHospital'], [-2177.3, 4580.9, 'daleOldHospital'], [-2177.7, 4644.6, 'daleOldHospital'], [-2111.2, 4589.6, 'daleOldHospitalLong'], [-2011.7, 4543.2, 'daleOldHospitalLow'],
   [-2127.4, 4463, 'daleOldMain'], [-2194.6, 4476.2, 'daleOldKitchen'], [-2148.5, 4423.4, 'daleOldHall'],
   [-2172.8, 4744.3, 'daleNewWhite'], [-2176.8, 4780.4, 'daleNewWhite'], [-2181.9, 4817.9, 'daleNewWhite'], [-1928, 4754.4, 'daleNewGrey'], [-1917.2, 4796.6, 'daleNewGrey'], [-2350.9, 4850.2, 'daleNewGrey'], [-2402.1, 4853.8, 'daleNewGrey'],

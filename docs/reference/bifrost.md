@@ -17,7 +17,7 @@ Car parks and playgrounds: `pipeline/bifrost-yards.json`, for `asphalt_yards.py`
 - **Roofs of the villas** north of z 4735: the photo of 2021. **Car parks and playgrounds**: OpenStreetMap.
 
 ## Guesses
-- **Paths** between the blocks: the lines are OpenStreetMap's (`paths` in the yards file, laid by `asphalt_yards.py`); 2.2 m wide, asphalt, and the last metres to each door are a guess. So is which wall of a villa's garage has the gates: the one towards the nearest street or drive on OpenStreetMap.
+- **Paths** between the blocks: the lines are OpenStreetMap's (`paths` in the yards file). Since 26 December most are real paths of `roads.json` (`beyond_edge_streets.py`); `asphalt_yards.py` lays only the rest, 2.2 m wide, asphalt: the last metres to each door are a guess. So is which wall of a villa's garage has the gates: the one towards the nearest street or drive on OpenStreetMap.
 - **Heights** in metres: from the number of floors. None was measured, the city's survey ends at its border.
 - Which slabs have white and which brown balconies: white in Pinnharven, brown elsewhere. The two garages at (1517, 4747) and (1534, 4746): their doors face each other.
 - The church but for its colour; the flats at Fallströmsgatan (1823 to 1890, 4780 to 4817), the block at (1882, 4943), the yellow house at (1844, 4894) but for its colour, the low houses at (1272 to 1301, 4899 to 4912), at (1314, 5021) and at (1774, 4924).
