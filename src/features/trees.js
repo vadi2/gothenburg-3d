@@ -538,12 +538,23 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
   // Sown by outskirts.js right beyond the map, where one rides so close that its simple models would show. They come late on a slow line.
   while (ctx.outskirtsComing) yield true;
   const SHORE = [[0, 0], [1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4]];
-  for (const [x, z, across, tall, spruce, luck, a, ground] of ctx.edgeTrees ?? []) {
+  const within = (x, z) => x > mask.minx && x < mask.maxx && z > mask.minz && z < mask.maxz; // the raster ends before the last of them
+  const open = (x, z) => (within(x, z) ? free : clear)(x, z, streetsAt(x, z)) && !ctx.farLineAt?.(x, z, true); // the last: streets and paths out there
+  /** Streets out there are drawn up to 3 m from where they are: a surveyed tree in one stands beside it instead. */
+  const aside = (x, z) => {
+    for (let r = 0; r <= 3; r++) for (let k = 0; k < (r ? 8 : 1); k++) {
+      const u = x + Math.cos(k * Math.PI / 4) * r, v = z + Math.sin(k * Math.PI / 4) * r;
+      if (open(u, v) && ctx.blockedAt(u, v)?.kind !== 'building') return [u, v];
+    }
+    return null;
+  };
+  for (const [ownX, ownZ, across, tall, spruce, luck, a, ground, surveyed] of ctx.edgeTrees ?? []) {
     if (++n % 200 === 0) yield;
-    const sp = spruce ? SPRUCE : luck < BIRCHES ? BIRCH : LINDEN;
-    const known = x > mask.minx && x < mask.maxx && z > mask.minz && z < mask.maxz; // the raster ends before the last of them
-    if (!known && SHORE.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'water')) continue; // ponds and streams out there
-    if (!(known ? free : clear)(x, z, streetsAt(x, z)) || crowded(x, z, 2.2) || ctx.farLineAt?.(x, z, true)) continue; // the last: streets and paths out there
+    const spot = surveyed ? aside(ownX, ownZ) : [ownX, ownZ];
+    if (!spot) continue;
+    const [x, z] = spot, sp = spruce ? SPRUCE : (surveyed ? noise(x / 90 + 500, z / 90) > 0.68 : luck < BIRCHES) ? BIRCH : LINDEN; // those of a row or a square are of one kind
+    if (!within(x, z) && SHORE.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'water')) continue; // ponds and streams out there
+    if (!open(x, z) || crowded(x, z, 2.2)) continue;
     const s = tall / TOP[sp], wide = spruce ? 1 : Math.max(0.9, Math.min(1.4, across / (2 * REACH[sp] * s))); // no broader or slimmer than such a crown can be
     const k = bucket(x, z), t = { x, z, sp, s, sunk: 0, a, tint: (luck * 7) % 1, wide, next: taken.get(k), ground }; // ground: its height, where the exact terrain does not reach and the coarse one may come later
     trees.push(t);
