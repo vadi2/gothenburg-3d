@@ -136,7 +136,7 @@ function onGround({ xz, half }, ground) {
 }
 
 /** What a piece of a deck covers, as drawDeck() in features/bridges.js draws it: the deck, and lower down (beside a path as low as next to a kerb) what fills the gap to the next one. */
-function shape({ a, b, d, gapL, gapR }) {
+function shape({ a, b, d, gapL, gapR, wedgeL, wedgeR }) {
   const l = d.hw + (gapL ?? 0), r = d.hw + (gapR ?? 0);
   const ring = [[a, l], [b, l], [b, -r], [a, -r]].map(([p, o]) => [p.x + p.nx * o, p.z + p.nz * o]), xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
   const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, filler = d.kerb > 0.1 ? 0.3 : 0.03 + d.lift / 2 + d.kerb; // 0.3: the asphalt beside a kerb
@@ -148,7 +148,8 @@ function shape({ a, b, d, gapL, gapR }) {
       sign ||= Math.sign(c);
     }
     const along = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)), side = Math.sign((x - a.x) * a.nx + (z - a.z) * a.nz);
-    const off = Math.abs((x - a.x) * dz - (z - a.z) * dx) / Math.sqrt(l2);
+    const off = Math.abs((x - a.x) * dz - (z - a.z) * dx) / Math.sqrt(l2), wedge = off > d.hw && (side > 0 ? wedgeL : wedgeR);
+    if (wedge) return wedge[0] + (wedge[1] - wedge[0]) * along; // at the height of the street: layWedges in plan.js
     return a.y + (b.y - a.y) * along + side * Math.min(off, d.hw) * (s + (t - s) * along) - (off > d.hw ? filler : 0);
   } };
 }
