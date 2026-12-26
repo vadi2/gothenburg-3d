@@ -16,6 +16,10 @@ x -4960 to -4500, z -1500 to -1000. Until 26 December the game drew plain boxes 
 | Byvädersgatan 16 to 34 | white villas from about 2015 under pale sheet |
 | The nursery (-4744,-1477) | two slopes of taupe sheet, the western one wider |
 
+## The ground
+
+Lanes, paths and 326 bays are OpenStreetMap's (`python3 -I pipeline/far_osm_ground.py RAW_DIR public/data mistralen -4960 -1500 -4500 -1000`), how full each row stands is read off the photo of 2025. By hand in `src/yards/far/mistralen.js`, off the same photo: the rows of nine car parks whose bays the map lacks, five sand yards and the green rubber round the slide. Which things stand on them is a guess.
+
 ## Read elsewhere
 
 - Mistralen: Erik and Tore Ahlsén, 1957 to 1959. The panels are pale fibre cement; the stair towers were glass from top to bottom until the 1980s, when they were clad in sheet

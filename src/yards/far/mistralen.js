@@ -1,2 +1,18 @@
-// Mistralen and Byvädersgatan, the western edge of Biskopsgården (T62): every house is a real one, see buildings/districts/mistralen.js.
+// Mistralen and Byvädersgatan, the western edge of Biskopsgården (T62): every house is a real one, see buildings/districts/mistralen.js. The lanes, paths and most car parks: mistralen-ground.js. Here by hand, off the aerial photo of 2025, what the map lacks.
 export const BUILT = [[-4960, -1500, -4500, -1000]];
+// Car parks whose bays the map does not have; how full as in the photo
+export const ROWS = [
+  [-4735.6, -1371.3, -4679.6, -1384.8, 24, 103.5, 20], [-4732.8, -1359.9, -4672, -1374.5, 26, 283.5, 35], [-4731.6, -1355, -4670.9, -1369.7, 26, 103.5, 25], [-4728.9, -1343.6, -4668.1, -1358.2, 26, 283.5, 45],
+  [-4648.9, -1094.7, -4649.2, -1107.2, 6, 181.3, 45], [-4636.9, -1095, -4637.2, -1107.5, 6, 1.3, 60], [-4642.4, -1136.8, -4642.2, -1114.3, 10, 0.6, 45],
+  [-4674.1, -1422.5, -4685.7, -1425.5, 3, 165.1, 65], [-4661, -1325.7, -4661.2, -1320.7, 3, 357.4, 70],
+];
+const SAND = '#b9a88a', RUBBER = '#4f7a5c';
+export const COURTS = [
+  [RUBBER, [[-4669.5, -1284], [-4659, -1281.5], [-4660, -1273.5], [-4669, -1274.5]]], [SAND, [[-4622, -1274], [-4611.5, -1274], [-4611.5, -1262], [-4622, -1262]]],
+  [SAND, [[-4726, -1155.5], [-4707, -1155.5], [-4707, -1146.5], [-4726, -1146.5]]], [SAND, [[-4644, -1044], [-4634, -1055], [-4625.5, -1054], [-4636, -1040]]],
+  [SAND, [[-4786, -1181], [-4779, -1181], [-4778.5, -1162.5], [-4785, -1162.5]]], [SAND, [[-4776, -1093.5], [-4769, -1093.5], [-4768.5, -1080], [-4775, -1080]]],
+];
+export const PLAY = [
+  ['tower', -4664.5, -1278.5, 0.3, 0.5, 2], ['sandpit', -4617, -1270.5, 0, 0.5, 3], ['rocker', -4615, -1265, 0.6, 0.4, 1], ['swings', -4635, -1048, 0.9, 0.5, 3],
+  ['rocker', -4782, -1175, 0.4, 0.6, 0], ['sandpit', -4782, -1168, 0.1, 0.4, 2], ['rocker', -4772, -1086.5, 0.5, 0.3, 2],
+];

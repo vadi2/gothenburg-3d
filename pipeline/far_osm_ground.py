@@ -1,6 +1,7 @@
 """The ground between the houses of a place beyond the city's streets (pipeline/far/<place>.json): car parks, drives, paths and rows of bays from OpenStreetMap (ODbL), how full each row stands off the city's aerial photo -> src/yards/far/<place>-ground.js (T60).
 
 Usage: python3 -I pipeline/far_osm_ground.py RAW_DIR public/data <place>      after far_houses.py: nothing is laid under a house
+For a place without a file in pipeline/far/, as Mistralen, whose houses are in buildings.json: its box after the name, x0 z0 x1 z1 in m.
 RAW_DIR as for western_villas.py; the map's answer stays in RAW_DIR/osm/<place>.json, take it away for a new one.
 It is worth it where the map has the bays one by one (amenity=parking_space), as in Järnbrott; elsewhere draw the car parks by hand, see src/yards/far.js. What the map does not have (beds, play yards, what a yard is made of) goes into src/yards/far/<place>.js by hand.
 Small streets are laid too, for outskirts.js has them only as a grey blur; the larger ones, from "unclassified" up, it draws itself. Where Team A brings the real streets of a place, take "residential" and "living_street" out of WIDE.
@@ -125,12 +126,12 @@ def pieces(shape):
                     yield [[[round(x, 1), round(-y, 1)] for x, y in r.coords[:-1]] for r in [p.exterior, *(h for h in p.interiors if shapely.Polygon(h).area > HOLE)]]
 
 
-def main(raw, data, place):
+def main(raw, data, place, *box):
     far_layers.main(data)
-    boxes = json.loads((PLACES / f"{place}.json").read_text())
+    boxes = {"boxes": [[float(v) for v in box]]} if box else json.loads((PLACES / f"{place}.json").read_text())
     area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes["boxes"]])
     x0, y0, x1, y1 = area.bounds
-    houses = [shapely.make_valid(shapely.Polygon(np.array(b["r"][0]).reshape(-1, 2) / 10, [np.array(h).reshape(-1, 2) / 10 for h in b["r"][1:]])) for b in json.loads((data / "far-houses.json").read_text())["buildings"]]
+    houses = [shapely.make_valid(shapely.Polygon(np.array(b["r"][0]).reshape(-1, 2) / 10, [np.array(h).reshape(-1, 2) / 10 for h in b["r"][1:]])) for f in ("far-houses", "buildings") for b in json.loads((data / f"{f}.json").read_text())["buildings"]]
     houses = shapely.union_all([p for p in houses if p.distance(area) < 1])
     hard, soft, spaces = [], [], []
     for e in fetch(raw / "osm" / f"{place}.json", x0, -y1, x1, -y0):
@@ -160,6 +161,6 @@ def main(raw, data, place):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 8):
         raise SystemExit(__doc__)
-    main(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3])
+    main(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), *sys.argv[3:])
