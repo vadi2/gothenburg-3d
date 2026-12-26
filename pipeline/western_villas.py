@@ -260,7 +260,7 @@ def places():
     for path in sorted(PLACES.glob("*.json")):
         if not path.stem.endswith("-houses"):
             place = json.loads(path.read_text())
-            if unknown := place.keys() - {"boxes", "seen", "cut", "year", "about", "links"}:
+            if unknown := place.keys() - {"boxes", "seen", "cut", "year", "about", "links", "drives", "asphalt", "bare", "street", "slabs"}:  # the last five: far_paving.py
                 raise SystemExit(f"{path.name}: nobody reads {', '.join(sorted(unknown))}")
             for x0, z0, x1, z1 in place["boxes"]:
                 if not (DRAWN[0] <= x0 < x1 <= DRAWN[2] and DRAWN[1] <= z0 < z1 <= DRAWN[3]):
