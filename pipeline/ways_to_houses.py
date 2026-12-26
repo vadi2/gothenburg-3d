@@ -3,6 +3,7 @@
 Usage: python3 -I pipeline/ways_to_houses.py RAW_DIR public/data <place>   after western_villas.py and garage_fronts.py, before far_houses.py ... lists; again whenever one of the two has run.
 Reads pipeline/far/<place>.json and <place>-houses.json; writes `doors` (x, z, ... m) into the houses, and src/yards/far/<place>.js. What is added by hand goes into a file beside it, src/yards/far/<place>-....js.
 "about" in <place>.json names the place in the head of that file. "streets": 1 lays the small streets too, where the game has none (outskirts.bin ends with them at x 5830: LIVED in build_outskirts.py). "nodrive": [[x, z], ...] there: houses that get no drive of their own.
+"fronts": [[x, z, way], ...]: flats whose doors are in the wall that looks that way, degrees from east over north; without it the longest one toward the street.
 "yards": [[[x, z], ...], ...]: more ground of asphalt, traced off the photo; it need not keep clear of the houses.
 "courts": [[x0, z0, x1, z1], ...]: the pitches and playgrounds there are drawn by hand, not from the map.
 "leave": [[x0, z0, x1, z1], ...]: grounds that are drawn by hand, where nothing is laid and no door is given.
@@ -22,6 +23,7 @@ VILLA = {"detached", "semidetached_house"}
 FULL, LEAN = 5.6, 2.4  # m: the widest and the narrowest drive before a gate
 OWN_GARAGE = 14  # m: a garage as near as that is the house's
 BEFORE = 5  # m: as much is free before a gate
+ROW_HOME = 6.5  # m: how wide a home in a row is, with a door each
 SPOT = 6  # m: "nodrive" means the house within that
 
 
@@ -73,9 +75,10 @@ def lay_out(place):
             wide = max(LEAN, min(FULL, gate[2] - 0.4))
             if laid := place.laid(gate[0], gate[1], *near, wide, solid) or place.laid(gate[0], gate[1], *near, LEAN, solid):
                 drives.append((laid[1], lot.random()))
-        elif b["c"] == "apartments":
-            front = max(sides, key=lambda w: w[2] * (0.35 + max(0, toward(w))))
-            many, b["doors"] = max(1, round(front[2] / mapped.STAIRS)), []
+        elif b["c"] in ("apartments", "terrace"):
+            way = next((way for x, z, way in place.own.get("fronts", []) if math.dist((x, z), (middle.x, -middle.y)) < SPOT), None)
+            front = max(sides, key=lambda w: w[2] * (0.35 + max(0, toward(w)))) if way is None else gate_of(shape, way)
+            many, b["doors"] = max(1, round(front[2] / (mapped.STAIRS if b["c"] == "apartments" else ROW_HOME))), []
             for i in range(many):
                 door = front[3] + (front[4] - front[3]) * (i + 0.5) / many
                 b["doors"] += spot(door)
