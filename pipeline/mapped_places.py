@@ -557,14 +557,14 @@ def main(raw, data, name):
     place.path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
     short = lambda points: "[" + ",".join(f"[{x:.1f},{-y:.1f}]".replace(".0,", ",").replace(".0]", "]") for x, y in points) + "]"
     rings = lambda p: "[" + ",".join(short(r.coords[:-1]) for r in (p.exterior, *p.interiors)) + "]"
-    clear = laid.buffer(0.7)
+    courts, play = grounds(place, solid)
+    clear = shapely.union_all([laid, *[p for _, p in courts]]).buffer(0.7)
     lines, parked = pieces(behind, clear), bays(place, solid)
     if place.asked.get("hedges", 1):
         lines = hedges(place, rows, clear) + lines
     if share := place.asked.get("fronts"):
         lines += pieces(along_streets(place, rows, share), clear)
     fallen = felled(place, shapely.union_all([tar, *gravel, *[p for _, p in slabs]]).buffer(0.4))
-    courts, play = grounds(place, solid)
     many = lambda items: "".join(f"  {item},\n" for item in items)
     coloured = lambda items: many(f'["{c}",{short(p.exterior.coords[:-1])}]' for c, p in items)
     (HERE.parent / f"src/yards/far/{name}.js").write_text(
