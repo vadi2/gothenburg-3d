@@ -693,6 +693,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
           const clip = clips[g.run ? `${e.sex}_run1` : s.walk], way = clip.way * (leg / clip.leg) * s.scale;
           const far = ((g.phase / (Math.PI * 2)) * (g.run ? 2 : STRIDE)) / way + p.seed;
           sample(clip, far * clip.seconds, B, hb, leg); blend(A, ha, B, hb, go);
+          if (!g.run) bend(A, ha, e, 1, X, go * ((e.sex === 'm' ? -0.11 : 0) + 0.12 * (chance(p, 41.3) - 0.5))); // in every recorded walk the men look 7 to 9 degrees down; and nobody holds the head quite like the next
         }
         // At a café table or on a bench: the arms talk while the rest sits; whoever is alone looks at a phone, on a bench not everybody.
         const talks = (g.table || (g.bench && up === 0)) && g.members.length > 1 && speaker(g) === p && !s.sip, texts = g.table ? g.members.length < 2 : g.bench && up < 0.5 && texting(g, p);
