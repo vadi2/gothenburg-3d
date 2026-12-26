@@ -35,6 +35,7 @@ import * as pathDoors from './path-doors.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
 import * as danaplatsen from './danaplatsen.js';
+import * as tynnered from './tynnered.js';
 import * as kortedala from './kortedala.js';
 import * as kviberg from './kviberg.js';
 import * as kubhusen from './kubhusen.js';
@@ -117,6 +118,7 @@ import * as krokslatt from './krokslatt.js';
 import * as langangen from './langangen.js';
 import * as kungSverre from './kung-sverre.js';
 import * as kiosks from './kiosks.js';
+import * as cityHuts from './city-huts.js';
 import * as vallgraven from './vallgraven.js';
 import * as kvarteretJohanna from './johanna.js';
 import * as kvarteretVarnamo from './varnamo.js';
@@ -141,6 +143,7 @@ import * as hedasgatan from './hedasgatan.js';
 import * as arkivgatan from './arkivgatan.js';
 import * as aschebergsgatan from './aschebergsgatan.js';
 import * as viktoriagatan from './viktoriagatan.js';
+import * as foreningsgatan from './foreningsgatan.js';
 import * as fairHall from './fair-hall.js';
 import * as nackrosen from './nackrosen.js';
 import * as langgatorna from './langgatorna.js';
@@ -182,6 +185,8 @@ import * as kallebackHill from './kalleback-hill.js';
 import * as krokslattSlope from './krokslattSlope.js';
 import * as krokslattGround from './krokslatt-ground.js';
 import * as krokslattRoofs from './krokslatt-roofs.js';
+import * as krokslattDoors from './krokslatt-doors.js';
+import * as krokslattStacks from './krokslatt-stacks.js';
 import * as krokslattTiles from './krokslatt-tiles.js';
 import * as molndalsvagen from './molndalsvagen.js';
 import * as flojelbergsgatan from './flojelbergsgatan.js';
@@ -328,6 +333,7 @@ const DISTRICTS = [
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
   kortedala,
+  tynnered,
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
   easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
   grimmeredAnnexes,
@@ -372,16 +378,17 @@ const DISTRICTS = [
   krokslattSlope,
   molndalsvagen,
   krokslatt,
-  krokslattRoofs, // only roofs, and the walls of a preschool, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
+  krokslattRoofs, // only roofs, and the walls of a preschool, a school and some flats, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
+  krokslattStacks, // only the walls of flats with their balconies, after the tables they are made from
   krokslattTiles, // only the colour of tiles, after all tables with houses of Krokslätt
   kungSverre,
   kyrkbyn,
   quayCourts,
   varvindsgatan,
-  kiosks,
+  kiosks, cityHuts,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, fairHall,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, foreningsgatan, fairHall,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
@@ -483,6 +490,7 @@ const DISTRICTS = [
   wieselgren,
   entrances, // only doors, for houses of any table
   entrancesSouthEast, // the same
+  krokslattDoors, // the same, for houses that still have none
   pathDoors, // the same, only on walls where a path ends
   gropegardsgatan, // before the guess for industrial land
   works,
