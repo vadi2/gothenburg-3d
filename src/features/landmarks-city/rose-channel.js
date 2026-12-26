@@ -8,8 +8,8 @@ import { Drops, waterMesh } from '../../landmarks/falling-water.js';
 const FROM = [566.6, 83.4], TO = [593.6, 64.9], LONG = Math.hypot(TO[0] - FROM[0], TO[1] - FROM[1]);
 export const CHANNEL = { x: (FROM[0] + TO[0]) / 2, z: (FROM[1] + TO[1]) / 2, rot: Math.atan2(FROM[1] - TO[1], TO[0] - FROM[0]), long: LONG, wide: 1.3 };
 const JETS = [[569.3, 81.5], [572.1, 79.5], [574.8, 77.7], [577.8, 75.7], [580.5, 73.8], [583.5, 71.7], [586.6, 69.6], [589.7, 67.5]];
-const EVERGREENS = [[587, 64.4], [577.7, 70.7], [569.5, 76.2], [591.4, 71.1], [582.8, 77], [573.9, 83]];
-const EDGE = 0.24, PIECE = 0.9, OVER = 0.1, WATER = 0.045; // m: the stones, and how far they and the water stand above the lawn
+const EVERGREENS = [[587.2, 64.7], [578.1, 71.2], [569.7, 76.5], [590.9, 70.4], [582.1, 76.4], [573.2, 82.2]]; // a step into the lawn, behind the benches that the map has there
+const EDGE = 0.24, PIECE = 0.9, OVER = 0.07, WATER = 0.04; // m: the stones, and how far they and the water stand above the lawn
 const STONE = paint('#b9b2a4', KIND.granite + 96), POOL = paint('#34463f', KIND.water + 32), JOINT = paint('#6d675d', 0);
 
 /** Pieces of the length, each on its own bit of ground: the lawn falls a little from one end to the other. */
@@ -44,7 +44,7 @@ function channelJets(heightAt, level) {
 /** For yards.js, which owns the plants. */
 const evergreens = () => EVERGREENS.map(([x, z], i) => ({ x, z, rot: CHANNEL.rot + Math.PI / 2, len: 1.5, wide: 1.5, h: 1.45, kind: 'hedge', luck: 0.05 + 0.03 * i }));
 
-/** `sites`: what createSites() returned. */
+/** `sites`: what createSites() returned, without floodlights. */
 export function addRoseChannel(ctx, { site, group }) {
   const { x, z, rot, long, wide } = CHANNEL, c = Math.cos(rot), s = Math.sin(rot);
   const ring = Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([a, b]) => { const u = a * (long / 2 + EDGE), v = (b * wide) / 2; return [x + u * c + v * s, z - u * s + v * c]; }));

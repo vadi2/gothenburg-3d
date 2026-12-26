@@ -157,7 +157,7 @@ export default {
     try { await addCoasters(ctx, sites); } catch (err) { console.error('[landmarks-city] no roller coasters', err); }
     addLibraryLawn(ctx, sites);
     addWaterPlay(ctx, sites);
-    addRoseChannel(ctx, sites);
+    addRoseChannel(ctx, dark);
     addFogelbergTower(ctx, sites);
     addMilestone(ctx, sites);
     addLisebergBridge(ctx, site);

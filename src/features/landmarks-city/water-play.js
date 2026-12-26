@@ -5,29 +5,29 @@
 import { waterMesh, Drops, hash } from '../../landmarks/falling-water.js';
 
 const DECK = { x: 722.6, z: 1066.4, turn: 0.9112, from: -11.2, to: 13.4 }; // turn: from east towards south along the street, u; v is to the right of it
-const EAST = -3.46, WEST = [[-11.2, 2.93], [3, 3.21], [13.4, 3.2]]; // the outer faces of the island's kerbs, v at u
-const TOP = 0.25, EDGE = 0.34; // m above the ground, just over the kerbs that lie there; the width of the slabs along them
+const EAST = [[-11.2, -3.52], [3, -3.46], [13.4, -3.41]], WEST = [[-11.2, 2.98], [3, 3.25], [13.4, 3.24]]; // just outside the faces of the island's kerbs, v at u
+const TOP = 0.27, EDGE = 0.34; // m above the ground, just over the kerbs that lie there; the width of the slabs along them
 const SLAB = [0.78, 0.4], JOINT = 0.012, NOTCH = [11.8, 1.1]; // m; where the notch begins, and half its width at the end
 /** v, m between the jets, how many in a group, and where each group begins. */
 export const ROWS = [[-1.75, 0.75, 5, [-10.1, -5.1, -0.15, 4.85, 9.8]], [-0.12, 0.8, 6, [-7.95, -3.2, 1.8, 6.9]], [1.5, 0.75, 5, [-10.1, -5.1, -0.15, 4.85, 9.8]]];
 
 const [C, S] = [Math.cos(DECK.turn), Math.sin(DECK.turn)];
 const world = (u, v) => [DECK.x + u * C - v * S, DECK.z + u * S + v * C];
-const westAt = (u) => { const i = u < WEST[1][0] ? 0 : 1, [[a, p], [b, q]] = WEST.slice(i, i + 2); return p + ((q - p) * (u - a)) / (b - a); };
+const edgeAt = (line, u) => { const i = u < line[1][0] ? 0 : 1, [[a, p], [b, q]] = line.slice(i, i + 2); return p + ((q - p) * (u - a)) / (b - a); };
 
 /** Every jet: [u, v, how high it rises]. The middle row stands tallest. */
 export const waterPlayJets = () => ROWS.flatMap(([v, gap, n, starts], row) => starts.flatMap((u0, k) => Array.from({ length: n }, (_, i) => [u0 + i * gap, v, (row === 1 ? 1.75 : 1.25) - 0.12 * Math.abs(i - (n - 1) / 2) + 0.1 * hash(k, i)])));
 
-/** The slabs of the deck: [u0, u1, v0 at u0 and u1, v1 at u0 and u1, tone]. Courses along the street, their joints broken. */
+/** The slabs of the deck: [u0, u1, v0 at u0 and u1, v1 at u0 and u1, tone, -1 or 1 along a kerb]. Courses along the street, their joints broken. */
 export function waterPlaySlabs() {
-  const list = [], courses = Math.round((WEST[1][1] - EAST - 2 * EDGE) / SLAB[1]);
+  const list = [], courses = Math.round((WEST[1][1] - EAST[1][1] - 2 * EDGE) / SLAB[1]);
   for (let c = -1; c <= courses; c++) {
-    const at = (u) => { const a = EAST + EDGE, b = westAt(u) - EDGE, y = (k) => a + ((b - a) * k) / courses; return c < 0 ? [EAST, a] : c === courses ? [b, b + EDGE] : [y(c), y(c + 1)]; };
+    const at = (u) => { const a = edgeAt(EAST, u) + EDGE, b = edgeAt(WEST, u) - EDGE, y = (k) => a + ((b - a) * k) / courses; return c < 0 ? [a - EDGE, a] : c === courses ? [b, b + EDGE] : [y(c), y(c + 1)]; };
     for (let u = DECK.from - (c & 1) * SLAB[0] * 0.5, i = 0; u < DECK.to - 0.05; u += SLAB[0], i++) {
       const u0 = Math.max(u, DECK.from), u1 = Math.min(u + SLAB[0], DECK.to), [a0, b0] = at(u0), [a1, b1] = at(u1);
       const open = Math.max(0, ((u1 - NOTCH[0]) / (DECK.to - NOTCH[0])) * NOTCH[1]); // the setts of the island reach in between the two ends
-      if (Math.abs((a0 + b0) / 2 - (EAST + WEST[1][1]) / 2) < open) continue;
-      list.push([u0, u1, a0, a1, b0, b1, hash(c + 3, i)]);
+      if (Math.abs((a0 + b0) / 2 - (EAST[1][1] + WEST[1][1]) / 2) < open) continue;
+      list.push([u0, u1, a0, a1, b0, b1, hash(c + 3, i), c < 0 ? -1 : c === courses ? 1 : 0]);
     }
   }
   return list;
@@ -39,13 +39,13 @@ function deckGeometry(THREE, heightAt) {
   const quad = (points, n, colour) => { for (const k of [0, 1, 2, 0, 2, 3]) { pos.push(...points[k]); nor.push(...n); col.push(colour.r, colour.g, colour.b); } };
   const up = [0, 1, 0], flat = (u0, u1, a0, a1, b0, b1, colour) => quad([at(u0, a0), at(u0, b0), at(u1, b1), at(u1, a1)], up, colour);
   const wall = (u0, v0, u1, v1, n) => quad([at(u0, v0), at(u1, v1), at(u1, v1, -0.2), at(u0, v0, -0.2)], n, tone);
-  for (const [u0, u1, a0, a1, b0, b1, t] of waterPlaySlabs()) {
+  for (const [u0, u1, a0, a1, b0, b1, t, kerb] of waterPlaySlabs()) {
     tone.lerpColors(a, b, t);
     flat(u0, u1 - JOINT, a0 + JOINT, a1 + JOINT, b0, b1, tone);
     flat(u0, u1, a0, a1, a0 + JOINT, a1 + JOINT, dark);
     flat(u1 - JOINT, u1, a1 + JOINT, a1 + JOINT, b1, b1, dark);
-    if (a0 === EAST) wall(u1, a1, u0, a0, [S, 0, -C]);
-    if (Math.abs(b0 - westAt(u0)) < 1e-6) wall(u0, b0, u1, b1, [-S, 0, C]);
+    if (kerb < 0) wall(u1, a1, u0, a0, [S, 0, -C]);
+    if (kerb > 0) wall(u0, b0, u1, b1, [-S, 0, C]);
     if (u0 === DECK.from) wall(u0, a0, u0, b0, [-C, 0, -S]);
     if (u1 === DECK.to || u1 > NOTCH[0]) wall(u1, b1, u1, a1, [C, 0, S]); // where the next slab follows it is hidden
   }
@@ -92,11 +92,11 @@ export function addWaterPlay(ctx, { group }) {
   for (const [u, v, high] of jets) {
     const [x, z] = world(u, v), y = ctx.heightAt(x, z) + TOP - level, from = [x - DECK.x, y, z - DECK.z];
     const up = { from, speed: [0, Math.sqrt(2 * 9.81 * high), 0], floor: y };
-    drops.jet(up, 90, 0.03, 0.012); drops.jet(up, 35, 0.014, 0.045); // a stream that holds together, and what comes loose from it
+    drops.jet(up, 110, 0.024, 0.01); drops.jet(up, 30, 0.012, 0.04); // a stream that holds together, and what comes loose from it
     drops.splash(from, 8, 0.3, 0.12);
   }
   const water = waterMesh(ctx, drops, { name: deck.name, position: new THREE.Vector3(DECK.x, level, DECK.z), rotation: new THREE.Euler() },
-    { colours: COLOURS, colour: `lampColour(dot(aFrom.xz, vec2(${C.toFixed(4)}, ${S.toFixed(4)}))) * 1.5` });
+    { colours: COLOURS, colour: `mix(lampColour(dot(aFrom.xz, vec2(${C.toFixed(4)}, ${S.toFixed(4)}))) * 1.3, vec3(0.85, 1.0, 1.0), 0.55 * aLook.y * aLook.y)` });
   water.geometry.boundingSphere.radius = 16;
   group.add(deck, pools(ctx, jets), water);
 }
