@@ -13,7 +13,7 @@ const PLACES = [
 // Where tracks leave the street. top: at the end of a bridge, the most that rails may lie above the asphalt or the deck, whichever is higher: those on the deck lie 0.10 to 0.14 m above it.
 const ENDS = [
   { name: 'Mariaplan', at: [-1925, 890] },
-  { name: 'the crossing by the stop in Kortedala', at: [3302, 538] },
+  { name: 'the crossing by the stop in Kärralund', at: [3302, 538] },
   { name: 'the bridge over the Mölndalsån', at: [1554.2, 1089.7], top: 0.15 },
 ];
 let failed = 0;
