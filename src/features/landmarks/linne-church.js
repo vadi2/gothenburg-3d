@@ -4,6 +4,7 @@
 // red tiles and the dark spire with green at its foot are noted in docs/reference/linnegatan.md.
 // Guesses: the colours of no. 37, the yard sides, how far the rounded tower stands out above the ground floor. The inscriptions are left out.
 import { paint } from '../../core/landmark-kit.js';
+import { gardenRows } from '../../yards/linnegatan-west-gardens.js';
 import { around, onto } from './corner-turrets.js';
 import { front, spread } from './haga-corners.js';
 import { bay, dormer, edge, ledge, off, plate, rail, shell, yard } from './linne-row.js';
@@ -16,7 +17,7 @@ const O = [-910, 1385], L = (x, z) => [x - O[0], z - O[1]];
 
 export default [
   { name: 'Linnéakyrkan', at: [-912, 1381], origin: O, heading: 0, door: [8, -5], build: church },
-  { name: 'Linnégatan 37', at: [-905, 1392], origin: O, heading: 0, door: [10, 6], build: house },
+  { name: 'Linnégatan 37', at: [-905, 1392], origin: O, heading: 0, door: [10, 6], build: house, hedges: gardenRows(O) },
 ];
 
 const pointed = { frame: TRIM, bar: SASH, point: true, fw: 0.2, out: 0.08, depth: 0.35, lit: 0.3 };

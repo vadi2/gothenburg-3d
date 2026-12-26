@@ -122,14 +122,11 @@ def single(lines):
         yield p, float(np.clip(thick, 0.3, 1))
 
 
-def ground_beside(raw):
-    """A function that says how high the ground is on the lower and on the higher side of a wall, m above the sea."""
-    download(raw / "city")
-    tiles = np.vstack([tifffile.imread(raw / "city" / f"ground-{k}.tif") for k in "ns"]).astype(float)
-
+def beside(tiles, west, north):
+    """A function that says how high the ground is on the lower and on the higher side of a wall, m above the sea. tiles: the height model, its first corner at west, north."""
     def ground(x, y):
         e, n = TO_CITY.transform(ORIGIN[0] + x / M_LON, ORIGIN[1] + y / M_LAT)
-        return tiles[np.clip(((NORTH - n) / CELL).astype(int), 0, tiles.shape[0] - 1), np.clip(((e - WEST) / CELL).astype(int), 0, tiles.shape[1] - 1)]
+        return tiles[np.clip(((north - n) / CELL).astype(int), 0, tiles.shape[0] - 1), np.clip(((e - west) / CELL).astype(int), 0, tiles.shape[1] - 1)]
 
     def sides(p):
         n = across(p) * ASIDE
@@ -138,9 +135,24 @@ def ground_beside(raw):
     return sides
 
 
+def packed(p, thick, made, sides, edge, fence=None):
+    """A wall as it stands in the layer, or None if it is a kerb or no wall."""
+    low, high = sides(p)
+    drop, rise = p[:, 2] - low, p[:, 2] - high
+    if made != "ashlar" and not LOWEST < np.median(drop) < HIGHEST:
+        return None
+    if made == "plinth":
+        p[:, 2], rise, drop = high + PLINTH, np.full(len(p), PLINTH), high + PLINTH - low
+    rows = thin(np.c_[p, rise, drop])
+    rows[:, 2] -= QUAY
+    g = flat(p)
+    return {"s": made, "t": round(thick * 10), "p": dm(rows)} | ({"f": fence} if fence else {}) | ({"e": 1} if g.intersection(edge).length > g.length / 2 else {})
+
+
 def main(raw="data-raw", out="public/data"):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
-    sides = ground_beside(raw)
+    download(raw / "city")
+    sides = beside(np.vstack([tifffile.imread(raw / "city" / f"ground-{k}.tif") for k in "ns"]).astype(float), WEST, NORTH)
     yards = [outline(l["r"]) for l in json.loads((out / "landuse.json").read_text())["landuse"] if l["c"] in CEMETERY]
     houses = np.array([outline(b["r"]) for b in json.loads((out / "buildings.json").read_text())["buildings"]])
     land = shapely.union_all(yards).buffer(EDGE)
@@ -151,8 +163,6 @@ def main(raw="data-raw", out="public/data"):
 
     walls, along = [], []
     for p, thick in single(opened(got["Mur"])):
-        low, high = sides(p)
-        drop, rise = p[:, 2] - low, p[:, 2] - high
         g = flat(p)
         q = g.interpolate(0.5, normalized=True)
         yard = min(yards, key=lambda y: y.distance(q))
@@ -160,17 +170,12 @@ def main(raw="data-raw", out="public/data"):
         for a, b, m, f in STAMPEN:
             if shapely.LineString([a, b]).buffer(4).contains(q):
                 made, fence = m, f
-        if made != "ashlar" and not LOWEST < np.median(drop) < HIGHEST:
-            continue
         if made != "brick" and fence is None and g.intersection(fence_lines.buffer(0.8)).length > 0.6 * g.length:
             fence = "mesh"
-        if made == "plinth":
-            p[:, 2], rise, drop = high + PLINTH, np.full(len(p), PLINTH), high + PLINTH - low
-        along.append(g)
-        rows = thin(np.c_[p, rise, drop])
-        rows[:, 2] -= QUAY
-        w = {"s": made, "t": round(thick * 10), "p": dm(rows)}
-        walls.append(w | ({"f": fence} if fence else {}) | ({"e": 1} if g.intersection(edge).length > g.length / 2 else {}))
+        wall = packed(p, thick, made, sides, edge, fence)
+        if wall:
+            along.append(g)
+            walls.append(wall)
 
     fences, free = [], edge.difference(shapely.union_all(along).buffer(1.2))
     for p in (q for p in got["Staket"] for q in cut(p, free)):
