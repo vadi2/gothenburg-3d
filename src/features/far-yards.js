@@ -118,7 +118,7 @@ export default {
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), street = i >= lined, floor = (loose || street || paved.some((ring) => pointInRing(x0, z0, ring)) ? COURT : LIFT) - PARKED; // no lines are painted on gravel
         const before = cars.length;
-        const a = (turn * Math.PI) / 180, ax = Math.cos(a), az = -Math.sin(a), along = Math.hypot(x1 - x0, z1 - z0) / (n - 1), px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * az - pz * ax);
+        const a = (turn * Math.PI) / 180, ax = Math.cos(a), az = -Math.sin(a), gaps = n - 1 || 1, along = Math.hypot(x1 - x0, z1 - z0) / gaps, px = (x1 - x0) / gaps, pz = (z1 - z0) / gaps, wide = Math.abs(px * az - pz * ax);
         const kerb = wide < 1, [lx, lz, reach] = kerb ? [-az, ax, 2.2] : [ax, az, 5]; // one behind the other along a street: the lines run across
         const bays = Array.from({ length: n }, (_, k) => ({ x: x0 + px * k, z: z0 + pz * k, ax, az, long: 5, wide: kerb ? reach : Math.min(wide, along), painted: true }));
         for (let k = 0; k <= n && !loose && !street; k++) { // one line between two bays, not one of each
