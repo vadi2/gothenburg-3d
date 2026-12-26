@@ -36,13 +36,11 @@ const { LOOKS, named } = nameLooks('mandolin', [
   ...all(store('#77695a'), [[-3583.6, 5882.35], [-3533.85, 5886.85], [-3570.65, 5935.75], [-3530.4, 6051.8]]), [-3536.2, 5944.15, store('#b9b3a4', FELT)],
 ]);
 export { LOOKS };
-/** Middle and ground height of the parking house, whose cars stand on its roof: far-yards.js. */
-export const FLOORS = floorsOf(DECKS);
 
 /** Looks for the houses round Mandolingatan. Returns how many were found. */
 export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
-  pinDecks(buildings, FLOORS);
-  for (const b of buildings) if (LOOKS[b.look]?.style === PLAIN && b.look && LOOKS[b.look].rim) b.hut = 1; // else no doors: isLow() in ../classify.js
+  pinDecks(buildings, floorsOf(DECKS)); // its cars stand on its roof: far-yards.js
+  for (const b of buildings) if (LOOKS[b.look]?.rim) b.hut = 1; // else no doors: isLow() in ../classify.js
   return found;
 }
