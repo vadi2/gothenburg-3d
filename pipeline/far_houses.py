@@ -29,6 +29,9 @@ AREAS["kviberg"] = (3759, 2360, 4500, 3330)
 AREAS["kortedala"] = (3759, 3330, 4500, 5090)  # the stables and sports halls north of the barracks, and behind the wood the south of Kortedala (T68)
 GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE": 6401500, "NORTH": 6402400},
            "kortedala": {"WEST": 151600, "EAST": 153600, "SOUTH": 6401800, "MIDDLE": 6403000, "NORTH": 6404400}}
+# Backa north of what backa_far.py lists: Sägengatan, Selma Lagerlöfs torg, the church and the north of Backa Röd (T72), all of it off the height grid
+AREAS["sagengatan"] = (0, 3950, 1003, 4500)
+GROUNDS["sagengatan"] = {"WEST": 147700, "EAST": 149200, "SOUTH": 6402350, "MIDDLE": 6402850, "NORTH": 6403400}
 LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the edges of the height grid, z 5168, x 4784 and z -3568
     "backa-far.json",  # see backa_far.py
     "grimmered-far-south.json",
@@ -341,7 +344,7 @@ def main(raw, data, only=None):
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
     if only == "lists":
         middles = [edge.outline(b).centroid for b in old]
-        found = [b for b, m in zip(old, middles) if m.x > 2000 and m.y > 0] + listed  # m: the AREAS, whose houses reach a little over their edges, begin at x 3759; LISTS are far south of them or end at 1003
+        found = [b for b, m in zip(old, middles) if (m.x > 2000 and m.y > 0) or within(b, AREAS["sagengatan"])] + listed  # m: the other AREAS, whose houses reach a little over their edges, begin at x 3759; LISTS are far south of them or end at 1003
     elif only:
         mine = [within(b, AREAS[only]) for b in old]
         at = mine.index(True) if True in mine else len(old)
