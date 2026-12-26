@@ -50,7 +50,7 @@ AREAS["savenaswest"] = (4500, 1910, 4640, 2560)
 AREAS["utby"] = (4500, 2560, 5800, 3330)
 GROUNDS["utby"] = {"WEST": 152300, "EAST": 154100, "SOUTH": 6401000, "MIDDLE": 6401600, "NORTH": 6402200}
 LIKE = {"savenas", "utby"}  # where a villa that nobody measured gets the height of a measured one of the same area, by its place: the usual guess is 7 to 8 m, theirs are 2.9 to 6.8
-LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the edges of the height grid, z 5168, x 4784 and z -3568
+LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the edges of the height grid, z 5168, x 4784, x -5008 and z -3568
     "grimmered-far-south.json",
     "grimmered-flats.json",
     "backa-far.json",  # see backa_far.py
@@ -63,6 +63,14 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "stensjon-far.json",
     "lansmansgarden-far.json",  # north of the grid, z -3568; cut out of what beyond_edge.py finds in "lansmansgardenhill"
     "rya-refinery.json",  # beyond the western edge of the grid, x -5008 (T61)
+    "lokattsbacken.json",
+    "guldringen-west.json",
+    "hagen-far-west.json",
+    "hagen-shops.json",
+    "hagen-coast.json",
+    "pavelund-west.json",
+    "onnered-north.json",
+    "onnered-south.json",
 ]
 LEAST_WALL = heights.LEAST  # m: how low eaves may be elsewhere
 VILLAS, VILLA = {"savenas", "savenaswest", "utby"}, (36, 160)  # and where a measured house that the map has no word for is one of the villas round it, if it has this many m2: nearly all have a ridge in the photo
