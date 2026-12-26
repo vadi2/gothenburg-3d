@@ -13,4 +13,4 @@ Left out:
 - About 90 dark roofs where panels and dark felt, sheet or shade look the same. Some of them surely have panels.
 - Panels on sheds, garages, canopies and on low extensions that the map does not have.
 - (-2988,-1068) and (-3781,318), which have panels, but whose roofs in the game are not the real ones: next to nothing of the field fits on the first, and the second is flat.
-- Larger houses and terraces: not looked at here, but for the slab at (-2931,-224).
+- Larger houses and terraces: not looked at here, but for the slab at (-2931,-224) and the six of Länsmansgården (see [biskopsgarden.md](biskopsgarden.md)), whose cells are blue.
