@@ -53,6 +53,7 @@ const BUILT = [
   [-1920, -2999, -1335, -2712], [-1335, -3004, -1002, -2642], // north of Gulmårevägen, and the works by Tuvevägen
   [3700, 200, 4760, 2500]]; // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...
 const ACROSS = [[-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2]]; // ... but two that stand across an edge: x, z, m around, of the boxes of theirs in there
+BUILT.push([0, -3130, 1000, -2712], [0, -3450, 1003, -3130]); // brunnsbohills and brunnsbonorth, in its STRIPS too
 const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [along, across])); // where such a house may meet a box, in parts of its length and depth
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
@@ -338,7 +339,7 @@ function* mappedLines({ way, streets, unit, x0, z0 }) {
 }
 
 const NEARBY = 210; // m beyond the map: as far as the trees of BY_MAP reach, and the allotments of the city, 160 m
-const GARDENS = [[-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
+const GARDENS = [[0, -3450, 1003, -2712], [-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
 const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
 /** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them.
  * homes: also near the real houses farther out, for the trees there. */
