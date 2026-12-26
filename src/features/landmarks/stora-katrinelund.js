@@ -1,7 +1,7 @@
 // Stora Katrinelund (1269,350), the white wooden manor by Ullevi: main house, two wings round a gravel yard, a granary on stone posts and a
 // round cistern of brick between timbers. Read off ten photographs of 2007 in the national heritage board's archive (looked at only, see
 // docs/reference/stora-katrinelund.md), the aerial photo of 2025 and the survey's outlines. Guesses: the wings' outer long sides, the
-// manor's gables, the granary's inner long side's door, which sides of the cistern have doors.
+// southern end of the western wing's yard front, the manor's gables, which sides of the cistern have doors.
 // Local frames: x east, z south, y = 0 at the ground floor. The three houses of the yard stand almost square to each other.
 import { paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
@@ -9,7 +9,7 @@ import { edges, rect } from './facade.js';
 const WHITE = paint('#d9dad5', 'battens'), TRIM = paint('#e4e4df', 0), RUBBLE = paint('#8a8378', 'rubble'), STONE = paint('#9b968c', 'granite');
 const SASH = paint('#8d9b88', 0), SASH_WHITE = paint('#dfe0da', 0), DOOR = paint('#8794a3', 'wood'), GREEN = paint('#7d8f7c', 'wood'), DARK_GREEN = paint('#35493c', 'wood');
 const SLATE = paint('#5a6166', 'tile'), OLD_TILE = paint('#8a5a42', 'tile'), ORANGE = paint('#bd6a3c', 'tile'), PATINA = paint('#7fa494', 0), POT = paint('#97805f', 'brick'), IRON = paint('#26282a', 0);
-const BRICK = paint('#a5573c', 'brick'), TIMBER = paint('#c3c2ba', 0), FELT = paint('#4b4e50', 0), BLACK = paint('#2b2723', 'wood');
+const BRICK = paint('#a5573c', 'brick'), TIMBER = paint('#c3c2ba', 0), FELT = paint('#4b4e50', 0), BLACK = paint('#2b2723', 'wood'), PANE = paint('#59646a', 'pane');
 
 const UP = [0, 1, 0], N3 = ([x, z]) => [x, 0, z];
 /** The point `t` metres along a wall of rect(), from its left end as seen from outside, `out` metres proud. */
@@ -18,6 +18,8 @@ const spot = (e, t, out = 0) => {
   return [m[0] + nz * u + nx * out, m[1] - nx * u + nz * out];
 };
 const put = (f, e, t, y0, y1, w, d, hex) => f.block(...spot(e, t), ...e.n, w, y0, y1, d, hex);
+/** Drainpipe at spot(e, t); f.drain() counts from the other end. */
+const drain = (f, e, t, y0, y1, out) => f.drain(e, e.len - t, y0, y1, { out, hex: TRIM });
 /** A sunk panel: the moulding round it. */
 function panel(f, e, t, y, w, h) {
   for (const s of [-1, 1]) put(f, e, t + (s * w) / 2, y, y + h, 0.06, 0.05, TRIM);
@@ -72,7 +74,7 @@ function manor(p, f, drop) {
   for (const [x, w, h] of [[-8.8, 0.8, 1.05], [-3.1, 1.05, 1.35], [3, 1.05, 1.35], [8.9, 0.8, 1.05]]) f.chimney(x, 0, M.ridge - 0.8, M.ridge + h, w, 0.8, POT);
   const pitch = (M.ridge - M.eave) / (M.z + 0.42);
   for (const [x, z] of [[-9, 2.4], [9.2, 2.6], [-8.9, -2.6], [6.4, -2]]) { const y = M.ridge - Math.abs(z) * pitch; p.box(0.7, 0.12, 0.8, PATINA, x, y + 0.04, z); } // hatches
-  for (const e of [north, south]) for (const x of [-9.75, 9.75]) f.drain(e, at(e, x), -0.4, M.eave - 0.1, { out: 0.1, hex: TRIM });
+  for (const e of [north, south]) for (const x of [-9.75, 9.75]) drain(f, e, at(e, x), -0.5, M.eave - 0.1, 0.1);
   yard(p, f);
 }
 
@@ -80,10 +82,10 @@ function manor(p, f, drop) {
 const [OX, OZ] = [1265.2, 337.52], TURN = (7 * Math.PI) / 180;
 const local = ([x, z]) => [(x - OX) * Math.cos(TURN) - (z - OZ) * Math.sin(TURN), (x - OX) * Math.sin(TURN) + (z - OZ) * Math.cos(TURN)];
 const WALLS = [[[1261.7, 377.3], [1268.2, 376.6]], [[1271.6, 376.2], [1278.7, 375.4]], [[1265.6, 384], [1273.2, 383]]];
-const STAIR = [[1269.9, 376.3], 2.6];
+const STAIR = [[1269.9, 376.3], 2.6], POLE = [1268.5, 363];
 function yard(p, f) {
-  const [x, z] = local([1268, 360]), g = p.ground(x, z);
-  p.limb([x, g - 0.2, z], [x, g + 11.5, z], 0.085, 0.045, TRIM, 8); p.ball(0.1, PATINA, x, g + 11.55, z);
+  const [x, z] = local(POLE), g = p.ground(x, z);
+  p.limb([x, g - 0.2, z], [x, g + 12.5, z], 0.085, 0.045, TRIM, 8); p.ball(0.1, PATINA, x, g + 12.55, z);
   for (const [a, b] of WALLS.map((w) => w.map(local))) {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l / 0.9), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], N = [u[1], -u[0]]; // N: down the slope, north
     const P = (i) => [a[0] + (u[0] * l * (i + 0.5)) / n, a[1] + (u[1] * l * (i + 0.5)) / n], levels = Array.from({ length: n }, (_, i) => p.ground(P(i)[0] - N[0] * 0.5, P(i)[1] - N[1] * 0.5)), top = Math.max(...levels) + 0.14;
@@ -92,36 +94,43 @@ function yard(p, f) {
   }
   const [sx, sz] = local(STAIR[0]); for (let i = 0; i < 4; i++) { const q = [sx, sz + 0.75 - i * 0.42]; p.box(STAIR[1], 0.5, 0.44, STONE, q[0], p.ground(q[0], q[1]) - 0.19, q[1]); }
 }
-const SOLID = WALLS.map((w) => { const [a, b] = w.map(local); return [[a[0], a[1] - 0.25], [b[0], b[1] - 0.25], [b[0], b[1] + 0.25], [a[0], a[1] + 0.25]]; });
+const SOLID = WALLS.map((w) => { const [a, b] = w.map(local); return [[a[0], a[1] - 0.25], [b[0], b[1] - 0.25], [b[0], b[1] + 0.25], [a[0], a[1] + 0.25]]; }).concat([local(POLE)].map(([x, z]) => rect(x - 0.15, x + 0.15, z - 0.15, z + 0.15)));
 
 // ---- A wing: one floor, gable with a pediment towards the avenue, windows and half-round lights towards the yard. s = 1: yard in the west.
 const W = { x: 3.65, z: 7.85, eave: 3.45, ridge: 5.8 };
-const wing = (s) => (p, f, drop) => {
+/** Towards the yard, metres from the northern gable. 'w' window under a sunk panel, 'l' window under a half-round light, 'h' the light alone, 'b' over a blind door, 'd' door under a light, 'p' wide panels. */
+const EAST_BAYS = [[1.5, 'w'], [3, 'l'], [4.35, 'w'], [5.8, 'd'], [7.05, 'h'], [8.55, 'w'], [10.2, 'l'], [12.3, 'p']];
+const WEST_BAYS = [[1.2, 'w'], [2.55, 'l'], [3.7, 'w'], [4.9, 'l'], [6.2, 'b'], [7.6, 'w'], [9.2, 'd'], [11.1, 'w']];
+const wing = (s, bays, pipe) => (p, f, drop) => {
   const ring = rect(-W.x, W.x, -W.z, W.z), E = edges(ring), [north, , south] = E, yard = E[s > 0 ? 3 : 1], back = E[s > 0 ? 1 : 3];
   f.walls(ring, 0, W.eave, WHITE); f.band(ring, -drop, 0, 0.05, RUBBLE); f.band(ring, 0, 0.14, 0.08, TRIM); f.band(ring, W.eave - 0.22, W.eave, 0.14, TRIM);
   for (const e of E) for (const t of [0.12, e.len - 0.12]) put(f, e, t, 0.14, W.eave - 0.22, 0.24, 0.06, TRIM);
   const at = (q) => (s > 0 ? q : yard.len - q); // metres from the northern gable
   const small = { bars: [1, 3], hood: 0, fw: 0.09 };
-  for (const q of [1.5, 3, 4.35, 8.55, 10.2]) casement(f, yard, at(q), 0.55, 0.95, 1.6, small);
-  for (const q of [1.5, 4.35, 8.55]) for (const u of [-0.35, 0, 0.35]) panel(f, yard, at(q) + u, 2.42, 0.3, 0.55);
-  for (const q of [3, 5.8, 7.05, 10.2]) lunette(f, yard, at(q), 2.45, 0.98);
-  for (const [y, h] of [[0.75, 1.35], [2.42, 0.55]]) for (const u of [-0.8, -0.4, 0, 0.4, 0.8]) panel(f, yard, at(12.3) + u, y, 0.34, h);
-  f.window(...spot(yard, at(5.8)), ...yard.n, 0.04, 0.98, 2.1, { frame: TRIM, fw: 0.1, out: 0.05, glass: GREEN, bars: [0, 2], door: true, depth: 0.1 });
-  const [dx, dz] = spot(yard, at(5.8)); p.steps(dx, dz, ...yard.n, 1.5, 0.02, 0.9);
-  f.drain(yard, at(6.45), -0.3, W.eave - 0.05, { out: 0.08, hex: TRIM });
+  for (const [q, kind] of bays) {
+    const t = at(q);
+    if (kind === 'w' || kind === 'l') casement(f, yard, t, 0.55, 0.95, 1.6, small);
+    if (kind === 'w') panel(f, yard, t, 2.42, 0.95, 0.55);
+    else if (kind === 'p') { panel(f, yard, t, 2.42, 1.9, 0.55); panel(f, yard, t, 0.75, 1.9, 1.35); for (const u of [-0.57, -0.19, 0.19, 0.57]) for (const [y, h] of [[2.42, 0.55], [0.75, 1.35]]) put(f, yard, t + u, y, y + h, 0.05, 0.04, TRIM); } else lunette(f, yard, t, 2.45, 0.98);
+    if (kind === 'b') panel(f, yard, t, 0.2, 0.9, 1.95);
+    if (kind !== 'd') continue;
+    f.window(...spot(yard, t), ...yard.n, 0.04, 0.98, 2.1, { frame: TRIM, fw: 0.1, out: 0.05, glass: GREEN, bars: [0, 2], door: true, depth: 0.1 });
+    p.steps(...spot(yard, t), ...yard.n, 1.5, 0.02, 0.9);
+  }
+  drain(f, yard, at(pipe), -0.8, W.eave - 0.05, 0.08);
   // The northern gable: a window in a blind arch between sunk rounds.
   casement(f, north, north.len / 2, 0.65, 0.95, 1.5, small);
   arc(f, north, north.len / 2, 2.0, 0.95, 0.95, Math.PI); for (const u of [-1, 1]) { put(f, north, north.len / 2 + u * 0.995, 0.14, 2.0, 0.09, 0.05, TRIM); arc(f, north, north.len / 2 + u * 2.35, 2.35, 0.36, 0.36, 2 * Math.PI, 0.07); panel(f, north, north.len / 2 + u * 2.35, 0.6, 1.2, 1.1); }
-  for (const t of [1.7, south.len - 1.7]) casement(f, south, t, 0.85, 1, 1.9, small);
+  for (const u of [-1.35, 0, 1.35]) casement(f, south, south.len / 2 + u, 0.95, 0.95, 1.75, small);
+  lunette(f, south, south.len / 2, W.eave + 0.75, 0.9);
   for (const t of [2.4, 5.2, 10.4, 13.2]) casement(f, back, t, 0.65, 0.95, 1.5, small);
   f.hip(-W.x, W.x, -W.z, W.z, W.eave, W.ridge, OLD_TILE, { over: 0.35, end: 0, wall: WHITE });
   verges(f, -W.x, W.x, -W.z, W.z, W.eave - 0.2, W.ridge, 0.37, TRIM);
-  for (const e of [north, south]) { // the pediment's foot and its oval light
-    put(f, e, e.len / 2, W.eave - 0.06, W.eave + 0.1, e.len + 0.7, 0.36, TRIM);
-    const n = 14, P = (i, r, d) => { const a = (i / n) * 2 * Math.PI, [x, z] = spot(e, e.len / 2 + Math.cos(a) * 0.36 * r, d); return [x, W.eave + 1.02 + Math.sin(a) * 0.52 * r, z]; };
-    for (let i = 0; i < n; i++) f.tri(paint('#59646a', 'pane'), [...spot(e, e.len / 2, 0.03)].flatMap((v, k) => (k ? [W.eave + 1.02, v] : [v])), P(i, 1, 0.03), P(i + 1, 1, 0.03), N3(e.n));
-    arc(f, e, e.len / 2, W.eave + 1.02, 0.36, 0.52, 2 * Math.PI, 0.1, 0.06);
-  }
+  // The pediment's foot runs across in the north, where an oval light sits over it; in the south it only turns the corners.
+  put(f, north, north.len / 2, W.eave - 0.06, W.eave + 0.1, north.len + 0.7, 0.36, TRIM); for (const t of [0.1, south.len - 0.1]) put(f, south, t, W.eave - 0.06, W.eave + 0.1, 0.9, 0.36, TRIM);
+  const n = 14, P = (i, d) => { const a = (i / n) * 2 * Math.PI, [x, z] = spot(north, north.len / 2 + Math.cos(a) * 0.36, d); return [x, W.eave + 1.02 + Math.sin(a) * 0.52, z]; }, [mx, mz] = spot(north, north.len / 2, 0.03);
+  for (let i = 0; i < n; i++) f.tri(PANE, [mx, W.eave + 1.02, mz], P(i, 0.03), P(i + 1, 0.03), N3(north.n));
+  arc(f, north, north.len / 2, W.eave + 1.02, 0.36, 0.52, 2 * Math.PI, 0.1, 0.06);
   for (const u of [-1, 1]) gutter(f, [u * (W.x + 0.35), -W.z - 0.35], [u * (W.x + 0.35), W.z + 0.35], [u, 0], W.eave - 0.02, TRIM);
   p.limb([0, W.ridge, -W.z - 0.35], [0, W.ridge, W.z + 0.35], 0.11, 0.11, OLD_TILE, 6);
   f.chimney(0, -0.6, W.ridge - 0.7, W.ridge + 0.75, 0.75, 0.6, POT);
@@ -146,14 +155,14 @@ function granary(p, f, drop, ground) {
     }
   }
   for (const [e, ts] of [[east, [1.9, 9.6]], [west, [2, 9.6]]]) for (const t of ts) { casement(f, e, t, 1.1, 1, 0.95, { ...pane, bars: [2, 2] }); casement(f, e, t, 2.7, 1, 0.5, { ...pane, bars: [2, 0], hood: 0 }); }
-  for (const t of [3.8, 7.7]) for (const e of [east]) put(f, e, t, -0.12, G.eave, 0.3, 0.14, WHITE);
+  for (const [e, t] of [[east, 3.8], [east, 7.7], [west, 3.8], [west, 7.9]]) put(f, e, t, -0.12, G.eave, 0.3, 0.14, WHITE);
   // Door, stair along the wall and a small roof on brackets.
   const t = west.len / 2, D = spot(west, t), n = west.n, top = 0.05;
   f.window(...D, ...n, top, 1.3, 2.05, { frame: TRIM, fw: 0.1, out: 0.05, glass: DARK_GREEN, bars: [1, 1], depth: 0.1 });
-  p.box(1.5, 0.12, 1.9, BLACK, D[0] - 0.75, top - 0.06, D[1]);
-  let y = top, z = D[1] + 0.95; const rail = [[D[0] - 1.45, top + 0.95, D[1] - 0.95], [D[0] - 1.45, top + 0.95, z]];
-  while (y - 0.19 > ground(D[0] - 0.75, z + 0.27) && z < G.z + 3) { y -= 0.19; p.box(1.3, 0.06, 0.32, BLACK, D[0] - 0.8, y - 0.03, z + 0.14); z += 0.27; }
-  rail.push([D[0] - 1.45, y + 0.95, z]);
+  p.box(1.25, 0.12, 1.9, BLACK, D[0] - 0.62, top - 0.06, D[1]);
+  let y = top, z = D[1] - 0.95; const X = D[0] - 1.2, rail = [[X, top + 0.95, D[1] + 0.95], [X, top + 0.95, z]];
+  while (y - 0.19 > ground(D[0] - 0.62, z - 0.27) && z > -G.z - 3) { y -= 0.19; p.box(1.1, 0.06, 0.32, BLACK, D[0] - 0.62, y - 0.03, z - 0.14); z -= 0.27; }
+  rail.push([X, y + 0.95, z]);
   for (let i = 0; i < 2; i++) for (const k of [0, 0.45]) p.limb([rail[i][0], rail[i][1] - k, rail[i][2]], [rail[i + 1][0], rail[i + 1][1] - k, rail[i + 1][2]], 0.045, 0.045, BLACK, 5);
   for (const q of rail) p.limb([q[0], ground(q[0], q[2]) - 0.2, q[2]], [q[0], q[1], q[2]], 0.055, 0.055, BLACK, 5);
   for (const u of [-1, 1]) p.limb([D[0], 2.3, D[1] + u * 0.95], [D[0] - 1.1, 2.75, D[1] + u * 0.95], 0.05, 0.05, TRIM, 5);
@@ -164,7 +173,7 @@ function granary(p, f, drop, ground) {
   verges(f, -G.x, G.x, -G.z, G.z, G.eave - 0.3, G.ridge, 0.47, TRIM);
   p.limb([0, G.ridge, -G.z - 0.45], [0, G.ridge, G.z + 0.45], 0.12, 0.12, ORANGE, 6);
   for (const u of [-1, 1]) gutter(f, [u * (G.x + 0.45), -G.z - 0.45], [u * (G.x + 0.45), G.z + 0.45], [u, 0], G.eave - 0.05, TRIM);
-  for (const [e, q] of [[east, 0.35], [west, west.len - 0.35]]) f.drain(e, q, -0.6, G.eave - 0.1, { out: 0.06, hex: TRIM });
+  for (const [e, q] of [[east, 0.35], [west, west.len - 0.35]]) drain(f, e, q, ground(...spot(e, q, 0.2)) - 0.05, G.eave - 0.1, 0.06); // both in the south
 }
 
 // ---- The cistern: a ring of fourteen timber-framed panels under a low roof of felt.
@@ -173,13 +182,13 @@ function cistern(p, f, drop, ground) {
   const H = 3.3, ring = ROUND;
   f.walls(ring, 0, H, BRICK); f.band(ring, -drop, 0, 0.14, RUBBLE);
   const E = edges(ring), soil = E.map((e) => ground(...spot(e, e.len / 2, 0.6))), n = E.length;
-  // Two doors with a crossed panel between them, where the ground comes nearest to the floor without covering it.
-  const cost = (i) => [i, (i + 2) % n].reduce((s, k) => s + Math.abs(soil[k] + 0.1) + (soil[k] > 0.08 ? 9 : 0), 0), first = E.map((_, i) => i).sort((a, b) => cost(a) - cost(b))[0];
+  // Two doors with a crossed panel between them, on the side of the granary, where the ground comes nearest to the sill.
+  const cost = (i) => [i, (i + 2) % n].reduce((s, k) => s + Math.abs(soil[k]) + (soil[k] > 0.22 ? 9 : 0) + (E[k].n[0] < 0.2 ? 9 : 0), 0), first = E.map((_, i) => i).sort((a, b) => cost(a) - cost(b))[0];
   E.forEach((e, i) => {
     const w = e.len, q = (i - first + n) % n, beam = (y, h) => put(f, e, w / 2, y, y + h, w, 0.05, TIMBER);
     beam(0, 0.2); beam(H - 0.22, 0.22);
     for (const t of [0.09, w - 0.09]) put(f, e, t, 0.2, H - 0.22, 0.18, 0.055, TIMBER);
-    if (q === 0 || q === 2) { f.window(...spot(e, w / 2 + 0.25), ...e.n, 0.2, 1.25, 2.2, { frame: TIMBER, fw: 0.12, out: 0.06, glass: GREEN, bars: [1, 0], depth: 0.08, planks: true }); put(f, e, w / 2, 2.55, 2.71, w, 0.05, TIMBER); for (let k = 0; k < 2; k++) { const [x, z] = spot(e, w / 2 + 0.25, 0.35 + k * 0.45), low = ground(x, z); if (low < -0.05 - k * 0.17) p.box(1.5, 0.6, 0.9, STONE, x, -0.3 - k * 0.17, z); } return; }
+    if (q === 0 || q === 2) { f.window(...spot(e, w / 2 + 0.25), ...e.n, 0.2, 1.25, 2.2, { frame: TIMBER, fw: 0.12, out: 0.06, glass: GREEN, bars: [1, 0], depth: 0.08, planks: true }); put(f, e, w / 2, 2.55, 2.71, w, 0.05, TIMBER); for (let k = 0, top = 0.17; k < 8; k++, top -= 0.18) { const d = 0.5 + k * 0.35, low = ground(...spot(e, w / 2 + 0.25, d)); if (low > top - 0.03) break; put(f, e, w / 2 + 0.25, low - 0.4, top, 1.4, d, STONE); } return; }
     beam(1.18, 0.16);
     if (q % 3 === 1) for (const s of [-1, 1]) { // a cross of braces
       const P = (u, y) => { const [x, z] = spot(e, w / 2 + u, 0.05); return [x, y, z]; }, k = w / 2 - 0.2;
@@ -197,8 +206,8 @@ function cistern(p, f, drop, ground) {
 // y = 0 above the sea, m: read off the ground at the doors and how many steps lead up to them. (The game's 0 lies 2 m above the sea.)
 export default [
   { name: 'Stora Katrinelund', at: [1265.2, 337.5], origin: [1265.2, 337.52], heading: 7, sea: 8.3, gates: false, fine: true, build: manor, solids: SOLID },
-  { name: 'Stora Katrinelund, western wing', at: [1257, 370.5], origin: [1257.05, 370.55], heading: 6.8, sea: 9.3, gates: false, fine: true, build: wing(-1) },
-  { name: 'Stora Katrinelund, eastern wing', at: [1281.3, 367.4], origin: [1281.33, 367.4], heading: 6.4, sea: 9.0, gates: false, fine: true, build: wing(1) },
-  { name: 'Stora Katrinelund, granary', at: [1257, 410], origin: [1257, 409.98], heading: 3.4, sea: 13.1, gates: false, fine: true, build: granary },
-  { name: 'Stora Katrinelund, cistern', at: [1240, 416], origin: [1240.1, 416], heading: 0, sea: 11.1, gates: false, fine: true, build: cistern },
+  { name: 'Stora Katrinelund, western wing', at: [1257, 370.5], origin: [1257.05, 370.55], heading: 6.8, sea: 9.3, gates: false, fine: true, build: wing(-1, WEST_BAYS, 12.6) },
+  { name: 'Stora Katrinelund, eastern wing', at: [1281.3, 367.4], origin: [1281.33, 367.4], heading: 6.4, sea: 9.0, gates: false, fine: true, build: wing(1, EAST_BAYS, 6.45) },
+  { name: 'Stora Katrinelund, granary', at: [1257, 410], origin: [1257, 409.98], heading: 3.4, sea: 13.1, gates: false, fine: true, build: granary, solids: [rect(-6.05, -4.75, -3.6, 1)] },
+  { name: 'Stora Katrinelund, cistern', at: [1240, 416], origin: [1240.1, 416], heading: 0, sea: 11.4, gates: false, fine: true, build: cistern },
 ];
