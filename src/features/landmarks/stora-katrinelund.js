@@ -8,8 +8,8 @@ import { edges, rect } from './facade.js';
 
 const WHITE = paint('#d9dad5', 'battens'), TRIM = paint('#e4e4df', 0), RUBBLE = paint('#8a8378', 'rubble'), STONE = paint('#9b968c', 'granite');
 const SASH = paint('#8d9b88', 0), SASH_WHITE = paint('#dfe0da', 0), DOOR = paint('#8794a3', 'wood'), GREEN = paint('#7d8f7c', 'wood'), DARK_GREEN = paint('#35493c', 'wood');
-const SLATE = paint('#5a6166', 'tile'), OLD_TILE = paint('#8a5a42', 'tile'), ORANGE = paint('#bd6a3c', 'tile'), PATINA = paint('#7fa494', 0), POT = paint('#97805f', 'brick'), IRON = paint('#26282a', 0);
-const BRICK = paint('#a5573c', 'brick'), TIMBER = paint('#c3c2ba', 0), FELT = paint('#4b4e50', 0), BLACK = paint('#2b2723', 'wood'), PANE = paint('#59646a', 'pane');
+const SLATE = paint('#5d5c58', 'tile'), OLD_TILE = paint('#86604a', 'tile'), ORANGE = paint('#bd6a3c', 'tile'), PATINA = paint('#7fa494', 0), POT = paint('#97805f', 'brick'), IRON = paint('#26282a', 0);
+const BRICK = paint('#b26c4e', 'brick'), TIMBER = paint('#c3c2ba', 0), FELT = paint('#4b4e50', 0), BLACK = paint('#2b2723', 'wood'), PANE = paint('#59646a', 'pane');
 
 const UP = [0, 1, 0], N3 = ([x, z]) => [x, 0, z];
 /** The point `t` metres along a wall of rect(), from its left end as seen from outside, `out` metres proud. */
@@ -74,7 +74,7 @@ function manor(p, f, drop) {
   for (const [x, w, h] of [[-8.8, 0.8, 1.05], [-3.1, 1.05, 1.35], [3, 1.05, 1.35], [8.9, 0.8, 1.05]]) f.chimney(x, 0, M.ridge - 0.8, M.ridge + h, w, 0.8, POT);
   const pitch = (M.ridge - M.eave) / (M.z + 0.42);
   for (const [x, z] of [[-9, 2.4], [9.2, 2.6], [-8.9, -2.6], [6.4, -2]]) { const y = M.ridge - Math.abs(z) * pitch; p.box(0.7, 0.12, 0.8, PATINA, x, y + 0.04, z); } // hatches
-  for (const e of [north, south]) for (const x of [-9.75, 9.75]) drain(f, e, at(e, x), -0.5, M.eave - 0.1, 0.1);
+  for (const e of [north, south]) for (const x of [-9.75, 9.75]) drain(f, e, at(e, x), p.ground(...spot(e, at(e, x), 0.2)) - 0.05, M.eave - 0.1, 0.1);
   yard(p, f);
 }
 
