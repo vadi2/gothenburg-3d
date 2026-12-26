@@ -13,4 +13,4 @@ the city's base map and aerial photos of 2021 and 2025. No picture of the south 
 - **North side** (w): three bays of 9.1 m, each with two tall round-arched windows under a frieze of small round arches; raking buttresses run down over the aisle roof; copper downpipes beside them. At the east end a tall gable with three stepped windows above the hipped vestry.
   A **ringed stone cross** on each gable.
 - **Roofs** (a): copper with standing seams, pale green; the western third, the choir and the two southern corner blocks darker, newer sheets. On the south side the main slope runs on over the gallery and **three hipped cross roofs** stand on it.
-- A rubble wall with short round-topped granite posts and a rail stands along the north side towards the street (w); not in the game.
+- A rubble wall with short round-topped granite posts and a rail stands along the north side towards the street (w). The posts and the rail are in the game (`src/features/vasakyrkan-terrace.js`, T42); the wall below them is not.
