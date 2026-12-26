@@ -1,5 +1,6 @@
 // Villas on the hill in Tuve, on the rock west of Tuvevägen and one on the wooded hill east of it, beyond the old edge of the map: the shape of their roofs, read off the city's aerial photo of 2025, where the map
 // tells none and the game chose another. Two garages also stood too high, for want of a measured height. x east and z south, m; decimetres up to the eaves.
+import FLOORS from './floors-tuve.js';
 import { houseAt } from './settle.js';
 
 export const LOOKS = {};
@@ -37,6 +38,8 @@ export function settle(buildings) {
   for (const b of buildings) {
     const [x, y] = b.r[0];
     if (b.mh || b.look || x < -32600 || x > -12000 || y < 29900) continue; // from the hill in Tuve to east of Tuvevägen, dm
+    const floor = houseAt(FLOORS, b.r[0]); // not under the lawn
+    if (floor) b.floor = floor[2];
     const house = houseAt(HOUSES, b.r[0]);
     if (!house) continue;
     const gables = GABLES[house[2]];

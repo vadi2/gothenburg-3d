@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';
+import { E6 } from '../src/core/beyond-edge.js';
 import { foldApron, landAround, ringTriangles, surfaceHeight } from '../src/core/edge-seam.js';
 import { Cutter, lowRings } from '../src/core/low-water.js';
 import { flatToXZArray, pointInRing } from '../src/core/geo.js';
@@ -215,9 +216,11 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
 const beside = { THREE, nearestRoad: () => null }, up = (x, z, to) => { to[0] = to[2] = 0; to[1] = 1; };
 const streets = await streetGeometries(beside, data, cityEnds(segments, out), ground, up, out, () => {});
 const points = streets.filter((g) => g.name === 'streets').flatMap(({ attributes: { position: { array, count } } }) => Array.from({ length: count }, (_, i) => array.slice(3 * i, 3 * i + 3)));
-const roads = segments.filter((s) => s.t === 'road' && !s.tu && !s.br && !s.sc && (s.c === 'motorway' || s.c === 'trunk'))
-  .flatMap(({ p, w }) => [[p[0], p[1], w], [p.at(-2), p.at(-1), w]]).map(([x, y, w]) => [x / 10, -y / 10, w / 20])
-  .filter(([x, z]) => out(x, z) < 1 && Math.min(x - west, east - x, -south - z, z + north) < 1);
+// In Mölndal the city's E6 goes on to the far side of its strip, and only there the simple one begins.
+const highways = segments.filter((s) => s.t === 'road' && !s.tu && !s.br && !s.sc && (s.c === 'motorway' || s.c === 'trunk'))
+  .flatMap(({ p, w }) => [[p[0], p[1], w], [p.at(-2), p.at(-1), w]]).map(([x, y, w]) => [x / 10, -y / 10, w / 20]);
+const rim = ([x, z]) => x > E6[0] && x < E6[2] && Math.abs(z - E6[3]) < 1, edge = ([x, z]) => out(x, z) < 1 && Math.min(x - west, east - x, -south - z, z + north) < 1;
+const roads = highways.filter((a) => rim(a) || edge(a) && highways.filter((b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.3).length === 1);
 const wrong = roads.flatMap(([x, z, half]) => {
   // Its first cross-section: two points half a road to either side, a little way back under the city's asphalt.
   const near = points.filter((q) => Math.hypot(q[0] - x, q[2] - z) < half + 6), first = near.filter((q) => Math.abs(Math.hypot(q[0] - x, q[2] - z) - half) < 0.3);
@@ -225,6 +228,6 @@ const wrong = roads.flatMap(([x, z, half]) => {
   const joined = first.some((a) => first.some((b) => Math.hypot((a[0] + b[0]) / 2 - x, (a[2] + b[2]) / 2 - z) < 1));
   return joined && low > 0 && high < 0.6 ? [] : [`${x},${z}: ${joined ? `${low.toFixed(1)} to ${high.toFixed(1)} m above the ground` : 'does not go on'}`];
 });
-check(roads.length > 3 && !wrong.length, `each of the ${roads.length} ends of motorways and trunk roads on the edge goes on at its height ${wrong.join('; ')}`);
+check(roads.length > 3 && roads.filter(rim).length === 2 && !wrong.length, `each of the ${roads.length} ends of motorways and trunk roads on the edge goes on at its height ${wrong.join('; ')}`);
 await vite.close();
 process.exit(bad ? 1 : 0);

@@ -180,15 +180,24 @@ export function findTrenches(segments, { ground, owns = () => false, stop = () =
   // ---------- Which road is at a place?
   const flat = levelRoads(segments, runs);
   shareDepth(runs, joints, flat);
+  const on = ({ a, b }, x, z) => {
+    const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+    return { x: a.x + t * dx, z: a.z + t * dz, nx: a.nx, nz: a.nz, off: Math.hypot(x - a.x - t * dx, z - a.z - t * dz), hw: a.hw + (b.hw - a.hw) * t, y: a.y + (b.y - a.y) * t, base: a.base + (b.base - a.base) * t, d: a.d + (b.d - a.d) * t };
+  };
+  // A path beside a street in the same underpass, which lies higher, ends where the street does: with its walls it is wider down here than on the map, and would hang over the lanes.
+  const streets = runs.filter((r) => r.street).flatMap(({ pts }) => pts.slice(1).map((b, i) => ({ a: pts[i], b })));
+  for (const { pts, path } of runs) if (path) for (const q of pts) {
+    const s = streets.map((e) => on(e, q.x, q.z)).reduce((n, e) => (n.off < e.off ? n : e), { off: Infinity });
+    const by = Math.min(s.hw + q.hw - s.off, q.hw) * Math.min(1, Math.max(0, (q.y - s.y - 0.2) / 0.3)); // where they lie level there is nothing to share out
+    if (!(by > 0)) continue; // or no street at all
+    const side = Math.sign((q.x - s.x) * q.nx + (q.z - s.z) * q.nz);
+    q.x += q.nx * side * by / 2; q.z += q.nz * side * by / 2; q.hw -= by / 2; q.snug = true; // no room for a wall of its own
+  }
   const grid = new Grid(20);
   for (const run of runs) for (let i = 0; i + 1 < run.pts.length; i++) {
     const a = run.pts[i], b = run.pts[i + 1], m = Math.max(a.hw, b.hw) + 1;
     grid.insert({ a, b, run, first: i === 0, last: i + 2 === run.pts.length }, Math.min(a.x, b.x) - m, Math.min(a.z, b.z) - m, Math.max(a.x, b.x) + m, Math.max(a.z, b.z) + m);
   }
-  const on = ({ a, b }, x, z) => {
-    const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
-    return { x: a.x + t * dx, z: a.z + t * dz, nx: a.nx, nz: a.nz, off: Math.hypot(x - a.x - t * dx, z - a.z - t * dz), hw: a.hw + (b.hw - a.hw) * t, y: a.y + (b.y - a.y) * t, base: a.base + (b.base - a.base) * t, d: a.d + (b.d - a.d) * t };
-  };
   const past = ({ a, b, first, last }, x, z) => {
     const t = ((x - a.x) * (b.x - a.x) + (z - a.z) * (b.z - a.z)) / ((b.x - a.x) ** 2 + (b.z - a.z) ** 2 || 1);
     return (first && t < 0) || (last && t > 1);
@@ -264,7 +273,7 @@ function widen({ pts, hw }, q) {
  */
 function shareDepth(runs, joints, flat) {
   const links = new Map(), link = (a, b, l) => { for (const [p, q] of [[a, b], [b, a]]) { if (!links.has(p)) links.set(p, []); links.get(p).push([q, l]); } };
-  const open = runs.filter((r) => !r.rail && !r.tube && !r.path), grid = new Grid(20), todo = [];
+  const open = runs.filter((r) => !r.rail && !r.tube && !r.path && !r.street), grid = new Grid(20), todo = [];
   for (const run of open) for (let i = 0; i + 1 < run.pts.length; i++) {
     const a = run.pts[i], b = run.pts[i + 1], m = 2 * run.hw + 6;
     link(a, b, Math.hypot(b.x - a.x, b.z - a.z));
