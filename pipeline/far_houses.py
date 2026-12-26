@@ -50,6 +50,12 @@ AREAS["savenaswest"] = (4500, 1910, 4640, 2560)
 AREAS["utby"] = (4500, 2560, 5800, 3330)
 GROUNDS["utby"] = {"WEST": 152300, "EAST": 154100, "SOUTH": 6401000, "MIDDLE": 6401600, "NORTH": 6402200}
 LIKE = {"savenas", "utby"}  # where a villa that nobody measured gets the height of a measured one of the same area, by its place: the usual guess is 7 to 8 m, theirs are 2.9 to 6.8
+# West of the barracks: the new quarter by the tram, the brick quarters of the forties and the small wooden houses north of it, works by Säveån, and behind the fields the south of Kortedala (T54)
+AREAS["kvibergwest"] = (3200, 2500, 3759, 3330)
+GROUNDS["kvibergwest"] = {"WEST": 151000, "EAST": 152100, "SOUTH": 6401000, "MIDDLE": 6402400, "NORTH": 6404400}
+# North of them: Kvibergshusen, the two long slabs, the white estate round Alivallsgatan and the south of Kortedala (T54)
+AREAS["kvibergshusen"] = (3200, 3330, 3753, 5090)  # the two houses whose middles lie on the line to x 3759 are in "kortedala"
+GROUNDS["kvibergshusen"] = GROUNDS["kvibergwest"]
 LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the edges of the height grid, z 5168, x 4784, x -5008 and z -3568
     "grimmered-far-south.json",
     "grimmered-flats.json",
@@ -58,6 +64,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "grimmered-dealer.json",
     "grimmered-school.json",
     "kristinedal-east.json",
+    "rya-west.json",  # beyond x -5008, as rya-refinery.json (T61)
     "radasjon.json",
     "radasjon-north.json",
     "stensjon-far.json",
@@ -126,6 +133,15 @@ ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärr
          [[-28944, 39170, -28919, 39247, -28985, 39269, -29011, 39192]], [[-31535, 38975, -31512, 39051, -31556, 39064, -31578, 38988]],
          [[-28169, 38510, -28151, 38568, -28186, 38579, -28204, 38521]], [[-26629, 38216, -26631, 38265, -26669, 38264, -26667, 38215]]]  # Tuve: two garages and two sheds in the photo and on the map, for which the survey has no roof or one too low to be measured
 
+# ... and what is corrected there: outlines that the photo of 2025 does not have, and houses the map draws as one
+GONE += [(3271.6, -2956.8), (3200.8, -2976.6), (3626.9, -2989.8), (3733.8, -3278.6), (3281.5, -2853.4),  # half a yard, half of a house whose middle lies west of here, a stack of balconies, parking places, a lorry
+         (3423.6, -3208.2),  # the filling station's roof, on posts in src/yards/kviberg-tram-yards.js
+         (3276.5, -2942.4), (3268.3, -2548.6), (3244.4, -2536.4)]  # the block at Konstapelsgatan with its yard, which ADDED has roof by roof; a hall of which a quarter is left, and that quarter, which buildings.json has
+GONE += [(3650.6, -4288.4)]  # beside the ball court of the estate under tiles
+ADDED += [[[32305, 29812, 32758, 29734, 32775, 29833, 32322, 29911]], [[32758, 29734, 33106, 29675, 33067, 29448, 33185, 29428, 33230, 29680, 33146, 29694, 33159, 29767, 32775, 29833]],  # that block, roof by roof: pink tiles, orange tiles round the corner,
+          [[33067, 29448, 33041, 29294, 33160, 29272, 33185, 29428]], [[32998, 29301, 32938, 28953, 33030, 28937, 33090, 29285]], [[32683, 29348, 32625, 29007, 32711, 28992, 32769, 29334]], [[32350, 29355, 32300, 29062, 32386, 29047, 32436, 29341]],  # brown ones, three of them across the street
+          [[32405, 29163, 32386, 29047, 32625, 29007, 32644, 29122]], [[32729, 29104, 32711, 28992, 32938, 28953, 32958, 29065]]]  # and the low shops between those
+
 ADDED += [[[1715, 43491, 682, 44029, 597, 43866, 733, 43795, 706, 43745, 566, 43818, 433, 43563, 818, 43363, 853, 43430, 1082, 43310, 1205, 43317, 1170, 43531, 1186, 43561, 1149, 43580, 1163, 43608, 1813, 43270, 1912, 43460, 1745, 43547],
            [728, 43741, 766, 43817, 1110, 43645, 1087, 43597, 1038, 43622, 1023, 43593]],  # Skälltorpsskolan with the yard inside it, which the map leaves out
           [[8410, 41026, 8726, 40962, 8797, 40992, 8811, 41064, 8759, 41121, 8437, 41186]],  # Backa kyrka without its tower, which its look has
@@ -166,6 +182,8 @@ ACROSS = {  # x, z: long houses under tiles whose eaves step or whose tiles chan
     (5066.9, -988.9): [(5037.9, -998.2, 5024.8, -998.6), (5046.3, -961.8, 5049.5, -972.5)], (5198.2, -993.4): [(5211.2, -940.4, 5217.6, -931.1), (5229.4, -1003, 5238.6, -1009.5)],
     (5047.5, -856): [(5031, -891.7, 5022.4, -900)], (5056.6, -828.7): [(5059.6, -846.1, 5048.8, -846.2)], (5167.2, -818.8): [(5148.4, -809.3, 5147.5, -820.8)], (5172.4, -771.6): [(5158.4, -769, 5157.2, -780)],
     (5225.8, -774.1): [(5235.7, -749.5, 5223.2, -748.9)], (5171.2, -730.5): [(5159.7, -722.1, 5156.6, -733)], (5168.3, -684.5): [(5163, -677.5, 5158.2, -687.3)], (5084.9, -682.6): [(5092.9, -704, 5092.6, -714.7)]}
+ACROSS.update({  # west of the barracks: three houses in steps under pink, orange and pink tiles, three under brown, two under orange
+    (3243.1, -2879.3): [(3228.9, -2890.5, 3226, -2877), (3259.4, -2878, 3258, -2870.9)], (3366.9, -2932.9): [(3362.4, -2958.1, 3373.2, -2955.4), (3357.5, -2915.2, 3368.6, -2913.9)], (3267.9, -2814.7): [(3263.3, -2814.5, 3274.1, -2812.5)]})
 DOORWAY = 23  # dm: no lower are the garages of those rows, whose floors are cut into the slope
 JUMP = 2  # m between two corners on the same spot: there an outline of the base map goes from one roof to the next
 

@@ -41,6 +41,8 @@ import * as tynnered from './tynnered.js';
 import * as kortedala from './kortedala.js';
 import * as kviberg from './kviberg.js';
 import * as utby from './utby.js';
+import * as kvibergTram from './kviberg-tram.js';
+import * as kvibergshusen from './kvibergshusen.js';
 import * as kubhusen from './kubhusen.js';
 import * as oddHouses from './odd-houses.js';
 import * as ovreEriksberg from './ovre-eriksberg.js';
@@ -85,7 +87,9 @@ import * as grimmeredDealer from './grimmered-dealer.js';
 import * as grimmeredGates from './grimmered-gates.js';
 import * as grimmeredSchool from './grimmered-school.js';
 import * as nyaVarvetEast from './nya-varvet-east.js';
+import * as nyaVarvetQuays from './nya-varvet-quays.js';
 import * as hisingenFloors from './hisingen-floors.js';
+import * as hisingenWestSheds from './hisingen-west-sheds.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as guldhedenSingles from './guldheden-singles.js';
@@ -179,6 +183,7 @@ import * as ryaNorth from './rya-north.js';
 import * as ryaRefinery from './rya-refinery.js';
 import * as ryaSewage from './rya-sewage.js';
 import * as ryaTanks from './rya-tanks.js';
+import * as ryaWest from './rya-west.js';
 import * as ryaWorks from './rya-works.js';
 import * as bifrost from './bifrost.js';
 import * as gruvgatan from './gruvgatan.js';
@@ -359,6 +364,7 @@ const DISTRICTS = [
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
   nyaVarvet, // likewise
   nyaVarvetEast,
+  nyaVarvetQuays,
   pavelund, // likewise
   hagenEdge, // likewise
   hagenWest, // likewise
@@ -373,11 +379,13 @@ const DISTRICTS = [
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
   utby, // before easternEstates, as kviberg
+  kvibergTram, kvibergshusen, // before the next, for its sheds
   kortedala,
   tynnered,
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
   tuveNorth, // before grimmeredAnnexes, for the shape of its annexes, and before easternEstates
   easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
+  hisingenWestSheds, // as well
   grimmeredAnnexes,
   grimmeredSolar,
   grimmeredEstates,
@@ -396,7 +404,7 @@ const DISTRICTS = [
   biskopsgarden,
   biskopsgardenWest, lansmansgardenWest,
   svarteMosse,
-  rya, ryaNorth, ryaRefinery, ryaSewage, ryaTanks, ryaWorks,
+  rya, ryaNorth, ryaRefinery, ryaSewage, ryaTanks, ryaWest, ryaWorks,
   bifrost,
   gruvgatan,
   hogsbohojd,
