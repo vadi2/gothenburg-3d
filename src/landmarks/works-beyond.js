@@ -23,9 +23,9 @@ export function beam(p, a, b, w, h, hex) {
  * `tanks`: x east and z south of the middle, radius, height of the wall, m, colour; 1: under a dome of triangles.
  * `racks`: { n: pipes side by side, `apart` m from one to the next, at: the bends, [x, z, height above the ground of the beam they lie on]; r: all as thick as that, in tin; `span`: m between two supports, if not about 9; `straight`: from bend to bend as a bridge, not up and down with the ground }.
  * `lying`: rows of tanks that lie on the ground: the middle of the first and of the last, how many, half their length, radius, the way they point.
- * `at`: about the middle, if there is no tank. `stand(solid, circle)`: what else nobody rides through, solid(ring, height); `draw(p, to, ground)`: what else stands there, to(x, y, z) from metres in the world; `fine`: the same for what nobody sees from far away.
+ * `at`: about the middle, if there is no tank. `stand(solid, circle)`: what else nobody rides through, solid(ring, height); `draw(p, to, ground)`: what else stands there, to(x, y, z) from metres in the world; `fine`: the same for what nobody sees from far away; `lights(ground)`: points of light to add.
  */
-export async function worksBeyond(ctx, name, { tanks = [], racks = [], lying = [], at = tanks[0], stand, draw, fine }) {
+export async function worksBeyond(ctx, name, { tanks = [], racks = [], lying = [], at = tanks[0], stand, draw, fine, lights }) {
   if (!ctx.outskirtsComing) return; // without the rest of what lies out here
   const { kit, mat, circle } = await createSites(ctx, name, { closed: true });
   let stands = true;
@@ -60,7 +60,8 @@ export async function worksBeyond(ctx, name, { tanks = [], racks = [], lying = [
       await add(Object.assign(mesh, more));
     };
     await put('pipes', (p, to, ground) => { pipes(p, to, ground, racks, posts); for (const row of lying) drumsLying(p, to, ground, row); draw(p, to, ground); domes(p, to, tanks, feet); }, { castShadow: true });
-    await put('rails', (p, to, ground) => { rails(p, to, tanks, feet); fine?.(p, to, ground); }, { userData: { maxDist: DETAIL } });
+    if (tanks.length || fine) await put('rails', (p, to, ground) => { rails(p, to, tanks, feet); fine?.(p, to, ground); }, { userData: { maxDist: DETAIL } });
+    for (const points of lights?.(ctx.heightAt) ?? []) await add(points);
   }, { standard: true });
 }
 
@@ -90,6 +91,23 @@ export const heightOn = (ground, { a, b, straight }, t) => {
   const [x, z, y] = mix(a, b, t);
   return straight ? mix([ground(a[0], a[1]) + a[2]], [ground(b[0], b[1]) + b[2]], t)[0] : ground(x, z) + y;
 };
+
+/** Two walls of struts beside a rack of pipes where that is high up, 2.2 m high, in bays of about 5 m, tied over the top. */
+export function lattice(p, to, ground, rack, hex) {
+  const half = (rack.n * rack.apart) / 2 + 0.25, TALL = 2.2;
+  for (const way of stretches(rack)) {
+    const { a, b, ends } = way;
+    if (Math.min(a[2], b[2]) < 4) continue;
+    const bays = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5));
+    const corner = (q, end, side) => [q[0] + end[0] * side * half, q[1] + end[1] * side * half];
+    const spot = (k, side, up) => { const t = k / bays, [x, z] = mix(corner(a, ends[0], side), corner(b, ends[1], side), t); return to(x, heightOn(ground, way, t) + up, z); };
+    for (const side of [-1, 1]) {
+      for (const up of [-0.1, TALL]) beam(p, spot(0, side, up), spot(bays, side, up), 0.16, 0.16, hex);
+      for (let k = 0; k <= bays; k++) { p.limb(spot(k, side, 0), spot(k, side, TALL), 0.06, 0.06, hex, 4); if (k) p.limb(spot(k - 1, side, k % 2 ? 0 : TALL), spot(k, side, k % 2 ? TALL : 0), 0.05, 0.05, hex, 4); }
+    }
+    for (let k = 0; k <= bays; k++) for (const up of [-0.1, TALL]) p.limb(spot(k, -1, up), spot(k, 1, up), 0.06, 0.06, hex, 4);
+  }
+}
 
 /** Where the racks of pipes stand on the ground: the place, the height of the beam under the pipes, the width of the rack, the way along. */
 const supports = (racks) => racks.flatMap((rack) => stretches(rack).flatMap((way, i) => { const { a, b, u, k } = way; return Array.from({ length: k + 1 }, (_, j) => j).slice(i ? 1 : 0).map((j) => {
