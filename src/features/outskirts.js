@@ -9,7 +9,7 @@ import { inReal, REAL, STREETS } from '../core/beyond-edge.js';
 import { foldApron, landAround, ringTriangles, surfaceHeight } from '../core/edge-seam.js';
 import { inflate } from '../core/unpack.js';
 import { onGrid } from '../core/height-field.js';
-import { Cutter, lowWater } from '../core/low-water.js';
+import { lowWater } from '../core/low-water.js';
 import { distSqToSegment, rng } from '../core/geo.js';
 import { Grid, Table } from '../core/spatial.js';
 import { roadWidth } from '../core/road-width.js';
@@ -128,7 +128,7 @@ async function build(ctx, { add, pause: rest }) {
     return cell;
   };
 
-  const map = await groundMap(ctx, data, river, pause);
+  const map = await groundMap(ctx, data, ring.rivers, pause);
   const far = await ctx.farHouses?.catch(() => null) ?? []; // no tree in them; without them their boxes stay
   ctx.edgeHouses = far;
   const byHomes = await nearHomes([...far, ...(await ctx.load('buildings')).buildings], out, pause);
@@ -250,7 +250,7 @@ function withHedges({ way, ...data }, lines) {
 }
 
 /** The ground from above as a texture: colour, and in alpha how much of the grass it hides. */
-async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0, z0 }, river, pause) {
+async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0, z0 }, cut, pause) {
   const pixels = new Uint8Array(width * height * 4), rgb = (c) => { const v = parseInt(c.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; };
   const table = new Uint32Array(256), bytes = new Uint8Array(table.buffer), road = rgb(ROAD), out = new Uint32Array(pixels.buffer);
   for (let v = 0; v < 256; v++) {
@@ -263,7 +263,7 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
     if (r % 300 === 299) await pause();
   }
   // The river has water of its own (ringGeometry). Its blue came over the banks: let the colour of the land reach into it, three pixels far.
-  const cut = new Cutter(river), wet = (i) => { const x = x0 + (i % width + 0.5) * pixel, z = z0 + (Math.floor(i / width) + 0.5) * pixel; return [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]].some(([a, b]) => cut.wet(x + a, z + b)); };
+  const wet = (i) => { const x = x0 + (i % width + 0.5) * pixel, z = z0 + (Math.floor(i / width) + 0.5) * pixel; return [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]].some(([a, b]) => cut.wet(x + a, z + b)); };
   const blue = (i) => (ground[i] & 7) === WATER, sides = [-1, 1, -width, width], done = new Set();
   let shore = [];
   for (let r = 1; r < height - 1; r++) {

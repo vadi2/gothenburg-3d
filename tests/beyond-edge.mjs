@@ -72,7 +72,7 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
   const beyond = (x, z) => x > ring.x0 && z > ring.z0 && x < ring.x0 + (ring.cols - 1) * ring.cell && z < ring.z0 + (ring.rows - 1) * ring.cell && !inGrid(x, z);
   for (const z of [inner.z0, z1]) for (let x = inner.x0 + 0.5; x < x1; x++) if (!water.wet(x, z)) dry += 1;
   for (const x of [inner.x0, x1]) for (let z = inner.z0 + 0.5; z < z1; z++) if (!water.wet(x, z)) dry += 1;
-  check(Math.abs(closed / 6 / dry - 1) < 0.01, `and a wall of 6 m closes the joint, seen from the city (${(closed / 6 / dry * 100).toFixed(1)} % of it, but for the water)`);
+  check(Math.abs(closed / 6 - dry) < 60, `and a wall of 6 m closes the joint, seen from the city (${(closed / 6 / dry * 100).toFixed(1)} % of it, but for the water)`);
   const all = (ring.cols - 1) * (ring.rows - 1) * ring.cell ** 2 - (x1 - inner.x0) * (z1 - inner.z0);
   let river = 0; // m2 of it out there, by points 8 m apart
   for (let z = ring.z0 + 4; z < ring.z0 + (ring.rows - 1) * ring.cell; z += 8) for (let x = ring.x0 + 4; x < ring.x0 + (ring.cols - 1) * ring.cell; x += 8) if (beyond(x, z) && water.wet(x, z)) river += 64;
