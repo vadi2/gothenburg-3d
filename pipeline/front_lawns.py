@@ -32,6 +32,10 @@ AREAS = [
     ("garden", [(-1044, -1257), (-1024, -1257), (-1022, -1250), (-1037, -1224), (-1041, -1226), (-1044.5, -1237), (-1042.8, -1246)]),
     # Stora Nygatan's little square
     ("plaza", [(303, 308), (311, 312.5), (322, 312.5), (331, 309), (337, 312), (336, 318), (329, 326), (318, 337), (308.5, 337), (307.5, 322)]),
+    # between the houses and the pavement on Stampgatan, where the grid has the grass of the river bank
+    ("plaza", [(837.5, -60), (884, -60), (884, -51.5), (837.5, -51)]),
+    # before the café at the park, where the terrain's grid has half the grass of the park
+    ("plaza", [(22, 796), (34, 793.6), (36.7, 798.8), (42.3, 820.5), (41.8, 823.7), (38.1, 826.1), (30, 828.6)]),
     # Mölndal, before the yellow house at (2415, 3745), between the paved ways to its doors, off the photo of 2021 (T59)
     ("garden", [(2390.5, 3759.2), (2395.4, 3757.7), (2396.6, 3761.2), (2393.2, 3762.6), (2391, 3761.5)]),
     ("garden", [(2397.5, 3757), (2405, 3754.7), (2406.7, 3758.6), (2398.5, 3761)]),
