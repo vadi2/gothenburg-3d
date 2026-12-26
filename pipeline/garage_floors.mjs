@@ -1,7 +1,7 @@
 // Where the floor of a garage beyond the city's border stands: level with the ground before its gates (T62).
 // The game puts the floor of a low building between its lowest and its highest corner. On a slope the gates then lie in the bank, or the garage
 // stands high above its drive, with gates that extrude.js stretches down to it.
-// The gates are where the game puts them: garage-lanes.js and shedDoors() say so here too. Where the gates look downhill, at least SHOWS of the wall stays above the ground, as tests/doors.mjs asks.
+// The gates are where the game puts them: garage-lanes.js and shedDoors() say so here too. Where the gates look downhill, SHOWS of the wall stays above the ground, as tests/doors.mjs asks.
 // For which garages: AREAS in src/buildings/districts/garage-floors.js. Keep those that have a floor from another file (floors-molndal.js) out of it.
 // Usage: node pipeline/garage_floors.mjs [public/data]   (again after a change of the ground, the houses or the streets). Writes src/buildings/districts/floors-garages.js.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ import { isOurs } from '../src/buildings/districts/garage-floors.js';
 import { boxMiddle } from '../src/buildings/districts/settle.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 
-const SHOWS = 0.46, EAVES = 0.55; // share of a wall above the ground at its highest corner, a little more than doors.mjs asks for: the floors are rounded; m that the eaves of a gabled one lie lower than its height says, at most
+const SHOWS = 0.46, EAVES = 0.55; // share of a wall above the ground at its highest corner, a little more than doors.mjs asks for: the floors are rounded; m that the eaves of a gabled one lie lower than its height says, at most; of one traced off the photo more, up to half its height, which leaves two with 34 and 37 %
 const LEAST = 0.25; // m that the gates have to be off the ground, up or down
 
 const folder = process.argv[2] || 'public/data', read = (name) => readFileSync(`${folder}/${name}`), json = (name) => JSON.parse(read(name));
