@@ -1,6 +1,6 @@
 """Mistralen, the western edge of Biskopsgården: the six towers of Blåsvädersgatan without the balconies at their corners. The survey draws a tower with the roof over
 them; in the city's aerial photos of 2021 and 2025 (CC0) the walls between them stand 1.7 m farther in on both long sides. docs/reference/mistralen.md. And the carport east of
-each of the seventeen white houses of Byvädersgatan 1 to 33, which the survey leaves out: its southern half is in the photo of 2025, the northern one in the shadow of the house, and its height is a guess.
+each of the seventeen white houses of Byvädersgatan 1 to 33, of which the survey has a piece of one: its southern half is in the photo of 2025, the northern one in the shadow of the house, and its height is a guess.
 The form of the list is told in ../split_blocks.py."""
 
 BLOCKS = [

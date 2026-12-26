@@ -1,5 +1,5 @@
 // Half-round stair towers before a wall, clad in pale sheet, with a band of glass on every landing and the entrance in front under a thin canopy (the bent slabs of Mistralen).
-// A look asks for them with `dress: { rounds: { at, r, wall, glass, door, lid } }`, `at`: the middles on the wall, [east, north] in metres. The house itself is then `shut`.
+// A look asks for them with `dress: { rounds: { at, r, wall, glass, door, lid } }`, `at`: the middles on the wall, [east, north] in metres, and how high over the ground it begins if a lower house stands under it: it has no door then. The house itself is then `shut`.
 import { MODERN, PLAIN, F_RAISED, DOOR_SHIFT, HOME } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 
@@ -10,7 +10,7 @@ const N = 8, LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT); // flat pieces to a half
 export function dressRounds(t, { at, r, wall, glass, door, lid }, { ax, ay, ux, uy, L, base, eaves, floors, seed, cap, ground, solid, entrances }) {
   const nx = uy, ny = -ux, fh = eaves / floors, top = eaves - 0.12;
   const paint = (hex) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, seed, 1, F_RAISED); };
-  for (const [x, y] of at) {
+  for (const [x, y, from = 0] of at) {
     const s = (x - ax) * ux + (y - ay) * uy;
     if (s < 0 || s >= L || Math.abs((x - ax) * nx + (y - ay) * ny) > 1) continue;
     // Counter-clockwise seen from above, from the far end of the wall round to the near one.
@@ -24,12 +24,13 @@ export function dressRounds(t, { at, r, wall, glass, door, lid }, { ax, ay, ux, 
       const H = y1 - y0, W = (upto - from) * 1.35;
       for (let k = from; k < upto; k++) { const a = (k - from) * 1.35, b = a + 1.35, q = r + 0.02; face(k); rim(k, q, y0, a, H, W, 2 * H); rim(k + 1, q, y0, b, H, W, 2 * H); rim(k + 1, q, y1, b, 2 * H, W, 2 * H); rim(k, q, y1, a, 2 * H, W, 2 * H); t.quad(); }
     };
-    solid.push(Array.from({ length: N + 1 }, (_, k) => spot(k, r)).flat());
-    entrances.push(...spot(N / 2, r));
+    if (!from) solid.push(Array.from({ length: N + 1 }, (_, k) => spot(k, r)).flat());
+    if (!from) entrances.push(...spot(N / 2, r));
     const low = Math.min(ground(Math.max(0, s - r) / L), ground(Math.min(L, s + r) / L)), sill = ground(s / L) + 0.05;
-    paint(wall); strip(0, N, low - 1, top, r);
+    paint(wall); strip(0, N, from ? low + from : low - 1, top, r);
     paint(lid); disc(r + 0.12, top, 1); strip(0, N, top - 0.22, top, r + 0.12); disc(r + 0.12, top - 0.22, -1);
-    for (let f = 1; f < floors; f++) { const y = f * fh - 0.35; if (y > sill + 2.6) panes(1, N - 1, y, y + 1.15, Math.floor(hash01(x * 1.7 + y * 3.1 + f) * 254)); }
+    for (let f = 1; f < floors; f++) { const y = f * fh - 0.35; if (y > sill + Math.max(2.6, from + 0.3)) panes(1, N - 1, y, y + 1.15, Math.floor(hash01(x * 1.7 + y * 3.1 + f) * 254)); }
+    if (from) continue;
     paint(door); strip(N / 2 - 1, N / 2 + 1, sill, sill + 2.15, r + 0.015);
     panes(N / 2 - 1, N / 2 + 1, sill + 0.5, sill + 2, 120);
     paint(lid);
