@@ -326,6 +326,7 @@ class Quads {
     g.setAttribute('aAt', new THREE.BufferAttribute(this.at.slice(0, n * 2), 2));
     g.setAttribute('aRun', new THREE.BufferAttribute(this.run.slice(0, n * 4), 4));
     g.setIndex(new THREE.BufferAttribute(index, 1));
+    this.pos = this.nrm = this.at = this.run = null; // the room to grow is not needed any more
     return g;
   }
 }

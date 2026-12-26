@@ -243,6 +243,7 @@ class Tris {
   geometry(THREE) {
     const g = new THREE.BufferGeometry();
     for (const [name, size] of Object.entries(PARTS)) g.setAttribute(name, new THREE.BufferAttribute(this.arrays[name].slice(0, this.count * size), size));
+    this.arrays = null; // 32 MB of room to grow: whoever still holds this keeps no copy
     return g;
   }
 }
