@@ -453,8 +453,10 @@ try {
         }
       }
       const T = [0, 1, 2].map(() => new THREE.Vector3()), [A, B, C] = T;
-      const highest = (group, what, below) => group.traverse((o) => { // below: also what is drawn from below only, as the ceilings of the gateways
-        if (!o.isMesh) return;
+      const highest = (o, what, below) => { // below: also what is drawn from below only, as the ceilings of the gateways
+        if (o.name === 'passage-floors') return; // would hide that a ceiling is missing
+        for (const child of o.children) highest(child, what, below);
+        if (!o.isMesh || o.isInstancedMesh) return; // no balconies: each stands where its own matrix says
         const { position: P } = o.geometry.attributes, I = o.geometry.index, both = below || o.material.side === THREE.DoubleSide;
         for (let i = 0; i + 2 < (I ?? P).count; i += 3) {
           T.forEach((v, k) => v.fromBufferAttribute(P, I ? I.getX(i + k) : i + k).applyMatrix4(o.matrixWorld));
@@ -466,7 +468,7 @@ try {
             if (v >= 0 && w >= 0 && v + w <= 1) q[what] = Math.max(q[what], A.y + (B.y - A.y) * v + (C.y - A.y) * w);
           }
         }
-      });
+      };
       highest(ctx.buildings.group, 'roof'); highest(mesh, 'gate', true);
       const both = places.filter((q) => q.roof > -Infinity && q.gate > -Infinity);
       return { seen: both.length, out: both.filter((q) => q.gate > Math.max(q.roof, ctx.heightAt(q.x, q.z) + 0.3) + 0.05).map((q) => `${Math.round(q.x)},${Math.round(q.z)}: ${(q.gate - q.roof).toFixed(1)} m`) };
@@ -663,7 +665,7 @@ try {
     check('streets go through houses, hand-built ones too', through.runs > 500 && through.carved >= 10 && !solid.length && !through.walled.length,
       `${through.runs} streets, ${through.carved} through hand-built houses; shut: ${solid.join('; ') || 'none'}; a wall across: ${through.walled.join('; ') || 'none'}`);
     check('no way through the wall of a modelled hall without an opening', through.closed);
-    check('no gateway comes out through a roof', roofs.seen > 1000 && roofs.out.length === 0, `${roofs.out.length} of ${roofs.seen} places: ${roofs.out.slice(0, 5).join(', ')}`);
+    check('no gateway comes out through a roof', roofs.seen > 2000 && roofs.out.length === 0, `${roofs.out.length} of ${roofs.seen} places: ${roofs.out.slice(0, 5).join(', ')}`);
     check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
     check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
     check('landings face the open street', facing.wall <= facing.n * 0.01, `${facing.wall} of ${facing.n} face a wall with the way behind free`);
