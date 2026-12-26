@@ -17,6 +17,7 @@ import shapely
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
+import far_layers
 import mapped_places as mapped
 from unsurveyed import END
 
@@ -121,6 +122,7 @@ def spot(p):
 
 
 def main(raw, data, name):
+    far_layers.main(data)  # drives keep off the houses of today
     place = Known(raw, data, name)
     drives, paths = lay_out(place)
     drives = [(shape, lot) for shape, lot in drives if shape.area > 1.5]  # not where the gate stands in the street

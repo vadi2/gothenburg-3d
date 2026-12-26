@@ -318,6 +318,8 @@ def main(raw, data, only=None):
             for q in parts(joined([corners[k][:, :2] for k in mine_too]), courts, cuts):
                 top = next((t for x, z, t in tops if q.contains(shapely.Point(x, -z))), None)
                 queue.append((q, np.array([[0, 0, top]]) if top else points, hand))
+        if mapped and more_here:
+            raise SystemExit(f"{name}.json: \"more\" is for places with a survey, here it is \"drawn\"")
         for ring, height, *hand in more_here:
             p = shapely.Polygon([(x, -z) for x, z in ring])
             if not p.is_valid or not area.contains(p.centroid):
