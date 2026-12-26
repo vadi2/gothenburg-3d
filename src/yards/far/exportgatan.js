@@ -1,9 +1,9 @@
 export const BUILT = [[1262, -4440, 2000, -3530]], HEDGED = BUILT;
 
-/** Bare ground: a yard of soil, and the slab and rubble of a works that has been pulled down. */
-export const GRAVEL = [
-  [[[1579, -4398], [1628, -4392], [1629, -4358], [1574, -4363]]],
-  [[[1372, -4080], [1424, -4076], [1407, -4000], [1428, -3990], [1427, -3972], [1366, -3985]]],
+/** Bare ground: the slab of a works that has been pulled down, of pale concrete, and the rubble beside it. */
+export const COURTS = [
+  ['#b3aa9a', [[1374, -4080], [1408, -4078], [1396, -4040], [1386, -3990], [1366, -3985]]],
+  ['#7d7972', [[1408, -4078], [1424, -4076], [1407, -4000], [1428, -3990], [1427, -3972], [1366, -3985], [1386, -3990], [1396, -4040]]],
 ];
 
 /** As ROWS in backa-works.js: middle of the first and of the last bay, how many, which way the cars stand, how many of a hundred bays are taken. */

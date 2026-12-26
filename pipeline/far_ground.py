@@ -196,7 +196,7 @@ def main(raw, data, place):
         if kind:
             out[kind].append(f if kind == "sand" else f.difference(ground.lawns(f)))
     for kind in out:
-        out[kind] += outlines(kind)
+        out[kind] += [p - built for p in outlines(kind)]
     street = max(flat(shapely.union_all(out["asphalt"])), key=lambda p: p.area)
     villas = shapely.union_all([h for h, c in zip(houses, kinds) if c == "detached"]).buffer(1)
     out["asphalt"] += [drive(h, street).difference(built) for h, c in zip(houses, kinds) if c == "annexe" and h.area > 18 and h.intersects(villas)]
