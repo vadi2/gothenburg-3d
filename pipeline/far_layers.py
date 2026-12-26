@@ -1,11 +1,12 @@
-"""Puts public/data/far-houses.json and far-hedges.json together, from one file for each place. Neither is in git: two places that met in them stopped each other's pull requests.
+"""Puts public/data/far-houses.json, far-hedges.json and far-trees.bin together. None is in git: two places that met in them stopped each other's pull requests.
 
 Usage: python3 -I pipeline/far_layers.py [DATA_DIR]   (default: public/data; the standard library is enough. `npm run build` and `npm run dev` do it as well, through pack.py)
 
 Houses: pipeline/far-houses-areas.json, what far_houses.py reads in its AREAS; then the files of LISTS; then pipeline/far/<place>-houses.json, of western_villas.py.
 Hedges: pipeline/far-hedges/<place>.json, of far_hedges.py; west.json has those from Hagen to Önnered.
+Trees: pipeline/far-trees.txt, of far_trees.py: one a line, so that git merges those of two places by itself.
 """
-import json, pathlib, sys
+import gzip, json, pathlib, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the edges of the height grid, z 5168, x 4784, x -5008 and z -3568. A new place is no line here, but a file in pipeline/far/
@@ -33,7 +34,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "onnered-north.json",
     "onnered-south.json",
 ]
-AREAS, HEDGES = HERE / "far-houses-areas.json", HERE / "far-hedges"
+AREAS, HEDGES, TREES = HERE / "far-houses-areas.json", HERE / "far-hedges", HERE / "far-trees.txt"
 
 
 def lists():
@@ -60,6 +61,27 @@ def write_hedges(place, unit, hedges):
     (HEDGES / f"{place}.json").write_text(f'{{"unit":{unit},"hedges":[\n{rows(hedges, " ")}\n]}}\n', encoding="utf-8")
 
 
+def write_trees(rows):
+    """[x, z, height, sort], as the head of far_trees.py says."""
+    TREES.write_text("".join(f"{x} {z} {high} {sort}\n" for x, z, high, sort in rows), encoding="utf-8")
+
+
+def varints(values):
+    out = bytearray()
+    for v in values:
+        while v > 127:
+            out.append(v & 127 | 128)
+            v >>= 7
+        out.append(v)
+    return bytes(out)
+
+
+def packed_trees(rows):
+    x, z, high, sort = zip(*rows)
+    steps = lambda values: [v << 1 if v >= 0 else -v * 2 - 1 for v in (b - a for a, b in zip((0, *values), values))]
+    return gzip.compress(len(rows).to_bytes(4, "little") + varints(steps(x)) + varints(steps(z)) + varints(high) + varints(sort), 9, mtime=0)
+
+
 def put(path, text):
     if not path.exists() or path.read_text(encoding="utf-8") != text:
         path.write_text(text, encoding="utf-8")
@@ -75,6 +97,10 @@ def main(data="public/data"):
     if len(units) != 1:
         raise SystemExit(f"pipeline/far-hedges/: one unit for all, not {sorted(units)}")
     put(data / "far-hedges.json", f'{{"unit":{units.pop()},"hedges":[\n{rows(h for p in parts for h in p["hedges"])}\n]}}\n')
+    trees = packed_trees([[int(v) for v in line.split()] for line in TREES.read_text(encoding="utf-8").splitlines()])
+    if not (data / "far-trees.bin").exists() or (data / "far-trees.bin").read_bytes() != trees:
+        (data / "far-trees.bin").write_bytes(trees)
+        print(f"far-trees.bin: {len(trees) / 1e6:.2f} MB")
     return houses
 
 

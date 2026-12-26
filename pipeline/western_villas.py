@@ -232,13 +232,29 @@ class Ground:
         return out
 
 
+KEYS = {  # what a pipeline/far/<place>.json may hold, one a line and by the alphabet: two branches that each add one do not meet
+    "about",
+    "asphalt",  # far_paving.py
+    "bare",  # far_paving.py
+    "boxes",
+    "cut",
+    "drives",  # far_paving.py
+    "links",
+    "more",
+    "seen",
+    "slabs",  # far_paving.py
+    "street",  # far_paving.py
+    "year",
+}
+
+
 def places():
     """{name: (boxes, seen, cut, more, year of the photo, file for the houses)}: those of the west, and every pipeline/far/<place>.json."""
     out = {name: (boxes, SEEN.get(name, []), CUT.get(name, []), [], YEAR, HERE / f"{name}.json") for name, boxes in AREAS.items()}
     for path in sorted(PLACES.glob("*.json")):
         if not path.stem.endswith("-houses"):
             place = json.loads(path.read_text())
-            if unknown := place.keys() - {"boxes", "seen", "cut", "more", "year", "about", "links", "drives", "asphalt", "bare", "street", "slabs"}:  # the last five: far_paving.py
+            if unknown := place.keys() - KEYS:
                 raise SystemExit(f"{path.name}: nobody reads {', '.join(sorted(unknown))}")
             for x0, z0, x1, z1 in place["boxes"]:
                 if not (DRAWN[0] <= x0 < x1 <= DRAWN[2] and DRAWN[1] <= z0 < z1 <= DRAWN[3]):

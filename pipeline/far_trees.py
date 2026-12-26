@@ -1,4 +1,4 @@
-"""The trees beyond the edge of the map where they really stand: public/data/far-trees.bin (T02).
+"""The trees beyond the edge of the map where they really stand: pipeline/far-trees.txt (T02), which far_layers.py and the build make into public/data/far-trees.bin.
 
 Usage: python3 -I pipeline/far_trees.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs what crowns.py needs)
 Run after build_outskirts.py, far_gardens.py, far_hedges.py, far_cemeteries.py and far_parks.py. build_trees.py and crowns.py do the same for the city itself and for the strips of beyond_edge.py.
@@ -9,8 +9,8 @@ crown that belongs to no surveyed tree, and for how tall all of them are.
 Trees on the ground that outskirts.bin calls a wood are left out: outskirts.js fills those up itself.
 The game draws streets, paths and hedges out there up to 3 m from where they are, and houses as boxes. A tree in one of them is put beside it, or left out.
 
-Output: gzip of u32le count, then four arrays of varints: x and z in half metres, as zigzag steps from the tree before, south to north in bands of
-BAND m; the height in m (0: too low to be seen from space); 0 for a surveyed tree with leaves, 1 for a surveyed conifer, 2 for one only seen from space.
+Output: a line for each tree: x and z in half metres, in bands of BAND m from north to south and in each from west to east; the height in m (0: too low to be seen from space); 0 for a surveyed tree with leaves, 1 for a surveyed conifer, 2 for one only seen from space.
+The .bin: gzip of u32le count, then four arrays of varints, x and z as zigzag steps from the tree before.
 """
 import gzip, json, pathlib, re, sys
 
@@ -38,20 +38,6 @@ EDGE = 0.6                              # m that it stands clear of a street of 
 PLOTS = {"hedge": 0.9, "wall": 0.5, "blocks": 0.5, "fence": 0.4, "steel": 0.4, "railing": 0.4}  # m that it stands clear of the middle of those of plot-edges.json
 SHORE = 1.5                             # m that a trunk stands clear of water: 0.1 m more than trees.js asks for
 ASIDE = 3                               # m that a tree may be moved
-
-
-def varints(values):
-    out = bytearray()
-    for v in values:
-        while v > 127:
-            out.append(v & 127 | 128)
-            v >>= 7
-        out.append(v)
-    return bytes(out)
-
-
-def zigzag(values):
-    return [v << 1 if v >= 0 else -v * 2 - 1 for v in np.diff(values, prepend=0).tolist()]
 
 
 def ground(path):
@@ -180,9 +166,9 @@ def main(raw="data-raw", out="public/data"):
     x, z = np.rint(tree[:, 0] * 2).astype(int), np.rint(-tree[:, 1] * 2).astype(int)
     order = np.lexsort((x, z // (BAND * 2)))
     x, z, high, sort = x[order], z[order], high[order], sort[order]
-    packed = gzip.compress(len(x).to_bytes(4, "little") + varints(zigzag(x)) + varints(zigzag(z)) + varints(high.tolist()) + varints(sort.tolist()), 9, mtime=0)
-    (out / "far-trees.bin").write_bytes(packed)
-    print(f"{len(x)} trees, {(sort == 1).sum()} conifers, {(high == 0).sum()} not seen from space, middle height {np.median(high[high > 0]):.0f} m; {len(packed) / 1e3:.0f} kB")
+    far_layers.write_trees(np.c_[x, z, high, sort].tolist())
+    far_layers.main(out)
+    print(f"{len(x)} trees, {(sort == 1).sum()} conifers, {(high == 0).sum()} not seen from space, middle height {np.median(high[high > 0]):.0f} m")
 
 
 if __name__ == "__main__":
