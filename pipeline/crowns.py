@@ -11,7 +11,8 @@ Sources, both by Göteborgs Stad, CC0, no account needed (that of the heights: c
 groves: [{r: rings}]  woods that no map calls a wood, Ramberget the largest: closed crowns over brown ground in the photo, see GROVES;
 on the hills in OVERGROWN by the heights of the crowns seen from space.
 trees.scotspine: evergreens the photo shows, most of them in woods; the mappers left most of them out, because they mapped trunks between bare
-crowns. They stand on a grid of 5 m under every green patch. All are taken for pine, by far the commonest on
+crowns. They stand on a grid of 5 m under every green patch, outside woods only where standing() finds no mere shadow, and
+in the place of a mapped tree whose crown is green. All are taken for pine, by far the commonest on
 the rocky hills here: how dark a crown is does not tell a pine from a spruce in this photo.
 trees.city, trees.cityneedle: [...]  surveyed trees that OpenStreetMap doesn't have, broad-leaved ones and conifers.
 trees.seen, canopy.json: trees outside woods that nobody has mapped, and how tall trees are: see canopy.py.
@@ -348,13 +349,17 @@ def main(raw="data-raw", out="public/data"):
     conifers, dropped = cKDTree(city[needle]), 0
     tall = canopy.heights(raw, WEST, NORTH, KM * 1000, ORIGIN, M_LON, M_LAT, Remote)
     forest = shapely.union_all([shapely.make_valid(shapely.Polygon(np.reshape(w["r"][0], (-1, 2)) / 10)) for w in data["woods"] if len(w["r"][0]) > 6])
-    stands = standing(raw, tall, city, needle, lambda q: green[square(q)], forest)
+    ringed = [[np.reshape(v, (-1, 2)) / 10 for v in w["r"]] for w in data["woods"] if len(w["r"][0]) > 6]
+    inner = shapely.union_all([shapely.make_valid(shapely.Polygon(v[0], [h for h in v[1:] if len(h) > 3])) for v in ringed])  # without the clearings
+    stands, turned = standing(raw, tall, city, needle, lambda q: green[square(q)], inner), []
     for name in ("any", "broad", "belt"):  # a trunk under a green crown, or beside a surveyed conifer, is that conifer
         q = np.array(data["trees"][name]).reshape(-1, 2)
         shaded = under[square(q / 10)] if name == "any" else np.zeros(len(q), bool)
-        lawn = shaded & ~shapely.contains_xy(forest, q / 10)
+        lawn = shaded & ~shapely.contains_xy(inner, q / 10)
         shaded[lawn] = stands(q[lawn] / 10)
-        wrong = (conifers.query(q / 10)[0] <= SAME) | shaded
+        beside = conifers.query(q / 10)[0] <= SAME
+        wrong = beside | shaded
+        turned += list(q[shaded & ~beside] / 10)  # it stays where it is mapped
         data["trees"][name], dropped = [int(v) for v in q[~wrong].ravel()], dropped + int(wrong.sum())
     belts = shapely.union_all(BELTS + [STRIP])
     for name in ("any", "broad"):  # the mapped ones in a belt: neither birch nor conifer, by the photo
@@ -362,7 +367,7 @@ def main(raw="data-raw", out="public/data"):
         inside = shapely.contains_xy(belts, q / 10)
         data["trees"][name] = [int(v) for v in q[~inside].ravel()]
         data["trees"]["leafy"] += [int(v) for v in q[inside].ravel()]
-    known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()])
+    known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()] + [np.reshape(turned, (-1, 2))])
 
     x, y = np.meshgrid(WEST + (np.arange(SIDE) + 0.5) * CELL, NORTH - (np.arange(SIDE) + 0.5) * CELL)
     away = cKDTree(np.concatenate([known, city])).query(np.c_[x.ravel(), y.ravel()])[0]
@@ -422,7 +427,7 @@ def main(raw="data-raw", out="public/data"):
     spot = spot[cKDTree(np.concatenate([known, city[new]])).query(spot)[0] > 3.4]
     # Outside woods only where the photo also has the look of crowns: shadows of houses are as dark as spruces
     spot = spot[np.kron(crowns, np.ones((CELL // FINE,) * 2, bool))[square(spot)] | shapely.contains_xy(forest, spot)]
-    lawn = np.flatnonzero(~shapely.contains_xy(shapely.union_all([forest, *shapes]), spot))
+    lawn = np.flatnonzero(~shapely.contains_xy(shapely.union_all([inner, *shapes]), spot))
     shadow = lawn[~stands(spot[lawn])]
     spot = np.delete(spot, shadow, 0)
     spot = spot[cKDTree(SHADED).query(spot)[0] > 1]
@@ -431,7 +436,7 @@ def main(raw="data-raw", out="public/data"):
         mine = new & ~needle & shapely.contains_xy(g, city)
         data["trees"].setdefault(sort, []).extend(int(v) for v in snapped(city[mine]).ravel())
         new &= ~mine
-    for name, found in (("city", city[new & ~needle]), ("cityneedle", city[new & needle]), ("scotspine", spot)):
+    for name, found in (("city", city[new & ~needle]), ("cityneedle", city[new & needle]), ("scotspine", np.concatenate([spot, np.reshape(turned, (-1, 2))]))):
         data["trees"][name] = [int(v) for v in snapped(found).ravel()]
     # What stands outside woods and is on no map: the tops of the crowns that a program saw from space
     metres = lambda mask: np.kron(mask, np.ones((CELL,) * 2, bool))
