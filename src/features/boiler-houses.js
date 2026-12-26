@@ -6,6 +6,7 @@ import { createSites } from '../core/landmark-kit.js';
 import { facade } from './landmarks/facade.js';
 import boilers from '../landmarks/jarnbrott-boilers.js';
 import tratten from '../landmarks/tratten.js';
+import { slim } from '../yards/slim.js';
 
 export const MODELS = [tratten, boilers];
 /** The house of far-houses.json that a model stands for. */
@@ -51,7 +52,7 @@ export default {
           mesh.rotation.y = a;
           mesh.castShadow = mesh.receiveShadow = true;
           mesh.userData.farVersion = true;
-          await add(mesh);
+          await add(slim(mesh));
         }
       } catch (err) {
         failed = true;
