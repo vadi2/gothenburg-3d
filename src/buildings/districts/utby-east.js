@@ -19,7 +19,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('utbyEast', [
   // The school under the hill: classrooms round a court with a pale floor, the gymnasium, the nursery under red sheet with panels, the house of flats
   [6206.3, -3986.3, { style: MODERN, walls: ['#c3a077'], brick: 1, roof: 'flat', felt: '#4a545e', cap: '#7a838a', noPlant: 1, works: [box(6205.5, -3987.3, EAST, 13.8, 12.6, 0.3, 'white')] }],
   [6168.3, -3994.7, hall('#c3a077', '#707d86', { brick: 1 })],
-  [6114, -3920.2, { style: LAMELLA, walls: ['#a8644c'], plain: 1, roof: 'gabled', sheet: '#b06a50', pitch: 0.12, stack: 0 }],
+  ...all({ style: LAMELLA, walls: ['#a8644c'], plain: 1, roof: 'gabled', sheet: '#b06a50', pitch: 0.2, stack: 0 }, [[6110.3, -3909.9], [6112.9, -3920.5], [6116.7, -3930.7]]), // its three wings side by side
   [6145.2, -3951, { style: LAMELLA, walls: ['#d9d2c0'], roof: 'gabled', tiles: 1, felt: '#a08a74', pitch: 0.35, balcony: { cols: ['#e2e0d8'], every: 3, from: 1, min: 9, to: SOUTH } }],
   // On the main street: the old works under tiles with its flat wing, and the sheds on the plot east of it
   [6071, -3620.9, { style: LAMELLA, walls: ['#b48a72'], brick: 1, plain: 1, roof: 'gabled', tiles: 1, felt: '#a07868', pitch: 0.3, stack: 0, grounded: 1 }], [6040.5, -3597.1, { style: MODERN, walls: ['#b48a72'], brick: 1, roof: 'flat', felt: '#66747e', noPlant: 1 }],

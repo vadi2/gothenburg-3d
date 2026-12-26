@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/far_paving.py RAW_DIR DATA_DIR PLACE [PLACE ...]    (after far_houses.py; needs what garden_paving.py needs; the photos go to RAW_DIR/orto-<year>, some 25 MB for a square kilometre; a minute or two)
 Source: Ortofoto 2017 to 2025 by Göteborgs Stad, CC0: nothing beyond the city's limits.
 garden-paving.json is not for this: garden-paving.js lays it on the height grid, which ends there. Asphalt becomes YARDS, slabs PAVED; which of the two is a guess from the tone and the size. Look at the result over the photo: worn lawn, rock and bare earth can be in it. A spot in pipeline/far/<place>.json, "bare": [[x, z], ...], takes a piece out.
-Four more keys there, all optional: "drives": [[x0, z0, x1, z1], ...], where to look, if not in all "boxes" (works have yards traced by hand); "asphalt": [[x, z], ...], a spot in a piece that is asphalt, though its tone says slabs; "street" and "slabs": other values for STREET and SLABS.
+Five more keys there, all optional: "drives": [[x0, z0, x1, z1], ...], where to look, if not in all "boxes" (works have yards traced by hand); "asphalt": [[x, z], ...], a spot in a piece that is asphalt, though its tone says slabs; "street" and "slabs": other values for STREET and SLABS; "unpaved": [[[x, z], ...], ...], outlines where nothing is paved, though the photos look like it: worn ground under trees.
 """
 import json, pathlib, subprocess, sys, tempfile
 
@@ -48,6 +48,7 @@ def main(raw, data, *places):
     for place in places:
         there_already = shapely.transform(laid(place), lambda q: q * [1, -1])
         asked = json.loads((HERE / "far" / f"{place}.json").read_text())
+        there_already = shapely.union_all([there_already, *(shapely.Polygon([(x, -z) for x, z in ring]) for ring in asked.get("unpaved", []))])
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in asked.get("drives", asked["boxes"])])
         garden_paving.outlines = lambda: {place: area}
         garden_paving.DISTRICTS, garden_paving.PART, garden_paving.BARE = [place], {}, asked.get("bare") or [(0, 0)]

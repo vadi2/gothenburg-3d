@@ -266,19 +266,39 @@ function isContainer(long, wide, tall, colour) {
   const short = Math.min(long, wide), other = Math.max(long, wide);
   return short > 2.35 && short < 2.9 && other > 5 && other < 14 && tall > 2.3 && tall < 3.1 && !HUTS.has(colour);
 }
+const WOOD = '#b08a5e', STEEL = '#777b7d', SADDLE = 0.35; // m: how far a tank lies above the ground
+const PACK = [1.15, 1.1]; // m: about as wide and as high as one pack of planks
 const INSIDE = { side: 0.036, end: 0.023, top: 0.07 }; // how much smaller the plain box is than the model of a container round it, at each side and end as a part of its width and length: behind the ribs and the slit between the doors, which stretch with it; m at the top
 
-/** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. Near the rider terrain-yards.js draws its container, with ribs and doors, round each box of that size on the ground: ctx.farContainers. */
+/** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. Near the rider terrain-yards.js draws its container, with ribs and doors, round each box of that size on the ground, and its packs of planks: ctx.farContainers. */
 function standing(ctx, material) {
   const { THREE } = ctx, high = ctx.terrain.drawnAt, posts = [], containers = [];
+  /** Nobody rides through what stands there. */
+  const solid = (x, z, long, wide, a) => { const c = Math.cos(a), s = Math.sin(a); ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark'); };
   const parts = [...EAST_BLOCKS, ...SOUTH_BLOCKS, ...WALLS, ...WORKS_THINGS, ...ROW_WALLS, ...GROUND_THINGS].map(([x, z, long, wide, tall, turn, colour, lift]) => {
-    const foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), y = high(x, z) + LIFT;
+    const foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, y = high(x, z) + LIFT;
     if (lift === undefined && long < THIN) posts.push({ x, z });
-    else if (lift === undefined && tall > STEP) ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark');
+    else if (lift === undefined && tall > STEP) solid(x, z, long, wide, a);
     const boxed = lift === undefined && isContainer(long, wide, tall, colour), slim = (side) => (!boxed ? 0 : side * (side === Math.min(long, wide) ? INSIDE.side : INSIDE.end)), low = boxed ? INSIDE.top : 0;
     if (boxed) containers.push({ x, z, y, rot: wide > long ? a : a + Math.PI / 2, wide: Math.min(long, wide), long: Math.max(long, wide), tall, colour }); // the model lies along z
     return [new THREE.BoxGeometry(long - 2 * slim(long), top - foot - low, wide - 2 * slim(wide)).rotateY(a).translate(x, y + (foot + top - low) / 2, z), colour];
   });
+  for (const [x, z, long, wide, tall, turn] of far('TIMBER')) { // packs beside and on each other, planks along the longer side; behind their joints, and far away instead of them, one plain box
+    const a = (turn * Math.PI) / 180, y = high(x, z) + LIFT, along = long >= wide, [l, w] = along ? [long, wide] : [wide, long], n = Math.max(1, Math.round(w / PACK[0])), levels = Math.max(1, Math.round(tall / PACK[1])), rot = along ? a + Math.PI / 2 : a;
+    for (let i = 0; i < n; i++) for (let k = 0; k < levels; k++) {
+      const v = ((i + 0.5) / n - 0.5) * w;
+      containers.push({ kind: 'timber', x: x + v * Math.cos(rot), z: z - v * Math.sin(rot), y: y + (k * tall) / levels, rot, wide: w / n, long: l, tall: tall / levels, colour: WOOD });
+    }
+    solid(x, z, long, wide, a);
+    parts.push([new THREE.BoxGeometry(long - 0.2, tall + SUNK - 0.07, wide - 0.2).rotateY(a).translate(x, y + (tall - 0.07 - SUNK) / 2, z), WOOD]);
+  }
+  for (const [x, z, long, wide, turn, colour] of far('TANKS')) { // on two saddles, with dished ends
+    const a = (turn * Math.PI) / 180, r = wide / 2, y = high(x, z) + LIFT, half = long / 2, set = (g) => g.rotateY(a).translate(x, y, z);
+    const side = [0, 0.2, 0.4, 0.6, 0.8, 1].map((k) => [r * Math.sin((k * Math.PI) / 2), half - r * 0.45 * (1 - Math.cos((k * Math.PI) / 2))]), outline = [...side, ...side.map(([d, u]) => [d, -u]).reverse()].map(([d, u]) => new THREE.Vector2(d, u)).reverse();
+    parts.push([set(new THREE.LatheGeometry(outline, 24).rotateZ(-Math.PI / 2).translate(0, SADDLE + r, 0)), colour]);
+    for (const u of [-0.3, 0.3]) parts.push([set(new THREE.BoxGeometry(0.25, SADDLE + r * 0.4 + SUNK, wide * 0.75).translate(u * long, (SADDLE + r * 0.4 - SUNK) / 2, 0)), STEEL]);
+    solid(x, z, long, wide, a);
+  }
   ctx.farContainers = containers;
   const things = PLAY.map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z) + COURT, rot, luck, paint }));
   ctx.posts?.push({ kind: 'post', items: posts, parts: () => [[0, 0, 0, 0, THIN / 2]] });

@@ -221,9 +221,9 @@ function* place(ctx) {
     }
   }
   // Those of far-yards.js: upright, at the height given there. They are solid already, so level 1: only level 0 gets a collider and a shade on the ground
-  for (const { x, z, y, rot, wide, tall, long, colour } of ctx.farContainers ?? []) {
-    const model = KINDS.container, turned = hash(x * 10, z * 10, 1) < 0.5 ? Math.PI : 0;
-    out.container.push({ x, z, y, rot: rot + turned, level: 1, wide: wide / (2 * model.hx), tall: tall / model.h, long: long / (2 * model.hz), tint: new ctx.THREE.Color(colour).toArray() });
+  for (const { kind = 'container', x, z, y, rot, wide, tall, long, colour } of ctx.farContainers ?? []) {
+    const model = KINDS[kind], turned = hash(x * 10, z * 10, 1) < 0.5 ? Math.PI : 0;
+    out[kind].push({ x, z, y, rot: rot + turned, level: 1, wide: wide / (2 * model.hx), tall: tall / model.h, long: long / (2 * model.hz), tint: new ctx.THREE.Color(colour).toArray() });
   }
   yield;
 
