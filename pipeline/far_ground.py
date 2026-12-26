@@ -157,7 +157,7 @@ def block(h, kind, sheds, homes):
             along, across = at @ way, at @ [-way[1], way[0]]
             if abs(along.mean()) < math.dist(a, b) / 2 and np.ptp(across) < 1.5 * np.ptp(along):  # else a neighbour's, which stands the other way or beyond the end
                 sides[bool(across.mean() > 0)].append(s)
-    return shapely.union_all([h, *max(sides.values(), key=lambda ss: sum(s.area for s in ss))]).convex_hull
+    return shapely.union_all([h, *max(sides.values(), key=lambda ss: sum(s.area for s in ss))]).minimum_rotated_rectangle
 
 
 def long_side(h):
@@ -268,17 +268,17 @@ def main(raw, data, place):
     slabs = (shapely.union_all(out["slabs"]) | shapely.union_all([asphalt & hull & h.buffer(TERRACE) for h, hull in pairs])) - sand - green
     if not closed.is_empty:
         annexes = [s for s, k in zip(houses, kinds) if k == "annexe"]
-        homes = [h for h, c in zip(houses, kinds) if c in ("house", "detached", "terrace") and closed.contains(h.centroid)]
-        blocks = [(h, c, block(h, c, annexes, homes)) for h, c in zip(houses, kinds) if any(h is o for o in homes)]
+        inside = [(h, c) for h, c in zip(houses, kinds) if c in ("house", "detached", "terrace") and closed.contains(h.centroid)]
+        blocks = [(h, c, block(h, c, annexes, [o for o, _ in inside])) for h, c in inside]
         taken = shapely.union_all([b for *_, b in blocks])
         gardens |= taken - built
         slabs -= closed
         garages = shapely.union_all([h for h, c in zip(houses, kinds) if c in ("garage", "garages")]).buffer(COURTYARD)
         rows = shapely.union_all([b for _, c, b in blocks if c != "detached"])
-        asphalt = asphalt - (closed - garages) | (rows.buffer(LANE).buffer(-LANE) & closed) - taken - green - sand
+        asphalt = asphalt - (closed - garages) | (rows.buffer(LANE).buffer(-LANE) & closed) - taken - green - sand | shapely.union_all(outlines("asphalt")) - built
         floors = [t for h, c, b in blocks for t in terraces(h, c, (h.minimum_rotated_rectangle if c == "detached" else b) - built)]
         fences = boards(lines_of(raw, closed, {"markdetaljer": ("Staket",)}), built)
-    asphalt = (asphalt | shapely.union_all(outlines("asphalt"))) - gardens - slabs | shapely.union_all(bays(place)) - built
+    asphalt = asphalt - gardens - slabs | shapely.union_all(bays(place)) - built
     yards = [rings(p) for p in tidy(asphalt & within, 12)]
     courts = [[COLOURS[k], *rings(p)] for k, g in (("slabs", slabs), ("sand", sand)) for p in tidy(g & within, PATIO)]
     courts += [[colour, *rings(p)] for colour, g in floors for p in tidy(g & within, PATIO)]
