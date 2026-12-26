@@ -2,10 +2,10 @@
 In Tynnered and north of it, south of the height grid (z 5168); and round the villas and rows of eastern Hagen, x -5000 to -4340.
 
 Usage: python3 -I pipeline/southwest_paving.py RAW_DIR DATA_DIR [AREA]   (from the top folder; then far_paving.py RAW_DIR DATA_DIR lists)
-Writes pipeline/far/<area>-paving.json, which far_paving.py puts into public/data/far-paving.json, and into far-houses.json which way the gate of each garage looks that did not have one yet (again after far_houses.py frolunda, frolunda-north or without an area, and after garage_fronts.py for guldringen-west, grimmered-seams or all: they take those away).
+Writes pipeline/far/<area>-paving.json, which far_paving.py puts into public/data/far-paving.json, and into far-houses.json and the lists it is made from which way the gate of each garage looks that did not have one yet. Again after far_houses.py frolunda, frolunda-north or without an area, and after garage_fronts.py for guldringen-west, grimmered-seams or all: they take those away.
 
 It is far_paving.py, its sources and its limits, for other houses. What is left out here:
- - the yards drawn by hand in src/yards (drawn_yards.mjs) and what garden-paving.json has, which lie at the same height;
+ - the yards drawn by hand in src/yards (drawn_yards.mjs) and what garden-paving.json has, for the first lie at the same height and this would hide the second. What car-parks.json has is covered: that lies lower;
  - the walls of the tall houses, which lean out in the photo and are as grey and smooth as slabs;
  - BARE: leafless woods along the motorway and a few lawns, which it takes for asphalt, for one side of them ends where the photo is cut.
 """
@@ -34,7 +34,8 @@ BARE = [  # x, z, m: not paved, whatever its grey says; read off the photo
     [(-4177, 5521), (-4169, 5514), (-4157, 5516), (-4159, 5542), (-4133, 5580), (-4111, 5600), (-4080, 5627), (-4030, 5692), (-3989, 5739), (-3989, 5760), (-4014, 5736), (-4061, 5680), (-4092, 5636), (-4122, 5600), (-4149, 5563)],
     [(-4264, 5492), (-4252, 5502), (-4228, 5542), (-4228, 5550), (-4255, 5552), (-4266, 5542), (-4258, 5533), (-4261, 5524)],  # lawns by the two decks of cars
     [(-4219, 5555), (-4203, 5553), (-4183, 5589), (-4174, 5600), (-4194, 5600), (-4218, 5561)],
-    [(-4500, 6168), (-4421, 6163), (-4374, 6166), (-4405, 6205), (-4453, 6250), (-4500, 6250)],  # a building site
+    [(-4496, 6199), (-4484.5, 6190), (-4463, 6176), (-4432, 6170.5), (-4404.5, 6168), (-4387, 6174.5), (-4375, 6188), (-4457, 6249), (-4465.5, 6239)],  # a building site, between its streets
+    [(-4510, 6183), (-4501, 6194), (-4467, 6169.5), (-4426, 6164.5), (-4398, 6157.5), (-4398, 6150), (-4510, 6150)],  # and across the street north of it
     [(-4114, 6697), (-4059, 6673), (-4059, 6688), (-4094, 6709), (-4083, 6724), (-4062, 6763), (-4101, 6763)],  # a house across the edge of the land, which the game does not have
     [(-4943, 3881), (-4927, 3886), (-4865, 3978), (-4874, 3997), (-4897, 3978), (-4948, 3906)],  # the school's pitch at Hagen
     [(-4866, 3947), (-4828, 3952), (-4844, 3969), (-4854, 3977)],  # a lawn at the crossing there
@@ -53,7 +54,8 @@ def main(raw, data, only=None):
     north = lambda ring: np.array(ring) * [1, -1]
     known = lambda rings: shapely.make_valid(shapely.Polygon(rings[0], rings[1:]))
     gardens = [[np.reshape(r, (-1, 2)) / 10 for r in rings] for _, *rings in json.loads((data / "garden-paving.json").read_text())["paved"]]
-    bare = shapely.union_all([known(rings) for rings in [[north(r) for r in rings] for rings in drawn] + gardens] + [shapely.Polygon(north(p)) for p in BARE])
+    yards = [[north(r) for r in rings] for rings in drawn]
+    bare = shapely.union_all([known(rings) for rings in yards + gardens] + [shapely.Polygon(north(p)) for p in BARE])
     file = data / "far-houses.json"
     buildings = json.loads(file.read_text())["buildings"]
     outline = lambda b: shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))
