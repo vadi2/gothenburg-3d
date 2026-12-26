@@ -35,7 +35,6 @@ export const LOOKS = {
   krokRoofThreeWings: { ...BURAS.burasPaleGabled, walls: ['#e2e4da'], balcony: [ // the length tells the walls apart, from the west: 36.9, 37.5 and 37.1 m
     balconies('#e2e0d8', [0.445, 0.635, 0.885], { min: 30, max: 37 }), balconies('#e2e0d8', [0.075, 0.21, 0.405, 0.535, 0.73, 0.87], { min: 37.3 }), balconies('#e2e0d8', [0.095, 0.225, 0.43, 0.56, 0.76, 0.885], { min: 37, max: 37.3 }),
   ] },
-  krokRoofRusken: { ...BURAS.burasRusken, walls: ['#cdbf90'], balcony: { cols: ['#e2e0d8'], every: 3, to: [1, 0] } }, // paler brick than the row in the north, the balconies on the eastern side
   krokRoofDormers: { ...BURAS.burasDormers, dormers: undefined },
   krokSawRoof: { style: LAMELLA, walls: ['#d8d2c2'], roof: 'gabled', pitch: 0.5, grounded: 1, balcony: { cols: ['#b9c4c8'], to: [-0.95, 0.3], at: [0.5], wide: 1, every: 1, from: 0 } }, // walls and balconies: guesses
   krokSawAnnex: { style: PLAIN, walls: ['#c9c3b4'], roof: 'flat' },
@@ -246,10 +245,10 @@ const ROOFS = [
   [1217, 2774, { tops: [stack(1, 1.4, 1.3, [-12.7, 0, -5.7, 0, 0.9, 0.6, 7.2, 0])] }],
   [1865, 2844, { tops: [stack(1.2, 1.4, 1.3, [-29, 0.4, -20.2, -1.3, -13.8, -0.9, -6.3, -1.3, 1.2, -1, 7.3, 0.9, 14.1, -1.1, 21.7, -1.6, 28.6, -0.6])] }],
   [1759, 2879, { tops: [stack(1.1, 1.4, 1.3, [-10.5, -0.6, -4.3, -1.2, 2.3, -0.5, 8, -1.2, 14.8, -0.5])] }],
-  [1734, 2941, { look: 'krokRoofRusken', tops: [stack(1.1, 1.2, 1.3, [-25.8, 2.4, -25.8, -1.4, -1.7, 0.3, 4.5, 0.1, 12, 0.5, 19.2, 0]), stack(2.4, 2.4, 1.6, [-15.5, 0.8]), stack(1.1, 1.2, 1.3, [-8.8, 0, 26, 0.2], WHITE)] }],
-  [1787, 2940, { look: 'krokRoofRusken', tops: [stack(1.1, 1.3, 1.3, [-12.3, 1, -12.3, -2.4, -2.7, -1.2, 4.3, -1.6, 11.3, -1.4, 15.8, 0])] }],
-  [1832, 2928, { look: 'krokRoofRusken', tops: [stack(1.1, 1.3, 1.3, [-11.3, 1.2, -11.5, -2.7, -1.8, -1.6, 4.5, -1.6, 12.2, -1.4, 16.2, 0])] }],
-  [1878, 2915, { look: 'krokRoofRusken', tops: [stack(1.1, 1.3, 1.3, [-12, 1.2, -11.5, -2.8, -2, -1.6, 5, -1.8, 11.8, -1.4, 16, 0])] }],
+  [1734, 2941, { tops: [stack(1.1, 1.2, 1.3, [-25.8, 2.4, -25.8, -1.4, -1.7, 0.3, 4.5, 0.1, 12, 0.5, 19.2, 0]), stack(2.4, 2.4, 1.6, [-15.5, 0.8]), stack(1.1, 1.2, 1.3, [-8.8, 0, 26, 0.2], WHITE)] }],
+  [1787, 2940, { tops: [stack(1.1, 1.3, 1.3, [-12.3, 1, -12.3, -2.4, -2.7, -1.2, 4.3, -1.6, 11.3, -1.4, 15.8, 0])] }],
+  [1832, 2928, { tops: [stack(1.1, 1.3, 1.3, [-11.3, 1.2, -11.5, -2.7, -1.8, -1.6, 4.5, -1.6, 12.2, -1.4, 16.2, 0])] }],
+  [1878, 2915, { tops: [stack(1.1, 1.3, 1.3, [-12, 1.2, -11.5, -2.8, -2, -1.6, 5, -1.8, 11.8, -1.4, 16, 0])] }],
   [1699, 2963, { tops: [stack(1.1, 1.2, 1.3, [-26, 0.6, -20, 1.6, -14, 0.5, -8, 1.5, -3, 0.5, 8.7, -2, 15, -0.7, 20, -1.7, 26.2, -0.7]), stack(1.1, 1.2, 1.3, [5, -0.7], WHITE)] }],
   [1843, 3110, { tops: [stack(1.1, 1.3, 1.3, [-19.5, 1.4, -2, 1.3, 6.2, 2.4, 14.8, 1.2, 22, 2.4])] }],
   [1667, 3048, { look: 'krokRoofDuskyStacks', tops: [stack(1.1, 1.3, 1.3, [-12, 0, -7.5, 0.4, 0, 0.4, 7, 0.6, 14.5, 0], WHITE)] }],

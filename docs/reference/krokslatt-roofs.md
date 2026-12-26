@@ -55,9 +55,22 @@ balconies, to about half a metre; not the shape of doors and windows. In parts o
 | 1383,3010, the wing to the south-east | White | White, 0.13 0.54 0.93 |
 | 1321,2974, three wings from the west | White, faintly green | White: 0.445 0.635 0.885; 0.075 0.21 0.405 0.535 0.73 0.87; 0.095 0.225 0.43 0.56 0.76 0.885 |
 | 1777,3057, the garden side from the west | White | Grey: 0.2; 0.245 0.475 0.68 0.9; 0.13 0.37 0.575 0.805 |
-| 1734,2941; 1787,2940; 1832,2928; 1878,2915, the southern ends | Pale yellow | White, on the eastern side |
 
 What is on the northern sides is not known; the game puts the entrances there.
+
+## Balconies from the base map
+
+The city's base map (CC0) draws the small roof over the top balcony of a stack as "Skärmtak", with its height: 2 to 20 m², more than 4.4 m above the ground. That gives the place of 150 stacks on 30 blocks of flats
+to within a few centimetres; the game then puts each in the nearest bay of about 3.3 m. They are in `src/buildings/districts/krokslatt-stacks.js`. Balconies without such a roof are missing in the map.
+The aerial photos of the other years lean other ways than the one of 2025: that of 2021 and 2019 a little to the north-east, that of 2023 to the south. Between them they show all sides of a house, and they agree with the map:
+
+- **Kvarteret Rusken**: the slabs have six stacks to the west, the last one apart, and one at the eastern corner of the southern end. On the eastern side are three (at 1734,2941 five) flat white canopies over the
+  doors. An earlier version of this page had the balconies on the eastern side: that was wrong.
+- **1478,2694; 1482,2739**: no roofs over the balconies; stacks in pairs to the south, on the photo of 2021. All three slabs with 1549,2763 have nearly white fronts.
+- **1441,2474; 1469,2444; 1501,2461**: smooth white walls in steps, nearly flat roofs under brown felt at several heights. The game has one height.
+- **1903,2502**: a U of three wings with its back to the villas and a slab along the road, not a closed ring. Eaves of the northern wing 16.4 m above the sea, of the southern one 21.8 m; of the slab 19.0 m in
+  the north and 24.6 m in the south. The roof steps up twice on the way (photo); the middle heights are guesses. On the western wing is a terrace of planks with small rooms, which the game does not have.
+  The white fronts are seen on the photo of 2021 only from the south.
 
 ## Doors of the black offices
 
