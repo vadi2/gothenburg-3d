@@ -12,12 +12,8 @@ const HIGH = 1.1;     // m, as far down as steps reach (stepModel in attached.js
 const HANGING = 5;    // doors above that: 1 on 25 December, 129 before entrances were sunk to the ground
 const DEEP = 0.8, SUNK = 3; // m that a threshold may lie below the ground, and doors that lie deeper: 0 on 25 December, 306 before
 const DOORS = 42000;  // that there must be at least: a door left out does not hang either
-<<<<<<< HEAD
-const LOWEST = 0.4, BURIED = 230; // share of a wall under 3 m that shows above the ground at its corners, and corners that show less: 186 on 25 December, 196 on the 26th and room for new ground, 421 while the rule in extrude.js was not that of measure_heights.py
-=======
 const LOWEST = 0.4, BURIED = 215; // share of a wall under 3 m that shows above the ground at its corners, and corners that show less: 181 on 26 December and room for new ground, 1148 when sheds start at their lowest corner
 const TALL = 45;      // dm, from here on a house is not low
->>>>>>> origin/main
 const SPECKLED = 45; // 30 on 25 December: steep, with several limits in one stretch; 1586 before tile-buffer.js moved them off
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
@@ -34,7 +30,7 @@ for (const b of buildings) if (b.h < TALL) for (const r of b.r) for (let i = 0; 
 }
 const { tiles } = extruder.build({ THREE, heightAt, stats: {} }, buildings, new Map(), []);
 
-const HOUSES = new Set([LANDSHOVDING, STONE, LAMELLA, WOOD]), doors = new Map(), low = [], tops = new Map(); // tops: how high each side of a house reaches at its corners
+const HOUSES = new Set([LANDSHOVDING, STONE, LAMELLA, WOOD]), doors = new Map(), buried = new Map();
 let speckled = 0;
 for (const { position: P, aWall: W, aFac: F, color: C } of tiles) {
   for (let i = 0; i + 3 < P.length / 3; i++) {
@@ -44,19 +40,9 @@ for (const { position: P, aWall: W, aFac: F, color: C } of tiles) {
       const depth = (k) => (127 - C[(i + k) * 4 + 3]) / 20, L = Math.abs(W[i * 4 + 2]) / 50, bays = Math.max(1, Math.floor(L / bayIn(F[i * 4], F[i * 4 + 1], F[i * 4 + 2]) + BAY_BIAS));
       if (onLimit(u(0), depth(0), u(1), depth(1), L / bays)) speckled++;
     }
-    if (u(3) !== u(0) || u(2) !== u(1)) continue;
-    const sideAt = (k) => `${P[k * 3].toFixed(1)},${P[k * 3 + 2].toFixed(1)},${Math.abs(W[i * 4 + 2])}`;
-    for (const [k, up] of [[i, i + 3], [i + 1, i + 2]]) tops.set(sideAt(k), Math.max(tops.get(sideAt(k)) ?? -99, P[up * 3 + 1]));
-    if (Math.max(v(0), v(1)) > 0.5 || Math.min(v(2), v(3)) < 2) continue;
+    if (u(3) !== u(0) || u(2) !== u(1) || Math.max(v(0), v(1)) > 0.5 || Math.min(v(2), v(3)) < 2) continue;
     const H = Math.abs(W[i * 4 + 3]) / 50;
-<<<<<<< HEAD
-    for (const k of [i, i + 1]) {
-      const [x, y, z] = P.slice(k * 3, k * 3 + 3), top = y - W[k * 4 + 1] / 50 + H;
-      if (H > 0.5 && H < 3 && (top - heightAt(x, z)) / H < LOWEST) low.push({ corner: `${x.toFixed(1)},${z.toFixed(1)}`, side: sideAt(k), top });
-    }
-=======
     if (H > 0.5 && H < 3) for (const k of [i, i + 1]) { const [x, y, z] = P.slice(k * 3, k * 3 + 3), shows = (y - W[k * 4 + 1] / 50 + H - heightAt(x, z)) / H; if (shows < LOWEST && low.has(metre(x, z))) buried.set(`${x.toFixed(1)},${z.toFixed(1)}`, { x, z, shows }); }
->>>>>>> origin/main
     const style = F[i * 4] & 15, floors = F[i * 4 + 2], flags = F[i * 4 + 3], door = (flags >> DOOR_SHIFT) - 1;
     if (door < 0 || flags & F_RAISED || !HOUSES.has(style)) continue;
     // The shader's own sums: a wall is cut into bays, and the door fills one of them.
@@ -67,7 +53,6 @@ for (const { position: P, aWall: W, aFac: F, color: C } of tiles) {
     doors.set(`${x.toFixed(1)},${z.toFixed(1)}`, { x, z, rise: y - v(0) - (v(1) - v(0)) * at - heightAt(x, z) });
   }
 }
-const buried = new Set(low.filter((c) => tops.get(c.side) < c.top + 4).map((c) => c.corner)); // not the ground floor of a high house, drawn as a piece of its own: that may lie in the slope at the back
 const hanging = [...doors.values()].filter((d) => d.rise > HIGH).sort((a, b) => b.rise - a.rise);
 const deep = [...doors.values()].filter((d) => d.rise < -DEEP).sort((a, b) => a.rise - b.rise);
 // The shader counts the bays of a wall with 32-bit floats: for no length and width may it come to another number than the builder.
