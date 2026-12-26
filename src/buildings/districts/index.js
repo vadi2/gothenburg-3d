@@ -17,6 +17,7 @@ import * as brackeVillas from './bracke-villas.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bramaregardenBlocks from './bramaregarden-blocks.js';
 import * as bruksgatan from './bruksgatan.js';
+import * as ballskar from './ballskar.js';
 import * as backa from './backa.js';
 import * as sagengatan from './sagengatan.js';
 import * as backaTop from './backa-top.js';
@@ -177,6 +178,7 @@ import * as viktoriagatan from './viktoriagatan.js';
 import * as vasaplatsen from './vasaplatsen.js';
 import * as kungshojd from './kungshojd.js';
 import * as otterhallan from './otterhallan.js';
+import * as vasagatanSouth from './vasagatan-south.js';
 import * as foreningsgatan from './foreningsgatan.js';
 import * as fairHall from './fair-hall.js';
 import * as nackrosen from './nackrosen.js';
@@ -369,6 +371,7 @@ const DISTRICTS = [
   anggarden,
   avenyn,
   bagaregarden,
+  ballskar, // before westernVillas, which gives every row a look
   stampen,
   strommensberg,
   slattaDammWorks, backaplan,
@@ -554,7 +557,7 @@ const DISTRICTS = [
   kiosks, cityHuts,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, foreningsgatan, fairHall,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, vasagatanSouth, foreningsgatan, fairHall,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,

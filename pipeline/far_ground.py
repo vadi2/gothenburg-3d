@@ -18,6 +18,7 @@ import shapely.ops
 from scipy import ndimage
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import far_layers
 from cemetery_hedges import SITE, Remote
 from measure_heights import M_LAT, M_LON, ORIGIN, TO_CITY
 from western_villas import PER_M, Photo
@@ -165,6 +166,7 @@ def main(raw, data, place):
     within = shapely.Polygon(said["within"])
     land = within.buffer(40)
     kinds, houses = [], []
+    far_layers.main(data)
     for name in ("far-houses", "buildings"):
         for b in json.loads((data / f"{name}.json").read_text())["buildings"]:
             r = np.reshape(b["r"][0], (-1, 2)) / 10 * [1, -1]
