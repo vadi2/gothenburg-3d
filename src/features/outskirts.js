@@ -155,12 +155,8 @@ async function build(ctx, { add, pause: rest }) {
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
   const edges = await ctx.load('plot-edges').catch(() => ({})); // without it the hedges stay as they are made up
-<<<<<<< ours
-  const streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause, surveyedGround(SURVEYED.map((name) => edges[name] ?? {})), surfaceAt);
-=======
-  const streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause, surveyedGround(SURVEYED.map((name) => edges[name] ?? {})),
+  const streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause, surveyedGround(SURVEYED.map((name) => edges[name] ?? {})), surfaceAt,
     { byHomes, kerbAt: (x, z) => byHomes(x, z) && !byRoad(ctx, x, z) && !onLane(ctx, x, z) });
->>>>>>> theirs
 
   const group = new THREE.Group();
   group.name = 'outskirts';
@@ -529,13 +525,8 @@ export function cityEnds(segments, out) {
 
 /** Streets as ribbons on the ground, hedges as strips with two sides and a top, and kerbs where kerbAt(x, z) is true, one geometry of each per eighth of the land around.
  * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
-<<<<<<< ours
-export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, out, pause, surveyed = () => false, surfaceAt = drawnAt) {
-  const { THREE } = ctx, { way, widths } = data, parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
-=======
-export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, out, pause, surveyed = () => false, { byHomes = () => false, kerbAt = () => false } = {}) {
+export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, out, pause, surveyed = () => false, surfaceAt = drawnAt, { byHomes = () => false, kerbAt = () => false } = {}) {
   const { THREE } = ctx, { way, widths } = data, parts = Array.from({ length: 24 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
->>>>>>> theirs
   for (const [s, kind, mapped] of mappedLines(data)) {
     const line = dense(mapped, STREET_STEP), highway = kind < HIGHWAYS || ((kind === RAMP || way.kind[s] & 16) && line[0][0] < WEST && noStreet(ctx, line));
     let kept = [line];

@@ -143,7 +143,7 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
 // coarse part was asked, the motorway at Kungssten lay 2.3 m above the ground, and with it above the city's end of it.
 const beside = { THREE, nearestRoad: () => null }, up = (x, z, to) => { to[0] = to[2] = 0; to[1] = 1; };
 const inUtby = (x, z) => x > 5200 && x < 5400 && z > -3180 && z < -2980;
-const streets = await streetGeometries(beside, data, cityEnds(segments, out), ground, up, out, () => {}, undefined, { byHomes: inUtby, kerbAt: inUtby });
+const streets = await streetGeometries(beside, data, cityEnds(segments, out), ground, up, out, () => {}, undefined, undefined, { byHomes: inUtby, kerbAt: inUtby });
 {
   // The residential streets between the real houses out there have kerbs, only where they are asked for, whose tops can be seen from above.
   const tops = streets.filter((g) => g.name === 'kerbs').flatMap(({ attributes: { position: p, normal: n }, index: { array: a } }) => {
