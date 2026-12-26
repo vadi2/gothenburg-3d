@@ -1,5 +1,6 @@
-// The woods beyond the map are lumps on sticks at first, 100,000 of them, then pictures like those of the city's trees from the air, which will do from afar. Where the player comes near, one square after the
-// other gets the trees of the city in their place, for good: nobody pays for those that nobody rides to. As dense as a wood by the map.
+// The woods beyond the map are lumps on sticks at first, 180,000 of them, then the pictures that the city's trees have from the air (above.js), which
+// will do from afar. Where the player comes near, one square after the other gets the trees of the city in their place, for good: nobody pays for
+// those that nobody rides to. As dense as a wood by the map.
 import { Grid } from '../../core/spatial.js';
 import { TRUNK } from '../posts.js';
 import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP } from './close-up.js';
@@ -22,7 +23,7 @@ function treeAt(x, z, spruce, tall, across, widest, ground) {
 
 /**
  * woods: the lumps, [{ mesh, spruce, items }], items as sown. They become pictures of trees as soon as trees.js has those; `mesh` is another one then.
- step(x, z): how far apart they were sown there, m, or 0 outside the woods. close: how far apart they should stand.
+ * step(x, z): how far apart they were sown there, m, or 0 outside the woods. close: how far apart they should stand.
  * free(x, z): may a tree stand there? groundAt(x, z): its height, where the city's terrain does not reach. Gives what has to be called in every frame.
  */
 export function plantOnApproach(ctx, woods, { step, close, free, groundAt }) {
@@ -35,7 +36,11 @@ export function plantOnApproach(ctx, woods, { step, close, free, groundAt }) {
   function* draw() {
     for (const cell of woods) {
       const { mesh: old, items, spruce } = cell, { array } = old.instanceMatrix, list = [];
-      items.forEach(([x, z, across, tall], i) => { if (array[i * 16 + 5]) list.push(treeAt(x, z, spruce, tall, across, spruce ? 1.35 : 1.2, groundAt(x, z))); }); // not those that are real by now
+      items.forEach(([, , across, tall], i) => { // where the mesh has it, which rounds: plant() goes by that, and has to get the same kind of tree
+        const x = array[i * 16 + 12], z = array[i * 16 + 14];
+        if (array[i * 16 + 5]) list.push(treeAt(x, z, spruce, tall, across, spruce ? 1.35 : 1.2, groundAt(x, z)));
+      });
+      if (!list.length) continue; // all real by now
       const mesh = cell.mesh = ctx.farTrees(list); // changes their order
       cell.tall = list.map((t) => t.s * TOP[t.sp]);
       cell.all = mesh.count;
@@ -49,6 +54,7 @@ export function plantOnApproach(ctx, woods, { step, close, free, groundAt }) {
       old.parent.add(mesh);
       old.removeFromParent();
       old.dispose();
+      items.length = 0;
       yield;
     }
   }

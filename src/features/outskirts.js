@@ -61,7 +61,7 @@ const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
 const BY_MAP = 200;                    // m beyond the map and its strips: up to there, and near real houses farther out, trees.js plants what is sown here, for one rides among them
 const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
-                                       // a simpler model; `all` of them up to so far, then fewer and fewer, `least` the smallest share
+                                       // a simpler model; `all` of them up to so far, then fewer and fewer, `least` the smallest share: of the pictures only to an eye near the ground
   standard: { spacing: [[200, 9], [700, 11], [Infinity, 14]], simple: 300, all: 700, least: 0.3, end: 3000 },
   cinematic: { spacing: [[300, 8], [900, 10], [Infinity, 13]], simple: 900, all: 1300, least: 0.5, end: 4500 },
 };
