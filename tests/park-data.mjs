@@ -34,6 +34,10 @@ check('The hill at 1480, 2510 is long grass with outcrops', !rocks.some((r) => o
 // The yard of Öster om Heden is a garden, and beds lie on top of the park round them (landuse-mesh.js draws them last).
 const { landuse } = readLayer('landuse');
 for (const [x, y, c] of [[9654, -5625, 'flowerbed'], [9660, -5760, 'grass'], [10120, -5300, 'playground']]) check(`Öster om Heden has its ${c} at ${x / 10}, ${-y / 10}`, landuse.some((l) => l.new && l.c === c && on(x, y, l)), 'landuse.json');
+// Where the shade is too deep for inner_yards.py, shaded_yards.py lays asphalt: has to run after it, and to keep off the lawns.
+const inShade = (x, z) => landuse.findLast((l) => l.c !== 'residential' && on(x * 10, -z * 10, l));
+for (const [x, z] of [[895, 781], [-590, 1420], [890, 905], [-908, 1582], [-2189, 1005]]) check(`The dark yard at ${x}, ${z} is asphalt`, inShade(x, z)?.c === 'court' && inShade(x, z).yard === 10, 'landuse.json');
+for (const [x, z] of [[-1028, 1737], [-912, 1747], [-2506, 2455]]) check(`The dark lawn at ${x}, ${z} is a lawn`, inShade(x, z)?.c === 'garden', 'landuse.json');
 // Heden's playground lies on gravel and the grove by the hotel in a lawn: whatever else the map has there lies below.
 for (const [x, y, c] of [[7120, -7350, 'gravel'], [7700, -6950, 'gravel'], [7900, -6700, 'gravel'], [9300, -6500, 'grass'], [9150, -6720, 'grass']]) check(`Heden has ${c} at ${x / 10}, ${-y / 10}`, landuse.findLast((l) => on(x, y, l))?.c === c, 'landuse.json');
 check("Heden's ball court is blue", JSON.parse(readFileSync('public/data/pitches.json')).pitches.some(([x, y, , , , , surface]) => Math.hypot(x - 7672, y + 7487) < 30 && surface === 'ballcourt'), 'pitches.json');
