@@ -5,6 +5,7 @@
 //
 // It is lit by its own lamps and the sky through the roof, the same all over, so the light is part of the colours: no lamps
 // or shadows to work out, and the floor mirrors the ceiling by asking the same function what is up there.
+import { likeMesh } from '../core/warm-programs.js';
 import { hash01, pointInRing, distSqToSegment, ringBounds } from '../core/geo.js';
 
 const ORIGIN = [130, -150], TURN = (15.9 * Math.PI) / 180, C = Math.cos(TURN), S = Math.sin(TURN);
@@ -83,6 +84,7 @@ export default {
 
     const photo = ctx.materials.use(['granite-slabs']), zero = { value: 0 };
     const material = insideMaterial(THREE, ctx.sky?.uniforms?.night ?? zero, photo);
+    ctx.prepare(likeMesh(material));
     const things = furniture();
     for (const { ring } of things) ctx.addCollider(Float64Array.from(ring.flatMap(([a, b]) => world(a, b))), 'landmark');
     let job = null, mesh = null;
