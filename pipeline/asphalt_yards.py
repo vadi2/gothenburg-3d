@@ -949,6 +949,7 @@ YARDS |= {
         [(-328, 1503), (-319, 1507), (-314, 1510), (-317, 1512), (-324, 1511), (-328, 1507)]],
     "Annedalsskolan, yard in the west": [[(-350, 1451), (-331, 1462), (-331, 1478), (-340, 1486), (-360, 1520), (-377, 1513), (-379, 1500), (-378, 1486), (-393, 1493), (-392, 1490), (-376, 1481), (-363, 1473), (-357, 1466)]],
 }
+YARDS |= {"behind Avenyn, along the long wall at (889, 893)": [[(873.2, 881.4), (913, 922.4), (905.5, 926.5), (873, 897), (867.5, 891.5), (865.5, 889.5)]]}  # T42
 YARDS |= {"Jättesten, before the row of garages": [[(-3665, -1229.8), (-3655.4, -1198), (-3643, -1201.5), (-3652.5, -1232)]]}  # T48
 # The west of Tuve (T60), beyond the old edge of the map: before the shop, and the larger drives and places for cars between the villas, from west to east
 YARDS |= {f"Tuve west, {name}": rings for name, rings in {

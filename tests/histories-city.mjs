@@ -1,7 +1,7 @@
 // The texts of "About this building" (public/data/histories.json) in the finished city: each has its sources and both languages, stands on one building of the game and no other
 // text on the same, and a click on that building from the air, also on a hand-built one, opens its card. How the switch and the card work: histories.mjs.
 // Build first (npm run build). Usage: node tests/histories-city.mjs
-// run-all: 20 s
+// run-all: 145 s
 import { readFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 

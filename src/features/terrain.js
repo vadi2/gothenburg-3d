@@ -555,7 +555,11 @@ export function groundSurface(ctx, material, wild) {
           stone *= 1.0 - side * smoothstep(0.05, 0.12, holds);
         }
         if (stone * natural > 0.0) {
-          grass = mix(grass, rock(p, px, py, near, mid, rockTilt), stone);
+          vec3 bed = rock(p, px, py, near, mid, rockTilt);
+          // Steeper than the ice left it (from about 42 degrees, in full at 57): blasted or broken off, dark and brown, with rust where water runs down.
+          float broken = smoothstep(0.26, 0.46, slope);
+          bed = mix(bed, mix(bed * vec3(0.66, 0.61, 0.54), vec3(0.17, 0.115, 0.07), smoothstep(0.1, 0.24, mid.b + near.g * 0.3) * 0.45), broken);
+          grass = mix(grass, bed, stone);
           rockTilt *= stone * natural;
           if (stone * natural > 0.5) groundPhoto = G_ROCK;
         }

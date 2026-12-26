@@ -87,6 +87,14 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "onnered-north.json",
     "onnered-south.json",
 ]
+
+
+def lists():
+    """The files of LISTS, and those that western_villas.py writes, one a place: a new place is a new file there, and no line here."""
+    here = pathlib.Path(__file__).resolve().parent
+    return [here / name for name in LISTS] + sorted((here / "far").glob("*-houses.json"))
+
+
 LEAST_WALL = heights.LEAST  # m: how low eaves may be elsewhere
 VILLAS, VILLA = {"savenas", "savenaswest", "utby"}, (36, 160)  # and where a measured house that the map has no word for is one of the villas round it, if it has this many m2: nearly all have a ridge in the photo
 HOUSE = 28  # dm: a villa with lower eaves is a garage or an annexe the map calls a house
@@ -174,6 +182,8 @@ ADDED += [[[1715, 43491, 682, 44029, 597, 43866, 733, 43795, 706, 43745, 566, 43
           [[9750, 43254, 9829, 43248, 9836, 43342, 9758, 43347]]]  # a red shed beside a nursery school
 GONE += [(117.2, -4365), (857.7, -4107.4), (105.6, -3973), (72.6, -4117.8), (57, -4120.8), (612.5, -4442.4)]  # these two, a lawn, and strips of wall
 GONE += [(748.5, -5133.1)]  # an open car park at Backadalen, which the map has as a house
+SHELTERS = [(33.7, -4035.5), (86.5, -3998.8), (193.5, -3982.4), (189.6, -3991.9)]  # x, z: roofs over bicycles between the slabs west of Litteraturgatan, off the photo; the map has none of them
+ADDED += [[[354, 40442, 392, 40422, 322, 40268, 282, 40288]], [[880, 40075, 916, 40055, 850, 39900, 814, 39918]], [[1950, 39906, 1988, 39886, 1921, 39742, 1882, 39761]], [[1888, 39952, 1935, 39934, 1900, 39886, 1856, 39904]]]
 GONE += [(2610.1, -5147.7), (2590, -5137.6), (2685.6, -5147.6), (2480.6, -5144.6), (2480.1, -5156.1), (2499.4, -5146.4)]  # those that reach over the end of the ground at z -5140, one of them in two halves cut slantwise: in ADDED up to there, but the one at 2685.6, of which too little is left
 ADDED += [[[25836, 51200, 26240, 51204, 26238, 51400, 25836, 51400]], [[24922, 51178, 24920, 51400, 24514, 51400, 24516, 51175]], [[21633, 51400, 21737, 50972, 21788, 50984, 21793, 50962, 21953, 51001, 21949, 51018, 21991, 51028, 21966, 51133, 22249, 51202, 22264, 51140, 22419, 51178, 22382, 51333, 22312, 51316, 22291, 51400]],
           [[27340, 50853, 27464, 50854, 27463, 50945, 27752, 50940, 27748, 51157, 27361, 51157, 27361, 51122, 27340, 51122]]]  # the last: what joins the office to the white hall
@@ -204,6 +214,7 @@ KINDS |= {(117.2, -4365): {"c": "school"}, (861.05, -4107.4): {"c": "church"},
           (639.8, -4404.4): {"h": 32, "g": 1, "c": None}, (487.9, -4122.1): {"h": 32, "g": 1, "c": None},  # raised yards between new blocks, over their garages
           (592.7, -4379.1): {"h": 28}, (555.3, -4312.2): {"h": 28}, (398.2, -3983.9): {"h": 140}, (637.9, -3950.3): {"h": 22, "c": "parking"},
           (979.3, -4329.75): {"h": 28, "g": 1, "c": "shed"}, **dict.fromkeys([(564, -4446), (531, -4382), (537, -4451)], {"c": "shed"})}  # two sheds under grass, the public house at Litteraturtorget by its shadow, and the large deck, level with the street in the east
+KINDS |= dict.fromkeys(SHELTERS, {"c": "carport", "h": 25, "g": 1})
 KINDS[989.45, -4706.8] = {"c": "annexe"}  # a round stair tower against a house at Selma Lagerlöfs torg
 LEAN = [(5247.0, -670.0), (5224.3, -643.2), (5193.0, -624.0), (5160.0, -606.0), (5124.0, -597.0)]  # x, z: rows at Stockvagnsgatan under one roof with eaves at two heights: the base map has them without the double garages, which stand before them
 ACROSS = {  # x, z: long houses under tiles whose eaves step or whose tiles change: outlines off the base map, cut along these lines, x, z to x, z
@@ -227,6 +238,11 @@ def named(b, places):
 def within(b, area):
     x, y = edge.outline(b).centroid.coords[0]
     return edge.within(area, x, y)
+
+
+def of_areas(b):
+    """Is it a house of AREAS, or one that reaches a little over their edges? What is in no list and not here either was in one once, and is gone."""
+    return any(shapely.box(*area).distance(edge.outline(b).centroid) < 2 for area in AREAS.values())
 
 
 def there(b):
@@ -531,12 +547,20 @@ def main(raw, data, only=None):
     def survey(name):
         return raw / (f"city-{name}" if name in GROUNDS else "city-far")
 
-    listed = [{**{k: v for k, v in b.items() if k != "holes"}, "r": b["r"] if isinstance(b["r"][0], list) else [b["r"], *b.get("holes", [])]} for name in LISTS for b in json.loads(pathlib.Path(__file__).with_name(name).read_text())]
+    listed = [{**{k: v for k, v in b.items() if k != "holes"}, "r": b["r"] if isinstance(b["r"][0], list) else [b["r"], *b.get("holes", [])]} for path in lists() for b in json.loads(path.read_text())]
     if only:
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
     if only == "lists":
-        mine = {str(b["r"]) for b in listed}
-        found = [b for b in old if str(b["r"]) not in mine and (edge.outline(b).centroid.y > 0 or any(within(b, area) for area in AREAS.values()))] + listed  # those lie far south of all AREAS but Frölunda's, and houses reach a little over their edges
+        listed_ones = {str(b["r"]) for b in listed}
+        kept = [b for b in old if str(b["r"]) in listed_ones or of_areas(b)]
+        rows, here = {None: [], **{str(b["r"]): [b] for b in kept}}, None
+        for b in listed:  # each where it stood, a new one behind the one before it in its list: the file changes only where a list did
+            if str(b["r"]) in rows:
+                here = str(b["r"])
+                rows[here][0] = b
+            else:
+                rows[here].append(b)
+        found = [b for row in rows.values() for b in row]
     elif only:
         mine = [within(b, AREAS[only]) for b in old]
         at = mine.index(True) if True in mine else len(old)
