@@ -31,7 +31,7 @@ export function* placePlanters(ctx, homes, { free, paved, crowded, add, skip }) 
     let y = -Infinity;
     for (let v = -b.len / 2; v <= b.len / 2; v += 0.5) for (const u of [-b.wide / 2, b.wide / 2]) y = Math.max(y, h(u, v) - lean * v);
     out.push({ ...b, y, lean, luck, paint: paints[Math.floor(hash(b.x, b.z, 32) * 0.999 * paints.length)] });
-    for (let r = 0; r < rows; r++) {
+    for (let r = 0; r < rows && !b.flowers; r++) {
       const o = (r - (rows - 1) / 2) * ROW;
       Object.assign(add(b.x + c * o, b.z - s * o, s, c, b.len - 0.7, 'shrubs', 'planter', hash(b.x, r, 58), 0.42 + 0.2 * hash(b.z, r, 59)), { top: y + RIMS[b.kind].high - 0.06, lean, loose: true });
     }

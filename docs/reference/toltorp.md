@@ -118,7 +118,7 @@ its roofs of clay tiles, paler on the south-eastern wing, are off the photos of 
 
 ## Still wrong
 - The block (747,3842) has boards on both ends, not only at the crossing.
-- Nine roofs at the map's south edge are still white. That of the hut (165,3373) is pale grey in truth.
+- Nine roofs at the map's south edge are still white.
 - The wooded hill at Toltorp (x 900 to 1300, z 3650 to 4100) is bare grass: hardly any tree is mapped south of the border.
 - Toltorpsgatan's cycle path lies on the line of the southern fence, which therefore stands 1.4 to 2.5 m further out than in the photos.
 - Three street lamps stood in the northern fences, which stand 0.4 to 0.5 m further from the street there.
