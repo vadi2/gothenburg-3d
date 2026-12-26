@@ -1,11 +1,12 @@
 """Streets in the middle between their kerbs (T45).
 
 Usage: python3 -I pipeline/street_middles.py data-raw public/data    moves them in place, and the crossings and signals on them
-It sets "ln", the lanes, before it moves anything. Run it before street_widths.py, which sets "w": a street that already has a width stays where street_room.py put it, corners and all.
+It sets "ln", the lanes, before it moves anything. Run it before street_widths.py, which sets "w". A street that already has a width from street_room.py, which goes by
+the walls, stays where that put it, corners and all, unless the kerbs are known: then it moves, and loses that width.
 data-raw holds kerbs.json of extract_layout.py.
 
 A street on the map is a line that somebody has drawn by eye, often along the lane or the tram track. This measures how far the kerbs are on
-either side, as street_widths.py does, and moves the line to the middle where it is off by the same distance along most of its length. The
+either side, as street_widths.py does, and moves the line to the middle where it is off, by the same distance all along or by more here than there. The
 corners it shares with other streets and paths move with it, so that everything that was joined stays joined, but no path is pushed into a house. Highways, ramps, bridges and
 tunnels stay where they are, and a street that ends at one runs back to it.
 build_city.py calls fix() if data-raw has the files.
@@ -16,10 +17,13 @@ from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon
 
 from cycle_paths import Lines, line_of, marks, read
-from street_widths import FREE, USUAL, WIDEST, Edges, kerb, lanes, ordinary, rings
+from street_widths import FREE, USUAL, WIDEST, Edges, kerb, lanes, plain, rings
 
 LEAST = 0.7       # m: less than this is left alone
 MOST = 4.0
+WINDOW = 20.0     # m: where a street lies off the middle by more here than there, the places so near to one agree within STEADY
+GAP = 45.0        # m without a measured place, over which such a street goes on as before
+ALIKE = 1.5       # m: of such a street only the places count that are so nearly as wide as it usually is; where a tram's lane or bays come in at the side the middle is another's
 STEADY = 1.2      # m: four of five places along a street agree within this
 SHARE = 0.4       # of the places along it that must have a kerb on both sides
 FADE = 40.0       # m along which a street that has not been measured runs back to its own place
@@ -34,13 +38,17 @@ INSIDE = 1.0      # m of a path that may come to lie in a house as its street mo
 ON_STREETS = ("crossing", "bike_crossing", "red_crossing", "plain_crossing", "traffic_signals", "bus_stop")   # the points of furniture.json that lie on the middle of a street
 
 
+def on_ground(s):
+    return plain(s) and not s.get("br")
+
+
 def points(s):
     return [tuple(s["p"][i:i + 2]) for i in range(0, len(s["p"]), 2)]
 
 
 def offsets(segs, kerbs, solid, bays):
-    """{index of a segment: m that its middle lies to the left of it}, 0 for those that lie right, and for the streets where that differs
-    too much along the way, {index: what it is by its first and its last corner, None if unknown}."""
+    """{index of a segment: m that its middle lies to the left of it}, 0 for those that lie right, or where that changes on the way [(m along it, m to the left)].
+    And for the streets where it is not known {index: what it is by its first and its last corner, None if unknown}."""
     edges = Edges(kerbs, bays)
     streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in USUAL and not s.get("tu")])
     walls = [line_of(list(r) + list(r[:2]), 0.1) for r in solid if len(r) >= 6]
@@ -61,8 +69,25 @@ def offsets(segs, kerbs, solid, bays):
         off = room_for_trams(here[len(here) // 2], half, at, rails)
         return 0.0 if walled(off, half, at) else off
 
+    def winding(found, half, line):
+        """[(m along the street, how far the middle lies to the left there)], from the places within WINDOW and as far as the walls let it, or None if that is not known well enough."""
+        steps = sorted((line.project(Point(f[2][:2])), f[0], f[2]) for f in found if abs(f[1] - half * 2) <= ALIKE)
+        out = []
+        for d, _, _ in steps:
+            here = [s for s in steps if abs(s[0] - d) <= WINDOW]
+            offs = sorted(s[1] for s in here)
+            if len(here) < 5 or offs[int(len(offs) * 0.8)] - offs[int(len(offs) * 0.2)] > STEADY or abs(offs[len(offs) // 2]) > MOST:
+                continue
+            at = [s[2] for s in here]
+            off = room_for_trams(offs[len(offs) // 2], half, at, rails)
+            out.append((d, next(off * f for f in (1, 0.75, 0.5, 0.25, 0) if not walled(off * f, half, at))))
+        if not out or any(e - d > GAP and abs(x - y) > STEADY for (d, x), (e, y) in zip(out, out[1:])):
+            return None
+        out = [(out[0][0] - GAP, 0.0)] * (out[0][0] > GAP) + out + [(out[-1][0] + GAP, 0.0)] * (line.length - out[-1][0] > GAP)  # nothing is known there
+        return out if any(abs(off) >= LEAST for _, off in out) else 0.0
+
     for k, s in enumerate(segs):
-        if not ordinary(s):
+        if not on_ground(s):
             continue
         line, found = line_of(s["p"], 0.1), []
         at = marks(line)
@@ -76,14 +101,32 @@ def offsets(segs, kerbs, solid, bays):
         found.sort(key=lambda f: f[0])
         off, half = found[len(found) // 2][0], half_of(found)
         if found[int(len(found) * 0.8)][0] - found[int(len(found) * 0.2)][0] > STEADY or abs(off) > MOST or any(e is not None and abs(e - off) > STEADY for e in by):
+            along = winding(found, half, line)
+            if along is not None:
+                out[k] = along
+                del ends[k]
             continue
         off = room_for_trams(off, half, at, rails)
         if walled(off, half, at):
-            ends[k] = [0.0, 0.0]
-            continue
-        out[k] = off if abs(off) >= LEAST else 0.0
+            along = winding(found, half, line)
+            if along is None:
+                ends[k] = [0.0, 0.0]
+                continue
+            off = along
+        out[k] = off if isinstance(off, list) or abs(off) >= LEAST else 0.0
         del ends[k]
     return out, ends
+
+
+def there(off, d):
+    """How far the middle lies to the left, d m along the street."""
+    if not isinstance(off, list):
+        return off
+    after = next((i for i, (at, _) in enumerate(off) if at >= d), len(off))
+    if after in (0, len(off)):
+        return off[min(after, len(off) - 1)][1]
+    (a, x), (b, y) = off[after - 1:after + 1]
+    return x + (y - x) * (d - a) / (b - a)
 
 
 def half_of(found):
@@ -146,11 +189,11 @@ def fix(segs, kerbs, solid=(), bays=()):
         for p in points(segs[k]):
             users[p].add(k)
     pinned = {p for p, ks in users.items() if any(segs[k]["c"] in PINNED or segs[k].get("n") in RIGHT or segs[k].get("sc") == "link" or segs[k].get("tu") or segs[k].get("br")
-                                              or segs[k]["c"] in USUAL and "w" in segs[k] for k in ks)}
+                                              or segs[k]["c"] in USUAL and "w" in segs[k] and k not in off for k in ks)}
     tracks = [line_of(s["p"], 0.1) for s in segs if s["t"] == "rail"]
     rails = STRtree(tracks)
     for k in roads:  # a road that a tram drives on goes on as a track
-        if not ordinary(segs[k]):
+        if not on_ground(segs[k]):
             ps = points(segs[k])
             if any(len(rails.query(Point(p[0] / 10, p[1] / 10), predicate="dwithin", distance=ON_TRACK)) for p in (ps[0], ps[-1])):
                 pinned.update(ps)
@@ -166,16 +209,18 @@ def fix(segs, kerbs, solid=(), bays=()):
 
     for whole in (False, False, True, True, True):  # what would run into a house holds its place: first between its corners with streets, then those too
         done, moved, new = lay(segs, roads, off, by_corners, users, pinned)
-        bad = [k for k, p in new.items() if not ordinary(segs[k]) and driven_in(k, p)]
+        bad = [k for k, p in new.items() if not on_ground(segs[k]) and driven_in(k, p)]
         if not bad:
             break
-        pinned |= {p for k in bad for p in points(segs[k]) if whole or not any(ordinary(segs[j]) for j in users[p])}
+        pinned |= {p for k in bad for p in points(segs[k]) if whole or not any(on_ground(segs[j]) for j in users[p])}
     else:
         print("still in a house:", len(bad), "paths")
     old = [line_of(segs[k]["p"]) for k in roads]
-    tree, streets = STRtree(old), {k: (line_of(segs[k]["p"]), line_of(new[k])) for k in new if ordinary(segs[k])}
+    tree, streets = STRtree(old), {k: (line_of(segs[k]["p"]), line_of(new[k])) for k in new if on_ground(segs[k])}
     for k, p in new.items():
         segs[k]["p"] = p
+        if off.get(k):
+            segs[k].pop("w", None)  # street_widths.py measures it
 
     def take_along(pts):
         for i in range(0, len(pts), 2):
@@ -199,26 +244,28 @@ def lay(segs, roads, off, by_corners, users, pinned):
     wishes = collections.defaultdict(list)
     for k in roads:
         s = segs[k]
-        if not ordinary(s):
+        if not on_ground(s):
             continue
         ps, known = points(s), k in off
+        d = 0.0
         for i, p in enumerate(ps):
+            d += math.dist(ps[i - 1], p) / 10 if i else 0
             if known or len(users[p]) > 1:
-                here = off[k] if known else by_corners.get(k, (None, None))[i > 0] if i in (0, len(ps) - 1) else None
+                here = there(off[k], d) if known else by_corners.get(k, (None, None))[i > 0] if i in (0, len(ps) - 1) else None
                 for nx, ny, l in normals(ps, i):
                     wishes[p].append((nx, ny, (here or 0.0) * 10, l * 0.05 if here is None else l))
     shift = {p: solve(w) for p, w in wishes.items() if p not in pinned and any(o[2] for o in w)}
     shift = {p: v for p, v in shift.items() if math.hypot(*v) >= 1}
-    spread(shift, pinned | set(wishes), [points(segs[k]) for k in roads if not ordinary(segs[k])])
+    spread(shift, pinned | set(wishes), [points(segs[k]) for k in roads if not on_ground(segs[k])])
 
     done, moved, places = collections.Counter(), {}, {}  # moved: how far each place goes; places: along each street, [its key in moved, where it was]
     for k in roads:
         s, ps = segs[k], points(segs[k])
         if not any(p in shift for p in ps):
             continue
-        if ordinary(s):
+        if on_ground(s):
             ends = [shift.get(ps[0], (0, 0)), shift.get(ps[-1], (0, 0))]
-            rough = k not in off or ps[0] in pinned or ps[-1] in pinned
+            rough = k not in off or isinstance(off[k], list) or ps[0] in pinned or ps[-1] in pinned
             whole = split(ps, 100) if rough else ps
             along = [0.0]
             for a, b in zip(whole, whole[1:]):
@@ -230,7 +277,7 @@ def lay(segs, roads, off, by_corners, users, pinned):
                 if v is None and p in users and (len(users[p]) > 1 or p in pinned):
                     v = (0, 0)
                 elif v is None and own is not None:
-                    v = solve([(nx, ny, own * 10, l) for nx, ny, l in normals(whole, i)])
+                    v = solve([(nx, ny, there(own, d / 10) * 10, l) for nx, ny, l in normals(whole, i)])
                 elif v is None:
                     f, g = max(0, 1 - d / fades[0]), max(0, 1 - (full - d) / fades[1])
                     v = (ends[0][0] * f + ends[1][0] * g, ends[0][1] * f + ends[1][1] * g)
