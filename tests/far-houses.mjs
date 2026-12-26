@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 globalThis.location = { search: '' }; // passages.js reads the address
 const { settleHeights } = await import('../src/buildings/classify.js');
 const { extruder } = await import('../src/buildings/extrude.js');
-const HOUSES = (await Promise.all(['eastern-estates', 'kviberg', 'kortedala', 'utby', 'kviberg-tram', 'kvibergshusen'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
+const HOUSES = (await Promise.all(['eastern-estates', 'gamlestaden-north', 'kviberg-west', 'kviberg', 'kortedala', 'utby', 'kviberg-tram', 'kvibergshusen'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // terrain.js, which it imports, asks for import.meta.env
 const { read: unpack, placeHouses } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { inflate } = await import('../src/core/unpack.js');
@@ -177,11 +177,27 @@ const { far } = await vite.ssrLoadModule('/src/yards/far.js'), laid = await vite
 const everyHouse = [...read('buildings'), ...houses].map((b) => ({ deck: b.c === 'parking', xz: flatToXZArray(b.r[0]), ...ringBounds(flatToXZArray(b.r[0])) }));
 const inHouse = (x, z) => everyHouse.some((h) => x > h.minx && x < h.maxx && z > h.minz && z < h.maxz && pointInRing(x, z, h.xz));
 const ground = [...laid.YARDS, ...laid.GRAVEL, ...[...laid.COURTS, ...laid.PAVED].map(([, ...rings]) => rings)];
+const unread = laid.COURTS.filter(([colour]) => !/^#[0-9a-f]{6}$/.test(colour)).map(([colour]) => ` ${colour}`);
+check(!unread.length, `the colour of each of the ${laid.COURTS.length} courts can be read, as it says which photographed ground lies there (court-photos.js)${unread}`);
 const own = baysOf(far('ROWS')), older = baysOf([...ROWS, ...farSouth.ROWS, ...FLATS_ROWS, ...HILL_ROWS, ...DEALER_ROWS, ...kortedala.ROWS, ...kortedala.TOWER_ROWS, ...KVIBERG_ROWS, ...WORKS_ROWS, ...VARVET_ROWS, ...SCHOOL_ROWS, ...TYNNERED_ROWS, ...BAYS, ...UTBY_ROWS]);
 const parkedTwice = own.filter((a) => older.some((b) => Math.hypot(a.x - b.x, a.z - b.z) < 2.2)).map((b) => ` twice: ${Math.round(b.x)},${Math.round(b.z)}`);
 const narrow = (rows) => rows.filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; }).map((r) => ` narrow: ${r[0]},${r[1]}`);
 const badly = [...strays(own, ground, inHouse), ...overEdge(own, ground), ...inStreet(own), ...parkedTwice, ...narrow(far('ROWS'))];
 check(!badly.length, `${own.length} bays of the places with a file of their own, with room for a car, on their asphalt, slabs or gravel, in no house and no street${badly}`);
+// What T57's looks and yards need beyond that: a house for each look, green inside its asphalt, and nothing in a wall
+for (const file of ['backa-works', 'backa-river']) {
+  const { settle, HOUSES, ROOFS = new Map() } = await import(`../src/buildings/districts/${file}.js`);
+  const want = HOUSES.length + ROOFS.size, found = settle(read('buildings'));
+  check(found === want, `each of the ${want} looks of ${file} has its house, ${found} do`);
+}
+for (const [file, least] of [['backa-works', 800], ['backa-river', 200]]) {
+  const { ROWS: rows, YARDS: yards, BLOCKS: blocks } = await import(`../src/yards/far/${file}.js`), bays = baysOf(rows).length;
+  check(bays > least, `${bays} bays in ${file}`);
+  const across = yards.filter(([ring, ...holes]) => holes.some((h) => h.some((p) => !pointInRing(...p, ring.flat())) || sidesOf(h).some((p) => sidesOf(ring).some((q) => crosses(p, q)))));
+  check(!across.length, `every green spot lies inside its asphalt${across.map(([[p]]) => ` ${p}`)}`);
+  const inWall = blocks.filter(([x, z, long, wide, , turned]) => { const a = (turned * Math.PI) / 180, [u, v] = [Math.cos(a), -Math.sin(a)]; return [-0.48, 0, 0.48].some((k) => [-0.45, 0.45].some((q) => inHouse(x + u * long * k - v * wide * q, z + v * long * k + u * wide * q))); });
+  check(!inWall.length, `nothing on the ground stands in a wall${inWall.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
+}
 const wrongDecks = far('DECKS').filter(({ ring, rows, high }) => {
   const on = baysOf(rows), corner = ([x, z]) => everyHouse.some(({ deck, xz }) => deck && xz.some((v, i) => i % 2 === 0 && Math.hypot(v - x, xz[i + 1] - z) < 0.2));
   return !(high > 0) || !on.length || !ring.every(corner) || narrow(rows).length || on.some((a, i) => ![-2.7, 2.7].every((d) => pointInRing(a.x + a.ax * d, a.z + a.az * d, ring.flat())) || on.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2));
