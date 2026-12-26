@@ -8,7 +8,7 @@ const PLASTER = { style: LAMELLA, fresh: 1 }, HALL = { style: INDUSTRY, roof: 'f
 /** A part of the curved school: its gable faces the street, so the ridge runs across the row. `ridge`: [east, north]. */
 const curved = (ridge, ...art) => ({ ...PLASTER, walls: ['#dcd9d0'], roof: 'gabled', sheet: '#4d555d', ridge, plain: 1, art });
 /** One of the six houses of the row with brick at its southern end: the ridge runs along the row, wide boxes of sheet to the street in the west. Every second one has a gable as wide as itself to the lane in the east, and one box; the others have two. */
-const across = (gable, wall, more) => ({ ...PLASTER, plain: 1, walls: [wall], roof: 'gabled', sheet: '#46515b', pitch: 0.7, boxes: { sill: 0.5, at: gable ? [0.5] : [0.18, 0.82], wide: 4, to: [-0.973, 0.232] }, ...(gable && { gables: 'D@0:12.4' }), ...more });
+const across = (gable, wall, more) => ({ ...PLASTER, plain: 1, walls: [wall], roof: 'gabled', sheet: '#46515b', pitch: 0.7, boxes: { sill: 0.5, at: gable ? [0.5] : [0.18, 0.82], wide: 4, to: [-0.973, 0.232] }, ...(gable ? { gables: 'D@0:12.4' } : { overlook: 1 }), ...more });
 /** What stands out 2 m from them to the lane: a storey lower, a paved terrace on it, a row of balconies in front. `every`: 2 where the wall is one window wide, or a second one hangs beside it. */
 const bay = (wall, more, every = 1) => ({ ...PLASTER, plain: 1, walls: [wall], roof: 'flat', deck: ['#c9b9a6'], paved: 1, cap: wall, noPlant: 1, balcony: { cols: ['#4d5358'], every, from: 0, wide: 1, min: 5, to: [0.973, -0.232] }, ...more });
 /** Pale sheet from gable to gable, box dormers on both slopes. */
