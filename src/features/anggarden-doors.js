@@ -3,6 +3,7 @@
 // a flat canopy. Each home also gets a plain door to its garden. After photos in the city museum's conservation programme: docs/reference/anggarden-rows.md.
 import { COVERED, PAINTED, SLAB, boardLook } from '../core/board-look.js';
 import { signedArea } from '../buildings/shapes.js';
+import { baysOf } from '../buildings/styles.js';
 import { boxMiddle } from '../buildings/districts/settle.js';
 import { HOMES, LOOKS, ROWS } from '../buildings/districts/anggarden-rows.js';
 import { STAIRS } from '../buildings/districts/anggarden-stairs.js';
@@ -45,7 +46,7 @@ function floorOf(ctx, r) {
  * A garden door keeps clear of what is built there, such as a shed; if no bay is free there is none.
  */
 function doorsAlong(ctx, { L, x, z, tx, tz, nx, nz }, usual, garden) {
-  const bays = Math.floor(L / BAY + 0.25), middles = Array.from({ length: bays }, (_, i) => ((i - (bays - 1) / 2) * L) / bays);
+  const bays = baysOf(L, BAY), middles = Array.from({ length: bays }, (_, i) => ((i - (bays - 1) / 2) * L) / bays);
   const free = (s) => !garden || [-HALF, HALF].every((d) => [0.5, 1, 1.5, 2].every((o) => !ctx.blockedAt(x + tx * (s + d) + nx * o, z + tz * (s + d) + nz * o)));
   const open = middles.filter(free), nearest = (s, list = open) => list.reduce((a, b) => (Math.abs(b - s) < Math.abs(a - s) ? b : a));
   const stairs = STAIRS.map(([a, b]) => [(a - x) * tx + (b - z) * tz, (a - x) * nx + (b - z) * nz]).filter(([s, o]) => Math.abs(s) < L / 2 && o > -1.5 && o < 4).map(([s]) => s).sort((a, b) => a - b);
