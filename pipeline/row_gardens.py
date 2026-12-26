@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/row_gardens.py RAW_DIR DATA_DIR     after far_houses.
 Fences: the city's survey (Baskarta SHP). Roofs of the sheds: its aerial photo of 2025, every home's piece white or grey. How deep a terrace is and of what is a guess, always the same one; patios that far_doors.py saw stay.
 Writes src/yards/far/<PLACE>-gardens.js and src/buildings/districts/<PLACE>-sheds.js for the places in ROWS.
 """
-import json, math, pathlib, subprocess, sys
+import itertools, json, math, pathlib, subprocess, sys
 
 import numpy as np
 import shapely
@@ -43,7 +43,9 @@ def white_pieces(shed, photo):
     over = np.array([-way[1], way[0]])
     v = (corners - a) @ over
     v0, v1 = v.min() + 0.1, v.max() - 0.1
-    x0, z0, x1, z1 = (math.floor(c) if i < 2 else math.ceil(c) for i, c in enumerate(shed.buffer(2).bounds))
+    bounds = shed.buffer(2).bounds
+    x0, z0 = map(math.floor, bounds[:2])
+    x1, z1 = map(math.ceil, bounds[2:])
     px = photo.crop(x0, -z1, x1, -z0).astype(float)
     n = max(1, round(long / PIECE))
 
@@ -51,16 +53,12 @@ def white_pieces(shed, photo):
         us, vs = np.linspace((i + 0.2) / n * long, (i + 0.8) / n * long, 5), np.linspace(v0 + 0.5, v1 - 0.5, 5)
         at = a + us[:, None, None] * way + vs[None, :, None] * over
         return np.median(px[((at[..., 1] - z0) * PER_M).astype(int), ((at[..., 0] - x0) * PER_M).astype(int)].min(-1))
-    white, out = [bright(i) > WHITE for i in range(n)], []
-    i = 0
-    while i < n:
-        j = i
-        while j < n and white[j]:
-            j += 1
-        if j - i >= 2:  # one metre alone is a glint
-            u0, u1 = i / n * long + 0.05, j / n * long - 0.05
+    out = []
+    for white, run in itertools.groupby(range(n), lambda i: bright(i) > WHITE):
+        run = list(run)
+        if white and len(run) >= 2:  # one metre alone is a glint
+            u0, u1 = run[0] / n * long + 0.05, (run[-1] + 1) / n * long - 0.05
             out.append([round(float(c), 1) for p in ((u0, v0), (u1, v0), (u1, v1), (u0, v1)) for c in a + way * p[0] + over * p[1]])
-        i = max(j, i + 1)
     return out
 
 
