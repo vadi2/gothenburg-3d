@@ -36,10 +36,10 @@ function caravan(long) {
   return model(THREE, parts);
 }
 
-/** How the caravan of `modelled` m stands at `it`: level with the ground under its ends and its wheels, and clear of any hump between them. */
+/** How the caravan of `modelled` m stands at `it`: level with the ground under its rear, its wheels and the wheel of its drawbar, and clear of any hump between them. */
 function standing(ctx, { x, z, long, rot }, modelled) {
   const s = Math.sin(rot), c = Math.cos(rot), ground = (a, b) => { const px = x + s * a + c * b, pz = z + c * a - s * b; return ctx.heightAt(px, pz) - (ctx.sunkAt?.(px, pz) ?? 0); }; // a towards the drawbar, b to its left
-  const l = long / 2, w = WIDE / 2, climb = (ground(l, 0) - ground(-l, 0)) / long, lean = (ground(AXLE, w - 0.1) - ground(AXLE, 0.1 - w)) / (WIDE - 0.2);
+  const l = long / 2, w = WIDE / 2, nose = l + 0.95, climb = (ground(nose, 0) - ground(-l, 0)) / (nose + l), lean = (ground(AXLE, w - 0.1) - ground(AXLE, 0.1 - w)) / (WIDE - 0.2);
   let y = (ground(AXLE, w - 0.1) + ground(AXLE, 0.1 - w)) / 2 - climb * AXLE;
   for (let a = -l; a <= l; a += l / 4) for (const b of [-w, 0, w]) y = Math.max(y, ground(a, b) - climb * a - lean * b - FLOOR + 0.06);
   const at = new THREE.Object3D();
