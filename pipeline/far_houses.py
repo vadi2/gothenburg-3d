@@ -41,6 +41,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "grimmered-school.json",
     "kristinedal-east.json",
     "stensjon-far.json",
+    "lansmansgarden-far.json",  # north of the grid, z -3568; cut out of what beyond_edge.py finds in "lansmansgardenhill"
 ]
 LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map in "far"
 COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along the edge of the map; all but a few have a ridge, whatever the colour of their roofs
@@ -347,7 +348,8 @@ def main(raw, data, only=None):
     if only:
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
     if only == "lists":
-        found = [b for b in old if edge.outline(b).centroid.y > 0 or any(within(b, area) for area in AREAS.values())] + listed  # those lie far south of all AREAS but Frölunda's, and houses reach a little over their edges
+        mine = {str(b["r"]) for b in listed}
+        found = [b for b in old if str(b["r"]) not in mine and (edge.outline(b).centroid.y > 0 or any(within(b, area) for area in AREAS.values()))] + listed  # those lie far south of all AREAS but Frölunda's, and houses reach a little over their edges
     elif only:
         mine = [within(b, AREAS[only]) for b in old]
         at = mine.index(True) if True in mine else len(old)

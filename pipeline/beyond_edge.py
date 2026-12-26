@@ -60,7 +60,8 @@ STRIPS = {
 AROUND = 90       # m: the biggest house reaches so far out of this
 LEAST = 12        # m2: smaller ones are left out
 # First corners of outlines where the city's photo of 2025 shows no house: a square, a field, a school's football pitch, a lane, gravel courts, car parks, gardens, woods.
-GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 4911), (45087, 17813), (45134, 17656), (45122, 16946), (41859, 13706), (45962, 13115), (45556, 12561),
+GONE = {(-40068, 37410), (-40083, 37249), (-40070, 37073), (-40039, 36899), (-40077, 36835), (-40841, 36790), (-41228, 35669), (-40268, 36285), (-40520, 35239),  # north of the height grid, z -3568: lansmansgarden-far.json, see far_houses.py
+        (40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 4911), (45087, 17813), (45134, 17656), (45122, 16946), (41859, 13706), (45962, 13115), (45556, 12561),
         (43407, 11349), (43047, 8840), (45321, 6802), (43099, 6288), (43110, 6098), (43400, 4597),
         # south-west: vehicles on the motorway and in a car park, a yard, a plot without its house, a sandpit
         (-40023, -30853), (-40652, -31267), (-18260, -42676), (-18199, -42699), (-16347, -43083), (-20703, -43646), (-40486, -36727),
@@ -98,7 +99,7 @@ LOW = {(3102, 34517): 30, # a cottage in the hills north of Brunnsbo
        # by Tuvevägen: a shell of bare concrete, about one floor
        (-14397, 30036): 30,
        # Länsmansgården, the west: two parking decks, a slab like the measured ones beside it
-       (-44414, 32994): 30, (-44992, 27906): 30, (-45806, 31825): 112, (-40851, 34967): 24, (-40722, 34927): 24, (-40600, 34879): 24, (-40851, 34967): 24, (-40722, 34927): 24, (-40600, 34879): 24,
+       (-44414, 32994): 30, (-44992, 27906): 30, (-45806, 31825): 112, (-40851, 34967): 24, (-40722, 34927): 24, (-40600, 34879): 24,
        # behind these: a parking deck, four villas
        (2106, 29855): 32, (5352, 29339): 32, (5310, 29307): 42, (6012, 27979): 45, (4554, 30416): 35,
        # north-west: three parking decks, an open steel frame, a gym, and small houses and annexes
