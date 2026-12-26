@@ -131,3 +131,20 @@ Houses: `pipeline/far/rya-depots.json`, looks: `src/buildings/districts/rya-depo
 - How high the pipes lie (5 to 7 m), the height of the round walls (a good half of their tanks), of the low walls (1.6 and 2 m), the shape of the platforms and what stands in the two steel frames.
 - All walls of the houses, their windows and gates. No name, sign or number is on anything.
 - The jetties and the ships south of the quay are not there.
+
+## The port west of the depots (x -6592 to -5712, z 905 to 2100)
+Houses: `pipeline/far/rya-port.json`, looks: `src/buildings/districts/rya-depots.js`. Containers and new cars: `pipeline/port_goods.py`, `src/landmarks/port-goods.js`, `src/features/rya-port-cars.js`. Tanks, pipes, timber, wagons, masts: `src/features/rya-port.js`. Ground: `src/yards/far/rya-port.js`.
+
+**Measured** (the city's survey, Baskarta, CC0): outlines and eaves of 77 houses; place, radius and height of 51 tanks (`pipeline/far_tanks.py`), most 20.6 m high.
+
+**Read off the city's aerial photo of 2023** (CC0; over the port it is far sharper than that of 2025, and what stands there changes every day)
+- 1,808 stacks of containers and some 5,300 new cars, one by one by a program: place, direction, length and colour. Of a stack only the uppermost container is seen. Looked over by eye on the photo: a row of dark cars between white ones is missing here and there, and some containers in the yards by the quay.
+- 87 new lorries without a load (rows counted by eye), 64 trailers, steel in piles, timber in white film, 19 goods wagons, 28 high masts with lamps, the pipes along the street and round the car terminal.
+- How many containers stand on each other, for each yard as a whole, from the length of their shadows: two by the quay, four or five in the northern blocks.
+
+**Read off the photo of 2025**: the two offices at (-6313, 1503) and (-6248, 1544) are gone, sand lies there.
+
+**Guesses**
+- Which stacks are one container lower (one in five), the colours of all but the uppermost, the height of timber and wagons, of the masts (30 m) and pipes (6 m), which model of car a row holds, all walls of the houses.
+- No name, sign or number is on anything.
+- The cranes on the quay, the machines that lift containers, ships and jetties are not there yet.
