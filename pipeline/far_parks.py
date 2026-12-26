@@ -5,7 +5,7 @@ Run after build_outskirts.py and basins.py. Running it again changes nothing. So
 the city's survey (Baskarta, CC0) for paths and trees; heights of the trees from space (Meta and World Resources Institute, CC BY 4.0).
 
 1. The ground map of outskirts.bin has water in pixels of 8 m, which the game showed as blue grass. Here is each shore as a line.
-2. A lake is level: where the height model beyond the city leaves it uneven, its points under a lake go to the height of the middle one, in outskirts.bin.
+2. A lake is level: where the height models leave one uneven, their points under it go to the height of the middle one, in terrain.bin and outskirts.bin.
 """
 import gzip, json, pathlib, sys
 
@@ -24,7 +24,7 @@ from measure_heights import M_LAT, M_LON, Remote
 
 STILL, RUNNING = {"lake", "pond", "water", "reservoir"}, {"stream", "river"}
 LEAST = 150    # m2 of water
-UNEVEN = 0.5   # m
+UNEVEN = 0.5   # m from that height
 ISLAND = 600   # m2: a smaller one is left out, for the ground map has water there
 KNOWN = 0.3    # of a water that is in water.json: then the game has it
 # The mown ground, the first on top, as in golf_grounds.py: its surface in features/pitches.js.
@@ -57,34 +57,49 @@ def overture(name, box):
     return [(c, g) for c, g in zip(t["class"].to_pylist(), shapes) if g.area > 0]
 
 
-def heights(whole):
-    """The heights of outskirts.bin: its head, where they begin, and them in steps of head["scale"] m."""
-    first = whole.index(b"\n") + 1
-    head = json.loads(whole[:first])
+def heights(whole, first, head):
+    """A grid of heights of outskirts.bin or terrain.bin that begins at a byte, in steps of head["scale"] m."""
     n, shape = head["cols"] * head["rows"], (head["rows"], head["cols"])
     z = np.frombuffer(whole, np.uint8, n, first).astype(np.int32) | np.frombuffer(whole, np.uint8, n, first + n).astype(np.int32) << 8
-    return head, first, np.cumsum(np.cumsum(((z >> 1) ^ -(z & 1)).reshape(shape), axis=0), axis=1)
+    return np.cumsum(np.cumsum(((z >> 1) ^ -(z & 1)).reshape(shape), axis=0), axis=1)
 
 
-def level(path, lakes):
-    whole = bytearray(gzip.decompress(path.read_bytes()))
-    head, first, q = heights(whole)
-    x, y = np.meshgrid(head["x0"] + np.arange(head["cols"]) * head["cell"], -head["z0"] - np.arange(head["rows"]) * head["cell"])
-    before, free = q.copy(), np.ones(q.shape, bool)  # a point between two lakes belongs to the larger one
-    for lake in sorted(lakes, key=lambda p: -p.area):
+def head_of(whole):
+    """The head of outskirts.bin, and the byte where its heights begin."""
+    first = whole.index(b"\n") + 1
+    return json.loads(whole[:first]), first
+
+
+def level(data, lakes):
+    """One height for each lake, in the city's grid and in that of the land around: that of the middle point of the finer grid."""
+    grids = []
+    for name in ("terrain", "outskirts"):
+        whole = bytearray(gzip.decompress((data / f"{name}.bin").read_bytes()))
+        head, first = head_of(whole) if name == "outskirts" else (json.loads((data / "terrain.json").read_text()), 0)
+        q = heights(whole, first, head)
+        at = shapely.points(*np.meshgrid(head["x0"] + np.arange(head["cols"]) * head["cell"], -head["z0"] - np.arange(head["rows"]) * head["cell"]))
+        grids.append((name, whole, head, first, q, q.copy(), at, np.ones(q.shape, bool)))
+    for lake in sorted(lakes, key=lambda p: -p.area):  # a point between two lakes belongs to the larger one
         shapely.prepare(lake)
-        under = free & shapely.dwithin(lake, shapely.points(x, y), 0.4 * head["cell"])
-        free &= ~under
-        if under.sum() > 2 and np.ptp(before[under]) * head["scale"] > UNEVEN:
-            q[under] = int(np.median(before[under]))
-            c = lake.representative_point()
-            print(f"lake at ({c.x:.0f}, {-c.y:.0f}): {under.sum()} points from {before[under].min() * head['scale']:.1f} to {before[under].max() * head['scale']:.1f} m, now {q[under][0] * head['scale']:.1f}")
-    if (q == before).all():
-        return
-    d = np.diff(np.diff(q, axis=1, prepend=0), axis=0, prepend=0)
-    z, n = (d << 1) ^ (d >> 31), q.size
-    whole[first:first + 2 * n] = (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes()
-    path.write_bytes(gzip.compress(bytes(whole), 9, mtime=0))
+        height = None
+        for name, _, head, _, q, before, at, free in grids:
+            under = free & shapely.dwithin(lake, at, 0.4 * head["cell"])
+            free &= ~under
+            here = before[under] * head["scale"]
+            if len(here) < 3:
+                continue
+            height = height or float(np.median(here))
+            if np.abs(here - height).max() > UNEVEN:
+                q[under] = round(height / head["scale"])
+                c = lake.representative_point()
+                print(f"{name}: lake at ({c.x:.0f}, {-c.y:.0f}): {len(here)} points from {here.min():.1f} to {here.max():.1f} m, now {height:.1f}")
+    for name, whole, _, first, q, before, *_ in grids:
+        if (q == before).all():
+            continue
+        d = np.diff(np.diff(q, axis=1, prepend=0), axis=0, prepend=0)
+        z, n = (d << 1) ^ (d >> 31), q.size
+        whole[first:first + 2 * n] = (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes()
+        (data / f"{name}.bin").write_bytes(gzip.compress(bytes(whole), 9, mtime=0))
 
 
 def rings(p):
@@ -141,11 +156,11 @@ def course(raw):
 
 def main(raw="data-raw", data="public/data"):
     raw, data = pathlib.Path(raw), pathlib.Path(data)
-    head = heights(gzip.decompress((data / "outskirts.bin").read_bytes()))[0]
+    head = head_of(gzip.decompress((data / "outskirts.bin").read_bytes()))[0]
     x0, y1 = head["x0"], -head["z0"]
     frame = shapely.box(x0, y1 - (head["rows"] - 1) * head["cell"], x0 + (head["cols"] - 1) * head["cell"], y1)
     wet = water(data, frame)
-    level(data / "outskirts.bin", [p for c, p in wet if c == "lake"])
+    level(data, [p for c, p in wet if c == "lake"])
     golf = course(raw)
     text = lambda v: json.dumps(v, separators=(",", ":"))
     listed = lambda items: "[\n" + ",\n".join(map(text, items)) + "\n]"

@@ -5,6 +5,7 @@ import { area, trees } from './far-cemeteries.js';
 
 const LIFT = 0.12;               // m above the ground as it is drawn
 const LAKE = [1, 0.2, 0], BROOK = [0.6, 0, 0]; // kinds of water, as features/water.js has them in the colour: still and dark, and running
+const TWIST = 0.4;               // m that a corner of a square of the ground lies off the plane of the other three
 const NOTHING = { waters: [], land: [], ground: [], paths: [], trees: [] };
 const reads = new WeakMap();     // ctx -> what farParks() promised
 
@@ -34,8 +35,13 @@ export async function waterGeometry(THREE, waters, ring, inner, surfaceAt, pause
       for (const [piece, x, z] of squares(corners, ring)) {
         const city = x >= inner.x0 && z >= inner.z0 && x < x1 && z < z1;
         for (const [part, px, pz] of city ? squares(piece, inner) : [[piece, x, z]]) {
-          for (const half of split(part, ([a, b]) => a - px + b - pz - (city ? inner : ring).cell)) {
-            for (let k = 2; k < half.length; k++) for (const [a, b] of [half[0], half[k - 1], half[k]]) pos.push(a, surfaceAt(a, b) + LIFT, b);
+          // A cell of the city's grid is a twisted face: cut finer where it is far from two flat triangles.
+          const fine = city && twist(inner, px, pz) > TWIST ? { x0: px, z0: pz, cell: inner.cell / 4 } : null, { cell } = fine ?? (city ? inner : ring);
+          for (const [bit, bx, bz] of fine ? squares(part, fine) : [[part, px, pz]]) for (const half of split(bit, ([a, b]) => a - bx + b - bz - cell)) {
+            // On the line between the two grids each has a height of its own: ask a hair inside this piece.
+            const mx = half.reduce((sum, p) => sum + p[0], 0) / half.length, mz = half.reduce((sum, p) => sum + p[1], 0) / half.length;
+            const y = half.map(([a, b]) => surfaceAt(a + (mx - a) * 1e-4, b + (mz - b) * 1e-4) + LIFT);
+            for (let k = 2; k < half.length; k++) for (const j of [0, k - 1, k]) pos.push(half[j][0], y[j], half[j][1]);
           }
         }
       }
@@ -50,6 +56,8 @@ export async function waterGeometry(THREE, waters, ring, inner, surfaceAt, pause
   g.setAttribute('color', new THREE.Float32BufferAttribute(kinds, 3));
   return g;
 }
+
+const twist = ({ cols, cell, x0, z0, h }, x, z) => { const i = Math.round((z - z0) / cell) * cols + Math.round((x - x0) / cell); return Math.abs(h[i] - h[i + 1] - h[i + cols] + h[i + cols + 1]); };
 
 /** A convex shape cut along the lines of a grid: [piece, x, z of its square's first corner]. */
 function* squares(shape, { x0, z0, cell }) {
