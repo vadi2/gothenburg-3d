@@ -53,4 +53,9 @@ const HOUSES = [
   [2669, -2043, 'torpaTall'], [2685, -2045, 'torpaLowWing'], [2715, -2040, 'torpaWhiteStore'], [2616, -1962, 'torpaOffices'], [2662, -1948, 'torpaOffices'], [2655, -1976, 'torpaRailHalls'], [2697, -1960, 'torpaOffices'],
 ];
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+const OFFICES = new Set(['torpaHead', 'torpaDark', 'torpaCoolerHouse', 'torpaOffices']);
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (OFFICES.has(b.look)) b.c ??= 'office'; // the map gives no kind, and the yard of a block of flats would come to it
+  return found;
+}
