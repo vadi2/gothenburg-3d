@@ -2,7 +2,7 @@
 import { cladding, fieldsOf, onBand, onField, stairLine } from './clad.js';
 import { wallOpenings, passageHeight } from '../features/passages.js';
 import {
-  TILE, STONE, LAMELLA, INDUSTRY, WOOD, LANDSHOVDING, ROOF_FLAT, CHURCH, MODERN, FRESH, ROOF_METAL, ROOF_TILE, PLAIN, FLOOR, BAY, baysOf, F_BRICK,
+  TILE, STONE, LAMELLA, INDUSTRY, WOOD, LANDSHOVDING, ROOF_FLAT, CHURCH, MODERN, FRESH, ROOF_METAL, ROOF_TILE, PLAIN, SMOOTH, FLOOR, BAY, baysOf, F_BRICK,
   TIGHT, TIGHT_BAY, SOBER, WALL, F_RAISED, GARAGE_DOORS, SHED_DOOR, DOOR_SHIFT, ENTRANCES, ROOF_GLASS, DORMER, DORMER_FRONT,
 } from './styles.js';
 import {
@@ -938,7 +938,7 @@ export const extruder = {
 
       if (look?.frontons) {
         const wall = col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), trim = cap.copy(wall).lerp(soffitCol, 0.6).clone();
-        for (const o of look.frontons) fronton(t, o, { ring: outer, base, eaves, floors, style, flags: brick ? F_BRICK : 0, seed, wall, trim, paint: (c) => cap.set(c) });
+        for (const o of look.frontons) for (const ring of o.yard ? rings.slice(1) : [outer]) fronton(t, o, { ring, base, eaves, floors, style, flags: brick ? F_BRICK : 0, seed, wall, trim, paint: (c) => cap.set(c) });
       }
 
       // ---- boxes of sheet on both sides of a roof: two with a window for every home of a row, or wider ones at the places `at`, or one every `bay` metres; a list has a row for each entry
@@ -1240,15 +1240,15 @@ export const extruder = {
       t.setColor(wall); t.setFac(CHURCH, seed, Math.round(wallTop / 11), flags);
       drum(t, cx, cy, 4, turn, R, bottom, R, y0, base);
       cornice.copy(wall).lerp(soffitCol, 0.5);
-      t.setColor(cornice); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK);
-      drum(t, cx, cy, 4, turn, R + 0.5, y0 - 0.6, R + 0.5, y0 + 0.3, y0);
+      t.setColor(cornice); t.setFac(SMOOTH, seed, 1, F_RAISED);
+      drum(t, cx, cy, 4, turn, R + 0.5, y0 - 0.6, R + 0.5, y0 + 0.3, base);
       lid(t, cx, cy, 4, turn, R + 0.5, y0 + 0.3);
       cap.set(s.cap); t.setColor(cap); t.setFac(ROOF_METAL, seed, 0, 0);
       const o = hw / Math.cos(Math.PI / 8); // an octagon as wide as the tower
       if (s.top === 'lantern') {
         const H = y1 - y0;
         drum(t, cx, cy, 4, turn, R, y0 + 0.3, hw * 0.75, y0 + H * 0.3);
-        t.setColor(cornice); t.setFac(CHURCH, seed, 1, F_RAISED | F_BRICK);
+        t.setColor(cornice); t.setFac(CHURCH, seed, 1, F_RAISED);
         drum(t, cx, cy, 8, turn, o * 0.55, y0 + H * 0.28, o * 0.55, y0 + H * 0.55, y0 + H * 0.28);
         t.setColor(cap); t.setFac(ROOF_METAL, seed, 0, 0);
         drum(t, cx, cy, 8, turn, o * 0.66, y0 + H * 0.55, o * 0.45, y0 + H * 0.68);
