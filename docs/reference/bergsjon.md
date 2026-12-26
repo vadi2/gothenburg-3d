@@ -7,7 +7,7 @@ Houses: `pipeline/far/bergsjon-east.json`, made as the top of `pipeline/western_
 - **Outlines, eaves, stairwells and garages**: the city's base map (Baskarta). **Roofs, balconies, car parks, cars, playgrounds**: the aerial photo of 2025.
 - **Rymdtorget's towers**, Sven Brolid, 1965 to 1967: ten storeys, a wide edge of sheet, a low house for the lift on the roof, white balconies.
 - **Tellusgatan**: three floors of brick in long steps, one row of seven pieces in a curve and two straight ones of three, all under low red sheet. Doors on one side, balconies on the other.
-- **The slabs** stand beside garages with grass and asphalt on top; the stairwells stand out in red or grey towards the west. South of Tellusgatan's rows a parking house, 135 m long, with cars on its roof.
+- **The slabs** stand beside garages with grass and asphalt on top; the stairwells stand out in red or grey towards the west. South of Tellusgatan's rows a parking house, 135 m long, with cars on its roof (3.8 m high in the game instead of the 2.8 m of the survey, for the game's coarser ground would come through).
 - **Stjärnbildsgatan**: slabs of four floors, cut down in the 1980s to rows of two floors with tiled roofs.
 - **The rows in the south**: homes of 6.25 m, a store along the lane and a small roof on posts over most terraces.
 - Two sheds near Komettorget that the older map had, (6282,-5047) and (6288,-5022), are gone: reeds in the photo.
@@ -19,4 +19,4 @@ The city museum's programme for modern buildings (volume 3) and Schulz and other
 Every wall's exact colour, windows and doors on the ground floor, the shop's front, which sort of play thing stands where. Komettorget's slab: walls after its neighbours.
 
 ## Left
-Small lanes, drives and foot paths (`far_paving.py` of T69 can read them), the lines of the bays at the slabs, which slant in the photo by an angle that was judged by eye, the lamps, and the cage round the pitch for football.
+Small lanes, drives and foot paths (`far_paving.py` of T69 can read them), the lines of the bays at the slabs, which slant in the photo by an angle that was judged by eye, the lamps, the allotments under plastic north of the shop (x 6247 to 6308, z -4934 to -4890; one plain box before), and the cage round the pitch for football.

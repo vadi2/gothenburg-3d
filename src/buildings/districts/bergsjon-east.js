@@ -51,10 +51,10 @@ const { LOOKS: NAMED, named } = nameLooks('bergEast', [
   ...all(store('#a8a49a', '#77725f'), [[6003.9, -4820.1], [6045.8, -4734.7]]), [6112.3, -4637.1, deck('#8b877d')], [6251.5, -4563.2, deck('#8d8d8b', { street: 1 })], // `street`: its roof is as high above the lowest corner as far-yards.js puts the cars
   ...all(low('#9a6a58', '#7a5a4e'), [[6137.7, -4561.4], [6012.1, -4780.6]]),
   komet(6327.1, -5004.1, 5, 21.5),
-  [6271.1, -4861.1, low('#a9a49a', '#5b656c', { shop: { to: [WEST], h: 2.8, canopy: '#8f9694', portal: null, min: 9 } })], [6284.9, -4861.6, store('#a9a49a', '#68737a')],
+  [6271.1, -4861.1, low('#a9a49a', '#5b656c', { blind: 1, gable: '#a9a49a', shop: { to: [WEST], h: 2.8, canopy: '#8f9694', portal: null, min: 9 } })], [6284.9, -4861.6, store('#a9a49a', '#68737a')],
   [6015.4, -4916.2, low('#b98a6a', '#606d76', { brick: 1 })],
   [6046.4, -5010.9, nursery('#c98457')], [6268.5, -4951.7, nursery('#b07a70')],
-  [6075.8, -4555.7, low('#c9b79a', '#525e68', { fresh: 1, solar: { at: [[6061, -4561, 6078, -4570, 9], [6072, -4549, 6090, -4548, 9]] } })],
+  [6075.8, -4555.7, low('#c9b79a', '#525e68', { fresh: 1, solar: { at: [[6058.5, -4559, 6071.4, -4566.7, 10], [6091.5, -4544.2, 6077.8, -4552.6, 11]] } })],
   // Stjärnbildsgatan, and the row along Kosmosgatan with the homes' terraces on the hill behind
   ...all(cut(WEST), [[6000.2, -4700.4]]), ...all(cut(NORTH), [[6034.4, -4676.5]]), ...all(cut(EAST), [[6060.9, -4662.1]]), ...all(cut([-0.83, 0.55]), [[6053.8, -4617.4]]),
   ...[[6120.5, -4530.1, 0.31], [6153.4, -4522.1, 0.12], [6184.1, -4520.8, -0.05], [6223.3, -4523.4, 0], [6244.1, -4523.8, -0.03], [6267.8, -4526.4, -0.13], [6294, -4532.6, -0.27], [6319.1, -4541.8, -0.4]].map(([x, z, lean]) => [x, z, homes('#d6d0c2', ROAD, [-lean, -Math.sqrt(1 - lean * lean)].map((v) => Math.round(v * 100) / 100), { up: '#8c7a66' })]),

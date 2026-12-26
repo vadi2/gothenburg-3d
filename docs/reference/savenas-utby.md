@@ -26,4 +26,4 @@ x 6000 to 6362, z -4180 to -3080. `pipeline/far/utby-east.json` and `utby-yards-
 - **Seen or measured**: outlines and eaves of the base map; roofs, dormers, car parks, containers, stacks and walls on the photo of 2025. Four sheds that the base map lacks were traced on the photo: (6227.5,-3574.5), (6312,-3565.8), (6262.8,-3532), (6144.5,-3315).
 - **The rows** round the green have homes of 7.7 m in one and a half floors, steep tiled roofs and two dormers of sheet to a home, towards the garden.
 - **Guesses**: all walls (pale and yellow plaster in turn), the heights of the four sheds and of the walls of the scrap yards, which container has which colour.
-- **Left**: small lanes and drives, the heaps of scrap, the wagons on the sidings, the solar field west of the scrap yard (x 5860 to 6135, z -3340 to -3190).
+- **Left**: small lanes and drives, the heaps of scrap and of wood (one plain box before), the wagons on the sidings, the solar field west of the scrap yard (x 5860 to 6135, z -3340 to -3190; its edge in the north-east runs slantwise, along the row of containers).
