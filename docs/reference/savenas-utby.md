@@ -26,7 +26,8 @@ x 6000 to 6362, z -4180 to -3080. `pipeline/far/utby-east.json` and `utby-yards-
 - **Seen or measured**: outlines and eaves of the base map; roofs, dormers, car parks, containers, stacks and walls on the photo of 2025. Four sheds that the base map lacks were traced on the photo: (6227.5,-3574.5), (6312,-3565.8), (6262.8,-3532), (6144.5,-3315).
 - **The rows** round the green have homes of 7.7 m in one and a half floors, steep tiled roofs and two dormers of sheet to a home, towards the garden.
 - **Guesses**: all walls (pale and yellow plaster in turn), the heights of the four sheds and of the walls of the scrap yards, which container has which colour.
-- **Left**: small lanes and drives, the heaps of scrap and of wood (one plain box before), the wagons on the sidings.
+- **Streets, drives and patios** between the homes, z -4030 to -3640: `far_paving.py`, off five photos (`src/yards/far/utby-east-paving.js`, written by the script). Which is slabs and which asphalt is its guess.
+- **Left**: the avenue between its trees is paved only in part, the heaps of scrap and of wood (one plain box before), the wagons on the sidings.
 
 ## The solar park (T66)
 x 5620 to 6135, z -3335 to -3180, west of the scrap yard: `src/features/solar-park.js`, the grass under it in `src/yards/far/solar-park.js`. 69 rows in three fields, a lane between the western two and a ditch between the eastern two.
@@ -39,5 +40,5 @@ x 6000 to 6362, z -3060 to -2530: works by the river, the motorway, and the west
 - **Seen on the photo of 2021** (it covers more of Partille than the one of 2025): colours and shapes of the roofs, by eye for 50 villas; hedges, by hand in `pipeline/far/hedges/partille-west.json`, as there is no survey of them; car parks and which bays were taken; playgrounds; tent halls, tanks, containers.
 - **Heights**: off the shadows for the large buildings, about 1 m of shadow to the north for 1 m of height; for the villas a guess by size and kind of roof.
 - **The rows** x 6070 to 6124 have homes of 5.9 m, counted by their canopies; doors to the paths between them, gardens on the other side.
-- **Guesses**: all walls. In the scrap yard only how close the old vehicles stand is seen, not which one stands where.
+- **Guesses**: all walls, and the front doors of the three houses of flats. In the scrap yard only how close the old vehicles stand is seen, not which one stands where.
 - **Left**: drives and garden paths, the hall across x 6000 at z -3005 (T56's ground), houses that reach over the end of the drawn ground at x 6368.

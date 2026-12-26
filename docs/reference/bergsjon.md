@@ -19,4 +19,4 @@ The city museum's programme for modern buildings (volume 3) and Schulz and other
 Every wall's exact colour, windows and doors on the ground floor, the shop's front, which sort of play thing stands where. Komettorget's slab: walls after its neighbours.
 
 ## Left
-Small lanes, drives and foot paths (`far_paving.py` of T69 can read them), the lines of the bays at the slabs, which slant in the photo by an angle that was judged by eye, the lamps, the allotments under plastic north of the shop (x 6247 to 6308, z -4934 to -4890; one plain box before), and the cage round the pitch for football.
+Lanes and foot paths except between the rows in the south and along the curved row (those are off the photos, `src/yards/far/bergsjon-east-paving.js`, by `far_paving.py`), the lines of the bays at the slabs, which slant in the photo by an angle that was judged by eye, the lamps, the allotments under plastic north of the shop (x 6247 to 6308, z -4934 to -4890; one plain box before), and the cage round the pitch for football.
