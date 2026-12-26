@@ -12,6 +12,7 @@ import shapely
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
+import far_layers
 import garden_paving
 
 
@@ -29,6 +30,7 @@ def whole(p):
 
 def main(raw, data, *places):
     raw, data = pathlib.Path(raw).resolve(), pathlib.Path(data).resolve()
+    far_layers.main(data)
     for place in places:
         asked = json.loads((HERE / "far" / f"{place}.json").read_text())
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in asked.get("drives", asked["boxes"])])
