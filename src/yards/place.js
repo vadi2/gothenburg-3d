@@ -35,6 +35,8 @@ import { FLATS_ROWS } from './motorway-flats-gardens.js';
 import { YARD_TABLES } from './anggarden-yards.js';
 import { PAVILION_ROWS } from './pavilion-garden.js';
 import { PLACE_ROWS } from './harlanda-places.js';
+import { HUSEN_HEDGES } from './kvibergshusen-yards.js';
+import { TRAM_HEDGES } from './kviberg-tram-yards.js';
 import { ROW_BOARDS, ROW_HEDGES, ROW_TABLES } from './harlanda-rows.js';
 import { layersOf } from '../core/spare-time.js';
 import { DEEPEST, nearKerb } from '../core/near-kerb.js';
@@ -193,7 +195,7 @@ export function* placeRows(ctx) {
     const road = anyRoad(x, z, 5), hit = post(x, z, 0.25);
     return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + 0.4) && !hit && !doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR);
   };
-  for (const [i, [x, z, dx, dz, len, high, kind = high ? 'hedge' : 'shrubs']] of [...GARDEN_ROWS, ...ROW_HEDGES, ...PLACE_ROWS, ...FLATS_ROWS, ...PAVILION_ROWS].entries()) {
+  for (const [i, [x, z, dx, dz, len, high, kind = high ? 'hedge' : 'shrubs']] of [...GARDEN_ROWS, ...ROW_HEDGES, ...PLACE_ROWS, ...FLATS_ROWS, ...PAVILION_ROWS, ...TRAM_HEDGES, ...HUSEN_HEDGES].entries()) {
     const steps = Math.max(4, Math.ceil(len / 0.3)), at = (k) => (k / steps - 0.5) * len;
     let from = 0, best = [0, 0];
     for (let k = 0; k <= steps; k++) {
@@ -224,7 +226,7 @@ export function* placeRows(ctx) {
     crowded, surveyed, add, skip: (x, z) => others(x, z) && !drives.read(x, z) && !(z < OTHERS[0][3] && surveyed(x, z)),
     far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
   });
-  yield* openGates(plots.villas, rows, taken, doors, spot);
+  yield* openGates(plots.villas, rows, taken, doors, spot, ctx.blockedAt);
   const trunk = (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r);
   const graves = new Grid(40); // a garden ends at the wall of a cemetery
   for (const l of data.landuse.landuse) if (l.c === 'cemetery' || l.c === 'grave_yard') { const r = flatToXZArray(l.r[0]), b = ringBounds(r); graves.insert(r, b.minx, b.minz, b.maxx, b.maxz); }

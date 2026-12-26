@@ -1,6 +1,9 @@
 // The trees beyond the edge of the map that stand outside woods, surveyed by the city or seen from space: public/data/far-trees.bin, see pipeline/far_trees.py.
 import { inflate } from '../../core/unpack.js';
 import { Grid } from '../../core/spatial.js';
+import { isClear } from '../../yards/outskirts-clear.js';
+
+export const GARDEN = 4.5; // m, the height of a small tree in a garden
 
 const LOW = [3.2, 2.2]; // m: a tree too low to be seen from space, and by how much more it may grow
 const ROOM = 7;         // m between such a tree and one that is made up
@@ -38,4 +41,15 @@ export function gapsBetween(list) {
     }
     return true;
   };
+}
+
+/** Hands every tree over, each where it really stands, in paved yards and car parks too: to trees.js (ctx.edgeTrees) if one can ride there, else to its cell of outskirts.js. shut: a track, or a house built since. */
+export async function plantSingles(ctx, list, { cellAt, beside, groundAt, shut, chance, pause }) {
+  for (const [i, t] of list.entries()) {
+    if (i % 1000 === 999) await pause();
+    const { x, z, needle } = t, tall = heightOf(t, chance()), luck = chance(), turn = chance() * 6.28;
+    if (shut(x, z) || (!t.surveyed && isClear(x, z))) continue;
+    const tree = [x, z, Math.max(3, tall * 0.7) * (needle ? 0.62 : 1), tall, needle ? 1 : 0, luck, turn];
+    if (beside(x, z)) ctx.edgeTrees.push([...tree, groundAt(x, z), t.surveyed]); else cellAt(x, z)[needle ? 'spruce' : 'broad'].push(tree);
+  }
 }

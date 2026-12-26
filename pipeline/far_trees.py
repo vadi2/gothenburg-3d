@@ -85,7 +85,7 @@ def of_game(name, pattern):
 
 def real_strips():
     """The strips where the game draws the streets of roads.json, not those of outskirts.bin."""
-    listed = of_game("beyond-edge.js", r"STREETS = (\[.*?\]);")
+    listed = of_game("beyond-edge.js", r"STREETS = (\[.*?\]);").replace("E6", of_game("beyond-edge.js", r"E6 = (\[.*?\]);"))
     return shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in [*json.loads(listed), [-4180, 2785, -3970, 3034]]])  # the last: see REAL_STREETS in outskirts.js
 
 
