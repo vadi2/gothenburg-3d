@@ -43,10 +43,16 @@ try {
     const laid = await goTo(...at);
     const r = await city.page.evaluate(([x, z]) => {
       const { ctx } = window.__game, spots = new Map(), steps = [];
+      let steepest = 0;
       let points = 0, highest = null;
       for (const m of ctx.scene.getObjectByName('street-details').children.flatMap((made) => made.children)) {
         if (m.name !== 'tram-rails') continue;
         const p = m.geometry.attributes.position;
+        // How much they rise along each strip (two triangles, six points) that is longer than wide, but for what the ground does.
+        for (let i = 0; i < p.count; i += 6) for (let a = 0; a < 6; a++) for (let b = 0; b < a; b++) {
+          const [q, r] = [i + a, i + b].map((k) => ({ x: p.getX(k), z: p.getZ(k), y: p.getY(k) - ctx.heightAt(p.getX(k), p.getZ(k)) })), l = Math.hypot(q.x - r.x, q.z - r.z);
+          if (l > 0.27 && Math.hypot(q.x - x, q.z - z) < 60) steepest = Math.max(steepest, Math.abs(q.y - r.y) / l);
+        }
         for (let i = 0; i < p.count; i++) {
           const px = p.getX(i), y = p.getY(i), pz = p.getZ(i), off = Math.hypot(px - x, pz - z);
           if (off > 60) continue;
@@ -56,9 +62,9 @@ try {
           if (before === undefined) spots.set(spot, y); else if (Math.abs(before - y) > 0.02) steps.push(`${px.toFixed(1)} ${pz.toFixed(1)}`);
         }
       }
-      return { points, highest: highest && +highest.toFixed(3), steps: [...new Set(steps)] };
+      return { points, highest: highest && +highest.toFixed(3), steepest: +steepest.toFixed(3), steps: [...new Set(steps)] };
     }, at);
-    check(`${name}: the rails have no step`, laid && r.points > 100 && !r.steps.length && (!top || (r.highest !== null && r.highest < top)), `${r.points} points, ${r.highest ?? '-'} m above the street, ${r.steps.length} steps: ${r.steps.slice(0, 6).join('; ')}`);
+    check(`${name}: the rails have no step`, laid && r.points > 100 && !r.steps.length && r.steepest < 0.1 && (!top || (r.highest !== null && r.highest < top)), `${r.points} points, ${r.highest ?? '-'} m above the street, steepest ${r.steepest}, ${r.steps.length} steps: ${r.steps.slice(0, 6).join('; ')}`);
   }
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('; ') || 'none');

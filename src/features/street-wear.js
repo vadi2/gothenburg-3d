@@ -8,7 +8,7 @@ import { hash01, pointInRing } from '../core/geo.js';
 import { dirtyEdges } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
 import { MAJOR, RAIL, CARS, M_RAIL } from './street-index.js';
-import { streetY } from '../core/street-height.js';
+import { underStreet } from '../core/street-height.js';
 import { DISTRICTS } from '../ui/map/districts.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -31,12 +31,6 @@ const TINT = new Set([STRIP.dust, STRIP.lane, STRIP.gutter, STRIP.seam, ITEM.sta
 const CRACKS = ['crack', 'seam', 'net', 'sealed'];
 const WHITE = [1, 1, 1], GRANITE = [1.35, 1.33, 1.3];
 const OLD_TOWN = DISTRICTS.find(([name]) => name === 'Inom Vallgraven')[1];
-
-/** The ground that a street at x,z would lie on. Where a bridge comes down, its deck is the street, up to as high above the ground as asphalt lies: what is drawn on the street went up by that once more. */
-function groundUnder(ctx, x, z) {
-  const y = streetY(ctx, x, z), ground = ctx.groundAt?.(x, z) ?? y;
-  return y > ground ? Math.max(ground, y - ROAD_Y) : y;
-}
 
 /** Offsets of a street's edge from its centreline at point i, as buildRibbons mitres them (for a half width of 1). */
 export function miter(p, i) {
@@ -181,7 +175,7 @@ export function* createWear(ctx, streets) {
     const pt = (t, d) => {
       const f = t / p.len, b = bow ? p.len * f * (1 - f) * (bow[0] * (1 - f) - bow[1] * f) : 0;
       const x = p.ax + p.ux * t - p.uz * b + (e0[0] + (e1[0] - e0[0]) * f) * d, z = p.az + p.uz * t + p.ux * b + (e0[1] + (e1[1] - e0[1]) * f) * d;
-      return [x, groundUnder(ctx, x, z) + y + (y1 - y) * (t - t0) / (t1 - t0 || 1) + LIFT, z];
+      return [x, underStreet(ctx, x, z, ROAD_Y + LIFT) + y + (y1 - y) * (t - t0) / (t1 - t0 || 1) + LIFT, z];
     };
     const cut = (s, e, A, D, B, C, as, ae) => {
       const len = e - s;
@@ -201,14 +195,14 @@ export function* createWear(ctx, streets) {
   /** A single item of w x l metres lying at x,z, turned along ux,uz. */
   function item(out, x, z, ux, uz, w, l, name, { y = ROAD_Y, col = WHITE, a = 1 } = {}) {
     const [x0, y0, x1, y1] = ITEM[name];
-    const pt = (r, f) => { const px = x - uz * r + ux * f, pz = z + ux * r + uz * f; return [px, groundUnder(ctx, px, pz) + y + LIFT, pz]; };
+    const pt = (r, f) => { const px = x - uz * r + ux * f, pz = z + ux * r + uz * f; return [px, underStreet(ctx, px, pz, ROAD_Y + LIFT) + y + LIFT, pz]; };
     put(out, pt(-w / 2, -l / 2), pt(-w / 2, l / 2), pt(w / 2, l / 2), pt(w / 2, -l / 2), [x0, y1, x0, y0, x1, y0, x1, y1], col, a);
   }
 
   /** A crack of `kind` around the spot t, d of piece p, in a strip of w x l metres along the street or across it. The shader draws it: every seed another one. */
   function crack(out, p, t, d, across, w, l, kind, seed) {
     const [x0, y0, x1, y1] = ITEM.crack, [x, z] = at(p, t, d), ux = across ? -p.uz : p.ux, uz = across ? p.ux : p.uz, n = Math.ceil(l / 3);
-    const pt = (r, f) => { const px = x - uz * r + ux * f, pz = z + ux * r + uz * f; return [px, groundUnder(ctx, px, pz) + ROAD_Y + LIFT, pz]; };
+    const pt = (r, f) => { const px = x - uz * r + ux * f, pz = z + ux * r + uz * f; return [px, underStreet(ctx, px, pz, ROAD_Y + LIFT) + ROAD_Y + LIFT, pz]; };
     const col = [(CRACKS.indexOf(kind) + 0.05 + 0.9 * (seed % 1)) / CRACKS.length, w / CRACK_MAX, l / CRACK_MAX];
     for (let k = 0; k < n; k++) { // in pieces that follow the ground
       const a = k / n, b = (k + 1) / n, va = y1 + (y0 - y1) * a, vb = y1 + (y0 - y1) * b;
@@ -233,18 +227,22 @@ export function* createWear(ctx, streets) {
     return beds;
   }
 
-  /** Whether the tram track p leaves the street at t, an end of a stretch in it: there its rails go on 5 cm higher. The next piece may be in another tile. On a bridge they lie as high as in the street: that only counts with `bridges`. */
-  function leaves(p, t, bridges = false) {
+  /** Whether the tram track p leaves the street at t, an end of a stretch in it: there its rails go on 5 cm higher. The next piece may be in another tile.
+   * `rust`: whether that ends there. So it does at a bridge, where the rails lie as high as in the street, but not where one of two tracks goes on in the street. */
+  function leaves(p, t, rust = false) {
     if (p.cls !== 'tram') return false;
     if (t > 0 && t < p.len) return !inStreet(p).some(([s, e], k, all) => (s === t && all[k - 1]?.[1] === t) || (e === t && all[k + 1]?.[0] === t));
-    const [x, z] = at(p, t, 0);
+    const [x, z] = at(p, t, 0), away = t > 0 ? 1 : -1; // along p, which way it goes on
+    let out = false;
     for (const o of streets.around(x, z)) {
-      if (o === p || o.kind !== RAIL || o.cls !== 'tram' || (o.deck && !bridges)) continue;
-      const beds = o.deck ? [] : inStreet(o);
-      if (Math.hypot(o.ax - x, o.az - z) < 0.06 && beds[0]?.[0] !== 0) return true;
-      if (Math.hypot(o.bx - x, o.bz - z) < 0.06 && beds.at(-1)?.[1] !== o.len) return true;
+      if (o === p || o.kind !== RAIL || o.cls !== 'tram' || (o.deck && !rust)) continue;
+      const begins = Math.hypot(o.ax - x, o.az - z) < 0.06;
+      if (!begins && Math.hypot(o.bx - x, o.bz - z) >= 0.06) continue;
+      const beds = o.deck ? [] : inStreet(o), stays = begins ? beds[0]?.[0] === 0 : beds.at(-1)?.[1] === o.len;
+      if (!stays) out = true;
+      else if (rust && (o.ux * p.ux + o.uz * p.uz) * away * (begins ? 1 : -1) > 0) return false;
     }
-    return false;
+    return out;
   }
 
   /**
@@ -260,8 +258,8 @@ export function* createWear(ctx, streets) {
       if (!setts) for (let k = 0; k < n; k++) between(p, s + (e - s) * k / n, s + (e - s) * (k + 1) / n, out, crossings);
     }
     /** Calls fn(from, to, height at from, height at to) for a stretch in the street: 1 is that of the track outside it, 0 its own. */
-    const slopes = (s, e, bridges, fn) => {
-      const up = leaves(p, s, bridges), down = leaves(p, e, bridges), l = Math.min(SLOPE, (e - s) / (up && down ? 2 : 1));
+    const slopes = (s, e, rust, fn) => {
+      const up = leaves(p, s, rust), down = leaves(p, e, rust), l = Math.min(SLOPE, (e - s) / (up && down ? 2 : 1));
       if (up) fn(s, s + l, 1, 0);
       if (e - s > l * (up + down) + 0.01) fn(up ? s + l : s, down ? e - l : e, 0, 0);
       if (down) fn(e - l, e, 0, 1);
@@ -335,7 +333,7 @@ export function* createWear(ctx, streets) {
         if (Math.hypot(o.ax + o.ux * l - x, o.az + o.uz * l - z) < o.hw + 0.5) return;
       }
     }
-    const pt = (t, d) => { const [x, z] = at(p, t, d); return [x, groundUnder(ctx, x, z) + ROAD_Y + LIFT, z]; };
+    const pt = (t, d) => { const [x, z] = at(p, t, d); return [x, underStreet(ctx, x, z, ROAD_Y + LIFT) + ROAD_Y + LIFT, z]; };
     for (const o of [-0.12, 0.12]) paint(out, pt(s, ends[0] + o - 0.05), pt(e, ends[1] + o - 0.05), pt(e, ends[1] + o + 0.05), pt(s, ends[0] + o + 0.05), e - s, hash01(p.id + s));
   }
 
