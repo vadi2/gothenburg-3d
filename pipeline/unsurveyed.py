@@ -20,6 +20,7 @@ ROUND = 200  # m round a place that is fetched as well
 FLOOR, FOOT = 2.8, 0.3  # m: a floor of a block of flats, and what lies under the lowest
 SMALL, HUT, VILLA = 45, 14, 260  # m2: smaller is a garage, or without room for a car an annexe; larger is no villa
 SHED = 2.4  # m
+END = 6366  # m: there the ground of outskirts.bin ends in the east
 LOW = {"garage", "garages", "shed", "carport", "roof", "shelter", "service"}
 FLOORS = {"apartments": 3, "school": 2, "terrace": 2}  # where the map does not say it; all else has one
 TRUE_NORTH = 1.3  # m
@@ -37,7 +38,7 @@ class Unsurveyed:
             if r["is_underground"]:
                 continue
             for p in edge.polys(edge.proj_geom(shapely.from_wkb(r["geometry"]))):
-                if area.contains(p.centroid):
+                if area.contains(p.centroid) and p.bounds[2] < END:
                     self.shapes.append(shapely.Polygon(p.exterior))
                     self.rows.append(r)
         self.drawn = {}  # by the number of the outline: class, words, height

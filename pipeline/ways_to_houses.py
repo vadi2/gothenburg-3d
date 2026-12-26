@@ -18,6 +18,7 @@ import shapely
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
 import mapped_places as mapped
+from unsurveyed import END
 
 VILLA = {"detached", "semidetached_house"}
 FULL, LEAN = 5.6, 2.4  # m: the widest and the narrowest drive before a gate
@@ -25,6 +26,7 @@ OWN_GARAGE = 14  # m: a garage as near as that is the house's
 BEFORE = 5  # m: as much is free before a gate
 ROW_HOME = 6.5  # m: how wide a home in a row is, with a door each
 SPOT = 6  # m: "nodrive" means the house within that
+VOID = [END, -10000, 10000, 10000]  # x0, z0, x1, z1, m: beyond the last ground there is nothing to pave
 
 
 class Known(mapped.Place):
@@ -39,7 +41,7 @@ class Known(mapped.Place):
         by_hand = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.own.get("courts", [])])
         self.play = [p for p in self.play if not by_hand.contains(p.centroid)]
         self.pitches = [(tags, p) for tags, p in self.pitches if not by_hand.contains(p.centroid)]
-        self.left = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.own.get("leave", [])])
+        self.left = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in [*self.own.get("leave", []), VOID]])
 
 
 def gate_of(shape, way):
