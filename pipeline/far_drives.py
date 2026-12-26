@@ -262,7 +262,7 @@ def main(raw, data, only=None):
     if only not in (None, *everywhere):
         raise SystemExit(f"No place {only}")
     before = []
-    for name, (boxes, _, _, year, path) in everywhere.items():
+    for name, (boxes, *_, year, path) in everywhere.items():
         if only in (None, name):
             houses = json.loads(path.read_text())
             rows = read(raw, data, boxes, year, houses, before)

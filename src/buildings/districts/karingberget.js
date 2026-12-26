@@ -41,6 +41,7 @@ const { LOOKS, named } = nameLooks('karingberget', [
   ...all(hall(GREY, '#858d93', { pitch: 0.06 }), [[-6428.6, 3039.8], [-6378.3, 3059.1]]),
   [-6406.45, 3041.05, hall(GREY, DARK, { pitch: 0.2 })],
   [-6415.15, 3024.45, flatHall(GREY, '#7a868d')],
+  [-6237.9, 3124, hall('#c9c7ba', '#cdd0c9', { pitch: 0.3, blind: 1 })], // a tent
   [-6287.5, 3116.1, hall(RED, '#4d575e')],
   [-6293.7, 3129.7, flatHall(RED, '#4d565d')],
   ...all(hall(RED, DARK, { pitch: 0.3 }), [[-6482.1, 3560.65], [-6433.95, 3565.45], [-6528.7, 3631.3], [-6377.45, 3516.75]]),
