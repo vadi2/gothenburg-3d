@@ -1,7 +1,7 @@
 """The small streets, drives and paths between the houses of LIVED in build_outskirts.py that outskirts.bin had only as pixels: adds their lines to it, in place (T16).
 
 Usage: python3 -I pipeline/far_streets.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
-build_outskirts.py does the same when it makes the whole file again. That takes the radar heights and moves hedges and trees everywhere; this leaves all else as it is.
+build_outskirts.py also adds them when it makes the whole file again, but without clear() below: some then run through houses and parked cars. That run takes the radar heights and moves hedges and trees everywhere; this leaves all else as it is.
 Running it twice changes nothing. Under the new lines the ground map no longer counts road, or a grey blur would lie beside them.
 """
 import gzip, json, pathlib, subprocess, sys
@@ -20,6 +20,7 @@ from level_streets import pack
 THERE = 4.0  # m from a line that is there already: the same street
 LEAST = 6.0  # m: shorter rests are left out
 ON_FOOT = {"path", "walk"}
+NARROW = {*ON_FOOT, "service"}  # these keep their whole width clear of a house; a street that has one close by goes on
 ROOM = 0.3   # m between a street and a house
 YARDS = {"service", "residential", "living_street"}  # that is what the map calls the lanes of car parks
 
@@ -70,14 +71,15 @@ def main(raw, data):
     pieces = [(k, q) for k, p in pieces for q in (outside(p) if names[k & 15] in ON_FOOT and place(p).intersects(LIVED) else [p])]
     there = {on: shapely.union_all([place(p) for k, p in pieces
                                     if (names[k & 15] in ON_FOOT) == on and names[k & 15] not in ("hedge", "bed")]).intersection(LIVED.buffer(9)).buffer(THERE) for on in (True, False)}
-    walls = shapely.STRtree([shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10).buffer(0) for b in json.loads((data / "far-houses.json").read_text())["buildings"]])
+    walls = shapely.STRtree([shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10).buffer(0) for name in ("far-houses", "buildings")
+                             for b in json.loads((data / f"{name}.json").read_text())["buildings"]])
 
     bays = shapely.STRtree(shapely.linestrings(np.reshape(json.loads(subprocess.run(["node", "pipeline/far_bays.mjs"], capture_output=True, text=True, check=True).stdout), (-1, 2, 2))))
 
     def clear(line, name):
         """The line without what lies in a house, and one of YARDS without what lies across the bays that someone traced off the photo: there the map's aisles are metres off."""
         half = STREETS[name] / 2
-        for things, room in ((walls, half + ROOM), *([(bays, half)] if name in YARDS else [])):
+        for things, room in ((walls, half + ROOM if name in NARROW else 0), *([(bays, half)] if name in YARDS else [])):
             line = line.difference(shapely.union_all(things.geometries[things.query(line, "dwithin", room)]).buffer(room))
         return line
 
