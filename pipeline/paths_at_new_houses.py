@@ -40,6 +40,12 @@ PATHS = [  # before, after: points in decimetres
     ([(-20217, -16114), (-20566, -16111), (-20612, -16108), (-20639, -16103), (-20653, -16100), (-20684, -16087), (-20714, -16067), (-20729, -16050), (-20900, -15768), (-20987, -15625), (-20595, -15378), (-20585, -15372)],
      [(-20217, -16114), (-20566, -16111), (-20605, -16100), (-20635, -16089), (-20650, -16085), (-20680, -16072), (-20712, -16056), (-20729, -16050), (-20900, -15768), (-20987, -15625), (-20595, -15378), (-20585, -15372)]),  # the lane in its yard, clear of the south wing's corner (T39)
     ([(-20639, -16103), (-20620, -16148), (-20494, -16342), (-20400, -16488), (-20263, -16505)], [(-20635, -16089), (-20620, -16148), (-20494, -16342), (-20400, -16488), (-20263, -16505)]),  # the footway that meets it there
+    # Over the garden on the roof of the flats at Nordostpassagen (T39): the game cut tunnels through the floor below it for them. An empty list: the path goes.
+    ([(-11676, -17517), (-11581, -17512), (-11527, -17509)], []),
+    ([(-11557, -17619), (-11558, -17567), (-11561, -17528), (-11581, -17512), (-11597, -17474), (-11614, -17434), (-11618, -17398), (-11600, -17320), (-11595, -17306), (-11559, -17205), (-11554, -16940), (-11557, -16592), (-11553, -16559), (-11548, -16543), (-11537, -16521), (-11537, -16257), (-11499, -16231)], []),
+    ([(-11679, -17307), (-11595, -17306)], []),
+    ([(-11557, -17619), (-11709, -17619)], []),
+    ([(-11557, -16592), (-11562, -16571), (-11570, -16554), (-11579, -16537), (-11592, -16522), (-11691, -16522)], [(-11592, -16522), (-11691, -16522)]),
 ]
 
 
@@ -48,6 +54,10 @@ def main(data):
     roads = json.loads(file.read_text(encoding="utf-8"))
     flat = lambda points: [v for q in points for v in q]
     moved = 0
+    gone = [flat(old) for old, new in PATHS if not new]
+    before = len(roads["segments"])
+    roads["segments"] = [s for s in roads["segments"] if s["p"] not in gone]
+    moved += before - len(roads["segments"])
     for s in roads["segments"]:
         for old, new in PATHS:
             if s["p"] == flat(old):
@@ -55,7 +65,7 @@ def main(data):
                 moved += 1
     if moved:
         pack.write_layer(file, roads)
-    print(f"{moved} paths moved")
+    print(f"{moved} paths moved or gone")
 
 
 if __name__ == "__main__":
