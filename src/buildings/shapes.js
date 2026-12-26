@@ -28,12 +28,18 @@ export function longest(r) {
   return most;
 }
 
-/** The direction of the longest side, one metre long. */
-export function longestWay(r) {
-  let most = 0, way = [1, 0];
+/** The way a house runs, one metre long: the side that most of the walls lie along or square to (within 5 degrees), of several the longest. */
+export function mainWay(r) {
+  const sides = [];
   for (let i = 0; i < r.length; i += 2) {
     const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], l = Math.hypot(dx, dy);
-    if (l > most) { most = l; way = [dx / l, dy / l]; }
+    if (l > 0.01) sides.push([dx / l, dy / l, l]);
+  }
+  let most = 0, way = [1, 0];
+  for (const [ax, ay, long] of sides) {
+    let fits = long * 0.01;
+    for (const [bx, by, l] of sides) if (Math.min(Math.abs(ax * bx + ay * by), Math.abs(ax * by - ay * bx)) < 0.087) fits += l;
+    if (fits > most) { most = fits; way = [ax, ay]; }
   }
   return way;
 }

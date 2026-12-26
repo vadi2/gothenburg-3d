@@ -7,7 +7,7 @@ import {
 } from './styles.js';
 import {
   orient, clearOf, insetRing, insetFree, wholeWalls, insetPastBays, insetPlain, withoutJogs, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
-  isConvex, orientedBox, longest, longestWay,
+  isConvex, orientedBox, longest, mainWay,
 } from './shapes.js';
 import { insetBeside } from './shapes.js';
 import { PATH_NEAR, doorsOnWall, pathEndsAt, sunkBays, drawDoorway } from './mapped-doors.js';
@@ -736,9 +736,10 @@ export const extruder = {
         t.setColor(sheet ? col.set(yardSide.col) : roofCol); t.setFac(sheet ? ROOF_METAL : roofStyle, seed, 0, 0);
       };
       const middle = (flat, k) => { let sum = 0; for (let v = k; v < flat.length; v += 2) sum += flat[v]; return sum / (flat.length / 2); };
-      const [lx, ly] = longestWay(outer);
-      /** Corners of a flat roof: felt and sheet lie square to the longest wall, whichever way the house stands. */
+      let way = null;
+      /** Corners of a flat roof: felt and sheet lie square to the walls, whichever way the house stands. */
       const layFlat = (r, y) => {
+        const [lx, ly] = way ??= mainWay(outer);
         for (let v = 0; v < r.length; v += 2) {
           const rx = r[v] - x0, ry = r[v + 1] - y0n;
           t.vert(r[v], y, -r[v + 1], rx * lx + ry * ly, ry * lx - rx * ly, 0, 0);
