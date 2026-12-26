@@ -9,7 +9,7 @@ import { findTrenches } from '../core/trenches.js';
 import { Soup, stoneMaterial } from './bridges.js';
 import { CYCLE_Y, ROAD_Y } from './roads.js';
 import { CLEAR } from '../core/tall-fog.js';
-import { HEADROOM } from '../core/underpasses.js';
+import { HEADROOM, STREET_HEADROOM } from '../core/underpasses.js';
 import { tunnelLook, SKIN } from '../core/tunnel-look.js';
 
 /** The painted lines of a street, counted to the left as everything is here. */
@@ -21,10 +21,11 @@ const LAMP = 8;                      // m between the lamps
 const PLINTH = 0.85, PANELS = 3.1;   // m, where the pale panels on the walls of a tunnel begin and end
 const IN = { road: '#4a4a4c', line: '#d9d9d2', panel: '#cdc9bc', concrete: '#7d7a72', ceiling: '#55534e', bed: '#4f4a43', ...RAIL_COLOURS };
 const SKINS = { road: SKIN.road, line: SKIN.paint, panel: SKIN.panel, concrete: SKIN.wall, ceiling: SKIN.ceiling, bed: SKIN.bed, rust: SKIN.paint, rail: SKIN.paint, siding: SKIN.paint };
-/** How well a tunnel is lit d m from its mouth (negative). The drawn part ends in the dark. */
-const high = (run) => (run.rail ? OVER_TRACK : run.path ? HEADROOM : CEILING);
+/** m from the floor of a run to its ceiling. */
+const high = (run) => (run.rail ? OVER_TRACK : run.path ? HEADROOM : run.street ? STREET_HEADROOM : CEILING);
 /** How high its surface lies above its floor: a path goes on outside as high as it is there. */
 const lift = (run) => (run.path ? CYCLE_Y : ROAD_Y);
+/** How well a tunnel is lit d m from its mouth (negative). The drawn part ends in the dark. */
 const light = (d) => Math.min(1, Math.max(0, (d + 57) / 30)) * 0.85;
 
 export default {
@@ -121,10 +122,10 @@ export default {
       if (inside) {
         const y = (a.y + b.y) / 2, next = beyond(run, between(a, b, 0.5), side, true);
         const top = high(run);
-        if (next && Math.abs(next.y - y) < 1) return;
+        if (next && Math.abs(next.y - y) < 1) { step(run, a, b, side, next); return; }
         const l = light(a.d), m = light(b.d), o = a.hw * side, q = b.hw * side; // pale panels to above a car's roof, bare concrete higher up
         const face = (y0, y1, colour) => inner.quad(at(a, o, a.y + y0), at(b, q, b.y + y0), at(b, q, b.y + y1), at(a, o, a.y + y1), l, m, colour, [a.d, o, y0], [b.d, q, y0], [b.d, q, y1], [a.d, o, y1]);
-        if (run.rail || run.path) face(0, top, IN.concrete);
+        if (run.rail || run.path || run.street) face(0, top, IN.concrete);
         else { face(0, PLINTH, IN.concrete); face(PLINTH, PANELS, IN.panel); face(PANELS, top, IN.concrete); }
         walls.push([a, b, side, false, undefined, Math.min(CEILING, top)]);
         return;
@@ -132,7 +133,33 @@ export default {
       // Where the edge of the road beside it crosses this one, the wall ends right there, not at the next sample.
       const free = (t) => !opens(run, between(a, b, t), side), tight = (t) => gap(run, between(a, b, t), side) < WALL;
       const cuts = [0, ...turns(free), ...turns(tight), 1].sort((p, q) => p - q);
-      for (let i = 0; i + 1 < cuts.length; i++) if (cuts[i + 1] - cuts[i] > 0.01 && free(Math.min(0.98, Math.max(0.02, (cuts[i] + cuts[i + 1]) / 2)))) openWall(run, cuts[i] ? between(a, b, cuts[i]) : a, cuts[i + 1] < 1 ? between(a, b, cuts[i + 1]) : b, side);
+      // A sliver of wall with the open road before and behind it is a post in the way: in a bend a hand's breadth belongs to neither stretch of that road.
+      const hand = 0.5 / Math.hypot(b.x - a.x, b.z - a.z), post = (t, u) => u - t < hand && !free(t - hand) && !free(u + hand);
+      for (let i = 0; i + 1 < cuts.length; i++) {
+        const [t, u] = [cuts[i], cuts[i + 1]], from = t ? between(a, b, t) : a, to = u < 1 ? between(a, b, u) : b;
+        if (u - t <= 0.01) continue;
+        if (!post(t, u) && free(Math.min(0.98, Math.max(0.02, (t + u) / 2)))) openWall(run, from, to, side);
+        else if (run.path) sill(run, from, to, side);
+      }
+    }
+    /** Below a path that comes in from the side and has climbed already: one would see through under it. */
+    function sill(run, a, b, side) {
+      const next = beyond(run, between(a, b, 0.5), side);
+      if (!next?.run.path || !joins(run, between(a, b, 0.5), next)) return;
+      const [ya, yb] = [a, b].map((p) => { const q = beyond(run, p, side); return Math.max(p.y - 0.1, (q?.run === next.run ? q : next).y - 0.02); });
+      soup.quad(...at(a, a.hw * side, a.y - 0.1), ...at(b, b.hw * side, b.y - 0.1), ...at(b, b.hw * side, yb), ...at(a, a.hw * side, ya), 'concrete');
+    }
+    /** Two tunnels side by side in one hall, but not level: a low wall along the higher floor of a path beside a street, as outside, and a face up to the higher ceiling. */
+    function step(run, a, b, side, next) {
+      const level = lift(run), other = [a, b].map((p) => (beyond(run, p, side, true) ?? next)), [na, nb] = other.map((q, i) => q.y - [a, b][i].y), up = lift(next.run) - level, kerb = run.street && next.run.path && Math.min(na, nb) > 0.3 ? 0.6 : 0, roof = high(next.run), top = high(run);
+      const face = (a0, a1, b0, b1, o = 0, i = 0) => { if (Math.max(a1 - a0, b1 - b0) + i > 0.03) { const corners = [[a, o, a0], [b, o, b0], [b, o + i, Math.max(b0, b1)], [a, o + i, Math.max(a0, a1)]]; inner.quad(...corners.map(([p, off, y]) => at(p, (p.hw + off) * side, p.y + y)), light(a.d), light(b.d), IN.concrete, ...corners.map(([p, off, y]) => [p.d, (p.hw + off) * side, y])); } };
+      face(level, level + na + up + kerb, level, level + nb + up + kerb);
+      face(Math.min(top, na + roof), top, Math.min(top, nb + roof), top);
+      if (!kerb) return;
+      const ta = level + na + up + kerb, tb = level + nb + up + kerb;
+      face(ta, ta, tb, tb, 0, WALL); // its top, and the side towards the path
+      face(ta - kerb - 0.1, ta, tb - kerb - 0.1, tb, WALL);
+      walls.push([a, b, side, false, undefined, Math.min(CEILING, top)]);
     }
     /** At which shares between 0 and 1 does yes(t) change its answer? Looks at both ends and the middle. */
     function turns(yes) {
@@ -156,26 +183,36 @@ export default {
       return q;
     }
     /** The sunk road just past the edge at p, if any. */
-    function beyond(run, p, side, inside = false) { return T.at(p.x + p.nx * (p.hw + 0.05) * side, p.z + p.nz * (p.hw + 0.05) * side, inside, run, 0, false); }
+    function beyond(run, p, side, inside = false, reach = 0.05) { return T.at(p.x + p.nx * (p.hw + reach) * side, p.z + p.nz * (p.hw + reach) * side, inside, run, 0, false); }
+    /** The same for an open stretch. Where a street and the path beside it go under a road at a slant, one of them is in the tunnel already where the other is not yet, and their edges may be a hand apart. */
+    function besideOpen(run, p, side) {
+      const next = beyond(run, p, side);
+      if (next || !(run.street || run.path)) return next;
+      const near = (q) => q && (q.run.street || q.run.path) && Math.abs(q.y - p.y) < 1;
+      return [beyond(run, p, side, true), beyond(run, p, side, false, WALL), beyond(run, p, side, true, WALL)].find(near) ?? null;
+    }
+    /** Does that path come in from the side? Then it has climbed from the middle of this one already. */
+    function joins(run, p, next) { return !!run.path && !!next.run.path && Math.abs(next.nx * p.nx + next.nz * p.nz) < 0.5; }
     /** No wall here: open towards the road beside it, or held up by its own wall, or towards a street on the ground. */
     function opens(run, p, side) {
-      const next = beyond(run, p, side);
-      if (next) return next.y - p.y < 0.3;
+      const next = besideOpen(run, p, side);
+      if (next) return next.y - p.y < (joins(run, p, next) ? 0.9 : 0.3);
       const tube = p.d < 1 && beyond(run, p, side, true); // right at the mouth: the tunnel may be wider than this road
       return tube && Math.abs(tube.y - p.y) < 1 ? true : !run.rail && p.depth < 0.3 && T.level(p.x + p.nx * (p.hw + 0.05) * side, p.z + p.nz * (p.hw + 0.05) * side, -0.3);
     }
     function openWall(run, a, b, side) {
-      const next = beyond(run, between(a, b, 0.5), side);
+      const next = besideOpen(run, between(a, b, 0.5), side), beside = next && [a, b].map((p) => { const q = besideOpen(run, p, side); return q?.run === next.run ? q.y : next.y; }); // how high that road lies at either end
       // Out of the ground it grows with the depth, from a kerb to a parapet.
-      const rise = (q) => PARAPET * Math.min(1, Math.max(0, (q.base - q.y - 0.25) / 0.5)), top = (q) => (next ? Math.max(q.y, next.y + 0.6) : q.base + 0.06 + rise(q));
+      const rise = (q) => PARAPET * Math.min(1, Math.max(0, (q.base - q.y - 0.25) / 0.5)), top = (q) => (next ? Math.max(q.y, beside[q === a ? 0 : 1] + 0.6) : q.base + 0.06 + rise(q));
       const face = (o, y0, y1) => {
         soup.quad(...at(a, o(a), y0(a)), ...at(b, o(b), y0(b)), ...at(b, o(b), y1(b)), ...at(a, o(a), y1(a)), 'concrete');
         soup.below(y1(a) - y0(a), y1(b) - y0(b));
       };
       const near = (q) => q.hw * side, outer = (q) => (q.hw + (next ? WALL : gap(run, q, side))) * side;
       face(near, (q) => q.y - 0.1, top);
-      face(outer, (q) => (next ? next.y : q.base) - 0.8, top);
+      face(outer, (q) => (next ? beside[q === a ? 0 : 1] : q.base) - 0.8, top);
       soup.quad(...at(a, near(a), top(a)), ...at(b, near(b), top(b)), ...at(b, outer(b), top(b)), ...at(a, outer(a), top(a)), 'concrete');
+      if (next) for (const [q, low] of [[a, beside[0]], [b, beside[1]]]) soup.quad(...at(q, near(q), low - 0.8), ...at(q, outer(q), low - 0.8), ...at(q, outer(q), top(q)), ...at(q, near(q), top(q)), 'concrete'); // it may begin in the open
       if (Math.max(a.base - a.y, b.base - b.y) > 0.5) walls.push([a, b, side, true]);
     }
 
@@ -191,6 +228,8 @@ export default {
         soup.quad(...c(o0, f0, lo), ...c(o1, f0, lo), ...c(o1, f1, lo), ...c(o0, f1, lo), 'concrete');
       };
       box(-w, w, y0, y1 - 0.14, -back, back);
+      // The floor inside dips under the road outside, whose edges lie a little lower: one would see through between them.
+      if (run.street) inner.quad(c(-p.hw, 0, p.y + lift(run)), c(p.hw, 0, p.y + lift(run)), c(p.hw, -0.3, p.y + lift(run) - 0.3), c(-p.hw, -0.3, p.y + lift(run) - 0.3), light(0), light(0), IN.road);
       box(-w - 0.06, w + 0.06, y1 - 0.14, y1, -back - 0.06, back + 0.06);
       walls.push([{ ...p, x: p.x + p.nx * w, z: p.z + p.nz * w, hw: 0 }, { ...p, x: p.x - p.nx * w, z: p.z - p.nz * w, hw: 0 }, 1, true, p.base]);
     }
@@ -212,7 +251,7 @@ export default {
         const g = buildRibbons([{ xz, width: 1, y: 0, color }]), pos = g.attributes.position.array;
         // Corners come as (left a, left b, right a), (right a, left b, right b) per piece.
         for (let i = 0; i < pos.length / 18; i++) [0, 1, 0, 0, 1, 1].forEach((k, j) => {
-          const p = pts[i + k], o = middle(p) + (j === 0 || j === 1 || j === 4 ? -1 : 1) * (w ? w / 2 : p.hw - room), at = 18 * i + 3 * j;
+          const p = pts[i + k], o = middle(p) + (j === 0 || j === 1 || j === 4 ? -1 : 1) * (w ? w / 2 : p.hw - (p.snug ? Math.max(room, 0) : room)), at = 18 * i + 3 * j;
           // Square to the road as the walls are, so that no slit opens where two pieces meet.
           pos[at] = p.x + p.nx * o; pos[at + 1] = p.y + y; pos[at + 2] = p.z + p.nz * o;
         });
@@ -238,9 +277,9 @@ export default {
         m += l;
       }
     }
-    /** Where a path comes up to the ground its surface dips under the one that goes on there: the two are not equally high to the centimetre, and one would see through between them. */
+    /** Where a path or a street comes up to the ground its surface dips under the one that goes on there: the two are not equally high to the centimetre, and one would see through between them. */
     function aprons(run) {
-      if (!run.path || run.tube) return [];
+      if (!(run.path || run.street) || run.tube) return [];
       return [[0, 1], [run.pts.length - 1, run.pts.length - 2]].filter(([i]) => run.pts[i].depth < 0.1).map(([i, k]) => {
         const p = run.pts[i], q = run.pts[k], l = Math.hypot(p.x - q.x, p.z - q.z) || 1, end = { ...p, x: p.x + (p.x - q.x) / l * 0.4, z: p.z + (p.z - q.z) / l * 0.4, y: p.y - 0.4 };
         return { run, room: -WALL, y: lift(run) - 0.03, color: asphalt, pts: i ? [p, end] : [end, p] };

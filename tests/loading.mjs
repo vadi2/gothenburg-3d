@@ -6,6 +6,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { featuresFor } from './lib/features.mjs';
 import { gameReady, paceFrames, startUndrawn } from './lib/frames.mjs';
 
 let pw;
@@ -205,10 +206,12 @@ if (part !== 1) {
     await page.context().close();
   }
   {
-    const { page, said } = await open('?ride&x=1900&z=3400&t=13', (p) => p.route(/data\/(bedrock|cemetery-hedges)\./, (r) => r.abort()));
+    // All but large things that yards and graves can do without: the whole city would take a minute longer.
+    const apart = /^(people|cyclists|outskirts|landmarks-.*|tunnel-mouths|boats|audio|shops|rya-.*|savenas-.*|eastern-estates|far-yards|kviberg-barracks|beyond-rails|terrain-(tall-)?grass|terrain-undergrowth)$/;
+    const { page, said, errors: thrown } = await open(`?ride&x=1900&z=3400&t=13&only=${featuresFor((name) => !apart.test(name))}`, (p) => p.route(/data\/(bedrock|cemetery-hedges)\./, (r) => r.abort()));
     await gameReady(page);
-    const { yards, errors } = await page.evaluate(() => ({ yards: window.__game.ctx.stats.yards, errors: window.__game.errors }));
-    check('two small files are missing: the yards are laid out without them, and at once', yards?.rows > 1000 && !yards.rock && !errors.length && !said.some((t) => t.includes('started without waiting')), JSON.stringify([yards, errors]));
+    const { yards, graves, errors } = await page.evaluate(() => ({ yards: window.__game.ctx.stats.yards, graves: window.__game.ctx.stats.graves, errors: window.__game.errors }));
+    check('two small files are missing: the yards and graves are laid out without them, and at once', yards?.rows > 1000 && !yards.rock && graves?.graves > 1000 && !graves.hedges && !errors.length && !thrown.length && !said.some((t) => t.includes('started without waiting')), JSON.stringify([yards, graves, errors, thrown]));
     await page.context().close();
   }
   for (const [what, spoil] of [

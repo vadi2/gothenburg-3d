@@ -1,4 +1,5 @@
-// The cars in the yards of the works in Slätta Damm and by Tuvevägen (T73) and along the railway east of it (T65): they stand on bare ground, where no bays are painted. The lists: src/yards/slatta-damm-works-yard.js, tuve-works-yard.js, tuvevagen-works-yard.js, railway-works.js and railway-works-north.js.
+// The cars in the yards of the works in Slätta Damm and by Tuvevägen (T73): they stand where the photo has them, some between the lines of pipeline/traced_bays.py, most on bare ground. The lists: src/yards/slatta-damm-works-yard.js, tuve-works-yard.js and tuvevagen-works-yard.js.
+// And those along the railway east of there (T65), on bare ground: src/yards/railway-works.js and railway-works-north.js.
 import { rng } from '../core/geo.js';
 import { fillBays } from '../traffic/car-park.js';
 import { CARS as RAILWAY_CARS } from '../yards/railway-works.js';
