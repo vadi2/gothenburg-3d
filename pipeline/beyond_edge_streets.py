@@ -15,6 +15,7 @@ import collections, functools, json, math, pathlib, sys, zipfile
 import pyarrow.dataset as ds
 import pyarrow.fs as pafs
 import pyarrow.parquet as pq
+import shapely
 from shapely import STRtree, wkb
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import substring, unary_union
@@ -27,12 +28,15 @@ from extract_overture import RELEASE, THEMES
 from measure_heights import SITE, Remote
 
 MORE = [("lackareback", (3380, -4782, 4640, -4141)), ("allotments", (4640, 1500, 4800, 1808))]  # houses from other scripts: lackareback.json, far-houses.json
-STRIPS = {name: box(*area).difference(CLIP) for name, area in [*((n, a) for n, (a, _) in beyond_edge.STRIPS.items()), *MORE]}
+STRIPS = {}
+for name, area in [*((n, a) for n, (a, _) in beyond_edge.STRIPS.items()), *MORE]:
+    STRIPS[name] = box(*area).difference(unary_union([CLIP, *STRIPS.values()]))  # slattadamm and tuveworks overlap by 5 m
 GONE = Polygon([(4118, -4612), (4170, -4612), (4205, -4665), (4205, -4705), (4180, -4705), (4118, -4660)])  # Larssons Berg: lanes of six demolished houses, a field on the photo of 2021
 REBUILT = box(-730, 2538, -450, 2713)   # Lillhagsvägen and its paths by the railway: a building site, which future_roads.py sees only with the city's half of it
 AROUND = 100                           # m
 NOT = {"motorway", "trunk"}
 JOIN = 60                              # dm: so far apart may two halves of a street end on the line, after both were moved
+SPLIT = 10                             # dm: so far apart may two streets begin on the line that are one beyond it
 MOVED = 2                              # m: so far may street_middles.py have moved a street's end off the line
 REACH = 1.5                            # m: a street that goes further beyond the line than this is one of these, not the city's
 SHORT = 30                             # m: so short a rest of a street is as wide as the rest of it
@@ -97,8 +101,9 @@ def apart(segs):
 
 
 def strip_of(s):
-    middle = line_of(s).interpolate(0.5, normalized=True)
-    return min(STRIPS, key=lambda name: STRIPS[name].distance(middle))
+    """The one it reaches out of the least: a street by the line between two may have its middle in the other, since street_middles.py moved it."""
+    line, points = line_of(s), shapely.points(line_of(s).coords)
+    return min(STRIPS, key=lambda name: (shapely.distance(STRIPS[name], points).max(), STRIPS[name].distance(line.interpolate(0.5, normalized=True))))
 
 
 def streets(strip, raws, houses):
@@ -196,7 +201,12 @@ def join(new, city, strip, before):
                 s.update({k: o[k] for k in ("w", "ln") if k in o})
         else:
             alone.append((s, i))
-    met = {tuple(s["p"][i:i + 2]) for s, i in mine}
+    met = {tuple(s["p"][i:i + 2]) for s, i in mine if (s, i) not in alone}
+    for o, j in there:  # a street that splits right behind the line goes on in two that begin a little apart
+        near = [q for q in met if 0 < math.dist(q, o["p"][j:j + 2]) <= SPLIT]
+        if near and tuple(o["p"][j:j + 2]) not in met and "n" in o and len(o["p"]) > 4:
+            o["p"][j:j + 2] = min(near, key=lambda q: math.dist(q, o["p"][j:j + 2]))
+    met |= {tuple(s["p"][i:i + 2]) for s, i in alone}
     alone += [(s, i) for s, i in there if tuple(s["p"][i:i + 2]) not in met and strip.distance(Point(s["p"][i] / 10, s["p"][i + 1] / 10)) < 1]
     return [(s["c"], s["p"][i] // 10, -s["p"][i + 1] // 10) for s, i in alone if s["c"] in road_ends.CARS and s["c"] not in NOT]
 
