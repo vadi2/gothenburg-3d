@@ -14,6 +14,7 @@ Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edg
 """
 import json, pathlib, sys, time
 
+import numpy as np
 import pyarrow.dataset as ds
 import pyarrow.fs as pafs
 import pyarrow.parquet as pq
@@ -51,11 +52,16 @@ STRIPS = {
     "tuveworks": ((-1335, 2642, -1000, 3004), {"WEST": 145400, "EAST": 147100, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401900}),
     # both sides of Tuvevägen farther north: villas on the hill in the west, works along the road and in the east (T73)
     "tuvevagen": ((-2000, 3004, -1000, 3450), {"WEST": 144700, "EAST": 147100, "SOUTH": 6401200, "MIDDLE": 6401700, "NORTH": 6402400}),
-    # the villas on the hill in Tuve, west of that (T73)
-    "tuvevillas": ((-3250, 3200, -2000, 3450), {"WEST": 144000, "EAST": 145900, "SOUTH": 6401400, "MIDDLE": 6401700, "NORTH": 6402400}),
+    # the villas on the hill in Tuve, west of that (T73); see from_survey()
+    "tuvevillas": ((-3250, 3200, -2000, 3600), {"WEST": 144000, "EAST": 146200, "SOUTH": 6401400, "MIDDLE": 6401700, "NORTH": 6402400}),
 }
 AROUND = 90       # m: the biggest house reaches so far out of this
 LEAST = 12        # m2: smaller ones are left out
+SURVEYED = {"tuvevillas"}  # strips whose villas from_survey() draws anew
+AGREE = 0.7       # an outline of the map that covers the survey's so well (the ground of both, over that of either) stays, if it is no villa's
+ONE_ROOF = 1.3    # m: a part of a villa whose eaves are lower than that is an annex, a house of its own
+# m, in the middle of a roof outline: what the photo shows to be a lawn on a wall, terraces, and glass or sheets over them
+NO_HOUSE = [(-3206.5, -3429.0), (-3238.6, -3318.6), (-3074.4, -3274.3), (-2941.4, -3299.3)]
 # First corners of outlines where the city's photo of 2025 shows no house: a square, a field, a school's football pitch, a lane, gravel courts, car parks, gardens, woods.
 GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 4911), (45087, 17813), (45134, 17656), (45122, 16946), (41859, 13706), (45962, 13115), (45556, 12561),
         (43407, 11349), (43047, 8840), (45321, 6802), (43099, 6288), (43110, 6098), (43400, 4597),
@@ -150,6 +156,53 @@ def houses(path, area):
     return [b for _, b in sorted(out, key=lambda v: v[0])]
 
 
+def from_survey(new, area, survey):
+    """The houses of a strip with their outlines from the city's survey: Overture's villas on this hill are plain rectangles, up to 6 m beside the real roofs.
+
+    A villa gets the outline of its largest roof and of what joins that at nearly the same height. Lower parts, and the garages and sheds the map lacks, become houses of their own.
+    A garage of the map stays if its outline fits. What the survey has no roof for stays as it is."""
+    shapes, corners = heights.roofs(survey)
+    eaves = [float(np.median(c[:, 2])) for c in corners]
+    house = [outline(b).buffer(0) for b in new]
+    out, taken = [], [shapely.box(0, 0, 0, 0)]
+
+    def add(g, facts):
+        g = shapely.make_valid(g).buffer(-0.05, join_style="mitre").buffer(0.05, join_style="mitre")  # no slivers
+        g = max(polys(g), key=lambda p: p.area, default=None)
+        ring = rings(shapely.Polygon(g.exterior)) if g is not None and g.area >= LEAST else None
+        if ring:
+            out.append({**facts, "r": ring})
+            taken.append(g)
+
+    def free(k):
+        return shapes[k].difference(shapely.union_all(taken).buffer(0.1, join_style="mitre"))
+
+    mine = {i: [k for k, s in enumerate(shapes) if s.intersection(o).area > 0.25 * min(s.area, o.area)] for i, o in enumerate(house)}
+    villas = [i for i, b in enumerate(new) if b["c"] == "detached" and mine[i]]
+    for i in villas:
+        k0 = max(mine[i], key=lambda k: shapes[k].intersection(house[i]).area)
+        whole = shapes[k0]
+        near = [k for k, s in enumerate(shapes) if k != k0 and eaves[k] > eaves[k0] - ONE_ROOF and s.distance(whole) < 0.3 and s.area < whole.area]
+        whole = shapely.union_all([whole, *(shapes[k] for k in near)]).buffer(0.2, join_style="mitre").buffer(-0.2, join_style="mitre")
+        add(whole.difference(shapely.union_all(taken)), new[i])
+    for i, b in enumerate(new):
+        if i in villas:
+            continue
+        best = max(mine[i], key=lambda k: shapes[k].intersection(house[i]).area, default=None)
+        fits = best is None or shapes[best].intersection(house[i]).area > AGREE * shapes[best].union(house[i]).area
+        if fits and house[i].intersection(shapely.union_all(taken)).area < 1:
+            out.append(b)
+            taken.append(house[i])
+        elif best is not None:
+            add(free(best), b)
+    lawns = [shapely.Point(x, -z) for x, z in NO_HOUSE]
+    for k in sorted(range(len(shapes)), key=lambda k: -shapes[k].area):
+        left = free(k)
+        if within(area, *shapes[k].centroid.coords[0]) and left.area > 0.6 * shapes[k].area and not any(shapes[k].contains(p) for p in lawns):
+            add(left, {"h": 25, "c": None, "g": 1})
+    return sorted(out, key=lambda b: -middle(b)[1])
+
+
 def middle(b):
     """The middle of a house, m, as houses() has it."""
     return outline(b).centroid.coords[0]
@@ -186,6 +239,8 @@ def place(raw, data, name):
     # The same measuring as in the city, with a piece of ground farther out.
     vars(heights).update(ground, REACH=((area[0] - AROUND, area[1] - AROUND), (area[2] + AROUND, area[3] + AROUND)))
     heights.download(survey)
+    if name in SURVEYED:
+        new = from_survey(new, area, survey)
     measured = heights.measure(new, survey)
     for i, b in enumerate(new):
         if i in measured:
