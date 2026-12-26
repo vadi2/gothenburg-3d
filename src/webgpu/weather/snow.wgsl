@@ -107,7 +107,7 @@ fn open_(at: vec3f, flat_: vec3f, metres: f32) -> f32 {
     let metres = length(at - frame.cameraPosition);
     let grain = noise(at.xz * 7.0 + at.y * 5.3);
     // Leaves and grass hold it on every side that looks up at all: white tops to the crowns, no green blades through the snow.
-    let leaf = smoothstep(0.012, 0.05, c.g - max(c.r, c.b * 1.15));
+    let leaf = select(smoothstep(0.012, 0.05, c.g - max(c.r, c.b * 1.15)), 1.0, isLeaf(k)); // the leaves of trees say what they are (kind.b); grass is green
     let up = mix(smoothstep(0.42, 0.72, flat_.y * 0.65 + n.y * 0.35 + (grain - 0.5) * 0.3), smoothstep(0.12, 0.6, n.y + (grain - 0.5) * 0.45), leaf);
     // What moves by itself has been shaken free: its motion is not the one that the camera's gives. So has the bike that is ridden.
     let was = frame.gClipWas * vec4f(at, 1.0);
@@ -151,7 +151,8 @@ fn open_(at: vec3f, flat_: vec3f, metres: f32) -> f32 {
         let soft = normalize(mix(n, flat_, 0.75) + vec3f(tilt.x, 0.0, tilt.y));
         n = normalize(mix(n, soft, cover));
         c = vec4f(mix(c.rgb, snow, cover), c.a);
-        k = vec4f(mix(k.r, max(k.r, 0.85), cover), k.g * (1.0 - cover), mix(k.b, mirror, cover), mix(k.a, rough, cover));
+        k = vec4f(mix(k.r, max(k.r, 0.85), cover), k.g * (1.0 - cover), select(mix(k.b, mirror, cover), select(k.b, mirror, cover > 0.5), isLeaf(k)), // (a leaf stays a leaf until it is white)
+           mix(k.a, rough, cover));
         out = vec4f(folded(n), s.zw);
       }
     }

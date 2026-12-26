@@ -20,7 +20,7 @@ const levels = (w, h) => Math.floor(Math.log2(Math.max(w, h, 1))) + 1;
 
 export function createTextures(device, features) {
   const kept = new WeakMap(), all = new Set(), samplers = new Map(), shrinkers = new Map();
-  let bytes = 0;
+  let bytes = 0, freed = 0;
   const count = (e) => { let b = 0; for (let l = 0; l < e.mips; l++) b += Math.max(1, e.width >> l) * Math.max(1, e.height >> l) * e.layers * e.wide; return b; };
   const U = GPUTextureUsage;
 
@@ -98,7 +98,7 @@ export function createTextures(device, features) {
     e.version = t.version;
     return e;
   }
-  function free(e) { bytes -= e.size; all.delete(e); e.texture.destroy(); }
+  function free(e) { bytes -= e.size; all.delete(e); e.texture.destroy(); freed++; }
 
   return {
     /** The view of a texture for a shader that wants `dimension`; one empty pixel until there is something. */
@@ -130,6 +130,8 @@ export function createTextures(device, features) {
     },
     /** A texture that this renderer draws itself, in place of one of three's render targets. */
     adopt(t, texture, dimension = '2d') { kept.set(t, { texture, view: texture.createView({ dimension }), dimension, format: texture.format, ours: true }); },
+    /** Rises when a texture goes: whoever still has its view must ask again before the next picture. */
+    get freed() { return freed; },
     get bytes() { return bytes; }, get count() { return all.size; },
     destroy() { for (const e of all) e.texture.destroy(); all.clear(); },
   };

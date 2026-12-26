@@ -31,7 +31,7 @@ export async function createLight(device, { frameLayout, rays, sky }) {
   };
   const roundLayout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: C, buffer: {} }] });
   const [trace, gather, smooth, mirror, mirrorSmooth, finish] = await Promise.all([
-    make('trace', common + sky.wgsl({ group: 2 }) + rays.wgsl({ group: 3 }) + lamps.wgsl(1, 8) + TRACE, [frameLayout, layouts.trace, sky.layout, rays.layout]),
+    make('trace', common + sky.wgsl({ group: 2 }) + rays.wgsl({ group: 3 }) + lamps.wgsl(1, 8) + TRACE, [frameLayout, layouts.trace, sky.layout, rays.layout], { GLOW: sky.glowUnit }),
     make('gather', common + GATHER, [frameLayout, layouts.gather]),
     make('smooth', common + SMOOTH, [frameLayout, layouts.smooth, roundLayout]),
     make('mirror', common + MIRROR, [frameLayout, layouts.mirror]),
@@ -69,9 +69,9 @@ export async function createLight(device, { frameLayout, rays, sky }) {
   }
 
   return {
-    /** Fills and returns the picture of the light. frame: group 0 of this picture; street, on: see lamps.js. */
-    draw(encoder, surface, frame, { street, on = 0 } = {}) {
-      lamps.update(street, on);
+    /** Fills and returns the picture of the light. frame: group 0 of this picture; street, on, moving: see lamps.js. */
+    draw(encoder, surface, frame, { street, on = 0, moving } = {}) {
+      lamps.update(street, on, moving);
       const r = room(surface), g = r.groups[turn ^= 1];
       const run = (label, pipeline, ...groups) => {
         const pass = encoder.beginComputePass({ label });

@@ -34,3 +34,6 @@ fn round(n: vec3f) -> vec3f { // a way out of a matt surface, the more often the
   let r = sqrt(chance()); let a = 2.0 * PI * chance();
   return normalize(across(n) * vec3f(r * cos(a), r * sin(a), sqrt(max(0.0, 1.0 - r * r))));
 }
+
+/** What kind.b says beside how much of a mirror it is: a leaf, which the sun shines through. */
+fn isLeaf(kind: vec4f) -> bool { return kind.b > 0.99; }

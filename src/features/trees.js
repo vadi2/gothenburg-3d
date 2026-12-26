@@ -845,6 +845,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   const near = lod('trees-near', shapes.near, nearMaterial, Math.min(total, room));
   near.mesh.castShadow = true; // not receiveShadow: barely visible on foliage, and a third of the cost of near trees
   near.mesh.customDepthMaterial = nearDepth;
+  near.mesh.userData.tiles = tiles; // every tree of the city, for the rays of the WebGPU renderer (webgpu/scene/casters/trees.js)
   const far = lod('trees-far', shapes.far, farMaterial, total); // seen until the pictures are here
   far.mesh.castShadow = false; // from the air it does, see below
   far.mesh.customDepthMaterial = farDepth;

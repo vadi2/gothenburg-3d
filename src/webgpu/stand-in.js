@@ -4,6 +4,7 @@ import { createRenderer, openDevice } from './index.js';
 import { createAssembler } from './glsl/assemble.js';
 import { createTextures } from './scene/textures.js';
 import { createPace, levelFor } from './pace.js';
+import { createMoving } from './light/vehicles.js';
 import { fromAddress, weatherOf } from './weather/state.js';
 import { readQuality, remember } from '../core/quality.js';
 import { t } from '../core/i18n.js';
@@ -15,11 +16,15 @@ export async function createStandIn(THREE, canvas, game) {
   if (!level) { tell(t('The city is drawn in the usual way.')); return null; }
   let opened;
   try { opened = await openDevice(); } catch (err) { tell(`${err.message} ${t('The city is drawn in the usual way.')}`); return null; }
+  const failed = (err) => { console.error('[webgpu]', err); tell(`${t('The new way of drawing did not start.')} ${t('The city is drawn in the usual way.')}`); opened.device.destroy(); return null; };
   const { device } = opened, assembler = createAssembler(THREE, canvas), { renderer } = assembler;
-  const context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
-  context.configure({ device, format, alphaMode: 'opaque' });
+  const format = navigator.gpu.getPreferredCanvasFormat();
   const textures = createTextures(device, opened.features), measure = asked.has('bench');
-  const ours = await createRenderer(opened, { THREE, assembler, textures, format, level, timed: measure }), pace = createPace(level);
+  let ours;
+  try { ours = await createRenderer(opened, { THREE, assembler, textures, format, level, timed: measure }); } catch (err) { return failed(err); }
+  const pace = createPace(level), context = canvas.getContext('webgpu'); // now, and not before: a canvas that has given one kind of context gives no other
+  if (!context) return failed(new Error('the canvas gives no context'));
+  context.configure({ device, format, alphaMode: 'opaque' });
   device.lost.then((why) => {
     if (why.reason === 'destroyed') return;
     console.error('[webgpu] the graphics card was lost:', why.message);
@@ -61,13 +66,15 @@ export async function createStandIn(THREE, canvas, game) {
       scene.onAfterRender(renderer, scene, camera);
       renderer.took = performance.now() - now;
     },
-    compile(what) {
+    compile(what, camera, scene = game().scene) {
       fromAddress(game()); // early, so that the city is built in its weather
-      const materials = new Set();
-      what.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine) && o.material) for (const m of list(o.material)) { assembler.program(o, m); if (!materials.has(m)) { materials.add(m); send(m); } } });
+      const materials = new Set(), coming = [], shadow = target && !target.depthTexture; // core/warm-programs.js asks for shadow maps, too: here nobody draws them
+      what.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine) && o.material) for (const m of list(o.material)) { if (shadow) assembler.program(o, m); else coming.push(ours.warm(o, m, scene)); if (!materials.has(m)) { materials.add(m); send(m); } } });
+      materials.coming = coming.filter(Boolean);
       return materials;
     },
-    compileAsync(what) { renderer.compile(what); return Promise.resolve(what); },
+    /** What is shown after this is there at once: its programs are ready. */
+    compileAsync(what, camera, scene) { return Promise.all(renderer.compile(what, camera, scene).coming).then(() => what); },
     initTexture: textures.upload,
     copyTextureToTexture(from, to, box, at) { textures.copy(from, to, at); },
     setRenderTarget(to) { target = to; }, getRenderTarget: () => target,
@@ -82,10 +89,11 @@ const attempt = (fn) => { try { return fn(); } catch { return null; } }; // stor
 
 /** What the light needs to know of this moment. */
 let street = null;
-export function hourOf(ctx) {
+const moving = createMoving();
+export function hourOf(ctx, camera = ctx.camera) {
   const { sunDir, night, rain, fog, lamps } = ctx.sky, weather = weatherOf(ctx);
   if (ctx.lampHeads && street?.heads !== ctx.lampHeads) street = { heads: ctx.lampHeads, round: ctx.lampsRound, above: (x, y, z) => y - ctx.heightAt(x, z) };
-  return { sunDir, night, rain, fog, lamps, street, weather };
+  return { sunDir, night, rain, fog, lamps, street, weather, moving: lamps > 0 ? moving(ctx.scene, camera) : null };
 }
 
 function tell(words) {

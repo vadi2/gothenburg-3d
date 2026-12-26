@@ -57,7 +57,7 @@ const READ_OFF = /* glsl */`
     if (gUnlit > 0.5) { light_ = lit; plain = vec3(0.0); } else plain = min(lit, vec3(1.0)); // wires and the like are drawn unlit for speed; what shines is drawn so because it shines
     facing_ = flat_ = vec3(0.0, 0.0, 1.0);
   #endif
-  if (gSurface.w > 0.5) { rough = gSurface.x; metal = gSurface.y; mirror = gSurface.z; }
+  if (gSurface.w > 0.5) { rough = gSurface.x; metal = gSurface.y; mirror = gSurface.z; if (mirror > 1.5) { mirror = 0.0; gThin = 1.0; } }
   if (gRough >= 0.0) rough = gRough;
   if (gMetal >= 0.0) metal = gMetal;
   mirror = max(mirror, gMirror) * gStraight * 4.0; light_ += gOwn;
@@ -69,7 +69,7 @@ const READ_OFF = /* glsl */`
   mat3 toCity_ = mat3(viewMatrix); // v * M turns back
   gl_FragColor = vec4(plain, diffuseColor.a);
   gShape = vec4(folded(facing_ * toCity_), folded(flat_ * toCity_));
-  gKind = vec4(open, metal, min(mirror, 1.0), rough); // mirror: four times what it throws back seen straight on, to use all of the 8 bits
+  gKind = vec4(open, metal, gThin > 0.5 ? 1.0 : min(mirror, 0.98), rough); // mirror: four times what it throws back seen straight on, to use all of the 8 bits; 1 is a leaf
   gGlow = vec4(light_, diffuseColor.a);
   gWay = vec4((vClipWas.xy / vClipWas.w - vClipNow.xy / vClipNow.w) * vec2(0.5, -0.5), gMoves, diffuseColor.a);
 }

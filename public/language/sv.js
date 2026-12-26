@@ -249,7 +249,8 @@ export default {
   'to the graphics card': 'till grafikkortet', drawing: 'ritandet', 'clearing up memory': 'minnet städas', 'outside the game': 'utanför spelet',
   // ---------- ?renderer=webgpu
   'This browser has no WebGPU.': 'Webbläsaren har inte WebGPU.', 'The browser gives no graphics card for WebGPU.': 'Webbläsaren ger inget grafikkort till WebGPU.',
-  'The city is drawn in the usual way.': 'Staden ritas på det vanliga sättet.',
+  'The city is drawn in the usual way.': 'Staden ritas på det vanliga sättet.', 'The new way of drawing did not start.': 'Det nya sättet att rita kom inte igång.',
+  'This graphics card cannot draw enough at once.': 'Grafikkortet kan inte rita tillräckligt mycket på en gång.',
   'The graphics card stopped answering. Load the page again to go on.': 'Grafikkortet slutade svara. Ladda om sidan för att fortsätta.',
   'Measuring: please keep this window in front': 'Mäter: låt fönstret ligga överst', Copy: 'Kopiera',
   Clear: 'Klart', Fog: 'Dimma', Snow: 'Snö',

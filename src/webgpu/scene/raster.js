@@ -2,7 +2,7 @@
 import { DEPTH, FRAME, OBJECT, OBJECT_TEXTURES, SURFACE, offsets } from '../layout.js';
 import { packer, refresh } from './materials.js';
 import { createMorphs } from './morphs.js';
-import { shines } from './roles.js';
+import { roleOf, shines } from './roles.js';
 
 const STEP = 512, F = offsets(FRAME), O = offsets(OBJECT); // bytes; STEP: objects lie at multiples of 256
 if (O.size > STEP) throw new Error('scene/raster.js: an object needs more than STEP');
@@ -19,6 +19,8 @@ export function blendOf(m) {
   return mix(m.premultipliedAlpha ? 'one' : 'src-alpha', 'one-minus-src-alpha');
 }
 const COMPARE = ['never', 'always', 'greater', 'greater-equal', 'equal', 'less-equal', 'less', 'not-equal']; // three's depthFunc, turned round as near is 1 here
+
+const SURFACED = new Set(['solid', 'laid', 'depth']);
 
 export function createRaster(device, { THREE, assembler, buffers, textures, toWGSL }) {
   const S = GPUShaderStage, programs = new Map(), records = new WeakMap(), states = new WeakMap(), ways = new WeakMap(), failed = new Map();
@@ -42,6 +44,12 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
   }
   let skinned = new WeakMap(); // bone texture -> bind group
 
+  /** What cannot be drawn is missing from the city: say so, once. */
+  function fail(name, err) {
+    if (!failed.has(name)) console.error(`[webgpu] cannot be drawn: ${name}:`, err);
+    failed.set(name, String(err.message ?? err));
+  }
+
   // ---------- Shaders and pipelines
   function programOf(o, material) {
     const made = assembler.program(o, material);
@@ -62,18 +70,19 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
       p.layout = device.createBindGroupLayout({ label: p.name, entries: [...(w.uniformSize ? [{ binding: 0, visibility: S.VERTEX | S.FRAGMENT, buffer: {} }] : []), ...p.textures.flatMap(entry)] });
       p.pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [frameLayout, p.objectLayout, p.layout] });
       p.ok = true;
-    } catch (err) { failed.set(p.name, String(err.message ?? err)); }
+    } catch (err) { fail(p.name, err); }
     return p;
   }
 
   const topology = (o) => (o.isPoints ? 'point-list' : o.isLineSegments ? 'line-list' : o.isLine ? 'line-strip' : 'triangle-list');
   function pipelineOf(p, plan, o, m, role, to, turned, strip) {
     const { key: target, formats } = to, cull = ['back', 'front', 'none'][m.side];
+    const variant = to.variant?.(o, m) ?? '', squares = o.isPoints && p.w.pointSize; // squares: see glsl/to-wgsl.js
     const offset = m.polygonOffset ? [Math.round(-m.polygonOffsetUnits * UNIT), -m.polygonOffsetFactor] : [0, 0];
-    const key = [target, role, plan.key, topology(o), strip, cull, turned, m.blending, m.transparent, m.premultipliedAlpha, m.blending === 5 ? [m.blendSrc, m.blendDst, m.blendSrcAlpha, m.blendDstAlpha] : '', m.depthTest, m.depthWrite, m.depthFunc, m.colorWrite, offset].join();
+    const key = [target, variant, role, plan.key, topology(o), squares, strip, cull, turned, m.blending, m.transparent, m.premultipliedAlpha, m.blending === 5 ? [m.blendSrc, m.blendDst, m.blendSrcAlpha, m.blendDstAlpha] : '', m.depthTest, m.depthWrite, m.depthFunc, m.colorWrite, offset].join();
     let made = p.pipelines.get(key);
     if (made) return made;
-    p.pipelines.set(key, made = { ready: null, id: `${p.id}/${p.pipelines.size}` });
+    p.pipelines.set(key, made = { ready: null, done: null });
     const blend = blendOf(m), all = GPUColorWrite.ALL, laid = role === 'laid';
     const targets = formats.map((format, k) => {
       if (role === 'depth') return { format, writeMask: 0 };
@@ -82,26 +91,40 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
       if (laid && name !== 'colour' && name !== 'glow') return { format, writeMask: 0 };
       return { format, blend: laid ? blend : undefined, writeMask: all };
     }).map((t, k) => (p.w.outputs === undefined || p.w.outputs.length > k || p.w.outputs > k ? t : { format: t.format, writeMask: 0 }));
-    const kind = topology(o), lines = kind !== 'triangle-list';
-    waiting++;
-    device.createRenderPipelineAsync({
+    const kind = squares ? 'triangle-strip' : topology(o), lines = kind !== 'triangle-list' && !squares;
+    const wanted = {
       label: p.name, layout: p.pipelineLayout,
-      vertex: { module: p.module, entryPoint: 'vs', buffers: plan.layout },
+      vertex: { module: p.module, entryPoint: 'vs', buffers: squares ? plan.layout.map((b) => ({ ...b, stepMode: 'instance' })) : plan.layout },
       fragment: { module: p.module, entryPoint: 'fs', targets },
-      primitive: { topology: kind, cullMode: lines ? 'none' : cull, frontFace: turned ? 'cw' : 'ccw', ...(kind === 'line-strip' ? { stripIndexFormat: strip } : {}) },
+      primitive: { topology: kind, cullMode: lines || squares ? 'none' : cull, frontFace: turned ? 'cw' : 'ccw', ...(kind === 'line-strip' ? { stripIndexFormat: strip } : {}) },
       depthStencil: { format: DEPTH, depthCompare: m.depthTest ? COMPARE[m.depthFunc] : 'always', depthWriteEnabled: m.depthWrite && m.depthTest, ...(lines ? {} : { depthBias: offset[0], depthBiasSlopeScale: offset[1] }) },
-    }).then((pipeline) => { made.ready = pipeline; }, (err) => { failed.set(p.name, String(err.message ?? err)); }).finally(() => { waiting--; });
+    };
+    const whole = to.describe?.(wanted, p, o, m) ?? wanted;
+    if (to.now) { made.ready = device.createRenderPipeline(whole); return made; }
+    waiting++;
+    made.done = device.createRenderPipelineAsync(whole).then((pipeline) => { made.ready = pipeline; }, (err) => fail(p.name, err)).finally(() => { waiting--; });
     return made;
   }
 
+  /** The same, without putting the long key together for each object of each picture: only when something in it has changed. */
+  function pipelineFor(r, o, m, role, to, turned, strip) {
+    const c = r.made;
+    if (c && c.to === to.key && c.role === role && c.turned === turned && c.strip === strip && c.side === m.side && c.blending === m.blending && c.transparent === m.transparent && c.depthTest === m.depthTest && c.depthWrite === m.depthWrite
+      && c.depthFunc === m.depthFunc && c.colorWrite === m.colorWrite && c.lifted === m.polygonOffset && c.units === m.polygonOffsetUnits && c.factor === m.polygonOffsetFactor) return c.pipeline;
+    const pipeline = pipelineOf(r.program, r.plan, o, m, role, to, turned, strip);
+    r.made = { pipeline, to: to.key, role, turned, strip, side: m.side, blending: m.blending, transparent: m.transparent, depthTest: m.depthTest, depthWrite: m.depthWrite, depthFunc: m.depthFunc, colorWrite: m.colorWrite, lifted: m.polygonOffset, units: m.polygonOffsetUnits, factor: m.polygonOffsetFactor };
+    return pipeline;
+  }
+
   // ---------- Materials
+  const STILL = 30, LOOK = 4; // a material whose numbers have not changed for STILL pictures is looked at in every LOOK-th: most never change, and there are hundreds
   /** The numbers and textures of a material for one program, up to date for this picture. */
   function stateOf(p, m, scene, o) {
     const morph = morphs.has(o), whose = morph ? recordOf(o, o.geometry, m) : m; // how far a shape is blended differs from object to object
     let own = states.get(whose); if (!own) states.set(whose, own = new Map());
     let s = own.get(p);
     if (!s) {
-      own.set(p, s = { used: -1, views: [], group: null, uniforms: null, packer: null, buffer: null });
+      own.set(p, s = { used: -1, still: 0, turn: own.size + p.id, views: [], group: null, uniforms: null, packer: null, buffer: null });
       if (p.w.uniformSize) {
         s.packer = packer(p.w.uniforms, p.w.uniformSize);
         s.buffer = device.createBuffer({ label: p.name, size: s.packer.data.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -110,9 +133,11 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     }
     if (s.used === frame) return s;
     s.used = frame;
+    if (s.group && s.still > STILL && s.freed === textures.freed && (frame + s.turn) % LOOK) return s;
+    s.freed = textures.freed;
     const uniforms = assembler.uniforms(m);
     refresh(uniforms, m, scene);
-    if (s.packer?.pack(morph ? morphs.uniforms(uniforms, o) : uniforms)) device.queue.writeBuffer(s.buffer, 0, s.packer.data);
+    if (s.packer?.pack(morph ? morphs.uniforms(uniforms, o) : uniforms)) { device.queue.writeBuffer(s.buffer, 0, s.packer.data); s.still = 0; } else s.still++;
     let changed = !s.group;
     p.textures.forEach((t, k) => {
       let v = uniforms[t.name]?.value; if (Array.isArray(v)) v = v[t.index ?? 0];
@@ -152,6 +177,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     own.set(m, r);
     return r;
   }
+  const stripOf = ({ index }) => (index ? (index.array.BYTES_PER_ELEMENT === 4 ? 'uint32' : 'uint16') : undefined);
   const moves = (o) => o.isSkinnedMesh || (o.isInstancedMesh && o.instanceMatrix.usage !== 35044);
 
   function writeObject(k, item, camera) {
@@ -214,14 +240,14 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
         if (!p.ok) continue;
         const instances = o.isInstancedMesh ? o.count : geometry.isInstancedBufferGeometry ? geometry.instanceCount : 1;
         if (!instances) continue;
-        const k = first + draws.length, way = writeObject(k, item, camera), index = geometry.index;
-        const pipeline = pipelineOf(p, r.plan, o, m, role, to, way.turned !== !!to.mirrored, index ? (index.array.BYTES_PER_ELEMENT === 4 ? 'uint32' : 'uint16') : undefined);
+        const k = first + draws.length, way = writeObject(k, item, camera), { index } = geometry;
+        const pipeline = pipelineFor(r, o, m, role, to, way.turned !== !!to.mirrored, stripOf(geometry));
         const state = stateOf(p, m, scene, o);
         if (!pipeline.ready) continue;
-        const range = geometry.drawRange, most = index ? index.count : geometry.attributes.position?.count ?? 0;
+        const range = geometry.drawRange, squares = o.isPoints && p.w.pointSize, most = index && !squares ? index.count : geometry.attributes.position?.count ?? 0;
         const from = Math.max(range.start, item.group?.start ?? 0), till = Math.min(most, range.start + range.count, item.group ? item.group.start + item.group.count : Infinity);
         if (till <= from) continue;
-        draws.push({ pipeline: pipeline.ready, object: objectGroupOf(p, o), material: state.group, corners: r.plan.buffers.map((get) => get(instances)), index: index && buffers.index(index), from, count: till - from, instances: instances === Infinity ? 1 : instances });
+        draws.push({ pipeline: pipeline.ready, object: objectGroupOf(p, o), material: state.group, corners: r.plan.buffers.map((get) => get(instances)), index: !squares && index && buffers.index(index), from, count: till - from, instances: instances === Infinity ? 1 : instances, squares });
       }
       if (draws.length) device.queue.writeBuffer(objects, first * STEP, numbers.buffer, first * STEP, draws.length * STEP);
       taken += draws.length;
@@ -232,6 +258,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
           pass.setBindGroup(1, d.object, [(first + k) * STEP]);
           if (d.material !== material) pass.setBindGroup(2, material = d.material);
           for (let i = 0; i < d.corners.length; i++) if (corners[i] !== d.corners[i]) pass.setVertexBuffer(i, corners[i] = d.corners[i]);
+          if (d.squares) { pass.draw(4, d.count, 0, d.from); return; }
           if (!d.index) { pass.draw(d.count, d.instances, d.from); return; }
           if (d.index.buffer !== index) pass.setIndexBuffer(index = d.index.buffer, d.index.format);
           pass.drawIndexed(d.count, d.instances, d.from);
@@ -239,9 +266,16 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
         return draws.length;
       };
     },
+    /** Has the pipeline for something made that will be drawn later on: into the surface pictures (to), or over the finished light (through). Returns a promise, or nothing if there is nothing to wait for. */
+    warm(o, m, to, through) {
+      const role = roleOf(m, o), target = SURFACED.has(role) ? to : role && through;
+      if (!target) { assembler.program(o, m); return; }
+      const { program: p, plan } = recordOf(o, o.geometry, m);
+      if (p.ok) return pipelineOf(p, plan, o, m, role, target, o.matrixWorld?.determinant() < 0, stripOf(o.geometry)).done;
+    },
     busy: () => waiting,
     /** name -> what is wrong, of the shaders that could not be made. */
-    failed,
+    failed, fail,
     get programs() { return programs.size; },
     destroy() { objects?.destroy(); },
   };

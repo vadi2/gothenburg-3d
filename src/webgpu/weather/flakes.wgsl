@@ -55,8 +55,9 @@ fn hash3(n: u32) -> vec3f { // pcg3d (Jarzynski & Olano 2020)
   var light = 0.55 * skyAround(vec3f(0.0, 1.0, 0.0)) + 0.45 * skyAround(-view);
   if (sky_u.sunDir.y > 0.0) { light += sunLight(at) * (0.06 + 0.3 * pow(max(dot(view, sky_u.sunDir), 0.0), 6.0)) / sky_PI; }
   let list = lampsNear(at);
-  for (var k = list.x; k < list.y; k++) {
-    let l = lamps_list[lamps_u.cells[k]];
+  for (var k = 0u; k < list.y; k++) {
+    let l = lamps_list[lampOf(list, k)];
+    if (distance(l.at, at) > l.reach) { continue; }
     light += 1.4 * lamps_u.on * lampLight(l, at, normalize(l.at - at));
   }
   out.light = vec4f(light * 0.95, solid);

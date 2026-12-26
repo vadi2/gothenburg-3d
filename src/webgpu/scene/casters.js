@@ -1,145 +1,370 @@
-// What the rays see: the triangles near the rider, each with one colour. Every so often the scene is gone through for what is near enough to matter; the largest
-// and nearest come first, until the room for them is used up. Rays that miss them see the sky.
+// What the rays see: a simpler city than the camera's, the triangles near the rider with one colour and one glow. Every so often the scene is gone through,
+// a little in each picture, for what is near enough to matter; the nearest and largest come first until the room is used up. Meshes are sent a few per picture,
+// what moves is written again in every picture. Parts: casters/kinds.js (what a mesh is), trees.js, bodies.js (people), soup.js (triangles).
 import { roleOf } from './roles.js';
+import { createSoups } from './casters/soup.js';
+import { createTrees } from './casters/trees.js';
+import { createBodies } from './casters/bodies.js';
+import { describe, uniformsOf } from './casters/kinds.js';
 
-const EVERY = 0.5, STEP = 8;  // s, m: gone through again after both
-const REACH = 700, SMALL = 0.004; // m; what is smaller than this part of its distance is left out
-const STILL = 35044;
+const EVERY = 0.5, STEP = 8, JUMP = 80; // s, m: gone through again after both; a jump starts over
+const REACH = 700, NEARBY = 250, SMALL = 0.004; // m; what is smaller than this part of its distance is left out
+const STILL = 35044, ROOM = 65536, MOVERS = 6000; // rays' room for instances, and what is kept for those that move
+const CHUNK = 4000; // triangles: a large mesh is sent in pieces, so that none takes long
+const LEVELS = [220, 420]; // m: further than these, a standing mesh is coarsened
+const SLICE = 0.8, RUSH = 4; // ms a picture for going through the scene and for sending: usual, and when there is nothing yet (start, jump)
 
 export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
-  const ids = new WeakMap(), kept = new Map(); // ids: geometry -> look -> number; kept: number -> { used }
-  const eye = new THREE.Vector3(), last = new THREE.Vector3(Infinity, 0, 0), centre = new THREE.Vector3(), at = new THREE.Matrix4(), colour = new THREE.Color();
-  let next = 1, wait = 0, round = 0, moving = [], stillCount = 0, room = 0, transforms = null, meshes = null, tints = null, flags = null, triangles = 0, fresh = false; // fresh: the still ones have changed and have to be sent
-  const seenAt = new WeakMap(); // object -> its place at the last look, to tell what moves
+  const { soup, coarse, word, mean } = createSoups(THREE), trees = createTrees(THREE), bodies = createBodies(THREE, word);
+  const protos = new Map(), sent = new Map(), records = new WeakMap(), asked = new WeakSet(), env = { night: 0, shopGlow: 0.6, nightIn: null, shopIn: null };
+  const eye = new THREE.Vector3(), last = new THREE.Vector3(Infinity, 0, 0), was = new THREE.Vector3(), corner = new THREE.Vector3(), at = new THREE.Matrix4(), local = new THREE.Matrix4(), colour = new THREE.Color();
+  const buffers = () => ({ transforms: new Float32Array(ROOM * 12), meshes: new Uint32Array(ROOM), tints: new Uint32Array(ROOM), flags: new Uint32Array(ROOM) });
+  let front = buffers(), back = buffers(), nextId = 1, wait = 0, round = 0, walk = null, rush = true, stillCount = 0, movers = [], skins = [], queue = [], fresh = false, triangles = 0, dropped = 0, worst = 0, walkMs = 0;
 
-  const means = new WeakMap(); let paper = null;
-  /** The colour of a texture as a whole, 0..1 as on a screen. */
-  function mean(t) {
-    let c = means.get(t); if (c) return c;
-    c = [0.6, 0.6, 0.6, 1];
-    const { image } = t;
-    if (image && !image.data && image.width) {
-      try {
-        paper ??= new OffscreenCanvas(8, 8).getContext('2d', { willReadFrequently: true });
-        paper.clearRect(0, 0, 8, 8); paper.drawImage(image, 0, 0, 8, 8);
-        const d = paper.getImageData(0, 0, 8, 8).data; let a = 0; const s = [0, 0, 0];
-        for (let i = 0; i < d.length; i += 4) { a += d[i + 3]; for (let k = 0; k < 3; k++) s[k] += d[i + k] * d[i + 3]; }
-        if (a) c = [...s.map((v) => v / a / 255), a / 255 / (d.length / 4)];
-      } catch { /* not ready yet, or not ours to read */ }
-      means.set(t, c);
+  function proto(key, make) {
+    let p = protos.get(key);
+    if (!p) protos.set(key, p = { id: nextId++, key, state: 'new', glow: [0, 0, 0], sum: [0.5, 0.5, 0.5], used: 0, distance: 0, ...make() });
+    return p;
+  }
+  const use = (p, distance) => {
+    if (p.used !== round) { p.used = round; p.distance = distance; } else p.distance = Math.min(p.distance, distance);
+    return p;
+  };
+
+  // The protos of one group of a mesh: [part, proto][]
+  function piecesOf(o, m, group, info, distance, budget) {
+    const g = o.geometry, p = g.attributes.position;
+    const from = Math.max(g.drawRange.start, group?.start ?? 0), till = Math.min((g.index ?? p).count, g.drawRange.start + g.drawRange.count, group ? group.start + group.count : Infinity);
+    const list = [];
+    for (let a = from; a + 2 < till; a += 3 * CHUNK) {
+      const b = Math.min(till, a + 3 * CHUNK), tris = (b - a) / 3;
+      const shared = `${g.id}.${p.version ?? p.data.version}.${m.id}.${a}.${b}`;
+      const level = o.isInstancedMesh ? 0 : distance < LEVELS[0] ? 0 : distance < LEVELS[1] ? 1 : 2;
+      if (!budget(shared, Math.ceil(tris / (1 + level)))) continue;
+      const cell = level * (g.attributes.paved ? 6 : 1.5); // the ground may be coarser: it hides little
+      const at = (l, c) => info.parts.map((part) => [part, use(proto(`${shared}.${l}.${part.tag}`, () => ({ tris, part, shared, level: l, label: o.name || m.name || `${o.parent?.name}:${Object.keys(g.attributes)}`, build: () => { const made = soup(g, m, a, b, part.keep, part.lift); return made && c ? coarse(made, c) : made; } })), distance)]);
+      let pieces = at(level, cell);
+      // Until the new level is there, the one before stays.
+      const before = sent.get(shared);
+      if (pieces.every(([, q]) => q.state === 'ready' || q.state === 'empty')) sent.set(shared, level);
+      else if (before !== undefined && before !== level) { const old = info.parts.map((part) => [part, protos.get(`${shared}.${before}.${part.tag}`)]); if (old.every(([, q]) => q)) pieces = old.map(([part, q]) => [part, use(q, distance)]); }
+      list.push(...pieces);
     }
-    return c;
+    return list;
   }
-  const byte = (v) => Math.max(0, Math.min(255, Math.round(v * 255)));
-  const word = (c) => byte(c.r) | byte(c.g) << 8 | byte(c.b) << 16;
 
-  /** One colour per triangle: the corners' colours times the material's and its picture's. High byte: how much light goes through (leaves, nets). */
-  function coloursOf(g, m, from, count) {
-    const a = g.attributes.color, map = m.map ? mean(m.map) : null, n = Math.floor(count / 3), out = new Uint32Array(n), index = g.index?.array;
-    const base = colour.copy(m.color ?? colour.set(1, 1, 1));
-    if (map) base.multiply(new THREE.Color().setRGB(map[0], map[1], map[2], THREE.SRGBColorSpace));
-    const clear = map && (m.alphaTest > 0 || m.transparent) ? byte(1 - map[3]) << 24 : 0, c = new THREE.Color();
-    if (!a || !m.vertexColors) { out.fill((word(base.clone().convertLinearToSRGB()) | clear) >>> 0); return out; }
-    for (let t = 0; t < n; t++) {
-      const v = index ? index[from + 3 * t + 1] : from + 3 * t + 1;
-      c.setRGB(a.getX(v) * base.r, a.getY(v) * base.g, a.getZ(v) * base.b).convertLinearToSRGB();
-      out[t] = (word(c) | clear) >>> 0;
+  // ---------- Instances
+
+  let out = back, n = 0;
+  function put(e, id, tint, flags) {
+    if (n >= ROOM) return;
+    const t = out.transforms, o = 12 * n;
+    t[o] = e[0]; t[o + 1] = e[4]; t[o + 2] = e[8]; t[o + 3] = e[12];
+    t[o + 4] = e[1]; t[o + 5] = e[5]; t[o + 6] = e[9]; t[o + 7] = e[13];
+    t[o + 8] = e[2]; t[o + 9] = e[6]; t[o + 10] = e[10]; t[o + 11] = e[14];
+    out.meshes[n] = id; out.tints[n] = tint; out.flags[n] = flags; n++;
+  }
+  const TINT = 0xffffff, roof = new THREE.Matrix4();
+  const tintOf = (c, i) => (c ? word(c.getX(i), c.getY(i), c.getZ(i)) : TINT);
+
+  /** Writes the instances of one mesh: c = { o, info, pieces, flags }. */
+  function write(c) {
+    const { o, info, pieces, flags } = c;
+    if (!o.isInstancedMesh) {
+      for (const [, p] of pieces) put(o.matrixWorld.elements, p.id, TINT, flags);
+      return;
     }
-    return out;
-  }
-  function meshOf(g, m, group, importance) {
-    let own = ids.get(g); if (!own) ids.set(g, own = new Map());
-    const from = Math.max(g.drawRange.start, group?.start ?? 0), till = Math.min(g.index?.count ?? g.attributes.position.count, g.drawRange.start + g.drawRange.count, group ? group.start + group.count : Infinity);
-    const look = `${m.id},${from},${till}`;
-    let id = own.get(look); if (!id) own.set(look, id = next++);
-    const k = kept.get(id);
-    if (k) { k.used = round; return id; }
-    if (till - from < 3) return 0;
-    const p = g.attributes.position, inter = p.isInterleavedBufferAttribute, index = g.index ? g.index.array.subarray(from, till) : null, stride = inter ? p.data.stride : p.itemSize;
-    kept.set(id, { used: round });
-    rays.setMesh(id, {
-      positions: index ? p.array : p.array.subarray((from + 0) * stride, till * stride + (inter ? p.offset : 0)), stride, offset: inter ? p.offset : 0, index, normalized: p.normalized, importance,
-      colours: coloursOf(g, m, from, till - from),
-    }).catch((err) => { console.error('[webgpu] rays', err); });
-    return id;
+    const e = at.elements, a = o.instanceMatrix.array, shared = o.matrixWorld.elements, moved = shared[12] || shared[13] || shared[14] || shared[0] !== 1 || shared[5] !== 1 || shared[10] !== 1;
+    const tints = o.instanceColor, parkedFar = o.name === 'parked-far', count = o.count;
+    for (let i = 0; i < count; i++) {
+      at.fromArray(a, 16 * i); if (moved) at.premultiply(o.matrixWorld);
+      const s = Math.hypot(e[0], e[1], e[2]) * c.size, d = Math.hypot(e[12] - eye.x, e[13] - eye.y, e[14] - eye.z);
+      if (!(s > 0) || s < SMALL * d || d > NEARBY + 20 * s || d > REACH) continue;
+      if (parkedFar && d < NEARBY) continue; // its shader folds these away: the near cars stand there
+      const tint = tintOf(tints, i), variant = info.variant?.(i);
+      for (const [part, p] of pieces) {
+        if (part.when !== undefined && part.when !== variant) continue;
+        if (part.roof) {
+          const k = 0.36 * Math.hypot(e[8], e[9], e[10]) / Math.hypot(e[4], e[5], e[6]), r = roof.copy(at).elements;
+          for (let j = 0; j < 3; j++) { r[12 + j] += r[4 + j]; r[4 + j] *= k; }
+          put(r, p.id, tint, flags);
+        } else put(e, p.id, tint, flags);
+      }
+    }
   }
 
-  function grow(n) {
-    if (n <= room) return;
-    const size = Math.ceil(n * 1.5), more = (Type, per, old) => { const a = new Type(size * per); if (old) a.set(old); return a; };
-    transforms = more(Float32Array, 12, transforms); meshes = more(Uint32Array, 1, meshes); tints = more(Uint32Array, 1, tints); flags = more(Uint32Array, 1, flags); room = size;
+  // Which of the figures stands for somebody, and where (a scanned body may walk or sit away from its instance's place).
+  function writePeople(c) {
+    const { o, info } = c, g = o.geometry, a = o.instanceMatrix.array, e = at.elements;
+    let scan = null, anim = g.attributes.aAnim, col = g.attributes.aCol, who = g.attributes.aWho, look = g.attributes.aLook;
+    if (info.people === 'scanned') {
+      scan = scanOf(o); if (!scan) return;
+    }
+    for (let i = 0; i < o.count; i++) {
+      at.fromArray(a, 16 * i).premultiply(o.matrixWorld);
+      const d = Math.hypot(e[12] - eye.x, e[14] - eye.z);
+      if (d > NEARBY || !(e[5] > 0) || (scan ? who.getY(i) : (look?.getX(i) ?? 0) % 1) > 0.5) continue; // dissolved: not drawn
+      let pose = 'stand', tint = TINT;
+      if (scan) {
+        const row = Math.round(who.getX(i)), j = scan.joints;
+        const [hip, left, right] = j.map((v, k) => bone(scan, v, row, k));
+        if (hip.y < 0.75 * j[0].p.y) pose = hip.y < 0.45 * j[0].p.y ? 'ground' : 'chair';
+        else if (Math.abs(left.z - right.z) > 0.22 * scan.tall || Math.abs(left.y - right.y) > 0.09) pose = Math.abs(left.z - right.z) < 0.25 ? (left.y > right.y ? 'walk0' : 'walk2') : left.z > right.z ? 'walk1' : 'walk3';
+        at.multiply(local.makeScale(scan.tall / 1.75, scan.tall / 1.75, scan.tall / 1.75).setPosition(hip.x - j[0].p.x, 0, hip.z - j[0].p.z));
+        tint = scan.tint;
+      } else {
+        const posed = anim.getZ(i);
+        if (info.seated) pose = 'chair';
+        else if (info.riding && anim.getY(i) < 0.5) pose = 'ride';
+        else if (!info.riding && posed >= 4.995) pose = 'chair';
+        else if (!info.riding && posed > 2.9) pose = 'ground';
+        else if (!info.riding && anim.getY(i) > 0.3) pose = `walk${((Math.round(anim.getX(i) / (Math.PI / 2)) % 4) + 4) % 4}`;
+        const v = col.getX(i); // packed sRGB, red highest
+        tint = (Math.floor(v / 65536) | (Math.floor(v / 256) & 255) << 8 | (v & 255) << 16) >>> 0;
+      }
+      put(e, use(proto(bodies.protos[pose].key, () => bodies.protos[pose]), d).id, tint, 2);
+    }
   }
-  const place = (e, k) => { const o = 12 * k; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) transforms[o + 4 * r + c] = e[4 * c + r]; };
+  const scans = new WeakMap();
+  function scanOf(o) {
+    let s = scans.get(o);
+    if (s !== undefined) return s;
+    const bones = uniformsOf(o.material).uBones?.value, g = o.geometry, p = g.attributes.position, joint = g.attributes.aJoint, weight = g.attributes.aWeight;
+    if (!bones) { scans.set(o, null); return null; }
+    let top = 0; for (let i = 0; i < p.count; i++) top = Math.max(top, p.getY(i));
+    const nearest = (x, y) => { // a corner of the body at rest, and the bone that carries it
+      let best = 0, d = Infinity; for (let i = 0; i < p.count; i++) { const k = (p.getX(i) - x) ** 2 + (p.getY(i) - y) ** 2; if (k < d) { d = k; best = i; } }
+      let most = 0, j = 0; for (let k = 0; k < 4; k++) if (weight.getComponent(best, k) > most) { most = weight.getComponent(best, k); j = joint.getComponent(best, k); }
+      return { j, p: new THREE.Vector3().fromBufferAttribute(p, best) };
+    };
+    scans.set(o, s = { bones, tall: top, joints: [nearest(0, top * 0.53), nearest(0.1, 0), nearest(-0.1, 0)], tint: word(0.09, 0.1, 0.13), at: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] });
+    return s;
+  }
+  function bone(scan, { j, p }, row, k) { // the rows of a bone's matrix are three texels (people/scanned.js)
+    const { data, width } = scan.bones.image, o = 4 * (row * width + 3 * j), v = scan.at[k];
+    return v.set(data[o] * p.x + data[o + 1] * p.y + data[o + 2] * p.z + data[o + 3], data[o + 4] * p.x + data[o + 5] * p.y + data[o + 6] * p.z + data[o + 7], data[o + 8] * p.x + data[o + 9] * p.y + data[o + 10] * p.z + data[o + 11]);
+  }
+
+  // ---------- Going through the scene, a little at a time
 
   const compact = (o) => o.isInstancedMesh && o.layers.mask === 0 && o.children.some((c) => c.userData.cascade !== undefined); // perf-instances.js draws copies of it; all of them are here
-  /** Every mesh that may matter: [object, material, group, importance, triangles] */
-  function look(scene) {
-    const found = [];
+
+  function recordOf(o) {
+    let r = records.get(o);
+    if (!r) records.set(o, r = { info: new Map(), box: null, version: -1, size: 1, matrix: o.matrixWorld.clone(), moves: false });
+    else if (!r.moves && !r.matrix.equals(o.matrixWorld)) r.moves = true;
+    return r;
+  }
+  /** Many instances may change but seldom do (plants laid out anew as one rides): those stand still until they are gone through again. */
+  function changedLately(o, r) {
+    const { version, usage } = o.instanceMatrix, lately = usage !== STILL && (r.seen === undefined ? o.count < 1000 : r.seen !== version);
+    r.seen = version;
+    return lately;
+  }
+  /** Where a mesh is, with all its instances. */
+  function boxOf(o, r) {
+    const g = o.geometry, version = o.isInstancedMesh ? o.instanceMatrix.version + o.count * 1e7 : g.attributes.position.version ?? 0;
+    if (r.box && r.version === version && !r.moves) return r.box;
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    const s = g.boundingSphere;
+    r.version = version; r.size = s.radius; r.box ??= new THREE.Box3(); r.box.makeEmpty();
+    if (!o.isInstancedMesh) {
+      const k = s.radius * o.matrixWorld.getMaxScaleOnAxis();
+      corner.copy(s.center).applyMatrix4(o.matrixWorld);
+      r.box.min.copy(corner).subScalar(k); r.box.max.copy(corner).addScalar(k); r.radius = k;
+    } else {
+      const a = o.instanceMatrix.array, m = o.matrixWorld; let big = 0;
+      for (let i = 0; i < o.count; i++) {
+        big = Math.max(big, Math.hypot(a[16 * i], a[16 * i + 1], a[16 * i + 2]));
+        r.box.expandByPoint(corner.set(a[16 * i + 12], a[16 * i + 13], a[16 * i + 14]).applyMatrix4(m));
+      }
+      r.radius = big * s.radius; r.box.expandByScalar(r.radius);
+    }
+    return r.box;
+  }
+
+  // A layer of the ground is mostly level: rays that start just under it go through it (rays.wgsl, flag 4).
+  const tri = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  function level(o, r) {
+    if (r.level !== undefined) return r.level;
+    const p = o.geometry.attributes.position, index = o.geometry.index, count = Math.floor((index ?? p).count / 3), [a, b, c] = tri;
+    let flat = 0, all = 0;
+    for (let t = 0; t < count; t += Math.max(1, Math.floor(count / 64))) {
+      for (let k = 0; k < 3; k++) tri[k].fromBufferAttribute(p, index ? index.getX(3 * t + k) : 3 * t + k).applyMatrix4(o.matrixWorld);
+      const n = b.sub(a).cross(c.sub(a)), length = n.length();
+      if (length > 0) { all++; if (Math.abs(n.y) > 0.9 * length) flat++; }
+    }
+    return (r.level = flat > 0.7 * all);
+  }
+
+  function* gather(scene) {
+    const meshes = [], skinned = [], candidates = [];
+    let tiles = null;
     const visit = (o) => {
       if (!o.visible) return;
       const whole = compact(o);
-      if ((o.isMesh && !o.isSkinnedMesh && (o.layers.mask & 1 || whole)) && o.castShadow !== false | o.receiveShadow) consider(o);
+      if (o.isMesh && (o.layers.mask & 1 || whole)) {
+        if (o.isSkinnedMesh) skinned.push(o);
+        else if (o.name === 'trees-near') tiles = o.userData.tiles;
+        else if (o.castShadow || o.receiveShadow) meshes.push(o);
+      }
+      if (o.name === 'trees-near') tiles = o.userData.tiles;
       if (!whole) for (const c of o.children) visit(c);
     };
-    const consider = (o) => {
-      const g = o.geometry, list = Array.isArray(o.material) ? g.groups.map((group) => [o.material[group.materialIndex], group]) : [[o.material, null]];
-      const own = o.isInstancedMesh ? o : g;
-      if (own.boundingSphere === null) own.computeBoundingSphere();
-      const s = own.boundingSphere, r = s.radius * o.matrixWorld.getMaxScaleOnAxis(), d = Math.max(1, centre.copy(s.center).applyMatrix4(o.matrixWorld).distanceTo(eye) - r);
-      if (!(r > 0) || d > REACH) return;
-      if (!o.isInstancedMesh && r / d < SMALL) return;
-      for (const [m, group] of list) {
-        if (!m?.visible || roleOf(m, o) !== 'solid') continue;
-        const count = (group?.count ?? Math.min((g.index ?? g.attributes.position).count, g.drawRange.count)) / 3;
-        found.push([o, m, group, r / d / Math.sqrt(1 + count / 5000), count]);
-      }
-    };
     visit(scene);
-    return found.sort((a, b) => b[3] - a[3]);
-  }
-  /** Writes the instances of one mesh from number k on; returns the next. All: also those far away or small. */
-  function write(o, id, k, moves) {
-    const e = at.elements, flag = (o.castShadow ? 0 : 1) | (moves ? 2 : 0);
-    if (!o.isInstancedMesh) { grow(k + 1); place(o.matrixWorld.elements, k); meshes[k] = id; tints[k] = 0xffffff; flags[k] = flag; return k + 1; }
-    const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
-    const size = g.boundingSphere.radius, a = o.instanceMatrix.array, c = o.instanceColor;
-    for (let i = 0; i < o.count; i++) {
-      at.fromArray(a, 16 * i).premultiply(o.matrixWorld);
-      const s = Math.hypot(e[0], e[1], e[2]) * size, d = Math.hypot(e[12] - eye.x, e[13] - eye.y, e[14] - eye.z);
-      if (!(s > 0) || s < SMALL * d || d > 250 + 20 * s) continue;
-      grow(k + 1); place(e, k); meshes[k] = id; flags[k] = flag;
-      tints[k] = c ? word(colour.setRGB(c.getX(i), c.getY(i), c.getZ(i)).convertLinearToSRGB()) : 0xffffff;
-      k++;
+    yield;
+    let done = 0;
+    for (const o of meshes) {
+      if (!(++done & 31)) yield;
+      if (o.isInstancedMesh && !o.count) continue;
+      const r = recordOf(o), g = o.geometry, several = Array.isArray(o.material);
+      const lately = o.isInstancedMesh && changedLately(o, r);
+      for (let k = 0, till = several ? g.groups.length : 1; k < till; k++) {
+        const group = several ? g.groups[k] : null, m = several ? o.material[group.materialIndex] : o.material;
+        if (!m?.visible || roleOf(m, o) !== 'solid') continue;
+        let info = r.info.get(m);
+        if (info === undefined) r.info.set(m, info = describe(o, m));
+        if (!info) continue;
+        const d = Math.max(0, boxOf(o, r).distanceToPoint(eye));
+        const small = !o.isInstancedMesh && r.radius < SMALL * d;
+        if (d > (info.people ? NEARBY : REACH) || small) continue;
+        const shop = info.parts?.[1]?.tag === 'shop';
+        if ((shop ? !env.shopIn : !env.nightIn && info.parts?.some((p) => p.glow)) && !asked.has(m)) { asked.add(m); const u = uniformsOf(m); env.nightIn ??= u.uNight; env.shopIn ??= u.shopGlow; } // once a material: it costs
+        const moves = o.isInstancedMesh ? lately || r.moves : r.moves || !!g.attributes.grime; // grime: the player's bike
+        const ground = !moves && !o.isInstancedMesh && info.parts?.length === 1 && level(o, r);
+        candidates.push({ o, m, group, info, ground, record: r, moves, distance: d, score: d < 60 ? d - 1000 : -r.radius / d });
+      }
     }
-    return k;
+    yield;
+    if (tiles) trees.items(tiles, eye, (d, tile) => candidates.push({ tile, distance: d, score: d < 60 ? d - 1000 : -12 / d }));
+    candidates.sort((a, b) => a.score - b.score);
+    yield;
+
+    out = back; n = 0;
+    let sum = 0, left = 0;
+    const counted = new Set(), moving = [];
+    const budget = (key, tris) => {
+      if (counted.has(key)) return true;
+      if (sum + tris > most) { left += tris; return false; }
+      sum += tris; counted.add(key); return true;
+    };
+    let stillN = 0, held = 0;
+    for (const c of candidates) {
+      // The pictures in between use the buffer in front; this one fills the one behind.
+      yield;
+      out = back; n = stillN;
+      if (c.tile) {
+        if (stillN < ROOM - MOVERS) trees.write(c.tile, eye, (t, matrices, o) => {
+          const p = protos.get(t.key) ?? proto(t.key, () => t);
+          if (p.used !== round) { if (!budget(t.key, p.tris)) return; p.used = round; p.distance = c.distance; }
+          local.fromArray(matrices, o); put(local.elements, p.id, TINT, 0);
+        });
+      } else if (!c.info.people) {
+        c.pieces = piecesOf(c.o, c.m, c.group, c.info, c.distance, budget);
+        c.size = c.record.size;
+        const own = /^(parked|traffic|tram)/.test(c.o.name) || c.info.variant; // cars and trams cast, whatever three.js is told
+        c.flags = (c.o.castShadow || own ? 0 : 1) | (c.moves ? 2 : 0) | (c.ground ? 4 : 0);
+        if (c.moves) { moving.push(c); held += c.o.count ?? 1; } else if (stillN < ROOM - MOVERS) write(c);
+      } else moving.push(c);
+      stillN = n;
+    }
+    // Done: in front with it.
+    [front, back] = [back, front];
+    stillCount = stillN; fresh = true; movers = moving; triangles = sum; dropped = left;
+    skins = skinned.filter((o) => o.material.visible && roleOf(o.material, o) === 'solid').map(skinOf);
+    // What is no longer named is kept a while, as far as there is room: after a jump the old place must not keep the new one out.
+    let spare = most * 1.08 - sum;
+    for (const [key, p] of [...protos].sort((a, b) => b[1].used - a[1].used)) {
+      if (p.used !== round && (round - p.used > 3 || (spare -= p.tris ?? 0) < 0)) { rays.removeMesh(p.id); protos.delete(key); if (sent.get(p.shared) === p.level) sent.delete(p.shared); continue; }
+      if (p.state === 'ready' && rays.has && !rays.has(p.id)) p.state = 'new'; // put out for something nearer
+      if (p.state === 'refused' && round - p.tried > 6) p.state = 'new';
+    }
+    queue = [...protos.values()].filter((p) => p.state === 'new' && p.used === round).sort((a, b) => b.distance - a.distance); // taken from the end
+  }
+
+  // ---------- Sending meshes
+
+  const glowOf = (p) => p.part?.glow?.(env, p.sum) ?? [0, 0, 0];
+  function send(p) {
+    const made = p.build();
+    if (!made) { p.state = 'empty'; return 0; }
+    if (made.sum) p.sum = made.sum;
+    p.glow = glowOf(p);
+    p.state = 'sent'; p.tried = round;
+    rays.setMesh(p.id, { positions: made.positions, colours: made.colours, glow: p.glow, importance: -p.distance, label: p.label ?? p.key })
+      .then((ok) => { p.state = ok ? 'ready' : 'refused'; }, (e) => { console.error('[webgpu] rays', e); p.state = 'refused'; });
+    return made.colours.length;
+  }
+  function relight() {
+    if (!rays.setGlow) return;
+    for (const p of protos.values()) {
+      if (p.state !== 'ready' && p.state !== 'sent') continue;
+      const g = glowOf(p);
+      if (Math.abs(g[0] - p.glow[0]) + Math.abs(g[1] - p.glow[1]) + Math.abs(g[2] - p.glow[2]) > 0.004) { p.glow = g; rays.setGlow(p.id, g); }
+    }
+  }
+
+  // The player's rider: boxes round its bones, shaped anew in every picture.
+  function skinOf(o) {
+    let r = records.get(o);
+    if (!r) {
+      const box = bodies.skinned(o), m = o.material, map = m.map ? mean(m.map) : [1, 1, 1], c = m.color ?? colour.set(1, 1, 1);
+      records.set(o, r = { o, box, id: nextId++, sent: false, colours: new Uint32Array(box.tris).fill(word(c.r * map[0], c.g * map[1], c.b * map[2])) });
+    }
+    return r;
+  }
+  const identity = new THREE.Matrix4().elements;
+  function writeSkin(r) {
+    if (r.o.getWorldPosition(corner).distanceTo(eye) > NEARBY) return;
+    const corners = r.box.move();
+    if (!r.sent) { r.sent = true; rays.setMesh(r.id, { positions: corners, index: r.box.index, colours: r.colours, dynamic: true, label: 'rider', importance: 0 }); } else rays.updateMesh(r.id, corners);
+    put(identity, r.id, TINT, 2);
   }
 
   return {
     /** Call once per picture, before rays.update(). */
     update(scene, camera, dt) {
+      const t0 = performance.now();
       wait -= dt;
-      if (wait <= 0 && (camera.position.distanceTo(last) > STEP || wait < -4)) {
-        wait = EVERY; round++; eye.copy(camera.position); last.copy(eye);
-        const still = []; moving = []; let sum = 0;
-        for (const [o, m, group, importance, count] of look(scene)) {
-          if (sum + count > most) continue;
-          const id = meshOf(o.geometry, m, group, importance); if (!id) continue;
-          sum += count;
-          const was = seenAt.get(o), moves = (o.isInstancedMesh && o.instanceMatrix.usage !== STILL) || (was && !was.equals(o.matrixWorld)) || was?.moves;
-          if (!was) seenAt.set(o, o.matrixWorld.clone()); else { was.copy(o.matrixWorld); if (moves) was.moves = true; }
-          (moves ? moving : still).push([o, id]);
-        }
-        triangles = sum;
-        let k = 0; for (const [o, id] of still) k = write(o, id, k, false);
-        stillCount = k; fresh = true;
-        for (const [id, e] of kept) if (e.used !== round && round - e.used > 4) { rays.removeMesh(id); kept.delete(id); }
+      eye.copy(camera.position);
+      if (eye.distanceTo(was) > JUMP) { walk = null; wait = 0; rush = true; last.setX(Infinity); }
+      was.copy(eye);
+      env.night = env.nightIn?.value ?? 0; env.shopGlow = env.shopIn?.value ?? 0.6;
+      const slice = rush ? RUSH : SLICE;
+      if (!walk && wait <= 0 && (eye.distanceTo(last) > STEP || wait < -3)) {
+        wait = EVERY; round++; last.copy(eye); walkMs = 0; walk = gather(scene);
       }
-      let k = stillCount; for (const [o, id] of moving) if (o.visible) k = write(o, id, k, true);
-      if (k || fresh) rays.setInstances({ count: k, transforms, meshes, tints, flags, still: fresh ? 0 : stillCount });
+      if (walk) {
+        const from = performance.now();
+        let step; do step = walk.next(); while (!step.done && performance.now() - from < slice);
+        walkMs += performance.now() - from;
+        if (step.done) { walk = null; relight(); }
+      }
+      if (queue.length) {
+        const from = performance.now();
+        let sent = 0;
+        do { const p = queue.pop(); if (p.state === 'new' && protos.get(p.key) === p) sent += send(p); } while (queue.length && sent < 60000 && performance.now() - from < slice);
+      } else if (!walk && round) rush = false;
+      // What stands still is in the buffer in front already; what moves is written behind it.
+      out = front; n = stillCount;
+      for (const c of movers) {
+        if (!c.o.visible) continue;
+        if (c.info.people) writePeople(c); else write(c);
+      }
+      for (const r of skins) writeSkin(r);
+      // Figures first used just now are sent at once: there are only a few.
+      for (const k in bodies.protos) { const p = protos.get(bodies.protos[k].key); if (p?.state === 'new') send(p); }
+      if (n || fresh) rays.setInstances({ count: n, transforms: front.transforms, meshes: front.meshes, tints: front.tints, flags: front.flags, still: fresh ? 0 : stillCount });
       fresh = false;
+      worst = Math.max(worst, performance.now() - t0);
     },
     /** Look again in the next picture: after a jump to another place. */
-    again() { wait = -10; },
-    get stats() { return { triangles, meshes: kept.size, still: stillCount, moving: moving.length }; },
+    again() { walk = null; wait = 0; rush = true; last.setX(Infinity); },
+    /** walkMs: page time of the last going through; worstMs: the longest update() since it was last asked for. */
+    get stats() {
+      const s = { triangles, dropped, meshes: protos.size, still: stillCount, moving: movers.length, busy: !!walk || queue.length > 0 || !round, walkMs: +walkMs.toFixed(1), worstMs: +worst.toFixed(1) };
+      worst = 0;
+      return s;
+    },
   };
 }

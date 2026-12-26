@@ -23,16 +23,22 @@ fn shine(n: vec3f, to: vec3f, from_: vec3f, rough: f32, f0: vec3f, wide: f32) ->
   let f = f0 + (1.0 - f0) * pow(1.0 - max(0.0, dot(h, from_)), 5.0); let b = (rough + 1.0) * (rough + 1.0) / 8.0;
   return f * spread * 0.25 / ((max(0.0, dot(n, from_)) * (1.0 - b) + b) * (clamp(-dot(n, to), 0.02, 1.0) * (1.0 - b) + b));
 }
+const LEAF = vec3f(1.05, 1.0, 0.4);
 /** The game paints the glass of a street lamp hardly brighter than a lit window. In truth it dazzles. */
-fn lampHead(at: vec3f) -> f32 {
-  let list = lampsNear(at); var near = 9.0;
-  for (var i = list.x; i < list.y; i++) { near = min(near, length(lamps_list[lamps_u.cells[i]].at - at)); }
-  return 1.0 + 60.0 * lamps_u.on * smoothstep(0.9, 0.6, near);
+fn lampHead(at: vec3f, to: vec3f) -> f32 {
+  let list = lampsNear(at); var more = 0.0;
+  for (var i = 0u; i < list.y; i++) {
+    let l = lamps_list[lampOf(list, i)]; let near = smoothstep(0.9, 0.6, distance(l.at, at));
+    if (near <= 0.0) { continue; }
+    if (l.narrow > 3.0) { more = max(more, near * (40.0 + 2000.0 * dipped(l.narrow, -to))); } // from ahead a headlamp dazzles, dipped or not
+    else { more = max(more, near * select(60.0, 6.0, i < lamps_u.moving)); }
+  }
+  return 1.0 + lamps_u.on * more;
 }
 fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   var out = vec3f(0.0); let list = lampsNear(at);
-  for (var i = list.x; i < list.y; i++) {
-    let l = lamps_list[lamps_u.cells[i]]; let way = l.at - at; let metres = max(length(way), 0.2);
+  for (var i = 0u; i < list.y; i++) {
+    let l = lamps_list[lampOf(list, i)]; let way = l.at - at; let metres = max(length(way), 0.2);
     out += lampLight(l, at, n) * PI * shine(n, to, way / metres, rough, f0, 0.15 / metres);
   }
   return out * lamps_u.on;
@@ -42,16 +48,20 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   if (any(p >= vec2i(frame.gSize.xy))) { return; }
   let d = textureLoad(depth, p, 0); let uv = middle(p);
   if (d <= 0.0) { let c = skySeen(wayThrough(uv)); textureStore(lit, p, vec4f(c, 1.0)); textureStore(litNow, p, vec4f(c, 0.0)); return; }
-  let c = textureLoad(colour, p, 0).rgb; let k = textureLoad(kind, p, 0); let s = textureLoad(shape, p, 0); let l = textureLoad(smoothed, p, 0);
+  let c = textureLoad(colour, p, 0).rgb; var k = textureLoad(kind, p, 0); let leaf = isLeaf(k); if (leaf) { k.b = 0.0; } let s = textureLoad(shape, p, 0); let l = textureLoad(smoothed, p, 0);
   let at = placeOf(uv, d); let n = unfold(s.xy); let view = at - frame.cameraPosition; let metres = length(view); let to = view / metres;
   let toSun = sky_u.sunDir; let up = max(0.0, dot(n, toSun)); let sun = select(vec3f(0.0), sunLight(at) * l.a * up, toSun.y >= 0.0); let lamps = lampsAt(at, n, false).sum * select(l.a, 0.6, toSun.y >= 0.0);
   // A coat that mirrors (a pane, paint, water: kind.b is four times what it throws back straight on) lies over the surface itself, which shines by its colour if it is metal.
   let facing = clamp(-dot(n, to), 0.02, 1.0); let coated = k.b > 0.02; let coat = select(0.0, k.b * 0.25 + (1.0 - k.b * 0.25) * pow(1.0 - facing, 5.0), coated);
-  var own = textureLoad(glow, p, 0).rgb * GLOW; if (lamps_u.on > 0.0 && bright(own) > 0.1 * GLOW) { own *= lampHead(at); }
+  var own = textureLoad(glow, p, 0).rgb * GLOW; if (lamps_u.on > 0.0 && bright(own) > 0.1 * GLOW) { own *= lampHead(at, to); }
   let f0 = mix(vec3f(select(0.04, 0.0, coated)), c, k.g); let image = textureLoad(mirrored, p, 0);
   let around = select(l.rgb * k.r, image.rgb, image.a > 0.0); // rough things have no image of their own: what comes from all round will do
   let below = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI + lamps) + own + mirrors(f0, k.a, facing) * around;
   var out = below * (1.0 - coat) + around * coat;
+  if (leaf) { // as much as it throws back comes through, yellower: sun from behind, and some of what is all round
+    let through = select(0.0, max(0.0, -dot(n, toSun)), toSun.y >= 0.0);
+    out += c * LEAF * (sunLight(at) * l.a * through / PI + 0.5 * l.rgb * k.r);
+  }
   // The sun and the lamps in what shines a little
   let shiny = select(f0, vec3f(k.b * 0.25), coated);
   if (k.a < 0.7 && up > 0.0) { out += min(sun * shine(n, to, toSun, k.a, shiny, 0.0), vec3f(60.0)); }

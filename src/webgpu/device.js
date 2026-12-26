@@ -9,6 +9,7 @@ export async function openDevice() {
   if (!navigator.gpu) throw new Error(t('This browser has no WebGPU.'));
   const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
   if (!adapter) throw new Error(t('The browser gives no graphics card for WebGPU.'));
+  if (adapter.limits.maxColorAttachmentBytesPerSample < 40) throw new Error(t('This graphics card cannot draw enough at once.')); // the five pictures of SURFACE, layout.js
   const requiredFeatures = USEFUL.filter((f) => adapter.features.has(f));
   const requiredLimits = Object.fromEntries(Object.entries(WANTED).filter(([k]) => adapter.limits[k] !== undefined).map(([k, v]) => [k, Math.min(v, adapter.limits[k])]));
   const device = await adapter.requestDevice({ requiredFeatures, requiredLimits });
