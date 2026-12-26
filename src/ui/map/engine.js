@@ -1,5 +1,6 @@
 // Tile cache shared by every map view. Tiles come from a worker, so asking for one never blocks a frame;
 // until it arrives the view shows the same spot from a coarser tile.
+import { landBeyond } from '../../core/land-beyond.js';
 import { packCity } from './pack.js';
 import { createLabeller } from './labels.js';
 import { LAND } from './kinds.js';
@@ -15,6 +16,7 @@ export function createMapEngine(ctx) {
   const pending = new Set();
   const listeners = [];
   let theme = 'day';           // 'night' after dark: other tiles, same names
+  let reach = null;            // how far the city goes, once it is packed: see pack.js
   let request = null;          // (job) => void once the city is packed
   // Landmark features remove the buildings they replace; the map still wants those footprints.
   const buildings = ctx.load('buildings').then((d) => d.buildings.slice());
@@ -49,13 +51,17 @@ export function createMapEngine(ctx) {
   }
 
   async function start() {
-    const [roads, water, landuse] = await Promise.all(['roads', 'water', 'landuse'].map((n) => ctx.load(n)));
-    const city = await packCity({ ...roads, ...water, ...landuse, buildings: await buildings });
+    const beyond = (promise, name) => promise.catch((err) => { console.warn(`[map] without ${name}:`, err.message); return null; });
+    const [roads, water, landuse, far, rails, parks, land] = await Promise.all([...['roads', 'water', 'landuse'].map((n) => ctx.load(n)),
+      ...['far-houses', 'beyond-rails', 'far-parks'].map((n) => beyond(ctx.load(n), n)), beyond(landBeyond(), 'outskirts')]);
+    const { reach: known, ...city } = await packCity({ ...roads, ...water, ...landuse, buildings: await buildings, farHouses: far?.buildings, tracks: rails?.tracks, ponds: parks?.water, land });
+    reach = known;
+    for (const fn of listeners) fn();
     if (typeof Worker === 'function' && typeof OffscreenCanvas === 'function') {
       const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'map' });
       worker.onmessage = ({ data }) => { if (data.labels) storeLabels(data); else store(data.key, data.bitmap); };
       worker.onerror = (e) => { request = () => {}; console.error('[map worker]', e.message); };
-      worker.postMessage({ city }, Object.values(city).flatMap((a) => a.buffer ?? []));
+      worker.postMessage({ city }, Object.values(city).flatMap((a) => a?.buffer ?? []));
       request = (job) => worker.postMessage(job);
     } else {
       const render = createTileRenderer(city);
@@ -129,5 +135,5 @@ export function createMapEngine(ctx) {
     for (const fn of listeners) fn();
   }
 
-  return { start, draw, labels, setNight, get theme() { return theme; }, get land() { return LAND[theme]; }, onTile: (fn) => listeners.push(fn) };
+  return { start, draw, labels, setNight, get theme() { return theme; }, get reach() { return reach; }, get land() { return LAND[theme]; }, onTile: (fn) => listeners.push(fn) };
 }

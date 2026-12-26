@@ -12,7 +12,13 @@ export const E6 = [500, 4141, 3380, 5110];
 export const STREETS = [[3380, 4141, 4640, 4782], [-4330, 3034, -4180, 4700], [-4180, 4480, -4000, 4700], [-4000, 4480, -1480, 4860], [4640, -1808, 4800, -1500],
   [-4500, -3200, -3973, 700], [-3973, -3200, -2600, -2538], [-2600, -2712, -1330, -2538], [-860, -2712, 1700, -2538], E6, [-1480, 4480, -950, 5110]];
 
-export const inReal = (x, z) => REAL.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
+export const inReal = (x, z) => REAL.some((area) => inside(area, x, z));
+
+/** x0, z0, x1, z1, m: here roads.json has the real streets. The last has no real trees and lawns yet. */
+const REAL_STREETS = [...REAL, [-4180, 2785, -3970, 3034]];
+const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
+export const inE6 = (x, z) => inside(E6, x, z);
+export const inRealStreets = (x, z) => REAL_STREETS.some((area) => inside(area, x, z)) || STREETS.some((area) => inside(area, x, z));
 
 /** The map with those strips, from `extent_m` of meta.json: west, south, east, north, m. */
 export const withStrips = (extent) =>

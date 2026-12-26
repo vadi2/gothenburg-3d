@@ -5,10 +5,10 @@
 // The trees up to BY_MAP, in GARDENS and near real houses are only listed here: trees.js plants them with its own models. All others
 // get those too as soon as the player comes near: trees/out-there.js.
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
-import { E6, inReal, REAL, STREETS } from '../core/beyond-edge.js';
+import { inE6, inReal, inRealStreets, REAL } from '../core/beyond-edge.js';
+import { landBeyond, mappedLines, shown } from '../core/land-beyond.js';
 import { foldApron, landAround, ringTriangles, surfaceHeight } from '../core/edge-seam.js';
 import { Cutter } from '../core/low-water.js';
-import { inflate } from '../core/unpack.js';
 import { onGrid } from '../core/height-field.js';
 import { lowWater } from '../core/low-water.js';
 import { distSqToSegment, rng } from '../core/geo.js';
@@ -88,7 +88,6 @@ const EVERGREENS = [null, 0.1, 0.35, 0.75]; // share of them in a wood, by bits 
 const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables; 13 is a path of asphalt, drawn as a street without lines
-const REAL_STREETS = [...REAL, [-4180, 2785, -3970, 3034]]; // x0, z0, x1, z1, m: here roads.json has the real streets, see pipeline/beyond_edge_streets.py ... The last has no real trees and lawns yet
 const SURVEYED = ['Grimmered', 'West of Grimmered', 'Nya Varvet, western Hagen and Påvelund', 'Toltorp west', 'Toltorp under the rock', 'Toltorp far villas', 'Kyrkbyn', 'Bräcke, west of the outlines', 'North of Gulmårevägen']; // districts of plot-edges.json with the real hedges: here none are made up
 const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
@@ -117,9 +116,8 @@ async function build(ctx, { add, pause: rest }) {
   let since = performance.now();
   const pause = async () => { if (performance.now() - since > STINT) { await rest(); since = performance.now(); } };
   const surveyedHedges = ctx.load('far-hedges').then(linesOf, (err) => { console.warn('[outskirts] no real hedges:', err.message); return []; }); // pipeline/far_hedges.py
-  const res = await fetch(`${import.meta.env.BASE_URL}data/outskirts.bin`, { priority: 'low' });
-  if (!res.ok) throw new Error(`data/outskirts.bin: ${res.status}`);
-  const cemeteries = farCemeteries(ctx), parkland = farParks(ctx), data = withHedges(read(await inflate(await res.arrayBuffer())), [...FAR_HEDGES, ...await surveyedHedges]);
+  const raw = await landBeyond();
+  const cemeteries = farCemeteries(ctx), parkland = farParks(ctx), data = withHedges(raw, [...FAR_HEDGES, ...await surveyedHedges]);
   const { extent_m: [west, south, east, north] } = await ctx.load('meta');
   await pause();
   const { THREE, scene } = ctx, inner = ctx.terrain, river = waterBeyond(inner), ring = landAround(data, inner, river);
@@ -243,28 +241,6 @@ async function build(ctx, { add, pause: rest }) {
   beyondArea.value.set(data.x0, data.z0, 1 / (data.width * data.pixel), 1 / (data.height * data.pixel));
   ctx.onUpdate(choose, 'outskirts');
   ctx.stats.outskirts = { houses: data.houses, trees: drawn.reduce((n, d) => n + (d.far ? d.all : 0), 0), cells: cells.size };
-}
-
-/** outskirts.bin, inflated: see pipeline/build_outskirts.py. */
-export function read(buf) {
-  const bytes = new Uint8Array(buf);
-  let at = bytes.indexOf(10) + 1;
-  const head = JSON.parse(new TextDecoder().decode(bytes.subarray(0, at)));
-  const take = (n) => bytes.subarray(at, at += n);
-  const wide = (n) => { const low = take(n), high = take(n); return Uint16Array.from(low, (v, i) => v | high[i] << 8); };
-  const { cols, rows } = head, d = wide(cols * rows), h = new Float32Array(cols * rows), above = new Int32Array(cols);
-  for (let r = 0, i = 0; r < rows; r++) for (let c = 0, left = 0, corner = 0; c < cols; c++, i++) {
-    const up = above[c];
-    left += up - corner + (d[i] >> 1 ^ -(d[i] & 1));
-    corner = up;
-    h[i] = (above[c] = left) * head.scale;
-  }
-  const ground = take(head.width * head.height), n = head.houses, x = wide(n), z = wide(n);
-  for (let i = 1; i < n; i++) z[i] += z[i - 1]; // wraps around at 65536, as intended
-  const boxes = { w: take(n), d: take(n), angle: take(n), tall: take(n), kind: take(n) }, m = head.points;
-  const way = { kind: take(head.streets), count: take(head.streets), x: wide(m), z: wide(m) };
-  for (const p of [way.x, way.z]) for (let i = 0, v = 0; i < m; i++) p[i] = v += p[i] >> 1 ^ -(p[i] & 1);
-  return { ...head, h, ground, x, z, ...boxes, way };
 }
 
 /** The hedges of far-hedges.json as lines of [x, z], m. */
@@ -413,11 +389,6 @@ function drawnHeight({ cols, rows, cell, x0, z0, h, beside }, x, z) {
     fu > fv ? a + (b - a) * fu + (e - b) * fv : a + (e - d) * fu + (d - a) * fv);
 }
 
-/** Every street, path, hedge and bed: [its number, its kind, its points]. */
-function* mappedLines({ way, streets, unit, x0, z0 }) {
-  for (let s = 0, first = 0; s < streets; first += way.count[s++]) yield [s, way.kind[s] & 15, Array.from({ length: way.count[s] }, (_, i) => [x0 + way.x[first + i] * unit, z0 + way.z[first + i] * unit])];
-}
-
 const NEARBY = 210; // m beyond the map: as far as the trees of BY_MAP reach, and the allotments of the city, 160 m
 const HEDGED = []; // the same of places whose hedges are in far-hedges.json
 const GARDENS = [[0, -3450, 1003, -2712], [-3250, -3565, -2000, -3200], [-2000, -3450, -1500, -3000], [-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
@@ -468,8 +439,6 @@ async function nearHomes(houses, out, pause) {
   return (x, z) => squares.has(key(at(x), at(z)));
 }
 
-const inE6 = (x, z) => inside(E6, x, z);
-const inRealStreets = (x, z) => REAL_STREETS.some((area) => inside(area, x, z)) || STREETS.some((area) => inside(area, x, z));
 /** Is a line none of the real streets, for half its way between them or more? */
 function noStreet(ctx, line) {
   const here = line.filter((p) => inRealStreets(...p));
@@ -484,22 +453,6 @@ const onStreet = (ctx, x, z) => inRealStreets(x, z) && byRoad(ctx, x, z);
 function byRoad(ctx, x, z) {
   const near = (reach, beside, filter) => { const r = ctx.nearestRoad(x, z, reach, filter); return r && r.dist < r.seg.width / 2 + beside; };
   return near(9, 2.2, (s) => s.width >= 4.5) || near(4, 0.5, (s) => s.width < 4.5);
-}
-
-/** The parts of a line, whose points are close together, where hidden(x, z) is false. */
-function shown(line, hidden) {
-  const parts = [[]];
-  line.forEach((p, i) => {
-    const q = line[i - 1], gone = hidden(...p);
-    if (q && gone !== hidden(...q)) {
-      let a = q, b = p; // halve the step until it is known where the line crosses the rim
-      for (let k = 0; k < 8; k++) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (hidden(...m) === gone) b = m; else a = m; }
-      if (!gone) parts.push([]);
-      parts.at(-1).push(gone ? a : b);
-    }
-    if (!gone) parts.at(-1).push(p);
-  });
-  return parts.filter((part) => part.length > 1);
 }
 
 /** Points on a line, no more than `step` m apart. */

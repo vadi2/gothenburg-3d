@@ -1,7 +1,6 @@
 // Places the words on the map: which street, district and landmark names fit at a zoom level, and where.
 // Runs in the map worker. The answer covers the whole city, so names never jump about while the map moves.
 import { KINDS } from './kinds.js';
-import { EXTENT } from './kinds.js';
 import { DISTRICTS } from './districts.js';
 import { PLACES } from './places.js';
 
@@ -58,8 +57,7 @@ export function createLabeller(city, measure) {
     }
   }
   runs.sort((a, b) => a.rank - b.rank || b.len - a.len);
-  const districts = DISTRICTS.map(([name, ring]) => ({ name, ...centre(ring) }))
-    .filter((d) => d.x > EXTENT.minx + 420 && d.x < EXTENT.maxx - 420 && d.z > EXTENT.minz + 80 && d.z < EXTENT.maxz - 80).sort((a, b) => b.area - a.area);
+  const districts = DISTRICTS.map(([name, ring]) => ({ name, ...centre(ring) })).sort((a, b) => b.area - a.area);
 
   /**
    * px: CSS px per metre. Returns [{ kind, text, x, z, w, angle?, icon?, named? }], x and z in world metres, w in px.

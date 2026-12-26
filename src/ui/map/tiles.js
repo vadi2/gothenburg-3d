@@ -23,8 +23,37 @@ const PALETTES = {
 const MIN_PX = { stream: 1, path: 0.7, cycleway: 1, road: 0.8, main: 1.8, rail: 0.9 };
 const FROM_SCALE = { building: 0.25, path: 0.5, cycleway: 0.5, rail: 0.25 };
 
+const BEYOND = [['green', [1, 2]], ['water', [4]]]; // what the picture of the ground round the city (KINDS in pipeline/build_outskirts.py) shows here: woods and meadows, water
+
+/** Fills the squares of these kinds between x, z and `span` m further, as one shape with its corners cut off. */
+function fillGround(g, { x0, z0, pixel, width, height, ground }, kinds, x, z, span) {
+  const is = (c, r) => c >= 0 && r >= 0 && c < width && r < height && kinds.includes(ground[r * width + c] & 7);
+  const left = Math.max(-1, Math.floor((x - x0) / pixel) - 1), right = Math.min(width - 1, Math.ceil((x + span - x0) / pixel)), top = Math.max(-1, Math.floor((z - z0) / pixel) - 1), bottom = Math.min(height - 1, Math.ceil((z + span - z0) / pixel));
+  g.beginPath();
+  for (let r = top; r <= bottom; r++) {
+    const v = z0 + (r + 0.5) * pixel;
+    let from = null;
+    for (let c = left; c <= right + 1; c++) {
+      // The square between the middles of four neighbours.
+      const corners = c > right ? [false, false, false, false] : [is(c, r), is(c + 1, r), is(c + 1, r + 1), is(c, r + 1)], u = x0 + (c + 0.5) * pixel;
+      if (corners.every(Boolean)) { from ??= u; continue; }
+      if (from !== null) { g.rect(from, v, u - from, pixel); from = null; }
+      if (!corners.some(Boolean)) continue;
+      const at = [[u, v], [u + pixel, v], [u + pixel, v + pixel], [u, v + pixel]], shape = [];
+      corners.forEach((on, k) => {
+        const next = (k + 1) % 4;
+        if (on) shape.push(at[k]);
+        if (on !== corners[next]) shape.push([(at[k][0] + at[next][0]) / 2, (at[k][1] + at[next][1]) / 2]);
+      });
+      shape.forEach((p, k) => (k ? g.lineTo(...p) : g.moveTo(...p)));
+      g.closePath();
+    }
+  }
+  g.fill();
+}
+
 export function createTileRenderer(city) {
-  const { xz, ringAt, shapeAt, kind, width } = city;
+  const { xz, ringAt, shapeAt, kind, width, ground } = city;
   const cells = new Map();
   const key = (i, j) => (i + 512) * 1024 + (j + 512);
   for (let s = 0; s < kind.length; s++) {
@@ -52,6 +81,7 @@ export function createTileRenderer(city) {
     g.fillStyle = COLOR.land;
     g.fillRect(0, 0, TILE_PX, TILE_PX);
 
+    if (ground) for (const [name, kinds] of BEYOND) { g.fillStyle = COLOR[name]; g.setTransform(scale, 0, 0, scale, -i * TILE_PX, -j * TILE_PX); fillGround(g, ground, kinds, i * TILE_PX / scale, j * TILE_PX / scale, TILE_PX / scale); }
     const lists = KINDS.map(() => []);
     const n = TILE_PX / scale / CELL;
     tick++;
