@@ -24,18 +24,27 @@ export function cinematicPixelRatio(width, height, screen) {
   return Math.max(Math.min(screen, 2), Math.min(2, Math.sqrt((3840 * 2160) / (width * height))));
 }
 
-/** Save the level and load the city again. */
-export function switchQuality(ctx, level) {
+/** Asked for with `?light`, after the page ran out of memory (index.html): Standard with no more pixels than the screen has points, and edges not smoothed. */
+export const isLight = () => new URLSearchParams(location.search).has('light');
+
+/** Keeps the player's place, time and weather for when the city is loaded again. */
+export function remember(ctx) {
   const p = ctx.player, { position: { x, z }, heading } = p, { fly, sky } = ctx;
-  attempt(() => localStorage.setItem(KEY, level));
   attempt(() => sessionStorage.setItem(RESUME, JSON.stringify({
     ride: ctx.mode === 'ride' && { x, z, heading },
     fly: fly && { x: fly.target.x, y: fly.target.y, z: fly.target.z, dist: fly.dist, yaw: fly.yaw, pitch: fly.pitch },
     sky: sky && { time: sky.time, rain: sky.rain, running: sky.running },
   })));
+}
+
+/** Save the level and load the city again. */
+export function switchQuality(ctx, level) {
+  attempt(() => localStorage.setItem(KEY, level));
+  remember(ctx);
   // In the address too, or an older ?quality= there would win; and it still works without storage.
   const url = new URL(location.href);
   url.searchParams.set('quality', level);
+  if (level === 'cinematic') url.searchParams.delete('light');
   location.replace(url);
 }
 

@@ -10,7 +10,7 @@ import { firstDraws } from './core/first-draws.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
 import { createPost } from './core/post.js';
 import { onePass, warmPrograms } from './core/warm-programs.js';
-import { readQuality, resume } from './core/quality.js';
+import { isLight, readQuality, remember, resume } from './core/quality.js';
 import { createHud } from './ui/hud.js';
 import { createStutters } from './core/stutter.js';
 import { createLoadingScreen } from './ui/loading-screen.js';
@@ -19,8 +19,8 @@ const cover = createLoadingScreen();
 
 const canvas = document.getElementById('c');
 // Cinematic smooths edges in its own texture (post.js); the canvas would only waste memory on it.
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic', powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic' && !isLight(), powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, isLight() ? 1 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -35,7 +35,7 @@ addEventListener('resize', () => {
 
 const ctx = createContext({ renderer, scene, camera, onProgress: (words) => cover.show(words) }), { loading } = ctx;
 const params = new URLSearchParams(location.search);
-window.__game = { ctx, errors: [], ready: false };
+window.__game = { ctx, errors: [], ready: false, stop };
 
 const modules = import.meta.glob('./features/*.js', { eager: true });
 const features = Object.entries(modules)
@@ -150,6 +150,14 @@ function updateFly(dt) {
   } else if (ctx.mode === 'landing' && fly.landing(dt)) ctx.mode = 'ride';
 }
 
+/** The game cannot go on (index.html, which says so): nothing moves or sounds any more, and another try begins where this one ended. */
+function stop() {
+  loading.stopped = true;
+  renderer.setAnimationLoop(null);
+  if (window.__game.ready) remember(ctx);
+  ctx.audio?.context?.suspend().catch(() => {});
+}
+
 // ---------- Boot
 const compiled = new WeakSet(), warm = warmPrograms(ctx);
 /** Compile shaders for meshes added since the last call, with the lights of the whole scene. */
@@ -167,10 +175,11 @@ const BUILT = 0.3, FINISHED = 0.94, REST = 2.6;
 const BASICS = ['meta', 'buildings', 'roads']; // without these there is no city
 
 async function boot() {
+  await window.__held; // the last visit ended badly, and the visitor is being asked how to go on (index.html)
   ctx.mark('bootStart');
   let lost = null;
   for (const name of BASICS) ctx.load(name).catch((err) => { lost ??= err; });
-  const report = (name, err) => { console.error(`[feature ${name}]`, err); window.__game.errors.push(`${name}: ${err.message}`); };
+  const report = (name, err) => { console.error(`[feature ${name}]`, err); window.__game.errors.push(`${name}: ${err.message}`); if (window.__noMemory(err)) cover.fail(err); };
   let i = 0, built = 0;
   for (const f of features) {
     cover.show(f.name, BUILT * (i++ / features.length));
@@ -191,7 +200,7 @@ async function boot() {
     built += performance.now() - t;
   }
   ctx._building('');
-  if (lost) { console.error('[loading]', lost); cover.fail(); return; }
+  if (lost) { console.error('[loading]', lost); cover.fail(window.__noMemory(lost) ? lost : 'network'); return; }
   const tb = performance.now();
   const early = ctx._background.splice(0);
   ctx._report = report;
@@ -283,4 +292,4 @@ renderer.setAnimationLoop(() => {
 if (params.has('stutter')) import('./ui/stutter-panel.js').then((m) => m.showStutters(stutters));
 
 window.__booting = true; // from here on, one error need not be the end: see index.html
-boot().catch((err) => { console.error('[loading]', err); window.__game.errors.push(err.message); cover.fail(err.message); });
+boot().catch((err) => { console.error('[loading]', err); window.__game.errors.push(err.message); cover.fail(err); });
