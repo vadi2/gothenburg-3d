@@ -22,6 +22,6 @@ A door of a row house (`terrace` in a look) is not drawn where an extension stan
 
 ## Open roofs
 
-`pipeline/hisingen-west-canopies.json` has 159 roofs on posts in the same area: carports, roofs over terraces, bicycle and bus shelters, the white tents between the halls on Maskingatan, the deep roofs before the shops at (−2800, −162) and (−2752, −206).
-Outline and height are from the same base map ("Skärmtak"), from 15 m² up, each looked at in the photo of 2025. Left out: balconies and eaves that the survey calls the same, building sites, sunshades over sand, and what lies in shade.
-The two shop roofs are sheets of glass or a grid of steel in the photo; the game draws a closed roof, at most 7 m up where the survey has nearly 10. Where the posts stand is a guess everywhere.
+`pipeline/hisingen-west-canopies.json` has 156 roofs on posts in the same area: carports, roofs over terraces, bicycle and bus shelters, the white tents between the halls on Maskingatan.
+Outline and height are from the same base map ("Skärmtak"), from 12 m² up, each looked at in the photo of 2025. Left out: the deep roofs before the shops at (−2800, −162) and (−2752, −206), which `eriksberg-shops.js` builds, balconies and eaves that the survey calls the same, building sites, sunshades over sand, and what lies in shade.
+Where the posts stand is a guess everywhere.
