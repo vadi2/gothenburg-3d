@@ -37,7 +37,8 @@ const MADE = {
   curb: { out: [RENDER, [0.29, 0.28, 0.265]], cap: [RENDER, [0.33, 0.32, 0.305]], jut: 0, slab: 0.05 },
 };
 // Örgryte gamla: posts of sandstone with a round cap; Mariebergs: heavy ones of granite; Backa: the same with a ball on top. [x, z, m around, kind]
-const POSTS = [[1823, 966, 120, 'sandstone'], [-2551, 1616, 120, 'tall'], [765, -4123, 30, 'ball']];
+const POSTS = [[1823, 966, 120, 'sandstone'], [-2551, 1616, 120, 'tall'], [768.3, -4125, 3, 'ball']];
+const postsKnown = (x, z) => POSTS.find(([px, pz, r]) => Math.hypot(x - px, z - pz) < r); // beyond the streets, posts stand only there
 const INSIDE_OF_STAMPEN = [1300, -210];  // the render is on this side of its brick wall
 
 export default {
@@ -66,14 +67,14 @@ export default {
         // The trunks, lamps, bikes, benches and doors were there first. Not for ever: ?only=... may leave some of them out.
         const there = ctx.lampHeads && ctx.stats.postsMs?.tree !== undefined && ctx.buildings?.entrances && ctx.stats.streetProps;
         if (!job && ++waited < PATIENCE && (!there || !ctx.postsIndexed || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees new things one frame later
-        job ??= build([...data.walls, ...green.walls, ...[...data.fences, ...parks.fences].map(asFence)], [...PORTALS, GARDEN_GATE]);
+        job ??= build([...data.walls, ...green.walls, ...[...data.fences, ...parks.fences].map(asFence)], [...PORTALS, GARDEN_GATE], roadThrough);
         ctx.spare(() => !(ctx.wallsComing = !job.next().done));
         if (!ctx.wallsComing) job = null;
         return;
       }
       if (ctx.farWallsComing && far && !ctx.outskirtsBuilding && ctx.postsIndexed !== false) {
         if (!ctx.terrain.drawnAt) far = []; // there is no ground out there
-        job ??= build(far.flatMap((place) => [...place.walls, ...place.fences.map(asFence)]), []);
+        job ??= build(far.flatMap((place) => [...place.walls, ...place.fences.map(asFence)]), [], postsKnown);
         ctx.spare(() => !(ctx.farWallsComing = !job.next().done));
       }
       const { x, y, z } = camera.position;
@@ -84,7 +85,13 @@ export default {
       }
     });
 
-    function* build(all, gates) {
+    /** Is there a road that does not run along the gap? */
+    function roadThrough(x, z, reach, dir) {
+      const road = ctx.nearestRoad(x, z, reach);
+      return road && Math.abs(Math.cos(road.dir - dir)) <= 0.8;
+    }
+
+    function* build(all, gates, wayAt) {
       const solid = [], ends = [], fresh = [];
       const doors = new Grid(8), e = ctx.buildings?.entrances ?? [];
       for (let i = 0; i < e.length; i += 2) { if (!(i % 4000)) yield; doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR); }
@@ -94,7 +101,7 @@ export default {
         for (const run of runsOf(ctx, wall, portals, doors)) { raise(run, wall, solid); if (wall.s && wall.e) for (const [a, b] of [[0, 1], [run.length - 1, run.length - 2]]) ends.push({ ...run[a], from: run[b], made: wall.s, run }); }
       }
       yield;
-      for (const [a, b] of waysIn(ctx, ends)) for (const e of [a, b]) gatepost(e, solid);
+      for (const [a, b] of waysIn(ends, wayAt)) for (const e of [a, b]) gatepost(e, solid);
       for (const p of portals) {
         yield;
         const c = cellAt(p.x, p.z), s = Math.sin(p.rot), k = Math.cos(p.rot);
@@ -166,7 +173,7 @@ export default {
       }
     }
     function gatepost(e, solid) {
-      const dx = e.x - e.from.x, dz = e.z - e.from.z, l = Math.hypot(dx, dz), kind = POSTS.find(([x, z, r]) => Math.hypot(e.x - x, e.z - z) < r)?.[3] ?? MADE[e.made].post;
+      const dx = e.x - e.from.x, dz = e.z - e.from.z, l = Math.hypot(dx, dz), kind = postsKnown(e.x, e.z)?.[3] ?? MADE[e.made].post;
       if (!kind) return;
       const half = kind === 'sandstone' ? 0.33 : kind === 'ball' ? 0.3 : kind === 'tall' ? 0.25 : 0.2, x = e.x + (dx / l) * half * 0.6, z = e.z + (dz / l) * half * 0.6;
       const y = Math.min(ctx.heightAt(x + 0.3, z), ctx.heightAt(x - 0.3, z), ctx.heightAt(x, z + 0.3), ctx.heightAt(x, z - 0.3)), high = kind === 'sandstone' || kind === 'ball' ? 2.2 : kind === 'tall' ? 2 : Math.max(1.2, Math.min(2.6, e.top - y + 0.25));
@@ -306,8 +313,8 @@ function finish(ctx, run, wall, half) {
   return out;
 }
 
-/** Pairs of ends with a way in between. */
-function waysIn(ctx, ends) {
+/** Pairs of ends with a way in between. wayAt(x, z, reach, direction from one end to the other): does one lead through there? */
+function waysIn(ends, wayAt) {
   const pairs = [], used = new Set(), list = [];
   for (let i = 0; i < ends.length; i++) for (let k = i + 1; k < ends.length; k++) {
     const a = ends[i], b = ends[k], d = Math.hypot(a.x - b.x, a.z - b.z);
@@ -315,8 +322,7 @@ function waysIn(ctx, ends) {
   }
   for (const [d, a, b] of list.sort((p, q) => p[0] - q[0])) {
     if (used.has(a) || used.has(b)) continue;
-    const road = ctx.nearestRoad((a.x + b.x) / 2, (a.z + b.z) / 2, d / 2);
-    if (!road || Math.abs(Math.cos(road.dir - Math.atan2(b.x - a.x, b.z - a.z))) > 0.8) continue;
+    if (!wayAt((a.x + b.x) / 2, (a.z + b.z) / 2, d / 2, Math.atan2(b.x - a.x, b.z - a.z))) continue;
     used.add(a); used.add(b);
     pairs.push([a, b]);
   }

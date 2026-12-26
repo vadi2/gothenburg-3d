@@ -28,7 +28,7 @@ from measure_heights import CELL, M_LAT, M_LON, ORIGIN, Remote, SITE, TO_CITY, T
 # bare: a point in each field that has no graves. ways: (x, z, degrees), the direction of the rows, read off the photo where shade hides it from rows_of.
 # walls: (outline, what the walls in it are made of, the fence on them), after the city's inventories: docs/reference/cemetery-walls.md; the others are taken to be rough blocks.
 # fences: of net, which the survey leaves out. laid: (width, line) of paths that it leaves out too, off the photo; between two backs lies one more, and what it has itself in that land does not count.
-# backs, single: only where low hedges stand between the graves that the survey leaves out: those hedges (graves.js sets a row on each side), and rows without one. No other rows are looked for within 8 m of them.
+# backs, single: only where low hedges stand between the graves that the survey leaves out: those hedges (with a row on each side), and rows without one. No other rows are looked for within 8 m of them.
 PLACES = [
     {"name": "Kvibergs kyrkogård", "gravel": 0, "land": [
         [(2876, -3651), (2864, -3684), (2896, -3769), (2957, -3789), (3004, -3824), (3044, -3759), (3044, -3731), (3071, -3697), (3114, -3685), (3221, -3580), (3271, -3584), (3325, -3626), (3321, -3666), (3299, -3716), (3334, -3837), (3386, -3946), (3482, -3921), (3511, -4039), (3537, -4044), (3583, -3987), (3533, -3899), (3483, -3827), (3453, -3743), (3429, -3644), (3389, -3486), (3360, -3371), (3320, -3250), (3143, -3321), (3137, -3330), (3121, -3279), (2970, -3219), (2929, -3271), (2931, -3330), (2921, -3394), (2893, -3501), (2881, -3634)],
@@ -85,6 +85,8 @@ PX = 2                        # pixels to a metre
 ROW = (2.8, 6.2)              # m from row to row
 PAVED = 0.45                  # so much grey, and it is no lawn but a square or a broad avenue
 BETWEEN = 1.5                 # m: the paths between two rows at Backa
+TURN = 1                      # m: a wall is thinner
+STONE = 0.8                   # m: from the middle of such a hedge to the stones
 FENCE = 12                    # m: a shorter one stands round a bin or a tap
 ALONG, OFF = 4, 0.7           # degrees: rows lie along an edge or a hedge of their field; how much a direction counts that does not
 
@@ -246,6 +248,15 @@ def ground_of(raw, name, box):
     return tifffile.imread(path).astype(float), west, north
 
 
+def unfolded(lines):
+    """Cuts each line where it turns back round the end of a wall, by a gate: two right angles closer to each other than TURN."""
+    for p in lines:
+        step = np.diff(p[:, :2], axis=0)
+        way = np.unwrap(np.arctan2(step[:, 1], step[:, 0]))
+        at = [k + 1 for k in range(1, len(step) - 1) if np.hypot(*step[k]) < TURN and abs(way[k + 1] - way[k - 1]) > np.radians(150)]
+        yield from (q for q in np.split(p, at) if len(q) > 1)
+
+
 def walls_of(raw, place, land, box, surveyed):
     """The walls and fences of a cemetery, as cemetery_walls.py writes them."""
     area, sides, built, along = shapely.transform(land.buffer(walls.EDGE), lambda c: c * NORTHWARDS), walls.beside(*ground_of(raw, place["name"], box)), [], []
@@ -254,7 +265,7 @@ def walls_of(raw, place, land, box, surveyed):
     edge = shapely.transform(land.boundary, lambda c: c * NORTHWARDS).buffer(walls.EDGE)
     kinds = [(shapely.Polygon(np.array(ring) * NORTHWARDS), made, fence) for ring, made, fence in place.get("walls", [])]
     kinds.append((area.difference(shapely.union_all([ring for ring, *_ in kinds])), "blocks", None))
-    for p, thick in walls.single(walls.opened([q for p in near["Mur"] for q in walls.cut(p, area)])):
+    for p, thick in walls.single(unfolded(walls.opened([q for p in near["Mur"] for q in walls.cut(p, area)]))):
         for q, made, fence in [(q, made, fence) for ring, made, fence in kinds for q in walls.cut(p, ring) if walls.flat(q).length >= walls.SHORTEST]:
             wall = walls.packed(q, thick, made, sides, edge, fence)
             if wall:
@@ -281,6 +292,13 @@ def laid_paths(place, land):
         d = (m[2:] - m[:2]) / np.hypot(*(m[2:] - m[:2]))
         between.append(shapely.LineString([m[:2] - 40 * d, m[2:] + 40 * d]).intersection(field).buffer(BETWEEN / 2, cap_style="flat"))
     return shapely.union_all([ways, *between]).intersection(here), here
+
+
+def both_sides(hedge):
+    """The two rows of stones along a low hedge, each looking away from it: graves face to the right of their row's direction, seen from above."""
+    a, b = np.array(hedge.coords)
+    across = np.array([a[1] - b[1], b[0] - a[0]]) / hedge.length * STONE
+    return [shapely.LineString([a + across, b + across]), shapely.LineString([b - across, a - across])]
 
 
 def main(raw="data-raw", out="public/data"):
@@ -327,7 +345,7 @@ def main(raw="data-raw", out="public/data"):
             rows += [(p, frames) for p in lines]
             c = field.representative_point()
             print(f"({c.x:.0f}, {c.y:.0f}) {field.area:.0f} m2: {len(lines)} rows, {turn:.0f} degrees, {period:.1f} m, {strength:.2f}, frames {frames}")
-        rows += [(q, 0) for p in single for q in shapely.get_parts(p.difference(paths.buffer(0.7))) if q.length > 2]
+        rows += [(q, 0) for p in [*single, *(side for p in backs for side in both_sides(p))] for q in shapely.get_parts(p.difference(paths.buffer(0.7))) if q.length > 2]
         paths = shapely.union_all([paths, *(f.buffer(0.8) for f in squares)]).buffer(0.01).simplify(0.12)
         built, fences = walls_of(raw, place, land, box, surveyed)
         trees = packed_trees(found, land, paths, tall)

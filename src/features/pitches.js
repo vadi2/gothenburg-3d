@@ -47,6 +47,7 @@ import { CARE_GROUND } from '../yards/care-home-court.js';
 import { JOHANNEBERG_GROUND } from '../yards/johannebergsskolan-yard.js';
 
 export const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that. What lies on a yard of asphalt says its own height, in dm, after its outline: that ground is higher (car-park-ground.js)
+const SQUARE = 400, NEAR = 700;  // m: the goals and nets are drawn in squares, and how far they are seen
 const ROOM = 0.6;               // m between a goal and the middle of a trunk
 const TILE = 1200;              // m; one mesh for each square of this size
 const PHOTOS = ['lawn', 'gravel', 'asphalt-worn', 'soil'], LAWN = 0, GRAVEL = 1, ASPHALT = 2, SOIL = 3;
@@ -294,24 +295,31 @@ function* clear(ctx, things) {
   }
 }
 
+/** In squares, each drawn only from near: beyond NEAR a goal is thinner than a pixel. */
 function* furnish(ctx, things) {
-  const { THREE, scene } = ctx, frame = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const { THREE, scene, camera } = ctx, frame = new THREE.MeshLambertMaterial({ vertexColors: true });
   const net = new THREE.MeshLambertMaterial({ map: netTexture(THREE), transparent: true, side: THREE.DoubleSide, depthWrite: false });
-  const o = new THREE.Object3D();
+  const o = new THREE.Object3D(), all = [];
   for (const [kind, items] of Object.entries(things)) {
     if (!items.length) continue;
-    const made = MODELS[kind](THREE);
-    for (const [geo, material, name] of [[made.frame, frame, 'pitch-things'], [made.net, net, 'pitch-nets']]) {
+    const made = MODELS[kind](THREE), squares = new Map();
+    for (const it of items) {
+      const key = `${Math.floor(it.x / SQUARE)},${Math.floor(it.z / SQUARE)}`;
+      if (squares.has(key)) squares.get(key).push(it); else squares.set(key, [it]);
+    }
+    for (const near of squares.values()) for (const [geo, material, name] of [[made.frame, frame, 'pitch-things'], [made.net, net, 'pitch-nets']]) {
       if (!geo) continue;
-      const m = new THREE.InstancedMesh(geo, material, items.length);
-      items.forEach((it, i) => { o.position.set(it.x, it.y, it.z); o.rotation.y = it.rot; o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+      const m = new THREE.InstancedMesh(geo, material, near.length);
+      near.forEach((it, i) => { o.position.set(it.x, it.y, it.z); o.rotation.y = it.rot; o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
       m.name = name; m.castShadow = material === frame; m.receiveShadow = true;
       m.computeBoundingSphere();
-      scene.add(m);
+      m.visible = false;
+      scene.add(m); all.push(m);
     }
     ctx.posts.push({ kind: 'pitch', items, parts: made.solid });
     yield;
   }
+  ctx.onUpdate(() => { for (const m of all) m.visible = m.boundingSphere.distanceToPoint(camera.position) < NEAR; });
 }
 
 // ---------------------------------------------------------------- things

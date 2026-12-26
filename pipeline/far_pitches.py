@@ -67,7 +67,7 @@ SEEN = {
         (-4616, -2165)],
 }
 # Read off the photo with their size: one that pitches.py cuts off where its map ends, and one that is on no map. [x, z, half its length, half its width, degrees, sport, surface]
-HAND = [(-887, -2687, 53, 32.5, 89.4, "football", "grass"), (-4411.5, -3086.6, 11.8, 6.8, 83, "", "gravel")]
+HAND = [(-887, -2687, 53, 32.5, 89.4, "football", "grass"), (-4411.5, -3086.6, 11.8, 6.8, 83, "", "greygravel")]
 SAME = 30    # m: what else lies so near to one of those is the same pitch
 
 
