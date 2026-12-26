@@ -1,4 +1,4 @@
-// The ground between the houses of Sägengatan, Backa Röd's north and Selma Lagerlöfs torg, z -4500 to -3950 (T72): car parks, walks, playgrounds and pitches, traced off the city's aerial photo of 2025 (CC0) to about a metre.
+// The ground between the houses of Sägengatan, Backa Röd's north and Litteraturtorget, z -4500 to -3950 (T72): car parks, walks, playgrounds and pitches, traced off the city's aerial photo of 2025 (CC0) to about a metre.
 // Drawn by features/far-yards.js, as backa.js is, whose lists these are like. See docs/reference/brunnsbo.md.
 
 /** Real houses, no boxes: sagengatan in the AREAS of pipeline/far_houses.py. But a nursery school across the eastern edge keeps its own. */
@@ -12,7 +12,7 @@ export const YARDS = [
   [[[595.6, -4131.3], [611.8, -4161.8], [616.8, -4159.5], [619, -4155.2], [657.5, -4136.4], [641.3, -4105.6], [633, -4110], [627, -4113.5]]],
   // West of Litteraturgatan
   [[[598.8, -4282], [600.6, -4285.6], [579, -4296.8], [573.5, -4302], [566.6, -4298.6], [540.8, -4249.8], [545, -4244], [556, -4241], [566, -4236], [572.7, -4231], [599, -4281.9]]],
-  // By the shop on Selma Lagerlöfs torg
+  // By the shop on Litteraturtorget
   [[[537.2, -4006.7], [537.6, -4006.5], [535.8, -4003.2], [537, -4000.8], [560.8, -3988.6], [564, -3990.6], [576.4, -4014.6], [549.8, -4029.3], [547.2, -4024.4], [546.6, -4024.7]], [[549.3, -3994.8], [550.7, -3997.5], [555.7, -3994.9], [554.3, -3992.2]]],
   [[[577, -4004.5], [584, -4008.2], [600.6, -3999.4], [597.6, -3993.6], [591, -3988.6], [578.6, -3994.8]]],
   // In the west: between the houses, and by Skälltorpsskolan
@@ -137,7 +137,7 @@ export const GRAVEL = [[
   [[792, -4299], [813.6, -4287.6], [795.4, -4252.4], [774.4, -4264]],
 ]];
 
-/** Selma Lagerlöfs torg, pale slabs from front to front. */
+/** Litteraturtorget, pale slabs from front to front. */
 export const PAVED = [['#928c81', [[384.5, -3971], [377.5, -3969.5], [378, -3958], [389, -3948], [400, -3949], [433, -3939], [437, -3950], [441, -3966], [442.9, -3981.5], [426.1, -3976.6], [425.8, -3977.7], [425.5, -3977.6], [421, -3981], [415.9, -3981], [407.8, -3977.3], [400.9, -3974.8], [401.4, -3973.4], [392.5, -3970.9], [385.5, -3969.4], [384.9, -3971.1]]]];
 
 /** What one plays on: sort, x, z, turn, luck and paint, see play-models.js. Which sort it is was guessed from its shadow. */
