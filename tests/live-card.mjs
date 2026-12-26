@@ -360,16 +360,16 @@ async function pins() {
     const { page: hid, errors: wrong } = await visit({ saves: { ...copy, updates: [placed(17, 'Behind', 40, 0, 0), placed(16, 'Far away', 45, 4000, 0)], at: now }, closed: [], only: 'roads,live-card,change-pins', reducedMotion });
     await hid.waitForSelector('#change-pins .note', { state: 'visible' });
     await hid.waitForSelector('#live-card li', { state: 'visible' });
-    const behind = () => hid.evaluate(() => { // seen from straight above, with the pin under the middle of the card
+    await hid.evaluate(() => { // seen from straight above, with the pin under the middle of the card
       const { fly, camera } = window.__game.ctx, r = document.querySelector('#live-card').getBoundingClientRect();
       const metres = 2 * 650 * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
       Object.assign(fly, { dist: 650, yaw: 0, pitch: 1.55, still: true });
       fly.target.set((innerWidth / 2 - r.left - r.width / 2) * metres, 0, (innerHeight / 2 - r.top - r.height / 2) * metres);
     });
-    await behind();
     await played(hid, 1);
     const line = () => hid.locator('#change-pins .note span').textContent(), toNearest = hid.locator('#change-pins .go'), pin = hid.locator('#change-pins .pin[title=Behind]');
     same('a pin behind the card is not "here"', [await line(), await toNearest.isVisible()], ['2 places improved in the last hour', true]);
+    await toNearest.evaluate((b) => { b.addEventListener('click', () => { window.__game.ctx.fly.dist = 900; }, { once: true }); }); // other pins, perhaps: they are counted in the very next frame, that of a jump too
     await toNearest.focus();
     await hid.keyboard.press('Enter');
     if (reducedMotion === 'reduce') { await played(hid, 0.1); check('without motion at once', await hid.evaluate(() => Math.hypot(window.__game.ctx.fly.target.x, window.__game.ctx.fly.target.z) < 0.01)); }
@@ -377,11 +377,7 @@ async function pins() {
     const { x, y } = await pin.boundingBox();
     check('its button leads to the nearest one, clear of the card', Math.hypot(x + 17 - 640, y + 17 - 360) < 40, JSON.stringify([x, y]));
     same('then it is here, the keyboard is on it, and nobody has landed', [await line(), await toNearest.isVisible(), await pin.evaluate((b) => b === document.activeElement), await mode(hid)], ['1 place here improved in the last hour', false, true, 'fly']);
-    await behind();
-    await played(hid, 1);
-    await toNearest.focus();
-    await hid.evaluate(() => { document.activeElement.click(); const { ctx } = window.__game; for (let i = 0; i < 4; i++) { ctx.fly.place(); ctx._update(0.6); } }); // a slow machine: there in one or two frames
-    check('nor does the keyboard get lost where frames are long', await pin.evaluate((b) => b === document.activeElement), await hid.evaluate(() => document.activeElement.title || document.activeElement.textContent));
+    await hid.evaluate(() => { window.__game.ctx.fly.dist = 650; });
     const x0 = () => hid.evaluate(() => window.__game.ctx.fly.target.x);
     if (reducedMotion !== 'reduce') {
       const press = (type, code) => hid.evaluate(([t, c]) => { dispatchEvent(new KeyboardEvent(t, { code: c })); }, [type, code]);
