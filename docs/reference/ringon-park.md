@@ -3,7 +3,7 @@
 For T43, with parts for T16 (ground), T08 (deck, boats), T02 (trees) and T09 (paintings). Until now the island had been read from the museum's inventory and from the air; here is one place from the street, with a plan of every tree.
 Sources in [photos.md](photos.md): [ringon-thesis] (photos of February and March 2018, a plan at 1:500), [ringon-2014] (photos of summer 2014 and March 2015) and the city's aerial photo of 2025 (o), which shows the park unchanged.
 (p) = seen on a photo, (w) = written there, (a) = assumed. Places are read off the plan, laid over the aerial photo: good to about 4 m. Colours carry the light of the photo.
-Compared in Standard on ad83a26b from 541,-1590 facing yaw 238, 494,-1553 facing yaw 57, 490,-1592 facing yaw 60 and from above at 490,-1520. Not compared in Cinematic. The largest differences are rows 117 to 119 of [worst-first.md](worst-first.md).
+Compared in Standard on ad83a26b from 541,-1590 facing yaw 238, 494,-1553 facing yaw 57, 490,-1592 facing yaw 60 and from above at 490,-1520. Not compared in Cinematic. The largest differences are rows 117 to 120 of [worst-first.md](worst-first.md).
 
 ## The ground
 **Nobody has laid slabs here** (p, o). Everything that is not grass is old asphalt, `#a4a3a3` from the air, `#89868d` in summer light, with cracks, patches and holes; on open lots grey-brown gravel `#8b8f92` with puddles and weeds.
