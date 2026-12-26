@@ -69,7 +69,7 @@ export const LOOKS = {
   parkBrickGlass: { style: MODERN, seed: 80, walls: ['#6d4339'], brick: 1, roof: 'flat', felt: '#66696e', cap: BLACK },
   parkGlassOffice: { style: MODERN, walls: ['#41484e'], roof: 'flat', felt: '#66696e', cap: BLACK },
   parkForest: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, roof: 'hipped', felt: '#8b7c6e', balcony: { cols: ['#5f4438'], every: 2, min: 9 } },
-  parkPassage: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, blind: 1, gable: '#ae8f59', roof: 'flat', felt: '#5f645e', cap: '#5f645e', noPlant: 1 },
+  parkPassage: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, blind: 1, gable: '#ae8f59', roof: 'flat', felt: '#5f645e', cap: '#5f645e', shut: 1, noPlant: 1 },
   parkForestSlate: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, roof: 'hipped', felt: '#5f645e', lights: 0, balcony: { cols: ['#5f4438'], every: 2, min: 9 } },
   // Villas: boards or render, the photo does not tell; boards here.
   parkVillaWhiteBrown: villa('#e4e4df', BROWN),
