@@ -23,7 +23,7 @@ of any size in `src/buildings/districts/lansmansgarden-west.js`. The city's heig
 
 ## Between the houses, in the photo of 2025
 
-- **Car parks:** eleven with bays, 386 bays in all, and the garages' yard; the cars were counted row by row (`pipeline/lansmansgarden_bays.py`, `asphalt_yards.py`). The four decks have cars on top, counted as well.
+- **Car parks:** ten with bays, 386 bays in all, and the garages' yard; the cars were counted row by row (`pipeline/lansmansgarden_bays.py`, `asphalt_yards.py`). The four decks have cars on top, counted as well.
 - **The sports ground:** a green pitch of 105 by 65 m, a basketball court beside it, four red tennis courts north of the school, and a training ground of 90 by 17 m with a red lane round blue and green rubber, -4809,-2540. South of the pitch a plain lawn.
 - **Others:** the round school's green pitch, a pitch of pinkish gravel at -4567,-3233, a worn tennis court by the towers, -4062,-3396.
 - **Playgrounds:** pits of sand among the yellow and red-brown houses, the nursery's winding path with three pits, four rounds in the school's yard (`src/yards/lansmansgarden-west.js`).
