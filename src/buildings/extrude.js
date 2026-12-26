@@ -23,7 +23,7 @@ import { atticWindows, crossCuts, drawAttic, eaveCuts, gabledRoof, noSlivers, up
 import { raisedGables, risesFrom } from './cross-gables.js';
 import { wingsOf, turnedWings, wingsAt, coversAt, wingCuts, wingRing, sticksOut, innerGables } from './wings.js';
 import {
-  STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight, pyramid, tent,
+  STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight, pyramid, archedOpenings, tent,
   sideOf, rowOfLights, dormer, stackTop, cornerTower, pointedRoof, gabledBay,
   roofPlanes, hipEnd,
 } from './roofs.js';
@@ -914,6 +914,7 @@ export const extruder = {
         fascia(t, [ring], base + o.h - 0.8, base + o.h, edge, seed);
         if (o.steeple) { t.setColor(edge); t.setFac(ROOF_METAL, seed, 0, 0); pointedRoof(t, ring, base + o.h, o.steeple); }
         if (o.tent) tent(t, ring, base + o.h, o.tent, seed, cap);
+        if (o.arches) archedOpenings(t, ring, base, o.arches, seed, cap);
       }
       // A front of glass balconies across the ends that face one way.
       if (look?.front) for (let i = 0; i < outer.length; i += 2) {
@@ -938,7 +939,7 @@ export const extruder = {
 
       if (look?.frontons) {
         const wall = col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), trim = cap.copy(wall).lerp(soffitCol, 0.6).clone();
-        for (const o of look.frontons) fronton(t, o, { ring: outer, base, eaves, floors, style, flags: brick ? F_BRICK : 0, seed, wall, trim, paint: (c) => cap.set(c) });
+        for (const o of look.frontons) for (const ring of o.yard ? rings.slice(1) : [outer]) fronton(t, o, { ring, base, eaves, floors, style, flags: brick ? F_BRICK : 0, seed, wall, trim, paint: (c) => cap.set(c) });
       }
 
       // ---- boxes of sheet on both sides of a roof: two with a window for every home of a row, or wider ones at the places `at`, or one every `bay` metres; a list has a row for each entry
