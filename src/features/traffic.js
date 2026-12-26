@@ -559,7 +559,7 @@ export default {
         if (!n) { removeVehicle(v); return; } // end of the network (map edge, tunnel mouth)
         for (const h of v.held) if (h.crossing === v.lane.to.crossing) h.entered = true;
         v.lane.vehicles.splice(v.lane.vehicles.indexOf(v), 1);
-        v.sideBefore = v.side; v.side = n.ramp ? rampSide(n) : sideOn(v, n);
+        v.sideBefore = v.side; v.side = n.ramp && (n.highway || !n.wide) ? rampSide(n) : sideOn(v, n); // on a city ramp of several lanes it stays in its own
         v.s -= v.lane.length; v.prev = v.lane; v.lane = n;
         if (n.ramp || v.prev.ramp) v.changing = true;
         if (n.highway) { v.off = v.prev.highway ? v.off + v.prev.offset - n.offset : laneOffset(v) + v.slide; v.slide = 0; } // there `off` glides
