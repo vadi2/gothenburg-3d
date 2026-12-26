@@ -392,6 +392,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | av-29 | [Commons: Avenyn 29](https://commons.wikimedia.org/wiki/File:Avenyn_29.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Front | 572,866 / 235 (a) |
 | av-31 | [Commons: Avenyn 31-35](https://commons.wikimedia.org/wiki/File:Avenyn_31-35.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Front | 600,903 / 235 (a) |
 | roda-bryggan | [Kvänum, Järntorgsgatan x Brogatan](https://kvanum.com/en/project-business/jaerntorgsgatan-x-brogatan-goeteborg), first picture | not noted, © | 2022 or later (a), cloud | Three new houses in stone, white plaster and brick, from across the canal; the bridge's railing in front | about -715,560 / 172 (a) |
+| brogatan-2 | [Inobi, Brogatan 2](https://inobi.se/projekt/brogatan2/), the gate | not noted, © | winter 2025 (a), shade, some snow | The gate, two windows, brick and foot | about -686,646 / 225 (a) |
 | sateri-start | [Framtiden Byggutveckling, 235 homes at Säterigatan](https://www.mynewsdesk.com/se/framtiden-byggutveckling/pressreleases/byggstart-foer-235-nya-hyreslaegenheter-paa-hisingen-3491063) | Liljewall, © | 22 Dec 2026; a rendering | The two blocks to come: brick in brown, orange and grey-white, dormers | not placed |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);

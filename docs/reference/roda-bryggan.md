@@ -12,8 +12,8 @@ Along Järntorgsgatan each is about 20 m long: the joints lie near (-717,643) an
 
 | | A, on the corner by the bridge | B, in the middle | C, in the south |
 |---|---|---|---|
-| Wall | **Pale beige stone in large smooth slabs**, `#c5ab94`, single slabs lighter or browner | **Off-white plaster**, `#ded2c4`, a very shallow sunk frame round some of the windows | **Mixed yellow-brown brick**, `#b49984` near, `#9e846b` as a whole, pale joints |
-| Floors under the set-back one | 5, about 17 m | 6, about 19.5 m | 7, about 22.5 m: **the two lowest in dark grey stone** `#786e65` with pale panels under the windows |
+| Wall | **Pale beige stone in large smooth slabs**, `#c5ab95`, single slabs lighter or browner | **Off-white plaster**, `#ded2c5`, a very shallow sunk frame round some of the windows | **Mixed yellow-brown brick**, `#b39b84` near, `#9d8572` as a whole, pale joints |
+| Floors under the set-back one | 5, about 17 m | 6, about 19.5 m | 7, about 22.5 m: **the two lowest in dark grey stone** `#786f68` with pale panels under the windows |
 | Axes to Järntorgsgatan | 6: window, balcony, two windows, balcony, window | the same 6 | 6: balcony, two windows, balcony, two windows |
 | Balconies, on two of the axes, shallow | A thin dark railing before a tall glazed door, on the three upper floors | **Boxes of dark grey sheet** `#50514c`, on four floors | **Panes of clear glass**, on four floors; low panes before the other windows as well |
 | Windows | Tall, upright, black frames, set deep | Grey frames | Dark frames |
@@ -21,7 +21,15 @@ Along Järntorgsgatan each is about 20 m long: the joints lie near (-717,643) an
 
 - **The corner**: a slanting front of three axes, a balcony door between two windows, faces the bridge (seen). In the outline it is the short side from (-711,624) to (-702,627).
 - **Towards Brogatan**, house A goes on in the same stone but **one floor lower** (three rows above the ground floor), four upright windows wide, up to the old warehouse with its green roof.
-- **Roofs**: on all three a set-back floor in **dark grey-brown standing-seam sheet** `#5f5e59` with windows and doors to a narrow terrace behind a thin railing, above it a flat roof of dark felt with roof lights (air). Each house steps up from the one before it, so that the row climbs from the canal.
+- **Roofs**: on all three a set-back floor in **dark grey-brown standing-seam sheet** `#5f5c57` with windows and doors to a narrow terrace behind a thin railing, above it a flat roof of dark felt with roof lights (air). Each house steps up from the one before it, so that the row climbs from the canal.
 - **Beside C** stands Järntorgsgatan 10 in **warm yellow-beige plaster** with square white-framed windows; on the first floor a bay of large panes goes round the corner above the shops' pale sign band (seen, partly hidden).
+
+## Brogatan 2, the warehouse of 1859 (-694,656), close up
+From [brogatan-2], a photo of the gate straight from the street, in shade, with a little snow.
+- **Wall**: small yellow-grey brick, very uneven: ochre, grey, some pink and orange ones, a few nearly black. `#9b978f` to `#b4ada3` in this blue shade, warmer in sun (a). Thick grey joints, worn edges. A moulding of slanting bricks over the cellar, another with teeth between the two floors.
+- **Foot**: rough blocks of pale granite, knee-high, stained green and dark; the cellar's small square windows stand just above.
+- **Windows**: upright under a flat arch, six panes, frames in **dark green** `#122f2b`, sills of slanting brick; those of the upper floor alike.
+- **Gate**: under a wide flat arch, two floors' height in one: a fan-shaped window in two panes, below it four narrow leaves of **red-brown varnished wood** `#3d1c12` with tall panes, a row of raised six-sided blocks on the beam with a gilt "2", brass plate along the bottom.
+- **Ground**: red-brown to grey setts `#48474f`, uneven, wide joints, right up to the wall; asphalt beyond.
 
 **Not seen**: the ground floors of A and B (behind the bridge), the yard sides, the front of C to Pusterviksgatan.
