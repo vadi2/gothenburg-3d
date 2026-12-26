@@ -508,7 +508,7 @@ def main(raw, data, name):
     gravel = [shape.difference(tar) for shape, lot in drives if lot < LOOSE]
     laid = shapely.union_all([tar, *gravel, *trails])
     gravel += trails
-    slabs = [(SLABS[0], p) for x in np.arange(square.bounds[0], square.bounds[2], SLAB) for y in np.arange(square.bounds[1], square.bounds[3], SLAB)
+    slabs = [("#a5a199", p) for x in np.arange(square.bounds[0], square.bounds[2], SLAB) for y in np.arange(square.bounds[1], square.bounds[3], SLAB)
              for p in whole(square.intersection(shapely.box(x, y, x + SLAB, y + SLAB)).difference(shapely.union_all([laid, solid.buffer(-0.3), place.taken.buffer(-0.3), *[line.buffer(half) for _, _, line, half in place.streets]])))] if not square.is_empty else []
     laid = shapely.union(laid, square)
     for shape, lot in paths:
