@@ -19,6 +19,10 @@
 //   TUNNELS [x, z, long, wide, tall, turn, colour]  arches of film over beds on COURTS
 //   TANKS [x, z, long, wide, turn, colour]  tanks that lie on saddles, m across
 //   TRAILERS [x0, z0, x1, z1, colour]  for features/standing-lorries.js: trailers without a lorry, their rear end and their front (m)
+//   LORRIES [x0, z0, x1, z1, cab, trailer]  the same of lorries in one piece, 10 m long; with the colour of a trailer behind it, 16.5 m
+// for features/terrain-yards.js:
+//   GOODS ['kind', x, z, turn, colour, long, wide]  one of its models (KINDS there), turned like a block; its size in m, or none for that of the model
+// for features/far-yards.js again:
 //   KERBS [x0, z0, x1, z1, n, full]  cars one behind the other at the kerb of a street of outskirts.js, or on YARDS and COURTS: middle of the first and last place (m), places, of a hundred taken. No lines; one place: where, and a point ahead of it
 // for features/gardens.js:
 //   PLOTS    [[x, z], [x, z]]   a row of allotments 8 m deep, from the middle of its one end to that of the other (as PLOT_ROWS in kortedala-allotments.js)
@@ -32,11 +36,13 @@ const NAMES = new Set([
   'FELLED',
   'GARDENS',
   'GONE',
+  'GOODS',
   'GRAVEL',
   'HEDGED',
   'HEDGES',
   'KERBS',
   'LINES',
+  'LORRIES',
   'PAVED',
   'PLAY',
   'PLOTS',
@@ -54,5 +60,8 @@ for (const [file, lists] of FILES) for (const name of Object.keys(lists)) if (!N
 
 /** The lists of that name, one for each place that has one: for what is drawn place by place. */
 export const farByPlace = (name) => FILES.flatMap(([, lists]) => (lists[name] ? [lists[name]] : []));
+/** m: how high the yards of far-yards.js lie above the ground as it is drawn. */
+export const YARD = 0.12;
+
 /** What all places have in the list of that name. */
 export const far = (name) => farByPlace(name).flat();

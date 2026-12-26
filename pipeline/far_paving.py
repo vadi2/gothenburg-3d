@@ -96,7 +96,7 @@ def main(raw, data, *places):
         garden_paving.DISTRICTS, garden_paving.PART, garden_paving.BARE = [place], {}, asked.get("bare") or [(0, 0)]
         with tempfile.TemporaryDirectory() as folder:  # the same layers, for a file of its own
             there = pathlib.Path(folder)
-            for name in ("roads.json", "car-parks.json", "landuse.json", "rocks.json", "trees.json", "outskirts.bin", "buildings.json"):
+            for name in ("roads.json", "car-parks.json", "landuse.json", "rocks.json", "trees.json", "outskirts.bin", "buildings.json", "far-trees.txt"):
                 (there / name).symlink_to(data / name)
             garden_paving.main(raw, there)
             paved = json.loads((there / "garden-paving.json").read_text())["paved"]
