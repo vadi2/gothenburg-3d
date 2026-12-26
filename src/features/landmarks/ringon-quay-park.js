@@ -3,7 +3,7 @@
 // Outlines, eaves and ridge: the city's base map; roofs: its aerial photo of 2025; the rest: a plan at 1:500 and photos of 2018. docs/reference/ringon-park.md. The paintings: landmarks/wall-paintings.js.
 import { paint } from '../../core/landmark-kit.js';
 import { DOWN, UP, along, board, field, ledge, range } from './boards.js';
-import { DECK, PATHS, strip } from '../../yards/ringon-park.js';
+import { DECK, PATHS, STONES, strip } from '../../yards/ringon-park.js';
 import { BEDS } from '../../yards/ringon-works.js';
 import { at, edges, joints, rect, wall } from './facade.js';
 
@@ -20,7 +20,7 @@ const WHITE = paint('#dadbd1', 0), SASH = paint('#e2e2dc', 0), DARK = paint('#33
 
 const HALL = [588, -1589], here = local(HALL);
 const [WEST, NW, NE, EAST, SE, SW] = here([[542.5, -1575.6], [546.3, -1590.9], [604.4, -1626.6], [619.7, -1623], [634.1, -1599.3], [556.9, -1552.1]]); // the ridge runs from corner to corner: WEST to EAST
-const LOW_HOUSE = here([[551.2, -1551.1], [546.4, -1559], [551, -1561.8], [566.8, -1541.2], [558.4, -1536.2], [550.2, -1550.4]]); // by the basin; the survey has it, the map does not. Its walls are a guess
+const LOW_HOUSE = here([[551.2, -1551.1], [546.4, -1559], [550.9, -1561.7], [556.8, -1552.1], [559.7, -1551], [565.5, -1541.3], [558.9, -1537], [551.6, -1549.4]]); // by the basin, between this hall, the next one and the quay's edge; the survey has it, the map does not. Its walls are a guess
 const CANOPY = here([[542.8, -1575.2], [537.3, -1571.8], [545.4, -1558.4], [551, -1561.8]]);
 const EAVE = 3.9, RIDGE = 6.95, LID = 4.8; // m
 const BLUE = paint('#547da1', 0), RIB = paint('#45688a', 0), SLATE = paint('#4a5a67', 0), SEAM = paint('#3d4b57', 0), PALE = paint('#b7bab6', 0), PALE_SEAM = paint('#9da09c', 0), FELT = paint('#3d4144', 'roofing');
@@ -41,9 +41,9 @@ function boatHall(p, f) {
     f.quad(DARK, P(0, 0, -0.2), P(1, 0, -0.2), P(1, 0), P(0, 0), [e.n[0], 0, e.n[1]]); f.quad(DARK, P(0, 0, -0.2), P(1, 0, -0.2), [e.b[0], low - 0.08, e.b[1]], [e.a[0], low - 0.08, e.a[1]], DOWN);
     for (const [q, g] of [[0, e === street ? north : eastSouth], [1, e === street ? eastNorth : front]]) f.quad(SASH, ...[P(q, 0, -0.25), P(q, 1, -0.25), P(q, 1, 0.02), P(q, 0, 0.02)].map(([x, y, z]) => [x + g.n[0] * 0.08, y, z + g.n[1] * 0.08]), [g.n[0], 0, g.n[1]]);
   }
-  // Towards the park a white front with large panes, a canopy on posts before it and a floor of planks below; the gable's other half is closed.
+  // Towards the park a white front with large panes beside the low house, a canopy on posts before it and a floor of planks below; the gable's other half is closed.
   const F = along(front); ledge(f, F, WHITE, 0, front.len, -0.4, 2.95, 0.05);
-  for (const t of [4.2, 7.4, 10.6, 13.8, 17, 20.2]) f.window(...at(front, t), ...front.n, 0.5, 2.6, 2.1, { frame: SASH, fw: 0.1, out: 0.1, proud: 0.05, bars: [2, 0], lit: 0.5 });
+  for (const t of [13.8, 17, 20.2]) f.window(...at(front, t), ...front.n, 0.5, 2.6, 2.1, { frame: SASH, fw: 0.1, out: 0.1, proud: 0.05, bars: [2, 0], lit: 0.5 });
   f.window(...at(front, 23.6), ...front.n, 0.1, 1.9, 2.3, { frame: SASH, fw: 0.1, out: 0.1, proud: 0.05, bars: [1, 0], lit: 0.5 });
   const lid = edges(CANOPY), G = Math.max(...CANOPY.map((v) => p.ground(...v))) + 0.12;
   f.walls(CANOPY, LID - 0.3, LID, WHITE); f.quad(FELT, ...CANOPY.map(([x, z]) => [x, LID, z]), UP); f.quad(WHITE, ...CANOPY.map(([x, z]) => [x, LID - 0.3, z]), DOWN);
@@ -53,11 +53,11 @@ function boatHall(p, f) {
   // The low house by the basin.
   f.walls(LOW_HOUSE, -0.5, 2.7, WHITE);
   const top = p.grow(LOW_HOUSE, 0.2); f.walls(top, 2.55, 2.8, DARK); lid0(f, top, 2.8, FELT);
-  for (const [i, e] of edges(LOW_HOUSE).entries()) if (e.len > 6) for (const t of range(Math.floor(e.len / 3))) f.window(...at(e, 1.6 + t * 3), ...e.n, 0.95, 1.3, 1.2, { frame: SASH, fw: 0.08, out: 0.05, bars: [1, 0], lit: i ? 0.4 : 0 });
+  for (const [i, e] of edges(LOW_HOUSE).entries()) if (e.len > 6 && i !== 2 && i !== 4) for (const t of range(Math.floor(e.len / 3))) f.window(...at(e, 1.6 + t * 3), ...e.n, 0.95, 1.3, 1.2, { frame: SASH, fw: 0.08, out: 0.05, bars: [1, 0], lit: i ? 0.4 : 0 });
   park(p, f);
 }
-/** The outline is an L: two convex halves. */
-const lid0 = (f, r, y, hex) => { const A = ([x, z]) => [x, y, z]; f.quad(hex, A(r[0]), A(r[1]), A(r[2]), A(r[3]), UP); f.quad(hex, A(r[0]), A(r[3]), A(r[4]), A(r[5]), UP); };
+/** The roof of the low house, in three convex parts. */
+const lid0 = (f, r, y, hex) => { const A = ([x, z]) => [x, y, z]; for (const four of [[0, 1, 2, 3], [0, 3, 4, 7], [4, 5, 6, 7]]) f.quad(hex, ...four.map((i) => A(r[i])), UP); };
 
 // ---- the park
 
@@ -68,7 +68,6 @@ const BENCH = paint('#6f6555', 0), DRUM = paint('#7a4b38', 0), STONE = paint('#8
 const T = board(here([[482, -1556]])[0], [0.8593, -0.5115], [-0.5115, -0.8593]), TRACK = 48.9, GAUGE = 1.435;
 const S = board(here([[500, -1556.4]])[0], U, INLAND); // the seats
 const SEATS = [[-0.9, 0.9, 1.5, 1.95, 1], [-0.9, 0.9, -1.95, -1.5, -1]], CORNER_SEAT = [2.3, 2.75, -0.9, 0.9];
-const STONES = [...[0, 1.4, 2.9, 4.2, 5.7].map((t) => [478.2 + t * 0.85, -1562.6 - t * 0.53]), ...[0, 1.5, 2.8, 4.3, 5.8].map((t) => [525.6 + t * 0.48, -1586.6 + t * 0.88 - 1])];
 const BOULDERS = here(STONES);
 
 /** A rounded stone of about 0.9 m, half sunk, each its own width, height and turn. */

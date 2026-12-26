@@ -22,7 +22,7 @@ From the street to the water (plan, p, o):
 | Boulders in a row at both small car parks | 480,-1559 · 520,-1585 | Half a metre, grey |
 | **Wooden deck along the water, 52 x 4.5 m** | its land side from 486,-1544 to 531,-1572 | Planks across, weathered grey-green to yellow-brown `#887e68`; **railing of dark wood, 1.1 m (a): posts, a flat board on top, one bar halfway** (a second, low one only at the west end); the water is 1.5 m below (w); a locked gate at each end |
 
-*Game*: deck with railing, siding, paths, seats and boulders. The trees are still a row of big broad crowns: no birches, no willow.
+*Game*: deck with railing, siding, paths, seats and boulders (the map's street is wider than on the plan, so the western row stands 2 m further in; the eastern one is shorter). The siding along the street ends at the corner of Manufakturgatan, as on the photo of 2025. The trees are still a row of big broad crowns: no birches, no willow.
 
 ## Across the street
 - A car park behind a narrow strip of grass, 15 to 20 cars. Behind it a second old siding close to the halls (468,-1583 to 509,-1607), in weeds and brown grass (p). *Game*: the siding is there, tidy and on fresh ballast, with a buffer stop; the ground beside it is asphalt.

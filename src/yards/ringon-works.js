@@ -20,21 +20,21 @@ const STREET = 2.09, ACROSS = 0.52, LONG = [1, 1, 1.95]; // along Järnmalmsgata
 /** As GOODS in brunnsbo-works.js. */
 export const GOODS = [
   // The stone yard: pallets of stone in three rows behind the fence, more by the wall, a blue container
-  ['stones', STREET, null, 1, null, ...row([192, -1402.6], [257, -1438.8], 1.6)],
+  ['stones', STREET, null, 1, null, ...row([192, -1402.6], [240, -1429.3], 1.6)],
   ['stones', STREET, null, 1, null, ...row([193.5, -1406.4], [240, -1432.4], 1.7)],
   ['stones', ACROSS, null, 1, null, ...row([194.5, -1409.3], [221, -1424], 1.9)],
   ['stones', STREET, null, 1, null, ...row([215, -1433.2], [230, -1440.8], 1.5)],
   ['pallets', STREET, null, 1, null, ...row([217, -1431.8], [227.5, -1437.2], 1.4)],
   ['container', STREET, ['blue'], 1, [1, 1, 1.6], [188.2, -1415.6]],
-  ['heap', 0, null, 1, null, [180, -1399.5], [183.5, -1401]],
+  ['heap', 0, null, 1, null, [180, -1399.5], [184.8, -1402.4]],
   // The store of containers: four blocks with lanes between them
-  ['container', STREET, ['yellow', 'yellow', 'rust', 'orange', 'yellow', 'yellow'], 2, LONG, ...row([677, -1569.4], [688.4, -1549.4], 2.6)],
-  ['container', STREET, ['red', 'blue', 'sky', 'blue', 'white', 'teal'], 2, LONG, ...row([689.8, -1547], [697.3, -1534], 2.6)],
-  ['container', ACROSS, ['blue', 'yellow', 'yellow', 'yellow'], 2, LONG, ...row([689.7, -1570.8], [698, -1575.6], 2.6)],
-  ['container', STREET, ['blue', 'white', 'rust', 'sky', 'blue', 'yellow', 'yellow', 'red', 'orange'], 2, LONG, ...row([700, -1564.6], [711, -1545.6], 2.6)],
+  ['container', STREET, ['yellow', 'yellow', 'rust', 'orange', 'yellow', 'yellow'], 2, LONG, ...row([677.8, -1569.6], [689.7, -1549], 2.6)],
+  ['container', STREET, ['red', 'blue', 'sky', 'blue', 'white', 'teal'], 2, LONG, ...row([691.2, -1546.5], [700, -1532.2], 2.6)],
+  ['container', ACROSS, ['blue', 'yellow', 'yellow', 'yellow'], 2, LONG, ...row([689.6, -1570.8], [698.3, -1575.8], 2.6)],
+  ['container', STREET, ['blue', 'white', 'rust', 'sky', 'blue', 'yellow', 'yellow', 'red', 'orange'], 2, LONG, ...row([697.7, -1566.3], [709.1, -1546.7], 2.6)],
   ['container', STREET, ['sky', 'teal', 'sky', 'sky', 'teal'], 2, LONG, ...row([703, -1585], [710.8, -1571.5], 2.6)],
   ['container', STREET, ['red', 'lime', 'orange', 'orange', 'rust', 'orange', 'orange', 'sky', 'pale', 'orange', 'rust', 'orange'], 2, LONG, ...row([712.3, -1569], [728.4, -1541.2], 2.6)],
-  ['container', ACROSS, ['blue', 'green', 'orange', 'orange', 'pale', 'sky', 'blue', 'pale', 'yellow'], 2, LONG, ...row([700.4, -1520.6], [719.6, -1531.4], 2.6)],
+  ['container', ACROSS, ['blue', 'green', 'orange', 'orange', 'pale', 'sky', 'blue', 'pale', 'yellow'], 2, LONG, ...row([700.6, -1521], [718.9, -1531.6], 2.6)],
   ['container', STREET, ['yellow', 'white', 'sky', 'blue', 'blue', 'sky'], 1, LONG, ...row([724.8, -1518.4], [731.4, -1507], 2.6)],
   ['container', ACROSS, ['yellow'], 1, LONG, [716.4, -1586.5], [738.6, -1523.8], [742, -1544.6]],
   ['container', ACROSS, ['rust', 'blue'], 1, LONG, [739.6, -1530], [742.2, -1531.6]],
@@ -42,11 +42,11 @@ export const GOODS = [
   ['timber', STREET, ['red', 'rust', 'rust', 'red'], 1, [1, 1, 1.5], ...row([621.5, -1660.5], [625.6, -1653.4], 1.6)],
   ['stones', STREET, null, 1, null, ...row([626, -1650.5], [633, -1647], 1.4), ...row([625.5, -1648.2], [631.5, -1645.2], 1.4)],
   ['skip', ACROSS, ['blue', 'blue', 'rust'], 1, null, ...row([639.5, -1654], [649.5, -1659.6], 2.8)],
-  ['timber', 0.4, ['grey', 'pale'], 1, null, ...row([681, -1662], [688, -1661], 1.8), ...row([684, -1655.6], [689, -1654.8], 1.8)],
-  ['timber', STREET, ['grey'], 1, null, ...row([665, -1652.4], [679, -1660.4], 5.4)],
-  ['timber', 2.6, ['wood', 'rust', 'wood'], 1, null, [652, -1645.5], [654.5, -1641], [656.5, -1637]],
+  ['timber', 0.4, ['grey', 'pale'], 1, null, ...row([685.4, -1660], [688.6, -1659.4], 1.8), ...row([686.4, -1655.4], [690.2, -1654.6], 1.8)],
+  ['timber', STREET, ['grey'], 1, null, ...row([667, -1650.6], [679.5, -1657.8], 5.4)],
+  ['timber', 2.6, ['wood', 'rust', 'wood'], 1, null, [653.9, -1642.4], [655, -1640], [656.5, -1637]],
   // Skips in a row where the lane to the quay begins
-  ['skip', ACROSS, ['teal', 'blue', 'green', 'teal', 'grey'], 1, null, ...row([732.5, -1690.6], [750.5, -1702], 4.3)],
+  ['skip', ACROSS, ['teal', 'blue', 'green', 'teal', 'grey'], 1, null, ...row([732.9, -1690], [750.9, -1701.4], 4.3)],
 ];
 
 /** The growing beds on the corner of Manufakturgatan, in frames of planks: x, z of a group, how many side by side. */

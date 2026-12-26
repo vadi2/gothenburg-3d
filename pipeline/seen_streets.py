@@ -145,6 +145,8 @@ RINGON = [
     [(540.7, -1770.1), (611.1, -1646.7)], [(621.7, -1631.2), (815.1, -1747.9)],
 ]
 SEEN += [{"ends": ends, "np": [0, 7]} for ends in RINGON]
+# The way over the quay south of the containers: the map's corner lies in them
+SEEN.append({"ends": [(745.6, -1519.7), (823.8, -1572.6)], "at": {(745.6, -1519.7): (748.5, -1519.7), (733.6, -1505.8): (741.5, -1506.5)}})
 
 
 def dm(p):
