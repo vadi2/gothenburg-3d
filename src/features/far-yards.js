@@ -16,9 +16,6 @@ import { PAVED as KORTEDALA_PAVED, SITE, GRAVEL as KORTEDALA_GRAVEL, ROWS as KOR
 import { BASIN, PATTERN, WALLS } from '../yards/kortedala-torg.js';
 import { ROW_LANES, ROW_TERRACES } from '../yards/kviberg-rows.js';
 import { RYA_YARDS } from '../yards/rya-yards.js';
-import { ALLOTMENT_PARK, ALLOTMENT_RAIL, ALLOTMENT_ROWS } from '../yards/delsjon-ground.js';
-import { HUSEN_COURTS, HUSEN_DECKS, HUSEN_PLAY, HUSEN_ROWS, HUSEN_YARDS } from '../yards/kvibergshusen-yards.js';
-import { TRAM_BLOCKS, TRAM_COURTS, TRAM_GRAVEL, TRAM_PLAY, TRAM_ROWS, TRAM_YARDS } from '../yards/kviberg-tram-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HILLS_COURTS, HILLS_PLAY } from '../yards/brunnsbo-hills.js';
@@ -40,8 +37,6 @@ const THIN = 0.3;                // m: a post, which does not stop the camera
 const PIECES = 3, FLAT = 0.02;   // of a line of 5 m, where the ground bends by more than FLAT m: in one piece its middle sinks into the asphalt on a crest
 const CLEAR = 2.5;               // m beside a yard without a tree
 const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...KORTEDALA_YARDS, ...ROW_LANES], PAVED = [...KORTEDALA_PAVED, ...ROW_TERRACES], COURTS = [...EAST_COURTS, ...SOUTH_COURTS], PLAY = [...EAST_PLAY, ...FLATS_PLAY, ...HILL_PLAY, ...SCHOOL_PLAY, ...TYNNERED_PLAY], GRAVEL = [...BARRACKS_GRAVEL, ...KORTEDALA_GRAVEL, ...HILL_GRAVEL];
-YARDS.push(...TRAM_YARDS); COURTS.push(...TRAM_COURTS); PLAY.push(...TRAM_PLAY); GRAVEL.push(...TRAM_GRAVEL); // Kviberg, by the tram
-YARDS.push(...HUSEN_YARDS); COURTS.push(...HUSEN_COURTS); PLAY.push(...HUSEN_PLAY); GRAVEL.push(ALLOTMENT_PARK); // Kvibergshusen, and the allotments by Delsjövägen
 COURTS.push(...HILLS_COURTS); PLAY.push(...HILLS_PLAY); // north of Brunnsbo
 YARDS.push(...RYA_YARDS); // in the west
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
@@ -91,9 +86,6 @@ export default {
       for (const row of [...VARVET_ROWS, ...SCHOOL_ROWS]) jobs.push([ground, row, on]);
       TYNNERED_DECKS.forEach(cover);
       for (const row of TYNNERED_ROWS) jobs.push([ground, row, on]);
-      for (const row of TRAM_ROWS) jobs.push([ground, row, on]);
-      for (const row of [...HUSEN_ROWS, ...ALLOTMENT_ROWS]) jobs.push([ground, row, on]);
-      HUSEN_DECKS.forEach(cover);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const row of [...BAYS, ...UTBY_ROWS]) jobs.push([ground, row, on]); // after all of those above
       const listed = jobs.length;
@@ -176,7 +168,7 @@ function sectors(x, z, r, R, from, to) {
 /** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. */
 function standing(ctx, material) {
   const { THREE } = ctx, high = ctx.terrain.drawnAt, posts = [];
-  const parts = [...EAST_BLOCKS, ...SOUTH_BLOCKS, ...WALLS, ...WORKS_THINGS, ...ROW_WALLS, ...TRAM_BLOCKS, ...ALLOTMENT_RAIL].map(([x, z, long, wide, tall, turn, colour, lift]) => {
+  const parts = [...EAST_BLOCKS, ...SOUTH_BLOCKS, ...WALLS, ...WORKS_THINGS, ...ROW_WALLS].map(([x, z, long, wide, tall, turn, colour, lift]) => {
     const foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), y = high(x, z) + LIFT;
     if (lift === undefined && long < THIN) posts.push({ x, z });
     else if (lift === undefined && tall > STEP) ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark');
