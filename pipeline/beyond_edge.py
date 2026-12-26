@@ -2,15 +2,15 @@
 in the south-west Högsbotorp, Högsbohöjd and Grimmered, and south of these the old hospital and the works by the motorway (T57), north of them the rest of Hagen (T39);
 in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo (T72), the works behind them and Marieholm (T57) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|kaveros|west|southcorner|northwest|hagen|north|backa|backaeast|backariver|slattadamm|scholandersgatan]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|kaveros|west|southcorner|northwest|hagen|north|backa|backaeast|backariver|slattadamm|scholandersgatan|gulmarevagen|tuveworks]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
 
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
-kilometre, so the first 900 m east of the line and the first 200 to 720 m in the south-west, 500 to 700 m in the north-west, 170 m in the north and 990 m behind Brunnsbo's works get the same houses as the city: outlines from Overture Maps, eaves measured as in
+kilometre, so the first 900 m east of the line and the first 200 to 720 m in the south-west, 500 to 700 m in the north-west 170 to 460 m in the north and 990 m behind Brunnsbo's works get the same houses as the city: outlines from Overture Maps, eaves measured as in
 measure_heights.py, roofs in the colour of the city's aerial photo of 2025. A house across the line is the city's or one of these: see in_city().
-Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, brunnsbo.js, slatta-damm-north.js, backa-works.js and backa-river.js. outskirts.js leaves out a box where such a house stands.
+Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, brunnsbo.js, slatta-damm-north.js, gulmarevagen-north.js, tuve-works.js, backa-works.js and backa-river.js. outskirts.js leaves out a box where such a house stands.
 """
 import json, pathlib, sys, time
 
@@ -49,6 +49,10 @@ STRIPS = {
     "slattadamm": ((-2600, 2480, -1330, 2712), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
     # the two long houses and their stores right behind that strip (T43)
     "scholandersgatan": ((-2010, 2712, -1920, 2770), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
+    # Gulmårevägen's northern half, the villas west of it and the long house by the wood (T73)
+    "gulmarevagen": ((-1920, 2712, -1335, 3000), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401900}),
+    # the works between Tuvevägen and x -1000, behind the building market of tuve_edge.py (T73)
+    "tuveworks": ((-1335, 2642, -1000, 3004), {"WEST": 145400, "EAST": 147100, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401900}),
 }
 AROUND = 90       # m: the biggest house reaches so far out of this
 LEAST = 12        # m2: smaller ones are left out
@@ -77,7 +81,11 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         # south-east: caravans and pitches at the camping ground, car parks, the edge of a ball court, a ski jump, benches by the lake, beds
         (39125, -2275), (39080, -2487), (39566, -2864), (40062, -3062), (39185, -3297), (37612, -3553), (37680, -4321), (37991, -4471), (37655, -4492), (37770, -4503), (37803, -4687), (37796, -4708), (37778, -4711),
         (37781, -4771), (37776, -4833), (37684, -4861), (37680, -4937), (37752, -5027), (37817, -5107), (37649, -5102), (37738, -5180), (37646, -5243), (37729, -5253), (37773, -5337), (42394, -9711), (44841, -12165),
-        (44150, -12304), (44624, -12316), (42040, -12509), (41375, -12531), (38171, -14383), (40201, -20615)}
+        (44150, -12304), (44624, -12316), (42040, -12509), (41375, -12531), (38171, -14383), (40201, -20615),
+        # north of Gulmårevägen: a meadow
+        (-17103, 27251),
+        # the works by Tuvevägen: heaps, containers, parked goods, an empty yard
+        (-11109, 27519), (-11467, 28888), (-10774, 28757), (-12535, 28691), (-12526, 28466), (-12350, 28457), (-10192, 28400), (-12358, 26524), (-12802, 26499), (-12721, 26469), (-12958, 26476)}
 # Heights in dm, judged by the shadows in that photo, for low houses that got too much from their size: a parking deck, a sports hall, two of one storey, a garden on a deck.
 LOW = {(45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 35, (45046, 6941): 35,
        # south-west: three rows like the measured ones beside them

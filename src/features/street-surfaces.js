@@ -279,6 +279,9 @@ const COMMON = (deep) => /* glsl */`
       // Here and there a rusty stone or one that is nearly black.
       colour *= mix(vec3(1.0), mix(vec3(1.0), vec3(1.1, 0.96, 0.88), smoothstep(0.62, 0.7, mixed.y)) * (1.0 - 0.24 * smoothstep(0.66, 0.78, mixed.z)), 1.0 - smoothstep(0.02, 0.08, fwidth(vStreet.x) + fwidth(vStreet.y)));
       slabs = vec3(0.36, 0.35, 0.335);
+    } else { // all other squares: grey granite with some pink, in the sun #aaa095 (docs/reference/browser-finds.md), hardly paler than old asphalt
+      colour = mix(vec3(0.216, 0.202, 0.186), vec3(0.28, 0.246, 0.217), texture2D(noise, at * 1.1).x);
+      slabs = vec3(0.34, 0.33, 0.315);
     }
     // Rows laid by hand wander: up to 9 cm to either side within some metres. The slabs between them lie straight.
     vec2 rows = dark ? at : at + vec2(0.0, 0.024 * sin(at.x * 1.7 + 2.0 * sin(at.y * 0.23)) + 0.013 * sin(at.x * 3.1 + at.y * 0.4));
