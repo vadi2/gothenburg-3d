@@ -73,7 +73,7 @@ export function settle(buildings) {
   keepDecks(buildings, LOOKS, /^solslattNorth/);
   for (const b of buildings) {
     const look = LOOKS[b.look];
-    if (look?.gates) b.c = 'garage'; // the map does not say what they are
+    if (look?.gates) { b.c = 'garage'; b.g = 1; } // the map does not say what they are; without g no low building gets doors, see isLow() in ../classify.js
     if (look?.steep) b.e = b.h; // the height in the list is that of the eaves
   }
   return placed;
