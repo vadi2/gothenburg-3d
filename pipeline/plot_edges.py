@@ -11,7 +11,7 @@ Writes plot-edges.json: {district: {area: [x, y, x, y, ...], wall, blocks, fence
 blocks; steel: fences of steel mesh, a guess for those far from any villa; railing: of iron. Before the points of a wall, and of one of blocks, comes how high it stands over the
 ground, as the mean of both sides, because the game's hill runs smoothly from the one to the other.
 """
-import io, json, pathlib, sys, urllib.request
+import io, itertools, json, pathlib, sys, urllib.request
 
 import numpy as np
 import shapely, tifffile
@@ -84,6 +84,8 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "North of Gulmårevägen": CLEARED,
     # T70
     "West of Grimmered": CLEARED,
+    "Nya Varvet, eastern part": CLEARED,
+    "Påvelund, eastern part": CLEARED,
     # T69
     "Nya Varvet, western Hagen and Påvelund": CLEARED,
     # T51
@@ -92,11 +94,14 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Biskopsgården, west of the outlines": ALL,
 }
 TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock", "Toltorp far villas", "Toltorp east", "Toltorp south-east", "Toltorp north-east"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
-APART = {"Nya Varvet, western Hagen and Påvelund": 1.1}  # m, how far apart the two sides of one wall, fence or hedge may be, if not 0.8: the wall round the cemetery is 0.9 m thick
+APART = {"Nya Varvet, western Hagen and Påvelund": 1.1, "Nya Varvet, eastern part": 1.5, "Påvelund, eastern part": 1.5}  # m, how far apart the two sides of one wall, fence or hedge may be, if not 0.8: the wall round the cemetery is 0.9 m thick, the one through the wood by Nya Varvet 1.2
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
 CLEAR = {"motorway": 14, "trunk": 14, "standard_gauge": 9}  # m from the middle of the lanes or the track: no walls (CLEARED)
 OUTSKIRTS = {"Biskopsgården, west of the outlines"}  # whose streets are not in roads.json: nothing in the game moves a line off them
+ASIDE = {"Nya Varvet, eastern part", "Påvelund, eastern part"}  # the same, but there what stands in such a street moves to its edge
+MARGIN = {"wall": 0.25, "fence": 0.4, "hedge": 0.9}  # m from that edge: a hedge behind its wall stays behind it
+DEEP = 1.6  # m into such a street: 19 in 20 m of them are less deep; what is deeper goes
 BAY = 1.7  # m from the middle of a row of parking bays: nothing stands so far inside one
 BRIDGE, FOOTBRIDGE = 8, 3  # m, the same for every other street or track on a bridge, and for a path
 QUAY = 6  # m from the water of the river and the docks: quays have walls of their own
@@ -279,6 +284,18 @@ def outskirts(out, land):
     return shapely.union_all([g for g in ribbons(out) + bays if g.intersects(land)])
 
 
+def aside(line, wide, margin):
+    """The line, or what is left of it, with what stands in the streets moved to their edge. wide: the streets with margin beside them."""
+    points = shapely.points(shapely.segmentize(line, 1).coords)
+    inside = shapely.contains(wide, points)
+    if not inside.any():
+        return [line]
+    ways = shapely.shortest_line(points, wide.boundary)
+    ends = np.where(inside[:, None], shapely.get_coordinates(ways)[1::2], shapely.get_coordinates(points))
+    stay = ~inside | (shapely.length(ways) <= DEEP + margin)
+    return [shapely.LineString(piece).simplify(0.2) for keep, group in itertools.groupby(zip(stay, ends), key=lambda pair: pair[0]) if keep and len(piece := [end for _, end in group]) > 1]
+
+
 def drawn_inner(out, land):
     """(for walls, for fences): what else the game draws in the inner city: bridges, what runs along highways and quays, single landmarks, the ground round pitches."""
     read = lambda f: json.loads((out / f"{f}.json").read_text())
@@ -357,11 +374,20 @@ def district(raw, out, name, land, houses, survey, next_door):
         smooth = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in SMOOTH])
         data["blocks"] = [g for g in data["wall"] if smooth.contains(g.centroid)]
         data["wall"] = [g for g in data["wall"] if not smooth.contains(g.centroid)]
-    low = {}  # of walls that keep a height under LOW: id -> m
+    low = {}  # of walls that keep a height under LOW, or that move: id -> m
     if setting == INNER:
         measured = {id(g): wall_measures(g, height) for g in data["wall"]}
         data["wall"] = [g for g in data["wall"] if not (measured[id(g)][0] < FLUSH and measured[id(g)][1] < TERRACE)]
         low = {id(g): measured[id(g)][0] for g in data["wall"] if FLUSH <= measured[id(g)][0] < LOW}
+    if name in ASIDE:
+        streets = outskirts(out, land) & land.buffer(10)
+        for kind in KINDS:
+            moved, wide = [], streets.buffer(MARGIN[kind])
+            for g in data[kind]:
+                beside = cut(aside(g, wide, MARGIN[kind]), walls_of_houses, False)
+                low |= {id(p): min(HIGH, max(LOW, wall_height(g, height))) for p in beside if kind == "wall"}  # as high as where it was
+                moved += beside
+            data[kind] = moved
     high = lambda g: [round(10 * (low.get(id(g)) or min(HIGH, max(LOW, wall_height(g, height)))))]
     return {kind: [(high(g) if kind in ("wall", "blocks") else []) + flat(g) for g in sorted(data[kind], key=lambda g: g.coords[0])] for kind in ("wall", "blocks", "fence", "steel", "railing", "hedge")}
 
