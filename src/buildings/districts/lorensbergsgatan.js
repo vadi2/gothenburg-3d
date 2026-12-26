@@ -97,7 +97,7 @@ export const LOOKS = {
     { kind: 'patch', to: ROAD, min: 20, at: [[3.5, 21.9, -0.5, 1.2, '#8f8780', 0.09], ...[1.4, 1.95, 2.5, 3.05, 3.6, 4.15, 6.4, 6.95, 7.5, 8.05].map((y) => [0, 25.4, y, y + 0.045, '#a87871', 0.033])] },
     ...[SEVEN[0], SEVEN[6]].map((m) => ({ kind: 'gateway', to: ROAD, min: 20, hex: '#3a2a22', stone: ROSE, m, r: 1.05, y: 2.4 })), { kind: 'balustrade', to: ROAD, min: 20, hex: '#cfa49e', urn: '#7fa895', a: 3.3, b: 22.1, y: 9.3, at: [3.55, 7.35, 10.9, 14.45, 18, 21.85] }] },
   // 1966: smooth red-brown brick between long bands of windows; the floor on top stands back.
-  lorensDoctors: { style: MODERN, walls: ['#8f5a4b'], brick: 1, seed: 220, plain: 1, hall: 6, shut: 1, roof: 'flat', cap: '#c9ccca', set: [3, 2.4, '#d3d5d3'], yard: '#c4c0b8', foot: [3.6, '#1f2123'], art: [
+  lorensDoctors: { style: MODERN, homes: 0, walls: ['#8f5a4b'], brick: 1, seed: 220, plain: 1, hall: 6, shut: 1, roof: 'flat', cap: '#c9ccca', set: [3, 2.4, '#d3d5d3'], yard: '#c4c0b8', foot: [3.6, '#1f2123'], art: [
     { kind: 'ribbon', to: ROAD, min: 20, panel: '#8f5a4b', brick: 1, foot: 3.7, a: 1.1, b: 24, at: [5.75, 9, 12.2, 15.35, 18.4], h: 1.35, every: 1, frame: '#1f2123', gap: 0.34 }, { kind: 'patch', to: ROAD, min: 20, at: [[9, 17, 3.35, 3.7, '#1c1d1f', 1.5]] }] },
 };
 

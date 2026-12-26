@@ -132,6 +132,7 @@ python3 -I pipeline/yards_east.py public/data               # gardens and school
 python3 -I pipeline/gravel_tone.py data-raw public/data      # which gravel yards are grey, from the city's aerial photo of 2025; after every script that lays gravel
 python3 -I pipeline/wood_edges.py data-raw public/data       # trees no map has at the edges of woods, where heights from space and the photo agree; last of all that changes trees, lawns, houses or streets
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
+python3 -I pipeline/far_lanes.py public/data                # its small streets, for the garages there
 python3 -I pipeline/outer_woods.py data-raw public/data      # which of those woods are pine and spruce and which oak and birch, from the city's aerial photo; after build_outskirts.py
 python3 -I pipeline/far_trees.py data-raw public/data        # the trees out there that stand outside woods, from the city's survey and seen from space; after every script that changes houses beyond the edge too
 ```

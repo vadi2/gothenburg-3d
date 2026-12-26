@@ -6,7 +6,8 @@ import { doorBay } from '../../buildings/openings.js';
 import { inside, orient, signedArea, toSegment } from '../../buildings/shapes.js';
 import { LOOKS } from '../../buildings/suburbs.js';
 import { AVENYN, AVENYN_WIDTH, footAt, SEEN } from '../../buildings/colours.js';
-import { BAY, LAMELLA, LANDSHOVDING, MODERN, STONE, TIGHT_BAY, WOOD } from '../../buildings/styles.js';
+import { bayWarp, doorsOnWall, EVEN, yields } from '../../buildings/mapped-doors.js';
+import { BAY, baysOf, LAMELLA, LANDSHOVDING, MODERN, STONE, TIGHT_BAY, WOOD } from '../../buildings/styles.js';
 import { SIGN_ASPECT, STRIPES } from './atlas.js';
 import { letterGlass } from './lettering.js';
 
@@ -49,13 +50,13 @@ export function balconiesOf(b) {
     if (floors < 3 || floors > 13) return [];
     rows = [[null, balconySides(r).sides]];
   }
-  const out = [];
+  const out = [], spare = b.doors?.length ? 1.7 : 0; // m: beside a door that a map has, windows and balconies move by up to half a bay
   for (const [own, sides] of rows) {
     const every = own?.every ?? (j < 0.5 ? 3 : 4), from = own?.from ?? 1;
     for (const i of sides) {
-      const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
+      const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = baysOf(L, BAY[LAMELLA]), bw = L / bays;
       const only = own?.at?.map((p) => Math.floor(p * bays)) ?? (own?.pairs && pairBays(L, bays, own.pairs)), end = Math.max(2, from ? bays - 1 : bays);
-      for (let q = from; q < end; q += every) if (!only || only.includes(q)) out.push([r[i] + dx * (q + 0.5) / bays, -r[i + 1] - dy * (q + 0.5) / bays, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) + 0.1]);
+      for (let q = from; q < end; q += every) if (!only || only.includes(q)) out.push([r[i] + dx * (q + 0.5) / bays, -r[i + 1] - dy * (q + 0.5) / bays, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) + 0.1 + spare]);
     }
   }
   return out;
@@ -70,7 +71,7 @@ export function houseOf(ctx, b) {
   if (b.mh) return null;
   const rings = b.r.map((r, i) => orient(r, i === 0)), f = rings[0], style = styleOf(b, rings);
   if (style !== LANDSHOVDING && style !== STONE && style !== WOOD) return null;
-  const arched = style === STONE && !!footAt(f[0], f[1]);
+  const own = LOOKS[b.look], arched = style === STONE && !!footAt(f[0], f[1]) && !(own && !(own.seed > 127)); // a look decides its own ground floor
   if (h > LOW && !arched && (style !== STONE || (chance(b) * 7.31) % 1 > KEPT)) return null; // one roll for the whole house: its shops look alike
   let base = -Infinity, lo = Infinity;
   for (let i = 0; i < f.length; i += 2) { const y = ctx.heightAt(f[i], -f[i + 1]); base = Math.max(base, y); lo = Math.min(lo, y); }
@@ -80,7 +81,7 @@ export function houseOf(ctx, b) {
   return {
     base, stone: style === STONE, arched, wood: style === WOOD,
     wall(ax, az, bx, bz) {
-      const L = Math.hypot(bx - ax, bz - az), bays = Math.floor(L / BAY[style] + 0.25);
+      const L = Math.hypot(bx - ax, bz - az), bays = baysOf(L, BAY[style]);
       if (!bays) return null;
       const soil = (b) => { const m = ((ccw ? b : bays - 1 - b) + 0.5) / bays; return ctx.heightAt(ax + (bx - ax) * m, az + (bz - az) * m) - base; };
       const d = doorBay(bays, soil, (j * 131 + L * 0.37) % 1);
@@ -112,6 +113,22 @@ export function claddingOf(ctx, b) {
 export function bayOf(b) {
   const look = LOOKS[b.look];
   return look?.tight ? TIGHT_BAY : BAY[styleOf(b, b.r.map((r, i) => orient(r, i === 0)))] ?? 0;
+}
+
+/**
+ * Where the windows of a wall of flats from (ax, az) along (dx, dz) are, which stand aside for the doors on the map: from a part of `len` in even bays to
+ * metres along the wall. As extrude.js places them, but for the few doors that something stands before, and offices, whose windows count as even here.
+ */
+export function windowsOf(ctx, b) {
+  const even = (ax, az, dx, dz, len) => (s) => s * len;
+  if (!b.doors || !yields(styleOf(b, b.r.map((r, i) => orient(r, i === 0))), LOOKS[b.look]) || bayOf(b) !== BAY[LAMELLA]) return even;
+  const back = signedArea(b.r[0]) < 0; // extrude.js goes round the house the other way, and two doors in reverse order may end up elsewhere
+  return (ax, az, dx, dz, len) => {
+    const way = back ? { ax: ax + dx, ay: -az - dz, dx: -dx, dy: dz } : { ax, ay: -az, dx, dy: -dz };
+    const doors = doorsOnWall(b.doors, { ...way, L: len, bays: baysOf(len, BAY[LAMELLA]), reach: 0, base: 0, eaves: Infinity, floors: 1, heightAt: ctx.heightAt, clear: () => true, exact: true });
+    const { place } = doors.length ? bayWarp(doors) : EVEN;
+    return back ? (s) => (1 - place(1 - s)) * len : (s) => place(s) * len;
+  };
 }
 
 /** How high above its floor such a front ends: on a level between two rows of windows of the house, which lie `ROW` apart, or up to a metre above it. */
