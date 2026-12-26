@@ -9,6 +9,8 @@ const SQUARE = [['shed', 0.26, 1.9, 0.22, true], ['greenhouse', 0.12, 1.9, 0.16,
 const ROUND = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; // the middle of a spot, six points on its rim and six halfway
 const BESIDE = 0.98;            // m from the middle of a path to the letterbox
 const GATE = 0.8;               // m from the middle of a gate to the outside of its posts, and a hand's breadth
+const PLANTS = new Set(['hedge', 'shrubs', 'bush', 'wild']); // the rows one may push into: the others are walls and fences
+const POST = 0.62;              // m from the middle of a gate to the middle of each post, see garden-models.js
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -160,5 +162,18 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, hed
     const s = Math.sin(g.rot), c = Math.cos(g.rot);
     return !boxes.near(g.x, g.z, 1).some(({ x, z }) => Math.abs((x - g.x) * c - (z - g.z) * s) < GATE && Math.abs((x - g.x) * s + (z - g.z) * c) < 0.3);
   });
+  // Nor where one of its posts would stand in a wall or fence that ends or turns there: the opening stays without a gate.
+  const gates = new Grid(8), pierced = new Set();
+  for (const g of things.gate) gates.insert(g, g.x, g.z, g.x, g.z);
+  for (const r of rows) {
+    if (!(++n % 2000)) yield;
+    if (PLANTS.has(r.kind)) continue;
+    const dx = Math.sin(r.rot), dz = Math.cos(r.rot), half = Math.max(0, r.len / 2 - 0.1), thick = r.kind === 'wall' || r.kind === 'blocks' ? 0.18 : 0.05; // as in features/yards.js
+    for (const g of gates.near(r.x, r.z, half + 1)) if ([-POST, POST].some((e) => {
+      const x = g.x + Math.cos(g.rot) * e - r.x, z = g.z - Math.sin(g.rot) * e - r.z, along = Math.max(-half, Math.min(half, x * dx + z * dz));
+      return Math.hypot(x - dx * along, z - dz * along) < thick;
+    })) pierced.add(g);
+  }
+  things.gate = things.gate.filter((g) => !pierced.has(g));
   return things;
 }
