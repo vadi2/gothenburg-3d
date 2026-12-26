@@ -1,7 +1,7 @@
 """Villas and rows beyond the old edge by the hundred: outlines, eaves, colours, the shape of every roof and which way the garages open, read by machine (T69). Any place within the city's survey; one list of houses a place, which far_houses.py finds.
 
 A NEW PLACE, from start to end (RAW_DIR: the same folder every time, it keeps what was downloaded, some 250 MB; run all of it with python3 -I):
- 1. pipeline/far/<place>.json: {"boxes": [[x0, z0, x1, z1], ...], "seen": []}, in m, x east and z south. Boxes of two places may touch, not overlap. Take the name of the place, small letters and hyphens. The ground of the game ends at x -6592 and 6416, z -5152 and 6750.
+ 1. pipeline/far/<place>.json: {"boxes": [[x0, z0, x1, z1], ...], "seen": []}, in m, x east and z south. Boxes of two places may touch, not overlap. Where others have built already, a box holds none of their houses (one of 5 m round each single one that is left will do); "ground": boxes too, but for hedges and paving, if those are to reach further. Take the name of the place, small letters and hyphens. The ground of the game ends at x -6592 and 6416, z -5152 and 6750.
  2. pipeline/western_villas.py RAW_DIR public/data <place>        writes pipeline/far/<place>-houses.json. "No survey": see MÖLNDAL below.
  3. pipeline/garage_fronts.py RAW_DIR public/data <place>         the wall of each garage that has the gate, `way`: off the paved ground in the photo. Again after every run of 2, whose list comes without it.
  4. pipeline/far_houses.py RAW_DIR public/data lists              puts the lists into public/data/far-houses.json. What is no longer in a list goes.
@@ -236,7 +236,7 @@ def places():
     for path in sorted(PLACES.glob("*.json")):
         if not path.stem.endswith("-houses"):
             place = json.loads(path.read_text())
-            if unknown := place.keys() - {"boxes", "seen", "cut", "year", "about"}:
+            if unknown := place.keys() - {"boxes", "seen", "cut", "year", "about", "ground"}:
                 raise SystemExit(f"{path.name}: nobody reads {', '.join(sorted(unknown))}")
             for x0, z0, x1, z1 in place["boxes"]:
                 if not (DRAWN[0] <= x0 < x1 <= DRAWN[2] and DRAWN[1] <= z0 < z1 <= DRAWN[3]):

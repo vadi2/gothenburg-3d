@@ -78,6 +78,7 @@ import * as hagenCoast from './hagen-coast.js';
 import * as pavelundWest from './pavelund-west.js';
 import * as onnered from './onnered.js';
 import * as westernVillas from './western-villas.js';
+import * as utbyWest from './utby-west.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
@@ -388,6 +389,7 @@ const DISTRICTS = [
   pavelundWest,
   onnered,
   westernVillas, // likewise, and before grimmeredAnnexes
+  utbyWest, // after westernVillas, which reads the roofs
   lokattsbacken, // likewise, and before grimmeredAnnexes
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
