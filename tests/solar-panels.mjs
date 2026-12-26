@@ -16,6 +16,7 @@ import { FLOORS as FLOORS_OTTERHALLAN } from '../src/buildings/districts/otterha
 import { FLOORS as FLOORS_MORS_BACKE } from '../src/buildings/districts/mors-backe.js';
 import { FLOORS as FLOORS_GODHEMS_BACKE } from '../src/buildings/districts/godhems-backe.js';
 import { FLOORS as FLOORS_BORGEN } from '../src/buildings/districts/borgen.js';
+import { FLOORS as FLOORS_MAJNABBE } from '../src/buildings/districts/majnabbe.js';
 import { FLOORS as FLOORS_MASTHUGGET } from '../src/buildings/districts/masthugget-heights.js';
 import FLOORS_MOLNDAL from '../src/buildings/districts/floors-molndal.js';
 import FLOORS_GULDHEDEN from '../src/buildings/districts/floors-guldheden.js';
@@ -62,6 +63,7 @@ import { FLOORS as FLOORS_BACKA, PANELS as BACKA } from '../src/buildings/distri
 import { FLOORS as FLOORS_SAGEN, PANELS as SAGEN } from '../src/buildings/districts/sagengatan.js';
 import { FLOORS as FLOORS_TOP } from '../src/buildings/districts/backa-top.js';
 import { PANELS as NYA_VARVET } from '../src/buildings/districts/nya-varvet.js';
+import { PANELS as SKALLTORP } from '../src/buildings/districts/skalltorp.js';
 import { PANELS as HAGEN_EDGE } from '../src/buildings/districts/hagen-edge.js';
 import { PANELS as PAVELUND } from '../src/buildings/districts/pavelund.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
@@ -70,7 +72,7 @@ const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA
 const FLOORS = [...FLOORS_HOSPITAL,
   ...FLOORS_NORTH, ...FLOORS_TUVE, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL, ...FLOORS_HARASGATAN];
 
-PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE); // west and south of Grimmered
+PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE, ...SKALLTORP); // west and south of Grimmered
 
 PANELS.push(...TUVE_WEST); // the west of Tuve (T60)
 
@@ -113,6 +115,7 @@ PANELS.push(...BRUNNSBO, ...BRACKE);
 FLOORS.push(...FLOORS_KARRALUND, ...TORP_FLOORS);
 FLOORS.push(...FLOORS_MORS_BACKE); // Mors Backe (T39)
 FLOORS.push(...FLOORS_BORGEN); // Borgen (T39)
+FLOORS.push(...FLOORS_MAJNABBE); // Majnabbe's terminal, Paradisgatan (T39)
 FLOORS.push(...FLOORS_MASTHUGGET); // houses too high or too low, by the survey (T39)
 FLOORS.push(...FLOORS_GODHEMS_BACKE); // Godhems Backe (T39)
 FLOORS.push(...FLOORS_SKAR_NORTH, ...FLOORS_KRISTINEDAL); // Skår north of z 1700, Kristinedal (T64)

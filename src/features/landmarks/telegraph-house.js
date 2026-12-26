@@ -123,7 +123,7 @@ function build(p, f, drop) {
 
   // The tower over Kungsgatan, stone with slits and a clock, and the brick shaft with the mast behind it.
   f.walls(TOWER, Y(32.6), Y(43), CUT); f.band(TOWER, Y(32.9), Y(36.2), 0.22, CUT);
-  for (const [x, z, nx, nz] of [[-9.8, 0, 0, -1], [-5, 4.6, 1, 0], [-14.6, 4.6, -1, 0]]) for (const u of [-0.55, 0, 0.55]) f.window(x + nz * u, z - nx * u, nx, nz, Y(38), 0.3, 3.4, { fw: 0, bars: [0, 0], glass: LOGGIA, depth: 0.35, door: false });
+  for (const [x, z, nx, nz] of [[-9.8, 0, 0, -1], [-5, 4.6, 1, 0], [-14.6, 4.6, -1, 0]]) for (const u of [-0.55, 0, 0.55]) f.window(x + nz * u, z - nx * u, nx, nz, Y(38), 0.3, 3.4, { fw: 0.04, bars: [0, 0], glass: LOGGIA, depth: 0.25, door: false });
   f.clock(-9.8, -0.24, 0, -1, Y(35.3), 0.95); f.block(-9.8, 0, 0, -1, 2.6, Y(37.2), Y(37.6), 0.5, CUT);
   f.band(TOWER, Y(42.9), Y(43.5), 0.3, COPPER);
   { const r = p.grow(TOWER, 0.42), c = [-9.8, 4.6]; r.forEach((a, i) => tri(TILE, v(a, 43.5), v(r[(i + 1) % 4], 43.5), v(c, 47.9))); p.box(1.5, 1.5, 1.5, COPPER, c[0], Y(47.6), c[1]); p.box(1.8, 0.2, 1.8, DARKCOPPER, c[0], Y(48.4), c[1]); }
@@ -176,5 +176,5 @@ function build(p, f, drop) {
   for (const z of [0.55, 7.55]) p.box(3.3, Y(9.5) - foot, 0.45, GRANITE, 1.65, (Y(9.5) + foot) / 2, z);
 }
 
-export default [{ name: 'Telegraph house', at: [-339.9, 471.3], also: [[-368.6, 447.3], [-380.7, 470.4]], origin: [-342.2, 430.4], heading: 15.86, sea: SEA - 0.15, fine: true,
+export default [{ name: 'Telegraph house', at: [-339.9, 471.3], also: [[-368.6, 447.3], [-380.7, 470.4]], origin: [-340.3, 432.5], heading: 15.86, sea: SEA - 0.15,
   solids: [rect(-7.5, 0, -3.2, 0), rect(0, 3.3, 0.3, 7.8)], build }];

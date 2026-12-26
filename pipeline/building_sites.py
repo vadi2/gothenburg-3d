@@ -9,7 +9,7 @@ metres wide are evened out: they are machines, huts, cars and heaps. Asphalt tha
 Asphalt is told only where it is new, dark and wide.
 Goes into landuse.json as "bare", marked "yard": 4 for reddish and 5 for grey stone, and as "grass" and "asphalt", marked 4; by these marks the next run finds and replaces it, on the sites only.
 Blasted rock (ROCK, outlined by eye on that photo) is left out of the stone and goes into rocks.json, marked "site", where terrain.js draws it. Run this after build_rocks.py and crowns.py.
-Hillsides keep the rock and grass that terrain.js draws. Not in the districts of Team B (CLAUDE.md, "Two teams").
+Hillsides keep the rock and grass that terrain.js draws. Not in the districts of Team B (docs/team-b.md, "Who has which ground").
 """
 import json, pathlib, re, sys
 
