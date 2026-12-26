@@ -1,5 +1,5 @@
 // The works south of Högsbo, x -1900 to -1000, z 5168 to 5900 (T61): what the colours of the photo do not say. Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south; format as in ../far.js.
-// The houses are in pipeline/far/hogsbo-works.json, the asphalt and the parked cars in hogsbo-works-ground.js, which pipeline/far_ground.py writes.
+// The houses are in pipeline/far/hogsbo-works.json, the asphalt and the parked cars in hogsbo-works-ground.js, which pipeline/works_ground.py writes.
 import { container } from '../stacks.js';
 
 export const BUILT = [[-1900, 5168, -1000, 5900]];

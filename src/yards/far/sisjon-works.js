@@ -1,5 +1,5 @@
 // The works at Sisjön (T61), traced on the city's aerial photo of 2025 (CC0); format as in ../far.js.
-// The houses are in pipeline/far/sisjon-works.json, the asphalt and the parked cars in sisjon-works-ground.js, which pipeline/far_ground.py writes.
+// The houses are in pipeline/far/sisjon-works.json, the asphalt and the parked cars in sisjon-works-ground.js, which pipeline/works_ground.py writes.
 import { container, trailer } from '../stacks.js';
 
 export const BUILT = [[-1960, 5900, -1000, 6500], [-1690, 6500, -1000, 6750]];

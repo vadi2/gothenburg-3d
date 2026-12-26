@@ -3,6 +3,7 @@
 // street has no mapped lamp nearby and a house on both sides to hold a wire, one is hung over the middle too.
 // Wide streets with trams have no such wires; there the lamps sit on the poles that hold the tram wires.
 // Placed in slices after `ready`, once furniture.js knows where the mapped lamps are and catenary.js where its poles are.
+import { farTracks } from './trams/beyond.js';
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { isHighway, isRamp, roadWidth } from '../core/road-width.js';
@@ -32,11 +33,11 @@ export default {
   name: 'hung-lamps',
   order: 46,
   async init(ctx) {
-    const { segments } = await ctx.load('roads');
+    const { segments } = await ctx.load('roads'), tracks = await farTracks(ctx);
     const taken = new Grid(APART), queue = [
       { ready: () => ctx.lampHeads, run: () => hang(ctx, segments, taken) },
       { ready: () => ctx.posts.some((p) => p.kind === 'mast'), run: () => onPoles(ctx, taken) }, // never, if the wires are switched off
-      { ready: () => ctx.trees, run: () => atKerbs(ctx, segments, taken) },
+      { ready: () => ctx.trees, run: () => atKerbs(ctx, segments, tracks, taken) },
     ];
     // Bike racks wait for the lamps at the kerb, to keep clear of them: street-details.js. Without wires these never come.
     const only = new URLSearchParams(location.search).get('only')?.split(',');
@@ -124,11 +125,10 @@ function* mount(ctx, lamps, name, geo) {
 export const armLamps = (ctx, lamps, name) => mount(ctx, lamps.map((l) => ({ ...l, up: HEAD })), name, armGeo(ctx.THREE));
 
 /** On posts of their own at the kerb of a street that is still dark: the open data has lost its lamps. */
-function* atKerbs(ctx, segments, taken) {
+function* atKerbs(ctx, segments, tracks, taken) {
   const rails = new Grid(8), lamps = [];
   let tries = 0;
-  for (const s of segments) {
-    if (s.t !== 'rail' || s.tu) continue;
+  for (const s of [...segments.filter((s) => s.t === 'rail' && !s.tu), ...tracks]) {
     const p = flatToXZArray(s.p);
     for (let i = 0; i + 3 < p.length; i += 2) {
       const n = Math.ceil(Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 2) || 1;
