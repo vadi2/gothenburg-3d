@@ -279,6 +279,7 @@ import * as lackarebackRest from './lackareback-rest.js';
 import * as delsjon from './delsjon.js';
 import * as bosgarden from './bosgarden.js';
 import * as stensjon from './stensjon.js';
+import * as eklanda from './eklanda.js';
 import * as enerbacken from './enerbacken.js';
 import * as kristinedal from './kristinedal.js';
 import * as easternWoods from './eastern-woods.js';
@@ -526,6 +527,7 @@ const DISTRICTS = [
   delsjon,
   bosgarden,
   stensjon,
+  eklanda,
   enerbacken,
   kristinedal,
   easternWoods,
