@@ -54,7 +54,7 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
     streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in USUAL and not s.get("tu")])
     if not any("ln" in s for s in segs):  # street_middles.py has read them already, before it moved the streets away from their ways
         lanes(segs, ways)
-    done, widths = collections.Counter(), {}
+    done, widths, tight = collections.Counter(), {}, {}  # tight: those between two kerbs that leave their lanes less than is usual
     for k, s in enumerate(segs):
         if not ordinary(s):
             continue
@@ -70,7 +70,7 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
                     side.append(d)
             if a and b:
                 whole.append(a + b)
-            elif a or b:
+            elif (a or b) and edges.beside(m, 1 if a else -1, REACH, sure=True) == (a or b):
                 outer.append(2 * (a or b))
         found, enough = whole, SHARE * len(at)
         if s.get("ow") and len(whole) < enough:
@@ -84,7 +84,11 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
         w = found[int(len(found) * 0.4)]
         if s["c"] == "residential" and not s.get("ow") and not s.get("no") and found[int(len(found) * 0.6)] < VILLA:
             low, w = VILLA_LANE, found[len(found) // 2]
-        if not low * 0.9 <= w <= high * 1.15 or s.get("ow") and w < s.get("ln", 0) * LEAST:
+        if not low * 0.9 <= w <= high * 1.15:
+            continue
+        if s.get("ow") and w < s.get("ln", 0) * LEAST:
+            if len(whole) > len(at) / 2:
+                tight[k] = w
             continue
         widths[k] = max(low, min(high, w)), line.length
         done[s["c"]] += line.length / 1000
@@ -99,7 +103,7 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
                 todo.append(b)
     for k, s in enumerate(segs):
         if k not in widths and (ordinary(s) or bridge(s)) and s.get("ow") and "ln" in s:
-            widths[k] = min(USUAL[s["c"]], 1 + LANE * s["ln"]), line_of(s["p"], 0.1).length
+            widths[k] = min(USUAL[s["c"]], 1 + LANE * s["ln"], tight.get(k, 99)), line_of(s["p"], 0.1).length
             done["one-way, by its lanes"] += widths[k][1] / 1000
     for run in runs(segs, widths, ends):
         w = sum(widths[k][0] * widths[k][1] for k in run) / sum(widths[k][1] for k in run)
@@ -115,23 +119,34 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
     return done
 
 
+class Kerbs:
+    """The edges of carriageways in the survey. A line without a code is one of them unless another line lies before it."""
+
+    def __init__(self, kerbs):
+        self.sure, self.unknown, self.others = (Lines([line_of(g) for code, _, g in kerbs if str(code).startswith(codes)]) for codes in (EDGE, NO_CODE, OTHERS))
+
+    def beside(self, mark, side, reach):
+        unknown, other = self.unknown.beside(mark, side, reach), self.others.beside(mark, side, reach)
+        if unknown and other and other < unknown - ON_EDGE:
+            unknown = None
+        return min((d for d in (self.sure.beside(mark, side, reach), unknown) if d), default=None)
+
+
 class Edges:
     """The edges of carriageways: kerbs, and rows of parking bays."""
 
     def __init__(self, kerbs, bays):
-        self.kerbs, self.unknown, self.others = (Lines([line_of(g) for code, _, g in kerbs if str(code).startswith(codes)]) for codes in (EDGE, NO_CODE, OTHERS))
+        self.kerbs = Kerbs(kerbs)
         self.bays = [Polygon(front(row)) for row in bays]
         self.tree = STRtree(self.bays)
 
-    def beside(self, mark, side, reach):
+    def beside(self, mark, side, reach, sure=False):
         """How far away the edge is on that side, or None. A row drawn across the middle of the street itself tells nothing: the game moves it."""
         x, y, nx, ny = mark
         ray, start = LineString([(x, y), (x + nx * side * reach, y + ny * side * reach)]), Point(x, y)
         away = [self.bays[i].distance(start) and self.bays[i].boundary.intersection(ray).distance(start) for i in self.tree.query(ray, predicate="intersects")]
-        unknown, other = self.unknown.beside(mark, side, reach), self.others.beside(mark, side, reach)
-        if unknown and other and other < unknown - ON_EDGE:
-            unknown = None
-        return min((d for d in (self.kerbs.beside(mark, side, reach), unknown, *away) if d), default=None)
+        kerbs = self.kerbs.sure if sure else self.kerbs
+        return min((d for d in (kerbs.beside(mark, side, reach), *away) if d), default=None)
 
 
 def lanes(segs, ways):
