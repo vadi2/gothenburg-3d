@@ -10,8 +10,6 @@ const NOT_RIDEABLE = new Set(['steps', 'motorway', 'trunk']);
 const NEAR = 1.1;        // a wall closer than this to a centreline would stop the bike on the street
 const NEAR_R = 1;        // ... so the bike may use this much on both sides of the centreline
 const MIN_DEPTH = 0.6;   // shallower overlaps are sloppy outlines, not gateways
-const DRIVE = 2.5;       // m: a street that ends no deeper than this in a house ends at its door
-const GARAGES = new Set(['garage', 'garages']); // in these at any depth
 const ON_WALL = 0.15;    // m: the map gives streets and walls to a decimetre, so a point on a wall may lie this far from it
 const MOUTH = 0.6;       // m: ... and where another street goes on from its end, that one leads out
 const CELL = 25;
@@ -97,41 +95,29 @@ export function findPassages(buildings, segments) {
       if (last !== i - 2) run = null; // the edges between were clear of the building
       last = i;
       let inside = false;
-      const at = near.length; // where this edge goes in near
       for (let q = 0; q < cuts.length - 1; q++) {
         const t0 = cuts[q], t1 = cuts[q + 1], tm = (t0 + t1) / 2;
         if (t1 - t0 < 1e-9) continue;
         if (!solidAt(ax + (bx - ax) * tm, az + (bz - az) * tm, rs)) { run = null; continue; }
         inside = true;
-        if (!run) runs.push(run = { p: [ax + (bx - ax) * t0, az + (bz - az) * t0], r, h: r < 1.6 ? 3 : 3.8, open0: t0 > 0, open1: false, on: [] });
+        if (!run) runs.push(run = { p: [ax + (bx - ax) * t0, az + (bz - az) * t0], r, h: r < 1.6 ? 3 : 3.8, open0: t0 > 0, open1: false });
         run.p.push(ax + (bx - ax) * t1, az + (bz - az) * t1);
         run.open1 = t1 < 1;
-        run.on.push([at, t0, t1]);
       }
       if (close || inside) near.push([ax, az, bx, bz]);
     }
     if (!near.length) return;
-    const deep = runs.filter((q) => depth(q.p, rs) >= MIN_DEPTH);
+    const gates = runs.filter((q) => depth(q.p, rs) >= MIN_DEPTH);
     const { length } = p, on0 = goesOn.has(dot(p, 0)), on1 = goesOn.has(dot(p, length - 2)); // does another street go on from its ends?
-    for (const g of deep) { // a street with a point right on the wall has no crossing to find there
+    for (const g of gates) { // a street with a point right on the wall has no crossing to find there
       const same = (i, k) => Math.abs(g.p[i] * 10 - p[k]) < 0.6 && Math.abs(g.p[i + 1] * 10 + p[k + 1]) < 0.6, n = g.p.length;
       g.open0 ||= toWall(g.p[0], g.p[1], rs) < (on0 && same(0, 0) ? MOUTH : ON_WALL);
       g.open1 ||= toWall(g.p[n - 2], g.p[n - 1], rs) < (on1 && same(n - 2, length - 2) ? MOUTH : ON_WALL);
     }
-    const blind = (q) => (!q.open0 && !on0) || (!q.open1 && !on1);
-    const gates = deep.filter((q) => !blind(q) || (!GARAGES.has(buildings[bi].c) && long(q.p) >= DRIVE));
     const rr = gates.length ? r : NEAR_R;
     let e = byBuilding.get(buildings[bi]);
     if (!e) byBuilding.set(buildings[bi], (e = { pieces: [], runs: [] }));
-    const shut = deep.filter((q) => !gates.includes(q)).flatMap((q) => q.on); // no gateway there: the bike stops at the wall
-    near.forEach(([ax, az, bx, bz], k) => {
-      const l = Math.hypot(bx - ax, bz - az), end = (NEAR_R + 0.1) / l, dm = (v) => Math.round(v * 10) / 10; // packPassages keeps whole dm
-      let from = 0;
-      const piece = (t0, t1) => { if (t1 > t0) e.pieces.push(dm(ax + (bx - ax) * t0), dm(az + (bz - az) * t0), dm(ax + (bx - ax) * t1), dm(az + (bz - az) * t1), rr * rr); };
-      for (const [, t0, t1] of shut.filter((q) => q[0] === k)) { piece(from, t0 - end); from = t1 + end; }
-      piece(from, 1);
-    });
-    for (const q of deep) delete q.on;
+    for (const q of near) e.pieces.push(q[0], q[1], q[2], q[3], rr * rr);
     e.runs.push(...gates);
   }
 }
@@ -141,13 +127,6 @@ export function solidAt(x, z, rs) {
   if (!pointInRing(x, z, rs[0])) return false;
   for (let i = 1; i < rs.length; i++) if (pointInRing(x, z, rs[i])) return false;
   return true;
-}
-
-/** The length of a line of x, z, ... */
-function long(p) {
-  let l = 0;
-  for (let i = 0; i + 3 < p.length; i += 2) l += Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]);
-  return l;
 }
 
 /** How far the deepest sampled point of a run is from any wall. */

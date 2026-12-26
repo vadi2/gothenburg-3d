@@ -134,12 +134,7 @@ SEEN = [
     {"ends": [(2390.2, 3211.4), (2288.2, 3237.9)], "line": [(2390.7, 3215.3), (2358.0, 3223.9), (2350.0, 3221.9), (2288.2, 3237.9)]},
     {"ends": [(2427.2, 3211.4), (2390.7, 3215.3)], "split": (2423.3, 3200.7)},
     {"ends": [(2423.3, 3200.7), (2390.7, 3215.3)], "line": [(2425.0, 3206.3), (2390.7, 3215.3)]},
-    # drives and paths end at the door, not at the back wall inside
-    {"ends": [(1875.9, 3397.9), (1888.3, 3377.7)], "cut": True, "line": [(1879.0, 3392.8), (1888.3, 3377.7)]},
-    {"ends": [(1834.1, 3536.9), (1838.1, 3523.8)], "cut": True, "line": [(1835.5, 3532.2), (1838.1, 3523.8)]},
-    {"ends": [(3105.4, -821.8), (3122.1, -829.9)], "cut": True, "line": [(3112.4, -825.2), (3122.1, -829.9)]},
-    {"ends": [(-2408.7, -1222.2), (-2401.6, -1187.4)], "cut": True, "line": [(-2407.9, -1219.9), (-2406.7, -1216.1), (-2405.2, -1208.4), (-2401.6, -1187.4)]},
-    # and this one goes no farther than where the way round the house leaves it (a row of garages on the map, a block of flats on the photo)
+    # a path into a house goes no farther than where the way round the house leaves it (a row of garages on the map, a block of flats on the photo)
     {"ends": [(3046.0, -1551.1), (3195.0, -1620.6)], "cut": True,
      "line": [(3046.0, -1551.1), (3033.1, -1561.9), (3100.4, -1650.9), (3118.3, -1669.8), (3171.9, -1670.6), (3175.8, -1670.7), (3183.5, -1650.6)]},
 ]

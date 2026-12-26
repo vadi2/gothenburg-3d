@@ -3,8 +3,7 @@
 // and the traffic agree about the lanes. No browser, a second. Usage: node tests/street-widths.mjs
 import { driveAt, laneCount, linesOf, ROAD_WIDTH, roadWidth, wornLanes } from '../src/core/road-width.js';
 import { E6, STREETS } from '../src/core/beyond-edge.js';
-import { distSqToSegment, flatToXZArray } from '../src/core/geo.js';
-import { OPEN_CLASSES, solidAt } from '../src/core/passage-search.js';
+import { OPEN_CLASSES } from '../src/core/passage-search.js';
 import { paverStreet, stoneStreet } from '../src/core/street-stone.js';
 import { EXTENT } from '../src/ui/map/kinds.js';
 import { openCity, readLayer } from './lib/sense.mjs';
@@ -53,18 +52,9 @@ for (const [k, [a, b, more]] of ends) {
 check('square steps of more than 2 m in the kerb', steps.length <= STEPS, `${steps.length}, at most ${STEPS}: ${steps.join('; ')}`);
 
 const city = openCity({ buildings: readLayer('buildings').buildings, segments, water: readLayer('water').water }), hits = new Map();
-{ // Gateways (src/core/passage-search.js): 1,279 streets through houses on 26 December. Where a drive ends at a door the wall is shut, for the bike too.
+{ // Gateways (src/core/passage-search.js): 1,279 streets through houses on 26 December.
   const runs = [...city.passages.values()].flatMap((e) => e.runs), stilla = runs.filter(({ p }) => Math.hypot(p[0] + 2870, p[1] - 2535) < 15);
   check('streets through houses have gateways', runs.length >= 1200 && stilla.length > 0 && stilla.every((r) => r.open0 && r.open1), `${runs.length}, at least 1200; ${stilla.length} by Stilla gatan, open at both ends`);
-  const closed = [];
-  for (const [b, { pieces, runs: gates }] of city.passages) if (!gates.length) {
-    const rings = b.r.map(flatToXZArray), deep = (x, z) => solidAt(x, z, rings) && !rings.some((r) => r.some((_, i) => !(i % 2) && distSqToSegment(x, z, r[i], r[i + 1], r[(i + 2) % r.length], r[(i + 3) % r.length]) < 1));
-    for (let i = 0; i < pieces.length; i += 5) {
-      const [ax, az, bx, bz] = pieces.slice(i, i + 4), n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.3);
-      for (let k = 0; k <= n; k++) if (deep(ax + (bx - ax) * k / n, az + (bz - az) * k / n)) { closed.push(`${ax.toFixed(0)},${az.toFixed(0)}`); break; }
-    }
-  }
-  check('no way of more than 1 m in through the wall of a house without a gateway', !closed.length, closed.join('; '));
 }
 for (const s of [...streets, ...bays]) {
   if (s.br || s.lv || !(s.w / 10 > (ROAD_WIDTH[s.c] ?? 0))) continue;
