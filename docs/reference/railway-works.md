@@ -17,6 +17,14 @@ aerial photo of 2025 (Ortofoto, CC0). No photo from the street was found: **wall
 - **Two long houses with red walls** (-710,-2984 and -709,-3028), and a hall of 45 by 55 m with an office of brick round a court (-743,-3078).
 - **Along the railway:** halls of 3 to 8 m, and a double row of blue containers 47 m long (-603,-3012).
 
+## The works north of these, x -905 to -640, z -3562 to -3120
+Between the brook and the railway, on both sides of the street; read off the same photo and the city's survey of heights.
+- **The largest works** (-800,-3365) are eight halls under pale sheet that grew into each other, 6 to 10 m high, with coolers on the highest. Behind them a yard with trailers and containers.
+- **A long hall whose whole roof is solar panels**, 60 by 27 m (-751,-3509), in two fields with a path between them.
+- **By the crossing** a cream building under a hipped roof of sheet (-726,-3401). South of it two grey halls and two white ones stand in one row along the street, 240 m long.
+- **A dark hall** of 70 by 35 m (-772,-3210), and a white one with a grey roof and lawns (-741,-3155). Red containers stand in a long row by the rails (-655,-3215).
+- **By the brook** open gravel with cars, machines and containers.
+
 ## The villas of Skälltorp, x -505 to -250, z -3130 to -2712
 About 130 houses on the slope between the railway and the wooded hill, all read off the same photo; nothing here has been seen from the street.
 - **By the railway street:** a row of low garages of dark felt that open east onto their own lane, then five twin houses of two floors under low dark roofs (-519,-3096 to -491,-2988), seven single ones like them in lighter grey (-499,-3112 to -468,-2998), and two rows of one floor under grey sheet (-459,-2976; -486,-2965).
@@ -39,8 +47,8 @@ About 130 houses on the slope between the railway and the wooded hill, all read 
 
 ## How it is built
 `beyond_edge.py houses` for `railwayworks` and `brookworks`, then `split_blocks.py` (`pipeline/blocks/railway_works.py`), `beyond_edge.py roofs`, and `krokslatt_sheds.py` with `railway-works.json`: that adds the halls the map lacks and takes out 30 outlines that are
-vehicles, boats and containers. Looks: `src/buildings/districts/railway-works.js`. The villas: `skalltorp` in the same script, looks and roofs in `src/buildings/districts/skalltorp.js`; 38 garages, wings and back rooms that the map misses, from the city's survey: `pipeline/skalltorp-sheds.json`. North of z -3120: `skalltorpnorth`, `pipeline/blocks/skalltorp.py` and `pipeline/skalltorp-north-sheds.json`, `src/yards/skalltorp-play.js`. North of z -3288: `skalltorptop`, and `pipeline/skalltorp-top-sheds.json` with 41 garages, wings and sheds. Walls, fences and hedges: `plot_edges.py`, moved off the streets that `outskirts.js` draws, which lie up to 2 m beside the real ones. Yards: `pipeline/asphalt_yards.py`; bays: `pipeline/railway_works_bays.py`; goods and loose cars: `src/yards/railway-works.js`.
+vehicles, boats and containers. Looks: `src/buildings/districts/railway-works.js`. The villas: `skalltorp` in the same script, looks and roofs in `src/buildings/districts/skalltorp.js`; 38 garages, wings and back rooms that the map misses, from the city's survey: `pipeline/skalltorp-sheds.json`. North of z -3120: `skalltorpnorth`, `pipeline/blocks/skalltorp.py` and `pipeline/skalltorp-north-sheds.json`, `src/yards/skalltorp-play.js`. The works north of z -3120: `northworks`, `pipeline/blocks/railway_works_north.py`, `pipeline/railway-works-north.json`, `src/buildings/districts/railway-works-north.js` and `src/yards/railway-works-north.js`. North of z -3288: `skalltorptop`, and `pipeline/skalltorp-top-sheds.json` with 41 garages, wings and sheds. Walls, fences and hedges: `plot_edges.py`, moved off the streets that `outskirts.js` draws, which lie up to 2 m beside the real ones. Yards: `pipeline/asphalt_yards.py`; bays: `pipeline/railway_works_bays.py`; goods and loose cars: `src/yards/railway-works.js`.
 
 ## Left
 - The northern half of the football pitch (z -2742 to -2690) has the colour of a meadow: from 150 m beyond the old edge `outskirts.js` colours the ground.
-- Machines, boats, lorries and scrap in the yards. The works north of z -3130 and the houses north of z -3562 are still boxes: at z -3568 the height grid ends.
+- Machines, boats, lorries and scrap in the yards. The houses north of z -3562 are still boxes: at z -3568 the height grid ends.

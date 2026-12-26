@@ -1,5 +1,5 @@
 """Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T48, T51, T52, T54, T55, T56, T57, T61, T63, T64, T65, T66, T67, T68, T69, T70, T73, T74);
-those of gravel (T53, T64, T67) and cleared plots (T42) go to public/data/landuse.json.
+those of gravel (T53, T64, T65, T67) and cleared plots (T42) go to public/data/landuse.json.
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
 its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
@@ -73,6 +73,15 @@ YARDS = {
     "round the hall with the eight-sided entrance": [[(-700, -2777), (-640, -2796), (-607, -2805), (-601, -2793), (-590, -2745), (-583, -2740), (-577, -2712), (-576, -2696), (-600, -2696), (-640, -2684), (-657, -2690), (-662, -2723), (-676, -2723), (-684, -2736), (-696, -2758), (-701, -2766)]],
     "car dealer east of the railway": [[(-541, -2864), (-505, -2871), (-493, -2838), (-485, -2808), (-503, -2800), (-525, -2803), (-531, -2825)]],
     "beside the red-roofed stores east of the railway": [[(-612, -3120), (-575, -3120), (-573, -3085), (-586, -3080), (-602, -3092)]],
+    # and north of those, to where the grid of heights ends (T65)
+    "stores farther north, behind the northern hall": [[(-880, -3562), (-797, -3562), (-799, -3550), (-809, -3549), (-806, -3535), (-830, -3520), (-855, -3522), (-861, -3540), (-870, -3543)]],
+    "stores farther north, between the halls": [[(-846, -3503), (-824, -3508), (-816, -3485), (-792, -3491), (-783, -3488), (-781, -3480), (-820, -3470), (-836, -3467)]],
+    "stores farther north, by the side street": [[(-836, -3466), (-815, -3468), (-789, -3476), (-779, -3478), (-775, -3460), (-764, -3425), (-766, -3418), (-800, -3408), (-845, -3398), (-868, -3396), (-858, -3403), (-822, -3410), (-834, -3459)]],
+    "works farther north, between the street and the railway": [[(-782, -3562), (-771, -3562), (-768, -3548), (-745, -3552), (-738, -3549), (-733, -3530), (-726, -3500), (-722, -3480), (-714, -3450), (-712, -3442), (-727, -3436), (-755, -3431), (-758, -3441), (-771, -3492), (-777, -3515), (-785, -3540)]],
+    "works farther north, the lane by the railway": [[(-688, -3198), (-688, -3186), (-676, -3140), (-668, -3119.5), (-634, -3119.5), (-644, -3185), (-653, -3225), (-662, -3255), (-673, -3300), (-690, -3355), (-698, -3390), (-704, -3419), (-713, -3427), (-731, -3428), (-741, -3419), (-745, -3408), (-736, -3384), (-720, -3320), (-700, -3250)]],
+    "works farther north, the largest works to the dark hall": [[(-857, -3372), (-845, -3382), (-830, -3384), (-770, -3392), (-767, -3401), (-757, -3401), (-748, -3372), (-743, -3348), (-737, -3325), (-720, -3257), (-712, -3232), (-703, -3194), (-727, -3187), (-815, -3163), (-818, -3200), (-817, -3240), (-818, -3262), (-829, -3305), (-831, -3325), (-850, -3322), (-853, -3345)]],
+    "works farther north, round the southern hall": [[(-812, -3163), (-727, -3187), (-711, -3192), (-702, -3189), (-700, -3185), (-709, -3181), (-702, -3156), (-695, -3157), (-694, -3152), (-709, -3146), (-714, -3149), (-719, -3160), (-760, -3135), (-762, -3131), (-790, -3123), (-803, -3128), (-811, -3135)]],
+    "works farther north, the side street south of them": [[(-790, -3121), (-762, -3129), (-700, -3146), (-692, -3146), (-688, -3130), (-686, -3119.5), (-785, -3119.5)]],
     # among the villas of Skälltorp, east of those works (T65)
     "round the pale house by the street, Skälltorp": [[(-461, -2768), (-430, -2770), (-429, -2752), (-457, -2745)]],
     "behind it, Skälltorp": [[(-453, -2780), (-437, -2782), (-431, -2778), (-431, -2771), (-455, -2770)]],
@@ -847,6 +856,8 @@ YARDS |= {"Jättesten, before the row of garages": [[(-3665, -1229.8), (-3655.4,
 WALKS = [way for name in ("bosgarden", "bifrost") for way in json.loads(pathlib.Path(__file__).with_name(f"{name}-yards.json").read_text())["paths"]]
 # The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
+    "works by the brook, farthest north (T65)": [[(-905, -3562), (-880, -3562), (-872, -3543), (-890, -3525), (-905, -3527)]],
+    "works by the brook, behind the halls farther north (T65)": [[(-870, -3497), (-880, -3494), (-896, -3486), (-904, -3440), (-900, -3418), (-880, -3418), (-866, -3400), (-859, -3404), (-872, -3448), (-862, -3465)]],
     "sand yard of the preschool at Hagen (T69)": [[(-4989, 4063), (-4977, 4057), (-4970, 4067.5), (-4976, 4080), (-4983, 4082)]],
     # The stores under the old quarry on Gruvgatan, and the yard of the house by Lille-Jons damm (T62)
     **{f"Gruvgatan, gravel {i}": rings for i, rings in enumerate(json.loads(pathlib.Path(__file__).with_name("gruvgatan-yards.json").read_text())["gravel"], 1)},
