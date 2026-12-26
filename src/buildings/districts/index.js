@@ -78,6 +78,8 @@ import * as hagenCoast from './hagen-coast.js';
 import * as pavelundWest from './pavelund-west.js';
 import * as onnered from './onnered.js';
 import * as hokallaEast from './hokalla-east.js';
+import * as grimmeredAllotments from './grimmered-allotments.js';
+import * as grimmeredsBySheds from './grimmereds-by-sheds.js';
 import * as westernVillas from './western-villas.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
@@ -175,6 +177,7 @@ import * as aschebergsgatan from './aschebergsgatan.js';
 import * as viktoriagatan from './viktoriagatan.js';
 import * as vasaplatsen from './vasaplatsen.js';
 import * as kungshojd from './kungshojd.js';
+import * as otterhallan from './otterhallan.js';
 import * as foreningsgatan from './foreningsgatan.js';
 import * as fairHall from './fair-hall.js';
 import * as nackrosen from './nackrosen.js';
@@ -389,8 +392,9 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   onnered,
-  hokallaEast, // before the next, which takes all that are left
-  westernVillas, // likewise, and before grimmeredAnnexes
+  hokallaEast, // before westernVillas
+  grimmeredAllotments, // before westernVillas
+  westernVillas, // after grimmered, and before grimmeredAnnexes
   lokattsbacken, // likewise, and before grimmeredAnnexes
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
@@ -406,6 +410,7 @@ const DISTRICTS = [
   tuveNorth, // before grimmeredAnnexes, for the shape of its annexes, and before easternEstates
   easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
   hisingenWestSheds, // as well
+  grimmeredsBySheds, // before it
   grimmeredAnnexes,
   grimmeredSolar,
   grimmeredEstates,
@@ -465,7 +470,7 @@ const DISTRICTS = [
   kiosks, cityHuts,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, foreningsgatan, fairHall,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, foreningsgatan, fairHall,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
