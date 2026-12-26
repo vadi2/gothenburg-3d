@@ -5,12 +5,13 @@ import { hash01 } from '../../core/geo.js';
 
 const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT), SLAB = '#b9b6ae', PARAPET = 1.05, PANE = 1.35; // PANE: width of a bay in the shader's offices
 const WALL_WHITE = '#ece8df';
+const FRAME = 0.28; // m, the stone round a gateway, see gateSurround() in openings.js
 const WAY = 1.2; // m, the gap in a gallery's front where stairs end
 
 const DEEP = 1.5, BOX = 1.25, LOGGIA = 0.7, TOWER = 2.5, STRIP = 1.7, BACK = -5; // m before the wall: galleries, balcony boxes, loggias, stairs; width of the tower's strips; how far its lift house goes back over the roof
 
 /**
- * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres, seen from outside left to right; `ground(s)`: how high it lies at the part `s` of it; `doors`: the middles of its entrances, as parts of it. Each entry of `rows` is for the walls
+ * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres, seen from outside left to right; `ground(s)`: how high it lies at the part `s` of it; `doors`: the middles of its entrances, as parts of it; `gates`: its gateways, as wallOpenings() in passages.js gives them, with the height of their tops. Each entry of `rows` is for the walls
  * that face `to`, [east, north], if it has that, from `min` to `max` metres long and, with `near`, whose middle is within 6 m of this point [east, north]. Its `parts` go from `from` to `upto`,
  * parts of the length, or with `every` of a stretch of about so many metres that repeats. The bays with a door stay as they are on the ground floor.
  * `gallery`: colour of the fronts of open galleries on every floor above the ground, with uprights in `post` about every 6 metres, and brown doors, or with `doors: 0` without: long balconies.
@@ -28,7 +29,7 @@ const DEEP = 1.5, BOX = 1.25, LOGGIA = 0.7, TOWER = 2.5, STRIP = 1.7, BACK = -5;
  * `props`: colour of slanting pillars before the ground floor, one about every 6 metres.
  * `ground`: colour of the band over a ground floor of glass; bands and loggias may stand above it with `first: 1`.
  */
-export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, bays, doors: entrances, seed, col, cap, ground }) {
+export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, bays, doors: entrances, gates = [], seed, col, cap, ground }) {
   const nx = uy, ny = -ux, fh = eaves / floors, bw = L / Math.max(1, bays);
   let off = 0; // metres that everything is moved out, for the front of the tower
   const P = (u, y, o, a = 1, b = 1, l = 2, e = 9) => t.vert(ax + ux * u + nx * (o + off), base + y, -(ay + uy * u + ny * (o + off)), a, b, l, e);
@@ -54,16 +55,18 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
   const over = (a, b) => Math.max(...[a, (a + b) / 2, b].map((u) => ground(u / L)));
 
   const doors = entrances.map((s) => [s * L - bw / 2, s * L + bw / 2]).sort((p, q) => p[0] - q[0]);
-  /** Draws `skin(a, b, y0, y1)`, but not over the bays with a door on the ground floor. */
+  const arches = gates.map((o) => [o[0] * L - FRAME, o[1] * L + FRAME, o[3] - base + FRAME]);
+  /** Draws `skin(a, b, y0, y1)`, but not over the bays with a door on the ground floor, nor over a gateway and its frame. */
   const cover = (a, b, y0, y1, skin) => {
-    if (y0 < fh) {
+    const levels = [y0, ...[...new Set([fh, ...arches.map((w) => w[2])])].filter((y) => y > y0 && y < y1).sort((p, q) => p - q), y1];
+    for (let i = 0; i + 1 < levels.length; i++) {
+      const [low, high] = [levels[i], levels[i + 1]], holes = [...(low < fh ? doors : []), ...arches.filter((w) => low < w[2])].sort((p, q) => p[0] - q[0]);
       let u = a;
-      for (const [d0, d1] of doors) { if (d1 <= a || d0 >= b) continue; if (d0 > u) skin(u, d0, y0, Math.min(fh, y1)); u = d1; }
-      if (u < b) skin(u, b, y0, Math.min(fh, y1));
+      for (const [d0, d1] of holes) { if (d1 <= u || d0 >= b) continue; if (d0 > u) skin(u, d0, low, high); u = d1; }
+      if (u < b) skin(u, b, low, high);
     }
-    if (y1 > fh) skin(a, b, Math.max(fh, y0), y1);
   };
-  const free = (a, b, f) => f > 0 || !doors.some(([d0, d1]) => d1 > a && d0 < b);
+  const free = (a, b, f) => (f > 0 || !doors.some(([d0, d1]) => d1 > a && d0 < b)) && !arches.some(([w0, w1, top]) => w1 > a && w0 < b && f * fh + 0.9 < top); // 0.9: the sills
   const brick = (a, b, y0, y1, style = LAMELLA, high = eaves) => {
     t.setColor(col); t.setFac(style | (15 << 4), seed, floors, F_BRICK); t.setNormal(nx, 0, -ny);
     for (const [u, y] of [[a, y0], [b, y0], [b, y1], [a, y1]]) P(u, y, 0.012, u, y, L, high);
