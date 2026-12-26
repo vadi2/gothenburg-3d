@@ -72,3 +72,15 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
   The survey has eaves of one height all round, 45.5 to 48.1 m above the sea on the highest one, in three steps; the top storey throws a shadow of about 4 m on the lower roof, by which it is one storey higher.
 - **A guess:** the height of the lower part between the two towers of each pair, which the survey leaves out: four storeys, as high as the balconies beside it, which it has. Where doors and windows are, and the walls of the rows and the villas.
 - **Not there yet:** the beech hedges round the gardens of the boxes, the terraces on the towers' tops, the notches in the edge of Tigerstigen's top storeys, the yards between the blocks.
+
+## The villas west of Lokattsbacken, to x -5525 (T69)
+
+793 houses in place of the boxes north and west of the tram line, x -5525 to -5000, z 2900 to 4095 (`pipeline/western_villas.py`, `pipeline/hagen-far-west.json`, `src/buildings/districts/western-villas.js`): 382 villas, 26 homes in rows, 383 garages, sheds and wings, an office and a shop.
+
+- **Measured in the city's base map and height model:** outlines and eaves. The survey has no ridges.
+- **Read off the photo of 2025 by a program:** the colour of each roof, and its shape. The sun stands in the south-west, so two slopes of one roof differ in brightness where they meet: the program tries a ridge along the house, one across it, and hips. Of 301 villas farther east
+  that had been read by eye it gives 231 the same shape. All 382 were then looked at in the photo, and 113 of them corrected or confirmed by eye: mainly dark roofs so shallow that both slopes are equally bright, 46 of them called flat.
+- **Five rows of homes at x -5490 to -5395, z 3230 to 3400,** one storey high, each home a step behind the next and with a roof of its own colour. The survey has one outline for each row: the program cuts it at the walls between the homes. Of the last six homes of the western row
+  it has only corners: they are copies of the one north of them, set where their garages stand.
+- **A guess:** all walls. As many are white, cream, yellow, red and grey as among the villas of Grimmered that show theirs. Doors, windows and which way the garages open are guesses as well.
+- **Not there yet:** solar panels, dormers, hedges and fences, the lawns' beds; and the shops, halls and offices south-east of the tram line.
