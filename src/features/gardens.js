@@ -4,15 +4,18 @@
 import { Grid } from '../core/spatial.js';
 import { boardLook } from '../core/board-look.js';
 import { likeMesh } from '../core/warm-programs.js';
+import { waiting } from '../core/spare-time.js';
 import { slabs, tracks, gate, letterbox, table, trampoline, flagpole, toolShed, shedTrim, greenhouse, panes, collars, dryer } from '../yards/garden-models.js';
 import { leafMaterial, soil, greens, potatoes, beans, blooms, humps, AFAR, compost, barrel, border, roses, borderAfar } from '../yards/crop-models.js';
 import { CROPS } from '../yards/allotments.js';
 import { plotGround } from '../yards/plot-ground.js';
+import { placeFarAllotments } from '../yards/kortedala-allotments.js';
 import { PAINT } from '../yards/plot-models.js';
 
 const AREA = 120, SEEN = 900; // m: the ground of the allotments is one mesh for each square of this size, shown from this far
 const LEAVES = [...CROPS, 'border', 'roses']; // drawn with leaves of one face, and simpler from afar
 const STEP = 6, MAX_ABOVE = 160; // m
+const FAR_SOIL = 0.03; // m that the soil of plots beyond the city's terrain lies above the ground
 const GATE = [[-0.62, 0, -0.62, 0, 0.06], [0.62, 0, 0.62, 0, 0.06]]; // its posts; the leaf gives way
 const LUSH = [[1, 1, 1], [0.86, 0.9, 0.8], [1.08, 1.04, 0.9], [0.94, 1, 1]], CLOSE = 27; // m to which a bed has its single plants
 const bed = (shape, r) => [shape, CLOSE, 45, LUSH, [[-1.2, 0, 1.2, 0, r]]], afar = (kind) => [(T) => humps(T, AFAR[kind]), 120, 150, LUSH, null, CLOSE];
@@ -28,11 +31,11 @@ const SORTS = {
   flagpole: [flagpole, 420, 40, [[1, 1, 1]], [[0, 0, 0, 0, 0.12]]],
   shed: [toolShed, 190, 50, [[0.24, 0.035, 0.025], [0.24, 0.035, 0.025], [0.24, 0.035, 0.025], [0.34, 0.31, 0.25], [0.12, 0.13, 0.13], [0.42, 0.36, 0.2]], [[-0.6, 0, 0.6, 0, 0.8]]],
   trim: [shedTrim, 190, 50, [[1, 1, 1]]],
-  greenhouse: [greenhouse, 130, 20, [[1, 1, 1]], [[0, -0.5, 0, 0.5, 0.9]]],
-  panes: [panes, 160, 20, [[1, 1, 1]]],
+  greenhouse: [greenhouse, 130, 24, [[1, 1, 1]], [[0, -0.5, 0, 0.5, 0.9]]],
+  panes: [panes, 160, 24, [[1, 1, 1]]],
   collars: [collars, 90, 30, [[1, 1, 1]], [[-1.15, 0, 1.15, 0, 0.55]]],
   dryer: [dryer, 90, 30, [[1, 1, 1]], [[0, 0, 0, 0, 0.12]]],
-  soil: [soil, 100, 360, [[1, 1, 1], [0.85, 0.85, 0.85], [1.15, 1.1, 1.05]]],
+  soil: [soil, 100, 400, [[1, 1, 1], [0.85, 0.85, 0.85], [1.15, 1.1, 1.05]]],
   greens: bed(greens, 0.4), potatoes: bed(potatoes, 0.4), beans: bed(beans, 0.45), blooms: bed(blooms, 0.4),
   greensAfar: afar('greens'), potatoesAfar: afar('potatoes'), beansAfar: afar('beans'), bloomsAfar: afar('blooms'),
   bedding: [(T) => soil(T, 1.6, 0.64), 80, 160, [[1, 1, 1], [0.85, 0.85, 0.85]]],
@@ -60,7 +63,7 @@ export default {
 
     const groups = [], m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), nor = [0, 1, 0];
     function* prepare() {
-      const { gate: gates } = ctx.gardenThings;
+      const { gate: gates } = ctx.gardenThings, beyond = ctx.outskirtsBuilding !== undefined ? placeFarAllotments(ctx.gardenThings) : [];
       Object.assign(ctx.gardenThings, { gate: gates.filter((g) => !g.ajar), ajar: gates.filter((g) => g.ajar), trim: ctx.gardenThings.shed, panes: ctx.gardenThings.greenhouse, soil: [] });
       ctx.gardenThings.bedding = [...ctx.gardenThings.border, ...ctx.gardenThings.roses];
       const squares = new Map();
@@ -72,6 +75,18 @@ export default {
         Object.assign(mesh, { name: 'tree-beds', receiveShadow: true, visible: false });
         mesh.userData.noTile = true;
         ground.add(mesh); areas.push(mesh);
+        yield;
+      }
+      if (beyond.length) { // beyond the city's own terrain, once the hills there have come
+        while (ctx.outskirtsBuilding) { waiting(); yield; }
+        const { x, z } = beyond[0], high = terrain.drawnAt;
+        if (high) {
+          const y = high(x, z), mesh = new THREE.Mesh(yield* plotGround(THREE, beyond, (a, b) => high(a, b) + FAR_SOIL, x, y, z), earth);
+          mesh.position.set(x, y, z);
+          Object.assign(mesh, { name: 'tree-beds', receiveShadow: true, visible: false });
+          mesh.userData.noTile = true;
+          ground.add(mesh); areas.push(mesh);
+        }
         yield;
       }
       for (const k of CROPS) ctx.gardenThings.soil.push(...ctx.gardenThings[k]);
@@ -93,7 +108,13 @@ export default {
       }
       ctx.stats.gardens = Object.fromEntries(Object.entries(ctx.gardenThings).map(([k, v]) => [k, v.length]));
     }
+    /** The same beyond the city's own terrain, whose heights, slope and sunkAt end at its edge: on the ground as it is drawn there, what lies flat on the soil of its plot. */
+    function placeFar(it, flat) {
+      const s = Math.sin(it.rot), c = Math.cos(it.rot), high = terrain.drawnAt ?? ctx.heightAt, slope = (a, b) => (flat ? (high(it.x + a, it.z + b) - high(it.x - a, it.z - b)) / 2 : 0);
+      return Float32Array.from(m.makeBasis(X.set(c, slope(c, -s), -s), Y.set(0, 1, 0), Z.set(s, slope(s, c), c)).setPosition(it.x, high(it.x, it.z) + (flat ? FAR_SOIL + 0.012 : 0), it.z).elements);
+    }
     function placeOf(it, flat) { // flat: lies on the slope
+      if (it.far) return placeFar(it, flat);
       const s = Math.sin(it.rot), c = Math.cos(it.rot), sunk = ctx.sunkAt?.(it.x, it.z) ?? 0, y = ctx.heightAt(it.x, it.z) - (flat ? Math.max(sunk - 0.03, 0) : sunk), long = it.len ?? 1;
       let slope = () => 0;
       if (flat) { terrain.normalAt(it.x, it.z, nor, 0); slope = (a, b) => -(nor[0] * a + nor[2] * b) / nor[1]; }
