@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { FLOORS as FLOORS_HOSPITAL } from '../src/buildings/districts/south-of-the-hospital.js';
 import { PANELS as BRUNNSBO } from '../src/buildings/districts/brunnsbo.js';
 import FLOORS_NORTH from '../src/buildings/districts/floors-grimmered.js';
+import FLOORS_TUVE from '../src/buildings/districts/floors-tuve.js';
 import FLOORS_SOUTH from '../src/buildings/districts/floors-grimmered-south.js';
 import FLOORS_WEST from '../src/buildings/districts/floors-grimmered-west.js';
 import { FLOORS as FLOORS_HISINGEN, HEIGHTS } from '../src/buildings/districts/hisingen-floors.js';
@@ -57,6 +58,7 @@ import { PANELS as BRUNNSBO_NORTH } from '../src/buildings/districts/brunnsbo-no
 import { PANELS as TUVE_WEST } from '../src/buildings/districts/tuve-west.js';
 import { FLOORS as FLOORS_BACKA, PANELS as BACKA } from '../src/buildings/districts/backa.js';
 import { FLOORS as FLOORS_SAGEN, PANELS as SAGEN } from '../src/buildings/districts/sagengatan.js';
+import { FLOORS as FLOORS_TOP } from '../src/buildings/districts/backa-top.js';
 import { PANELS as NYA_VARVET } from '../src/buildings/districts/nya-varvet.js';
 import { PANELS as HAGEN_EDGE } from '../src/buildings/districts/hagen-edge.js';
 import { PANELS as PAVELUND } from '../src/buildings/districts/pavelund.js';
@@ -64,7 +66,7 @@ import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-vi
 
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
 const FLOORS = [...FLOORS_HOSPITAL,
-  ...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL, ...FLOORS_HARASGATAN];
+  ...FLOORS_NORTH, ...FLOORS_TUVE, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL, ...FLOORS_HARASGATAN];
 
 PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE); // west and south of Grimmered
 
@@ -73,7 +75,7 @@ PANELS.push(...TUVE_WEST); // the west of Tuve (T60)
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { LOOKS } = await import('../src/buildings/suburbs.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
 
-PANELS.push(...BRUNNSBO_HILLS, ...BRUNNSBO_NORTH, ...BACKA, ...SAGEN); FLOORS.push(DECK, ...FLOORS_BACKA, ...FLOORS_SAGEN); // north of Brunnsbo, and Backa (T72)
+PANELS.push(...BRUNNSBO_HILLS, ...BRUNNSBO_NORTH, ...BACKA, ...SAGEN); FLOORS.push(DECK, ...FLOORS_BACKA, ...FLOORS_SAGEN, ...FLOORS_TOP); // north of Brunnsbo, and Backa (T72)
 PANELS.push(...LONG_HOUSE); FLOORS.push(...FLOORS_SKAR); // Skår (T55)
 const EAVES = 0.6; // m
 let bad = 0;

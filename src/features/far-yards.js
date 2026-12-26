@@ -9,6 +9,7 @@ import { DEALER_ROWS } from '../yards/far-yards-dealer.js';
 import { SCHOOL_PLAY, SCHOOL_ROWS } from '../yards/far-yards-school.js';
 import { TYNNERED_DECKS, TYNNERED_PLAY, TYNNERED_ROWS } from '../yards/far-yards-tynnered.js';
 import { VARVET_ROWS } from '../yards/far-yards-nya-varvet.js';
+import { QUAY_ROWS } from '../yards/far-yards-nya-varvet-quays.js';
 import { HILL_GRAVEL } from '../yards/far-yards-flats-ground.js';
 import { HILL_DECKS, HILL_PLAY, HILL_ROWS } from '../yards/far-yards-hill.js';
 import { GRAVEL as BARRACKS_GRAVEL, KVIBERG_ROWS, WORKS_ROWS, WORKS_THINGS } from '../yards/kviberg-yards.js';
@@ -97,6 +98,7 @@ export default {
       for (const row of GROUND_ROWS) jobs.push([ground, row, on]);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const row of [...BAYS, ...UTBY_ROWS]) jobs.push([ground, row, on]); // after all of those above
+      for (const row of QUAY_ROWS) jobs.push([ground, row, () => true]); // their asphalt is in car-parks.json, not among the outlines here
       const listed = jobs.length;
       for (const row of far('ROWS')) jobs.push([ground, row, on]);
       far('DECKS').forEach(cover);
