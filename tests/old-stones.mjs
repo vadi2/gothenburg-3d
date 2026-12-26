@@ -55,8 +55,13 @@ for (let i = 0; i < tower.pos.length; i += 3) { // a bike meets a wall wherever 
   const [x, y, z] = tower.pos.subarray(i, i + 3), wx = TOWER.x + x * c + z * s, wz = TOWER.z - x * s + z * c;
   assert(path + y < heightAt(wx, wz) + 0.1 || stops(wx, wz), `nothing stops a bike at ${wx.toFixed(1)}, ${wz.toFixed(1)}`);
 }
+const points = (from, to) => Array.from({ length: (to - from) * 3 }, (_, i) => tower.pos.subarray(9 * from + 3 * i, 9 * from + 3 * i + 3));
 const rock = all.slice(0, 1040), leaning = all.slice(1040, 1043); // the pieces come in the order they are built
 assert(rock.every(([, n]) => n[1] > 0), 'the rock is inside out');
+const plate = all.slice(1040, 1053), heart = [0, 1, 2].map((k) => plate.reduce((sum, [m]) => sum + m[k], 0) / plate.length);
+assert(plate.every(([m, n]) => m.reduce((sum, v, k) => sum + (v - heart[k]) * n[k], 0) > 0), 'a side of the slab is inside out');
+const slabCorners = points(1040, 1053), foot = slabCorners.filter(([x]) => x < -2.7);
+assert(Math.min(...foot.map(([, y]) => y)) < -0.1, 'the slab ends above the ground');
 assert(leaning.every(([, n]) => n[1] > 0.4 && n[0] < -0.4), 'the slab does not look up to the path');
 for (const h of shrubs()) assert(room(h.x, h.z) > h.wide / 2, `a shrub hangs over a path at ${h.x.toFixed(1)}, ${h.z.toFixed(1)}: ${room(h.x, h.z).toFixed(2)} m`);
 for (const h of shrubs()) for (const t of [-0.25, 0.25]) assert(!pointInRing(h.x + Math.sin(h.rot) * h.len * t, h.z + Math.cos(h.rot) * h.len * t, outline), `a shrub stands inside the rock at ${h.x.toFixed(1)}, ${h.z.toFixed(1)}`);
