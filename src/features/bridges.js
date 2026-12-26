@@ -153,7 +153,7 @@ export default {
     for (const d of decks) if (isStone(d)) d.sides = sides; else if (isIron(d)) d.sides = ironSides; else if (isVasa(d)) d.sides = vasaSides; else if (isKampe(d)) d.sides = kampeSides; else if (isLattice(d)) d.sides = latticeSides;
     taperDecks(segments, decks);
     for (const g of list) if (g.lift) for (const d of g.decks) widenBikeDeck(d);
-    const cuts = besideRoads(decks.filter((d) => d.land && !d.rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway'));
+    const cuts = besideRoads(decks.filter((d) => d.land && !d.rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway'), inStreet);
     const ends = trackEnds(segments);
     for (const d of decks) if (d.rail && d.s.c === 'tram') d.rails = onTop(bendRails(d.pts, d.s, ends), d, deckAt);
     markCrossings(decks, deckAt);

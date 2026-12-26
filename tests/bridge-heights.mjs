@@ -7,6 +7,7 @@ import { isJetty, leans, openPlan, packPlan } from '../src/bridges/plan.js';
 import { crossesStreet, streetsBeside } from '../src/bridges/streets-beside.js';
 import { endWalls, isSolid, onGround, roomFor } from '../src/bridges/passages.js';
 import { CELL, overHoles } from '../src/bridges/holes.js';
+import { besideRoads } from '../src/bridges/beside-road.js';
 import { levelAsphalt } from '../src/bridges/level-asphalt.js';
 import { taperDecks } from '../src/bridges/tapers.js';
 import { tiltDecks } from '../src/bridges/tilt.js';
@@ -87,6 +88,12 @@ for (const uppers of [[2, 2], [1, 2]]) {
   const fixed = deck((x) => Math.max(6, 26 - x / 3), () => 5);
   levelAsphalt([high, fixed], () => true, (p) => p.x === 100);
   check('and where a street goes on from it', fixed.pts[20].y === 5 && fixed.pts[40].y > 6.4, `${fixed.pts[20].y.toFixed(2)} m there, ${fixed.pts[40].y.toFixed(2)} m further on`);
+}
+
+{ // A footway 4 m wide along x = 0 looks 3 m to each side, for gaps; a roadway 3 m wide runs across it and ends 2.5 m beyond its middle.
+  const at = (x, z, nx, nz) => ({ x, z, y: 0.4, nx, nz, tilt: 0, piece: {} });
+  const beyond = (street) => besideRoads([{ hw: 1.5, pts: [at(-9, 5, 0, 1), at(2.5, 5, 0, 1)] }], () => street)(at(0, 0, 1, 0), at(0, 10, 1, 0), 3, 2).flatMap((c) => c.free).filter(([r, l]) => r >= 2 || l <= -2).length;
+  check('nothing of a footway hangs over the street where a ramp across it ends; elsewhere it closes the gap', !beyond(true) && beyond(false) > 0, `${beyond(true)} parts over a street, ${beyond(false)} elsewhere`);
 }
 
 // ---------- The city.
