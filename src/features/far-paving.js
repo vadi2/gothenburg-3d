@@ -1,13 +1,14 @@
 // What is paved round the homes beyond the old edge: drives, lanes between rows, car parks, patios and paths, read off the city's survey and its photo from the air (pipeline/far_paving.py, public/data/far-paving.json).
 // In squares of CELL m, one mesh of asphalt and one of slabs each, which are drawn only from nearby. The streets of outskirts.js lie on top of it.
-import { pointInRing, ringBounds, triangulateRings } from '../core/geo.js';
+import { distSqToSegment, pointInRing, ringBounds, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { COURT, LIFT, cut } from './far-yards.js';
-import { streetMaterial } from './outskirts.js';
+import { linesOf, streetMaterial } from './outskirts.js';
 
 const CELL = 400, SEEN = 2200; // m
-const SLABS = ['#a19d94', '#aaa396', '#99948c']; // their colours, by lot
+const SLABS = ['#858179', '#8c867b', '#7d7972']; // their colours, by lot
 const CLEAR = 1.5; // m beside it without a tree
+const HEDGE = 0.5; // m from its middle
 const PATH = 1.2, AHEAD = 14, ASIDE = 9, OUT = 1.4, STEP = 0.5; // m: how wide a path to a door is, how long at most straight on and after a bend, how far before the door that bend is, and how fine it looks for its way
 
 /** The pieces of far-paving.json: { kind: 0 asphalt or 1 slabs, rings: [x, z, ...] in m, the first the outline and the others holes }. */
@@ -41,9 +42,14 @@ export default {
       group.name = 'far-paving';
       if (ctx.farHouses) {
         await until(() => ctx.farEntrances);
-        const mapped = pieces.length;
+        const mapped = pieces.length, hedges = new Grid(20);
+        for (const line of await ctx.load('far-hedges').then(linesOf, () => [])) for (let i = 1; i < line.length; i++) { // no path goes through one
+          const [[ax, az], [bx, bz]] = [line[i - 1], line[i]];
+          hedges.insert([ax, az, bx, bz], Math.min(ax, bx) - HEDGE, Math.min(az, bz) - HEDGE, Math.max(ax, bx) + HEDGE, Math.max(az, bz) + HEDGE);
+        }
+        const blocked = (x, z) => ctx.blockedAt(x, z) || hedges.at(x, z).some((s) => distSqToSegment(x, z, ...s) < HEDGE ** 2);
         for (let i = 0; i < ctx.farEntrances.length; i += 2) {
-          const ring = pathTo(ctx.farEntrances[i], ctx.farEntrances[i + 1], on, (x, z) => ctx.blockedAt(x, z));
+          const ring = pathTo(ctx.farEntrances[i], ctx.farEntrances[i + 1], on, blocked);
           if (ring) pieces.push({ kind: 1, rings: [ring] });
           if (i % 100 === 0) await pause();
         }
@@ -105,7 +111,7 @@ export function pathTo(x, z, on, blocked) {
 
 /** One geometry of all these pieces, on the ground as it is drawn. */
 function geometryOf(THREE, list, kind, high) {
-  const pos = [], colour = [], index = [], tones = SLABS.map((c) => new THREE.Color(c).toArray());
+  const pos = [], colour = [], index = [], tones = SLABS.map((c) => new THREE.Color(c).toArray().map((v) => Math.round(v * 255)));
   for (const rings of list) {
     const known = new Map(), tone = tones[Math.abs(Math.round(rings[0][0] * 7 + rings[0][1] * 13)) % tones.length]; // triangles share their corners
     for (const [x, , z] of cut(triangulateRings(rings.map((r) => Array.from(r, (v, i) => (i % 2 ? -v : v) * 10)), 0))) {
@@ -124,7 +130,7 @@ function geometryOf(THREE, list, kind, high) {
   g.setIndex(index);
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(up, 3, true));
-  if (kind) g.setAttribute('color', new THREE.Float32BufferAttribute(colour, 3)); else g.setAttribute('lane', new THREE.BufferAttribute(new Int8Array(n * 3), 3)); // no paint on it
+  if (kind) g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(colour), 3, true)); else g.setAttribute('lane', new THREE.BufferAttribute(new Int8Array(n * 3), 3)); // no paint on it
   g.computeBoundingSphere();
   return g;
 }

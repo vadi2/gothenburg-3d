@@ -1,0 +1,53 @@
+// What is paved beyond the old edge (public/data/far-paving.json) and the paths to the doors there: without a browser, in a few seconds.
+// Usage: node tests/far-paving.mjs
+import { readdirSync, readFileSync } from 'node:fs';
+import { createServer } from 'vite';
+
+globalThis.location = { search: '' };
+const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' });
+const { pathTo, piecesOf } = await vite.ssrLoadModule('/src/features/far-paving.js');
+const { pointInRing, ringBounds } = await import('../src/core/geo.js');
+const { Grid } = await import('../src/core/spatial.js');
+
+let bad = 0;
+const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
+const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
+const data = json('public/data/far-paving.json'), pieces = piecesOf(data), grid = new Grid(40);
+for (const { rings } of pieces) { const { minx, minz, maxx, maxz } = ringBounds(rings[0]); grid.insert(rings, minx, minz, maxx, maxz); }
+const on = (x, z) => grid.at(x, z).some(([ring, ...holes]) => pointInRing(x, z, ring) && !holes.some((h) => pointInRing(x, z, h)));
+
+const odd = pieces.filter(({ kind, rings }) => (kind !== 0 && kind !== 1) || !rings.length || rings.some((r) => r.length < 6 || r.length % 2 || !r.every(Number.isFinite)));
+check(!odd.length, `${pieces.length} pieces, each with a kind and closed outlines`);
+const wide = pieces.filter(({ rings }) => { const b = ringBounds(rings[0]); return b.maxx - b.minx > 101 || b.maxz - b.minz > 101; });
+check(!wide.length, `none is longer than the grid of 100 m that they are cut along (${wide.length})`);
+
+const FAR = 'pipeline/far/', lists = readdirSync(FAR).filter((f) => f.endsWith('-paving.json')).map((f) => json(FAR + f));
+const all = new Set(data.paving.map((p) => JSON.stringify(p)));
+check(lists.flat().length === data.paving.length && lists.flat().every((p) => all.has(JSON.stringify(p))), `far-paving.json has the pieces of all ${lists.length} places and no others: else far_paving.py ... lists`);
+
+const { buildings } = json('public/data/far-houses.json'), middle = (r) => { let x = 0, y = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; } return [x / r.length / 5, -y / r.length / 5]; };
+const flat = (r) => r.map((v, i) => (i % 2 ? -v : v) / 10);
+const under = buildings.filter((b) => { const [x, z] = middle(b.r[0]); return b.r.length === 1 && pointInRing(x, z, flat(b.r[0])) && on(x, z); });
+check(!under.length, `no house stands on it${under.slice(0, 9).map((b) => ` ${middle(b.r[0]).map(Math.round)}`)}`);
+// A garage with a gate has paving before it: half a metre before the wall that `way` looks through
+let gates = 0, paved = 0;
+for (const b of buildings) {
+  if (b.way === undefined) continue;
+  const r = flat(b.r[0]), a = b.way * Math.PI / 180, [nx, nz] = [Math.cos(a), -Math.sin(a)], [x, z] = middle(b.r[0]);
+  if (!grid.near(x, z, 60).length) continue; // a place without paving yet
+  let far = -Infinity;
+  for (let i = 0; i < r.length; i += 2) far = Math.max(far, (r[i] - x) * nx + (r[i + 1] - z) * nz);
+  gates++; paved += on(x + nx * (far + 0.8), z + nz * (far + 0.8));
+}
+check(gates > 1000 && paved > gates * 0.9, `${paved} of ${gates} garages have paving before the gate`);
+
+// The path to a door in the wall along x = 0, whose house lies west of it
+const wall = (x) => x < 0, street = (x) => x > 6, width = (r) => Math.hypot(r[0] - r.at(-2), r[1] - r.at(-1));
+const straight = pathTo(0, 0, street, wall);
+check(straight?.length === 8 && Math.abs(width(straight) - 1.2) < 0.01 && Math.max(...straight.filter((_, i) => i % 2 === 0)) > 6, 'a path goes straight on to the street');
+check(pathTo(0, 0, (x) => x > 30, wall) === null && pathTo(0, 0, (x) => x > 0.2, wall) === null, 'none where the street is far, or at the door');
+check(pathTo(0, 0, street, (x) => x < 0 || (x > 2.5 && x < 3.5)) === null, 'none through a hedge');
+const bent = pathTo(0, 0, (x, z) => z > 5, wall);
+check(bent?.length === 12 && bent.every(Number.isFinite) && Math.max(...bent.filter((_, i) => i % 2)) > 5, 'one with a bend to a drive at the side');
+await vite.close();
+if (bad) process.exitCode = 1;
