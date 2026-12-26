@@ -7,6 +7,9 @@ import { extruder } from '../buildings/extrude.js';
 
 const SOUTH = 5168; // z, m: the houses south of the height grid stand on the ground as it is drawn; those in the east were fitted to ctx.heightAt, with their yards
 
+/** The height on which these houses stand, once the ground is there: also for what stands on their roofs. */
+export const footing = (ctx, x, z) => (z > SOUTH ? ctx.terrain.surfaceAt : ctx.heightAt)(x, z);
+
 export default {
   name: 'eastern-estates',
   order: 12, // after the buildings, whose walls and roofs these share
@@ -30,10 +33,9 @@ export default {
       if (!ctx.terrain?.beyond) failed = new Set(houses);
       if (failed) throw new Error('no ground beyond the map');
       settleHeights({ stats: {} }, houses);
-      const ground = (x, z) => (z > SOUTH ? ctx.terrain.surfaceAt : ctx.heightAt)(x, z);
       const group = new ctx.THREE.Group();
       group.name = 'eastern-estates';
-      ctx.buildings.draw(group, extruder.build({ THREE: ctx.THREE, heightAt: ground }, houses, new Map()));
+      ctx.buildings.draw(group, extruder.build({ THREE: ctx.THREE, heightAt: (x, z) => footing(ctx, x, z) }, houses, new Map()));
       ctx.addCanopies?.(houses.filter((b) => b.open));
       await add(group);
       ctx.stats.easternEstates = houses.length;
