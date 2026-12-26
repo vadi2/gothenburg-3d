@@ -365,7 +365,7 @@ def main(raw, data, name):
 
     dump = lambda v: json.dumps(v, separators=(",", ":")).replace(".0,", ",").replace(".0]", "]")
     block = lambda key, items: f"export const {key} = [\n" + "".join(f"  {dump(v)},\n" for v in items) + "];\n"
-    text = f"// Written by pipeline/far_yards.py, not by hand: what lies between the houses of {name.capitalize()}, x east and z south in metres. Car parks, lanes, footpaths, playgrounds, {len(seen_rows)} rows of bays and {len(real)} hedges are OpenStreetMap's (ODbL){', much of the asphalt and the sand is read off the aerial photo' if 'works' in plan else ''}; drives, slabs, the other bays, play things and the other {len(kept)} hedges are made up.\n"
+    text = f"// Written by pipeline/far_yards.py, not by hand: what lies between the houses of {plan.get("about", name).split(":")[0]}, x east and z south in metres. Car parks, lanes, footpaths, playgrounds, {len(seen_rows)} rows of bays and {len(real)} hedges are OpenStreetMap's (ODbL){', much of the asphalt and the sand is read off the aerial photo' if 'works' in plan else ''}; drives, slabs, the other bays, play things and the other {len(kept)} hedges are made up.\n"
     text += f"export const BUILT = {dump(plan["boxes"])};\nexport const HEDGED = BUILT;\n"
     text += block("YARDS", rings(asphalt)) + block("GRAVEL", rings(gravel, 1)) + block("PAVED", [[SLABS, *r] for r in rings(slabs, 0.8)]) + block("COURTS", [[SAND, *r] for r in rings(sand)])
     text += block("ROWS", rows) + block("PLAY", things) + block("HEDGES", hedge)

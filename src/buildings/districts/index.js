@@ -353,7 +353,7 @@ import * as frolundaTorgEast from './frolunda-torg-east.js';
 import * as jarnbrottVillas from './jarnbrott-villas.js';
 // T61
 // T62
-import * as eklanda from './eklanda.js';
+import * as eklandaWest from './eklanda-west.js';
 import * as langeberg from './langeberg.js';
 // T63
 // T64
@@ -442,7 +442,7 @@ const DISTRICTS = [
   jarnbrottVillas,
   // T61
   // T62
-  eklanda, // before onnered, which takes every row beyond the map
+  eklandaWest, // before onnered, which takes every row beyond the map
   langeberg,
   // T63
   // T64

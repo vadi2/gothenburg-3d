@@ -20,7 +20,7 @@ Hage, Skog and Gård are described with pictures by their landlord, molndalsbost
 
 ## Guessed
 
-- Every height: an ordinary home of two storeys has its eaves at 5.7 m. The shadows in the photo agree (6 m on average over 93 houses; they run 27 degrees west of north and are 1.17 times as long as the house is high). Houses that throw a clearly longer or shorter one have a height of their own (`seen` in `pipeline/mapped/eklanda.json`).
+- Every height: an ordinary home of two storeys has its eaves at 5.7 m. The shadows in the photo agree (6 m on average over 93 houses; they run 27 degrees west of north and are 1.17 times as long as the house is high). Houses that throw a clearly longer or shorter one have a height of their own (`seen` in `pipeline/mapped/eklanda-west.json`).
 - The wall colours of all other streets, Eklanda Lund too: the same manner as the landlord's. No photo from the street was at hand.
 - Where doors are, and most hedges between the gardens: OpenStreetMap has hedges mostly between (-305,6150) and (-110,6273).
 

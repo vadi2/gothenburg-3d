@@ -3,7 +3,7 @@
 A NEW PLACE: as in western_villas.py, with two differences. Its settings stand in pipeline/mapped/<place>.json, {"boxes": [...], "seen": [...], "source": "overture", "year": 2021}, and step 2 is this script:
   python3 -I pipeline/far_without_survey.py RAW_DIR public/data <place>        writes pipeline/far/<place>-houses.json
 Then garage_fronts.py as there, far_yards.py for the ground between the houses, and far_houses.py last. far_yards.py writes src/yards/far/<place>.js anew each time. "seen" may have a fifth entry, metres from the ground to the eaves, and a line [x, z] alone leaves that house out.
-Which look each house gets is for a file of your own in src/buildings/districts/, before onnered in index.js, which takes every row: eklanda.js does it by streets.
+Which look each house gets is for a file of your own in src/buildings/districts/, before onnered in index.js, which takes every row: eklanda-west.js does it by streets.
 
 What is known and what is not: outlines are drawn off photos by people, about 0.5 m right. Homes in a row, which the map cuts one by one, are one house here, so that one ridge runs over all of them.
 Heights are guesses by the kind of house (EAVES), unless "seen" says better: they have `g`. With "shadows": 100 every house over 100 m2 whose shadow falls on open ground gets its eaves from that shadow, see shadow().
