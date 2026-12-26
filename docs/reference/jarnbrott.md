@@ -1,4 +1,4 @@
-# Järnbrott and the towers by Frölunda torg (x -3000 to -2000, z 5178 to 5765; the villas to z 6400)
+# Järnbrott and the towers by Frölunda torg (x -3000 to -2000, z 5178 to 6750)
 
 Read on 26 December for T60. Sources: the city's survey of the district's heritage, *Kulturmiljöunderlag Frölunda* (goteborg.se), the city's base map, height model and aerial photo of 2025 (CC0), OpenStreetMap (ODbL). Photos were only looked at. Places are x, z in metres.
 
@@ -24,9 +24,15 @@ Read on 26 December for T60. Sources: the city's survey of the district's herita
 | the church (-2566,5913) | 1964 | red brick | flat |
 | the home for treatment (-2564,6002) | 1967, up a steep slope | dark brown brick | low, tiles of concrete |
 | the villa Fridelund (-2465,6252) | a preschool since 1956 | wood | red, a gable to every side |
+| "Kommandobryggorna", Dragspelsgatan (sixteen, x -2990 to -2720, z 5762 to 6350) | 1961-62, wedges of twelve floors in an arc round car parks | silver, corrugated aluminium; balconies along the south-east and west, only windows to the north | two slopes of grey sheet from a ridge on the skew |
+| Käppen, Pianogatan (-2960 to -2870, z 5840 to 6300) | 1961-62, one bent slab of four floors, 600 m of it | pale | flat, dark felt, a hood over each stair |
+| three point blocks, Norra Dragspelsgatan (-2840,6000) | about 2008, eight floors | white | flat, white |
+| Västra Frölunda church (-2690,6495) | 1866, neo-Gothic, the tower to the west, about 40 m to the tip of its spire | granite | slate; the spire copper |
+| the parish hall (-2649,6454) | 1965, longer since the 1980s | dark red brick | flat, edged with copper |
+| Toftaåsen (x -2715 to -2600, z 6530 to 6640) | two floors round small yards open to the south | cream and pink render, red boards on the balconies | brown tiles, solar cells |
 
 **Measured:** outlines, eaves, car parks and their bays (which bays are full: the photo), the height of the tank and of "Tratten" (by their shadows).
 
-**Guesses:** which villa has which wall, the walls of the rows of 1951 to 1959; the walls of works, garages, the shops by the tram and the block under sedum; the glass and the gate of "Tratten"; which play thing stands where; most doors.
+**Guesses:** which villa has which wall, the walls of the rows of 1951 to 1959; the walls of works, garages, the shops by the tram and the block under sedum; the glass and the gate of "Tratten"; the walls of rows, offices, school and works round Radiovägen; which play thing stands where; what grows on which allotment; most doors.
 
 **Left out:** the building site at (-2285,5230). The photo of 2025 shows two unfinished houses there, and no open source says yet how they will look: gravel, the two floors of concrete and the huts until then.

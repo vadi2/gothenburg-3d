@@ -15,7 +15,7 @@ const { LOOKS, named } = nameLooks('tofta', [
     ...all(orange('#e6dcc0'), [[-2478, 6423.1], [-2496.5, 6441.4], [-2459.8, 6443.9], [-2493.8, 6472.9], [-2462.6, 6475.4]]),
     // The parish's hall of 1965: dark red brick, windows in long rectangles, a flat roof edged with copper
     ...all(flat('#74392f', '#586870', { brick: 1, plain: 1, noPlant: 1, cap: '#7fa392' }), [[-2649.3, 6453.8]]),
-    ...all(sheet('#b7b2a6', '#76807f', { pitch: 0.7, blind: 1 }), [[-2655.5, 6490.1]]), // the church's choir
+    ...all(sheet('#b7b2a6', '#76807f', { pitch: 0.7, blind: 1 }), [[-2665.5, 6490.1]]), // the church's choir
     ...all(sheet('#ddd8cc', '#a5514a'), [[-2383.4, 6441.4]]), ...all(low('#e0d6c0', '#c08a6a'), [[-2404.6, 6494.9]]), ...all(sheet('#b98d63', '#b2d0c0', { brick: 1, pitch: 0.12 }), [[-2337.3, 6452.3]])]),
   ...all(orange('#e6dcc0'), [[-2458.7, 6418.7]]),
   ...all(sheet('#c9ab72', '#dbe3e4', { brick: 1 }), [[-2258.7, 6472.4]]), ...all(flat('#b98d63', '#9fb8ae', { brick: 1, plain: 1, noPlant: 1 }), [[-2311.4, 6468]]),
