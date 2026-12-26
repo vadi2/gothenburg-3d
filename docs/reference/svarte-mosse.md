@@ -9,7 +9,7 @@ What is written about the area: the city's "PM Kulturmiljö Biskopsgården" of 8
 | Where (x, z) | What |
 | --- | --- |
 | Eight closed yards (-4520.7,-2343.5 to -4557.6,-1927) | 1957 and 1958; dark red brick, four floors all the way round, one low hipped roof of dark grey sheet, white balconies on every front to the south and the east, towards the yard or away from it; large green yards with trees and bare rock |
-| Water tower (-4726.8,-1778.8) | a drum about 27 m wide on twelve blue fins round a pale shaft; silvery sheet above, a rail and masts on the flat grey roof |
+| Water tower (-4728.3,-1781.9) | a drum about 27 m wide on twelve blue fins round a pale shaft; silvery sheet above, a rail and masts on the flat grey roof |
 | Solvädersbyn (-4640,-1700) | 58 rows of two or three homes, some four, upright boards in white, pale yellow and pale blue, white corners; steep roofs of brown tiles; for each home a small gable on both sides of the ridge, and a shed with a ridged roof in the garden by the lane |
 | Garages (-4677,-2474.7 and round it) | ridged roofs of grey sheet in the north; by the pond (-4790,-2130) of orange tiles |
 | Seven rows of two floors (-4587,-1553 and round it) | flat, blue-grey roofs with an edge of paler sheet |
