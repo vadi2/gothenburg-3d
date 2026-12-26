@@ -4,6 +4,8 @@ import { LAMELLA, WOOD, MODERN, PLAIN, F_BRICK, F_RAISED, DOOR_SHIFT, HOME } fro
 import { hash01 } from '../../core/geo.js';
 
 const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT), SLAB = '#b9b6ae', PARAPET = 1.05, PANE = 1.35; // PANE: width of a bay in the shader's offices
+const WALL_WHITE = '#ece8df';
+const WAY = 1.2; // m, the gap in a gallery's front where stairs end
 
 const DEEP = 1.5, BOX = 1.25, LOGGIA = 0.7, TOWER = 2.5, STRIP = 1.7, BACK = -5; // m before the wall: galleries, balcony boxes, loggias, stairs; width of the tower's strips; how far its lift house goes back over the roof
 
@@ -12,6 +14,9 @@ const DEEP = 1.5, BOX = 1.25, LOGGIA = 0.7, TOWER = 2.5, STRIP = 1.7, BACK = -5;
  * that face `to`, [east, north], if it has that, from `min` to `max` metres long and, with `near`, whose middle is within 6 m of this point [east, north]. Its `parts` go from `from` to `upto`,
  * parts of the length, or with `every` of a stretch of about so many metres that repeats. The bays with a door stay as they are on the ground floor.
  * `gallery`: colour of the fronts of open galleries on every floor above the ground, with uprights in `post` about every 6 metres, and brown doors, or with `doors: 0` without: long balconies.
+ * With `screen`, a colour, every other stretch between them has a screen before the ground floor, as high as a man's chest, but not by the stairs. `ways`: where winding stairs end at it, parts of the stretch: gaps in the fronts.
+ * `spiral`: winding stairs before a gallery, with a front of sheet in this colour that winds along and a round roof, one at each of `at`, parts of the stretch.
+ * `hood`: colour of round hoods on the eaves, half a barrel that runs back into a roof which rises `slope` per metre, 5.5 m wide, one at each of `at`, as over stairs.
  * `bands`: a band of windows on every floor in `frame`, without it none, about `every` metres long and `gap` from the ends of its stretch, on a wall in this colour or, where it is 1, the house's own brick, 2 its own dark boards;
  * `line`: a thin level line at each floor; `only`: just on these floors, counted from 0 at the ground, and nothing on the others.
  * `loggias`: colour of the fronts of `n` stacks of loggias side by side.
@@ -35,10 +40,15 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
   const level = (a, b, y, o, s, q = 0) => { t.setNormal(0, s, 0); const [c, d] = s > 0 ? [o, q] : [q, o]; P(a, y, c); P(b, y, c); P(b, y, d); P(a, y, d); t.quad(); };
   const post = (u, y0, y1, o) => { flat(u - 0.1, u + 0.1, y0, y1, o); side(u - 0.1, y0, y1, o, -1); side(u + 0.1, y0, y1, o, 1); };
   /** The floor and the front of a gallery or a box. */
-  const tray = (a, b, y, o, hex) => {
+  const tray = (a, b, y, o, hex, ways = []) => { // `ways`: the middles of gaps in its front, for stairs
     paint(SLAB); level(a, b, y - 0.2, o, -1); level(a, b, y, o, 1);
-    paint(hex, 0); flat(a, b, y - 0.2, y + PARAPET, o); side(a, y - 0.2, y + PARAPET, o, -1); side(b, y - 0.2, y + PARAPET, o, 1);
-    inside(a, b, y, y + PARAPET, o - 0.08); level(a, b, y + PARAPET, o, 1, o - 0.08);
+    paint(hex, 0); side(a, y - 0.2, y + PARAPET, o, -1); side(b, y - 0.2, y + PARAPET, o, 1);
+    const ends = [a, ...ways.flatMap((u) => [u - WAY / 2, u + WAY / 2]), b];
+    for (let i = 0; i < ends.length; i += 2) {
+      const [l, r] = [ends[i], ends[i + 1]];
+      if (i) flat(ends[i - 1], l, y - 0.2, y, o);
+      flat(l, r, y - 0.2, y + PARAPET, o); inside(l, r, y, y + PARAPET, o - 0.08); level(l, r, y + PARAPET, o, 1, o - 0.08);
+    }
   };
   const under = (a, b) => Math.min(...[a, (a + b) / 2, b].map((u) => ground(u / L))) - 0.3;
   const over = (a, b) => Math.max(...[a, (a + b) / 2, b].map((u) => ground(u / L)));
@@ -75,7 +85,7 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
 
   const KINDS = {
     gallery(p, a, b) {
-      const n = Math.max(1, Math.round((b - a) / 6)), step = (b - a) / n;
+      const n = Math.max(1, Math.round((b - a) / 6)), step = (b - a) / n, ways = p.ways?.map((m) => a + m * (b - a)).sort((u, v) => u - v) ?? [];
       for (let f = 1; f < floors; f++) {
         const y = f * fh;
         if (over(a, b) > y - 0.3) continue; // it would lie in the slope
@@ -83,9 +93,59 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
           paint('#6b4d3a');
           for (let i = Math.ceil(a / bw + 0.3); i * bw < b - 0.5; i += 2) flat(i * bw - 0.45, i * bw + 0.45, y + 0.02, y + 2.1, 0.03); // between two of the shader's windows
         }
-        tray(a, b, y, DEEP, p.gallery);
+        tray(a, b, y, DEEP, p.gallery, ways);
+      }
+      if (p.screen) {
+        paint(p.screen, 0);
+        for (let i = 0; i < n; i += 2) {
+          const l = a + i * step, r = l + step, y = over(l, r) + 1.3;
+          if (ways.some((u) => u > l - WAY && u < r + WAY)) continue; // one walks in there
+          flat(l, r, under(l, r), y, DEEP); inside(l, r, under(l, r), y, DEEP - 0.05); side(l, under(l, r), y, DEEP, -1); side(r, under(l, r), y, DEEP, 1);
+        }
       }
       if (p.post) { paint(p.post, 0); for (let i = 0; i <= n; i++) { const u = Math.min(b - 0.1, Math.max(a + 0.1, a + i * step)); post(u, under(u, u), eaves, DEEP + 0.1); } }
+    },
+    spiral(p, a, b) {
+      const N = 14, R = 1.35, O = DEEP + 0.55, LID = 1.75, turnsTo = (th) => [-Math.sin(th), -Math.cos(th)]; // begins at the wall, and is there again at every floor
+      for (const m of p.at) {
+        const cu = a + m * (b - a), foot = ground(cu / L), top = (floors - 1) * fh;
+        const spot = (th, r, y) => { const [s, c] = turnsTo(th); P(cu + r * s, y, O + r * c); };
+        const face = (th, way) => { const [s, c] = turnsTo(th); t.setNormal(way * (ux * s + nx * c), 0, -way * (uy * s + ny * c)); };
+        const ring = (th0, th1, r, y0, y1, h) => { face((th0 + th1) / 2, 1); spot(th0, r, y0); spot(th1, r, y1); spot(th1, r, y1 + h); spot(th0, r, y0 + h); t.quad(); };
+        paint(p.spiral, 0);
+        const turns = Math.max(1, floors - 1), y = (k) => foot + ((top - foot) * k) / (N * turns), open = (k) => k % N === 0 || k % N === N - 1; // where one steps on and off
+        for (let k = 0; k < N * turns; k++) {
+          const th0 = (k * 2 * Math.PI) / N, th1 = th0 + (2 * Math.PI) / N, y0 = y(k), y1 = y(k + 1);
+          if (!open(k)) {
+            ring(th0, th1, R, y0 - 0.25, y1 - 0.25, 0.25 + PARAPET);
+            face((th0 + th1) / 2, -1); spot(th1, R - 0.06, y1); spot(th0, R - 0.06, y0); spot(th0, R - 0.06, y0 + PARAPET); spot(th1, R - 0.06, y1 + PARAPET); t.quad();
+          }
+          t.setNormal(0, 1, 0); spot(th0, 0.08, y1); spot(th0, R, y1); spot(th1, R, y1); spot(th1, 0.08, y1); t.quad();
+          t.setNormal(0, -1, 0); spot(th1, 0.08, y1 - 0.2); spot(th1, R, y1 - 0.2); spot(th0, R, y0 - 0.2); spot(th0, 0.08, y0 - 0.2); t.quad();
+        }
+        for (let k = 0; k < 6; k++) ring((k * Math.PI) / 3, ((k + 1) * Math.PI) / 3, 0.1, foot - 0.3, foot - 0.3, eaves - foot + 0.4);
+        paint(SLAB);
+        for (let k = 0; k < N; k++) {
+          const th0 = (k * 2 * Math.PI) / N, th1 = th0 + (2 * Math.PI) / N, y0 = eaves + 0.05;
+          ring(th0, th1, LID, y0, y0, 0.22);
+          t.setNormal(0, 1, 0); spot(th0, 0, y0 + 0.3); spot(th0, LID, y0 + 0.22); spot(th1, LID, y0 + 0.22); spot(th1, 0, y0 + 0.3); t.quad();
+          t.setNormal(0, -1, 0); spot(th1, 0, y0); spot(th1, LID, y0); spot(th0, LID, y0); spot(th0, 0, y0); t.quad();
+        }
+      }
+    },
+    hood(p, a, b) {
+      const N = 10, R = 2.75, OUT = 0.5, at = (k) => [-Math.cos((k * Math.PI) / N) * R, Math.sin((k * Math.PI) / N) * R];
+      for (const m of p.at) {
+        const cu = a + m * (b - a), y = eaves - 0.3, spot = ([u, h], o) => P(cu + u, y + h, o), back = ([, h]) => -h / p.slope - 0.6;
+        paint(WALL_WHITE, 0); t.setNormal(nx, 0, -ny); // its front, a half round, in fans of two pieces each
+        for (let k = 0; k < N; k += 2) { spot([0, 0], OUT); spot(at(k + 2), OUT); spot(at(k + 1), OUT); spot(at(k), OUT); t.quad(); }
+        level(cu - R, cu + R, y, OUT, -1);
+        paint(p.hood, 0);
+        for (let k = 0; k < N; k++) {
+          const [l, r] = [at(k), at(k + 1)], [c, s] = [Math.cos(((k + 0.5) * Math.PI) / N), Math.sin(((k + 0.5) * Math.PI) / N)];
+          t.setNormal(-ux * c, s, uy * c); spot(l, OUT + 0.15); spot(r, OUT + 0.15); spot(r, back(r)); spot(l, back(l)); t.quad();
+        }
+      }
     },
     bands(p, a, b, first) {
       const n = Math.max(1, Math.round((b - a) / p.every)), step = (b - a) / n, gap = p.gap ?? 0.35;
