@@ -92,6 +92,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [overas.md](overas.md) | Överås and Bö: light walls and not one red wooden villa; Överåsgatan's very steep roofs, Smaragdödlan's yellow brick, Brödragatan's terraces under one low slope |
 | [brunnsbo.md](brunnsbo.md) | Brick blocks round yards with white balconies in pairs, slabs with half their south end in dark red sheet, dark brown row houses; the hall and the church at the square |
 | [hokalla-east.md](hokalla-east.md) | The hills east of the golf course at Hökälla: link houses of two leaning halves, villas, slabs of flats, and a sports ground with a field for American football |
+| [hokalla-hills.md](hokalla-hills.md) | S:t Jörgen's park: the old hospital's houses, the half-moon and the towers of flats, and the villas on the hills up to the edge of the map |
 | [railway-works.md](railway-works.md) | The works on both sides of the brook and along the railway north of Brunnsbo and Slätta Damm: long low stores under one slope, a yard of containers, a depot, red halls; the villas of Skälltorp east of them |
 | [karralund.md](karralund.md) | Brick slabs on Anders Zornsgatan and Iskällareliden, light render on Birkagatan, a new quarter of cream brick terraces and grey brick blocks; garden walls, fences and hedges are the surveyed ones |
 | [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | Yellow brick with black glazed bays under dark red sheet; Malmgården dark red-brown with one square tower; the museum's onion tower; the orange and blue station |
