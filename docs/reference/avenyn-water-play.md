@@ -1,4 +1,4 @@
-# The water play at the top of Avenyn
+# The water play at the top of Avenyn, and the channel in the rose garden
 
 ## Avenyn, between the carriageways just below Götaplatsen (722.6,1066.4)
 - **What it is.** The city calls it a *vattenspel*. Built when the lower part of Götaplatsen was done up in 2014 to 2017
@@ -14,3 +14,13 @@
 - **The jets.** Three rows 1.63 m apart. The outer two have five groups 3 m long, one every 5 m; the middle one four of 4 m, over the gaps. The photo shows five jets in an outer group.
   On the aerial photo of 2021 the light is yellow at both ends, then green, and blue in the middle. Not known: how high they rise (about a person's height on the photo by night).
 - **Shelters.** Two broad ones with brown roofs, one on each pavement; none on the island.
+
+## Trädgårdsföreningen, rose garden: the channel (566,83) to (594,65)
+- Between the round fountain by the director's villa and the shell fountain runs a lawn of 33 × 8.5 m without a single rose. In its middle a strip of water, 1.3 m wide with the two pale
+  lines of stone along it (aerial photo of 2025; under a white cover on that of 2021, taken in spring). OpenStreetMap has eight small fountains in it, 3.4 m apart.
+- Six clipped evergreens, about 1.5 m each way, stand on the long edges of the lawn, three on each side. In the game they stand up to a metre
+  further in: the map's benches are there.
+- OpenStreetMap also has a footpath along it. On the photos there is none, so `pipeline/rose_channel.py` takes it out.
+- No photo from the ground was found: the height of stone, water and jets is a guess.
+
+Nearby and still missing: the round garden at (664.7,233), with beds between six paths, a clipped hedge round them and a tall statue in a round bed. Whose statue it is was not found out.
