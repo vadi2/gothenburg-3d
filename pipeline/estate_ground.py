@@ -18,12 +18,14 @@ from garden_paving import PX, TILE, YEARS
 
 # m, x east and z south: x0, z0, x1, z1; no wider than the height grid
 PLACES = {"flatas": [(-2450, 4958, -1905, 5182), (-2268, 4845, -1905, 4958)],
-          "flatas-works": [(-1772, 4850, -1500, 5182), (-1812, 5000, -1772, 5182)]}
-LAID = {"flatas": ["kaveros.js"], "flatas-works": ["kaveros.js"]}
+          "flatas-works": [(-1772, 4850, -1500, 5182), (-1812, 5000, -1772, 5182)],
+          "fiolgatan-towers": [(-3000, 5262, -2868, 5600)]}
+LAID = {"flatas": ["kaveros.js"], "flatas-works": ["kaveros.js"], "fiolgatan-towers": ["frolunda-torg-east-ground.js", "positivgatan.js", "fiolgatan-towers.js"]}
 # Bare woods and what lies beyond a fence, which look the same from above: rings of [x, z]
 NOT_THERE = {"flatas-works": [[(-1599, 4896), (-1587, 4879), (-1559, 4894), (-1547, 4896), (-1530, 4881), (-1516, 4908), (-1489, 4911), (-1489, 4971), (-1513, 4958), (-1574, 4975), (-1616, 4978), (-1652, 4983), (-1652, 4951), (-1648, 4937), (-1597, 4921)],
                                     [(-1553, 5110), (-1519, 5104), (-1489, 5091), (-1489, 5110), (-1571, 5133), (-1636, 5151), (-1636, 5143), (-1578, 5131)],
-                                    [(-1831, 4942), (-1771, 4942), (-1771, 4981), (-1784, 5046), (-1788, 5088), (-1797, 5156), (-1799, 5192), (-1831, 5192)]]}
+                                    [(-1831, 4942), (-1771, 4942), (-1771, 4981), (-1784, 5046), (-1788, 5088), (-1797, 5156), (-1799, 5192), (-1831, 5192)]],
+             "fiolgatan-towers": [[(-2868, 5497), (-2921, 5600), (-2868, 5600)]]}
 # Paved, though the photos do not say so, as cars stand there in every one of them
 UNDER_CARS = {"flatas-works": [[(-1571.4, 5044.8), (-1555.3, 5108.2), (-1540.8, 5112.3), (-1521.7, 5108.2), (-1539.3, 5089.9), (-1556.1, 5042.5)],
                                 [(-1646.5, 5152.5), (-1625.5, 5149), (-1579.0, 5138.4), (-1500.3, 5118.4), (-1500.3, 5129.3), (-1579.0, 5151.7), (-1624.9, 5164.0), (-1649.3, 5170.8)],
@@ -33,6 +35,8 @@ GARDENS = {"flatas": [(-2437, 4968, -2380, 5060), (-2372, 4976, -2304, 5038), (-
                       (-2212, 4998, -2162, 5048), (-2220, 5098, -2172, 5182), (-2200, 4903, -2152, 4953)]}
 STRIP = 5.7          # m from a long wall: the gardens; before a wall that faces north, always in the shade, the lawn or bed that all houses of these places have there
 WALL = 13            # m: a shorter one is the end of a wing, with a path along it
+# The round aprons of towers, which lean over them in the photos: x, z, radius
+APRONS = {"fiolgatan-towers": [(-2933.5, 5322.5, 21), (-2884, 5359.5, 21), (-2958.5, 5395.5, 17.5), (-2901.5, 5426, 22), (-2942.5, 5487, 22.5), (-2981, 5548, 22), (-2990, 5293, 22), (-3003, 5460, 21)]}
 SHADED = 0.045       # (green - the mean of red and blue) / brightness in the middle photo, for what lies in the shade
 HOLE = 8             # m2: a smaller spot of green in it is a car or a lid
 LEAST = 14           # m2 of a piece
@@ -118,7 +122,7 @@ def main(raw, data, place):
         shade = shapely.union_all([s for _, s in read])
         beds = shapely.union_all([walls & yards, (north & shade).buffer(-0.3).buffer(0.3), *hedged(place)])
     away = shapely.union_all([*houses, beds, by_hand(place), *map(shapely.Polygon, NOT_THERE.get(place, []))])
-    ground = shapely.union_all([*(g for g, _ in read), *(shapely.Polygon(r).intersection(area) for r in UNDER_CARS.get(place, []))])
+    ground = shapely.union_all([*(g for g, _ in read), *(shapely.Polygon(r).intersection(area) for r in UNDER_CARS.get(place, [])), *(shapely.Point(x, z).buffer(r, 6) for x, z, r in APRONS.get(place, []))])
     ground = ground.buffer(0.3).buffer(-0.3).difference(away)
     ground = ground.buffer(-0.45, join_style="mitre").buffer(0.45, join_style="mitre").simplify(0.4)
     ground = shapely.make_valid(shapely.set_precision(ground, 0.1))
