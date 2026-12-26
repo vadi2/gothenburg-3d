@@ -184,6 +184,7 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 
 ## From Kålltorp to Utby (x 3759 to 5000, z -2538 to 4000)
 - **Sheds and houses that the older lists lack** (`pipeline/far/east-edge.json`, looks in `src/buildings/districts/east-edge.js`): 243, of which 215 are sheds and extensions, 15 garages, 13 cottages. Outline and colour of the roof are from the city's map and the photo of 2025; 99 roofs of the map are left out, as they are gone in that photo. What each is was told by eye. Guesses: heights of 2.2 m where nothing is measured, ridges on roofs in the colour of tiles, walls.
+- **Fräntorp's three western rows** (4483,-2245), (4449,-2232), (4411,-2213): 4, 4 and 3 homes by the chimneys in the photo, in the looks of the other 23 rows.
 - **Drives, patios, walls and fences** up to x 4784, where the measured ground ends: the shared tools `pipeline/garden_paving.py` and `plot_edges.py` with two new districts; hedges up to x 5000 (`pipeline/far_hedges.py`).
 
 ## Still missing
