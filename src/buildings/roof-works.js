@@ -1,6 +1,6 @@
 // What stands on flat roofs: north-lights in rows, long low ridges, plant, solar panels, planted beds, walls against fire. Where and what: `works` of a look.
 // Every piece stands on four corners A, B, C, D and may have walls and a ridge that runs along A-B. A table of pieces: districts/torpa-roofs.js, kalltorp-roofs.js.
-import { F_RAISED, PLAIN, ROOF_FLAT, ROOF_GLASS, ROOF_METAL } from './styles.js';
+import { F_RAISED, PLAIN, ROOF_FLAT, ROOF_GLASS, ROOF_METAL, ROOF_TILE } from './styles.js';
 
 // Colour, what the shader makes of it, and 2 for a planted roof.
 const SKIN = {
@@ -10,6 +10,7 @@ const SKIN = {
   slate: ['#545d67', ROOF_METAL], steel: ['#868d94', ROOF_METAL], sedum: ['#75503f', ROOF_FLAT, 2], moss: ['#4a4630', ROOF_FLAT, 2], lawn: ['#586b38', ROOF_FLAT, 3], hedge: ['#3c4a2a', ROOF_FLAT, 3],
   yellow: ['#d9cf3c', PLAIN], concrete: ['#b3ada0', PLAIN], timber: ['#b39a82', PLAIN], orange: ['#a9573f', PLAIN], red: ['#c25a4e', PLAIN], dark: ['#4b545b', ROOF_FLAT], brown: ['#6d6461', ROOF_FLAT], light: ['#d6d8d4', ROOF_FLAT], tarred: ['#666a6a', ROOF_FLAT],
   estrid: ['#bcc6cd', ROOF_METAL], copper: ['#a9c8b9', ROOF_METAL], zinc: ['#6c7680', ROOF_METAL], ash: ['#706e6b', ROOF_FLAT], straw: ['#a88d5c', PLAIN],
+  redTile: ['#b0654a', ROOF_TILE], tanTile: ['#a5764c', ROOF_TILE],
   verdigris: ['#86aa9b', ROOF_METAL],
   glass: ['#8fa5ac', ROOF_GLASS], green: ['#8fb8ab', ROOF_GLASS], panel: ['#2a333f', ROOF_GLASS], blueglass: ['#3d6d9c', ROOF_GLASS],
 };
