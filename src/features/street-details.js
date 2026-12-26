@@ -45,12 +45,13 @@ const KERB_W = 0.2, KERB_Y = 0.24;
 const PAVE_W = 1.9, PAVE_MOST = 4, PAVE_Y = 0.22; // PAVE_W: where it is not measured, see paveW()
 const INSET = 0.03;         // a kerb may reach this far into another carriageway
 const DROP_Y = 0.155;        // dropped kerb at crossings and driveways
+const ROOFED = 13;          // m from a bus stop to the middle of the shelter that the map has for it
 
 export default {
   name: 'street-details',
   order: 50,
   async init(ctx) {
-    const [{ segments }, { points }, { places }, { walls }] = await Promise.all([ctx.load('roads'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls')]);
+    const [{ segments }, { points }, { places }, { walls }, { buildings }] = await Promise.all([ctx.load('roads'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls'), ctx.load('buildings')]);
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
@@ -95,7 +96,7 @@ export default {
       yield;
       while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
       while (ctx.seating && !ctx.seating.done) yield true; // then the tables outside cafés
-      props = yield* createProps(ctx, group, streets, crossings, points, walls, stone);
+      props = yield* createProps(ctx, group, streets, crossings, points, walls, stone, buildings);
       state.lightAt = props.lightAt; // for cyclists.js
       state.done = true;
     }
@@ -768,7 +769,7 @@ function quad(out, a, b, c, d, nrm, col, uv) {
 }
 
 // ---------- Instanced furniture.
-function* createProps(ctx, group, streets, crossings, points, walls, stone) {
+function* createProps(ctx, group, streets, crossings, points, walls, stone, buildings) {
   const { THREE } = ctx;
   const lambert = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const SHELTER = { gone: 1.6, half: [2, 0.8] }; // a shelter is in the way when the camera is nearly under its roof
@@ -940,6 +941,12 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
     wallLines.insert(l, Math.min(l[0], l[2]), Math.min(l[1], l[3]), Math.max(l[0], l[2]), Math.max(l[1], l[3]));
   }
   const atWall = (x, z) => wallLines.near(x, z, WALL_ROOM).some((l) => distSqToSegment(x, z, ...l) < WALL_ROOM ** 2);
+  // Many stops have their shelter on the map (canopies.js builds it): those get no second one, and a stop whose point lies on the street itself belongs to the side of its shelter.
+  const roofs = new Grid(20);
+  for (const { c, r: [ring] } of buildings) if (c === 'shelter') {
+    const x = ring.reduce((sum, v, i) => sum + (i % 2 ? 0 : v), 0) / ring.length / 5, z = ring.reduce((sum, v, i) => sum - (i % 2 ? v : 0), 0) / ring.length / 5;
+    roofs.insert([x, z], x, z, x, z);
+  }
   const bus = points.bus_stop || [];
   for (let i = 0; i < bus.length; i += 2) {
     if (i % 100 === 0) yield;
@@ -947,11 +954,14 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
     const p = streets.nearest(x, z, 15, M_MAJOR | M_RAIL) || streets.nearest(x, z, 15, CARS);
     if (!p) { if (!ctx.blockedAt(x, z)) stops.push({ x, z, rot: 0 }); continue; }
     const t = along(p, x, z), cx = p.ax + p.ux * t, cz = p.az + p.uz * t;
-    const lateral = (x - cx) * -p.uz + (z - cz) * p.ux, side = lateral >= 0 ? 1 : -1;
+    const lateral = (x - cx) * -p.uz + (z - cz) * p.ux, sideOf = (a, b) => ((a - cx) * -p.uz + (b - cz) * p.ux >= 0 ? 1 : -1);
+    const roofed = roofs.near(x, z, ROOFED).filter((q) => Math.hypot(q[0] - x, q[1] - z) < ROOFED).map((q) => sideOf(...q));
+    const side = Math.abs(lateral) < p.hw && roofed.length && !roofed.includes(sideOf(x, z)) ? roofed[0] : sideOf(x, z);
     const nx = -p.uz * side, nz = p.ux * side, rot = facing(-nx, -nz);
     const at = (a, o) => [cx + p.ux * a + nx * o, cz + p.uz * a + nz * o];
     const pole = [0.6, 1.2, Math.abs(lateral) - p.hw].flatMap((o) => [at(0, p.hw + o), at(0.6, p.hw + o)]).find((q) => free(...q) && room.fits({ x: q[0], z: q[1] }, post(0.05)));
     if (pole) { stops.push({ x: pole[0], z: pole[1], rot: rot + Math.PI / 2 }); room.add(stops.at(-1), post(0.05)); }
+    if (roofed.includes(side)) continue;
     const o = Math.max(p.hw + 1.9, Math.abs(lateral));
     // Pavement paths often run right here, and the shelter is solid: rather stand behind the path than on it.
     let spot = null, open = false;
