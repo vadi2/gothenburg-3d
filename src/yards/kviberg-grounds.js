@@ -116,14 +116,14 @@ export const GROUND_PLAY = [
 const STEEL = '#8d9290', MESH = '#3c4642', TURN = (a, b) => (Math.atan2(-(b[1] - a[1]), b[0] - a[0]) * 180) / Math.PI;
 /** A goal in the middle of the line from a to b, `wide` and `high` m: two posts and the bar on them. */
 const goal = (a, b, wide, high) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = (s) => [0, 1].map((i) => (a[i] + b[i]) / 2 + ((b[i] - a[i]) * s) / l); return [...[-wide / 2, wide / 2].map((s) => [...at(s), 0.12, 0.12, high, 0, WHITE]), [...at(0), wide, 0.12, 0.12, TURN(a, b), WHITE, high - 0.12]]; };
-const goals = ([, , [o, p, q], full]) => [[o, q], [p, [p[0] + q[0] - o[0], p[1] + q[1] - o[1]]]].flatMap(([a, b]) => goal(a, b, ...(full ? [7.32, 2.44] : [5, 2])));
-/** Posts of a fence every 5 m along a closed ring and the rail on top of them. */
-const fence = (ring, high) => ring.flatMap((a, i) => {
+export const goals = ([, , [o, p, q], full]) => [[o, q], [p, [p[0] + q[0] - o[0], p[1] + q[1] - o[1]]]].flatMap(([a, b]) => goal(a, b, ...(full ? [7.32, 2.44] : [5, 2])));
+/** Posts of a fence every 5 m along a closed ring, or only its first `sides`, and the rail on top of them. */
+export const fence = (ring, high, sides = ring.length) => ring.slice(0, sides).flatMap((a, i) => {
   const b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l / 5), at = (k) => [0, 1].map((j) => a[j] + ((b[j] - a[j]) * k) / n);
   return Array.from({ length: n }, (_, k) => [[...at(k), 0.08, 0.08, high, TURN(a, b), MESH], [...at(k + 0.5), l / n, 0.06, 0.06, TURN(a, b), MESH, high - 0.06]]).flat();
 });
 /** A mast, its lamps across the way to the pitch round (x, z). */
-const mast = (x, z, [mx, mz], high = 13.5) => { const turn = TURN([x, z], [mx, mz]) + 90; return [[x, z, 0.22, 0.22, high, turn, STEEL], [x, z, 1.9, 0.3, 0.4, turn, '#c9cdca', high - 0.3]]; };
+export const mast = (x, z, [mx, mz], high = 13.5) => { const turn = TURN([x, z], [mx, mz]) + 90; return [[x, z, 0.22, 0.22, high, turn, STEEL], [x, z, 1.9, 0.3, 0.4, turn, '#c9cdca', high - 0.3]]; };
 /** Nets: the ends of each, and its height with the gap below it. The sand has several courts side by side, which share a line of posts. */
 const net = (a, b, n, high, gap) => Array.from({ length: n + 1 }, (_, k) => { const at = (s) => [0, 1].map((i) => a[i] + ((b[i] - a[i]) * s) / n); return [[...at(k), 0.12, 0.12, high, TURN(a, b), STEEL], ...(k < n ? [[...at(k + 0.5), Math.hypot(b[0] - a[0], b[1] - a[1]) / n, 0.03, high - gap, TURN(a, b), '#59605c', gap]] : [])]; }).flat();
 const middle = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
