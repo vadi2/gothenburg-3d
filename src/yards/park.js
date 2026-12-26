@@ -20,8 +20,6 @@ const ROSES = [
   { ring: [545, 96, 549, 78, 583, 45, 608, 40, 620, 53, 614, 78, 572, 104, 556, 108], rows: 2, share: 1 },
   { ring: [573, 158, 584, 146, 612, 143, 626, 160, 622, 186, 594, 204, 575, 184], rows: 1, share: 0.55 },
 ];
-// The lawn round the water channel in the middle of them, where none grow (features/landmarks-city/rose-channel.js).
-export const CHANNEL_LAWN = [564.2, 79.5, 591.3, 61.2, 596, 68.2, 568.5, 86.5];
 // Rhododendron, lilac, mock orange, laurel, dogwood; then the leaves of roses. Linear.
 const SHRUBS = [
   { tint: [0.14, 0.25, 0.095], h: 1.75, wide: 1.4 }, { tint: [0.22, 0.35, 0.125], h: 2.3, wide: 1.35 }, { tint: [0.29, 0.4, 0.13], h: 1.7, wide: 1.2 },
@@ -72,7 +70,7 @@ export function* placePark(roads, { free, crowded, add }) {
       for (const side of [-1, 1]) for (let row = 0; row < rows; row++) {
         if (hash(ax + side, az, 64) > share) continue;
         const off = side * (1.75 + row * 0.95), petal = PETALS[Math.floor(hash(ax + side * 3, az, 65) * 0.999 * PETALS.length)];
-        const spot = (m) => [ax - dz * off + dx * m, az + dx * off + dz * m], ok = (m) => { const [x, z] = spot(m); return inside(ring, x, z) && !inside(CHANNEL_LAWN, x, z) && free(x, z, 0.55) && !crowded(x, z, 0.8); };
+        const spot = (m) => [ax - dz * off + dx * m, az + dx * off + dz * m], ok = (m) => { const [x, z] = spot(m); return inside(ring, x, z) && free(x, z, 0.55) && !crowded(x, z, 0.8); };
         for (let from = 0.3, m = 0.3; m <= L + 0.4; m += 0.4) { // the longest runs that are free, up to 9 m
           const on = m <= L - 0.3 && ok(m);
           if (on && m - from < 9) continue;

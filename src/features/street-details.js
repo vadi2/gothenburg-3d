@@ -7,7 +7,7 @@
 import { onOldSlope } from '../bridges/eriksberg-slipway.js';
 import { beforeWall } from '../landmarks/flood-wall.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { hash01, flatToXZ, distSqToSegment } from '../core/geo.js';
+import { hash01, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { streetIndex, along, bareSide, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { streetY, thingY, underStreet } from '../core/street-height.js';
@@ -45,7 +45,6 @@ const KERB_W = 0.2, KERB_Y = 0.24;
 const PAVE_W = 1.9, PAVE_MOST = 4, PAVE_Y = 0.22; // PAVE_W: where it is not measured, see paveW()
 const INSET = 0.03;         // a kerb may reach this far into another carriageway
 const DROP_Y = 0.155;        // dropped kerb at crossings and driveways
-const ROOFED = 13;          // m from a bus stop to the middle of the shelter that the map has for it
 
 export default {
   name: 'street-details',
@@ -96,7 +95,7 @@ export default {
       yield;
       while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
       while (ctx.seating && !ctx.seating.done) yield true; // then the tables outside cafés
-      props = yield* createProps(ctx, group, streets, crossings, points, walls, stone, buildings);
+      props = yield* createProps(ctx, group, streets, crossings, points, walls, buildings, stone);
       state.lightAt = props.lightAt; // for cyclists.js
       state.done = true;
     }
@@ -769,7 +768,7 @@ function quad(out, a, b, c, d, nrm, col, uv) {
 }
 
 // ---------- Instanced furniture.
-function* createProps(ctx, group, streets, crossings, points, walls, stone, buildings) {
+function* createProps(ctx, group, streets, crossings, points, walls, buildings, stone) {
   const { THREE } = ctx;
   const lambert = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const SHELTER = { gone: 1.6, half: [2, 0.8] }; // a shelter is in the way when the camera is nearly under its roof
@@ -941,12 +940,8 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone, buil
     wallLines.insert(l, Math.min(l[0], l[2]), Math.min(l[1], l[3]), Math.max(l[0], l[2]), Math.max(l[1], l[3]));
   }
   const atWall = (x, z) => wallLines.near(x, z, WALL_ROOM).some((l) => distSqToSegment(x, z, ...l) < WALL_ROOM ** 2);
-  // Many stops have their shelter on the map (canopies.js builds it): those get no second one, and a stop whose point lies on the street itself belongs to the side of its shelter.
-  const roofs = new Grid(20);
-  for (const { c, r: [ring] } of buildings) if (c === 'shelter') {
-    const corners = flatToXZ(ring), [x, z] = [0, 1].map((k) => corners.reduce((sum, v) => sum + v[k], 0) / corners.length);
-    roofs.insert([x, z], x, z, x, z);
-  }
+  const mapped = new Grid(20), MAPPED = 10; // m from the point of the stop to a corner
+  for (const b of buildings) if (b.c === 'shelter') for (let i = 0, [r] = b.r; i < r.length; i += 2) mapped.insert([r[i] / 10, -r[i + 1] / 10], r[i] / 10, -r[i + 1] / 10, r[i] / 10, -r[i + 1] / 10);
   const bus = points.bus_stop || [];
   for (let i = 0; i < bus.length; i += 2) {
     if (i % 100 === 0) yield;
@@ -954,14 +949,11 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone, buil
     const p = streets.nearest(x, z, 15, M_MAJOR | M_RAIL) || streets.nearest(x, z, 15, CARS);
     if (!p) { if (!ctx.blockedAt(x, z)) stops.push({ x, z, rot: 0 }); continue; }
     const t = along(p, x, z), cx = p.ax + p.ux * t, cz = p.az + p.uz * t;
-    const across = (a, b) => (a - cx) * -p.uz + (b - cz) * p.ux, sideOf = (a, b) => (across(a, b) >= 0 ? 1 : -1), lateral = across(x, z), own = sideOf(x, z);
-    const roofed = roofs.near(x, z, ROOFED).filter((q) => Math.hypot(q[0] - x, q[1] - z) < ROOFED).map((q) => sideOf(...q));
-    const side = Math.abs(lateral) < p.hw && roofed.length && !roofed.includes(own) ? roofed[0] : own;
+    const lateral = (x - cx) * -p.uz + (z - cz) * p.ux, side = lateral >= 0 ? 1 : -1;
     const nx = -p.uz * side, nz = p.ux * side, rot = facing(-nx, -nz);
     const at = (a, o) => [cx + p.ux * a + nx * o, cz + p.uz * a + nz * o];
     const pole = [0.6, 1.2, Math.abs(lateral) - p.hw].flatMap((o) => [at(0, p.hw + o), at(0.6, p.hw + o)]).find((q) => free(...q) && room.fits({ x: q[0], z: q[1] }, post(0.05)));
     if (pole) { stops.push({ x: pole[0], z: pole[1], rot: rot + Math.PI / 2 }); room.add(stops.at(-1), post(0.05)); }
-    if (roofed.includes(side)) continue;
     const o = Math.max(p.hw + 1.9, Math.abs(lateral));
     // Pavement paths often run right here, and the shelter is solid: rather stand behind the path than on it.
     let spot = null, open = false;
@@ -972,7 +964,9 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone, buil
       open = [...corners, [sx, sz]].every((q) => !ctx.nearestRoad(...q, 0.75, WALKED));
       if (open || !spot) spot = { x: sx, z: sz, rot };
     }
-    if (spot) { shelters.push(spot); room.add(spot, GLASS); }
+    // The map has the real one of many stops, on this side of the street: canopies.js builds that.
+    const own = mapped.near(x, z, MAPPED).some(([px, pz]) => Math.hypot(px - x, pz - z) < MAPPED && ((px - cx) * nx + (pz - cz) * nz) > 0);
+    if (spot && !own) { shelters.push(spot); room.add(spot, GLASS); }
   }
   kind(stopPoleGeo(THREE), lambert, stops, { near: fine.stopPoleFine });
   yield;
