@@ -114,6 +114,7 @@ OWN_WALLS = shapely.MultiLineString([[(2898, 1106), (2930, 1024)], [(2947, 1009)
                                    [(-601, -1304.5), (-591, -1306.6), (-592, -1308), (-621, -1346)]]).buffer(2)
 BESIDE = 0.8  # m from the middle of a wall to where the ground is read
 LOW, HIGH = 0.3, 1.6  # m, of a wall
+FLUSH, TERRACE = 0.1, 0.5  # m: in the inner city (INNER) a "wall" that stands up less than FLUSH is an edge in the paving, not a wall, unless the ground on its two sides differs by TERRACE; other low ones keep their height
 CELL = 0.5  # m, of the scanned ground
 STRIP = 600  # m, of it at once
 KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
@@ -214,11 +215,17 @@ def ground(raw, box):
 
 def wall_height(g, height):
     """Top of the wall over the ground, as the mean of both sides; the middle one of the values along it. The points of g have the top as their z."""
+    return wall_measures(g, height)[0]
+
+
+def wall_measures(g, height):
+    """(wall_height(), how much the ground on its two sides differs)."""
     many = max(2, int(g.length / 0.5))
     at = np.array([g.interpolate((i + 0.5) / many, normalized=True).coords[0] for i in range(many)])
     on = np.array([g.interpolate(min(1, (i + 0.6) / many), normalized=True).coords[0][:2] for i in range(many)]) - at[:, :2]
     side = np.c_[-on[:, 1], on[:, 0]] / np.maximum(np.hypot(*on.T), 1e-6)[:, None] * BESIDE
-    return float(np.median(at[:, 2] - (height(at[:, :2] + side) + height(at[:, :2] - side)) / 2))
+    left, right = height(at[:, :2] + side), height(at[:, :2] - side)
+    return float(np.median(at[:, 2] - (left + right) / 2)), float(np.median(abs(left - right)))
 
 
 def drawn_elsewhere(out, land, houses):
@@ -327,7 +334,12 @@ def district(raw, out, name, land, houses, survey, next_door):
     if name in RIBBONS:
         streets = shapely.STRtree([g.buffer(BY_STREET, join_style="mitre") for g in ribbons(out) if g.intersects(land)])
         data = {kind: once(cut(beside(lines, streets), walls_of_houses, False), 0.3) for kind, lines in data.items()}  # moved ones may have come into a house, or onto another
-    high = lambda g: [round(10 * min(HIGH, max(LOW, wall_height(g, height))))]
+    low = {}  # of walls that keep a height under LOW: id -> m
+    if setting == INNER:
+        measured = {id(g): wall_measures(g, height) for g in data["wall"]}
+        data["wall"] = [g for g in data["wall"] if not (measured[id(g)][0] < FLUSH and measured[id(g)][1] < TERRACE)]
+        low = {id(g): measured[id(g)][0] for g in data["wall"] if FLUSH <= measured[id(g)][0] < LOW}
+    high = lambda g: [round(10 * (low.get(id(g)) or min(HIGH, max(LOW, wall_height(g, height)))))]
     return {kind: [(high(g) if kind in ("wall", "blocks") else []) + flat(g) for g in sorted(data[kind], key=lambda g: g.coords[0])] for kind in ("wall", "blocks", "fence", "steel", "railing", "hedge")}
 
 

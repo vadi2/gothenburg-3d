@@ -35,6 +35,7 @@ python3 -I pipeline/extract_overture.py data-raw
 python3 -I pipeline/extract_layout.py data-raw                # tags of streets from OpenStreetMap, kerbs from the city's base map
 python3 -I pipeline/build_city.py data-raw public/data
 python3 -I pipeline/street_setts.py data-raw public/data     # which streets are of granite setts or concrete pavers, from OpenStreetMap; build_city.py does it too
+python3 -I pipeline/busways.py data-raw public/data         # which service roads only buses use, and how wide they are; build_city.py does it too
 python3 -I pipeline/no_pavements.py data-raw public/data    # which streets have no pavement, on which side, from OpenStreetMap; build_city.py does it too
 python3 -I pipeline/wire_poles.py data-raw                  # wooden poles with electric wires from the city's base map, for the places listed in the script
 python3 -I pipeline/build_rocks.py data-raw public/data
@@ -112,6 +113,7 @@ python3 -I pipeline/cemetery_works.py public/data            # the works yard of
 python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of car parks; needs the layer infrastructure, and runs after all that changes houses, lawns, roads
 python3 -I pipeline/toltorp_lawns.py public/data            # cuts a lane and yards out of a lawn of the map in Toltorp; before asphalt_yards.py
 python3 -I pipeline/asphalt_yards.py public/data            # yards of asphalt that no map outlines; always after car_park_ground.py
+python3 -I pipeline/beyond_edge_parking.py data-raw public/data # bays, aisles and asphalt of car parks beyond the old edge of the map; after bays.py, torpa_bays.py and beyond_edge_streets.py too; then car_park_fill.py with "new"
 python3 -I pipeline/garden_paving.py data-raw public/data    # drives and patios in the gardens of Grimmered, Högsbohöjd, Högsbotorp and Skår north of z 1700, from five aerial photos; after asphalt_yards.py
 python3 -I pipeline/toltorp_yards.py public/data            # hedges, fences, walls, drives, patios and pools in the gardens of western Toltorp, traced off one photo; after plot_edges.py too
 python3 -I pipeline/build_terrain.py data-raw public/data

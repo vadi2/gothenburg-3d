@@ -8,7 +8,6 @@ const CLOSED = LAMELLA | (15 << 4), CLEAR = 0.6, DOOR = 1, BAY = 2.6; // CLEAR: 
  * part of the house. `panes`: [[from, to], …], a row of windows up each; `stacks`: the same for balconies, `out` metres deep behind a closed front in `rail` (a list: another colour on every floor), between side walls in `side`.
  * `back`: the wall behind the balconies in this colour and smooth, instead of the house's own in shade.
  * `only`: the wall keeps the windows and the entrance it has, and gets the balconies alone, each from the edge of one of its bays to another.
- * `frontStacks` in src/features/shops/house.js keeps shops from under the balconies: change both.
  */
 export function front({ t, at, paint, flat, pane, box, nx, ny }, { panes = [], stacks = [], out, rail, side, brick, inner, only, back }, { L, eaves, floors, bays, gates, base, col, cap, seed, ground, deep, turns, sober }) {
   const fh = eaves / floors, shade = cap.copy(col).multiplyScalar(0.55).getHex(), turn = inner && turns[1];
