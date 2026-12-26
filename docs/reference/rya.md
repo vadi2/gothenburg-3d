@@ -72,9 +72,10 @@ Houses: `pipeline/rya-tanks.json`, looks: `src/buildings/districts/rya-tanks.js`
 - Place, radius and height of 32 tanks (18 in the rows between the streets, 8 behind a wall, 6 slim ones by the high plant), of four spheres for gas (radius 6.3 m) and of five lying tanks; outlines and heights of 16 houses and an open roof.
   The high plant has two heights in one outline, 22.9 and 15.4 m. The workshop has one roof at 7.7 m and one that falls from 7.7 to 4.8 m: that one is flat at 6.2 m in the game.
 - A mast of 30 m by the gas tanks.
+- Nothing stands any more at (-4794, 687), (-4844, 660) and (-4678, 818): those boxes are gone.
 
 **Read off the aerial photo of 2025**
-- The pipes: where they run and about how many lie side by side; those of the large field dive under the streets. The bridges of blue steel, 7 and 5 m up by their shadows. Colours of tanks and roofs; the wall round the eight tanks.
+- The pipes: where they run and about how many lie side by side; those of the large field dive under two lanes. The lanes between the rows of tanks (the streets beyond the map have only the main one). The high racks run on beyond x -4955 and -5076: there they go down into the ground until the refinery is built. The bridges of blue steel, 7 and 5 m up by their shadows. Colours of tanks and roofs; the wall round the eight tanks.
 - The pair of hot water pipes north of the main road, with teeth that let them stretch, and their bridge over the road to the workshops by the sewage works, about 9 m up by its shadow.
 
 **Guesses**

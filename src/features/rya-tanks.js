@@ -1,7 +1,7 @@
 // The tank farm of Rya beyond the western edge of the map: tanks for oil, spheres and lying tanks for gas, the field of pipes between them, the high bridges of blue steel that carry pipes, and the pair of hot water pipes along the road.
 // Tanks are surveyed, pipes traced on the city's aerial photo of 2025 (CC0); docs/reference/rya.md. The houses are in src/buildings/districts/rya-tanks.js.
 import { paint } from '../core/landmark-kit.js';
-import { beam, mix, worksBeyond } from '../landmarks/works-beyond.js';
+import { beam, heightOn, mix, stretches, worksBeyond } from '../landmarks/works-beyond.js';
 import { strip } from './savenas-heat.js';
 
 const BLUE = paint('#6d9bb8', 'smooth'), STEEL = paint('#7b8386', 'smooth'), SILVER = paint('#a3aaac', 'smooth'), CONCRETE = paint('#a8a59c', 0);
@@ -28,9 +28,9 @@ const LYING = [
 ];
 /** Racks up in the air between lattices of blue steel, traced; see works-beyond.js. */
 const HIGH = [
-  { n: 6, apart: 0.7, span: 22, at: [[-5076, 692.5, 7], [-4922.5, 700, 7], [-4920.5, 704.4, 7], [-4838, 706.4, 7], [-4836.5, 695.2, 7], [-4767.6, 697.4, 7], [-4769.2, 733, 7], [-4641, 737.8, 7], [-4643, 787.4, 7], [-4615.6, 788.4, 7]] },
-  { n: 5, apart: 0.7, span: 22, at: [[-4769.2, 734, 5], [-4770, 777, 5], [-4645, 781.4, 5]] },
-  { n: 5, apart: 0.7, span: 22, at: [[-4920, 810.2, 5], [-4836.5, 819.2, 5]] },
+  { n: 6, apart: 0.7, span: 22, straight: true, at: [[-5077.5, 692.4, -0.8], [-5076, 692.5, 7], [-4922.5, 700, 7], [-4920.5, 704.4, 7], [-4838, 706.4, 7], [-4836.5, 695.2, 7], [-4767.6, 697.4, 7], [-4769.2, 733, 7], [-4641, 737.8, 7], [-4643, 787.4, 7], [-4615.6, 788.4, 7]] },
+  { n: 5, apart: 0.7, span: 22, straight: true, at: [[-4767.7, 734, 5], [-4768.4, 777, 5], [-4645, 781.4, 5]] },
+  { n: 5, apart: 0.7, span: 22, straight: true, at: [[-4955.5, 805.6, -0.8], [-4954, 805.8, 5], [-4920, 810.2, 5], [-4836.5, 819.2, 5], [-4835, 819.4, -0.8]] },
 ];
 /** Pipes near the ground. Those that end at a street dive under it. */
 const LOW = [
@@ -47,9 +47,9 @@ const LOW = [
   { n: 2, apart: 1.3, r: 0.42, at: [[-4970, 942, -0.8], [-4968, 942.2, 1], [-4926, 944.4, 1], [-4922.4, 940.6, 1], [-4918.6, 946.4, 1], [-4915, 940.8, 1], [-4911, 947, 1], [-4718, 963.6, 1], [-4657, 970.2, 1], [-4653, 966, 1], [-4649, 971.4, 1], [-4645, 967, 1], [-4641, 971.6, 1],
     [-4635, 971.4, 1], [-4541, 978, 1]] },
 ];
-const HOT = { n: 2, apart: 1.3, r: 0.42, span: 30, at: [[-4541, 978, 1], [-4508, 979.8, 9], [-4478, 980.2, 9], [-4457, 999, 9], [-4336, 1008.5, 9], [-4297.5, 1024, 9], [-4296, 1024.6, -0.8]] };
+const HOT = { n: 2, apart: 1.3, r: 0.42, span: 30, straight: true, at: [[-4541, 978, 1], [-4536.9, 978.2, 2], [-4508, 979.8, 9], [-4478, 980.2, 10], [-4457, 999, 11], [-4336, 1008.5, 12], [-4297.5, 1024, 9], [-4296, 1024.6, -0.8]] };
 /** The wall round the eight tanks, and how high it is, m; a second one parts it in the middle. */
-const BUND = [[-4770.8, 743.4], [-4645, 747.6], [-4646.7, 818.7], [-4773.6, 814.3]], PART = [[-4709.6, 745.4], [-4709.6, 816.6]], WALL = 1.8;
+const BUND = [[-4770.8, 743.4], [-4645, 747.6], [-4646.7, 818.7], [-4773.6, 814.3]], PART = [[-4706.3, 745.4], [-4706.3, 816.6]], WALL = 1.8;
 const MAST = [-4891.8, 722.8, 30];
 
 export default {
@@ -69,7 +69,7 @@ export default {
           p.prism(wall.map(([x, z]) => { const [a, , b] = to(x, 0, z); return [a, b]; }), to(0, Math.min(...high) - 0.5, 0)[1], to(0, Math.max(...high) + WALL, 0)[1], CONCRETE, CONCRETE);
         }
         for (const rack of HIGH) lattice(p, to, ground, rack, BLUE);
-        lattice(p, to, ground, { ...HOT, at: HOT.at.slice(1, 6) }, STEEL);
+        lattice(p, to, ground, HOT, STEEL);
         spheres(p, to, ground);
         const [x, z, high] = MAST;
         p.limb(to(x, ground(x, z) - 0.5, z), to(x, ground(x, z) + high, z), 0.22, 0.1, STEEL, 6);
@@ -78,12 +78,15 @@ export default {
   },
 };
 
-/** Two walls of struts beside a rack of pipes, 2.2 m high, in bays of about 5 m, tied over the top. */
-function lattice(p, to, ground, { n, apart, at }, hex) {
-  const half = (n * apart) / 2 + 0.25, TALL = 2.2;
-  for (let i = 1; i < at.length; i++) {
-    const [a, b] = [at[i - 1], at[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], bays = Math.max(1, Math.round(l / 5)), ends = [a, b].map(([x, z, y]) => ground(x, z) + y);
-    const spot = (k, side, up) => { const [x, z] = mix(a, b, k / bays), y = ends[0] + ((ends[1] - ends[0]) * k) / bays; return to(x - u[1] * side * half, y + up, z + u[0] * side * half); };
+/** Two walls of struts beside a rack of pipes where that is high up, 2.2 m high, in bays of about 5 m, tied over the top. */
+function lattice(p, to, ground, rack, hex) {
+  const half = (rack.n * rack.apart) / 2 + 0.25, TALL = 2.2;
+  for (const way of stretches(rack)) {
+    const { a, b, ends } = way;
+    if (Math.min(a[2], b[2]) < 4) continue;
+    const bays = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5));
+    const corner = (q, end, side) => [q[0] + end[0] * side * half, q[1] + end[1] * side * half];
+    const spot = (k, side, up) => { const t = k / bays, [x, z] = mix(corner(a, ends[0], side), corner(b, ends[1], side), t); return to(x, heightOn(ground, way, t) + up, z); };
     for (const side of [-1, 1]) {
       for (const up of [-0.1, TALL]) beam(p, spot(0, side, up), spot(bays, side, up), 0.16, 0.16, hex);
       for (let k = 0; k <= bays; k++) { p.limb(spot(k, side, 0), spot(k, side, TALL), 0.06, 0.06, hex, 4); if (k) p.limb(spot(k - 1, side, k % 2 ? 0 : TALL), spot(k, side, k % 2 ? TALL : 0), 0.05, 0.05, hex, 4); }
@@ -101,7 +104,7 @@ function spheres(p, to, ground) {
     p.lathe(profile, 48, SILVER, ...to(x, y, z));
     for (const [lx, lz] of legsUnder([x, z])) p.limb(to(lx, ground(lx, lz) - 0.4, lz), to(lx, y, lz), 0.28, 0.28, SILVER, 8);
     p.cyl(1.5, 1.5, 0.2, 16, STEEL, ...to(x, y + r, z)); // a platform on top, and a stair up to it from the south
-    const foot = to(x + 3, ground(x + 3, z + r + 5) + 0.1, z + r + 5), half = to(x + 3, y, z + r + 0.4);
-    beam(p, foot, half, 0.8, 0.2, STEEL); beam(p, half, to(x + 0.8, y + r + 0.1, z + 1.2), 0.8, 0.2, STEEL);
+    const foot = to(x + 3, ground(x + 3, z + r + 5) + 0.1, z + r + 5), arc = Array.from({ length: 7 }, (_, i) => { const a = i * 0.225, q = r + 0.5; return to(x + Math.cos(a) * q * 0.41, y + Math.sin(a) * q, z + Math.cos(a) * q * 0.912); });
+    [foot, ...arc].slice(1).forEach((b, i) => beam(p, i ? arc[i - 1] : foot, b, 0.8, 0.2, STEEL));
   }
 }
