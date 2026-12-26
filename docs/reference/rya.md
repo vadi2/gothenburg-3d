@@ -81,3 +81,14 @@ Houses: `pipeline/rya-tanks.json`, looks: `src/buildings/districts/rya-tanks.js`
 **Guesses**
 - The walls of the houses, the legs of the spheres and their stairs, how high the wall round the eight tanks is (1.8 m), the form of the lattices. The maze of blue pipes at (-4555, 600) is missing.
 - No name, sign or number is on anything.
+
+## The refinery (x -5394 to -4910, z 600 to 845)
+Houses: `pipeline/rya-refinery.json`, looks: `src/buildings/districts/rya-refinery.js`. Everything else: `src/features/rya-refinery.js`. The city's survey does not reach here.
+
+**Read off the aerial photo of 2025**
+- Place and size of 38 steel frames, 14 decks of air coolers, 22 columns, 7 chimneys and 22 houses; where the pipes and their bridges run; the colours seen from above.
+- Heights by shadows, which are about 1.3 times as long as a thing is high (the mast of 30 m in the tank farm throws one of 38 m): the great chimney about 120 m, the slim ones about 38 and 45 m.
+
+**Guesses**
+- Heights of frames, decks and most columns (shadows fall on other plants), what stands inside the frames, all walls. No name, sign or number is on anything.
+- The road tankers, cranes and containers on the photo are not there. North of z 600 stand the boxes of the outskirts still.
