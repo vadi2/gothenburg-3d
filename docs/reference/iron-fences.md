@@ -18,5 +18,7 @@ The hedge's distance from the iron, 0.95 m, is assumed. *Not in the game*: the g
 ## The gate of Trädgårdsföreningen at Södra Vägen (354,438)
 - **Four posts of red brick with bands of limestone**, 1882 (w): two tall ones either side of a wide opening, a low one beyond each with a white globe on it. Iron gates between them.
 - **The park's name in an arch of letters** over the wide opening, a neon sign of 1946 (w).
-- Place: the middle gate of the survey, between the gatehouse and the kiosk. Sizes are measured against the people in the photos (a).
+- Place: the middle gate of the survey, between the gatehouse and the kiosk. Sizes are measured against the people in the photos (a): the tall posts 3 m, the low ones 2.4 m. [tradgardsforeningen](tradgardsforeningen.md) gives about 2 m for the posts, which fits the low ones, and
+  has the letters on two dark curved posts, so newer photos may show another arch. *In the game* the uprights are straight.
+- A tree that the city's survey has in front of the narrow opening on the right is left out: the aerial photo of 2025 shows open paving there.
 - **The gatehouse, Grindstugan, 1902** (354,428): yellow-beige boards, dark brown woodwork, an orange hipped tile roof, a closed-in glass porch (w). *Game*: a red cottage with white corners.

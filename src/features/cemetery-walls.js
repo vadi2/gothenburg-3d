@@ -94,7 +94,7 @@ export default {
         mesh.name = 'cemetery-gate'; mesh.castShadow = true;
         c.meshes.push(mesh);
         if (text) { text.rotation.y = p.rot; text.position.set(p.x, p.y, p.z); c.meshes.push(text); }
-        for (const [x, z, len, r] of bits) solid.push({ x: p.x + k * x + s * z, z: p.z - s * x + k * z, rot: p.rot + Math.PI / 2, len, r });
+        for (const [x, z, len, r, turn = 0] of bits) solid.push({ x: p.x + k * x + s * z, z: p.z - s * x + k * z, rot: p.rot + Math.PI / 2 + turn, len, r });
       }
       ctx.posts.push({ kind: 'barrier', items: solid, shade: [], parts: ({ len, r }) => { const a = Math.max(0, len / 2 - r); return [[0, -a, 0, a, r]]; } });
       const bars = railing(THREE), boards = slats(THREE), sheet = net(THREE, PANEL), post = model(THREE, [[cyl(THREE, 0.024, 0.024, 1, 6, 0, 0.5, 0), '#8f9691']]), rail = model(THREE, [[cyl(THREE, 0.018, 0.018, 1, 6, 0, 0, 0).rotateX(Math.PI / 2), '#8f9691']]);

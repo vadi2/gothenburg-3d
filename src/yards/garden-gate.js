@@ -38,7 +38,7 @@ function leaf(T, w, high) {
   return parts;
 }
 
-/** Returns { stone, brick, iron: geometries, sign: a mesh, solid: [x, z, length along x, radius] }. */
+/** Returns { stone, brick, iron: geometries, sign: a mesh, solid: [x, z, length along x, radius, turned by] }. */
 export function gardenGate(T) {
   const stone = [], brick = [], iron = [], solid = [];
   for (const s of [-1, 1]) {
@@ -49,6 +49,7 @@ export function gardenGate(T) {
     iron.push([box(T, 0.06, 1.5, 0.06, inner, top + 0.75, 0), IRON]); // holds the letters
     // All wings stand open, turned inwards: the wide ones against the tall posts, the narrow ones against the low.
     for (const [w, high, x] of [[WIDE / 2 - 0.03, LEAF, s * (WIDE / 2 - 0.05)], [SIDE - 0.35, 2, s * (WIDE / 2 + TALL[0] + SIDE - 0.05)]]) for (const [g, c] of leaf(T, w, high)) iron.push([g.rotateY(Math.PI / 2).translate(x, 0, -0.1), c]);
+    solid.push([s * (WIDE / 2 - 0.05), -0.1 - (WIDE / 2 - 0.03) / 2, WIDE / 2, 0.05, Math.PI / 2], [s * (WIDE / 2 + TALL[0] + SIDE - 0.05), -0.1 - (SIDE - 0.35) / 2, SIDE - 0.35, 0.05, Math.PI / 2]);
     if (s > 0) for (const y of [top - 0.35, top - 0.05]) iron.push([box(T, WIDE, 0.05, 0.05, 0, y, 0), IRON]);
   }
   for (let i = 0; i < 12; i++) iron.push([arc(T, 0.05, i / 12, (i + 1) / 12), IRON]);
