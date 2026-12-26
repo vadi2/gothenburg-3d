@@ -1,6 +1,6 @@
-# Kungsgatan and Vallgatan: Strömshuset and Hernhutaren after their rebuilding
+# Kungsgatan, Vallgatan, Kyrkogatan: Strömshuset, Hernhutaren and Kochska huset after their rebuilding
 
-Two blocks Inom Vallgraven that were rebuilt between 2019 and 2023. Older photos show them without the floors added then.
+Three places Inom Vallgraven that were rebuilt between 2019 and 2025. Older photos show them without the floors added then.
 **Seen** = in a photo, (w) = written by the owner, architect or builder, (air) = the city's aerial photo of 2025, (a) = assumed. Photo names: [photos.md](photos.md). Colours are read off photos.
 House numbers are those on f48679a9 and shift; the coordinates decide.
 
@@ -51,3 +51,21 @@ Rebuilt 2019 to 2023. The fronts to Kungsgatan and the lower roof with its dorme
 - **Kungsgatan** (100,268 facing yaw 205, looking up 14 degrees): the beige house is **ochre brick with dark red-brown bands**, nine axes as real, but of small windows, over a ground floor in grey stone; the white house is **red-brown** with a broad plain gable. Two floors over the shop, as real. No frames, no red metal floor, no dormers.
 - **Vallgatan 40** (116,338 facing yaw 300): the same ochre brick, four axes, a broad gable, ordinary shop fronts in grey stone; no arches, no pilasters. The right neighbour is white with arches, real grey-cream with rich frames. The left one is yellow in both; its red dormers are missing.
 - From Avenyn's end (226,412 facing yaw 315) nothing red rises over the roofs.
+
+## Kochska huset, Kyrkogatan at the corner of Korsgatan (-24,229)
+Built in the 1820s for the merchant Hans Christian Koch as an inn, wine cellar and home; from the 1920s to 2022 the glass shop of the Josephsson family. Restored by Wallenstam, ready in 2025, architects Kaka (w) [kochska].
+In the data 11.6 m high, 24 m on Korsgatan and 28 m on Kyrkogatan. The place follows from the text ("opposite the cathedral") and the air photo: green roof, cut corner, white cover over the neighbour to the east, as in the photo.
+
+**Seen** (2025, thin cloud, from the crossing):
+- **Three floors: shop, one floor in old brick, one low floor in smooth pale plaster on top.** No dormers.
+- **The brick is bare and very mixed**: grey-beige with single stones from cream to nearly black, `#c9b8ac` at the corner, `#b6a5a2` to the west; pale joints. Flat arches of upright bricks over the windows, and over the shop windows wide ones left from older openings.
+- **Corner cut off**, one window wide, about 3.3 m (data).
+- **Seven window axes on Korsgatan**, about eight on Kyrkogatan (six seen, the rest (a)). First floor: tall windows of six panes; top floor: lower ones of four. All frames **dark wine-red** `#704352`, no surrounds.
+- **A heavy pale grey cornice on small blocks between the brick and the top floor**; a thin one with a dark red metal edge over the shops.
+- Top floor `#dddfde`; over it a **broad edge of green copper in three steps** `#5e8189`. From the street no roof shows; from the air it is a low pale green one (air).
+- Dark red drainpipes, pale grey metal at the foot.
+- **Shop floor**: large windows in oiled brown wood with green copper posts between them, grey-cream panels above, a low foot of pale stone; the door in the cut corner between piers of polished grey stone; on Korsgatan an arched doorway with two black lanterns. Olive trees and shrubs in wooden boxes.
+- **Korsgatan is laid in pale pinkish slabs** `#c3b8bc` with a darker strip `#b8b1b8`; setts begin in Kyrkogatan.
+- The neighbour on Korsgatan is yellow brick, two rows of windows and a small red dormer. (The pink house across the street is only cut by the picture's edge.)
+
+*Game* (Standard, 720b25240, -43.5,255.5 facing yaw 37): the right height, corner and green colour, but a **white plaster palace, two equal floors of windows with white frames over arches, under a steep green roof with dormers**. No brick, no cornice in the middle, no plaster floor, no copper edge. Korsgatan is all setts at the crossing. The yellow neighbour is there.
