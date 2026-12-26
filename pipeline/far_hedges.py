@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/far_hedges.py [RAW_DIR] [DATA_DIR] [PLACE ...]   (defaults: data-raw public/data, all places; "west" is BOXES; needs numpy, pyproj, pyshp, shapely, tifffile)
 Source: Baskarta SHP by Göteborgs Stad, CC0, the lines of the type "Häck". plot_edges.py does the same as far as the grid reaches; beyond it the walls, fences and hedges of plot-edges.json would stand on other ground than the one that is drawn.
 
-Another place: its name, once pipeline/far/<place>.json has its boxes. Add HEDGED = BUILT to src/yards/far/<place>.js, or the hedges that outskirts.bin makes up stand there as well.
+Another place: its name, once pipeline/far/<place>.json has its boxes, or its "drives" if its houses come from elsewhere ("boxes": []). Add HEDGED = BUILT to src/yards/far/<place>.js, or the hedges that outskirts.bin makes up stand there as well.
 Output, both: {"unit": 0.5, "hedges": [[x, z, dx, dz, ...], ...]} in half metres, x east and z south, each point as its difference from the one before. Half a metre is what outskirts.js knows of any line.
 """
 import json, pathlib, sys
@@ -23,7 +23,7 @@ SHORTEST = 2  # m
 
 def main(raw="data-raw", out="public/data", *only):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
-    asked = {p.stem: [shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in json.loads(p.read_text())["boxes"]] for p in sorted((far_layers.HERE / "far").glob("*.json")) if not p.stem.endswith("-houses")}
+    asked = {p.stem: [shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in place["boxes"] or place["drives"]] for p in sorted((far_layers.HERE / "far").glob("*.json")) if not p.stem.endswith("-houses") for place in [json.loads(p.read_text())]}
     lands = {place: shapely.union_all(boxes) for place, boxes in asked.items()}
     west = shapely.union_all([shapely.box(*b) for b in BOXES])  # what a place takes of it, "west" leaves out
     lands["west"] = west - shapely.union_all(list(lands.values()))
