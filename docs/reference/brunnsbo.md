@@ -73,10 +73,11 @@ Read off the aerial photo of 2025, the base map and the height data; the estates
 
 ## Sägengatan, Backa kyrka and Selma Lagerlöfs torg (x 0 to 1003, z -4500 to -3950)
 Read off the aerial photo of 2025, the base map and photos of the church; Sägengatan also from "Moderna Göteborg" (Göteborgs stadsmuseum, vol. 3, part 7).
-- **Sägengatan 1 to 67 (HSB, 1968 to 1971, architect Lars Sjölander):** houses of three floors round yards raised above the car parks. Red brick, a ground floor of pale sprayed plaster, balcony bays with fronts of blue corrugated sheet, dark roofs. Rows of parking bays and low garages outside, tarmac courts, playgrounds and lawns inside.
-- **Backa Röd's north:** point blocks in orange-red like those farther south, and long houses under dark hipped roofs.
-- **Backa kyrka (808,-4070 is the lawn before it; the church stands at 850,-4108):** a white nave under a tiled roof, a tower with open arches for the bells and a low pyramid with a cross. No spire since 1927.
-- **By the square:** a large parking deck (638,-3950), a second one farther north (672,-4330), a paved square between low shops, the school Skälltorpsskolan with a gravel pitch.
+- **Sägengatan 1 to 67 (HSB, 1968 to 1971, architect Lars Sjölander):** a row of courts, open to one side. Red brick on a ground floor of pale sprayed plaster, balcony bays with fronts of blue corrugated sheet, low dark hipped roofs. Tarmac courts, playgrounds and pitches inside; the cars stay outside, in long rows and on a deck (679,-4346).
+- **Backa Röd's north (1968 to 1971):** low slabs of cream panels round yards, seven slabs of eight floors with stacks of balconies behind grey louvres, four orange point blocks, sheds under grass roofs, white pavilions with pyramid roofs. Skälltorpsskolan (117,-4365) has a flat roof with thirteen rows of solar panels.
+- **The 2020s along Litteraturgatan:** one block all pink, its roof too (544,-4197), one in yellows (479,-4100), one plum brown (655,-4408).
+- **Selma Lagerlöfs torg (430,-3960):** homes over shops, the health centre, the culture house and a grocer round a paved square; a large parking deck east of it (638,-3950).
+- **Backa kyrka (861,-4107):** white plaster under a roof of green copper. The tower in the west has open arches for the bells and a low pyramid of slate with a cross, of 1927.
 
 **In the game:** area `sagengatan` in `pipeline/far_houses.py`, `src/buildings/districts/sagengatan.js`, `src/yards/sagengatan-yards.js` (drawn by `src/features/far-yards.js`), and which way the garages look, `src/buildings/districts/north-lanes.js`. **Measured on the photo:** outlines, roofs, bays, courts, walks. **Guesses:** the heights of the raised yards, the houses by the square and both decks (from their shadows), the walls of the school and of the houses that no source describes, which toy stands where. Two blocks by the square (410,-3930; 385,-3915) were still being built in the photo and are left out.
 
