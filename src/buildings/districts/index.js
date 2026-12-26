@@ -174,6 +174,7 @@ import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
+import * as mistralen from './mistralen.js';
 import * as lansmansgardenWest from './lansmansgarden-west.js';
 import * as biskopsgardenWest from './biskopsgarden-west.js';
 import * as worksWest from './works-west.js';
@@ -181,6 +182,7 @@ import * as svarteMosse from './svarte-mosse.js';
 import * as banersgatan from './banersgatan.js';
 import * as koljan from './koljan.js';
 import * as rya from './rya.js';
+import * as ryaNorth from './rya-north.js';
 import * as ryaRefinery from './rya-refinery.js';
 import * as ryaSewage from './rya-sewage.js';
 import * as ryaTanks from './rya-tanks.js';
@@ -403,10 +405,11 @@ const DISTRICTS = [
   kaveros,
   southOfTheHospital,
   biskopsgarden,
+  mistralen,
   biskopsgardenWest, lansmansgardenWest,
   worksWest,
   svarteMosse,
-  rya, ryaRefinery, ryaSewage, ryaTanks, ryaWest, ryaWorks,
+  rya, ryaNorth, ryaRefinery, ryaSewage, ryaTanks, ryaWest, ryaWorks,
   bifrost,
   gruvgatan,
   hogsbohojd,
