@@ -21,7 +21,7 @@ import measure_heights as heights
 from far_houses import LISTS
 import roof_colours
 
-AREAS = {  # boxes x0, z0, x1, z1, m, the same as in BUILT of src/features/outskirts.js
+AREAS = {  # boxes x0, z0, x1, z1, m, the same as in BUILT of src/yards/far/hagen-to-the-sea.js
     "hagen-far-west": [(-5525, 2900, -5195, 3860), (-5525, 3860, -5300, 3960), (-5525, 3960, -5390, 4040), (-5525, 4040, -5455, 4095), (-5195, 2900, -5110, 3240), (-5195, 3558, -5000, 3640), (-5195, 3640, -5045, 3660), (-5195, 3660, -5100, 3734), (-5195, 3734, -5150, 3800)],
     "hagen-shops": [(-5525, 3640, -4940, 4205)],
     "hagen-coast": [(-6000, 2500, -5525, 4205), (-5525, 2500, -5000, 2900)],
