@@ -8,7 +8,7 @@
 // API: ctx.heightAt(x, z)     top surface: bridge deck if there is one, else the ground
 //      ctx.heightAt(x, z, y)  the surface for something currently at height y (stays under a high deck)
 //      Footbridges over streets only count when y is given (Infinity for the top): everything else there is on the street.
-//      ctx.groundAt(x, z)     terrain only
+//      ctx.groundAt(x, z)     terrain only, and beyond the city the streets of outskirts.js with their bridges; y as above
 //      ctx.bridges.trackAt(cls, x, z)  a raised tram track or railway on land
 //      ctx.bridges.onGround(s)  the parts of an owned segment that lie on the ground, as lines: roads.js draws those
 //      ctx.bridges.lowRuns(s)   the same, and where it is so low that nothing can stand below it
@@ -106,7 +106,7 @@ export default {
       const on = deckUnder(x, z, y);
       if (on?.piece.overTram) return on.y + riseOver(on.piece.d, x, z, on.y, deckAt);
       if (on) return on.piece.d.land || on.cap ? Math.max(on.y, ground(x, z)) : on.y; // a ramp along a slope, or past the end of a bridge: the hill can be higher
-      const pool = inPool(x, z), floor = pool ? floorAt(x, z, y) : null, g = floor ?? platforms.at(x, z) ?? holeAt(x, z, y) ?? ground(x, z);
+      const pool = inPool(x, z), floor = pool ? floorAt(x, z, y) : null, g = floor ?? platforms.at(x, z) ?? holeAt(x, z, y) ?? ground(x, z, y);
       return pool && floor === null && g > y ? y : g; // beside the low boards lies water, not a bank for a wheel to climb
     };
     const elsewhere = (y) => ctx.mode === 'ride' && ctx.player && Math.abs(ctx.player.position.y - y) > HEADROOM;

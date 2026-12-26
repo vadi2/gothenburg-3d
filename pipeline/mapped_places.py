@@ -167,6 +167,7 @@ class Place:
         self.water = shapely.union_all([p for _, p in outlines(("natural", ("water",)))] + [shapely.LineString(p).buffer(4) for t, p in self.ways if t.get("waterway") in ("river", "stream") and len(p) > 1])
         self.woods = shapely.union_all([p for _, p in outlines(("landuse", ("forest",)), ("natural", ("wood", "scrub")))])
         self.play, self.pitches = [p for _, p in outlines(("leisure", ("playground",)))], outlines(("leisure", ("pitch",)))
+        self.laid_pitches = [shapely.Point(p[0] / 10, p[1] / 10) for p in json.loads((data / "pitches.json").read_text())["pitches"] if p[8:] == [1]]  # by far_pitches.py
         self.addresses = [(t["addr:street"], shapely.Polygon(p).centroid, t.get("building:levels"), t.get("roof:levels")) for t, p in self.ways if "addr:street" in t and len(p) > 3]
         self.entrances = [p for t, p in tagged_points(raw / f"mapped/{name}.osm") if "addr:housenumber" in t] if self.asked.get("fine") else []
 
@@ -484,7 +485,7 @@ def grounds(place, solid):
             free = max(shapely.get_parts(free), key=lambda p: p.area)
             spots.append(shapely.maximum_inscribed_circle(free).interpolate(0).buffer(min(6, shapely.maximum_inscribed_circle(free).length), 3))
     for t, pitch in place.pitches:
-        if place.area.contains(pitch.centroid):
+        if place.area.contains(pitch.centroid) and not any(pitch.contains(p) for p in place.laid_pitches):
             courts.append((TURF if t.get("surface") in ("grass", "artificial_turf") else GRIT, pitch))
     for i, spot in enumerate(p for p in spots if place.area.contains(p.centroid)):
         courts.append((SAND, spot))
