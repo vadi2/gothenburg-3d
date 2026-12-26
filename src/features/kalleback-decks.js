@@ -4,6 +4,7 @@
 import { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, IcosahedronGeometry, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { COURT, TILT, corners, slabFrame } from '../yards/kalleback-court.js';
+import { slim } from '../yards/slim.js';
 
 // Middle, and half the size, m. floor: its colour; hut: from the middle to a small square roof, and its colour. beds: [x, z, half wide, half deep] from the middle, with shrubs; wood: the same, a floor of planks; pen: a low edge round sand.
 const GREEN = '#5f9684', GARDEN = { half: [14, 12.5], hut: [9, 0, GREEN], beds: [[0, -11.4, 12.5, 0.7], [-13, 0.8, 0.6, 11]], floor: '#7f7668' }, DECKS = [
@@ -102,6 +103,6 @@ export default {
     const mesh = new Mesh(mergeGeometries(parts), new MeshLambertMaterial({ vertexColors: true }));
     mesh.name = 'kalleback-decks';
     mesh.castShadow = mesh.receiveShadow = true;
-    ctx.scene.add(mesh);
+    ctx.scene.add(slim(mesh));
   },
 };
