@@ -7,7 +7,7 @@ import { edges, lid, rect } from './facade.js';
 const WHITE = paint('#d9d4c8', 'concrete'), OCHRE = paint('#c9aa6b', 0), FRAME = paint('#4a4844', 0), GOLD = paint('#a9843f', 0), ROOF = paint('#5d6468', 'roofing'), STEP = paint('#a9a69e', 'granite');
 
 // +x out of the front, to the west; z along it, to the north.
-export default [{ name: 'The hotel by the race track in Åby', at: [2184, 6456], origin: [2174.6, 6455.1], heading: 176.25, sea: 20, door: [2, 6], fine: true, tall: 52, build }];
+export default [{ name: 'The hotel by the race track in Åby', at: [2184, 6456], origin: [2174.6, 6455.1], heading: 176.25, sea: 10.4, door: [2, 6], fine: true, tall: 52, build }];
 
 const HALF = 27.5, BACK = -19.35, FOOT = -5, GROUND = 6.5, OFFICE = 3.6, ROOM = 3.05, ROOMS = GROUND + 3 * OFFICE, TOP = ROOMS + 10 * ROOM + 0.7;
 
@@ -31,7 +31,7 @@ function build(p, f) {
   }
   // Two entrances under canopies of gilded metal, and the step before them.
   for (const z of [13.8, -1.5]) { p.box(2.6, 0.35, 5.6, GOLD, 1.3, 3.5, z); for (const s of [-1, 1]) p.box(0.16, 3.4, 0.16, GOLD, 2.4, 1.7, z + s * 2.6); }
-  p.box(3, 0.3, 40, STEP, 1.5, -0.1, 6);
+  p.box(3, 2, 40, STEP, 1.5, -0.95, 6); // the ground falls 1.5 m along it to the south
   // The rooms on the roof, higher at the south end.
   for (const [z0, z1, h] of [[-26.5, 9, 2.7], [-26.5, -13, 5.2]]) { const r = rect(BACK + 2.2, -2.2, z0, z1); f.walls(r, TOP - 0.5, TOP + h, WHITE); lid(f, r, [BACK / 2, (z0 + z1) / 2], TOP + h, ROOF); f.band(r, TOP + h - 1.7, TOP + h - 0.6, 0.03, FRAME); }
 }
