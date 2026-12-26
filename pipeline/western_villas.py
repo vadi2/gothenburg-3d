@@ -189,7 +189,7 @@ def main(raw, data, only=None):
             continue
         path = here / f"{name}.json"
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
-        rings = [b["r"][0] for b in json.loads((data / "buildings.json").read_text())["buildings"]] + [b["r"] for f in LISTS if f != path.name and (here / f).exists() for b in json.loads((here / f).read_text())]
+        rings = [b["r"][0] for b in json.loads((data / "buildings.json").read_text())["buildings"]] + [b["r"][0] if isinstance(b["r"][0], list) else b["r"] for f in LISTS if f != path.name and (here / f).exists() for b in json.loads((here / f).read_text())]
         others = [np.array(r).reshape(-1, 2) / 10 for r in rings]
         taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.Point(o[0])) < 60]
         used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], {(x, z): hand for x, z, *hand in SEEN.get(name, [])}

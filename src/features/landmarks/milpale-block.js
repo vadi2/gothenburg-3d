@@ -1,5 +1,5 @@
 // The new block at Milpålegatan: four to seven floors of pale brick round a paved court. Outline and heights off the city's base map, steps,
-// planted roofs and terraces off its aerial photo of 2025, walls off a street photo; docs/reference/molndalsvagen.md says what is a guess.
+// planted roofs and terraces off its aerial photo of 2025, walls off a street photo, balconies to the west and to the court in the east under the roofs that the map has over them; docs/reference/molndalsvagen.md says what is a guess.
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, rect, wall } from './facade.js';
 import { balconies, flat, floors, vents } from './buras-steps.js';
@@ -27,18 +27,18 @@ function build(p, f, drop, ground) {
   };
   const T4 = 12.8, T5 = 15.8, T6 = 18.3, T7 = 21.1;
   // North: four floors under sedum, a terrace towards the court.
-  const n = box(-0.8, 24.8, -1, 7.8, T4, GRASS), nt = box(12.6, 24.8, 7.6, 10.1, T4 - 3.05, DECK); front(n[0], T4, { bays: [2, 5] }); front(n[1], T4, { shop: false }); front(nt[2], T4 - 3.05, { shop: false });
+  const n = box(-0.8, 24.8, -1, 7.8, T4, GRASS), nt = box(12.6, 24.8, 7.6, 10.1, T4 - 3.05, DECK); front(n[0], T4, { bays: [4] }); front(n[1], T4, { shop: false }); front(nt[2], T4 - 3.05, { shop: false });
   // West: five floors with a floor of terraces round the top one, and two rooms for the stairs on the roof.
-  const w = box(-0.7, 13.6, 7.6, 51, T4, DECK), wt = box(1.2, 9.8, 9.6, 51.6, T5, RUST); front(w[3], T4, { bays: [1, 4, 8, 11], slab: 1.5 }); front(w[1], T4, { shop: false, bays: [2, 5, 8, 11], from: 2.6 });
+  const w = box(-0.7, 13.6, 7.6, 51, T4, DECK), wt = box(1.2, 9.8, 9.6, 51.6, T5, RUST); front(w[3], T4, { bays: [2, 3, 5, 7, 9, 10], slab: 1.5 }); front(w[1], T4, { shop: false, bays: [2, 5, 8, 11], from: 2.6 });
   for (const e of [wt[1], wt[3]]) f.row(e, 11, T4 + 0.35, 2.4, 2.1, { ...pane, bars: [2, 0] });
   p.box(5.4, 0.06, 24, DECK, 6.8, T5 + 0.04, 38.2); for (const [a, b, c, d] of [[3.5, 8.3, 18.6, 25], [8.2, 11, 45.4, 51]]) flat(p, f, rect(a, b, c, d), T4, T5 + 2.7, DARK, SHEET, DARK, 0.1);
   for (let i = 0; i < 7; i++) { p.box(1.5, 0.4, 0.8, WOOD, 5.2 + (i % 2) * 3, T5 + 0.3, 28 + i * 3.1); p.box(0.7, 0.8, 0.7, LEAVES, 4.7 + ((i + 1) % 2) * 3.8, T5 + 0.45, 29.2 + i * 3.1); }
   // South: six floors, the top one a little narrower.
-  const s = box(0.9, 26.4, 50.4, 61.8, T6 - 3.05, DECK), st = box(1.9, 25, 52, 60, T6, GRASS); front(s[2], T6 - 3.05, { bays: [1, 4, 6] }); front(s[1], T6 - 3.05, { shop: false }); front(s[3], T6 - 3.05); front(s[0], T6 - 3.05, { shop: false, to: 25.5, from: 13.5, bays: [1] });
+  const s = box(0.9, 26.4, 50.4, 61.8, T6 - 3.05, DECK), st = box(1.9, 25, 52, 60, T6, GRASS); front(s[2], T6 - 3.05, { bays: [1, 4, 6] }); front(s[1], T6 - 3.05, { shop: false }); front(s[3], T6 - 3.05, { bays: [1] }); front(s[0], T6 - 3.05, { shop: false, to: 25.5, from: 13.5, bays: [1] });
   for (const e of [st[2], st[0]]) f.row(e, 7, T6 - 2.7, 2.2, 2.1, pane); vents(p, T6, [8, 54], [13.5, 56]);
   // East, along the tracks: five, six and seven floors from the north.
   const e1 = box(...EAST[0], T5, GRASS), e2 = box(...EAST[1], T5, DECK), e3 = box(...EAST[2], T6, DECK), m2 = box(32, 42.4, 7.6, 29.6, T6 + 0.4, GRASS), m3 = box(32.6, 43, 30.4, 59.6, T7, SHEET);
-  front(e1[0], T5, { bays: [1] }); front(e1[1], T5); front(e2[1], T5, { bays: [1, 4] }); front(e3[1], T6, { bays: [2, 5, 8] }); front(e3[2], T6, { bays: [1] }); front(e1[3], T5, { shop: false }); front(e2[3], T5, { shop: false, bays: [1, 4] }); front(e3[3], T6, { shop: false, bays: [2, 5, 8] });
+  front(e1[0], T5, { bays: [1] }); front(e1[1], T5); front(e2[1], T5, { bays: [1, 4] }); front(e3[1], T6, { bays: [2, 5, 8] }); front(e3[2], T6, { bays: [1] }); front(e1[3], T5, { shop: false }); front(e2[3], T5, { shop: false, bays: [1, 3] }); front(e3[3], T6, { shop: false, bays: [2, 5, 7] });
   for (const e of [m2[1], m2[3]]) f.row(e, 6, T5 + 0.4, 2.2, 2.1, pane); for (const e of [m3[1], m3[3]]) f.row(e, 8, T6 + 0.35, 2.2, 2.1, pane); f.row(m3[2], 3, T6 + 0.35, 2.2, 2.1, pane);
   flat(p, f, rect(38, 42, 7.8, 10.8), T6, T6 + 2.6, DARK, SHEET, DARK, 0.1); vents(p, T6 + 0.4, [36.5, 13], [39.5, 14.5]); vents(p, T7, [39.5, 34], [37.5, 45], [40.5, 47], [35, 48.5], [38, 51]);
   court(p, f, ground, drop);

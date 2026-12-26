@@ -20,4 +20,4 @@ sheet side follow each other, which parts of the low houses have loggias to the 
 
 Dirt and wear: brown streaks under the ends of the gallery floors, stains on the grey fronts, patched asphalt with a reddish pavement (`#8a7d78`, a).
 
-Not compared: the old reservoir's granite stair and gate with three stone balls (-2601,1845). West of -2503,1938 newer houses stand on the right side of the photo's view.
+The old reservoir's granite stair and gate with three stone balls (-2601,1845) stand in `landmarks/graberget-reservoir.js`; their measures are read off the study's photo. West of -2503,1938 newer houses stand on the right side of the photo's view.
