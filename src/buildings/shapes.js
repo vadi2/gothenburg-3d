@@ -28,7 +28,7 @@ export function longest(r) {
   return most;
 }
 
-/** The way a house runs, one metre long: the side that most of the walls lie along or square to (within 5 degrees), of several the longest. */
+/** The way a house runs, one metre long: the side that most of the walls lie along or square to (less so the more they turn from it, up to 5 degrees), of several the longest. */
 export function mainWay(r) {
   const sides = [];
   for (let i = 0; i < r.length; i += 2) {
@@ -38,7 +38,7 @@ export function mainWay(r) {
   let most = 0, way = [1, 0];
   for (const [ax, ay, long] of sides) {
     let fits = long * 0.01;
-    for (const [bx, by, l] of sides) if (Math.min(Math.abs(ax * bx + ay * by), Math.abs(ax * by - ay * bx)) < 0.087) fits += l;
+    for (const [bx, by, l] of sides) fits += l * Math.max(0, 1 - Math.min(Math.abs(ax * bx + ay * by), Math.abs(ax * by - ay * bx)) / 0.087);
     if (fits > most) { most = fits; way = [ax, ay]; }
   }
   return way;
