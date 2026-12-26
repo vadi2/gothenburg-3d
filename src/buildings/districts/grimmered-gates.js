@@ -23,6 +23,6 @@ export { LOOKS };
 
 export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]) b.hut = 1; // or those with a measured height would be taken for houses, which have no gates: see isLow in classify.js
+  for (const b of buildings) if (LOOKS[b.look] && !b.g) b.hut = 1; // a measured height: it would be taken for a house, which has no gates, see isLow in classify.js
   return found;
 }
