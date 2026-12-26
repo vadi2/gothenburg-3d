@@ -21,6 +21,7 @@
 #histories .card .from { margin-top: 14px; color: var(--hud-dim); font-size: 14px; }
 #histories ul { margin: 2px 0 0; padding: 0; list-style: none; font-size: 14px; }
 #histories a { display: inline-block; padding: 3px 0; color: var(--hud-accent); text-underline-offset: 2px; overflow-wrap: anywhere; }
+#histories .story a { display: inline; padding: 0; text-decoration: underline; overflow-wrap: break-word; } /* within the running text */
 #histories .ride { display: block; min-height: 38px; margin-top: 12px; padding: 0 16px; background: var(--hud-accent); color: #0e1c28; font-weight: 700; }
 #histories .card.right { left: auto; right: var(--hud-gap); }
 /* On a phone at the top, below the words of the menu: the lower part belongs to the thumbs. */
