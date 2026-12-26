@@ -21,7 +21,7 @@ import { gitIn, next, shortRun } from './lib/short-run.mjs';
 
 // Tools, not tests: they take arguments or run for minutes.
 const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
-const LIMIT = 10 * 60_000; // per test, for one that hangs; the longest take 3 minutes on a fast machine of GitHub's and 6 on a slow one
+const LIMIT = 20 * 60_000; // per test, for one that hangs, not for a slow one: the longest take 4 minutes here, and up to 3.5 times as long on a bad day of GitHub's
 // Each test says in the comment at its top what it needs: `// run-all: 45 s, 3 GB`, both or one. So two branches with a new test do not meet here.
 // Seconds (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. Without: GUESS, for were a new, long one to
 // start last, the machine would wait for it alone. GB: the most memory it takes at any moment, measured in a full run: a test starts only if there is
