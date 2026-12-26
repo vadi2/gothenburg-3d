@@ -1,5 +1,6 @@
 // Beyond the southern edge of the map in Mölndal, up to z 4620: offices, halls and shops on both sides of the river and the motorway, the houses on the slope behind Krokslätts Fabriker, and
 // the hotel tower. Outlines, roofs and heights: pipeline/south-edge.json. What is measured and what is a guess: docs/reference/south-edge.md.
+import { ARM_OFFICE, BAYS_HALL, BLUE_VENTS, SEAM_HALL, SEAM_OFFICE, TOOTH_PLANT } from './mill-street-roofs.js';
 import { ATRIUM, DECK as SOUTH_DECK, PLANT } from './molndal-south-roofs.js';
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
@@ -46,7 +47,10 @@ export const LOOKS = {
 
   seOffice: office(PALE),
   seOffice3: office(['#dcdcd7'], { felt: '#8f979b', cap: '#e2e2de', set: [3.4, 3, '#a9adae'] }),
-  seOfficePale: office(PALE, { felt: '#a3adb4' }),
+  seOfficeHip: office(['#cfcfca'], { roof: 'hipped', pitch: 0.16, sheet: '#6f7677' }),
+  seOfficeSmall: office(['#cfcfca'], { felt: '#6b7072', noPlant: 1, works: SEAM_OFFICE }),
+  seOfficeArm: office(PALE, { noPlant: 1, works: ARM_OFFICE }),
+  seOfficePale: office(PALE, { felt: '#a3adb4', noPlant: 1, works: BLUE_VENTS }),
   seOfficeYard: office(['#c9cac6'], { works: ATRIUM }),
   sePlant: office(['#d3d4d1'], { noPlant: 1, works: PLANT }),
   seBlock: office(['#b9bab6']),
@@ -56,13 +60,17 @@ export const LOOKS = {
 
   seGrey: hall(PALE, { felt: GREY }),
   seHallDark: hall(['#b4b5b2', '#c4c3bd'], { felt: DARK }),
+  seHallBays: hall(['#b4b5b2'], { felt: '#666a6a', noPlant: 1, works: BAYS_HALL }),
+  seHallSeams: hall(['#c4c3bd'], { felt: DARK, noPlant: 1, works: SEAM_HALL }),
+  seLink: hall(PALE, { felt: '#b3aea4', noPlant: 1 }),
+  seGreyBare: hall(PALE, { felt: '#5f6466', noPlant: 1 }),
   seHallBlue: hall(['#c9cbca'], { roof: 'gabled', pitch: 0.06, sheet: '#84909a', span: 20 }),
   seBlueLow: hall(['#7d95a3'], { felt: '#8fa0aa' }),
   seWhite: hall(['#dfe0dc'], { felt: '#c5c6c1', cap: '#dfe0dc' }),
   sePale: hall(['#cdd0d0'], { felt: '#b5bcc1', cap: '#cdd0d0' }),
   seWhiteLit: hall(['#d5d8d8'], { felt: '#b5bcc1', cap: '#cdd0d0', noPlant: 1, works: SKYLIGHTS }),
   seGreyPale: hall(['#c4c8c9'], { felt: '#8f989b' }),
-  seSheds: hall(['#b4b5b2'], { felt: '#8a9092', noPlant: 1, works: RIDGES }),
+  seSheds: hall(['#b4b5b2'], { felt: '#8a9092', noPlant: 1, works: [...RIDGES, ...TOOTH_PLANT] }),
   seGabled: hall(['#c4c3bd'], { roof: 'gabled', pitch: 0.2, sheet: '#9a9d98' }),
   seGabledDark: hall(['#c4c3bd'], { roof: 'gabled', pitch: 0.1, sheet: '#6a6e6d', span: 18 }),
   seGreen: office(['#d5d8cd'], { felt: '#a9bba6', cap: '#c6d2c2', noPlant: 1 }),
@@ -92,10 +100,16 @@ for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.ground
 // Middle of each house on the map, x east and z south in metres, by look.
 const HOUSES = {
   sePoint: [[2515.9, 4231.9], [2469.8, 4237], [2417, 4246.6], [2522.5, 4284.6], [2476.7, 4284.9], [2425.7, 4295.9]],
-  seGrey: [[2509.4, 4150.3], [2645.7, 4168.8], [2652.1, 4216.1], [2659.5, 4267.2], [2673.7, 4417.3], [2713.5, 4230.1], [2714.7, 4307.4], [2753.8, 4280.6], [2761.2, 4349.2], [2794, 4473.9], [2782.8, 4534], [2820.7, 4553.6], [2797.2, 4556.6], [2756.1, 4585.8], [2787.6, 4580.1], [2842.8, 4160.9], [2862.9, 4177.4], [2897.1, 4223.1], [2994.1, 4286], [3173.9, 4454.1], [3252.8, 4426.2], [3095.2, 4417]],
+  seGrey: [[2509.4, 4150.3], [2645.7, 4168.8], [2652.1, 4216.1], [2659.5, 4267.2], [2673.7, 4417.3], [2713.5, 4230.1], [2714.7, 4307.4], [2753.8, 4280.6], [2761.2, 4349.2], [2794, 4473.9], [2782.8, 4534], [2820.7, 4553.6], [2797.2, 4556.6], [2756.1, 4585.8], [2787.6, 4580.1], [3173.9, 4454.1], [3252.8, 4426.2], [3095.2, 4417]],
+  seLink: [[2994.1, 4286]],
+  seGreyBare: [[2842.8, 4160.9], [2897.1, 4223.1]],
+  seOfficeSmall: [[2862.9, 4177.4, 140, 1]],
+  seOfficeHip: [[2877.9, 4372.4, 100, 1]],
+  seHallBays: [[2872.6, 4258.4]],
+  seHallSeams: [[2892.2, 4169.6]],
   seOffice3: [[2590.8, 4162.2]],
   seShed: [[2665.9, 4162.2], [2666.8, 4171.6], [2523.2, 4205.2], [2531.4, 4212.9], [2534.6, 4221.2], [2449.6, 4225.8], [2439.9, 4230.6], [2446.2, 4229.4], [2539.8, 4426.3], [2689.9, 4533.8], [2787, 4352.9], [2813.7, 4534.4], [3069.8, 4359.4]],
-  seOffice: [[2505.3, 4170.1], [2841, 4233.1], [2877.9, 4372.4], [2975.7, 4217.2], [3065.9, 4252.9], [3230.1, 4438.8]],
+  seOffice: [[2505.3, 4170.1], [2841, 4233.1], [3065.9, 4252.9], [3230.1, 4438.8]],
   seShedRust: [[2541.1, 4176.2], [2543.3, 4297.2]],
   seTiled: [[2648.3, 4201.9], [3142.8, 4335.4]],
   seLong: [[2557.9, 4254.6]],
@@ -111,7 +125,7 @@ const HOUSES = {
   seShopBlue: [[2602.4, 4536.5]],
   seShopPale: [[2567.4, 4443.8]],
   seHallBlue: [[2721.4, 4210.9]],
-  seHallDark: [[2733.8, 4289.4], [2761.8, 4444.9], [2892.2, 4169.6], [2872.6, 4258.4], [3005.4, 4211.6], [3017.4, 4281.1], [3099.2, 4333.9], [3184.4, 4395.7], [3263.1, 4469.1], [3203, 4505.1]],
+  seHallDark: [[2733.8, 4289.4], [2761.8, 4444.9], [3005.4, 4211.6], [3017.4, 4281.1], [3099.2, 4333.9], [3184.4, 4395.7], [3263.1, 4469.1], [3203, 4505.1]],
   seBlueLow: [[2737.6, 4321.4]],
   seWhite: [[2743, 4399.2]],
   seGabled: [[2732.6, 4449.4]],
@@ -121,6 +135,7 @@ const HOUSES = {
   seVilla: [[2938.6, 4265.4]],
   seSheds: [[2922.3, 4365.9]],
   sePale: [[3080.5, 4277.7], [3165.8, 4445.6]],
+  seOfficeArm: [[2975.7, 4217.2]],
   seOfficePale: [[2981.1, 4287.1]],
   seTiledHip: [[2992.6, 4355.6], [3141.5, 4597.1]],
   seWhiteLit: [[3031.9, 4345.9]],

@@ -4,6 +4,7 @@
 // run-all: 47 s
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { gameReady } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -20,8 +21,8 @@ const page = await browser.newPage({ viewport: { width: 400, height: 400 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-await page.goto(`http://localhost:${PORT}/?only=environment,roads`);
-await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+await page.goto(`http://localhost:${PORT}/?only=environment,roads`, { waitUntil: 'commit' });
+await gameReady(page);
 
 const result = await page.evaluate(() => {
   const { ctx } = window.__game, { THREE: T, renderer, scene, sky } = ctx;
