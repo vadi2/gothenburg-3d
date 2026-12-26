@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/open_places.py RAW_DIR DATA_DIR PLACE...   (needs pya
 Then:  python3 -I pipeline/far_houses.py RAW_DIR DATA_DIR lists
 Reads  pipeline/open/<place>.json: {"boxes": [[x0, z0, x1, z1], ...], "seen": [[x, z, {...}], ...], "gone": [[x, z], ...]}, in m, x east and z south. "seen": what is known of the house whose middle is nearest, within 6 m; its words go
        into the row as they are (look, h, k, c, rs, gables, doors, ...); "homes": n cuts a row into n homes; "parts": [{"ring": [[x, z], ...], ...}, ...] puts
-       these pieces in its place, each with words of its own; "free": 1, no drive, path or hedge of its own. "gone": outlines of houses that are no longer there.
+       these pieces in its place, each with words of its own; "free": 1, no drive, path or hedge of its own; "street": 1, its look has `street`, so its height counts from the lowest corner. "gone": outlines of houses that are no longer there.
        "quarters": [[[x0, z0, x1, z1], {"look": [...], "k": [...], "h": [least, most]}], ...]: what the villas of that part look like, instead of what kind_of() makes up; by lot.
 Writes pipeline/far/<place>-houses.json, for far_houses.py, and src/yards/far/<place>.js, not to be changed by hand: what you add yourself goes in <place>-more.js.
 
@@ -313,14 +313,16 @@ def main(raw, data, names):
                 b["gables"] = words
             if c == "detached" and h < 48:
                 b["attic"] = 1
-            own_ground = {k: v for k, v in hand.items() if k not in ("homes", "free")}
-            b.update(own_ground)
+            if "look" in hand:  # what is known of it does not go with a roof made up for a villa
+                b.pop("gables", None), b.pop("attic", None)
+            b.update({k: v for k, v in hand.items() if k not in ("homes", "free", "street")})
             if b["rs"] == "flat" or b["c"] != "detached":
                 for k in ("gables", "attic"):
                     if k not in hand:
                         b.pop(k, None)
             fall = ground.fall(p)
-            b["h"] = max(b["h"], round(fall * 4 + 17) if b["h"] < 30 else round(fall * 10 + 25))  # else the slope would cover the wall uphill
+buried = fall if hand.get("street") else fall * 0.4 if fall > 2 else 0  # m of the wall uphill: extrude.js lifts the base of a house by the rest, unless its look has `street`
+            b["h"] = max(b["h"], round(fall * 4 + 17) if b["h"] < 30 else round(buried * 10 + 25))
             others_here = houses.difference(p.buffer(0.3))
             if not hand.get("free"):
                 if b["c"] == "garage":
@@ -350,7 +352,7 @@ def main(raw, data, names):
             b["doors"] = xz(at)
             slabs.extend((pick(p, 8, STONE), q) for q in parts(g.difference(onto).difference(houses), 0.8))
             drives.append(g)
-        table = pd.DataFrame({"geometry": [f[0] for f in found] + taken, "class": [b["c"] for b in rows] + ["other"] * len(taken)})
+        table = pd.DataFrame({"geometry": [f[0] for f in found] + taken, "class": [b["c"] if not f[2].get("free") else "other" for f, b in zip(found, rows)] + ["other"] * len(taken)})
         ways = [(k, bridge, longer(g)) for k, bridge, g in lines + streets.lines if k < NAMES.index("hedge") and g.intersects(area)]
         hedges, _, _ = gardens(table, pd.DataFrame({"geometry": [area], "class": ["residential"]}), shapely.union_all([green(x0, -y1, x1, -y0), *parks]), ways, area)
         open_there = shapely.union_all([g.buffer(0.7) for g in drives] + [p.buffer(1) for p in parks])

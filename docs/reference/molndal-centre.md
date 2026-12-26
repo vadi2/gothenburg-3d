@@ -17,7 +17,7 @@ Oblique air photos in the [study for the railway by Trafikverket](https://bransc
 - **The mills by the rapids**: Stora Götafors (3759, 5588), four to five floors with a higher tower at its western end, red brick, windows in grey-green frames; the flour mill (3716, 5604) and Lilla Götafors (3811, 5563) with brown tiled
   gables; F-fabriken (3799, 5551) with large windows; cream plaster in the old laundry (3854, 5551) and in the city museum (3879, 5522).
 - **The small houses round them**: boards in white, cream, pale yellow, pale blue and grey, one or two floors, orange to brown tiles, brick chimneys.
-- **Forsåker**: the long paper mill of 1896 (3502, 5765); Kromofabriken (3413, 5882), five floors, grey-brown, yellow brick under wide iron windows; the barn of dark stone (3654, 5910); Villa Korndal (3321, 5737), cream plaster, steep slate-grey
+- **Forsåker**: the long paper mill of 1896 (3502, 5765), red brick with a dark roof in the north-east, patched white under a long white one in the south-west; Kromofabriken (3413, 5882), five floors, grey-brown, yellow brick under wide iron windows, the top dark red, with a low white wing; the barn of dark stone (3654, 5910); Villa Korndal (3321, 5737), cream plaster, steep slate-grey
   roofs, a stair tower with a spire in the corner between its two halves; Tibellska villan (3225, 5864), pale wood under a red roof.
 
 ## Guesses
@@ -28,5 +28,5 @@ Oblique air photos in the [study for the railway by Trafikverket](https://bransc
 - **The bent, plastered house** at (3615, 5573) and the bricks of (3737, 5573).
 
 ## Not right yet
-- **Forsåker is being rebuilt**: about thirty of its forty mill buildings are gone, eleven stay. The map still has some of the others. Which ones stand today could not be seen for the three named above.
+- **Forsåker is being rebuilt**: about thirty of its forty mill buildings are gone, eleven stay. The map still has some of the others. One (3386, 5831) is not on the air photo and is left out; whether the three named above still stand could not be seen.
 - **Small streets** are drawn only to about z 5540; further south they are a grey blur, so drives and paths there end at a street that one hardly sees. Team A's; `pipeline/far_streets.py` can do it.
