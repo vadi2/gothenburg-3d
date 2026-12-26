@@ -9,7 +9,7 @@ Paved is what is grey in the photo and smooth: a lawn is green, soil and roof ti
 Where the edges of the survey close round a piece of it, that piece has their shape. A garage whose gate is known gets a drive in any case: in the photo the shade of a house often hides it.
 What it can't know: asphalt under trees in leaf or in deep shade, decks of wood, gravel that is brown. Look at the picture of the game from above, beside the photo.
 
-Output: {"unit": 0.2, "paving": [[kind, [x, z, dx, dz, ...], hole, ...], ...]}, x east and z south, each point as its difference from the one before; kind 0 asphalt, 1 pale slabs. Sorted by place, so that two branches rarely meet in one line.
+Output: {"unit": 0.2, "paving": [[kind, [x, z, dx, dz, ...], hole, ...], ...]}, x east and z south, each point as its difference from the one before; kind 0 asphalt, 1 slabs. Sorted by place, so that two branches rarely meet in one line.
 """
 import json, math, pathlib, sys
 
@@ -33,6 +33,7 @@ NEAR = 10  # m
 GAP = 2.5  # m between two ends of an edge that belong together
 PALE = 495  # of 765: slabs rather than asphalt
 LEAST = 5  # m2
+PATIO = 90  # m2: smaller paving that leads to no lane is slabs
 CUT = 100  # m: pieces are cut along this grid, for a street with all of its drives is one piece of a kilometre with a hundred holes
 DRIVE = 18  # m: no drive is longer that nobody sees
 
@@ -137,7 +138,12 @@ def paved(photo, area, edges, fences, houses):
     mask = ndimage.binary_opening(ndimage.binary_closing(mask, disk(3)) & ~roof, disk(2)) & ~r.fill(streets)
     mask = ~large(~large(mask, LEAST), LEAST)
     pale = ndimage.median_filter(level[::2, ::2], 9).repeat(2, 0).repeat(2, 1)[:level.shape[0], :level.shape[1]] > PALE
-    pale = large(ndimage.binary_opening(mask & pale, disk(3)), LEAST)
+    label, n = ndimage.label(ndimage.binary_dilation(mask | r.fill(streets), disk(1)))
+    patio = (ndimage.sum(mask, label, range(n + 1)) < PATIO * K * K)[label] & (label > 0)
+    patio &= ~np.isin(label, np.unique(label[r.fill(streets)]))
+    beside = np.isin(label, np.unique(label[r.fill(houses.buffer(2))]))
+    mask, patio = mask & ~(patio & ~beside), patio & beside  # soil in a garden
+    pale = mask & patio | large(ndimage.binary_opening(mask & pale, disk(4)), 2.5 * LEAST)
     slabs = r.shape(pale).simplify(0.4).buffer(0)
     asphalt = shapely.union_all([r.shape(mask & ~pale).simplify(0.4).buffer(0.1), streets.simplify(0.05).buffer(0)]).difference(slabs)
     return asphalt.difference(houses), slabs.difference(houses)
