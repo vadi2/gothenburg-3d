@@ -15,8 +15,8 @@ const within = (r, x, z) => {
   return odd;
 };
 export const inGarden = (x, z) => x > 364 && x < 644 && z > -2 && z < 414 && within(GARDEN, x, z);
-/** Where gravel yards are of the garden's pink-grey stone: there, and at the southern end of Heden, on the playground and in the preschool's yard. */
-export const pinkGravel = (x, z) => inGarden(x, z) || atEntrance(x, z) || (x > 685 && x < 825 && z > 650 && z < 770);
+/** Where gravel yards are of the garden's pink-grey stone: there, at the southern end of Heden on the playground and in the preschool's yard, on Odinsplatsen, and in the entrance park of Slottsskogsvallen. */
+export const pinkGravel = (x, z) => inGarden(x, z) || atEntrance(x, z) || (x > 685 && x < 825 && z > 650 && z < 770) || (x > 1037 && x < 1103 && z > -302 && z < -236);
 
 /** The entrance park of Slottsskogsvallen: its outline is that of its paths and gravel, see pipeline/small_parks.py. */
 const atEntrance = (x, z) => x > -1692 && x < -1560 && z > 3044 && z < 3192;
