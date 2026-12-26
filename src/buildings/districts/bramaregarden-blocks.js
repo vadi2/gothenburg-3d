@@ -1,10 +1,10 @@
-// The courtyard blocks round Kvilletorget, house by house: cut in pipeline/blocks/bramaregarden.py and bramaregarden_south.py. Walls: the air photo in the city's plan for Väderkvarnsgatan and what the
+// The courtyard blocks round Kvilletorget, house by house: cut in pipeline/blocks/bramaregarden.py, bramaregarden_south.py and bramaregarden_edges.py. Walls: the air photo in the city's plan for Väderkvarnsgatan and what the
 // aerial photo of 2025 shows of the fronts that face north. Tiles, dormers and seams: that aerial photo. A front that neither shows has the colour of its house's other side.
 import { LAMELLA, LANDSHOVDING } from '../styles.js';
 import { houseAt, nameLooks, settleHouses } from './settle.js';
 
 const YELLOW = '#dfc67c', STRAW = '#ddd0a4', OCHRE = '#cfa95c', BLUE = '#b7c3ca', MINT = '#b3c9b7', WHITE = '#e4e1d8', BEIGE = '#d8c79c', SAGE = '#a7ab99', PINK = '#d9a29c', CLAY = '#b87a68', RED = '#87403b', RED_FOOT = '#a3685a', FACTORY = '#c2a670';
-const ORANGE = '#b88468', BRIGHT = '#c67a4e', BROWN = '#6b4f45', DUN = '#7d6b60', SALMON = '#b38d7c', GREY = '#716a64', LINK = '#b0705a', WINE = '#a4655c', VIOLET = '#75626a';
+const ORANGE = '#b88468', BRIGHT = '#c67a4e', BROWN = '#6b4f45', DUN = '#7d6b60', SALMON = '#b38d7c', GREY = '#716a64', LINK = '#b0705a', INK = '#565b63', WINE = '#a4655c', VIOLET = '#75626a';
 const TIN = '#8f5650', ROSE = '#a98a86', SLATE = '#80888b', DARK = '#7c4d47', RUST = '#b0604c';
 
 // The middle of the box around each house (metres east and south), its walls, its tiles; `yard`: [east, north] towards it and its colour there; `foot`: its ground floor; `wing`: a cross wing with a roof of its own, `past`: the long roof runs on past it; `ends`: it stands further out than the next house, and its roof ends in a white fire wall; `high`: its eaves in decimetres, where the block was not cut. Then the sheet of its dormers and each of them: x, z, windows side by side if more than one.
@@ -106,6 +106,39 @@ const HOUSES = [
   [-1102, -963, WHITE, SALMON],
   [-1091, -980, WHITE, BRIGHT, {}, TIN, [-1099.2, -984.8, 3], [-1096.7, -982.5, 2], [-1092.6, -990.6, 2], [-1088.8, -986.6, 2], [-1085.9, -983.8, 2], [-1087.9, -971.3, 2], [-1082.7, -976.9, 2]],
   [-1107, -998, WHITE, ORANGE, {}, ROSE, [-1113.9, -998.6, 3], [-1105.5, -990.8, 3]],
+  // North of the square by the tram, from its north-western corner round by the south. No picture shows these walls: pale ones by lot
+  [-1271, -1372, STRAW, DUN],
+  [-1278, -1344, WHITE, ORANGE],
+  [-1279, -1326, BEIGE, ORANGE],
+  [-1273, -1306, STRAW, BRIGHT, {}, TIN, [-1284.0, -1314.2, 2], [-1284.2, -1309.8, 2], [-1284.5, -1302.8, 2], [-1275.4, -1310.4, 3], [-1264.1, -1306.1]],
+  [-1250, -1314, WHITE, ORANGE, {}, TIN, [-1240.1, -1332.2], [-1240.1, -1328.7], [-1240.8, -1320.3], [-1241.0, -1316.4], [-1241.1, -1312.9], [-1241.1, -1309.4], [-1249.2, -1329.7, 2]],
+  [-1244, -1343, BEIGE, GREY],
+  [-1245, -1371, STRAW, DUN],
+  // East of it: a long house of the 1980s round three sides, and the two old ones by the square
+  [-1197, -1351, WHITE, GREY, {}, TIN, [-1221.8, -1375.8], [-1222.5, -1359.5], [-1223.3, -1343.6], [-1224.6, -1316.3], [-1192.9, -1389.0], [-1187.6, -1388.9], [-1170.5, -1374.9], [-1170.7, -1369.3], [-1170.7, -1366.0], [-1171.0, -1362.5], [-1170.7, -1357.2], [-1171.9, -1341.6], [-1172.6, -1330.1], [-1172.5, -1313.8]],
+  [-1213, -1304, STRAW, WINE, {}, TIN, [-1224.7, -1308.0, 2], [-1224.8, -1312.2], [-1225.1, -1300.0, 2], [-1212.7, -1304.3, 2], [-1204.5, -1304.2, 2]],
+  [-1186, -1302, WHITE, SALMON, {}, TIN, [-1181.7, -1294.7]],
+  // The house of the 1980s between the square and Väderkvarnsgatan, with gables to the street
+  [-1195, -1160, YELLOW, GREY, { high: 98 }, TIN, [-1206.3, -1186.3], [-1203.8, -1186.2], [-1195.8, -1185.9], [-1192.9, -1185.7], [-1190.5, -1185.6], [-1186.8, -1185.5], [-1178.6, -1183.2], [-1178.0, -1179.6], [-1178.1, -1176.8], [-1178.6, -1162.8], [-1178.7, -1160.3], [-1178.9, -1157.3], [-1179.0, -1154.5], [-1179.1, -1152.0], [-1190.4, -1162.3], [-1190.2, -1160.0], [-1190.2, -1157.7], [-1200.7, -1175.8], [-1198.8, -1175.7], [-1193.4, -1175.5]],
+  // West of the tram, on the slope
+  [-1344, -1179, WHITE, ORANGE, {}, TIN, [-1356.8, -1173.0, 2], [-1355.9, -1167.4, 2], [-1349.1, -1175.3, 2], [-1347.8, -1168.1, 2]],
+  [-1342, -1151, STRAW, SALMON],
+  [-1316, -1163, BEIGE, DUN, { past: 1 }, TIN, [-1316.3, -1174.6, 2], [-1316.5, -1168.0, 2], [-1316.9, -1157.0, 2], [-1317.2, -1150.0, 2], [-1307.0, -1179.5, 2], [-1307.7, -1161.0, 2], [-1308.3, -1142.9, 2]],
+  [-1320, -1139, BEIGE, DUN, { wing: 1 }],
+  // South of it along the tram
+  [-1332, -1096, STRAW, SALMON],
+  [-1318, -1073, BEIGE, BRIGHT],
+  [-1320, -1051, STRAW, ORANGE, {}, TIN, [-1323.7, -1056.4, 3], [-1324.2, -1050.8, 3], [-1324.6, -1044.8, 3]],
+  [-1322, -1030, WHITE, ORANGE],
+  [-1326, -971, WHITE, DUN, { high: 107 }, TIN, [-1330.2, -972.8, 2], [-1321.5, -972.3, 2]],
+  // By Lundbyleden, west of the others, from its northern corner round by the west
+  [-1217, -909, WHITE, INK],
+  [-1230, -903, WHITE, SALMON],
+  [-1240, -893, WHITE, ORANGE],
+  [-1255, -873, WHITE, ORANGE],
+  [-1238, -853, WHITE, BRIGHT],
+  [-1201, -893, STRAW, ORANGE, {}, TIN, [-1202.1, -902.2, 3], [-1198.1, -898.7, 2]],
+  [-1188, -874, STRAW, ORANGE, {}, TIN, [-1186.7, -887.2, 3], [-1191.7, -879.6, 3], [-1191.2, -861.4, 3], [-1188.2, -864.7, 3], [-1197.5, -864.7, 3]],
 ];
 
 const SLOPE = [8, 0.7, 4.4]; // the roofs run on over the next house and round the corners

@@ -23,13 +23,6 @@ export const LOOKS = {
 
 // A point inside each house (metres east and north), its look, its height in metres (2: measured at the eaves, also where the map has one).
 const HOUSES = [
-  [-1278, 1343, 'lundbyCourt', 10.5],
-  [-1218, 1347, 'lundbyCourt', 11.7], // Kvilletorget 2
-  [-1351, 1164, 'lundbyCourt', 11.1],
-  [-1185, 1167, 'lundbyCourt', 9.8],
-  [-1320, 1052, 'lundbyCourt', 9.4], // Myntgatan 14
-  [-1326, 971, 'lundbyCourt', 10.7],
-  [-1192, 886, 'lundbyCourt', 11.1, 2], // Herkulesgatan 38
   [-1317, 1213, 'lundbyCourt', 11.0],
   [-1354, 1210, 'lundbyCourt', 9.3],
   [-1281, 934, 'kvilleSlab', 11.3],
