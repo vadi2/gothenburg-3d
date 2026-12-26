@@ -25,6 +25,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [suburbs.md](suburbs.md) | 1950s to 1970s: flat roofs, bands of windows, dark brick and hedges; Högsbo lies in closed forest |
 | [grimmered.md](grimmered.md) | The villas are white and cream, few are red; the rows with sheet dormers; Dalaskolan; the mosque in yellow brick with domes and a minaret |
 | [hagen.md](hagen.md) | Beyond the old edge of the map: grey and orange roofs of the shops on Långedragsvägen, the turrets, the allotments; the walls are a guess |
+| [onnered.md](onnered.md) | Beyond the old edge of the map: rows of homes under flat sheet or steep tiles with broad dormers, courtyard homes, the heating plant; the walls are a guess |
 | [nya-varvet.md](nya-varvet.md) | The old naval station: yellow and red wooden houses of the 1700s and 1800s, Långa längan, the prison, and the villas behind; what the city museum's book says, and what is a guess |
 | [bracke-villas.md](bracke-villas.md) | Bräcke beyond the old western edge of the map: villas with ridges east to west, the electricity station; what is measured and what is a guess |
 | [pavelund.md](pavelund.md) | Påvelund by the western edge: 79 flat-roofed homes in a chessboard round their gardens, the villas and the tennis hall; roofs are read off, walls mostly a guess |
@@ -80,6 +81,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [norra-guldheden.md](norra-guldheden.md) | T-shaped brick towers with a small house on the roof; aerial photos of different years show different walls |
 | [sahlgrenska.md](sahlgrenska.md) | The slab is 141 m long and 12 deep: yellow brick to the north, red to the south; copper on the wings |
 | [medicinareberget.md](medicinareberget.md) | Five open car parks measured, one half under solar cells; the halls by Slottsskogsvallen are vaults; Guldhedsskolan is red brick under orange tiles |
+| [kaveros-flatas.md](kaveros-flatas.md) | Beyond the southern edge: "pagodas" of red brick, orange sheet round white galleries, yellow brick outside and pale sheet inside the blocks of Flatås |
 | [anggarden.md](anggarden.md) | Painted boards in pale colours under tiles, not barn red; every roof of three districts compared with the base map |
 | [skar.md](skar.md) | Skår is light render throughout, not one red wooden house: Skårsgatan's white villas with almost flat tent roofs, terraces, a school of red brick; what the church looks like |
 | [landala.md](landala.md) | Landala: two old blocks are two dozen houses in brick, boards and render; what each is built of |
@@ -92,7 +94,9 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [krokslatts-parkgata.md](krokslatts-parkgata.md) | Which house is which in a photo over the valley: a black office, a car hall, white towers with pink fields, five brick towers in a white row |
 | [molndal-krokslatt.md](molndal-krokslatt.md) | The old mill at the map's south edge: red brick, white bands and panels, a yellow chimney; every villa roof in its own colour from the photo of 2021 |
 | [south-edge.md](south-edge.md) | Mölndal beyond the southern edge of the map: halls, offices, the hotel tower; outlines from open data, roofs and heights off the photo of 2021 |
+| [enerbacken.md](enerbacken.md) | Mölndal beyond the southern edge: five bent slabs of 1964 in yellow brick; history from the national register, doors from OpenStreetMap, heights guessed |
 | [lackareback.md](lackareback.md) | Mölndal beyond the south-eastern corner: villas, terraces, the new towers and cubes on the hills; outlines from open data, roofs off the photo of 2021, heights and walls mostly guesses |
+| [stensjon.md](stensjon.md) | Mölndal south of Lackarebäck: Stensjökyrkan from drawings and photos of the national register; 257 villas and blocks on outlines from open data, their looks guessed |
 | [kristinedal.md](kristinedal.md) | Mölndal beyond the south-eastern corner: the estate of 1964 in red brick, blue and white boards; one plan laid over 48 outlines, heights guessed |
 | [radasjon.md](radasjon.md) | Mölndal east of Kristinedal, down to the lake: 132 villas on outlines from open data, roofs off the photo of 2021 where it reaches, heights and walls guessed |
 | [radasjon-north.md](radasjon-north.md) | Mölndal north of Rådasjön: 80 villas and the boat club's hall on outlines from open data, roofs off the photo of 2021, heights and walls guessed |
@@ -198,11 +202,13 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [klippan-manor.md](klippan-manor.md) | Kungsladugården's manor house in cream-yellow boards, the empty gravel yard, an office in oiled wood, brick flats under blue-grey sheet, a big orange block with a glass roof |
 | [majberget.md](majberget.md) | Majorna's tall houses of the 1950s and 60s: Majviken, Chapmans torg's slabs, Majberget, Gröna gatan, Paternostergatan; what is seen and what is assumed |
 | [majorna-forties.md](majorna-forties.md) | Enhörningen on Kaptensgatan (1949) and the houses round its yard, Amiralitetsgatan 19 (2021) among them; the post office at Jaegerdorffsplatsen (1945) |
+| [godhemsberget.md](godhemsberget.md) | Borgen on its hill: red-brown brick outside, yellow brick in the yard, four floors over a half-cellar, stacks of white balconies, a hill of rock in the yard; and Godhems Backe below it, three new houses in green, cream and ochre |
 | [kungsladugard-south.md](kungsladugard-south.md) | Kungsladugårdsgatan's row houses, each home in its own colour, the two foundations, Skytteskogen, Sundhagsgatan, Svalebo |
-| [godhemsberget.md](godhemsberget.md) | Borgen on its hill: red-brown brick outside, yellow brick in the yard, four floors over a half-cellar, stacks of white balconies, a hill of rock in the yard |
 | [harasgatan.md](harasgatan.md) | Haråsgatan 3 to 27 (1960), the brick houses with blue balconies above Karl Johansskolan |
 | [graberget.md](graberget.md) | What is left of Gråberget after its galleries, boards and wooden houses were built: details of fronts, the cemetery's path |
 | [mariaplan.md](mariaplan.md) | Slottsskogsgatan 20 to 42, Ärlegatan, the new quarter at Kabelgatan, Timmermansgatan 8, Kusttorget and Kommendörsgatan |
+| [mors-backe.md](mors-backe.md) | Mors Backe 1 to 11 above Slottsskogen: grey-blue concrete, yellow window frames, balconies of milky glass, 2004 |
+| [masthugget-heights.md](masthugget-heights.md) | Houses in Masthugget, Majorna and Sandarna whose height was far from the survey: a hall by the river, a garden deck, low rows |
 | [kvillepiren.md](kvillepiren.md) | The wooden homes on the pier: six blocks and their colours, which house is which, floors and storey heights |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 | [langgatorna.md](langgatorna.md) | The four Långgatorna: landmarks built on 23 December; left is the banded brick on Tredje Långgatan |
@@ -349,7 +355,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Preschools on Almquistgatan | -3712,-1478 | Shape right; hedge and wood missing | jattesten-centre |
 | Kvillebäcken and Backaplan | -735,-1230, 170 m up; -715,-1597; -800,-1870 | Halls right; tower of 16 floors missing, the creek front all pale; sign tower 5 m too low | backaplan |
 | Slottsskogen's hills, zoo and west | -1445,2400; -1957,2255; -1580,2230 straight down; -1163,2428 | Zoo right from above, but lawn for trodden earth; half the broadleaved trees birches, pines like limes; a spruce for the poplar; the brook a wide shining ribbon | slottsskogen-parts |
-| Borgen on Godhemsberget | -2060,1880, 175 m up; -2085,1552 | A floor too few, red brick in the yard for yellow, most of the balconies missing, a tall red slab in the play yard | godhemsberget |
+| Borgen on Godhemsberget | -2060,1880, 175 m up; -2085,1552 | Rebuilt; still a lawn for the hill of rock in the yard, no flagpole | godhemsberget |
 | Linnégatan 64 to 66 | -856,1714 | A pale brown brick slab with a flat roof for orange brick with tall red gables | linnegatan |
 | Linnégatan 40 | -893,1338 | Green onion and brown brick for a black spire and pale brick | linnegatan |
 | Bäckebron from the square | -868,1824 | Built as a model since 26 December (T47): corner front, raised wall, bays, balconies | linnegatan |
