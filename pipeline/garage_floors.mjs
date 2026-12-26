@@ -1,7 +1,7 @@
 // Where the floor of a garage beyond the city's border stands: level with the ground before its gates (T62).
 // The game puts the floor of a low building between its lowest and its highest corner. On a slope the gates then lie in the bank, or the garage
 // stands high above its drive, with gates that extrude.js stretches down to it.
-// The gates are where the game puts them: garage-lanes.js and shedDoors() say so here too. Where the gates look downhill, the ground reaches no higher than FREE below the top of the wall.
+// The gates are where the game puts them: garage-lanes.js and shedDoors() say so here too. Where the gates look downhill, SHOWS of the wall stays above the ground, as tests/doors.mjs asks.
 // For which garages: AREAS in src/buildings/districts/garage-floors.js. Keep those that have a floor from another file (floors-molndal.js) out of it.
 // Usage: node pipeline/garage_floors.mjs [public/data]   (again after a change of the ground, the houses or the streets). Writes src/buildings/districts/floors-garages.js.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ import { isOurs } from '../src/buildings/districts/garage-floors.js';
 import { boxMiddle } from '../src/buildings/districts/settle.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 
-const FREE = 1.2;   // m; the eaves of a gabled one lie up to 0.55 m lower than its height says, so at least 0.65 m of wall is left
+const SHOWS = 0.46, EAVES = 0.55; // share of a wall above the ground at its highest corner, a little more than doors.mjs asks for: the floors are rounded; m that the eaves of a gabled one lie lower than its height says, at most; of one traced off the photo more, up to half its height, which leaves two with 34 and 37 %
 const LEAST = 0.25; // m that the gates have to be off the ground, up or down
 
 const folder = process.argv[2] || 'public/data', read = (name) => readFileSync(`${folder}/${name}`), json = (name) => JSON.parse(read(name));
@@ -46,7 +46,7 @@ for (const b of buildings) {
   const corners = Array.from({ length: n / 2 }, (_, i) => heightAt(r[2 * i], -r[2 * i + 1])), low = Math.min(...corners), high = Math.max(...corners);
   const before = gates.flatMap((i) => [0.2, 0.35, 0.5, 0.65, 0.8].map((along) => on(i, along)).map(([x, y]) => heightAt(x, -y)));
   const ground = before.reduce((a, h) => a + h, 0) / before.length, game = low + (high - low) * 0.6; // as in extrude.js
-  const floor = Math.max(ground, high - b.h / 10 + FREE);
+  const floor = Math.max(ground, high - (b.h / 10 - EAVES) * (1 - SHOWS));
   if (Math.abs(floor - game) > LEAST) rows.push(`[${x.toFixed(1)}, ${z.toFixed(1)}, ${floor.toFixed(1)}]`);
 }
 const lines = Array.from({ length: Math.ceil(rows.length / 8) }, (_, k) => `  ${rows.slice(8 * k, 8 * k + 8).join(', ')},\n`);
