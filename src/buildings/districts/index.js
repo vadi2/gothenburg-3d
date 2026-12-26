@@ -357,8 +357,10 @@ import * as jarnbrottVillas from './jarnbrott-villas.js';
 import * as dragspelsgatan from './dragspelsgatan.js';
 import * as tofta from './tofta.js';
 // T61
+import * as hogsboWorks from './hogsbo-works.js';
 // T62
 // T63
+import * as fredrikskulle from './fredrikskulle.js';
 import * as eklanda from './eklanda.js';
 import * as fassberg from './fassberg.js';
 // T64
@@ -456,8 +458,10 @@ const DISTRICTS = [
   dragspelsgatan,
   tofta,
   // T61
+  hogsboWorks,
   // T62
   // T63
+  fredrikskulle,
   eklanda,
   fassberg,
   // T64
