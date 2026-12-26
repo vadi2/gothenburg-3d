@@ -133,8 +133,9 @@ export default {
 /** The yards in the asphalt of the streets there, and the courts in their colours. */
 function draw(ctx, boards, gravel, courts, cemeteries, park) {
   const { THREE } = ctx, group = new THREE.Group(), high = ctx.terrain.drawnAt;
+  const flush = (x, z) => Math.min(high(x, z), ctx.terrain.surfaceAt(x, z) + 0.1); // slabs by the houses lie on the ground as its triangles are: drawnAt is up to 2 m higher where a square of it folds the other way
   group.name = 'far-yards';
-  const lay = (name, flats, lift, material, attribute) => {
+  const lay = (name, flats, lift, material, attribute, ground = high) => {
     const pos = [], own = [], photo = [], index = [];
     for (const [rings, value, kind = 0] of flats) {
       const known = new Map(); // triangles share their corners: 38 MB less for the asphalt
@@ -143,7 +144,7 @@ function draw(ctx, boards, gravel, courts, cemeteries, park) {
         let i = known.get(key);
         if (i === undefined) {
           known.set(key, i = pos.length / 3);
-          pos.push(x, high(x, z) + lift, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); photo.push(kind);
+          pos.push(x, ground(x, z) + lift, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); photo.push(kind);
         }
         index.push(i);
       }
@@ -167,7 +168,7 @@ function draw(ctx, boards, gravel, courts, cemeteries, park) {
   lay('far-yards-asphalt', [...YARDS.map((rings) => rings.map(flat)), ...paths(0)].map((rings) => [rings, [0, 0, 0]]), LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
   const mown = (sand) => park.ground.filter(([surface]) => (surface === 'bunker') === sand).map(([surface, ...rings]) => [rings, new THREE.Color(MOWN[surface]).toArray(), courtPhoto(MOWN[surface])]);
   lay('far-yards-courts', [...COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), ...mown(true)], COURT, courts[0], 'color');
-  lay('far-yards-paving', PAVED.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color');
+  lay('far-yards-paving', PAVED.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color', flush);
   const stone = new THREE.Color('#8c796d').toArray(), worn = (x, z) => stone.map((c) => c * (1 + 0.09 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) + 0.07 * Math.sin(z * 0.17 + x * 0.05))); // driven paler here and there
   lay('far-yards-gravel', [...[...GRAVEL.map((rings) => rings.map(flat)), ...paths(1), ...park.paths].map((rings) => [rings, worn]), [[flat(SITE[1])], new THREE.Color(SITE[0]).toArray()]], COURT, gravel, 'color');
   lay('far-yards-lawns', mown(false), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'lawn'), 'color');

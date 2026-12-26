@@ -4,8 +4,8 @@ Until December 2026 plain boxes stood here. Now 336 houses, read off the city's 
 **No photo from the street was found.** The walls of most houses, all doors, all windows and the number of floors behind a wall are guesses. What follows is seen from above; walls show there only where the photo looks at a house from the side.
 
 ## The new villas (Bergartsgatan, Sandstensgatan, Marmorgatan, Kalkstensgatan)
-- Houses in rows along the slope, 8 by 11 m or so, 6 to 7 m to the eaves: two floors. Low ridges under smooth dark or grey felt, no tiles, hardly a chimney. Down the slope some have flat roofs and look one floor high from the street.
-- Walls: white, pale grey, grey, and nearly black in one row (-620,-3820). In the game each street has the colours that showed.
+- Houses in rows along the slope, 8 by 11 m or so, 5.3 to 6.2 m to the eaves: two floors, two houses (-460,-3949; -432,-3940) only 3 m: one floor. Low ridges under smooth dark or grey felt, no tiles, hardly a chimney. Down the slope some have flat roofs and look one floor high from the street.
+- Walls: white, pale grey, grey, and darker grey in two rows (-615,-3820; -555,-3875). In the game each street has the colours that showed.
 - Every fourth or fifth has solar cells, set where they lie in the photo.
 - The house goes to the street without a hedge; slabs and asphalt between house and street, one flat garage beside it.
 - Two blocks of homes with flat roofs round a yard with a playground and a car park (-487,-3884; -443,-3887).
