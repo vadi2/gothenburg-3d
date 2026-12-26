@@ -120,13 +120,14 @@ export function facing(r, [east, north], among = null) {
 }
 
 /** Walls with doors in an outbuilding: the end of a garage, one or both long sides of a row, the long side of a shed.
- * lane: [east, north] to the street, if known: garages with doors on one side open towards it. clear(i): is there room in front of wall i? */
-export function shedDoors(r, { garage, row, area, rnd, lane, clear = () => true }) {
+ * lane: [east, north] to the street, if known: garages with doors on one side open towards it. clear(i): is there room in front of wall i? soil(i): how far the ground there lies over the floor: better a door above it. */
+export function shedDoors(r, { garage, row, area, rnd, lane, clear = () => true, soil = () => 0 }) {
   const n = r.length, len = [];
   for (let i = 0; i < n; i += 2) len.push(Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]));
   const walls = (fits) => len.flatMap((l, i) => (fits(l) ? [2 * i] : []));
   const pick = (among) => {
-    const free = among.filter(clear), some = free.length ? free : among;
+    const free = among.filter(clear), above = free.filter((i) => soil(i) < 0.15);
+    const some = above.length ? above : free.length ? [free.reduce((a, b) => (soil(b) < soil(a) ? b : a))] : among;
     return some.length ? [garage && lane ? facing(r, lane, some) : some[Math.floor(rnd * 997) % some.length]] : [];
   };
   const longest = Math.max(...len), long = walls((l) => l > longest * 0.8);

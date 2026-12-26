@@ -10,6 +10,7 @@ import { readLayer } from './lib/sense.mjs';
 
 const KINDS = new Set(['garage', 'garages', 'shed', 'service']), SMALL = 60; // decimetres, as isLow() in classify.js
 const LANELESS = 110; // garages that see no street within 30 m: 93 on 26 December, 580 while only those of roads.json counted
+const STEP = 0.4, OFF = 15; // m from the ground to a threshold, and doors that are off by more: 11 on 26 December, 446 while they stood at the floor
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { extruder } = await import('../src/buildings/extrude.js');
@@ -28,10 +29,24 @@ for (const { position: P, aFac: F } of tiles) {
 const own = buildings.filter((b) => KINDS.has(b.c) && b.h < SMALL && !b.look && !b.mh && !b.open);
 const without = own.filter(({ r: [o] }) => !o.some((v, i) => i % 2 === 0 && doored.has(spot(v / 10, o[i + 1] / 10))));
 const laneless = buildings.filter((b) => (b.c === 'garage' || b.c === 'garages') && !b.lane);
+// The door of a shed is in the middle of its wall: how far its threshold lies over the ground there.
+const rises = new Map();
+for (const { position: P, aWall: W, aFac: F } of tiles) {
+  for (let i = 0; i + 3 < P.length / 3; i++) {
+    if ((F[i * 4] & 15) !== PLAIN || F[i * 4 + 2] !== SHED_DOOR) continue;
+    const u = (k) => W[(i + k) * 4] / 50, v = (k) => W[(i + k) * 4 + 1] / 50, middle = Math.abs(W[i * 4 + 2]) / 100, at = (middle - u(0)) / (u(1) - u(0));
+    if (u(3) !== u(0) || u(2) !== u(1) || !(at > 0 && at < 1) || Math.min(v(2), v(3)) < 1) continue;
+    const [x, y, z] = [0, 1, 2].map((k) => P[i * 3 + k] + (P[i * 3 + 3 + k] - P[i * 3 + k]) * at);
+    rises.set(`${x.toFixed(1)},${z.toFixed(1)}`, { x, z, rise: y - v(0) - (v(1) - v(0)) * at - heightAt(x, z) });
+  }
+}
+const off = [...rises.values()].filter((d) => Math.abs(d.rise) > STEP).sort((a, b) => Math.abs(b.rise) - Math.abs(a.rise));
 const checks = [
+  [rises.size > 5000 && off.length <= OFF, `${off.length} of ${rises.size} shed doors more than ${STEP} m above or below the ground (at most ${OFF})`],
   [own.length > 3000 && !without.length, `${without.length} of ${own.length} garages, sheds and service buildings without a door (none allowed)`],
   [laneless.length <= LANELESS, `${laneless.length} garages without a lane to look at (at most ${LANELESS})`],
 ];
 for (const [ok, what] of checks) console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
 for (const { c, h, r: [o] } of without.slice(0, 12)) console.log(`     (${Math.round(o[0] / 10)},${Math.round(-o[1] / 10)}) ${c}, ${h / 10} m`);
+for (const { x, z, rise } of off.slice(0, 12)) console.log(`     (${Math.round(x)},${Math.round(z)}) ${rise.toFixed(2)} m`);
 process.exit(checks.every(([ok]) => ok) ? 0 : 1);
