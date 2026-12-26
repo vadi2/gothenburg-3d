@@ -1,4 +1,4 @@
-// The sports ground of Utby and what lies between it and the river, x 4932 to 5172, z -3182 to -2955 (T56): two gravel pitches, a mini golf course, a ploughed field and plots beside it, the way down to the boat yard.
+// The sports ground of Utby and what lies between it and the river, x 4922 to 5171, z -3141 to -2954 (T56): two gravel pitches, a mini golf course, a ploughed field and plots beside it, the way down to the boat yard.
 // Traced off the city's aerial photo of 2025 (CC0) to about half a metre. The two pitches of grass are in ../utby-yards.js; the boats: src/features/utby-boats.js. Guesses: how high lamps, fences and hedges are. docs/reference/savenas-utby.md
 import { disc } from '../brunnsbo-towers.js';
 import { fence, goals, mast } from '../kviberg-grounds.js';

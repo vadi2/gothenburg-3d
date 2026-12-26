@@ -1,6 +1,7 @@
 // The boat yard of Utby on the northern bank of Säveån, x 4990 to 5119, z -2990 to -2943 (T56): boats on trestles, most of them under a cover, and nine afloat.
-// Where each lies, how long and wide it is and the colour of its cover are read off the city's aerial photo of 2025 (CC0), to about half a metre. How high they stand is a guess, and so are their hulls.
+// Where each lies, how long and wide it is and the colour of its cover are read off the city's aerial photo of 2025 (CC0), to about half a metre. How high they stand is a guess, and so are their hulls. Five of those afloat lie up to 3 m farther out than in the photo: the bank of the game reaches farther into the water.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { lowWater } from '../core/low-water.js';
 
 const WHITE = '#dfe2df', PALE = '#cdd2cf', TARP = '#2f5f9e', TEAL = '#6b8f8f', DARK = '#566a68', BROWN = '#6e5646', TAN = '#97734f', RED = '#9c4038';
@@ -8,12 +9,13 @@ const WHITE = '#dfe2df', PALE = '#cdd2cf', TARP = '#2f5f9e', TEAL = '#6b8f8f', D
 const ASHORE = [
   [5054.4, -2985.9, 7, 2.8, BROWN], [5054, -2981.5, 6.5, 2.4, WHITE], [5054.4, -2978.7, 5.5, 2, PALE], [5054.6, -2975.6, 5.8, 2.4, TARP], [5061.9, -2986.4, 6, 1.8, WHITE], [5067.6, -2986.9, 5, 2, DARK],
   [5063.1, -2983.6, 7.5, 2.6, WHITE], [5062.8, -2979.7, 6.8, 2.6, TEAL], [5063.1, -2976, 7.5, 2.8, WHITE], [5071.2, -2984.4, 6.5, 1.6, TAN], [5071.2, -2981.4, 6.5, 1.6, TAN], [5072.1, -2978.7, 6.2, 2, PALE],
-  [5072.5, -2975.8, 6, 2.4, PALE], [5075.6, -2987.7, 5, 1.8, WHITE], [5079, -2983, 4.6, 2, DARK], [5080, -2979.1, 5.5, 2.6, WHITE], [5079.8, -2973.6, 7, 2.8, WHITE], [5069.6, -2972.2, 7.5, 2.8, PALE],
+  [5072.5, -2975.8, 6, 2.4, PALE], [5075.6, -2987.7, 5, 1.8, WHITE], [5079, -2983, 4.6, 2, DARK], [5079, -2979.1, 5.5, 2.6, WHITE], [5079.8, -2973.6, 7, 2.8, WHITE], [5069.6, -2972.2, 7.5, 2.8, PALE],
   [5059.7, -2971.6, 9.5, 3.4, WHITE], [5053, -2970.6, 6, 2.2, DARK, 82], [5060.6, -2967.5, 8.6, 3, DARK], [5055.9, -2963.6, 7, 2.6, PALE], [5064, -2963.8, 6.5, 2.8, TEAL], [5074.7, -2965, 5.5, 2.4, WHITE],
   [5083.7, -2968.6, 8.3, 3, WHITE], [5102.5, -2971.2, 5.5, 2.2, TARP], [5096.9, -2970.4, 5, 2, WHITE], [5101.6, -2975.6, 7, 3.2, WHITE], [5000.6, -2963, 6.5, 2.4, TARP], [4990.3, -2961.9, 5, 2.4, WHITE],
 ];
-const AFLOAT = [
-  [5055.6, -2957.4, 6, 2, WHITE], [5064.6, -2957.6, 6.8, 2.2, WHITE, 20], [5012.2, -2946.6, 8.6, 2.6, WHITE, 8], [5001.5, -2945.7, 5, 1.9, TARP, 15], [5002, -2943.2, 5.5, 2, WHITE, 20], [5034.6, -2951.4, 6, 2, PALE, 15], [5039.4, -2952.9, 4.5, 1.7, TAN, 20],
+/** The same of those in the water. */
+export const AFLOAT = [
+  [5055.6, -2956, 6, 2, WHITE], [5064.6, -2956.4, 6.8, 2.2, WHITE, 20], [5012.2, -2943.3, 8.6, 2.6, WHITE, 8], [5001.5, -2942.9, 5, 1.9, TARP, 15], [5002, -2940.4, 5.5, 2, WHITE, 20], [5034.6, -2951.4, 6, 2, PALE, 15], [5039.4, -2952.9, 4.5, 1.7, TAN, 20],
   [5045, -2954.6, 4.5, 1.8, WHITE, 15], [5045.3, -2952.5, 4.5, 1.6, RED, 5],
 ];
 const SLANT = 6;                  // degrees: how most of them lie
@@ -38,8 +40,9 @@ export default {
       if (!stands) throw new Error('no ground beyond the map');
       const all = [...ASHORE.map((b) => [b, ctx.farGround(b[0], b[1]) + KEEL]), ...AFLOAT.map((b) => [b, lowWater(0) - DRAUGHT])];
       const parts = [[hull(), all, ([, , , , cover]) => (cover === TARP ? '#27405f' : cover === BROWN || cover === TAN ? '#7b4f33' : '#e4e4de')], [cover(), all, ([, , , , colour]) => colour], [props(), all.slice(0, ASHORE.length), () => '#6b6258']];
+      const paintwork = new THREE.MeshStandardMaterial({ name: 'utby-boats', roughness: 0.7, side: THREE.DoubleSide });
       for (const [shape, boats, paint] of parts) {
-        const mesh = new THREE.InstancedMesh(shape, new THREE.MeshStandardMaterial({ roughness: 0.7, side: THREE.DoubleSide }), boats.length);
+        const mesh = new THREE.InstancedMesh(shape, paintwork, boats.length);
         boats.forEach(([boat, y], i) => {
           const [x, z, long, wide] = boat;
           mesh.setMatrixAt(i, new THREE.Matrix4().makeRotationY(angle(boat)).scale(new THREE.Vector3(long, Math.min(1.25, 0.55 + wide * 0.22), wide)).setPosition(x, y, z));
@@ -82,9 +85,4 @@ function cover() {
 }
 
 /** Two trestles under it, down into the ground. */
-function props() {
-  const boxes = [-0.28, 0.2].map((x) => new THREE.BoxGeometry(0.03, 1.1, 0.72).translate(x, -0.3, 0).toNonIndexed());
-  return new THREE.BufferGeometry()
-    .setAttribute('position', new THREE.Float32BufferAttribute(boxes.flatMap((b) => [...b.attributes.position.array]), 3))
-    .setAttribute('normal', new THREE.Float32BufferAttribute(boxes.flatMap((b) => [...b.attributes.normal.array]), 3));
-}
+const props = () => mergeGeometries([-0.28, 0.2].map((x) => new THREE.BoxGeometry(0.03, 1.1, 0.72).translate(x, -0.3, 0)));

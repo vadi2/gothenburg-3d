@@ -41,7 +41,7 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 ## Others
 - Sports hall (6039, -2361), nursery (6055, -2327), two houses of flats with balconies to the north (6122, -2497 and 6141, -2520): roofs off the photo, walls guessed.
 - Five houses of two homes at (5965, -2200), each home with its ridge across and a shed before it, round a car park.
-- Small streets: `outskirts.bin` ends with them at x 5830 (`LIVED` in `build_outskirts.py`), so the asphalt comes from the four files `savedalen-*.js` of places in `src/yards/far/`.
+- Small streets: `outskirts.bin` ends with them at x 5830 and z -2150 (`LIVED` in `build_outskirts.py`), so the asphalt comes from the files `savedalen-*.js` of places in `src/yards/far/`.
 - The ground of the game ends at x 6368: no house, street or hedge from here on reaches farther than 6366 (`END` in `pipeline/unsurveyed.py`).
 
 ## West of x 5800, from the motorway to Vallhamra (T56)

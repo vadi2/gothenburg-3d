@@ -51,10 +51,10 @@ AREAS["sagengatan"] = (0, 3950, 1003, 4500)
 GROUNDS["sagengatan"] = {"WEST": 147700, "EAST": 149200, "SOUTH": 6402350, "MIDDLE": 6402850, "NORTH": 6403400}
 AREAS["backatop"] = (0, 4500, 1003, 5150)  # and what is left of Backa north of that: the houses round its centre, slabs, villas in the north-west (T72)
 GROUNDS["backatop"] = {"WEST": 147700, "EAST": 149200, "SOUTH": 6402900, "MIDDLE": 6403450, "NORTH": 6404100}
-# Between the hospital and the railway: the villas of Sävenäs, and those of Partille beyond the edge of the city, where neither the base map nor the photo reaches (T56)
+# Between the hospital and the railway: the villas of Sävenäs, and those of Partille beyond the edge of the city, which since then come from far/savedalen-west.json, see HANDED_OVER (T56)
 AREAS["savenas"] = (4640, 1910, 5800, 2560)
 AREAS["savenaswest"] = (4500, 1910, 4640, 2560)
-# North of the railway: the works round the city's plant for waste, and Utby up to where the hills of outskirts.js have houses; in the south-east Partille again (T56)
+# North of the railway: the works round the city's plant for waste, and Utby up to where the hills of outskirts.js have houses; in the south-east works in Partille, where neither the base map nor the photo of 2025 reaches (T56)
 AREAS["utby"] = (4500, 2560, 5800, 3330)
 GROUNDS["utby"] = {"WEST": 152300, "EAST": 154100, "SOUTH": 6401000, "MIDDLE": 6401600, "NORTH": 6402200}
 LIKE = {"savenas", "utby"}  # where a villa that nobody measured gets the height of a measured one of the same area, by its place: the usual guess is 7 to 8 m, theirs are 2.9 to 6.8
@@ -513,13 +513,8 @@ def read(raw, survey, name, area):
     return [arcade({**b, **KINDS.get(named(b, KINDS), {})}) for b in found]
 
 
-HANDED_OVER = json.loads((far_layers.HERE / "far" / "savedalen-west.json").read_text(encoding="utf-8"))["boxes"]  # the villas of Partille west of x 5800, which western_villas.py makes off the photo of 2021
-
-
-def handed_over(b):
-    xs, ys = b["r"][0][::2], b["r"][0][1::2]
-    x, z = (min(xs) + max(xs)) / 20, -(min(ys) + max(ys)) / 20
-    return any(x0 < x < x1 and z0 < z < z1 for x0, z0, x1, z1 in HANDED_OVER)
+# The villas of Partille west of x 5800, which western_villas.py makes off the photo of 2021. Another place that takes ground from AREAS must be added here, or its houses stand there twice.
+HANDED_OVER = [(x0, -z1, x1, -z0) for x0, z0, x1, z1 in json.loads((far_layers.HERE / "far" / "savedalen-west.json").read_text(encoding="utf-8"))["boxes"]]
 
 
 def main(raw, data, only=None):
@@ -538,7 +533,7 @@ def main(raw, data, only=None):
         else:
             found = [b for name, area in AREAS.items() for b in read(raw, survey(name), name, area)]
         lists_have = {str(b["r"]) for b in far_layers.listed()}
-        far_layers.write_areas([b for b in found if str(b["r"]) not in lists_have and not handed_over(b)])
+        far_layers.write_areas([b for b in found if str(b["r"]) not in lists_have and not any(within(b, box) for box in HANDED_OVER)])
     found = far_layers.main(data)
     print(f"{len(found)} houses, {sum('e' in b for b in found)} measured, {sum('k' in b for b in found)} roofs")
 

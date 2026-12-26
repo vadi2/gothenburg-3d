@@ -4,6 +4,8 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';
+import { lowRings } from '../src/core/low-water.js';
+import { readLayer } from './lib/sense.mjs';
 
 globalThis.location = { search: '' }; // passages.js reads the address
 const { extruder } = await import('../src/buildings/extrude.js'), { settleHeights } = await import('../src/buildings/classify.js');
@@ -12,14 +14,23 @@ const { PAINTS, SORTS } = await import('../src/yards/play-models.js');
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // terrain.js asks for import.meta.env
 const { far } = await vite.ssrLoadModule('/src/yards/far.js');
 
+const savedalenWest = await import('../src/buildings/districts/savedalen-west.js');
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 const all = JSON.parse(readFileSync('public/data/far-houses.json', 'utf8')).buildings, near = ([x, z], [u, v]) => Math.hypot(x - u, z - v) < 2;
-const [X0, Z0, X1, Z1] = [4950, -5200, 6050, -2500], houses = all.filter((b) => { const [x, z] = boxMiddle(b.r[0]); return x > X0 && x < X1 && z > Z0 && z < Z1; });
+const [X0, Z0, X1, Z1] = [4950, -5200, 6050, -2500], west = savedalenWest.HOUSES, houses = all.filter((b) => { const m = boxMiddle(b.r[0]), [x, z] = m; return x > X0 && x < X1 && z > Z0 && z < Z1 || west.some((h) => near(m, h)); });
 
-const named = (await Promise.all(['utby-hills', 'utbynas', 'utby-north', 'ostra-bergsjon'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
+const named = (await Promise.all(['utby-hills', 'utbynas', 'utby-north', 'ostra-bergsjon'].map((name) => import(`../src/buildings/districts/${name}.js`)))).concat(savedalenWest).flatMap((d) => d.HOUSES);
 const middles = houses.map((b) => boxMiddle(b.r[0])), lost = named.filter((h) => !middles.some((m) => near(m, h)));
 check(named.length > 40 && !lost.length, `each of the ${named.length} houses with a look of its own is there${lost.map((h) => ` ${h[0]},${h[1]}`)}`);
+
+// The bank reaches about 2 m out into the river, see farBanks() in outskirts.js: a boat nearer to the shore would lie in it
+const { AFLOAT } = await vite.ssrLoadModule('/src/features/utby-boats.js'), river = lowRings(readLayer('water').water, readLayer('buildings').buildings).filter(([r]) => r.some((v, i) => i % 2 === 0 && Math.hypot(v - 5030, r[i + 1] + 2950) < 200));
+const ashore = AFLOAT.filter(([x, z, long, wide, , turn = 6]) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].some(([i, j]) => {
+  const a = (turn * Math.PI) / 180, u = x + (i * long * Math.cos(a) + j * wide * Math.sin(a)) / 2, v = z + (j * wide * Math.cos(a) - i * long * Math.sin(a)) / 2;
+  return !river.some(([r]) => pointInRing(u, v, r)) || river.flat().some((r) => { for (let k = 0; k < r.length; k += 2) if (distSqToSegment(u, v, r[k], r[k + 1], r[(k + 2) % r.length], r[(k + 3) % r.length]) < 1.7 ** 2) return true; return false; });
+}));
+check(river.length && AFLOAT.length === 9 && !ashore.length, `the ${AFLOAT.length} boats afloat by Utby's boat yard lie clear of the bank${ashore.map((b) => ` ${b[0]},${b[1]}`)}`);
 
 settleHeights({ stats: {} }, houses);
 const { entrances } = extruder.build({ THREE, heightAt: () => 0 }, houses, new Map());
@@ -27,6 +38,8 @@ const { entrances } = extruder.build({ THREE, heightAt: () => 0 }, houses, new M
 // and where both sides are built on to, that of the one porch that two homes share, if it has one itself
 const doorsAt = Array.from({ length: entrances.length / 2 }, (_, i) => [entrances[i * 2], entrances[i * 2 + 1]]);
 const homes = houses.filter((b) => /^bergsjon(Lane|Yard|Row)|^utby(Hill(Cottage|Row|Low)|nas(Park|Yard|Old|Box)|North)/.test(b.look)), rows = houses.filter((b) => b.n), porches = houses.filter((b) => near(boxMiddle(b.r[0]), [5520.85, -3479.25]));
+const twice = doorsAt.filter(([x, z], i) => west.some((h) => Math.hypot(x - h[0], z - h[1]) < 25) && doorsAt.some(([u, v], k) => k !== i && Math.hypot(x - u, z - v) < 1));
+check(west.length > 15 && !twice.length, `no two doors in one place in the rows of western Sävedalen${twice.map((d) => ` ${d.map((v) => v.toFixed(1))}`)}`);
 const off = (x, z, b) => { const ring = flatToXZArray(b.r[0]), n = ring.length; return Math.min(...Array.from({ length: n / 2 }, (_, i) => distSqToSegment(x, z, ring[2 * i], ring[2 * i + 1], ring[(2 * i + 2) % n], ring[(2 * i + 3) % n]))); };
 const door = (b) => doorsAt.some(([x, z]) => off(x, z, b) < 0.01), against = (a, b) => b.r[0].some((_, i) => !(i % 2) && [0, 0.25, 0.5, 0.75].some((k) => { const r = b.r[0], n = r.length; return off((r[i] + (r[(i + 2) % n] - r[i]) * k) / 10, -(r[i + 1] + (r[(i + 3) % n] - r[i + 1]) * k) / 10, a) < 0.1; }));
 const shutIn = homes.filter((b) => !door(b) && !porches.some((a) => door(a) && against(a, b)));

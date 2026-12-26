@@ -17,7 +17,7 @@ export const LOOKS = {
   savedalenWestWest: row(180, 6.5), savedalenWestEast: row(0, 6.5), savedalenWestTurnedEast: row(-15, 6.6), savedalenWestTurnedWest: row(165, 6.6),
 };
 
-const HOUSES = [ // x, z, look
+export const HOUSES = [ // x, z, look
   [5609.25, -1609, 'savedalenWestTower'],
   [5591.1, -1606.8, 'savedalenWestTower'],
   [5626.8, -1601.55, 'savedalenWestTower'],
