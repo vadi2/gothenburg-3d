@@ -14,7 +14,7 @@ const render = (wall, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof:
 const homes = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', ...more }); // like render(), but the shared code may add balconies
 const bands = (wall, more) => ({ style: MODERN, walls: [wall], brick: 1, seed: 60, roof: 'flat', ...more }); // upright windows between piers of brick
 const boards = (wall, more) => ({ style: WOOD, walls: [wall], roof: 'gabled', ...more });
-const LONG_HOUSE = brick([OLD[0]], { roof: 'gabled', pitch: 0.2, sheet: '#5f6b71', hall: 3, sober: 1, art: [LONG] });
+const LONG_HOUSE = brick([OLD[0]], { roof: 'gabled', pitch: 0.2, sheet: '#5f6b71', hall: 3, sober: 1, shut: 1, art: [LONG] });
 
 export const LOOKS = {
   // A ground floor of brick or render under two floors of upright boards, and nobody has painted them for a long time: the shader's wear
@@ -39,9 +39,9 @@ export const LOOKS = {
     tower: { ring: [1527.4, -724.2, 1532, -724.2, 1532, -719.6, 1527.4, -719.6], h: 27.5, wall: '#96573f', gable: '#96573f', brick: 1, blind: 1, noPlant: 1, cap: '#7fae9c', steeple: 'spire' } }),
   // The spinning mill: the long house on Fabriksgatan in three parts between fire walls, its stairs in the yard, and the darker house of 1910 at the river with the tower.
   spinning: LONG_HOUSE, spinningNorth: LONG_HOUSE,
-  spinningEnd: brick([OLD[0]], { felt: '#647379', hall: 3, cap: '#8f5340', noPlant: 1, art: [LONG] }),
+  spinningEnd: brick([OLD[0]], { felt: '#647379', hall: 3, cap: '#8f5340', noPlant: 1, shut: 1, art: [LONG] }),
   spinningStairs: brick([OLD[0]], { roof: 'hipped', pitch: 0.5, sheet: '#a4503f', hall: 4, sober: 1 }),
-  spinningRiver: brick([MILL], { deck: ['#687880'], hall: 4, cap: '#6d4034', noPlant: 1,
+  spinningRiver: brick([MILL], { deck: ['#687880'], hall: 4, cap: '#6d4034', noPlant: 1, shut: 1,
     art: [{ kind: 'mill', wall: MILL, every: 3.1, w: 1.9, rows: [[0.9, 1.9], [2.9, 5.1], [7, 9.5], [10.4, 12.9]], lines: [[2.2, 2.34], [5.75, 6], [6.4, 6.52], [13.3, 13.42], [14.4, 14.6]], attic: 13.6, panels: [9.75, 10.15] }],
     tower: { ring: [1517.64, -566.6, 1510.4, -568.57, 1512.36, -575.8, 1519.6, -573.83], h: 15.7, wall: MILL, gable: MILL, brick: 1, blind: 1, noPlant: 1, cap: '#a83f36', steeple: 'stepped' } }),
   spinningPorch: brick([MILL], { deck: ['#5b6063'], hall: 2, cap: '#6d4034' }),
