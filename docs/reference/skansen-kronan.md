@@ -38,6 +38,6 @@ Compared in Standard on 0ec170b from -583,1095, 58 m up, yaw 215 (`t=18.5`) and 
 From here one looks over Linné: **a sea of red sheet roofs**, `#814645` in this light, with a few in pale green, dark brown and light grey. In the game about a third are red (a), the rest dark, grey or beige, and the walls below are mostly white.
 Real walls in the first rows: cream, tan, ochre yellow, red-brown brick. To the south, at the foot of the hill, a corner house in **strong yellow** with a red roof and a green pointed turret, next to a row in cream with brown roofs. Which streets those are I have not worked out.
 Looking south-east from the other side: **Annedal's long slabs of the 1970s in dark brown brick** `#503e31` with white bands of balconies, five to seven floors with flat roofs, right behind the tower on the left; on the hill above them the row of dark red point houses with white ones between. The game has the point houses right, but in front of them pale plaster and ochre houses with old-style roofs.
-The fronts on Linnégatan: see [Linnégatan](linnegatan.md).
+*On ad83a26b, from -705,1190, 40 m up, facing yaw 250 and -745,1100, 58 m up, facing yaw 156*: the red roofs, the brown slabs, the open north-west side with walls, cannons and flagpole are there. The fronts on Linnégatan: see [Linnégatan](linnegatan.md).
 
 **Order by effect:** pale roof; rubble walls with red shutters; closed wood towards Haga only (there, a little open); height; gravel yard with cannons and flag.
