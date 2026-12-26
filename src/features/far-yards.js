@@ -14,6 +14,7 @@ import { HILL_GRAVEL } from '../yards/far-yards-flats-ground.js';
 import { HILL_DECKS, HILL_PLAY, HILL_ROWS } from '../yards/far-yards-hill.js';
 import { GRAVEL as BARRACKS_GRAVEL, KVIBERG_ROWS, WORKS_ROWS, WORKS_THINGS } from '../yards/kviberg-yards.js';
 import { PAVED as KORTEDALA_PAVED, SITE, GRAVEL as KORTEDALA_GRAVEL, ROWS as KORTEDALA_ROWS, SQUARE_DECK, TOWER_ROWS, YARDS as KORTEDALA_YARDS } from '../yards/kortedala-yards.js';
+import { FIELDS as JARNBROTT_FIELDS } from '../yards/jarnbrott-allotments.js';
 import { FIELDS, GARDEN_GRAVEL, GARDEN_ROWS, GARDEN_YARDS } from '../yards/kortedala-allotments.js';
 import { GROUND_COURTS, GROUND_GRAVEL, GROUND_LINES, GROUND_PLAY, GROUND_ROWS, GROUND_THINGS, GROUND_YARDS } from '../yards/kviberg-grounds.js';
 import { BASIN, PATTERN, WALLS } from '../yards/kortedala-torg.js';
@@ -62,7 +63,7 @@ export default {
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
     const outlines = new Grid(40);
-    for (const rings of [...YARDS, ...STRIPS, ...GRAVEL, ...FIELDS.map((ring) => [ring]), ...[...COURTS, ...PAVED].map(([, ...rings]) => rings), ...[SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
+    for (const rings of [...YARDS, ...STRIPS, ...GRAVEL, ...[...FIELDS, ...JARNBROTT_FIELDS].map((ring) => [ring]), ...[...COURTS, ...PAVED].map(([, ...rings]) => rings), ...[SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
       const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))), { minx, minz, maxx, maxz } = ringBounds(xz);
       outlines.insert({ xz, holes }, minx, minz, maxx, maxz);
     }
@@ -104,7 +105,7 @@ export default {
       for (const row of TYNNERED_ROWS) jobs.push([ground, row, on]);
       for (const row of GARDEN_ROWS) jobs.push([ground, row, on]);
       for (const row of GROUND_ROWS) jobs.push([ground, row, on]);
-      const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
+      const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring))), paved = PAVED.map(([, ring]) => flatToXZArray(flat(ring)));
       for (const row of [...BAYS, ...UTBY_ROWS]) jobs.push([ground, row, on]); // after all of those above
       for (const row of QUAY_ROWS) jobs.push([ground, row, () => true]); // their asphalt is in car-parks.json, not among the outlines here
       const listed = jobs.length;
@@ -116,7 +117,7 @@ export default {
         jobs.push([ground, [x0, z0, x1, z1, n, (Math.atan2(z0 - z1, x1 - x0) * 180) / Math.PI, full], () => true]);
       }
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
-        const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), street = i >= lined, floor = (loose || street ? COURT : LIFT) - PARKED; // no lines are painted on gravel
+        const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), street = i >= lined, floor = (loose || street || paved.some((ring) => pointInRing(x0, z0, ring)) ? COURT : LIFT) - PARKED; // no lines are painted on gravel
         const before = cars.length;
         const a = (turn * Math.PI) / 180, ax = Math.cos(a), az = -Math.sin(a), along = Math.hypot(x1 - x0, z1 - z0) / (n - 1), px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * az - pz * ax);
         const kerb = wide < 1, [lx, lz, reach] = kerb ? [-az, ax, 2.2] : [ax, az, 5]; // one behind the other along a street: the lines run across

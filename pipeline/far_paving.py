@@ -63,12 +63,6 @@ def off_kerbs(piece, street):
     return shapely.get_parts(tidy(shapely.union_all([*behind, *ways])).simplify(0.1))
 
 
-def rest(piece, taken):
-    """What is left of a piece of paving, y north, beside `taken`, without slivers. A piece that touches none of it stays as it is."""
-    left = [piece] if not piece.intersects(taken) else [piece.difference(taken).buffer(-0.4, join_style=2).buffer(0.4, join_style=2).simplify(0.1)]
-    return [g for h in left for g in shapely.get_parts(shapely.get_parts(h)) if g.geom_type == "Polygon" and g.area > 3]
-
-
 def whole(p):
     """The polygon in pieces without holes, for a layer that knows none: cut through the middle of each hole."""
     if not p.interiors:
@@ -78,11 +72,18 @@ def whole(p):
     return [r for q in halves if q.area > 1 for r in whole(q)]
 
 
+def beside(p, laid):
+    """What is left of a piece beside that, without slivers."""
+    rest = shapely.make_valid(p).difference(laid.buffer(0.1)).buffer(-0.3, join_style=2).buffer(0.3, join_style=2).simplify(0.15)
+    return [q for q in getattr(rest, "geoms", [rest]) if q.area > 3]
+
+
 def main(raw, data, *places):
     raw, data = pathlib.Path(raw).resolve(), pathlib.Path(data).resolve()
     far_layers.main(data)
     drawn = garden_paving.ribbons
     for place in places:
+        there_already = laid(place)
         asked = json.loads((HERE / "far" / f"{place}.json").read_text())
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in asked.get("drives", asked.get("ground", asked["boxes"]))])
         garden_paving.outlines = lambda: {place: area}
@@ -100,8 +101,7 @@ def main(raw, data, *places):
             paved = json.loads((there / "garden-paving.json").read_text())["paved"]
         ring = lambda c: [[round(x, 1), round(-y, 1)] for x, y in list(c.coords)[:-1]]
         points = lambda r: np.array(r).reshape(-1, 2) / 10
-        there_already = laid(place)
-        pieces = [(kind, p) for kind, outer, *holes in paved for q in off_kerbs(shapely.Polygon(points(outer), [points(h) for h in holes]), undrawn) for p in rest(q, there_already)]
+        pieces = [(kind, q) for kind, outer, *holes in paved for p in off_kerbs(shapely.Polygon(points(outer), [points(h) for h in holes]), undrawn) for q in beside(p, there_already)]
         street, colour, spots = asked.get("street", STREET), asked.get("slabs", SLABS), shapely.MultiPoint([(x, -z) for x, z in asked.get("asphalt", [])])
         black = [kind == 0 or p.area > street or p.intersects(spots) for kind, p in pieces]
         asphalt, slabs = [p for (_, p), b in zip(pieces, black) if b], [p for (_, p), b in zip(pieces, black) if not b]
