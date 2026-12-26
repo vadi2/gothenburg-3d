@@ -38,6 +38,7 @@ const MADE = {
 };
 // Örgryte gamla: posts of sandstone with a round cap; Mariebergs: heavy ones of granite; Backa: the same with a ball on top. [x, z, m around, kind]
 const POSTS = [[1823, 966, 120, 'sandstone'], [-2551, 1616, 120, 'tall'], [768.3, -4125, 3, 'ball']];
+const POST_SIZE = { sandstone: [0.33, 2.2], ball: [0.3, 2.2], tall: [0.25, 2], granite: [0.2] }; // half the width and the height, m; without a height as high as the wall
 const postsKnown = (x, z) => POSTS.find(([px, pz, r]) => Math.hypot(x - px, z - pz) < r); // beyond the streets, posts stand only there
 const INSIDE_OF_STAMPEN = [1300, -210];  // the render is on this side of its brick wall
 
@@ -55,8 +56,9 @@ export default {
     ctx.prepare(like); ctx.prepare(likeMesh(iron));
     const cells = new Map(), cellAt = (x, z) => {
       const i = Math.floor(x / CELL), k = Math.floor(z / CELL), key = `${i},${k}`;
-      if (!cells.has(key)) cells.set(key, { x: (i + 0.5) * CELL, z: (k + 0.5) * CELL, faces: new Faces(), panels: [], slats: [], nets: [], meshes: [], fine: [] });
-      return cells.get(key);
+      if (!cells.has(key)) cells.set(key, { x: (i + 0.5) * CELL, z: (k + 0.5) * CELL, meshes: [], fine: [] });
+      const c = cells.get(key);
+      return c.faces ? c : Object.assign(c, { faces: new Faces(), panels: [], slats: [], nets: [] }); // the second build may come back to a cell of the first
     };
     let job = null, waited = 0, listed = 0, far = null;
     farCemeteries(ctx).then((places) => { far = places; });
@@ -73,8 +75,8 @@ export default {
         return;
       }
       if (ctx.farWallsComing && far && !ctx.outskirtsBuilding && ctx.postsIndexed !== false) {
-        if (!ctx.terrain.drawnAt) far = []; // there is no ground out there
-        job ??= build(far.flatMap((place) => [...place.walls, ...place.fences.map(asFence)]), [], postsKnown);
+        if (!ctx.terrain?.drawnAt) far = []; // there is no ground out there
+        job ??= build(far.flatMap((place) => [...place.walls, ...place.fences.map(asFence)]), [], postsKnown, Object.create(ctx, { heightAt: { value: ctx.terrain?.surfaceAt } })); // the ground there as it is drawn
         ctx.spare(() => !(ctx.farWallsComing = !job.next().done));
       }
       const { x, y, z } = camera.position;
@@ -91,17 +93,17 @@ export default {
       return road && Math.abs(Math.cos(road.dir - dir)) <= 0.8;
     }
 
-    function* build(all, gates, wayAt) {
+    function* build(all, gates, wayAt, land = ctx) {
       const solid = [], ends = [], fresh = [];
       const doors = new Grid(8), e = ctx.buildings?.entrances ?? [];
       for (let i = 0; i < e.length; i += 2) { if (!(i % 4000)) yield; doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR); }
       const portals = gates.map((p) => ({ ...p, y: Math.max(ctx.heightAt(p.x, p.z), ctx.heightAt(p.x + 1, p.z + 1)) }));
       for (const wall of all) {
         yield;
-        for (const run of runsOf(ctx, wall, portals, doors)) { raise(run, wall, solid); if (wall.s && wall.e) for (const [a, b] of [[0, 1], [run.length - 1, run.length - 2]]) ends.push({ ...run[a], from: run[b], made: wall.s, run }); }
+        for (const run of runsOf(land, wall, portals, doors)) { raise(run, wall, solid); if (wall.s && wall.e) for (const [a, b] of [[0, 1], [run.length - 1, run.length - 2]]) ends.push({ ...run[a], from: run[b], made: wall.s, run }); }
       }
       yield;
-      for (const [a, b] of waysIn(ends, wayAt)) for (const e of [a, b]) gatepost(e, solid);
+      for (const [a, b] of waysIn(ends, wayAt)) for (const e of [a, b]) gatepost(e, solid, land);
       for (const p of portals) {
         yield;
         const c = cellAt(p.x, p.z), s = Math.sin(p.rot), k = Math.cos(p.rot);
@@ -172,11 +174,11 @@ export default {
         }
       }
     }
-    function gatepost(e, solid) {
+    function gatepost(e, solid, land) {
       const dx = e.x - e.from.x, dz = e.z - e.from.z, l = Math.hypot(dx, dz), kind = postsKnown(e.x, e.z)?.[3] ?? MADE[e.made].post;
       if (!kind) return;
-      const half = kind === 'sandstone' ? 0.33 : kind === 'ball' ? 0.3 : kind === 'tall' ? 0.25 : 0.2, x = e.x + (dx / l) * half * 0.6, z = e.z + (dz / l) * half * 0.6;
-      const y = Math.min(ctx.heightAt(x + 0.3, z), ctx.heightAt(x - 0.3, z), ctx.heightAt(x, z + 0.3), ctx.heightAt(x, z - 0.3)), high = kind === 'sandstone' || kind === 'ball' ? 2.2 : kind === 'tall' ? 2 : Math.max(1.2, Math.min(2.6, e.top - y + 0.25));
+      const half = POST_SIZE[kind][0], x = e.x + (dx / l) * half * 0.6, z = e.z + (dz / l) * half * 0.6;
+      const y = Math.min(land.heightAt(x + 0.3, z), land.heightAt(x - 0.3, z), land.heightAt(x, z + 0.3), land.heightAt(x, z - 0.3)), high = POST_SIZE[kind][1] ?? Math.max(1.2, Math.min(2.6, e.top - y + 0.25));
       const parts = [[box(THREE, 2 * half, high + DEEP, 2 * half, 0, (high - DEEP) / 2, 0), kind === 'sandstone' ? '#a39480' : '#8b8983']];
       if (kind === 'sandstone') parts.push([box(THREE, 2.3 * half, 0.12, 2.3 * half, 0, high, 0), '#998a77'], [new THREE.SphereGeometry(half * 0.98, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, high + 0.05, 0), '#938371']);
       if (kind === 'ball') parts.push([new THREE.SphereGeometry(half * 0.9, 12, 8).translate(0, high + 0.14 + half * 0.8, 0), '#8b8983']);

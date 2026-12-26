@@ -1,5 +1,5 @@
 // Sports pitches: turf, asphalt, clay or sand with the lines of the game that is played there, and goals, baskets and nets.
-// Where, which sport and what surface comes from the map (pipeline/pitches.py); the sizes from the rules of each game.
+// Where, which sport and what surface comes from the map (pipeline/pitches.py and far_pitches.py); the sizes from the rules of each game.
 // Everything is laid once, a little per frame. The lines are worked out in the shader, so they stay sharp close up and thin out far off.
 import { HOGSBO_PLACES } from '../yards/hogsbo-play.js';
 import { SPORTS_GROUND } from '../yards/sports-ground.js';
@@ -46,7 +46,7 @@ import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
 import { CARE_GROUND } from '../yards/care-home-court.js';
 import { JOHANNEBERG_GROUND } from '../yards/johannebergsskolan-yard.js';
 
-export const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that. What lies on a yard of asphalt says its own height, in dm, after its outline: that ground is higher (car-park-ground.js)
+export const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that. What lies on a yard of asphalt (car-park-ground.js: higher) or beyond the city (coarser) says its own height, in dm, after its outline
 const SQUARE = 400, NEAR = 700;  // m: the goals and nets are drawn in squares, and how far they are seen
 const ROOM = 0.6;               // m between a goal and the middle of a trunk
 const TILE = 1200;              // m; one mesh for each square of this size
@@ -181,7 +181,7 @@ function finder(pitches) {
   });
 }
 
-/** The city's own first, which wait for nothing. Then those beyond its height grid, once the ground there stands (outskirts.js). */
+/** The city's own first, which do not wait for the land around. Then those beyond its height grid, once the ground there stands (outskirts.js). */
 function* lay(ctx, pitches, material, group, bare) {
   const beside = BESIDE.map(([surface, ring, oval, above = LIFT * 10]) => [(oval?.x ?? ring[0][0]) * 10, -(oval?.z ?? ring[0][1]) * 10, 1, 1, -(oval?.turn ?? 0), '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10]), above, oval]);
   const beyond = (p) => { const r = Math.hypot(p[2], p[3]) / 10 + 3; return ![-r, r].every((d) => onGrid(ctx.terrain, p[0] / 10 + d, -p[1] / 10 + d)); };
@@ -269,9 +269,9 @@ function* layAll(ctx, pitches, land, material, group, bare) {
   while (ctx.treesComing) yield true;
   yield* clear(ctx, things);
   yield* furnish(ctx, things);
-  const known = ctx.stats.pitches ?? { things: {} }, sum = (a, b) => Object.fromEntries(Object.keys({ ...a, ...b }).map((k) => [k, (a[k] ?? 0) + (b[k] ?? 0)]));
-  const { things: before, ...sorts } = known;
-  ctx.stats.pitches = { ...sum(sorts, kinds), things: sum(before, Object.fromEntries(Object.entries(things).map(([k, v]) => [k, v.length]))) };
+  const total = (ctx.stats.pitches ??= { things: {} }); // laid in two parts
+  for (const [k, n] of Object.entries(kinds)) total[k] = (total[k] ?? 0) + n;
+  for (const [k, list] of Object.entries(things)) total.things[k] = (total.things[k] ?? 0) + list.length;
 }
 
 /** Drops the goals, baskets and nets that would stand round a tree or partly in a house: the map draws some pitches a little too large. */
@@ -295,7 +295,7 @@ function* clear(ctx, things) {
   }
 }
 
-/** In squares, each drawn only from near: beyond NEAR a goal is thinner than a pixel. */
+/** In squares, each drawn only from near: beyond NEAR the posts of a goal are thinner than a pixel. */
 function* furnish(ctx, things) {
   const { THREE, scene, camera } = ctx, frame = new THREE.MeshLambertMaterial({ vertexColors: true });
   const net = new THREE.MeshLambertMaterial({ map: netTexture(THREE), transparent: true, side: THREE.DoubleSide, depthWrite: false });
