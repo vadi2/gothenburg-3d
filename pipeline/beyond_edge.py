@@ -163,15 +163,16 @@ def houses(path, area):
     return [b for _, b in sorted(out, key=lambda v: v[0])]
 
 
-def from_survey(new, area, survey):
+def from_survey(new, area, survey, rest=True, drawn=()):
     """The houses of a strip with their outlines from the city's survey: Overture's villas on this hill are plain rectangles, up to 6 m beside the real roofs.
 
     A villa gets the outline of its largest roof and of what joins that at nearly the same height. Lower parts, and the garages and sheds the map lacks, become houses of their own.
-    A garage of the map stays if its outline fits. What the survey has no roof for stays as it is."""
+    A garage of the map stays if its outline fits. What the survey has no roof for stays as it is.
+    Without `rest` the roofs that belong to no house of the map are left out: small() of far_houses.py takes them. `drawn`: houses that stand already."""
     shapes, corners = heights.roofs(survey)
     eaves = [float(np.median(c[:, 2])) for c in corners]
     house = [outline(b).buffer(0) for b in new]
-    out, taken = [], []
+    out, taken = [], [outline(b).buffer(0) for b in drawn]
 
     def covered():
         return shapely.union_all(taken)
@@ -206,7 +207,7 @@ def from_survey(new, area, survey):
         elif best is not None:
             add(free(best), b)
     lawns = [shapely.Point(x, -z) for x, z in NO_HOUSE]
-    for k in sorted(range(len(shapes)), key=lambda k: -shapes[k].area):
+    for k in sorted(range(len(shapes)) if rest else (), key=lambda k: -shapes[k].area):
         left = free(k)
         if within(area, *shapes[k].centroid.coords[0]) and left.area > 0.6 * shapes[k].area and not any(shapes[k].contains(p) for p in lawns):
             add(left, {"h": 25, "c": None, "g": 1})
