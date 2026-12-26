@@ -26,7 +26,7 @@ const field = (x0, z0, x1, z1, d0 = 2, d1 = 2) => {
 const SUN = { solar: { to: [0, -1] } };
 const basun = (cells) => home([CREAM, '#dccb9c'], '#c4693f', { pitch: 0.36, bend: 1, cells, balcony: rails('#d9d2bd', { to: [-0.7, -0.7] }) });
 const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: felt, ...more });
-const garages = works('#a9a69d', '#6a7076', { noPlant: 1 });
+const garages = works('#a9a69d', '#6a7076', { style: PLAIN, noPlant: 1 }); // a gate for each car, where a hall has windows
 const boards = (wall, sheet, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', pitch: 0.25, sheet, ...more });
 const shed = { style: PLAIN, walls: ['#6f5a47'], roof: 'flat', felt: '#565c60', cap: '#4a4f50', board: 0.2, noPlant: 1 };
 

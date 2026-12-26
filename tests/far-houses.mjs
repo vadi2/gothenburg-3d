@@ -25,7 +25,7 @@ const { BAYS } = await import('../src/yards/hospital-ways.js');
 const kortedala = await import('../src/yards/kortedala-yards.js');
 const { turnedWings, wingsAt } = await import('../src/buildings/wings.js');
 const BRICK = (await Promise.all(['brick-estate', 'stabbetorget-south'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
-const { insetRing, orient } = await import('../src/buildings/shapes.js');
+const { insetRing, orient, signedArea } = await import('../src/buildings/shapes.js'), { LOOKS } = await import('../src/buildings/suburbs.js');
 const { lookSides } = await import('../src/buildings/attached.js');
 const farSouth = await import('../src/yards/far-yards-south.js');
 const { boxMiddle } = await import('../src/buildings/districts/settle.js');
@@ -121,6 +121,28 @@ const boxes = Object.values(cell).flat(), left = boxes.filter(([x, z, long, , , 
 });
 check(boxes.length > 1000 && !left.length, `none of the ${boxes.length} boxes round them reaches into one${left.map((b) => ` ${b.slice(0, 2).map(Math.round)}`)}`);
 
+// Garages and sheds: each with a gate or a door, none with the windows of a hall, and those whose drive the photo shows open towards that
+const { openStores, garageLanes } = await import('../src/buildings/open-stores.js'), { GARAGE_DOORS, PLAIN, SHED_DOOR } = await import('../src/buildings/styles.js');
+for (const b of houses) if (b.way !== undefined) b.lane = [Math.cos(b.way * Math.PI / 180), Math.sin(b.way * Math.PI / 180)]; // as eastern-estates.js does
+openStores(houses);
+const known = new Map(houses.filter((b) => b.lane).map((b) => [b, String(b.lane)]));
+garageLanes(houses, [], [[[-1e5, 0], [1e5, 0]]], [[[[5000, -300], [5010, -300], [5010, -290], [5000, -290]]]]);
+check(known.size > 2000 && [...known].every(([b, lane]) => String(b.lane) === lane), `the ${known.size} garages whose drive is known keep it`);
+const yardGarage = { c: 'garage', r: [[50150, 2950, 50200, 2950, 50200, 2900, 50150, 2900]] }; // east of that yard
+garageLanes([yardGarage], [], [], [[[[5000, -300], [5010, -300], [5010, -290], [5000, -290]]]]);
+const backGarage = { c: 'garage', r: [[50000, 2920, 50060, 2920, 50060, 2901, 50000, 2901]] }; // in it, at its southern edge
+garageLanes([backGarage], [], [], [[[[4999.5, -330], [5006.5, -330], [5006.5, -289.8], [4999.5, -289.8]]]]);
+check(yardGarage.lane?.[0] < -1 && Math.abs(yardGarage.lane[1]) < 1 && backGarage.lane?.[1] > 1, `one beside a yard opens towards it (${yardGarage.lane}), one at the back of a yard to its middle (${backGarage.lane})`);
+const doored = (b) => extruder.build({ THREE, heightAt: () => 0 }, [b], new Map()).tiles.some(({ aFac: F }) => Array.from({ length: F.length / 4 }, (_, i) => 4 * i).some((i) => (F[i] & 15) === PLAIN && (F[i + 2] === GARAGE_DOORS || F[i + 2] === SHED_DOOR)));
+const stores = houses.filter((b) => b.h < 60 && ['garage', 'garages', 'shed', 'annexe'].includes(b.c) && Math.abs(signedArea(b.r[0])) < 1e5), plain = (b) => !LOOKS[b.look] || LOOKS[b.look].style === PLAIN;
+const narrow = (r) => r.every((v, i) => Math.hypot(v - r[(i + 2) % r.length], r[(i + 1) % r.length] - r[(i + 3) % r.length]) < 24 || i % 2); // a round one, whose walls are all too short for a gate
+const doorless = stores.filter((b) => !narrow(b.r[0]) && !(b.c === 'annexe' && !b.look) && (plain(b) ? !LOOKS[b.look]?.art : b.c.startsWith('garage') && !LOOKS[b.look].blind) && !doored(b));
+check(stores.length > 5000 && !doorless.length, `none of the ${stores.length} garages and sheds is bare on all sides or has the windows of a hall${doorless.map((b) => ` ${boxMiddle(b.r[0])} ${b.c} ${b.look}`)}`);
+// One look with a fault takes only its own houses with it
+const { withoutWrong } = await import('../src/buildings/without-wrong.js'), three = [3, 700, 701];
+const rest = withoutWrong(Array.from({ length: 1000 }, (_, i) => i), (list) => { if (list.some((i) => three.includes(i))) throw new Error('no such colour'); return list.length; });
+check(rest.built === 997 && rest.wrong.length === 3 && !rest.houses.some((i) => three.includes(i)), `of 1000 houses with 3 that cannot be built the others are there (${rest.built})`);
+
 const { tiles, stacks } = extruder.build({ THREE, heightAt: () => 0 }, houses, new Map());
 check(tiles.length > 5 && tiles.every((t) => t.position.every(Number.isFinite)), `${tiles.length} pieces of walls and roofs, every corner somewhere`);
 check(stacks.length > 1000, 'balconies on the long houses');
@@ -188,15 +210,15 @@ check(level.length > 40 && level.every(({ x, z, ax, az }) => ENDS.every((d) => p
 // Those in the works' yards by the river, kviberg-yards.js
 const works = baysOf(WORKS_ROWS), amiss = [...strays(works, YARDS, inside), ...overEdge(works, YARDS), ...inStreet(works)];
 check(works.length > 90 && !amiss.length, `${works.length} bays in the works' yards by the river, on their asphalt, in no house and no street${amiss}`);
-// Of Backa's two places: what the check of every place at the end does not look at
+// Of Backa's two places and Eklanda: what the check of every place at the end does not look at
 const northern = [...read('buildings').filter((b) => b.r[0][1] > 34000), ...houses].map((b) => flatToXZArray(b.r[0])), covered = (x, z) => northern.some((ring) => pointInRing(x, z, ring));
 const touches = (ring, hit) => ring.some(([x, z], i) => { const [u, v] = ring[(i + 1) % ring.length], n = Math.ceil(Math.hypot(u - x, v - z)); return Array.from({ length: n }, (_, k) => k / n).some((t) => hit(x + (u - x) * t, z + (v - z) * t)); }); // every metre of its edge
-for (const place of ['backa', 'sagengatan']) {
+for (const [place, courts] of [['backa', 20], ['sagengatan', 20], ['eklanda', 9]]) { // and more courts than that
   const { COURTS, PLAY } = await import(`../src/yards/far/${place}.js`);
   const loose = PLAY.filter(([, x, z]) => covered(x, z) || !COURTS.some(([, ring]) => pointInRing(x, z, ring.flat())));
   check(PLAY.length > 10 && !loose.length, `the ${PLAY.length} swings and climbing frames of ${place} stand on their sand${loose.map((p) => ` ${p.slice(0, 3)}`)}`);
   const indoors = COURTS.filter(([, ring]) => touches(ring, covered));
-  check(COURTS.length > 20 && !indoors.length, `none of its ${COURTS.length} walks, playgrounds and pitches runs into a house${indoors.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
+  check(COURTS.length > courts && !indoors.length, `none of its ${COURTS.length} walks, playgrounds and pitches runs into a house${indoors.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
 }
 // Those of the places that have a file of their own, src/yards/far/<place>.js
 const { far } = await vite.ssrLoadModule('/src/yards/far.js'), laid = await vite.ssrLoadModule('/src/features/far-yards.js');
