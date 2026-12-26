@@ -155,6 +155,21 @@ def paste(img, spot, window=(0, 0, 1, 1), on=None, box=Image.LANCZOS):
     x, y, w, h = SPOT[spot]; a, b = img.size; u0, v0, u1, v1 = window
     (on or colour).paste(img.crop((int(u0 * a), int((1 - v1) * b), int(u1 * a), int((1 - v0) * b))).resize((w, h), box), (x, y))
 
+def leather(nn):
+    """Leather shoes whose picture is one plain colour: a sole along the lower edge, a dark line over it where it is sewn on, and seams from the normal map."""
+    x, y, w, h = SPOT['shoes']; q = np.asarray(colour.crop((x, y, x + w, y + h)).convert('RGB')).astype(np.float32).copy(); _, _, _, T, V, _ = parts[-1]; P = posed['shoes']
+    ground = KDTree(len(P))
+    for i, p in enumerate(P): ground.insert((p[0], p[1], 0), i)
+    ground.balance(); up = np.array([p[2] - min(P[i][2] for _, i, _ in ground.find_range((p[0], p[1], 0), .03)) for p in P]); high = np.full((h, w), 1., np.float32)
+    for t, v in zip(T, V): # how high over the ground every point of the picture is
+        a, b, c = v * (W, H) - (x, y); x0, y0 = np.maximum(np.floor(np.min((a, b, c), 0)) - 2, 0).astype(int); x1, y1 = np.minimum(np.ceil(np.max((a, b, c), 0)) + 3, (w, h)).astype(int); area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        if abs(area) < 1e-6 or x1 <= x0 or y1 <= y0: continue
+        X, Y = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5); m = ((X - a[0]) * (c[1] - a[1]) - (Y - a[1]) * (c[0] - a[0])) / area; n = ((b[0] - a[0]) * (Y - a[1]) - (b[1] - a[1]) * (X - a[0])) / area
+        on = (m > -.1) & (n > -.1) & (m + n < 1.1); part = high[y0:y1, x0:x1]; part[on] = np.minimum(part, up[t[0]] * (1 - m - n) + up[t[1]] * m + up[t[2]] * n)[on]
+    if nn: q *= 1 - np.clip((np.abs(np.asarray(picture(nn, 'RGB').resize((w, h))).astype(np.float32)[..., :2] - 128).max(2) - 24) / 90, 0, .5)[..., None]
+    line = np.clip(1 - np.abs(high - .017) / .002, 0, 1)[..., None]; low = np.clip((.017 - high) / .001, 0, 1)[..., None]
+    q = (q * (1 - low) + np.array(rgb(more['sole']), np.float32) * low) * (1 - .65 * line); colour.paste(Image.fromarray(np.uint8(np.clip(q, 0, 255))).convert('RGBA'), (x, y))
+
 def under(whole, S, T, U):
     """Which triangles of the trousers stay: not those covered by what hangs over them, which would shine through where it lies close."""
     P = posed['legs']; K = next(p[3] for p in parts if p[0] == 'top'); top = BVHTree.FromPolygons(posed['top'].tolist(), K.tolist()); mid = P[:, :2].mean(0); hid = np.zeros(len(P), bool)
@@ -227,6 +242,7 @@ for o in O:
     paste(p, spot)
     if nn and spot in ('shoes', 'hair'): paste(picture(nn, 'RGB'), spot, on=normal)
     elif spot == 'hair': paste(bumps(p.convert('RGB'), .03), spot, on=normal)
+    if spot == 'shoes' and 'sole' in more: leather(nn)
 
 def wipe():
     """What no triangle shows (a signature, a web address) goes, in each part of the picture."""
