@@ -21,9 +21,11 @@ import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { roofAt, roofPlanes } from '../src/buildings/roofs.js';
 import { clearOf, inside, orient, signedArea, toSegment } from '../src/buildings/shapes.js';
+import { PANELS as KROKSLATT } from '../src/buildings/districts/krokslatt-roofs.js';
 import { HOUSES as FLOORS_KROKSLATT } from '../src/buildings/districts/krokslatt-ground.js';
 import { TileBuffer } from '../src/buildings/tile-buffer.js';
 import FLOORS_KARRALUND from '../src/buildings/districts/floors-karralund.js';
+import FLOORS_DELSJON from '../src/buildings/districts/floors-delsjon.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
@@ -39,6 +41,7 @@ import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.
 import { PANELS as HAGEN } from '../src/buildings/districts/hagen-west.js';
 import { PANELS as HAGEN_CHURCH } from '../src/buildings/districts/hagen-church.js';
 import { PANELS as NYA_VARVET } from '../src/buildings/districts/nya-varvet.js';
+import { PANELS as HAGEN_EDGE } from '../src/buildings/districts/hagen-edge.js';
 import { PANELS as PAVELUND } from '../src/buildings/districts/pavelund.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
@@ -46,7 +49,7 @@ const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA
 const FLOORS = [...FLOORS_HOSPITAL,
   ...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL, ...FLOORS_HARASGATAN];
 
-PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND); // west and south of Grimmered
+PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE); // west and south of Grimmered
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { LOOKS } = await import('../src/buildings/suburbs.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
@@ -56,7 +59,7 @@ const EAVES = 0.6; // m
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 const near = (a, b) => Math.abs(a - b) < 0.01;
-FLOORS.push(...FLOORS_KROKSLATT);
+FLOORS.push(...FLOORS_KROKSLATT); PANELS.push(...KROKSLATT);
 
 const HOUSE = [0, 0, 10, 0, 10, 8, 0, 8], box = houseFrame(HOUSE); // its long side runs east, so R is east and U north
 const areas = (text, roof) => solarFields(HOUSE, text, roof).map((f) => signedArea(f.ring));
@@ -84,6 +87,7 @@ check(solarFields(HOUSE, '-3:3,-3:-1', { kind: 'flat' }).length === 0, 'none on 
 
 PANELS.push(...BRUNNSBO);
 FLOORS.push(...FLOORS_KARRALUND);
+FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
 settleHeights({ stats: {} }, buildings); // with all that the districts set
 const found = buildings.filter((b) => b.solar), at = (b) => boxMiddle(b.r[0]).map(Math.round).join();
