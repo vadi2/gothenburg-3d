@@ -3,6 +3,7 @@
 import { BoxGeometry, Color, CylinderGeometry, Float32BufferAttribute, Matrix4, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LORRIES } from '../yards/brunnsbo-crane-yard.js';
+import { disc } from '../yards/brunnsbo-towers.js';
 
 const PALE = '#d5d6cf', STEEL = '#8b9195', WHITE = '#e2e3df', DARK = '#26292b', GREY = '#9ba1a4', YELLOW = '#d3a11c';
 const SEEN = 600; // m: from how far away they are drawn
@@ -10,7 +11,7 @@ const SEEN = 600; // m: from how far away they are drawn
 const ROOF = { a: [1054.1, -2452], b: [1046.9, -2429], out: 5.1, high: 4.6 };
 /** The crane: the middle of its chassis, which way its cab looks (radians, 0 is south), its boom up to the north. */
 const CRANE = { x: 1461.8, z: -2580.4, turn: 0.17 };
-const BODY = { front: 2.6, back: -5.18, low: 1.1, top: 3.98, wide: 2.62 }; // m, in the frame of a lorry
+const BODY = { long: 7.78, mid: -1.29, low: 1.1, top: 3.98, wide: 2.62 }; // m, in the frame of a lorry: from 2.6 before its middle to 5.18 behind it
 const LOADER = { x: 1507.4, z: -2499.4, turn: 1.35 }, TANK = { x: 1482.8, z: -2535.6, r: 2.8, high: 1.6 };
 
 /** Collects boxes and drums in one frame: x across, y up, z ahead, turned by `turn` round (x, z). */
@@ -22,9 +23,10 @@ function kit(x, y, z, turn) {
     g.setAttribute('color', new Float32BufferAttribute(Array.from({ length: n }, () => paint).flat(), 3));
     parts.push(g.applyMatrix4(place));
   };
+  const world = (u, v) => [x + u * c + v * s, z - u * s + v * c]; // where a point of the frame lies in the city
   return {
-    parts, part: add,
-    world: (u, v) => [x + u * c + v * s, z - u * s + v * c], // where a point of the frame lies in the city
+    parts, part: add, world,
+    solid: (ctx, half, back, front) => ctx.addCollider(Float64Array.of(...world(-half, back), ...world(half, back), ...world(half, front), ...world(-half, front)), 'landmark'),
     box: (w, h, l, px, py, pz, col, tip = 0) => add(new BoxGeometry(w, h, l).rotateX(tip).translate(px, py, pz), col), // on its middle
     drum: (r, w, px, py, pz, col) => add(new CylinderGeometry(r, r, w, 14).rotateZ(Math.PI / 2).translate(px, py, pz), col),
   };
@@ -72,7 +74,7 @@ function crane(ctx) {
   const [tipY, tipZ] = onBoom(along);
   k.box(0.03, 6, 0.03, 0.3, tipY - 3.2, tipZ - 0.25, DARK); // the rope and its hook
   k.box(0.35, 0.6, 0.3, 0.3, tipY - 6.4, tipZ - 0.25, '#c9a227');
-  ctx.addCollider(Float64Array.of(...k.world(-1.3, -5.8), ...k.world(1.3, -5.8), ...k.world(1.3, 6), ...k.world(-1.3, 6)), 'landmark');
+  k.solid(ctx, 1.3, -5.8, 6);
   return k.parts;
 }
 
@@ -87,20 +89,20 @@ function yard(ctx) {
   for (const side of [-0.45, 0.45]) k.box(0.16, 0.26, 2.3, side, 1.05, 1.9, YELLOW, 0.42); // the arms
   k.box(2.3, 0.12, 1, 0, 0.12, 3.35, GREY); // the bucket: floor and back
   k.box(2.3, 0.85, 0.12, 0, 0.5, 2.9, YELLOW);
-  ctx.addCollider(Float64Array.of(...k.world(-1.2, -2.8), ...k.world(1.2, -2.8), ...k.world(1.2, 3.8), ...k.world(-1.2, 3.8)), 'landmark');
+  k.solid(ctx, 1.2, -2.8, 3.8);
 
-  const t = kit(TANK.x, ctx.heightAt(TANK.x, TANK.z), TANK.z, 0), n = 20, ring = [];
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * 2 * Math.PI, r = TANK.r - 0.12;
-    t.part(new BoxGeometry(2 * Math.PI * TANK.r / n, TANK.high + 0.3, 0.24).translate(0, TANK.high / 2 - 0.15, r).rotateY(a), PALE);
-    ring.push(...t.world(TANK.r * Math.sin(a), TANK.r * Math.cos(a)));
-  }
-  ctx.addCollider(Float64Array.from(ring), 'landmark');
+  const t = kit(TANK.x, ctx.heightAt(TANK.x, TANK.z), TANK.z, 0), n = 20;
+  for (let i = 0; i < n; i++) t.part(new BoxGeometry(2 * Math.PI * TANK.r / n, TANK.high + 0.3, 0.24).translate(0, TANK.high / 2 - 0.15, TANK.r - 0.12).rotateY((i / n) * 2 * Math.PI), PALE);
+  ctx.addCollider(Float64Array.from(disc(TANK.x, TANK.z, TANK.r).flat()), 'landmark');
+
+  const { long, mid, low, top, wide } = BODY;
   const bodies = LORRIES.flatMap(([x0, z0, x1, z1, colour]) => { // over the white box of the model (cars/lorry.js)
-    const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, b = kit(mx, ctx.heightAt(mx, mz), mz, Math.atan2(x1 - x0, z1 - z0)), { front, back, low, top, wide } = BODY, long = front - back, mid = (front + back) / 2;
+    const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, b = kit(mx, ctx.heightAt(mx, mz), mz, Math.atan2(x1 - x0, z1 - z0));
     b.box(wide, top - low, long, 0, (top + low) / 2, mid, colour);
-    for (const side of [-1, 1]) for (const y of [low + 0.06, top - 0.06]) b.box(0.06, 0.12, long + 0.04, side * wide / 2, y, mid, WHITE);
-    for (const at of [front, back]) for (const side of [-1, 1]) b.box(0.12, top - low, 0.06, side * (wide / 2 - 0.05), (top + low) / 2, at, WHITE);
+    for (const side of [-1, 1]) {
+      for (const y of [low + 0.06, top - 0.06]) b.box(0.06, 0.12, long + 0.04, side * wide / 2, y, mid, WHITE);
+      for (const end of [-1, 1]) b.box(0.12, top - low, 0.06, side * (wide / 2 - 0.05), (top + low) / 2, mid + end * long / 2, WHITE);
+    }
     return b.parts;
   });
   return [...k.parts, ...t.parts, ...bodies];

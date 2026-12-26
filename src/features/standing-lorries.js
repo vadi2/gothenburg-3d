@@ -23,7 +23,7 @@ const TRAILERS = [[-1586, 685, -1575.5, 679, '#2b6fae'], [-1541.5, 678, -1530, 6
 const LIFT = 0.08, ASPHALT = 0.055, YARD = 0.12; // m: what parked.js adds to y; how far the quay between the lanes lies above ctx.heightAt, and the yards of far-yards.js above the ground beyond the map
 
 const TRAIN = { lorry: 7, trailer: -5.15 }; // m: how far their middles lie before that of a lorry with a trailer
-const NO_NAME = 0.0135; // as `looks`: a van without a firm's name on its sides (cars/liveries.js)
+const noName = (i) => 0.0135 + i / 61.7; // as `looks`: the i-th van without a firm's name on its sides (cars/liveries.js), each with its own number plate
 const CAR = [4.9, 2.6], VAN = [6.2, 2.7]; // m: how much room they have
 
 export default {
@@ -42,7 +42,7 @@ export default {
       const groups = [
         ...LORRIES.map((at) => lorry(at, ASPHALT)), ...TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4], { asphalt: ASPHALT })]),
         ...DEPOTS.LORRIES.map((at) => lorry(at)), ...DEPOTS.TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4])]), ...DEPOTS.BUSES.map((at) => [stand('bus', at, 0, at[4])]),
-        ...CRANE_LORRIES.map((at) => lorry(at)), ...CRANE_VANS.map((at) => [{ ...stand('van', at, 0, at[4]), looks: NO_NAME }]),
+        ...CRANE_LORRIES.map((at) => [{ ...stand('lorry', at, 0, at[4]), always: true }]), ...CRANE_VANS.map((at, i) => [{ ...stand('van', at, 0, at[4]), looks: noName(i) }]),
         ...far('TRAILERS').map((at) => [stand('trailerAlone', at, 0, at[4], { asphalt: YARD })]),
         ...NORTHERN_BUSES.map((at) => [stand('bus', at, 0, at[4], { asphalt: YARD })]),
         ...DEPOTS.ROAD_TRAINS.map((at) => [stand('lorry', at, TRAIN.lorry, at[4], { farPaint: box }), stand('trailerAlone', at, TRAIN.trailer, at[5])]),
@@ -51,7 +51,7 @@ export default {
       ctx.stats.depotCars = fillBays(ctx, { bays: bays(DEPOTS.CARS, CAR), full: 1, on: () => false }, cars, pick, found, random).cars
         + fillBays(ctx, { bays: bays(DEPOTS.VANS, VAN), full: 1, on: () => false }, cars, (r) => pick(r, 'van'), found, random).cars;
       yield;
-      const standing = groups.filter((group) => group.every((c) => free(ctx, c) && Math.hypot(c.x - me.x, c.z - me.z) > 10)), all = standing.flat(); // not on top of the rider
+      const standing = groups.filter((group) => group.every((c) => free(ctx, c) && (c.always || Math.hypot(c.x - me.x, c.z - me.z) > 10))), all = standing.flat(); // not on top of the rider, but `always` where brunnsbo-loading.js draws a body
       const others = cars.filter((c) => !all.some((b) => Math.hypot(c.x - b.x, c.z - b.z) < 12 && touching(b, c))); // no cars where they stand
       cars.length = 0;
       for (const c of [...others, ...all]) cars.push(c);
