@@ -41,6 +41,8 @@ In the same night Team A gave us the last strip beyond the old edge (#1812): the
 
 In a file that two sessions share, change only your own houses; new ones go in a file of your own.
 
+**A place beyond the city's own streets has one file for all of its lists**, `src/yards/far/<place>.js` (since 26 December; the lists it may have are described in `src/yards/far.js`): boxes that are gone or replaced, gardens, surveyed hedges, yards, gravel, rows of parked cars, parking decks, blocks, play. Nothing has to name the file. Don't add entries or imports to `src/features/outskirts.js` or `far-yards.js` any more: there every two branches conflicted, and as both are code, each time all tests ran again. What a branch already has in those two may stay there. `tests/far-houses.mjs` checks the new files by itself. Car parks and houses go where they did before: `pipeline/`, `far-houses.json`, `src/buildings/districts/`.
+
 ## Not yours, even there
 Streets and lanes, cycle paths, the height of the ground, trees, parks and woods, trams, bridges, water, sky, people, traffic, how shops look, the tests, and shared code (`src/core/`, `src/main.js`, wall and roof code): Team A has them in the whole city. You may add a new option for a look in `extrude.js`, `suburbs.js`, `attached.js` and `roofs.js` (in src/buildings/) if every house that does not use it stays exactly as it was. Search those four first, for the thing and for the name: both teams added an option called `steep`, with different meanings.
 New things go in files of your own: `src/buildings/districts/<place>.js`, `pipeline/blocks/<place>.py`, `docs/reference/<place>.md`. In shared lists, single lines only.
