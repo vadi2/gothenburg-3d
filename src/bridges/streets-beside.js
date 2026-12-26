@@ -48,9 +48,11 @@ function pavementAt({ s, start, walk, ax, az, ux, uz }, x, z) {
   return noPavement(s.np, start + Math.max(0, along)) & side ? 0 : (s.pv?.[side - 1] / 10 || USUAL) + RIM;
 }
 
-/** Does the edge of a deck from a to b, o to the side of its middle, lie across the lanes of a street that is as high? A path, a track or a short bridge at street level: a kerb there would lie loose in the street. walks: nor on its pavements (not for a street, which has a kerb of its own round the corner). */
-export function crossesStreet(a, b, o, inStreet, ground, walks) {
+const isWay = (d) => d.rail || PATHS.has(d.s.c) || d.s.c === 'cycleway';
+
+/** Does the edge of the deck d from a to b, o to the side of its middle, lie across the lanes of a street that is as high? A path, a track or a short bridge at street level: a kerb there would lie loose in the street. A path or track has none on the pavements either; a street has a kerb of its own round the corner. */
+export function crossesStreet(d, a, b, o, inStreet, ground) {
   if (Math.max(a.h, b.h) >= LEVEL || a.wet || b.wet) return false;
   const l = Math.hypot(b.x - a.x, b.z - a.z) || 1, x = (a.x + b.x) / 2 + a.nx * o, z = (a.z + b.z) / 2 + a.nz * o;
-  return inStreet(x, z, [(b.x - a.x) / l, (b.z - a.z) / l], walks) && Math.abs(ground(x, z) - (a.y + b.y + o * ((a.tilt || 0) + (b.tilt || 0))) / 2) < LEVEL;
+  return inStreet(x, z, [(b.x - a.x) / l, (b.z - a.z) / l], isWay(d)) && Math.abs(ground(x, z) - (a.y + b.y + o * ((a.tilt || 0) + (b.tilt || 0))) / 2) < LEVEL;
 }

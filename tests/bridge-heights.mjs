@@ -125,18 +125,17 @@ const up = (x, z) => Math.max(0, ...decks.flatMap((d) => d.pts).filter((p) => Ma
   }
 }
 { // A path, a track or a short bridge at street level has no kerb across the lanes of a street, but keeps the one along it.
-  const inStreet = streetsBeside(segments, owned, decks), left = [], walked = [];
+  const inStreet = streetsBeside(segments, owned, decks), left = [], kept = [];
   for (const d of decks) for (let i = 0; i + 1 < d.pts.length; i++) {
     const a = d.pts[i], b = d.pts[i + 1], q = a.piece;
-    for (const [gap, o] of q ? [[q.gapL, q.l], [q.gapR, -q.r]] : []) if (gap === null) {
-      const at = [a.x + a.nx * o, a.z + a.nz * o, d.s.c];
-      if (crossesStreet(a, b, o, inStreet, heightAt)) left.push(at); else if (crossesStreet(a, b, o, inStreet, heightAt, true)) walked.push(at);
-    }
+    for (const [gap, o] of q ? [[q.gapL, q.l], [q.gapR, -q.r]] : []) if (gap === null) (crossesStreet(d, a, b, o, inStreet, heightAt) ? left : kept).push([(a.x + b.x) / 2 + a.nx * o, (a.z + b.z) / 2 + a.nz * o, d.s.c]);
   }
-  const by = (list, c, x, z) => list.filter((e) => e[2] === c && Math.hypot(e[0] - x, e[1] - z) < 12).length;
-  const across = [['cycleway', 1380, 310], ['cycleway', -144, 770], ['footway', 4004, -1770]].map((e) => by(left, ...e)), along = by([...left, ...walked], 'tram', -872, 2261);
-  check('no kerb of a low bridge or path lies across the lanes of a street', left.length > 40 && across.every((n) => n), `${left.length} pieces left out; ${across.join(', ')} by Gårdavägen, Nya Allén and Kaggeledsgatan`);
-  check('nor of a path across its pavements', by(walked, 'cycleway', 1380, 310) > 0, `${walked.length} more pieces, ${by(walked, 'cycleway', 1380, 310)} by Gårdavägen`);
+  const by = (list, r, c, x, z) => list.filter((e) => e[2] === c && Math.hypot(e[0] - x, e[1] - z) < r).length;
+  const across = [['cycleway', 1380, 310], ['cycleway', -144, 770], ['footway', 4004, -1770]].map((e) => by(left, 12, ...e)), along = by(left, 12, 'tram', -872, 2261);
+  check('no kerb of a low bridge or path lies across the lanes of a street', left.length > 60 && across.every((n) => n), `${left.length} pieces left out; ${across.join(', ')} by Gårdavägen, Nya Allén and Kaggeledsgatan`);
+  // Streets with a pavement on one side only: right by Hisingsbron, left in Storkgatan. By Hjalmar Brantingsgatan the edges lie on the side without one.
+  const walks = [['cycleway', 207.8, -594], ['footway', 2311.8, -1645.1]].map((e) => by(left, 2, ...e)), bare = [['cycleway', -412.2, -1359.4], ['cycleway', -2812.8, -1225.8]].map((e) => [by(left, 2, ...e), by(kept, 2, ...e)]);
+  check('nor that of a path across a pavement, but it stays where there is none', walks.every((n) => n) && bare.every(([gone, stay]) => !gone && stay), `left out ${walks.join(', ')}; without a pavement ${bare.map((n) => n.join(' of ')).join(', ')}`);
   check('a tram track along a lane keeps its kerb', !along, `${along} pieces left out south of Slottsskogen`);
 }
 { // Trees, bins and signs below a bridge stand on the ground there; bins that are on a bridge over the river stay on it.
