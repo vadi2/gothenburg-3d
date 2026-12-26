@@ -1,6 +1,6 @@
 // Larger houses west of about x -2600 that stand alone or in small groups and that the game drew with the wrong walls or the wrong roof: offices by the
 // docks, slabs in Lundby and Länsmansgården, rows in Bräcke, the quarter-round building in Lundby. Sources, and what is only assumed: docs/reference/west-odd-houses.md.
-import { LAMELLA, MODERN } from '../styles.js';
+import { INDUSTRY, LAMELLA, MODERN, PLAIN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const CREAM = '#ddd2ac', LIGHT = '#d6d5ce', WHITE = '#dedcd2', FRAME = '#e6e5df', STONE = '#8f8c85';
@@ -9,6 +9,9 @@ const house = (wall, more) => ({ style: LAMELLA, walls: [wall], seed: 6, ...more
 const slab = (wall, more) => house(wall, { roof: 'gabled', pitch: 0.45, felt: TILES, tiles: 2, foot: [0.9, STONE, 0], boxes: { at: [] }, ...more });
 const low = (wall, more) => house(wall, { roof: 'flat', noPlant: 1, plain: 1, ...more }); // a flat roof without machines on it
 const OFFICE = house('#c3c5c3', { roof: 'flat', cap: '#d2d4d2', plain: 1, fresh: 1 });
+// The hall west of Sannegården's park: light hoods [x, z] in rows along its long side, each 1.8 by 2 m, turned with the house.
+const HOODS = [[-2612.2, -134.8], [-2603.4, -130.8], [-2595, -127], [-2617.4, -124], [-2608.6, -119.6], [-2600.2, -115.8], [-2620.8, -116.4], [-2612, -112.4], [-2603.6, -108.6], [-2595.5, -107.4], [-2594, -110.6]];
+const hood = ([x, z], w = 1, walls = 0.9, skin = 'cream') => ({ at: [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([u, v]) => [x + w * (0.9 * u - 0.42 * v), z + w * (0.42 * u + 0.9 * v)]), skin, walls });
 const pane = (win, u, w) => ({ win, u, w, y: [1, 2.3] });
 
 export const LOOKS = {
@@ -23,6 +26,11 @@ export const LOOKS = {
   sannSix: slab(WHITE, { felt: '#a37468', pitch: 0.5, hall: 2, boxes: { col: '#85797a', sill: 0.7, at: [0.09, 0.25, 0.41, 0.58, 0.74, 0.91], wide: 3, to: [0.08, -1] } }),
   jattestenNew: house(LIGHT, { roof: 'gabled', wings: 1, pitch: 0.25, sheet: '#4d565b', fresh: 1 }),
   biskopNew: house(LIGHT, { roof: 'gabled', pitch: 0.3, sheet: '#8ba1ab', lights: 0, fresh: 1 }),
+  quayHall: { style: PLAIN, walls: ['#a3a9ab'], roof: 'flat', cap: '#6f777b', deck: ['#666e73'], art: [{ kind: 'quaygates', to: [-0.91, 0.42], leaf: '#8a9092', until: 0.5 }], works: [...HOODS.map((p) => hood(p)), hood([-2611.4, -119], 0.6, 3, 'steel')] },
+  // The petrol station's shop: a front of glass under the roof over the pumps is a guess, the machines on its flat roof are seen.
+  stationShop: { style: INDUSTRY, walls: ['#cfd1ce'], blind: 1, gable: '#cfd1ce', roof: 'flat', cap: '#aeb2b1', deck: ['#6b7170'], shop: { to: [[0.72, 0.69]], h: 2.9, canopy: '#cfd1ce', portal: null },
+    works: [hood([-2882.4, 32.4], 1.1, 1, 'white'), hood([-2879.5, 37.2], 1.1, 1, 'white')] },
+  orangeRidge: house(WHITE, { roof: 'gabled', pitch: 0.4, felt: '#c4683e', tiles: 2, plain: 1, lights: 0 }),
   // Homes, schools, clubhouses, halls and a villa with a tower.
   redAngle: house(WHITE, { roof: 'hipped', wings: 1, pitch: 0.5, felt: '#d67862', plain: 1, lights: 0 }),
   fieldSlabEast: slab(WHITE, { felt: '#b09088', plain: 1, boxes: { col: '#b0564a', sill: 0.7, at: [0.22, 0.44, 0.56, 0.76], wide: 2, to: [0, 1] } }),
@@ -61,6 +69,7 @@ export const LOOKS = {
 // Middle of each (x east, z south, metres) and its look.
 const HOUSES = [
   [-3409.9, 629, 'dockOffice'], [-3393.2, 616, 'dockOffice'], [-3377.5, 603.4, 'dockOffice'], [-3362.5, 590, 'dockOfficeWhite'], [-3346.9, 577.5, 'dockOffice'],
+  [-2604.9, -119.8, 'quayHall'], [-2883.3, 41.1, 'stationShop'], [-3410.2, -2019, 'orangeRidge', 39], // the map has the orange one 2 m too low, so its roof was flat
   [-2628.3, -1436.2, 'lundbySlab'], [-2655.7, -1387.8, 'lundbySlab'], [-2615.3, -1372.5, 'lundbySlab'],
   [-2633.6, -2524.9, 'lansmanSlab'], [-2580.2, -2491.3, 'lansmanSlab'],
   [-3897.8, -870.6, 'brackeRow'], [-3895.8, -839.4, 'brackeRow'], [-3892.6, -808.6, 'brackeRow'],
