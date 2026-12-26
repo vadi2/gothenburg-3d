@@ -227,16 +227,19 @@ try {
         if (edge.some(([x, z]) => ctx.blockedAt(x, z)?.kind === 'building')) list.push(['terrace into a wall', s.x, s.z, s.type]);
       }
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
-      if (!s.indoor && ['motorway', 'trunk'].includes(ctx.nearestRoad(...at(2), 18, (g) => g.level >= 0)?.seg.cls)) list.push(['shop beside a motorway', s.x, s.z, s.name]);
-      if (!s.indoor) { // walk outwards from its door, half a metre at a time, until there is a street or path
-        const way = (g) => g.level >= 0 && g.cls !== 'motorway' && g.cls !== 'trunk', cells = [[0, 0]], seen = new Set(['0,0']), [x, z] = at(2.2);
+      if (!s.indoor) {
+        const way = (g) => g.level >= 0 && g.cls !== 'motorway' && g.cls !== 'trunk', lanes = ctx.nearestRoad(...at(2), 18, (g) => g.level >= 0);
+        if (lanes && !way(lanes.seg)) list.push(['shop beside a motorway', s.x, s.z, s.name]);
+        // Walk outwards from its door, half a metre at a time, until there is a street or path. Its own terrace is no wall.
+        const wall = (x, z) => { const c = ctx.blockedAt(x, z); return c && !(c.kind === 'terrace' && c.data === s); };
+        const cells = [[0, 0]], seen = new Set(['0,0']), [x, z] = at(2.2);
         let out = false;
         for (let k = 0; k < cells.length && !out; k++) {
           const [i, j] = cells[k];
-          out = cells.length > 10000 || !!ctx.nearestRoad(x + i / 2, z + j / 2, 0.8, way);
-          for (const [u, v] of out ? [] : [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) if (!seen.has(`${u},${v}`) && !ctx.blockedAt(x + u / 2, z + v / 2)) { seen.add(`${u},${v}`); cells.push([u, v]); }
+          out = !!ctx.nearestRoad(x + i / 2, z + j / 2, 0.8, way);
+          for (const [u, v] of out ? [] : [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) if (!seen.has(`${u},${v}`) && !wall(x + u / 2, z + v / 2)) { seen.add(`${u},${v}`); cells.push([u, v]); }
         }
-        if (!out && cells.length > 160) list.push(['shop in a closed yard', s.x, s.z, `${s.name}, ${cells.length / 4} m²`]); // less than 40 m² is the glass round the tables of a restaurant
+        if (!out) list.push(['shop in a closed yard', s.x, s.z, `${s.name}, ${cells.length / 4} m²`]);
       }
       for (const d of [1, 2]) if (!s.indoor && ctx.postAt(s.x + s.nz * s.door + s.nx * d, s.z - s.nx * s.door + s.nz * d, 0.3)?.kind === 'planting') { list.push(['plants before a shop door', s.x, s.z, `${s.type}, ${d} m`]); break; }
       for (const d of [0.5, 0.8, 1.1]) if (!s.indoor && !s.terrace) {
