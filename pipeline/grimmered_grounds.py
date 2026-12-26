@@ -244,8 +244,6 @@ HEDGE = 0.35 # m: half the width of a hedge
 THIN, EDGE = 0.4, 1.2  # m: half the width of a strip too thin to leave, and of one beside a lane
 HERE = shapely.union_all([shapely.box(-4560, -4870, -3450, -3640), shapely.box(-4480, -3140, -4176, -2850), shapely.box(-4492, -5168, -3985, -4690)])  # m east and north
 
-RED = [(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4700), (-4330, 4672), (-4330, 4712), (-4388, 4716), (-4388, 4735), (-4410, 4745), (-4404, 4781), (-4374, 4781), (-4374, 4792), (-4485, 4816), (-4485, 4740)]  # Grimmereds by: its lanes are reddish in the photos, the drives to its garages are not
-
 REAL = shapely.union_all([shapely.box(-4330, -4700, -4180, -3034), shapely.box(-5000, -5150, -4330, -4350), shapely.box(-4330, -5150, -4000, -4480)])  # m east and north: here outskirts.js draws no ribbons, but roads.json has the streets (STREETS in src/core/beyond-edge.js), which lie on this asphalt
 
 VERGES = [  # strips of grass and hedge in that asphalt, width and middle line: along the street of the works, round the brown house, along the big street in the east
@@ -300,11 +298,8 @@ def main(data):
         new += rows(1, slab.difference(laid))
         laid = laid.union(slab)
     streets = shapely.union_all([g for g in ribbons(data) if g.intersects(asphalt)]).difference(REAL)  # they are drawn already, a little narrower
-    red = north(RED)
     for p in polygons(shapely.set_precision(without_strips(asphalt.difference(laid | streets.buffer(-0.5)), THIN), 0.1)):  # valid in decimetres as well
-        parts = [(0, p - red), (3, p & red)] if p.intersects(red) else [(0, p)]
-        for kind, part in parts:
-            new += rows(kind, shapely.set_precision(part, 0.1))
+        new += rows(0, p)
     new += rows(0, fronts.difference(laid))
     # What the program saw in the playground is its sand; there, here and under the asphalt of asphalt_yards.py what it saw gives way, and so does paving from before the houses there were added.
     parks = [shape(a) for a in read("car-parks")["areas"]]
