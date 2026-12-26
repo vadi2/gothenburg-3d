@@ -644,12 +644,15 @@ export default {
       const t = g.kerb - 1 - 2 * ((g.members[0].seed * 13.7) % 1);
       g.looks = t < 0 ? 0 : t < 0.9 ? 1 : t < 1.9 ? -1 : 0; // left first: that is where the nearest cars come from
       if (t < 2.1) return;
-      const l = g.lit, dir = l.e !== g.e ? (l.e.a === (g.dir > 0 ? g.e.b : g.e.a) ? 1 : -1) : g.dir;
-      let to = dir > 0 ? l.to : l.from;
-      for (const o of dir > 0 ? l.e.lit : [...l.e.lit].reverse()) { // the next half, if there is no place to stand between the two
-        if (dir > 0 ? o.from > to && !(o.before > to) : o.to < to && !(o.after < to)) to = dir > 0 ? o.to : o.from;
-      }
-      if (emptyStreet(pointOn(l.e, dir > 0 ? l.before : l.after), pointOn(l.e, to), runs(g) ? RUN : BRISK)) { g.bold = l.e; g.boldTo = to; g.lit = null; g.pause = 0; }
+      const { e } = g.lit, dir = e !== g.e ? (e.a === (g.dir > 0 ? g.e.b : g.e.a) ? 1 : -1) : g.dir, way = dir > 0 ? e.lit : [...e.lit].reverse();
+      let last = g.lit; // or the next half, if there is no place to stand between the two
+      for (const o of way) if ((o.from - last.from) * dir > 0 && !(dir > 0 ? o.before > last.to : o.after < last.from)) last = o;
+      let to = dir > 0 ? last.to : last.from;
+      const end = dir > 0 ? e.len : 0, node = dir > 0 ? e.b : e.a;
+      const goesOn = Math.abs(end - to) < 0.3 && (inLane(...pointOn(e, end)) || node.some((o) => o !== e && litPieces(o).some((q) => (o.a === node ? q.from < 0.3 : q.to > o.len - 0.3)))); // on another path: too long to look over
+      const beyond = dir > 0 ? last.after : last.before; // past the tracks that lie outside the lights
+      if (!Number.isNaN(beyond)) to = beyond;
+      if (!goesOn && emptyStreet(pointOn(e, dir > 0 ? g.lit.before : g.lit.after), pointOn(e, to), runs(g) ? RUN : BRISK)) { g.bold = e; g.boldTo = to; g.lit = null; g.pause = 0; }
       g.kerb -= 2.8; // or they look again in a moment
     }
     /** Can one go from a to b at `speed` before anything that drives gets there? Also what stands at its own light counts: it may start. */
@@ -658,7 +661,7 @@ export default {
       const comes = (x, z, dx, dz, v, half) => {
         const t = Math.max(0, Math.min(1, ((x - ax) * lx + (z - az) * lz) / l2)), rx = ax + lx * t - x, rz = az + lz * t - z;
         const d = Math.hypot(rx, rz) - half, ahead = rx * dx + rz * dz;
-        return ahead > -half && (d < 8 || (ahead > (d < 25 ? 0.35 : 0.8) * d && d < 4 + Math.min(11 * time, v * time + time * time))); // it gains up to 2 m/s each second
+        return ahead > -half && (d < 8 || (ahead > (d < 25 ? 0.35 : 0.8) * d && d < 4 + Math.min(Math.max(11, v) * time, v * time + time * time))); // it gains up to 2 m/s each second
       };
       for (const v of ctx.traffic?.vehicles || []) if (!v.gone && v.heading !== null && comes(v.x, v.z, Math.sin(v.heading), Math.cos(v.heading), v.speed, v.type.length / 2)) return false;
       for (const t of ctx.trams?.list || []) if (t.state !== 'away') for (const c of t.cars) if (c.visible && c.depth <= 2 && comes(c.x, c.z, c.dx, c.dz, t.speed, 5.6)) return false;
@@ -828,8 +831,8 @@ export default {
     function step(g, dt) {
       let go = g.pause > 0 ? 0 : Math.min(g.hold, wet && !g.run ? g.speed * 1.15 : g.speed), zone = null;
       if (go) { g.lit = g.fresh || g.mode !== 'path' ? null : redAhead(g, g.e, g.dir, g.s, 0.2 + g.v * 0.4); if (g.lit) go = 0; } // lit: waits for the walker's green there
-      if (g.v > 0.5) { g.kerb = 0; g.looks = 0; } else if (g.lit) lookRound(g, dt); // at the end of a path they start for a moment every half second
-      if (g.bold && !g.lit && (g.e === g.bold ? (g.boldTo - g.s) * g.dir < 0 : g.next !== g.bold)) g.bold = null; // they are over, or went another way
+      if (g.v > 0.5) { g.kerb = 0; g.looks = 0; } else if (g.lit) lookRound(g, dt); else if (!(g.pause > 0)) g.looks = 0; // at the end of a path they start for a moment every half second
+      if (g.bold && !g.lit && (g.mode !== 'path' || (g.e === g.bold ? (g.boldTo - g.s) * g.dir < 0 : g.next !== g.bold))) g.bold = null; // they are over, or went another way
       const dash = g.bold && go ? (runs(g) ? RUN : BRISK) : 0;
       if (dash) go = Math.max(go, dash);
       g.hurry += Math.max(-dt * 2, Math.min(dt * 3, (dash === RUN ? 1 : 0) - g.hurry)); // how far they have gone over from walking to running
