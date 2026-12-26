@@ -21,10 +21,6 @@ export const LOOKS = {
   lackPoint: flat(['#d9d8d2', '#cfcac0'], { plain: undefined, felt: GREY, balcony: { cols: ['#8d9396'], from: 1, every: 9 }, noPlant: undefined }),
   lackSmall: flat(['#dcdad2'], { plain: undefined, felt: '#8d9498' }),
   lackSide: flat(['#4c4f51'], { felt: '#43484c', cap: '#43484c' }),
-  lackTerrFlat: flat(['#dedcd5'], { felt: '#b9bcbd', cap: '#dedcd5' }),
-  lackHill: flat(['#e2e1dc', '#55595b', '#d8d4c8'], { felt: '#7d8388' }),
-  lackHillRow: flat(['#dedcd5'], { felt: '#7d8388' }),
-  lackWhite: flat(['#e2e1dc'], { felt: '#b9bcbd', cap: '#dedcd5' }),
   lackTank: { style: MODERN, walls: ['#b1b2ad'], blind: 1, gable: '#b1b2ad', roof: 'flat', felt: '#7d8388', cap: '#b1b2ad', noPlant: 1, shut: 1 },
 
   // Stensjöberg: cubes of two floors with flat grey roofs, all alike, and five larger houses at the way in.

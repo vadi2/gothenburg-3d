@@ -24,11 +24,13 @@ Houses: `pipeline/lackareback.json` (put in by `pipeline/krokslatt_sheds.py`), l
 
 ## The new homes on the hill in Kikås (T64)
 x 4228 to 4440, z 4390 to 4663, the northern part of Larssons berg. Houses: `pipeline/kikas-hill.json`, looks: `src/buildings/districts/kikas-hill.js`, yards: `src/yards/far/kikas-hill.js`.
-- **Read off the photo of 2021**: 29 cubes, whose outlines on the map lay up to 3.5 m beside their roofs, now where the roofs are; 20 lower parts with a garage, beside a cube or between two; the roofs' dark
+- **Read off the photo of 2021**: 29 cubes, whose outlines on the map lay up to 4 m beside their roofs, now where the roofs are, but for six (4256, 4409; 4365, 4494; 4379, 4497; 4398, 4504; 4414, 4513; 4429, 4526): the game's street lies up to 2 m beside the
+  real one there, and they stand 0.9 to 2 m farther from it; 20 lower parts with a garage, beside a cube or between two; the roofs' dark
   felt; solar cells on four of the cubes; the turning place with its eight bays, drives, terraces, hedges, bare rock and dry grass on the slopes.
 - **From the map**: the five pairs in the west, each now a house at both ends with a lower part between, and the two rows in the south. In 2021 most of these were being built, under white sheets.
 - **Guesses**: that those have the same dark roofs as the finished ones; that walls are white and lower parts dark grey (the photo shows a pale edge round most cubes, nothing more, and no free picture from the street was
-  found); which cubes are dark; two floors, 6 m, and 3 m for the lower parts, from the shadows.
+  found); which cubes are dark; two floors, 6 m (6.5 in the pairs and rows), and 3 m for the lower parts, from the shadows; the drives of the
+  pairs in the west; that the lower part at (4322, 4436), where no drive shows, has no garage.
 
 ## Guesses
 - **All heights except the five towers'**: from the kind of house and the length of its shadow. No height was measured: the city's survey ends at its border.
