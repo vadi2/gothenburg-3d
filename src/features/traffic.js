@@ -15,6 +15,7 @@ import { crossingPoints } from '../core/crossings.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
 import { driveAt, highwayLanes, isHighway, isRamp, laneCount, roadWidth } from '../core/road-width.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
+import { busways } from '../traffic/busways.js';
 import { createParked } from '../traffic/parked.js';
 import { clearOfWalls } from '../traffic/walls.js';
 import { LAMP_NORMAL, LAMP_VERTEX } from './cars/lamps.js';
@@ -36,6 +37,7 @@ const CLASS = {
   residential:   { speed: 8,   density: 0.007, rank: 2 },
   living_street: { speed: 4,   density: 0.002, rank: 1 },
 };
+const BUSWAY = { speed: 11, density: 0.016, rank: 4, bus: true }; // a street of their own, see busways.js
 const MAX_VEHICLES = 420;
 const RIDE_RADIUS = 420;
 const ACCEL = 2.2, BRAKE = 3, MIN_GAP = 2;
@@ -983,13 +985,13 @@ function* buildNetwork(segments, points, free, cyclePathAlong) {
     return n;
   };
   let count = 0;
-  for (const s of segments) {
+  const linesOf = yield* busways(segments, (s) => s.t === 'road' && (!s.tu || s.tube) && !!CLASS[s.c]); // tube: the first stretch of a tunnel (tunnel-mouths.js)
+  for (const s of segments) for (const p of linesOf(s) ?? []) {
     if (++count % 1000 === 0) yield;
-    if (s.t !== 'road' || (s.tu && !s.tube) || !CLASS[s.c]) continue; // tube: the first stretch of a tunnel (tunnel-mouths.js)
-    let xz = flatToXZArray(s.p);
+    let xz = flatToXZArray(p);
     const n = xz.length, against = s.ow === 2; // one-way, but drawn from its end to its start
     if (n < 4) continue;
-    const a = nodeAt(s.p, against ? n - 2 : 0), b = nodeAt(s.p, against ? 0 : n - 2);
+    const a = nodeAt(p, against ? n - 2 : 0), b = nodeAt(p, against ? 0 : n - 2);
     if (against) xz = reversed(xz);
     if (s.no && s.no !== ONLY_BUSES) { a.closed = b.closed = true; continue; }
     a.degree++; b.degree++;
@@ -1107,7 +1109,7 @@ function closeTraps(lanes, key) {
 }
 
 function makeLane(g, xz, from, to) {
-  const cls = g.seg.no === ONLY_BUSES ? { ...CLASS[g.c], bus: true } : CLASS[g.c], n = xz.length, cum = new Float64Array(n / 2);
+  const cls = !CLASS[g.c] ? BUSWAY : g.seg.no === ONLY_BUSES ? { ...CLASS[g.c], bus: true } : CLASS[g.c], n = xz.length, cum = new Float64Array(n / 2);
   for (let i = 2; i < n; i += 2) {
     cum[i / 2] = cum[i / 2 - 1] + Math.hypot(xz[i] - xz[i - 2], xz[i + 1] - xz[i - 1]);
   }
