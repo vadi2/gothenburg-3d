@@ -49,9 +49,9 @@ Opposite: yellow brick (-1870,855) and a house in pale mint-green plaster (-1820
 *Real*: the tram tracks lie in a brownish bed of their own, in places with grass between the rails. Half-ball white lamps on wires over the middle, black iron bollards, parked cars, asphalt with many patches.
 
 ## The hill behind
-*Real*, from the air: **closed deciduous wood** from Kjellmansgatan down to the backs of the houses and round St Johannes church (red brick, green copper roof and spire). In the bend of the road a knoll of bare, dark grey rock with scrub in the cracks.
+*Real*, from the air: **closed deciduous wood** from Kjellmansgatan down to the backs of the houses and round St Johannes church (neo-Gothic, red brick, 1866, architect J A Westerberg (w); **pale green copper on the tower and the many-sided east end only**, the steep roofs of nave and side gables are dark grey: city's aerial photo of 2025, with scaffolding round the church, so work was going on). In the bend of the road a knoll of bare, dark grey rock with scrub in the cracks.
 Round Masthuggskyrkan the opposite: dark rock, heath, single birches, paths, small worn lawns, parked cars, walls of rough stone.
-*Game*: from the air **pale grey rock with patches of lawn and single round trees**; one belt of wood behind Sjömanshuset is there, the rest is open. St Johannes church (-1640,937) has **pale yellow-brown walls under dark grey roofs**. The top of the tower of Masthuggskyrkan fits the photo.
+*Game*: from the air **pale grey rock with patches of lawn and single round trees**; one belt of wood behind Sjömanshuset is there, the rest is open (since then more wood inside the bend of the road and west of St Johannes, seen on 1aadece8e). St Johannes church (-1640,937) has **pale yellow-brown walls and a slate spire**. The top of the tower of Masthuggskyrkan fits the photo.
 
 ## The new houses of the plan
 They are on the game's map: -1773,878 (20.7 m); -1768,920 (22.1 m); -1728,965 (18.9 m). The two on Kjellmansgatan are known from the survey (outline, eaves, every stack of balconies) and from drawings (r) only: sand-coloured walls, a black top floor, long pale balconies with thin rails. A photo should still confirm the colours.
