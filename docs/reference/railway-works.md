@@ -26,7 +26,7 @@ About 130 houses on the slope between the railway and the wooded hill, all read 
 
 ## How it is built
 `beyond_edge.py houses` for `railwayworks` and `brookworks`, then `split_blocks.py` (`pipeline/blocks/railway_works.py`), `beyond_edge.py roofs`, and `krokslatt_sheds.py` with `railway-works.json`: that adds the halls the map lacks and takes out 30 outlines that are
-vehicles, boats and containers. Looks: `src/buildings/districts/railway-works.js`. The villas: `skalltorp` in the same script, looks and roofs in `src/buildings/districts/skalltorp.js`; 38 garages, wings and back rooms that the map misses, from the city's survey: `pipeline/skalltorp-sheds.json`. Walls, fences and hedges: `plot_edges.py`, moved off the streets that `outskirts.js` draws, which lie up to 2 m beside the real ones. Yards: `pipeline/asphalt_yards.py`; bays: `pipeline/railway_works_bays.py`; goods and loose cars: `src/yards/railway-works.js`.
+vehicles, boats and containers. Looks: `src/buildings/districts/railway-works.js`. The villas: `skalltorp` in the same script, looks and roofs in `src/buildings/districts/skalltorp.js`; 36 garages, wings and back rooms that the map misses, from the city's survey: `pipeline/skalltorp-sheds.json`. Walls, fences and hedges: `plot_edges.py`, moved off the streets that `outskirts.js` draws, which lie up to 2 m beside the real ones. Yards: `pipeline/asphalt_yards.py`; bays: `pipeline/railway_works_bays.py`; goods and loose cars: `src/yards/railway-works.js`.
 
 ## Left
 - The northern half of the football pitch (z -2742 to -2690) has the colour of a meadow: from 150 m beyond the old edge `outskirts.js` colours the ground.
