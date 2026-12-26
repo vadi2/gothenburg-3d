@@ -29,7 +29,8 @@ const LIMIT = 20 * 60_000; // per test, for one that hangs, not for a slow one: 
 // room for it beside what runs. The whole city takes most while it loads. Tests on a shared city take next to nothing themselves. Without: LITTLE.
 const FEW = 300, NEW = 60, CITY = 130, STOP = 420; // --changed: s; STOP: then it ends, whatever still runs; NEW: a test that does not say how long it takes; CITY: until a shared city is there
 const GUESS = 80, LITTLE = 1, WITHOUT_BROWSER = 0.2;
-const LOADING = 6.8, DRAWING = 6.2, LOADED = 5.4; // a shared city, with a test on it that says no number of its own; DRAWING: for the tests that draw on it, see lib/city-page.mjs
+// Measured 26 December, one at a time, less what the machine takes by itself: 7.4 while a city loads, up to 8.1 with tests that draw on it, 6.2 to 7.2 after those. With 0.5 for the houses that are still to come.
+const LOADING = 7.9, DRAWING = 8.6, LOADED = 6.7; // a shared city, with a test on it that says no number of its own; DRAWING: for the tests that draw on it, see lib/city-page.mjs
 // Tests that draw many large pictures, on all processors at once: only one of these at a time. Beside both parts of houses-drawn, cinematic was
 // not even loaded after 400 s on GitHub (25 December), and alone with smoke it had passed in 140.
 const PAINTERS = ['cinematic', 'houses-drawn', 'smoke'];
@@ -72,8 +73,8 @@ if (full) {
   process.chdir(dir);
   execFileSync('npm', ['run', 'build'], { stdio: 'inherit' });
 }
-// Tests that use lib/city-page.mjs: one after another on the same loaded page. Two pages at most: one takes 5 to 7 GB, and with three the
-// machine ran out of memory. Read after the change of folder above, so that a full run looks at the tests of the commit.
+// Tests that use lib/city-page.mjs: one after another on the same loaded page. One page on a machine of 16 GB, two where both
+// fit: a page takes 6 to 8 GB. Read after the change of folder above, so that a full run looks at the tests of the commit.
 const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
 const says = (words) => (t) => words.test(readFileSync(join('tests', `${t}.mjs`), 'utf8'));
 const DRAW = SHARE.filter(says(/cityPage\(\{[^}]*draws: true/)); // pictures of the shared city
@@ -194,7 +195,8 @@ async function runAll(names, pages) {
   };
   // A page that has let go of its graphics (lib/city-page.mjs) cannot draw again: one job has the tests that draw, and does them first. With two pages
   // that is the one that loads last, for a page that loads and one that draws do not fit side by side.
-  pages = Math.min(pages, jobs);
+  // A second page that never finds room would keep everything else waiting, so none is planned then.
+  pages = Math.min(pages, jobs, room >= LOADED + Math.max(LOADING, DRAWING) ? 2 : 1);
   const drawer = pages - 1;
   await Promise.all(Array.from({ length: jobs }, async (_, job) => {
     let city = null, held = 0; // held: GB, by the city

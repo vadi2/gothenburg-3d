@@ -1,7 +1,7 @@
 // "About this building" (src/features/histories.js, src/ui/histories.js), with two texts of its own: off by default and nothing fetched; a click on the building or its sign opens
 // the card, any other house nothing, and the click on a street still lands. With mouse, keys and on a phone. The real texts: histories-city.mjs. Build first (npm run build).
 // Usage: node tests/histories.mjs [outDir]
-// run-all: 60 s, 2 GB
+// run-all: 60 s, 4 GB
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
