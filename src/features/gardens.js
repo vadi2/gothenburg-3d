@@ -11,6 +11,7 @@ import { CROPS } from '../yards/allotments.js';
 import { plotGround } from '../yards/plot-ground.js';
 import { farByPlace } from '../yards/far.js';
 import { PLOT_ROWS, placeFarAllotments } from '../yards/kortedala-allotments.js';
+import { PLOT_ROWS as JARNBROTT_ROWS } from '../yards/jarnbrott-allotments.js';
 import { PAINT } from '../yards/plot-models.js';
 
 const AREA = 120, SEEN = 900; // m: the ground of the allotments is one mesh for each square of this size, shown from this far
@@ -64,7 +65,7 @@ export default {
 
     const groups = [], m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), nor = [0, 1, 0];
     function* prepare() {
-      const { gate: gates } = ctx.gardenThings, gardens = ctx.outskirtsBuilding !== undefined ? [PLOT_ROWS, ...farByPlace('PLOTS')].map((rows) => placeFarAllotments(ctx.gardenThings, rows)) : []; // each place a mesh of its own: it shows by its distance
+      const { gate: gates } = ctx.gardenThings, gardens = ctx.outskirtsBuilding !== undefined ? [PLOT_ROWS, JARNBROTT_ROWS, ...farByPlace('PLOTS')].map((rows) => placeFarAllotments(ctx.gardenThings, rows)) : []; // each place a mesh of its own: it shows by its distance
       Object.assign(ctx.gardenThings, { gate: gates.filter((g) => !g.ajar), ajar: gates.filter((g) => g.ajar), trim: ctx.gardenThings.shed, panes: ctx.gardenThings.greenhouse, soil: [] });
       ctx.gardenThings.bedding = [...ctx.gardenThings.border, ...ctx.gardenThings.roses];
       const squares = new Map();
