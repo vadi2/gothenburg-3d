@@ -285,6 +285,7 @@ import * as southEdge from './south-edge.js';
 import * as molndalFloors from './molndal-floors.js';
 import * as lackareback from './lackareback.js';
 import * as lackarebackRest from './lackareback-rest.js';
+import * as kikasHill from './kikas-hill.js';
 import * as delsjon from './delsjon.js';
 import * as bosgarden from './bosgarden.js';
 import * as stensjon from './stensjon.js';
@@ -452,6 +453,7 @@ const DISTRICTS = [
   eklanda,
   fassberg,
   // T64
+  kikasHill,
   mappedFar, // only looks
   // T65
   hokalla,

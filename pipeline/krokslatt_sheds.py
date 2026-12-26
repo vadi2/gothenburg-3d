@@ -35,6 +35,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... molndal-edge-sheds.json   (between Krokslätt and the motorway's far side, docs/reference/molndal-edge.md)
        ... molndal-edge-south.json   (east of the river at the southern end of the same ground, same page)
        ... lackareback.json   (beyond the map's corner in Mölndal, docs/reference/lackareback.md)
+       ... kikas-hill.json   (the new homes on the hill there, after lackareback.json, same page)
        ... biskopsgarden-west.json   (Biskopsgården west of x -4500, docs/reference/biskopsgarden.md)
        ... rya.json, rya-works.json, rya-sewage.json, rya-tanks.json   (Rya beyond the western edge, docs/reference/rya.md)
        ... lackareback-rest.json   (the court, the waterworks and the newest terraces there, same page)
