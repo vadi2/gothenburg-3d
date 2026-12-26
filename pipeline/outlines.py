@@ -7,6 +7,9 @@ import shapely
 # Name: west, south, east, north in metres. What lies in a district belongs to that district.
 BEYOND = {
     "Torpa and Björkekärr, east of the outlines": (3901, 270, 4499, 1740),  # T67
+    "Björkekärr, eastern part": (4499, 270, 4784, 1740),  # T68
+    "Utby, south of the railway": (3901, 1740, 4784, 2538),  # T68
+    "Kålltorp to Utby, beyond the outlines": (3759, 270, 4784, 2538),  # T68: for garden_paving.py; as far as the height grid reaches. plot_edges.py has it under the three names above
     "North of Gulmårevägen": (-1725, 2690, -1470, 2990),  # T73
     "Gamlestaden, north of the outlines": (2000, 2500, 3200, 3450),  # T74
     "West of Grimmered": (-4340, -4710, -4000, -3030),  # T70
