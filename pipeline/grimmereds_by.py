@@ -67,7 +67,8 @@ def main(data):
     patios = [north([spot(x, z, a, WALL), spot(x, z, b, WALL), spot(x, z, b, WALL + 0.5 + deep), spot(x, z, a, WALL + 0.5 + deep)]) for x, z, a, b, deep in PATIOS]
     yards = [translate(rotate(shapely.box(-long / 2, -wide / 2, long / 2, wide / 2), turn, origin=(0, 0)), x, -z) for x, z, long, wide, turn in YARDS]
     paths = [shapely.LineString([(x, -z) for x, z in line]).buffer(wide / 2, cap_style="flat") for wide, line in PATHS]
-    ours = shapely.union_all(patios + yards + paths) - houses
+    lanes = shapely.union_all([g for a in paving["paved"] if a[0] in (0, 3) for g in [shape(a[1:])] if g.intersects(estates)]).buffer(0.2)  # no slab lies on asphalt; grimmered_grounds.py clears a little round its own
+    ours = shapely.union_all(patios + yards + paths) - houses - lanes
     new = sorted(rows(ours))
     wrong = shapely.multipoints([(x, -z) for x, z in NOT])
     kept = [a for a in paving["paved"] if a not in new for g in [shape(a[1:])] if (a[0] in (0, 3) or not estates.contains(g.representative_point())) and not g.intersects(wrong)]
