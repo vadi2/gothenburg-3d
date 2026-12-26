@@ -18,9 +18,11 @@ const FENCES = {
   boards: { hex: paint('#5c2a2b', 0), rail: paint('#472122', 0), wall: 0.3, wide: 0.13, step: 0.135, flat: true }, // no gaps
 };
 const FOOT = paint('#77736b', 'granite');
+const BIG = paint('#6b6d6e', 'rubble');
 
 /** A fence along `line`, 1.1 m high, on the ground as it runs; with `wall` on a low wall of stones. Both sides of each picket are flat: they are 2 cm thick. */
-function fence(p, f, line, { hex, rail, wall: base = 0, wide = 0.085, step = 0.145, flat = false }) {
+function fence(p, f, line, { hex, rail, wall = 0, on = 0, wide = 0.085, step = 0.145, flat = false }) {
+  const base = wall || on; // `on`: the top of a wall that is there already
   for (let i = 1; i < line.length; i++) {
     const [a, b] = [line[i - 1], line[i]], len = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], n = [u[1], -u[0]];
     const P = (t, h, d) => { const x = a[0] + u[0] * t, z = a[1] + u[1] * t; return [x + n[0] * d, p.ground(x, z) + h, z + n[1] * d]; };
@@ -28,7 +30,7 @@ function fence(p, f, line, { hex, rail, wall: base = 0, wide = 0.085, step = 0.1
     const spans = Math.max(1, Math.round(len / 2));
     for (const k of range(spans)) {
       const t0 = (len * k) / spans, t1 = (len * (k + 1)) / spans;
-      if (base) { both(t0, t1, -0.4, base, -0.17, 0.17, FOOT); f.quad(FOOT, P(t0, base, -0.17), P(t1, base, -0.17), P(t1, base, 0.17), P(t0, base, 0.17), UP); }
+      if (wall) { both(t0, t1, -0.4, base, -0.17, 0.17, FOOT); f.quad(FOOT, P(t0, base, -0.17), P(t1, base, -0.17), P(t1, base, 0.17), P(t0, base, 0.17), UP); }
       for (const h of [0.22, 0.78]) { both(t0, t1, base + h, base + h + 0.08, -0.05, -0.012, rail); f.quad(rail, P(t0, base + h + 0.08, -0.05), P(t1, base + h + 0.08, -0.05), P(t1, base + h + 0.08, -0.012), P(t0, base + h + 0.08, -0.012), UP); }
     }
     for (const k of range(spans + 1)) { const [x, y, z] = P((len * k) / spans, base, -0.09); p.box(0.08, 1.3, 0.08, rail, x, y + 0.35, z); }
@@ -38,6 +40,20 @@ function fence(p, f, line, { hex, rail, wall: base = 0, wide = 0.085, step = 0.1
       both(t0, t1, base + 0.07, top, 0, 0.02, hex);
       if (!flat) for (const [d, s] of [[0, -1], [0.02, 1]]) f.tri(hex, P(t0, top, d), P(t1, top, d), P(m, top + 0.09, d), [n[0] * s, 0, n[1] * s]);
     }
+  }
+}
+/** A wall of rough stones along `line`, `high` metres over the ground and `thick` wide, a little narrower at the top. */
+function stoneWall(p, f, line, high, thick) {
+  for (const [i, b] of line.slice(1).entries()) {
+    const a = line[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], parts = Math.max(1, Math.round(len / 1.5));
+    const P = (t, h, d) => { const x = a[0] + u[0] * t, z = a[1] + u[1] * t; return [x + u[1] * d, p.ground(x, z) + h, z - u[0] * d]; };
+    const foot = thick / 2, top = foot - 0.06;
+    for (const k of range(parts)) {
+      const [t0, t1] = [(len * k) / parts, (len * (k + 1)) / parts];
+      for (const s of [1, -1]) f.quad(BIG, P(t0, -0.4, s * foot), P(t1, -0.4, s * foot), P(t1, high, s * top), P(t0, high, s * top), [u[1] * s, 0, -u[0] * s]);
+      f.quad(BIG, P(t0, high, -top), P(t1, high, -top), P(t1, high, top), P(t0, high, top), UP);
+    }
+    for (const [t, m] of [[0, -1], [len, 1]]) f.quad(BIG, P(t, -0.4, -foot), P(t, -0.4, foot), P(t, high, top), P(t, high, -top), [u[0] * m, 0, u[1] * m]);
   }
 }
 /** What stops a bike: a thin ring round every piece. */
@@ -54,6 +70,9 @@ const HILL_FENCES = [
   ['white', [[-2229.2, 308.2], [-2209.2, 307.9]]],
   ['red', [[-2231.2, 313.4], [-2224.2, 313]]], ['red', [[-2220.2, 312.9], [-2210.6, 312.8]]],
 ].map(([look, line]) => [look, onHill(line)]);
+// The lane down to the river: a wall of big stones on its eastern side, where the city's survey has it, a white fence on the southern half and a hedge on the other.
+const WALL_HIGH = 0.95, LANE_WALL = onHill([[-2240.3, 396.4], [-2239.8, 391.4], [-2239.05, 385.1]]), LANE_FENCE = onHill([[-2240.28, 396.2], [-2239.8, 391.4]]);
+const LANE_HEDGE = (([a, b]) => ({ x: (a[0] + b[0]) / 2 + 0.75, z: (a[1] + b[1]) / 2, rot: Math.atan2(b[0] - a[0], b[1] - a[1]), len: 6, kind: 'hedge', luck: 0.5, h: 1.95, wide: 1.1 }))(LANE_WALL.slice(1));
 const PINK = paint('#d3c5c8', 0), PINK_SEAM = paint('#b5a7ab', 0), SASH = paint('#dfdad7', 0), TILES = paint('#a7603f', 'tile'), FELT = paint('#3b3d3f', 'roofing'), STONES = paint('#6f6a5f', 'granite');
 const ANNEX = onHill([[-2218.2, 313.6], [-2214.2, 313.6], [-2214.2, 322], [-2218.2, 322]]), PORCH = onHill([[-2223.7, 312.3], [-2220.6, 312.3], [-2220.6, 314.75], [-2223.7, 314.75]]);
 
@@ -89,6 +108,8 @@ function pinkHouse(p, f) {
   f.quad(PINK, ...L.map((v) => A(v, eave - 0.01)), DOWN);
   for (const [a, b, n] of [[L[0], L[1], [0, 0, -1]], [L[1], L[2], [1, 0, 0]], [L[3], L[0], [-1, 0, 0]]]) f.quad(FELT, A(a, eave - 0.01), A(b, eave - 0.01), A(b, eave + 0.1), A(a, eave + 0.1), n);
   for (const [look, line] of HILL_FENCES) fence(p, f, line, FENCES[look]);
+  stoneWall(p, f, LANE_WALL, WALL_HIGH, 0.5);
+  fence(p, f, LANE_FENCE, { ...FENCES.white, on: WALL_HIGH });
 }
 
 // ---- Aftonstjärnan, with the fences of the two streets below it
@@ -175,6 +196,6 @@ const disc = (f, P, hex, t, y, r, d) => { const at = (i) => P(t + Math.cos((i * 
 
 const lines = (list) => rings(list.map(([, line]) => line));
 export default [
-  { name: 'Slottsberget, the pink house by the lane', at: [-2216.2, 317.8], origin: HILL, heading: 0, sea: SEA, build: pinkHouse, solids: [PORCH], fences: lines(HILL_FENCES) },
+  { name: 'Slottsberget, the pink house by the lane', at: [-2216.2, 317.8], origin: HILL, heading: 0, sea: SEA, build: pinkHouse, solids: [PORCH], fences: [...lines(HILL_FENCES), ...rings([LANE_WALL])], hedges: [LANE_HEDGE] },
   { name: 'Aftonstjärnan', at: [-2022, 25], origin: STAR, heading: 0, sea: SEA, build: assemblyHouse, fences: lines(STREET_FENCES) },
 ];
