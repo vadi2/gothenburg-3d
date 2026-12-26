@@ -202,13 +202,13 @@ export const extruder = {
       const up = drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5); // with the eaves under 3 m above the lowest corner a house starts there: as lift() in pipeline/measure_heights.py, which `h` comes from; huts have a rule of their own there, up to 60 m2
       let base = lo + (look?.street ? 0 : low && !(area >= 60 && isMeasured(b)) ? drop * 0.6 : h + up < 2.95 ? 0 : up) + mh; // 5 cm for rounding
       if (b.floor !== undefined) base = b.exact ? b.floor : Math.max(base, b.floor); // as surveyed, where the game's ground has a hollow that is not there: pipeline/house_floors.py
-      const deeper = b.under ? base - lo - mh : 0; // a floor more on the lower side in place of that stone, with the door down there and the eaves where they were
+      const deeper = b.under ? Math.min(base - lo - mh, b.under === true ? Infinity : b.under) : 0; // a floor more on the lower side in place of that stone, with the door down there and the eaves where they were; a number: that floor is at most so high, m, and stands on stone
       base -= deeper;
       // Between its corners a long wall can cross a hollow, and a yard can lie lower than the street: the walls go down to the ground there too.
       let foot = lo;
       if (!mh) for (const r of rings) for (let i = 0; i < r.length; i += 2) {
         const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], n = Math.ceil(Math.hypot(dx, dy) / 2);
-        for (let j = 0; j < n; j++) foot = Math.min(foot, ctx.heightAt(r[i] + (dx * j) / n, -r[i + 1] - (dy * j) / n));
+        for (let j = 0; j < n; j++) foot = Math.min(foot, (ctx.footAt ?? ctx.heightAt)(r[i] + (dx * j) / n, -r[i + 1] - (dy * j) / n)); // footAt: the ground as it is drawn, where that is another
       }
       const bottom = mh ? base : foot - 0.5;
       const eaves = roof.eaves + deeper, yE = base + eaves;

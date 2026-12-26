@@ -9,7 +9,7 @@ import { WALL, baysOf } from '../buildings/styles.js';
 import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, HUNG, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
-import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
+import { buildAtlas, COOL, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { frontAwning } from './shops/awnings.js';
@@ -584,8 +584,8 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
   }
 
   // Bays that landmark models offer: they have windows and doors of their own. One bay, one metre wide: `door` is then its distance from the middle.
-  for (const { x, z, nx, nz, w, door, eave, head, axes } of ctx.modelShops ?? []) {
-    index.insert({ b: null, top: eave, slots: [{ x, z, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null, clad: null, house: { n: 1, bw: 1, door, rise: 0, stone: false, model: { head, axes } } }] }, x, z, x, z);
+  for (const { x, z, nx, nz, w, door, eave, head, axes, name } of ctx.modelShops ?? []) {
+    index.insert({ b: null, top: eave, slots: [{ x, z, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null, clad: null, house: { n: 1, bw: 1, door, rise: 0, stone: false, model: { head, axes, name } } }] }, x, z, x, z);
   }
 
   const byType = {}, shops = [];
@@ -746,6 +746,18 @@ function wholeBays(from, to, len, bay, gap, place) {
   return out.length ? out : null;
 }
 
+/** The shop windows of a modelled house (ctx.modelBays) by the walls of `ring`: per wall its bays, with `at` = m along it. null = not such a house. */
+function modelBaysOf(ctx, ring) {
+  const x = ring.filter((_, i) => !(i & 1)), z = ring.filter((_, i) => i & 1), [x0, x1, z0, z1] = [Math.min(...x) - 1, Math.max(...x) + 1, Math.min(...z) - 1, Math.max(...z) + 1];
+  const near = (ctx.modelBays ?? []).filter((m) => m.x > x0 && m.x < x1 && m.z > z0 && m.z < z1);
+  if (!near.length) return null;
+  const walls = Array.from(x, (ax, i) => {
+    const az = z[i], k = (i + 1) % x.length, len = Math.hypot(x[k] - ax, z[k] - az) || 1, tx = (x[k] - ax) / len, tz = (z[k] - az) / len;
+    return near.filter((m) => Math.abs(m.nx * tz - m.nz * tx) > 0.99 && Math.abs((m.x - ax) * tz - (m.z - az) * tx) < 1).map((m) => ({ ...m, at: (m.x - ax) * tx + (m.z - az) * tz })).filter((m) => m.at > 0 && m.at < len);
+  });
+  return walls.some((on) => on.length) ? walls : null;
+}
+
 /** Cut the outer walls of a building into shop-sized slots with outward normals. */
 function facadeSlots(ctx, { b }, runs) {
   const f = b.r[0], n = f.length / 2, out = [];
@@ -755,6 +767,7 @@ function facadeSlots(ctx, { b }, runs) {
   const doors = b.doors ?? b.pathDoors ?? []; // as in extrude.js
   for (let q = 0; q < doors.length; q += 2) hung.push([doors[q], doors[q + 1], DOOR]);
   const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b), windows = windowsOf(ctx, b), glazed = GLAZED[b.look], { shop: hall, front: glass } = LOOKS[b.look] ?? {};
+  const modelled = modelBaysOf(ctx, ring);
   for (let i = 0; i < n; i++) {
     const k = (i + 1) % n;
     const ax = ring[2 * i], az = ring[2 * i + 1], dx = ring[2 * k] - ax, dz = ring[2 * k + 1] - az;
@@ -774,15 +787,13 @@ function facadeSlots(ctx, { b }, runs) {
     for (const [s0, s1] of gateways) taken.push([s0 * len - 0.2, s1 * len + 0.2]);
     const canopy = hall && shopWall(hall, len, nx, nz); // over the whole wall, with portals that stand out from it
     if (canopy) taken.push([0, canopy.from - 0.3], ...canopy.portals.map((m) => [m - canopy.wide / 2 - 0.2, m + canopy.wide / 2 + 0.2]), [canopy.to + 0.3, len]);
-    const along = (m) => (m.x - ax) * tx + (m.z - az) * tz;
-    const bays = (ctx.modelBays ?? []).filter((m) => m.nx * nx + m.nz * nz > 0.99 && Math.abs((m.x - ax) * nx + (m.z - az) * nz) < 1 && along(m) > 0 && along(m) < len);
-    if (bays.length) { // a modelled house: one shop between two of its pillars, or two where they are far apart
-      for (const m of bays) {
+    if (modelled) { // one shop between two of its pillars, or two where they are far apart; none on a wall without shop windows
+      for (const m of modelled[i]) {
         if (m.w < 2.6) continue;
-        const n = Math.ceil(m.w / WIDEST), w = m.w / n, mid = along(m);
+        const n = Math.ceil(m.w / WIDEST), w = m.w / n;
         for (let j = 0; j < n; j++) {
-          const s = mid + (j - (n - 1) / 2) * w;
-          if (!taken.some((g) => g[0] < s + w / 2 && g[1] > s - w / 2)) out.push({ x: m.x + tx * (s - mid), z: m.z + tz * (s - mid), nx, nz, w: w - 0.1, y: 0, drop: 0, head: 0, taken: false, street: null, b, clad: null, slim: true });
+          const s = m.at + (j - (n - 1) / 2) * w;
+          if (!taken.some((g) => g[0] < s + w / 2 && g[1] > s - w / 2)) out.push({ x: m.x + tx * (s - m.at), z: m.z + tz * (s - m.at), nx, nz, w: w - 0.1, y: 0, drop: 0, head: 0, taken: false, street: null, b, clad: null, slim: true, back: m.back });
         }
       }
       continue;
@@ -858,7 +869,8 @@ function streetSide(ctx, s, e) {
   if (s.drop > 1.2 || mid > 0.95 || mid < -0.55 || s.head < 3.7) return { ok: false }; // too steep, or the sign would stick up past the eaves
   const ox = s.nz * s.w * 0.45, oz = -s.nx * s.w * 0.45;
   if (HUNG.some(([x, z]) => Math.hypot(x - s.x, z - s.z) < 3)) return { ok: false };
-  for (const [k, d] of [[0, 2.2], [0, 0.3], [0, 0.7], [1, 0.7], [-1, 0.7]]) // the second: another house right against the wall; the third: a ramp to the house door
+  const deep = s.back ?? 0;
+  for (const [k, d] of [[0, 2.2], [0, deep + 0.3], [0, deep + 0.7], [1, deep + 0.7], [-1, deep + 0.7]]) // the second: another house right against the wall; the third: a ramp to the house door
     if (ctx.blockedAt(s.x + s.nx * d + ox * k, s.z + s.nz * d + oz * k)) return { ok: false };
   const r = ctx.nearestRoad(s.x + s.nx * 2, s.z + s.nz * 2, 18, (g) => g.level >= 0 && g.cls !== 'motorway' && g.cls !== 'trunk');
   if (!r) return { ok: false };
@@ -1032,11 +1044,11 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   const T = signOf(s), h = (k) => hash01(k + s.seed), hw = s.w / 2;
   t.frame(s); panes.frame(s); clear.frame(s); inside?.frame(s); stand.frame(s); letters.frame(s);
   const group = hoursOf(s.type), late = group > 3 ? 1 : -1, stays = late < 0 ? afterHours(s) : 0, night = stays && -1.01 - 0.48 * stays; // negative glow: goes out at closing time
-  const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer (bulbs) or cooler (tubes)
+  const lamp = 255 * (0.8 + 0.2 * h('l')), cool = COOL.includes(TYPES[s.type].front) ? 0.7 + 0.3 * h('l2') : h('l2'); // each shop lit a little brighter, dimmer, warmer (bulbs) or cooler (tubes)
   const light = `rgb(${lamp * (1 - 0.1 * cool * cool) | 0},${lamp * (0.89 + 0.09 * cool) | 0},${lamp * (0.7 + 0.3 * cool) | 0})`;
   const shuts = shutsOf(s); // when in the closing hour this one clears up
   if (s.house) {
-    const own = s.house.model, top = own ? modelFront(t, s, { atlas, T, shuts, h }) : houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h, letters });
+    const own = s.house.model, top = own ? modelFront(t, s, { atlas, T, late, night, shuts, h }) : houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h, letters });
     if (own || h('b') < 0.5) hangingSign(t, s, atlas, T, late, night, h, Math.max(2.9, top - 0.3));
     if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
     else pavement(stand, s, atlas, T, shuts, h);
