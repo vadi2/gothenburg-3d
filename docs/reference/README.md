@@ -391,7 +391,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Brunnsparken, Palacehuset and Göta Källare | 183,41; 292,4; 300,-36 | Göta Källare is built by hand since 26 December (T09); Palacehuset open: worst-first 121 | brunnsparken-fronts |
 | Södra Hamngatan, Östra Larmgatan | 402,-28; 207,50; 316,70 | Pink hotel and brick fronts right since #1250, the hotel's marble slabs and arcade since; round black corner and the blue-grey houses beside it since too (T40) | sodra-hamngatan-ostra-larmgatan |
 | Drottningtorget, Grönsakstorget | 320,-26; -42,578 | The 3 m mounds are gone (T01); Grönsakstorget is a café square since #1771 | sodra-hamngatan-ostra-larmgatan |
-| Gullbergsvass, the factory | 470,-985 | Rust-red sheet for silver sheet over brown brick | sodra-hamngatan-ostra-larmgatan |
+| Gullbergsvass, the factory | 470,-985 | Right since #1882: silver sheet over brown brick, glass stair tower | sodra-hamngatan-ostra-larmgatan |
 | Frihamnen's basin | -537,-1092 | Sauna, pool and houses in place; the gabled sheds behind the sauna since #1692; stony shore, wild bank and deck built (T08); water without reflections | haga-cafe-frihamnen-bjorngardsvillan |
 | Björngårdsvillan | -1296,2412; -1125,2440, 85 m up | Right since #1349, with terrace, steps and stage | haga-cafe-frihamnen-bjorngardsvillan |
 | The moat below Kungsportsbron | 186,476; 235,420 | The restaurant boat is right since #1020 | moat-boat-and-the-book |
