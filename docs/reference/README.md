@@ -269,7 +269,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Sveahuset, Västra Hamngatan | -203,221 | Right since #1157 | sveahuset |
 | Dicksonska palatset | 398,506; 413,456 | Right since #1287: porch and glass verandas (towards Södra Vägen), iron fence | sveahuset |
 | Victoriapassagen, Vallgatan | -76,382 | Right since #1157; the plaster a little grey | sveahuset |
-| Kungsgatan: Strömshuset, Hernhutaren | -146,360; 96,293; 99,330 | Old palaces and brick instead of what stands there since 2023 (rows 139, 140) | kungsgatan-rebuilt |
+| Kungsgatan: Strömshuset, Hernhutaren | -146,360; 94,285; 99,330 | Old palaces and brick instead of what stands there since 2023 (rows 139, 140) | kungsgatan-rebuilt |
 | The auction house, Klippan | -3692,2018 | Right since #1509 | sveahuset |
 | The street at Klippan | -3637,2036 | The sugar works is right since #1509; the cycle track pale grey, real black; the flats built from photos since #1616 | klippan-karl |
 | Karl Johansgatan at Kommendörsgatan (a) | -2178,1034 | Green and white corners for beige boards with turret and balconies | klippan-karl |

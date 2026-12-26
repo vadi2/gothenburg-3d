@@ -42,12 +42,12 @@ Main house about 865,470, set-back front about 885,508, wing towards the street 
 - **Red-brown brick**, `#a1705b` in light, `#93644c` in shade: broad upright piers from the ground to the top floor, brick between the windows as well. No white.
 - **Five floors in the main house.** Windows in groups between the piers: large ones, and narrow ones side by side with small upright fins of brick between them; pale grey metal panels `#b9c3c3` between the two floors under the top one. Under the roof a band of low windows from pier to pier.
 - **Over it an attic of blue-grey standing-seam sheet** `#91a7b4`, set back, and on that a second one under a thin dark roof that sticks out.
-- **The entrance** is a bay of blue-grey glass, three floors high, with a glass porch.
+- **The entrance** is a bay of blue-grey glass over floors two to four, above a glass porch on the ground floor.
 - **The wing: two floors of brick, and on them two floors entirely of blue-grey glass** in upright panes with dark bands at the floors, standing out a little over the brick.
 - **Before it** a wide pale forecourt of slabs `#e3ddd7` and of setts `#b4aca0` near the street, small patches of lawn, a young tree in a square frame of dark posts, bicycles by the door. Old trees along the street further north-west (air).
-- **Since then**: rebuilt and extended by Peab for Skandia Fastigheter, about 2,200 m² more, much of it in timber, solar cells on the new roofs, done by the turn of 2025 to 2026 (w: [Peab](https://peab.se/projekt/forvaltningsratten-pa-heden-goteborg/), [Skandia](https://www.skandiafastigheter.se/om-oss/inspiration/social-hallbarhetsinsats-i-goteborgsprojekt/)).
-  In 2025 solar cells lie on the long roof at the back (905,485) and a terrace with plants on the wing (air). No photo of the finished fronts found.
-- *Game* (Standard, f48679a9, 834,512 facing yaw 72): heights and outline fit, but it is a **nearly white office with bands of dark windows** from end to end, no brick, no piers, no glass wing.
+- **Since then**: rebuilt and extended by Peab for Skandia Fastigheter: an extension of four floors, 2,200 to 2,300 m² in all, a new entrance, solar cells on the new roofs, done by the turn of 2025 to 2026 (w: [Peab](https://peab.se/projekt/forvaltningsratten-pa-heden-goteborg/), [Skandia](https://www.skandiafastigheter.se/om-oss/inspiration/social-hallbarhetsinsats-i-goteborgsprojekt/)).
+  In 2025 solar cells lie on a long roof at the back, about (898,467) to (922,497), probably the extension (a) and a terrace with plants on the wing (air). No photo of the finished fronts found.
+- *Game* (Standard, f48679a9, 834,512 facing yaw 72): heights and the old outline fit, the long back part is missing in the data; it is a **nearly white office with bands of dark windows** from end to end, no brick, no piers, no glass wing.
 
 ## Round Opalen, Skånegatan (T40)
 - **The hotel tower, 1055,625**, 50 m: **nearly white** `#e4e3e0`, a close grid of pale panels with small dark windows in some of them, about ten floors (a), above them a band about five floors high (a) in blue-grey glass `#6a8292`, the line between them level; the narrow end is grey and closed, with one thin upright strip of glass. *Game*: dark grey bands from top to bottom.

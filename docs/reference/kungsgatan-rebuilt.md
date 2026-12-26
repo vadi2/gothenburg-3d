@@ -1,12 +1,12 @@
 # Kungsgatan and Vallgatan: Strömshuset and Hernhutaren after their rebuilding
 
-Two blocks Inom Vallgraven that were rebuilt between 2019 and 2023. Older photos show them without their new top floors.
+Two blocks Inom Vallgraven that were rebuilt between 2019 and 2023. Older photos show them without the floors added then.
 **Seen** = in a photo, (w) = written by the owner, architect or builder, (air) = the city's aerial photo of 2025, (a) = assumed. Photo names: [photos.md](photos.md). Colours are read off photos.
 House numbers are those on f48679a9 and shift; the coordinates decide.
 
 ## Strömshuset, Kungsgatan 27 to 29 at the corner of Västra Hamngatan
 A clothes shop of 1935 by Ove Gormsen, opened on 4 December that year (w). Its white plaster was hidden by sheet metal in the 1950s and 60s and has been brought back (w). The bank next to it is by Erik Thelaus, 1971; the part on Vallgatan dates from 2006 (w).
-In 2020 to 2022 all got new floors on top, in timber (w) [strom-arkitema, strom-veidekke].
+The house of 1935 already had two set-back floors in copper (w). In 2020 to 2022 it and the bank got two to three floors on top, in timber (w); how much of today's copper is from then is not known [strom-arkitema, strom-veidekke].
 
 | Part | Middle x,z | Height in the data | Real |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Nothing of the bands, the red-brown canopy or the copper floors.
 Rebuilt 2019 to 2023. The fronts to Kungsgatan and the lower roof with its dormers were kept, all behind them is new; the front on Vallgatan was taken down and built again (w) [hern].
 
 ### Kungsgatan (seen in 2022, under cloud)
-- **The beige house** (96,293; 24 m wide, 13.4 m high in the data): plaster `#9c907d` cut like stone, **nine window axes, two floors over the shop**. Rich frames with **masks** over the windows, a cornice on brackets.
+- **The beige house** (94,285; 24 m wide, 13.4 m high in the data): plaster `#9c907d` cut like stone, **nine window axes, two floors over the shop**. Rich frames with **masks** over the windows, a cornice on brackets.
 - On top of it a steep floor of **dark wine-red sheet metal** with large windows in four panes. Below: large shop windows on a low foot of grey-pink stone, a flat arched entrance with a **white globe lamp on each side**, and a dark wine-red double door with a brass foot. All window frames are dark red-brown.
 - **The white house west of it** (74,297; 20 m wide) has the same red metal with dormers.
 - **Behind both, new floors in the same red metal rise above the roofs.** One sees them from Avenyn's end [avenyn-end]; from the air the whole depth of the block is red (air).
@@ -48,6 +48,6 @@ Rebuilt 2019 to 2023. The fronts to Kungsgatan and the lower roof with its dorme
 - Its left neighbour is yellow with red dormers. The right one is grey-cream with rich window frames; on its roof blue solar panels (air).
 
 *Game* (Standard, f48679a9):
-- **Kungsgatan** (100,268 facing yaw 205, looking up 14 degrees): the beige house is **ochre brick with dark red-brown bands**, eight axes of small windows, over a ground floor in grey stone; the white house is **red-brown** with a broad plain gable. Two floors over the shop, as real. No frames, no red metal floor, no dormers.
+- **Kungsgatan** (100,268 facing yaw 205, looking up 14 degrees): the beige house is **ochre brick with dark red-brown bands**, nine axes as real, but of small windows, over a ground floor in grey stone; the white house is **red-brown** with a broad plain gable. Two floors over the shop, as real. No frames, no red metal floor, no dormers.
 - **Vallgatan 40** (116,338 facing yaw 300): the same ochre brick, four axes, a broad gable, ordinary shop fronts in grey stone; no arches, no pilasters. The right neighbour is white with arches, real grey-cream with rich frames. The left one is yellow in both; its red dormers are missing.
 - From Avenyn's end (226,412 facing yaw 315) nothing red rises over the roofs.

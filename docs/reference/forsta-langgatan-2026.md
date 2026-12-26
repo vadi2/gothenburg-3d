@@ -6,7 +6,7 @@ The street opened again for all traffic on **4 December 2026** (written by the c
 ## The street (seen, autumn 2026, from about -1220,838 looking east)
 - **In the middle two tram tracks in grass**, grass beside and between them too. Inside the rails the sleepers lie in gravel with moss. Pale stone kerbs on both edges.
 - **One lane each way** of dark, new asphalt, outside the tracks.
-- **Wide pavements** of small pale slabs and setts, with beds along the kerb: young trees tied to stakes of raw wood, low plants between. The kerb of the pavement is grey-brown stone, the edge of the grass nearly white.
+- **From the lane to the houses, on both sides**: a strip of small pale setts with beds, young trees tied to stakes of raw wood, low plants, bicycle hoops and lamps; then a **cycle path of dark asphalt**; then a wide pale pavement of slabs along the shops (seen on the south side). The kerb of the pavement is grey-brown stone, the edge of the grass nearly white.
 - **Lamps**: tall round poles in warm grey, `#858780`, getting thinner in steps, with curved arms; **white bells under a small black cap** hang at two heights, high over the lane and lower over the pavement.
 - Grey hoops for bicycles, a **hut for technical equipment** clad in dark grey upright slats, with a flat roof that stands out.
 - Site fences stand where a park, Masthuggsparken, is to be laid out from 2027 (w).
@@ -37,12 +37,12 @@ A block of homes between Första Långgatan and Masthamnsgatan, west of the gree
 | House | x,z | State |
 |---|---|---|
 | The dark green tower | -1048,768 | **Brf Ciceron**, 17 floors, ready in 2024 (w). It stands in the game |
-| Poseidon's rental house beside the car park Masthugget Väst | the pit at -1372,827, about 41 x 44 m (air; that it is this one is (a)) | 10 floors, 126 homes, people moved in from November 2026 (w). Brick-red panels like scales and a cream part, balconies (r). **Not in the data** |
+| Poseidon's rental house beside the car park Masthugget Väst | the pit at -1372,827, about 41 x 44 m (air; that it is this one is (a)) | 10 floors, 126 homes, people to move in from November 2026 (w, a plan of May 2026). Brick-red panels like scales and a cream part, balconies (r). **Not in the data** |
 | Sonyas, on Sänkverkstorget | not placed | Begun in 2025, opens in autumn 2027 (w): a building site |
 | Järnvågsparken, on the tunnel's roof | near -700,600 (a) | Begun in August 2026, first part ready in autumn 2027 (w). Seen in September 2026: grey gravel in heaps, white cloth, ramp walls of smooth grey concrete, excavators, site fences and red and white barriers [jarnvag-2026] |
 | The Parkside, 18 floors | not placed | Ready in 2028 (w) |
 | Ancora, 23 floors | not placed | Ready in 2030 (w) |
-| Global Business Gate | -885,499; -844,470 | Ready in 2029 by its own page: 26 and 12 floors, 103 m (w) |
+| Global Business Gate | -885,499; -844,470 | Ready in 2029 by its own page: 26 and 12 floors, 103 m (w). Its page wrote in 2023 that the foundations were being made; the district's map gives 2027 as the start of building (w). So probably no walls yet (a) |
 
 ## Brick Studios, the tower behind (-1048,715)
 **It is yellow, not red-brown.** Our page on [the Långgator](langgatorna.md) said red-brown brick, read off a small photo in which it stands behind Våghuset, and the game's model followed it. The architects write "yellow Gothenburg brick" [brick-white], and three of their photos and the one of 2026 show it.
@@ -58,5 +58,6 @@ A block of homes between Första Långgatan and Masthamnsgatan, west of the gree
 - Asphalt from the track to the walls on the south side: no beds, no young trees, no pale pavement worth the name. The poles are dark green with flat lamp heads.
 - The house at -1184,862 is blue-black with bands of windows; real slate-grey with red-brown uprights.
 - Ciceron, the red-brown Brick Studios and Habitat stand in the right places.
+- **Brick Studios from the north** (720b25240, -1072,652 from 3 m up facing yaw 165): red-brown all over, undersides too. The boxes are right in kind; on the ground four wide shop windows, real one pane in the middle; the low house is beige and blue without the band of paintings.
 
 **Pictures of Sydney, Ciceron, Poseidon's house and Sonyas on the builders' pages are renderings.** Use them for the order of things, not for colours or dirt.
