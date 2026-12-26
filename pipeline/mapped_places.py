@@ -5,6 +5,7 @@ A NEW PLACE:
  2. python3 -I pipeline/mapped_places.py RAW_DIR public/data <place>    writes pipeline/far/<place>-houses.json and src/yards/far/<place>.js. RAW_DIR keeps what is downloaded.
  3. python3 -I pipeline/far_houses.py RAW_DIR public/data lists         puts the houses into public/data/far-houses.json.
  4. Look at all of it, and write what is wrong into "seen": [x, z of the middle of a house, {what it is instead}], keys as in a row of the list below; {"gone": 1} for one that is not there.
+    "gravel": [[x0, z0, x1, z1], ...] is a park where every walk is of gravel, also where the map says nothing.
     A street of one kind: "looks": [[x0, z0, x1, z1], {the same keys}], in order; what a later one says counts, and "seen" last. "small": {...} there is for garages and sheds, everything else for houses from HOME m2.
 
 Outlines, streets, paths, levels and house numbers: Overture Maps and OpenStreetMap (ODbL). Nothing else is read: no free photo and no survey reaches here. So heights, roofs, colours, doors, paths, drives and hedges are guesses,
@@ -119,7 +120,7 @@ def strip(line, wide):
 class Place:
     def __init__(self, raw, data, name):
         self.name, self.asked = name, json.loads((HERE / f"mapped/{name}.json").read_text())
-        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets"}:
+        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "gravel"}:
             raise SystemExit(f"{name}.json: nobody reads {', '.join(sorted(unknown))}")
         self.area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.asked["boxes"]])
         around = [round(v) for v in self.area.buffer(150).bounds]
@@ -131,6 +132,8 @@ class Place:
         self.streets = [(kind, name, line, STREETS[WIDE[kind]] / 2) for kind, name, line in streets]
         self.walks = [(t["highway"] in WALKS and t.get("surface") not in ("gravel", "fine_gravel", "ground", "dirt", "unpaved", "compacted"), shapely.LineString(p)) for t, p in self.ways
                       if t.get("highway") in WALKS | {"path", "track"} and len(p) > 1 and t.get("footway") != "crossing"]
+        loose = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.asked.get("gravel", [])])  # a park where every walk is of gravel, whatever the map says
+        self.walks = [(good and not loose.contains(line.centroid), line) for good, line in self.walks]
         self.parks = [shapely.make_valid(shapely.Polygon(p)) for t, p in self.ways if t.get("amenity") == "parking" and len(p) > 3]
         self.aisles = [shapely.LineString(p) for t, p in self.ways if t.get("service") == "parking_aisle" and len(p) > 1]
         outlines = lambda *wanted: [(t, shapely.make_valid(shapely.Polygon(p))) for t, p in self.ways if len(p) > 3 and any(t.get(k) in v for k, v in wanted)]
