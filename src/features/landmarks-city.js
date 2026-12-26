@@ -25,6 +25,7 @@ import { addFogelbergTower } from './landmarks-city/fogelberg-tower.js';
 import { addRoseChannel } from './landmarks-city/rose-channel.js';
 import { addWaterPlay } from './landmarks-city/water-play.js';
 import { addLibraryLawn } from './landmarks-city/library-lawn.js';
+import { addVasaplatsen } from './landmarks-city/vasaplatsen.js';
 import { addCoasters } from './landmarks-city/coasters.js';
 import { addParkWheel } from './landmarks-city/park-wheel.js';
 import { addLisebergBridge } from '../landmarks/liseberg-bridge.js';
@@ -158,6 +159,7 @@ export default {
     addWaterPlay(ctx, sites);
     addRoseChannel(ctx, dark);
     dark.noGrass();
+    addVasaplatsen(ctx, sites);
     addFogelbergTower(ctx, sites);
     addMilestone(ctx, sites);
     addLisebergBridge(ctx, site);
