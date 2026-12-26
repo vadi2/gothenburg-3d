@@ -145,3 +145,4 @@ The game loads small binary copies (`public/data/*.bin`); `npm run build` and `n
 Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F or Esc fly. Click the clock to stop time, drag it to change the time.
 
 Data © Overture Maps Foundation and OpenStreetMap contributors (ODbL). See `public/credits.html` and `credits/`.
+
