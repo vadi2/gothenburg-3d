@@ -86,6 +86,8 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "West of Grimmered": CLEARED,
     # T51
     "Bräcke, west of the outlines": CLEARED,
+    # T66
+    "Biskopsgården, west of the outlines": ALL,
 }
 TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
@@ -109,6 +111,7 @@ OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091], [-603, -
               [-1394, -3924.5, -1388.5, -3924.5, -1379.5, -3956.5, -1385.5, -3957.5], [-1403, -3982, -1378.8, -3974.5, -1378.2, -3976.2, -1402, -3984], [-1399, -3993, -1368.6, -3983.8, -1368.2, -3985.6, -1398.5, -3994.8],
               [-87.5, -3019.5, -70, -3026, -74.5, -3039, -94.5, -3031.5]]
 IRON = shapely.box(-1700, -3440, -1555, -3178)  # m east and north: Slottsskogsvallen, whose fences are railings of iron
+WIRE = shapely.MultiPoint([(-4930, 400), (-4732, 700)]).buffer(12)  # m east and north: long fences that touch gardens but are of wire, through the wood and along the parking west of Biskopsgården
 WHITE = shapely.box(-1636, -3378, -1618, -3366)  # the way in through its rows, whose walls src/features/landmarks/slottsskogsvallen.js draws
 # The same for walls, along their middle: round the old prison of Härlanda (src/features/landmarks/harlanda-prison.js), and that same terrace of the factory
 OWN_WALLS = shapely.MultiLineString([[(2898, 1106), (2930, 1024)], [(2947, 1009), (2949, 1005), (2952, 1003), (2957, 1000), (2963, 998), (2969, 999), (2975, 1003), (2980, 1009), (2981, 1013), (2980, 1023), (2987, 1026)],
@@ -130,6 +133,7 @@ LEFT_OUT = shapely.union_all([
     shapely.box(-2960, -1180, -2725, -1040),  # the quay with containers west of Masthugget: no garden fences
     shapely.box(2080, -2030, 2270, -1740),  # by Kallebäcksmotet, where the city blurs its aerial photo, and the works yard beside it: nothing is added there (docs/reference/skar.md)
     shapely.box(2594, -2534, 2633, -2490),  # a parking deck whose wall stands in src/features/kalleback-decks.js
+    shapely.Polygon([(-4700, -300), (-4700, -240), (-4625, -130), (-4590, -90), (-4590, 60), (-4500, 110), (-4500, -300)]),  # the motorway west of Biskopsgården: the game has its guard rails
     shapely.box(-3330, -1010, -3312, -957),  # the solid beams of the old slipway at Eriksberg
 ])
 # Works, tracks and Gullbergsmotet between the homes of Olskroken and Gamlestaden, with the edges of Brunnsbo and Torpa: no walls there, hedges only
@@ -304,8 +308,9 @@ def district(raw, out, name, land, houses, survey, next_door):
     data["steel"], data["railing"], data["blocks"] = [], [], []
     if setting == ALL:
         homes = shapely.union_all([gardens, *(g.buffer(PLOT) for c, g in near if c in (None, "residential") and g.area < SMALL)])
-        data["steel"] = [g for g in data["fence"] if g.disjoint(homes)]
-        data["fence"] = [g for g in data["fence"] if not g.disjoint(homes)]
+        wire = lambda g: g.disjoint(homes) or (g.length > 60 and g.intersects(WIRE))
+        data["steel"] = [g for g in data["fence"] if wire(g)]
+        data["fence"] = [g for g in data["fence"] if not wire(g)]
         data["railing"] = [g for kind in ("fence", "steel") for g in data[kind] if IRON.contains(g.centroid)]
         for kind in ("fence", "steel"):
             data[kind] = [g for g in data[kind] if not IRON.contains(g.centroid)]
