@@ -4,7 +4,7 @@ import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 import { slab, hipped, tiled, box, high, low, hall, garages, of } from './biskopsgarden.js';
 import { facing } from '../openings.js';
 import { inside } from '../shapes.js';
-import { boxMiddle, nameLooks, settleHouses } from './settle.js';
+import { boxMiddle, houseAt, nameLooks, settleHouses } from './settle.js';
 
 const WEST = [-1, 0], SOUTH = [0, -1];
 const YELLOW = ['#c9ab74', '#c3a56f'], RED = ['#9a5a45', '#945541'], WHITE = ['#e4e2da', '#dedbd1'], CREAM = ['#e8dfc6'], BLUE = ['#8fa9bd', '#97afc0'], BRICKS = { brick: 1 };
@@ -66,10 +66,17 @@ const OWNERS = [
 /** The way the lanes lie from their garages: the rows turn along the hill. */
 const TURNS = [[-1000, -0.5, 0.87], [-660, 0, 1], [-515, 0.3, 0.95]]; // from this z on, [east, north]
 const GARAGE = { style: PLAIN, plain: 1, walls: ['#7f3f31', '#d9d5c8', '#8a949a'], roof: 'flat', noPlant: 1 };
+/** Works with solar cells on the roof, seen in the aerial photo: [middle of the house, fields as `solar` in suburbs.js has them]. */
+const CELLS = [
+  [-4808, 10, [[-4819.7, 7.2, -4804.5, 12.6, 12], [-4803.3, 13.1, -4788.3, 18.3, 11.6]]],
+  [-4894, -31, [[-4887.4, -49.4, -4889, -44.9, 9, 0.7], [-4889.9, -42.5, -4891.8, -36.9, 9, 0.7], [-4893, -34, -4896.7, -23, 8, 0.7]]], // too low for a parapet: the roof lies higher
+  [-4978, -114, [[-4975.9, -126.6, -4975.9, -112.8, 1.7], [-4972.2, -126.6, -4972.2, -112.8, 1.7]]],
+];
+const WORKS = { style: INDUSTRY, walls: ['#c9ccca', '#b9bdbd', '#dcdcd6', '#a08372', '#8f9aa1', '#c6b48f'], roof: 'flat' };
 export const LOOKS = {
   ...BIG,
   // Works and shops: walls by lot, since no photo shows them; the roofs keep the colour they have in the aerial photo
-  biskopWorks: { style: INDUSTRY, walls: ['#c9ccca', '#b9bdbd', '#dcdcd6', '#a08372', '#8f9aa1', '#c6b48f'], roof: 'flat' },
+  biskopWorks: WORKS, ...Object.fromEntries(CELLS.map(([, , at], i) => [`biskopCells${i}`, { ...WORKS, noPlant: 1, solar: { at } }])),
   // Garages in pairs before those homes, doors to the lane; a store squeezed in behind one has a small door on a free side
   ...Object.fromEntries(TURNS.map(([, x, y], i) => [`vaderhattGarage${i}`, { ...GARAGE, gates: [x, y] }])), vaderhattStore: GARAGE,
   // Two homes each, east of the towers, and the garages between them
@@ -97,6 +104,8 @@ export function settle(buildings) {
     if (!b.look) {
       if (b.c === 'terrace') homes.push([x, z, b]);
       b.look = { garage: x < -4735 ? `vaderhattGarage${TURNS.findLastIndex((t) => z > t[0])}` : 'biskopTwinGarage', semidetached_house: 'biskopTwin' }[b.c] ?? (z > -215 && b.h >= 34 ? 'biskopWorks' : undefined);
+      const cells = b.look === 'biskopWorks' ? CELLS.indexOf(houseAt(CELLS, b.r[0])) : -1;
+      if (cells >= 0) b.look = `biskopCells${cells}`;
       if (b.look) found++;
     }
     if (LOOKS[b.look]) b.rs = LOOKS[b.look].roof; // as in the photo; the map has none

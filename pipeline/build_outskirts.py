@@ -9,7 +9,7 @@ a coarse height grid, a ground map with 8 m pixels, streets as centre lines, and
 Output: gzip of a JSON line (the header, see main()) and these arrays, one after the other:
   heights   int16, (rows, cols), first row = northernmost, step `cell` m; differences as in terrain.bin, low bytes first
   ground    uint8, (rows, cols), step `pixel` m: bits 0-2 what it is (KINDS), 3-4 how much of it is road without a line of its own,
-            5 a tree stands here, 6-7 the trees of a wood: outer_woods.py adds these, so run that afterwards
+            5 a tree stands here, 6-7 the trees of a wood: outer_woods.py adds these and more woods, so run that afterwards
   houses    a column per field: x, z (uint16, `unit` m from the corner; low bytes first, differences in z), width, depth
             (uint8, `unit` m), angle (uint8, 180/256 degrees), height (uint8, 0.25 m), kind (uint8: 0 villa, 1 flats, 2 large, 3 a storage tank)
   streets   a column per field: kind (uint8: bits 0-3 a place in STREETS, 4 a bridge), number of points (uint8); then for all points

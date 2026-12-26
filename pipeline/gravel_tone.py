@@ -36,11 +36,11 @@ def main(raw, data):
     for o in layer["landuse"]:
         if o["c"] != "gravel":
             continue
-        if o.get("yard") in (6, GREY):  # 6 until 25 December
-            del o["yard"]
         r = o["r"][0]
         if Polygon(list(zip(r[::2], r[1::2]))).area < LEAST * 100:
-            continue
+            continue  # what small_parks.py marks by hand stays
+        if o.get("yard") in (6, GREY):  # 6 until 25 December
+            del o["yard"]
         red, _, blue = tone(o["r"], photo)
         if 0 < red - blue < REDDISH:  # bluer than grey: water, or asphalt in the shade
             o["yard"] = GREY
