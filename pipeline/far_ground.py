@@ -15,7 +15,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 import measure_heights as heights
 from western_villas import PER_M, PLACES, Photo, YEAR
 
-SERVERS = ["https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter"]
+SERVERS = ["https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter"]
 WIDE = {"service": 3.6, "parking_aisle": 5.5, "driveway": 3, "footway": 2, "path": 2, "pedestrian": 3, "steps": 1.8, "track": 2.6, "cycleway": 2.6}  # m
 LOOSE = {"gravel", "fine_gravel", "pebblestone", "unpaved", "ground", "dirt", "compacted", "woodchips"}
 LEAST, HOLE = 12, 6  # m2: smaller pieces are left out, smaller gaps filled
