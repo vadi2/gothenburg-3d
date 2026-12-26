@@ -9,12 +9,14 @@
 //   HEDGED   [x0, z0, x1, z1]   far-hedges.json has the real hedges here: none are made up (pipeline/far_hedges.py)
 //   HEDGES   [[x, z], ...]      hedges along these lines (pipeline/mapped_places.py, open_places.py)
 //   FELLED   [x, z]             a tree of far-trees.bin that would stand in a street or a drive
+//   PATHLESS [[x, z], ...]      no gravel path within this outline: YARDS has asphalt there, and a path would lie on top of it
 //   SURVEYED 'name'             a district of plot-edges.json with the real hedges: none are made up there
 // for features/far-yards.js, as in far-yards-plan.js:
 //   YARDS, PAVED, COURTS, GRAVEL   ground: asphalt, slabs, any colour, gravel
-//   STRIPS                         asphalt like YARDS, but over the paths of outskirts.js: under KERBS
+//   STRIPS                         asphalt like YARDS, but higher, for under KERBS
 //   LINES                          what is painted on the courts: any colour
 //   ROWS, DECKS, BLOCKS, PLAY      rows of bays with cars, decks with such rows on them, blocks, and what one plays on
+//   HEAPS                          heaps of gravel, chips or waste, and bushes, see heaps.js
 //   TIMBER [x, z, long, wide, tall, turn]  stacks of planks, as BLOCKS
 //   TUNNELS [x, z, long, wide, tall, turn, colour]  arches of film over beds on COURTS
 //   TANKS [x, z, long, wide, turn, colour]  tanks that lie on saddles, m across
@@ -38,11 +40,13 @@ const NAMES = new Set([
   'GONE',
   'GOODS',
   'GRAVEL',
+  'HEAPS',
   'HEDGED',
   'HEDGES',
   'KERBS',
   'LINES',
   'LORRIES',
+  'PATHLESS',
   'PAVED',
   'PLAY',
   'PLOTS',

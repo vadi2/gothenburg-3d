@@ -45,8 +45,10 @@ const { LOOKS, named } = nameLooks('kaveros', [
   [-2930, 4954, basun([field(-3018.5, 4886.6, -2964.9, 4916, 6), field(-2963.7, 4915, -2921.5, 4952), field(-2920.3, 4950.9, -2860.3, 5016.8, 2, 3),
     field(-2840.7, 5021, -2912.7, 4942.8, 7), field(-2913.9, 4943.7, -2957.3, 4905.7), field(-2958.4, 4906.8, -3013.3, 4876.8, 2, 6)])],
   [-2807, 5018, basun([field(-2839.6, 4989.3, -2799.3, 5028.4, 6), field(-2799.3, 5028.4, -2783.9, 5055, 3, 6), field(-2774, 5048.9, -2790.5, 5020.7, 6, 3), field(-2790.5, 5020.7, -2831.9, 4980.5, 2, 6)])],
-  // Flöjtgatan, 1953: three floors, blue balconies
-  ...all(brick('#8a5547', { balcony: rails('#5f7f9c') }), [[-2720, 4957], [-2669, 4994], [-2720, 5029], [-2700, 5155]]),
+  // Flöjtgatan, 1953: three floors, blue balconies; the pieces of pipeline/blocks/kaveros.py, with the low link between the two in the east
+  ...floors(3, [...all(brick('#94705c', { balcony: rails('#5f7f9c') }), [[-2719.5, 4931.8], [-2664.9, 4957.3], [-2679.1, 5029.5], [-2720, 5029], [-2700, 5155]]),
+    [-2741.4, 4967.5, brick('#94705c', { balcony: rails('#5f7f9c'), roof: 'gabled', hipAt: [-2742, -4994] })]]),
+  [-2668.1, 4994, brick(undefined, { roof: 'flat', tiles: 0, felt: '#7f8487', cap: '#6f7578', noPlant: 1, stack: 0 })],
   [-2876, 5137, brick('#96604b', { balcony: rails('#c9c4b4') })],
   // The care home, the youth clinic, the preschool by the church
   [-2950, 4984, home('#d9c6a0', '#a8453a', { pitch: 0.35, plain: 1 })], [-2930, 5054, home('#a9694f', '#b8593c', { brick: 1, pitch: 0.35, plain: 1 })],
@@ -56,8 +58,9 @@ const { LOOKS, named } = nameLooks('kaveros', [
   [-3467, 4875, works('#8f9294', '#6a747b')], [-3367, 4895, { style: LAMELLA, walls: ['#d8d5cb'], plain: 1, roof: 'flat', felt: '#d5d6d2', cap: '#c9cac6' }], [-3298, 4867, boards('#7d4a38', '#6b5a50')], [-3252, 4892, boards('#8a4a3a', '#7a5a4c')], [-3286, 4893, boards('#7d4a38', '#4b5257')], [-3272, 4906, boards('#7d4a38', '#4b5257')],
   [-3224, 4981, { style: PLAIN, walls: ['#8c5344'], brick: 1, plain: 1, blind: 1, gable: '#8c5344', roof: 'flat', felt: '#8f979b', cap: '#8f979b', shop: { to: [], row: { y: 2, h: 0.6, w: 2.2, step: 4 } } }], [-3234, 4969, garages], [-3239, 4966, { style: PLAIN, walls: ['#9b9890'], blind: 1, gable: '#9b9890', roof: 'flat', felt: '#3a3a3a', cap: '#8a877f', noPlant: 1, shut: 1 }, 300, 1],
   ...all(garages, [[-2922, 4891], [-2872, 4937]]),
-  ...all(shed, [[-2984, 5003], [-2911, 5068], [-3254, 5077], [-2626, 5078], [-2512, 5092], [-2551, 5099], [-2600, 5100], [-2936, 5114], [-3322, 5153]]),
+  ...all(shed, [[-1978.1, 4991.5], [-2984, 5003], [-2911, 5068], [-3254, 5077], [-2626, 5078], [-2512, 5092], [-2551, 5099], [-2600, 5100], [-2936, 5114], [-3322, 5153]]),
   // East of the motorway
+  [-1758.7, 4940, works('#8b9094', '#646b70', { noPlant: 1 })], [-1656.6, 4942.5, boards('#6e5040', undefined, { roof: 'flat', felt: '#5a4a41' })],
   [-1639, 4902, { style: LAMELLA, walls: ['#b9bab6'], plain: 1, seed: 255, roof: 'flat', felt: '#7d8f6c', cap: '#8a949c' }], [-1656, 4981, garages], [-1610, 5001, works('#a7adb1', '#6d767d')], [-1517, 5030, works('#b9bab6', '#707a80')],
   [-1651, 5064, works('#9c6a52', '#5a6167', { brick: 1 })], [-1722, 5099, works('#c4c6c4', '#83898c')], [-1642, 5154, garages],
 ]);
