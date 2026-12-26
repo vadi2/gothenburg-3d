@@ -113,6 +113,8 @@ def taken(photo, c, turn):
 def pieces(shape):
     """In squares, each as [outline, hole, ...] in m, x east and z south."""
     shape = shapely.union_all([p for p in getattr(shape, "geoms", [shape]) if p.area > LEAST])
+    if shape.is_empty:
+        return
     x0, y0, x1, y1 = shape.bounds
     for i in range(math.floor(x0 / SQUARE), math.ceil(x1 / SQUARE)):
         for j in range(math.floor(y0 / SQUARE), math.ceil(y1 / SQUARE)):

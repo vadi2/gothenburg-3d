@@ -1,5 +1,5 @@
 // Järnbrott north of the villas, x -2720 to -2000, z 5178 to 5765: the "house of the future" quarter of 1950 to 1953 by Televisionsgatan, Rundradiogatan, Antenngatan, Bildradiogatan and Flygradiogatan, Radiotorget with its shops, and the
-// quarter by Lergöksgatan's end that came between the ice hall and the park later. Outlines and heights: the city's survey (pipeline/far/jarnbrott-north.json). What the walls are made of: the city's survey of the district's heritage
+// quarter by Transistorgatan and Frekvensvägen that came between the ice hall and the park later. Outlines and heights: the city's survey (pipeline/far/jarnbrott-north.json). What the walls are made of: the city's survey of the district's heritage
 // (Kulturmiljöunderlag Frölunda) and the south walls that show in its aerial photo of 2025; roofs, balconies and solar cells: that photo. Guesses: the walls of works, garages and the care homes' yards. docs/reference/jarnbrott.md
 import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 import { all, floors, nameLooks, settleHouses } from './settle.js';
@@ -12,12 +12,12 @@ const flat = (walls, felt, more) => ({ style: LAMELLA, walls: [].concat(walls), 
 const SOUTH = [0, 1], WEST = [-1, 0], EAST = [1, 0];
 /** Seven floors in sheet since 1982, white and yellow; the balconies stand in a bay on the south. */
 const tower = (walls, felt) => flat(walls, felt, { noPlant: 1, foot: [3, '#a9a59a'], balcony: rails('#e8e6de', { every: 2, min: 9, to: [0, -1] }) });
-/** Four of 1952 by Bildradiogatan: every seventh part of the front has another colour, and an entrance of its own. */
+/** Four of 1952 by Bildradiogatan: the front changes its colour every 12 m or so, and an entrance of its own. */
 const painted = (more) => bent([CREAM, '#d9b98f', '#c7cfc2', '#e6dfcf', '#d8a98c', '#c3cdd2', '#e0cf9a'], BROWN, { pitch: 0.38, hues: { cols: ['#e4d8b4', '#d3a88a', '#c5cebf', '#e8e3d6', '#d9bd86', '#bfc9ce', '#d8b6a4'], every: 12 }, ...more });
 /** Nine point houses of 1952: pale roughcast over a storey with garages, in two or three parts that each have a gable. */
 const point = home(WHITE, '#c26f40', { pitch: 0.34, foot: [2.6, '#a7a298'], balcony: rails('#d8d6cd', { every: 2, min: 7 }) });
 const slab = (wall, felt, more) => home(wall, felt, { brick: 1, balcony: rails('#e6e4dc', { to: [0.35, -1] }), ...more });
-/** The two bent lines of Flygradiogatan: brick on a high cellar, green balconies on the side of the park. */
+/** The two bent lines of Flygradiogatan: brick on a high cellar, green balconies to the south-east. */
 const radio = (wall) => home(wall, ORANGE, { brick: 1, loft: 1.2, balcony: rails('#6f8a72', { to: [0.5, -1] }) });
 /** Rows of the 1990s: pale render under black roofs, a pale dormer over every window. */
 const black = home(['#e0cf9f', '#dccb9c'], '#3b3f45', { tiles: 0, pasted: 1, pitch: 0.55, steep: 1, boxes: { sill: 0.5, bay: 6.4, wide: 1, col: '#d5d6d2', lid: '#d9dbd7' } });
@@ -40,12 +40,12 @@ const { LOOKS, named } = nameLooks('jarnbrottNorth', [
   // Round the green of 1952: yellow render, brown tiles, the garages between them
   ...floors(3, [...all(home(YELLOW, BROWN, { balcony: rails('#dfe0da', { to: [-1, 0] }) }), [[-2556.8, 5348.1], [-2524.3, 5379.4], [-2493.8, 5426.1]]), ...all(home(YELLOW, BROWN, { balcony: rails('#7f95a8', { to: [0, -1] }) }), [[-2485.4, 5326.4]]),
     ...all(home('#c98a62', '#9b6d5e', { balcony: rails('#e6e4dc', { to: [0, -1] }) }), [[-2259.2, 5331.7]]), ...all(home('#a9583f', '#8a5d4c', { brick: 1, balcony: rails(PALE, { to: [-1, -0.4] }) }), [[-2151.8, 5337.6]])]),
-  // Relägatan: six steps in a zigzag, with entrances and balconies on the south
+  // Relägatan: a zigzag, with entrances and balconies on the south
   ...floors(3, all(home('#e2c096', PINK, { balcony: rails('#eceae2', { to: [0, -1] }) }), [[-2244.2, 5361.8], [-2220.8, 5394.6], [-2197.3, 5427.4], [-2159.9, 5464.2]])),
   // The point houses in the wood between, and the two groups of seven floors
   ...floors(4, all(point, [[-2263.8, 5402.8], [-2246, 5441.2], [-2223.3, 5479.7], [-2184.8, 5501.6], [-2138.6, 5509.6], [-2177.8, 5601.9], [-2168.2, 5607.7], [-2257.4, 5668.4], [-2213.6, 5639.9], [-2204.1, 5645.9], [-2308, 5675.8], [-2298.4, 5681.8], [-2247.9, 5674.5]])),
   ...floors(7, [...all(tower([CREAM, '#e6dcae'], '#d3d8d6'), [[-2561.4, 5420.6], [-2566.8, 5473.8], [-2563.8, 5528.4], [-2530.9, 5569.9]]), ...all(tower([WHITE, '#e9e2c4'], '#54585e'), [[-2050.4, 5400.9], [-2051.7, 5452.9], [-2052.7, 5504.9]])]),
-  // Experimenthuset, 1953: a trial of six ways to build, each of its parts in another material
+  // Experimenthuset, 1953: six floors, a trial of flats that can be rearranged, in three materials
   ...floors(6, all(flat(['#d9dad4'], '#4d5157', { noPlant: 1, stretch: [{ to: EAST, from: 0, upto: 0.34, col: '#b9bfc0' }, { to: EAST, from: 0.66, upto: 1, col: '#e6e2d4' }, { to: WEST, from: 0, upto: 0.34, col: '#e6e2d4' }, { to: WEST, from: 0.66, upto: 1, col: '#b9bfc0' }] }), [[-2437.4, 5405.8]])),
   // Bildradiogatan
   ...floors(3, all(painted(), [[-2452.8, 5472.2], [-2394.6, 5554.6], [-2326.4, 5613.2], [-2235.8, 5575.6]])),
@@ -72,7 +72,7 @@ const { LOOKS, named } = nameLooks('jarnbrottNorth', [
   ...all(works('#a9adaf', '#7a868e'), [[-2719.1, 5551.8]]), ...all({ ...works('#b5b4ae', '#93938f'), paved: 1, deck: ['#8f8d89'] }, [[-2675.7, 5219.1], [-2112.7, 5249.2], [-2092.4, 5537.6], [-2687.6, 5602.9]]),
   ...all(garages('#c9c2b2', '#6b787c'), [[-2538.3, 5363.4], [-2506.6, 5395.2], [-2233.3, 5378.9], [-2209.8, 5411.6], [-2186.4, 5444.4], [-2179.9, 5334.8]]), ...all(garages('#a5503f', '#96574b'), [[-2468.1, 5587.8]]),
   ...all(shed, [[-2587.4, 5300.4], [-2559.2, 5318.9], [-2406.2, 5322.6], [-2515.5, 5420.3], [-2578.6, 5445.6], [-2659.9, 5439.1], [-2618.2, 5420.9], [-2697.9, 5626.9], [-2535, 5629.2], [-2488, 5614.2], [-2471.1, 5638.1], [-2163.4, 5734.5], [-2061, 5726.4], [-2492, 5753.9], [-2681, 5636.5], [-2666.8, 5652.8], [-2646.5, 5676.8], [-2629.9, 5691.3], [-2620.4, 5730.3], [-2611.4, 5717.3], [-2465.8, 5681.4]]),
-  // Stairs and lifts that stand against the point houses
+  // Stairs and lifts that stand against the houses of the 1990s
   ...all({ style: PLAIN, walls: ['#dcdcd6'], blind: 1, gable: '#dcdcd6', roof: 'flat', felt: '#b9c0c2', cap: '#c9ced0', noPlant: 1, shut: 1 }, [[-2646.8, 5706.4], [-2633.8, 5709.4], [-2606.2, 5700.4], [-2599.7, 5694.7], [-2591.9, 5712.5], [-2590.1, 5698.6], [-2632.4, 5722.8]]),
 ]);
 export { LOOKS };

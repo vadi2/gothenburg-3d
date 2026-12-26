@@ -10,25 +10,28 @@ const PANE = { frame: FRAME, bar: FRAME, bars: [2, 1], lit: 0.3 }, DOOR = { fram
 /** As in tratten.js. */
 export default { name: 'jarnbrott-boilers', house: [-2364.4, 5314.9], at: [-2371.5, 5325.9], turn: -4.4, solids: [HALL, WING, LINK, PORCH], high: 8, build };
 
-function build(p, f) {
+function build(p, f, ground) {
   const foot = -4;
-  const box = (ring, top, holes) => {
-    f.walls(ring, foot, 0.5, CONCRETE);
-    f.walls(ring, 0.5, top, RENDER);
-    edges(ring).forEach((e, i) => { for (const [t, w, y, h, look] of holes[i] ?? []) f.window(...at(e, t), ...e.n, y, w, h, look); });
-    f.band(ring, top, top + 0.3, 0.12, FRAME); lid(f, ring, [(ring[0][0] + ring[1][0]) / 2, (ring[0][1] + ring[2][1]) / 2], top + 0.12, FELT);
+  // base: the floor above 0, for the parts that stand higher on the slope
+  const box = (ring, top, holes, base = 0) => {
+    f.walls(ring, foot, base + 0.5, CONCRETE);
+    f.walls(ring, base + 0.5, base + top, RENDER);
+    edges(ring).forEach((e, i) => { for (const [t, w, y, h, look] of holes[i] ?? []) f.window(...at(e, t), ...e.n, base + y, w, h, look); });
+    f.band(ring, base + top, base + top + 0.3, 0.12, FRAME); lid(f, ring, [(ring[0][0] + ring[1][0]) / 2, (ring[0][1] + ring[2][1]) / 2], base + top + 0.12, FELT);
   };
   const row = (from, to, step, w, y, h) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => [from + i * step, w, y, h, PANE]);
   box(HALL, HIGH, [row(4, 20, 4, 1.8, 4.2, 1.8), row(3, 31, 4, 2.2, 3.2, 2.8), row(3, 20, 4, 1.8, 4.2, 1.8), row(3, 18, 4, 2.2, 3.2, 2.8)]);
-  box(WING, LOW, [[], [], row(1.8, 8, 2.4, 1.4, 1.5, 1.3), row(2, 16, 2.8, 1.4, 1.5, 1.3)]);
-  box(LINK, LOW - 0.6, []); box(PORCH, 3, [[], [], [[2.2, 1.8, 0.5, 2.2, DOOR]]]);
-  // The tank stands in the hall, near its north-western corner
+  const upper = Math.max(...WING.map((q) => ground(...q))), porch = Math.max(ground(PORCH[2][0], PORCH[2][1]), ground(PORCH[3][0], PORCH[3][1]));
+  box(WING, LOW, [[], [], row(1.8, 8, 2.4, 1.4, 1.5, 1.3), row(2, 16, 2.8, 1.4, 1.5, 1.3)], upper);
+  box(LINK, LOW - 0.6, [], upper); box(PORCH, 3, [[], [], [[2.2, 1.8, 0.1, 2.2, DOOR]]], porch);
+  // The tank stands in the hall, at its western side
   const [x, z] = [7.2, -18.5];
   p.cyl(5.7, 5.7, 10.6, 32, DRUM, x, HIGH + 5, z); p.cyl(5.95, 5.95, 0.35, 32, FRAME, x, HIGH + 9.9, z); p.lathe([[5.9, 0], [0.01, 1.1]], 32, TANK, x, HIGH + 10.3, z); p.cyl(0.35, 0.35, 0.5, 8, FRAME, x, HIGH + 11.5, z);
   for (let i = 0; i < 16; i++) { const a = (i * Math.PI) / 8; p.box(0.1, 9.6, 0.1, FRAME, x + Math.cos(a) * 5.74, HIGH + 4.9, z + Math.sin(a) * 5.74); }
   p.cyl(1.35, 1.5, 19.5, 16, BRICK, x - 1.6, 10, z - 5.2); p.cyl(1.5, 1.5, 0.3, 16, FRAME, x - 1.6, 19.8, z - 5.2); p.cyl(0.95, 0.95, 0.06, 12, SOOT, x - 1.6, 19.98, z - 5.2);
   // Two pipes from the tank round its southern side and out over the northern wall
-  for (const [d, y] of [[0, 1.5], [1, 1.5]]) {
+  const y = 1.5;
+  for (const d of [0, 1]) {
     const px = x + 7.1 + d, pz = z + 7 + d;
     p.limb([x + d, HIGH + y, z + 5], [x + d, HIGH + y, pz], 0.36, 0.36, PIPE, 10); p.limb([x + d, HIGH + y, pz], [px, HIGH + y, pz], 0.36, 0.36, PIPE, 10); p.limb([px, HIGH + y, pz], [px, HIGH + y, -33.6], 0.36, 0.36, PIPE, 10); p.limb([px, HIGH + y, -33.6], [px, foot, -33.6], 0.36, 0.36, PIPE, 10);
     for (let k = 0; k < 5; k++) p.box(0.12, y, 0.12, FRAME, px, HIGH + y / 2, -30 + k * 5);

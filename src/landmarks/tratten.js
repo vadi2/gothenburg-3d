@@ -11,15 +11,21 @@ const on = (r, a) => [Math.cos(a) * r, Math.sin(a) * r], circle = (r, n) => Arra
 const GATE_AT = Math.PI * 1.25, HALF = 0.11; // where in the wall, to the street in the north-west
 const arc = (r0, r1, a0, a1, n) => [...Array.from({ length: n + 1 }, (_, i) => on(r1, a0 + ((a1 - a0) * i) / n)), ...Array.from({ length: n + 1 }, (_, i) => on(r0, a1 - ((a1 - a0) * i) / n))];
 
-/** `house`: the middle of the outline in far-houses.json that it stands for; `at`, `turn`: its own x and z of 0, degrees counter-clockwise; `solids`: what stops the rider, `high` m. */
+/** `house`: the middle of the outline in far-houses.json that it stands for; `at`, `turn`: its own x and z of 0, degrees counter-clockwise; `solids`: what stops the rider, `high` m.
+ * build's `ground`: the height of the ground at its x and z, m; the solids stand at 0 on average. */
 export default { name: 'tratten', house: [-2895.8, 5662.8], at: [-2896.7, 5662], turn: 0, solids: [circle(OUT, 24)], high: 56, build };
 
-function build(p, f) {
+function build(p, f, ground) {
   const foot = -4;
   const ring = Array.from({ length: 48 }, (_, i) => [GATE_AT + HALF + ((2 * Math.PI - 2 * HALF) * i) / 48, GATE_AT + HALF + ((2 * Math.PI - 2 * HALF) * (i + 1)) / 48]);
   for (const [a, b] of ring) { f.walls(arc(IN, OUT, a, b, 1), foot, HIGH, WALL); p.prism(arc(IN - 0.08, OUT + 0.08, a, b, 1), HIGH, HIGH + 0.12, COPING, COPING); }
-  f.walls(arc(IN + 0.1, OUT - 0.1, GATE_AT - HALF, GATE_AT + HALF, 1), 0.05, HIGH - 0.3, GATE);
-  p.prism(circle(IN, 32), foot, 0.04, FLOOR, FLOOR);
+  const sill = ground(...on(OUT, GATE_AT)) + 0.05;
+  f.walls(arc(IN + 0.1, OUT - 0.1, GATE_AT - HALF, GATE_AT + HALF, 1), foot, sill, WALL); f.walls(arc(IN + 0.1, OUT - 0.1, GATE_AT - HALF, GATE_AT + HALF, 1), sill, HIGH - 0.3, GATE);
+  // The real floor is level, cut into the hill; the ground of the game is not cut, so the floor lies on it
+  for (let r = 8; r < IN; r += 1.1) for (let i = 0; i < 48; i++) {
+    const [a, b] = [i, i + 1].map((k) => (k * Math.PI) / 24), up = ([x, z]) => [x, ground(x, z) + 0.06, z], out = Math.min(r + 1.1, IN);
+    f.quad(FLOOR, up(on(r, a)), up(on(r, b)), up(on(out, b)), up(on(out, a)), [0, 1, 0]);
+  }
 
   p.cyl(9.2, 9.2, 7, 32, GLASS, 0, 3.5, 0);
   for (const [x, z] of circle(9.3, 32)) p.box(0.14, 6.6, 0.14, POST, x, 3.3, z);
