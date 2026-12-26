@@ -71,8 +71,9 @@ export default {
       cover(DECK);
       for (const row of [...SOUTH_ROWS, ...KVIBERG_ROWS, ...KORTEDALA_ROWS, ...WORKS_ROWS, ...FLATS_ROWS]) jobs.push([ground, row, on]); // last, new ones at the very end: so all others keep their cars
       [...FLATS_DECKS, ...HILL_DECKS].forEach(cover);
-      for (const row of [...HILL_ROWS, ...DEALER_ROWS, ...TOWER_ROWS, ...TRAM_ROWS]) jobs.push([ground, row, on]);
+      for (const row of [...HILL_ROWS, ...DEALER_ROWS, ...TOWER_ROWS]) jobs.push([ground, row, on]);
       cover(SQUARE_DECK);
+      for (const row of TRAM_ROWS) jobs.push([ground, row, on]);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel
