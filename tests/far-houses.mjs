@@ -11,7 +11,7 @@ const HOUSES = (await Promise.all(['eastern-estates', 'kviberg', 'kortedala', 'u
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // terrain.js, which it imports, asks for import.meta.env
 const { read: unpack, placeHouses } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { inflate } = await import('../src/core/unpack.js');
-const { distSqToSegment, flatToXZArray, pointInRing } = await import('../src/core/geo.js');
+const { distSqToSegment, flatToXZArray, pointInRing, ringBounds } = await import('../src/core/geo.js');
 const { DECK, ROWS, WAYS, YARDS } = await import('../src/yards/far-yards-plan.js');
 const { FLATS_DECKS, FLATS_ROWS } = await import('../src/yards/far-yards-flats.js');
 const { DEALER_ROWS } = await import('../src/yards/far-yards-dealer.js');
@@ -32,6 +32,7 @@ const { boxMiddle } = await import('../src/buildings/districts/settle.js');
 
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
+const edges = JSON.parse(readFileSync('public/data/plot-edges.json', 'utf8'));
 const read = (name) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8')).buildings;
 const houses = read('far-houses'), near = ([x, z], [u, v]) => Math.hypot(x - u, z - v) < 2;
 
@@ -40,7 +41,7 @@ const lost = HOUSES.filter((h) => !middles.some((m) => near(m, h)));
 check(!lost.length, `each of the ${HOUSES.length} houses with a look of its own is there${lost.map((h) => ` ${h[0]},${h[1]}`)}`);
 const same = houses.length - new Set(houses.map((b) => String(b.r[0]))).size;
 check(!same, `none of them is there more than once (${same})`);
-const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800);
+const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800 || z < -3500);
 const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
 const TALLEST = [5050.1, -2728.7]; // the boiler house of the waste plant, surveyed: 44 m
@@ -145,9 +146,39 @@ const outside = overEdge(upNorth, kortedala.YARDS);
 check(!outside.length, `none of those more than 0.3 m over the edge of its asphalt${outside}`);
 const crossing = inStreet(upNorth);
 check(!crossing.length, `none of those more than half a metre in a street${crossing}`);
+// The allotment garden in the wood east of it, kortedala-allotments.js
+const garden = await import('../src/yards/kortedala-allotments.js'), { CROPS } = await import('../src/yards/allotments.js'), grown = Object.fromEntries([...CROPS, 'greenhouse', 'shed', 'collars', 'table', 'compost', 'barrel'].map((k) => [k, []])), dug = garden.placeFarAllotments(grown);
+const planted = Object.entries(grown).flatMap(([kind, list]) => list.map((o) => ({ kind, ...o }))), ways = [...garden.GARDEN_GRAVEL.map((r) => r.flat()), ...garden.GARDEN_YARDS.map(([r]) => r.flat())];
+const misplaced = planted.filter(({ x, z }) => inside(x, z) || ways.some((r) => pointInRing(x, z, r)) || !garden.FIELDS.some((r) => pointInRing(x, z, r.flat()))), stands = baysOf(garden.GARDEN_ROWS);
+check(dug.length > 60 && planted.length > 400 && !misplaced.length, `${dug.length} plots with ${planted.length} beds, greenhouses and so on in the allotments of Kortedala, none in a hut or on a path${misplaced.map((o) => ` ${o.kind} ${Math.round(o.x)},${Math.round(o.z)}`)}`);
+check(![...strays(stands, garden.GARDEN_YARDS, inside), ...overEdge(stands, garden.GARDEN_YARDS)].length, 'and the four cars there stand on their asphalt');
+// The pitches, car parks and school yards at Kviberg, kviberg-grounds.js
+const grounds = await import('../src/yards/kviberg-grounds.js'), byPitch = baysOf(grounds.GROUND_ROWS), unpaved = [...strays(byPitch, grounds.GROUND_YARDS, inside), ...overEdge(byPitch, grounds.GROUND_YARDS), ...inStreet(byPitch)];
+check(byPitch.length > 500 && !unpaved.length, `${byPitch.length} bays beside the pitches at Kviberg, on their asphalt, in no house and no street${unpaved}`);
+const shut = [...grounds.GROUND_THINGS, ...grounds.GROUND_PLAY.map(([, ...at]) => at)].filter(([x, z]) => inside(x, z) || lanes.some(([x0, z0, x1, z1, half]) => distSqToSegment(x, z, x0, z0, x1, z1) < half ** 2));
+check(grounds.GROUND_THINGS.length > 500 && !shut.length, `goals, fences, masts, nets and what one plays on there stand in no house and no street${shut.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
 const square = kortedala.SQUARE_DECK, level = baysOf(square.rows), rim = square.ring.flat();
 check(level.length > 40 && level.every(({ x, z, ax, az }) => ENDS.every((d) => pointInRing(x + ax * d, z + az * d, rim))) && square.ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))), `${level.length} bays on the deck beside the square from end to end, which has the outline of its house`);
 // Those in the works' yards by the river, kviberg-yards.js
 const works = baysOf(WORKS_ROWS), amiss = [...strays(works, YARDS, inside), ...overEdge(works, YARDS), ...inStreet(works)];
 check(works.length > 90 && !amiss.length, `${works.length} bays in the works' yards by the river, on their asphalt, in no house and no street${amiss}`);
+// Those of the places that have a file of their own, src/yards/far/<place>.js
+const { far } = await vite.ssrLoadModule('/src/yards/far.js'), laid = await vite.ssrLoadModule('/src/features/far-yards.js');
+const everyHouse = [...read('buildings'), ...houses].map((b) => ({ deck: b.c === 'parking', xz: flatToXZArray(b.r[0]), ...ringBounds(flatToXZArray(b.r[0])) }));
+const inHouse = (x, z) => everyHouse.some((h) => x > h.minx && x < h.maxx && z > h.minz && z < h.maxz && pointInRing(x, z, h.xz));
+const ground = [...laid.YARDS, ...laid.GRAVEL, ...[...laid.COURTS, ...laid.PAVED].map(([, ...rings]) => rings)];
+const own = baysOf(far('ROWS')), older = baysOf([...ROWS, ...farSouth.ROWS, ...FLATS_ROWS, ...HILL_ROWS, ...DEALER_ROWS, ...kortedala.ROWS, ...kortedala.TOWER_ROWS, ...KVIBERG_ROWS, ...WORKS_ROWS, ...VARVET_ROWS, ...SCHOOL_ROWS, ...TYNNERED_ROWS, ...BAYS, ...UTBY_ROWS]);
+const parkedTwice = own.filter((a) => older.some((b) => Math.hypot(a.x - b.x, a.z - b.z) < 2.2)).map((b) => ` twice: ${Math.round(b.x)},${Math.round(b.z)}`);
+const narrow = (rows) => rows.filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; }).map((r) => ` narrow: ${r[0]},${r[1]}`);
+const badly = [...strays(own, ground, inHouse), ...overEdge(own, ground), ...inStreet(own), ...parkedTwice, ...narrow(far('ROWS'))];
+check(!badly.length, `${own.length} bays of the places with a file of their own, with room for a car, on their asphalt, slabs or gravel, in no house and no street${badly}`);
+const wrongDecks = far('DECKS').filter(({ ring, rows, high }) => {
+  const on = baysOf(rows), corner = ([x, z]) => everyHouse.some(({ deck, xz }) => deck && xz.some((v, i) => i % 2 === 0 && Math.hypot(v - x, xz[i + 1] - z) < 0.2));
+  return !(high > 0) || !on.length || !ring.every(corner) || narrow(rows).length || on.some((a, i) => ![-2.7, 2.7].every((d) => pointInRing(a.x + a.ax * d, a.z + a.az * d, ring.flat())) || on.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2));
+});
+check(!wrongDecks.length, `${far('DECKS').length} parking decks of theirs, each with its height and the outline of its house, the bays inside${wrongDecks.map(({ ring }) => ` ${ring[0]}`)}`);
+const upside = [...far('BUILT'), ...far('GARDENS')].filter(([x0, z0, x1, z1]) => !(x0 < x1 && z0 < z1)), nameless = far('SURVEYED').filter((name) => !edges[name]);
+check(!upside.length && !nameless.length, `their areas run from north-west to south-east, their hedges are in plot-edges.json${upside.map((a) => ` ${a}`)}${nameless}`);
+const empty = far('BUILT').filter(([x0, z0, x1, z1]) => !everyHouse.some((h) => h.minx < x1 && h.maxx > x0 && h.minz < z1 && h.maxz > z0));
+check(!empty.length, `and there are real houses in each of the ${far('BUILT').length} areas without boxes${empty.map((a) => ` ${a}`)}`);
 process.exit(bad ? 1 : 0);

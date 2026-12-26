@@ -59,7 +59,22 @@ const HOUSES = {
 };
 const PORTS = [[5026.8, 4471.6], [4734.2, 4481.7], [4715.2, 4485.6], [5023.9, 4487.6], [4798.6, 4491.4], [4694.4, 4492.2], [4672.4, 4501.1], [4811.4, 4502.1], [5020.8, 4504.1], [5017.1, 4520.2], [4939.8, 4544.9], [4862.1, 4545.6], [4750.4, 4546.0], [4922.2, 4546.9], [4795.6, 4548.2], [5006.4, 4553.1], [4937.8, 4561.8], [4743.7, 4562.8], [4860.2, 4562.8], [4793.5, 4564.7], [4919.9, 4565.6], [5000.9, 4568.9], [4935.9, 4578.4], [4740.4, 4579.1], [4857.9, 4579.9], [4790.6, 4580.9], [4917.9, 4582.4], [4995.4, 4584.9], [4678.1, 4589.6], [4989.9, 4600.2], [4740.1, 4606.1], [4677.8, 4606.4], [4789.8, 4607.6], [4697.6, 4614.2], [4984.4, 4615.6], [4677.0, 4622.5], [4742.5, 4622.6], [4794.4, 4624.4], [4696.8, 4630.8], [4676.6, 4638.9], [4746.6, 4639.3], [4799.0, 4640.9], [4696.4, 4647.1], [4676.2, 4655.4], [4752.4, 4656.1], [4759.8, 4672.7], [4708.9, 4673.9], [4692.5, 4674.5], [4725.1, 4675.1], [4720.1, 4717.1], [4714.2, 4734.4], [4731.4, 4747.6]]; // carports with a broad white edge, see canopies.js
 
+// The low houses are one house under two slopes, but the game lifts each half by the ground under it: their ridges stood up to 1.4 m apart, and five houses in the west lay deep in the hill.
+// [x, z, height of the ground floor in the game, m, and x, z of the door down at the ground where the floor is now too high for one of the game's own] of the halves that are raised: until the ridges meet, and 1.3 m of the wall shows on the upper side. By sums from the outlines, not measured in the city.
+export const FLOORS = [
+  [4666, 4639, 66.7], [4666, 4656, 67.1], [4667, 4623, 67.1], [4668, 4590, 69.7, 4669.7, 4588.1], [4668, 4607, 68.1], [4668, 4660, 66.5], [4669, 4627, 66.6], [4669, 4644, 66.2],
+  [4670, 4594, 69.1], [4670, 4611, 67.5], [4692, 4685, 64.6, 4694.2, 4689.4], [4706, 4648, 63.1, 4701.7, 4646.1], [4707, 4632, 63.4, 4702.1, 4629.8], [4707, 4740, 61.2], [4708, 4615, 63.6, 4709.4, 4613.6], [4709, 4684, 62.4, 4710.2, 4679.1],
+  [4710, 4718, 61.8], [4724, 4685, 61.5, 4726.2, 4683.6], [4741, 4747, 58.2], [4750, 4580, 64.4], [4750, 4607, 63.4], [4753, 4623, 62.9], [4754, 4564, 65.1], [4757, 4640, 62.3],
+  [4761, 4547, 66.1], [4762, 4657, 61.3], [4770, 4674, 60.7],
+];
+
 export function settle(buildings) {
+  for (const b of buildings) {
+    const floor = houseAt(FLOORS, b.r[0]);
+    if (!floor || b.h !== 26) continue;
+    b.floor = floor[2];
+    if (floor.length > 3) b.doors = floor.slice(3);
+  }
   settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
   for (const b of buildings) if (b.c === 'carport' && houseAt(PORTS, b.r[0])) b.edge = WHITE;
 }
