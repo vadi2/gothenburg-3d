@@ -7,7 +7,7 @@ import {
 } from './styles.js';
 import {
   orient, clearOf, insetRing, insetFree, wholeWalls, insetPastBays, insetPlain, withoutJogs, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
-  isConvex, orientedBox, longest,
+  isConvex, orientedBox, longest, mainWay,
 } from './shapes.js';
 import { insetBeside } from './shapes.js';
 import { PATH_NEAR, doorsOnWall, pathEndsAt, sunkBays, drawDoorway } from './mapped-doors.js';
@@ -736,6 +736,15 @@ export const extruder = {
         t.setColor(sheet ? col.set(yardSide.col) : roofCol); t.setFac(sheet ? ROOF_METAL : roofStyle, seed, 0, 0);
       };
       const middle = (flat, k) => { let sum = 0; for (let v = k; v < flat.length; v += 2) sum += flat[v]; return sum / (flat.length / 2); };
+      let way = null;
+      /** Corners of a flat roof: felt and sheet lie square to the walls, whichever way the house stands. */
+      const layFlat = (r, y) => {
+        const [lx, ly] = way ??= mainWay(outer);
+        for (let v = 0; v < r.length; v += 2) {
+          const rx = r[v] - x0, ry = r[v + 1] - y0n;
+          t.vert(r[v], y, -r[v + 1], rx * lx + ry * ly, ry * lx - rx * ly, 0, 0);
+        }
+      };
       /** One slope: a flat outline, its texture coordinates and the height of its corners; `share` as in rowOfLights, 0 for no windows; `side` where it faces, for houses whose windows were seen in a photo: b.panes, such as 'SW'. */
       const slopeFace = (i, flat, uv, yAt, share, side) => {
         const start = t.nv, row = share && (b.panes?.includes(side) ?? chance2(i) < lights) ? rowOfLights(uv, share) : null, u0 = row ? row[0] : 0;
@@ -750,7 +759,7 @@ export const extruder = {
       if (roof.wings && !roof.wings[0].whole) { // the lid under them, seen on bays that stand out from the roof
         t.setNormal(0, 1, 0);
         const start = t.nv;
-        for (let v = 0; v < outer.length; v += 2) t.vert(outer[v], yE, -outer[v + 1], outer[v] - x0, outer[v + 1] - y0n, 0, 0);
+        layFlat(outer, yE);
         t.faces(start, triangulate([outer]));
       }
       if (slopes) {
@@ -872,7 +881,7 @@ export const extruder = {
           if (roof.kind === 'inset' && !roof.joined && !look?.set && !look?.planted && !look?.skirt) decks++;
           t.setNormal(0, 1, 0);
           const start = t.nv;
-          for (const r of top) for (let v = 0; v < r.length; v += 2) t.vert(r[v], yT, -r[v + 1], r[v] - x0, r[v + 1] - y0n, 0, 0);
+          for (const r of top) layFlat(r, yT);
           t.faces(start, roof.tris || triangulate(top));
         }
       }
@@ -1084,7 +1093,7 @@ export const extruder = {
         if (last && !noPlant) plant += addPlant([lined], y1 - PARAPET, signedArea(lined), seed, j, undefined, true);
         t.setColor(top || deck ? cap.set(top ?? deck) : roofCol); t.setFac(top ? ROOF_METAL : roofStyle, seed, top ? 0 : planted, 0); t.setNormal(0, 1, 0);
         const start = t.nv;
-        for (let v = 0; v < lined.length; v += 2) t.vert(lined[v], y1 - PARAPET, -lined[v + 1], lined[v] - x0, lined[v + 1] - y0n, 0, 0);
+        layFlat(lined, y1 - PARAPET);
         t.faces(start, triangulate([lined]));
         return true;
       }
