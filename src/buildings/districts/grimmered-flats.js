@@ -1,6 +1,6 @@
 // The flats south of the works: the eastern half of Guldringen, 1965 to 1968, three storeys behind open galleries with winding stairs, and the long house south-east of it that winds round its yards,
 // with another round a yard of its own, their parking decks, sheds and the preschool: x -4520 to -4160, z 5300 to 5780 (pipeline/grimmered-flats.json, by far_houses.py in public/data/far-houses.json).
-// Outlines and eaves are the city's survey's, colours of the roofs and where the stairs stand its aerial photo's of 2025. Galleries, stairs and yellow boards at Guldringen: the city museum. What is a guess: docs/reference/grimmered.md.
+// Outlines and eaves are the city's survey's, colours of most roofs and where the stairs stand its aerial photo's of 2025. Galleries, stairs and yellow boards at Guldringen: the city museum. What is a guess: docs/reference/grimmered.md.
 import { INDUSTRY, LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { all, nameLooks, settleHouses } from './settle.js';
 
@@ -18,8 +18,8 @@ const plant = ([x, z, turn]) => {
   return { ring: [[-2.6, -1.9], [2.6, -1.9], [2.6, 1.9], [-2.6, 1.9]].flatMap(([u, v]) => [x + u * c - v * s, -z + u * s + v * c]), h: 11.6, wall: '#5d6468', gable: '#5d6468', blind: 1, cap: '#5d6468', noPlant: 1 };
 };
 /** The `floor` of these, and of the eastern deck, is set by hand in the list: the game's ground lies up to 4 m higher at their southern ends, where the city's survey has it level. Once it is right, `floor` and `exact` can go, and `floor` in FLATS_DECKS.
- * The houses that wind round their yards: hips at the ends too, and short balconies on all sides. */
-const court = (turn, felt, rooms) => ({ style: LAMELLA, walls: [CREAM], sober: 1, roof: 'gabled', hips: 1, pitch: 0.2, eaves: 0.45, felt, pasted: 1, lights: 0, stack: 0, turn, tower: rooms.map(plant), balcony: { cols: ['#eeede8'], every: 3, from: 1 } });
+ * The houses that wind round their yards: yellow brick on a pale foot and balconies with red fronts, as on a photo of the Freja school from the air; hips at the ends too. Where each balcony is, is a guess. */
+const court = (turn, rooms) => ({ style: LAMELLA, walls: ['#dcb063'], brick: 1, foot: [0.9, '#d6d1c4'], sober: 1, roof: 'gabled', hips: 1, pitch: 0.2, eaves: 0.45, tiles: 1, felt: '#75614f', lights: 0, stack: 0, turn, tower: rooms.map(plant), balcony: { cols: ['#ad5f4e'], every: 3, from: 1 } });
 
 const deck = (col, cap = CONCRETE) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: SHADE, walls: [SHADE], roof: 'flat', cap, board: 1.1, deck: [col], noPlant: 1, paved: 1, street: 1 });
 const deckHigh = deck('#a59f99', '#d9d7d0'), deckLow = deck('#a89a94');
@@ -33,8 +33,8 @@ const { LOOKS, named } = nameLooks('grimmeredFlats', [
   [-4392.1, 5434.2, gallery([back([-4387.6, -5422.1]), front([-4399.5, -5423.5], [0.084, 0.353, 0.627, 0.903]), front([-4390.0, -5468.2], [0.567]), back([-4379.6, -5474.1])], [[-4418.4, -5385.2], [-4368.8, -5460.5], [-4400.9, -5481.8], 5.35])],
   [-4475.4, 5488.9, gallery([back([-4478.4, -5484.4]), front([-4472.4, -5493.4], [0.754, 0.537, 0.231])])],
   [-4432.9, 5503.1, gallery([back([-4430.0, -5507.5]), front([-4435.9, -5498.6], [0.112, 0.605])])],
-  [-4355.4, 5602.4, court([[-4312.1, -5651.3], [-4279.0, -5701.6], [-4224.9, -5665.8], [-4271.0, -5595.8], [-4310.0, -5621.7], [-4333.3, -5586.4], [-4294.2, -5560.5], [-4331.9, -5503.3], [-4396.9, -5546.3], [-4367.7, -5590.7], [-4402.8, -5613.9], [-4431.9, -5569.4], [-4486.0, -5605.3], [-4444.5, -5668.4], 6.45], '#5f5a59', [[-4446.5, 5578.5, 33], [-4402.5, 5611.5, 33], [-4470.3, 5625.3, -57]])],
-  [-4383.2, 5720.5, court([[-4336.0, -5739.5], [-4379.0, -5767.9], [-4425.0, -5697.9], [-4382.0, -5669.6], 6.45], '#57534f', [[-4400, 5679.5, 33], [-4401, 5735, -57], [-4353.3, 5749.3, 33]])],
+  [-4355.4, 5602.4, court([[-4312.1, -5651.3], [-4279.0, -5701.6], [-4224.9, -5665.8], [-4271.0, -5595.8], [-4310.0, -5621.7], [-4333.3, -5586.4], [-4294.2, -5560.5], [-4331.9, -5503.3], [-4396.9, -5546.3], [-4367.7, -5590.7], [-4402.8, -5613.9], [-4431.9, -5569.4], [-4486.0, -5605.3], [-4444.5, -5668.4], 6.45], [[-4446.5, 5578.5, 33], [-4402.5, 5611.5, 33], [-4470.3, 5625.3, -57]])],
+  [-4383.2, 5720.5, court([[-4336.0, -5739.5], [-4379.0, -5767.9], [-4425.0, -5697.9], [-4382.0, -5669.6], 6.45], [[-4400, 5679.5, 33], [-4401, 5735, -57], [-4353.3, 5749.3, 33]])],
   ...all(deckHigh, [[-4349.6, 5421.4]]),
   ...all(deckLow, [[-4285.2, 5508.1], [-4207.4, 5610.9]]),
   ...all(bins, [[-4265.9, 5543.6], [-4399.9, 5358.9], [-4186.6, 5666.4]]),
