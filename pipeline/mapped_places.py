@@ -494,7 +494,7 @@ def bays(place, solid):
         lines = [deep / 2] if deep < 2 * DEEP + 3 else [DEEP / 2 + 0.2, deep - DEEP / 2 - 0.2] if deep < 27 else [DEEP / 2 + 0.2, DEEP * 2.5 + 6, DEEP * 3.5 + 6, *([deep - DEEP / 2 - 0.2] if deep > 33 else [])]
         for off in lines:
             spots = [box[0] + a * ((i + 0.5) * BAY + (long % BAY) / 2) + b * off for i in range(int(long // BAY))]
-            good = [park.buffer(0.3).contains(place_ := shapely.Polygon([p + a * i * 1.2 + b * j * DEEP / 2 for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])) and not place_.intersects(solid) and place_.intersection(ways).area < 1.5 for p in spots]
+            good = [park.buffer(0.3).intersection(place.area).contains(place_ := shapely.Polygon([p + a * i * 1.2 + b * j * DEEP / 2 for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])) and not place_.intersects(solid) and place_.intersection(ways).area < 1.5 for p in spots]
             start = None
             for i, fine in enumerate([*good, False]):
                 if fine and start is None:
