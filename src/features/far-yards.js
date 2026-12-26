@@ -1,4 +1,4 @@
-// Asphalt, bays and parked cars round the estates where the city's own streets have ended (REAL in ../core/beyond-edge.js) and lawn or wood was: src/yards/far-yards-plan.js in the east, far-yards-south.js in the south. Laid on the hills of outskirts.js once these are there.
+// Asphalt, bays and parked cars round the estates where the city's own streets have ended (REAL in ../core/beyond-edge.js) and lawn or wood was: src/yards/far-yards-plan.js in the east, far-yards-south.js in the south, rya-yards.js in the west. Laid on the hills of outskirts.js once these are there.
 import { flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
@@ -15,6 +15,7 @@ import { GRAVEL as BARRACKS_GRAVEL, KVIBERG_ROWS, WORKS_ROWS, WORKS_THINGS } fro
 import { PAVED as KORTEDALA_PAVED, SITE, GRAVEL as KORTEDALA_GRAVEL, ROWS as KORTEDALA_ROWS, SQUARE_DECK, TOWER_ROWS, YARDS as KORTEDALA_YARDS } from '../yards/kortedala-yards.js';
 import { BASIN, PATTERN, WALLS } from '../yards/kortedala-torg.js';
 import { ROW_LANES, ROW_TERRACES } from '../yards/kviberg-rows.js';
+import { RYA_YARDS } from '../yards/rya-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { GAMLESTADEN_GRAVEL, GAMLESTADEN_LINES, GAMLESTADEN_ROWS } from '../yards/gamlestaden-north-yards.js';
 import { KVIBERG_WEST_ROWS } from '../yards/kviberg-west-yards.js';
@@ -36,6 +37,7 @@ const PIECES = 3, FLAT = 0.02;   // of a line of 5 m, where the ground bends by 
 const CLEAR = 2.5;               // m beside a yard without a tree
 const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...KORTEDALA_YARDS, ...ROW_LANES], PAVED = [...KORTEDALA_PAVED, ...ROW_TERRACES], COURTS = [...EAST_COURTS, ...SOUTH_COURTS], PLAY = [...EAST_PLAY, ...FLATS_PLAY, ...HILL_PLAY, ...SCHOOL_PLAY, ...TYNNERED_PLAY], GRAVEL = [...BARRACKS_GRAVEL, ...KORTEDALA_GRAVEL, ...HILL_GRAVEL];
 COURTS.push(...HILLS_COURTS); PLAY.push(...HILLS_PLAY); // north of Brunnsbo
+YARDS.push(...RYA_YARDS); // in the west
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
 GRAVEL.push(...GAMLESTADEN_GRAVEL);
 

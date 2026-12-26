@@ -50,6 +50,7 @@ const BUILT = [
   [-4322, 1175, -3970, 1720], [-4250, 1060, -3970, 1175], // Rya, pipeline/rya.json and rya-harbour.js
   [-4745, 985, -4322, 1270], [-4322, 985, -4225, 1175], // its sewage works and the workshops beside them, rya-sewage.json and .js
   [-4800, 1270, -4322, 1860], // its power station, rya-works.json and .js
+  [-5398, 442, -5085, 600], [-5394, 600, -4910, 845], // its refinery, rya-refinery.json and .js
   [-4910, 465, -4500, 870], // its tank farm, rya-tanks.json and .js
   [-5005, 2500, -4500, 2950], [-4766, 2930, -4500, 3130], [-4500, 2510, -4340, 2600], // nya-varvet.json, nya-varvet-east.json
   [-4225, 700, -3973, 1060], // bracke-villas.json
@@ -79,7 +80,7 @@ const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74',
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables
 const REAL_STREETS = [...REAL, [-4180, 2785, -3970, 3034]]; // x0, z0, x1, z1, m: here roads.json has the real streets, see pipeline/beyond_edge_streets.py ... The last has no real trees and lawns yet
-const SURVEYED = ['Grimmered', 'West of Grimmered', 'Toltorp west', 'Toltorp under the rock', 'Toltorp far villas', 'Kyrkbyn', 'Bräcke, west of the outlines', 'North of Gulmårevägen', 'Gamlestaden, north of the outlines']; // districts of plot-edges.json with the real hedges: here none are made up
+const SURVEYED = ['Grimmered', 'West of Grimmered', 'Nya Varvet, western Hagen and Påvelund', 'Toltorp west', 'Toltorp under the rock', 'Toltorp far villas', 'Kyrkbyn', 'Bräcke, west of the outlines', 'North of Gulmårevägen', 'Gamlestaden, north of the outlines']; // districts of plot-edges.json with the real hedges: here none are made up
 const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
 const CLEAR = 1.2;                     // m between a trunk and a house
@@ -139,7 +140,7 @@ async function build(ctx, { add, pause: rest }) {
   await sowTrees(ctx, data, cellAt, out, beside, groundAt, kept, pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
-  ctx.farLineAt = await farLines(data, out, byHomes, pause);
+  [ctx.farLineAt, ctx.farLane] = await farLines(data, out, byHomes, pause);
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
   const edges = await ctx.load('plot-edges').catch(() => ({})); // without it the hedges stay as they are made up
@@ -348,18 +349,36 @@ function* mappedLines({ way, streets, unit, x0, z0 }) {
 const NEARBY = 210; // m beyond the map: as far as the trees of BY_MAP reach, and the allotments of the city, 160 m
 const GARDENS = [[0, -3450, 1003, -2712], [-3250, -3565, -2000, -3200], [-2000, -3450, -1500, -3000], [-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
 const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
-/** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them.
- * homes: also near the real houses farther out, for the trees there. */
+/** Gives two functions. Does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them.
+ * homes: also near the real houses farther out, for the trees there. And which street or path is it whose edge is nearest to this spot, there too, up to 7 m from its middle? As ctx.nearestRoad(), or null. */
 async function farLines(data, out, byHomes, pause) {
-  const spots = new Table(8, 3), near = ([x, z], homes) => { const d = out(x, z); return d > 0 && (d < NEARBY || byGardens(x, z) || (homes && byHomes(x, z))); };
+  const lanes = new Table(8, 5), green = new Table(8, 3); // x, z, half the width, and of a lane its direction
+  const near = ([x, z], homes) => { const d = out(x, z); return d > 0 && (d < NEARBY || byGardens(x, z) || (homes && byHomes(x, z))); };
   for (const [s, kind, mapped] of mappedLines(data)) {
     if (s % 200 === 199) await pause();
     if (!mapped.some(([x, z]) => out(x, z) < 3 * NEARBY || byGardens(x, z)) && !dense(mapped, HOMES).some(([x, z]) => byHomes(x, z))) continue; // points of a straight road can be far apart
     const always = kind === HEDGE || kind === BED || kind < HIGHWAYS; // of the others none is drawn between the real streets, but for a few ramps and bridges
-    for (const p of dense(mapped, 1)) if (near(p, true) && (always || !inRealStreets(...p))) spots.add(...p, data.widths[kind] / 2 + 0.8);
+    const half = data.widths[kind] / 2, points = dense(mapped, 1);
+    for (const [i, p] of points.entries()) {
+      if (!near(p, true) || (!always && inRealStreets(...p))) continue;
+      if (kind >= HEDGE) { green.add(...p, half); continue; }
+      const [ax, az] = points[Math.max(i - 1, 0)], [bx, bz] = points[Math.min(i + 1, points.length - 1)], l = Math.hypot(bx - ax, bz - az) || 1;
+      lanes.add(...p, half, (bx - ax) / l, (bz - az) / l);
+    }
   }
-  const { data: d } = spots;
-  return (x, z, homes = false) => near([x, z], homes) && spots.near(x, z, 7).some((o) => Math.hypot(d[o] - x, d[o + 1] - z) < d[o + 2]);
+  return [
+    (x, z, homes = false) => near([x, z], homes) && [lanes, green].some((t) => t.near(x, z, 7).some((o) => Math.hypot(t.data[o] - x, t.data[o + 1] - z) < t.data[o + 2] + 0.8)),
+    (x, z) => {
+      if (!near([x, z], true)) return null;
+      const d = lanes.data;
+      let best = null;
+      for (const o of lanes.near(x, z, 7)) {
+        const along = (x - d[o]) * d[o + 3] + (z - d[o + 1]) * d[o + 4], m = Math.max(-0.5, Math.min(0.5, along)); // the points are a metre apart
+        const px = d[o] + d[o + 3] * m, pz = d[o + 1] + d[o + 4] * m, dist = Math.hypot(x - px, z - pz), width = 2 * d[o + 2];
+        if (dist < 7 && (!best || dist - width / 2 < best.dist - best.seg.width / 2)) best = { x: px, z: pz, dist, dir: Math.atan2(d[o + 3], d[o + 4]), seg: { width } };
+      }
+      return best;
+    }];
 }
 
 const HOMES = 32; // m, the side of the squares below
