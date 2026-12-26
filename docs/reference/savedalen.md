@@ -50,4 +50,4 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 - **By shadows**: eaves of the villas, with the spread given above.
 - **By the lean of the walls in the photo**: the towers, 11.5 m beside neighbours of 25 m, the link between them 8.5 m.
 - **Guesses**: 6 m for the home for the old and the slabs, 4.6 m for the rows; walls, windows, doors.
-- The large new house with a flat roof at (5804.6, -1744) stands about 8 m too far west in the game, at (5797, -1745).
+- The house at (5804, -1744) is new: the map still has the one that stood there before. Drawn off the photo.
