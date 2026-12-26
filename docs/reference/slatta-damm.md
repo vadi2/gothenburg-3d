@@ -96,7 +96,7 @@ Outlines from Overture Maps, heights and slopes from the corners of the roofs in
 | **-1528,-2848** to -1540,-2754; -1521,-2869, -1506,-2712, -1518,-2733, -1539,-2732, -1576,-2720; -1589,-2861, -1598,-2842 | Houses of two floors, 16 by 10 m, roofs of 3 degrees; the last two 7 degrees, low towards the garden. Hedges divide the gardens behind the five in the middle in two, so two homes each | Made |
 | **-1603,-2820**, -1566,-2810, -1613,-2794, -1571,-2784 | Four square houses round the crossing, two floors, 5 degrees, each pair falling away from the street between them | Made; that they hold flats, and their balconies, are a guess |
 | **-1502,-2866** to -1479,-2724 | Row along the main road: eight houses of three floors, 10 degrees, low towards the road, with links of two floors; blue strips on the garden side | Made; the blue is drawn as the fronts of balconies |
-| Between them | 26 garages, most joined to the house | Made; which way their gates face is seen by the drives and cars |
+| Between them | 26 garages, most joined to the house | Made; which way their gates face is seen by the drives and cars; how a gate looks is a guess |
 | Three shared gardens | Gravel paths, growing beds, two pits of sand, a dry stream of gravel between lawns, cold frames, beds under dark nets; copper-brown (beech) hedges round nearly every garden | Made; hedges and walls from the survey. What grows is not known |
 | **-1872,-2747** | House of 97 m in two parts along the wood, orange tiles, hipped at both ends, pale chimneys west of the ridge; two low stores north of it | Made; walls and balconies are a guess |
 | **-1392,-2838** | Large flat-roofed workplace across the main road, dark felt, six fields of solar panels, car parks on two sides | Made, all as high as its middle; brick is a guess |
@@ -131,6 +131,16 @@ x -2000 to -1000, z -3450 to -3000: 165 houses in place of boxes (`pipeline/beyo
 - **Villas** on the rock: walls by the game's own rule. For 18 houses the shape of the roof is read off the photo (`tuvevagen-villas.js`). The red villa on the wooded hill at -1275,-3086 has a turret, which is not built.
 - **The photo leans both ways here:** up to z about -3280 roofs lie north of their walls (3 m at a height of 5 to 10 m), beyond that south of them (3 m at 10 m). The fourth value in `HALLS` puts that right.
 - **Guessed:** walls other than the southern ones, doors, gates and windows.
+
+## The villas on the hill in Tuve
+x -3250 to -2000, z -3565 to -3200: 191 houses in place of boxes (`pipeline/beyond_edge.py`, strip `tuvevillas`): villas and their garages, sheds and porches. The height grid of the city ends at z -3568: a house beyond that stands on the wrong ground if it is in `buildings.json`, so what comes farther north belongs in `far-houses.json`.
+
+- **Outlines:** Overture Maps has the villas as plain rectangles that lie 1 to 6 m beside the real ones. They stand on the roof edges of the city's survey now, bays and steps included; some 45 garages, sheds and lower parts that Overture lacks come from there too (`from_survey()`).
+  Outlines of garages that fit stayed Overture's.
+- **Heights:** measured for 180. Sheds and garages count from 1 m up (1.8 m in the rest of the city): many here are dug into the slope. The other 11 are lower still or have no survey: they get 2.5 m. The garage at -3000,-3268 was 7.5 m high in the map; it gets the 2.7 m of the game's other garages, which puts its edge some 3 to 4 m above the lowest corner of its ground, where the survey has 3.6 m.
+- **Roofs:** shapes and colours off the aerial photo of 2025. Hip or gable is plain to see where one slope lies in the shade; for some 15 dark felt roofs it is a guess, and how steep they are is a guess for all.
+- **Left out, though the maps have them:** a lawn on a high wall at -3207,-3429, terraces and glass over them at -3239,-3319, -3074,-3274, -2941,-3299 and -2976,-3348, a covered pool at -3030,-3530 and a stack of wood at -3192,-3202.
+- **Guessed:** all walls, doors and windows.
 
 ## The works in the east, two slabs, the pre-school and the filling station
 Off the city's aerial photo of 2025, in `src/buildings/districts/slatta-damm-works.js` and `src/yards/slatta-damm-play.js`:
