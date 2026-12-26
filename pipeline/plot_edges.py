@@ -137,6 +137,7 @@ SMALL = 250  # m2: a house without a kind on the map that is smaller is taken fo
 LIVED_IN = {"residential", "garden", "kindergarten", "allotments", "park"}
 LOOSE, LOOSE_STEEL, JOINED = 5, 10, 0.8  # m: a shorter fence, or one of steel, that comes no nearer than that to a house, a wall, a hedge or another fence is left out (INNER)
 GARDEN = 15  # m from a villa in the inner city: its fence may be one of pickets, and so may those of allotments; every other one is an iron railing
+BY_RAILS = 6  # m from the middle of a track beyond the map: a fence that near is one of steel (CLEARED)
 PLOT = 25  # m from a villa: further off a fence is one of steel along a track or a sports ground, not one of a garden
 
 
@@ -301,6 +302,10 @@ def district(raw, out, name, land, houses, survey, next_door):
         if setting == INNER:
             data[kind] = cut(data[kind], (land - near_homes) | others[kind == "fence"], False)
     data["steel"], data["railing"], data["blocks"] = [], [], []
+    if setting == CLEARED:  # along the tracks of the Saltholmen line, which roads.json doesn't have, no garden's pickets
+        beyond = json.loads((out / "beyond-rails.json").read_text())["tracks"]
+        rails = shapely.union_all([g.buffer(BY_RAILS) for t in beyond if (g := shapely.LineString(np.reshape(t["p"], (-1, 2)) / 10)).dwithin(land, BY_RAILS)])
+        data["steel"], data["fence"] = cut(data["fence"], rails, True), cut(data["fence"], rails, False)
     if setting == ALL:
         homes = shapely.union_all([gardens, *(g.buffer(PLOT) for c, g in near if c in (None, "residential") and g.area < SMALL)])
         data["steel"] = [g for g in data["fence"] if g.disjoint(homes)]
