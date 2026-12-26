@@ -1,0 +1,20 @@
+// Which photographed ground lies on the courts, playgrounds and paths of features/far-yards.js. Their lists say only a colour, so it is read off that; a photo is 1 on average and leaves the colour as it is.
+export const COURT_PHOTOS = ['asphalt-worn', 'gravel', 'soil', 'lawn', 'concrete-slabs'];
+const HARD = 0, GRIT = 1, SOIL = 2, GRASS = 3, SLABS = 4; // HARD: asphalt, rubber and paint. GRIT: sand and gravel; `soil` is too coarse for sand, it looks like wood chips
+
+// Colours that the rule below gets wrong, by what the lists call them.
+const KNOWN = {
+  '#7d7972': GRIT, '#8f7568': GRIT, '#9b8d80': GRIT, '#978a78': GRIT,
+  '#a08a63': SOIL, '#8a705a': SOIL, '#5c4a3b': SOIL, '#5f5a3c': SOIL, // wood chips, trodden earth, beds
+  '#41664a': GRASS, '#5a5644': GRASS, // the artificial turf of the padel cages, weeds
+  '#b9a066': HARD, // yellow rubber
+  '#77736b': SLABS, '#77736d': SLABS, '#a59c8a': SLABS, '#a59f94': SLABS, '#b3aa9a': SLABS, '#8d8790': SLABS, '#a4897f': SLABS, '#9c877a': SLABS,
+};
+
+/** The place in COURT_PHOTOS of what has this colour ('#rrggbb'). */
+export function courtPhoto(colour) {
+  if (colour in KNOWN) return KNOWN[colour];
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
+  if (g > r && g > b) return g < 128 && g - b > 33 ? GRASS : HARD; // rubber is paler, or bluer
+  return r - b > 39 && r - g < 40 ? GRIT : HARD; // red and pink are rubber or paint
+}

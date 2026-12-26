@@ -30,6 +30,7 @@ import { BAYS } from '../yards/hospital-ways.js';
 import { UTBY_ROWS } from '../yards/utby-yards.js';
 import { SORTS, build } from '../yards/play-models.js';
 import { streetMaterial } from './outskirts.js';
+import { COURT_PHOTOS, courtPhoto } from '../yards/court-photos.js';
 import { far } from '../yards/far.js';
 
 const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
@@ -65,10 +66,11 @@ export default {
     ctx.farPaved = (x, z) => [[0, 0], [CLEAR, 0], [-CLEAR, 0], [0, CLEAR], [0, -CLEAR]].some(([a, b]) => on(x + a, z + b));
     const boards = boardLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true }));
     const gravel = ctx.materials.cover(new ctx.THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'gravel');
+    const courts = [courtMaterial(ctx, 1), courtMaterial(ctx, 2)]; // the second for what lies on the first
     ctx.later('far-yards', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
       if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
-      await add(draw(ctx, boards, gravel, await farCemeteries(ctx)));
+      await add(draw(ctx, boards, gravel, courts, await farCemeteries(ctx)));
       ctx.stats.farYards = YARDS.length;
     }, { standard: true });
     let housed = false; // the houses under the decks have come
@@ -125,17 +127,19 @@ export default {
 };
 
 /** The yards in the asphalt of the streets there, and the courts in their colours. */
-function draw(ctx, boards, gravel, cemeteries) {
+function draw(ctx, boards, gravel, courts, cemeteries) {
   const { THREE } = ctx, group = new THREE.Group(), high = ctx.terrain.drawnAt;
   group.name = 'far-yards';
   const lay = (name, flats, lift, material, attribute) => {
     const pos = [], own = [];
-    for (const [rings, value] of flats) for (const [x, , z] of cut(triangulateRings(rings, 0))) { pos.push(x, high(x, z) + lift, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); }
+    const photo = [];
+    for (const [rings, value, kind = 0] of flats) for (const [x, , z] of cut(triangulateRings(rings, 0))) { pos.push(x, high(x, z) + lift, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); photo.push(kind); }
     const g = new THREE.BufferGeometry(), nor = new Float32Array(pos.length);
     for (let i = 1; i < nor.length; i += 3) nor[i] = 1;
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute(attribute, new THREE.Float32BufferAttribute(own, 3));
+    if (courts.includes(material)) g.setAttribute('photo', new THREE.Uint8BufferAttribute(photo, 1));
     g.computeBoundingSphere();
     const mesh = new THREE.Mesh(g, material);
     mesh.name = name;
@@ -146,11 +150,11 @@ function draw(ctx, boards, gravel, cemeteries) {
   const paths = (loose) => cemeteries.filter(({ gravel: g }) => g === loose).flatMap((c) => c.paths);
   const over = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }; // the streets have twice as much
   lay('far-yards-asphalt', [...YARDS.map((rings) => rings.map(flat)), ...paths(0)].map((rings) => [rings, [0, 0, 0]]), LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
-  lay('far-yards-courts', COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray()]), COURT, new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'color');
+  lay('far-yards-courts', COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), COURT, courts[0], 'color');
   lay('far-yards-paving', PAVED.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color');
   const stone = new THREE.Color('#8c796d').toArray(), worn = (x, z) => stone.map((c) => c * (1 + 0.09 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) + 0.07 * Math.sin(z * 0.17 + x * 0.05))); // driven paler here and there
   lay('far-yards-gravel', [...[...GRAVEL.map((rings) => rings.map(flat)), ...paths(1)].map((rings) => [rings, worn]), [[flat(SITE[1])], new THREE.Color(SITE[0]).toArray()]], COURT, gravel, 'color');
-  lay('far-yards-rings', [...RINGS.flatMap(([colour, ...band]) => sectors(...band).map((ring) => [colour, ring])), ...GROUND_LINES].map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray()]), COURT + 0.02, new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 'color');
+  lay('far-yards-rings', [...RINGS.flatMap(([colour, ...band]) => sectors(...band).map((ring) => [colour, ring])), ...GROUND_LINES].map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), COURT + 0.02, courts[1], 'color');
   for (const [i, layer] of PATTERN.entries()) {
     const plain = new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2 - i, polygonOffsetUnits: -4 - 2 * i });
     lay(`far-yards-pattern-${i}`, layer.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT + 0.015 * (i + 1), i < 3 ? ctx.materials.cover(plain, 'granite-slabs') : plain, 'color'); // the last: what grows
@@ -167,6 +171,34 @@ function draw(ctx, boards, gravel, cemeteries) {
     ctx.addCollider(Float64Array.from({ length: 24 }, (_, i) => (i % 2 ? z + r * Math.cos((i >> 1) * Math.PI / 6) : x + r * Math.sin((i >> 1) * Math.PI / 6))), 'landmark');
   }
   return group;
+}
+
+/** The courts: each corner's colour, and over it the photo that its attribute `photo` names, a place in COURT_PHOTOS. */
+function courtMaterial(ctx, above) {
+  const skin = ctx.materials.use(COURT_PHOTOS, { pick: 'court' });
+  const material = new ctx.THREE.MeshLambertMaterial({ name: 'far-yards-courts', vertexColors: true, polygonOffset: true, polygonOffsetFactor: -above, polygonOffsetUnits: -2 * above });
+  material.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, skin.uniforms);
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float photo;\nvarying vec2 vPlace; flat varying float vPhoto;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPlace = position.xz; vPhoto = photo;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec2 vPlace; flat varying float vPhoto;\n${skin.glsl}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      Photo skin = PHOTO_NONE;
+      {
+        vec2 px = dFdx(vPlace), py = dFdy(vPlace);
+        diffuseColor.rgb *= 1.0 + 0.06 * sin(vPlace.x * 0.13 + 2.0 * sin(vPlace.y * 0.071)) * sin(vPlace.y * 0.11 + 2.0 * sin(vPlace.x * 0.053)); // slow changes of tone, as on the pitches: pitches.js
+        if (photoOn > 0.0 && max(dot(px, px), dot(py, py)) < 0.12) {
+          skin = courtPick(int(vPhoto + 0.5), vPlace, px, py);
+          diffuseColor.rgb *= mix(vec3(1.0), skin.tint, photoOn);
+          skin.tilt *= photoOn; skin.occlusion = mix(1.0, skin.occlusion, photoOn);
+        }
+      }`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = photoBend(normal, mat3(viewMatrix) * vec3(1.0, 0.0, 0.0), mat3(viewMatrix) * vec3(0.0, 0.0, 1.0), skin.tilt);')
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= skin.occlusion;');
+  };
+  return material;
 }
 
 /** A band round (x, z) from radius r to R in pieces of about 20 degrees. */
