@@ -27,6 +27,10 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 
 24 outlines have no house in the photo of 2025: lawns, playgrounds, a school's pitches, car parks (`GONE`). Three parking decks would have come out 13 m high from their size (`LOW`).
 
+## Hedges, fences and walls
+
+Since T28's round 39 those between the districts' outlines (x -4500 to -2600, z -3200 to 450) are from the city's survey, as inside them: `BEYOND` in `pipeline/outlines.py`. Laid over the aerial photo of 2025 the hedges fit at (-3465,-2885).
+
 ## Not known
 
 - One big house stands across the western border, (-4519,-2343); it is still six boxes (`ACROSS` in `src/features/outskirts.js`).
