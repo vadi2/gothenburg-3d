@@ -195,8 +195,9 @@ const ROOFS = [
     stack(0.5, 0.5, 0.6, [-13, -5.4, -10, -5.4, -7, -5.4, -4, -5.4, -1, -5.4, 2, -5.4, 5, -5.4, 11, -5.4, 17, -5.4], GREY),
   ] }],
   [967, 2486, { hipped: 1, felt: FROST, tops: [...cells([-8, -3.7, -3.9, -0.5], [-3.4, 1.3, -3.9, -0.5], [2.7, 7.2, -3.9, -0.5]), stack(0.5, 0.5, 0.6, [-6.6, 1.5, -4.2, 1.5, -1, 1.5, 2, 1.5, 4.5, 1.5, 6.8, 1.5], GREY)] }],
-  // The pool hall of the villa beside them, newer than the survey: white felt, a light of pale glass.
-  [917.2, 2500.1, { flat: 1, tops: [pane(7.6, 4.2, [1.6, 0.9], '#a9cfd0')] }],
+  // The villa beside them and its garage.
+  [925.4, 2510.6, { tops: cells([-6.2, 6, -4.4, -0.6]) }],
+  [912.7, 2510.3, { flat: 1, tops: cells([-2.7, 2.7, -2, 2]) }],
   // Brown tiles to the street, solar cells from end to end to the court.
   [1549, 2763, { tops: [
     ...cells([-28.2, -14.4, -5.5, -0.8], [-13.8, -0.4, -5.5, -0.8], [0.2, 13.8, -5.5, -0.8], [14.4, 28, -5.5, -0.8]), stack(0.8, 1, 1.2, [-17.6, 0.2, -3.1, 0.4, -2, 0.2, 18, 0.2], WHITE), stack(0.7, 0.7, 0.8, [-20, 4.1, -8.3, 4.1, 7.9, 4.1, 19.6, 4.1], WHITE),
