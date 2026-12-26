@@ -2,7 +2,7 @@
 // measures pace, hills, wall contact and the chase camera. Build first (npm run build).
 // Usage: node tests/ride-feel.mjs [--part=1/2]
 // --part=1/2 is the bike and the camera on the open road, --part=2/2 street furniture, gateways and landings; run-all.mjs runs both.
-// run-all: 117 s, 3.4 GB
+// run-all: 90 s, 3.4 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { drawing, gameReady, startUndrawn } from './lib/frames.mjs';
@@ -442,26 +442,36 @@ try {
       return res;
     });
     // Nothing of a gateway comes out through the roof above it, also where the ground rises under the house. Seen from above, in houses of up to 10 m.
+    // Each triangle looks which places lie below or above it: a ray from each place through all houses took 100 s.
     const roofs = await street.evaluate(() => {
-      const { ctx } = window.__game, { THREE } = ctx, ray = new THREE.Raycaster(), from = new THREE.Vector3(), down = new THREE.Vector3(0, -1, 0);
-      const res = { seen: 0, out: [] }, { mesh, byBuilding } = ctx.passages, side = mesh.material.side;
-      const top = (o) => ray.intersectObject(o, true)[0]?.point.y;
-      mesh.material.side = THREE.DoubleSide; // its ceilings are drawn from below only
-      const hidden = []; // what is out of sight of the last ride is on no layer, and no ray would meet it
-      for (const part of [ctx.buildings.group, mesh]) part.traverse((o) => { if (!o.layers.mask) { hidden.push(o); o.layers.set(0); } });
+      const { ctx } = window.__game, { THREE } = ctx, { mesh, byBuilding } = ctx.passages, CELL = 8, places = [], cells = new Map(), key = (i, j) => `${i},${j}`;
       for (const [b, { runs }] of byBuilding) {
         if (b.h > 100) continue;
         for (const { p } of runs) for (let i = 0; i + 3 < p.length; i += 2) for (const s of [0.1, 0.5, 0.9]) {
-          const x = p[i] + (p[i + 2] - p[i]) * s, z = p[i + 1] + (p[i + 3] - p[i + 1]) * s;
-          ray.set(from.set(x, 300, z), down);
-          const roof = top(ctx.buildings.group), gate = roof !== undefined && top(mesh);
-          if (!gate) continue;
-          res.seen++;
-          if (gate > Math.max(roof, ctx.heightAt(x, z) + 0.3) + 0.05) res.out.push(`${Math.round(x)},${Math.round(z)}: ${(gate - roof).toFixed(1)} m`);
+          const q = { x: p[i] + (p[i + 2] - p[i]) * s, z: p[i + 1] + (p[i + 3] - p[i + 1]) * s, roof: -Infinity, gate: -Infinity }, k = key(Math.floor(q.x / CELL), Math.floor(q.z / CELL));
+          places.push(q); (cells.get(k) ?? cells.set(k, []).get(k)).push(q);
         }
       }
-      mesh.material.side = side; for (const o of hidden) o.layers.mask = 0;
-      return res;
+      const T = [0, 1, 2].map(() => new THREE.Vector3()), [A, B, C] = T;
+      const highest = (o, what, below) => { // below: also what is drawn from below only, as the ceilings of the gateways
+        if (o.name === 'passage-floors') return; // would hide that a ceiling is missing
+        for (const child of o.children) highest(child, what, below);
+        if (!o.isMesh || o.isInstancedMesh) return; // no balconies: each stands where its own matrix says
+        const { position: P } = o.geometry.attributes, I = o.geometry.index, both = below || o.material.side === THREE.DoubleSide;
+        for (let i = 0; i + 2 < (I ?? P).count; i += 3) {
+          T.forEach((v, k) => v.fromBufferAttribute(P, I ? I.getX(i + k) : i + k).applyMatrix4(o.matrixWorld));
+          const area = (B.z - A.z) * (C.x - A.x) - (B.x - A.x) * (C.z - A.z); // above 0: seen from above
+          if (!area || area < 0 && !both) continue;
+          const [x0, x1, z0, z1] = [Math.min(A.x, B.x, C.x), Math.max(A.x, B.x, C.x), Math.min(A.z, B.z, C.z), Math.max(A.z, B.z, C.z)].map((v) => Math.floor(v / CELL));
+          for (let cx = x0; cx <= x1; cx++) for (let cz = z0; cz <= z1; cz++) for (const q of cells.get(key(cx, cz)) ?? []) {
+            const v = ((q.z - A.z) * (C.x - A.x) - (q.x - A.x) * (C.z - A.z)) / area, w = ((B.z - A.z) * (q.x - A.x) - (B.x - A.x) * (q.z - A.z)) / area;
+            if (v >= 0 && w >= 0 && v + w <= 1) q[what] = Math.max(q[what], A.y + (B.y - A.y) * v + (C.y - A.y) * w);
+          }
+        }
+      };
+      highest(ctx.buildings.group, 'roof'); highest(mesh, 'gate', true);
+      const both = places.filter((q) => q.roof > -Infinity && q.gate > -Infinity);
+      return { seen: both.length, out: both.filter((q) => q.gate > Math.max(q.roof, ctx.heightAt(q.x, q.z) + 0.3) + 0.05).map((q) => `${Math.round(q.x)},${Math.round(q.z)}: ${(q.gate - q.roof).toFixed(1)} m`) };
     });
     // Standing with a wall right behind: the camera finds a place from which the rider is in the picture.
     const backed = await street.evaluate(() => {
@@ -655,7 +665,7 @@ try {
     check('streets go through houses, hand-built ones too', through.runs > 500 && through.carved >= 10 && !solid.length && !through.walled.length,
       `${through.runs} streets, ${through.carved} through hand-built houses; shut: ${solid.join('; ') || 'none'}; a wall across: ${through.walled.join('; ') || 'none'}`);
     check('no way through the wall of a modelled hall without an opening', through.closed);
-    check('no gateway comes out through a roof', roofs.seen > 1000 && roofs.out.length === 0, `${roofs.out.length} of ${roofs.seen} places: ${roofs.out.slice(0, 5).join(', ')}`);
+    check('no gateway comes out through a roof', roofs.seen > 2000 && roofs.out.length === 0, `${roofs.out.length} of ${roofs.seen} places: ${roofs.out.slice(0, 5).join(', ')}`);
     check('no landing through the house over a gateway', gateways.through <= gateways.landings * 0.04, `${gateways.through} of ${gateways.landings}`);
     check('landings clear the roofs', shots.n > 90 && shots.through <= shots.n * 0.04, `${shots.through} of ${shots.n} went through a building`);
     check('landings face the open street', facing.wall <= facing.n * 0.01, `${facing.wall} of ${facing.n} face a wall with the way behind free`);
