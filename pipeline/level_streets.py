@@ -324,18 +324,19 @@ def crags(head, ground, data, raw, right):
     much = ndi.gaussian_filter(ndi.grey_dilation(much, footprint=np.hypot(*np.mgrid[-3:4, -3:4]) <= 3.2), 1.0) * inner
     court = courts(X, Y)
     much = np.maximum(much, court * known)
-    grid, houses, tilted, plots = z - off, *(Image.new("1", X.shape[::-1]) for _ in range(3))
+    grid, houses, tilted, plots, tall = z - off, *(Image.new("1", X.shape[::-1]) for _ in range(4))
     sheds = []
     for b in json.loads((data / "buildings.json").read_text())["buildings"]:
         q = np.reshape(b["r"][0], (-1, 2)) / 10
         q = np.stack([(q[:, 0] - X[0, 0]) / fine, (Y[0, 0] - q[:, 1]) / fine], axis=1)
         real, was, wrong = (ndi.map_coordinates(a, q.T[::-1], order=1, mode="nearest") for a in (z, grid, off))
-        for image, drawn in ((houses, True), (tilted, np.ptp(real) > np.ptp(was) + 1), (plots, np.abs(wrong).max() > PLOT)):
+        for image, drawn in ((houses, True), (tilted, np.ptp(real) > np.ptp(was) + 1), (plots, np.abs(wrong).max() > PLOT), (tall, b["h"] / 10 >= SHED[0])):
             if drawn: ImageDraw.Draw(image).polygon([tuple(a) for a in q], fill=1, outline=1)
         if b["h"] / 10 < SHED[0]: sheds.append((real.min() + SHED[1] * b["h"] / 10, [tuple(a) for a in q]))
     top = Image.new("F", X.shape[::-1], 1e4)  # how high the ground may lie at low houses; where two meet, the lower counts
     for up, q in sorted(sheds, reverse=True): ImageDraw.Draw(top).polygon(q, fill=up, outline=up)
-    top = np.maximum(ndi.minimum_filter(np.array(top), 3), z - DUG)
+    top, beside = np.array(top), ndi.maximum_filter(np.array(tall), 3)  # the corners of a taller house next to one keep their height, or it would sink
+    top = np.maximum(np.where(beside, top, ndi.minimum_filter(top, 3)), z - DUG)
     covers = known & (np.maximum(z, grid) > top + 0.1)
     off = np.where(covers, np.minimum(z, top) - grid, off)
     far = ndi.gaussian_filter(np.abs(off), 0.8)
