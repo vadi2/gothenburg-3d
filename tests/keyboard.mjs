@@ -4,6 +4,7 @@
 // run-all: 15 s
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { gameReady } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -20,8 +21,8 @@ let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 try {
   const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
-  await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0&t=19.25&only=roads,audio,minimap`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+  await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0&t=19.25&only=roads,audio,minimap`, { waitUntil: 'commit' });
+  await gameReady(page);
   // Sends a key to whatever has focus; true if the game kept it from the browser.
   const taken = (code, key, mods = {}, times = 1) => page.evaluate(([c, k, m, n]) => {
     const opts = { code: c, key: k, bubbles: true, cancelable: true, ...m };

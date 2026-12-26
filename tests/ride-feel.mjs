@@ -5,7 +5,7 @@
 // run-all: 117 s, 3.4 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { drawing, startUndrawn } from './lib/frames.mjs';
+import { drawing, gameReady, startUndrawn } from './lib/frames.mjs';
 import { readFileSync } from 'node:fs';
 import { findPassages } from '../src/core/passage-search.js';
 import { flatToXZArray } from '../src/core/geo.js';
@@ -32,8 +32,8 @@ try {
     page = await browser.newPage({ viewport: { width: 320, height: 180 } });
     page.on('pageerror', (e) => errors.push(String(e)));
     await startUndrawn(page);
-    await page.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,trees,posts`);
-    await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+    await page.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,trees,posts`, { waitUntil: 'commit' });
+    await gameReady(page);
     // Landing hands the camera from main.js to the bike: the view must not jump. Uses the real game loop.
     handover = await page.evaluate(() => new Promise((done) => {
       const { ctx } = window.__game, cam = ctx.camera, prev = { p: cam.position.clone(), q: cam.quaternion.clone() };
@@ -54,8 +54,8 @@ try {
     const town = await browser.newPage({ viewport: { width: 320, height: 180 } });
     town.on('pageerror', (e) => errors.push(String(e)));
     await startUndrawn(town);
-    await town.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,passages,landmarks-buildings,landmarks-city,landmarks-river`);
-    await town.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+    await town.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,passages,landmarks-buildings,landmarks-city,landmarks-river`, { waitUntil: 'commit' });
+    await gameReady(town);
     const res = await town.evaluate((runs) => {
       const { ctx } = window.__game, { THREE } = ctx, models = ctx.scene.getObjectByName('landmarks-buildings');
       models.updateMatrixWorld(true);
@@ -87,7 +87,7 @@ try {
     const street = await browser.newPage({ viewport: { width: 320, height: 180 } });
     street.on('pageerror', (e) => errors.push(String(e)));
     await startUndrawn(street); // the lists of posts arrive one per frame, and nobody looks at those frames
-    await street.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,bridges,passages,canopies,posts,furniture,street-details,catenary,bike-share`);
+    await street.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,bridges,passages,canopies,posts,furniture,street-details,catenary,bike-share`, { waitUntil: 'commit' });
     const KINDS = ['lamp', 'bench', 'bin', 'postbox', 'bollard', 'rack', 'bike', 'sign', 'signal', 'stop', 'shelter', 'mast', 'dock'];
     await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 180_000 }).catch(async (e) => {
       const state = street.evaluate(() => JSON.stringify({ ready: window.__game?.ready, errors: window.__game?.errors, loading: document.getElementById('loading-msg')?.textContent, posts: window.__game?.ctx.stats.postsMs, timings: window.__game?.ctx.timings }));

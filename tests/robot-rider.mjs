@@ -473,7 +473,7 @@ try {
     page.on('pageerror', (e) => pageErrors.add(String(e)));
     page.setDefaultTimeout(180_000);
     await page.addInitScript(hookGame);
-    await page.goto(url);
+    await page.goto(url, { waitUntil: 'commit' });
     await page.waitForFunction(() => window.__game?.ready);
     for (const e of await page.evaluate(() => window.__game.errors)) pageErrors.add(e);
     await page.evaluate(setupRobot);

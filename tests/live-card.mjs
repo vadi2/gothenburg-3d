@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { today } from '../public/updates/feed.js';
-import { paceFrames, startUndrawn } from './lib/frames.mjs';
+import { gameReady, paceFrames, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -84,7 +84,7 @@ async function visit({ published = true, closed = [pull(5, EVIL, 30)], status = 
     let real = window.fetch;
     Object.defineProperty(window, 'fetch', { get: () => { const now = real; return (...a) => { if (/github|updates\.json/.test(a[0]?.url ?? a[0])) window.__counted++; return now(...a); }; }, set: (f) => { real = f; } });
   });
-  const load = async () => { await page.goto(`http://localhost:${PORT}/?t=19.25&only=${only}`); await page.waitForFunction(() => window.__game?.ready, null, { timeout: 200_000 }); };
+  const load = async () => { await page.goto(`http://localhost:${PORT}/?t=19.25&only=${only}`, { waitUntil: 'commit' }); await gameReady(page); };
   await load();
   return { page, asked, errors, answers, load };
 }

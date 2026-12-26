@@ -2,7 +2,7 @@
 // Needs a build. Nothing is drawn, so frames are quick. Usage: node tests/audio-ride.mjs
 // run-all: 103 s
 import { createRequire } from 'node:module';
-import { drawing } from './lib/frames.mjs';
+import { drawing, gameReady } from './lib/frames.mjs';
 import { execSync } from 'node:child_process';
 import { preview } from 'vite';
 
@@ -20,8 +20,8 @@ async function open(context) {
   const page = await context.newPage();
   page.on('pageerror', (e) => check(false, 'page error', String(e)));
   page.on('console', (m) => m.type() === 'error' && check(false, 'console error', m.text()));
-  await page.goto(url);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+  await page.goto(url, { waitUntil: 'commit' });
+  await gameReady(page);
   await drawing(page, false); // sound follows the game loop; slow frames would only upset the timing
   return page;
 }
