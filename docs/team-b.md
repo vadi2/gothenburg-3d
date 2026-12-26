@@ -64,6 +64,7 @@ Never touch a branch or pull request of Team A (T01 to T50, T101 and up): no com
 - **City data:** end scripts that change a layer with `pack.write_layer`. On a conflict there: `git merge origin/main`, then `python3 -I pipeline/merge_layers.py`.
 - **Map servers:** many sessions share the same few addresses. On a 429 wait as long as it asks. Download only your own ground and keep it in `data-raw/`.
 - **Speed:** Standard keeps its load time and frame rate.
+- **Memory:** the game crashed on a computer with 16 GB (26 December; T06 repairs that, the numbers are in #2003). What you build by the thousand is instanced, or one mesh whose triangles share their corners (`setIndex`). Say in the PR what a new layer adds in MB if it is more than 5.
 - **Licences:** only open data and CC0, CC BY, MIT or similar, with a line in `credits/t##.html`. Nothing from Google Maps or Street View, no drone or YouTube footage, no real brands, logos or shop names, no recognisable people. No model names in commits, code or PRs beyond the attribution lines added automatically.
 - If `main` is red because of your merge, repair it at once. Otherwise leave it to T22.
 
