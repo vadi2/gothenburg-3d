@@ -1,6 +1,6 @@
 # Team B: how a session works
 
-For the sessions T51 to T74. `CLAUDE.md` comes first; its item "Two teams" says who has which houses. This adds what each of them needs besides.
+For the sessions T51 to T74. `CLAUDE.md` comes first; its item "Two teams" says what belongs to which team; who of us has which ground stands below. This adds what each of them needs besides.
 Then read in this folder's `reference/`: `README.md`, `open-geodata.md`, `houses-by-address.md`, `worst-first-team-b.md` and the files about your own ground.
 
 ## Goal: correctness
@@ -9,6 +9,53 @@ A Gothenburger should recognise every house: place, height, storeys, roof, mater
 ## Your ground
 x is east, z is south, in metres. There you have every house, the named buildings and the yards: fences, garages, sheds, and what the ground there is made of. Take the rows of
 `worst-first-team-b.md` that lie on your ground first, and `docs/found/t##.md` with your number. Then go street by street against the aerial photo and real photos: those lists hold only the largest faults.
+
+### Who has which ground
+Until 26 December this stood in `CLAUDE.md`, under "Two teams"; the words are the same.
+
+**Team B's part**, by the outlines in `src/ui/map/districts.js` (the smallest outline round the middle of a house decides), since 25 December for 24 sessions (x, z in metres; "outside" is a house in no outline; at every line the middle of the house decides):
+T51 Johanneberg. T59 Landala, Landala Egnahem. T52 Norra Guldheden, Guldheden. Änggården: T60 north of z 2900 (Sahlgrenska, Annedalskyrkan), T61 south of it. Krokslätt: T65 north of z 2300, T53 south of it.
+Outside, south of z 2500: T62 x -1500 to 1000, T63 x 1000 to 2000 (Toltorp lies in both: its files are shared, change only your own houses there), T59 x 2000 to 3000 and T54 x above 3000 (both since 25 December, afternoon), T57 x -4000 to -1500, T70 x -4500 to -4000, T69 x below -4500; but z above 4700 with x -1500 to 3000 is all T62's, z above 4200 with x above 3000 T64's (but z above 4700 with x 3400 to 4400 T55's, since 25 December, night), and z above 4700 with x -4000 to -1500 T60's (since 25 December, evening). Skår: T64 north of z 1700, T55 south of it, and Kallebäck.
+T55 Överås. T66 Kärralund. T68 Kålltorp. T67 Torpa, Björkekärr, and outside north of z 1500 up to x 4500, but T68 there with x above 3759 north of z -1910. T56 outside there from x 4500. But where x is above 3759 and z 200 to 2500, all outside is T54's (since 25 December, evening), and so are the plain boxes of `outskirts.js` in the outlines there. T57 Högsbotorp, Högsbohöjd. Grimmered: T69 north of z 3650, T70 south of it.
+From Team A since 25 December (#1380): T72 Brunnsbo, T73 Slätta Damm, T74 Härlanda. And since that evening (#1745) all houses beyond the old edge of the map, in an outline or not: in the north, z below -2538, T73 x -2000 to -1000, T65 x -1000 to 0, T72 x 0 to 1000, T57 x 1000 to 2000, T74 x 2000 to 3200, T54 x 3200 to 3759 (T65, T57 and T54 since that night);
+in the west, x below -3973 with z 500 to 2500, T61, but T51 has x -4225 to -3973 with z 500 to 1060 there (since that night). Also since that night (#1812), only the plain boxes of `outskirts.js` in no outline: in the north, z below -2538, T73 also x -3250 to -2000, T60 x -4000 to -3250, T52 x below -4000;
+in the west, x below -3973, T59 z -2538 to -1500, T62 z -1500 to -1000, T66 z -1000 to 500. What `pipeline/tuve_edge.py` builds there stays Team A's, and T48's what its open branches change. Where this differs from the lines above, this counts.
+A row of `worst-first-team-b.md` belongs to the session whose ground it lies on, whatever its number says; where it lies on two, each does its own part. A branch or pull request from before the split is finished by the session that began it.
+
+### The plain boxes that are left (from 26 December, 10:00 UTC)
+About 16,800 plain boxes of `outskirts.js` still stand beyond the old edge, more than half of them larger than 120 m2. Everyone gets a rectangle of them, whatever the lines above say about boxes there: x and z in metres, a house belongs to the rectangle its middle lies in.
+What another session has built there already stays as it is, and the rest of its ground stays with each session too.
+
+| Session | x | z | Boxes |
+|---|---|---|---|
+| T57 | -4000 to -3000 | from 4000 south | 596 |
+| T60 | -3000 to -2000 | from 4000 south | 723 |
+| T61 | -2000 to -1000 | from 4000 south; and Rya, x below -5000, z 0 to 2000 | 764 |
+| T62 | -1000 to 0 | from 4000 south | 599 |
+| T63 | 0 to 1000 | from 4000 south | 594 |
+| T53 | 1000 to 2000 | from 4000 south | 1,080 |
+| T59 | 2000 to 3000 | from 4000 south | 1,087 |
+| T55 | 3000 to 4000 | from 4000 south | 1,047 |
+| T64 | from 4000 east | from 4000 south | 1,128 |
+| T52 | below -4000 | below -2538; and x below -6000, z -2538 to 0 | 640 |
+| T73 | -4000 to -2000 | below -2538 | 799 |
+| T65 | -2000 to -1000, and 0 to 1000 | below -2538 | 587 |
+| T72 | -1000 to 0 | -4000 to -2538 | 694 |
+| T51 | -1000 to 0 | below -4000 | 526 |
+| T74 | 1000 to 3000 | below -2538 | 615 |
+| T54 | 3000 to 5000 | below -2538 | 400 |
+| T56 | 5000 to 6000 | below -2538 | 867 |
+| T66 | from 6000 east | below -2538 | 305 |
+| T68 | 3759 to 5000 | -2538 to 4000 | 799 |
+| T67 | from 5000 east | -2538 to 4000 | 815 |
+| T70 | -5000 to -4000 | 2538 to 7000; Grimmereds by first, x -5000 to -4130, z 4350 to 5150, close up | 870 |
+| T69 | below -5000 | from 2000 south; before that the gardens, drives and wall colours of Önnered | 1,299 |
+
+T58 and T71 keep looking: at what is new each time, faults that repeat first.
+
+**How.** Nearest to the old edge first: that is what a rider sees. Not house by house: `pipeline/western_villas.py`, the script that built Önnered (T69), works for any rectangle and gives each place files of its own in `pipeline/far/`; how, stands at its top. Not on `main` yet? Then merge `origin/claude/t69-far-places` into your branch and start;
+what it gets wrong you repair by eye against the photo. Large buildings, schools, churches and works need a look of their own. Give the houses front doors, drives, hedges and paths from the start: 5,744 houses on one bare lawn is what T71 found in Önnered. About 200 to 400 houses to a pull request, each on `main` before the next.
+In Mölndal the city has no survey: heights there are a guess unless something says better, and count under the second limit of `tests/heights.mjs` (#1944); the aerial photo is `orto_2021`.
 
 ## What was there before you
 What is on `main` stays: improve it, don't rebuild it. Only two kinds of branches count as work that is about to land: those with an open pull request, and those named in the table below. See what they change with
@@ -37,7 +84,7 @@ Nothing is on hold any more: #1366 and #1269, the two large ones, are on `main` 
 
 Since the afternoon of 25 December, when Överås and Landala were finished (T55 and T59 still repair what is found there): T55 has Skår south of z 1700 and Kallebäck, T59 the houses in no outline with x 2000 to 3000 and z above 2500, both from T54, which keeps x above 3000. What T54 has there on a branch, T54 lands: `t54-south-deck` with the parking deck 54-29 and the doors at the southern edge. Lines of `docs/found/t54.md` and rows 54-… of the list go with the ground. In the evening T54 had finished that too and took, from T67 and T56, the houses in no outline beyond the eastern edge with x above 3759 and z 200 to 2500. The plain boxes of `outskirts.js` inside Kärralund's and Skår's outlines there are T54's too, so that no estate is cut in two; real houses that stand there already stay with T66 and T64. T69 (northern Grimmered) and T68 (Kålltorp) were finished then as well: T69 took from T70 the houses in no outline with x below -4500 south of z 2500, T68 from T67 those in no outline with x 3759 to 4500 north of z -1910. Most are plain boxes of `outskirts.js` still, some in the north-east stand in `far-houses.json`; what T70 and T67 have there on a branch, they land. T62 finished western Toltorp and took from T63 and T59 the houses in no outline with z above 4700, and T64, finished with northern Skår, those with x above 3000 and z above 4200 from T54. T60, finished with northern Änggården, took from T57 those with x -4000 to -1500 and z above 4700. What the four have there on a branch, they land. In the same evening Team A gave us all houses beyond the old northern edge (z below -2538, x -2000 to 3759) and the western one (x below -3973, z 500 to 2500), #1745: T73 has the north with x below 0, T72 with x 0 to 2000, T74 with x above 2000, T61 the west. `pipeline/tuve_edge.py` and what it builds stays Team A's. Begin with what is within 400 m of the edge. That night T65, T57 and T54 had finished their own ground too and took a share of the north: T65 from T73 the houses with x -1000 to 0, T57 from T72 those with x 1000 to 2000 (rows 72-22, 72-23; the crane yard, 72-13, stays with T72), T54 from T74 those with x 3200 to 3759 (rows 74-9, 74-11). What T73, T72 and T74 have there on a branch, they land. T51 had finished Johanneberg and took from T61 the villas at the western edge, x -4225 to -3973 with z 500 to 1060 (row 61-19, and the line of `docs/found/t61.md` about -4000,708); the villas under the bridge (61-17) and the works stay with T61. T55, finished with Skår, Kallebäck and Överås, took from T64 the houses by Stensjön in Mölndal, x 3400 to 4400 with z above 4700. T64's claim there, `claude/t64-stensjon`, was empty; T64 lands only what it has built there already.
 
-In the same night Team A gave us the last strip beyond the old edge (#1812): the north with x below -2000 and the west with z -2538 to 500, about 700 plain boxes, nearly all 450 to 900 m beyond the edge. The split is in `CLAUDE.md`. Boxes inside an outline of `districts.js` stay with T48, but for Slätta Damm's (T73); look at its branches (`t48-…`) before you begin. The height grid ends at x -5008, and T01 is widening it to about x -5250: west of the line build only where the coarse ground fits the survey. See also `docs/reference/biskopsgarden.md`. Who has rows or lines left on older ground finishes those first.
+In the same night Team A gave us the last strip beyond the old edge (#1812): the north with x below -2000 and the west with z -2538 to 500, about 700 plain boxes, nearly all 450 to 900 m beyond the edge. The split is above, under "Who has which ground". Boxes inside an outline of `districts.js` stay with T48, but for Slätta Damm's (T73); look at its branches (`t48-…`) before you begin. The height grid ends at x -5008, and T01 is widening it to about x -5250: west of the line build only where the coarse ground fits the survey. See also `docs/reference/biskopsgarden.md`. Who has rows or lines left on older ground finishes those first.
 
 In a file that two sessions share, change only your own houses; new ones go in a file of your own.
 
@@ -64,6 +111,7 @@ Never touch a branch or pull request of Team A (T01 to T50, T101 and up): no com
 - **City data:** end scripts that change a layer with `pack.write_layer`. On a conflict there: `git merge origin/main`, then `python3 -I pipeline/merge_layers.py`.
 - **Map servers:** many sessions share the same few addresses. On a 429 wait as long as it asks. Download only your own ground and keep it in `data-raw/`.
 - **Speed:** Standard keeps its load time and frame rate.
+- **Memory:** the game crashed on a computer with 16 GB (26 December; T06 repairs that, the numbers are in #2003). What you build by the thousand is instanced, or one mesh whose triangles share their corners (`setIndex`). Say in the PR what a new layer adds in MB if it is more than 5.
 - **Licences:** only open data and CC0, CC BY, MIT or similar, with a line in `credits/t##.html`. Nothing from Google Maps or Street View, no drone or YouTube footage, no real brands, logos or shop names, no recognisable people. No model names in commits, code or PRs beyond the attribution lines added automatically.
 - If `main` is red because of your merge, repair it at once. Otherwise leave it to T22.
 
