@@ -106,6 +106,8 @@ export function createRays(device, opts = {}) {
   const layout = device.createBindGroupLayout({ label: 'rays', entries: [0, 1, 2, 3, 4].map((i) => ({ binding: i, visibility: GPUShaderStage.COMPUTE | GPUShaderStage.FRAGMENT, buffer: { type: 'read-only-storage' } })) });
   let group = null, dead = false;
 
+  /** Bindings 0.. of wgsl(): for who puts them into a group of its own (over/). Ask again each picture: buffers grow. */
+  const resources = () => [tableBuffer, instanceBuffer, topBuffer, nodeBuffer, triBuffer].map((buffer) => ({ buffer }));
   const setTable = (word, values) => { table.set(values, word); tableFrom = Math.min(tableFrom, word); tableTo = Math.max(tableTo, word + values.length); };
   setTable(0, [0, 2 * topNodes, 0, 0]);
   const entry = (m) => 4 + 8 * m.slot;
@@ -369,8 +371,9 @@ export function createRays(device, opts = {}) {
   return {
     setMesh, updateMesh, setGlow, removeMesh, setInstances, update, layout,
     has: (id) => !!meshes.get(id)?.live,
+    get resources() { return resources(); },
     get bindGroup() {
-      group ??= device.createBindGroup({ label: 'rays', layout, entries: [tableBuffer, instanceBuffer, topBuffer, nodeBuffer, triBuffer].map((buffer, binding) => ({ binding, resource: { buffer } })) });
+      group ??= device.createBindGroup({ label: 'rays', layout, entries: resources().map((resource, binding) => ({ binding, resource })) });
       return group;
     },
     wgsl: ({ group: g }) => text.replaceAll('RAYS_GROUP', String(g)),

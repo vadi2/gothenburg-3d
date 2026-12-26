@@ -161,7 +161,11 @@ export function createBuffers(device) {
         key: all.map((s) => `${s.step}${s.each[0]}${s.list.map((l) => `${l.shaderLocation}/${l.offset}/${l.format}`).join('+')}`).join('|'),
         layout: all.map((s) => ({ arrayStride: s.step, stepMode: s.each, attributes: s.list })),
         buffers: all.map((s) => s.get),
-        same: () => used.every(([name, a]) => (name === 'instanceMatrix' ? o.instanceMatrix : name === 'instanceColor' ? o.instanceColor : geometry.attributes[name]) === a),
+        same() {
+          const { attributes } = geometry;
+          for (const [name, a] of used) if ((name === 'instanceMatrix' ? o.instanceMatrix : name === 'instanceColor' ? o.instanceColor : attributes[name]) !== a) return false;
+          return true;
+        },
       };
     },
     /** { buffer, format } */

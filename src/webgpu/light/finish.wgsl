@@ -24,15 +24,20 @@ fn shine(n: vec3f, to: vec3f, from_: vec3f, rough: f32, f0: vec3f, wide: f32) ->
   return f * spread * 0.25 / ((max(0.0, dot(n, from_)) * (1.0 - b) + b) * (clamp(-dot(n, to), 0.02, 1.0) * (1.0 - b) + b));
 }
 /** The game paints the glass of a street lamp hardly brighter than a lit window. In truth it dazzles. */
-fn lampHead(at: vec3f) -> f32 {
-  let list = lampsNear(at); var near = 9.0;
-  for (var i = list.x; i < list.y; i++) { near = min(near, length(lamps_list[lamps_u.cells[i]].at - at)); }
-  return 1.0 + 60.0 * lamps_u.on * smoothstep(0.9, 0.6, near);
+fn lampHead(at: vec3f, to: vec3f) -> f32 {
+  let list = lampsNear(at); var more = 0.0;
+  for (var i = 0u; i < list.y; i++) {
+    let l = lamps_list[lampOf(list, i)]; let near = smoothstep(0.9, 0.6, distance(l.at, at));
+    if (near <= 0.0) { continue; }
+    if (l.narrow > 3.0) { more = max(more, near * (40.0 + 2000.0 * dipped(l.narrow - 4.0, -to))); } // from ahead a headlamp dazzles, dipped or not
+    else { more = max(more, near * select(60.0, 6.0, i < lamps_u.moving)); }
+  }
+  return 1.0 + lamps_u.on * more;
 }
 fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   var out = vec3f(0.0); let list = lampsNear(at);
-  for (var i = list.x; i < list.y; i++) {
-    let l = lamps_list[lamps_u.cells[i]]; let way = l.at - at; let metres = max(length(way), 0.2);
+  for (var i = 0u; i < list.y; i++) {
+    let l = lamps_list[lampOf(list, i)]; let way = l.at - at; let metres = max(length(way), 0.2);
     out += lampLight(l, at, n) * PI * shine(n, to, way / metres, rough, f0, 0.15 / metres);
   }
   return out * lamps_u.on;
@@ -47,7 +52,7 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   let toSun = sky_u.sunDir; let up = max(0.0, dot(n, toSun)); let sun = select(vec3f(0.0), sunLight(at) * l.a * up, toSun.y >= 0.0); let lamps = lampsAt(at, n, false).sum * select(l.a, 0.6, toSun.y >= 0.0);
   // A coat that mirrors (a pane, paint, water: kind.b is four times what it throws back straight on) lies over the surface itself, which shines by its colour if it is metal.
   let facing = clamp(-dot(n, to), 0.02, 1.0); let coated = k.b > 0.02; let coat = select(0.0, k.b * 0.25 + (1.0 - k.b * 0.25) * pow(1.0 - facing, 5.0), coated);
-  var own = textureLoad(glow, p, 0).rgb * GLOW; if (lamps_u.on > 0.0 && bright(own) > 0.1 * GLOW) { own *= lampHead(at); }
+  var own = textureLoad(glow, p, 0).rgb * GLOW; if (lamps_u.on > 0.0 && bright(own) > 0.1 * GLOW) { own *= lampHead(at, to); }
   let f0 = mix(vec3f(select(0.04, 0.0, coated)), c, k.g); let image = textureLoad(mirrored, p, 0);
   let around = select(l.rgb * k.r, image.rgb, image.a > 0.0); // rough things have no image of their own: what comes from all round will do
   let below = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI + lamps) + own + mirrors(f0, k.a, facing) * around;

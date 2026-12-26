@@ -4,6 +4,7 @@ import { createRenderer, openDevice } from './index.js';
 import { createAssembler } from './glsl/assemble.js';
 import { createTextures } from './scene/textures.js';
 import { createPace, levelFor } from './pace.js';
+import { createMoving } from './light/vehicles.js';
 import { readQuality, remember } from '../core/quality.js';
 import { t } from '../core/i18n.js';
 
@@ -58,12 +59,14 @@ export async function createStandIn(THREE, canvas, game) {
       scene.onAfterRender(renderer, scene, camera);
       renderer.took = performance.now() - now;
     },
-    compile(what) {
-      const materials = new Set();
-      what.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine) && o.material) for (const m of list(o.material)) { assembler.program(o, m); if (!materials.has(m)) { materials.add(m); send(m); } } });
+    compile(what, camera, scene = game().scene) {
+      const materials = new Set(), coming = [], shadow = target && !target.depthTexture; // core/warm-programs.js asks for shadow maps, too: here nobody draws them
+      what.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine) && o.material) for (const m of list(o.material)) { if (shadow) assembler.program(o, m); else coming.push(ours.warm(o, m, scene)); if (!materials.has(m)) { materials.add(m); send(m); } } });
+      materials.coming = coming.filter(Boolean);
       return materials;
     },
-    compileAsync(what) { renderer.compile(what); return Promise.resolve(what); },
+    /** What is shown after this is there at once: its programs are ready. */
+    compileAsync(what, camera, scene) { return Promise.all(renderer.compile(what, camera, scene).coming).then(() => what); },
     initTexture: textures.upload,
     copyTextureToTexture(from, to, box, at) { textures.copy(from, to, at); },
     setRenderTarget(to) { target = to; }, getRenderTarget: () => target,
@@ -78,10 +81,11 @@ const attempt = (fn) => { try { return fn(); } catch { return null; } }; // stor
 
 /** What the light needs to know of this moment. */
 let street = null;
-export function hourOf(ctx) {
+const moving = createMoving();
+export function hourOf(ctx, camera = ctx.camera) {
   const { sunDir, night, rain, fog, lamps } = ctx.sky;
   if (ctx.lampHeads && street?.heads !== ctx.lampHeads) street = { heads: ctx.lampHeads, round: ctx.lampsRound, above: (x, y, z) => y - ctx.heightAt(x, z) };
-  return { sunDir, night, rain, fog, lamps, street };
+  return { sunDir, night, rain, fog, lamps, street, moving: lamps > 0 ? moving(ctx.scene, camera) : null };
 }
 
 function tell(words) {

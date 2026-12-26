@@ -19,12 +19,13 @@ for (const [name, ...p] of PLACES) {
   cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   scene.updateMatrixWorld(); scene.onBeforeRender(renderer, scene, cam, null);
   let last; const t0 = performance.now();
-  const one = async () => { last = r.draw(scene, cam, { width: W, height: H, to: out.createView(), hour: hourOf(ctx) }); await device.queue.onSubmittedWorkDone(); };
+  const one = async () => { last = r.draw(scene, cam, { width: W, height: H, to: out.createView(), hour: hourOf(ctx, cam) }); await device.queue.onSubmittedWorkDone(); };
   const settle = async () => { for (const t = performance.now(); r.busy() && performance.now() - t < 40000;) { r.rays.update(); await new Promise((f) => { setTimeout(f, 30); }); } };
   await one(); await settle(); await one(); await settle();
   const t1 = performance.now();
   for (let i = 0; i < PICTURES; i++) await one();
   await picture(name, await look(device, { light: out.createView() }, W, H, 'return textureLoad(light, p, 0).rgb;'));
+  scene.onAfterRender(renderer, scene, cam);
   log(name, last.drawn, 'drawn', last.over, 'over', JSON.stringify(last.counts ?? {}), Math.round(t1 - t0), 'ms to get ready', JSON.stringify(r.casters.stats));
 }
 for (const [k, e] of [...r.raster.failed].slice(0, 12)) log('FAILED', k, String(e).slice(0, 400));

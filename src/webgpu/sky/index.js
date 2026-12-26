@@ -74,7 +74,8 @@ export async function createSky(device, { level = 'standard' } = {}) {
       { binding: 4, visibility: stages, texture: {} },
     ],
   });
-  const bindGroup = device.createBindGroup({ label: 'sky', layout, entries: [{ buffer: uniform }, sampler, views.view, views.dome, views.trans].map((resource, binding) => ({ binding, resource })) });
+  const resources = [{ buffer: uniform }, sampler, views.view, views.dome, views.trans]; // bindings 0.. of wgsl(); for who puts them into a group of its own (over/)
+  const bindGroup = device.createBindGroup({ label: 'sky', layout, entries: resources.map((resource, binding) => ({ binding, resource })) });
   const wgsl = ({ group = 0 } = {}) => `${shared}\n${publicText.replaceAll('GROUP', String(group))}`;
 
   const compute = (label, code, more = {}) => device.createComputePipelineAsync({ label, layout: 'auto', compute: { module: module(device, label, code) }, ...more });
@@ -133,7 +134,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
   let frame = 0, built = false, last = null;
 
   const sky = {
-    layout, bindGroup, wgsl, level,
+    layout, bindGroup, resources, wgsl, level,
     textures: tex,
     /** Linear light of the sun on a surface facing it, on the ground, after air and haze; the clouds' shade is not in it. */
     sunColour: [0, 0, 0],
