@@ -23,8 +23,13 @@ const box = (wall, cap) => ({ style: INDUSTRY, blind: 1, walls: [wall], gable: w
 export const LOOKS = {
   // The shopping centre of 2018: closed boxes of grey sheet over a floor of glass, one corner in rust-red ribs, white-grey fronts to the south. From photos of the consultants who designed it.
   mceGalleria: box('#868c90', '#3a3e42'),
-  mceGalleriaPale: box('#c4c4bd', '#4a4e51'),
-  mceGalleriaRust: box('#8a4d33', '#5f3626'),
+  // Three blocks of flats stand on the pale part. Outlines and floors from the map, colours a guess.
+  mceGalleriaPale: { ...box('#c4c4bd', '#4a4e51'), tower: [
+    { ring: [2793.4, -5878, 2857, -5861.4, 2860, -5873.2, 2796.6, -5889.6], h: 29.3, wall: '#737c84', cap: '#3f4447', style: LAMELLA },
+    { ring: [2864.8, -5859.4, 2876.8, -5856.2, 2892.2, -5912, 2879.8, -5915.4], h: 35.1, wall: '#cfcfc8', cap: '#54585a', style: LAMELLA },
+    { ring: [2803.8, -5925, 2864.9, -5909, 2871.3, -5917.8, 2806.2, -5934.8], h: 23.5, wall: '#cfcfc8', cap: '#54585a', style: LAMELLA },
+  ] },
+  mceGalleriaRust: { ...box('#8a4d33', '#5f3626'), shop: undefined }, // over Broslättsgatan
   mceBridge: flat(MODERN, ['#8b9196'], { seed: 255, homes: 0, noPlant: 1, shut: 1 }),
   mceTowerRed: tower('#8f4c3a', 194), mceTowerDark: tower('#4f423d', 14),
 
@@ -41,7 +46,7 @@ export const LOOKS = {
   mceCover: { style: PLAIN, walls: ['#8f9292'], roof: 'flat', cap: '#4b4c4d', noPlant: 1 },
   mceShed: { style: PLAIN, walls: ['#8c4a3a', '#c9bd9c'], roof: 'flat', cap: '#4b4a48', noPlant: 1 },
 
-  // Round the church hill: the parish hall of 1968, the parking house against the slope, flats in pale render, the heating plant with its stack.
+  // Round the church hill: the parish hall of 1968, the parking house against the slope, flats in pale render, the heating plant (its stack: features/landmarks/molndal-heat-stack.js).
   mceParish: flat(LAMELLA, ['#7d4a3a'], { brick: 1, plain: 1, stack: 0, grounded: 1, cap: '#4b3f37' }),
   mceDeck: { style: INDUSTRY, plain: 1, blind: 1, walls: ['#3b3c3c'], gable: '#3b3c3c', roof: 'flat', cap: '#a9a79f', board: 1.1, deck: ['#8d8a86'], noPlant: 1, paved: 1, hall: 4, bands: { col: '#a9a79f', from: 0, to: 0.4 } },
   mceStorgatan: flats(['#d9cba4'], [304], { loft: 0.6 }), mceSlope: flats(['#dcd3b8', '#cfc4a4'], [179, 269], { loft: 1 }),

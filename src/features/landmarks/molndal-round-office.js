@@ -21,7 +21,7 @@ function pairs() {
 
 function build(p, f) {
   // A blank drum, a floor of glass on it, and the columns before both.
-  f.walls(circle(35), -3, BASE, CONCRETE); lid(f, circle(38.2), [0, 0], BASE, CONCRETE); f.band(circle(35), BASE - 0.5, BASE, 3.2, WHITE);
+  f.walls(circle(35), -3, BASE, CONCRETE); f.band(circle(35), BASE - 0.5, BASE, 3.2, WHITE);
   for (const e of edges(circle(36))) curtain(f, e, BASE, UNDER, 3.8, 1.6, PANE, FRAME, { solid: 0.06, lit: 0.6 });
   for (const [a, b] of pairs()) p.limb([a[0], -2, a[2]], b, 0.42, 0.42, WHITE, 8);
   // Underside of the ring, and four floors: a band of sheet and a band of glass each, leaning outwards.
@@ -33,7 +33,7 @@ function build(p, f) {
     f.band(circle(at(y) - 0.05), y - 0.1, y + 0.12, 0.85, WHITE); // the ledge that carries the fins
   }
   f.band(circle(at(TOP) - 0.05), TOP - 0.1, TOP + 0.15, 0.85, WHITE);
-  // The veil: fins from ledge to ledge, denser on the sides than in front of the windows, a little turned from floor to floor.
+  // The veil: upright fins past all four floors, leaning outwards with them.
   for (let i = 0; i < N * 3; i++) {
     const a = ((i + 0.5) / (N * 3)) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), q = (r, y, w) => [c * r - s * w, y, s * r + c * w];
     for (const w of [-0.035, 0.035]) f.quad(FIN, q(at(UNDER) + 0.12, UNDER, w), q(at(UNDER) + 0.75, UNDER, w), q(at(TOP) + 0.75, TOP, w), q(at(TOP) + 0.12, TOP, w), [-s * w, 0, c * w]);

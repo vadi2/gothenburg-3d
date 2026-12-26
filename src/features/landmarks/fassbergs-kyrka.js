@@ -8,9 +8,9 @@ import { buttress, corbels } from './masonry.js';
 const RED = paint('#866458', 'brick'), DEEP = paint('#75493c', 'brick'), LIME = paint('#b0aca0', 'step'), GRANITE = paint('#8f8b83', 'granite'), COPPER = paint('#7ea496', 'copper'), SEAM = paint('#6a8f82', 'copper');
 const SASH = paint('#54402f', 'wood'), OAK = paint('#3d2a1e', 'wood'), IRON = paint('#25282a', 0), DIAL = paint('#e4e1d6', 'smooth');
 
-// +x towards the tower, along the nave, y = 0 at the floor. The ground is 0 to 1.5 m below it.
+// +x towards the tower, along the nave, y = 0 at the floor. The ground lies 1.2 m below it before the door of the northern arm, and 0.6 m above it before that of the southern one.
 export default [
-  { name: 'Fässbergs kyrka', at: [2558, 5677], origin: [2558, 5677], heading: -54.33, sea: 25.2, door: [26, -0.5], fine: true, build },
+  { name: 'Fässbergs kyrka', at: [2558, 5677], origin: [2558, 5677], heading: -54.33, sea: 25.2, door: [26, -0.5], fine: true, solids: [rect(24.7, 29.7, -2.6, 1.6), rect(-10, -7.4, -17.7, -14)], build },
 ];
 
 const MID = -0.5, FOOT = -6, PLINTH = 0.9, SILL = 2.7, EAVE = 9.6, RIDGE = 18.2;
@@ -80,7 +80,9 @@ function arm(p, f, s) {
   stepped(p, x, end, 0, s, half + 0.1, EAVE, top + 0.9, 7);
   rose(p, f, x, end + s * 0.06, 0, s, 11.6, 1.7);
   for (const k of [-1, 1]) { pair(p, f, x + k * 2.6, end, 0, s, SILL + 0.1, 0.85, 4); pier(f, x + k * (half - 0.45), end, 0, s, EAVE - 1.2); }
-  f.window(x, end, 0, s, 0.05, 1.5, 2.9, { point: true, glass: OAK, bar: OAK, frame: LIME, fw: 0.35, out: 0.2, bars: [1, 0], door: true }); p.box(2.6, 1.2, 1.6, GRANITE, x, -0.6, end + s * 0.8); p.box(2.6, 1.2, 0.5, GRANITE, x, -0.85, end + s * 1.85); p.box(2.6, 1.2, 0.5, GRANITE, x, -1.1, end + s * 2.3);
+  const foot = s > 0 ? 0.74 : 0; // the hill reaches higher than the floor on that side: a stone before the door there, steps on the other
+  f.window(x, end, 0, s, foot + 0.05, 1.5, 2.9, { point: true, glass: OAK, bar: OAK, frame: LIME, fw: 0.35, out: 0.2, bars: [1, 0], door: true }); p.box(2.6, 1.6, 1.6, GRANITE, x, foot - 0.8, end + s * 0.8);
+  if (s < 0) for (let i = 1; i < 7; i++) p.box(2.6, 1.6, 0.36, i % 2 ? LIME : GRANITE, x, -0.8 - i * 0.17, end + s * (1.43 + i * 0.34));
   for (const k of [-1, 1]) { const u = x + k * half; pier(f, u, end - s * 0.45, k, 0, EAVE - 1.2); if (k > 0) f.window(u, end - s * 3.2, k, 0, SILL + 0.1, 0.9, 4.2, { ...LIGHT, bars: [1, 4] }); }
 }
 
