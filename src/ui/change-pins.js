@@ -162,13 +162,13 @@ export function createPins(ctx) {
     const on = looking();
     if (root.hidden === on) { root.hidden = !on; if (on) feed.again(); else { close(); goal = null; ctx.pinWords = []; } }
     if (!on) return;
-    if (goal) glide(dt);
     ctx.camera.updateMatrixWorld();
     if (dist && Math.abs(Math.log(ctx.fly.dist / dist)) > 0.25) arrange();
     let n = 0;
     for (const p of pins) draw(p, place(p) && (++n <= MOST || p === shown?.pin)); // the newest of those in sight
     if (shown) { if (shown.pin.on) beside(); else close(); }
     if ((wait -= dt) <= 0) { wait = 0.5; name(); tell(); }
+    if (goal) glide(dt); // last: until the next frame the camera is where it was, and so are the pins
   }
 
   function open(pin, keyboard, i = 0) {
