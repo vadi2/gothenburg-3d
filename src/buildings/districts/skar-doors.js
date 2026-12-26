@@ -3,9 +3,12 @@
 // instead of a high foot of stone (`under` in ../extrude.js); towards the garden the slope covers it. Listed are the houses whose ground falls by about 2 m or more
 // from corner to corner, with the nearest street in the lower part of that: docs/reference/skar-north.md.
 import FLOORS from './floors-skar-north.js';
+import { PLAIN } from '../styles.js';
 import { houseAt } from './settle.js';
 
-export const LOOKS = {}; // each keeps the look that its district gave it
+// Each keeps the look that its district gave it, but for one garage: its gate is on the street corner in the north-east, by the aerial photo of 2025; the game looked for the nearest street, across the lawn.
+export const LOOKS = { skarCornerGarage: { style: PLAIN, plain: 1, walls: ['#d8d2c4'], roof: 'flat', felt: '#7f868d', cap: '#6c7072', gates: [0.86, 0.5] } };
+const GARAGE = [2240, 1299];
 
 // [x, z of the middle]
 const LOW_STREET = [
@@ -35,6 +38,7 @@ const NO_DOOR = [[2443, 1110, 2442, 1105], [2068, 1433, 2065, 1431], [2233, 1245
 export function settle(buildings) {
   for (const b of buildings) {
     if (b.mh) continue;
+    if (houseAt([GARAGE], b.r[0])) b.look = 'skarCornerGarage';
     if (houseAt(LOW_STREET, b.r[0])) b.under = houseAt(DEEP, b.r[0]) ? 3 : true;
     const floor = houseAt(FLOORS, b.r[0]); // the ground floor as surveyed: they stood too low in the slope
     if (floor) b.floor = floor[2];
