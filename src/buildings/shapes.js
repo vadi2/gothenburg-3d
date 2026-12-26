@@ -130,8 +130,19 @@ export function wholeWalls(r, fixed) {
   return out;
 }
 
-/** insetRing() where the walls with `fixed[i]` stay where they are. Null if an edge would flip, or a corner between a fixed wall and a free one is nearly straight. */
-export function insetFree(r, d, fixed) {
+/** `fixed` with the free walls of less than `most` metres that go straight on from one in it: the ends of two houses that stand a few metres past each other. */
+export function longerWalls(r, fixed, most) {
+  const n = r.length, out = { ...fixed };
+  for (let i = 0; i < n; i += 2) {
+    const h = (i + n - 2) % n, k = (i + 2) % n, ax = r[i] - r[h], ay = r[i + 1] - r[h + 1], bx = r[k] - r[i], by = r[k + 1] - r[i + 1], la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+    if (!fixed[h] === !fixed[i] || ax * bx + ay * by < 0 || Math.abs(ax * by - ay * bx) > 0.2 * la * lb) continue;
+    if ((fixed[h] ? lb : la) < most) out[h] = out[i] = 1;
+  }
+  return out;
+}
+
+/** insetRing() where the walls with `fixed[i]` stay where they are. Null if an edge would flip, or a corner between a fixed wall and a free one is nearly straight. With `slide` a corner halfway along a fixed wall gives way to the ones beside it. */
+export function insetFree(r, d, fixed, slide) {
   const n = r.length, out = new Array(n);
   for (let i = 0; i < n; i += 2) {
     const h = (i + n - 2) % n, k = (i + 2) % n, ax = r[i] - r[h], ay = r[i + 1] - r[h + 1], bx = r[k] - r[i], by = r[k + 1] - r[i + 1];
@@ -144,6 +155,13 @@ export function insetFree(r, d, fixed) {
     }
     out[i] = r[i] + ((bx / lb) * da - (ax / la) * db) / turn;
     out[i + 1] = r[i + 1] + ((by / lb) * da - (ay / la) * db) / turn;
+  }
+  if (slide) for (let i = 0; i < n; i += 2) {
+    const h = (i + n - 2) % n, k = (i + 2) % n;
+    if (!fixed[h] || !fixed[i]) continue;
+    const ux = r[k] - r[h], uy = r[k + 1] - r[h + 1], along = (a, b) => (out[a] - out[b]) * ux + (out[a + 1] - out[b + 1]) * uy;
+    const to = along(i, h) < 0 ? h : along(k, i) < 0 ? k : i;
+    out[i] = out[to]; out[i + 1] = out[to + 1];
   }
   return flips(r, out) ? null : out;
 }

@@ -7,7 +7,7 @@ const YELLOW = '#dfc67c', STRAW = '#ddd0a4', OCHRE = '#cfa95c', BLUE = '#b7c3ca'
 const ORANGE = '#b88468', BRIGHT = '#c67a4e', BROWN = '#6b4f45', DUN = '#7d6b60', SALMON = '#b38d7c', GREY = '#716a64', LINK = '#b0705a', WINE = '#a4655c', VIOLET = '#75626a';
 const TIN = '#8f5650', ROSE = '#a98a86', SLATE = '#80888b', DARK = '#7c4d47', RUST = '#b0604c';
 
-// The middle of the box around each house (metres east and south), its walls, its tiles; `yard`: [east, north] towards it and its colour there; `foot`: its ground floor; `wing`: a cross wing with a roof of its own, `past`: the long roof runs on past it; `high`: its eaves in decimetres, where the block was not cut. Then the sheet of its dormers and each of them: x, z, windows side by side if more than one.
+// The middle of the box around each house (metres east and south), its walls, its tiles; `yard`: [east, north] towards it and its colour there; `foot`: its ground floor; `wing`: a cross wing with a roof of its own, `past`: the long roof runs on past it; `ends`: it stands further out than the next house, and its roof ends in a white fire wall; `high`: its eaves in decimetres, where the block was not cut. Then the sheet of its dormers and each of them: x, z, windows side by side if more than one.
 const HOUSES = [
   // Between Brämaregatan, Väderkvarnsgatan and Herkulesgatan, along Brämaregatan from the east
   [-1009, -1250, YELLOW, BROWN, {}, TIN, [-1011.6, -1269.8, 2], [-1008.1, -1266.5, 2], [-1001.4, -1260.2, 2], [-998.6, -1257.5]],
@@ -76,11 +76,11 @@ const HOUSES = [
   [-1282, -1076, STRAW, WINE, { high: 110 }],
   [-1266, -1063, WHITE, ORANGE, {}, SLATE, [-1265.5, -1069.2, 2], [-1263.0, -1066.8, 2], [-1259.0, -1062.9, 2]],
   // North of that, on the slope
-  [-1276, -1107, WHITE, GREY, {}, ROSE, [-1276.8, -1110.6, 3], [-1288.5, -1117.2, 2], [-1288.9, -1113.3, 2], [-1287.3, -1108.7], [-1281.5, -1103.1]],
+  [-1276, -1107, WHITE, GREY, { ends: 1 }, ROSE, [-1276.8, -1110.6, 3], [-1288.5, -1117.2, 2], [-1288.9, -1113.3, 2], [-1287.3, -1108.7], [-1281.5, -1103.1]],
   [-1265, -1140, WHITE, BROWN, {}, TIN, [-1286.7, -1134.0, 2], [-1287.2, -1129.4, 2], [-1287.6, -1126.0, 2], [-1279.1, -1125.9, 2], [-1282.3, -1142.7], [-1275.8, -1145.3], [-1273.8, -1146.1], [-1272.8, -1137.7], [-1270.5, -1138.4]],
   [-1237, -1124, WHITE, DUN],
   [-1214, -1101, WHITE, ORANGE],
-  [-1242, -1079, WHITE, ORANGE],
+  [-1242, -1079, WHITE, ORANGE, { ends: 1 }],
   [-1217, -1079, WHITE, LINK],
   // The closed block east of the V, from its northern corner round by the west
   [-1223, -1021, WHITE, ORANGE, {}, TIN, [-1237.7, -1026.6, 2], [-1231.1, -1033.5, 2], [-1231.2, -1020.9, 2]],
@@ -110,8 +110,8 @@ const HOUSES = [
 
 const SLOPE = [8, 0.7, 4.4]; // the roofs run on over the next house and round the corners
 const PLASTER = 203; // the seed for a ground floor of render in the colour of `foot`, see facade-shader.js
-const { LOOKS: TABLE, named } = nameLooks('kville', HOUSES.map(([x, z, wall, felt, { yard, foot, whole, works, wing, past, high } = {}]) => [x, z, {
-  ...(works ? { style: LAMELLA, plain: 1, tight: 1, brick: 1, hall: 4 } : { style: LANDSHOVDING, hall: 3 }), walls: [wall], tiles: 1, felt, ...(whole || wing ? { roof: 'hipped', pitch: 0.7, lights: whole } : { joined: past ? [...SLOPE, 1] : SLOPE }),
+const { LOOKS: TABLE, named } = nameLooks('kville', HOUSES.map(([x, z, wall, felt, { yard, foot, whole, works, wing, past, ends, high } = {}]) => [x, z, {
+  ...(works ? { style: LAMELLA, plain: 1, tight: 1, brick: 1, hall: 4 } : { style: LANDSHOVDING, hall: 3 }), walls: [wall], tiles: 1, felt, ...(whole || wing ? { roof: 'hipped', pitch: 0.7, lights: whole } : { joined: ends ? [...SLOPE, 2] : past ? [...SLOPE, 1] : SLOPE, upright: ends && '#d9d6cd' }),
   ...(foot && { foot: [3.1, foot], seed: PLASTER }), ...(yard && { clad: { col: yard[1], faces: [{ to: yard[0] }] } }),
 }, ...(high ? [high, 1] : [])]));
 
