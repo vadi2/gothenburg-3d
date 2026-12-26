@@ -12,36 +12,43 @@ export function addWarmUp(ctx, lamps, wet) {
   const { scene, camera, renderer } = ctx;
   let steps = null, wait = LOOK;
   const queue = [], known = new Set(); // { o, night, programs }: for the clock
+  let taken = 0; // how many of ctx._warmed.lit are in the queue
   ctx.onUpdate((dt) => {
     // The lamps are placed in the background after the start; without them there is nothing to prepare yet.
     if (!ctx.lampHeads) return;
     if (steps?.length) return void steps.shift()();
     if (!ctx.sky.running || !lamps.prepare()) return;
     if ((wait -= dt) <= 0) { wait = LOOK; look(); }
+    ctx.stats.lampPrograms = queue.length;
     const next = queue.find((q) => !q.programs);
-    if (next) next.programs = build(next.o, next.night);
-    else if (queue[0]?.programs.every((p) => p.isReady())) { const { o, night } = queue.shift(); if (inScene(o)) compile(o, night); }
+    if (next) next.programs = build(next);
+    else if (queue[0]?.programs.every((p) => p.isReady())) { const { o, night } = queue.shift(); if (o && inScene(o)) compile(o, night); }
   });
 
   const list = (m) => (Array.isArray(m) ? m : [m]);
-  const isLit = ({ material, parent }) => list(material).some((m) => m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshPhongMaterial) || parent?.name === 'lamp-glow';
+  const isLit = ({ material }) => list(material).some((m) => m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshPhongMaterial);
+  const isGlow = (o) => o.parent?.name === 'lamp-glow'; // comes late, and is hidden by day; one program does for day and night
   const inScene = (o) => { while (o.parent) o = o.parent; return o === scene; };
   /** What is in the scene now and has not been drawn in the other half of the day yet. */
   function look() {
     const night = !lamps.prepare().visible;
     if (!lights.length) scene.traverse((o) => { if (o.isLight) lights.push(o); });
     scene.traverse((o) => {
-      if (!o.material || !o.layers.mask || !isLit(o)) return; // no layers: perf.js draws its tiles instead
-      const key = [...list(o.material).map((m) => m.uuid), !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow, night].join();
+      if (!o.material || !(isLit(o) || isGlow(o))) return;
+      const key = [...list(o.material).map((m) => m.uuid), !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow, night && isLit(o)].join();
       if (!known.has(key)) { known.add(key); queue.push({ o, night, programs: null }); }
     });
+    // What is only built near the rider has a stand-in, and shadows have materials of their own.
+    while (taken < ctx._warmed.lit.length) queue.push({ like: ctx._warmed.lit[taken++], night, programs: null });
   }
   /** Starts building the program and does not wait for it. */
-  function build(o, night) {
+  function build({ o, like, night }) {
     const group = lamps.prepare(), shown = group.visible;
     group.visible = night;
-    renderer.compile({ traverse: (fn) => fn(o), traverseVisible() {} }, camera, scene);
-    group.visible = shown;
+    try {
+      if (like) return [ctx._warmed.compile(like)];
+      renderer.compile({ traverse: (fn) => fn(o), traverseVisible() {} }, camera, scene);
+    } finally { group.visible = shown; }
     return list(o.material).map((m) => renderer.properties.get(m).currentProgram);
   }
 
@@ -56,9 +63,8 @@ export function addWarmUp(ctx, lamps, wet) {
   const compile = (mesh, night) => {
     const group = lamps.prepare();
     if (!group) return;
-    // perf.js hides a tiled mesh and draws its children instead; one tile will do.
-    const o = mesh.layers.mask ? mesh : mesh.children.find((c) => c.isMesh);
-    if (!o) return;
+    // perf.js hides a tiled mesh and draws its children instead; one tile will do. It hides those that are far away in the same way.
+    const o = (!mesh.layers.mask && mesh.children.find((c) => c.isMesh)) || mesh;
     const old = { shown: group.visible, camera: camera.layers.mask, culled: o.frustumCulled, shadows: renderer.shadowMap.autoUpdate };
     const drawn = [o, ...lights];
     group.visible = night;
@@ -91,7 +97,7 @@ export function addWarmUp(ctx, lamps, wet) {
         const key = [o.material.uuid, !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow].join();
         if (seen.has(key)) return;
         seen.add(key);
-        if (isLit(o)) steps.push(() => compile(o, true));
+        if (isLit(o) || isGlow(o)) steps.push(() => compile(o, true));
         if (ground.has(o.material)) steps.push(() => compileWet(o, false), () => compileWet(o, true));
       });
     }];

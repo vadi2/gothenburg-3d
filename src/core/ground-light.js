@@ -72,12 +72,12 @@ vec4 castLight(vec3 light, float high) { return vec4(light, (light.r + light.g +
 /** Whether something at height y is `raised`. */
 export const isRaised = (ctx, x, y, z) => +(Math.abs(y - (ctx.groundAt ?? ctx.heightAt)(x, z)) > 2);
 
-const above = new THREE.Scene(), twins = [];
+const above = new THREE.Scene(), twins = [], fresh = [];
 above.matrixWorldAutoUpdate = false;
 /** The same mesh, seen from above into the texture. Its material is a ShaderMaterial with all this in it. */
 export function lightFromAbove(mesh) {
   const { uniforms, vertexShader, fragmentShader, name } = mesh.material;
-  const material = mesh.material.userData.fromAbove ??= new THREE.ShaderMaterial({
+  const known = mesh.material.userData.fromAbove, material = mesh.material.userData.fromAbove ??= new THREE.ShaderMaterial({
     name: `${name}-from-above`, uniforms, vertexShader, fragmentShader, defines: { ...mesh.material.defines, FROM_ABOVE: '' }, side: THREE.DoubleSide,
     depthTest: false, depthWrite: false, toneMapped: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
   });
@@ -86,6 +86,7 @@ export function lightFromAbove(mesh) {
   twin.frustumCulled = twin.matrixAutoUpdate = false;
   above.add(twin);
   twins.push([mesh, twin]);
+  if (!known) fresh.push(twin);
 }
 
 /** Call once. Draws the texture anew in every frame in the dark. */
@@ -94,7 +95,15 @@ export function installGroundLight(ctx) {
   const pixels = ctx.quality === 'cinematic' ? 1024 : 512, texel = SIZE / pixels, clear = new THREE.Color();
   target.setSize(pixels, pixels);
   eye.rotation.x = -Math.PI / 2;
+  /** Its program, by day too: at nightfall it would hold up the ride. */
+  const compile = (twin) => {
+    const was = renderer.getRenderTarget();
+    renderer.setRenderTarget(target);
+    renderer.compile({ traverse: (fn) => fn(twin), traverseVisible() {} }, eye, above);
+    renderer.setRenderTarget(was);
+  };
   ctx.onUpdate(() => {
+    for (const twin of fresh.splice(0)) ctx.prepare(() => compile(twin));
     const share = sky.lamps > 0.02 ? 1 - THREE.MathUtils.smoothstep(overGround(ctx), ...HIGH) : 0;
     round.value.z = place[2] = share;
     if (!share) return;
