@@ -1,19 +1,20 @@
 """Real houses just beyond the edge of the map. In the east Björcksgatan's rows, Torpa and Kålltorp's villas run on, and Rosendal (T56);
 in the south-west Högsbotorp, Högsbohöjd and Grimmered, and south of these the old hospital and the works by the motorway (T57), north of them the rest of Hagen (T39);
-in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo (T72) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
+in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo and the hills behind (T72) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|slattadamm|scholandersgatan]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|brunnsbohills|brunnsbonorth|slattadamm|scholandersgatan|gulmarevagen|tuveworks|tuvevagen|tuvevillas]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
 
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
-kilometre, so the first 900 m east of the line and the first 200 to 720 m in the south-west, 500 to 700 m in the north-west and 170 m in the north get the same houses as the city: outlines from Overture Maps, eaves measured as in
+kilometre, so the first 900 m east of the line and the first 200 to 720 m in the south-west, 500 to 700 m in the north-west and 170 to 900 m in the north get the same houses as the city: outlines from Overture Maps, eaves measured as in
 measure_heights.py, roofs in the colour of the city's aerial photo of 2025. A house across the line is the city's or one of these: see in_city().
-Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, brunnsbo.js and slatta-damm-north.js. outskirts.js leaves out a box where such a house stands.
+Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, brunnsbo.js, brunnsbo-hills.js, slatta-damm-north.js, gulmarevagen-north.js, tuve-works.js, tuvevagen-works.js and tuvevagen-villas.js. outskirts.js leaves out a box where such a house stands.
 """
 import json, pathlib, sys, time
 
+import numpy as np
 import pyarrow.dataset as ds
 import pyarrow.fs as pafs
 import pyarrow.parquet as pq
@@ -32,6 +33,9 @@ STRIPS = {
     # by Delsjön, south of that strip (T54)
     "southeast": ((3700, -2500, 4760, -200), {"WEST": 151600, "EAST": 153000, "SOUTH": 6395800, "MIDDLE": 6397200, "NORTH": 6398600}),
     "north": ((-860, 2480, 1700, 2712), {"WEST": 146800, "EAST": 149800, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
+    # behind that one: the villas and the towers in the hills north of Brunnsbo (T72)
+    "brunnsbohills": ((0, 2712, 1000, 3130), {"WEST": 147700, "EAST": 149000, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
+    "brunnsbonorth": ((0, 3130, 1003, 3450), {"WEST": 147700, "EAST": 149200, "SOUTH": 6401600, "MIDDLE": 6401900, "NORTH": 6402250}),
     "southwest": ((-4180, -4480, -1600, -3034), {"WEST": 143700, "EAST": 146500, "SOUTH": 6394000, "MIDDLE": 6394900, "NORTH": 6395800}),
     "south": ((-4000, -4860, -1480, -4480), {"WEST": 143800, "EAST": 146700, "SOUTH": 6393700, "MIDDLE": 6394000, "NORTH": 6394400}),
     "hagen": ((-4180, -3034, -3900, -2785), {"WEST": 143700, "EAST": 144400, "SOUTH": 6395400, "MIDDLE": 6395700, "NORTH": 6396100}),
@@ -42,9 +46,23 @@ STRIPS = {
     "slattadamm": ((-2600, 2480, -1330, 2712), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
     # the two long houses and their stores right behind that strip (T43)
     "scholandersgatan": ((-2010, 2712, -1920, 2770), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
+    # Gulmårevägen's northern half, the villas west of it and the long house by the wood (T73)
+    "gulmarevagen": ((-1920, 2712, -1335, 3004), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401900}),
+    # the works between Tuvevägen and x -1000, behind the building market of tuve_edge.py (T73)
+    "tuveworks": ((-1335, 2642, -1000, 3004), {"WEST": 145400, "EAST": 147100, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401900}),
+    # both sides of Tuvevägen farther north: villas on the hill in the west, works along the road and in the east (T73)
+    "tuvevagen": ((-2000, 3004, -1000, 3450), {"WEST": 144700, "EAST": 147100, "SOUTH": 6401200, "MIDDLE": 6401700, "NORTH": 6402400}),
+    # the villas on the hill in Tuve, west of that (T73); see from_survey(). No farther than the height grid of the city, z -3568: beyond it houses belong in far-houses.json
+    "tuvevillas": ((-3250, 3200, -2000, 3565), {"WEST": 144000, "EAST": 146200, "SOUTH": 6401400, "MIDDLE": 6401700, "NORTH": 6402400}),
 }
 AROUND = 90       # m: the biggest house reaches so far out of this
 LEAST = 12        # m2: smaller ones are left out
+SURVEYED = {"tuvevillas"}  # strips whose villas from_survey() draws anew
+LEAST_SHED = 1.0  # m: how low the eaves of a shed or garage may be there, above the middle of its slope. Elsewhere 1.8, against decks and cellars; here the photo shows roofs down to 1 m
+AGREE = 0.7       # an outline of the map that covers the survey's so well (the ground of both, over that of either) stays, if it is no villa's
+ONE_ROOF = 1.3    # m: a part of a villa whose eaves are lower than that is an annex, a house of its own
+# m, in the middle of a roof outline: what the photo shows to be a lawn on a wall, terraces, glass or sheets over them, a covered pool, a stack of wood
+NO_HOUSE = [(-3206.5, -3429.0), (-3238.6, -3318.6), (-3074.4, -3274.3), (-2941.4, -3299.3), (-3030.1, -3529.0), (-3192.4, -3202.4)]
 # First corners of outlines where the city's photo of 2025 shows no house: a square, a field, a school's football pitch, a lane, gravel courts, car parks, gardens, woods.
 GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 4911), (45087, 17813), (45134, 17656), (45122, 16946), (41859, 13706), (45962, 13115), (45556, 12561),
         (43407, 11349), (43047, 8840), (45321, 6802), (43099, 6288), (43110, 6098), (43400, 4597),
@@ -54,6 +72,10 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         (-16845, -46436), (-21929, -46962), (-23050, -48560), (-33858, -46947), (-40017, -46404),
         # north: lorries and yards at a depot, a drive, a field, a football pitch, a lorry and stacks of containers among the works by the river
         (12446, 26706), (12539, 26532), (13668, 26652), (-4097, 25948), (10567, 25645), (14864, 25417), (15059, 25523), (10099, 25483),
+        # behind these: a car park, a building site, a van
+        (2724, 29960), (3954, 29241), (5544, 27695), (6710, 27368),
+        # and north of these: paving, bare rock, brushwood, a pool, two pergolas
+        (5606, 34446), (5858, 34298), (1986, 31371), (8234, 31585), (3849, 31782), (8424, 31569),
         # north-west: lawns, playgrounds, a school's pitches, car parks and yards
         (-39281, 28565), (-42856, 30982), (-40593, -81), (-40742, 16867), (-44392, 9468), (-33672, 27312), (-35190, 30688), (-42465, 16459), (-32605, 27194),
         (-30896, 27554), (-33874, 29416), (-27498, 27707), (-39065, 26463), (-41883, 16130), (-42392, 15340), (-42186, 9670), (-43781, 9273), (-43109, 5532),
@@ -61,20 +83,34 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         # south-east: caravans and pitches at the camping ground, car parks, the edge of a ball court, a ski jump, benches by the lake, beds
         (39125, -2275), (39080, -2487), (39566, -2864), (40062, -3062), (39185, -3297), (37612, -3553), (37680, -4321), (37991, -4471), (37655, -4492), (37770, -4503), (37803, -4687), (37796, -4708), (37778, -4711),
         (37781, -4771), (37776, -4833), (37684, -4861), (37680, -4937), (37752, -5027), (37817, -5107), (37649, -5102), (37738, -5180), (37646, -5243), (37729, -5253), (37773, -5337), (42394, -9711), (44841, -12165),
-        (44150, -12304), (44624, -12316), (42040, -12509), (41375, -12531), (38171, -14383), (40201, -20615)}
+        (44150, -12304), (44624, -12316), (42040, -12509), (41375, -12531), (38171, -14383), (40201, -20615),
+        # north of Gulmårevägen: a meadow
+        (-17103, 27251),
+        # the works by Tuvevägen: heaps, containers, parked goods, an empty yard
+        (-11109, 27519), (-11467, 28888), (-10774, 28757), (-12535, 28691), (-12526, 28466), (-12350, 28457), (-10192, 28400), (-12358, 26524), (-12802, 26499), (-12721, 26469), (-12958, 26476),
+        # in Tuve: a white terrace, a covered pool, a stack of wood
+        (-29730, 33487), (-30274, 35272), (-31885, 32014),
+        # along Tuvevägen farther north: containers, heaps, lorries, parked goods
+        (-15576, 32321), (-15353, 32160), (-15714, 32237), (-15613, 31753), (-15429, 31696), (-13766, 31063), (-13985, 30812), (-15433, 32843), (-10063, 31782), (-12076, 30959), (-11006, 30731), (-12257, 30748), (-10209, 30630), (-11850, 30339), (-10609, 30267), (-12261, 33529), (-12191, 33214), (-10494, 32798), (-11862, 32334)}
 # Heights in dm, judged by the shadows in that photo, for low houses that got too much from their size: a parking deck, a sports hall, two of one storey, a garden on a deck.
-LOW = {(45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 35, (45046, 6941): 35,
+LOW = {(3102, 34517): 30, # a cottage in the hills north of Brunnsbo
+       (45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 35, (45046, 6941): 35,
        # south-west: three rows like the measured ones beside them
        (-40779, -36862): 41, (-40105, -37190): 41, (-41270, -37763): 41,
        # south: a school's sports hall, a villa
        (-22725, -47127): 65, (-32611, -48473): 30,
        # north: a canopy of white sheet, two villas
        (10945, 25616): 45, (6926, 25986): 45, (6965, 25731): 45,
+       # by Tuvevägen: a shell of bare concrete, about one floor
+       (-14397, 30036): 30,
+       # behind these: a parking deck, four villas
+       (2106, 29855): 32, (5352, 29339): 32, (5310, 29307): 42, (6012, 27979): 45, (4554, 30416): 35,
        # north-west: three parking decks, an open steel frame, a gym, and small houses and annexes
        (-42466, 31331): 30, (-43259, 26415): 30, (-41494, 14189): 30, (-40918, 14984): 28, (-35690, 30810): 28, (-43601, 9233): 30, (-41006, 7398): 45,
        (-39620, 30695): 96, (-28513, 28603): 58, (-28573, 28584): 58, (-28639, 28570): 58, (-44060, 28799): 90}
 # First corners of houses drawn from the photo before their strip was: they stay, and the map's outlines under them are left out.
-BY_HAND = {(38872, -18722), (38903, -18693), (40275, -19429), (38972, -18647), (38698, -18575), (37620, -24054), (37582, -24515), (37791, -24579), (37686, -24362), (38028, -3624), (38422, -4297)}
+BY_HAND = {(38872, -18722), (38903, -18693), (40275, -19429), (38972, -18647), (38698, -18575), (37620, -24054), (37582, -24515), (37791, -24579), (37686, -24362), (38028, -3624), (38422, -4297),
+           (4045, 27270)}  # the parking deck by Folkvisegatan's towers
 OPEN = {(10945, 25616)}  # a roof on posts that the map has as a house: canopies.js draws it
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
 
@@ -123,6 +159,56 @@ def houses(path, area):
     return [b for _, b in sorted(out, key=lambda v: v[0])]
 
 
+def from_survey(new, area, survey):
+    """The houses of a strip with their outlines from the city's survey: Overture's villas on this hill are plain rectangles, up to 6 m beside the real roofs.
+
+    A villa gets the outline of its largest roof and of what joins that at nearly the same height. Lower parts, and the garages and sheds the map lacks, become houses of their own.
+    A garage of the map stays if its outline fits. What the survey has no roof for stays as it is."""
+    shapes, corners = heights.roofs(survey)
+    eaves = [float(np.median(c[:, 2])) for c in corners]
+    house = [outline(b).buffer(0) for b in new]
+    out, taken = [], []
+
+    def covered():
+        return shapely.union_all(taken)
+
+    def add(g, facts):
+        g = shapely.make_valid(g).buffer(-0.05, join_style="mitre").buffer(0.05, join_style="mitre")  # no slivers
+        g = max(polys(g), key=lambda p: p.area, default=None)
+        ring = rings(shapely.Polygon(g.exterior)) if g is not None and g.area >= LEAST else None
+        if ring:
+            out.append({**facts, "r": ring})
+            taken.append(g)
+
+    def free(k):
+        return shapes[k].difference(covered().buffer(0.1, join_style="mitre"))
+
+    mine = {i: [k for k, s in enumerate(shapes) if s.intersection(o).area > 0.25 * min(s.area, o.area)] for i, o in enumerate(house)}
+    villas = [i for i, b in enumerate(new) if b["c"] == "detached" and mine[i]]
+    for i in villas:
+        k0 = max(mine[i], key=lambda k: shapes[k].intersection(house[i]).area)
+        whole = shapes[k0]
+        near = [k for k, s in enumerate(shapes) if k != k0 and eaves[k] > eaves[k0] - ONE_ROOF and s.distance(whole) < 0.3 and s.area < whole.area]
+        whole = shapely.union_all([whole, *(shapes[k] for k in near)]).buffer(0.2, join_style="mitre").buffer(-0.2, join_style="mitre")
+        add(whole.difference(covered()), new[i])
+    for i, b in enumerate(new):
+        if i in villas:
+            continue
+        best = max(mine[i], key=lambda k: shapes[k].intersection(house[i]).area, default=None)
+        fits = best is None or shapes[best].intersection(house[i]).area > AGREE * shapes[best].union(house[i]).area
+        if fits and house[i].intersection(covered()).area < 1:
+            out.append(b)
+            taken.append(house[i])
+        elif best is not None:
+            add(free(best), b)
+    lawns = [shapely.Point(x, -z) for x, z in NO_HOUSE]
+    for k in sorted(range(len(shapes)), key=lambda k: -shapes[k].area):
+        left = free(k)
+        if within(area, *shapes[k].centroid.coords[0]) and left.area > 0.6 * shapes[k].area and not any(shapes[k].contains(p) for p in lawns):
+            add(left, {"h": 25, "c": None, "g": 1})
+    return sorted((b for b in out if within(area, *middle(b))), key=lambda b: -middle(b)[1])  # a house across the edge is the next strip's
+
+
 def middle(b):
     """The middle of a house, m, as houses() has it."""
     return outline(b).centroid.coords[0]
@@ -159,6 +245,9 @@ def place(raw, data, name):
     # The same measuring as in the city, with a piece of ground farther out.
     vars(heights).update(ground, REACH=((area[0] - AROUND, area[1] - AROUND), (area[2] + AROUND, area[3] + AROUND)))
     heights.download(survey)
+    if name in SURVEYED:
+        new = from_survey(new, area, survey)
+        heights.LEAST = LEAST_SHED
     measured = heights.measure(new, survey)
     for i, b in enumerate(new):
         if i in measured:
@@ -180,6 +269,8 @@ def place(raw, data, name):
         return within(area, *house.centroid.coords[0]) and not in_city(house)
 
     def strip(b):
+        if name in SURVEYED:  # drawn anew and uncut: the map's outline there may have its middle on the other side of the edge
+            return beyond(b, area)
         if by_hand(b):
             return False
         house = across.query(outline(b).representative_point(), predicate="within")

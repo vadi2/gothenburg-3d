@@ -5,6 +5,7 @@ import { Grid } from '../core/spatial.js';
 import { Strips } from '../core/strips.js';
 import { roadWidth } from '../core/road-width.js';
 import { addTrack, trackBeside, YARD } from '../core/side-tracks.js';
+import { STREET_TRACKS } from './trams/street-tracks.js';
 
 const STEP = 3;         // m between the places where the surroundings are looked at
 const TOP = 0.19;       // m above the ground; the rails (roads.js, terrain-drape.js) lie at 0.24
@@ -37,7 +38,7 @@ const PAVED = [
 ];
 const SAME_STOP = 45; // m between the two sides of one stop
 // Grass tracks in the same photo that the map has no grass for: x, z, radius.
-const GREEN = [[3412, -1203, 40], [3452, -1176, 57], [-908, -1497, 24], [-864, -1494, 24]];
+const GREEN = [[1147, 820, 30], [1149, 857, 8], [1153, 888, 4], [3412, -1203, 40], [3452, -1176, 57], [-908, -1497, 24], [-864, -1494, 24]];
 // Tram viaducts that lie in asphalt in the same photo: Marklandsgatan, Axel Dahlströms torg, by the Central Station, over the motorway at Ullevi, and the
 // path across the tracks at Vågmästareplatsen. x, z, radius; cutAtEdge() needs an end of a deck's piece inside.
 // All the others carry ballast and sleepers, also at the stops up there.
@@ -155,7 +156,7 @@ function* build(ctx, photo) {
   // Tram viaducts too, except where the rails are cut into worn asphalt, red-brown at the stops (docs/reference/trams-and-tracks.md, Marklandsgatan).
   for (const { cls, land, pts, rails } of ctx.bridges?.list ?? []) if (cls === 'tram' && land) { layDeck(pts, rails); yield; }
   for (const { pts, rails } of ctx.bridges?.trams ?? []) {
-    if (LOOSE_OVER_WATER.some(([x, z, r]) => pts.some((q) => Math.hypot(q.x - x, q.z - z) < r))) layDeck(pts, rails);
+    if (looseOverWater(pts)) layDeck(pts, rails);
     else deckRails(rails); // the street's asphalt is there already
     yield;
   }
@@ -173,6 +174,9 @@ function* build(ctx, photo) {
     }
     deckRails(rails, (q) => (deckKind(q) === BALLAST ? PLAIN : STEEL));
   }
+
+  /** Does a tram bridge over water carry ballast? */
+  function looseOverWater(pts) { return LOOSE_OVER_WATER.some(([x, z, r]) => pts.some((q) => Math.hypot(q.x - x, q.z - z) < r)); }
 
   /** What a tram viaduct is made of at a place. */
   function deckKind({ x, z }) {
@@ -208,12 +212,14 @@ function* build(ctx, photo) {
     // A single odd one out is noise in the map, not another surface.
     for (let i = 1; i < kinds.length - 1; i++) if (kinds[i - 1] === kinds[i + 1] && kinds[i] < SETTS) kinds[i] = kinds[i - 1];
     const paved = (k) => k >= ASPHALT;
-    // Nobody lays ballast or grass for a few metres between two stretches of paving: that is paved too.
-    if (s.c === 'tram') for (let i = 1; i < kinds.length - 1; i++) {
-      if (kinds[i] === NONE || kinds[i] >= SETTS || (kinds[i - 1] !== NONE && kinds[i - 1] < SETTS)) continue;
+    // Nobody lays ballast or grass for a few metres between two stretches of paving: that is paved too. So is a paved bridge, where the track comes down from one.
+    const onDeck = (q) => { const d = ctx.bridges?.deckAt(q.x, q.z, H(q.x, q.z) + 0.5)?.piece.d; return d?.s?.c === 'tram' && (d.land ? deckKind(q) !== BALLAST : !looseOverWater(d.pts)); }; // a cutting has no street of its own
+    if (s.c === 'tram') for (let i = 0; i < kinds.length; i++) {
+      if (kinds[i] === NONE || kinds[i] >= SETTS || (i ? kinds[i - 1] !== NONE && kinds[i - 1] < SETTS : !onDeck(pts[0]))) continue;
       let j = i;
       while (j < kinds.length && kinds[j] !== NONE && kinds[j] < SETTS) j++;
-      if (j < kinds.length && pts[j].d - pts[i].d < SCRAP) kinds.fill(ASPHALT, i, j);
+      const end = pts[Math.min(j, pts.length - 1)];
+      if (end.d - pts[i].d < SCRAP && (j < kinds.length || onDeck(end))) kinds.fill(ASPHALT, i, j);
     }
     // Each piece takes the kind of the section it starts in, so paving starts one section early: a path must not end in ballast.
     if (s.c === 'tram') for (let i = 0; i < kinds.length - 1; i++) if (kinds[i] !== NONE && !paved(kinds[i]) && paved(kinds[i + 1])) kinds[i] = kinds[i + 1];
@@ -587,6 +593,7 @@ function tramPlaces(ctx) {
     put(x, z, r, kind);
   };
   for (const [x, z, r] of GREEN) put(x, z, r, GRASS);
+  for (const [x, z, r] of STREET_TRACKS) put(x, z, r, ASPHALT);
   for (const [x, z] of PAVED) put(x, z, 22, RED); // also where no tram of the game stops
   for (const e of ctx.trams?.network.edges || []) {
     for (const { s } of e.stops) add(e, Math.max(0, s - 16), 22, RED); // a tram stands with its nose at s

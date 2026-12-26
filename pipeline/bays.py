@@ -167,12 +167,12 @@ def find(raw, out, wanted):
 
 
 def write(out, rows):
-    text = ",\n".join(json.dumps(r, separators=(",", ":")) for r in sorted(rows))
+    text = ",\n".join(json.dumps(r, separators=(",", ":")) for r in rows)
     (pathlib.Path(out) / "bays.json").write_text(f'{{"rows":[\n{text}\n]}}\n')
 
 
 def main(raw, out):
-    write(out, find(raw, out, CLIP.contains) + [list(r) for r in ROWS])
+    write(out, sorted(find(raw, out, CLIP.contains) + [list(r) for r in ROWS]))
 
 
 if __name__ == "__main__":

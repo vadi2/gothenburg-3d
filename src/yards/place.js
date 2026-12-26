@@ -115,7 +115,7 @@ export function* placeRows(ctx) {
     // All of these must hold, in whatever order: what costs next to nothing is asked first.
     for (const s of SQUARES) if (x > s[0] && x < s[2] && z > s[1] && z < s[3]) return false;
     if (ctx.terraceAt?.(x, z) || byPlanks(x, z) || onSlipway(x, z)) return false; // the stone floor of a landmark, the planks at Lindholmen's dock
-    if (ctx.farLineAt?.(x, z)) return false; // the streets, hedges and beds of outskirts.js, but for those in its strips with real houses
+    if (ctx.farLineAt?.(x, z)) return false; // the streets, hedges and beds of outskirts.js
     if (ctx.baysAt?.(x, z)) return false; // parking bays, and the asphalt round them
     if (ctx.farPaved?.(x, z)) return false; // the car parks, yards and courts of far-yards.js
     if (isClear(x, z)) return false; // the paths and yards of outskirts-clear.js
@@ -342,8 +342,8 @@ export function* placeRows(ctx) {
     }
   }
 
-  // Beds with a rim where a yard is paved.
-  const sites = data.landuse.landuse.filter((l) => l.c === 'construction' || l.c === 'brownfield').map((l) => { const ring = flatToXZArray(l.r[0]); return { ring, b: ringBounds(ring) }; });
+  // Beds with a rim where a yard is paved, but none on a building site or in a railway yard (pipeline/rail_yards.py).
+  const sites = data.landuse.landuse.filter((l) => l.c === 'construction' || l.c === 'brownfield' || l.yard === 24).map((l) => { const ring = flatToXZArray(l.r[0]); return { ring, b: ringBounds(ring) }; });
   const onSite = (x, z) => sites.some(({ ring, b }) => x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, ring));
   const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z) && !onSite(x, z), crowded, add, skip: (x, z) => ctx.indoors?.(x, z) || x > MARKET[0] && x < MARKET[2] && z > MARKET[1] && z < MARKET[3] || Math.hypot(x - KUGGEN_MIDDLE[0], z - KUGGEN_MIDDLE[1]) < 55 }); // photos show none round Kuggen
   return { rows, count, gardens, planters, rocks, steps: steps.rows };

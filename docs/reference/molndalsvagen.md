@@ -37,22 +37,30 @@ deck lies about a metre higher against the ground and the way in is a ramp of 7 
 ## Yards
 18 yards in Krokslätt and 10 on Mölndal's side showed as lawn: 25 of asphalt and 3 of gravel, traced off the aerial photos of 2025 and (Mölndal) 2021, in `pipeline/asphalt_yards.py`.
 
+## The two blocks round gardens, (1922,2683) and (1944,2764)
+- Seen and measured: four wings under low ridges of grey sheet, 23, 23, 20 and 19 m at the eaves, round a garden with a flat house of 11.5 m under sedum. Panels in two rows on the long western and eastern wings, white vents over the stairs, a plant for cooling sunk into the eastern slope. The base map's lines of the roofs lie 1 to 3 m beside the outlines the game had: `pipeline/blocks/krokslatt_courts.py`. Balconies of pale wood towards the garden, on the southern wing towards the street south of it. The map draws a footpath through the shed at (1920,2660), so it stands open at both ends until that path goes 3 m further west.
+- The southern block is flat; its eastern part stands 2.7 m higher, with a white edge between the two from corner to corner of the court, and a brown strip along the street in the east.
+- The gardens lie in the shadow on the photo. Made brighter it shows round paved places, 2 to 9 m across, dark red shrubs, lanes along the walls, hedges, and four sheds under sedum: `src/yards/krokslatt-courts.js`.
+- Guesses: the pitch of the ridges (0.2; the photo's light says they are low, not how low), what grows in the beds, how high the vents are.
+
 ## The houses that were missing
-`pipeline/krokslatt-sheds.json` has 83, set by `pipeline/krokslatt_sheds.py`: garages, sheds, a hall in the yard at (2116,3144), a house at (1452,2298). Outlines from the base map, checked one by one against the aerial photo.
+`pipeline/krokslatt-sheds.json` has 95 houses, set by `pipeline/krokslatt_sheds.py`: garages, sheds, a hall in the yard at (2116,3144), a house at (1452,2298). Outlines from the base map, checked one by one against the aerial photo.
 Heights: the base map's roof lines above the city's height model. The white shop building is drawn by hand from the aerial photo; its 7 m are two floors, a guess.
 The garages at (1736,3091) and the open roofs at (1839,2575) and (1865,2568) had a street mapped on top of them: `pipeline/around_houses.py` leads it past them. Left out: a shed on the tram line at (1372,1639); a petrol station that was being taken down at (2203,3015).
+
+OpenStreetMap has a footpath through the northern annex of the long house, at 1821,2686, and the aerial photo shows a roof over it: in the game there is a passage under it, 2.4 m wide (a guess).
+The hall at 2159,2580, between the road bridge and Almedalsvägen: outline and height (6.3 m) from the survey, a blue-grey sheet roof in the bridge's shade on the aerial photo. Its walls and gates are a guess. In the game its eastern 3 m are left out: the lane that runs there is drawn with a pavement, on the photo it is a yard.
 
 ## Guesses
 - The gearbox factory: its north and east walls and the windows of the hall. The parking deck: its wall to the street, a closed one with ribs; railings and lamps are simple ones.
 - How high the planted strip on (2093,2638) stands above its roof: 1.2 m. Walls and height of the two small houses at (1435,2299) and (1444,2311): 3.4 and 3 m.
 - The colours of the render in the block at (1303,1448). That it is render: pale edges of walls in the aerial photo.
-- (1906,2498): which bays are dark, the balconies and all of the walls to the court; the steps from the street up to the court, and that it lies on a garage.
+- (1906,2498): which bays are dark, and the walls to the court; the balconies to the south and along the tracks. Those to the west (six stacks) and to the court in the east (two and three) hang where the base map has a small roof over them; the steps from the street up to the court, and that it lies on a garage.
 - The walls at Eklandagatan (1181,1437) and (1303,1448): guessed when built; a photo of the street side is now described in [Korsvägen](korsvagen-liseberg-orgryte.md#korsvägen-in-2023-from-four-places). The look of the yards and the backs of the works.
 - One colour for each roof; in truth the side to the street and the side to the yard often differ.
 - The heights at Eklandagatan (1318,1830) and (1399,1813): all houses of a block have the one height of the old outline. North of them, at (1181,1437) and (1303,1448), each house has its own, 16.8 to 22.4 m: the edge of the roof in the base map above the ground round the house.
 
 ## Still wrong
-- A dark hall of 30 by 9 m, 6.4 m high, south of the road bridge at (2160,2580) is missing. Almedalsvägen, which ran through it on the map, now bends round it (`pipeline/seen_streets.py`), so the plot is free.
 - No cars stand on the roof of (2031,2843), a car park in truth.
 - The gearbox factory's grey south gable has a spiral stair in truth.
 - At (2050,2840) the ground in front of the shop building rises in a bank, where in truth there is a level pavement.

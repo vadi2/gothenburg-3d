@@ -42,7 +42,7 @@ Compared in Standard on 68de595, nos. 1 to 11 and the Haga side again on 0ec170b
 | -905,1395 to -905,1470 | 1899 to 1904: six floors, brick with plaster or stone; two pointed gables next to the church. South corner new in 1982 | White, cream and brown plaster, level |
 | -883,1560 | **1981**, one long even front (w): so the long even block is right here | 25.8 m, fine |
 | -890,1660 | 1973 to 1979 (w) | not compared |
-| -906,1756 Bäckebron | 1924 to 1929, see [Linnéplatsen](linneplatsen-and-slottsskogen.md) | brick and roof since #557; colour, corner stones and lines still wrong, see [Annedal's crossing](annedal-crossing.md#linnéplatsen-again-t47s-repairs-on-48eefa65) |
+| -906,1756 Bäckebron | 1924 to 1929, see [Linnéplatsen](linneplatsen-and-slottsskogen.md) | built as a model since 26 December (T47), `src/features/landmarks/backebron.js` |
 
 **Colours of nos. 35 to 23, from south to north** (seen from the east in evening light, [skansen-air]; numbers by their order, a): the church in tan stone with a red tile roof and a **slim, nearly black spire**, green at its foot; **33** cream under a pale green roof; **31** grey-white with a plain pointed gable; **29** tan with a curved cream gable; **27** the tall cream gable full of ornament; **25** pale brown brick, red roof;
 **23** at Prinsgatan **dark red-brown brick with white arches over the windows** and white bands, dark brown roof, small pale gable at the corner. North of Prinsgatan orange-red brick. All roofs but two are red. The house of 1968 opposite (-838,1300) is **mustard yellow**, a long even slab with a pale yellow edge at the roof.
@@ -57,13 +57,13 @@ Compared in Standard on 68de595, nos. 1 to 11 and the Haga side again on 0ec170b
 | **-871,1245** no. 32 A, "Villa Ideborg" | 1897, a detached small house of three floors: stone or plaster below, **wood** above, with a **pointed turret and gables**, decorated balconies, a light roof. The last of its kind (w). Behind it trees and rock up to Skansen Kronan, whose roof shows above | Not to be seen from the street, the next one hides it |
 | **-882,1250** in front of it | **One floor of shops** from 1931 with a terrace on top (w, seen) | A grey office with four bands of glass, 13.4 m, across the whole view |
 | -838,1300 | One large brick building of 1968 (w) | 25.8 m, cream walls with small even windows |
-| -847,1374 | 1902, corner tower, rich front (w); no. 40, see [below](#three-houses-again-on-df8c4ac4) | Brown brick, green onion |
+| -847,1374 | **1903**, on the portal; corner tower, rich front (w); no. 40, see [below](#three-houses-again-on-df8c4ac4) | Modelled since 26 December: `src/features/landmarks/linnegatan-40.js` |
 | **-835,1395 to -830,1418** nos. 42, 44, 46 | 1912, **red-brown brick**, steep broken tile roof. No. 44: in the middle a **plain pointed gable** three floors high from the eaves up, four small arched windows in it, two flat bays, windows of many panes, three arched doorways, front garden with a brick wall | White and yellow plaster with shops wall to wall |
 | **-827,1441** no. 48 | 1904, **the whole front in limestone** (w), pointed gable, arches over windows and door. One of few in the city | White plaster, grey-blue roof |
 | **-825,1465** no. 50 | 1902, the corner to Majorsgatan: a slim square corner tower one floor above the eaves, on it an **onion dome on a thin neck** with a spike; mansard with dormers | White plaster, round corner without anything on top. The red roof is right |
 | **-816,1508** no. 52 | 1905 to 1907, **pale brick with patterns** (w), cut corner with a **stepped gable** on top, a second gable further south, two columns of balconies | White, small square windows of the 1950s |
 | -815,1532 to -813,1581 nos. 54 to 60 | 1925 to 1927, four houses as one: six floors, **yellow brick** over a smooth plaster ground floor with arches, wide plaster band under the eaves, small even windows, no balconies. Roofs from the air (2025): red to the yard, to the street orange on nos. 54 and 56, brown on 58 and 60, brown-red on the corner, no. 62 | White, then red, then white |
-| -794,1664 nos. 64 to 66; -820,1755 | 1983 to 1985 (w); the first: orange brick and tall red gables, see [below](#three-houses-again-on-df8c4ac4) | the first a pale brown brick slab with a flat roof; the second not compared |
+| -794,1664 nos. 64 to 66; -820,1755 | 1983 to 1985 (w); the first: orange brick and tall red gables, see [below](#three-houses-again-on-df8c4ac4) | The first is modelled since 26 December: `src/features/landmarks/linnegatan-64.js`; the second not compared |
 
 Which outline is no. 42, 44 and 46 is my reading: the map has five outlines from Djupedalsgatan to Majorsgatan, the museum six numbers.
 
@@ -102,16 +102,19 @@ Colour photos from Commons, compared in Standard at 13:00. Seen unless marked.
 **Roof of bright red ribbed sheet, `#ba776f`, that comes down over the top floor**; wide bays of brick break through it as **tall blunt gables with a red edge**, the highest right at the corner, two floors above the eaves (a). In the notches between the bays **stacks of balconies in pink-red steel with crossed bars,
 several of them glazed**. Eight floors to the eaves with the two lower ones (a). In front, towards Linnégatan, a raised garden with a wall and three round-headed clipped trees.
 *Game*: pale brown brick, one flat roof line with a white edge all round, even square windows with white frames, white open balconies in columns on the outside of the wall, a grey foot. No red roof, no gable, no band, no garden.
+*Built on 26 December* (`src/features/landmarks/linnegatan-64.js`), all but the raised garden. No photograph found of the fronts to the north, to Sveagatan and to the yard: those are guesses.
 
 **No. 40 (-847,1374; the outline is my reading), corner to Djupedalsgatan**: [linne-40], from about -893,1338 facing yaw 128 (the photo's own coordinates lie inside the house across the street).
 *Real*: **pale grey-beige brick**, `#91826b` in shade, with thick **cream plaster frames round every window**, carved tops in one row; **red sheet roof**, `#8d2e1c` in sun. On the corner an eight-sided bay goes up into a **turret of cream plaster with round windows**, on it a **low black dome, then a thin black
 spire** about two thirds as high as the dome is wide, then a needle as long again. Curved gables on both sides of it. Balconies of dark brown ribbed sheet.
 *Game*: brown brick with dark window heads, a round turret under a **green onion**, a pointed gable further along, a pale flat roof edge.
+*Built on 26 December* (`src/features/landmarks/linnegatan-40.js`) with what an agent's photograph of the portal adds: the two lower floors are cream plaster with stripes of orange brick, the first-floor windows have flat arches, dark brown sashes, a red double door between
+"19" and "03". **The roof is dark grey with many skylights in the aerial photo of 2025**, not red any more: the attic became flats and the roof was laid anew in 2019 to 2020 ([the agent's list of repairs](https://www.lundin.se/beskrivning/cmbolgh5l8jrn3hjftosq2c/linn%C3%A9gatan-40)).
 
 **Bäckebron (-906,1756)**: [linne-69], from -868,1824 facing yaw 324. What [Annedal's crossing](annedal-crossing.md) says is right; new from here:
 the cut corner towards the square is a **front of its own**: four flat brick piers with three columns of windows between them, up to the fifth floor; a dark moulding; on the sixth floor a small blind arch above each pier; and a **stepped brick wall with four round green medallions, one above each arch, that stands up into the roof**. One small balcony in the middle of this front.
 **Small black iron balconies, one window wide, above each other** beside the corner, wider ones further along the street. Roof of red sheet, `#b1847f` under cloud, hipped over the corner, with many small dormers and broad chimneys boxed in red sheet.
 Towards the square a row of clipped round trees behind a low fence, half as high as the ground floor and the next together (a).
-*Game*: the plain front goes round the corner, no piers, no raised wall, no balcony; the colour is still cream with a line on every floor.
+*Game*: built as a model since 26 December (T47), `src/features/landmarks/backebron.js`; guesses at the head of that file.
 
 **The crossing itself** (same photo): traffic islands of **small grey setts with granite kerbs**, blue round arrows, yellow and blue striped posts, a sign post, grey litter bins, a field of pale slabs in the road. In the game the islands are lawn with daisies and the road between them is one wide empty field of asphalt.

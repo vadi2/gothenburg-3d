@@ -28,6 +28,22 @@ export function longest(r) {
   return most;
 }
 
+/** The way a house runs, one metre long: the side that most of the walls lie along or square to (less so the more they turn from it, up to 5 degrees), of several the longest. */
+export function mainWay(r) {
+  const sides = [];
+  for (let i = 0; i < r.length; i += 2) {
+    const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], l = Math.hypot(dx, dy);
+    if (l > 0.01) sides.push([dx / l, dy / l, l]);
+  }
+  let most = 0, way = [1, 0];
+  for (const [ax, ay, long] of sides) {
+    let fits = long * 0.01;
+    for (const [bx, by, l] of sides) fits += l * Math.max(0, 1 - Math.min(Math.abs(ax * bx + ay * by), Math.abs(ax * by - ay * bx)) / 0.087);
+    if (fits > most) { most = fits; way = [ax, ay]; }
+  }
+  return way;
+}
+
 export function perimeter(r) {
   let p = 0;
   for (let i = 0, n = r.length; i < n; i += 2) { const k = (i + 2) % n; p += Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]); }
@@ -118,6 +134,16 @@ export function insetRing(r, d) {
     out[i + 1] = r[i + 1] + ((ax + bx) / m) * d;
   }
   return flips(r, out) ? null : out;
+}
+
+/** `fixed` without the walls that go straight on into a free one: a lower wing that covers only a part of a front. */
+export function wholeWalls(r, fixed) {
+  const n = r.length, out = { ...fixed };
+  for (let turns = 0; turns < n; turns += 2) for (let i = 0; i < n; i += 2) {
+    const h = (i + n - 2) % n, k = (i + 2) % n, ax = r[i] - r[h], ay = r[i + 1] - r[h + 1], bx = r[k] - r[i], by = r[k + 1] - r[i + 1];
+    if (!out[h] !== !out[i] && ax * bx + ay * by > 0 && Math.abs(ax * by - ay * bx) < 0.2 * Math.hypot(ax, ay) * Math.hypot(bx, by)) out[h] = out[i] = 0;
+  }
+  return out;
 }
 
 /** insetRing() where the walls with `fixed[i]` stay where they are. Null if an edge would flip, or a corner between a fixed wall and a free one is nearly straight. */

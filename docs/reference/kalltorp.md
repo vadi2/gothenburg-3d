@@ -75,7 +75,7 @@ Real houses since December 2026 up to just west of Stabbegatan: 570, about 610 s
 - **Fire station on Torpagatan** (3764,-1243): two wings under orange tiles, eaves near 7.8 m, a low hall with nine red skylights in a row, white roofs on the low parts at both sides. The yellow brick is a guess.
 - **Works by the tram depot** (3905,-1628): sheds of red sheet at several heights, dark roofs with coolers in the east.
 - **Branching building** (4045,-1614): the southern end two floors lower, six fields of solar panels.
-- **Curved school** (4170,-1038, see vastra-torpa.md): five parts, each under a gable of its own, eaves level. **Row with brick at its southern end** (4111,-956): three houses of two parts each, the southern one about 2.5 m higher. By the photo of 2025: the ridge along the row, a wide box of sheet about every 8.5 m to the street in the west, to the lane in the east a wide gable on one part and a small one on the other. Pitch and windows are a guess; the southern end has a red roof there, dark in the game.
+- **Curved school** (4170,-1038, see vastra-torpa.md): five parts, each under a gable of its own, eaves level. **Row with brick at its southern end** (4111,-956): three houses of two parts each, the southern one about 2.5 m higher. By the photo of 2025: the ridge along the row, a wide box of sheet about every 8.5 m to the street in the west, to the lane in the east a gable as wide as the house on every second part, standing on the inner line of the wall. The bays that stand out 2 m from that line are not under the sheet: they end lower, with pale terraces on them, and a row of balconies runs along the front of the southern ones. The southern 4 m are a flat red roof. A guess: how much lower the bays are (one storey), their balconies in the north, pitch and windows.
 - **Houses under pale sheet** (4097,-850): two of two halves, eaves 1 to 2.5 m apart, with box dormers, and a narrow one across the street; **three slope houses** (3975,-835) with solar panels and striped fronts. The terrace between two of them is no house.
 - **School** (3867,-431), the **long house behind it** with solar panels and a planted strip, **two halls** (4256,-878).
 - **Linked villas** (4430,-773; 4449,-782): 11 gabled houses with low links and garages between them, eaves 3 to 5.4 m. **Home for the old** (4622,-798): three wings with hipped roofs, two bridges.
@@ -179,3 +179,7 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 - Floors: they wait for the count of floors of the whole city. The eaves of 35 houses were measured again on the base map on 25 December (`pipeline/heights.json`).
 - The front gardens with low walls along Björcksgatan.
 - The glass on the balconies of Nya Munkebäck, the two paintings (T09).
+
+## The filling station at (3485,-1798)
+
+Seen in the photo of 2025: 16 white vans in two rows and by the wall, 11 white box trailers and six open ones with their drawbars to the yard along the western edge, about 20 cars, most of them dark, and a small house at (3509,-1810) that is on no map. `src/features/filling-station.js` puts them there. **Guesses**: the sort of car, the trailers' height, the small house's height and walls. The trailers stand 1.4 m further east than in the photo, because the map's asphalt ends there.

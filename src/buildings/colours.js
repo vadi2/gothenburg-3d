@@ -100,13 +100,10 @@ export const SEEN = [
   { at: [-988, -1230], style: 2, wall: '#85604f', brick: 1, roof: '#855c50', cap: '#8ca89f', towers: [[-978.5, -1229.5, 2.6, 'dome', 1.8]] },
   { at: [-988, -1198], style: 2, wall: '#966c58', brick: 1, roof: '#855c50', cap: '#8a4a40', towers: [[-986.5, -1202, 2.6, 'hood', 2.2]] },
   // Linnéplatsen, docs/reference/linneplatsen-and-slottsskogen.md
-  // Linnégatan south of the church and at no. 40, docs/reference/linnegatan.md: the brick is what most of the street has, its shade is by eye
+  // Linnégatan south of the church, docs/reference/linnegatan.md: the brick is what most of the street has, its shade is by eye
   { at: [-906, -1408], style: 2, wall: '#8c6250', brick: 1, roof: '#8a4a40', bays: [[-896.6, -1405.6, 7.8, 5.4]] },
   { at: [-899, -1425], style: 2, wall: '#b39a74', brick: 1, roof: '#8a4a40', cap: '#717d76', towers: [[-893.2, -1432.3, 2.3, 'hood', 1.4]] },
-  { at: [-848, -1370], style: 2, wall: '#a08c70', brick: 1, roof: '#8f9b92', cap: '#7f9a8e', towers: [[-857.4, -1364.2, 2.7, 'dome', 1.8]], bays: [[-854, -1385.5, 5.2, 3.6]] },
   { at: [-954, -1636], style: 2, wall: '#cfc8b6', roof: '#8a5548', tiles: 1, bays: [[-967, -1629, 7.8, 5.6, 0]] }, // Nordenskiöldsgatan 20
-  { at: [-906, -1756], style: 2, wall: '#a89f8a', brick: 1, roof: '#956264' },  // Bäckebron
-  { at: [-745, -1716], style: 2, wall: '#cdbb94', brick: 1, seed: 91, roof: '#8f4a40', iron: 1, towers: [[-742.6, -1713.8, 3.1, 'hood', 0.6, 1]] }, // Olivedalsgatan's corner, 1904, docs/reference/annedal.md
   // The canal and the harbour
   // Järntorget
   { at: [-830, -865], style: 2, wall: '#b98a76', brick: 1, roof: '#8f5a50', cap: '#66788e', towers: [[-848.2, -857.6, 2.4, 'onion', 2.2], [-828.4, -853.8, 2.6, 'onion', 2.8], [-807, -859.2, 2.4, 'onion', 2.2]] },

@@ -5,14 +5,23 @@ import { flatToXZArray } from '../core/geo.js';
 import { settleHeights } from '../buildings/classify.js';
 import { extruder } from '../buildings/extrude.js';
 
+// Houses beyond the height grid stand on the ground as it is drawn south of z 5168, and south of z 4190 in the east (Mölndal); the others in the east were fitted to ctx.heightAt, with their yards.
+const onDrawnGround = (x, z) => z > 5168 || (x > 4784 && z > 4190);
+
 export default {
   name: 'eastern-estates',
   order: 12, // after the buildings, whose walls and roofs these share
   init(ctx) {
     if (!ctx.outskirtsComing || !ctx.buildings) return; // no ground there
+    /** The ground that these houses stand on, once the land beyond the map is there: whoever puts something on their roofs asks the same (far-yards.js). */
+    ctx.farGround = (x, z) => (onDrawnGround(x, z) ? ctx.terrain.surfaceAt : ctx.heightAt)(x, z);
     /** Outskirts waits for this before it sets down its boxes: none where one of these houses stands. */
     ctx.farHouses = ctx.load('far-houses').then(({ buildings }) => {
-      for (const b of buildings) { b.rc = b.k; ctx.addCollider(flatToXZArray(b.r[0]), 'building', b); }
+      for (const b of buildings) {
+        b.rc = b.k;
+        b.open = b.c === 'carport' && !!ctx.addCanopies; // a roof on posts, see canopies.js; without that feature a box
+        ctx.addCollider(flatToXZArray(b.r[0]), b.open ? 'canopy' : 'building', b);
+      }
       return buildings;
     });
     ctx.farHouses.catch(() => {}); // the job below says so
@@ -26,7 +35,8 @@ export default {
       settleHeights({ stats: {} }, houses);
       const group = new ctx.THREE.Group();
       group.name = 'eastern-estates';
-      ctx.buildings.draw(group, extruder.build({ THREE: ctx.THREE, heightAt: ctx.heightAt }, houses, new Map()));
+      ctx.buildings.draw(group, extruder.build({ THREE: ctx.THREE, heightAt: ctx.farGround }, houses, new Map()));
+      ctx.addCanopies?.(houses.filter((b) => b.open), ctx.farGround);
       await add(group);
       ctx.stats.easternEstates = houses.length;
     }, { standard: true });

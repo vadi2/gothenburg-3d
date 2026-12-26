@@ -38,7 +38,8 @@ The wooden houses of 1948 on Gamla Björlandavägen (-2474,-2322 to -2599,-2389)
 |---|---|---|
 | **-2388,-2446**, -2342,-2462 | Round the square: arcades, ground floor of natural stone, yellow brick above, bay windows, cornices with a profile; brown roofs with orange edges, eight stacks along the southern house, a cap of sheet along the ridge of the eastern one | Made; without arcades, bay windows and cornices, and the edges are not orange |
 | Tower on the square | Yellow brick, nine floors, hipped roof of sheet, a cornice of brick | |
-| **-2278,-2454**, -2223,-2446, -2140,-2438, -2079,-2431 | Angled blocks of three floors, hipped roofs of tiles, stone round the doors; two rows of chimneys along each wing that runs north to south, one by the ridge, one to the side, and roof windows in pairs on both slopes; the wings from west to east have one wide pale chimney for each stairwell | Chimneys and roof windows made where the photo has them (`bjurslatt-tops.js`); without the stone round the doors |
+| **-2278,-2454**, -2223,-2446, -2140,-2438, -2079,-2431 | Angled blocks of three floors, hipped roofs of tiles, stone round the doors; two rows of chimneys along each wing that runs north to south, one by the ridge, one to the side, and roof windows in pairs on both slopes; the wings from west to east have one wide pale chimney for each stairwell. Pale balconies in stacks on both sides of the stairwells: on the first three blocks to the west and on the southern walls, on the fourth only two at the south end of its street side, which has a small gable of pale sheet over each of its four entrances | Chimneys and roof windows made where the photo has them (`bjurslatt-tops.js`), and since then the balconies, the doors at the ends of the paths and the gables (`bjurslatt.js`); without the stone round the doors. A guess: the balconies on the first block's west side, which lies in shadow, the doors where no path shows, how high the gables are |
+| -2289,-2415, -2206,-2407, -2126,-2399 | At the south gates of the first three angled blocks, on grey paving: nine columns over sunken waste containers at each, five narrow ones with a pale front and four wide blue-grey ones | Made (`src/yards/slatta-damm-waste.js`). Places, widths and paving off the photo; height, hatches and lids are a guess |
 | **-2053,-2517** to -2165,-2538 | Four point houses on Scholandersgatan: plaster, hipped tiled roofs, two pale chimneys at the ridge; the third (-2128,-2531) with new orange tiles and red dormers, one 3.6 m wide to the south, one each to the east and west | Built: chimneys, dormers and roof windows where the photo has them (`bjurslatt-tops.js`) |
 | **-2114,-2365** Malmöhuset, 1951 | One of three houses built to compare ways of building: two halves of 38 m, one set back 6 m, yellow brick, steep tiles; six balconies of bare concrete to the south on each, 1.5 m deep; red chimneys in pairs on the northern slope, two pale stairwell heads, two or three pale hatches low beside them | Made; the flat recesses in the roof behind the balconies are not |
 | **-2199,-2373**, -2278,-2381 Stockholmshuset and Göteborgshuset, 1951 | Yellow roughcast, gabled roofs, eight small balconies to the south with railings of corrugated sheet; a row of chimneys on the northern slope, five red and one pale on the first, eight red on the second | Made |
@@ -85,6 +86,61 @@ Fronts, roofs, chimneys and panels are read off the photo of 2025. The villa at 
 - Car parks: -2315,-2650 and south of it -2325,-2570 and -2294,-2558; on the estate -1804,-2672, -1760,-2680, -1718,-2700, -1838,-2605 and -1835,-2566, with single rows beside its street and cars end to end on the lane before the long block; the row of 90 m at -2740,-2580; bays and asphalt west of the school. 307 bays; the row in the shade at -1820,-2638 has none, only its asphalt. How many were taken in each row is counted on the photo, by `car_park_fill.py` but for two rows in deep shade (-1835,-2600; -1833,-2563), counted by eye. Rows of two bays are not in that list, so chance fills them.
 - Play yards: slabs with pits of sand in the four bends of the zigzag, three yards between the long rows at -2000,-2645, one behind the bicycle store of the estate, two small ones at -2249,-2617, and at the school a paved court with a tower in the middle and four pits. Where a thing stands is seen; which sort it is, is often a guess.
 - Not made: the low hedges round the pits at -1982,-2662 on the sides the survey lacks, the round bed in the slabs at -2572,-2588, the canopies for bicycles, the tables with benches.
+
+## North of Gulmårevägen, beyond the old edge of the map
+Outlines from Overture Maps, heights and slopes from the corners of the roofs in the city's survey, colours, porches and ground off the aerial photo of 2025; `pipeline/beyond_edge.py` (strip `gulmarevagen`), `src/buildings/districts/gulmarevagen-north.js`, `src/yards/slatta-damm-estate.js`. No photo from the street was found.
+
+| Place (x, z) | Really | In the game |
+|---|---|---|
+| **-1558,-2852**, -1562,-2832, -1569,-2762, -1571,-2741; -1624,-2776, -1631,-2758; -1576,-2879, -1556,-2875; -1638,-2735, -1618,-2728, -1597,-2723 | Eleven homes under one slope of ribbed blue-grey sheet, 14 by 10 m: 2.7 m high at the street, 5.9 m at the garden (15 to 16 degrees). Before the low side a second, paler strip of roof about 2 m deep, as long as the house | Made. That the strip is an open porch on posts is a guess |
+| **-1528,-2848** to -1540,-2754; -1521,-2869, -1506,-2712, -1518,-2733, -1539,-2732, -1576,-2720; -1589,-2861, -1598,-2842 | Houses of two floors, 16 by 10 m, roofs of 3 degrees; the last two 7 degrees, low towards the garden. Hedges divide the gardens behind the five in the middle in two, so two homes each | Made |
+| **-1603,-2820**, -1566,-2810, -1613,-2794, -1571,-2784 | Four square houses round the crossing, two floors, 5 degrees, each pair falling away from the street between them | Made; that they hold flats, and their balconies, are a guess |
+| **-1502,-2866** to -1479,-2724 | Row along the main road: eight houses of three floors, 10 degrees, low towards the road, with links of two floors; blue strips on the garden side | Made; the blue is drawn as the fronts of balconies |
+| Between them | 26 garages, most joined to the house | Made; which way their gates face is seen by the drives and cars |
+| Three shared gardens | Gravel paths, growing beds, two pits of sand, a dry stream of gravel between lawns, cold frames, beds under dark nets; copper-brown (beech) hedges round nearly every garden | Made; hedges and walls from the survey. What grows is not known |
+| **-1872,-2747** | House of 97 m in two parts along the wood, orange tiles, hipped at both ends, pale chimneys west of the ridge; two low stores north of it | Made; walls and balconies are a guess |
+| **-1392,-2838** | Large flat-roofed workplace across the main road, dark felt, six fields of solar panels, car parks on two sides | Made, all as high as its middle; brick is a guess |
+| x -1750 to -1525, z -2990 to -2740, and four houses at -1365,-2944 | Villas by the wood, and a yard with its house on the rock; -1651,-2921 and -1682,-2888 with orange tiles, solar panels on -1685,-2784 | Outlines, heights and colours; walls by the game's own rule |
+| **-1704,-2730** | A meadow, though the map has a house | Taken away |
+
+## The works by Tuvevägen, beyond the old edge of the map
+x -1335 to -1000, z -3004 to -2642, behind the building market. Outlines from Overture Maps (seven of them cut into the parts the photo shows, `pipeline/blocks/tuve_works.py`), heights from the city's survey, roofs and yards off its aerial photo of 2025. `src/buildings/districts/tuve-works.js`, `src/yards/tuve-works-yard.js`, the asphalt in `pipeline/asphalt_yards.py`. No photo from the street was found, so walls, windows and gates are a guess except where a strip of the south wall shows.
+
+| Place (x, z) | Really | In the game |
+|---|---|---|
+| **-1278,-2868** | Hall of 146 by 45 m, dark grey sheet, six rows of six roof lights across it, three groups of five vents along the west; three rows of parking west of it | Made |
+| -1211,-2980 | Hall of 94 m, grey roof, pale red walls, eight roof lights and seven brown hoods in two rows, an orange tower on the south edge | Made |
+| -1204,-2877 and -1182,-2925 | A haulier: pale turquoise roof with a white line along its ridge, and a grey one over cream walls; between them the largest yard, with lorries' boxes | Made; lorries are drawn as containers |
+| -1088,-2897, -1061,-2889 | Dealer: pale green roof with a red and a white field; west of it two full rows of vans and cars. Two white halls | Made |
+| **-1294,-2753** | Blue walls, solar panels in the south half, a dark wing in the south-east | Made |
+| **-1076,-2721**, -1058,-2739 | An office of two square pavilions with a small one between: each roof folded along the diagonal from north-west to south-east, a thin pale wall across both high corners | Made; slopes from the survey, the height of the thin walls from their shadows |
+| -1002,-2715 | Long hall, blue walls and roof edge, asphalt round it, stacks of timber in the south | Made |
+| -1070,-2665 | Low ridges on three sides of a yard, dark, solar panels on their slopes | Made |
+| The yards | Asphalt nearly everywhere, lawn only along the two streets and round the office; bare earth and heaps at -1120,-2753 | Made, with 284 cars where they stand on the photo. Eleven outlines of the map were containers, heaps and goods, not houses: left out |
+
+**Places on the roofs:** the photo shows a roof up to 1.7 m north of its walls, more the higher it is; what stands on the roofs is set back by that. The hall at -997,-2908 lies across the border to T65's ground and is still two plain boxes.
+
+**Colours:** a photo taken from the air under a blue sky makes grey sheet look bluish, and the game's own sky adds the same blue once more. The roofs are therefore greyer in the code than the pixels are.
+
+## Both sides of Tuvevägen farther north
+x -2000 to -1000, z -3450 to -3000: 165 houses in place of boxes (`pipeline/beyond_edge.py`, strip `tuvevagen`, and two at the north end of `gulmarevagen`). Outlines from Overture Maps, heights and lower parts from the city's survey, everything on the roofs and in the yards off the aerial photo of 2025.
+- **Works:** 38 looks in `src/buildings/districts/tuvevagen-works.js`. West of the road a builders' yard, a workshop of two wings and a dealer in machines with a low office under a folded roof. East of it a shop with an annexe the map lacks, a hall 100 m long with a red north end, four low houses behind it. By the slanting street a brick goods station, a depot with containers up to three high, and seven long workshops.
+- **A shell of bare concrete** at -1425,-3017: walls and a floor without a roof, one floor high, rubble round it. The survey has no roof there; the 3 m are a guess, and the game closes it with a flat roof.
+- **Nineteen outlines left out** (`GONE`): containers, heaps, lorries and parked goods the map took for houses. **Ten houses added** (`pipeline/missing_houses.json`): the annexe, a villa at -1742,-3323, garages and sheds, all with a roof in the survey.
+- **Yards:** `src/yards/tuvevagen-works-yard.js` (284 cars, 522 containers, skips, packs), asphalt in `pipeline/asphalt_yards.py`. No bays are painted there. Machines of the dealer are drawn as skips.
+- **Villas** on the rock: walls by the game's own rule. For 18 houses the shape of the roof is read off the photo (`tuvevagen-villas.js`). The red villa on the wooded hill at -1275,-3086 has a turret, which is not built.
+- **The photo leans both ways here:** up to z about -3280 roofs lie north of their walls (3 m at a height of 5 to 10 m), beyond that south of them (3 m at 10 m). The fourth value in `HALLS` puts that right.
+- **Guessed:** walls other than the southern ones, doors, gates and windows.
+
+## The villas on the hill in Tuve
+x -3250 to -2000, z -3565 to -3200: 191 houses in place of boxes (`pipeline/beyond_edge.py`, strip `tuvevillas`): villas and their garages, sheds and porches. The height grid of the city ends at z -3568: a house beyond that stands on the wrong ground if it is in `buildings.json`, so what comes farther north belongs in `far-houses.json`.
+
+- **Outlines:** Overture Maps has the villas as plain rectangles that lie 1 to 6 m beside the real ones. They stand on the roof edges of the city's survey now, bays and steps included; some 45 garages, sheds and lower parts that Overture lacks come from there too (`from_survey()`).
+  Outlines of garages that fit stayed Overture's.
+- **Heights:** measured for 180. Sheds and garages count from 1 m up (1.8 m in the rest of the city): many here are dug into the slope. The other 11 are lower still or have no survey: they get 2.5 m. The garage at -3000,-3268 was 7.5 m high in the map; it gets the 2.7 m of the game's other garages, which puts its edge some 3 to 4 m above the lowest corner of its ground, where the survey has 3.6 m.
+- **Roofs:** shapes and colours off the aerial photo of 2025. Hip or gable is plain to see where one slope lies in the shade; for some 15 dark felt roofs it is a guess, and how steep they are is a guess for all.
+- **Left out, though the maps have them:** a lawn on a high wall at -3207,-3429, terraces and glass over them at -3239,-3319, -3074,-3274, -2941,-3299 and -2976,-3348, a covered pool at -3030,-3530 and a stack of wood at -3192,-3202.
+- **Guessed:** all walls, doors and windows.
 
 ## The works in the east, two slabs, the pre-school and the filling station
 Off the city's aerial photo of 2025, in `src/buildings/districts/slatta-damm-works.js` and `src/yards/slatta-damm-play.js`:
