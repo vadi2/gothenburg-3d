@@ -15,6 +15,7 @@ import { carParks } from '../traffic/car-park-ground.js';
 import { onKungstorget } from '../traffic/kungstorget.js';
 import { onSkanstorget } from '../traffic/skanstorget.js';
 import { laidAt, offFloors } from '../yards/laid-ground.js';
+import { waterPlayFloor } from './landmarks-city/water-play.js';
 import { slipwayFloor } from '../bridges/slipway.js';
 import { shoreFloor } from '../bridges/frihamnen-shore.js';
 
@@ -42,7 +43,7 @@ export default {
     const bridges = [], ends = [], cycleEnds = [], later = []; // footpaths, once all streets are known
 
     const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns, ctx.bridges?.onGround);
-    ctx.laidAt = (x, z) => laidAt(x, z) || slipwayFloor(x, z) || shoreFloor(x, z); // or bike and people sink in as deep as bare ground is drawn
+    ctx.laidAt = (x, z) => laidAt(x, z) || slipwayFloor(x, z) || shoreFloor(x, z) || waterPlayFloor(x, z); // or bike and people sink in as deep as bare ground is drawn
     ctx.pathRise = rise.at; // how much higher a cycle path lies by a kerb
 
     const onGravel = (x, z) => squares(x, z)?.r > 0.75; // a yard of gravel: a lane through it is of the same
@@ -52,7 +53,7 @@ export default {
       if (s.tu) continue; // tunnels are underground (Götatunneln etc.)
       const drive = s.t === 'road' && s.e && !s.br && DRIVEWAYS.has(s.c), xz = flatToXZArray(s.p);
       // What crosses water is drawn by bridges.js, but only as far as its deck reaches.
-      const deck = ctx.bridges?.owns(s), lines = deck ? ctx.bridges.onGround(s) : [drive ? toTheDoor(ctx, xz.slice(), s.e) : xz]; // riders stop before the wall, the drive is drawn up to it
+      const deck = ctx.bridges?.owns(s), lines = deck ? ctx.bridges.onGround(s) : s.onTracks ? [] : [drive ? toTheDoor(ctx, xz.slice(), s.e) : xz]; // riders stop before the wall, the drive is drawn up to it
       const y = s.br && !deck && (s.t !== 'rail' || s.c === 'tram') && s.c !== 'cycleway' ? 0.25 : 0; // bridges: slight lift, but no step for bikes
       if (s.t === 'road') {
         const taper = tapers.has(s) ? tapered(s, xz, tapers.get(s)) : null; // never a deck: lines is just [xz]

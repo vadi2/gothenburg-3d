@@ -2,7 +2,7 @@
 // src/core/warm-programs.js), also for what is only built or shown near the rider: otherwise the game stands still in the middle of a ride. And what takes
 // no light at all keeps the program it has. Builds part of the city by day, waits until the lamps are prepared, makes it night and goes to a few places.
 // Usage: node tests/lamp-programs.mjs. Build first (npm run build).
-// run-all: 90 s, 3 GB
+// run-all: 190 s, 3 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { gameReady } from './lib/frames.mjs';
