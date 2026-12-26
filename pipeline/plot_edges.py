@@ -87,7 +87,7 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     # T51
     "Bräcke, west of the outlines": CLEARED,
 }
-TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
+TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock", "Toltorp far villas", "Toltorp east", "Toltorp south-east", "Toltorp north-east"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
 CLEAR = {"motorway": 14, "trunk": 14, "standard_gauge": 9}  # m from the middle of the lanes or the track: no walls (CLEARED)
