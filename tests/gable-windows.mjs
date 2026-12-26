@@ -1,5 +1,6 @@
 // Windows high in the gables hang on the wall, look outwards and do not cover each other, also where the outline takes a gable in steps. On made-up houses, without a browser.
 // Usage: node tests/gable-windows.mjs
+// run-all: 1 s
 import { atticWindows } from '../src/buildings/gables.js';
 
 const WIDTH = 1.3, PROUD = 0.2; // m: a window with its frame; the most that an edge of it may stand off the wall
@@ -9,6 +10,7 @@ const HOUSES = [
   ['a plain gable: a pair at both ends', [-6, -4, 6, -4, 6, 4, -6, 4], [box], 4],
   ['steps at both ends, off the middle: one window each', [-6, -4, 6, -4, 6, 0.4, 4.5, 0.4, 4.5, 4, -4.5, 4, -4.5, 0.4, -6, 0.4], [box], 2],
   ['the same the other way round', [-4.5, -4, 4.5, -4, 4.5, -0.4, 6, -0.4, 6, 4, -6, 4, -6, -0.4, -4.5, -0.4], [box], 2],
+  ['a step whose wall is not square to the ridge', [-6, -4, 6, -4, 6, 0.4, 4.5, 0.4, 4.2, 4, -6, 4], [box], 3],
   ['walls that are not square to the ridge', [-6, -4, 5.8, -4, 6.2, 4, -6, 4], [box], 4],
   ['two parts that end in the same wall', [-6, -4, 6, -4, 6, 4, -6, 4], [box, { ...box, cy: 0.5 }], 4],
 ];
