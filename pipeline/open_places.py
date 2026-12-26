@@ -1,12 +1,12 @@
 """Houses, doors, garages, drives, garden paths, hedges and car parks where the city has no survey and no aerial photo: Mölndal south of z 4750 and all else outside Gothenburg (T55). western_villas.py is the script for what the survey has.
 
 Usage: python3 -I pipeline/open_places.py RAW_DIR DATA_DIR PLACE...   (needs pyarrow, shapely, pyproj, numpy, pandas; RAW_DIR keeps what was downloaded)
-Then:  python3 -I pipeline/far_houses.py RAW_DIR DATA_DIR lists
+Then:  python3 -I pipeline/far_layers.py
 Reads  pipeline/open/<place>.json: {"boxes": [[x0, z0, x1, z1], ...], "seen": [[x, z, {...}], ...], "gone": [[x, z], ...]}, in m, x east and z south. "seen": what is known of the house whose middle is nearest, within 6 m; its words go
        into the row as they are (look, h, k, c, rs, gables, doors, ...); "homes": n cuts a row into n homes; "parts": [{"ring": [[x, z], ...], ...}, ...] puts
        these pieces in its place, each with words of its own; "row": [east, north, m], a row of homes so wide each, whose look has `terrace`, with its doors on this side: a footpath along it and one to each door; "free": 1, no drive, path or hedge of its own; "street": 1, its look has `street`, so its height counts from the lowest corner. "gone": outlines of houses that are no longer there.
        "quarters": [[[x0, z0, x1, z1], {"look": [...], "k": [...], "h": [least, most]}], ...]: what the villas of that part look like, instead of what kind_of() makes up; by lot.
-Writes pipeline/far/<place>-houses.json, for far_houses.py, and src/yards/far/<place>.js, not to be changed by hand: what you add yourself goes in <place>-more.js.
+Writes pipeline/far/<place>-houses.json, for far_layers.py, and src/yards/far/<place>.js, not to be changed by hand: what you add yourself goes in <place>-more.js.
 
 Read off open maps: outlines, places, the kind of house where the map says one, car parks and streets. All else is made up, by the size and the shape of the outline and by lot, always the same for the same house:
 heights, walls, roofs, which small house is a garage. A front door looks to the nearest street and has a path to it; a garage opens towards the street that is easiest to reach, and has a drive; a villa without one has a drive beside it.
@@ -30,7 +30,7 @@ from build_city import proj_geom
 from build_outskirts import STREETS, gardens
 from extract_overture import RELEASE
 from far_gardens import longer, outskirts
-from far_houses import lists
+from far_layers import lists
 
 LEAST, HOME, VILLA, SHED = 12, 45, 260, 18  # m2: smaller outlines are left out; below HOME a garage or a shed; up to VILLA a villa; below SHED no garage
 REACH = 40  # m: no path or drive is longer
@@ -105,7 +105,7 @@ class Ground:
     def at(self, x, y):
         h = self.head
         u, v = (x - h["x0"]) / h["cell"], (-y - h["z0"]) / h["cell"]
-        c, r = int(u), int(v)
+        c, r = min(int(u), h["cols"] - 2), min(int(v), h["rows"] - 2)  # a house across the last line of the ground
         f, g = u - c, v - r
         a, b, d, e = self.h[r, c], self.h[r, c + 1], self.h[r + 1, c], self.h[r + 1, c + 1]
         return a + (b - a) * f + (d - a) * g if f + g < 1 else e + (d - e) * (1 - f) + (b - e) * (1 - g)

@@ -1,7 +1,7 @@
 # South of the paper mill in Mölndal: works, terraces and Brännås
 
-x 3000 to 4000, z 5960 to 6420, with the terraces of Flintegatan down to z 6600. Plain boxes of `outskirts.js` until 26 December.
-What is known of each house: `pipeline/open/brannas.json`; the lists made of it: `pipeline/open_places.py`; looks: `src/buildings/districts/brannas.js`. No survey and no free aerial photo here, see [molndal-centre.md](molndal-centre.md).
+x 3000 to 4000, z 5960 to 6750, where the ground of the game ends. Plain boxes of `outskirts.js` until 26 December.
+What is known of each house: `pipeline/open/brannas.json`, and `kondorsgatan.json` for the villas south of Flintegatan; the lists made of it: `pipeline/open_places.py`; looks: `src/buildings/districts/brannas.js`. No survey and no free aerial photo here, see [molndal-centre.md](molndal-centre.md).
 
 ## Read off photos
 An oblique air photo from the north-west in the [study for the railway by Trafikverket](https://bransch.trafikverket.se/contentassets/9ba69fa5282e4141b2c981d467e29427/samrad-3/kapitel-7-7.2-fordjupade-analyser.pdf) (chapter 7.2). Only looked at.
@@ -21,4 +21,5 @@ The villas of Brännås are of the 1940s, its rows of homes of the 1960s and 70s
 - **All heights**: storeys times 3.1 m. None is measured.
 - **How wide a home in a row is** (5.9 to 6.6 m, from its length), **on which side its door is** (towards the sheds, or the street), and its windows.
 - **The works along Skedebrogatan** (round 3180, 6480): nothing known but their outlines; grey-beige plaster or brick, one or two floors. The office (3077, 6079) has two floors on the map; its colour is a guess.
+- **Sheds and garages** between the rows that the map has no word for: by their shape.
 - Which villa has which wall and height, all doors, drives, paths and hedges: by lot, as in the middle of Mölndal.

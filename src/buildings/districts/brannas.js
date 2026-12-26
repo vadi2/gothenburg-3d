@@ -1,5 +1,5 @@
-// South of the paper mill in Mölndal, x 3000 to 4000 and z 5960 to 6600: the works by the railway, the terraces along Kronogårdsgatan and Flintegatan, and the villas of Brännås.
-// Which house has which look: pipeline/open/brannas.json. What is read off photos and what is a guess: docs/reference/brannas.md.
+// South of the paper mill in Mölndal, x 3000 to 4000 and z 5960 to 6750: the works by the railway, the terraces along Kronogårdsgatan and Flintegatan, and the villas of Brännås.
+// Which house has which look: pipeline/open/brannas.json and kondorsgatan.json. What is read off photos and what is a guess: docs/reference/brannas.md.
 import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
 
 const WHITE = '#e2e0d8', WOODEN = '#c9b184', OCHRE = '#bf9048', GREY_SHEET = '#b4b8b7';
@@ -16,11 +16,11 @@ const low = (door) => row(door, '#d6d6cf', 6.6, { leaf: '#5a6a74', board: '#8b92
 
 export const LOOKS = {
   // By the railway and the road
-  brStore: works('#a9c0cb', { sheet: undefined, bands: { col: '#c9d5da', from: 0.75, to: 0.95 }, hall: 2, art: [{ kind: 'rowgates', to: [0.97, 0.2], min: 30, every: 14, h: 4, cols: ['#8f9da5'], post: '#a9c0cb', board: '#8f9da5' }] }),
-  brDepot: works('#cfcfc8', { style: INDUSTRY, blind: 1, gable: '#cfcfc8', fields: { col: '#b98f4e', at: [[0, 1]], to: [0, -1] }, art: [{ kind: 'rowgates', to: [-0.12, 0.99], min: 60, every: 5.2, h: 3.4, cols: ['#e3e4e0', '#b9bfc1'], post: '#cfcfc8', board: '#6d7376' }] }),
-  brRedWorks: works('#8f3a35', { cap: WHITE, bands: { col: '#dcdad4', from: 0.8, to: 1 } }),
+  brStore: works('#a9c0cb', { blind: 1, gable: '#a9c0cb', art: [{ kind: 'rowgates', to: [0.97, 0.2], min: 30, every: 14, h: 4, cols: ['#8f9da5'], post: '#a9c0cb', board: '#a9c0cb' }] }),
+  brDepot: works('#b98f4e', { style: INDUSTRY, blind: 1, gable: '#b98f4e', art: [{ kind: 'rowgates', to: [-0.12, 0.99], min: 15, every: 5.2, h: 3.4, cols: ['#e3e4e0', '#b9bfc1'], post: '#cfcfc8', board: '#cfcfc8' }] }),
+  brRedWorks: works('#8f3a35', { cap: WHITE, hall: 1, bands: { col: '#dcdad4', from: 0.8, to: 1, ground: 1 } }),
   brOffice: { style: MODERN, walls: ['#b7b3a8'], seed: 60, roof: 'flat', cap: '#8d908f', stack: 0 },
-  brWorks: works('#b9b4a6', { style: INDUSTRY, sheet: undefined }), brWorksBrick: works('#8a5b4b', { style: INDUSTRY, brick: 1 }),
+  brWorks: works('#b9b4a6', { style: INDUSTRY }), brWorksBrick: works('#8a5b4b', { style: INDUSTRY, brick: 1 }),
   brHall: { style: LAMELLA, plain: 1, walls: ['#b9b4a6'], roof: 'gabled', pitch: 0.16, sheet: '#8d918f', stack: 0, hall: 1 },
   // Kronogårdsgatan, 1973: wood in yellow, two rows in ochre and two in white; and the low blocks on the meadow
   brLong: row(NE, WOODEN, 6.3, BROWN), brOchre: row(NW, OCHRE, 6.3, BROWN), brWhite: row(NW, '#dcd9cf', 6.3, GREEN),
@@ -30,7 +30,7 @@ export const LOOKS = {
   // Three floors on the slope below Brännåsvägen
   brBeige: { style: LAMELLA, walls: ['#d3c6a5'], roof: 'gabled', pitch: 0.3, eaves: 0.5, stack: 0, balcony: { cols: ['#8a6a4e'], every: 3, from: 1 } },
   // Brännås: villas of the forties, light walls and red tiles
-  brHome: tiled(['#e4e1d8', '#e4e1d8', '#dfd3ae', '#d9c684', '#d8d4c8']), brHomeWood: { style: WOOD, walls: ['#e4e2da', '#dfd6b8', '#d9c684', '#c7cdc9'], roof: 'gabled', tiles: 1, pitch: 0.75 },
+  brYellow: tiled(['#dcc886', '#e0d2a0', '#d5b974']), brHome: tiled(['#e4e1d8', '#e4e1d8', '#dfd3ae', '#d9c684', '#d8d4c8']), brHomeWood: { style: WOOD, walls: ['#e4e2da', '#dfd6b8', '#d9c684', '#c7cdc9'], roof: 'gabled', tiles: 1, pitch: 0.75 },
 };
 
 export const settle = () => 0; // each brings the name of its look with it

@@ -40,6 +40,18 @@
 [3209, 6515, {"look": "brWorks", "h": 62, "c": "industrial", "k": "#606263", "rs": "flat"}],
 [3162, 6548, {"look": "brWorks", "h": 66, "c": "industrial", "k": "#606263", "rs": "flat"}],
 [3181, 6583, {"look": "brWorksBrick", "h": 52, "c": "industrial", "k": "#606263", "rs": "flat"}],
-[3231, 6594, {"look": "brHall", "h": 42, "c": "industrial", "k": "#8d918f", "rs": "gabled"}]
+[3231, 6594, {"look": "brHall", "h": 42, "c": "industrial", "k": "#8d918f", "rs": "gabled"}],
+[3484, 6191, {"look": "stenFarGarages", "h": 26, "rs": "flat", "k": "#5b5a58", "c": "garages"}],
+[3513, 6225, {"look": "stenFarGarages", "h": 26, "rs": "flat", "k": "#5b5a58", "c": "garages"}],
+[3523, 6240, {"look": "stenFarGarages", "h": 26, "rs": "flat", "k": "#5b5a58", "c": "garages"}],
+[3592, 6315, {"look": "stenFarGarages", "h": 26, "rs": "flat", "k": "#5b5a58", "c": "garages"}],
+[3449, 6440, {"look": "stenFarGarages", "h": 26, "rs": "flat", "k": "#5b5a58", "c": "garages"}],
+[3428, 6455, {"look": "stenFarGarages", "h": 26, "rs": "flat", "k": "#5b5a58", "c": "garages"}],
+[3535, 6397, {"look": "stenFarGarages", "h": 26, "rs": "flat", "k": "#5b5a58", "c": "garages"}],
+[3013, 6094, {"look": "stenFarGarages", "h": 26, "rs": "flat", "k": "#5b5a58", "c": "garages"}],
+[3263, 6095, {"look": "openHall", "h": 38, "rs": "flat", "k": "#6b6b69", "c": "industrial"}],
+[3166, 6445, {"look": "openHall", "h": 38, "rs": "flat", "k": "#6b6b69", "c": "industrial"}],
+[3137, 6492, {"look": "openHall", "h": 38, "rs": "flat", "k": "#6b6b69", "c": "industrial"}],
+[3353, 6432, {"look": "openHall", "h": 38, "rs": "flat", "k": "#6b6b69", "c": "industrial"}]
 ]
 }
