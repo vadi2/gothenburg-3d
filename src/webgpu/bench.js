@@ -1,0 +1,65 @@
+// ?renderer=webgpu&bench: a ride that is the same every time, down Avenyn to Brunnsparken at noon, and then one block of figures with a button that copies it.
+// &share=0.67 (0.3 to 1): pixels traced per pixel shown, along each side; without it that of the level. It does not change on the way, or two rides could not be compared.
+import { t } from '../core/i18n.js';
+
+const WAY = [[545, 825], [482, 742], [383, 614], [319, 531], [225, 410], [200, 375], [165, 338], [137, 274], [124, 204], [106, 147]]; // x, z
+const WARM = 6000, LONGEST = 120000; // ms
+const round = (x, n = 1) => +x.toFixed(n);
+
+export async function bench(renderer) {
+  const { ours, opened, pace } = renderer, asked = +new URLSearchParams(location.search).get('share');
+  while (!window.__game?.ready) await new Promise((next) => { setTimeout(next, 200); });
+  await import('../ui/stutter-panel.css').catch(() => {}); // the workbench has no styles
+  const { ctx, player } = window.__game, make = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text });
+  const panel = make('aside'), title = make('strong', t('Measuring: please keep this window in front')), copy = make('button', t('Copy')), figures = make('textarea');
+  panel.id = 'stutter'; panel.append(title); document.body.append(panel);
+  for (const type of ['pointerdown', 'pointerup', 'click', 'wheel']) panel.addEventListener(type, (e) => e.stopPropagation()); // or the click lands the bike
+
+  pace.hold(asked >= 0.3 && asked <= 1 ? asked : pace.top);
+  ctx.sky.setTime(12); ctx.sky.setRain(false);
+  const [[x, z], [x1, z1]] = WAY;
+  player.spawn(x, z, Math.atan2(x1 - x, z1 - z)); ctx.mode = 'ride';
+  player.autopilot = { throttle: 0, steer: 0 };
+  await new Promise((next) => { setTimeout(next, WARM); });
+
+  const gaps = [], page = [], begun = performance.now(); let goal = 1, was = begun;
+  ours.timer?.start();
+  await new Promise((done) => {
+    const step = (now) => {
+      gaps.push(now - was); was = now; page.push(renderer.took ?? 0);
+      const p = player.position;
+      while (goal < WAY.length && Math.hypot(WAY[goal][0] - p.x, WAY[goal][1] - p.z) < 9) goal++;
+      if (goal === WAY.length || now - begun > LONGEST) { done(); return; }
+      const off = Math.atan2(WAY[goal][0] - p.x, WAY[goal][1] - p.z) - player.heading, turn = Math.atan2(Math.sin(off), Math.cos(off));
+      player.autopilot = { throttle: 1, boost: Math.abs(turn) < 0.3, steer: Math.max(-1, Math.min(1, 2.5 * turn)) };
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame((now) => { was = now; requestAnimationFrame(step); });
+  });
+  ours.timer?.stop(); player.autopilot = { throttle: 0, steer: 0 };
+  await opened.device.queue.onSubmittedWorkDone();
+  await new Promise((next) => { setTimeout(next, 300); }); // the last times are still on their way
+
+  const { info } = opened.adapter, sorted = [...gaps].sort((a, b) => a - b), at = (list, share) => list[Math.min(list.length - 1, Math.floor(share * list.length))], total = gaps.reduce((a, b) => a + b, 0);
+  const passes = ours.timer?.result ?? null, busy = [...page].sort((a, b) => a - b), canvas = renderer.domElement;
+  const report = {
+    bench: 1, card: [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(' '), browser: navigator.userAgent, level: ours.level,
+    shown: `${canvas.width} x ${canvas.height}`, traced: ours.size.join(' x '), seconds: round(total / 1000), arrived: goal === WAY.length, bumps: player.bumps,
+    'pictures a second': { mean: round(1000 * gaps.length / total), 'slowest 1 %': round(1000 / at(sorted, 0.99)) },
+    'ms between pictures': { middle: round(at(sorted, 0.5), 2), '95 %': round(at(sorted, 0.95), 2), '99 %': round(at(sorted, 0.99), 2), longest: round(sorted.at(-1), 1), 'over 25 ms': gaps.filter((g) => g > 25).length, 'over 50 ms': gaps.filter((g) => g > 50).length },
+    'ms of the page for drawing': { middle: round(at(busy, 0.5), 2), '99 %': round(at(busy, 0.99), 2) },
+    'ms of the card': passes && { all: round(Object.values(passes).reduce((a, b) => a + b, 0), 2), ...passes },
+    MB: { shapes: Math.round(ours.buffers.bytes / 1e6), textures: Math.round(ours.textures.bytes / 1e6), rays: Math.round(ours.rays.stats.cardBytes / 1e6), page: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6) },
+    'triangles for the rays': ours.casters.stats?.triangles, programs: ours.raster.programs, failed: [...ours.raster.failed.keys()], errors: window.__game.errors.length,
+  };
+  figures.value = JSON.stringify(report, null, 1); figures.readOnly = true; figures.style.height = '50vh';
+  title.textContent = `${report['pictures a second'].mean} ${t('frames per second')}`;
+  copy.type = 'button';
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(figures.value); copy.textContent = t('Copied'); } catch { figures.select(); } // not allowed: then by hand
+  });
+  panel.append(figures, copy);
+  pace.hold(null);
+  window.__game.bench = report;
+  console.info('[bench]', figures.value);
+}

@@ -40,6 +40,9 @@ fn sky_murk(dir: vec3f) -> vec3f {
   return sky_u.overcast * 0.85 + sky_u.sunColour * (0.02 + 0.06 * pow(c, 8.0)) * sky_u.fog + sky_u.nightGlow * 0.8;
 }
 
+/** What falls on flat open ground, roughly. */
+fn sky_groundLit() -> vec3f { return sky_u.sunColour * max(sky_u.sunDir.y, 0.0) * (1.0 - 0.3 * sky_u.shade) + sky_u.overcast * 2.4 + sky_u.nightGlow * 3.0; }
+
 /** Radiance of the sky in a direction, without the sun's disc, clouds included. Below the horizon: the ground far off. One or two reads. */
 fn skyLight(direction: vec3f) -> vec3f {
   let dir = normalize(direction);
@@ -51,8 +54,7 @@ fn skyLight(direction: vec3f) -> vec3f {
   L = sky_fogged(L, dir);
   if (dir.y < 0.0) {
     // Ground with what falls on it: a fifth of the light, grey-brown; near the horizon the haze takes over.
-    let E = sky_u.sunColour * max(sky_u.sunDir.y, 0.0) * (1.0 - 0.3 * sky_u.shade) + sky_u.overcast * 2.4 + sky_u.nightGlow * 3.0;
-    let ground = E * vec3f(0.14, 0.125, 0.11) / sky_PI;
+    let ground = sky_groundLit() * vec3f(0.14, 0.125, 0.11) / sky_PI;
     L = mix(L, ground, smoothstep(0.0, 0.12, -dir.y));
   }
   return L;
@@ -85,8 +87,11 @@ fn sky_stars(dir: vec3f) -> vec3f {
 /** What the eye sees there: the sky with the sun's disc, the moon and the stars. */
 fn skySeen(direction: vec3f) -> vec3f {
   let dir = normalize(direction);
+  if (dir.y <= 0.0) { // the land beyond the map, woods and fields, through all the air down to it
+    let metres = min(max(sky_u.camera.y, 2.0) / max(-dir.y, 1e-4), 8.0e4); let air = airBetween(sky_u.camera, dir, metres);
+    return sky_groundLit() * vec3f(0.045, 0.055, 0.04) / sky_PI * air.a + air.rgb;
+  }
   var L = skyLight(dir);
-  if (dir.y <= 0.0) { return L; }
   var open = textureSampleLevel(sky_domeMap, sky_sampler, sky_domeUv(dir), 0.0).a * (1.0 - sky_u.fog);
   open *= smoothstep(0.0, 0.004, dir.y);
   // The sun: 0.53 degrees across, darker towards its rim. (Clamped to what a 16-bit float holds; bloom makes the glare.)

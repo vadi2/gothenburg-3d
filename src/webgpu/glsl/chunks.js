@@ -6,8 +6,12 @@
 //   3 glow      rgb: light of its own; a: how solid
 //   4 way       xy: where it was in the picture before, minus where it is now, in widths and heights; z: 1 if it moved by itself; w: how solid
 //
+// What is rough, metal or a mirror: kinds.js.
+//
 // The features' shaders change `reflectedLight` and `outgoingLight` in their own ways. We let them do so with an even white light all round, and read off
 // what they did: darker than the plain colour is a darker surface (wet, soiled), brighter is light of its own.
+import { GLOBALS } from './kinds.js';
+
 const VARYINGS = /* glsl */`
 varying vec4 vClipNow;
 varying vec4 vClipWas;
@@ -19,8 +23,7 @@ layout(location = 2) out highp vec4 gKind;
 layout(location = 3) out highp vec4 gGlow;
 layout(location = 4) out highp vec4 gWay;
 ${VARYINGS}
-float gMirror = 0.0; // a feature's shader may set it: see kinds.js
-vec2 folded(vec3 n) {
+${GLOBALS}vec2 folded(vec3 n) {
   n /= abs(n.x) + abs(n.y) + abs(n.z);
   vec2 f = n.y >= 0.0 ? n.xz : (1.0 - abs(n.zx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.z >= 0.0 ? 1.0 : -1.0);
   return f;
@@ -32,16 +35,20 @@ const READ_OFF = /* glsl */`
 {
   vec3 plain = max(diffuseColor.rgb, vec3(0.0)), own = max(plain, vec3(1e-4));
   vec3 lit = max(outgoingLight, vec3(0.0));
-  float open = 1.0, rough = 0.9, metal = 0.0, mirror = gMirror;
+  float open = 1.0, rough = 0.9, metal = 0.0, mirror = 0.0;
   vec3 light_ = vec3(0.0), facing_, flat_;
   #ifdef G_LIT
-    vec3 rest = max(lit - max(totalEmissiveRadiance, vec3(0.0)), vec3(0.0)), even = max(reflectedLight.indirectDiffuse + reflectedLight.directDiffuse, vec3(0.0));
+    // (without three's own shine, painted environment among it: that is traced)
+    vec3 rest = max(lit - max(totalEmissiveRadiance, vec3(0.0)) - reflectedLight.directSpecular - reflectedLight.indirectSpecular, vec3(0.0)), even = max(reflectedLight.indirectDiffuse + reflectedLight.directDiffuse, vec3(0.0));
     open = clamp(dot(even, vec3(1.0)) / dot(own, vec3(1.0)), 0.0, 1.0);
     vec3 changed = rest / max(even, vec3(1e-4));
     light_ = max(totalEmissiveRadiance, vec3(0.0)) + max(rest - even, vec3(0.0));
     plain *= clamp(changed, 0.0, 1.0);
     #if defined( STANDARD )
       rough = material.roughness; metal = metalnessFactor;
+      #ifdef USE_CLEARCOAT
+        mirror = 0.5 * material.clearcoat; // a coat of paint mirrors like a pane
+      #endif
     #elif defined( PHONG )
       rough = clamp(sqrt(2.0 / (shininess + 2.0)), 0.05, 1.0);
     #endif
@@ -50,6 +57,10 @@ const READ_OFF = /* glsl */`
     if (gUnlit > 0.5) { light_ = lit; plain = vec3(0.0); } else plain = min(lit, vec3(1.0)); // wires and the like are drawn unlit for speed; what shines is drawn so because it shines
     facing_ = flat_ = vec3(0.0, 0.0, 1.0);
   #endif
+  if (gSurface.w > 0.5) { rough = gSurface.x; metal = gSurface.y; mirror = gSurface.z; }
+  if (gRough >= 0.0) rough = gRough;
+  if (gMetal >= 0.0) metal = gMetal;
+  mirror = max(mirror, gMirror) * gStraight * 4.0; light_ += gOwn;
   vec3 across = dFdx(vViewPosition_), up_ = dFdy(vViewPosition_), side = cross(across, up_);
   if (dot(side, side) > 0.0) flat_ = normalize(side);
   #ifndef G_LIT
@@ -58,7 +69,7 @@ const READ_OFF = /* glsl */`
   mat3 toCity_ = mat3(viewMatrix); // v * M turns back
   gl_FragColor = vec4(plain, diffuseColor.a);
   gShape = vec4(folded(facing_ * toCity_), folded(flat_ * toCity_));
-  gKind = vec4(open, metal, mirror, rough);
+  gKind = vec4(open, metal, min(mirror, 1.0), rough); // mirror: four times what it throws back seen straight on, to use all of the 8 bits
   gGlow = vec4(light_, diffuseColor.a);
   gWay = vec4((vClipWas.xy / vClipWas.w - vClipNow.xy / vClipNow.w) * vec2(0.5, -0.5), gMoves, diffuseColor.a);
 }
@@ -82,6 +93,7 @@ reflectedLight.indirectDiffuse += diffuseColor.rgb;
 /** ShaderChunk: three's chunks as the features have changed them. Returns those to put in their place. */
 export function surfaceChunks(ShaderChunk) {
   return {
+    common: `${ShaderChunk.common}\n${GLOBALS}`,
     // Vertex: where the point is now and was in the picture before, without the shake that smooths edges.
     clipping_planes_pars_vertex: `${VARYINGS}\nuniform mat4 gClipNow;\nuniform mat4 gClipWas;\nuniform mat4 gModelWas;\nvarying vec3 vViewPosition_;`,
     clipping_planes_vertex: /* glsl */`
