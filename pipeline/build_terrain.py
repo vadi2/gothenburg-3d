@@ -322,6 +322,8 @@ def by_river(h, X, Y, data):
     """The heights h near the edge of the grid, no higher than the bank where the river passes just outside.
     The land around knows a height only every third point (OUT): its first cell would else slope from the edge down across the shore."""
     river = [Polygon(np.reshape(w["r"][0], (-1, 2)) / 10).buffer(0) for w in json.loads((data / "water.json").read_text())["water"] if w.get("n") == "beyond"]
+    if not river:
+        sys.exit("water.json has no river beyond the map: run extend_water.py first")
     inside = np.minimum.reduce([X - X.min(), X.max() - X, Y - Y.min(), Y.max() - Y])
     i = np.flatnonzero(inside < 2 * OUT)
     away = shapely.distance(shapely.unary_union(river), shapely.points(X.ravel()[i], Y.ravel()[i]))
