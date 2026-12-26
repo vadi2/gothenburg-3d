@@ -904,7 +904,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         const away = Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 13] + 5 - camera.position.y, t.mat[m + 14] - camera.position.z);
         if (away < reach) around.push([away, t, i]);
       }
-      const share = ((d > seen ? HAZY : height < LOW && thin.find(([m]) => d > m)?.[1]) || 1) * behind;
+      const share = Math.min(d > seen ? HAZY : 1, (height < LOW && thin.find(([m]) => d > m)?.[1]) || 1) * behind;
       if (upright && d < CARDS) {
         for (let i = 0, m = 0, n = d > 50 ? t.n * behind : t.n; i < n; i++, m += 16) flats.push([Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 14] - camera.position.z), t, i]);
       }

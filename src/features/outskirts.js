@@ -468,6 +468,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
   const { THREE } = ctx, { way, widths } = data, parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [], solid = [];
   const crossed = await linesAt(data, 0.3, pause, HEDGE);
   for (const [s, kind, mapped] of mappedLines(data)) {
+    if (s % 200 === 199) await pause();
     const line = dense(mapped, STREET_STEP), highway = kind < HIGHWAYS || (kind === RAMP && line[0][0] < WEST);
     let kept = [line];
     if (kind === HEDGE) {
