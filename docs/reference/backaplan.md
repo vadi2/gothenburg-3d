@@ -39,6 +39,6 @@ Round it, all wet: the path is **dark asphalt with reddish pebbles**, `#57504f`,
 *Game*: the stone stands since 26 December (which way its arrows point is a guess); a pale beige path `#a3998d`, square pale slabs, no stripes in this view, a lawn with round green trees; real birches and shrubs on rough grass. The nine small pale gables of the hall behind are there.
 
 ## The sign tower (-734,-1750) and the car park
-- *Real*: an open frame of dark boards about 13.5 m a side (air), standing over grey ribbed sheet, **about 20 m high** (19 to 21.6 m by its shadow against the hall's). *Game*: 15 m.
+- *Real*: an open frame of dark boards about 13.5 m a side (air), standing over grey ribbed sheet, **about 20 m high** (19 to 21.6 m by its shadow against the hall's). It is four screens, 0.9 m thick, open at the top: one sees the hall's roof between them (air, 2023 and 2025). *Game*: so since 26 December, 20 m, with plain coloured fields for the signs.
 - *Real*: the car park (rain) is one large field of worn asphalt with puddles, low chipped kerbs, faint lines or none, thin tall lamp masts. A white hall with a stepped front, a chimney and a lattice mast stands behind it; I could not settle which one, perhaps the group by the creek round -965,-1995 (a).
 - *Real*: in front of Hjalmar Brantingsgatan a row of tall, narrow, closely planted trees, brown-orange in winter. *Game*: a low row of small round ones.

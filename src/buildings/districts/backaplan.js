@@ -16,6 +16,17 @@ const back = (walls, more) => ({ style: INDUSTRY, hall: 1, walls, roof: 'flat', 
 const folds = (shop, more) => store(OFF, shop, { cap: undefined, board: undefined, deck: undefined, hall: 1, roof: 'gabled', pitch: 0.25, ...more });
 const small = (y, more) => ({ y, h: 0.8, w: 0.9, step: 2.6, ...more });
 
+/** The sign tower on the large hall: four screens of dark boards, 0.9 m thick, round an open middle, over grey ribbed sheet, with plain fields of colour where the shops' signs hang. Corners x, y and height
+ *  (by its shadow, 19 to 21.6 m) from the city's aerial photos of 2023 and 2025; where the sheet ends and the boards begin is a guess. */
+const CORNERS = [[-742.4, 1749.8], [-732.7, 1741.5], [-724.5, 1751], [-734.2, 1759.4]], [MX, MY] = [-733.4, 1750.4];
+const SIGN_TOWER = CORNERS.flatMap(([ax, ay], i) => {
+  const [bx, by] = CORNERS[(i + 1) % 4], l = Math.hypot(bx - ax, by - ay), [ux, uy] = [(bx - ax) / l, (by - ay) / l], s = Math.sign(uy * (ax - MX) - ux * (ay - MY)), [nx, ny] = [uy * s, -ux * s]; // n: outwards
+  const slab = (t0, t1, d0, d1) => [[t0, d0], [t1, d0], [t1, d1], [t0, d1]].flatMap(([t, d]) => [ax + ux * t + nx * d, ay + uy * t + ny * d]);
+  const field = (t0, t1, wall) => ({ style: CLOSED, ring: slab(t0 * l, t1 * l, -0.75, 0.12), from: 13.2, h: 18.8, wall, cap: wall });
+  return [{ style: CLOSED, ring: slab(0, l, -0.8, -0.05), h: 11, wall: '#8d9290', cap: '#8d9290' }, { style: CLOSED, ring: slab(0, l, -0.9, 0), from: 11, h: 20, wall: '#3f4a46', cap: '#2a302e' },
+    ...(i === 0 ? [field(0.06, 0.24, '#4d7fae'), field(0.26, 0.74, '#4c7a3f'), field(0.76, 0.94, '#4d7fae')] : [field(0.08, 0.92, ['', '#dcdcd6', '#a3352f', '#d8d3c4'][i])])];
+});
+
 export const LOOKS = {
   // Three halls in a row on Swedenborgsgatan, behind the square
   square1: store(WHITE, { to: [NE, [0.9, 0.4]], every: 60, row: small(3.7), portal: '#8f9692' }),
@@ -26,7 +37,7 @@ export const LOOKS = {
   // The large hall, with its sign tower; the gables along its car park, four long ridges and nine small ones south of them
   sawHall: folds({ to: [NW], min: 6, portal: null, h: 2.8 }, { sheet: '#4d565b' }), ridgeHall: folds({ to: [SW, NW], every: 60, portal: '#a3352f' }, { roof: 'hipped', pitch: 0.22, sheet: '#565d62' }),
   yardHall: folds({ to: [] }, { sheet: ['#8d8f8c', '#8a6f60', '#72797b'] }), backPavilion: store(WHITE, { to: [SW, SE], every: 60 }, { deck: ['#e3e4e1'] }), backYardHouse: { ...back([WHITE]), roof: 'gabled', pitch: 0.25, sheet: '#a07d74' },
-  bigHall: store(OFF, { to: [SW, NW], every: 42, portal: ['#2f5796', '#b9bcb9', '#a3352f', '#c9c5b8'] }, { tower: { style: CLOSED, ring: [-742.4, 1750, -734, 1758.4, -725.6, 1750, -734, 1741.6], h: 15, wall: '#3f4a46', cap: '#2a302e' } }),
+  bigHall: store(OFF, { to: [SW, NW], every: 42, portal: ['#2f5796', '#b9bcb9', '#a3352f', '#c9c5b8'] }, { tower: SIGN_TOWER }),
   eastRow: store('#c9c1b3', { to: [NW, SW], every: 30, portal: ['#a8402f', '#c9c5b8'], row: small(4.6) }, { cap: '#9a4a38' }),
   blueHall: store('#d9d9d3', { to: [SW], every: 60, portal: '#e0b52e', canopy: '#2f7c93' }, { deck: [PALE_ROOF] }),
   navyHall: store('#e0dfd8', { to: [SW], every: 60, portal: '#24375f', canopy: '#24375f' }),

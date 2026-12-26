@@ -317,6 +317,8 @@ vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float
   if (weeds > 0.5 && groundPhoto == G_SOIL) groundPhoto = G_LAWN;
   return mix(c, weed, weeds * 0.9);
 }
+/** Ringön, the island of workshops: between the railway, the road to Hisingsbron and the river (T43, docs/reference/ringon-park.md). */
+bool onRingon(vec2 at) { return at.x > -260.0 && at.x < 950.0 && at.y > -2080.0 && at.y < min(-1100.0, -932.0 - 0.59 * at.x); }
 vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float open, float paved) {
   float pixel = max(length(px), length(py));
   float grit = drawnGrain(p, px, py) * 1.3;
@@ -325,6 +327,7 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
   // Fields of 26 x 19 m, every other row shifted.
   vec2 f = q / vec2(26.0, 19.0); f.x += floor(f.y) * 0.37;
   float field = pHash(floor(f));
+  if (onRingon(vGround.xz)) field = 0.45 + 0.55 * field; // nobody has laid slabs there: all asphalt
   float stain = smoothstep(0.08, 0.4, mid.g + near.g * 0.35);
   // Where people walk, some 3 m wide and winding: rubbed pale and clean, with chewing gum trodden in.
   float walked = 1.0 - smoothstep(0.1, 0.45, abs(sin(q.x * 0.09 + 1.6 * sin(q.y * 0.061)) + mid.r * 0.5));

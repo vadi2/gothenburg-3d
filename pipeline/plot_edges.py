@@ -1,6 +1,6 @@
 """Walls, fences and hedges round the plots, from the City of Gothenburg's survey (T42, T51, T52, T55, T57). src/yards/surveyed-edges.js sets them out.
 
-To add a district: set its line in DISTRICTS to VILLAS, CLEARED, ALL, RAILED or INNER, then python3 -I pipeline/plot_edges.py data-raw public/data "Its Name".
+To add a district: set its line in DISTRICTS to VILLAS, CLEARED, ALL, RAILED, INNER or WORKSHOPS, then python3 -I pipeline/plot_edges.py data-raw public/data "Its Name".
 Two pull requests that each add one merge by themselves: every district has its own part of the file, worked out from nothing but its own ground.
 
 Usage: python3 -I pipeline/plot_edges.py [RAW_DIR] [DATA_DIR] [DISTRICT ...]    (defaults: data-raw public/data and every district below: a minute, and six more the first time for the ground; needs numpy, pyproj, pyshp, shapely, tifffile)
@@ -22,7 +22,7 @@ from cemetery_hedges import surveyed
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
 from outlines import outlines as all_outlines
 
-VILLAS, CLEARED, ALL, RAILED, INNER = "villas", "cleared", "all", "railed", "inner"  # which fences: only those near villas (the long ones stand along motorways and railways); the same, and no walls beside motorways, railways, bridges and the river, where the survey calls the edges of ramps, bridges, platforms and quays walls too; all, also those on a wall, and of steel far from villas; or there iron railings; all, but only near homes, of steel beside works, offices and schools, and nothing that the game draws from another source (drawn_inner), railings of iron except by villas and allotments, no short loose pieces
+VILLAS, CLEARED, ALL, RAILED, INNER, WORKSHOPS = "villas", "cleared", "all", "railed", "inner", "workshops"  # which fences: only those near villas (the long ones stand along motorways and railways); the same, and no walls beside motorways, railways, bridges and the river, where the survey calls the edges of ramps, bridges, platforms and quays walls too; all, also those on a wall, and of steel far from villas; or there iron railings; all, but only near homes, of steel beside works, offices and schools, and nothing that the game draws from another source (drawn_inner), railings of iron except by villas and allotments, no short loose pieces
 DISTRICTS = {  # None: not from the survey yet. The names of different sessions have a line between them, so that two pull requests never change lines that touch
     # T51
     "Johanneberg": RAILED,
@@ -90,7 +90,10 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Bräcke, west of the outlines": CLEARED,
     # T66
     "Biskopsgården, west of the outlines": ALL,
+    # T43
+    "Ringön": WORKSHOPS,
 }
+LOOK = {WORKSHOPS: {"look": {"tall": 0.8, "luck": 0.2}}}  # as in src/yards/traced-fences.js: 2 m high, a guess, and galvanised
 TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock", "Toltorp far villas", "Toltorp east", "Toltorp south-east", "Toltorp north-east"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
 APART = {"Nya Varvet, western Hagen and Påvelund": 1.1}  # m, how far apart the two sides of one wall, fence or hedge may be, if not 0.8: the wall round the cemetery is 0.9 m thick
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
@@ -255,13 +258,18 @@ def drawn_elsewhere(out, land, houses):
     return {"wall": walls, "fence": allotments | walls | fences | preschools, "hedge": allotments | hedges, "joins": allotments | walls | fences}  # joins: a preschool's own fence stands too far inside its strip for another to meet it
 
 
+def river(out, land):
+    """The water of the river, its docks and the canals."""
+    water = [shapely.make_valid(shapely.Polygon(np.reshape(w["r"][0], (-1, 2)) / 10)) for w in json.loads((out / "water.json").read_text())["water"] if w.get("r") and w["c"] in ("strait", "river", "canal")]
+    return shapely.union_all([g for g in water if g.intersects(land)])
+
+
 def traffic(out, land):
     """Ground beside motorways, railways, bridges and the river."""
     segments = json.loads((out / "roads.json").read_text())["segments"]
     segments = [s for s in segments if not s.get("tu") and (s.get("c") in CLEAR or s.get("br"))]  # over a tunnel there are gardens
     strips = [shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10).buffer(CLEAR.get(s.get("c"), FOOTBRIDGE if s.get("c") in ON_FOOT else BRIDGE)) for s in segments]
-    water = [shapely.make_valid(shapely.Polygon(np.reshape(w["r"][0], (-1, 2)) / 10)) for w in json.loads((out / "water.json").read_text())["water"] if w.get("r") and w["c"] in ("strait", "river", "canal")]
-    return shapely.union_all([g for g in strips + [g.buffer(QUAY) for g in water] if g.intersects(land)])
+    return shapely.union_all([g for g in strips if g.intersects(land)]) | river(out, land).buffer(QUAY)
 
 
 def lived_in(out, land, kinds):
@@ -304,7 +312,7 @@ def district(raw, out, name, land, houses, survey, next_door):
     elsewhere, height = drawn_elsewhere(out, land, near), ground(raw, land.bounds)
     data = {}
     elsewhere["wall"] |= WORKS | OWN_WALLS
-    if setting == CLEARED:
+    if setting in (CLEARED, WORKSHOPS):
         elsewhere["wall"] |= traffic(out, land)
     if name in OUTSKIRTS:
         streets = outskirts(out, land)
@@ -328,6 +336,8 @@ def district(raw, out, name, land, houses, survey, next_door):
         beyond = json.loads((out / "beyond-rails.json").read_text())["tracks"]
         rails = shapely.union_all([g.buffer(BY_RAILS) for t in beyond if (g := shapely.LineString(np.reshape(t["p"], (-1, 2)) / 10)).dwithin(land, BY_RAILS)])
         data["steel"], data["fence"] = cut(data["fence"], rails, True), cut(data["fence"], rails, False)
+    if setting == WORKSHOPS:  # no gardens: all of steel mesh, on photos of Ringön; what the survey has on the floating docks is left out
+        data["steel"], data["fence"] = cut(data["fence"], river(out, land), False), []
     if setting == ALL:
         homes = shapely.union_all([gardens, *(g.buffer(PLOT) for c, g in near if c in (None, "residential") and g.area < SMALL)])
         wire = lambda g: g.disjoint(homes) or (g.length > 60 and g.intersects(WIRE))
@@ -397,8 +407,8 @@ def main(raw="data-raw", out="public/data", *names):
     for n in names or outlines:
         whole = outlines[n]
         land = whole - NOT_HERE - shapely.union_all([g for m, g in outlines.items() if rank(m) < rank(n)])
-        blocks[n] = {"area": flat(whole.exterior), **district(raw, out, n, land, houses, survey, shapely.union_all([g for m, g in outlines.items() if m != n and DISTRICTS[m] == INNER]))}
-        print(n + ": " + ", ".join(f"{len(rows)} {kind}" for kind, rows in blocks[n].items() if kind != "area"), flush=True)
+        blocks[n] = {"area": flat(whole.exterior), **LOOK.get(DISTRICTS[n], {}), **district(raw, out, n, land, houses, survey, shapely.union_all([g for m, g in outlines.items() if m != n and DISTRICTS[m] == INNER]))}
+        print(n + ": " + ", ".join(f"{len(rows)} {kind}" for kind, rows in blocks[n].items() if kind not in ("area", "look")), flush=True)
     file.write_text("{\n" + "\n,\n".join(f'"{n}":\n' + text(b) for n, b in [*((n, blocks.get(n, {})) for n in DISTRICTS), *traced.items()]) + "\n}\n")
 
 
