@@ -53,7 +53,7 @@ const houses = [...readLayer('buildings').buildings, ...json('far-houses.json').
 for (const t of list) { const k = `${Math.floor(t.x / 50)} ${Math.floor(t.z / 50)}`; if (!at.has(k)) at.set(k, []); at.get(k).push(t); }
 const inside = houses.reduce((n, r) => {
   const xs = r.filter((_, i) => !(i % 2)), zs = r.filter((_, i) => i % 2);
-  for (let i = Math.floor(Math.min(...xs) / 50); i <= Math.max(...xs) / 50; i++) for (let j = Math.floor(Math.min(...zs) / 50); j <= Math.max(...zs) / 50; j++) n += (at.get(`${i} ${j}`) ?? []).filter((t) => pointInRing(t.x, t.z, r)).length;
+  for (let i = Math.floor(Math.min(...xs) / 50); i <= Math.max(...xs) / 50; i++) for (let j = Math.floor(Math.min(...zs) / 50); j <= Math.max(...zs) / 50; j++) n += (at.get(`${i} ${j}`) ?? []).filter((t) => !felled.has(`${t.x},${t.z}`) && pointInRing(t.x, t.z, r)).length;
   return n;
 }, 0);
 check(houses.length > 5000 && inside <= ROOM, `hardly any in one of ${houses.length} houses (${inside}; if more: run pipeline/far_trees.py again)`);

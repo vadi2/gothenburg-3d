@@ -1,5 +1,5 @@
 // Eastern Bergsjön, east of x 6000 (T66): the houses of pipeline/far/bergsjon-east.json, and between them the car parks with their cars, the square, small courts and playgrounds. Traced on the city's aerial
-// photo of 2025 (CC0) to about half a metre; which sort a play thing is was guessed from its shadow. Small lanes and drives are not here: pipeline/far_paving.py reads those. Format: ../far.js. See docs/reference/bergsjon.md.
+// photo of 2025 (CC0) to about half a metre; which sort a play thing is was guessed from its shadow. Streets, lanes and foot paths: bergsjon-east-ways.js, by hand, and bergsjon-east-paving.js, by pipeline/far_paving.py. Format: ../far.js. See docs/reference/bergsjon.md.
 import { oval } from '../oval.js';
 
 export const BUILT = [[6000, -5152, 6368, -4180]], HEDGED = BUILT;

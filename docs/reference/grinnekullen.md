@@ -1,0 +1,18 @@
+# Grinnekullen and Tuvevallen (T73)
+
+The north of Tuve, x -4000 to -2600, z -5152 to -4250: slabs, courtyard homes, terraces, sports grounds. Until 26 December 2026 the game had plain boxes there.
+Sources: the city's survey (outlines, eaves, hedges) and its aerial photos of 2017 to 2025, all CC0. Names of streets and places: OpenStreetMap. No photo from the street was found.
+
+## What the photo shows
+- **Arvesgärde**, x -2860 to -2590, z -5150 to -4890: slabs of flats, four floors of 1964 by the advertisements of homes for sale. Their roofs are unusual: a hipped roof of tiles, red in the west and tan in the east, stands back behind a flat rim of pale sheet, wider at two corners. Between them lawns; in the middle a car park with three long garages, along Glöstorpsvägen another.
+- **Arvesgärde 43**, (-2602, -4993): a low flat house by the car park, with a fenced yard.
+- **Glöstorps Röseväg**, (-3023, -5058) to (-2908, -5114): new point blocks in pairs, each of two white bodies with flat dark roofs and a narrow, partly yellow joint between them; a parking deck under brown sedum, (-2929, -5079).
+- **Hinnebäcksgatan**, x -2980 to -2800, z -4920 to -4690: nineteen rows of courtyard homes, one storey, flat felt roofs. Each home has a court of about 4 by 5 m in the middle. About half are open, the others lie under white sheet or glass. One home is dated 1972. White garages in a line along the street, asphalt squares and sandpits between the rows.
+- **Grinnekullegatan**, x -3040 to -2650, z -4700 to -4330: rows of homes with two storeys and hardly any slope to the roof. On one side of each row stands a line of sheds, on the other are the patios. Garages in lines along both streets, eight sand playgrounds, a pitch of green turf at (-2673, -4492).
+- **Grinnekullegatan 250**, (-2807, -4720): a preschool under red tiles, its wings round a play yard; a second house east of it, (-2771, -4724), is not in the city's survey and was traced off the photo.
+- **Tuve Ishall**, (-3152, -4640): 40 by 70 m, a grey sheet roof of low pitch, coolers on its northern end, lower parts on the east side. **Tuvevallens motionscentrum**, (-3057, -4705): a long low house in the wood.
+- **Tuvevallen**, x -3180 to -3000, z -4900 to -4760: a pitch of artificial turf, one of grass, two of gravel, and a car park of about 95 bays that is nearly empty on the photo.
+
+## Measured, read, guessed
+- Measured: outlines, eaves, hedges. Read off the photos: roofs, their colours, courts, car parks and how full they are, playgrounds, patios.
+- Guessed: all walls and windows; which side of a row is the front (the side of the sheds, for the garden is on the other); what stands on the playgrounds.

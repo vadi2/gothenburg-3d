@@ -11,6 +11,7 @@ Houses: `pipeline/far/bergsjon-east.json`, made as the top of `pipeline/western_
 - **Stjärnbildsgatan**: slabs of four floors, cut down in the 1980s to rows of two floors with tiled roofs.
 - **The rows in the south**: homes of 6.25 m, a store along the lane and a small roof on posts over most terraces.
 - Two sheds near Komettorget that the older map had, (6282,-5047) and (6288,-5022), are gone: reeds in the photo.
+- **Streets, lanes and foot paths**: traced by hand on the same photo, `src/yards/far/bergsjon-east-ways.js`; those between the rows in the south and in front of the curved row at the main street by `far_paving.py`, `src/yards/far/bergsjon-east-paving.js`. Under trees the line between two places where a path shows is a guess.
 
 ## From descriptions, without a picture that may be kept
 The city museum's programme for modern buildings (volume 3) and Schulz and others, 2004, describe the pale boards of cement of the towers, the blue rings on their balconies (too fine for the game: a pale blue instead), the red brick of Tellusgatan and the painted boards of the rows.
@@ -19,4 +20,4 @@ The city museum's programme for modern buildings (volume 3) and Schulz and other
 Every wall's exact colour, windows and doors on the ground floor, the shop's front, which sort of play thing stands where. Komettorget's slab: walls after its neighbours.
 
 ## Left
-Lanes and foot paths except between the rows in the south and along the curved row (those are off the photos, `src/yards/far/bergsjon-east-paving.js`, by `far_paving.py`), the lines of the bays at the slabs, which slant in the photo by an angle that was judged by eye, the lamps, the allotments under plastic north of the shop (x 6247 to 6308, z -4934 to -4890; one plain box before), and the cage round the pitch for football.
+The tram stop's surfaces and the road for buses round its loop, the lines of the bays at the slabs, which slant in the photo by an angle that was judged by eye, the lamps, the allotments under plastic north of the shop (x 6247 to 6308, z -4934 to -4890; one plain box before), and the cage round the pitch for football.
