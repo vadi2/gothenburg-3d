@@ -13,6 +13,7 @@ terrain-fine.bin, gzip: uint32 patches, uint32 N (steps per cell of the big grid
 the one before; then the corrections in cm to the heights, int16, (N + 1)^2 per patch, first row = northernmost, each as its difference from
 (left + up - up left), zigzag, all low bytes before all high bytes. Between them the correction is bilinear, and 0 round the outside.
 """
+import collections
 import gzip, json, pathlib, re, sys
 from collections import Counter
 import numpy as np
@@ -101,6 +102,7 @@ BY_STAIR = (4.0, 10.0)  # m from such a stair to where that ends, and to where C
 FORECOURT = 14.0  # m round the mouths of TUNNELS likewise: src/core/tram-courts.js has the ground there at one height, at Korsvägen 1.4 m above the scan's floor between the tracks
 STEPS = 0.9       # slope of a stair, over 2 m, that is too steep
 EDGE = 100.0      # m round the play area that is done too
+TIP = 15.0        # m of a street before a dead end whose bed ends there: it went on by half its width, out over the brink of a rock, or into the hill
 WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4}  # as src/core/road-width.js
 
 
@@ -366,6 +368,21 @@ def crags(head, ground, data, raw, right):
     return c0, r0, np.where(much > 0.02, much, 0), np.where(yard > 0.02, yard, 0), np.clip(off, -most, most), np.where((court > 0) | ndi.binary_dilation(level, iterations=2), FINE, COARSE), np.array(houses)
 
 
+def dead_ends(segments, places):
+    """For each place near the end of a street where no other bed goes on: where that end is, and which way out it points; no way elsewhere."""
+    P, D, _, _, K, _, _ = places
+    met = collections.Counter(q for k in np.unique(K) for q in {tuple(q) for q in np.reshape(segments[k]["p"], (-1, 2))})
+    tip, out = P.copy(), np.zeros_like(P)
+    first = np.flatnonzero(np.r_[True, K[1:] != K[:-1]])
+    for a, b in zip(first, np.r_[first[1:], len(K)]):
+        line = np.reshape(segments[K[a]]["p"], (-1, 2))
+        for end, at, way in ((line[0], a, -1), (line[-1], b - 1, 1)):
+            if segments[K[a]]["t"] == "road" and met[tuple(end)] == 1 and np.hypot(*(P[at] - end / 10)) < 0.1:
+                near = np.arange(a, b)[np.abs(np.arange(a, b) - at) * STEP < TIP]
+                tip[near], out[near] = P[at], way * D[at]
+    return tip, out
+
+
 def beds(data, raw, ground, segments, places, free, ends, under_streets, solid):
     """How much each place asks to be levelled, how high its bed lies, and how much it needs its measured height.
     solid: these three for the first of the places, which stay as they are. ends, under_streets: as for below."""
@@ -492,6 +509,7 @@ def main(data, raw):
         solid = ask, y, under = beds(data, raw, ground, segments, places, free, keep["bridge"] + keep["tunnel"] + keep["pool"], keep["underpass"], solid)
     P, _, W, drive, K = places[:5]
     bike = of_bikes[K]
+    tip, out = dead_ends(segments, places)
 
     # The ground on the fine grid
     cell, cols, fine = head["cell"], head["cols"], head["cell"] / N
@@ -523,7 +541,7 @@ def main(data, raw):
     for part in np.array_split(np.arange(len(Q)), max(1, len(Q) // 20000)):
         m = cKDTree(Q[part]).sparse_distance_matrix(streets_, reach, output_type="coo_matrix")
         q, j, far = part[m.row], m.col, m.data
-        edge = np.maximum(far - W[j] - fine * 0.6, 0)  # the bed's own corners are level too
+        edge = np.maximum(np.maximum(far - W[j], ((Q[q] - tip[j]) * out[j]).sum(axis=1)) - fine * 0.6, 0)  # the bed's own corners are level too
         w = 1 / (edge + 0.7) ** 3 / (far + 1.5) ** 3
         lanes = np.zeros(len(Q), bool)
         lanes[q[far < drive[j]]] = True
