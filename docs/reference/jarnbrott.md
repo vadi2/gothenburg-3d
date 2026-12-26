@@ -20,4 +20,4 @@ Read on 26 December for T60. Sources: the city's survey of the district's herita
 
 **Guesses:** the walls of works, garages, the shops behind the railway and the block under sedum; the glass and the gate of "Tratten"; which play thing stands where; most doors.
 
-**Left out:** the building site at (-2285,5230). The photo of 2025 shows two unfinished houses there, and no open source says yet how they will look: a yard of gravel until then.
+**Left out:** the building site at (-2285,5230). The photo of 2025 shows two unfinished houses there, and no open source says yet how they will look: gravel, the two floors of concrete and the huts until then.

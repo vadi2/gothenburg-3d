@@ -30,7 +30,7 @@ const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'fl
 const garages = (wall, felt) => works(wall, felt, { board: 0.25 });
 const shops = (wall, felt, more) => flat(wall, felt, { plain: 1, foot: [3.2, '#5b6266'], ...more });
 /** Shop windows under a canopy towards the square, [east, north]. */
-const toSquare = (...to) => ({ shop: { to, h: 2.8, canopy: '#8b8f8c', portal: '#5b6266', every: 11, min: 9 } });
+const toSquare = (...to) => ({ shop: { to, h: 2.8, canopy: '#8b8f8c', portal: WHITE, every: 11, min: 9 } });
 const red = { roof: 'gabled', pitch: 0.12, sheet: '#b2433f' };
 const shed = { style: PLAIN, walls: ['#7a6552'], roof: 'flat', felt: '#5b6266', cap: '#4a4f50', board: 0.2, noPlant: 1 };
 
@@ -69,7 +69,7 @@ const { LOOKS, named } = nameLooks('jarnbrottNorth', [
   ...floors(2, [...all(flat('#ddd5c3', '#41464b', { plain: 1 }), [[-2559.1, 5197.4], [-2565.7, 5232.6]]), ...all(home('#ddd5c3', '#bd7a5e', { balcony: undefined, plain: 1, pitch: 0.36 }), [[-2573.4, 5214.2], [-2553.3, 5215.9]])]),
   // Offices, works and what one parks in
   ...all(works('#c9c6bb', '#7e8b93'), [[-2133.9, 5315.9], [-2120.7, 5313.9], [-2121.2, 5336.4]]), ...all(flat('#d8d2c2', '#5d6b74', { plain: 1 }), [[-2106.8, 5335.8]]), ...all(works('#dcdad3', '#a5acb2'), [[-2023.5, 5331.4]]), ...all(works('#c4c6c4', '#66737b'), [[-2018.5, 5349.4]]), ...all(works('#b98c6c', '#c0917f'), [[-2187.6, 5380.1]]),
-  ...all(works('#a9adaf', '#7a868e'), [[-2719.1, 5551.8]]), ...all({ ...works('#b5b4ae', '#93938f'), paved: 1 }, [[-2675.7, 5219.1], [-2112.7, 5249.2], [-2092.4, 5537.6], [-2687.6, 5602.9]]),
+  ...all(works('#a9adaf', '#7a868e'), [[-2719.1, 5551.8]]), ...all({ ...works('#b5b4ae', '#93938f'), paved: 1, deck: ['#8f8d89'] }, [[-2675.7, 5219.1], [-2112.7, 5249.2], [-2092.4, 5537.6], [-2687.6, 5602.9]]),
   ...all(garages('#c9c2b2', '#6b787c'), [[-2538.3, 5363.4], [-2506.6, 5395.2], [-2233.3, 5378.9], [-2209.8, 5411.6], [-2186.4, 5444.4], [-2179.9, 5334.8]]), ...all(garages('#a5503f', '#96574b'), [[-2468.1, 5587.8]]),
   ...all(shed, [[-2587.4, 5300.4], [-2559.2, 5318.9], [-2406.2, 5322.6], [-2515.5, 5420.3], [-2578.6, 5445.6], [-2659.9, 5439.1], [-2618.2, 5420.9], [-2697.9, 5626.9], [-2535, 5629.2], [-2488, 5614.2], [-2471.1, 5638.1], [-2163.4, 5734.5], [-2061, 5726.4], [-2492, 5753.9], [-2681, 5636.5], [-2666.8, 5652.8], [-2646.5, 5676.8], [-2629.9, 5691.3], [-2620.4, 5730.3], [-2611.4, 5717.3], [-2465.8, 5681.4]]),
   // Stairs and lifts that stand against the point houses

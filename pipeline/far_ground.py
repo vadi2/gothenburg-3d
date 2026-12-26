@@ -20,6 +20,7 @@ WIDE = {"service": 3.6, "parking_aisle": 5.5, "driveway": 3, "footway": 2, "path
 LOOSE = {"gravel", "fine_gravel", "pebblestone", "unpaved", "ground", "dirt", "compacted", "woodchips"}
 LEAST, HOLE = 12, 6  # m2: smaller pieces are left out, smaller gaps filled
 TURN, OFF, STEP = 6, 0.5, (2.0, 3.6)  # degrees and m that a bay may differ from the one beside it, and m from one to the next
+BENT, NARROW = 0.3, 2.25  # m that a bay may lie off the straight and even row, and the least from one to the next
 SQUARE = 125  # m: the asphalt comes in pieces of this size
 CAR = 17  # how much the brightness varies in a bay with a car on it
 
@@ -52,7 +53,7 @@ def bays(spaces, photo):
         a, b = sorted((r[1] - r[0], r[2] - r[1]), key=lambda v: -np.hypot(*v))
         if 3.8 < np.hypot(*a) < 7.5 and 1.7 < np.hypot(*b) < 3.8:
             found.append((np.array(p.centroid.coords[0]), math.degrees(math.atan2(a[1], a[0])) % 180))
-    left, rows = set(range(len(found))), []
+    left, rows, chains = set(range(len(found))), [], []
     tree = shapely.STRtree([shapely.Point(c) for c, _ in found])
 
     def beside(k, way, straight=None):
@@ -77,12 +78,20 @@ def bays(spaces, photo):
                 at, step = near
                 left.discard(at)
                 chain.insert(0 if way < 0 else len(chain), at)
+        chains.append(chain)
+    while chains:
+        chain = chains.pop(0)
         if len(chain) < 2:
             continue
         a, b = found[chain[0]][0], found[chain[-1]][0]
+        off = [np.hypot(*(found[j][0] - a - (b - a) * i / (len(chain) - 1))) for i, j in enumerate(chain)]
+        if max(off) > BENT:  # round a bend, or past a gap: two rows
+            cut = max(1, min(len(chain) - 1, int(np.argmax(off))))
+            chains += [chain[:cut], chain[cut:]]
+            continue
         full = np.mean([taken(photo, *found[j]) for j in chain])
-        turn = np.median([(found[j][1] - found[k][1] + 90) % 180 - 90 for j in chain]) + found[k][1]
-        rows.append([round(float(a[0]), 1), round(float(-a[1]), 1), round(float(b[0]), 1), round(float(-b[1]), 1), len(chain), round(float((turn + 90) % 180 - 90)), int(round(full * 20) * 5)])
+        turn = np.median([(found[j][1] - found[chain[0]][1] + 90) % 180 - 90 for j in chain]) + found[chain[0]][1]
+        rows.append([round(float(a[0]), 1), round(float(-a[1]), 1), round(float(b[0]), 1), round(float(-b[1]), 1), min(len(chain), int(np.hypot(*(b - a)) / NARROW) + 1), round(float((turn + 90) % 180 - 90)), int(round(full * 20) * 5)])
     return rows
 
 
@@ -121,7 +130,7 @@ def main(raw, data, place):
         out = soft if tags.get("surface") in LOOSE else hard
         if tags.get("amenity") == "parking_space" and closed:
             spaces.append(shapely.Polygon(line))
-            hard.append(spaces[-1].buffer(0.3, join_style=2))
+            hard.append(spaces[-1].buffer(0.5, join_style=2))
         elif tags.get("amenity") == "parking" and closed or kind and closed and tags.get("area") == "yes":
             out.append(shapely.make_valid(shapely.Polygon(line)))
         elif kind in WIDE and "name" not in tags:
