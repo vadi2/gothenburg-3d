@@ -44,7 +44,7 @@ def main(raw, data, *places):
         ring = lambda c: [[round(x, 1), round(-y, 1)] for x, y in list(c.coords)[:-1]]
         points = lambda r: np.array(r).reshape(-1, 2) / 10
         pieces = [(kind, shapely.Polygon(points(outer), [points(h) for h in holes])) for kind, outer, *holes in paved]
-        street, colour, spots = asked.get("street", STREET), asked.get("slabs", SLABS), shapely.multipoints([(x, -z) for x, z in asked.get("asphalt", [])])
+        street, colour, spots = asked.get("street", STREET), asked.get("slabs", SLABS), shapely.MultiPoint([(x, -z) for x, z in asked.get("asphalt", [])])
         black = [kind == 0 or p.area > street or p.intersects(spots) for kind, p in pieces]
         asphalt, slabs = [p for (_, p), b in zip(pieces, black) if b], [p for (_, p), b in zip(pieces, black) if not b]
         lists = {"YARDS": [[ring(c) for c in (p.exterior, *p.interiors)] for p in asphalt], "PAVED": [[colour, ring(q.exterior)] for p in slabs for q in whole(p)]}

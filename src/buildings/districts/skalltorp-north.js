@@ -3,7 +3,7 @@
 import { LAMELLA, MODERN, PLAIN } from '../styles.js';
 import { hall, office, ridged, tent } from './backa-works.js';
 import { PAINT, WHITE } from './grimmered.js';
-import { FLAT } from './grimmered-annexes.js';
+import { FLAT, houseBeside } from './grimmered-annexes.js';
 import { boxMiddle, houseAt, nameLooks, settleHouses } from './settle.js';
 
 const NIGHT = '#4c555d', SHADE = '#66737d', CLOTH = '#e8ebe9', PALE = '#c3c8c8', GREY = '#a4acb0', DARK = '#66727a', SHEET = '#5d6973';
@@ -80,12 +80,12 @@ export function settle(buildings, chance) {
     if (look) {
       if (look.gates) Object.assign(b, { c: 'garage', g: 1 });
       if (b.words && b.words !== 'flat' && look.roof !== 'flat' && b.words[0] !== '~') b.gables = b.words;
-      if (look.villa) fresh.push({ x, z, wall: look.walls[0] });
+      if (look.villa) fresh.push({ b, x, z, wall: look.walls[0] });
     } else if (b.words === undefined || b.c === 'garage') small.push({ b, x, z });
     else { const j = chance(b), paint = paintOf(j); b.fc = paint[Math.floor(((j * 977) % 1) * paint.length)]; }
   }
   for (const { b, x, z } of small) {
-    const house = fresh.find((h) => Math.hypot(h.x - x, h.z - z) < NEAR);
+    const near = fresh.filter((h) => Math.hypot(h.x - x, h.z - z) < NEAR), beside = houseBeside(b, x, z, near.map((h) => h.b)), house = near.find((h) => h.b === beside) ?? near[0];
     if (!house) continue;
     if (b.c !== 'annexe') b.fc = house.wall;
     else if (!b.rs) { b.look = ROOM + house.wall; b.rs = 'flat'; }
