@@ -24,6 +24,7 @@ const BY_HAND = [
   // Norra Guldheden, slabs with paths or porches along the south or west front, between the balconies of two homes where it has any
   [-141.5, 1860.5], [-132.1, 1875.1], [-170.5, 1817.1], [-161.4, 1830.8], [-87.9, 1911.0], [-72.3, 1916.8], [62.4, 1879.6], [75.8, 1885.7], [88.7, 1891.6], [13.7, 1855.4], [26.3, 1862.0],
   [-251.4, 1898.5], [-251.8, 1910.4], [-252.2, 1922.6], [-227.6, 1935.4], [-227.9, 1947.2], [-228.1, 1959.3], [-203.5, 1972.1], [-203.6, 1983.9], [-203.7, 1996.1],
+  [-73.6, 1734.9], [-99.4, 1729.2], [-16.1, 1709.6], [-15.1, 1724.2], [2.4, 1768.8], [-11.6, 1774.3], [-50.5, 1952.7], // towers at Raketgatan and Reutersgatan: not where bays and balconies stand on the north side
   [1130.1, 2271.5], [1126.5, 2258.5], // the pavilions by the roundabout on Eklandagatan
   [1389.2, 1496.95], [1378.7, 1491.2], // the high shed at Södra vägen: to its yard and in the gable where no other shed stands (T65)
   [1825.6, 1884.9], // the stair tower at Vörtgatan, beside the footbridge
@@ -51,6 +52,7 @@ const BY_HAND = [
   [3139.6, -722.2], // flats in Härlanda, towards the street only: the door in the back opened onto a neighbour's fence
   [3463.0, -473.0], // at its steps and the gap in its fence
   [3873.0, -534.4], // the long flats behind the school: from the paved yard, not from the rock behind it
+  [-2762.0, 1752.9], // the white house on Seglaregatan: behind the railing that the city's survey has at its wall
   [-3411.3, 1880.5], // Klippan's flats by the empty yard: from the lane, where no photo shows it; their gable is closed
   [349.1, 1507.2], // the fish shop at Kapellplatsen, under its awning
   [614.4, 2558.2], // the care home on Doktor Allards gata, towards the turning place
