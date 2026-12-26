@@ -1,0 +1,63 @@
+# The new blocks at Fixfabriken, Majorna: Spanjoletten, Sannaparken, the old wire works
+
+Four blocks of flats round courtyards have stood since 2022 to 2025 on the works' ground between Karl Johansgatan and Sannaparken's lawn; two of them were named in the city's prize for the best building.
+**Seen** = in a photo, (w) = written by the architect or builder, (a) = assumed, (air) = in the city's aerial photo of 2025, (d) = counted or measured on the architect's drawings of the fronts, with 3.0 m a floor as the scale (a; the longest front, 70 m, then agrees with the aerial photo).
+Photo names: [photos.md](photos.md). Colours are the middle pixel of a patch, edited by the photographers. Compared in Standard on 720b25240 at 13:00, not in Cinematic.
+
+| Block | Middle x,z | Roofs (air) | What is known |
+|---|---|---|---|
+| **Spanjoletten**, 2024, architects Olsson Lyckefors (w) | -3405,2297 | Brown sheet | All of it, below |
+| **Sannaparken**, 2022, architects What! (w) | -3347,2350 | Pale blue-grey sheet, solar panels on the south-west side | Fronts, yard, below |
+| Block to the west | -3449,2353 | Pale blue-grey sheet | Only a dark red-brown brick tower with a gable, white windows and dark balconies, far off in [spanj-factory] (a: this block) |
+| Block to the south | -3385,2390 | Bright red-orange, sheet (a) | Only the roofs |
+
+## Spanjoletten: one block of seven parts (seen, d)
+
+**The new parts are red-brown brick, not yellow.** Only the old office at the northern corner is yellow. The game has the whole block in one strong yellow, with bright yellow balconies.
+
+| Part | Where | Floors, height (d) | Look |
+|---|---|---|---|
+| **Tall tower** | western corner, -3432,2288 | **14** with the one in the roof; 40 m to the eaves, 46 m to the ridge | Steep gables to north-west and south-east. Red-brown brick with **single blue-grey bricks scattered evenly** all over; dark brown window frames; a column of dark brown balconies up the middle of the gable |
+| Flat-roofed tower | beside it, -3415,2286 | 11, 35 m, terrace with a railing on top | Red-brown brick strewn with **pale triangles**, pointing up and down in turn; a column of eight-sided windows; yellowish frames |
+| **Second tower** | eastern corner, -3374,2290 | **11** with the one in the roof; 33 m to the eaves, 40 m to the ridge | Gables to north-west and south-east with **pale diamonds** and hardly a window; long fronts plain with framed windows |
+| Lower tower | south of it, -3373,2304 (a) | 9 on a low basement, 31 m to the ridge | Its gable has the diamonds too |
+| Row to the north-east | -3393,2284 | 4, the lowest nearly twice as high as the others | Five windows a row, shops or studios (a) below |
+| Row to the south-west | -3402,2316 | 5, the uppermost set back behind terraces | Six equal pieces divided by brick walls; walled front gardens on the street |
+| Old office | -3408,2272 | **2** on a low basement, 9.7 m | Yellow brick |
+
+In the game the block is three houses: one flat tower (37.6 m), a row of six floors, 18.4 m high, for everything to the east and south, and the office with three rows of windows. **The second tower and both gables are missing.** From afar the two steep gables are what one knows it by.
+
+**Details of the new parts**
+- Brick: `#8b776e` under cloud, `#834a2b` in sun, mortar pale; garden walls darker `#745c52`.
+- **Windows** nearly square, 1.5 m wide (d), in yellowish frames. Round each a frame of **pale beige brick**: two rows of upright bricks above, single bricks like teeth down both sides, one row below. This is on the rows and the second tower, not on the tall tower.
+- Patterns (d): triangles 0.36 m wide, 1 m from one to the next, a new row every 0.43 m; diamonds 0.36 m wide, 1.5 m apart, a new row every 0.7 m, each shifted by half; the low gables have small crosses.
+- **Balconies**: slab, edge and thin upright bars all in one **dull gold-beige** `#afa186`, about 3.5 m long (a), two side by side with a window between them.
+- Roofs of brown standing-seam sheet, no overhang. A few roof windows and one wide brick dormer in the middle of each long side.
+- **Garden walls** along the south-western street: 1.2 to 1.5 m of the same brick with a gate of gold-beige bars every 5.8 m (d); behind them a small yard for each flat.
+- Doors: light oak and glass, one under a scalloped awning.
+
+**The old office** (seen): yellow brick `#aea694` under cloud, `#a1825d` in evening sun; a thin brown metal edge at the roof. On the long north-western front 14 windows above, 10 below and a brown wooden double door; on the short north-eastern side three plain windows, **three small eight-sided ones** below them and four grey doors at the bottom. In the game a shop front stands there instead.
+On the roof's northern corner stands a round sign on an open steel frame, about 3.5 m across, blue ring with red script. It is a real firm's name: leave it out or use an invented one.
+In front: a raised terrace of pale concrete with beds, benches, thin columns of yew and young trees.
+
+**The street** between the blocks: black asphalt, a strip of small setts, parked cars along one side, kerbs of pale granite.
+
+## Sannaparken: red-brown brick under steep pale roofs (seen)
+
+135 homes, three to ten floors (w). The game has it partly in yellow, partly in red, some of it pale plaster, under broad low roofs with even balconies.
+
+- **One brick on all of it**, rough and handmade, "Red Shade" (w): `#9c7664` in sun, single bricks from orange to near black, thick pale mortar.
+- **Two groups of tall houses** at the western corner (-3367,2333) and the eastern corner (-3318,2347), low rows between them. Each group is two houses with **steep gables, about 45°**, one two floors higher than the other.
+- Steps of brick where a roof meets a higher wall. **A brick dormer with a wide loggia** cuts the eaves of each tall house.
+- Windows upright, 1.0 to 1.2 m wide (a), white-grey frames with one upright bar and one crossbar, set deep, dark grey sheet round them. Under each a **panel of upright bricks**; some panels stand alone as blind windows.
+- Balconies small, square, concrete slab with thin grey bars. Loggias one above the other at the corners.
+- The ground floor has whole courses that stand out, so it is striped by shadow; a foot of grey concrete. Doors in beige frames, the street number in raised brick beside them.
+- Roof sheet with standing seams, `#acafba` in light and `#859ec2` mirroring the sky.
+- **Yard**: straight paths of grey slabs round a lawn with cut corners, clipped hedges, brick beds, a pergola, small walled patios along all sides.
+
+## The old wire works (-3495,2299) and the house beside it (-3451,2243), seen in [spanj-factory]
+
+- The works is **red brick** `#946b54`, two high floors at the north-eastern end, about 8 m to the eaves (a). Windows of **black steel with many small panes**, 3 m wide, high ones below and low ones above, 0.8 m of brick between them. Low black roof of corrugated sheet at that end, flat further back.
+- **A round brick chimney** at (-3469,2270), about 19 m high and 2.2 m thick (a): orange-brown above, the lower half dark brown with **eight thin white rings**.
+- In the game the works is a pale office with bands of dark glass, without a chimney.
+- The house beside it (82) has cream boards over an orange-beige ground floor, three rows of windows above it, a red-brown tiled roof with small dormers. **On its south-western gable (-3443,2263) a painting** in turquoise, white and grey-violet covers the whole wall down to the ground floor; it is an artist's work, so invent a pattern. In the game: plain white plaster.
