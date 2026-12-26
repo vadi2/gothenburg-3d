@@ -58,12 +58,14 @@ export async function createStandIn(THREE, canvas, game) {
       scene.onAfterRender(renderer, scene, camera);
       renderer.took = performance.now() - now;
     },
-    compile(what) {
-      const materials = new Set();
-      what.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine) && o.material) for (const m of list(o.material)) { assembler.program(o, m); if (!materials.has(m)) { materials.add(m); send(m); } } });
+    compile(what, camera, scene = game().scene) {
+      const materials = new Set(), coming = [], shadow = target && !target.depthTexture; // core/warm-programs.js asks for shadow maps, too: here nobody draws them
+      what.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine) && o.material) for (const m of list(o.material)) { if (shadow) assembler.program(o, m); else coming.push(ours.warm(o, m, scene)); if (!materials.has(m)) { materials.add(m); send(m); } } });
+      materials.coming = coming.filter(Boolean);
       return materials;
     },
-    compileAsync(what) { renderer.compile(what); return Promise.resolve(what); },
+    /** What is shown after this is there at once: its programs are ready. */
+    compileAsync(what, camera, scene) { return Promise.all(renderer.compile(what, camera, scene).coming).then(() => what); },
     initTexture: textures.upload,
     copyTextureToTexture(from, to, box, at) { textures.copy(from, to, at); },
     setRenderTarget(to) { target = to; }, getRenderTarget: () => target,
