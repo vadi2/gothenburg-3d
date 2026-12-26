@@ -1,4 +1,4 @@
-"""Houses in southern Krokslätt that the map draws beside their place, too large or in one height, on the roofs of the city's base map (CC0), and a house that is a swimming pool.
+"""Houses in southern Krokslätt that the map draws beside their place, in the wrong size or in one height, on the roofs of the city's base map (CC0), and a house that is a swimming pool.
 
 Usage: python3 -I pipeline/krokslatt_survey.py [DATA_DIR]   (default: public/data; twice changes nothing)
 
@@ -13,7 +13,7 @@ from roof_colours import middle_m
 FLAT, GABLED = {"ro": "flat"}, {"rs": "gabled", "ro": None}  # None takes a field away
 # First corner of the map's outline in dm (x east, y north), then the house or the houses in its place: height in m (None: as it was), outline in dm, other fields.
 HOUSES = [
-    # Four houses round a garden by the city's border, built 2021 to 2024: 13 m deep, not 9
+    # Four houses round a garden by the city's border, built 2021 to 2024: 12.5 m deep, not 9 to 12
     ((20243, -32954), [(None, [20291,-32929,20174,-32972,20310,-33345,20427,-33302], GABLED)]),
     ((20776, -32873), [(None, [20719,-32771,20761,-32889,20386,-33027,20343,-32910], GABLED)]),
     ((20526, -33396), [(None, [20905,-33290,20874,-33168,20481,-33268,20512,-33390], GABLED)]),
@@ -27,7 +27,7 @@ HOUSES = [
     # South of it, 1.5 to 4 m off
     ((20898, -32296), [(None, [20872,-31757,21034,-32197,20889,-32251,20727,-31811], {})]),
     ((21364, -32376), [(None, [21356,-32339,21235,-31847,21385,-31810,21505,-32303], {})]),
-    # The high houses at Fridkullagatan: one stands up in the middle of a low floor, and a low link joins it to the other
+    # The high houses at Fridkullagatan: one has a low floor round its northern end, and a low link joins it to the other
     ((14447, -26114), [
         (19.6, [14328,-26120,14426,-26100,14434,-26140,14466,-26134,14492,-26255,14418,-26271,14411,-26236,14355,-26248], FLAT),
         (17.4, [14328,-26120,14355,-26248,14351,-26228,14314,-26236,14291,-26128], FLAT),
@@ -61,21 +61,21 @@ POOL = {"r": [[9112,-24972,9152,-24944,9195,-25015,9156,-25040]], "c": "swimming
 def main(data):
     city, colours, water = (json.loads((data / f"{name}.json").read_text(encoding="utf-8")) for name in ("buildings", "roofs", "water"))
     known, rows = {tuple(b["r"][0][:2]): i for i, b in enumerate(city["buildings"])}, {tuple(r["p"]): r for r in colours["roofs"]}
-    instead, gone, further = {}, set(), {}
+    instead, further = {}, {}
     for corner, houses in HOUSES:
         if corner not in known:
             print(f"no house at {corner}: done already, or mapped anew")
             continue
         old = city["buildings"][known[corner]]
-        parts = [{k: v for k, v in {**old, "r": [ring], **({} if h is None else {"h": round(h * 10)}), **own}.items() if v is not None or k not in own} for h, ring, own in houses]
-        instead[known[corner]] = parts[:1] + [{**p, "new": 1} for p in parts[1:]]
+        parts = []
+        for i, (h, ring, own) in enumerate(houses):
+            part = {**old, "r": [ring], **({} if h is None else {"h": round(h * 10)}), **own, **({"new": 1} if i else {})}
+            parts.append({k: v for k, v in part.items() if v is not None or k not in own})
+        instead[known[corner]] = parts
         if row := rows.get(middle_m(old)):
-            if parts:
-                further[id(row)] = [{**row, "p": list(middle_m(p)), **({"new": 1} if i else {})} for i, p in enumerate(parts)]
-            else:
-                gone.add(id(row))
+            further[id(row)] = [{**row, "p": list(middle_m(p)), **({"new": 1} if i else {})} for i, p in enumerate(parts)]
     city["buildings"] = [p for i, b in enumerate(city["buildings"]) for p in instead.get(i, [b])]
-    colours["roofs"] = [n for r in colours["roofs"] if id(r) not in gone for n in further.get(id(r), [r])]
+    colours["roofs"] = [n for r in colours["roofs"] for n in further.get(id(r), [r])]
     if POOL not in water["water"]:
         water["water"].append(POOL)
     for name, layer in (("buildings", city), ("roofs", colours), ("water", water)):
