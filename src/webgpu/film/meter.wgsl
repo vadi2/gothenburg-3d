@@ -1,0 +1,50 @@
+// The exposure, as a camera's meter finds it: a histogram of how bright the picture is (on a log scale), its middle and upper part averaged,
+// and the eye's slow way to it. Night stays night: the darker the scene, the darker it may stay.
+struct Film { inSize: vec2f, outSize: vec2f, shake: vec2f, dt: f32, count: f32, night: f32, frame: f32, bias: f32, sky: f32, skyWas: mat4x4f, skyInverse: mat4x4f }
+struct Meter { now: f32, was: f32, average: f32, spare: f32 }
+@group(0) @binding(0) var<uniform> F: Film;
+@group(0) @binding(1) var light: texture_2d<f32>;
+@group(0) @binding(2) var<storage, read_write> bins: array<atomic<u32>, 128>;
+@group(0) @binding(3) var<storage, read_write> meter: Meter;
+
+const LOW = -21.0; // log2 of the radiance at the bottom of the histogram, and its width
+const SPAN = 28.0;
+const GRID = vec2u(160u, 96u);
+
+@compute @workgroup_size(8, 8) fn collect(@builtin(global_invocation_id) id: vec3u) {
+  let uv = (vec2f(id.xy) + 0.5) / vec2f(GRID);
+  let c = textureLoad(light, vec2u(uv * F.inSize), 0).rgb;
+  let L = dot(c, vec3f(0.2126, 0.7152, 0.0722));
+  let bin = u32(clamp((log2(max(L, 1e-7)) - LOW) / SPAN * 127.0, 0.0, 127.0));
+  let d = (uv - 0.5) * vec2f(1.6, 2.0);
+  atomicAdd(&bins[bin], u32(1.0 + 3.0 * max(0.0, 1.0 - dot(d, d)))); // the middle counts more
+}
+
+@compute @workgroup_size(1) fn settle() {
+  var total = 0.0;
+  for (var i = 0; i < 128; i++) { total += f32(atomicLoad(&bins[i])); }
+  // Without the darkest 40 % (holes, gateways) and the brightest 4 % (the sun, lamps).
+  let lo = total * 0.40; let hi = total * 0.96;
+  var seen = 0.0; var sum = 0.0; var weight = 0.0;
+  for (var i = 0; i < 128; i++) {
+    let n = f32(atomicExchange(&bins[i], 0u));
+    let take = max(0.0, min(seen + n, hi) - max(seen, lo));
+    sum += take * (LOW + (f32(i) + 0.5) / 127.0 * SPAN);
+    weight += take;
+    seen += n;
+  }
+  let average = sum / max(weight, 1.0);
+  // What the average becomes on the picture: middle grey by day, far less in the dark.
+  let key = mix(0.052, 0.16, smoothstep(-14.5, -3.0, average));
+  let goal = clamp(log2(key) - average, -2.5, 11.2) + F.bias;
+  var e = goal;
+  if (F.count > 0.5 && meter.now > 0.0) {
+    let had = log2(meter.now);
+    let speed = select(1.2, 2.5, goal < had); // the eye shuts faster than it opens
+    e = had + (goal - had) * (1.0 - exp(-F.dt * speed));
+  }
+  let now = exp2(e);
+  meter.was = select(now, meter.now, F.count > 0.5);
+  meter.now = now;
+  meter.average = average;
+}

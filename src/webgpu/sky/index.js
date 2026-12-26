@@ -1,0 +1,212 @@
+// The sky of the WebGPU renderer: air, sun, moon, stars, the city's glow and clouds, for any hour the game's clock gives. See docs/webgpu/sky-and-film.md.
+import shared from './shared.wgsl?raw';
+import publicText from './public.wgsl?raw';
+import atmosphere from './atmosphere.wgsl?raw';
+import transText from './trans.wgsl?raw';
+import multiText from './multi.wgsl?raw';
+import viewText from './view.wgsl?raw';
+import noiseText from './noise.wgsl?raw';
+import cloudText from './clouds.wgsl?raw';
+import mergeText from './merge.wgsl?raw';
+import aroundText from './around.wgsl?raw';
+
+const SOLAR = [3.7, 3.59, 3.44]; // the sun above the air: with the air's toll a white surface facing a high sun gets radiance about 1
+const RG = 6360, RT = 6460;
+const UNIFORM = 320, SH_AT = 176;
+// Light on level ground from a clear sky and sun, lux, by the sun's height in degrees: for the closed lid and for how bright the hour is.
+const LUX = [[-18, 0.002], [-12, 0.02], [-9, 0.35], [-6, 5], [-3, 80], [0, 750], [5, 6000], [10, 14000], [20, 35000], [30, 55000], [46, 80000], [90, 105000]];
+const BAYER = [0, 10, 2, 8, 5, 15, 7, 13, 1, 11, 3, 9, 4, 14, 6, 12];
+
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const mix = (a, b, t) => a + (b - a) * t;
+function lux(el) {
+  if (el <= LUX[0][0]) return LUX[0][1];
+  for (let i = 1; i < LUX.length; i++) if (el <= LUX[i][0]) { const [e0, a] = LUX[i - 1], [e1, b] = LUX[i]; return a * (b / a) ** ((el - e0) / (e1 - e0)); }
+  return LUX.at(-1)[1];
+}
+
+/** How much of the sun gets to `h` km above the ground when it stands at cosine mu from overhead: the same air as atmosphere.wgsl. */
+export function sunTransmittance(h, mu, haze = 1) {
+  const r = RG + h, dip = -Math.sqrt(Math.max(0, 1 - (RG / r) ** 2));
+  const seen = smooth(-0.005, 0.005, mu - dip);
+  const m = Math.max(mu, dip + 1e-3), d = -r * m + Math.sqrt(Math.max(0, r * r * (m * m - 1) + RT * RT)), N = 64;
+  const tau = [0, 0, 0];
+  let before = 0;
+  for (let i = 1; i <= N; i++) {
+    const t = d * (i / N) ** 2, dt = t - before, at = (t + before) / 2;
+    before = t;
+    const y = Math.max(0, Math.sqrt(at * at + 2 * r * m * at + r * r) - RG);
+    const dr = Math.exp(-y / 8), dm = Math.exp(-y / 1.2) * haze, o = Math.max(0, 1 - Math.abs(y - 25) / 15);
+    [[5.802e-3, 1.6e-3], [13.558e-3, 1.881e-3], [33.1e-3, 0.085e-3]].forEach(([ray, ozone], c) => { tau[c] += (ray * dr + 4.4e-3 * dm + ozone * o) * dt; });
+  }
+  return tau.map((v) => Math.exp(-v) * seen);
+}
+
+const module = (device, label, code) => device.createShaderModule({ label, code });
+
+export async function createSky(device, { level = 'standard' } = {}) {
+  const texture = (label, size, format, usage, dimension = '2d') => device.createTexture({ label, size, format, usage, dimension });
+  const { TEXTURE_BINDING: T, STORAGE_BINDING: S, RENDER_ATTACHMENT: R } = GPUTextureUsage;
+  const tex = {
+    trans: texture('sky transmittance', [256, 64], 'rgba16float', T | S),
+    multi: texture('sky multiple', [32, 32], 'rgba16float', T | S),
+    view: texture('sky view', [192, 108], 'rgba16float', T | S),
+    dome: texture('sky dome', [512, 512], 'rgba16float', T | R),
+    fresh: texture('sky fresh', [128, 128], 'rgba16float', T | S),
+    noise: texture('sky noise', [64, 64, 64], 'rgba8unorm', T | S, '3d'),
+  };
+  const views = Object.fromEntries(Object.entries(tex).map(([k, t]) => [k, t.createView()]));
+  const uniform = device.createBuffer({ label: 'sky numbers', size: UNIFORM, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const sh = device.createBuffer({ label: 'sky all round', size: 144, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+  const sampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear' });
+  const tiled = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat', addressModeW: 'repeat' });
+
+  const stages = GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT | GPUShaderStage.COMPUTE;
+  const layout = device.createBindGroupLayout({
+    label: 'sky',
+    entries: [
+      { binding: 0, visibility: stages, buffer: {} },
+      { binding: 1, visibility: stages, sampler: {} },
+      { binding: 2, visibility: stages, texture: {} },
+      { binding: 3, visibility: stages, texture: {} },
+      { binding: 4, visibility: stages, texture: {} },
+    ],
+  });
+  const bindGroup = device.createBindGroup({ label: 'sky', layout, entries: [{ buffer: uniform }, sampler, views.view, views.dome, views.trans].map((resource, binding) => ({ binding, resource })) });
+  const wgsl = ({ group = 0 } = {}) => `${shared}\n${publicText.replaceAll('GROUP', String(group))}`;
+
+  const compute = (label, code, more = {}) => device.createComputePipelineAsync({ label, layout: 'auto', compute: { module: module(device, label, code) }, ...more });
+  const outLayout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'storage' } }] });
+  const merge = module(device, 'sky merge', mergeText);
+  const [transP, multiP, viewP, noiseP, cloudP, aroundP, mergeP] = await Promise.all([
+    compute('sky transmittance', `${shared}\n${atmosphere}\n${transText}`),
+    compute('sky multiple', `${shared}\n${atmosphere}\n${multiText}`),
+    compute('sky view', `${shared}\n${atmosphere}\n${viewText}`),
+    compute('sky noise', noiseText),
+    compute('sky clouds', `${shared}\n${cloudText}`),
+    compute('sky all round', `${wgsl({ group: 0 })}\n${aroundText}`, { layout: device.createPipelineLayout({ bindGroupLayouts: [layout, outLayout] }) }),
+    device.createRenderPipelineAsync({
+      label: 'sky merge', layout: 'auto', vertex: { module: merge },
+      fragment: { module: merge, targets: [{ format: 'rgba16float', blend: { color: { srcFactor: 'constant', dstFactor: 'one-minus-constant' }, alpha: { srcFactor: 'constant', dstFactor: 'one-minus-constant' } } }] },
+    }),
+  ]);
+
+  // The bind groups of our own programs: each takes what its program reads, by binding number.
+  const group = (pipeline, index, entries) => device.createBindGroup({
+    layout: pipeline.getBindGroupLayout(index),
+    entries: Object.entries(entries).map(([binding, r]) => ({ binding: +binding, resource: r === uniform ? { buffer: r } : r })),
+  });
+  const transG = group(transP, 0, { 0: uniform, 2: views.trans });
+  const multiG = group(multiP, 0, { 0: uniform, 1: sampler, 2: views.trans, 3: views.multi });
+  const viewG = group(viewP, 0, { 0: uniform, 1: sampler, 2: views.trans, 3: views.multi, 4: views.view });
+  const noiseG = group(noiseP, 0, { 0: views.noise });
+  const cloudG = group(cloudP, 0, { 0: uniform, 1: sampler, 2: views.view, 3: views.noise, 4: tiled, 5: views.fresh });
+  const mergeG = group(mergeP, 0, { 0: views.fresh });
+  const outG = device.createBindGroup({ layout: outLayout, entries: [{ binding: 0, resource: { buffer: sh } }] });
+  const slices = BAYER.map((_, i) => {
+    const at = BAYER.indexOf(i), b = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(b, 0, new Uint32Array([at % 4, at >> 2, 0, 0]));
+    return { buffer: b, march: group(cloudP, 1, { 0: { buffer: b } }), put: group(mergeP, 1, { 0: { buffer: b } }) };
+  });
+
+  const run = (encoder, pipeline, groups, x, y = 1, z = 1) => {
+    const pass = encoder.beginComputePass();
+    pass.setPipeline(pipeline);
+    groups.forEach((g, i) => pass.setBindGroup(i, g));
+    pass.dispatchWorkgroups(x, y, z);
+    pass.end();
+  };
+  const clouds = (encoder, slice, keep) => {
+    run(encoder, cloudP, [cloudG, slice.march], 16, 16);
+    const pass = encoder.beginRenderPass({ colorAttachments: [{ view: views.dome, loadOp: 'load', storeOp: 'store' }] });
+    pass.setPipeline(mergeP);
+    pass.setBindGroup(0, mergeG);
+    pass.setBindGroup(1, slice.put);
+    pass.setBlendConstant([keep, keep, keep, keep]);
+    pass.draw(3);
+    pass.end();
+  };
+
+  const numbers = new Float32Array(SH_AT / 4);
+  let frame = 0, built = false, last = null;
+
+  const sky = {
+    layout, bindGroup, wgsl, level,
+    textures: tex,
+    /** Linear light of the sun on a surface facing it, on the ground, after air and haze; the clouds' shade is not in it. */
+    sunColour: [0, 0, 0],
+    /** The radiance that a glow of 1.0 in the game's materials (a lit window) should have in this renderer. */
+    glowUnit: 5e-4,
+    /** A camera's white balance for this light, as gains for film.draw: it takes back a part of the colour of a low sun and of the lamps. */
+    white: [1, 1, 1],
+
+    /** Once a picture, before whatever reads the sky. See docs/webgpu/sky-and-film.md. */
+    update(encoder, { sunDir, rain = 0, night = 0, fog = 0, seconds = 0, camera = [0, 2, 0], moonDir = [-0.35, 0.55, 0.75], drift, end = 0, cover = 1 }) {
+      const len = Math.hypot(...sunDir), s = sunDir.map((v) => v / len);
+      const moonLen = Math.hypot(...moonDir), moon = moonDir.map((v) => v / moonLen);
+      const el = Math.asin(clamp(s[1], -1, 1)) * 180 / Math.PI;
+      const haze = mix(mix(1.6, 3, rain), 4, fog);
+      const hazeBeta = Math.exp(mix(mix(Math.log(1.1e-4), Math.log(1.3e-3), rain), Math.log(0.012), fog));
+      const hazeHeight = mix(mix(700, 1500, rain), 90, fog);
+      const viewR = RG + clamp(camera[1], 2, 2000) / 1000;
+      const clearLux = lux(el);
+      const unit = clamp((clearLux / 1e5) * 0.5, 5e-5, 1);
+      const murk = Math.exp(-fog * hazeBeta * hazeHeight / Math.max(s[1], 0.1)); // the sun through the fog above the eye
+      const through = sunTransmittance(0.02, s[1], haze);
+      const disc = smooth(-0.3, 0.3, el) * (1 - 0.975 * rain) * murk;
+      sky.sunColour = through.map((t, i) => t * SOLAR[i] * disc);
+      const aloft = sunTransmittance(1.9, s[1], haze).map((t, i) => t * SOLAR[i]);
+      // A camera takes back some of the light's colour: of the orange of a low sun, and at night of the warmth of the lamps.
+      const tint = sunTransmittance(0.02, Math.max(s[1], 0.09), haze);
+      const low = 1 - smooth(4, 30, el), grey = (tint[0] + tint[1] + tint[2]) / 3;
+      sky.white = tint.map((t, i) => mix(clamp((grey / Math.max(t, 1e-3)) ** (0.3 * low * (1 - rain) * (1 - fog)), 0.8, 1.35), [0.87, 0.99, 1.18][i], night));
+      const lid = (clearLux * 0.22 * 9) / (7 * 1e5);
+      const lamps = mix(0.3, 1, night);
+      const away = drift ?? [5.5 * seconds, -2.5 * seconds]; // the wind of sky-cloud-shade.js
+      const shade = rain ? 0 : 0.88 * smooth(9, 22, el) * (1 - fog) * cover;
+      numbers.set([
+        ...s, night,
+        ...moon, rain,
+        ...camera, seconds,
+        ...sky.sunColour, fog,
+        ...aloft, unit,
+        8.0e-6 * lamps, 1.0e-5 * lamps, 1.6e-5 * lamps, shade,
+        5.0e-5 * lamps, 3.8e-5 * lamps, 3.0e-5 * lamps, viewR,
+        0.95 * lid, 0.99 * lid, 1.06 * lid, haze,
+        ...away, hazeBeta, hazeHeight,
+        end, frame % 64, cover, 0,
+        ...SOLAR, 0,
+      ]);
+      device.queue.writeBuffer(uniform, 0, numbers);
+
+      const jumped = !last || Math.hypot(s[0] - last.s[0], s[1] - last.s[1], s[2] - last.s[2]) > 0.01 || Math.abs(rain - last.rain) > 0.1 || Math.abs(fog - last.fog) > 0.1
+        || Math.hypot(camera[0] - last.camera[0], camera[2] - last.camera[2]) > 600 || Math.abs(cover - last.cover) > 0.1;
+      if (!built) run(encoder, noiseP, [noiseG], 16, 16, 16);
+      const hazeChanged = !built || Math.abs(haze - last.haze) > 0.02;
+      if (hazeChanged) {
+        run(encoder, transP, [transG], 32, 8);
+        run(encoder, multiP, [multiG], 4, 4);
+      }
+      const viewChanged = hazeChanged || jumped || Math.abs(el - last.el) > 0.03 || Math.abs(viewR - last.viewR) > 0.02 || s[0] !== last.s[0] || Math.abs(unit / last.unit - 1) > 0.01;
+      if (viewChanged) run(encoder, viewP, [viewG], 24, 14);
+      if (jumped) { for (const slice of slices) clouds(encoder, slice, 1); } // the whole dome at once
+      else clouds(encoder, slices[frame % 16], 0.65);
+      if (jumped || frame % 8 === 0) {
+        run(encoder, aroundP, [bindGroup, outG], 1);
+        encoder.copyBufferToBuffer(sh, 0, uniform, SH_AT, 144);
+      }
+      built = true;
+      frame++;
+      // The view table holds what it was made with: remember that, not what has drifted since.
+      last = { s, rain, fog, camera: [...camera], cover, haze: hazeChanged ? haze : last.haze, el: viewChanged ? el : last.el, viewR: viewChanged ? viewR : last.viewR, unit: viewChanged ? unit : last.unit };
+    },
+
+    destroy() {
+      for (const t of Object.values(tex)) t.destroy();
+      uniform.destroy(); sh.destroy();
+      for (const s of slices) s.buffer.destroy();
+    },
+  };
+  return sky;
+}

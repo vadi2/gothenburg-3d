@@ -1,0 +1,71 @@
+// From exposed light to the screen: a little glare, a little darkening to the corners, the tone curve of a photograph, grain and dither.
+struct Film { inSize: vec2f, outSize: vec2f, shake: vec2f, dt: f32, count: f32, night: f32, frame: f32, bias: f32, sky: f32, skyWas: mat4x4f, skyInverse: mat4x4f, white: vec3f }
+@group(0) @binding(0) var<uniform> F: Film;
+@group(0) @binding(1) var picture: texture_2d<f32>;
+@group(0) @binding(2) var glare: texture_2d<f32>;
+@group(0) @binding(3) var smooth_: sampler;
+override encode: bool = true; // false if the screen's format does it
+
+@vertex fn corner(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+  return vec4f(f32((i << 1u) & 2u) * 2.0 - 1.0, f32(i & 2u) * 2.0 - 1.0, 0.0, 1.0);
+}
+
+// AgX (Troy Sobotka), in the form of three.js' AgXToneMapping (MIT), which follows Filament and Blender: a soft shoulder that keeps hues.
+fn contrast(x: vec3f) -> vec3f {
+  let x2 = x * x; let x4 = x2 * x2;
+  return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232;
+}
+fn agx(colour: vec3f, punch: f32) -> vec3f {
+  let to2020 = mat3x3f(vec3f(0.6274, 0.0691, 0.0164), vec3f(0.3293, 0.9195, 0.0880), vec3f(0.0433, 0.0113, 0.8956));
+  let from2020 = mat3x3f(vec3f(1.6605, -0.1246, -0.0182), vec3f(-0.5876, 1.1329, -0.1006), vec3f(-0.0728, -0.0083, 1.1187));
+  let inset = mat3x3f(vec3f(0.856627153315983, 0.137318972929847, 0.11189821299995), vec3f(0.0951212405381588, 0.761241990602591, 0.0767994186031903), vec3f(0.0482516061458583, 0.101439036467562, 0.811302368396859));
+  let outset = mat3x3f(vec3f(1.1271005818144368, -0.1413297634984383, -0.14132976349843826), vec3f(-0.11060664309660323, 1.157823702216272, -0.11060664309660294), vec3f(-0.016493938717834573, -0.016493938717834257, 1.2519364065950405));
+  var c = inset * (to2020 * colour);
+  c = clamp((log2(max(c, vec3f(1e-10))) + 12.47393) / (12.47393 + 4.026069), vec3f(0.0), vec3f(1.0));
+  c = contrast(c);
+  // AgX alone looks flat: a photograph's print has a little more contrast and colour.
+  c = pow(max(c, vec3f(0.0)), vec3f(punch));
+  let luma = dot(c, vec3f(0.2126, 0.7152, 0.0722));
+  c = luma + (c - luma) * 1.18;
+  c = pow(max(outset * c, vec3f(0.0)), vec3f(2.2));
+  return clamp(from2020 * c, vec3f(0.0), vec3f(1.0));
+}
+
+fn srgb(c: vec3f) -> vec3f { return select(1.055 * pow(c, vec3f(1.0 / 2.4)) - 0.055, c * 12.92, c <= vec3f(0.0031308)); }
+fn hash(p: vec3u) -> f32 {
+  var h = (p.x * 1597334673u) ^ (p.y * 3812015801u) ^ (p.z * 2798796415u);
+  h = h * 1103515245u + 12345u;
+  h ^= h >> 16u;
+  return f32(h & 0xffffffu) / 16777216.0;
+}
+
+@fragment fn shade(@builtin(position) pos: vec4f) -> @location(0) vec4f {
+  let p = vec2i(pos.xy); let last = vec2i(F.outSize) - 1;
+  let uv = pos.xy / F.outSize;
+  var c = textureLoad(picture, p, 0).rgb;
+  // Give back the crispness that gathering over time and from a smaller picture takes, without halos.
+  let n = textureLoad(picture, clamp(p + vec2i(0, -1), vec2i(0), last), 0).rgb;
+  let s = textureLoad(picture, clamp(p + vec2i(0, 1), vec2i(0), last), 0).rgb;
+  let w = textureLoad(picture, clamp(p + vec2i(-1, 0), vec2i(0), last), 0).rgb;
+  let e = textureLoad(picture, clamp(p + vec2i(1, 0), vec2i(0), last), 0).rgb;
+  let lo = min(c, min(min(n, s), min(w, e))); let hi = max(c, max(max(n, s), max(w, e)));
+  let amount = 0.12 + 0.25 * clamp(F.outSize.x / F.inSize.x - 1.0, 0.0, 1.0);
+  c = clamp(c + (c * 4.0 - n - s - w - e) * amount / (1.0 + dot(hi, vec3f(0.33))), lo, hi);
+
+  c = mix(c, textureSampleLevel(glare, smooth_, uv, 0.0).rgb, 0.04);
+  c *= F.white;
+  let d = (uv - 0.5) * vec2f(F.outSize.x / F.outSize.y, 1.0);
+  c *= 1.0 - 0.16 * smoothstep(0.1, 1.1, dot(d, d));
+  // In the dark the eye and the camera lose colour, and what little is left turns cool; lamplight stays warm.
+  if (F.night > 0.0) {
+    let L = dot(c, vec3f(0.2126, 0.7152, 0.0722));
+    let warm = smoothstep(1.0, 1.6, c.r / max(c.b, 1e-5));
+    c = mix(c, L * vec3f(0.93, 0.99, 1.12), F.night * 0.45 * (1.0 - warm) * (1.0 - smoothstep(0.0, 0.15, L)));
+  }
+  c = agx(c, mix(1.16, 1.0, F.night)); // at night the print stays soft, or the dark goes black
+  if (encode) { c = srgb(c); }
+  let q = vec3u(vec2u(p), u32(F.frame));
+  let grain = (hash(q) - 0.5) * (1.2 + 1.6 * F.night) / 255.0;
+  let dither = (hash(q + 17u) + hash(q + 41u) - 1.0) / 255.0;
+  return vec4f(c + grain * (1.0 - c) + dither, 1.0);
+}
