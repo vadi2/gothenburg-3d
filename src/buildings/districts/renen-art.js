@@ -27,14 +27,14 @@ function way({ paint, flat, pane }, m, h, y, wall) {
 export const RENEN = {
   /** Two balconies of carved wood one over the other at each of the `spots`, between white posts under a small gable roof in the colour `sheet`, with an arch in it. `wall`: the colour of the boards behind them. */
   carved(pens, { spots, wall, sheet }, w) {
-    const { paint, box, quad, at, t, nx, ny } = pens, { eaves, floors } = w, g = eaves / floors, h = 1.3, out = 1.25;
+    const { paint, box, quad, at, t, ux, uy } = pens, { eaves, floors } = w, g = eaves / floors, h = 1.3, out = 1.25;
     for (const m of along(pens, spots, w)) {
       for (const k of [1, 2]) { way(pens, m, h, k * g + 0.1, wall); balcony(pens, m, h, k * g + 0.1, out); }
       const foot = eaves - 0.45, top = eaves + 0.75, roofline = (u) => top - (Math.abs(u - m) / (h + 0.25)) * (top - foot);
       paint(TRIM); for (const e of [-1, 1]) {
-        const u = m + e * (h - 0.06);
+        const u = m + e * (h - 0.05);
         box(u - 0.06, u + 0.06, g - 0.75, foot + 0.1, out + 0.02, out - 0.1); // posts, down past the lower floor
-        for (const y of [g - 0.1, 2 * g - 0.1]) { t.setNormal(pens.ux * e, 0, -pens.uy * e); const p = [[0, y - 0.9], [out, y], [out, y], [0, y - 0.05]]; for (const [d, z] of e > 0 ? [p[1], p[0], p[3], p[2]].reverse() : p) at(u, z, d); t.quad(); } // brackets
+        for (const y of [g - 0.1, 2 * g - 0.1]) { t.setNormal(ux * e, 0, -uy * e); const p = [[0, y - 0.9], [out, y], [out, y], [0, y - 0.05]]; for (const [d, z] of e > 0 ? p.reverse() : p) at(u, z, d); t.quad(); } // brackets
       }
       // the gable over them: boards with an arch cut out, and a carved ring in it
       const line = arch(m, foot - 0.3, h - 0.12, 12), front = out + 0.04;
@@ -58,11 +58,11 @@ export const RENEN = {
   },
   /** Two plain balconies at each of the `spots`, over a gateway under an arch. */
   gatewayBalconies(pens, { spots, wall }, w) {
-    const { paint, quad } = pens, g = w.eaves / w.floors, h = 1.55;
+    const { paint, box } = pens, g = w.eaves / w.floors, h = 1.55;
     for (const m of along(pens, spots, w, 0)) { // two windows make room for them
       for (const k of [1, 2]) {
         way(pens, m, 2.1, k * g + 0.1, wall); balcony(pens, m, h, k * g + 0.1, 1.2);
-        paint(DOOR); for (const e of [-1, 1]) for (const s of [0, 1]) quad([[m + e * (h - 0.35), k * g - 0.8], [m + e * (h - 0.35) + 0.1, k * g - 0.8], [m + e * (h - 0.35) + 0.1, k * g - 0.1], [m + e * (h - 0.35), k * g - 0.1]], 0.05 + s * 0.05);
+        paint(DOOR); for (const e of [-1, 1]) { const u = m + e * (h - 0.35); box(u - 0.05, u + 0.05, k * g - 0.8, k * g - 0.1, 0.1); }
       }
       gateway(pens, m, 1.05, w);
     }

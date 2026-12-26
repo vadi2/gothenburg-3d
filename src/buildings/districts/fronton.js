@@ -4,7 +4,7 @@
 //   gable: [[share of half the width, metres], …] from the edge up to the top, deep: how far the roof behind it goes back, wall: a colour of its own, edge: that of the board along its edge,
 //   pilasters: { at: [bay, …] counted from the edge, foot: metres above the ground floor's floor, wide, col }, sheet: colour of its roof, or tiles: the same for one of tiles,
 //   lights: windows in the gable, [metres from the middle, foot above its foot, width, height], or half-round ones, [metres from the middle, foot, radius],
-//   low: 1 for a LANDSHOVDING house under 10 m, or the shader takes the foot of the gable for its ground floor of brick,
+//   low: 1 for a LANDSHOVDING house up to about 10 m high, or the shader takes the foot of the gable for its ground floor of brick,
 //   lantern: { sides, r, h, back, col, cap }, its corner posts `h` high, `back` metres behind the front.
 import { BAY, baysOf, MODERN, PLAIN, ROOF_METAL, ROOF_TILE, F_RAISED } from '../styles.js';
 import { drum, lid, wallNear } from '../roofs.js';

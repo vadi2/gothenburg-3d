@@ -26,7 +26,7 @@ const TALL = [[1.1, 3.6], [5.6, 8.3], [9.9, 12.5], [14.1, 16]], THREE = [[1.1, 3
 const redberg = (o) => ({ kind: 'redberg', wall: RED, ...o });
 const RAIL = '#84503f', RAIL_SHEET = '#66737a', railGable = (at) => ({ at, bays: 2, gable: [[1, 0], [0, 4.6]], deep: 6, edge: '#5d3228', sheet: RAIL_SHEET, lights: [[-1, 0.5, 0.75, 1.5], [0, 0.5, 0.75, 2.1], [1, 0.5, 0.75, 1.5]] });
 
-const RED_SHEET = '#9a5a50';
+const RED_SHEET = '#9a5a50', redBoards = (walls, seed) => ({ ...boards(walls, seed), sheet: RED_SHEET });
 export const LOOKS = {
   // Kvarteret Dromedaren, 1910 to 1930: towards Svangatan yellow boards on red brick, and at the corner one building of 1980 to 1981 in pink brick over yellow, two outlines in the map.
   dromYellow: boards('#cdb26c', 124),
@@ -37,14 +37,14 @@ export const LOOKS = {
   drom1981: PINK,
   svan1981: { ...PINK, turn: [[2200.6, 1397.7], [2203.4, 1414.3], [2216.4, 1411.9], 6.6], art: [{ kind: 'brickGable', near: [2207.8, 1420.2], m: 3.2, half: 1.9, hex: '#c78a68', roof: '#a4543f' }] },
   // Kvarteret Renen at Redbergsplatsen, 1890 to 1925: every house another, all but the corner and no. 12 under red sheet.
-  renenSand: boards('#cfc09a', 205), renenGreen: { ...boards('#aeb6a0', 76), sheet: RED_SHEET }, renenWhite: { ...boards('#dedace', 205), sheet: RED_SHEET }, renenOchre: { ...boards('#bf9f66', 124), sheet: RED_SHEET },
-  renen6: { ...boards('#cfc09a', 205), sheet: RED_SHEET, frontons: [{ at: [2215, 1005.5], bays: 3, gable: [[1, 0], [0, 2.6]], deep: 5, sheet: RED_SHEET, lights: [[0, 0.5, 0.8, 1.2]] }] },
-  renen8: { ...boards('#dedace', 205), sheet: RED_SHEET, art: [{ kind: 'carved', spots: [[2218.4, 1015.9], [2220.4, 1022.1]], wall: '#dedace', sheet: RED_SHEET }, { kind: 'pediments', to: [0.95, -0.31], at: [1, 3, 5, 6, 7, 8], k: 1, y: 2.5 }] },
+  renenSand: boards('#cfc09a', 205), renenGreen: redBoards('#aeb6a0', 76), renenWhite: redBoards('#dedace', 205), renenOchre: redBoards('#bf9f66', 124),
+  renen6: { ...redBoards('#cfc09a', 205), frontons: [{ at: [2215, 1005.5], bays: 3, gable: [[1, 0], [0, 2.6]], low: 1, deep: 5, sheet: RED_SHEET, lights: [[0, 0.5, 0.8, 1.2]] }] },
+  renen8: { ...redBoards('#dedace', 205), art: [{ kind: 'carved', spots: [[2218.4, 1015.9], [2220.4, 1022.1]], wall: '#dedace', sheet: RED_SHEET }, { kind: 'pediments', to: [0.95, -0.31], at: [1, 3, 5, 6, 7], k: 1, y: 2.5 }] },
   renen1947: { style: LAMELLA, plain: 1, walls: ['#d6d0bf'], roof: 'gabled', tiles: 1, // no. 12, brick, plastered in the 1980s, with a large window in the roof
     frontons: [{ at: [2230.4, 1052.5], bays: 1, gable: [[1, 0], [1, 0.9], [0, 2.3]], deep: 4, sheet: '#8f4f41', lights: [[0, 0.1, 2.5, 1.15]] }] },
-  renen14: { ...boards('#d8d2bd', 76), sheet: RED_SHEET, frontons: [{ at: [2233.7, 1062.5], bays: 2, gable: [[1, 0], [0.92, 0.75], [0.72, 1.35], [0.4, 1.85], [0, 2.1]], deep: 5, sheet: RED_SHEET, lights: [[-0.3, 0.6, 0.35, 0.5], [0.3, 0.6, 0.35, 0.5]] }],
+  renen14: { ...redBoards('#d8d2bd', 76), frontons: [{ at: [2233.7, 1062.5], bays: 2, gable: [[1, 0], [0.92, 0.75], [0.72, 1.35], [0.4, 1.85], [0, 2.1]], low: 1, deep: 5, sheet: RED_SHEET, lights: [[-0.3, 0.6, 0.35, 0.5], [0.3, 0.6, 0.35, 0.5]] }],
     art: [{ kind: 'gatewayBalconies', spots: [[2233.7, 1062.5]], wall: '#d8d2bd' }] },
-  renen16: { ...boards('#dad8cb', 124), sheet: RED_SHEET, frontons: [{ at: [2237.8, 1076.5], bays: 3, gable: [[1, 0], [0, 2.8]], low: 1, deep: 5, sheet: RED_SHEET }],
+  renen16: { ...redBoards('#dad8cb', 124), frontons: [{ at: [2237.8, 1076.5], bays: 3, gable: [[1, 0], [0, 2.8]], low: 1, deep: 5, sheet: RED_SHEET }],
     art: [{ kind: 'bays', spots: [[2237.8, 1076.5]], w: 2.1, hex: '#dad8cb', roof: RED_SHEET }, { kind: 'archedDoor', spots: [[2237.8, 1076.5]] }] },
   // Övre Olskroksgatan, 1928 to 1945: slabs of dark red or yellow brick under hipped tile roofs.
   upperRed: slab(['#6f4438', '#774a3c']), upperYellow: slab(['#b2966a', '#a98c60']),
