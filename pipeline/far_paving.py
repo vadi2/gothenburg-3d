@@ -8,10 +8,13 @@ Four more keys there, all optional: "drives": [[x0, z0, x1, z1], ...], where to 
 import json, pathlib, subprocess, sys, tempfile
 
 import numpy as np
+import pyarrow.parquet as pq
 import shapely
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
+import beyond_edge
+import far_layers
 import garden_paving
 
 
@@ -35,6 +38,13 @@ console.log(JSON.stringify(out));"""
     return shapely.union_all([shape([[(x, -z) for x, z in r] for r in rings]) for rings in found])
 
 
+def streets(source, area):
+    """The streets of the place as Overture Maps has them, as wide as garden_paving.py takes them: farther out outskirts.bin has none as lines, and a whole street would count as patios."""
+    beyond_edge.fetch(source, area.buffer(50).bounds, "segments")
+    found = [(s["class"], beyond_edge.proj_geom(shapely.from_wkb(s["geometry"]))) for s in pq.read_table(source).to_pylist() if s["subtype"] == "road"]
+    return [g.buffer(garden_paving.WIDTH[c], cap_style="flat") for c, g in found if c in garden_paving.WIDTH]
+
+
 def rest(piece, taken):
     """What is left of a piece of paving, y north, beside `taken`, without slivers. A piece that touches none of it stays as it is."""
     left = [piece] if not piece.intersects(taken) else [piece.difference(taken).buffer(-0.4, join_style=2).buffer(0.4, join_style=2).simplify(0.1)]
@@ -52,11 +62,14 @@ def whole(p):
 
 def main(raw, data, *places):
     raw, data = pathlib.Path(raw).resolve(), pathlib.Path(data).resolve()
+    far_layers.main(data)
+    drawn = garden_paving.ribbons
     for place in places:
         asked = json.loads((HERE / "far" / f"{place}.json").read_text())
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in asked.get("drives", asked.get("ground", asked["boxes"]))])
         garden_paving.outlines = lambda: {place: area}
         garden_paving.DISTRICTS, garden_paving.PART, garden_paving.BARE = [place], {}, asked.get("bare") or [(0, 0)]
+        garden_paving.ribbons = lambda out: drawn(out) + streets(raw / f"streets-{place}.parquet", area)
         with tempfile.TemporaryDirectory() as folder:  # the same layers, but with the houses out there
             there = pathlib.Path(folder)
             for name in ("roads.json", "car-parks.json", "landuse.json", "rocks.json", "trees.json", "outskirts.bin"):

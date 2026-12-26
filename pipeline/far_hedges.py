@@ -1,10 +1,10 @@
-"""The real hedges round the homes beyond the height grid of the city, from Hagen to the sea, in Önnered and in every place of pipeline/far/, off its survey: public/data/far-hedges.json, for src/features/outskirts.js (T69).
+"""The real hedges round the homes beyond the height grid of the city, from Hagen to the sea, in Önnered and in every place of pipeline/far/, off its survey: pipeline/far-hedges/<place>.json, which far_layers.py puts together as public/data/far-hedges.json, for src/features/outskirts.js (T69).
 
-Usage: python3 -I pipeline/far_hedges.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely, tifffile)
+Usage: python3 -I pipeline/far_hedges.py [RAW_DIR] [DATA_DIR] [PLACE ...]   (defaults: data-raw public/data, all places; "west" is BOXES; needs numpy, pyproj, pyshp, shapely, tifffile)
 Source: Baskarta SHP by Göteborgs Stad, CC0, the lines of the type "Häck". plot_edges.py does the same as far as the grid reaches; beyond it the walls, fences and hedges of plot-edges.json would stand on other ground than the one that is drawn.
 
-Another place: the boxes of pipeline/far/<place>.json count by themselves. Add HEDGED = BUILT to src/yards/far/<place>.js, or the hedges that outskirts.bin makes up stand there as well.
-Output: {"unit": 0.5, "hedges": [[x, z, dx, dz, ...], ...]} in half metres, x east and z south, each point as its difference from the one before. Half a metre is what outskirts.js knows of any line.
+Another place: its name, once pipeline/far/<place>.json has its boxes. Add HEDGED = BUILT to src/yards/far/<place>.js, or the hedges that outskirts.bin makes up stand there as well.
+Output, both: {"unit": 0.5, "hedges": [[x, z, dx, dz, ...], ...]} in half metres, x east and z south, each point as its difference from the one before. Half a metre is what outskirts.js knows of any line.
 """
 import json, pathlib, sys
 
@@ -12,6 +12,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import far_layers
 from cemetery_hedges import surveyed
 from plot_edges import cut, once, outskirts
 
@@ -20,22 +21,34 @@ UNIT = 0.5  # m
 SHORTEST = 2  # m
 
 
-def main(raw="data-raw", out="public/data"):
+def ground(place):
+    """The boxes for hedges and paving: a place may have more of them than for houses."""
+    return place.get("ground", place["boxes"])
+
+
+def main(raw="data-raw", out="public/data", *only):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
-    places = [json.loads(p.read_text()) for p in sorted((pathlib.Path(__file__).resolve().parent / "far").glob("*.json")) if not p.stem.endswith("-houses")]
-    land = shapely.union_all([shapely.box(*b) for b in BOXES] + [shapely.box(x0, -z1, x1, -z0) for p in places for x0, z0, x1, z1 in p.get("ground", p["boxes"])])
-    lines = [g.simplify(0.2) for g in surveyed(raw) if g.intersects(land)]
+    asked = {p.stem: [shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in ground(json.loads(p.read_text()))] for p in sorted((far_layers.HERE / "far").glob("*.json")) if not p.stem.endswith("-houses")}
+    lands = {place: shapely.union_all(boxes) for place, boxes in asked.items()}
+    west = shapely.union_all([shapely.box(*b) for b in BOXES])  # what a place takes of it, "west" leaves out
+    lands["west"] = west - shapely.union_all(list(lands.values()))
+    if unknown := set(only) - set(lands):
+        raise SystemExit(f"No place {', '.join(sorted(unknown))}: write pipeline/far/<place>.json first")
+    far_layers.main(out)  # hedges stop at houses: at those of today
+    everything = list(surveyed(raw))  # read once for all places
     houses = [shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for name in ("buildings", "far-houses") for b in json.loads((out / f"{name}.json").read_text())["buildings"]]
-    in_the_way = shapely.union_all([g for g in houses if g.intersects(land)]).buffer(0.4) | outskirts(out, land)
-    rows = []
-    for g in sorted(once(cut(cut(lines, land, True), in_the_way, False), 0.8), key=lambda g: g.coords[0]):
-        at = np.round(np.array(g.coords)[:, :2] * [1, -1] / UNIT).astype(int)
-        at = at[np.r_[True, np.any(np.diff(at, axis=0), axis=1)]]
-        if g.length >= SHORTEST and len(at) > 1:
-            rows.append(np.r_[at[:1], np.diff(at, axis=0)].ravel().tolist())
-    row = lambda v: json.dumps(v, separators=(",", ":"))
-    (out / "far-hedges.json").write_text(f'{{"unit":{UNIT},"hedges":[\n' + ",\n".join(map(row, rows)) + "\n]}\n")
-    print(len(rows), "hedges,", sum(len(r) // 2 for r in rows), "points")
+    for place in dict.fromkeys([*only, *(["west"] if any(lands[p].intersects(west) for p in only) else [])]) or lands:
+        land, rows = lands[place], []
+        lines = [g.simplify(0.2) for g in everything if g.intersects(land)]
+        in_the_way = shapely.union_all([g for g in houses if g.intersects(land)]).buffer(0.4) | outskirts(out, land)
+        for g in sorted(once(cut(cut(lines, land, True), in_the_way, False), 0.8), key=lambda g: g.coords[0]):
+            at = np.round(np.array(g.coords)[:, :2] * [1, -1] / UNIT).astype(int)
+            at = at[np.r_[True, np.any(np.diff(at, axis=0), axis=1)]]
+            if g.length >= SHORTEST and len(at) > 1:
+                rows.append(np.r_[at[:1], np.diff(at, axis=0)].ravel().tolist())
+        far_layers.write_hedges(place, UNIT, rows)
+        print(f"{place}: {len(rows)} hedges, {sum(len(r) // 2 for r in rows)} points")
+    far_layers.main(out)
 
 
 if __name__ == "__main__":
