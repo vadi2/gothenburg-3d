@@ -33,6 +33,7 @@ for (const [name, env, want] of [['when its last change was merged', { MERGED: '
   writeFileSync(join(dir, 'index.html'), plainPage);
   save(env); save(env);
   same(`the published page says once ${name}`, marks(), [want]);
+  same(`and the list next to it ${name}`, new Date(JSON.parse(readFileSync(join(dir, 'updates.json'), 'utf8')).built).toISOString(), want);
 }
 rmSync(dir, { recursive: true });
 const midnight = new Date().setHours(0, 0, 0, 0), list = () => [{ at: midnight + 3, agent: 'T07' }, { at: midnight + 2, agent: 'other' }, { at: midnight + 1, agent: 'T07' }, { at: midnight - 1, agent: 'T02' }];
@@ -182,7 +183,7 @@ async function unpublished() {
 
 async function phone() {
   const { defaultBrowserType, deviceScaleFactor, ...device } = pw.devices['Pixel 7'];
-  const { page, asked, errors, answers } = await visit({ ...device, reducedMotion: 'reduce', status: 403, headers: { 'access-control-expose-headers': 'retry-after', 'retry-after': '600' } });
+  const { page, asked, errors, answers } = await visit({ ...device, reducedMotion: 'reduce', only: 'roads,live-card,touch-controls,sky,sky-controls,audio,minimap,histories', status: 403, headers: { 'access-control-expose-headers': 'retry-after', 'retry-after': '600' } });
   await page.waitForSelector('#live-card .badge', { state: 'visible' });
   check('phone: a badge first, without pictures or questions', !(await page.locator('#live-card .card').isVisible()) && asked.join() === 'updates.json', asked.join(' '));
   const under = () => page.evaluate(() => {
@@ -192,6 +193,7 @@ async function phone() {
       return r.width && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom;
     }).map((e) => e.id || e.className).join(' ');
   });
+  check('phone: with all words of the menu, which take two lines', await page.locator('#hud-menu').evaluate((m) => m.offsetHeight > 60 && !!m.querySelector('[aria-pressed]')));
   same('the badge covers no control', await under(), '');
   await page.evaluate(() => window.__game.land(0, 0));
   await page.waitForSelector('#touch .sprint', { state: 'visible' });
