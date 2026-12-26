@@ -22,7 +22,7 @@ from measure_heights import M_LAT, M_LON, ORIGIN, SITE
 from outlines import outlines
 from pack import in_lines
 
-DISTRICTS = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Skår", "West of Grimmered"]  # the last is in outlines.py
+DISTRICTS = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Skår", "West of Grimmered", "Grimmereds by and eastern Påvelund"]  # the last two are in outlines.py
 PART = {"Skår": (1700, -1700, 3900, 0)}  # only what lies in this box, m east and north: west, south, east, north
 BARE = [(-4138, 3900), (-4096, 4518), (-4230, 4220), (-4131, 3937), (-4114, 3916), (-4108, 3933)]  # x, z in m: rock, undergrowth or shade that the pixels take for paving, seen in the photo of 2025
 YEARS = [2017, 2019, 2021, 2023, 2025]

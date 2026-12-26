@@ -1,10 +1,10 @@
 // Påvelund by the edge of the map, x -5000 to -4500 and z 4180 to 5160 (pipeline/pavelund.json): the estate on Relingsgatan, 79 homes round gardens with their garages, the villas west and south of it, the tennis hall and the halls on Traneredsvägen.
-// Outlines and nearly all eaves are the city's survey; roofs, flues and solar panels were read by eye off its aerial photo of 2025, roof by roof. What the walls are made of, and where the doors are, is a guess. docs/reference/pavelund.md
+// Outlines and nearly all eaves are the city's survey; roofs, flues and solar panels were read by eye off its aerial photo of 2025, roof by roof. That the homes on Relingsgatan are white shows where the walls lean into the photos of 2017 to 2025; that they are of brick, and where the doors are, is a guess. docs/reference/pavelund.md
 import { settleHouses, houseAt } from './settle.js';
 import { settleVillas } from './hagen-west.js';
 import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 
-const WHITE = '#e6e3da', BOARD = '#5b5a57', EDGE = '#3f4447';
+const WHITE = '#e6e3da', BOARD = '#5b5a57', EDGE = '#3f4447', SHEET = '#59636a'; // the sheet of the homes' roofs lies flush to their edges
 const ALONG = [0.49, 0.872], GARDEN = [-0.872, 0.49]; // x east and z south: the way every home of the estate runs, and the side of its garden
 const FLUES = [[-5.8, 1.5, 0.35], [-0.3, 1.1, 0.28], [3, 1.4, 0.22]]; // m from the middle along the home, away from the garden, half the width; the first is at the end away from the lane
 
@@ -29,7 +29,7 @@ const spot = (x, z, u, v) => [x + ALONG[0] * u - GARDEN[0] * v, z + ALONG[1] * u
 /** The corners of a piece on a flat roof between `u0` and `u1` along the home and `v0` and `v1` away from the garden. */
 const piece = (x, z, u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].flatMap(([u, v]) => spot(x, z, u, v));
 const home = ([bx, bz, lane, panels, x = bx, z = bz]) => ({
-  style: LAMELLA, walls: [WHITE], brick: 1, plain: 1, roof: 'flat', cap: EDGE, board: 0.35, noPlant: 1,
+  style: LAMELLA, walls: [WHITE], brick: 1, plain: 1, roof: 'flat', cap: SHEET, rim: 0.08, board: 0.22, noPlant: 1,
   works: [
     ...FLUES.map(([u, v, half]) => ({ at: piece(x, z, u * lane - half, u * lane + half, v - half, v + half), skin: 'sheet', walls: 0.6 })),
   ],
@@ -40,7 +40,7 @@ const flat = (wall, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', no
 
 export const LOOKS = {
   ...Object.fromEntries(HOMES.map((h) => [homeName(h), home(h)])),
-  pvWing: { style: LAMELLA, walls: [WHITE], brick: 1, plain: 1, roof: 'flat', cap: EDGE, board: 0.25, noPlant: 1, stack: 0 },
+  pvWing: { style: LAMELLA, walls: [WHITE], brick: 1, plain: 1, roof: 'flat', cap: SHEET, rim: 0.08, board: 0.18, noPlant: 1, stack: 0 },
   pvGarages: { style: PLAIN, walls: [WHITE], roof: 'flat', cap: EDGE, noPlant: 1, gates: [-0.872, -0.49], art: [{ kind: 'rowgates', to: [-0.872, -0.49], min: 8, cols: ['#c9c8c2'], post: WHITE, board: BOARD }] },
   pvTennis: flat('#c4c9cb', { blind: 1 }), pvTennisSolar: flat('#c4c9cb', { blind: 1, solar: { at: [[-4997.4, 4304.8, -4961, 4326.8, 9.5]] } }), pvTennisLow: flat('#c4c9cb'),
   pvHall: flat('#c3c7c8'), pvHallNorth: flat('#b9bdbd'),
