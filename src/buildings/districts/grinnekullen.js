@@ -2,7 +2,9 @@
 // round small courts at Hinnebäcksgatan, long terraces of two storeys at Grinnekullegatan (1972), and Tuve Ishall. Outlines and eaves are the city's survey, roofs and what stands on them its aerial photo of 2025.
 // No photo from the street was found: walls, doors and windows are guesses by the kind of house. docs/reference/grinnekullen.md. x east and z south, m.
 import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
+import { giveDoors } from './entrances.js';
 import { COURTS } from './grinnekullen-courts.js';
+import DOORS from './grinnekullen-doors.js';
 import { settleHouses } from './settle.js';
 
 // roof-works.js counts from the usual parapet's foot, 0.7 m below the edge; these roofs have almost none (`rim`), so what stands on them has walls of 0.62 m more
@@ -54,5 +56,6 @@ export function settle(buildings) {
     if (b.c === 'terrace') { b.look = Math.round(z / 90) % 2 ? 'grinneRowA' : 'grinneRowB'; b.rs = 'gabled'; b.gables = b.words; found++; }
     else if (b.c === 'annexe' && b.words === 'flat') { b.look = 'grinneShed'; b.rs = 'flat'; found++; }
   }
+  giveDoors(buildings, DOORS, 'pathDoors', { low: 26, short: 3 }); // as pipeline/far_ground.py chose them
   return found;
 }

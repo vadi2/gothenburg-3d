@@ -1,11 +1,11 @@
 """Drives, patios, front doors and the paths to them for the homes of one place of western_villas.py (T73).
 
 Usage: python3 -I pipeline/far_ground.py RAW_DIR DATA_DIR PLACE   (after far_houses.py and far_hedges.py; again when its houses change; four minutes the first time)
-Drives and patios are read off five of the city's aerial photos by garden_paving.py, which is asked here about pipeline/far/<PLACE>.json instead of a district.
+The yards that src/yards/far/<PLACE>.js draws by hand count as street here. Drives and patios are read off five of the city's aerial photos by garden_paving.py, which is asked here about pipeline/far/<PLACE>.json instead of a district.
 No source tells where a front door is. Here it stands in the wall that lies nearest to paved ground and to the street, with a path to whichever of them is nearer: a guess. A home too low for a door over its foot gets none here, and keeps what the game gives it.
 Writes src/yards/far/<PLACE>-ground.js (YARDS, PAVED: see src/yards/far.js) and src/buildings/districts/<PLACE>-doors.js, for giveDoors() in entrances.js with LOWEST and WALL.
 """
-import json, math, pathlib, sys, tempfile
+import json, math, pathlib, subprocess, sys, tempfile
 
 import numpy as np
 import shapely
@@ -44,6 +44,13 @@ def paved(raw, data, place, area):
         return [(r[0], shape(r[1:])) for r in json.loads((out / "garden-paving.json").read_text())["paved"]], [(b, shape(b["r"])) for b in houses]
 
 
+def traced(place):
+    """The yards drawn by hand in src/yards/far/<PLACE>.js."""
+    code = f"import('{(ROOT / f'src/yards/far/{place}.js').as_uri()}').then((m) => console.log(JSON.stringify(m.YARDS)))"
+    rings = json.loads(subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, check=True).stdout)
+    return shapely.union_all([shapely.Polygon(outer, holes).buffer(0) for outer, *holes in ([[(x, -z) for x, z in r] for r in yard] for yard in rings)])
+
+
 def fronts(home, n, ways, ground, others, fits):
     """The doors of `n` homes side by side in the best wall, [(point, which way is out)]. For a row, whose walls stand forward and back, a side of the box around it. `fits(x, y)`: is there room for a door between the ground and the eaves?"""
     ring = list(shapely.geometry.polygon.orient(home if n == 1 else home.minimum_rotated_rectangle).exterior.coords)
@@ -78,7 +85,7 @@ def way_to(door, out, home, ways, ground, others):
     if min(ways.distance(step), ground.distance(step)) < 0.3:
         return None
     for to in sorted((ways, ground), key=lambda g: g.distance(step) - (g is ways)):
-        if to.distance(step) > LONGEST:
+        if to.is_empty or to.distance(step) > LONGEST:
             continue
         straight = shapely.LineString([step, (step.x + LONGEST * out[0], step.y + LONGEST * out[1])]).intersection(to)
         for target in [straight, to] if not straight.is_empty and straight.distance(step) < 1.5 * to.distance(step) else [to]:
@@ -92,7 +99,9 @@ def way_to(door, out, home, ways, ground, others):
 def main(raw, data, place):
     area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in places()[place][0]])
     found, houses = paved(raw, data, place, area)
-    ways = shapely.union_all([g for g in garden_paving.ribbons(data) if g.intersects(area)])
+    yards = traced(place)
+    found = [(kind, p) for kind, p in found if p.intersection(yards).area < p.area / 2]
+    ways = shapely.union_all([yards, *(g for g in garden_paving.ribbons(data) if g.intersects(area))])
     ground, walls = shapely.union_all([p for _, p in found]), shapely.STRtree([g for _, g in houses])
     heights, hedges = Ground(raw / "ground"), json.loads((data / "far-hedges.json").read_text())
     at = lambda x, y: heights.at(*TO_CITY.transform(ORIGIN[0] + np.asarray(x) / M_LON, ORIGIN[1] + np.asarray(y) / M_LAT))
@@ -115,13 +124,13 @@ def main(raw, data, place):
                 paths.append(path)
     ring = lambda p: "[" + ", ".join(f"[{x:.1f}, {-y:.1f}]" for x, y in p.exterior.coords[:-1]) + "]"
     asphalt = lambda kind, p: kind == 0 or p.area > LARGE
-    yards, slabs = ([p for kind, p in found if asphalt(kind, p) == large] for large in (True, False))
+    lanes, slabs = ([p for kind, p in found if asphalt(kind, p) == large] for large in (True, False))
     by = "Written by pipeline/far_ground.py (T73)."
     (ROOT / f"src/yards/far/{place}-ground.js").write_text(
-        f"// Drives, patios and the paths to the front doors of {place}. {by}\nexport const YARDS = [\n" + "".join(f"  [{ring(p)}],\n" for p in yards)
+        f"// Drives, patios and the paths to the front doors of {place}. {by}\nexport const YARDS = [\n" + "".join(f"  [{ring(p)}],\n" for p in lanes)
         + "];\nexport const PAVED = [\n" + "".join(f"  ['{SLABS[i % len(SLABS)]}', {ring(p)}],\n" for i, p in enumerate(slabs + paths)) + "];\n")
     (ROOT / f"src/buildings/districts/{place}-doors.js").write_text(f"// Front doors of {place}, x and z in m. A guess: in the wall nearest to the street and to paved ground. {by}\nexport default [\n" + "".join(f"  {x:.1f}, {-y:.1f},\n" for x, y in doors) + "];\n")
-    print(place, len(yards), "drives and lanes,", len(slabs), "patios,", len(paths), "paths,", len(doors), "doors")
+    print(place, len(lanes), "drives and lanes,", len(slabs), "patios,", len(paths), "paths,", len(doors), "doors")
 
 
 if __name__ == "__main__":
