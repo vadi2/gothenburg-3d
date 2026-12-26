@@ -16,6 +16,16 @@ export const ROUNDABOUT = [
   { kind: 'stack', at: [252.4, 3276.3], w: 0.9, d: 1.8 },
 ];
 
+// The house round a yard at Doktor Saléns gata, on the same photo and that of 2019: red chimneys below the ridge on the outside.
+export const SALEN_YARD = [
+  { kind: 'stack', at: [118.3, 2317.7, 133, 2314.8, 139.8, 2315.8, 152, 2323.1, 155.2, 2328.2, 158.5, 2343.3, 158, 2350.3, 152.4, 2362.5], w: 1.2, d: 1.2, up: 1.5, col: '#a4564b' },
+];
+
+// Skylights in the flat roofs of the art school's studios, over the glass towards the wood.
+export const STUDIOS = [
+  { kind: 'pane', at: [158.8, 2397.3, 159.3, 2398.6, 159.8, 2399.8, 160.3, 2401.1, 160.8, 2402.3, 161.3, 2403.6, 161.8, 2404.8, 162.3, 2406.1, 164.9, 2409.3, 165.4, 2410.5, 165.9, 2411.7, 166.4, 2412.9, 166.9, 2414.1], w: 0.95, d: 1, way: [-0.93, -0.37] },
+];
+
 /** Those of `tops` that stand on one part of a house: `ring` as in the city's data, decimetres and y north. */
 export function topsOn(tops, ring) {
   return tops.map((t) => ({ ...t, at: t.at.filter((_, i) => { const k = i - (i % 2); return inside(ring, t.at[k] * 10, -t.at[k + 1] * 10); }) })).filter((t) => t.at.length);

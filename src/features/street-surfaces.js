@@ -279,6 +279,9 @@ const COMMON = (deep) => /* glsl */`
       // Here and there a rusty stone or one that is nearly black.
       colour *= mix(vec3(1.0), mix(vec3(1.0), vec3(1.1, 0.96, 0.88), smoothstep(0.62, 0.7, mixed.y)) * (1.0 - 0.24 * smoothstep(0.66, 0.78, mixed.z)), 1.0 - smoothstep(0.02, 0.08, fwidth(vStreet.x) + fwidth(vStreet.y)));
       slabs = vec3(0.36, 0.35, 0.335);
+    } else { // all other squares: grey granite with some pink, in the sun #aaa095 (docs/reference/browser-finds.md), hardly paler than old asphalt
+      colour = mix(vec3(0.216, 0.202, 0.186), vec3(0.28, 0.246, 0.217), texture2D(noise, at * 1.1).x);
+      slabs = vec3(0.34, 0.33, 0.315);
     }
     // Rows laid by hand wander: up to 9 cm to either side within some metres. The slabs between them lie straight.
     vec2 rows = dark ? at : at + vec2(0.0, 0.024 * sin(at.x * 1.7 + 2.0 * sin(at.y * 0.23)) + 0.013 * sin(at.x * 3.1 + at.y * 0.4));
@@ -379,6 +382,7 @@ const COMMON = (deep) => /* glsl */`
     float wet = smoothstep(0.52, 0.76, 0.6 * far.y + 0.3 * mid.z + 0.1 * fine.y), driven = smoothstep(0.32, 0.7, 0.55 * mid.x + 0.45 * far.x);
     vec3 c = reddish > 0.3 ? mix(vec3(0.262, 0.207, 0.176), vec3(0.318, 0.258, 0.225), driven) : mix(vec3(0.215, 0.205, 0.188), vec3(0.262, 0.253, 0.236), driven);
     c *= (0.4 + 0.62 * asphalt(0.0, 2)) * (0.84 + 0.3 * fine.x) * (1.0 - 0.3 * wet);
+    if (reddish < 0.15) c *= 0.72; // between railway tracks: two thirds as bright as a street in the sun, on the aerial photo
     float weeds = smoothstep(0.6, 0.7, 0.5 * far.w + 0.3 * mid.w + 0.2 * fine.z) * smoothstep(0.4, 0.6, fine.w);
     return mix(c, vec3(0.16, 0.165, 0.075) * (0.7 + 0.6 * fine.z), 0.6 * weeds * (1.0 - driven));
   }
