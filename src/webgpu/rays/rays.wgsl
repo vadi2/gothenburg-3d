@@ -24,13 +24,19 @@ fn rays_chance(seed: f32, instance: u32, triangle: u32) -> f32 {
 fn rays_safe(d: vec3f) -> vec3f { return select(d, vec3f(1e-9), abs(d) < vec3f(1e-9)); }
 fn rays_octant(d: vec3f) -> u32 { return select(0u, 1u, d.x >= 0.0) | select(0u, 2u, d.y >= 0.0) | select(0u, 4u, d.z >= 0.0); }
 
+/// Whether a triangle with this normal (in the mesh) lies less than 45 degrees from level in the city.
+fn rays_level(record: u32, n: vec3f) -> bool {
+  let w = rays_instances[record].r0.xyz * n.x + rays_instances[record].r1.xyz * n.y + rays_instances[record].r2.xyz * n.z;
+  return w.y * w.y > 0.5 * dot(w, w);
+}
+
 /// The nearest hit, or with `any` just some hit; record = 0xffffffff: nothing.
 fn rays_walk(origin: vec3f, direction: vec3f, most: f32, seed: f32, any_: bool) -> RaysFound {
   var found = RaysFound(most, 0xffffffffu, 0u, vec2f(0.0));
   let d0 = rays_safe(direction);
   var o = origin; var d = d0; var inv = 1.0 / d; var oct = rays_octant(d);
   var low = 0xffffffffu;                     // stack height at which the ray leaves the mesh it is in
-  var nodeBase = 0u; var triBase = 0u; var record = 0u; var number = 0u;
+  var nodeBase = 0u; var triBase = 0u; var record = 0u; var number = 0u; var ground = false;
   rays_stack[0] = vec2u(rays_table[0].y, 0x80000000u); var sp = 1u;
   var ng = vec2u(rays_table[0].x, 0x80000000u); // node group: first child, hits in the top byte, which are nodes in the lowest
   var tg = vec2u(0u);                        // leaf group: first primitive, hits
@@ -79,7 +85,7 @@ fn rays_walk(origin: vec3f, direction: vec3f, most: f32, seed: f32, any_: bool) 
         if (entry.z != (inst.mesh >> 20u)) { continue; }
         if (tg.y != 0u && sp < 40u) { rays_stack[sp] = tg; sp++; }
         if (ng.y > 0x00ffffffu && sp < 40u) { rays_stack[sp] = ng; sp++; }
-        low = sp; nodeBase = entry.x; triBase = entry.y; record = at; number = inst.number;
+        low = sp; nodeBase = entry.x; triBase = entry.y; record = at; number = inst.number; ground = (inst.flags & 4u) != 0u;
         let off = origin - vec3f(inst.r0.w, inst.r1.w, inst.r2.w);
         o = vec3f(dot(inst.r0.xyz, off), dot(inst.r1.xyz, off), dot(inst.r2.xyz, off));
         d = rays_safe(vec3f(dot(inst.r0.xyz, d0), dot(inst.r1.xyz, d0), dot(inst.r2.xyz, d0))); inv = 1.0 / d; oct = rays_octant(d);
@@ -98,6 +104,8 @@ fn rays_walk(origin: vec3f, direction: vec3f, most: f32, seed: f32, any_: bool) 
       if (u >= -1e-5 && v >= -1e-5 && u + v <= 1.00001 && t > 0.0 && t < found.t) {
         let clear = rays_tris[k].colour >> 24u;
         if (clear != 0u && rays_chance(seed, number, rays_tris[k].id) < f32(clear) / 255.0) { continue; }
+        // The ground is drawn in layers, and one that is not seen may lie a little above the one that is: a ray out of the ground goes through it.
+        if (ground && det < 0.0 && t * d0.y > 0.0 && t * d0.y < 0.5 && rays_level(record, cross(e1, e2))) { continue; }
         found = RaysFound(t, record, k, vec2f(u, v));
         if (any_) { return found; }
       }

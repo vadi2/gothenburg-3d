@@ -177,6 +177,20 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     return r.box;
   }
 
+  // A layer of the ground is mostly level: rays that start just under it go through it (rays.wgsl, flag 4).
+  const tri = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  function level(o, r) {
+    if (r.level !== undefined) return r.level;
+    const p = o.geometry.attributes.position, index = o.geometry.index, count = Math.floor((index ?? p).count / 3), [a, b, c] = tri;
+    let flat = 0, all = 0;
+    for (let t = 0; t < count; t += Math.max(1, Math.floor(count / 64))) {
+      for (let k = 0; k < 3; k++) tri[k].fromBufferAttribute(p, index ? index.getX(3 * t + k) : 3 * t + k).applyMatrix4(o.matrixWorld);
+      const n = b.sub(a).cross(c.sub(a)), length = n.length();
+      if (length > 0) { all++; if (Math.abs(n.y) > 0.9 * length) flat++; }
+    }
+    return (r.level = flat > 0.7 * all);
+  }
+
   function* gather(scene) {
     const meshes = [], skinned = [], candidates = [];
     let tiles = null;
@@ -192,34 +206,32 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       if (!whole) for (const c of o.children) visit(c);
     };
     visit(scene);
-    yield 'visit';
+    yield;
     let done = 0;
     for (const o of meshes) {
-      if (!(++done & 31)) yield `class ${o.name} ${done}`;
+      if (!(++done & 31)) yield;
       if (o.isInstancedMesh && !o.count) continue;
       const r = recordOf(o), g = o.geometry, several = Array.isArray(o.material);
       for (let k = 0, till = several ? g.groups.length : 1; k < till; k++) {
         const group = several ? g.groups[k] : null, m = several ? o.material[group.materialIndex] : o.material;
         if (!m?.visible || roleOf(m, o) !== 'solid') continue;
         let info = r.info.get(m);
-        const t1 = performance.now();
         if (info === undefined) r.info.set(m, info = describe(o, m));
-        const t2 = performance.now();
         if (!info) continue;
         const d = Math.max(0, boxOf(o, r).distanceToPoint(eye));
         const small = !o.isInstancedMesh && r.radius < SMALL * d;
-        const t3 = performance.now(); if (t3 - t1 > 8) ((globalThis.__cas ??= {}).slow ??= []).push([+(t2 - t1).toFixed(1), +(t3 - t2).toFixed(1), o.name, m.name, Object.keys(g.attributes).join(), g.attributes.position.count, o.isInstancedMesh ? o.count : 0]);
         if (d > (info.people ? NEARBY : REACH) || small) continue;
         const shop = info.parts?.[1]?.tag === 'shop';
-        if ((shop ? !env.shopIn : !env.nightIn && info.parts?.some((p) => p.glow)) && !asked.has(m)) { asked.add(m); const q = performance.now(); const u = uniformsOf(m); env.nightIn ??= u.uNight; env.shopIn ??= u.shopGlow; ((globalThis.__cas ??= {}).asks ??= []).push([+(performance.now() - q).toFixed(1), m.name, Object.keys(u).join()]); } // once a material: it costs
+        if ((shop ? !env.shopIn : !env.nightIn && info.parts?.some((p) => p.glow)) && !asked.has(m)) { asked.add(m); const u = uniformsOf(m); env.nightIn ??= u.uNight; env.shopIn ??= u.shopGlow; } // once a material: it costs
         const moves = o.isInstancedMesh ? o.instanceMatrix.usage !== STILL || r.moves : r.moves || !!g.attributes.grime; // grime: the player's bike
-        candidates.push({ o, m, group, info, record: r, moves, distance: d, score: d < 60 ? d - 1000 : -r.radius / d });
+        const ground = !moves && !o.isInstancedMesh && info.parts?.length === 1 && level(o, r);
+        candidates.push({ o, m, group, info, ground, record: r, moves, distance: d, score: d < 60 ? d - 1000 : -r.radius / d });
       }
     }
-    yield 'classend';
+    yield;
     if (tiles) trees.items(tiles, eye, (d, tile) => candidates.push({ tile, distance: d, score: d < 60 ? d - 1000 : -12 / d }));
     candidates.sort((a, b) => a.score - b.score);
-    yield 'sort ' + candidates.length;
+    yield;
 
     out = back; n = 0;
     let sum = 0, left = 0;
@@ -232,7 +244,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     let stillN = 0, held = 0;
     for (const c of candidates) {
       // The pictures in between use the buffer in front; this one fills the one behind.
-      yield c.tile ? 'tile ' + c.tile.n : 'emit ' + c.o.name + ' ' + c.o.count + ' ' + c.info?.people;
+      yield;
       out = back; n = stillN;
       if (c.tile) {
         if (stillN < ROOM - MOVERS) trees.write(c.tile, eye, (t, matrices, o) => {
@@ -244,7 +256,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
         c.pieces = piecesOf(c.o, c.m, c.group, c.info, c.distance, budget);
         c.size = c.record.size;
         const own = /^(parked|traffic|tram)/.test(c.o.name) || c.info.variant; // cars and trams cast, whatever three.js is told
-        c.flags = (c.o.castShadow || own ? 0 : 1) | (c.moves ? 2 : 0);
+        c.flags = (c.o.castShadow || own ? 0 : 1) | (c.moves ? 2 : 0) | (c.ground ? 4 : 0);
         if (c.moves) { moving.push(c); held += c.o.count ?? 1; } else if (stillN < ROOM - MOVERS) write(c);
       } else moving.push(c);
       stillN = n;
@@ -315,25 +327,22 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       }
       if (walk) {
         const from = performance.now();
-        let step; do { const q = performance.now(); step = walk.next(); const d = performance.now() - q; const P = (globalThis.__cas ??= {}); if (d > 5) (P.steps ??= []).push([round, +d.toFixed(1), step.value]); } while (!step.done && performance.now() - from < slice);
+        let step; do step = walk.next(); while (!step.done && performance.now() - from < slice);
         walkMs += performance.now() - from;
         if (step.done) { walk = null; relight(); }
       }
       if (queue.length) {
         const from = performance.now();
         let sent = 0;
-        do { const p = queue.pop(); const q = performance.now(); if (p.state === 'new' && protos.get(p.key) === p) sent += send(p); const d = performance.now() - q; if (d > 5) ((globalThis.__cas ??= {}).sends ??= []).push([+d.toFixed(1), p.label, p.tris]); } while (queue.length && sent < 60000 && performance.now() - from < slice);
+        do { const p = queue.pop(); if (p.state === 'new' && protos.get(p.key) === p) sent += send(p); } while (queue.length && sent < 60000 && performance.now() - from < slice);
       } else if (!walk && round) rush = false;
       // What stands still is in the buffer in front already; what moves is written behind it.
       out = front; n = stillCount;
-      const q0 = performance.now();
       for (const c of movers) {
         if (!c.o.visible) continue;
         if (c.info.people) writePeople(c); else write(c);
       }
-      const q1 = performance.now();
       for (const r of skins) writeSkin(r);
-      const q2 = performance.now(); if (q2 - q0 > 5) ((globalThis.__cas ??= {}).move ??= []).push([+(q1 - q0).toFixed(1), +(q2 - q1).toFixed(1), movers.length]);
       // Figures first used just now are sent at once: there are only a few.
       for (const k in bodies.protos) { const p = protos.get(bodies.protos[k].key); if (p?.state === 'new') send(p); }
       if (n || fresh) rays.setInstances({ count: n, transforms: front.transforms, meshes: front.meshes, tints: front.tints, flags: front.flags, still: fresh ? 0 : stillCount });

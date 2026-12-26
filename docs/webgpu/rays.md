@@ -20,7 +20,7 @@ const code = rays.wgsl({ group: 2 }) + yourShader;    // and rays.layout as that
 ```
 - **Colours and tints: sRGB, red in the lowest byte** (the order of rgba8). High byte of a colour: how much light goes through (0 solid, 255 clear); by `seed`, both functions.
 - `update()` first, then encode: it may replace `bindGroup` (buffers grow or are packed; it submits that copy itself). Nothing becomes ready without `update()`; `rays.busy` says if something is on its way.
-- Flags: bit 0, casts no sun shadow (`traceAny` passes it); bit 1, moves. Put moving instances after the still ones, and give `still`.
+- Flags: bit 0, casts no sun shadow (`traceAny` passes it); bit 1, moves; bit 2, ground: a ray that starts less than 0.5 m under it goes through (hidden layers of the ground). Put moving instances after the still ones, and give `still`.
 - An instance whose mesh is not ready, or whose matrix is flat (scale 0), is left out. A removed mesh is passed over at once; its room is used again.
 - `updateMesh(id, positions)` needs `dynamic: true` or at most 512 triangles (only those keep what a refit needs); returns false otherwise, or while the mesh is being replaced.
 - Full (`maxTriangles`, standard 1.5 million, high 6 million, less if the device's buffers are smaller: 3.05 million at 128 MB): meshes of strictly lower `importance` leave, the least first
