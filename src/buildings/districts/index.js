@@ -335,6 +335,7 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 
 // New places beyond the old edge: the line goes under your own number, here and in the two lists of numbers in DISTRICTS. Under one name two pull requests would meet, and each stop the other.
 // T51
+import * as hokallaEast from './hokalla-east.js';
 // T52
 // T53
 // T54
@@ -423,6 +424,7 @@ const DISTRICTS = [
   morsBacke, godhemsBacke, borgen, masthuggetHeights, majnabbe, hangmattanWest,
   // Places beyond the old edge, before westernVillas, which gives every house there that is left its walls and roof, and before easternEstates:
   // T51
+  hokallaEast,
   // T52
   // T53
   // T54
