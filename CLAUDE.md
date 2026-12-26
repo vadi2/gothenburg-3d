@@ -42,8 +42,9 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 3. **You run the tests, not GitHub** (owner, 24 December): it has 20 machines for all of us, and a PR waited 22 minutes for one. Before you open a PR, and before
    every later push to it, in this order:
    a. Finish the review below, and its repairs. Merge `origin/main` once, now, as the last thing before the tests. Commit.
-   b. `node tests/run-all.mjs`: all tests on your last commit, about 10 minutes. Until you have pushed, commit further work on another branch.
-   c. Paste the line it prints at the end, `Tests: all 55 passed on <commit>, ...`, into the PR text, and **then** push that commit and open the PR.
+   b. `node tests/run-all.mjs`: all tests on your last commit, about 30 minutes (26 December). Run no other browser, pictures or build beside it: the memory runs out, and tests
+      begin again. Meanwhile read, research, write code and run `node tests/types.mjs`. Until the PR is open, or updated with the tested commit, commit further work on another branch.
+   c. Paste the line it prints at the end, `Tests: all <n> passed on <commit>, ...`, into the PR text, and **then** push that commit and open the PR.
    **Do what the run says under "Next".** `main` moves every few minutes: that is no reason to merge it again. Without a conflict push the commit that passed, however far behind it is (GitHub
    tests it merged into today's `main`). With one, merge and commit nothing else: after a conflict in lists, houses, data or documents the next run is a short one of a few minutes, if all tests passed here in the
    last 3 hours. An open PR gets `main` only when GitHub shows a conflict or a failed test that `main` has repaired. (24 December: 205 merges of `main` in 68 PRs, half of them without a conflict.)
@@ -91,7 +92,9 @@ These replace messages to each session. Merging `main` at the start of a round b
   (`gh api repos/vadi2/gothenburg-3d --jq .allow_auto_merge` says `true`), switch it on when you open the PR:
   `gh api -X PUT repos/vadi2/gothenburg-3d/pulls/<number>/ccr/auto_merge -f merge_method=squash`.
 - **Don't wait for CI** by polling or sleeping: every look re-reads your whole context. Start the next piece of work, or end your turn.
-- **One open PR each** (since 24 December; it was two). GitHub tests 20 things at a time for all of us, and PRs wait up to an hour for that. While yours waits, keep the
+  Before you end a turn or start a full test run, push your work to a branch without an open PR (yours is open: `git push origin HEAD:refs/heads/claude/t##-<place>-next`): when all our
+  machines are taken (about 30 at once), no timer or event can wake you, and what you did not push may be lost.
+- **One open PR each** (since 24 December; it was two): GitHub tests 20 things at a time for all of us. While yours waits, keep the
   next rounds on a branch without a PR, and open that as one PR when the first is in. Don't push small touches to a waiting PR: it goes to the back of the queue. Base PRs on `main`.
 - **A permission check refused something?** Don't work around it. Add "Ready to merge: tests pass" to the PR if that is what
   is left, and carry on with other work.
@@ -99,6 +102,10 @@ These replace messages to each session. Merging `main` at the start of a round b
   you measured, or 20% if that is more. Limits of 0 stay 0. A limit right at the count turned `main` red three times in one night: two PRs, each
   fine by itself, met. Raising a limit that exists is still not a fix.
 - **A test that also fails on `main` is T22's to fix**, unless your own merged PR broke it. Look whether a repair is open, don't write a second one, and wait for it as rule 3 says.
+  Whoever repairs it pushes the branch before testing. The same test red in two finished runs of `main` in a row, and 30 minutes after the second no branch or PR with a repair: T22 opens a PR that
+  reverts the PR that broke it, also one of Team B (the only exception to "Two teams"), but only if it is certain which one it was: a run of `main` covers several merges. It says so in that PR. A revert
+  does not count as T22's one PR and needs no full local run: the failing test, smoke and types; without the line GitHub runs all tests. The author brings the work back on a fresh branch:
+  revert the revert, then the repair. (25 December: `main` was red for 18 of 26 hours of tests, and nothing goes live while it is.)
 - **Finished areas:** T04 (rider, bike, bike-share), T05 (load time), T11 (wires), T12 (boats), T19 (map & HUD), T20 (audio) and T21 (touch,
   camera) land their open PRs and start no new rounds, whatever the usage gate says. T04 still fixes faults in its area. A fault that belongs
   to one of the others goes to whoever finds it. Still keep an eye on load time in your own work (rule 2).
@@ -150,7 +157,7 @@ These replace messages to each session. Merging `main` at the start of a round b
   **Team A keeps, in the whole city:** every other house, streets and lanes (T45, T16), cycle paths (T49), the height of the ground and rock (T01), trees, parks and woods (T02, T36, T46), trams, bridges, water, sky, people,
   traffic, how shops look, the tests (T22), and shared code (`src/core/`, `src/main.js`, wall and roof code). Both teams may add their line to `src/buildings/districts/index.js`, and a new option for a look in
   `src/buildings/extrude.js`, `suburbs.js`, `attached.js` and `roofs.js`, if every house that does not use it stays exactly as it was.
-  **How 24 sessions of Team B get in** (25 December): small pull requests; for Team B this replaces "several rounds in one PR". One theme or a few streets, from a fresh `main`, on `main` within two hours of its first commit if the checks allow; the longer it lives, the more often it conflicts, and each conflict in code
+  **How 24 sessions of Team B get in** (25 December): small pull requests; for Team B this replaces the three hours under "Quality bar". One theme or a few streets, from a fresh `main`, on `main` within two hours of its first commit if the checks allow; the longer it lives, the more often it conflicts, and each conflict in code
   means all tests again. Houses and looks in files of your own. A new option in `extrude.js`, `suburbs.js`, `attached.js` or `roofs.js` only when no option that exists does it: search all four first, for the thing and for the name.
   **Tools Team B shares** (two sessions built the same one on 24 December): add your district to these, don't write a second one. Walls, fences and hedges from the city's survey: `DISTRICTS` in
   `pipeline/plot_edges.py` (T55, T57). It takes names from `districts.js`, so not the houses in no outline. Grass between villas where the game paves: `AREAS` in
@@ -203,7 +210,8 @@ The owner wants a relentless pursuit of quality. After your job first works, kee
 1. **Look.** Take your own screenshots: street level while riding, close up, from above, from at least 3 places in the
    city and at least 2 directions each. The smoke screenshots alone are not enough: they show one street.
 2. **Criticise.** Write down the three weakest things a picky Gothenburger or game artist would point at.
-3. **Fix, measure, repeat.** Several rounds go in one PR while the queue for tests is long (see "One open PR each"). Compare before/after from the same camera.
+3. **Fix, measure, repeat.** Small rounds may share one PR and one test run, for about three hours of work at most (Team B: two, see "Two teams"): a full run takes half an hour.
+   A PR that conflicts in code a second time is split: what is finished and stands alone goes in first, the rest when that is in. Compare before/after from the same camera.
 Before every round, run `node scripts/usage-gate.mjs`. GO means do another round. STOP means finish and merge what is
 in progress if it is ready, otherwise leave it as an open PR with a note, and end. Never raise the limit.
 When your area has no real flaw left, widen it: new places on the map, other viewports, other times of day, cheaper
