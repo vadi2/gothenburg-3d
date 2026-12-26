@@ -16,4 +16,4 @@ x -1000 to 0, z -4500 to -4000, between the railway and the slabs of flats at Ba
 
 ## Guesses
 The heights of the lamps (22 and 26 m) and of the stand (3.2 m) come from their shadows, to about 3 m. The flats at (-495,-4482) are 8 m high: three floors are likely. Which pieces of ground are asphalt and which slabs: `pipeline/far_paving.py` takes everything
-over 100 m² for asphalt here. Lanes, walks and woodland paths are OpenStreetMap's lines (`pipeline/far_small_streets.py`), as wide as their kind is as a rule; where Team A lays a real street, its line goes from the file of lanes.
+over 100 m² for asphalt here. Slabs have the tone the photo shows; those in the shade keep one grey. Lanes, walks and woodland paths are OpenStreetMap's lines (`pipeline/far_small_streets.py`), as wide as their kind is as a rule; where Team A lays a real street, its line goes from the file of lanes.
