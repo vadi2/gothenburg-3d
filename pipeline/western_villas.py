@@ -269,7 +269,7 @@ def main(raw, data, only=None):
         others = [np.array(r).reshape(-1, 2) / 10 for r in rings]
         taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.Point(o[0])) < 60]
         used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], {(x, z): hand for x, z, *hand in seen_here}
-        queue, whole = [], set()  # a roof, its corners with their heights, and what is said of it by hand; the outlines that CUT has
+        queue, whole = [], set()  # a roof, its corners with their heights (of `more` only how high the eaves are above the ground, m), and what is said of it by hand; the outlines that CUT has
         middle = lambda p: ((p.bounds[0] + p.bounds[2]) / 2, -(p.bounds[1] + p.bounds[3]) / 2)
         for middles, courts, cuts, tops, hand in cut_here:
             mine_too = [k for k, p in enumerate(shapes) if p.area > 60 and any(math.dist((p.centroid.x, -p.centroid.y), m) < 4 for m in middles)]
@@ -279,7 +279,10 @@ def main(raw, data, only=None):
                 top = next((t for x, z, t in tops if q.contains(shapely.Point(x, -z))), None)
                 queue.append((q, np.array([[0, 0, top]]) if top else points, hand))
         for ring, height, *hand in more_here:
-            queue.append((shapely.Polygon([(x, -z) for x, z in ring]), height, hand))
+            p = shapely.Polygon([(x, -z) for x, z in ring])
+            if not p.is_valid or not area.contains(p.centroid):
+                raise SystemExit(f"{name}.json: the house in \"more\" that begins at {ring[0]} crosses itself or lies outside the boxes")
+            queue.append((p, height, hand))
         for k in np.argsort(-shapely.area(shapes)):
             if k in whole:
                 continue
@@ -288,6 +291,7 @@ def main(raw, data, only=None):
                 continue
             hand = next((left.pop(m) for m in list(left) if min(math.dist(m, middle(p)), math.dist(m, (p.centroid.x, -p.centroid.y))) < 6), None)
             if hand and hand[0] == "gone":
+                print("gone:", [round(v, 1) for v in middle(p)], round(p.area), "m2")
                 continue
             if hand and hand[0] == "homes":
                 _, w, turn, *row = hand
@@ -300,6 +304,8 @@ def main(raw, data, only=None):
         for p, points, hand in queue:
             free = p.difference(used.buffer(0.02, join_style=2))
             if free.area < 0.6 * p.area:
+                if isinstance(points, (int, float)):
+                    print('left out of "more", for another house has its ground:', [round(v, 1) for v in middle(p)])
                 continue
             r = ring_of(free)
             q = shapely.Polygon(r / 10)
