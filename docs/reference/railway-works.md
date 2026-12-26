@@ -20,9 +20,9 @@ aerial photo of 2025 (Ortofoto, CC0). No photo from the street was found: **wall
 ## The works north of these, x -905 to -640, z -3562 to -3120
 Between the brook and the railway, on both sides of the street; read off the same photo and the city's survey of heights.
 - **The largest works** (-800,-3365) are six halls under pale sheet that grew into each other, 4 to 9 m high, with coolers on the highest. Behind them a yard with trailers and containers.
-- **A long hall whose whole roof is solar panels**, 60 by 27 m (-751,-3509), in two fields with a path between them.
-- **By the crossing** a cream building under a hipped roof of sheet (-726,-3401). South of it two grey halls and two white ones stand in one row along the street, 240 m long.
-- **A dark hall** of 70 by 35 m (-772,-3210), and a white one with a grey roof and lawns (-741,-3155). Red containers stand in a long row by the rails (-655,-3215).
+- **A long hall whose whole roof is solar panels**, 60 by 30 m (-751,-3509), in two fields with a path between them.
+- **By the crossing** a cream building under a hipped roof of sheet (-726,-3401). South of it two grey halls and two white ones stand in one row along the street, about 200 m long.
+- **A dark hall** of 64 by 31 m (-772,-3210), and a white one with a grey roof and lawns (-741,-3155). Red containers stand in a long row by the rails (-655,-3215).
 - **By the brook** open gravel with cars, machines and containers.
 
 ## The villas of Skälltorp, x -505 to -250, z -3130 to -2712
@@ -41,9 +41,9 @@ About 130 houses on the slope between the railway and the wooded hill, all read 
 
 ## The hill's top, x -645 to -80, z -3562 to -3288
 - **Villas** of one and a half and two floors, about half under orange and brown tiles, half under grey ones, most with a ridge along the house; (-484,-3304) has three gables side by side. A grey house with wings to both sides stands at (-466,-3346).
-- **Two rows of five terraced homes** step down the slope: (-327,-3432 to -286,-3440) and (-274,-3406 to -236,-3412). Pairs of homes under one roof with a double garage in front of each at (-297,-3403; -269,-3407; -241,-3411).
+- **A row of five terraced homes** steps down the slope: (-327,-3432 to -286,-3440). Pairs of homes under one roof with a double garage in front of each at (-297,-3403; -269,-3407; -241,-3411).
 - **A long low hall** under a white roof (-554,-3497), and a house with orange tiles, a terrace and a flat garage behind it (-637,-3468).
-- **Solar panels** on seven roofs, on (-487,-3416), (-535,-3492) and (-328,-3505) on both sides of the ridge.
+- **Solar panels** on seven roofs, on (-487,-3416), (-535,-3492), (-328,-3505) and (-238,-3303) on both sides of the ridge.
 
 ## How it is built
 `beyond_edge.py houses` for `railwayworks` and `brookworks`, then `split_blocks.py` (`pipeline/blocks/railway_works.py`), `beyond_edge.py roofs`, and `krokslatt_sheds.py` with `railway-works.json`: that adds the halls the map lacks and takes out 30 outlines that are
