@@ -1,5 +1,5 @@
 // Utby north of z -3900 and west of x 5000: villas, rows and their garages off the city's survey (pipeline/far/utby-north-west.json, T54). docs/reference/utby-north-west.md
-export const BUILT = [[4470, -4600, 5000, -3900]], HEDGED = BUILT;
+export const BUILT = [[4470, -4600, 4985, -3900], [4985, -4600, 5000, -4046], [4985, -4024, 5000, -3900]], HEDGED = BUILT;
 const ASPHALT = '#8f8f90', WORN = '#99958f';
 // The lanes between the garages on Burskapsgatan and the car park beside them; the bays before the flats, beside them and across the street; the lane between the two long garages; the yard and terrace of the home on Gärdsåsgatan
 export const COURTS = [
