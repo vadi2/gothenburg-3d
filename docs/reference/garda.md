@@ -16,7 +16,8 @@ x, z in metres. "Seen" means in a photo; the rest follows from the decade map an
 | Homes on Vädursgatan, after 2000 | 1482,376 and 1474,395 | White render, black roofs, seen |
 | Hästskosömfabriken, about 1890 | 1481,419 | White boards, two floors at the street under grey sheet, orange tiles behind, seen |
 | Remfabriken, Åvägen 14, 1901 to 1913 | 1474,466 | Red brick, three floors, red roof, seen; its store (1484,487) in falu red |
-| Kamgarnsspinneriet, 1896 to 1910s | 1563,576, 1529,628, 1501,564 | Light red brick with pale bands, three floors; roofs grey and, at Tomtegatan, red, seen |
+| Kamgarnsspinneriet, the long house on Fabriksgatan and the wing on Tomtegatan | 1556,539 to 1573,618, 1529,628 | Light red brick with pale bands, three rows of windows close together, seen; grey roofs that hardly slope, between fire walls under red sheet; the wing's is red |
+| Kamgarnsspinneriet, the house of 1910 at the river | 1502,566 | Dark red brick, a low row of windows and three high ones, pale courses, and an attic with groups of five openings, seen, today [study, p. 38] and in an old photo [study, p. 32]; a lower part at the north end (1491,548) |
 | Tomten, homes of the 1980s and the soap works of 1922 | round 1560,693 | Red brick, three to six floors, seen |
 | Skarstedts carton factory, 1920s | 1615,669 | Worn grey-brown render, three floors, tiled mansard roof, cut corner, seen |
 | Car park | 1617,594 | Orange-red brick lattice between brick piers, seen |
@@ -35,17 +36,20 @@ copper: Drivhuset, 1620,208, the front of Gårda Fabriker, Tomten's corner at th
 the offices on Johan Willins gata. The program behind `pipeline/roofs.json` calls 1510,597 flat; it is an old hipped roof.
 
 ## Towers
-- The spinning mill's stands in the yard at 1557,605, 6 m square [aerial photo]: brick to a little over the eaves, then a curved skirt of red sheet, a lantern and a cap with a pole [study, p. 38].
+- The spinning mill's stands on the east side of the house of 1910, at 1514,571, about 7.5 m square [aerial photo]: brick to a little over the eaves, then a curved skirt of red sheet, a lantern and a cap with a pole [study, p. 38]. The square house in the yard at 1557,605 is only a stair under a plain red pyramid; the tower stood there in the game until 26 December.
 - Tomten's is at 1530,722, about 4.5 m square [aerial photo]. Its shadow is 2.2 times as long as that of the 12.5 m eaves, so the brick ends at about 27 m; two green skirts and a needle bring it
   to about 46 m, by the proportions in the study's photo from the south (p. 43).
 
 ## Assumed
+The spinning mill, house of 1910: the heights of its window rows and pale courses are measured in the old photo against the 14.7 m of the map, to about 0.3 m. Its lower north end lies in shade in the aerial photo, so its 5.8 m come from
+that old photo too. Rows and courses of the long house are by eye from one small photo. No door was seen on either, so none is drawn on their fronts.
+
 The homes at 1563,-287 to 1627,-378 and at 1582,-437 and 1598,-463 are white because the study calls the riverside there "white and red"; which is which was not
 seen. The tram depot's walls are brown from the air; its roof is at about 6 m [map].
 
 ## Still missing
-- Sloping roofs on the mill's main building (1563,576) and on 1745,-461: the program finds none that fits their outlines, so both are flat. The green edge
+- A sloping roof on 1745,-461: the program finds none that fits its outline, so it is flat. The green edge
   of the roof at 1521,810.
 - The clock faces on Tomten's tower and the firm's name on Remfabriken's white gable.
-- The mill's pale bands, the car park's lattice, glazed balconies on Vestagatan, stepped gables on Gårdahallen.
+- The mill's ornaments: the brackets between the windows at the top of the house of 1910 and the narrow windows of its tower; the car park's lattice, glazed balconies on Vestagatan, stepped gables on Gårdahallen.
 - The house of 2,800 m2 at 1660,-275 in the base map is gone: the aerial photo of 2025 shows a cleared plot full of rubble. In the game it is bare ground.

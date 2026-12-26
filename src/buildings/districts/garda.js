@@ -6,12 +6,15 @@ import { settleHouses } from './settle.js';
 
 const RED = ['#7b5144', '#73493d', '#855a48']; // brick of the 1980s and 90s
 const OLD = ['#a16c56', '#a6735b']; // the spinning mill's lighter red
+const MILL = '#84503f'; // its house of 1910
+const LONG = { kind: 'mill', wall: OLD[0], every: 2.7, w: 1.35, rows: [[1, 3.3], [5.3, 7.8], [9.7, 12]], lines: [[4.1, 4.3], [8.6, 8.8], [12.7, 12.85]] };
 const YELLOW = ['#b3a27e', '#ab9a75'];
 const brick = (walls, more) => ({ style: LAMELLA, plain: 1, walls, brick: 1, roof: 'flat', ...more });
 const render = (wall, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof: 'flat', ...more });
 const homes = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', ...more }); // like render(), but the shared code may add balconies
 const bands = (wall, more) => ({ style: MODERN, walls: [wall], brick: 1, seed: 60, roof: 'flat', ...more }); // upright windows between piers of brick
 const boards = (wall, more) => ({ style: WOOD, walls: [wall], roof: 'gabled', ...more });
+const LONG_HOUSE = brick([OLD[0]], { roof: 'gabled', pitch: 0.2, sheet: '#5f6b71', felt: '#5f6b71', hall: 3, sober: 1, art: [LONG] });
 
 export const LOOKS = {
   // A ground floor of brick or render under two floors of upright boards, and nobody has painted them for a long time: the shader's wear
@@ -34,13 +37,18 @@ export const LOOKS = {
   tomten: brick(['#96573f'], { deck: ['#94593a'] }), // drawn flat, in the orange of its tiles
   tomtenCopper: brick(['#96573f'], { cap: '#8fbdaa', deck: ['#7f9f91'], // green copper on the corner by the river, and the clock tower; its height is worked out from its shadow in the aerial photo
     tower: { ring: [1527.4, -724.2, 1532, -724.2, 1532, -719.6, 1527.4, -719.6], h: 27.5, wall: '#96573f', gable: '#96573f', brick: 1, blind: 1, noPlant: 1, cap: '#7fae9c', steeple: 'spire' } }),
-  spinning: brick(OLD, { roof: 'gabled', sheet: '#55585a', deck: ['#55585a'], hall: 3, // its outline is too ragged for a sloping roof: built flat
-    tower: { ring: [1554.06, -602.24, 1555.24, -608.14, 1561.14, -606.96, 1559.96, -601.06], h: 14.7, wall: OLD[0], gable: OLD[0], brick: 1, blind: 1, noPlant: 1, cap: '#9c4039', steeple: 'stepped' } }),
-  spinningFlat: brick(OLD, { deck: ['#5b6063'], hall: 3 }),
+  // The spinning mill: the long house on Fabriksgatan in three parts between fire walls, its stairs in the yard, and the darker house of 1910 at the river with the tower.
+  spinning: LONG_HOUSE, spinningNorth: LONG_HOUSE,
+  spinningEnd: brick([OLD[0]], { felt: '#647379', hall: 3, cap: '#8f5340', noPlant: 1, art: [LONG] }),
+  spinningStairs: brick([OLD[0]], { roof: 'hipped', pitch: 0.5, sheet: '#a4503f', hall: 4, sober: 1 }),
+  spinningRiver: brick([MILL], { deck: ['#687880'], hall: 4, cap: '#6d4034', noPlant: 1,
+    art: [{ kind: 'mill', wall: MILL, every: 3.1, w: 1.9, rows: [[0.9, 1.9], [2.9, 5.1], [7, 9.5], [10.4, 12.9]], lines: [[2.2, 2.34], [5.75, 6], [6.4, 6.52], [13.3, 13.42], [14.4, 14.6]], attic: 13.6, panels: [9.75, 10.15] }],
+    tower: { ring: [1517.64, -566.6, 1510.4, -568.57, 1512.36, -575.8, 1519.6, -573.83], h: 15.7, wall: MILL, gable: MILL, brick: 1, blind: 1, noPlant: 1, cap: '#a83f36', steeple: 'stepped' } }),
+  spinningPorch: brick([MILL], { deck: ['#5b6063'], hall: 2, cap: '#6d4034' }),
   spinningRed: brick(OLD, { roof: 'gabled', sheet: '#8b3f3c', hall: 3 }),
   spinningLow: brick(OLD, { roof: 'gabled', sheet: '#8b3f3c', hall: 1 }),
   spinningGrey: brick(OLD, { roof: 'hipped', sheet: '#66686a', hall: 1 }),
-  spinningTwo: brick(OLD, { hall: 2 }),
+  spinningTwo: brick(OLD, { roof: 'gabled', ridge: [0.23, -0.97], pitch: 0.45, sheet: '#8b3f3c', felt: '#8b3f3c', hall: 2, sober: 1 }),
   belts: brick(['#8f4f3f'], { roof: 'gabled', sheet: '#8b3f3c', hall: 3, // Remfabriken; its end towards the garden is white, without a window
     art: [{ kind: 'rows', near: [1466, -477.5], wall: '#dcdbd4', rows: [] }], frontons: [{ at: [1466, -477.5], bays: 3, deep: 6, wall: '#dcdbd4', edge: '#dcdbd4', sheet: '#8b3f3c', gable: [[1, 0], [0, 1.8]] }] }),
   beltsTwo: brick(['#8f4f3f'], { deck: ['#5d6266'], hall: 2 }), // Remfabriken
@@ -78,7 +86,7 @@ const HOUSES = [
   [1592, 705, 'tomten'], [1586, 679, 'tomten'], [1584, 662, 'tomten'], [1577, 651, 'tomten'], [1553, 656, 'tomten'], [1538, 657, 'tomten'],
   [1524, 660, 'tomten'], [1586, 724, 'tomten'], [1553, 730, 'tomten'], [1526, 728, 'tomtenCopper'], [1546, 719, 'tomten'],
   [1615, 669, 'carton'], [1626, 680, 'cartonLow'], [1617, 594, 'gardaDeck'], [1636, 528, 'gardaSchool'], [1591, 536, 'gardaGym'], // Fabriksgatan, east side
-  [1563, 576, 'spinning'], [1529, 628, 'spinningRed'], [1545, 567, 'spinningTwo'], [1538, 555, 'spinningLow'], [1501, 564, 'spinningFlat'], [1510, 597, 'spinningGrey'], [1486, 529, 'gardaLodge'],
+  [1556, 539, 'spinningNorth'], [1565, 582, 'spinning'], [1573, 618, 'spinningEnd'], [1557, 605, 'spinningStairs'], [1559, 624, 'spinningEnd'], [1529, 628, 'spinningRed'], [1545, 567, 'spinningTwo'], [1538, 555, 'spinningLow'], [1502, 566, 'spinningRiver'], [1491, 548, 'spinningPorch'], [1510, 597, 'spinningGrey'], [1486, 529, 'gardaLodge'],
   [1461, 443, 'beltsTwo'], [1474, 466, 'belts'], [1486, 438, 'beltsLow'], [1484, 487, 'gardaFalu'],
   [1454, 422, 'nailsGrey'], [1481, 419, 'nails'], [1505, 416, 'nails'],
   [1482, 376, 'gardaHomes'], [1474, 395, 'gardaHomes'], // homes on Vädursgatan
@@ -95,5 +103,12 @@ const HOUSES = [
   [1639, -540, 'gardaBands'], [1745, -461, 'gardaDarkRed'], [1727, -426, 'gardaDark'], [1753, -424, 'gardaDark'], // Vestagatan
 ];
 
+/** The red sheet over the two fire walls at the north end of the spinning mill's long house, a strip on each slope. */
+const FIRE_WALLS = { kind: 'pane', col: '#9a4b3b', w: 0.6, d: 9.6, at: [1546.7, 520.5, 1556.6, 518.8, 1554.8, 559, 1564.6, 557.4] };
+
 /** Sets look and height of the houses above. Returns how many were found. */
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  const n = settleHouses(buildings, HOUSES, LOOKS), long = buildings.find((b) => b.look === 'spinningNorth');
+  if (long) { long.tops = [FIRE_WALLS]; long.panes = ''; }
+  return n;
+}

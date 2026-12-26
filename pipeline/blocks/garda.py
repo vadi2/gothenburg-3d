@@ -1,6 +1,19 @@
 """Blocks cut into their houses, docs/reference/garda.md. The form of the list is told in ../split_blocks.py."""
 
 BLOCKS = [
+    # The spinning mill's long house between Fabriksgatan and its yard, cut at the two fire walls the city's aerial photo of 2025 shows; the stair tower, and a flat part towards Tomtegatan
+    ((15615, -5172), 20, [
+        (13.5, [15615,-5172,15416,-5205,15500,-5604,15696,-5570]),  # 1556,539
+        (13.5, [15696,-5570,15500,-5604,15606,-6071,15791,-6034]),  # 1565,582
+        (13.5, [15791,-6034,15606,-6071,15648,-6326,15849,-6291]),  # 1573,618
+        (13.5, [15540,-6022,15551,-6081,15606,-6071,15592,-6011]),  # 1557,605: the stairs
+        (13.5, [15530,-6143,15534,-6171,15527,-6172,15551,-6343,15648,-6326,15616,-6131]),  # 1559,624
+    ]),
+    # Its house of 1910 at the river: the porch at the north end is low
+    ((15140, -5657), 12, [
+        (14.7, [15053,-5469,15112,-5665,15140,-5657,15145,-5673,15176,-5663,15208,-5772,14928,-5856,14832,-5533]),  # 1502,566
+        (5.8, [14832,-5533,14814,-5471,14926,-5438,14929,-5451,14986,-5434,15001,-5484]),  # 1491,548
+    ]),
     # Remfabriken at Åvägen 14, outline from the city's base map: three floors to the south, where the old outline had nothing, two to the street, one behind
     ((14695, -4332), 8, [
         (7.1, [14510,-4330,14556,-4540,14690,-4540,14690,-4520,14710,-4520,14710,-4460,14695,-4312]),  # 1461,443 376 m2
