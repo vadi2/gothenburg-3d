@@ -43,7 +43,7 @@ export function gapsBetween(list) {
   };
 }
 
-/** Hands every tree over, each where it really stands, in paved yards and car parks too: to trees.js (ctx.edgeTrees) if one can ride there, else to its cell of outskirts.js. shut: a track, or a house built since. */
+/** Hands every tree over, each where it really stands, in paved yards and car parks too: to trees.js (ctx.edgeTrees) if one can ride there, else to its cell of outskirts.js. shut: a track, a swing or slide, or a house built since. */
 export async function plantSingles(ctx, list, { cellAt, beside, groundAt, shut, chance, pause }) {
   for (const [i, t] of list.entries()) {
     if (i % 1000 === 999) await pause();
