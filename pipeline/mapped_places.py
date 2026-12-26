@@ -419,7 +419,8 @@ def bays(place, solid):
     """Rows of cars for far-yards.js, [x, z of the first bay, x, z of the last, how many, which way they stand, how full]: one along a car park, or one on either side of its aisle."""
     out, ways = [], shapely.union_all([line.buffer(half) for _, _, line, half in place.streets] + [line.buffer(2.2) for line in place.aisles])
     for park in place.parks:
-        if not place.area.contains(park.centroid):
+        here = park.buffer(0.3).intersection(place.area)  # another place has the rest
+        if not place.area.intersects(park):
             continue
         box = np.array(park.minimum_rotated_rectangle.exterior.coords)[:4]
         a, b = box[1] - box[0], box[2] - box[1]
@@ -431,7 +432,7 @@ def bays(place, solid):
         lines = [deep / 2] if deep < 2 * DEEP + 3 else [DEEP / 2 + 0.2, deep - DEEP / 2 - 0.2] if deep < 27 else [DEEP / 2 + 0.2, DEEP * 2.5 + 6, DEEP * 3.5 + 6, *([deep - DEEP / 2 - 0.2] if deep > 33 else [])]
         for off in lines:
             spots = [box[0] + a * ((i + 0.5) * BAY + (long % BAY) / 2) + b * off for i in range(int(long // BAY))]
-            good = [park.buffer(0.3).contains(place_ := shapely.Polygon([p + a * i * 1.2 + b * j * DEEP / 2 for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])) and not place_.intersects(solid) and place_.intersection(ways).area < 1.5 for p in spots]
+            good = [here.contains(place_ := shapely.Polygon([p + a * i * 1.2 + b * j * DEEP / 2 for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])) and not place_.intersects(solid) and place_.intersection(ways).area < 1.5 for p in spots]
             start = None
             for i, fine in enumerate([*good, False]):
                 if fine and start is None:

@@ -38,6 +38,9 @@ class Known(mapped.Place):
         super().__init__(raw, data, name, {"boxes": self.own["boxes"], "about": self.own.get("about", name), "streets": self.own.get("streets")})
         self.rows = json.loads(self.path.read_text())
         self.shapes = [shapely.make_valid(shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10)) for b in self.rows]
+        around, own = self.area.buffer(mapped.REACH), {str(b["r"]) for b in self.rows}
+        others = [b["r"][0] for f in ("buildings.json", "far-houses.json") for b in json.loads((data / f).read_text())["buildings"]]
+        self.beside = [shapely.make_valid(p) for r in others if str(r) not in own and around.intersects(p := shapely.Polygon(np.array(r).reshape(-1, 2) / 10)) and not any(q.intersects(p) for q in self.shapes)]
         by_hand = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.own.get("courts", [])])
         self.play = [p for p in self.play if not by_hand.contains(p.centroid)]
         self.pitches = [(tags, p) for tags, p in self.pitches if not by_hand.contains(p.centroid)]
@@ -52,7 +55,7 @@ def gate_of(shape, way):
 
 def lay_out(place):
     """Gives the houses their doors. The drives and the paths to them: [(outline, a number by lot from 0 to 1)] each."""
-    drives, paths, solid = [], [], shapely.union_all(place.shapes)
+    drives, paths, solid = [], [], shapely.union_all([*place.shapes, *place.beside])
     shapely.prepare(solid)
     garages = [p for p, b in zip(place.shapes, place.rows) if b["c"] == "garage"]
     for shape, b in zip(place.shapes, place.rows):
@@ -69,14 +72,17 @@ def lay_out(place):
         if not sides:
             continue
         if b["c"] == "garage":
-            clear = lambda w: not solid.intersects(mapped.strip([w[0] + w[1] * 0.3, w[0] + w[1] * BEFORE], LEAN))
-            gate = gate_of(shape, b["way"]) if "way" in b else None
-            if gate is None or not clear(gate):  # not read off the photo, or it must have been misread
-                gate = next(filter(clear, sides), gate or sides[0])
-                b["way"] = round(math.degrees(math.atan2(gate[1][1], gate[1][0]))) % 360
-            wide = max(LEAN, min(FULL, gate[2] - 0.4))
-            if laid := place.laid(gate[0], gate[1], *near, wide, solid) or place.laid(gate[0], gate[1], *near, LEAN, solid):
-                drives.append((laid[1], lot.random()))
+            read = [gate_of(shape, b["way"])] if "way" in b else []  # off the photo; misread at times, so another wall may have it if none leads from there to the street
+            clear = [w for w in read + sides if not solid.intersects(mapped.strip([w[0] + w[1] * 0.3, w[0] + w[1] * BEFORE], LEAN))]
+            for w in clear:
+                wide = max(LEAN, min(FULL, w[2] - 0.4))
+                if laid := place.laid(w[0], w[1], *near, wide, solid) or place.laid(w[0], w[1], *near, LEAN, solid):
+                    drives.append((laid[1], lot.random()))
+                    break
+            else:
+                w = (clear + read + sides)[0]
+            if not read or w is not read[0]:
+                b["way"] = round(math.degrees(math.atan2(w[1][1], w[1][0]))) % 360
         elif b["c"] in ("apartments", "terrace"):
             way = next((way for x, z, way in place.own.get("fronts", []) if math.dist((x, z), (middle.x, -middle.y)) < SPOT), None)
             front = max(sides, key=lambda w: w[2] * (0.35 + max(0, toward(w)))) if way is None else gate_of(shape, way)
