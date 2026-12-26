@@ -91,12 +91,16 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Nya Varvet, western Hagen and Påvelund": CLEARED,
     # T51
     "Bräcke, west of the outlines": CLEARED,
+    # T66
+    "Biskopsgården, west of the outlines": ALL,
 }
 TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock", "Toltorp far villas", "Toltorp east", "Toltorp south-east", "Toltorp north-east"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
 APART = {"Nya Varvet, western Hagen and Påvelund": 1.1}  # m, how far apart the two sides of one wall, fence or hedge may be, if not 0.8: the wall round the cemetery is 0.9 m thick
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
 CLEAR = {"motorway": 14, "trunk": 14, "standard_gauge": 9}  # m from the middle of the lanes or the track: no walls (CLEARED)
+OUTSKIRTS = {"Biskopsgården, west of the outlines"}  # whose streets are not in roads.json: nothing in the game moves a line off them
+BAY = 1.7  # m from the middle of a row of parking bays: nothing stands so far inside one
 BRIDGE, FOOTBRIDGE = 8, 3  # m, the same for every other street or track on a bridge, and for a path
 QUAY = 6  # m from the water of the river and the docks: quays have walls of their own
 ON_FOOT = {"footway", "cycleway", "path", "steps", "pedestrian"}
@@ -118,6 +122,7 @@ OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091], [-603, -
 STADIUM = [2756, 3012, 2768, 3040, 2800, 3052, 2892, 3066, 2930, 3040, 2930, 2975, 2890, 2955, 2788.5, 2930, 2788.5, 2945, 2800, 2960, 2800, 3012]
 OWN_FENCES += [STADIUM, [2733, 2757, 2752.5, 2757, 2752.5, 2786, 2733, 2786], [2728, 2727, 2752.5, 2727, 2752.5, 2742, 2728, 2742], [2749, 3050, 2803, 3050, 2803, 3072, 2749, 3072]]
 IRON = shapely.box(-1700, -3440, -1555, -3178)  # m east and north: Slottsskogsvallen, whose fences are railings of iron
+WIRE = shapely.MultiPoint([(-4930, 400), (-4732, 700)]).buffer(12)  # m east and north: long fences that touch gardens but are of wire, through the wood and along the parking west of Biskopsgården
 WHITE = shapely.box(-1636, -3378, -1618, -3366)  # the way in through its rows, whose walls src/features/landmarks/slottsskogsvallen.js draws
 # The same for walls, along their middle: round the old prison of Härlanda (src/features/landmarks/harlanda-prison.js), and that same terrace of the factory
 OWN_WALLS = shapely.MultiLineString([[(2898, 1106), (2930, 1024)], [(2947, 1009), (2949, 1005), (2952, 1003), (2957, 1000), (2963, 998), (2969, 999), (2975, 1003), (2980, 1009), (2981, 1013), (2980, 1023), (2987, 1026)],
@@ -146,6 +151,7 @@ LEFT_OUT = shapely.union_all([
     shapely.box(-2960, -1180, -2725, -1040),  # the quay with containers west of Masthugget: no garden fences
     shapely.box(2080, -2030, 2270, -1740),  # by Kallebäcksmotet, where the city blurs its aerial photo, and the works yard beside it: nothing is added there (docs/reference/skar.md)
     shapely.box(2594, -2534, 2633, -2490),  # a parking deck whose wall stands in src/features/kalleback-decks.js
+    shapely.Polygon([(-4700, -300), (-4700, -240), (-4625, -130), (-4590, -90), (-4590, 60), (-4500, 110), (-4500, -300)]),  # the motorway south of Biskopsgården: the game has its guard rails
     shapely.box(-3330, -1010, -3312, -957),  # the solid beams of the old slipway at Eriksberg
     shapely.Polygon([(-1684, -3056), (-1526.5, -3055), (-1516, -3062), (-1516, -3160), (-1562, -3160), (-1562, -3140), (-1600, -3140), (-1634, -3125), (-1684, -3070)]),  # the entrance park of Slottsskogsvallen: concrete walls and hedges by pipeline/small_parks.py
 ])
@@ -278,6 +284,14 @@ def lived_in(out, land, kinds):
     return [g for g in grounds if g.intersects(land)]
 
 
+def outskirts(out, land):
+    """Streets that outskirts.js draws, which lie a metre or two beside the real ones here and there, and the middle of the parking bays beside them."""
+    from garden_paving import ribbons  # here, for it needs more than the rest of this script
+    rows = json.loads((out / "bays.json").read_text())["rows"]
+    bays = [shapely.LineString(np.reshape(r[:4], (-1, 2)) / 10).buffer(BAY) for r in rows]
+    return shapely.union_all([g for g in ribbons(out) + bays if g.intersects(land)])
+
+
 def drawn_inner(out, land):
     """(for walls, for fences): what else the game draws in the inner city: bridges, what runs along highways and quays, single landmarks, the ground round pitches."""
     read = lambda f: json.loads((out / f"{f}.json").read_text())
@@ -310,6 +324,9 @@ def district(raw, out, name, land, houses, survey, next_door):
         for kind in KINDS:
             elsewhere[kind] |= streets
         elsewhere["wall"] |= FAR_WALLS
+    if name in OUTSKIRTS:
+        streets = outskirts(out, land)
+        elsewhere = {kind: ground | streets for kind, ground in elsewhere.items()}
     if setting == INNER:
         near_homes, others = shapely.union_all([g.buffer(PLOT) for c, g in near if c is None or c in HOME_KINDS]), drawn_inner(out, land)
     shapely.prepare(land)
@@ -333,8 +350,9 @@ def district(raw, out, name, land, houses, survey, next_door):
         homes = shapely.union_all([gardens, *(g.buffer(PLOT) for c, g in near if c in (None, "residential") and g.area < SMALL)])
         if name == FAR:
             homes &= FAR_GARDENS
-        data["steel"] = [g for g in data["fence"] if g.disjoint(homes)]
-        data["fence"] = [g for g in data["fence"] if not g.disjoint(homes)]
+        wire = lambda g: g.disjoint(homes) or (g.length > 60 and g.intersects(WIRE))
+        data["steel"] = [g for g in data["fence"] if wire(g)]
+        data["fence"] = [g for g in data["fence"] if not wire(g)]
         data["railing"] = [g for kind in ("fence", "steel") for g in data[kind] if IRON.contains(g.centroid)]
         for kind in ("fence", "steel"):
             data[kind] = [g for g in data[kind] if not IRON.contains(g.centroid)]
