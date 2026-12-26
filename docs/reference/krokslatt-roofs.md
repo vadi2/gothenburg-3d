@@ -31,7 +31,7 @@ What the walls look like was not checked here, but for the preschool below. The 
 | 1549,2763; 1479,2795 | Brown to the north, four fields of solar cells over the whole southern slope, white chimneys | The same |
 | 1329,2729 | Orange tiles; bright red flat dormers: four small and two broader to the street, four broad and two small to the garden. The broad ones have an opening in them, perhaps a loggia. | The same without the openings |
 | 1369,2758 | Orange tiles, six pointed dormers under the same tiles to the east, four to the west; four broad chimneys, pinkish | The same |
-| 1400,2738 | Orange-red tiles, narrow pale blue dormers on both sides of both wings, 25 in all | The same; in the photo their tops are round, here flat |
+| 1400,2738 | Orange-red tiles, narrow pale blue dormers on both sides of both wings, 23 in all | The same; in the photo their tops are round, here flat |
 | 1202,2660; 1219,2682; 1237,2704; 1154,2702 | Reddish brown tiles; on each of the first three, on the side to the north-east, a white flat top about 8 by 5 m that throws a shadow; on the long one three such, one of them pinkish | Broad flat dormers in these colours: what is under them is a guess |
 | 1383,3010 | Red-brown tiles, broad dormers under dusty pink sheet, six to each side | The same |
 | 1379,2540 | A villa with a planted flat roof, a round white room on it, white slats over the terraces | The same |
