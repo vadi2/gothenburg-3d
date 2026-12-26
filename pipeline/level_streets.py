@@ -13,7 +13,6 @@ terrain-fine.bin, gzip: uint32 patches, uint32 N (steps per cell of the big grid
 the one before; then the corrections in cm to the heights, int16, (N + 1)^2 per patch, first row = northernmost, each as its difference from
 (left + up - up left), zigzag, all low bytes before all high bytes. Between them the correction is bilinear, and 0 round the outside.
 """
-import collections
 import gzip, json, pathlib, re, sys
 from collections import Counter
 import numpy as np
@@ -371,17 +370,18 @@ def crags(head, ground, data, raw, right):
 
 
 def dead_ends(segments, places):
-    """For each place near the end of a street where no other bed goes on: where that end is, and which way out it points; no way elsewhere."""
+    """For each place near the end of a street where no other bed, bridge or tunnel goes on: where that end is, and which way out it points; no way elsewhere. Twice: a short street has two."""
     P, D, _, _, K, _, _ = places
-    met = collections.Counter(q for k in np.unique(K) for q in {tuple(q) for q in np.reshape(segments[k]["p"], (-1, 2))})
-    tip, out = P.copy(), np.zeros_like(P)
+    on = set(K.tolist()) | {k for k, s in enumerate(segments) if s.get("br") or s.get("tu")}
+    met = Counter(q for k in on for q in {tuple(q) for q in np.reshape(segments[k]["p"], (-1, 2))})
+    tip, out = np.stack([P, P]), np.zeros((2, *P.shape))
     first = np.flatnonzero(np.r_[True, K[1:] != K[:-1]])
     for a, b in zip(first, np.r_[first[1:], len(K)]):
         line = np.reshape(segments[K[a]]["p"], (-1, 2))
-        for end, at, way in ((line[0], a, -1), (line[-1], b - 1, 1)):
+        for e, end, at, way in ((0, line[0], a, -1), (1, line[-1], b - 1, 1)):
             if segments[K[a]]["t"] == "road" and met[tuple(end)] == 1 and np.hypot(*(P[at] - end / 10)) < 0.1:
                 near = np.arange(a, b)[np.abs(np.arange(a, b) - at) * STEP < TIP]
-                tip[near], out[near] = P[at], way * D[at]
+                tip[e, near], out[e, near] = P[at], way * D[at]
     return tip, out
 
 
@@ -549,7 +549,7 @@ def main(data, raw):
     for part in np.array_split(np.arange(len(Q)), max(1, len(Q) // 20000)):
         m = cKDTree(Q[part]).sparse_distance_matrix(streets_, reach, output_type="coo_matrix")
         q, j, far = part[m.row], m.col, m.data
-        edge = np.maximum(np.maximum(far - W[j], ((Q[q] - tip[j]) * out[j]).sum(axis=1)) - fine * 0.6, 0)  # the bed's own corners are level too
+        edge = np.maximum(np.maximum(far - W[j], ((Q[q] - tip[:, j]) * out[:, j]).sum(axis=2).max(axis=0)) - fine * 0.6, 0)  # the bed's own corners are level too
         w = 1 / (edge + 0.7) ** 3 / (far + 1.5) ** 3
         lanes = np.zeros(len(Q), bool)
         lanes[q[far < drive[j]]] = True
