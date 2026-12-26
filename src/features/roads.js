@@ -11,6 +11,7 @@ import { Grid } from '../core/spatial.js';
 import { EDGING, gardenPath, inGarden, openWalk, seminaryPath } from '../core/garden.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { outsideTunnel } from '../core/tram-tunnels.js';
+import { carParks } from '../traffic/car-park-ground.js';
 import { onKungstorget } from '../traffic/kungstorget.js';
 import { onSkanstorget } from '../traffic/skanstorget.js';
 import { laidAt, offFloors } from '../yards/laid-ground.js';
@@ -32,7 +33,8 @@ export default {
     const { THREE } = ctx;
     const [{ segments }, { landuse }] = await Promise.all([ctx.load('roads'), ctx.load('landuse')]);
     const squares = indexSquares(landuse, new THREE.Color('#b9b0a0'));
-    hard = indexSquares(landuse, new THREE.Color(), ['asphalt']);
+    const parks = await carParks(landuse).catch((e) => console.warn('car-parks.json, for the edges of the lanes:', e.message));
+    hard = parks ? (x, z) => parks.on(x, z) > 0 : indexSquares(landuse, new THREE.Color(), ['asphalt']); // without the file, the fields of asphalt alone
     ctx.progress('Paving the streets');
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),
@@ -44,6 +46,7 @@ export default {
     ctx.laidAt = (x, z) => laidAt(x, z) || slipwayFloor(x, z) || shoreFloor(x, z) || waterPlayFloor(x, z); // or bike and people sink in as deep as bare ground is drawn
     ctx.pathRise = rise.at; // how much higher a cycle path lies by a kerb
 
+    const onGravel = (x, z) => squares(x, z)?.r > 0.75; // a yard of gravel: a lane through it is of the same
     const onSquare = (x, z) => { const on = squares(x, z); return on?.r > 0.7 ? null : on; }; // not in a yard of gravel
 
     for (const s of segments) {
@@ -91,7 +94,12 @@ export default {
               paths.push({ xz: round, width: w, y: DRIVE_Y - 0.0025 - 0.005 * (paths.length % 3), colors: laid(round, rows === STONE_RED.rows ? nowhere : onSquare, plaza, rows), tips: s.e });
             } else later.push(() => { // once all streets are known
               const clear = offTheStones(ctx, s, line);
-              if (clear) roads.push({ ...footpath(ctx, clear, w, DRIVE_Y - 0.005 * (roads.length % 3), null, null, null, onSquare), tips: s.e });
+              if (!clear) return;
+              const runs = splitRuns(cutAtEdges(clear, onGravel), onGravel);
+              if (runs.some((run) => run.on)) seg.drawn = seg.drawn.flatMap((l) => (l === line ? runs.filter((run) => !run.on).map((run) => run.xz) : [l])); // there one stands on the gravel itself
+              runs.forEach(({ xz: run, on }, i) => { // only the map's own ends are worn, not a cut
+                if (!on) roads.push({ ...footpath(ctx, run, w, DRIVE_Y - 0.005 * (roads.length % 3), null, null, null, onSquare), tips: s.e & ((i ? 0 : 1) | (i < runs.length - 1 ? 0 : 2)) });
+              });
             });
           }
           else {
@@ -364,9 +372,9 @@ function rounded(p) {
 }
 let bent = new Float64Array(1024);
 
-/** How paved the ground is, 0 to 1. The terrain's map is coarse and knows nothing of fields of asphalt (landuse `asphalt`). */
+/** How paved the ground is, 0 to 1. The terrain's map is coarse and knows nothing of fields of asphalt (landuse `asphalt`) and car parks. */
 const pavedAt = (ctx, x, z) => (hard?.(x, z) ? 1 : ctx.terrain?.pavedAt(x, z));
-let hard = null; // fn(x, z): is this on such a field? Set in init
+let hard = null; // fn(x, z): is this on one? Set in init
 
 /** Returns fn(x, z): the colour of the paved square at this point, or null. */
 function indexSquares(landuse, color, classes = ['plaza', 'pedestrian', 'gravel']) {
