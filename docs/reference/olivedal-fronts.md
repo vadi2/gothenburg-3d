@@ -6,11 +6,11 @@ black and white photo, id `linne-hus`), a master's thesis with a table of fronts
 
 Compared in Standard on ad83a26b at 13:00 from -966,1214 facing yaw 305, -990,1106 facing yaw 176, -1080,1121 facing yaw 80 and from 45 m up at -900,1140 facing yaw 268. Not compared in Cinematic.
 
-**In the game**: the roofs have the colours of the aerial photo, except no. 35's: **red-brown there, really pale green**. The walls are dark red (29), ochre (31), white plaster (33) and red-brown with a tower under a **red hood** (35), and **all are six floors to one level**, so nos. 31 and 33 stand
-about 5 m too high (a). No balcony on any of them, no gable on Prinsgatan. The car park has its cars, hut and trees.
+**In the game** (since 26 December, `src/features/landmarks/prinsgatan-1907.js`): Nordhemsgatan 29 to 35 and Prinsgatan 3 to 7 are built after this page. Eaves from the city's base map, over the sea: no. 29 25.3 m, no. 31 20.4, no. 33 21.3, no. 35 and Prinsgatan 32.1.
+Front doors and the two ways into the yard (no. 31 and Prinsgatan 5) lie where the map's paths meet the walls. Guesses: no. 29's red-brown brick and its windows, no. 33's front, no. 35's towards Nordhemsgatan, the shops, the yard's windows. The houses across the street and the west half of 1984 are as before. The car park has its cars, hut and trees.
 
 ## The block
-- **East half, 1907 and 1908: four to six floors of brick with patterns (w); Nordhemsgatan 31 to 35 and Prinsgatan 3 to 7 in light yellow brick** (w), `#e3d4b8` in full sun (aerial). **West half, 1984: brick again** (a), red roofs, white fronts with rows of balconies to the yard.
+- **East half, 1907 and 1908: four to six floors of brick with patterns (w); Nordhemsgatan 31 to 35 and Prinsgatan 3 to 7 of 1907, by the architect O. Stenfelt, in light yellow brick** (w), `#e3d4b8` in full sun (aerial). **West half, 1984: brick again** (a), red roofs, white fronts with rows of balconies to the yard.
 - The four fronts along Nordhemsgatan, west side, from north to south. Their widths add up to 96 m, the block is 97 m (m):
 
 | House | Place | Width | Floors | Front (thesis) | Roof (aerial 2025) |
@@ -23,7 +23,7 @@ about 5 m too high (a). No balcony on any of them, no gable on Prinsgatan. The c
 - **The corner tower, -983,1199** (seen from the east, photo in the programme): round, about 5 m wide (a), as high as the house. **A balcony with a dark railing goes round it on at least four floors** (four can be seen, a fifth is (a)). Over the top one a round floor with small windows and a frieze of little arches, then a
   steep cap with **pointed dormers**, then a small open lantern with a tip. Pale green like the roof.
 - **Prinsgatan 3 to 7**, from the tower to -1040,1190: one long yellow front under the same green roof, with **two curved gables** in the roof (-1033,1187 and -1004,1194) and four stacks of iron balconies (at x -1038, -1028, -1014 and -995); two rows of small round dormers between. The door of no. 3 has a frame of limestone (w).
-- **A drawing of an unnamed house** from the city's archive, printed in the thesis without a scale, is probably no. 31, because of its half-round dormers and four floors over a half-cellar (a): brick; a half-cellar with small windows, four floors, **two stacks of three wide iron balconies** in the middle, windows in pairs under flat arches, a double door between, right of the middle; a steep sheet roof with
+- **A drawing of an unnamed house** from the city's archive, printed in the thesis without a scale, is no. 31: scaled to the map's width, its eave and its street levels agree with the base map and with our ground (m): brick; a half-cellar with small windows, four floors, **two stacks of three wide iron balconies** in the middle, windows in pairs under flat arches, a double door under the northern stack, where the map has a way into the yard; a steep sheet roof with
   **three half-round dormers** and four broad chimneys; the street falls 1 m along it.
 
 ## Across the street
