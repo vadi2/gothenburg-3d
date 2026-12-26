@@ -3,9 +3,13 @@
 A NEW PLACE:
  1. pipeline/mapped/<place>.json: {"boxes": [[x0, z0, x1, z1], ...], "looks": {...}, "seen": [...]}, m, x east and z south. Boxes of two places may touch, not overlap. South of z 5300 or so only: north of it the ground is drawn from the city's own grid as well. The ground ends at x 6368 and z 6752.
  2. python3 -I pipeline/mapped_places.py RAW_DIR public/data <place>    writes pipeline/far/<place>-houses.json and src/yards/far/<place>.js. RAW_DIR keeps what is downloaded.
- 3. python3 -I pipeline/far_layers.py                                   puts the houses into public/data/far-houses.json; the build does it as well.
+ 3. python3 -I pipeline/far_layers.py                                 puts the houses into public/data/far-houses.json, which is not in git; the build does it too.
  4. Look at all of it, and write what is wrong into "seen": [x, z of the middle of a house, {what it is instead}], keys as in a row of the list below; {"gone": 1} for one that is not there.
-    A street of one kind: "looks": [[x0, z0, x1, z1], {the same keys}], in order; what a later one says counts, and "seen" last. "small": {...} there is for garages and sheds, everything else for houses from HOME m2.
+    A street of one kind: "looks": [[x0, z0, x1, z1], {the same keys}], in order; what a later one says counts, and "seen" last. "small": {...} there is for garages and sheds, everything else for houses from HOME m2;
+    "garages", "terrace", "apartments", "detached": {...} are for that sort alone; a later one counts as a whole.
+    "among": [[weight, {the same keys}], ...] draws one of them for each house by lot; where the map knows the number of floors, its "h" does not count.
+ 5. Where OpenStreetMap has each entrance as a point, "fine": 1. Then the doors are at these points, each with a path to the nearest walk or street if one gets there.
+    "hedges": 0 where the gardens are no villas': then none are made up but those between terraced homes. "fronts": so many of the villas, from 0 to 1, have one along the street.
 
 Outlines, streets, paths, levels and house numbers: Overture Maps and OpenStreetMap (ODbL). Nothing else is read: no free photo and no survey reaches here. So heights, roofs, colours, doors, paths, drives and hedges are guesses,
 made by lot from the place of each house, so that it stays the same from run to run. The door faces the street of the house's number, or the nearest one; a garage its street; the path and the drive go there, clear of all houses.
@@ -40,7 +44,14 @@ SLABS, LOOSE = ["#a5a199", "#b3aea4", "#98938b"], 0.35  # colours of slabs; so m
 WALKS, WALK, TRAIL = {"footway", "cycleway", "steps", "pedestrian"}, 2.2, 1.5  # paved where the map does not say otherwise, m wide; and all others, of gravel
 BAY, DEEP = 2.6, 5.0                        # m: a car's place in a car park
 ROW, THIN = 17, 7.6                         # m: a house this long and no wider than that is a row of garages
+NEAR = 4                                    # m: from a house to the point of an entrance on the map
+INSIDE = 4.5                                # m: a point this far within the walls
 STAIRS = 19                                 # m of front to a door of a house with flats
+SORTS = ("small", "garages", "terrace", "apartments", "detached")
+KEYS = {"look", "h", "c", "k", "rs", "gables", "attic", "street", "nodoor", "nodrive", "gone", "among"}
+TOWN = 14                                   # m round the houses
+PLOT = 16                                   # m from a villa to the hedge along its street, at most
+FENCED, GARDEN = 0.6, 7                     # so many of the gardens behind terraces have a hedge between them, m long
 STEP, FALL = 13.5, 0.5                      # m: a row of garages goes down a slope in pieces this long, if the ground falls by more than that
 APRON = 6.5                                 # m of asphalt before its gates
 YARD = 16                                   # m of tarmac round the halls of works
@@ -63,6 +74,11 @@ def fetch_map(path, west, south, east, north):
     root = ElementTree.parse(path).getroot()
     nodes = {n.get("id"): ((float(n.get("lon")) - ORIGIN[0]) * M_PER_DEG_LON, (float(n.get("lat")) - ORIGIN[1]) * M_PER_DEG_LAT) for n in root.iter("node")}
     return [({t.get("k"): t.get("v") for t in way.iter("tag")}, [nodes[n.get("ref")] for n in way.iter("nd") if n.get("ref") in nodes]) for way in root.iter("way")]
+
+
+def tagged_points(path):
+    """[{tags, point in m}] of what OpenStreetMap has as a point, from the file of fetch_map()."""
+    return [({t.get("k"): t.get("v") for t in n.iter("tag")}, shapely.Point((float(n.get("lon")) - ORIGIN[0]) * M_PER_DEG_LON, (float(n.get("lat")) - ORIGIN[1]) * M_PER_DEG_LAT)) for n in ElementTree.parse(path).getroot().iter("node") if len(n)]
 
 
 def fetch_houses(path, west, south, east, north):
@@ -116,11 +132,24 @@ def strip(line, wide):
     return shapely.LineString(line).buffer(wide / 2, cap_style="flat", join_style="mitre")
 
 
+def cars(first, last, many, deep):
+    """A row of bays as bays() gives it, from the middle of the first to that of the last; `deep` is the way they stand."""
+    return [round(float(v), 1) for v in (first[0], -first[1], last[0], -last[1])] + [many, round(math.degrees(math.atan2(deep[1], deep[0])), 1), random.Random(f"{first[0]:.0f}").choice((45, 55, 65))]
+
+
+def pieces(lines, free):
+    """What is left of hedges outside `free`, without the stumps."""
+    return [p for line in lines for p in shapely.get_parts(line.difference(free)) if p.length > 2.5]
+
+
 class Place:
     def __init__(self, raw, data, name):
         self.name, self.asked = name, json.loads((HERE / f"mapped/{name}.json").read_text())
-        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets"}:
+        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "fine", "hedges", "fronts"}:
             raise SystemExit(f"{name}.json: nobody reads {', '.join(sorted(unknown))}")
+        for *_, more in self.asked.get("looks", []) + self.asked.get("seen", []):
+            if unknown := {*more, *(k for sort in SORTS for k in more.get(sort, {}))} - KEYS - {*SORTS}:
+                raise SystemExit(f"{name}.json: nobody reads {', '.join(sorted(unknown))} in {more}")
         self.area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.asked["boxes"]])
         around = [round(v) for v in self.area.buffer(150).bounds]
         self.ways = fetch_map(raw / f"mapped/{name}.osm", *around)
@@ -142,6 +171,7 @@ class Place:
         self.pitched = [p for _, p in self.pitches if p.intersects(there)]
         self.pitches = [(t, p) for t, p in self.pitches if not p.intersects(there)]
         self.addresses = [(t["addr:street"], shapely.Polygon(p).centroid, t.get("building:levels"), t.get("roof:levels")) for t, p in self.ways if "addr:street" in t and len(p) > 3]
+        self.entrances = [p for t, p in tagged_points(raw / f"mapped/{name}.osm") if "addr:housenumber" in t] if self.asked.get("fine") else []
 
     @staticmethod
     def size(shape):
@@ -232,6 +262,12 @@ def lay_out(place):
         houses += [(part, {**row, "class": "garages", "row": f"{shape.centroid.x:.0f}"}, hand) for part in steps(place, shape)] if garages else [(shape, row, hand)]
     shapes = [shape for shape, _, _ in houses] + place.beyond
     solid, blocked = shapely.STRtree(shapes), shapely.union_all(shapes)
+    entrances = [[] for _ in houses]
+    large = [n for n, (shape, row, _) in enumerate(houses) if shape.area >= HOME and row["class"] not in ("garage", "garages", "shed")]
+    for p in place.entrances:
+        n = min(large, key=lambda n: houses[n][0].distance(p), default=None)
+        if n is not None and houses[n][0].distance(p) < NEAR:
+            entrances[n].append(p)
     shapely.prepare(blocked)
     for n, (shape, row, hand) in enumerate(houses):
         middle, area = shape.centroid, shape.area
@@ -243,12 +279,17 @@ def lay_out(place):
                 said.update(more)
         hut = row["class"] in ("garage", "garages", "shed", "outbuilding", "shelter", "greenhouse")
         small = area < (FLATS if hut else HOME) and not address[0] and row["class"] not in ("detached", "house", "terrace", "apartments")
-        said = {**(said.get("small", {}) if small else {k: v for k, v in said.items() if k != "small"}), **hand}
+        sort = "garages" if row["class"] == "garages" else "small" if small else row["class"] if row["class"] in SORTS else "detached" if area < FLATS else "apartments"
+        said = {**({} if small else {k: v for k, v in said.items() if k not in SORTS}), **said.get(sort, {}), **hand}
+        named = "look" in said  # then its roof is no guess either
+        if among := said.pop("among", None):  # by a lot of its own, so that the other guesses stay
+            _, drawn = random.Random(f"{middle.y:.0f} {middle.x:.0f}").choices(among, [weight for weight, _ in among])[0]
+            said = {**{k: v for k, v in drawn.items() if k != "h" or not (address[1] or row["num_floors"])}, **said}
         long, wide = place.size(shape)
         row_of = row["class"] == "garages" and said.get("c", "garages") == "garages"
         works = area >= HOME and any(p.contains(middle) for p in place.works)
         school = next((t["amenity"] for t, p in place.schools if area >= HOME and p.contains(middle)), "kindergarten" if row["class"] == "kindergarten" else None)
-        flats = not small and not row_of and not works and not school and (area >= FLATS and row["class"] not in ("detached", "house") or row["class"] in ("apartments", "terrace") or said.get("c") in ("apartments", "terrace"))
+        flats = not small and not row_of and not works and not school and said.get("c") != "detached" and (area >= FLATS and row["class"] not in ("detached", "house") or row["class"] in ("apartments", "terrace") or said.get("c") in ("apartments", "terrace"))
         near = place.street(shape, address[0], flats) or place.street(shape, address[0], True, FAR)
         targets = [t for t in (near, place.street(shape, None, True)) if t]  # where no way leads to the street, one to a footpath may
         others = [shapes[k] for k in solid.query(shape, predicate="dwithin", distance=GATE + 1) if k != n]
@@ -258,6 +299,8 @@ def lay_out(place):
         low, high = min(corners), max(corners)
         b = {"r": ring.reshape(-1).tolist(), "g": 1}
         sides = [w for w in walls(shape) if w[2] > min(2.4, max(q[2] for q in walls(shape)) - 0.1)]
+        if place.asked.get("fine"):  # no door or gate in a wall against the next house
+            sides = [w for w in sides if not shapely.Point(w[0] + w[1]).intersects(blocked)] or sides
         toward = lambda w, p: float(np.dot(w[1], p - w[0]) / (math.dist(p, w[0]) + 1e-9))
         foot = np.array(shapely.ops.nearest_points(middle, near[0])[1].coords[0]) if near else None
         if row_of:
@@ -277,9 +320,10 @@ def lay_out(place):
             levels, attic = int(address[1] or row["num_floors"] or (2 if flats else lot.choice((1, 1, 1, 2, 2)))), int(address[2]) if address[2] else int(not flats and lot.random() < 0.35)
             b.update(h=round((levels * 2.75 + 0.45 + (0.7 if attic and levels == 1 else 0)) * 10), c="apartments" if flats else "detached", k=lot.choice(CLAY * 2 + DARK) if not flats else lot.choice(DARK), look=random.Random(address[0] or f"{middle.x // 150} {middle.y // 150}").choice(HOMES) if flats else "stenFarEgna" if attic else lot.choice(YOUNG), rs="gabled")
             bent = area < 0.87 * long * wide
-            b["gables"] = said.get("gables", ("W Hip" if lot.random() < 0.12 else "W") if bent else "Hip" if lot.random() < 0.1 else "V" if long < 1.15 * wide and lot.random() < 0.5 else "")
+            b["gables"] = said.get("gables", "W" if bent and named else ("W Hip" if lot.random() < 0.12 else "W") if bent else "" if named else "Hip" if lot.random() < 0.1 else "V" if long < 1.15 * wide and lot.random() < 0.5 else "")
             b["attic"] = 1
         b.update({k: v for k, v in said.items() if k not in ("street", "nodoor", "nodrive", "gone")})
+        b = {k: v for k, v in b.items() if v is not None}  # "gables": null leaves the roof to the look
         if b["rs"] != "gabled":
             b.pop("gables", None), b.pop("attic", None)
         # An uphill wall would drown where the ground falls by more than the walls stand up from it: then it is higher
@@ -303,6 +347,21 @@ def lay_out(place):
                 b["way"] = round(math.degrees(math.atan2(gate[1][1], gate[1][0]))) % 360
                 if laid:
                     drives.append((laid[1], lot.random()))
+            elif entrances[n] and not said.get("nodoor"):
+                b["doors"], front = [], None
+                plain = row["class"] == "terrace" and len(ring) == 4
+                for p in sorted(entrances[n], key=lambda p: (p.x, p.y)):
+                    # A point for the home, not for its door: that is towards the street, and in a plain row in one of its long sides
+                    inside = plain or shape.boundary.distance(p) > INSIDE
+                    least = 0.6 * max(w[2] for w in sides) if plain else 3 if inside else 0
+                    w = min((w for w in sides if w[2] > least), key=lambda w: shapely.LineString(w[3:]).distance(p) + (near[0].distance(shapely.Point(w[0])) if inside else 0))
+                    along = min(max(float(np.dot(p.coords[0] - w[3], w[4] - w[3])) / w[2] ** 2, 0.9 / w[2]), 1 - 0.9 / w[2])
+                    door = w[3] + (w[4] - w[3]) * along
+                    front = front or (w, door)
+                    b["doors"] += [round(float(door[0]), 1), round(float(-door[1]), 1)]
+                    way = place.street(shapely.Point(door + w[1]), None, True)
+                    if laid := way and place.laid(door, w[1], *way, PATH + (0.4 if flats and row["class"] != "terrace" else 0), blocked):
+                        paths.append((laid[1], 1 - lot.random() * (1 - LOOSE)))
             elif (flats or works or school) and not said.get("nodoor"):
                 front = max(sides, key=lambda w: w[2] * (0.35 + max(0, toward(w, foot))) * (1 if open_to(w[0], w[1], DOOR) else 0.3))
                 many = max(1, round(front[2] / STAIRS))
@@ -325,6 +384,8 @@ def lay_out(place):
                     b["doors"] += [round(float(spot[0]), 1), round(float(-spot[1]), 1)]
         if b["c"] == "detached":
             homes.append((shape, near, lot, front if b.get("doors") else None, said))
+        if row["class"] == "terrace" and entrances[n]:
+            b["terrace"] = 1  # for between_gardens()
         rows.append(b)
     garages = [shape for (shape, _, _), b in zip(houses, rows) if b["c"] == "garage"]
     for shape, near, lot, front, said in homes:  # a home without a garage has a drive beside it, if there is room
@@ -343,19 +404,52 @@ def lay_out(place):
     return rows, drives, paths
 
 
+def between_gardens(rows, free):
+    """Hedges between the gardens of terraced homes, straight out from the wall behind, halfway between their doors."""
+    out = []
+    for b in rows:
+        doors = np.array(b.get("doors", [])).reshape(-1, 2) * [1, -1]
+        if not b.pop("terrace", None) or len(doors) < 2:
+            continue
+        shape = shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10)
+        along = (doors[-1] - doors[0]) / math.dist(doors[-1], doors[0])
+        back = np.array([-along[1], along[0]])
+        back *= np.sign(np.dot(np.array(shape.centroid.coords[0]) - doors.mean(axis=0), back))
+        for a, c in zip(doors, doors[1:]):
+            foot = (a + c) / 2
+            line = shapely.LineString([foot, foot + back * 30]).difference(shape)
+            line = max(shapely.get_parts(line), key=lambda q: q.length)
+            start = np.array(min(line.coords, key=lambda q: math.dist(q, foot)))
+            if random.Random(f"{foot[0]:.0f} {foot[1]:.0f}").random() < FENCED:
+                out.append(shapely.LineString([start + back * 0.5, start + back * GARDEN]).difference(free))
+    return out
+
+
 def hedges(place, rows, free):
     table = pd.DataFrame({"geometry": [shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10) for b in rows], "class": [b["c"] for b in rows]})
     x0, y0, x1, y1 = place.area.bounds
     ways = [(k, bridge, longer(line)) for k, bridge, line in place.lines if k < list(STREETS).index("hedge") and line.intersects(place.area)]
     ways += [(list(STREETS).index(WIDE[kind]), False, line) for kind, _, line, _ in place.streets if line.intersects(place.area)]  # gardens end at the small streets too
     found, _, _ = gardens(table, pd.DataFrame({"geometry": [place.area], "class": ["residential"]}), place.green(x0, -y1, x1, -y0), ways, place.area)
-    free = shapely.union(free, place.green(x0, -y1, x1, -y0).boundary.buffer(1.5))  # the wood is kept in squares: no hedge follows their edges
+    if green := place.green(x0, -y1, x1, -y0):
+        free = shapely.union(free, green.boundary.buffer(1.5))  # the wood is kept in squares: no hedge follows their edges
     kept = []
-    for line in sorted((p for h in found for p in shapely.get_parts(h.difference(free))), key=lambda p: -p.length):
+    for line in sorted(pieces(found, free), key=lambda p: -p.length):
         for part in shapely.get_parts(line.difference(shapely.union_all([k.buffer(0.9) for k in kept if k.distance(line) < 1]))):  # two gardens share one hedge
             if part.length > 2.5:
                 kept.append(part)
     return kept
+
+
+def along_streets(place, rows, share):
+    """Hedges in front of the villas, 0.8 m from the street or the walk beside it, within the place; the drives, the paths, the houses and the hedges that stand there are cut out later."""
+    homes = [shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10) for b in rows if b["c"] == "detached"]
+    middles = shapely.centroid(homes)
+    paved = shapely.union_all([line.buffer(half) for _, _, line, half in place.streets] + [line.buffer(WALK / 2) for good, line in place.walks if good])
+    edge = paved.buffer(3).buffer(-2.2).simplify(0.2).boundary.intersection(place.area)
+    plots = shapely.get_parts(shapely.voronoi_polygons(shapely.MultiPoint(middles)))
+    plots = plots[shapely.STRtree(plots).nearest(middles)]  # in the order of the homes
+    return [shapely.line_merge(edge.intersection(plot).intersection(home.buffer(PLOT))) for home, middle, plot in zip(homes, middles, plots) if random.Random(f"{middle.x:.0f} hedge").random() < share]
 
 
 def asphalt(place, drives, solid):
@@ -365,15 +459,18 @@ def asphalt(place, drives, solid):
     paved, loose = [], []
     for park in place.parks:
         paved.append(park)
+    town = solid.buffer(TOWN) if place.asked.get("fine") else None  # there a path is a paved walk like the others
     wild = shapely.union(place.woods, place.water).buffer(1)
     for land in place.works:  # tarmac round the halls, not down to the river or into the wood
         halls = shapely.union_all([p for p in shapely.get_parts(solid) if land.intersects(p.centroid)])
         paved.append(land.intersection(halls.buffer(YARD + 6).buffer(-6)).difference(wild))
     for good, line in place.walks:
+        good = good or town is not None and line.intersection(town).length > 0.6 * line.length
         (paved if good else loose).append(line.intersection(near).buffer((WALK if good else TRAIL) / 2, cap_style="flat"))
     if place.asked.get("streets"):
         paved += [line.buffer(half, cap_style="round") for kind, _, line, half in place.streets] + [line.buffer(2.6, cap_style="flat") for line in place.aisles]
-    clean = lambda shape: shape.difference(shapely.union(drawn, solid.buffer(0.05))).simplify(0.1).buffer(-0.15, join_style="mitre").buffer(0.15, join_style="mitre")
+    thin = 0.45 if place.asked.get("fine") else 0.15  # half as wide as the strips that are left out, along the streets the game draws
+    clean = lambda shape: shape.difference(shapely.union(drawn, solid.buffer(0.05))).simplify(0.1).buffer(-thin, join_style="mitre").buffer(thin, join_style="mitre")
     tar = clean(shapely.union(shapely.union_all(paved).intersection(place.area), shapely.union_all(drives)))  # a drive may run on into the next place, to its street
     x0, y0, x1, y1 = place.area.buffer(REACH).bounds
     tiles = [shapely.box(x, y, x + TILE, y + TILE) for x in np.arange(x0, x1, TILE) for y in np.arange(y0, y1, TILE)]
@@ -453,15 +550,14 @@ def bays(place, solid):
         lines = [deep / 2] if deep < 2 * DEEP + 3 else [DEEP / 2 + 0.2, deep - DEEP / 2 - 0.2] if deep < 27 else [DEEP / 2 + 0.2, DEEP * 2.5 + 6, DEEP * 3.5 + 6, *([deep - DEEP / 2 - 0.2] if deep > 33 else [])]
         for off in lines:
             spots = [box[0] + a * ((i + 0.5) * BAY + (long % BAY) / 2) + b * off for i in range(int(long // BAY))]
-            good = [park.buffer(0.3).contains(place_ := shapely.Polygon([p + a * i * 1.2 + b * j * DEEP / 2 for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])) and not place_.intersects(solid) and place_.intersection(ways).area < 1.5 for p in spots]
+            good = [park.buffer(0.3).intersection(place.area).contains(place_ := shapely.Polygon([p + a * i * 1.2 + b * j * DEEP / 2 for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])) and not place_.intersects(solid) and place_.intersection(ways).area < 1.5 for p in spots]
             start = None
             for i, fine in enumerate([*good, False]):
                 if fine and start is None:
                     start = i
                 elif not fine and start is not None:
                     if i - start > 1:
-                        p, q = spots[start], spots[i - 1]
-                        out.append([round(float(v), 1) for v in (p[0], -p[1], q[0], -q[1])] + [i - start, round(math.degrees(math.atan2(b[1], b[0])), 1), random.Random(f"{p[0]:.0f}").choice((45, 55, 65))])
+                        out.append(cars(spots[start], spots[i - 1], i - start, b))
                     start = None
     return out
 
@@ -472,20 +568,20 @@ def main(raw, data, name):
     drives = [(shape, lot) for shape, lot in drives if shape.area > 1.5]  # not where the gate stands in the street
     outline = lambda b: shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10)
     solid = shapely.union_all([outline(b) for b in rows] + place.beyond)
+    behind = between_gardens(rows, solid.buffer(0.3))
     tar, yards, trails = asphalt(place, [shape for shape, lot in drives if lot >= LOOSE], solid)
     gravel = [shape.difference(tar) for shape, lot in drives if lot < LOOSE]
     laid = shapely.union_all([tar, *gravel, *trails])
     gravel += trails
     slabs, beside = [], neighbours(place)
     for shape, lot in paths:
-        rest = max(shapely.get_parts(shape.difference(laid).difference(beside)), key=lambda q: q.area, default=None)
-        if rest is None or rest.area < 0.8:
-            continue
-        laid = shapely.union(laid, rest)
-        if lot < LOOSE:
-            gravel.append(rest)
-        else:
-            slabs.append((SLABS[int(lot * 97) % len(SLABS)], rest))
+        rest = sorted((q for q in shapely.get_parts(shape.difference(laid).difference(beside)) if q.area >= 0.8), key=lambda q: -q.area)
+        for piece in rest if place.asked.get("fine") else rest[:1]:
+            laid = shapely.union(laid, piece)
+            if lot < LOOSE:
+                gravel.append(piece)
+            else:
+                slabs.append((SLABS[int(lot * 97) % len(SLABS)], piece))
     gravel = [p for shape in gravel for p in shapely.get_parts(shape) if p.geom_type == "Polygon" and p.area > 0.8]
     rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
     place.path.parent.mkdir(exist_ok=True)
@@ -493,19 +589,24 @@ def main(raw, data, name):
     short = lambda points: "[" + ",".join(f"[{x:.1f},{-y:.1f}]".replace(".0,", ",").replace(".0]", "]") for x, y in points) + "]"
     rings = lambda p: "[" + ",".join(short(r.coords[:-1]) for r in (p.exterior, *p.interiors)) + "]"
     courts, play = grounds(place, solid, laid, [p for p in (outline(b) for b in rows if b["c"] == "kindergarten") if not any(yard.contains(p.centroid) for _, yard in place.schools)])
-    lines, cars = hedges(place, rows, shapely.union_all([laid, beside, *[p for _, p in courts], *place.pitched]).buffer(0.7)), bays(place, solid)
+    clear = shapely.union_all([laid, beside, *[p for _, p in courts], *place.pitched]).buffer(0.7)
+    lines, parked = pieces(behind, clear), bays(place, solid)
+    if place.asked.get("hedges", 1):
+        lines = hedges(place, rows, clear) + lines
+    if share := place.asked.get("fronts"):
+        lines += pieces(along_streets(place, rows, share), shapely.union_all([clear, solid.buffer(0.5), shapely.MultiLineString(lines).buffer(1)]))
     fallen = felled(place, shapely.union_all([tar, *gravel, *[p for _, p in slabs]]).buffer(0.4))
     many = lambda items: "".join(f"  {item},\n" for item in items)
+    coloured = lambda items: many(f'["{c}",{short(p.exterior.coords[:-1])}]' for c, p in items)
     (HERE.parent / f"src/yards/far/{name}.js").write_text(
         f"// Drives, paths to the doors, car parks{', small streets' if place.asked.get('streets') else ''} and hedges, {place.asked.get('about', name)}: car parks, walks and streets as in OpenStreetMap, the rest made up between them and the houses.\n"
         f"// Written by pipeline/mapped_places.py from pipeline/mapped/{name}.json, not by hand. Which lists there are: src/yards/far.js.\n"
         f"export const BUILT = {json.dumps(place.asked['boxes'])};\nexport const HEDGED = BUILT;\n"
         f"export const YARDS = [\n{many(map(rings, yards))}];\nexport const GRAVEL = [\n{many(map(rings, gravel))}];\n"
-        f"export const PAVED = [\n{many(f'["{c}",{short(p.exterior.coords[:-1])}]' for c, p in slabs)}];\n"
-        f"export const COURTS = [\n{many(f'["{c}",{short(p.exterior.coords[:-1])}]' for c, p in courts)}];\nexport const PLAY = [\n{many(json.dumps(t) for t in play)}];\n"
-        f"export const ROWS = [\n{many(json.dumps(row) for row in cars)}];\nexport const HEDGES = [\n{many(short(h.coords) for h in lines)}];\nexport const FELLED = {json.dumps(fallen)};\n", encoding="utf-8")
+        f"export const PAVED = [\n{coloured(slabs)}];\nexport const COURTS = [\n{coloured(courts)}];\nexport const PLAY = [\n{many(map(json.dumps, play))}];\n"
+        f"export const ROWS = [\n{many(json.dumps(row) for row in parked)}];\nexport const HEDGES = [\n{many(short(h.coords) for h in lines)}];\nexport const FELLED = {json.dumps(fallen)};\n", encoding="utf-8")
     count = {c: sum(b["c"] == c for b in rows) for c in sorted({b["c"] for b in rows})}
-    print(f"{name}: {len(rows)} houses {count}, {len(drives)} drives, {len(slabs)} paths of slabs for {sum('doors' in b for b in rows)} doors, {len(lines)} hedges, {sum(row[4] for row in cars)} bays")
+    print(f"{name}: {len(rows)} houses {count}, {len(drives)} drives, {len(slabs)} paths of slabs for {sum('doors' in b for b in rows)} doors, {len(lines)} hedges, {sum(row[4] for row in parked)} bays")
 
 
 if __name__ == "__main__":
