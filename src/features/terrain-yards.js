@@ -27,7 +27,7 @@ const CLEAR = 7;        // m from the middle of a street or path that stays free
 const RAIL_CLEAR = 4.5; // m from the middle of a track
 
 // hx, hz: half width and half length; h: height. wall: solid for the camera, too.
-const KINDS = {
+export const KINDS = {
   container: { hx: 1.22, hz: 3.03, h: 2.59, large: true, wall: true },
   hut: { hx: 1.25, hz: 3.4, h: 2.75, large: true, wall: true },
   skip: { hx: 0.95, hz: 1.9, h: 1.35, large: true, wall: true, room: 300 },
