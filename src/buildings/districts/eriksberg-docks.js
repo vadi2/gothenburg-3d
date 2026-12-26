@@ -76,6 +76,16 @@ export const LOOKS = {
   squareTower: home(WHITE, { set: [6, 1.4, '#53585b'], balcony: stacks('#d9dcdb', 3, 12) }),
   riverPoint: point(6), riverPointSmall: point(1.6),
   yardShed: home(BROWN, { brick: 1, plain: 1, deck: SEDUM, cap: '#5a5552' }), // between the slabs, as high as the map has them
+  // The terrace by the dock's mouth: paving, a lawn in a pale rim, beds and hedges. Seen from above only, the walls are a guess.
+  dockGarden: home(BROWN, { brick: 1, blind: 1, gable: BROWN, shut: 1, plain: 1, cap: '#b9b4aa', deck: ['#aba294'], works: [
+    { at: [-3361.8, 1045.2, -3348.6, 1044.6, -3347.6, 1058.2, -3360.8, 1059.4], skin: 'pale', walls: 0.12 },
+    { at: [-3360.4, 1047.4, -3349.6, 1046.9, -3348.8, 1057.2, -3359.4, 1058], skin: 'lawn', walls: 0.18 },
+    { at: [-3360.5, 1045.5, -3349.7, 1045.2, -3349.6, 1046.5, -3360.4, 1046.9], skin: 'hedge', walls: 0.5 },
+    { at: [-3365.4, 1046.6, -3362, 1046.4, -3361.3, 1055.2, -3364.6, 1055.4], skin: 'hedge', walls: 0.4 },
+    { at: [-3361.2, 1059.9, -3352, 1058.9, -3351.8, 1060.1, -3361, 1061], skin: 'hedge', walls: 0.9 },
+    { at: [-3349.4, 1058.6, -3345.4, 1058.2, -3346.2, 1059.6, -3349.3, 1060.1], skin: 'hedge', walls: 0.7 },
+    { at: [-3348.4, 1042, -3347.5, 1042, -3346.6, 1056.6, -3347.4, 1056.6], skin: 'timber', walls: 0.35 },
+  ] }),
   yardPlain: home(['#d8d7d0', '#d2d2cc'], { plain: 1, deck: PALE_ROOF, cap: '#c9cbca' }),
   yardPoint: home('#7f6256', { brick: 1, plain: 1, deck: SEDUM, cap: '#dadbd8' }), // brown walls in the air photo of the report
   yardHouse: home('#c6c5be', { plain: 1, deck: SEDUM }), yardHouseGrey: home('#c6c5be', { plain: 1, deck: ['#a9acb0'] }),
@@ -92,7 +102,7 @@ const HOUSES = [
   [-3378, -910, 'dockEastRedHigh'], [-3375, -942, 'dockBridgeTower'], [-3379, -980, 'dockSlate'], [-3359, -978, 'dockSlateTower'], [-3368, -1014, 'dockOchre'], [-3375, -1049, 'dockRust'], [-3374, -1061, 'dockRust'],
   ...[[-3522, -876], [-3496, -1008], [-3487, -875], [-3516, -940], [-3516, -876], [-3406, -799], [-3372, -793], [-3398, -864], [-3365, -861], [-3393, -927],
     [-3358, -924], [-3384, -996], [-3350, -996], [-3276, -691], [-3256, -689], [-3257, -774]].map((p) => [...p, 'yardShed']),
-  [-3355, -1052, 'yardShed', 3.4, 1], [-3244, -846, 'yardPlain'], // the first is a terrace with a lawn on top
+  [-3355, -1052, 'dockGarden', 3.4, 1], [-3244, -846, 'yardPlain'],
   [-3538, -1034, 'hillTower'], [-3535, -1083, 'hillTower'], [-3529, -1134, 'hillTower'],
   [-3541, -1189, 'kajen'], [-3567, -1210, 'kajen'], [-3593, -1231, 'kajen'], [-3624, -1250, 'kajen'], [-3600, -1291, 'kajen'],
   [-3571, -1269, 'kajen'], [-3542, -1246, 'kajen'], [-3628, -1314, 'kajen'], [-3654, -1264, 'kajen'], [-3515, -1224, 'kajen'],
