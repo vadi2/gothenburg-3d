@@ -3,14 +3,18 @@ import { hash01 } from '../../core/geo.js';
 
 const GATES = ['#8f9698', '#b9bdbb', '#5b6f80', '#7b4038', '#c9cbc7'], FRAME = '#50565a';
 
-/** `look` with a front of `units` on the walls of 20 m and more that face one of `sides`: [east, north], and from which part of the wall on. No other doors: the wall's own gate would stand behind them. */
-export const units = (look, ...sides) => ({ ...look, shut: 1, art: sides.map(([east, north, from]) => ({ kind: 'units', to: [east, north], min: 20, from })) });
+/** `look` with a front of `units` on the walls of 20 m and more that face one of `sides`: [east, north], and the numbers of the firms to leave out, the first at the left end as seen from outside.
+ * The house gets no other door (`shut`): its own gate would stand behind them. */
+export const units = (look, ...sides) => ({ ...look, shut: 1, art: sides.map(([east, north, ...without]) => ({ kind: 'units', to: [east, north], min: 20, without })) });
+
+const EVERY = 12.5; // m, a firm
 
 export const WORKS = {
-  /** A long hall let out in parts of about `every` metres: for each firm a folding gate, some two, beside them its door under a small roof, and a low window, all below the row of windows that the wall has. */
-  units({ ux, uy, paint, flat, pane, box }, { every = 12.5, from = 0 }, { ax, ay, L, ground }) {
-    const n = Math.max(1, Math.round(L / every)), W = L / n, wide = 3.4, high = 3.2;
-    for (let i = Math.ceil(n * from); i < n; i++) {
+  /** A long hall let out in parts of about EVERY metres: for each firm a folding gate, some two, beside them its door under a small roof, and a low window, all below the row of windows that the wall has. */
+  units({ ux, uy, paint, flat, pane, box }, { without }, { ax, ay, L, ground }) {
+    const n = Math.max(1, Math.round(L / EVERY)), W = L / n, wide = 3.4, high = 3.2;
+    for (let i = 0; i < n; i++) {
+      if (without.includes(i)) continue;
       const pick = (k) => hash01(Math.round(ax + ux * i * W) * 7 + Math.round(ay + uy * i * W) * 13 + k * 101), leaf = GATES[Math.floor(pick(1) * GATES.length)];
       const at = (u) => i * W + u, foot = (u) => ground(at(u) / L) - 0.05, gates = pick(2) < 0.35 ? [0.7, 4.7] : [0.7];
       for (const u of gates) {

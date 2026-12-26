@@ -28,7 +28,7 @@ const { LOOKS, named } = nameLooks('grimmeredSouthWorks', [
   ...all(hall('#7a7e80'), [[-4016.4, 5311.1]]),
   ...all(hall('#7a7e80', { walls: RED }), [[-4191.6, 5194.5], [-4185.9, 5226.9]]),
   ...all(hall('#7a7e80', { hall: 2, walls: WHITE }), [[-4067.1, 5247.2]]),
-  ...all(units(hall('#6c7072', { pitch: 0.05 }), [-0.95, -0.31, 0.5]), [[-4131.6, 5094.9]]), // beside its lawn no gates
+  ...all(units(hall('#6c7072', { pitch: 0.05 }), [-0.95, -0.31, 0, 1, 2]), [[-4131.6, 5094.9]]), // beside its lawn no gates
   ...all(hall('#6c7072', { pitch: 0.05, walls: BLUE }), [[-4171.4, 5435.2]]),
   ...all(hall('#a4a8aa'), [[-4155.8, 5342.3], [-4155.5, 5310.3], [-4106.1, 5138.1]]),
   ...all(brown, [[-4110.5, 5268.6]]),

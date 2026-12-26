@@ -7,14 +7,14 @@ import { nameLooks, settleHouses } from './settle.js';
 const hall = (sheet, more) => ({ style: INDUSTRY, hall: 1, walls: ['#c6c9c6'], roof: 'gabled', pitch: 0.09, span: 24, sheet, ...more });
 const flat = { style: INDUSTRY, hall: 1, walls: ['#b9bcb9'], roof: 'flat' }; // in the colour that the layer 'roofs' has
 const DARK = hall('#585c5e'), GREY = hall('#8a8c8d'), BLUISH = hall('#6b7072');
-/** Which way the walls face before which the cars stand. */
+/** Which way the walls face before which the cars stand; the numbers behind them: firms left out, for a low annex stands before them. */
 const SOUTH = [0.37, -0.93], NORTH = [-0.37, 0.93];
 
 /** Middle of each, x east and z south in metres, and its look. */
 const { LOOKS, named } = nameLooks('grimmeredWorks', [
   [-4230.6, 4829.5, hall('#d3d7d5', { pitch: 0.05 })], [-4187.4, 4819.6, flat],
   [-4275.5, 4846.9, { style: LAMELLA, fresh: 1, walls: ['#d9d9d3'], roof: 'flat' }],
-  [-4398.8, 4856.3, units(hall('#cdd2cf'), SOUTH)], [-4361.4, 4894, units(GREY, NORTH, SOUTH)], [-4340.5, 4947, units(GREY, NORTH, SOUTH)], [-4319.6, 5000, units(DARK, NORTH, SOUTH)], [-4299.2, 5045.2, units(DARK, NORTH)],
+  [-4398.8, 4856.3, units(hall('#cdd2cf'), [...SOUTH, 2, 3, 4])], [-4361.4, 4894, units(GREY, NORTH, [...SOUTH, 10, 11])], [-4340.5, 4947, units(GREY, NORTH, SOUTH)], [-4319.6, 5000, units(DARK, [...NORTH, 9, 10, 11], SOUTH)], [-4299.2, 5045.2, units(DARK, NORTH)],
   [-4242.9, 4896.2, units(BLUISH, [-0.96, -0.27])], [-4208, 4869.2, BLUISH], [-4162.6, 4865.3, BLUISH], [-4223.9, 4943.6, units({ ...DARK, ridge: [0.38, 0.92] }, [0.96, 0.29])],
   [-4163.4, 5008.5, BLUISH], [-4184.4, 4996.8, flat], [-4202, 4997.5, BLUISH],
   ...[[-4432.9, 4883.2], [-4296.9, 4886.4], [-4159.2, 4903.9], [-4151.6, 4902.2], [-4150.1, 4920.9], [-4144, 4940.2], [-4358.8, 4998], [-4140.6, 4992.2], [-4411.9, 5008.6], [-4378.7, 5005.8]].map((at) => [...at, flat]),
