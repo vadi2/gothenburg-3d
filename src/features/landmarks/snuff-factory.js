@@ -184,6 +184,7 @@ function roofs(p, f) {
 
 function build(p, f) {
   const wall = (a, b, n, seed) => onWall(f, { a, b, n, len: Math.hypot(b[0] - a[0], b[1] - a[1]) }, 0, seed);
+  for (const [x, z, y] of [[0, 0, 9.3], [W, 0, 4.3], [W, Z1, 4.1]]) p.box(0.2, TOP - y, 0.2, TRIM, x, (TOP + y) / 2, z); // where the sheets of two walls meet
   east(f, wall); west(f, wall); north(p, f, wall); stair(p, f); canteen(p, f); yard(p, f, wall); roofs(p, f);
 }
 

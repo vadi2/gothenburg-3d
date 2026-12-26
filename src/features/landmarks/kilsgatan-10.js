@@ -53,7 +53,8 @@ function build(p, f) {
   const w = wall([X0, Z0], [X0, Z1], [-1, 0], 1001), cols = w.cols(7, 1.35, 0.35, L - 0.35), gate = (cols[3][0] + cols[3][1]) / 2;
   w.quad(FOOT, 0, gate - 1.15, -1.5, 1.05, 0.06); w.quad(FOOT, gate + 1.15, L, -1.5, 1.05, 0.06); w.ledge(FOOT, 0, L, 1.05, 0, 0.06);
   for (const i of [0, 1, 2, 4, 5, 6]) w.quad(UNLIT, cols[i][0] + 0.3, cols[i][1] - 0.3, 0.45, 0.8, 0.07);
-  w.grid(BRICK, 1.05, 4.55, cols.map((c, i) => (i === 3 ? [gate - 1.15, gate + 1.15] : c)), [ROWS[0]], (t0, t1, y0, y1, c) => { if (c !== 3) opening(w, t0, t1, y0, y1); });
+  w.quad(BRICK, 0, gate - 1.15, 1.05, ROWS[0][0]); w.quad(BRICK, gate + 1.15, L, 1.05, ROWS[0][0]); // on both sides of the door
+  w.grid(BRICK, ROWS[0][0], 4.55, cols.map((c, i) => (i === 3 ? [gate - 1.15, gate + 1.15] : c)), [ROWS[0]], (t0, t1, y0, y1, c) => { if (c !== 3) opening(w, t0, t1, y0, y1); });
   w.pane(gate - 1.15, gate + 1.15, 0.05, ROWS[0][1], { depth: 0.35, reveal: BRICK, n: 3, rails: [2.35], frame: DOOR, bar: 0.12, shop: true }); w.quad(ARCH, gate - 1.35, gate + 1.35, ROWS[0][1], ROWS[0][1] + 0.35, 0.05);
   w.grid(BRICK, 4.55, EAVES, cols, ROWS.slice(1), (t0, t1, y0, y1) => opening(w, t0, t1, y0, y1));
   w.box(ARCH, 0, L, 4.75, 5.1, 0, 0.1); w.box(ARCH, 0, L, 11.55, 11.7, 0, 0.08); w.box(ARCH, 0, L, 11.98, 12.2, 0, 0.16); w.box(ARCH, 0, L, 12.2, EAVES, 0, 0.26);
