@@ -344,6 +344,9 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 // T58
 // T59
 // T60
+import * as jarnbrottNorth from './jarnbrott-north.js';
+import * as frolundaTorgEast from './frolunda-torg-east.js';
+import * as jarnbrottVillas from './jarnbrott-villas.js';
 // T61
 // T62
 // T63
@@ -426,6 +429,9 @@ const DISTRICTS = [
   // T58
   // T59
   // T60
+  jarnbrottNorth,
+  frolundaTorgEast,
+  jarnbrottVillas,
   // T61
   // T62
   // T63
