@@ -7,13 +7,14 @@ import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import beyond_edge as edge
-import far_houses
+import far_houses, far_layers
 
 HALF_LANE, LONGEST = 2.6, 25  # m
 raw, area = pathlib.Path((sys.argv[1:] or ["data-raw"])[0]), far_houses.AREAS["tuverows"]
 far_houses.DRIVEN = {"residential"}  # not the drives themselves, which the map has as service roads
 lanes = shapely.union_all(far_houses.lanes(raw / "streets-tuverows.parquet", area)).buffer(HALF_LANE)
 yards = []
+far_layers.main()
 for b in json.loads(pathlib.Path("public/data/far-houses.json").read_text())["buildings"]:
     home = edge.outline(b)
     if b.get("c") != "garage" or not shapely.box(*area).contains(home.centroid):

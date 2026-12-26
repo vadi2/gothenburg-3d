@@ -29,10 +29,14 @@ import { TORPA_SCHOOL } from './torpa-school.js';
 import { ANAS } from './anas-art.js';
 import { BANERS } from './banersgatan-art.js';
 import { JAKOBSDAL } from './jakobsdal-art.js';
+import { JATTESTEN } from './jattesten-art.js';
 import { GARDA } from './garda-art.js';
+import { OLSKROKEN } from './olskroken-art.js';
 import { SVANGATAN } from './svangatan-art.js';
+import { RENEN } from './renen-art.js';
 import { GULDHEDEN } from './guldheden-art.js';
 import { BIFROST } from './bifrost-art.js';
+import { WORKS } from './grimmered-works-art.js';
 import { RYA } from './rya-art.js';
 import { GODHEM } from './godhems-art.js';
 import { BORGEN } from './borgen-art.js';
@@ -100,7 +104,8 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
 const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#29417a'], ['#e9e6ee', '#cfcbe0', '#8a7fb0'], ['#9a5fae', '#c08fd0', '#5f3578']], LEAF = ['#4a6b4f', '#34563f', '#6d8a5c'];
 
 const KINDS = {
-  ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE, ...SKANE, ...TOLTORP_SCHOOL, ...BOSGARDEN, ...LORENS, ...STURE, ...HAMNKANAL, ...KRON, ...FAIR, ...BRUNNSPARKEN, ...SODRA, ...KUNGSHOJD, ...TORPA_SCHOOL, ...BIFROST, ...GULDHEDEN, ...RYA,
+  ...JATTESTEN,
+  ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE, ...SKANE, ...TOLTORP_SCHOOL, ...BOSGARDEN, ...LORENS, ...STURE, ...HAMNKANAL, ...KRON, ...FAIR, ...BRUNNSPARKEN, ...SODRA, ...KUNGSHOJD, ...TORPA_SCHOOL, ...BIFROST, ...WORKS, ...GULDHEDEN, ...RYA,
   /** The whole wall in plaster, and from 2 m up a round field full of flowers. */
   flowers({ paint, plaster, quad, flat }, { wall, seed }, { L, eaves }) {
     const y0 = 2, y1 = eaves - 0.35, cy = (y0 + y1) / 2, ry = (y1 - y0) / 2, cx = L / 2, rx = Math.min(L / 2 - 0.4, ry * 1.25), H = (k) => hash01(seed * 97 + k);
@@ -115,7 +120,7 @@ const KINDS = {
       paint(c); const r = R * 0.2; quad([[u - r, y], [u, y - r], [u + r, y], [u, y + r]], out + 0.0012);
     }
   },
-  ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...SVANGATAN, ...BANERS, ...GARDA, ...GODHEM, ...BORGEN, ...MAJNABBE, ...JAKOBSDAL,
+  ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...SVANGATAN, ...RENEN, ...BANERS, ...GARDA, ...OLSKROKEN, ...GODHEM, ...BORGEN, ...MAJNABBE, ...JAKOBSDAL,
   /** Straight flight of steel up along the wall to a door on the first floor. */
   stair({ paint, flat, quad, box }, { hex }, { L, eaves, floors }) {
     const top = eaves / floors, n = Math.round(top / 0.18), run = Math.min(L - 1.7, n * 0.25), a = 0.2, b = a + run, W = 1.05;
@@ -195,7 +200,7 @@ const KINDS = {
     paint('#3b414d'); box(0, L, eaves / floors - 0.18, eaves / floors + 0.18, 0.1);
     paint(hex); for (let i = 0; i <= n; i++) { const u = Math.min(L - 0.05, Math.max(0.05, (L * i) / n)); box(u - 0.035, u + 0.035, 0.05, top, 0.32, 0.08); }
   },
-  /** Every floor above the shops anew: a wall (`wall2` from the part `split` of its length on) with windows of one size, one every `every` metres or two `pair` apart, `bars` panes wide; `band`: [height, colour] of a strip under the eaves, the floors then share what is left; `brick`: laid in brick, `sheet`: of smooth sheet, `marble`: faced with slabs of it, else plaster; `only`: [from, to] of the floors, the ground floor is 0; `panel`: colour of a field under each window; `awning`: of a blind before it; `bands`: colour of thin courses of brick in every floor. */
+  /** Every floor above the shops anew: a wall (`wall2` from the part `split` of its length on) with windows of one size, one every `every` metres or two `pair` apart, `bars` panes wide; `band`: [height, colour] of a strip under the eaves, the floors then share what is left; `brick`: laid in brick, `sheet`: of smooth sheet, `marble`: faced with slabs of it, else plaster; `only`: [from, to] of the floors, the ground floor is 0; `panel`: colour of a field under each window; `awning`: of a blind before it; `bands`: colour of thin courses of brick in every floor; `clear`: with a flat `glass`, one window in so many (2 or more) is a real pane, shifted by one from bay to bay and floor to floor; `post`: only with `pair`: colour of a post between the two of each pair and of a belt at every floor. */
   grid({ t, at, paint, brick, plaster, marble, flat, pane, box, nx, ny }, a, { L, eaves, floors }) {
     const top = eaves - (a.band?.[0] ?? 0), fh = top / floors, n = Math.max(1, Math.round(L / a.every)), bw = L / n, cut = a.wall2 ? Math.round(n * a.split) * bw : L, f = 0.09;
     const lay = a.brick ? brick : a.sheet ? paint : a.marble ? marble : plaster, [k0, k1] = a.only ?? [1, floors], low = k0 * fh, high = k1 === floors ? eaves : k1 * fh;
@@ -208,10 +213,15 @@ const KINDS = {
       const u0 = (i + 0.5) * bw + d - a.w / 2, u1 = u0 + a.w, y0 = k * fh + (fh - a.h) * 0.45, y1 = y0 + a.h;
       if (u0 < 0.1 || u1 > L - 0.1) continue;
       paint(a.frame); flat(u0 - f, u1 + f, y0 - f, y1 + f, 0.05);
-      if (a.glass) { paint(a.glass); flat(u0, u1, y0, y1, 0.07); } else pane(u0, u1, y0, y1, 0.07);
+      if (a.glass && !(a.clear && (i + k + (d > 0 ? 1 : 0)) % a.clear === 0)) { paint(a.glass); flat(u0, u1, y0, y1, 0.07); } else pane(u0, u1, y0, y1, 0.07);
       if (a.bars) { paint(a.frame); for (let q = 1; q < a.bars; q++) { const u = u0 + (a.w * q) / a.bars; flat(u - 0.035, u + 0.035, y0, y1, 0.09); } }
       if (a.panel) { paint(a.panel); flat(u0, u1, y0, y0 + 0.55, 0.11); }
       if (a.awning) { paint(a.awning); for (const s of [1, -1]) { t.setNormal(nx * 0.6 * s, 0.8 * s, -ny * 0.6 * s); const p = [[u0, y1 - 0.45, 0.75], [u1, y1 - 0.45, 0.75], [u1, y1, 0.1], [u0, y1, 0.1]]; for (const [u, y, o] of s > 0 ? p : p.reverse()) at(u, y, o - (s < 0 ? 0.01 : 0)); t.quad(); } }
+    }
+    if (a.post) { // stone posts between the two windows of a pair, belts at every floor
+      paint(a.post);
+      for (let i = 0; i < n; i++) { const u = (i + 0.5) * bw; box(u - 0.4, u + 0.4, low, high, 0.3); }
+      for (let k = k0; k <= k1; k++) box(0, L, k * fh - 0.45, Math.min(eaves, k * fh + 0.45), 0.12);
     }
     if (a.band) { paint(a.band[1]); box(0, L, top, eaves, 0.1); }
     const c = a.canopy;

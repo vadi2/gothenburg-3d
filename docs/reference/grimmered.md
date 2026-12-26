@@ -151,6 +151,8 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
   forecourt of the house at -4465, 2860 are traced off the photo.
 - **The works and the homes beside them** (row 70-12; `pipeline/grimmered-works.json`, `districts/grimmered-works.js` and `districts/grimmered-corner.js`), x -4480 to -4000, z 4690 to 5080: 100 roofs, made in the same way. Two of the
   works are cut into their wings along the seams in the photo. How steep the low roofs of the halls are, their walls, windows and gates are a guess. The yards, the lanes between the homes and the preschool's yard are traced off the photo.
+- **Their fronts** (`districts/grimmered-works-art.js`, T70, 26 December): the photo shows cars, porches and lorries along the long halls (not north of the first and south of the last), and on one side of eight others. There each firm, every 12.5 m, has a folding gate or two, a door and a low
+  window. No picture shows the walls: how many, their size and their colours are a guess. **Cars** stand along the long halls in the rows and as full as in the photo, 3 to 12 m from the wall.
 - **Their cars, and those between the garages at x -4370 to -4330, z 3995 to 4050** (`src/features/grimmered-yard-cars.js`, T70, 26 December): rows, places and how full they are off the photo of 2025. The bays have no lines. In the inner yard of the grey works they stand in rows of about the right angle, in the photo a little less tidily.
 - **The works south of those, to the roundabout** (T70, 25 December; `pipeline/grimmered-south-works.json` and `grimmered-far-south.json`, `districts/grimmered-south-works.js`), x -4330 to -4000, z 5030 to 5480: 56 roofs. Outlines are the
   survey's, and eaves too but for three sheds; four more roofs are traced off the photo of 2025. The heights of those seven are a guess. The photo leans to the north, so it shows the northern walls: dark red, pale blue, white with bands of windows, dark grey. The other walls and all gates are a guess.
@@ -250,4 +252,10 @@ Sweden's first purpose-built mosque, 1976, enlarged to its present size in 2001 
 
 - **Seen in five photos, 2017 to 2025,** which lean different ways: the gables and the walls between the homes of the tiled rows are white, and so is the villa at (-4379, 4692). The villas and the long house otherwise show no wall.
 - The lanes round both greens are reddish brown, the drives to the garages grey. Between the sheds and the homes south of the western green the ground is paved, and so is their sunny side.
+- Each terraced home has a shed of about 20 m² between itself and the lane, two under one roof where the homes stand back. White garden walls run from the sheds to the homes; the city's survey calls most of them fences.
 - **A guess:** what the walls are made of, and the colours of the sheds. No written source was found for who built it and when; the city museum's volume on the modern city was not read for it.
+
+## The allotments in the wood, x -4320 to -4000, z 2540 to 2770 (T70, 26 December)
+
+- About a hundred cottages and sheds, most under flat or nearly flat roofs of felt and sheet (photo of 2025). They stand under tall trees; the cars stand at the end of the lane, at (-4060, 2590).
+- **A guess:** boards for the walls, and their colours. A hut of 16 m² or more is taken for a cottage, a smaller one for a shed.

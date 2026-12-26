@@ -8,6 +8,8 @@ import { drape } from '../core/drape.js';
 import { cutHoles } from '../core/trenches.js';
 import { streetIndex } from '../features/street-index.js';
 import { inYard } from '../features/shops/yard-cafes.js';
+import { WORKS as TUVE_WORKS } from '../yards/tuve-works-yard.js';
+import { WORKS as TUVEVAGEN_WORKS } from '../yards/tuvevagen-works-yard.js';
 import { barsOf, doorways } from '../features/elbow-room.js';
 import { PART } from './models.js';
 import { besideQuay } from './quay-row.js';
@@ -16,7 +18,7 @@ import { onSkanstorget } from './skanstorget.js';
 import { kerbParking } from './kerb-parking.js';
 import { carParks, GROUND_LIFT, HARD_LIFT } from './car-park-ground.js';
 import { carParkFill, fillKey } from './car-park-fill.js';
-import { boxes, crate, createParkedFar, farReach, HAND_OVER } from './parked-far.js';
+import { boxes, coach, crate, createParkedFar, farReach, HAND_OVER, plainShape } from './parked-far.js';
 import { groundY } from '../core/street-height.js';
 
 const BAY = 2.5, DEEP = 5, FRONT = 3;   // m: a bay, and from the middle of the aisle to where it begins
@@ -25,7 +27,7 @@ const LIFT = 0.08, TILE = 400;           // m: asphalt of the bays above the gro
 const PAINT_REACH = 130;                // m from the camera
 const ROOM = 260, ROOM_NEAR = 16, ROOM_PAINT = 1400; // at a time: cars of a type, those with an interior, painted lines
 const NEAR = { standard: 10, cinematic: 45 }, PLAIN = { standard: 45, cinematic: 120 };
-const TINY = { standard: 110, cinematic: 230 }, ROOM_TINY = 1500, ROOM_CRATES = 100; // from here on all are drawn with one shape of some 60 triangles, without a shadow, and from HAND_OVER on by parked-far.js
+const TINY = { standard: 110, cinematic: 230 }, ROOM_TINY = 1500, ROOM_CRATES = 100, ROOM_COACHES = 150; // from here on all are drawn with one of three plain shapes, without a shadow, and from HAND_OVER on by parked-far.js
 const PEOPLE = new Set([PART.SKIN, PART.HAIR, PART.SHIRT]);
 const PITCH = 5.9, STRIP = 2.05;        // m along the kerb per car, and of the street's width that they take
 const ONE_WAY = 2.6;                    // m: half the width of the narrowest street with parked cars, one-way with one lane
@@ -38,6 +40,8 @@ const STRIP_MOST = 5;                    // m: no wider than this, what lies bet
 // Car parks that are asphalt from edge to edge, where the map has lawn between the lanes. World metres.
 const OPEN = [[[1334, 720], [1352, 716], [1353, 700], [1378, 703], [1440, 694.5], [1453, 693], [1456, 711], [1477, 708], [1479, 742], [1457, 745], [1455, 757], [1354, 772], [1320, 768], [1320, 760], [1334, 748]]]; // Valhallagatan, south of Valhalla IP
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']), PATH_HALF = 1.3;
+
+const TRACED = [...TUVE_WORKS, ...TUVEVAGEN_WORKS]; // yards where slatta-damm-yard.js sets out the cars that a photo shows
 
 /** What chance starts from in the street or aisle xz: its place and which way it sets off, not its number, or one more anywhere would change the cars in all that come after it. */
 const placeSeed = (h, xz) => (Math.imul(h, 31) + Math.round(xz[0]) * 8191 + Math.round(xz[1]) + Math.round(xz[2]) * 131 + Math.round(xz[3]) * 524287) >>> 0;
@@ -98,7 +102,7 @@ function* plan(ctx, segments, landuse, pick, filled) {
       if (Math.abs(dx * nx + dz * nz) < reach[0] && Math.abs(dx * nz - dz * nx) < reach[1]
         && Math.abs(dx * o.nx + dz * o.nz) < reach[0] && Math.abs(dx * o.nz - dz * o.nx) < reach[1]) return false;
     }
-    if (inYard(cx, cz) || onSkanstorget(cx, cz) || onKungstorget(cx, cz) || !clearOfDocks(x, z, nx, nz) || ctx.farPaved?.(cx, cz)) return false; // people sit there; far-yards.js brings the bays of its own yards, traced by hand
+    if (inYard(cx, cz) || onSkanstorget(cx, cz) || onKungstorget(cx, cz) || !clearOfDocks(x, z, nx, nz) || ctx.farPaved?.(cx, cz) || TRACED.some((r) => pointInRing(cx, cz, r))) return false; // people sit there; far-yards.js brings the bays of its own yards, traced by hand
     const beside = new Set([-6, 6].flatMap((e) => [-6, 6].flatMap((f) => streets.around(cx + e, cz + f))));
     for (const u of [0.05, DEEP / 2, DEEP - 0.1]) for (const w of [-1, 0, 1]) {
       const px = x + nx * u - nz * w * BAY / 2, pz = z + nz * u + nx * w * BAY / 2;
@@ -505,7 +509,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       yield;
     }
     const { material, renderOrder } = models([...types][0]).plain[0], plainest = (name, made, room) => empty({ name, geometry: block(THREE, made), material, castShadow: false, renderOrder }, room);
-    blocks = [plainest('traffic-blocks', car(), ROOM_TINY), plainest('traffic-crates', crate(), ROOM_CRATES)]; // the second: of what is as high as a lorry
+    blocks = [plainest('traffic-blocks', car(), ROOM_TINY), plainest('traffic-crates', crate(), ROOM_CRATES), plainest('traffic-coaches', coach(), ROOM_COACHES)]; // the second of what is as high as a lorry, the third of buses
   }
 
   return {
@@ -541,8 +545,8 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
         if (away >= HAND_OVER || (away > 45 && dx * lx + dz * lz < half * away)) continue; // behind the camera only shadows matter
         const s = sets.get(c.type);
         if (away > tiny) {
-          const m = blocks[c.type.spec.tall ? 1 : 0];
-          if (m.count === (c.type.spec.tall ? ROOM_CRATES : ROOM_TINY)) continue;
+          const m = blocks[plainShape(c.type.spec)];
+          if (m.count === m.instanceMatrix.count) continue; // full
           const i = m.count++, to = m.instanceMatrix.array;
           for (let k = 0; k < 16; k++) to[i * 16 + k] = matrices[c.at + k] * (k < 12 ? s.size[k >> 2] : 1);
           m.setColorAt(i, c.farPaint ?? c.paint);

@@ -264,7 +264,7 @@ jobs:
       - name: See whether the game itself changed
         id: scope
         run: |
-          if git diff --quiet "$BASE" HEAD -- src public index.html package.json package-lock.json vite.config.js; then
+          if git diff --quiet "$BASE" HEAD -- src public pipeline index.html package.json package-lock.json vite.config.js; then
             echo "same=true" >> "$GITHUB_OUTPUT"
             echo "The game itself did not change, so its load time was not compared." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
