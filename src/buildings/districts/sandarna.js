@@ -15,6 +15,8 @@ export const LOOKS = {
   // The map has its roof in the green of old copper.
   lundgren: { style: LAMELLA, walls: ['#b59c70'], brick: 1, roof: 'hipped', sheet: '#8ea699', plain: 1 },
   lindstrom: { style: LAMELLA, walls: ['#b8a077'], brick: 1, roof: 'hipped', tiles: 1, plain: 1 },
+  // The common house of the allotments south of Slottsskogsgatan: place, height and the flat roof of dark grey sheet as measured and on the aerial photo of 2025; walls, door and windows are assumed.
+  allotmentHall: { style: LAMELLA, walls: ['#cfc8b6'], roof: 'flat', sheet: '#69757a', cap: '#e4e4de', hall: 1, plain: 1, noPlant: 1 },
 };
 
 const THREE = 103; // dm
@@ -38,6 +40,7 @@ export function settle(buildings, chance) {
     ...all(SANDARNA, 'sandarna', 4), ...all(SVALEBO, 'svaleboRender', 3),
     [-2500, 3157, 'svaleboRender', THREE, 1], // the city's survey says 5.6 m; on the aerial photo it is as high as its neighbours
     ...all(LUNDGREN, 'lundgren', 3), ...all(LINDSTROM, 'lindstrom', 3),
+    [-2217.8, 2394, 'allotmentHall', 32, 1],
   ], LOOKS);
   for (const b of buildings) if (b.look === 'svaleboRender' && (chance(b) * 389) % 1 < 0.33) b.look = 'svaleboBrick';
   return found;
