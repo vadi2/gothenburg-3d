@@ -2,7 +2,7 @@
 
 Usage: python3 -I pipeline/works_ground.py RAW_DIR DATA_DIR PLACE [look.jpg]     (needs numpy, scipy, pillow, shapely, and what western_villas.py needs; some 10 seconds)
 Source: Ortofoto 2025 by Göteborgs Stad, CC0, in the tiles that western_villas.py keeps in RAW_DIR. Run that and far_houses.py first: no asphalt lies in a house, no car stands in one.
-For a place of pipeline/far/ (see western_villas.py). Its .json may say under "ground" what the colours cannot: {"in": [boxes where to read, if not all of them], "bare": [rings that are not asphalt, whatever they
+For a place of pipeline/far/ (see western_villas.py). pipeline/works/<place>.json says what the colours cannot: {"rest": [class, words], what every house of 45 m2 and more is there that "seen" does not name (western_villas.py reads it), "in": [boxes where to read, if not all of them], "bare": [rings that are not asphalt, whatever they
 look like], "lines": [streets and drives that are too narrow for the colours: how wide, then x, z of each point], "rows": [rows of parked cars: x, z of the middle of the first and of the last one, how many of 100 bays are taken, and the way they point if it is not square to the row, degrees from east to north]}, m east and south. Writes src/yards/far/<place>-ground.js, which far-yards.js finds by itself; what is traced by eye goes into src/yards/far/<place>.js. Never write into the first by hand.
 Asphalt is what is neither green nor brown when the photo is blurred to the size of a car. The shade of houses is left out, for its blue light says nothing: the ground there is taken from what lies beside it.
 The rows are cut where a bay would reach into a house, a street or a bed; those that lose much are named: look why.
@@ -87,7 +87,8 @@ def lanes(data):
 
 def main(raw, data, name, look=None):
     place = json.loads((PLACES / f"{name}.json").read_text())
-    said = place.get("ground", {})
+    works = PLACES.parent / "works" / f"{name}.json"
+    said = json.loads(works.read_text()) if works.exists() else {}
     photo = Photo(raw / "west", place.get("year", YEAR))
     houses = [shapely.make_valid(shapely.Polygon(np.array(b["r"][0]).reshape(-1, 2) / 10)) for f in ("far-houses", "buildings") for b in json.loads((data / f"{f}.json").read_text())["buildings"]]
     tree, streets = shapely.STRtree(houses), lanes(data)
