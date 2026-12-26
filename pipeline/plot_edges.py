@@ -133,7 +133,7 @@ LEFT_OUT = shapely.union_all([
     shapely.box(-2960, -1180, -2725, -1040),  # the quay with containers west of Masthugget: no garden fences
     shapely.box(2080, -2030, 2270, -1740),  # by Kallebäcksmotet, where the city blurs its aerial photo, and the works yard beside it: nothing is added there (docs/reference/skar.md)
     shapely.box(2594, -2534, 2633, -2490),  # a parking deck whose wall stands in src/features/kalleback-decks.js
-    shapely.Polygon([(-4700, -300), (-4700, -240), (-4625, -130), (-4590, -90), (-4590, 60), (-4500, 110), (-4500, -300)]),  # the motorway west of Biskopsgården: the game has its guard rails
+    shapely.Polygon([(-4700, -300), (-4700, -240), (-4625, -130), (-4590, -90), (-4590, 60), (-4500, 110), (-4500, -300)]),  # the motorway south of Biskopsgården: the game has its guard rails
     shapely.box(-3330, -1010, -3312, -957),  # the solid beams of the old slipway at Eriksberg
 ])
 # Works, tracks and Gullbergsmotet between the homes of Olskroken and Gamlestaden, with the edges of Brunnsbo and Torpa: no walls there, hedges only

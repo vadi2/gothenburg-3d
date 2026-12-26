@@ -58,3 +58,11 @@ A long curved house stands across the northern edge, (-4629,-1003): its boxes ar
 
 Guessed: which slabs of the horseshoe are red brick and which are white (inner and outer row here), the yellow brick of the bent slab at (-4607,-783) and of the houses of two homes, the colours of each single home on Erik Väderhatts gata,
 the balconies' side on the horseshoe, and every wall of the works in the south.
+
+### The ground between those houses
+
+- Parking: 1119 bays and ten car parks of the map (`pipeline/beyond_edge_parking.py data-raw public/data listed`, which leaves the rest of the city alone). On the photo of 2025 each row lies on a real one.
+- Asphalt: 28 yards traced off that photo, and two of gravel, the substation's and that of the machines on the lane west of the wood (`pipeline/biskopsgarden-yards.json`, read by `pipeline/asphalt_yards.py`).
+  The works are one area up to their fences; their pale, dusty yards at (-4840,-160) and (-4800,-130) are drawn as asphalt too.
+- Walls, fences and hedges: the city's survey, as "Biskopsgården, west of the outlines" in `pipeline/plot_edges.py`. Two long fences beside gardens are of wire there, which is a guess: the survey only says "fence".
+- The football pitch of green artificial turf at (-4701,-104) is not in the map; it was measured on the photo (`ADDED` in `pipeline/pitches.py`). The play court west of it, blue in a red border, has only its fence.
