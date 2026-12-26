@@ -129,6 +129,8 @@ export const TRAM_HEDGES = [
   ...hedge(1.7, [[3632, -2963], [3634.2, -2949]], 5), ...hedge(1.7, [[3655, -2978], [3658.8, -2959.5]], 5), ...hedge(1.7, [[3677, -2993], [3685, -2967.5]], 5), ...hedge(1.7, [[3606.2, -2948], [3607.5, -2942]], 5),
   // Low ones in arcs round the round place, and shrubs by the bays in the west
   ...hedge(0.9, arc(3621, -3070, 17, 128, 207, 5)), ...hedge(0.9, arc(3621, -3070, 12, 255, 358, 6)), ...hedge(0.8, [[3554.6, -3082], [3557.5, -3052], [3560.5, -3031]], 1, 'shrubs'),
+  // The strip between two rows of bays at Konstapelsgatan that stand nose to nose: without it one lands between the cars
+  ...hedge(0.8, [[3230.5, -2957], [3253, -2953.7]], 1, 'shrubs'),
   // Round the gardens of the new quarter
   ...hedge(1.1, [[3482.5, -2788.5], [3493.6, -2765.5]]), ...hedge(1.1, [[3682, -2900.5], [3690, -2901.5], [3699, -2901], [3707, -2907]]), ...hedge(1.1, [[3681, -2890], [3687, -2882], [3687.6, -2871]]),
 ];
