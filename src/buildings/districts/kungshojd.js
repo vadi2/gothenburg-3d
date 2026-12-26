@@ -14,10 +14,11 @@ const ORANGE = '#a8654a', PINK = '#a06a5c', RED = '#7a443f';
 // Tiles towards the street, sheet towards the yard, as `yard` gives it: [colour, x, z]. The ground floor is of the same brick, laid in bands.
 const brick = (floors, sheet, yard, more) => ({ style: LAMELLA, walls: [BRICK], brick: 1, plain: 1, seed: 24, hall: floors, roof: 'hipped', joined: [7.6, 0.62, 3], tiles: 1, tiled: 1, sheet, dormers: 0, sober: 2, grounded: 2, overlook: 1,
   ...(yard && { sheetBy: { col: yard[0], at: [[yard[1], yard[2]]] } }), foot: [3.3, BRICK, 1, 0, 1], ...more });
-const bands = (to, more) => ({ kind: 'laidBands', to, min: 2, hex: DARK, at: [0.7, 1.05, 1.4, 1.75, 2.1, 2.45, 2.8], belt: 2.97, ...more });
+const bands = (to, more) => ({ kind: 'laidBands', to, min: 2, hex: DARK, at: [0.7, 1.05, 1.4, 1.75, 2.1, 2.45, 2.8], belt: [2.97, 0.66], ...more });
 // Two upright panes set straight into the brick, without stone round them, as in the photo of 1928.
 const panes = (more) => ({ kind: 'grid', wall: BRICK, brick: 1, every: 3.4, w: 1.2, h: 1.65, bars: 2, frame: FRAME, ...more });
-const round = (to, hex, at, r = 0.85) => ({ kind: 'eyelids', to, min: 8, hex, r, at });
+const LOW = { belt: [2.9, 0.5] }; // six floors in the height of five
+const round = (to, hex, at, r = 0.85) => ({ kind: 'eyelids', to, min: 6, hex, r, at });
 const GLAZED = { kind: 'studio', to: N, min: 6, max: 8, hex: COPPER, every: 1.55, y0: 6.3, top: 0.5, belts: [9.6, 12.9, 16.2, 19.5, 22.5] };
 
 // Sheet in broad folds over brick of the years round 1909, without tiles.
@@ -32,21 +33,21 @@ const bays = (at) => at.flatMap((m) => [{ ...BAY, to: ARSENAL, min: 14, laid: 1,
 export const LOOKS = {
   kungsBend: brick(5, ORANGE, [COPPER, -553, 530], { art: [panes(), bands(S, { gap: [3.6, 6.8] }), bands(SW), round(SW, COPPER, [3, 8.6, 14.6]), round(S, COPPER, [3.4], 1),
     { kind: 'gateway', to: S, min: 5, hex: '#4c3a30', stone: BRICK, leaf: '#5d4636', m: 5.2, r: 1.15, y: 1.7 }] }),
-  kungsShell: brick(5, PINK, [COPPER, -544, 526], { art: [panes(), bands(S), round(S, COPPER, [2.4, 5.6, 8.8, 12, 15.2], 0.75), { kind: 'scallop', to: S, min: 12, hex: STONEY, m: 9, y: 3.5 }] }),
-  kungsMeander: brick(6, ORANGE, [RED, -523, 519], { art: [panes({ min: 5.5 }), bands(S), round(S, RED, [2.6, 5.8, 9, 12], 0.8), { kind: 'roundheads', to: S, max: 5, min: 3, frame: FRAME, dark: DARK }] }),
-  kungsBay: brick(6, ORANGE, null, { art: [panes(), bands(S), { kind: 'roundbay', to: S, min: 14, hex: '#7fa392', frame: FRAME, stone: '#7fa392', sheet: '#7fa392', m: 9.1, w: 3, out: 0.95, from: 1, upto: 5 },
-    ...[1, 2, 3, 4].map((k) => ({ kind: 'balcony', to: S, min: 14, hex: '#2b2d2e', k, w: 2.4, m: 15.2 }))] }),
+  kungsShell: brick(5, PINK, [COPPER, -544, 526], { art: [panes(), bands(S), round(S, COPPER, [2.4, 5.6, 8.8, 12, 15.2], 0.75), { kind: 'scallop', to: S, min: 12, hex: STONEY, y: 3.5 }] }),
+  kungsMeander: brick(6, ORANGE, [RED, -523, 519], { art: [panes({ min: 5.5 }), bands(S, LOW), round(S, RED, [2.6, 5.8, 9, 12], 0.8), { kind: 'roundheads', to: S, max: 5, min: 3, frame: FRAME, dark: DARK }] }),
+  kungsBay: brick(6, ORANGE, null, { art: [panes(), bands(S, LOW), { kind: 'roundbay', to: S, min: 14, hex: '#7fa392', frame: FRAME, stone: '#7fa392', sheet: '#7fa392', m: 9.1, w: 3, out: 0.95, from: 1, upto: 5 },
+    ...[1, 2, 3, 4].map((k) => ({ kind: 'balcony', to: S, min: 14, hex: '#2b2d2e', k, w: 2.4, m: 16.4 }))] }),
   kungsUpper: brick(8, PINK, null, { seed: 101, foot: [3.3, BRICK, 1, 0, 1], art: [panes()] }),
   kungsStudio: brick(8, ORANGE, null, { roof: 'gabled', ridge: [0.26, -0.96], joined: undefined, tiles: 0, art: [...[S, [0.96, 0.28], [-0.96, -0.28]].map((to) => panes({ to })), GLAZED] }),
   // The house on the street: pale plaster, a restaurant behind arches, and its flat roof as a terrace.
   kungsTerrace: { style: STONE, walls: ['#d9cfb9'], plain: 1, seed: 101, hall: 4, roof: 'flat', cap: '#cfc7b4', board: 0.9, deck: ['#8d8a84'], noPlant: 1, sober: 2, grounded: 2,
-    art: [N, [-0.63, 0.77]].map((to) => ({ kind: 'stonearches', to, min: 5, wall: '#d9cfb9', dark: '#bdb39d', frame: '#4a3f36', every: 3.1 })) },
+    art: [{ kind: 'stonearches', to: [-0.45, 0.89], min: 5, wall: '#d9cfb9', dark: '#bdb39d', frame: '#4a3f36', every: 3.1 }] },
   kungsRenaissance: { style: STONE, walls: ['#cfc0a2'], plain: 1, seed: 101, hall: 4, roof: 'hipped', joined: [7, 0.4, 3], sheet: '#7c6a62', dormers: 0, streetFoot: 2, foot: [4, '#bcae93', 0, 0, 1], grounded: 2, clad: { col: '#c0ab82', brick: 1, faces: [{ to: [0.28, -0.96] }, { to: [0.96, 0.28] }] } },
-  kungsStairs: { style: STONE, walls: ['#c9bda4'], plain: 1, seed: 85, hall: 4, roof: 'hipped', joined: [7.4, 0.62, 3], tiles: 1, tiled: 1, sheet: ORANGE, dormers: 0, streetFoot: 2, grounded: 2, art: [{ kind: 'lucarnes', to: N, min: 14, max: 21, hex: '#9a4a44', every: 5, w: 2.2, h: 1.4, back: 0.7, y: 0.4, deep: 3 }] },
+  kungsStairs: { style: STONE, walls: ['#c9bda4'], plain: 1, seed: 85, hall: 4, roof: 'hipped', joined: [7.4, 0.62, 3], tiles: 1, tiled: 1, sheet: ORANGE, dormers: 0, streetFoot: 2, grounded: 2, art: [{ kind: 'lucarnes', to: N, min: 14, max: 21, hex: '#9a4a44', every: 9, w: 2.2, h: 1.4, back: 0.7, y: 0.4, deep: 3 }] },
 
   // Arsenalsgatan from the west: towers with battlements at both ends, a bay with a balcony on each side over every gateway between.
-  arsenalWest: tin(YELLOW, 6, { foot: [4, '#b39355', 1, 0, 1], art: [merlons([[-534, -603, 6], [-515, -607, 5]])] }),
-  arsenalSix: tin(YELLOW, 6, { foot: [4, '#b39355', 1, 0, 1], art: bays([15.5]) }),
+  arsenalWest: tin(YELLOW, 6, { foot: [4, '#b39355', 1, 0, 1], art: [merlons([[-534, -603, 6], [-508.5, -607, 3]])] }),
+  arsenalSix: tin(YELLOW, 6, { foot: [4, '#b39355', 1, 0, 1], art: bays([8.96]) }),
   arsenalTwo: tin(YELLOW, 6, { foot: [4, '#b39355', 1, 0, 1], art: bays([8, 24.6]) }),
   arsenalTwelve: tin(YELLOW, 6, { foot: [4, '#b39355', 1, 0, 1], art: bays([8.6]) }),
   arsenalYard: tin(YELLOW, 6),

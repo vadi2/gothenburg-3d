@@ -12,11 +12,11 @@ The hill is the point of this block: Hvitfeldtsgatan lies at 21 m, the yard at a
 | House | Where | Known | Guessed |
 |---|---|---|---|
 | Hvitfeldtsgatan 2A, 1926-27, S. Brantzell | -562,540 | red-brown brick, 5 floors, ground floor laid in bands, gateway by the joint to 2B (photo), slightly projecting middle with stone round its windows, orange tiles, round-headed copper dormers, pale green sheet towards the yard | the projecting middle is not built |
-| Hvitfeldtsgatan 2B, 1926-27, S. Brantzell | -540,540 | the same brick; ground floor and four more; the door in the middle under a scallop of plaster; five round copper dormers (attic of 1997) | the number of windows across: five on the photo |
+| Hvitfeldtsgatan 2B, 1926-27, S. Brantzell | -540,540 | the same brick; ground floor and four more; the door in the middle under a scallop of plaster; five round copper dormers (attic of 1997) | the door stands two windows further west in the game than in the photo; the game picks its place |
 | Hvitfeldtsgatan 4, 1928, N. Olsson | -522,533 | six floors in the same height; one narrow bay in line with 2B, with round-headed windows one over the other and meanders of brick under them; the rest stands 2 m back; four round dormers, dark red roof to the yard | |
 | Hvitfeldtsgatan 6, 1928, N. Olsson | -503,528 | six floors; a bay window clad in copper over four floors; half-round iron balconies; orange tiles, hipped at the corner | where the bay and the balconies sit |
 | Kungsgatan 5, 1928, N. Olsson: upper house | -560,520 | red-brown brick with dressed corners, eaves 25 m above the yard; its wing to the north has a front of glass and copper from the terrace up to a temple gable | how the glass is divided |
-| Kungsgatan 5: lower house | -573,514 | pale plaster, its flat roof (20.4 m) is the terrace of the upper house; a restaurant behind arches to the north | four floors: height divided by a usual storey |
+| Kungsgatan 5: lower house | -573,514 | pale plaster, its flat roof (20.4 m) is the terrace of the upper house; a restaurant behind arches to the north | four floors: the register writes 6, attic and 5 for the two parts together; five would leave 2.6 m a floor here |
 | Kungsgatan 7A, 1881 | -535,491 | plaster in the renaissance manner, dressed stone below, moulded window surrounds, brick to the yard, sheet roof, 4 floors | the colour of the plaster |
 | Corner of Kungsgatan and Luntantugatan | -510,492 | orange tiles, two wide red dormers to Kungsgatan, eaves 0.6 m lower than 7A | walls and floors: not in the register |
 
@@ -31,7 +31,7 @@ Several builders put brick houses here in 1904 to 1913 after a sketch by E. Thor
 | House | Where | Known | Guessed |
 |---|---|---|---|
 | Arsenalsgatan 4, 1909, A. Bjerke | -527,602 | yellow brick with red joints, 6 floors, two corner towers with battlements, sheet roof | the large balconies on cast-iron columns are not built; how high the towers rise |
-| Arsenalsgatan 6 (G. Elliot, 1909), 8 (E. Thorburn, 1909), 10 (L. P. Andersson, 1911), 12 (H. Hedlund, 1911) | -495,601; -475,602; -443,603 | the same brick, 6 floors; one bay over four floors above each gateway, with a balcony on either side | the bays sit where the aerial photo shows them, within a metre; nos 8 and 10 are one outline |
+| Arsenalsgatan 6 (G. Elliot, 1909), 8 (E. Thorburn, 1909), 10 (L. P. Andersson, 1911), 12 (H. Hedlund, 1911) | -495,601; -475,602; -443,603 | the same brick, 6 floors; one bay over four floors above each gateway, with a balcony on either side | the bays sit where the aerial photo shows them, no 6's in the middle as the register says; nos 8 and 10 are one outline |
 | Kungshöjdsgatan 11, 1906-07, E. Thorburn | -405,606 | the same, with two towers with battlements | as at Arsenalsgatan 4 |
 | Kungshöjdsgatan 9 (1904) and 7 (1909), O. M. Holmén | -409,580; -409,563 | brick in red and yellow, only red on the raised ground floor, 4 floors and a mansard with dormers | arched windows on the first floor are not built |
 | Hvitfeldtsgatan 11, 1904 | -410,538 | light smooth plaster with bands of a coarser one, 5 floors | its round corner bay under a dome is read off the aerial photo |
