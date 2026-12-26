@@ -44,6 +44,7 @@ import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
 import { footEdge, footLegs, isFootbridge } from '../bridges/footbridge.js';
 import { floorAt, inPool, poolStreet, shutAt } from '../bridges/own-floors.js';
 import { drawPiers, planPiers } from '../bridges/piers.js';
+import { HUT_RING, drawTankerJetty } from '../bridges/harbour-mouth.js';
 import { drawPontoons, planPontoons } from '../bridges/pontoons.js';
 import { drawPlankDecks, drawPlankEdge, planksAt } from '../bridges/plank-shore.js';
 import { BEAM_RING, KERB_ITEMS, bar, boulders, drawSlipway, drawStones, stonesAt } from '../bridges/slipway.js';
@@ -58,7 +59,7 @@ import { isLattice } from '../bridges/lattice-place.js';
 import { addKampe, drawKampe, isKampe, kampeBaluster } from '../bridges/kampe.js';
 import { addVasa, drawVasa, isVasa, stoneTop, vasaGeometries } from '../bridges/vasa.js';
 import { byShed } from '../landmarks/moat-boat.js';
-import { leans, HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, isJetty, openPlan, packPlan, onwards } from '../bridges/plan.js';
+import { leans, HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, isJetty, layWedges, openPlan, packPlan, onwards } from '../bridges/plan.js';
 import { endWalls, isSolid } from '../bridges/passages.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
@@ -85,6 +86,7 @@ export default {
     const overHole = overHoles(holes), holeAt = (x, z) => overHole(x, z) ?? slopeAt(ground, x, z);
     joinJetties(decks);
     tiltDecks(decks, ground, leans);
+    layWedges(decks, deckAt, ground);
     const poolStreets = new Set(segments.filter(poolStreet)); // the harbour pool has floors of its own
     for (const s of poolStreets) owned.add(s);
     for (const s of segments) if (isLisebergBridge(s)) owned.add(s); // landmarks/liseberg-bridge.js
@@ -175,6 +177,8 @@ export default {
     points.catenary_mast?.push(...masts.flatMap((p) => [Math.round(p.x * 10), Math.round(-p.z * 10)])); // catenary.js hangs the tram wires from them
     drawPlatforms(platforms, structure, posts, (x, z) => inWater(x, z) && !deckAt(x, z));
     drawPiers(piers, structure, piles, inWater, (x, z, self) => platforms.at(x, z, self) ?? deckAt(x, z)?.y ?? null);
+    const tankers = platforms.at(HUT_RING[0], HUT_RING[1]);
+    if (tankers !== null) { drawTankerJetty(structure, tankers, pileFoot(ground(HUT_RING[0], HUT_RING[1]))); ctx.addCollider(HUT_RING, 'building'); }
     const pontoons = planPontoons(outlines, shore, ground);
     drawPontoons(pontoons, structure, piles, ground);
     for (const g of list) {
@@ -1071,7 +1075,13 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       return !!n && !n.d.land && (!n.d.rail || (n.d.s.c === 'tram' && gap <= 1.5)) && !PATHS.has(n.d.s.c); // close to a tram as well: it mostly runs in the carriageway
     };
     const kerbL = kerbAt(1, q.gapL, q.l), kerbR = kerbAt(-1, q.gapR, q.r);
-    for (const [k, side] of [[kerbL, 1], [kerbR, -1]]) if (k) {
+    // The street beside it that has not reached its own bridge yet (layWedges in bridges/plan.js): asphalt at its height, up to the same kerb.
+    for (const [y, side, w] of [[q.wedgeL, 1, q.l], [q.wedgeR, -1, q.r]]) if (y) {
+      const [p, t] = [a, b].map((c, j) => ({ ...c, y: y[j], tilt: 0 }));
+      structure.wall(a, b, side * hw, -LEVEL - 0.3, 0, 'granite');
+      structure.strip(p, t, Math.max(side * hw, side * w), Math.min(side * hw, side * w), 0, 'asphalt');
+    }
+    for (const [k, side] of [[kerbL && !q.wedgeL, 1], [kerbR && !q.wedgeR, -1]]) if (k) {
       structure.wall(a, b, side * hw, -0.5, 0, 'granite');
       const w = side > 0 ? q.l : -q.r; // a wedge stays open where the two run apart: this lies below it
       structure.strip(a, b, Math.max(w, side * hw), Math.min(w, side * hw), -0.3, 'asphalt');
@@ -1103,7 +1113,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       const [r0, l0, r1, l1] = within(f, ...reach(q, hw, 0));
       if (l0 > r0 || l1 > r1) structure.slant(p, e, l0, r0, l1, r1, top, colour);
     } else {
-      const l = kerbL || footL || stepL ? hw : q.l, r = kerbR || footR || stepR ? hw : q.r, c = rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour;
+      const l = kerbL || q.wedgeL || footL || stepL ? hw : q.l, r = kerbR || q.wedgeR || footR || stepR ? hw : q.r, c = rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour;
       if (!major || (q.gapL === null && q.gapR === null)) structure.strip(a, b, l, -r, top, c);
       else {
         structure.strip(a, b, hw, -hw, top, c);

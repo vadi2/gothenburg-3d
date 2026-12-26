@@ -5,6 +5,8 @@ import { withStrips } from '../core/beyond-edge.js';
 import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
 import { inflate } from '../core/unpack.js';
 import { lowRings } from '../core/low-water.js';
+import { KARRALUND_GROUND } from '../yards/karralund-grounds.js';
+import { SLOTTSSKOGEN_GROUND } from '../yards/slottsskogen-ground.js';
 
 // Start the download with the other layers instead of waiting for our turn to build.
 const load = (name) => fetch(`${import.meta.env.BASE_URL}data/${name}.bin`).then((r) => {
@@ -165,11 +167,13 @@ function mapWoods(ctx) {
       g.setTransform(canvas.width / (x1 - x0), 0, 0, canvas.height / (z1 - z0), -x0 * canvas.width / (x1 - x0), -z0 * canvas.height / (z1 - z0));
       const fill = (rings) => {
         g.beginPath();
-        for (const r of rings) { for (let i = 0; i < r.length; i += 2) g.lineTo(r[i] / 10, -r[i + 1] / 10); g.closePath(); }
+        for (const r of rings) { g.moveTo(r[0] / 10, -r[1] / 10); for (let i = 2; i < r.length; i += 2) g.lineTo(r[i] / 10, -r[i + 1] / 10); g.closePath(); } // without moveTo a hole hangs on the ring before it by a wedge
         g.fill('evenodd');
       };
       g.fillStyle = '#f00';
       for (const w of [...trees.woods, ...trees.groves]) fill(w.r);
+      g.fillStyle = '#000';
+      for (const [, ring] of [...SLOTTSSKOGEN_GROUND, ...KARRALUND_GROUND]) fill([ring.flatMap(([x, z]) => [10 * x, -10 * z])]); // laid by pitches.js, but wood on the map: no ferns there
       g.globalCompositeOperation = 'lighter'; // some rocks lie in a wood
       g.fillStyle = '#0f0';
       for (const r of rocks) fill(r.r);

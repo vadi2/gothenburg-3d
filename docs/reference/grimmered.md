@@ -177,7 +177,7 @@ List `pipeline/grimmered-flats.json`, looks `src/buildings/districts/grimmered-f
 - **Measured:** outlines and eaves of the seven blocks and the heights of the decks (the city's height data); the ridges run where the photo of 2025 shows them. The outline of the winding house was in five pieces in the survey: they are put together, everywhere 12.9 m deep.
 - **Guldringen, known** (city museum, Moderna Göteborg, page 368): three storeys, open galleries towards the yards with winding stairs outside, a balcony along the whole other side, felt on the roofs, walls of aluminium and wooden panel. The stairs stand where the photo shows them.
   Yellow panels, white fronts and mauve screens at the ground floor are read off the museum's two photos; that every house has the same colours is a guess.
-- **The winding house and its neighbour, a guess:** cream walls, three storeys (from the 8.8 m to the eaves), where the balconies and doors are. No text about them was found.
+- **The winding house and its neighbour, seen** in a photo of the Freja school from the air: three storeys of yellow brick on a pale foot, hipped roofs of brown tiles, balconies with red fronts in pairs, stairs with a dark strip of glass over the door. **A guess:** where each balcony and door is. No text about them was found.
 - **The ground of the game** is 2 to 4 m too high under the southern ends of these two and of the eastern deck (-4277,5692: 25 m; -4381,5777: 25 m; -4192,5665: 24 m), where the height data has 21 to 22 m. So their floors are set by hand in the list: the two houses' on the level part, the deck's so high that its cars clear the hill. Once the ground is right, take `floor` and `exact` out, and `floor` in `far-yards-flats.js`.
 - **Yards:** asphalt, sand, the ball court, the bays and the motorhomes are traced. How many bays had a car is counted, which ones is a guess, and so are most of the play things. Missing: about 40 trees on the square north of the ball court, its fence, and the hedges.
 
@@ -198,6 +198,17 @@ List `pipeline/grimmered-dealer.json`, looks `src/buildings/districts/grimmered-
 - **Seen in the aerial photo of 2025:** colours of the roofs, the two pyramids of glass, asphalt, bays, how full each row is, skips, containers and the hedge between the car parks.
 - **A guess:** all walls, windows and gates, how steep the roofs are, that the dealer has no large panes. No name of a firm is used.
 - **Left out:** the skylights across the ridge of the black hall, the ramp in the south-east, flagpoles, fences.
+
+## The Freja school, S:t Gabriel's church and the houses round them, x -4522 to -4300, z 5700 to 6115 (T70, 25 December)
+26 houses. List `pipeline/grimmered-school.json`, looks `src/buildings/districts/grimmered-school.js`, ground `src/yards/far-yards-school.js`.
+
+- **Measured:** outlines and eaves (the city's height data).
+- **The school, known** ([Tengbom](https://en.tengbom.se/?p=33078)): a competition the city held in 2014; three hexagons round a glazed entrance. **Seen** in photos from the air: the largest has a foot of brick, boards in orange and a top floor of yellow boards set back behind a strip of sedum;
+  the two others are of brown brick under sedum, one with the sports hall's white box, one with a box for the plant; solar panels as on the aerial photo of 2025. The roofs of the two boxes are flat here, though that of the sports hall falls 3 m to one side.
+- **The church, seen** in the same photos and the aerial photo: white, stepped gables at both ends, in the western one an orange-brown door, an arched window, two round ones (square here) and a small one, blank sides with three tall panes each, a square tower with a lantern and a dome, a second dome over the altar, a round end, a grey sheet roof with three boxes a side. The door is one floor up, at the top of a stair: the ground falls there. The heights of tower and domes are a guess, and so are the walls of its hall.
+- **Seen in the aerial photo of 2025:** asphalt, slabs, pitches, ball court, bays and how full they are.
+- **A guess:** the walls of the long house (-4474,5898), of Johannesgården (-4396,6081) and its neighbour, of the villas and sheds; the height of the fence.
+- **Not there yet:** the street past the school and the church, which is missing among the streets.
 
 ## Three villas that were wrong
 -3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a dark roof with a lower, flat part at the back; -3633,3209: orange and pink-red slopes in stepped parts.
