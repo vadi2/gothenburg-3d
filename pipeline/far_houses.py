@@ -1,4 +1,4 @@
-"""The estates east of x 4640, on the hills behind Kålltorp: Stabbegatan, Robertshöjd, Spåntorget; and what stands north of Björkekärr, up to the motorway; and from LISTS the works south-west of Grimmered and the eastern part of Kristinedal in Mölndal. Writes public/data/far-houses.json, for src/features/eastern-estates.js.
+"""The estates east of x 4640, on the hills behind Kålltorp: Stabbegatan, Robertshöjd, Spåntorget; and what stands north of Björkekärr, up to the motorway; and from LISTS the works south-west of Grimmered, and in Mölndal the eastern part of Kristinedal and the villas south of Stensjön. Writes public/data/far-houses.json, for src/features/eastern-estates.js.
 
 Usage: python3 -I pipeline/far_houses.py [RAW_DIR] [DATA_DIR] [AREA]   (defaults: data-raw public/data, all AREAS; with one of them the lines of the others stay as they are; "lists": only the houses of LISTS; needs pyarrow, shapely, pyproj, pyshp, tifffile, pillow, numpy)
 
@@ -42,6 +42,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "grimmered-hill.json",
     "grimmered-dealer.json",
     "kristinedal-east.json",
+    "stensjon-far.json",
 ]
 VILLAS, VILLA = {"savenas", "savenaswest", "utby"}, (36, 160)  # and where a measured house that the map has no word for is one of the villas round it, if it has this many m2: nearly all have a ridge in the photo
 HOUSE = 28  # dm: a villa with lower eaves is a garage or an annexe the map calls a house

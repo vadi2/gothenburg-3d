@@ -3,7 +3,7 @@
 // { kind, at: [x, z, x, z ...], w, d, col }: their middles in metres (x east, z south), width along the eaves, length up the slope.
 //   'box'      dormer under sheet in the colour `col`: a front with windows towards the eaves, its roof runs back into the slope
 //   'gable'    dormer under a pointed roof in the colour `col`, its ridge runs level back into the slope; the wall under the point in the colour `wall`, or white
-//   'terrace'  cut into the roof: a floor, a glazed wall behind it; `over`: length of the dormer that begins at that wall, under sheet in the colour `col`
+//   'terrace'  cut into the roof: a floor, a glazed wall behind it; `over`: length of the dormer that begins at that wall, under sheet in the colour `col`; `cheek`: colour of its low sides and front, without `over` also round the glass, or white
 //   'pane'     roof window, or in the colour `col` a sheet or gangway that lies on the roof
 //   'slope'    sheet in the colour `col` over the whole slope, up to its hips and valleys; without `w` and `d`
 //   'solar'    field of solar panels, each about 1 by 1.7 m
@@ -37,12 +37,12 @@ export function slopeWorks(t, from, tops, col, seed) {
   }
   for (const { kind, s, w, d } of works) if (kind === 'terrace') cut(t, from, s, w, d);
   const until = t.ni;
-  for (const { kind, s, w, d, col: paint, up, over, deep, wall, round } of works) {
+  for (const { kind, s, w, d, col: paint, up, over, deep, wall, round, cheek } of works) {
     if (kind === 'stack') stack(t, s, w, d, up ?? 1, col.set(paint ?? BRICK), !paint, seed, round);
     else if (kind === 'pane') { t.setColor(col.set(paint ?? GLASS)); t.setFac(ROOF_METAL, seed, 0, 0); lying(t, s, w, d, 0.07); }
     else if (kind === 'slope') { t.setColor(col.set(paint)); t.setFac(ROOF_METAL, seed, 0, 0); clad(t, from, until, s, 0.05); }
     else if (kind === 'solar') solar(t, s, w, d, col, seed);
-    else if (kind === 'terrace') terrace(t, s, w, d, over ?? 0, deep, col, paint, seed);
+    else if (kind === 'terrace') terrace(t, s, w, d, over ?? 0, deep, col, paint, seed, cheek ?? RENDER);
     else if (kind === 'gable') gable(t, s, w, d, deep, col, paint, wall, seed);
     else {
       glazed(t, s, w, -d / 2, s.y - s.g * d / 2, rise(s, d), col.set(paint), seed);
@@ -206,11 +206,11 @@ function gable(t, s, w, d, deep, col, paint, wall = RENDER, seed) {
   face(t, s, [[-a - lip, end, up], [-a - lip, f, h(f, low) + up], [0, f, h(f, top) + up], [0, -v, up]], [-pitch / l, 1 / l, 0], [run[1], run[0], run[3], run[2]]);
 }
 
-function terrace(t, s, w, d, over, deep, col, paint, seed) {
+function terrace(t, s, w, d, over, deep, col, paint, seed, cheek) {
   const a = w / 2, b = d / 2, sunk = 0.35, floor = s.y - s.g * b - sunk, high = s.g * d + sunk, h = (v) => floor - s.y - s.g * v; // from the roof down to its floor
   t.setColor(col.set(DECK)); t.setFac(ROOF_FLAT, seed, 0, 0);
   face(t, s, [[-a, -b, h(-b)], [a, -b, h(-b)], [a, b, h(b)], [-a, b, h(b)]], [0, 1, 0], [[0, 0], [w, 0], [w, d], [0, d]]);
-  t.setColor(col.set(RENDER)); t.setFac(SMOOTH, seed, 1, F_RAISED);
+  t.setColor(col.set(cheek)); t.setFac(SMOOTH, seed, 1, F_RAISED);
   face(t, s, [[-a, -b, h(-b)], [-a, b, h(b)], [-a, b, 0], [-a, -b, 0]], [1, 0, 0], [[0, 0], [d, 0], [d, high], [0, sunk]], d, high);
   face(t, s, [[a, b, h(b)], [a, -b, h(-b)], [a, -b, 0], [a, b, 0]], [-1, 0, 0], [[0, 0], [d, 0], [d, sunk], [0, high]], d, high);
   face(t, s, [[a, -b, h(-b)], [-a, -b, h(-b)], [-a, -b, 0], [a, -b, 0]], [0, 0, 1], [[0, 0], [w, 0], [w, sunk], [0, sunk]], w, sunk);
