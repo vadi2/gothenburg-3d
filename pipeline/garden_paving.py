@@ -24,7 +24,8 @@ from pack import in_lines
 
 DISTRICTS = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Skår", "West of Grimmered", "Grimmereds by and eastern Påvelund", "Kålltorp to Utby, beyond the outlines"]  # the last three are in outlines.py
 PART = {"Skår": (1700, -1700, 3900, 0)}  # only what lies in this box, m east and north: west, south, east, north
-BARE = [(-4138, 3900), (-4096, 4518), (-4230, 4220), (-4131, 3937), (-4114, 3916), (-4108, 3933)]  # x, z in m: rock, undergrowth or shade that the pixels take for paving, seen in the photo of 2025
+BARE = [(-4138, 3900), (-4096, 4518), (-4230, 4220), (-4131, 3937), (-4114, 3916), (-4108, 3933),
+        (4740.5, -2498.9), (4729.8, -2465.1), (4700.9, -2441.1)]  # x, z in m: rock, undergrowth, shade or, in the last three, ballast that the pixels take for paving, seen in the photo of 2025
 YEARS = [2017, 2019, 2021, 2023, 2025]
 PHOTO = SITE + "/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_%d&styles=&crs=CRS:84&format=image/jpeg&width=1000&height=1000&bbox=%s"
 TILE, PX = 250, 4            # m; pixels per metre

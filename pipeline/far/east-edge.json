@@ -1,5 +1,6 @@
 {"about": "What the older lists lack between Kålltorp and Utby: garages, sheds and extensions of the survey, each looked at in the photo of 2025. gone: what is no house there today", "sheds": true,
-"boxes": [[3759, -2538, 5000, 4000]],
+"boxes": [[3759, -2538, 5000, 4000]], "drives": [[4784, -2538, 5000, 4000]],
+"bare": [[4909.8, -2195.7], [4924.3, -2229.4], [4959.3, -2429.4], [4973.9, -2422.9], [4985.8, -2377.4], [4994.1, -2382.7], [4995.4, -2357.3], [4944.4, -2442.2], [4965.3, -2416.5], [4977.6, -2415.4], [4974.1, -1443.5]],
 "seen": [
 [4577.9, -2428.9, "annexe", null],
 [4693.2, -2299.8, "annexe", null],
