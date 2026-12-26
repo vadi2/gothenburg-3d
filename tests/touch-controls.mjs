@@ -4,7 +4,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { drawOnce, paceFrames, screenshot, startUndrawn } from './lib/frames.mjs';
+import { drawOnce, gameReady, paceFrames, screenshot, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -31,8 +31,8 @@ async function open(query) {
   page.on('pageerror', (e) => errors.push(String(e)));
   await paceFrames(page);
   await startUndrawn(page);
-  await page.goto(`http://localhost:${PORT}/${query}`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 400_000 });
+  await page.goto(`http://localhost:${PORT}/${query}`, { waitUntil: 'commit' });
+  await gameReady(page);
   // Game time, not wall time or frames: rendering speed must not decide the outcome.
   await page.evaluate(() => { window.__t = 0; window.__game.ctx.onUpdate((dt) => { window.__t += dt; }); });
   const cdp = await context.newCDPSession(page);
