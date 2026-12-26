@@ -416,8 +416,9 @@ def read(raw, survey, name, area):
     if links:
         mapped = [b for b in mapped if b not in links]
         streets = shapely.union_all(lanes(raw / f"streets-{name}.parquet", area))
+        to_lane = lambda b: turn(edge.outline(b).centroid, shapely.ops.nearest_points(edge.outline(b).centroid, streets)[1])
         for b in links:
-            b["d"] = turn(edge.outline(b).centroid, shapely.ops.nearest_points(edge.outline(b).centroid, streets)[1])
+            b["d"] = to_lane(b)
     if name in SURVEYED:
         joined, others = chain(mapped, shapes, survey, lanes(raw / f"streets-{name}.parquet", area)) if name == "tuve" else ([], mapped)
         drawn += joined
@@ -464,6 +465,11 @@ def read(raw, survey, name, area):
             if huts[i]["h"] > LOW and huts[i]["c"] in ("garage", "shed"):
                 huts[i]["c"] = None
                 huts[i].pop("d", None)
+        for b in huts if links else ():  # the garages at the ends of the rows, which only the survey has; and a hut across the street is none
+            if b["c"] == "annexe":
+                b.update(c="garage", d=to_lane(b))
+            elif b["c"] == "garage":
+                b["c"] = "shed"
         found += [huts[i] for i in sorted(high)]  # the rest is lower than a house
     if name in SURVEYED:
         for b in found:
