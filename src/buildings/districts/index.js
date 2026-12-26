@@ -9,6 +9,10 @@ import * as anggardenGarages from './anggarden-garages.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
 import * as backaRiver from './backa-river.js';
+import * as altfiolgatan from './altfiolgatan.js';
+import * as frolundaHuts from './frolunda-huts.js';
+import * as kornettgatan from './kornettgatan.js';
+import * as positivgatan from './positivgatan.js';
 import * as backaWorks from './backa-works.js';
 import * as stampen from './stampen.js';
 import * as strommensberg from './strommensberg.js';
@@ -373,6 +377,7 @@ const DISTRICTS = [
   graberget,
   mariaplan,
   morsBacke, godhemsBacke, borgen, masthuggetHeights, majnabbe,
+  altfiolgatan, kornettgatan, positivgatan, frolundaHuts, // before hagenWest and westernVillas; the huts after the houses
   grimmered,
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
