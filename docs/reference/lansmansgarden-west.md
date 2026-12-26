@@ -21,13 +21,21 @@ of any size in `src/buildings/districts/lansmansgarden-west.js`. The city's heig
 | The house round a yard at -4723,-2863 | one floor, brown-red tiles |
 | Four parking decks, -4686,-3143 · -4699,-2994 · -4418,-3340 · -4545,-2807 | one level above the ground, cars on top |
 
+## Between the houses, in the photo of 2025
+
+- **Car parks:** nine with bays, about 400 bays in all, and the garages' yard; the cars were counted row by row (`pipeline/lansmansgarden_bays.py`, `asphalt_yards.py`). The four decks have cars on top, counted as well.
+- **The sports ground:** a green pitch of 105 by 65 m, a basketball court beside it, four red tennis courts north of the school, and a training ground of 90 by 17 m with a red lane round blue and green rubber, -4809,-2540. South of the pitch a plain lawn.
+- **Others:** the round school's green pitch, a pitch of pinkish gravel at -4567,-3233, a worn tennis court by the towers, -4062,-3396.
+- **Playgrounds:** pits of sand among the yellow and red-brown houses, the nursery's winding path with three pits, four rounds in the school's yard (`src/yards/lansmansgarden-west.js`).
+
 ## Guesses
 
 - That the yellow and the red-brown walls are brick, by the colour. No photo from the street was at hand.
 - Colours of walls that face north, the place of each balcony, doors.
 - How high the steps of the red houses are (18 and 13.5 m): from how far their edges lean in the photo of 2025. That the hall at -4034,-3557 is for cars is the map's word; its walls show in no photo.
+- Which sort each thing on the playgrounds is: read off its shadow.
 - The height of the garages (2.4 m) and of three houses that the base map has no eaves for: two decks (3 m) and the slab at -4606,-3181 (as the one beside it).
 
 ## Left
 
-Car parks, courts and playgrounds between the houses; the round roofs' single dormers; the big house across the border at -4519,-2343.
+Hedges and beds round the yards, the tram's loop at -4212,-3325; the round roofs' single dormers; the big house across the border at -4519,-2343.
