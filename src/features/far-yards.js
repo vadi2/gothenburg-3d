@@ -27,6 +27,7 @@ import { BAYS } from '../yards/hospital-ways.js';
 import { UTBY_ROWS } from '../yards/utby-yards.js';
 import { SORTS, build } from '../yards/play-models.js';
 import { streetMaterial } from './outskirts.js';
+import { far } from '../yards/far.js';
 
 const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
 const SIDE = 5;                  // m: no triangle has a longer side, so that they follow the ground
@@ -41,6 +42,9 @@ COURTS.push(...HILLS_COURTS); PLAY.push(...HILLS_PLAY); // north of Brunnsbo
 COURTS.push(...NORTH_WEST_COURTS); PLAY.push(...NORTH_WEST_PLAY); // Länsmansgården
 YARDS.push(...RYA_YARDS); // in the west
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
+// The places that have a file of their own. New ones go there, not into the lists above
+for (const [list, name] of [[YARDS, 'YARDS'], [PAVED, 'PAVED'], [COURTS, 'COURTS'], [GRAVEL, 'GRAVEL'], [PLAY, 'PLAY'], [EAST_BLOCKS, 'BLOCKS']]) list.push(...far(name));
+export { COURTS, GRAVEL, PAVED, YARDS }; // for the test
 
 export default {
   name: 'far-yards',
@@ -87,6 +91,9 @@ export default {
       NORTH_WEST_DECKS.forEach(cover);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const row of [...BAYS, ...UTBY_ROWS]) jobs.push([ground, row, on]); // after all of those above
+      const listed = jobs.length;
+      for (const row of far('ROWS')) jobs.push([ground, row, on]);
+      far('DECKS').forEach(cover);
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel
         const before = cars.length;
@@ -101,7 +108,7 @@ export default {
             paintLine(there, found, x + lx * from, z + lz * from, x + lx * to, z + lz * to, floor);
           }
         }
-        const made = fillBays(there, { bays, full: full / 100, on, floor }, cars, pick, found, rng(5600 + i));
+        const made = fillBays(there, { bays, full: full / 100, on, floor }, cars, pick, found, rng(i < listed ? 5600 + i : Math.round(x0 * 7919 + z0 * 104729))); // by its place, so that a new file changes no other's cars
         if (there !== ground) for (let c = before; c < cars.length; c++) cars[c].onRoof = true; // at a height of their own, not on the ground
         stats.bays += made.bays; stats.cars += made.cars;
         yield;
