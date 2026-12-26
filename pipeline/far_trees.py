@@ -1,7 +1,7 @@
 """The trees beyond the edge of the map where they really stand: public/data/far-trees.bin (T02).
 
 Usage: python3 -I pipeline/far_trees.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs what crowns.py needs)
-Run after build_outskirts.py, far_gardens.py, far_hedges.py and far_cemeteries.py. build_trees.py and crowns.py do the same for the city itself and for the strips of beyond_edge.py.
+Run after build_outskirts.py, far_gardens.py, far_hedges.py, far_cemeteries.py and far_parks.py. build_trees.py and crowns.py do the same for the city itself and for the strips of beyond_edge.py.
 
 Sources: the survey of Göteborgs Stad (Baskarta, CC0) for where they stand and which are conifers. It ends with the municipality: Mölndal and
 Partille are not in it, nor are most trees in gardens. The canopy height maps of canopy.py (CC BY 4.0) for those, one under the top of each
@@ -36,6 +36,7 @@ VERGE = 7                               # m: a top over a street, this near to a
 KERB, TRUNK = 0.9, 1.3                  # m that a trunk stands clear of streets and of walls: 0.1 m more than outskirts.js asks for, as places are rounded
 EDGE = 0.6                              # m that it stands clear of a street of roads.json: 0.1 m more than trees.js asks for
 PLOTS = {"hedge": 0.9, "wall": 0.5, "blocks": 0.5, "fence": 0.4, "steel": 0.4, "railing": 0.4}  # m that it stands clear of the middle of those of plot-edges.json
+SHORE = 1.5                             # m that a trunk stands clear of water: 0.1 m more than trees.js asks for
 ASIDE = 3                               # m that a tree may be moved
 
 
@@ -119,6 +120,12 @@ def cemeteries(out):
     return [shapely.Polygon(np.reshape(r, (-1, 2)) / 10).buffer(6) for place in json.loads((out / "far-cemeteries.json").read_text())["places"] for r in place["land"]]
 
 
+def parks(out):
+    """The ponds and lakes of far_parks.py, with SHORE, and its golf course, which has trees of its own."""
+    layer, area = json.loads((out / "far-parks.json").read_text()), lambda rings: shapely.make_valid(shapely.Polygon(*(lambda first, *holes: (first, holes))(*(np.reshape(r, (-1, 2)) / 10 for r in rings))))
+    return [*(area(rings).buffer(SHORE) for _, *rings in layer["water"]), *(area(rings).buffer(1) for rings in layer["land"])]
+
+
 def houses(out, boxes):
     """The real houses, and the boxes where there is none: the others are not drawn."""
     listed = [b["r"][0] for f in ("buildings", "far-houses") for b in json.loads((out / f"{f}.json").read_text())["buildings"]]
@@ -148,7 +155,7 @@ def main(raw="data-raw", out="public/data"):
     tree, needle = crowns.surveyed(raw)
     head, kind, boxes, lines = ground(out / "outskirts.bin")
     at = lambda p: kind[((-p[:, 1] - head["z0"]) // head["pixel"]).astype(int).clip(0, head["height"] - 1), ((p[:, 0] - head["x0"]) // head["pixel"]).astype(int).clip(0, head["width"] - 1)]
-    planted = shapely.union_all([CLIP, *(shapely.box(*beyond_edge.STRIPS[s][0]) for s in STRIPS)]).buffer(1.5, join_style="mitre").union(shapely.union_all(cemeteries(out)))  # what is rounded over its edge
+    planted = shapely.union_all([CLIP, *(shapely.box(*beyond_edge.STRIPS[s][0]) for s in STRIPS)]).buffer(1.5, join_style="mitre").union(shapely.union_all(cemeteries(out) + parks(out)))  # what is rounded over its edge
     field = shapely.box(head["x0"], -head["z0"] - head["height"] * head["pixel"], head["x0"] + head["width"] * head["pixel"], -head["z0"])
     wanted = lambda p: shapely.contains_xy(field, p) & ~shapely.contains_xy(planted, p) & (at(p) & 7 != WOOD)
     walls = houses(out, boxes)

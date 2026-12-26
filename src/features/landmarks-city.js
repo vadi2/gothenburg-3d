@@ -19,6 +19,8 @@ import { bronzes as terraceBronzes } from './landmarks-city/square-details.js';
 import { POSTS, buildTheatre } from './landmarks-city/theatre.js';
 import { TOMB, TOMB_BRONZES, TOMB_HOLES, buildTomb, tombLevel, tombRing, tombShrubs } from './landmarks-city/rohss-tomb.js';
 import { addParkTower } from './landmarks-city/park-tower.js';
+import { addWaterPlay } from './landmarks-city/water-play.js';
+import { addVasaplatsen } from './landmarks-city/vasaplatsen.js';
 import { addParkRides } from './landmarks-city/park-rides.js';
 import { addMilestone } from './landmarks-city/backaplan-milestone.js';
 import { addFogelbergTower } from './landmarks-city/fogelberg-tower.js';
@@ -154,6 +156,8 @@ export default {
     addParkRides(ctx, sites);
     try { await addCoasters(ctx, sites); } catch (err) { console.error('[landmarks-city] no roller coasters', err); }
     addLibraryLawn(ctx, sites);
+    addWaterPlay(ctx, sites);
+    addVasaplatsen(ctx, sites);
     addFogelbergTower(ctx, sites);
     addMilestone(ctx, sites);
     addLisebergBridge(ctx, site);

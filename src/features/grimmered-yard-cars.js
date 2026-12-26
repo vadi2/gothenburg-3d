@@ -4,6 +4,8 @@ import { fillBays } from '../traffic/car-park.js';
 
 /** The middle of the first and the last place, x and z in metres, how many, which way the cars point in degrees from east to north, and the share of places taken. */
 const ROWS = [
+  [-4356.4, 4513.3, -4356.4, 4559.7, 20, 0, 0.55], [-4369.7, 4547.9, -4369.7, 4561.4, 6, 0, 0.7], // by the garage of the black rows
+  [-4438.6, 4670.3, -4422.7, 4664.1, 8, 108, 0.4], [-4410.1, 4691.3, -4404.8, 4689.4, 3, 108, 1], // round the garages of Grimmereds by
   [-4285, 4803.7, -4280, 4817.5, 6, 18, 0.7], [-4279.4, 4803.7, -4274.4, 4816.9, 6, 18, 0.7], [-4267.5, 4802.5, -4263.5, 4813.5, 5, 18, 1], [-4262, 4800.6, -4257.6, 4812.4, 5, 18, 0.6], [-4252, 4796.9, -4247.9, 4808.3, 5, 18, 0.7], // north-west of the white hall
   [-4176.9, 4808.4, -4174.3, 4815.9, 4, 18, 1], // by its loading end
   [-4256, 4868.5, -4176.9, 4837.7, 32, 111, 0.5], [-4149.2, 4836, -4149.4, 4859.4, 10, 0, 0.75], [-4269.6, 4879, -4263.4, 4896.3, 7, 15, 0.85], // round the grey one
