@@ -77,7 +77,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('lansman', [
 ]);
 
 /** Height of the ground floor in the game, m: two on the rock above the road, found by pipeline/house_floors.py (its area hisingen-west). */
-const FLOORS = [[-4057, -3273, 49.3], [-4039, -3212, 55.4]];
+export const FLOORS = [[-4057, -3273, 49.3], [-4039, -3212, 55.4]];
 
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);

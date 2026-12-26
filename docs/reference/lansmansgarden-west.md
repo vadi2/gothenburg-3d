@@ -1,8 +1,8 @@
 # Länsmansgården, its western half, its northern end and the hill behind
 
-x -5000 to -4500, z -3200 to -2538; x -5000 to -4000, z -3440 to -3200; and x -4500 to -4000, z -3750 to -3440: beyond the old edge of the map. Until 26 December the game drew plain boxes there. Now it has the 155 outlines of Overture Maps The city's height grid ends at z -3568: the nine houses that reach beyond it (four villas, three sheds, the long bent slab, the hall for cars) are in `far-houses.json`, by way of `pipeline/lansmansgarden-far.json`, as houses of `buildings.json` would sink into the hill there.
+x -5000 to -4500, z -3200 to -2538; x -5000 to -4000, z -3440 to -3200; and x -4500 to -4000, z -3750 to -3440: beyond the old edge of the map. Until 26 December the game drew plain boxes there. Now it has the 155 outlines of Overture Maps
 (`pipeline/beyond_edge.py`, strips `lansmansgarden`, `lansmansgardennorth` and `lansmansgardenhill`): 143 with the eaves measured in the city's base map, the roofs in the colour of the aerial photo of 2025, and a look for each house
-of any size in `src/buildings/districts/lansmansgarden-west.js`. East of it: [biskopsgarden.md](biskopsgarden.md).
+of any size in `src/buildings/districts/lansmansgarden-west.js`. The city's height grid ends at z -3568: the nine houses that reach beyond it (four villas, three sheds, the long bent slab, the hall for cars) are in `far-houses.json`, by way of `pipeline/lansmansgarden-far.json`, as houses of `buildings.json` would sink into the hill there. East of it: [biskopsgarden.md](biskopsgarden.md).
 
 ## Seen in the aerial photos of 2019 to 2025
 
