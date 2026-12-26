@@ -65,6 +65,7 @@ python3 -I pipeline/beyond_edge.py houses data-raw public/data southcorner
 python3 -I pipeline/beyond_edge.py houses data-raw public/data northwest  # Biskopsgården and Länsmansgården
 python3 -I pipeline/beyond_edge.py houses data-raw public/data north  # and in the north
 python3 -I pipeline/beyond_edge.py houses data-raw public/data hagen  # and in Hagen, in the west
+python3 -I pipeline/beyond_edge.py houses data-raw public/data tuvewest  # and in the west of Tuve
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
 python3 -I pipeline/school_pavilions.py public/data           # three houses the map lacks, by the sports hall in Lunden
 python3 -I pipeline/ghosts.py public/data                   # takes away houses only a machine has seen (pipeline/ghosts.json)
