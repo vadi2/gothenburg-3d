@@ -1,14 +1,58 @@
 # Rays (`src/webgpu/rays/`)
-State: first version. Static and moving instances, `traceNearest`, `traceAny`, `pick`, refit, removal, eviction. Node test and notes on measurements still to come.
+Rays through the city around the rider, in compute and fragment shaders. A tree per mesh (eight children per node, 80 bytes, after Ylitie et al. 2017, as `renderer/`), built in up to three web
+workers, and two trees over the instances: the still ones (worker, only when they change) and the moving ones (on the page, every `setInstances`).
 
+| File | |
+|---|---|
+| `index.js` | `createRays`: buffers, uploads, room, instances |
+| `bvh.js` | builder, refit, tree over instances; says what every word in the buffers means |
+| `rays.wgsl` | `traceNearest`, `traceAny`, `struct Hit` |
+| `pick.js` | the same walk in JavaScript, for tests. Change both together |
+| `alloc.js`, `worker.js` | free stretches of a buffer; the worker |
+
+## How to use it
 ```js
-import { createRays } from './rays/index.js';
-const rays = createRays(device, { level: 'high' });           // pick: true keeps a CPU copy for pick()
-rays.setMesh(id, { positions, stride, offset, index, colours, glow, importance, dynamic, scale, normalized });  // -> promise<boolean>
+const rays = createRays(device, { level: 'high' });   // also maxTriangles, maxInstances, uploadBytes, workers, pick: true, onEvict(id)
+const ready = rays.setMesh(id, { positions, stride, offset, index, colours, glow, scale, normalized, importance, dynamic });   // promise<true when it can be hit>
 rays.setInstances({ count, transforms, meshes, tints, flags, still });
-// each picture, before any pass that traces: rays.update(encoder); then use rays.bindGroup (it can be a new object)
-// shader: rays.wgsl({ group }) + yours; pipeline layout: rays.layout at that group
+// each picture: rays.setInstances(..) if anything moved, then rays.update(), then the passes that trace, with rays.bindGroup
+const code = rays.wgsl({ group: 2 }) + yourShader;    // and rays.layout as that group of the pipeline layout
 ```
-- Colours and tints: sRGB, **red in the lowest byte** (as rgba8), high byte of a colour: how much light goes through.
-- A mesh is usable when its promise resolves, which needs `update()` calls; `rays.busy` says whether anything is still on its way.
-- Instances with flag bit 1 are built into a small tree on the page every `setInstances`; put them after the still ones.
+- **Colours and tints: sRGB, red in the lowest byte** (the order of rgba8). High byte of a colour: how much light goes through (0 solid, 255 clear); by `seed`, both functions.
+- `update()` first, then encode: it may replace `bindGroup` (buffers grow or are packed; it submits that copy itself). Nothing becomes ready without `update()`; `rays.busy` says if something is on its way.
+- Flags: bit 0, casts no sun shadow (`traceAny` passes it); bit 1, moves. Put moving instances after the still ones, and give `still`.
+- An instance whose mesh is not ready, or whose matrix is flat (scale 0), is left out. A removed mesh is passed over at once; its room is used again.
+- `updateMesh(id, positions)` needs `dynamic: true` or at most 512 triangles (only those keep what a refit needs); returns false otherwise, or while the mesh is being replaced.
+- Full (`maxTriangles`, standard 1.5 million, high 6 million, less if the device's buffers are smaller: 3.05 million at 128 MB): meshes of strictly lower `importance` leave, the least first
+  (`onEvict`), if that is enough; else the new one is refused (`false`). Give e.g. minus the distance.
+- `uploadBytes`: 4 MB a picture (standard), 8 MB (high). Bindings: 5 read-only storage buffers.
+
+## For whoever feeds it
+- `core/perf.js` hides originals (`layers.mask = 0`) and draws tiles and **copies with only the instances in view**. Rays want the originals with all instances (behind the camera too), not the copies.
+- What the game's own shaders place or bend (close trees, people, the rider) is wrong or missing if its matrix and vertices are taken as they are.
+- `setMesh` copies the used corners on the page (1.2 million triangles: 40 ms in all), so feed a few meshes per picture while riding.
+
+## Measured (26 December; this machine, no graphics card: build times are real, tracing speed says nothing)
+Avenyn, what the game shows within 250 m and 700 m of the camera:
+
+| | 250 m | 700 m |
+|---|---|---|
+| meshes / triangles | 341 / 1.16 million | 588 / 2.46 million |
+| built and uploaded, 3 workers / page alone | 1.1 s / 3.4 s | 2.3 s / 6.8 s |
+| nodes per triangle; triangles + nodes per triangle | 0.138; 55 bytes | 0.139; 55 bytes |
+
+- Instances: fixed 16 MB (65,536; the still ones twice, to swap them whole). Buffers grow by about a quarter, so up to that much more is slack. So 1.5 million triangles are some 100 to 120 MB on the card.
+- Memory here without `pick`: under 3 MB plus kept small meshes. With `pick: true`: as much again as the card's triangles and nodes.
+- 60,000 still and 500 moving: `setInstances` 0.8 ms (median, 95th of 100: 1.1) with `still`, 3 ms without; the still tree 140 ms in its worker.
+
+## Checked
+- `node tests/webgpu-rays.mjs` (10 s): flat, slivers, one triangle, no area, tiny beside huge, turned/mirrored/stretched instances, moving, removal, refit, against trying every triangle, over the very
+  bytes of a fake device's buffers; no hit from 1 cm above, no gap at shared edges 3 km out; room taken and given 20,000 times; 2,000 meshes come and go without overlap or leak.
+- Workbench: 20,000 rays in the city, WGSL and `pick` agree (hit, distance, normal, colour, any). In 32 bits: no self hit, no leaks at 2.5 km, also on a 5 km mesh. A 320 x 180 picture of traced
+  depth against the game's own: 0.3 % of pixels go further (where its shaders move things), 2 % stop earlier (the same).
+
+## Open or weak
+- No speed measured on a graphics card. No coarser far meshes: every triangle that is given is traced.
+- Triangles are a hair (1e-5 of their size) wider than given, against leaks.
+- If workers cannot start, the meshes already sent to them are lost (their promises say false); later ones are built on the page.
+- A `setInstances` that changes still ones is seen a picture or more later (the worker); moving ones at once.

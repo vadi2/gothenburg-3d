@@ -207,7 +207,8 @@ export function createRays(device, opts = {}) {
     if (room.used + n > most) return false;
     const blocks = [];
     for (const m of meshes.values()) for (const v of [m.live, m.next]) if (v && v[at] >= 0 && v[len]) blocks.push({ at: v[at], n: v[len], v, m });
-    const wanted = Math.min(most, Math.max(room.size, room.used + n > room.size * 0.85 ? Math.ceil(Math.max(room.size * 1.5, (room.used + n) * 1.2)) : room.size));
+    // Grown by a quarter or so: slack counts against the bytes per triangle.
+    const wanted = Math.min(most, Math.max(room.size, room.used + n > room.size * 0.9 ? Math.ceil(Math.max(room.size * 1.25, (room.used + n) * 1.1)) : room.size));
     const old = tri ? triBuffer : nodeBuffer, buffer = create(tri ? 'triangles' : 'nodes', wanted * stride), encoder = device.createCommandEncoder();
     for (const [from, to, length] of room.pack(blocks, wanted)) encoder.copyBufferToBuffer(old, from * stride, buffer, to * stride, length * stride);
     device.queue.submit([encoder.finish()]);
