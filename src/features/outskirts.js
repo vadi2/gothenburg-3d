@@ -268,8 +268,8 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     // Where nobody has looked, a wood is oak and birch with spruce and pine between them, in groups.
     const grove = Math.sin(x * 0.011 + 2 * Math.sin(z * 0.007)) * Math.sin(z * 0.013 + 2 * Math.sin(x * 0.009));
     const spruce = wood && random() < (evergreens ?? 0.38 + grove * 0.5), tall = (spruce ? 11 : 9) * (0.7 + 0.6 * random());
-    if (inReal(x, z) || onStreet(ctx, x, z)) return; // trees.js plants the real ones there
     const tree = [x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28];
+    if (inReal(x, z) || onStreet(ctx, x, z)) return; // trees.js plants the real ones there. After the last random(), as below: a new strip in BUILT moves no tree elsewhere
     if (amongCars(ctx, x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building')) return; // houses of the city stand out here too
     const real = beside(x, z); // one can ride into it: not on the last metres of the city's roads, nor in its water
     if (real && (byRoad(ctx, x, z) || ctx.blockedAt(x, z)?.kind === 'water')) return;
