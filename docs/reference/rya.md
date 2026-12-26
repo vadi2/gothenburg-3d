@@ -92,3 +92,13 @@ Houses: `pipeline/rya-refinery.json`, by `far_houses.py` in `public/data/far-hou
 **Guesses**
 - Heights of frames, decks and most columns (shadows fall on other plants), what stands inside the frames, all walls. No name, sign or number is on anything.
 - The road tankers, cranes and containers on the photo are not there. West of x -5398 stand the boxes of the outskirts still.
+
+## The yard north of the refinery (x -5398 to -4983, z 345 to 516)
+Houses: `pipeline/rya-north.json`, by `far_houses.py`, looks: `src/buildings/districts/rya-north.js`. The two tanks: `src/features/rya-north.js`. Car parks, courts and gravel: `src/yards/far/rya-north.js`.
+
+**Read off the aerial photo of 2025**
+- Place and size of 35 houses, the long one under green sheet, the dark office of nine metres and the grey halls; about two hundred parked cars and in which rows; a tennis court and a pool with a white house between them.
+- Of the four great tanks in the east the north-western is dark grey, the north-eastern rusty. Both are 54.6 m across; by their shadows the walls are about 17 m high. Gravel lies round them.
+
+**Guesses**
+- All walls, windows and gates, storeys, which bays are empty, the pipes between the tanks. The machines and heaps in the west are not there.

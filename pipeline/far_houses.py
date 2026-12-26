@@ -58,6 +58,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "stensjon-far.json",
     "lansmansgarden-far.json",  # north of the grid, z -3568; cut out of what beyond_edge.py finds in "lansmansgardenhill"
     "rya-refinery.json",  # beyond the western edge of the grid, x -5008 (T61)
+    "rya-north.json",  # the yard north of it (T66)
 ]
 LEAST_WALL = heights.LEAST  # m: how low eaves may be elsewhere
 VILLAS, VILLA = {"savenas", "savenaswest", "utby"}, (36, 160)  # and where a measured house that the map has no word for is one of the villas round it, if it has this many m2: nearly all have a ridge in the photo
