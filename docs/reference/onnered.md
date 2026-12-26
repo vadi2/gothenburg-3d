@@ -8,4 +8,4 @@
   roofs over rows of garages. The heating plant at (-4554,6464) has red walls, a brick chimney and a round tank.
 - **Roofs of the villas:** read by the program (see [hagen.md](hagen.md)), and some 300 of them set by eye where it was unsure.
 - **A guess:** all walls but for the white gables that show; windows; a door for every 8 m of a row on both its long sides; and how many windows a home has. The slope of the steep roofs, 0.85, is a guess too.
-- **Not there yet:** the plant's chimney; solar panels; hedges, fences, car parks, playgrounds.
+- **Not there yet:** the plant's chimney; solar panels; fences, car parks, playgrounds.
