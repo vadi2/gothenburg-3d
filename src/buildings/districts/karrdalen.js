@@ -1,11 +1,10 @@
 // Kärrdalen, north-west of Tolered: villas round two valleys beyond the city's own streets, from pipeline/far/karrdalen.json (T73). Outlines and eaves are the city's survey, the roofs read off its aerial photo of 2025, by pipeline/western_villas.py and by eye.
 // No photo from the street was found: walls, doors and windows are guesses by the kind of house. docs/reference/karrdalen.md. x east and z south, m.
-import { LAMELLA, MODERN, WOOD } from '../styles.js';
+import { LAMELLA, WOOD } from '../styles.js';
 import DOORS from './karrdalen-doors.js';
 import { giveDoors } from './entrances.js';
 import { settleHouses } from './settle.js';
 
-const FELT = '#5c6367';
 const row = (walls, more) => ({ style: LAMELLA, walls, plain: 1, roof: 'gabled', pitch: 0.14, pasted: 1, stack: 0, ...more });
 /** Two homes under one roof, one and a half storeys, with two small gables over the front. */
 const pair = (wall) => ({ style: WOOD, walls: [wall], roof: 'gabled', pitch: 0.62, stack: 0, lights: 0 });
@@ -14,7 +13,7 @@ export const LOOKS = {
   karrdalStep: row(['#dedad0']), // Gisslefjällsliden: five homes, each a step behind the next
   karrdalRow: row(['#8d6a58'], { brick: 1 }),
   karrdalSolstrale: row(['#e2dfd6']), // three homes in each
-  karrdalSchool: row(['#d9d4c6'], { sheet: '#6f7d87' }), // Kärrdalsskolan
+  karrdalSchool: row(['#d9d4c6'], { pasted: 0, sheet: '#6f7d87' }), // Kärrdalsskolan
   karrdalPreschool: row(['#a9583f'], { pitch: 0.1 }), // at Lilla Solstrålegatan
   karrdalPair0: pair('#e8e4d8'), karrdalPair1: pair('#ddd0a8'), karrdalPair2: pair('#e6e4dc'), karrdalPair3: pair('#c9cfc9'),
   karrdalTwin: { style: WOOD, walls: ['#ddd3bd'], roof: 'gabled', pitch: 0.42, stack: 0, plain: 1 }, // two storeys, with a wing at either end
@@ -26,7 +25,7 @@ const HOUSES = [
   [-3526.2, -3688.3, 'karrdalRow'], [-3551.5, -3647, 'karrdalRow'], [-3977.3, -3517.6, 'karrdalSolstrale'], [-3970.4, -3541.7, 'karrdalSolstrale'],
   [-2863.9, -4122.6, 'karrdalSchool'], [-2859.3, -4150.2, 'karrdalSchool'], [-3969, -3608.6, 'karrdalPreschool'],
 ];
-const LANE = [-3998, -3790, -3900, -3645]; // the houses of Lilla Björlandavägen and Solstrålegatan that stand side by side under flat roofs, two storeys high
+const LANE = [-3998, -3790, -3900, -3645]; // the houses of Lilla Björlandavägen and Solstrålegatan that stand side by side under flat roofs, most of them two storeys high
 
 /** Comes before westernVillas, which gives all the others the shape of their roofs. */
 export function settle(buildings) {
@@ -36,9 +35,9 @@ export function settle(buildings) {
     const x = b.r[0][0] / 10, z = -b.r[0][1] / 10;
     if (x < x0 || x > x1 || z < z0 || z > z1 || b.words === undefined || b.mh) continue;
     if (!b.look && b.words === 'flat' && b.h > 38 && x > LANE[0] && x < LANE[2] && z > LANE[1] && z < LANE[3]) { b.look = `karrdalChain${next++ % 3}`; b.rs = 'flat'; found++; }
-    else if (!b.look && b.c === 'terrace') { b.look = b.words.includes('D') ? `karrdalPair${next++ % 4}` : b.h > 45 ? 'karrdalTwin' : `karrdalPair${next++ % 4}`; b.rs = 'gabled'; b.gables = b.words; found++; }
+    else if (!b.look && b.c === 'terrace') { b.look = !b.words.includes('D') && b.h > 45 ? 'karrdalTwin' : `karrdalPair${next++ % 4}`; b.rs = 'gabled'; b.gables = b.words; found++; }
     else if (b.look?.startsWith('karrdal')) b.rs = 'gabled';
   }
-  giveDoors(buildings, DOORS, 'pathDoors');
+  giveDoors(buildings, DOORS, 'pathDoors', { low: 26, short: 3 }); // as pipeline/far_ground.py chose them
   return found;
 }
