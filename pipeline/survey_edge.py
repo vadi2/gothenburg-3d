@@ -14,7 +14,7 @@ import shapely
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import measure_heights
 
-REACH = (-7000, -7000), (7000, 5000)  # m east and north: all the game's houses, those of far-houses.json too
+REACH = (-7000, -7000), (7000, 5000)  # m east and north: all houses of buildings.json, which the test reads
 CELL = 25  # m: a square of the map counts when a roof has its first corner in it
 GAP, MARGIN, ROUGH = 150, 20, 15  # m; ROUGH: how far a line may lie from the squares
 ALONE = 1e5  # m²: a smaller patch than that is a few huts by themselves

@@ -31,12 +31,12 @@ low base therefore gets the height of its larger part. For 71 houses the map's o
 The guesses that are left were tried blind on 14,644 measured houses, each square kilometre guessed from the others: 2.7 m off along the
 walls where the old rule was 4.3 m off; 0.7 m off for the middle house (was 2.0). Worst are offices (5.3 m) and industry (3.6 m).
 
-What is left is mostly in Mölndal, outside the city's map: Toltorp (all), Toltorpsdalen (90%), a quarter of Krokslätt and Kallebäck.
+What was left on 24 December was mostly in Mölndal, outside the city's map: Toltorp (all), Toltorpsdalen (90%), a quarter of Krokslätt and Kallebäck.
 The old guesses were mostly too high, by 2.5 to 3 m in Tolered, Majorna, Bjurslätt and Annedal; in Vasastaden 1 m too low.
 
-`tests/heights.mjs` counts them in two parts since 26 December (issue #1911): 3,327 where the city has been surveyed (at most 3,950, a limit that only goes down) and 2,360 beyond the survey (at most 2,950).
+`tests/heights.mjs` counts them in two parts since 26 December (issue #1911): 3,318 where the city has been surveyed (at most 3,950, a limit that only goes down) and 2,367 beyond the survey (at most 2,950).
 A real house beyond the border with a guessed height is nearer to the truth than the box of `outskirts.js` it replaces, which nothing counts: the pull request that brings such houses may raise the
-second limit by their number, and says so. The place decides which part a house is in: `tests/lib/survey-area.js`, drawn round all roofs of the survey by `pipeline/survey_edge.py`.
+second limit by their number, and says so. The place decides which part a house is in: `tests/lib/survey-area.js`, drawn round the roofs of the survey, without small patches by themselves, by `pipeline/survey_edge.py`.
 
 ## Checked against sources that were not used to make them
 | | houses | before | after |
