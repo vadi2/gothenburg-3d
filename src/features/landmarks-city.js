@@ -163,6 +163,7 @@ export default {
     addFogelbergTower(ctx, sites);
     addMilestone(ctx, sites);
     addLisebergBridge(ctx, site);
+    sites.noGrass();
     // They join the street lamps (halo, and real light near the rider) once sky-hung-lamps.js has made its list.
     ctx.onUpdate(() => {
       if (!lights.length || ctx.stats.hungLamps === undefined) return;

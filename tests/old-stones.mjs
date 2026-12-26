@@ -104,6 +104,14 @@ for (const r of solidRings) for (let i = 0; i < r.length; i += 2) assert(room(r[
 const [ericsson, floorE] = [buildEricsson, buildEricssonFloor].map((build) => shape(ERICSSON, roundIt, (p, drop) => build(THREE, p, drop), onFloor)), ys = ericsson.pos.filter((_, i) => i % 3 === 1);
 assert(ys.every(Number.isFinite) && floorE.pos.every(Number.isFinite) && Math.abs(Math.max(...ys) - ERICSSON.high) < 0.01);
 assert(faces(ericsson).filter(([m]) => m[1] > 1.7 && Math.hypot(m[0], m[2] + 4.33) < 1.3).every(([m, n]) => n[1] > 0.99 || m[0] * n[0] + (m[2] + 4.33) * n[2] > -0.01), 'faces of the pedestal look inward');
+// From wherever one stands round it, every line of sight meets a face that looks back: no gap to see through, nothing inside out.
+const stoneE = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(ericsson.pos, 3)), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), ray = new THREE.Raycaster();
+for (let k = 0; k < 400; k++) {
+  const a = k * 2.399, eye = new THREE.Vector3(Math.sin(a) * 12, 1.4, -4.33 + Math.cos(a) * 12), aim = new THREE.Vector3(Math.sin(k) * 0.4, 0.3 + (k / 400) * 5.6, -4.33);
+  ray.set(eye, aim.sub(eye).normalize());
+  const [hit] = ray.intersectObject(stoneE);
+  assert(hit && hit.face.normal.dot(ray.ray.direction) < 0.001, `one looks into the stone from ${eye.x.toFixed(1)}, ${eye.z.toFixed(1)}, at ${hit?.point.y.toFixed(2)} m`);
+}
 let stopped = 0;
 for (let i = 0; i < ericsson.pos.length; i += 3) { // a bike meets something wherever stone stands above the floor
   const [x, y, z] = ericsson.pos.subarray(i, i + 3), at = there(x, z);

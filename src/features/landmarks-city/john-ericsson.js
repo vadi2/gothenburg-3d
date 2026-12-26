@@ -85,13 +85,17 @@ export function buildEricsson(THREE, p, drop) {
   for (const [hex, top, lines] of [
     [LOW, true, [[2.46, 2.02, foot], [2.46, 2.02, 0.23], [2.43, 1.99, 0.26]]],
     [STONE, false, [[1.8, 1.43, 0.24], [1.78, 1.41, 0.54], [1.83, 1.46, 0.61]]],
-    [TRIM, true, [[1.9, 1.53, 0.61], [1.96, 1.59, 0.65], [1.98, 1.61, 0.71], [1.95, 1.58, 0.78], [1.88, 1.51, 0.8]]],
+    [TRIM, true, [[1.83, 1.46, 0.61], [1.9, 1.53, 0.61], [1.96, 1.59, 0.65], [1.98, 1.61, 0.71], [1.95, 1.58, 0.78], [1.88, 1.51, 0.8]]],
   ]) {
     skin(lines.map(([w, front, y]) => ring(bowed(w, front, 0.6), y)), hex, true);
     const [w, front, y] = lines[lines.length - 1];
     if (top) lid(bowed(w, front, 0.6), y, hex);
   }
-  for (const [hex, ...rows] of PEDESTAL) skin(rows.map(([w, y, r]) => ring(rounded(w, r), y)), hex, true);
+  PEDESTAL.forEach(([hex, ...rows], i) => {
+    const rings = rows.map(([w, y, r]) => ring(rounded(w, r), y)), [w, y, r] = PEDESTAL[i - 1]?.at(-1) ?? rows[0];
+    if (rows[0][0] > w) skin([ring(rounded(w, r), y), rings[0]], hex, true); // it juts out over the piece below: its underside
+    skin(rings, hex, true);
+  });
   for (const [w, y, r] of [[1.14, 1.09, 0.35], [1.13, 2.3, 0.34], [0.76, 3.15, 0.17], [0.575, 5.05, 0.12], [0.63, 5.68, 0.15], [0.48, HIGH, 0.25]]) lid(rounded(w, r), y, STONE);
   // The stone the eagle stands on
   const bracket = [[0.12, 3.16, 0.6], [0.15, 3.28, 0.74], [0.21, 3.5, 0.82], [0.3, 3.62, 0.98], [0.32, 3.66, 1.02], [0.32, 3.75, 1.02]].map(([w, y, out]) => [[w, y, BACK + 0.5], [w, y, BACK + out], [-w, y, BACK + out], [-w, y, BACK + 0.5]]);
