@@ -1,7 +1,7 @@
 """Rows of parking bays in Länsmansgården's western half, and how full they are: into bays.json and car-park-fill.json (T52).
 
 Usage: python3 -I pipeline/lansmansgarden_bays.py [DATA_DIR]    (default: public/data; after bays.py and car_park_fill.py; it only adds what is missing: after a change in ROWS take the old lines out first)
-Source: the city's aerial photo of 2025 (Ortofoto, CC0), read by eye to about half a metre. The asphalt is in asphalt_yards.py, the bays on the parking decks in src/yards/lansmansgarden-west.js.
+Source: the city's aerial photo of 2025 (Ortofoto, CC0), read by eye to about half a metre. The asphalt is in asphalt_yards.py, the bays on the parking decks in src/yards/far/lansmansgarden-west.js.
 """
 import pathlib, sys
 

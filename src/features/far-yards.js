@@ -19,7 +19,6 @@ import { RYA_YARDS } from '../yards/rya-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HILLS_COURTS, HILLS_PLAY } from '../yards/brunnsbo-hills.js';
-import { NORTH_WEST_COURTS, NORTH_WEST_DECKS, NORTH_WEST_PLAY } from '../yards/lansmansgarden-west.js';
 import { ROW_WALLS } from '../yards/brunnsbo-rows.js';
 import { boardLook, grain } from '../core/board-look.js';
 import { model } from './street-models.js';
@@ -39,7 +38,6 @@ const PIECES = 3, FLAT = 0.02;   // of a line of 5 m, where the ground bends by 
 const CLEAR = 2.5;               // m beside a yard without a tree
 const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...KORTEDALA_YARDS, ...ROW_LANES], PAVED = [...KORTEDALA_PAVED, ...ROW_TERRACES], COURTS = [...EAST_COURTS, ...SOUTH_COURTS], PLAY = [...EAST_PLAY, ...FLATS_PLAY, ...HILL_PLAY, ...SCHOOL_PLAY, ...TYNNERED_PLAY], GRAVEL = [...BARRACKS_GRAVEL, ...KORTEDALA_GRAVEL, ...HILL_GRAVEL];
 COURTS.push(...HILLS_COURTS); PLAY.push(...HILLS_PLAY); // north of Brunnsbo
-COURTS.push(...NORTH_WEST_COURTS); PLAY.push(...NORTH_WEST_PLAY); // Länsmansgården
 YARDS.push(...RYA_YARDS); // in the west
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
 // The places that have a file of their own. New ones go there, not into the lists above
@@ -88,7 +86,6 @@ export default {
       for (const row of [...VARVET_ROWS, ...SCHOOL_ROWS]) jobs.push([ground, row, on]);
       TYNNERED_DECKS.forEach(cover);
       for (const row of TYNNERED_ROWS) jobs.push([ground, row, on]);
-      NORTH_WEST_DECKS.forEach(cover);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const row of [...BAYS, ...UTBY_ROWS]) jobs.push([ground, row, on]); // after all of those above
       const listed = jobs.length;
