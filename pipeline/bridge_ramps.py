@@ -17,6 +17,7 @@ from pack import write_layer  # noqa: E402
 RAMPS = [("Hisingsbron", [(241.4, 256.0), (229.9, 293.0), (214.8, 351.5), (209.9, 367.4)], 6.0, 21.0)]  # by Nordstan
 OUT = 4.0    # m beyond its edge where the ground is measured: nearer the scan shows the wall itself
 SOFT = 6.0   # m beyond that along which this ends
+ONLY_BUSES = 2  # the field "no" of a street, see street_access.py
 DROP = 3.0   # m along which the ground falls away below it: one step of the fine grid
 
 
@@ -25,13 +26,27 @@ def smooth(t):
     return t * t * (3 - 2 * t)
 
 
+def part_ways(segments, area):
+    """Cuts a busway that starts on a ramp and leaves it further down, so that its first part can go up with the ramp."""
+    for s in list(segments):
+        points = list(zip(s["p"][::2], s["p"][1::2]))
+        if s.get("no") != ONLY_BUSES or s.get("br") or s.get("tu"):
+            continue
+        on = [area.covers(shapely.Point(x / 10, y / 10)) for x, y in points]
+        n = on.index(False) if False in on else 0
+        if n >= 2 and not any(on[n:]):
+            segments.append({**s, "p": [v for q in points[:n] for v in q]})
+            s["p"] = [v for q in points[n - 1:] for v in q]
+
+
 def fix(segments):
     """Marks what lies on a ramp, as a street or track of a bridge on land. Returns how many."""
     done = 0
     for name, middle, half, _ in RAMPS:
         area = shapely.LineString(middle).buffer(half, cap_style="flat")
+        part_ways(segments, area)
         for s in segments:
-            if s["t"] != "rail" and s.get("n") != name or s.get("br") or s.get("bs") or s.get("tu") or not area.covers(shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10)):
+            if s["t"] != "rail" and s.get("no") != ONLY_BUSES and s.get("n") != name or s.get("br") or s.get("bs") or s.get("tu") or not area.covers(shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10)):
                 continue
             s["lv"] = 1
             if s["t"] == "road":

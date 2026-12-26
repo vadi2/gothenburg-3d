@@ -133,6 +133,9 @@ const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flat
   check('and the ground beside its ramp is flat', Math.max(...ground) < 2, `${Math.min(...ground).toFixed(1)} to ${Math.max(...ground).toFixed(1)} m`);
   const spots = decks.filter((d) => d.s.c === 'tram').flatMap((d) => d.pts.slice(1, -1)).filter((p) => p.x > 195 && p.x < 245 && p.z > -410 && p.z < -255).map((p) => `${p.x.toFixed(1)},${p.z.toFixed(1)}`);
   check('with no track laid twice', spots.length > 20 && new Set(spots).size === spots.length, `${spots.length} places`);
+  const pieces = decks.filter((d) => d.land && d.s.c === 'tram').flatMap((d) => d.pts.slice(1).map((b, i) => [d.pts[i], b])).filter((q) => q.every((p) => p.x > 210 && p.x < 240 && p.z > -345 && p.z < -290));
+  const below = segments.filter((s) => s.n === 'Hisingsbron' && s.t === 'road' && !s.onTracks).flatMap(({ p }) => p.filter((v, i) => i % 2 && p[i - 1] > 2050 && p[i - 1] < 2450 && v > 2900 && v < 4950));
+  check('filled between walls, with the busway on top and not below', pieces.length > 10 && pieces.every(([a, b]) => isSolid(a, b)) && !below.length, `${pieces.length} pieces, ${below.length} corners of it on the ground`);
 }
 {
   const y = deckAt('service', 201, -396);

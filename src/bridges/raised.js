@@ -14,6 +14,7 @@ const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 
 const MINOR = new Set(['unclassified', 'residential', 'living_street', 'service']);
 const RAILS = new Set(['tram', 'standard_gauge']);
 const RAIL_W = 3.2;              // deck width of one track
+const ONLY_BUSES = 2;            // the field "no" of a street, see pipeline/street_access.py
 const STAIRS = 3;                       // steps climb this much faster,
 const STEEP = 0.62;                     // and up to this steep to reach the ground at their foot
 const JOINT = 0.6;                      // m above the ground from which a path that joins a bridge gets a ramp
@@ -39,8 +40,9 @@ const RIDE = { on: RAILS, clear: KINDS[0].clear, gentle: 0.12, steepest: 0.12, r
 const under = (s) => (s.t === 'rail' ? 'rail' : WALK.has(s.c) ? 'walk' : 'drive');
 const level = (s) => s.lv ?? 0;
 export const widthOf = (s) => (s.t === 'rail' ? RAIL_W : roadWidth(s));
-// What becomes of a part of a cut line: it lies on the ground, is raised, is a bridge of the map, or stays as it was.
-export const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3;
+// What becomes of a part of a cut line: it lies on the ground, is raised, is a bridge of the map, stays as it was, or runs on the deck of
+// tracks (s.onTracks), which is its road too: nothing of it lies on the ground.
+export const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3, CARRIED = 4;
 const SLIP = [0.065, 0.085];             // slope of a slip road on its way up to the ramp that it joins: if there is room, at most
 const LOW = { edge: 0.1, from: 0.75, to: 2.5, long: 45, below: 0.08 }; // m: a street on the ground doesn't fit under a deck this low, so it crosses it on the level, unless it runs under it for longer
 const LOW_WALK = { from: 0.12, to: 2, below: 0.03 }; // the same for a path, which has to meet the asphalt without a step and may have an underpass
@@ -111,7 +113,8 @@ export function cutStreet(segments, s, parts) {
     part.p = p;
     delete part.bs;
     if (whole.e) part.e = (k ? 0 : whole.e & 1) | (k < parts.length - 1 ? 0 : whole.e & 2);
-    if (up === BRIDGE) { part.br = 1; part.lv = Math.max(1, whole.lv ?? 1); }
+    if (up === CARRIED) part.onTracks = true;
+    else if (up === BRIDGE) { part.br = 1; part.lv = Math.max(1, whole.lv ?? 1); }
     // Whatever is laid along streets on the ground (kerbs, lamps, trees) leaves the ramps of car roads alone.
     else if (up !== AS_IS && !WALK.has(s.c)) { if (up) { part.ramp = !part.br; part.br = 1; } else { delete part.br; delete part.lv; } }
     if (k) segments.push(part);
@@ -167,17 +170,33 @@ export function cutRailBridges(segments, inWater) {
 
 /**
  * Bridges of car roads that got no deck, because nothing passes below them on this map or there is no room for ramps:
- * they lie on the ground like any other street, with the same markings, kerbs and wear. Returns the cuts, like findRaised().
+ * they lie on the ground like any other street, with the same markings, kerbs and wear. Those for buses on the bridge of the trams
+ * stay up there with them: trackAt(x, z) is the raised track there, or null. Returns the cuts, like findRaised().
  */
-export function layFlat(segments, owned) {
+export function layFlat(segments, owned, trackAt) {
   const cuts = [];
   for (const s of segments) {
     if (!s.br || s.t !== 'road' || s.tu || !DRIVE.has(s.c) || owned.has(s)) continue;
-    const cut = { s, parts: [{ p: s.p, up: GROUND }] };
+    const cut = { s, parts: s.no === ONLY_BUSES ? alongTracks(s.p, trackAt) : [{ p: s.p, up: GROUND }] };
     cutStreet(segments, s, cut.parts);
     cuts.push(cut);
   }
   return cuts;
+}
+
+/** Line p of a street, cut where the raised tracks that it runs on begin and end. */
+function alongTracks(p, trackAt) {
+  const parts = [], up = (x, y) => (trackAt(x / 10, -y / 10) === null ? GROUND : CARRIED);
+  let part = null;
+  for (let i = 0; i + 3 < p.length; i += 2) {
+    const dx = p[i + 2] - p[i], dy = p[i + 3] - p[i + 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10));
+    for (let k = 0; k < n; k++) { // a metre at a time
+      const at = (t) => [p[i] + dx * t / n, p[i + 1] + dy * t / n].map(Math.round), is = up(...at(k + 0.5));
+      if (part?.up !== is) { if (part && k) part.p.push(...at(k)); part = { p: at(k), up: is }; parts.push(part); }
+    }
+    part.p.push(p[i + 2], p[i + 3]);
+  }
+  return parts;
 }
 
 /** Heights of the decks found so far. */

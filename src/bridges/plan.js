@@ -185,7 +185,7 @@ function plan({ segments, shore, ground }) {
   for (const d of decks) if (d.land && d.rail) comeDown(d.pts);
   meetAgain(decks);
 
-  const { grid, deckAt } = indexDecks(decks);
+  const { grid, deckAt, trackAt } = indexDecks(decks);
   levelPaths(decks, deckAt);
   // Tracks in a raised street lie on top of whichever deck is the highest there.
   for (const d of decks) if (d.land && d.rail) for (const p of d.pts) {
@@ -219,9 +219,10 @@ function plan({ segments, shore, ground }) {
     }
   }
   besideStreets(decks, segments, owned, ground);
+  const flat = layFlat(segments, owned, (x, z) => trackAt('tram', x, z, widthOf({ t: 'rail' })));
   openPassages(grid, segments, owned, ground);
   chooseFeet(decks.filter((d) => d.land), land.free);
-  return { decks, deckAt, cuts: [...railCuts, ...longer, ...land.cuts, ...layFlat(segments, owned)] };
+  return { decks, deckAt, cuts: [...railCuts, ...longer, ...land.cuts, ...flat] };
 }
 
 /** finishDeck smooths each track by itself, which took those that raised.js had made level a little apart again. Where they join a bridge over water they stay. */
@@ -300,12 +301,12 @@ function indexDecks(decks) {
     return best;
   }
 
-  /** Height of street s itself at (x, z), whatever else lies above or below; undefined where it isn't raised.
+  /** Height of street s itself (or of the tracks that carry it) at (x, z), whatever else lies above or below; undefined where it isn't raised.
    *  within: m past the end of the raised part that still count as on it. */
   const heightOn = (s, x, z, within = Infinity) => {
     let best = Infinity, y;
     for (const { a, b, d } of grid.at(x, z)) {
-      if (d.s !== s) continue;
+      if (d.s !== s && !(s.onTracks && d.land && d.rail)) continue;
       const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, along = ((x - a.x) * dx + (z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, along));
       if (Math.abs(along - t) * Math.sqrt(l2) > within) continue;
       const off = Math.hypot(x - a.x - t * dx, z - a.z - t * dz);
@@ -671,7 +672,7 @@ export function packPlan({ segments, shore, ground }) {
   for (const { wet, up, piece: q, foot } of pts) out.push(wet | up << 1 | !!q?.shared << 2 | !!foot << 3 | (q?.gapL ?? 0) * 2 << 4 | (q?.gapR ?? 0) * 2 << 8 | !!q?.open << 12 | !!q?.streetL << 13 | !!q?.streetR << 14);
   tiltDecks(decks, ground, leans);
   layWedges(decks, deckAt, ground);
-  const raised = new Set(decks.map((d) => d.s)), onLand = copy.filter((s) => s.t === 'road' && !s.tu && !(s.lv < 0) && !raised.has(s) && STREETS.test(s.c));
+  const raised = new Set(decks.map((d) => d.s)), onLand = copy.filter((s) => s.t === 'road' && !s.tu && !(s.lv < 0) && !raised.has(s) && !s.onTracks && STREETS.test(s.c));
   const cells = findHoles(decks.filter((d) => !isJetty(d)), onLand.map((s) => ({ xz: flatToXZArray(s.p), half: roadWidth(s) / 2 })), shore.inWater, ground);
   out.push(cells.length);
   for (const { i, j, y, land } of cells) out.push(i, j, land, ...y.map((v) => Math.round(v * 100)));
