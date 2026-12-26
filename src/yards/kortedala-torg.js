@@ -3,7 +3,7 @@
 const RED = '#7f5b50', EDGE = '#77767a', GREY = '#97918a', BED = '#5d6040';
 
 /** Along `line`, `wide` metres across: an outline. */
-function band(line, wide) {
+export function band(line, wide) {
   const side = (s) => line.map(([x, z], i) => {
     const [x0, z0] = line[Math.max(0, i - 1)], [x1, z1] = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(x1 - x0, z1 - z0);
     return [x + ((z1 - z0) / l) * s, z - ((x1 - x0) / l) * s];
