@@ -4,7 +4,7 @@ The game's block (`districts/johanna.js`) was built from the plan of 2019. The a
 **Seen** = in a photo, (w) = written by the architect, (a) = assumed. Photo names: [photos.md](photos.md). Colours are the middle pixel of a patch, some in shade, all edited by the photographer.
 Compared in Standard on 720b25240 at 13:00. Not compared in Cinematic.
 
-General Architecture for Hufvudstaden, builder NCC. Before: houses of 1803, 1887 and 1973 and a plot empty since a fire in 2005 (w). The brick fronts of the 1970s got a new skin of **bricks reused from the courtyard** (w);
+General Architecture for Hufvudstaden, builder NCC, opened on 1 October 2026 (w). Before: houses of 1803, 1887 and 1973 and a plot empty since a fire in 2005 (w). The brick fronts of the 1970s got a new skin of **bricks reused from the courtyard** (w);
 **134 works of art by Ralph Bergholtz from the old houses sit in new places in the fronts** (w): square enamel tiles (a) with round, coloured patterns on black.
 
 ## Södra Hamngatan from east to west (seen)
@@ -15,14 +15,14 @@ General Architecture for Hufvudstaden, builder NCC. Before: houses of 1803, 1887
 | No. 53 | 260,42 | **Two tones of red-orange brick**, paler from the fourth row up: `#c9a37e` above, `#ae8160` below; **wine-red window frames** | One even brown brick, grey frames |
 | No. 51 | 247,46 | **Yellow brick** `#cbb88e` | Orange-brown brick |
 | No. 49 | 234,50 | Brown-orange brick, `#74685c` low in shade, paler above | Brown brick, nearly the same as its neighbours |
-| No. 47 | 222,57 | Pale grey marble (a), `#b0b6b4` under cloud, `#d3cdcf` in light | White, close to the photo |
+| No. 47 | 222,57 | Pale grey marble, probably from Ekeberg (that it was used in the block is written), `#b0b6b4` under cloud, `#d3cdcf` in light | White, close to the photo |
 | No. 45, 1887 | 208,72 | See below | See below |
 
-Measured off the straight photo [johanna-1], with the width of no. 55 (14.5 m in the data) as the scale: windows every 2.35 m, 1.85 m wide and 1.9 m high; floors 2.9 to 3.4 m; the three brick fronts 21.5 m high to the edge, about 13.5 m wide each.
+Measured off the straight photo [johanna-1], with no. 55 as the scale (14.5 m in the data; its eastern edge is outside the picture, taken as symmetrical (a)): windows every 2.35 m, 1.85 m wide and 1.9 m high; floors 2.9 to 3.4 m, 3.9 m from the first to the second; no. 53 is 21.5 m high to the edge. Nos 53 to 49 together are 40.4 m wide (data), about 13.5 m each (a).
 
 **No. 55**
 - The arches are 6.9 m high, on piers and a low foot of grey-veined marble. In each: a brown wooden double door, over it a **field of ribbed red-brown copper** (`#714f46` under cloud, bright red-brown in light) 1.5 m high, then the round window.
-- **A row of twelve art tiles right under the roof's edge**, about 0.8 m square (a), blue, green, orange and red on black; three more on each side wall.
+- **A row of twelve art tiles right under the roof's edge**, about 0.8 m square (a), blue, green, orange and red on black; three more on the west wall, two on the east wall.
 - The two top rows of windows have a slab of pale stone under them. Dark brown frames, one upright bar.
 
 **No. 53**

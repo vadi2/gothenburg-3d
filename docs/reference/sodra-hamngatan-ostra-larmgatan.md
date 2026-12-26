@@ -23,7 +23,7 @@ From 178,32 facing yaw 103 and 207,50 facing yaw 75. *Game*: a yellow and a pale
 - **The corner at Fredsgatan, 205,65**, 1880s (w): **yellow-red brick with plaster details** (w), orange ochre `#a58066` in the photo; three high floors and a low one under the eaves (w), a small gable
   over every window on the second row, shops below; on Fredsgatan rough grey stone round the doors.
 - East of it was a **burnt-out plot** (w) with a bare yellow wall and hoardings; since 2026 the finished [Kvarteret Johanna](kvarteret-johanna.md) stands there.
-- **Then a block planned in 1972 (w), built about 1980 (a), 280,50**, that looks like five or six houses: the **bricklaying, the kind of brick, the rhythm of the windows and the height of the eaves change** (w) about every 15 m (a): red-brown, yellow-brown, dark red,
+- **Then a block planned in 1972 (w), built in 1973 (w, the architect of its rebuilding), 280,50**, that looks like five or six houses: the **bricklaying, the kind of brick, the rhythm of the windows and the height of the eaves change** (w) about every 15 m (a): red-brown, yellow-brown, dark red,
   ochre. Rows of small windows, set-back glass top floors (w), **canopies clad in green copper** (w), one glazed bay in dark red. Five floors.
 - At Hotellplatsen its corner stands on **square brick piers** `#756b5f`, open below. The same on Drottninggatan: rough yellow brick with large square openings to an arcade.
 - **Göta Källare, 320,-2**: pale grey plaster `#8b8f8e` in shade, **grooved ground floor and corners, dark red windows**, small roofs over the middle windows, a **statue in a niche** (four of them), a flat **green copper roof**. Measured off straight photos: [Brunnsparken's two old hotels](brunnsparken-fronts.md). *Game*: white

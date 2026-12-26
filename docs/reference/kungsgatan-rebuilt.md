@@ -54,7 +54,7 @@ Rebuilt 2019 to 2023. The fronts to Kungsgatan and the lower roof with its dorme
 
 ## Kochska huset, Kyrkogatan at the corner of Korsgatan (-24,229)
 Built in the 1820s for the merchant Hans Christian Koch as an inn, wine cellar and home; from the 1920s to 2022 the glass shop of the Josephsson family. Restored by Wallenstam, ready in 2025, architects Kaka (w) [kochska].
-In the data 11.6 m high, 24 m on Korsgatan and 28 m on Kyrkogatan. The place follows from the text ("opposite the cathedral") and the air photo: green roof, cut corner, white cover over the neighbour to the east, as in the photo.
+In the data 11.6 m high, 23 m on Korsgatan and 28 m on Kyrkogatan. The place follows from the text ("opposite the cathedral") and the air photo: green roof, cut corner, white cover over the neighbour to the east, as in the photo.
 
 **Seen** (2025, thin cloud, from the crossing):
 - **Three floors: shop, one floor in old brick, one low floor in smooth pale plaster on top.** No dormers.

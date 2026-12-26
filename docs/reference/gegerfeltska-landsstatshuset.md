@@ -3,37 +3,38 @@
 Two houses repaired outside by spring 2026, both quite different in the game. **Seen** = in a photo, (w) = written by the owner or in the news, (a) = assumed. Photo names: [photos.md](photos.md).
 Compared in Standard on 720b25240 at 13:00. Not compared in Cinematic.
 
-## Gegerfeltska villan, Arkitektgatan 4 (-286.6,599.1) (seen, [gegerfelt-2026], [gegerfelt-front])
-Built 1874 to 1875 by Victor von Gegerfelt as his own home, neo-Renaissance, protected with its garden since 1967. Roof, plaster, leaded windows and the cast iron fence with bronze knobs repaired by April 2026 (w).
+## Gegerfeltska villan, Arkitektgatan 3 (-286.6,599.1) (seen, [gegerfelt-2026], [gegerfelt-front])
+Built 1874 to 1875 by Victor von Gegerfelt as his own home, neo-Renaissance, protected with its garden since 1967. Roof, plaster, leaded windows and the cast iron fence with bronze knobs repaired by April 2026 (w). (The owner writes no. 3, the news article no. 4.)
 
-- **Shape**: a low villa, not a town house. The front is 18.3 m long (data) and about 11.7 m to the eaves (measured off the front photo with that length). It has **three parts; the middle one, about 7.9 m, stands out and is higher**. Low side
-  parts end in **curved gables with a round window** in a cream ring.
+- **Shape**: a free-standing villa of two floors over a high cellar floor, about 11.7 m to the eaves (measured off the front photo with the front's 18.3 m in the data; the game's house is 10.3 m). Wide, low, with few large windows.
+- **The front, east, to Arkitektgatan**: three parts, each with three rows of windows. The middle, about 7.9 m, stands out and is about 0.7 m higher.
+- **The west side** (outline and gegerfelt-2026): the middle, 8.2 m, stands out 1.4 m; **the two corners beside it are lower, each with a round window in a curved gable** in a cream ring.
 - **Walls**: rough pink-beige plaster `#c9b8a1` in sun, `#ae9881` in shade. Corner stones, bands, window frames and the whole top floor smooth cream, `#f9f9ed` in sun, `#e8eadc` to `#c5b69f` in shade.
-- **Windows**: dark green frames, flat arches over them, few and tall: one each side of the middle, low ones in the half-sunk floor below; in the middle five narrow ones close under the eaves.
+- **Windows of the front**: dark green frames. Each side part has one tall window under a flat arch, a low one below it and one of two panes in the top floor; the middle has **five narrow ones close under the eaves**.
 - **Over the green door (`#3e543d`) a green wooden bay with leaded panes**, `#5d725d`, about 5.7 m wide and 3.1 m high, on brackets.
 - **Roof**: low, hipped, blue-grey sheet `#737583`; wide eaves on a row of small blocks; **broad cream chimneys**, one with a figure on top.
-- **Garden** (seen): lawn, rhododendrons, large bare birches (a) by the street; **a black iron fence with thin uprights and stepped pattern on a low wall of rough granite**, a double gate. Slabs along the wall, then a street of setts.
-- The yellow brick beside it is the English church (a).
+- **Garden** (seen): lawn and rhododendrons before the front, large bare trees at the back. **A black iron fence with a stepped pattern on a low granite wall, a single gate in line with the door.** At the yard in the south-west a plainer fence with spear points and a
+  double gate. Slabs along the wall, then a street of setts.
+- In the front photo the yellow brick on the right is the English church, on the left a school building (a). In gegerfelt-2026 the brick wall on the left is the neighbour at -318,609 (a).
 
 *Game*, from -265.8,592.8 facing yaw 253 and -275,572 facing yaw 203: a town house of three full floors and seven windows a row, orange plaster, grooved ground floor, grey stone foot, two dark red doors at a corner, a pitched roof with plain gables on the short sides.
-No bay, no garden, no fence: setts and slabs up to the wall.
+Not compared from the west. No bay, no garden, no fence: setts and slabs up to the wall.
 
 ## Landsstatshus B (-418,188) and its lecture hall (-427,178), Stora Badhusgatan (seen, [landsstat-b])
 Behind Residenset, across from the river. B is from the 1940s by Erik Friberger, functionalism; the hall was added in 1996 (w). From 2024 on B's brick was cleaned and jointed again, the roof renewed, and the windows replaced by copies of the original
-ones (w). The photo is from a winter before that: the brick is probably paler and cleaner now (a).
+ones (w). The photo is from a winter before that: the brick is probably paler and cleaner now, and the window frames may look different (a).
 
 **B**, the end wall towards the street, 11.4 m wide (data):
 - **Yellow, handmade brick** (w), in the photo pale brown-yellow with many darker stones; the same from the ground to the top, **no stone foot, no bands, no frames**.
-- **Six rows of five nearly square windows**, in thin white frames, level with the wall, spread evenly.
-- The door is left of the middle, brown wood, under a thin flat canopy.
+- **Six floors: five rows of five nearly square windows**, in thin white frames, level with the wall, spread evenly; on the ground floor four, and in the axis furthest left the door, brown wood, under a thin flat canopy.
 - On top a **roof terrace: a row of white portal frames** along the edge, with railings and glass behind, open to the sky at the end. The roof is flat.
 - The long side is the same brick with few windows, in groups.
 
 **The hall**, between B and Residenset, three floors:
-- Ochre plaster `#8d7657` with a pale grey concrete band `#7c8a93` over the ground floor and another at the roof's edge; flat roof.
-- **Three columns of tall dark windows**, in each floor from slab to slab, between grey posts; the entrance under the third. A cut front that follows the street.
+- Ochre plaster `#8d7657` with a pale grey concrete band `#7c8a93` over the ground floor another at the roof's edge and a low grey foot; flat roof.
+- **Three columns of tall dark windows**, between narrow posts of the same ochre plaster, plaster also between the two upper rows; on the ground floor two windows, and the entrance in the third column. A cut front that follows the street.
 
-**Residenset** ([residens-canal], [landsstat-b]): pale pink plaster, grey corner stones, red-brown windows: right in the game, and Landsstatshus A beside it too.
+**Residenset** ([residens-canal], [landsstat-b]): pale pink plaster, grey corner stones, red-brown windows: right in the game. Landsstatshus A beside it is pale grey plaster with three arched brown doors (not compared again).
 
 *Game*, from -464,166 facing yaw 132: B is a **palace of about 1900**: bright yellow plaster, white corner stones and frames, a ground floor of grey stone with round-arched windows above it, four windows a row, a steep grey sheet roof with dormers.
 The hall is a white house with a grey foot, small single windows in pale frames and gables.

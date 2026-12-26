@@ -272,7 +272,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Dicksonska palatset | 398,506; 413,456 | Right since #1287: porch and glass verandas (towards Södra Vägen), iron fence | sveahuset |
 | Victoriapassagen, Vallgatan | -76,382 | Right since #1157; the plaster a little grey | sveahuset |
 | Kyrkogatan: Kochska huset | -24,229 | White palace, real old brick (row 145) | kungsgatan-rebuilt |
-| Arkitektgatan: Gegerfeltska villan | -286.6,599.1 | Orange town house, real low villa in a garden (row 148) | gegerfeltska-landsstatshuset |
+| Arkitektgatan: Gegerfeltska villan | -286.6,599.1 | Orange town house, real villa in a garden (row 148) | gegerfeltska-landsstatshuset |
 | Stora Badhusgatan: Landsstatshus B | -418,188 | Yellow palace, real plain brick block (row 149) | gegerfeltska-landsstatshuset |
 | Kvarteret Johanna | 208,72 to 301,78 | Shapes right, colours and details not (rows 146, 147) | kvarteret-johanna |
 | Kungsgatan: Strömshuset, Hernhutaren | -146,360; 94,285; 99,330 | Old palaces and brick instead of what stands there since 2023 (rows 139, 140) | kungsgatan-rebuilt |
