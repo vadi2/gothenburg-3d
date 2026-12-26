@@ -488,7 +488,7 @@ export const extruder = {
             const way = !look?.pairs && !look?.casements && mapped.find((o) => s0 >= o.s0 - 1e-9 && s1 <= o.s1 + 1e-9);
             if (way) {
               const foot = ri || plainYard ? null : look?.foot ?? footed, low = bottom - base, pale = look?.wells?.col;
-              const pieces = bands ? bands.map(([from, to, on]) => [from ?? low, to, on ? look.bands.col : pale, on && look.bands.smooth ? 0 : undefined])
+              const pieces = bands ? bands.map(([from, to, on]) => from === null && look.bands.over ? [low, to, look.foot[1], look.foot[2]] : [from ?? low, to, on ? look.bands.col : pale, on && look.bands.smooth ? 0 : on && look.bands.over ? look.foot[2] : undefined])
                 : foot && foot[0] > low ? [[low, foot[0], foot[1], foot[2] ? 1 : 0], [foot[0], undefined, pale]] : [plainYard ? [low, undefined, look.clad.col, look.clad.brick ? 1 : 0] : [low, undefined, pale]];
               const wide = { ...wall, place, count: plain ? 1 + (look?.sober ? SOBER : 0) : count, kind: plain ? LAMELLA : kind, seed, bits: plain ? bare : bits, pieces, up0: e0, up1: e1, col, cap };
               if (look?.evenRows) { // the storeys over the door keep the height they have beside it
@@ -514,6 +514,10 @@ export const extruder = {
               for (const [low, high, inBand] of bands) {
                 const on = inBand && well < 0; // a stairwell stays plain
                 t.setColor(on ? cap.set(yard ? look.penny.panel : look.bands.col) : well >= 0 ? cap.set(look.wells.col) : between ? cap.set(between) : col);
+                if (look.bands.over && well < 0) { // on a wall of render, the ground floor and the bands in the brick of `foot`
+                  if (low === null) t.setColor(cap.set(look.foot[1]));
+                  t.setFac(kind, seed, count, on || low === null ? own | F_BRICK : own);
+                }
                 if (look.bands.smooth || between) t.setFac(kind, seed, count, (on ? look.bands.smooth : between) ? own & ~F_BRICK : own);
                 const b = low ?? y0 - base, top = high ?? eaves;
                 deep(s0); t.vert(px, base + b, -py, L * s0, b, L, eaves);

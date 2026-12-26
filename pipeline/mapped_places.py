@@ -34,7 +34,7 @@ from extract_overture import RELEASE
 from far_gardens import longer, outskirts
 from far_houses import lists
 
-LEAST, HOME, FLATS = 12, 60, 260            # m2: smaller outlines are left out; from HOME a house; from FLATS one with more than one home in it
+LEAST, HOME, FLATS, HUT = 12, 60, 260, 110  # m2: smaller outlines are left out; from HOME a house; from FLATS one with more than one home in it; to HUT a garage or a shed, where the map calls it so
 KERB = 0.1                                  # m: how far a drive runs into the street as it is drawn
 REACH, DRIVE, PATH = 45, 3.0, 1.3           # m: the longest path or drive; how wide each is
 WIDE = {"living_street": "living_street", "residential": "residential", "service": "service", "unclassified": "unclassified", "tertiary": "tertiary"}  # streets with houses on them, and how wide they are drawn
@@ -270,7 +270,7 @@ def lay_out(place):
         for (x0, z0, x1, z1), more in place.asked.get("looks", []):
             if x0 <= middle.x < x1 and z0 <= -middle.y < z1:
                 said.update(more)
-        small = area < HOME and not address[0] and row["class"] not in ("detached", "house", "terrace", "apartments")
+        small = area < (HUT if place.asked.get("fine") and row["class"] in ("garage", "shed") else HOME) and not address[0] and row["class"] not in ("detached", "house", "terrace", "apartments")
         sort = "garages" if row["class"] == "garages" else "small" if small else row["class"] if row["class"] in SORTS else "detached" if area < FLATS else "apartments"
         said = {**({} if small else {k: v for k, v in said.items() if k not in SORTS}), **said.get(sort, {}), **hand}
         named = "look" in said  # then its roof is no guess either
@@ -281,13 +281,15 @@ def lay_out(place):
         row_of = row["class"] == "garages" and said.get("c", "garages") == "garages"
         works = area >= HOME and any(p.contains(middle) for p in place.works)
         school = next((t["amenity"] for t, p in place.schools if area >= HOME and p.contains(middle)), "kindergarten" if row["class"] == "kindergarten" else None)
-        flats = not small and not row_of and not works and not school and (area >= FLATS or row["class"] in ("apartments", "terrace") or said.get("c") in ("apartments", "terrace"))
+        flats = not small and not row_of and not works and not school and said.get("c") != "detached" and (area >= FLATS or row["class"] in ("apartments", "terrace") or said.get("c") in ("apartments", "terrace"))
         near = place.street(shape, address[0], flats)
         ring = np.round(np.array(shapely.geometry.polygon.orient(shape).exterior.coords)[:-1] * 10).astype(int)
         corners = [place.ground(*p) for p in ring / 10]
         low, high = min(corners), max(corners)
         b = {"r": ring.reshape(-1).tolist(), "g": 1}
         sides = [w for w in walls(shape) if w[2] > min(2.4, max(q[2] for q in walls(shape)) - 0.1)]
+        if place.asked.get("fine"):  # no door or gate in a wall against the next house
+            sides = [w for w in sides if not shapely.Point(w[0] + w[1]).intersects(blocked)] or sides
         toward = lambda w, p: float(np.dot(w[1], p - w[0]) / (math.dist(p, w[0]) + 1e-9))
         foot = np.array(shapely.ops.nearest_points(middle, near[0])[1].coords[0]) if near else None
         if row_of:
@@ -333,10 +335,10 @@ def lay_out(place):
                     drives.append((laid[1], lot.random()))
             elif entrances[n] and not said.get("nodoor"):
                 b["doors"], front = [], None
+                plain = row["class"] == "terrace" and len(ring) == 4
                 for p in sorted(entrances[n], key=lambda p: (p.x, p.y)):
                     # A point for the home, not for its door: that is towards the street, and in a plain row in one of its long sides
-                    plain = row["class"] == "terrace" and len(ring) == 4
-                    inside = near and (plain or shape.boundary.distance(p) > INSIDE)
+                    inside = plain or shape.boundary.distance(p) > INSIDE
                     least = 0.6 * max(w[2] for w in sides) if plain else 3 if inside else 0
                     w = min((w for w in sides if w[2] > least), key=lambda w: shapely.LineString(w[3:]).distance(p) + (near[0].distance(shapely.Point(w[0])) if inside else 0))
                     along = min(max(float(np.dot(p.coords[0] - w[3], w[4] - w[3])) / w[2] ** 2, 0.9 / w[2]), 1 - 0.9 / w[2])
@@ -429,18 +431,14 @@ def hedges(place, rows, free):
 
 
 def along_streets(place, rows, share):
-    """Hedges in front of the villas, 0.8 m from the street or the walk beside it; the drives and paths are cut out later."""
+    """Hedges in front of the villas, 0.8 m from the street or the walk beside it, within the place; the drives, the paths, the houses and the hedges that stand there are cut out later."""
     homes = [shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10) for b in rows if b["c"] == "detached"]
-    middles = shapely.MultiPoint([home.centroid for home in homes])
+    middles = shapely.centroid(homes)
     paved = shapely.union_all([line.buffer(half) for _, _, line, half in place.streets] + [line.buffer(WALK / 2) for good, line in place.walks if good])
-    edge = paved.buffer(3).buffer(-2.2).simplify(0.2).boundary
-    plots = shapely.STRtree(plot := shapely.get_parts(shapely.voronoi_polygons(middles)))
-    out = []
-    for home in homes:
-        if random.Random(f"{home.centroid.x:.0f} hedge").random() < share:
-            line = edge.intersection(plot[plots.query(home.centroid, predicate="within")[0]]).intersection(home.buffer(PLOT))
-            out += shapely.get_parts(shapely.line_merge(line) if line.geom_type == "MultiLineString" else line).tolist()
-    return out
+    edge = paved.buffer(3).buffer(-2.2).simplify(0.2).boundary.intersection(place.area)
+    plots = shapely.get_parts(shapely.voronoi_polygons(shapely.MultiPoint(middles)))
+    plots = plots[shapely.STRtree(plots).nearest(middles)]  # in the order of the homes
+    return [shapely.line_merge(edge.intersection(plot).intersection(home.buffer(PLOT))) for home, middle, plot in zip(homes, middles, plots) if random.Random(f"{middle.x:.0f} hedge").random() < share]
 
 
 def asphalt(place, drives, solid):
@@ -563,7 +561,7 @@ def main(raw, data, name):
     if place.asked.get("hedges", 1):
         lines = hedges(place, rows, clear) + lines
     if share := place.asked.get("fronts"):
-        lines += pieces(along_streets(place, rows, share), clear)
+        lines += pieces(along_streets(place, rows, share), shapely.union_all([clear, solid.buffer(0.5), shapely.MultiLineString(lines).buffer(1)]))
     fallen = felled(place, shapely.union_all([tar, *gravel, *[p for _, p in slabs]]).buffer(0.4))
     many = lambda items: "".join(f"  {item},\n" for item in items)
     coloured = lambda items: many(f'["{c}",{short(p.exterior.coords[:-1])}]' for c, p in items)
