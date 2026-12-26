@@ -27,7 +27,7 @@ What the walls look like was checked only for the preschool, the school and the 
 | 1582,2566, 1569,2509 and 1557,2626, Buråsskolan | Grey sheet, pale green chimneys along the ridge, a strip of copper at the bend, 1586,2561 | The same |
 | 1995,2822; 2002,2853; 2018,2882, the black offices | Dark flat roofs, two white rooms for machines on each | The same. Their place across the house is a guess: here the photo leans the other way, by about 5 m. |
 | 1005,2497 and 967,2486, two new houses by the park | Hipped roofs of pale grey sheet, not flat; solar cells to the south and on both sides of the long wing | The same; how steep they are is a guess |
-| 917,2500 | A white flat building against the villa, about 12 by 16 m, with a light of pale blue glass: a pool hall by the look of it. The survey does not have it. | The same, 5 m high (from its shadow, roughly) |
+| 924,2511 and 913,2510 | A villa with solar cells over the whole southern slope, a garage covered with them. The white field north of them with pale blue glass, once taken for a pool hall here, is a terrace round a pool under a sliding cover: the photo of 2021 shows the hole for it. | The cells, the pool without its cover |
 | 1549,2763; 1479,2795 | Brown to the north, four fields of solar cells over the whole southern slope, white chimneys | The same |
 | 1329,2729 | Orange tiles; bright red flat dormers: four small and two broader to the street, four broad and two small to the garden. The broad ones have an opening in them, perhaps a loggia. | The same without the openings |
 | 1369,2758 | Orange tiles, six pointed dormers under the same tiles to the east, four to the west; four broad chimneys, pinkish | The same |
