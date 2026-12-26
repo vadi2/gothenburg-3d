@@ -83,7 +83,8 @@ export default {
     // The file is for the whole city on its hills: not for ?only=... without them. The build must see the same streets and water.
     const use = ctx.stats.bridgesBaked = !!(ctx.terrain && baked && fits(baked, segments, shore));
     const { decks, owned, deckAt, heightOn, trackAt, holes } = openPlan(use ? baked : packPlan({ segments, shore, ground }), segments);
-    const overHole = overHoles(holes), holeAt = (x, z) => overHole(x, z) ?? slopeAt(ground, x, z);
+    const overHole = overHoles(holes), holeAt = (x, z, y) => overHole(x, z, y) ?? slopeAt(ground, x, z);
+    const holeBeside = (x, z, y) => { const h = overHole(x, z, y); return h !== null && h < y - STEP_DOWN ? null : holeAt(x, z, y); }; // one that goes on from an edge at height y, not one far below it
     joinJetties(decks);
     tiltDecks(decks, ground, leans);
     layWedges(decks, deckAt, ground);
@@ -103,7 +104,7 @@ export default {
       const on = deckUnder(x, z, y);
       if (on?.piece.overTram) return on.y + riseOver(on.piece.d, x, z, on.y, deckAt);
       if (on) return on.piece.d.land || on.cap ? Math.max(on.y, ground(x, z)) : on.y; // a ramp along a slope, or past the end of a bridge: the hill can be higher
-      const pool = inPool(x, z), floor = pool ? floorAt(x, z, y) : null, g = floor ?? platforms.at(x, z) ?? holeAt(x, z) ?? ground(x, z);
+      const pool = inPool(x, z), floor = pool ? floorAt(x, z, y) : null, g = floor ?? platforms.at(x, z) ?? holeAt(x, z, y) ?? ground(x, z);
       return pool && floor === null && g > y ? y : g; // beside the low boards lies water, not a bank for a wheel to climb
     };
     const elsewhere = (y) => ctx.mode === 'ride' && ctx.player && Math.abs(ctx.player.position.y - y) > HEADROOM;
@@ -123,7 +124,7 @@ export default {
       const p = ctx.player?.position;
       // Standing on the quay below a high bridge doesn't let you ride out over the water.
       const y = p && ctx.mode === 'ride' && Math.hypot(p.x - x, p.z - z) < 10 ? p.y : Infinity;
-      return !!deckAt(x, z, y) || floorAt(x, z, y) !== null || platforms.at(x, z) !== null || holeAt(x, z) !== null;
+      return !!deckAt(x, z, y) || floorAt(x, z, y) !== null || platforms.at(x, z) !== null || holeAt(x, z, y) !== null;
     });
 
     // Nobody rides off a raised footbridge, whichever way decks and stairs meet: a step down of more than a metre is shut.
@@ -154,7 +155,7 @@ export default {
     const ends = trackEnds(segments);
     for (const d of decks) if (d.rail && d.s.c === 'tram') d.rails = onTop(bendRails(d.pts, d.s, ends), d, deckAt);
     markCrossings(decks, deckAt);
-    for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts, holeAt);
+    for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts, holeBeside);
     for (const { i, j, y, land } of holes) {
       const x = i * CELL, z = j * CELL;
       surface.quad(x, y[0], z, x, y[2], z + CELL, x + CELL, y[3], z + CELL, x + CELL, y[1], z, land === 2 ? 'paving' : 'asphalt');
@@ -816,6 +817,7 @@ function meetsEnd(a, b, o, d, deckAt) {
 const EDGE_IN = 0.4; // m that an edge line runs into the roadway of another ramp
 const APRON = 1.6; // m of asphalt under the joint between a ramp and a street
 const LEVEL = 0.5; // m: a ramp lower than this is still part of the street beside it
+const FOOT = 12;   // m: so far from its foot a ramp still lies in the crossing that it comes down to
 
 /** Does the asphalt of a street on the ground cover (x, z)? Knows only the surroundings of low ramps and of the ends of river bridges. */
 function streetsBeside(segments, owned, decks) {
@@ -993,7 +995,7 @@ function overTram(surface, structure, d, a, b, colour, deckAt) {
   }
 }
 
-function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts, holeAt) {
+function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts, holeBeside) {
   const { hw, s, major, rail } = d, pts = d.drawn ?? d.pts; // drawn: see bridges/tapers.js
   const pier = isJetty(d);
   const colour = pier ? 'wood' : s.c === 'cycleway' ? (d.group?.lift ? 'asphalt' : 'cycle') : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt';
@@ -1134,7 +1136,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     const under = (gap, w) => (d.land && gap !== null ? hw : w);
     if (d.land ? hangs(a, b) : a.h > 1 || b.h > 1) structure.strip(a, b, under(q.gapL, q.l), -under(q.gapR, q.r), -thick, body);
     // Where a hole beside it is closed (holes.js), one goes straight on there.
-    const outer = [[1, q.gapL, q.l], [-1, q.gapR, q.r]].flatMap((e) => (d.sides ? [[a, b]] : besideHoles(a, b, e[0] * (hw + 0.25), holeAt, inWater, (x, z) => !!deckAt(x, z, a.y + 1, d))).map((part) => [...e, ...part]));
+    const outer = [[1, q.gapL, q.l], [-1, q.gapR, q.r]].flatMap((e) => (d.sides ? [[a, b]] : besideHoles(a, b, e[0] * (hw + 0.25), (x, z) => holeBeside(x, z, a.y), inWater, (x, z) => !!deckAt(x, z, a.y + 1, d))).map((part) => [...e, ...part]));
     for (const [side, gap, w, a, b, dry] of outer) {
       if (gap !== null || (cut && !edgeFree(cut, side, w))) continue;
       const o = side * w, h = Math.min(a.h, b.h);
@@ -1147,8 +1149,11 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (pier && a.wet + b.wet) { jettyEdge(a, b, o, side, i, d, structure, posts, deckAt, platforms, ground, piles, moorings); continue; }
       if (q.shared && joined(a, b, o, d, deckAt)) continue;
       // Hardly raised yet and beside it lies the asphalt of a street on the ground: one runs into the other, without a kerb or railing.
-      if ((cars && d.land && Math.max(a.h, b.h) < LEVEL && inStreet((a.x + b.x) / 2 + a.nx * (o + side * 0.3), (a.z + b.z) / 2 + a.nz * (o + side * 0.3)))
-        || (colour === 'asphalt' && meetsEnd(a, b, o, d, deckAt))) { structure.wall(a, b, o, -LEVEL - 0.3, top, colour); continue; }
+      // In a crossing on a slope it can be further above the ground under its middle, but not above the street at its edge.
+      const foot = Math.min(pts[0].h < LEVEL ? a.s - pts[0].s : Infinity, pts.at(-1).h < LEVEL ? pts.at(-1).s - b.s : Infinity) < FOOT;
+      const sx = (a.x + b.x) / 2 + a.nx * (o + side * 0.3), sz = (a.z + b.z) / 2 + a.nz * (o + side * 0.3); // just outside
+      if ((cars && d.land && inStreet(sx, sz) && (Math.max(a.h, b.h) < LEVEL || (foot && (a.y + b.y + o * (a.tilt + b.tilt)) / 2 - ground(sx, sz) < LEVEL)))
+        || (colour === 'asphalt' && meetsEnd(a, b, o, d, deckAt))) { structure.wall(a, b, o, -Math.max(LEVEL, a.h, b.h) - 0.3, top, colour); continue; }
       // Low ramps are solid down to the ground; high decks show their edge beam only.
       const solid = !q.open && !hangs(a, b);
       if (slim) footEdge(structure, a, b, o, side);
@@ -1159,8 +1164,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       }
       if (dry || !(a.wet || b.wet || h > 0.6)) continue;
       // Nor between the path of a river bridge and the street beside it that is still on the ground, about as high.
-      const ex = (a.x + b.x) / 2 + a.nx * (o + side * 0.3), ez = (a.z + b.z) / 2 + a.nz * (o + side * 0.3);
-      if (major && inStreet(ex, ez) && Math.abs(ground(ex, ez) - (a.y + b.y) / 2) < 0.6) continue;
+      if (major && inStreet(sx, sz) && Math.abs(ground(sx, sz) - (a.y + b.y) / 2) < 0.6) continue;
       // No railing at the corner of a quay either, on the side where one steps off onto the street.
       if (!major && !pier && !d.land && !rail && h < 0.6 && [0.3, 1].every((g) => !inWater((a.x + b.x) / 2 + a.nx * (o + side * g), (a.z + b.z) / 2 + a.nz * (o + side * g)))) continue;
       if (pier && platforms.at((a.x + b.x) / 2 + a.nx * (o + side * 0.5), (a.z + b.z) / 2 + a.nz * (o + side * 0.5)) !== null) continue; // straight on to the platform

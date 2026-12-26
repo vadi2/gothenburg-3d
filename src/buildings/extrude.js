@@ -208,7 +208,7 @@ export const extruder = {
       let foot = lo;
       if (!mh) for (const r of rings) for (let i = 0; i < r.length; i += 2) {
         const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], n = Math.ceil(Math.hypot(dx, dy) / 2);
-        for (let j = 0; j < n; j++) foot = Math.min(foot, ctx.heightAt(r[i] + (dx * j) / n, -r[i + 1] - (dy * j) / n));
+        for (let j = 0; j < n; j++) foot = Math.min(foot, (ctx.footAt ?? ctx.heightAt)(r[i] + (dx * j) / n, -r[i + 1] - (dy * j) / n)); // footAt: the ground as it is drawn, where that is another
       }
       const bottom = mh ? base : foot - 0.5;
       const eaves = roof.eaves + deeper, yE = base + eaves;
