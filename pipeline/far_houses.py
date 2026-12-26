@@ -61,6 +61,7 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "radasjon.json",
     "radasjon-north.json",
     "stensjon-far.json",
+    "lansmansgarden-far.json",  # north of the grid, z -3568; cut out of what beyond_edge.py finds in "lansmansgardenhill"
     "rya-refinery.json",  # beyond the western edge of the grid, x -5008 (T61)
 ]
 LEAST_WALL = heights.LEAST  # m: how low eaves may be elsewhere
@@ -461,8 +462,8 @@ def main(raw, data, only=None):
     if only:
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
     if only == "lists":
-        middles = [edge.outline(b).centroid for b in old]
-        found = [b for b, m in zip(old, middles) if m.y > 0 and m.x > 2000 or any(within(b, area) for area in AREAS.values())] + listed  # those lie in no area, and north of z 0 only Backa's, west of x 1003; houses reach a little over the edges of the areas in the east
+        mine = {str(b["r"]) for b in listed}
+        found = [b for b in old if str(b["r"]) not in mine and (edge.outline(b).centroid.y > 0 or any(within(b, area) for area in AREAS.values()))] + listed  # those lie far south of all AREAS but Frölunda's, and houses reach a little over their edges
     elif only:
         mine = [within(b, AREAS[only]) for b in old]
         at = mine.index(True) if True in mine else len(old)
