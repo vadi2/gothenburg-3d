@@ -1,5 +1,7 @@
 // The ferry terminal at Majnabbe, drawn with the pens of wall-art.js: docs/reference/majnabbe.md.
-const PANEL = '#3c3c3e', JOINT = '#303032', FRAME = '#232527', SHUT = '#2c2d30', GLASS = '#4a6a6c', TEAL = '#3f7472', GREY = '#7d8b94', EDGE = '#b9bab5';
+import { hash01 } from '../../core/geo.js';
+
+const PANEL = '#5a5b5c', JOINT = '#464748', FRAME = '#232527', SHUT = '#3b3c40', TEAL = '#436669', TINTS = ['#43656a', '#507a80', '#618b91', '#38535a'], GREY = '#7d8b94', EDGE = '#b9bab5';
 
 export const MAJNABBE = {
   /** Dark panels with rows of windows, each [from, to: metres up, width, metres from one to the next, one in so many behind a shutter: 0 for none]; `edge`: a pale one along the roof,
@@ -24,14 +26,18 @@ export const MAJNABBE = {
       paint(FRAME); for (let y = 0.5; y < h; y += 0.5) flat(a, a + w, y, y + 0.03, 0.075);
     }
   },
-  /** Glass between dark bars, from `from` to `upto` metres up, or to the roof: panes `wide` by `high` metres; `door`: metres from the start of the wall to a glazed way in. */
+  /** Glass between dark bars, from `from` to `upto` metres up, or to the roof: panes `wide` by `high` metres, more than half of them blue-green, the others mirror the sky; `door`: metres from the start of the wall to a glazed way in. */
   terminalGlass({ paint, flat, pane, box }, { from = 0, upto, wide, high, door, roof = 0.6 }, { L, foot, eaves }) {
     const top = upto ?? eaves - roof, n = Math.max(1, Math.round(L / wide)), m = Math.max(1, Math.round((top - from) / high));
-    pane(0, L, from ? from : foot, top, 0.05, GLASS);
+    for (let i = 0; i < n; i++) {
+      const a = (i * L) / n, b = ((i + 1) * L) / n;
+      pane(a, b, from || foot, top, 0.05);
+      for (let k = 0; k < m; k++) if (hash01(i * 31 + k * 7 + L) < 0.6) { paint(TINTS[Math.floor(hash01(i * 13 + k * 17) * 4)]); flat(a, b, from + (k * (top - from)) / m, from + ((k + 1) * (top - from)) / m, 0.06); }
+    }
     if (upto === undefined) { paint(TEAL); flat(0, L, top, eaves, 0.05); }
     paint(FRAME);
     for (let k = 0; k <= m; k++) { const y = from + (k * (top - from)) / m; box(0, L, y - 0.035, y + 0.035, 0.1, 0.05); }
-    for (let i = 0; i <= n; i++) { const u = Math.min(L - 0.04, Math.max(0.04, (i * L) / n)); flat(u - 0.04, u + 0.04, from ? from : foot, top, 0.09); }
+    for (let i = 0; i <= n; i++) { const u = Math.min(L - 0.04, Math.max(0.04, (i * L) / n)); flat(u - 0.04, u + 0.04, from || foot, top, 0.09); }
     if (door !== undefined) { paint(FRAME); box(door - 1.5, door + 1.5, 2.6, 2.85, 1.4); flat(door - 1.2, door + 1.2, foot, 2.6, 0.11); for (const s of [-1.1, 0.05]) pane(door + s, door + s + 1.05, 0.1, 2.5, 0.12); }
   },
   /** A balcony on posts along the wall, its floor `y` metres up and its posts on the roof below at `low`. */
