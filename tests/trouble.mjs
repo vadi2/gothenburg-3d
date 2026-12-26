@@ -84,7 +84,7 @@ const MARK = 'gothenburg3d.running', marked = (page) => page.evaluate((k) => ses
   await close(page);
 }
 { // While loading, in Swedish.
-  const page = await open('&lang=sv');
+  const page = await open('&lang=sv', null, { deviceScaleFactor: 2 });
   await page.waitForFunction(() => window.__game?.ctx.sun, null, { timeout: 60_000 });
   await lose(page);
   const words = await told(page);

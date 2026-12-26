@@ -3,10 +3,11 @@
 :root { --type: Bricolage, system-ui, sans-serif; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #9db8cf; font-family: var(--type); }
 #c { display: block; width: 100vw; height: 100vh; }
-#loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #1d2b38; color: #f3efe6; gap: 14px; padding: 0 24px; z-index: 30; transition: opacity .8s, visibility .8s; text-align: center; }
+#loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #1d2b38; color: #f3efe6; gap: 14px; padding: 0 24px; z-index: 30; text-align: center; }
 /* A still of the opening view, so that the city seems to come into focus when the screen goes. */
 #loading::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#1d2b38cc, #1d2b38a6 45%, #1d2b38d9), url('/loading.webp') center / cover; }
-#loading.done { opacity: 0; visibility: hidden; pointer-events: none; }
+/* It only fades away. With a message it is back at once: if it faded in, the browser would take it for hidden, and its button would not get the focus. */
+#loading.done { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .8s, visibility .8s; }
 #loading .title { font-size: clamp(56px, 11vw, 128px); line-height: 1; font-weight: 800; letter-spacing: -.03em; }
 #loading .bar { width: min(320px, 80vw); height: 4px; background: #33475a; border-radius: 2px; overflow: hidden; }
 #loading-bar { height: 100%; background: #ffd23e; transform: scaleX(0); transform-origin: 0 0; transition: transform .4s ease-out; }
@@ -17,12 +18,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9db8cf; fon
 #trouble button { margin: 0 5px 10px; font: inherit; font-weight: 600; padding: 10px 22px; border: 0; background: #ffd23e; color: #0e1c28; cursor: pointer; }
 #loading-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #trouble #trouble-lighter { background: #33475a; color: #fff; }
-/* Back at once: while it fades in, the browser takes it for hidden and does not give its button the focus. */
-#loading.failed { transition: none; }
 #loading.failed > :not(.title, #trouble) { display: none; }
 #landing-note { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; padding: 10px 20px; background: var(--hud-bg); color: #fff; font-weight: 600; pointer-events: none; visibility: hidden; }
 #landing-note.shown { visibility: visible; transition: visibility 0s .4s; }
-@media (prefers-reduced-motion: reduce) { #loading, #loading-bar { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #loading.done, #loading-bar { transition: none; } }
 
 /* HUD: words on the city itself, large where they matter. What is worked with (map, panels) stands on one plain dark ground. The sun is the clock: features/sky-controls.css. */
 :root { --hud-bg: #0e1c28e8; --hud-ink: #fff; --hud-dim: #c3ccd3; --hud-accent: #ffd23e; --hud-gap: 24px; --sky-ink: #fff; --sky-shade: 0 0 14px #08121cb3, 0 1px 3px #08121ccc; }
