@@ -7,6 +7,7 @@ import { Grid } from '../core/spatial.js';
 import { net, netPicture, TALL } from '../animals/pens.js';
 import { model, box, cyl } from './street-models.js';
 import { PORTALS, portal, lettering } from '../yards/portals.js';
+import { GARDEN_GATE, gardenGate } from '../yards/garden-gate.js';
 
 const STEP = 1.5, LONGEST = 6;           // m between two places looked at; m, the longest piece drawn
 const CELL = 200, SEEN = 420, FINE = 170; // m: size of a piece of the city, how far its walls and its railings are seen
@@ -49,7 +50,7 @@ export default {
     ctx.prepare(like); ctx.prepare(likeMesh(iron));
     const cells = new Map(), cellAt = (x, z) => {
       const i = Math.floor(x / CELL), k = Math.floor(z / CELL), key = `${i},${k}`;
-      if (!cells.has(key)) cells.set(key, { x: (i + 0.5) * CELL, z: (k + 0.5) * CELL, faces: new Faces(), panels: [], nets: [], meshes: [], fine: [] });
+      if (!cells.has(key)) cells.set(key, { x: (i + 0.5) * CELL, z: (k + 0.5) * CELL, faces: new Faces(), panels: [], slats: [], nets: [], meshes: [], fine: [] });
       return cells.get(key);
     };
     let job = null, waited = 0, listed = 0;
@@ -73,10 +74,10 @@ export default {
     });
 
     function* build() {
-      const solid = [], ends = [], all = [...data.walls, ...green.walls, ...[...data.fences, ...parks.fences].map((f) => ({ ...f, f: 'mesh', s: null }))];
+      const solid = [], ends = [], all = [...data.walls, ...green.walls, ...[...data.fences, ...parks.fences].map((f) => ({ ...f, f: f.f ?? 'mesh', s: null }))];
       const doors = new Grid(8), e = ctx.buildings?.entrances ?? [];
       for (let i = 0; i < e.length; i += 2) { if (!(i % 4000)) yield; doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR); }
-      const portals = PORTALS.map((p) => ({ ...p, y: Math.max(ctx.heightAt(p.x, p.z), ctx.heightAt(p.x + 1, p.z + 1)) }));
+      const portals = [...PORTALS, GARDEN_GATE].map((p) => ({ ...p, y: Math.max(ctx.heightAt(p.x, p.z), ctx.heightAt(p.x + 1, p.z + 1)) }));
       for (const wall of all) {
         yield;
         for (const run of runsOf(ctx, wall, portals, doors)) { raise(run, wall, solid); if (wall.s && wall.e) for (const [a, b] of [[0, 1], [run.length - 1, run.length - 2]]) ends.push({ ...run[a], from: run[b], made: wall.s, run }); }
@@ -86,16 +87,17 @@ export default {
       for (const p of portals) {
         yield;
         const c = cellAt(p.x, p.z), s = Math.sin(p.rot), k = Math.cos(p.rot);
-        const { stone: faces, iron: bars, solid: bits } = portal(THREE, p);
+        const { stone: faces, brick, iron: bars, sign, solid: bits } = p.garden ? gardenGate(THREE) : portal(THREE, p), text = sign ?? (p.main ? lettering(THREE) : null);
         c.faces.place(faces, p, RENDER);
+        if (brick) c.faces.place(brick, p, BRICK);
         const g = bars.applyMatrix4(new THREE.Matrix4().makeRotationY(p.rot).setPosition(p.x, p.y, p.z)), mesh = new THREE.Mesh(g, iron);
         mesh.name = 'cemetery-gate'; mesh.castShadow = true;
         c.meshes.push(mesh);
-        if (p.main) { const text = lettering(THREE); text.rotation.y = p.rot; text.position.set(p.x, p.y, p.z); c.meshes.push(text); }
+        if (text) { text.rotation.y = p.rot; text.position.set(p.x, p.y, p.z); c.meshes.push(text); }
         for (const [x, z, len, r] of bits) solid.push({ x: p.x + k * x + s * z, z: p.z - s * x + k * z, rot: p.rot + Math.PI / 2, len, r });
       }
       ctx.posts.push({ kind: 'barrier', items: solid, shade: [], parts: ({ len, r }) => { const a = Math.max(0, len / 2 - r); return [[0, -a, 0, a, r]]; } });
-      const bars = railing(THREE), sheet = net(THREE, PANEL), post = model(THREE, [[cyl(THREE, 0.024, 0.024, 1, 6, 0, 0.5, 0), '#8f9691']]), rail = model(THREE, [[cyl(THREE, 0.018, 0.018, 1, 6, 0, 0, 0).rotateX(Math.PI / 2), '#8f9691']]);
+      const bars = railing(THREE), boards = slats(THREE), sheet = net(THREE, PANEL), post = model(THREE, [[cyl(THREE, 0.024, 0.024, 1, 6, 0, 0.5, 0), '#8f9691']]), rail = model(THREE, [[cyl(THREE, 0.018, 0.018, 1, 6, 0, 0, 0).rotateX(Math.PI / 2), '#8f9691']]);
       for (const c of cells.values()) {
         yield;
         if (c.faces.count) { const mesh = new THREE.Mesh(c.faces.geometry(THREE), stone); mesh.name = 'cemetery-wall'; mesh.castShadow = mesh.receiveShadow = true; c.meshes.push(mesh); }
@@ -110,6 +112,7 @@ export default {
           c.fine.push(mesh);
         };
         add(bars, iron, c.panels, 1, 'railing');
+        add(boards, iron, c.slats, 1, 'slats');
         const up = ([a, b], y, tall) => [{ ...a, top: a.top + y }, { ...b, top: b.top + y }, tall];
         add(post, iron, c.nets, 1, 'net-posts');
         add(rail, iron, c.nets.map((n) => up(n, n[2], 1)), 1, 'net-rail');
@@ -127,7 +130,7 @@ export default {
           scene.add(m);
         }
         c.y = (low + high) / 2;
-        c.faces = c.panels = c.nets = null;
+        c.faces = c.panels = c.slats = c.nets = null;
       }
       const long = (kind) => Math.round(solid.reduce((s, r) => s + (r.kind === kind ? r.len : 0), 0));
       ctx.stats.cemeteryWalls = { wall: long('wall'), fence: long('fence'), pieces: solid.length };
@@ -145,7 +148,7 @@ export default {
         const many = Math.max(1, Math.round(len / PANEL)), at = (t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, top: a.top + (b.top - a.top) * t });
         for (let k = 0; k < many; k++) {
           const ends = [at(k / many), at((k + 1) / many)];
-          if (wall.f === 'railing') c.panels.push(ends); else c.nets.push([...ends, wall.h ? wall.h / 10 : MESH]);
+          if (wall.f === 'railing') c.panels.push([...ends, wall.h ? wall.h / 10 / RAILING : 1]); else if (wall.f === 'slats') c.slats.push([...ends, wall.h / 10]); else c.nets.push([...ends, wall.h ? wall.h / 10 : MESH]);
         }
       }
     }
@@ -367,5 +370,13 @@ function wallMaterial(T, photo) {
 function railing(T) {
   const BLACK = '#1b1c1d', parts = [[box(T, 0.012, 0.045, 1, 0, 0.14, 0), BLACK], [box(T, 0.012, 0.045, 1, 0, RAILING - 0.16, 0), BLACK], [box(T, 0.045, RAILING + 0.03, 0.045 / PANEL, 0, RAILING / 2, -0.5), BLACK]], many = 15;
   for (let i = 1; i < many; i++) parts.push([box(T, 0.018, RAILING - 0.06, 0.018 / PANEL, 0, RAILING / 2, i / many - 0.5), BLACK]);
+  return model(T, parts);
+}
+
+/** One panel, 1 m high, of upright slats of wood on two rails, with a post of cast iron: Trädgårdsföreningen's fence of 1904. Runs along z, 1 long, and is stretched. */
+function slats(T) {
+  const WOOD = ['#33403a', '#2e3a35', '#394640'], parts = [[box(T, 0.09, 1.04, 0.09 / PANEL, 0, 0.51, -0.5), '#1b1c1d'], [box(T, 0.13, 0.025, 0.13 / PANEL, 0, 1.04, -0.5), '#1b1c1d']], many = 17;
+  for (const y of [0.16, 0.82]) parts.push([box(T, 0.045, 0.035, 1, -0.03, y, 0), WOOD[1]]);
+  for (let i = 1; i < many; i++) parts.push([box(T, 0.022, 0.94, 0.055 / PANEL, 0.005, 0.51, i / many - 0.5), WOOD[(i * 5) % 3]]);
   return model(T, parts);
 }
