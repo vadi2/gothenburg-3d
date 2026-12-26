@@ -38,7 +38,7 @@ STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 't
 CAST = {'office': 0.25, 'dining': 0.45, 'taps': 0.5, 'lobby': 1, 'bikes': 0.8}
 # Then colour and brightness (1: as it is), a curve that darkens the shadows, and how much of WARM to add (1 if left out). For rooms with a
 # cast that differs from lamp to lamp, which get one warm light instead, and for pale studios that need a warmer tone.
-TONE = {'bottles': (0.6, 1.0, 1.05), 'dining': (0.42, 0.92, 1), 'taps': (0.22, 0.85, 1.6), 'lobby': (0.2, 1.45, 1, 0),
+TONE = {'bottles': (0.6, 1.0, 1.05), 'dining': (0.2, 1.0, 1, 0.4), 'taps': (0.15, 0.95, 1.6, 0.2), 'lobby': (0.2, 1.45, 1, 0),
         'clothes': (1, 1.0, 1.5, 0.7), 'office': (0.85, 1.0, 1.05, 0.2), 'shoes': (0.95, 1.1, 1.15, 0.4), 'salon': (0.75, 1.15, 1, 0.4),
         'waiting': (0.95, 1.45, 1.05, 0.6)}
 WARM = (1.07, 1.0, 0.84)
