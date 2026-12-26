@@ -1,0 +1,64 @@
+// Sävedalen in Partille, what is no villa: Sävedalens kyrka with its parish hall, Ugglums skola, the sports hall, the nursery and two houses of flats (T67). The villas come from western-villas.js.
+// Shapes, roofs and their colours: the city's aerial photos of 2015 to 2021. The church: brick, slate and the place of its tower after what the parish and Wikipedia write. Its windows, and the walls of all the others, are guesses. docs/reference/savedalen.md
+import { LAMELLA, MODERN, WOOD } from '../styles.js';
+import { boxMiddle, settleHouses } from './settle.js';
+
+const BRICK = '#7d4333', SLATE = '#5a6167', OAK = '#5b4030', PANE = '#4b4540';
+const slit = (u, w, low, high, win = 1) => ({ u, w, win, y: [low, high] });
+const ALONG = [-0.28, 0.96], BACK = [0.28, -0.96], ENTRY = [-0.96, -0.28], CHOIR = [0.96, 0.28]; // [east, north]: the church's sides
+const church = (unit, fronts, more) => ({ style: MODERN, walls: [BRICK], brick: 1, blind: 1, gable: BRICK, plain: 1, stack: 0, felt: SLATE, cap: '#4b5257', terrace: { unit, alike: 1, white: PANE, fronts }, ...more });
+const slate = (pitch) => ({ roof: 'gabled', pasted: 1, steep: 1, pitch, eaves: 0.25 });
+const flat = { roof: 'flat', noPlant: 1, board: 0.35 };
+const low = (to) => ({ to, parts: [slit(0.8, 1.6, 0.9, 2.3, 2)] });
+
+export const LOOKS = {
+  savedalenNave: church(4.6, [{ to: BACK, parts: [slit(1.8, 0.9, 2.6, 6.8)] }, { to: ALONG, parts: [slit(1.8, 0.9, 2.6, 6.8)] },
+    { to: ENTRY, parts: [{ u: 5, w: 2, door: OAK, over: 1 }, slit(5.5, 1, 4.2, 7.6)], unit: 11 }], slate(0.92)),
+  savedalenTower: church(6, [{ to: ALONG, parts: [slit(2.4, 0.7, 9.6, 12.1), slit(3.5, 0.7, 9.6, 12.1), slit(2.9, 0.8, 1.6, 3.4)] }, { to: ENTRY, parts: [slit(2.3, 0.7, 9.6, 12.1), slit(3.4, 0.7, 9.6, 12.1)] },
+    { to: CHOIR, parts: [slit(2.3, 0.7, 9.6, 12.1), slit(3.4, 0.7, 9.6, 12.1)] }], slate(0.95)),
+  savedalenChoir: church(3, [], flat),
+  savedalenVestry: church(3.4, [low(BACK)], { ...flat, shut: 1 }),
+  savedalenOffice: church(3.6, [ENTRY, CHOIR, BACK].map(low), { ...slate(0.55), roof: 'hipped' }),
+  savedalenParish: church(3.6, [{ to: ENTRY, parts: [slit(0.6, 2.2, 0.4, 2.4, 3)] }, { to: ALONG, parts: [slit(0.8, 1.6, 0.9, 2.4, 2)] }, { to: CHOIR, parts: [slit(0.8, 1.6, 0.9, 2.4, 2)] }, { to: BACK, parts: [slit(0.8, 1.6, 0.9, 2.4, 2)] }], flat),
+  savedalenEntry: church(8, [{ to: ENTRY, parts: [{ u: 3, w: 2, door: OAK, glass: 1, over: 1 }, slit(5.4, 1.4, 0.3, 2.3)] }, { to: CHOIR, parts: [slit(1, 1.6, 0.9, 2.3, 2), slit(4.6, 1.6, 0.9, 2.3, 2)] }], flat),
+
+  savedalenOldSchool: { style: LAMELLA, walls: ['#e3d3a6'], plain: 1, tiles: 1, roof: 'hipped', pitch: 0.75, eaves: 0.5, stack: 1, dormers: 1, foot: [0.9, '#8d8a83'] },
+  savedalenSchoolLink: { style: LAMELLA, walls: ['#e3d3a6'], plain: 1, tiles: 1, roof: 'gabled', pitch: 0.6, eaves: 0.3, stack: 0 },
+  savedalenLongSchool: { style: LAMELLA, walls: ['#b98d5c'], brick: 1, plain: 1, roof: 'gabled', sheet: '#7f8f98', pitch: 0.16, eaves: 0.5, stack: 0, sober: 1 },
+  savedalenSchoolHall: { style: MODERN, walls: ['#b98d5c'], brick: 1, plain: 1, roof: 'flat', felt: '#c3cad0', cap: '#d5d8da', noPlant: 1 },
+  savedalenNewSchool: { style: MODERN, walls: ['#9a8f80'], fresh: 1, plain: 1, roof: 'gabled', sheet: '#76838b', pitch: 0.2, eaves: 0.4, stack: 0 },
+  savedalenSportsHall: { style: MODERN, walls: ['#9b5a43'], brick: 1, plain: 1, hall: 1, roof: 'flat', felt: '#868e92', cap: '#6d7478', noPlant: 1 },
+  savedalenNursery: { style: WOOD, walls: ['#8c3a2c'], plain: 1, roof: 'gabled', pitch: 0.3, eaves: 0.6, stack: 0 },
+  savedalenFlats: { style: LAMELLA, walls: ['#c9a676'], brick: 1, roof: 'gabled', tiles: 1, pitch: 0.38, eaves: 0.5, stack: 0, grounded: 1, balcony: { cols: ['#e4e2da'], every: 2, from: 0, to: [-0.29, 0.96] } },
+  savedalenShelter: { style: MODERN, walls: ['#7b7f80'], plain: 1, blind: 1, gable: '#7b7f80', roof: 'flat', felt: '#565b60', cap: '#6d7275', rim: 0.08, noPlant: 1 }, // by the ball court
+  savedalenPair: { style: WOOD, walls: ['#b9b6ab'], fresh: 1, plain: 1, roof: 'gabled', pitch: 0.6, eaves: 0.4, stack: 0 }, // five houses of two homes each, with a shed before each home
+  savedalenPairShed: { style: WOOD, walls: ['#b9b6ab'], plain: 1, roof: 'flat', felt: '#5a5d60', cap: '#77797a', rim: 0.08, noPlant: 1 },
+  savedalenGarages: { style: MODERN, walls: ['#c9c4b6'], plain: 1, blind: 1, gable: '#c9c4b6', roof: 'gabled', sheet: '#8a6f66', pitch: 0.18, stack: 0, gates: [0.29, -0.96] },
+};
+
+const HOUSES = [ // x, z, look; the roofs in the colour of the photo
+  [6229.4, -2358.2, 'savedalenNave'], [6221.9, -2364.05, 'savedalenTower'], [6243.35, -2362.7, 'savedalenChoir'], [6237.15, -2351.7, 'savedalenVestry'], [6237.9, -2342.7, 'savedalenOffice'],
+  [6257.85, -2367.9, 'savedalenParish'], [6259.5, -2353.8, 'savedalenEntry'], [6262.8, -2343.9, 'savedalenParish'],
+  [6132.7, -2414.15, 'savedalenOldSchool'], [6164, -2410.5, 'savedalenOldSchool'], [6147.3, -2408, 'savedalenSchoolLink'],
+  [6111.65, -2447.35, 'savedalenLongSchool'], [6077.55, -2414.45, 'savedalenSchoolHall'], [6157, -2381.4, 'savedalenNewSchool'],
+  [6039.25, -2360.65, 'savedalenSportsHall'], [6054.7, -2327.1, 'savedalenNursery'],
+  [6122.35, -2496.95, 'savedalenFlats'], [6140.65, -2519.95, 'savedalenFlats'], [6140.1, -2502, 'savedalenGarages'], [6078.2, -2383.5, 'savedalenShelter'],
+];
+
+const PAIRS = [5935, -2240, 5995, -2165]; // x0, z0, x1, z1, m
+
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS), tower = buildings.find((b) => b.look === 'savedalenTower');
+  if (tower) tower.gables = 'V'; // its ridge runs across the nave
+  let more = 0;
+  for (const b of buildings) {
+    if (b.look || b.c !== 'semidetached_house' && b.c !== 'annexe') continue;
+    const [x, z] = boxMiddle(b.r[0]);
+    if (x < PAIRS[0] || x > PAIRS[2] || z < PAIRS[1] || z > PAIRS[3]) continue;
+    more++;
+    b.look = b.c === 'annexe' ? 'savedalenPairShed' : 'savedalenPair';
+    if (b.c === 'annexe') b.rs = 'flat';
+    else b.gables = b.words;
+  }
+  return found + more;
+}
