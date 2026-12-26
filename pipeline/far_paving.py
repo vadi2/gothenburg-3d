@@ -28,17 +28,17 @@ def whole(p):
     return [r for q in halves if q.area > 1 for r in whole(q)]
 
 
-def laid(place):
+def laid(place, ends=("-ground", "")):
     """What is laid there already, by far_osm_ground.py (<place>-ground.js) and by hand (<place>.js): nothing comes on top of it. x east, z south."""
-    files = [p for p in (HERE.parent / "src/yards/far" / f"{place}{end}.js" for end in ("-ground", "")) if p.exists()]
+    files = [p for p in (HERE.parent / "src/yards/far" / f"{place}{end}.js" for end in ends) if p.exists()]
     dump = "for (const f of process.argv.slice(1)) { const m = await import(f); console.log(JSON.stringify([...m.YARDS ?? [], ...m.GRAVEL ?? [], ...[...m.COURTS ?? [], ...m.PAVED ?? []].map(([, ...rings]) => rings)])); }"
     lines = subprocess.run(["node", "--input-type=module", "-e", dump, *map(str, files)], capture_output=True, text=True, check=True).stdout.splitlines()
     return shapely.union_all([shapely.make_valid(shapely.Polygon(ring, holes)) for line in lines for ring, *holes in json.loads(line)])
 
 
-def beside(p, laid):
+def beside(p, laid, room=0.1):
     """What is left of a piece beside that, without slivers."""
-    rest = shapely.make_valid(p).difference(laid.buffer(0.1)).buffer(-0.3, join_style=2).buffer(0.3, join_style=2).simplify(0.15)
+    rest = shapely.make_valid(p).difference(laid.buffer(room)).buffer(-0.3, join_style=2).buffer(0.3, join_style=2).simplify(0.15)
     return [q for q in getattr(rest, "geoms", [rest]) if q.area > 3]
 
 
@@ -66,6 +66,8 @@ def main(raw, data, *places):
         street, colour, spots = asked.get("street", STREET), asked.get("slabs", SLABS), shapely.MultiPoint([(x, -z) for x, z in asked.get("asphalt", [])])
         black = [kind == 0 or p.area > street or p.intersects(spots) for kind, p in pieces]
         asphalt, slabs = [p for (_, p), b in zip(pieces, black) if b], [p for (_, p), b in zip(pieces, black) if not b]
+        lanes = shapely.transform(laid(place, ["-lanes"]), lambda q: q * [1, -1])  # of far_small_streets.py: asphalt runs into asphalt, but slabs would lie on top of it
+        slabs = slabs if lanes.is_empty else [q for p in slabs for q in beside(p, lanes, 0)]
         lists = {"YARDS": [[ring(c) for c in (p.exterior, *p.interiors)] for p in asphalt], "PAVED": [[colour, ring(q.exterior)] for p in slabs for q in whole(p)]}
         lists = [f"export const {name} = [\n" + "".join(f"  {json.dumps(row, separators=(',', ':')).replace('.0,', ',').replace('.0]', ']')},\n" for row in rows) + "];\n" for name, rows in lists.items()]
         head = f"// Drives and patios of {place}, read off the city's aerial photos of 2017 to 2025 (CC0) by pipeline/far_paving.py, which writes this file: asphalt, then slabs. m, x east and z south.\n"

@@ -6,7 +6,7 @@ import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 
 const PLASTER = '#e8e5dc', FELT = '#5d6a73', CAP = '#c9ccca';
 /** White and smooth, of about 1960, under what looks flat from the ground. */
-const white = (x, z, floors, more) => [x, z, { style: LAMELLA, walls: [PLASTER], brick: 0, roof: 'flat', felt: FELT, cap: CAP, noPlant: 1, stack: 0, sober: 1, lights: 0, ...more }, 0, 0, FELT, floors];
+const white = (x, z, floors, more) => [x, z, { style: LAMELLA, walls: [PLASTER], brick: 0, roof: 'flat', felt: FELT, cap: CAP, noPlant: 1, stack: 0, sober: 1, lights: 0, ...more }, 0, 0, more?.felt ?? FELT, floors];
 const balconies = (to, every = 8) => ({ balcony: { cols: [WHITE], min: 8, every, from: 1, to } });
 /** Flats of 2005 to 2010, higher than the hospital was. */
 const tall = (x, z, floors, more) => white(x, z, floors, { roof: 'hipped', wings: 1, pitch: 0.2, sheet: FELT, eaves: 0.4, soffit: WHITE, ...more });
