@@ -6,7 +6,7 @@
 // run-all: 33 s, 1.6 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { startUndrawn } from './lib/frames.mjs';
+import { gameReady, startUndrawn } from './lib/frames.mjs';
 import { ALONG_DECK, DECK, DECK_A, DECK_B, GANGWAYS, TABLES, museumFloor } from '../src/bridges/museum-decks.js';
 import { DECKS, HIGH, LOW, ROUND, STAND, SUN_SPOTS, WATER, floorAt } from '../src/bridges/harbour-pool.js';
 import { quayBench } from '../src/landmarks/museum-quay.js';
@@ -53,8 +53,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 320, height: 180 } }), errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await startUndrawn(page);
-  await page.goto(`http://localhost:${PORT}/?ride&x=-362&z=-251.8&t=13&only=terrain,landmarks-river,buildings,water,bridges,roads,terrain-drape`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+  await page.goto(`http://localhost:${PORT}/?ride&x=-362&z=-251.8&t=13&only=terrain,landmarks-river,buildings,water,bridges,roads,terrain-drape`, { waitUntil: 'commit' });
+  await gameReady(page);
   /** Rides from [e, n, heading] to one place [e, n, height above the sea or null] after the other. */
   const follow = (from, route) => page.evaluate(({ from: [e0, n0, heading], route }) => {
     const { ctx, player: p } = window.__game, res = { reached: 0, stuck: null, levels: [] };

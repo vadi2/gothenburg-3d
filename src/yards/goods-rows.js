@@ -69,7 +69,6 @@ export const DEPOTS = [
       ['stones', 'side', 1.3, null, 1056, -809, 1068, -815],
       ['container', 'end', 6.4, ORANGE, 1038, -802, 1039, -793],
       ['container', 'end', 6.4, PALE, 998, -782, 1004, -786],
-      ['container', 'end', 6.4, PALE, 999, -756, 1016, -764],
     ],
   },
   { // Lindholmen: stone for the streets being built
