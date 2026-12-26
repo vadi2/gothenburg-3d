@@ -7,7 +7,7 @@ import { likeMesh } from '../core/warm-programs.js';
 const TILE = 160, SEEN = { standard: 900, cinematic: 1800 }; // m: one mesh for each square of this size and kind; from how far it is drawn
 const LIFT = 0.045; // m above the ground: over the lawns, under the asphalt of streets and car parks
 // Where paving lies is read off the photos; which kind it is, and the colours, are guesses in their tone. Linear.
-const KINDS = [['asphalt-worn', [0.16, 0.158, 0.155]], ['concrete-slabs', [0.33, 0.315, 0.29]], ['concrete-slabs', [0.32, 0.262, 0.228]]]; // the last: reddish, pipeline/pond_terraces.py
+const KINDS = [['asphalt-worn', [0.16, 0.158, 0.155]], ['concrete-slabs', [0.33, 0.315, 0.29]], ['concrete-slabs', [0.32, 0.262, 0.228]], ['asphalt-worn', [0.23, 0.172, 0.152]]]; // the last two: reddish, pipeline/pond_terraces.py and the lanes of Grimmereds by, pipeline/grimmered_grounds.py
 const LAID = 0.12; // from yard to yard the tone differs by as much
 
 export default {
