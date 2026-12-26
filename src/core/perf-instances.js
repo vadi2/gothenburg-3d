@@ -58,7 +58,7 @@ export function canCompact(mesh) {
 export function compactInstances(mesh, mirror, { pixels, px }) {
   const g = mesh.geometry, matrix = mesh.instanceMatrix, capacity = matrix.count, mask = mesh.layers.mask;
   if (!g.boundingSphere) g.computeBoundingSphere();
-  const names = instanced(g), attributes = names.map((k) => g.attributes[k]);
+  const names = instanced(g), attributes = names.map((k) => g.attributes[k]), all = Object.entries(g.attributes);
   // A shader that reads per-instance values may swing parts (legs, wheels) a little outside the resting shape.
   const reach = (g.boundingSphere.center.length() + g.boundingSphere.radius) * (names.length ? 1.15 : 1), size = apparentSize(g);
 
@@ -138,7 +138,7 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
 
   return {
     mesh,
-    same: () => mesh.geometry === g && mesh.instanceMatrix === matrix && names.every((k, j) => g.attributes[k] === attributes[j]),
+    same: () => mesh.geometry === g && mesh.instanceMatrix === matrix && all.every(([k, a]) => g.attributes[k] === a),
     view(camera) {
       if (mesh.userData.shadowOnly) { inView.visible = false; return; } // something else stands in for it in the picture
       viewFrustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));

@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { packed, shared, toAttribute, wideFormats } from '../src/core/pack-geometry.js';
 import { compactInstances } from '../src/core/perf-instances.js';
+import { createFloor } from '../src/features/people-floor.js';
+import { closeGeometry, growWood, LINDEN } from '../src/features/trees/close-up.js';
 
 let failed = 0, seed = 1;
 const check = (name, ok, note) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${note})`); if (!ok) failed++; };
@@ -73,5 +75,27 @@ for (const count of [10, COUNT, 300]) {
   check(`${count} in view are all in the copy, each with its own values`, view.count === count && right(), `room for ${room()}`);
 }
 check('a copy has no more room than it needs', casters.every((m) => m.instanceMatrix.count < COUNT / 2) && room() === COUNT, `shadows that nobody cast: ${casters[0].instanceMatrix.count} of ${COUNT}`);
+geometry.setAttribute('normal', geometry.attributes.normal.clone());
+check('a new attribute that is the same for all instances asks for a new copy', !compact.same(), 'as when the lime tree gets its wood');
+
+// ---------- Who reads or replaces what perf.js has packed
+const pack = (g) => { const to = packed('normal', g.attributes.normal); g.setAttribute('normal', toAttribute(THREE, to)); return g; };
+const slab = pack(new THREE.PlaneGeometry(40, 40, 20, 20).rotateX(-Math.PI / 2).translate(0, 0.12, 0).toNonIndexed()), details = new THREE.Group(), tile = new THREE.Group();
+slab.setAttribute('color', slab.attributes.position);
+details.name = 'street-details'; details.userData.laid = { x: 0, z: 0 };
+tile.add(new THREE.Mesh(slab)); details.add(tile);
+const floor = createFloor({ scene: new THREE.Scene().add(details) }, () => false);
+for (let i = 0; i < 1000 && !floor.knows(0, 0); i++) floor.update(0, 0);
+let holes = 0;
+for (let x = -19; x < 19; x += 0.7) for (let z = -19; z < 19; z += 0.7) if (Math.abs((floor.slab(x, z) ?? 0) - 0.12) > 1e-6) holes++;
+check('wheels and feet find a packed pavement everywhere', holes === 0, `${holes} holes`);
+
+const lime = closeGeometry(THREE, LINDEN), leaves = lime.attributes.normal.clone(), log = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4, 0.3));
+log.name = 'lod0';
+growWood(THREE, pack(lime), LINDEN, { scene: new THREE.Group().add(log) });
+const grown = lime.attributes.normal, kept = grown.count - 36;
+let astray = 0;
+for (let i = 0; i < 3 * kept; i++) astray = Math.max(astray, Math.abs(grown.array[i] - leaves.array[i]));
+check('leaves of a packed tree keep their light when it gets its wood', kept > 0 && astray < 1e-4, `${kept} corners, at most ${astray.toExponential(1)} off`);
 
 process.exit(failed ? 1 : 0);

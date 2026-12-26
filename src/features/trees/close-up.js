@@ -149,8 +149,9 @@ export function growWood(THREE, geometry, shape, gltf) {
   });
   geometry.dispose(); // frees the old buffers; three.js sends the new ones with the next frame
   for (const [name, add] of Object.entries(wood)) {
-    const { array, itemSize } = old[name], from = leaves * itemSize, all = new Float32Array(from + add.length);
-    all.set(array.subarray(0, from)); all.set(add, from);
+    const { itemSize } = old[name], from = leaves * itemSize, all = new Float32Array(from + add.length);
+    for (let i = 0; i < from; i++) all[i] = old[name].getComponent(Math.floor(i / itemSize), i % itemSize); // may be packed by now (perf.js)
+    all.set(add, from);
     geometry.setAttribute(name, new THREE.BufferAttribute(all, itemSize));
   }
 }
