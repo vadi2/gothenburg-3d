@@ -26,5 +26,4 @@ The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area 
 - Heights of walls, cages, steps and beds are guesses; so is what grows in which plot, and which play thing is which.
 
 ## Left
-- Cars on the deck over the shops (2784, -2588). The roof of the sports hall (2560, -3120) is flat here and a low vault in truth.
 - The cottages' porches; boards in the slate of the church (the walls are smooth).

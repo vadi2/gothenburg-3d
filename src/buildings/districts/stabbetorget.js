@@ -23,7 +23,7 @@ const slab = {
 };
 
 /** Strips of a barrel roof between two long sides, [x, z] of the ends of each: `rise` metres over the walls. */
-const barrel = ([a, b], [d, c], rise, skin, n = 10) => Array.from({ length: n }, (_, i) => {
+export const barrel = ([a, b], [d, c], rise, skin, n = 10) => Array.from({ length: n }, (_, i) => {
   const high = (k) => Math.sqrt(1 - (1 - (2 * k) / n) ** 2) * rise, at = (p, q, k) => [p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n];
   const [low, top] = [high(i), high(i + 1)];
   return { at: [...at(a, d, i), ...at(b, c, i), ...at(b, c, i + 1), ...at(a, d, i + 1)], skin, walls: Math.max(0.02, Math.min(low, top)), rise: Math.abs(top - low), ridge: top > low ? 1 : 0 };
