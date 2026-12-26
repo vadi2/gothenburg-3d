@@ -25,13 +25,12 @@ THEMES = {
     "places": "places/type=place",
 }
 
-def main(out):
+def main(out, only=()):
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
     s3 = pafs.S3FileSystem(anonymous=True, region="us-west-2")
     b = ds.field("bbox")
     flt = ((ds.field("bbox", "xmax") >= BBOX["xmin"]) & (ds.field("bbox", "xmin") <= BBOX["xmax"]) &
            (ds.field("bbox", "ymax") >= BBOX["ymin"]) & (ds.field("bbox", "ymin") <= BBOX["ymax"]))
-    only = set(sys.argv[2:])
     for name, path in THEMES.items():
         if only and name not in only:
             continue
@@ -42,4 +41,4 @@ def main(out):
         print(f"{name}: {tbl.num_rows} rows in {time.time()-t0:.0f}s", flush=True)
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2:])
