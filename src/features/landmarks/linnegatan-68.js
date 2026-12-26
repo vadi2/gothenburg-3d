@@ -2,7 +2,7 @@
 // a front that steps out three times with a tower of glazed balconies in every corner behind the steps, and a glazed bay at the corner of Olivedalsgatan.
 // Plan and eaves: the open base map (metres over the sea, less 2). Where bays, glazed towers and the yard's balconies stand: the city's aerial photo of 2025. Linnégatan: the photos in the city museum's
 // report 2024:04 (pages 31, 32 and 37). The eastern 23 m of Olivedalsgatan, window by window: an estate agent's photograph from a balcony of no. 64 (what it shows: docs/reference/linnegatan.md).
-// Guesses: the western half of Olivedalsgatan's front (the eastern one turned round), windows between the steps of Linnégatan, the shops' fronts and the yard's windows.
+// Guesses: the western half of Olivedalsgatan's front (the eastern one turned round, with one more row of windows), windows between the steps of Linnégatan, the shops' fronts and the yard's windows.
 import { paint } from '../../core/landmark-kit.js';
 import { awning } from './corner-turrets.js';
 import { at } from './facade.js';
@@ -90,7 +90,7 @@ function build(p, f, drop) {
     column(H, LOW, u(18.75), 0.9, { ks }); column(H, LOW, u(22.1), 2, { ks });
     // Dark green windows under pale ledges, below them brick: in the east right under the first row of brown ones, in the west, where the pavement lies lower, a floor further down.
     for (const [G1, t, w] of [[G, T(9.4), 2.6], [G, T(12.55), 2.3], [G, T(16.3), 2.1], [H, u(20.4), 2.4], [H, u(23.6), 2.4]]) { const s = turn ? Math.max(g(G1.e, t) + 0.9, 12.4) : 14.9, top = turn ? 14.9 : 17.1; G1.window(t, s, w, top - s, { ...o, frame: TEAL, bar: TEAL, bars: [2, 0], lit: 0.6 }); }
-    G.block(T(9.4), 4, y0 - 0.45, y0 - 0.1, 0.55, CREAM); H.block(4, 8.1, ...(turn ? [15.2, 15.6] : [17.2, 17.6]), 0.3, CREAM); if (turn) column(G, LOW, T(9.4), 2, { ks: [0] });
+    G.block(T(9.4), 4, y0 - 0.45, y0, 0.55, CREAM); H.block(4, 8.1, ...(turn ? [15.2, 15.6] : [17.2, 17.6]), 0.3, CREAM); if (turn) column(G, LOW, T(9.4), 2, { ks: [0] });
     attic(N, LOW, T(6.9), 1); attic(N, LOW, T(9.6), 1); for (const t of [12.6, 16.4]) attic(N, LOW, T(t)); if (!turn) attic(N, LOW, 4, 3); attic(N, LOW, T(21), 2); attic(N, LOW, T(25), 2);
     f.drain(N, T(14.3), -drop, LOW.roof[0] - 0.2, { out: 0.08, hex: PIPE });
   };
@@ -142,7 +142,7 @@ function build(p, f, drop) {
     for (let k = 0; P.base + k * FLOOR + 2 < top; k++) { const y = P.base + k * FLOOR; for (const t of spread(0, B.face.len, n)) G.window(t, y + 0.95, B.face.len / n - 0.3, 1.45, { ...o, frame: WHITE, bar: WHITE, bars: [4, 0], fw: 0.05, depth: 0.04 }); } };
   const box = (e, [x0, z0], [x1, z1]) => [on(e, x0, z0), on(e, x1, z1)].sort((a, b) => a - b), parts = [[[-822.9, 1735.6], [-825.6, 1745]], [[-828.8, 1757], [-831.6, 1766.2]]].map(([a, b]) => box(YW, a, b)), last = on(YS, -838.6, 1787.6);
   for (const [a, b] of parts) part(YW, HIGH, a, b, 2.2);
-  part(YS, HIGH, last, YS.len, 2.2); part(YW, HIGH, 0, 5.4, 2.2); // one part, round the bend of the wall
+  part(YS, HIGH, last, YS.len, 2.2); part(YW, HIGH, -0.04, 5.4, 2.2); // one part, round the bend of the wall
   balconies(YW, HIGH, 5.6, parts[1][0] - 0.2, 2); balconies(YW, HIGH, parts[1][1] + 0.2, parts[0][0] - 0.2, 2); balconies(YS, TOP, 4.5, last - 0.2, 1.8); rows(YW, HIGH, parts[0][1] + 0.4, YW.len - 0.3);
   const NP = [box(YN, [-813.8, 1722.8], [-804.7, 1722.8]), box(YN, [-793.2, 1722.8], [-783.7, 1722.8])];
   for (const [a, b] of NP) part(YN, LOW, a, b, 3.6); rows(YN, LOW, 0.4, NP[0][0] - 0.2); balconies(YN, LOW, NP[0][1] + 0.4, NP[1][0] - 0.4, 1.8); rows(YN, LOW, NP[1][1] + 0.3, YN.len - 0.4);
