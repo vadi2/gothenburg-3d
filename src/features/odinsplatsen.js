@@ -38,7 +38,14 @@ export default {
     floor.name = 'odinsplatsen-gravel';
     floor.position.set(x, level, z);
     floor.receiveShadow = floor.userData.terrace = true;
-    group.add(floor);
+    // That material writes no depth: on the map the terrain below does it. Here is a hole, so a sheet that is only depth follows at once, or the sky covers the gravel.
+    const depth = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false }));
+    depth.name = 'odinsplatsen-gravel-depth';
+    depth.position.copy(floor.position);
+    depth.userData.terrace = true;
+    floor.renderOrder = -2;
+    depth.renderOrder = -1;
+    group.add(floor, depth);
 
     const others = ctx.terraceAt;
     ctx.terraceAt = (wx, wz) => !!others?.(wx, wz) || roundAt(wx, wz) !== null; // nothing grows here

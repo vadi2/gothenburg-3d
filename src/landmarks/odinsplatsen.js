@@ -14,9 +14,9 @@ export const SOLID = POOL + RIM;
 const WALL = [15, 15.45], TOP = 0.12;                       // m from the middle, and above the lawn
 export const STEPS = { from: -33, to: 27.5, at: [14.9, 15.6, 16.3], out: 17.05 }; // at: where one steps up
 /** Where paths come down into the round: the angle, half the width in m. */
-export const MOUTHS = [{ a: -75.5, half: 0.95 }, { a: -119, half: 1.85 }, { a: -176, half: 2.55 }, { a: 59, half: 1.2 }];
+export const MOUTHS = [{ a: -74, half: 1.05 }, { a: -119, half: 1.85 }, { a: -176, half: 2.55 }, { a: 59, half: 1.2 }];
 const RAMP = 3, SIDE = 0.5;                                 // m, how long a path slopes, and how soon its sides do
-export const WALLS = [[-71.5, -33], [-111.5, -79.5], [-165.5, -126.5], [63.5, 173.5], [27.5, 54]];
+export const WALLS = [[-70, -33], [-111.5, -78], [-165.5, -126.5], [63.5, 173.5], [27.5, 54]];
 const NO_SEAT = [[104.5, 109], [137, 141.5]];               // the long wall has three benches
 /** The wall towards the streets, and the beds inside it. */
 export const OUTER = { r: 32.2, wide: 0.42, h: 0.62, walls: [[-77, -23.5], [-116, -84.5], [-175, -121.5], [128, 174], [64.5, 123.5], [6, 17.5], [24.5, 56.5]] };
@@ -63,11 +63,11 @@ export function holes() {
 
 /** The gravel of the round as corners x, y, z of triangles, local to the pool. */
 export function gravel() {
-  const out = [], N = 240, rings = [SLABS, 12, 12.6, 13.2, 13.8, 14.4, FLOOR];
+  const out = [], N = 360, rings = [SLABS, 12, 12.6, 13.2, 13.8, 14.4, FLOOR];
   const at = (a, r) => { const [x, z] = polar(a, r); return [x, -DEEP * (1 - ramp(r, a)) + (r === FLOOR ? 0.03 : 0), z]; };
   for (let i = 0; i < N; i++) for (let k = 1; k < rings.length; k++) {
     const a = (i * 360) / N, b = ((i + 1) * 360) / N, A = at(a, rings[k - 1]), B = at(b, rings[k - 1]), C = at(b, rings[k]), D = at(a, rings[k]);
-    out.push(...A, ...C, ...B, ...A, ...D, ...C);
+    out.push(...A, ...B, ...C, ...A, ...C, ...D);
   }
   return out;
 }

@@ -49,6 +49,13 @@ def main(data):
     new += [{"r": [dm(bed(*b).exterior.coords[:-1])], "c": "flowerbed"} for b in BEDS]
     layer["landuse"] = rest + new
     pack.write_layer(path, layer)
+    # The western path meets the ring two metres further south on the map than on the photo, where the wall has its opening
+    path = data / "roads.json"
+    layer = json.loads(path.read_text())
+    for s in layer["segments"]:
+        if s["p"][:4] == [10571, 2714, 10420, 2734]:
+            s["p"][:2] = [10578, 2739]
+    pack.write_layer(path, layer)
     print(f"{len(ours)} areas replaced by {len(new)}")
 
 
