@@ -57,6 +57,7 @@ ADDED = [# South of z 4480, on the asphalt of src/features/far-yards.js: no outl
          # Länsmansgården (T52): the sports ground with its tennis courts, two and two, an old one by the towers, and those of the two schools and of a yard
          [-48380, 26694, 523, 323, 81, "football", "turf"], [-47999, 26184, 139, 61, 80.3, "basketball", "asphalt"], [-48567, 28475, 180, 177, 82, "tennis", "clay"], [-48619, 28121, 180, 177, 82, "tennis", "clay"],
          [-40617, 33964, 172, 88, 68, "tennis", "asphalt"], [-43056, 32226, 201, 131, 142.9, "football", "turf"], [-45671, 32331, 201, 97, 82.9, "football", "gravel"], [-46661, 27625, 98, 82, 82, "multi", "asphalt"],
+         [-46172, 21366, 187, 148, 81.7, "football", "turf", None, 2], [-47736, 19925, 200, 98, 171.1, "football", "turf"],  # by Svarte mosse (T59): the ball court in the middle of the yards, and the one between the two sports halls
          [9124, -41309, 85, 47, 46, "football", "turf"]]  # the ball court of Toltorpsskolan, off the photo of 2021, so short that its goals stand inside the cage (pipeline/toltorp-yards.json, steel)
 
 

@@ -5,7 +5,7 @@ import { BAY, INDUSTRY, LAMELLA, WOOD } from '../styles.js';
 import { boxMiddle, nameLooks, settleHouses } from './settle.js';
 import { houseFrame } from '../gables.js';
 
-const WHITE = ['#e4e2da', '#dedbd1'], BRICK = ['#6b4238', '#664036'], SLATE = '#454d54', TILES = '#6f4c3e', ORANGE = '#cf7748';
+const WHITE = ['#e4e2da', '#dedbd1'], BRICK = ['#6b4238', '#664036'], SLATE = '#454d54', TILES = '#786860', ORANGE = '#cf7748';
 const SUN = [0.7, -1]; // [east, north]: walls to the south and to the east, as the yards lie
 const RAILS = { cols: ['#e9e9e5'], every: 3, from: 1, min: 14 };
 /** Four floors of dark red brick round a yard, white balconies on every front to the south and the east, one low roof of dark sheet all the way round. */

@@ -1,0 +1,59 @@
+"""Walks and lanes between the houses by Svarte mosse in Norra Biskopsgården (T59) -> src/yards/far/svarte-mosse-ground.js.
+
+Usage: python3 -I pipeline/svarte_mosse_ground.py RAW_DIR public/data      after asphalt_yards.py: nothing is laid under a house or on a car park
+Lines are OpenStreetMap's (ODbL; the answer stays in RAW_DIR/osm/svarte-mosse.json, take it away for a new one), widths were measured on the city's aerial photo of 2025. outskirts.js draws the streets that have a name here, but no walk and no lane.
+far_osm_ground.py does the same for places whose houses stand in far-houses.json and which have no car parks yet. What one plays on is drawn by hand: src/yards/far/svarte-mosse-play.js.
+"""
+import json, pathlib, sys
+
+import numpy as np
+import shapely
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import measure_heights as heights
+from far_osm_ground import LOOSE, fetch, pieces
+
+AREA = -4815, -2538, -4500, -1500  # m, x east and z south: from the pond to where biskopsgarden.js begins
+WIDE = {"service": 4.6, "alley": 3, "footway": 2.2, "path": 2, "pedestrian": 3, "steps": 1.8, "cycleway": 2.8, "track": 2.6}  # m
+ROUND, ALONG = 3.4, 15  # m: how wide the walk is that runs round a yard, and how far from its walls it keeps at the most
+YARD = 1500  # m2: a court inside a block is one of the yards from this size
+WOOD, TRAIL = 30, 1.4  # m from every house: from there on a path is a trail of gravel, and so wide
+
+
+def main(raw, data):
+    x0, z0, x1, z1 = AREA
+    area = shapely.box(x0, -z1, x1, -z0)
+    ring = lambda r: np.array(r).reshape(-1, 2) / 10
+    blocks = [shapely.make_valid(shapely.Polygon(ring(b["r"][0]), [ring(h) for h in b["r"][1:]])) for b in json.loads((data / "buildings.json").read_text())["buildings"]]
+    houses = shapely.union_all([b for b in blocks if b.intersects(area)])
+    yards = shapely.union_all([shapely.Polygon(h) for p in shapely.get_parts(houses) for h in p.interiors if shapely.Polygon(h).area > YARD])
+    parks = shapely.union_all([shapely.make_valid(shapely.Polygon(ring(a[0]), [ring(h) for h in a[1:]]) if isinstance(a[0], list) else shapely.Polygon(ring(a))) for a in json.loads((data / "car-parks.json").read_text())["areas"]])
+    hard, soft = [], []
+    for e in fetch(raw / "osm" / "svarte-mosse.json", *AREA):
+        tags = e.get("tags", {})
+        kind, line = tags.get("highway"), [((q["lon"] - heights.ORIGIN[0]) * heights.M_LON, (q["lat"] - heights.ORIGIN[1]) * heights.M_LAT) for q in e.get("geometry", [])]
+        if kind not in WIDE or len(line) < 2 or tags.get("tunnel", "no") != "no" or tags.get("indoor") == "yes":
+            continue
+        for part in shapely.get_parts(shapely.LineString(line).segmentize(4).intersection(area)):
+            wide = WIDE.get(tags.get("service"), WIDE[kind])
+            inner = shapely.get_parts(part.intersection(yards.difference(houses.buffer(ALONG))))
+            far = part.difference(shapely.union(houses.buffer(WOOD), yards)) if kind == "path" and tags.get("surface") != "asphalt" else shapely.LineString()
+            near = part.difference(far.buffer(0.01)) if not far.is_empty else part
+            round_ = near.intersection(yards).difference(shapely.union_all(inner).buffer(0.01)) if len(inner) else near.intersection(yards)
+            hard.append(near.buffer(wide / 2, cap_style="round", quad_segs=3))
+            hard.append(round_.buffer(ROUND / 2, cap_style="round", quad_segs=3))
+            soft.append((near if tags.get("surface") in LOOSE else far).buffer(TRAIL / 2, cap_style="round", quad_segs=2))
+    free = area.difference(shapely.union_all([houses.buffer(0.15), parks]))
+    hard = shapely.union_all(hard).buffer(0.6, join_style="round").buffer(-0.6).intersection(free)
+    soft = shapely.union_all(soft).intersection(free).difference(hard)
+    asphalt, gravel = list(pieces(hard)), list(pieces(soft))
+    js = lambda name, items: f"export const {name} = [\n" + "".join(f"  {json.dumps(i, separators=(',', ':'))},\n" for i in items) + "];\n"
+    text = "// Made by pipeline/svarte_mosse_ground.py from OpenStreetMap (ODbL): don't edit. What one plays on: svarte-mosse-play.js. Format: ../far.js\n" + js("YARDS", asphalt) + (js("GRAVEL", gravel) if gravel else "")
+    (pathlib.Path(__file__).resolve().parent.parent / "src/yards/far/svarte-mosse-ground.js").write_text(text)
+    print(len(asphalt), "pieces of asphalt,", round(hard.area), "m2;", len(gravel), "of gravel,", round(soft.area), "m2;", len(text) // 1000, "kB")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        raise SystemExit(__doc__)
+    main(*map(pathlib.Path, sys.argv[1:]))

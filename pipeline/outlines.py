@@ -23,6 +23,7 @@ BEYOND = {
     "Grimmereds by and eastern Påvelund": (-5000, -5168, -4340, -4350),  # T70: for garden_paving.py; plot_edges.py has it under the two names above
     "Bräcke, west of the outlines": (-4225, -800, -3973, -500),  # T51
     "Biskopsgården, west of the outlines": (-5005, -300, -4500, 1000),  # T66
+    "Norra Biskopsgården, by Svarte mosse": (-5005, 1500, -4500, 2538),  # T59: as far as the height grid reaches
     "Biskopsgården and Tuve, beyond the outlines": (-4500, -450, -2600, 3200),  # T28
 }
 
