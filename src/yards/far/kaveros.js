@@ -1,6 +1,7 @@
 // Car parks and yards of asphalt in Kaverös, Flatås and Ruddalen, south of z 4840, where roads.json has long ended (REAL in ../core/beyond-edge.js): traced on the city's aerial photo of 2025 (CC0), the cars where it has them.
 // Format: ../far.js, and drawn as far-yards-plan.js; each row of bays is [x, z of the first, x, z of the last, bays, the way the cars stand in degrees from east, how full in per cent].
 
+import { COURTS as FLATAS } from '../flatas-yards.js';
 export { PLAY } from '../flatas-yards.js';
 
 export const BUILT = [[-4000, 4860, -1500, 5180]], ACROSS = [[-3034, 5162, 2], [-2829, 5144.5, 2]];
@@ -39,6 +40,7 @@ export const YARDS = [
 export const COURTS = [
   ['#c4ab92', [[-2499, 5058], [-2484, 5046], [-2483, 5084], [-2501, 5084], [-2510, 5105], [-2513, 5090], [-2515, 5081], [-2504, 5079]]],
   ['#c9bfa8', [[-2400, 4862], [-2396, 4862], [-2396, 4883], [-2397, 4902], [-2376, 4902], [-2376, 4906], [-2398, 4909], [-2402, 4927], [-2405, 4927], [-2402, 4893], [-2400, 4886]]],
+  ...FLATAS,
 ];
 
 // Left out: four bays at (-2293, 4894) and five at (-2957, 5068), where the game's lane lies 1 to 2 m beside the real one

@@ -879,6 +879,9 @@ YARDS |= {f"Tuve west, {name}": rings for name, rings in {
     "lane at -3319,-3432": way(3, (-3316, -3447), (-3318, -3436), (-3324, -3417)),
     "at -3290,-3429": [[(-3296, -3431), (-3284, -3431), (-3286, -3426), (-3296, -3427)]],
 }.items()}
+# Biskopsgården's western end and the works south of it (T66)
+BISKOPSGARDEN = json.loads(pathlib.Path(__file__).with_name("biskopsgarden-yards.json").read_text(encoding="utf-8"))
+YARDS |= {f"Biskopsgården, {name}": rings for name, rings in BISKOPSGARDEN["asphalt"].items()}
 # Paths to the doors of blocks, and drives to garages: [width in m, points of the middle]. OpenStreetMap's paths; the last metres to a door or a gate are a guess (T62)
 WALKS = [way for name in ("bosgarden", "bifrost") for way in json.loads(pathlib.Path(__file__).with_name(f"{name}-yards.json").read_text())["paths"]]
 # The same, for yards of gravel: they go to public/data/landuse.json
@@ -942,6 +945,7 @@ GRAVEL = {
         (-639.2, 2929), (-642, 2923)]],
     "yard of the old range": [[(-1436.3, 3935), (-1424.4, 3935), (-1405.6, 3996.5), (-1417, 3998), (-1427.5, 3993), (-1437.5, 3962.5), (-1442.5, 3942.5)]],
     "north court of the old range": [[(-1417, 3931), (-1393.8, 3925.6), (-1384, 3954), (-1383, 3956), (-1407.5, 3961.5)]],
+    **{f"Biskopsgården, {name}": rings for name, rings in BISKOPSGARDEN["gravel"].items()},
     # Toltorp, off the photo of 2021 (T62)
     "playground of Toltorpsskolan": [[(890, 4120.5), (897.5, 4112.5), (903.5, 4110), (909.5, 4100.5), (919.5, 4111.5), (900, 4130)]],
 }

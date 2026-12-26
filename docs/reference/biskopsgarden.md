@@ -27,7 +27,7 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 
 - 1,952 streets and paths with the widths, pavements and crossings of Overture Maps, OpenStreetMap and the city's survey of kerbs (`pipeline/beyond_edge_streets.py`), instead of the bare ribbons of `outskirts.js`.
 - Bays along the aisles of car parks the game works out itself. Trees that the map has between them, within 8 m of the lane, are left out: cars stand there in the game.
-- Vårväderstorget (-4445,-580): reddish slabs with a pale grid from wall to wall between the shops (`pipeline/varvaderstorget.py`; the game has its usual setts and slabs there), asphalt on both sides.
+- Vårväderstorget (-4445,-580): reddish slabs with a pale grid from wall to wall between the shops (from the street: brown-grey slabs, and the pale grid is small setts; the game has it the other way round, see [the photos](biskopsgarden-photos.md) and row 116; `pipeline/varvaderstorget.py`; the game has its usual setts and slabs there), asphalt on both sides.
 - Still grass: yards and forecourts that are on no map, playgrounds and pitches. The square's benches, beds and round seats are missing.
 
 ## Left out, or lower than the map has it
@@ -50,3 +50,36 @@ Read off the city's aerial photo of 2025; outlines from Overture Maps, heights f
 - (-3619, -3448): only the foundation of a house in 2025. No house in the game.
 - By (-3630, -3235): a playground with sand, a round red surface and a green court beside it. Not in the game yet.
 - Not known: the colours of the walls, doors and windows. No photo from the street was found.
+
+## The western end, x -5005 to -4500, z -1000 to 300
+
+403 houses since 26 December (`pipeline/biskopsgarden-west.json`, `src/buildings/districts/biskopsgarden-west.js`): outlines of the city's survey, heights measured in its base map, roofs in the colour
+of the aerial photo of 2025. West of x -5008 the ground of the game ends; there the plain boxes are still drawn.
+
+Walls and balconies were read off the photos and texts of two reports, used only to look at: "PM Kulturmiljö Biskopsgården" (Göteborgs Stad, 2020) and "Kulturkonsekvensanalys Biskopsgården"
+(Göteborgs stadsmuseum, 2019).
+
+| Where (x, z) | Seen |
+| --- | --- |
+| Erik Väderhatts gata (-4926,-450 to -4741,-766) | rows of homes 5.5 m wide, two floors, brick with fields of boards, by now each in its owner's colours; tiles from orange to brown; pairs of garages on the northern side |
+| Five towers on Blåsvädersgatan (-4584,-880 to -4548,-707) | about eight floors, by Lund & Valentin: half the plates pale, half ochre, glazed balconies; two have a white roof |
+| Two (-4686,-921; -4637,-910) | cream, by Klang |
+| Eleven towers (-4514,-591 to -4642,-388) | white, eight to eleven floors, dark blue balconies in stacks, almost flat roofs of green sheet (drawn flat) |
+| Three slabs by the school (-4632,-664; -4694,-877; -4607,-783) | red brick with black balconies; yellow brick under red-orange tiles; the third has brown tiles |
+| Helge Zimdahls gata (-4789,-408 to -4507,-310) | point blocks of four floors in blue plaster under hipped grey roofs, slabs of three floors under low roofs between them |
+| East of the towers (-4600..-4505, -460..-325) | houses of two homes under pink-brown tiles, a flat-roofed garage at the end of each |
+| (-4718,-567) | one storey under black felt, by the roundabout |
+| (-4875,60) and round it | works, shops and halls with flat roofs |
+
+A long curved house stands across the northern edge, (-4629,-1003): its boxes are still drawn (`ACROSS` in `src/features/outskirts.js`).
+
+Guessed: which slabs of the horseshoe are red brick and which are white (inner and outer row here), the yellow brick of the bent slab at (-4607,-783) and of the houses of two homes, the colours of each single home on Erik Väderhatts gata,
+the balconies' side on the horseshoe, and every wall of the works in the south.
+
+### The ground between those houses
+
+- Parking: 1119 bays and eight car parks of the map (`pipeline/beyond_edge_parking.py data-raw public/data listed`, which leaves the rest of the city alone). On the photo of 2025 each row lies on a real one.
+- Asphalt: 28 yards traced off that photo, and two of gravel, the substation's and that of the machines on the lane west of the wood (`pipeline/biskopsgarden-yards.json`, read by `pipeline/asphalt_yards.py`).
+  The works are one area up to their fences; their pale, dusty yards at (-4840,-160) and (-4800,-130) are drawn as asphalt too.
+- Walls, fences and hedges: the city's survey, as "Biskopsgården, west of the outlines" in `pipeline/plot_edges.py`. Two long fences beside gardens are of wire there, which is a guess: the survey only says "fence".
+- The football pitch of green artificial turf at (-4701,-104) is not in the map; it was measured on the photo (`ADDED` in `pipeline/pitches.py`). The play court west of it, blue in a red border, has only its fence.
