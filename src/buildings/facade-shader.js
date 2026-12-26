@@ -834,15 +834,15 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   // ---- plinth, and the storey a slope lays bare below the street door
   float bay = tight ? ${TIGHT_BAY} : style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
   float bays = floor(L / bay + ${BAY_BIAS});
-  float bw = L / max(bays, 1.0), below = 6.35 - vColor.a * 12.75; // metres from the door's floor down to the ground, at the corners in steps of 5 cm: compare it with something in between, or a wall right on a step flickers
-  if (abs(below) < 0.02) below = 0.0;
+  float bw = L / max(bays, 1.0), soil = 6.35 - vColor.a * 12.75; // metres from the door's floor down to the ground, at the corners in steps of 5 cm: compare it with something in between, or a wall right on a step flickers
+  float below = abs(soil) < 0.02 ? 0.0 : soil; // slopes are read from soil: this value jumps, and the pixel it jumps in would be a cliff
   float shallow = 0.0, storey = 0.0;           // the ground at the uphill edge of this bay
   float lift = 0.0;                            // how far it stands above the door's floor there
   bool under = false, plinth = false;
   float dressed_ = 0.0;                        // the cut stone round a cellar window
-  if (v < 0.0 ? below > 0.0 : below < bw * 0.5 && below != 0.0 && v < 9.0 && style >= 1 && style <= 5) {
-    float slope = abs(dFdx(u)) > abs(dFdy(u)) ? dFdx(below) / dFdx(u) : dFdy(below) / dFdy(u);
-    shallow = below + slope * ((floor(u / bw) + 0.5) * bw - u) - abs(slope) * bw * 0.5;
+  if (v < 0.0 ? below > 0.0 : below < bw * 0.5 && v < 9.0 && style >= 1 && style <= 5) {
+    float slope = abs(dFdx(u)) > abs(dFdy(u)) ? dFdx(soil) / dFdx(u) : dFdy(soil) / dFdy(u);
+    shallow = soil + slope * ((floor(u / bw) + 0.5) * bw - u) - abs(slope) * bw * 0.5;
     storey = floor(-v / 3.1);
     if (v >= 0.0 && floor(u / bw) != doorBay && bays > 0.5) lift = max(0.0, -shallow - 0.1);
     under = v < 0.0 && style >= 1 && style <= 5 && blank == 0 && shallow > storey * 3.1 + ${BARE};
@@ -852,8 +852,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   bool stairs = style == 3 && !tight && doorBay >= 0.0 && L > 14.0 && floors > 2.5;
   if (stairs) {
     float next = doorBay + floor((floor(u / bw) - doorBay) / ${ENTRANCES}.0 + 0.5) * ${ENTRANCES}.0;
-    float tilt = abs(dFdx(u)) > abs(dFdy(u)) ? dFdx(below) / dFdx(u) : dFdy(below) / dFdy(u);
-    float rise = below + tilt * ((next + 0.5) * bw - u);
+    float tilt = abs(dFdx(u)) > abs(dFdy(u)) ? dFdx(soil) / dFdx(u) : dFdy(soil) / dFdy(u);
+    float rise = soil + tilt * ((next + 0.5) * bw - u);
     if (next > 0.5 && next < bays - 1.5 && rise > -0.13 && rise < 0.66) { doorBay = next; if (floor(u / bw) == next) lift = 0.0; }
   }
   if (!raised && (style != 5 || v < 0.0) && v - lift < 0.42 + 0.5 * px.y) {
