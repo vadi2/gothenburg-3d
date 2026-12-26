@@ -15,8 +15,7 @@ export const GOODS = [
   ['skip', 0.15, ['sky'], 1, null, [-866, -3420], [-861.5, -3536], [-861.5, -3530]],
   ['container', 0.15, ['pale'], 1, LORRY, [-863.6, -3420.5]],
   ['pipes', 0.2, null, 1, null, [-812, -3436], [-809.5, -3436], [-807, -3436]], // the yard of the stores by the street
-
-  ['container', 0.24, ['orange', 'pale'], 1, null, [-731.8, -3521.5], [-730, -3513]],
+  ['container', 0.24, ['orange', 'pale'], 1, null, [-731.8, -3521.5], [-730, -3513]], // between the street and the rails
   ['container', 1.3, ['white'], 1, null, [-738.5, -3545.5]],
   ['skip', 1.8, ['pale'], 1, OPEN, [-737.5, -3541.5]],
   ['skip', 0.24, ['pale', 'blue'], 1, null, [-724, -3487], [-715, -3452.5]],
