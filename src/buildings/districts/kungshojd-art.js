@@ -24,9 +24,25 @@ export const KUNGSHOJD = {
     for (let k = 0; k + 1 < rows.length; k++) for (let i = 0; i < n; i++) pane(u(i) + 0.07, u(i + 1) - 0.07, rows[k] + (k ? 0.75 : 0.15), rows[k + 1] - 0.1, 0.05);
     paint(hex); for (let i = 0; i <= n; i++) box(Math.max(0, u(i) - 0.08), Math.min(L, u(i) + 0.08), y0, y1, 0.16);
   },
+  /** Thin courses across the ground floor at the heights `at`, broken off at its windows and doors as the bricks are, and an unbroken belt at `belt`. `gap`: [from, to] in metres left out as well, for a gateway. */
+  laidBands({ paint, brick, box }, { hex, at, belt, gap = [0, 0], w = 1.8 }, { L, bays }) {
+    const bw = L / bays, edge = 0.3; brick(hex); box(0, L, belt, belt + 0.66, 0.05); paint(hex);
+    for (let i = 0; i <= bays; i++) {
+      const a = i ? (i - 0.5) * bw + w / 2 : edge, b = i < bays ? (i + 0.5) * bw - w / 2 : L - edge;
+      for (const [p, q] of [[a, Math.min(b, gap[0])], [Math.max(a, gap[1]), b]]) if (q - p > 0.1) for (const y of at) box(p, q, y, y + 0.06, 0.025);
+    }
+  },
   /** A scallop of plaster over a street door: `m` metres from the start of the wall, its foot at `y`. */
   scallop({ paint, quad }, { hex, m, y, r = 0.5 }) {
     const N = 6; paint(hex);
     for (let i = 0; i < N / 2; i++) { const p = (i / N) * Math.PI, q = ((i + 1) / N) * Math.PI; quad([[m - Math.cos(p) * r, y + Math.sin(p) * r], [m + Math.cos(p) * r, y + Math.sin(p) * r], [m + Math.cos(q) * r, y + Math.sin(q) * r], [m - Math.cos(q) * r, y + Math.sin(q) * r]], 0.14); }
+  },
+  /** A parapet with merlons on the edge of the roof, on the walls whose middle lies within `r` metres of a place in `at`, [east, north, r]: the towers at the corners. `edge`: the colour of its top. */
+  battlement({ t, at: put, nx, ny, paint, brick, box }, { hex, edge, at, up = 0.9 }, { ax, ay, ux, uy, L, eaves }) {
+    if (!at.some(([x, y, r]) => Math.hypot(ax + (ux * L) / 2 - x, ay + (uy * L) / 2 - y) < r)) return;
+    const n = Math.max(1, Math.round((L - 0.6) / 1.5)), step = L / (n + 0.5), y0 = eaves - 0.5, y1 = eaves + up;
+    const both = (a, b, c, d) => { box(a, b, c, d, 0.14, -0.4); t.setNormal(-nx, 0, ny); put(b, c, -0.4); put(a, c, -0.4); put(a, d, -0.4); put(b, d, -0.4); t.quad(); }; // seen from the roof as well
+    brick(hex); both(0, L, y0, y1); for (let i = 0; i <= n; i++) both(Math.max(0, i * step), Math.min(L, i * step + step * 0.52), y1, y1 + 0.85);
+    paint(edge); both(0, L, eaves - 0.75, eaves - 0.5);
   },
 };
