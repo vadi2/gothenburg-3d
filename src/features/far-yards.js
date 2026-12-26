@@ -284,7 +284,7 @@ function standing(ctx, material) {
     return [new THREE.BoxGeometry(long - 2 * slim(long), top - foot - low, wide - 2 * slim(wide)).rotateY(a).translate(x, y + (foot + top - low) / 2, z), colour];
   });
   for (const [x, z, long, wide, tall, turn] of far('TIMBER')) { // packs beside and on each other, planks along the longer side; behind their joints, and far away instead of them, one plain box
-    const a = (turn * Math.PI) / 180, y = high(x, z) + LIFT, along = long >= wide, [l, w] = along ? [long, wide] : [wide, long], n = Math.max(1, Math.round(w / PACK[0])), levels = Math.max(1, Math.round(tall / PACK[1])), rot = along ? a + Math.PI / 2 : a;
+    const a = (turn * Math.PI) / 180, y = high(x, z) + LIFT, l = Math.max(long, wide), w = Math.min(long, wide), n = Math.max(1, Math.round(w / PACK[0])), levels = Math.max(1, Math.round(tall / PACK[1])), rot = long >= wide ? a + Math.PI / 2 : a;
     for (let i = 0; i < n; i++) for (let k = 0; k < levels; k++) {
       const v = ((i + 0.5) / n - 0.5) * w;
       containers.push({ kind: 'timber', x: x + v * Math.cos(rot), z: z - v * Math.sin(rot), y: y + (k * tall) / levels, rot, wide: w / n, long: l, tall: tall / levels, colour: WOOD });
@@ -300,7 +300,7 @@ function standing(ctx, material) {
   }
   for (const [x, z, long, wide, turn, colour] of far('TANKS')) { // on two saddles, with dished ends
     const a = (turn * Math.PI) / 180, r = wide / 2, y = high(x, z) + LIFT, half = long / 2, set = (g) => g.rotateY(a).translate(x, y, z);
-    const side = [0, 0.2, 0.4, 0.6, 0.8, 1].map((k) => [r * Math.sin((k * Math.PI) / 2), half - r * 0.45 * (1 - Math.cos((k * Math.PI) / 2))]), outline = [...side, ...side.map(([d, u]) => [d, -u]).reverse()].map(([d, u]) => new THREE.Vector2(d, u)).reverse();
+    const side = [0, 0.2, 0.4, 0.6, 0.8, 1].map((k) => [r * Math.sin((k * Math.PI) / 2), half - r * 0.45 * (1 - Math.cos((k * Math.PI) / 2))]), outline = [...side.map(([d, u]) => [d, -u]), ...side.reverse()].map(([d, u]) => new THREE.Vector2(d, u));
     parts.push([set(new THREE.LatheGeometry(outline, 24).rotateZ(-Math.PI / 2).translate(0, SADDLE + r, 0)), colour]);
     for (const u of [-0.3, 0.3]) parts.push([set(new THREE.BoxGeometry(0.25, SADDLE + r * 0.4 + SUNK, wide * 0.75).translate(u * long, (SADDLE + r * 0.4 - SUNK) / 2, 0)), STEEL]);
     solid(x, z, long, wide, a);

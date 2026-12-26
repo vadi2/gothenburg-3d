@@ -19,7 +19,7 @@
 //   TUNNELS [x, z, long, wide, tall, turn, colour]  arches of film over beds on COURTS
 //   TANKS [x, z, long, wide, turn, colour]  tanks that lie on saddles, m across
 //   TRAILERS [x0, z0, x1, z1, colour]  for features/standing-lorries.js: trailers without a lorry, their rear end and their front (m)
-//   KERBS [x0, z0, x1, z1, n, full]  cars one behind the other at the kerb of a street of outskirts.js, or on YARDS: middle of the first and last place (m), places, of a hundred taken. No lines; one place: where, and a point ahead of it
+//   KERBS [x0, z0, x1, z1, n, full]  cars one behind the other at the kerb of a street of outskirts.js, or on YARDS and COURTS: middle of the first and last place (m), places, of a hundred taken. No lines; one place: where, and a point ahead of it
 // for features/gardens.js:
 //   PLOTS    [[x, z], [x, z]]   a row of allotments 8 m deep, from the middle of its one end to that of the other (as PLOT_ROWS in kortedala-allotments.js)
 const NAMES = new Set(['GONE', 'BUILT', 'ACROSS', 'GARDENS', 'HEDGED', 'HEDGES', 'FELLED', 'SURVEYED', 'YARDS', 'STRIPS', 'PAVED', 'COURTS', 'LINES', 'GRAVEL', 'ROWS', 'KERBS', 'DECKS', 'BLOCKS', 'PLAY', 'TIMBER', 'TUNNELS', 'TANKS', 'TRAILERS', 'PLOTS']);

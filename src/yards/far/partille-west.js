@@ -1,4 +1,4 @@
-// The west of Partille, x 6000 to 6362, z -3060 to -2530 (T66): between the houses of pipeline/far/partille-west-houses.json. Traced on the aerial photo of 2021 of Göteborgs Stad (CC0) to about half a metre; the heights of tanks, stacks and vehicles are a guess, and in the scrap yard only how close they stand is seen, not each one.
+// The west of Partille, x 6000 to 6362, z -3060 to -2530 (T66): between the houses of pipeline/far/partille-west-houses.json. Traced on the aerial photo of 2021 of Göteborgs Stad (CC0) to about half a metre; the heights of tanks and stacks are a guess, and in the scrap yard only how close they stand is seen, not each one.
 // Hedges: pipeline/far/hedges/partille-west.json. Format: ../far.js. See docs/reference/savenas-utby.md.
 
 export const BUILT = [[6000, -3080, 6368, -2530]], HEDGED = BUILT;
@@ -83,7 +83,7 @@ export const TANKS = [
   [6072.6, -2972.0, 4.5, 1.7, 82, GREY],
 ];
 
-/** The cars and vans of the scrap yard, about as many as one sees there. */
+/** The cars of the scrap yard, about as many as one sees there. */
 export const KERBS = [
   [6171.3, -3028.0, 6171.2, -3029.0, 1, 100], [6175.7, -3027.7, 6176.0, -3028.6, 1, 100], [6179.4, -3028.2, 6179.2, -3029.2, 1, 100], [6183.9, -3027.8, 6183.9, -3028.8, 1, 100], [6188.4, -3027.7, 6188.2, -3028.7, 1, 100], [6192.3, -3027.7, 6192.1, -3028.7, 1, 100],
   [6196.5, -3027.6, 6196.5, -3028.6, 1, 100], [6201.0, -3027.2, 6200.8, -3028.2, 1, 100], [6204.8, -3027.5, 6205.1, -3028.4, 1, 100], [6208.8, -3027.3, 6208.6, -3028.3, 1, 100], [6217.6, -3028.1, 6217.8, -3029.1, 1, 100], [6221.7, -3027.4, 6221.9, -3028.4, 1, 100],
