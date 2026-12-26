@@ -2,8 +2,8 @@
 //
 // The rail/tram segments are digitised in the direction of travel (right-hand running), so they
 // form a directed graph. Trams wander it, stop at the real stops, slow down in curves, keep their
-// distance, give way at junctions and brake (ringing) for the bike. At the map edge they leave
-// and come back on the opposite track.
+// distance, give way at junctions and brake (ringing) for the bike. They run on beyond the map as far
+// as there are rails (beyond-rails.js), leave there and come back on the opposite track.
 //
 // For other features:
 //   ctx.trams.list            [{ x, z, y, speed, state: 'run' | 'dwell' | 'away', cars }]
@@ -20,9 +20,11 @@ import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, OLD_LAMPS, OLD
 import { bodyGeometry, dress } from './people-body.js';
 import { createBoarding } from './trams/boarding.js';
 import { ADVERTS, advertTexture } from './trams/adverts.js';
+import { tramsBeyond } from './trams/beyond.js';
+import { RAILS } from './beyond-rails.js';
 import { CAST_LIGHT, HANDED_OVER, HANDOVER, isRaised, lightFromAbove } from '../core/ground-light.js';
 
-const COUNT = 36;
+const COUNT = 40;
 const CARS = 3, PITCH = 10, LENGTH = CARS * PITCH; // three 10 m modules
 const HALF_W = 1.32, HALF_L = PITCH / 2;
 const VMAX = 12, ACCEL = 1.1, BRAKE = 1.3;         // m/s, m/s2
@@ -46,11 +48,12 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const [{ segments }, meta] = await Promise.all([ctx.load('roads'), ctx.load('meta')]);
-    const net = buildNetwork(segments, meta.extent_m);
+    const { tracks } = ctx.farTracks ? await ctx.load('beyond-rails').catch(() => ({ tracks: [] })) : { tracks: [] }; // beyond-rails.js says so if they are missing
+    const net = buildNetwork(segments, meta.extent_m, tramsBeyond(tracks, meta.extent_m, RAILS));
     const rand = rng(1879); // the year Gothenburg's first tram ran
     const bellFns = [];
     const trams = [];
-    const trackY = (x, z) => { const y = ctx.bridges?.trackAt('tram', x, z); return y == null ? ctx.heightAt(x, z) : y - DECK_LOW; }; // raised on bridges over streets
+    const trackY = (x, z) => { const y = ctx.bridges?.trackAt('tram', x, z); return y == null ? ctx.farRailAt?.(x, z) ?? ctx.heightAt(x, z) : y - DECK_LOW; }; // raised on bridges over streets, evened out beyond the map
     /** In the tunnel the track is as high as at the nearer of its mouths, also past the part that is drawn: a tram that leaves it is still seen. */
     const railTop = ({ x, z, depth }) => (depth ? nearestCourt(ctx.tramCourts ?? [], x, z)?.level ?? trackY(x, z) - depth : trackY(x, z)) + RAIL_Y;
     const tmp = { x: 0, z: 0, dx: 0, dz: 0, depth: 0 }, front = new THREE.Vector3(), back = new THREE.Vector3();
@@ -545,12 +548,10 @@ export default {
 
 // ---------- Track network
 
-/** Depots, and two tracks that run into buildings: [minx, miny, maxx, maxy] in data decimetres. */
+/** Depots: [minx, miny, maxx, maxy] in data decimetres. */
 const CLOSED = [
   [-4000, 15200, 4500, 20000],      // Ringön depot
   [15000, 1500, 18000, 4600],       // Gårda depot
-  [-24900, -41500, -23500, -39100], // through a car park south of Frölunda
-  [-9000, -26700, -2600, -25700],   // clips a house near Linnéplatsen
 ];
 const isClosed = (p) => {
   for (let i = 0; i < p.length; i += 2) {
@@ -561,12 +562,15 @@ const isClosed = (p) => {
   return false;
 };
 
-/** Directed graph of the tram tracks: only edges from which a tram can carry on forever. */
-export function buildNetwork(segments, extent) {
-  const tram = segments.filter((s) => s.t === 'rail' && s.c === 'tram');
+/** Directed graph of the tram tracks: only edges from which a tram can carry on forever. beyond: the tracks outside the map and where they are cut off, from trams/beyond.js. */
+export function buildNetwork(segments, extent, { pieces, open } = { pieces: [], open: new Set() }) {
+  const tram = segments.filter((s) => s.t === 'rail' && s.c === 'tram').concat(pieces);
   const key = (p, i) => p[i] * 1e6 + p[i + 1]; // a number for every place
   const [minx, miny, maxx, maxy] = extent.map((v) => v / DM);
-  const atBorder = (p, i) => p[i] - minx < 30 || maxx - p[i] < 30 || p[i + 1] - miny < 30 || maxy - p[i + 1] < 30;
+  const atBorder = (p, i) => {
+    const d = Math.min(p[i] - minx, maxx - p[i], p[i + 1] - miny, maxy - p[i + 1]);
+    return d < -30 ? open.has(`${p[i]},${p[i + 1]}`) : d < 30;
+  };
 
   // Split segments wherever they share a vertex.
   const uses = new Map();
@@ -612,7 +616,7 @@ export function buildNetwork(segments, extent) {
     const straightest = Math.min(...e.next.map((f) => bend(e, f)));
     for (const f of e.next) f.weight = bend(e, f) === straightest ? 0.65 : 0.35;
   }
-  const entries = keep.filter((e) => e.enters);
+  const entries = keep.filter((e) => e.enters && !e.prev.length);
   for (const e of keep) if (!e.next.length) {
     const [x, z] = e.pts.slice(-2);
     e.returnBy = entries.reduce((a, b) => (Math.hypot(a.pts[0] - x, a.pts[1] - z) <= Math.hypot(b.pts[0] - x, b.pts[1] - z) ? a : b));

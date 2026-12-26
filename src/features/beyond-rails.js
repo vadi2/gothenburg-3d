@@ -17,6 +17,7 @@ const RAISED = 0.3;        // m above the ground at the edge of the map: a track
 const FALL = 0.015;        // m per m, about as steep as a railway may be
 const DECK = 0.12;         // m that the rails lie lower on a bridge than here
 const CONCRETE = '#85868a', COPING = 0.25; // the wall beside such a track; m it stands out
+const BESIDE = 2.5;        // m from the middle of a track at which a tram still runs on it
 const CLEAR = 5;           // m beside a track without a tree
 
 export default {
@@ -60,15 +61,31 @@ async function draw(ctx, tracks, out, pause) {
   };
   const across = (q, u) => [q.x + q.nx * u, q.z + q.nz * u];
   const H = ctx.terrain.drawnAt, ends = bridgeEnds(ctx.bridges), raised = new Grid(20), walls = new Map(), grey = new THREE.Color(CONCRETE).toArray();
+  const trams = new Grid(20), base = (q) => (q.deck ? q.y : Math.max(q.y, H(q.x, q.z)));
   const lines = tracks.map((track) => {
     const line = sections(track, out);
     level(line, H, ends);
+    if (track.c === 'tram') for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1], line[i]];
+      if (out(a.x, a.z) < RAILS + STEP) trams.insert([a, b], Math.min(a.x, b.x) - BESIDE, Math.min(a.z, b.z) - BESIDE, Math.max(a.x, b.x) + BESIDE, Math.max(a.z, b.z) + BESIDE);
+    }
     for (let i = 1; i < line.length; i++) if (line[i - 1].raised && line[i].raised) {
       const [a, b] = [line[i - 1], line[i]], dx = (b.x - a.x) / 2, dz = (b.z - a.z) / 2; // half a section longer: the ends of two tracks are not quite level with each other
       addTrack(raised, line, [a.x - dx, a.z - dz, b.x + dx, b.z + dz]);
     }
     return line;
   });
+  /** How high the ground counts for a tram on the track nearest to x, z, where it has rails: evened out as the track is. Undefined where there is none. */
+  ctx.farRailAt = (x, z) => {
+    let best = BESIDE * BESIDE, y;
+    for (const [a, b] of trams.at(x, z)) {
+      const d = distSqToSegment(x, z, a.x, a.z, b.x, b.z);
+      if (d >= best) continue;
+      const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+      best = d; y = base(a) + (base(b) - base(a)) * t;
+    }
+    return y;
+  };
   for (const [n, track] of tracks.entries()) {
     const line = lines[n], half = HALF[track.c], lift = LIFT - (n % 4) * 0.006; // where two meet at a switch
     line.slice(1).forEach((b, i) => {
