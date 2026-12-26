@@ -69,6 +69,7 @@ const TALLEST = 30;      // m, about the height of the largest tree: how far its
 const UPRIGHT = 20;      // upright cards only below this height: seen from above, they look squashed
 const HIDDEN = 0.7;      // share of the trees further than 50 m away that is left out in the middle of a wood
 const FAR = CLEAR;       // from the street nothing is visible beyond
+const HAZY = 0.5;         // share of the trees beyond the map that is drawn further away than that, from the air
 const FIRM = 254;        // raster: water, tracks and street furniture, no tree at all
 const BLOCKED = 255;     // raster: a building or road, or the margin that invented trees keep to one
 const MAX_GROVE = 1.25;  // how much denser than average a grove can get
@@ -536,14 +537,14 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
 
   for (const [x, z] of GIVEN.flatMap((b) => b.trees)) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: 0.5 + lot() * 0.16, sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in beds that are known
   for (const [x, z, s] of ctx.gardenTrees ?? []) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: s * (0.92 + lot() * 0.16), sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in the garden of a landmark
-  // Sown by outskirts.js right beyond the map, where one rides so close that its simple models would show. They come late on a slow line.
+  // Sown by outskirts.js up to some 1000 m beyond the map, where one can ride: up close its simple models would show. They come late on a slow line.
   while (ctx.outskirtsComing) yield true;
   for (const [x, z, , tall, spruce, luck, a] of ctx.edgeTrees ?? []) {
     if (++n % 200 === 0) yield;
     const sp = spruce ? SPRUCE : luck < BIRCHES ? BIRCH : LINDEN;
     const known = x > mask.minx && x < mask.maxx && z > mask.minz && z < mask.maxz; // the raster ends before the last of them
     if ((known && !free(x, z, streetsAt(x, z))) || crowded(x, z, 2.2) || ctx.farLineAt?.(x, z)) continue; // the last: streets and paths out there
-    const k = bucket(x, z), t = { x, z, sp, s: tall / TOP[sp], sunk: 0, a, tint: (luck * 7) % 1, wide: 1, next: taken.get(k) };
+    const k = bucket(x, z), t = { x, z, sp, s: tall / TOP[sp], sunk: 0, a, tint: (luck * 7) % 1, wide: 1, beyond: true, next: taken.get(k) };
     trees.push(t);
     taken.set(k, t);
   }
@@ -608,7 +609,7 @@ function* buildTiles(ctx, trees) {
       const out = REACH[t.sp] * wide * FORK_REACH;
       box.expandByPoint(corner.set(p.x - out, p.y, p.z - out)); box.expandByPoint(corner.set(p.x + out, p.y + TOP[t.sp] * tall, p.z + out));
     });
-    tiles.push({ n: list.length, mat, kind, box });
+    tiles.push({ n: list.length, mat, kind, box, beyond: list.some((t) => t.beyond) });
     yield;
   }
   return tiles;
@@ -867,11 +868,11 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   function select() {
     camera.updateMatrixWorld();
     camera.getWorldDirection(dir);
-    const seen = Math.min(FAR, ctx.scene.fog?.far ?? FAR);
-    if (seen === lastSeen && camera.position.distanceToSquared(lastPos) < 64 && dir.dot(lastDir) > 0.995) return;
-    lastSeen = seen;
+    const haze = ctx.scene.fog?.far ?? FAR, seen = Math.min(FAR, haze); // from high up one sees further than FAR: there the woods beyond the map go on, or their hills would be bare
+    if (Math.abs(haze - lastSeen) < 20 && camera.position.distanceToSquared(lastPos) < 64 && dir.dot(lastDir) > 0.995) return;
+    lastSeen = haze;
     lastPos.copy(camera.position); lastDir.copy(dir);
-    wide.fov = Math.min(camera.fov + 16, 150); wide.aspect = camera.aspect * 1.1; wide.near = 0.1; wide.far = seen;
+    wide.fov = Math.min(camera.fov + 16, 150); wide.aspect = camera.aspect * 1.1; wide.near = 0.1; wide.far = haze;
     wide.updateProjectionMatrix();
     frustum.setFromProjectionMatrix(pv.multiplyMatrices(wide.projectionMatrix, camera.matrixWorldInverse));
     // From the air also those of which only the shadow can be seen.
@@ -888,7 +889,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     const behind = 1 - HIDDEN * Math.min(1, Math.max(0, (around50 / 2.5 - 50) / 40)); // about 2.5 ha
     for (const t of tiles) {
       const d = t.box.distanceToPoint(camera.position);
-      if (d > seen) continue;
+      if (d > (t.beyond ? haze : seen)) continue;
       // Tiles right around the camera stay in even when off screen: their shadows may be visible.
       if (d > 30 && !frustum.intersectsBox(aerial ? shaded.copy(t.box).union(shadow.copy(t.box).translate(fall)) : t.box)) continue;
       if (d < NEAR) near.push(t, d > 50 ? behind : 1);
@@ -897,12 +898,12 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         const away = Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 13] + 5 - camera.position.y, t.mat[m + 14] - camera.position.z);
         if (away < reach) around.push([away, t, i]);
       }
-      const share = ((height < LOW && thin.find(([m]) => d > m)?.[1]) || 1) * behind;
+      const share = ((d > seen ? HAZY : height < LOW && thin.find(([m]) => d > m)?.[1]) || 1) * behind;
       if (upright && d < CARDS) {
         for (let i = 0, m = 0, n = d > 50 ? t.n * behind : t.n; i < n; i++, m += 16) flats.push([Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 14] - camera.position.z), t, i]);
       }
       if (loaded && (aloft || d >= CARDS)) overs.push([d, t, d > 50 ? share : 1]);
-      if (d >= NEAR && (aerial || shown.value < 1)) far.push(t, share);
+      if (d >= NEAR && d <= seen && (aerial || shown.value < 1)) far.push(t, share);
     }
     // Front to back, so that crowns behind crowns cost little.
     around.sort((a, b) => a[0] - b[0]);

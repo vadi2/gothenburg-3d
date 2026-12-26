@@ -44,7 +44,6 @@ const BUILT = [
 const ACROSS = [[-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2]]; // ... but two that stand across an edge: x, z, m around, of the boxes of theirs in there
 const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [along, across])); // where such a house may meet a box, in parts of its length and depth
-const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
 const TREES = {                        // spacing of trees in the woods, m: real ones up to 200 m beyond the map and further out, then these simple `lumps`;
                                        // beyond `simple` m a simpler model; `all` of them up to so far, then fewer and fewer, `least` the smallest share
   standard: { near: 9, real: 10.5, lumps: 21, simple: 300, all: 700, least: 0.3, end: 3000 },
@@ -113,7 +112,7 @@ async function build(ctx, { add, pause: rest }) {
   ctx.edgeTrees = [];
   await sowTrees(ctx, data, cellAt, out, inGrid, (x, z) => onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z), pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
-  for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
+  for (const r of await placeHouses(ctx, data, cellAt, out, pause, inGrid)) ctx.addCollider(r, 'outskirts');
   ctx.farLineAt = await farLines(data, (x, z) => out(x, z) > 0 && inGrid(x, z), pause);
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
@@ -482,7 +481,7 @@ export function streetMaterial(THREE) {
 }
 
 /** Sorts the houses into cells. Returns the outlines of those that one can ride to. */
-export async function placeHouses(ctx, { houses, unit, x0, z0, x, z, w, d, angle, tall, kind }, cellAt, out, pause) {
+export async function placeHouses(ctx, { houses, unit, x0, z0, x, z, w, d, angle, tall, kind }, cellAt, out, pause, isSolid = () => false) {
   const solid = [];
   for (let i = 0; i < houses; i++) {
     const px = x0 + x[i] * unit, pz = z0 + z[i] * unit, turn = angle[i] / 256 * Math.PI, long = w[i] * unit, short = d[i] * unit, high = tall[i] / 4;
@@ -497,7 +496,7 @@ export async function placeHouses(ctx, { houses, unit, x0, z0, x, z, w, d, angle
     if (GONE.some(within)) continue;
     const pitched = kind[i] !== 2 && short < 15 && high < 16, eaves = pitched ? Math.max(2.3, high - short * 0.2) : high;
     cellAt(px, pz)[kind[i] === TANK ? 'tanks' : pitched ? 'pitched' : 'flat'].push([px, pz, long, eaves, kind[i], (i * 0.61803) % 1, kind[i] === TANK ? i * 2.4 : turn, short]);
-    if (out(px, pz) < SOLID) {
+    if (isSolid(px, pz)) { // the bike bumps into it, and no tree grows in it
       const c = Math.cos(turn), s = -Math.sin(turn), ring = new Float64Array(8);
       [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([a, b], k) => { ring[k * 2] = px + (a * long * c - b * short * s) / 2; ring[k * 2 + 1] = pz + (a * long * s + b * short * c) / 2; });
       solid.push(ring);
