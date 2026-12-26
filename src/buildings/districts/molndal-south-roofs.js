@@ -3,9 +3,9 @@
 
 import { MODERN } from '../styles.js';
 
-const box = (skin, walls, at, more) => ({ at, skin, walls, ...more });
+export const box = (skin, walls, at, more) => ({ at, skin, walls, ...more });
 /** Small square pieces, turned as the houses there are: [x, z] of the middle of each. */
-const units = (skin, walls, size, list) => list.map(([x, z]) => {
+export const units = (skin, walls, size, list) => list.map(([x, z]) => {
   const a = size * 0.493, b = size * 0.085; // half a side, along and across: 9.8 degrees
   return box(skin, walls, [x - a - b, z - a + b, x + a - b, z - a - b, x + a + b, z + a - b, x - a + b, z + a + b]);
 });

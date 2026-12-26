@@ -1197,16 +1197,18 @@ function tablesOf(s, atlas) {
     const long = longTablesOf(s, doorOf(s));
     if (long.length) return long;
   }
-  const door = s.house && (s.house.door - (s.house.n - 1) / 2) * s.house.bw, board = atlas.boards[s.type] && h('p') < 0.55; // the A-board stands in the middle
-  const n = Math.max(2, Math.floor((s.w - 2.2) / 2.15) + 1), out = [];
-  for (const d of s.room > 5.8 ? [1.55, 3.55] : [1.55]) for (let i = 0; i < n; i++) {
-    const u = -hw + 1 + ((s.w - 2.2) * i) / (n - 1);
-    if (d < 2 && ((s.house?.rise > 0.1 && Math.abs(u - door) <= 1.85) || (board && Math.abs(u + 0.1) < 1.25))) continue;
-    out.push({ u, d, third: s.room > d + 2.4 && h('t' + i + d) < 0.5 });
+  // On either side of the door, whose steps reach further, with room beside it for the A-board.
+  const door = doorOf(s), clear = s.house?.rise > 0.1 ? 0.97 : WAY + 0.1, board = hasBoard(s, atlas) ? 0.95 : 0, left = door > 0, us = [];
+  for (const [a, b] of [[-hw, door - clear - (left ? board : 0)], [door + clear + (left ? 0 : board), hw]]) {
+    const n = Math.floor((b - a - WIDE) / 2) + 1; // 2 m from one to the next, or more
+    for (let i = 0; i < n; i++) us.push(n > 1 ? a + WIDE / 2 + ((b - a - WIDE) * i) / (n - 1) : (a + b) / 2);
   }
-  return out;
+  return (s.room > 5.8 ? [1.55, 3.55] : [1.55]).flatMap((d) => us.map((u, i) => ({ u, d, third: s.room > d + 2.4 && h('t' + i + d) < 0.5 })));
 }
 const SLOPE = 0.45; // m the ground may fall along a front that has things outside; each table looks for a level spot of its own
+const WAY = 0.45, WIDE = 1.76; // m: half the way to a door that stays free, and a table with its two chairs
+/** Does the shop set out an A-board, if there is room? */
+const hasBoard = (s, atlas) => !!atlas.boards[s.type] && hash01('p' + s.seed) < 0.55;
 const CHAIR = 0.66; // m from the middle of the table to that of a chair
 
 /** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts; long tables also long, top (height of the table top) and seats; those on a terrace seats and roofed }], closing(item) 0..1, away(item) }, for the guests. */
@@ -1224,6 +1226,11 @@ function* publishTables(ctx, shops, atlas, asphalt) {
   // What things outside stand on, from the threshold: the ground often falls away from the wall, and kerbs, slabs and streets for walking lie on top of it.
   const paved = (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity, asphalt?.on(x, z) || -Infinity); // below 0 in yards, where the ground is drawn a little lower
   for (const s of shops) s.level = (u, d) => { const x = s.x + s.nz * u + s.nx * d, z = s.z - s.nx * u + s.nz * d, y = ctx.heightAt(x, z); return y + paved(x, z, y) - s.y; };
+  // The way out of every shop, also the one next door: [x, z, nx, nz] of each door.
+  const doors = new Grid(4);
+  for (const s of shops) { const u = doorOf(s), x = s.x + s.nz * u, z = s.z - s.nx * u; doors.insert([x, z, s.nx, s.nz], Math.min(x, x + s.nx * 2.4) - 1, Math.min(z, z + s.nz * 2.4) - 1, Math.max(x, x + s.nx * 2.4) + 1, Math.max(z, z + s.nz * 2.4) + 1); }
+  /** Is this spot, so many metres wide to either side, in the way of a door? */
+  const inWay = (x, z, half) => doors.at(x, z).some(([a, b, nx, nz]) => { const d = (x - a) * nx + (z - b) * nz; return d > 0 && d < 2.4 && Math.abs((x - a) * nz - (z - b) * nx) < WAY + half; });
   let turn = 0;
   for (const s of shops) {
     if (++turn % 200 === 0) yield; // 6000 shops, 50 ms
@@ -1234,7 +1241,7 @@ function* publishTables(ctx, shops, atlas, asphalt) {
       table.y = low + 0.35 * slope;
       const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
       const t = { x, y: s.y + table.y, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s), ...(long && { long, top: TOP, seats: SIX }) };
-      if (spots.some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || onAsphalt(ctx, ...at(i, j)) || ctx.bays?.on(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
+      if (spots.some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || inWay(...at(i, j), 0.22) || onAsphalt(ctx, ...at(i, j)) || ctx.bays?.on(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
       room?.add(t, parts);
       return items.push(t);
     });
@@ -1243,7 +1250,7 @@ function* publishTables(ctx, shops, atlas, asphalt) {
   const boards = [];
   for (const [i, s] of shops.entries()) {
     if (i % 500 === 499) yield;
-    placeBoard(s, atlas, room, boards, (x, z) => ctx.blockedAt(x, z) || inTree(x, z) || onAsphalt(ctx, x, z) || (streets && onTrack(streets, x, z, 0.6)));
+    placeBoard(s, atlas, room, boards, (x, z) => ctx.blockedAt(x, z) || inTree(x, z) || inWay(x, z, 0.4) || onAsphalt(ctx, x, z) || (streets && onTrack(streets, x, z, 0.6)));
   }
   yield;
   const goods = [];
@@ -1252,7 +1259,7 @@ function* publishTables(ctx, shops, atlas, asphalt) {
     s.goods = s.drop > SLOPE || s.tables.length ? [] : goodsOf(s, doorOf(s)).filter((g) => {
       const at = (i, j) => [s.x + s.nz * (g.u + i) + s.nx * (g.d + j), s.z - s.nx * (g.u + i) + s.nz * (g.d + j)], corners = [[-0.75, 0.27], [0.75, 0.27], [0, 0.27]], under = corners.map(([i, j]) => s.level(g.u + i, g.d + j));
       g.y = Math.min(...under);
-      if (Math.max(...under) - g.y > 0.12 || corners.some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.6)))) return false;
+      if (Math.max(...under) - g.y > 0.12 || corners.some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || inWay(...at(i, j), 0) || (streets && onTrack(streets, ...at(i, j), 0.6)))) return false;
       const [x, z] = at(0, 0), it = { x, z, y: s.y + g.y, rot: Math.atan2(s.nx, s.nz), group: hoursOf(s.type), shuts: shutsOf(s) };
       if (room?.fits(it, FOOT) === false) return false;
       room?.add(it, FOOT);
@@ -1276,9 +1283,9 @@ const STAND = [[-0.17, 0, 0.17, 0, 0.28]]; // the foot of an A-board
 /** Where the A-board stands, facing riders in both directions: `s.board`, if there is a spot clear of lamps, bins and tables. Joins `boards` as a thing on the ground, for ctx.posts. */
 function placeBoard(s, atlas, room, boards, taken) {
   const h = (k) => hash01(k + s.seed);
-  if (s.terrace || s.drop > SLOPE || s.room <= 1.9 || !atlas.boards[s.type] || h('p') >= 0.55) return;
-  const u0 = s.tables.length ? -0.1 : (h('pu') - 0.5) * (s.w - 1.5), d = s.house?.rise > 0.3 ? 1.75 : 1.45;
-  for (const u of [u0, u0 + 0.8, u0 - 0.8]) {
+  if (s.terrace || s.drop > SLOPE || s.room <= 1.9 || !hasBoard(s, atlas)) return;
+  const door = doorOf(s), beside = door > 0 ? door - 0.9 : door + 0.9, u0 = s.tables.length ? beside : (h('pu') - 0.5) * (s.w - 1.5), d = s.house?.rise > 0.3 ? 1.75 : 1.45;
+  for (const u of [u0, u0 + 0.8, u0 - 0.8, beside]) {
     const it = { x: s.x + s.nz * u + s.nx * d, z: s.z - s.nx * u + s.nz * d, rot: Math.atan2(s.nx, s.nz), group: hoursOf(s.type), shuts: shutsOf(s) };
     if (Math.abs(u) > s.w / 2 || taken(it.x, it.z) || room?.fits(it, STAND) === false) continue;
     // What it says: not what a board in sight says already.
@@ -1307,12 +1314,11 @@ function pavement(t, s, atlas, T, shuts, h) {
     t.quad([[u - 0.3, y, d - 0.3], [u - 0.3, y, d + 0.3], [u - 0.04, y + 0.95, d + 0.3], [u - 0.04, y + 0.95, d - 0.3]], '#ffffff', uv, 0.3);
   }
   for (const g of s.goods) drawGoods(t, g, KINDS, drum);
-  // In front of an old house the steps to the door stay clear.
-  const door = s.house && (s.house.door - (s.house.n - 1) / 2) * s.house.bw, clear = (u, r) => !s.house || Math.abs(u - door) > 1.05 + r;
   if (T.buckets && s.room > 1.2) {
-    const from = !s.house ? 0.5 - hw : door < 0 ? hw - 2.2 : -hw + 0.2;
+    // At the other end than the door; the steps up to that of an old house need more room.
+    const door = doorOf(s), clear = s.house ? 1.2 : WAY + 0.15, from = door < 0 ? hw - 2.3 : -hw + 0.3;
     for (let i = 0; i < 5; i++) {
-      if (clear(from + i * 0.5, 0.15)) bouquet(t, from + i * 0.5, s.level(from + i * 0.5, 0.45), 0.45, FLOWERS[(i + s.seed) % FLOWERS.length], s.seed + i);
+      if (Math.abs(from + i * 0.5 - door) > clear) bouquet(t, from + i * 0.5, s.level(from + i * 0.5, 0.45), 0.45, FLOWERS[(i + s.seed) % FLOWERS.length], s.seed + i);
     }
   } else if (seating) {
     const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch'), mixed = h('mx') < (s.house ? 0.5 : 0.15); // mixed: each piece has a paint and shape of its own choice
