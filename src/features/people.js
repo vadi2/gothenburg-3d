@@ -306,14 +306,18 @@ export default {
     const floor = ctx.floor = createFloor(ctx, (s) => !!WALK[s.cls]); // also for sky-contact.js
     const carRoad = (s) => !WALK[s.cls] && s.cls !== 'cycleway' && s.level >= 0;
     const cyclePath = (s) => s.cls === 'cycleway' && s.level >= 0;
-    /** Is this a bad spot to stand still: in a building, on tram tracks, in the carriageway or in the way of bikes? */
     const highAt = (x, z) => ctx.highPlatformAt?.(x, z); // a tram stop on a viaduct
+    /** On a tram track or in a carriageway? */
+    function inLane(x, z) {
+      for (const r of rails.at(x, z)) if (distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 1.8 * 1.8) return true;
+      const road = ctx.nearestRoad(x, z, 7, carRoad);
+      return !!road && road.dist < road.seg.width / 2 + 0.3;
+    }
+    /** Is this a bad spot to stand still: in a building, on tram tracks, in the carriageway or in the way of bikes? */
     function badSpot(x, z) {
       if (solidAt(x, z)) return true;
       if (highAt(x, z) !== undefined) return false; // the streets pass below
-      for (const r of rails.at(x, z)) if (distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 1.8 * 1.8) return true;
-      const road = ctx.nearestRoad(x, z, 7, carRoad);
-      if (road && road.dist < road.seg.width / 2 + 0.3) return true;
+      if (inLane(x, z)) return true;
       const path = ctx.nearestRoad(x, z, 5, cyclePath);
       return !!path && path.dist < path.seg.width / 2 + 0.4;
     }
@@ -379,7 +383,7 @@ export default {
     }, { standard: true });
     // Every field any mode uses, so that all groups have one shape: many shapes made the step below clearly slower.
     const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, hemmed: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, lawn: u, deck: u, pram: u, cases: u,
-      place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u };
+      place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u, next: u, lit: u };
     /** Some of those who walk push a pram. Not a matter of rand(), whose order decides where everybody is. */
     function maybePram(g) {
       const [p] = g.members, x = g.e ? g.e.xz[0] : g.x, z = g.e ? g.e.xz[1] : g.z;
@@ -580,12 +584,55 @@ export default {
     }
 
     // ---------- Walking.
+    /** The pieces of path e that cross a street at its traffic lights: from, to (m along e), and a place and direction to ask for the light. The map calls few of them crossings. */
+    const NONE = [];
+    function litPieces(e) {
+      const lightAt = ctx.streetDetails?.lightAt;
+      if (!lightAt) return NONE;
+      if (e.lit) return e.lit;
+      e.lit = NONE;
+      let last = null;
+      const wide = e.hw + Math.abs(e.off), sides = [0, wide, -wide]; // on a slant one side of the path gets there first
+      for (let i = 0; i < e.cum.length - 1; i++) {
+        const l = e.cum[i + 1] - e.cum[i], n = Math.ceil(l / 0.4), ax = e.xz[2 * i], az = e.xz[2 * i + 1], ux = (e.xz[2 * i + 2] - ax) / (l || 1), uz = (e.xz[2 * i + 3] - az) / (l || 1);
+        for (let k = 0; k <= n; k++) {
+          const d = n ? (l * k) / n : 0, x = ax + ux * d, z = az + uz * d, s = e.cum[i] + d;
+          const w = sides.find((o) => lightAt(x - uz * o, z + ux * o, ux, uz));
+          if (w === undefined) last = null;
+          else if (last) last.to = s;
+          else { if (e.lit === NONE) e.lit = []; e.lit.push(last = { from: s, to: s, x: x - uz * w, z: z + ux * w, ux, uz }); }
+        }
+      }
+      for (const l of e.lit) { l.before = waitingSpot(e, l.from, -1); l.after = waitingSpot(e, l.to, 1); }
+      return e.lit;
+    }
+    /** Where to wait for the crossing that begins at s, m along e: back (-1: towards its start) to where one stands on no track or street, if possible on no cycle path. NaN: nowhere. */
+    function waitingSpot(e, s, back) {
+      for (const bad of [badSpot, inLane]) for (let d = 0.5; d < 12; d += 0.4) {
+        const q = Math.max(0, Math.min(e.len, s + back * d));
+        let i = 0;
+        while (i < e.cum.length - 2 && q > e.cum[i + 1]) i++;
+        const t = (q - e.cum[i]) / (e.cum[i + 1] - e.cum[i] || 1), j = 2 * i;
+        if (!bad(e.xz[j] + (e.xz[j + 2] - e.xz[j]) * t, e.xz[j + 1] + (e.xz[j + 3] - e.xz[j + 1]) * t)) return q;
+        if (q === 0 || q === e.len) break;
+      }
+      return NaN;
+    }
+    /** Is the place to wait for a crossing within `reach` metres of s along e, for who walks towards dir, and the light there red? */
+    function redAhead(e, dir, s, reach) {
+      for (const l of litPieces(e)) {
+        const d = dir > 0 ? l.before - s : s - l.after;
+        if (d >= 0 && d < reach && ctx.streetDetails.lightAt(l.x, l.z, l.ux, l.uz)?.green === false) return true;
+      }
+      return false;
+    }
     // At a junction the next path is picked in proportion to how busy it is, which keeps the crowd
     // where the density map wants it instead of letting it diffuse into the side streets.
     function nextEdge(g) {
       const e = g.e, node = g.dir > 0 ? e.b : e.a;
-      let sum = 0, choice = null;
-      for (const o of node) {
+      let sum = 0, choice = node.includes(g.next) && isOpen(g.next) ? g.next : null;
+      g.next = null;
+      if (!choice) for (const o of node) {
         if (o === e || !isOpen(o) || ((g.pram || g.cases) && o.steps)) continue;
         sum += o.w;
         if (rand() * sum < o.w) choice = o;
@@ -593,6 +640,10 @@ export default {
       if (!choice) { g.dir = -g.dir; g.s = Math.max(0, Math.min(e.len, g.s)); return; }
       if (choice.cross && !e.cross && !g.fresh && !g.run && oncoming(choice)) { // wait at the kerb
         g.s = Math.max(0, Math.min(e.len, g.s)); g.pause = between(0.4, 0.8);
+        return;
+      }
+      if (!g.fresh && redAhead(choice, choice.a === node ? 1 : -1, choice.a === node ? 0 : choice.len, 0.5) && !litPieces(e).some((l) => (g.dir > 0 ? l.to > e.len - 0.3 : l.from < 0.3))) { // nor halfway across
+        g.s = Math.max(0, Math.min(e.len, g.s)); g.pause = 0.5; g.next = choice; g.lit = true;
         return;
       }
       const over = g.dir > 0 ? g.s - e.len : -g.s;
@@ -736,6 +787,7 @@ export default {
     const bike = { on: false, x: 0, z: 0, fx: 0, fz: 0, reach: 0 };
     function step(g, dt) {
       let go = g.pause > 0 ? 0 : Math.min(g.hold, wet && !g.run ? g.speed * 1.15 : g.speed), zone = null;
+      if (go) { g.lit = !g.fresh && g.mode === 'path' && redAhead(g.e, g.dir, g.s, 0.2 + g.v * 0.4); if (g.lit) go = 0; } // lit: waits for the walker's green
       if (zoneCount && !g.fresh && g.mode !== 'led') {
         const ux = Math.sin(g.h), uz = Math.cos(g.h);
         zone = zoneAt(g.x, g.z);
@@ -746,7 +798,7 @@ export default {
           go = 0;
           g.held += dt;
           if (g.held > PATIENCE) { g.held = 0; g.dir = -g.dir; g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // back along the path, on the side where they are, or to another place on the square
-        } else g.held = 0;
+        } else if (!g.lit) g.held = 0;
       }
       if (g.pause > 0) g.pause -= dt;
       g.v += (go - g.v) * Math.min(1, dt * 4);
