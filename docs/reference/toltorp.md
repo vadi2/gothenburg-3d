@@ -142,7 +142,7 @@ game's own rule (`garage-lanes.js`, `shedDoors()`): a guess by the nearest stree
 
 ## Garages and sheds east of x 1000 (T63)
 
-Here too the traced ones had no gate or door: 25 garages and 73 sheds. `toltorp-garages.js` gives them one; their roofs stay as traced, most of them flat. I compared 60 garages with the aerial photo of 2021: those without a gate, those too far from any street the game
-knows, and those whose gate looked away from a traced drive. For 31 the photo puts the gate at another wall, or is the only thing that tells which: `GATES` in `toltorp-garages.js`. About ten of those lie in deep shadow or have no
+The traced garages and sheds have the roofs they were traced with, most of them flat (`toltorp-garages.js`). I compared 60 garages with the aerial photo of 2021: those without a gate, those too far from any street the game
+knows, and those whose gate looked away from a traced drive. For 32 the photo puts the gate at another wall, or is the only thing that tells which: `GATES` in `toltorp-garages.js`. About ten of those lie in deep shadow or have no
 clear drive, and there it is a guess. The one at (1204,3291), traced as a shed, is a garage dug into the bank beside the street. 18 are sheds now: they stand in a lawn or a wood, against a house or on a car park, and nothing leads up to them that a car could use. The doors of the sheds, and which long side has them, are the game's own choice.
 `garage_floors.mjs` puts the floor of 73 garages here level with the ground before their gates, also of those in `GATES`.

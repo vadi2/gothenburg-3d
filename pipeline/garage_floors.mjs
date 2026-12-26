@@ -25,7 +25,7 @@ const unzip = (name) => { const b = gunzipSync(read(name)); return b.buffer.slic
 const { heightAt } = terrainField(json('terrain.json'), unzip('terrain.bin'), unzip('terrain-fine.bin'));
 const { buildings } = json('buildings.json');
 settleHeights({ stats: {} }, buildings); // their looks, and how high the game makes those of unknown height
-findLanes(buildings, json('roads.json').segments);
+findLanes(buildings, json('roads.json').segments, json('far-lanes.json').lanes);
 const ahead = wallsAhead(buildings);
 
 const rows = [];

@@ -1,5 +1,5 @@
 // Garages and sheds of eastern Toltorp and of the villas beyond the southern edge (T63): which wall has the gate, off the aerial photo of 2021, where the game's
-// own rule (the end towards the nearest street, garage-lanes.js) turned it away from the drive, or knows no street near enough. The traced ones among them had no gate or door at all. Floors, and which way all others look: garage-floors.js.
+// own rule (the end towards the nearest street, garage-lanes.js) turned it away from the drive, or knows no street near enough. The flat roofs of the traced ones are set here too. Floors, and which way all others look: garage-floors.js.
 import { DISTRICTS } from '../../ui/map/districts.js';
 import { chance } from '../classify.js';
 import { PALETTE } from '../colours.js';
@@ -29,10 +29,7 @@ const AREA = [1000, 2500, 2000, 4700]; // x0, z0, x1, z1, m, but not in an outli
 const VILLA_EDGE = 4316; // z, m: from here on garages have the colours of toltorp-far-villas.js
 
 const nameOf = ([x, z]) => `tgGate${x},${z}`;
-export const LOOKS = Object.fromEntries(GATES.map((g) => [nameOf(g), { style: PLAIN, walls: g[1] > VILLA_EDGE ? VILLAS.tfShed.walls : PALETTE[PLAIN], gates: [g[2], g[3]], dug: g[4], tiled: 1 }]));
-
-const TRACED = { style: PLAIN, walls: PALETTE[PLAIN], tiled: 1 }; // the colours they had without a look
-Object.assign(LOOKS, { tgShed: TRACED });
+export const LOOKS = Object.fromEntries(GATES.map((g) => [nameOf(g), { style: PLAIN, walls: g[1] > VILLA_EDGE ? VILLAS.tfShed.walls : PALETTE[PLAIN], gates: [g[2], g[3]], dug: g[4] }]));
 
 export function settle(buildings) {
   let found = 0;
@@ -43,12 +40,12 @@ export function settle(buildings) {
     if (houseAt(SHEDS, b.r[0])) b.c = 'shed';
     const gate = houseAt(GATES, b.r[0]);
     if (gate?.[4]) b.c = 'garage';
-    if (gate && b.g) b.h = Math.round(26 + 3 * chance(b)); // as high as settleHeights() makes those without a look
-    if (!b.g) { // traced off the photo, which the game takes for a house, without gate or door
-      b.hut = 1; // an outbuilding
-      b.rs ??= 'flat'; // as traced: pipeline/krokslatt_sheds.py
-    }
-    if (gate || !b.g) { b.look = gate ? nameOf(gate) : 'tgShed'; found++; }
+    if (!b.g) b.rs ??= 'flat'; // traced off the photo: pipeline/krokslatt_sheds.py
+    if (!gate) continue;
+    if (b.g) b.h = Math.round(26 + 3 * chance(b)); // as high as settleHeights() makes those without a look
+    else b.hut = 1; // with a look an outbuilding of measured height counts as one only with this: isLow()
+    b.look = nameOf(gate);
+    found++;
   }
   return found;
 }
