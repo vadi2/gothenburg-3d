@@ -1,6 +1,6 @@
 // Asphalt, car parks and what stands on the ground between the motorway and the river behind backa-works.js, by the terraces west of the motorway and on the quay across the river: z -3540 to -3130, x 1000 to 2000.
 // Traced on the city's aerial photo of 2025 (CC0); format as far-yards-plan.js. features/far-yards.js draws them, outskirts.js puts no boxes there (T57). docs/reference/backa-works.md.
-import { container, stack } from '../stacks.js';
+import { container, stack, trailer } from '../stacks.js';
 
 export const BUILT = [[1000, -3530, 2000, -3130]];
 
@@ -41,8 +41,6 @@ export const ROWS = [
 
 const RUST = ['#7d4f38', '#6b4433', '#8d5c40'], WOOD = ['#94836e', '#7f705d', '#a2937f'];
 const BLUE = '#2b5f9e', GREEN = '#2f7a68', OPEN = '#b98f5e', WHITE = '#dfe1df', YELLOW = '#dcae2c', DARK = '#3c4247';
-/** A trailer of a lorry, parked: the box, which floats, and what carries it, which stops a bike. */
-const trailer = (x, z, turn, colour = WHITE) => [[x, z, 13.4, 2.5, 2.8, turn, colour, 1.15], [x, z, 12, 2.1, 1.2, turn, DARK]];
 /** `n` packages in white foil in a row from [x, z], `dx`, `dz` from one to the next. */
 const parcels = (x, z, dx, dz, n, turn) => Array.from({ length: n }, (_, k) => [x + k * dx, z + k * dz, 2.2, 2.6, 1.3 + 0.35 * (k % 3), turn, WHITE]);
 

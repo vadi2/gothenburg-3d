@@ -1,11 +1,12 @@
-// The works between Högsbo and the city's border, beyond the southern edge of the map, x -1900 to -1000, z 5168 to 5900 (T61): some 150 halls, workshops and offices along straight streets of the 1960s and 70s.
-// Outlines and eaves are the city's survey (pipeline/far/hogsbo-works.json), the roofs' colours and what lies on them the aerial photo of 2025. The walls are a guess, drawn by lot from what such streets are built of,
-// brick, concrete and sheet: under a white roof they are white, and what is as high as three storeys is an office. Only the few houses named here have a look of their own.
+// The works between Högsbo and the city's border, beyond the southern edge of the map, x -1960 to -1000, z 5168 to 6750 (T61): some 250 halls, workshops and offices along straight streets of the 1960s and 70s.
+// Outlines and eaves are the city's survey (pipeline/far/hogsbo-works.json, sisjon-works.json), the roofs' colours and what lies on them the aerial photo of 2025. The walls are a guess, drawn by lot from what such streets are built of,
+// brick, concrete and sheet: under a white roof they are white, and what is as high as three storeys is an office. Only the few houses named here and in sisjon-works.js have a look of their own.
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { signedArea } from '../shapes.js';
+import { SISJON } from './sisjon-works.js';
 import { boxMiddle, nameLooks, settleHouses } from './settle.js';
 
-const [X0, Z0, X1, Z1] = [-1900, 5168, -1000, 5900];
+const [X0, Z0, X1, Z1] = [-1960, 5168, -1000, 6750];
 const WHITE = '#e0e1dd', PALE = '#c9cdca', GREY = '#a4acb0', BLUE = '#8a969d', DARK = '#5f6a72', SAND = '#cbbfa6', BRICK = '#8f5a47', YELLOW = '#c3a274', CONCRETE = '#b5b1a7';
 const sheet = (wall) => ({ style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat' }), brick = (wall) => ({ style: INDUSTRY, walls: [wall], brick: 1, roof: 'flat' });
 
@@ -38,6 +39,7 @@ const { LOOKS: OWN, named } = nameLooks('hogsboWorks', [
   [-1479.2, 5521.6, { style: LAMELLA, walls: [BRICK], brick: 1, plain: 1, roof: 'hipped', pitch: 0.1, sheet: '#58646d', stack: 0, grounded: 1 }],
   // The old house with the red roof on the slope
   [-1203.1, 5412.1, { style: LAMELLA, walls: ['#d9c9a6'], plain: 1, roof: 'hipped', pitch: 0.3, sheet: '#9c7672', grounded: 1 }],
+  ...SISJON,
   // Roofs under solar cells
   [-1565.4, 5598.8, { ...brick(BRICK), solar: { at: [[-1565, 5582, -1563, 5610, 15]] } }],
   [-1245, 5568.9, { ...sheet(GREY), solar: { at: [[-1296, 5574, -1290, 5594, 12]] } }],
