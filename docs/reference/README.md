@@ -188,6 +188,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [godhemsberget.md](godhemsberget.md) | Borgen on its hill: red-brown brick outside, yellow brick in the yard, four floors over a half-cellar, stacks of white balconies, a hill of rock in the yard |
 | [harasgatan.md](harasgatan.md) | Haråsgatan 3 to 27 (1960), the brick houses with blue balconies above Karl Johansskolan |
 | [graberget.md](graberget.md) | What is left of Gråberget after its galleries, boards and wooden houses were built: details of fronts, the cemetery's path |
+| [mariaplan.md](mariaplan.md) | Slottsskogsgatan 20 to 42, Ärlegatan, the new quarter at Kabelgatan, Timmermansgatan 8, Kusttorget and Kommendörsgatan |
 | [kvillepiren.md](kvillepiren.md) | The wooden homes on the pier: six blocks and their colours, which house is which, floors and storey heights |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 | [langgatorna.md](langgatorna.md) | The four Långgatorna: landmarks built on 23 December; left is the banded brick on Tredje Långgatan |
@@ -318,7 +319,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | West of Viktoriagatan, Parkgatan 9-11 | -190,928; -183,1097; 5,820 | Right in material, floors and roofs since T40 rebuilt it; shades and some plaster colours are guessed | viktoriagatan |
 | Stureplatsen, Smålandsgatan, Västgötagatan | 742,258; 826,268; 808,270; 892,420 | Right since #1435 | smalandsgatan |
 | Bangatan, the ferry quay | -1890,1010, 230 m up; -1700,560, 60 m up | Right since #1400 and #1384; no lorries on the quay | stigbergstorget |
-| Olskroken's margarine works, Ejdergatan, Svangatan | 2112,-1455; 2328,-1480; 2331,-1472 | Brick and roofs right, every front flat with one kind of window | margarine-works, olskroken |
+| Olskroken's margarine works, Ejdergatan, Svangatan | 2112,-1455; 2328,-1480; 2331,-1472 | Fronts right since T41; the corner house of 1905 lacks its bays along the street and its bulging roof | margarine-works, olskroken |
 | Kastellgatan, Skolgatan, Östra Skansgatan | -624,1360; -530,1124; -564,982 | Kastellgatan right since #1517; Skolgatan has its setts and hanging lamps since #1565, its walls partly; Östra Skansgatan mostly right | kastellgatan-haga |
 | Annedal, Brunnsgatan and Västergatan | -460,1532; -432,1491; -326,1524 | Church and shops right since #1736, the slabs since #1773 | annedal-crossing |
 | Stigbergsliden, Masthugget's hill | -1695,872; -1812,862; -1752,1150, 95 m up | Sjömanshuset a flat wall without gables or tower; brick in the wrong colour, no turrets; pale open rock for dark rock and wood | stigbergsliden |
@@ -327,7 +328,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Fogelbergsparken, Molinsparken, Vasakyrkan | -121,1268; -150,1262; 222,1112; 330,1104 | Lawn and pale wire fence for rock, sand and black iron bars, no lookout tower; three thin clumps for a closed mass of trees | city-parks |
 | Haga Kyrkoplan, Hvitfeldtsparken, Johannebergs landeri | -262,1000; 501,1212; 1120,1292; 1152,1292 | Hagakyrkan's roof and spire dark slate, real pale green copper; birches on a lawn for an avenue of crooked whitebeams; the terraces by Korsvägen have been a building site since the photo | city-parks |
 | Vasagatan's middle walk | 285,861 | Pale grey with a painted line, real dark asphalt with a line of setts under closed crowns | city-parks |
-| Banérsgatan 6 | 2558,-2389; 2563,-2443 | One floor of boards for two, windows and hips in the blind gables | banersgatan-kilsgatan |
+| Banérsgatan 6 | 2558,-2389; 2563,-2443 | Right since December 2026, but for the shop windows, the balconies in the yard and a moulding too many | banersgatan-kilsgatan |
 | Kilsgatan | 402,-733; 392,-731 | One white office over a red brick house, a dark grey office and a cleared site | banersgatan-kilsgatan |
 | Jättesten's centre | -3657,-1203; -3676,-1291; -3650,-1204; -3617,-1221 | Boiler house and shops hipped and plain, garages missing; slabs with wall and stairwell colours exchanged | jattesten-centre |
 | Preschools on Almquistgatan | -3712,-1478 | Shape right; hedge and wood missing | jattesten-centre |
