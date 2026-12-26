@@ -30,7 +30,7 @@ def main(raw="data-raw", out="public/data", *only):
     if unknown := set(only) - set(lands):
         raise SystemExit(f"No place {', '.join(sorted(unknown))}: write pipeline/far/<place>.json first")
     far_layers.main(out)  # hedges stop at houses: at those of today
-    everything = list(surveyed(raw))  # each place goes through all of it
+    everything = list(surveyed(raw))
     houses = [shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for name in ("buildings", "far-houses") for b in json.loads((out / f"{name}.json").read_text())["buildings"]]
     for place in dict.fromkeys([*only, *(["west"] if any(lands[p].intersects(west) for p in only) else [])]) or lands:
         land, rows = lands[place], []

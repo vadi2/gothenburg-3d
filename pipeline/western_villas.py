@@ -239,7 +239,7 @@ def places():
     for path in sorted(PLACES.glob("*.json")):
         if not path.stem.endswith("-houses"):
             place = json.loads(path.read_text())
-            if unknown := place.keys() - {"boxes", "seen", "cut", "more", "year", "about", "rest", "ground"}:
+            if unknown := place.keys() - {"boxes", "seen", "cut", "more", "year", "about", "rest", "ground", "links", "drives", "asphalt", "bare", "street", "slabs"}:  # "ground": works_ground.py; the last six: far_paving.py
                 raise SystemExit(f"{path.name}: nobody reads {', '.join(sorted(unknown))}")
             for x0, z0, x1, z1 in place["boxes"]:
                 if not (DRAWN[0] <= x0 < x1 <= DRAWN[2] and DRAWN[1] <= z0 < z1 <= DRAWN[3]):
@@ -280,8 +280,8 @@ def main(raw, data, only=None):
             whole.update(mine_too)
             points = np.vstack([corners[k][:-1] for k in mine_too])
             for q in parts(joined([corners[k][:, :2] for k in mine_too]), courts, cuts):
-                top = next((t for x, z, t in tops if q.contains(shapely.Point(x, -z))), None)
-                queue.append((q, np.array([[0, 0, top]]) if top else points, hand))
+                top, *own = next(((t, *c) for x, z, t, *c in tops if q.contains(shapely.Point(x, -z))), (None,))  # with a class of its own, if one stands there
+                queue.append((q, np.array([[0, 0, top]]) if top else points, [*own, hand[1]] if own else hand))
         for ring, height, *hand in more_here:
             p = shapely.Polygon([(x, -z) for x, z in ring])
             if not p.is_valid or not area.contains(p.centroid):
