@@ -3,6 +3,9 @@
 
 export const BUILT = [[6000, -3080, 6368, -2530]], HEDGED = BUILT;
 
+/** A second box for the northern house on the edge of the area. */
+export const GONE = [[6140, -2502, 6]];
+
 const SAND = '#8c7663', RUBBLE = '#726a65', WHITE = '#dcdcd4', PALE = '#b7bcbc', GREY = '#8f9498', RUST = '#7c4630', BROWN = '#6a4a36', GREEN = '#4f6350', BLUE = '#2a4f7c', WOOD = '#b08a5e';
 
 /** Asphalt. */
@@ -53,7 +56,7 @@ export const COURTS = [
 export const GRAVEL = [[[[6175, -2855], [6182.5, -2857.5], [6186.7, -2855], [6190, -2848.3], [6188.3, -2843.3], [6178.3, -2837.5], [6174.7, -2836.7], [6175.3, -2840.8]]]];
 
 /** Before the shopping house. */
-export const PAVED = [[[[6277.3, -2835], [6283.3, -2835], [6285, -2828.7], [6287.5, -2816.7], [6276.7, -2815], [6270, -2830]]]];
+export const PAVED = [['#928c81', [[6277.3, -2835], [6283.3, -2835], [6285, -2828.7], [6287.5, -2816.7], [6276.7, -2815], [6270, -2830]]]];
 
 /** Rows of bays and how many of a hundred had a car. */
 export const ROWS = [
