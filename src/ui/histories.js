@@ -27,7 +27,7 @@ function nearestSq(x, z, ring) {
   return best;
 }
 
-/** The links in the texts. Without them the cards are plain text, and History works all the same. */
+/** The links in the texts. Until they are there, and without them, the cards are plain text. */
 async function readLinks() {
   try {
     const answer = await fetch(`${import.meta.env.BASE_URL}data/history-links.json`);
@@ -47,9 +47,10 @@ function away(words, href, attributes) {
 }
 
 export async function createHistories(ctx) {
-  const coming = readLinks(), answer = await fetch(`${import.meta.env.BASE_URL}data/histories.json`);
+  let links = [];
+  readLinks().then((list) => { links = list; });
+  const answer = await fetch(`${import.meta.env.BASE_URL}data/histories.json`);
   if (!answer.ok) throw new Error(`histories.json: ${answer.status}`);
-  const links = await coming;
   const places = (await answer.json()).histories.map((story) => ({ story, parts: story.at.map(([x, z]) => part(x, z)), node: null, wall: null, shown: false, far: 0, left: 0, top: 0, on: false }));
 
   /** One outline of the building, with the height of its roof. */

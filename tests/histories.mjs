@@ -32,7 +32,7 @@ const story = (id, name, at) => ({ id, name, at: [at], years: '1700', en: `The s
 async function visit({ status = 200, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options }), page = await context.newPage(), errors = [], asked = [], linked = [], answer = { status, histories: [] };
   page.on('pageerror', (e) => errors.push(String(e)));
-  await context.route('**/history-links.json', (route) => { linked.push(1); return route.fulfill({ json: { links: [{ en: ['story'], url: { en: 'https://example.com/story' } }] } }); });
+  await context.route('**/history-links.json', (route) => { linked.push(1); return route.fulfill({ status, json: { links: [{ en: ['story'], url: { en: 'https://example.com/story' } }] } }); });
   await context.route('**/histories.json', (route) => { asked.push(1); return route.fulfill({ status: answer.status, json: { histories: answer.histories } }); });
   await paceFrames(page);
   await startUndrawn(page);
@@ -169,7 +169,7 @@ async function desktop() {
 }
 
 async function lost() {
-  const { page, context, errors, answer } = await visit({ status: 500 }), toggle = page.locator('#histories-toggle');
+  const { page, context, errors, answer, mine } = await visit({ status: 500 }), toggle = page.locator('#histories-toggle');
   await toggle.click();
   await page.waitForFunction(() => /try again/.test(document.getElementById('histories-toggle').textContent));
   same('without the texts it says so and is off', await toggle.getAttribute('aria-pressed'), 'false');
@@ -177,6 +177,8 @@ async function lost() {
   await toggle.click();
   await page.waitForSelector('#histories', { state: 'attached' });
   same('and works the next time', [await toggle.textContent(), await toggle.getAttribute('aria-pressed')], ['History', 'true']);
+  await page.mouse.click(...await bare(page, mine));
+  same('without the list of links the card has plain text', [await heading(page), await page.locator('#histories .card .story').textContent(), await page.locator('#histories .card .story a').count()], [EVIL, 'The story of mine.', 0]);
   same('no errors (lost)', errors, []);
   await context.close();
 }
