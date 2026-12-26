@@ -45,9 +45,10 @@ APRON = 6.5                                 # m of asphalt before its gates
 YARD = 16                                   # m of tarmac round the halls of works
 TILE = 150                                  # m: asphalt in pieces no larger
 # What stands on the land of works and schools, and the flats of one street, by lot: a look, and how many storeys where the map does not say
-WORKS, SCHOOLS, HOMES = ["brickHall", "mileWorks", "sheetHall"], {"school": ("toltorpNewSchool", 2), "kindergarten": ("stenFarEnda", 1)}, ["stenFarFlats", "stenFarSlab", "stenFarEnda"]
+WORKS, SCHOOLS, HOMES = ["mapHallBrick", "mapHallYellow", "mapHallSheet"], {"school": ("mapSchool", 2), "kindergarten": ("mapNursery", 1)}, ["stenFarFlats", "stenFarSlab", "stenFarEnda"]
 HALL = 5.2                                  # m: walls of works
 SAND, GRIT, TURF = "#a98a66", "#a08674", "#4d7a3c"  # playgrounds; pitches, and those of grass
+GARAGES = ["mapGaragesRed", "mapGaragesGrey", "mapGaragesPale"]
 YOUNG = ["stenFarEgna"] * 5 + ["stenFarRender"] * 3 + ["stenFarBrick"] * 2 + ["stenFarLate"] * 2
 
 
@@ -134,6 +135,7 @@ class Place:
         outlines = lambda *wanted: [(t, shapely.make_valid(shapely.Polygon(p))) for t, p in self.ways if len(p) > 3 and any(t.get(k) in v for k, v in wanted)]
         self.works, self.schools = [p for _, p in outlines(("landuse", ("industrial", "commercial")))], outlines(("amenity", ("school", "kindergarten")))
         self.water = shapely.union_all([p for _, p in outlines(("natural", ("water",)))] + [shapely.LineString(p).buffer(4) for t, p in self.ways if t.get("waterway") in ("river", "stream") and len(p) > 1])
+        self.woods = shapely.union_all([p for _, p in outlines(("landuse", ("forest",)), ("natural", ("wood", "scrub")))])
         self.play, self.pitches = [p for _, p in outlines(("leisure", ("playground",)))], outlines(("leisure", ("pitch",)))
         self.addresses = [(t["addr:street"], shapely.Polygon(p).centroid, t.get("building:levels"), t.get("roof:levels")) for t, p in self.ways if "addr:street" in t and len(p) > 3]
 
@@ -222,7 +224,7 @@ def lay_out(place):
     for shape, row, hand in place.houses():
         long, wide = place.size(shape)
         garages = "c" not in hand and (row["class"] == "garages" or long > ROW and wide < THIN) or hand.get("c") == "garages"
-        houses += [(part, {**row, "class": "garages"}, hand) for part in steps(place, shape)] if garages else [(shape, row, hand)]
+        houses += [(part, {**row, "class": "garages", "row": f"{shape.centroid.x:.0f}"}, hand) for part in steps(place, shape)] if garages else [(shape, row, hand)]
     solid = shapely.STRtree([shape for shape, _, _ in houses])
     blocked = shapely.union_all([shape for shape, _, _ in houses])
     shapely.prepare(blocked)
@@ -250,10 +252,11 @@ def lay_out(place):
         toward = lambda w, p: float(np.dot(w[1], p - w[0]) / (math.dist(p, w[0]) + 1e-9))
         foot = np.array(shapely.ops.nearest_points(middle, near[0])[1].coords[0]) if near else None
         if row_of:
-            b.update(h=25, c="garages", k=lot.choice(FELT), look="stenFarGarages", rs="flat")
+            alike = random.Random(row["row"])
+            b.update(h=25, c="garages", k=alike.choice(FELT), look=alike.choice(GARAGES), rs="flat")
         elif works:
             flat = area > 1500 or lot.random() < 0.4
-            b.update(h=round(HALL * 10) + lot.choice((-8, 0, 0, 12)), c="industrial", k=lot.choice(FELT), look="mileWorks" if flat else lot.choice(WORKS), rs="flat" if flat else "gabled")
+            b.update(h=round(HALL * 10) + lot.choice((-8, 0, 0, 12)), c="industrial", k=lot.choice(FELT), look=lot.choice(WORKS), rs="flat" if flat else "gabled")
         elif school:
             look, levels = SCHOOLS[school]
             b.update(h=round((int(address[1] or row["num_floors"] or levels) * 3.3 + 0.4) * 10), c="kindergarten" if school == "kindergarten" else "school", k=lot.choice(CLAY + DARK), look=look, rs="flat" if area > 900 else "gabled")
@@ -354,8 +357,7 @@ def asphalt(place, drives, solid):
     paved, loose = [*drives], []
     for park in place.parks:
         paved.append(park)
-    x0, y0, x1, y1 = place.area.bounds
-    wild = shapely.union(place.green(x0, -y1, x1, -y0), place.water).buffer(1)
+    wild = shapely.union(place.woods, place.water).buffer(1)
     for land in place.works:  # tarmac round the halls, not down to the river or into the wood
         halls = shapely.union_all([p for p in shapely.get_parts(solid) if land.intersects(p.centroid)])
         paved.append(land.intersection(halls.buffer(YARD + 6).buffer(-6)).difference(wild))
@@ -365,6 +367,7 @@ def asphalt(place, drives, solid):
         paved += [line.buffer(half, cap_style="round") for kind, _, line, half in place.streets] + [line.buffer(2.6, cap_style="flat") for line in place.aisles]
     clean = lambda shape: shape.difference(shapely.union(drawn, solid.buffer(0.05))).intersection(place.area).simplify(0.1).buffer(-0.15, join_style="mitre").buffer(0.15, join_style="mitre")
     tar = clean(shapely.union_all(paved))
+    x0, y0, x1, y1 = place.area.bounds
     tiles = [shapely.box(x, y, x + TILE, y + TILE) for x in np.arange(x0, x1, TILE) for y in np.arange(y0, y1, TILE)]
     parts = lambda shape: [p for t in tiles for p in shapely.get_parts(shape.intersection(t)) if p.geom_type == "Polygon" and p.area > 1.5]
     return tar, parts(tar), parts(clean(shapely.union_all(loose)).difference(tar))
