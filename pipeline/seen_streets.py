@@ -13,7 +13,7 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 
 # World metres, x east and z south, as in the game's address. "ends": where the map has the two ends. "line": where it runs instead.
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
-# "c", "w" (dm) and "np" (as in no_pavements.py) are set as they stand. "split": first cut in two at this point of the map's line. "drop": it is not there.
+# "c", "w" (dm), "ln" and "np" (as in no_pavements.py) are set as they stand. "split": first cut in two at this point of the map's line. "drop": it is not there.
 SEEN = [
     # Kallebäcks Torggata winds between the beds and the houses; the map has it straight, through the beds
     {"ends": [(2597.0, 3001.2), (2622.9, 3075.7)],
@@ -131,6 +131,46 @@ SEEN = [
     {"ends": [(2390.2, 3211.4), (2288.2, 3237.9)], "line": [(2390.7, 3215.3), (2358.0, 3223.9), (2350.0, 3221.9), (2288.2, 3237.9)]},
     {"ends": [(2427.2, 3211.4), (2390.7, 3215.3)], "split": (2423.3, 3200.7)},
     {"ends": [(2423.3, 3200.7), (2390.7, 3215.3)], "line": [(2425.0, 3206.3), (2390.7, 3215.3)]},
+    # Parkgatan: three lanes as far as the way into the car park, two after it
+    {"ends": [(417.6, 528.2), (695.9, 309.4)], "split": (558.6, 420.4)},
+    {"ends": [(417.6, 528.2), (558.6, 420.4)], "w": 93, "ln": 3},
+    {"ends": [(558.6, 420.4), (695.9, 309.4)], "w": 70, "ln": 2},
+    # as wide as on the photo: street_widths.py finds a bay, a tram's lane or an island there and takes that for the kerb
+    {"ends": [(1082.0, -50.9), (1079.6, -234.5)], "w": 71},
+    {"ends": [(214.7, 1807.0), (327.6, 1785.7)], "w": 89},
+    {"ends": [(1256.6, 1300.3), (1308.8, 1419.0)], "w": 66},
+    {"ends": [(-1924.7, 887.7), (-1991.8, 920.8)], "w": 57},
+    {"ends": [(-3862.6, 2918.1), (-3849.5, 2923.0)], "w": 110},
+    # Masthuggsterrassen round the corner of the house: between the two edges of the lane, not along the foot of the wall
+    {"ends": [(-1617.8, 943.7), (-1438.1, 994.8)], "w": 35, "at": {(-1558.9, 985.2): (-1555.5, 982.0)},
+     "line": [(-1617.8, 943.7), (-1612.1, 946.0), (-1606.1, 949.6), (-1600.9, 950.6), (-1588.8, 947.4), (-1579.0, 946.4), (-1574.5, 947.6), (-1571.0, 951.5), (-1569.2, 955.5),
+              (-1559.5, 975.5), (-1555.5, 982.0), (-1551.0, 985.7), (-1546.5, 986.2), (-1540.0, 983.8), (-1525.0, 976.8), (-1509.5, 972.2), (-1487.5, 1015.6), (-1446.1, 995.9),
+              (-1438.1, 994.8)]},
+    # the turning place between the wings of the house at (-324,1183): the way in is wide, with a narrow island in the middle
+    {"ends": [(-331.1, 1207.3), (-323.8, 1181.5)], "w": 72, "line": [(-331.1, 1207.3), (-330.6, 1203.4), (-328.5, 1188.7), (-327.6, 1183.2)]},
+    # Bangårdsgatan at the corner of the parking deck
+    {"ends": [(1249.6, -447.6), (1021.9, -332.4)], "w": 56, "at": {(1055.4, -342.2): (1055.4, -341.4)}},
+    # Valdemar Noréns Gata bends between its kerb and the cycle path
+    {"ends": [(-960.1, -290.1), (-1188.2, -140.6)], "at": {(-1121.8, -214.1): (-1121.8, -216.0), (-1137.7, -209.7): (-1131.3, -214.7)}},
+    # Valhallagatan's last metres, north of the kerb and not over it
+    {"ends": [(1439.2, 935.8), (1469.5, 762.7)], "at": {(1439.2, 935.8): (1441.2, 933.7), (1449.3, 933.6): (1449.3, 930.3), (1456.2, 928.5): (1455.6, 926.5)}},
+    # Hjalmar Brantingsgatan by Vågmästareplatsen: three lanes, as far as the grass in the south
+    {"ends": [(-604.3, -1446.5), (-456.0, -1455.0)], "w": 107,
+     "at": {(-581.3, -1447.4): (-581.3, -1445.0), (-565.2, -1447.3): (-565.2, -1444.9), (-552.7, -1447.5): (-552.7, -1445.3), (-541.2, -1448.4): (-541.2, -1446.6),
+            (-521.2, -1450.6): (-521.2, -1449.3), (-519.7, -1450.8): (-519.7, -1449.5), (-516.1, -1451.3): (-516.1, -1450.0), (-494.7, -1454.3): (-494.7, -1452.3), (-477.6, -1455.4): (-477.6, -1453.9),
+            (-473.7, -1455.5): (-473.7, -1454.0), (-466.3, -1455.5): (-466.3, -1454.2)}},
+    # Första Långgatan by Masthuggstorget: off the tram's bed
+    {"ends": [(-1219.4, 843.6), (-1053.0, 813.7)], "line": [(-1219.4, 843.6), (-1184.8, 838.3), (-1150.0, 831.9), (-1096.4, 822.0), (-1053.0, 813.7)], "at": {(-1150.0, 831.2): (-1150.0, 831.9)}},
+    # Mölndalsvägen beside the trams: two lanes in the north of Krokslätt, more where they turn off
+    {"ends": [(1654.8, 1960.8), (1552.5, 1779.4)], "split": (1586.4, 1838.9)},
+    {"ends": [(1654.8, 1960.8), (1586.4, 1838.9)], "w": 66, "ln": 2},
+    # and towards Mölndal: one lane between the trams and the cycle path, and two before the crossing in the north
+    {"ends": [(2153.3, 3020.6), (1996.1, 2599.2)], "split": (2028.7, 2691.0)},
+    {"ends": [(2153.3, 3020.6), (2028.7, 2691.0)], "w": 35, "ln": 1, "at": {(2148.1, 3005.4): (2147.7, 3005.6)},
+     "line": [(2153.3, 3020.6), (2150.1, 3013.2), (2147.7, 3005.6), (2144.0, 2998.5), (2134.6, 2976.4), (2127.4, 2961.1), (2116.0, 2938.1), (2102.9, 2905.5), (2070.1, 2814.5),
+              (2041.5, 2736.1), (2026.4, 2691.8)]},
+    {"ends": [(2026.4, 2691.8), (1996.1, 2599.2)], "w": 75, "ln": 2, "at": {(1999.8, 2608.1): (1999.5, 2608.2)},
+     "line": [(2026.4, 2691.8), (2023.0, 2679.9), (2010.9, 2641.7), (2001.8, 2615.6), (1999.5, 2608.2), (1996.1, 2599.2)]},
 ]
 
 
@@ -191,7 +231,7 @@ def fix(segs):
                 print("no point to move any more:", was, "of", seen["ends"])
         for t in roads if move else []:
             t["p"] = [v for p in points(t) for v in move.get(p, p)]
-        s.update({k: seen[k] for k in ("c", "w", "np") if k in seen})
+        s.update({k: seen[k] for k in ("c", "w", "ln", "np") if k in seen})
         changed += json.dumps(s) != before
     # Only where this step opened or closed an end: the committed layer goes on past the edge that road_ends.py measures from.
     now = road_ends.loose_ends(segs)
