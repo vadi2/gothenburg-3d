@@ -49,7 +49,7 @@ export default {
         }
         const blocked = (x, z) => ctx.blockedAt(x, z) || hedges.at(x, z).some((s) => distSqToSegment(x, z, ...s) < HEDGE ** 2);
         for (let i = 0; i < doors.length; i += 2) {
-          const ring = pathTo(doors[i], doors[i + 1], on, blocked);
+          const ring = grid.near(doors[i], doors[i + 1], AHEAD).length && pathTo(doors[i], doors[i + 1], on, blocked);
           if (ring) pieces.push({ kind: 1, rings: [ring] });
           if (i % 100 === 0) await pause();
         }
