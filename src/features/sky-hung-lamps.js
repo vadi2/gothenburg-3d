@@ -5,7 +5,7 @@
 // Placed in slices after `ready`, once furniture.js knows where the mapped lamps are and catenary.js where its poles are.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { roadWidth } from '../core/road-width.js';
+import { isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { model, cyl, box, domeGeo } from './street-models.js';
 import { wireMaterial } from './catenary.js';
 import { onBikeWay } from '../core/bike-ways.js';
@@ -144,7 +144,7 @@ function* atKerbs(ctx, segments, taken) {
   const free = (x, z) => {
     if (ctx.blockedAt(x, z) || close(rails, x, z, 2.5) || close(trunks, x, z, 1.2) || !(room?.fits({ x, z }, POST, ctx.furniture.placed) ?? true) || onBikeWay(ctx, x, z)) return false;
     let clear = true;
-    ctx.nearestRoad(x, z, 12, (road) => { if (ridden(road)) clear &&= within(road, x, z) > road.width / 2 + 0.5; return false; }); // only looks
+    ctx.nearestRoad(x, z, 12, (road) => { if (ridden(road)) clear &&= within(road, x, z) > road.width / 2 + (isHighway(road.way) || isRamp(road.way) ? 1 : 0.5); return false; }); // only looks; beside a highway stands its guard rail
     return clear;
   };
   for (const s of segments) {

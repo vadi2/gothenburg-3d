@@ -53,6 +53,7 @@ ADDED = [# South of z 4480, on the asphalt of src/features/far-yards.js: no outl
          [38839, 4870, 100, 47, 0, "multi", "turf"],  # and by the southern one
          [-36210, -44970, 343, 205, 97.1, "football", "turf"], [-34980, -45120, 520, 260, 12.7, "football", "grass"],  # Ruddalen
          [168, 24867, 146, 95, 25.1, "football", "turf"],  # by Brunnsboskolan
+         [-4346, 31841, 200, 98, 105.2, "football", "redgravel"],  # in the north of Skälltorp
          # Länsmansgården (T52): the sports ground with its tennis courts, two and two, an old one by the towers, and those of the two schools and of a yard
          [-48380, 26694, 523, 323, 81, "football", "turf"], [-47999, 26184, 139, 61, 80.3, "basketball", "asphalt"], [-48567, 28475, 180, 177, 82, "tennis", "clay"], [-48619, 28121, 180, 177, 82, "tennis", "clay"],
          [-40617, 33964, 172, 88, 68, "tennis", "asphalt"], [-43056, 32226, 201, 131, 142.9, "football", "turf"], [-45671, 32331, 201, 97, 82.9, "football", "gravel"], [-46661, 27625, 98, 82, 82, "multi", "asphalt"],
