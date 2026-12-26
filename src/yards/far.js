@@ -15,7 +15,7 @@
 //   STRIPS                         asphalt like YARDS, but over the paths of outskirts.js: under KERBS
 //   LINES                          what is painted on the courts: any colour
 //   ROWS, DECKS, BLOCKS, PLAY      rows of bays with cars, decks with such rows on them, blocks, and what one plays on
-//   KERBS [x0, z0, x1, z1, n, full]  cars one behind the other at the kerb of a street of outskirts.js: middle of the first and last place (m), places, of a hundred taken. No lines; one place: where, and a point ahead of it
+//   KERBS [x0, z0, x1, z1, n, full]  cars one behind the other at the kerb of a street of outskirts.js, or on YARDS: middle of the first and last place (m), places, of a hundred taken. No lines; one place: where, and a point ahead of it
 const NAMES = new Set(['GONE', 'BUILT', 'ACROSS', 'GARDENS', 'HEDGED', 'HEDGES', 'FELLED', 'SURVEYED', 'YARDS', 'STRIPS', 'PAVED', 'COURTS', 'LINES', 'GRAVEL', 'ROWS', 'KERBS', 'DECKS', 'BLOCKS', 'PLAY']);
 const FILES = Object.entries(import.meta.glob('./far/*.js', { eager: true }));
 for (const [file, lists] of FILES) for (const name of Object.keys(lists)) if (!NAMES.has(name)) throw new Error(`${file}: nobody reads ${name}, see src/yards/far.js`);
