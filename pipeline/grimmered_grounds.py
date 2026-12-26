@@ -1,8 +1,8 @@
-"""Grounds between houses of Grimmered that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/landuse.json and garden-paving.json (T70).
+"""Grounds between houses of Grimmered that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/landuse.json and garden-paving.json (T70), and a garden pool added to water.json.
 
 Usage: python3 -I pipeline/grimmered_grounds.py public/data          after garden_paving.py and asphalt_yards.py, and as often as you like: what is there already it leaves alone.
 """
-import json, pathlib, sys
+import json, math, pathlib, sys
 
 import shapely
 from shapely.affinity import rotate
@@ -231,12 +231,17 @@ TERRACES += [
     [(-4025.8, 3727.9), (-4022.8, 3726.1), (-4021.9, 3729.4), (-4023.6, 3731.6)],
     [(-4015.0, 3736.2), (-4013.1, 3735.2), (-4011.4, 3738.8), (-4013.9, 3740.0)],
     [(-4041.5, 3671.0), (-4038.0, 3672.2), (-4036.0, 3676.0), (-4041.4, 3676.6)],  # in front of the north-eastern home
+    [(-4214.8, 4563.6), (-4209.6, 4563.6), (-4209.6, 4573.7), (-4212.9, 4573.6), (-4217.1, 4567.5)],  # west of a villa, above the bend of the street
+    [(-4480.3, 2792.6), (-4469.8, 2788.1), (-4467.2, 2793.8), (-4477.8, 2798.2)],  # round the pool
 ]
+POOL = [(-4474.4 + 2.2 * math.cos(i * math.pi / 6), 2793.6 + 2.2 * math.sin(i * math.pi / 6)) for i in range(12)]  # of steel, on the lawn behind the bungalow north of the railway
 ROCK = [
     [(-4123.2, 3647.0), (-4105.5, 3647.0), (-4108.4, 3655.8), (-4109.9, 3660.3), (-4116.2, 3664.0), (-4123.2, 3655.8)],
     [(-4124.5, 3700.5), (-4109.0, 3705.0), (-4110.9, 3710.9), (-4124.5, 3706.5)],
     [(-4020.1, 3679.4), (-4020.1, 3677.9), (-4019.2, 3677.0), (-4018.4, 3675.8), (-4017.2, 3677.8)],  # lawn outside a wall
     [(-4041.5, 3677.0), (-4037.0, 3677.0), (-4037.0, 3681.0), (-4041.5, 3681.0)],  # a bed
+    [(-3905.6, 3719.5), (-3905.6, 3720.6), (-3900.4, 3725.4), (-3899.5, 3725.4), (-3899.5, 3719.5)],  # the bank between a drive and the street below it
+    [(-4218.8, 4567.2), (-4217.4, 4567.2), (-4213.1, 4573.7), (-4213.1, 4574.4), (-4218.8, 4574.4)],  # a hedge outside a terrace
 ]
 TURN = -4.3  # degrees: so far the houses stand from north to south
 LEAST = 2    # m2
@@ -276,6 +281,13 @@ def main(data):
         if new not in ({k: v for k, v in a.items() if k != "new"} for a in areas):  # after the last of its kind, not at the end, where every other script adds its own
             areas.insert(1 + max(i for i, a in enumerate(areas) if a["c"] == kind), {**new, "new": 1})
     pack.write_layer(data / "landuse.json", layer)
+
+    water = read("water")
+    pool = {"r": [dm([(x, -z) for x, z in POOL])], "c": "swimming_pool", "n": None}  # as in skar_pools.py
+    if pool not in water["water"]:
+        near = lambda w: math.dist(w["r"][0][:2], pool["r"][0][:2]) if w["c"] == pool["c"] and "r" in w else math.inf
+        water["water"].insert(1 + min(range(len(water["water"])), key=lambda i: near(water["water"][i])), pool)  # not at the end, where every other script adds its own
+        pack.write_layer(data / "water.json", water)
 
     paving = read("garden-paving")
     slabs = [north(COURT)] + [rotate(shapely.box(w, -s, e, -n), TURN) for w, n, e, s in PATIOS] + [north(r) for r in SQUARES + TERRACES]

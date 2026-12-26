@@ -16,6 +16,13 @@ const gallery = (fronts, turn) => ({ style: LAMELLA, walls: [YELLOW], gable: CRE
 
 const beryll = { style: LAMELLA, walls: [RED], sober: 1, bands: { col: GREY, from: 0.3, to: 0.78, ground: 1 }, stack: 0, lights: 0 };
 
+/** Solar cells of the preschool, on the slopes towards its yard: the corners, and how many panels up the slope and along it. */
+const PRESCHOOL = [
+  [[-4623.4, 5519.9], [-4614.0, 5513.4], [-4616.2, 5509.8], [-4625.9, 5515.8], 4, 7], [[-4613.6, 5513.2], [-4606.8, 5508.6], [-4609.0, 5504.4], [-4615.8, 5509.2], 4, 5],
+  [[-4600.4, 5516.0], [-4599.2, 5518.1], [-4596.0, 5515.4], [-4597.1, 5513.6], 2, 2], [[-4598.6, 5519.0], [-4592.1, 5528.8], [-4588.9, 5526.0], [-4595.2, 5516.5], 4, 7],
+  [[-4591.9, 5529.5], [-4585.6, 5538.8], [-4582.2, 5536.0], [-4588.5, 5526.8], 4, 7],
+].map(([p, q, r, s, rows, cols]) => ({ at: [p, q, r, s], rows, cols, fill: [0.94, 0.96] }));
+
 /** Solar cells, x and z, on the inner slopes of a block whose ridge runs along `turn`: five fields on each wing. */
 function cells([e1, r1, c2, e2, half]) {
   const fields = [];
@@ -54,7 +61,7 @@ const { LOOKS, named } = nameLooks('guldringenWest', [
   ...all(shop('#b7a48f'), [[-4637.9, 5340.7]]), ...all(shop('#cfc9bd'), [[-4509.4, 5575.9]]), ...all(shop('#c9c4b8'), [[-4498.8, 5226.1], [-4522.1, 5237.1], [-4504.4, 5251.9]]),
   ...all({ style: LAMELLA, walls: ['#e6dcbd'], plain: 1, roof: 'hipped', pitch: 0.12, felt: '#c9d3d3', pasted: 1, stack: 0, lights: 0, balcony: { to: SOUTH, cols: ['#c8ccca'], every: 2, min: 5, from: 1 } }, [[-4934.9, 5504.1], [-4898.1, 5479.6], [-4939.2, 5528.0], [-4922.6, 5577.5]]),
   ...all({ style: PLAIN, walls: ['#dcdcd6'], roof: 'flat', cap: '#e4e6e4', noPlant: 1 }, [[-4920.0, 5493.3], [-4923.9, 5522.8], [-4908.9, 5569.7]]), // stairs and lifts
-  ...all({ style: WOOD, walls: ['#d9c9b4'], roof: 'gabled', pitch: 0.3, felt: '#b06a42', pasted: 1, turn: [[-4579.8, -5537.5], [-4604.2, -5500.8], [-4627.2, -5516.2], 7.6] }, [[-4602.4, 5516.0]]),
+  ...all({ style: WOOD, walls: ['#d9c9b4'], roof: 'gabled', pitch: 0.3, felt: '#b06a42', pasted: 1, turn: [[-4579.8, -5537.5], [-4604.2, -5500.8], [-4627.2, -5516.2], 7.6], cells: PRESCHOOL }, [[-4602.4, 5516.0]]),
   ...all({ style: PLAIN, walls: ['#8b8378'], roof: 'gabled', pitch: 0.25 }, [[-4523.9, 5487.0], [-4513.2, 5540.7], [-4649.4, 5500.8], [-4635.1, 5606.9], [-4712.3, 5658.1], [-4803.9, 5603.4], [-4726.7, 5552.1]]),
 ]);
 export { LOOKS };

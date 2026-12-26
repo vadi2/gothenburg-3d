@@ -166,6 +166,9 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
   That a row's ridge is about 7.5 m up follows from its shadow there, to about a metre. The number of homes follows from the pairs of dormers. The white ends of the rows are seen; their doors, windows and long sides are a guess, and that the
   doors look onto the lanes, as the awnings are on the other side. Lanes, car park, the sand of the playground and which gardens are paved (`src/yards/black-rows.js`) are traced off the photo; the boards between the gardens show there by their shadows only.
 - **Terraces by eye** (`TERRACES` there): -3605, 4205; -3943, 4122; and the concrete yard with its shed at -3478, 3903.
+- **Also by eye, 26 December** (photo of 2025): the pale terrace at -4213, 4568 (its small round tub left out: such things come and go); the slabs and the round pool of about 4.4 m at -4474, 2794, whose southern half lies in the shade, so its slabs are drawn on past what is seen; that the pool stands on the lawn and is of steel is a guess.
+- **The drive at -3903, 3722** ends at a slanting edge above the bank: what the program had read beyond it is undergrowth. The garage there (-3908, 3717) stands where the photo has it, at the top of the bank.
+- **The preschool at -4602, 5516** has its solar cells in five fields on the slopes towards its yard (`PRESCHOOL` in `districts/guldringen-west.js`), corners read to about 0.3 m, the number of panels by eye.
 
 ## Compared with the city's survey, south of z 3650 and west of x -4180
 Every roof of the city's base map that the game lacked was looked at in the aerial photo of 2025, 319 in all (25 December, `pipeline/grimmered-west-sheds.json`).
