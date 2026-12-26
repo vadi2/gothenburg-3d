@@ -20,7 +20,7 @@ export default {
       for (const b of buildings) {
         b.rc = b.k;
         if (b.way !== undefined) b.lane = [Math.cos(b.way * Math.PI / 180), Math.sin(b.way * Math.PI / 180)]; // to its drive, see pipeline/garage_fronts.py
-        b.open = b.c === 'carport' && !!ctx.addCanopies; // a roof on posts, see canopies.js; without that feature a box
+        b.open = (b.c === 'carport' || b.c === 'roof') && !!ctx.addCanopies; // a roof on posts, see canopies.js; without that feature a box
         ctx.addCollider(flatToXZArray(b.r[0]), b.open || b.mh ? 'canopy' : 'building', b); // `mh`: above a street, which goes on below
       }
       return buildings;

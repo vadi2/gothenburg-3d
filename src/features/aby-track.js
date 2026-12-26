@@ -7,6 +7,7 @@ import { wireTexture } from '../yards/preschool.js';
 
 const STEP = 2.5, WALL = 0.45, WIRE = 1.05, WHITE_RAIL = 1.05, MESH = 0.4; // m: from post to post; heights; what one picture of the wire covers
 const GATES = [[2235.9, 6204.9], [1824.3, 6347.4], [2214.8, 6215.5], [1838, 6341]], GATE = 7; // m round them nothing stands
+const SHEDS = [[1846.5, 6398.5, 5], [1872.5, 6421, 6], [1884.5, 6427, 4]]; // x, z, m: they stand in the line of the fence, which stops at their walls
 const colour = (hex) => new THREE.Color(hex).toArray(), CONCRETE = colour('#a39d92'), LARCH = colour('#9a7550'), STEEL = colour('#6d7270'), WHITE = colour('#e6e6e0');
 
 export default {
@@ -45,7 +46,7 @@ function build(ctx, high) {
     const ox = ((z1 - z0) / long) * 0.12, oz = ((x0 - x1) / long) * 0.12;
     for (let k = 0; k < n; k++) {
       const a = at(k), b = at(k + 1);
-      if (GATES.some(([x, z]) => Math.hypot((a[0] + b[0]) / 2 - x, (a[2] + b[2]) / 2 - z) < GATE)) continue;
+      if ([...GATES, ...SHEDS].some(([x, z, r = GATE]) => Math.hypot((a[0] + b[0]) / 2 - x, (a[2] + b[2]) / 2 - z) < r)) continue;
       make(a, b);
       ctx.addCollider(Float64Array.of(a[0] + ox, a[2] + oz, b[0] + ox, b[2] + oz, b[0] - ox, b[2] - oz, a[0] - ox, a[2] - oz), 'landmark');
     }
