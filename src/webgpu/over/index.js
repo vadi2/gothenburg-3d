@@ -41,12 +41,16 @@ export function createOver(device, { raster, rays, sky }) {
   // Sky (sky.resources) and rays (rays.resources) in one group: a translated program has taken the other three.
   const layout = device.createBindGroupLayout({ label: 'over', entries: [{ buffer: {} }, { sampler: {} }, texture, texture, texture, stored, stored, stored, stored, stored].map((e, binding) => ({ binding, visibility: F, ...e })) });
   const shared = [sky.wgsl({ group: 3 }), rays.wgsl({ group: 3 }).replace(/@binding\((\d)\)/g, (_, n) => `@binding(${+n + sky.resources.length})`), TEXT].join('\n');
-  const modules = new Map(), pipelineLayouts = new Map(), lits = new WeakMap();
+  const modules = new Map(), pipelineLayouts = new Map(), lits = new WeakMap(), variants = new WeakMap();
   let group = null, of = null;
 
   const target = {
     key: 'over', formats: [LIGHT, LIGHT],
-    variant: (o, m) => Object.values(lookOf(o, m, 0)).join(),
+    variant(o, m) { // asked for every draw of every picture
+      let v = variants.get(m);
+      if (v === undefined) variants.set(m, v = Object.values(lookOf(o, m, 0)).join());
+      return v;
+    },
     describe(wanted, p, o, m) {
       let module = modules.get(p.id);
       if (!module) modules.set(p.id, module = device.createShaderModule({ label: `${p.name}, over`, code: `${withOver(p.w.code)}\n${shared}` }));
