@@ -50,15 +50,16 @@ check(!doubled.length, `no house stands there twice${doubled.map((b) => ` ${boxM
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < (near(boxMiddle(b.r[0]), TALLEST) ? 450 : 440)));
 check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, the boiler house up to 45${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
 
-// A place of pipeline/western_villas.py is four files: what is asked for, its houses, its real hedges, and the ground here without plain boxes and hedges made up
-const PIPELINE = process.env.PIPELINE ?? 'pipeline', PLACES = `${PIPELINE}/far/`, places = existsSync(PLACES) ? readdirSync(PLACES).filter((f) => f.endsWith('.json') && !f.endsWith('-houses.json')).map((f) => f.slice(0, -5)) : [];
+// A place is what is asked for (in pipeline/far/ for western_villas.py, in pipeline/mapped/ for mapped_places.py), its houses, its real hedges if it was surveyed, and the ground here without plain boxes and hedges made up
+const PIPELINE = process.env.PIPELINE ?? 'pipeline', PLACES = `${PIPELINE}/far/`, ASKED = [PLACES, `${PIPELINE}/mapped/`];
+const asks = (dir) => existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json') && !f.endsWith('-houses.json')).map((f) => f.slice(0, -5)) : [], surveyed = asks(PLACES), places = ASKED.flatMap(asks);
 const shapes = new Set(houses.map((b) => String(b.r[0]))), unfinished = places.filter((p) => {
   const list = `${PLACES}${p}-houses.json`, ground = `src/yards/far/${p}.js`;
-  return !existsSync(list) || !existsSync(`${PIPELINE}/far-hedges/${p}.json`) || !JSON.parse(readFileSync(list, 'utf8')).every((b) => shapes.has(String(b.r))) || !existsSync(ground) || !/BUILT/.test(readFileSync(ground, 'utf8')) || !/HEDGED/.test(readFileSync(ground, 'utf8'));
+  return !existsSync(list) || (surveyed.includes(p) && !existsSync(`${PIPELINE}/far-hedges/${p}.json`)) || !JSON.parse(readFileSync(list, 'utf8')).every((b) => shapes.has(String(b.r))) || !existsSync(ground) || !/BUILT/.test(readFileSync(ground, 'utf8')) || !/HEDGED/.test(readFileSync(ground, 'utf8'));
 });
-check(!unfinished.length, `each of the ${places.length} places in ${PLACES} has its houses in far-houses.json, its hedges in pipeline/far-hedges/ and its boxes in src/yards/far/${unfinished.map((p) => ` ${p}`)}`);
+check(!unfinished.length, `each of the ${places.length} places in ${ASKED.join(' and ')} has its houses in far-houses.json, its real hedges, if surveyed, in pipeline/far-hedges/ and its boxes in src/yards/far/${unfinished.map((p) => ` ${p}`)}`);
 const inLists = new Set([`${PIPELINE}/`, PLACES].flatMap((d) => existsSync(d) ? readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(d + f, 'utf8'))) : []).filter(Array.isArray).flat().map((b) => String(b?.r)));
-const asked = places.flatMap((p) => JSON.parse(readFileSync(`${PLACES}${p}.json`, 'utf8')).boxes), stale = houses.filter((b) => { const [x, z] = boxMiddle(b.r[0]); return asked.some(([x0, z0, x1, z1]) => x > x0 + 3 && x < x1 - 3 && z > z0 + 3 && z < z1 - 3) && !inLists.has(String(b.r[0])); });
+const asked = places.flatMap((p) => JSON.parse(readFileSync(ASKED.map((d) => `${d}${p}.json`).find(existsSync), 'utf8')).boxes), stale = houses.filter((b) => { const [x, z] = boxMiddle(b.r[0]); return asked.some(([x0, z0, x1, z1]) => x > x0 + 3 && x < x1 - 3 && z > z0 + 3 && z < z1 - 3) && !inLists.has(String(b.r[0])); });
 check(!stale.length, `and no house stands there that is in none of the lists${stale.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
 const strip = { x0: 0, z0: 0, unit: 0.5, streets: 3, way: { kind: Uint8Array.of(11, 7, 11), count: Uint8Array.of(2, 3, 2), x: Uint16Array.of(20, 30, 20, 30, 40, 200, 210), z: Uint16Array.of(20, 20, 24, 24, 24, 20, 20) } };
 const hedged = withHedges(strip, [[[12, 12], [14, 12]]], [[0, 0, 50, 50]]);
@@ -161,7 +162,7 @@ const overEdge = (list, yards) => {
 const over = overEdge(bays, farSouth.YARDS);
 check(!over.length, `none of them more than 0.3 m over the edge of its asphalt${over}`);
 const lanesAt = byPlace(lanes, ([x0, z0, x1, z1, half]) => { const m = Math.max(half, 0.5); return [Math.min(x0, x1) - m, Math.min(z0, z1) - m, Math.max(x0, x1) + m, Math.max(z0, z1) + m]; });
-const inStreet = (list) => list.filter(({ x, z, ax, az }) => ENDS.some((d) => lanesAt(x + ax * d, z + az * d).some(([x0, z0, x1, z1, half]) => distSqToSegment(x + ax * d, z + az * d, x0, z0, x1, z1) < (half - 0.5) ** 2))).map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`);
+const inStreet = (list, most = 0.5) => list.filter(({ x, z, ax, az }) => ENDS.some((d) => lanesAt(x + ax * d, z + az * d).some(([x0, z0, x1, z1, half]) => distSqToSegment(x + ax * d, z + az * d, x0, z0, x1, z1) < (half - most) ** 2))).map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`);
 const inLane = inStreet(bays);
 check(lanes.length > 1000 && !inLane.length, `none of them more than half a metre in a street${inLane}`);
 // Those at Kortedala and north of the barracks, kortedala-yards.js
@@ -201,18 +202,20 @@ for (const place of ['backa', 'sagengatan']) {
 const { far } = await vite.ssrLoadModule('/src/yards/far.js'), laid = await vite.ssrLoadModule('/src/features/far-yards.js');
 const everyHouse = [...read('buildings'), ...houses].map((b) => ({ deck: b.c === 'parking', xz: flatToXZArray(b.r[0]), ...ringBounds(flatToXZArray(b.r[0])) }));
 const inHouse = (x, z) => everyHouse.some((h) => x > h.minx && x < h.maxx && z > h.minz && z < h.maxz && pointInRing(x, z, h.xz));
-const ground = [...laid.YARDS, ...laid.GRAVEL, ...[...laid.COURTS, ...laid.PAVED].map(([, ...rings]) => rings)];
+const ground = [...laid.YARDS, ...laid.STRIPS, ...laid.GRAVEL, ...[...laid.COURTS, ...laid.PAVED].map(([, ...rings]) => rings)];
 const unread = laid.COURTS.filter(([colour]) => !/^#[0-9a-f]{6}$/.test(colour)).map(([colour]) => ` ${colour}`);
 check(!unread.length, `the colour of each of the ${laid.COURTS.length} courts can be read, as it says which photographed ground lies there (court-photos.js)${unread}`);
 const { BESIDE } = await vite.ssrLoadModule('/src/features/pitches.js'), { pitches } = JSON.parse(readFileSync('public/data/pitches.json'));
 const afar = pitches.filter((p) => p[8] === 1).map((p) => [p[0] / 10, -p[1] / 10]), drawn = [...laid.COURTS, ...BESIDE.filter(([surface, ring]) => surface !== 'roughgrass' && ring)].map(([, ring]) => ring.flat());
 const coveredTwice = afar.filter(([x, z]) => drawn.some((ring) => pointInRing(x, z, ring)));
 check(afar.length > 150 && !coveredTwice.length, `none of the ${afar.length} pitches laid 1 dm above the ground, most of them by far_pitches.py, lies on a court that is drawn already${coveredTwice.map((p) => ` ${p}`)}`);
-const own = baysOf(far('ROWS')), older = baysOf([...ROWS, ...farSouth.ROWS, ...FLATS_ROWS, ...HILL_ROWS, ...DEALER_ROWS, ...kortedala.ROWS, ...kortedala.TOWER_ROWS, ...KVIBERG_ROWS, ...WORKS_ROWS, ...VARVET_ROWS, ...SCHOOL_ROWS, ...TYNNERED_ROWS, ...BAYS, ...UTBY_ROWS]);
+const kerbs = far('KERBS').map(([x0, z0, x1, z1, n]) => [x0, z0, x1, z1, n, (Math.atan2(z0 - z1, x1 - x0) * 180) / Math.PI]); // one behind the other: along their row
+const own = baysOf([...far('ROWS'), ...kerbs]), older = baysOf([...ROWS, ...farSouth.ROWS, ...FLATS_ROWS, ...HILL_ROWS, ...DEALER_ROWS, ...kortedala.ROWS, ...kortedala.TOWER_ROWS, ...KVIBERG_ROWS, ...WORKS_ROWS, ...VARVET_ROWS, ...SCHOOL_ROWS, ...TYNNERED_ROWS, ...BAYS, ...UTBY_ROWS]);
+const sides = kerbs.flatMap((row) => baysOf([row])).flatMap((b) => [-0.9, 0.9].map((d) => ({ ...b, x: b.x - b.az * d, z: b.z + b.ax * d })));
 const parkedTwice = own.filter((a) => older.some((b) => Math.hypot(a.x - b.x, a.z - b.z) < 2.2)).map((b) => ` twice: ${Math.round(b.x)},${Math.round(b.z)}`);
 const narrow = (rows) => rows.filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; }).map((r) => ` narrow: ${r[0]},${r[1]}`);
-const badly = [...strays(own, ground, inHouse), ...overEdge(own, ground), ...inStreet(own), ...parkedTwice, ...narrow(far('ROWS'))];
-check(!badly.length, `${own.length} bays of the places with a file of their own, with room for a car, on their asphalt, slabs or gravel, in no house and no street${badly}`);
+const badly = [...strays(own, ground, inHouse), ...overEdge(own, ground), ...inStreet(own), ...inStreet(sides, 0.4), ...parkedTwice, ...narrow([...far('ROWS'), ...kerbs])];
+check(kerbs.length > 30 && !badly.length, `${own.length} bays and places at the kerb of the places with a file of their own, with room for a car, on their asphalt, slabs or gravel, in no house and no street${badly}`);
 // What T57's looks and yards need beyond that: a house for each look, green inside its asphalt, and nothing in a wall
 for (const file of ['backa-works', 'backa-river']) {
   const { settle, HOUSES, ROOFS = new Map() } = await import(`../src/buildings/districts/${file}.js`);

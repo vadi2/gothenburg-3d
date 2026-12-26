@@ -1,7 +1,7 @@
 """Villas and rows beyond the old edge by the hundred: outlines, eaves, colours, the shape of every roof and which way the garages open, read by machine (T69). Any place within the city's survey; one list of houses a place, which far_houses.py finds.
 
 A NEW PLACE, from start to end (RAW_DIR: the same folder every time, it keeps what was downloaded, some 250 MB; run all of it with python3 -I):
- 1. pipeline/far/<place>.json: {"boxes": [[x0, z0, x1, z1], ...], "seen": []}, in m, x east and z south. Boxes of two places may touch, not overlap. Take the name of the place, small letters and hyphens. The ground of the game ends at x -6592 and 6416, z -5152 and 6750.
+ 1. pipeline/far/<place>.json: {"boxes": [[x0, z0, x1, z1], ...], "seen": []}, in m, x east and z south. Boxes of two places may touch, not overlap. Take the name of the place, small letters and hyphens. The ground of the game ends at x -6592 and 6368, z -5152 and 6750.
  2. pipeline/western_villas.py RAW_DIR public/data <place>        writes pipeline/far/<place>-houses.json. "No survey": see MÖLNDAL below.
  3. pipeline/garage_fronts.py RAW_DIR public/data <place>         the wall of each garage that has the gate, `way`: off the paved ground in the photo. Again after every run of 2, whose list comes without it.
  4. pipeline/far_houses.py RAW_DIR public/data lists              puts all lists together as public/data/far-houses.json. What is no longer in a list goes.
@@ -67,7 +67,7 @@ CUT = {  # by the middles of outlines that are one house: its courts, the lines 
 }
 WEST, EAST, FAR, SOUTH, MIDDLE, NORTH = 141400, 144000, 6391400, 6392600, 6395600, 6398600  # EPSG:3007, of the ground under AREAS: three sheets, one north of the other
 STRIP = 2000  # m: the ground comes in squares of this size, EPSG:3007, whatever place asks for them
-DRAWN = -6592, -5152, 6416, 6750  # x0, z0, x1, z1, m: as far as the game has ground, public/data/outskirts.bin
+DRAWN = -6592, -5152, 6368, 6750  # x0, z0, x1, z1, m: as far as the game has ground, public/data/outskirts.bin
 AROUND = 150  # m round a place that is read as well
 YEAR, TILE, PER_M = 2025, 250, 8  # of the photo: m to a tile, pixels to a metre
 LEAST, HOME, LOW = 10, 45, 1.9  # m2: smaller outlines are left out, and smaller ones than HOME are sheds and garages; m: what has lower eaves is one too
