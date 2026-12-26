@@ -3,6 +3,7 @@ import { BoxGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial }
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { FENCES, JUMPS } from '../yards/karralund-paddocks.js';
 import { RIDING_FENCES } from '../yards/riding-ground.js';
+import { slim } from '../yards/slim.js';
 
 const PIECE = 2.4, HIGH = 1.3, RAILS = [0.45, 0.85, 1.24]; // m: from post to post, a post, the middles of the rails
 const WOOD = '#8b8377', TOP = '#d8d5ca', STRIPES = ['#e8e6df', '#a5433a'];
@@ -26,7 +27,7 @@ export default {
       const mesh = new Mesh(mergeGeometries(parts), new MeshLambertMaterial({ vertexColors: true }));
       mesh.name = `karralund-${name}`;
       mesh.castShadow = mesh.receiveShadow = true;
-      ctx.scene.add(mesh);
+      ctx.scene.add(slim(mesh));
     };
     const fence = (line) => {
       const post = (x, z) => add(0.12, HIGH + 0.3, 0.12, WOOD, x, ctx.heightAt(x, z) + HIGH / 2 - 0.15, z, 0);

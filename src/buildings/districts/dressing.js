@@ -25,7 +25,7 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT); // a window of a home
 export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, doors, lowDoors, seed, col, cap, ground, closed, mapped = [], gates = [], solid, entrances }) {
   if (d.kiosk) { dressKiosk(t, d.kiosk, { ax, ay, ux, uy, L, base, eaves, cap }); t.setNormal(uy, 0, ux); t.setColor(col); return; }
   if (d.rounds) dressRounds(t, d.rounds, { ax, ay, ux, uy, L, base, eaves, floors, seed, cap, ground, solid, entrances }); // beside its `stacks`
-  if (d.stacks) { dressStacks(t, d.stacks, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap }); return; }
+  if (d.stacks) { dressStacks(t, d.stacks, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap }); if (!d.fronts) return; }
   if (d.fronts) { dressFronts(t, d.fronts, { ax, ay, ux, uy, L, base, eaves, floors, bays, doors, lowDoors, gates, seed, col, cap, ground }); return; }
   if (d.torpa) { dressTorpa(t, d.torpa, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, col, cap }); t.setNormal(uy, 0, ux); t.setColor(col); return; }
   if (d.ribbon ? bays < 1 : L < (d.min ?? 6) || bays < 3) return;
