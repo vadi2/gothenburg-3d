@@ -410,7 +410,9 @@ const COMMON = (deep) => /* glsl */`
     if (kind < 0.5 || crushed) { // gravel, trodden pale in the middle; soil and grass creep in from the sides
       vec3 grain = asphalt(0.0, 2); float rim = edge - 0.36 * blotch.y - 0.2 * fine.x - 0.22 * tufts.y + 0.14;
       if (rim < 0.0) discard;
-      vec3 c = mix(vec3(0.27, 0.225, 0.165), vec3(0.4, 0.345, 0.265), smoothstep(0.0, 0.9, edge - 0.5 * blotch.x)) * (0.3 + 0.75 * grain);
+      // A little lighter and warmer than old asphalt, grey here and brown there. On the city's aerial photo of 2025, 113 such paths are about as light as the streets; from the ground, at Haga Kyrkoplan, they look lighter.
+      float worn = smoothstep(0.0, 0.9, edge - 0.5 * blotch.x) * (0.72 + 0.56 * smoothstep(0.3, 0.7, 0.6 * blotch.z + 0.4 * fine.y)), brown = smoothstep(0.35, 0.65, textureLod(noise, vStreet * 0.0023, 0.0).y);
+      vec3 c = mix(vec3(0.18, 0.163, 0.138), vec3(0.272, 0.25, 0.222), worn) * mix(vec3(0.98, 1.0, 1.04), vec3(1.03, 0.985, 0.9), brown) * (0.3 + 0.75 * grain);
       if (crushed) c = mix(vec3(0.17, 0.16, 0.144), vec3(0.258, 0.249, 0.236), smoothstep(0.2, 0.7, 0.5 * blotch.z + 0.5 * tufts.z)) * (0.2 + 0.95 * grain);
       return mix(vec3(0.15, 0.17, 0.065) * (0.5 + 0.6 * grain), c, smoothstep(0.0, 0.3, rim + 0.1 * tufts.x - 0.03));
     }
