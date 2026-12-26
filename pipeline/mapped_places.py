@@ -8,7 +8,7 @@ A NEW PLACE:
     A street of one kind: "looks": [[x0, z0, x1, z1], {the same keys}], in order; what a later one says counts, and "seen" last. "small": {...} there is for garages and sheds, everything else for houses from HOME m2.
 
     One outline for two houses: "cut": [[x, z, x, z], ...], lines along which the outlines that they cross from side to side are cut; each part is then a house of its own.
-    "numbers": 1, doors where the map has the numbers of the stairs, just inside the wall.
+    "numbers": 1, doors where the map has the numbers of the stairs, just inside the wall. "played": [[x, z], ...], playgrounds that another list has already, a point in each.
 
 Outlines, streets, paths, levels and house numbers: Overture Maps and OpenStreetMap (ODbL). Nothing else is read: no free photo and no survey reaches here. So heights, roofs, colours, doors, paths, drives and hedges are guesses,
 made by lot from the place of each house, so that it stays the same from run to run. The door faces the street of the house's number, or the nearest one; a garage its street; the path and the drive go there, clear of all houses.
@@ -123,7 +123,7 @@ def strip(line, wide):
 class Place:
     def __init__(self, raw, data, name):
         self.name, self.asked = name, json.loads((HERE / f"mapped/{name}.json").read_text())
-        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "cut", "numbers"}:
+        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "cut", "numbers", "played"}:
             raise SystemExit(f"{name}.json: nobody reads {', '.join(sorted(unknown))}")
         self.area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.asked["boxes"]])
         around = [round(v) for v in self.area.buffer(150).bounds]
@@ -411,7 +411,7 @@ def asphalt(place, drives, solid):
 def grounds(place, solid):
     """Playgrounds and pitches, those of the map and one at each preschool: [colour, outline], and what one plays on, [what, x, z, ...] as in far-yards-plan.js."""
     courts, things = [], []
-    spots = list(place.play)
+    spots = [p for p in place.play if not any(p.contains(shapely.Point(x, -z)) for x, z in place.asked.get("played", []))]
     taken = shapely.union_all([solid.buffer(3), *[line.buffer(half + 1.5) for _, _, line, half in place.streets], *place.parks])
     for t, yard in place.schools:
         free = yard.difference(taken).buffer(-2)
@@ -423,7 +423,8 @@ def grounds(place, solid):
             courts.append((TURF if t.get("surface") in ("grass", "artificial_turf") else GRIT, pitch))
     for i, spot in enumerate(p for p in spots if place.area.contains(p.centroid)):
         if spot.area > 700:  # a park around it, not all of it sand
-            spot = spot.centroid.buffer(10, 4)
+            clear = shapely.maximum_inscribed_circle(max(shapely.get_parts(spot.difference(taken)), key=lambda p: p.area))
+            spot = clear.interpolate(0).buffer(min(9, clear.length), 4)
         courts.append((SAND, spot))
         for what, off in (("tower", -2.5), ("swings", 3)) if spot.area > 60 else (("rocker", 0),):
             things.append([what, round(spot.centroid.x + off, 1), round(-spot.centroid.y, 1), 0.4, 0.5, i % 4])

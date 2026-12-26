@@ -34,7 +34,7 @@ export const LOOKS = {
   bsuHeidShop: heidenstam([215], [], { loft: 0, balcony: undefined, plain: 1, foot: [3, '#8c4a40'], art: [{ kind: 'woodshops', to: way(35), min: 14, wood: '#8a3a32', board: '#e2ddd0', sheet: '#a0382e', stone: '#8c3a34', every: 3.6 }] }),
   // Nobel by Häradsgatan: the grocery in blue mosaic, flats with green balconies beside it.
   bsuGrocery: flat(MODERN, ['#33507c'], { cap: '#2f3133', homes: 0, noPlant: 1 }),
-  bsuNobel: brick(RED, [306], { cols: ['#5f7f6a'] }, { sheet: '#55585a', tiles: undefined, pitch: 0.3, stacks: chimneys(20) }),
+  bsuNobel: brick(RED, [306], { cols: ['#5f7f6a'] }, { dormers: 0, sheet: '#55585a', tiles: undefined, pitch: 0.3, stacks: chimneys(20) }),
 
   // Platen and Snoilsky on both sides of Pomonagatan: four houses with pointed roofs, and two slabs of yellow brick with garages towards the street.
   bsuPlaten: brick(RED, [179, 269], { cols: [WHITE], every: 2 }, { roof: 'pyramidal', loft: 1.2, dormers: 0, stacks: undefined, stack: 0 }),

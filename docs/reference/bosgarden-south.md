@@ -1,7 +1,7 @@
 # Bosgården in Mölndal, the southern part: estates, school, hospital, town hall
 
-x 2000 to 3000, z 5020 to 5570, beyond the southern edge of the map (T59). Until 26 December the game drew a plain box there for every house. Now 212 houses stand on their outlines from Overture, with doors, paths, drives, hedges, car parks and playgrounds (`pipeline/mapped_places.py`, place `bosgarden-south`).
-Looks: `src/buildings/districts/bosgarden-south.js`. Playgrounds, the roof of the parking house and the front gardens of the rows, by hand: `src/yards/far/bosgarden-south-play.js`.
+x 2000 to 3000, z 5020 to 5570, beyond the southern edge of the map (T59). Until 26 December the game drew a plain box there for every house. Now 215 houses (long rows of garages on a slope count as several) stand on their outlines from Overture, with doors, paths, drives, hedges, car parks and playgrounds (`pipeline/mapped_places.py`, place `bosgarden-south`).
+Looks: `src/buildings/districts/bosgarden-south.js`. The roof of the parking house and the front gardens of the rows, by hand: `src/yards/far/bosgarden-south-play.js`.
 
 Mölndal has no open survey, and the free photo of the air ends north of here. What is known comes from the municipality's inventory of 1999 to 2002, whose texts are in the national register of buildings (Bebyggelseregistret, Riksantikvarieämbetet, bebyggelseregistret.raa.se, the numbers below), and from OpenStreetMap. The register's photos were not used.
 
