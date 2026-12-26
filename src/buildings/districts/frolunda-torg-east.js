@@ -9,7 +9,7 @@ const rails = (col, more) => ({ cols: [col], every: 3, from: 1, min: 14, ...more
 /** "Lösgommarna": point blocks with hollow long sides in orange sheet, windows in ribbons, a strip of white and red up the middle of the south end. */
 const tower = { style: LAMELLA, walls: [ORANGE], plain: 1, grounded: 1, sober: 1, roof: 'flat', felt: '#565f68', cap: '#b9d3cb', stack: 0, foot: [3, '#6c6861'], fields: { col: '#ece6da', at: [[0.36, 0.64]], to: [0.3, -1] } };
 const brick = (walls, felt, more) => ({ style: LAMELLA, walls: [walls], brick: 1, grounded: 1, sober: 1, roof: 'gabled', tiles: 1, pitch: 0.4, felt, ...more });
-const quiet = { style: LAMELLA, walls: ['#8f6440'], grounded: 1, sober: 1, roof: 'gabled', pitch: 0.36, sheet: '#c6cdd0', stack: 0, balcony: rails('#d8dcdc', { to: [0.8, -0.8] }), boxes: { bay: 12, wide: 2, col: '#b9c1c5' } };
+const quiet = { style: LAMELLA, walls: ['#8f6440'], grounded: 1, sober: 1, roof: 'gabled', pitch: 0.36, sheet: '#c6cdd0', stack: 0, balcony: rails('#d8dcdc', { to: [0.8, -0.8] }), boxes: { sill: 0.6, bay: 12, wide: 2, col: '#b9c1c5' } };
 const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: felt, noPlant: 1, ...more });
 const garages = (wall, felt) => works(wall, felt, { board: 0.25 });
 const sedum = (felt, more) => ({ style: LAMELLA, walls: ['#d7d3c8'], grounded: 1, sober: 1, fresh: 1, roof: 'flat', felt, cap: '#4d4b48', noPlant: 1, stack: 0, balcony: rails('#c9cbc9'), ...more });

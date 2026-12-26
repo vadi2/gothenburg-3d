@@ -20,7 +20,7 @@ const slab = (wall, felt, more) => home(wall, felt, { brick: 1, balcony: rails('
 /** The two bent lines of Flygradiogatan: brick on a high cellar, green balconies on the side of the park. */
 const radio = (wall) => home(wall, ORANGE, { brick: 1, loft: 1.2, balcony: rails('#6f8a72', { to: [0.5, -1] }) });
 /** Rows of the 1990s: pale render under black roofs, a pale dormer over every window. */
-const black = home(['#e0cf9f', '#dccb9c'], '#3b3f45', { tiles: 0, pasted: 1, pitch: 0.55, steep: 1, boxes: { bay: 6.4, wide: 1, col: '#d5d6d2', lid: '#d9dbd7' } });
+const black = home(['#e0cf9f', '#dccb9c'], '#3b3f45', { tiles: 0, pasted: 1, pitch: 0.55, steep: 1, boxes: { sill: 0.5, bay: 6.4, wide: 1, col: '#d5d6d2', lid: '#d9dbd7' } });
 /** Their neighbours, four to seven floors high under pale sheet, with stripes of coloured panels between the windows. */
 const pale = (stripe, more) => ({ style: LAMELLA, walls: [WHITE], grounded: 1, sober: 1, roof: 'hipped', pitch: 0.24, sheet: '#c3cbd0', stack: 0, balcony: rails('#d5d8d8', { every: 4 }), ...(stripe && { fields: { col: stripe, at: [[0.08, 0.16], [0.28, 0.36], [0.48, 0.56], [0.68, 0.76]] } }), ...more });
 const pastel = (wall) => home(wall, '#a8705f', { pitch: 0.36, balcony: undefined, plain: 1 });
@@ -29,6 +29,8 @@ const link = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 
 const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: felt, noPlant: 1, ...more });
 const garages = (wall, felt) => works(wall, felt, { board: 0.25 });
 const shops = (wall, felt, more) => flat(wall, felt, { plain: 1, foot: [3.2, '#5b6266'], ...more });
+/** Shop windows under a canopy towards the square, [east, north]. */
+const toSquare = (...to) => ({ shop: { to, h: 2.8, canopy: '#8b8f8c', portal: '#5b6266', every: 11, min: 9 } });
 const red = { roof: 'gabled', pitch: 0.12, sheet: '#b2433f' };
 const shed = { style: PLAIN, walls: ['#7a6552'], roof: 'flat', felt: '#5b6266', cap: '#4a4f50', board: 0.2, noPlant: 1 };
 
@@ -53,11 +55,11 @@ const { LOOKS, named } = nameLooks('jarnbrottNorth', [
   ...floors(3, [...all(radio('#a45a40'), [[-2132.1, 5614.6], [-2151.1, 5643.2], [-2181.8, 5682.6]]), ...all(radio('#cfae6e'), [[-2247.8, 5745.8], [-2223.6, 5729.8], [-2310.7, 5758.4], [-2274, 5755.6]])]),
   // Radiotorget, 1952: shops below, homes and offices over them, red roofs
   ...floors(5, all(home('#bb6844', '#8d5449', { brick: 1, tiles: 0, foot: [3.4, '#6b5a50'], balcony: rails('#e2ddd0', { to: [1, -0.5] }) }), [[-2114.6, 5571.4]])), ...floors(6, all(flat(WHITE, undefined, { ...red, foot: [3, '#a59c8f'], balcony: rails('#9ea5a6', { to: [-0.6, -1] }) }), [[-2090.5, 5601.4]])),
-  ...all(shops(WHITE, undefined, red), [[-2065.2, 5560.4]]), ...all(shops(WHITE, undefined, { ...red, sheet: '#b8583f' }), [[-2044.2, 5596.3]]), ...all(shops('#d9d8d0', '#b9bab0'), [[-2072.2, 5592.2]]),
+  ...all(shops(WHITE, undefined, { ...red, ...toSquare([1, 0]) }), [[-2065.2, 5560.4]]), ...all(shops(WHITE, undefined, { ...red, sheet: '#b8583f', ...toSquare([1, 0], [0, 1]) }), [[-2044.2, 5596.3]]), ...all(shops('#d9d8d0', '#b9bab0'), [[-2072.2, 5592.2]]),
   ...all(shops('#e2e1da', '#4a4f56', { noPlant: 1, solar: { at: [[-2016.6, 5509, -2020.4, 5527, 7], [-2021.6, 5534, -2023.4, 5550, 8]] } }), [[-2020.2, 5529.8]]),
   // The quarter of the 1990s
   ...floors(2, all(black, [[-2656.9, 5543.6], [-2644.9, 5567.4], [-2632.6, 5590.4], [-2605.2, 5622.8], [-2585.9, 5640.2], [-2578.1, 5660.1], [-2558.9, 5682.4]])), ...floors(4, all(pale(), [[-2667.4, 5624.7], [-2632.7, 5665.1]])), ...floors(5, all(pale(), [[-2599.4, 5706.7]])), ...floors(6, all(pale('#b5523c'), [[-2719.9, 5652.6], [-2678.2, 5677.9]])), ...floors(7, all(pale('#d9b45a'), [[-2640.2, 5715.1]])),
-  ...floors(4, all({ style: LAMELLA, walls: ['#d9d7cd'], grounded: 1, sober: 1, roof: 'gabled', pitch: 0.4, sheet: '#8797a2', stack: 0, boxes: { bay: 14, wide: 2, col: '#9aa6ad' }, balcony: rails('#c9ced0', { to: [1, -0.6] }) }, [[-2546.2, 5731.4]])),
+  ...floors(4, all({ style: LAMELLA, walls: ['#d9d7cd'], grounded: 1, sober: 1, roof: 'gabled', pitch: 0.4, sheet: '#8797a2', stack: 0, boxes: { sill: 0.6, bay: 14, wide: 2, col: '#9aa6ad' }, balcony: rails('#c9ced0', { to: [1, -0.6] }) }, [[-2546.2, 5731.4]])),
   // Antenngatan, 1952: two floors in pastel since the 1980s; the link houses south of it, each roof as it is today
   ...all(pastel('#e6dcc0'), [[-2060.3, 5647.9], [-2081.2, 5707.7]]), ...all(pastel('#e0c3a8'), [[-2092.2, 5670.6], [-2119.2, 5751.8]]), ...all(pastel('#d9dccb'), [[-2043, 5686.6], [-2077.5, 5746.8]]),
   ...[[-2003.7, 5662.7, '#485860'], [-2017.8, 5693.7, '#b07060'], [-2007.9, 5694.9, '#b88868'], [-2031.8, 5724.5, '#d08848'], [-2022, 5725.8, '#986858'], [-2012, 5727.1, '#a87060'], [-2002.2, 5728.4, '#586060'], [-2050.8, 5757, '#b88868'], [-2040.9, 5758.2, '#686870'], [-2007.2, 5764, '#e0b098']].map(([x, z, k], i) => [x, z, link(i % 3 === 1 ? '#d9cda6' : '#cdb070', { felt: k })]),
