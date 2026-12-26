@@ -170,6 +170,35 @@ Every roof of the city's base map that the game lacked was looked at in the aeri
 - **Left out:** 58, where the photo shows a terrace, a balcony, a pergola, the edge of a roof the game already has, or trees over it.
 - The house at -4322,3741 has a new outline: a third of it was missing.
 
+## The flats south of the works, x -4520 to -4160, z 5300 to 5780 (T70, 25 December)
+29 houses: the eastern half of Guldringen, the long house that winds round its yards south-east of it with another round a yard of its own, three parking decks, a preschool and sheds.
+List `pipeline/grimmered-flats.json`, looks `src/buildings/districts/grimmered-flats.js`, ground `pipeline/grimmered_flats_ground.py` and `src/yards/far-yards-flats.js`.
+
+- **Measured:** outlines and eaves of the seven blocks and the heights of the decks (the city's height data); the ridges run where the photo of 2025 shows them. The outline of the winding house was in five pieces in the survey: they are put together, everywhere 12.9 m deep.
+- **Guldringen, known** (city museum, Moderna Göteborg, page 368): three storeys, open galleries towards the yards with winding stairs outside, a balcony along the whole other side, felt on the roofs, walls of aluminium and wooden panel. The stairs stand where the photo shows them.
+  Yellow panels, white fronts and mauve screens at the ground floor are read off the museum's two photos; that every house has the same colours is a guess.
+- **The winding house and its neighbour, a guess:** cream walls, three storeys (from the 8.8 m to the eaves), where the balconies and doors are. No text about them was found.
+- **The ground of the game** is 2 to 4 m too high under the southern ends of these two and of the eastern deck (-4277,5692: 25 m; -4381,5777: 25 m; -4192,5665: 24 m), where the height data has 21 to 22 m. So their floors are set by hand in the list: the two houses' on the level part, the deck's so high that its cars clear the hill. Once the ground is right, take `floor` and `exact` out, and `floor` in `far-yards-flats.js`.
+- **Yards:** asphalt, sand, the ball court, the bays and the motorhomes are traced. How many bays had a car is counted, which ones is a guess, and so are most of the play things. Missing: about 40 trees on the square north of the ball court, its fence, and the hedges.
+
+## The nine blocks on the hill, x -4310 to -4000, z 5690 to 5990 (T70, 25 December)
+List `pipeline/grimmered-hill.json`, looks `src/buildings/districts/grimmered-hill.js`, ground `pipeline/grimmered_flats_ground.py` and `src/yards/far-yards-hill.js`.
+
+- **Measured:** outlines and eaves, 8.7 to 14.4 m above the ground: three to five storeys. The longest block bends twice and its roof steps where it is cut in two here.
+- **Seen in the aerial photo of 2025:** hipped roofs of orange-red tiles, pointed cross gables on five blocks, round hoods on the eaves of three others (red on the bent one), chimneys, solar panels, balconies, paths, bays and the parking deck.
+  The tiles are lighter in the photo, which is taken in full sun.
+- **A guess:** cream plaster (the photo shows only the edge of the walls), doors, plinths, heights of sheds, which play things stand where. When they were built and by whom was not found.
+- **Simpler than it is:** the north-western end of the block at -4130,5790 is a gable; here it is a hip.
+- **The ground of the game** is 2 to 6 m lower than the survey's in the yards (-4180,5761: 30 for 36 m; -4286,5837: 31 for 36) and 2 to 5 m higher at -4117,5879 (38 for 34) and -4096,5918 (37 for 32). So the floors are set by hand (`floor`, `exact`). The street over the hill, -4138,5690 to -4003,5825, is only a strip of asphalt here: it is missing among the streets.
+
+## The car dealer and the halls by the motorway, x -4160 to -3955, z 5465 to 5720 (T70, 25 December)
+List `pipeline/grimmered-dealer.json`, looks `src/buildings/districts/grimmered-dealer.js`, ground `pipeline/grimmered_flats_ground.py` and `src/yards/far-yards-dealer.js`.
+
+- **Measured:** outlines and eaves (5.4 m the dealer, 8.8 m the black hall, 9.4 to 9.6 m the two with glass roofs, 7.1 m the southern hall). Two outlines are cut where the photo shows another roof: one covers the black hall, the low part north of it and both halls with glass roofs; the southern hall has a sunk strip before its last part, whose 4 m are a guess.
+- **Seen in the aerial photo of 2025:** colours of the roofs, the two pyramids of glass, asphalt, bays, how full each row is, skips, containers and the hedge between the car parks.
+- **A guess:** all walls, windows and gates, how steep the roofs are, that the dealer has no large panes. No name of a firm is used.
+- **Left out:** the skylights across the ridge of the black hall, the ramp in the south-east, flagpoles, fences.
+
 ## Three villas that were wrong
 -3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a dark roof with a lower, flat part at the back; -3633,3209: orange and pink-red slopes in stepped parts.
 The first two are cut at the seams the aerial photos show (`pipeline/blocks/grimmered.py`), their heights guessed from the shadows; the third got its roof in `grimmered-roofs.js`. The walls are a guess. The preschool's court on Järnbrottsgatan is paved as in the photo (`pipeline/asphalt_yards.py`).
