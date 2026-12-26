@@ -186,6 +186,7 @@ export function* placeDoorThings(ctx) {
       // Its front to the way, and as close to it as the paving in front allows.
       const rot = Math.atan2(way.x - x, way.z - z), gap = (way.seg.width || 2) / 2 + (kerbed(way.seg) ? PAVED : 0.25) + zf + (sort === 'shed' ? 0.05 : 1.2), move = way.dist - gap;
       if (sort === 'shed' || move < 0) { x += Math.sin(rot) * move; z += Math.cos(rot) * move; }
+      if (ctx.terraceAt?.(x, z)) continue; // a parking deck
       if ([0, 1, 2, 3, 4, 5, 6, 7].some((q) => ctx.blockedAt(x + off * Math.cos(q * 0.785), z + off * Math.sin(q * 0.785))) || !fits(x, z, rot, w, zb, zf, uneven, sort === 'shed' ? 1 : 0.6)) continue;
       const it = add(sort, x, z, rot, sort === 'shed' ? 2.6 : 1.5);
       spread[sort].insert(it, x, z, x, z);
