@@ -369,6 +369,15 @@ function paveW(p, ex, ez) {
   return measured ? measured / 10 - KERB_W : PAVE_W;
 }
 
+const RAISED = 0.1; // m that the deck of a bridge over water has to lie above the bank to end the paving of the street beside it
+/** The piece of that deck at x,z, else null. Not one high above: the paving passes below. */
+function bridgeOver(ctx, x, z) {
+  const on = ctx.bridges?.deckUnder(x, z);
+  return on && !on.piece.d.land && on.y - ctx.groundAt(x, z) > RAISED && streetY(ctx, x, z) === on.y ? on.piece : null;
+}
+/** Height below the paving. It stays on the ground beside a ramp, up to its wall, and doesn't climb it. */
+const paveY = (ctx, x, z) => (bridgeOver(ctx, x, z) ? ctx.groundAt(x, z) : streetY(ctx, x, z));
+
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
@@ -378,6 +387,9 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const pit = (d) => { const q = ctx.trenches?.at(qx(d), qz(d), false, null, 0.3); return !!q?.run.path && q.base - q.y > 0.3; };
   if (pit(near)) return NONE;
   if (pit(mid) || pit(far)) return KERB_ONLY;
+  // A bridge that leaves at an angle begins beside the street already: its own deck is the surface there.
+  if (bridgeOver(ctx, qx(near), qz(near))) return NONE;
+  if ([mid, far].some((d) => { const q = bridgeOver(ctx, qx(d), qz(d)); return q && (q.a.wet || q.b.wet); })) return KERB_ONLY; // water below
   // Across the mouth of a pedestrian street: no kerb, and two such streets share the paving where they cross.
   const walk = streets.walkAt(qx(near), qz(near), p);
   if (walk && p.setts) return NONE;
@@ -592,7 +604,7 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   function emitRun(t0, t1, st) {
     const A = frame(t0), B = frame(t1), va = (p.from + t0 * p.len) / PAVE.size, vb = (p.from + t1 * p.len) / PAVE.size;
     const { ky, py, width, from, fall, top } = profile(p, st, A[2], A[3]), hw = p.hw, back = hw + KERB_W, edge = back + width;
-    const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, streetY(ctx, x, z) + y, z]; };
+    const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, paveY(ctx, x, z) + y, z]; };
     const nx = -p.uz * side, nz = p.ux * side; // away from the road
     const strip = (d0, y0, d1, y1, nrm, c, u0, u1) =>
       quad(out, pt(A, d0, y0), pt(B, d0, y0), pt(B, d1, y1), pt(A, d1, y1), nrm, c, [u0, va, u0, vb, u1, vb, u1, va].map((q, i) => (i % 2 ? q : q / PAVE.size)));
@@ -674,7 +686,7 @@ function bend(ctx, streets, crossings, p, x, z, out) {
     const w = from + gap * k, hw = mix(a.hw, b.hw, k), width = mix(a.width, b.width, k), py = mix(a.py, b.py, k), low = mix(a.open ? Math.min(a.py, OPEN_Y) : a.py, b.open ? Math.min(b.py, OPEN_Y) : b.py, k);
     return { ex: Math.cos(w), ez: Math.sin(w), hw, width, ky: mix(a.ky, b.ky, k), top: (d) => mix(py, low, Math.min(1, Math.max(0, (d - 0.4) / Math.max(0.1, width - 0.4)))) };
   };
-  const pt = (c, d, y) => { const px = x + c.ex * d, pz = z + c.ez * d; return [px, streetY(ctx, px, pz) + y, pz]; };
+  const pt = (c, d, y) => { const px = x + c.ex * d, pz = z + c.ez * d; return [px, paveY(ctx, px, pz) + y, pz]; };
   for (let i = 0; i < steps; i++) {
     const A = cut(i / steps), B = cut((i + 1) / steps), backA = A.hw + KERB_W, backB = B.hw + KERB_W, wide = Math.max(A.width, B.width);
     const long = (gap / steps) * (A.hw + wide / 2), va = 0, vb = long / size, outwards = [A.ex + B.ex, 0, A.ez + B.ez], inwards = [-outwards[0], 0, -outwards[2]], up = [0, 1, 0];

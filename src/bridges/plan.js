@@ -52,6 +52,38 @@ function runsAlong({ xz, hw }, o) {
   return near(xz[0], xz[1]) && near(xz[n - 2], xz[n - 1]) && near((xz[0] + xz[n - 2]) / 2, (xz[1] + xz[n - 1]) / 2);
 }
 
+/**
+ * The gap between the foot or cycle path of a canal bridge and the street beside it that has not reached its own bridge yet: on a skew bank
+ * one of the two begins metres later. Closed like the gap between two decks.
+ */
+function besideStreets(decks, segments, owned, ground) {
+  const alone = []; // [piece, side, name of its gap there]
+  for (const d of decks) if (!d.land && !d.major && d.profile === CANAL && (PATHS.has(d.s.c) || d.s.c === 'cycleway')) for (const [side, key] of [[1, 'gapL'], [-1, 'gapR']]) {
+    // Only where a street goes over with it, not one that passes the end of a footbridge.
+    if (d.pts.some(({ piece: q }) => q && q[key] !== null)) for (const { piece: q } of d.pts) if (q?.[key] === null) alone.push([q, side, key]);
+  }
+  const grid = new Grid(20), mid = ({ a, b }) => [(a.x + b.x) / 2, (a.z + b.z) / 2, (a.y + b.y) / 2];
+  for (const e of alone) { const [x, z] = mid(e[0]); grid.insert(e, x - 25, z - 25, x + 25, z + 25); }
+  for (const s of segments) {
+    if (s.t !== 'road' || s.tu || s.br || s.lv < 0 || owned.has(s) || PATHS.has(s.c) || s.c === 'cycleway') continue;
+    const xz = flatToXZArray(s.p), half = widthOf(s) / 2;
+    for (let i = 0; i < xz.length - 2; i += 2) {
+      const [ax, az, bx, bz] = xz.subarray(i, i + 4), l = Math.hypot(bx - ax, bz - az), seen = new Set();
+      for (let t = 0; t <= l; t += 10) for (const e of grid.at(ax + ((bx - ax) * t) / l, az + ((bz - az) * t) / l)) {
+        const [q, side, key] = e;
+        if (q[key] !== null || seen.has(e)) continue;
+        seen.add(e);
+        const { a, b, d } = q, [x, z, y] = mid(q);
+        if (Math.abs((b.x - a.x) * (bx - ax) + (b.z - a.z) * (bz - az)) < 0.9 * l * Math.hypot(b.x - a.x, b.z - a.z)) continue; // crosses the end of the bridge
+        for (let g = 0.5; g <= 4.5; g += 0.5) {
+          const px = x + a.nx * (d.hw + g) * side, pz = z + a.nz * (d.hw + g) * side;
+          if (distSqToSegment(px, pz, ax, az, bx, bz) < half * half) { if (Math.abs(ground(px, pz) - y) < 0.8) q[key] = g; break; }
+        }
+      }
+    }
+  }
+}
+
 function plan({ segments, shore, ground }) {
   // ---------- Which segments cross water?
   const { inWater } = shore, decks = [], owned = new Set(), railCuts = cutRailBridges(segments, inWater), viaducts = findViaducts(segments);
@@ -165,6 +197,7 @@ function plan({ segments, shore, ground }) {
       q[side > 0 ? 'gapL' : 'gapR'] = gap;
     }
   }
+  besideStreets(decks, segments, owned, ground);
   openPassages(grid, segments, owned, ground);
   chooseFeet(decks.filter((d) => d.land), land.free);
   return { decks, cuts: [...railCuts, ...longer, ...land.cuts, ...layFlat(segments, owned)] };

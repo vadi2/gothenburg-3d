@@ -807,10 +807,10 @@ const EDGE_IN = 0.4; // m that an edge line runs into the roadway of another ram
 const APRON = 1.6; // m of asphalt under the joint between a ramp and a street
 const LEVEL = 0.5; // m: a ramp lower than this is still part of the street beside it
 
-/** Does the asphalt of a street on the ground cover (x, z)? Knows only the surroundings of low ramps and of the ends of river bridges. */
+/** Does the asphalt of a street on the ground cover (x, z)? Knows only the surroundings of low ramps and paths, and of the ends of river bridges. */
 function streetsBeside(segments, owned, decks) {
   const near = new Set(), grid = new Grid(20), cell = (x, z) => Math.floor(x / 20) * 10007 + Math.floor(z / 20);
-  for (const d of decks) if ((d.land || d.major) && !d.rail) for (const p of d.pts) if (p.h < LEVEL || (d.major && !p.wet && p.h < 3)) for (const u of [-15, 0, 15]) for (const v of [-15, 0, 15]) near.add(cell(p.x + u, p.z + v));
+  for (const d of decks) if ((d.land || d.major || PATHS.has(d.s.c) || d.s.c === 'cycleway') && !d.rail) for (const p of d.pts) if (p.h < LEVEL || (d.major && !p.wet && p.h < 3)) for (const u of [-15, 0, 15]) for (const v of [-15, 0, 15]) near.add(cell(p.x + u, p.z + v));
   for (const s of segments) {
     if (s.t !== 'road' || s.tu || s.br || s.lv < 0 || owned.has(s) || PATHS.has(s.c)) continue;
     const { p } = s;
@@ -1065,7 +1065,18 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       return !!n && !n.d.land && (!n.d.rail || (n.d.s.c === 'tram' && gap <= 1.5)) && !PATHS.has(n.d.s.c); // close to a tram as well: it mostly runs in the carriageway
     };
     const kerbL = kerbAt(1, q.gapL, q.l), kerbR = kerbAt(-1, q.gapR, q.r);
-    for (const [k, side] of [[kerbL, 1], [kerbR, -1]]) if (k) {
+    // The street beside it that has not reached its own bridge yet (besideStreets in bridges/plan.js): asphalt at its height, up to the same kerb.
+    const streetAt = (side, gap, w) => !(gap === null || d.land || major || rail || pier) && inStreet((a.x + b.x) / 2 + a.nx * side * w, (a.z + b.z) / 2 + a.nz * side * w);
+    const streetL = streetAt(1, q.gapL, q.l), streetR = streetAt(-1, q.gapR, q.r);
+    for (const [k, side, w] of [[streetL, 1, q.l], [streetR, -1, q.r]]) if (k) {
+      const [p, t] = [a, b].map((c) => {
+        const high = Math.max(...[hw, (hw + w) / 2, w].map((o) => ground(c.x + c.nx * side * o, c.z + c.nz * side * o))), on = deckAt(c.x + c.nx * side * w, c.z + c.nz * side * w, c.y, d);
+        return { ...c, y: Math.max(high, on && on.y - c.y < 0.1 ? on.y - 0.05 : 0) + 0.04, tilt: 0 };
+      });
+      structure.wall(a, b, side * hw, -LEVEL - 0.3, 0, 'granite');
+      structure.strip(p, t, Math.max(side * hw, side * w), Math.min(side * hw, side * w), 0, 'asphalt');
+    }
+    for (const [k, side] of [[kerbL && !streetL, 1], [kerbR && !streetR, -1]]) if (k) {
       structure.wall(a, b, side * hw, -0.5, 0, 'granite');
       const w = side > 0 ? q.l : -q.r; // a wedge stays open where the two run apart: this lies below it
       structure.strip(a, b, Math.max(w, side * hw), Math.min(w, side * hw), -0.3, 'asphalt');
@@ -1097,7 +1108,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       const [r0, l0, r1, l1] = within(f, ...reach(q, hw, 0));
       if (l0 > r0 || l1 > r1) structure.slant(p, e, l0, r0, l1, r1, top, colour);
     } else {
-      const l = kerbL || footL || stepL ? hw : q.l, r = kerbR || footR || stepR ? hw : q.r, c = rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour;
+      const l = kerbL || streetL || footL || stepL ? hw : q.l, r = kerbR || streetR || footR || stepR ? hw : q.r, c = rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour;
       if (!major || (q.gapL === null && q.gapR === null)) structure.strip(a, b, l, -r, top, c);
       else {
         structure.strip(a, b, hw, -hw, top, c);
