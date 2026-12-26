@@ -1,4 +1,4 @@
-"""Small lawns between house and pavement in the inner city, and a square of slabs, where inner_yards.py finds only scraps (T42), and one yard in Brämaregården (T43).
+"""Small lawns between house and pavement in the inner city, a square of slabs, and lawns, beds and paving in yards, where inner_yards.py finds only scraps (T42), and one yard in Brämaregården (T43).
 Outlines read off the city's aerial photo of 2025 (Göteborgs Stad, CC0).
 
 Usage: python3 -I pipeline/front_lawns.py [DATA_DIR]   (default: public/data)
@@ -69,6 +69,28 @@ AREAS = [
     ("garden", [(-887.1, 1433.3), (-883.2, 1432.3), (-882.7, 1434.8), (-886.7, 1435.4)]),
     ("garden", [(-885.4, 1442.7), (-880.8, 1441.5), (-879.2, 1451.7), (-883.3, 1453.3)]),
     ("garden", [(-880.2, 1460.4), (-877.5, 1459.8), (-875.4, 1475.8), (-878.8, 1476.5)]),
+    # Three yards off the same photo, its shade brightened (T42). The planted end of the long one at (499, 946) in Vasastaden: two lawns with slabs round them
+    ("garden", [(479.2, 923), (483.4, 919.7), (486.4, 922.1), (482.6, 926.2)]),
+    ("garden", [(487, 925.1), (488.3, 924.3), (492.4, 930.3), (491.6, 932.9), (489.8, 934), (487.9, 932.9), (488.3, 930.7)]),
+    ("plaza", [(484.8, 919.2), (487.3, 917.2), (490, 918.3), (491.4, 922.3), (497.2, 928.6), (498.4, 929.2), (490.2, 935.6), (489.9, 934.3), (491.9, 933.1), (492.7, 930.3), (488.4, 924), (486.7, 925), (488, 930.7), (487.4, 933.2), (489.7, 934.3), (490, 935.7), (485.8, 935.5), (482.6, 933.2), (482.4, 930.9), (477.9, 926.5), (479, 923.3), (482.6, 926.5), (486.7, 922.1)]),
+    # The terraces at (29, 1293) in Annedal: the garden at the bottom with three places of slabs, and above it the paved way between beds
+    ("garden", [(4, 1287.2), (18.8, 1285), (19.8, 1287.5), (23.5, 1288.8), (27.1, 1287), (27.1, 1290.5), (22, 1290.6), (18.2, 1293), (17.8, 1294.2), (4.9, 1296.6)]),
+    ("flowerbed", [(27.4, 1284), (31.7, 1283.2), (31.7, 1288.2), (34.3, 1290.3), (28.2, 1292.5), (27.4, 1291)]),
+    ("plaza", [(19.2, 1285), (26.9, 1284), (26.9, 1286.7), (23.5, 1288.4), (20.1, 1287.2)]),
+    ("plaza", [(32, 1283), (37.9, 1282), (39.2, 1288.6), (34.5, 1290), (32, 1288)]),
+    ("plaza", [(18.5, 1293.1), (22, 1290.9), (27.1, 1290.8), (27.9, 1292.6), (18.1, 1294.2)]),
+    ("flowerbed", [(3.6, 1285), (4.6, 1283), (8, 1280.8), (10.4, 1280.4), (11.5, 1282.8), (20.4, 1281.5), (20.5, 1282.2)]),
+    ("flowerbed", [(29, 1277.3), (34.3, 1276), (34.5, 1278), (29.5, 1280)]),
+    ("flowerbed", [(36, 1276), (44, 1275), (44.5, 1277.5), (40, 1278.5), (41.2, 1285), (39.7, 1284.8), (38.7, 1279.2), (36, 1278.3)]),
+    ("flowerbed", [(47, 1275.5), (50, 1275), (53.5, 1279), (53.5, 1282.5), (51.5, 1283), (48.5, 1279.5)]),
+    ("flowerbed", [(8.5, 1275.6), (17.5, 1272.3), (20.3, 1272), (25.5, 1271.5), (25, 1273), (9, 1275.9)]),
+    ("flowerbed", [(-2, 1275.4), (5.8, 1274.4), (5.5, 1276.2), (-0.5, 1277.9), (-2, 1278)]),
+    ("flowerbed", [(30, 1270.8), (45, 1267.7), (45, 1269.9), (36, 1271.9), (30, 1272.7)]),
+    ("flowerbed", [(47.5, 1268), (51.5, 1266.5), (51, 1269), (48, 1269.5)]),
+    ("plaza", [(-2.5, 1279), (9, 1276.2), (25, 1273.4), (36, 1272.2), (46, 1270.2), (51, 1269.5), (53.5, 1271), (57.5, 1278), (54.5, 1280), (53.4, 1278), (50.2, 1274.7), (46.8, 1275.2), (44.3, 1274.7), (36, 1275.7), (28.7, 1277), (29, 1280.1), (20.5, 1281), (20, 1275.9), (10.4, 1277.9), (10.6, 1280), (8, 1280.4), (4.2, 1282.7), (3, 1285.2), (2.9, 1290), (-2.5, 1290)]),
+    # The yard at (889, 893) off Avenyn, under its long wall: a lawn and, beside it, old paving
+    ("garden", [(878, 875.3), (886.3, 868.8), (893.8, 876), (890.3, 878.5), (889.5, 888), (888, 887.5), (881, 881)]),
+    ("plaza", [(890.6, 883), (897, 879), (906, 891.5), (900.5, 896), (899, 896), (890.5, 886)]),
 ]
 WALL, PATH, STREET = 0.5, 1.2, 3.2  # m kept clear of a wall, and from the middle of a path and of a street
 LEAST = 5  # m2
@@ -99,7 +121,7 @@ def main(data):
         new += [{"r": [dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors)], "c": kind, "new": 1} for p in parts]
 
     def stays(item):
-        if item.get("yard") not in (1, 2, 3) and not (item.get("new") and item["c"] in ("garden", "grass", "plaza", "court")):
+        if item.get("yard") not in (1, 2, 3) and not (item.get("new") and item["c"] in ("garden", "flowerbed", "grass", "plaza", "court")):
             return True
         g = shape(item["r"])
         return g.intersection(all_of_it).area < 0.4 * g.area

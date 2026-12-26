@@ -109,3 +109,8 @@ The bridge lies about 11 degrees north of east on the photo; in the game 8, wher
 Tracks lead from the pit to the wall of the roundhouse, so none of them ends at a buffer stop. Eleven of them are on the map, and two more tracks lead away from the pit; the photo shows a few more in the south, half under asphalt, which the game does not have.
 **A guess:** girders, pivot and wheels under the bridge, the railings, the look of the hut, and the gates (4.3 m high, 3.5 m wide, 2.9 m where two tracks lie close).
 **Left out:** a small sunken landing in the wall in the north-west (3076,-2027), and the engines and vans that stand in the yard on the photo.
+
+## The coaches on the sidings at Marieholm
+[The city's aerial photo of 2025, straightened along each track; T10, 26 December.] West of the main line, x 2170 to 2240, z -3440 to -2880, about 110 old coaches, vans and wagons stand on nine sidings, many coupled close, with a steam engine by the level crossing
+at z -3045 and a shed about 5.5 m wide and 149 m long over the westernmost track, its roof two thirds rust and one third pale sheet. Most coaches measure 22 to 23 m, most vans 7 to 14 m, all about 3 m wide. Where each begins and ends and the colour of its roof
+are in `src/features/trams/yard-wagons-list.js`. The ground is grey stone, reddish gravel west of the shed. **A guess:** the colours and windows of their sides, the type of the engine, what lies in the open wagons, and the shed's walls and doors.

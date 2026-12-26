@@ -1,7 +1,7 @@
 // Keyboard test: plain keys belong to the game, browser shortcuts stay with the browser. Build first.
 // Usage: node tests/keyboard.mjs
 // Runs in Chromium and checks preventDefault, which is what keeps Firefox's type-to-find bar closed.
-// run-all: 15 s
+// run-all: 55 s
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { gameReady } from './lib/frames.mjs';

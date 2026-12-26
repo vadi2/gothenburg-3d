@@ -1,6 +1,6 @@
 // Cinematic: streets mirror the houses while it rains, and cost nothing extra when it does not.
 // Build first (npm run build). Usage: node tests/wet-streets.mjs [outDir]
-// run-all: 88 s, 2.1 GB
+// run-all: 165 s, 2.1 GB
 import { drawing, hurry, screenshot, startUndrawn } from './lib/frames.mjs';
 import { check, finish, open, out, page } from './lib/quality-page.mjs';
 
