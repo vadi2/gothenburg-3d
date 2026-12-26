@@ -97,6 +97,11 @@ for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
   }
   check('no piece of a city street is more than 1 m up on a ramp for longer than 150 m', n > 50 && most <= 150, `${most.toFixed(0)} m, ${where}; ${n} ramps`);
 }
+{ // Egnahemsvägen: up on its bridge over Guldhedsgatan, and on the ground with its pavement where it runs down the hill after that.
+  const up = (x, z) => { const y = decks.flatMap((d) => d.pts).filter((p) => Math.hypot(p.x - x, p.z - z) < 6).map((p) => p.y - heightAt(p.x, p.z)); return Math.max(0, ...y); };
+  const bridge = up(207.5, 1922), hill = Math.max(...[[204, 1855], [198, 1870], [201, 1823], [195, 1825]].map(([x, z]) => up(x, z)));
+  check('Egnahemsvägen leaves its bridge for the ground, not for a deck beside the houses', bridge > 5 && hill < 0.6, `bridge ${bridge.toFixed(1)} m, down the hill at most ${hill.toFixed(1)} m`);
+}
 { // Traffic goes from one street to the next where both have an end.
   // A bridge that is cut into parts hands an end on to the last of them; a joint may move, if both streets go with it.
   const now = countEnds();
