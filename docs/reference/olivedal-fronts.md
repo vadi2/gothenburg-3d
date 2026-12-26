@@ -11,19 +11,19 @@ about 5 m too high (a). No balcony on any of them, no gable on Prinsgatan. The c
 
 ## The block
 - **East half, 1907 and 1908: four to six floors of brick with patterns (w); Nordhemsgatan 31 to 35 and Prinsgatan 3 to 7 in light yellow brick** (w), `#e3d4b8` in full sun (aerial). **West half, 1984: brick again** (a), red roofs, white fronts with rows of balconies to the yard.
-- The five fronts along Nordhemsgatan, west side, from north to south. Their widths add up to the 97 m of the block:
+- The four fronts along Nordhemsgatan, west side, from north to south. Their widths add up to 96 m, the block is 97 m (m):
 
 | House | Place | Width | Floors | Front (thesis) | Roof (aerial 2025) |
 |---|---|---|---|---|---|
 | Nordhemsgatan 29, corner Plantagegatan | -1003,1118 | 30 m | 6 + attic | corner cut off, dormers, balconies | plum-grey sheet `#897b7e` |
 | 31 | -999,1142 | 18 m | 4.5 + attic | dormers, balconies; low, **half-round dormers and windows with small panes** (w) | brown-grey, with skylights |
-| 33 | -996,1160 | 18 m | 4.5 + attic | the same | dark grey `#4b5a65` |
+| 33 | -996,1160 | 18 m | 4.5 + attic | dormers (shape not known), balconies | dark grey `#4b5a65` |
 | 35, corner Prinsgatan | -985,1185 | 30 m | 6 + attic | corner tower, dormers, balconies | **pale green copper** `#b5cfc5` |
 
-- **The corner tower, -983,1199** (seen from the east, photo in the programme): round, about 5 m wide (a), as high as the house. **A balcony with a dark railing goes round it on each of five floors.** Over the top one a round floor with small windows and a frieze of little arches, then a
+- **The corner tower, -983,1199** (seen from the east, photo in the programme): round, about 5 m wide (a), as high as the house. **A balcony with a dark railing goes round it on at least four floors** (four can be seen, a fifth is (a)). Over the top one a round floor with small windows and a frieze of little arches, then a
   steep cap with **pointed dormers**, then a small open lantern with a tip. Pale green like the roof.
 - **Prinsgatan 3 to 7**, from the tower to -1040,1190: one long yellow front under the same green roof, with **two curved gables** in the roof (-1033,1187 and -1004,1194) and four stacks of iron balconies (at x -1038, -1028, -1014 and -995); two rows of small round dormers between. The door of no. 3 has a frame of limestone (w).
-- **A drawing for a house 17.5 m wide** from the city's archive, printed in the thesis, fits no. 31 or 33 (a): brick; a half-cellar with small windows, four floors, **two stacks of three wide iron balconies** in the middle, windows in pairs under flat arches, a double door between, right of the middle; a steep sheet roof with
+- **A drawing of an unnamed house** from the city's archive, printed in the thesis without a scale, is probably no. 31, because of its half-round dormers and four floors over a half-cellar (a): brick; a half-cellar with small windows, four floors, **two stacks of three wide iron balconies** in the middle, windows in pairs under flat arches, a double door between, right of the middle; a steep sheet roof with
   **three half-round dormers** and four broad chimneys; the street falls 1 m along it.
 
 ## Across the street
@@ -34,7 +34,7 @@ about 5 m too high (a). No balcony on any of them, no gable on Prinsgatan. The c
 - Both streets: grey asphalt, cars parked along both kerbs in Nordhemsgatan and at an angle in Plantagegatan, kerb and pavement about 2.5 m (a), no trees.
 
 ## Windows of the old brick houses here (photos in the thesis, winter light)
-All have a **flat arch, a crossbar at two thirds, two panes below and one above, a stone or brick sill**; what changes from house to house is the pair of colours:
+Three of the five have a **flat arch, a crossbar at two thirds, two panes below and one above**; the ochre one has a half-round arch, the dark red pair is one pane wide with three above each other. Sills of stone or brick; what changes from house to house is the pair of colours:
 
 | Wall | Round the window | Frame |
 |---|---|---|
