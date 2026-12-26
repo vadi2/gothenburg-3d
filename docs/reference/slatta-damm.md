@@ -142,6 +142,17 @@ x -3250 to -2000, z -3565 to -3200: 191 houses in place of boxes (`pipeline/beyo
 - **Left out, though the maps have them:** a lawn on a high wall at -3207,-3429, terraces and glass over them at -3239,-3319, -3074,-3274, -2941,-3299 and -2976,-3348, a covered pool at -3030,-3530 and a stack of wood at -3192,-3202.
 - **Guessed:** all walls, doors and windows.
 
+## The villas in Tuve north of the height grid
+x -3250 to -2500, z -4004 to -3565: 356 houses in place of boxes, in `public/data/far-houses.json` (`python3 -I pipeline/far_houses.py data-raw public/data tuve`), looks in `src/buildings/districts/tuve-north.js`, and that no box stands there in `src/yards/far/tuve-north.js`.
+
+- **Outlines** as for the villas south of there. **The low houses in the east** (x -2920 to -2640, z -4000 to -3880) are joined by garages, and the city's survey has one roof for two or three of them. There each house is the rectangle of
+  Overture Maps, which has the true size, moved by up to 2.6 m to where it fits the survey (`chain()`), or the survey's own rectangle where it has one; what is left of the survey's roof is garages and covered places.
+- **Heights:** 352 measured; a garage or shed on the slope that comes out lower than 1.8 m gets 1.8 m. Two garages (-2897,-3922 and -3155,-3902) and two sheds (-2818,-3855 and -2665,-3824) are in the photo and on the map, but the survey has no roof there or one under 1 m: the garages get 2.8 m, the sheds 2.6 m.
+- **Roofs:** read one by one off the aerial photo of 2025. The nine low houses south of the street in the east have one slope, 0.9 m over 8 m in the survey, down to the garden. How steep the others are is a guess.
+- **Left out:** a deck at -3187,-3915 and a patio at -2938,-3892, white roofs of patios against the houses, and what the map takes for small houses at -3043,-3956 (walls without a roof), -3073,-3849 (beds), -2976,-3893, -2981,-3827 and -2705,-3918 (nothing there).
+- **Guessed:** all walls, doors and windows. A garage has its gate towards the nearest street.
+- **Missing, Team A's:** the western half of the street between the low houses, x -2940 to -2795 at z -3985 to -3945, and the short streets north of it at x -2850, -2790 and -2745.
+
 ## The works in the east, two slabs, the pre-school and the filling station
 Off the city's aerial photo of 2025, in `src/buildings/districts/slatta-damm-works.js` and `src/yards/slatta-damm-play.js`:
 

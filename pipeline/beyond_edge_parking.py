@@ -27,7 +27,7 @@ LISTED = [box(-5005, -300, -4500, 1000)]
 BEYOND = unary_union([*STRIPS.values(), *LISTED])
 ALL = unary_union([CLIP, BEYOND.buffer(0.1)])  # a car park across the old edge is in neither part by itself
 SAME = 2.2  # m: a bay whose middle is so near one that the game has is that one
-# src/features/far-yards.js lays yards and fills bays of its own, traced by hand: its lists are read too, and come first.
+# src/features/far-yards.js lays yards and fills bays of its own, traced by hand: its lists are read too, and come first. So are those of the places with a file of their own.
 FAR = ["far-yards-plan.js", "far-yards-south.js"]
 CLEAR = 4.6  # m from the middle of one of its bays to one from here: nose to nose it is 5
 DECK = box(-2220, -4425, -2170, -4375)  # m: the deck by the hospital, which deck-cars.js fills
@@ -53,8 +53,9 @@ def middles(row):
 
 def far_yards():
     """The middles of the bays of far-yards.js, and its yards as one shape. Needs node: some rows are worked out there."""
-    files = json.dumps([(pathlib.Path(__file__).resolve().parents[1] / "src/yards" / name).as_uri() for name in FAR])
-    ask = f"const all = await Promise.all({files}.map((f) => import(f))); console.log(JSON.stringify([all.flatMap((m) => m.ROWS), all.flatMap((m) => m.YARDS)]))"
+    yards = pathlib.Path(__file__).resolve().parents[1] / "src/yards"
+    files = json.dumps([f.as_uri() for f in [*(yards / name for name in FAR), *sorted((yards / "far").glob("*.js"))]])
+    ask = f"const all = await Promise.all({files}.map((f) => import(f))); console.log(JSON.stringify([all.flatMap((m) => m.ROWS ?? []), all.flatMap((m) => m.YARDS ?? [])]))"
     rows, yards = json.loads(subprocess.run(["node", "--input-type=module", "-e", ask], capture_output=True, text=True, check=True).stdout)
     found = [p for x0, z0, x1, z1, n, *_ in rows for p in middles([x0 * 10, -z0 * 10, x1 * 10, -z1 * 10, n])]
     return STRtree(found), unary_union([Polygon(outer, holes).buffer(0) for outer, *holes in ([[(x, -z) for x, z in ring] for ring in yard] for yard in yards)])
