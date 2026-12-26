@@ -1,4 +1,4 @@
 // From Kålltorp's edge to Utby, Björkekärr's hill and the lakes (T68): every house is a real one, pipeline/far/east-edge.json has those that the older lists lack.
-// The gardens' drives and patios are in garden-paving.json, their walls, fences and hedges in plot-edges.json; east of x 4784, where those end, the hedges are in far-hedges.json.
+// The gardens' drives and patios are in garden-paving.json, their walls, fences and hedges in plot-edges.json; east of x 4784 and south of z -270, where those end, the hedges are in far-hedges.json.
 export const BUILT = [[3759, -2538, 5000, 4000]], HEDGED = BUILT;
 export const SURVEYED = ['Björkekärr, eastern part', 'Utby, south of the railway'];

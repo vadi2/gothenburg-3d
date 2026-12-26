@@ -8,7 +8,7 @@ A NEW PLACE, from start to end (RAW_DIR: the same folder every time, it keeps wh
  5. src/yards/far/<place>.js: export const BUILT = [the same boxes], HEDGED = BUILT; without it the plain boxes of the horizon stay, and the hedges that were made up. What stands across the edge and is still a box: ACROSS there; a second box for a real house: GONE. tests/far-houses.mjs names them.
     Then pipeline/far_hedges.py RAW_DIR public/data: the real hedges, from the city's survey, of all places together. Again after 4, for they stop at houses.
  6. LOOK, in the game from the air and against the photo (RAW_DIR/west), roof by roof. About one villa in four has the wrong roof: most often hips and wings taken for a plain ridge, and flat ones for gables. Put what you see into "seen":
-    [x, z of the middle, class, words], words as in src/buildings/gables.js or "flat"; classes as in classify.js (detached, terrace, apartments, garage, annexe, school, retail, ...). Then 2 to 4 again. Rows of homes: "homes", see SEEN; courts: "cut", see CUT. What the survey has and the photo no longer: "gone", [x, z] of the middle.
+    [x, z of the middle, class, words], words as in src/buildings/gables.js or "flat"; classes as in classify.js (detached, terrace, apartments, garage, annexe, school, retail, ...). Then 2 to 4 again. Rows of homes: "homes", see SEEN; courts: "cut", see CUT. What the survey has and the photo no longer: "gone", [x, z] of the middle. "sheds": true, and what is an annexe but touches no house becomes a shed, with a ridge if its roof has the colour of tiles.
     Look too for houses that float or sink (their ground: farGround in src/features/eastern-estates.js), for a school or a block taken for a villa, and for new houses that the survey does not have yet.
  7. What no source here knows: walls, windows, doors. The walls come by chance as in classify.js. A look for a block or a row: a file of your own in src/buildings/districts/ with one line in index.js. A row gets a door in all unless its look says more: homeDoors() in home-doors.js.
  8. Do not leave the houses on bare lawn: drives, paths to the doors and car parks from YARDS, PAVED, GRAVEL and ROWS in src/yards/far/<place>.js, see src/yards/far.js. Small streets are Team A's. Look at the memory as well: merged or instanced pieces, and the megabytes in the pull request.
@@ -67,6 +67,7 @@ STRIP = 2000  # m: the ground comes in squares of this size, EPSG:3007, whatever
 DRAWN = -6592, -5152, 6416, 6750  # x0, z0, x1, z1, m: as far as the game has ground, public/data/outskirts.bin
 AROUND = 150  # m round a place that is read as well
 YEAR, TILE, PER_M = 2025, 250, 8  # of the photo: m to a tile, pixels to a metre
+NEXT, TILES = 0.5, 38  # m: what stands nearer to a house is built onto it; and how much redder than blue a roof of tiles is, of 255
 LEAST, HOME, LOW = 10, 45, 1.9  # m2: smaller outlines are left out, and smaller ones than HOME are sheds and garages; m: what has lower eaves is one too
 PHOTOS = "https://opengeodata.goteborg.se/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&styles=&crs=CRS:84&format=image/jpeg"
 
@@ -231,17 +232,17 @@ class Ground:
 
 
 def places():
-    """{name: (boxes, seen, cut, year of the photo, file for the houses, what is gone)}: those of the west, and every pipeline/far/<place>.json."""
-    out = {name: (boxes, SEEN.get(name, []), CUT.get(name, []), YEAR, HERE / f"{name}.json", []) for name, boxes in AREAS.items()}
+    """{name: (boxes, seen, cut, year of the photo, file for the houses, what is gone, whether small ones apart are sheds)}: those of the west, and every pipeline/far/<place>.json."""
+    out = {name: (boxes, SEEN.get(name, []), CUT.get(name, []), YEAR, HERE / f"{name}.json", [], False) for name, boxes in AREAS.items()}
     for path in sorted(PLACES.glob("*.json")):
         if not path.stem.endswith("-houses"):
             place = json.loads(path.read_text())
-            if unknown := place.keys() - {"boxes", "seen", "cut", "gone", "year", "about"}:
+            if unknown := place.keys() - {"boxes", "seen", "cut", "gone", "sheds", "year", "about"}:
                 raise SystemExit(f"{path.name}: nobody reads {', '.join(sorted(unknown))}")
             for x0, z0, x1, z1 in place["boxes"]:
                 if not (DRAWN[0] <= x0 < x1 <= DRAWN[2] and DRAWN[1] <= z0 < z1 <= DRAWN[3]):
                     raise SystemExit(f"{path.name}: box {x0}, {z0}, {x1}, {z1} is not from north-west to south-east, or reaches past the ground of the game, {DRAWN}")
-            out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json", place.get("gone", [])
+            out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json", place.get("gone", []), place.get("sheds", False)
     return out
 
 
@@ -252,7 +253,7 @@ def main(raw, data, only=None):
     areas = [b["r"][0] for b in json.loads((data / "far-houses.json").read_text())["buildings"] if of_areas(b)]  # they are in no list
     if only and only not in everywhere:
         raise SystemExit(f"No place {only}: write pipeline/far/{only}.json first")
-    for name, (boxes, seen_here, cut_here, year, path, gone) in everywhere.items():
+    for name, (boxes, seen_here, cut_here, year, path, gone, sheds) in everywhere.items():
         if only and name != only:
             continue
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
@@ -267,6 +268,7 @@ def main(raw, data, only=None):
         rings += [r for r in areas if str(r) not in there]
         others = [np.array(r).reshape(-1, 2) / 10 for r in rings]
         taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.Point(o[0])) < 60]
+        homes_here = [t for t in taken if t.area >= HOME]
         used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], {(x, z): hand for x, z, *hand in seen_here}
         still = [tuple(m) for m in gone]
         queue, whole = [], set()  # a roof, its corners with their heights, and what is said of it by hand; the outlines that CUT has
@@ -319,15 +321,24 @@ def main(raw, data, only=None):
             tone = colour(px, seen)
             if tone:
                 b["k"] = tone
+            if sheds and c == "annexe":
+                b["c"] = "annexe" if any(q.distance(t) < NEXT for t in homes_here) else "shed"
+                b["ro"] = "pitched" if b["c"] == "shed" and tone and int(tone[1:3], 16) - int(tone[5:7], 16) > TILES else "flat"
             if w is not None:
                 b["words"] = w
             rows.append(b)
             used = shapely.union(used, q)
+            if q.area >= HOME:
+                homes_here.append(q)
         if left:
             print("by hand, but not found:", *left)
         if still:
             print("gone, but not in the survey:", *still)
         rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
+        far = data / "far-houses.json"  # what this list had and has no more goes there too: in AREAS far_houses.py would take it for one of its own
+        dropped = ({str([b["r"]]) for b in json.loads(path.read_text())} if path.exists() else set()) - {str([b["r"]]) for b in rows}
+        lines = [json.dumps(b, separators=(",", ":"), ensure_ascii=False) for b in json.loads(far.read_text())["buildings"] if str(b["r"]) not in dropped]
+        far.write_text('{"buildings":[\n' + ",\n".join(lines) + "\n]}\n", encoding="utf-8")
         path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
         print(name, len(rows), {c: sum(b["c"] == c for b in rows) for c in {b["c"] for b in rows}}, {w: sum(b.get("words") == w for b in rows) for w in ("", "V", "W", "Hip", "W Hip", "flat")})
 

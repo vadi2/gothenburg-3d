@@ -401,7 +401,7 @@ const DISTRICTS = [
   kortedala,
   tynnered,
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
-  eastEdge, // before grimmeredAnnexes, as it tells sheds from annexes
+  eastEdge, // before grimmeredAnnexes, for the roofs of its annexes
   tuveNorth, // before grimmeredAnnexes, for the shape of its annexes, and before easternEstates
   easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
   hisingenWestSheds, // as well

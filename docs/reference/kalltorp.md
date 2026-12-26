@@ -183,9 +183,9 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 - **The nursery's yard** has three sheds and an eight-sided pavilion (3583,-1418) from the photo; their heights are guesses.
 
 ## From Kålltorp to Utby (x 3759 to 5000, z -2538 to 4000)
-- **Sheds and houses that the older lists lack** (`pipeline/far/east-edge.json`, looks in `src/buildings/districts/east-edge.js`): 243, of which 215 are sheds and extensions, 15 garages, 13 cottages. Outline and colour of the roof are from the city's map and the photo of 2025; 99 roofs of the map are left out, as they are gone in that photo. What each is was told by eye. Guesses: heights of 2.2 m where nothing is measured, ridges on roofs in the colour of tiles, walls.
+- **Sheds and houses that the older lists lack** (`pipeline/far/east-edge.json`, looks in `src/buildings/districts/east-edge.js`): 243, of which 215 are sheds and extensions (an extension stands within half a metre of a house), 15 garages, 13 cottages. Outline and colour of the roof are from the city's map and the photo of 2025; 98 roofs of the map are left out, as they are gone in that photo. What each is was told by its size and its neighbours, then looked at in the photo: 69 were set by hand. Guesses: 2.2 m where the survey gives less, ridges on roofs in the colour of tiles, walls.
 - **Fräntorp's three western rows** (4483,-2245), (4449,-2232), (4411,-2213): 4, 4 and 3 homes by the chimneys in the photo, in the looks of the other 23 rows.
-- **Drives, patios, walls and fences** up to x 4784, where the measured ground ends: the shared tools `pipeline/garden_paving.py` and `plot_edges.py` with two new districts; hedges up to x 5000 (`pipeline/far_hedges.py`).
+- **Drives, patios, walls and fences** up to x 4784, where the measured ground ends, and down to z -270: new districts in the shared tools `pipeline/garden_paving.py` and `plot_edges.py`; hedges in all of it (`pipeline/far_hedges.py`).
 
 ## Still missing
 - What stands on the roofs of the new estate's neighbours by the tram line and of about 20 other houses.

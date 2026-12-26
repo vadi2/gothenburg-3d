@@ -106,8 +106,9 @@ APART = {"Nya Varvet, western Hagen and Påvelund": 1.1, "Nya Varvet, eastern pa
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
 CLEAR = {"motorway": 14, "trunk": 14, "standard_gauge": 9}  # m from the middle of the lanes or the track: no walls (CLEARED)
-EASTERN = {"Björkekärr, eastern part", "Utby, south of the railway"}  # some of their houses stand in far-houses.json
-OUTSKIRTS = EASTERN | {"Biskopsgården, west of the outlines"}  # whose streets are not in roads.json: nothing in the game moves a line off them
+EASTERN = {"Björkekärr, eastern part", "Utby, south of the railway"}
+OUTSKIRTS = EASTERN | {"Biskopsgården, west of the outlines"}  # some or all of whose streets are only in outskirts.bin: nothing in the game moves a line off those
+WITH_FAR = EASTERN | {"Torpa and Björkekärr, east of the outlines", "Gamlestaden, north of the outlines"}  # many of whose houses or sheds stand in far-houses.json
 BAY = 1.7  # m from the middle of a row of parking bays: nothing stands so far inside one
 BRIDGE, FOOTBRIDGE = 8, 3  # m, the same for every other street or track on a bridge, and for a path
 QUAY = 6  # m from the water of the river and the docks: quays have walls of their own
@@ -460,7 +461,7 @@ def main(raw="data-raw", out="public/data", *names):
     for n in names or outlines:
         whole = outlines[n]
         land = whole - NOT_HERE - shapely.union_all([g for m, g in outlines.items() if rank(m) < rank(n)])
-        blocks[n] = {"area": flat(whole.exterior), **district(raw, out, n, land, houses + (read("far-houses.json") if n == FAR or n in EASTERN else []), survey, shapely.union_all([g for m, g in outlines.items() if m != n and DISTRICTS[m] == INNER]))}
+        blocks[n] = {"area": flat(whole.exterior), **district(raw, out, n, land, houses + (read("far-houses.json") if n in WITH_FAR else []), survey, shapely.union_all([g for m, g in outlines.items() if m != n and DISTRICTS[m] == INNER]))}
         print(n + ": " + ", ".join(f"{len(rows)} {kind}" for kind, rows in blocks[n].items() if kind != "area"), flush=True)
     file.write_text("{\n" + "\n,\n".join(f'"{n}":\n' + text(b) for n, b in [*((n, blocks.get(n, {})) for n in DISTRICTS), *traced.items()]) + "\n}\n")
 

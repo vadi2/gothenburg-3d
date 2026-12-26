@@ -1,7 +1,7 @@
 """The real hedges round the homes beyond the height grid of the city, from Hagen to the sea, in Önnered and in every place of pipeline/far/, off its survey: public/data/far-hedges.json, for src/features/outskirts.js (T69).
 
 Usage: python3 -I pipeline/far_hedges.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely, tifffile)
-Source: Baskarta SHP by Göteborgs Stad, CC0, the lines of the type "Häck". plot_edges.py does the same as far as the grid reaches; beyond it the walls, fences and hedges of plot-edges.json would stand on other ground than the one that is drawn.
+Source: Baskarta SHP by Göteborgs Stad, CC0, the lines of the type "Häck". plot_edges.py does the same for its districts as far as the grid reaches, and what lies in one of those is left to it; beyond it the walls, fences and hedges of plot-edges.json would stand on other ground than the one that is drawn.
 
 Another place: the boxes of pipeline/far/<place>.json count by themselves. Add HEDGED = BUILT to src/yards/far/<place>.js, or the hedges that outskirts.bin makes up stand there as well.
 Output: {"unit": 0.5, "hedges": [[x, z, dx, dz, ...], ...]} in half metres, x east and z south, each point as its difference from the one before. Half a metre is what outskirts.js knows of any line.
