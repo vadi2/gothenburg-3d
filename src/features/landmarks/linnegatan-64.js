@@ -49,7 +49,7 @@ function wing(f, e, y, A, B) {
   f.quad(RIM, V(A[3], h - 0.25), V(B[3], h - 0.25), V(B[3], h), V(A[3], h), m); f.quad(RIM, V(A[3], h - 0.25), V(B[3], h - 0.25), V(back(B[3], 1.6), h - 0.25), V(back(A[3], 1.6), h - 0.25), down);
 }
 /** End of a wing that stands free above its neighbour: below the eaves it stops at the walls. */
-const cap = (f, n, y, A) => { const inward = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), w = inward(A[0], A[1], 0.135), z = A[3] && inward(A[3], A[2], 0.07); upright(f, BRICK, n, V(A[0], y), V(w, y), V(A[1], y + RISE[1])); upright(f, BRICK, n, V(w, y - 3), V(w, y), V(A[1], y + RISE[1]), V(A[2], y + RISE[2]), ...(z ? [V(A[3], y + RISE[3]), V(z, y + 2.6), V(z, y - 3)] : [V(A[2], y - 3)])); };
+const cap = (f, n, y, A) => { const inward = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), w = inward(A[0], A[1], 0.135), z = A[3] && inward(A[3], A[2], 0.055); upright(f, BRICK, n, V(A[0], y), V(w, y), V(A[1], y + RISE[1])); upright(f, BRICK, n, V(w, y - 3), V(w, y), V(A[1], y + RISE[1]), V(A[2], y + RISE[2]), ...(z ? [V(A[3], y + RISE[3]), V(z, y + 2.6), V(z, y - 3)] : [V(A[2], y - 3)])); };
 
 /** Brick above the eaves, `prof` = [distance, height above the eaves] along the wall from its highest side, with an edge of red sheet; the roof behind runs to `to`, given for every point.
  * `first` and `last` are the walls round the corner at its two ends, where the edges meet. */
@@ -118,6 +118,8 @@ function build(p, f, drop) {
   cap(f, [0, 1], TALL, cut(WN, WN.len, DWN)); cap(f, [0, -1], TALL, cut(WS, 0, DWS));
   const s1 = cut(S, STEP, DS), s2 = cut(S, LAST, DS), n1 = cut(N, NORTH, DN);
   wing(f, S, TALL, sw, s1); cap(f, [1, 0], TALL, s1); wing(f, S, SHORT, s1, s2);
+  // Over the yard the western wing's roof reaches a little past that step: brick under its edge, down to the lower roof.
+  { const a = L(-811.4, 1685.7), b = L(-810.6, 1685.7), c = L(-810.5, 1681.2); for (const [n, g, h] of [[[0, 1], a, b], [[1, 0], b, c]]) upright(f, BRICK, n, V(g, TALL - 3), V(g, TALL + 2.68), V(h, TALL + 2.68), V(h, TALL - 3)); }
   // The high corner begins over the street at LAST, but over the yard not before the eastern wing: its roof ends there in a point.
   { const k = blunt(S, DS, SE, E, DE), a = s2.slice(0, 3), [q, m] = [a[2], k[3]], c = L(-743.71, 1682.04); // c: on the wall under the point
     cap(f, [-1, 0], EAST, a); wing(f, S, EAST, [...a, m], k); upright(f, BRICK, [m[1] - q[1], q[0] - m[0]], V(q, EAST - 3), V(q, EAST + RISE[2]), V(m, EAST + RISE[3]), V(c, EAST + 2.6), V(c, EAST - 3)); }
