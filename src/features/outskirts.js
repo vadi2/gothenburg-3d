@@ -42,7 +42,7 @@ const BUILT = [
   [-4560, 3880, -4340, 4210], [-4480, 4240, -4330, 4640], [-4500, 4640, -4330, 4850], [-4335, 5030, -4000, 5490], [-4490, 5300, -4155, 5740], [-4310, 5690, -3990, 5990], [-4170, 5480, -4005, 5660], [-4500, 5737, -4300, 6000], [-4450, 6000, -4280, 6112], [-4480, 2850, -4176, 3130], [-4540, 3080, -4480, 3125], // west of Grimmered
   [-4766, 3130, -4500, 3683], [-4990, 3560, -4640, 3930], [-4640, 3683, -4500, 3830], [-4830, 3830, -4540, 4130], // pipeline/grimmered-villas.json and hagen-west.json
   [-4960, 2930, -4766, 3560], [-5000, 3400, -4960, 3560], [-5005, 3178, -4960, 3214], // hagen-church.json
-  [-4500, 6112, -4000, 6992], [-4280, 5995, -4000, 6112], // Tynnered, the areas frolunda and frolunda-north of far_houses.py
+  [-4500, 6112, -4000, 6752], [-4280, 5995, -4000, 6112], // Tynnered, the areas frolunda and frolunda-north of far_houses.py
   [-4322, 1175, -3970, 1720], [-4250, 1060, -3970, 1175], // Rya, pipeline/rya.json and rya-harbour.js
   [-4745, 985, -4322, 1270], [-4322, 985, -4225, 1175], // its sewage works and the workshops beside them, rya-sewage.json and .js
   [-4800, 1270, -4322, 1860], // its power station, rya-works.json and .js

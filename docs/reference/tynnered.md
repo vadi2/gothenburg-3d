@@ -1,6 +1,6 @@
 # Tynnered: Smyckegatan, Turkosgatan, Grevegårdsvägen, Juvelgatan (T70)
 
-x -4500 to -4000, z 6000 to 6990. Houses: `public/data/far-houses.json`, areas `frolunda` and `frolunda-north` of `pipeline/far_houses.py`; how they look: `src/buildings/districts/tynnered.js`.
+x -4500 to -4000, z 6000 to 6750. Houses: `public/data/far-houses.json`, areas `frolunda` and `frolunda-north` of `pipeline/far_houses.py`; how they look: `src/buildings/districts/tynnered.js`.
 Outlines come from Overture Maps, eaves from the city's base map, roofs and what stands in the yards from its aerial photos of 2023 and 2025 (CC0).
 
 ## What the sources say
@@ -17,7 +17,12 @@ Outlines come from Overture Maps, eaves from the city's base map, roofs and what
 
 ## What is a guess
 
-- The walls of the five new houses at Björkhöjdsgatan, of the two towers at Opaltorget and of the long high house at (-4003, 6812): no photo of them from the ground was found.
-- The colour of each villa's walls; the walls of the row houses round small patios at (-4430, 6800), of the preschools and of both shops.
+- The walls of the five new houses at Björkhöjdsgatan: no photo of them from the ground was found.
+- The colour of each villa's walls; the walls of the preschool and of both shops; doors and windows of the row houses.
 - How often a balcony comes along a slab, and which way those at (-4137, 6049) and (-4115, 6087) face.
 - Heights without a survey behind them: the villa at (-4211, 6155), 3 m, and the parking deck at (-4228, 6482), as high as the other one.
+
+## South of z 6752
+
+There the ground of the game ends (`outskirts.bin`), and houses would hang in the air. Beyond it stand two more yards of Grevegårdsvägen, the row houses round patios, Smaragdgatan and Opaltorget with its new towers. If the ground is ever made longer, move the
+southern edge of `AREAS["frolunda"]` to -6990 and run it again: outlines and heights were looked at against the photo already.
