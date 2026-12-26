@@ -68,6 +68,8 @@ def main(raw, data, *places):
         green = hedges(place)
         pieces = [(kind, q) for kind, p in pieces for q in clear(p, green)]
         street, colour, spots = asked.get("street", STREET), asked.get("slabs", SLABS), shapely.MultiPoint([(x, -z) for x, z in asked.get("asphalt", [])])
+        if lost := [(x, -y) for x, y in shapely.get_coordinates(spots).tolist() if not any(p.intersects(shapely.Point(x, y)) for _, p in pieces)]:
+            print(f'{place}: no piece at these spots of "asphalt": {lost}')
         black = [kind == 0 or p.area > street or p.intersects(spots) for kind, p in pieces]
         asphalt, slabs = [p for (_, p), b in zip(pieces, black) if b], [p for (_, p), b in zip(pieces, black) if not b]
         lists = {"YARDS": [[ring(c) for c in (p.exterior, *p.interiors)] for p in asphalt], "PAVED": [[colour, ring(q.exterior)] for p in slabs for q in whole(p)]}
