@@ -3,7 +3,7 @@
 // those that nobody rides to. As dense as a wood by the map.
 import { Grid } from '../../core/spatial.js';
 import { TRUNK } from '../posts.js';
-import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP } from './close-up.js';
+import { BIRCH, BIRCHES, LINDEN, TOP } from './close-up.js';
 import { REACH } from './by-walls.js';
 
 const SQUARE = 60;        // m, a tenth of a cell of outskirts.js
@@ -15,10 +15,10 @@ const AROUND = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [HOLD * Math.cos(
 /** Always the same number, 0..1, for a place: a wood looks the same however one gets to it. */
 const lot = (x, z, n) => { const v = Math.sin(x * 12.9898 + z * 78.233 + n * 37.719) * 43758.5453; return v - Math.floor(v); };
 
-/** What stands at x, z in woods that nobody has mapped tree by tree. across: how much room it has, m. */
-function treeAt(x, z, spruce, tall, across, widest, ground) {
-  const sp = spruce ? SPRUCE : lot(x, z, 1) < BIRCHES ? BIRCH : LINDEN, s = tall / TOP[sp];
-  return { x, z, sp, s, sunk: 0, a: lot(x, z, 2) * Math.PI * 2, tint: lot(x, z, 3), wide: Math.max(spruce ? 1 : 0.9, Math.min(widest, across / (2 * REACH[sp] * s))), ground };
+/** What stands at x, z in woods that nobody has mapped tree by tree. The evergreens are pines, as in the woods on the map. across: how much room it has, m; widest: in parts of its natural width. */
+function treeAt(x, z, evergreen, tall, across, widest, ground) {
+  const luck = lot(x, z, 1), sp = !evergreen && luck < BIRCHES ? BIRCH : LINDEN, s = tall / TOP[sp];
+  return { x, z, sp, s, sunk: 0, a: lot(x, z, 2) * Math.PI * 2, tint: lot(x, z, 3), pine: evergreen, wide: Math.max(evergreen ? 0.62 + luck * 0.2 : 0.9, Math.min(widest, across / (2 * REACH[sp] * s))), ground };
 }
 
 /**
@@ -38,7 +38,7 @@ export function plantOnApproach(ctx, woods, { step, close, free, groundAt }) {
       const { mesh: old, items, spruce } = cell, { array } = old.instanceMatrix, list = [];
       items.forEach(([, , across, tall], i) => { // where the mesh has it, which rounds: plant() goes by that, and has to get the same kind of tree
         const x = array[i * 16 + 12], z = array[i * 16 + 14];
-        if (array[i * 16 + 5]) list.push(treeAt(x, z, spruce, tall, across, spruce ? 1.35 : 1.2, groundAt(x, z)));
+        if (array[i * 16 + 5]) list.push(treeAt(x, z, spruce, tall, across, spruce ? 1 : 1.2, groundAt(x, z)));
       });
       if (!list.length) continue; // all real by now
       const mesh = cell.mesh = ctx.farTrees(list); // changes their order
@@ -69,9 +69,9 @@ export function plantOnApproach(ctx, woods, { step, close, free, groundAt }) {
     return squares;
   }
   const stands = (x, z) => free(x, z) && !solid?.(x, z, 0.8) && !AROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)) && !trunks.near(x, z, APART).some((t) => Math.hypot(t.x - x, t.z - z) < APART);
-  function tree(x, z, spruce, tall, list) {
+  function tree(x, z, spruce, tall, list) { // what is a spruce from afar is a pine close by, as in the woods on the map
     if (!stands(x, z)) return;
-    const t = treeAt(x, z, spruce, tall, close, spruce ? 1 : 1.4, groundAt(x, z));
+    const t = treeAt(x, z, spruce, tall, close, spruce ? 0 : 1.4, groundAt(x, z));
     list.push(t);
     trunks.insert(t, x, z, x, z);
   }
