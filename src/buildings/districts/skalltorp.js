@@ -59,6 +59,11 @@ const ROOFS = [
 export const PANELS = ROOFS.filter((r) => r[3]).map(([x, z, , solar]) => [x, z, solar]);
 
 const AREA = [-620, -3130, 0, -2712], HOME = 45, WEST = [-505, -3040]; // m: x0, z0, x1, z1; m2; west of this and south of it are the works of railway-works.js
+const N = [0, 1], E = [1, 0], S = [0, -1], W = [-1, 0]; // east, north
+/** Buildings of 28 to 60 m2 without a kind in the map: these are garages, each with the way to its street or drive. The others are sheds. */
+const GARAGES = {
+  '-452,-3130': E, '-455,-3055': W, '-375,-2992': W, '-280,-2987': S, '-381,-2982': W, '-378,-2973': W, '-372,-2954': W, '-312,-2934': N, '-376,-2925': N, '-321,-2900': N, '-344,-2846': N, '-465,-2812': N,
+};
 const CREAM = ['#e6d9b8', '#e3d4b4'];
 
 /** Sets the looks of the listed houses, and roofs, panels and walls of the villas. Nearly every wall that the photo shows is white or cream. */
@@ -73,7 +78,9 @@ export function settle(buildings) {
     if (roof?.[3]) b.solar = roof[3];
     if (roof?.[2]) b.gables = roof[2];
     b.rs = !roof ? 'flat' : /Hip/.test(roof[2]) ? 'hipped' : 'gabled';
-    if (Math.abs(signedArea(b.r[0])) / 100 > HOME) {
+    const area = Math.abs(signedArea(b.r[0])) / 100;
+    if (!b.c && area > 28 && area < 60) { b.lane = GARAGES[`${x},${z}`]; b.c = b.lane ? 'garage' : 'shed'; }
+    if (area > HOME) {
       const paint = (x + z) % 5 ? WHITE : CREAM;
       b.fc = paint[Math.abs(x * 3 + z) % paint.length];
     }
