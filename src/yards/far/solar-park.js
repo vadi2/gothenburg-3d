@@ -6,3 +6,6 @@ export const COURTS = [
 ];
 
 export const BLOCKS = [[5899.5, -3338.5, 14, 6, 3.2, 2, '#dfe0da']];
+
+/** The cabin was a plain box before. */
+export const GONE = [[5900.5, -3336.5, 3]];

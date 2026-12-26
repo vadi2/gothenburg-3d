@@ -6,7 +6,6 @@ import { box } from './biskopsgarden.js';
 import { PAINT, WHITE } from './grimmered.js';
 import { all, boxMiddle, nameLooks, settleHouses } from './settle.js';
 
-const STREET = [0.95, 0.31]; // the way the main street runs, 18 degrees off the axes
 const FRONT = [0.35, -0.94], BACK = [-0.35, 0.94]; // from its houses on the northern side to the street, and away from it
 const flat = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, noPlant: 1, ...more });
 const ridged = (wall, sheet, pitch, more) => ({ style: INDUSTRY, walls: [wall], roof: 'gabled', sheet, pitch, span: 60, noPlant: 1, ...more });
@@ -28,13 +27,13 @@ export const { LOOKS, named: HOUSES } = nameLooks('partilleWest', [
   [6025.4, -2987.9, flat('#a8745c', '#5c6a72', { brick: 1 })], [6028.1, -2953.9, ridged('#a8745c', '#6c7a84', 0.1, { brick: 1 })], [6016.9, -3010.3, flat('#d5d5ce', '#ced4d2')],
   [6347.6, -3017.3, ridged('#b7b2a6', '#7f8080', 0.15)], [6027, -3021, store('#8f9698', '#889090', SOUTH)], [6132.2, -2972.2, store('#a7abab', '#b4baba', SOUTH)], [6135.6, -2956.7, store('#8f9698', '#687878', WEST)],
   // The works on the main street: a blue-grey hall, the oldest one under felt, a high one, and the wing with its cooling plant
-  [6052.9, -2766, flat('#c3cacd', '#9fb0ba', { cap: '#d6dadb', works: [box(6066, -2756, STREET, 13, 9, 2, 'steel')] })], [6084.8, -2771, flat('#a4745f', '#868e92', { brick: 1 })],
-  [6113.6, -2791, ridged('#aab0b2', '#7f8a90', 0.05)], [6119.4, -2764.2, flat('#aab0b2', '#8c9496', { works: [box(6112, -2769, STREET, 9, 5, 2.4, 'steel'), box(6107, -2762, STREET, 6, 6, 1.6, 'slate')] })],
+  [6052.9, -2766, flat('#c3cacd', '#9fb0ba', { cap: '#d6dadb', works: [box(6063.5, -2756, [0.97, -0.25], 12, 9, 2, 'steel')] })], [6084.8, -2771, flat('#a4745f', '#868e92', { brick: 1 })],
+  [6113.6, -2791, ridged('#aab0b2', '#7f8a90', 0.05)], [6119.4, -2764.2, flat('#aab0b2', '#8c9496', { works: [box(6112, -2769, [0.97, -0.25], 9, 5, 2.4, 'steel'), box(6107, -2762, [0.97, -0.25], 6, 6, 1.6, 'slate')] })],
   // The shopping house: red sheet, a street under glass through its middle, an arcade along the pavement
   [6290.7, -2856.3, { style: MODERN, walls: ['#b98a72'], brick: 1, roof: 'gabled', sheet: RED, pitch: 0.1, span: 60, noPlant: 1, stack: 0, works: [box(6292.8, -2853.4, [0.19, 0.98], 42, 6.4, 3.4, 'glass')] }],
   [6315.5, -2832.5, { style: MODERN, walls: ['#b98a72'], brick: 1, blind: 1, gable: '#b98a72', roof: 'gabled', sheet: RED, pitch: 0.25, span: 60, noPlant: 1, stack: 0, shop: { to: [FRONT], h: 3, canopy: RED, portal: null } }],
   // West of it: the white hall, the inn with its bays, two villas that became offices
-  [6215.1, -2850.9, { style: MODERN, walls: ['#d3cdbf'], roof: 'flat', felt: '#dde2e2', cap: '#b9bdbd', noPlant: 1, works: [box(6213, -2858, STREET, 9, 5, 2, 'pale')] }], [6239.8, -2855.8, { style: MODERN, walls: ['#d3cdbf'], roof: 'flat', felt: '#848d90', noPlant: 1 }],
+  [6215.1, -2850.9, { style: MODERN, walls: ['#d3cdbf'], roof: 'flat', felt: '#dde2e2', cap: '#b9bdbd', noPlant: 1, works: [box(6211, -2856, [0.92, -0.39], 9, 5, 2, 'pale')] }], [6239.8, -2855.8, { style: MODERN, walls: ['#d3cdbf'], roof: 'flat', felt: '#848d90', noPlant: 1 }],
   [6222.5, -2821.6, inn()], [6205.9, -2793.2, inn({ boxes: { col: '#7a6156', every: 7, sill: 0.9, to: EAST } })], [6219.9, -2792.7, { style: MODERN, walls: ['#dccfb4'], roof: 'hipped', sheet: '#a59c98', pitch: 0.25, stack: 0 }], [6238.7, -2838.5, store('#8d8378', '#808a86', SOUTH)],
   [6173.2, -2776.9, { style: LAMELLA, walls: ['#d8cfba'], roof: 'gabled', sheet: '#6a7680', pitch: 0.4, stack: 0 }],
   // The market: white felt, glass towards its bays; the kiosk beside it
