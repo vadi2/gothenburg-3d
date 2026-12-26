@@ -3,7 +3,8 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';
-import { flatToXZArray } from '../src/core/geo.js';
+import { inReal } from '../src/core/beyond-edge.js';
+import { flatToXZArray, pointInRing } from '../src/core/geo.js';
 import { heightField } from '../src/core/height-field.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
@@ -12,6 +13,7 @@ import { readLayer } from './lib/sense.mjs';
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
 const { read, takenAt, cityEnds, groundDrawn, streetGeometries } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
+const { gapsBetween, readTrees } = await vite.ssrLoadModule('/src/features/trees/singles.js');
 const { sections, level, RAILS } = await vite.ssrLoadModule('/src/features/beyond-rails.js');
 
 let bad = 0;
@@ -89,6 +91,25 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
   ctx.camera.position.set(30, 2, 0); frame(); ctx.camera.position.set(0, 2, 0); for (let i = 0; i < 3; i++) frame();
   const spots = new Set(planted.map((p) => `${p.x} ${p.z}`));
   check(spots.size === planted.length, 'whoever comes back finds the same trees, not a second set');
+}
+// The trees outside the woods out there (pipeline/far_trees.py): surveyed, or seen from space.
+{
+  const list = readTrees(await packed('far-trees.bin')), within = (x0, z0, x1, z1) => list.filter((t) => t.x > x0 && t.x < x1 && t.z > z0 && t.z < z1);
+  check(list.length > 60000 && list.every((t) => out(t.x, t.z) > 0 && !inReal(t.x, t.z)), `${list.length} single trees beyond the map, none where the city's own data has them`);
+  check(list.every((t) => t.high < 45) && list.some((t) => t.needle && t.surveyed) && list.some((t) => !t.surveyed), 'heights as of trees, conifers among them, and crowns seen from space');
+  check(within(-4390, 5590, -4310, 5650).length >= 40, `the square by the ball court south-west of Grimmered has its trees (${within(-4390, 5590, -4310, 5650).length})`);
+  const wood = list.filter((t) => { const c = Math.floor((t.x - data.x0) / data.pixel), r = Math.floor((t.z - data.z0) / data.pixel); return (data.ground[r * data.width + c] & 7) === 1; });
+  check(wood.length < list.length * 0.001, `none in a wood, which is filled up anyway (${wood.length})`); // rounding to half a metre
+  const houses = [...readLayer('buildings').buildings, ...json('far-houses.json').buildings].map((b) => b.r[0].map((v, i) => (i % 2 ? -v : v) / 10)).filter((r) => out(r[0], r[1]) > 0), at = new Map();
+  for (const t of list) { const k = `${Math.floor(t.x / 50)} ${Math.floor(t.z / 50)}`; if (!at.has(k)) at.set(k, []); at.get(k).push(t); }
+  const inside = houses.reduce((n, r) => {
+    const xs = r.filter((_, i) => !(i % 2)), zs = r.filter((_, i) => i % 2);
+    for (let i = Math.floor(Math.min(...xs) / 50); i <= Math.max(...xs) / 50; i++) for (let j = Math.floor(Math.min(...zs) / 50); j <= Math.max(...zs) / 50; j++) n += (at.get(`${i} ${j}`) ?? []).filter((t) => !t.surveyed && pointInRing(t.x, t.z, r)).length;
+    return n;
+  }, 0);
+  check(houses.length > 5000 && inside < 40, `no crown is made of a roof: ${inside} of those seen from space lie in one of ${houses.length} houses (if many: run pipeline/far_trees.py again)`);
+  const row = Array.from({ length: 4 }, (_, i) => ({ x: i * 10, z: 0, surveyed: true })), gap = gapsBetween([...row, { x: 200, z: 0, surveyed: false }]);
+  check(!gap(15, 20) && gap(15, 60) && !gap(203, 0) && gap(210, 0), 'small trees are made up only where the ground is not surveyed, and clear of the crowns that are known');
 }
 // The motorways and trunk roads go on from the city's at the same height. From the height grid of the city on, the finer relief there counts: where only its
 // coarse part was asked, the motorway at Kungssten lay 2.3 m above the ground, and with it above the city's end of it.

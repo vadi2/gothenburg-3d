@@ -74,7 +74,7 @@ def main(raw="data-raw", out="public/data"):
     tree, needle = crowns.surveyed(raw)
     head, kind, boxes = ground(out / "outskirts.bin")
     at = lambda p: kind[((-p[:, 1] - head["z0"]) // head["pixel"]).astype(int).clip(0, head["height"] - 1), ((p[:, 0] - head["x0"]) // head["pixel"]).astype(int).clip(0, head["width"] - 1)]
-    planted = shapely.union_all([CLIP, *(shapely.box(*beyond_edge.STRIPS[s][0]) for s in STRIPS)])
+    planted = shapely.union_all([CLIP, *(shapely.box(*beyond_edge.STRIPS[s][0]) for s in STRIPS)]).buffer(1.5, join_style="mitre")  # what is rounded over its edge
     field = shapely.box(head["x0"], -head["z0"] - head["height"] * head["pixel"], head["x0"] + head["width"] * head["pixel"], -head["z0"])
     wanted = lambda p: shapely.contains_xy(field, p) & ~shapely.contains_xy(planted, p) & (at(p) & 7 != WOOD)
     walls = houses(out, boxes)
