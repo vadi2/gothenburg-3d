@@ -1,0 +1,97 @@
+"""Sports pitches beyond the city's own streets, from Hovås to Angered: adds them to public/data/pitches.json (T46).
+
+Usage: python3 -I pipeline/far_pitches.py [DATA_DIR]   (default: public/data)
+Run after pitches.py, which makes those of the city. Running it again changes nothing. Where they lie: Overture Maps (OpenStreetMap, ODbL). What each is made of and what is played there
+was read off the city's aerial photo of 2025 (Ortofoto, CC0), pitch by pitch; where that photo ends, it is as the map says. Only what is in SEEN is drawn: the map also has building sites, overgrown ones and shooting ranges.
+"""
+import json, math, pathlib, sys
+
+import shapely
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+from build_city import dm, polys
+from far_parks import overture
+
+BOX = (-6592, -6752, 6416, 5152)  # m, x east and y north: the land the game draws
+NEAR = 1.5   # m from the middle in the list to the one on the map
+WHOLE = 0.93 # of its box: a pitch that fills less of it has a shape of its own
+UP = 1       # dm above the ground, which is coarser there
+# What is played, and on what, as in pitches.json. x east and z south of the middle, m.
+SEEN = {
+    "football grass": [
+        (4291, -4868), (-1055, -3757), (4478, -3600), (4511, -3669), (-4960, 5886), (-3052, -4819), (4618, -3924), (5319, -4686), (4650, -4412), (4454, -4362),
+        (-4857, -2547), (4504, -4208), (4526, -4341), (4507, -4475), (4626, -4272), (4619, -4145), (4626, -4209), (4623, -4017), (4622, -4079), (4604, -3854),
+        (2846, -3008), (4620, -4323), (3341, 4734), (905, -3941), (5019, -1104), (6106, -660), (2763, 6080), (-4796, 3718), (-4181, -2440), (4542, -2121),
+        (-325, -4394)],
+    "football turf": [
+        (20, -4270), (-1032, -3597), (2224, 5666), (-1042, -3667), (-5055, 3598), (-3133, -4838), (2608, -3062), (-90, -4169), (-5016, 5830), (-5115, 4302),
+        (5348, -4773), (-463, 5849), (-4203, 512), (-1603, 5091), (-58, -4377), (-1471, -4584), (4057, 4796), (-4927, 4150), (-5026, 5952), (-16, -4418),
+        (-4617, -2137), (1008, -5042), (-2675, -4492), (2665, -3008), (-4606, 5686), (-4350, -3085), (-4774, -1992), (-2255, 6561), (1157, -4610), (2762, 6417),
+        (-2962, 6044), (-4416, -2019), (-4396, -1125), (4312, -2033), (-2829, -2784), (-3360, 6540), (-3570, 5673), (2790, -3063), (6061, -4847), (-2405,
+        -5098), (-4418, -815)],
+    "football gravel": [
+        (4379, 542), (4448, 542), (4805, -533), (6123, -5087), (4380, 623), (4535, 6123), (-2634, -4698), (6336, -767), (531, -5069), (-6206, 4596), (-435,
+        -3182), (-2893, -4081), (-4661, 3714), (-957, -4779), (-5223, 6301), (-6112, 5245), (-338, -4860), (-3474, 6368), (5639, -827), (780, -3341), (-5933,
+        4557), (-4197, -3475), (-4565, -1146), (4805, -1095)],
+    "- sand": [
+        (4621, 898), (-3567, -5109)],
+    "- gravel": [
+        (-5914, -4415), (4641, 704), (-5154, 2561), (-4583, 5665)],
+    "beach sand": [
+        (4443, 462), (4404, 461), (4464, 5636), (-4815, -1834), (4038, 3151), (1165, -4635)],
+    "boules gravel": [
+        (-5625, 5392), (-2220, 6073)],
+    "- asphalt": [
+        (-5266, 5328), (-3616, 6447), (-5902, 6107), (-4222, -1504), (-4876, 3270), (-5513, 4601), (-3998, 6102)],
+    "tennis clay": [
+        (-4998, 4369), (-1488, -3943), (4530, -3324)],
+    "tennis asphalt": [
+        (3968, -2429), (-6060, 3204), (-4959, 6616), (-3655, -3209), (-55, -4438), (-5096, 6102), (-39, -4430), (1106, -4953), (1097, -4918), (-5830, 4825),
+        (-4153, 479), (527, -5042), (3582, -5016), (4846, -3651)],
+    "basketball asphalt": [
+        (2759, 6443), (4001, -3714), (-6106, 5264), (-3911, -2856), (-392, 5859), (-4551, -1146), (-4229, -988), (6142, -1211), (-4407, -2054), (692, -4992),
+        (1464, 5978)],
+    "football asphalt": [
+        (6342, -4119), (-5122, 6452), (-6336, 4152)],
+    "multi asphalt": [
+        (-2960, 6008), (4123, -3766), (-6325, 4178)],
+    "tennis turf": [
+        (-1444, -3906), (-1461, -3899), (-1477, -3893)],
+    "- turf": [
+        (6193, -4617)],
+    "- tartan": [
+        (5462, -1508), (-4704, -691)],
+    "padel turf": [
+        (-1389, -4173), (-1376, -4182), (-5192, -4657), (-5260, -4694), (-4426, 206), (-4416, 213), (-5242, -4682)],
+    "basketball tartan": [
+        (-4616, -2165)],
+}
+
+
+def main(data="public/data"):
+    path = pathlib.Path(data) / "pitches.json"
+    wanted, found = {at: what.split() for what, places in SEEN.items() for at in places}, []
+    for kind, g in overture("land_use", BOX):
+        for p in polys(g) if kind == "pitch" else []:
+            box = p.minimum_rotated_rectangle
+            c, (a, b, d) = box.centroid, box.exterior.coords[:3]
+            at = next((q for q in wanted if math.dist(q, (c.x, -c.y)) < NEAR), None)
+            if not at:
+                continue
+            sport, surface = wanted.pop(at)
+            if math.dist(a, b) < math.dist(b, d):
+                a, b = b, d
+            long = math.dist(a, b)
+            shape = dm(p.exterior.coords[:-1]) if p.area < WHOLE * box.area and sport == "-" else None
+            found.append([round(c.x * 10), round(c.y * 10), round(long * 5), round(box.area / long * 5), round(math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 180, 2), sport.strip("-"), surface, shape, UP])
+    if wanted:
+        sys.exit(f"not on the map: {wanted}")
+    here = [i[:2] for i in found]
+    rest = [i for i in json.loads(path.read_text())["pitches"] if not any(math.dist(i[:2], q) < 20 for q in here)]
+    lines = ",\n".join(json.dumps(i, separators=(",", ":")) for i in rest + sorted(found, key=lambda i: (i[5], -i[2], i[0])))
+    path.write_text(f'{{"pitches":[\n{lines}\n]}}\n')
+    print(f"{len(rest)} pitches, and {len(found)} beyond the city's streets")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])
