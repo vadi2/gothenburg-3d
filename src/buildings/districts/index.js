@@ -358,6 +358,8 @@ import * as jarnbrottVillas from './jarnbrott-villas.js';
 // T62
 // T63
 import * as fredrikskulle from './fredrikskulle.js';
+import * as eklanda from './eklanda.js';
+import * as fassberg from './fassberg.js';
 // T64
 import * as mappedFar from './mapped-far.js';
 // T65
@@ -366,6 +368,7 @@ import * as tuveTop from './tuve-top.js';
 // T66
 // T67
 // T68
+import * as eastEdge from './east-edge.js';
 // T69
 // T70
 // T71
@@ -449,6 +452,8 @@ const DISTRICTS = [
   // T62
   // T63
   fredrikskulle,
+  eklanda,
+  fassberg,
   // T64
   mappedFar, // only looks
   // T65
@@ -457,6 +462,7 @@ const DISTRICTS = [
   // T66
   // T67
   // T68
+  eastEdge, // before grimmeredAnnexes, for the roofs of its annexes
   // T69
   // T70
   // T71
