@@ -1,10 +1,10 @@
-// Eastern Bergsjön, x 5000 to 6000, z -5152 to -4700 (T56): the looks of the rows, the slab blocks and the school in pipeline/far/bergsjon-east-houses.json. The villas between them get theirs in western-villas.js.
-// docs/reference/bergsjon-east.md says what is measured, what is off the city museum's papers, and what is a guess.
+// Eastern Bergsjön, x 5000 to 6000, z -5152 to -4600 (T56): the looks of the rows, the slab blocks and the school in pipeline/far/ostra-bergsjon-houses.json. The villas between them get theirs in western-villas.js.
+// docs/reference/ostra-bergsjon.md says what is measured, what is off the city museum's papers, and what is a guess.
 import { LAMELLA } from '../styles.js';
 import { boxMiddle, nameLooks, settleHouses } from './settle.js';
 import { east, pane, rowHome } from './utbynas.js';
 
-const AREA = [4995, -5175, 6010, -4700], LOOKS = {}, WHITE = '#e9e7df'; // x0, z0, x1, z1, m
+const AREA = [4995, -5175, 6030, -4600], LOOKS = {}, WHITE = '#e9e7df'; // x0, z0, x1, z1, m
 
 /** The twelve long rows of 1965 and after: one low storey under grey sheet, a lane with the doors in the east, a walled garden in the west. The bricks and boards are a guess. */
 const BRICKS = ['#d9d3c4', '#c9b796', '#d3c9b2'];
@@ -30,11 +30,10 @@ const { LOOKS: OWN, named: HOUSES } = nameLooks('bergsjonSlab', [
   [5924.9, -5082.2, slab('#ddd6c6', '#c58a4a')], [5849.6, -4991.6, slab('#ddd6c6', '#c58a4a')], [5886.6, -5014.9, slab('#ddd6c6', '#c58a4a')],
   [5815.6, -4921.2, slab('#e3e0d6', '#7d98a6')], [5865.4, -4852.1, slab('#e3e0d6', '#7d98a6')], [5909.2, -4827.7, slab('#e3e0d6', '#7d98a6')],
 ]);
-Object.assign(LOOKS, OWN, { // the row in the south-east under orange tiles: two storeys, balconies to the south
-  bergsjonRow100: rowHome(100, 6.8, '#e6e0d2',
-    [{ door: '#5b4a3c', u: 0.8, w: 0.95, glass: 1 }, { porch: '#e2e0d8', u: 0.5, w: 1.8, y: 2.5, deep: 1 }, pane(2, 3.8, 1.5, [1, 2.2]), pane(2, 0.8, 1.3, [3.6, 4.7]), pane(2, 4, 1.3, [3.6, 4.7])],
-    [{ door: WHITE, u: 0.8, w: 0.95, glass: 1 }, pane(3, 1.9, 2.5, [0.6, 2.2]), { balcony: WHITE, u: 1, w: 3.6, y: 2.7, deep: 1.3 }, pane(3, 1.2, 2.2, [2.9, 4.7]), pane(2, 4.6, 1.4, [3.6, 4.7])], { pitch: 0.3 }),
-});
+Object.assign(LOOKS, OWN);
+for (const [to, wide] of [[100, 6.8], [-158, 6.1], [-136, 6.1]]) LOOKS[`bergsjonRow${to}`] = rowHome(to, wide, '#e6e0d2', // the three rows in the south-east under orange tiles: two storeys, balconies over the gardens
+  [{ door: '#5b4a3c', u: 0.8, w: 0.95, glass: 1 }, { porch: '#e2e0d8', u: 0.5, w: 1.8, y: 2.5, deep: 1 }, pane(2, 3.8, 1.5, [1, 2.2]), pane(2, 0.8, 1.3, [3.6, 4.7]), pane(2, 4, 1.3, [3.6, 4.7])],
+  [{ door: WHITE, u: 0.8, w: 0.95, glass: 1 }, pane(3, 1.9, 2.5, [0.6, 2.2]), { balcony: WHITE, u: 1, w: 3.6, y: 2.7, deep: 1.3 }, pane(3, 1.2, 2.2, [2.9, 4.7]), pane(2, 4.6, 1.4, [3.6, 4.7])], { pitch: 0.3 });
 export { HOUSES, LOOKS };
 
 export function settle(buildings) {
@@ -44,7 +43,7 @@ export function settle(buildings) {
     const [x, z] = boxMiddle(b.r[0]);
     if (x < AREA[0] || x > AREA[2] || z < AREA[1] || z > AREA[3]) continue;
     if (b.d === 0) b.look = `bergsjonLane${Math.abs(Math.round(x / 18)) % BRICKS.length}`;
-    else if (b.d === 100) b.look = 'bergsjonRow100';
+    else if (LOOKS[`bergsjonRow${b.d}`]) b.look = `bergsjonRow${b.d}`;
     else if (b.d in YARDS) b.look = `bergsjonYard${b.d}${b.h < TWO_STOREYS ? 'Low' : ''}`;
     else continue;
     found++;

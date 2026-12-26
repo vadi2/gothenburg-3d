@@ -43,7 +43,7 @@ import * as danaplatsen from './danaplatsen.js';
 import * as tynnered from './tynnered.js';
 import * as kortedala from './kortedala.js';
 import * as kviberg from './kviberg.js';
-import * as bergsjonEast from './bergsjon-east.js';
+import * as ostraBergsjon from './ostra-bergsjon.js';
 import * as utby from './utby.js';
 import * as utbyHills from './utby-hills.js';
 import * as utbyNorth from './utby-north.js';
@@ -391,7 +391,7 @@ const DISTRICTS = [
   hagenCoast,
   pavelundWest,
   onnered,
-  bergsjonEast, // before westernVillas, which gives every row a flat roof
+  ostraBergsjon, // before westernVillas, which gives every row a flat roof
   utbyNorth, // before utbyHills too
   utbynas, // before the next, which gives its cottages to the villas that are left
   utbyHills, // before the next, which gives every row a flat roof

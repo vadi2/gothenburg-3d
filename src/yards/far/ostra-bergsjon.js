@@ -1,5 +1,5 @@
-// Eastern Bergsjön: rows, slab blocks, villas and the school, off the city's survey (pipeline/far/bergsjon-east.json, T56). docs/reference/bergsjon-east.md
-export const BUILT = [[5000, -5152, 6000, -4700]], HEDGED = BUILT;
+// Eastern Bergsjön: rows, slab blocks, villas and the school, off the city's survey (pipeline/far/ostra-bergsjon.json, T56). docs/reference/ostra-bergsjon.md
+export const BUILT = [[5000, -5152, 6000, -4700], [5900, -4700, 6000, -4600]], HEDGED = BUILT;
 
 // All below is off the city's aerial photo of 2025 (CC0): m, x east and z south
 export const YARDS = [
