@@ -144,6 +144,7 @@ class Place:
         there = shapely.MultiPoint([(p[0] / 10, p[1] / 10) for p in json.loads((data / "pitches.json").read_text())["pitches"]])  # drawn by features/pitches.js, with lines and goals
         self.pitched = [p for _, p in self.pitches if p.intersects(there)]
         self.pitches = [(t, p) for t, p in self.pitches if not p.intersects(there)]
+        self.clipped = [shapely.LineString(p) if p[0] != p[-1] or t.get("area") != "yes" else shapely.Polygon(p).buffer(-0.45, join_style="mitre").boundary for t, p in self.ways if t.get("barrier") == "hedge" and len(p) > 1]  # a block of hedge: round its edge
         self.addresses = [(t["addr:street"], shapely.Polygon(p).centroid, t.get("building:levels"), t.get("roof:levels")) for t, p in self.ways if "addr:street" in t and len(p) > 3]
 
     @staticmethod
@@ -353,7 +354,7 @@ def hedges(place, rows, free):
     ways += [(list(STREETS).index(WIDE[kind]), False, line) for kind, _, line, _ in place.streets if line.intersects(place.area)]  # gardens end at the small streets too
     found, _, _ = gardens(table, pd.DataFrame({"geometry": [place.area], "class": ["residential"]}), place.green(x0, -y1, x1, -y0), ways, place.area)
     free = shapely.union(free, place.green(x0, -y1, x1, -y0).boundary.buffer(1.5))  # the wood is kept in squares: no hedge follows their edges
-    kept = []
+    kept = [q for h in place.clipped if h.centroid.within(place.area) for p in shapely.get_parts(h.difference(free)) for q in shapely.get_parts(shapely.line_merge(p)) if q.length > 1]
     for line in sorted((p for h in found for p in shapely.get_parts(h.difference(free))), key=lambda p: -p.length):
         for part in shapely.get_parts(line.difference(shapely.union_all([k.buffer(0.9) for k in kept if k.distance(line) < 1]))):  # two gardens share one hedge
             if part.length > 2.5:

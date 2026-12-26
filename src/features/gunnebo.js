@@ -7,7 +7,7 @@ import { createSites, paint } from '../core/landmark-kit.js';
 import { at, edges, facade, rect } from './landmarks/facade.js';
 
 const BOARDS = paint('#c8b186', 'lap'), TRIM = paint('#d2bf96', 0), RED = paint('#b0573f', 'ochre'), COPPER = paint('#7f9f8e', 'copper'), TIN = paint('#4b5052', 'copper');
-const WHITE = paint('#e8e6de', 0), FRAME = paint('#8d9496', 0), DOOR = paint('#8b9294', 'wood'), STONE = paint('#a29c90', 0), RUBBLE = paint('#87827a', 'rubble'), INSIDE = paint('#6b4a34', 'wood');
+const WHITE = paint('#e8e6de', 0), FRAME = paint('#8d9496', 0), DOOR = paint('#8b9294', 'wood'), STONE = paint('#a29c90', 0), RUBBLE = paint('#87827a', 'rubble'), INSIDE = paint('#6b4a34', 'wood'), WATER = paint('#2f4540', 'water');
 
 // Each with the middle of its outline on the map, where its plan begins, how far that is turned (degrees), and the spot whose ground is height 0. In the plans x runs along the north front to the east, z to the garden.
 const HOUSES = [
@@ -169,7 +169,20 @@ function manor(p, f, ground) {
     for (const z of [a, b]) slopingRail(p, [s * (W + 0.1), FLOOR, z], [s * (W + run), FLOOR - down, z]);
     flights.push([rect(Math.min(s * W, s * (W + run)), Math.max(s * W, s * (W + run)), a, b), 1.5]);
   }
-  return [[block, EAVES], [bay, EAVES], ...wings.map((ring) => [ring, EAVES]), [arcade, FLOOR + 1], ...flights, [rect(-7.3, 7.3, N - 1.8, N), FLOOR]];
+  const pond = pool(p, f, ground);
+  return [pond, [block, EAVES], [bay, EAVES], ...wings.map((ring) => [ring, EAVES]), [arcade, FLOOR + 1], ...flights, [rect(-7.3, 7.3, N - 1.8, N), FLOOR]];
+}
+
+/** The round pond at the end of the garden, in a rim of stone: as the map has it, 17 m wide. */
+function pool(p, f, ground) {
+  const X = -1.9, Z = 122.4, R = 8.4, ring = Array.from({ length: 28 }, (_, i) => [X + R * Math.cos((i * Math.PI) / 14), Z + R * Math.sin((i * Math.PI) / 14)]);
+  const y = Math.max(...ring.map((q) => ground(q)), ground([X, Z])) + 0.06;
+  p.cyl(R - 0.2, R - 0.2, 0.1, 28, WATER, X, y, Z);
+  for (const [i, a] of ring.entries()) { const b = ring[(i + 1) % 28], out = (q, r) => [X + ((q[0] - X) * r) / R, Z + ((q[1] - Z) * r) / R], [c, d] = [out(b, R - 0.45), out(a, R - 0.45)];
+    const q = (u, v, h) => [[u[0], h, u[1]], [v[0], h, v[1]]], n = [(a[0] + b[0]) / 2 - X, 0, (a[1] + b[1]) / 2 - Z].map((k) => k / R), top = y + 0.22;
+    const face = (u, v, y0, m) => f.quad(STONE, ...q(u, v, y0), ...q(v, u, top), m);
+    f.quad(STONE, ...q(a, b, top), ...q(c, d, top), [0, 1, 0]); face(a, b, y - 3, n); face(c, d, y - 0.1, n.map((k) => -k)); }
+  return [ring, y + 0.22];
 }
 
 /** Its front looks west over the garden: two pavilions with three arches between them. Behind the southern one runs the wing for the plants, with glass to the south. */
