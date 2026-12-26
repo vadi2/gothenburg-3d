@@ -1,0 +1,35 @@
+# Tynnered: Smyckegatan, Turkosgatan, Grevegårdsvägen, Juvelgatan (T70)
+
+x -4500 to -4000, z 6000 to 6750. Houses: `public/data/far-houses.json`, areas `frolunda` and `frolunda-north` of `pipeline/far_houses.py`; how they look: `src/buildings/districts/tynnered.js`.
+Outlines come from Overture Maps, eaves from the city's base map, roofs and what stands in the yards from its aerial photos of 2023 and 2025 (CC0).
+
+## What the sources say
+
+- The district was planned in 1964 and 1965 under Folke Björk: slabs of three and four storeys round yards without cars, shops in low houses of their own, cars in open parks and on decks outside.
+  City museum, *Moderna Göteborg*, <https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_3_del_6.pdf>, p. 360.
+- **Smyckegatan 2 to 92, Björkhöjdsgatan 1 to 45** (Smyckegården): slabs of the late 1960s in three to six storeys of light yellow brick, done up in the early 1990s. A round house of the same brick with a pale, very flat cone for a roof
+  stands among them. The city's paper on new homes there, with photos: `01. Forprovningsrapport 1.pdf`, planbesked Björkhöjdsgatan, 2023.
+- **Turkosgatan** (Brf Tynnered, 362 homes): 1968, four storeys, yellow brick, hipped roofs, and every stairwell as a white strip up the wall. Planbesked SBF-2023-00522, with photos from the ground and one of the whole district from the air, looking south.
+- **Grevegårdsvägen 1 to 40**: pale walls, long bands of glazed balconies towards the yards, red-brown roofs. Seen on that photo from the air.
+- **The two square yards north-west of the roundabout**: red brick, pale fields between the windows, black hipped roofs. Same photo.
+- **Juvelgatan** (Hackan): four rows of two storeys, white with flat grey roofs, and double garages in front of them. Same photo.
+- **Björkhöjdsgatan 20**: about 110 small flats by Botrygg on the site of a preschool, plan in force since September 2017. Building in 2023 on the photo, finished in 2025. Decision of 10 December 2018, *Markanvisning för bostäder vid Björkhöjdsskolan*.
+
+## What is a guess
+
+- The walls of the five new houses at Björkhöjdsgatan: no photo of them from the ground was found.
+- The colour of each villa's walls; the walls of the preschool and of both shops; doors and windows of the row houses.
+- How often a balcony comes along a slab, and which way those at (-4137, 6049) and (-4115, 6087) face.
+- Heights without a survey behind them: the villa at (-4211, 6155), 3 m.
+- Which play thing stands on which sand, how wide each path is, and which of the counted cars stands in which bay.
+
+## What lies between the houses
+
+Car parks, squares, play courts and bays: traced off the photo of 2025, `src/yards/far-yards-tynnered.js` and `PAVED` in `pipeline/tynnered_ground.py`. Paths and drives: Overture's lines.
+The parking decks: the city's survey has their roofs at 28.6 and 22.3 m, level with the street at the higher end. The game's ground is coarser there (48 m) and reaches 23.1 m beside the western one, which therefore stands 1.2 m too high.
+The residential streets are missing: the ground beyond the map draws only the larger ones (Team A).
+
+## South of z 6752
+
+There the ground of the game ends (`outskirts.bin`), and houses would hang in the air. Beyond it stand two more yards of Grevegårdsvägen, the row houses round patios, Smaragdgatan and Opaltorget with its new towers. If the ground is ever made longer, move the
+southern edge of `AREAS["frolunda"]` to -6990 and run it again: outlines and heights were looked at against the photo already.

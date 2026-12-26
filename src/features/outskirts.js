@@ -42,6 +42,7 @@ const BUILT = [
   [-4560, 3880, -4340, 4210], [-4480, 4240, -4330, 4640], [-4500, 4640, -4330, 4850], [-4335, 5030, -4000, 5490], [-4490, 5300, -4155, 5740], [-4310, 5690, -3990, 5990], [-4170, 5480, -4005, 5660], [-4500, 5737, -4300, 6000], [-4450, 6000, -4280, 6112], [-4480, 2850, -4176, 3130], [-4540, 3080, -4480, 3125], // west of Grimmered
   [-4766, 3130, -4500, 3683], [-4990, 3560, -4640, 3930], [-4640, 3683, -4500, 3830], [-4830, 3830, -4540, 4130], // pipeline/grimmered-villas.json and hagen-west.json
   [-4960, 2930, -4766, 3560], [-5000, 3400, -4960, 3560], [-5005, 3178, -4960, 3214], // hagen-church.json
+  [-4500, 6112, -4000, 6752], [-4280, 5995, -4000, 6112], // Tynnered, the areas frolunda and frolunda-north of far_houses.py
   [-4322, 1175, -3970, 1720], [-4250, 1060, -3970, 1175], // Rya, pipeline/rya.json and rya-harbour.js
   [-4745, 985, -4322, 1270], [-4322, 985, -4225, 1175], // its sewage works and the workshops beside them, rya-sewage.json and .js
   [-4800, 1270, -4322, 1860], // its power station, rya-works.json and .js
@@ -53,7 +54,7 @@ const BUILT = [
   [-4500, -3200, -2600, 700], [-5008, -2538, -4500, -1500], [-4000, 4480, -1480, 4860],
   [-1920, -2999, -1335, -2712], [-1335, -3004, -1002, -2642], [-2000, -3450, -1002, -2999], // north of Gulmårevägen, the works by Tuvevägen, and both sides of that road north of them
   [3700, 200, 4760, 2500]]; // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...
-const ACROSS = [[-1984.5, 4850.5, 2]]; // ... but one that stands across an edge: x, z, m around, of its box in there
+const ACROSS = [[-1984.5, 4850.5, 2], [-4489, 6280, 2]]; // ... but those that stand across an edge: x, z, m around, of the boxes of theirs in there
 BUILT.push([0, -3130, 1000, -2712], [0, -3450, 1003, -3130]); // brunnsbohills and brunnsbonorth, in its STRIPS too
 const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [along, across])); // where such a house may meet a box, in parts of its length and depth
@@ -68,12 +69,13 @@ const HOUSES_END = 4500;               // m
 const TANK = 3;                         // the kind of a storage tank
 const LOW = 45;                        // m above the ground: from there most trees hide behind others
 const WOOD = 1;                        // as in KINDS of the pipeline
+const EVERGREENS = [null, 0.1, 0.35, 0.75]; // share of them in a wood, by bits 6-7 of the ground: see MIX in pipeline/outer_woods.py. The first: not known
 // Colour of the ground, and how much of the terrain's own grass it hides
 const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables
 const REAL_STREETS = [...REAL, [-4180, 2785, -3970, 3034]]; // x0, z0, x1, z1, m: here roads.json has the real streets, see pipeline/beyond_edge_streets.py ... The last has no real trees and lawns yet
-const SURVEYED = ['Grimmered', 'West of Grimmered', 'Toltorp west', 'Toltorp under the rock', 'Kyrkbyn', 'Bräcke, west of the outlines', 'North of Gulmårevägen']; // districts of plot-edges.json with the real hedges: here none are made up
+const SURVEYED = ['Grimmered', 'West of Grimmered', 'Toltorp west', 'Toltorp under the rock', 'Toltorp far villas', 'Kyrkbyn', 'Bräcke, west of the outlines', 'North of Gulmårevägen']; // districts of plot-edges.json with the real hedges: here none are made up
 const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
 const CLEAR = 1.2;                     // m between a trunk and a house
@@ -259,10 +261,10 @@ async function groundMap({ THREE, renderer }, { ground, width, height }, pause) 
 /** Trees where the map has them, and woods filled up. In each cell in random order, so that any first part of them is a fair sample. */
 async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, out, beside, groundAt, kept, pause) {
   const chance = rng(4711), more = rng(1864), { spacing } = TREES[ctx.quality], [[, closest]] = spacing;
-  const put = (x, z, wide, wood, random = chance) => {
-    // Woods here are oak and birch with spruce and pine between them, in groups.
+  const put = (x, z, wide, wood, evergreens, random = chance) => {
+    // Where nobody has looked, a wood is oak and birch with spruce and pine between them, in groups.
     const grove = Math.sin(x * 0.011 + 2 * Math.sin(z * 0.007)) * Math.sin(z * 0.013 + 2 * Math.sin(x * 0.009));
-    const spruce = wood && random() < 0.38 + grove * 0.5, tall = (spruce ? 11 : 9) * (0.7 + 0.6 * random());
+    const spruce = wood && random() < (evergreens ?? 0.38 + grove * 0.5), tall = (spruce ? 11 : 9) * (0.7 + 0.6 * random());
     if (inReal(x, z) || onStreet(ctx, x, z)) return; // trees.js plants the real ones there
     const tree = [x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28];
     if (amongCars(ctx, x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building')) return; // houses of the city stand out here too
@@ -282,9 +284,9 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
       if (!wood) { if (away < 1500 || chance() < 0.4) put(x + (chance() - 0.5) * pixel, z + (chance() - 0.5) * pixel, 6, false); continue; }
       if (v & 24) continue; // a road
       const step = spacing.find(([m]) => away < m)[1];
-      if (chance() < (pixel / step) ** 2) put(x + (chance() - 0.5) * pixel, z + (chance() - 0.5) * pixel, step * 0.95, true);
+      if (chance() < (pixel / step) ** 2) put(x + (chance() - 0.5) * pixel, z + (chance() - 0.5) * pixel, step * 0.95, true, EVERGREENS[v >> 6]);
       // The crowns of trees.js don't reach across the wide gaps farther out: near houses the wood is as dense there as by the map. Lots of their own.
-      if (step > closest && beside(x, z) && more() < (pixel / closest) ** 2 - (pixel / step) ** 2) put(x + (more() - 0.5) * pixel, z + (more() - 0.5) * pixel, closest * 0.95, true, more);
+      if (step > closest && beside(x, z) && more() < (pixel / closest) ** 2 - (pixel / step) ** 2) put(x + (more() - 0.5) * pixel, z + (more() - 0.5) * pixel, closest * 0.95, true, EVERGREENS[v >> 6], more);
     }
     if (r % 60 === 59) await pause();
   }
