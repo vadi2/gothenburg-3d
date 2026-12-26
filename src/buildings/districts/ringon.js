@@ -1,6 +1,7 @@
 // Ringön: workshops, stores and yards of 1946 to 1971 between the railway and the river. Low halls with flat or nearly flat grey roofs.
 // Walls, age and type of the houses with an address: "Hamn- och industrimiljöer i Göteborg: Ringön" (Dicksson and Knutson Udd for the city
 // museum, 2020), its text and photos. Roofs: the city's aerial photo of 2025. Heights: the city's base map.
+// The boat club's blue hall (588, 1589) and the green house in front of a hall (475, 1595) are models: src/features/landmarks/ringon-quay-park.js.
 // The walls of all others (`ringFlat`, `ringRidge`) are a guess within what the report says is common here: plastered lightweight
 // concrete, and corrugated sheet in many colours.
 import { INDUSTRY, LAMELLA, WOOD } from '../styles.js';
@@ -24,7 +25,6 @@ export const LOOKS = {
   ringWood: { style: WOOD, brick: 1, walls: ['#c29a4b'], roof: 'gabled', pitch: 0.5, sheet: SHEET }, // the "temporary" workshop of 1949
   ringRed: ridge(['#7d3a32'], { pitch: 0.3 }), // red corrugated sheet
   ringPlaster: ridge(['#d8cda4'], { pitch: 0.28 }), // Roos & Hagström's yard, 1957: yellow plaster
-  ringBlue: flat(['#34586f']), // blue corrugated sheet
   ringBlueSilver: flat(['#3f5a73'], { cap: '#a7adb0', board: 1.1 }), // Ringögatan 31, 1971: blue below a row of windows, silver above
   ringGreen: flat(['#5d8259']), // Gotenius' plate shop
   ringYellowSheet: flat(['#d0a944']), // Kalkbruksgatan 7
@@ -51,8 +51,8 @@ const HOUSES = [
   // The report shows these, or the aerial photo does.
   [594, 1986, 'ringTent'], [653, 1964, 'ringConcrete', 7.3, 2], [555, 1958, 'ringTent'], [516, 1943, 'ringTent'], [662, 1935, 'ringTent', 3.5, 1],
   [388, 1918, 'ringPark'], [29, 1778, 'ringPark'], [912, 1736, 'ringBlueSilver'],
-  [668, 1707, 'ringTent'], [153, 1678, 'ringPale'], [726, 1637, 'ringSheds'],
-  [-189, 1614, 'ringPale'], [-230, 1589, 'ringArches'], [575, 1582, 'ringBlue'],
+  [668, 1707, 'ringTent'], [153, 1678, 'ringPale'], [714, 1659, 'ringSheds'], [728, 1637, 'ringSheds'], [742, 1615, 'ringSheds'], [722, 1649, 'ringPale'], [736, 1626, 'ringPale'], [734, 1655, 'ringPale'], [748, 1633, 'ringDark'],
+  [-189, 1614, 'ringPale'], [-230, 1589, 'ringArches'], 
   [395, 1561, 'ringRedRoof'], [656, 1550, 'ringPlaster'], [349, 1534, 'ringBrick'], [615, 1532, 'ringPlaster'],
   [-54, 1472, 'ringBrown'], [503, 1390, 'ringGreen'], [92, 1345, 'ringGarage'], [-62, 1333, 'ringRed'],
   [-124, 1329, 'ringBoards'], [56, 1321, 'ringGarage'], [-29, 1289, 'ringRed'], [-53, 1268, 'ringYellowRidge'], [177, 1255, 'ringTent'],
@@ -68,7 +68,7 @@ const HOUSES = [
   [-74, 1578, 'ringCreamRoof'], [-77, 1590, 'ringNaveBuff'], [-81, 1603, 'ringCreamRoof'], [-94, 1620, 'ringFlat'], [-46, 1600, 'ringNave'],
   [-26, 1606, 'ringNave'], [-29, 1631, 'ringFlat'], [-99, 1648, 'ringFlat'], [-50, 1654, 'ringFlat'], [13, 1636, 'ringFlat'],
   [42, 1667, 'ringFlat'], [-13, 1676, 'ringFlat'], [111, 1651, 'ringFlat'], [107, 1701, 'ringFlat'], [129, 1721, 'ringFlat'],
-  [81, 1696, 'ringFlat'], [199, 1686, 'ringPyramid'], [199, 1728, 'ringFlat'], [225, 1745, 'ringFlat'], [478, 1602, 'ringNave'],
+  [81, 1696, 'ringFlat'], [199, 1686, 'ringPyramid'], [199, 1728, 'ringFlat'], [225, 1745, 'ringFlat'], [480, 1603, 'ringNave'],
   [475, 1622, 'ringNave'], [466, 1634, 'ringNave'], [457, 1648, 'ringNave'], [449, 1662, 'ringNave'], [420, 1678, 'ringTent'],
   [448, 1689, 'ringFlat'], [526, 1686, 'ringNaveGrey'], [541, 1694, 'ringNaveGrey'], [554, 1705, 'ringNaveGrey'], [482, 1708, 'ringTall'],
   [457, 1774, 'ringNaveBuff'], [451, 1790, 'ringNaveBuff'], [445, 1806, 'ringNaveBuff'], [439, 1821, 'ringNaveBuff'], [492, 1809, 'ringFlat'],

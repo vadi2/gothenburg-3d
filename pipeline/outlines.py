@@ -20,6 +20,8 @@ BEYOND = {
     "Bräcke, west of the outlines": (-4225, -800, -3973, -500),  # T51
     "Biskopsgården, west of the outlines": (-5005, -300, -4500, 1000),  # T66
 }
+# The same for ground inside the wide outlines of others, which goes its own way
+WITHIN = {"Ringön": (150, 1240, 880, 2015)}  # T43: yards of workshops, from the river up to the goods tracks; in the corners of Brunnsbo, Stampen and Kvillebäcken
 
 
 def outlines():
@@ -31,4 +33,4 @@ def outlines():
     for name, box in BEYOND.items():
         box = shapely.box(*box)
         beyond[name] = max(shapely.get_parts(box - shapely.union_all([g for g in districts.values() if g.intersects(box)])), key=shapely.area)  # one piece, without scraps in the corners
-    return districts | beyond
+    return districts | beyond | {name: shapely.box(*box) for name, box in WITHIN.items()}

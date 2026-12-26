@@ -381,7 +381,41 @@ export const PAINTINGS = [
   { name: 'Bangatan', house: [-18803, -9867], path: [[-1870.2, 984.8], [-1880.3, 986.7]], shape: [[0.2, 0], [9.9, 0], [9.9, 8.4], [0.2, 8.4]], size: [9.7, 8.4], sharp: 80, bare: true, draw: seal },
   // A hut of the school's, the wall towards the street.
   { name: 'Jättesten', house: [-37555, 13912], path: [[-3755.5, -1391.2], [-3752.2, -1398.9]], shape: [[0, 0.05], [8.38, 0.05], [8.38, 3.6], [0, 4.2]], size: [8.38, 4.15], sharp: 100, draw: thicket },
+  // On the models of src/features/landmarks/ringon-quay-park.js: move them together.
+  { name: 'Ringön, the boat club', path: [[604.4, -1626.6], [546.3, -1590.9]], shape: [[0.05, 0], [68.1, 0], [68.1, 3.75], [0.05, 3.75]], size: [68.05, 3.75], sharp: 40, draw: stream },
+  { name: 'Ringön, the green house', path: [[467.9, -1586.5], [486.5, -1598]], shape: [[0.05, 0.05], [21.8, 0.05], [21.8, 2.9], [0.05, 2.9]], size: [21.75, 2.85], sharp: 60, bare: true, draw: yardLife },
 ];
+
+/** The boat club on Ringön: from end to end one stream of coloured shapes over blue sheet, with sails and suns in it, and a red field at the corner by the park. */
+function stream(g, r) {
+  const W = 68.1, H = 3.8, hues = ['#e0a33a', '#d8603f', '#3f9c93', '#efe6d2', '#7c4f86', '#2c5f8f', '#e9c25a', '#c94f6d', '#86b35c', '#26384f'];
+  g.fillStyle = '#34618c'; g.fillRect(-1, -1, W + 2, H + 2);
+  for (let i = 0; i < 40; i++) spray(g, r(0, W), r(0, H), r(1, 2.6), i % 2 ? '120,176,205' : '24,48,92', 0.3);
+  const wave = (x, k) => H / 2 + Math.sin(x * 0.19 + k * 1.1) * 0.9 + Math.sin(x * 0.43 + k * 2.3) * 0.45;
+  for (let k = 0; k < 9; k++) { const w = r(0.25, 0.6), up = Array.from({ length: 36 }, (_, i) => [i * 2 - 1, wave(i * 2, k * 0.55) + (k - 4) * 0.36]); poly(g, [...up, ...up.map(([x, y]) => [x, y - w - 0.25 * Math.sin(x * 0.7 + k)]).reverse()], hues[k]); }
+  for (let i = 0; i < 17; i++) {
+    const x = 2 + i * 3.7 + r(-0.7, 0.7), c = hues[(i * 3 + 1) % 10], d = hues[(i * 3 + 4) % 10], ink = '#1d2733';
+    if (i % 4 === 0) { const s = r(0.8, 1.15), y = r(1.7, 2.3); for (let q = 5; q > 0; q--) dot(g, x, y, (s * q) / 4, q % 2 ? c : d); }
+    else if (i % 4 === 1) { poly(g, [[x, 0.9], [x, 3.6], [x + 1.7, 0.9]], '#efe6d2'); poly(g, [[x - 0.15, 0.9], [x - 0.15, 3.1], [x - 1.2, 0.9]], c); blob(g, [[x - 1.4, 0.75], [x + 1.9, 0.75], [x + 1.3, 0.25], [x - 0.9, 0.25]], d, ink, 0.05); }
+    else if (i % 4 === 2) blob(g, [[x - 1.5, 1], [x - 0.6, 2.9], [x + 0.6, 3.2], [x + 1.5, 1.9], [x + 0.5, 1.5], [x + 0.2, 0.5]], c, ink, 0.06);
+    else for (let q = 0; q < 6; q++) oval(g, x + Math.cos(q * 1.05) * 0.8, 1.9 + Math.sin(q * 1.05) * 0.8, 0.62, 0.3, q * 1.05, q % 2 ? c : d);
+  }
+  for (let i = 0; i < 26; i++) stroke(g, [[r(0, W), r(0, H)], [r(0, W), r(0, H)]].map(([x], q, a) => [a[0][0] + q * r(1, 2.4), r(0.3, 3.5)]), hues[i % 10], r(0.04, 0.1));
+  poly(g, [[63.4, 0], [W + 1, 0], [W + 1, H], [63.1, H]], '#b8322c'); for (let i = 0; i < 5; i++) spray(g, r(64, 68), r(0, H), 1.4, '122,24,26', 0.3);
+  g.globalAlpha = 0.4; for (const x of [12, 30.5, 49]) for (const [a, b, c, d] of [[x, 0, x + 0.04, 3], [x + 3.4, 0, x + 3.44, 3], [x, 3, x + 3.44, 3.04]]) box(g, a, b, c, d, '#10161d'); g.globalAlpha = 1; // the doors, painted over like all the rest
+}
+/** The green house beside it: a figure on the white plaster between every two windows; windows and door every 21.87 / 8 m. */
+function yardLife(g, r) {
+  g.clearRect(-1, -1, 25, 5);
+  const step = 21.87 / 8, ink = '#24262a', hues = ['#d8603f', '#2f7f86', '#e2b23f', '#7d9a4a', '#a34a6b', '#3f6ea8', '#d98a3a'];
+  for (let k = 1; k < 8; k++) {
+    const x = k * step, c = hues[k - 1], d = hues[(k + 2) % 7], side = k % 2 ? 1 : -1;
+    if (k % 3 === 0) { stroke(g, [[x, 0.1], [x + 0.08 * side, 1], [x, 1.7]], '#4d6b3a', 0.09); for (let q = 0; q < 7; q++) oval(g, x + Math.cos(q * 0.9) * 0.34, 1.95 + Math.sin(q * 0.9) * 0.34, 0.28, 0.14, q * 0.9, c); dot(g, x, 1.95, 0.17, ink); }
+    else if (k % 3 === 1) place(g, x, 1.45, side * 1.2, 1.5, () => { fish(g, c, d, ink); });
+    else { blob(g, [[x - 0.45, 0.35], [x - 0.5, 1.3], [x, 1.75], [x + 0.5, 1.3], [x + 0.45, 0.35]], c, ink, 0.05); dot(g, x, 2.05, 0.33, '#e9c9a2'); dot(g, x - 0.12, 2.1, 0.045, ink); dot(g, x + 0.12, 2.1, 0.045, ink); stroke(g, [[x - 0.14, 1.94], [x, 1.88], [x + 0.14, 1.94]], ink, 0.035); }
+    for (let i = 0; i < 5; i++) dot(g, x + r(-0.6, 0.6), r(0.2, 2.6), r(0.03, 0.08), d);
+  }
+}
 
 /** The drawing on a canvas of its own, with what a few years do to paint on a wall. The seed is fixed, so a painting looks the same on every visit. */
 export function paintWall(p) {

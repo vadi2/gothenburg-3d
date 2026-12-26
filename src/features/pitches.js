@@ -46,6 +46,7 @@ import { PAVILION_GROUND } from '../yards/pavilion-garden.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
 import { CARE_GROUND } from '../yards/care-home-court.js';
 import { JOHANNEBERG_GROUND } from '../yards/johannebergsskolan-yard.js';
+import { RINGON_GROUND } from '../yards/ringon-park.js';
 
 export const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that. What lies on a yard of asphalt says its own height, in dm, after its outline: that ground is higher (car-park-ground.js)
 const ROOM = 0.6;               // m between a goal and the middle of a trunk
@@ -98,7 +99,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
   ...LUNDEN_GROUND,
-  ...JOHANNEBERG_GROUND,
+  ...JOHANNEBERG_GROUND, ...RINGON_GROUND,
   ...CARE_GROUND,
   ['mint', TORPA_COURT],
   ...TOLTORP_WEST_GROUND, ...OLOFSHOJD_GROUND,

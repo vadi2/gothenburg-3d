@@ -1,4 +1,4 @@
-"""Leaves out the tramways that the map already has, but the city does not, and three disused railway tracks, and puts right nine others: two in a tunnel, seven at Olskroken (T24);
+"""Leaves out the tramways that the map already has, but the city does not, and three disused railway tracks, and puts right ten others: two in a tunnel, seven at Olskroken (T24), one on Ringön;
 and adds the tramway that the map has only as a street (T10).
 
 Usage: python3 -I pipeline/planned_tracks.py [DATA_DIR]   (default: public/data)
@@ -40,6 +40,8 @@ CORRECT = [
         (19962, 15028, 21357, 16968))),
     ((4870, 4813, 5280, 5000), {"tu": 1, "lv": -1}),                # crossovers between the two tunnels of Västlänken at the Central Station
     ((5292, 4955, 4858, 4867), {"tu": 1, "lv": -1}),
+    # Ringön: the siding along Järnmalmsgatan is gone west of the corner of Manufakturgatan; growing beds stand there on the photo of 2025
+    ((5068, 16078, 2948, 14702), {"p": [5068, 16078, 4618, 15803, 4047, 15454, 3785, 15293]}),
 ]
 
 # Overture knows a way that is both a tramway and a lane for buses only as a road. These are all of them (OpenStreetMap's ways with railway=tram and highway, 26 December).
@@ -71,7 +73,7 @@ def without(segs):
     if 0 < gone < len(ABSENT):
         print(f"planned_tracks: only {gone} of {len(ABSENT)} tracks are where they were; look for the others")
     for at, right in CORRECT:
-        found = [s for s in kept if s["t"] == "rail" and near(ends(s), at)]
+        found = [s for s in kept if s["t"] == "rail" and (near(ends(s), at) or s["p"] == right.get("p"))]
         if len(found) != 1:
             print(f"planned_tracks: {len(found)} tracks at {at}, not 1")
         for s in found:
