@@ -476,7 +476,7 @@ try {
         for (const r of rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > z) !== (r[j + 1] > z) && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) odd = !odd;
         return odd;
       });
-      const near = (x, z) => { for (let a = 0; a < 6.28; a += 0.52) if (under(x + 0.35 * Math.cos(a), z + 0.35 * Math.sin(a))) return true; return under(x, z); };
+      const near = (x, z) => { if (under(x, z)) return true; for (let a = 0; a < 6.28; a += 0.52) if (under(x + 0.35 * Math.cos(a), z + 0.35 * Math.sin(a))) return true; return false; };
       for (let q = 0; q < pos.count; q += 4) {
         if (normal.getY(q) > -0.99) continue;
         const at = [0, 1, 2, 3].map((k) => [pos.getX(q + k), pos.getZ(q + k)]);
