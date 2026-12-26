@@ -1,4 +1,4 @@
-// Drives, paths to the doors, car parks, small streets and hedges, Brudaremossen and the hut by the lake south of it (T67): car parks, walks and streets as in OpenStreetMap, the rest made up between them and the houses.
+// Drives, paths to the doors, car parks, small streets and hedges, Brudaremossen: the yard on the road and the station of the masts (T67): car parks, walks and streets as in OpenStreetMap, the rest made up between them and the houses.
 // Written by pipeline/western_villas.py and ways_to_houses.py from pipeline/far/brudaremossen.json, not by hand. Which lists there are: src/yards/far.js.
 export const BUILT = [[5000, 950, 5150, 1150], [5400, 1400, 5550, 1550]];
 export const HEDGED = BUILT;

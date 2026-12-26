@@ -9,7 +9,7 @@ The last houses between x 5000 and the eastern edge of the ground, z 0 to 4000. 
 - **The station:** four roofs, the pale hall about 8 m high, the long house 6, by their shadows. The shadow of the tower gives the scale: 1.7 m for each metre.
 
 ## The rest
-- **The yard on the road there** (5010 to 5105, 1015 to 1090): dark sheds and containers round a yard of gravel. Two outlines of the map were lorries in the photo.
+- **The yard on the road there** (5010 to 5105, 1015 to 1090): dark sheds and containers round a yard of gravel, which the game paves with asphalt. Two outlines of the map were lorries in the photo.
 - **Brudarebacken** (5290 to 5305, 510 to 545): the lodge of the ski slope, two wings. Five sheds of the map by the car park are not in the photo of 2021; the map is newer, so they are drawn, as plain sheds. **The great cellar** (5361, 345): 30 by 17 m, grass on its roof, a pale front to the south, about 8 m high. The map gives no name; it looks like a reservoir for water.
 - **Helenedal** (5585 to 5745, 3835 to 3990): a farm with long barns under faded tiles round a yard, the big house south of the road (four floors on the map, 7 m to its eaves by its shadow), and a low modern house under brown plants. **Månstorpet** (5200 to 5300, 3805 to 3870): workshops under red and grey sheet. **The hall** (5498, 3776), 63 m long, white and grey roof: what it is for is not known.
 - **Boråsvägen east of x 6007**: beyond the photo. Places and outlines from the map, all else a guess.

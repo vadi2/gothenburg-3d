@@ -11,6 +11,7 @@ const SIDE = 2.4, TOP = 300, TIP = 331, OLD_SIDE = 1.6, OLD = 71, OLD_TIP = 172,
 const WAYS = [-0.17, 1.92, 4.01].map((a) => [Math.sin(a), -Math.cos(a)]); // of the wires: north, and a third of a turn on each time
 /** Of the great mast: where a wire is fixed, m up, and how far off it ends. Of the old one the same. */
 const WIRES = [[58, 115], [115, 115], [172, 215], [230, 215], [284, 215]], OLD_WIRES = [[112, 120], [150, 120]];
+const ends = (wires) => [...new Set(wires.map((w) => w[1]))];
 const NEAR = 1300; // m: from farther off no wire is seen
 
 export default {
@@ -20,7 +21,8 @@ export default {
     if (!ctx.outskirtsComing) return; // no ground there
     const { kit, mat, circle } = await createSites(ctx, 'brudaremossen-mast', { closed: true });
     let stands = true;
-    for (const [at, r, h] of [[MAST, 1.7, TIP], [TOWER, R, OLD_TIP]]) {
+    const blocks = [[MAST, WIRES], [TOWER, OLD_WIRES]].flatMap(([[x, z], wires]) => ends(wires).flatMap((off) => WAYS.map(([u, v]) => [[x + u * off, z + v * off], 1.6, 1.2]))); // what holds the wires
+    for (const [at, r, h] of [[MAST, 1.7, TIP], [TOWER, R, OLD_TIP], ...blocks]) {
       const ring = circle(...at, r, 12), house = { r: [Array.from(ring, (v, i) => Math.round(v * (i % 2 ? -10 : 10)))], h: h * 10 }; // as in buildings.json
       ctx.addCollider(ring, 'building', house);
       ctx.addPassRule((x, z, c) => c.data === house && !stands);
@@ -93,6 +95,6 @@ function old(p) {
 const wiresOf = (wires, side) => (p, ground) => {
   for (const [x, z] of WAYS) {
     for (const [up, off] of wires) p.limb([x * side * 0.55, up, z * side * 0.55], [x * off, ground(x * off, z * off) + 0.9, z * off], 0.05, 0.05, WIRE, 3);
-    for (const off of new Set(wires.map((w) => w[1]))) p.box(2.6, 2.4, 2.6, CONCRETE, x * off, ground(x * off, z * off), z * off);
+    for (const off of ends(wires)) p.box(2.6, 2.4, 2.6, CONCRETE, x * off, ground(x * off, z * off), z * off);
   }
 };
