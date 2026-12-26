@@ -5,10 +5,10 @@ import { fillBays } from '../traffic/car-park.js';
 /** The middle of the first and the last place, x and z in metres, how many, which way the cars point in degrees from east to north, the share of places taken, and whether lines are painted. */
 const ROWS = [
   [2496.4, 676.3, 2521.4, 675.9, 11, 90, 0.7, 1], [2517.3, 686.6, 2523.3, 686.6, 3, 90, 1, 0], // north of Ekmanska
-  [2489.6, 721, 2489.6, 735.5, 6, 0, 0.8, 0], [2511.8, 725, 2511.8, 725, 1, 92, 1, 0], // along its western wall, and in the yard east of it
-  [2371.4, 766.1, 2399.6, 764.3, 11, 92, 0.35, 1], [2372.3, 777.2, 2380.1, 777.2, 4, 90, 0.9, 1], [2388.5, 777, 2403.3, 777, 6, 90, 0.4, 1], // in the wood
+  [2489.6, 721, 2489.6, 735.5, 6, 0, 0.8, 0], [2510.1, 725, 2510.1, 725, 1, 92, 1, 0], // along its western wall, and in the yard east of it
+  [2371.4, 766.1, 2396.8, 764.5, 10, 92, 0.35, 1], [2372.3, 777.2, 2380.1, 777.2, 4, 90, 0.9, 1], [2388.5, 777, 2403.3, 777, 6, 90, 0.4, 1], // in the wood
   [1767.3, 583.8, 1770.8, 583.3, 2, 98, 1, 0], [1766, 571.9, 1766, 571.9, 1, 98, 1, 0], // beside the red-roofed house
-  [2363.2, -97.3, 2362, -92, 3, -8, 1, 0], [2367.3, -104.7, 2372.7, -107.7, 3, 60, 0.7, 1], // before the school
+  [2364, -97.3, 2362.8, -92, 3, -8, 1, 0], [2367.3, -104.7, 2372.7, -107.7, 3, 120, 0.7, 1], // before the school
 ];
 const LONG = 5, WIDEST = 2.6; // m
 
