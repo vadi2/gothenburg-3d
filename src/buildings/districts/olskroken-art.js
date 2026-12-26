@@ -91,7 +91,7 @@ export const OLSKROKEN = {
       const at = gable && k === rows.length - 1 ? [L / 2] : Array.from({ length: n }, (_, i) => (i + 0.5) * bw);
       for (const m of at) {
         if (door && !k && Math.abs(m - door * L) < bw / 2) {
-          const g = ground(door); paint(PALE); flat(m - 1, m + 1, g, y1 + 0.1, 0.03); paint('#4d3a2b'); flat(m - 0.85, m + 0.85, g, y1 - 0.6, 0.05); pane(m - 0.85, m + 0.85, y1 - 0.55, y1, 0.05);
+          const g = ground(door); paint(PALE); flat(m - 1, m + 1, g, y1, 0.11); paint('#4d3a2b'); flat(m - 0.85, m + 0.85, g, g + 2.5, 0.125); pane(m - 0.85, m + 0.85, g + 2.65, y1 - 0.12, 0.125); // clear of the foot
           paint('#a29d92'); box(m - 1.3, m + 1.3, g - 0.3, g + 0.16, 1.1);
         } else window(pens, m - W / 2, m + W / 2, y0, y1);
         lintel(pens, m - W / 2, m + W / 2, y1);
@@ -122,7 +122,7 @@ export const OLSKROKEN = {
       OLD_ROWS.forEach((y) => { window(pens, a, b, y, y + tall, '#cfc6b2'); if (!yard) lintel(pens, a, b, y + tall); });
       if (!yard) { paint('#23272a'); flat(m - 0.35, m + 0.35, 0.35, 0.95, 0.12); paint(YELLOW); flat(m - 0.45, m + 0.45, 0.95, 1.1, 0.12); }
     }
-    if (yard) { const m = bw * Math.floor(n / 2), g = ground(m / L), h = Math.max(g + 2.3, 2.6); if (m) { paint('#bdb39c'); flat(m - 0.72, m + 0.72, g, h + 0.2, 0.11); paint('#4a3527'); flat(m - 0.55, m + 0.55, g, h, 0.12); } }
+    if (yard) { const m = bw * Math.floor(n / 2), g = ground(m / L), h = Math.max(g + 2.3, 2.6); if (m) { paint('#bdb39c'); flat(m - 0.72, m + 0.72, g, h + 0.2, 0.15); paint('#4a3527'); flat(m - 0.55, m + 0.55, g, h, 0.16); } }
     else { const N = Math.round(L / 0.55); paint('#5d3228'); for (let i = 0; i < N; i++) flat(((i + 0.2) * L) / N, ((i + 0.8) * L) / N, eaves - 0.85, eaves - 0.45, 0.05); box(0, L, eaves - 0.45, eaves - 0.2, 0.18); }
   },
   /** The round tower on the corner of the railway's house, before the wall that cuts it off. `r`: its radius, `back`: how far its middle lies behind that wall, `up`: metres above the eaves, `sheet`: its flat cone. */
@@ -147,7 +147,7 @@ export const OLSKROKEN = {
       for (let i = 0; i < 9; i++) s.flat((i * s.L) / 9, (i * s.L) / 9 + (i ? 0.025 : 0.06), y, y + 1, 0.005);
     }
     const metal = sheeting(t, cap);
-    pens.paint('#5d3228'); ring(r, top - 0.5, top - 0.2, r + 0.35); ring(r + 0.35, top - 0.2, top);
+    pens.paint('#5d3228'); ring(r, top - 0.5, top - 0.2, r + 0.35); ring(r + 0.35, top - 0.2, top); ring(r + 0.35, top, top, r + 0.45);
     metal(sheet); ring(r + 0.45, top, top + 0.12); ring(r + 0.45, top + 0.12, top + 2.5, 0.5); ring(0.5, top + 2.5, top + 2.9, 0.4); ring(0.6, top + 2.9, top + 3.2, 0.02);
   },
   /** Ånässkolan's clock tower: before the wall and a floor higher, three windows side by side on each floor over an arch of rough stone, a clock under a round gable, a low dome, a lantern and a thin spire.
@@ -160,18 +160,18 @@ export const OLSKROKEN = {
       s.brick(wall); s.flat(0, s.L, y0, top, 0);
       s.paint('#d8cba6'); s.flat(0, s.L, top - 1.5, top - 0.1, 0.02); s.box(0, s.L, top - 1.6, top - 1.45, 0.08);
       if (k) continue;
-      const c = s.L / 2;
-      s.paint('#d8cba6'); s.box(0, s.L, rows[0][0] - 1.45, rows[0][0] - 1.2, 0.12);
+      const c = s.L / 2, r = 1.6, rim = r + 0.6;
+      s.paint('#d8cba6'); for (const [a, b] of [[0, c - rim], [c + rim, s.L]]) s.box(a, b, rows[0][0] - 1.45, rows[0][0] - 1.2, 0.12); // on both sides of the arch
       for (const [a, b] of rows) {
         s.paint('#d8cba6'); s.flat(c - 2.75, c + 2.75, b + 0.1, b + 0.35, 0.03); s.box(c - 2.75, c + 2.75, a - 0.25, a - 0.1, 0.1);
         for (const e of [-1.75, 0, 1.75]) window(s, c + e - 0.6, c + e + 0.6, a, b);
       }
-      const r = 2.1, spring = g + 2.9, K = 12, arc = (i, q) => [c - Math.cos((i * Math.PI) / K) * q, spring + Math.sin((i * Math.PI) / K) * q]; // the door in its arch
-      s.plaster('#b5ad98'); s.flat(c - r - 0.8, c + r + 0.8, foot, spring, 0.05); halfDisc(s, arc, r + 0.8, 0.05);
-      s.paint('#8f8874'); for (let i = 0; i < K; i++) { const [a, b, d, e] = [arc(i + 0.94, r), arc(i + 0.94, r + 0.8), arc(i + 1, r + 0.8), arc(i + 1, r)]; s.quad([a, e, d, b], 0.06); }
+      const spring = g + 2.1, K = 12, arc = (i, q) => [c - Math.cos((i * Math.PI) / K) * q, spring + Math.sin((i * Math.PI) / K) * q]; // the door in its arch
+      s.plaster('#b5ad98'); s.flat(c - rim, c + rim, foot, spring, 0.05); halfDisc(s, arc, rim, 0.05);
+      s.paint('#8f8874'); for (let i = 0; i < K; i++) { const [a, b, d, e] = [arc(i + 0.94, r), arc(i + 0.94, rim), arc(i + 1, rim), arc(i + 1, r)]; s.quad([a, e, d, b], 0.06); }
       s.paint('#5a4534'); s.flat(c - r, c + r, g, spring, 0.07); s.paint('#3a4144'); halfDisc(s, arc, r, 0.07);
       s.paint('#453527'); for (const e of [-1.4, -0.7, 0, 0.7, 1.4]) s.flat(c + e - 0.05, c + e + 0.05, g, spring + Math.sqrt(r * r - e * e) - 0.05, 0.085); s.flat(c - r, c + r, spring - 0.1, spring + 0.1, 0.085);
-      for (const e of [-1.05, -0.35, 0.35, 1.05]) s.pane(c + e - 0.24, c + e + 0.24, g + 1.4, g + 2.6, 0.085);
+      for (const e of [-1.05, -0.35, 0.35, 1.05]) s.pane(c + e - 0.24, c + e + 0.24, g + 0.95, g + 1.9, 0.085);
     }
     const [cx, cy] = P(m, (out - back) / 2), deep = (out + back) / 2, metal = sheeting(t, cap);
     // The edge of the roof, drawn on all four sides, and a gently rising skirt up to the dome.

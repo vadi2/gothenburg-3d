@@ -43,7 +43,7 @@ export const LOOKS = {
   killingen: { ...slab(['#96553f']), rail: '#b7c3ac' },                      // orange-red, pale green balconies
   // The city's own houses.
   anasSchool: { style: STONE, walls: ['#bd9f69'], brick: 1, roof: 'hipped', sheet: '#a5605c', hall: 4, // 1902: four tall floors
-    art: [{ kind: 'schoolTower', near: [2164.05, 1308.3], wall: '#bd9f69', m: 29.6, half: 4.6, out: 0.8, back: 6.5, top: 4, rows: [[7.2, 9.4], [11.7, 14], [16.1, 18]], sheet: '#a5605c', green: '#6c8f84' }] },
+    art: [{ kind: 'schoolTower', near: [2164.05, 1308.3], wall: '#bd9f69', m: 29.2, half: 4.6, out: 0.8, back: 6.5, top: 4, rows: [[7.8, 9.8], [11.7, 14], [16.1, 18]], sheet: '#a5605c', green: '#6c8f84' }] },
   anasGym: { style: LAMELLA, plain: 1, walls: ['#bd9f69'], brick: 1, roof: 'hipped', tiles: 1 },
   caretaker: { style: WOOD, walls: ['#6b4f3a'], roof: 'hipped', sheet: '#a5605c', eaves: 0.9 },
   redbergGym: { style: STONE, walls: [RED], brick: 1, roof: 'gabled', tiles: 1, hall: 4 },
