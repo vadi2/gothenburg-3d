@@ -44,11 +44,11 @@ check(!same, `none of them is there more than once (${same})`);
 const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800 || z < -3400);
 const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
-const TALLEST = [5050.1, -2728.7]; // the boiler house of the waste plant, surveyed: 44 m
+const TALLEST = [[5050.1, -2728.7, 450], [-3553.8, 5876.4, 465], [-3251, 6312.9, 560]]; // surveyed: the boiler house of the waste plant, 44 m, the red tower on Mandolingatan, 46.3 m, and the hospital at Frölunda Torg, 55.9 m
 const doubled = houses.filter((b, i) => b.c !== 'annexe' && houses.some((a, j) => j < i && a.c !== 'annexe' && near(boxMiddle(a.r[0]), boxMiddle(b.r[0])))); // on the line between two areas
 check(!doubled.length, `no house stands there twice${doubled.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
-const odd = houses.filter((b) => !(b.h >= 18 && b.h < (near(boxMiddle(b.r[0]), TALLEST) ? 450 : 440)));
-check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, the boiler house up to 45${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
+const odd = houses.filter((b) => !(b.h >= 18 && b.h < (TALLEST.find((t) => near(boxMiddle(b.r[0]), t))?.[2] ?? 440)));
+check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, but for three surveyed ones${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
 
 // A place of pipeline/western_villas.py is four files: what is asked for, its houses, those in far-houses.json, and the ground here without plain boxes and hedges made up
 const PLACES = 'pipeline/far/', places = existsSync(PLACES) ? readdirSync(PLACES).filter((f) => f.endsWith('.json') && !f.endsWith('-houses.json')).map((f) => f.slice(0, -5)) : [];
