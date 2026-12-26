@@ -4,7 +4,7 @@ import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { pileFoot } from '../core/low-water.js';
 import { inDock } from './pontoons.js';
 import { inPool } from './harbour-pool.js';
-import { HARBOUR_MOUTH } from './harbour-mouth.js';
+import { HARBOUR_MOUTH, REPLACED } from './harbour-mouth.js';
 
 const ABOVE = 0.2;    // m over the quay, below the platforms round houses and the jetties with a footpath
 const HALF = 1.2;     // half the width of a pier that is only a line
@@ -42,6 +42,7 @@ export function planPiers(lines, shore, deckAt, ground) {
     const xz = [...flatToXZArray(p)], n = xz.length, closed = n > 6 && Math.hypot(xz[0] - xz[n - 2], xz[1] - xz[n - 1]) < 0.2;
     if (inDock((xz[0] + xz[n - 2]) / 2, (xz[1] + xz[n - 1]) / 2)) continue; // afloat: pontoons.js
     if (inPool(xz[0], xz[1])) continue; // harbour-pool.js
+    if (REPLACED.some(([x, z]) => Math.hypot((xz[0] + xz[n - 2]) / 2 - x, (xz[1] + xz[n - 1]) / 2 - z) < 0.5)) continue;
     let edge = closed ? xz.slice(0, n - 2) : strip(xz);
     const size = Math.abs(areaOf(edge));
     if (size < 4) continue;

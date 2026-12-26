@@ -5,7 +5,7 @@
 // Guesses: all colours but pale and dark, no. 27 being one of the new houses of 1985 to 1989, the fronts on Husargatan, no. 18, ground floors, doors and yards.
 import { paint } from '../../core/landmark-kit.js';
 import { front, spread } from './haga-corners.js';
-import { counter, eaves, floors, gable, meet, SHOP, skin, under, walls, way } from './haga-dragonen.js';
+import { counter, eaves, floors, gable, meet, onLedge, SHOP, skin, under, walls, way } from './haga-dragonen.js';
 import { foot, slab, upright } from './haga-kanonen.js';
 import { back, low } from './linne-east.js';
 import { edge, ledge, off } from './linne-row.js';
@@ -35,7 +35,7 @@ const HOUSES = [
 
 export default [
   { name: 'Haga Nygata, south side west of Husargatan', at: [-444, 995], also: [[-465, 993]], origin: O, heading: 0, door: place(-450, 987.4), build: (p, f, drop) => { corner(p, f, drop); modern(p, f, drop); },
-    shops: [counter(NORTH[0], [1, 2].map((i) => AXES[0][i]), AXES[0][3], 2.7, 9.2), counter(NORTH[0], [5, 7].map((i) => AXES[0][i]), AXES[0][6], 2.7, 9.2)] },
+    shops: [counter(NORTH[0], [1, 2].map((i) => AXES[0][i]), AXES[0][3], 2.7, 9.2, false, onLedge(3.05)), counter(NORTH[0], [5, 7].map((i) => AXES[0][i]), AXES[0][6], 2.7, 9.2, false, onLedge(3.05))] },
   { name: 'Husargatan 19 and 21', at: HOUSES[0].at, also: [HOUSES[1].at], origin: O, heading: 0, door: place(-440, 1028), build: (p, f, drop) => HOUSES.slice(0, 2).forEach((h) => wooden(p, f, drop, h)) },
   { name: 'Skolgatan 18 and 20, Östra Hagaskolan', at: HOUSES[2].at, also: [HOUSES[4].at], origin: O, heading: 0, door: place(-504, 1024), build: (p, f, drop) => HOUSES.slice(2).forEach((h) => wooden(p, f, drop, h)) },
 ];
