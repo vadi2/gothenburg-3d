@@ -1,6 +1,7 @@
 // The edge between still water and land: wet earth, sedge and reeds round ponds and lakes, a stone rim round pools.
 // Where the reeds stand is made up; the outlines of the water are from the map.
 import { distSqToSegment, flatToXZArray } from '../core/geo.js';
+import { EXTENT } from '../ui/map/kinds.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
 import { gardenPool } from '../yards/pools.js';
@@ -29,9 +30,7 @@ export default {
       w.r.forEach((ring, hole) => {
         const shore = walk(flatToXZArray(ring), hole > 0);
         if (BUILT.has(w.c)) rim(ctx, shore, HIGH_RIM[w.n] ?? RIM_UP, stone);
-        else {
-          overgrow(ctx, shore, wet, stands, rnd);
-        }
+        else overgrow(ctx, shore, wet, stands, rnd);
       });
     }
 
@@ -50,7 +49,7 @@ export default {
 
 /** What grows along `shore`, points as walk() gives them: added to wet and stands, for growth(). open: it is a part of a shore, and does not end where it began. */
 export function overgrow(ctx, shore, wet, stands, rnd, open = false) {
-  for (const p of shore) p.path = pathNear(ctx, p.x, p.z);
+  for (const p of shore) { p.path = pathNear(ctx, p.x, p.z); p.cut = atEdge(p); }
   wetEdge(ctx, shore, wet, rnd, open);
   plant(ctx, shore, stands, rnd);
 }
@@ -117,6 +116,9 @@ export function walk(xz, island) {
   return out;
 }
 
+/** On the straight line where the map cuts a lake: water goes on there, see far-lakes.js. */
+const atEdge = ({ x, z }) => Math.abs(x - EXTENT.minx) < 0.3 || Math.abs(x - EXTENT.maxx) < 0.3 || Math.abs(z - EXTENT.minz) < 0.3 || Math.abs(z - EXTENT.maxz) < 0.3;
+
 /** m from the edge of the nearest path or street: they cross ponds on footbridges, where neither mud nor reeds belong. */
 function pathNear(ctx, x, z) {
   let near = Infinity;
@@ -132,7 +134,7 @@ function wetEdge(ctx, shore, { pos, col, idx }, rnd, open) {
   const first = pos.length / 3, w = ACROSS.length, n = shore.length;
   const from = idx.length;
   shore.forEach((p, i) => {
-    const wide = 0.7 + 0.6 * rnd(), clear = p.path < 0.4 ? 0 : 0.8 + 0.2 * rnd();
+    const wide = 0.7 + 0.6 * rnd(), clear = p.path < 0.4 || p.cut ? 0 : 0.8 + 0.2 * rnd();
     for (const [out, hides, light] of ACROSS) {
       const x = p.x + p.nx * out * wide, z = p.z + p.nz * out * wide;
       pos.push(x, ctx.heightAt(x, z) + 0.02, z);
@@ -184,7 +186,7 @@ function plant(ctx, shore, stands, rnd) {
       if (kind && rnd() < 0.35) continue;
       const out = kind ? 0.35 * (rnd() - 0.5) : 0.1 - 1.7 * rnd(), along = (rnd() - 0.5) * STEP;
       const x = p.x + p.nx * out - p.nz * along, z = p.z + p.nz * out + p.nx * along;
-      stands[kind].push([x, ctx.heightAt(x, z), z, 0.7 + 0.5 * rnd()]);
+      if (!p.cut) stands[kind].push([x, ctx.heightAt(x, z), z, 0.7 + 0.5 * rnd()]);
     }
   });
 }

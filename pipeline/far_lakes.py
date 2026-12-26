@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/far_lakes.py [RAW_DIR] [DATA_DIR]   (defaults: data-r
 Needs: pip install numpy scipy rasterio shapely pyarrow. Run after build_terrain.py and build_outskirts.py, or when terrain.bin or outskirts.bin
 conflicts in a merge: take the ones from main and run this again. A second run changes nothing.
 The height maps out there see tree tops on the shores, so that the ground under a lake climbed by up to 14 m. Here the ground under each
-becomes level in both height grids, as build_terrain.py does it inside the play area. A lake across the edge of that is made whole in water.json.
+becomes level in both height grids, as build_terrain.py does it inside the play area. Of a lake across the edge of that, the part in there stays in water.json.
 
 Output: {"lakes": [{"y": height of the ground under it, m, "r": outline and islands, [x, y, ...] in dm, y north}, ...]}
 """
@@ -41,6 +41,7 @@ class Grid:
     def __init__(self, h, x0, top, cell, fade, keep):
         self.h, self.x0, self.top, self.cell, self.fade, self.keep = h, x0, top, cell, fade, keep
         self.set = np.zeros(h.shape, bool)  # already level under another lake
+        self.lakes = np.zeros(h.shape, int)  # how many share a point
 
     def under(self, p):
         """The corners of all cells that p touches."""
@@ -63,7 +64,8 @@ class Grid:
 
     def level(self, at, y):
         mine = at & ~self.keep
-        if np.any(np.abs(self.h - y)[mine & ~self.set] > 0.06):  # else it is level from an earlier run: fading the ground out twice would change it
+        alone = mine & (self.lakes == 1)
+        if np.any(np.abs(self.h - y)[alone if alone.any() else mine & ~self.set] > 0.06):  # else it is level from an earlier run: fading the ground out twice would change it
             away = ndi.distance_transform_edt(~at)
             t = np.clip(1 - away / self.fade, 0, 1)
             t = np.where(self.keep | self.set, 0, t * t * (3 - 2 * t))
@@ -91,34 +93,32 @@ def main(raw, data):
     u, v = np.meshgrid(ring["x0"] + np.arange(ring["cols"]) * ring["cell"], -ring["z0"] - np.arange(ring["rows"]) * ring["cell"])
     outer = Grid(unpack(far[first:], ring), ring["x0"], -ring["z0"], ring["cell"], RING_FADE, shapely.contains_xy(grid.buffer(1), u, v))
 
-    layer = json.loads((data / "water.json").read_text())
     shape = lambda w: shapely.Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]])
-    here = [(w, shape(w)) for w in layer["water"] if w.get("r") and w["c"] in STILL]
+    here = [shape(w) for w in json.loads((data / "water.json").read_text())["water"] if w.get("r")]
     flat = lambda p: [[int(v) for v in np.round(np.asarray(r.coords)[:-1] * 10).ravel()] for r in (p.exterior, *p.interiors)]
-    lakes, across, path = [], 0, data / "far-lakes.json"
+    lakes, path = [], data / "far-lakes.json"
     before = {str(l["r"]): l["y"] for l in json.loads(path.read_text())["lakes"]} if path.exists() else {}
-    found = [p for g, c in zip(table["geometry"], table["class"]) if c in STILL for p in polys(shapely.simplify(g.intersection(around), SMOOTH)) if p.area > LEAST and not p.within(CLIP)]
-    for p in sorted(found, key=lambda p: -p.area):
-        inside, joined = p.difference(CLIP).area, [w for w, s in here if s.intersects(p) and s.intersection(p).area > 1]
-        if inside < 1:
-            continue
-        at, at_far = inner.under(p), outer.under(p)
+    found = [p for g, c in zip(table["geometry"], table["class"]) if c in STILL for p in polys(shapely.simplify(g.intersection(around), SMOOTH)) for p in polys(p.difference(CLIP)) if p.area > LEAST]
+    found = [p for p in found if not any(s.intersects(p) and s.intersection(p).area > p.area / 2 for s in here)]  # the basins by Skatås: basins.py
+    corners = [(inner.under(p), outer.under(p)) for p in found]
+    for at, at_far in corners:
+        inner.lakes += at
+        outer.lakes += at_far
+    for p, (at, at_far) in sorted(zip(found, corners), key=lambda f: -f[0].area):
+        joined = p.distance(CLIP) < 0.1 and any(s.distance(p) < 0.1 for s in here)
         near = inner.inside(p)
-        z = near if len(near) > 40 else outer.inside(p)
+        z = near if len(near) > 40 or p.within(grid) else outer.inside(p)
         # Two that share a corner of the ground get one height if they can. The larger one comes first; in the city all is level already.
         taken = np.concatenate([inner.h[at & (city if joined else inner.set)], outer.h[at_far & outer.set & ~outer.keep]])
         own, other = np.percentile(z, LOW), np.median(taken) if len(taken) else np.inf
         beside = abs(own - other) < ALIKE
-        level = before.get(str(flat(p)), round(float(other if beside else own), 1))
+        known = before.get(str(flat(p)), np.inf)
+        level = known if abs(own - known) < 0.5 else round(float(other if beside else own), 1)
         inner.level(at, level)
         outer.level(at_far, level)
-        if joined:
-            joined[0]["r"] = flat(p)
-            across += 1
-        else:
-            lakes.append({"y": level, "r": flat(p)})
+        lakes.append({"y": level, "r": flat(p)})
         c = p.representative_point()
-        print(f"({c.x:.0f}, {-c.y:.0f}) {p.area / 1e4:.1f} ha at {level:.1f} m, the ground was {z.min():.1f} to {z.max():.1f}" + (" across the edge of the map" if joined else "") + (" as its neighbour" if beside else ""))
+        print(f"({c.x:.0f}, {-c.y:.0f}) {p.area / 1e4:.1f} ha at {level:.1f} m, the ground was {z.min():.1f} to {z.max():.1f}" + (" goes on in the city" if joined else "") + (" as its neighbour" if beside else ""))
 
     # The coarse grid goes on under the city's; there it repeats that.
     k = int(ring["cell"] / cell)
@@ -130,10 +130,8 @@ def main(raw, data):
     for name, new, old in (("terrain.bin", q(inner, head) + terrain[n:], terrain), ("outskirts.bin", far[:first] + q(outer, ring) + far[first + m:], far)):
         if new != old:
             (data / name).write_bytes(pack.compress(new))
-    if across:
-        pack.write_layer(data / "water.json", layer)
     path.write_text(pack.in_lines({"lakes": lakes}), encoding="utf-8")
-    print(f"{len(lakes)} lakes, {sum(len(r) for l in lakes for r in l['r']) // 2} corners, {across} across the edge")
+    print(f"{len(lakes)} lakes, {sum(len(r) for l in lakes for r in l['r']) // 2} corners")
 
 
 if __name__ == "__main__":

@@ -7,11 +7,11 @@ import { growth, overgrow, random, walk } from './pond-shores.js';
 const UP = 0.05;                 // m from the ground to the water, as in water.js
 const PIECE = 60, NEAR = 260, GONE = 320; // points of a shore, some 100 m, that grow together; m from the eye to where they do, and to where they are no longer drawn
 
-/** Their outlines [x, z, ...] in m, one list of rings per lake, `y`: the height of the ground there. Also the part out there of a lake that the edge of the map cuts. */
+/** Closes them to the bike, and gives their outlines [x, z, ...] in m, one list of rings per lake. outskirts.js asks for it before it sows its trees, which keep out of water. */
 export async function farWater(ctx) {
-  const [{ lakes }, { water }, { extent_m: [, south] }] = await Promise.all(['far-lakes', 'water', 'meta'].map((n) => ctx.load(n)));
-  const across = water.filter((w) => w.r && w.c === 'lake' && w.r[0].some((v, i) => i % 2 && v < south * 10 - 10));
-  return [...lakes, ...across].map(({ r }) => r.map((ring) => flatToXZArray(ring)));
+  const lakes = (await ctx.load('far-lakes')).lakes.map(({ r }) => r.map((ring) => flatToXZArray(ring)));
+  for (const [shore, ...islands] of lakes) ctx.addCollider(shore, 'water', { c: 'lake', islands }); // islands: for the pass rule in bridges.js
+  return lakes;
 }
 
 export default {
@@ -25,7 +25,6 @@ export default {
       if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
       for (const { y, r } of lakes) {
         triangulateRings(r, y + UP, pos);
-        ctx.addCollider(flatToXZArray(r[0]), 'water', { r, c: 'lake' });
         r.forEach((ring, hole) => {
           const shore = walk(flatToXZArray(ring), hole > 0);
           shore.push(shore[0]);

@@ -12,6 +12,7 @@
 //   ballast - missing between two tracks, or lying on a road, a bank or a sunken track, at one of twelve known places
 //   onBridges, inStreets - a tram track lies in ballast, asphalt or grass where the aerial photo shows another of them, at known places
 //   paving  - the asphalt of a tram track ends in a step beside the street, at one of three known places
+//   lakes   - a lake beyond the map is not there, does not stop the bike, or an island in it does
 // Build first (npm run build). Usage: node tests/city.mjs [outDir]. Writes city-report.json.
 // run-all: 133 s
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -163,6 +164,12 @@ try {
     return { gone, keptMB: +(bytes / 1e6).toFixed(1), ballast, onBridges, inStreets, paving };
   }));
   await cdp.detach();
+  // Stora Delsjön, Svarte mosse, and an island in Delsjön: 1 where there should be water.
+  const lakes = await page.evaluate(() => {
+    const { ctx } = window.__game;
+    const wrong = [[4566, 2559, 1], [-4883, -2164, 1], [4436, 2751, 0]].filter(([x, z, wet]) => (ctx.blockedAt(x, z)?.kind === 'water') !== !!wet);
+    return ctx.stats.farLakes > 80 && ctx.scene.getObjectByName('far-lakes') ? wrong : [...wrong, `${ctx.stats.farLakes} lakes are drawn`];
+  });
 
   const pageErrors = await city.errors();
   const failures = {
@@ -179,8 +186,9 @@ try {
     onBridges: r.onBridges.length > 0,
     inStreets: r.inStreets.length > 0,
     paving: r.paving.length > 0,
+    lakes: lakes.length > 0,
   };
-  const report = { failed: Object.keys(failures).filter((k) => failures[k]), pageErrors, ...r };
+  const report = { failed: Object.keys(failures).filter((k) => failures[k]), pageErrors, ...r, lakes };
   writeFileSync(`${out}/city-report.json`, JSON.stringify(report, null, 1));
   console.log(JSON.stringify(report, null, 1));
   if (report.failed.length) { console.error(`FAIL: ${report.failed.join(', ')} ([x, z, what] lists above; open ?ride&x=..&z=.. to look)`); exit = 1; }

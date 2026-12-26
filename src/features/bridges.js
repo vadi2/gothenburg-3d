@@ -14,7 +14,7 @@
 //      ctx.bridges.lowRuns(s)   the same, and where it is so low that nothing can stand below it
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
 import { redLamps } from '../core/red-lamps.js';
-import { flatToXZArray, distSqToSegment } from '../core/geo.js';
+import { flatToXZArray, distSqToSegment, pointInRing } from '../core/geo.js';
 import { fromPlanes } from '../core/planes.js';
 import { taperDecks } from '../bridges/tapers.js';
 import { dashStarts } from '../core/dash-run.js';
@@ -122,6 +122,7 @@ export default {
         return !!d && (d.piece.d.major ? d.piece.a.h > 3 : !!d.piece.d.land && d.piece.a.h > 0.6);
       }
       if (c.kind !== 'water') return false;
+      if (c.data?.islands) return c.data.islands.some((ring) => pointInRing(x, z, ring)); // far-lakes.js: no bridges there
       if (!inWater(x, z)) return true; // islands: colliders only know the outer ring
       const p = ctx.player?.position;
       // Standing on the quay below a high bridge doesn't let you ride out over the water.
