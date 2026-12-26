@@ -387,6 +387,7 @@ def main(raw="data-raw", out="public/data"):
                if g["c"] in WIDTH and not g.get("tu") and not g.get("br") and len(g["p"]) > 3]
     seen = seen[(cKDTree(known).query(seen)[0] >= ASIDE) | ~np.isin(np.arange(len(seen)), shapely.STRtree(streets).query(shapely.points(seen), "within")[0])]
     seen = seen[cKDTree(CRANES).query(seen)[0] > 12]
+    seen = seen[cKDTree(FELLED).query(seen)[0] > 5]
     seen = snapped(seen)
     data["trees"]["seen"] = [int(v) for v in seen.ravel()]
     print(f"{len(seen)} trees on no map")
