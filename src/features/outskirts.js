@@ -395,7 +395,7 @@ export async function farLines(data, out, byHomes, pause) {
     const half = data.widths[kind] / 2, points = dense(mapped, 1);
     for (const [i, p] of points.entries()) {
       if (!near(p, true) || (!always && real(...p))) continue;
-      if (kind >= HEDGE) { green.add(...p, half); continue; }
+      if (always) { green.add(...p, half); continue; }
       const [ax, az] = points[Math.max(i - 1, 0)], [bx, bz] = points[Math.min(i + 1, points.length - 1)], l = Math.hypot(bx - ax, bz - az) || 1;
       lanes.add(...p, half, (bx - ax) / l, (bz - az) / l);
     }
