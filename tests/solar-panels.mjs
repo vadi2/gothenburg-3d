@@ -41,6 +41,7 @@ import { TORP_FLOORS } from '../src/buildings/districts/karralund.js';
 import FLOORS_DELSJON from '../src/buildings/districts/floors-delsjon.js';
 import { FLOORS as FLOORS_LANSMANSGARDEN } from '../src/buildings/districts/lansmansgarden-west.js';
 import FLOORS_GARAGES from '../src/buildings/districts/floors-garages.js';
+import { FLOORS as FLOORS_FREDRIKSKULLE } from '../src/buildings/districts/fredrikskulle.js';
 import { FLOORS as FLOORS_LACKAREBACK } from '../src/buildings/districts/lackareback-rest.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
@@ -67,7 +68,7 @@ import { FLOORS as FLOORS_SELMA } from '../src/buildings/districts/selma.js';
 import { FLOORS as FLOORS_EXPORT } from '../src/buildings/districts/exportgatan-north.js';
 import { PANELS as NYA_VARVET } from '../src/buildings/districts/nya-varvet.js';
 import { PANELS as SKALLTORP } from '../src/buildings/districts/skalltorp.js';
-import { PANELS as SKALLTORP_NORTH } from '../src/buildings/districts/skalltorp-north.js';
+import { FLOORS as FLOORS_SKALLTORP_NORTH, PANELS as SKALLTORP_NORTH } from '../src/buildings/districts/skalltorp-north.js';
 import { PANELS as HAGEN_EDGE } from '../src/buildings/districts/hagen-edge.js';
 import { PANELS as PAVELUND } from '../src/buildings/districts/pavelund.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
@@ -84,6 +85,7 @@ globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { LOOKS } = await import('../src/buildings/suburbs.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
 
 PANELS.push(...BRUNNSBO_HILLS, ...BRUNNSBO_NORTH, ...BACKA, ...SAGEN); FLOORS.push(DECK, ...FLOORS_BACKA, ...FLOORS_SAGEN, ...FLOORS_TOP, ...FLOORS_SELMA, ...FLOORS_EXPORT); // north of Brunnsbo, and Backa (T72)
+FLOORS.push(...FLOORS_SKALLTORP_NORTH); // Skälltorp north (T72)
 PANELS.push(...LONG_HOUSE); FLOORS.push(...FLOORS_SKAR); // Skår (T55)
 const EAVES = 0.6; // m
 let bad = 0;
@@ -126,6 +128,7 @@ FLOORS.push(...FLOORS_GODHEMS_BACKE); // Godhems Backe (T39)
 FLOORS.push(...FLOORS_SKAR_NORTH, ...FLOORS_KRISTINEDAL); // Skår north of z 1700, Kristinedal (T64)
 FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
 FLOORS.push(...FLOORS_KAVEROS);
+FLOORS.push(...FLOORS_FREDRIKSKULLE); // Fredrikskulle in Mölndal (T63)
 FLOORS.push(...FLOORS_LANSMANSGARDEN); // Länsmansgården's western half (T52)
 FLOORS.push(...FLOORS_GARAGES);
 FLOORS.push(...FLOORS_KUNGSHOJD, ...FLOORS_OTTERHALLAN); // Kungshöjd and Otterhällan (T40)

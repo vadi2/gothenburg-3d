@@ -273,7 +273,8 @@ def places():
             for x0, z0, x1, z1 in place["boxes"]:
                 if not (DRAWN[0] <= x0 < x1 <= DRAWN[2] and DRAWN[1] <= z0 < z1 <= DRAWN[3]):
                     raise SystemExit(f"{path.name}: box {x0}, {z0}, {x1}, {z1} is not from north-west to south-east, or reaches past the ground of the game, {DRAWN}")
-            out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("more", []), place.get("links", False), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json", place.get("sheds", False)
+            if place["boxes"]:  # none: only the gardens round houses that come from elsewhere
+                out[path.stem] = place["boxes"], place.get("seen", []), place.get("cut", []), place.get("more", []), place.get("links", False), place.get("year", YEAR), PLACES / f"{path.stem}-houses.json", place.get("sheds", False)
     return out
 
 
@@ -306,9 +307,11 @@ def main(raw, data, only=None):
         there = {str(r) for r in rings} | ({str(b["r"]) for b in json.loads(path.read_text())} if path.exists() else set())  # its own from the last run are not in its way
         rings += [r for r in areas if str(r) not in there]
         others = [np.array(r).reshape(-1, 2) / 10 for r in rings]
-        taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.Point(o[0])) < 60]
+        taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.LineString(o)) < 60]
         homes_here = [t for t in taken if t.area >= HOME]
         used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], {(x, z): hand for x, z, *hand in seen_here}
+        works = PLACES.parent / "works" / f"{name}.json"  # a place of works and shops, see works_ground.py: what a house is there that "seen" does not name
+        rest = json.loads(works.read_text()).get("rest") if works.exists() else None
         queue, whole = [], set()  # a roof, its corners with their heights (of `more` only how high the eaves are above the ground, m), and what is said of it by hand; the outlines that CUT has
         middle = lambda p: ((p.bounds[0] + p.bounds[2]) / 2, -(p.bounds[1] + p.bounds[3]) / 2)
         for middles, courts, cuts, tops, hand in cut_here:
@@ -316,8 +319,8 @@ def main(raw, data, only=None):
             whole.update(mine_too)
             points = np.vstack([corners[k][:-1] for k in mine_too])
             for q in parts(joined([corners[k][:, :2] for k in mine_too]), courts, cuts):
-                top = next((t for x, z, t in tops if q.contains(shapely.Point(x, -z))), None)
-                queue.append((q, np.array([[0, 0, top]]) if top else points, hand))
+                top, *own = next(((t, *c) for x, z, t, *c in tops if q.contains(shapely.Point(x, -z))), (None,))  # with a class of its own, if one stands there
+                queue.append((q, np.array([[0, 0, top]]) if top else points, [*own, hand[1]] if own else hand))
         for ring, height, *hand in more_here:
             p = shapely.Polygon([(x, -z) for x, z in ring])
             if not p.is_valid or not area.contains(p.centroid):
@@ -371,6 +374,8 @@ def main(raw, data, only=None):
             px, seen, place = as_seen(q, max(h, 2), photo)
             if hand:
                 c, w = hand
+            elif rest and q.area >= HOME and h >= LOW:
+                c, w = rest
             elif q.area >= HOME and h >= LOW:
                 c, w = "detached", words(q, px, place)
             else:
