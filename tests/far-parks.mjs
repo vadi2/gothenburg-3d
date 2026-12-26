@@ -38,6 +38,9 @@ for (const { kind, flats, rings } of waters) {
   if (below) buried.push(middle(rings[0]));
 }
 check('Every pond and lake is covered with water from shore to shore', waters.length > 100 && !holed.length, `${waters.length} waters, not ${at(holed) || 'one'} left open`);
+// far_parks.py leaves out water where the ground is steep: not by the joint of the two grids, in the middle of a shore. Points in Delsjön and by the lake at (4922, -60).
+const dry = [[4808, 2884], [4808, 3320], [4811, 2080], [4811, -130]].filter(([x, z]) => !waters.some(({ rings }) => outline(rings).has(x, z)));
+check('The lakes keep their water where the city ends', !dry.length, at(dry) || 'all four points');
 check('No ground comes through the water', !buried.length, at(buried) || 'none');
 
 const uneven = waters.filter(({ kind, rings }) => {

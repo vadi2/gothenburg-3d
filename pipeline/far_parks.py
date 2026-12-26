@@ -27,7 +27,7 @@ LEAST = 150    # m2 of water
 JETTY = 2.5  # half the width of what is no shore: the map leaves jetties out of the water, and they would be tongues of grass
 ALIKE = 8      # m that the heights of two lakes in one square of the coarse grid may differ for the smaller to take that of the larger
 GRAZED = 0.1   # of a square: with less water in it its corners stay, or paths and houses beside a lake would tilt; the lake ends there
-BESIDE = 0.2  # the steepest slope beside a lake that was levelled, for four cells: a path along the shore would lie askew
+BESIDE = 0.2  # the steepest slope beside a lake that was levelled, for four cells and no further than the lake is wide: a path along the shore would lie askew
 VERGE = 0.6    # m of ground on each side of a way across a water
 ISLAND = 600   # m2: a smaller one is left out, for the ground map has water there
 KNOWN = 0.3    # of a water that is in water.json: then the game has it
@@ -124,20 +124,28 @@ def level(data, lakes):
         return tuple(i[there] for i in hit), boxes[there], water[there]
 
     corners = [(0, 0), (0, 1), (1, 0), (1, 1)]
+    def around(lake, at, side):
+        """The corners of the squares that hold enough of the lake."""
+        (row, col), _, water = squares(lake, at, side)
+        full = shapely.area(water) > min(GRAZED * (2 * side) ** 2, 0.2 * lake.area)
+        under = np.zeros(at.shape, bool)
+        for a, b in corners:
+            under[row[full] + a, col[full] + b] = True
+        return under
+
     for name, _, head, _, q, _, at, free in grids:
         if name == "terrain":
             free &= ~shapely.intersects(CLIP, at)
         for lake, height in zip(lakes, levels):
-            (row, col), _, water = squares(lake, at, head["cell"] / 2)
-            full = shapely.area(water) > min(GRAZED * head["cell"] ** 2, 0.2 * lake.area)
-            under = np.zeros(at.shape, bool)
-            for a, b in corners:
-                under[row[full] + a, col[full] + b] = True
+            under = around(lake, at, head["cell"] / 2)
+            if name == "terrain":  # where the grids meet, the squares of the land around stand on points of this one
+                joint = seam & around(lake, grids[1][6], grids[1][2]["cell"] / 2)
+                under[(z[joint] / head["cell"]).astype(int), (x[joint] / head["cell"]).astype(int)] = True
             under &= free
             free &= ~under
             q[under] = round(height / head["scale"])
         for lake, height in zip(lakes, levels):
-            bank = free & shapely.dwithin(lake, at, 4 * head["cell"])
+            bank = free & shapely.dwithin(lake, at, min(4 * head["cell"], lake.area ** 0.5))  # a pond on a slope digs no pit in it
             rise = BESIDE * shapely.distance(lake, at[bank])
             q[bank] = np.round(np.clip(q[bank], (height - rise) / head["scale"], (height + rise) / head["scale"]))
     _, _, head, _, q, _, at, _ = grids[1]
@@ -155,7 +163,7 @@ def level(data, lakes):
             flat = np.max([np.abs(q[row + a, col + b] * head["scale"] - height) for a, b in corners], axis=0) < 0.2
             parts.append(part.intersection(shapely.union_all(boxes[flat])))
         rest = shapely.union_all(parts)
-        if rest.area < 0.9 * lake.area:
+        if rest.area < lake.area - min(1000, 0.1 * lake.area):
             print(f"lake at ({lake.representative_point().x:.0f}, {-lake.representative_point().y:.0f}): {lake.area - rest.area:.0f} of {lake.area:.0f} m2 left out, for the ground is steep there")
         out += [p for p in polys(rest) if p.area >= min(LEAST, lake.area / 2)]
     for name, whole, _, first, q, before, *_ in grids:
