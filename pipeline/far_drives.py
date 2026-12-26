@@ -1,14 +1,14 @@
 """What is paved round the homes beyond the old edge: drives, lanes between rows, car parks, patios and paths, for src/features/far-paving.js (T69).
 
 Usage: python3 -I pipeline/far_drives.py RAW_DIR DATA_DIR [PLACE]   (a place of western_villas.py, or all of them; after far_houses.py ... lists, for no paving lies under a house, and after garage_fronts.py)
-Writes pipeline/far-paving/<place>.json, which far_layers.py puts together as public/data/far-paving.json. Needs numpy, scipy, pillow, pyproj, pyshp, shapely.
+Writes pipeline/far-paving/<place>.json, which far_layers.py puts together as public/data/far-paving.json, and into the place's list of houses a `way` with `guess` for each garage that garage_fronts.py was not sure of; it puts the layers together itself. Needs numpy, scipy, pillow, pyproj, pyshp, shapely.
 
 Sources, CC0, Göteborgs Stad: the edges of roads and paths, walls, fences and hedges of Baskarta SHP, and the aerial photo of 2025 that western_villas.py keeps in RAW_DIR/west.
 Paved is what is grey in the photo and smooth: a lawn is green, soil and roof tiles are brown, and bare woods and rock are as grey, but rough. From its smoothest spots it grows as far as the grey goes, though not over an edge, a wall, a fence or a hedge of the survey.
 Where the edges of the survey close round a piece of it, that piece has their shape. A garage whose gate is known gets a drive in any case: in the photo the shade of a house often hides it.
 What it can't know: asphalt under trees in leaf or in deep shade, decks of wood, gravel that is brown. Look at the picture of the game from above, beside the photo.
 
-Output: {"unit": 0.2, "paving": [[kind, [x, z, dx, dz, ...], hole, ...], ...]}, x east and z south, each point as its difference from the one before; kind 0 asphalt, 1 slabs. Sorted by place, so that two branches rarely meet in one line.
+Output: [[kind, [x, z, dx, dz, ...], hole, ...], ...] in units of 0.2 m, x east and z south, each point as its difference from the one before; kind 0 asphalt, 1 slabs. Sorted by place, so that two branches rarely meet in one line.
 """
 import json, math, pathlib, sys
 
@@ -23,7 +23,7 @@ import far_layers
 import measure_heights as heights
 import shapefile
 from garage_fronts import GARAGE, walls
-from western_villas import HERE, PLACES, Photo, places
+from western_villas import Photo, places
 
 UNIT = far_layers.PAVING_UNIT
 K, TILE, AROUND = 4, 200, 20  # pixels to a metre; m: the photo is read in squares of TILE with AROUND m more on each side
@@ -41,6 +41,11 @@ CLOSE, DRAWN = 3.5, 0.4  # m: a gap between houses twice as wide is no way for a
 LANE = 8  # m: a face of the survey no wider is a street or a path however rough
 CUT = 100  # m: pieces are cut along this grid, for a street with all of its drives is one piece of a kilometre with a hundred holes
 DRIVE = 18  # m: no drive is longer that nobody sees
+
+
+def corners(b):
+    """The outline of a house, in metres."""
+    return np.reshape(b["r"][0] if isinstance(b["r"][0], list) else b["r"], (-1, 2)) / 10
 
 
 def lines(raw, layer, kinds, bounds):
@@ -167,7 +172,7 @@ def gates(rows, known, houses):
     for b in rows:
         if b.get("c") not in GARAGE or "way" in b and not b.get("guess"):
             continue
-        p, best = shapely.Polygon(np.reshape(b["r"][0] if isinstance(b["r"][0], list) else b["r"], (-1, 2)) / 10).buffer(0), None
+        p, best = shapely.Polygon(corners(b)).buffer(0), None
         for start, end, out in walls(p):
             strip = shapely.Polygon([start + out * 0.3, end + out * 0.3, end + out * 6, start + out * 6])
             covered = lambda tree: shapely.area(shapely.intersection(tree.geometries[tree.query(strip)], strip)).sum() / strip.area
@@ -188,7 +193,7 @@ def drives(rows, known, houses):
     for b in rows:
         if "way" not in b:
             continue
-        ring = np.array(b["r"][0] if isinstance(b["r"][0], list) else b["r"]).reshape(-1, 2) / 10
+        ring = corners(b)
         a = math.radians(b["way"])
         n, side = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
         front, across = (ring @ n).max(), ring @ side
@@ -230,7 +235,7 @@ def read(raw, data, boxes, year, rows, others):
     photo = Photo(raw / "west", year)
     edges, fences = lines(raw, "kommunikation", ("Vägkant",), (west, south, east, north)), lines(raw, "markdetaljer", ("Mur", "Staket", "Häck"), (west, south, east, north))
     edges += bridged(edges)
-    outline = lambda b: shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))
+    outline = lambda b: shapely.make_valid(shapely.Polygon(corners(b), [np.reshape(h, (-1, 2)) / 10 for h in b["r"][1:]]))
     houses = np.array([outline(b) for f in ("far-houses", "buildings") for b in json.loads((data / f"{f}.json").read_text())["buildings"]])
     trees = [shapely.STRtree(g) for g in (edges, fences, houses)]
     kinds = [], []
@@ -261,6 +266,7 @@ def main(raw, data, only=None):
     everywhere = places()
     if only not in (None, *everywhere):
         raise SystemExit(f"No place {only}")
+    far_layers.main(data)  # no paving lies under a house of today
     before = []
     for name, (boxes, *_, year, path) in everywhere.items():
         if only in (None, name):

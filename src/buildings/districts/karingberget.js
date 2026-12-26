@@ -1,14 +1,15 @@
-// What is no villa on Käringberget and by Hinsholmskilen, x -6592 to -6000, z 2850 to 5168: barracks and halls of the old coastal artillery regiment, the school, terraces and homes round courts (T69).
+// What is no villa on Käringberget and by Hinsholmskilen, x -6592 to -6000, z 3000 to 5168: barracks and halls of the old coastal artillery regiment, the school, terraces and homes round courts (T69).
 // Outlines and eaves are the city's survey, roofs and the colours of walls that show are read off its aerial photo of 2025; windows, doors and the walls that lie in shade are a guess: docs/reference/karingberget.md.
-// The houses are in public/data/far-houses.json; the villas get their looks in grimmered.js, western-walls.js and western-villas.js.
+// The houses are in public/data/far-houses.json; the villas get their walls in grimmered.js and their roofs in western-villas.js.
 import { INDUSTRY, LAMELLA } from '../styles.js';
 import { all, houseAt, nameLooks, settleHouses } from './settle.js';
 
 const YELLOW = '#e2cf9c', WHITE = '#e6e3da', RED = '#8c4a3f', GREY = '#a3a9aa', PALE = '#c9cbc6', SEDUM = '#85763f', DARK = '#444c54', TILES = '#9c7264', ORANGE = '#b9794f';
 const NORTH = [-0.25, 0.97], EAST = [0.97, 0.25], away = (d) => d.map((v) => -v);
 
+const plaster = (more) => ({ style: LAMELLA, walls: [YELLOW], plain: 1, roof: 'gabled', stack: 0, ...more });
 /** Yellow plaster under tiles; `pitch`: metres the roof rises per metre. */
-const barracks = (felt, pitch = 0.42, more) => ({ style: LAMELLA, walls: [YELLOW], plain: 1, roof: 'gabled', pitch, tiles: 1, felt, stack: 0, ...more });
+const barracks = (felt, pitch = 0.42, more) => plaster({ pitch, tiles: 1, felt, ...more });
 const hall = (wall, sheet, more) => ({ style: INDUSTRY, walls: [wall], roof: 'gabled', pitch: 0.16, sheet, noPlant: 1, lights: 0, ...more });
 const flatHall = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: PALE, noPlant: 1, ...more });
 const school = (felt, more) => ({ style: LAMELLA, walls: ['#d3cfc4'], plain: 1, fresh: 1, roof: 'flat', felt, cap: '#8d9296', noPlant: 1, stack: 0, ...more });
@@ -28,14 +29,14 @@ const { LOOKS, named } = nameLooks('karingberget', [
   ...all(barracks(TILES), [[-6165.95, 3263.65], [-6187.1, 3336.35], [-6202.35, 3431.8], [-6321.8, 3567.6], [-6256.8, 3569.6], [-6154.5, 3623.5], [-6135.55, 3611.1]]),
   ...all(barracks(ORANGE), [[-6186, 3497.75], [-6017.65, 3645.45], [-6063.25, 3665.85]]),
   ...all(barracks('#a9806a'), [[-6105.4, 3512.1], [-6040.3, 3650.1]]),
-  [-6143.8, 3436.7, barracks('#8a6f64', undefined, { roof: undefined, pitch: undefined, tiles: undefined, skirt: [5.3, 2.1, '#8a6f64'] })], // slopes to the street and to the court, all round
+  [-6143.8, 3436.7, plaster({ roof: undefined, felt: '#8a6f64', skirt: [5.3, 2.1, '#8a6f64'] })], // slopes to the street and to the court, all round
   [-6108.95, 3422.15, barracks('#8a6f64', 0.35)],
-  ...all(barracks(undefined, 0.2, { tiles: undefined, sheet: '#59636c', walls: ['#d8cfb8'], lights: 0 }), [[-6055.6, 3389.75], [-6039.4, 3389.6], [-6023.5, 3389.6]]),
-  ...all(barracks(undefined, 0.3, { tiles: undefined, sheet: DARK, walls: [RED] }), [[-6481.3, 3382.75], [-6459.9, 3413]]),
-  [-6465.55, 3088.1, barracks(undefined, 0.35, { tiles: undefined, roof: 'hipped', sheet: '#7b838a', walls: [GREY] })],
-  ...all({ ...barracks(undefined, 0.2), roof: 'flat', tiles: undefined, felt: '#66727a', cap: WHITE, walls: ['#ddd8ca'], noPlant: 1 }, [[-6392.85, 3406.35], [-6417.75, 3432.7]]),
+  ...all(plaster({ pitch: 0.2, sheet: '#59636c', walls: ['#d8cfb8'], lights: 0 }), [[-6055.6, 3389.75], [-6039.4, 3389.6], [-6023.5, 3389.6]]),
+  ...all(plaster({ pitch: 0.3, sheet: DARK, walls: [RED] }), [[-6481.3, 3382.75], [-6459.9, 3413]]),
+  [-6465.55, 3088.1, plaster({ pitch: 0.35, roof: 'hipped', sheet: '#7b838a', walls: [GREY] })],
+  ...all(plaster({ roof: 'flat', felt: '#66727a', cap: WHITE, walls: ['#ddd8ca'], noPlant: 1 }), [[-6392.85, 3406.35], [-6417.75, 3432.7]]),
   [-6218.7, 4706.2, barracks('#a07c6c', 0.2, { walls: ['#d9d2c0'] })],
-  [-6347.2, 4200.5, barracks(undefined, 0.1, { tiles: undefined, sheet: '#6f7a80', walls: [WHITE] })],
+  [-6347.2, 4200.5, plaster({ pitch: 0.1, sheet: '#6f7a80', walls: [WHITE] })],
   // By the quay: six boat halls side by side, the works with its slip, the garages.
   ...all(hall(GREY, '#8f979c', { pitch: 0.22, ridge: [0.94, 0.34] }), [[-6464.35, 2990.65], [-6476.15, 3023.35], [-6472.2, 3012.45], [-6468.3, 3001.55], [-6484, 3045.15], [-6480.1, 3034.25]]),
   ...all(hall(GREY, '#858d93', { pitch: 0.06 }), [[-6428.6, 3039.8], [-6378.3, 3059.1]]),

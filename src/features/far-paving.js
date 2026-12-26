@@ -8,7 +8,7 @@ import { linesOf, streetMaterial } from './outskirts.js';
 const CELL = 400, SEEN = 2200; // m
 const SLABS = ['#858179', '#8c867b', '#7d7972']; // their colours, by lot
 const CLEAR = 1.5; // m beside it without a tree
-const HEDGE = 0.5; // m from its middle
+const HEDGE = 0.5, TRUNK = 0.75; // m from its middle that no path comes nearer
 const PATH = 1.2, AHEAD = 14, ASIDE = 9, OUT = 1.4, STEP = 0.5; // m: how wide a path to a door is, how long at most straight on and after a bend, how far before the door that bend is, and how fine it looks for its way
 
 /** The pieces of far-paving.json: { kind: 0 asphalt or 1 slabs, rings: [x, z, ...] in m, the first the outline and the others holes }. */
@@ -25,12 +25,13 @@ export default {
     if (!ctx.outskirtsBuilding) return; // no ground there
     const grid = new Grid(40), listed = ctx.farPaved;
     const on = (x, z) => grid.at(x, z).some(([xz, ...holes]) => pointInRing(x, z, xz) && !holes.some((h) => pointInRing(x, z, h)));
+    const lay = (rings) => { const { minx, minz, maxx, maxz } = ringBounds(rings[0]); grid.insert(rings, minx, minz, maxx, maxz); };
     ctx.onFarPaving = on;
     ctx.farPaved = (x, z) => !!listed?.(x, z) || on(x, z) || on(x + CLEAR, z) || on(x - CLEAR, z) || on(x, z + CLEAR) || on(x, z - CLEAR);
     /** Outskirts waits for this before it plants its trees. */
     ctx.farPaving = ctx.load('far-paving').then((data) => {
       const pieces = piecesOf(data);
-      for (const { rings } of pieces) { const { minx, minz, maxx, maxz } = ringBounds(rings[0]); grid.insert(rings, minx, minz, maxx, maxz); }
+      for (const { rings } of pieces) lay(rings);
       return pieces;
     }).catch((err) => { console.warn('[far-paving] lawn up to the doors:', err.message); return []; });
     ctx.later('far-paving', async ({ add, pause, until }) => {
@@ -42,15 +43,16 @@ export default {
       group.name = 'far-paving';
       if (ctx.farHouses) {
         const doors = await ctx.farEntrances;
-        const mapped = pieces.length, hedges = new Grid(20);
+        const mapped = pieces.length, hedges = new Grid(20), trunks = new Grid(20);
+        for (const [x, z] of ctx.edgeTrees ?? []) trunks.insert([x, z], x - TRUNK, z - TRUNK, x + TRUNK, z + TRUNK);
         for (const line of await ctx.load('far-hedges').then(linesOf, () => [])) for (let i = 1; i < line.length; i++) { // no path goes through one
           const [[ax, az], [bx, bz]] = [line[i - 1], line[i]];
           hedges.insert([ax, az, bx, bz], Math.min(ax, bx) - HEDGE, Math.min(az, bz) - HEDGE, Math.max(ax, bx) + HEDGE, Math.max(az, bz) + HEDGE);
         }
-        const blocked = (x, z) => ctx.blockedAt(x, z) || hedges.at(x, z).some((s) => distSqToSegment(x, z, ...s) < HEDGE ** 2);
+        const blocked = (x, z) => ctx.blockedAt(x, z) || hedges.at(x, z).some((s) => distSqToSegment(x, z, ...s) < HEDGE ** 2) || trunks.at(x, z).some(([a, b]) => Math.hypot(a - x, b - z) < TRUNK);
         for (let i = 0; i < doors.length; i += 2) {
           const ring = grid.near(doors[i], doors[i + 1], AHEAD).length && pathTo(doors[i], doors[i + 1], on, blocked);
-          if (ring) pieces.push({ kind: 1, rings: [ring] });
+          if (ring) { pieces.push({ kind: 1, rings: [ring] }); lay([ring]); } // the path to the next door may end at this one
           if (i % 100 === 0) await pause();
         }
         paths = pieces.length - mapped;
@@ -86,17 +88,19 @@ export function pathTo(x, z, on, blocked) {
   if (len < 1) return null; // no way out is known
   nx /= len; nz /= len;
   if (on(x + nx * 0.8, z + nz * 0.8)) return null;
+  const shut = (px, pz, dx, dz, d) => [-0.7, 0.7].some((s) => blocked(px + dx * d - dz * s, pz + dz * d + dx * s));
   const reach = (px, pz, dx, dz, most) => {
     for (let d = STEP; d <= most; d += STEP) {
-      const qx = px + dx * d, qz = pz + dz * d;
-      if ([-0.7, 0.7].some((s) => blocked(qx - dz * s, qz + dx * s))) return 0;
-      if (on(qx, qz)) return d + STEP;
+      if (shut(px, pz, dx, dz, d)) return 0;
+      if (on(px + dx * d, pz + dz * d)) return d + STEP;
     }
     return 0;
   };
   const straight = reach(x, z, nx, nz, AHEAD), half = PATH / 2;
   const side = (px, pz, dx, dz, s) => [px - dz * s, pz + dx * s];
-  if (straight) return [...side(x, z, nx, nz, half), ...side(x + nx * straight, z + nz * straight, nx, nz, half), ...side(x + nx * straight, z + nz * straight, nx, nz, -half), ...side(x, z, nx, nz, -half)];
+  const outline = (...at) => [...at.flatMap((p) => side(...p, half)), ...at.reverse().flatMap((p) => side(...p, -half))];
+  if (straight) return outline([x, z, nx, nz], [x + nx * straight, z + nz * straight, nx, nz]);
+  for (let d = STEP; d < OUT + STEP; d += STEP) if (shut(x, z, nx, nz, Math.min(d, OUT))) return null; // up to the bend
   const px = x + nx * OUT, pz = z + nz * OUT;
   let best = null;
   for (let turn = -7; turn <= 7; turn++) { // up to 105 degrees to either side
@@ -105,8 +109,7 @@ export function pathTo(x, z, on, blocked) {
   }
   if (!best) return null;
   const { d, dx, dz } = best, mx = nx + dx, mz = nz + dz, fit = 2 / (mx * mx + mz * mz); // the corner points of a bend lie on its bisector
-  const bend = (s) => side(px, pz, mx * fit, mz * fit, s);
-  return [...side(x, z, nx, nz, half), ...bend(half), ...side(px + dx * d, pz + dz * d, dx, dz, half), ...side(px + dx * d, pz + dz * d, dx, dz, -half), ...bend(-half), ...side(x, z, nx, nz, -half)];
+  return outline([x, z, nx, nz], [px, pz, mx * fit, mz * fit], [px + dx * d, pz + dz * d, dx, dz]);
 }
 
 /** One geometry of all these pieces, on the ground as it is drawn. */

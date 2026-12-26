@@ -34,9 +34,15 @@ check(lists.flat().length === data.paving.length && lists.flat().every((p) => al
 
 const { buildings } = json('public/data/far-houses.json'), middle = (r) => { let x = 0, y = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; } return [x / r.length / 5, -y / r.length / 5]; };
 const flat = (r) => r.map((v, i) => (i % 2 ? -v : v) / 10);
-const under = buildings.filter((b) => { const [x, z] = middle(b.r[0]); return b.r.length === 1 && pointInRing(x, z, flat(b.r[0])) && on(x, z); });
+const under = buildings.filter((b) => { // 10 m2 or more of it
+  if (b.r.length > 1) return false;
+  const r = flat(b.r[0]), xs = r.filter((_, i) => i % 2 === 0), zs = r.filter((_, i) => i % 2);
+  let n = 0;
+  for (let x = Math.min(...xs) + 0.5; x < Math.max(...xs); x++) for (let z = Math.min(...zs) + 0.5; z < Math.max(...zs); z++) n += on(x, z) && pointInRing(x, z, r);
+  return n >= 10;
+});
 check(!under.length, `no house stands on it${under.slice(0, 9).map((b) => ` ${middle(b.r[0]).map(Math.round)}`)}`);
-// A garage with a gate has paving before it: half a metre before the wall that `way` looks through
+// A garage with a gate has paving before it: 0.8 m before the wall that `way` looks through
 let gates = 0, paved = 0;
 for (const b of buildings) {
   if (b.way === undefined) continue;
@@ -55,6 +61,7 @@ check(straight?.length === 8 && Math.abs(width(straight) - 1.2) < 0.01 && Math.m
 check(pathTo(0, 0, (x) => x > 30, wall) === null && pathTo(0, 0, (x) => x > 0.2, wall) === null, 'none where the street is far, or at the door');
 check(pathTo(0, 0, street, (x) => x < 0 || (x > 2.5 && x < 3.5)) === null, 'none through a hedge');
 const bent = pathTo(0, 0, (x, z) => z > 5, wall);
+check(pathTo(0, 0, (x, z) => z > 5, (x) => x < 0 || (x > 0.7 && x < 1.3)) === null, 'none with a bend behind a hedge close to the door');
 check(bent?.length === 12 && bent.every(Number.isFinite) && Math.max(...bent.filter((_, i) => i % 2)) > 5, 'one with a bend to a drive at the side');
 await vite.close();
 if (bad) process.exitCode = 1;
