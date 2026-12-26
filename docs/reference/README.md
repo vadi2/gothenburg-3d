@@ -174,6 +174,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [kungsgatan-rebuilt.md](kungsgatan-rebuilt.md) | Strömshuset, white with bands of windows and copper floors on top, the bank beside it; Hernhutaren's red metal roofs behind old fronts; Kochska huset opposite the cathedral, bare old brick |
 | [kvarteret-johanna.md](kvarteret-johanna.md) | The block east of Fredsgatan as finished in 2026, house by house from straight photos: five colours of brick, round arches with copper, art tiles, the corner house of 1887 with its red roof |
 | [gegerfeltska-landsstatshuset.md](gegerfeltska-landsstatshuset.md) | Gegerfeltska villan, a pink-beige villa in a garden with a green bay; Landsstatshus B, plain yellow brick with a roof terrace, and its lecture hall |
+| [fixfabriken.md](fixfabriken.md) | The new blocks at Fixfabriken in Majorna: Spanjoletten's seven parts with heights and brick patterns, Sannaparken, the old wire works with its chimney |
+| [merkurhuset-ekmansgatan.md](merkurhuset-ekmansgatan.md) | Merkurhuset's new part, a measured grid of grey-beige brick; Ekmansgatan 5, a new house with pilasters and a gable |
 | [kungsportsavenyn.md](kungsportsavenyn.md) | Avenyn house by house, nos 1 to 35 and 2 to 22: the palaces at the park with bays and domes, Valandhuset, no. 27 in striped brick, the concrete and white houses of 1939 to 1970; lamps, trees, verandas; what the game has instead |
 | [lorensbergsgatan.md](lorensbergsgatan.md) | The blocks between Avenyn and Södra Vägen, house by house with measured heights: Avenyn's ornate palaces 18 and 20, a store one storey high, 1960s offices, the old courthouse; Lorensbergsparken and its theatre |
 | [arkivgatan.md](arkivgatan.md) | The three blocks between Engelbrektsgatan and Götaplatsen, house by house: red brick and cream plaster under tiles, yellow brick of the 1930s with stacks of balconies, the cinema house of 1936 |
@@ -275,6 +277,9 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Kyrkogatan: Kochska huset | -24,229 | White palace, real old brick (row 145) | kungsgatan-rebuilt |
 | Arkitektgatan: Gegerfeltska villan | -286.6,599.1 | Orange town house, real villa in a garden (row 148) | gegerfeltska-landsstatshuset |
 | Stora Badhusgatan: Landsstatshus B | -418,188 | Yellow palace, real plain brick block (row 149) | gegerfeltska-landsstatshuset |
+| Stora Badhusgatan: Merkurhuset, new part | -682,406 | Cream palace, real a grid of brick (row 150) | merkurhuset-ekmansgatan |
+| Majorna: Fixfabriken's new blocks | -3405,2297; -3347,2350; -3495,2299 | Yellow for red-brown, a tower and all gables missing (rows 151 to 153) | fixfabriken |
+| Ekmansgatan 5 | 721,1264 | Green boards, real neoclassical brick (row 154) | merkurhuset-ekmansgatan |
 | Kvarteret Johanna | 208,72 to 301,78 | Shapes right, colours and details not (rows 146, 147) | kvarteret-johanna |
 | Kungsgatan: Strömshuset, Hernhutaren | -146,360; 94,285; 99,330 | Old palaces and brick instead of what stands there since 2023 (rows 139, 140) | kungsgatan-rebuilt |
 | The auction house, Klippan | -3692,2018 | Right since #1509 | sveahuset |

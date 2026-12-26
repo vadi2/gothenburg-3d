@@ -15,14 +15,16 @@ Photo names: [photos.md](photos.md). Colours are the middle pixel of a patch, ed
 
 **The new parts are red-brown brick, not yellow.** Only the old office at the northern corner is yellow. The game has the whole block in one strong yellow, with bright yellow balconies.
 
+Positions are on the ground, from the map's outlines and the drawings; in the aerial photo the tall roofs lean 4 to 8 m to the north.
+
 | Part | Where | Floors, height (d) | Look |
 |---|---|---|---|
-| **Tall tower** | western corner, -3432,2288 | **14** with the one in the roof; 40 m to the eaves, 46 m to the ridge | Steep gables to north-west and south-east. Red-brown brick with **single blue-grey bricks scattered evenly** all over; dark brown window frames; a column of dark brown balconies up the middle of the gable |
-| Flat-roofed tower | beside it, -3415,2286 | 11, 35 m, terrace with a railing on top | Red-brown brick strewn with **pale triangles**, pointing up and down in turn; a column of eight-sided windows; yellowish frames |
-| **Second tower** | eastern corner, -3374,2290 | **11** with the one in the roof; 33 m to the eaves, 40 m to the ridge | Gables to north-west and south-east with **pale diamonds** and hardly a window; long fronts plain with framed windows |
-| Lower tower | south of it, -3373,2304 (a) | 9 on a low basement, 31 m to the ridge | Its gable has the diamonds too |
-| Row on Bruksgatan | -3393,2284 | 4, the lowest nearly twice as high as the others | Five windows a row, shops or studios (a) below |
-| Row on Walter Bengtssons gata | -3402,2316 | 5, the uppermost set back behind terraces | Six equal pieces divided by brick walls; walled front gardens on the street |
+| **Tall tower** | western corner, -3434,2295 | **14** with the one in the roof; 40 m to the eaves, 46 m to the ridge | Steep gables to north-west and south-east. Red-brown brick with **single blue-grey bricks scattered evenly** all over; dark brown window frames; a column of dark brown balconies up the middle of the gable |
+| Flat-roofed tower | beside it, -3423,2288 | 11, 35 m, terrace with a railing on top | Red-brown brick strewn with **pale triangles**, pointing up and down in turn; a column of eight-sided windows; yellowish frames |
+| **Second tower** | eastern corner, -3375,2298 | **11** with the one in the roof; 33 m to the eaves, 40 m to the ridge | Gables to north-west and south-east with **pale diamonds** and hardly a window; long fronts plain with framed windows |
+| Lower tower | south of it, -3378,2306 (a) | 9 on a low basement, 31 m to the ridge | Its gable has the diamonds too |
+| Row on Bruksgatan | -3390,2287 | 4, the lowest nearly twice as high as the others | Five windows a row, shops or studios (a) below |
+| Row on Walter Bengtssons gata | -3408,2319 | 5, the uppermost set back behind terraces | Six equal pieces divided by brick walls; walled front gardens on the street |
 | Old office | -3408,2272 | **2** on a low basement, 9.7 m | Yellow brick |
 
 The streets round it: Lantvärnsgatan to the north-west, Bruksgatan north-east, Spanjolettgatan south-east, Walter Bengtssons gata south-west.
@@ -49,7 +51,7 @@ In front: a raised terrace of pale concrete with beds, benches, thin columns of 
 135 homes, three to ten floors (w). The game has it partly in yellow, partly in red, some of it pale plaster, under broad low roofs with even balconies.
 
 - **One brick on all of it**, rough and handmade, "Red Shade" (w): `#9c7664` in sun, single bricks from orange to near black, thick pale mortar.
-- **Two groups of tall houses** at the western corner (-3367,2333) and the eastern corner (-3318,2347), low rows between them. Each group is two houses with **steep gables, about 45°**, one two floors higher than the other.
+- **Two groups of tall houses** at the western corner (-3373,2349) and the eastern corner (-3321,2355), low rows between them. Each group is two houses with **steep gables, about 45°**, one two floors higher than the other.
 - Steps of brick where a roof meets a higher wall. **A brick dormer with a wide loggia** cuts the eaves of each tall house.
 - Windows upright, 1.0 to 1.2 m wide (a), white-grey frames with one upright bar and one crossbar, set deep, dark grey sheet round them. Under each a **panel of upright bricks**; some panels stand alone as blind windows.
 - Balconies small, square, concrete slab with thin grey bars. Loggias one above the other at the corners.
@@ -57,9 +59,9 @@ In front: a raised terrace of pale concrete with beds, benches, thin columns of 
 - Roof sheet with standing seams, `#acafba` in light and `#859ec2` mirroring the sky.
 - **Yard**: straight paths of grey slabs round a lawn with cut corners, clipped hedges, brick beds, a pergola, small walled patios along all sides.
 
-## The old wire works (-3495,2299) and the house beside it (-3451,2243), seen in [spanj-factory]
+## The old wire works (-3495,2299) and the house beside it (-3438,2243), seen in [spanj-factory]
 
 - The works is **red brick** `#946b54`, two high floors at the north-eastern end, about 8 m to the eaves (a). Windows of **black steel with many small panes**, 3 m wide, high ones below and low ones above, 0.8 m of brick between them. Low black roof of corrugated sheet at that end, flat further back.
 - **A round brick chimney** at (-3469,2270), about 19 m high and 2.2 m thick (a): orange-brown above, the lower half dark brown with **eight thin white rings**.
 - In the game the works is a pale office with bands of dark glass, without a chimney.
-- The house beside it (82) has cream boards over an orange-beige ground floor, three rows of windows above it, a red-brown tiled roof with small dormers. **On its south-western gable (-3443,2263) a painting** in turquoise, white and grey-violet covers the whole wall down to the ground floor; it is an artist's work, so invent a pattern. In the game: plain white plaster.
+- The house beside it has cream boards over an orange-beige ground floor, three rows of windows above it, a red-brown tiled roof with small dormers. **On its south-western gable (-3443,2263) a painting** in turquoise, white and grey-violet covers the whole wall down to the ground floor; it is an artist's work, so invent a pattern. In the game: plain white plaster.

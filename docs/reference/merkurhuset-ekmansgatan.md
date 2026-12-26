@@ -9,7 +9,7 @@ Olsson Lyckefors, 2022 (w), Kasper Salin prize. A sober grid of brick; the first
 **In the game it is a cream plaster palace** with 21 or so small upright windows a row in white frames, a stone ground floor and green doors.
 
 - **Brick**: long, thin and rough, grey-beige: `#aaa395` under cloud, `#86827b` in shade, `#c3b7a2` in evening sun. No plaster, no frames, no cornice.
-- **The front to the street**: ten equal bays every 5.4 m and a narrower one at each end, whose glass goes **round the corner**. Piers 1.2 to 1.5 m wide, each window about 4 m wide and 2 m high in two or three panes, thin black frames. Bands of brick between the rows stand out a little from the piers.
+- **The front to the street**: ten piers with nine equal bays between them, every 5.4 m, and a narrower bay at each end, whose glass goes **round the corner**. Piers 1.2 to 1.5 m wide, each window about 4 m wide and 2 m high in two or three panes, thin black frames. Bands of brick between the rows stand out a little from the piers.
 - **Rows** (d): glass ground floor 3.4 m, **six office rows** every 3.2 m, then the top floor: **slanting glass between ten brick piers** that rise about 3 m over the edge like short fins, with a round hole (a pipe's end) near the top of each. Edge at 24 m, piers 27 m.
 - **Ground floor**: large panes in **orange-brown oak frames**, black panels between them, brown wooden doors; no shop signs, only the number.
 - **South-western end, on Surbrunnsgatan: tall round cylinders of the same brick** side by side without a window, from the ground to the height of the piers. One more at the northern corner (air).
@@ -33,3 +33,5 @@ A new house in old clothes: neoclassical, 17 small flats, 2022, architects Inobi
 
 **Roof**: bright orange pantiles, four gables with pale verges over a cross, brick-red gutters and drainpipes; lower roofs on the sides behind the shoulders.
 **Beside it**: brick houses on a hill, a wood across the street, large street trees that hide half the front in summer.
+
+**In the game**: an old house with a white plaster floor, two floors of **green wooden boards** with six windows a row and a low roof, about 10 m high. The two houses up the hill behind it (702,1298; 732,1289) are red-brown brick in the photo; the first is red boards in the game (a: seen from the street only).
