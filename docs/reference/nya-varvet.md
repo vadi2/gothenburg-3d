@@ -13,8 +13,9 @@ and x -4766 to -4500 down to z 3130 (`pipeline/nya-varvet.json`, `src/buildings/
 - **A guess:** the colour of every other wall. The old wooden houses with a look of their own are yellow, red or cream, the plaster houses pale; every house in the list of villas is white or cream, also the old ones
   (hus 59, 68, 69 and 71, the two villas of 1916); also where most doors and windows are.
 - **Hus 59**, (-4734,2829), has a roof that is longer on one side than the other, says the book; in the game both sides are alike.
-- **Not there yet:** the wall round the
-  cemetery, fences, drives and the paving round the big buildings.
+- **Not there yet:** the graves and paths of the cemetery, drives and the paving round the big buildings.
+- **The ground:** walls, fences and hedges are the city's survey (`pipeline/plot_edges.py`), also the wall round the cemetery. Eleven car parks and yards are traced off the photo of 2025 (`pipeline/asphalt_yards.py`). So is the outline of the
+  cemetery, which stands only in `public/data/landuse.json`: put it back if that is ever built anew. How high the hedges are is a guess.
 - **Two boxes had no house in the photo:** a lawn at (-4588,3001), a yard with containers at (-4682,2776).
 
 ## Långa längan east of x -4500

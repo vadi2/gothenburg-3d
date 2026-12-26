@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/park_fences.py [RAW_DIR] [DATA_DIR]    (defaults: dat
 Source: Baskarta SHP (lines "Staket"), Göteborgs Stad, CC0, no account needed. It says where a fence stands, not how high it is, what it is
 made of or where its gates are. All are drawn as mesh; how high goes by what they stand beside (CAGE, FIELD, LOW: usual heights), and a pitch
 or dog park that is fenced all the way round gets a gate on the side of the nearest street or path. Not in it: what other scripts fence already (NOT_HERE),
-and the fences that plot_edges.py has. Run it after cemetery_walls.py, plot_edges.py, pitches.py and painted_court.py. Writes park-fences.json: fences [{h: height, p: [x, y, ...]}], all in decimetres.
+and the fences that plot_edges.py has. Run it after cemetery_walls.py, plot_edges.py, pitches.py and painted_court.py, and park_walls.py after it. Writes park-fences.json: fences [{h: height, p: [x, y, ...]}], all in decimetres.
 """
 import json, pathlib, sys
 
