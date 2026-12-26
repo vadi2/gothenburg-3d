@@ -1,8 +1,9 @@
 // Backaplan's old signpost of stone, protected by law (L1960:1936): a square granite post with a rough head, "Göteborg" and an arrow on its south-east side, "Backa" and an arrow
 // on its north-east. Place from its shadow in the city's aerial photos of 2019 to 2025, moved 0.2 m so that it stands on the game's strip of slabs and not across its edge; size, shape and colours from the photo in the plan for Backaplan of 2025 (docs/reference/backaplan.md).
-// Which way the two arrows point is a guess: towards the city along the street, and towards Backa.
+// Which way the two arrows point is a guess: "Göteborg" to the south-west, as the city lies to the south, "Backa" to the north-west.
 import { noise } from '../../landmarks/klippan-rock.js';
-import { roundNormals } from './fogelberg-tower.js';
+import { rounded } from './fogelberg-tower.js';
+import { facade } from '../landmarks/facade.js';
 import { capitals } from '../landmarks/stroke-letters.js';
 
 export const POST = { x: -718.93, z: -1601.46, rot: Math.PI / 4, half: 0.2, high: 1.4 };
@@ -26,25 +27,20 @@ export function buildMilestone(p) {
   const index = [], around = 4 * n, last = rows.length * around;
   for (let k = 0; k + 1 < rows.length; k++) for (let i = 0; i < around; i++) { const [a, b] = [k * around + i, k * around + ((i + 1) % around)]; index.push(a, b, b + around, a, b + around, a + around); }
   for (let i = 0; i < around; i++) index.push(last - around + i, last - around + ((i + 1) % around), last);
-  const pos = [...rows.flat(2), 0.01, base + high, -0.02];
-  p.put({ pos: new Float32Array(pos), nor: roundNormals(pos, index), index: new Uint16Array(index) }, GRANITE);
-  const by = new Map(), face = (hex, ...v) => { let l = by.get(hex); if (!l) by.set(hex, l = []); for (let i = 2; i < v.length; i++) l.push(...v[0], ...v[i - 1], ...v[i]); };
-  const quad = (hex, a, b, c, d, N) => {
-    const e = b.map((v, i) => v - a[i]), f = c.map((v, i) => v - a[i]), up = (e[1] * f[2] - e[2] * f[1]) * N[0] + (e[2] * f[0] - e[0] * f[2]) * N[1] + (e[0] * f[1] - e[1] * f[0]) * N[2];
-    if (up > 0) face(hex, a, b, c, d); else face(hex, a, d, c, b);
-  };
-  for (const [words, nx, nz, way, size] of [['GÖTEBORG', 0, 1, 1, 0.0078], ['BACKA', 1, 0, 1, 0.0092]]) {
+  p.add(rounded([...rows.flat(2), 0.01, base + high, -0.02], index), GRANITE);
+  const f = facade(p);
+  for (const [words, nx, nz, way, size] of [['GÖTEBORG', 0, 1, -1, 0.0078], ['BACKA', 1, 0, 1, 0.0092]]) {
     const P = (y0) => (u, v, d) => [nx * (half + 0.007 + d) + nz * u, base + y0 + v, nz * (half + 0.007 + d) - nx * u], w = 0.0045, N = [nx, 0, nz];
-    capitals({ quad }, P(0.93), words, size, 0, CUT);
-    const A = P(0.86), arm = (u0, v0, u1, v1) => { const l = Math.hypot(u1 - u0, v1 - v0), eu = (-(v1 - v0) / l) * w, ev = ((u1 - u0) / l) * w; quad(CUT, A(u0 - eu, v0 - ev, 0), A(u1 - eu, v1 - ev, 0), A(u1 + eu, v1 + ev, 0), A(u0 + eu, v0 + ev, 0), N); };
+    capitals(f, P(0.93), words, size, 0, CUT);
+    const A = P(0.86), arm = (u0, v0, u1, v1) => { const l = Math.hypot(u1 - u0, v1 - v0), eu = (-(v1 - v0) / l) * w, ev = ((u1 - u0) / l) * w; f.quad(CUT, A(u0 - eu, v0 - ev, 0), A(u1 - eu, v1 - ev, 0), A(u1 + eu, v1 + ev, 0), A(u0 + eu, v0 + ev, 0), N); };
     arm(-0.11 * way, 0, 0.11 * way, 0); arm(0.11 * way, 0, 0.065 * way, 0.032); arm(0.11 * way, 0, 0.065 * way, -0.032);
   }
   for (let i = 0; i < 90; i++) { // grass in the joint round its foot
     const side = i % 4, u = (r() * 2 - 1) * 0.24, o = half + 0.01 + 0.05 * r(), [x, z] = [[u, o], [o, u], [u, -o], [-o, u]][side], h = 0.05 + 0.1 * r(), lean = 0.05 * (r() - 0.3), t = r() * 3.14, c = Math.cos(t) * 0.006, s = Math.sin(t) * 0.006;
     const tip = [x * (1 + lean * 4), base + h, z * (1 + lean * 4)], a = [x - c, base - 0.02, z - s], b = [x + c, base - 0.02, z + s];
-    face(i % 3 ? GRASS : STRAW, a, b, tip); face(i % 3 ? GRASS : STRAW, b, a, tip);
+    for (const k of [-1, 1]) f.tri(i % 3 ? GRASS : STRAW, a, b, tip, [k * s, 0, -k * c]); // seen from both sides
   }
-  by.forEach((l, hex) => p.tris(l, hex));
+  f.done();
 }
 
 /** `sites`: what createSites() returned. */

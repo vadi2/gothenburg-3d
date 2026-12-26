@@ -1,7 +1,9 @@
 // The lookout tower in Fogelbergsparken: a small square tower of rough stone on the edge of the highest rock, sprayed with paint, with a concrete top and an iron railing.
 // Place, size and turn of the top from the city's aerial photos of 2019 to 2025; the walls, the slanting slab at its foot and all heights from the photo in the parks report of 2016
 // (docs/reference/city-parks.md), judged by the railing, so give or take half a metre. Guesses: the sides away from the path, and how far the rock reaches. No way up is known, so none is built.
+import * as THREE from 'three';
 import { noise } from '../../landmarks/klippan-rock.js';
+import { rect } from '../landmarks/facade.js';
 
 export const TOWER = { x: -114.3, z: 1253.5, rot: 0.314, a: 1.5, b: 1.15, foot: 2.5, top: 5.75 }; // a, b: half the sides under the top; foot, top: the wall, above the path
 const BATTER = 0.035; // how much wider each side is, a metre further down
@@ -14,7 +16,7 @@ const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(
 /** Triangles collected by colour: a mesh piece for each stone would be hundreds. */
 const piles = () => {
   const by = new Map();
-  return { face(hex, ...points) { let l = by.get(hex); if (!l) by.set(hex, l = []); for (let i = 2; i < points.length; i++) l.push(...points[0], ...points[i - 1], ...points[i]); }, each: (fn) => by.forEach((l, hex) => fn(l, hex)) };
+  return { face(hex, ...points) { let l = by.get(hex); if (!l) by.set(hex, l = []); for (let i = 2; i < points.length; i++) l.push(...points[0], ...points[i - 1], ...points[i]); }, done(p) { by.forEach((l, hex) => p.tris(l, hex)); } };
 };
 
 /** A ring of points [x, z] round the tower, local: `t` = 0 at the walls, 1 at the edge of the rock. */
@@ -26,25 +28,34 @@ const AROUND = 52, rockRing = (t) => Array.from({ length: AROUND }, (_, i) => {
 const OLD_WALL = [[-3.05, 1.75], [-3, 4.7]]; // local, along its middle
 const world = ([a, b]) => { const c = Math.cos(TOWER.rot), s = Math.sin(TOWER.rot); return [TOWER.x + a * c + b * s, TOWER.z - a * s + b * c]; };
 export const rockOutline = () => Float64Array.from(rockRing(1).flatMap(world));
+/** The part of the slab that leans out over the edge of the rock. */
+export const slabOutline = () => Float64Array.from([[-3, -0.6], [-3.3, -0.6], [-3.42, 1.72], [-3, 1.72]].flatMap(world));
+/** A surface without facets: each corner looks the way its faces do on average. */
+export function rounded(pos, index) {
+  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setIndex(index);
+  g.computeVertexNormals();
+  return g;
+}
+
 export const oldWall = () => { const [[ax, az], [bx, bz]] = OLD_WALL; return Float64Array.from([[ax - 0.26, az], [bx - 0.26, bz], [bx + 0.26, bz], [ax + 0.26, az]].flatMap(world)); };
 
 function buildRock(p) {
-  const RINGS = 11, N = AROUND, pos = [], index = [];
-  for (let k = 0; k < RINGS; k++) for (const [x, z] of rockRing((k / (RINGS - 1)) ** 0.9)) pos.push(x, rockAt(p, x, z, (k / (RINGS - 1)) ** 0.9), z);
-  for (let k = 0; k + 1 < RINGS; k++) for (let i = 0; i < N; i++) { const j = (i + 1) % N, [a, b, c, d] = [k * N + i, k * N + j, (k + 1) * N + j, (k + 1) * N + i]; index.push(a, b, c, a, c, d); }
-  p.put({ pos: new Float32Array(pos), nor: roundNormals(pos, index), index: new Uint16Array(index) }, ROCK);
+  const RINGS = 11, pos = [], index = [];
+  for (let k = 0; k < RINGS; k++) { const t = (k / (RINGS - 1)) ** 0.9; for (const [x, z] of rockRing(t)) pos.push(x, rockAt(p, x, z, t), z); }
+  for (let k = 0; k + 1 < RINGS; k++) for (let i = 0; i < AROUND; i++) { const a = k * AROUND + i, b = k * AROUND + ((i + 1) % AROUND); index.push(a, b, b + AROUND, a, b + AROUND, a + AROUND); }
+  p.add(rounded(pos, index), ROCK);
   // The slab of concrete that leans on the rock below the west wall, towards the path.
   const [x0, x1] = [-TOWER.a - 0.2, -TOWER.a - REACH.west - 0.35], y1 = p.ground(x1, 0) + 0.5, y0 = TOWER.foot + 0.35, plate = [[x0, y0, -1.15], [x0 - 0.1, y0 - 0.05, 1.35], [x1, y1, 1.7], [x1 + 0.12, y1 + 0.1, -0.55], [(x0 + x1) / 2, (y0 + y1) / 2 + 0.05, -1.1]];
   const slab = piles(), low = plate.map(([x, y, z]) => [x + 0.5, y - 1, z]);
   slab.face(SLAB, ...plate.toReversed());
   plate.forEach((a, i) => { const j = (i + 1) % plate.length; slab.face(CAP, a, plate[j], low[j], low[i]); });
-  slab.each((l, hex) => p.tris(l, hex));
+  slab.done(p);
   // What is left of an old wall runs south from there, at the foot of the rock.
   const r = dice(77), [[ax, az], [bx, bz]] = OLD_WALL;
   for (let i = 0; i < 13; i++) {
-    const n = i % 7, t = (n + (i > 6 ? 0.5 : 0) + 0.5) / 7, w = 0.46 + 0.1 * r(), h = 0.3 + 0.1 * r(), d = 0.42 + 0.14 * r(), x = ax + (bx - ax) * t, z = az + (bz - az) * t;
-    if (i > 6 && r() < 0.35) continue; // the upper course has gaps
-    p.box(w, h, d, RUBBLE[i % 2], x + 0.06 * (r() - 0.5), p.ground(x, z) + (i > 6 ? 0.38 : 0.07), z);
+    const upper = i > 6, t = ((i % 7) + (upper ? 1 : 0.5)) / 7, w = 0.46 + 0.1 * r(), h = 0.3 + 0.1 * r(), d = 0.42 + 0.14 * r(), x = ax + (bx - ax) * t, z = az + (bz - az) * t;
+    if (upper && r() < 0.35) continue; // the upper course has gaps
+    p.box(w, h, d, RUBBLE[i % 2], x + 0.06 * (r() - 0.5), p.ground(x, z) + (upper ? 0.38 : 0.07), z);
   }
 }
 /** Height of the rock at a local point, `t` of the way from the walls to its edge, where it dips under the ground. */
@@ -52,21 +63,11 @@ function rockAt(p, x, z, t) {
   const edge = p.ground(x, z) - 0.35, loose = Math.min(1, t * 6, (1 - t) * 4);
   return edge + (TOWER.foot + 0.15 - edge) * (1 - t ** (x < -TOWER.a ? 1 : 1.25)) + loose * (0.32 * noise(x * 0.75, z * 0.75) + 0.12 * noise(x * 1.9 + 5, z * 1.9));
 }
-/** Normals of a rounded surface: each corner looks the way its faces do on average. */
-export function roundNormals(pos, index) {
-  const nor = new Float32Array(pos.length), v = (i) => pos.slice(3 * i, 3 * i + 3);
-  for (let i = 0; i < index.length; i += 3) {
-    const three = [index[i], index[i + 1], index[i + 2]], [a, b, c] = three.map(v), e = b.map((q, k) => q - a[k]), f = c.map((q, k) => q - a[k]), n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
-    for (const o of three) for (let k = 0; k < 3; k++) nor[3 * o + k] += n[k];
-  }
-  for (let i = 0; i < nor.length; i += 3) { const l = Math.hypot(nor[i], nor[i + 1], nor[i + 2]) || 1; for (let k = 0; k < 3; k++) nor[i + k] /= l; }
-  return nor;
-}
 
 function buildWalls(p) {
   const { a, b, foot, top } = TOWER, low = foot - 0.9, high = top - low, pile = piles(), r = dice(4711);
-  const grow = (y) => (high - y) * BATTER;
-  p.walls([[-a - grow(0), -b - grow(0)], [a + grow(0), -b - grow(0)], [a + grow(0), b + grow(0)], [-a - grow(0), b + grow(0)]], low, top, MORTAR, [[-a, -b], [a, -b], [a, b], [-a, b]]);
+  const grow = (y) => (high - y) * BATTER, A = a + grow(0), B = b + grow(0);
+  p.walls(rect(-A, A, -B, B), low, top, MORTAR, rect(-a, a, -b, b));
   // Each side: [half its width, distance from the middle, direction out]. u runs to the right as one looks at it.
   for (const [half, dist, nx, nz, seed] of [[a, b, 0, 1, 1], [b, a, 1, 0, 2], [a, b, 0, -1, 3], [b, a, -1, 0, 4]]) {
     const at = (u, y, d) => { // the courses are not level: they wander, but end level at the top
@@ -90,7 +91,7 @@ function buildWalls(p) {
       let hex = STONES[Math.floor(r() * STONES.length)];
       for (const [u, y, size, colour, much] of clouds) { const near = 1 - Math.hypot(u - mu, y - my) / size; if (near > 0) hex = mix(hex, colour, Math.min(0.6, near * much * 1.4)); }
       const [l, q, d, u] = [s.u0 + j, s.u1 - j, s.y0 + j, s.y1 - j], corners = [[l + cut(), d], [q - cut(), d], [q, d + cut()], [q, u - cut()], [q - cut(), u], [l + cut(), u], [l, u - cut()], [l, d + cut()]];
-      const front = corners.map(([cu, cy]) => { const in1 = (v, m) => v - Math.sign(v - m) * Math.min(0.022, Math.abs(v - m) * 0.4); return at(in1(cu, mu), in1(cy, my), depth(s, cu, cy)); }), back = corners.map(([cu, cy]) => at(cu, cy, -0.02));
+      const front = corners.map(([cu, cy]) => { const inset = (v, m) => v - Math.sign(v - m) * Math.min(0.022, Math.abs(v - m) * 0.4); return at(inset(cu, mu), inset(cy, my), depth(s, cu, cy)); }), back = corners.map(([cu, cy]) => at(cu, cy, -0.02));
       pile.face(hex, ...front);
       front.forEach((f, i) => { const k = (i + 1) % front.length; pile.face(hex, f, back[i], back[k], front[k]); });
     }
@@ -107,29 +108,29 @@ function buildWalls(p) {
       }
     }
   }
-  pile.each((l, hex) => p.tris(l, hex));
+  pile.done(p);
 }
 
 function buildTop(p) {
-  const { a, b, top } = TOWER, A = a + 0.1, B = b + 0.1, y = top + 0.15, RAIL = 0.98, x = a - 0.04, z = b - 0.04;
+  const { a, b, top } = TOWER, A = a + 0.1, B = b + 0.1, y = top + 0.15, RAIL = 0.98, x = a - 0.04, z = b - 0.04, corners = rect(-x, x, -z, z);
   p.block(-A, A, top - 0.02, y, -B, B, CAP);
-  for (const [px, pz] of [[-x, -z], [0, -z], [x, -z], [x, z], [0, z], [-x, z]]) p.limb([px, y - 0.05, pz], [px, y + RAIL, pz], 0.024, 0.024, IRON, 6);
-  for (const h of [0.5, RAIL]) for (const [f, t] of [[[-x, -z], [x, -z]], [[x, -z], [x, z]], [[x, z], [-x, z]], [[-x, z], [-x, -z]]]) p.limb([f[0], y + h, f[1]], [t[0], y + h, t[1]], 0.022, 0.022, IRON, 6);
+  for (const [px, pz] of [...corners, [0, -z], [0, z]]) p.limb([px, y - 0.05, pz], [px, y + RAIL, pz], 0.024, 0.024, IRON, 6);
+  for (const h of [0.5, RAIL]) corners.forEach(([fx, fz], i) => { const [tx, tz] = corners[(i + 1) % 4]; p.limb([fx, y + h, fz], [tx, y + h, tz], 0.022, 0.022, IRON, 6); });
 }
 
 export function buildFogelbergTower(p) { buildRock(p); buildWalls(p); buildTop(p); }
 
-/** Undergrowth round the foot, thickest towards the path. */
-const shrubs = () => [[-2.6, -2.3, 1.3, 1, 1.1], [-0.3, -3, 2.4, 1.5, 1.6], [2.3, -2.7, 2, 1.2, 1.4], [3.9, 1.9, 1.8, 1, 1.2]].map(([a, b, len, h, wide], i) => {
+/** Undergrowth on the ground round the rock, thickest towards the path. */
+export const shrubs = () => [[-1.7, -3.1, 1, 0.9, 0.8], [-0.3, -3.3, 2.4, 1.5, 1.6], [3.6, -4.2, 2, 1.2, 1.4], [5.9, 2.4, 1.8, 1, 1.2]].map(([a, b, len, h, wide], i) => {
   const [x, z] = world([a, b]);
   return { x, z, rot: Math.PI / 2 + TOWER.rot + 0.3 * (i % 3), len, kind: 'shrubs', luck: 0.1 + 0.11 * i, h, wide };
 });
 
 /** `sites`: what createSites() returned. */
 export function addFogelbergTower(ctx, { site }) {
-  const ring = rockOutline(), walls = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => world([u * TOWER.a, v * TOWER.b])).flatMap(([x, z]) => [x * 10, -z * 10]);
-  for (const o of [ring, oldWall()]) ctx.addCollider(o, 'landmark'); // no trunk grows in them either
-  (ctx.treeWalls ??= []).push({ r: [walls], h: (TOWER.top + 1.2) * 10, c: null }); // branches keep clear
+  const { a, b } = TOWER, ring = rockOutline(), walls = rect(-a, a, -b, b).map(world).flatMap(([x, z]) => [x * 10, -z * 10]);
+  for (const o of [ring, oldWall(), slabOutline()]) ctx.addCollider(o, 'landmark'); // no trunk grows in them either
+  (ctx.treeWalls ??= []).push({ r: [walls], h: (TOWER.top + 1.2) * 10 }); // branches keep clear
   (ctx.gardenHedges ??= []).push(...shrubs());
   const tower = site('Fogelbergsparken, lookout tower', TOWER.x, TOWER.z, TOWER.rot, ring, buildFogelbergTower, () => ctx.heightAt(-120, 1254)); // from the path
   tower.material = ctx.materials.cover(new ctx.THREE.MeshLambertMaterial({ vertexColors: true }), 'rock', { relief: 1.2 }); // no lamp shines on it at night
