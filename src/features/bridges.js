@@ -57,7 +57,7 @@ import { isLattice } from '../bridges/lattice-place.js';
 import { addKampe, drawKampe, isKampe, kampeBaluster } from '../bridges/kampe.js';
 import { addVasa, drawVasa, isVasa, stoneTop, vasaGeometries } from '../bridges/vasa.js';
 import { byShed } from '../landmarks/moat-boat.js';
-import { HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, isJetty, openPlan, packPlan, onwards } from '../bridges/plan.js';
+import { leans, HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, isJetty, openPlan, packPlan, onwards } from '../bridges/plan.js';
 import { endWalls, isSolid } from '../bridges/passages.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
@@ -83,7 +83,7 @@ export default {
     const { decks, owned, deckAt, heightOn, trackAt, holes } = openPlan(use ? baked : packPlan({ segments, shore, ground }), segments);
     const holeAt = overHoles(holes);
     joinJetties(decks);
-    tiltDecks(decks, ground, (d) => d.land && !d.rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway');
+    tiltDecks(decks, ground, leans);
     const poolStreets = new Set(segments.filter(poolStreet)); // the harbour pool has floors of its own
     for (const s of poolStreets) owned.add(s);
     for (const s of segments) if (isLisebergBridge(s)) owned.add(s); // landmarks/liseberg-bridge.js
@@ -152,9 +152,9 @@ export default {
     for (const d of decks) if (d.rail && d.s.c === 'tram') d.rails = onTop(bendRails(d.pts, d.s, ends), d, deckAt);
     markCrossings(decks, deckAt);
     for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts, holeAt);
-    for (const { i, j, y } of holes) {
+    for (const { i, j, y, land } of holes) {
       const x = i * CELL, z = j * CELL;
-      surface.quad(x, y[0], z, x, y[2], z + CELL, x + CELL, y[3], z + CELL, x + CELL, y[1], z, 'asphalt');
+      surface.quad(x, y[0], z, x, y[2], z + CELL, x + CELL, y[3], z + CELL, x + CELL, y[1], z, land === 2 ? 'paving' : 'asphalt');
     }
     const starts = dashStarts(segments);
     for (const d of decks) drawLines(d, lines, deckAt, starts.get(d.s));
