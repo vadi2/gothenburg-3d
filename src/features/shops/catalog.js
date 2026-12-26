@@ -93,7 +93,7 @@ const MAP = {
 };
 
 /** Where something hangs before the wall at the height of a name that src/buildings/overhangs.js does not see: no shop within 3 m. [x, z] */
-export const HUNG = [[1469, -398]];
+export const HUNG = [[1469, -398], [82.4, 13], [136.9, -248]];
 
 // Seen on photos (docs/reference), by the place's position in places.json: what it is, and the paint of the long tables outside.
 export const KNOWN = {
