@@ -14,6 +14,7 @@ import { likeMesh } from '../core/warm-programs.js';
 
 export const LIFT = 0.055;          // clears the 5 cm by which terrain-drape.js lets streets miss the ground
 const RAIL_Y = 0.195;        // with LIFT just above the rails, which terrain-drape.js lifts to 0.24
+const SLOPE = 3;             // m on which the rails rise to the 5 cm more that they lie at outside a street, and their rust thins out
 const LINES = 900;           // about how many rows of pixels a window has
 const CRACK_MAX = 16;        // m, no crack is longer
 const PATCH_MAX = 8;         // m, no repair is longer
@@ -30,6 +31,12 @@ const TINT = new Set([STRIP.dust, STRIP.lane, STRIP.gutter, STRIP.seam, ITEM.sta
 const CRACKS = ['crack', 'seam', 'net', 'sealed'];
 const WHITE = [1, 1, 1], GRANITE = [1.35, 1.33, 1.3];
 const OLD_TOWN = DISTRICTS.find(([name]) => name === 'Inom Vallgraven')[1];
+
+/** The ground that a street at x,z would lie on. Where a bridge comes down, its deck is the street, up to as high above the ground as asphalt lies: what is drawn on the street went up by that once more. */
+function groundUnder(ctx, x, z) {
+  const y = streetY(ctx, x, z), ground = ctx.groundAt?.(x, z) ?? y;
+  return y > ground ? Math.max(ground, y - ROAD_Y) : y;
+}
 
 /** Offsets of a street's edge from its centreline at point i, as buildRibbons mitres them (for a half width of 1). */
 export function miter(p, i) {
@@ -174,7 +181,7 @@ export function* createWear(ctx, streets) {
     const pt = (t, d) => {
       const f = t / p.len, b = bow ? p.len * f * (1 - f) * (bow[0] * (1 - f) - bow[1] * f) : 0;
       const x = p.ax + p.ux * t - p.uz * b + (e0[0] + (e1[0] - e0[0]) * f) * d, z = p.az + p.uz * t + p.ux * b + (e0[1] + (e1[1] - e0[1]) * f) * d;
-      return [x, streetY(ctx, x, z) + y + (y1 - y) * (t - t0) / (t1 - t0 || 1) + LIFT, z];
+      return [x, groundUnder(ctx, x, z) + y + (y1 - y) * (t - t0) / (t1 - t0 || 1) + LIFT, z];
     };
     const cut = (s, e, A, D, B, C, as, ae) => {
       const len = e - s;
@@ -194,14 +201,14 @@ export function* createWear(ctx, streets) {
   /** A single item of w x l metres lying at x,z, turned along ux,uz. */
   function item(out, x, z, ux, uz, w, l, name, { y = ROAD_Y, col = WHITE, a = 1 } = {}) {
     const [x0, y0, x1, y1] = ITEM[name];
-    const pt = (r, f) => { const px = x - uz * r + ux * f, pz = z + ux * r + uz * f; return [px, streetY(ctx, px, pz) + y + LIFT, pz]; };
+    const pt = (r, f) => { const px = x - uz * r + ux * f, pz = z + ux * r + uz * f; return [px, groundUnder(ctx, px, pz) + y + LIFT, pz]; };
     put(out, pt(-w / 2, -l / 2), pt(-w / 2, l / 2), pt(w / 2, l / 2), pt(w / 2, -l / 2), [x0, y1, x0, y0, x1, y0, x1, y1], col, a);
   }
 
   /** A crack of `kind` around the spot t, d of piece p, in a strip of w x l metres along the street or across it. The shader draws it: every seed another one. */
   function crack(out, p, t, d, across, w, l, kind, seed) {
     const [x0, y0, x1, y1] = ITEM.crack, [x, z] = at(p, t, d), ux = across ? -p.uz : p.ux, uz = across ? p.ux : p.uz, n = Math.ceil(l / 3);
-    const pt = (r, f) => { const px = x - uz * r + ux * f, pz = z + ux * r + uz * f; return [px, streetY(ctx, px, pz) + ROAD_Y + LIFT, pz]; };
+    const pt = (r, f) => { const px = x - uz * r + ux * f, pz = z + ux * r + uz * f; return [px, groundUnder(ctx, px, pz) + ROAD_Y + LIFT, pz]; };
     const col = [(CRACKS.indexOf(kind) + 0.05 + 0.9 * (seed % 1)) / CRACKS.length, w / CRACK_MAX, l / CRACK_MAX];
     for (let k = 0; k < n; k++) { // in pieces that follow the ground
       const a = k / n, b = (k + 1) / n, va = y1 + (y0 - y1) * a, vb = y1 + (y0 - y1) * b;
@@ -212,29 +219,60 @@ export function* createWear(ctx, streets) {
   const at = (p, t, d) => [p.ax + p.ux * t - p.uz * d, p.az + p.uz * t + p.ux * d];
   const clear = (p, t, d, isEdge) => t > 0 && t < p.len && !streets.unpainted(p, ...at(p, t, d), isEdge);
 
+  /** Where the piece of track p lies in a street: [from, to, whether in setts], in metres along it. */
+  function inStreet(p) {
+    if (p.inStreet) return p.inStreet;
+    const n = Math.max(1, Math.round(p.len / 4)), beds = p.inStreet = [];
+    for (let k = 0; k < n; k++) {
+      const s = (k / n) * p.len, e = ((k + 1) / n) * p.len;
+      const under = [s + 0.05, e - 0.05].map((t) => [-1.1, 1.1].map((d) => streets.covering(...at(p, t, d), CARS))).flat();
+      if (!under.every(Boolean)) continue;
+      const setts = !!under[0].stone || pointInRing(...at(p, (s + e) / 2, 0), OLD_TOWN);
+      if (beds.at(-1)?.[1] === s && beds.at(-1)[2] === setts) beds.at(-1)[1] = e; else beds.push([s, e, setts]);
+    }
+    return beds;
+  }
+
+  /** Whether the tram track p leaves the street at t, an end of a stretch in it: there its rails go on 5 cm higher. The next piece may be in another tile. On a bridge they lie as high as in the street: that only counts with `bridges`. */
+  function leaves(p, t, bridges = false) {
+    if (p.cls !== 'tram') return false;
+    if (t > 0 && t < p.len) return !inStreet(p).some(([s, e], k, all) => (s === t && all[k - 1]?.[1] === t) || (e === t && all[k + 1]?.[0] === t));
+    const [x, z] = at(p, t, 0);
+    for (const o of streets.around(x, z)) {
+      if (o === p || o.kind !== RAIL || o.cls !== 'tram' || (o.deck && !bridges)) continue;
+      const beds = o.deck ? [] : inStreet(o);
+      if (Math.hypot(o.ax - x, o.az - z) < 0.06 && beds[0]?.[0] !== 0) return true;
+      if (Math.hypot(o.bx - x, o.bz - z) < 0.06 && beds.at(-1)?.[1] !== o.len) return true;
+    }
+    return false;
+  }
+
   /**
    * Tram tracks in a street lie in its asphalt, browner than the rest, as on Avenyn and Stigberget (docs/reference/trams-and-tracks.md).
    * Inside the moat, and where the street itself is laid with setts, they lie in setts. A rail has its groove on the inner side; in gravel or grass it has none.
    */
   function track(p, out, crossings) {
     const loose = (s, e) => !!ctx.looseBedAt?.(...at(p, (s + e) / 2, 0));
-    const n = Math.max(1, Math.round(p.len / 4)), runs = [], beds = [];
-    for (let k = 0; k < n; k++) {
-      const s = (k / n) * p.len, e = ((k + 1) / n) * p.len;
-      const under = [s + 0.05, e - 0.05].map((t) => [-1.1, 1.1].map((d) => streets.covering(...at(p, t, d), CARS))).flat();
-      if (!under.every(Boolean)) continue;
-      const setts = under[0].stone || pointInRing(...at(p, (s + e) / 2, 0), OLD_TOWN);
+    const beds = inStreet(p), runs = [];
+    for (const [s, e, setts] of beds) {
       if (runs.at(-1)?.[1] === s) runs.at(-1)[1] = e; else runs.push([s, e]);
-      if (beds.at(-1)?.[1] === s && beds.at(-1)[2] === setts) beds.at(-1)[1] = e; else beds.push([s, e, setts]);
-      if (!setts) between(p, s, e, out, crossings);
+      const n = Math.max(1, Math.round((e - s) / 4));
+      if (!setts) for (let k = 0; k < n; k++) between(p, s + (e - s) * k / n, s + (e - s) * (k + 1) / n, out, crossings);
     }
+    /** Calls fn(from, to, height at from, height at to) for a stretch in the street: 1 is that of the track outside it, 0 its own. */
+    const slopes = (s, e, bridges, fn) => {
+      const up = leaves(p, s, bridges), down = leaves(p, e, bridges), l = Math.min(SLOPE, (e - s) / (up && down ? 2 : 1));
+      if (up) fn(s, s + l, 1, 0);
+      if (e - s > l * (up + down) + 0.01) fn(up ? s + l : s, down ? e - l : e, 0, 0);
+      if (down) fn(e - l, e, 0, 1);
+    };
     for (const [s, e, setts] of beds) {
       if (setts) {
         strip(out, p, s, e, -1.19, 0, 'setts', { col: GRANITE });
         strip(out, p, s, e, 0, 1.19, 'setts', { col: GRANITE, from: p.from + 1.75 });
         continue;
       }
-      strip(out, p, s, e, -1.25, 1.25, 'dust');
+      slopes(s, e, true, (t0, t1, h0, h1) => strip(out, p, t0, t1, -1.25, 1.25, 'dust', { a0: 1 - h0, a1: 1 - h1 })); // the wheels carry it out of the street only so far
       // The asphalt cracks along the rails.
       for (const side of [-1, 1]) for (let t = s, k = 0; e - t > 1; t += 5, k++) {
         if (hash01(`t${p.id}:${p.i}:${side}:${s | 0}:${k}`) < 0.4 && !loose(t, Math.min(e, t + 5))) strip(out, p, t, Math.min(e, t + 5), side * 0.98 - 0.11, side * 0.98 + 0.11, 'seam');
@@ -243,8 +281,7 @@ export function* createWear(ctx, streets) {
     // Tram rails have their groove everywhere, a railway's only where a street crosses it: the rest is roads.js's. On a bed of their own (track-beds.js) they lie clear of the plain ribbon that roads.js
     // draws, which bends with the ground a little differently.
     return () => {
-      const railEnds = (out.railEnds ??= new Map()); // of this tile: place -> the rails that end there
-      const lay = (p, s, e, y, y1 = y, free = !!ctx.looseBedAt?.(...at(p, (s + e) / 2, 0))) => {
+      const lay = (s, e, y, y1, free) => {
         const bow = (p.bow ??= bowed(p, streets)), n = Math.max(1, Math.min(6, Math.ceil((e - s) / p.len * (Math.abs(bow[0]) + Math.abs(bow[1])) / 0.05)));
         for (let k = 0; k < n; k++) {
           const a = s + (e - s) * k / n, b = s + (e - s) * (k + 1) / n;
@@ -257,26 +294,21 @@ export function* createWear(ctx, streets) {
           }
         }
       };
-      const rails = (s, e, y) => {
+      const rails = (s, e, y, y1 = y) => {
         if (e - s <= 0.01) return;
         const steps = Math.max(1, Math.round((e - s) / 4)), t = (k) => s + (e - s) * k / steps;
         for (let k = 0, j; k < steps; k = j) { // as long as they lie in the same kind of bed
           for (j = k + 1; j < steps && loose(t(j), t(j + 1)) === loose(t(k), t(k + 1));) j++;
-          lay(p, t(k), t(j), y, y, loose(t(k), t(k + 1)));
-        }
-        // Where they go on 5 cm higher or lower, a short slope on the lower side: without it the ground shows in between.
-        for (const [t, way] of [[s, 1], [e, -1]]) {
-          const [x, z] = at(p, t, 0), key = `${x.toFixed(1)},${z.toFixed(1)}`, met = railEnds.get(key), end = { p, t, way, y };
-          if (!met) { railEnds.set(key, end); continue; }
-          if (met.y === y) continue;
-          const low = met.y < y ? met : end, high = Math.max(met.y, y), l = low.way * 0.3;
-          if (low.t + l < 0 || low.t + l > low.p.len) continue;
-          if (l > 0) lay(low.p, low.t, low.t + l, high, low.y); else lay(low.p, low.t + l, low.t, low.y, high);
+          lay(t(k), t(j), y + (y1 - y) * k / steps, y + (y1 - y) * j / steps, loose(t(k), t(k + 1)));
         }
       };
       let from = 0;
       const own = p.cls === 'tram' ? rails : () => {};
-      for (const [s, e] of runs) { own(from, s, RAIL_Y + 0.05); rails(s, e, RAIL_Y); from = e; }
+      for (const [s, e] of runs) {
+        own(from, s, RAIL_Y + 0.05);
+        slopes(s, e, false, (t0, t1, h0, h1) => rails(t0, t1, RAIL_Y + 0.05 * h0, RAIL_Y + 0.05 * h1));
+        from = e;
+      }
       own(from, p.len, RAIL_Y + 0.05);
     };
   }
@@ -303,7 +335,7 @@ export function* createWear(ctx, streets) {
         if (Math.hypot(o.ax + o.ux * l - x, o.az + o.uz * l - z) < o.hw + 0.5) return;
       }
     }
-    const pt = (t, d) => { const [x, z] = at(p, t, d); return [x, streetY(ctx, x, z) + ROAD_Y + LIFT, z]; };
+    const pt = (t, d) => { const [x, z] = at(p, t, d); return [x, groundUnder(ctx, x, z) + ROAD_Y + LIFT, z]; };
     for (const o of [-0.12, 0.12]) paint(out, pt(s, ends[0] + o - 0.05), pt(e, ends[1] + o - 0.05), pt(e, ends[1] + o + 0.05), pt(s, ends[0] + o + 0.05), e - s, hash01(p.id + s));
   }
 
@@ -405,7 +437,9 @@ export function* createWear(ctx, streets) {
   }
 
   function meshes(out) {
-    return [build(out.solid, mat, -2), build(out.tint, tint, -1), build(out.rail, mat, -0.5)].filter(Boolean); // the wheels keep the dust off the rails
+    const rails = build(out.rail, mat, -0.5); // the wheels keep the dust off them
+    if (rails) rails.name = 'tram-rails';
+    return [build(out.solid, mat, -2), build(out.tint, tint, -1), rails].filter(Boolean);
   }
   function build(out, material, order) {
     if (!out.pos.length) return null;
