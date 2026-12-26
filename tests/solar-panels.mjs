@@ -68,7 +68,7 @@ import { PANELS as SKALLTORP } from '../src/buildings/districts/skalltorp.js';
 import { PANELS as SKALLTORP_NORTH } from '../src/buildings/districts/skalltorp-north.js';
 import { PANELS as HAGEN_EDGE } from '../src/buildings/districts/hagen-edge.js';
 import { PANELS as PAVELUND } from '../src/buildings/districts/pavelund.js';
-import { PANELS as UTBY_NORTH } from '../src/buildings/districts/utby-north.js';
+import { PANELS as UTBY_NORTH_WEST } from '../src/buildings/districts/utby-north-west.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
@@ -77,7 +77,7 @@ const FLOORS = [...FLOORS_HOSPITAL,
 
 PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE, ...SKALLTORP, ...SKALLTORP_NORTH); // west and south of Grimmered
 
-PANELS.push(...UTBY_NORTH); // Utby (T54)
+PANELS.push(...UTBY_NORTH_WEST); // Utby (T54)
 PANELS.push(...TUVE_WEST); // the west of Tuve (T60)
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };

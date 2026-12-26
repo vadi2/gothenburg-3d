@@ -1,4 +1,4 @@
-// Drives and patios of utby-north, read off the city's aerial photos of 2017 to 2025 (CC0) by pipeline/far_paving.py, which writes this file: asphalt, then slabs. m, x east and z south.
+// Drives and patios of utby-north-west, read off the city's aerial photos of 2017 to 2025 (CC0) by pipeline/far_paving.py, which writes this file: asphalt, then slabs. m, x east and z south.
 export const YARDS = [
   [[[4802.1,-4377],[4805.1,-4379.1],[4807.2,-4379.4],[4808,-4374.2],[4802.2,-4376.3]]],
   [[[4808.1,-4229.6],[4809.4,-4225.2],[4808.1,-4224.4],[4803.8,-4223.1],[4802.3,-4227.9]]],

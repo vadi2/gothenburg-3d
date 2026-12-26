@@ -337,7 +337,7 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 // T53
 // T54
 import * as utbyWest from './utby-west.js';
-import * as utbyNorth from './utby-north.js';
+import * as utbyNorthWest from './utby-north-west.js';
 // T55
 // T56
 // T57
@@ -456,7 +456,7 @@ const DISTRICTS = [
   // T52
   // T53
   // T54
-  utbyWest, utbyNorth,
+  utbyWest, utbyNorthWest,
   // T55
   // T56
   // T57
