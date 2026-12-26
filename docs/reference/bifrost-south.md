@@ -14,7 +14,7 @@ No free aerial photo and no survey reaches here: the photo of 2021 ends at z 475
 
 ## Guesses
 - Which block name belongs to which street: from the names of the streets and the order in the register's text.
-- **Lindhaga's walls and roofs**: pale, red or yellow brick with stained boards, gabled roofs, two floors in the terraces and one in the lane houses. The hedges between the gardens; no map has them.
+- **Lindhaga's walls and roofs**: pale or yellowish brick with stained boards, gabled roofs, two floors in the terraces and one in the lane houses. The hedges between the gardens; no map has them.
 - The colour of the balcony fronts in Bifrost (white or brown, says the register); the small houses in the yards; the curved low houses in Bågskytten's yards; the care home at (1342, 5327).
 - All heights: from the number of floors.
 
