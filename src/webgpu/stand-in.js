@@ -20,6 +20,13 @@ export async function createStandIn(THREE, canvas, hourOf) {
   const told = new Set();
   device.onuncapturederror = ({ error }) => { const text = error.message.split('\n')[0]; if (!told.has(text) && told.size < 20) { told.add(text); console.error('[webgpu]', error.message); } };
 
+  /** The pictures of a material go to the card while the city is still being built, not all at once in the first picture. */
+  const sent = new Set();
+  function send(m) {
+    const once = (t) => { if (t?.isTexture && !sent.has(t.id)) { sent.add(t.id); textures.upload(t); } };
+    for (const own of [m, assembler.uniforms(m)]) for (const k in own) { const v = own[k]?.isTexture ? own[k] : own[k]?.value; if (Array.isArray(v)) v.forEach(once); else once(v); }
+  }
+
   let target = null, last = performance.now(); const size = new THREE.Vector2();
   const list = (m) => (Array.isArray(m) ? m : [m]);
   Object.assign(renderer, {
@@ -42,7 +49,7 @@ export async function createStandIn(THREE, canvas, hourOf) {
     },
     compile(what) {
       const materials = new Set();
-      what.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine) && o.material) for (const m of list(o.material)) { assembler.program(o, m); materials.add(m); } });
+      what.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine) && o.material) for (const m of list(o.material)) { assembler.program(o, m); if (!materials.has(m)) { materials.add(m); send(m); } } });
       return materials;
     },
     compileAsync(what) { renderer.compile(what); return Promise.resolve(what); },

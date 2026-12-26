@@ -50,11 +50,12 @@ export function packer(list, size) {
   return {
     data,
     pack(uniforms) {
-      for (const { name, type, offset, count = 0, stride } of list) {
+      for (const { name, type, offset, count, stride } of list) {
         const v = uniforms[name]?.value;
         if (v === undefined || v === null) continue;
-        if (!count) { one(type, v, offset / 4); continue; }
-        const n = WIDTH[type], flat = typeof v[0] === 'number' && n > 1; // [x, y, z, x, y, z, ...] or a list of vectors
+        const n = WIDTH[type];
+        if (count < 2 && !(Array.isArray(v) && (n === 1 || typeof v[0] !== 'number'))) { one(type, v, offset / 4); continue; }
+        const flat = typeof v[0] === 'number' && n > 1; // [x, y, z, x, y, z, ...] or a list of vectors
         for (let i = 0; i < count; i++) one(type, flat ? v.slice(i * n, i * n + n) : v[i], (offset + i * stride) / 4);
       }
       let changed = false;

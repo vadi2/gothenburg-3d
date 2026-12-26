@@ -66,7 +66,7 @@ export function createTextures(device, features) {
       let { data } = image;
       if (t.flipY) { const turned = new data.constructor(data.length); for (let r = 0; r < height; r++) turned.set(data.subarray(r * row, (r + 1) * row), (height - 1 - r) * row); data = turned; }
       device.queue.writeTexture(to, data, { bytesPerRow: row * data.BYTES_PER_ELEMENT, rowsPerImage: height }, [width, height, image.depth || 1]);
-    } else {
+    } else if (image instanceof HTMLElement || image instanceof ImageBitmap || image instanceof OffscreenCanvas) { // else it is only a size, and will be filled in otherwise
       if (image instanceof HTMLImageElement && !image.complete) return;
       // As WebGL does: a decoded picture (ImageBitmap) is never turned over here.
       device.queue.copyExternalImageToTexture({ source: image, flipY: t.flipY && !(image instanceof ImageBitmap) }, { ...to, premultipliedAlpha: t.premultiplyAlpha }, [width, height]);
@@ -85,7 +85,7 @@ export function createTextures(device, features) {
   function upload(t) {
     let e = kept.get(t);
     const first = Array.isArray(t.image) ? t.image[0]?.image ?? t.image[0] : t.image;
-    if (!first?.width || t.isRenderTargetTexture || t.isDepthTexture) return e ?? null;
+    if (!first?.width || t.isRenderTargetTexture || t.isDepthTexture || t.isFramebufferTexture) return e ?? null;
     const width = first.width, height = first.height, layers = t.isCubeTexture ? 6 : t.isDataArrayTexture ? first.depth : 1, format = formatOf(t);
     const mips = t.mipmaps?.length || (wantsMips(t) && t.generateMipmaps && !/32float|snorm/.test(format) ? levels(width, height) : 1);
     if (e && (e.width !== width || e.height !== height || e.layers !== layers || e.format !== format || e.mips !== mips)) { free(e); e = null; }

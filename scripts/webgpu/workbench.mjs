@@ -34,7 +34,7 @@ const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '
 let browser, page, turn = Promise.resolve(), said = [], last = '';
 async function open() {
   await browser?.close();
-  browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-vulkan-surface', '--use-vulkan=swiftshader', '--enable-unsafe-webgpu', '--js-flags=--expose-gc', ...(process.env.DEBUG ? ['--enable-logging=stderr'] : [])] });
+  browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-vulkan-surface', '--use-vulkan=swiftshader', '--enable-unsafe-webgpu', '--enable-features=Vulkan', /* or there is no canvas for WebGPU, and asking for one ends the graphics process */ '--js-flags=--expose-gc', ...(process.env.DEBUG ? ['--enable-logging=stderr'] : [])] });
   page = await browser.newPage({ viewport: { width: 640, height: 360 } });
   page.on('console', (m) => { if (m.type() !== 'debug') said.push(`${m.type()}: ${m.text().slice(0, 1500)}`); });
   page.on('crash', () => console.log('CRASH after', last, said.slice(-25).join('\n')));
