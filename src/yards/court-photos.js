@@ -8,6 +8,7 @@ const KNOWN = {
   '#a08a63': SOIL, '#8a705a': SOIL, '#5c4a3b': SOIL, '#5f5a3c': SOIL, // wood chips, trodden earth, beds
   '#41664a': GRASS, '#445a3c': GRASS, '#5a5644': GRASS, // the artificial turf of the padel cages and of the pitch in Backa, weeds
   '#7f7066': GRIT, '#726a65': GRIT, '#6c5e50': SOIL, '#8b8058': GRASS, // eastern Bergsjön and Utby: pitches of grit, rubble, trodden ground, the dry grass of the solar park
+  '#857b5e': GRASS, '#6d6c49': GRASS, // dry and greener grass on the building ground at Kviberg
   '#b9a066': RUBBER,
   '#77736b': SLABS, '#77736d': SLABS, '#a59c8a': SLABS, '#a59f94': SLABS, '#b3aa9a': SLABS, '#8d8790': SLABS, '#a4897f': SLABS, '#9c877a': SLABS,
   '#978a78': SLABS, '#8a837a': SLABS, '#8f7466': SLABS, '#8f877a': SLABS,

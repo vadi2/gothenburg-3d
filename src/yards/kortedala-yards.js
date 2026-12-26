@@ -91,9 +91,18 @@ export const PAVED = [
 
 /** A building site in the new estate, levelled with grey gravel. */
 const GROUND = [[4253, -3058.5], [4265, -3060], [4277, -3058.5], [4295, -3059], [4327, -3055.5], [4331, -3049], [4333.5, -3042], [4331, -3019], [4333.5, -3011], [4333.5, -2975], [4325, -2972.5], [4297, -2972.5], [4289, -2971.5], [4289, -2962], [4265, -2962], [4265, -2981], [4259.5, -2980.5], [4259, -2977], [4254, -2977]];
-/** Its overgrown middle: earth and dry grass, laid by far/kviberg-site.js. */
-export const WEEDS = [[4275, -3052.5], [4289, -3053], [4289.5, -3040], [4303, -3029.5], [4314, -3027], [4316, -3014], [4301, -3011], [4289, -3008], [4288, -2979], [4279.5, -2977.5], [4277.5, -3006], [4267, -3015], [4273, -3021], [4270, -3028], [4273, -3037], [4272, -3049]];
-const [CUT, GAP] = [12, 8]; // the corners of both that lie nearest to each other: the ring goes in there, round the middle and out again, as one ring has no hole
+/** A ring with ragged sides: a new corner about every 1.4 m, up to `by` m beside the line. Those given stay where they are. */
+export const ragged = (ring, by) => ring.flatMap(([x, z], i) => {
+  const [u, w] = ring[(i + 1) % ring.length], long = Math.hypot(u - x, w - z), n = Math.max(1, Math.round(long / 1.4));
+  return Array.from({ length: n }, (_, k) => {
+    const v = Math.sin(12.9898 * (x + k) + 78.233 * (z - k)) * 43758.5453, s = k && by * (2 * (v - Math.floor(v)) - 1), t = k / n;
+    return [x + (u - x) * t - ((w - z) / long) * s, z + (w - z) * t + ((u - x) / long) * s];
+  });
+});
+const OVERGROWN = [[4275, -3052.5], [4289, -3053], [4289.5, -3040], [4303, -3029.5], [4314, -3027], [4316, -3014], [4301, -3011], [4289, -3008], [4288, -2979], [4279.5, -2977.5], [4277.5, -3006], [4267, -3015], [4273, -3021], [4270, -3028], [4273, -3037], [4272, -3049]];
+/** Its overgrown middle: dry grass, laid by far/kviberg-site.js. */
+export const WEEDS = ragged(OVERGROWN, 1);
+const CUT = 12, GAP = WEEDS.findIndex(([x, z]) => x === OVERGROWN[8][0] && z === OVERGROWN[8][1]); // the corners of both that lie nearest to each other: the ring goes in there, round the middle and out again, as one ring has no hole
 export const SITE = ['#6f6d69', [...GROUND.slice(0, CUT + 1), ...[...WEEDS.slice(GAP), ...WEEDS.slice(0, GAP + 1)].reverse(), ...GROUND.slice(CUT)]];
 
 /** Reddish gravel: the field for circuses and fairs. Where bales and stones are kept north of it: kviberg-grounds.js. */
