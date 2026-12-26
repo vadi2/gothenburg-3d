@@ -9,7 +9,7 @@ x 1000 to 1440, z -5152 to -4440, between the square (T72's) and the motorway. B
 ## What the photo shows
 - **North:** long slabs in pairs with balconies or gardens on the side of the park, the meadow or the lane, low houses with flat roofs round playgrounds with sand, laundries between them, some slabs under scaffolding that spring. A pitch and a tennis court; a deck for cars in the north-west, another one, half dug in, below the wooded hill.
 - **The middle:** three slabs side by side, the home for the old under pale green sheet, the school with its long hall, and the white tent for sport, 50 by 30 m, with a pitch before it.
-- **By the main street:** a block under brown roofs with solar cells, round a high yard; two white houses round gardens, their roofs pale blue sheet; brown offices, and a house with green roofs on a wooded hill.
+- **By the main street:** a block of sedum roofs with solar cells round a court of 39 by 19 m. By the survey its southern and south-eastern wings end 40 m above the sea, the western one at 37, the rest at 34: there lies a terrace of pale slabs with a dark walk round the court. A shop of one floor joins it to a narrow house in the east. `cut` in `selma.json` makes the eight pieces; two white houses round gardens, their roofs pale blue sheet; brown offices, and a house with green roofs on a wooded hill.
 - **By the motorway:** a tall office, a deck for cars of 79 by 34 m, a second one further south, garages in long rows.
 
 ## Guesses
