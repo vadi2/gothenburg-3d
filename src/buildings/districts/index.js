@@ -29,6 +29,7 @@ import * as easternEdge from './eastern-edge.js';
 import * as bjorkekarrVillasEast from './bjorkekarr-villas-east.js';
 import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
+import * as easternSheds from './eastern-sheds.js';
 import * as entrances from './entrances.js';
 import * as entrancesSouthEast from './entrances-south-east.js';
 import * as pathDoors from './path-doors.js';
@@ -145,6 +146,7 @@ import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
+import * as banersgatan from './banersgatan.js';
 import * as rya from './rya.js';
 import * as ryaSewage from './rya-sewage.js';
 import * as ryaTanks from './rya-tanks.js';
@@ -188,6 +190,7 @@ import * as majornaParts from './majorna-parts.js';
 import * as lunden from './lunden.js';
 import * as lundenHill from './lundenHill.js';
 import * as lundenPark from './lundenPark.js';
+import * as lundenPatio from './lundenPatio.js';
 import * as newTown from './new-town.js';
 import * as fiskhamnen from './fiskhamnen.js';
 import * as masthugget from './masthugget.js';
@@ -304,6 +307,7 @@ const DISTRICTS = [
   hisingenFloors, // only ground floors, and a few heights
   tolered,
   gamlaMasthugget,
+  banersgatan,
   gamlestaden,
   garda,
   graberget,
@@ -319,6 +323,7 @@ const DISTRICTS = [
   slattaDammVillas, // likewise, and it gives the villas their walls
   kortedala,
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
+  easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
   grimmeredAnnexes,
   grimmeredSolar,
   grimmeredEstates,
@@ -390,6 +395,7 @@ const DISTRICTS = [
   lunden,
   lundenHill,
   lundenPark,
+  lundenPatio,
   olivedal,
   fiskhamnen,
   masthugget,
