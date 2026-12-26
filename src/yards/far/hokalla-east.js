@@ -1,2 +1,37 @@
-// The houses and sports grounds on the hills east of the golf course at Hökälla, x -1000 to 0, z -4500 to -4000 (T51): pipeline/far/hokalla-east.json. Which lists there are: src/yards/far.js. docs/reference/hokalla-east.md
+// The houses and gardens on the hills east of the golf course at Hökälla, x -1000 to 0, z -4500 to -4000 (T51): pipeline/far/hokalla-east.json. The drives are in hokalla-east-paving.js, the sports ground in hokalla-sports.js.
+// The car parks and walks here are traced off the city's aerial photo of 2025 (CC0) to about half a metre. Which lists there are: src/yards/far.js. docs/reference/hokalla-east.md
+import { disc } from '../brunnsbo-towers.js';
+import { way } from '../far-yards-plan.js';
+
 export const BUILT = [[-1000, -4500, 0, -4000]], HEDGED = BUILT;
+
+export const YARDS = [
+  // By the white office
+  [[[-926.2, -4510], [-900, -4510], [-893.8, -4491.2], [-886.2, -4470], [-880, -4465], [-885, -4461.9], [-890, -4458.8], [-892.5, -4468.8], [-901.2, -4480.6], [-918.8, -4483.1], [-929.4, -4495], [-930, -4507.5]]],
+  // Before the shops and across from them
+  [[[-879.7, -4299.2], [-871, -4300.7], [-863, -4281.7], [-858.2, -4260], [-860.3, -4241.7], [-867.5, -4240], [-876.7, -4278.3]]],
+  [[[-878.3, -4264.2], [-872.5, -4264.2], [-867.5, -4238.3], [-871.7, -4236.7]]],
+  // The flats over a workshop
+  [[[-815, -4125], [-806.7, -4124.2], [-800, -4105], [-806.7, -4096.7], [-813.3, -4111.7]]],
+  [[[-823.3, -4106.7], [-818.3, -4106.7], [-815, -4091.7], [-820, -4090]]],
+  [[[-850, -4215.8], [-835, -4223.3], [-826.7, -4231.7], [-826.7, -4238.3], [-824.2, -4226.7], [-835, -4220], [-848.3, -4213.3]]],
+  // The flats round a lawn
+  [[[-522.5, -4510], [-504.8, -4510], [-522.2, -4468.8], [-530, -4471.2], [-533.8, -4480]]],
+];
+
+export const ROWS = [
+  [-924.4, -4505.2, -909.4, -4500.6, 7, 76, 40], [-926.2, -4498.8, -906.9, -4494.4, 8, 76, 35], [-918.8, -4486.2, -900.6, -4482.5, 8, 76, 30], [-875, -4297.5, -871.3, -4284.2, 5, 15, 80], [-869.3, -4279.7, -862.7, -4265, 6, 18, 60],
+  [-875.8, -4262.5, -872.5, -4249.2, 5, 15, 90], [-810.8, -4120, -804.7, -4099.7, 8, 17, 40], [-820.3, -4103.3, -817.5, -4092.5, 4, 15, 70], [-519.4, -4508.8, -530.6, -4480.6, 12, 338, 40], [-511.9, -4501, -517.9, -4487.2, 6, 338, 0],
+];
+
+/** Walks to the doors of the flats: how wide, and along what. */
+const WALKS = [
+  [2.5, [[-464.4, -4487.5], [-464, -4469.4]]],
+  [2.2, [[-487.5, -4493.8], [-486.9, -4473.8], [-478.1, -4469.4]]],
+  [1.8, [[-452.5, -4463.8], [-448.8, -4458.8], [-446.2, -4448.8]]],
+  [2.5, [[-426.9, -4463.8], [-430, -4446.9]]],
+];
+export const COURTS = [...WALKS.map(([wide, line]) => ['#8f857c', way(wide, line)]), ['#8b8580', disc(-441.9, -4456.9, 4.8)]];
+
+/** The terrace behind the shops. */
+export const PAVED = [['#8f897f', [[-853.3, -4288.3], [-846.7, -4288.3], [-838.3, -4263.3], [-845, -4261.7]]]];
