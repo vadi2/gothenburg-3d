@@ -1,5 +1,29 @@
 // Vertices of one map tile, in the attributes that facade-shader.js reads.
 
+import { atStreet } from './openings.js';
+import { BARE, bayIn, BAY_BIAS, CELLAR, DOOR_SHIFT, ENTRANCES, FLOOR, FRESH, LAMELLA, LANDSHOVDING, MODERN } from './styles.js';
+
+const LIMITS = [CELLAR, BARE, BARE + FLOOR]; // no wall's ground is given as lying deeper than 6.35 m
+const CLOSE = 0.01; // m. The shader works out the depth at each bay anew for every pixel, and so near a limit it says now this, now that: speckled windows
+/** Does the ground at one of the bays of this stretch of wall, from (u0, d0) to (u1, d1), lie that close to a limit? d is the depth, u in metres along a wall with bays of bw metres. */
+export function onLimit(u0, d0, u1, d1, bw) {
+  const slope = (d1 - d0) / (u1 - u0);
+  for (let b = Math.floor(Math.min(u0, u1) / bw + 0.02); b < Math.max(u0, u1) / bw - 0.02; b++) {
+    const d = d0 + slope * ((b + 0.5) * bw - u0) - Math.abs(slope) * bw * 0.5; // `shallow` in facade-shader.js
+    for (const l of LIMITS) if (Math.abs(d - l) < CLOSE) return true;
+  }
+  return false;
+}
+
+/** Would one of the entrances of a long block, every so many bays from `door`, come to the street or no longer with the ground `by` metres deeper? The builder has put steps before them. */
+function movesDoor(u0, d0, u1, d1, bw, by, door) {
+  for (let b = Math.floor(Math.min(u0, u1) / bw + 0.02); b < Math.max(u0, u1) / bw - 0.02; b++) {
+    const d = d0 + ((d1 - d0) / (u1 - u0)) * ((b + 0.5) * bw - u0);
+    if ((b - door) % ENTRANCES === 0 && atStreet(d) !== atStreet(d + by)) return true;
+  }
+  return false;
+}
+
 /** Typed scratch arrays reused for every tile; arrays() copies out exactly what the tile used. */
 export class TileBuffer {
   constructor(cap = 65536) {
@@ -36,7 +60,19 @@ export class TileBuffer {
     this.idx[this.ni++] = a; this.idx[this.ni++] = b; this.idx[this.ni++] = c;
   }
   /** The last four vertices form a quad. */
-  quad() { const i = this.nv - 4; this.tri(i, i + 1, i + 2); this.tri(i, i + 2, i + 3); }
+  quad() { const i = this.nv - 4; if (this.wall[i * 4 + 1] < 0 && this.wall[i * 4 + 5] < 0) this.offLimits(i); this.tri(i, i + 1, i + 2); this.tri(i, i + 2, i + 3); }
+  /** Moves the ground before a stretch of wall by a step or two of 5 cm where it lies right on a limit. */
+  offLimits(i) {
+    const { wall, col } = this, f = this.fac[i], style = f & 15, depth = (k) => (127 - (col[k] >>> 24)) / 20;
+    if (style < LANDSHOVDING || (style > MODERN && style !== FRESH) || (f >>> 4) & 15) return; // no cellar is drawn there
+    const u0 = wall[i * 4] / 50, u1 = wall[i * 4 + 4] / 50, d0 = depth(i), d1 = depth(i + 1), L = Math.abs(wall[i * 4 + 2]) / 50;
+    if (Math.max(d0, d1) < CELLAR - CLOSE || Math.abs(u1 - u0) < 0.1) return;
+    const bw = L / Math.max(1, Math.floor(L / bayIn(style, (f >>> 8) & 255, (f >>> 16) & 255) + BAY_BIAS));
+    if (!onLimit(u0, d0, u1, d1, bw)) return;
+    const door = style === LAMELLA || style === FRESH ? (f >>> (24 + DOOR_SHIFT)) - 1 : -1;
+    const step = [1, -1, 2, -2].find((s) => !onLimit(u0, d0 + s / 20, u1, d1 + s / 20, bw) && !(door >= 0 && movesDoor(u0, d0, u1, d1, bw, s / 20, door)));
+    if (step) for (let k = i; k < i + 4; k++) col[k] = ((col[k] & 0xffffff) | (Math.min(254, Math.max(0, (col[k] >>> 24) - step)) << 24)) >>> 0;
+  }
   /** Upward-facing triangles whose indices are relative to `start`. */
   faces(start, tris, below = false) {
     const p = this.pos;
