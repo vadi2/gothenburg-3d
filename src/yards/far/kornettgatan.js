@@ -1,7 +1,8 @@
 // The ground of Kornettgatan and Lilla Kornettgatan, x -3560 to -3310, z 5540 to 5850 (T57): the two roads with the bays and drives along them, traced off the city's aerial photo of 2025 (CC0) to about a metre. The houses are in buildings/districts/kornettgatan.js. docs/reference/frolunda.md
 import { disc } from '../brunnsbo-towers.js';
 import { way } from '../far-yards-plan.js';
-import { bays, box } from '../frolunda-shapes.js';
+import { bays } from '../frolunda-shapes.js';
+import { box } from '../hogsbo-play.js';
 
 /** Real houses and real hedges, see pipeline/far/kornettgatan.json. */
 export const BUILT = [[-3560, 5540, -3310, 5750], [-3525, 5750, -3460, 5850]], HEDGED = BUILT;

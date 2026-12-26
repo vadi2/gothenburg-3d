@@ -1,11 +1,11 @@
 // Altfiolgatan, Banjogatan and Gånglåten in southern Rud, x -4000 to -3560, z 5168 to 5770 (T57): the coloured rows on the slope and the curved ones of 1961 to 1964 (John Snis), the two long bent houses of 1961 and 1962
-// (White Arkitekter, rebuilt after 2000), Slottsbergsskolan and the works on Lergöksgatan. Outlines and heights: the city's survey (pipeline/far/altfiolgatan.json). What the walls of the rows, the long houses and the school
+// (White Arkitekter, rebuilt after 2000), Slottsbergsskolan and the works on Lergöksgatan. Outlines and heights: the city's survey (pipeline/far/altfiolgatan.json), but the rows' heights are set here, as it has the northern one only 3.5 to 4.2 m high, and Banjogatan was traced off the photo. What the walls of the rows, the long houses and the school
 // are like: the city museum's survey of Frölunda (looked at only); roofs: the aerial photo of 2025. The order of the rows' colours, the works, the small houses by the car parks and the four younger blocks are a guess. docs/reference/frolunda.md
-import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
+import { INDUSTRY, LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { all, floors, nameLooks, settleHouses } from './settle.js';
 
 const FELT = '#7f8a8d', EDGE = '#33393c', PARTY = '#a3614a';
-const home = (wall, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'flat', deck: [FELT], cap: EDGE, rim: 0.12, board: 0.35, noPlant: 1, stack: 0, ...more });
+const home = (wall, more) => ({ style: WOOD, sober: 2, walls: [wall], roof: 'flat', felt: FELT, cap: EDGE, rim: 0.12, board: 0.35, noPlant: 1, stack: 0, ...more });
 /** Two floors, a front of coloured boards to the road, and end walls of brick, which stand out by a step from the home below. */
 const stepped = (wall) => home(wall, { street: 1, grounded: 2, gable: PARTY, across: { to: [0, 1], brick: 1 } });
 const COLOURS = ['#d9b13f', '#8d989c', '#3f6f9e', '#79b4c0', '#c7603c', '#5f8f6d', '#d8d6cc'];
@@ -16,7 +16,7 @@ export const STEPPED = [
   [[-3979, 5378.5], [-3975.2, 5385.1], [-3971.2, 5391.5], [-3967.4, 5397.9], [-3963.4, 5404.3], [-3959.7, 5410.7], [-3956, 5417.2]],
 ];
 /** One floor to the north, where one goes in, two to the south. */
-const curved = (wall) => home(wall, { street: 1, grounded: 2, deck: ['#3f4a52'], cap: '#2f363a' });
+const curved = (wall) => home(wall, { street: 1, grounded: 2, felt: '#3f4a52', cap: '#2f363a' });
 const CURVED = [
   [[-3841.9, 5303], [-3834.4, 5302.2], [-3826.6, 5302], [-3819, 5302.4], [-3811.8, 5303.4]],
   [[-3839.6, 5331.4], [-3831.9, 5330.6], [-3824.4, 5330.4], [-3816, 5330.8], [-3808.7, 5332], [-3801.9, 5333.6]],
@@ -43,7 +43,7 @@ const { LOOKS, named } = nameLooks('altfiol', [
   ...floors(5, [[-3729.2, 5599, long('#eceae4', { works: STAIRS, roof: 'flat', felt: '#a9b2b6', cap: '#a9b2b6', board: 0.5, balcony: rails({ cols: ['#f1f0ec', '#dfe3e4'] }) })]]),
   ...all(low('#6a5a4c', '#4c565c'), [[-3773.1, 5507.7], [-3757, 5604.9], [-3740.6, 5703]]), [-3742, 5749.7, low('#d9dddd', '#cfd8dc')],
   ...floors(3, all(young, [[-3973, 5493], [-3951.7, 5534.3], [-3926.1, 5573.8], [-3902, 5550.1]])),
-  // Where the heat came from until 1999, and the substations
+  // The former boiler house, and two small ones of brick or wood
   [-3868.1, 5410.6, low('#9a5b45', '#8c8f8d', { brick: 1 })], [-3865.8, 5643.8, low('#9a5b45', '#6e6650', { brick: 1 })], [-3647.3, 5643.6, low('#7b6a55', '#6b5a40')],
   // The nursery school of 1979 and Slottsbergsskolan
   [-3657.6, 5604.3, low('#a9553f', undefined, { roof: 'gabled', pitch: 0.3, sheet: '#7f8c90' })], [-3607, 5622.5, low('#9a5b45', undefined, { brick: 1, roof: 'gabled', pitch: 0.14, sheet: '#56626b' })],
@@ -56,4 +56,8 @@ const { LOOKS, named } = nameLooks('altfiol', [
 export { LOOKS };
 
 /** Looks for the houses round Altfiolgatan. Returns how many were found. */
-export const settle = (buildings) => settleHouses(buildings, named, LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, named, LOOKS);
+  for (const b of buildings) if (LOOKS[b.look]?.style === PLAIN) b.g = 1; // else no gates: isLow() in ../classify.js
+  return found;
+}
