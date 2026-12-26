@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T51, T52, T54, T55, T56, T57, T61, T63, T64, T65, T66, T67, T68, T69, T70, T73, T74);
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T48, T51, T52, T54, T55, T56, T57, T61, T63, T64, T65, T66, T67, T68, T69, T70, T73, T74);
 those of gravel (T53, T64, T67) and cleared plots (T42) go to public/data/landuse.json.
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
@@ -27,6 +27,7 @@ def way(wide, *points):
 
 # x east, z south, in metres; the second ring and on are holes
 YARDS = {
+    "electricity station in Bräcke": [[(-4115.8, 1023.9), (-4111, 1019), (-4103.4, 1015.8), (-4095, 1008), (-4083.3, 1024.2), (-4083.1, 1039.7), (-4092.5, 1047), (-4106.7, 1029), (-4110.3, 1028)]],  # T51
     "in front of the psychology institute, Linnéplatsen": [[(-783, 1901), (-769.5, 1902), (-764, 1918), (-765, 1927.5), (-775, 1926), (-777.5, 1939.5), (-787, 1937.5), (-785.5, 1915)]],
     "court of the psychology institute, Linnéplatsen": [[(-784.6, 1938), (-743.3, 1948), (-745.8, 1983.3), (-757.5, 1988.3), (-760, 1998), (-787.5, 2004), (-795, 2001), (-794, 1987.5), (-788.3, 1980), (-787.5, 1970)]],  # T47, off the photo of 2025
     # Brunnsbo (T72); the northern ones lie beyond the edge of the map, among the houses that beyond_edge.py brings in
@@ -760,6 +761,7 @@ YARDS |= {
         [(-328, 1503), (-319, 1507), (-314, 1510), (-317, 1512), (-324, 1511), (-328, 1507)]],
     "Annedalsskolan, yard in the west": [[(-350, 1451), (-331, 1462), (-331, 1478), (-340, 1486), (-360, 1520), (-377, 1513), (-379, 1500), (-378, 1486), (-393, 1493), (-392, 1490), (-376, 1481), (-363, 1473), (-357, 1466)]],
 }
+YARDS |= {"Jättesten, before the row of garages": [[(-3665, -1229.8), (-3655.4, -1198), (-3643, -1201.5), (-3652.5, -1232)]]}  # T48
 # Paths to the doors of blocks, and drives to garages: [width in m, points of the middle]. OpenStreetMap's paths; the last metres to a door or a gate are a guess (T62)
 WALKS = [way for name in ("bosgarden", "bifrost") for way in json.loads(pathlib.Path(__file__).with_name(f"{name}-yards.json").read_text())["paths"]]
 # The same, for yards of gravel: they go to public/data/landuse.json
