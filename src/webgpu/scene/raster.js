@@ -51,7 +51,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
       const own = (group) => w.textures.filter((t) => t.group === group), taken = new Set();
       const entry = (t) => [
         { binding: t.binding, visibility: stage(t.stages), texture: { sampleType: t.sampleType ?? 'float', viewDimension: t.dimension } },
-        ...(t.samplerBinding === undefined || taken.has(`${t.group}/${t.samplerBinding}`) ? [] : (taken.add(`${t.group}/${t.samplerBinding}`), [{ binding: t.samplerBinding, visibility: stage(t.stages), sampler: {} }])),
+        ...(t.samplerBinding == null || taken.has(`${t.group}/${t.samplerBinding}`) ? [] : (taken.add(`${t.group}/${t.samplerBinding}`), [{ binding: t.samplerBinding, visibility: stage(t.stages), sampler: {} }])),
       ];
       p.w = w; p.module = device.createShaderModule({ label: p.name, code: w.code });
       p.objectTextures = own(1).filter((t) => OBJECT_TEXTURES.includes(t.name));
@@ -121,7 +121,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     const entries = s.buffer ? [{ binding: 0, resource: { buffer: s.buffer } }] : [], taken = new Set();
     p.textures.forEach((t, k) => {
       entries.push({ binding: t.binding, resource: s.views[k] });
-      if (t.samplerBinding !== undefined && !taken.has(t.samplerBinding)) { taken.add(t.samplerBinding); entries.push({ binding: t.samplerBinding, resource: textures.sampler(t.now) }); }
+      if (t.samplerBinding != null && !taken.has(t.samplerBinding)) { taken.add(t.samplerBinding); entries.push({ binding: t.samplerBinding, resource: textures.sampler(t.now) }); }
     });
     s.group = device.createBindGroup({ layout: p.layout, entries });
     return s;
@@ -171,7 +171,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     if (g?.layout !== p.objectLayout) {
       skinned.set(key, g = { layout: p.objectLayout, group: device.createBindGroup({ layout: p.objectLayout, entries: [{ binding: 0, resource: { buffer: objects, size: O.size } }, ...p.objectTextures.flatMap((t) => {
         const value = t.name === 'boneTexture' ? bones?.boneTexture : null;
-        return [{ binding: t.binding, resource: textures.view(value, t.dimension) }, ...(t.samplerBinding === undefined ? [] : [{ binding: t.samplerBinding, resource: textures.sampler(value) }])];
+        return [{ binding: t.binding, resource: textures.view(value, t.dimension) }, ...(t.samplerBinding == null ? [] : [{ binding: t.samplerBinding, resource: textures.sampler(value) }])];
       })] }) });
     } else if (bones?.boneTexture) textures.view(bones.boneTexture, '2d'); // sends what has changed
     return g.group;

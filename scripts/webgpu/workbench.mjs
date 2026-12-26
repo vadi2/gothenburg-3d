@@ -93,7 +93,10 @@ createServer(async (req, res) => {
     file(res, path, { 'Cache-Control': 'no-store' });
     return;
   }
-  file(res, inside(join(home, 'dist'), pathname === '/' ? '/index.html' : decodeURIComponent(pathname)));
+  const built = inside(join(home, 'dist'), pathname === '/' ? '/index.html' : decodeURIComponent(pathname));
+  // The game that three.js draws here throws away corners once they are on its card (far-models.js: release); a job wants to read them.
+  if (/^\/assets\/index-.*\.js$/.test(pathname) && existsSync(built)) { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end(readFileSync(built, 'utf8').replaceAll('{this.array=null}', '{}')); return; }
+  file(res, built);
 }).listen(port, '127.0.0.1');
 turn = open();
 await turn;

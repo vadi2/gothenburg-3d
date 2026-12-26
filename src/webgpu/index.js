@@ -63,7 +63,7 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
       const drawn = draw(pass);
       pass.end();
       casters.update(scene, camera, dt); rays.update(encoder);
-      sky.update(encoder, { ...hour, seconds, camera: camera.position.toArray() });
+      sky.update(encoder, { sunDir: [...hour.sunDir], night: hour.night, rain: hour.rain, fog: hour.fog ?? 0, seconds, camera: [...camera.position] });
       const lit = light.draw(encoder, pictures, main.group);
       film.draw(encoder, { light: lit, depth: pictures.textures.at(-1), way: pictures.textures[4], to, width, height, seconds, night: hour.night, shake: [x, y], inverse: inverse.elements, clipWas: clipWas.elements, white: sky.white });
       device.queue.submit([encoder.finish()]);
