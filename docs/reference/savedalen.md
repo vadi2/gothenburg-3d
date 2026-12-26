@@ -5,7 +5,7 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 | What | Source | How sure |
 |---|---|---|
 | Outlines, streets, walks, car parks | OpenStreetMap, partly through Overture Maps | they lie 1.3 m too far south beside 133 surveyed houses of Sävenäs; left so, as all of them do |
-| Shape and colour of roofs, which wall of a garage has the gate | city's aerial photo of 2021 (CC0), by program; every roof north of z -1500 then looked at by eye, about 190 put right | good; dormers to half a metre; 47 of 64 gates, the others look to the street |
+| Shape and colour of roofs, which wall of a garage has the gate | city's aerial photo of 2021 (CC0), by program; every roof then looked at by eye, about 250 put right | good; dormers to half a metre; 47 of 64 gates, the others look to the street |
 | Eaves of villas | off their shadows in the photos of 2015, 2017 and 2021, `pipeline/shadow_heights.py` | with villas it had not seen, 76 % within 1 m, half within 0.52 m (heights dealt out by lot: 48 % within 1 m) |
 | Walls of villas, their windows and doors, paths, drives without a garage, hedges | made up: doors and paths go to the street of the house's number | guesses |
 
@@ -32,6 +32,11 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 - Fröjas backe (6050 to 6180, -1145 to -1035): white villas of two floors under shallow dark roofs. The carport along each is not on the map: a strip of 8 by 3.3 m on the side where the photo shows it, its size a guess.
 - Utmarksvägen, Harvägen, Illervägen: the map says flats, the photo shows houses of one or two homes; drawn as such.
 - Oxledsskolan (6371, -1134) lies beyond the end of the ground and is left out.
+
+## Kvarnhjulsvägen and the villas in the south (z -1000 to -500)
+- (6310, -878): flats on three sides of a court under a roof of glass (photo). Its shadow and that of the villas beside Fröjas backe in the same photo make it about 8.7 m high, three floors; the walls are a guess. West of it four roofs for cars in a row, moved to where the photo shows them; the map has them 5 to 10 m farther east.
+- (6278, -1001), Kvarnhjulsvägen 1: a low house under pale sheet, flats says the map.
+- 138 villas: roofs looked at one by one.
 
 ## Others
 - Sports hall (6039, -2361), nursery (6055, -2327), two houses of flats with balconies to the north (6122, -2497 and 6141, -2520): roofs off the photo, walls guessed.
