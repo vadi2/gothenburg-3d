@@ -124,6 +124,16 @@ LANES = [
     (4, [(-4022, 5116.7), (-4022, 5138.3), (-4020, 5160), (-4015, 5175), (-4010.8, 5193.3)]),
     (2.5, [(-4068.3, 5003.3), (-4065.8, 5021.7), (-4065, 5033.3)]),
 ]
+# From the lane to the front door of the homes in the western, eastern and northern terrace round -4060, 3690: the photo shows one path for each between the small gardens. They end under the lane.
+FRONTS = [
+    (1.5, [(-4091.0, 3654.4), (-4086.1, 3653.3)]), (1.5, [(-4093.9, 3659.7), (-4088.0, 3659.6)]), (1.5, [(-4094.9, 3665.4), (-4088.5, 3666.2)]), (1.5, [(-4098.1, 3670.4), (-4088.5, 3672.2)]),
+    (1.5, [(-4098.8, 3676.5), (-4088.3, 3678.1)]), (1.5, [(-4097.0, 3683.3), (-4088.0, 3685.6)]), (1.5, [(-4095.9, 3690.0), (-4087.6, 3691.9)]), (1.5, [(-4095.8, 3696.4), (-4087.3, 3698.1)]),
+    (1.5, [(-4095.4, 3702.7), (-4087.1, 3704.2)]), (1.5, [(-4095.6, 3709.0), (-4087.2, 3709.7)]), (1.5, [(-4096.5, 3715.1), (-4088.5, 3716.5)]), (1.5, [(-4097.5, 3721.0), (-4089.9, 3722.5)]),
+    (1.5, [(-4034.9, 3676.6), (-4043.7, 3677.9)]), (1.5, [(-4035.0, 3683.2), (-4043.5, 3685.0)]), (1.5, [(-4034.7, 3689.5), (-4043.3, 3691.3)]), (1.5, [(-4035.8, 3696.4), (-4043.0, 3698.9)]),
+    (1.5, [(-4036.2, 3703.3), (-4042.9, 3704.1)]), (1.5, [(-4036.7, 3709.9), (-4042.7, 3711.4)]), (1.5, [(-4035.6, 3715.6), (-4042.4, 3718.1)]), (1.5, [(-4034.3, 3721.7), (-4042.2, 3724.5)]),
+    (1.5, [(-4073.2, 3658.7), (-4072.6, 3664.1)]), (1.5, [(-4066.3, 3658.3), (-4065.9, 3664.0)]), (1.5, [(-4059.1, 3658.8), (-4059.0, 3663.8)]), (1.5, [(-4051.6, 3659.6), (-4051.9, 3663.7)]),
+    (1.5, [(-4045.4, 3658.1), (-4046.5, 3663.4)]), (1.5, [(-4038.2, 3658.2), (-4040.1, 3663.6)]),
+]
 CAR_PARKS = [
     # Beside the long garage of the black rows.
     [(-4365.4, 4498.7), (-4352.7, 4498.7), (-4352.7, 4563.6), (-4371.7, 4563.6), (-4371.7, 4547), (-4365.4, 4547)],
@@ -212,11 +222,13 @@ TERRACES += [
     [(-4021.9, 3711.2), (-4019.9, 3710.1), (-4017.4, 3709.1), (-4015.1, 3715.6), (-4020.5, 3717.2), (-4022.4, 3712.2)],
     [(-4025.8, 3727.9), (-4022.8, 3726.1), (-4021.9, 3729.4), (-4023.6, 3731.6)],
     [(-4015.0, 3736.2), (-4013.1, 3735.2), (-4011.4, 3738.8), (-4013.9, 3740.0)],
+    [(-4041.5, 3671.0), (-4038.0, 3672.2), (-4036.0, 3676.0), (-4041.4, 3676.6)],  # in front of the north-eastern home
 ]
 ROCK = [
     [(-4123.2, 3647.0), (-4105.5, 3647.0), (-4108.4, 3655.8), (-4109.9, 3660.3), (-4116.2, 3664.0), (-4123.2, 3655.8)],
     [(-4124.5, 3700.5), (-4109.0, 3705.0), (-4110.9, 3710.9), (-4124.5, 3706.5)],
     [(-4020.1, 3679.4), (-4020.1, 3677.9), (-4019.2, 3677.0), (-4018.4, 3675.8), (-4017.2, 3677.8)],  # lawn outside a wall
+    [(-4041.5, 3677.0), (-4037.0, 3677.0), (-4037.0, 3681.0), (-4041.5, 3681.0)],  # a bed
 ]
 TURN = -4.3  # degrees: so far the houses stand from north to south
 LEAST = 2    # m2
@@ -261,9 +273,10 @@ def main(data):
     hedges = shapely.union_all([line({"p": h}) for h in read("plot-edges")["West of Grimmered"]["hedge"]]).buffer(HEDGE)
     verges = shapely.union_all(widened(VERGES))
     asphalt = without_strips(shapely.union_all(lanes + [north(r) for r in CAR_PARKS]) - hedges - verges, THIN)
+    fronts = shapely.union_all(widened(FRONTS)) - hedges
     beyond = shapely.union_all([p for p in polygons(asphalt) if p.bounds[1] < SOUTH])
     asphalt -= beyond
-    ours = shapely.union_all([*slabs, asphalt]).buffer(0.1)
+    ours = shapely.union_all([*slabs, asphalt, fronts]).buffer(0.1)
     cut = [shape(b["r"]) for b in read("buildings")["buildings"]]
     added = [json.loads((pathlib.Path(__file__).parent / f"grimmered-{name}.json").read_text(encoding="utf-8")) for name in ("north-west", "works", "south-works")]
     homes = [shape([h["r"]]) for houses in added for h in houses if "r" in h]
@@ -276,6 +289,7 @@ def main(data):
         laid = laid.union(slab)
     streets = shapely.union_all([g for g in ribbons(data) if g.intersects(asphalt)])  # they are drawn already, a little narrower
     new += rows(0, shapely.set_precision(without_strips(asphalt.difference(laid | streets.buffer(-0.5)), THIN), 0.1))  # valid in decimetres as well
+    new += rows(0, fronts.difference(laid))
     # What the program saw in the playground is its sand; there, here and under the asphalt of asphalt_yards.py what it saw gives way, and so does paving from before the houses there were added.
     parks = [shape(a) for a in read("car-parks")["areas"]]
     clear = shapely.union_all([ours, beyond.buffer(0.1), *grounds, *homes, *map(north, ROCK), *(a for a in parks if a.intersects(HERE))])
