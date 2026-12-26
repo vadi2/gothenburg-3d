@@ -4,9 +4,9 @@ Usage: python3 -I pipeline/far_yards.py RAW_DIR public/data <place>        after
 It fetches the map once (RAW_DIR/far-<place>-osm-*.json; api.openstreetmap.org, ODbL). Take a file away to have it anew.
 
 From the map: car parks, service roads, the footpaths between the houses, playgrounds, hedges. Streets with their pavements and cycle paths are left out, and paths far from any house: they are not yards.
-Made up, as no open map has it: the drive of each garage, the slabs to each front door, the lines of the bays, which things stand on a playground, and where the map has no hedges those between two gardens (gardens() of build_outskirts.py).
+Made up, as no open map has it: the drive of each garage, the slabs to each front door, the bays of most car parks, which things stand on a playground, and where the map has no hedges those between two gardens (gardens() of build_outskirts.py).
 What the map has wrong or lacks is written by hand into pipeline/far/<place>.json: "bare": [[x, z], ...], car parks without rows of cars, "rows": [[x0, z0, x1, z1, how many, turn, full of a hundred], ...], more rows of cars.
-Where every bay is in the map (amenity=parking_space) the rows of cars are those. With "works" in that file, for works and offices, whatever is grey in the photo of far_without_survey.py round the houses that are no homes is asphalt as well: grey(); inside "sand": [[[x, z], ...], ...], as round a riding stable, it is sand.
+Where the map has the bays one by one (amenity=parking_space) the rows of cars are those. With "works" in that file, for works and offices, whatever is grey in the photo of far_without_survey.py round the houses that are no homes is asphalt as well: grey(); inside "sand": [[[x, z], ...], ...], as round a riding stable, it is sand.
 """
 import json, math, pathlib, sys, urllib.request
 
@@ -40,7 +40,7 @@ HOMES = {"detached", "semidetached_house", "house", "terrace"}
 FINE, TILE_M, EDGE = 2, 200, 10  # pixels to a metre in which grey ground is looked for, in squares of so many m with so many m more on each side
 GREEN, BROWN, DARK = 0.025, 0.025, 45  # shares of a pixel's light: more green or more red than so is no asphalt; of 255: darker is shade or a black roof
 YARD, CORRIDOR = 45, 7  # m from a house that is no home: as far as its asphalt goes; from the middle of a street: the street's own ground
-APART, SKEW, OFF = 6.6, 8, 0.35  # m from one bay to the next of its row at most, degrees they may differ, m a bay may lie beside the line
+SKEW, OFF = 8, 0.35  # degrees the bays of a row may differ, m one may lie beside the line
 THINGS = ("swings", "sandpit", "tower", "rocker", "nest", "logs")  # of play-models.js
 
 
@@ -146,11 +146,15 @@ def mapped_rows(spaces):
     """Rows out of single bays: [x0, y0, x1, y1, how many, turn], in the order of their neighbours."""
     at = []
     for p in spaces:
-        c = np.array(shapely.minimum_rotated_rectangle(p).exterior.coords)[:4]
-        a, b = c[1] - c[0], c[2] - c[1]
-        way, wide, long = (a, *sorted((np.hypot(*a), np.hypot(*b)))) if np.hypot(*a) > np.hypot(*b) else (b, *sorted((np.hypot(*a), np.hypot(*b))))
+        c = np.array(p.simplify(0.2).exterior.coords)[:-1] if p.geom_type == "Polygon" else ()
+        if len(c) != 4:
+            c = np.array(shapely.minimum_rotated_rectangle(p).exterior.coords)[:4]
+        a, b = c[1] - c[0], c[2] - c[1]  # a slanted one is no rectangle: it points along its longer sides
+        way = max(a, b, key=lambda v: np.hypot(*v))
+        long = np.hypot(*way)
+        wide = abs(a[0] * b[1] - a[1] * b[0]) / long
         if 1.8 < wide < 4 and 3.8 < long < 7.5:
-            at.append((c.mean(0), way / np.hypot(*way), wide, long))
+            at.append((c.mean(0), way / long, wide, long))
     left, out = set(range(len(at))), []
     middles = np.array([m for m, *_ in at]).reshape(-1, 2)
     turned = lambda i, j: math.degrees(math.acos(min(1, abs(at[i][1] @ at[j][1]))))
@@ -174,8 +178,9 @@ def mapped_rows(spaces):
         i = min(left)
         left.discard(i)
         m, way, wide, long = at[i]
-        beside = [j for j in left if turned(i, j) < SKEW and np.hypot(*(middles[j] - m)) < APART
-                  and (abs((middles[j] - m) @ way) < OFF and np.hypot(*(middles[j] - m)) < wide + 0.6 or abs((middles[j] - m) @ way) > long - 0.3 and np.hypot(*(middles[j] - m)) < long + 1.2 and abs(way[0] * (middles[j] - m)[1] - way[1] * (middles[j] - m)[0]) < OFF)]
+        ahead = lambda j: abs((middles[j] - m) @ way)
+        across = lambda j: abs(way[0] * (middles[j] - m)[1] - way[1] * (middles[j] - m)[0])
+        beside = [j for j in left if turned(i, j) < SKEW and (ahead(j) < long / 2 and across(j) < wide + 0.6 or across(j) < OFF and long - 0.3 < ahead(j) < long + 1.2)]
         if not beside:
             continue
         j = min(beside, key=lambda j: np.hypot(*(middles[j] - m)))
@@ -183,7 +188,10 @@ def mapped_rows(spaces):
         row = [i, j]
         grow(row, -1)
         grow(row, 0)
-        out.append([*middles[row[0]], *middles[row[-1]], len(row), way])
+        apart = (middles[row[-1]] - middles[row[0]]) / (len(row) - 1)
+        aside = abs(apart[0] * way[1] - apart[1] * way[0])
+        if aside > 2.05 or aside < 1 and np.hypot(*apart) > 5.45:  # else the map drew them too tight for a car
+            out.append([*middles[row[0]], *middles[row[-1]], len(row), way])
     return out
 
 
@@ -327,8 +335,9 @@ def main(raw, data, name):
     rows, things = [], []
     bare = [shapely.Point(x, -z) for x, z in plan.get("bare", [])]
     rows += plan.get("rows", [])
-    rows += [written(r) for r in mapped_rows([p for p in spaces if area.contains(p) and asphalt.buffer(0.1).contains(p) and not solid.buffer(0.2).intersects(p)])]
-    parked = shapely.union_all(spaces)
+    seen_rows = mapped_rows([p for p in spaces if area.contains(p) and asphalt.buffer(0.1).contains(p) and not solid.buffer(0.2).intersects(p)])
+    rows += [written(r) for r in seen_rows]
+    parked = shapely.union_all([shapely.LineString([r[:2], r[2:4]]) for r in seen_rows])
     for lot in lots:
         if not lot.intersects(parked) and area.contains(lot.centroid) and not any(lot.contains(p) for p in bare):
             free, inner = lot.intersection(asphalt).difference(solid.buffer(0.3)), [a for a in aisles if a.intersection(lot).length > 8]
@@ -355,7 +364,7 @@ def main(raw, data, name):
 
     dump = lambda v: json.dumps(v, separators=(",", ":")).replace(".0,", ",").replace(".0]", "]").replace('"', "'")
     block = lambda key, items: f"export const {key} = [\n" + "".join(f"  {dump(v)},\n" for v in items) + "];\n"
-    text = f"// Written by pipeline/far_yards.py, not by hand: what lies between the houses of {name.capitalize()}, x east and z south in metres. Car parks, lanes, footpaths, playgrounds and {len(real)} hedges are OpenStreetMap's (ODbL); drives, slabs, bays, play things and the other {len(kept)} hedges are made up.\n"
+    text = f"// Written by pipeline/far_yards.py, not by hand: what lies between the houses of {name.capitalize()}, x east and z south in metres. Car parks, lanes, footpaths, playgrounds, {len(seen_rows)} rows of bays and {len(real)} hedges are OpenStreetMap's (ODbL){', much of the asphalt and the sand is read off the aerial photo' if 'works' in plan else ''}; drives, slabs, the other bays, play things and the other {len(kept)} hedges are made up.\n"
     text += f"export const BUILT = {dump(boxes)};\nexport const HEDGED = BUILT;\n"
     text += block("YARDS", rings(asphalt)) + block("GRAVEL", rings(gravel, 1)) + block("PAVED", [[SLABS, *r] for r in rings(slabs, 0.8)]) + block("COURTS", [[SAND, *r] for r in rings(sand)])
     text += block("ROWS", rows) + block("PLAY", things) + block("HEDGES", hedge)

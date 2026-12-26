@@ -1,9 +1,9 @@
-// Works, offices, a big shop, a riding stable and a prison on both sides of Söderleden, west and south of Eklanda in Mölndal, x -1000 to 0, z 4000 to 6750 (pipeline/far/langeberg.json; in public/data/far-houses.json).
+// Works, offices, car dealers, a riding stable and a prison on both sides of Söderleden, west and south of Eklanda in Mölndal, x -1000 to 0, z 4000 to 6750 (pipeline/far/langeberg.json; in public/data/far-houses.json).
 // Shapes, colours and heights of the roofs are read off the city's aerial photo of 2021 and its shadows; no open source shows the walls: what they are made of is a guess in the manner of such places. docs/reference/langeberg.md
 import { INDUSTRY, LAMELLA, MODERN, PLAIN } from '../styles.js';
-import { all, boxMiddle, floors, nameLooks, settleHouses } from './settle.js';
+import { all, boxMiddle, nameLooks, settleHouses } from './settle.js';
 
-const PALE = '#cfd2cd', GREY = '#9aa3a6', WHITE = '#e4e6e3', DARK = '#5d6468', BLUE = '#7d8f9e', SAND = '#cbbf9f', BRICK = '#8a5646', RED = '#a8483c', BOARDS = '#8a3b32', TILES = '#a35f4b';
+const PALE = '#cfd2cd', GREY = '#9aa3a6', WHITE = '#e4e6e3', DARK = '#5d6468', BLUE = '#7d8f9e', SAND = '#cbbf9f', BRICK = '#8a5646', BOARDS = '#8a3b32', TILES = '#a35f4b';
 const NORTH = [0, 1], EAST = [1, 0], SOUTH = [0, -1], WEST = [-1, 0];
 const hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], brick: +(wall === BRICK), roof: 'flat', cap: '#c3c8c9', noPlant: 1, ...more });
 const office = (wall, more) => hall(wall, { style: MODERN, ...more });
@@ -18,12 +18,12 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
   ...all(office(WHITE), [[-624.1, 6089.3], [-659.6, 6076.2], [-597.9, 6146.1]]),
   [-600.5, 6043.9, store(WHITE)],
   // The prison
-  ...floors(2, all({ style: LAMELLA, walls: [SAND], roof: 'flat', felt: RED, cap: '#d9d4c6', plain: 1, noPlant: 1 }, [[-741.9, 5820.6], [-875, 5883.9], [-766.5, 5881.6], [-873.5, 5921.6]])),
+  ...all({ style: LAMELLA, walls: [SAND], roof: 'hipped', pitch: 0.16, sheet: '#7f3f36', stack: 0, lights: 0, sober: 1, eaves: 0.4, plain: 1, noPlant: 1 }, [[-741.9, 5820.6], [-875, 5883.9], [-766.5, 5881.6], [-873.5, 5921.6]]),
   // The riding stable
   ...all(gabled(GREY, '#5f686c', 0.2), [[-846.8, 5989.2]]),
   ...all(gabled(PALE, '#a9b0b3', 0.2), [[-827.9, 6088.4]]),
   ...all(gabled(BOARDS, '#6d757a', 0.35), [[-831.8, 6016.6], [-878, 6030.6]]),
-  // Roofs of red sheet and of tiles by the crossing
+  // Roofs of red and orange sheet by the crossing
   [-563.9, 6449.1, office(SAND, { felt: '#ab6a62', cap: '#8f5049' })],
   [-497.6, 6454.1, { style: MODERN, walls: [SAND], roof: 'hipped', pitch: 0.14, sheet: '#ac6851', noPlant: 1 }],
   // Two halls with a street of glass between them, and a cube

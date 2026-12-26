@@ -1,4 +1,4 @@
-// Written by pipeline/far_yards.py, not by hand: what lies between the houses of Eklanda, x east and z south in metres. Car parks, lanes, footpaths, playgrounds and 77 hedges are OpenStreetMap's (ODbL); drives, slabs, bays, play things and the other 303 hedges are made up.
+// Written by pipeline/far_yards.py, not by hand: what lies between the houses of Eklanda, x east and z south in metres. Car parks, lanes, footpaths, playgrounds, 1 rows of bays and 77 hedges are OpenStreetMap's (ODbL); drives, slabs, the other bays, play things and the other 303 hedges are made up.
 export const BUILT = [[-445,5450,0,5990],[-390,5990,0,6366],[-440,6035,-390,6185]];
 export const HEDGED = BUILT;
 export const YARDS = [
@@ -529,7 +529,7 @@ export const COURTS = [
   ['#b9a88a',[[-408.3,5974.2],[-415.1,5966.9],[-407.4,5959.8],[-400.6,5967.1]]],
 ];
 export const ROWS = [
-  [-437.2,5970.8,-442.1,5972.1,3,105,55],
+  [-437.2,5970.8,-442.1,5972.1,3,284.9,55],
   [-289.9,6318.8,-281.6,6313.2,5,304,55],
   [-269.6,6308.1,-267.2,6307.4,2,286.3,55],
   [-286.5,6324,-281.9,6329.9,4,38.1,55],

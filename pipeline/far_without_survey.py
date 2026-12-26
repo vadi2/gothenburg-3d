@@ -17,6 +17,7 @@ import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import beyond_edge
+import far_layers
 import roof_colours
 from far_parks import head_of, heights
 from western_villas import AROUND, LEAST, PER_M, Photo, colour, places, ring_of, words
@@ -157,6 +158,8 @@ def main(raw, data, name):
         print("by hand, but not found:", *left)
     rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
     path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
+    if not (far_layers.HEDGES / f"{name}.json").exists():
+        far_layers.write_hedges(name, 0.5, [])  # no survey, no surveyed hedges; those of far_yards.py are in src/yards/far/<place>.js
     print(name, len(rows), {c: sum(b["c"] == c for b in rows) for c in {b["c"] for b in rows}}, {w: sum(b.get("words") == w for b in rows) for w in {b.get("words") for b in rows}})
 
 
