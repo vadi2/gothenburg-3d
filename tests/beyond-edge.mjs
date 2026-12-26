@@ -143,7 +143,7 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
 // coarse part was asked, the motorway at Kungssten lay 2.3 m above the ground, and with it above the city's end of it.
 const beside = { THREE, nearestRoad: () => null }, up = (x, z, to) => { to[0] = to[2] = 0; to[1] = 1; };
 const inUtby = (x, z) => x > 5200 && x < 5400 && z > -3180 && z < -2980, onYard = (x, z) => x > 5280 && x < 5320 && z > -3140 && z < -3040;
-const { laneAt: farLane, onLane } = await farLines(data, out, inUtby, () => {}), kerbAt = (x, z, s) => inUtby(x, z) && !onLane(x, z, s); // as the game asks for them, but for the streets of the city
+const lines = await farLines(data, out, inUtby, () => {}), { laneAt: farLane, onLane } = lines, kerbAt = (x, z, s) => inUtby(x, z) && !onLane(x, z, s); // as the game asks for them, but for the streets of the city
 const streets = await streetGeometries(beside, data, cityEnds(segments, out), ground, up, out, () => {}, undefined, undefined, { byHomes: inUtby, crosses: onYard, kerbAt });
 {
   // The residential streets between the real houses out there have kerbs, on both sides and only there: not across a drive or another street, and none of the three faces turned inward.
@@ -166,19 +166,25 @@ const points = streets.filter((g) => g.name === 'streets').flatMap(({ attributes
 {
   // The bike stands on the streets between those houses, not half a metre in them.
   const boxes = [], high = [];
-  await rideOnLanes({ raiseGround: (fn, box) => boxes.push({ fn, box }) }, data, inUtby, onLane, onYard, ground, () => {});
+  await rideOnLanes({ raiseGround: (fn, box) => boxes.push({ fn, box }) }, data, inUtby, lines, onYard, ground, () => {});
   const stand = (x, z) => boxes.reduce((h, { fn, box: b }) => (x >= b.minx && x <= b.maxx && z >= b.minz && z <= b.maxz ? fn(x, z, h) : h), -99);
-  const off = [], beds = streets.filter((g) => g.name === 'streets').flatMap(({ attributes: { lane } }) => Array.from({ length: lane.count }, (_, i) => lane.getZ(i) === -2));
+  const off = [], sides = [], beds = streets.filter((g) => g.name === 'streets').flatMap(({ attributes: { lane } }) => Array.from({ length: lane.count }, (_, i) => lane.getZ(i) === -2));
   for (let i = 0; i < points.length; i += 2) { // left and right of a street
     const [x, y, z] = [0, 1, 2].map((k) => (points[i][k] + points[i + 1][k]) / 2);
     if (inUtby(x, z) && !beds[i]) off.push(stand(x, z) - y);
+    // Beside the middle too, next to a yard (on a slope: bike-wheels.mjs); not where another street may lie on top.
+    if (inUtby(x, z) && !beds[i]) for (const side of [0.15, 0.85]) {
+      const [a, h, b] = [0, 1, 2].map((k) => points[i][k] * (1 - side) + points[i + 1][k] * side), lane = farLane(a, b);
+      if (lane && Math.hypot(lane.x - x, lane.z - z) < 0.6) sides.push(stand(a, b) - h);
+    }
     if (onYard(x, z) && !beds[i]) high.push(y - ground(x, z));
   }
   check(high.length > 5 && Math.min(...high) >= 0.26, `where they cross a yard or track they lie above it (${high.length} places, from ${Math.min(...high).toFixed(2)} m)`); // far-yards.js and beyond-rails.js: up to 0.26 m
   let beside = 0, lifted = 0;
   for (let x = 5202; x < 5400; x += 3) for (let z = -3178; z < -2980; z += 3) if (!farLane(x, z)) { beside++; if (stand(x, z) !== -99) lifted++; }
   check(beside > 500 && !lifted, `beside the streets of Utby it stands on the land (${lifted} of ${beside} places not)`);
-  off.sort((a, b) => a - b);
+  for (const list of [off, sides]) list.sort((a, b) => a - b);
+  check(sides.length > 50 && sides[0] > -0.15 && sides.at(-1) < 0.15, `and on their left and right side (${sides.length} places, ${sides[0].toFixed(2)} to ${sides.at(-1).toFixed(2)} m)`);
   check(off.length > 50 && off[0] > -0.15 && off.at(-1) < 0.15 && Math.abs(off[off.length >> 1]) < 0.06, `the bike stands on the streets of Utby (${off[0].toFixed(2)} to ${off.at(-1).toFixed(2)} m from their middle, mostly ${off[off.length >> 1].toFixed(2)})`);
 }
 // In Mölndal the city's E6 goes on to the far side of its strip, and only there the simple one begins.

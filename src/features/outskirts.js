@@ -90,7 +90,7 @@ const KERBED = new Set([6, 7, 8]);      // unclassified and residential streets,
 const KERB = { wide: 0.15, high: 0.07, down: 0.35, step: 1 }; // m: its top, how far that is above the street, its outer side down into the lawn, and how closely it is asked whether a drive or street comes in
 // Across a kerb: m from the edge of the street and above it, then its normal, away from the street and up
 const KERB_SHAPE = [[0, 0, -1, 0], [0, KERB.high, -1, 0], [0, KERB.high, 0, 1], [KERB.wide, KERB.high, 0, 1], [KERB.wide, KERB.high, 1, 0], [KERB.wide, -KERB.down, 1, 0]];
-const LOW = { ground: 0.17, over: 0.42, kind: 0.006, bike: 0.06 }; // m above the ground as it is drawn: streets near real houses, where one sees them from close by; and those across the yards of far-yards.js and the tracks of beyond-rails.js, which lie up to 0.26 m high; so much less for each kind; the bike stands so much below the first two, 2 cm in a residential street and 2 cm above a paved path
+const LOW = { ground: 0.17, over: 0.42, kind: 0.006, bike: 0.06, top: 0.02 }; // m above the ground as it is drawn: streets near real houses, where one sees them from close by; and those across the yards of far-yards.js and the tracks of beyond-rails.js, which lie up to 0.26 m high; so much less for each kind; the bike stands so much below the first two, 2 cm in a residential street and 2 cm above a paved path
 const KERBS_END = 500;                 // m, from there on no kerbs are drawn
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
 const CLEAR = 1.2;                     // m between a trunk and a house
@@ -155,8 +155,9 @@ async function build(ctx, { add, pause: rest }) {
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   const { lineAt, laneAt, onLane } = await farLines(data, out, byHomes, pause);
   Object.assign(ctx, { farLineAt: lineAt, farLane: laneAt });
+  ctx.farStreetAt = (x, z) => (byHomes(x, z) && onLane(x, z) && laneAt(x, z) ? LOW.top : 0); // for the wheels, bike/ground.js: ctx.heightAt is there the height of rideOnLanes, not of the lawn
   const crosses = (x, z) => !!(ctx.farPaved?.(x, z) || onTrack?.(x, z)); // a yard, court or track, over which the streets go
-  await rideOnLanes(ctx, data, byHomes, onLane, crosses, drawnAt, pause);
+  await rideOnLanes(ctx, data, byHomes, { onLane, laneAt }, crosses, drawnAt, pause);
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
   const edges = await ctx.load('plot-edges').catch(() => ({})); // without it the hedges stay as they are made up
@@ -431,8 +432,10 @@ export async function farLines(data, out, byHomes, pause) {
 
 /** How high a street between real houses is drawn above the ground, m, before its kind takes some off. */
 const lowLift = (crosses, x, z) => (crosses(x, z) ? LOW.over : LOW.ground);
+/** How high the ground counts under the edge of a street that is nx, nz from its middle: a street leans 8% at most, on the side of a hill it lies free of it. */
+const edgeHeight = (drawnAt, x, z, nx, nz, half) => Math.max(drawnAt(x + nx, z + nz), drawnAt(x, z) - half * 0.08);
 /** Between the real houses the bike stands on those streets as they are drawn. Elsewhere it follows the height of the land, which is curved: a street can be drawn half a metre above that. Not on bridges: it stays on the ground below them. */
-export async function rideOnLanes(ctx, data, byHomes, onLane, crosses, drawnAt, pause) {
+export async function rideOnLanes(ctx, data, byHomes, { onLane, laneAt }, crosses, drawnAt, pause) {
   const squares = new Map(), side = 40;
   for (const [s, kind, mapped] of mappedLines(data)) {
     if (s % 100 === 99) await pause();
@@ -445,7 +448,14 @@ export async function rideOnLanes(ctx, data, byHomes, onLane, crosses, drawnAt, 
       }
     }
   }
-  const level = (x, z, h) => (byHomes(x, z) && onLane(x, z) ? drawnAt(x, z) + lowLift(crosses, x, z) - LOW.bike : h);
+  const level = (x, z, h) => {
+    const lane = byHomes(x, z) && onLane(x, z) && laneAt(x, z);
+    if (!lane) return h;
+    // Across the street it is a straight line from edge to edge, and its middle says for all of it whether it crosses a yard.
+    const half = lane.seg.width / 2, nx = Math.cos(lane.dir) * half, nz = -Math.sin(lane.dir) * half, across = Math.max(-1, Math.min(1, ((x - lane.x) * nx + (z - lane.z) * nz) / half ** 2));
+    const [a, b] = [-1, 1].map((side) => edgeHeight(drawnAt, lane.x, lane.z, nx * side, nz * side, half));
+    return a + (b - a) * (across + 1) / 2 + lowLift(crosses, lane.x, lane.z) - LOW.bike;
+  };
   for (const [i, j] of squares.values()) ctx.raiseGround(level, { minx: i * side, minz: j * side, maxx: (i + 1) * side - 0.001, maxz: (j + 1) * side - 0.001 });
 }
 
@@ -607,8 +617,8 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
       const lift = meets ? ROAD_Y - 0.03 : free, k = pos.length / 3;
       normalAt(x, z, up);
       for (const side of [-1, 1]) {
-        const y = level([x + nx * side, z + nz * side]), middle = level([x, z]);
-        pos.push(x + nx * side, (bridge ? Math.max(middle, y, from + (to - from) * i / last) : Math.max(y, middle - half * 0.08)) + lift, z + nz * side);
+        const y = bridge ? Math.max(level([x, z]), level([x + nx * side, z + nz * side]), from + (to - from) * i / last) : edgeHeight(drawnAt, x, z, nx * side, nz * side, half);
+        pos.push(x + nx * side, y + lift, z + nz * side);
         nor.push(...up);
         lane.push(side * wide, kind === BED ? s : along, kind < PAINTED ? wide : kind === PATH ? -1 : kind === BED ? -2 : 0);
       }
