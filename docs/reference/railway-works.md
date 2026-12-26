@@ -19,7 +19,7 @@ aerial photo of 2025 (Ortofoto, CC0). No photo from the street was found: **wall
 
 ## The works north of these, x -905 to -640, z -3562 to -3120
 Between the brook and the railway, on both sides of the street; read off the same photo and the city's survey of heights.
-- **The largest works** (-800,-3365) are eight halls under pale sheet that grew into each other, 6 to 10 m high, with coolers on the highest. Behind them a yard with trailers and containers.
+- **The largest works** (-800,-3365) are six halls under pale sheet that grew into each other, 4 to 9 m high, with coolers on the highest. Behind them a yard with trailers and containers.
 - **A long hall whose whole roof is solar panels**, 60 by 27 m (-751,-3509), in two fields with a path between them.
 - **By the crossing** a cream building under a hipped roof of sheet (-726,-3401). South of it two grey halls and two white ones stand in one row along the street, 240 m long.
 - **A dark hall** of 70 by 35 m (-772,-3210), and a white one with a grey roof and lawns (-741,-3155). Red containers stand in a long row by the rails (-655,-3215).
