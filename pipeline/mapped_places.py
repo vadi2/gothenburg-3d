@@ -333,10 +333,10 @@ def lay_out(place):
                     drives.append((laid[1], lot.random()))
             elif entrances[n] and not said.get("nodoor"):
                 b["doors"], front = [], None
+                plain = row["class"] == "terrace" and len(ring) == 4
                 for p in sorted(entrances[n], key=lambda p: (p.x, p.y)):
                     # A point for the home, not for its door: that is towards the street, and in a plain row in one of its long sides
-                    plain = row["class"] == "terrace" and len(ring) == 4
-                    inside = near and (plain or shape.boundary.distance(p) > INSIDE)
+                    inside = plain or shape.boundary.distance(p) > INSIDE
                     least = 0.6 * max(w[2] for w in sides) if plain else 3 if inside else 0
                     w = min((w for w in sides if w[2] > least), key=lambda w: shapely.LineString(w[3:]).distance(p) + (near[0].distance(shapely.Point(w[0])) if inside else 0))
                     along = min(max(float(np.dot(p.coords[0] - w[3], w[4] - w[3])) / w[2] ** 2, 0.9 / w[2]), 1 - 0.9 / w[2])
@@ -431,16 +431,12 @@ def hedges(place, rows, free):
 def along_streets(place, rows, share):
     """Hedges in front of the villas, 0.8 m from the street or the walk beside it; the drives and paths are cut out later."""
     homes = [shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10) for b in rows if b["c"] == "detached"]
-    middles = shapely.MultiPoint([home.centroid for home in homes])
+    middles = shapely.centroid(homes)
     paved = shapely.union_all([line.buffer(half) for _, _, line, half in place.streets] + [line.buffer(WALK / 2) for good, line in place.walks if good])
     edge = paved.buffer(3).buffer(-2.2).simplify(0.2).boundary
-    plots = shapely.STRtree(plot := shapely.get_parts(shapely.voronoi_polygons(middles)))
-    out = []
-    for home in homes:
-        if random.Random(f"{home.centroid.x:.0f} hedge").random() < share:
-            line = edge.intersection(plot[plots.query(home.centroid, predicate="within")[0]]).intersection(home.buffer(PLOT))
-            out += shapely.get_parts(shapely.line_merge(line) if line.geom_type == "MultiLineString" else line).tolist()
-    return out
+    plots = shapely.get_parts(shapely.voronoi_polygons(shapely.MultiPoint(middles)))
+    plots = plots[shapely.STRtree(plots).nearest(middles)]  # in the order of the homes
+    return [shapely.line_merge(edge.intersection(plot).intersection(home.buffer(PLOT))) for home, middle, plot in zip(homes, middles, plots) if random.Random(f"{middle.x:.0f} hedge").random() < share]
 
 
 def asphalt(place, drives, solid):
