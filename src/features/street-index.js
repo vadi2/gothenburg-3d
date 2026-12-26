@@ -64,7 +64,7 @@ function* indexStreets(segments, bridges) {
         if (len < 0.01) continue;
         if (kind === CYCLE && onWalk((ax + bx) / 2, (az + bz) / 2)) { from += len; continue; } // there it has no asphalt or paint of its own, see roads.js
         const half = taper ? (taper.halves[i / 2] + taper.halves[i / 2 + 1]) / 2 : hw;
-        const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw: half, kind, xz, i, cls: s.c, from, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, driven, ow: s.ow ?? 0, setts, stone: !!setts || !!carriagewayRed(s), shared: sharedStreet(s), wide: kind === MAJOR && WIDE.has(s.n) };
+        const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw: half, kind, xz, i, cls: s.c, from, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, driven: taper && driven ? { at: driven.at.map((d) => d * half / hw), w: driven.w * half / hw } : driven, ow: s.ow ?? 0, setts, stone: !!setts || !!carriagewayRed(s), shared: sharedStreet(s), wide: kind === MAJOR && WIDE.has(s.n) };
         if (taper) { const n = (k) => taper.lanes[k]?.lanes ?? p.lanes?.lanes; p.newLanes = n(i / 2 - 1) !== p.lanes?.lanes; p.lastLanes = n(i / 2 + 1) !== p.lanes?.lanes; }
         from += len;
         if (s.np && (!deck || s.np.length === 2)) p.np = s.np; // the stretches of a deck on the ground are not measured from its start

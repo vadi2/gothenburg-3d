@@ -1566,10 +1566,14 @@ function forkSide(n) {
 }
 
 const P0 = {}, P1 = {}, P2 = {}, E = {}, BESIDE = {};
-/** Where v should drive now, in metres to the right of the middle of its lane. The end of a ramp bends towards the lane it joins. */
+/** Where v should drive now, in metres to the right of the middle of its lane. The end of a ramp bends towards the lane it joins,
+ * and to the middle before it goes on with a single lane. */
 function laneOffset(v) {
   const l = v.lane, n = v.route[0];
-  if (l.highway && l.ramp) return n?.lanes && l.length - v.s < TAPER ? n.offset - l.offset + n.laneGap * rampSide(l) : 0;
+  if (l.highway && l.ramp) {
+    if (!n?.highway || l.length - v.s >= TAPER) return 0;
+    return n.lanes ? n.offset - l.offset + n.laneGap * rampSide(l) : Math.min(0, n.offset - l.offset);
+  }
   return l.laneGap * v.side;
 }
 /** Where vehicles drive on l, m to the right of its middle. */
