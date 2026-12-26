@@ -2,7 +2,7 @@
 import { LOOKS } from '../buildings/districts/jattesten.js';
 import { model, cyl } from './street-models.js';
 
-const PORCH = [-3641.7, -1227.3, -3639.8, -1226.7, -3638.3, -1221.7, -3640.2, -1221.1]; // x, z of its corners
+const PORCH = [-3640.4, -1228.2, -3638.4, -1228.8, -3636.9, -1223.7, -3638.8, -1223.1]; // x, z of its corners: 15.85 to 21.15 m along the street wall, 2 m out, as porch() in jattesten-art.js draws it
 // Two of the poles where their shadows start on the aerial photo of 2023, the northern one as far on again: that one is a guess, and so is how tall they are.
 const POLES = [[-3648.4, -1242.9], [-3649.4, -1247.3], [-3650.4, -1251.7]], TALL = 8;
 

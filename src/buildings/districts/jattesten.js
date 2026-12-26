@@ -86,7 +86,6 @@ export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) if (/^jatt(Shop|Club)/.test(b.look)) {
     b.tops = houseAt(TOPS, b.r[0])?.[2];
-    if (/^jattClub(South)?$/.test(b.look)) b.attic = 1; // windows high in the gables
     if (b.look === 'jattClubSouth') b.noDoor = [CHIMNEY[0], -CHIMNEY[1]];
   }
   return found;

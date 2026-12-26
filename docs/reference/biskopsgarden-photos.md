@@ -24,7 +24,7 @@ For T48. [biskopsgarden.md](biskopsgarden.md) reads the district from the air an
 
 ## In the game since 26 December
 
-- **Väderbodarna**: seven stacks of glazed balconies on the west front, 13.6 m wide and about 6 m apart, shorter at both ends, and seven lift houses 19.9 m apart, all measured in the aerial photo of 2025. Assumed: the ground floor without balconies, the colour of the balcony fronts, the plain eastern side.
+- **Väderbodarna**: eight stacks of glazed balconies on the west front, six of them 13.6 m wide, those at the ends 5 and 8.8 m, about 6 m apart, and seven lift houses 19.9 m apart, all measured in the aerial photo of 2025. Assumed: the ground floor without balconies, the colour of the balcony fronts, the plain eastern side.
 - **Friskväderstorget**: both roofs are pale (o). The southern slab has seven lift houses 22 m apart and 24 fields of solar panels (o); one frame of steel on its roof is left out. Assumed: where exactly the red-framed windows are in its end wall, that the blue on the northern one goes all the way round.
 - **Temperaturgatan**: all six in yellow brick; the one in beige plaster and the side in yellow sheet are not drawn, as it is not known where they are.
 - **Rimfrostgatan** is dark red-brown now, the angled house at -4301,-1932 yellow brick, the two yards on Godvädersgatan pale pink-cream.

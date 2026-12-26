@@ -38,6 +38,7 @@ STEEP = 1.3        # rise by run; more is a wall
 AT_DOOR = 0.6      # m from its upper edge to a wall
 STRAIGHT = 0.85    # of the rectangle round it that one straight flight fills
 HOLE = 0.3         # m of height between two flights of a stair at most; more means that one was not read
+AS_WAS = {"Överås", "Änggården"}  # the next rule came after them
 LONG, BESIDE = 9, 4  # m: a stair longer than this is the one that the map has as a path so far beside it at most
 SAME = 0.25        # m that the edges of two flights may differ and still be one
 
@@ -155,7 +156,7 @@ def main(raw="data-raw", out="public/data", *names):
                 continue
             ground, upper = shapely.union_all([rect(c) for c in cells]), max(cells, key=lambda c: c[6])
             near = houses[tree.query(ground, "dwithin", AT_DOOR)]
-            why = ("path" if ground.intersection(paths).area > 0.3 * ground.area or ground.length > 2 * LONG and ground.intersection(beside).area > 0.6 * ground.area else "lane" if ground.intersects(lanes)
+            why = ("path" if ground.intersection(paths).area > 0.3 * ground.area or name not in AS_WAS and ground.length > 2 * LONG and ground.intersection(beside).area > 0.6 * ground.area else "lane" if ground.intersects(lanes)
                    else "house" if any(h.intersection(ground).area > 0.1 * ground.area for h in near)
                    else "door" if any(h.dwithin(shapely.Point(upper[2:4]), AT_DOOR) for h in near) else None)
             if why:
