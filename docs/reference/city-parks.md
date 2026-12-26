@@ -54,7 +54,7 @@ Hidden on a hill between tall houses; neglected and wild (w). *Real*:
 - On the highest rock in the east **a small square lookout tower of rough natural stone** `#4f545a` (w: "vattentorn/utsiktstorn"), with graffiti, a railing of two iron bars on top, and the rest of an old wall beside it.
 - A long steep stone stair with a cast-iron railing down to Nedre Fogelbergsgatan, and old stairs to the houses on Viktoriagatan (w). Lamps: grey posts with white globes.
 
-*Game*: **light grey wire-mesh fences on steel tubes** along a pale path (still so on df8c4ac4f), green lawn with tall grass, big white birches (61 of the 148 trees), black lantern lamps; no bare rock or sand, although the map has the whole hill as rock; no tower.
+*Game*: **light grey wire-mesh fences on steel tubes** along a pale path (still so on df8c4ac4f), green lawn with tall grass, big white birches (61 of the 148 trees), black lantern lamps; no bare rock or sand, although the map has the whole hill as rock. The tower stands since 26 December, on a rock of its own; the sides away from the path are a guess, and no way up is known.
 
 ## Molinsparken (255,1145) and Vasakyrkan (400,1115)
 *Real*: from the crossing on Aschebergsgatan Molinsparken is **one closed mass of tall old trees**, wider than high, about 20 m (a); dusk below it, a few round shrubs, and in the middle a clipped round hedge with benches (w).
