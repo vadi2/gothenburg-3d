@@ -1,7 +1,8 @@
-// The lookout tower in Fogelbergsparken, the milestone at Backaplan, and the fountain and the Segerstedt monument on Vasaplatsen, without a browser: all stand clear of every path and street of the map, in the ground on all sides,
+// The lookout tower in Fogelbergsparken, the milestone at Backaplan, the fountain and the Segerstedt monument on Vasaplatsen, and the monument to John Ericsson, without a browser: all stand clear of every path and street of the map, in the ground on all sides,
 // and every face of what they are made of looks outward.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import { createKit, modelSite } from '../src/core/landmark-kit.js';
 import { distSqToSegment, pointInRing } from '../src/core/geo.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
@@ -9,6 +10,7 @@ import { inflate } from '../src/core/unpack.js';
 import { TOWER, buildFogelbergTower, oldWall, rockOutline, shrubs, slabOutline } from '../src/features/landmarks-city/fogelberg-tower.js';
 import { POST, buildMilestone } from '../src/features/landmarks-city/backaplan-milestone.js';
 import { BASIN, PILLAR, buildBowl, buildPillar, buildPools, buildRim, pillarFoot } from '../src/features/landmarks-city/vasaplatsen.js';
+import { ERICSSON, buildEricsson, buildEricssonFloor, ericssonFloorAt, ericssonShrubs, ericssonSolids } from '../src/features/landmarks-city/john-ericsson.js';
 
 const file = (name) => readFileSync(new URL(`../public/data/${name}`, import.meta.url)), bytes = (name) => { const b = file(name); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const { heightAt } = terrainField(JSON.parse(file('terrain.json')), await bytes('terrain.bin'), await bytes('terrain-fine.bin'));
@@ -95,4 +97,33 @@ assert(faces(pillar).every(([m, n]) => n[1] > 0.99 || m[0] * n[0] + m[2] * n[2] 
 assert(Math.abs(Math.max(...bowl.pos.filter((_, i) => i % 3 === 1)) - 2.175) < 0.01, 'the bowl has another height');
 const floor = Math.min(...faces(pools).filter(([m, n]) => n[1] > 0.99 && Math.hypot(m[0], m[2]) < 4.4).map(([m]) => m[1]));
 assert(floor > 0.2 && floor < BASIN.over, 'the water does not stand between the ground and the rim');
-console.log(`ok   lookout tower ${tower.pos.length / 9} triangles, ${free.toFixed(1)} m from the path; milestone ${stone.pos.length / 9}, ${room(POST.x, POST.z).toFixed(1)} m; fountain ${(rim.pos.length + bowl.pos.length) / 9}, monument ${pillar.pos.length / 9}, ${pillarRoom.toFixed(1)} m`);
+// John Ericsson at the start of Avenyn
+const solidRings = ericssonSolids(), roundIt = Float64Array.from(solidRings.flatMap((r) => [...r])), cE = Math.cos(ERICSSON.rot), sE = Math.sin(ERICSSON.rot);
+const there = (x, z) => [ERICSSON.x + x * cE + z * sE, ERICSSON.z - x * sE + z * cE], pavement = heightAt(...there(0, 1.3)), onFloor = () => pavement + ERICSSON.rise;
+for (const r of solidRings) for (let i = 0; i < r.length; i += 2) assert(room(r[i], r[i + 1]) > 0.4, `the wall round Ericsson stands in a path at ${r[i].toFixed(1)}, ${r[i + 1].toFixed(1)}`);
+const [ericsson, floorE] = [buildEricsson, buildEricssonFloor].map((build) => shape(ERICSSON, roundIt, (p, drop) => build(THREE, p, drop), onFloor)), ys = ericsson.pos.filter((_, i) => i % 3 === 1);
+assert(ys.every(Number.isFinite) && floorE.pos.every(Number.isFinite) && Math.abs(Math.max(...ys) - ERICSSON.high) < 0.01);
+assert(faces(ericsson).filter(([m]) => m[1] > 1.7 && Math.hypot(m[0], m[2] + 4.33) < 1.3).every(([m, n]) => n[1] > 0.99 || m[0] * n[0] + (m[2] + 4.33) * n[2] > -0.01), 'faces of the pedestal look inward');
+// From wherever one stands round it, every line of sight meets a face that looks back: no gap to see through, nothing inside out.
+const stoneE = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(ericsson.pos, 3)), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), ray = new THREE.Raycaster();
+for (let k = 0; k < 400; k++) {
+  const a = k * 2.399, eye = new THREE.Vector3(Math.sin(a) * 12, 1.4, -4.33 + Math.cos(a) * 12), aim = new THREE.Vector3(Math.sin(k) * 0.4, 0.3 + (k / 400) * 5.6, -4.33);
+  ray.set(eye, aim.sub(eye).normalize());
+  const [hit] = ray.intersectObject(stoneE);
+  assert(hit && hit.face.normal.dot(ray.ray.direction) < 0.001, `one looks into the stone from ${eye.x.toFixed(1)}, ${eye.z.toFixed(1)}, at ${hit?.point.y.toFixed(2)} m`);
+}
+let stopped = 0;
+for (let i = 0; i < ericsson.pos.length; i += 3) { // a bike meets something wherever stone stands above the floor
+  const [x, y, z] = ericsson.pos.subarray(i, i + 3), at = there(x, z);
+  if (y < 0.3 || y > 1.5) continue;
+  stopped++;
+  assert(solidRings.some((r) => pointInRing(...at, r) || r.some((_, k) => k % 2 === 0 && distSqToSegment(...at, r[k], r[k + 1], r[(k + 2) % r.length], r[(k + 3) % r.length]) < 0.1 ** 2)), `nothing stops a bike at ${x.toFixed(2)}, ${z.toFixed(2)} of the monument`);
+}
+assert(stopped > 1000);
+for (const [x, z, y] of [[0, 0, ERICSSON.rise], [4, -2, ERICSSON.rise], [-3, 1.1, ERICSSON.rise / 2], [0, 1.4, 0], [5.3, 1, 0], [5, -3.4, 0]]) assert.equal(ericssonFloorAt(...there(x, z)), y, `the floor at ${x}, ${z}`);
+for (const h of ericssonShrubs()) for (const t of [-0.5, 0, 0.5]) {
+  const [x, z] = [h.x + Math.sin(h.rot) * h.len * t, h.z + Math.cos(h.rot) * h.len * t];
+  assert(room(x, z) > h.wide / 2, `a bush hangs over a path at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+  assert(!solidRings.some((r) => pointInRing(x, z, r)) && !ericssonFloorAt(x, z), 'a bush stands in the monument');
+}
+console.log(`ok   lookout tower ${tower.pos.length / 9} triangles, ${free.toFixed(1)} m from the path; milestone ${stone.pos.length / 9}, ${room(POST.x, POST.z).toFixed(1)} m; fountain ${(rim.pos.length + bowl.pos.length) / 9}, monument ${pillar.pos.length / 9}, ${pillarRoom.toFixed(1)} m; John Ericsson ${(ericsson.pos.length + floorE.pos.length) / 9}`);
