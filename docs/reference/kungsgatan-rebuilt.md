@@ -10,7 +10,7 @@ In 2020 to 2022 all got new floors on top, in timber (w) [strom-arkitema, strom-
 
 | Part | Middle x,z | Height in the data | Real |
 |---|---|---|---|
-| The tall corner house | -152,360 | 19.9 m | Five floors over the shop, then two set-back floors of green copper |
+| The tall corner house | -146,360 | 19.9 m | Five floors over the shop, then two set-back floors of green copper |
 | The low part along Kungsgatan | -136,352 | 18.4 m | Three floors over the shop, then a steep copper roof |
 | The bank, Västra Hamngatan | -143,379; -139,395 | 19.5 and 17 m | Four full rows of windows and a fifth of four bays, white metal floors above |
 | Vallgatan | -114,379 | 13.2 m | No photo found |
@@ -30,6 +30,9 @@ Same plaster, three of the same bands. Then a railing, a strip of glass, and a *
 - Upright fins of pale brown stone or concrete, `#92897f` to `#bcb0a8`, slim windows between them, **dark panels that jump sideways from floor to floor**. One floor is about 2.95 m.
 - Above and round it a **new addition of two floors in white metal**, with narrow tall windows; the upper one stands back at the south end.
 - South of Vallgatan follows a cream house with a red roof.
+
+*Game* (Standard, f48679a9, -188,326 facing yaw 132): the tall house is an old palace in cream plaster, three rows of single small windows, gables over the lowest row, a flat top. The low part is grey with five small windows a floor under a dark sheet roof. The bank is cream plaster with small windows too.
+Nothing of the bands, the red-brown canopy or the copper floors.
 
 ## Kvarteret Hernhutaren, Kungsgatan 55 to 57 and Vallgatan 40
 Rebuilt 2019 to 2023. The fronts to Kungsgatan and the lower roof with its dormers were kept, all behind them is new; the front on Vallgatan was taken down and built again (w) [hern].
