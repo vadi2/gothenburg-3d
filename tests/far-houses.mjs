@@ -19,6 +19,7 @@ const { HILL_DECKS, HILL_ROWS } = await import('../src/yards/far-yards-hill.js')
 const { GRAVEL, KVIBERG_ROWS, WORKS_ROWS } = await import('../src/yards/kviberg-yards.js');
 const kortedala = await import('../src/yards/kortedala-yards.js');
 const backa = await import('../src/yards/backa-yards.js');
+const sagen = await import('../src/yards/sagengatan-yards.js');
 const { turnedWings, wingsAt } = await import('../src/buildings/wings.js');
 const BRICK = (await Promise.all(['brick-estate', 'stabbetorget-south'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
 const { insetRing, orient } = await import('../src/buildings/shapes.js');
@@ -156,4 +157,13 @@ const under = backa.BACKA_COURTS.filter(([, ring]) => touches(ring, covered));
 check(!under.length, `no path or playground of the ${backa.BACKA_COURTS.length} runs into a house${under.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
 const kept = backa.BACKA_DECKS.filter(({ ring, rows }) => baysOf(rows).every(({ x, z, ax, az }) => ENDS.every((d) => pointInRing(x + ax * d, z + az * d, ring.flat()))));
 check(kept.length === 2, 'and every car on the two decks is within their edge');
+// Those round Sägengatan and Selma Lagerlöfs torg, north of these: sagengatan-yards.js
+const sagenBays = baysOf(sagen.SAGEN_ROWS), lostBays = [...strays(sagenBays, sagen.SAGEN_YARDS, covered), ...overEdge(sagenBays, sagen.SAGEN_YARDS), ...inStreet(sagenBays)];
+check(sagenBays.length > 400 && !lostBays.length, `${sagenBays.length} bays on the car parks round Sägengatan, on their asphalt, in no house and no street${lostBays}`);
+const offSand = sagen.SAGEN_PLAY.filter(([, x, z]) => covered(x, z) || !sagen.SAGEN_COURTS.some(([, ring]) => pointInRing(x, z, ring.flat())));
+check(sagen.SAGEN_PLAY.length > 20 && !offSand.length, `the ${sagen.SAGEN_PLAY.length} swings and climbing frames there stand on their sand${offSand.map((p) => ` ${p.slice(0, 3)}`)}`);
+const indoors = sagen.SAGEN_COURTS.filter(([, ring]) => touches(ring, covered));
+check(!indoors.length, `none of the ${sagen.SAGEN_COURTS.length} walks and pitches there runs into a house${indoors.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
+const held = sagen.SAGEN_DECKS.filter(({ ring, rows }) => ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))) && baysOf(rows).every(({ x, z, ax, az }) => ENDS.every((d) => pointInRing(x + ax * d, z + az * d, ring.flat()))));
+check(held.length === 2, 'and its two decks lie on their houses, with every car within the edge');
 process.exit(bad ? 1 : 0);

@@ -16,6 +16,7 @@ import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HILLS_COURTS, HILLS_PLAY } from '../yards/brunnsbo-hills.js';
 import { BACKA_COURTS, BACKA_DECKS, BACKA_GRAVEL, BACKA_PLAY, BACKA_ROWS, BACKA_YARDS } from '../yards/backa-yards.js';
+import { SAGEN_COURTS, SAGEN_DECKS, SAGEN_GRAVEL, SAGEN_PLAY, SAGEN_ROWS, SAGEN_YARDS } from '../yards/sagengatan-yards.js';
 import { ROW_WALLS } from '../yards/brunnsbo-rows.js';
 import { boardLook, grain } from '../core/board-look.js';
 import { model } from './street-models.js';
@@ -32,6 +33,7 @@ const PIECES = 3, FLAT = 0.02;   // of a line of 5 m, where the ground bends by 
 const CLEAR = 2.5;               // m beside a yard without a tree
 const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...KORTEDALA_YARDS, ...ROW_LANES], PAVED = [...KORTEDALA_PAVED, ...ROW_TERRACES], COURTS = [...EAST_COURTS, ...SOUTH_COURTS], PLAY = [...EAST_PLAY, ...FLATS_PLAY, ...HILL_PLAY], GRAVEL = [...BARRACKS_GRAVEL, ...KORTEDALA_GRAVEL, ...HILL_GRAVEL];
 COURTS.push(...HILLS_COURTS, ...BACKA_COURTS); PLAY.push(...HILLS_PLAY, ...BACKA_PLAY); YARDS.push(...BACKA_YARDS); GRAVEL.push(...BACKA_GRAVEL); // north of Brunnsbo
+COURTS.push(...SAGEN_COURTS); PLAY.push(...SAGEN_PLAY); YARDS.push(...SAGEN_YARDS); GRAVEL.push(...SAGEN_GRAVEL);
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
 
 export default {
@@ -75,6 +77,8 @@ export default {
       cover(SQUARE_DECK);
       for (const row of BACKA_ROWS) jobs.push([ground, row, on]);
       BACKA_DECKS.forEach(cover);
+      for (const row of SAGEN_ROWS) jobs.push([ground, row, on]);
+      SAGEN_DECKS.forEach(cover);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel

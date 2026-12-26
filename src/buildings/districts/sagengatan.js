@@ -59,7 +59,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('sagengatan', [
   [433.8, -3989.4, flat('#a9a296', '#55616a')],
   [398.2, -3983.9, flat('#c3ad94', '#e2e6e6', { brick: 1, noPlant: 1, solar: { at: [[385.9, -3978.5, 414.5, -3986.8, 3.9], [384.8, -3982.1, 401, -3986.8, 3.6], [405.8, -3988.2, 413.5, -3990.4, 3.6], [386.9, -3974.2, 399.8, -3977.9, 3.5]] } })],
   [537.2, -3977, flat('#cfd0cb', '#dde1e1', { plain: 1 })],
-  [679.2, -4346.4, DECK], [615.4, -4331, { ...STORE, walls: ['#d5d7d5'], noPlant: 1 }, 0, 0, '#e3e6e6'], [510.2, -4375.1, STORE, 0, 0, '#7b858b'],
+  [679.2, -4346.4, DECK], [637.9, -3950.3, DECK], [615.4, -4331, { ...STORE, walls: ['#d5d7d5'], noPlant: 1 }, 0, 0, '#e3e6e6'], [510.2, -4375.1, STORE, 0, 0, '#7b858b'],
 
   // Backa kyrka, 1864, white plaster and green copper; the tower's pyramid of slate is of 1927
   [861.05, -4107.4, { style: CHURCH, walls: ['#ebe8e0'], brick: 0, roof: 'gabled', pitch: 0.75, sheet: '#8fb0a0', hipAt: [1, -0.2], eaves: 0.35, soffit: '#a98f6a',
