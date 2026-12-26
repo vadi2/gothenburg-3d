@@ -45,6 +45,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [villa-roofs-west.md](villa-roofs-west.md) | 1264 villas on western Hisingen and 322 houses without a type: 639 have a turned ridge, a gable across, wings or a low roof, read off the aerial photo of 2025; what that photo cannot tell |
 | [solar-west.md](solar-west.md) | Solar panels on 104 villas on western Hisingen, field by field off the aerial photo of 2025, and which ones were left out |
 | [biskopsgarden.md](biskopsgarden.md) | The 1531 houses of Biskopsgården, Länsmansgården and Svartedalen beyond the map's north-western edge: towers, slabs, angled blocks, what the aerial photo shows of them and what it cannot |
+| [biskopsgarden-photos.md](biskopsgarden-photos.md) | Twelve photos from the street of Biskopsgården and Länsmansgården: which slabs and yards are yellow or dark red-brown brick, Väderbodarna's yellow strips, Friskväderstorget's blue foot, Vårväderstorget's paving |
 | [hisingen-churches.md](hisingen-churches.md) | Biskopsgården's white concrete tent with its two fins, Länsmansgården's black tent, Tolered's white render with a slate spire: what is measured, what is guessed |
 | [langstromsgatan.md](langstromsgatan.md) | Grey slabs with a red, green or pale end each since 2023; white point houses; the red brick hotel |
 | [post-war-buildings.md](post-war-buildings.md) | Material and floors of the big houses after 1940; the worst ones are fixed since #600 |
@@ -63,6 +64,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [shop-fronts-and-signs.md](shop-fronts-and-signs.md) | Shops sit inside the house's own openings; many ground floors have none |
 | [harbour.md](harbour.md) | The far shore is a shipyard: orange cranes 70 m high over dark red sheds, not white palaces |
 | [river-front.md](river-front.md) | Stora Tullhuset is yellow-brown brick in steps; the canal's mouth house by house; seen from the quays the river is grey or blue, not green |
+| [iron-fences.md](iron-fences.md) | Which parks of the inner city have black iron bars or wooden slats round them instead of mesh; the brick gate of Trädgårdsföreningen |
 | [kronhusparken-smedjegatan.md](kronhusparken-smedjegatan.md) | Plain yellow brick of 1943 and a dark red house of 2004 where the game has ornate plaster; white bell lamps on the walls, pavements of setts, big old limes |
 | [lindholmen-dock-slipway.md](lindholmen-dock-slipway.md) | A slipway of concrete and rusty rails; three equal brick houses with an arch on each roof; red sheds and a row of slanting booms with orange buoys along the old dry dock |
 | [lindholmen-wooden-streets.md](lindholmen-wooden-streets.md) | Wooden Lindholmen: a lane without pavement or kerb, picket fences in green, white and red, houses with a third row of small windows under the eaves, porches on the yard side, a corner tower with an onion cap, a stair up a high bank |
@@ -192,6 +194,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [klippan-manor.md](klippan-manor.md) | Kungsladugården's manor house in cream-yellow boards, the empty gravel yard, an office in oiled wood, brick flats under blue-grey sheet, a big orange block with a glass roof |
 | [majberget.md](majberget.md) | Majorna's tall houses of the 1950s and 60s: Majviken, Chapmans torg's slabs, Majberget, Gröna gatan, Paternostergatan; what is seen and what is assumed |
 | [majorna-forties.md](majorna-forties.md) | Enhörningen on Kaptensgatan (1949) and the houses round its yard, Amiralitetsgatan 19 (2021) among them; the post office at Jaegerdorffsplatsen (1945) |
+| [kungsladugard-south.md](kungsladugard-south.md) | Kungsladugårdsgatan's row houses, each home in its own colour, the two foundations, Skytteskogen, Sundhagsgatan, Svalebo |
 | [godhemsberget.md](godhemsberget.md) | Borgen on its hill: red-brown brick outside, yellow brick in the yard, four floors over a half-cellar, stacks of white balconies, a hill of rock in the yard |
 | [harasgatan.md](harasgatan.md) | Haråsgatan 3 to 27 (1960), the brick houses with blue balconies above Karl Johansskolan |
 | [graberget.md](graberget.md) | What is left of Gråberget after its galleries, boards and wooden houses were built: details of fronts, the cemetery's path |
