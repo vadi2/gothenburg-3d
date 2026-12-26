@@ -31,7 +31,9 @@ fn sky_open(dir: vec3f) -> vec3f {
 /** Fog over what the sky would show in that direction: thickest at the horizon. */
 fn sky_fogged(L: vec3f, dir: vec3f) -> vec3f {
   if (sky_u.fog <= 0.0) { return L; }
-  return mix(L, sky_murk(dir), sky_u.fog * (1.0 - 0.45 * smoothstep(0.05, 0.8, dir.y)));
+  // Fog lies low: an eye above it sees it at the horizon and below, and the sky and its clouds over it.
+  let above = exp(-max(sky_u.camera.y - 20.0, 0.0) / sky_u.hazeHeight * smoothstep(0.0, 0.25, dir.y));
+  return mix(L, sky_murk(dir), sky_u.fog * (1.0 - 0.25 * smoothstep(0.05, 0.8, dir.y)) * above);
 }
 
 /** The colour of fog: the light of the overcast, warmer towards the sun. */

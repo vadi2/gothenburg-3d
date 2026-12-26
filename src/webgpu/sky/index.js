@@ -165,7 +165,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
       const low = 1 - smooth(4, 30, el), grey = (tint[0] + tint[1] + tint[2]) / 3;
       sky.white = tint.map((t, i) => mix(clamp((grey / Math.max(t, 1e-3)) ** (0.3 * low * (1 - rain) * (1 - fog)), 0.8, 1.35), [0.87, 0.99, 1.18][i], night));
       const lid = (clearLux * 0.22 * 9) / (7 * 1e5);
-      const lamps = mix(0.3, 1, night), glow = lamps * (1 + 1.6 * snow); // a snowy city throws much more of its light back up
+      const lamps = mix(0.3, 1, night), glow = lamps * (1 + 1.6 * snow + 1.5 * fog); // a snowy city throws much more of its light back up, and fog keeps it over the streets
       const away = drift ?? [5.5 * seconds, -2.5 * seconds]; // the wind of sky-cloud-shade.js
       const shade = rain ? 0 : 0.88 * smooth(9, 22, el) * (1 - fog) * cover;
       numbers.set([
