@@ -8,7 +8,8 @@ fetches the ways of OpenStreetMap and the city's survey of kerbs, walls, fences 
 
 build_city.py cuts the streets off along a straight line, and beyond it outskirts.js draws bare ribbons, without pavements. The strips that have
 real houses get the same streets as the city, from Overture Maps. Left out: the motorway with its ramps, which
-outskirts.js draws, and the railway and the tram line (beyond_rails.py). outskirts.js draws no ribbon where these streets are: see REAL there.
+outskirts.js draws, but not in WITH_HIGHWAY; and the railway and the tram line (beyond_rails.py). outskirts.js draws no ribbon where these
+streets are: a new strip also goes into STREETS in src/core/beyond-edge.js.
 """
 import collections, functools, json, math, pathlib, sys, zipfile
 
@@ -27,7 +28,8 @@ from cemetery_hedges import surveyed
 from extract_overture import RELEASE, THEMES
 from measure_heights import SITE, Remote
 
-MORE = [("lackareback", (3380, -4782, 4640, -4141)), ("allotments", (4640, 1500, 4800, 1808))]  # houses from other scripts: lackareback.json, far-houses.json
+MORE = [("lackareback", (3380, -4782, 4640, -4141)), ("allotments", (4640, 1500, 4800, 1808)),
+        ("gruvgatan", (-1480, -5110, -950, -4480)), ("molndal", (500, -5110, 3380, -4141))]  # houses from other scripts: lackareback.json, far-houses.json
 STRIPS = {}
 for name, area in [*((n, a) for n, (a, _) in beyond_edge.STRIPS.items()), *MORE]:
     STRIPS[name] = box(*area).difference(unary_union([CLIP, *STRIPS.values()]))  # slattadamm and tuveworks overlap by 5 m
@@ -35,6 +37,7 @@ GONE = Polygon([(4118, -4612), (4170, -4612), (4205, -4665), (4205, -4705), (418
 REBUILT = box(-730, 2538, -450, 2713)   # Lillhagsvägen and its paths by the railway: a building site, which future_roads.py sees only with the city's half of it
 AROUND = 100                           # m
 NOT = {"motorway", "trunk"}
+WITH_HIGHWAY = {"molndal"}                # ... but here the E6 is a real street too: a bridge over the railway goes on over it
 JOIN = 60                              # dm: so far apart may two halves of a street end on the line, after both were moved
 SPLIT = 10                             # dm: so far apart may two streets begin on the line that are one beyond it
 MOVED = 2                              # m: so far may street_middles.py have moved a street's end off the line
@@ -106,13 +109,13 @@ def strip_of(s):
     return min(STRIPS, key=lambda name: (shapely.distance(STRIPS[name], points).max(), STRIPS[name].distance(line.interpolate(0.5, normalized=True))))
 
 
-def streets(strip, raws, houses):
+def streets(strip, raws, houses, left_out=NOT):
     """The streets of the strip as items of roads.json, in the order of the map, as roads() in build_city.py, for streets only; and the bridges over a highway,
-    which stay with it in outskirts.js: the game only builds a bridge over what is in roads.json, and would lay these on the ground."""
+    which stay with it in outskirts.js: the game only builds a bridge over what is in roads.json, and would lay these on the ground. With nothing left out, the highway and its bridges are real streets too."""
     out, over, future = [], [], future_roads.ids(raws)
-    highways = unary_union([g for r, g in raws if r.get("class") in NOT and g.intersects(strip)])
+    highways = unary_union([g for r, g in raws if r.get("class") in left_out and g.intersects(strip)])
     for r, g0 in raws:
-        if r["id"] in future or r["subtype"] != "road" or r.get("class") in NOT or not g0.intersects(strip):
+        if r["id"] in future or r["subtype"] != "road" or r.get("class") in left_out or not g0.intersects(strip):
             continue
         if g0.intersects(REBUILT) and any("is_under_construction" in values for values, _ in future_roads.flags(r)):
             continue
@@ -228,7 +231,7 @@ def main(raw, data, only):
         near = [b for b in blds if x0 < b["r"][0][0] < x1 and y0 < b["r"][0][1] < y1]
         layout, solid = cycle_paths.read(folder), street_widths.rings(near, [])
         # As in roads() and main() of build_city.py, without the steps for single places and for rails
-        new, over = streets(strip, raws, Houses(near))
+        new, over = streets(strip, raws, Houses(near), () if name in WITH_HIGHWAY else NOT)
         marks = [(r, proj_geom(wkb.loads(r["geometry"]))) for r in pq.read_table(folder / "infrastructure.parquet", columns=["class", "geometry"]).to_pylist()]
         car_parks.fix(new, [(r, g) for r, g in marks if not len(bays.query(g.centroid, predicate="dwithin", distance=SAME))])  # the game fills an aisle itself: not where bays.json has the bays
         if any(s.get("sc") == "link" for s in new):

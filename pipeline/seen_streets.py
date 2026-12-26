@@ -15,6 +15,9 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
 # "c", "w" (dm) and "np" (as in no_pavements.py) are set as they stand. "split": first cut in two at this point of the map's line. "drop": it is not there.
 SEEN = [
+    # Gunnebogatan's bridge in Mölndal: a second lane begins on it, without a square step in its edge (not seen: the city's photo ends before it)
+    {"ends": [(2815.4, 4719.1), (2801.2, 4719.0)], "w": 78},
+    {"ends": [(2924.2, 4731.7), (2956.2, 4741.3)], "w": 80},
     # Kallebäcks Torggata winds between the beds and the houses; the map has it straight, through the beds
     {"ends": [(2597.0, 3001.2), (2622.9, 3075.7)],
      "line": [(2604.5, 3000.5), (2607.0, 3006.0), (2607.2, 3014.0), (2605.5, 3022.0), (2605.5, 3029.0), (2607.7, 3038.0), (2612.0, 3046.0),
@@ -134,6 +137,9 @@ SEEN = [
     # Södra Hildedalsgatan in Tuve: in the middle between its two measured edges
     {"ends": [(-1333.6, -2780.7), (-1030.5, -2775.8)], "at": {(-1277.6, -2703.8): (-1277.6, -2704.3), (-1266.4, -2703.0): (-1266.4, -2703.7), (-1239.2, -2702.8): (-1239.2, -2703.4),
      (-1220.2, -2702.7): (-1220.2, -2703.0), (-1214.5, -2702.7): (-1214.5, -2702.9)}},
+    # a path into a house goes no farther than where the way round the house leaves it (a row of garages on the map, a block of flats on the photo)
+    {"ends": [(3046.0, -1551.1), (3195.0, -1620.6)], "cut": True,
+     "line": [(3046.0, -1551.1), (3033.1, -1561.9), (3100.4, -1650.9), (3118.3, -1669.8), (3171.9, -1670.6), (3175.8, -1670.7), (3183.5, -1650.6)]},
 ]
 
 
