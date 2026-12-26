@@ -68,14 +68,15 @@ function mouths(THREE, water) {
   return { value: out };
 }
 
-/** Canals and the small rivers: houses, walls and trees stand close on both sides. */
-const NARROW = 0.6;
-function narrow(w) {
+/** Canals and the small rivers: houses, walls and trees stand close on both sides. By their width, m, about twice the area over the shore: at most 33 there, at least 72 on the wide river,
+ * which the edges of the map cut into pieces. By area alone two of those were canals, with brown stripes from walls that are not there. */
+const NARROW = 0.6, CANAL = 50;
+export function narrow(w) {
   if (w.c !== 'river' && w.c !== 'canal') return false;
   const r = w.r[0];
-  let a = 0;
-  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) a += r[j] * r[i + 1] - r[i] * r[j + 1];
-  return Math.abs(a) / 200 < 1e6; // m2
+  let a = 0, shore = 0;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { a += r[j] * r[i + 1] - r[i] * r[j + 1]; shore += Math.hypot(r[i] - r[j], r[i + 1] - r[j + 1]); }
+  return Math.abs(a) / shore < CANAL * 10; // both in dm: a is twice the area
 }
 
 /**
