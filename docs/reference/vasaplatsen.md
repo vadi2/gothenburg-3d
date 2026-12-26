@@ -24,4 +24,4 @@ Nos 8 and 10 (206,846 and 222,872) are not on the photographs and keep the colou
 | (19,856), (2,858) | Pale plaster to Storgatan (o) | Violet; orange tile (o) |
 | (47,850) | Orange-red brick to Storgatan (o) | Flat and pale grey within steep green copper (o) |
 | (74,840), (93,835) | Grey-beige and grey to Storgatan (o) | Pale grey; red (o) |
-| The other fifteen between Vasaplatsen and Viktoriagatan | Yards: white, cream or grey-white plaster (o). Street fronts: light plaster, which (h) calls the most common there (g for each single house) | (o) |
+| The other fourteen between Vasaplatsen and Viktoriagatan | Yards: white, cream or grey-white plaster (o). Street fronts: light plaster, which (h) calls the most common there (g for each single house) | (o) |

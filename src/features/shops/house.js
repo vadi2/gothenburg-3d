@@ -70,7 +70,7 @@ export function houseOf(ctx, b) {
   if (b.mh) return null;
   const rings = b.r.map((r, i) => orient(r, i === 0)), f = rings[0], style = styleOf(b, rings);
   if (style !== LANDSHOVDING && style !== STONE && style !== WOOD) return null;
-  const arched = style === STONE && !!footAt(f[0], f[1]);
+  const own = LOOKS[b.look], arched = style === STONE && !!footAt(f[0], f[1]) && !(own && !(own.seed > 127)); // a look decides its own ground floor
   if (h > LOW && !arched && (style !== STONE || (chance(b) * 7.31) % 1 > KEPT)) return null; // one roll for the whole house: its shops look alike
   let base = -Infinity, lo = Infinity;
   for (let i = 0; i < f.length; i += 2) { const y = ctx.heightAt(f[i], -f[i + 1]); base = Math.max(base, y); lo = Math.min(lo, y); }

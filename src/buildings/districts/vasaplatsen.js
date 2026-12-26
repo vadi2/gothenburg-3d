@@ -11,7 +11,7 @@ const banded = (wall, sheet, [x, y, w, tip], win, more) => brick(wall, 5, sheet,
 const light = (wall, floors, sheet, more) => plaster(wall, floors, sheet, { yard: YARD, ...more });
 
 export const LOOKS = {
-  vplNorth: banded(YELLOW, CLAY, [131, -857.1, 4.8, 0.3], 2, { seed: 201, ...mansard(CLAY, CLAY, 2.6) }),
+  vplNorth: banded(YELLOW, CLAY, [131, -857.1, 4.8, 0.3], 1, { seed: 201, ...mansard(CLAY, CLAY, 2.6) }),
   vplMiddle: banded(YELLOW, CLAY, [135.8, -873.1, 4.6, 0.3], 4, { seed: 206, ...mansard(CLAY, CLAY, 2.6) }),
   vplRed: brick(YELLOW, 5, RED, { seed: 216, ...foot(PLUM, 1), yard: YARD, ...mansard(RED, RED, 2.6), art: balconies(E, 13, 3, 2, [1, 2, 3, 4]) }),
   vplGable: banded(LIGHT, RED, [144.1, -901.3, 4.6, 3.4], 5, { seed: 163, ...mansard(GREEN, RED, 2.6) }),
@@ -35,13 +35,14 @@ export const LOOKS = {
   vplMintHigh: light(WHITE, 5, '#a5bcae'),
 };
 
-// A point inside each house (metres east and north), its look, its height to the eaves in metres; 2: sure.
+// A point inside each house (metres east and north), its look, its height to the eaves in metres; 2: sure. Four whose height came from a count of floors are built 0.9 m lower than they
+// stand here (eavesFor in extrude.js): (121,-933), (60,-897), (31,-880) and (64,-910).
 const HOUSES = [
   [114.5, -855, 'vplNorth', 18.3, 2], [130, -873, 'vplMiddle', 18.6, 2], [133, -888, 'vplRed', 18.8, 2], [137, -901, 'vplGable', 18.5, 2], [145, -925, 'vplPalace', 19.8, 2],
   [74, -840, 'vplBeige', 17, 2], [93, -835, 'vplGrey', 18.7, 2], [80, -870, 'vplPaleRoof', 16.4, 2], [84, -886, 'vplPaleRoof', 16.4, 2], [87, -899, 'vplRedRoof', 16.4, 2], [92, -913, 'vplRedRoof', 15.3, 2],
-  [96, -927, 'vplSalmon', 16.7, 2], [106, -942, 'vplSalmon', 18.2, 2], [121, -933, 'vplViolet', 16.5, 2],
-  [2, -858, 'vplCorner', 17.1, 2], [19, -856, 'vplHalf', 18.4, 2], [26, -874, 'vplHalfYard', 15.5, 2], [47, -850, 'vplCopper', 18.2, 2], [56, -877, 'vplTileHigh', 18.4, 2], [31, -880, 'vplTile', 16.6, 2],
-  [60, -897, 'vplTile', 17, 2], [64, -910, 'vplTileHigh', 17.8, 2], [6, -890, 'vplMint', 13.7, 2], [9, -915, 'vplMintHigh', 18.4, 2],
+  [96, -927, 'vplSalmon', 16.7, 2], [106, -942, 'vplSalmon', 18.2, 2], [121, -933, 'vplViolet', 17.4, 2],
+  [2, -858, 'vplCorner', 17.1, 2], [19, -856, 'vplHalf', 18.4, 2], [26, -874, 'vplHalfYard', 15.5, 2], [47, -850, 'vplCopper', 18.2, 2], [56, -877, 'vplTileHigh', 18.4, 2], [31, -880, 'vplTile', 17.5, 2],
+  [60, -897, 'vplTile', 17.9, 2], [64, -910, 'vplTileHigh', 18.7, 2], [6, -890, 'vplMint', 13.7, 2], [9, -915, 'vplMintHigh', 18.4, 2],
 ];
 
 export const settle = (buildings) => settlePostwar(buildings, HOUSES);
