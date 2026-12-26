@@ -19,6 +19,7 @@ import garden_paving
 
 
 SLABS, STREET = "#8b867e", 250  # their colour; m2: a piece larger than this is a lane or a yard for all, of asphalt
+KERB = 4, 12  # m: how far from such a street its edge may lie, and how long a strip there must be, with its width, to be one
 
 
 def shape(rings):
@@ -45,6 +46,12 @@ def streets(source, area):
     return [g.buffer(garden_paving.WIDTH[c], cap_style="flat") for c, g in found if c in garden_paving.WIDTH]
 
 
+def off_kerbs(piece, beside):
+    """A piece of paving without what lies along a street that the game does not draw: the real street is wider than WIDTH, and its edge alone would lie there as a strip in the grass. A drive only crosses that ground, so it stays."""
+    strips = [g for g in shapely.get_parts(piece.intersection(beside)) if g.length / 2 > KERB[1]]
+    return shapely.get_parts(piece.difference(shapely.union_all(strips)).buffer(-0.4, join_style=2).buffer(0.4, join_style=2)) if strips else [piece]
+
+
 def rest(piece, taken):
     """What is left of a piece of paving, y north, beside `taken`, without slivers. A piece that touches none of it stays as it is."""
     left = [piece] if not piece.intersects(taken) else [piece.difference(taken).buffer(-0.4, join_style=2).buffer(0.4, join_style=2).simplify(0.1)]
@@ -69,7 +76,10 @@ def main(raw, data, *places):
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in asked.get("drives", asked.get("ground", asked["boxes"]))])
         garden_paving.outlines = lambda: {place: area}
         garden_paving.DISTRICTS, garden_paving.PART, garden_paving.BARE = [place], {}, asked.get("bare") or [(0, 0)]
-        garden_paving.ribbons = lambda out: drawn(out) + streets(raw / f"streets-{place}.parquet", area)
+        mapped = streets(raw / f"streets-{place}.parquet", area)
+        there_too = shapely.union_all(drawn(data)).buffer(3)
+        beside = shapely.union_all([g for g in mapped if g.intersection(there_too).area < g.area / 2]).buffer(KERB[0])
+        garden_paving.ribbons = lambda out: drawn(out) + mapped
         with tempfile.TemporaryDirectory() as folder:  # the same layers, but with the houses out there
             there = pathlib.Path(folder)
             for name in ("roads.json", "car-parks.json", "landuse.json", "rocks.json", "trees.json", "outskirts.bin"):
@@ -80,7 +90,7 @@ def main(raw, data, *places):
         ring = lambda c: [[round(x, 1), round(-y, 1)] for x, y in list(c.coords)[:-1]]
         points = lambda r: np.array(r).reshape(-1, 2) / 10
         there_already = laid(place)
-        pieces = [(kind, p) for kind, outer, *holes in paved for p in rest(shapely.Polygon(points(outer), [points(h) for h in holes]), there_already)]
+        pieces = [(kind, p) for kind, outer, *holes in paved for q in off_kerbs(shapely.Polygon(points(outer), [points(h) for h in holes]), beside) for p in rest(q, there_already)]
         street, colour, spots = asked.get("street", STREET), asked.get("slabs", SLABS), shapely.MultiPoint([(x, -z) for x, z in asked.get("asphalt", [])])
         black = [kind == 0 or p.area > street or p.intersects(spots) for kind, p in pieces]
         asphalt, slabs = [p for (_, p), b in zip(pieces, black) if b], [p for (_, p), b in zip(pieces, black) if not b]
