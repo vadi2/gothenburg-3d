@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/row_gardens.py RAW_DIR DATA_DIR     after far_houses.
 Fences: the city's survey (Baskarta SHP). Roofs of the sheds: its aerial photo of 2025, every home's piece white or grey. How deep a terrace is and of what is a guess, always the same one; patios that far_doors.py saw stay.
 Writes src/yards/far/<PLACE>-gardens.js and src/buildings/districts/<PLACE>-sheds.js for the places in ROWS.
 """
-import itertools, json, math, pathlib, subprocess, sys
+import json, math, pathlib, subprocess, sys
 
 import numpy as np
 import shapely
@@ -24,6 +24,7 @@ LEAST = 3    # m2 of a terrace
 SHED = 12    # m: a shorter shed is not a line of them
 WHITE = 172  # how bright a white roof is in the photo, of 255
 PIECE = 1.0  # m of a line of sheds that the photo is read in
+STEP = 0.5   # m: where a line of sheds steps sideways by more, a white piece ends
 AT = 0.66    # m: the roof of a shed over the foot of the usual parapet, from which roof-works.js counts
 
 
@@ -38,27 +39,33 @@ def ground_of(place):
 def white_pieces(shed, photo):
     """Where a line of sheds is white: [ax, az, bx, bz, cx, cz, dx, dz], the first side along it."""
     a, b = far_ground.long_side(shed)
-    corners = np.array(shed.minimum_rotated_rectangle.exterior.coords)[:4]
     long, way = math.dist(a, b), (b - a) / math.dist(a, b)
     over = np.array([-way[1], way[0]])
-    v = (corners - a) @ over
-    v0, v1 = v.min() + 0.1, v.max() - 0.1
+    flat = shapely.affinity.affine_transform(shed, [*way, *over, -a @ way, -a @ over])  # u along the line, v over it
     bounds = shed.buffer(2).bounds
     x0, z0 = map(math.floor, bounds[:2])
     x1, z1 = map(math.ceil, bounds[2:])
     px = photo.crop(x0, -z1, x1, -z0).astype(float)
     n = max(1, round(long / PIECE))
-
-    def bright(i):
-        us, vs = np.linspace((i + 0.2) / n * long, (i + 0.8) / n * long, 5), np.linspace(v0 + 0.5, v1 - 0.5, 5)
+    runs = []  # [first metre, end, v0, v1] of what is white: a line can step sideways, and a piece ends there
+    for i in range(n):
+        u0, u1 = (i + 0.2) / n * long, (i + 0.8) / n * long
+        _, v0, _, v1 = (flat & shapely.box(u0, -99, u1, 99)).bounds
+        us, vs = np.linspace(u0, u1, 5), np.linspace(v0 + 0.6, v1 - 0.6, 5)
         at = a + us[:, None, None] * way + vs[None, :, None] * over
-        return np.median(px[((at[..., 1] - z0) * PER_M).astype(int), ((at[..., 0] - x0) * PER_M).astype(int)].min(-1))
+        if np.median(px[((at[..., 1] - z0) * PER_M).astype(int), ((at[..., 0] - x0) * PER_M).astype(int)].min(-1)) <= WHITE:
+            continue
+        if runs and runs[-1][1] == i and abs(runs[-1][2] - v0) < STEP:
+            runs[-1][1] = i + 1
+            runs[-1][2:] = max(runs[-1][2], v0), min(runs[-1][3], v1)
+        else:
+            runs.append([i, i + 1, v0, v1])
     out = []
-    for white, run in itertools.groupby(range(n), lambda i: bright(i) > WHITE):
-        run = list(run)
-        if white and len(run) >= 2:  # one metre alone is a glint
-            u0, u1 = run[0] / n * long + 0.05, (run[-1] + 1) / n * long - 0.05
-            out.append([round(float(c), 1) for p in ((u0, v0), (u1, v0), (u1, v1), (u0, v1)) for c in a + way * p[0] + over * p[1]])
+    for i, j, v0, v1 in runs:
+        if j - i < 2:  # one metre alone is a glint
+            continue
+        u0, u1, v0, v1 = i / n * long + 0.05, j / n * long - 0.05, v0 + 0.1, v1 - 0.1
+        out.append([round(float(c), 1) for p in ((u0, v0), (u1, v0), (u1, v1), (u0, v1)) for c in a + way * p[0] + over * p[1]])
     return out
 
 
