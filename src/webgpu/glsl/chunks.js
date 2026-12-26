@@ -47,7 +47,7 @@ const READ_OFF = /* glsl */`
     #if defined( STANDARD )
       rough = material.roughness; metal = metalnessFactor;
       #ifdef USE_CLEARCOAT
-        mirror = material.clearcoat; // a coat of paint mirrors like a pane
+        mirror = 0.5 * material.clearcoat; // a coat of paint mirrors like a pane
       #endif
     #elif defined( PHONG )
       rough = clamp(sqrt(2.0 / (shininess + 2.0)), 0.05, 1.0);
@@ -60,7 +60,7 @@ const READ_OFF = /* glsl */`
   if (gSurface.w > 0.5) { rough = gSurface.x; metal = gSurface.y; mirror = gSurface.z; }
   if (gRough >= 0.0) rough = gRough;
   if (gMetal >= 0.0) metal = gMetal;
-  mirror = max(mirror, gMirror); light_ += gOwn;
+  mirror = max(mirror, gMirror) * gStraight * 4.0; light_ += gOwn;
   vec3 across = dFdx(vViewPosition_), up_ = dFdy(vViewPosition_), side = cross(across, up_);
   if (dot(side, side) > 0.0) flat_ = normalize(side);
   #ifndef G_LIT
@@ -69,7 +69,7 @@ const READ_OFF = /* glsl */`
   mat3 toCity_ = mat3(viewMatrix); // v * M turns back
   gl_FragColor = vec4(plain, diffuseColor.a);
   gShape = vec4(folded(facing_ * toCity_), folded(flat_ * toCity_));
-  gKind = vec4(open, metal, mirror, rough);
+  gKind = vec4(open, metal, min(mirror, 1.0), rough); // mirror: four times what it throws back seen straight on, to use all of the 8 bits
   gGlow = vec4(light_, diffuseColor.a);
   gWay = vec4((vClipWas.xy / vClipWas.w - vClipNow.xy / vClipNow.w) * vec2(0.5, -0.5), gMoves, diffuseColor.a);
 }

@@ -7,7 +7,8 @@ export const GLOBALS = /* glsl */`
 #ifndef G_KINDS
 #define G_KINDS
 uniform vec4 gSurface; // of the whole material, by its name: roughness, metal, mirror, 1 if set
-float gMirror = 0.0;
+float gMirror = 0.0;   // how much of the pixel is one
+float gStraight = 0.08; // what the mirror throws back seen straight on: 0.08 a pane with its two faces, 0.04 one coat of paint, 0.02 water
 float gRough = -1.0;
 float gMetal = -1.0;
 vec3 gOwn = vec3(0.0); // light of its own, besides what the chunks find
@@ -75,7 +76,7 @@ fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 
   if (gRough < 0.0 && (k_ == 5 || k_ == 7 || k_ == 10 || k_ == 16 || k_ == 20)) { gRough = f_.x; gMetal = f_.x < 0.45 ? f_.y : 0.0; }
   if (k_ == 9) { gMirror = 1.0; gRough = 0.05; }
 }`, true],
-    ['return mix(mix(c * (0.55 + 0.45 * uNight), mirror, share), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.5 * foam);', 'gMirror = 1.0 - foam; gRough = 0.05;\nreturn mix(c * (0.55 + 0.45 * uNight), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.5 * foam);'],
+    ['return mix(mix(c * (0.55 + 0.45 * uNight), mirror, share), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.5 * foam);', 'gStraight = 0.02; gMirror = 1.0 - foam; gRough = 0.05;\nreturn mix(c * (0.55 + 0.45 * uNight), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.5 * foam);'],
     ['return c * mix(1.0, mix(0.86, mix(0.62, 0.45, film), level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.03 + glance * mix(0.1, 0.42, film));', 'if (level * uRain * film > 0.0) gRough = mix(0.6, 0.12, level * film);\nreturn c * mix(1.0, mix(0.86, mix(0.62, 0.45, film), level), uRain);'],
   ]],
   // Shop windows: the room behind (features/shops.js), lit by its own lamps.
@@ -105,7 +106,7 @@ if (vCabin.y > 0.5) { gMirror = 1.0; gRough = 0.03; }
 else if (chrome > 0.0) { gRough = 0.2; gMetal = chrome; }
 else if (bowl > 0.0) { gRough = 0.15; gMetal = bowl; }
 else if (alloy > 0.0) { gRough = 0.35; gMetal = alloy; }
-else if (vGloss * (1.0 - film) > 0.5) { gMirror = min(vGloss * (1.0 - film), 1.0); gRough = 0.08; }
+else if (vGloss * (1.0 - film) > 0.5) { gStraight = 0.04; gMirror = min(vGloss * (1.0 - film), 1.0); gRough = 0.08; }
 else if (vGloss > 0.0) gRough = 0.5;`],
   ]],
   // traffic/parked-far.js
@@ -114,7 +115,7 @@ else if (vGloss > 0.0) gRough = 0.5;`],
   ]],
   // features/trams.js
   ['vec4 streetMirror(', [
-    ['outgoingLight += mirror * (vGlow < 0.005 ? (0.05 + 0.32 * fresnel) * (1.0 - dirt) : 0.2 + 0.55 * fresnel);', 'if (vGlow < 0.005) { gMirror = 1.0 - dirt; gRough = mix(0.1, 0.7, dirt); } else { gMirror = 1.0; gRough = 0.03; }', true],
+    ['outgoingLight += mirror * (vGlow < 0.005 ? (0.05 + 0.32 * fresnel) * (1.0 - dirt) : 0.2 + 0.55 * fresnel);', 'if (vGlow < 0.005) { gStraight = 0.04; gMirror = 1.0 - dirt; gRough = mix(0.1, 0.7, dirt); } else { gMirror = 1.0; gRough = 0.03; }', true],
   ]],
   // features/outskirts.js: the far houses' windows
   ['float inBar(float t', [
@@ -123,7 +124,7 @@ else if (vGloss > 0.0) gRough = 0.5;`],
   // Water (features/water.js): the waves are in the normal, the body in the colour. Out goes the painted sky, banks and lamps.
   ['uMouths[', [
     ['vec3 eye = toEye / far;', 'if (isOrthographic) gl_FragColor.rgb = vec3(0.05, 0.05, 0.1);', `// Far off a pixel holds many waves: rougher there, more in wind and rain
-gMirror = 1.0; gRough = clamp(0.03 + smoothstep(30.0, 600.0, far) * (0.08 + 0.2 * wind) * (1.0 - 0.7 * still) + 0.08 * uRain, 0.03, 0.35);
+gStraight = 0.02; gMirror = 1.0; gRough = clamp(0.03 + smoothstep(30.0, 600.0, far) * (0.08 + 0.2 * wind) * (1.0 - 0.7 * still) + 0.08 * uRain, 0.03, 0.35);
 if (isOrthographic) diffuseColor.rgb = vec3(0.05, 0.05, 0.1); // the ground seen from above: no grass grows on blue`, 'span'],
   ]],
   // Dry streets (features/street-surfaces.js): the roughness their photos and stones have, also in Lambert; the trams' rails are polished steel.
@@ -136,7 +137,7 @@ if (isOrthographic) diffuseColor.rgb = vec3(0.05, 0.05, 0.1); // the ground seen
     ['outgoingLight += mirrored * wetShine;', `if (film > 0.0) {
   float wet_ = mix(mix(0.9, 0.18, film), 0.03, puddle);
   gRough = gRough < 0.0 ? wet_ : min(gRough, wet_);
-  gMirror = max(gMirror, puddle); normal = N; // level water, with the rings of the drops
+  if (puddle > gMirror) { gMirror = puddle; gStraight = 0.02; } normal = N; // level water, with the rings of the drops
 }`],
   ]],
 ];

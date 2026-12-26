@@ -75,8 +75,9 @@ fn sunWay() -> vec3f { return sky_u.sunDir; }
   let rough = k.a;
   if (k.b > 0.02 || rough < 0.45) {
     var m = n;
-    if (k.b <= 0.02) { // microfacets (GGX): the rougher, the more they lie askew
-      let a2 = pow(rough, 4.0); let u = chance(); let a = 2.0 * PI * chance();
+    if (rough > 0.035) { // microfacets (GGX): the rougher, the more they lie askew
+      let a2 = pow(rough, 4.0); let u = chance() * 0.95; // (without the widest few, which would only be sparks)
+      let a = 2.0 * PI * chance();
       let c = sqrt((1.0 - u) / (1.0 + (a2 - 1.0) * u)); let r = sqrt(max(0.0, 1.0 - c * c));
       m = normalize(across(n) * vec3f(r * cos(a), r * sin(a), c));
     }

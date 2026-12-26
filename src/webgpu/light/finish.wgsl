@@ -39,17 +39,16 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   let c = textureLoad(colour, p, 0).rgb; let k = textureLoad(kind, p, 0); let s = textureLoad(shape, p, 0); let l = textureLoad(smoothed, p, 0);
   let at = placeOf(uv, d); let n = unfold(s.xy); let view = at - frame.cameraPosition; let metres = length(view); let to = view / metres;
   let toSun = sky_u.sunDir; let up = max(0.0, dot(n, toSun)); let sun = select(vec3f(0.0), sunLight(at) * l.a * up, toSun.y >= 0.0); let lamps = lampsAt(at, n, false).sum * select(l.a, 0.6, toSun.y >= 0.0);
-  let f0 = mix(vec3f(0.04), c, k.g); let facing = clamp(-dot(n, to), 0.02, 1.0);
-  var out = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI + lamps) + textureLoad(glow, p, 0).rgb * GLOW;
-  let image = textureLoad(mirrored, p, 0);
-  if (image.a > 0.0) {
-    let pane = 0.04 + 0.96 * pow(1.0 - facing, 5.0);
-    let share = select(mirrors(f0, k.a, facing), vec3f(k.b * pane), k.b > 0.02);
-    out = out * (1.0 - share * select(0.0, 1.0, k.b > 0.02)) + image.rgb * share;
-  }
+  // A coat that mirrors (a pane, paint, water: kind.b is four times what it throws back straight on) lies over the surface itself, which shines by its colour if it is metal.
+  let facing = clamp(-dot(n, to), 0.02, 1.0); let coated = k.b > 0.02; let coat = select(0.0, k.b * 0.25 + (1.0 - k.b * 0.25) * pow(1.0 - facing, 5.0), coated);
+  let f0 = mix(vec3f(select(0.04, 0.0, coated)), c, k.g); let image = textureLoad(mirrored, p, 0);
+  let around = select(l.rgb * k.r, image.rgb, image.a > 0.0); // rough things have no image of their own: what comes from all round will do
+  let below = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI + lamps) + textureLoad(glow, p, 0).rgb * GLOW + mirrors(f0, k.a, facing) * around;
+  var out = below * (1.0 - coat) + around * coat;
   // The sun and the lamps in what shines a little
-  if (k.a < 0.7 && up > 0.0) { out += min(sun * shine(n, to, toSun, k.a, f0, 0.0), vec3f(60.0)); }
-  if (k.a < 0.7 && toSun.y < 0.0) { out += lampsShine(at, n, to, k.a, f0) * l.a; }
+  let shiny = select(f0, vec3f(k.b * 0.25), coated);
+  if (k.a < 0.7 && up > 0.0) { out += min(sun * shine(n, to, toSun, k.a, shiny, 0.0), vec3f(60.0)); }
+  if (k.a < 0.7 && toSun.y < 0.0) { out += lampsShine(at, n, to, k.a, shiny) * l.a; }
   textureStore(litNow, p, vec4f(out, ahead(d)));
   let air = airBetween(frame.cameraPosition, to, metres);
   textureStore(lit, p, vec4f(out * air.a + air.rgb, 1.0));
