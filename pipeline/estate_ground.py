@@ -17,8 +17,17 @@ import garden_paving
 from garden_paving import PX, TILE, YEARS
 
 # m, x east and z south: x0, z0, x1, z1; no wider than the height grid
-PLACES = {"flatas": [(-2450, 4958, -1905, 5182), (-2268, 4845, -1905, 4958)]}
-LAID = {"flatas": ["kaveros.js"]}
+PLACES = {"flatas": [(-2450, 4958, -1905, 5182), (-2268, 4845, -1905, 4958)],
+          "flatas-works": [(-1772, 4850, -1500, 5182), (-1812, 5000, -1772, 5182)]}
+LAID = {"flatas": ["kaveros.js"], "flatas-works": ["kaveros.js"]}
+# Bare woods and what lies beyond a fence, which look the same from above: rings of [x, z]
+NOT_THERE = {"flatas-works": [[(-1599, 4896), (-1587, 4879), (-1559, 4894), (-1547, 4896), (-1530, 4881), (-1516, 4908), (-1489, 4911), (-1489, 4971), (-1513, 4958), (-1574, 4975), (-1616, 4978), (-1652, 4983), (-1652, 4951), (-1648, 4937), (-1597, 4921)],
+                                    [(-1553, 5110), (-1519, 5104), (-1489, 5091), (-1489, 5110), (-1571, 5133), (-1636, 5151), (-1636, 5143), (-1578, 5131)],
+                                    [(-1831, 4942), (-1771, 4942), (-1771, 4981), (-1784, 5046), (-1788, 5088), (-1797, 5156), (-1799, 5192), (-1831, 5192)]]}
+# Paved, though the photos do not say so, as cars stand there in every one of them
+UNDER_CARS = {"flatas-works": [[(-1571.4, 5044.8), (-1555.3, 5108.2), (-1540.8, 5112.3), (-1521.7, 5108.2), (-1539.3, 5089.9), (-1556.1, 5042.5)],
+                                [(-1646.5, 5152.5), (-1625.5, 5149), (-1579.0, 5138.4), (-1500.3, 5118.4), (-1500.3, 5129.3), (-1579.0, 5151.7), (-1624.9, 5164.0), (-1649.3, 5170.8)],
+                                [(-1762.4, 4900.4), (-1718.1, 4892.8), (-1710.4, 4901.9), (-1762.4, 4908.1)]]}
 SHADED = 0.045       # (green - the mean of red and blue) / brightness in the middle photo, for what lies in the shade
 HOLE = 8             # m2: a smaller spot of green in it is a car or a lid
 LEAST = 14           # m2 of a piece
@@ -70,8 +79,8 @@ def main(raw, data, place):
     area = shapely.union_all([shapely.box(*b) for b in boxes])
     houses = [shapely.Polygon(np.reshape(r, (-1, 2)) / [10, -10], [np.reshape(h, (-1, 2)) / [10, -10] for h in holes]) for r, *holes in (b["r"] for b in json.loads((data / "buildings.json").read_text())["buildings"])]
     houses = [h.buffer(0) for h in houses if h.intersects(area)]
-    away = shapely.union_all([*houses, by_hand(place)])
-    ground = shapely.union_all([paved(raw, *b) for b in boxes])
+    away = shapely.union_all([*houses, by_hand(place), *map(shapely.Polygon, NOT_THERE.get(place, []))])
+    ground = shapely.union_all([*(paved(raw, *b) for b in boxes), *(shapely.Polygon(r).intersection(area) for r in UNDER_CARS.get(place, []))])
     ground = ground.buffer(0.3).buffer(-0.3).difference(away)
     ground = ground.buffer(-0.45, join_style="mitre").buffer(0.45, join_style="mitre").simplify(0.4)
     pieces = [shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > HOLE]) for p in getattr(ground, "geoms", [ground]) if p.area > LEAST]
