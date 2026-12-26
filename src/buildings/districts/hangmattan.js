@@ -26,7 +26,7 @@ export const LOOKS = {
 // Middle of each house on the map (x east, z south, metres). The heights on the map are measured.
 const HOUSES = [
   [-2209.6, 1076.1, 'karlJohan22'],
-  [-2204, 1120, 'hangmattan'], [-2238, 1101.5, 'hangmattan'], [-2285, 1153, 'hangmattan'],
+  [-2204, 1120, 'hangmattan'], [-2238, 1101.5, 'hangmattan'],
   [-2107.35, 1176.55, 'goran1915'], [-2080.85, 1143.55, 'goran21'], [-2088.85, 1110.2, 'goran19'], [-2062.2, 1171.95, 'goran27'], [-2105.9, 1104.25, 'goranCorner'],
 ];
 
