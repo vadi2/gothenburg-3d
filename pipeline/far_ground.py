@@ -1,10 +1,10 @@
 """The asphalt between works and halls beyond the city's height grid, read off the city's aerial photo of 2025 (T61).
 
-Usage: python3 -I pipeline/far_ground.py RAW_DIR DATA_DIR PLACE [look.jpg]     (needs numpy, scipy, pillow, shapely, and what western_villas.py needs; a minute)
+Usage: python3 -I pipeline/far_ground.py RAW_DIR DATA_DIR PLACE [look.jpg]     (needs numpy, scipy, pillow, shapely, and what western_villas.py needs; some 10 seconds)
 Source: Ortofoto 2025 by Göteborgs Stad, CC0, in the tiles that western_villas.py keeps in RAW_DIR. Run that and far_houses.py first: no asphalt lies in a house, no car stands in one.
 For a place of pipeline/far/ (see western_villas.py). Its .json may say under "ground" what the colours cannot: {"in": [boxes where to read, if not all of them], "bare": [rings that are not asphalt, whatever they
 look like], "rows": [rows of parked cars: x, z of the middle of the first and of the last one, how many of 100 bays are taken, and the way they point if it is not square to the row, degrees from east to north]}, m east and south. Writes src/yards/far/<place>-ground.js, which far-yards.js finds by itself; what is traced by eye goes into src/yards/far/<place>.js. Never write into the first by hand.
-Asphalt is what is neither green nor brown when the photo is blurred to the size of a car. Without the shade of houses, whose blue light says nothing: there the ground is that of what lies beside it.
+Asphalt is what is neither green nor brown when the photo is blurred to the size of a car. The shade of houses is left out, for its blue light says nothing: the ground there is taken from what lies beside it.
 The rows are cut where a bay would reach into a house, a street or a bed.
 With look.jpg it draws what it found over the photo: look at that before you believe it.
 """
@@ -107,7 +107,7 @@ def main(raw, data, name, look=None):
         shapely.prepare(free)
         rows += [r for line in said.get("rows", []) if box.contains(shapely.Point(line[0], -line[1])) for r in bays(line, free)]
         seen.append((box, px))
-    text = [f"// The asphalt and the rows of parked cars there, read off the city's aerial photo of 2025 (CC0) by pipeline/far_ground.py: run it again, never edit this by hand (T61).", "export const YARDS = ["]
+    text = ["// The asphalt and the rows of parked cars there, read off the city's aerial photo of 2025 (CC0) by pipeline/far_ground.py: run it again, never edit this by hand (T61).", "export const YARDS = ["]
     ring = lambda r: "[" + ", ".join(f"[{x:.10g}, {-y + 0:.10g}]" for x, y in np.round(r.coords[:-1], 1)) + "]"
     text += [f"  [{', '.join(ring(r) for r in (p.exterior, *p.interiors))}]," for p in yards] + ["];", "export const ROWS = ["]
     text += [f"  [{', '.join(f'{v:.10g}' for v in (round(a, 1), round(-b, 1), round(c, 1), round(-d, 1), n, round(turn), full))}]," for a, b, c, d, n, turn, full in rows] + ["];", ""]
