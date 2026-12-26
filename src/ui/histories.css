@@ -24,9 +24,10 @@
 #histories .ride { display: block; min-height: 38px; margin-top: 12px; padding: 0 16px; background: var(--hud-accent); color: #0e1c28; font-weight: 700; }
 #histories .card.right { left: auto; right: var(--hud-gap); }
 /* On a phone at the top, below the words of the menu: the lower part belongs to the thumbs. */
-html.touch #histories :is(.note, .card) { left: 12px; top: 96px; }
+html.touch #histories :is(.note, .card) { left: 12px; top: calc(56px + var(--menu, 40px)); }
+@media (max-width: 379px) { html.touch:not(.flying) #histories .note { top: calc(98px + var(--menu, 40px)); } } /* there the clock waits (sky-controls.js) */
 html.touch #histories .card.right { left: auto; right: 12px; }
-html.touch #histories .card { max-height: min(46vh, 100vh - 108px); }
+html.touch #histories .card { max-height: min(46vh, 100vh - 68px - var(--menu, 40px)); }
 html.touch #histories header button { width: 44px; height: 44px; }
 @media (max-height: 520px) { #histories :is(.note, .card), html.touch #histories :is(.note, .card) { top: 60px; } #histories .card { left: auto; right: 12px; }
 html.touch #histories .card { max-height: calc(100vh - 72px); } }

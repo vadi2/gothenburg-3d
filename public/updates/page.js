@@ -80,8 +80,18 @@ function card(u) {
     pair.append(half(p, 'before'), half(p, 'after'), words);
     pair.addEventListener('click', () => view(u, i));
     article.append(pair);
+    if (p.at && feed.copy?.built) article.append(visit(u, p));
   });
   return article;
+}
+/** Into the game, to the street nearest to where the picture was taken. */
+function visit(u, p) {
+  if (!feed.isLive(u)) return el('p', 'visit', t('Finished, and in the next version of the game'));
+  const a = el('a', 'visit', t('Ride there'));
+  a.href = `./?ride&x=${p.at.x}&z=${p.at.z}`;
+  a.setAttribute('aria-label', `${t('Ride there')}: ${captionOf(p, u)}`);
+  a.addEventListener('click', () => history.replaceState(null, '', `#u${u.id}`)); // the way back leads to this entry
+  return a;
 }
 function small(list) {
   const box = el('section', 'small'), ul = el('ul');
@@ -108,7 +118,7 @@ function render() {
   let i = 0;
   for (; i < list.length && left > 0.01; i++) {
     const u = list[i];
-    if (u.pictures.length) { close(); wanted.push([`card ${u.id}`, card, u]); left--; } else { group.push(u); left -= 0.1; }
+    if (u.pictures.length) { close(); wanted.push([`card ${u.id} ${feed.copy?.built && feed.isLive(u)}`, card, u]); left--; } else { group.push(u); left -= 0.1; }
   }
   close();
   const box = $('list'), keep = new Set(wanted.map(([key]) => key));

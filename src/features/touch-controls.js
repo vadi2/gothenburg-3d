@@ -37,7 +37,7 @@ html.touch #hud-help { display: none; }
   padding: 7px 12px; border-radius: 18px; text-align: center; text-wrap: balance; background: rgba(16, 28, 40, .6); transition: opacity .6s; }
 @media (max-height: 520px) { #touch .around { bottom: 148px; } }
 #touch button.on { background: rgba(255, 255, 255, .9); color: #10202e; }
-#touch .hint { position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 48px);
+#touch .hint { position: absolute; left: 50%; bottom: calc(52px + var(--menu, 40px)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 48px);
   box-sizing: border-box; padding: 8px 16px; border-radius: 20px; text-align: center; text-wrap: balance; background: rgba(16, 28, 40, .6); }
 `;
 
