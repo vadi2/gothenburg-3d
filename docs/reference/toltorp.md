@@ -137,7 +137,7 @@ its roofs of clay tiles, paler on the south-eastern wing, are off the photos of 
 175 garages stood here in no outline of `districts.js`. 48 of them, traced off the photo (`pipeline/toltorp-west.json`), had no gate at all: their guessed height of 2.6 to 2.9 m does not say that it is a guess, and the game takes no house of
 known height for a garage. `src/buildings/districts/garage-floors.js` marks those as guesses; 13 of them are shorter than 4.4 m or narrower than 2.4 m, too small for a car, and are sheds now. On a slope the game puts a garage's floor between its lowest and its highest corner, so gates lay up to 1.3 m in the
 bank, and where they look downhill the garage stood up to 1.8 m above its drive, with gates stretched down to it.
-`pipeline/garage_floors.mjs` puts the floor level with the ground before the gates, for the 70 that were more than 25 cm off; where the gates look downhill, at least 65 cm of the wall stays free uphill. Which wall has the gates is the
+`pipeline/garage_floors.mjs` puts the floor level with the ground before the gates, for the 66 that were more than 25 cm off; where the gates look downhill, 46 % of the wall stays free uphill (a little less than 40 % at two traced garages with a steep roof), and the gates of five garages reach 1.3 to 1.8 m down to the drive. Which wall has the gates is the
 game's own rule (`garage-lanes.js`, `shedDoors()`): a guess by the nearest street, not read off a photo. Another part of the map: add it to `AREAS`.
 
 ## Garages and sheds east of x 1000 (T63)
@@ -145,4 +145,4 @@ game's own rule (`garage-lanes.js`, `shedDoors()`): a guess by the nearest stree
 The traced garages and sheds have the roofs they were traced with, most of them flat (`toltorp-garages.js`). I compared 60 garages with the aerial photo of 2021: those without a gate, those too far from any street the game
 knows, and those whose gate looked away from a traced drive. For 32 I read the gate off the photo: `GATES` in `toltorp-garages.js`. In 16 the game's own rule has it at another wall, and for 15 in the south it agrees, since it knows the lanes there (#1920). About ten of those lie in deep shadow or have no
 clear drive, and there it is a guess. The one at (1204,3291), traced as a shed, is a garage dug into the bank beside the street. 18 are sheds now: they stand in a lawn or a wood, against a house or on a car park, and nothing leads up to them that a car could use. The doors of the sheds, and which long side has them, are the game's own choice.
-`garage_floors.mjs` puts the floor of 73 garages here level with the ground before their gates, or as near to it as the slope behind allows: ten still stand 0.3 to 1.4 m off it.
+`garage_floors.mjs` puts the floor of 64 garages here level with the ground before their gates, or as near to it as the slope behind allows.
