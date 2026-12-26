@@ -52,7 +52,7 @@ import { groundDoors, levelBay, lowDoor, wellDoors } from './districts/ground-do
 import { dressPenny, yardWalls, END, entrancesOf, headOf } from './districts/penny.js';
 import { lowerStand, LOWER_TIER, balconySides, lookSides, piers, stretchOf, wellBays, hueBays, pairBays, floorBands, stands } from './attached.js';
 import { partyWalls, wallsAhead, STEPS_OUT, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
-import { houseDoors, groundBends, farBelow, atStreet, stairsDown, DEEPEST, facing, shedDoors, blankBays, doorBay, freeBay, openStairs, gateSurround } from './openings.js';
+import { EARTH, LEVEL, houseDoors, groundBends, farBelow, atStreet, stairsDown, DEEPEST, facing, shedDoors, blankBays, doorBay, freeBay, openStairs, gateSurround } from './openings.js';
 
 const LOW_ROW = 1.05; // m, a storey of cellar windows
 const ROUND = 116; // the seed that rounds windows in facade-shader.js (districts/farjenas.js); a landshövdingehus that draws it by lot gets the next one
@@ -354,13 +354,21 @@ export const extruder = {
           }
           if (door && office && steep && under && bays > 2) door = levelBay(door, bays, (b) => under((b + 0.5) / bays), (b) => clear(b) && ![b - 1, b, b + 1].some(inBlank));
           if (!given && !door && !lowDoors.length && !wells && !under && b.pathDoors && pathEndsAt(b.pathDoors, ax, ay, dx, dy, L, gates, 1 / bays, true)) given = b.pathDoors; // no bay can take a door of the game's own
+          const blind = !ri && (look?.blind || isEnd(r, i, L)); // the windowless end of a slab
+          // In the earth, on the uphill side: it comes up to the ground, with the block's other entrances, as the doors of a map do.
+          // Not in a windowless wall, which has no door, in an office, whose entrance is several bays wide, or under eaves too low for it; nor where the front is dressed around the door, or another entrance lies further down.
+          if (door && plainWall && !blind && !office && !look?.dress && !blanks.length && soil(door - 1) > EARTH) {
+            const every = style === LAMELLA && L > 14 && floors > 2 && !look?.tight ? ENTRANCES : bays;
+            const all = Array.from({ length: bays }, (_, b) => b).filter((b) => b % every === (door - 1) % every && clear(b));
+            const up = all.filter((b) => Math.abs(soil(b)) <= LEVEL).flatMap((b) => [ax + (dx * (b + 0.5)) / bays, -ay - (dy * (b + 0.5)) / bays]);
+            if (!all.some((b) => farBelow(soil(b))) && doorsOnWall(up, { ax, ay, dx, dy, L, bays, reach: 0, base, eaves, floors, heightAt: ctx.heightAt, clear, near: PATH_NEAR }).length) { given = up; door = 0; }
+          }
           if (door && office) {
             door = Math.min(Math.max(door, 2), bays - 1, 62);
             const m = (door - 0.5) / bays, w = (L / bays) * span * 0.5, ch = Math.min(2.72, (eaves / floors) * 0.92 + 0.09);
             canopies.push(ax + dx * m, base + ch - sink, -ay - dy * m, dx / L, dy / L, w + 0.25, 0, 1, 0.055, 0.06, 0.065);
           }
           if ((door || lowDoors.length) && !ri && !wells) sunny.doors[i] = door || lowDoors[0] + 1;
-          const blind = !ri && (look?.blind || isEnd(r, i, L)); // the windowless end of a slab
           const plain = blind && given; // a door in it stands in a wall of one floor, so that no window comes over it
           const wall = { ax, ay, dx, dy, L, bays: plain ? baysOf(L, BAY[LAMELLA]) : bays, reach: office && !blind ? (span - 1) / 2 : 0, base, eaves, fh: eaves / floors, floors: plain ? 1 : floors, near: b.doors ? undefined : PATH_NEAR, heightAt: ctx.heightAt, clear: (at) => clearIn(r)(i, at, plain ? baysOf(L, BAY[LAMELLA]) : bays),
             exact: !!b.doors && !gates.length && yields(style, look) };
@@ -370,6 +378,7 @@ export const extruder = {
           if (mapped.length && !ri) sunny.mapped[i] = { doors: mapped, place };
           for (const o of mapped) {
             entrances.push(ax + dx * o.m, -ay - dy * o.m);
+            if (!office && style !== INDUSTRY && !look?.dress && !look?.casements && !look?.stairwell && !look?.pairs && base + o.rise - ctx.heightAt(ax + dx * o.m, -ay - dy * o.m) > 0.12) doorsteps.push(ax + dx * o.m, base + o.rise + 0.02, -ay - dy * o.m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b); // the ground falls away along the wall
             if (office && !blind) canopies.push(ax + dx * o.m, base + o.rise + Math.min(2.72, o.storey * 0.92 + 0.09), -ay - dy * o.m, dx / L, dy / L, (L / bays) * span * 0.5 + 0.25, 0, 1, 0.055, 0.06, 0.065);
           }
           const levelDoor = (m, rise) => !!look?.level && !ri && !mh && ramp(t, ctx, ax + dx * m, -ay - dy * m, base + 0.02, rise, dx / L, -dy / L, m * L, (1 - m) * L, ramps);
