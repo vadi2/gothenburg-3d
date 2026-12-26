@@ -5,7 +5,7 @@ Source: Ortofoto 2025 by Göteborgs Stad, CC0, in the tiles that western_villas.
 For a place of pipeline/far/ (see western_villas.py). Its .json may say under "ground" what the colours cannot: {"in": [boxes where to read, if not all of them], "bare": [rings that are not asphalt, whatever they
 look like], "rows": [rows of parked cars: x, z of the middle of the first and of the last one, how many of 100 bays are taken, and the way they point if it is not square to the row, degrees from east to north]}, m east and south. Writes src/yards/far/<place>-ground.js, which far-yards.js finds by itself; what is traced by eye goes into src/yards/far/<place>.js. Never write into the first by hand.
 Asphalt is what is neither green nor brown when the photo is blurred to the size of a car. The shade of houses is left out, for its blue light says nothing: the ground there is taken from what lies beside it.
-The rows are cut where a bay would reach into a house, a street or a bed.
+The rows are cut where a bay would reach into a house, a street or a bed; those that lose much are named: look why.
 With look.jpg it draws what it found over the photo: look at that before you believe it.
 """
 import gzip, json, math, pathlib, sys
@@ -29,6 +29,7 @@ CLOSE = 1.2              # m: gaps in the asphalt up to twice this wide are a li
 EASE = 1                 # m: how far the outline may lie from the pixels
 BAY = 2.55               # m from one car to the next
 ENDS = 2.4               # m from the middle of a bay to where its car ends
+PUSH = 0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8  # m along its cars that a row may be moved if more of it is left there
 
 
 def outlines(mask, x0, y1):
@@ -44,22 +45,38 @@ def pieces(shape):
     return [p for p in getattr(shape, "geoms", [shape]) if p.geom_type == "Polygon"]
 
 
+def ends(line):
+    """The first and the last bay of a row, m east and north, how many there are, the way they point, and from the middle of a bay to where its car ends."""
+    x0, z0, x1, z1, _, *turn = line
+    a, b = np.array([x0, -z0]), np.array([x1, -z1])
+    turn = turn[0] if turn else -math.degrees(math.atan2(*(b - a))) % 180  # square to the row
+    return a, b, max(2, round(math.dist(a, b) / BAY) + 1), turn, np.array([math.cos(math.radians(turn)), math.sin(math.radians(turn))]) * ENDS
+
+
+def strip(line):
+    """The ground that a row of cars stands on."""
+    a, b, _, _, end = ends(line)
+    side = (b - a) / math.dist(a, b) * BAY / 2
+    return shapely.Polygon([a - side - end, b + side - end, b + side + end, a - side + end])
+
+
 def bays(line, free):
     """What is left of a row of cars where a bay may be: [x, y of the first, x, y of the last, how many, the way they point, how many of 100 are taken]."""
-    x0, z0, x1, z1, full, *turn = line
-    a, b = np.array([x0, -z0]), np.array([x1, -z1])
-    n = max(2, round(math.dist(a, b) / BAY) + 1)
-    turn = turn[0] if turn else -math.degrees(math.atan2(*(b - a))) % 180  # square to the row
-    ends, rows, run = np.array([math.cos(math.radians(turn)), math.sin(math.radians(turn))]) * ENDS, [], []
-    for k in range(n + 1):
-        c = a + (b - a) * k / (n - 1)
-        if k < n and free.contains(shapely.LineString([c - ends, c + ends])):
-            run.append(c)
-            continue
-        if len(run) > 1:
-            rows.append((*run[0], *run[-1], len(run), turn, full))
-        run = []
-    return rows
+    a, b, n, turn, end = ends(line)
+    best = []
+    for push in PUSH:  # a row at a wall was traced a little too close to it, or the photo leans
+        rows, run = [], []
+        for k in range(n + 1):
+            c = a + (b - a) * k / (n - 1) + end / ENDS * push
+            if k < n and free.contains(shapely.LineString([c - end, c + end])):
+                run.append(c)
+                continue
+            if len(run) > 1:
+                rows.append((*run[0], *run[-1], len(run), turn, line[4]))
+            run = []
+        if sum(r[4] for r in rows) > sum(r[4] for r in best):
+            best = rows
+    return best
 
 
 def lanes(data):
@@ -99,13 +116,18 @@ def main(raw, data, name, look=None):
         shape = outlines(grey, x0, -z0)
         for ring in said.get("bare", []):
             shape = shape.difference(shapely.Polygon([(x, -z) for x, z in ring]))
-        shape = shape.simplify(EASE)
+        cars = [r for r in said.get("rows", []) if box.contains(shapely.Point(r[0], -r[1]))]
+        shape = shapely.union_all([shape, *(strip(r).buffer(0.5) for r in cars)]).simplify(EASE)  # where cars stand in a row the ground is paved, whatever it looks like
         mine = [shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > HOLE and shapely.Polygon(h).difference(built).area > HOLE / 2]) for p in pieces(shape) if p.area > LEAST and p.difference(built).area > LEAST / 2]
         yards += mine
         lane = shapely.union_all([s.buffer(max(half - 0.4, 0.1)) for s, half in streets if s.intersects(box)])
         free = shapely.union_all(mine).buffer(0.2).difference(built.buffer(0.1)).difference(lane)
-        shapely.prepare(free)
-        rows += [r for line in said.get("rows", []) if box.contains(shapely.Point(line[0], -line[1])) for r in bays(line, free)]
+        for line in cars:
+            there, asked = bays(line, free), ends(line)[2]
+            if sum(r[4] for r in there) < 0.6 * asked:
+                print(f"of the {asked} bays of {line[:4]} {sum(r[4] for r in there)} are left")
+            rows += there
+            free = free.difference(shapely.union_all([strip((r[0], -r[1], r[2], -r[3], 0, r[5])).buffer(-0.1) for r in there]))
         seen.append((box, px))
     text = ["// The asphalt and the rows of parked cars there, read off the city's aerial photo of 2025 (CC0) by pipeline/far_ground.py: run it again, never edit this by hand (T61).", "export const YARDS = ["]
     ring = lambda r: "[" + ", ".join(f"[{x:.10g}, {-y + 0:.10g}]" for x, y in np.round(r.coords[:-1], 1)) + "]"

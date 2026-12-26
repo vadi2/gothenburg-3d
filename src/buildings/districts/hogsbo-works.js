@@ -1,11 +1,11 @@
-// The works between Högsbo and the city's border, beyond the southern edge of the map, x -1900 to -1000, z 5168 to 6750 (T61): some three hundred halls, workshops and offices along straight streets of the 1960s and 70s.
+// The works between Högsbo and the city's border, beyond the southern edge of the map, x -1900 to -1000, z 5168 to 5900 (T61): some 150 halls, workshops and offices along straight streets of the 1960s and 70s.
 // Outlines and eaves are the city's survey (pipeline/far/hogsbo-works.json), the roofs' colours and what lies on them the aerial photo of 2025. The walls are a guess, drawn by lot from what such streets are built of,
 // brick, concrete and sheet: under a white roof they are white, and what is as high as three storeys is an office. Only the few houses named here have a look of their own.
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { signedArea } from '../shapes.js';
 import { boxMiddle, nameLooks, settleHouses } from './settle.js';
 
-const [X0, Z0, X1, Z1] = [-1900, 5168, -1000, 6750];
+const [X0, Z0, X1, Z1] = [-1900, 5168, -1000, 5900];
 const WHITE = '#e0e1dd', PALE = '#c9cdca', GREY = '#a4acb0', BLUE = '#8a969d', DARK = '#5f6a72', SAND = '#cbbfa6', BRICK = '#8f5a47', YELLOW = '#c3a274', CONCRETE = '#b5b1a7';
 const sheet = (wall) => ({ style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat' }), brick = (wall) => ({ style: INDUSTRY, walls: [wall], brick: 1, roof: 'flat' });
 
@@ -22,12 +22,14 @@ const OFFICE = [8.5, 1600], HALL = 1500; // m high and m2 at most; m2 at least
 
 const home = (wall) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, roof: 'flat', stack: 0, grounded: 1 });
 
+const SCHOOL = { style: LAMELLA, walls: ['#c9c2b3'], brick: 0, plain: 1, roof: 'flat', noPlant: 1, stack: 0, grounded: 1 }, TURF = '#41664a';
+
 /** x and z of the middle, the look. */
 const { LOOKS: OWN, named } = nameLooks('hogsboWorks', [
   // The first block of flats of the quarter that is being built there
   [-1596.6, 5253.9, home('#8a4f42')], [-1605.6, 5273.4, home('#cdbb98')], [-1568.7, 5266.1, home('#d8d4c8')], [-1585.8, 5296.8, home('#b98e62')],
-  // The school under the wood, round a court
-  [-1297.9, 5269.5, { style: MODERN, walls: ['#d6d0c2'], brick: 0, roof: 'flat', paved: 1, noPlant: 1, grounded: 1 }],
+  // The school under the wood, round a court, and beside it its sports hall in the slope, with two pitches on the roof
+  [-1293, 5286.6, { ...SCHOOL, paved: 1 }], [-1345.4, 5227.2, { ...SCHOOL, felt: TURF }], [-1333.6, 5227.2, { ...SCHOOL, paved: 1 }], [-1317.5, 5224.8, { ...SCHOOL, felt: TURF }],
   // The hall with ten rows of north-lights
   [-1386.7, 5728.6, { ...sheet(PALE), noPlant: 1, works: [{ at: [-1398, 5715, -1349, 5711, -1344, 5770, -1392, 5775], skin: 'dark', walls: 0.3, rise: 1.5, rows: 10, fill: 0.8 }] }],
   // Offices under pale green sheet
