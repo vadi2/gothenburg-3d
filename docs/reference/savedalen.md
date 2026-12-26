@@ -1,4 +1,4 @@
-# Sävedalen (Partille), x from 5800 east (T67)
+# Sävedalen (Partille), x from 5800 east (T67), west of it (T56)
 
 Outside the city: no survey of houses or ground, and the aerial photo of 2025 stops at the border. What is known, and from where:
 
@@ -43,3 +43,11 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 - Five houses of two homes at (5965, -2200), each home with its ridge across and a shed before it, round a car park.
 - Small streets: `outskirts.bin` ends with them at x 5830 (`LIVED` in `build_outskirts.py`), so the asphalt comes from the four files `savedalen-*.js` of places in `src/yards/far/`.
 - The ground of the game ends at x 6368: no house, street or hedge from here on reaches farther than 6366 (`END` in `pipeline/unsurveyed.py`).
+
+## West of x 5800, from the motorway to Vallhamra (T56)
+558 houses in `pipeline/far/savedalen-west.json`. No survey here either, and the photo of 2025 stops at the border: all by the city's photo of 2021.
+- **Seen**: outlines where the map has them, roofs (shape, ridge, colour), gates, streets, drives, hedges as far as their shadow shows them.
+- **By shadows**: eaves of the villas, with the spread given above.
+- **By the lean of the walls in the photo**: the towers, 11.5 m beside neighbours of 25 m, the link between them 8.5 m.
+- **Guesses**: 6 m for the home for the old and the slabs, 4.6 m for the rows; walls, windows, doors.
+- The large new house with a flat roof at (5804.6, -1744) stands about 8 m too far west in the game, at (5797, -1745).
