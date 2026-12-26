@@ -9,8 +9,6 @@ export function heightField({ cols, rows, cell, x0, z0, h, pavedMap, fine }) {
     const a = h[i] + (h[i + 1] - h[i]) * fu, b = h[i + cols] + (h[i + cols + 1] - h[i + cols]) * fu;
     return a + (b - a) * fv + (fine && fine.at[i] ? between(fine, fine.d, fine.at[i] - 1, fu, fv) : 0);
   };
-  /** The same by the river, which runs on beyond this grid: the banks there are as low as in the harbour. */
-  const shoreAt = (x, z) => (x < x0 || z < z0 || x > x0 + (cols - 1) * cell || z > z0 + (rows - 1) * cell ? 0 : heightAt(x, z));
   /** What the corrections add to the height at x, z: above 0 where the ground is filled up under a street or beside it. */
   const filledAt = (x, z) => {
     if (!fine) return 0;
@@ -39,8 +37,11 @@ export function heightField({ cols, rows, cell, x0, z0, h, pavedMap, fine }) {
     const l = 1 / Math.sqrt(X * X + Z * Z + 1);
     out[k] = X * l; out[k + 1] = l; out[k + 2] = Z * l;
   };
-  return { cols, rows, cell, x0, z0, h, pavedMap, fine, heightAt, shoreAt, normalAt, filledAt };
+  return { cols, rows, cell, x0, z0, h, pavedMap, fine, heightAt, normalAt, filledAt };
 }
+
+/** Does the grid reach this place? */
+export const onGrid = ({ cols, rows, cell, x0, z0 }, x, z) => x >= x0 && z >= z0 && x <= x0 + (cols - 1) * cell && z <= z0 + (rows - 1) * cell;
 
 /** The value at fu, fv (0..1) in patch p of `d`, which has (N + 1)^2 values per patch. */
 function between({ N }, d, p, fu, fv) {

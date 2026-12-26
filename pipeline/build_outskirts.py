@@ -30,11 +30,11 @@ from scipy import ndimage as ndi
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from build_city import CLASS_FLOORS, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, CLIP, in_city, proj_geom
-from build_terrain import QUAY, WEST, bare_ground, pack_heights
+from build_terrain import QUAY, bare_ground, pack_heights
 from level_streets import pack
 from extract_overture import RELEASE, THEMES
 
-REACH = 1584.0   # m beyond the height grid of terrain.bin, which itself reaches 1 km beyond the play area; in the west less, by as much as that grid is wider there
+REACH = 1584.0   # m beyond the height grid of terrain.bin, which itself reaches 1 km beyond the play area
 AROUND = 2650.0  # m of map data fetched around the play area
 CELL = 48.0      # m between heights
 PIXEL = 8.0      # m, ground map
@@ -46,16 +46,19 @@ KINDS = ["grass", "wood", "meadow", "yard", "water", "rock"]
 SMALL = 40.0     # m2: sheds and garages smaller than this are left out ...
 NEAR = 250.0     # ... beyond this distance (m) from the play area
 HOMES = {"allotment_house", "detached", "semidetached_house", "house", None}
-COLUMNS = {"buildings": ["geometry", "class", "height", "num_floors"], "segments": ["geometry", "subtype", "class", "road_flags"],
+COLUMNS = {"buildings": ["geometry", "class", "height", "num_floors"], "segments": ["geometry", "subtype", "class", "road_flags", "road_surface"],
            "water": ["geometry", "class"], "land": ["geometry", "class"], "land_use": ["geometry", "class"], "land_cover": ["geometry", "subtype"]}
 WIDTH = {"motorway": 20, "trunk": 15, "primary": 12, "secondary": 9, "tertiary": 8, "unclassified": 6.5, "residential": 6, "living_street": 5.5,
          "service": 4, "pedestrian": 5}  # m, in the ground map; paths are too narrow for it
 STREETS = {"motorway": 11, "trunk": 9.5, "primary": 9, "secondary": 8, "tertiary": 7, "link": 6, "unclassified": 6, "residential": 5.5, "living_street": 5,
-           "service": 3.6, "path": 1.8, "hedge": 0.9, "bed": 1.3}  # m; the last two are no streets, but are kept the same way
+           "service": 3.6, "path": 1.8, "hedge": 0.9, "bed": 1.3, "walk": 2.4}  # m; hedges and beds are no streets, but are kept the same way. A path is gravel, a walk asphalt
 PATHS = {"path", "footway", "cycleway", "track", "bridleway"}
+WALKS = {"footway", "cycleway"}  # paved, in LIVED, unless the map names another surface
+LOOSE = {"unpaved", "gravel", "dirt"}
 MINOR = 1400.0   # m from the play area up to which the small streets, from "unclassified" on, get lines too: farther off they stay pixels ...
 LINED = {"service": 500.0, "path": 300.0}  # ... and the narrower ones (m): farther off, paths are left out
 LANDING = 45.0   # m
+LIVED = shapely.box(4640, -200, 5830, 2150)  # but here every street and path gets one: real houses (far_houses.py), and one rides between them
 GARDENS = 450.0  # m from the play area up to which gardens get hedges and trees
 MEADOW = {"meadow", "farmland", "crop", "golf_course", "fairway", "pitch", "scrub", "wetland", "heath"}
 YARD = {"industrial", "commercial", "retail", "railway", "construction", "brownfield", "plaza", "landfill", "quarry"}
@@ -94,10 +97,12 @@ def span(rule):
 def streets(roads, play, frame):
     """Centre lines beyond the play area as [(place in STREETS, on a bridge?, line)], tunnels left out, and what is left for the ground map."""
     names, kept, rest = list(STREETS), {}, []
-    small, near = names.index("unclassified"), {k: play.buffer(LINED.get(k, MINOR)) for k in names}
-    for g, subtype, cls, flags in zip(roads["geometry"], roads["subtype"], roads["class"], roads["road_flags"]):
+    small, near = names.index("unclassified"), {k: play.buffer(LINED.get(k, MINOR)).union(LIVED) for k in names}
+    for g, subtype, cls, flags, made in zip(*(roads[k] for k in COLUMNS["segments"])):
         if subtype != "road" or cls not in WIDTH and cls not in PATHS or play.contains(g):
             continue
+        ground = made[0].get("value") if made else None
+        walk = cls in PATHS and g.intersects(LIVED) and (cls in WALKS if ground in (None, "unknown") else ground not in LOOSE)
         # Fractions of the length where something begins or ends
         rules = [(*span(f), set(f.get("values") or ())) for f in flags or []]
         cuts = sorted({0, 1, *(v for a, b, _ in rules for v in (a, b))})
@@ -106,7 +111,7 @@ def streets(roads, play, frame):
             if here & {"is_tunnel", "is_under_construction", "is_indoor"}:
                 continue
             part = shapely.ops.substring(g, a, b, normalized=True).intersection(frame).difference(play)
-            name = "link" if "is_link" in here else "path" if cls in PATHS else cls
+            name = "link" if "is_link" in here else "walk" if walk else "path" if cls in PATHS else cls
             kind = names.index(name) if name in STREETS else None
             for line in shapely.get_parts(part):
                 if line.geom_type != "LineString" or line.length < 0.5:
@@ -208,7 +213,7 @@ def boxes(shape, depth=2):
 def main(raw, data):
     T = json.loads((data / "terrain.json").read_text())
     west, south, east, north = json.loads((data / "meta.json").read_text())["extent_m"]
-    x0, top = T["x0"] - REACH + WEST, -T["z0"] + REACH
+    x0, top = T["x0"] - REACH, -T["z0"] + REACH
     x1, bottom = T["x0"] + (T["cols"] - 1) * T["cell"] + REACH, -T["z0"] - (T["rows"] - 1) * T["cell"] - REACH
     k = np.array([M_PER_DEG_LON, M_PER_DEG_LAT])
     lo, hi = np.array([x0, bottom]) / k + ORIGIN, np.array([x1, top]) / k + ORIGIN
@@ -264,23 +269,18 @@ def main(raw, data):
     h = np.maximum(bare_ground(z, built) - QUAY, 0)
     sea = rasterize([g for g in wet if g.area > 1e5], (rows, cols), transform=Affine(cell, 0, x0 - cell / 2, 0, -cell, top + cell / 2), dtype="uint8") > 0
     sea &= h < 3  # lakes lie higher
-    low = np.maximum(ndi.distance_transform_edt(~sea) * cell - 1.5 * cell, 0) * 0.5  # as high as the land may be so near the sea
-    # The river goes on out there as real water, cut into this ground: every point beside it in the coarse grid has to be as low as its banks.
-    river = [shapely.Polygon(np.reshape(w["r"][0], (-1, 2)) / 10) for w in json.loads((data / "water.json").read_text())["water"] if w.get("n") == "beyond"]
-    river = rasterize(river, (rows, cols), transform=Affine(cell, 0, x0 - cell / 2, 0, -cell, top + cell / 2), dtype="uint8", all_touched=True) > 0
-    low = np.minimum(low, np.maximum(ndi.distance_transform_edt(~river) * cell - 1.5 * CELL, 0) * 0.5)
-    h = np.minimum(h, low)
+    h = np.minimum(h, np.maximum(ndi.distance_transform_edt(~sea) * cell - 1.5 * cell, 0) * 0.5)
     inner = read_heights(T, data)
-    m, left = int(REACH / cell), int((REACH - WEST) / cell)
+    m = int(REACH / cell)
     fixed = np.zeros((rows, cols), bool)
-    fixed[m:-m, left:-m] = True
+    fixed[m:-m, m:-m] = True
     away, (i, j) = ndi.distance_transform_edt(~fixed, return_indices=True)
     known = np.zeros((rows, cols))
-    known[m:-m, left:-m] = inner
+    known[m:-m, m:-m] = inner
     miss = ndi.gaussian_filter(np.where(fixed, known - h, 0)[i, j], 4)
     miss = np.where(away < 3, (known - h)[i, j], miss)
     fade = np.clip(1 - away * cell / BLEND, 0, 1)
-    h = np.where(fixed, known, np.clip(h + miss * fade * fade * (3 - 2 * fade), 0, low))
+    h = np.where(fixed, known, np.maximum(h + miss * fade * fade * (3 - 2 * fade), 0))
     at = lambda a, x, y: ndi.map_coordinates(a, [(top - y) / cell, (x - x0) / cell], order=1)
     thin = np.round(h[::step, ::step] / SCALE).astype("<i2")
 

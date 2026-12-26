@@ -25,6 +25,7 @@ import { isHighway, isRamp, linesOf, MERGE_LINE, roadWidth } from '../core/road-
 import { bikeLanesOn, withBikeLanes } from '../core/bike-lanes.js';
 import { KERBED } from './street-index.js';
 import { inflate } from '../core/unpack.js';
+import { onGrid } from '../core/height-field.js';
 import { bendRails, trackEnds } from '../core/rail-curve.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { DROP, lowWater, pileFoot } from '../core/low-water.js';
@@ -78,8 +79,8 @@ export default {
     const { THREE } = ctx;
     const [{ water }, { segments }, meta, { points, lines: outlines }, { buildings }, { landuse }, baked] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture'), ctx.load('buildings'), ctx.load('landuse'), planFile]);
     ctx.progress('Building the bridges');
-    const ground = ctx.heightAt, shoreGround = ctx.terrain?.shoreAt ?? ground, t0 = performance.now();
-    const shore = buildShore(water, meta.extent_m, shoreGround);
+    const ground = ctx.heightAt, t0 = performance.now();
+    const shore = buildShore(water, meta.extent_m, ground);
     const { inWater } = shore;
     // The file is for the whole city on its hills: not for ?only=... without them. The build must see the same streets and water.
     const use = ctx.stats.bridgesBaked = !!(ctx.terrain && baked && fits(baked, segments, shore));
@@ -209,11 +210,12 @@ export default {
     for (const e of [...shore.edges, ...shore.beyond]) {
       const kind = farShore(e.mx, e.mz);
       if (kind) { e.edge = kind === 'quay' ? 'quay' : null; e.side = kind === 'quay' ? undefined : kind; e.far = true; }
+      else e.off = !!ctx.terrain && !onGrid(ctx.terrain, e.mx, e.mz);
     }
     const stony = [...shore.edges, ...shore.beyond].filter((e) => e.side && e.side !== 'wild');
     ctx.materials.near('rubble', (x, z) => stony.some((e) => Math.abs(e.mx - x) < 100 && Math.abs(e.mz - z) < 100));
     const quaysFrom = structure.n; // from this quad on it is quays, no bridges
-    drawQuays(shore, structure, bollards, shoreGround, deckAt, moorings, granitePosts, stones, platforms, rocks);
+    drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts, stones, platforms, rocks);
     for (let i = stones.length - 1; i >= 0; i--) { const [x, y, z, size] = stones[i], deck = platforms.at(x, z); if (deck !== null && y + 0.8 * size > deck) stones.splice(i, 1); } // none comes up through a pier
     drawShoreDeck(structure, ground); drawFields(structure, stones, ground, toPaths(segments));
     ctx.posts.push({ kind: 'shore-stones', items: HEAPS.map((pieces) => ({ x: pieces[0][0], z: pieces[0][1], rot: 0, pieces })), shade: [], parts: ({ x, z, pieces }) => pieces.map(([ax, az, bx, bz, r]) => [ax - x, az - z, bx - x, bz - z, r]) });
@@ -1393,7 +1395,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
   const roof = (x, z) => Math.min(...[[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].map(([a, b]) => (platforms.at(x + a, z + b) ?? Infinity) - 0.12));
   let run = 0;
   for (const [i, e] of all.entries()) {
-    if (!e.p.low) continue;
+    if (!e.p.low || e.off) continue; // off the height grid: farBanks() in outskirts.js
     const first = mitre(e, ends.get(key(e.ax, e.az))), last = mitre(e, starts.get(key(e.bx, e.bz)));
     const l = Math.hypot(e.bx - e.ax, e.bz - e.az), n = piecesOf(e);
     const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, edgeTop = e.g + (e.edge === 'parapet' ? PARAPET : COPING), foot = lowWater(e.g) - 0.45, stone = walled(e) && (i < near || e.far), face = e.far ? 'pier' : 'granite';

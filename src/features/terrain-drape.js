@@ -1,7 +1,7 @@
 // Lays the ground layers onto the hills once they are built: parks, water, streets, paths, rails.
 // The fitting itself is in core/drape.js.
 import { drape } from '../core/drape.js';
-import { heightField } from '../core/height-field.js';
+import { heightField, onGrid } from '../core/height-field.js';
 import { laidLawn } from '../core/laid-lawn.js';
 import { Cutter, lowWater } from '../core/low-water.js';
 import { BASIN_UP } from '../bridges/harbour-pool.js';
@@ -73,9 +73,10 @@ export default {
 
 const street = (mesh) => !!(STREETS[mesh.name] || STREETS[mesh.parent?.name]);
 
-/** The river, the canals and the moat lie lower than the ground that the rest is laid on. */
-function lower({ position: p, color: c }, terrain) {
-  for (let i = 0; i < p.length; i += 3) if (c[i + 2] > 0.5) p[i + 1] = lowWater(terrain.shoreAt(p[i], p[i + 2])) + (c[i + 1] > 0.5 ? BASIN_UP : 0); // a painted pool on the river: harbour-pool.js
+/** The river, the canals and the moat lie lower than the ground that the rest is laid on. The wide river is level, and so is all beyond the height grid, where the small rivers come out of it at the
+ * height of the harbour: there the grid repeats its edge, so that a shore beside a hill of the city lay 40 m high. */
+export function lower({ position: p, color: c }, terrain) {
+  for (let i = 0; i < p.length; i += 3) if (c[i + 2] > 0.5) p[i + 1] = lowWater(c[i] && onGrid(terrain, p[i], p[i + 2]) ? terrain.heightAt(p[i], p[i + 2]) : 0) + (c[i + 1] > 0.5 ? BASIN_UP : 0); // a painted pool on the river: harbour-pool.js
 }
 
 /** Streams are drawn along their middle, on into the river they join: leave out the triangles over it. */
