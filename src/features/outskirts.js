@@ -446,7 +446,7 @@ export function cityEnds(segments, out) {
 /** Streets as ribbons on the ground and hedges as strips with two sides and a top, one geometry of each per eighth of the land around.
  * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
 export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, out, pause, surveyed = () => false) {
-  const { THREE } = ctx, { way, widths } = data, parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
+  const { THREE } = ctx, { way, widths } = data, parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [], solid = [];
   for (const [s, kind, mapped] of mappedLines(data)) {
     const line = dense(mapped, STREET_STEP), highway = kind < HIGHWAYS || (kind === RAMP && line[0][0] < WEST);
     let kept = [line];
@@ -485,6 +485,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
           pos.push(x + nx * side, y + high, z + nz * side);
           nor.push(nx * side / half, high > 0 ? 0.8 : 0.1, nz * side / half);
         }
+        if (i && out(x, z) < SOLID) { const [px, pz] = line[i - 1]; solid.push({ x: (x + px) / 2, z: (z + pz) / 2, rot: Math.atan2(x - px, z - pz), len: Math.hypot(x - px, z - pz) }); }
         if (i) for (let j = 0; j < 3; j++) idx.push(k + j - 4, k + j - 3, k + j, k + j, k + j - 3, k + j + 1);
         if (i === 0) idx.push(k, k + 2, k + 1, k, k + 3, k + 2); // its two ends
         if (i === last) idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
@@ -502,6 +503,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
     });
     if (n % 60 === 59) await pause();
   }
+  ctx.posts?.push({ kind: 'planting', items: solid, shade: [], parts: ({ len }) => { const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, 0.4]]; } }); // as hedges in the city: no riding through them, no landing in them
   return parts.map(({ pos, nor, lane, idx }, i) => {
     const g = new THREE.BufferGeometry();
     g.name = i < 8 ? 'streets' : 'hedges';
