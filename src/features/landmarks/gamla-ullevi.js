@@ -244,66 +244,6 @@ const SOLIDS = [
   ...CLAWS.filter((c) => !c.deck).map((c) => box(at(c.n, POST), 0.35)), ...FRONT.map(({ a }) => box(at(a, 21.6), 0.3)),
 ];
 
-// ---------------------------------------------------------------------------------------------------------------------------------------------
-// The office south of it: a slab of pale blue glass with one upright fold in its broad side. Five floors are cut out of the corner towards the
-// arena; there black glass with thin white waves stands back under the overhang. Height and outline from the map, the rest from the same photo;
-// its east side is a guess, and the low wing to the south is not on the map, so it is not here.
-const PANELS = ['#778591', '#6c7b88', '#818e99', '#647481'].map((c) => paint(c, 'enamel')), PANEL_LIT = paint('#53636f', 'paneRoom'), JOINT = paint('#626b72', 0), UNDER = paint('#93a2b0', 0), RIM = paint('#d9dcdc', 0), LACE = paint('#dfe1df', 0), SEDUM = paint('#6a5237', 0), GRAVEL = paint('#8c8d8b', 'roofing');
-const HERE = [731, 236], loc = ([x, z]) => [x - HERE[0], z - HERE[1]];
-const SLAB = [[724.1, 205.2], [742.4, 205.4], [742.6, 267.7], [724.8, 267.7], [718.9, 239.3]].map(loc);
-const FOLD = 227, onFace = (z) => 718.9 + ((239.3 - z) * 5.2) / 34.1; // x of the broad side at z, north of the fold
-const LEG = [[onFace(FOLD), FOLD], [742.45, FOLD], [742.6, 267.7], [724.8, 267.7], [718.9, 239.3]].map(loc), GLASSED = [[724.2, 213.4], [742.4, 213.4], [742.4, FOLD], [722.6, FOLD]].map(loc);
-
-function office(p, f, drop, ground) {
-  const TOP = 43, CUT = 20.2, FLOORS = 11, h = TOP / FLOORS, up = [0, 1, 0];
-  const edges = (ring) => ring.map((a, i) => { const b = ring[(i + 1) % ring.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, b, len, n: [(b[1] - a[1]) / len, -(b[0] - a[0]) / len] }; });
-  const P = (e, t, y, d) => [e.a[0] + (e.b[0] - e.a[0]) * t + e.n[0] * d, y, e.a[1] + (e.b[1] - e.a[1]) * t + e.n[1] * d], N = (e) => [e.n[0], 0, e.n[1]];
-  const tone = (i, k, s) => { const v = Math.sin(i * 12.9 + k * 78.2 + s * 37.7) * 43758.5; return v - Math.floor(v); };
-  /** A wall of glass panels in flat rows: each row its own tone, some panels off it. */
-  const panels = (e, y0, y1, s) => {
-    const n = Math.round(e.len / 1.35), rows = Math.round((y1 - y0) / h), r = (y1 - y0) / rows;
-    f.quad(JOINT, P(e, 0, y0, 0), P(e, 1, y0, 0), P(e, 1, y1, 0), P(e, 0, y1, 0), N(e));
-    for (let k = 0; k < rows; k++) for (let i = 0; i < n; i++) {
-      const v = tone(i, k, s), row = Math.round(y0 / h) + k, hex = v > 0.93 ? PANEL_LIT : PANELS[(row + (v < 0.1 ? 1 + Math.floor(v * 29) : 0)) % 4], g = 0.025 / e.len;
-      f.quad(hex, P(e, i / n + g, y0 + r * k + 0.05, 0.04), P(e, (i + 1) / n - g, y0 + r * k + 0.05, 0.04), P(e, (i + 1) / n - g, y0 + r * (k + 1) - 0.05, 0.04), P(e, i / n + g, y0 + r * (k + 1) - 0.05, 0.04), N(e));
-    }
-  };
-  /** Black glass by the floor, with thin white bands that run in waves. */
-  const waves = (e, y0, y1, s) => {
-    const n = Math.max(1, Math.round(e.len / 1.6)), rows = Math.round((y1 - y0) / h);
-    for (let k = 0; k < rows; k++) for (let i = 0; i < n; i++) f.quad(tone(i >> 1, k, s) > 0.7 ? BLACK_LIT : BLACK, ...[[i, k], [i + 1, k], [i + 1, k + 1], [i, k + 1]].map(([a, b]) => P(e, a / n, y0 + ((y1 - y0) * b) / rows, 0)), N(e));
-    const m = Math.max(3, Math.round(e.len / 1.5));
-    for (let k = 0; k < rows * 2 + 1; k++) {
-      const from = (k % 3 === 1 ? 0.25 : k % 5 === 3 ? 0.14 : 0), y = (t) => y0 + 1.1 + k * h * 0.48 + 0.16 * Math.sin(t * 7 + k * 0.5);
-      if (y(0) > y1 - 0.4) break;
-      for (let i = Math.floor(from * m); i < m; i++) {
-        const a = i / m, b = (i + 1) / m, q = (t, v, d) => P(e, t, y(t) + v, d);
-        f.quad(LACE, q(a, 0, 0.35), q(b, 0, 0.35), q(b, 0.2, 0.35), q(a, 0.2, 0.35), N(e));
-        f.quad(LACE, q(a, 0.2, 0.02), q(b, 0.2, 0.02), q(b, 0.2, 0.35), q(a, 0.2, 0.35), up); f.quad(LACE, q(a, 0, 0.02), q(b, 0, 0.02), q(b, 0, 0.35), q(a, 0, 0.35), [0, -1, 0]);
-      }
-    }
-  };
-  edges(SLAB).forEach((e, i) => panels(e, CUT, TOP, i));
-  f.quad(UNDER, ...[SLAB[0], SLAB[1], [11.45, -9], [onFace(FOLD) - HERE[0], -9]].map(([x, z]) => [x, CUT, z]), [0, -1, 0]); // the overhang from below
-  const legs = edges(LEG); legs.forEach((e, i) => (i ? panels(e, i === 0 ? 0 : 0.3, CUT, i + 9) : f.quad(JOINT, P(e, 0, -1, 0), P(e, 1, -1, 0), P(e, 1, CUT, 0), P(e, 0, CUT, 0), N(e))));
-  for (const e of legs) if (e !== legs[0]) f.quad(DARK, P(e, 0, -drop - 1.5, 0.02), P(e, 1, -drop - 1.5, 0.02), P(e, 1, 0.35, 0.02), P(e, 0, 0.35, 0.02), N(e));
-  edges(GLASSED).forEach((e, i) => { if (i !== 2) waves(e, 0, CUT, i); if (i !== 2) f.quad(DARK, P(e, 0, -drop - 1.5, 0), P(e, 1, -drop - 1.5, 0), P(e, 1, 0, 0), P(e, 0, 0, 0), N(e)); });
-  // Way in from the street, in the black glass; a white canopy over it.
-  const west = edges(GLASSED)[3], g = ground(...west.a);
-  for (const t of [0.42, 0.56]) f.quad(LIT, P(west, t, g, 0.05), P(west, t + 0.12, g, 0.05), P(west, t + 0.12, g + 2.5, 0.05), P(west, t, g + 2.5, 0.05), N(west));
-  { const [x, y, z] = P(west, 0.55, g + 2.75, 0.8); p.box(1.6, 0.18, 5, LACE, x, y, z); }
-  // Roof: a white line round the parapet, gravel, brown sedum at the south end, and the white box with its door.
-  const g0 = p.grow(SLAB, -0.35), flat = (ring, y, hex) => { for (let i = 1; i < ring.length - 1; i++) f.tri(hex, [ring[0][0], y, ring[0][1]], [ring[i][0], y, ring[i][1]], [ring[i + 1][0], y, ring[i + 1][1]], up); };
-  f.walls(SLAB, TOP, TOP + 0.35, RIM); f.walls(g0, TOP - 0.6, TOP + 0.35, RIM, true); flat(g0, TOP - 0.6, GRAVEL);
-  SLAB.forEach((a, i) => { const k = (i + 1) % SLAB.length, b = SLAB[k]; f.quad(RIM, [a[0], TOP + 0.35, a[1]], [b[0], TOP + 0.35, b[1]], [g0[k][0], TOP + 0.35, g0[k][1]], [g0[i][0], TOP + 0.35, g0[i][1]], up); });
-  p.block(-5.4, 11, TOP - 0.6, TOP - 0.45, 21, 31, SEDUM);
-  p.block(-3.5, 7.5, TOP - 0.6, TOP + 4.6, 8, 19, RIM); p.block(-3.9, 7.9, TOP + 4.6, TOP + 4.75, 7.6, 19.4, GRAVEL);
-  for (let i = 0; i < 12; i++) for (let k = 0; k < 6; k++) { const o = (k % 2) * 0.45; f.quad(JOINT, [-3.52, TOP + 0.1 + k * 0.72, 8.3 + i * 0.88 + o], [-3.52, TOP + 0.1 + k * 0.72, 8.55 + i * 0.88 + o], [-3.52, TOP + 0.35 + k * 0.72, 8.55 + i * 0.88 + o], [-3.52, TOP + 0.35 + k * 0.72, 8.3 + i * 0.88 + o], [-1, 0, 0]); }
-  f.quad(DARK, [-3.55, TOP - 0.5, 14.5], [-3.55, TOP - 0.5, 17], [-3.55, TOP + 1.9, 17], [-3.55, TOP + 1.9, 14.5], [-1, 0, 0]);
-  for (const [x, z, w, d] of [[2, -20, 5, 2], [4, -12, 3, 3], [1, -3, 6, 1.6], [6, 2, 2.4, 2.4]]) p.block(x - w / 2, x + w / 2, TOP - 0.6, TOP + 0.7, z - d / 2, z + d / 2, RIM);
-}
-
 export default [
   { name: 'Gamla Ullevi', at: [742, 100], origin: MID, heading: 0, door: [-61.5, 0], open: true, solids: SOLIDS, build: arena },
-  { name: 'Glass office by Gamla Ullevi', at: [733, 250], origin: HERE, heading: 0, door: [-8.8, -8], open: true, solids: [LEG, GLASSED], build: office },
 ];
