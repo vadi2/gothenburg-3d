@@ -2,12 +2,12 @@
 // Which house has which look stands with the houses, in pipeline/far/aby-houses.json. What is from photos and what is a guess: docs/reference/aby.md.
 import { INDUSTRY, LAMELLA, PLAIN, WOOD } from '../styles.js';
 
-const EDGE = '#3f4143', WHITE = '#dedcd4', BLACK = '#2f3133', RED_BRICK = '#7e5a49', GREY_BRICK = '#a19a90', DECK = ['#6b6d6d'];
-const flat = (walls, more) => ({ style: LAMELLA, walls, roof: 'flat', cap: EDGE, deck: DECK, stack: 0, noPlant: 1, plain: 1, ...more });
+const EDGE = '#3f4143', WHITE = '#dedcd4', BLACK = '#2f3133', RED_BRICK = '#7e5a49', GREY_BRICK = '#a19a90';
+const flat = (walls, more) => ({ style: LAMELLA, walls, roof: 'flat', cap: EDGE, stack: 0, noPlant: 1, plain: 1, ...more });
 /** Panels of coloured concrete with a course of brick at every floor, over a ground floor of brick; black railings. */
-const point = (wall, brick) => flat([wall], { fresh: 1, cap: WHITE, foot: [3.1, brick, 1], bands: { col: brick, from: 0, to: 0.08 }, balcony: { cols: [BLACK], every: 3, from: 0, min: 9 } });
+const point = (wall, brick) => flat([wall], { fresh: 1, cap: WHITE, foot: [3.1, brick, 1], bands: { col: brick, from: 0, to: 0.08, over: 1 }, balcony: { cols: [BLACK], every: 3, from: 0, min: 9 } });
 const villa = (walls, more) => ({ style: LAMELLA, villa: 1, plain: 1, walls, brick: 1, roof: 'gabled', pitch: 0.45, eaves: 0.55, ...more });
-const boards = (walls, more) => ({ style: WOOD, fresh: 1, plain: 1, walls, roof: 'flat', cap: WHITE, deck: DECK, stack: 0, noPlant: 1, ...more });
+const boards = (walls, more) => ({ style: WOOD, plain: 1, walls, roof: 'flat', cap: WHITE, stack: 0, noPlant: 1, ...more });
 const office = (walls, more) => flat(walls, { fresh: 1, tight: 1, ...more });
 
 export const LOOKS = {
@@ -35,15 +35,16 @@ export const LOOKS = {
   abyYellow: flat(['#bfa263'], { brick: 1, fresh: 1, balcony: { cols: [BLACK], every: 3, from: 0, min: 12 } }),
   abySlate: flat(['#6b6f70'], { fresh: 1, cap: '#6e5743', set: [3, 1.6, '#6e5743'], foot: [3.1, '#4b4f51'], balcony: { cols: ['#8b7a66'], every: 3, from: 0, min: 12 } }),
   abyLight: flat(['#d9d5ca'], { fresh: 1, balcony: { cols: ['#8a8c8c'], every: 3, from: 0, min: 12 } }),
-  abyTimber: { style: WOOD, fresh: 1, plain: 1, walls: ['#33443a'], hues: { cols: ['#33443a', '#b9603c', '#7a2d28', '#a89a96', '#33443a', '#b9603c'], every: 9 }, roof: 'gabled', pitch: 1, eaves: 0.15, sheet: '#4d5558', stack: 0, dormers: { col: '#3c4a4c', every: 9 } },
+  abyTimber: { style: WOOD, plain: 1, walls: ['#33443a'], hues: { cols: ['#33443a', '#b9603c', '#7a2d28', '#a89a96', '#33443a', '#b9603c'], every: 9 }, roof: 'gabled', pitch: 1, eaves: 0.15, sheet: '#4d5558', stack: 0, dormers: { col: '#3c4a4c', every: 9 } },
   abyChapel: villa(['#8a5b4b'], { villa: 0, pitch: 0.6, stack: 0 }),
   // Offices and halls
   abyBrown: office(['#6b4c3f'], { brick: 1 }),
   abyOffice: office(['#b9bab6', '#8f9698', '#d3d1c9']),
   abyDark: office(['#36393b'], { cap: '#2a2c2e' }),
   abyHotel: office(['#c9c5ba']),
-  abyHall: { style: INDUSTRY, hall: 1, walls: ['#a9adad', '#c6c5bf', '#87929a'], roof: 'flat', felt: '#6a6d6e', cap: '#7b8082' },
-  abyHallDark: { style: INDUSTRY, hall: 1, walls: ['#34373a'], roof: 'flat', felt: '#55585a', cap: '#2a2c2e' },
+  abyHall: { style: INDUSTRY, hall: 1, walls: ['#a9adad', '#c6c5bf', '#87929a'], roof: 'flat', cap: '#7b8082' },
+  abyBrewery: { style: INDUSTRY, hall: 1, walls: ['#c9cac7'], roof: 'flat', cap: '#7b8082' },
+  abyHallDark: { style: INDUSTRY, hall: 1, walls: ['#34373a'], roof: 'flat', cap: '#2a2c2e' },
 };
 
 /** The houses name their looks themselves. */
