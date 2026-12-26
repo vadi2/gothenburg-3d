@@ -1,5 +1,6 @@
-// The houses beyond the height grid of the city (public/data/far-houses.json): without a browser, in a few seconds.
+// The houses beyond the height grid of the city (public/data/far-houses.json): without a browser, in a few minutes.
 // Usage: node tests/far-houses.mjs
+// run-all: 250 s, 1 GB
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';
@@ -44,11 +45,11 @@ check(!same, `none of them is there more than once (${same})`);
 const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800 || z < -3400);
 const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
-const TALLEST = [[5050.1, -2728.7, 45], [3762.75, 5459.05, 50]]; // m: the boiler house of the waste plant, surveyed: 44 m; the tower in Kvarnbyn, sixteen floors (docs/reference/molndal-centre.md)
+const TALLEST = [[5050.1, -2728.7, 45], [3762.75, 5459.05, 50], [-3553.8, 5876.4, 46.5], [-3251, 6312.9, 56]]; // m: the boiler house of the waste plant, surveyed: 44 m; the tower in Kvarnbyn, sixteen floors (docs/reference/molndal-centre.md); surveyed: the red tower on Mandolingatan, 46.3 m, and the hospital at Frölunda Torg, 55.9 m
 const doubled = houses.filter((b, i) => b.c !== 'annexe' && houses.some((a, j) => j < i && a.c !== 'annexe' && near(boxMiddle(a.r[0]), boxMiddle(b.r[0])))); // on the line between two areas
 check(!doubled.length, `no house stands there twice${doubled.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < 10 * (TALLEST.find((t) => near(boxMiddle(b.r[0]), t))?.[2] ?? 44)));
-check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, the boiler house up to 45, the tower in Kvarnbyn up to 50${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
+check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, but for ${TALLEST.length} known ones${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
 
 // A place is what is asked for (in pipeline/far/ for western_villas.py, in pipeline/mapped/ for mapped_places.py), its houses, its real hedges if it was surveyed, and the ground here without plain boxes and hedges made up
 const PIPELINE = process.env.PIPELINE ?? 'pipeline', PLACES = `${PIPELINE}/far/`, ASKED = [PLACES, `${PIPELINE}/mapped/`];
@@ -147,7 +148,7 @@ const { tiles, stacks } = extruder.build({ THREE, heightAt: () => 0 }, houses, n
 check(tiles.length > 5 && tiles.every((t) => t.position.every(Number.isFinite)), `${tiles.length} pieces of walls and roofs, every corner somewhere`);
 check(stacks.length > 1000, 'balconies on the long houses');
 // The car parks between them, far-yards-plan.js: bays on their asphalt, none reaching into a house or over another one
-const baysOf = (rows) => rows.flatMap(([x0, z0, x1, z1, n, turn], row) => Array.from({ length: n }, (_, k) => ({ row, x: x0 + ((x1 - x0) * k) / (n - 1), z: z0 + ((z1 - z0) * k) / (n - 1), ax: Math.cos((turn * Math.PI) / 180), az: -Math.sin((turn * Math.PI) / 180) })));
+const baysOf = (rows) => rows.flatMap(([x0, z0, x1, z1, n, turn], row) => Array.from({ length: n }, (_, k) => ({ row, x: x0 + ((x1 - x0) * k) / (n - 1 || 1), z: z0 + ((z1 - z0) * k) / (n - 1 || 1), ax: Math.cos((turn * Math.PI) / 180), az: -Math.sin((turn * Math.PI) / 180) })));
 const ENDS = [-2.3, 2.3]; // m from the middle of a bay
 const strays = (bays, yards, inHouse) => [
   ...bays.filter(({ x, z, ax, az }) => !yards.some(([ring]) => pointInRing(x, z, ring.flat())) || [0, ...ENDS].some((d) => inHouse(x + ax * d, z + az * d))),
@@ -264,6 +265,17 @@ const trailers = far('TRAILERS'), wrongTrailers = trailers.filter(([x0, z0, x1, 
   return Math.abs(l - 13.6) > 0.2 || [-6.8, 0, 6.8].some((k) => [-1.25, 1.25].some((q) => inHouse(x + u * k - v * q, z + v * k + u * q))) || trailers.some(([a, b, c, d], j) => j > i && Math.hypot((a + c) / 2 - x, (b + d) / 2 - z) < 2.8);
 });
 check(trailers.length > 25 && !wrongTrailers.length, `${trailers.length} trailers without a lorry, 13.6 m long, in no house and not in each other${wrongTrailers.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
+// Walls that the slope would hide, uphill.js: on a hillside that rises 7 m under a house of 10 m
+const { clearTheSlope } = await import('../src/buildings/uphill.js'), onSlope = (c, h, more) => ({ r: [[0, 0, 100, 0, 100, 100, 0, 100]], c, h, ...more });
+const slope = [onSlope('detached', 39), onSlope('garage', 28), onSlope('detached', 90), onSlope('detached', 18), onSlope('parking', 22), onSlope('detached', 39, { floor: 3 }), onSlope(null, 28), onSlope('retail', 55, { r: [[0, 0, 100, 0, 100, 900, 0, 900]] })];
+clearTheSlope(slope, (x) => x * 0.7);
+const floors = slope.map((b) => b.floor?.toFixed(1)).join(' ');
+check(floors === '5.2 5.4 0.1 7.0  3.0 5.4 ', `on a hillside 2.1 m of a house shows uphill, 1.2 m of a garage or what has no kind, and decks, surveyed floors and large halls stay as they are: ${floors}`);
+const stacked = [...far('TIMBER').map(([x, z, long, wide, , turned]) => [x, z, long, wide, turned]), ...far('TANKS')], inHouses = stacked.filter(([x, z, long, wide, turned]) => {
+  const a = (turned * Math.PI) / 180, [u, v] = [Math.cos(a), -Math.sin(a)];
+  return !(long > 1 && wide > 1) || [-0.5, 0, 0.5].some((k) => [-0.5, 0.5].some((q) => inHouse(x + u * long * k - v * wide * q, z + v * long * k + u * wide * q)));
+});
+check(stacked.length > 25 && !inHouses.length, `${stacked.length} stacks of planks and tanks, in no house${inHouses.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
 // The models in place of plain walls, boiler-houses.js: each has its house and is built whole, on a slope as well
 const { MODELS, houseOf } = await import('../src/features/boiler-houses.js'), { createKit } = await import('../src/core/landmark-kit.js'), { facade } = await import('../src/features/landmarks/facade.js');
 const broken = MODELS.filter((model) => {

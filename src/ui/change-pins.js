@@ -1,5 +1,5 @@
 // A golden flag on the city, seen from above, with what is new there and when, for each place where something changed in the last hours. Near ones share a pin with a number.
-// A click shows before and after, and "Ride there". Only changes whose pictures say where they were taken (scripts/pr-photos.mjs --at): never guessed.
+// A click shows before and after, and "Ride there". "Show" goes to the newest of the last hour, then to the next older one each time. Only changes whose pictures say where they were taken (scripts/pr-photos.mjs --at): never guessed.
 import { agentName } from '../../public/updates/agents.js';
 import { el, plural, titleOf } from '../../public/updates/feed.js';
 import { t } from '../core/i18n.js';
@@ -11,7 +11,7 @@ const HOUR = 3600_000, HOURS = 6, MOST = 12; // how far back; pins at once
 const LINE = 58, LETTER = 8.6, WIDEST = 250; // px: the line up to the words of a pin; about the width of a letter; of the words
 const CLICKED_THROUGH = '#hud-card, #hud-help, #touch .hint'; // panels that elementFromPoint does not see
 const STEER = /^(Key[WASDQE]|Arrow.*)$/;
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), low = matchMedia('(max-height: 520px)'); // a phone held sideways: as in the style sheet
 const NEAR = 0.07; // two places closer than this part of the camera's distance share a pin
 
 /** What changed in the last hours and says where, newest first: one item for each place of a change. */
@@ -35,15 +35,20 @@ export function createPins(ctx) {
   root.setAttribute('aria-label', t('What has improved here'));
   root.setAttribute('role', 'group');
   panel.hidden = note.hidden = true;
-  const toNearest = button('go', t('Show'), t('Show the nearest one'), go);
-  note.append(words, toNearest, button('', t('Hide'), t('Hide the pins until your next visit'), hide));
+  const onward = button('go', '', '', go);
+  onward.addEventListener('keydown', (e) => { if (e.repeat) e.preventDefault(); }); // held down, Enter goes on by one
+  note.append(words, onward, button('', t('Hide'), t('Hide the pins until your next visit'), hide));
   root.append(note, panel);
   document.body.append(root);
   for (const part of [note, panel]) keepToItself(part);
 
   let pins = [], dist = 0, wait = 0, gone = false;
-  let goal = null; // the pin the camera glides to
-  let shown = null; // the open panel: { pin, item, keyboard, w, h }
+  let items = []; // recent(), without what a pin leaves out: more pictures of one change at one place
+  let goal = null; // the item the camera glides to; `there`: it has arrived; `before`: what `last` was
+  let last = null; // idOf() the one of stops() that was shown last, or is glided to
+  const seen = new Set(); // the same of those shown in this round of go(). Not their numbers: new ones come in at the front
+  const idOf = ({ update, x, z }) => `${update.id} ${x} ${z}`; // a change at one of its places
+  let shown = null; // the open panel: { pin, item, back, w, h, under }; `back`: where the keyboard goes afterwards, if not to the pin
   const spot = {};
   const looking = () => ctx.mode === 'fly' && !ctx.covered;
   const { feed, leave } = joinFeed({ onChange: arrange, wanted: looking });
@@ -53,17 +58,19 @@ export function createPins(ctx) {
     if (gone) return;
     dist = ctx.fly.dist;
     const old = new Map(pins.map((p) => [p.key, p]));
-    pins = groups(recent(feed.list()), dist * NEAR).map((g) => {
+    const all = recent(feed.list()), grouped = groups(all, dist * NEAR);
+    items = all.filter((i) => grouped.some((g) => g.items.includes(i)));
+    pins = grouped.map((g) => {
       const key = JSON.stringify(g.items.map((i) => [i.update.id, i.update.title, i.x, i.z, i.picture.src])), had = old.get(key);
       old.delete(key);
       return had ?? { ...g, key, y: ctx.heightAt(g.x, g.z) + 12 };
     });
     if (shown && !pins.includes(shown.pin)) { // the panel goes on with the pin that has its change now
       const { pin, i } = find(shown.item);
-      if (pin && place(pin)) open(pin, shown.keyboard, i); else close();
+      if (pin && place(pin)) open(pin, hasKeys(), i, shown.back); else close();
     }
     const focused = [...old.values()].find((p) => p.node && p.node === document.activeElement), { pin } = focused ? find(focused.items[0]) : {};
-    if (pin && place(pin)) { draw(pin, true); pin.node.focus(); } // or the next Enter would land
+    if (pin && place(pin)) { draw(pin, true); pin.node.focus(); } else if (focused) keepKeys();
     for (const p of old.values()) p.node?.remove();
     wait = 0; // follow() counts them, once the new ones have their place
   }
@@ -76,6 +83,9 @@ export function createPins(ctx) {
     }
     return {};
   }
+
+  /** Puts the keyboard on the first of these that can be seen, or else on the line: with none, the next Enter would land. */
+  const keepKeys = (...first) => [...first, onward, note.lastChild].find((e) => e?.isConnected && !e.hidden).focus();
 
   /** Where a pin is on the screen; whether it can be seen. */
   function place(pin) {
@@ -92,7 +102,11 @@ export function createPins(ctx) {
       root.insertBefore(pin.node, note);
     }
     if (!pin.node) return;
-    if (pin.node.hidden === on) pin.node.hidden = !on;
+    if (pin.node.hidden === on) {
+      const keys = !on && pin.node.matches(':focus-visible');
+      pin.node.hidden = !on;
+      if (keys) keepKeys();
+    }
     if (on) pin.node.style.transform = `translate(${pin.left.toFixed(1)}px, ${pin.top.toFixed(1)}px)`;
   }
 
@@ -123,64 +137,112 @@ export function createPins(ctx) {
     ctx.pinWords = taken.slice(others);
   }
 
-  /** "4 places here improved in the last hour": what can be seen now. If nothing can, how many there are elsewhere, and a button that goes there. */
+  /** What go() leads through, the newest first: each place of the changes of the last hour, or else of the last hours, that can be seen in this version. If none can: all of them. */
+  function stops() {
+    const late = items.filter((i) => i.update.at > Date.now() - HOUR), all = late.length ? late : items, now = all.filter((i) => isHere(i.update));
+    return now.length ? now : all;
+  }
+  /** On the button: "Show", or where one is, "Next (2 of 11)". */
+  function label(list) {
+    const i = list.length > 1 ? list.findIndex((s) => idOf(s) === last) : -1;
+    const text = i < 0 ? t('Show') : t('Next ({i} of {n})', { i: i + 1, n: list.length });
+    const title = i < 0 && (list.length < 2 || !list.some((s) => seen.has(idOf(s)))) ? t('Show the newest one') : t('Show the next one');
+    if (onward.textContent === text && onward.title === title) return;
+    onward.textContent = text;
+    onward.title = title;
+    onward.setAttribute('aria-label', i < 0 ? onward.title : text);
+  }
+
+  /** "4 places here improved in the last hour": what can be seen now. If nothing can, how many there are elsewhere. The button stays while there is more than one to go to. */
   function tell() {
     const over = [...document.querySelectorAll(CLICKED_THROUGH)].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => e.getBoundingClientRect());
-    const clear = new Set(pins.filter((p) => isClear(p, over))), last = newest(), here = last.filter((p) => clear.has(p)), told = here.length ? here : last;
+    const clear = new Set(pins.filter((p) => isClear(p, over))), late = newest(), here = late.filter((p) => clear.has(p)), told = here.length ? here : late;
     const next = told.filter((p) => !isHere(p.items[0].update)).length;
     const later = !next ? '' : next === told.length ? t(', to be seen in the next version') : t(', {n} of them in the next version', { n: next });
     const places = plural(told.length, 'place', 'places'), changed = here.length ? t('{places} here improved in the last hour', { places }) : t('{places} improved in the last hour', { places });
     const text = told.length ? changed + later : t('Improved in the last hours');
     if (words.textContent !== text) words.textContent = text;
-    const away = (last.length ? !here.length : !clear.size) && pins.length > 0 && metres(nearest()) > ctx.fly.dist * 0.02; // there already: a panel lies over the middle
-    if (!away && document.activeElement === toNearest) ([...clear].find((p) => p.node && !p.node.hidden)?.node ?? note.lastChild).focus(); // or the next Enter would land
-    toNearest.hidden = !away;
+    const list = stops(), [only] = list;
+    label(list);
+    const useful = list.length > 1 || (only && !clear.has(find(only).pin) && metres(only) > ctx.fly.dist * 0.02); // there already: a panel lies over the middle
+    if (!useful && document.activeElement === onward) ([...clear].find((p) => p.node && !p.node.hidden)?.node ?? note.lastChild).focus(); // or the next Enter would land
+    onward.hidden = !useful;
     note.hidden = !pins.length;
   }
 
-  const metres = (pin) => Math.hypot(pin.x - ctx.fly.target.x, pin.z - ctx.fly.target.z);
-  /** Of the last hour, or else of the last hours. */
-  function nearest() {
-    const last = newest();
-    return (last.length ? last : pins).reduce((a, b) => (metres(b) < metres(a) ? b : a));
+  const metres = (place) => Math.hypot(place.x - ctx.fly.target.x, place.z - ctx.fly.target.z);
+  /** To the newest that was not shown yet; after the last one from the beginning. */
+  function go() {
+    const list = stops(), isNew = (s) => !seen.has(idOf(s));
+    if (!list.length) return;
+    if (!list.some(isNew)) {
+      seen.clear();
+      if (list.length > 1 && idOf(list[0]) === last) seen.add(last); // the newest came in last, and is on the screen
+    }
+    close();
+    goal = { ...list.find(isNew), before: goal ? goal.before : last };
+    ctx.fly.still = true;
+    passed(goal);
   }
-  function go() { goal = nearest(); ctx.fly.still = true; }
+  function passed(item) {
+    const id = idOf(item), list = stops();
+    seen.add(id);
+    if (list.some((s) => idOf(s) === id)) last = id;
+    label(list);
+  }
+  /** The camera stays where it is: what it did not reach was not shown. */
+  function stay() {
+    if (!goal) return;
+    seen.delete(idOf(goal));
+    last = goal.before;
+    goal = null;
+    label(stops());
+  }
   /** Whoever steers takes over. */
   function glide(dt) {
-    if ([...ctx.fly.keys].some((k) => STEER.test(k))) { goal = null; return; }
+    if ([...ctx.fly.keys].some((k) => STEER.test(k))) { stay(); return; }
     const { target, dist: height } = ctx.fly, part = calm.matches ? 1 : 1 - Math.exp(-4 * dt);
     target.x += (goal.x - target.x) * part;
     target.z += (goal.z - target.z) * part;
     if (calm.matches) target.y = ctx.heightAt(goal.x, goal.z); // main.js would ease it: up a hill the pin would be out of sight at first
-    if (metres(goal) < height * 0.005) goal = null;
+    if (metres(goal) < height * 0.005) goal.there = true;
   }
-  const stop = () => { goal = null; };
+  /** Before and after, for where the camera has arrived. The keyboard stays on the button: the next Enter goes on. */
+  function arrive() {
+    const { pin, i } = find(goal);
+    goal = null;
+    if (pin && place(pin)) open(pin, false, i, onward);
+  }
+  const stop = (e) => { if (e.target !== onward) stay(); };
   addEventListener('pointerdown', stop, { capture: true });
 
   /** Called in every frame. */
   function follow(dt) {
     if (gone) return;
     const on = looking();
-    if (root.hidden === on) { root.hidden = !on; if (on) feed.again(); else { close(); goal = null; ctx.pinWords = []; } }
+    if (root.hidden === on) { root.hidden = !on; if (on) feed.again(); else { close(); stay(); ctx.pinWords = []; } }
     if (!on) return;
-    const gliding = !!goal;
-    if (gliding) glide(dt);
+    const gliding = !!goal, there = goal?.there; // since the frame before: the camera follows a frame later
+    if (gliding && !there) glide(dt);
     ctx.camera.updateMatrixWorld();
     if (dist && Math.abs(Math.log(ctx.fly.dist / dist)) > 0.25) arrange();
+    if (there) arrive();
     let n = 0;
     for (const p of pins) draw(p, place(p) && (++n <= MOST || p === shown?.pin)); // the newest of those in sight
     if (shown) { if (shown.pin.on) beside(); else close(); }
-    if ((wait -= dt) <= 0 && !gliding) { // the camera follows a frame later: what is clear now shows only then
+    if ((wait -= dt) <= 0 && !gliding) { // what is clear now shows only a frame later
       wait = 0.5;
       name();
       tell();
     }
   }
 
-  function open(pin, keyboard, i = 0) {
+  const hasKeys = () => panel.contains(document.activeElement);
+  function open(pin, keyboard, i = 0, back = null) {
+    stay();
     close(true);
     draw(pin, true);
-    shown = { pin, keyboard };
+    shown = { pin, back };
     ctx.fly.still = true; // as after a drag: no more idle drift for who has found something
     pin.node.classList.add('open');
     panel.hidden = false;
@@ -189,32 +251,34 @@ export function createPins(ctx) {
     addEventListener('keydown', escape);
     addEventListener('resize', measure);
   }
-  /** `on`: another one opens. */
+  /** `on`: another one opens, or the ride begins. */
   function close(on = false) {
     if (!shown) return;
-    const { pin, keyboard } = shown;
+    const { pin, back } = shown, keys = hasKeys();
     shown = null;
     panel.hidden = true;
     pin.node.classList.remove('open');
     removeEventListener('keydown', escape);
     removeEventListener('resize', measure);
-    if (keyboard && !on) pin.node.focus();
+    if (keys && !on) keepKeys(back, pin.node);
   }
   function escape(e) { if (e.key === 'Escape') close(); }
 
   /** Its size is read once, not in every frame. */
-  function measure() { const { width: w, height: h } = panel.getBoundingClientRect(); Object.assign(shown, { w, h }); beside(); }
-  /** Beside its pin, and wholly on the screen. */
+  function measure() { const { width: w, height: h } = panel.getBoundingClientRect(); Object.assign(shown, { w, h, under: note.getBoundingClientRect().bottom + 8 }); beside(); }
+  /** Beside its pin, wholly on the screen, and below the line with the button if there is room. */
   function beside() {
-    const { pin, w, h } = shown, off = 25;
+    const { pin, w, h, under } = shown, off = 25;
     let left = pin.left + off, top = pin.top - h / 2;
     if (left + w > innerWidth - 12) left = pin.left - off - w;
     if (left < 12) { left = pin.left - w / 2; top = pin.top + off + h < innerHeight - 12 ? pin.top + off : pin.top - off - h; } // no room beside it on a phone: below or above
+    if (top < under && under + h <= innerHeight - 12) top = under;
     panel.style.transform = `translate(${Math.round(Math.max(12, Math.min(innerWidth - w - 12, left)))}px, ${Math.round(Math.max(12, Math.min(innerHeight - h - 12, top)))}px)`;
   }
 
   function show(i) {
     const { items } = shown.pin, { update: u, picture, x, z } = shown.item = items[i];
+    passed(shown.item);
     const head = el('header'), foot = el('footer'), more = el('a', '', t('See more'));
     const step = (n, sign, label) => {
       const b = button('', sign, label, (e) => { show(i + n); if (!e.detail) (panel.querySelector(`[aria-label="${label}"]:enabled`) ?? panel.querySelector('button:enabled')).focus(); });
@@ -225,10 +289,10 @@ export function createPins(ctx) {
     head.append(el('span', 'room'), button('', '×', t('Close'), () => close()));
     more.href = `${PAGE}#u${u.id}`;
     more.target = '_blank';
-    if (isHere(u)) foot.append(button('ride', t('Ride there'), '', () => { shown.keyboard = false; close(); ctx.land(x, z); }));
+    if (isHere(u)) foot.append(button('ride', t('Ride there'), '', () => { close(true); ctx.land(x, z); }));
     else foot.append(el('em', '', t('Finished, and in the next version of the game')));
     foot.append(more);
-    const half = Math.min(200, Math.floor((innerWidth - 24 - 28 - 2) / 2));
+    const half = Math.min(200, Math.floor(((low.matches ? innerWidth / 2 - 37 : innerWidth - 24) - 28 - 2) / 2));
     panel.replaceChildren(head, pair(picture.src, half, Math.round(half * 9 / 16)).box, titleOf('h2', u), el('p', '', `${agentName(u.agent)} · ${short(u.at)}`), foot);
     measure();
   }
