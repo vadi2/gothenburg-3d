@@ -16,7 +16,7 @@ export const YARDS = [
   // The way between the halls of the stone yard, and the yard south of them
   [[[5855, -3490], [5861, -3489], [5887, -3422], [5911, -3416], [5914, -3394], [5840.5, -3392], [5840.5, -3410], [5876, -3424]]],
 ];
-const SLABS = '#b9b1a4', PLAYGROUND = '#a98f7a', SAND = '#c9b48c', RUBBER = '#6f9a7c', CLAY = '#a4685a';
+const SLABS = '#97907f', PLAYGROUND = '#a98f7a', SAND = '#c9b48c', RUBBER = '#4f7a60', CLAY = '#a4685a';
 /** A round piece of ground: middle and radius. */
 const round = (x, z, r, n = 14) => Array.from({ length: n }, (_, i) => [x + r * Math.cos(i * 2 * Math.PI / n), z + r * Math.sin(i * 2 * Math.PI / n)].map((v) => Math.round(v * 10) / 10));
 export const PAVED = [
@@ -34,7 +34,7 @@ export const COURTS = [
 ];
 /** What lies on slabs: these are drawn over the paving, courts would flicker with it. */
 export const LINES = [
-  ['#4f8a4c', [[5608, -3597], [5611, -3600], [5623, -3600], [5626, -3597], [5626, -3592], [5623, -3589.5], [5611, -3589.5], [5608, -3592]]], // the school's little pitch
+  ['#38633a', [[5608, -3597], [5611, -3600], [5623, -3600], [5626, -3597], [5626, -3592], [5623, -3589.5], [5611, -3589.5], [5608, -3592]]], // the school's little pitch
   [RUBBER, round(5627.5, -3616, 5)], [RUBBER, round(5610.5, -3608, 5)],
   [SAND, round(5935.7, -3818, 4.3)], [SAND, round(5941, -3825, 2.2)], [SAND, round(5921, -3827.5, 3)],
   [SAND, round(5615.5, -3614.5, 3.1)],
