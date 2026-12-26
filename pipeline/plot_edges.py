@@ -84,10 +84,13 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "North of Gulmårevägen": CLEARED,
     # T70
     "West of Grimmered": CLEARED,
+    # T69
+    "Nya Varvet, western Hagen and Påvelund": CLEARED,
     # T51
     "Bräcke, west of the outlines": CLEARED,
 }
 TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock", "Toltorp far villas", "Toltorp east", "Toltorp south-east", "Toltorp north-east"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
+APART = {"Nya Varvet, western Hagen and Påvelund": 1.1}  # m, how far apart the two sides of one wall, fence or hedge may be, if not 0.8: the wall round the cemetery is 0.9 m thick
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
 CLEAR = {"motorway": 14, "trunk": 14, "standard_gauge": 9}  # m from the middle of the lanes or the track: no walls (CLEARED)
@@ -139,6 +142,7 @@ SMALL = 250  # m2: a house without a kind on the map that is smaller is taken fo
 LIVED_IN = {"residential", "garden", "kindergarten", "allotments", "park"}
 LOOSE, LOOSE_STEEL, JOINED = 5, 10, 0.8  # m: a shorter fence, or one of steel, that comes no nearer than that to a house, a wall, a hedge or another fence is left out (INNER)
 GARDEN = 15  # m from a villa in the inner city: its fence may be one of pickets, and so may those of allotments; every other one is an iron railing
+BY_RAILS = 6  # m from the middle of a track beyond the map: a fence that near is one of steel (CLEARED)
 PLOT = 25  # m from a villa: further off a fence is one of steel along a track or a sports ground, not one of a garden
 
 
@@ -296,13 +300,17 @@ def district(raw, out, name, land, houses, survey, next_door):
         lines = cut(lines, land & gardens if kind == "fence" and setting in (VILLAS, CLEARED) else land, True)
         if kind == "fence":
             lines = cut(lines, shapely.union_all([shapely.Polygon(np.reshape(o, (-1, 2))) for o in OWN_FENCES]), False)
-        lines = once(cut([g.simplify(0.2) for g in lines], walls_of_houses | LEFT_OUT, False), 0.8)
+        lines = once(cut([g.simplify(0.2) for g in lines], walls_of_houses | LEFT_OUT, False), APART.get(name, 0.8))
         if kind == "fence" and setting in (VILLAS, CLEARED):  # on top of a wall it would stand in the middle of the stones
             lines = cut(lines, shapely.union_all(data["wall"]).buffer(0.5), False)
         data[kind] = cut(lines, elsewhere[kind], False)
         if setting == INNER:
             data[kind] = cut(data[kind], (land - near_homes) | others[kind == "fence"], False)
     data["steel"], data["railing"], data["blocks"] = [], [], []
+    if setting == CLEARED:  # along the tracks of the Saltholmen line, which roads.json doesn't have, no garden's pickets
+        beyond = json.loads((out / "beyond-rails.json").read_text())["tracks"]
+        rails = shapely.union_all([g.buffer(BY_RAILS) for t in beyond if (g := shapely.LineString(np.reshape(t["p"], (-1, 2)) / 10)).dwithin(land, BY_RAILS)])
+        data["steel"], data["fence"] = cut(data["fence"], rails, True), cut(data["fence"], rails, False)
     if setting == ALL:
         homes = shapely.union_all([gardens, *(g.buffer(PLOT) for c, g in near if c in (None, "residential") and g.area < SMALL)])
         data["steel"] = [g for g in data["fence"] if g.disjoint(homes)]
