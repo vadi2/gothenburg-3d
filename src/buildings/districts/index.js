@@ -15,6 +15,7 @@ import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
 import * as bifrostSouth from './bifrost-south.js';
 import * as solangen from './solangen.js';
+import * as aby from './aby.js';
 import * as brackeVillas from './bracke-villas.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bramaregardenBlocks from './bramaregarden-blocks.js';
@@ -429,6 +430,7 @@ const DISTRICTS = [
   bifrost,
   bifrostSouth,
   solangen,
+  aby,
   gruvgatan,
   hogsbohojd,
   torpaHospital,

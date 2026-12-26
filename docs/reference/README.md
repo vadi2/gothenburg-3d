@@ -107,6 +107,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [bifrost.md](bifrost.md) | Bifrost in Mölndal, beyond the southern edge: the yellow slabs of 1968 to 1971, the school, the home for the old: what is read off and what is a guess (T62) |
 | [bifrost-south.md](bifrost-south.md) | The south of Bifrost, the red brick blocks by Jungfruplatsen and Lindhaga in Mölndal: what the national register and the map say, and what is a guess (T53) |
 | [solangen.md](solangen.md) | Solängen in Mölndal: the kinds of villas and hedges on the photos of a thesis, and what is a guess (T53) |
+| [aby.md](aby.md) | Åby in Mölndal: what is known of Stallbacken, Pedagogen Park, the villas and the offices, and what is a guess (T53) |
 | [rya.md](rya.md) | Rya beyond the western edge: the oil harbour with its tanks, pipes and halls, the villas by the bridge, the power station, the heating plant, the sewage works, the tank farm and the refinery: surveyed, roofs off the photo of 2025, walls round the harbour basin and of the power station and heating plant off two photos, the others, also of the sewage works and the tank farm, a guess (T61) |
 | [molndal-mapped.md](molndal-mapped.md) | Mölndal from x 4000, z 5400 on, where neither survey nor free photo reaches: what the map says, and how the rest is made up (T64) |
 | [stensjon-south.md](stensjon-south.md) | South of Stensjön in Mölndal, beyond the height grid: villas of the forties, the villas and terraces of about 1980, Kvarnbyvallen: what is known and what is a guess (T55) |
