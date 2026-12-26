@@ -25,6 +25,7 @@ FAR = 1.6                # m from the middle of the side for bikes, as the game 
 MOST = 0.5               # of the places along a path that must have such edges
 STEADY_WIDTH = 0.4       # m by which half of them may differ from the usual width
 REACH = 7                # m to either side in which edges are looked for
+NEXT = 0.4               # m that the middle of the lane may move from one place to the next
 LEAST = 0.2              # m: a path that is off by less than this everywhere, and as wide, stays
 # By their ends, dm, as the city's aerial photo of 2025 shows them. The two edges are those of the whole path:
 WHOLE = {
@@ -50,6 +51,18 @@ def lane(edges, tree, place, middle, both=False):
     met = sorted((ray.project(q) - REACH, edges[i][1]) for i in tree.query(ray, predicate="intersects") for q in parts(edges[i][0].intersection(ray)))
     pairs = [(a, b) for (a, own), (b, too) in zip(met, met[1:]) if (own and too if both else own or too) and RIDE[0] <= b - a <= RIDE[1] and abs((a + b) / 2 - middle) <= FAR]
     return min(pairs, key=lambda q: abs((q[0] + q[1]) / 2 - middle), default=None)
+
+
+def carry_on(found, kerbed):
+    """Where one of the two edges ends and the kerb takes its place, the lane goes on beside the last one found. kerbed(i, middle): as lane(), with a kerb."""
+    for order in range(len(found)), range(len(found) - 1, -1, -1):
+        last = None
+        for i in order:
+            if last and not found[i]:
+                next_ = kerbed(i, sum(last) / 2)
+                if next_ and abs(sum(next_) - sum(last)) / 2 <= NEXT:
+                    found[i] = next_
+            last = found[i] or last
 
 
 def parts(shape):
@@ -79,6 +92,9 @@ def fix(segs, kerbs, buildings, slid=None):
                 break
         else:
             continue
+        if both:
+            carry_on(found, lambda i, middle: lane(edges, tree, rows[i], middle))
+            known = [b - a for a, b in filter(None, found)]
         ride = statistics.median(known)
         if statistics.median(abs(v - ride) for v in known) > STEADY_WIDTH:
             continue
