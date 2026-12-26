@@ -36,6 +36,7 @@ import { GAMLESTADEN_LINES, GAMLESTADEN_RINGS } from '../yards/gamlestaden-north
 
 const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
 const SIDE = 5;                  // m: no triangle has a longer side, so that they follow the ground
+const RIBBON = 0.16;             // m above the ground: a street of outskirts.js
 const PARKED = 0.08;             // m: what parked.js adds to the height of every car
 const SUNK = 0.5;                // m: how deep the blocks go into the ground, which slopes
 const STEP = 0.5;                // m: what a bike does not get over
@@ -104,13 +105,18 @@ export default {
       const listed = jobs.length;
       for (const row of far('ROWS')) jobs.push([ground, row, on]);
       far('DECKS').forEach(cover);
+      const lined = jobs.length; // after these no lines are painted
+      for (const [x0, z0, x1, z1, n, full] of far('KERBS')) {
+        if (ctx.nearestRoad(x0, z0, 9, (s) => s.width >= 4.5)) continue; // a real street has come: parked.js puts the cars there
+        jobs.push([ground, [x0, z0, x1, z1, n, (Math.atan2(z0 - z1, x1 - x0) * 180) / Math.PI, full], () => true]);
+      }
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
-        const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel
+        const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), street = i >= lined, floor = (street ? RIBBON : loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel
         const before = cars.length;
         const a = (turn * Math.PI) / 180, ax = Math.cos(a), az = -Math.sin(a), along = Math.hypot(x1 - x0, z1 - z0) / (n - 1), px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * az - pz * ax);
         const kerb = wide < 1, [lx, lz, reach] = kerb ? [-az, ax, 2.2] : [ax, az, 5]; // one behind the other along a street: the lines run across
         const bays = Array.from({ length: n }, (_, k) => ({ x: x0 + px * k, z: z0 + pz * k, ax, az, long: 5, wide: kerb ? reach : Math.min(wide, along), painted: true }));
-        for (let k = 0; k <= n && !loose; k++) { // one line between two bays, not one of each
+        for (let k = 0; k <= n && !loose && !street; k++) { // one line between two bays, not one of each
           const x = x0 + px * (k - 0.5), z = z0 + pz * (k - 0.5);
           const at = (along) => there.groundAt(x + lx * along, z + lz * along), even = Math.abs(at(0) - (at(-2.5) + at(2.5)) / 2) < FLAT, pieces = even ? 1 : PIECES; // parked.js draws a limited number at a time
           for (let j = 0; j < pieces; j++) {
