@@ -1,0 +1,16 @@
+{
+ "about": "The houses along Boråsvägen, east of Helenedal as far as z 4000 (T67)",
+ "year": 2021,
+ "unsurveyed": 1,
+ "streets": 1,
+ "boxes": [
+  [ 5800, 3800, 6364, 4000
+  ]
+ ],
+ "seen": [
+  [ 5824.7, 3926.7, "detached", "", 4.2
+  ],
+  [ 5841.5, 3930.2, "industrial", "", 3.4
+  ]
+ ]
+}
