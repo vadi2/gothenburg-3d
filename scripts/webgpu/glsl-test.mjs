@@ -1,5 +1,6 @@
 // Are the translated shaders right? Sends jobs to the running workbench (workbench.mjs): each small program of glsl-cases.js is drawn with WebGL2 and, through
-// to-wgsl.js, with WebGPU, and the pixels are compared. With --city, the city's own programs, each on a real mesh of the scene (glsl-city.js).
+// to-wgsl.js, with WebGPU, and the pixels are compared. With --city, the city's own programs, each on a real mesh of the scene (glsl-city.js). To find where
+// two pictures part, --patch 'old=>new' changes the fragment shader of both, e.g. to write a value in between into a picture.
 //   node scripts/webgpu/glsl-test.mjs [--only words] [--city] [--from n] [--to n] [--port 7400] [--out folder]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -23,7 +24,7 @@ let from = +(arg.from ?? 0), ran = 0, total = 0;
 const to = +(arg.to ?? 1e9), failures = [], rows = [];
 while (from !== null) {
   const call = arg.city
-    ? `const m = await load('../../scripts/webgpu/glsl-city.js'); return m.runCity(game, ${from}, ${to}, ${JSON.stringify(arg.only ?? '')}, picture);`
+    ? `const m = await load('../../scripts/webgpu/glsl-city.js'); return m.runCity(game, ${from}, ${to}, ${JSON.stringify(arg.only ?? '')}, picture, ${JSON.stringify(arg.patch ?? '')});`
     : `const m = await load('../../scripts/webgpu/glsl-run.js'); return m.runCases(${from}, ${to}, ${JSON.stringify(arg.only ?? '')}, 40000);`;
   const r = await job(call);
   ran += r.ran; total = r.total; failures.push(...r.failures); rows.push(...r.rows ?? []);
