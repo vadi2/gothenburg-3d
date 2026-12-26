@@ -1,6 +1,7 @@
 // Landala north of the hill, house by house: the town of 1967 to 1977 that replaced the workers' quarter, and what was left standing of the older one.
 // From photos and the city's aerial picture of 2025, see docs/reference/landala.md, which also says what is a guess.
 import { LAMELLA, LANDSHOVDING, MODERN, STONE } from '../styles.js';
+import { slopeRow } from './norra-guldheden.js';
 import { settleHouses } from './settle.js';
 
 // The yards of the two closed blocks north and east of Landalagatan and of the ring at Kapellgången: tiles lie only towards the street, see `sheetBy`.
@@ -36,7 +37,8 @@ const swan = (sheet, felt) => ({ ...hovding, tiles: 1, walls: ['#62352c', '#5d31
 
 export const LOOKS = {
   ltSlab: { ...slab, walls: ['#7f5a49', '#795544'] },
-  ltSlabGrey: { ...slab, walls: ['#806557'], felt: '#8b8a86' },
+  // The northern one of three houses down the slope by Oscar Hanssons trappor: two stacks of balconies in the west, one broad dormer to the street. The windows between the stacks are a guess.
+  ltSlopeRow: slopeRow([[0.14, 0.33], [0.6, 0.79]], [[0.04, 0.1], [0.43, 0.5], [0.86, 0.93]], [0.55], { at: [0.49], wide: 3 }, [-0.89, -0.46]),
   ltDark: dark,
   // Two rows of solar cells up both slopes, almost from end to end.
   ltDarkSolar: { ...dark, felt: '#c48a6a', cells: [[[-22.4, 1505], [-19.6, 1572], [-16.5, 1571.9], [-19.3, 1505]], [[-9.9, 1571.5], [-12.7, 1504.5], [-15.8, 1504.6], [-13, 1571.6]]].map((at) => ({ at, rows: 2, cols: 24, fill: [0.96, 0.96] })) },
@@ -80,7 +82,7 @@ export const LOOKS = {
 
 const HOUSES = [
   [228, 1802, 'ltSlab', 178, 1], [257, 1783, 'ltSlab'], [85, 1599, 'ltSlab'], [118.5, 1577.5, 'ltSlab'], [123.9, 1673.8, 'ltSlab'], [173.4, 1667.5, 'ltSlab'],
-  [202.3, 1634.9, 'ltSlab'], [243.9, 1699.3, 'ltSlab'], [175.2, 1736.3, 'ltSlab'], [285.6, 1762.8, 'ltSlab'], [155.1, 1564, 'ltSlab'], [169.6, 1785.5, 'ltSlabGrey'],
+  [202.3, 1634.9, 'ltSlab'], [243.9, 1699.3, 'ltSlab'], [175.2, 1736.3, 'ltSlab'], [285.6, 1762.8, 'ltSlab'], [155.1, 1564, 'ltSlab'], [169.6, 1785.5, 'ltSlopeRow'],
   [-35.5, 1620.8, 'ltDark'], [-63.4, 1542.8, 'ltDark'], [-16.2, 1538.2, 'ltDarkSolar'], [-40.8, 1465.3, 'ltDark'], [-21, 1465, 'ltDark'], [-63, 1466, 'ltDark'], [30.4, 1539.5, 'ltDark'],
   [102.5, 1362.4, 'ltBrick'], [151.7, 1334.3, 'ltBrick'], [164.8, 1382.7, 'ltBrick'], [198.7, 1452.5, 'ltBrickSolar'], [180.2, 1480.8, 'ltBrick'],
   [298.2, 1706.8, 'ltGalleryWest'], [333.9, 1683.7, 'ltGalleryEast'], [328.8, 1610.2, 'ltGalleryRound'],
