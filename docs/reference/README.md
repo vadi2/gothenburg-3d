@@ -162,7 +162,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
 | [rosenlund-canal.md](rosenlund-canal.md) | Feskekörka is brick; the canal has a floating restaurant, steps, boats and rows of parked cars; Draken is a slab, twice as deep as in the game |
 | [hisingen-compared.md](hisingen-compared.md) | Lindholmen's dock in blue-green glass, a shipyard hall painted in all colours, a tin sauna on legs, a brick market hall, World of Volvo |
-| [lundby-works.md](lundby-works.md) | The factory ground at Lundby: a wide brick shaft beside a low eight-sided house; two protected works of 1915 and 1918 still to build |
+| [lundby-works.md](lundby-works.md) | The factory ground at Lundby: a wide brick shaft beside a low eight-sided house; the ball-bearing works of about 1915; the works of 1918 with its tower, shaft and office wing |
+| [vasakyrkan.md](vasakyrkan.md) | The granite church of 1909: heights, tower from bottom to top, north side, roofs |
 | [parks-and-liseberg.md](parks-and-liseberg.md) | The pond in Slottsskogen is a dark mirror beside an apricot house; paths without edges; the Botanical garden's beds; Liseberg's gate, round hall and harbour close up; a crooked tower in Lundby |
 | [slottsskogen-parts.md](slottsskogen-parts.md) | Slottsskogen's hills, zoo and west: woods of oak and maple where the game has birches, pines that are limes, a lone poplar, an orchard with single seats on posts, a brook between edges of rusty steel, an old ski jump |
 | [playgrounds-and-small-places.md](playgrounds-and-small-places.md) | Plikta's blue plank whale; the paddling pool Plaskis; the seminary and its cherries; Röhsska's brick; a yard among landshövdingehus |
