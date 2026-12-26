@@ -44,6 +44,7 @@ python3 -I pipeline/extend_water.py data-raw public/data     # the river beyond 
 python3 -I pipeline/yard_piers.py public/data                 # the two piers under the shipyard cranes
 python3 -I pipeline/pier_square.py public/data                # the paved ground of Stenpiren
 python3 -I pipeline/paddling_pool.py public/data              # the paddling pool Plaskis
+python3 -I pipeline/basins.py public/data                     # the five basins by Skatås and a pond east of Rosendal, and level ground under them
 python3 -I pipeline/skar_pools.py public/data                 # three garden pools in Skår that the map lacks
 python3 -I pipeline/skar_playground.py public/data            # the outline of a playground in Skår
 python3 -I pipeline/cemetery_hedges.py data-raw public/data # the clipped hedges of the cemeteries and parks, from the city's survey
@@ -105,6 +106,7 @@ python3 -I pipeline/crowns.py data-raw public/data           # evergreens and wo
 python3 -I pipeline/beyond_edge_green.py data-raw public/data # lawns, pitches, allotments, woods and trees just beyond the edge of the map; after crowns.py
 python3 -I pipeline/pitches.py data-raw public/data          # sports pitches: the game, the surface and how they lie
 python3 -I pipeline/golf_bunkers.py data-raw public/data     # the golf course's bunkers where the aerial photo shows their sand
+python3 -I pipeline/golf_grounds.py public/data              # its greens, fairways and tees, mown round those bunkers (after pitches.py)
 python3 -I pipeline/grave_quarters.py data-raw public/data # which quarters of the cemeteries have framed graves, and gravel instead of lawn, from the aerial photo
 python3 -I pipeline/gardens.py public/data                   # the southern end of Heden, the yard of Öster om Heden, the square and beds round the mirror pool
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
@@ -123,11 +125,15 @@ python3 -I pipeline/tram_banks.py public/data              # grass along the tra
 node pipeline/estate_lawns.mjs public/data                  # lawn between the post-war blocks of the suburbs
 python3 -I pipeline/garden_ground.py data-raw public/data   # lawn in place of paving in Kålltorp's yards and gardens
 python3 -I pipeline/johanneberg_ground.py public/data        # three places in Landala and Johanneberg it cannot see: two building sites that are none, a court
+python3 -I pipeline/small_parks.py data-raw public/data       # the entrance park of Slottsskogsvallen, Fjärdingsparken, two woods, a gravel pitch and a nursery; after all else that changes lawns, paths, trees, hedges
+python3 -I pipeline/park_walls.py data-raw public/data       # the walls in parks; after cemetery_walls.py, small_parks.py, stigberg_square.py, plot_edges.py and park_fences.py
 python3 -I pipeline/entrances.py data-raw                    # doors that OpenStreetMap has mapped, for the districts in src/buildings/districts/entrances-mapped.js
 python3 -I pipeline/yards_east.py public/data               # gardens and school yards in Överås and Kärralund; after build_terrain.py and car_park_ground.py
 python3 -I pipeline/gravel_tone.py data-raw public/data      # which gravel yards are grey, from the city's aerial photo of 2025; after every script that lays gravel
+python3 -I pipeline/wood_edges.py data-raw public/data       # trees no map has at the edges of woods, where heights from space and the photo agree; last of all that changes trees, lawns, houses or streets
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 python3 -I pipeline/far_streets.py data-raw public/data      # only the lines of the small streets there, without making the rest again
+python3 -I pipeline/outer_woods.py data-raw public/data      # which of those woods are pine and spruce and which oak and birch, from the city's aerial photo; after build_outskirts.py
 ```
 The game loads small binary copies (`public/data/*.bin`); `npm run build` and `npm run dev` make those of the map layers when they start, with `pipeline/pack.py`.
 

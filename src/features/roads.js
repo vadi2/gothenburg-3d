@@ -8,7 +8,7 @@ import { ROAD_WIDTH, isHighway, isRamp, roadWidth } from '../core/road-width.js'
 import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
 import { carriagewayRed, settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
-import { EDGING, gardenPath, inGarden, seminaryPath } from '../core/garden.js';
+import { EDGING, gardenPath, inGarden, openWalk, seminaryPath } from '../core/garden.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { outsideTunnel } from '../core/tram-tunnels.js';
 import { carParks } from '../traffic/car-park-ground.js';
@@ -71,7 +71,7 @@ export default {
               if (run.on?.r === STONE_RED.pier || inYard(run)) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else if (s.sc === 'sidewalk' && onWalk((run.xz[0] + run.xz[2]) / 2, (run.xz[1] + run.xz[3]) / 2)) continue; // a street for walking is of one stone from wall to wall
-              else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s, climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6) paths.push(bed(p)); });
+              else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s, climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6 && !openWalk(s)) paths.push(bed(p)); });
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
@@ -243,6 +243,7 @@ function laid(xz, squares, color, red = color.r) {
 function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onStone = null) { // onStone(x, z): for a drive, where no soil lies beside it
   if (s && kind === null && gardenPath(s)) { kind = 4; line = curved(line); }
   if (s && kind === null && seminaryPath(s)) { kind = 6; line = curved(line); }
+  if (s && kind === null && openWalk(s)) kind = 6;
   const smooth = kind === 2 ? line : rounded(line), { xz, lifts } = (rise && rise.shape(smooth, width)) || { xz: smooth }, n = xz.length / 2 - 1, m = 2 * (n >> 1), colors = [];
   if (s?.s > 1) kind ??= s.s === 2 ? 1 : 0;
   kind ??= pavedAt(ctx, (xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : s && (s.s === 1 || s.c === 'footway') ? 3 : 0;
