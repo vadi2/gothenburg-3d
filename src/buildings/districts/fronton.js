@@ -4,6 +4,7 @@
 //   gable: [[share of half the width, metres], …] from the edge up to the top, deep: how far the roof behind it goes back, wall: a colour of its own, edge: that of the board along its edge,
 //   pilasters: { at: [bay, …] counted from the edge, foot: metres above the ground floor's floor, wide, col }, sheet: colour of its roof, or tiles: the same for one of tiles,
 //   lights: windows in the gable, [metres from the middle, foot above its foot, width, height], or half-round ones, [metres from the middle, foot, radius],
+//   low: 1 for a LANDSHOVDING house under 10 m, or the shader takes the foot of the gable for its ground floor of brick,
 //   lantern: { sides, r, h, back, col, cap }, its corner posts `h` high, `back` metres behind the front.
 import { BAY, baysOf, MODERN, PLAIN, ROOF_METAL, ROOF_TILE, F_RAISED } from '../styles.js';
 import { drum, lid, wallNear } from '../roofs.js';
@@ -16,7 +17,7 @@ export function fronton(t, o, { ring, base, eaves, floors, style, flags, seed, w
   const grid = baysOf(first.L, BAY[style]), bw = first.L / grid; // the shader's windows
   const from = Math.max(0, Math.min(grid - o.bays, Math.round(first.s / bw - o.bays / 2))), w = o.bays * bw, h = w / 2, mid = from * bw + h;
   const { ux, uy, L } = first, mx = first.mx + ux * (mid - first.s), my = first.my + uy * (mid - first.s), nx = uy, ny = -ux;
-  const up = o.storey ? eaves / floors : 0, rows = floors + (o.storey ? 1 : 0), H = eaves + up, deep = o.deep ?? 5, gable = o.gable, tip = gable.at(-1)[1];
+  const up = o.storey ? eaves / floors : 0, rows = floors + (o.storey ? 1 : 0), H = eaves + up, far = H + (o.low ? 8 : 20), deep = o.deep ?? 5, gable = o.gable, tip = gable.at(-1)[1];
   const v = (u, d, y, a = 1, b = 1, c = 2, e = 9) => t.vert(mx + ux * u + nx * d, base + y, -(my + uy * u + ny * d), a, b, c, e);
   const face = (a, y, c) => t.setNormal(ux * a + nx * c, y, -(uy * a + ny * c));
   const plain = (col) => { t.setColor(col); t.setFac(PLAIN, seed, 1, F_RAISED); };
@@ -28,13 +29,13 @@ export function fronton(t, o, { ring, base, eaves, floors, style, flags, seed, w
   }
   t.setFac(style | (15 << 4), seed, rows, flags | F_RAISED);
   if (up) { // boards over the edge of the main roof, which would run across the front; for eaves up to 0.12 m wide
-    const y0 = eaves - 0.3, y1 = eaves + 0.2, d = PROUD - 0.01, wide = (u, o, y) => v(u, o, y, u + h, y, w, H + 20);
+    const y0 = eaves - 0.3, y1 = eaves + 0.2, d = PROUD - 0.01, wide = (u, o, y) => v(u, o, y, u + h, y, w, far);
     face(0, 0, 1); wide(-h, d, y0); wide(h, d, y0); wide(h, d, y1); wide(-h, d, y1); t.quad();
     face(0, 1, 0); wide(-h, d, y1); wide(h, d, y1); wide(h, 0, y1); wide(-h, 0, y1); t.quad();
   }
   if (up) for (const e of [-1, 1]) { // its cheeks
     face(e, 0, 0); const [a, b] = e < 0 ? [-deep, OUT] : [OUT, -deep];
-    v(e * h, a, eaves, 0, eaves, deep, H + 20); v(e * h, b, eaves, deep, eaves, deep, H + 20); v(e * h, b, H + SHEET, deep, H + SHEET, deep, H + 20); v(e * h, a, H + SHEET, 0, H + SHEET, deep, H + 20); t.quad();
+    v(e * h, a, eaves, 0, eaves, deep, far); v(e * h, b, eaves, deep, eaves, deep, far); v(e * h, b, H + SHEET, deep, H + SHEET, deep, far); v(e * h, a, H + SHEET, 0, H + SHEET, deep, far); t.quad();
   }
   // The gable in strips from one side to the other, seen from the front and, above the roof behind it, from the back.
   const edge = [...gable.map(([x, y]) => [-x * h, H + y]), ...gable.slice().reverse().map(([x, y]) => [x * h, H + y])];
@@ -43,7 +44,7 @@ export function fronton(t, o, { ring, base, eaves, floors, style, flags, seed, w
     for (let i = 0; i + 1 < edge.length; i++) {
       const [a, b] = e > 0 ? [edge[i], edge[i + 1]] : [edge[i + 1], edge[i]];
       if (Math.abs(a[0] - b[0]) < 0.01) continue;
-      for (const [x, y] of [[a[0], y0], [b[0], y0], [b[0], b[1] + under], [a[0], a[1] + under]]) v(x, d, y, x + h, y, w, H + 20);
+      for (const [x, y] of [[a[0], y0], [b[0], y0], [b[0], b[1] + under], [a[0], a[1] + under]]) v(x, d, y, x + h, y, w, far);
       t.quad();
     }
   }
