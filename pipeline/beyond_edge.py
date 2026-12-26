@@ -48,6 +48,8 @@ STRIPS = {
     "tuveworks": ((-1335, 2642, -1000, 3004), {"WEST": 145400, "EAST": 147100, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401900}),
     # both sides of Tuvevägen farther north: villas on the hill in the west, works along the road and in the east (T73)
     "tuvevagen": ((-2000, 3004, -1000, 3450), {"WEST": 144700, "EAST": 147100, "SOUTH": 6401200, "MIDDLE": 6401700, "NORTH": 6402400}),
+    # the villas on the hill in Tuve, west of that (T73)
+    "tuvevillas": ((-3250, 3200, -2000, 3450), {"WEST": 144000, "EAST": 145900, "SOUTH": 6401400, "MIDDLE": 6401700, "NORTH": 6402400}),
 }
 AROUND = 90       # m: the biggest house reaches so far out of this
 LEAST = 12        # m2: smaller ones are left out
