@@ -10,3 +10,5 @@ x -6592 to -5880, z -3090 to 0. Read off the city's aerial photo of 2025 and its
 - **Yards:** containers, trailers, pallets and cars stand where they stood on the day of the photo; pipes and bridges for car bodies run from hall to hall, 5 to 6 m up (a guess).
 - **Not there:** the fans and pipes on the roofs, the wells of light in the long hall, the battery works being built at (-6050, -290), whose survey is still to come.
 - **Lists:** `pipeline/far/car-works.json`, `src/buildings/districts/car-works.js`, `src/yards/far/car-works.js`.
+- **Higher than measured:** the southern hall (9.5 m, by the survey 8), the hall at (-6191, -2531) with its strips (1 m) and the offices at (-6117, -2431) (9.6 m for 7.7), and the deck at (-6546, -1766) (4 m for 3.1): the game's ground still has the hill there that the houses were cut into, and it came through their roofs.
+- **`floor` of a deck** in `src/yards/far/car-works.js`: where its walls begin on the slope, or the cars stand inside the house. If the ground there changes, so does this.
