@@ -10,7 +10,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, flatToXZ, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { streetIndex, along, bareSide, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
-import { streetY, thingY } from '../core/street-height.js';
+import { streetY, thingY, underStreet } from '../core/street-height.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
@@ -716,7 +716,7 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
   const rise = (x, z) => riseOn(ctx, p, x, z);
   const offAt = (t) => o0 + ((to - o0) * t) / p.len;
   const stop = (t) => { const off = offAt(t); return streets.unpainted(p, p.ax + p.ux * t + rx * off, p.az + p.uz * t + rz * off, gap === 0); };
-  const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, streetY(ctx, px, pz) + y + (p.kind === CYCLE ? rise(px, pz) : 0), pz]; };
+  const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, underStreet(ctx, px, pz, y) + y + (p.kind === CYCLE ? rise(px, pz) : 0), pz]; };
   for (let k = Math.floor(p.from / step); k * step < p.from + p.len; k++) {
     const from = Math.max(0, k * step - p.from), end = Math.min(p.len, k * step + dash - p.from), tm = (from + end) / 2;
     if (end - from < (gap ? (p.newLanes && from === 0) || (p.lastLanes && end === p.len) ? 1 : 0.3 : 0.01)) continue; // no stub of a dash where the lanes change
@@ -743,7 +743,7 @@ function stopLines(ctx, streets, { x, z, p }, wear, flat) {
   const from = p.ow ? 0.25 - p.hw : 0.15, to = p.hw - 0.25;
   for (const dir of p.ow ? [p.ow === 1 ? 1 : -1] : [1, -1]) {
     const ux = p.ux * dir, uz = p.uz * dir;
-    const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, streetY(ctx, px, pz) + ROAD_Y + LIFT, pz]; };
+    const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, underStreet(ctx, px, pz, ROAD_Y + LIFT) + ROAD_Y + LIFT, pz]; };
     // Only for traffic coming towards the junction: the street must run straight on for a bit before the line.
     const straight = [3, 7, 11].every((b) => {
       const [qx, , qz] = pt((from + to) / 2, b), o = streets.covering(qx, qz, M_MAJOR);
