@@ -6,6 +6,8 @@ Sources, both by Göteborgs Stad, CC0: kerbs, fences, walls and hedges of its ba
 Kerbs, fences and the walls of the houses divide the ground into faces. The photo says of each whether it is paved: grey, not green or brown. Out of a paved one come the lawns that no kerb divides from it, spots of LAWN m2 or more.
 One under GARDEN m2 between a house and its shed is a garden: slabs if it is grey and under COURT m2, else left as it is. A garage beside a villa gets a drive to the street. The rows of cars in src/yards/far/PLACE.js get asphalt whatever the photo says: run it again when they change.
 pipeline/far_ground/PLACE.json: `within`, the outline of what is wanted, x east and z south in m; `without`, outlines of woods and the like, whose bare floor is as grey as gravel; `lawn`, `asphalt`, `sand`, `slabs`: spots, [x, z], whose whole face is that, where an eye saw better, or outlines, [[x, z], ...].
+`closed`: outlines of quarters where house and sheds close round small gardens. The gaps between such blocks are lanes, whatever the photo says, for they lie in shadow; every home has a terrace of boards or slabs before
+it, a guess, and lawn beyond; what the survey calls a fence there is one of red boards, BLOCKS in PLACE-ground.js.
 T69's far_paving.py paves other places from the same sources, into public/data/far-paving.json: one of the two for a place, never both.
 Streets come along, for no kerb ends a street where a lane begins: where roads.json gets them, they lie on top.
 """
@@ -33,15 +35,20 @@ LAWN, GARDEN, COURT, PATIO = 25, 1500, 140, 6  # m2: the smallest lawn; the larg
 DEEP, TERRACE = (4.5, 11), 3.5  # m: how far the shed of a pair of houses stands from it, across the garden; what is paved of that before the house
 BAY = 5.8, 3  # m: a parked car and a little asphalt round it
 COLOURS = {"slabs": "#a8a298", "sand": "#b9a283"}
+LANE = 3  # m: gaps between closed blocks up to twice that wide are lanes
+COURTYARD = 12  # m round garages: there the photo says what is paved
+HOME = 8.8  # m of a long house that one home has; a pair of houses has two homes, one with a yard of its own one
+FLOORS = ("#8a6e52", "#77746f", "#96918a", "#6f5b48")  # what terraces are made of: boards, dark slabs, pale ones, old boards
+FENCE = {"long": 3.0, "thick": 0.1, "tall": 1.6, "colour": "#8a4334"}  # m, one piece of it
 KINDS = ("lawn", "asphalt", "sand", "slabs")
 
 
-def lines_of(raw, land):
+def lines_of(raw, land, layers=LAYERS):
     """Kerbs, fences, walls and hedges in and round `land`, x east and z south in m."""
     corners = [TO_CITY.transform(ORIGIN[0] + x / M_LON, ORIGIN[1] - z / M_LAT) for x in land.bounds[::2] for z in land.bounds[1::2]]
     box = [*map(min, zip(*corners)), *map(max, zip(*corners))]
     out = []
-    for layer, kinds in LAYERS.items():
+    for layer, kinds in layers.items():
         folder = raw / "city"
         if not all((folder / f"{layer}.{e}").exists() for e in ("shx", "dbf", "shp")):
             with zipfile.ZipFile(Remote(f"{SITE}/downloads/baskarta/baskarta_shp_v2.zip")) as z:
@@ -137,6 +144,57 @@ def drive(garage, street):
     return shapely.LineString([m - way * 0.2, m + way * far]).buffer(1.5, cap_style="flat")
 
 
+def block(h, kind, sheds, homes):
+    """The ground of one house, with its garden up to its sheds."""
+    if kind == "detached":
+        return shapely.union_all([h, *(s for s in sheds if s.distance(h) < 4 and min(homes, key=s.distance) is h)]).convex_hull
+    a, b = long_side(h)
+    way, mid = (b - a) / math.dist(a, b), np.array(h.minimum_rotated_rectangle.centroid.coords[0])
+    sides = {True: [], False: []}
+    for s in sheds:
+        if DEEP[0] < s.distance(h) < DEEP[1]:
+            at = np.array(s.minimum_rotated_rectangle.exterior.coords) - mid
+            along, across = at @ way, at @ [-way[1], way[0]]
+            if abs(along.mean()) < math.dist(a, b) / 2 and np.ptp(across) < 1.5 * np.ptp(along):  # else a neighbour's, which stands the other way or beyond the end
+                sides[bool(across.mean() > 0)].append(s)
+    return shapely.union_all([h, *max(sides.values(), key=lambda ss: sum(s.area for s in ss))]).convex_hull
+
+
+def long_side(h):
+    c = np.array(h.minimum_rotated_rectangle.exterior.coords)
+    return max(((c[i], c[i + 1]) for i in (0, 1)), key=lambda s: math.dist(*s))
+
+
+def terraces(h, kind, garden):
+    """(colour, ground) before every home of a house: how wide and deep each is, and of what, is a guess, always the same one."""
+    a, b = long_side(h)
+    long = math.dist(a, b)
+    homes = {"house": 2, "detached": 1}.get(kind, max(1, round(long / HOME)))
+    way, out = (b - a) / long, []
+    across = np.array([-way[1], way[0]]) * 40
+    for i in range(homes):
+        luck = math.modf(abs(math.sin(a[0] * 12.9 + a[1] * 78.2 + i * 37.7)) * 4375.5)[0]
+        lo, hi = a + way * long * (i + 0.04) / homes, a + way * long * (i + 0.55 + 0.41 * (luck * 7 % 1)) / homes
+        strip = shapely.Polygon([lo - across, hi - across, hi + across, lo + across])
+        out.append((FLOORS[int(luck * len(FLOORS))], garden & strip & h.buffer(2.2 + 1.6 * (luck * 3 % 1), join_style=2)))
+    return out
+
+
+def boards(lines, built):
+    """What the survey calls fences, as BLOCKS of far-yards-plan.js: none along a wall."""
+    out = []
+    for g in lines:
+        for p in shapely.get_parts(shapely.line_merge(g - built.buffer(0.35))):
+            for (x0, z0), (x1, z1) in zip(p.coords, p.coords[1:]):
+                long = math.dist((x0, z0), (x1, z1))
+                if long < 0.7:
+                    continue
+                n = math.ceil(long / FENCE["long"])
+                turn = round(math.degrees(math.atan2(z0 - z1, x1 - x0)))
+                out += [[round(x0 + (x1 - x0) * (i + 0.5) / n, 1), round(z0 + (z1 - z0) * (i + 0.5) / n, 1), round(long / n + 0.05, 2), FENCE["thick"], FENCE["tall"], turn, FENCE["colour"]] for i in range(n)]
+    return out
+
+
 def bays(place):
     """The ground under the rows of cars in src/yards/far/PLACE.js: ROWS there, a row a line."""
     path, out = YARDS / f"{place}.js", []
@@ -160,7 +218,7 @@ def bays(place):
 
 def main(raw, data, place):
     said = json.loads((HERE / "far_ground" / f"{place}.json").read_text())
-    if unknown := said.keys() - {"within", "without", *KINDS}:
+    if unknown := said.keys() - {"within", "without", "closed", *KINDS}:
         raise SystemExit(f"{place}.json: nobody reads {', '.join(sorted(unknown))}")
     outlines = lambda kind: [shapely.Polygon(p) for p in said.get(kind, []) if isinstance(p[0], list)]
     within = shapely.Polygon(said["within"])
@@ -204,15 +262,29 @@ def main(raw, data, place):
     out["asphalt"] += [drive(h, street).difference(built) for h, c in zip(houses, kinds) if c == "annexe" and h.area > 18 and h.intersects(villas)]
     sand = shapely.union_all(out["sand"])
     asphalt = shapely.union_all(out["asphalt"]).buffer(0.05) - sand - green
-    pairs = [(h, shapely.union_all([h, *(s for s, k in zip(houses, kinds) if k == "annexe" and DEEP[0] < s.distance(h) < DEEP[1])]).convex_hull) for h, c in zip(houses, kinds) if c == "house"]
+    closed, floors, fences = shapely.union_all(outlines("closed")), [], []
+    pairs = [(h, shapely.union_all([h, *(s for s, k in zip(houses, kinds) if k == "annexe" and DEEP[0] < s.distance(h) < DEEP[1])]).convex_hull) for h, c in zip(houses, kinds) if c == "house" and not closed.contains(h.centroid)]
     gardens = shapely.union_all([hull - built for h, hull in pairs])
     slabs = (shapely.union_all(out["slabs"]) | shapely.union_all([asphalt & hull & h.buffer(TERRACE) for h, hull in pairs])) - sand - green
-    asphalt = asphalt - gardens - slabs | shapely.union_all(bays(place)) - built
+    if not closed.is_empty:
+        annexes = [s for s, k in zip(houses, kinds) if k == "annexe"]
+        homes = [h for h, c in zip(houses, kinds) if c in ("house", "detached", "terrace") and closed.contains(h.centroid)]
+        blocks = [(h, c, block(h, c, annexes, homes)) for h, c in zip(houses, kinds) if any(h is o for o in homes)]
+        taken = shapely.union_all([b for *_, b in blocks])
+        gardens |= taken - built
+        slabs -= closed
+        garages = shapely.union_all([h for h, c in zip(houses, kinds) if c in ("garage", "garages")]).buffer(COURTYARD)
+        rows = shapely.union_all([b for _, c, b in blocks if c != "detached"])
+        asphalt = asphalt - (closed - garages) | (rows.buffer(LANE).buffer(-LANE) & closed) - taken - green - sand
+        floors = [t for h, c, b in blocks for t in terraces(h, c, (h.minimum_rotated_rectangle if c == "detached" else b) - built)]
+        fences = boards(lines_of(raw, closed, {"markdetaljer": ("Staket",)}), built)
+    asphalt = (asphalt | shapely.union_all(outlines("asphalt"))) - gardens - slabs | shapely.union_all(bays(place)) - built
     yards = [rings(p) for p in tidy(asphalt & within, 12)]
     courts = [[COLOURS[k], *rings(p)] for k, g in (("slabs", slabs), ("sand", sand)) for p in tidy(g & within, PATIO)]
+    courts += [[colour, *rings(p)] for colour, g in floors for p in tidy(g & within, PATIO)]
     dump = lambda rows: "[\n" + "".join(f"  {json.dumps(r, separators=(',', ':'))},\n" for r in rows) + "]"
     path = YARDS / f"{place}-ground.js"
-    path.write_text(f"// Written by pipeline/far_ground.py: don't edit. Asphalt, then slabs and sand, from the city's kerbs and its aerial photo of 2025 (CC0).\nexport const YARDS = {dump(yards)};\n\nexport const COURTS = {dump(courts)};\n")
+    path.write_text(f"// Written by pipeline/far_ground.py: don't edit. Asphalt, then slabs and sand, from the city's kerbs and its aerial photo of 2025 (CC0).\nexport const YARDS = {dump(yards)};\n\nexport const COURTS = {dump(courts)};\n" + (f"\n/** Fences of boards. */\nexport const BLOCKS = {dump(fences)};\n" if fences else ""))
     print(place, len(faces), "faces:", len(yards), "of asphalt,", round((asphalt & within).area), "m2;", len(courts), "of slabs and sand,", round(((slabs | sand) & within).area), "m2;", path.stat().st_size // 1000, "KB")
 
 
