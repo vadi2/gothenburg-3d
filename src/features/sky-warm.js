@@ -5,6 +5,7 @@
 //  - for rain after that, once the player opens the clock panel.
 // Whatever is not ready in time compiles as usual.
 import { scrapPaper } from '../core/first-draws.js';
+import { shape } from '../core/warm-programs.js';
 
 const LOOK = 4; // s between two looks at what is new
 
@@ -31,7 +32,7 @@ export function addWarmUp(ctx, lamps, wet) {
   // drawing one would send all of it to the graphics card, and its program is there already.
   const near = (o) => (o.layers.mask ? o : o.children.find((c) => c.isMesh && c.layers.mask));
   /** By what we know what has been prepared. */
-  const keyOf = (material, { isInstancedMesh, instanceColor }, night) => [material.uuid, !!isInstancedMesh, !!instanceColor, night].join();
+  const keyOf = (material, o, night) => [material.uuid, shape(o), night].join();
   const inScene = (o) => { while (o.parent) o = o.parent; return o === scene; };
   /** What is in the scene now and has not been drawn in the other half of the day yet. */
   function look() {
@@ -39,7 +40,7 @@ export function addWarmUp(ctx, lamps, wet) {
     if (!lights.length) scene.traverse((o) => { if (o.isLight) lights.push(o); });
     scene.traverse((o) => {
       if (!o.material || !(isLit(o) || isGlow(o))) return;
-      const key = [...list(o.material).map((m) => m.uuid), !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow, night && isLit(o)].join();
+      const key = [...list(o.material).map((m) => m.uuid), shape(o), o.receiveShadow, night && isLit(o)].join();
       if (known.has(key)) return;
       known.add(key);
       for (const m of list(o.material)) known.add(keyOf(m, o, night));
@@ -70,7 +71,7 @@ export function addWarmUp(ctx, lamps, wet) {
   const compile = (mesh, night) => {
     const group = lamps.prepare();
     if (!group) return;
-    const o = near(mesh) || mesh;
+    const o = near(mesh) ?? mesh.children.find((c) => c.isMesh) ?? mesh;
     const old = { shown: group.visible, camera: camera.layers.mask, culled: o.frustumCulled, shadows: renderer.shadowMap.autoUpdate };
     const drawn = [o, ...lights];
     group.visible = night;

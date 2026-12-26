@@ -21,6 +21,9 @@ export function onePass(material) {
   for (const m of list(material)) if (m.transparent && !m.depthWrite && m.side === THREE.DoubleSide) m.forceSinglePass = true;
 }
 
+/** What a program depends on besides the material. */
+export const shape = (o) => [!!o.isInstancedMesh, !!o.instanceColor, !!o.isSkinnedMesh, o.geometry.attributes.color?.itemSize, !!o.geometry.attributes.normal].join();
+
 const list = (m) => (Array.isArray(m) ? m : [m]);
 
 export function warmPrograms(ctx) {
@@ -54,8 +57,6 @@ export function warmPrograms(ctx) {
     isMesh: true, isInstancedMesh, instanceColor: instanceColor && true, morphTexture: null, isSkinnedMesh,
     geometry: { attributes: Object.fromEntries(Object.entries({ position, normal, uv, color }).filter(([, a]) => a).map(([k, a]) => [k, { itemSize: a.itemSize }])), morphAttributes },
   });
-  /** What a program depends on besides the material. */
-  const shape = (o) => [!!o.isInstancedMesh, !!o.instanceColor, !!o.isSkinnedMesh, o.geometry.attributes.color?.itemSize, !!o.geometry.attributes.normal].join();
   function want(o, material, look = null) {
     const key = `${material.uuid},${look ? [look.side, !!look.map] : ''},${shape(o)}`;
     if (!known.has(key)) {
