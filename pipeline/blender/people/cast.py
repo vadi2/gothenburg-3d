@@ -39,7 +39,7 @@ CAST = {
   face={'expression/units/caucasian/eyebrows-left-inner-up':.08,'expression/units/caucasian/eyebrows-right-inner-up':.05,'arms/l-upperarm-shoulder-muscle-decr':.6,'arms/r-upperarm-shoulder-muscle-decr':.6,'head/head-oval':.4,'nose/nose-width3-incr':.2,'nose/nose-hump-incr':.3,'nose/nose-point-down':.15,'mouth/mouth-lowerlip-volume-incr':.4,'mouth/mouth-upperlip-volume-incr':.25,'mouth/mouth-angles-up':.4,'cheek/l-cheek-bones-incr':.4,'cheek/r-cheek-bones-incr':.35,'eyes/l-eye-scale-incr':.1,'eyes/r-eye-scale-incr':.1,'chin/chin-width-decr':.15},
   skin='cutoff3d_indian_female_skin',parts=[('high-poly','Eyes'),('eyelashes02','Eyelashes'),('eyebrow009','Eyebrows'),('teeth_base','Teeth'),('ponytail01','Hair'),('elvs_hooded_sweat_jacket1','Clothes'),('elvs_jeans_straight_leg','Clothes'),('punkduck_tennis_shoes','Clothes')],
   drape={'elvs_hooded_sweat_jacket1':None,'elvs_jeans_straight_leg':None},
-  export=dict(creases=2.8,swing=.3,folds=1,eyes='brown',skin='#a06f54',hair='#2a201b',brows='#3b2b21',vest='#e4e1da',top='#4d5145',legs='#46536a',combed=1,plain=TENNIS)),
+  export=dict(creases=2.8,fade=.018,swing=.3,folds=1,eyes='brown',skin='#a06f54',hair='#2a201b',brows='#3b2b21',vest='#e4e1da',top='#4d5145',legs='#46536a',combed=1,plain=TENNIS)),
  # About seventy: short grey hair, fisherman's sweater, dark trousers, brown boots.
  'man2':dict(name='man_02', sex='m',
   macro=dict(gender=1.0,age=.86,muscle=.42,weight=.56,height=.48,proportions=.55,cupsize=.5,firmness=.5,race=dict(asian=.02,caucasian=.96,african=.02)),
