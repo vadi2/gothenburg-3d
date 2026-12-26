@@ -29,6 +29,7 @@ import { PRISON_GROUND } from '../yards/harlanda-prison-yard.js';
 import { HEDEN_GROUND } from '../yards/heden-play.js';
 import { ENTRANCE_GROUND } from '../yards/entrance-ground.js';
 import { SLOTTSSKOGEN_GROUND } from '../yards/slottsskogen-ground.js';
+import { LINDHOLMSTORGET_GROUND } from '../yards/lindholmstorget.js';
 import { PARK_GROUND } from '../yards/park-ground.js';
 import { RIDING_GROUND } from '../yards/riding-ground.js';
 import { TERRACE_GROUND } from '../yards/skar-terraces.js';
@@ -91,7 +92,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ['teal', [[2638.6, 2544.9], [2644.9, 2546.0], [2643.6, 2551.1], [2646.2, 2555.1], [2637.0, 2554.7]]],
   ['blue', [[2644.9, 2546.0], [2647.1, 2547.1], [2649.8, 2556.0], [2646.2, 2555.1], [2643.6, 2551.1]]],
   // Parks: the entrance park and Slottsskogen, a small yellow place north of Götaplatsen, a pitch without lines in the woods beyond the eastern edge.
-  ...ENTRANCE_GROUND, ...SLOTTSSKOGEN_GROUND, ...PARK_GROUND, ...RIDING_GROUND,
+  ...ENTRANCE_GROUND, ...SLOTTSSKOGEN_GROUND, ...PARK_GROUND, ...RIDING_GROUND, ...LINDHOLMSTORGET_GROUND,
   ['mustard', [[725.7, 957.1], [731.9, 955.8], [735.3, 959.4], [731.7, 963.6], [726.6, 961.9]]],
   ['redgravel', [[4273.5, -309], [4302, -323], [4307, -320], [4316, -308], [4323, -287], [4329, -273], [4333.5, -261], [4327, -257], [4315, -257], [4301, -244], [4296, -251], [4293, -268], [4287, -288], [4280, -303]]],
   ['lime', [[2637.0, 2554.7], [2646.2, 2555.1], [2647.1, 2558.2], [2646.2, 2566.2], [2641.8, 2564.4], [2636.3, 2559.1]]],
