@@ -5,7 +5,7 @@ Then:  python3 -I pipeline/far_houses.py RAW_DIR DATA_DIR lists
 
 Outlines and eaves: the city's base map and its height model, as in measure_heights.py. Colours: its aerial photo of 2025, as in roof_colours.py. All CC0. The photo goes to RAW_DIR/west, one tile of 250 m at a time.
 The survey has no ridges, so they come off the photo: the sun stands in the south-west, and two slopes of one roof differ in brightness where they meet. See words(). Of 301 villas of Nya Varvet, Hagen, Påvelund and Guldringen
-whose roofs had been read by eye it gives 231 the same shape; most of the others are hips and wings that it takes for a plain ridge. AREAS has what an eye saw better: docs/reference/hagen.md.
+whose roofs had been read by eye it gives 231 the same shape; most of the others are hips and wings that it takes for a plain ridge. western-villas-seen.json has what an eye saw better: docs/reference/hagen.md.
 A row has r, h, c, k, g and e as in far_houses.py, and `words`: the roof in the words of gables.js, for districts/western-villas.js.
 """
 import io, json, math, pathlib, sys, time, urllib.request
@@ -20,24 +20,15 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 import measure_heights as heights
 import roof_colours
 
-AREAS = {  # boxes x0, z0, x1, z1, m, the same as in BUILT of src/features/outskirts.js; and by the middle of a house what the rules below get wrong: its class ("homes": a row in steps, cut at the walls between them), words, "flat" for a flat roof, and for a row whose outline is wrong in the survey its first home and how far from there the others stand
-    "hagen-far-west": ([(-5525, 2900, -5195, 3860), (-5525, 3860, -5300, 3960), (-5525, 3960, -5390, 4040), (-5525, 4040, -5455, 4095), (-5195, 2900, -5110, 3240), (-5195, 3558, -5000, 3640), (-5195, 3640, -5045, 3660), (-5195, 3660, -5100, 3734), (-5195, 3734, -5150, 3800)], {
-        (-5489, 3366): ("homes", "flat", [(-5491.2, 3328), (-5486.2, 3319.8), (-5477, 3325.1), (-5482.1, 3333.4)], [(-1.55 * i, 10.95 * i) for i in range(1, 7)]), (-5405, 3292): ("homes", "flat"), (-5425, 3338): ("homes", "flat"), (-5458, 3250): ("homes", "flat"), (-5480, 3299): ("homes", "flat"),
-        # read by eye: most are dark roofs so shallow that no slope is brighter than the other
-        **dict.fromkeys([(-5236, 3816), (-5420, 3699), (-5342, 3828), (-5499, 3823), (-5516, 3086), (-5371, 3836), (-5317, 3190), (-5301, 3740), (-5255, 3582), (-5290, 3583), (-5104, 3682), (-5504, 3734), (-5282, 3149), (-5494, 3755), (-5407, 3676), (-5493, 3581), (-5256, 3593), (-5499, 3866), (-5317, 3759), (-5300, 3088), (-5367, 3198), (-5267, 3597), (-5405, 3668), (-5377, 3445), (-5293, 3621), (-5383, 3233), (-5295, 3685), (-5440, 3790), (-5398, 3376), (-5326, 3235), (-5153, 3596), (-5463, 3794), (-5516, 4071), (-5308, 3066), (-5357, 3480), (-5344, 3605), (-5458, 3681), (-5309, 3734), (-5467, 3596), (-5505, 3902), (-5311, 3041), (-5254, 3459), (-5509, 3712), (-5498, 3432), (-5482, 3675), (-5300, 3174)], ("detached", "flat")),
-        **dict.fromkeys([(-5357, 3111), (-5296, 3110), (-5343, 3367), (-5292, 3651), (-5360, 3089), (-5328, 3111), (-5261, 3679), (-5469, 3073), (-5453, 3896), (-5300, 3357), (-5427, 3731), (-5291, 3131), (-5262, 3623), (-5384, 3790), (-5413, 3924), (-5410, 3956), (-5407, 3988), (-5444, 3976), (-5229, 3068), (-5434, 3180), (-5350, 3773), (-5488, 4093), (-5414, 3916)], ("detached", "")),
-        **dict.fromkeys([(-5518, 3096), (-5389, 3072), (-5408, 3116), (-5388, 3096), (-5418, 3078), (-5414, 3084), (-5462, 3118), (-5465, 3102), (-5512, 3128), (-5421, 3062), (-5443, 3073), (-5343, 3048), (-5487, 3106), (-5500, 3455), (-5437, 3097), (-5417, 3068), (-5391, 3080), (-5394, 3064), (-5490, 3091), (-5431, 3129), (-5384, 3104), (-5515, 3112), (-5514, 3100), (-5387, 3088), (-5269, 3081), (-5439, 3081), (-5381, 3121), (-5457, 3124), (-5367, 3052), (-5442, 3066), (-5409, 3125), (-5434, 3113), (-5415, 3093), (-5336, 3085)], ("detached", "V")),
-        **dict.fromkeys([(-5382, 3505), (-5505, 4030), (-5430, 3855), (-5422, 3747), (-5226, 3684), (-5352, 3661)], ("detached", "Hip")),
-        **dict.fromkeys([(-5386, 3566), (-5366, 3574)], ("detached", "W Hip")),
-        **dict.fromkeys([(-5497, 3651), (-5367, 3546)], ("detached", "W")),
-        (-5202, 3090): ("terrace", ""), (-5168, 3047): ("garage", "flat"), (-5276, 3433): ("office", "flat"), (-5299, 3712): ("detached", "flat"), (-5115, 3661): ("retail", ""),
-    }),
-    "hagen-shops": ([(-5525, 3640, -4940, 4205)], {
-        **dict.fromkeys([(-5157, 3921), (-5062, 3923), (-5171, 4139), (-5180, 4066), (-5219, 4092), (-5106, 4057), (-5081, 4013), (-5119, 4145), (-5260, 4111), (-5157, 4093), (-5088, 4094), (-5094, 4075)], ("retail", "flat")),
-        (-5010, 4064): ("apartments", ""), (-5449, 4140): ("apartments", ""), (-5472, 4152): ("apartments", ""), (-5057, 3852): ("parking", "flat"), (-5271, 4156): ("office", "W"), (-5199, 4185): ("kindergarten", ""), (-5232, 4182): ("kindergarten", ""),
-        **dict.fromkeys([(-5168, 3908), (-5097.5, 3854), (-4992, 3860), (-5239, 4005), (-5276, 4119), (-5208, 4128), (-5109, 4128), (-5094, 4174), (-5462, 4144)], ("annexe", "flat")), **dict.fromkeys([(-5137, 4014), (-5403, 4104)], ("garage", "")),
-    }),
+AREAS = {  # boxes x0, z0, x1, z1, m, the same as in BUILT of src/features/outskirts.js
+    "hagen-far-west": [(-5525, 2900, -5195, 3860), (-5525, 3860, -5300, 3960), (-5525, 3960, -5390, 4040), (-5525, 4040, -5455, 4095), (-5195, 2900, -5110, 3240), (-5195, 3558, -5000, 3640), (-5195, 3640, -5045, 3660), (-5195, 3660, -5100, 3734), (-5195, 3734, -5150, 3800)],
+    "hagen-shops": [(-5525, 3640, -4940, 4205)],
+    "hagen-coast": [(-6000, 2500, -5525, 4205), (-5525, 2500, -5000, 2900)],
+    "pavelund-west": [(-6000, 4205, -5000, 5168)],
 }
+# What an eye saw better on the photo than the rules below, in western-villas-seen.json, by area: x and z of the middle, m; class ("homes": a row in steps, cut at the walls between them); words, "flat" for a flat roof;
+# and for a row whose outline is wrong in the survey its first home, x, z, ..., and how far from there the others stand
+SEEN = json.loads(pathlib.Path(__file__).with_name("western-villas-seen.json").read_text())
 CUT = {  # by the middles of outlines that are one house: its courts, the lines along which its roofs meet, x, z in m, and of each part, by a spot in it, how high its roof lies above the sea; None: as it is. Read off the photo
     "hagen-shops": [
         ([(-5099, 3839), (-5092, 3801), (-5025, 3791), (-5007, 3835)],  # the office with roofs of green sheet round a rock: low sides outwards, high ones inwards, and glass over its hall
@@ -184,7 +175,7 @@ def main(raw, data, only=None):
     shapes, corners = heights.roofs(city)
     photo = Photo(raw / "west")
     here = pathlib.Path(__file__).parent
-    for name, (boxes, by_hand) in AREAS.items():
+    for name, boxes in AREAS.items():
         if only and name != only:
             continue
         path = here / f"{name}.json"
@@ -192,7 +183,7 @@ def main(raw, data, only=None):
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
         others = [np.array(b["r"][0]).reshape(-1, 2) / 10 for f in ("buildings", "far-houses") for b in json.loads((data / f"{f}.json").read_text())["buildings"] if tuple(b["r"][0]) not in mine]
         taken = [shapely.make_valid(shapely.Polygon(o)) for o in others if area.distance(shapely.Point(o[0])) < 60]
-        used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], dict(by_hand)
+        used, rows, left = shapely.union_all(taken) if taken else shapely.Polygon(), [], {(x, z): hand for x, z, *hand in SEEN.get(name, [])}
         queue, whole = [], set()  # a roof, its corners with their heights, and what is said of it by hand; the outlines that CUT has
         middle = lambda p: ((p.bounds[0] + p.bounds[2]) / 2, -(p.bounds[1] + p.bounds[3]) / 2)
         for places, courts, cuts, tops, hand in CUT.get(name, []):
