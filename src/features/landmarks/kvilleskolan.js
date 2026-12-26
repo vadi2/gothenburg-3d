@@ -6,7 +6,7 @@ import { UP, board, field, ledge, range } from './boards.js';
 import { corbels, gableCorbels } from './masonry.js';
 import { capitals } from './stroke-letters.js';
 
-const BRICK = paint('#a98a69', 129), DARK = paint('#57403c', 'brick'), PALE = paint('#ad9170', 129), STONE = paint('#8f897c', 'granite'), WOOD = paint('#583a30', 0), DOOR = paint('#54342a', 'wood'), RED = paint('#7d3f3b', 'copper'), EDGE = paint('#71322f', 0);
+const BRICK = paint('#aa815b', 129), DARK = paint('#57403c', 'brick'), PALE = paint('#ae8963', 129), STONE = paint('#8f897c', 'granite'), WOOD = paint('#583a30', 0), DOOR = paint('#54342a', 'wood'), RED = paint('#7d3f3b', 'copper'), EDGE = paint('#71322f', 0);
 const IRON = paint('#3b3d3e', 0), HATCH = paint('#2c3339', 'pane'), LETTER = paint('#8d8f8a', 0);
 const X = 10.98, Z = 9.74, MID = 3.65, OUT = 0.36, EAVE = 11.9, RIDGE = 16.3, HIP = 13.6, LIFT = 0.35, FLOOR = 0.95; // half the length and depth, the middle part's half width and how far it stands forward; heights over the street
 const roofAt = (z) => RIDGE - ((RIDGE - EAVE) * Math.abs(z)) / Z;

@@ -333,14 +333,13 @@ vec4 handmade(vec2 p) {
 // Bricks and blocks up close: worn edges round off into the joints, and no two faces are quite in line.
 vec3 masonry(vec3 n) {
   bool hand = vKind < 1.5 && abs(vPane - 4.0) < 0.5; // kind 129
-  vec4 brick = hand ? handmade(vSurf) : vec4(0.0);
-  vec2 size = hand ? vec2(2.0 * brick.z, COURSE) : vKind < 1.5 ? vec2(0.3, 0.1) : vec2(1.05, 0.48);
+  vec2 size = hand ? vec2(0.3, COURSE) : vKind < 1.5 ? vec2(0.3, 0.1) : vec2(1.05, 0.48);
   float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = 1.0 - smoothstep(0.05, 0.16, px / size.y);
   vec3 Y = viewMatrix[1].xyz;
   if (near <= 0.0 || abs(dot(n, Y)) > 0.9) return n;
   float row = floor(vSurf.y / size.y), x = vSurf.x + mod(row, 2.0) * size.x * 0.5, edge = 0.16 * size.y;
   vec2 cell = vec2(floor(x / size.x), row), q = (fract(vec2(x, vSurf.y) / size) - 0.5) * size, one = vec2(sHash(cell + 17.0), sHash(cell + 83.0)) - 0.5;
-  if (hand) { q = brick.xy; one = fract(brick.w * vec2(17.3, 83.7)) - 0.5; }
+  if (hand) { vec4 brick = handmade(vSurf); size.x = 2.0 * brick.z; q = brick.xy; one = fract(brick.w * vec2(17.3, 83.7)) - 0.5; }
   vec2 tilt = sign(q) * smoothstep(size * 0.5 - edge, size * 0.5, abs(q)) * 0.55 + one * 0.1 + 0.22 * (vec2(sNoise(vSurf * 38.0), sNoise(vSurf * 38.0 + 50.0)) - 0.5);
   vec3 T = normalize(cross(Y, n));
   return normalize(n + near * (tilt.x * T + tilt.y * cross(n, T)));
@@ -363,10 +362,11 @@ vec3 drawn(vec3 c) {
     vec4 b = handmade(p);
     float near = 1.0 - smoothstep(0.25, 0.9, max(px.y / COURSE, px.x / 0.25)), hue = fract(b.w * 57.3) - 0.5, batch = sNoise(p * vec2(1.3, 3.1) + 11.0) - 0.5; // batches still show when the bricks no longer do
     vec3 one = mix(vec3(0.6, 0.55, 0.62), vec3(1.4, 1.45, 1.38), b.w) * (1.0 + hue * vec3(-0.08, 0.24, 0.36)) * (1.0 + 0.3 * (sNoise(p * 34.0) - 0.5));
-    float d = max(abs(b.x) - b.z, abs(b.y) - 0.5 * COURSE) + 0.011 + 0.005 * (sNoise(p * 41.0 + 7.0) - 0.5); // m into the joint; no edge is straight
-    float joint = mix(0.3, clamp(0.5 + d / max(max(px.x, px.y), 0.004), 0.0, 1.0), near);
+    vec2 d = (vec2(abs(b.x) - b.z, abs(b.y) - 0.5 * COURSE) + 0.011 + 0.005 * (sNoise(p * 41.0 + 7.0) - 0.5)) / max(px, vec2(0.004)); // into the joint; no edge is straight
+    float joint = mix(0.3, clamp(0.5 + max(d.x, d.y), 0.0, 1.0), near);
+    vec3 mortar = (c * 0.6 + vec3(0.13, 0.165, 0.14)) * (1.0 + 0.2 * near * (sNoise(p * 60.0) - 0.5)); // as dirty as the wall
     c *= mix(vec3(1.0) + batch * vec3(0.55, 0.62, 0.62) * (1.0 - smoothstep(0.1, 0.35, px.y)), one * (1.0 + 0.3 * batch), near);
-    return mix(c, vec3(0.38, 0.325, 0.265) * (0.9 + 0.2 * sNoise(p * 60.0) * near), joint);
+    return mix(c, mortar, joint);
   }
   if (k == 1) { // hard-burnt bricks: some courses hold many, others hardly any; from afar only the average is left
     float row = floor(p.y / 0.1), burnt = sHash(vec2(floor(p.x / 0.3 + mod(row, 2.0) * 0.5) + 13.0, row + 37.0)), share = 0.62 * sNoise(p * vec2(0.4, 0.6) + 20.0) * (0.3 + sNoise(p * vec2(1.5, 3.2) + 5.0));
