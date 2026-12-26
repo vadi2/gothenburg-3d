@@ -27,6 +27,7 @@ FRONT = np.arange(0, 7, 1.0)  # m before a mouth where the path lies as low as i
 STREET_FRONT = np.arange(0, 13, 1.0)  # the same for a street: its walls are larger
 LEAST = 1.7       # m from the floor up to the road: less is no underpass
 STREET_LEAST = 4.0  # m from a street's floor up to the road or the hill
+STREET_ROOM = 4.05  # m from a street's floor up to the road above in the game: STREET_HEADROOM and ROOF in src/core/underpasses.js
 LEVEL = 1.0       # m that the ground rises at most over a street that only passes below a bridge
 STEEP = 0.12      # of the floor, from one mouth to the other
 LONGEST = 60.0    # m: more is a tunnel
@@ -87,8 +88,27 @@ def ways_of(segments, real, kind):
     return P[on], W[on], np.minimum(z - QUAY, cap)[on], much[on], K[on]
 
 
-def street(s, line, fronts, height, bridge):
-    """Gives a street's tunnel its floor, through a hill or under another road, and says whether it did."""
+def ground_now(data):
+    """The ground that the game has, terrain.bin and terrain-fine.bin, as a function of places x, y."""
+    from fine_change import read
+    from level_streets import heights
+    head, big = heights(data)
+    fine, n = read(data / "terrain-fine.bin")
+    none = np.zeros((n + 1, n + 1))
+
+    def at(points):
+        out = big(np.asarray(points, float))
+        for i, (x, y) in enumerate(points):
+            c, r = (x - head["x0"]) / head["cell"], (-y - head["z0"]) / head["cell"]
+            u, v, patch = (c % 1) * n, (r % 1) * n, fine.get(int(r) * head["cols"] + int(c), none)
+            a, b = min(int(u), n - 1), min(int(v), n - 1)
+            out[i] += np.array([1 - v + b, v - b]) @ patch[b:b + 2, a:a + 2] @ np.array([1 - u + a, u - a]) / 100
+        return out
+    return at
+
+
+def street(s, line, fronts, height, bridge, roads, ground):
+    """Gives a street's tunnel its floor, through a hill or under another road, and says whether it did. roads: the ground that those above cover."""
     inside = height([line.interpolate(m).coords[0] for m in np.arange(0, line.length, STEP)])
     if bridge and np.ptp(inside) < LEVEL:
         s.pop("tu"), s.pop("lv", None)
@@ -100,7 +120,15 @@ def street(s, line, fronts, height, bridge):
     if not np.nanmax(inside) - max(floor) >= STREET_LEAST or abs(floor[0] - floor[1]) > STEEP * line.length:
         print("left out", s.get("n"), s["p"][:2], np.round(floor, 1), np.round(np.nanmax(inside), 1))
         return False
-    s["fl"] = [int(round(10 * v)) for v in floor]
+    # The game's ground is not everywhere as high as the road above is: then the floor lies lower too, and with it the way down.
+    m = np.arange(0, line.length - 1, 0.5)
+    middle, ahead = (np.array([line.interpolate(k + d).coords[0] for k in m]) for d in (0, 1))
+    side = (ahead - middle)[:, ::-1] * (1, -1)
+    points = [middle + side * o for o in (s.get("w", 65) / 20 + 0.6, 0, -s.get("w", 65) / 20 - 0.6)]
+    under = np.any([shapely.contains_xy(roads, *p.T) for p in points], axis=0)  # wherever the road above reaches over a part of its width
+    lower = max(0, *(floor[0] + (floor[1] - floor[0]) * m / line.length + STREET_ROOM - np.min([ground(p) for p in points], axis=0))[under]) if under.any() else 0
+    floor = [v - lower for v in floor]
+    s["fl"] = [int(np.floor(10 * v)) for v in floor]
     print(s.get("n"), "floor", s["fl"], "above", np.round(np.nanmax(inside), 1), f"{line.length:.0f} m")
     return True
 
@@ -121,12 +149,13 @@ def main(data, raw):
         z, known = real.at(*np.reshape(points, (-1, 2)).T, soft=False)
         return np.where(known, z - QUAY, np.nan)
 
-    done = 0
+    done, now = 0, ground_now(data)
     for k, s in enumerate(segments):
         s.pop("fl", None)
         if s.get("tu") and s["t"] == "road" and s["c"] in STREETS and lines[k] is not None and lines[k].length < LONGEST:
             done += street(s, lines[k], [ends.get((True, at), []) for at in (tuple(s["p"][:2]), tuple(s["p"][-2:]))],
-                           height, any(segments[above[j]].get("br") for j in tree.query(lines[k], predicate="crosses")))
+                           height, any(segments[above[j]].get("br") for j in tree.query(lines[k], predicate="crosses")),
+                           shapely.union_all([lines[above[j]].buffer(segments[above[j]].get("w", 100) / 20 + 0.5) for j in tree.query(lines[k], predicate="crosses")]), now)
             continue
         if not (s.get("tu") and s["t"] == "road" and s["c"] in ON_FOOT and lines[k] is not None and lines[k].length < LONGEST):
             continue

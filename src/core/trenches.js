@@ -264,7 +264,7 @@ function widen({ pts, hw }, q) {
  */
 function shareDepth(runs, joints, flat) {
   const links = new Map(), link = (a, b, l) => { for (const [p, q] of [[a, b], [b, a]]) { if (!links.has(p)) links.set(p, []); links.get(p).push([q, l]); } };
-  const open = runs.filter((r) => !r.rail && !r.tube && !r.path), grid = new Grid(20), todo = [];
+  const open = runs.filter((r) => !r.rail && !r.tube && !r.path && !r.street), grid = new Grid(20), todo = [];
   for (const run of open) for (let i = 0; i + 1 < run.pts.length; i++) {
     const a = run.pts[i], b = run.pts[i + 1], m = 2 * run.hw + 6;
     link(a, b, Math.hypot(b.x - a.x, b.z - a.z));

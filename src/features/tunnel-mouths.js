@@ -9,7 +9,7 @@ import { findTrenches } from '../core/trenches.js';
 import { Soup, stoneMaterial } from './bridges.js';
 import { CYCLE_Y, ROAD_Y } from './roads.js';
 import { CLEAR } from '../core/tall-fog.js';
-import { HEADROOM } from '../core/underpasses.js';
+import { HEADROOM, STREET_HEADROOM } from '../core/underpasses.js';
 import { tunnelLook, SKIN } from '../core/tunnel-look.js';
 
 /** The painted lines of a street, counted to the left as everything is here. */
@@ -22,7 +22,7 @@ const PLINTH = 0.85, PANELS = 3.1;   // m, where the pale panels on the walls of
 const IN = { road: '#4a4a4c', line: '#d9d9d2', panel: '#cdc9bc', concrete: '#7d7a72', ceiling: '#55534e', bed: '#4f4a43', ...RAIL_COLOURS };
 const SKINS = { road: SKIN.road, line: SKIN.paint, panel: SKIN.panel, concrete: SKIN.wall, ceiling: SKIN.ceiling, bed: SKIN.bed, rust: SKIN.paint, rail: SKIN.paint, siding: SKIN.paint };
 /** How well a tunnel is lit d m from its mouth (negative). The drawn part ends in the dark. */
-const high = (run) => (run.rail ? OVER_TRACK : run.path ? HEADROOM : CEILING);
+const high = (run) => (run.rail ? OVER_TRACK : run.path ? HEADROOM : run.street ? STREET_HEADROOM : CEILING);
 /** How high its surface lies above its floor: a path goes on outside as high as it is there. */
 const lift = (run) => (run.path ? CYCLE_Y : ROAD_Y);
 const light = (d) => Math.min(1, Math.max(0, (d + 57) / 30)) * 0.85;
@@ -124,7 +124,7 @@ export default {
         if (next && Math.abs(next.y - y) < 1) return;
         const l = light(a.d), m = light(b.d), o = a.hw * side, q = b.hw * side; // pale panels to above a car's roof, bare concrete higher up
         const face = (y0, y1, colour) => inner.quad(at(a, o, a.y + y0), at(b, q, b.y + y0), at(b, q, b.y + y1), at(a, o, a.y + y1), l, m, colour, [a.d, o, y0], [b.d, q, y0], [b.d, q, y1], [a.d, o, y1]);
-        if (run.rail || run.path) face(0, top, IN.concrete);
+        if (run.rail || run.path || run.street) face(0, top, IN.concrete);
         else { face(0, PLINTH, IN.concrete); face(PLINTH, PANELS, IN.panel); face(PANELS, top, IN.concrete); }
         walls.push([a, b, side, false, undefined, Math.min(CEILING, top)]);
         return;
@@ -238,9 +238,9 @@ export default {
         m += l;
       }
     }
-    /** Where a path comes up to the ground its surface dips under the one that goes on there: the two are not equally high to the centimetre, and one would see through between them. */
+    /** Where a path or a street comes up to the ground its surface dips under the one that goes on there: the two are not equally high to the centimetre, and one would see through between them. */
     function aprons(run) {
-      if (!run.path || run.tube) return [];
+      if (!(run.path || run.street) || run.tube) return [];
       return [[0, 1], [run.pts.length - 1, run.pts.length - 2]].filter(([i]) => run.pts[i].depth < 0.1).map(([i, k]) => {
         const p = run.pts[i], q = run.pts[k], l = Math.hypot(p.x - q.x, p.z - q.z) || 1, end = { ...p, x: p.x + (p.x - q.x) / l * 0.4, z: p.z + (p.z - q.z) / l * 0.4, y: p.y - 0.4 };
         return { run, room: -WALL, y: lift(run) - 0.03, color: asphalt, pts: i ? [p, end] : [end, p] };
