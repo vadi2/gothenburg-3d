@@ -67,7 +67,7 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         (12446, 26706), (12539, 26532), (13668, 26652), (-4097, 25948), (10567, 25645), (14864, 25417), (15059, 25523), (10099, 25483),
         # behind these: a car park, a building site, a van
         (2724, 29960), (3954, 29241), (5544, 27695), (6710, 27368),
-        # Mistralen: a piece of a carport, whole in blocks/mistralen.py
+        # Mistralen: a piece of a carport, whole in missing_houses.json
         (-45799, 13793),
         # and north of these: paving, bare rock, brushwood, a pool, two pergolas
         (5606, 34446), (5858, 34298), (1986, 31371), (8234, 31585), (3849, 31782), (8424, 31569),

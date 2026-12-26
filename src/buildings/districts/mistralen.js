@@ -33,7 +33,7 @@ const ROW = [[-4719.2, -1415.8], [-4706.8, -1412.2], [-4694, -1409], [-4681.5, -
     [-4643.4, -1395.8], [-4630.8, -1392.6], [-4618.3, -1389.1], [-4599.6, -1384.4], [-4587.4, -1380.7], [-4575.7, -1375.4], [-4564.4, -1367.5], [-4553.8, -1355.2], [-4543.7, -1343.1], [-4534.1, -1327.7], [-4523.2, -1321.3]];
 const BLACKS = [[-4669.6, -1468.5], [-4636.1, -1465.5], [-4606.1, -1456.3], [-4678.4, -1440.9]];
 const BROWNS = [[-4582.8, -1443.5], [-4621.2, -1435.7], [-4590.1, -1415.5]];
-const VILLAS = [[-4563.1, -1498.8], [-4556.6, -1443.7], [-4518.2, -1441.5], [-4536.8, -1437.7], [-4561.2, -1427.2], [-4516.1, -1415.4], [-4564.9, -1399.6], [-4520.6, -1399.3], [-4526.8, -1359], [-4508.4, -1351]];
+const VILLAS = [[-4563.1, -1498.8], [-4556.6, -1443.7], [-4518.2, -1441.5], [-4536.8, -1437.7], [-4561.2, -1427.2], [-4516.1, -1415.4], [-4564.9, -1399.6], [-4520.6, -1399.3], [-4508.4, -1351]];
 
 // Middle of each house (x east, z south, metres) and its look.
 export const { LOOKS, named: HOUSES } = nameLooks('mistral', [
@@ -66,18 +66,20 @@ export const { LOOKS, named: HOUSES } = nameLooks('mistral', [
   [-4717.8, -1170, { style: INDUSTRY, walls: WHITE, blind: 1, gable: WHITE[0], roof: 'flat', felt: '#6d7779', cap: '#d9d9d4', shop: { to: [[-1, 0]], h: 2.6, canopy: '#d9d9d4', portal: null } }], ...of(flat(['#c9c8c2'], '#4a5256'), [[-4660.1, -1128.6], [-4671.5, -1097.2]]),
   // The nursery: two slopes, the western one wider
   [-4744.2, -1476.8, low(['#8d8780'], { roof: 'gabled', sheet: '#8d8882', pitch: 0.12, tiles: 1, fresh: 1 })],
-  // Byvädersgatan 1 to 33: seventeen white houses, each under one slope of dark felt: white edges on three sides in the photo and none in the south, where the gutter must be
-  ...of(low(WHITE, { roof: 'lean_to', felt: '#59636a', pasted: 1, pitch: 0.1, ridge: [0.93, -0.37], falls: [-4400, -9000], fresh: 1 }), ROW),
+  // Byvädersgatan 1 to 33: seventeen white houses, each under one slope of dark felt, 1 m lower in the west: the city's base map has the height of each corner
+  ...of(low(WHITE, { roof: 'lean_to', felt: '#59636a', pasted: 1, pitch: 0.115, falls: [-9000, 1400], fresh: 1 }), ROW),
   // Numbers 2 to 8, black boards under grey tiles, two wings each, and their sheds
   ...of(boards(BLACK, '#8a817a', { wings: 1 }), BLACKS),
   ...of(shed(BLACK, '#8a817a'), [[-4628.9, -1454.1], [-4617.6, -1451.3], [-4665.9, -1451.3]]),
   // Numbers 10 to 14, grey under red tiles
   ...of(boards(BROWN, '#a7725e'), BROWNS),
   ...of(shed(BROWN, '#a7725e'), [[-4643.1, -1437.3], [-4655.1, -1433.8], [-4612.8, -1413]]),
+  [-4637.6, -1444.8, shed(BROWN, '#c8703c')],
   // Numbers 16 to 34, from about 2015: white villas under pale sheet, garages between them, and a home for several at the corner
   ...of(villa, VILLAS),
   ...of(low(WHITE, { roof: 'flat', felt: PALE, fresh: 1 }), [[-4561.4, -1415.8]]),
-  ...of(flat(WHITE, PALE), [[-4555.7, -1435.2], [-4517.6, -1430], [-4518.6, -1407.5]]),
+  ...of(flat(WHITE, PALE), [[-4555.7, -1435.2], [-4518.6, -1407.5]]),
+  [-4564.6, -1407.7, flat(WHITE, '#565c62', { gates: [1, 0] })], [-4530, -1434.3, flat(WHITE, '#d9d9d4', { gates: [0, -1] })],
   [-4526.3, -1384.2, low(WHITE, { roof: 'gabled', sheet: '#7f8587', pitch: 0.12, fresh: 1 })],
 ]);
 
