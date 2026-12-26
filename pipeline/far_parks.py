@@ -1,7 +1,7 @@
 """Ponds, lakes and brooks beyond the city's own streets, and the golf course at Hökälla: public/data/far-parks.json (T46).
 
 Usage: python3 -I pipeline/far_parks.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
-Run after build_terrain.py, build_outskirts.py, basins.py and whatever plants trees (trees.json). Running it again changes nothing. Sources: Overture Maps (OpenStreetMap, ODbL) for the shores and the mown ground;
+Run after build_terrain.py, build_outskirts.py and basins.py. Running it again changes nothing. Sources: Overture Maps (OpenStreetMap, ODbL) for the shores and the mown ground;
 the city's survey (Baskarta, CC0) for paths and trees, its aerial photo of 2025 (Ortofoto, CC0) for the long grass; heights of the trees from space (Meta and World Resources Institute, CC BY 4.0).
 
 1. The ground map of outskirts.bin has water in pixels of 8 m, which the game showed as blue grass. Here is each shore as a line.
@@ -15,7 +15,7 @@ import pyarrow.fs as pafs
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import canopy, pack
+import canopy
 from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, dm, polys, proj_geom
 from extract_overture import RELEASE, THEMES
 from far_cemeteries import LAYERS, flat, packed_trees, paths_between, survey
@@ -201,20 +201,6 @@ def course(raw):
             "paths": [[flat(r)[:-2] for r in (p.exterior, *p.interiors)] for p in polys(paths)], "trees": packed_trees(here, south, paths, tall)}
 
 
-def fell(data, wet):
-    """Takes the mapped trees out of the water: they were set from crowns that hang over the shore."""
-    layer, gone = json.loads((data / "trees.json").read_text()), 0
-    shapely.prepare(wet)
-    for sort, v in layer["trees"].items():
-        q = np.reshape(v, (-1, 2))
-        dry = ~shapely.contains_xy(wet, q / 10)
-        gone += (~dry).sum()
-        layer["trees"][sort] = [int(k) for k in q[dry].ravel()]
-    if gone:
-        pack.write_layer(data / "trees.json", layer)
-        print(f"{gone} trees taken out of the water")
-
-
 def main(raw="data-raw", data="public/data"):
     raw, data = pathlib.Path(raw), pathlib.Path(data)
     head = head_of(gzip.decompress((data / "outskirts.bin").read_bytes()))[0]
@@ -232,7 +218,6 @@ def main(raw="data-raw", data="public/data"):
         if over:
             print(f"ways across the {kind} at ({p.representative_point().x:.0f}, {-p.representative_point().y:.0f}): {len(over)}")
     wet = dry
-    fell(data, shapely.union_all([p for _, p in wet]).buffer(1))
     text = lambda v: json.dumps(v, separators=(",", ":"))
     listed = lambda items: "[\n" + ",\n".join(map(text, items)) + "\n]"
     path = data / "far-parks.json"

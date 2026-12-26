@@ -149,6 +149,7 @@ async function build(ctx, { add, pause: rest }) {
   for (const [x, z, tall, evergreen] of places.flatMap(({ trees }) => trees)) ctx.edgeTrees.push([x, z, tall * 0.7, tall, evergreen, lot(), lot() * 6.28, groundAt(x, z)]);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
+  if (ctx.water) for (const rings of ponds) ctx.addCollider(rings[0], 'water', area(rings)); // before the trees, which look where water is
   [ctx.farLineAt, ctx.farLane] = await farLines(data, out, byHomes, pause);
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
@@ -169,7 +170,6 @@ async function build(ctx, { add, pause: rest }) {
     mesh.matrixAutoUpdate = false;
     mesh.receiveShadow = true;
     group.add(mesh);
-    for (const rings of ponds) ctx.addCollider(rings[0], 'water', area(rings));
   }
   const tar = streetMaterial(THREE), leaves = hedgeMaterial(THREE);
   for (const geometry of streets) {

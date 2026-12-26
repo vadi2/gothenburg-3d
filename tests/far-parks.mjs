@@ -61,8 +61,7 @@ check("Where the city's height grid ends, no edge of the ground beyond stands in
 check('and there is no step of 3 m beside them', !steps.length, at(steps) || 'none');
 const houses = [...readLayer('far-houses').buildings, ...readLayer('buildings').buildings].map((b) => middle(flatToXZArray(b.r[0]))).filter((p) => wet(...p));
 check('No house stands in them', !houses.length, at(houses) || 'none');
-const mapped = Object.values(readLayer('trees').trees).flatMap((sort) => { const p = flatToXZArray(sort); return Array.from({ length: p.length / 2 }, (_, i) => [p[2 * i], p[2 * i + 1]]); });
-const drowned = [...trees, ...mapped].filter(([x, z]) => wet(x, z));
+const drowned = trees.filter(([x, z]) => wet(x, z));
 check('No tree stands in them', !drowned.length, at(drowned) || 'none');
 
 const fords = [];
