@@ -1,4 +1,4 @@
-"""Paths and drives of the map that run into houses which it did not know, or not so exactly, in Guldheden and Änggården (T52, T61) -> public/data/roads.json.
+"""Paths and drives of the map that run into houses which it did not know, or not so exactly, in Guldheden, Änggården and Majorna (T52, T61, T39) -> public/data/roads.json.
 
 Usage: python3 -I pipeline/paths_at_new_houses.py [DATA_DIR]   (default: public/data)
 The path to the old entrance of Naturhistoriska museet ends at its door, not in the closed court behind it, and the one in the Botanical Garden runs along the north ends of the
@@ -31,6 +31,9 @@ PATHS = [  # before, after: points in decimetres
      [(-15806, -35383), (-15656, -35468), (-15568, -35495), (-15560, -35543), (-15615, -35590), (-15622, -35638), (-15594, -35667)]),  # round a garage above Tulebergsvägen (T61)
     ([(-13520, -29905), (-13543, -30023), (-13557, -30102), (-13560, -30129), (-13563, -30156), (-13568, -30229), (-13571, -30260), (-13574, -30288), (-13579, -30313), (-13583, -30335), (-13590, -30361), (-13602, -30396), (-13612, -30423)],
      [(-13537, -29988), (-13543, -30023), (-13557, -30102), (-13560, -30129), (-13563, -30156), (-13568, -30229), (-13571, -30260), (-13574, -30288), (-13579, -30313), (-13583, -30335), (-13590, -30361), (-13602, -30396), (-13612, -30423)]),  # a siding of the depot ends before the white hall, where no tram runs (T61)
+    ([(-20442, -15279), (-20620, -15062), (-21392, -15526)], [(-20385, -15261), (-20442, -15228), (-20547, -15059), (-20591, -15048), (-21392, -15526)]),  # round the north corner of Borgen, Kolumbusgatan (T39)
+    ([(-20217, -16114), (-20566, -16111), (-20612, -16108), (-20639, -16103), (-20653, -16100), (-20684, -16087), (-20714, -16067), (-20729, -16050), (-20900, -15768), (-20987, -15625), (-20595, -15378), (-20585, -15372)],
+     [(-20217, -16114), (-20566, -16111), (-20605, -16100), (-20635, -16089), (-20650, -16085), (-20680, -16072), (-20712, -16056), (-20729, -16050), (-20900, -15768), (-20987, -15625), (-20595, -15378), (-20585, -15372)]),  # the lane in its yard, clear of the south wing's corner (T39)
 ]
 
 

@@ -48,7 +48,7 @@ export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES.map(([x, z, look]) => [x, z, look, Math.round((EAVES + TOP) * 10), 1, undefined, STOREYS + 1]), LOOKS);
   for (const b of buildings) {
     const house = LOOKS[b.look] && houseAt(HOUSES, b.r[0]);
-    if (house) { b.e = b.h; b.doors = house[3]; b.floor = 43; } // measured at the eaves, see isMeasured()
+    if (house) { b.e = b.h; b.doors = house[3]; b.floor = 43; b.exact = 1; } // measured at the eaves, see isMeasured()
   }
   return found;
 }
