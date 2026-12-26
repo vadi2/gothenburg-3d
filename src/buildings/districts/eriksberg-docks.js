@@ -19,12 +19,14 @@ const northWest = [{ to: N }, { to: W }], northEast = [{ to: N }, { to: E }], we
 const redSlab = (faces, h) => slab(faces, { ...WHITE_YARD, set: undefined, balcony: toYard, terrace: chequered(h) }); // flush up to the roof in the air photos
 const tower = (ring, h, wall, brick) => ({ ring, h, wall, brick, cap: '#5a5552' });
 
-/** The higher end of a slab towards the dock. `wall`: its northern wall from the east to the dock, [x, z, x, z]; `long` and `deep` in metres, `top` its height above the ground floor. */
+/** The higher end of a slab towards the dock. `wall`: its northern wall from the street to the dock, [x, z, x, z]; `long` and `deep` in metres, `top` its height above the ground floor. */
 const dockEnd = ([x0, z0, x1, z1], long, deep, top) => {
-  const wide = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / wide, uz = (z1 - z0) / wide;
-  const at = (u, v) => [x1 - ux * u + uz * v, -(z1 - uz * u - ux * v)]; // from the corner by the dock along the wall and into the house; east, north
+  const wide = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / wide, uz = (z1 - z0) / wide, south = Math.sign(-ux);
+  const at = (u, v) => [x1 - ux * u + south * uz * v, -(z1 - uz * u - south * ux * v)]; // from the corner by the dock along the wall and into the house; east, north
   return { ring: [...at(0.03, 0.03), ...at(0.03, deep), ...at(long, deep), ...at(long, 0.03)], h: top, wall: WHITE, cap: '#d5d8d7', deck: FELT[0] };
 };
+/** The yard's side in white, without the top floor set back, and a higher end. */
+const stepped = (...end) => ({ ...WHITE_YARD, set: undefined, tower: dockEnd(...end) });
 /** A slab with panels, `h` metres high, and its higher end. */
 const steppedSlab = (wall, h, long, deep, top) => ({ ...redSlab(northEast, h), terrace: chequeredStep(wall, h, long, top), tower: dockEnd(wall, long, deep, top) });
 
@@ -39,9 +41,11 @@ const red = { roof: 'hipped', sheet: ['#b9776a', '#b37166'], cap: '#c4c4be' };
 
 export const LOOKS = {
   ...ROW_LOOKS,
-  dockNorthWest: slab(northWest, WHITE_YARD), dockNorthEast: slab(northEast, WHITE_YARD), dockWest: slab(west, WHITE_YARD), dockEast: slab(east, { ...WHITE_YARD, set: undefined, tower: dockEnd([-3367.5, 871.4, -3403.4, 875.1], 24, 8, 28.3) }),
+  dockNorthWest: slab(northWest, stepped([-3519.2, 918.6, -3477, 913.8], 25, 7, 27.6)), dockNorthEast: slab(northEast, WHITE_YARD), dockEast: slab(east, stepped([-3367.5, 871.4, -3403.4, 875.1], 24, 8, 28.3)),
+  dockWestFirst: slab(west, stepped([-3521.9, 822.6, -3487.3, 818.9], 23.5, 8.3, 27.8)), dockWestSecond: slab(west, stepped([-3515.9, 887.2, -3481, 883.7], 25.5, 9.5, 28.9)),
+  dockWestThird: slab(west, stepped([-3508.9, 950.3, -3473.5, 948.1], 23.7, 7, 27.6)),
   // Panels in red and grey towards the street in the north; the number is the height.
-  dockWestRed: redSlab(northWest, 21.6),
+  dockWestRed: { ...redSlab(northWest, 24.9), tower: dockEnd([-3527, 856, -3484, 851.2], 24, 8, 28.7) }, // its higher end stands back from the panels
   // Those whose end towards the dock is one or two floors higher than the rest: length, depth and height of that end.
   dockEastRedNorth: steppedSlab([-3370.8, 771.1, -3412.2, 775.3], 24.1, 22, 8, 27.8), dockEastRed: steppedSlab([-3373.7, 806.5, -3410.4, 810.4], 24.1, 24.2, 7.5, 27.8),
   dockEastRedLow: steppedSlab([-3368.8, 836.6, -3406.9, 840.7], 20.8, 23, 6.8, 27.1), dockEastRedHigh: steppedSlab([-3364.7, 901.4, -3400.5, 905.2], 24.8, 24.7, 8.4, 29),
@@ -82,8 +86,8 @@ export const LOOKS = {
 // A point inside each house (metres east and north), its look, its height in metres where the map has none.
 const HOUSES = [
   // The dock, west side from the north, then the east side
-  [-3520, -797, 'dockHead'], [-3497, -791, 'dockHeadTower'], [-3508, -828, 'dockWest'], [-3505, -858, 'dockWestRed'], [-3501, -893, 'dockWest'],
-  [-3497, -923, 'dockNorthWest'], [-3494, -956, 'dockWest'], [-3490, -991, 'dockWhiteTower'], [-3487, -1023, 'dockCream'], [-3478, -1059, 'dockRust'],
+  [-3520, -797, 'dockHead'], [-3497, -791, 'dockHeadTower'], [-3508, -828, 'dockWestFirst', 24.5, 1], [-3505, -858, 'dockWestRed', 24.9, 1], [-3501, -893, 'dockWestSecond', 25.3, 1],
+  [-3497, -923, 'dockNorthWest', 24, 1], [-3494, -956, 'dockWestThird', 23.8, 1], [-3490, -991, 'dockWhiteTower'], [-3487, -1023, 'dockCream'], [-3478, -1059, 'dockRust'],
   [-3391, -779, 'dockEastRedNorth'], [-3391, -814, 'dockEastRed'], [-3370, -813, 'dockLowEnd'], [-3385, -845, 'dockEastRedLow'], [-3381, -879, 'dockEast'],
   [-3378, -910, 'dockEastRedHigh'], [-3375, -942, 'dockBridgeTower'], [-3379, -980, 'dockSlate'], [-3359, -978, 'dockSlateTower'], [-3368, -1014, 'dockOchre'], [-3375, -1049, 'dockRust'], [-3374, -1061, 'dockRust'],
   ...[[-3522, -876], [-3496, -1008], [-3487, -875], [-3516, -940], [-3516, -876], [-3406, -799], [-3372, -793], [-3398, -864], [-3365, -861], [-3393, -927],
