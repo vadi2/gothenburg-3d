@@ -64,9 +64,12 @@ export function createFullMap(ctx, map, where) {
   function centreOnMe() { const me = where(); view.x = me.x; view.z = me.z; clamp(); }
 
   const streetAt = (sx, sy) => {
-    const [x, z] = toWorld(sx, sy), r = Math.min(400, SNAP_PX / view.px), seen = (hit) => (hit && map.reach && emptiness(map.reach, hit.x, hit.z) >= GONE ? null : hit), ok = (s) => !NOT_RIDEABLE.has(s.cls) && s.level === 0;
+    const [x, z] = toWorld(sx, sy), r = Math.min(400, SNAP_PX / view.px), ok = (s) => !NOT_RIDEABLE.has(s.cls) && s.level === 0;
     // People aim at streets with names, not at the unnamed path beside them.
-    return ctx.nearestRoad(x, z, r * 0.5, (s) => !!s.name && ok(s)) ?? ctx.nearestRoad(x, z, r, ok) ?? seen(map.nearestFar(x, z, r)); // none where the map is plain paper
+    const near = ctx.nearestRoad(x, z, r * 0.5, (s) => !!s.name && ok(s)) ?? ctx.nearestRoad(x, z, r, ok);
+    if (near) return near;
+    const far = map.nearestFar(x, z, r);
+    return far && map.reach && emptiness(map.reach, far.x, far.z) >= GONE ? null : far; // none where the map is plain paper
   };
 
   function go(sx, sy) {
@@ -75,7 +78,7 @@ export function createFullMap(ctx, map, where) {
     const flying = ctx.mode === 'fly';
     speed = 0; // arrive standing still
     show(false);
-    ctx.land(r.x, r.z, !flying); // from the air: swoop down; from the street: just be there
+    ctx.land(r.x, r.z, !flying, r.along); // from the air: swoop down; from the street: just be there
   }
 
   function show(on) {
@@ -143,8 +146,8 @@ export function createFullMap(ctx, map, where) {
   map.onTile(() => {
     dirty = true;
     if (edge !== EDGE || !map.reach) return;
-    const { x0, z0, cell, cols, rows } = map.reach, rim = GONE * cell; // the squares round the last houses are paper
-    edge = { minx: x0 + rim - 2 * cell, maxx: x0 + cols * cell - rim + 2 * cell, minz: z0 + rim - 2 * cell, maxz: z0 + rows * cell - rim + 2 * cell };
+    const { x0, z0, cell, cols, rows } = map.reach, rim = (GONE - 2) * cell; // the squares round the last houses are paper: two of them stay in view
+    edge = { minx: x0 + rim, maxx: x0 + cols * cell - rim, minz: z0 + rim, maxz: z0 + rows * cell - rim };
   });
 
   // ---------- Drawing

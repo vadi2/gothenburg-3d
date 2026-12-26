@@ -53,3 +53,11 @@ export function shown(line, hidden) {
   });
   return parts.filter((part) => part.length > 1);
 }
+
+/** Points on a line, no more than `step` m apart. */
+export function dense(line, step) {
+  return line.flatMap(([x, z], i) => {
+    const [px, pz] = line[i - 1] ?? [x, z], n = Math.ceil(Math.hypot(x - px, z - pz) / step) || 1;
+    return Array.from({ length: n }, (_, k) => [px + (x - px) * (k + 1) / n, pz + (z - pz) * (k + 1) / n]);
+  });
+}

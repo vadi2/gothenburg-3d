@@ -1,7 +1,7 @@
 // Flattens the city layers into typed arrays the map worker can take over without copying.
 // Works in short slices so the ride never stutters while it runs.
 import { inE6, inRealStreets } from '../../core/beyond-edge.js';
-import { mappedLines, shown } from '../../core/land-beyond.js';
+import { dense, mappedLines, shown } from '../../core/land-beyond.js';
 import { roadWidth } from '../../core/road-width.js';
 import { KINDS } from './kinds.js';
 
@@ -67,7 +67,7 @@ export async function packCity({ segments, water, landuse, buildings, woods = []
   if (land) await each([...mappedLines(land)], ([, place, line]) => {
     if (place === HEDGE || place === BED) return;
     const k = place < 4 ? K.main : place < SMALL ? K.road : K.path;
-    for (const part of shown(dense(line), place < HIGHWAYS ? inE6 : inRealStreets)) {
+    for (const part of shown(dense(line, STEP), place < HIGHWAYS ? inE6 : inRealStreets)) {
       shape(k, [part.flatMap(([x, z]) => [x * 10, -z * 10])], land.widths[place]);
       if (place >= HIGHWAYS) lanes.push({ xz: Float32Array.from(part.flat()), width: land.widths[place] });
     }
@@ -90,12 +90,7 @@ export async function packCity({ segments, water, landuse, buildings, woods = []
   };
 }
 
-const STEP = 40; // m
-/** With a point every STEP m at least: whether a stretch lies in a strip is asked at its points. */
-const dense = (line) => line.flatMap(([x, z], i) => {
-  const [px, pz] = line[i - 1] ?? [x, z], n = Math.ceil(Math.hypot(x - px, z - pz) / STEP) || 1;
-  return Array.from({ length: n }, (_, k) => [px + (x - px) * (k + 1) / n, pz + (z - pz) * (k + 1) / n]);
-});
+const STEP = 40; // m between the points of a street at which is asked whether it lies in a strip
 
 /** How many squares it is from here to the nearest real house or street. */
 export function emptiness({ x0, z0, cell, cols, rows, far }, x, z) {

@@ -129,13 +129,13 @@ export function createMapEngine(ctx) {
     return missing.length === 0;
   }
 
-  /** The nearest street of the land round the city, as ctx.nearestRoad() gives those in it, or null. */
+  /** The nearest street of the land round the city, as ctx.nearestRoad() gives those in it, or null. `along`: the way it runs, for ctx.land(). */
   function nearestFar(x, z, r) {
     let best = null, least = r * r;
     for (const { xz, width } of farStreets) for (let i = 0; i + 3 < xz.length; i += 2) {
       const ax = xz[i], az = xz[i + 1], dx = xz[i + 2] - ax, dz = xz[i + 3] - az, along = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
       const px = ax + dx * along, pz = az + dz * along, d = (px - x) ** 2 + (pz - z) ** 2;
-      if (d < least) { least = d; best = { x: px, z: pz, dist: Math.sqrt(d), seg: { xz, width, name: '' } }; }
+      if (d < least) { least = d; best = { x: px, z: pz, dist: Math.sqrt(d), along: Math.atan2(dx, dz), seg: { xz, width, name: '' } }; }
     }
     return best;
   }

@@ -1,6 +1,7 @@
 // Hills. Loads the height grid (pipeline/build_terrain.py: the city's laser-scanned ground), makes ctx.heightAt follow it
 // and draws the ground. Flat layers are laid onto the hills later by terrain-drape.js.
 // The river, canals and quays are y = 0.
+import { inside } from '../core/beyond-edge.js';
 import { withStrips } from '../core/beyond-edge.js';
 import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
 import { inflate } from '../core/unpack.js';
@@ -24,9 +25,8 @@ export default {
     const [head, [buf, fine], { water }, { buildings }] = await Promise.all([ctx.load('terrain'), bin, ctx.load('water'), ctx.load('buildings')]);
     const t0 = performance.now();
     const T = terrainField(head, buf, fine);
-    // T.beyond: the heights outside this grid, once outskirts.js has brought them
-    const x1 = T.x0 + (T.cols - 1) * T.cell, z1 = T.z0 + (T.rows - 1) * T.cell;
-    ctx.setHeightFn((x, z) => (T.beyond && (x < T.x0 || z < T.z0 || x > x1 || z > z1) ? T.beyond : T.heightAt)(x, z));
+    // T.beyond: the heights outside the city, T.outside (x0, z0, x1, z1, m), once outskirts.js has brought them. This grid goes on for a kilometre there, but its streets lie higher
+    ctx.setHeightFn((x, z) => (T.beyond && !inside(T.outside, x, z) ? T.beyond : T.heightAt)(x, z));
     ctx.terrain = T;
     T.water = lowRings(water, buildings); // where the ground is cut open
 

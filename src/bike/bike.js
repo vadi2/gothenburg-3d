@@ -56,8 +56,8 @@ export function createBike(ctx) {
       chase.reset();
     },
     /** Snap to the nearest rideable road near x,z, on the right-hand side. facing: the way to go along it, if it
-     *  matters. outside: not under a roof, nor right beside one (for landings from the air). */
-    spawnOnRoad(x, z, facing = null, outside = false) {
+     *  matters. outside: not under a roof, nor right beside one (for landings from the air). here: at this very place, if it is free. */
+    spawnOnRoad(x, z, facing = null, outside = false, here = false) {
       const rideable = (s) => !['motorway', 'trunk', 'steps', 'layby'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
       // Beyond the streets of the map: where you asked, or the nearest spot round it on the same level that is clear of walls, posts and parked cars, the camera too. From there you look at what you asked for.
@@ -83,7 +83,7 @@ export function createBike(ctx) {
         }
         return false;
       };
-      if ((!r || ((outside || facing === null) && r.dist > FAR_STREET)) && openGround()) return;
+      if ((!r || here || ((outside || facing === null) && r.dist > FAR_STREET)) && openGround()) return;
       const fits = ({ x: px, z: pz, seg }) => clear(px, pz) && !ctx.penAt?.(px, pz) && !ctx.parkedAt?.(px, pz, surfaceOf(seg, px, pz)) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
       // Starting over while riding: a street at your own height, not the bridge above you or the road below.
       if (r && facing !== null && !outside) {
