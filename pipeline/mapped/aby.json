@@ -8,6 +8,7 @@
   [2210.9, 6019.4, {"look": "abyPointSedum", "h": 122, "k": "#4b4c4d", "rs": "flat", "c": "apartments"}],
   [2261.7, 6049.1, {"look": "abyPointSedum", "h": 151, "k": "#4b4c4d", "rs": "flat", "c": "apartments"}],
   [2260.3, 6088.6, {"look": "abyPointDark", "h": 180, "k": "#4b4c4d", "rs": "flat", "c": "apartments"}],
+  [2025, 6275, {"look": "abyOffice", "h": 38, "k": "#4b4c4d", "rs": "flat", "c": "office"}],
   [2137.4, 6000.1, {"look": "abyOffice", "h": 74, "k": "#4b4c4d", "rs": "flat", "c": "office"}],
   [2086.9, 6019.4, {"look": "abyOffice", "h": 74, "k": "#4b4c4d", "rs": "flat", "c": "office"}],
   [2630.7, 6054.7, {"look": "abyPair", "h": 60, "k": "#8f5340", "rs": "gabled", "c": "detached", "gables": ""}],

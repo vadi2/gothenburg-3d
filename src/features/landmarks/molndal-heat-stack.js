@@ -10,7 +10,7 @@ const HIGH = 32, FOOT = 1.7, TOP = 1.15, radius = (y) => FOOT + ((TOP - FOOT) * 
 function build(p) {
   p.cyl(FOOT + 0.1, FOOT + 0.1, 5, 16, CONCRETE, 0, -2, 0); p.cyl(TOP, FOOT, HIGH - 0.5, 16, BRICK, 0, HIGH / 2 + 0.25, 0);
   for (const y of [HIGH - 2.4, HIGH - 0.35]) p.cyl(radius(y) + 0.14, radius(y) + 0.14, 0.5, 16, RIM, 0, y, 0);
-  p.cyl(TOP - 0.3, TOP - 0.3, 0.1, 16, SOOT, 0, HIGH - 0.06, 0);
+  p.cyl(TOP - 0.3, TOP - 0.3, 0.1, 16, SOOT, 0, HIGH, 0);
   for (const z of [-0.2, 0.2]) p.limb([FOOT + 0.12, 2.6, z], [TOP + 0.3, HIGH, z], 0.025, 0.025, IRON, 4);
   for (let y = 3; y < HIGH; y += 0.6) p.limb([radius(y) + 0.13, y, -0.2], [radius(y) + 0.13, y, 0.2], 0.014, 0.014, IRON, 4);
 }

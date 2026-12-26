@@ -6,7 +6,7 @@ import { INNER, OUTER } from '../yards/aby-track.js';
 import { wireTexture } from '../yards/preschool.js';
 
 const STEP = 2.5, WALL = 0.45, WIRE = 1.05, WHITE_RAIL = 1.05, MESH = 0.4; // m: from post to post; heights; what one picture of the wire covers
-const GATES = [[2235.9, 6204.9], [1824.3, 6347.4], [2222, 6212], [1838, 6341]], GATE = 7; // m round them nothing stands
+const GATES = [[2235.9, 6204.9], [1824.3, 6347.4], [2214.8, 6215.5], [1838, 6341]], GATE = 7; // m round them nothing stands
 const colour = (hex) => new THREE.Color(hex).toArray(), CONCRETE = colour('#a39d92'), LARCH = colour('#9a7550'), STEEL = colour('#6d7270'), WHITE = colour('#e6e6e0');
 
 export default {

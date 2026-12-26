@@ -13,7 +13,7 @@ import { farParks, waterGeometry } from '../src/yards/far-parks.js';
 import { area, middle, readLayer } from './lib/sense.mjs';
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
-const { read } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { read } = await vite.ssrLoadModule('/src/core/land-beyond.js');
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 
