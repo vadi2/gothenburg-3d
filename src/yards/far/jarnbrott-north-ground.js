@@ -1,4 +1,4 @@
-// Made by pipeline/far_ground.py jarnbrott-north, from OpenStreetMap (ODbL), how full the rows are from the city's aerial photo (CC0): don't edit, what is missing goes into jarnbrott-north.js. Format: ../far.js
+// Made by pipeline/far_osm_ground.py jarnbrott-north, from OpenStreetMap (ODbL), how full the rows are from the city's aerial photo (CC0): don't edit, what is missing goes into jarnbrott-north.js. Format: ../far.js
 export const YARDS = [
   [[[-2681.2,5758.3],[-2695.6,5765.0],[-2700.4,5765.0],[-2682.0,5756.5],[-2666.4,5750.0],[-2661.2,5750.0]]],
   [[[-2708.9,5626.0],[-2709.3,5625.7],[-2711.9,5628.8],[-2716.0,5625.5],[-2715.5,5625.0],[-2708.0,5625.0]]],

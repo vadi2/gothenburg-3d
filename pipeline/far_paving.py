@@ -29,7 +29,7 @@ def whole(p):
 
 
 def laid(place):
-    """What is laid there already, by far_ground.py (<place>-ground.js) and by hand (COURTS in <place>.js): nothing comes on top of it."""
+    """What is laid there already, by far_osm_ground.py (<place>-ground.js) and by hand (COURTS in <place>.js): nothing comes on top of it."""
     here, rows = HERE.parent / "src/yards/far", []
     for path in (here / f"{place}-ground.js", here / f"{place}.js"):
         for line in path.read_text().splitlines() if path.exists() else []:

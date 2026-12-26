@@ -1,4 +1,4 @@
-// Made by pipeline/far_ground.py frolunda-torg-east, from OpenStreetMap (ODbL), how full the rows are from the city's aerial photo (CC0): don't edit, what is missing goes into frolunda-torg-east.js. Format: ../far.js
+// Made by pipeline/far_osm_ground.py frolunda-torg-east, from OpenStreetMap (ODbL), how full the rows are from the city's aerial photo (CC0): don't edit, what is missing goes into frolunda-torg-east.js. Format: ../far.js
 export const YARDS = [
   [[[-2946.4,5750.0],[-2945.5,5753.9],[-2930.7,5755.3],[-2920.8,5755.5],[-2920.3,5755.7],[-2920.1,5757.6],[-2920.7,5759.8],[-2920.1,5760.0],[-2920.1,5760.6],[-2920.6,5761.9],[-2921.5,5761.6],[-2923.4,5765.0],[-2925.8,5765.0],[-2922.9,5760.0],[-2922.2,5757.5],[-2930.9,5757.3],[-2945.0,5756.0],[-2942.6,5765.0],[-2946.4,5765.0],[-2950.1,5750.0]]],
   [[[-2997.3,5762.2],[-2995.0,5765.0],[-2997.6,5765.0],[-2998.5,5764.0],[-2999.2,5765.0],[-3000.0,5765.0],[-3000.0,5762.6],[-2991.8,5750.0],[-2989.4,5750.0]]],
