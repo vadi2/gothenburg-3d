@@ -9,7 +9,7 @@ import { LOOKS as VILLAS, PAINT, WHITE } from './grimmered.js';
 import { LAMELLA, MODERN, WOOD } from '../styles.js';
 import { ALONG, SLOPING } from './grimmered-wings.js';
 
-const FLAT = { roof: 'flat', cap: '#dcdad3', board: 0.22, noPlant: 1, stack: 0, plain: 1 };
+export const FLAT = { roof: 'flat', cap: '#dcdad3', board: 0.22, noPlant: 1, stack: 0, plain: 1 };
 const PAINTS = [...WHITE, ...Object.values(PAINT).flat()];
 const BRICKS = [...VILLAS.grimmeredTanBrick.walls, ...VILLAS.grimmeredRedBrick.walls, ...VILLAS.grimmeredBrickRow.walls];
 
@@ -28,10 +28,10 @@ const SHAPED = [
   [-3573, 3072, { roof: 'pyramidal', pitch: 1.4, tight: 1, shut: 1, sober: 2 }],
   [-3872, 3588, { roof: 'gabled', pitch: 0.5, ridge: [1, 0] }],
 ];
-const GABLED = { roof: 'gabled', pitch: 0.4 }; // how steep is a guess
+export const GABLED = { roof: 'gabled', pitch: 0.4 }; // how steep is a guess
 const UNDER_SLOPES = [...[...TILED, ...SLOPING].map(([x, z, fx, fz]) => [x, z, { roof: 'skillion', pitch: 0.4, falls: [fx, -fz] }]), ...SHAPED];
 
-const sloped = (roof) => ({ stack: 0, sober: 1, plain: 1, lights: 0, ...roof });
+export const sloped = (roof) => ({ stack: 0, sober: 1, plain: 1, lights: 0, ...roof });
 
 /** A paint as extrude.js mutes it on the house itself, which has the colour in `fc` and not in a look. */
 export const muted = (c) => { const { h, s, l } = new Color(c).getHSL({}, SRGBColorSpace); return `#${new Color().setHSL(h, Math.min(s, 0.42), Math.min(0.82, Math.max(0.3, l)), SRGBColorSpace).getHexString()}`; };
@@ -70,20 +70,27 @@ export function settle(buildings, chance) {
 
 /** The colour of the walls of the nearest house that has one of the paints above, and the way straight out from its wall, east and north. */
 function wallBeside(annexe, x, z, buildings, chance) {
-  let best = NEXT, wall, beside;
+  const paintOf = (b) => { const paints = VILLAS[b.look]?.walls; return paints ? paints[Math.floor(chance(b) * paints.length)] : b.fc; };
+  const beside = houseBeside(annexe, x, z, buildings, (b) => { const paint = paintOf(b); return paint && LOOKS[`annexe${paint}`]; });
+  return beside ? { wall: paintOf(beside), way: wayOut(annexe.r[0], beside.r[0]) } : {};
+}
+
+/** The nearest house against which `annexe` stands, of those that `fits` lets through. */
+export function houseBeside(annexe, x, z, buildings, fits) {
+  let best = NEXT, beside;
   for (const b of buildings) {
-    const paints = VILLAS[b.look]?.walls, paint = paints ? paints[Math.floor(chance(b) * paints.length)] : b.fc, r = b.r[0];
-    if (!paint || !LOOKS[`annexe${paint}`] || Math.hypot(r[0] / 10 - x, -r[1] / 10 - z) > REACH) continue;
+    const r = b.r[0];
+    if (Math.hypot(r[0] / 10 - x, -r[1] / 10 - z) > REACH || !fits(b)) continue;
     for (let i = 0; i < annexe.r[0].length; i += 2) for (let v = 0; v < r.length; v += 2) {
       const w = (v + 2) % r.length, d = toSegment(annexe.r[0][i] / 10, annexe.r[0][i + 1] / 10, r[v] / 10, r[v + 1] / 10, r[w] / 10, r[w + 1] / 10);
-      if (d < best) { best = d; wall = paint; beside = r; }
+      if (d < best) { best = d; beside = b; }
     }
   }
-  return { wall, way: beside && wayOut(annexe.r[0], beside) };
+  return beside;
 }
 
 /** Square to the side of `ring` whose middle is nearest to the outline `house`. */
-function wayOut(ring, house) {
+export function wayOut(ring, house) {
   let best = Infinity, way;
   for (let i = 0; i < ring.length; i += 2) {
     const k = (i + 2) % ring.length, dx = ring[k] - ring[i], dy = ring[k + 1] - ring[i + 1], x = ring[i] + dx / 2, y = ring[i + 1] + dy / 2;

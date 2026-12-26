@@ -91,6 +91,7 @@ import * as southOfTheHospital from './south-of-the-hospital.js';
 import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as harlanda from './harlanda.js';
+import * as harlandaAnnexes from './harlanda-annexes.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
@@ -351,7 +352,7 @@ const DISTRICTS = [
   bjorkekarrVillasEast,
   stensjonFar, // before easternEstates, as kviberg
   easternEstates, // beyond the map, in a list of their own
-  harlanda,
+  harlanda, harlandaAnnexes,
   kalltorp,
   bjorkekarrTops, // after Kålltorp, which sets what stands on its own roofs
   karlJohanstorget,

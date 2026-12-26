@@ -10,7 +10,7 @@ import { APRON, HEDGE, ROUND, WALKS } from './spantorget-walks.js';
 import { ROWS as ROWS_OF_TWINS } from '../buildings/districts/stockvagnsgatan.js';
 
 /** The outline of a way `wide` metres wide along these points. */
-const way = (wide, line) => {
+export const way = (wide, line) => {
   const side = (s) => line.map(([x, z], i) => {
     const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
     return [x - ((b[1] - a[1]) / l) * s, z + ((b[0] - a[0]) / l) * s];
