@@ -204,9 +204,9 @@ function draw(ctx, boards, gravel, courts, cemeteries, park, raised) {
   lay('far-yards-asphalt', [...[...YARDS.map((rings) => rings.map(flat)), ...paths(0)].map((rings) => [rings, [0, 0, 0]]), ...STRIPS.map((rings) => [rings.map(flat), [0, 0, 0], 0, COURT - LIFT])], LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
   const mown = (sand) => park.ground.filter(([surface]) => (surface === 'bunker') === sand).map(([surface, ...rings]) => [rings, new THREE.Color(MOWN[surface]).toArray(), courtPhoto(MOWN[surface])]);
   lay('far-yards-courts', [...COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), ...mown(true)], COURT, courts[0], 'color');
-  /** How much lower than COURT these slabs may lie: not those in `raised`, and so high that no crest of the ground between their corners comes through. */
+  /** How far from COURT these slabs lie. As low as they may: not those in `raised`, and so high that no crest of the ground between their corners comes through. */
   const lower = (ring) => {
-    if (raised.has(ring)) return 0;
+    if (raised.has(ring)) return 0.01; // over the gravel, which lies at COURT too
     let crest = 0;
     const corners = [...cut(triangulateRings([flat(ring)], 0))].map(([x, , z]) => [x, high(x, z), z]);
     for (let i = 0; i < corners.length; i++) {
