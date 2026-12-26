@@ -31,6 +31,9 @@ LEAST = 30            # m2
 AT_WALL = 12          # m: nearer to a house its shade is the likelier reason
 STREET = 6            # m wide, where roads.json says nothing
 
+ROCKY = [shapely.Point(-1736, -1130).buffer(85),  # the hill under Masthuggskyrkan: rock with scrub over half of it (docs/reference/stigbergstorget.md)
+         shapely.box(-2022, -405, -1996, -285)]    # the cutting west of Kunskapsgatan, read off photos from the street: rock wherever it is not green
+
 
 def ground(data):
     """Heights in m, one for every 4 m of the box, north up."""
@@ -49,7 +52,8 @@ def main(raw, data):
         look_at(box)
         a = ndimage.gaussian_filter(picture(raw).astype(np.float32) / 255, (1.6, 1.6, 0))
         light = a.mean(2)
-        pale = (light > PALE) & (a[..., 0] - a[..., 2] < WARM * light) & (a[..., 1] - (a[..., 0] + a[..., 2]) / 2 < GREEN * light)
+        hue = (a[..., 1] - (a[..., 0] + a[..., 2]) / 2) / (light + 0.02)
+        pale = (light > PALE) & (a[..., 0] - a[..., 2] < WARM * light) & (hue < GREEN)
         slope, _ = slopes(data)
         north = np.gradient(ndimage.gaussian_filter(ground(data), 1), 4)[0]
         north = np.repeat(np.repeat(north, STEP, 0), STEP, 1)[:light.shape[0], :light.shape[1]] > NORTHWARD * slope
@@ -57,8 +61,9 @@ def main(raw, data):
         rock = pale & (slope > SLOPE) & ~theirs & ~drawn([g for g in houses + streets if g.intersects(shapely.box(*box))])
         rock = ndimage.binary_opening(ndimage.binary_closing(rock, iterations=2), iterations=3)
         rock = ndimage.binary_dilation(ndimage.binary_closing(rock, iterations=SPREAD), iterations=3)
-        shady = (light < DIM) & (a[..., 1] - (a[..., 0] + a[..., 2]) / 2 < yards.GREEN * light) & north & (slope > SLOPE) & ~theirs
+        shady = (light < DIM) & (hue < yards.GREEN) & north & (slope > SLOPE) & ~theirs
         shady &= ~drawn([g.buffer(AT_WALL - FROM_WALL) for g in houses if g.intersects(shapely.box(*box))])
+        shady |= drawn(ROCKY) & (hue < yards.GREEN) & (slope > SLOPE) & ~drawn([g for g in houses if g.intersects(shapely.box(*box))])
         rock |= ndimage.binary_opening(ndimage.binary_closing(shady, iterations=4), iterations=4)
         stone += outlines(rock, LEAST, 1)
         soil += outlines(~theirs, 1000, 2)
