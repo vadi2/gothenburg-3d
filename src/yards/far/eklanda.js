@@ -2,7 +2,7 @@
 // Format: ../far.js. How full the car parks are is off the same photo; which sort of play thing stands where is mostly a guess.
 import { EKLANDA_ASPHALT, EKLANDA_HEDGES, EKLANDA_SLABS } from '../eklanda-ground.js';
 
-export const BUILT = [[0, 5740, 560, 6480]], HEDGED = BUILT, HEDGES = EKLANDA_HEDGES;
+export const BUILT = [[0, 5740, 560, 6480]], HEDGED = BUILT, HEDGES = EKLANDA_HEDGES, FELLED = [[178.5, 6280.5]]; // a crown of the height map right in a hedge
 
 export const YARDS = EKLANDA_ASPHALT, PAVED = EKLANDA_SLABS.map(([outline]) => ['#9b968c', outline]);
 
