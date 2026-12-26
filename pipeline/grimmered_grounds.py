@@ -244,6 +244,8 @@ HEDGE = 0.35 # m: half the width of a hedge
 THIN, EDGE = 0.4, 1.2  # m: half the width of a strip too thin to leave, and of one beside a lane
 HERE = shapely.union_all([shapely.box(-4560, -4870, -3450, -3640), shapely.box(-4480, -3140, -4176, -2850), shapely.box(-4492, -5168, -3985, -4690)])  # m east and north
 
+RED = [(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4700), (-4330, 4672), (-4330, 4712), (-4388, 4716), (-4388, 4735), (-4410, 4745), (-4404, 4781), (-4374, 4781), (-4374, 4792), (-4485, 4816), (-4485, 4740)]  # Grimmereds by: its lanes are reddish in the photos, the drives to its garages are not
+
 VERGES = [  # strips of grass and hedge in that asphalt, width and middle line: along the street of the works, round the brown house, along the big street in the east
     (2.6, [(-4160.5, 5160), (-4149, 5196)]), (1.6, [(-4137, 5257), (-4122.5, 5291), (-4115, 5312)]), (5, [(-4124.5, 5249), (-4111, 5284)]), (2, [(-4055.5, 5172), (-4052.5, 5212), (-4050, 5262)]), (2, [(-4046.8, 5270), (-4046.5, 5316)]),
     (1.4, [(-4156, 5374), (-4120, 5360.5), (-4099, 5353.5)]), (1.4, [(-4157.5, 5380), (-4148, 5407), (-4134, 5440), (-4130.4, 5452)]), (1.6, [(-4090, 5355), (-4076, 5393), (-4070, 5410)]),
@@ -296,7 +298,11 @@ def main(data):
         new += rows(1, slab.difference(laid))
         laid = laid.union(slab)
     streets = shapely.union_all([g for g in ribbons(data) if g.intersects(asphalt)])  # they are drawn already, a little narrower
-    new += rows(0, shapely.set_precision(without_strips(asphalt.difference(laid | streets.buffer(-0.5)), THIN), 0.1))  # valid in decimetres as well
+    red = north(RED)
+    for p in polygons(shapely.set_precision(without_strips(asphalt.difference(laid | streets.buffer(-0.5)), THIN), 0.1)):  # valid in decimetres as well
+        parts = [(0, p - red), (3, p & red)] if p.intersects(red) else [(0, p)]
+        for kind, part in parts:
+            new += rows(kind, shapely.set_precision(part, 0.1))
     new += rows(0, fronts.difference(laid))
     # What the program saw in the playground is its sand; there, here and under the asphalt of asphalt_yards.py what it saw gives way, and so does paving from before the houses there were added.
     parks = [shape(a) for a in read("car-parks")["areas"]]

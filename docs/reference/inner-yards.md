@@ -55,3 +55,15 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
 - Heden, Ullevi and the blocks inside the moat (yards of offices, mostly paved), Chalmers and Guldheden (T35).
 
 **Still missing:** cellar stairs; what stands on the hard ground (kiosks, posts, markings).
+
+## Yards read by hand (T42, 26 December 2026)
+**Shade is readable.** The city's photo service gives PNG at 8 cm a pixel (`layers=orto_2025&format=image/png`); divide it by its own blurred brightness where that is low, and walls, beds and cars show in yards
+that look black. In JPEG copies the shade is only noise. The hue is still off: read shapes there, not colours.
+
+| Yard (x, z) | Real | How it is made |
+|---|---|---|
+| Bastionsplatsen (322, 320), at Stora Nygatan | Two low walls, 11.9 x 0.5 m and 11.8 x 0.4 m, 0.2 to 0.7 m high (the city's survey); a low hedge behind the western one | `traced-fences.js`; 0.5 m high all along; that they are for sitting is assumed |
+| (499, 926), Vasastaden | Two lawns with grey slabs round them; a long low planting on the second | `front_lawns.py`; a clipped hedge for the planting |
+| (-487, 1064), Haga | A ball court, pale green, inside a fence | `pitches.py`: artificial turf; the lines and goals are the game's |
+| (29, 1285), Annedal | A garden 4 m down between walls with three places of slabs, a paved way above it with planted beds | `front_lawns.py`; what grows in the beds is invented |
+| (889, 893), off Avenyn | A long wall; smooth asphalt above it, a lawn and old paving below | `asphalt_yards.py`, `front_lawns.py`, `traced-fences.js`; the wall's height over the asphalt is a guess |
