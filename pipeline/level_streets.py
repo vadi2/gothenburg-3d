@@ -41,6 +41,7 @@ TOGETHER = 60.0   # how firmly: between them the ground is too coarse for a step
 SMOOTH_PATH = 300.0  # the same for a cycle path as SMOOTH, below: it follows the ground more closely
 SMOOTH = 1500.0   # how even the street is along its length: larger = longer waves are ironed out
 SIDEWAYS = 11.0   # m between streets, or their two halves, that lie at the same height
+TERRACE = (0.25, 0.5)  # slope between two streets or tracks, by their measured heights, from which that holds less, and not at all: Masthuggsterrassen, 8 m higher, pulled Andra Långgatan up by 0.9 m
 MOST = 4.0        # m that a bed may rise or sink, about, from the ground down its middle or from its measured height
 EVEN = (12.0, 0.5)  # m along which it may lie as high and as low as that in a car park, and m beyond: ironed out, the slope of a lane that comes down to it went on to its end, 2 m into the ground
 BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for a cut, which is rock
@@ -430,7 +431,10 @@ def beds(data, raw, ground, segments, places, free, ends, under_streets, solid):
     across = np.abs((d * D[beside[:, 0]]).sum(axis=1)) < STEP * 0.6  # abreast, not one after the other
     beside = beside[across]
     firm = np.where(bike[beside].sum(axis=1) == 1, TOGETHER, 2)
-    weight = np.concatenate([np.full(len(same) + len(touch), SMOOTH), firm * np.clip(1.5 - np.hypot(*d[across].T) / SIDEWAYS, 0, 1), np.full(shared.sum(), 60.0)])
+    wide = np.hypot(*d[across].T)
+    steep = np.abs(np.diff(y0[beside], axis=1)[:, 0]) / np.maximum(wide, 1)
+    firm = firm * (1 - ~bike[beside].any(axis=1) * under[beside].min(axis=1) * smooth((steep - TERRACE[0]) / (TERRACE[1] - TERRACE[0])))
+    weight = np.concatenate([np.full(len(same) + len(touch), SMOOTH), firm * np.clip(1.5 - wide / SIDEWAYS, 0, 1), np.full(shared.sum(), 60.0)])
     tie = np.concatenate([same, touch, beside, np.stack([i, j], axis=1)[shared]])
     rows = np.arange(len(tie))
     link = sparse.csr_matrix((np.r_[np.ones(len(tie)), -np.ones(len(tie))], (np.tile(rows, 2), tie.T.ravel())), (len(tie), n))
