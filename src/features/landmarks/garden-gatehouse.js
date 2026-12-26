@@ -2,12 +2,12 @@
 // with eight sides and the house with the toilets beside it. Outlines and the heights of the eaves are the city's survey (Baskarta, CC0); shapes and colours are read off four photos in the
 // county's care programme for the park. What is a guess is listed in docs/reference/tradgardsforeningen.md. The gate itself is src/yards/garden-gate.js.
 import { paint } from '../../core/landmark-kit.js';
-import { at, edges, LIT, rect } from './facade.js';
+import { at, edges, LIT, rect, wall } from './facade.js';
 import { boarded } from './garden-entrance.js';
 import { capitals } from './stroke-letters.js';
 
 const BOARDS = paint('#cfae78', 0), LAP = paint('#8d7146', 0), PANEL = paint('#c9a86c', 'wood'), BROWN = paint('#49301f', 0), OAK = paint('#4a3222', 'wood'), WHITE = paint('#eceae2', 0);
-const TILE = paint('#c4673c', 'tile'), CHIMNEY = paint('#a4573f', 'brick'), SHEET = paint('#7d7c78', 0), STONE = paint('#8e877b', 'rubble');
+const TILE = paint('#c4673c', 'tile'), CHIMNEY = paint('#a3563e', 'brick'), SHEET = paint('#7d7c78', 0), STONE = paint('#8e877b', 'rubble');
 const YELLOW = paint('#e0c069', 0), CREAM = paint('#efe9d8', 0), STEEL = paint('#2b2f31', 0), SMOKED = paint('#39444b', 0), GRAVEL = paint('#a3978a', 'step');
 const FOOT = 0.35, THICK = 0.12, EDGE = 0.1; // m
 
@@ -24,10 +24,10 @@ const SEATS = [-8.4, -4.2].flatMap((x) => [0, 3.3, 6.5].map((z) => [x, z]));
 const TOILETS = rect(0, 5.6, 0, 9.2), BOOTH = [[-1.05, -1.5], [-1.1, -4.1], [0.1, -5.45], [2, -5.45], [3.1, -4.2], [3.1, -1.55], [2.05, -0.2], [0.15, -0.25]];
 
 export default [
-  { name: 'Trädgårdsföreningen, Grindstugan', at: [349.8, 428.3], origin: [349.1, 420.6], heading: -43.5, door: [LONG, 7], fine: true, open: true, unplanted: true, tall: 4, build: cottage,
+  { name: 'Trädgårdsföreningen, Grindstugan', at: [349.8, 428.3], origin: [349.1, 420.6], heading: -43.5, door: [LONG, 7], fine: true, open: true, unplanted: true, tall: 4, build: cottage, roofs: [{ ring: rect(...TABLES.x, ...TABLES.z), under: 2.4, top: 2.8 }],
     solids: [MAIN, rect(0.35, LONG - 0.4, FRONT - 0.7, OUT - 0.35), ...POSTS.map(([x, z]) => rect(x - 0.1, x + 0.1, z - 0.1, z + 0.1)), ...SEATS.map(([x, z]) => rect(x - 1, x + 1, z - 0.75, z + 0.75))] },
   { name: 'Trädgårdsföreningen, ticket booth and toilets', at: [360.8, 442.3], origin: [362.2, 436.5], heading: -41.4, door: [0, 4.6], fine: true, open: true, unplanted: true, build: booth,
-    solids: [rect(0.4, 5.2, 0.4, 8.8), rect(-0.75, 2.8, -5.1, -0.3)] },
+    solids: [rect(0.4, 5.2, 0.4, 8.8), [[-0.7, -1.64], [-0.75, -3.97], [0.26, -5.1], [1.84, -5.1], [2.75, -4.07], [2.75, -1.67], [1.88, -0.55], [0.3, -0.6]]] },
 ];
 
 /** A slab of roof through three or four points, tiles or `hex` above, `edge` below and along the sides. */
@@ -45,11 +45,14 @@ const crest = (p, ...pts) => pts.slice(1).forEach((b, i) => p.limb([pts[i][0], p
 
 function cottage(p, f, drop) {
   const b = boarded(f, LAP), sash = { frame: BROWN, fw: 0.14, out: 0.07, bars: [1, 1], bar: WHITE, sill: 0.14, lit: 0.7, depth: 0.1 }, door = { ...sash, sill: 0, glass: OAK, bars: [1, 1], panes: true, bar: BROWN };
-  const [north, gate, , moat] = edges(MAIN), [, , front] = edges(GABLE), [, porchSide, porchFront] = edges(PORCH), [, , shedFront, shedSide] = edges(SHED);
+  const [north, gate, , moat] = edges(MAIN), [, wingGate, front, wingMoat] = edges(GABLE), [, porchSide, porchFront] = edges(PORCH), [, , shedFront, shedSide] = edges(SHED);
   // Walls of lying boards on a stone foot, brown at every corner.
   for (const r of [MAIN, GABLE, PORCH, SHED]) f.band(r, -drop, FOOT, 0.06, STONE);
   const low = 2.75, walls = [[north, low], [gate, 3], [moat, 3], [front, 3.1], [porchSide, low], [porchFront, low], [shedFront, low], [shedSide, low]];
-  for (const [e, top] of walls) f.quad(BOARDS, [e.a[0], FOOT, e.a[1]], [e.b[0], FOOT, e.b[1]], [e.b[0], top, e.b[1]], [e.a[0], top, e.a[1]], [e.n[0], 0, e.n[1]]);
+  for (const [e, top] of walls) wall(f, e, FOOT, top, BOARDS);
+  // Up to the sloping sheet of the low roofs, and between those and the eaves of the gable.
+  wall(f, porchSide, low, (x, z) => 3.05 - ((z - FRONT + 0.3) * 0.3) / 3.55, BOARDS); wall(f, shedSide, low, (x, z) => 3 - ((z - FRONT + 0.3) * 0.2) / 3.55, BOARDS);
+  for (const e of [wingGate, wingMoat]) wall(f, e, 2.6, 3.75, BOARDS);
   // The gables follow the two slopes of the roof up to the clipped end.
   const gableUp = (e, y0, left, right) => { // left, right: [distance and height at the wall, distance at the break]
     const P = (t, y) => { const [x, z] = at(e, t); return [x, y, z]; };
@@ -66,7 +69,7 @@ function cottage(p, f, drop) {
   for (const t of [1.45, 4.35]) b.open(front, t, 0.95, 1.05, 1.6, sash);
   b.open(front, front.len / 2, 3.5, 0.9, 1.15, sash);
   b.open(porchFront, porchFront.len / 2, 1, 1, 1.25, { ...sash, lit: 1 });
-  b.open(porchSide, 1.15, 1, 0.8, 1.25, { ...sash, lit: 1 }); b.open(porchSide, 2.6, FOOT + 0.05, 0.95, 2.1, { ...door, glass: LIT }); p.steps(...at(porchSide, 2.6, 0.05), ...porchSide.n, 1.5, FOOT + 0.05, 0.6);
+  b.open(porchSide, 1.15, 1, 0.8, 1.25, { ...sash, lit: 1 }); b.open(porchSide, 2.6, FOOT + 0.05, 0.95, 2.1, { ...door, glass: LIT }); p.steps(...at(porchSide, 2.6, 0.05), ...porchSide.n, 1.3, FOOT + 0.05, 0.6);
   b.open(shedSide, shedSide.len / 2 + 0.4, FOOT + 0.05, 0.9, 2, door); p.steps(...at(shedSide, shedSide.len / 2 + 0.4, 0.05), ...shedSide.n, 1.4, FOOT + 0.05, 0.5);
   for (const [e, top] of walls) {
     const [t0, t1] = spans.get(e) ?? [];
@@ -105,6 +108,7 @@ function cottage(p, f, drop) {
   sheet(f, [[x0, y(x0), z0], [x1, y(x1), z0], [x1, y(x1), z1], [x0, y(x0), z1]], SMOKED, STEEL);
   for (const [x, z] of POSTS) p.box(0.08, y(x) - p.ground(x, z), 0.08, STEEL, x, (y(x) + p.ground(x, z)) / 2, z);
   for (let z = z0; z < z1 + 0.1; z += (z1 - z0) / 9) p.limb([x0, y(x0) + THICK + 0.02, z], [x1, y(x1) + THICK + 0.02, z], 0.03, 0.03, STEEL, 4);
+  p.bare(...rect(x0, x1, z0, z1));
   for (let i = 0; i < 9; i++) for (let k = 0; k < 10; k++) { // gravel under it, laid on the slope of the ground
     const P = (a, c) => { const x = x0 + ((x1 - x0) * a) / 9, z = z0 + ((z1 - z0) * c) / 10; return [x, p.ground(x, z) + 0.05, z]; };
     f.quad(GRAVEL, P(i, k), P(i + 1, k), P(i + 1, k + 1), P(i, k + 1), [0, 1, 0]);
@@ -124,24 +128,20 @@ function booth(p, f, drop) {
     for (const e of edges(r)) { for (const t of [0.07, e.len - 0.07]) f.block(...at(e, t), ...e.n, 0.14, 0.2, top, 0.05, BROWN); f.block(...at(e, e.len / 2), ...e.n, e.len, top - 0.16, top, 0.04, BROWN); }
   }
   const [north, park, street, path] = edges(house), pathDoors = [2.6, 5.8];
-  for (const t of [1.6, 4.2, 6.8]) f.window(...at(path, t), ...path.n, 1.7, 0.7, 0.55, small);
+  for (const t of [1.45, 4.2, 7]) f.window(...at(path, t), ...path.n, 1.7, 0.7, 0.55, small);
   for (const t of pathDoors) f.window(...at(path, t + 0.05), ...path.n, 0.15, 0.85, 2, door);
   f.window(...at(street, street.len / 2), ...street.n, 0.95, 2.2, 1.2, { ...small, bars: [3, 0], lit: 1 }); f.block(...at(street, street.len / 2), ...street.n, 2.5, 0.88, 0.95, 0.3, OAK);
   f.window(...at(park, 1.6), ...park.n, 0.15, 0.95, 2.05, door); for (const t of [3.6, 6.4]) f.window(...at(park, t), ...park.n, 1.7, 0.7, 0.55, small);
   f.window(...at(north, 4.1), ...north.n, 1.7, 0.6, 0.55, small);
-  for (const e of edges(eight)) { // a door towards the house, hatches to the path, small windows to the park
+  for (const e of edges(eight)) { // blank towards the house, a hatch to the path, small windows on the other six sides
     const m = at(e, e.len / 2), wide = e.len > 1.9;
     if (e.n[1] > 0.9) continue;
     if (e.n[0] < -0.9) { f.window(...m, ...e.n, 1, 1.5, 1, { ...small, bars: [2, 0], lit: 1 }); f.block(...m, ...e.n, 1.8, 0.93, 1, 0.28, OAK); } else f.window(...m, ...e.n, 1.35, wide ? 0.8 : 0.62, 0.62, small);
   }
   // Tiled hips; the booth's roof ends in a point.
-  const H = 4.45, end = 2.8, m = 2.8;
-  for (const [a, c, u, v] of [[0, 1, 0, 0], [1, 2, 0, 1], [2, 3, 1, 1], [3, 0, 1, 0]]) {
-    const A = TOILETS[a], B = TOILETS[c], top = (k) => [m, H, k ? 9.2 - end : end];
-    sheet(f, u === v ? [[A[0], EAVES, A[1]], [B[0], EAVES, B[1]], top(u)] : [[A[0], EAVES, A[1]], [B[0], EAVES, B[1]], top(v), top(u)]);
-  }
-  crest(p, [m, H, end], [m, H, 9.2 - end]);
-  for (const [i, c] of TOILETS.entries()) crest(p, [c[0], EAVES, c[1]], [m, H, i < 2 ? end : 9.2 - end]);
+  const H = 4.45, end = 2.8, a = [2.8, H, end], b = [2.8, H, 9.2 - end], c = TOILETS.map(([x, z]) => [x, EAVES, z]);
+  sheet(f, [c[0], c[1], a]); sheet(f, [c[1], c[2], b, a]); sheet(f, [c[2], c[3], b]); sheet(f, [c[3], c[0], a, b]);
+  crest(p, a, b); crest(p, c[0], a, c[1]); crest(p, c[3], b, c[2]);
   const tip = [1, 3.65, -2.85];
   BOOTH.forEach((a, i) => { const c = BOOTH[(i + 1) % 8]; sheet(f, [[a[0], LOW, a[1]], [c[0], LOW, c[1]], tip]); crest(p, [a[0], LOW, a[1]], tip); });
   p.ball(0.14, TILE, tip[0], tip[1] + 0.2, tip[2]);
