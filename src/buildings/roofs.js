@@ -22,8 +22,8 @@ export const STEEPLES = {
   'Örgryte nya kyrka': { eaves: 12, wall: '#85604f', brick: 1, roof: '#6fa18f', cap: '#7f9f92', top: 'spire', turrets: 5,
     tower: [2291.3, -493.7, 4.4, 36, 59], naves: [[2296.8, -482, 67, 17, 8], [2299.5, -476.5, 155, 14, 5]] },
   // Its tower's top: the length of its shadow in the aerial photos of 2023 and 2025
-  'Västra Frölunda kyrka': { eaves: 6, wall: '#b7b2a6', roof: '#8b949a', cap: '#74a898', top: 'spire', turrets: 0,
-    tower: [-2708.3, -6499.6, 3.4, 20, 40], naves: [[-2686.5, -6494.5, 12.4, 19.2, 8.85]] },
+  'Västra Frölunda kyrka': { eaves: 6, wall: '#b7b2a6', roof: '#666e6d', cap: '#74a898', top: 'spire', turrets: 0,
+    tower: [-2708.3, -6499.6, 3.4, 20, 40], naves: [[-2686.5, -6494.5, 12.4, 19.2, 8.85], [-2680.9, -6490.9, 102.4, 9, 2.8]] },
   'Sankt Pauli kyrka': { eaves: 12, roof: '#4b5056', cap: '#5c6064', top: 'spire', turrets: 0,
     tower: [2168, 793.9, 3.9, 30, 46], naves: [[2183.5, 797, 8, 16.5, 11.5]] },
   'Tyska kyrkan': { eaves: 11, roof: '#4b5056', cap: '#7f9f92', top: 'lantern', turrets: 0,
