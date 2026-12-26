@@ -2,7 +2,7 @@
 
 The streets between Brunnsparken and the moat. **In the game nearly every house here is one plaster house of around 1900, in white, cream, yellow or pale green.** Real: half of them
 are from the 1970s to 1990s, in **pink marble, patterned brick, black sheet and grey ribs**. Looked at in Standard on 96117bb4; not compared in Cinematic.
-**Built since for Södra Hamngatan's south side and the hotel** (#1250, looked at on 471a5092): the *Game* notes in those two sections and on the round black corner describe the game before, except on Palacehuset, which is still the plain white house, and on Göta Källare, built by hand since 26 December. The hotel's marble slabs and the arcade on round columns came later; its glass stands only half a metre behind them. Left: the black corner has bands of glass now, but is angular, not round. The brick quarter as it stands today comes from drawings and an air photo (T40), not from a street photo.
+**Built since for Södra Hamngatan's south side and the hotel** (#1250, looked at on 471a5092): the *Game* notes in those two sections and on the round black corner describe the game before, except on Palacehuset, which is still the plain white house. The hotel's marble slabs and the arcade on round columns came later; its glass stands only half a metre behind them. Left: the black corner has bands of glass now, but is angular, not round. The brick quarter as it stands today comes from drawings and an air photo (T40), not from a street photo.
 
 Sources: [sydostra-city-report], pp. 22, 29 and 35, and [gullbergsvass-report], in [photos.md](photos.md). The city photos are from winter about 2015, overcast; shops and one building site have
 surely changed. (w) = written there, the rest is seen in the photos, (a) = assumed. Colours are what the pixel shows, much of it in shade. Every x, z of a house lies inside its outline.
@@ -27,7 +27,7 @@ From 178,32 facing yaw 103 and 207,50 facing yaw 75. *Game*: a yellow and a pale
   ochre. Rows of small windows, set-back glass top floors (w), **canopies clad in green copper** (w), one glazed bay in dark red. Five floors.
 - At Hotellplatsen its corner stands on **square brick piers** `#756b5f`, open below. The same on Drottninggatan: rough yellow brick with large square openings to an arcade.
 - **Göta Källare, 320,-2**: pale grey plaster `#8b8f8e` in shade, **grooved ground floor and corners, dark red windows**, small roofs over the middle windows, a **statue in a niche** (four of them), a flat **green copper roof**. Measured off straight photos: [Brunnsparken's two old hotels](brunnsparken-fronts.md). *Game*: white
-  plaster with a pale green hipped roof; no grooves, no niche.
+  plaster with a pale green hipped roof; no grooves, no niche. **Built since** by hand (T09).
 - **Palacehuset, 228,10**: a light, richly decorated Neo-Renaissance front (w) that closes the view through Brunnsparken; floor by floor in [Brunnsparken's two old hotels](brunnsparken-fronts.md). *Game*: a plain white house with a red roof and dormers.
 - The street here: tram tracks in asphalt, between them a strip of setts; black iron posts along the pavement. Brunnsparken's ground is **setts laid in fans** `#75757f`.
 

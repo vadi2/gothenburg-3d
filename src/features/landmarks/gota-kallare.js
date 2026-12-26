@@ -9,7 +9,7 @@ import { at } from './facade.js';
 import { front, spread } from './haga-corners.js';
 import { counter } from './haga-dragonen.js';
 import { door, low } from './linne-east.js';
-import { edge, ledge } from './linne-row.js';
+import { edge } from './linne-row.js';
 import { corbels } from './masonry.js';
 
 const flat = (h) => paint(h, 0), plaster = (h) => paint(h, 'ochre'), stone = (h) => paint(h, 'step');
@@ -61,12 +61,12 @@ function gotaKallare(p, f, drop) {
       H.window(t, 5.5, 1.1, 2, o); H.block(t, 1.36, 5.32, 5.42, 0.12, LEDGE); H.block(t, 1.5, 7.72, 7.84, 0.24, LEDGE); H.block(t, 1.3, 7.62, 7.72, 0.12, WALL);
       for (const y of [8.85, 11.5]) H.window(t, y, 1.1, 1.5, o);
     }
-    for (const y of [8.85, 11.5]) ledge(f, H.e, y - 0.2, y - 0.06, 0.14, LEDGE);
     // Strips of plaster blocks at the corners.
-    for (const t of [STRIP / 2, L - STRIP / 2]) for (let y = BAND + 0.3; y < 13; y += 0.52) H.block(t, STRIP, y, y + 0.46, 0.05, BLOCK);
+    for (const t of [STRIP / 2, L - STRIP / 2]) for (let y = BAND + 0.3; y < 13; y += 0.52) H.block(t, STRIP + (long ? 0 : 0.1), y, y + 0.46, 0.05, BLOCK);
     // Teeth and brackets under the cornice.
     corbels(f.fine, H.e, 13.62, WALL, { pitch: 0.24, w: 0.13, h: 0.16, d: 0.16 }); corbels(f, H.e, CORNICE + 0.05, BLOCK, { pitch: 0.62, w: 0.24, h: 0.34, d: 0.56 });
   }
+  for (const y of [8.85, 11.5]) f.band(PLAN, y - 0.2, y - 0.06, 0.14, LEDGE);
   f.band(PLAN, BAND, BAND + 0.24, 0.1, BLOCK); f.band(PLAN, 13.36, 13.46, 0.08, WALL); f.band(PLAN, 13.62, 13.74, 0.2, WALL);
   f.band(PLAN, CORNICE + 0.05, CORNICE + 0.3, 0.68, BLOCK); f.band(PLAN, CORNICE + 0.3, CORNICE + 0.55, 0.8, BLOCK); f.band(PLAN, CORNICE + 0.55, EAVE, 0.76, COPPER);
 
@@ -101,5 +101,5 @@ function gotaKallare(p, f, drop) {
   f.tri(COPPER, q[0], q[1], a, UP); f.quad(COPPER, q[1], q[2], b, a, UP); f.tri(COPPER, q[2], q[3], b, UP); f.quad(COPPER, q[3], q[0], a, b, UP);
   for (const [x, z, k] of [[3.4, -34, 1.5], [6.2, -33.8, 1]]) p.box(k, 1.1, 1.5, GREY, x, lo + 0.55, z);
   for (const H of [s, n]) for (const t of [0.35, 35.9]) H.drain(t, p.ground(...at(H.e, t, 0.1)), 13.3, GREY, 0.08);
-  for (const H of F) for (let i = 0, k = Math.round(H.e.len / 2.9), l = H.e.len / k; i < k; i++) { const t = (i + 0.5) * l, g = p.ground(...at(H.e, t, 0.1)); if (Math.abs(t - H.e.len / 2) > 0.75 * l) H.block(t, l, g - 1, g + 0.35, 0.07, FOOT); }
+  for (const H of F) for (let i = 0, k = Math.round(H.e.len / 2.9), l = H.e.len / k; i < k; i++) { const t = (i + 0.5) * l, g = p.ground(...at(H.e, t, 0.1)); if (Math.abs(t - H.e.len / 2) > 0.75 * l) H.block(t, l + (H.e.len > 30 ? 0 : 0.14), g - 1, g + 0.35, 0.07, FOOT); }
 }
