@@ -403,7 +403,7 @@ export function groundDrawn(inner, ring) {
 const drawnHeight = (ring, x, z) => surfaceHeight(ring, x, z) + ring.down(x, z);
 
 const NEARBY = 210; // m beyond the map: as far as the trees of BY_MAP reach, and the allotments of the city, 160 m
-const HEDGED = []; // the same of places whose hedges are in far-hedges.json
+const HEDGED = []; // x0, z0, x1, z1 of places whose hedges are in far-hedges.json
 const GARDENS = [[0, -3450, 1003, -2712], [-3250, -3565, -2000, -3200], [-2000, -3450, -1500, -3000], [-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
 const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
 /** Gives two functions. Does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them.

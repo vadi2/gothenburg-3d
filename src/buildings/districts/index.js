@@ -17,7 +17,6 @@ import * as brackeVillas from './bracke-villas.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bramaregardenBlocks from './bramaregarden-blocks.js';
 import * as bruksgatan from './bruksgatan.js';
-import * as ballskar from './ballskar.js';
 import * as backa from './backa.js';
 import * as sagengatan from './sagengatan.js';
 import * as backaTop from './backa-top.js';
@@ -336,18 +335,30 @@ import * as gropegardsgatan from './gropegardsgatan.js';
 
 // New places beyond the old edge: the line goes under your own number, here and in the two lists of numbers in DISTRICTS. Under one name two pull requests would meet, and each stop the other.
 // T51
+import * as hokallaEast from './hokalla-east.js';
 // T52
 // T53
+import * as bifrostSouth from './bifrost-south.js';
+import * as solangen from './solangen.js';
+import * as aby from './aby.js';
 // T54
 // T55
+import * as openPlaces from './open-places.js';
+import * as molndalCentre from './molndal-centre.js';
+import * as brannas from './brannas.js';
 // T56
 // T57
 // T58
 // T59
 // T60
+import * as jarnbrottNorth from './jarnbrott-north.js';
+import * as frolundaTorgEast from './frolunda-torg-east.js';
+import * as jarnbrottVillas from './jarnbrott-villas.js';
 // T61
 // T62
 // T63
+import * as eklanda from './eklanda.js';
+import * as fassberg from './fassberg.js';
 // T64
 import * as mappedFar from './mapped-far.js';
 // T65
@@ -356,12 +367,17 @@ import * as tuveTop from './tuve-top.js';
 // T66
 // T67
 // T68
+import * as eastEdge from './east-edge.js';
 // T69
 // T70
 // T71
 // T72
 // T73
 // T74
+import * as ballskar from './ballskar.js';
+import * as exportgatan from './exportgatan.js';
+import * as exportgatanNorth from './exportgatan-north.js';
+import * as selma from './selma.js';
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
@@ -373,7 +389,6 @@ const DISTRICTS = [
   anggarden,
   avenyn,
   bagaregarden,
-  ballskar, // before westernVillas, which gives every row a look
   stampen,
   strommensberg,
   slattaDammWorks, backaplan,
@@ -415,18 +430,28 @@ const DISTRICTS = [
   morsBacke, godhemsBacke, borgen, masthuggetHeights, majnabbe, hangmattanWest,
   // Places beyond the old edge, before westernVillas, which gives every house there that is left its walls and roof, and before easternEstates:
   // T51
+  hokallaEast,
   // T52
   // T53
+  bifrostSouth,
+  solangen,
+  aby,
   // T54
   // T55
+  openPlaces, molndalCentre, brannas,
   // T56
   // T57
   // T58
   // T59
   // T60
+  jarnbrottNorth,
+  frolundaTorgEast,
+  jarnbrottVillas,
   // T61
   // T62
   // T63
+  eklanda,
+  fassberg,
   // T64
   mappedFar, // only looks
   // T65
@@ -435,12 +460,15 @@ const DISTRICTS = [
   // T66
   // T67
   // T68
+  eastEdge, // before grimmeredAnnexes, for the roofs of its annexes
   // T69
   // T70
   // T71
   // T72
   // T73
   // T74
+  ballskar, selma,
+  exportgatanNorth, exportgatan, // the first before the second, which gives the rest there a look
   grimmered,
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
