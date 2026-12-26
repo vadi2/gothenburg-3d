@@ -171,7 +171,9 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [museum-theatre-moat-from-above.md](museum-theatre-moat-from-above.md) | The World Culture Museum is glass and blank concrete, 24 m, with a blue, violet and pink playground; the theatre has steel S doors in black stone; from the air the real city is clear at 1 km |
 | [botanic-pool-ship-hotel.md](botanic-pool-ship-hotel.md) | The Botanical garden's pool with its stone rim, steps and hornbeam walls; a three-masted ship and white sheds at Eriksberg; a glass-fronted hotel at Kungstorget; two-coloured brick in Haga |
 | [kvarteret-varnamo.md](kvarteret-varnamo.md) | The department store's block on Östra Hamngatan is six houses, not one: where to cut, how high, which stone |
-| [kungsgatan-rebuilt.md](kungsgatan-rebuilt.md) | Strömshuset, white with bands of windows and copper floors on top, the bank beside it; Hernhutaren's red metal roofs behind old fronts |
+| [kungsgatan-rebuilt.md](kungsgatan-rebuilt.md) | Strömshuset, white with bands of windows and copper floors on top, the bank beside it; Hernhutaren's red metal roofs behind old fronts; Kochska huset opposite the cathedral, bare old brick |
+| [kvarteret-johanna.md](kvarteret-johanna.md) | The block east of Fredsgatan as finished in 2026, house by house from straight photos: five colours of brick, round arches with copper, art tiles, the corner house of 1887 with its red roof |
+| [gegerfeltska-landsstatshuset.md](gegerfeltska-landsstatshuset.md) | Gegerfeltska villan, a pink-beige villa in a garden with a green bay; Landsstatshus B, plain yellow brick with a roof terrace, and its lecture hall |
 | [kungsportsavenyn.md](kungsportsavenyn.md) | Avenyn house by house, nos 1 to 35 and 2 to 22: the palaces at the park with bays and domes, Valandhuset, no. 27 in striped brick, the concrete and white houses of 1939 to 1970; lamps, trees, verandas; what the game has instead |
 | [lorensbergsgatan.md](lorensbergsgatan.md) | The blocks between Avenyn and Södra Vägen, house by house with measured heights: Avenyn's ornate palaces 18 and 20, a store one storey high, 1960s offices, the old courthouse; Lorensbergsparken and its theatre |
 | [arkivgatan.md](arkivgatan.md) | The three blocks between Engelbrektsgatan and Götaplatsen, house by house: red brick and cream plaster under tiles, yellow brick of the 1930s with stacks of balconies, the cinema house of 1936 |
@@ -179,6 +181,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [aschebergsgatan.md](aschebergsgatan.md) | The block between Aschebergsgatan and Molinsgatan of about 1910, house by house: smooth plaster under sheet roofs in a new colour at every door, the white corner house with its copper dome |
 | [viktoriagatan.md](viktoriagatan.md) | West of Viktoriagatan, house by house after the national register of buildings: yellow and red brick or plaster, stepped gables, corner towers, the church house, and the brick castle at Parkgatan 9-11 |
 | [vasaplatsen.md](vasaplatsen.md) | Vasaplatsen, both sides, and the blocks west of it: the banded brick palace no. 2, no. 4 with its onion dome, dark grey no. 6, yellow brick with bays opposite, light plaster behind |
+| [otterhallan.md](otterhallan.md) | Otterhällan, Kaserntorget, Magasinsgatan's west side and the English church: the telegraph house, the oval block, Hästkvarnen, Sidenvävaren, and what is still a guess |
 | [kungshojd.md](kungshojd.md) | Kungshöjd, three blocks: Hvitfeldtsgatan, Arsenalsgatan, Kungshöjdsgatan and Kungsgatan 5 to 9C |
 | [heden.md](heden.md) | Heden's southern end from the air: the brick front on Engelbrektsgatan, a playground with a blue ball court, groves, the low pink hotel, the brick and glass court on Sten Sturegatan, the pale hotel tower at Opalen |
 | [smalandsgatan.md](smalandsgatan.md) | The curved block at Stureplatsen: striped red and yellow brick on one side, white plaster on the other, built since #1435; Elyseum, a small brick castle with a tower |
@@ -270,6 +273,10 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Sveahuset, Västra Hamngatan | -203,221 | Right since #1157 | sveahuset |
 | Dicksonska palatset | 398,506; 413,456 | Right since #1287: porch and glass verandas (towards Södra Vägen), iron fence | sveahuset |
 | Victoriapassagen, Vallgatan | -76,382 | Right since #1157; the plaster a little grey | sveahuset |
+| Kyrkogatan: Kochska huset | -24,229 | White palace, real old brick (row 145) | kungsgatan-rebuilt |
+| Arkitektgatan: Gegerfeltska villan | -286.6,599.1 | Orange town house, real villa in a garden (row 148) | gegerfeltska-landsstatshuset |
+| Stora Badhusgatan: Landsstatshus B | -418,188 | Yellow palace, real plain brick block (row 149) | gegerfeltska-landsstatshuset |
+| Kvarteret Johanna | 208,72 to 301,78 | Shapes right, colours and details not (rows 146, 147) | kvarteret-johanna |
 | Kungsgatan: Strömshuset, Hernhutaren | -146,360; 94,285; 99,330 | Old palaces and brick instead of what stands there since 2023 (rows 139, 140) | kungsgatan-rebuilt |
 | The auction house, Klippan | -3692,2018 | Right since #1509 | sveahuset |
 | The street at Klippan | -3637,2036 | The sugar works is right since #1509; the cycle track pale grey, real black; the flats built from photos since #1616 | klippan-karl |
@@ -390,7 +397,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Stora Nygatan, the synagogue | 374,140 | The row is right since #1333, the synagogue since #1374; no old lanterns along the street | stora-nygatan-ostra-hamngatan |
 | Östra Hamngatan | 112,268; 116,256; 60,68 | East side right since #1157, west side since #1235, pollarded limes since #1278; the clock tower at Brunnsparken since then too (T40) | stora-nygatan-ostra-hamngatan |
 | Brunnsparken, Palacehuset and Göta Källare | 183,41; 292,4; 300,-36 | Göta Källare is built by hand since 26 December (T09); Palacehuset open: worst-first 121 | brunnsparken-fronts |
-| Södra Hamngatan, Östra Larmgatan | 402,-28; 207,50; 316,70 | Pink hotel and brick fronts right since #1250, the hotel's marble slabs and arcade since; round black corner and the blue-grey houses beside it since too (T40) | sodra-hamngatan-ostra-larmgatan |
+| Södra Hamngatan, Östra Larmgatan | 402,-28; 207,50; 316,70 | Pink hotel right since #1250, the brick quarter only in shape ([Kvarteret Johanna](kvarteret-johanna.md)), the hotel's marble slabs and arcade since; round black corner and the blue-grey houses beside it since too (T40) | sodra-hamngatan-ostra-larmgatan |
 | Drottningtorget, Grönsakstorget | 320,-26; -42,578 | The 3 m mounds are gone (T01); Grönsakstorget is a café square since #1771 | sodra-hamngatan-ostra-larmgatan |
 | Gullbergsvass, the factory | 470,-985 | Right since #1882: silver sheet over brown brick, glass stair tower | sodra-hamngatan-ostra-larmgatan |
 | Frihamnen's basin | -537,-1092 | Sauna, pool and houses in place; the gabled sheds behind the sauna since #1692; stony shore, wild bank and deck built (T08); water without reflections | haga-cafe-frihamnen-bjorngardsvillan |
