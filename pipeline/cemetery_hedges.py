@@ -19,10 +19,14 @@ PARK = {"park", "garden", "recreation_ground", "zoo"}
 HOMES = {"residential", "allotments"}
 SHORTEST = 1.5  # m
 arc = lambda x, z, r, start, end: [(x + r * math.cos(math.radians(v)), z + r * math.sin(math.radians(v))) for v in range(start, end + 1, 20)]
-# Hedges the survey lacks, x east and z south, m: the garden of Öster om Heden (gardens.py), off the aerial photos of 2021 and 2025, and the one round a paved place in Slätta Damm (2025)
+# Hedges the survey lacks, x east and z south, m: the garden of Öster om Heden (gardens.py), off the aerial photos of 2021 and 2025, and the one round a paved place in Slätta Damm (2025);
+# 0.95 m inside the iron fence of Kronhusparken (docs/reference/kronhusparken-smedjegatan.md)
 BY_EYE = [arc(965.4, 562.5, 4.4, -60, 40), arc(965.4, 562.5, 4.4, 70, 170), arc(965.4, 562.5, 4.4, 200, 280), arc(965.4, 562.5, 2.9, 100, 340),
           [(980.8, 550.1), (981.6, 552.3), (983.4, 554), (986.5, 555.3), (989.8, 555.9)],
-          arc(-2204.4, -2661.7, 5.4, -130, 10)]
+          arc(-2204.4, -2661.7, 5.4, -130, 10),
+          [(-276.1, -48.1), (-277.2, -51.8), (-275.8, -54.3), (-225.9, -69.3)],
+          [(-249.1, -17.1), (-263.2, -13.1), (-266.5, -14.9), (-275.9, -47.3)],
+          [(-224.7, -23.7), (-227.0, -32.1)]]
 
 
 def surveyed(raw, kind="Häck", high=False):
