@@ -36,6 +36,7 @@ import { HOUSES as FLOORS_KROKSLATT } from '../src/buildings/districts/krokslatt
 import { TileBuffer } from '../src/buildings/tile-buffer.js';
 import FLOORS_SKAR_NORTH from '../src/buildings/districts/floors-skar-north.js';
 import { FLOORS as FLOORS_KRISTINEDAL } from '../src/buildings/districts/kristinedal.js';
+import { FLOORS as FLOORS_TORPA_EAST } from '../src/buildings/districts/torpa-floors.js';
 import FLOORS_KARRALUND from '../src/buildings/districts/floors-karralund.js';
 import FLOORS_KAVEROS from '../src/buildings/districts/floors-kaveros.js';
 import { TORP_FLOORS } from '../src/buildings/districts/karralund.js';
@@ -152,6 +153,7 @@ FLOORS.push(...FLOORS_FREDRIKSKULLE); // Fredrikskulle in Mölndal (T63)
 FLOORS.push(...FLOORS_LANSMANSGARDEN); // Länsmansgården's western half (T52)
 FLOORS.push(...FLOORS_GARAGES);
 FLOORS.push(...FLOORS_VANORTSGATAN, ...FLOORS_LANDALA); // Vänortsgatan in Mölndal (T59)
+FLOORS.push(...FLOORS_TORPA_EAST); // round Björkekärr (T67)
 FLOORS.push(...FLOORS_OSTRA_BERGSJON); // two schools in eastern Bergsjön (T56)
 FLOORS.push(...FLOORS_KROKSLATT_NORTH); // a garage in a slope in Krokslätt (T65)
 FLOORS.push(...FLOORS_BRUNNEHAGEN); // the parking deck at Gubbe-Lars Väg (T73)
