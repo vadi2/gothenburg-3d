@@ -12,7 +12,7 @@ const WATER_TANK = [-6141, 625, 4.9, 9.3, '#e6e8e6']; // beside the eastern hall
 /** Pipes over the ground, see works-beyond.js; 1.2 m up in the wood and beside the road, high where they cross one. */
 const pipes = (n, at, more) => ({ n, apart: 0.6, span: 12, straight: true, at: at.map(([x, z, y = 1.2]) => [x, z, y]), ...more });
 const RACKS = [
-  pipes(2, [[-5880, 430], [-5889, 428], [-5925, 509], [-5813, 718], [-5847, 777]]),
+  pipes(2, [[-5880, 430], [-5889, 428], [-5925, 509], [-5813, 718], [-5847, 777]], { straight: false }), // over a hill: up and down with the ground
   pipes(3, [[-6095, 790], [-6090, 801], [-6040, 797.5], [-5950, 799.5], [-5884, 799.5]]),
   pipes(7, [[-6591, 905, 6], [-6440, 896, 6], [-6350, 890, 6], [-6292, 887, 6], [-6281.5, 893, 6], [-6280.5, 916, 6]]),
   pipes(3, [[-6266, 822, 7], [-6263, 865, 7], [-6260, 903, 7]]),
