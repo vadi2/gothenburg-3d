@@ -34,9 +34,12 @@ export default {
       return buildings;
     });
     ctx.farHouses.catch(() => {}); // the job below says so
+    let told;
+    /** x, z of every door, once the houses are built; none if that failed: far-paving.js leads paths to them. */
+    ctx.farEntrances = new Promise((resolve) => { told = resolve; });
     let failed = null; // the houses that nobody will see: one rides through them
     ctx.addPassRule((x, z, c) => !!failed?.has(c.data));
-    ctx.later('eastern-estates', async ({ add, until }) => {
+    const estates = async ({ add, until }) => {
       const all = await ctx.farHouses;
       await until(() => !ctx.outskirtsBuilding);
       if (!ctx.terrain?.beyond) failed = new Set(all);
@@ -59,10 +62,12 @@ export default {
       const group = new ctx.THREE.Group();
       group.name = 'eastern-estates';
       ctx.buildings.draw(group, built);
+      told(built.entrances);
       ctx.addCanopies?.(houses.filter((b) => b.open), ctx.farGround);
       await add(group);
       ctx.stats.easternEstates = houses.length;
-    }, { standard: true });
+    };
+    ctx.later('eastern-estates', (tools) => estates(tools).finally(() => told([])), { standard: true }); // whoever waits for the doors goes on
   },
 };
 

@@ -98,8 +98,8 @@ LANES = [
     # The southern one: past the garages, round the two greens, and along the barn down to the cycle path.
     (4.6, [(-4395.5, 4682), (-4395.2, 4697)]),
     (2.8, [(-4395.2, 4696), (-4394.3, 4711), (-4396, 4722), (-4396.5, 4732)]),
-    (2.6, [(-4394.3, 4711), (-4375, 4710.5), (-4369, 4705.5), (-4364, 4699), (-4359, 4692), (-4350, 4685), (-4344, 4680), (-4339.8, 4678.3), (-4337, 4684), (-4335, 4691), (-4335.6, 4697), (-4342, 4700.7), (-4352, 4703.3), (-4366, 4705.5)]),
-    (2.4, [(-4394.5, 4711), (-4402, 4718), (-4412, 4728), (-4421, 4733.3)]),
+    (2.6, [(-4393.7, 4717.5), (-4385.4, 4716.3), (-4377.8, 4714.1), (-4372.3, 4711.6), (-4368.8, 4710), (-4363.1, 4699.3), (-4357.9, 4692), (-4350, 4685), (-4344, 4680), (-4339.8, 4678.3), (-4337, 4684), (-4335, 4691), (-4335.6, 4697), (-4342, 4700.7), (-4350.9, 4704.3), (-4368.8, 4710)]),
+    (2.4, [(-4393.7, 4717.5), (-4397.5, 4718), (-4402.3, 4719.7), (-4408.5, 4723.7), (-4416, 4729.2), (-4421, 4733.3)]),
     (2, [(-4451, 4688), (-4449, 4697), (-4446, 4709), (-4443.3, 4719), (-4441.7, 4731), (-4441, 4736)]),
     (2.8, [(-4419, 4733), (-4430, 4734), (-4441, 4735.3), (-4450, 4741), (-4458, 4747.2), (-4465, 4751.7), (-4470, 4757.5), (-4471.5, 4766), (-4472.5, 4775), (-4473.5, 4787), (-4474, 4800), (-4474.3, 4813)]),
     (2.6, [(-4424, 4733), (-4421, 4738), (-4419, 4748), (-4415.5, 4760), (-4413, 4772), (-4410.5, 4780), (-4405, 4785.5), (-4396, 4788), (-4380, 4787.6), (-4370, 4786), (-4360, 4777), (-4350, 4765), (-4342, 4756.5)]),
@@ -249,7 +249,9 @@ HEDGE = 0.35 # m: half the width of a hedge
 THIN, EDGE = 0.4, 1.2  # m: half the width of a strip too thin to leave, and of one beside a lane
 HERE = shapely.union_all([shapely.box(-4560, -4870, -3450, -3640), shapely.box(-4480, -3140, -4176, -2850), shapely.box(-4492, -5168, -3985, -4690)])  # m east and north
 
-RED = [(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4700), (-4330, 4672), (-4330, 4712), (-4388, 4716), (-4388, 4735), (-4410, 4745), (-4404, 4781), (-4374, 4781), (-4374, 4792), (-4485, 4816), (-4485, 4740)]  # Grimmereds by: its lanes are reddish in the photos, the drives to its garages are not
+RED = [(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4700), (-4330, 4672), (-4330, 4712), (-4388, 4719), (-4388, 4735), (-4410, 4745), (-4404, 4781), (-4374, 4781), (-4374, 4792), (-4485, 4816), (-4485, 4740)]  # Grimmereds by: its lanes are reddish in the photos, the drives to its garages are not
+
+REAL = shapely.union_all([shapely.box(-4330, -4700, -4180, -3034), shapely.box(-5000, -5150, -4330, -4350), shapely.box(-4330, -5150, -4000, -4480)])  # m east and north: here outskirts.js draws no ribbons, but roads.json has the streets (STREETS in src/core/beyond-edge.js), which lie on this asphalt
 
 VERGES = [  # strips of grass and hedge in that asphalt, width and middle line: along the street of the works, round the brown house, along the big street in the east
     (2.6, [(-4160.5, 5160), (-4149, 5196)]), (1.6, [(-4137, 5257), (-4122.5, 5291), (-4115, 5312)]), (5, [(-4124.5, 5249), (-4111, 5284)]), (2, [(-4055.5, 5172), (-4052.5, 5212), (-4050, 5262)]), (2, [(-4046.8, 5270), (-4046.5, 5316)]),
@@ -309,7 +311,7 @@ def main(data):
     for slab in slabs:
         new += rows(1, slab.difference(laid))
         laid = laid.union(slab)
-    streets = shapely.union_all([g for g in ribbons(data) if g.intersects(asphalt)])  # they are drawn already, a little narrower
+    streets = shapely.union_all([g for g in ribbons(data) if g.intersects(asphalt)]).difference(REAL)  # they are drawn already, a little narrower
     red = north(RED)
     for p in polygons(shapely.set_precision(without_strips(asphalt.difference(laid | streets.buffer(-0.5)), THIN), 0.1)):  # valid in decimetres as well
         parts = [(0, p - red), (3, p & red)] if p.intersects(red) else [(0, p)]

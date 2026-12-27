@@ -136,7 +136,7 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
 - **Left out**, because the photo of 2025 shows no house there: lorries on the motorway, a row of motorhomes, a yard, a plot, a sandpit.
 - **Gardens** as far as x -4340 and z 4710 (`West of Grimmered` in `pipeline/outlines.py`): the surveyed walls, fences and hedges, and drives and patios off the photos, as in the district. There and in the district `outskirts.js` leaves out the hedges it makes up.
   Six places where the photo shows rock or undergrowth are not paved (`BARE` in `pipeline/garden_paving.py`). There are no single trees and no streets with pavement, only the woods and plain streets of `outskirts.js`.
-- **Walls, fences and hedges** west of there to x -4500, from z 2500 to 5168, and north of z 3030: the city's survey too (`Nya Varvet, eastern part` and `Påvelund, eastern part`). The streets the game draws there lie up to 1.6 m beside the real ones,
+- **Walls, fences and hedges** west of there to x -4500, from z 2500 to 5168, and north of z 3030: the city's survey too (`Nya Varvet, eastern part` and `Påvelund, eastern part`). North of z 4350 the streets the game draws there lie up to 1.6 m beside the real ones,
   so the game moves what would stand in them to their edge (`src/yards/surveyed-edges.js`). Which fences are of pickets, and all colours, are a guess.
 - **The estate round -4215, 4620** (between Grimmeredsvägen and the wood, down to the edge at z 4710): neither map has its inner lanes. `LANES`, `CAR_PARKS`, `SQUARES` and `GROUNDS` in `pipeline/grimmered_grounds.py`
   are traced from the photo of 2025: asphalt lanes 2 to 3.2 m wide, car parks between the garages, four squares and a playground. Slabs on the squares are a guess: the photo shows pale, pinkish ground. The lanes run between
@@ -197,7 +197,8 @@ List `pipeline/grimmered-hill.json`, looks `src/buildings/districts/grimmered-hi
 - **Measured:** outlines and eaves, 8.7 to 14.4 m above the ground: three to five storeys. The longest block bends twice and its roof steps where it is cut in two here.
 - **Seen in the aerial photo of 2025:** hipped roofs of orange-red tiles, pointed cross gables on five blocks, round hoods on the eaves of three others (red on the bent one), chimneys, solar panels, balconies, paths, bays and the parking deck.
   The tiles are lighter in the photo, which is taken in full sun.
-- **A guess:** cream plaster (the photo shows only the edge of the walls), doors, plinths, heights of sheds, which play things stand where. When they were built and by whom was not found.
+- **Stair doors:** 28, where that photo shows a path between the terraces or a cross gable; those under trees and in the shade are guesses, as far apart as the others (`src/buildings/districts/grimmered-hill-doors.js`), with a walk to each that does not open onto paved ground already (`src/yards/far/tynnered-walks.js`). The two bent blocks, which lie in shade, and the one at -4218,5797 keep the doors the game gives them.
+- **A guess:** cream plaster (the photo shows only the edge of the walls), what the doors look like, plinths, heights of sheds, which play things stand where. When they were built and by whom was not found.
 - **Simpler than it is:** the north-western end of the block at -4130,5790 is a gable; here it is a hip.
 - **The ground of the game** is 2 to 6 m lower than the survey's in the yards (-4180,5761: 30 for 36 m; -4286,5837: 31 for 36) and 2 to 5 m higher at -4117,5879 (38 for 34) and -4096,5918 (37 for 32). So the floors are set by hand (`floor`, `exact`). The street over the hill, -4138,5690 to -4003,5825, is only a strip of asphalt here: it is missing among the streets.
 
@@ -257,6 +258,8 @@ Sweden's first purpose-built mosque, 1976, enlarged to its present size in 2001 
 - The lanes round both greens are reddish brown, the drives to the garages grey. Between the sheds and the homes south of the western green the ground is paved, and so is their sunny side.
 - Each terraced home has a shed of about 20 m² between itself and the lane, two under one roof where the homes stand back. White garden walls run from the sheds to the homes; the city's survey calls most of them fences.
 - **A guess:** what the walls are made of, and the colours of the sheds. No written source was found for who built it and when; the city museum's volume on the modern city was not read for it.
+- **The streets** (27 December; T49's strips, `grimmeredsby` and `kavas` in `beyond_edge_streets.py`): the map's, which lie on those of the photo of 2025 to about a metre. The reddish lanes are paths with `"s": 7` (`REDDISH` in `seen_streets.py`).
+  The one south of the eastern green is reddish as far as the way down to the cycle path at (-4370, 4788); the walk on past the preschool is grey (red by blue in the photo: 1.12 to 1.25 against 0.92 to 1.03). In the same file: the few streets that ran through a wall.
 
 ## The allotments in the wood, x -4320 to -4000, z 2540 to 2770 (T70, 26 December)
 

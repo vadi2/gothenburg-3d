@@ -5,7 +5,7 @@ Sources: the city's survey (outlines, eaves, hedges) and its aerial photos of 20
 
 ## What the photo shows
 - **Villas**, about 230, one or one and a half storeys, most under plain ridges, in dark concrete tiles or red ones. All 307 larger roofs were compared with the photo by eye, and 112 places corrected: wings, hips, ridges across, flat ones, garages taken for homes.
-- **Lilla Björlandavägen and Lilla Solstrålegatan**, x -3998 to -3900, z -3790 to -3645: some twenty narrow houses side by side under flat dark roofs, 4.1 to 6.1 m to the eaves, joined by low parts, each with a forecourt.
+- **Lilla Björlandavägen and Lilla Solstrålegatan**, x -3998 to -3900, z -3790 to -3645: some twenty narrow houses side by side under flat dark roofs, 4.1 to 6.1 m to the eaves, joined by low parts, each with a forecourt. The last on Lilla Solstrålegatan, (-3998, -3667), stands alone: grey felt inside a pale edge.
 - **Lilla Solstrålegatan 10**, (-3969, -3609): a preschool, 6.8 m to the eaves, its roof full of solar panels, with a play yard to the east and a car park to the south.
 - **Lilla Björlandavägen 3**, (-3860, -3631): a home of the social services, two low wings and a flat part between them, panels on both.
 - **Gisslefjällsliden**: five homes in a row, each a step behind the next (-3589 to -3543, -3735 to -3682), and two long rows (-3526, -3688) and (-3551, -3647), felt roofs of hardly any slope, garages with banks of earth in the middle.

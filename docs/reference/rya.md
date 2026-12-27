@@ -175,7 +175,7 @@ Houses: `pipeline/far/rya-halls.json`, looks in `src/buildings/districts/rya-dep
 **Read off the city's aerial photo of 2025** (CC0)
 - The third hall, in the west: the survey leaves it out, for the world ends in it. Its outline up to that edge. The driver's lorry check with its two houses, and the roof over the dock of the eastern hall.
 - The lorry park: an ellipse of asphalt round a long dark house, two fields of concrete with lorries side by side. 146 bays for cars in all.
-- 30 ha of asphalt and gravel, the concrete yards of the southern hall, the drives round the tanks, the solar panels on the eastern hall, the pipes in the wood and beside the road.
+- 30 ha of asphalt and gravel, the concrete yards of the southern hall, the drives round the tanks, the solar panels on the eastern hall, the pipes in the wood and beside the road, and the bridge of steel that takes three of them over two streets and the railway.
 - The gravel yard in the east is empty. In 2023 cars stood there under roofs of solar cells: the survey still has nine of those, the game leaves them out.
 
 **Read off the photo of 2023**, for there that of 2025 is blurred: 80 stacks of containers with their colours, the lorries before the eastern hall, the cars south of it.
