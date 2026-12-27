@@ -6,8 +6,7 @@ import { inside, signedArea } from '../shapes.js';
 import { houseAt, settleHouses } from './settle.js';
 import { TOPS } from './kalltorp-tops.js';
 import { addEnds } from './kalltorp-ends.js';
-import FLOORS from './floors-kalltorp.js';
-import EAST_FLOORS from './floors-kalltorp-east.js';
+import { FLOORS } from './kalltorp-floors.js';
 import * as MUNKEBACK from './kalltorp-roofs.js';
 import * as GREEN from './kalltorp-green-roofs.js';
 import { BOX_ANNEXE, BOX_EAST, BOX_LOW, BOX_WEST, CENTRE_ROOF, CORNER_ROOF, DECK, OFFICE_ROOF, SCHOOL_SHOP, STATION_LOW, STATION_ROOF, STORE_NORTH, STORE_ROOF, SUNNY_ROOF, TERRACE_SUN, WHITE_TOP } from './kalltorp-centre.js';
@@ -220,9 +219,8 @@ const upstairs = (b) => VILLAS.has(b.look) && Math.abs(signedArea(b.r[0])) / 100
 /** The houses above, then white walls for every other home here whose colour the map does not know: that is what nearly all of them have. Returns how many were given a look. */
 export function settle(buildings, chance) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
-  const floors = [...FLOORS, ...EAST_FLOORS, [3847, -1548, 33.2]]; // the last: the other half of the copper house, too little too low for the tool, goes up with the first
   for (const b of buildings) {
-    if (b.r[0][0] > 30000) { const floor = houseAt(floors, b.r[0]); if (floor) b.floor = floor[2]; } // sunk into the slope else
+    if (b.r[0][0] > 30000) { const floor = houseAt(FLOORS, b.r[0]); if (floor) b.floor = floor[2]; } // sunk into the slope else
     const here = inside(QUARTER, b.r[0][0] / 10, b.r[0][1] / 10);
     if (here && (b.tops = houseAt(TOPS, b.r[0])?.[2])) b.panes = ''; // what the photo shows; roof windows then only from there and from PANES
     if (here && houseAt(TURNED, b.r[0])) b.rx = 1;
