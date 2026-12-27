@@ -40,11 +40,13 @@ check('switches to Cinematic', b.quality === 'cinematic' && await page.isChecked
 check('comes back to the same place', b.mode === 'ride' && Math.hypot(a.x - b.x, a.z - b.z) < 1 && Math.abs(a.heading - b.heading) < 0.05, JSON.stringify([a, b]));
 check('keeps time and weather', Math.abs(b.time - 21.5) < 0.1 && !!b.rain);
 
+await page.evaluate(() => { window.__game.player.walk(true); });
 await page.evaluate(() => { const { ctx } = window.__game; ctx.mode = 'fly'; ctx.fly.dist = 420; ctx.fly.still = true; });
 await page.waitForFunction(() => document.documentElement.classList.contains('flying')); // then the words stand elsewhere: a click on its way there would miss
 await Promise.all([page.waitForNavigation(), page.click('#quality-switch button:has-text("Standard")')]);
 await ready();
 const c = await state();
 check('switches back to Standard, still flying', c.quality === 'standard' && c.mode === 'fly' && Math.abs(c.dist - 420) < 5, JSON.stringify(c));
+check('and still on foot, though the address says ?ride', await page.evaluate(() => window.__game.player.walking));
 
 await finish();

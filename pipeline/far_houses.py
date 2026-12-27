@@ -533,7 +533,8 @@ def read(raw, survey, name, area):
 
 
 # The villas of Partille west of x 5800, which western_villas.py makes off the photo of 2021. Another place that takes ground from AREAS must be added here, or its houses stand there twice.
-HANDED_OVER = [(x0, -z1, x1, -z0) for x0, z0, x1, z1 in json.loads((far_layers.HERE / "far" / "savedalen-west.json").read_text(encoding="utf-8"))["boxes"] + [[5285, -2990, 5800, -2672], [5385, -825, 5480, -690], [5365, -690, 5400, -650]]]  # the last: its works, far/partille-works-houses.json, and the new quarter at Robertshöjd, far/smorslottet-houses.json
+HANDED_OVER = [(x0, -z1, x1, -z0) for x0, z0, x1, z1 in json.loads((far_layers.HERE / "far" / "savedalen-west.json").read_text(encoding="utf-8"))["boxes"] + [[5285, -2990, 5800, -2672], [5385, -825, 5480, -690], [5365, -690, 5400, -650],
+    [5080, -1385, 5095, -1375], [5010, -1570, 5025, -1550], [5265, -1862, 5275, -1854], [5226, -1874, 5238, -1866], [5315, -1492, 5326, -1480], [5384, -590, 5390, -585], [5448, -610, 5455, -604], [5028, -1322, 5034, -1316], [5094, -1240, 5101, -1230]]]  # its works, far/partille-works-houses.json, the new quarter at Robertshöjd, far/smorslottet-houses.json, and seven round the hospital with eaves at several heights under one outline, far/hospital-heights-houses.json, and the school south-east of it, far/robertshojd-school-houses.json (T67)
 
 
 def main(raw, data, only=None):

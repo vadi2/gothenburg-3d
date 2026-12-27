@@ -7,7 +7,7 @@ following the approach of the Manhattan "Ride a bike through New York" demo.
 ## Run
 ```bash
 npm ci
-npm run dev        # http://localhost:5173  (?ride&x=0&z=0 to start on the bike)
+npm run dev        # http://localhost:5173  (?ride&x=0&z=0 to start on the bike, ?walk&x=0&z=0 on foot)
 ```
 
 ## Test

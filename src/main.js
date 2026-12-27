@@ -213,7 +213,7 @@ async function boot() {
   ctx.timings.perf = Math.round(performance.now() - tp);
   if (!resume(ctx)) { // not after a switch of quality, which goes on where you were
     const sx = parseFloat(params.get('x')), sz = parseFloat(params.get('z'));
-    if (params.has('ride')) landNow(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz); else ctx.mode = 'fly';
+    if (params.has('ride') || params.has('walk')) landNow(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz); else ctx.mode = 'fly';
   }
   const riding = ctx.mode === 'ride', at = player.position.clone(), { heading } = player;
   /** To where the player begins. */
