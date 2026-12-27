@@ -109,6 +109,24 @@ try {
   });
   check(crash.bump > 0 && crash.bump < 6 && crash.scrape > 0, 'hitting and scraping a wall', JSON.stringify(crash));
 
+  // On foot, in even steps of the game's own clock.
+  const gravel = await spot("s.cls === 'path' && !s.bridge && s.made === 0"), steps = await page.evaluate(([street, path]) => {
+    const { ctx, player } = __game, a = ctx.audio, out = {};
+    const go = (s, pilot) => { const n = { ...a.played }; player.autopilot = pilot; for (let i = 0; i < s * 60; i++) ctx._update(1 / 60); return Object.fromEntries(Object.keys(n).map((k) => [k, a.played[k] - n[k]])); };
+    player.spawn(street.x, street.z, street.h); player.walk(true); go(2, { throttle: 0 });
+    out.still = go(2, { throttle: 0 }); out.walk = go(4, { throttle: 1 }); out.street = a.state.surface;
+    out.fast = go(4, { throttle: 1, boost: true }); go(0.2, { throttle: 0 }); out.stopped = go(1, { throttle: 0 });
+    ctx.loading.active = true; out.landing = go(4, { throttle: 1 }); ctx.loading.active = false; // rounds nobody sees, while a landing is prepared
+    player.spawn(path.x, path.z, path.h); go(1.5, { throttle: 1 }); out.path = a.state.surface;
+    player.spawn(street.x, street.z, street.h); player.walk(false); out.bike = go(2, { throttle: 1 });
+    return out;
+  }, [s, gravel]);
+  check(steps.walk.steps > 6 && steps.walk.steps < 11 && steps.fast.steps > steps.walk.steps, 'a walker is heard step by step, and quicker with Shift', JSON.stringify([steps.walk, steps.fast]));
+  check(!steps.still.steps && !steps.stopped.steps && !steps.bike.steps, 'standing still and riding make no steps');
+  check(!steps.landing.steps, 'nor does a walk whose place is still being prepared', JSON.stringify(steps.landing));
+  check(steps.street === 'asphalt' && steps.path === 'gravel', 'steps sound like the ground they fall on', `${steps.street}, ${steps.path}`);
+  check(['ticks', 'bumps', 'kerbs', 'rails', 'scrapes'].every((k) => !steps.walk[k] && !steps.fast[k]), 'and nothing of the bike is heard on foot');
+
   const angled = await page.evaluate(async () => { // into a wall at 45 degrees, in even steps, from slightly different distances
     const { ctx, player } = __game, a = ctx.audio, x = player.position.x, z = player.position.z, real = ctx.blockedAt, thuds = [];
     for (let k = 0; k < 8; k++) {
