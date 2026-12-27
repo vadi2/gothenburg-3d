@@ -59,4 +59,4 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 
 ## Drives, patios and pools, all of Sävedalen
 - **Paving** in `src/yards/far/savedalen-*-paving.js` (`pipeline/far_paving.py`): what is grey in the photos of 2015, 2017, 2019 and 2021 alike, so no shadow and no car of one day. Slabs in the tone of the photo; which drives are of asphalt and which spots are bare rock was seen by eye. No survey tells the edges: they are off by up to half a metre.
-- **Pools**: 18, by eye in the photo of 2021 (`pipeline/skar_pools.py`). Place, size and outline seen; edge and deck guessed.
+- **Pools**: 20, by eye in the photo of 2021, and once more by their blue (`pipeline/skar_pools.py`). Place, size and outline seen; edge and deck guessed. Two stand 0.8 m further from their house than in the photo, where the map has the wall.
