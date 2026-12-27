@@ -214,6 +214,7 @@ export default {
   After: 'Efter',
   Previous: 'Föregående',
   Next: 'Nästa',
+  'This picture did not load.': 'Bilden gick inte att ladda.',
   'Slide between before and after': 'Dra mellan före och efter',
   'Show only the work of this agent': 'Visa bara den här agentens arbete',
   'Compare before and after: {place}': 'Jämför före och efter: {place}',

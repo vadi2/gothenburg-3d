@@ -1,6 +1,6 @@
 // What the card (live-card.js) and the pins (change-pins.js) share: one list of changes, asked for once, and how a change looks.
 import { ago, createFeed, el } from '../../public/updates/feed.js';
-import { compareWords, view } from '../../public/updates/viewer.js';
+import { compareWords, GAP, halfWidth, view } from '../../public/updates/viewer.js';
 import { t } from '../core/i18n.js';
 import { openDialog } from '../core/keys.js';
 import '../../public/updates/viewer.css';
@@ -25,10 +25,12 @@ export function joinFeed(member) {
   } else if (feed.copy) queueMicrotask(() => member.onChange());
   return feed;
 }
-/** News waits while a large picture is open: what it was opened from stays, and so the keyboard finds its way back. */
-function tell() {
-  const dialog = openDialog();
-  if (dialog) { dialog.addEventListener('close', tell, { once: true }); return; }
+/** Waits until no large picture is open: till then what it was opened from stays, and so the keyboard finds its way back. */
+export async function nothingLarge() {
+  for (let dialog; (dialog = openDialog());) await new Promise((r) => { dialog.addEventListener('close', r, { once: true }); });
+}
+async function tell() {
+  await nothingLarge();
   for (const m of members) try { m.onChange(); } catch (err) { console.warn('[live-feed]', err); } // one that fails must not silence the others
 }
 
@@ -56,7 +58,7 @@ export function keepToItself(root) {
 export function pair(update, picture, w, h) {
   const box = button('pair', '', compareWords(picture, update), (e) => {
     if (e.detail) letGo(box); // or the keyboard would come back to it
-    dispatchEvent(new Event('blur')); // whatever is held down: the city stands still behind the picture
+    dispatchEvent(new Event('blur')); // whatever is held down is let go: nobody steers behind the picture
     view(update, update.pictures.indexOf(picture));
   }), images = [['before', t('before')], ['after', t('after')]].map(([side, name]) => {
     const half = el('span', side), img = el('img');
@@ -71,8 +73,8 @@ export function pair(update, picture, w, h) {
   return { box, drawn: Promise.race([ready, new Promise((r) => { setTimeout(r, PATIENCE); })]) };
 }
 
-/** One jpg holds both, 8 pixels between them (scripts/pr-photos.mjs): each half fills its frame from the middle. */
+/** Each half fills its frame from the middle. */
 function fit(img, right, W, H) {
-  const w = (img.naturalWidth - 8) / 2, s = Math.max(W / w, H / img.naturalHeight), from = right ? w + 8 : 0;
+  const w = halfWidth(img), s = Math.max(W / w, H / img.naturalHeight), from = right ? w + GAP : 0;
   Object.assign(img.style, { width: `${img.naturalWidth * s}px`, left: `${W / 2 - (from + w / 2) * s}px`, top: `${(H - img.naturalHeight * s) / 2}px` });
 }

@@ -16,6 +16,9 @@
 #viewer .stage .line::after { content: "◂ ▸"; position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #16222d; font: 700 18px/1 system-ui, sans-serif; white-space: nowrap; transform: translate(-50%, -50%); }
 #viewer .tag { position: absolute; left: 8px; bottom: 8px; padding: 1px 9px; border-radius: 7px; background: #16222dd9; font-size: 14px; font-weight: 600; }
 #viewer .tag-after { left: auto; right: 8px; background: var(--accent); color: #16222d; }
+#viewer .lost-words { display: none; position: absolute; inset: 0; margin: 0; place-items: center; }
+#viewer .stage.lost .lost-words { display: grid; }
+#viewer .stage.lost > :not(.lost-words) { display: none; }
 #viewer .viewer-foot { margin-top: 10px; }
 #viewer .viewer-foot input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); }
 @media (max-width: 640px) {

@@ -15,21 +15,19 @@
 #live-card .card { box-sizing: border-box; width: 356px; padding: 8px 14px 12px; }
 #live-card header { display: flex; align-items: center; gap: 9px; }
 #live-card header strong { flex: 1; font-size: 16px; }
-#live-card header button { width: 28px; height: 28px; padding: 0; font-size: 19px; line-height: 1; }
-#live-card header button { margin-right: -8px; }
+#live-card header button { width: 28px; height: 28px; margin-right: -8px; padding: 0; font-size: 19px; line-height: 1; }
 #live-card header button:hover { background: #ffffff1f; }
 #live-card .count { margin: 0 0 6px; color: var(--hud-dim); }
 #live-card ul { list-style: none; margin: 0 -8px 8px; padding: 0; overflow: hidden; }
 #live-card li { display: flex; overflow: hidden; }
 #live-card li a { flex: 1; min-width: 0; padding: 6px 8px 6px 10px; color: inherit; text-decoration: none; }
 #live-card li a:hover { background: #ffffff14; }
-#live-card .pair { display: flex; gap: 2px; flex: none; align-self: flex-start; margin: 6px 0 6px 8px; padding: 0; text-align: left; cursor: zoom-in; }
+#live-card .pair { display: flex; gap: 2px; flex: none; align-self: flex-start; margin: 6px 0 6px 8px; padding: 0; cursor: zoom-in; }
 #live-card .pair:hover { outline: 2px solid var(--hud-accent); }
 #live-card .pair > span { position: relative; overflow: hidden; background: #ffffff14; }
 #live-card .pair img { position: absolute; max-width: none; }
 #live-card .pair.lost { visibility: hidden; }
 #live-card .pair i { position: absolute; left: 3px; bottom: 3px; padding: 0 4px; background: #0e1c28cc; font: 600 9px/13px var(--type); }
-#live-card .text { display: block; }
 #live-card .text b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
 #live-card small { display: flex; margin-top: 2px; font-size: 11.5px; color: var(--hud-dim); white-space: nowrap; }
 #live-card small span { overflow: hidden; text-overflow: ellipsis; }

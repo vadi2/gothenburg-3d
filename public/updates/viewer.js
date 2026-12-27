@@ -31,7 +31,7 @@ function createViewer() {
   wipe.id = 'wipe';
   wipe.type = 'range';
   wipe.setAttribute('aria-label', t('Slide between before and after'));
-  stage.append(...images, el('i', 'line'), el('b', 'tag tag-before', t('Before')), el('b', 'tag tag-after', t('After')));
+  stage.append(...images, el('i', 'line'), el('b', 'tag tag-before', t('Before')), el('b', 'tag tag-after', t('After')), el('p', 'lost-words', t('This picture did not load.')));
   const head = el('div', 'viewer-head'), foot = el('div', 'viewer-foot');
   head.append(place, button('✕', () => viewer.close(), t('Close')));
   foot.append(steps[0].b, wipe, steps[1].b);
@@ -45,7 +45,7 @@ function createViewer() {
     const { pictures } = update, p = pictures[index];
     place.textContent = captionOf(p, update);
     stage.style.setProperty('--shape', 16 / 9);
-    stage.classList.remove('ready');
+    stage.classList.remove('ready', 'lost');
     for (const img of images) img.src = p.src;
     for (const { step, b } of steps) {
       b.hidden = pictures.length < 2;
@@ -65,11 +65,12 @@ function createViewer() {
     stage.style.setProperty('--gap', (w + GAP) / w);
     stage.classList.add('ready');
   });
+  after.addEventListener('error', () => stage.classList.add('lost'));
   wipe.addEventListener('input', () => pull(wipe.value));
   const pullTo = (e) => { const r = stage.getBoundingClientRect(); pull((e.clientX - r.left) / r.width * 100); };
   stage.addEventListener('pointerdown', (e) => { if (e.button) return; stage.setPointerCapture(e.pointerId); pullTo(e); });
   stage.addEventListener('pointermove', (e) => { if (stage.hasPointerCapture(e.pointerId)) pullTo(e); });
-  viewer.addEventListener('click', (e) => { if (e.target === viewer) viewer.close(); }); // beside it
+  viewer.addEventListener('click', (e) => { if (e.target === viewer && e.detail < 2) viewer.close(); }); // beside it, but not with the second half of a double click that opened it
   return open;
 }
 if (history.state?.viewer) history.replaceState(null, ''); // loaded again with a picture open

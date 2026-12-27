@@ -60,12 +60,14 @@ const copy = { at: at(20),  from: at(3000), scanned: 100, open: [], updates: [sa
 
 async function visit({ published = true, closed = [pull(5, EVIL, 30)], status = 200, headers = {}, pictures = true, saves = copy, only = 'roads,live-card,touch-controls,sky,audio', ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options });
-  const page = await context.newPage(), asked = [], errors = [], answers = { closed, status };
+  const page = await context.newPage(), asked = [], errors = [], answers = { closed, status, held: [] }; // broken: no picture comes; held: pictures that never come, or not yet
   page.on('pageerror', (e) => errors.push(String(e)));
   await context.route(/^https?:\/\/(?!localhost)/, (route) => {
     const url = route.request().url();
     asked.push(url);
-    if (url.startsWith(RAW)) return pictures && route.fulfill({ contentType: 'image/svg+xml', body: PAIR });
+    if (url.startsWith(RAW) && answers.broken) return route.abort();
+    if (url.startsWith(RAW) && (!pictures || answers.hold?.(url))) return answers.held.push(route);
+    if (url.startsWith(RAW)) return route.fulfill({ contentType: 'image/svg+xml', body: PAIR });
     return url.startsWith(API) ? route.fulfill({ status: answers.status, headers: { 'access-control-allow-origin': '*', ...headers }, json: answers.closed }) : route.abort();
   });
   await context.route('**/updates.json', (route) => { asked.push('updates.json'); return route.fulfill({ json: saves }); });
@@ -107,7 +109,7 @@ async function large(name, page, asked, opener, { touch = false, place = 'Haga' 
     return [ctx.mode, dist, yaw, target.x, target.z, !!ctx.covered, document.getElementById('sky-ui')?.className, player.autopilot, document.querySelector('#change-pins .panel')?.hidden, document.querySelector('#live-card')?.className]; });
   const hold = (down) => page.evaluate((type) => { for (const code of ['KeyW', 'ArrowLeft', 'KeyD']) dispatchEvent(new KeyboardEvent(type, { code })); }, down ? 'keydown' : 'keyup');
   const before = asked.length;
-  await page.evaluate(() => { window.__game.ctx.fly.still = true; });
+  await page.evaluate(() => { window.__game.ctx.fly.still = true; }); // without the slow turn of a city nobody has touched
   await act(opener);
   await viewer.waitFor({ state: 'visible' });
   await page.waitForSelector('#viewer .stage.ready');
@@ -123,7 +125,9 @@ async function large(name, page, asked, opener, { touch = false, place = 'Haga' 
   await page.locator('#wipe').focus();
   await page.keyboard.press('ArrowRight');
   check(`${name}: an arrow moves the line`, Math.abs(await line() - 26) < 2, await line());
-  for (const key of ['w', 'm', 't', 'f', 'b', 'h', 'Enter', ' ']) await page.keyboard.press(key);
+  await page.keyboard.press('Enter');
+  await viewer.getByRole('button', { name: 'Close' }).focus(); // letters typed into a field never reach the game
+  for (const key of ['w', 'm', 't', 'f', 'b', 'h']) await page.keyboard.press(key);
   await hold(true);
   if (!touch) { await page.mouse.move(stage.x + 50, stage.y + 50); await page.mouse.wheel(0, 400); }
   await played(page, 0.5);
@@ -169,6 +173,11 @@ async function desktop() {
   await page.screenshot({ path: `${out}/live-card.png` });
 
   await large('card', page, asked, page.locator('#live-card .pair').nth(1));
+  await page.setViewportSize({ width: 1280, height: 480 }); // low, so that the large picture ends beside the card, as on a very wide screen
+  await page.locator('#live-card .pair').first().dblclick();
+  check('a double click opens it and does not close it again', await page.locator('#viewer').isVisible());
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1280, height: 720 });
 
   answers.closed = [pull(7, 'Second new', 1), pull(6, 'First new', 2), pull(5, EVIL, 30)];
   await page.evaluate(() => { window.__moved = 0; const { animate } = Element.prototype; Element.prototype.animate = function (...a) { window.__moved++; return animate.apply(this, a); }; });
@@ -186,6 +195,27 @@ async function desktop() {
   const settled = asked.length;
   await page.waitForTimeout(1500);
   check('and then it is quiet', asked.length === settled && !(await page.evaluate(() => document.getElementById('live-card').getAnimations({ subtree: true }).some((a) => !a.animationName))));
+
+  // A large picture opened while a new row waits for its own: the row it was opened from stays until it is closed.
+  await page.evaluate(() => { const real = window.setTimeout; window.setTimeout = (f, ms, ...a) => (ms === 4000 ? 0 : real(f, ms, ...a)); }); // the card's patience with a slow picture
+  answers.hold = (url) => url.endsWith('/8.jpg');
+  answers.closed = [pull(8, 'While looking', 0), ...answers.closed];
+  await later(page, 4);
+  await until(() => answers.held.length);
+  await page.locator('#live-card .pair').nth(2).focus();
+  await page.keyboard.press('Enter');
+  await page.locator('#viewer').waitFor({ state: 'visible' });
+  answers.hold = null;
+  for (const route of answers.held) await route.fulfill({ contentType: 'image/svg+xml', body: PAIR });
+  await page.waitForTimeout(1500);
+  same('behind a large picture the card stays as it is', await rows(page), ['Second new', EVIL, 'Trees']);
+  await page.keyboard.press('Escape');
+  await until(async () => !(await rows(page)).includes('Trees'));
+  same('and goes on when it is closed', await rows(page), ['While looking', 'Second new', EVIL]);
+  await page.keyboard.press('Enter');
+  same('Enter does not land when the row it was on has gone', await mode(page), 'fly');
+  await page.evaluate(() => document.activeElement.blur());
+  if (!await page.locator('#live-card .card').isVisible()) await page.locator('#live-card .badge').click();
 
   check('nothing else of the text is on the page', !/Secret words|secret-login/.test(await page.content()));
 
@@ -305,11 +335,20 @@ async function phone() {
 }
 
 async function tablet() { // wide enough for the card, but its right side is for the thumb. And the pictures never come.
-  const { page } = await visit({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true, pictures: false });
+  const { page, answers } = await visit({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true, pictures: false });
   await page.waitForSelector('#live-card .badge', { state: 'visible' });
   await page.tap('#live-card .badge');
   await page.waitForSelector('#live-card li');
   check('without its picture a change is shown all the same', true);
+  await page.locator('#live-card .pair').first().tap();
+  const words = page.locator('#viewer .lost-words');
+  await page.locator('#viewer').waitFor({ state: 'visible' });
+  check('large: while it loads, no complaint', !(await words.isVisible()));
+  answers.broken = true;
+  for (const route of answers.held) await route.abort();
+  await until(() => words.isVisible());
+  check('and when it cannot be had, it says so', await words.isVisible());
+  await page.screenshot({ path: `${out}/large-lost.png` });
   await page.context().close();
 }
 

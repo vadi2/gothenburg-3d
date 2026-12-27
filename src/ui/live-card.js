@@ -3,7 +3,7 @@
 import { agentName } from '../../public/updates/agents.js';
 import { ago, el, plural, titleOf, today } from '../../public/updates/feed.js';
 import { t } from '../core/i18n.js';
-import { button, isHere, joinFeed, keepToItself, PAGE, pair, short } from './live-feed.js';
+import { button, isHere, joinFeed, keepToItself, nothingLarge, PAGE, pair, short } from './live-feed.js';
 import './live-card.css';
 
 const ROWS = 3, NOW = 2 * 3600_000; // the last change is no older than NOW: "right now"
@@ -71,6 +71,7 @@ export function createLiveCard() {
       for (const first = !rows.size; open;) {
         const wanted = feed.list().filter((u) => u.pictures.length).slice(0, ROWS), u = wanted.findLast((w) => !rows.has(w.id));
         const li = u && await row(u);
+        await nothingLarge();
         const over = [...rows].filter(([id]) => !wanted.some((w) => w.id === id)).map(([, li]) => li).sort((a, b) => a.at - b.at);
         const old = u ? over.slice(0, Math.max(0, rows.size + 1 - ROWS)) : over;
         if (u) {
@@ -80,7 +81,11 @@ export function createLiveCard() {
         }
         for (const o of old) rows.delete(Number(o.dataset.id));
         if (u && !first && !still.matches) await slide(li, old);
-        for (const o of old) o.remove();
+        await nothingLarge();
+        for (const o of old) {
+          if (o.contains(document.activeElement)) shrink.focus(); // else the next Enter would land
+          o.remove();
+        }
         if (!u) break;
       }
     } finally { busy = false; }
@@ -88,20 +93,19 @@ export function createLiveCard() {
   }
 
   async function row(u) {
-    const li = el('li'), a = el('a'), { box, drawn } = pair(u, u.pictures[0], 68, 46), text = el('span', 'text'), by = el('small'), time = el('time', '', short(u.at));
+    const li = el('li'), a = el('a', 'text'), { box, drawn } = pair(u, u.pictures[0], 68, 46), by = el('small'), time = el('time', '', short(u.at));
     li.dataset.id = u.id;
     li.at = u.at;
     a.href = `${PAGE}#u${u.id}`;
     a.target = '_blank';
     time.dateTime = new Date(u.at).toISOString();
     by.append(el('span', '', agentName(u.agent)), time);
-    text.append(titleOf('b', u), by);
+    a.append(titleOf('b', u), by);
     if (!isHere(u)) {
       const next = el('em', '', t('in the next version'));
       next.title = t('Finished, but not yet in the game you see here');
-      text.append(next);
+      a.append(next);
     }
-    a.append(text);
     li.append(box, a);
     await drawn;
     return li;
