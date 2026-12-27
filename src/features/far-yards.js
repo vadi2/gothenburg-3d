@@ -79,6 +79,8 @@ export default {
     const boards = boardLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true }));
     const gravel = ctx.materials.cover(new ctx.THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'gravel');
     const courts = [courtMaterial(ctx, 1), courtMaterial(ctx, 2)]; // the second for what lies on the first
+    const quays = far('QUAYS').map((ring) => flatToXZArray(flat(ring)));
+    ctx.addPassRule((x, z, c) => c.kind === 'water' && quays.some((ring) => pointInRing(x, z, ring)));
     ctx.farContainers = null; // to come: terrain-yards.js waits
     ctx.later('far-yards', async ({ add, until }) => {
       try {
