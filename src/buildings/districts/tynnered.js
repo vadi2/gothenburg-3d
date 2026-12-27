@@ -27,8 +27,9 @@ const corner = (...ridge) => ({ turn: [...ridge, 6.7], hips: 1 });
 // Grevegårdsvägen 1 to 40: pale walls, balconies behind glass towards the yards, red-brown roofs
 const YARD_NORTH = [-0.36, 0.93], YARD_SOUTH = [0.36, -0.93], YARD_WEST = [-0.93, -0.36];
 const greve = (felt, more) => slab('#dfe5e6', felt, [], { glazed: 1, pasted: undefined, tiles: 1, pitch: 0.24, foot: [0.6, STONE], ...more });
-const court = (...ridge) => greve('#94655a', { turn: [...ridge, 6.8], hips: 1, balcony: [YARD_SOUTH, YARD_WEST].map((to) => ({ cols: ['#c9d8de'], every: 2, from: 1, min: 14, to })) });
-const length = (felt) => greve(felt, { balcony: { cols: ['#c9d8de'], every: 2, from: 1, min: 14, to: YARD_NORTH } });
+const behindGlass = (to) => ({ cols: ['#c9d8de'], every: 2, from: 1, min: 14, to });
+const court = (...ridge) => greve('#94655a', { turn: [...ridge, 6.8], hips: 1, balcony: [YARD_SOUTH, YARD_WEST].map(behindGlass) });
+const length = (felt) => greve(felt, { balcony: behindGlass(YARD_NORTH) });
 
 // The two round yards north-west of the roundabout: red brick, white between the windows, black roofs
 const red = (to, ...ridge) => slab('#8a6050', '#4d4d4c', [], { brick: 1, foot: [0.6, STONE], pitch: 0.3, turn: [...ridge, 6.9], hips: 1, balcony: to.map((t) => ({ cols: [WHITE], every: 3, from: 1, min: 14, ...t })) });
@@ -49,7 +50,7 @@ const low = (wall, felt, more) => ({ style: MODERN, walls: [wall], roof: 'flat',
 const { LOOKS, named } = nameLooks('tynnered', [
   ...all(honey([WEST, EAST]), [[-4146.7, 6130.1], [-4097.1, 6158.3]]),
   ...all(honey([NORTH_WEST, SOUTH]), [[-4136.2, 6047.7], [-4114.2, 6086.0], [-4122.6, 6214.3]]),
-  ...all(honey([NORTH_WEST, SOUTH], tiled), [[-4036.5, 6209.4]]), ...all(honey([SOUTH], tiled), [[-3997.4, 6220.6]]),
+  [-4036.5, 6209.4, honey([NORTH_WEST, SOUTH], tiled)], [-3997.4, 6220.6, honey([SOUTH], tiled)],
   [-4060.3, 6041.6, low('#cfa564', '#dfe4de', { brick: 1 })], // the round house
   [-4105.8, 6247.2, low('#c9a26a', '#68737a', { brick: 1, noPlant: 0, shop: { to: [WEST, SOUTH], h: 2.8, canopy: '#dfe1dd', portal: null, min: 20 } })], // the shops at Smycketorget
 
@@ -66,7 +67,7 @@ const { LOOKS, named } = nameLooks('tynnered', [
   [-4304.5, 6656.2, court([-4261.1, -6667.6], [-4323.3, -6690.9], [-4341.5, -6642.5], [-4279.7, -6619.2])],
   [-4281.1, 6717.2, length('#b97a5a')],
   [-4462.1, 6345.2, red([{ to: [-0.6, 0.8] }, { to: [0.8, 0.6], court: 1 }], [-4418.0, -6343.7], [-4469.9, -6383.1], [-4500.9, -6342.0], [-4449.5, -6303.0])],
-  [-4404.7, 6421.3, red([{ outer: 1 }], [-4360.4, -6420.3], [-4412.5, -6459.5], [-4443.5, -6418.1], [-4391.4, -6379.0])],
+  [-4404.7, 6421.3, red([{ outer: 1, min: 15 }], [-4360.4, -6420.3], [-4412.5, -6459.5], [-4443.5, -6418.1], [-4391.4, -6379.0])],
 
   [-4006.1, 6682.9, low('#e0ddd2', '#66747b')],
   [-4370.0, 6130.2, slab('#dcd2bc', '#8b7468', [], { roof: 'gabled', tiles: 1, pasted: undefined, pitch: 0.3, plain: 1, balcony: undefined })],
