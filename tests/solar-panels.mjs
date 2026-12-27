@@ -26,6 +26,7 @@ import { FLOORS as FLOORS_SKAR, PANELS as LONG_HOUSE } from '../src/buildings/di
 import { boxMiddle, houseAt } from '../src/buildings/districts/settle.js';
 import { gabledRoof, houseFrame } from '../src/buildings/gables.js';
 import { drawSolar, solarFields } from '../src/buildings/panels.js';
+import { BAY_BIAS, bayIn, DOOR_SHIFT } from '../src/buildings/styles.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { roofAt, roofPlanes } from '../src/buildings/roofs.js';
@@ -180,12 +181,21 @@ const bald = roofed.filter((b) => { const empty = corner({ ...b, tops: [] }); re
 console.warn = warn;
 check(!said.length && !bald.length, `and each is drawn on its roof ${[...said, ...bald.map(at)].join(' ')}`);
 // A slope has hollows: the steps at a door follow the ground under it, not a line between the corners of the wall, at every house but those that build their own doors (`blind`) or have them where they were surveyed, cut down to the ground (`doors`).
-const steps = (b) => {
+const inHollow = (b) => {
   const heightAt = (x, z) => (b.r[0].some((v, i, r) => i % 2 === 0 && Math.hypot(v / 10 - x, -r[i + 1] / 10 - z) < 0.5) ? 0 : -0.4); // deeper down the entrance is sunk instead: tests/doors.mjs
-  return extruder.build({ THREE, heightAt, stats: {} }, [b], new Map(), []).doorsteps.length;
+  return extruder.build({ THREE, heightAt, stats: {} }, [b], new Map(), []);
 };
-const villas = found.filter((b) => b.c === 'detached' && b.floor === undefined && !b.doors && !LOOKS[b.look]?.blind), stuck = villas.filter((b) => !steps(b));
-check(villas.length >= 50 && !stuck.length, `a door over a hollow between two corners gets steps, at ${villas.length - stuck.length} of ${villas.length} villas ${stuck.map(at).join(' ')}`);
+const villas = found.filter((b) => b.c === 'detached' && b.floor === undefined && !b.doors && !LOOKS[b.look]?.blind), onGround = villas.filter((b) => !b.cellar), stuck = onGround.filter((b) => !inHollow(b).doorsteps.length);
+check(onGround.length >= 50 && !stuck.length, `a door over a hollow between two corners gets steps, at ${onGround.length - stuck.length} of ${onGround.length} villas ${stuck.map(at).join(' ')}`);
+// A villa on a raised cellar (`cellar`) has its door down at the ground: no steps, and the sill of every door in that hollow, read back from the wall as in tests/doors.mjs.
+const sills = (b) => inHollow(b).tiles.flatMap(({ position: P, aWall: W, aFac: F }) => Array.from({ length: P.length / 3 - 3 }, (_, i) => i).flatMap((i) => {
+  const u = (k) => W[(i + k) * 4] / 50, v = (k) => W[(i + k) * 4 + 1] / 50, door = (F[i * 4 + 3] >> DOOR_SHIFT) - 1;
+  if (door < 0 || u(3) !== u(0) || u(2) !== u(1) || v(0) > 0.5 || v(2) < 2) return [];
+  const L = Math.abs(W[i * 4 + 2]) / 50, middle = ((door + 0.5) * L) / Math.floor(L / bayIn(F[i * 4] & 15, 0, F[i * 4 + 2]) + BAY_BIAS);
+  return middle > Math.min(u(0), u(1)) && middle < Math.max(u(0), u(1)) ? [P[i * 3 + 1] - v(0)] : [];
+}));
+const cellared = villas.filter((b) => b.cellar), wrong = cellared.filter((b) => { const y = sills(b); return !y.length || y.some((o) => Math.abs(o + 0.4) > 0.05) || inHollow(b).doorsteps.length; });
+check(cellared.length && !wrong.length, `and stands on the ground there without any at the ${cellared.length} villas on a raised cellar ${wrong.map(at).join(' ')}`);
 // A house on a hillside: `floor`, from the survey, lifts it out of a hollow of the game's ground and never lowers it.
 const eaves = (floor) => {
   const b = { r: [[0, 0, 120, 0, 120, 80, 0, 80]], h: 40, c: 'detached', e: 1, rs: 'flat', floor };
