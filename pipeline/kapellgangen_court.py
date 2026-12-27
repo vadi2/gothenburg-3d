@@ -33,7 +33,8 @@ def shape(rings):
 
 
 def rings(ground):
-    """One list of outlines for every piece that is large enough."""
+    """One list of outlines for every piece that is large enough. On the grid of the file first: rounded afterwards, an outline can cross itself, and the game fills it wrongly."""
+    ground = shapely.set_precision(ground, 0.1)
     return [[dm([(x, -z) for x, z in r.coords[:-1]]) for r in (g.exterior, *g.interiors)] for g in shapely.get_parts(ground) if g.geom_type == "Polygon" and g.area > LEAST]
 
 

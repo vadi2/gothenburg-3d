@@ -18,7 +18,7 @@ const dark = { style: LAMELLA, walls: ['#5b483f'], brick: 1, fresh: 1, tiles: 1,
 const brick = { style: LAMELLA, walls: ['#654b41'], brick: 1, fresh: 1, tiles: 1, pitch: 0.42, felt: TILES, clay: CLAY, soffit: VERDIGRIS, plain: 1,
   fields: { col: '#d8d6ce', at: [0.06, 0.27, 0.48, 0.69, 0.9].map((s) => [s, s + 0.055]) } };
 // Kapellgången's court: stacks of balconies behind pale green glass, on the aerial photo, `at` metres from the southern end of the wall; under each a gap between the planted beds of the survey, where the entrances are.
-const court = (...at) => ({ ...brick, art: [{ kind: 'glassbays', to: [0.94, 0.33], min: 30, at, w: 8.4, from: 1, out: 1.3, frame: '#d9dfda', hues: ['#a9c2b6', '#b3c9be'] }] });
+const court = (...at) => ({ ...brick, art: [{ kind: 'glassbays', to: [0.94, 0.33], min: 30, at, w: 8.4, from: 2, out: 1.3, frame: '#d9dfda', hues: ['#a6b2ab', '#afbab3'] }] });
 // Landalagatan and Kapellgången: towards the street balconies along every floor from end to end, fronts of pale pink slabs
 // between dark uprights; towards the yard smooth beige slabs. `to`: the way the balconies face.
 const gallery = (to, sheet, more) => ({ style: LAMELLA, walls: ['#aca08e'], fresh: 1, sheet, pitch: 0.3, foot: [3.4, '#9d8b6c'],

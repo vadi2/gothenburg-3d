@@ -47,8 +47,7 @@ lokaler vid fd Holtermanska sjukhuset"): the south pavilion's street sides, the 
 53.5 (office), 53.8 and 52.0 (kitchen house) and 49.0 m (passage) in the city's survey; heights on the wall off the photo, with the survey's eaves and ground as the scale. **Assumed:** the north pavilion's street sides are
 the south one's mirrored, the backs of the two plain houses. The game's ground lies about 2.3 m lower than the survey's round the yard, but right at the tram stop: each house keeps its height above the ground at its own door.
 
-**Still wrong in the game.** Kapellplatsen 2 has no half columns. The yard sides of Landalagatan and
-Kapellgången have no stacks of balconies. The solar cells on the bent house at 199,1452 are missing: `cells` works only on a straight roof. The street slopes of Kapellplatsen 2 and of Aschebergsgatan's third house (320,1442) are drawn as sheet instead of tiles, and the sheet in the middle of tiled roofs has the pattern of tiles.
+**Still wrong in the game.** Kapellplatsen 2 has no half columns. The yard sides of Landalagatan have no stacks of balconies. The solar cells on the bent house at 199,1452 are missing: `cells` works only on a straight roof. The street slopes of Kapellplatsen 2 and of Aschebergsgatan's third house (320,1442) are drawn as sheet instead of tiles, and the sheet in the middle of tiled roofs has the pattern of tiles.
 Three outlines by the hospital (286,1882; 274,1863; 307,1894) are no houses in the aerial photo but a car park with trees: `pipeline/ghosts.py` takes them out of the data. The one at 251,1871 is a real shed with
 moss on its roof.
 A shop on the map at 236,1210 stands in the middle of the street; the base map has nothing there, so it is taken away.
@@ -100,5 +99,8 @@ Small roofs, compared the same way (same list):
 - Gone, since neither the base map nor the photo of 2025 has them: the huts at (9,1607), (156,1596), now paved like the yard round it, and (51,1551).
 - The house on the walk at (198,1667) has eight sides. New: the hut under sedum north of it, (193,1656), from the photo alone, height a guess; and a hut at (348,1671), measured.
 - **The terrace** along the west side of the block at (153,1332): 4.3 m wide, 65 m long and round the northern corner. Its edge is level at 35.7 to 36.1 m in the base map, up to 6 m above the lane. Its wall was in `plot-edges.json` and is the house's now; five screens stand where the base map
-  has railings, 9 m apart; how high they are (1.8 m) and what the wall is made of are guesses. The edge is about 1 m higher than measured and the deck 0.3 m below it, since the game's ground by the house reaches 36.5 m. The two doors that the map knows open onto it; a third, to the court, is a guess from the paved walk in the photo.
+  has railings, 9 m apart; how high they are (1.8 m) and what the wall is made of are guesses. The edge is about 1 m higher than measured and the deck 0.3 m below it, since the game's ground by the house reaches 36.5 m. The two doors that the map knows open onto it.
+- **The court of Kapellgången** (172,1360; `pipeline/kapellgangen_court.py`), on the photo and in the survey: asphalt, five planted beds with low walls along the two houses, a paved square and a path by the southern lawn. On the houses' court side two stacks of balconies each,
+  8.4 m wide, behind pale green glass; under each stack a gap between the beds, where the game now has the entrances. *Guessed:* that the balconies start above the ground floor, the exact place of the entrances and the asphalt in the houses' shade. Left out: the white balconies
+  of the wing in the north and a trampoline. The footway through the court is drawn as slabs; in the photo it is asphalt too.
 - Seen in the survey, but left out because a way of the map runs through: a garage at (473,2421) and a porch at (416,2391).
