@@ -1,4 +1,4 @@
-// The halls, workshops and offices among the oil depots of Rya, x -5712 to -5012, z 905 to 1800, in the port west of them, north of that, and what was left in the east and by the roundabout in the north (T61). Outlines and eaves are the city's survey (pipeline/far/rya-depots.json, rya-port.json, rya-halls.json, rya-rest.json), the colours of the roofs its aerial photo of 2025;
+// The halls, workshops and offices among the oil depots of Rya, x -5712 to -5012, z 905 to 1800, in the port west of them, north of that, and what was left in the east (T61). Outlines and eaves are the city's survey (pipeline/far/rya-depots.json, rya-port.json, rya-halls.json, rya-rest.json), the colours of the roofs its aerial photo of 2025;
 // the walls are a guess, drawn by lot from what works of this kind are built of: sheet in white, grey and blue, concrete, and some brick. Only the few houses named here have a look of their own.
 import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 import { signedArea } from '../shapes.js';
@@ -27,8 +27,7 @@ const { LOOKS: OWN, named } = nameLooks('ryaDepots', [
   [-5118.8, 1027, tower(PALE, [0.47, -0.88])], [-5157.7, 1271.8, tower(PALE, [-0.1, 1])], [-5157.3, 1275.7, tower(PALE, [1, 0.07], 1.5)], [-5518.7, 1644.2, tower(GREY, [0.85, -0.53])], [-5372, 1699.5, tower(CONCRETE, [0, -1])], [-6156.3, 1001.9, tower(GREY, [0.06, -1], 2)], // sheds as high as a house
   [-6204.2, 539.5, store([[-1, -0.09]], { solar: { at: [[-6235, 595.5, -6197, 592.5, 18], [-6194, 592, -6155, 589, 18]] } })], [-6516.6, 761.5, store([[0.96, 0.26]], {}, 60)], [-6436.8, 673, store([[-0.27, 0.96]])], [-6554.3, 563.3, store([[0.96, 0.28]])], // the halls for goods, where they are loaded
   [-6454.3, 508.4, office('#6d7678', 0)], [-6444.4, 526, office('#6d7678', 0)], [-6294.8, 700.8, office(PALE, 0)], [-6271.3, 730.1, sheet(PALE, { hall: 1 })], // the lorry drivers' house, and where lorries are weighed and looked through
-  ...[[-4457, 700.3], [-4471, 731], [-4455.5, 731.3], [-4487.3, 699.6], [-4442.3, 667.4], [-4456.2, 660.4], [-4430.1, 648.9], [-5865.9, 120.5]].map(([x, z]) => [x, z, { style: PLAIN, plain: 1, walls: ['#e6e8e5'], brick: 0, roof: 'gabled', pitch: 0.3, sheet: '#eef0ee' }]), // tents of white cloth
-  [-5767.4, 22.2, sheet(PALE)], [-5340, 23.6, shed('#b3a06c')], // the filling station by the roundabout, and a shed under yellow sheet
+  ...[[-4457, 700.3], [-4471, 731], [-4455.5, 731.3], [-4487.3, 699.6], [-4442.3, 667.4], [-4456.2, 660.4], [-4430.1, 648.9]].map(([x, z]) => [x, z, { style: PLAIN, plain: 1, walls: ['#e6e8e5'], brick: 0, roof: 'gabled', pitch: 0.3, sheet: '#eef0ee' }]), // tents of white cloth
   [-4248.2, 632.3, sheet(PALE, { hall: 1 })], [-4267.8, 560.1, shed(GREY)], // the sports hall by the pitch, and a store beside it
   [-5134.5, 1374, sheet('#a5583f', { felt: '#b9684c' })], [-5131, 1410, sheet('#a5583f', { felt: '#b9684c' })], // the two sheds by the railway under red sheet
 ]);
