@@ -55,7 +55,7 @@ export function excavator(ctx, k, colour) {
   k.box(1.06, 0.1, 1.7, -0.8, 2.85, 1, colour);
   k.beam(0.3, [1.7, 0.6], [4.9, 3.2], 0.42, 0.62, colour); // the arm, bent at its middle
   k.beam(0.3, [4.8, 3], [4.6, 6], 0.4, 0.5, colour);
-  k.beam(0.3, [4.9, 5.7], [1.1, 7.4], 0.32, 0.42, colour);
+  k.beam(0.3, [4.9, 5.7], [0.8, 7.4], 0.32, 0.42, colour);
   k.beam(0.3, [1.9, 1.5], [4.3, 3.5], 0.16, 0.16, GREY); // the rams
   k.beam(0.3, [5.2, 3.8], [5, 5.5], 0.16, 0.16, GREY);
   k.box(1.2, 0.9, 0.9, 0.3, 0.43, 7.1, DARK);

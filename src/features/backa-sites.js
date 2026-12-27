@@ -49,19 +49,19 @@ function cast(ctx, at) {
 function planks(ctx, at) {
   const k = at(389.75, -3916.25, -0.445), n = 20, wide = 24.4 / n; // m: a plank, with its joint
   for (let i = 0; i < n; i++) k.box(10, 0.27, wide - 0.03, 0, DECK - 0.135, (i + 0.5) * wide - 12.2, HOLLOW[(i * 2) % 3]);
-  k.box(9.7, 0.3, 24.2, 0, 0, 0, DARK); // the floor in the shade
+  k.box(9.7, 0.6, 24.2, 0, 0.05, 0, DARK); // the floor in the shade; walls, slab and shaft reach 0.6 m down, as the ground falls away under them
   for (const side of [-1, 1]) { // piers between openings, a band below them and one above
     k.box(0.2, DECK - 2.49, 24.4, side * 4.9, (DECK + 1.95) / 2, 0, WALL);
-    k.box(0.2, 0.9, 24.4, side * 4.9, 0.3, 0, WALL);
+    k.box(0.2, 1.35, 24.4, side * 4.9, 0.075, 0, WALL);
     for (let i = -2; i <= 2; i++) k.box(0.2, 1.8, 2.2, side * 4.9, 1.5, i * 3.87, WALL);
     for (const end of [-1, 1]) k.box(0.2, 1.8, 1.1, side * 4.9, 1.5, end * 11.66, WALL); // half a pier at each corner
-    k.box(9.6, DECK - 0.27, 0.2, 0, (DECK - 0.27) / 2, side * 12.05, WALL);
+    k.box(9.6, DECK + 0.33, 0.2, 0, (DECK - 0.87) / 2, side * 12.05, WALL);
   }
   for (const [x, z, wide, deep] of [[1.8, -6, 2.4, 1.8], [1.2, -1.4, 2.4, 0.9], [2.2, 5.6, 2.6, 0.9], [-2, 1.6, 0.8, 2.6]]) k.box(wide, 0.02, deep, x, DECK, z, DARK); // openings
   for (let i = 0; i < 40; i++) k.box(0.03, 0.8, 0.03, i % 2 ? 4.7 : -4.7, DECK + 0.35, (i >> 1) * 1.25 - 11.9, DARK);
-  k.box(10.6, 0.4, 11.4, 0, 0.1, 18, CAST);
+  k.box(10.6, 0.9, 11.4, 0, -0.15, 18, CAST);
   for (let i = 0; i < 36; i++) k.box(0.03, 1, 0.03, i % 2 ? 5 : -5, 0.75, 12.6 + (i >> 1) * 0.62, DARK);
-  k.box(6.4, 5.2, 5.4, 7.3, 2.6, 19.2, WALL); // the shaft, its forms still on top
+  k.box(6.4, 5.8, 5.4, 7.3, 2.3, 19.2, WALL); // the shaft, its forms still on top
   k.box(5.8, 0.5, 4.8, 7.3, 5.3, 19.2, FORM);
   for (let i = 0; i < 5; i++) k.box(0.12, 4.6, 5.5, 4.6 + i * 1.35, 2.5, 19.2, FORM);
   k.solid(ctx, 5, -12.2, 23.7);
@@ -72,6 +72,7 @@ function planks(ctx, at) {
 /** Eight cabins on two floors, the doors of the upper ones on a gallery with yellow stairs. */
 function cabins(ctx, at) {
   const k = at(414.2, -3890.2, -0.15);
+  k.box(6.2, 0.55, 9.9, 0, -0.125, 0, DARK); // what they stand on
   for (const y of [0.15, 2.95]) for (let i = 0; i < 4; i++) {
     const z = (i - 1.5) * 2.52;
     k.box(6.4, 2.7, 2.46, 0, y + 1.35, z, '#c4c9c9');
