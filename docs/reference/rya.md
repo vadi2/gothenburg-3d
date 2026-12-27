@@ -165,3 +165,21 @@ Cranes: `src/landmarks/quay-cranes.js`. Ships: `src/landmarks/cargo-ships.js`. T
 - Pipes on the piers: how many. Ropes: which spot they go to.
 - What the ship carries under the uppermost containers, and how high they stand.
 - A sailing tug on the photo is left out.
+
+## The halls north of the port (x -6592 to -5712, z 290 to 905)
+Houses: `pipeline/far/rya-halls.json`, looks in `src/buildings/districts/rya-depots.js`. Asphalt, rows and stacks: `pipeline/works/rya-halls.json`. Concrete, lorries and trailers: `src/yards/far/rya-halls.js`. Pipes: `src/features/rya-halls.js`.
+
+**Measured** (the city's survey)
+- Two great halls for goods, 20,000 m2 and 14 m high, 30,000 m2 and 15 m high; 11 smaller houses; four tanks 46 to 47 m wide and 15 to 19 m high. One more, white and 9 m high, holds water beside the eastern hall.
+
+**Read off the city's aerial photo of 2025** (CC0)
+- The third hall, in the west: the survey leaves it out, for the world ends in it. Its outline up to that edge. The driver's lorry check with its two houses, and the roof over the dock of the eastern hall.
+- The lorry park: an ellipse of asphalt round a long dark house, two fields of concrete with lorries side by side. 146 bays for cars in all.
+- 30 ha of asphalt and gravel, the concrete yards of the southern hall, the drives round the tanks, the solar panels on the eastern hall, the pipes in the wood and beside the road.
+- The gravel yard in the east is empty. In 2023 cars stood there under eleven roofs of solar cells: the survey still has those, the game leaves them out.
+
+**Read off the photo of 2023**, for there that of 2025 is blurred: 80 stacks of containers with their colours, the lorries before the eastern hall, the cars south of it.
+
+**Guessed**
+- Walls of the halls and their gates: the photo shows lorries at the docks, not the gates. The third hall is as high as the eastern one.
+- How high containers are stacked, by their shadows. How high the pipes run.

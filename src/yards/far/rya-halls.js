@@ -27,3 +27,5 @@ export const LORRIES = [
   [-6427.6, 478.8, -6444, 480, WHITE, WHITE], [-6424.7, 484.2, -6441, 486, WHITE, CREAM], [-6413.2, 500, -6429.6, 498, WHITE, CREAM], [-6414.8, 505.2, -6431, 502, BLUE, WHITE], [-6406.4, 536.8, -6421, 529, WHITE, CREAM],
   [-6488, 464.3, -6496, 450, WHITE, CREAM], [-6474, 456.5, -6482, 442, GREY, YELLOW], [-6311, 499.8, -6314.2, 516, WHITE, YELLOW], [-6313.5, 518.7, -6312.4, 535.2, WHITE, WHITE], [-6307.8, 535.2, -6308.9, 518.7, WHITE, WHITE], [-6312, 541.2, -6310.6, 557.7, RED, WHITE],
 ];
+/** What was taken for trees from space, and is a pipe or scrap at the edge of the gravel. */
+export const FELLED = [[-5908.5, 538.5], [-6091.5, 797.5], [-6003.5, 796.5], [-5971.5, 796.5], [-5966.5, 801.5], [-6089.5, 735.5], [-6087.5, 743.5]];
