@@ -1,6 +1,6 @@
 // Makes the photographed materials of src/core/material-table.js: downloads each from Poly Haven (CC0), scales it down
 // and packs it as WebP into public/materials (Standard) and public/cinematic/materials (Cinematic).
-// Materials marked `own` come from photos of Gothenburg by the owner of this game. The photos stay with them; what is made
+// Materials marked `own` come from photos of Gothenburg by the owner of this game, and are CC BY 4.0. The photos stay with them; what is made
 // from the ground in them goes into data-raw/materials/own/<name>-Diffuse.png, -nor_gl.png and -arm.png before this runs.
 // Writes where everything came from to public/materials/SOURCES.md and to the list in public/credits.html.
 //
@@ -97,7 +97,7 @@ async function make(name) {
     sizes[level] = ['colour', 'relief'].map((w) => Math.round(statSync(path(w)).size / 1024));
   }
   console.log(name, own ?? id, JSON.stringify(sizes));
-  if (own) return `| ${name} | ${OWN}${own === 'Gothenburg' ? '' : `, ${own}`} | the owner of this game | for this game | ${colour.md5} | ${normal.md5} | ${arm.md5} |`;
+  if (own) return `| ${name} | ${OWN}${own === 'Gothenburg' ? '' : `, ${own}`} | the owner of this game | CC BY 4.0 | ${colour.md5} | ${normal.md5} | ${arm.md5} |`;
   return `| ${name} | [${info.name}](https://polyhaven.com/a/${id}) | ${Object.keys(info.authors).join(', ')} | CC0 1.0 | ${colour.md5} | ${normal.md5} | ${arm.md5} |`;
 }
 
@@ -123,4 +123,4 @@ ${names.map((n) => rows.get(n)).join('\n')}
 const links = names.filter((n) => !MATERIALS[n].own).map((n) => { const [, , texture, author] = rows.get(n).split('|'), [, title, url] = texture.match(/\[(.*)\]\((.*)\)/); return `<a href="${url}">${title}</a> by ${author.trim()}`; });
 const page = readFileSync('public/credits.html', 'utf8'), marks = /<!-- materials -->[\s\S]*?<!-- \/materials -->/;
 if (!marks.test(page)) throw new Error('public/credits.html lost its <!-- materials --> markers');
-writeFileSync('public/credits.html', page.replace(marks, `<!-- materials -->\n<li>Photographed materials from <a href="https://polyhaven.com">Poly Haven</a> (CC0): ${links.join(',\n')}.</li>\n<li>${names.filter((n) => MATERIALS[n].own).map((n) => `<code>${n}</code> (${MATERIALS[n].own})`).join(', ')}: made from photos of the ground in Gothenburg, taken by the owner of this game.</li>\n<!-- /materials -->`));
+writeFileSync('public/credits.html', page.replace(marks, `<!-- materials -->\n<li>Photographed materials from <a href="https://polyhaven.com">Poly Haven</a> (CC0): ${links.join(',\n')}.</li>\n<li>${names.filter((n) => MATERIALS[n].own).map((n) => `<code>${n}</code> (${MATERIALS[n].own})`).join(', ')}: made from photos of the ground in Gothenburg, taken by the owner of this game, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>\n<!-- /materials -->`));

@@ -76,7 +76,11 @@ const { LOOKS, named } = nameLooks('topas', [
   ...all(flat('#c9cdc9', TILES, { shut: 1 }), [[-3969.8, 5949.35], [-3961.9, 5963.2], [-3954.05, 5977.05], [-3947.6, 5988.55]]),
   [-3604.7, 6304.35, parked([-1.2, -0.2], 2.9, [[-3604.8, -6295.8], [-3604.65, -6312.8], [-3630.55, -6304.65, [[1.5, 8, 2.6]]]])],
   [-3569.7, 6303.8, parked([-2, -1], 2.4, [[-3569.85, -6295.35], [-3569.6, -6312.25], [-3560.55, -6303.65]])],
-  ...all(DECK, [[-3579.5, 6271.6], [-3705.3, 6630.9], [-3246.3, 6602.9], [-3244.8, 6701.65], [-3354.75, 6438.9], [-3337.3, 6446.1]]),
+  // North of the street: from it cars drive onto the roof at the south-western corner; the lower floor has its way in from the path in the east. That its other walls are closed is a guess
+  [-3579.5, 6271.6, { ...DECK, cap: undefined, art: [{ kind: 'parked', near: [-3539, -6271], slabs: [[2.1, 2.5]], hex: '#a9aca9', dark: '#989b98', deep: '#989b98', ways: [[6.2, 11.4, 2.05]] },
+    { kind: 'roofWall', hex: '#c2c5c4', skip: [0, -1] }, { kind: 'roofWall', hex: '#c2c5c4', to: [0, -1], at: [[7.7]] }],
+    tower: { ring: [-3609.9, -6268.4, -3605.5, -6268.4, -3605.5, -6264.7, -3609.9, -6264.7], h: 5, wall: '#6f6a66', gable: '#6f6a66', blind: 1, noPlant: 1, deck: '#5b5653', cap: '#5b5653' } }],
+  ...all(DECK, [[-3705.3, 6630.9], [-3246.3, 6602.9], [-3244.8, 6701.65], [-3354.75, 6438.9], [-3337.3, 6446.1]]),
 ]);
 export { LOOKS };
 
