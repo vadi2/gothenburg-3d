@@ -51,4 +51,4 @@ vehicles, boats and containers. Looks: `src/buildings/districts/railway-works.js
 
 ## Left
 - The northern half of the football pitch (z -2742 to -2690) has the colour of a meadow: from 150 m beyond the old edge `outskirts.js` colours the ground.
-- Machines, boats, lorries and scrap in the yards. The houses north of z -3562 are still boxes: at z -3568 the height grid ends.
+- Machines, boats and scrap in the yards. The houses north of z -3562 are still boxes: at z -3568 the height grid ends.
