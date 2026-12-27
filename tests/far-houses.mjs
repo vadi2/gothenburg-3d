@@ -304,7 +304,10 @@ const { clearTheSlope } = await import('../src/buildings/uphill.js'), onSlope = 
 const slope = [onSlope('detached', 39), onSlope('garage', 28), onSlope('detached', 90), onSlope('detached', 18), onSlope('parking', 22), onSlope('detached', 39, { floor: 3 }), onSlope(null, 28), onSlope('retail', 55, { r: [[0, 0, 100, 0, 100, 900, 0, 900]] })];
 clearTheSlope(slope, (x) => x * 0.7);
 const floors = slope.map((b) => b.floor?.toFixed(1)).join(' ');
-check(floors === '5.2 5.4 0.1 7.0  3.0 5.4 ', `on a hillside 2.1 m of a house shows uphill, 1.2 m of a garage or what has no kind, and decks, surveyed floors and large halls stay as they are: ${floors}`);
+check(floors === '5.2 5.4 0.1 7.0  3.0 5.4 2.7', `on a hillside 2.1 m of a house shows uphill, 1.2 m of a garage, a large hall or what has no kind, and decks and surveyed floors stay as they are: ${floors}`);
+const knoll = [onSlope('retail', 55, { r: [[0, 0, 100, 0, 100, 900, 0, 900]] })];
+clearTheSlope(knoll, (x, z) => 4 - Math.abs(z + 45) / 10);
+check(Math.abs(knoll[0].floor + 0.3) < 0.05, `a knoll halfway along a wall of a large hall counts as well, not only its corners: ${knoll[0].floor.toFixed(2)}`);
 const lying = (name) => far(name).map(([x, z, long, wide, , turned]) => [x, z, long, wide, turned]);
 const inHouses = (stacks, least) => stacks.filter(([x, z, long, wide, turned]) => {
   const a = (turned * Math.PI) / 180, [u, v] = [Math.cos(a), -Math.sin(a)];
