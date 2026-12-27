@@ -17,7 +17,7 @@ export const KERBS = [
   [-675.5, -3135, -676.8, -3139.8, 1, 100], [-686, -3179, -681, -3179.7, 1, 100], [-890.5, -2784.5, -888.8, -2789.2, 1, 100], // by themselves, on the asphalt of YARDS
 ];
 /** A trailer that waits at the kerb, on the asphalt of YARDS: 11 m further on than on the photo, where the drawn hall has a gate (parked.js lets nothing stand before one). */
-export const TRAILERS = [[-724.9, -3280, -728.1, -3292.3, '#e2e3e1']];
+export const TRAILERS = [[-724.9, -3280, -728.3, -3293.2, '#e2e3e1']];
 export const FELLED = [[-685.5, -3126.5]]; // it would stand in the asphalt: none is on the photo of 2025
 /** The asphalt under the rows of KERBS. */
 export const STRIPS = [
