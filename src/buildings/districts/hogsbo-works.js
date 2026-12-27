@@ -27,6 +27,8 @@ const SCHOOL = { style: LAMELLA, walls: ['#c9c2b3'], brick: 0, plain: 1, roof: '
 
 /** x and z of the middle, the look. */
 const { LOOKS: OWN, named } = nameLooks('hogsboWorks', [
+  // North of them, by the shooting grounds at the hill: the long hall, 150 m by 9, a low brick office, a workshop, a cabin (pipeline/missing_houses.json)
+  [-1596.45, 4328.5, sheet(GREY)], [-1576.6, 4415, { ...home('#a08468'), roof: 'hipped', pitch: 0.15, sheet: '#4a525a' }], [-1570.8, 4460.1, sheet(PALE)], [-1549.9, 4362.6, { style: INDUSTRY, walls: [PALE], plain: 1, brick: 0, roof: 'flat' }],
   // The first block of flats of the quarter that is being built there
   [-1596.6, 5253.9, home('#8a4f42')], [-1605.6, 5273.4, home('#cdbb98')], [-1568.7, 5266.1, home('#d8d4c8')], [-1585.8, 5296.8, home('#b98e62')],
   // The school under the wood, round a court, and beside it its sports hall in the slope, with two pitches on the roof
