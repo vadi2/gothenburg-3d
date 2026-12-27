@@ -6,6 +6,7 @@ Sources, both by Göteborgs Stad, CC0: kerbs, fences, walls and hedges of its ba
 Kerbs, fences and the walls of the houses divide the ground into faces. The photo says of each whether it is paved: grey, not green or brown. Out of a paved one come the lawns that no kerb divides from it, spots of LAWN m2 or more.
 One under GARDEN m2 between a house and its shed is a garden: slabs if it is grey and under COURT m2, else left as it is. A garage beside a villa gets a drive to the street. The rows of cars in src/yards/far/PLACE.js get asphalt whatever the photo says: run it again when they change.
 pipeline/far_ground/PLACE.json: `within`, the outline of what is wanted, x east and z south in m; `without`, outlines of woods and the like, whose bare floor is as grey as gravel; `lawn`, `asphalt`, `sand`, `slabs`: spots, [x, z], whose whole face is that, where an eye saw better, or outlines, [[x, z], ...].
+`shade`: outlines of deep shadow, blue in the photo, where what is paved has no lawn in it.
 `closed`: outlines of quarters where house and sheds close round small gardens. The gaps between such blocks are lanes, whatever the photo says, for they lie in shadow; every home has a terrace of boards or slabs before
 it, a guess, and lawn beyond; what the survey calls a fence there is one of red boards, BLOCKS in PLACE-ground.js.
 T69's far_paving.py paves other places from the same sources, into public/data/far-paving.json: one of the two for a place, never both.
@@ -219,7 +220,7 @@ def bays(place):
 
 def main(raw, data, place):
     said = json.loads((HERE / "far_ground" / f"{place}.json").read_text())
-    if unknown := said.keys() - {"within", "without", "closed", *KINDS}:
+    if unknown := said.keys() - {"within", "without", "closed", "shade", *KINDS}:
         raise SystemExit(f"{place}.json: nobody reads {', '.join(sorted(unknown))}")
     outlines = lambda kind: [shapely.Polygon(p) for p in said.get(kind, []) if isinstance(p[0], list)]
     within = shapely.Polygon(said["within"])
@@ -239,6 +240,7 @@ def main(raw, data, place):
             kinds[i] = "annexe" if c == "shed" or tall[i] < LOW else ("house" if h.area > 0.9 * h.minimum_rotated_rectangle.area else "detached")  # one with an angle is a home of its own
     built = shapely.union_all(houses)
     green = shapely.union_all([*outlines("without"), *outlines("lawn")])
+    shade = shapely.union_all(outlines("shade"))
     lines, walls = lines_of(raw, land), [h.boundary for h in houses]
     if not lines:
         raise SystemExit(f"{place}: the city's base map has no kerb and no fence here: is z south, and is this within the city?")
@@ -260,7 +262,7 @@ def main(raw, data, place):
             garden = f.area < GARDEN and f.intersects(sheds) and f.intersects(homes)
             kind = "asphalt" if not garden else "slabs" if f.area < COURT else None
         if kind:
-            out[kind].append(f if kind == "sand" else f.difference(ground.lawns(f)))
+            out[kind].append(f if kind == "sand" else f - (ground.lawns(f) - shade))
     for kind in out:
         out[kind] += [p - built for p in outlines(kind)]
     street = max(flat(shapely.union_all(out["asphalt"])), key=lambda p: p.area)
