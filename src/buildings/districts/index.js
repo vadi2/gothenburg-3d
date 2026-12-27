@@ -608,8 +608,8 @@ const DISTRICTS = [
   southOfTheHospital,
   biskopsgarden,
   mistralen,
+  worksWest, // before biskopsgardenWest, which takes every house in its rectangle that has no look yet
   biskopsgardenWest, lansmansgardenWest,
-  worksWest,
   svarteMosse,
   rya, ryaNorth, ryaRefinery, ryaSewage, ryaTanks, ryaWest, ryaWorks,
   bifrost,

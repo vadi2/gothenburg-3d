@@ -77,8 +77,6 @@ Walls and balconies were read off the photos and texts of two reports, used only
 | (-4718,-567) | one storey under black felt, by the roundabout |
 | (-4875,60) and round it | works, shops and halls with flat roofs |
 
-A long curved house stands across the northern edge, (-4629,-1003): its boxes are still drawn (`ACROSS` in `src/features/outskirts.js`).
-
 Guessed: which slabs of the horseshoe are red brick and which are white (inner and outer row here), the yellow brick of the bent slab at (-4607,-783) and of the houses of two homes, the colours of each single home on Erik Väderhatts gata,
 the balconies' side on the horseshoe, and every wall of the works in the south.
 
@@ -104,6 +102,7 @@ West of the halls, x -5248 to -5171, a builders' yard: its hall, bays, container
 **Read off the aerial photo of 2025**
 - Place and size of 53 houses and parts of houses. The great hall east of the street has seven roofs side by side, a higher part in the north and a front of brick in the south; the one west of it is 84 by 91 m; solar cells on the hall at (-5135, 114).
 - Heights by shadows, which are about 1.3 times as long as a thing is high; brick and yellow walls where a strip of them shows. About a hundred parked cars and in which rows.
+- North and west of those (to x -5881, z -398), on the same photo: four halls of the substation, a white hall, two round basins with roofs in the wood, a yellow hall by the railway, a workshop and a shop out on the gravel. Four houses of the map are heaps of stone today (`GONE` in `src/features/outskirts.js`).
 
 **Guesses**
 - All other walls, windows and gates, storeys, which bays are empty. Sheds east of the great hall (x above -5000), stores of machines, containers and lorries are not there.
