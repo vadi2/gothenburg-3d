@@ -10,10 +10,12 @@ const NAME_R = 25;           // metres to look for a named street
 const STICKY = 4;            // metres another street must be closer before the name changes
 
 const HINTS = {
-  ride: [['W', 'S', t('Pedal, brake')], ['A', 'D', t('Steer')], [t('Shift'), t('Sprint')], [t('Drag'), t('Look around, or with Q and E')], ['R', t('Back to the street')], ['F', 'Esc', t('Fly over the city')]],
-  fly: [[t('Drag'), t('Move, or turn with the right button')], ['W', 'A', 'S', 'D', t('Move')], ['Q', 'E', t('Turn')], [t('Scroll'), '+', '-', t('Zoom')], ['F', t('Land in the middle')]],
-  padRide: [['RT', t('Pedal')], ['LT', t('Brake')], [t('Left stick'), t('Steer')], [t('Right stick'), t('Look around')], ['A', t('Sprint')], ['X', t('Back to the street')], ['Y', t('Fly over the city')]],
-  padFly: [['A', t('Land in the middle')], [t('Left stick'), t('Move')], [t('Right stick'), t('Turn')], ['RT', 'LT', t('Zoom')]],
+  ride: [['W', 'S', t('Pedal, brake')], ['A', 'D', t('Steer')], [t('Shift'), t('Sprint')], [t('Drag'), t('Look around, or with Q and E')], ['R', t('Back to the street')], ['G', t('Get off and walk')], ['F', 'Esc', t('Fly over the city')]],
+  walk: [['W', 'S', t('Walk')], ['A', 'D', t('Turn')], [t('Drag'), t('Look around')], [t('Shift'), t('Walk faster')], ['Q', 'E', t('Step to the side')], ['R', t('Back to the street')], ['G', t('Get on the bike')], ['F', 'Esc', t('Fly over the city')]],
+  fly: [[t('Drag'), t('Move, or turn with the right button')], ['W', 'A', 'S', 'D', t('Move')], ['Q', 'E', t('Turn')], [t('Scroll'), '+', '-', t('Zoom')], ['G', t('Ride or walk')], ['F', t('Land in the middle')]],
+  padRide: [['RT', t('Pedal')], ['LT', t('Brake')], [t('Left stick'), t('Steer')], [t('Right stick'), t('Look around')], ['A', t('Sprint')], ['X', t('Back to the street')], ['B', t('Get off and walk')], ['Y', t('Fly over the city')]],
+  padWalk: [[t('Left stick'), t('Walk')], [t('Right stick'), t('Look around')], ['A', t('Walk faster')], ['X', t('Back to the street')], ['B', t('Get on the bike')], ['Y', t('Fly over the city')]],
+  padFly: [['A', t('Land in the middle')], ['B', t('Ride or walk')], [t('Left stick'), t('Move')], [t('Right stick'), t('Turn')], ['RT', 'LT', t('Zoom')]],
   padExtra: [['View', t('Show or hide this')]],
   brief: [['M', t('Map')], ['H', t('All keys')]],
   full: [['M', t('Map')], ['T', t('Time and weather')], ['V', t('Sound')], ['B', t('Buildings with a history')], ['H', t('Hide keys')]],
@@ -24,7 +26,8 @@ export function createHud(ctx) {
   const root = el('hud'), speed = el('hud-speed'), street = el('hud-street'), district = el('hud-district'),
     hints = el('hud-help'), button = el('help-toggle');
   const seen = new Set();
-  let since = Infinity, mode = null, pad = false, hintsUntil = 0, pinned = false;
+  const [byBike, onFoot] = el('hud-travel').children;
+  let since = Infinity, mode = null, pad = false, walking = null, hintsUntil = 0, pinned = false;
 
   const set = (node, text) => { if (node.textContent !== text) node.textContent = text; };
   const showHints = (on) => {
@@ -42,7 +45,15 @@ export function createHud(ctx) {
     if (e.code === 'KeyH' && !e.repeat && isGameKey(e)) toggleHints();
   });
 
-  const keySet = () => (pad ? (mode === 'fly' ? 'padFly' : 'padRide') : mode === 'fly' ? 'fly' : 'ride');
+  [byBike, onFoot].forEach((b, i) => b.addEventListener('click', () => { ctx.player.walk(!!i); b.blur(); }));
+  addEventListener('keydown', (e) => {
+    if (e.code === 'KeyG' && !e.repeat && isGameKey(e)) ctx.player.walk();
+  });
+
+  const keySet = () => {
+    const what = mode === 'fly' ? 'fly' : walking ? 'walk' : 'ride';
+    return pad ? `pad${what[0].toUpperCase()}${what.slice(1)}` : what;
+  };
   function moreKeys() {
     if (pad) return HINTS.padExtra;
     return pinned ? HINTS.full : HINTS.brief;
@@ -59,6 +70,10 @@ export function createHud(ctx) {
   function enter(next, withPad) {
     mode = next;
     pad = withPad;
+    walking = ctx.player.walking;
+    root.toggleAttribute('data-walk', walking);
+    byBike.setAttribute('aria-pressed', String(!walking));
+    onFoot.setAttribute('aria-pressed', String(walking));
     root.dataset.mode = mode;
     document.documentElement.classList.toggle('flying', mode === 'fly');
     root.toggleAttribute('data-pad', pad);
@@ -81,7 +96,7 @@ export function createHud(ctx) {
   }
 
   return function update(dt) {
-    if (ctx.mode !== mode || !!ctx.pad !== pad) { enter(ctx.mode, !!ctx.pad); since = Infinity; }
+    if (ctx.mode !== mode || !!ctx.pad !== pad || ctx.player.walking !== walking) { enter(ctx.mode, !!ctx.pad); since = Infinity; }
     if (hintsUntil && performance.now() > hintsUntil) { hintsUntil = 0; showHints(pinned); } // real time: dt is capped on slow machines
     if ((since += dt) < TICK_S) return;
     since = 0;

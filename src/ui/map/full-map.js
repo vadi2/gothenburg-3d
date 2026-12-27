@@ -74,7 +74,7 @@ export function createFullMap(ctx, map, where) {
 
   function go(sx, sy) {
     const r = streetAt(sx, sy);
-    if (!r) { tip.textContent = t('No street there to ride on'); notice = performance.now() + 2000; return; }
+    if (!r) { tip.textContent = ctx.player.walking ? t('No street there to walk to') : t('No street there to ride on'); notice = performance.now() + 2000; return; }
     const flying = ctx.mode === 'fly';
     speed = 0; // arrive standing still
     show(false);
@@ -164,6 +164,11 @@ export function createFullMap(ctx, map, where) {
     g.fillStyle = paper; g.fill('evenodd');
   }
 
+  const going = (street) => {
+    if (ctx.player.walking) return street ? t('Walk to {street}', { street }) : t('Walk here');
+    return street ? t('Ride to {street}', { street }) : t('Ride here');
+  };
+
   function draw() {
     g.setTransform(density, 0, 0, density, 0, 0);
     g.fillStyle = map.land; g.fillRect(0, 0, W, H);
@@ -186,7 +191,7 @@ export function createFullMap(ctx, map, where) {
     const me = where();
     drawArrow(g, (me.x - view.x) * view.px, (me.z - view.z) * view.px, Math.PI - me.heading);
     if (performance.now() > notice) {
-      const text = hover ? (hover.seg.name ? t('Ride to {street}', { street: hover.seg.name.normalize('NFC') }) : t('Ride here')) : '';
+      const text = hover ? going(hover.seg.name?.normalize('NFC')) : '';
       if (tip.textContent !== text) tip.textContent = text;
     }
     canvas.style.cursor = fingers.size ? 'grabbing' : hover ? 'pointer' : 'grab';

@@ -85,6 +85,14 @@ try {
   await page.keyboard.down('KeyW'); await play(1); a = await state(); await page.keyboard.up('KeyW');
   check('keyboard still works, with its own help', a.speed > 2 && a.help && !a.pad, a.speed.toFixed(1));
 
+  // A large picture over the city (public/updates/viewer.js) is a dialog.
+  const dialog = (open) => page.evaluate((on) => { if (on) document.body.append(Object.assign(document.createElement('dialog'), { id: 'over' })); const d = document.getElementById('over'); if (on) d.showModal(); else { d.close(); d.remove(); } }, open);
+  await pad({ 7: 1 }, undefined, 2);
+  await dialog(true); await pad({ 7: 1 }, [-1, 0, 0, 0]); a = await state(); await pad({ 3: 1, 7: 1 }, [-1, 0, 0, 0], 1); b = await state();
+  check('behind a dialog it neither rides, turns nor takes off', !b.auto && b.speed < a.speed && b.heading === a.heading && b.mode === 'ride', JSON.stringify([a, b]));
+  await dialog(false); await pad({ 3: 1, 7: 1 }); b = await state();
+  check('then it rides on, and a button held since then does nothing', b.auto && b.mode === 'ride', b.mode);
+
   await pad({ 7: 1 }, undefined, 0.5);
   await page.evaluate(() => { const { ctx } = window.__game; ctx.blockedAt = () => ({ kind: 'building' }); }); await play(0.2);
   check('hitting a wall rumbles', (await page.evaluate(() => window.__rumbles)) === 1);
