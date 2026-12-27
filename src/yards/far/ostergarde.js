@@ -1,4 +1,6 @@
 // The ground between the works of Östergärde, off the city's aerial photo of 2025 (CC0). Formats: ../far.js. The houses: src/buildings/districts/ostergarde.js.
+import { trailer } from '../trailers.js';
+
 export const BUILT = [[-5500, -5185, -5000, -4560]], HEDGED = BUILT;
 
 export const YARDS = [
@@ -33,12 +35,12 @@ export const ROWS = [
   [-5092.8, -4597, -5098.5, -4575, 8, 166, 55],
 ];
 
-const WHITE = '#dfe1df', YELLOW = '#dcae2c', BEIGE = '#c9b792', DARK = '#3c4247';
-/** A trailer of a lorry, parked with its back to the fence: the box, which floats, and what carries it, which stops a bike. */
-const trailer = (x, z, colour) => [[x, z, 13.4, 2.5, 2.8, 86, colour, 1.15], [x, z, 12, 2.1, 1.2, 86, DARK]];
-const line = (x, z, step, colours) => [...colours].flatMap((c, i) => trailer(x + i * step, z + i * step * 0.07, { w: WHITE, y: YELLOW, b: BEIGE }[c]));
+const WHITE = '#dfe1df', YELLOW = '#dcae2c', BEIGE = '#c9b792';
+/** Those along the fence stand with their rear to it, those by the terminal with their rear to its gates. */
+const parked = (x, z, colour, turn = 266) => trailer(x, z, turn, colour);
+const line = (x, z, step, colours) => [...colours].flatMap((c, i) => parked(x + i * step, z + i * step * 0.07, { w: WHITE, y: YELLOW, b: BEIGE }[c]));
 export const BLOCKS = [
   ...line(-5303.8, -5005.5, 3.3, 'wbw'), ...line(-5286.7, -5003, 3.8, 'wwywywyw'), ...line(-5243, -4998, 3.6, 'wywbwwwyyyybbbywybb'), ...line(-5170, -4990.5, 3.6, 'ybyw'), ...line(-5148.8, -4991, 7, 'yywywby'),
-  ...trailer(-5234, -5117.5, WHITE), ...trailer(-5218.5, -5119, WHITE), ...trailer(-5171.5, -5118.5, YELLOW), ...trailer(-5140, -5118, WHITE), ...trailer(-5132.5, -5117, BEIGE),
-  ...trailer(-5250.5, -5044, WHITE), ...trailer(-5242.5, -5043.5, WHITE), ...trailer(-5203, -5041.5, WHITE), ...trailer(-5199.5, -5041.3, WHITE), ...trailer(-5141.2, -5037.2, WHITE), ...trailer(-5129.7, -5036.5, WHITE),
+  ...parked(-5234, -5117.5, WHITE), ...parked(-5218.5, -5119, WHITE), ...parked(-5171.5, -5118.5, YELLOW), ...parked(-5140, -5118, WHITE), ...parked(-5132.5, -5117, BEIGE),
+  ...parked(-5250.5, -5044, WHITE, 86), ...parked(-5242.5, -5043.5, WHITE, 86), ...parked(-5203, -5041.5, WHITE, 86), ...parked(-5199.5, -5041.3, WHITE, 86), ...parked(-5141.2, -5037.2, WHITE, 86), ...parked(-5129.7, -5036.5, WHITE, 86),
 ];
