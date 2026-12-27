@@ -22,7 +22,7 @@ const lens = ([ax, az], [bx, bz], north, south, h, n = 10) => Array.from({ lengt
 /** The high ward house on the ring road, and the one with the pale roof west of it. */
 const ward = flat('#d5d1c6', '#62707a', { cap: '#e6e9e8', works: [box(5197.8, -1620.8, 3.7, 3.4, 1.8, 'sheet'), ...[[5197.7, -1617.8], [5197.7, -1631], [5197.7, -1638], [5206, -1628]].map(([x, z]) => box(x, z, 1.4, 1.8, 1))] });
 const pale = flat('#c9c4b8', '#c3c8c6', { cap: '#8a7f7d', works: [
-  box(5107.4, -1528.8, 7.2, 19, 0.6, 'zinc'), box(5112.8, -1597.6, 2.4, 5.4, 3, 'brown'), box(5113, -1568.6, 6, 6, 3.4, 'slate'), box(5117, -1610.4, 2, 2, 1, 'slate'), box(5123.2, -1523.6, 4, 3.4, 2, 'slate'),
+  box(5106.7, -1530, 6.6, 18.2, 0.6, 'zinc'), box(5112.8, -1597.6, 2.4, 5.4, 3, 'brown'), box(5113, -1568.6, 6, 6, 3.4, 'slate'), box(5117, -1610.4, 2, 2, 1, 'slate'), box(5123.2, -1523.6, 4, 3.4, 2, 'slate'),
   ...[[5114.3, -1587], [5114.3, -1584], [5116.5, -1579], [5116.5, -1560], [5114.1, -1554.5], [5114.1, -1551.5]].map(([x, z]) => box(x, z, 1.5, 1.6, 0.8)),
 ] });
 /** Two long houses in the wood under sheet with wide seams. */
@@ -31,15 +31,15 @@ const seamed = (x, z, wide, long, rows, more = []) => flat('#cfcbbf', '#59646d',
 const worn = (felt, lights = []) => flat('#c9c4b8', felt, { cap: '#9aa0a0', works: lights.map(([x, z]) => box(x, z, 1.3, 1.3, 0.6)) });
 /** The red one at the southern gate: brick-red felt, hoods and long lanterns of red sheet. East of it a link, a planted roof with a white box, and grey sheet, each lower. */
 const redHouse = flat('#a65f49', '#ab654e', { cap: '#8b949a', works: [
-  turned(5080, -1257.3, 4.4, 4.6, 39, 2, 'red'), turned(5084, -1254.1, 4.4, 4.6, 39, 2, 'red'), turned(5074.5, -1248.3, 12.5, 2.4, 39, 0.8, 'red'), turned(5091.3, -1244.5, 3.6, 3, 39, 1.4, 'red'),
-  turned(5084, -1220.5, 16, 3.4, 71, 1, 'red'), turned(5093, -1221, 5, 5, 71, 0.8, 'red'),
+  turned(5080, -1257.3, 4.4, 4.6, 39, 2, 'red'), turned(5084, -1254.1, 4.4, 4.6, 39, 2, 'red'), turned(5075, -1249, 12.5, 2.4, 39, 0.8, 'red'), turned(5091.3, -1244.5, 3.6, 3, 39, 1.4, 'red'),
+  turned(5085.2, -1220.6, 15, 3.4, 71, 1, 'red'), turned(5093, -1221, 5, 5, 71, 0.8, 'red'),
 ] });
 const redLink = flat('#c9c4b8', '#9ba3a6', { cap: '#b9bfc0' }), redGarden = flat('#a65f49', '#6d5c3a', { cap: '#8b949a', works: [box(5123.5, -1225.8, 7.4, 2.8, 2.6, 'white')] }), redGrey = flat('#a65f49', '#a3abae', { cap: '#8b949a' });
 const oval = flat('#cfd2d0', '#66747d', { cap: '#e3e7e7', works: [...lens([5009.3, -1328], [5030.4, -1311.4], 6.5, 3, 2.2), box(5041.8, -1317.6, 1.4, 1.4, 0.8), box(5047.5, -1318.8, 1, 1.4, 0.8, 'slate')] });
 /** The school along the hill: blue-grey sheet, two folded white fronts in its roof, solar cells along the yard; its hall under plants beside a link with more of them. */
 const school = flat('#8e9aa3', '#7b8a9b', { cap: '#c5ccce', works: [
-  slab([5364.6, -589.6, 5378.6, -591.6, 5384.6, -587.4, 5370.6, -585.4], 0.5, 'white'), slab([5349.5, -566.8, 5358.4, -567.8, 5363.6, -564.2, 5355.4, -562.6], 0.5, 'white'),
-  turned(5373.8, -585.6, 4, 2.6, 34, 1.6, 'slate'), turned(5369.4, -581, 2.4, 4, 34, 1.6, 'slate'), turned(5376.9, -577, 2.6, 2.6, 34, 1.4, 'pale'), turned(5374.6, -574.2, 2.6, 2.6, 34, 1.4, 'pale'), turned(5355.5, -558.8, 4, 2.2, 34, 1.4, 'slate'), turned(5406.7, -621.3, 1.6, 1.6, 34, 1, 'slate'),
+  slab([5366, -589, 5378.6, -591.6, 5384.6, -587.4, 5370.6, -585.4], 0.5, 'white'), slab([5354, -570.6, 5362, -570.4, 5366.4, -567.2, 5360, -566.4], 0.5, 'white'),
+  turned(5373.8, -585.6, 4, 2.6, 34, 1.6, 'slate'), turned(5369.4, -581, 2.4, 4, 34, 1.6, 'slate'), turned(5376.9, -577, 2.6, 2.6, 34, 1.4, 'pale'), turned(5374.6, -574.2, 2.6, 2.6, 34, 1.4, 'pale'), turned(5357.4, -559.4, 3.6, 2.2, 34, 1.4, 'slate'), turned(5406.7, -621.3, 1.6, 1.6, 34, 1, 'slate'),
 ], solar: { at: [
   [5418.4, -617.4, 5413.4, -611, 7], [5411.6, -608.7, 5403.6, -597.6, 7], [5402, -594.8, 5393, -581.7, 7], [5392, -580, 5386.3, -571.9, 7], [5385.2, -570.2, 5380, -562.8, 6.6], [5379, -561.2, 5373.6, -553.4, 6.6]] } });
 const hall = flat('#8e9aa3', '#6d5c3a', { cap: '#c5ccce', works: [slab([5425.4, -606.6, 5431.2, -612.4, 5452.4, -591.6, 5446.8, -587.2], 0.1, 'slate')],
