@@ -36,10 +36,10 @@ const cells = ([ax, az], [bx, bz], ...fields) => {
   const long = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / long, uz = (bz - az) / long, at = (u, v) => [ax + ux * u + uz * v, az + uz * u - ux * v];
   return fields.map(([from, to, low, high, rows = 1]) => ({ at: [at(from, low), at(to, low), at(to, high), at(from, high)], rows, cols: Math.round((to - from) / 1.1), fill: [0.97, 0.94] }));
 };
-/** Over the yard's northern wing and its southern one. In the photo the first ridge lies 2 m north of the middle, here in the middle: its fields, 5.8 m high, are 5 here. */
+/** Fields for cells(): at each of these parts `along` the wall, [from, to], one for each of `heights`, [low, high, rows]. */
+const over = (heights, ...along) => along.flatMap((part) => heights.map((height) => [...part, ...height]));
+/** Heights over the northern and over the southern wing of each yard at Grevegårdsvägen. In the photo the northern wing's ridge lies 2 m north of the middle, here in the middle: its fields, 5.8 m high there, are 5 here. */
 const WING = [1.4, 6.4, 3], OUTER = [1, 4.8, 2];
-/** On the slabs of Smyckegatan one row behind the other. */
-const pair = (low, high, ...along) => along.flatMap(([from, to]) => [[from, to, ...low], [from, to, ...high]]);
 
 // The two round yards north-west of the roundabout: red brick, white between the windows, black roofs
 const red = (to, ...ridge) => slab('#8a6050', '#4d4d4c', [], { brick: 1, foot: [0.6, STONE], pitch: 0.3, turn: [...ridge, 6.9], hips: 1, balcony: to.map((t) => ({ cols: [WHITE], every: 3, from: 1, min: 14, ...t })) });
@@ -58,11 +58,11 @@ const low = (wall, felt, more) => ({ style: MODERN, walls: [wall], roof: 'flat',
 
 /** Middle of each, x east and z south in metres, and its look; then its height in dm where the survey has none or a wrong one, and 1. */
 const { LOOKS, named } = nameLooks('tynnered', [
-  [-4146.7, 6130.1, honey([WEST, EAST], { cells: cells([-4186.2, 6074.4], [-4119.1, 6192.5], [3.2, 18.8, 7.4, 10], [19.2, 35.2, 7.4, 10], ...[[3.4, 10.4], [12.8, 26.8], [32.4, 35.8], [38.8, 42.4], [45.6, 59.8], [61.4, 77.4], [82.6, 93.2], [95.6, 111]].map((u) => [...u, 3.9, 6.2])) })],
-  [-4097.1, 6158.3, honey([WEST, EAST], { cells: cells([-4127.3, 6119.1], [-4078.8, 6204.3], ...pair([0.8, 2.9], [3.5, 5.6], [3.6, 13.6], [14.2, 21.4], [27.6, 38.2], [38.8, 48.8], [49.4, 61.4], [62, 67])) })],
-  [-4136.2, 6047.7, honey([NORTH_WEST, SOUTH], { cells: cells([-4156.9, 6067.2], [-4108.8, 6039.7], ...pair([0.9, 3.1], [3.9, 6.1], [30.8, 41.2], [42, 52.2])) })],
-  [-4114.2, 6086, honey([NORTH_WEST, SOUTH], { cells: cells([-4134.8, 6106.1], [-4086.8, 6077.6], [3.8, 17, 0.8, 3], [17.8, 31.6, 0.8, 3], [32.4, 46, 0.8, 3]) })],
-  [-4122.6, 6214.3, honey([NORTH_WEST, SOUTH], { cells: cells([-4143.4, 6234.1], [-4095, 6206.2], ...pair([0.6, 2.4], [3, 5.2], [30.2, 40.6], [41.4, 52])) })],
+  [-4146.7, 6130.1, honey([WEST, EAST], { cells: cells([-4186.2, 6074.4], [-4119.1, 6192.5], [3.2, 18.8, 7.4, 10], [19.2, 35.2, 7.4, 10], ...over([[3.9, 6.2]], [3.4, 10.4], [12.8, 26.8], [32.4, 35.8], [38.8, 42.4], [45.6, 59.8], [61.4, 77.4], [82.6, 93.2], [95.6, 111])) })],
+  [-4097.1, 6158.3, honey([WEST, EAST], { cells: cells([-4127.3, 6119.1], [-4078.8, 6204.3], ...over([[0.8, 2.9], [3.5, 5.6]], [3.6, 13.6], [14.2, 21.4], [27.6, 38.2], [38.8, 48.8], [49.4, 61.4], [62, 67])) })],
+  [-4136.2, 6047.7, honey([NORTH_WEST, SOUTH], { cells: cells([-4156.9, 6067.2], [-4108.8, 6039.7], ...over([[0.9, 3.1], [3.9, 6.1]], [30.8, 41.2], [42, 52.2])) })],
+  [-4114.2, 6086, honey([NORTH_WEST, SOUTH], { cells: cells([-4134.8, 6106.1], [-4086.8, 6077.6], ...over([[0.8, 3]], [3.8, 17], [17.8, 31.6], [32.4, 46])) })],
+  [-4122.6, 6214.3, honey([NORTH_WEST, SOUTH], { cells: cells([-4143.4, 6234.1], [-4095, 6206.2], ...over([[0.6, 2.4], [3, 5.2]], [30.2, 40.6], [41.4, 52])) })],
   [-4036.5, 6209.4, honey([NORTH_WEST, SOUTH], tiled)], [-3997.4, 6220.6, honey([SOUTH], tiled)],
   [-4060.3, 6041.6, low('#cfa564', '#dfe4de', { brick: 1 })], // the round house
   [-4105.8, 6247.2, low('#c9a26a', '#68737a', { brick: 1, noPlant: 0, shop: { to: [WEST, SOUTH], h: 2.8, canopy: '#dfe1dd', portal: null, min: 20 } })], // the shops at Smycketorget
@@ -76,9 +76,9 @@ const { LOOKS, named } = nameLooks('tynnered', [
   [-4059.7, 6594.6, turkos([LEVEL]), 90, 1], // the survey has some of its corners metres too low: the others stand at 34.2 m, as its twin's
   [-4145.4, 6641.3, turkos([LEVEL])],
 
-  [-4336.3, 6570.5, court([...cells([-4359.6, 6558.9], [-4308.5, 6540.4], [-3.5, 8.1, ...WING], [14.5, 20.3, ...WING], [32.1, 40.3, ...WING]), ...cells([-4359.3, 6614], [-4290.4, 6588], [10.2, 25.2, ...OUTER], [35.2, 49.2, ...OUTER], [58.4, 68.8, ...OUTER])],
+  [-4336.3, 6570.5, court([...cells([-4359.6, 6558.9], [-4308.5, 6540.4], ...over([WING], [-3.5, 8.1], [14.5, 20.3], [32.1, 40.3])), ...cells([-4359.3, 6614], [-4290.4, 6588], ...over([OUTER], [10.2, 25.2], [35.2, 49.2], [58.4, 68.8]))],
     [-4292.7, -6581.9], [-4355.7, -6605.5], [-4373.8, -6557.4], [-4311.0, -6533.8])],
-  [-4304.5, 6656.2, court([...cells([-4327.7, 6644.6], [-4277.3, 6625.6], [-3.8, 8.6, ...WING], [11.6, 22, ...WING], [28, 40.6, ...WING], [43.8, 53, ...WING]), ...cells([-4327.2, 6699.6], [-4258.8, 6673.9], [15.4, 24.8, ...OUTER], [25.2, 33.4, ...OUTER], [37.8, 47.2, ...OUTER], [47.6, 56.8, ...OUTER])],
+  [-4304.5, 6656.2, court([...cells([-4327.7, 6644.6], [-4277.3, 6625.6], ...over([WING], [-3.8, 8.6], [11.6, 22], [28, 40.6], [43.8, 53])), ...cells([-4327.2, 6699.6], [-4258.8, 6673.9], ...over([OUTER], [15.4, 24.8], [25.2, 33.4], [37.8, 47.2], [47.6, 56.8]))],
     [-4261.1, -6667.6], [-4323.3, -6690.9], [-4341.5, -6642.5], [-4279.7, -6619.2])],
   [-4281.1, 6717.2, length('#b97a5a', { cells: cells([-4313.5, 6736.9], [-4243.8, 6710.4], [4.4, 12.4, 1.6, 3.2], [6.8, 12.4, 3.2, 4.8], [15.2, 29.2, 1.6, 4.8, 2], [30.4, 45.4, 1.6, 3.2], [30.4, 34, 3.2, 4.8], [36.2, 40, 3.2, 4.8], [46.8, 60.6, 1.6, 4.8, 2], [63.6, 69, 3.2, 4.8], [63.6, 71.4, 1.6, 3.2]) })],
   [-4462.1, 6345.2, red([{ to: [-0.6, 0.8] }, { to: [0.8, 0.6], court: 1 }], [-4418.0, -6343.7], [-4469.9, -6383.1], [-4500.9, -6342.0], [-4449.5, -6303.0])],

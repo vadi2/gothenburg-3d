@@ -4,7 +4,7 @@ import { INDUSTRY, LAMELLA } from '../styles.js';
 import { units } from './grimmered-works-art.js';
 import { nameLooks, settleHouses } from './settle.js';
 
-/** `sheet`: about three quarters of what the photo shows, for the game's sun brightens it by that much. */
+/** `sheet`: about three quarters of the grey in the photo (the palest a little more), for the game's sun makes a roof about a third brighter. */
 const hall = (sheet, more) => ({ style: INDUSTRY, hall: 1, walls: ['#c6c9c6'], roof: 'gabled', pitch: 0.09, span: 24, sheet, ...more });
 const flat = { style: INDUSTRY, hall: 1, walls: ['#b9bcb9'], roof: 'flat' }; // in the colour that the layer 'roofs' has
 const DARK = hall('#434748'), GREY = hall('#666a6c'), BLUISH = hall('#565b5e');

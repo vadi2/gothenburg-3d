@@ -18,11 +18,11 @@ Outlines come from Overture Maps, eaves from the city's base map, roofs and what
 - **Where the houses stand:** Overture's outlines in this district lay up to 2.4 m, mostly 1 to 2 m, beside the roofs the city measured from the air. 64 of its 80 houses were moved onto them (`align()` in `pipeline/far_houses.py`); the sheds are drawn from the survey itself; on the photo of 2025 they now
   end at the feet of the walls. The older houses of Grimmered in `buildings.json` lie off by as much in places and were not moved.
 - **Stair doors and balconies:** read off the photo of 2025: each path from the yard ends at a door or its small roof, the balconies hang on both long sides of the slabs at Smyckegatan, but one, and round the yards mostly on the side of the doors, between them. 70 doors, `src/buildings/districts/tynnered-doors.js`, good to about half a metre.
+  In the shade of a yard a door is a guess: under the skylight of its stairs. All others, Turkosgatan and Juvelgatan among them, keep the doors the game gives them. The walks to the doors (`src/yards/far/tynnered-walks.js`) go straight out from each door that does not open onto paved ground already, 1.8 m wide; their width is a guess.
 - **Solar cells** on five slabs of Smyckegatan, on both yards of Grevegårdsvägen and on the slab south of them: every field measured on the photo of 2025. Over the two wings that point east from the northern side of each yard the ridge lies some 2 m north of the middle in the photo;
   the game has it in the middle, and the fields there a little less high. Those yards end in gables, not in hips.
 - **North of the district** (`src/yards/far/tynnered-play.js`): sand, rubber and asphalt of a preschool, two playgrounds and a school, the allotments at -4883, 5611, and the lorries' petrol station at -4680, 5220 with solar cells over the pumps. All placed off the photo;
   what stands on the sand and grows on the plots, the pumps, and how high the roofs are is a guess.
-  In the shade of a yard a door is a guess: under the skylight of its stairs. All others, Turkosgatan and Juvelgatan among them, keep the doors the game gives them. The walks to the doors (`src/yards/far/tynnered-walks.js`) go straight out from each door that does not open onto paved ground already, 1.8 m wide; their width is a guess.
 
 ## What is a guess
 

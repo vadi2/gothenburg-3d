@@ -34,18 +34,21 @@ export const PLOTS = [
   [[-4887.4, 5636], [-4859, 5620.6]], [[-4881.2, 5641.7], [-4860.8, 5630.6]],
 ];
 
-/** A flat roof on posts: its middle, long, wide, how high its underside is, how thick, turned by, colour; and how many posts on either side. */
+/** A flat roof on posts: its middle, long, wide, how high its underside is, how thick, turned by, colour; and how many posts on either side, and how far in from the edges they stand. */
 const roof = (x, z, long, wide, high, thick, turn, colour, n, inset = 1) => {
   const a = (turn * Math.PI) / 180, at = (u, v) => [x + u * Math.cos(a) + v * Math.sin(a), z - u * Math.sin(a) + v * Math.cos(a)];
+  const along = Array.from({ length: n }, (_, i) => (i / (n - 1) - 0.5) * (long - 2 * inset)), across = wide / 2 - inset;
   return [[x, z, long, wide, thick, turn, colour, high],
-    ...Array.from({ length: n }, (_, i) => [-1, 1].map((k) => [...at((i / (n - 1) - 0.5) * (long - 2 * inset), k * (wide / 2 - inset)), 0.2, 0.2, high, turn, '#c9cdcd'])).flat()];
+    ...along.flatMap((u) => [-across, across].map((v) => [...at(u, v), 0.2, 0.2, high, turn, '#c9cdcd']))];
 };
 
+const STATION = 86.5; // degrees: how the roofs and pumps of the petrol station are turned
+
 export const BLOCKS = [
-  // The lorries' petrol station, (-4680, 5220): solar cells over the pumps, and four roofs of glass on either side of the hut; the pumps on their two islands are a guess
-  ...roof(-4667.1, 5223.4, 17.4, 8.7, 4.6, 0.5, 86.5, '#2b3138', 3, 2),
-  ...[-4669.4, -4664.8].flatMap((x) => [[x, 5223.4, 11, 0.9, 0.18, 86.5, '#b4b2ac'], ...[5219.6, 5227.2].map((z) => [x, z, 0.9, 0.5, 1.7, 86.5, '#e4e6e4', 0.18])]),
-  ...[[-4694.1, 5212.4], [-4694.4, 5216.9], [-4694.9, 5225.4], [-4695.4, 5231.2]].flatMap(([x, z]) => roof(x, z, 4.3, 6.2, 2.9, 0.12, 86.5, '#a9bcc4', 2, 0.3)),
-  // Three square awnings, blue and white, in the school's yard
+  // The lorries' petrol station, (-4680, 5220): solar cells over the pumps, and four roofs of glass, two on either side of the hut; the pumps on their two islands are a guess
+  ...roof(-4667.1, 5223.4, 17.4, 8.7, 4.6, 0.5, STATION, '#2b3138', 3, 2),
+  ...[-4669.4, -4664.8].flatMap((x) => [[x, 5223.4, 11, 0.9, 0.18, STATION, '#b4b2ac'], ...[[0.2, 5219.6], [-0.2, 5227.2]].map(([aside, z]) => [x + aside, z, 0.9, 0.5, 1.7, STATION, '#e4e6e4', 0.18])]),
+  ...[[-4694.1, 5212.4], [-4694.4, 5216.9], [-4694.9, 5225.4], [-4695.4, 5231.2]].flatMap(([x, z]) => roof(x, z, 4.3, 6.2, 2.9, 0.12, STATION, '#a9bcc4', 2, 0.3)),
+  // Three square awnings, blue and white in the photo and here all blue, in the school's yard
   ...[[-4890.6, 3985], [-4887.6, 3991], [-4884.6, 3996.8]].flatMap(([x, z]) => roof(x, z, 3.4, 3.4, 2.4, 0.12, -20, '#43538a', 2, 0.15)),
 ];
