@@ -235,6 +235,8 @@ check(works.length > 90 && !amiss.length, `${works.length} bays in the works' ya
 // Of Backa's two places and Eklanda: what the check of every place at the end does not look at
 const northern = byPlace([...read('buildings').filter((b) => b.r[0][1] > 34000), ...houses].map((b) => flatToXZArray(b.r[0])), box), covered = (x, z) => northern(x, z).some((ring) => pointInRing(x, z, ring));
 const touches = (ring, hit) => ring.some(([x, z], i) => { const [u, v] = ring[(i + 1) % ring.length], n = Math.ceil(Math.hypot(u - x, v - z)); return Array.from({ length: n }, (_, k) => k / n).some((t) => hit(x + (u - x) * t, z + (v - z) * t)); }); // every metre of its edge
+const schools = await import('../src/yards/far/backa-schools.js'), astray = schools.PLAY.filter(([, x, z]) => covered(x, z) || !schools.COURTS.some(([, ring]) => pointInRing(x, z, ring.flat())));
+check(!astray.length, `the ${schools.PLAY.length} toys round Backa's schools stand on their ground${astray.map((p) => ` ${p.slice(0, 3)}`)}`);
 for (const [place, courts] of [['backa', 20], ['sagengatan', 20], ['eklanda', 9]]) { // and more courts than that
   const { COURTS, PLAY } = await import(`../src/yards/far/${place}.js`);
   const loose = PLAY.filter(([, x, z]) => covered(x, z) || !COURTS.some(([, ring]) => pointInRing(x, z, ring.flat())));
@@ -301,10 +303,10 @@ const misfits = FRONTS.flatMap(([, walls]) => walls).filter(([x0, z0, x1, z1]) =
 check(FRONTS.length > 60 && !misfits.length, `the gates and windows of ${FRONTS.length} halls there are on their walls and look outward${misfits.map(([x, z]) => ` ${x},${z}`)}`);
 // Walls that the slope would hide, uphill.js: on a hillside that rises 7 m under a house of 10 m
 const { clearTheSlope } = await import('../src/buildings/uphill.js'), onSlope = (c, h, more) => ({ r: [[0, 0, 100, 0, 100, 100, 0, 100]], c, h, ...more });
-const slope = [onSlope('detached', 39), onSlope('garage', 28), onSlope('detached', 90), onSlope('detached', 18), onSlope('parking', 22), onSlope('detached', 39, { floor: 3 }), onSlope(null, 28), onSlope('retail', 55, { r: [[0, 0, 100, 0, 100, 900, 0, 900]] })];
+const slope = [onSlope('detached', 39), onSlope('garage', 28), onSlope('detached', 90), onSlope('detached', 18), onSlope('parking', 22), onSlope('detached', 39, { floor: 3 }), onSlope(null, 28), onSlope('retail', 55, { r: [[0, 0, 100, 0, 100, 900, 0, 900]] }), onSlope(null, 12, { r: [[0, 0, 100, 0, 100, 900, 0, 900]] })];
 clearTheSlope(slope, (x) => x * 0.7);
 const floors = slope.map((b) => b.floor?.toFixed(1)).join(' ');
-check(floors === '5.2 5.4 0.1 7.0  3.0 5.4 2.7', `on a hillside 2.1 m of a house shows uphill, 1.2 m of a garage, a large hall or what has no kind, and decks and surveyed floors stay as they are: ${floors}`);
+check(floors === '5.2 5.4 0.1 7.0  3.0 5.4 2.7 ', `on a hillside 2.1 m of a house shows uphill, 1.2 m of a garage, a large hall or what has no kind, and decks, also one with a garden, and surveyed floors stay as they are: ${floors}`);
 const knoll = [onSlope('retail', 55, { r: [[0, 0, 100, 0, 100, 900, 0, 900]] })];
 clearTheSlope(knoll, (x, z) => 4 - Math.abs(z + 45) / 10);
 check(Math.abs(knoll[0].floor + 0.3) < 0.05, `a knoll halfway along a wall of a large hall counts as well, not only its corners: ${knoll[0].floor.toFixed(2)}`);

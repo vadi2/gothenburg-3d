@@ -14,6 +14,7 @@ export function clearTheSlope(houses, heightAt) {
     const ring = b.r[0], look = LOOKS[b.look];
     if (b.floor !== undefined || LEFT.has(b.c) || look?.dug || look?.street) continue;
     const large = Math.abs(signedArea(ring)) / 100 > LARGE;
+    if (large && b.h / 10 <= LEAST) continue; // a deck with a garden: the houses round it stand at its level
     let top = -Infinity;
     for (let i = 0; i < ring.length; i += 2) {
       const x = ring[i], y = ring[i + 1], dx = ring[(i + 2) % ring.length] - x, dy = ring[(i + 3) % ring.length] - y;
