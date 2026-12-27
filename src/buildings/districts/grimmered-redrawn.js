@@ -1,7 +1,7 @@
-// Villas of Grimmered south of z 3650, and one at Hagen, whose roof was a guess from the outline and wrong: read again by eye off the city's aerial photo of 2025, each beside a drawing of the roof these words make.
-// The same form as grimmered-edge.js. A colour stands where it is known, and is a guess for the houses in two parts: both are white, so that they match.
+// Villas of Grimmered south of z 3650 whose roof was a guess from the outline and wrong: read again by eye off the city's aerial photo of 2025, each beside a drawing of the roof these words make.
+// The same form as grimmered-edge.js. A colour stands where it is known, and is a guess for the houses in two parts: white, and one shade for both (PAIRS).
 export const REDRAWN = [
-  [-4087, 3058, 'W Hip'], [-3997, 4780, 'V'], [-3994, 4737, 'V'], [-3994, 4770, 'V'], [-3993, 4746, 'V'], [-3992, 4760, 'V'], [-3988, 4809, 'V'], [-3982, 4803, 'V'],
+  [-3997, 4780, 'V'], [-3994, 4737, 'V'], [-3994, 4770, 'V'], [-3993, 4746, 'V'], [-3992, 4760, 'V'], [-3988, 4809, 'V'], [-3982, 4803, 'V'],
   [-3972, 4756, 'V'], [-3971, 4796, 'V'], [-3969, 4767, 'V'], [-3967, 4776, 'V'], [-3967, 4788, 'V'], [-3922, 4448, 'U@0.2:5'], [-3847, 4314, 'UD@2:6.5/0.75'],
   [-3814, 4312, 'V[-1.2:6.9] L@1.9:7.9/0.72 R@-0.4:6'], [-3791, 3952, 'Hip'], [-3739, 4394, 'W D@1.6:6.4/0.75'], [-3719, 4432, ''], [-3716, 4332, 'W Hip'],
   [-3697, 4085, 'W Hip', 'yellow'], [-3649, 4003, 'W Hip', 'yellow'], [-3622, 3918, 'W Hip'], [-3613, 4067, 'I[-1.4:7.8] D@2.6:8.4', 'white'],
@@ -9,9 +9,15 @@ export const REDRAWN = [
   // The parts of the houses that pipeline/blocks/grimmered_pairs.py cuts up.
   [-4266, 4653, 'V ~0.3', 'white'], [-4264, 4660, 'V ~0.3', 'white'], [-4261, 4642, 'V ~0.3', 'white'], [-4257, 4635, 'V ~0.3', 'white'], [-4251, 4623, 'V ~0.3', 'white'],
   [-4247, 4617, 'V ~0.3', 'white'], [-4208, 4695, 'V', 'white'], [-4198, 4556, 'V ~0.3', 'white'], [-4198, 4694, 'V', 'white'], [-4195, 4546, 'V ~0.3', 'white'],
-  [-4192, 4446, '~0.4', 'white'], [-4188, 4439, '', 'white'], [-4182, 4528, 'V', 'white'], [-4172, 4526, 'V', 'white'], [-4026, 3840, 'Hip', 'white'], [-4020, 3830, 'flat', 'white'],
+  [-4192, 4446, '~0.4', 'white'], [-4188, 4439, '', 'white'], [-4182, 4528, 'V', 'white'], [-4172, 4526, 'V', 'white'], [-4026, 3840, 'Hip', 'white'],
   [-3922, 4479, 'V ~0.3', 'white'], [-3913, 4478, '~0.3', 'white'], [-3904, 4622, '', 'white'], [-3893, 4620, '', 'white'], [-3885, 4466, 'U@0.5:3.5', 'white'], [-3881, 4458, 'flat', 'white'],
   [-3874, 4334, '', 'white'], [-3872, 4343, '', 'white'], [-3787, 4351, '', 'white'], [-3787, 4358, 'flat', 'white'], [-3780, 4243, '~0.4', 'white'], [-3772, 4250, '~0.4', 'white'],
+];
+
+/** The second part of a house in two and the first, whose walls it has, in the form of WINGS in grimmered.js. */
+export const PAIRS = [
+  [-4020, 3830, -4026, 3840], [-3772, 4250, -3780, 4243], [-3872, 4343, -3874, 4334], [-3787, 4358, -3787, 4351], [-4192, 4446, -4188, 4439], [-3913, 4478, -3922, 4479], [-3881, 4458, -3885, 4466],
+  [-4198, 4556, -4195, 4546], [-4172, 4526, -4182, 4528], [-4247, 4617, -4251, 4623], [-4257, 4635, -4261, 4642], [-4264, 4660, -4266, 4653], [-3893, 4620, -3904, 4622], [-4198, 4694, -4208, 4695],
 ];
 
 /** Solar panels, in the form of grimmered-panels.js. */
