@@ -1,6 +1,7 @@
 // The Standard / Cinematic switch: among the words at the bottom right, and on small screens in the time-and-weather panel (key T).
 // What it switches: src/core/quality.js. Someone with a strong graphics card is told about Cinematic once.
 // Cinematic is drawn at a higher resolution, which never drops by itself. When it stays choppy the player is asked.
+import { cardName } from '../core/graphics-card.js';
 import { t } from '../core/i18n.js';
 import { cinematicPixelRatio, isLight, switchQuality } from '../core/quality.js';
 
@@ -50,7 +51,7 @@ export default {
     let first = true;
     ctx.onUpdate(() => {
       if (ctx.loading.active) return; // nothing to measure yet, nor anyone to tell
-      if (first) { first = false; if (!cinematic && !isLight() && !stored(TOLD) && strongCard(ctx.renderer)) tell(ctx); }
+      if (first) { first = false; if (!cinematic && !isLight() && !stored(TOLD) && STRONG.test(cardName(ctx.renderer))) tell(ctx); }
       watch?.();
     });
   },
@@ -77,11 +78,6 @@ function addSwitch(ctx) {
     root.append(b);
   }
   document.getElementById('hud-menu').append(root);
-}
-
-function strongCard(renderer) {
-  const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
-  return STRONG.test(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');
 }
 
 /** Calls fn once, after PATIENCE seconds below CHOPPY frames per second. */
