@@ -85,3 +85,11 @@ Aschebergsgatan (365,1590). And the court of the block by the pond (320,2050): l
 How wide the walk is in the south is a guess: in the photo it lies in the shade of the house.
 Later that day: the drive between the three highest slabs (-35,1597), 7 to 10 m wide, with a paved court at each door between the planted islands; the play yard of pale sand beside them (12,1562);
 the drive round the octagonal house (345,2131), 6 m wide, and the paving from the court's eastern corner to its shelter; and the parking yard behind the block at 325,1230.
+
+## Houses beside their place
+
+Compared with the roof edges of the city's base map on 27 December (`pipeline/landala-places.json`, run by `pipeline/krokslatt_sheds.py`). The map's villas in Landala Egnahem stood 1 to 2.8 m from their place, nearly all of them
+too far south; so did the long red-roofed blocks at Kapellgången: (105,1356) by 4 m, (169,1484) by 3.8 m, and four more by 1.8 to 2.5 m. 98 outlines moved, those of houses that touch together, each with its form unchanged,
+and with them the places in `landala.js`, `landala-roofs.js`, `landala-town.js` and the chapel in `src/features/landmarks/landala.js`. 16 bushes that then stood in a wall are gone.
+- Three villas on Skjutbanegatan, (497,2463), (516,2453) and (534,2443), moved 1.1 m of 2.4 to 2.8 m: the street lies too far south as well, and would run along their walls.
+- Left as they are: the blocks round closed courts, which stand about 1 m too far south as a whole, and the hut at (9,1607), which neither the base map nor the photo shows for certain.
