@@ -20,14 +20,41 @@ const redSlab = (from, north = 1) => {
   const stack = { rail: '#cfcac0', top: '#8dbfb1', deep: 1.4 };
   return { ...slab, walls: ['#7f5a49', '#795544'], dress: { stacks: [{ ...stack, to: [-0.84, -0.55], min: 40, at: SLAB_STACKS, w: 6, from }, ...[[0.55, -0.84, 1], [-0.55, 0.84, north]].map(([x, y, from]) => ({ ...stack, to: [x, y], max: 16, u: 0.5, w: 3, from }))] } };
 };
-// Övre Besvärsgatan: nearly black brick, balconies and panels of brown sheet, stairwells of concrete.
+// Övre Besvärsgatan: nearly black brick, and pale balconies in stacks under small roofs of verdigris, where the aerial photo of 2025 has those roofs: [metres wide, [east, north], …]. A slanting photo of about 2015 shows
+// the stacks on the eastern walls as pale from top to bottom, with dark brick between them. The other walls are taken to be the same; how the rails look is a guess.
+const WEST = [-1, 0], EAST = [1, 0], NORTH = [0, 1], SOUTH = [0, -1], NW = [-0.54, 0.84], SE = [0.54, -0.84];
+const DARK_STACKS = [
+  [11, WEST, [-23.6, -1515], [-22.7, -1538.5], [-21.7, -1561.8]], [11, EAST, [-57.9, -1506.8], [-56.6, -1530], [-58, -1553.5], [-56.7, -1577]],
+  [13.5, WEST, [-70.6, -1502.8], [-69, -1582.5]], [8, WEST, [-69, -1532.7], [-70.6, -1552.5], [22.8, -1519.3], [23.7, -1539.8], [24.6, -1560.5]],
+  [8, EAST, [-10.8, -1512.3], [-9.9, -1536.3], [-8.8, -1562.8]], [8, NORTH, [-60.7, -1459.5], [-40, -1458.3]],
+  [8, NW, [-64, -1631.2], [-47, -1620.4], [-30, -1609.5], [-13, -1598.7]], [8, SE, [-55.5, -1641.5], [-38.3, -1630.5], [-21.5, -1619.7], [-4, -1608.6]]];
+const PALE = '#c9c6be';
+const darkStacks = DARK_STACKS.map(([wide, to, ...at]) => { const n = wide > 12 ? 3 : 2; return { to, at, n, w: (wide + 0.2) / n - 0.2, gap: 0.2, deep: 1.4, clear: 2.4, cover: wide > 12 ? 4 : 3, rail: PALE, field: '#8f8b82', top: '#8dbfb1' }; });
 const dark = { style: LAMELLA, walls: ['#5b483f'], brick: 1, fresh: 1, tiles: 1, felt: TILES, clay: CLAY, pitch: 0.36,
-  soffit: VERDIGRIS, balcony: { cols: ['#7d6257'], every: 4, from: 1, long: 1 }, wells: { col: '#8f8b82', every: 24 } };
-// Round Karl Gustavsgatan, 1971 to 1974: hard-burnt dark red brick, upright strips of white panels and windows.
-const brick = { style: LAMELLA, walls: ['#654b41'], brick: 1, fresh: 1, tiles: 1, pitch: 0.42, felt: TILES, clay: CLAY, soffit: VERDIGRIS, plain: 1,
-  fields: { col: '#d8d6ce', at: [0.06, 0.27, 0.48, 0.69, 0.9].map((s) => [s, s + 0.055]) } };
-// Kapellgången's court: stacks of balconies behind pale green glass, on the aerial photo, `at` metres from the southern end of the wall; under each a gap between the planted beds of the survey, where the entrances are.
-const court = (...at) => ({ ...brick, art: [{ kind: 'glassbays', to: [0.94, 0.33], min: 30, at, w: 8.4, from: 2, out: 1.3, frame: '#d9dfda', hues: ['#a6b2ab', '#afbab3'] }] });
+  soffit: VERDIGRIS, balcony: { cols: [PALE], at: [], every: 1, long: 1 }, wells: { col: '#8f8b82', every: 24 }, dress: { stacks: darkStacks } };
+// The eastern slab and the northern row have balconies along the whole sunny side: there the photo shows one row of awnings, white, grey and blue.
+const AWNINGS = [
+  ['#dcdbd6', [36, -1517.5], [36.8, -1532.5], [37.5, -1550.5], [37.9, -1559], [-66.5, -1472.6], [-60.5, -1472.3], [-52, -1471.7], [-47, -1471.4], [-40, -1471], [-33.5, -1470.7], [-15, -1472.4]],
+  ['#a9adae', [35.8, -1511], [36.6, -1528], [37.7, -1554.5], [38.4, -1568.5], [-43.5, -1471.2], [-20.5, -1472.6]],
+  ['#3f6285', [36.3, -1524], [37.2, -1543.5], [38.1, -1564], [-69.5, -1472.8]]];
+const awnings = (to) => AWNINGS.map(([top, ...at]) => ({ to, at, w: 3, deep: 1.3, top, from: Infinity })); // no balcony of its own, only the roof
+// Round Karl Gustavsgatan, 1971 to 1974: hard-burnt dark red brick after the photos in the city's report on the western house, see karl-gustavsgatan-art.js. Of the others there only parts can be seen, so they are taken to be built the same way.
+// [middle of the wall, its cells from left to right, floors above the ledge]. Where the oriels stand is on the aerial photo, by a strip of verdigris each has at the eaves, and so are most of the balconies; the windows between them are a guess.
+const BRICK = '#654b41';
+const FRONTS = [
+  [80, -1332, 'SDSSSqODSqODSS', 5], [118.4, -1345, 'ODqSODSqSODS', 5], [136.9, -1380.5, 'SODqSDSS', 4], [134, -1397.5, 'DSBD'], [122, -1387.4, 'SqDSDBD'], [107.4, -1358, 'BqODBSqD'], [78.8, -1348, 'BDqBSBqB'], [57.9, -1347.4, 'SDqS', 5],
+  [158.6, -1457.8, 'ODqSOSDqSODSq'], [179.5, -1501.8, 'DSOqDSqOSDqS'], [203.1, -1514, 'SODqSDS'], [218.5, -1512.4, 'DSSD'], [205.2, -1529.5, 'BDqSBSDqBD'], [170.2, -1514.4, 'BDqSBSqDBDqSBSqD'], [142, -1455.6, 'BDqSBSqDBDqSBSqDS'],
+  [142.4, -1419.9, 'DSOqDS'], [155.8, -1422.9, 'SOD'], [154.1, -1431.3, 'DSq'],
+  [191.2, -1432.9, 'ODSqSODqSOSDS'], [214.6, -1472, 'SDOqDSqODS'], [223.8, -1491.6, 'DSqSD'], [202.9, -1481.6, 'BDSBqBDBS'], [177.8, -1439.3, 'BDqSBSqDBSqSB'], [175.3, -1410.3, 'DSqS'],
+];
+// The two towards the lane have white balconies, by the edge of a photo; there they begin above the terrace and its screens (1.9 m).
+const COURT = [
+  [143.4, -1337.3, 'BDqSBSqDBDSq', 5, 1.9], [150.2, -1308.7, 'SODqSSqDS'], [167.5, -1310.8, 'DSqSD'], [161.9, -1320.8, 'DqSB'], [159.4, -1339.9, 'ODqSOSDq'],
+  [172.6, -1378.2, 'DqSOSDqOqSDS'], [173.4, -1402.5, 'DSqS'], [159, -1382.8, 'BDqSBSqDBSD', undefined, 1.9],
+];
+const fronts = (list, more) => list.map(([x, y, cells, up, over]) => ({ kind: 'kgfront', near: [x, y], cells, up, over, brick: BRICK, ...more }));
+const brick = { style: LAMELLA, walls: [BRICK], brick: 1, fresh: 1, tiles: 1, pitch: 0.42, felt: TILES, clay: CLAY, soffit: VERDIGRIS, plain: 1, art: fronts(FRONTS) };
+const court = { ...brick, art: fronts(COURT, { rail: '#d3d2cc' }) };
 // Landalagatan and Kapellgången: towards the street balconies along every floor from end to end, fronts of pale pink slabs
 // between dark uprights; towards the yard smooth beige slabs. `to`: the way the balconies face.
 const gallery = (to, sheet, more) => ({ style: LAMELLA, walls: ['#aca08e'], fresh: 1, sheet, pitch: 0.3, foot: [3.4, '#9d8b6c'],
@@ -52,10 +79,11 @@ export const LOOKS = {
   ltSlab: redSlab(1), ltSlabEnd: redSlab(1, 2), ltSlabYard: redSlab(2), ltSlabHill: redSlab(2, 2),
   // The northern one of three houses down the slope by Oscar Hanssons trappor: two stacks of balconies in the west, one broad dormer to the street. The windows between the stacks are a guess.
   ltSlopeRow: slopeRow([[0.14, 0.33], [0.6, 0.79]], [[0.04, 0.1], [0.43, 0.5], [0.86, 0.93]], [0.47], { at: [0.49], wide: 3 }, [-0.89, -0.46]),
-  ltDark: dark,
+  ltDark: dark, ltDarkEast: { ...dark, balcony: [dark.balcony, { to: EAST, cols: [PALE], every: 1, from: 0, min: 12 }], dress: { stacks: [...darkStacks, ...awnings(EAST)] } },
+  ltDarkSouth: { ...dark, dress: { stacks: [...darkStacks, { to: SOUTH, min: 12, every: 3.2, w: 2.8, deep: 1.25, clear: 2.2, rail: PALE }, ...awnings(SOUTH)] } },
   // Two rows of solar cells up both slopes, almost from end to end.
   ltDarkSolar: { ...dark, felt: '#c48a6a', cells: [[[-22.4, 1505], [-19.6, 1572], [-16.5, 1571.9], [-19.3, 1505]], [[-9.9, 1571.5], [-12.7, 1504.5], [-15.8, 1504.6], [-13, 1571.6]]].map((at) => ({ at, rows: 2, cols: 24, fill: [0.96, 0.96] })) },
-  ltBrick: brick, ltBrickCourt: court(4.4, 22), ltBrickCourtSouth: court(12.3, 30.9),
+  ltBrick: brick, ltBrickCourt: court,
   // The terrace along that one, over the lane west of it: a wall of concrete, and a screen from the edge to the house between two patios (0.4 m of it is in the deck).
   ltTerrace: { style: LAMELLA, blind: 1, gable: CONCRETE, walls: [CONCRETE], roof: 'flat', felt: '#a79f90', cap: '#c4c1b8', noPlant: 1, shut: 1, rim: 0.3, // so high that the ground stays below it
     works: [[135.7, 1327.4], [137.9, 1333.7], [141, 1342.7], [144, 1351.7], [147, 1360.6]].map(([x, z]) => ({ at: [x + 0.3, z - 0.1, x + 3.9, z - 1.34, x + 3.96, z - 1.17, x + 0.36, z + 0.07], skin: 'pale', walls: 2.2 })) },
@@ -102,8 +130,8 @@ export const LOOKS = {
 const HOUSES = [
   [228, 1802, 'ltSlabEnd', 178, 1], [257, 1783, 'ltSlab'], [85, 1599, 'ltSlab'], [118.5, 1577.5, 'ltSlab'], [123.9, 1673.8, 'ltSlab'], [173.4, 1667.5, 'ltSlab'], [198.5, 1667.2, 'ltArbour'],
   [202.3, 1634.9, 'ltSlabYard'], [243.9, 1699.3, 'ltSlabYard'], [175.2, 1736.3, 'ltSlabHill'], [285.6, 1762.8, 'ltSlabYard'], [155.1, 1564, 'ltSlabYard'], [169.6, 1785.5, 'ltSlopeRow'],
-  [-35.5, 1620.8, 'ltDark'], [-63.4, 1542.8, 'ltDark'], [-16.2, 1538.2, 'ltDarkSolar'], [-40.8, 1465.3, 'ltDark'], [-21, 1465, 'ltDark'], [-63, 1466, 'ltDark'], [30.4, 1539.5, 'ltDark'],
-  [98.5, 1362.2, 'ltBrick'], [152.7, 1332.1, 'ltBrickCourt'], [144.2, 1335.6, 'ltTerrace'], [165.8, 1380.5, 'ltBrickCourtSouth'], [198.7, 1452.5, 'ltBrickSolar'], [177, 1478.8, 'ltBrick'],
+  [-35.5, 1620.8, 'ltDark'], [-63.4, 1542.8, 'ltDark'], [-16.2, 1538.2, 'ltDarkSolar'], [-40.8, 1465.3, 'ltDarkSouth'], [-21, 1465, 'ltDarkSouth'], [-63, 1466, 'ltDarkSouth'], [30.4, 1539.5, 'ltDarkEast'],
+  [98.5, 1362.2, 'ltBrick'], [152.7, 1332.1, 'ltBrickCourt'], [144.2, 1335.6, 'ltTerrace'], [165.8, 1380.5, 'ltBrickCourt'], [198.7, 1452.5, 'ltBrickSolar'], [177, 1478.8, 'ltBrick'],
   [298.2, 1706.8, 'ltGalleryWest'], [333.9, 1683.7, 'ltGalleryEast'], [328.8, 1610.2, 'ltGalleryRound'],
   [198.4, 1324.8, 'ltHovdingBrown'], [224.6, 1396.8, 'ltHovdingRing'],
   [216, 1271, 'ltErikRed', 0, 0, undefined, 4], [228, 1291, 'ltErikRed', 0, 0, undefined, 4], [240.3, 1311.5, 'ltErikRed', 0, 0, undefined, 3], [250.9, 1330.5, 'ltErikRed'], [258.4, 1344.8, 'ltErikRed'],
