@@ -24,7 +24,7 @@ All of it is built by `pipeline/mapped_places.py` from one short file for each p
 
 ## Made up, by lot from the place of each house
 - **All colours, materials and roofs**, and the height of a storey (2.75 m). Where the map has no number of storeys: one or two for a villa, two for flats. The flats of one street are alike.
-- Doors: on the wall towards the street of the address, if no other house stands before it; a second one to the garden. Paths and drives go from there to the street, or to a footpath, clear of all houses; a third of them are of gravel. A few houses have none, where no such way of 45 m was found.
+- Doors: on the wall towards the street of the address, if no other house stands before it; a second one to the garden. Paths and drives go from there to the street, or to a footpath, clear of all houses; a third of them are of gravel. `src/yards/far/molndal-drives.js` has eight more drives and eight more paths, eleven of these traced on the photo of 2021; five paths beyond it are guesses. A few houses have none, where no such way of 45 m was found.
 - Hedges, as `build_outskirts.py` makes them up closer to the city; here along the small streets as well.
 - The two halls of the nursery and the chapel: only that they are there, and their outlines, is known.
 - A narrow outline longer than 17 m, up to 7.6 m wide, is taken for a row of garages. On a slope it goes down in steps.
