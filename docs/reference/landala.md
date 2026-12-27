@@ -94,4 +94,11 @@ and with them the places in `landala.js`, `landala-roofs.js`, `landala-town.js` 
 The panels on the slab at (756,2782) moved with it, the asphalt of the yard (205,1490) reaches the new wall, and so do six doors in `entrances-mapped.js`, by hand: `entrances.py` would drop them, they are over 0.8 m from a wall in the source.
 - Three villas on Skjutbanegatan, (497,2463), (516,2453) and (534,2443), moved 1.1 m of 2.4 to 2.8 m: the street seems to lie too far south as well, and would run along their walls.
 - Two ways now run close along a wall, their lines 0.1 to 0.2 m from it: the stairs by the gable at (59,1350), which the survey has 0.7 m from it, and the garden path at (278,2229). The ways are where the map had them.
-- Left as they are: the blocks round closed courts, which stand about 1 m too far south as a whole, and the hut at (9,1607), which neither the base map nor the photo shows for certain.
+- Left as they are: the blocks round closed courts, which stand about 1 m too far south as a whole.
+
+Small roofs, compared the same way (same list):
+- Gone, since neither the base map nor the photo of 2025 has them: the huts at (9,1607), (156,1596), now paved like the yard round it, and (51,1551).
+- The house on the walk at (198,1667) has eight sides. New: the hut under sedum north of it, (193,1656), from the photo alone, height a guess; and a hut at (348,1671), measured.
+- **The terrace** along the west side of the block at (153,1332): 4.3 m wide, 65 m long and round the northern corner. Its edge is level at 35.7 to 36.1 m in the base map, up to 6 m above the lane. Its wall was in `plot-edges.json` and is the house's now; five screens stand where the base map
+  has railings, 9 m apart; how high they are (1.8 m) and what the wall is made of are guesses. The deck is 0.4 m higher than measured, since the game's ground by the house is.
+- Seen in the survey, but left out because a way of the map runs through: a garage at (473,2421) and a porch at (416,2391).
