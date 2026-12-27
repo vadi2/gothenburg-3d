@@ -14,6 +14,7 @@ const pair = (way) => garage([way, 0], { walls: ['#a8735d'], brick: 1 });
 const { LOOKS, named } = nameLooks('grimmeredGates', [
   [-4110.4, 3819.3, garage([-0.94, 0.34], { roof: 'gabled', pitch: 0.3, felt: '#5b4238' })],
   [-4117.1, 3788, garage([0.95, -0.3])],
+  [-4867, 2513.2, { style: PLAIN, walls: ['#d9d3c4'], roof: 'flat', shut: 1 }], // a wedge-shaped hut in the wood; no door, for in the game its floor lies 4 m over the road
   [-4054.9, 4451.4, garage([-0.26, 0.97])],
   ...[[-4027.5, 3732.3, '#a9a29f'], [-4023.4, 3736.1, '#a39e94'], [-4017.6, 3740, '#b5a79a'], [-4012.4, 3743.9, '#8f8c86'], [-4006.6, 3747.2, '#a29c92'], [-4002.5, 3751.5, '#c9cabd'], [-3998.6, 3756, '#bfb7a8'], [-3994.3, 3761.1, '#a8a49c']]
     .map(([x, z, felt]) => [x, z, terrace(felt), 35, 1]),
