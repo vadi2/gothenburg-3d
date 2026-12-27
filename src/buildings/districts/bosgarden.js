@@ -74,9 +74,6 @@ export const LOOKS = {
   bosStiern: { style: LAMELLA, walls: ['#d5d0c4', '#b8a48c', '#c9ccca'], roof: 'flat', fresh: 1, cap: '#5b5e60', balcony: { cols: ['#7c7f80'], every: 3, from: 0, to: [0.5, -0.87], both: 1 } }, // materials: a guess
   bosOffice: { style: MODERN, walls: ['#a9785f'], brick: 1, roof: 'flat', cap: '#6b6e70' }, // a guess
 
-  // The northern corner by Bifrostgatan: walls are a guess
-  bosNorth: slab('#c9b98e', { balcony: { cols: ['#d8d2c2'], every: 3, from: 0 }, bend: 1 }), bosNorthRed: brick('#8d5b4b', { balcony: { cols: ['#d8d2c2'], every: 3, from: 0 }, bend: 1 }),
-
   // Villas: dark brick and yellow brick along Djäknegatan, boards and render elsewhere. Which has which colour is a guess but for the first four.
   bosVillaDark: villa(['#cfc9ba'], { felt: '#3c3e40', pitch: 1.1, steep: 1 }), bosVillaGrey: villa(['#b9b9b4'], { felt: '#8b5a4a', pitch: 1 }), bosVillaYellow: villa(['#d0b878'], { felt: '#8b5a4a' }),
   bosVilla: villa(['#dedbd0', '#cdbb8d', '#c8cac6', '#8c5046', '#d8cdb0', '#a9b3b0']), bosVillaBrick: { style: LAMELLA, villa: 1, walls: ['#b09b72', '#8a5b4b'], brick: 1, roof: 'gabled', tiles: 1, pitch: 0.55, eaves: 0.4, plain: 1 },
@@ -131,8 +128,6 @@ const HOUSES = {
   bosSafGreen: [[2078.6, 4908.5]],
   bosStiern: [[2015.25, 4951.9], [2042.65, 4976.2], [1966.55, 5013.9], [1914.2, 4998.95], [1939.75, 4923.3], [1973.1, 4974.35], [1956, 4949.3], [2456.2, 4904.9]],
   bosOffice: [[2009.4, 4910.1]],
-  bosNorth: [[2546.7, 4709.1], [2574.05, 4719.85]],
-  bosNorthRed: [[2630.25, 4691.3], [2629.8, 4730.6]],
   bosGarageN: [[2438.9, 4958.3], [2430.1, 4977.5]],
   bosGarageE: [[2482.65, 5016.5], [1953.2, 4817.8]],
   bosGarageS: [[2473.85, 5019.3], [2040.1, 4830.3], [2061.6, 4864.3]],

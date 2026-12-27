@@ -13,12 +13,12 @@ x -4960 to -4500, z -1500 to -1000. Until 26 December the game drew plain boxes 
 | Six towers, Blåsvädersgatan 14 to 24, (-4813,-1296) to (-4778,-1037) | nine storeys, a stack of balconies at each of the four corners, nearly flat roof with a broad lift house across it: rust-coloured on the northern three. The survey's outline takes the balconies in, so the house itself is 1.7 m narrower on both long sides |
 | Byvädersgatan 1 to 33 | 17 white houses of two storeys in a bent row, each under one slope of dark felt that falls 1 m to the west (corner heights of the base map), with a carport at its south-eastern side |
 | Byvädersgatan 2 to 8, and 10 to 14 | black under grey tiles, in two wings; grey-brown under red tiles |
-| Byvädersgatan 16 to 34 | white villas from about 2015 under pale sheet |
+| Byvädersgatan 16 to 34 | white villas from about 2015 under grey roofs, the ridge of the eight round the court across the house; a dark roof at (-4508,-1351). Solar panels on both slopes of four villas and on the house at (-4526,-1384), new since 2021. Their court is paved from house to house |
 | The nursery (-4744,-1477) | two slopes of taupe sheet, the western one wider |
 
 ## The ground
 
-Lanes, paths and 326 bays are OpenStreetMap's (`python3 -I pipeline/far_osm_ground.py RAW_DIR public/data mistralen -4960 -1500 -4500 -1000`), how full each row stands is read off the photo of 2025. By hand in `src/yards/far/mistralen.js`, off the same photo: nine rows of bays that the map lacks, five sand yards and the green rubber round the slide. Which things stand on them is a guess.
+Lanes, paths and 326 bays are OpenStreetMap's (`python3 -I pipeline/far_osm_ground.py RAW_DIR public/data mistralen -4960 -1500 -4500 -1000`), how full each row stands is read off the photo of 2025. By hand in `src/yards/far/mistralen.js`, off the same photo: nine rows of bays that the map lacks, five sand yards and the green rubber round the slide. Which things stand on them is a guess. The eastern court (-4540,-1425) with its terraces and hedges, and the square before the shop (-4746,-1172), pale slabs under the trees that the map has, are by hand too.
 
 ## Read elsewhere
 
@@ -31,4 +31,4 @@ Lanes, paths and 326 bays are OpenStreetMap's (`python3 -I pipeline/far_osm_grou
 - How high the bands of glass on the stair towers are, and what their doors look like: no photo from the street was at hand.
 - Whether the sides of the carports are closed: their northern half lies in the shadow of the houses.
 - The colour of the shop's walls at Väderlekstorget (-4718,-1170).
-- The nursery and some villas have solar cells since 2025: not drawn.
+- The nursery has solar cells since 2025: not drawn.

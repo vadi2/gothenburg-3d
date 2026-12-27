@@ -7,6 +7,8 @@ import { DECK, floorsOf, pinDecks } from './backa.js';
 import { all, flat, floors, markStores, nameLooks, settleHouses, store } from './settle.js';
 
 const SEDUM = '#6b6340', WHITE = '#e8e6de', STONE = '#b9b5aa', GREY = '#66747f', TILES = '#b56a4b';
+/** The walls of a parking house on a slope, `high` above its zero, with a band `mid` between two floors; `walls`: [the middle of each, its ways in]. They are closed: no light falls through them into the shadow on the aerial photo. */
+const parked = (mid, high, walls) => ({ ...DECK, art: walls.map(([east, north, ways]) => ({ kind: 'parked', slabs: [mid, [high - 0.95, high - 0.05]], hex: '#a9aca9', dark: '#989b98', deep: '#989b98', near: [east, north], ways })) });
 const hipped = (wall, sheet, more) => flat(wall, undefined, { roof: 'hipped', sheet, pitch: 0.2, cap: undefined, board: undefined, foot: [0.6, STONE], ...more });
 /** Corners [east, north, ...] of a rectangle round (x, z), `a` metres to each end along the direction [ux, uz] and `b` to each side. */
 const plot = (x, z, [ux, uz], a, b) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([s, r]) => [x + ux * a * s - uz * b * r, -(z + uz * a * s + ux * b * r)]);
@@ -72,7 +74,9 @@ const { LOOKS, named } = nameLooks('topas', [
   [-3777.05, 6208.15, { style: INDUSTRY, plain: 1, walls: ['#cfd3d3'], roof: 'round', pitch: 0.3, sheet: '#aebcc0', noPlant: 1, shut: [0.6, -0.8] }],
   // Glazed stairs before the long slab in the north
   ...all(flat('#c9cdc9', TILES, { shut: 1 }), [[-3969.8, 5949.35], [-3961.9, 5963.2], [-3954.05, 5977.05], [-3947.6, 5988.55]]),
-  ...all(DECK, [[-3604.7, 6304.35], [-3579.5, 6271.6], [-3569.7, 6303.8], [-3705.3, 6630.9], [-3246.3, 6602.9], [-3244.8, 6701.65], [-3354.75, 6438.9], [-3337.3, 6446.1]]),
+  [-3604.7, 6304.35, parked([-1.2, -0.2], 2.9, [[-3604.8, -6295.8], [-3604.65, -6312.8], [-3630.55, -6304.65, [[1.5, 8, 2.6]]]])],
+  [-3569.7, 6303.8, parked([-2, -1], 2.4, [[-3569.85, -6295.35], [-3569.6, -6312.25], [-3560.55, -6303.65]])],
+  ...all(DECK, [[-3579.5, 6271.6], [-3705.3, 6630.9], [-3246.3, 6602.9], [-3244.8, 6701.65], [-3354.75, 6438.9], [-3337.3, 6446.1]]),
 ]);
 export { LOOKS };
 
