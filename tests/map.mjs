@@ -63,10 +63,12 @@ async function riding() {
   const edges = [await spot(reach[0], reach[1]), await spot(reach[2], reach[3])], far = await Promise.all([[-5800, 6500], [-2400, -3800], [5600, -1200], [3900, 5200]].map((p) => spot(...p)));
   check('zoomed right out, the whole city is centred', Math.abs(edges[0][0] + edges[1][0] - 1000) < 2 && Math.abs(edges[0][1] + edges[1][1] - 700) < 2, JSON.stringify(edges.map((e) => e.map(Math.round))));
   check('and what was built beyond its old edge is on it', far.every(([x, y]) => x > 0 && x < 1000 && y > 0 && y < 700), JSON.stringify(far.map((p) => p.map(Math.round))));
-  // By their colours, once the tiles are there: plain paper, the river's mouth, the woods of Änggårdsbergen in the city and those east of Delsjön.
+  // By the commonest colour of the 13 by 13 pixels round each (a letter of a name can lie on the spot itself), once the tiles are there: plain paper, the river's mouth, the woods of Änggårdsbergen in the city and those east of Delsjön.
   const colour = (x, z) => page.evaluate(([x, z]) => {
     const v = window.__game.ctx.minimap.full.view, c = document.querySelector('#map-view canvas'), d = c.width / innerWidth;
-    return [...c.getContext('2d').getImageData((innerWidth / 2 + (x - v.x) * v.px) * d, (innerHeight / 2 + (z - v.z) * v.px) * d, 1, 1).data].slice(0, 3);
+    const { data } = c.getContext('2d').getImageData((innerWidth / 2 + (x - v.x) * v.px) * d - 6, (innerHeight / 2 + (z - v.z) * v.px) * d - 6, 13, 13), seen = new Map();
+    for (let i = 0; i < data.length; i += 4) { const k = data.slice(i, i + 3).join(); seen.set(k, (seen.get(k) ?? 0) + 1); }
+    return [...seen].reduce((a, b) => (b[1] > a[1] ? b : a))[0].split(',').map(Number);
   }, [x, z]);
   const is = { paper: ([r, g, b]) => r === 201 && g === 197 && b === 188, water: ([r, , b]) => b > r + 40, wood: ([r, g, b]) => g > r + 8 && g > b + 25, land: ([r, g, b]) => r > g && g > b && r > 225 };
   // Real houses come to one empty place after another, so the map says where there is still none: the square nearest to its middle that is 800 m or more from all of them, so that those beside it are paper too (GONE in full-map.js: 7).

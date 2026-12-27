@@ -94,6 +94,7 @@ def main(raw, data, name, look=None):
     if said.get("tanks"):  # as far_tanks.py wrote them
         houses += [shapely.Point(float(x), -float(z)).buffer(float(r)) for x, z, r in re.findall(r"^  \[([-\d.]+), ([-\d.]+), ([\d.]+)", (ROOT.parent / "src" / "landmarks" / "tanks" / f"{name}.js").read_text(), re.M)]
     tree, streets = shapely.STRtree(houses), lanes(data)
+    water = shapely.union_all([shapely.make_valid(shapely.Polygon(np.array(w["r"][0]).reshape(-1, 2) / 10, [np.array(h).reshape(-1, 2) / 10 for h in w["r"][1:]])) for w in json.loads((data / "water.json").read_text())["water"] if w.get("r")])  # a ship is as grey as asphalt
     yards, rows, seen = [], [], []
     for x0, z0, x1, z1 in said.get("in", place["boxes"]):
         box = shapely.box(x0, -z1, x1, -z0)
@@ -118,6 +119,7 @@ def main(raw, data, name, look=None):
         grey = ndimage.binary_opening(ndimage.binary_closing(np.pad(grey, 8, mode="edge"), disc), disc, iterations=2)[8:-8, 8:-8]
         shape = outlines(grey, x0, -z0)
         shape = shapely.union_all([shape, *(shapely.Polygon([(x, -z) for x, z in ring]) for ring in said.get("paved", []))])
+        shape = shape.difference(water)
         for ring in said.get("bare", []):
             shape = shape.difference(shapely.Polygon([(x, -z) for x, z in ring]))
         shape = shapely.union_all([shape, *(shapely.LineString([(x, -z) for x, z in points]).buffer(wide / 2, cap_style="flat", join_style="mitre") for wide, *points in said.get("lines", []))]).intersection(box)

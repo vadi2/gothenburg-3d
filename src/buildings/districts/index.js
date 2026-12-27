@@ -23,6 +23,7 @@ import * as backaTop from './backa-top.js';
 import * as brunnsbo from './brunnsbo.js';
 import * as brunnsboHills from './brunnsbo-hills.js';
 import * as brunnsboNorth from './brunnsbo-north.js';
+import * as brunnsboRoofs from './brunnsbo-roofs.js';
 import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
@@ -352,6 +353,8 @@ import * as aby from './aby.js';
 // T54
 import * as utbyWest from './utby-west.js';
 import * as utbyNorthWest from './utby-north-west.js';
+import * as utbyRim from './utby-rim.js';
+import * as kortedalaEdge from './kortedala-edge.js';
 // T55
 import * as openPlaces from './open-places.js';
 import * as molndalCentre from './molndal-centre.js';
@@ -561,7 +564,7 @@ const DISTRICTS = [
   // T52
   // T53
   // T54
-  utbyWest, utbyNorthWest,
+  utbyWest, utbyNorthWest, utbyRim, kortedalaEdge,
   // T55
   // T56
   // T57
@@ -661,7 +664,7 @@ const DISTRICTS = [
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
-  backa, sagengatan, backaTop, brunnsbo, brunnsboHills, brunnsboNorth,
+  backa, sagengatan, backaTop, brunnsbo, brunnsboHills, brunnsboNorth, brunnsboRoofs,
   railwayWorks, railwayWorksNorth, skalltorp,
   gulmarevagen, gulmarevagenNorth, tuveWorks, tuvevagenVillas, tuvevagenWorks, slattaDammNorth,
   tuveWest,

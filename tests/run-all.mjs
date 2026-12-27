@@ -31,9 +31,10 @@ const FEW = 300, NEW = 60, CITY = 130, STOP = 420; // --changed: s; STOP: then i
 const GUESS = 80, LITTLE = 1, WITHOUT_BROWSER = 0.2;
 // Measured 26 December, one at a time, less what the machine takes by itself: 7.4 while a city loads, up to 8.1 with tests that draw on it, 6.2 to 7.2 after those. With 0.5 for the houses that are still to come.
 const LOADING = 7.9, DRAWING = 8.6, LOADED = 6.7; // a shared city, with a test on it that says no number of its own; DRAWING: for the tests that draw on it, see lib/city-page.mjs
-// Tests that draw many large pictures, on all processors at once: only one of these at a time. Beside both parts of houses-drawn, cinematic was
-// not even loaded after 400 s on GitHub (25 December), and alone with smoke it had passed in 140.
-const PAINTERS = ['cinematic', 'houses-drawn', 'smoke'];
+// Tests that load the city or draw many large pictures, on all processors at once: only one of these at a time, and none starts while a shared city loads. Beside both parts of houses-drawn, cinematic was
+// not even loaded after 400 s on GitHub (25 December), and alone with smoke it had passed in 140. Beside houses-drawn
+// and blue-hour the shared city was not there after 540 s, and alone in 276 (27 December).
+const PAINTERS = ['cinematic', 'houses-drawn', 'loading', 'smoke'];
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
 const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, loading: 2, 'houses-drawn': 2 };
 
@@ -178,14 +179,14 @@ async function runAll(names, pages) {
   queue.sort((a, b) => seconds(b.test) - seconds(a.test));
   const drawing = queue.filter(({ test }) => DRAW.includes(test)), plain = queue.filter(({ test }) => SHARE.includes(test) && !DRAW.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
   const done = (result) => (full && result.memory ? again : results).push(result); // CI stays strict: there the memory is part of the test
-  let painting = false, busy = 0, taken = 0, wanted = 0; // busy: tests that run and cities that load. GB: by what runs, and by a city that waits for its turn, before which nothing else starts
+  let painting = 0, busy = 0, taken = 0, wanted = 0; // painting: PAINTERS that run and cities that load. busy: tests that run and cities that load. GB: by what runs, and by a city that waits for its turn, before which nothing else starts
   const fits = (gb) => taken < 0.01 || taken + gb <= room; // 0.01: adding and subtracting leaves a trace
   const pause = () => new Promise((r) => { setTimeout(r, 500); });
   /** The next test that fits beside what is running, or null when none is left. Its memory counts from here on, or two jobs would take the same room. */
   const take = async () => {
     for (; others.length; await pause()) {
       const i = others.findIndex(({ test }) => fits(memory(test) + wanted) && !(painting && PAINTERS.includes(test)));
-      if (i >= 0) { taken += memory(others[i].test); painting ||= PAINTERS.includes(others[i].test); return others.splice(i, 1)[0]; }
+      if (i >= 0) { taken += memory(others[i].test); painting += PAINTERS.includes(others[i].test); return others.splice(i, 1)[0]; }
     }
     return null;
   };
@@ -193,7 +194,7 @@ async function runAll(names, pages) {
   const runOther = async (next) => {
     await go(next);
     taken -= memory(next.test);
-    if (PAINTERS.includes(next.test)) painting = false;
+    painting -= PAINTERS.includes(next.test);
   };
   // A page that has let go of its graphics (lib/city-page.mjs) cannot draw again: one job has the tests that draw, and does them first. With two pages
   // that is the one that loads last, for a page that loads and one that draws do not fit side by side.
@@ -215,7 +216,7 @@ async function runAll(names, pages) {
         wanted -= LOADING;
         if (!left().length) break; // the other city had time for the last ones
         hold(LOADING);
-        if (left().length > 1) { busy++; city = await openCity(); busy--; if (!city.page) failed++; } // else the test loads one itself
+        if (left().length > 1) { busy++; painting++; city = await openCity(); busy--; painting--; if (!city.page) failed++; } // else the test loads one itself
       }
       const draws = job === drawer && drawing.length > 0, next = (draws ? drawing : plain).shift();
       if (!next) break;
