@@ -4,18 +4,20 @@
 import { STACKS } from '../landmarks/goods/rya-halls.js';
 import { TALL, WIDE, containers, floorOver, footOf, longOf } from '../landmarks/port-goods.js';
 import { TANKS } from '../landmarks/tanks/rya-halls.js';
-import { worksBeyond } from '../landmarks/works-beyond.js';
+import { lattice, worksBeyond } from '../landmarks/works-beyond.js';
 import { COURTS } from '../yards/far/rya-halls.js';
 
 const WATER_TANK = [-6141, 625, 4.9, 9.3, '#e6e8e6']; // beside the eastern hall, for its sprinklers
 
-/** Pipes over the ground, see works-beyond.js; 1.2 m up in the wood and beside the road, high where they cross one. */
+/** Pipes over the ground, see works-beyond.js; 1.2 m up in the wood and beside the road, high where they cross one; at their ends they go into the ground. */
 const pipes = (n, at, more) => ({ n, apart: 0.6, span: 12, straight: true, at: at.map(([x, z, y = 1.2]) => [x, z, y]), ...more });
+/** Over two streets and the railway; it stands only where the list says. */
+const BRIDGE = pipes(3, [[-6266.4, 819.5, -0.8], [-6266, 822, 7], [-6263.3, 858, 7], [-6261, 890, 7], [-6258.4, 925, 7], [-6255.8, 962, 7], [-6255.6, 964.5, -0.8]], { span: 40 });
 const RACKS = [
-  pipes(2, [[-5880, 430], [-5889, 428], [-5925, 509], [-5813, 718], [-5847, 777]], { straight: false }), // over a hill: up and down with the ground
-  pipes(3, [[-6095, 790], [-6090, 801], [-6040, 797.5], [-5950, 799.5], [-5884, 799.5]]),
+  pipes(2, [[-5878, 430.6, -0.8], [-5880, 430], [-5889, 428], [-5925, 509], [-5813, 718], [-5847, 777], [-5848.2, 779, -0.8]], { straight: false }), // over a hill: up and down with the ground
+  pipes(3, [[-6096, 788, -0.8], [-6095, 790], [-6090, 801], [-6040, 797.5], [-5950, 799.5], [-5884, 799.5], [-5882, 799.5, -0.8]]),
   pipes(7, [[-6591, 905, 6], [-6440, 896, 6], [-6350, 890, 6], [-6292, 887, 6], [-6281.5, 893, 6], [-6280.5, 916, 6]]),
-  pipes(3, [[-6266, 822, 7], [-6263, 865, 7], [-6260, 903, 7]]),
+  BRIDGE,
 ];
 
 export default {
@@ -31,7 +33,7 @@ export default {
     return worksBeyond(ctx, 'rya-halls', {
       tanks: [...TANKS, WATER_TANK], racks: RACKS, at: [-6100, 620],
       stand(solid) { for (const [x, z, way, pitch, tiers, word] of STACKS) solid(footOf(x, z, way, (word.length - 1) * pitch + longOf(word[0]), WIDE), tiers * TALL); },
-      draw() {},
+      draw(p, to, ground) { lattice(p, to, ground, BRIDGE, STEEL); },
     });
   },
 };
