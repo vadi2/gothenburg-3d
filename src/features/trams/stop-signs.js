@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const W = 512, ROW = 56, TILE = 168, LEFT = 180, CASE = 160; // pixels: width of a board, height of a line on it, the square with the letter, where the lines begin, the timetable
 const RIGHT = W - LEFT, ACROSS = 3, LETTERS = 6; // pixels: a line on the board; lines and letters side by side in the picture
-const LEAST = 3;                                // lines a board has room for, also with fewer
+export const LEAST = 3;                         // lines a board has room for, also with fewer
 const WIDE = 1.3, PX = WIDE / W, LOW = 2.42;    // m: the board, a pixel of it, and its lower edge above the platform
 export const SIGN_REACH = 0.07 + WIDE;          // m from the middle of the post to the end of the board
 const POST = '#23282b', FRAME = '#15181a', BLUE = '#38a3cd';

@@ -8,7 +8,7 @@ import { alsoWalked, roadWidth } from '../core/road-width.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { keepRight, SHIFT_STEP } from './trams.js';
 import { calls } from './trams/lines.js';
-import { SIGN_REACH, stopSigns } from './trams/stop-signs.js';
+import { LEAST, SIGN_REACH, stopSigns } from './trams/stop-signs.js';
 
 const TOP = 0.3;                        // m above the ground: 6 cm over the rails, low enough to ride across
 const LENGTH = 31;                      // m, a whole tram and a step
@@ -21,6 +21,7 @@ const RAIL_ROOM = 1.5, RAIL_FAR = 4.2;  // m from the kerb: a railing stands bet
 const RAIL_TOP = 1.02, POST_STEP = 2, RAIL_REACH = 160; // m
 const AROUND = ['tree', 'shelter', 'mast', 'lamp', 'bench'], PATIENCE = 900; // frames
 const SIGN_FAR = 170, SIGN_OFF = [2.6, 3.6, 1.8, 5, 6.5, 8.5]; // m a stop sign is seen from; how far it may stand from the front end, best first
+const BARE_ACROSS = [1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7], BARE_OFF = [...SIGN_OFF, 11, 14, 18, 22]; // m from the kerb, and from the front end, where there is no platform: the nearest free place
 const SHELTER_OFF = [10, 11.5, 8.5, 13, 14.5, 16, 7, 18, 20], ROOFED = 8; // the same for the middle of a shelter; one stands this near already: no other
 const LETTER_NEAR = 120;                // dm from a stop to the letter of its platform on the map
 const SIGN_GLOW = 0.7;                  // how bright a stop sign is at night, by day about 1
@@ -192,7 +193,7 @@ function* build(ctx, photo) {
         i = j;
       }
     }
-    if (!best) continue;
+    if (!best) { if (!high) laid.push({ rows, w: 0, high, e, stop }); continue; } // a sign all the same
     best.high = high;
     const mesh = new THREE.Mesh(strip(THREE, best.rows, best.w, high ? deck : H, high ? upstairs : pieces), material);
     mesh.receiveShadow = true;
@@ -207,7 +208,7 @@ function* build(ctx, photo) {
   }
   if (fences.length) ctx.posts.push({ kind: 'railing', items: fences, shade: [], parts: ({ x, z, to }) => [[0, 0, to.x - x, to.z - z, 0.03]] });
   for (let n = 0; n < PATIENCE && ctx.postsIndexed === false; n++) yield true; // signs and shelters keep off the railings
-  yield* furnish(ctx, group, laid, H, clear, platformAt);
+  yield* furnish(ctx, group, laid, H, clear, free, platformAt);
   ctx.scene.add(group);
   /** Height of a platform on a viaduct above x,z, or undefined. */
   ctx.highPlatformAt = (x, z) => { const y = upstairs.at(x, z); return y > -Infinity ? y : undefined; };
@@ -217,8 +218,8 @@ function* build(ctx, photo) {
   ctx.stats.tramPlatforms = { count, triangles: tris, railing: railed };
 }
 
-/** A sign at the front end of every platform, and a shelter on the wide ones that have none on the map. */
-function* furnish(ctx, group, laid, H, clear, platformAt) {
+/** A sign at the front end of every platform, or beside the track where there is none (w: 0), and a shelter on the wide ones that have none on the map. */
+function* furnish(ctx, group, laid, H, clear, free, platformAt) {
   const { THREE } = ctx, at = (q, o) => ({ x: q.x + q.rx * (q.face + o), z: q.z + q.rz * (q.face + o) });
   const roofs = [], shelters = [], signs = [];
   for (const { kind, items } of ctx.posts) if (kind === 'shelter') for (const { x, z } of items) roofs.push([x, z]);
@@ -240,11 +241,14 @@ function* furnish(ctx, group, laid, H, clear, platformAt) {
     // The board hangs over the platform where that is wide enough, and points away from the track elsewhere.
     const back = Math.max(0.9, w - 0.2);
     // A step aside where a footpath runs along the back of the platform.
-    if (here.length) for (const [off, o] of [0, -0.45, 0.4].flatMap((d) => SIGN_OFF.map((off) => [off, back + d]))) {
+    const places = w ? [0, -0.45, 0.4].flatMap((d) => SIGN_OFF.map((off) => [off, back + d])) : BARE_ACROSS.flatMap((o) => BARE_OFF.map((off) => [off, o]));
+    if (here.length) for (const [off, o] of places) {
       const q = from(off), over = o - SIGN_REACH > 0.35;
       if (!q || o < 0.9) continue;
       const p = at(q, o), s = over ? -1 : 1;
       if (!clearHere(p.x, p.z, q.rx, q.rz) || roofed(p, 1.2) || [0.6, SIGN_REACH].some((d) => ctx.postAt?.(p.x + q.rx * s * d, p.z + q.rz * s * d, 0.3, 1, 0)?.kind === 'tree')) continue;
+      if (here.length > LEAST && [0, 0.5, 1, SIGN_REACH].some((d) => ctx.roofAt?.(p.x + q.rx * s * d, p.z + q.rz * s * d))) continue; // so tall a board would be in the roof
+      if (!w && !(free(p.x, p.z) && !ctx.blockedAt(p.x + q.rx * s * SIGN_REACH, p.z + q.rz * s * SIGN_REACH) && !signs.some((t) => Math.hypot(t.x - p.x, t.z - p.z) < 2))) continue;
       const mesh = new THREE.Mesh(sign(letter, here), material);
       mesh.position.set(p.x, floor(p.x, p.z) + platformAt(p.x, p.z, high ? floor(p.x, p.z) : undefined), p.z);
       mesh.rotation.y = Math.atan2(-q.rz * s, q.rx * s);
