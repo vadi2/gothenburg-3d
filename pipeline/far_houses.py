@@ -187,6 +187,7 @@ KINDS |= {(117.2, -4365): {"c": "school"}, (861.05, -4107.4): {"c": "church"},
           (592.7, -4379.1): {"h": 28}, (555.3, -4312.2): {"h": 28}, (398.2, -3983.9): {"h": 140}, (637.9, -3950.3): {"h": 22, "c": "parking"},
           (979.3, -4329.75): {"h": 28, "g": 1, "c": "shed"}, **dict.fromkeys([(564, -4446), (531, -4382), (537, -4451)], {"c": "shed"})}  # two sheds under grass, the public house at Litteraturtorget by its shadow, and the large deck, level with the street in the east
 KINDS |= dict.fromkeys(SHELTERS, {"c": "carport", "h": 25, "g": 1})
+KINDS[894.25, -4696.7] = {"c": "parking"}  # the shops at Selma Lagerlöfs torg, with cars on their roof
 KINDS[989.45, -4706.8] = {"c": "annexe"}  # a round stair tower against a house at Selma Lagerlöfs torg
 LEAN = [(5247.0, -670.0), (5224.3, -643.2), (5193.0, -624.0), (5160.0, -606.0), (5124.0, -597.0)]  # x, z: rows at Stockvagnsgatan under one roof with eaves at two heights: the base map has them without the double garages, which stand before them
 ACROSS = {  # x, z: long houses under tiles whose eaves step or whose tiles change: outlines off the base map, cut along these lines, x, z to x, z

@@ -8,4 +8,5 @@
   roofs over rows of garages. The heating plant at (-4554,6464) has walls of orange red under two flat roofs, 9.7 and 7.7 m up, a round brick chimney of about 50 m, a round tank and, on the rock south of it, a lattice mast for aerials of about 36 m (`src/features/tynnered-heat-plant.js`).
 - **Roofs of the villas:** read by the program (see [hagen.md](hagen.md)), and some 300 of them set by eye where it was unsure.
 - **A guess:** all walls but for the white gables that show; windows; a door for every 8 m of a row on both its long sides; and how many windows a home has. The slope of the steep roofs, 0.85, is a guess too.
+- **The parking deck** at (-5973,5652): some 20 cars in rows, a low wall round it and one way in, from the north, all in the photo of 2025; the walls below, of bare concrete without gates, are a guess.
 - **Not there yet:** solar panels; fences, car parks, playgrounds.
