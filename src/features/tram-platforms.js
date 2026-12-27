@@ -242,14 +242,16 @@ function* furnish(ctx, group, laid, H, clear, free, driven, platformAt) {
     // The board hangs over the platform where that is wide enough, and points away from the track elsewhere.
     const back = Math.max(0.9, w - 0.2);
     // A step aside where a footpath runs along the back of the platform.
-    const places = w ? [0, -0.45, 0.4].flatMap((d) => SIGN_OFF.map((off) => [off, back + d])) : [false, true].flatMap((along) => BARE_ACROSS.flatMap((o) => BARE_OFF.map((off) => [off, o, along])));
+    const spots = w ? [0, -0.45, 0.4].flatMap((d) => SIGN_OFF.map((off) => [off, back + d])) : BARE_ACROSS.flatMap((o) => BARE_OFF.map((off) => [off, o]));
+    const places = [false, true].flatMap((along) => spots.map((spot) => [...spot, along]));
     if (here.length) for (const [off, o, along] of places) {
       const q = from(off), over = o - SIGN_REACH > 0.35;
       if (!q || o < 0.9) continue;
       const p = at(q, o), s = over ? -1 : 1, bx = along ? -q.rz : q.rx * s, bz = along ? q.rx : q.rz * s; // where the board points: along the track if it would be over a street
       if (!clearHere(p.x, p.z, q.rx, q.rz) || roofed(p, 1.2) || [0.6, SIGN_REACH].some((d) => ctx.postAt?.(p.x + bx * d, p.z + bz * d, 0.3, 1, 0)?.kind === 'tree')) continue;
       const tip = { x: p.x + bx * SIGN_REACH, z: p.z + bz * SIGN_REACH }; // not over a street: a lorry is higher
-      if (!w && !(free(p.x, p.z) && !ctx.blockedAt(tip.x, tip.z) && !driven(tip.x, tip.z) && !signs.some((t) => Math.hypot(t.x - p.x, t.z - p.z) < 2))) continue;
+      if (!high && driven(tip.x, tip.z)) continue;
+      if (!w && !(free(p.x, p.z) && !ctx.blockedAt(tip.x, tip.z) && !signs.some((t) => Math.hypot(t.x - p.x, t.z - p.z) < 2))) continue;
       const mesh = new THREE.Mesh(sign(letter, here), material);
       mesh.position.set(p.x, floor(p.x, p.z) + platformAt(p.x, p.z, high ? floor(p.x, p.z) : undefined), p.z);
       mesh.rotation.y = Math.atan2(-bz, bx);
