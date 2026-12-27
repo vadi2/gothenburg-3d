@@ -10,7 +10,8 @@
 // has moved for STILL the game starts with what there is and says in the console what it stopped waiting for.
 const SILENT = 30_000;   // ms without a byte: this download is given up
 const STILL = 60_000;    // ms in which nothing at all moved, though this page had its turns; a worker may be busy for long on a slow machine
-const BUSY = 2000;       // ms: the page was busy itself if its turn comes this late. What the game waits for could not arrive meanwhile, so that is no stillness (a hidden tab gets a timer a second)
+const BUSY = 2000;       // ms: the page was busy itself if its turn comes this late. What the game waits for could not arrive meanwhile, so that is no stillness
+const EXCUSED = 120_000; // ms of that at most, until something moves: a hidden tab may get one timer a minute, and is not busy
 const MOST = 700_000;    // ms for one settling, however busy it is: only against something that never gets done. A slow machine with much else to do has taken 480 s, and lost its yards at 400
 const SLICE = 50;        // ms of work between two breaths, so that the bar can move
 const CALM = 20;         // rounds in a row in which nothing happened
@@ -23,10 +24,15 @@ const STEP = 0.1;        // s of the game per round: what looks around "twice a 
 function createLoading() {
   const downloads = new Map(), pending = new Map(), watched = [], told = new Set();
   const state = { work: 0, doing: '', active: true, stopped: false }; // stopped: for good, whoever takes a breath never comes back
-  let moved = performance.now(), turn = moved, worked = 0, ids = 0, heard = 0, end = 0;
-  const stir = () => { moved = performance.now(); };
+  let moved = performance.now(), turn = moved, worked = 0, ids = 0, heard = 0, end = 0, excused = 0;
+  const stir = () => { moved = performance.now(); excused = 0; };
   /** The time now. A long wait for this turn, which was due soon after `from`, is not counted as stillness. */
-  const turned = (from) => { const now = performance.now(); if (now - from > BUSY) moved = Math.min(now, moved + now - from); return now; };
+  const turned = (from) => {
+    const now = performance.now(), late = now - from > BUSY ? Math.min(now - from, EXCUSED - excused) : 0;
+    moved = Math.min(now, moved + late);
+    excused += late;
+    return now;
+  };
 
   // ---------- Downloads
   const plain = window.fetch.bind(window);
